@@ -1,0 +1,921 @@
+#!/usr/bin/env python
+"""schedwhy.py 0xADDR [--all] [--verbose] | --list FILE | --selftest      (worker cmp11, 2026-11-17)
+
+Sub-classifies the SCHEDULING divergences that tools/firstdiff.py reports for one function, using GROUND TRUTH from the
+compiler: tools/schedlog.py logs c2's scheduler for OUR build of the function (pre-schedule order, dependence edges,
+priorities) and tools/schedsim.py replays it (exact on our builds: see --selftest). For every SCHEDULING cluster the
+original's order is turned into a target order of our nodes and explained by the first hypothesis that the replay
+confirms:
+
+  CROSS-BARRIER   confirmed on the scheduler nodes: an instruction is on the other side of a barrier node (call, jump,
+                  block end) than in the original, or the moved instructions sit in different scheduler windows
+                  (`CROSS-BARRIER?` = only the listing shows a call / jump between them; the nodes could not be mapped).
+                  The list scheduler never moves anything across those (barrier edges), so this is NOT the
+                  scheduler: the IL order differs. Lever: statement order, a named local assigned in its own statement
+                  before the call / branch, or the expression written at the use (rules S1-S4, C1, Q7).
+  REGISTER        the moved instructions use other registers than the original's. The scheduler works on physical
+                  registers, so the order follows the allocation (Q5): settle the registers first (tools/regprio.py).
+  PRE-ORDER       replay with ONE instruction moved in the pre-schedule (= statement / expression) order gives the
+                  original's order, no dependence changes. Lever: move that statement (source lines are printed) (S1, S2).
+  ALIAS-OURS      the original's order breaks a MEMORY dependence edge of ours, and the replay without it gives the
+                  original: our source accesses the two locations through two pointers (may alias), the original through
+                  one (or through named objects). Lever: Q6 / Q1 (same base pointer, no reference / helper pointer).
+  FALSE-DEP-OURS  same with a register anti / output dependence (register reuse): Q5.
+  ALIAS-ORIG      adding a dependence between two of our independent instructions gives the original's order: the
+                  original had a may-alias (or a register reuse) that we lack. Lever: Q6 the other way (second pointer,
+                  reference, inline helper `this`), S18.
+  KNOCK-ON        an earlier difference in the same window (other instructions, other registers) shifts cycles and
+                  pairing for everything after it: fix that first.
+  UNEXPLAINED     none of the single-step hypotheses reproduces the original's order (printed with the window).
+  UNMAPPED        the tool could not map the cluster to scheduler nodes (peephole changes after scheduling, 81-node
+                  window splits): read `python tools/schedlog.py UNIT --fn ADDR` by hand.
+
+Needs a finished tools/cmp.sh (reccmp.json, exe, map, flags). ~5-8 s per function.
+"""
+import argparse
+import difflib
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import firstdiff as fd       # noqa: E402
+import schedlog as sl        # noqa: E402
+import schedsim as ss        # noqa: E402
+import tiepredict as tp      # noqa: E402
+
+PSEUDO = {0x162, 0x8, 0x1ae}
+MN = {1: 'mov', 0xd: 'push', 0xba: 'push', 0xc: 'pop', 0xb9: 'pop', 0x12: 'lea', 0x2f: 'cmp', 0x33: 'test',
+      0xe: 'call', 0xf: 'j', 0x10: 'j'}
+PARENT = {'al': 'eax', 'ah': 'eax', 'ax': 'eax', 'cl': 'ecx', 'ch': 'ecx', 'cx': 'ecx', 'dl': 'edx', 'dh': 'edx',
+          'dx': 'edx', 'bl': 'ebx', 'bh': 'ebx', 'bx': 'ebx', 'si': 'esi', 'di': 'edi', 'bp': 'ebp', 'sp': 'esp'}
+GPR = ('eax', 'ecx', 'edx', 'ebx', 'esp', 'ebp', 'esi', 'edi')
+RX = re.compile(r'\b(e?[abcd]x|[abcd][lh]|e?si|e?di|e?bp|e?sp)\b')
+
+
+def node_reg(r):
+    if 1 <= r <= 8:
+        return GPR[(1, 2, 3, 4, 5, 6, 7, 8).index(r)] if False else sl.REGN[r]
+    if 9 <= r <= 16:
+        return sl.REGN[r - 8]
+    if 17 <= r <= 20:
+        return sl.REGN[r - 16]
+    if 21 <= r <= 24:
+        return sl.REGN[r - 20]
+    return None
+
+
+def node_key(n):
+    mn = MN.get(n['op'], '?')
+    if mn in ('call', 'j'):
+        return mn
+    regs, nums = set(), []
+    for o in n['srcs'] + n['dsts']:
+        if o['mem'] and o['mem'][0] == 'ind':
+            if o['mem'][1] == 5:
+                continue
+            if o['mem'][3]:
+                nums.append(o['mem'][3] & 0xffffffff)
+        if o['kind'] == 7:
+            nums.append(o['imm'] & 0xffffffff)
+        for r in o['regs']:
+            nm = node_reg(r)
+            if nm and nm != 'esp':
+                regs.add(nm)
+    return '%s %s %s' % (mn, ','.join(sorted(regs)), ','.join('%x' % x for x in sorted(nums)))
+
+
+def ins_key(mn, ops, ebp_frame):
+    m = mn if mn in ('mov', 'push', 'pop', 'lea', 'cmp', 'test') else ('call' if mn == 'call' else
+                                                                         ('j' if mn.startswith('j') else '?'))
+    if m in ('call', 'j'):
+        return m
+    regs, nums = set(), []
+
+    def br(mo):
+        inner = mo.group(1)
+        rs = [PARENT.get(r, r) for r in RX.findall(inner)]
+        if 'esp' in rs or (ebp_frame and 'ebp' in rs) or not rs:
+            return ' '
+        regs.update(rs)
+        mm = re.search(r'([+-]) (0x[0-9a-f]+|\d+)$', inner)
+        if mm:
+            v = int(mm.group(2), 0)
+            nums.append((-v if mm.group(1) == '-' else v) & 0xffffffff)
+        return ' '
+    rest = re.sub(r'\[([^\]]*)\]', br, ops)
+    for r in RX.findall(rest):
+        r = PARENT.get(r, r)
+        if r != 'esp':
+            regs.add(r)
+    for x in re.findall(r'(?<![\w.])(0x[0-9a-f]+|\d+)\b', re.sub(r'st\(\d\)', '', rest)):
+        nums.append(int(x, 0) & 0xffffffff)
+    return '%s %s %s' % (m, ','.join(sorted(regs)), ','.join('%x' % x for x in sorted(nums)))
+
+
+def load(addr):
+    """-> (ent, fo, fr, clusters, unit) the way firstdiff.main does."""
+    import json
+    key = '0x%x' % addr
+    data = json.load(open(os.path.join(fd.BUILD, 'reccmp.json')))['data']
+    ent = next((e for e in data if e.get('type') == 1 and e['address'] == key), None)
+    if ent is None or not ent.get('recomp'):
+        return None
+    osz = fd.load_sizes(addr)
+    rstart = int(ent['recomp'], 16)
+    pe_o, d_o = fd.load_pe(fd.ORIG_EXE)
+    pe_r, d_r = fd.load_pe(os.path.join(fd.BUILD, 'LEGORacers2.exe'))
+    fo = fd.analyse(pe_o, d_o, addr, addr + osz)
+    fr = fd.analyse(pe_r, d_r, rstart, fd.our_end(rstart))
+    groups = fd.groups_from_json(ent.get('diff') or [])
+    fd.FRAME_DELTA[0] = fr.frame - fo.frame
+    fd.FRAME_SIZES[0], fd.FRAME_SIZES[1] = fo.frame, fr.frame
+    clusters = fd.make_clusters(groups, fo, fr) if groups else []
+    if clusters:
+        fd.mark_knockons(clusters, fo, fr)
+    return ent, fo, fr, clusters, fd.find_unit(addr)
+
+
+def map_nodes(wins, fr):
+    """our exe instruction va -> (window index, node ptr), by sequence alignment of operand signatures."""
+    A, ref = [], []
+    for wi, w in enumerate(wins):
+        for p in w['picks']:
+            n = w['nodes'][p]
+            if n['op'] in PSEUDO:
+                continue
+            A.append(node_key(n))
+            ref.append((wi, p))
+    B = [ins_key(i.mn, i.ops, fr.ebp) for i in fr.ins]
+    sm = difflib.SequenceMatcher(None, A, B, autojunk=False)
+    out = {}
+    for a, b, n in sm.get_matching_blocks():
+        for k in range(n):
+            out[fr.ins[b + k].va] = ref[a + k]
+    return out, len(A), len(B)
+
+
+def regtokens(ops):
+    return [PARENT.get(r, r) for r in RX.findall(ops)]
+
+
+def shape(mn, ops):
+    s = RX.sub('R', ops)
+    s = re.sub(r'\[(R) [+-] (0x[0-9a-f]+|\d+)\]', lambda m: m.group(0), s)
+    return mn + ' ' + s
+
+
+def match_or(O, R):
+    """orig instruction index -> ours instruction index (same instruction up to register / slot names); global greedy
+    on a similarity score. Returns (list or None, True when a matched pair differs in registers)."""
+    if len(O) != len(R):
+        return None, False
+
+    def norm(ops):
+        return RX.sub('R', fd.STK_RE.sub('S', ops))
+    cand = []
+    for i, (ova, (omn, oops)) in enumerate(O):
+        for j, (rva, (rmn, rops)) in enumerate(R):
+            if rmn != omn:
+                continue
+            if rops == oops:
+                sc = 3.0
+            elif norm(oops) == norm(rops):
+                sc = 1.0 + (1.0 if regtokens(oops) == regtokens(rops) else 0.0) + \
+                    (0.5 if fd.STK_RE.findall(oops) == fd.STK_RE.findall(rops) else 0.0)
+            else:
+                continue
+            cand.append((-sc, abs(i - j), i, j))
+    out = [None] * len(O)
+    used = set()
+    regdiff = False
+    for nsc, _, i, j in sorted(cand):
+        if out[i] is None and j not in used:
+            out[i] = j
+            used.add(j)
+            if regtokens(O[i][1][1]) != regtokens(R[j][1][1]):
+                regdiff = True
+    if any(x is None for x in out):
+        return None, False
+    return out, regdiff
+
+
+def edge_desc(w, f, t):
+    for (a, b, fl, lat, f16) in w['edges']:
+        if a == f and b == t:
+            return fl, lat, f16
+    return None
+
+
+def reach(w, a, b):
+    succ = {}
+    for (f, t, fl, lat, f16) in w['edges']:
+        succ.setdefault(f, []).append(t)
+    seen, st = set(), [a]
+    while st:
+        x = st.pop()
+        for y in succ.get(x, ()):
+            if y == b:
+                return True
+            if y not in seen:
+                seen.add(y)
+                st.append(y)
+    return False
+
+
+def ntext(n):
+    return sl.node_text(n)
+
+
+def reprio(w, drop=(), add=()):
+    """Recompute heights / priorities after an edge change (priority = flags part + height << 13). Returns a patched
+    copy of the window."""
+    import copy
+    w2 = dict(w)
+    w2['nodes'] = copy.deepcopy(w['nodes'])
+    drop = set(drop)
+    edges = [e for e in w['edges'] if (e[0], e[1]) not in drop] + [(f, t, 0x1000000, lat, 0) for (f, t, lat) in add]
+    w2['edges'] = edges
+    succ = {}
+    for (f, t, fl, lat, f16) in edges:
+        succ.setdefault(f, []).append((t, lat))
+    memo = {}
+
+    def h(p):
+        if p not in w2['nodes']:
+            return 0
+        if p in memo:
+            return memo[p]
+        memo[p] = 1
+        v = 0
+        for t, lat in succ.get(p, ()):
+            v = max(v, h(t) + lat)
+        memo[p] = v + 1
+        return v + 1
+    succ0 = {}
+    for (f, t, fl, lat, f16) in w['edges']:
+        succ0.setdefault(f, []).append((t, lat))
+    after = {p: h(p) for p in w2['nodes']}
+    succ = succ0
+    memo.clear()
+    before = {p: h(p) for p in w2['nodes']}
+    for p, n in w2['nodes'].items():      # logged height + the change (logged latencies are read at release time and
+        d = after[p] - before[p]          # can differ from those used for the height: only the delta is trusted)
+        n['pri'] += d << 13
+        n['height'] += d
+    return w2
+
+
+RW = {}          # what-if: node ptr -> (registers read, registers written) with the ORIGINAL's registers
+
+
+def reg_rw(n):
+    """(registers read, registers written) of a node; sub-registers count as their parent, flags / x87 by number."""
+    if n['ptr'] in RW:
+        return RW[n['ptr']]
+
+    def nm(r):
+        return node_reg(r) or ('r%d' % r)
+    rd, wr = set(), set()
+    for o in n['srcs']:
+        rd.update(nm(r) for r in o['regs'])
+    for o in n['dsts']:
+        if o['kind'] == 1:
+            wr.update(nm(r) for r in o['regs'])
+        else:
+            rd.update(nm(r) for r in o['regs'])
+    return rd, wr
+
+
+WRITE_ONLY = ('mov', 'lea', 'movzx', 'movsx', 'pop', 'fnstsw', 'fstsw')
+READ_ONLY = ('push', 'cmp', 'test')
+
+
+def text_rw(n, mn, ops):
+    """the node's register sets with its general registers replaced by those of an x86 text (the original's)."""
+    rd0, wr0 = reg_rw(n)
+    keep = lambda x: x == 'esp' or x.startswith('r')      # noqa: E731  implicit / flags / x87 stay
+    rd = set(x for x in rd0 if keep(x))
+    wr = set(x for x in wr0 if keep(x))
+    for inner in re.findall(r'\[([^\]]*)\]', ops):
+        rd.update(PARENT.get(r, r) for r in RX.findall(inner))
+    outer = re.sub(r'\[[^\]]*\]', 'M', ops).split(',')
+    for k, part in enumerate(outer):
+        for r in RX.findall(part):
+            r = PARENT.get(r, r)
+            if r == 'esp':
+                continue
+            if k == 0 and mn in WRITE_ONLY or mn.startswith('set'):
+                wr.add(r)
+            elif k == 0 and mn not in READ_ONLY and not mn.startswith('f'):
+                rd.add(r)
+                wr.add(r)
+            else:
+                rd.add(r)
+    return rd, wr
+
+
+def reaching(seq, nodes):
+    """{(node, reg): defining node or None} for every register read, in the given order."""
+    last = {}
+    out = {}
+    for p in seq:
+        rd, wr = reg_rw(nodes[p])
+        for r in rd:
+            out[(p, r)] = last.get(r)
+        for r in wr:
+            last[r] = p
+    return out
+
+
+def reorder(w, seq):
+    """What-if: the pre-schedule order is `seq`. Returns a window with the register edges rebuilt for that order
+    (memory / barrier edges kept), or None when `seq` changes a value flow or breaks a memory / barrier edge."""
+    nodes = w['nodes']
+    pre = sorted(w['picks'], key=lambda p: nodes[p]['order'])
+    saved = dict(RW)
+    RW.clear()
+    before = reaching(pre, nodes)
+    RW.update(saved)
+    after = reaching(seq, nodes)
+    if saved:           # compare the defining NODE of every read, register names aside
+        def strip(d, ren):
+            out = {}
+            for (p_, r), v in d.items():
+                out.setdefault(p_, []).append(v)
+            return {k: sorted(v, key=lambda x: (x is None, x or 0)) for k, v in out.items()}
+        if strip(before, None) != strip(after, None):
+            return None
+    elif before != after:
+        return None
+    pos = {p: k for k, p in enumerate(seq)}
+    old = {}
+    keep = []
+    for e in w['edges']:
+        f, to, fl, lat, f16 = e
+        if f not in nodes or to not in nodes:
+            keep.append(e)
+            continue
+        old[(f, to)] = e
+        if fl & ~7:                      # barrier part: must still point forwards; a memory (may-alias) part
+            m = fl & ~7                  # follows the new order (store-load 0x20 <-> load-store 0x40)
+            if pos[to] < pos[f]:
+                if m & 0x80000:
+                    return None
+                m = (m & ~0x60) | (0x40 if m & 0x20 else 0) | (0x20 if m & 0x40 else 0)
+                keep.append((to, f, m, lat if not (fl & 1) else 0, 0))
+            else:
+                keep.append((f, to, m, lat if not (fl & 1) else 0, 0))
+    new = {}
+
+    def add(f, to, bit, lat):
+        if f == to:
+            return
+        o = old.get((f, to))
+        fl, l0, f16 = new.get((f, to), (0, 0, 0))
+        if o is not None and (o[2] & bit):
+            lat, f16 = o[3], o[4]
+        new[(f, to)] = (fl | bit, max(l0, lat), f16)
+    lastdef, uses = {}, {}
+    for p in seq:
+        rd, wr = reg_rw(nodes[p])
+        for r in rd:
+            if r in lastdef:
+                add(lastdef[r], p, 1, 1)
+            uses.setdefault(r, []).append(p)
+        for r in wr:
+            for u in uses.get(r, ()):
+                add(u, p, 2, 0)
+            if r in lastdef:
+                add(lastdef[r], p, 4, 0)
+            lastdef[r] = p
+            uses[r] = []
+    edges = keep + [(f, to, fl, lat, f16) for (f, to), (fl, lat, f16) in new.items()]
+    # barrier edges as FUN_1073a59a makes them: from every node without another successor to the next barrier
+    end = next((e[1] for e in w['edges'] if e[1] not in nodes), 0)
+    has_succ = set(e[0] for e in edges if e[2] != 0x80000 and e[1] in nodes)
+    edges = [e for e in edges if not (e[2] == 0x80000 and e[0] in has_succ and e[1] in nodes and
+                                      not (nodes[e[0]]['f3a'] & 8))]
+    srcs = set(e[0] for e in edges)
+    for k, p_ in enumerate(seq):
+        if p_ in srcs:
+            continue
+        nxt = next((q for q in seq[k + 1:] if nodes[q]['f3a'] & 8), end)
+        edges.append((p_, nxt, 0x80000, 0, 0))
+    w2 = dict(w)
+    w2['edges'] = edges
+    return w2
+
+
+def with_heights(w, w2):
+    """copy of w2 whose priorities carry the height change between w's edges and w2's (see reprio)."""
+    import copy
+    w3 = dict(w2)
+    w3['nodes'] = copy.deepcopy(w['nodes'])
+
+    def heights(edges):
+        succ = {}
+        for (f, t_, fl, lat, f16) in edges:
+            succ.setdefault(f, []).append((t_, lat))
+        memo = {}
+
+        def h(p):
+            if p not in w3['nodes']:
+                return 0
+            if p not in memo:
+                memo[p] = 1
+                memo[p] = max([h(x) + lat for x, lat in succ.get(p, ())] + [0]) + 1
+            return memo[p]
+        return {p: h(p) for p in w3['nodes']}
+    before, after = heights(w['edges']), heights(w2['edges'])
+    for p, n in w3['nodes'].items():
+        d = after[p] - before[p]
+        n['pri'] += d << 13
+        n['height'] += d
+    return w3
+
+
+def try_order(w, seq, t):
+    w2 = reorder(w, seq)
+    if w2 is None:
+        return None
+    w3 = with_heights(w, w2)
+    return ss.replay(w3, t, order={p: k for k, p in enumerate(seq)})
+
+
+def statement_moves(w, target, cl_nodes, t):
+    """Move the nodes of ONE source line (a contiguous run in the pre-schedule order) before / after another line's run."""
+    nodes = w['nodes']
+    pre = sorted(w['picks'], key=lambda p: nodes[p]['order'])
+    runs = []
+    for p in pre:
+        ln = nodes[p]['line']
+        if runs and runs[-1][0] == ln and ln:
+            runs[-1][1].append(p)
+        else:
+            runs.append((ln, [p]))
+    touched = set(nodes[p]['line'] for p in cl_nodes)
+    for i, (ln, run) in enumerate(runs):
+        if ln not in touched or not ln:
+            continue
+        for j in range(len(runs) + 1):
+            if j in (i, i + 1):
+                continue
+            rest = runs[:i] + runs[i + 1:]
+            jj = j if j < i else j - 1
+            seq = [p for _, r in rest[:jj] for p in r] + run + [p for _, r in rest[jj:] for p in r]
+            if try_order(w, seq, t) == target:
+                if j < i:
+                    return 'the statement of source line %d BEFORE line %d' % (ln, runs[j][0])
+                return 'the statement of source line %d AFTER line %d' % (ln, runs[j - 1][0])
+    return None
+
+
+def explain(w, target, cl_nodes, t, verbose=False):
+    """-> (verdict, text). target = full list of node ptrs in the original's order."""
+    nodes = w['nodes']
+    final = w['picks']
+    if ss.replay(w, t) != final:
+        return 'UNEXPLAINED', 'replay does not reproduce our own order (model gap in this window)'
+    pre = sorted(final, key=lambda p: nodes[p]['order'])
+    idx = {p: k for k, p in enumerate(pre)}
+    tpos = {p: k for k, p in enumerate(target)}
+    # violated edges of ours
+    viol = [(f, to, fl, lat, f16) for (f, to, fl, lat, f16) in w['edges']
+            if f in tpos and to in tpos and tpos[to] < tpos[f]]
+    if not viol:
+        # 1. PRE-ORDER: move one cluster node in the pre-schedule order (inside its dependence slack)
+        preds, succs = {}, {}
+        for (f, to, fl, lat, f16) in w['edges']:
+            if f in idx and to in idx:
+                succs.setdefault(f, []).append(to)
+                preds.setdefault(to, []).append(f)
+        for x in sorted(cl_nodes, key=lambda p: idx[p]):
+            lo = max([idx[p] for p in preds.get(x, [])] + [-1]) + 1
+            hi = min([idx[p] for p in succs.get(x, [])] + [len(pre)]) - 1
+            for newpos in range(lo, hi + 1):
+                if newpos == idx[x]:
+                    continue
+                seq = [p for p in pre if p != x]
+                seq.insert(newpos if newpos < idx[x] else newpos, x)
+                order = {p: k for k, p in enumerate(seq)}
+                if ss.replay(w, t, order=order) == target:
+                    other = seq[newpos + 1] if newpos < idx[x] else seq[newpos - 1]
+                    return 'PRE-ORDER', ('move `%s` (source line %d) %s `%s` (line %d) in statement / expression order: '
+                                         'replay then gives the original\'s order' % (
+                                             ntext(nodes[x]), nodes[x]['line'], 'BEFORE' if newpos < idx[x] else 'AFTER',
+                                             ntext(nodes[other]), nodes[other]['line']))
+        # 1b. the original's order as the pre-order
+        order = {p: k for k, p in enumerate(target)}
+        if ss.replay(w, t, order=order) == target:
+            return 'PRE-ORDER', 'several statements in another order: replay with the original\'s order as pre-schedule order is stable'
+        # 2. ALIAS-ORIG: an added dependence
+        for x in cl_nodes:
+            for y in cl_nodes:
+                if x == y or not (tpos[y] < tpos[x] and final.index(x) < final.index(y)):
+                    continue
+                if idx[y] > idx[x]:
+                    continue              # an edge y -> x needs y first in the pre-order
+                for lat in (0, 1, 2):
+                    w2 = reprio(w, add=[(y, x, lat)])
+                    if ss.replay(w2, t) == target:
+                        ky = 'memory' if (nodes[x]['f3a'] | nodes[y]['f3a']) & 3 else 'register'
+                        return 'ALIAS-ORIG', ('the original keeps `%s` (line %d) AFTER `%s` (line %d): adding a dependence '
+                                              '(latency %d) reproduces its order; ours treats them as independent (%s operands)' % (
+                                                  ntext(nodes[x]), nodes[x]['line'], ntext(nodes[y]), nodes[y]['line'], lat, ky))
+        r = statement_moves(w, target, cl_nodes, t)
+        if r:
+            return 'PRE-ORDER', 'move ' + r + ': replay then gives the original\'s order'
+        return 'UNEXPLAINED', 'no dependence of ours is violated, but no single move / added edge reproduces the original'
+    # violated edges: try dropping them
+    mem = [e for e in viol if (e[2] & 0x70) or (not (e[2] & 7) and not (e[2] & 0x80000))]
+    bar = [e for e in viol if e[2] & 0x80000]
+    if bar:
+        return 'CROSS-BARRIER', 'the original\'s order crosses a barrier node of ours (call / volatile / block end)'
+    true_dep = [e for e in viol if e[2] & 1]
+    names = []
+    for (f, to, fl, lat, f16) in viol:
+        names.append('`%s` (line %d) -> `%s` (line %d) [%s]' % (ntext(nodes[f]), nodes[f]['line'], ntext(nodes[to]),
+                                                              nodes[to]['line'], sl.edge_kind(fl)))
+    # a statement in another place first: may-alias (memory) and register anti / output dependences follow the
+    # statement order, so the same two instructions the other way round is ordinary source order, not an alias question
+    r = statement_moves(w, target, cl_nodes, t)
+    if r:
+        also = ''
+        if mem and not true_dep:
+            w2 = reprio(w, drop=[(e[0], e[1]) for e in viol])
+            if ss.replay(w2, t) == target:
+                also = (' ALSO ALIAS-OURS: without that memory dependence the replay gives the same order - if these are '
+                        'member stores through one element expression, an inline setter is the other candidate (Q10); '
+                        'the statement move can shift an induction anchor')
+        return 'PRE-ORDER', ('move ' + r + ': replay then gives the original\'s order (the dependence %s follows the '
+                             'statement order).' % '; '.join(names[:1]) + also)
+    for order in (None, {p: k for k, p in enumerate(target)}):
+        w2 = reprio(w, drop=[(e[0], e[1]) for e in viol])
+        if ss.replay(w2, t, order=order) == target:
+            if true_dep and not mem:
+                return 'REGISTER', 'the original\'s order breaks a true register dependence of ours: ' + '; '.join(names[:3])
+            if mem:
+                return 'ALIAS-OURS', 'without our memory dependence the replay gives the original\'s order: ' + '; '.join(names[:3])
+            return 'FALSE-DEP-OURS', 'without our register anti/output dependence the replay gives the original\'s order: ' + '; '.join(names[:3])
+    # whole statements in another order (register anti / output dependences are rebuilt for the new order)
+    if not mem:
+        r = statement_moves(w, target, cl_nodes, t)
+        if r:
+            return 'PRE-ORDER', 'move ' + r + ': replay then gives the original\'s order'
+        if try_order(w, target, t) == target:
+            ls = sorted(set(nodes[p]['line'] for p in cl_nodes))
+            return 'PRE-ORDER', ('several statements in another order (source lines %s): the original\'s order is a valid '
+                                 'statement order and the replay keeps it' % ', '.join(map(str, ls)))
+    kind = 'REGISTER' if true_dep and not mem else ('ALIAS-OURS?' if mem else 'FALSE-DEP-OURS?')
+    return 'UNEXPLAINED', 'the original\'s order violates %d dependence(s) of ours (%s) but dropping them does not reproduce it: %s' % (
+        len(viol), kind, '; '.join(names[:3]))
+
+
+def brace_line(path, addr):
+    """1-based line of the opening brace of the function annotated `// FUNCTION: LEGORACERS2 0xADDR` (0 if not found)."""
+    src = open(path, encoding='latin-1').read().split('\n')
+    for i, l in enumerate(src):
+        if re.search(r'//\s*FUNCTION:\s*LEGORACERS2\s+0x%x\b' % addr, l, re.I):
+            for k in range(i + 1, min(i + 12, len(src))):
+                if '{' in src[k]:
+                    return k + 1
+    return 0
+
+
+def pair_streams(ent, fo, fr):
+    """orig va -> ours va for every instruction reccmp aligned (its `both` lines + the unchanged runs between hunks)."""
+    o_ins = [i.va for i in fo.ins]
+    r_ins = [i.va for i in fr.ins]
+    oi = {va: k for k, va in enumerate(o_ins)}
+    ri = {va: k for k, va in enumerate(r_ins)}
+    o2r = {}
+    io = ir = 0
+
+    def catch_up(o_to, r_to):
+        nonlocal io, ir
+        no, nr = o_to - io, r_to - ir
+        n = min(no, nr)
+        for k in range(1, n + 1):          # pair backwards from the anchor
+            o2r[o_ins[o_to - k]] = r_ins[r_to - k]
+        io, ir = o_to, r_to
+    for hunk in ent.get('diff') or []:
+        for ch in hunk[1]:
+            if 'both' in ch:
+                for o_va, text, r_va in ch['both']:
+                    if not o_va or not r_va:
+                        continue
+                    o, r = int(o_va, 16), int(r_va, 16)
+                    if o in oi and r in ri and oi[o] >= io and ri[r] >= ir:
+                        catch_up(oi[o], ri[r])
+                        o2r[o] = r
+                        io, ir = oi[o] + 1, ri[r] + 1
+            else:
+                O = [int(x[0], 16) for x in ch.get('orig', [])]
+                R = [int(x[0], 16) for x in ch.get('recomp', [])]
+                o_to = oi.get(O[0], io) if O else io
+                r_to = ri.get(R[0], ir) if R else ir
+                if O and R and o_to >= io and r_to >= ir:
+                    catch_up(o_to, r_to)
+                if O and O[-1] in oi:
+                    io = max(io, oi[O[-1]] + 1)
+                if R and R[-1] in ri:
+                    ir = max(ir, ri[R[-1]] + 1)
+    catch_up(len(o_ins), len(r_ins)) if len(o_ins) - io == len(r_ins) - ir else None
+    return o2r
+
+
+def analyse(addr, verbose=False, quiet=False):
+    """-> list of (cluster number, verdict, text)."""
+    L = load(addr)
+    if L is None:
+        return None
+    ent, fo, fr, clusters, unit = L
+    sch = [c for c in clusters if c['cls'] == 'SCHEDULING']
+    res = []
+    if not sch:
+        return res
+    if not unit:
+        return [(c['n'] + 1, 'UNMAPPED', 'unit file not found') for c in sch]
+    upath = os.path.join(fd.ROOT, 'src', unit) if not os.path.isabs(unit) else unit
+    m = sl.measure(upath, '0x%x' % addr)
+    wins = m['wins']
+    base = brace_line(upath, addr)       # c2's line numbers count from the function's opening brace (= 1)
+    if base:
+        for w in wins:
+            for n in w['nodes'].values():
+                if n['line']:
+                    n['line'] += base - 1
+    vmap, na, nb = map_nodes(wins, fr)
+    t = ss.tables(tp.BIN)
+    o2r = pair_streams(ent, fo, fr)
+    r2o = {r: o for o, r in o2r.items()}
+    regdiffs = {}
+    for c in sch:                       # the cluster's own pairs (moved instructions)
+        mo, regdiff = match_or(c['O'], c['R'])
+        regdiffs[c['n']] = (mo, regdiff)
+        if mo is not None:
+            for k, j in enumerate(mo):
+                r2o[c['R'][j][0]] = c['O'][k][0]
+    node_va = {}
+    for va, ref in vmap.items():
+        node_va[ref] = va
+    o_leaders = set(fo.leaders)
+    o_pos = {i.va: k for k, i in enumerate(fo.ins)}
+    for c in sch:
+        O, R = c['O'], c['R']
+        num = c['n'] + 1
+        hint = any(p[0] == 'call' or p[0].startswith('j') or p[0].startswith('ret') for _, p in O + R)
+        mo, regdiff = regdiffs[c['n']]
+        if mo is None:
+            res.append((num, 'CROSS-BARRIER?' if hint else 'UNMAPPED',
+                        'orig / ours instructions do not pair one to one' +
+                        (' (a call / jump is among the moved instructions: text heuristic only)' if hint else '')))
+            continue
+        # a barrier between the original's positions of the moved instructions?
+        ks = sorted(o_pos[va] for va, _ in O if va in o_pos)
+        if ks:
+            span = fo.ins[ks[0]:ks[-1] + 1]
+            if any(i.mn == 'call' or i.mn.startswith('j') or i.mn.startswith('ret') for i in span[:-1]) or \
+                    any(i.va in o_leaders for i in span[1:]):
+                hint = True
+        refs = [vmap.get(va) for va, _ in R]
+        if any(r is None for r in refs):
+            res.append((num, 'CROSS-BARRIER?' if hint else 'UNMAPPED',
+                        '%d of %d instruction(s) not found among the scheduler nodes' % (
+                            sum(1 for r in refs if r is None), len(refs)) +
+                        (' (a call / jump / label lies between the moved instructions in the listing: text heuristic only)'
+                         if hint else '')))
+            continue
+        if len(set(r[0] for r in refs)) > 1:
+            res.append((num, 'CROSS-BARRIER', 'the moved instructions sit in different scheduler windows of ours (label / jump between)'))
+            continue
+        wi = refs[0][0]
+        w = wins[wi]
+        cl_nodes = [r[1] for r in refs]
+        final = w['picks']
+        # the original's order of our window: sort our nodes by their partner's address in the original
+        keyed, dirty = [], 0
+        last = -1
+        for p in final:
+            va = node_va.get((wi, p))
+            o = r2o.get(va) if va is not None else None
+            if o is None:
+                if w['nodes'][p]['op'] not in PSEUDO:
+                    dirty += 1
+                keyed.append((last, 1, len(keyed), p))        # stays right behind its predecessor
+            else:
+                last = o
+                keyed.append((o, 0, len(keyed), p))
+        # unpartnered nodes follow the node they followed in ours
+        order_o = []
+        anchored = {}
+        prev = None
+        for (o, un, k, p) in keyed:
+            if un:
+                anchored.setdefault(prev, []).append(p)
+            else:
+                prev = p
+        for (o, un, k, p) in sorted([x for x in keyed if not x[1]]):
+            order_o.append(p)
+            order_o += anchored.get(p, [])
+        target = anchored.get(None, []) + order_o
+        # position check: does any instruction change side of a barrier node (call, jump, block end)?
+        def sides(seq):
+            out, nb = {}, 0
+            for p in seq:
+                if w['nodes'][p]['f3a'] & 8:
+                    nb += 1
+                else:
+                    out[p] = nb
+            return out
+        sf, st = sides(final), sides(target)
+        crossed = [p for p in final if p in sf and sf[p] != st.get(p)]
+        if crossed:
+            n0 = w['nodes'][crossed[0]]
+            res.append((num, 'CROSS-BARRIER', 'window %d: %d instruction(s) are on the other side of a call / jump than in the '
+                                              'original, first `%s` (source line %d): IL order, the scheduler never crosses it' % (
+                                                  wi, len(crossed), ntext(n0), n0['line'])))
+            continue
+        if target == final:
+            if hint:
+                res.append((num, 'CROSS-BARRIER?', 'window %d: our order inside the window equals the original\'s; a call / jump / '
+                                                   'label lies between the moved instructions in the listing (text heuristic only)' % wi))
+                continue
+            res.append((num, 'ARTEFACT', 'window %d: the original has our order inside the scheduler window (the moved '
+                                         'instructions only moved relative to another window, or an aligner artefact)' % wi))
+            continue
+        if regdiff:
+            # what-if: the ORIGINAL's registers on our nodes (every paired instruction of this window whose text differs)
+            RW.clear()
+            tmp = {}
+            for c2 in clusters:
+                prs = []
+                if c2['cls'] == 'SCHEDULING':
+                    mo2, _ = regdiffs.get(c2['n'], (None, False))
+                    if mo2 is not None:
+                        prs = [(c2['O'][k], c2['R'][j]) for k, j in enumerate(mo2)]
+                elif c2['cls'] == 'REGISTER' and len(c2['O']) == len(c2['R']):
+                    prs = [(o, r) for o, r in zip(c2['O'], c2['R']) if o[1][0] == r[1][0]]
+                for (ova, (omn, oops)), (rva, (rmn, rops)) in prs:
+                    ref = vmap.get(rva)
+                    if ref and ref[0] == wi and oops != rops:
+                        tmp[ref[1]] = text_rw(w['nodes'][ref[1]], omn, oops)
+            RW.update(tmp)
+            pre = sorted(final, key=lambda p: w['nodes'][p]['order'])
+            moved = [p for p in final if p in cl_nodes]
+            if try_order(w, pre, t) == target:
+                verdict, text = 'REGISTER', ('with the original\'s registers on our instructions the replay gives the original\'s '
+                                             'order: a pure allocation knock-on (settle the registers, tools/regprio.py)')
+            else:
+                r = statement_moves(w, target, moved, t)
+                if r:
+                    verdict, text = 'REGISTER+PRE-ORDER', ('with the original\'s registers AND ' + r +
+                                                           ' the replay gives the original\'s order')
+                elif try_order(w, target, t) == target:
+                    verdict, text = 'REGISTER+PRE-ORDER', ('with the original\'s registers the original\'s order is a stable '
+                                                           'statement order (several statements differ)')
+                else:
+                    verdict, text = 'REGISTER', ('the moved instructions use other registers than the original\'s; replay with '
+                                                 'the original\'s registers does not settle it (allocation first)')
+            RW.clear()
+            res.append((num, verdict, 'window %d: ' % wi + text))
+            continue
+        moved = [p for p in final if p in cl_nodes]
+        verdict, text = explain(w, target, moved, t, verbose)
+        if verdict == 'UNEXPLAINED' and dirty:
+            verdict, text = 'KNOCK-ON', '%d instruction(s) of this window have no partner in the original (another difference in the same window); ' % dirty + text
+        res.append((num, verdict, 'window %d: ' % wi + text))
+        if verbose:
+            pre = sorted(final, key=lambda p: w['nodes'][p]['order'])
+            tp_ = {p: k for k, p in enumerate(target)}
+            print('   #%d window %d (pre-schedule order; fin = ours, orig = original\'s position):' % (num, wi))
+            for k, p in enumerate(pre):
+                n = w['nodes'][p]
+                print('     %2d fin %2d orig %2d  h%-2d %s line %-4d %s%s' % (
+                    k, final.index(p), tp_[p], n['height'], 'L' if n['f3a'] & 1 else ' ', n['line'], ntext(n),
+                    '   <<' if p in cl_nodes else ''))
+    return res
+
+
+def selftest():
+    """1. the replay is exact on whole units (schedlog.selftest). 2. PREDICTION: for every probe pair in
+    tools/schedprobe.cpp the what-if `statements in the order of _b` applied to the log of _a must give _b's real
+    issue order (pairs whose two builds use other registers are reported as not comparable)."""
+    rc = sl.selftest()
+    t = ss.tables(tp.BIN)
+    wins = sl.measure(os.path.join(HERE, 'schedprobe.cpp'), None)['wins']
+    byfn = {}
+    for w in wins:
+        m = re.search(r'\?(x\d+_[ab])@', w['fn'])
+        if m:
+            byfn.setdefault(m.group(1), []).append(w)
+    ok = n = skipped = 0
+    for name in sorted(byfn):
+        if not name.endswith('_a') or name[:-1] + 'b' not in byfn:
+            continue
+        wa, wb = byfn[name][0], byfn[name[:-1] + 'b'][0]
+
+        def texts(w):
+            return {p: re.sub(r'\b(eax|ecx|edx|ebx|esi|edi|ebp)\b', 'R', sl.node_text(w['nodes'][p])) for p in w['picks']}
+        ta, tb = texts(wa), texts(wb)
+        if sorted(ta.values()) != sorted(tb.values()):
+            skipped += 1
+            print('selftest %s: not comparable (the two builds differ in instructions)' % name[:-2])
+            continue
+        pool = {}
+        for p in sorted(wa['picks'], key=lambda q: wa['nodes'][q]['order']):
+            pool.setdefault(ta[p], []).append(p)
+        b2a = {}
+        for p in sorted(wb['picks'], key=lambda q: wb['nodes'][q]['order']):
+            b2a[p] = pool[tb[p]].pop(0)
+        RW.clear()
+        tmp = {pa: reg_rw(wb['nodes'][pb]) for pb, pa in b2a.items()}       # _b's registers on _a's nodes
+        RW.update(tmp)
+        seq = [b2a[p] for p in sorted(wb['picks'], key=lambda q: wb['nodes'][q]['order'])]
+        real = [b2a[p] for p in wb['picks']]
+        pred = try_order(wa, seq, t)
+        RW.clear()
+        n += 1
+        good = pred == real
+        ok += good
+        same = real == wa['picks']
+        print('selftest %s: %s%s' % (name[:-2], 'predicted' if good else 'MISSED',
+                                     ' (order unchanged by the move)' if same else ''))
+    print('selftest: what-if statement order predicted the other build in %d/%d probe pairs (%d not comparable)' % (ok, n, skipped))
+    good = rc == 0 and n > 0 and ok == n
+    print('schedwhy selftest: %s' % ('PASS' if good else 'FAIL'))
+    return 0 if good else 1
+
+
+LEVER = {
+    'CROSS-BARRIER': 'not the scheduler: IL order. Statement order / named local before the call or branch (S1-S4, C1, Q7)',
+    'CROSS-BARRIER?': 'probably IL order across a call / branch (Q7), not confirmed on the scheduler nodes',
+    'REGISTER': 'allocation knock-on (Q5, Q8): tools/regprio.py first',
+    'REGISTER+PRE-ORDER': 'statement order (S1, S2, Q9) AND the allocation',
+    'PRE-ORDER': 'statement / expression order (S1, S2, Q9)',
+    'ALIAS-OURS': 'we have a may-alias the original lacks: one base pointer, no reference / helper pointer (Q6, Q10)',
+    'FALSE-DEP-OURS': 'register reuse in ours (Q5)',
+    'ALIAS-ORIG': 'the original has a dependence we lack: second pointer / reference / inline helper `this` (Q6, S18, Q10)',
+    'KNOCK-ON': 'fix the earlier difference in the window first',
+    'UNEXPLAINED': 'no single-step hypothesis; read the window (tools/schedlog.py)',
+    'UNMAPPED': 'read the window by hand (tools/schedlog.py)',
+    'ARTEFACT': 'not a scheduling difference',
+}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
+    ap.add_argument('addr', nargs='?')
+    ap.add_argument('--verbose', '-v', action='store_true', help='print the window of every explained cluster')
+    ap.add_argument('--list', help='file with one address per line (first column): tally over all')
+    ap.add_argument('--selftest', action='store_true')
+    a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    if a.list:
+        import collections
+        tally = collections.Counter()
+        first = collections.Counter()
+        for ln in open(a.list):
+            if not ln.strip():
+                continue
+            addr = int(ln.split()[0], 16)
+            try:
+                res = analyse(addr)
+            except SystemExit as e:
+                print('0x%x: failed (%s)' % (addr, e))
+                continue
+            except Exception as e:      # keep the batch going
+                print('0x%x: failed (%r)' % (addr, e))
+                continue
+            if res is None:
+                continue
+            for k, (num, v, text) in enumerate(res):
+                tally[v] += 1
+                if k == 0:
+                    first[v] += 1
+                print('0x%x #%d %s: %s' % (addr, num, v, text[:300]))
+            sys.stdout.flush()
+        print('\nTALLY clusters: ' + ', '.join('%s %d' % kv for kv in tally.most_common()))
+        print('TALLY first scheduling cluster per function: ' + ', '.join('%s %d' % kv for kv in first.most_common()))
+        return 0
+    if not a.addr:
+        ap.error('address required')
+    addr = int(a.addr, 0)
+    res = analyse(addr, a.verbose)
+    if res is None:
+        print('0x%x: no function entry / not built' % addr)
+        return 2
+    if not res:
+        print('0x%x: firstdiff reports no SCHEDULING cluster' % addr)
+        return 0
+    for num, v, text in res:
+        print('#%d %s: %s' % (num, v, text))
+        print('    lever: ' + LEVER.get(v, ''))
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

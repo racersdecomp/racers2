@@ -192,8 +192,8 @@ int FUN_00502180(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 	int segment;
 	float segmentStep = (c_pi + c_pi) * 0.0625f;
 	float ringStep = c_pi * 0.125f;
-	*p_indexCount = 0;
 	*p_vertexCount = 0;
+	*p_indexCount = 0;
 	for (ring = 0; ring <= 8; ring++) {
 		float ringAngle = (float) ring * ringStep;
 		float ringSin = (float) sin(ringAngle);
