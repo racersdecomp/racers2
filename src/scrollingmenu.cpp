@@ -340,16 +340,10 @@ void cScrollingMenu::FUN_00460a60()
 		text->FUN_00463880();
 	}
 
-	int* count = &m_table[0][ROW_COUNT];
-
-	for (int j = 0x40; j != 0; j--) {
-		int* c = count;
-		count += 0x1d;
-		c[0] = -1;
-		c[1] = -1;
-		c[2] = -1;
-		c[3] = -1;
-		c[4] = -1;
+	for (int j = 0; j < 0x40; j++) {
+		for (int k = 0; k < 5; k++) {
+			m_table[j][ROW_COUNT + k] = -1;
+		}
 	}
 }
 
@@ -891,6 +885,21 @@ void cScrollingMenu::FUN_00461740()
 	}
 }
 
+// The row a move goes to: the given one, or the current item's link (0x4618d0).
+static inline int FUN_inline_TargetRow(const sMenuItem* p_current, int p_row)
+{
+	int target;
+
+	if (p_row == -1) {
+		target = p_current->m_unk0x40;
+	}
+	else {
+		target = p_row;
+	}
+
+	return target;
+}
+
 // FUNCTION: LEGORACERS2 0x4618d0
 void cScrollingMenu::FUN_004618d0(int p_row)
 {
@@ -911,12 +920,7 @@ void cScrollingMenu::FUN_004618d0(int p_row)
 		((int*) this)[ROW_CUR + m_table[row][ROW_DIR] + row * 0x1d] = (int) m_current;
 
 		do {
-			if (p_row == -1) {
-				target = m_current->m_unk0x40;
-			}
-			else {
-				target = p_row;
-			}
+			target = FUN_inline_TargetRow(m_current, p_row);
 
 			if (target == -1) {
 				break;

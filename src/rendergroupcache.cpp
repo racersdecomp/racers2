@@ -321,18 +321,6 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 			VTable0x14c(object);
 			break;
 		}
-		case 3: {
-			void* object = p_entry->m_unk0x08;
-			if (m_unk0x4c8 != 7) {
-				m_unk0x4c8 = 7;
-				VTable0x124(0xe);
-				VTable0x124(7);
-			}
-
-			m_unk0x4cc = 0;
-			VTable0x140(object);
-			break;
-		}
 		case 4: {
 			cRenderGroupObject* object = (cRenderGroupObject*) p_entry->m_unk0x08;
 			if (m_unk0x4c8 != 0) {
@@ -343,6 +331,18 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 			m_unk0x4cc = 0;
 			object->VTable0x0c(p_entry->m_unk0x0c);
 			m_unk0x4c8 = 0;
+			break;
+		}
+		case 3: {
+			void* object = p_entry->m_unk0x08;
+			if (m_unk0x4c8 != 7) {
+				m_unk0x4c8 = 7;
+				VTable0x124(0xe);
+				VTable0x124(7);
+			}
+
+			m_unk0x4cc = 0;
+			VTable0x140(object);
 			break;
 		}
 		case 5: {

@@ -302,7 +302,7 @@ cSoundUnk0x34* cSoundManager::FUN_004b0dc0(cObject* p_object)
 void cSoundManager::FUN_004b0df0(const sVec3* p_pos, sVec3* p_out)
 {
 	float nearest = 900001000.0f;
-	sVec3 best;
+	sVec3 best; // original: returns an uninitialised vector when no listener qualifies
 	for (int i = 0; i < 8; i++) {
 		sVec3 pos = *p_pos;
 		if (m_unk0x249fc[i].m_unk0x00 != 0 && m_unk0x249fc[i].m_unk0x04 == 0 && m_unk0x249fc[i].m_unk0x24 != 0) {

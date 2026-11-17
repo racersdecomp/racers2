@@ -1902,7 +1902,11 @@ void cTerrain2::FUN_004cbf30()
 // FUNCTION: LEGORACERS2 0x4cc300
 void cTerrain2::FUN_004cc300()
 {
-	int levelData[4] = {0};
+	int levelData[4];
+	int k;
+	for (k = 0; k < 4; k++) {
+		levelData[k] = 0;
+	}
 	sFileName path;
 	m_dir.FUN_004a2480(&path, "TerrData.tdf");
 	cFile file(path.m_name, 0, 0);
@@ -1935,7 +1939,6 @@ void cTerrain2::FUN_004cc300()
 
 	int w = m_width / m_tilesX + 1;
 	int h = m_height / m_tilesY + 1;
-	int k;
 	for (k = 1; k < m_unk0x4aec; k++) {
 		w = (w - 1) / 2 + 1;
 		h = (h - 1) / 2 + 1;
@@ -1959,11 +1962,10 @@ void cTerrain2::FUN_004cc300()
 	w++;
 	h++;
 	for (k = 0; k < 4; k++) {
+		int size = (w + h) * m_tileCount * 4;
 		if (k + 1 >= m_unk0x1d4) {
 			break;
 		}
-
-		int size = (w + h) * m_tileCount * 4;
 		void* edges = cMemManager::GetInstance()->Alloc(size, "Terrain Edge Mip Data - loaded");
 		edgeData[k] = (int) edges;
 		file.FUN_004a2290(edges, size, 1);

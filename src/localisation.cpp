@@ -72,8 +72,9 @@ void cLocalisation::FUN_004b75c0(sFileName* p_name, char (*p_extensions)[4], int
 	file.FUN_004a2290(m_data, offset + 4, 1);
 	file.FUN_004a22b0();
 
+	int count = *(int*) ((char*) m_data + offset);
 	m_lookup = (sLocalisationLookup*) cMemManager::GetInstance()->Alloc(
-		*(int*) ((char*) m_data + offset) * 8,
+		count * 8,
 		"Localisation strings order lookup"
 	);
 }

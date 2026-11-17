@@ -189,18 +189,15 @@ void cGmWorld::FUN_0049b2e0(const sName24& p_name)
 	m_numFrames--;
 	int count = m_frames[m_numFrames].m_count;
 
-	if (count > 0) {
-		do {
-			m_numObjects--;
-			cObject* object = m_objects[m_numObjects];
+	for (int i = 0; i < count; i++) {
+		m_numObjects--;
+		cObject* object = m_objects[m_numObjects];
 
-			if (object != NULL) {
-				delete object;
-			}
+		if (object != NULL) {
+			delete object;
+		}
 
-			m_objects[m_numObjects] = NULL;
-			count--;
-		} while (count != 0);
+		m_objects[m_numObjects] = NULL;
 	}
 }
 

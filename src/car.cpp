@@ -1,4 +1,5 @@
 #include "car.h"
+#include "descinit.h"
 
 #include "model.h"
 #include "wheel.h"
@@ -26,6 +27,20 @@ struct sCarWheelPlacement {
 	sPlacementDesc m_placement; // 0x00
 	float m_unk0x28;            // 0x28
 	sVec3 m_scale;              // 0x2c
+};
+
+// The placement temporary of the wheel description. Its last field is stored as an INTEGER zero in the
+// original (the cached zero register, not an immediate), so the constructor takes an int and writes it
+// through a cast (sPlacementDesc::m_unk0x24 is declared float). match-only (notes/match_only_inventory.md)
+struct sCarPlacementDesc : public sPlacementDesc {
+	sCarPlacementDesc(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, int p_c)
+	{
+		m_pos = p_pos;
+		m_rot = p_rot;
+		m_unk0x1c = p_a;
+		m_unk0x20 = p_b;
+		*(int*) &m_unk0x24 = p_c;
+	}
 };
 
 // Flags of a mobile object description (description + 0xec).
@@ -58,6 +73,11 @@ struct sCarWheelBase {
 // The description a cWheel is built from (see sWheelParams), 0x134 bytes.
 struct sCarWheelDesc {
 	sCarWheelDesc(const sCarWheelBase& p_base) : m_base(p_base) {}
+	void FUN_inline_SetAxes(const sVec3& p_a, const sVec3& p_b)
+	{
+		m_unk0xfc = p_a;
+		m_unk0x108 = p_b;
+	}
 
 	sCarWheelBase m_base;    // 0x00
 	sVec3 m_unk0xf0;         // 0xf0
@@ -71,6 +91,7 @@ struct sCarWheelDesc {
 	float m_unk0x128;        // 0x128
 	float m_unk0x12c;        // 0x12c
 	unsigned int m_unk0x130; // 0x130
+	int m_unk0x134;          // 0x134 never written here; the original's temporary is 0x138 bytes (frame 0x3f0)
 };
 
 // FUNCTION: LEGORACERS2 0x4c7800
@@ -87,7 +108,7 @@ cObject* cCarFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 	sVec3 offsets[4] = {{0.7f, -0.28f, 1.07f}, {-0.7f, -0.28f, 1.07f}, {0.7f, -0.28f, -1.07f}, {-0.7f, -0.28f, -1.07f}};
 	for (unsigned int i = 0; i < 4; i++) {
 		sCarWheelPlacement place(
-			sPlacementDescC(sVec3C(2.0f, 1.5f, 11.0f), sQuatC(0.0f, 0.0f, 0.0f, 1.0f), 0.5f, 0.5f, 0.0f), 20.0f,
+			sCarPlacementDesc(sVec3C(2.0f, 1.5f, 11.0f), sDescQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0), 20.0f,
 			sVec3C(1.0f, 1.0f, 1.0f)
 		);
 		place.m_placement.m_pos = offsets[i];
@@ -108,8 +129,7 @@ cObject* cCarFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 		d.m_unk0x128 = 2.5f;
 		d.m_unk0x12c = 0.02f;
 		d.m_unk0x130 = 1;
-		d.m_unk0xfc = sVec3C(0.0f, 1.0f, 0.0f);
-		d.m_unk0x108 = sVec3C(1.0f, 0.0f, 0.0f);
+		d.FUN_inline_SetAxes(sVec3C(0.0f, 1.0f, 0.0f), sVec3C(1.0f, 0.0f, 0.0f));
 		if (i < 2) {
 			d.m_unk0xf0.m_x = 1.0f;
 			d.m_unk0xf0.m_y = 0.0f;
