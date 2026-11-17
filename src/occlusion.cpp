@@ -859,11 +859,14 @@ unsigned int cUnk0x67bafc::FUN_004d42e0(int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4d4520
 int cUnk0x67bafc::FUN_004d4520(float* p_box)
 {
-	sVec3* normal;
-	for (normal = m_frustum.m_normals; normal < m_frustum.m_normalsEnd; normal++) {
-		sVec3* point = normal + 6;
-		if (((p_box[0] - point->m_x) * normal->m_x + (p_box[1] - point->m_y) * normal->m_y) +
-				(p_box[2] - point->m_z) * normal->m_z <= -p_box[3]) {
+#define DIST(n, pt, p) (((p)[0] - (pt).m_x) * (n).m_x + ((p)[1] - (pt).m_y) * (n).m_y + ((p)[2] - (pt).m_z) * (n).m_z)
+	sOcclusionFrustum* f = &m_frustum;
+	float r = -p_box[3];
+	int i;
+	sVec3* n;
+	for (n = f->m_normals; n < f->m_normalsEnd; n++) {
+		sVec3* pt = n + 6;
+		if (DIST(*n, *pt, p_box) <= r) {
 			return 4;
 		}
 	}
@@ -871,39 +874,27 @@ int cUnk0x67bafc::FUN_004d4520(float* p_box)
 	static sOcclusionCorners s_corners;
 	static float* s_cursor;
 	static int s_mask;
+	static float* s_end = &s_corners.m_corner[7].m_x;
 	g_unk0x67bae8 = 0;
 	g_unk0x67b850 = -1;
 	((sOcclusionCell*) p_box)->FUN_004d5cd0((float*) s_corners.m_corner);
-	s_cursor = (float*) s_corners.m_corner;
-	float* corner = (float*) s_corners.m_corner;
-	while (corner <= (float*) &s_corners.m_corner[7]) {
-		int i = 0;
-		if (0 < m_frustum.m_count) {
-			sVec3* n = m_frustum.m_normals;
-			sVec3* point = m_frustum.m_points;
-			do {
-				float dot = ((corner[0] - point->m_x) * n->m_x + (corner[1] - point->m_y) * n->m_y) +
-							(corner[2] - point->m_z) * n->m_z;
-				if ((*(unsigned int*) &dot & 0x80000000) != 0) {
-					s_mask = 1 << i;
-					goto next;
-				}
-				i++;
-				n++;
-				point++;
-			} while (i < m_frustum.m_count);
+	for (s_cursor = (float*) s_corners.m_corner; s_cursor <= s_end; s_cursor += 3) {
+		for (i = 0; i < f->m_count; i++) {
+			float d = DIST(f->m_normals[i], f->m_points[i], s_cursor);
+			if ((*(unsigned int*) &d & 0x80000000) != 0) {
+				s_mask = 1 << i;
+				goto next;
+			}
 		}
 		s_mask = 0;
 	next:
-		corner += 3;
 		g_unk0x67bae8 = g_unk0x67bae8 | s_mask;
 		g_unk0x67b850 = g_unk0x67b850 & s_mask;
-		s_cursor = corner;
 	}
 	if (g_unk0x67bae8 == 0) {
 		return 0;
 	}
-	return (-(g_unk0x67b850 != 0) & 0xfffffffc) + 8;
+	return g_unk0x67b850 != 0 ? 4 : 8;
 }
 
 // Sets up the camera frustum in terrain space and classifies the boxes of the top level (and
