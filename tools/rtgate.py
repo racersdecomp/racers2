@@ -226,6 +226,9 @@ def main():
 
 
 def gate(a):
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import stalecheck
+    stalecheck.require("rtgate")  # exit 2 (no verdict): reccmp.json from another link than the exe
     skip = set()
     for i, x in enumerate(a):
         if x == "--skip" and i + 1 < len(a):

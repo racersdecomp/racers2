@@ -1724,6 +1724,9 @@ EXE_HELP = ("ours: the test run is OUR standalone exe (build/LEGORacers2.exe, to
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import stalecheck
+    stalecheck.warn("rt")
 
     def clock_args(p):
         p.add_argument("--speed", default=None, help="game clocks run X times faster than wall time (e.g. 4)")

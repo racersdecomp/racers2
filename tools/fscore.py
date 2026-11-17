@@ -295,6 +295,12 @@ def baseline_check(sc, unit, addrs):
     except OSError:
         bad.append('the build has no reccmp.json (run tools/cmp.sh)')
         return bad
+    try:
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import stalecheck
+        bad += ['stale reccmp.json: rerun tools/cmp.sh (%s)' % x for x in stalecheck.check(snap)]
+    except ImportError:
+        pass
     bo = sc.base_obj(unit)
     if not os.path.exists(bo):
         return bad + ['the build has no object for %s (%s)' % (unit, bo)]
