@@ -176,9 +176,7 @@ int cClouds::VTable0x18(float p_time)
 struct sCloudQuat : public sQuat {
 	sCloudQuat(const sVec3& p_v, float p_w)
 	{
-		m_z = p_v.m_z;
-		m_y = p_v.m_y;
-		m_x = p_v.m_x;
+		*(sVec3*) this = p_v;
 		m_w = p_w;
 	}
 };
@@ -199,11 +197,13 @@ void cClouds::FUN_004aa790()
 	pos.m_z = 0.0f;
 	float k = -(1.0f / (span * 15.0f));
 	g_renderer->VTable0x2c(&rot, &pos);
+	int i = 0;
 	sCloud* cloud = m_clouds;
-	for (int i = 0; i < m_total; i++, cloud++) {
-		float dx = cloud->m_pos.m_x - FUN_inline_CameraPos()->m_x;
-		float dz = cloud->m_pos.m_z - FUN_inline_CameraPos()->m_z;
-		float distSq = dz * dz + dx * dx;
+	for (; i < m_total; i++, cloud++) {
+		sVec3 d;
+		d.m_x = cloud->m_pos.m_x - FUN_inline_CameraPos()->m_x;
+		d.m_z = cloud->m_pos.m_z - FUN_inline_CameraPos()->m_z;
+		float distSq = d.m_z * d.m_z + d.m_x * d.m_x;
 		if (distSq < rangeSq) {
 			float alpha = (1.0f - (1.0f / rangeSq) * distSq) * 350.0f;
 			float height = max(cloud->m_pos.m_y - FUN_inline_CameraPos()->m_y, 0.0f);
@@ -222,10 +222,11 @@ void cClouds::FUN_004aa790()
 			if (alpha > 0.0f) {
 				int a = FUN_inline_FloatToInt(alpha);
 				unsigned int color = (a << 8 | a) << 8 | a;
-				cloud->m_mesh.m_verts[0].m_color = color;
-				cloud->m_mesh.m_verts[1].m_color = color;
-				cloud->m_mesh.m_verts[2].m_color = color;
-				cloud->m_mesh.m_verts[3].m_color = color;
+				sCloudVertex* verts = cloud->m_mesh.m_verts;
+				verts[0].m_color = color;
+				verts[1].m_color = color;
+				verts[2].m_color = color;
+				verts[3].m_color = color;
 				cloud->m_mesh.m_verts[0].m_pos.m_x = cloud->m_pos.m_x - cloud->m_halfWidth;
 				cloud->m_mesh.m_verts[1].m_pos.m_x = cloud->m_halfWidth + cloud->m_pos.m_x;
 				cloud->m_mesh.m_verts[2].m_pos.m_x = cloud->m_pos.m_x - cloud->m_halfWidth;
