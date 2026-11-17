@@ -47,8 +47,13 @@ public:
 	virtual sVec3* VTable0x14() = 0;
 };
 
-// A macro, so that the global is reloaded at every use as the original does.
-#define FUN_inline_CameraPos() (((cCameraPosView*) ((char*) g_unk0x679ef0 + 0x58))->VTable0x14())
+// The camera position (the camera pointer goes through a local: the global is reloaded at every
+// call and the vtable load follows the `this` adjustment, as in the original).
+inline sVec3* FUN_inline_CameraPos()
+{
+	cCamera* camera = g_unk0x679ef0;
+	return ((cCameraPosView*) ((char*) camera + 0x58))->VTable0x14();
+}
 
 // The mesh renderer g_unk0x549dfc->m_unk0x7c as this unit calls it (model.h declares the slot for
 // model meshes).
