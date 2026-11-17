@@ -630,9 +630,19 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 		break;
 	}
 
-	int row = -1;
-	int col = -1;
-	if (digit == -1) {
+	int row;
+	int col;
+	if (digit != -1) {
+		if (digit == 10) {
+			row = 5;
+			col = 0;
+		}
+		else {
+			row = m_rows;
+			col = digit;
+		}
+	}
+	else {
 		sCtlPair pair;
 		pair.m_kind = 0;
 		pair.m_value = key;
@@ -649,33 +659,23 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 		}
 
 		int shift = 0;
-		if (ch < 0x100) {
+		if (ch <= 0xff) {
 			unsigned char b = (unsigned char) ch;
-			if ((b > 0x60 && b < 0x7b) || b > 0xdf) {
+			if ((b >= 0x61 && b <= 0x7a) || (b >= 0xe0 && b <= 0xff)) {
 				shift = -0x20;
 			}
 		}
 
-		wchar_t c = ch + shift;
+		ch += shift;
 		for (int r = 0; r <= m_rows; r++) {
 			for (col = 0; col < 10; col++) {
-				if (m_grid[r][col] == c) {
-					break;
+				if (m_grid[r][col] == ch) {
+					row = r;
+					goto found; // match-only: the original's search exits straight to the cell check (no `col < 10` test)
 				}
 			}
-			if (col < 10) {
-				row = r;
-				break;
-			}
 		}
-	}
-	else if (digit == 10) {
-		row = 5;
-		col = 0;
-	}
-	else {
-		row = m_rows;
-		col = digit;
+		return;
 	}
 
 found:
