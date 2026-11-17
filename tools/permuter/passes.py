@@ -828,18 +828,20 @@ def p_index_form(ctx):
                 base_k = ctx.kind(n.kids[0])
                 if base_k in ("ptr", "fp") or (n.kids[0].kind == "atom" and ctx.locals.get(ctx.toks[n.kids[0].lo].text) in ("arr", "ptr")):
                     if par is not None and par.kind == "un" and par.op == "&":
-                        sites.append(("addr", par, n))
+                        sites.append(("addr", par, n, None))
                     else:
-                        sites.append(("deref", n, n))
+                        sites.append(("deref", n, n, par))
             if n.kind == "un" and n.op == "*" and n.kids[0].kind == "paren" and n.kids[0].kids[0].kind == "bin" \
                     and n.kids[0].kids[0].op == "+" and ctx.kind(n.kids[0].kids[0].kids[1]) == "int":
-                sites.append(("index", n, n.kids[0].kids[0]))
+                sites.append(("index", n, n.kids[0].kids[0], None))
     s = ctx.pick(sites)
     if s is None:
         return None
-    how, outer, n = s
+    how, outer, n, par = s
     if how == "deref":
         new = T("*(") + paren_if(ctx, n.kids[0], 12) + T("+") + paren_if(ctx, n.kids[1], 12) + T(")")
+        if par is not None and par.kind in ("member", "index", "call", "post"):
+            new = T("(") + new + T(")")      # lm3: `*(a+i)->f()` / `*(a+i)[j]` would bind the postfix operator first
     elif how == "addr":
         new = T("(") + paren_if(ctx, n.kids[0], 12) + T("+") + paren_if(ctx, n.kids[1], 12) + T(")")
     else:
