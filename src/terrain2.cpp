@@ -1601,102 +1601,93 @@ void cTerrain2::FUN_004cb780(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSu
 	float green = 0.0f;
 	float blue = 0.0f;
 	int bestId = 0;
-	float flagClear0 = 0.0f;
 	float flagSet0 = 0.0f;
-	float flagClear1 = 0.0f;
 	float flagSet1 = 0.0f;
+	float flagClear0 = 0.0f;
+	float flagClear1 = 0.0f;
 	float total = 0.0f;
 	float best = -1.0f;
-	int x = p_xMin;
-	if (p_xMin <= p_xMax) {
-		do {
-			int z = p_zMin;
-			while (z <= p_zMax) {
-				sTerrainPoint* point = FUN_004cb630(x, z);
-				sTerrainTile* tile = FUN_004cb680(x, z);
-				int i = 0;
-				do {
-					int layer = tile->m_layers[i];
-					if (layer == -1) {
-						break;
-					}
+	for (int x = p_xMin; x <= p_xMax; x++) {
+		for (int z = p_zMin; z <= p_zMax; z++) {
+			sTerrainPoint* point = FUN_004cb630(x, z);
+			sTerrainTile* tile = FUN_004cb680(x, z);
+			for (int i = 0; i < 4; i++) {
+				int layer = tile->m_layers[i];
+				if (layer == -1) {
+					break;
+				}
 
-					unsigned int nibble;
-					switch (i) {
-					case 0:
-						nibble = *(unsigned char*) &point->m_nibbles & 0xf;
-						break;
-					case 1:
-						nibble = (*(unsigned char*) &point->m_nibbles >> 4) & 0xf;
-						break;
-					case 2:
-						nibble = (point->m_nibbles >> 8) & 0xf;
-						break;
-					case 3:
-						nibble = point->m_nibbles >> 12;
-					}
+				unsigned int nibble;
+				switch (i) {
+				case 0:
+					nibble = point->m_bits.m_n0;
+					break;
+				case 1:
+					nibble = point->m_bits.m_n1;
+					break;
+				case 2:
+					nibble = point->m_bits.m_n2;
+					break;
+				case 3:
+					nibble = point->m_bits.m_n3;
+				}
 
-					float weight = (float) (int) nibble;
-					total = weight + total;
-					sSurface* surface = ((cSurfaceManagerBase*) g_surfaceManager)->GetSurface(m_unk0x4a90[layer]);
-					nx = weight * surface->m_unk0x00 + nx;
-					ny = weight * surface->m_unk0x04 + ny;
-					nz = weight * surface->m_unk0x08 + nz;
-					red = (float) surface->m_unk0x0c * weight + red;
-					green = (float) surface->m_unk0x0d * weight + green;
-					blue = (float) surface->m_unk0x0e * weight + blue;
-					if ((surface->m_unk0x12 & 1) == 0) {
-						flagClear0 = weight + flagClear0;
-					} else {
-						flagSet0 = weight + flagSet0;
-					}
+				float weight = (float) (int) nibble;
+				total = weight + total;
+				sSurface* surface = ((cSurfaceManagerBase*) g_surfaceManager)->GetSurface(m_unk0x4a90[layer]);
+				nx = weight * surface->m_unk0x00 + nx;
+				ny = weight * surface->m_unk0x04 + ny;
+				nz = weight * surface->m_unk0x08 + nz;
+				red = (float) surface->m_unk0x0c * weight + red;
+				green = (float) surface->m_unk0x0d * weight + green;
+				blue = (float) surface->m_unk0x0e * weight + blue;
+				if (surface->m_unk0x12 & 1) {
+					flagSet0 = weight + flagSet0;
+				}
+				else {
+					flagClear0 = weight + flagClear0;
+				}
 
-					if ((surface->m_unk0x12 & 2) == 0) {
-						flagClear1 = weight + flagClear1;
-					} else {
-						flagSet1 = weight + flagSet1;
-					}
+				if (surface->m_unk0x12 & 2) {
+					flagSet1 = weight + flagSet1;
+				}
+				else {
+					flagClear1 = weight + flagClear1;
+				}
 
-					if (best < weight) {
-						bestId = surface->m_unk0x10;
-						best = weight;
-					}
-
-					i++;
-				} while (i < 4);
-
-				z++;
+				if (weight > best) {
+					bestId = surface->m_unk0x10;
+					best = weight;
+				}
 			}
-
-			x++;
-		} while (x <= p_xMax);
-
-		if (0.0001f <= total) {
-			float inv = 1.0f / total;
-			p_out->m_unk0x00 = inv * nx;
-			p_out->m_unk0x04 = inv * ny;
-			p_out->m_unk0x08 = inv * nz;
-			p_out->m_unk0x0c = (unsigned char) FUN_inline_FloatToInt(inv * red);
-			p_out->m_unk0x0d = (unsigned char) FUN_inline_FloatToInt(inv * green);
-			p_out->m_unk0x0e = (unsigned char) FUN_inline_FloatToInt(inv * blue);
-			p_out->m_unk0x10 = (short) bestId;
-			p_out->m_flags.m_bit0 = (flagSet0 > flagClear0);
-			p_out->m_flags.m_bit1 = (flagSet1 > flagClear1);
-			return;
 		}
 	}
 
-	sSurface fallback;
-	fallback.m_unk0x00 = 1.0f;
-	fallback.m_unk0x04 = 0.0f;
-	fallback.m_unk0x08 = 0.0f;
-	fallback.m_unk0x0c = 0;
-	fallback.m_unk0x0d = 0;
-	fallback.m_unk0x0e = 0;
-	fallback.m_unk0x0f = 0;
-	fallback.m_unk0x10 = 0;
-	fallback.m_unk0x12 = 2;
-	*p_out = fallback;
+	if (total < 0.0001f) {
+		sSurface fallback;
+		fallback.m_unk0x00 = 1.0f;
+		fallback.m_unk0x04 = 0.0f;
+		fallback.m_unk0x08 = 0.0f;
+		fallback.m_unk0x0c = 0;
+		fallback.m_unk0x0d = 0;
+		fallback.m_unk0x0e = 0;
+		fallback.m_unk0x0f = 0;
+		fallback.m_unk0x10 = 0;
+		fallback.m_unk0x12 = 2;
+		*p_out = fallback;
+		return;
+	}
+
+	float inv = 1.0f / total;
+	p_out->m_unk0x00 = inv * nx;
+	p_out->m_unk0x04 = inv * ny;
+	p_out->m_unk0x08 = inv * nz;
+	p_out->m_unk0x0c = (unsigned char) FUN_inline_FloatToInt(inv * red);
+	p_out->m_unk0x0d = (unsigned char) FUN_inline_FloatToInt(inv * green);
+	p_out->m_unk0x0e = (unsigned char) FUN_inline_FloatToInt(inv * blue);
+	p_out->m_unk0x10 = (short) bestId;
+	p_out->m_flags.m_bit0 = (flagSet0 > flagClear0);
+	p_out->m_flags.m_bit1 = (flagSet1 > flagClear1);
 }
 
 // FUNCTION: LEGORACERS2 0x4cbaa0
