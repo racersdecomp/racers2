@@ -163,12 +163,12 @@ struct sControllerTime {
 	unsigned int m_gameTicks; // 0x14
 };
 
-// The controller manager g_unk0x54a330 points at (0x679d48).
-// VTABLE: LEGORACERS2 0x535f84
-class cUnk0x54a330 {
-public:
-	// The inline constructor the static initialiser 0x4b93e0 runs on g_unk0x679d48.
-	cUnk0x54a330()
+// The data of the controller manager: a base without virtuals, so the manager's vtable pointer comes first
+// (offset 0) and these members follow at 0x04; the original's initialiser 0x4b93e0 stores the vtable pointer
+// after this constructor's stores.
+struct sUnk0x54a330Data {
+	// Inline; run by the static initialiser 0x4b93e0 on g_unk0x679d48 before the vtable store.
+	sUnk0x54a330Data()
 	{
 		m_frame = (unsigned int) -1;
 		m_rate = 0;
@@ -179,36 +179,36 @@ public:
 		m_unk0x20 = 0.1f;
 		m_unk0x24 = 0.1f;
 		m_unk0x28 = 2;
+		m_paused = 0;
+		m_unk0x68 = 0;
+		m_pauseTime.m_real.m_sec = 0;
+		m_pauseTime.m_real.m_usec = 0;
+		m_pauseTime.m_game.m_sec = 0;
+		m_pauseTime.m_game.m_usec = 0;
+		m_pauseTime.m_ticks = 0;
+		m_pauseTime.m_gameTicks = 0;
+		m_pausedTime.m_sec = 0;
+		m_pausedTime.m_usec = 0;
+		m_unk0x8c = 0;
+		m_unk0x90 = 0;
+		m_pausedTicks = 0;
+		m_unk0x98 = 0;
+		m_unk0x9c.m_real.m_sec = 0;
+		m_unk0x9c.m_real.m_usec = 0;
+		m_unk0x9c.m_game.m_sec = 0;
+		m_unk0x9c.m_game.m_usec = 0;
+		m_unk0x9c.m_ticks = 0;
+		m_unk0x9c.m_gameTicks = 0;
+		m_unk0xb4.m_sec = 0;
+		m_unk0xb4.m_usec = 0;
+		m_unk0xbc = 0;
+		m_unk0xc0 = 0;
+		m_unk0xc4 = 0;
+		m_unk0xc8 = 0;
 		for (int i = 0; i < 12; i++) {
 			m_records[i] = 0;
 		}
-		m_paused = 0;
-		m_unk0x68 = 0;
 	}
-	int FUN_004b9280(); // (w/g36 frontend.cpp)
-	virtual int VTable0x00();              // 0x4b9500 start
-	virtual void VTable0x04();             // 0x4b9560 stop
-	virtual HANDLE VTable0x08();           // 0x4b94c0 lock, returns the poll mutex or 0
-	virtual void VTable0x0c(HANDLE p_mutex); // 0x4b94e0 unlock
-
-	void FUN_004b7c50(unsigned int p_rate, unsigned int p_ticksPerFrame);
-	int FUN_004b7c70(int p_keep);
-	void FUN_004b7d40();
-	cControllerRecord* FUN_004b7f60(void* p_owner, int p_device, int p_create, int p_record);
-	void FUN_004b8010(void* p_owner, void* p_newOwner, int p_device, int p_newDevice);
-	void FUN_004b8040(void* p_owner, int p_device, int p_record, int p_defaults);
-	void FUN_004b8220(void* p_owner, int p_device, const sControllerBinding* p_binding);
-	void FUN_004b8250(void* p_owner, sControllerState* p_state, int p_device, int p_live);
-	void FUN_004b8460(sControllerTime* p_time);
-	void FUN_004b8520(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks);
-	unsigned int FUN_004b8570();
-	int FUN_004b85a0(int p_force);
-	void FUN_004b8f40(int p_paused); // pause / resume the game clock (not in this unit)
-	void FUN_004b9030();                                  // restart the interval timer (not in this unit)
-	void FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec); // interval timer elapsed (not in this unit)
-	int FUN_004b86f0(cControllerRecord* p_record, int p_frames);
-	void FUN_004b9190(int p_a, const char* p_name); // load the control data file (racemanager.cpp)
-	void FUN_004b90b0(int p_a, const char* p_name); // save it
 
 	volatile unsigned int m_frame;       // 0x04 last sampled frame, -1 for none
 	unsigned int m_rate;                 // 0x08 ticks per second
@@ -242,6 +242,36 @@ public:
 	int m_unk0xd4;                       // 0xd4
 	HANDLE m_mutex;                      // 0xd8 "ATDControlInterfacePollMutex"
 	int m_unk0xdc;                       // 0xdc
+};
+
+// The controller manager g_unk0x54a330 points at (0x679d48).
+// VTABLE: LEGORACERS2 0x535f84
+class cUnk0x54a330 : public sUnk0x54a330Data {
+public:
+	int FUN_004b9280(); // (w/g36 frontend.cpp)
+	virtual int VTable0x00();              // 0x4b9500 start
+	virtual void VTable0x04();             // 0x4b9560 stop
+	virtual HANDLE VTable0x08();           // 0x4b94c0 lock, returns the poll mutex or 0
+	virtual void VTable0x0c(HANDLE p_mutex); // 0x4b94e0 unlock
+
+	void FUN_004b7c50(unsigned int p_rate, unsigned int p_ticksPerFrame);
+	int FUN_004b7c70(int p_keep);
+	void FUN_004b7d40();
+	cControllerRecord* FUN_004b7f60(void* p_owner, int p_device, int p_create, int p_record);
+	void FUN_004b8010(void* p_owner, void* p_newOwner, int p_device, int p_newDevice);
+	void FUN_004b8040(void* p_owner, int p_device, int p_record, int p_defaults);
+	void FUN_004b8220(void* p_owner, int p_device, const sControllerBinding* p_binding);
+	void FUN_004b8250(void* p_owner, sControllerState* p_state, int p_device, int p_live);
+	void FUN_004b8460(sControllerTime* p_time);
+	void FUN_004b8520(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks);
+	unsigned int FUN_004b8570();
+	int FUN_004b85a0(int p_force);
+	void FUN_004b8f40(int p_paused); // pause / resume the game clock (not in this unit)
+	void FUN_004b9030();                                  // restart the interval timer (not in this unit)
+	void FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec); // interval timer elapsed (not in this unit)
+	int FUN_004b86f0(cControllerRecord* p_record, int p_frames);
+	void FUN_004b9190(int p_a, const char* p_name); // load the control data file (racemanager.cpp)
+	void FUN_004b90b0(int p_a, const char* p_name); // save it
 };
 
 extern cUnk0x54a330* g_unk0x54a330;

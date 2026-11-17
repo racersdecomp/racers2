@@ -154,6 +154,7 @@ int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
 	float* f = (float*) this;
 	float radius = p_sphere[3];
 	sVec3 rel = *(sVec3*) p_sphere;
+	float* half = &f[12];
 	float pen[3];
 	float dist[3];
 	unsigned int mask = 0;
@@ -164,14 +165,15 @@ int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
 	rel.m_z = rel.m_z - f[2];
 
 	for (i = 0; i < 3; i++) {
-		float d = (rel.m_x * f[3 + i * 3] + rel.m_z * f[5 + i * 3]) + rel.m_y * f[4 + i * 3];
+		sVec3* ax = &m_axis[i];
+		float d = (rel.m_z * ax->m_z + rel.m_x * ax->m_x) + rel.m_y * ax->m_y;
 		dist[i] = d;
-		float a = FUN_inline_Abs(d);
-		pen[i] = (radius + f[12 + i]) - a;
+		float a = FUN_inline_AbsBits(d);
+		pen[i] = (radius + half[i]) - a;
 		if (pen[i] < 0.0f) {
 			return 0;
 		}
-		mask |= a < f[12 + i] ? 0 : 1 << i;
+		mask |= a < half[i] ? 0 : 1 << i;
 	}
 
 	sContact* c = &g_unk0x679e30->m_contacts[g_unk0x679e30->m_count];
@@ -192,9 +194,9 @@ int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
 	case 2:
 	case 4: {
 		int axis = mask == 1 ? 0 : (mask != 2) + 1;
-		float* n = f + axis * 3 + 3;
+		int k = axis * 3;
 		float sgn;
-		if (rel.m_z * n[2] + rel.m_y * n[1] + rel.m_x * n[0] > 0.0f) {
+		if (rel.m_z * f[k + 5] + rel.m_y * f[k + 4] + rel.m_x * f[k + 3] > 0.0f) {
 			sgn = -1.0f;
 		}
 		else {
@@ -203,7 +205,7 @@ int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
 		float* depth = &pen[axis];
 		c->m_unk0x24 = *depth;
 		sVec3* n0 = &c->m_unk0x0c;
-		*n0 = *(sVec3*) n;
+		*n0 = *(sVec3*) &f[k + 3];
 		sVec3* n1 = &c->m_unk0x18;
 		n0->m_x = sgn * n0->m_x;
 		n0->m_y = sgn * n0->m_y;
@@ -236,28 +238,19 @@ int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
 		rel.m_y = 0.0f;
 		rel.m_z = 0.0f;
 		if (mask & 1) {
-			float s = radius - pen[0];
-			if (!FUN_inline_SignBit(dist[0])) {
-				s = -s;
-			}
+			float s = FUN_inline_SignBit(dist[0]) ? radius - pen[0] : -(radius - pen[0]);
 			vx = s * f[3];
 			rel.m_y = s * f[4];
 			rel.m_z = s * f[5];
 		}
 		if (mask & 2) {
-			float s = radius - pen[1];
-			if (!FUN_inline_SignBit(dist[1])) {
-				s = -s;
-			}
+			float s = FUN_inline_SignBit(dist[1]) ? radius - pen[1] : -(radius - pen[1]);
 			vx = s * f[6] + vx;
 			rel.m_y = s * f[7] + rel.m_y;
 			rel.m_z = s * f[8] + rel.m_z;
 		}
 		if (mask & 4) {
-			float s = radius - pen[2];
-			if (!FUN_inline_SignBit(dist[2])) {
-				s = -s;
-			}
+			float s = FUN_inline_SignBit(dist[2]) ? radius - pen[2] : -(radius - pen[2]);
 			vx = s * f[9] + vx;
 			rel.m_y = s * f[10] + rel.m_y;
 			rel.m_z = s * f[11] + rel.m_z;
@@ -269,8 +262,10 @@ int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
 		float len = sqrtf(lenSq);
 		float inv = 1.0f / len;
 		rel.m_x = inv * vx;
-		rel.m_y = rel.m_y * inv;
-		rel.m_z = rel.m_z * inv;
+		float y = rel.m_y; // match-only: y / z locals give the original's operand order (X3)
+		rel.m_y = y * inv;
+		float z = rel.m_z;
+		rel.m_z = z * inv;
 		sVec3* n0 = &c->m_unk0x0c;
 		*n0 = rel;
 		float depth = radius - len;
@@ -281,8 +276,8 @@ int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
 		float r = radius - depth;
 		c->m_unk0x00.m_x = r * n1->m_x + c->m_unk0x00.m_x;
 		c->m_unk0x00.m_y = r * n1->m_y + c->m_unk0x00.m_y;
-		c->m_unk0x4a &= 0xfffd;
 		c->m_unk0x00.m_z = r * n1->m_z + c->m_unk0x00.m_z;
+		c->m_unk0x4a &= 0xfffd;
 		if (p_flag != 0) {
 			c->m_unk0x00.m_x = depth * n1->m_x + c->m_unk0x00.m_x;
 			c->m_unk0x00.m_y = depth * n1->m_y + c->m_unk0x00.m_y;
