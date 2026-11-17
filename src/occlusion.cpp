@@ -562,6 +562,20 @@ void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
 	}
 }
 
+// Cross product stored z, x, y (inline twin of 0x4d5be0) and the dot 0x431ef0.
+struct sOccVec : public sVec3 {
+	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b)
+	{
+		m_z = p_b.m_y * p_a.m_x - p_a.m_y * p_b.m_x;
+		m_x = p_b.m_z * p_a.m_y - p_b.m_y * p_a.m_z;
+		m_y = p_a.m_z * p_b.m_x - p_b.m_z * p_a.m_x;
+	}
+	float FUN_inline_Dot(const sVec3& p_other) const
+	{
+		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
+	}
+};
+
 // Works out which boxes are hidden from the camera's position. Returns 1 if the camera is inside
 // the map and not hidden.
 // FUNCTION: LEGORACERS2 0x4d3a60
@@ -575,95 +589,67 @@ int cUnk0x67bafc::FUN_004d3a60(cCamera* p_camera)
 		return 0;
 	}
 
-	sVec3 pos;
-	pos.m_x = p_camera->m_pos.m_x;
-	pos.m_y = p_camera->m_pos.m_y;
-	pos.m_z = p_camera->m_pos.m_z;
+	sVec3 pos = p_camera->m_pos;
 	if (m_rotated == 1) {
-		pos.m_x = pos.m_x - m_origin.m_x;
-		pos.m_y = pos.m_y - m_origin.m_y;
-		pos.m_z = pos.m_z - m_origin.m_z;
+		pos -= m_origin;
 		pos.FUN_004a4e00(m_matrix);
 	}
-	pos.m_x = pos.m_x - m_offset.m_x;
-	pos.m_y = pos.m_y - m_offset.m_y;
-	pos.m_z = pos.m_z - m_offset.m_z;
+	pos -= m_offset;
 	int cellX = FUN_inline_FloatToInt(pos.m_x * m_invSizeX - 0.5f);
-	float cellZf = pos.m_z * m_invSizeZ - 0.5f;
-	int cellZ = FUN_inline_FloatToInt(cellZf);
+	int cellZ = FUN_inline_FloatToInt(pos.m_z * m_invSizeZ - 0.5f);
 
-	sOcclusionCell* cell;
-	if (cellX < 0 || cellZ < 0 || m_width <= cellX || m_height <= cellZ ||
-		(cell = &m_grid[0][(cellZ << m_log2Width) + cellX], (m_unk0xc8 + cell->m_centre.m_y) + cell->m_half.m_y < pos.m_y)) {
-		FUN_004d46a0(p_camera);
-		return 0;
-	}
-
-	pos.m_x = pos.m_x + m_offset.m_x;
-	pos.m_z = pos.m_z + m_offset.m_z;
-	if (cell->m_centre.m_y - cell->m_half.m_y <= pos.m_y) {
-		cVertexBufferView* vertices = m_mesh->m_unk0x0c;
-		cIndexBufferView* indices = m_mesh->m_unk0x10;
-		vertices->VTable0x04(0, 0, 1, 0);
-		indices->VTable0x04(0, 0, 1);
-		char ray[12];
-		((cOcclusionRenderer*) g_unk0x549dfc)->SFC(m_terrain, ray, &p_camera->m_pos, 1, m_mesh, 1);
-		if ((unsigned short) m_mesh->m_unk0x00 < 2) {
-			m_hidden = 1;
-		}
-		else {
-			unsigned short* index = (unsigned short*) indices->m_unk0x10;
-			int i = 0;
-			if ((unsigned short) m_mesh->m_unk0x00 != 0) {
-				do {
-					cOcclusionVertexView* view = (cOcclusionVertexView*) vertices;
-					float* p;
-					float dx, dy, dz, ax, ay, az, bx, by, bz;
-					p = view->S54(index[0]);
-					dx = pos.m_x - p[0];
-					dy = pos.m_y - p[1];
-					dz = pos.m_z - p[2];
-					p = view->S54(index[1]);
-					ax = p[0];
-					ay = p[1];
-					az = p[2];
-					p = view->S54(index[0]);
-					ax = ax - p[0];
-					ay = ay - p[1];
-					az = az - p[2];
-					p = view->S54(index[2]);
-					bx = p[0];
-					by = p[1];
-					bz = p[2];
-					p = view->S54(index[0]);
-					bz = bz - p[2];
-					float nz = (by - p[1]) * ax - (bx - p[0]) * ay;
-					float nx = bz * ay - (by - p[1]) * az;
-					if ((dz * nz + dy * ((bx - p[0]) * az - bz * ax)) + nx * dx <= 0.0f) {
-						m_hidden = 1;
-						break;
-					}
-					i++;
-					index += 3;
-				} while (i < (int) (unsigned short) m_mesh->m_unk0x00);
+	if (cellX >= 0 && cellZ >= 0 && cellX < m_width && cellZ < m_height) {
+		sOcclusionCell* cell = &m_grid[0][(cellZ << m_log2Width) + cellX];
+		if ((m_unk0xc8 + cell->m_centre.m_y) + cell->m_half.m_y >= pos.m_y) {
+			pos.m_x = pos.m_x + m_offset.m_x;
+			pos.m_z = pos.m_z + m_offset.m_z;
+			if (cell->m_centre.m_y - cell->m_half.m_y > pos.m_y) {
+				m_hidden = 1;
 			}
-		}
-		indices->VTable0x08(0, 1);
-		vertices->VTable0x08(0);
-	}
-	else {
-		m_hidden = 1;
-	}
+			else {
+				cOcclusionVertexView* vertices = (cOcclusionVertexView*) m_mesh->m_unk0x0c;
+				cIndexBufferView* indices = m_mesh->m_unk0x10;
+				((cVertexBufferView*) vertices)->VTable0x04(0, 0, 1, 0);
+				indices->VTable0x04(0, 0, 1);
+				char ray[12];
+				((cOcclusionRenderer*) g_unk0x549dfc)->SFC(m_terrain, ray, &p_camera->m_pos, 1, m_mesh, 1);
+				if ((unsigned short) m_mesh->m_unk0x00 > 1) {
+					unsigned short* index = (unsigned short*) indices->m_unk0x10;
+					for (int i = 0; i < (unsigned short) m_mesh->m_unk0x00; i++, index += 3) {
+						sVec3 d = pos;
+						d -= *(sVec3*) vertices->S54(index[0]);
+						sVec3 a = *(sVec3*) vertices->S54(index[1]);
+						a -= *(sVec3*) vertices->S54(index[0]);
+						sVec3 b = *(sVec3*) vertices->S54(index[2]);
+						b -= *(sVec3*) vertices->S54(index[0]);
+						sVec3 n;
+						n.FUN_inline_Cross(a, b);
+						if (d.FUN_inline_Dot(n) <= 0.0f) {
+							m_hidden = 1;
+							break;
+						}
+					}
+				}
+				else {
+					m_hidden = 1;
+				}
+				indices->VTable0x08(0, 1);
+				((cVertexBufferView*) vertices)->VTable0x08(0);
+			}
 
-	if (m_hidden == 0) {
-		m_unk0xb0 = (sOcclusionRow*) ((char*) m_rowsBase + (m_width * cellZ + cellX) * m_numLevels * 8);
+			if (m_hidden == 0) {
+				m_unk0xb0 = (sOcclusionRow*) ((char*) m_rowsBase + (m_width * cellZ + cellX) * m_numLevels * 8);
+			}
+			FUN_004d46a0(p_camera);
+			if (m_hidden == 1) {
+				FUN_004d3f00(&pos);
+				return 0;
+			}
+			return 1;
+		}
 	}
 	FUN_004d46a0(p_camera);
-	if (m_hidden == 1) {
-		FUN_004d3f00(&pos);
-		return 0;
-	}
-	return 1;
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4d3e10
@@ -807,6 +793,20 @@ found:
 	return 1;
 }
 
+// The 2-bit value of (p_x, p_y) in a row of the quad tree table; 3 = look one level down.
+inline unsigned int FUN_inline_RowBits(sOcclusionRow* p_row, int p_x, int p_y, int p_level)
+{
+	int index = ((p_y >> p_level) << p_row->m_log2Width) + (p_x >> p_level);
+	unsigned int bits = (p_row->m_cells[index >> 2] >> ((index & 3) << 1)) & 3;
+	while (bits == 3) {
+		p_level--;
+		p_row--;
+		index = ((p_y >> p_level) << p_row->m_log2Width) + (p_x >> p_level);
+		bits = (p_row->m_cells[index >> 2] >> ((index & 3) << 1)) & 3;
+	}
+	return bits;
+}
+
 // The visibility state of the cell (p_x, p_y): the box state of the highest level that is not
 // 8, with bit 0 added when the invisible grids cannot see it (0x100 list) or the viewer's row
 // says so.
@@ -814,78 +814,44 @@ found:
 unsigned int cUnk0x67bafc::FUN_004d42e0(int p_x, int p_y)
 {
 	int shift = m_unk0xf4;
-	p_y = p_y >> shift;
+	p_y >>= shift;
 	int x = p_x >> shift;
-	int level = m_numLevels - 1;
-	unsigned int state;
-	if (level >= 0) {
-		sOcclusionCell** grid = &m_grid[level];
-		int diff = m_log2Width - level;
-		do {
-			state = ((sOcclusionCell*) ((char*) *grid + (((p_y >> level) << diff) + (x >> level)) * 0x20))->m_state;
-			if (state != 8) {
-				goto found;
-			}
-			level--;
-			grid--;
-			diff++;
-		} while (level >= 0);
-	}
-	level = 0;
-found:
-	if (state == 4) {
-		return 4;
-	}
-	unsigned int value;
-	if (m_unk0xb0 == m_unk0xb4) {
-		int count = m_visibleCount;
-		if (count < 1) {
-			return state;
+	unsigned int state; // read unassigned when there are no levels, as in the original
+	int level;
+	for (level = m_numLevels - 1; level >= 0; level--) {
+		state = m_grid[level][((p_y >> level) << (m_log2Width - level)) + (x >> level)].m_state;
+		if (state != 8) {
+			break;
 		}
-		value = 0;
-		unsigned int accumulated = 0;
-		int i = 0;
-		if (0 < count) {
-			int** list = m_visibleList;
-			while (1) {
-				int* row = (int*) (*list + level * 2);
-				int index = ((p_y >> level) << *(unsigned char*) ((char*) *list + 5 + level * 8)) + (x >> level);
-				unsigned char bits = *(unsigned char*) ((index >> 2) + row[0]) >> ((index & 3) << 1);
-				int l = level;
-				while ((bits & 3) == 3) {
-					l--;
-					index = ((p_y >> l) << *(unsigned char*) ((char*) row - 3)) + (x >> l);
-					bits = *(unsigned char*) ((index >> 2) + row[-2]) >> ((index & 3) << 1);
-					row -= 2;
-				}
-				if ((bits & 3) == 0) {
+	}
+	if (level < 0) {
+		level = 0;
+	}
+	if (state != 4) {
+		unsigned int value;
+		if (m_unk0xb0 != m_unk0xb4) {
+			value = FUN_inline_RowBits(&m_unk0xb0[level], x, p_y, level);
+		}
+		else {
+			int count = m_visibleCount;
+			if (count <= 0) {
+				return state;
+			}
+			value = 0;
+			for (int i = 0; i < count; i++) {
+				unsigned int bits = FUN_inline_RowBits(&((sOcclusionRow**) m_visibleList)[i][level], x, p_y, level);
+				if (bits == 0) {
 					return state;
 				}
-				value = accumulated | (bits & 3);
-				i++;
-				list++;
-				if (count <= i) {
-					break;
-				}
-				accumulated = value;
+				value |= bits;
 			}
 			if (value == 3) {
 				return state | 1;
 			}
 		}
+		return value | state;
 	}
-	else {
-		int* row = (int*) ((char*) m_unk0xb0 + level * 8);
-		int index = ((p_y >> level) << *((unsigned char*) row + 5)) + (x >> level);
-		unsigned char bits = *(unsigned char*) ((index >> 2) + row[0]) >> ((index & 3) << 1);
-		while ((value = bits & 3) == 3) {
-			level--;
-			index = ((p_y >> level) << *((unsigned char*) row - 3)) + (x >> level);
-			bits = *(unsigned char*) ((index >> 2) + row[-2]) >> ((index & 3) << 1);
-			row -= 2;
-		}
-	}
-	return value | state;
+	return state;
 }
 
 // Tests a box against the five planes. Returns 4 if it is outside, 0 if completely inside, 8 if
@@ -1383,18 +1349,6 @@ void cUnk0x67bafc::FUN_004d54f0(cTerrain2* p_terrain, int p_x, int p_y, int* p_c
 // Tests p_point against the four edges of a quad of m_vbB and the quad's plane (inside = 1).
 // The edge tests use maths.h's operator-= (0x43d230) and inline twins of the cross 0x4d5be0 and the dot 0x431ef0:
 // the original's inline budget runs out in the third and fourth test.
-struct sOccVec : public sVec3 {
-	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b)
-	{
-		m_z = p_b.m_y * p_a.m_x - p_a.m_y * p_b.m_x;
-		m_x = p_b.m_z * p_a.m_y - p_b.m_y * p_a.m_z;
-		m_y = p_a.m_z * p_b.m_x - p_b.m_z * p_a.m_x;
-	}
-	float FUN_inline_Dot(const sVec3& p_other) const
-	{
-		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
-	}
-};
 
 // match-only: the original's budget cut leaves the 4th test's three subtractions as calls of 0x43d230; ours
 // inlines them (caller ~100 IL units bigger, L5e). A body defined under inline_depth(0) is itself inlined but

@@ -616,6 +616,64 @@ int sSatAxis::FUN_0050d770(const sVec3* p_a, const sVec3* p_b, float p_radius, c
 	return 0;
 }
 
+// match-only: the original expands the inline body of 0x50d770 at six edge axes of 0x50cdb0 and a similar body
+// at its three box axes, with the cross 0x4d5be0, the dot 0x431ef0 and the test 0x50d740 inline in the header
+// and cut by the inline budget (axes 1-3: dot inline, test called; axes 4-6: cross called, first dot inline,
+// second dot and test called; axes 7-9: all called; axes 10-12: 0x50d770 called). Our caller is ~1400 IL units
+// bigger at axis 4 than that cut allows (notes/workers/b23.md), so the cut is written out by hand here.
+struct sHullSatAxis : public sSatAxis {
+	// the dot 0x431ef0 where the original inlines it (p_p first, z + y first)
+	static float FUN_inline_Dot(const sVec3& p_p, const sVec3& p_axis)
+	{
+		return ((p_p.m_z * p_axis.m_z) + (p_p.m_y * p_axis.m_y)) + (p_p.m_x * p_axis.m_x);
+	}
+	void FUN_inline_Extents(float p_s, float p_sign)
+	{
+		float sum = p_sign + p_s;
+		if ((*(unsigned int*) &p_sign) & 0x80000000) {
+			m_min = sum;
+			m_max = p_s;
+		} else {
+			m_max = sum;
+			m_min = p_s;
+		}
+	}
+	// axes 1-3: one of the box's axes; p_d1 / p_d2 are the projections of the triangle's edges
+	int FUN_inline_BoxAxis(const sVec3* p_axis, float p_radius, const sVec3* p_p, float p_d1, float p_d2)
+	{
+		m_axis = *p_axis;
+		m_radius = p_radius;
+		float s = FUN_inline_Dot(*p_p, m_axis);
+		float t1 = p_d1 + s;
+		float t2 = p_d2 + s;
+		m_min = s > t1 ? t1 : s;
+		m_min = m_min > t2 ? t2 : m_min;
+		m_max = s <= t1 ? t1 : s;
+		m_max = m_max <= t2 ? t2 : m_max;
+		return FUN_0050d740();
+	}
+	// axes 4-6: 0x50d770 with the first dot inline
+	int FUN_inline_EdgeA(const sVec3* p_a, const sVec3* p_b, float p_radius, const sVec3* p_p, const sVec3* p_q)
+	{
+		((sVec3Cross*) &m_axis)->FUN_004d5be0(p_a, p_b);
+		m_radius = p_radius;
+		float s = FUN_inline_Dot(*p_p, m_axis);
+		float sign = p_q->FUN_00431ef0(m_axis);
+		FUN_inline_Extents(s, sign);
+		return FUN_0050d740();
+	}
+	// axes 7-9: 0x50d770 with every helper called
+	int FUN_inline_EdgeB(const sVec3* p_a, const sVec3* p_b, float p_radius, const sVec3* p_p, const sVec3* p_q)
+	{
+		((sVec3Cross*) &m_axis)->FUN_004d5be0(p_a, p_b);
+		m_radius = p_radius;
+		float s = p_p->FUN_00431ef0(m_axis);
+		float sign = p_q->FUN_00431ef0(m_axis);
+		FUN_inline_Extents(s, sign);
+		return FUN_0050d740();
+	}
+};
+
 // A box against the triangle: the separating axis test over the triangle normal, the box's three
 // axes and the nine edge cross products. Fills the 13 axis records and returns 1 when no axis
 // separates them. The box is read as floats: centre (0), axes (3, 6, 9), half extents (12).
@@ -665,19 +723,7 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	float e02a0 = ((e02x * A0->m_x) + (e02y * A0->m_y)) + (e02z * A0->m_z);
 
 	// Axis 1: the box's axis 0.
-	p_out->m_axis = *A0;
-	float h0 = p_box->m_half.m_x;
-	p_out->m_radius = h0;
-	{
-		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
-		float t1 = e01a0 + s;
-		float t2 = e02a0 + s;
-		p_out->m_min = s > t1 ? t1 : s;
-		p_out->m_min = p_out->m_min > t2 ? t2 : p_out->m_min;
-		p_out->m_max = s <= t1 ? t1 : s;
-		p_out->m_max = p_out->m_max <= t2 ? t2 : p_out->m_max;
-	}
-	if (p_out->FUN_0050d740()) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A0, p_box->m_half.m_x, &rel, e01a0, e02a0)) {
 		return 0;
 	}
 	p_out++;
@@ -685,19 +731,7 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	// Axis 2: the box's axis 1.
 	float e01a1 = ((e01z * A1->m_z) + (e01y * A1->m_y)) + (e01x * A1->m_x);
 	float e02a1 = ((e02z * A1->m_z) + (e02y * A1->m_y)) + (e02x * A1->m_x);
-	p_out->m_axis = *A1;
-	float h1 = p_box->m_half.m_y;
-	p_out->m_radius = h1;
-	{
-		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
-		float t1 = e01a1 + s;
-		float t2 = e02a1 + s;
-		p_out->m_min = s > t1 ? t1 : s;
-		p_out->m_min = p_out->m_min > t2 ? t2 : p_out->m_min;
-		p_out->m_max = s <= t1 ? t1 : s;
-		p_out->m_max = p_out->m_max <= t2 ? t2 : p_out->m_max;
-	}
-	if (p_out->FUN_0050d740()) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A1, p_box->m_half.m_y, &rel, e01a1, e02a1)) {
 		return 0;
 	}
 	p_out++;
@@ -706,19 +740,7 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	sVec3* A2 = &p_box->m_axis[2];
 	float e01a2 = ((e01y * A2->m_y) + (e01x * A2->m_x)) + (e01z * A2->m_z);
 	float e02a2 = ((e02y * A2->m_y) + (e02x * A2->m_x)) + (e02z * A2->m_z);
-	p_out->m_axis = *A2;
-	float h2 = p_box->m_half.m_z;
-	p_out->m_radius = h2;
-	{
-		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
-		float t1 = e01a2 + s;
-		float t2 = e02a2 + s;
-		p_out->m_min = s > t1 ? t1 : s;
-		p_out->m_min = p_out->m_min > t2 ? t2 : p_out->m_min;
-		p_out->m_max = s <= t1 ? t1 : s;
-		p_out->m_max = p_out->m_max <= t2 ? t2 : p_out->m_max;
-	}
-	if (p_out->FUN_0050d740()) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A2, p_box->m_half.m_z, &rel, e01a2, e02a2)) {
 		return 0;
 	}
 	p_out++;
@@ -736,44 +758,14 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	f02.m_x = e02x;
 	f02.m_y = e02y;
 	f02.m_z = e02z;
-	{
-		float r = (e01a1 * p_box->m_half.m_z) + (e01a2 * p_box->m_half.m_y);
-		((sVec3Cross*) &p_out->m_axis)->FUN_004d5be0(A0, &f01);
-		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
-		p_out->m_radius = r;
-		float sign = f02.FUN_00431ef0(p_out->m_axis);
-		float sum = sign + s;
-		if ((*(unsigned int*) &sign & 0x80000000) == 0) {
-			p_out->m_max = sum;
-			p_out->m_min = s;
-		} else {
-			p_out->m_min = sum;
-			p_out->m_max = s;
-		}
-	}
-	if (p_out->FUN_0050d740()) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f01, (e01a1 * p_box->m_half.m_z) + (e01a2 * p_box->m_half.m_y), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
 
 	e02a1 = FUN_inline_Abs(e02a1);
 	e02a2 = FUN_inline_Abs(e02a2);
-	{
-		float r = (e02a1 * p_box->m_half.m_z) + (e02a2 * p_box->m_half.m_y);
-		((sVec3Cross*) &p_out->m_axis)->FUN_004d5be0(A0, &f02);
-		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
-		p_out->m_radius = r;
-		float sign = f01.FUN_00431ef0(p_out->m_axis);
-		float sum = sign + s;
-		if ((*(unsigned int*) &sign & 0x80000000) == 0) {
-			p_out->m_max = sum;
-			p_out->m_min = s;
-		} else {
-			p_out->m_min = sum;
-			p_out->m_max = s;
-		}
-	}
-	if (p_out->FUN_0050d740()) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f02, (e02a1 * p_box->m_half.m_z) + (e02a2 * p_box->m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
@@ -784,85 +776,25 @@ int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
 	e12.m_z = e12.m_z - f01.m_z;
 	float e12a2 = FUN_inline_AbsBits(((e12.m_y * p_box->m_axis[2].m_y) + (e12.m_x * p_box->m_axis[2].m_x)) + (e12.m_z * p_box->m_axis[2].m_z));
 	float e12a1 = FUN_inline_AbsBits(((e12.m_z * A1->m_z) + (e12.m_y * A1->m_y)) + (e12.m_x * A1->m_x));
-	{
-		float r = (e12a1 * p_box->m_half.m_z) + (e12a2 * p_box->m_half.m_y);
-		((sVec3Cross*) &p_out->m_axis)->FUN_004d5be0(A0, &e12);
-		float s = ((rel.m_z * p_out->m_axis.m_z) + (rel.m_y * p_out->m_axis.m_y)) + (rel.m_x * p_out->m_axis.m_x);
-		p_out->m_radius = r;
-		float sign = f01.FUN_00431ef0(p_out->m_axis);
-		float sum = sign + s;
-		if ((*(unsigned int*) &sign & 0x80000000) == 0) {
-			p_out->m_max = sum;
-			p_out->m_min = s;
-		} else {
-			p_out->m_min = sum;
-			p_out->m_max = s;
-		}
-	}
-	if (p_out->FUN_0050d740()) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &e12, (e12a1 * p_box->m_half.m_z) + (e12a2 * p_box->m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 
 	e01a0 = FUN_inline_Abs(e01a0);
 	e02a0 = FUN_inline_Abs(e02a0);
-	{
-		float r = (e01a0 * p_box->m_half.m_z) + (e01a2 * p_box->m_half.m_x);
-		((sVec3Cross*) &p_out->m_axis)->FUN_004d5be0(A1, &f01);
-		p_out->m_radius = r;
-		float s = rel.FUN_00431ef0(p_out->m_axis);
-		float sign = f02.FUN_00431ef0(p_out->m_axis);
-		float sum = sign + s;
-		if ((*(unsigned int*) &sign & 0x80000000) == 0) {
-			p_out->m_max = sum;
-			p_out->m_min = s;
-		} else {
-			p_out->m_min = sum;
-			p_out->m_max = s;
-		}
-	}
-	if (p_out->FUN_0050d740()) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f01, (e01a0 * p_box->m_half.m_z) + (e01a2 * p_box->m_half.m_x), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
 
-	{
-		float r = (e02a0 * p_box->m_half.m_z) + (e02a2 * p_box->m_half.m_x);
-		((sVec3Cross*) &p_out->m_axis)->FUN_004d5be0(A1, &f02);
-		p_out->m_radius = r;
-		float s = rel.FUN_00431ef0(p_out->m_axis);
-		float sign = f01.FUN_00431ef0(p_out->m_axis);
-		float sum = sign + s;
-		if ((*(unsigned int*) &sign & 0x80000000) == 0) {
-			p_out->m_max = sum;
-			p_out->m_min = s;
-		} else {
-			p_out->m_min = sum;
-			p_out->m_max = s;
-		}
-	}
-	if (p_out->FUN_0050d740()) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f02, (e02a0 * p_box->m_half.m_z) + (e02a2 * p_box->m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 
 	float e12a0 = FUN_inline_AbsBits(((e12.m_y * A0->m_y) + (e12.m_x * A0->m_x)) + (e12.m_z * A0->m_z));
-	{
-		float r = (e12a0 * p_box->m_half.m_z) + (e12a2 * p_box->m_half.m_x);
-		((sVec3Cross*) &p_out->m_axis)->FUN_004d5be0(A1, &e12);
-		p_out->m_radius = r;
-		float s = rel.FUN_00431ef0(p_out->m_axis);
-		float sign = f01.FUN_00431ef0(p_out->m_axis);
-		float sum = sign + s;
-		if ((*(unsigned int*) &sign & 0x80000000) == 0) {
-			p_out->m_max = sum;
-			p_out->m_min = s;
-		} else {
-			p_out->m_min = sum;
-			p_out->m_max = s;
-		}
-	}
-	if (p_out->FUN_0050d740()) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &e12, (e12a0 * p_box->m_half.m_z) + (e12a2 * p_box->m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;

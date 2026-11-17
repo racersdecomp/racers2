@@ -513,7 +513,7 @@ cTextureObject* cUnk0x549dfcView::FUN_004c09a0(char* p_name, int p_load)
 	for (i = 0; i < 0x20; i++) {
 		if ((list[i].m_flags & 1) == 0) {
 			cTextureSequence* sequence = &list[i];
-			sequence->m_flags |= 3;
+			sequence->m_unk0x06 |= 3; // 16-bit OR (VC6 narrows it to `or byte ptr`)
 			sequence->VTable0x00(p_name);
 			if (p_load != 0) {
 				sequence->VTable0x04();
