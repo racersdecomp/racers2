@@ -386,17 +386,22 @@ void cWaterSheet::FUN_004f7d10()
 	}
 }
 
+static inline int FUN_inline_WsVisible(cCamera* p_camera, const sVec3* p_pos, float p_radius)
+{
+	return p_camera->m_unk0x270[0].FUN_004aa730(p_pos, p_radius);
+}
+
 // FUNCTION: LEGORACERS2 0x4f8050
 void cWaterSheet::FUN_004aa790()
 {
-	float radius = m_unk0x68;
-	if (g_unk0x679ef0->m_unk0x270[0].FUN_004aa730(&m_desc.m_pos, radius) == 1) {
+	if (FUN_inline_WsVisible(g_unk0x679ef0, &m_desc.m_pos, m_unk0x68) == 1) {
 		m_unk0xb4 = 1;
 		sVec3 pos = m_desc.m_pos;
 		float thr = 2.0f;
-		sVec3* cam = ((cMobileBody*) g_unk0x679ef0)->GetPos();
+		sVec3* cam = g_unk0x679ef0->GetPos();
 		pos -= *cam;
-		float dist = sqrt(pos.m_x * pos.m_x + (pos.m_y * pos.m_y + pos.m_z * pos.m_z)) / m_unk0x68;
+		float len = sqrt(pos.FUN_inline_LengthSq());
+		float dist = len / m_unk0x68;
 		int lod = 3;
 		for (int i = 0; i < 4; i++) {
 			if (dist < thr) {
@@ -410,8 +415,10 @@ void cWaterSheet::FUN_004aa790()
 		if (m_unk0xa4 != lod) {
 			m_unk0xa4 = lod;
 			FUN_004f7d10();
-			m_unk0xd0->m_unk0x00 = m_unk0x84[m_unk0xa4] - 2;
-			m_unk0xd0->m_unk0x02 = m_unk0x94[m_unk0xa4];
+			int count = m_unk0x84[m_unk0xa4] - 2;
+			m_unk0xd0->m_unk0x00 = count;
+			int first = m_unk0x94[m_unk0xa4];
+			m_unk0xd0->m_unk0x02 = first;
 			m_unk0xd0->m_unk0x10 = (cIndexBufferView*) m_unk0xbc[m_unk0xa4];
 		}
 
@@ -419,7 +426,8 @@ void cWaterSheet::FUN_004aa790()
 			VTable0x34(0);
 		}
 		else {
-			g_renderer->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, FUN_004f81b0());
+			int key = FUN_004f81b0();
+			g_renderer->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, key);
 		}
 	}
 }
