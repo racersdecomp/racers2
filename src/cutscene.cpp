@@ -67,26 +67,30 @@ cCutscene::~cCutscene()
 {
 }
 
-// The description of the two overlay objects (a cSplineLinker, 0x84 bytes), a static of the
-// initialiser: type 10, "NoName", everything else empty.
-struct sCutsceneOverlayDesc : public sSplineLinkerDesc {
-	sCutsceneOverlayDesc()
+// The description of the two overlay objects (a cSplineLinker's sSplineLinkerDesc, 0x84 bytes), a static of the
+// initialiser built by one constructor call: type 10, "NoName", everything else empty. The two names that overlay
+// the placement are by-value parameters (each temporary is copied into the parameter, then into the static).
+// SIZE 0x84
+struct sCutsceneOverlayDesc {
+	sCutsceneOverlayDesc(const sObjectDescHeader& p_head, sName24 p_unk0x34, sName24 p_unk0x4c)
+		: m_head(p_head), m_unk0x34(p_unk0x34), m_unk0x4c(p_unk0x4c), m_unk0x64(0.0f), m_unk0x68(1), m_unk0x6c(0.0f),
+		  m_unk0x70(0.0f), m_unk0x74(0.0f), m_unk0x78(0.0f), m_unk0x7c(0.0f), m_unk0x80(0)
 	{
-		m_flags = 10;
-		m_name = sName24("NoName");
-		m_parentName = sName24(g_unk0x553888);
-		*(sName24*) &m_placement = sName24(g_unk0x553888);
-		*(sName24*) ((char*) this + 0x4c) = sName24(g_unk0x553888);
-		m_unk0x64 = 0.0f;
-		m_unk0x68 = 1;
-		m_unk0x6c = 0.0f;
-		m_unk0x70 = 0.0f;
-		m_unk0x74 = 0.0f;
-		m_unk0x78 = 0.0f;
-		m_unk0x7c = 0.0f;
-		m_unk0x80 = 0;
 	}
 	~sCutsceneOverlayDesc() {}
+
+	sObjectDescHeader m_head; // 0x00
+	sName24 m_unk0x34;        // 0x34
+	sName24 m_unk0x4c;        // 0x4c
+	int m_unk0x60;            // 0x60 (not set)
+	float m_unk0x64;          // 0x64
+	int m_unk0x68;            // 0x68
+	float m_unk0x6c;          // 0x6c
+	float m_unk0x70;          // 0x70
+	float m_unk0x74;          // 0x74
+	float m_unk0x78;          // 0x78
+	float m_unk0x7c;          // 0x7c
+	int m_unk0x80;            // 0x80
 };
 
 // Initialise: create the 12 camera rigs and the two overlays, build the event list and prepare
@@ -103,14 +107,14 @@ void cCutscene::FUN_004a2f10()
 
 		// static local at 0x572d58 (not a reccmp GLOBAL: D8)
 		// ?s_desc@?4??FUN_004a2f10@cCutscene@@UAEXXZ@4UsCutsceneOverlayDesc@@A
-		static sCutsceneOverlayDesc s_desc;
+		static sCutsceneOverlayDesc s_desc(sObjectDescHeader(10, sName24("NoName"), sName24(g_unk0x553888)),
+										   sName24(g_unk0x553888), sName24(g_unk0x553888));
 
 		int i;
 		for (i = 0; i < 2; i++) {
-			cSplineLinker* overlay = new cSplineLinker(&s_desc);
-			m_overlays[i] = (cUnk0x4d6b00*) overlay;
-			overlay->FUN_004a2f10();
-			FUN_inline_SetFlag(&overlay->m_flags, 4);
+			m_overlays[i] = (cUnk0x4d6b00*) new cSplineLinker((sSplineLinkerDesc*) &s_desc);
+			m_overlays[i]->FUN_004a2f10();
+			FUN_inline_SetFlag(&m_overlays[i]->m_flags, 4);
 		}
 
 		if (g_unk0x53e3c0->m_unk0x04 != 0 || g_unk0x554450 == 6) {
@@ -129,8 +133,9 @@ void cCutscene::FUN_004a2f10()
 			}
 		}
 
+		cUnk0x47c060* rigs = m_unk0x6c;
 		for (i = 0; i < 12; i++) {
-			m_unk0x6c[i].FUN_0047c090();
+			rigs[i].FUN_0047c090();
 		}
 	}
 

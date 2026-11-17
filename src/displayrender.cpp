@@ -248,7 +248,7 @@ int cDisplay::VTable0x020(int p_flags)
 		target->GetDesc(&desc);
 		VTable0x124(7);
 		VTable0x098(0);
-		SetRenderState(D3DRS_ZWRITEENABLE, (p_flags >> 1) & 1);
+		SetRenderState(D3DRS_ZWRITEENABLE, ((unsigned int) p_flags >> 1) & 1);
 		if ((p_flags & 4) && m_unk0x24570 == 1) {
 			SetRenderState(D3DRS_STENCILENABLE, 1);
 			SetRenderState(D3DRS_STENCILFUNC, D3DCMP_ALWAYS);

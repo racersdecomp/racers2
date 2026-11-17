@@ -160,7 +160,8 @@ struct sTexSet4 {
 // Vertex of an untransformed single-texture primitive (sPrimitive types 0, 2, 4, 6).
 // SIZE 0x18
 struct sPrimVertex {
-	sPrimVertex(); // the shared empty constructor 0x409190
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
+	sPrimVertex() {} // the shared empty constructor 0x409190 when emitted
 
 	float m_x;       // 0x00
 	float m_y;       // 0x04
