@@ -657,6 +657,30 @@ inline void sModelBoundsLoad::FUN_inline_Set(const sVec3& p_first, const sModelB
 }
 #pragma inline_depth()
 
+// The lowest channel (0..3) no layer uses; raises the channel count to cover it.
+static inline int FUN_inline_FreeChannel(sModelMeshLayers* p_layers)
+{
+	int n = p_layers->m_count;
+	int value = 0;
+	do {
+		int k;
+		for (k = 0; k < n; k++) {
+			if ((p_layers->m_layers[k].m_unk0x04.m_unk0x02 & 0xf) == value) {
+				break;
+			}
+		}
+		if (k == n) {
+			break;
+		}
+		value++;
+	} while (value < 4);
+
+	if (value >= (signed char) p_layers->m_unk0x07) {
+		p_layers->m_unk0x07 = (unsigned char) (value + 1);
+	}
+	return value;
+}
+
 // Reads the model (MDL0 / MDL1 / MDL2) from the file: header, bounds, the bitmap and material
 // tables, then the geometry groups with their meshes (vertex and index buffers).
 // FUNCTION: LEGORACERS2 0x4a8140
@@ -847,24 +871,7 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 					if (g_renderer->VTable0x70(layer->m_unk0x00) == 1) {
 						value = layer->m_unk0x04.m_unk0x02 & 0xf;
 						if (value == 0xf) {
-							int n = mesh->m_layers.m_count;
-							value = 0;
-							do {
-								int k;
-								for (k = 0; k < n; k++) {
-									if ((mesh->m_layers.m_layers[k].m_unk0x04.m_unk0x02 & 0xf) == value) {
-										break;
-									}
-								}
-								if (k == n) {
-									break;
-								}
-								value++;
-							} while (value < 4);
-
-							if (value >= (signed char) mesh->m_layers.m_unk0x07) {
-								mesh->m_layers.m_unk0x07 = (unsigned char) (value + 1);
-							}
+							value = FUN_inline_FreeChannel(&mesh->m_layers);
 						}
 					}
 					layer->m_unk0x04.m_unk0x02 = (unsigned char) value;
