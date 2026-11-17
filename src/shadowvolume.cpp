@@ -595,9 +595,9 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 		sVec3 up;
 		up.FUN_inline_Set(matrix.FUN_inline_Get(1), matrix.FUN_inline_Get(4), matrix.FUN_inline_Get(7));
 		sVec3 pos = p_inst->m_pos;
-		if (up.m_y >= 0.5f) {
-			float fade = p_inst->m_fade;
-			float strength = (1.0f - fade) * ((up.m_y - 0.5f) * 2.0f);
+		float upY = up.FUN_inline_Dot(sVec3C(0.0f, 1.0f, 0.0f));
+		if (upY >= 0.5f) {
+			float strength = (1.0f - p_inst->m_fade) * ((upY - 0.5f) * 2.0f);
 			unsigned int alpha = FUN_inline_FloatToInt(strength * 255.0f);
 			if (alpha & 0x80000000) {
 				alpha = 0;
