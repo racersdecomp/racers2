@@ -1098,7 +1098,7 @@ void cMiniFig::FUN_00450d60()
 			cMiniFigPart* part = m_unk0x64;
 			part->m_unk0x19c = v;
 			part->m_unk0x1cc = 1.0f;
-			part->FUN_004c26e0(1);
+			m_unk0x64->FUN_004c26e0(1);
 		}
 	}
 	else if (g_unk0x554450 == 4) {
@@ -1114,8 +1114,8 @@ void cMiniFig::FUN_00450d60()
 			sVec3 v = *p;
 			m_unk0x64->FUN_004c26e0(1);
 			cMiniFigPart* part = m_unk0x64;
-			part->m_unk0x1cc = 1.0f;
 			part->m_unk0x19c = v;
+			part->m_unk0x1cc = 1.0f;
 		}
 	}
 }
