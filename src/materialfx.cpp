@@ -511,14 +511,11 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 		cUnk0x549dfcView* renderer = g_renderer;
 		cModel* model = renderer->m_unk0x4cc->m_unk0x08;
 		int groups = model->m_numGroups;
-		if (0 < groups) {
-			int offset = 0;
-			do {
-				sModelGroup* g = (sModelGroup*) ((char*) model->m_groups + offset);
-				sModelMesh* mesh = g->m_meshes;
-				int count = g->m_numMeshes;
-				if (0 < count) {
-					do {
+		for (int i = 0; i < groups; i++) {
+			sModelGroup* g = &model->m_groups[i];
+			sModelMesh* mesh = g->m_meshes;
+			int count = g->m_numMeshes;
+			for (int j = 0; j < count; j++) {
 						sUnk0x4c06d0* material = g_renderer->FUN_004c06d0(mesh->m_unk0x04);
 						if (material != 0 && strcmp(&material->m_unk0x4c, name) == 0) {
 							cVertexBufferView* vb = mesh->m_unk0x0c;
@@ -528,8 +525,8 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 								sVec3 min = sFxVec3C(2147483648.0f, 2147483648.0f, 2147483648.0f);
 								sVec3 max = sFxVec3C(-2147483648.0f, -2147483648.0f, -2147483648.0f);
 								int n = vb->VTable0x30();
-								if (0 < n) {
-									do {
+								int k;
+								for (k = 0; k < n; k++) {
 										sVec3* p = vb->VTable0x58();
 										if (min.m_x > p->m_x) {
 											min.m_x = p->m_x;
@@ -551,16 +548,13 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 											max.m_z = p->m_z;
 										}
 										vb->VTable0x50();
-										n--;
-									} while (n != 0);
 								}
 								max -= min;
 								max.m_x = 1.0f / max.m_x;
 								max.m_y = 1.0f / max.m_y;
 								vb->VTable0x4c(0);
 								n = vb->VTable0x30();
-								if (0 < n) {
-									do {
+								for (k = 0; k < n; k++) {
 										float t[2];
 										t[0] = (((vb->VTable0x58()->m_x - min.m_x) * max.m_x - 0.5f) + g_unk0x570c40) * g_unk0x543640;
 										t[1] = (((vb->VTable0x58()->m_y - min.m_y) * max.m_y - 0.5f) + g_unk0x570c44) * g_unk0x543640;
@@ -569,19 +563,12 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 										uv[1] = s_axis1.m_x * t[0] + t[1] * s_axis1.m_y + 0.5f;
 										vb->VTable0x90(0, uv);
 										vb->VTable0x50();
-										n--;
-									} while (n != 0);
 								}
 								vb->VTable0x08(1);
 							}
 						}
-						mesh++;
-						count--;
-					} while (count != 0);
-				}
-				offset += sizeof(sModelGroup);
-				groups--;
-			} while (groups != 0);
+				mesh++;
+			}
 		}
 		renderer = g_renderer;
 		renderer->VTable0x168(1, &s_matrix0, &s_offset);

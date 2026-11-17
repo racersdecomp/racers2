@@ -353,7 +353,7 @@ def env_key_text():
             env += " steer=" + hashlib.sha1(Path(steer).read_bytes()).hexdigest()[:12]
         except OSError:
             pass
-    return env + saves_key() + actions_key()
+    return env + saves_key() + actions_key() + d3d_key()
 
 
 # (rt10) Save fixtures: LR2_SAVES=<name> (a scenario's env) = the directory $LR2_SHARED/build-hook/rtsaves/<name>/ holding
@@ -488,7 +488,7 @@ def cache_key(syms, text, timeout, nodll=False, args_game=None):
 # `--refresh-ref` (env RT_REFRESH_REF=1) relaunches them. The key must be complete: a stale reference would let a
 # zero-divergence check pass silently.
 REF_DIR = SHARED / "build-hook" / "rtref"
-REF_SOURCES = ("hook/hookmain.cpp", "hook/rtshared.h", "hook/launcher.cpp", "hook/CMakeLists.txt",
+REF_SOURCES = ("hook/hookmain.cpp", "hook/nulld3d8.cpp", "hook/nulld3d8.h", "hook/rtshared.h", "hook/launcher.cpp", "hook/CMakeLists.txt",
                "tools/hook_gen.py", "tools/hook_build.sh")
 _ref_ident = {}
 
@@ -593,7 +593,7 @@ def ref_key(text, timeout, args_game, extra):
             env += " steer=" + hashlib.sha1(Path(steer).read_bytes()).hexdigest()
         except OSError:
             env += " steer=missing"
-    env += saves_key() + actions_key()
+    env += saves_key() + actions_key() + d3d_key()
     ident = f"v1|{harness_hash()}|{timeout}|{' '.join(args_game)}|{env}|{norm}|{extra}|{PROBE}|{EXPECT}|{TRACE}|{TRACE_EVERY}"
     return "ref-" + hashlib.sha1(ident.encode()).hexdigest()[:20]
 
@@ -1557,6 +1557,61 @@ def set_clock(speed=None, fixed_step=None, fast=None):
             os.environ.pop("LR2HOOK_FASTSTART", None)
 
 
+# (nd1) Headless mode: lr2hook / lr2tap give the game a null Direct3D 8 (hook/nulld3d8.cpp) whose adapter answers are
+# replayed from D3D_CAPTURE, recorded once on the real device with `rt.sh d3dcapture` (display awake). No display is
+# needed; state and draw-call traces are those of the real device (validated: notes/workers/nd1.md); screenshots are
+# black (pixel oracle: --real-display). The capture's content is part of every cache key (d3d_key).
+D3D_CAPTURE = SHARED / "build-hook" / "d3d8_capture.txt"
+
+
+def set_headless(flag=None):
+    if flag is None:
+        flag = os.environ.get("RT_HEADLESS", "0") == "1"
+    if not flag:
+        os.environ.pop("LR2HOOK_HEADLESS", None)
+        os.environ.pop("LR2HOOK_D3DDATA", None)
+        return
+    if not D3D_CAPTURE.exists():
+        print(f"rt: --headless needs {D3D_CAPTURE}: run `tools/rt.sh d3dcapture` once with the display awake "
+              "(or use --real-display / RT_HEADLESS=0)", flush=True)
+        sys.exit(2)
+    os.environ["LR2HOOK_HEADLESS"] = "1"
+    os.environ["LR2HOOK_D3DDATA"] = str(D3D_CAPTURE)
+
+
+def d3d_key():
+    if os.environ.get("LR2HOOK_HEADLESS") != "1":
+        return ""
+    try:
+        return " d3d=" + hashlib.sha1(D3D_CAPTURE.read_bytes()).hexdigest()[:12]
+    except OSError:
+        return " d3d=missing"
+
+
+def cmd_d3dcapture(a):
+    """One zero-hook launch of a scenario on the REAL device with LR2HOOK_D3DCAPTURE: every adapter answer, the
+    behaviour probes and the game's GetAvailableTextureMem / ValidateDevice answers -> D3D_CAPTURE."""
+    tmp = D3D_CAPTURE.with_suffix(".new")
+    D3D_CAPTURE.parent.mkdir(parents=True, exist_ok=True)
+    if tmp.exists():
+        tmp.unlink()
+    env = dict(os.environ, LR2HOOK_D3DCAPTURE=str(tmp), RT_HEADLESS="0")
+    env.pop("LR2HOOK_HEADLESS", None)
+    p = subprocess.run([sys.executable, str(Path(__file__).resolve()), "scenario", a.scenario, "--zero", "--fresh",
+                        "--real-display"], env=env, text=True, capture_output=True, errors="replace")
+    print(p.stdout.strip().splitlines()[0] if p.stdout.strip() else p.stderr[-500:])
+    text = tmp.read_text(errors="replace") if tmp.exists() else ""
+    count = re.search(r"^count (\w+) ", text, re.M)
+    n = int(count.group(1), 16) if count else 0
+    if not n or "\ntexmem " not in text:
+        print(f"rt: d3dcapture FAILED: {n} adapters, texmem {'yes' if 'texmem ' in text else 'no'} "
+              f"({tmp}; the display must be awake)")
+        return 2
+    tmp.replace(D3D_CAPTURE)
+    print(f"rt: d3dcapture: {n} adapter(s), {text.count(chr(10))} records -> {D3D_CAPTURE}")
+    return 0
+
+
 def cmd_scenario(a):
     if a.name not in SCENARIOS:
         print("scenarios: " + "; ".join(f"{k}: {v[3]}" for k, v in SCENARIOS.items()))
@@ -1724,6 +1779,9 @@ EXE_HELP = ("ours: the test run is OUR standalone exe (build/LEGORacers2.exe, to
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import stalecheck
+    stalecheck.warn("rt")
 
     def clock_args(p):
         p.add_argument("--speed", default=None, help="game clocks run X times faster than wall time (e.g. 4)")
@@ -1742,7 +1800,14 @@ def main():
                        "budget, else --timeout seconds of game time); the wall clock is only a safety cap")
         p.add_argument("--refresh-ref", dest="refresh_ref", action="store_true",
                        help="relaunch the zero-hook references instead of using the machine-wide reference cache")
+        p.add_argument("--headless", dest="headless", action="store_true", default=None,
+                       help="(nd1) null Direct3D 8: no display needed, nothing rendered (draw traces and state traces as "
+                       "on the real device; screenshots are black, so pixel checks are skipped). Default: env RT_HEADLESS=1")
+        p.add_argument("--real-display", dest="headless", action="store_false",
+                       help="the real Direct3D device (needs the display awake; the only mode with pixels)")
     sub.add_parser("build")
+    p = sub.add_parser("d3dcapture", help="(nd1) record the real Direct3D 8 answers for --headless (display awake)")
+    p.add_argument("--scenario", default="race")
     p = sub.add_parser("run")
     clock_args(p)
     p.add_argument("--keys", default=None, help='scripted input, e.g. "3:ESC,6.5:ENTER,8:DOWN:500" (seconds:key[:hold ms])')
@@ -1852,6 +1917,8 @@ def main():
     if getattr(a, "keys", None):
         os.environ["LR2HOOK_KEYS"] = a.keys  # read by lr2hook.dll; part of the result-cache key
     set_clock(getattr(a, "speed", None), getattr(a, "fixed_step", None), getattr(a, "fast", None))
+    if a.cmd not in ("d3dcapture", "build", "status", "addr", "show"):  # (nd1) these launch nothing
+        set_headless(getattr(a, "headless", None))
     global PROBE, EXPECT
     if getattr(a, "keyclock", None):
         os.environ["LR2HOOK_KEYCLOCK"] = a.keyclock
@@ -1870,7 +1937,7 @@ def main():
     rtvisual.rt = sys.modules[__name__]
     if a.cmd == "bisect" and a.visual:
         return rtvisual.cmd_bisect_visual(a)
-    return {"visual": rtvisual.cmd_visual, "build": cmd_build, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "ramp": cmd_ramp, "show": cmd_show, "scenario": cmd_scenario, "statediff": cmd_statediff, "play": cmd_play, "interactive": cmd_play}[a.cmd](a)
+    return {"visual": rtvisual.cmd_visual, "build": cmd_build, "d3dcapture": cmd_d3dcapture, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "ramp": cmd_ramp, "show": cmd_show, "scenario": cmd_scenario, "statediff": cmd_statediff, "play": cmd_play, "interactive": cmd_play}[a.cmd](a)
 
 
 # ---------------------------------------------------------------- state traces (rt4; tools/rtstate.py)

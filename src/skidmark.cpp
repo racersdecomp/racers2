@@ -78,10 +78,10 @@ int sSkidSegment::FUN_00479ca0(const sVec3* p_pos, const sVec3* p_dir, sVec3* p_
 // FUNCTION: LEGORACERS2 0x479e80
 sSkidSegment::sSkidSegment()
 {
-	m_a = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_color = sSkidColor(0, 0, 0, 0);
-	m_b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_width = 0.0f;
+	m_a = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_color = sSkidColor(0, 0, 0, 0);
 	m_last = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_active = 0;
 	m_index = 0;
@@ -107,15 +107,15 @@ void sSkidSegment::FUN_00479f30(float p_width, const sVec3* p_pos, int p_unused,
 // FUNCTION: LEGORACERS2 0x47a200
 void sSkidSegment::FUN_0047a200()
 {
+	m_color = sSkidColor(0, 0, 0, 0);
 	m_a = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_color = sSkidColor(0, 0, 0, 0);
 	m_last = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_width = 0.0f;
 	m_active = 0;
 	m_index = 0;
 	m_side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_delta = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_width = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x47a2b0

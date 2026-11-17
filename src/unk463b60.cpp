@@ -204,9 +204,9 @@ void cCharBuilder::FUN_00463f40(int p_font)
 	m_unk0x08 = p_font;
 	m_unk0x0c.FUN_00460690(g_unk0x543f50, g_unk0x5445f4);
 	FUN_00464840();
+	m_unk0x2770 = m_unk0x08;
 	sOverlayTextDesc textDesc;
 	textDesc.m_font = (sFont*) m_unk0x08;
-	m_unk0x2770 = m_unk0x08;
 	textDesc.m_scale = 0.71428573f;
 	m_unk0x2774 = g_overlayManager.FUN_004b3470(&textDesc, -1);
 	m_unk0x2774->FUN_004b3e10(6);
