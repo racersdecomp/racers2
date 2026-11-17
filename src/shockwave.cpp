@@ -437,11 +437,20 @@ struct sShockColor {
 	float m_a;
 };
 
+// The renderer's light selection for a position (cf. worldrain sRainLights), cleared by its constructor.
+struct sShockLights {
+	sShockLights() : m_unk0x00(0.0f), m_unk0x04(0.0f), m_unk0x08(0.0f), m_unk0x0c(0.0f) {}
+	float m_unk0x00;
+	float m_unk0x04;
+	float m_unk0x08;
+	float m_unk0x0c;
+};
+
 // FUNCTION: LEGORACERS2 0x48aa10
 void cShockRing::VTable0x0c(int p_a)
 {
 	sShockRingEntry* entry = (sShockRingEntry*) p_a;
-	int lights[4] = {0}; // the light selection words the renderer fills (cf. worldrain sRainLights)
+	sShockLights lights;
 	m_count = 0;
 	FUN_0048ab80((cShockVB*) m_mesh->m_unk0x0c, entry->m_unk0x14, entry->m_unk0x18, 1, entry->m_unk0x0c);
 	sShockColor color;
@@ -454,7 +463,7 @@ void cShockRing::VTable0x0c(int p_a)
 
 	sShockQuat rot(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
 	g_renderer->VTable0x2c(&rot, &entry->m_unk0x00);
-	g_renderer->VTable0x3c(&sVec3C(0.0f, 0.0f, 0.0f), 0.0f, 0, lights);
+	g_renderer->VTable0x3c(&sVec3C(0.0f, 0.0f, 0.0f), 0.0f, 0, (int*) &lights);
 	g_renderer->VTable0x4c(m_mesh);
 }
 
