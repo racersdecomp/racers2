@@ -2436,3 +2436,6 @@ void cHudArrow::FUN_00433400(int p_a)
 }
 
 // Documented stubs: the bodies are not decompiled yet (see notes/workers/g40.md).
+
+// SYNTHETIC: LEGORACERS2 0x473b10
+// cHudArrow::`scalar deleting destructor'

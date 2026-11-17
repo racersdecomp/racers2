@@ -1874,3 +1874,6 @@ int cCarBuilderScreen::FUN_0046a200(const char* p_name)
 	} while ((int) entry < (int) &g_unk0x546b94[41]);
 	return -1;
 }
+
+// SYNTHETIC: LEGORACERS2 0x467db0
+// cCarBuilder::`scalar deleting destructor'

@@ -56,3 +56,6 @@ cObject* cLegoTerrainFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	return new cLegoTerrain(p_desc);
 }
+
+// SYNTHETIC: LEGORACERS2 0x44b190
+// cLegoTerrain::`scalar deleting destructor'

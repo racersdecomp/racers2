@@ -7,6 +7,7 @@ cWorldProperties::cWorldProperties(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 }
 
 // Factory registered under the class name; its vtable is at 0x53543c.
+// VTABLE: LEGORACERS2 0x53543c
 class cWorldPropertiesFactory : public cObjectFactory {
 public:
 	cWorldPropertiesFactory() : cObjectFactory("cWorldProperties") {}
