@@ -205,6 +205,7 @@ int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	int i;
 	int k;
 	int n;
+	cOverlayText* last;
 	*p_changed = -1;
 	cNetSession* session = FUN_inline_Session();
 	i = 0;
@@ -212,12 +213,15 @@ int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	switch (m_state) {
 	case 2:
 		for (; k < 10; k++) {
-			m_texts[k]->FUN_004b3980((const wchar_t*) session->m_chat.FUN_00495100(k), 8, 0);
+			const wchar_t* line = (const wchar_t*) session->m_chat.FUN_00495100(k);
+			m_texts[k]->FUN_004b3980(line, 8, 0);
 		}
 
 		return 0;
 	case 1:
-		m_texts[0]->FUN_004b3980((const wchar_t*) session->m_chat.FUN_00495130((unsigned int*) &n), 8, 0);
+		const wchar_t* chat;
+		chat = (const wchar_t*) session->m_chat.FUN_00495130((unsigned int*) &n);
+		m_texts[0]->FUN_004b3980(chat, 8, 0);
 		if (n != 0 && (FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
 			FUN_inline_Session()->m_unk0x2a84 != 0) {
 			n = 1;
@@ -242,8 +246,8 @@ int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 			return 0;
 		}
 
-		m_texts[1]->FUN_004b3b10(-1, 0, 0);
-		return 0;
+		last = m_texts[1];
+		break;
 	case 0: {
 		for (n = 0; n < 8; n++) {
 			sNetName* name = session->FUN_00494cd0(n);
@@ -299,12 +303,15 @@ int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		}
 
 		m_sprite->FUN_004b2e20(0);
-		m_texts[i]->FUN_004b3b10(-1, 0, 0);
-		m_texts[i + 1]->FUN_004b3b10(-1, 0, 0);
+		m_texts[i++]->FUN_004b3b10(-1, 0, 0);
+		last = m_texts[i];
+		break;
+	}
+	default:
 		return 0;
 	}
-	}
 
+	last->FUN_004b3b10(-1, 0, 0);
 	return 0;
 }
 
