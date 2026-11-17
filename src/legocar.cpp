@@ -887,15 +887,17 @@ int cLegoCar::VTable0x24()
 	FUN_inline_At<short>(params, 0xf4) = 0;
 	FUN_inline_At<float>(params, 0xe8) = 1.0f;
 	FUN_inline_At<float>(params, 0xe4) = 1.0f;
-	float k = g_unk0x579118;
 	params = m_unk0x1bc;
 	sVec3* velocity = (sVec3*) ((char*) this + 0x100);
 	sVec3* angular = (sVec3*) ((char*) this + 0x10c);
 	sVec3* force = (sVec3*) ((char*) this + 0x154);
 	sVec3* torque = (sVec3*) ((char*) this + 0x160);
 	if (FUN_inline_At<unsigned char>(params, 0xd8) & 4) {
-		k = FUN_inline_At<float>(params, 0xfc);
-		sVec3 sum = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
+		float k = FUN_inline_At<float>(params, 0xfc);
+		sVec3 sum;
+		sum.m_x = 0.0f;
+		sum.m_y = 1.0f;
+		sum.m_z = 0.0f;
 		int touching = 0;
 		cLegoWheel** wheel = m_wheels;
 		int n = 4;
@@ -933,10 +935,11 @@ int cLegoCar::VTable0x24()
 		return 0;
 	}
 	if (g_unk0x554450 == 6 && FUN_inline_At<int>(params, 0x58) == 0) {
-		torque->m_x = g_unk0x579118 * angular->m_x;
-		torque->m_y = k * angular->m_y;
-		torque->m_z = k * angular->m_z;
 		float g = g_unk0x579118;
+		torque->m_x = g * angular->m_x;
+		torque->m_y = g * angular->m_y;
+		torque->m_z = g * angular->m_z;
+		g = g_unk0x579118;
 		force->m_x = g * velocity->m_x;
 		force->m_y = g * velocity->m_y;
 		force->m_z = g * velocity->m_z;

@@ -418,6 +418,14 @@ int cSlizerDisk::VTable0x24()
 	return 1;
 }
 
+// p_v += p_d * p_s (file-local inline; 0x48c740, 0x48bb00's first trail point).
+inline void FUN_inline_SdAddScaled(sVec3& p_v, const sVec3& p_d, float p_s)
+{
+	p_v.m_x = p_s * p_d.m_x + p_v.m_x;
+	p_v.m_y = p_s * p_d.m_y + p_v.m_y;
+	p_v.m_z = p_s * p_d.m_z + p_v.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x48c740
 int cSlizerDisk::VTable0x20()
 {
@@ -425,16 +433,11 @@ int cSlizerDisk::VTable0x20()
 		sVec3 diff = m_unk0x1c0;
 		diff -= m_unk0xc0;
 		float k = g_unk0x5790d4 * 10.0f;
-		diff *= k;
-		m_unk0xc0 += diff;
-		m_pos.m_x = g_unk0x5790d4 * m_unk0xc0.m_x + m_pos.m_x;
-		m_pos.m_y = g_unk0x5790d4 * m_unk0xc0.m_y + m_pos.m_y;
-		m_pos.m_z = g_unk0x5790d4 * m_unk0xc0.m_z + m_pos.m_z;
+		FUN_inline_SdAddScaled(m_unk0xc0, diff, k);
+		FUN_inline_SdAddScaled(m_pos, m_unk0xc0, g_unk0x5790d4);
 		m_unk0xa8 = m_unk0xc0;
-		sVec3 next;
-		next.m_x = g_unk0x5790d4 * m_unk0xc0.m_x + m_pos.m_x;
-		next.m_y = g_unk0x5790d4 * m_unk0xc0.m_y + m_pos.m_y;
-		next.m_z = g_unk0x5790d4 * m_unk0xc0.m_z + m_pos.m_z;
+		sVec3 next = m_pos;
+		FUN_inline_SdAddScaled(next, m_unk0xc0, g_unk0x5790d4);
 		m_unk0x1dc->FUN_0048d8d0(&next, &m_unk0x1b0, &m_unk0xc0);
 		return 1;
 	}
@@ -462,14 +465,6 @@ struct sSlizerKart {
 	char m_unk0x00[0x58];
 	cMobileBody m_body; // 0x58
 };
-
-// p_v += p_d * p_s (file-local inline; 0x48bb00's first trail point).
-inline void FUN_inline_SdAddScaled(sVec3& p_v, const sVec3& p_d, float p_s)
-{
-	p_v.m_x = p_s * p_d.m_x + p_v.m_x;
-	p_v.m_y = p_s * p_d.m_y + p_v.m_y;
-	p_v.m_z = p_s * p_d.m_z + p_v.m_z;
-}
 
 // FUNCTION: LEGORACERS2 0x48bb00
 void cSlizerDisk::FUN_0048bb00()
