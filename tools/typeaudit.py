@@ -1702,14 +1702,14 @@ def judge(ctx, events, links, sizes):
                 beyond[k[1]].append(e)
     for cls, evs in beyond.items():
         lim_ = max(16 * ctx.csize(cls), 0x1000)
-        typed = [e for e in evs if e[3] not in ('lea', 'emb', 'stride', 'ustride') and e[2] < lim_]
+        typed = [e for e in evs if e[3] not in ('lea', 'emb', 'stride', 'ustride') and e[7].get('doff', e[2]) < lim_]
         if not typed:
             continue
-        mx = max(e[2] for e in typed)
+        mx = max(e[7].get('doff', e[2]) for e in typed)
         n = ctx.csize(cls)
         mk('BEYOND', ('S', cls, n), None, 'sizeof %#x' % n, 'access up to +%#x' % mx, typed,
            'accessed past our end (max offset %#x + %d): class too small, or a derived-class method declared '
-           'on it' % (mx, max(e[4] for e in typed if e[2] == mx) or 0), 'BEYOND')
+           'on it' % (mx, max(e[4] for e in typed if e[7].get('doff', e[2]) == mx) or 0), 'BEYOND')
     # explicit size evidence
     derived = set()
     for nm, t in ctx.types.byname.items():
