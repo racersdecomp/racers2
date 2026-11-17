@@ -961,40 +961,41 @@ int cUnk0x67bafc::FUN_004d46a0(cCamera* p_camera)
 // FUNCTION: LEGORACERS2 0x4d48e0
 void cUnk0x67bafc::FUN_004d48e0(int p_level, int p_x, int p_y)
 {
-	p_x = p_x * 2;
+	int x = p_x * 2;
 	int y = p_y * 2;
-	sOcclusionCell* cell = (sOcclusionCell*) ((char*) m_grid[p_level] + (((y << (m_log2Width - p_level)) + p_x) * 0x20));
 	int next = p_level - 1;
-	if (next < 0) {
-		cell[0].m_state = FUN_004d4520((float*) &cell[0]);
-		cell[1].m_state = FUN_004d4520((float*) &cell[1]);
-		cell += m_width >> p_level;
-		cell[0].m_state = FUN_004d4520((float*) &cell[0]);
-		cell[1].m_state = FUN_004d4520((float*) &cell[1]);
-		return;
-	}
+	int x1 = x + 1;
 	int y1 = y + 1;
-	int x1 = p_x + 1;
-	int state = FUN_004d4520((float*) &cell[0]);
-	cell[0].m_state = state;
-	if (state == 8) {
-		FUN_004d48e0(next, p_x, y);
+	sOcclusionCell* cell = FUN_inline_Cell(p_level, x, y);
+	if (next >= 0) {
+		cell->m_state = FUN_004d4520((float*) cell);
+		if (cell->m_state == 8) {
+			FUN_004d48e0(next, x, y);
+		}
+		cell++;
+		cell->m_state = FUN_004d4520((float*) cell);
+		if (cell->m_state == 8) {
+			FUN_004d48e0(next, x1, y);
+		}
+		cell += (m_width >> p_level) - 1;
+		cell->m_state = FUN_004d4520((float*) cell);
+		if (cell->m_state == 8) {
+			FUN_004d48e0(next, x, y1);
+		}
+		cell++;
+		cell->m_state = FUN_004d4520((float*) cell);
+		if (cell->m_state == 8) {
+			FUN_004d48e0(next, x1, y1);
+		}
 	}
-	state = FUN_004d4520((float*) &cell[1]);
-	cell[1].m_state = state;
-	if (state == 8) {
-		FUN_004d48e0(next, x1, y);
-	}
-	cell += m_width >> p_level;
-	state = FUN_004d4520((float*) &cell[0]);
-	cell[0].m_state = state;
-	if (state == 8) {
-		FUN_004d48e0(next, p_x, y1);
-	}
-	state = FUN_004d4520((float*) &cell[1]);
-	cell[1].m_state = state;
-	if (state == 8) {
-		FUN_004d48e0(next, x1, y1);
+	else {
+		cell->m_state = FUN_004d4520((float*) cell);
+		cell++;
+		cell->m_state = FUN_004d4520((float*) cell);
+		cell += (m_width >> p_level) - 1;
+		cell->m_state = FUN_004d4520((float*) cell);
+		cell++;
+		cell->m_state = FUN_004d4520((float*) cell);
 	}
 }
 
