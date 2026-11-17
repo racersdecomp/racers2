@@ -202,10 +202,9 @@ void cUnk0x4731f0::FUN_00473250()
 		renderer = FUN_inline_EffectView();
 		m_unk0xc4 = renderer->FUN_004c0b70("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 
-		for (i = 0; i < 0x10;) {
-			i++;
-			sprintf(path, "game data\\common\\effects\\explosions\\textures\\ring%02d.tga", i);
-			m_unk0x7c[i - 1] = FUN_inline_EffectView()->FUN_004c0b70(path, 0, -1, 1, 1);
+		for (i = 0; i < 0x10; i++) {
+			sprintf(path, "game data\\common\\effects\\explosions\\textures\\ring%02d.tga", i + 1);
+			m_unk0x7c[i] = FUN_inline_EffectView()->FUN_004c0b70(path, 0, -1, 1, 1);
 		}
 
 		static sName24 s_lavaName("Lava Fire");
@@ -227,7 +226,7 @@ void cUnk0x4731f0::FUN_00473250()
 			item->m_sound->VTable0x2c(150.0f, 250.0f);
 		}
 
-		cFxHosted* first = (cFxHosted*) (m_unk0x4c.m_count > 0 ? m_unk0x4c.m_data : 0);
+		cFxHosted* first = (cFxHosted*) m_unk0x4c.FUN_00473b30(0);
 		m_unk0xc8 = first->m_host->m_unk0x48->m_unk0x08;
 	}
 	else {
