@@ -2088,7 +2088,7 @@ void cGameFlow::FUN_0042a870()
 				int step;
 				int moves;
 				if (after) {
-					if (n > 0x31) {
+					if (n >= 0x32) {
 						n = 0x31;
 					}
 
