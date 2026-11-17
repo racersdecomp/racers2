@@ -55,6 +55,9 @@ int cVoicePlayer::VTable0x50()
 }
 
 // The deleting destructor is at 0x45fa30.
+// SYNTHETIC: LEGORACERS2 0x45fa30
+// cVoicePlayer::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x45fa50
 cVoicePlayer::~cVoicePlayer()
 {

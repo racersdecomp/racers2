@@ -79,6 +79,9 @@ cWaterSheet::cWaterSheet(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_unk0xa4 = -1;
 }
 
+// SYNTHETIC: LEGORACERS2 0x4f71c0
+// cWaterSheet::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x4f71e0
 cWaterSheet::~cWaterSheet()
 {

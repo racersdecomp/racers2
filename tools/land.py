@@ -139,7 +139,7 @@ def parse(out):
     """-> {letter: (status, set of detail lines without line numbers)}"""
     res, cur = {}, None
     for line in out.splitlines():
-        m = re.match(r'\[(PASS|FAIL|INFO)\]\s+(\w)\s', line)
+        m = re.match(r'\[(PASS|FAIL|INFO)\]\s+(\w|data)\s', line)
         if m:
             cur = m.group(2)
             res[cur] = [m.group(1), set()]

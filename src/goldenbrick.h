@@ -51,7 +51,7 @@ public:
 	// Slot 13 (0x43bee0): the render queue callback; draws the dust sprites (cObject::VTable0x34(int)).
 	void VTable0x34(int p_a);
 	// Slot 20 (0x43b540): returns 0x128.
-	virtual int VTable0x50() { return sizeof(*this); }
+	virtual int VTable0x50();
 
 	// cUnk0x54 slot 13 (0x43c100): collision response. In state 1 it notifies the other object.
 	// The original function is entered with this = the cUnk0x54 part (this - 0x58 is the brick); here

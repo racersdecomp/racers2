@@ -1197,70 +1197,48 @@ int cUnk0x67bafc::FUN_004d5310(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x
 {
 	float boxB[24];
 	float boxA[24];
-	m_grid[0][(p_y2 << m_log2Width) + p_x2].FUN_004d5da0(boxB, m_unk0xc8);
 	sOcclusionCell* cellA = &m_grid[0][(p_y1 << m_log2Width) + p_x1];
+	m_grid[0][(p_y2 << m_log2Width) + p_x2].FUN_004d5da0(boxB, m_unk0xc8);
 	cellA->FUN_004d5da0(boxA, m_unk0xcc);
 
-	int outer = 4;
-	float* from = &boxB[12];
-	int inner;
+	int i;
+	int j;
+	int count;
+	float t;
 	sVec3 out1;
 	sVec3 out2;
-	float t;
-	do {
-		inner = 4;
-		float* to = &boxA[12];
-		do {
+	for (i = 4; i < 8; i++) {
+		for (j = 4; j < 8; j++) {
 			t = 1.0f;
-			if (((sUnk0x4faef0Owner*) p_terrain)->FUN_004d6160(from, to, &t, &out1.m_x, &out2.m_x) == 0) {
-				goto clear;
+			if (((sUnk0x4faef0Owner*) p_terrain)->FUN_004d6160(&boxB[i * 3], &boxA[j * 3], &t, &out1.m_x, &out2.m_x) == 0) {
+				break;
 			}
-			inner++;
-			to += 3;
-		} while (inner < 8);
-		from += 3;
-		outer++;
-	} while (outer < 8);
-clear:
-	if (outer == 8) {
+		}
+		if (j < 8) {
+			break;
+		}
+	}
+	if (i == 8) {
 		return 2;
 	}
 
 	cellA->FUN_004d5da0(boxA, 0.001f);
-	outer = 4;
-	from = &boxB[12];
-	do {
-		inner = 4;
-		float* to = &boxA[12];
-		do {
+	for (i = 4; i < 8; i++) {
+		for (j = 4; j < 8; j++) {
 			t = 1.0f;
-			if (((sUnk0x4faef0Owner*) p_terrain)->FUN_004d6160(from, to, &t, &out1.m_x, &out2.m_x) == 0) {
-				int count;
+			if (((sUnk0x4faef0Owner*) p_terrain)->FUN_004d6160(&boxB[i * 3], &boxA[j * 3], &t, &out1.m_x, &out2.m_x) == 0) {
 				FUN_004d54f0(p_terrain, p_x1, p_y1, &count);
-				int quad = 0;
-				if (count < 1) {
-					return 1;
-				}
-				do {
-					int k = 0;
-					float* corner = boxB;
-					do {
-						if (FUN_004d5720(quad, corner) == 0) {
+				for (int quad = 0; quad < count; quad++) {
+					for (int k = 0; k < 8; k++) {
+						if (FUN_004d5720(quad, &boxB[k * 3]) == 0) {
 							return 0;
 						}
-						k++;
-						corner += 3;
-					} while (k < 8);
-					quad++;
-				} while (quad < count);
+					}
+				}
 				return 1;
 			}
-			inner++;
-			to += 3;
-		} while (inner < 8);
-		from += 3;
-		outer++;
-	} while (outer < 8);
+		}
+	}
 	return 1;
 }
 

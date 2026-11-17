@@ -111,6 +111,12 @@ cNetSession::cNetSession(sObjectDesc* p_desc)
 	m_state = 1;
 }
 
+// FUNCTION: LEGORACERS2 0x493680
+int cNetSession::VTable0x50()
+{
+	return sizeof(*this);
+}
+
 // FUNCTION: LEGORACERS2 0x4936d0
 void cNetSession::FUN_004936d0()
 {
@@ -836,3 +842,6 @@ void cNetSession::FUN_00494670(float p_time)
 		}
 	}
 }
+
+// SYNTHETIC: LEGORACERS2 0x493690
+// cNetSession::`scalar deleting destructor'

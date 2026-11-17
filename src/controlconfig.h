@@ -23,11 +23,12 @@ struct sMenuString {
 	sMenuString(const char* p_text, int p_id)
 	{
 		if (p_text != 0) {
-			wchar_t* dest = m_text;
+			const char* src = p_text;
+			wchar_t* dest = &m_text[0];
 			do {
-				*dest = *p_text;
+				*dest = *src;
 				dest++;
-			} while (*p_text++ != 0);
+			} while (*src++);
 			m_id = p_id;
 			return;
 		}

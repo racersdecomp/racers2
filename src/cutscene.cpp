@@ -59,6 +59,9 @@ cCutscene::cCutscene(sFileName* p_name)
 {
 }
 
+// SYNTHETIC: LEGORACERS2 0x47f080
+// cCutscene::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x47f0a0
 cCutscene::~cCutscene()
 {

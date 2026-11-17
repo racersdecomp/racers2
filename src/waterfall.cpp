@@ -785,6 +785,7 @@ void cWaterFall::VTable0x34(int p_a)
 	g_renderer->VTable0x124(6);
 }
 
+// VTABLE: LEGORACERS2 0x536958
 class cWaterFallFactory : public cObjectFactory {
 public:
 	cWaterFallFactory(const char* p_name) : cObjectFactory(p_name) {}
@@ -912,6 +913,17 @@ void cSteamPoint::FUN_004a2fe0()
 	cObject::FUN_004a2fe0();
 }
 
+// Float sine / cosine: the original multiplies the fresh fsin / fcos result in place (matching_rules X19).
+static inline float TrigSin(float p_x)
+{
+	return (float) sin(p_x);
+}
+
+static inline float TrigCos(float p_x)
+{
+	return (float) cos(p_x);
+}
+
 // FUNCTION: LEGORACERS2 0x4d0480
 int cSteamPoint::VTable0x18(float p_time)
 {
@@ -943,8 +955,8 @@ int cSteamPoint::VTable0x18(float p_time)
 					float radius = m_desc.m_unk0x60;
 					float distance = random2->m_float1.FUN_0043bcb0() * radius;
 					node->m_unk0x20 = sUnk0x67a318Tex(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
-					pos.m_x = sin(angle) * distance + pos.m_x;
-					pos.m_z = cos(angle) * distance + pos.m_z;
+					pos.m_x = TrigSin(angle) * distance + pos.m_x;
+					pos.m_z = TrigCos(angle) * distance + pos.m_z;
 					node->m_unk0x10 = pos;
 					node->m_unk0x00 = m_velocity;
 					node->FUN_0048b0c0(sColorBGRA(0, 0, 0, 0));
@@ -1075,6 +1087,7 @@ void cSteamPoint::FUN_004d0a00()
 	m_velocity.m_z = speed * m_velocity.m_z;
 }
 
+// VTABLE: LEGORACERS2 0x5369bc
 class cSteamPointFactory : public cObjectFactory {
 public:
 	cSteamPointFactory(const char* p_name) : cObjectFactory(p_name) {}

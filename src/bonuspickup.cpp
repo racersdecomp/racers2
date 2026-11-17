@@ -81,6 +81,9 @@ cBonusPickup::cBonusPickup(sObjectDesc* p_desc)
 }
 
 // The deleting destructor 0x495b50 is compiler-generated.
+// SYNTHETIC: LEGORACERS2 0x495b50
+// cBonusPickup::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x495b70
 cBonusPickup::~cBonusPickup()
 {
@@ -336,6 +339,7 @@ int cBonusPickup::FUN_00496430()
 
 // Object factory registered under the class name; the compiler-generated dynamic initialiser
 // (0x496480 thunk, 0x496490) constructs it.
+// VTABLE: LEGORACERS2 0x534530
 class cBonusPickupFactory : public cObjectFactory {
 public:
 	cBonusPickupFactory() : cObjectFactory("cBonusPickup") {}

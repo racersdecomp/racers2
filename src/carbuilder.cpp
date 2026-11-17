@@ -125,15 +125,30 @@ public:
 };
 
 struct sSlWheelDesc {
-	sSlWheelDesc(const sObjectDescHeader& p_head, const sPlacementDesc& p_placement, sFileName p_model)
-		: m_head(p_head), m_placement(p_placement), m_model(p_model)
+	sSlWheelDesc(const sObjectDescHeader& p_head, const sPlacementDesc& p_placement)
+		: m_head(p_head), m_placement(p_placement)
 	{
 	}
 
 	sObjectDescHeader m_head;
 	sPlacementDesc m_placement;
-	sFileName m_model;
+	char m_model[0x80]; // the model file name (an sFileName), set per wheel model
 };
+
+// A rotation from a vector part and w.
+struct sSlQuat : public sQuat {
+	sSlQuat(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
+
+// Sets bits in a flags word through its address.
+inline void FUN_inline_SlOrFlags(unsigned int* p_flags, unsigned int p_bits)
+{
+	*p_flags |= p_bits;
+}
 
 // Creates the bricks and pegs of the builder.
 // FUNCTION: LEGORACERS2 0x4011b0
@@ -161,15 +176,15 @@ void cCarBuilder::FUN_004a2f10()
 		m_numBricks++;
 	} while (n != 0);
 
-	cCarBuilderBrick** peg = &m_pegs[0][0];
+	sSlWheelDesc desc(sObjectDescHeader(0xe, sName24("NoName"), sName24(g_unk0x553888)),
+		sPlacementDescC(sVec3C(0.0f, 0.0f, 0.0f), sSlQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f));
 	for (int w = 0; w < 9; w++) {
-		sSlWheelDesc desc(sObjectDescHeader(0xe, sName24("NoName"), sName24(g_unk0x553888)),
-			sPlacementDescC(sVec3C(0.0f, 0.0f, 0.0f), sQuatC(0.0f, 0.0f, 0.0f, 1.0f), 0.0f, 0.0f, 0.0f), g_wheelModels[w]);
-		for (int k = 0; k < 4; k++, peg++) {
+		*(sFileName*) desc.m_model = g_wheelModels[w];
+		for (int k = 0; k < 4; k++) {
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
-			*peg = (cCarBuilderBrick*) object;
+			m_pegs[w][k] = (cCarBuilderBrick*) object;
 			object->FUN_004a2f10();
-			(*peg)->m_flags |= 0x400000;
+			FUN_inline_SlOrFlags(&m_pegs[w][k]->m_flags, 0x400000);
 		}
 	}
 

@@ -60,6 +60,9 @@ cLaser::cLaser(sLaserDesc* p_desc)
 	}
 }
 
+// SYNTHETIC: LEGORACERS2 0x478270
+// cLaser::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x478290
 cLaser::~cLaser()
 {

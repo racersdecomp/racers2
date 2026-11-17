@@ -4,6 +4,7 @@
 #include "generalstatic.h"
 #include "uniquebricks.h"
 #include "file.h"
+#include "camera.h"
 
 // Static initialisers (not reproduced): 0x46a240/0x46a250 (2 pi, from maths.h), 0x46a260/0x46a270
 // (a "noname" sName24 global at 0x571628), 0x46a280 - 0x46a2c0 (float globals computed at start-up,
@@ -15,34 +16,49 @@ extern sFileName g_wheelModels[]; // legocar.cpp
 // GLOBAL: LEGORACERS2 0x532990
 const float c_carBrickPi = 3.1415927f;
 
+// The description of a wheel peg, built in one expression (the same shape as cCarBuilder's, carbuilder.cpp).
+struct sCbdQuat : public sQuat {
+	sCbdQuat(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
+
+// Sets bits in a flags word through its address.
+inline void FUN_inline_CbdOrFlags(unsigned int* p_flags, unsigned int p_bits)
+{
+	*p_flags |= p_bits;
+}
+
+struct sCbdWheelDesc {
+	sCbdWheelDesc(const sObjectDescHeader& p_head, const sPlacementDesc& p_placement)
+		: m_head(p_head), m_placement(p_placement)
+	{
+	}
+
+	sObjectDescHeader m_head;
+	sPlacementDesc m_placement;
+	char m_model[0x80]; // the model file name (an sFileName), set per wheel model
+};
+
 // FUNCTION: LEGORACERS2 0x46a2e0
 void cCarBrickDisplay::FUN_0046a2e0()
 {
 	m_bricks = (cObject**) cMemManager::GetInstance()->Alloc(0x90, "lego brick array in Car Display in car builder");
-	int n = 0;
-	do {
-		*(cCarBrick**) ((char*) m_bricks + n) = FUN_00403fd0();
-		n += 4;
-	} while (n < 0x90);
+	for (int i = 0; i < 36; i++) {
+		m_bricks[i] = (cObject*) FUN_00403fd0();
+	}
 
-	sObjectDescModel desc;
-	desc.m_flags = 0xe;
-	desc.m_name = sName24("NoName");
-	desc.m_parentName = sName24(g_unk0x553888);
-	desc.m_placement.m_pos.FUN_inline_Set(0.0f, 0.0f, 0.0f);
-	desc.m_placement.m_rot.FUN_inline_Set(0.0f, 0.0f, 0.0f);
-	desc.m_placement.m_rot.m_w = 1.0f;
-	desc.m_placement.m_unk0x1c = 0.0f;
-	desc.m_placement.m_unk0x20 = 0.0f;
-	desc.m_placement.m_unk0x24 = 0.0f;
-	cObject** peg = m_objs;
+	sCbdWheelDesc desc(sObjectDescHeader(0xe, sName24("NoName"), sName24(g_unk0x553888)),
+		sPlacementDescC(sVec3C(0.0f, 0.0f, 0.0f), sCbdQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f));
 	for (int w = 0; w < 9; w++) {
-		*(sFileName*) desc.m_unk0x5c = g_wheelModels[w];
-		for (int k = 0; k < 4; k++, peg++) {
-			cGeneralStatic* object = new cGeneralStatic(9, &desc);
-			*peg = object;
+		*(sFileName*) desc.m_model = g_wheelModels[w];
+		for (int k = 0; k < 4; k++) {
+			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
+			m_objs[w][k] = object;
 			object->FUN_004a2f10();
-			(*peg)->m_flags |= 0x400000;
+			FUN_inline_CbdOrFlags(&m_objs[w][k]->m_flags, 0x400000);
 		}
 	}
 }
@@ -52,7 +68,7 @@ void cCarBrickDisplay::FUN_0046a4a0()
 {
 	int i;
 	int j;
-	cObject** p = &m_objs[35];
+	cObject** p = &m_objs[8][3];
 	for (i = 9; i != 0; i--) {
 		for (j = 4; j != 0; j--, p--) {
 			(*p)->FUN_004a2fe0();
@@ -119,7 +135,7 @@ void cCarBrickDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* 
 	if (p_data->m_numA < 3) {
 		chassis = 0;
 	}
-	cObject** p = m_objs;
+	cObject** p = &m_objs[0][0];
 	sCarBuilderEntry* info = &g_unk0x570e08[chassis];
 	for (i = 9; i != 0; i--) {
 		for (int j = 4; j != 0; j--, p++) {
@@ -182,7 +198,7 @@ void cCarBrickDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* 
 			v.m_x += off.m_x;
 			v.m_y += off.m_y;
 			v.m_z += off.m_z;
-			cObject* peg = m_objs[info->m_type * 4 + j];
+			cObject* peg = m_objs[info->m_type][j];
 			cUnk0x54* pegBase = (cUnk0x54*) ((char*) peg + 0x58);
 			pegBase->VTable0x20(&v);
 			pegBase->VTable0x24((j & 1) ? p_rot : &flipped);
@@ -196,7 +212,7 @@ void cCarBrickDisplay::FUN_0046a880()
 {
 	int i;
 	int j;
-	cObject** p = m_objs;
+	cObject** p = &m_objs[0][0];
 	for (i = 9; i != 0; i--) {
 		for (j = 4; j != 0; j--, p++) {
 			FUN_inline_SetFlagNotify(&(*p)->m_flags, 8);

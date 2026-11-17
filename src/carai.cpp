@@ -173,6 +173,7 @@ static inline float FUN_inline_RandFloatB(cRandom* p_random)
 	return u.m_float - 1.0f;
 }
 
+// VTABLE: LEGORACERS2 0x532170
 class cCarAIObjectFactory : public cObjectFactory {
 public:
 	cCarAIObjectFactory(const char* p_name) : cObjectFactory(p_name) {}
@@ -660,6 +661,13 @@ static inline char* FUN_inline_Driver(cCarAICar* p_car)
 	return (char*) p_car->m_unk0x1bc;
 }
 
+// One value of a car's tuning row, read through a float-returning getter: the original copies the plain values
+// with fld / fstp (a plain `row[1]` copy is an integer move) and indexes the table from the car number each time.
+static inline float FUN_inline_AIParam(int p_car, int p_i)
+{
+	return k_unk0x5320d0[p_car - 1][p_i];
+}
+
 // FUNCTION: LEGORACERS2 0x455d80
 void cCarAIObject::VTable0x50()
 {
@@ -671,27 +679,24 @@ void cCarAIObject::VTable0x50()
 		m_unk0x68 = (sCarAITrack*) AT(int, m_unk0x60, 0x5c);
 		m_unk0x6c = 0;
 	}
-	float f = 60.0f * 0.5f;
-	float scale = FUN_inline_AIGame()->m_unk0x20;
+	float f = k_unk0x5320a0 * 0.5f;
 	F(float, 0x320) = 10000.0f;
 	F(float, 0x2e0) = 0.0f;
 	F(float, 0x2d0) = 0.0f;
 	F(float, 0x2e4) = 0.0f;
-	F(float, 0x254) = (f * scale) + f;
+	float v = f * FUN_inline_AIGame()->m_unk0x20;
+	v += f;
+	F(float, 0x254) = v;
 	F(int, 0x2c8) = 0;
 	F(float, 0x2c0) = 10000.0f;
-	F(float, 0x278) = 0.0f;
-	F(float, 0x27c) = 0.0f;
+	m_unk0x278.FUN_inline_Set(0.0f, 0.0f, 1.0f);
 	F(int, 0x1f8) = m_unk0x2a8;
-	F(float, 0x280) = 1.0f;
 	F(int, 0x2b0) = 1;
 	F(int, 0x2ac) = 0;
 	F(float, 0x2cc) = 0.0f;
-	F(float, 0x2ec) = 0.0f;
+	m_unk0x2ec.FUN_inline_Set(0.0f, 0.0f, 0.0f);
 	F(int, 0x26c) = 1;
 	F(int, 0x2a4) = 1;
-	F(float, 0x2f0) = 0.0f;
-	F(float, 0x2f4) = 0.0f;
 	F(float, 0x2d8) = 0.0f;
 	F(float, 0x2c4) = 0.0f;
 	F(int, 0x2dc) = 0;
@@ -716,12 +721,11 @@ void cCarAIObject::VTable0x50()
 		entry->m_unk0x08 = 0;
 	}
 	m_unk0x1f4 = 0;
-	const float* row = k_unk0x5320d0[m_unk0x2a8 - 1];
-	m_unk0x240 = row[0] * scale;
-	m_unk0x244 = row[1];
-	F(float, 0x248) = row[2];
-	m_unk0x24c = row[3] * scale;
-	m_unk0x250 = row[4];
+	m_unk0x240 = FUN_inline_AIParam(m_unk0x2a8, 0) * FUN_inline_AIGame()->m_unk0x20;
+	m_unk0x244 = FUN_inline_AIParam(m_unk0x2a8, 1);
+	F(float, 0x248) = FUN_inline_AIParam(m_unk0x2a8, 2);
+	m_unk0x24c = FUN_inline_AIParam(m_unk0x2a8, 3) * FUN_inline_AIGame()->m_unk0x20;
+	m_unk0x250 = FUN_inline_AIParam(m_unk0x2a8, 4);
 	m_unk0x5c.m_unk0x02 = 0;
 	m_unk0x5c.m_unk0x03 = 0;
 	m_unk0x5c.SetBit0(0);
@@ -1859,3 +1863,6 @@ void cCarAIObject::FUN_00459180()
 		}
 	}
 }
+
+// SYNTHETIC: LEGORACERS2 0x455d20
+// cCarAIObject::`scalar deleting destructor'
