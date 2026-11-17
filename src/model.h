@@ -448,7 +448,20 @@ struct sUnk0x08 {
 		m_unk0x04.m_unk0x03 = 3;
 	}
 
+	// Sets all four fields. An inline member in the original: called where the nested inline share runs out
+	// (0x4b5fd0 is its out-of-line copy, in the cAITrack unit), expanded elsewhere.
+#ifdef LR2_LAYER_SET_OUTOFLINE
+	// match-only: cAITrack::FUN_004b5a60 calls it (the inline sites that cut its share there are not known)
 	void FUN_004b5fd0(int p_id, short p_texture, unsigned char p_a, unsigned char p_b); // aitrack.cpp
+#else
+	void FUN_004b5fd0(int p_id, short p_texture, unsigned char p_a, unsigned char p_b)
+	{
+		m_unk0x00 = p_id;
+		m_unk0x04.m_unk0x00 = p_texture;
+		m_unk0x04.m_unk0x02 = p_a;
+		m_unk0x04.m_unk0x03 = p_b;
+	}
+#endif
 
 	sUnk0x08& operator=(const sUnk0x08& p_other)
 	{
@@ -471,6 +484,23 @@ struct sModelMeshLayers {
 		if (m_count < 4) {
 			m_layers[m_count++] = p_layer;
 			m_mask |= 1 << p_layer.m_unk0x00;
+		}
+	}
+
+	// Starts a new layer list (the original writes these three fields through a pointer to the layer block).
+	void FUN_inline_Reset(unsigned char p_unk)
+	{
+		m_mask = 0;
+		m_count = 0;
+		m_unk0x07 = p_unk;
+	}
+
+	// Appends a layer (the texture is narrowed by the layer setter).
+	void FUN_inline_AddLayer(int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
+	{
+		if (m_count < 4) {
+			m_layers[m_count++].FUN_004b5fd0(p_id, p_texture, p_a, p_b);
+			m_mask |= 1 << p_id;
 		}
 	}
 
@@ -508,6 +538,21 @@ struct sModelMesh {
 
 		return 0;
 	}
+
+	// Field accessors (the original reloads the mesh pointer for every field and narrows the int arguments at
+	// the store).
+	void FUN_inline_SetVertices(cVertexBufferView* p_vertices) { m_unk0x0c = p_vertices; }
+	void FUN_inline_SetIndices(cIndexBufferView* p_indices) { m_unk0x10 = p_indices; }
+	cVertexBufferView* FUN_inline_GetVertices() { return m_unk0x0c; }
+	cIndexBufferView* FUN_inline_GetIndices() { return m_unk0x10; }
+	void FUN_inline_SetNumPrims(int p_count) { m_unk0x00 = (short) p_count; }
+	void FUN_inline_SetNumVertices(int p_count) { m_unk0x02 = (short) p_count; }
+	void FUN_inline_SetMaterial(int p_material) { m_unk0x04 = (short) p_material; }
+	int FUN_inline_GetMaterial() { return m_unk0x04; }
+	int FUN_inline_GetNumPrims() { return m_unk0x00; }
+	int FUN_inline_GetNumVertices() { return m_unk0x02; }
+	sModelMeshLayers* FUN_inline_GetLayers() { return &m_layers; }
+	void FUN_inline_SetFlag(int p_flag) { m_unk0x06 |= p_flag; }
 
 	short m_unk0x00;               // 0x00
 	short m_unk0x02;               // 0x02
