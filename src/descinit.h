@@ -13,7 +13,7 @@
 
 // A file name built through an inline constructor: the original's file-name arguments are evaluated like the
 // other inline-built temporaries (right to left, before the plain ones), which a plain sFileName(p) is not
-// (0x44e4c0: skn, bsb, md2 first).
+// (0x44e4c0: skn, bsb, md2 first). match-only (notes/match_only_inventory.md)
 struct sDescFileName : public sFileName {
 	sDescFileName(const char* p_name) : sFileName(p_name) {}
 };

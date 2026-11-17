@@ -4,7 +4,7 @@
 
 // Static initialisers of this unit: 0x43ddd0/0x43dde0 (2 pi, from maths.h), 0x43ddf0/0x43de00
 // ("noname"), 0x43de10/0x43de20, 0x43de40/0x43de50, 0x43de70/0x43de80, 0x43dea0/0x43deb0 (the
-// derived constants below), 0x43ded0/0x43dee0 (the Berg's description, see g_bergDesc).
+// derived constants below), 0x43ded0/0x43dee0 (the Berg's description g_unk0x56cdb8, descinit.h).
 
 // g_noname: gamestatics.h.
 

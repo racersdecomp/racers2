@@ -68,8 +68,8 @@ sMiniFigDesc::sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sN
 	m_unk0x4c = FUN_inline_NameData(p_name);
 }
 
-// Initialisers 0x44e4c0 (body), 0x44e6b0 (head), 0x44e850 (alien body) and 0x44ea40 (rama body). The
-// original builds these through stack temporaries; the values are the same.
+// Initialisers 0x44e4c0 (body), 0x44e6b0 (head), 0x44e850 (alien body) and 0x44ea40 (rama body). Built
+// from by-value temporaries as the original does (descinit.h).
 // GLOBAL: LEGORACERS2 0x56f020
 sBodyDescInit g_unk0x56f020 = sBodyDescInit(
 	sMobileDescInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),

@@ -5,8 +5,8 @@
 #include "engineconsts.h"
 #include <math.h>
 
-// Static initialisers: 0x489070 (2 pi, from maths.h), 0x489090 (builds the pickup's object and
-// sound descriptions into globals at 0x575920..; not reproduced), 0x4899b0 (the factory),
+// Static initialisers: 0x489070 (2 pi, from maths.h), 0x489090 (builds the brick's description
+// g_unk0x575920, descinit.h), 0x4899b0 (the factory),
 // 0x489a20 (a second copy of the 2 pi initialiser).
 // 0x489590 / 0x4895a0 are the atexit destructors of the two function-local statics in 0x4892a0.
 
