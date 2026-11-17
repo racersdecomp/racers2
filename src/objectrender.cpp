@@ -317,11 +317,12 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 		for (idx = 0; idx < g_objectCount; idx++) {
 			cObject* object = g_objectList[idx];
 
-			if ((int) (object->m_type.m_id & 0xffffff00) < 0x300) {
+			// match-only: volatile keeps the original's second read of the type id (as 0x4ab1c0; 81.7 -> 85.6)
+			if ((int) (*(volatile unsigned int*) &object->m_type.m_id & 0xffffff00) < 0x300) {
 				continue;
 			}
 
-			if ((object->m_type.m_id & 0xffffff00) != 0x300) {
+			if ((int) (*(volatile unsigned int*) &object->m_type.m_id & 0xffffff00) != 0x300) {
 				break;
 			}
 
