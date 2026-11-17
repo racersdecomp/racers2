@@ -93,7 +93,8 @@ void cUnk0x679b74::FUN_004334c0()
 		} while (*src++ != 0);
 		wchar_t* text;
 		dst = str->m_text;
-		if (g_unk0x55446c->FUN_004b78c0(sdef->m_string, &text)) {
+		cLocalisation* loc = g_unk0x55446c;
+		if (loc->FUN_004b78c0(sdef->m_string, &text)) {
 			do {
 				*dst++ = *text;
 			} while (*text++ != 0);
