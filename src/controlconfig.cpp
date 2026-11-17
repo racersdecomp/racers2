@@ -1125,12 +1125,13 @@ float cControlConfig::FUN_004167e0()
 			if ((entry->m_id == 0x23c || entry->m_id == 0x390) && type == 3 && i != -1) {
 				int number = i + 1;
 				wchar_t* dest = g_unk0x6ff400;
+				wchar_t* src = text;
 				wchar_t c;
 				do {
-					*dest = *text;
-					c = *text;
+					*dest = *src;
+					c = *src;
 					dest++;
-					text++;
+					src++;
 				} while (c != 0);
 				dest--;
 				*dest = 0x20;
@@ -1147,8 +1148,9 @@ float cControlConfig::FUN_004167e0()
 
 		if (*text != 0) {
 			measure->FUN_004b3980(text, 0xc, 0);
-			if (measure->m_width > widest) {
-				widest = measure->m_width;
+			float w = measure->m_width;
+			if (w > widest) {
+				widest = w;
 			}
 		}
 	}
@@ -1167,8 +1169,9 @@ float cControlConfig::FUN_004167e0()
 
 			if (*text != 0) {
 				measure->FUN_004b3980(text, 8, 0);
-				if (measure->m_width > widest) {
-					widest = measure->m_width;
+				float w = measure->m_width;
+				if (w > widest) {
+					widest = w;
 				}
 			}
 		}
@@ -1186,8 +1189,9 @@ float cControlConfig::FUN_004167e0()
 
 		if (*text != 0) {
 			measure->FUN_004b3980(text, 0xc, 0);
-			if (measure->m_width > widest) {
-				widest = measure->m_width;
+			float w = measure->m_width;
+			if (w > widest) {
+				widest = w;
 			}
 		}
 	}
