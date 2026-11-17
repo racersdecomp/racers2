@@ -7,6 +7,7 @@ static const float c_cinePi = 3.1415927f;
 
 #include "maths.h"
 #include "collision.h"
+#include "descinit.h"
 
 #include <math.h>
 
@@ -57,20 +58,15 @@ sCineEntry g_unk0x56fa28;
 // GLOBAL: LEGORACERS2 0x56fa88
 cCinematicCamera* g_unk0x56fa88 = (cCinematicCamera*) g_unk0x5435c4;
 
-// Eight points on a ring (x, y, z).
-struct sCinePoint {
-	sCinePoint(float p_x, float p_y, float p_z) : m_x(p_x), m_y(p_y), m_z(p_z) {}
-	float m_x, m_y, m_z;
-};
-
+// Eight points on a ring (x, y, z), built by the initialisers 0x45c710 / 0x45c820.
 // GLOBAL: LEGORACERS2 0x56f9c0
-sCinePoint g_unk0x56f9c0[8] = { sCinePoint(0.0f, 2.0f, 8.0f), sCinePoint(8.0f, 2.0f, 8.0f), sCinePoint(8.0f, 2.0f, 0.0f),
-	sCinePoint(8.0f, 2.0f, -8.0f), sCinePoint(0.0f, 2.0f, -8.0f), sCinePoint(-8.0f, 2.0f, -8.0f),
-	sCinePoint(-8.0f, 2.0f, 0.0f), sCinePoint(-8.0f, 2.0f, 8.0f) };
+sDescVec3 g_unk0x56f9c0[8] = { sDescVec3(0.0f, 2.0f, 8.0f), sDescVec3(8.0f, 2.0f, 8.0f), sDescVec3(8.0f, 2.0f, 0.0f),
+	sDescVec3(8.0f, 2.0f, -8.0f), sDescVec3(0.0f, 2.0f, -8.0f), sDescVec3(-8.0f, 2.0f, -8.0f),
+	sDescVec3(-8.0f, 2.0f, 0.0f), sDescVec3(-8.0f, 2.0f, 8.0f) };
 // GLOBAL: LEGORACERS2 0x56fab8
-sCinePoint g_unk0x56fab8[8] = { sCinePoint(0.0f, 1.7f, 5.0f), sCinePoint(-8.0f, 1.7f, 5.0f), sCinePoint(5.0f, 1.7f, 0.0f),
-	sCinePoint(-8.0f, 1.7f, -5.0f), sCinePoint(0.0f, 1.7f, -5.0f), sCinePoint(8.0f, 1.7f, -5.0f),
-	sCinePoint(-5.0f, 1.7f, 0.0f), sCinePoint(8.0f, 1.7f, 5.0f) };
+sDescVec3 g_unk0x56fab8[8] = { sDescVec3(0.0f, 1.7f, 5.0f), sDescVec3(-8.0f, 1.7f, 5.0f), sDescVec3(5.0f, 1.7f, 0.0f),
+	sDescVec3(-8.0f, 1.7f, -5.0f), sDescVec3(0.0f, 1.7f, -5.0f), sDescVec3(8.0f, 1.7f, -5.0f),
+	sDescVec3(-5.0f, 1.7f, 0.0f), sDescVec3(8.0f, 1.7f, 5.0f) };
 
 // FUNCTION: LEGORACERS2 0x45c660
 sCineEntry::sCineEntry()

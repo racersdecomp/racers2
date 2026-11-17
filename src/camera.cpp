@@ -5,6 +5,7 @@ static const float c_pi = 3.1415927f;
 
 #include "camera.h"
 
+#include "descinit.h"
 #include "display.h"
 #include "modelinstance.h"
 
@@ -21,12 +22,8 @@ cCameraFactory g_cameraFactory;
 
 // Description of the camera's physical body.
 // GLOBAL: LEGORACERS2 0x679eb8
-// g_unk0x679eb8
-sUnk0x535398Desc g_unk0x679eb8(
-	sPlacementDescC(sVec3C(0.0f, 0.0f, 0.0f), sQuatC(0.0f, 0.0f, 0.0f, 1.0f), 0.5f, 0.5f, 0.0f),
-	1.0f,
-	sVec3C(1.0f, 1.0f, 1.0f)
-);
+sMobilePlaceInit g_unk0x679eb8 = sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f),
+	sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f));
 
 // The camera last made current by FUN_004ba280.
 // GLOBAL: LEGORACERS2 0x679ef0
@@ -97,7 +94,7 @@ int cCameraFactory::VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p
 
 // FUNCTION: LEGORACERS2 0x4b9e40
 cCamera::cCamera(sCameraDesc* p_desc)
-	: cObject(3, (sObjectDesc*) p_desc, (cUnk0x54*) (cMobileBody*) this), cMobileBody(this, &g_unk0x679eb8),
+	: cObject(3, (sObjectDesc*) p_desc, (cUnk0x54*) (cMobileBody*) this), cMobileBody(this, (sUnk0x535398Desc*) &g_unk0x679eb8),
 	  m_unk0x180(0), m_pos(p_desc->m_pos), m_rot(p_desc->m_rot), m_unk0x1c8(0), m_unk0x1cc(1), m_unk0x318(1),
 	  m_unk0x34c(0)
 {

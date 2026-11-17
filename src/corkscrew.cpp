@@ -68,7 +68,8 @@ float g_unk0x573d90 = 1.0f / g_unk0x533658;
 
 // Static description of the spinner that rides along (0x573a80).
 // GLOBAL: LEGORACERS2 0x573a80
-sCorkSpinnerDesc g_unk0x573a80;
+sSpinnerDescInit g_unk0x573a80 = sSpinnerDescInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
+	sDescVec3(0.0f, 0.0f, 1.0f), 600.0f, sDescVec3(0.0f, 0.0f, 0.0f), 0.0f, 0.0f, 0.0f);
 
 // Static description of the drill model (0x573eb8).
 // GLOBAL: LEGORACERS2 0x573eb8
@@ -83,24 +84,6 @@ sMobileDescInit g_unk0x573fb0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeade
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 1.0f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2"), 0), "Weapon slizer");
-
-sCorkSpinnerDesc::sCorkSpinnerDesc()
-{
-	m_flags = 0;
-	m_name = sName24("NoName");
-	m_parentName = sName24("");
-	m_axis.m_x = 0.0f;
-	m_axis.m_y = 0.0f;
-	m_axis.m_z = 1.0f;
-	m_speed = 600.0f;
-	m_direction.m_x = 0.0f;
-	m_direction.m_y = 0.0f;
-	m_direction.m_z = 0.0f;
-	m_range = 0.0f;
-	m_moveSpeed = 0.0f;
-	m_start = 0.0f;
-	m_unk0x5c = 0;
-}
 
 // FUNCTION: LEGORACERS2 0x483a50
 cCorkscrew::cCorkscrew(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
@@ -136,9 +119,9 @@ void cCorkscrew::FUN_004a2f10()
 	strcpy(g_unk0x573eb8.m_head.m_parentName.m_name, m_name.m_name);
 	strcpy(g_unk0x573eb8.m_head.m_name.m_name, m_name.m_name);
 	strcat(g_unk0x573eb8.m_head.m_name.m_name, "Drill");
-	strcpy(g_unk0x573a80.m_parentName.m_name, g_unk0x573eb8.m_head.m_name.m_name);
-	strcpy(g_unk0x573a80.m_name.m_name, g_unk0x573eb8.m_head.m_name.m_name);
-	strcat(g_unk0x573a80.m_name.m_name, "SPN");
+	strcpy(g_unk0x573a80.m_head.m_parentName.m_name, g_unk0x573eb8.m_head.m_name.m_name);
+	strcpy(g_unk0x573a80.m_head.m_name.m_name, g_unk0x573eb8.m_head.m_name.m_name);
+	strcat(g_unk0x573a80.m_head.m_name.m_name, "SPN");
 
 	if (!(m_flags & 0x800000)) {
 		cSoundManagerBase* sound = FUN_004af2f0(1);

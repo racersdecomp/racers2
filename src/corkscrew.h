@@ -88,15 +88,8 @@ public:
 	void FUN_0047a8a0(int* p_handle) { FUN_inline_Real()->FUN_0047a8a0(p_handle); }
 };
 
-// Static descriptions (constructed at start-up by 0x4835e0, 0x4836e0 and 0x483880).
-// Description of the spinner (0x573a80), a cSpinner description made of the common head and the
-// spin axis / speed.
-struct sCorkSpinnerDesc : public sSpinnerDesc {
-	sCorkSpinnerDesc();
-	int m_unk0x5c; // 0x5c
-};
-
-// Descriptions of the drill (0x573eb8) and of the weapon itself (0x573fb0): descinit.h types.
+// Static descriptions (constructed at start-up by 0x4835e0, 0x4836e0 and 0x483880; descinit.h types):
+// the spinner (0x573a80, sSpinnerDescInit), the drill (0x573eb8) and the weapon itself (0x573fb0).
 
 // Helpers of the update (0x484a60): velocity = momentum * scale (the scale stays on the FPU stack), and
 // a matrix column from three by-value floats (the original copies the columns through the FPU).
