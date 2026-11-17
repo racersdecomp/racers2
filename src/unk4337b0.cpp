@@ -271,8 +271,8 @@ void cUnk0x4338c0::FUN_00433c50()
 	desc.m_layer = 7;
 	for (i = 0; i < 3; i++) {
 		sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-		m_sprites[4 + i] = sprite;
 		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 4 + i);
+		m_sprites[4 + i] = sprite;
 		sprite->FUN_004b2e40(&sVec2(0.0f, 0.0f));
 		sprite->FUN_004b2f30(&g_unk0x56be60);
 		sprite->FUN_004b2e20(1);
