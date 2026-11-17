@@ -78,6 +78,11 @@ public:
 	char m_unk0x114[0x130 - 0x114];
 	sVec3 m_unk0x130;      // 0x130
 	sQuat m_unk0x13c;      // 0x13c
+	// The tail of the driver object (cAIObject is 0x1f4 bytes; typeaudit BEYOND row, ta2). legocar.cpp
+	// still reads these two through FUN_inline_At.
+	char m_unk0x14c[0x1ec - 0x14c];
+	int m_unk0x1ec;                      // 0x1ec engine voice playing flag
+	class cLegoEngineSound* m_unk0x1f0;  // 0x1f0 engine sound
 };
 
 // A wheel (cLegoWheel, legowheel.h): a cWheel of 0x2c8 bytes, constructor 0x44b2f0.
