@@ -173,7 +173,7 @@ void cFireWork::FUN_00474db0(sVec3 p_pos)
 // Length from three components passed by value (the original keeps them on the FPU).
 inline float FUN_inline_FireWorkLength(float p_x, float p_y, float p_z)
 {
-	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+	return (float) sqrt(p_x * p_x + p_y * p_y + p_z * p_z);
 }
 
 // FUNCTION: LEGORACERS2 0x474e70

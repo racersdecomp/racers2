@@ -155,6 +155,16 @@ void cObjectList::FUN_004e67c0(float p_time)
 	((cAIManager*) &g_unk0x67a090)->FUN_00489970((void*) FUN_inline_GetFrameTimer()->m_ticks, 0x14);
 }
 
+// Fills a body record for the impulse solver.
+inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, sVec3* p_lin, sVec3* p_ang, float p_invMass, sMatrix33* p_inertia, float p_k)
+{
+	p_r->m_unk0x00 = (int) p_lin;
+	p_r->m_unk0x04 = (int) p_ang;
+	p_r->m_unk0x08 = p_invMass;
+	p_r->m_unk0x0c = p_inertia;
+	p_r->m_unk0x10 = p_k;
+}
+
 // FUNCTION: LEGORACERS2 0x4e6ad0
 int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
 {
@@ -168,8 +178,8 @@ int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
 	sContact* c;
 
 	if (count > 0) {
-		c = contacts;
-		for (i = count; i != 0; i--, c++) {
+		for (i = count; i != 0; i--, contacts++) {
+			c = contacts;
 			cMobileBody* a = (cMobileBody*) c->m_shapeA;
 			cMobileBody* b = (cMobileBody*) c->m_shapeB;
 			if (!a->VTable0x00(1)) {
@@ -190,24 +200,22 @@ int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
 		}
 	}
 
-	int pass = 0;
-	do {
+	unsigned int pass;
+	for (pass = 0; pass < 2; pass++) {
 		int changed = 0;
 		contacts = (sContact*) *p_out;
 		if (count <= 0) {
-			return count;
+			break;
 		}
 
-		c = contacts;
-		for (i = count; i != 0; i--, c++) {
+		for (i = count; i != 0; i--, contacts++) {
+			c = contacts;
 			cMobileBody* a = (cMobileBody*) c->m_shapeA;
 			cMobileBody* b = (cMobileBody*) c->m_shapeB;
 
 			// velocity of the contact point on a, minus that on b
 			c->m_unk0x30.FUN_inline_Cross(a->m_unk0xcc, c->m_unk0x00);
-			c->m_unk0x30.m_x = c->m_unk0x30.m_x + a->m_unk0xc0.m_x;
-			c->m_unk0x30.m_y = c->m_unk0x30.m_y + a->m_unk0xc0.m_y;
-			c->m_unk0x30.m_z = c->m_unk0x30.m_z + a->m_unk0xc0.m_z;
+			c->m_unk0x30 += a->m_unk0xc0;
 			if (b->VTable0x00(0)) {
 				sVec3 vb;
 				vb.FUN_inline_Cross(b->m_unk0xcc, c->m_unk0x3c);
@@ -226,18 +234,21 @@ int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
 				a->m_unk0x0c &= ~2;
 				b->m_unk0x0c &= ~2;
 			}
-			else if (approach < g_unk0x5368dc) {
-				c->m_unk0x48 = 2;
+			else if (approach >= g_unk0x5368dc) {
+				c->m_unk0x48 = 0x10;
 			}
 			else {
-				c->m_unk0x48 = 0x10;
+				c->m_unk0x48 = 2;
 			}
 
 			int veto = 0;
 			if (a->VTable0x34(c)) {
 				veto = 1;
 			}
-			if (b->VTable0x34(c) || veto) {
+			if (b->VTable0x34(c)) {
+				veto = 1;
+			}
+			if (veto) {
 				c->m_unk0x48 &= 0x40;
 			}
 			else {
@@ -246,26 +257,13 @@ int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
 				if (c->m_unk0x48 == 1) {
 					sUnk0x4fc050Body bodyA;
 					sUnk0x4fc050Body bodyB;
+					sUnk0x4fc050Body bodyC;
 					changed = 1;
-					bodyA.m_unk0x00 = (int) &a->m_unk0xa8;
-					bodyA.m_unk0x04 = (int) &a->m_unk0xb4;
-					bodyA.m_unk0x08 = a->m_unk0x124;
-					bodyA.m_unk0x0c = &a->m_unk0xd8;
-					bodyA.m_unk0x10 = a->m_unk0x54;
-					if (!b->VTable0x00(0)) {
-						FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
-						bodyA.m_unk0x10 = b->m_unk0x54 * bodyA.m_unk0x10;
-						FUN_004fc050(&bodyA, (sUnk0x4fc050Contact*) c);
-						a->Body0x3c((int) c, (int) &bodyA);
-					}
-					else {
-						bodyB.m_unk0x00 = (int) &b->m_unk0xa8;
-						bodyB.m_unk0x04 = (int) &b->m_unk0xb4;
-						bodyB.m_unk0x08 = b->m_unk0x124;
-						bodyB.m_unk0x0c = &b->m_unk0xd8;
-						bodyB.m_unk0x10 = b->m_unk0x54;
+					FUN_inline_BodyRecord(&bodyA, &a->m_unk0xa8, &a->m_unk0xb4, a->m_unk0x124, &a->m_unk0xd8, a->m_unk0x54);
+					if (b->VTable0x00(0)) {
 						if (b->VTable0x00(1)) {
 							FUN_004fc580((cUnk0x4fc580Body*) a, (cUnk0x4fc580Body*) b, (sUnk0x4fc580Contact*) c);
+							FUN_inline_BodyRecord(&bodyB, &b->m_unk0xa8, &b->m_unk0xb4, b->m_unk0x124, &b->m_unk0xd8, b->m_unk0x54);
 							FUN_004fc1f0(&bodyA, &bodyB, (sUnk0x4fc050Contact*) c);
 							a->Body0x3c((int) c, (int) &bodyA);
 							b->Body0x3c((int) c, (int) &bodyB);
@@ -279,10 +277,17 @@ int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
 						}
 						else {
 							FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
-							FUN_004fc1f0(&bodyA, &bodyB, (sUnk0x4fc050Contact*) c);
+							FUN_inline_BodyRecord(&bodyC, &b->m_unk0xa8, &b->m_unk0xb4, b->m_unk0x124, &b->m_unk0xd8, b->m_unk0x54);
+							FUN_004fc1f0(&bodyA, &bodyC, (sUnk0x4fc050Contact*) c);
 							a->Body0x3c((int) c, (int) &bodyA);
-							b->Body0x3c((int) c, (int) &bodyB);
+							b->Body0x3c((int) c, (int) &bodyC);
 						}
+					}
+					else {
+						FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
+						bodyA.m_unk0x10 = b->m_unk0x54 * bodyA.m_unk0x10;
+						FUN_004fc050(&bodyA, (sUnk0x4fc050Contact*) c);
+						a->Body0x3c((int) c, (int) &bodyA);
 					}
 
 					a->m_unk0xa8.m_x = bodyA.m_unk0x14.m_x + a->m_unk0xa8.m_x;
@@ -306,10 +311,9 @@ int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
 		}
 
 		if (!changed) {
-			return count;
+			break;
 		}
-		pass++;
-	} while (pass < 2);
+	}
 
 	return count;
 }

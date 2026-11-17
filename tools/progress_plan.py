@@ -19,8 +19,8 @@ import progress_common
 SHARED = progress_common.SHARED
 OUT = progress_common.OUT
 GAME_END = 0x519E90
-BANDS = [(0.99, 1.0, '99% to under 100%'), (0.95, 0.99, '95-99%'), (0.90, 0.95, '90-95%'), (0.80, 0.90, '80-90%'),
-         (0.60, 0.80, '60-80%'), (0.0, 0.60, 'under 60%')]
+BANDS = [(0.99, 1.0, '99% to under 100%'), (0.95, 0.99, '95% to under 99%'), (0.90, 0.95, '90% to under 95%'), (0.80, 0.90, '80% to under 90%'),
+         (0.60, 0.80, '60% to under 80%'), (0.0, 0.60, 'under 60%')]
 
 
 
@@ -71,7 +71,8 @@ def main():
         ('Check each function against the original', 'active', pct(exact + eq, written),
          'Share of written functions that are byte-identical or tested equivalent under emulation'),
         ('Run our code inside the original game', 'active', pct(best['functions_hit'], best['functions_hooked']) if best else None,
-         ('Share of our hooked functions that have actually executed; furthest point so far: %s' % best['reached']) if best
+         ('Share of our hooked functions that have actually executed, in the test run that reached the most code (%s)'
+          % best['scenario']) if best
          else 'Our functions swapped into the running game; share that have actually executed'),
         ('Boot a build made only from our source', 'done', 100.0,
          'The rebuilt exe runs on its own: window, intro, main menu and a scripted arcade race, compared frame by frame with the original'),
