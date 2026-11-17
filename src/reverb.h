@@ -146,6 +146,11 @@ inline cReverbGateway::~cReverbGateway()
 	g_unk0x5544bc->FUN_0043d750();
 }
 
+// The body is split into two inline members (match-only shapes, cmp8): the original calls the sVec3 operators
+// from the normal's `*=` on, a nested-share cut (I2) - the quad set-up gets half of the ctor's budget because one
+// more candidate site (the area's AddGateway) follows it. c1 written field by field is a budget device: with both
+// columns through sVec3C the Set of the normal is called too (83.5%), with both by fields `*=` is inlined (75.4%);
+// the original's columns are symmetric, so ~45 IL of share is still unexplained (notes/vc6_inlining.md "0x43cf40").
 inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_pos(p_desc->m_placement.m_pos),
 	  m_unk0xa0(*(int*) &p_desc->m_placement.m_unk0x24),
