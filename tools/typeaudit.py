@@ -99,6 +99,7 @@ class Types:
     def __init__(self, path):
         self.rec = {}       # idx -> dict
         self.byname = {}    # class name -> defining idx
+        self.allsizes = {}  # class name -> every size defined under that name (ODR check)
         self._parse(path)
         self._size = {}
 
@@ -131,6 +132,7 @@ class Types:
                     r['size'], r['name'] = int(m.group(1)), m.group(2).strip()
                     if not r.get('fwd'):
                         self.byname[r['name']] = cur
+                        self.allsizes.setdefault(r['name'], set()).add(r['size'])
             elif k == 'LF_POINTER':
                 m = re.search(r'Element type : (\S+)', line)
                 if m:
@@ -1814,6 +1816,17 @@ def fn_local_classes(ctx, path):
     return out
 
 
+def odr_check(ctx, finds_out):
+    """one class name defined with different sizes in different units of OUR build (ODR violation: the layout a
+    function sees depends on which header copy its unit included)"""
+    for nm, ss in sorted(ctx.types.allsizes.items()):
+        if len(ss) > 1 and OURS_RE.match(nm):
+            finds_out.append({'sect': 'ODR', 'kind': 'ODR', 'cls': nm, 'off': 0, 'member': '',
+                              'ours': 'sizes ' + '/'.join('%#x' % s for s in sorted(ss)), 'evid': 'our PDB',
+                              'n': 0, 'fns': [], 'impact': [], 'tier': 'OURS', 'ex': [], 'all100': False,
+                              'detail': 'one name, %d different definitions in our build' % len(ss)})
+
+
 def dup_check(ctx, finds_out):
     """SUBSTITUTE: the original passes a stack object to a callee as class A (our callee's parameter type) while
     OUR version of that function declares the object as a different class B of the same size: B is a duplicate /
@@ -1861,7 +1874,7 @@ def fmt_kinds(evs):
     return ' '.join('%s:%d' % kv for kv in c.most_common(6))
 
 
-SECTS = ['SIZE', 'BEYOND', 'FLOAT-INT', 'TYPE-COPY', 'DUP', 'WIDTH', 'SIGN', 'ARRAY', 'ARRAY-RUN', 'EMBED', 'MIXED', 'WIDTH-WEAK',
+SECTS = ['SIZE', 'ODR', 'BEYOND', 'FLOAT-INT', 'TYPE-COPY', 'DUP', 'WIDTH', 'SIGN', 'ARRAY', 'ARRAY-RUN', 'EMBED', 'MIXED', 'WIDTH-WEAK',
          'UNDECLARED']
 
 
@@ -1981,6 +1994,7 @@ def main():
         return
     finds = judge(ctx, events, links, sizes)
     dup_check(ctx, finds)
+    odr_check(ctx, finds)
     if a.json:
         json.dump(finds, open(a.json, 'w'), indent=1, default=list)
     if a.validate:
