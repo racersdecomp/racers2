@@ -270,20 +270,21 @@ void cCarBuilder::FUN_00401490(int p_unused, sBrickInput* p_input)
 
 	int result = 2;
 	if (FUN_00402d70(m_currentBrick->m_unk0xcc, turned, &cand, 0) >= 2) {
-		int ddx = cand.m_x - cur.m_x;
-		int ddy = cand.m_y - cur.m_y;
-		int ddz = cand.m_z - cur.m_z;
-		FUN_00401e00(ddx, ddy, ddz);
+		// the requested step becomes the step actually taken (one variable per meaning, A3)
+		dx = cand.m_x - cur.m_x;
+		int dy = cand.m_y - cur.m_y;
+		dz = cand.m_z - cur.m_z;
+		FUN_00401e00(dx, dy, dz);
 		if (rot != 0) {
 			result = 1;
 			FUN_00401e90(rot);
 		}
 
-		if ((ddz | ddx) != 0) {
+		if ((dz | dx) != 0) {
 			result = 3;
 		}
 
-		if (rot != 0 || ddz != 0 || ddx != 0) {
+		if ((rot | dz | dx) != 0) {
 			sBrickCell placed = cand;
 			int placedFit = FUN_00402d70(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &placed, 1);
 			sVec3 pos;
