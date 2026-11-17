@@ -1385,6 +1385,7 @@ class Context:
 
 # ------------------------------------------------------------------------------------------------ verdicts
 
+OURS_RE = re.compile(r'(?:[cs][A-Z0-9]|\$)')
 STRONG_F = {'f4', 'f8', 'f10', 'fimm', 'fabs', 'fx87'}
 STRONG_I = {'int', 'fi2', 'fi4', 'fi8', 'iimm', 'iidx', 'ptr', 'pimm', 'fptr', 'pst', 'ix87'}
 WEAK_F = {'argf'}
@@ -1474,12 +1475,15 @@ def judge(ctx, events, links, sizes):
     def fnscore(fn):
         return ctx.score.get(fn) if fn in ctx.recomp else None
 
-    def mk(kind, k, lf, ours, evid, sup, detail, sect):
-        fns = sorted({e[0] for e in sup})
+    def mk(kind, k, lf, ours, evid, sup, detail, sect, tier_ovr=None, touch=None):
+        if not OURS_RE.match(k[1] or ''):
+            return  # library / SDK / DirectShow types: not our headers
+        fns = sorted({e[0] for e in sup} | set(touch or ()))
         tiers = [tier_of(ctx, e[0], e[5]) for e in sup]
         tier = 'CONFIRMED' if 'C' in tiers else ('UNPAIRED' if all(t == 'U' for t in tiers) else 'MATCHED')
         if 'C' not in tiers and 'U' in tiers and 'M' in tiers:
             tier = 'UNPAIRED'
+        tier = tier_ovr or tier
         impact = sorted({fn for fn in fns if fnscore(fn) is None or fnscore(fn) < 1.0})
         out.append({'sect': sect, 'kind': kind, 'cls': k[1], 'off': k[2], 'member': (lf or {}).get('path', ''),
                     'ours': ours, 'evid': evid, 'n': len(sup), 'fns': fns, 'impact': impact, 'tier': tier,
@@ -1508,14 +1512,14 @@ def judge(ctx, events, links, sizes):
         if pad and (fe or ie):
             mk('UNDECLARED', k, lf, ours + ' padding', fmt_kinds(fe + ie), fe + ie, '', 'UNDECLARED')
             continue
-        # FLOAT-INT
+        # FLOAT-INT (pure: no contrary evidence; mixed evidence = a union / reinterpreting cast: own section)
         if cat in ('int', 'ptr') and size == 4 and fe:
             mk('FLOAT-INT', k, lf, ours, fmt_kinds(evs), fe, 'float use of an integer field%s' % (
-                ' (also %d integer uses)' % len(ie) if ie else ''), 'FLOAT-INT')
+                ' (also %d integer uses)' % len(ie) if ie else ''), 'FLOAT-INT' if not ie else 'MIXED')
         elif cat == 'float' and size == 4 and ie:
             ie2 = [e for e in ie if e[3] not in ('ptr',)] or ie
             mk('FLOAT-INT', k, lf, ours, fmt_kinds(evs), ie2, 'integer use of a float field%s' % (
-                ' (also %d float uses)' % len(fe) if fe else ''), 'FLOAT-INT')
+                ' (also %d float uses)' % len(fe) if fe else ''), 'FLOAT-INT' if not fe else 'MIXED')
         elif cat == 'float' and size == 4 and f8 and not f4:
             mk('FLOAT-INT', k, lf, ours, fmt_kinds(evs), f8, 'double (qword) x87 access', 'FLOAT-INT')
         elif cat == 'double' and f4 and not f8:
@@ -1543,12 +1547,12 @@ def judge(ctx, events, links, sizes):
         if cat in ('int', 'float', 'ptr') and size == 4 and at0:
             narrow = [e for e in at0 if e[4] in (1, 2)]
             strong_n = [e for e in narrow if e[3] in ('st', 'imm1', 'imm2', 'sx1', 'zx1', 'sx2', 'zx2', 'int')]
-            if narrow and len(narrow) == len(at0) and strong_n:
+            if narrow and len(narrow) == len(at0) and strong_n and len(narrow) >= 2:
                 mk('WIDTH', k, lf, ours, fmt_kinds(at0), narrow, 'every access is %s-byte' % '/'.join(
                     sorted({str(e[4]) for e in narrow})), 'WIDTH')
-        if inside and size and size >= 2 and cat in ('int', 'float', 'ptr'):
+        if inside and size and 2 <= size <= 4 and cat in ('int', 'float', 'ptr'):
             ins_t = [e for e in inside if e[3] not in ('bit1', 'bit2')]
-            if ins_t:
+            if len(ins_t) >= 2:
                 mk('WIDTH', k, lf, ours, fmt_kinds(inside), ins_t, 'access inside the field at +%s' % ','.join(
                     sorted({'%d' % ctx.leaf(e[1], e[2]).get('inleaf', 0) for e in ins_t})), 'WIDTH')
         if cat == 'int' and size in (1, 2) and at0:
@@ -1565,9 +1569,9 @@ def judge(ctx, events, links, sizes):
         if cat == 'int' and size in (1, 2) and sg is not None:
             sx = [e for e in at0 if e[3] == 'sx%d' % size]
             zx = [e for e in at0 if e[3] == 'zx%d' % size]
-            if sg is False and sx and not zx:
+            if sg is False and len(sx) >= 2 and not zx:
                 mk('SIGN', k, lf, ours, fmt_kinds(at0), sx, 'movsx only (signed)', 'SIGN')
-            elif sg is True and zx and not sx:
+            elif sg is True and len(zx) >= 2 and not sx:
                 mk('SIGN', k, lf, ours, fmt_kinds(at0), zx, 'movzx only (unsigned)', 'SIGN')
         # ARRAY / stride ('stride' = multiplier known or a pointer walk; 'ustride' = scaled index, multiplier unknown)
         st = [e for e in evs if e[3] in ('stride', 'ustride') and e[6]]
@@ -1582,8 +1586,8 @@ def judge(ctx, events, links, sizes):
                 n_root = ctx.csize(e[1])
                 if n_root and (K == n_root or K % n_root == 0):
                     continue  # the root object is itself an array element
-                if e[3] == 'ustride' and arrs_e:
-                    continue  # unknown multiplier inside an array: cannot judge
+                if e[3] == 'ustride':
+                    continue  # scaled index with an unknown multiplier: (&m_x)[i] on vectors is normal; never flags
                 bad[(K, bool(arrs_e))].append(e)
             for (K, inarr), es in bad.items():
                 if not inarr:
@@ -1605,6 +1609,15 @@ def judge(ctx, events, links, sizes):
                 continue
             em[D].append(e)
         for D, es in em.items():
+            # the same scalar leaves (e.g. two floats where the original has a 2-float vector) make no code difference
+            dl = [(o, c_, s_) for o, c_, s_, _ in prim_leaves(ctx.types, ctx.tidx(D))] if ctx.tidx(D) else []
+            base = es[0][2]
+            ol = []
+            for o, c_, s_ in dl:
+                l2 = ctx.leaf(es[0][1], base + o)
+                ol.append((o, l2.get('cat'), l2.get('size')) if l2 and l2.get('kind') == 'leaf' else None)
+            if dl and ol == [(o, c_, s_) for o, c_, s_ in dl]:
+                continue
             if cat in ('int', 'float', 'ptr') and not (size == 1 and lf.get('arrays')) and size and size < ctx.csize(D):
                 mk('EMBED', k, lf, ours, 'emb %s x%d' % (D, len(es)), es,
                    'a %s (%#x bytes) is used here; ours is a scalar' % (D, ctx.csize(D)), 'EMBED')
@@ -1632,7 +1645,8 @@ def judge(ctx, events, links, sizes):
                                              ' (its own uses: %s)' % direct[e[6][0]] if direct.get(e[6][0]) else '')
                            for e in es})
         mk('TYPE-COPY', k, lf, '%s (%d)' % (lf.get('tname'), lf.get('size') or 0), 'dword copies x%d' % len(es), es,
-           'copied to/from ' + '; '.join(partners[:3]), 'TYPE-COPY')
+           'copied to/from ' + '; '.join(partners[:3]), 'TYPE-COPY', tier_ovr='OURS',
+           touch={e[0] for e in byk.get(k, ())} | {e[0] for x in es for e in byk.get(x[6][0], ())})
     # ARRAY-RUN: >= 4 consecutive dwords stored with the same non-zero constant close together (an unrolled
     # constant loop) over fields we hold as separate scalars
     runs = collections.defaultdict(list)
@@ -1669,30 +1683,56 @@ def judge(ctx, events, links, sizes):
             continue
         mx = max(e[2] for e in typed)
         n = ctx.csize(cls)
-        mk('SIZE', ('S', cls, n), None, 'sizeof %#x' % n, 'access up to +%#x' % mx, typed,
-           'accessed past our end (max offset %#x + %d)' % (mx, max(e[4] for e in typed if e[2] == mx) or 0), 'SIZE')
+        mk('BEYOND', ('S', cls, n), None, 'sizeof %#x' % n, 'access up to +%#x' % mx, typed,
+           'accessed past our end (max offset %#x + %d): class too small, or a derived-class method declared '
+           'on it' % (mx, max(e[4] for e in typed if e[2] == mx) or 0), 'BEYOND')
     # explicit size evidence
+    derived = set()
+    for nm, t in ctx.types.byname.items():
+        for kind, ft, off, _ in ctx.types.fields(t):
+            if kind == 'base':
+                bn = ctx.types.cname(ft)
+                if bn:
+                    derived.add(bn)
     bysz = collections.defaultdict(list)
     for (fn, cls, n, how, ia) in sizes:
         bysz[cls].append((fn, cls, n, how, 4, ia, None, None))
-    # whole-object rep movs / stos and pointer walks at offset 0 of a root class
+    # whole-object rep movs (copy shorter than the struct starting there, seen at least twice with one length)
+    reps = collections.defaultdict(list)
     for (fn, cls, off, kind, size, ia, extra) in events:
-        if kind == 'repmovs' or kind == 'repsrc':
-            # the copy starts at a class subobject: compare with every subobject starting there
+        if kind in ('repmovs', 'repsrc') and size:
             cands = [c_ for o, c_ in ctx.flat(cls) if o == off]
-            if cands and size and all(ctx.csize(c_) != size for c_ in cands):
+            if cands and all(ctx.csize(c_) != size for c_ in cands):
                 inner = cands[-1]
-                bysz[inner].append((fn, inner, size, 'rep-movs', 4, ia, None, None))
-        if kind == 'stride' and off == 0 and extra:
-            lf = ctx.leaf(cls, 0)
-            if not (lf or {}).get('arrays') and extra != ctx.csize(cls) and extra > 4:
-                bysz[cls].append((fn, cls, extra, 'pointer-walk', 4, ia, None, None))
+                if size < ctx.csize(inner):
+                    reps[inner].append((fn, inner, size, 'rep-movs', 4, ia, None, None))
+    for cls, evs in reps.items():
+        c = collections.Counter(e[2] for e in evs)
+        v, nv = c.most_common(1)[0]
+        if nv >= 2:
+            bysz[cls] += [e for e in evs if e[2] == v]
     for cls, evs in bysz.items():
         n = ctx.csize(cls)
         if not n:
             continue
-        bad = [e for e in evs if (e[2] != n and not e[3].startswith('stack')) or (
-            e[3].startswith('stack') and e[2] < n)]
+        bad = []
+        vec = {e[2] for e in evs if e[3] == 'vector-ctor'}
+        for e in evs:
+            how, N = e[3], e[2]
+            if N == n:
+                continue
+            if how == 'new+ctor':
+                # bigger: an inlined derived constructor calls ours; only a class nothing derives from is too small
+                if N < n or cls not in derived:
+                    bad.append(e)
+            elif how == 'vector-ctor':
+                if len(vec) == 1:   # one ctor shared (folded) by several classes gives several sizes: ignore
+                    bad.append(e)
+            elif how.startswith('stack-next'):
+                if N < n and N >= 0.75 * n:   # the next object starts just before our end (not slot sharing)
+                    bad.append(e)
+            elif how == 'rep-movs':
+                bad.append(e)
         if not bad:
             continue
         vals = collections.Counter('%#x %s' % (e[2], e[3]) for e in bad)
@@ -1797,7 +1837,7 @@ def fmt_kinds(evs):
     return ' '.join('%s:%d' % kv for kv in c.most_common(6))
 
 
-SECTS = ['SIZE', 'FLOAT-INT', 'TYPE-COPY', 'DUP', 'WIDTH', 'SIGN', 'ARRAY', 'ARRAY-RUN', 'EMBED', 'WIDTH-WEAK',
+SECTS = ['SIZE', 'BEYOND', 'FLOAT-INT', 'TYPE-COPY', 'DUP', 'WIDTH', 'SIGN', 'ARRAY', 'ARRAY-RUN', 'EMBED', 'MIXED', 'WIDTH-WEAK',
          'UNDECLARED']
 
 
@@ -1824,13 +1864,7 @@ def write_report(ctx, finds, path, meta):
          'the verdict; then those functions with scores and example instruction addresses.', '']
     L.append('Counts: ' + ', '.join('%s %d' % (s, sum(1 for f in finds if f['sect'] == s)) for s in SECTS))
     L.append('')
-    for s in SECTS:
-        fs = sorted([f for f in finds if f['sect'] == s], key=rank)
-        if not fs:
-            continue
-        L.append('## %s (%d)' % (s, len(fs)))
-        L.append('')
-        lim = 150 if s != 'UNDECLARED' else 60
+    def table(fs, lim):
         L.append('| # | class +off (member) | ours | evidence | tier | impact | functions (score) | example insns | note |')
         L.append('|---|---|---|---|---|---|---|---|---|')
         for i, f in enumerate(fs[:lim]):
@@ -1838,12 +1872,36 @@ def write_report(ctx, finds, path, meta):
             if len(f['impact'] or f['fns']) > 5:
                 fns += ' +%d' % (len(f['impact'] or f['fns']) - 5)
             L.append('| %d | %s +%#x %s | %s | %s | %s | %d/%d | %s | %s | %s |' % (
-                i + 1, f['cls'], f['off'], f['member'].lstrip('.'), f['ours'], f['evid'], f['tier'],
+                i + 1, f['cls'], f['off'], f['member'].lstrip('.'), f['ours'], f['evid'].replace('|', '/'), f['tier'],
                 len(f['impact']), len(f['fns']), fns, ' '.join('%#x' % x for x in f['ex']), f['detail']))
         if len(fs) > lim:
             L.append('')
             L.append('(%d more rows: `--json`)' % (len(fs) - lim))
         L.append('')
+
+    main = [f for f in finds if f['tier'] != 'MATCHED']
+    top = sorted([f for f in main if f['sect'] not in ('UNDECLARED', 'WIDTH-WEAK', 'MIXED', 'EMBED')],
+                 key=lambda f: (-len(f['impact']), SECTS.index(f['sect']), -f['n']))
+    L.append('## Top 25 by impact (all sections except UNDECLARED / WIDTH-WEAK / MIXED / EMBED; MATCHED excluded)')
+    L.append('')
+    table(top, 25)
+    for s in SECTS:
+        fs = sorted([f for f in main if f['sect'] == s], key=rank)
+        if not fs:
+            continue
+        L.append('## %s (%d)' % (s, len(fs)))
+        L.append('')
+        table(fs, 150 if s != 'UNDECLARED' else 60)
+    L.append('# Appendix: MATCHED rows (every evidence instruction is aligned with ours: our source already reads the '
+             'field that way through a cast / union / placeholder, or the attribution is wrong). Low priority.')
+    L.append('')
+    for s in SECTS:
+        fs = sorted([f for f in finds if f['sect'] == s and f['tier'] == 'MATCHED'], key=rank)
+        if not fs:
+            continue
+        L.append('## MATCHED %s (%d)' % (s, len(fs)))
+        L.append('')
+        table(fs, 25)
     open(path, 'w', encoding='utf-8').write('\n'.join(L) + '\n')
 
 
