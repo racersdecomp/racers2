@@ -502,6 +502,9 @@ def J(a, b, loop):
         stepped = [v for v in (a, b) if v[0] == 's' or (isinstance(v[3], tuple) and v[3][0] == 'step')]
         if not stepped:
             return None
+        if any(v[0] == 'o' and isinstance(v[3], tuple) and v[3][0] == 'idx' for v in (a, b)):
+            return None   # a walk from an unknown element: its offsets are not known
+        entry = [v for v in (a, b) if v not in stepped]
         k = abs(a[2] - b[2])
         ka = a[3] if a[0] == 's' else 0
         kb = b[3] if b[0] == 's' else 0
@@ -515,7 +518,7 @@ def J(a, b, loop):
             g = min(g, x)
         if g > 0x4000:
             return None
-        return ('s', a[1], min(a[2], b[2]), g)
+        return ('s', a[1], entry[0][2] if entry else min(a[2], b[2]), g)
     return None
 
 
@@ -604,7 +607,7 @@ class FnScan:
         if bv is None:
             return None
         if bv[0] == 'o':
-            if bv[3] is not None and bv[3][0] != 'step':
+            if bv[3] is not None and bv[3][0] not in ('step', 'idx'):
                 self.e(bv[3], 'ptr', 4)
             return ('f', bv[1], bv[2] + disp, stride if (x and stride and stride > 1) else None, known)
         if bv[0] == 's':
@@ -762,7 +765,9 @@ class FnScan:
                 _, _, b, x, sc, disp = o1
                 v = None
                 if ad and ad[0] == 'f':
-                    if ad[3]:
+                    if ad[3] and not ad[4]:
+                        v = ('o', ad[1], ad[2], ('idx',))   # element i, multiplier unknown: element-relative only
+                    elif ad[3]:
                         v = ('s', ad[1], ad[2], ad[3])
                     else:
                         v = ('o', ad[1], ad[2], ('step', disp) if (b == o0[1] and not x and disp) else None)
