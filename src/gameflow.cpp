@@ -1519,12 +1519,15 @@ int cGameFlow::FUN_00429620(const sDisplayMode* p_mode)
 	cGfDisplayView* display = (cGfDisplayView*) g_unk0x549dfc;
 	display->VTable0x180(unit);
 
-	sDisplayMode current = *FUN_0049a760()->GetDisplayMode();
+	// One mode variable: the current mode, later the new one handed to the app (the original keeps
+	// it in memory from the start, address taken below); `old` is the copy the retry uses.
+	sDisplayMode mode = *FUN_0049a760()->GetDisplayMode();
+	sDisplayMode old = mode;
 	display = (cGfDisplayView*) g_unk0x549dfc;
 	int ok = display->SetMode(p_mode->m_width, p_mode->m_height, p_mode->m_bpp, 0);
 	if (ok == 0) {
 		display = (cGfDisplayView*) g_unk0x549dfc;
-		if (display->SetMode(current.m_width, current.m_height, current.m_bpp, 0) == 0) {
+		if (display->SetMode(old.m_width, old.m_height, old.m_bpp, 0) == 0) {
 			FUN_0042a860();
 			return 0;
 		}
@@ -1532,8 +1535,8 @@ int cGameFlow::FUN_00429620(const sDisplayMode* p_mode)
 
 	FUN_0042aac0();
 	if (ok) {
-		sDisplayMode wanted = *p_mode;
-		FUN_0049a760()->SetDisplayMode(&wanted, 0);
+		mode = *p_mode;
+		FUN_0049a760()->SetDisplayMode(&mode, 0);
 	}
 
 	return ok;
