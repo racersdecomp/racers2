@@ -40,7 +40,7 @@ const float g_unk0x531ae0 = 25000.0f;
 const float g_unk0x531ae4 = -0.0001f;
 
 // GLOBAL: LEGORACERS2 0x531ae8
-const float g_unk0x531ae8 = -0.001f;
+extern const float g_unk0x531ae8 = -0.001f;
 
 // 0.5 in .data (not const: the initialiser 0x44b2a0 divides by it in memory). Its owning unit is unknown;
 // defined here so the autostub does not make it 0.
