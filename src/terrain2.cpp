@@ -645,7 +645,8 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 
 	int cells = tileH * tileW;
 	tile = m_tiles;
-	sTerrainPoint* data = (sTerrainPoint*) cMemManager::GetInstance()->Alloc(cells * m_tileCount * 8, "Mip0 sHMapPoint Data");
+	cMemManager* mm = cMemManager::GetInstance();
+	sTerrainPoint* data = (sTerrainPoint*) mm->Alloc(cells * m_tileCount * 8, "Mip0 sHMapPoint Data");
 	m_unk0x4ae4 = data;
 	int total = 0;
 	for (t = 0; t < (unsigned int) m_tileCount; t++) {
@@ -736,7 +737,8 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 
 	// Texture order: tiles with the same layers next to each other.
 	sTerrainTile* first = m_tiles;
-	sTerrainTile** order = (sTerrainTile**) cMemManager::GetInstance()->Alloc(m_tileCount * 4, "Texture ordering for terrain");
+	mm = cMemManager::GetInstance();
+	sTerrainTile** order = (sTerrainTile**) mm->Alloc(m_tileCount * 4, "Texture ordering for terrain");
 	m_unk0x4a7c = order;
 	order[0] = first;
 	for (i = 0; i < (unsigned int) m_tileCount; i++) {
@@ -749,8 +751,9 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 		sTerrainTile* previous = table[i];
 		unsigned int b;
 		for (b = i + 1; b < (unsigned int) m_tileCount; b++) {
+			sTerrainTile* other = table[b];
 			for (k = 0; k < 4; k++) {
-				if (previous->m_layers[k] != table[b]->m_layers[k]) {
+				if (previous->m_layers[k] != other->m_layers[k]) {
 					break;
 				}
 			}
@@ -778,15 +781,14 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 	head->m_layerCount = (unsigned char) k;
 
 	for (unsigned int u = 1; u < (unsigned int) m_tileCount; u++) {
-		sTerrainTile** table = (sTerrainTile**) m_unk0x4a7c;
-		sTerrainTile* previous = table[u - 1];
-		sTerrainTile* current = table[u];
+		sTerrainTile* previous = ((sTerrainTile**) m_unk0x4a7c)[u - 1];
+		sTerrainTile* current = ((sTerrainTile**) m_unk0x4a7c)[u];
 		for (k = 0; k < 4; k++) {
 			if (previous->m_layers[k] != current->m_layers[k]) {
 				break;
 			}
 		}
-		current->m_same = k == 4;
+		current->m_same = k == 4 ? -1 : 0;
 		for (k = 0; k < 4; k++) {
 			if (current->m_layers[k] == -1) {
 				break;
