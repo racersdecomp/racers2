@@ -80,9 +80,6 @@ struct sMenuBracketDesc {
 		m_viewport = 0;
 		m_layer = 0;
 		m_clip[0] = sVec2(0.0f, 0.0f);
-		m_clip[1] = sVec2(1.0f, 1.0f);
-		m_rect[0] = sVec2(0.0f, 0.0f);
-		m_rect[1] = sVec2(0.0f, 0.0f);
 	}
 
 	sPoint2 m_rect[2];       // 0x00
@@ -117,8 +114,16 @@ void cMenuItem::FUN_00419780(const sVec2* p_pos, float p_width, int p_layer, flo
 	sMenuBracketDesc desc;
 	float scaleX = p_scale;
 	float scaleY = p_scale;
-	sVec2 size(scaleX * c_bracketScaleX, scaleY * c_bracketScaleY);
+	sVec2 size;
+	size.m_x = scaleX * c_bracketScaleX;
+	size.m_y = scaleY * c_bracketScaleY;
+	// match-only: the description constructor stops after the first clip corner (the sibling descriptions
+	// set both corners and the rectangle); the original's stores of the second corner, the mode and the
+	// rectangle follow the size in statement order (notes/vc6_il_order.md, lever L1).
+	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_mode = 1;
+	desc.m_rect[0] = sVec2(0.0f, 0.0f);
+	desc.m_rect[1] = sVec2(0.0f, 0.0f);
 
 	int i = 0;
 	do {
@@ -824,14 +829,12 @@ int cMenuSlider::FUN_0041abf0(float p_value, float* p_out)
 	float v = 0.0f;
 	int i = 0;
 	int best = 0;
-	float* out = p_out;
-	float& bestDist = *(float*) &p_out;
-	*out = 0.0f;
-	bestDist = 1000.0f;
+	*p_out = 0.0f;
+	float bestDist = 1000.0f;
 	do {
 		float dist = (float) fabs(v - p_value);
 		if (dist < bestDist) {
-			*out = v;
+			*p_out = v;
 			best = i;
 			bestDist = dist;
 		}

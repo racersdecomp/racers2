@@ -674,8 +674,8 @@ void cScrollingMenu::FUN_004612a0()
 	last--;
 
 	if (last >= 0) {
-		int count = last + 1;
 		int* field = &items[last].m_unk0x28;
+		int count = last + 1;
 
 		do {
 			if (field[1]) {

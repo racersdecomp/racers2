@@ -434,12 +434,11 @@ int sHullHits::FUN_0050bea0(sHullVertex* p_a, sHullVertex* p_b)
 // FUNCTION: LEGORACERS2 0x50bef0
 int sHullHits::FUN_0050bef0(sHullVertex* p_a, sHullVertex* p_b)
 {
-	int count = m_numC;
-	int left = count;
+	int left = m_numC;
 	sUnk0x5071c0* e = m_edges;
 	for (; left > 0; left--, e++) {
 		if (e->m_a == p_a && e->m_b == p_b) {
-			return count - left;
+			return m_numC - left;
 		}
 	}
 	return -1;
@@ -614,14 +613,10 @@ int sSatAxis::FUN_0050d740()
 // FUNCTION: LEGORACERS2 0x50d770
 int sSatAxis::FUN_0050d770(const sVec3* p_a, const sVec3* p_b, float p_radius, const sVec3* p_p, const sVec3* p_q)
 {
-	float x = p_b->m_z * p_a->m_y - p_b->m_y * p_a->m_z;
-	float y = p_b->m_x * p_a->m_z - p_a->m_x * p_b->m_z;
-	m_axis.m_z = p_a->m_x * p_b->m_y - p_b->m_x * p_a->m_y;
-	m_axis.m_x = x;
+	m_axis.FUN_inline_Cross(*p_a, *p_b);
 	m_radius = p_radius;
-	m_axis.m_y = y;
-	float lo = p_p->m_z * m_axis.m_z + y * p_p->m_y + x * p_p->m_x;
-	float hi = p_q->m_z * m_axis.m_z + y * p_q->m_y + x * p_q->m_x;
+	float lo = m_axis.FUN_inline_Dot(*p_p);
+	float hi = m_axis.FUN_inline_Dot(*p_q);
 	float sum = hi + lo;
 	if ((*(unsigned int*) &hi) & 0x80000000) {
 		m_min = sum;

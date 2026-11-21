@@ -501,19 +501,19 @@ int cWaterSheetFactory::VTable0x0c(void* p_descV, int* p_size, int p_mode, unsig
 	sWaterSheetFile rec = *(sWaterSheetFile*) p_desc;
 	p_desc->m_unk0x16c = rec.m_unk0x14c;
 	p_desc->m_unk0x34 = rec.m_unk0x34;
-	p_desc->m_unk0x150 = rec.m_unk0x140;
-	p_desc->m_unk0x164 = rec.m_unk0x188;
 	p_desc->m_unk0x160 = rec.m_unk0x188;
+	p_desc->m_unk0x164 = rec.m_unk0x188;
+	p_desc->m_unk0x150 = rec.m_unk0x140;
 	p_desc->m_unk0x154 = rec.m_unk0x18c;
 	p_desc->m_material.FUN_004c11e0(rec.m_params);
 	p_desc->m_rot = rec.m_rot;
 	p_desc->m_pos = rec.m_pos;
 	p_desc->m_unk0x1d0 = rec.m_unk0x174;
 	p_desc->m_unk0x1cc = rec.m_unk0x170;
-	p_desc->m_unk0x168 = rec.m_unk0x148;
 	p_desc->m_unk0xb4 = rec.m_unk0xb4;
-	p_desc->m_unk0x158 = rec.m_unk0x144;
 	p_desc->m_unk0x170 = rec.m_unk0x150;
+	p_desc->m_unk0x168 = rec.m_unk0x148;
+	p_desc->m_unk0x158 = rec.m_unk0x144;
 	p_desc->m_unk0x15c = rec.m_unk0x190;
 	return 1;
 }
