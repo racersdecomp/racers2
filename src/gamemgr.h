@@ -12,6 +12,7 @@
 #include "chardb.h" // cUnk0x554494, the base of cGmObj0x9c (Bodypart Manager)
 #include "layermanager.h" // cUnk0x534b18, the base of cGmWorld
 #include "pausemode.h" // sObjectDescHeader
+#include "pausescreen.h" // cUnk0x52f63c, cPauseDetector
 #include "random.h"
 #include "camera.h"
 #include "localisation.h"
@@ -32,12 +33,7 @@
 // 0x40b3e0 (branch w/g2, src/gamemanager.h) defines the same class from the other side, so the
 // two class definitions have to be merged (this one is a superset of the layout; names agree).
 
-// A cObject subclass without members or virtual overrides (vtable 0x52f63c).
-// VTABLE: LEGORACERS2 0x52f63c
-class cUnk0x52f63c : public cObject {
-public:
-	cUnk0x52f63c(sObjectDesc* p_desc); // 0x407f00
-};
+// cUnk0x52f63c (vtable 0x52f63c, ctor 0x407f00 in this unit): pausescreen.h, the base of cPauseDetector.
 
 // The address of one entry of sGmTextList::m_items: the helpers of the race manager unit take it as
 // their this (the previous entry is at this[-1]).
@@ -189,12 +185,7 @@ public:
 // The saved game (0x3c74 bytes, ctor 0x410fc0): gameprogress.h cSaveGame.
 
 
-// The "Pause Detector": cUnk0x52f63c's constructor, then its own vtable (0x52f5ec).
-// SIZE 0x58
-class cGmPauseDetector : public cUnk0x52f63c {
-public:
-	cGmPauseDetector(sObjectDesc* p_desc) : cUnk0x52f63c(p_desc) {}
-};
+// The "Pause Detector" (cUnk0x52f63c's constructor, then its own vtable 0x52f5ec): pausescreen.h cPauseDetector.
 
 // The "KillSphereSupervisor" (600 bytes, ctor 0x4b5460).
 class cGmObj0xc0 : public cObject {
