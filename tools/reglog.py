@@ -22,7 +22,11 @@ patched compiler; same method as regprio.py / schedlog.py) and prints, for the c
     `busy=` lists the registers occupied by live temporaries when the pick is made; `skip=` the registers the round
     robin passed over (busy, or conflicting with the temp's range = a precoloured register is used inside it).
     Frees (last use of a temp) are shown as `free reg`.
- 2. POST-PASS picks (FUN_1073a0fd, the load-op split, Q1 (b)): register and the per-block cursor2 after it.
+ 2. POST-PASS (FUN_107337ec / FUN_1073a0fd, the load-op split, Q1 (b)): per block, instructions walked BACKWARDS;
+    EVERY instruction whose opcode has property 0x400 (add sub and or xor cmp test ...) takes a pick and moves
+    cursor2, whether or not it has a memory operand to split; the pick is the first register after cursor2
+    (table eax ecx edx esi edi ebx ebp, wrapping, cursor2 itself excluded) that is not live and that some operand
+    of the function already uses. A memory destination (`and [m],imm`) is split into load / op / store with it.
  3. SPLIT / SPILL events of the global pass: pressure pre-spill (FUN_1078eafe), region split (FUN_10762f4a), spill
     marking (FUN_10743722) with the range they hit.
  4. with --global: the regprio timeline (priority, benefit, tie key, commits) from the SAME compile.
@@ -55,7 +59,8 @@ ASSIGN = 0x1073cc74      # FUN_1073cc74(ecx = register number, edx = temp symbol
 RET_RR = 0x1073ca49
 RET_HINT = 0x1073caf8
 POST1 = 0x10733a7c       # after FUN_1073a0fd in the load-op post-pass (eax = register or 0)
-POST2 = 0x10733b52
+POST2 = 0x10733b52       # second call (byte-register retry) for the same instruction
+POSTBLK = 0x1073386a     # post-pass: cursor2 reset at the start of each block
 PRESPILL = 0x1078eafe    # pressure pre-spill
 SPLIT = 0x10762f4a       # region split of a range that found no register (ecx = range)
 SPILLMARK = 0x10743722   # spill marking over the range's blocks (ecx = range)
@@ -70,9 +75,10 @@ OPSPEC = [('s', '[ecx+0x18]'), ('s', '[[ecx+0x18]+0]'), ('s', '[[[ecx+0x18]+0]+0
           ('d', '[ecx+0x1c]'), ('d', '[[ecx+0x1c]+0]')]
 
 
-def operand_spec():
+def operand_spec(base='ecx'):
     out = []
     for _, o in OPSPEC:
+        o = o.replace('ecx', base)
         out += ['%s+0:13' % o, '[%s+0x18]+0x1c:1' % o, '[[%s+0x28]+0x18]+0x1c:1' % o, '[[%s+0x2c]+0x18]+0x1c:1' % o,
                 '[%s+0x14]+0x1c:1' % o, '[%s+0x14]+4:1' % o]
     return ' '.join(out)
@@ -129,7 +135,8 @@ def bp_lines():
         '%x edx+0x1c:1' % PRECOL,
         '%x [esi+0x14]+0x1c:1 [[esi+0x14]+0x2c]+0x1c:1 abs+0x%x:1 abs+0x%x:9 edi+0:2' % (DEF, CURSOR, REGOF),
         '%x edx+0x1c:1 esp+0:1' % ASSIGN,
-        '%x abs+0x%x:1' % (POST1, CURSOR2),
+        '%x' % POSTBLK,
+        '%x abs+0x%x:1 ebp+0:8 %s' % (POST1, CURSOR2, operand_spec('ebp')),
         '%x abs+0x%x:1' % (POST2, CURSOR2),
         '%x ecx+0:17 [ecx+0]+0:8 esp+0:4' % PRESPILL,
         '%x ecx+0:17 [ecx+0]+0:8 [ecx+0x28]+0x6c:1 [ecx+0x30]+0x6c:1' % SPLIT,
@@ -228,8 +235,15 @@ def parse(tmp, filt):
                     e['defs'].append(pend)
                     break
             pend = None
-        elif addr in (POST1, POST2):
-            ev.append(dict(t='post', reg=int(regs['eax'], 16), cur2=_one(ds[0])))
+        elif addr == POSTBLK:
+            ev.append(dict(t='postblk'))
+        elif addr == POST1:
+            ins = ds[1] if len(ds) > 1 and len(ds[1]) >= 8 else [0] * 8
+            srcs, dsts = decode(ds[2:])
+            ev.append(dict(t='post', reg=int(regs['eax'], 16), cur2=_one(ds[0]), op=ins[1], line=ins[4] & 0xffff,
+                           srcs=srcs, dsts=dsts, split=any(x.startswith('[') for x in srcs + dsts)))
+        elif addr == POST2:
+            ev.append(dict(t='post2', reg=int(regs['eax'], 16), cur2=_one(ds[0])))
         elif addr == PRESPILL:
             ev.append(dict(t='prespill', text=range_text(ds)))
         elif addr == SPLIT:
@@ -298,10 +312,16 @@ def report(fn, a):
                 extra.append('   free ' + ','.join(rn(r) for r in e['frees']))
             print('  L%-4d %-44s%s' % (e['line'], ins_text(e)[:44], ';'.join(extra)))
             n += len(e['defs'])
+        elif e['t'] == 'postblk':
+            if not a.defs:
+                print('  -- post-pass block (instructions walked BACKWARDS; cursor2 reset) --')
         elif e['t'] == 'post':
             if not a.defs:
-                print('  post-pass load-op split -> %s (cursor2 index %d)' % (rn(e['reg']) if e['reg'] else 'none',
-                                                                              e['cur2']))
+                print('  post  %-44s   %s %s' % (ins_text(e)[:44], rn(e['reg']) if e['reg'] else 'none',
+                                                 'SPLIT candidate (memory operand)' if e['split'] else '(advances cursor2 only)'))
+        elif e['t'] == 'post2':
+            if not a.defs:
+                print('  post  (byte retry) -> %s' % (rn(e['reg']) if e['reg'] else 'none'))
         else:
             print('  %s: %s' % (e['t'].upper(), e['text']))
     seq = def_seq(fn)

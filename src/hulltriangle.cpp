@@ -434,12 +434,11 @@ int sHullHits::FUN_0050bea0(sHullVertex* p_a, sHullVertex* p_b)
 // FUNCTION: LEGORACERS2 0x50bef0
 int sHullHits::FUN_0050bef0(sHullVertex* p_a, sHullVertex* p_b)
 {
-	int count = m_numC;
-	int left = count;
+	int left = m_numC;
 	sUnk0x5071c0* e = m_edges;
 	for (; left > 0; left--, e++) {
 		if (e->m_a == p_a && e->m_b == p_b) {
-			return count - left;
+			return m_numC - left;
 		}
 	}
 	return -1;
