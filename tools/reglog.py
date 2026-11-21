@@ -442,7 +442,7 @@ def main():
     for fn in fns:
         report(fn, a)
     if a.glob and glob:
-        ns = argparse.Namespace(all=True, callee=False, const=None, nb=False)
+        ns = argparse.Namespace(all=True, callee=False, const=[], commits=False, nb=False, who=[], round=1, blk=[])
         try:
             rp.report(glob, ns)
         except Exception as ex:        # regprio's report signature is its own; never fail the local dump on it
