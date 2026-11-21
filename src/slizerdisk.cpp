@@ -204,7 +204,8 @@ void cSlizerDisk::VTable0x58(int p_a)
 }
 
 // p_v += p_d * p_s (file-local inline; 0x48c740, 0x48bb00's first trail point). The scale is the FIRST
-// parameter: inline parameters are numbered last to first, so it then orders before the resident diff.x.
+// parameter and callers pass it as an expression (no named local): measured, that gives it a symbol id between
+// diff.x and diff.y in 0x48c740, which is the original's x87 operand order (notes/vc6_x87.md 7).
 inline void FUN_inline_SdAddScaled(float p_s, sVec3& p_v, const sVec3& p_d)
 {
 	p_v.m_x = p_s * p_d.m_x + p_v.m_x;
