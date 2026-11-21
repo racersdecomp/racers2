@@ -698,10 +698,10 @@ void cAIController::VTable0x60()
 {
 	sVec3 pos;
 	sQuat rot;
+	sVec3C up(0.0f, 1.0f, 0.0f);
 	(sVec3&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	rot.m_w = 1.0f;
 	sVec3 dir;
-	sVec3C up(0.0f, 1.0f, 0.0f);
 
 	if (m_hasSaved2 != 0) {
 		pos = m_savedPos2;
