@@ -686,14 +686,15 @@ void cTexture::FUN_004d9610()
 	if ((flags & 0x20) == 0x20) {
 		return;
 	}
-	unsigned short levels = m_unk0x90 & 0xfe00;
+	unsigned short bits = m_unk0x90;
+	unsigned short levels = bits & 0xfe00;
 	if (levels < 0x400) {
 		return;
 	}
 	m_width >>= 1;
 	m_height >>= 1;
+	m_unk0x90 = (levels - 0x200) | (bits & 0x1ff);
 	IDirect3DBaseTexture8* old = m_d3dTextures[0];
-	m_unk0x90 = (levels - 0x200) | (m_unk0x90 & 0x1ff);
 	flags |= 0x20;
 	m_d3dFlags = flags;
 	int y;
@@ -1869,7 +1870,8 @@ void cDisplay::FUN_004dbbe0()
 			}
 		}
 		cTexture* source = &m_textures[index];
-		if (((source->m_d3dFlags ^ texture->m_d3dFlags) & 0x3fffc0) != 0) {
+		// Bits 6-21 of the flags are the format index (an unsigned short, as the write below reads it).
+		if ((unsigned short) (source->m_d3dFlags >> 6) != (unsigned short) (texture->m_d3dFlags >> 6)) {
 			int hadVideo = texture->m_d3dTextures[1] != 0;
 			for (int i = 0; i < 2; i++) {
 				texture->FUN_004dbfb0(i);
