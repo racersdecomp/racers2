@@ -523,16 +523,18 @@ void cWaterCourse::FUN_00501460(sWaterCourseDesc* p_desc, sVec3* p_pos, float* p
 	int i = 0;
 	if (0 < n + 1) {
 		float omt = 1.0f - p_t;
+		sWaterPoint* point = p_desc->m_points;
 		do {
 			float binomial = FUN_0050d860(n) / FUN_0050d860(i) / FUN_0050d860(n - i);
 			float w = binomial * (float) pow(p_t, i);
 			w *= (float) pow(omt, n - i);
-			sWaterPoint* point = &p_desc->m_points[i];
 			p_pos->m_x = w * point->m_x + p_pos->m_x;
 			p_pos->m_y = w * point->m_y + p_pos->m_y;
 			p_pos->m_z = w * point->m_z + p_pos->m_z;
 			*p_width = w * point->m_width + *p_width;
+			// Both increments at the loop end, the cursor last (G40: picks the split registers).
 			i++;
+			point++;
 		} while (i < n + 1);
 	}
 }
