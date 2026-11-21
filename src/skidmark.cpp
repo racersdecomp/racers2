@@ -254,7 +254,7 @@ inline void FUN_inline_SkidAddStage(sModelMeshLayers* p_layers, int p_id, int p_
 // Initialise the effect: the segment pool, the material, the texture(s), and the mesh with its
 // vertex buffer (4 vertices per quad) and index buffer (6 indices per quad).
 // FUNCTION: LEGORACERS2 0x47a3f0
-void cSkidmark::VTable0x00()
+void cSkidmark::Initialise()
 {
 	if (FUN_0047a9b0() != 0) {
 		FUN_004ab2a0("Skidmark Effects already initialised.");

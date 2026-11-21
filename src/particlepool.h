@@ -65,7 +65,7 @@ struct sUnk0x67a318Node {
 // VTABLE: LEGORACERS2 0x532a3c
 class cUnk0x67a318Client {
 public:
-	virtual void VTable0x00() = 0;        // init
+	virtual void Initialise() = 0;        // init
 	virtual int VTable0x04() = 0;         // update
 	virtual void VTable0x08() = 0;        // queue for drawing
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED

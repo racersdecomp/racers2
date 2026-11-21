@@ -54,7 +54,7 @@ class cGeyser : public cUnk0x67a318Client {
 public:
 	cGeyser(); // 0x477550, out of line (the effects manager creates the eight with an array new)
 
-	void VTable0x00();        // 0x4775a0 init
+	void Initialise();        // 0x4775a0 init
 	int VTable0x04();         // 0x477830 update
 	void VTable0x08();        // 0x477f20 queue for drawing
 	void VTable0x0c(int p_a); // 0x477f50 draw

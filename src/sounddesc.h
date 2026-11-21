@@ -7,9 +7,11 @@
 // constructor copies the owner name, sample name and file name and sets the defaults. The 0x98
 // bytes at 0x30 of sSoundDesc are an sFileName (0x30) followed by an sName24 (0xb0, "Empty").
 // Same layout as sImpactSoundDesc in the main checkout's impactsounds.h.
+// The name is the original's (PS2: SfxAddSound takes an sInitSoundEffect*): it enters the .bss order key of
+// every function-local static of this type (rule D17; cFireWork::Initialise's statics, b213).
 // SIZE 0x118
-struct sWeaponSoundDesc {
-	sWeaponSoundDesc(const sName24& p_ownerName, const sName24& p_name, const sFileName& p_file)
+struct sInitSoundEffect {
+	sInitSoundEffect(const sName24& p_ownerName, const sName24& p_name, const sFileName& p_file)
 		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
 		  m_unk0xd4(0), m_unk0xd8(1), m_unk0xdc(1), m_priority(5), m_unk0xe4(30.0f), m_unk0xe8(150.0f), m_unk0xec(0),
 		  m_unk0xf0(0), m_unk0xf4(0), m_unk0xf8(0)
@@ -25,7 +27,7 @@ struct sWeaponSoundDesc {
 	}
 
 	// The same with the strings: keeps the arguments of a GLOBAL-annotated definition call-free.
-	sWeaponSoundDesc(const char* p_ownerName, const char* p_name, const char* p_file)
+	sInitSoundEffect(const char* p_ownerName, const char* p_name, const char* p_file)
 		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
 		  m_unk0xd4(0), m_unk0xd8(1), m_unk0xdc(1), m_priority(5), m_unk0xe4(30.0f), m_unk0xe8(150.0f), m_unk0xec(0),
 		  m_unk0xf0(0), m_unk0xf4(0), m_unk0xf8(0), m_unk0x114(0)

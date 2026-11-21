@@ -129,10 +129,10 @@ void cTornado::FUN_004a2f10()
 		static sFileName loopFile("Game Data\\sounds\\common\\looped\\cavewind.vag");
 		static sFileName fadeFile("Game Data\\sounds\\weapons\\ndissap.vag");
 		static sFileName dropFile("Game Data\\sounds\\weapons\\ndrop.vag");
-		static sWeaponSoundDesc growDesc(m_name, growName, growFile);
-		static sWeaponSoundDesc loopDesc(m_name, loopName, loopFile);
-		static sWeaponSoundDesc fadeDesc(m_name, fadeName, fadeFile);
-		static sWeaponSoundDesc dropDesc(m_name, dropName, dropFile);
+		static sInitSoundEffect growDesc(m_name, growName, growFile);
+		static sInitSoundEffect loopDesc(m_name, loopName, loopFile);
+		static sInitSoundEffect fadeDesc(m_name, fadeName, fadeFile);
+		static sInitSoundEffect dropDesc(m_name, dropName, dropFile);
 		sm->VTable0x34((sSoundDesc*) &growDesc, this, 0);
 		sm->VTable0x34((sSoundDesc*) &loopDesc, this, 0);
 		sm->VTable0x34((sSoundDesc*) &fadeDesc, this, 0);

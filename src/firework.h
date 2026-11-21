@@ -56,7 +56,7 @@ class cFireWork : public cUnk0x67a318Client {
 public:
 	cFireWork();
 
-	void VTable0x00();        // 0x474350 init
+	void Initialise();        // 0x474350 init
 	int VTable0x04();         // 0x474e70 update
 	void VTable0x08();        // 0x4758d0 queue for drawing
 	void VTable0x0c(int p_a); // 0x475900 draw

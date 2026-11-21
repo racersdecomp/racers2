@@ -192,9 +192,9 @@ void cTBWeapon::FUN_004a2f10()
 		static sFileName fireFile("Game Data\\sounds\\weapons\\tbfire.vag");
 		static sFileName dropFile("Game Data\\sounds\\weapons\\tbdrop.vag");
 		static sFileName chargeFile("Game Data\\sounds\\weapons\\loops\\tbcharge.vag");
-		static sWeaponSoundDesc fireDesc(m_name, fireName, fireFile);
-		static sWeaponSoundDesc dropDesc(m_name, dropName, dropFile);
-		static sWeaponSoundDesc chargeDesc(m_name, chargeName, chargeFile);
+		static sInitSoundEffect fireDesc(m_name, fireName, fireFile);
+		static sInitSoundEffect dropDesc(m_name, dropName, dropFile);
+		static sInitSoundEffect chargeDesc(m_name, chargeName, chargeFile);
 		sm->VTable0x34((sSoundDesc*) &fireDesc, this, 0);
 		sm->VTable0x34((sSoundDesc*) &dropDesc, this, 0);
 		sm->VTable0x34((sSoundDesc*) &chargeDesc, this, 0);

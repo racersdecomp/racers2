@@ -55,7 +55,7 @@ class cUnk0x477170 : public cUnk0x67a318Client {
 public:
 	cUnk0x477170() : m_count(0) {}
 
-	void VTable0x00();        // init
+	void Initialise();        // init
 	int VTable0x04();         // update
 	void VTable0x08();        // queue for drawing
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED

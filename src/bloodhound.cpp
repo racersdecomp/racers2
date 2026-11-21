@@ -155,9 +155,9 @@ void cBloodhound::FUN_004a2f10()
 		static sFileName launchFile("Game Data\\sounds\\weapons\\csfire.vag");
 		static sFileName flyFile("Game Data\\sounds\\weapons\\loops\\bhfirelp.vag");
 		static sFileName explodeFile("Game Data\\sounds\\weapons\\bhhit.vag");
-		static sWeaponSoundDesc launchDesc(m_name, launchName, launchFile);
-		static sWeaponSoundDesc flyDesc(m_name, flyName, flyFile);
-		static sWeaponSoundDesc explodeDesc(m_name, explodeName, explodeFile);
+		static sInitSoundEffect launchDesc(m_name, launchName, launchFile);
+		static sInitSoundEffect flyDesc(m_name, flyName, flyFile);
+		static sInitSoundEffect explodeDesc(m_name, explodeName, explodeFile);
 		sm->VTable0x34((sSoundDesc*) &launchDesc, this, 0);
 		sm->VTable0x34((sSoundDesc*) &flyDesc, this, 0);
 		sm->VTable0x34((sSoundDesc*) &explodeDesc, this, 0);

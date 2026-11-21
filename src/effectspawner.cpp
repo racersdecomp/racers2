@@ -234,7 +234,7 @@ void cUnk0x4731f0::FUN_00473250()
 			item->m_host->m_flags |= 0x400000;
 			item->FUN_00472c80(0);
 
-			sWeaponSoundDesc sound(s_desc.m_head.m_name, s_lavaName, s_lavaFile);
+			sInitSoundEffect sound(s_desc.m_head.m_name, s_lavaName, s_lavaFile);
 			sm->VTable0x34((sSoundDesc*) &sound, item->m_host, 0);
 			item->m_sound = sm->VTable0x44(item->m_host, &s_lavaName);
 			item->m_sound->VTable0x08(0x180);

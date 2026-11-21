@@ -28,7 +28,7 @@ class cSmokeParticles : public cUnk0x67a318Client {
 public:
 	cSmokeParticles() : m_count(0) {} // inline in the effects manager's init
 
-	void VTable0x00();        // 0x470110 slot 0: load the texture, no particles
+	void Initialise();        // 0x470110 slot 0: load the texture, no particles
 	int VTable0x04();         // 0x470190 slot 1: update
 	void VTable0x08();        // 0x470390 slot 2: draw (registers VTable0x0c with the renderer)
 	void VTable0x0c(int p_a); // 0x4703b0 slot 3: the renderer's draw callback

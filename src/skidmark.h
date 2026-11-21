@@ -142,7 +142,7 @@ class cSkidmark : public cUnk0x67a318Client {
 public:
 	cSkidmark(int p_type, int p_maxQuads, int p_capacity); // 0x47a2d0
 
-	void VTable0x00();        // 0x47a3f0 initialise
+	void Initialise();        // 0x47a3f0 initialise
 	int VTable0x04();         // 0x47a8d0 update: counts frames
 	void VTable0x08();        // 0x47a8e0 draw
 	void VTable0x0c(int p_a); // 0x47a920 draw (cork)
