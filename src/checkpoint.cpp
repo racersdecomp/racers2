@@ -559,13 +559,13 @@ void cCheckPointSupervisor::FUN_004bc860()
 
 		for (int i = 1; i <= m_count; i++) {
 			cCheckPoint* cp = m_checkPoints[i - 1];
-			sVec3 from = *FUN_inline_GetPos(*cp->cObject::m_unk0x54);
+			sVec3 from = *((cUnk0x54Pos&) *cp->cObject::m_unk0x54).VTable0x14(); // match-only: call at the use, not FUN_inline_GetPos (block-copy chain, Q24)
 			from += sVec3C(0.0f, 3.0f, 0.0f);
 
 			int* next = cp->m_next;
 			for (int j = 4; j != 0; j--, next++) {
 				if (*next && *next <= m_count) {
-					sVec3 to = *FUN_inline_GetPos(*m_checkPoints[*next - 1]->cObject::m_unk0x54);
+					sVec3 to = *((cUnk0x54Pos&) *m_checkPoints[*next - 1]->cObject::m_unk0x54).VTable0x14(); // match-only: as above
 					to += sVec3C(0.0f, 3.0f, 0.0f);
 
 					sVec3 a = from;

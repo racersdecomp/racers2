@@ -36,7 +36,7 @@ confirms:
                   second destination, which chains the moves at latency 2; a copy through a named pointer local /
                   parameter (`T* p = call(); x = *p;`) or member-wise assignments have no chain. -ORIG: adding the
                   chain to one line's moves through one base register gives the original (write the copy straight
-                  from the call expression); -OURS: removing ours gives it (name the pointer). Q24, vc6_scheduling.md 8.
+                  from the call expression); -OURS: removing ours gives it (no proven source form yet). Q24, vc6_scheduling.md 8.
   WINDOW-SPLIT    the moved instructions straddle the cut of a full (81-entry) scheduler window of ours: the
                   original's cut falls elsewhere (an entry more / fewer earlier in the block). vc6_scheduling.md 8.
   X87-ORDER       the only dependences of ours that the original's order breaks are x87 stack edges: the x87
@@ -1185,7 +1185,7 @@ LEVER = {
     'ALIAS-ORIG': 'the original has a dependence we lack: second pointer / reference / inline helper `this` (Q6, S18, Q10)',
     'KNOCK-ON': 'fix the earlier difference in the window first',
     'COPY-CHAIN-ORIG': 'struct copy straight from the call expression, `x = *call();`, not through a pointer local (Q24)',
-    'COPY-CHAIN-OURS': 'copy through a named pointer / reference local or member by member (Q24)',
+    'COPY-CHAIN-OURS': 'ours chains a struct copy the original does not (Q24 reversed); naming the pointer is NOT proven',
     'WINDOW-SPLIT': 'the 81-entry window cut falls elsewhere (vc6_scheduling.md 8); no source lever found (UNVERIFIED)',
     'X87-ORDER': 'x87 evaluation order, upstream of the scheduler (operand order rules; notes/workers/cx10.md)',
     'UNEXPLAINED': 'no single-step hypothesis; read the window (tools/schedlog.py)',
