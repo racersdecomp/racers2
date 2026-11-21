@@ -910,13 +910,20 @@ int cJoystick::VTable0x14()
 	return m_numAxes;
 }
 
+// The device's capabilities (cInputDevice::m_caps) through the base pointer.
+// match-only: the accessor's returned pointer keeps the caps load below the m_unk0x211c store (Q6)
+static inline const DIDEVCAPS* FUN_inline_Caps(cInputDevice* p_device)
+{
+	return &p_device->m_caps;
+}
+
 // FUNCTION: LEGORACERS2 0x4edf20
 void cJoystick::FUN_004edf20()
 {
 	if (m_unk0x211c == 0 && m_device != NULL) {
 		if (m_state.lX | m_state.lY | m_state.lZ | m_state.lRx | m_state.lRy | m_state.lRz | m_state.rglSlider[0] | m_state.rglSlider[1]) {
 			m_unk0x211c = 1;
-			if (m_caps.dwAxes > 2) {
+			if (FUN_inline_Caps(this)->dwAxes > 2) {
 				if (m_numAxes > 1) {
 					int i = 1;
 					do {
