@@ -26,7 +26,9 @@ struct sCorkColour {
 };
 
 struct sCorkVertex {
-	sCorkVertex();
+	// The shared empty constructor (D1: inline, folded by the linker).
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
+	sCorkVertex() {}
 
 	sVec3 m_unk0x00;        // 0x00
 	unsigned int m_colour;  // 0x0c

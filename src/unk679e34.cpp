@@ -9,6 +9,13 @@
 // normals are negated, the two bodies are swapped, and the offset between the bodies' positions
 // (p_offset, or computed from the bodies' GetPos, slot 0x14) is added to the point. Checked
 // against the disassembly (review Rv3).
+static inline void FUN_inline_SwapShapes(sCollisionShape*& p_a, sCollisionShape*& p_b)
+{
+	sCollisionShape* t = p_a;
+	p_a = p_b;
+	p_b = t;
+}
+
 // FUNCTION: LEGORACERS2 0x4b96f0
 void sContact::FUN_004b96f0(const sVec3* p_offset, cMobileBody* p_a, cMobileBody* p_b)
 {
@@ -34,9 +41,7 @@ void sContact::FUN_004b96f0(const sVec3* p_offset, cMobileBody* p_a, cMobileBody
 	m_unk0x0c.m_x = m_unk0x0c.m_x * -1.0f;
 	m_unk0x0c.m_y = m_unk0x0c.m_y * -1.0f;
 	m_unk0x0c.m_z = m_unk0x0c.m_z * -1.0f;
-	sCollisionShape* shape = m_shapeA;
-	m_shapeA = m_shapeB;
-	m_shapeB = shape;
+	FUN_inline_SwapShapes(m_shapeA, m_shapeB);
 	m_unk0x00.m_x = offset.m_x + m_unk0x00.m_x;
 	m_unk0x00.m_y = offset.m_y + m_unk0x00.m_y;
 	m_unk0x00.m_z = offset.m_z + m_unk0x00.m_z;

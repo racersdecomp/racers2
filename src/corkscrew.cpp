@@ -291,7 +291,9 @@ void cCorkscrew::VTable0x58(int p_owner)
 {
 	cWeapon::VTable0x58(p_owner);
 	int owner = m_unk0x190->m_unk0x60;
-	CS_I32(0xf4) = owner;
+	// match-only: the store goes through a pointer so the body load after it stays below it (Q6).
+	int* slot = &CS_I32(0xf4);
+	*slot = owner;
 	FUN_004b9830((cUnk0x4d7eb0*) cMobileBody::m_unk0x08);
 	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x1f4->cMobileBody::m_unk0x08);
 	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x208->cMobileBody::m_unk0x08);

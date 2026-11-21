@@ -6,6 +6,7 @@
 // initialiser (the 16-byte functions at 0x491830 ... 0x4919b0, each reached through a 5-byte jmp
 // thunk from the CRT initialiser table). The thunks and initialisers are compiler-generated and
 // are not annotated. The 0x491810 initialiser is the maths.h g_twoPi.
+// link order: unit starts at 0x491800
 
 // GLOBAL: LEGORACERS2 0x576fb0
 sName24 g_pitSurfaceContact = sName24("PIT SURFACE CONTACT");

@@ -16,7 +16,6 @@
 #include "collisionworld.h"
 #include "controlconfig.h"
 #include "controller.h"
-#include "corkscrew.h"
 #include "display.h"
 #include "gameflow.h"
 #include "gameprogress.h"
@@ -239,12 +238,6 @@ void sCineSlot::FUN_00479030()
 // autostub: ??1sCineSlot@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // Also 0x479030 (folded into the annotated copy, cSecondaryFXManager::FUN_004aa790).
 sCineSlot::~sCineSlot()
-{
-}
-
-// autostub: ??0sCorkVertex@@QAE@XZ - not annotated (tools/stub_addresses.txt)
-// The shared empty constructor 0x409190 (folded; not annotated).
-sCorkVertex::sCorkVertex()
 {
 }
 

@@ -1,5 +1,6 @@
 #!/usr/bin/env python
-"""schedwhy.py 0xADDR [--all] [--verbose] | --list FILE | --selftest      (worker cmp11, 2026-11-17)
+"""schedwhy.py 0xADDR [--all] [--verbose] | --list FILE | --batch RESIDUE.tsv [--out F] | --selftest
+(worker cmp11, 2026-11-17; exact scorer, all-pairs dependence what-if, multi-move search, --batch: worker sw1, 2026-11-21)
 
 Sub-classifies the SCHEDULING divergences that tools/firstdiff.py reports for one function, using GROUND TRUTH from the
 compiler: tools/schedlog.py logs c2's scheduler for OUR build of the function (pre-schedule order, dependence edges,
@@ -26,6 +27,10 @@ confirms:
                   reference, inline helper `this`), S18.
   KNOCK-ON        an earlier difference in the same window (other instructions, other registers) shifts cycles and
                   pairing for everything after it: fix that first.
+                  The report names the store / load pair ("original has a dependence we lack: store X stays above load Y";
+                  "we have a may-alias the original lacks") over ALL memory pairs of the window with up to three edges
+                  (sv1's dependence what-if) and hints at the source forms (Q1 sub-object operator, Q2 loop, Q6
+                  by-pointer inline helper). PRE-ORDER also covers a multi-move statement search (up to 3 moves).
   UNEXPLAINED     none of the single-step hypotheses reproduces the original's order (printed with the window).
   UNMAPPED        the tool could not map the cluster to scheduler nodes (peephole changes after scheduling, 81-node
                   window splits): read `python tools/schedlog.py UNIT --fn ADDR` by hand.
@@ -436,7 +441,19 @@ def with_heights(w, w2):
     return w3
 
 
+def inverts_none(w, seq):
+    """True when `seq` keeps every logged dependence edge of the window pointing forwards."""
+    pos = {p: k for k, p in enumerate(seq)}
+    return all(pos[e[0]] < pos[e[1]] for e in w['edges'] if e[0] in pos and e[1] in pos)
+
+
 def try_order(w, seq, t):
+    """Issue order the scheduler would give for the pre-schedule order `seq`. Exact scorer (worker sv1 finding, folded
+    in by sw1): a move that inverts no logged edge keeps every dependence and priority, so the plain replay is exact
+    (sv1: 0 mismatches in 58 windows; the rebuilt-edges path below mismatched our own build on 29 of 62). The
+    rebuilt-edge what-if (approximate) only runs when an edge is inverted or a register what-if (RW) is active."""
+    if not RW and inverts_none(w, seq):
+        return ss.replay(w, t, order={p: k for k, p in enumerate(seq)})
     w2 = reorder(w, seq)
     if w2 is None:
         return None
@@ -469,6 +486,162 @@ def statement_moves(w, target, cl_nodes, t):
                 if j < i:
                     return 'the statement of source line %d BEFORE line %d' % (ln, runs[j][0])
                 return 'the statement of source line %d AFTER line %d' % (ln, runs[j - 1][0])
+    return None
+
+
+def mem_role(n):
+    """'store' / 'load' / 'load+store' by the memory operands of the node."""
+    ld = any(o['mem'] for o in n['srcs'])
+    st = any(o['mem'] for o in n['dsts'])
+    return 'load+store' if ld and st else ('store' if st else 'load')
+
+
+def base_of(n):
+    for o in n['srcs'] + n['dsts']:
+        if o['mem']:
+            return o['mem'][1] if o['mem'][0] == 'ind' else o['mem'][0]
+    return None
+
+
+def dep_search(w, target, final, t, maxadd=3, budget=25.0):
+    """All-pairs multi-edge dependence what-if (worker sv1, folded in by sw1). Drop our violated MEMORY edges and / or
+    add up to `maxadd` dependences between ANY two memory instructions of the window that the original keeps in
+    pre-schedule order and ours swaps (not only the cluster's own moved instructions); replay. Fewest edges first.
+    -> (drops, adds) with adds = [(from, to, latency)], or None."""
+    import itertools
+    import time
+    nodes = w['nodes']
+    idx = {p: nodes[p]['order'] for p in final}
+    tpos = {p: k for k, p in enumerate(target)}
+    fpos = {p: k for k, p in enumerate(final)}
+    viol = [e for e in w['edges'] if e[0] in tpos and e[1] in tpos and tpos[e[1]] < tpos[e[0]]]
+    if any((e[2] & 0x80000) or (e[2] & 1) for e in viol):
+        return None                                   # barrier / true register dependence: not an alias question
+    drops = [(e[0], e[1]) for e in viol]
+    cands = []
+    for y in final:
+        for x in final:
+            if x == y or not (tpos[y] < tpos[x] and fpos[x] < fpos[y] and idx[y] < idx[x]):
+                continue
+            if not ((nodes[x]['f3a'] & 3) and (nodes[y]['f3a'] & 3)):
+                continue
+            cands.append((y, x))
+    t0 = time.time()
+    for k in range(0, maxadd + 1):
+        if k == 0 and not drops:
+            continue
+        for combo in itertools.combinations(cands, k):
+            for lat in (0, 1, 2):
+                adds = [(y, x, lat) for (y, x) in combo]
+                w2 = reprio(w, drop=drops, add=adds)
+                if ss.replay(w2, t) == target:
+                    return drops, adds
+                if k == 0:
+                    break
+            if time.time() - t0 > budget:
+                return None
+        if len(cands) > 40:
+            break
+    return None
+
+
+def dep_text(w, res):
+    """The report for a dep_search result: which store / load pair, and the source forms that create it."""
+    nodes = w['nodes']
+    drops, adds = res
+    out, hints = [], []
+
+    def desc(p):
+        return '%s `%s` (line %d)' % (mem_role(nodes[p]), ntext(nodes[p]), nodes[p]['line'])
+    if adds:
+        out.append('the original has a dependence we lack: ' + '; '.join(
+            '%s stays above %s' % (desc(f), desc(to)) for f, to, lat in adds))
+        same = all(base_of(nodes[f]) == base_of(nodes[to]) for f, to, lat in adds)
+        roles = set((mem_role(nodes[f]), mem_role(nodes[to])) for f, to, lat in adds)
+        hints.append('ours reaches both through %s, so the scheduler treats them as independent; in the original they '
+                     'may alias: one side goes through a second pointer / reference / an inline helper taking the object '
+                     'by pointer (e.g. `FUN_inline_ClearFlag(&m_flags, n)` for a flag test-and-clear, a by-pointer time / '
+                     'vector helper) (Q6, S18)' % ('one base pointer' if same else 'different bases'))
+        if all(r == ('load', 'load') for r in roles):
+            hints.append('both are loads: no store is involved, so this is not an alias question (probably an address / '
+                         'register / constant-pool knock-on: read the window with `schedlog.py UNIT --fn ADDR`)')
+        if any(r[0] != 'load' and r[1] != 'load' for r in roles):
+            hints.append('store pairs: the first store made through a sub-object operator / inline constructor (`m_v *= s`, '
+                         '`m_v = sVec3(..)`, Q1) or an array zeroed in a `for` loop so no second zero register is shared '
+                         '(Q2)')
+        if any(r[0] != 'load' and r[1] == 'load' for r in roles):
+            hints.append('store then load: let the load go through the helper / sub-object that holds the store\'s pointer '
+                         'so it cannot hoist above the store (Q1, Q6)')
+    if drops:
+        out.append('we have a may-alias the original lacks: ' + '; '.join(
+            '%s above %s' % (desc(f), desc(to)) for f, to in drops[:3]) +
+            (' (and %d more)' % (len(drops) - 3) if len(drops) > 3 else ''))
+        hints.append('ours accesses these through two pointers (reference, helper `this`, pointer reloaded from memory, '
+                     'cast sub-object): use one base pointer / the real member type (Q6, Q10, Q1)')
+    return ' | '.join(out) + ' [hint: ' + ' ; '.join(hints) + ']'
+
+
+def dist(a, b):
+    """number of discordant pairs between two orders of the same nodes"""
+    pos = {p: k for k, p in enumerate(b)}
+    x = [pos[p] for p in a]
+    return sum(1 for i in range(len(x)) for j in range(i + 1, len(x)) if x[j] < x[i])
+
+
+def statement_search(w, target, t, depth=3, beam=4, budget=6000):
+    """Multi-move statement search (worker sv1): beam search over moves of whole source-line runs of the pre-schedule
+    order, each candidate scored by the exact replay (try_order). -> list of moves (line, 'BEFORE'|'AFTER', line2) or
+    None. One move is statement_moves' territory; this finds two or three."""
+    nodes = w['nodes']
+    pre = sorted(w['picks'], key=lambda p: nodes[p]['order'])
+    runs = []
+    for p in pre:
+        ln = nodes[p]['line']
+        if runs and runs[-1][0] == ln and ln:
+            runs[-1][1].append(p)
+        else:
+            runs.append((ln, [p]))
+    units = [tuple(r) for _, r in runs]
+    lines = {u: ln for (ln, _), u in zip(runs, units)}
+    flat = lambda us: [p for u in us for p in u]     # noqa: E731
+    evals = [0]
+
+    def ev(us):
+        evals[0] += 1
+        r = try_order(w, flat(us), t)
+        return None if r is None else dist(r, target)
+    d0 = ev(units)
+    if d0 is None or d0 == 0:
+        return None
+    frontier = [(d0, [], units)]
+    seen = {tuple(units)}
+    for dep in range(depth):
+        cand = []
+        for (d, moves, us) in frontier:
+            R = len(us)
+            for i in range(R):
+                for j in range(R + 1):
+                    if j in (i, i + 1) or (R > 50 and abs(j - i) > 20):
+                        continue
+                    jj = j if j < i else j - 1
+                    new = us[:i] + us[i + 1:]
+                    new = new[:jj] + [us[i]] + new[jj:]
+                    if tuple(new) in seen:
+                        continue
+                    seen.add(tuple(new))
+                    if evals[0] > budget:
+                        return None
+                    dd = ev(new)
+                    if dd is None:
+                        continue
+                    mv = (lines[us[i]], 'BEFORE', lines[us[j]]) if j < i else (lines[us[i]], 'AFTER', lines[us[j - 1]])
+                    if dd == 0:
+                        return moves + [mv]
+                    cand.append((dd, moves + [mv], new))
+        if not cand:
+            return None
+        cand.sort(key=lambda c: (c[0], len(c[1])))
+        frontier = cand[:beam]
     return None
 
 
@@ -527,6 +700,13 @@ def explain(w, target, cl_nodes, t, verbose=False):
         r = statement_moves(w, target, cl_nodes, t)
         if r:
             return 'PRE-ORDER', 'move ' + r + ': replay then gives the original\'s order'
+        r = dep_search(w, target, final, t)
+        if r:
+            return 'ALIAS-ORIG', dep_text(w, r)
+        r = statement_search(w, target, t)
+        if r:
+            return 'PRE-ORDER', 'several statement moves (multi-move search): ' + '; '.join(
+                'line %d %s line %d' % m for m in r) + ': replay then gives the original\'s order'
         return 'UNEXPLAINED', 'no dependence of ours is violated, but no single move / added edge reproduces the original'
     # violated edges: try dropping them
     mem = [e for e in viol if (e[2] & 0x70) or (not (e[2] & 7) and not (e[2] & 0x80000))]
@@ -568,6 +748,14 @@ def explain(w, target, cl_nodes, t, verbose=False):
             ls = sorted(set(nodes[p]['line'] for p in cl_nodes))
             return 'PRE-ORDER', ('several statements in another order (source lines %s): the original\'s order is a valid '
                                  'statement order and the replay keeps it' % ', '.join(map(str, ls)))
+    if not true_dep:
+        r = dep_search(w, target, final, t)
+        if r:
+            return ('ALIAS-ORIG' if r[1] else 'ALIAS-OURS'), dep_text(w, r)
+        r = statement_search(w, target, t)
+        if r:
+            return 'PRE-ORDER', 'several statement moves (multi-move search): ' + '; '.join(
+                'line %d %s line %d' % m for m in r) + ': replay then gives the original\'s order'
     kind = 'REGISTER' if true_dep and not mem else ('ALIAS-OURS?' if mem else 'FALSE-DEP-OURS?')
     return 'UNEXPLAINED', 'the original\'s order violates %d dependence(s) of ours (%s) but dropping them does not reproduce it: %s' % (
         len(viol), kind, '; '.join(names[:3]))
@@ -865,15 +1053,89 @@ LEVER = {
 }
 
 
+ACTIONABLE = ('PRE-ORDER', 'ALIAS-ORIG', 'ALIAS-OURS', 'REGISTER+PRE-ORDER', 'FALSE-DEP-OURS', 'REGISTER',
+              'CROSS-BARRIER', 'CROSS-BARRIER?', 'KNOCK-ON', 'UNEXPLAINED', 'UNMAPPED', 'ARTEFACT')
+
+
+def batch(path, out=None):
+    """Hint table for the whole scheduling class: one row per function (first SCHEDULING cluster, plus the others'
+    verdicts), most actionable verdicts first. Needs a finished build of the tree the residue list describes."""
+    import subprocess
+    import time
+    rows = []
+    hdr = None
+    for ln in open(path, encoding='utf-8', errors='replace'):
+        f = ln.rstrip('\n').split('\t')
+        if f and f[0] == 'address':
+            hdr = f
+            continue
+        if hdr is None or len(f) < len(hdr) - 2:
+            continue
+        r = dict(zip(hdr, f))
+        if 'scheduling' in r.get('sole_class', ''):
+            rows.append(r)
+    t0 = time.time()
+    done = []
+    for r in rows:
+        addr = int(r['address'], 16)
+        try:
+            res = analyse(addr)
+        except BaseException as e:      # keep the batch going (SystemExit from a failed compile too)
+            res = [(0, 'FAILED', repr(e))]
+        print('0x%x %s: %s' % (addr, r.get('name', ''), 'no entry' if res is None else
+                              ', '.join(v for _, v, _ in res) or 'no SCHEDULING cluster'))
+        sys.stdout.flush()
+        done.append((r, res))
+    rank = {v: k for k, v in enumerate(ACTIONABLE)}
+    done.sort(key=lambda d: (rank.get(d[1][0][1], 99) if d[1] else 100, d[0]['address']))
+    if out is None:
+        shared = os.environ.get('LR2_SHARED') or os.path.dirname(HERE)
+        out = os.path.join(shared, 'notes', 'schedhints.md')
+    try:
+        head = subprocess.run(['git', 'rev-parse', '--short', 'HEAD'], capture_output=True, text=True, cwd=HERE).stdout.strip()
+    except Exception:
+        head = '?'
+    import collections
+    tally = collections.Counter(d[1][0][1] for d in done if d[1])
+    lines = ['# Scheduling-class hint table (tools/schedwhy.py --batch)', '',
+             'Generated %s at %s from %s: %d functions, %.0f s. Regenerate: `python tools/schedwhy.py --batch '
+             '<residue.tsv>` after a finished `tools/cmp.sh` of the tree the list describes.' % (
+                 time.strftime('%Y-%m-%d'), head, os.path.basename(path), len(done), time.time() - t0),
+             '', 'First scheduling cluster per function: ' + ', '.join('%s %d' % kv for kv in tally.most_common()),
+             '', 'Read: the verdict is a MODEL hint (replay of c2\'s scheduler on our build). PRE-ORDER = a statement order '
+             'change; ALIAS-ORIG = the original has a store/load dependence we lack (source form: by-pointer inline helper, '
+             'sub-object operator, loop; Q1 Q2 Q6); ALIAS-OURS = we have a may-alias the original lacks. Confirm every hint '
+             'with a compile; a model solution compiled to 100% in about 1 of 2 (sv1: order 2 of 4, ADD 7 of 8, DROP 0 of 2). '
+             '`python tools/rule.py <ID>` for the rules. Rows with no cluster are skipped from the table.', '',
+             '| address | function | score | verdict | hint |', '|---|---|---|---|---|']
+    for r, res in done:
+        if not res:
+            continue
+        num, v, text = res[0]
+        text = re.sub(r'\s+', ' ', text).replace('|', '/')
+        more = '' if len(res) == 1 else ' (+%d more cluster(s): %s)' % (len(res) - 1, ', '.join(x[1] for x in res[1:]))
+        lines.append('| %s | %s | %s | %s | %s%s |' % (r['address'], r.get('name', '').replace('|', '/'),
+                                                     r.get('score', ''), v, text[:600], more))
+    open(out, 'w', encoding='utf-8').write('\n'.join(lines) + '\n')
+    print('# wrote %s (%d rows)' % (out, len(done)))
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('addr', nargs='?')
     ap.add_argument('--verbose', '-v', action='store_true', help='print the window of every explained cluster')
     ap.add_argument('--list', help='file with one address per line (first column): tally over all')
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--batch', help='residue TSV (notes/scratch_keep/pr1/residue_now.tsv format: address, size, score, '
+                                    'classes, sole_class, name, ...): analyse every row whose sole_class is instruction '
+                                    'scheduling and write a hint table')
+    ap.add_argument('--out', help='--batch output file (default notes/schedhints.md of the shared checkout)')
     a = ap.parse_args()
     if a.selftest:
         return selftest()
+    if a.batch:
+        return batch(a.batch, a.out)
     if a.list:
         import collections
         tally = collections.Counter()

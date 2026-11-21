@@ -582,8 +582,9 @@ void cWaterCourse::FUN_00501580(float p_t, sVec3* p_edges)
 	}
 
 	dir.FUN_004a4c80();
+	float w = width; // match-only: the original loads the (address-taken) width before it builds the perpendicular
 	dir = sVec3C(dir.m_z, 0.0f, -dir.m_x);
-	dir *= width * 0.5f;
+	dir *= w * 0.5f;
 	p_edges[1] = pts[0];
 	p_edges[0] = pts[0];
 	p_edges[0] -= dir;

@@ -486,8 +486,8 @@ void cGfTipBox::FUN_004189a0()
 	m_unk0x64 = -1;
 	m_style = -1;
 	m_size = sVec2(0.0f, 0.0f);
-	m_extraSize = sVec2(0.0f, 0.0f);
 	m_hasExtra = 0;
+	m_extraSize = sVec2(0.0f, 0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x418a10
