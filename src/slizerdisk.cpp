@@ -830,7 +830,9 @@ static inline sVec3 FUN_inline_DiskScaled(const sVec3& p_v, float p_s)
 }
 
 // d += v * s (b49 b; s = 2 gives `fld; fadd st,st; fadd [d]`).
-// The float locals are what the original had (cx13): each one is an entry in the 81-entry scheduling window.
+// match-only: the float locals emit no code; each one before the scheduler's 81-entry window cut takes a slot, and
+// with one or two more slots than the plain form the cut falls where the original's does (measured, cx13). Which
+// form the original had (local, accessor, pass-through helper) is not known.
 static inline void FUN_inline_DiskAddScaled(sVec3& p_d, const sVec3& p_v, float p_s)
 {
 	float x = p_v.m_x;
