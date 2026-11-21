@@ -110,6 +110,49 @@ inline void FUN_inline_Probe(const char* p_name, int* p_found)
 	cFile(p_name, 0, p_found);
 }
 
+static inline float FUN_inline_TerrainAbs(float p_value)
+{
+	unsigned int bits = *(unsigned int*) &p_value & 0x7fffffff;
+	return *(float*) &bits;
+}
+
+// match-only: the original stops expanding the nested sUnk0x08 constructor inside `new sModelMesh` (it calls
+// 0x43b860 in the four-element loop), which needs at least eight more inline call sites later in 0x4c84c0
+// (I2 nested share). These helpers are code-neutral where they are used; WHICH statements the original wrote
+// through helpers is inferred (index clamps, min / max tracking, vector copies), not known.
+static inline void FUN_inline_ClampLow(int& p_v)
+{
+	if (p_v < 0) {
+		p_v = 0;
+	}
+}
+
+static inline void FUN_inline_ClampHigh(int& p_v, int p_n)
+{
+	if (p_v >= p_n) {
+		p_v = p_n - 1;
+	}
+}
+
+static inline void FUN_inline_Lower(int& p_min, int p_v)
+{
+	if (p_v < p_min) {
+		p_min = p_v;
+	}
+}
+
+static inline void FUN_inline_Raise(int& p_max, int p_v)
+{
+	if (p_v > p_max) {
+		p_max = p_v;
+	}
+}
+
+static inline void FUN_inline_VecCopy(sVec3& p_dst, const sVec3& p_src)
+{
+	p_dst = p_src;
+}
+
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::FUN_004a2f10()
 {
@@ -206,24 +249,14 @@ void cTerrain2::FUN_004a2f10()
 					int dx;
 					for (dx = -1; dx < 2; dx++) {
 						int cx = dx + x;
-						if (cx < 0) {
-							cx = 0;
-						}
-
-						if (cx >= m_width) {
-							cx = m_width - 1;
-						}
+						FUN_inline_ClampLow(cx);
+						FUN_inline_ClampHigh(cx, m_width);
 
 						int dy;
 						for (dy = -1; dy < 2; dy++) {
 							int cy = dy + y;
-							if (cy < 0) {
-								cy = 0;
-							}
-
-							if (cy >= m_height) {
-								cy = m_height - 1;
-							}
+							FUN_inline_ClampLow(cy);
+							FUN_inline_ClampHigh(cy, m_height);
 
 							sum += pixels[cy * m_height + cx];
 						}
@@ -236,7 +269,7 @@ void cTerrain2::FUN_004a2f10()
 			}
 
 			float scaleY = g_terrain2HeightScale * m_scaleY;
-			*(sVec3*) &m_unk0x150 = *(sVec3*) &m_scaleX;
+			FUN_inline_VecCopy(*(sVec3*) &m_unk0x150, *(sVec3*) &m_scaleX);
 			m_scaleY = scaleY;
 			m_unk0x148 = 1.0f / scaleY;
 			FUN_004cbb80();
@@ -274,12 +307,14 @@ void cTerrain2::FUN_004a2f10()
 			level = &levels[15];
 			k = 16;
 			do {
-				cMemManager::GetInstance()->Free(*level);
+				mm = cMemManager::GetInstance();
+				mm->Free(*level);
 				level--;
 				k--;
 			} while (k != 0);
 
-			cMemManager::GetInstance()->Free(m_points);
+			mm = cMemManager::GetInstance();
+			mm->Free(m_points);
 			m_points = 0;
 			FUN_004cb470();
 			FUN_004ca6a0();
@@ -308,15 +343,15 @@ void cTerrain2::FUN_004a2f10()
 
 		sQuat* rot = cObject::m_unk0x54->GetRot();
 		float w = rot->m_w;
-		int axisAligned = (w == 1.0f && FUN_inline_Abs(-rot->m_x) <= 0.0001f && FUN_inline_Abs(-rot->m_y) <= 0.0001f && FUN_inline_Abs(-rot->m_z) <= 0.0001f) ? 1 : 0;
+		int axisAligned = (w == 1.0f && FUN_inline_TerrainAbs(-rot->m_x) <= 0.0001f && FUN_inline_TerrainAbs(-rot->m_y) <= 0.0001f && FUN_inline_TerrainAbs(-rot->m_z) <= 0.0001f) ? 1 : 0;
 
 		m_rotated = (axisAligned == 0);
 		if (m_rotated == 1) {
-			m_origin = m_offset;
+			FUN_inline_VecCopy(m_origin, m_offset);
 			g_renderer->FUN_004be5b0(this);
 		} else {
 			sVec3* pos = cObject::m_unk0x54->GetPos();
-			m_origin = *pos;
+			FUN_inline_VecCopy(m_origin, *pos);
 			m_origin -= m_offset;
 			g_renderer->FUN_004be5b0(this);
 		}
@@ -331,13 +366,8 @@ void cTerrain2::FUN_004a2f10()
 		int y;
 		for (y = 0; y < m_height; y++) {
 			sTerrainPoint* point = FUN_004cb630(x, y);
-			if ((int) point->m_height < m_unk0x16c) {
-				m_unk0x16c = point->m_height;
-			}
-
-			if ((int) point->m_height > m_unk0x170) {
-				m_unk0x170 = point->m_height;
-			}
+			FUN_inline_Lower(m_unk0x16c, point->m_height);
+			FUN_inline_Raise(m_unk0x170, point->m_height);
 		}
 	}
 }
@@ -561,10 +591,10 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 {
 	int overflow = 0;
 	sTerrainTile* tiles = new sTerrainTile[m_tileCount];
+	m_tiles = tiles;
 	int lastX = m_width - 1;
 	int lastZ = m_height - 1;
 	int cellsX = lastX / m_tilesX;
-	m_tiles = tiles;
 	int cellsZ = lastZ / m_tilesY;
 	int index = 0;
 
@@ -645,10 +675,11 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 
 	int cells = tileH * tileW;
 	tile = m_tiles;
-	sTerrainPoint* data = (sTerrainPoint*) cMemManager::GetInstance()->Alloc(cells * m_tileCount * 8, "Mip0 sHMapPoint Data");
+	cMemManager* mm = cMemManager::GetInstance();
+	sTerrainPoint* data = (sTerrainPoint*) mm->Alloc(cells * m_tileCount * 8, "Mip0 sHMapPoint Data");
 	m_unk0x4ae4 = data;
 	int total = 0;
-	for (t = 0; t < (unsigned int) m_tileCount; t++) {
+	for (t = 0; t < (unsigned int) m_tileCount; t++, tile++) {
 		int used[16];
 		memset(used, 0, sizeof(used));
 		int l;
@@ -720,8 +751,6 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 				dest++;
 			}
 		}
-
-		tile++;
 	}
 
 	char savePath[0x200];
@@ -736,7 +765,8 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 
 	// Texture order: tiles with the same layers next to each other.
 	sTerrainTile* first = m_tiles;
-	sTerrainTile** order = (sTerrainTile**) cMemManager::GetInstance()->Alloc(m_tileCount * 4, "Texture ordering for terrain");
+	mm = cMemManager::GetInstance();
+	sTerrainTile** order = (sTerrainTile**) mm->Alloc(m_tileCount * 4, "Texture ordering for terrain");
 	m_unk0x4a7c = order;
 	order[0] = first;
 	for (i = 0; i < (unsigned int) m_tileCount; i++) {
@@ -749,8 +779,9 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 		sTerrainTile* previous = table[i];
 		unsigned int b;
 		for (b = i + 1; b < (unsigned int) m_tileCount; b++) {
+			sTerrainTile* other = table[b];
 			for (k = 0; k < 4; k++) {
-				if (previous->m_layers[k] != table[b]->m_layers[k]) {
+				if (previous->m_layers[k] != other->m_layers[k]) {
 					break;
 				}
 			}
@@ -778,15 +809,14 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 	head->m_layerCount = (unsigned char) k;
 
 	for (unsigned int u = 1; u < (unsigned int) m_tileCount; u++) {
-		sTerrainTile** table = (sTerrainTile**) m_unk0x4a7c;
-		sTerrainTile* previous = table[u - 1];
-		sTerrainTile* current = table[u];
+		sTerrainTile* previous = ((sTerrainTile**) m_unk0x4a7c)[u - 1];
+		sTerrainTile* current = ((sTerrainTile**) m_unk0x4a7c)[u];
 		for (k = 0; k < 4; k++) {
 			if (previous->m_layers[k] != current->m_layers[k]) {
 				break;
 			}
 		}
-		current->m_same = k == 4;
+		current->m_same = k == 4 ? -1 : 0;
 		for (k = 0; k < 4; k++) {
 			if (current->m_layers[k] == -1) {
 				break;
@@ -815,21 +845,20 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 	int b;
 	int sx = m_tilesX / 16;
 	int sy = m_tilesY / 16;
-	sTerrainMeshSlot* slot = m_meshes;
+	sTerrainMeshSlot* q = m_meshes;
 	for (a = 0; a < 16; a++) {
-		int x0 = sx * a;
 		for (b = 0; b < 16; b++) {
-			int y0 = b * sy;
-			slot->m_rect[0] = x0;
-			slot->m_rect[1] = y0;
-			slot->m_rect[2] = sx + x0;
-			slot->m_rect[3] = y0 + sy;
-			slot++;
+			q->m_rect[0] = sx * a;
+			q->m_rect[1] = b * sy;
+			q->m_rect[2] = q->m_rect[0] + sx;
+			q->m_rect[3] = q->m_rect[1] + sy;
+			q++;
 		}
 	}
 
 	int cols = ((m_width / 16) / 8) + 1;
 	int rows = ((m_height / 16) / 8) + 1;
+	sTerrainMeshSlot* slot = m_meshes;
 	int indexCount = (cols * 2 + 1) * (rows - 1) - 1;
 	cIndexBufferView* ib = g_renderer->VTable0x100(1, indexCount);
 	short* indices = (short*) cMemManager::GetInstance()->FUN_004a40d0(indexCount * 2, "Temp Mip4Accel PrimBuffer");
@@ -918,12 +947,12 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 
 	int vertexCount = rows * cols;
 	int quadCount = indexCount - 2;
-	slot = m_meshes;
 	int n = 0x100;
 	do {
 		slot->m_mesh.m_unk0x02 = (short) vertexCount;
 		slot->m_mesh.m_unk0x00 = (short) quadCount;
-		slot->m_mesh.m_unk0x04 = (short) m_unk0x4a10;
+		int material = m_unk0x4a10;
+		slot->m_mesh.m_unk0x04 = material;
 		sModelMesh* mesh = &slot->m_mesh;
 		mesh->m_unk0x0c = g_renderer->VTable0x44(0xb, (unsigned short) mesh->m_unk0x02, 1, 0);
 		mesh->m_unk0x10 = ib;
