@@ -238,6 +238,7 @@ public:
 	virtual void VTable0x60();     // 0x48a2b0
 
 	void FUN_0048a730();           // tell the other karts
+	float FUN_0048ada0(float p_a); // ring colour for a radius (does not use this)
 
 	cShockSparks m_sparks;      // 0x194
 	int m_unk0x5b0;             // 0x5b0 texture

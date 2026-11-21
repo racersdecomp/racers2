@@ -139,17 +139,16 @@ int cUnk0x4fb040::FUN_004fb380(void* p_a, int p_arg)
 // FUNCTION: LEGORACERS2 0x4fb3e0
 int cUnk0x4fb040::FUN_004fb3e0(void* p_a, void* p_b, void* p_c, sTriCell* p_cell)
 {
-	g_unk0x6ff018 = m_tris;
 	int hit = 0;
+	g_unk0x6ff018 = m_tris;
 	unsigned short* node = (unsigned short*) (p_cell->m_pool + p_cell->m_first);
-	if (node != p_cell->m_end) {
-		do {
-			if (m_tris[node[0]].FUN_0050bfd0(p_a, p_b, p_c)) {
-				hit = 1;
-			}
+	while (node != p_cell->m_end) {
+		int i = node[0];
+		if (m_tris[i].FUN_0050bfd0(p_a, p_b, p_c)) {
+			hit = 1;
+		}
 
-			node = (unsigned short*) (node[1] + p_cell->m_pool);
-		} while (node != p_cell->m_end);
+		node = (unsigned short*) (node[1] + p_cell->m_pool);
 	}
 
 	return hit;

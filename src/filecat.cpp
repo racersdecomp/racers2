@@ -466,9 +466,9 @@ int cFileCat::FUN_004a2d20(cFile* p_file, int p_delta)
 		m_dataFile.Seek(pos);
 	}
 
-	p_file->m_pos += p_delta;
-	m_dataPos = p_file->m_offset + p_file->m_pos;
-	return p_file->m_pos;
+	int newPos = p_file->m_pos += p_delta;
+	m_dataPos = newPos + p_file->m_offset;
+	return newPos;
 }
 
 // FUNCTION: LEGORACERS2 0x4a2d80
