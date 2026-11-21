@@ -107,7 +107,7 @@ void cFireWork::VTable0x00()
 	m_voices[4]->VTable0x08(0x80);
 	m_voices[4]->VTable0x28(1.0f, 0.0f, 0.0f);
 
-	m_texture = FUN_inline_EffectView()->FUN_004c0b70("game data\\common\\textures\\Firework_ember.tga", 0, -1, 1, 1);
+	m_texture = g_renderer->FUN_004c0b70("game data\\common\\textures\\Firework_ember.tga", 0, -1, 1, 1);
 	sUnk0x67a318Tex tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	*(sUnk0x67a318Tex*) &m_tex = tex;
 	sVec3 zero;

@@ -421,7 +421,8 @@ int cUnk0x43eb40::VTable0x18(float p_time)
 void cUnk0x43eb40::FUN_0043f4a0(float p_a)
 {
 	for (int i = 0; i < m_unk0x60; i++) {
-		if ((m_unk0x64[i]->m_unk0x1b0 & 0xc) == 0) {
+		cLegoBrick* brick = m_unk0x64[i];
+		if (!(brick->m_unk0x1b0 & 4) && !(brick->m_unk0x1b0 & 8)) { // neither loose nor done
 			FUN_0043f560(i, p_a);
 		}
 	}
