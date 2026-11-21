@@ -69,14 +69,22 @@ int cCheckPoint::VTable0x50()
 	return sizeof(*this);
 }
 
+// Flags word update through its address (a may-alias store: the loads after it stay below it).
+static inline void FUN_inline_Flags(unsigned int* p_flags, unsigned int p_clear, unsigned int p_set)
+{
+	*p_flags = *p_flags & p_clear | p_set;
+}
+
 // FUNCTION: LEGORACERS2 0x4bbb10
 void cCheckPoint::FUN_004a2f10()
 {
 	cGeneralStatic::FUN_004a2f10();
-	m_flags = m_flags & 0xffe0bfff | 0xa000;
+	FUN_inline_Flags(&m_flags, 0xffe0bfff, 0xa000);
 	cModel* model = m_unk0x48->m_unk0x08;
-	m_model = model;
-	m_activeModel = model;
+	// match-only: the two model stores go through a pointer so the m_unk0x60 load stays after them (Q6).
+	cModel** models = &m_model;
+	models[0] = model;
+	models[1] = model;
 	FUN_004b9850(cUnk0x54::m_unk0x08);
 }
 

@@ -121,16 +121,15 @@ icecrystal.cpp
 tornado.cpp
 oilslick.cpp
 weaponpickup.cpp
-eventnames.cpp
 shockwave.cpp
 slizerdisk.cpp
 stealth.cpp
 tbweapon.cpp
 pickupmanager.cpp
+eventnames.cpp
 legostomper.cpp
 gamenet.cpp
 chatbox.cpp
-stubs_auto.cpp
 bonusdino.cpp
 bonusarctic.cpp
 bonuspickup.cpp
@@ -283,3 +282,4 @@ stubs.cpp
 stubs_u21.cpp
 stubs_u23.cpp
 stubs_v7.cpp
+stubs_auto.cpp

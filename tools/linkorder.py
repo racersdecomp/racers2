@@ -57,6 +57,12 @@ def order():
                 best, at = gmed[m], i + 1
         out.insert(at, n)
     out += sorted(n for n in code if not code[n] and n not in gmed)
+    # src/stubs_auto.cpp is regenerated (its STUB median drifts) and holds only trivial stubs plus header-static
+    # initialisers: linked mid-image it donated those initialisers to tools/initpairs.py in place of the neighbouring
+    # real unit's (bonusdino.cpp 0x495410/30/60 paired with stubs_auto's $E). Link it last.
+    if "stubs_auto.cpp" in out:
+        out.remove("stubs_auto.cpp")
+        out.append("stubs_auto.cpp")
     return out
 
 
