@@ -159,6 +159,14 @@ def why(notes, ad):
     print("%s: %d notes mention it (%d in the last %d h)" % (ad, len(m), sum(1 for v in m.values() if hours(v[0]) <= RECENT_H), RECENT_H))
     for tag, (mt, line) in sorted(m.items(), key=lambda kv: -kv[1][0]):
         print("  %-10s %s (%.0f h ago)  %s" % (tag, time.strftime("%m-%d %H:%M", time.localtime(mt)), hours(mt), line[:300]))
+    # style: rows of notes/style_deviations.tsv (tools/stylecensus.py). Context only: on validation the conforming form
+    # did not beat chance (notes/style_census.md "Validation"), so read it as "this differs from the unit", not as a lever.
+    tsv = os.path.join(notes, "style_deviations.tsv")
+    if os.path.exists(tsv):
+        for line in open(tsv, encoding="utf-8", errors="replace"):
+            p = line.rstrip("\n").split("\t")
+            if len(p) >= 9 and p[0] == ad:
+                print("  style      %s: has %s; %s norm %s %s -> %s (census context, not a tested lever)" % (p[3], p[4], p[5], p[6], p[7], p[8]))
     return len(m)
 
 
