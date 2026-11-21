@@ -561,10 +561,10 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 {
 	int overflow = 0;
 	sTerrainTile* tiles = new sTerrainTile[m_tileCount];
+	m_tiles = tiles;
 	int lastX = m_width - 1;
 	int lastZ = m_height - 1;
 	int cellsX = lastX / m_tilesX;
-	m_tiles = tiles;
 	int cellsZ = lastZ / m_tilesY;
 	int index = 0;
 
