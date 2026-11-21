@@ -11,6 +11,9 @@
 // LIBRARY: LEGORACERS2 0x52ded6
 // __strupr
 
+// LIBRARY: LEGORACERS2 0x5252f6
+// _D3DXLoadSurfaceFromSurface@32
+
 #include <d3dx8tex.h>
 #include <stdlib.h>
 #include <string.h>

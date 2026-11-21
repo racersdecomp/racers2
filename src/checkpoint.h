@@ -161,4 +161,10 @@ public:
 	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
 };
 
+#include "secondaryfxmanager.h"
+inline sRacerProgress::~sRacerProgress()
+{
+	((cSecondaryFXManager*) this)->cSecondaryFXManager::FUN_004aa790();
+}
+
 #endif // CHECKPOINT_H
