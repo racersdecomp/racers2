@@ -4,6 +4,7 @@ static const float g_unk0x533554 = 3.1415927f;
 #define LR2_UNIT_PI g_unk0x533554
 
 #include "bloodhound.h"
+#include "objflags.h"
 
 #include "collisiongrid.h"
 #include "flare.h"
@@ -261,12 +262,7 @@ void cBloodhound::VTable0x5c()
 {
 	((cGameManager*) this)->FUN_00479030(); // the shared empty function (D4)
 	m_unk0x184 = 4;
-	if ((m_flags & 8) != 0) {
-		m_flags &= ~8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	FUN_inline_ClearFlagNotify(&m_flags, 8);
 	if ((m_flags & 2) != 0) {
 		m_flags &= ~2;
 	}
