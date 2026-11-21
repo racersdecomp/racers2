@@ -93,7 +93,7 @@ unsigned int g_unk0x576220 = 0xfff0e020;
 float g_unk0x576358 = g_unk0x533bd4 - g_unk0x533bd8;
 
 // GLOBAL: LEGORACERS2 0x57621c
-float g_unk0x57621c = g_unk0x52f3f8 * g_unk0x533bdc;
+float g_unk0x57621c = 0.8f * g_unk0x533bdc;
 
 // GLOBAL: LEGORACERS2 0x576488
 float g_unk0x576488 = 1.0f / g_unk0x57621c;
