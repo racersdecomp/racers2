@@ -398,6 +398,7 @@ int cNetwork::FUN_004b1db0(int p_provider)
 	DWORD count;
 	void* buffer;
 	char* dst;
+	char* src;
 	int offset;
 	int i;
 
@@ -415,8 +416,9 @@ int cNetwork::FUN_004b1db0(int p_provider)
 		offset = 0;
 		p_provider = (int) buffer + 0x14;
 		do {
+			src = (char*) p_provider - 0x10;
 			dst = (char*) m_devices + offset;
-			COPY_ASM(dst, (char*) p_provider - 0x10, 0x10, copyGuid);
+			COPY_VARS(dst, src, 0x10, copyGuid);
 			WideCharToMultiByte(0, 0, *(LPCWSTR*) p_provider, -1, (char*) m_devices + offset + 0x10, 0x7f, NULL, NULL);
 			i++;
 			offset += sizeof(sNetDevice);

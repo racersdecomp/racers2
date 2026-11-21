@@ -343,10 +343,9 @@ void cKillSphereSupervisor::FUN_004b5590(cKillBox* p_box)
 int cKillSphereSupervisor::FUN_004b55c0(float* p_pos)
 {
 	int found = 0;
-	int i = 0;
-	cKillSphere** sphere = m_spheres;
-	while (!found) {
-		cKillSphere* s = *sphere;
+	int i;
+	for (i = 0; i < 0x40 && !found; i++) {
+		cKillSphere* s = m_spheres[i];
 		if (s) {
 			sVec3 d = *(sVec3*) p_pos;
 			d.m_x = d.m_x - s->m_pos.m_x;
@@ -357,24 +356,11 @@ int cKillSphereSupervisor::FUN_004b55c0(float* p_pos)
 			}
 		}
 
-		i++;
-		sphere++;
-		if (i >= 0x40) {
-			break;
-		}
 	}
 
-	i = 0;
-	cKillBox** box = m_boxes;
-	while (!found) {
-		if (*box && (*box)->FUN_004b53a0(p_pos)) {
+	for (i = 0; i < 0x40 && !found; i++) {
+		if (m_boxes[i] && m_boxes[i]->FUN_004b53a0(p_pos)) {
 			found = 1;
-		}
-
-		i++;
-		box++;
-		if (i >= 0x40) {
-			break;
 		}
 	}
 

@@ -7,34 +7,36 @@
 
 #include "memmanager.h"
 
+// match-only names (suffixes): the .bss variables below sit in the original's address order only when their
+// identifier hash buckets ascend (rule D10); the GLOBAL annotations carry the real addresses.
 // Bodies already handed to the callback by FUN_005088f0's grid walk.
 // GLOBAL: LEGORACERS2 0x6fd5bc
-cUnk0x4d7eb0* g_unk0x6fd5bc[0x80];
+cUnk0x4d7eb0* g_unk0x6fd5bc46[0x80];
 
 // GLOBAL: LEGORACERS2 0x6fd7bc
-sVec3* g_unk0x6fd7bc;
+sVec3* g_unk0x6fd7bcnz;
 
 // GLOBAL: LEGORACERS2 0x6fd7c0
-int g_unk0x6fd7c0;
+int g_unk0x6fd7c00a;
 
 // Entry indices already seen by FUN_00508520.
 // GLOBAL: LEGORACERS2 0x6fd7c4
-int g_unk0x6fd7c4[0x200];
+int g_unk0x6fd7c40w[0x200];
 
 // GLOBAL: LEGORACERS2 0x6fdfc4
-sVec3* g_unk0x6fdfc4;
+sVec3* g_unk0x6fdfc49y;
 
 // GLOBAL: LEGORACERS2 0x6fdfcc
-void* g_unk0x6fdfcc;
+void* g_unk0x6fdfcc0;
 
 // GLOBAL: LEGORACERS2 0x6fdfd0
-cCollisionGrid* g_unk0x6fdfd0;
+cCollisionGrid* g_unk0x6fdfd00v;
 
 // GLOBAL: LEGORACERS2 0x54c100
-cUnk0x4d7eb0** g_unk0x54c100 = g_unk0x6fd5bc;
+cUnk0x4d7eb0** g_unk0x54c100 = g_unk0x6fd5bc46;
 
 // GLOBAL: LEGORACERS2 0x54c104
-cUnk0x4d7eb0** g_unk0x54c104 = g_unk0x6fd5bc + 0x80;
+cUnk0x4d7eb0** g_unk0x54c104 = g_unk0x6fd5bc46 + 0x80;
 
 // Set around the FUN_004f96a0 call in cContactBuffer::FUN_00508a10; defined elsewhere.
 extern sVec3* g_unk0x6ff034;
@@ -114,7 +116,7 @@ void cCollisionGrid::FUN_00508520(sCollisionEntry* p_entry)
 			for (sListNode* node = GetCell(x, z)->m_head; node; node = node->m_next) {
 				sCollisionEntry* other = (sCollisionEntry*) node->m_data;
 				int index = other->m_index;
-				int* p = g_unk0x6fd7c4;
+				int* p = g_unk0x6fd7c40w;
 				int i = seen;
 
 				while (i > 0 && *p != index) {
@@ -219,13 +221,13 @@ void cCollisionGrid::FUN_005088b0(cBroadPhase* p_broadPhase)
 // FUNCTION: LEGORACERS2 0x5088f0
 int cCollisionGrid::FUN_005088f0(sCollisionEntry* p_unused, sVec3* p_from, sVec3* p_to, void* p_c)
 {
-	g_unk0x6fdfd0 = this;
-	g_unk0x6fdfc4 = p_from;
-	g_unk0x6fd7bc = p_to;
-	g_unk0x6fdfcc = p_c;
-	g_unk0x6fd7c0 = 0;
-	g_unk0x54c100 = g_unk0x6fd5bc;
-	g_unk0x54c104 = g_unk0x6fd5bc + 0x80;
+	g_unk0x6fdfd00v = this;
+	g_unk0x6fdfc49y = p_from;
+	g_unk0x6fd7bcnz = p_to;
+	g_unk0x6fdfcc0 = p_c;
+	g_unk0x6fd7c00a = 0;
+	g_unk0x54c100 = g_unk0x6fd5bc46;
+	g_unk0x54c104 = g_unk0x6fd5bc46 + 0x80;
 
 	FUN_004f8da0(
 		p_from->m_x,
@@ -241,7 +243,7 @@ int cCollisionGrid::FUN_005088f0(sCollisionEntry* p_unused, sVec3* p_from, sVec3
 		FUN_00508970
 	);
 
-	return g_unk0x6fd7c0;
+	return g_unk0x6fd7c00a;
 }
 
 inline cUnk0x4d7eb0** FUN_inline_FindBody(cUnk0x4d7eb0** p_begin, cUnk0x4d7eb0** p_end, cUnk0x4d7eb0* p_body)
@@ -258,10 +260,10 @@ inline cUnk0x4d7eb0** FUN_inline_FindBody(cUnk0x4d7eb0** p_begin, cUnk0x4d7eb0**
 // FUNCTION: LEGORACERS2 0x508970
 int FUN_00508970(int p_x, int p_z)
 {
-	for (sListNode* node = g_unk0x6fdfd0->GetCell(p_x, p_z)->m_head; node; node = node->m_next) {
+	for (sListNode* node = g_unk0x6fdfd00v->GetCell(p_x, p_z)->m_head; node; node = node->m_next) {
 		cUnk0x4d7eb0* body = ((sCollisionEntry*) node->m_data)->m_body;
 
-		if (FUN_inline_FindBody(g_unk0x6fd5bc, g_unk0x54c100, body)) {
+		if (FUN_inline_FindBody(g_unk0x6fd5bc46, g_unk0x54c100, body)) {
 			continue;
 		}
 
@@ -272,8 +274,8 @@ int FUN_00508970(int p_x, int p_z)
 		*g_unk0x54c100 = body;
 		g_unk0x54c100++;
 
-		if (body->FUN_004d81b0((const sVec3*) g_unk0x6fdfc4, (const sVec3*) g_unk0x6fd7bc, (sUnk0x4d81b0*) g_unk0x6fdfcc)) {
-			g_unk0x6fd7c0 = 1;
+		if (body->FUN_004d81b0((const sVec3*) g_unk0x6fdfc49y, (const sVec3*) g_unk0x6fd7bcnz, (sUnk0x4d81b0*) g_unk0x6fdfcc0)) {
+			g_unk0x6fd7c00a = 1;
 		}
 	}
 

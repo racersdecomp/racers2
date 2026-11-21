@@ -29,9 +29,9 @@ struct sGeyserColor {
 // SIZE 0x68
 struct sGeyserParticle {
 	float m_vel[3];            // 0x00 velocity per update
-	unsigned int m_baseColor;  // 0x0c colour of the geyser
+	sGeyserColor m_baseColor;  // 0x0c colour of the geyser
 	sVec3 m_pos;               // 0x10
-	unsigned int m_color;      // 0x1c current colour; the low byte is random at spawn, then fades
+	sGeyserColor m_color;      // 0x1c current colour; the low byte is random at spawn, then fades
 	sUnk0x67a318Tex m_tex;     // 0x20
 	float m_unk0x34;           // 0x34
 	float m_width;             // 0x38
@@ -60,13 +60,13 @@ public:
 	void VTable0x0c(int p_a); // 0x477f50 draw
 	void VTable0x10();        // 0x4777a0 shut down
 
-	void FUN_00477e70(const sVec3* p_pos, int p_color, float p_strength); // start
+	void FUN_00477e70(const sVec3* p_pos, sGeyserColor p_color, float p_strength); // start
 
 	float m_maxAge;                 // 0x004 particle lifetime
 	int m_state;                    // 0x008 0 idle, 1 rising, 2 full, 3 dying
 	sVec3 m_pos;                    // 0x00c
-	char m_unk0x18[0x0c];           // 0x018
-	unsigned int m_color;           // 0x024
+	sVec3 m_unk0x18;                // 0x018
+	sGeyserColor m_color;           // 0x024
 	float m_strength;               // 0x028 upward speed at full strength
 	float m_ramp;                   // 0x02c 0 - 1
 	float m_timer;                  // 0x030 time in the full state
