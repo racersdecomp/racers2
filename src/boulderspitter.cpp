@@ -24,8 +24,9 @@ struct sBoulderSpitterParams {
 // 0x4b99b0 returns the random generator singleton (random.h).
 
 
-// GLOBAL: LEGORACERS2 0x571c40
-cBoulderSpitterFactory g_boulderSpitterFactory = cBoulderSpitterFactory("cBoulderSpitter");
+// Defined further down, where the original has its initialiser 0x46fa60: its name string follows the
+// strings of the functions before it (D14).
+extern cBoulderSpitterFactory g_boulderSpitterFactory;
 
 // GLOBAL: LEGORACERS2 0x547358
 cObjectFactory* g_unk0x547358 = &g_boulderSpitterFactory;
@@ -124,6 +125,9 @@ void cBoulderSpitter::FUN_004a2fe0()
 	g_modelCache.FUN_004a7a70(m_model);
 	m_model = 0;
 }
+
+// GLOBAL: LEGORACERS2 0x571c40
+cBoulderSpitterFactory g_boulderSpitterFactory = cBoulderSpitterFactory("cBoulderSpitter");
 
 // FUNCTION: LEGORACERS2 0x46fa80
 cObject* cBoulderSpitterFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

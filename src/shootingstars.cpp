@@ -72,8 +72,9 @@ inline void FUN_inline_StarAddLayer(sModelMeshLayers* p_layers, int p_id, int p_
 // Static initialisers: 0x479050 (2 pi, from maths.h), 0x479b50 (the factory).
 
 
-// GLOBAL: LEGORACERS2 0x572710
-cShootingStarsFactory g_shootingStarsFactory = cShootingStarsFactory("cShootingStars");
+// Defined further down, where the original has its initialiser 0x479b50: its name string follows the
+// strings of the functions before it (D14).
+extern cShootingStarsFactory g_shootingStarsFactory;
 
 // GLOBAL: LEGORACERS2 0x5478f8
 cObjectFactory* g_unk0x5478f8 = &g_shootingStarsFactory;
@@ -338,6 +339,9 @@ void cShootingStars::VTable0x34(int p_unused)
 		((cV4Renderer*) g_unk0x549dfc)->VTable0x4c(m_mesh);
 	}
 }
+
+// GLOBAL: LEGORACERS2 0x572710
+cShootingStarsFactory g_shootingStarsFactory = cShootingStarsFactory("cShootingStars");
 
 // FUNCTION: LEGORACERS2 0x479b70
 cObject* cShootingStarsFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

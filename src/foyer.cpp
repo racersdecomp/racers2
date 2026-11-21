@@ -43,6 +43,25 @@ const float c_unk0x530c74 = 0.25f;
 // GLOBAL: LEGORACERS2 0x541c08
 const float c_unk0x541c08 = 0.5f;
 
+// GLOBAL: LEGORACERS2 0x541c0c
+const char* const g_unk0x541c0c[5] = {"jump short", "jump full", "go away", "no jump", "defeat bosses"};
+
+// GLOBAL: LEGORACERS2 0x541c20
+const char* const g_unk0x541c20[5] = {"sandy", "arctic", "dino", "lom", "cc"};
+
+// GLOBAL: LEGORACERS2 0x541c34
+const char* const g_unk0x541c34[5] = {"sandy island", "arctic", "adventurers", "mars", "carcraze"};
+
+// GLOBAL: LEGORACERS2 0x541c48
+const char* const g_unk0x541c48[4] = {"workmanchallenge", "postmanchallenge", "firemanchallenge",
+									  "policemanchallenge"};
+
+// GLOBAL: LEGORACERS2 0x541c58
+const char* const g_unk0x541c58[4] = {"workman2", "postman", "fireman", "policeman"};
+
+// The tables above are declared before g_unk0x530c7c: the strings of data initialisers are emitted in reverse
+// declaration order, and the original has g_unk0x530c7c's strings first (D14).
+
 // (rt10) Keep this float directly before g_unk0x530c7c, as in the original: 0x43b1f0's 1-based index into the
 // name table compiles to [c_unk0x530c78 + 4 * k], and the hook harness redirects that operand by the object it
 // points at (with c_unk0x541c08 there it read the original's 0x541c0c table and crashed hooked runs).
@@ -60,22 +79,6 @@ const char* const g_unk0x530c7c[8] = {"intro3_workman2pos", "default_workman2pos
 const int g_unk0x530c9c[8][8] = {{0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}, {1, 0, 1, 0, 1, 0, 1, 0},
 								 {2, 1, 0, 0, 0, 0, 0, 0}, {2, 1, 2, 1, 0, 0, 0, 0}, {2, 1, 2, 1, 2, 1, 0, 0},
 								 {2, 1, 2, 1, 2, 1, 2, 1}, {2, 1, 2, 1, 2, 1, 2, 1}};
-
-// GLOBAL: LEGORACERS2 0x541c0c
-const char* const g_unk0x541c0c[5] = {"jump short", "jump full", "go away", "no jump", "defeat bosses"};
-
-// GLOBAL: LEGORACERS2 0x541c20
-const char* const g_unk0x541c20[5] = {"sandy", "arctic", "dino", "lom", "cc"};
-
-// GLOBAL: LEGORACERS2 0x541c34
-const char* const g_unk0x541c34[5] = {"sandy island", "arctic", "adventurers", "mars", "carcraze"};
-
-// GLOBAL: LEGORACERS2 0x541c48
-const char* const g_unk0x541c48[4] = {"workmanchallenge", "postmanchallenge", "firemanchallenge",
-									  "policemanchallenge"};
-
-// GLOBAL: LEGORACERS2 0x541c58
-const char* const g_unk0x541c58[4] = {"workman2", "postman", "fireman", "policeman"};
 
 // 0x56cbb8: this unit's g_noname (gamestatics.h).
 
