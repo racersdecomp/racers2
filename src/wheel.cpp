@@ -41,11 +41,17 @@ int cWheel::VTable0x50()
 	return sizeof(cWheel);
 }
 
+// Layer bits of the flags word, updated through its address (as cLegoBrick does).
+static inline void FUN_inline_Flags(unsigned int* p_flags, unsigned int p_clear, unsigned int p_set)
+{
+	*p_flags = *p_flags & p_clear | p_set;
+}
+
 // FUNCTION: LEGORACERS2 0x4cc940
 void cWheel::FUN_004a2f10()
 {
 	cGeneralMobile::FUN_004a2f10();
-	m_flags = (m_flags & 0xffe03fff) | 0x2000;
+	FUN_inline_Flags(&m_flags, 0xffe03fff, 0x2000);
 	m_unk0x240 = sVec3Init(0, 0, 0);
 	m_unk0x23c = 0;
 	m_unk0x258 = 0;

@@ -172,7 +172,7 @@ float g_unk0x5302ac = 0.5f;
 cFrontEnd::cFrontEnd(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_depth(0), m_screen(-1), m_target(-1), m_unk0x1a4(0), m_state(0), m_unk0x1d8(0),
 	  m_unk0x1dc(0), m_unk0x1e0(0), m_unk0x1e8(0), m_unk0x1ec(0), m_unk0x204(0), m_unk0x208(0), m_unk0x20c(0),
-	  m_unk0x210(0), m_unk0x214(-1), m_unk0x218(3), m_unk0x21c(0), m_unk0x220(-1.0f), m_unk0x224(-1.0f),
+	  m_unk0x210(0), m_unk0x214(-1), m_unk0x218(3), m_unk0x21c(0), m_unk0x220(-1.0f, -1.0f),
 	  m_unk0x228(-1), m_numTexts(0), m_sprite(0)
 {
 	int i;
@@ -551,14 +551,14 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 			}
 			float pos[2];
 			mouse->FUN_00424130((sVec2*) pos);
-			if (FUN_inline_AbsBits(m_unk0x220 - pos[0]) > 0.0001f || FUN_inline_AbsBits(m_unk0x224 - pos[1]) > 0.0001f) {
+			if (FUN_inline_AbsBits(m_unk0x220.m_x - pos[0]) > 0.0001f || FUN_inline_AbsBits(m_unk0x220.m_y - pos[1]) > 0.0001f) {
 				if (m_unk0x228 != -1) {
 					move = m_unk0x228 - sel;
 				} else {
 					move = step;
 				}
-				m_unk0x220 = pos[0];
-				m_unk0x224 = pos[1];
+				m_unk0x220.m_x = pos[0];
+				m_unk0x220.m_y = pos[1];
 			} else {
 				move = step;
 			}

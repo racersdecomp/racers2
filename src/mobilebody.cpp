@@ -488,11 +488,7 @@ sMatrix33* cMobileBody::FUN_004a6ff0()
 sQuat* cMobileBody::FUN_004a7040()
 {
 	static cQuatStatic s_rot; // atexit stub 0x4a70b0
-	sQuat* parentRot = m_unk0xa4->GetRot();
-	s_rot.m_x = parentRot->m_x;
-	s_rot.m_y = parentRot->m_y;
-	s_rot.m_z = parentRot->m_z;
-	s_rot.m_w = parentRot->m_w;
+	*(sQuat*) &s_rot = *m_unk0xa4->GetRot();
 	s_rot.FUN_004a5500(m_unk0x88);
 	return &s_rot;
 }
