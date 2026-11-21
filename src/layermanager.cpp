@@ -13,8 +13,9 @@
 
 #include <string.h>
 
-// GLOBAL: LEGORACERS2 0x67dd20
-cLayerManagerFactory g_layerManagerFactory;
+// Defined further down, where the original has its initialiser 0x4e64f0: its name string follows the
+// strings of the functions before it (D14).
+extern cLayerManagerFactory g_layerManagerFactory;
 
 // GLOBAL: LEGORACERS2 0x54af24
 cObjectFactory* g_unk0x54af24 = &g_layerManagerFactory;
@@ -49,6 +50,9 @@ void cUnk0x534b18::FUN_004a2f10()
 		}
 	}
 }
+
+// GLOBAL: LEGORACERS2 0x67dd20
+cLayerManagerFactory g_layerManagerFactory;
 
 // FUNCTION: LEGORACERS2 0x4e6510
 cObject* cLayerManagerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
