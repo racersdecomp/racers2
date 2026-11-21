@@ -864,12 +864,12 @@ void FUN_004dddc0(const sVec3* p_angles, float* p_out)
 	p_out[6] = -(cy * sx);
 	p_out[8] = (sz * sx) - (sycx * cz);
 	p_out[9] = (sycx * sz) + (cz * sx);
+	p_out[10] = cy * cx;
 	p_out[15] = 1.0f;
 	p_out[3] = 0.0f;
 	p_out[7] = 0.0f;
 	p_out[11] = 0.0f;
 	p_out[12] = 0.0f;
-	p_out[10] = cy * cx;
 	p_out[13] = 0.0f;
 	p_out[14] = 0.0f;
 }
