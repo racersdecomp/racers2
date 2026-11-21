@@ -11,6 +11,9 @@
 // Per-unit constants (loaded from this unit's .rdata, not folded).
 // GLOBAL: LEGORACERS2 0x542294
 static const float g_half = 0.5f;
+// The object's own name, an array of this unit (the pooled literal belongs to aicontroller.cpp, D14).
+// GLOBAL: LEGORACERS2 0x542298
+char g_unk0x542298[] = "cBergAIObject";
 // GLOBAL: LEGORACERS2 0x56cfac
 static float g_invHalf = 1.0f / g_half; // 0x56cfac
 // GLOBAL: LEGORACERS2 0x531304
@@ -78,7 +81,7 @@ void cBergAIObject::FUN_004a2f10()
 	*flags = (*flags & 0xffe0dfff) | 0xc000;
 	FUN_004b9850(m_body->cMobileBody::m_unk0x08);
 	{
-		sName24 name("cBergAIObject");
+		sName24 name(g_unk0x542298);
 		m_unk0x90 = name;
 	}
 	m_anim = (cAnimMaster*) m_body->m_unk0x1e4;
