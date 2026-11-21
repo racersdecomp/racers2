@@ -31,6 +31,16 @@ confirms:
                   "we have a may-alias the original lacks") over ALL memory pairs of the window with up to three edges
                   (sv1's dependence what-if) and hints at the source forms (Q1 sub-object operator, Q2 loop, Q6
                   by-pointer inline helper). PRE-ORDER also covers a multi-move statement search (up to 3 moves).
+  COPY-CHAIN-ORIG / COPY-CHAIN-OURS  (cx11) block-copy serialisation. c2 marks the moves of a struct copy whose
+                  pointer is an unnamed temporary (`x = *call();`, `x = *f(a)->g();`) with the pointer register as a
+                  second destination, which chains the moves at latency 2; a copy through a named pointer local /
+                  parameter (`T* p = call(); x = *p;`) or member-wise assignments have no chain. -ORIG: adding the
+                  chain to one line's moves through one base register gives the original (write the copy straight
+                  from the call expression); -OURS: removing ours gives it (name the pointer). Q24, vc6_scheduling.md 8.
+  WINDOW-SPLIT    the moved instructions straddle the cut of a full (81-entry) scheduler window of ours: the
+                  original's cut falls elsewhere (an entry more / fewer earlier in the block). vc6_scheduling.md 8.
+  X87-ORDER       the only dependences of ours that the original's order breaks are x87 stack edges: the x87
+                  evaluation order differs upstream of the scheduler (operand order / fxch; notes/workers/cx10.md).
   UNEXPLAINED     none of the single-step hypotheses reproduces the original's order (printed with the window).
   UNMAPPED        the tool could not map the cluster to scheduler nodes (peephole changes after scheduling, 81-node
                   window splits): read `python tools/schedlog.py UNIT --fn ADDR` by hand.
@@ -145,6 +155,7 @@ def load(addr):
 def map_nodes(wins, fr):
     """our exe instruction va -> (window index, node ptr), by sequence alignment of operand signatures."""
     A, ref = [], []
+    nodes_of = {(wi, p): w['nodes'][p] for wi, w in enumerate(wins) for p in w['picks']}
     for wi, w in enumerate(wins):
         for p in w['picks']:
             n = w['nodes'][p]
@@ -155,9 +166,17 @@ def map_nodes(wins, fr):
     B = [ins_key(i.mn, i.ops, fr.ebp) for i in fr.ins]
     sm = difflib.SequenceMatcher(None, A, B, autojunk=False)
     out = {}
+    pa = pb = 0
     for a, b, n in sm.get_matching_blocks():
+        # a gap of the same length on both sides, inside one window: the same instructions in the same (final) order
+        # whose signatures differ (block-copy moves with the base register as a second destination, push imm, ...)
+        if a - pa == b - pb and 0 < a - pa <= 6 and len(set(ref[k][0] for k in range(pa, a))) == 1 and                 all(fr.ins[pb + k].mn == MN.get(nodes_of[ref[pa + k]]['op'], fr.ins[pb + k].mn) or
+                    MN.get(nodes_of[ref[pa + k]]['op']) == 'j' for k in range(a - pa)):
+            for k in range(a - pa):
+                out[fr.ins[pb + k].va] = ref[pa + k]
         for k in range(n):
             out[fr.ins[b + k].va] = ref[a + k]
+        pa, pb = a + n, b + n
     return out, len(A), len(B)
 
 
@@ -645,7 +664,89 @@ def statement_search(w, target, t, depth=3, beam=4, budget=6000):
     return None
 
 
+def chain_base(n):
+    """(base register, marked): base of the node's register-indirect memory operand; marked = the node also lists
+    that register as a destination next to its real one (c2's block-copy mark)."""
+    for o in n['srcs'] + n['dsts']:
+        if o['mem'] and o['mem'][0] == 'ind':
+            b = o['mem'][1]
+            marked = len(n['dsts']) > 1 and any(d['kind'] == 1 and not d['mem'] and d['regs'] == [b] for d in n['dsts'])
+            return b, marked
+    return None, False
+
+
+def copy_chain(w, target, t):
+    """Block-copy chain what-if (cx11). -> (verdict, text) or None."""
+    nodes = w['nodes']
+    pre = sorted(w['picks'], key=lambda p: nodes[p]['order'])
+    # ours has a chain the original lacks: relax the edges out of marked moves to the next access through that base
+    ours = {}
+    for (f, to, fl, lat, f16) in w['edges']:
+        if f not in nodes or to not in nodes or fl & 0x80000:
+            continue
+        b, marked = chain_base(nodes[f])
+        if marked and chain_base(nodes[to])[0] == b and nodes[f]['line'] == nodes[to]['line']:
+            ours.setdefault(nodes[f]['line'], []).append((f, to))
+    for line, es in sorted(ours.items()):
+        for how, add in (('removed', []), ('at latency 0', [(f, to, 0) for f, to in es]),
+                         ('at latency 1', [(f, to, 1) for f, to in es])):
+            if ss.replay(reprio(w, drop=es, add=add), t) == target:
+                return 'COPY-CHAIN-OURS', ('source line %d is a block copy through an unnamed pointer (`%s` ...): its moves are '
+                                           'chained at latency 2 in ours; with the chain %s the replay gives the original\'s '
+                                           'order. The original copied through a NAMED pointer / reference or member by '
+                                           'member (Q24)' % (line, ntext(nodes[es[0][0]]), how))
+    # the original has a chain we lack: consecutive unmarked moves of one line through one base register
+    groups = {}
+    for p in pre:
+        n = nodes[p]
+        if n['op'] != 1:
+            continue
+        b, marked = chain_base(n)
+        if b is not None:
+            groups.setdefault((n['line'], b, mem_role(n)), []).append((p, marked))
+    cands = []
+    for key, g in sorted(groups.items(), key=lambda kv: kv[0][0]):
+        es = [(g[k][0], g[k + 1][0]) for k in range(len(g) - 1) if not g[k][1]]
+        if es:
+            cands.append((key, es))
+    tries = ([cands] + [[c] for c in cands]) if len(cands) > 1 else [cands]
+    for tr in tries:
+        es = [e for _, e_ in tr for e in e_]
+        if not es:
+            continue
+        if ss.replay(reprio(w, drop=es, add=[(f, to, 2) for f, to in es]), t) == target:
+            ls = sorted(set(k[0] for k, _ in tr))
+            return 'COPY-CHAIN-ORIG', ('source line(s) %s: with the %d moves through one pointer chained at latency 2 (c2\'s '
+                                       'block-copy mark) the replay gives the original\'s order. Ours copies through a named '
+                                       'pointer local / member by member; write ONE struct copy straight from the call '
+                                       'expression, `x = *call();` (Q24)' % (', '.join(map(str, ls)), len(es) + len(tr)))
+    return None
+
+
+def is_x87(n):
+    return any(o['kind'] == 1 and not o['mem'] and any(r in (31, 32) for r in o['regs']) for o in n['srcs'] + n['dsts'])
+
+
 def explain(w, target, cl_nodes, t, verbose=False):
+    """explain_steps, then the block-copy chain and the x87 label for what it leaves UNEXPLAINED."""
+    verdict, text = explain_steps(w, target, cl_nodes, t, verbose)
+    if verdict != 'UNEXPLAINED' or text.startswith('replay does not'):
+        return verdict, text
+    r = copy_chain(w, target, t)
+    if r:
+        return r
+    nodes = w['nodes']
+    tpos = {p: k for k, p in enumerate(target)}
+    viol = [e for e in w['edges'] if e[0] in tpos and e[1] in tpos and tpos[e[1]] < tpos[e[0]]]
+    if viol and all(is_x87(nodes[e[0]]) and is_x87(nodes[e[1]]) and e[2] & 1 for e in viol):
+        return 'X87-ORDER', ('the original\'s order breaks only x87 stack dependences of ours (%d, first `%s` (line %d) -> `%s` '
+                             '(line %d)): the x87 evaluation order differs before the scheduler' % (
+                                 len(viol), ntext(nodes[viol[0][0]]), nodes[viol[0][0]]['line'],
+                                 ntext(nodes[viol[0][1]]), nodes[viol[0][1]]['line']))
+    return verdict, text
+
+
+def explain_steps(w, target, cl_nodes, t, verbose=False):
     """-> (verdict, text). target = full list of node ptrs in the original's order."""
     nodes = w['nodes']
     final = w['picks']
@@ -876,6 +977,14 @@ def analyse(addr, verbose=False, quiet=False):
                         (' (a call / jump / label lies between the moved instructions in the listing: text heuristic only)'
                          if hint else '')))
             continue
+        wset = sorted(set(r[0] for r in refs))
+        if len(wset) == 2 and wset[1] == wset[0] + 1 and len(wins[wset[0]]['picks']) >= 81 and \
+                wins[wset[0]]['fn'] == wins[wset[1]]['fn'] and \
+                not wins[wset[0]]['nodes'][wins[wset[0]]['picks'][-1]]['f3a'] & 8:
+            res.append((num, 'WINDOW-SPLIT', 'the moved instructions straddle the cut after the 81st entry of our window %d '
+                                             '(no label / jump there): the original\'s cut falls elsewhere, so the block has an '
+                                             'entry more or fewer before it' % wset[0]))
+            continue
         if len(set(r[0] for r in refs)) > 1:
             res.append((num, 'CROSS-BARRIER', 'the moved instructions sit in different scheduler windows of ours (label / jump between)'))
             continue
@@ -883,6 +992,24 @@ def analyse(addr, verbose=False, quiet=False):
         w = wins[wi]
         cl_nodes = [r[1] for r in refs]
         final = w['picks']
+        # complete the pairing inside the window by instruction text (same multiset: reccmp's aligner leaves moved
+        # instructions unpaired outside the cluster's own lines)
+        r_ins = {i.va: i for i in fr.ins}
+        wva = [node_va.get((wi, p)) for p in final]
+        part = [r2o[v] for v in wva if v is not None and v in r2o and r2o[v] in o_pos]
+        if part:
+            lo, hi = o_pos[min(part)], o_pos[max(part)]
+            used = set(r2o.values())
+            free = [i for i in fo.ins[max(0, lo - 8):hi + 9] if i.va not in used]
+            for v in wva:
+                if v is None or v in r2o or v not in r_ins:
+                    continue
+                me = r_ins[v]
+                for i in free:
+                    if i.mn == me.mn and i.ops == me.ops:
+                        r2o[v] = i.va
+                        free.remove(i)
+                        break
         # the original's order of our window: sort our nodes by their partner's address in the original
         keyed, dirty = [], 0
         last = -1
@@ -892,6 +1019,10 @@ def analyse(addr, verbose=False, quiet=False):
             if o is None:
                 if w['nodes'][p]['op'] not in PSEUDO:
                     dirty += 1
+                    if verbose:
+                        me = r_ins.get(va)
+                        print('   unpartnered: `%s` = %s' % (ntext(w['nodes'][p]), 'not in our listing' if me is None else
+                                                             '0x%x %s %s' % (va, me.mn, me.ops)))
                 keyed.append((last, 1, len(keyed), p))        # stays right behind its predecessor
             else:
                 last = o
@@ -972,6 +1103,12 @@ def analyse(addr, verbose=False, quiet=False):
             continue
         moved = [p for p in final if p in cl_nodes]
         verdict, text = explain(w, target, moved, t, verbose)
+        if verdict == 'UNEXPLAINED' and wi > 0 and len(wins[wi - 1]['picks']) >= 81 and wins[wi - 1]['fn'] == w['fn'] and                 not wins[wi - 1]['nodes'][wins[wi - 1]['picks'][-1]]['f3a'] & 8:
+            pre_ = sorted(final, key=lambda p: w['nodes'][p]['order'])
+            if any(p in moved for p in pre_[:3]):
+                verdict, text = 'WINDOW-SPLIT', ('this window continues our full 81-entry window %d and the first entries after '
+                                                 'the cut are among the moved instructions (`%s`, line %d): the cut of the original '
+                                                 'falls elsewhere' % (wi - 1, ntext(w['nodes'][pre_[0]]), w['nodes'][pre_[0]]['line']))
         if verdict == 'UNEXPLAINED' and dirty:
             verdict, text = 'KNOCK-ON', '%d instruction(s) of this window have no partner in the original (another difference in the same window); ' % dirty + text
         res.append((num, verdict, 'window %d: ' % wi + text))
@@ -1047,14 +1184,18 @@ LEVER = {
     'FALSE-DEP-OURS': 'register reuse in ours (Q5)',
     'ALIAS-ORIG': 'the original has a dependence we lack: second pointer / reference / inline helper `this` (Q6, S18, Q10)',
     'KNOCK-ON': 'fix the earlier difference in the window first',
+    'COPY-CHAIN-ORIG': 'struct copy straight from the call expression, `x = *call();`, not through a pointer local (Q24)',
+    'COPY-CHAIN-OURS': 'copy through a named pointer / reference local or member by member (Q24)',
+    'WINDOW-SPLIT': 'the 81-entry window cut falls elsewhere (vc6_scheduling.md 8); no source lever found (UNVERIFIED)',
+    'X87-ORDER': 'x87 evaluation order, upstream of the scheduler (operand order rules; notes/workers/cx10.md)',
     'UNEXPLAINED': 'no single-step hypothesis; read the window (tools/schedlog.py)',
     'UNMAPPED': 'read the window by hand (tools/schedlog.py)',
     'ARTEFACT': 'not a scheduling difference',
 }
 
 
-ACTIONABLE = ('PRE-ORDER', 'ALIAS-ORIG', 'ALIAS-OURS', 'REGISTER+PRE-ORDER', 'FALSE-DEP-OURS', 'REGISTER',
-              'CROSS-BARRIER', 'CROSS-BARRIER?', 'KNOCK-ON', 'UNEXPLAINED', 'UNMAPPED', 'ARTEFACT')
+ACTIONABLE = ('COPY-CHAIN-ORIG', 'COPY-CHAIN-OURS', 'PRE-ORDER', 'ALIAS-ORIG', 'ALIAS-OURS', 'REGISTER+PRE-ORDER', 'FALSE-DEP-OURS', 'REGISTER',
+              'CROSS-BARRIER', 'CROSS-BARRIER?', 'X87-ORDER', 'WINDOW-SPLIT', 'KNOCK-ON', 'UNEXPLAINED', 'UNMAPPED', 'ARTEFACT')
 
 
 def batch(path, out=None):
