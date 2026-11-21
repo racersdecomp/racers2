@@ -95,7 +95,6 @@ void cCarBrickDisplay::FUN_0046a4a0()
 void cCarBrickDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d)
 {
 	sVec3 off = *p_pos;
-	sVec3 v;
 	if (p_d != 0) {
 		sVec3 c = p_data->m_min;
 		c.m_x += p_data->m_max.m_x;
@@ -120,7 +119,7 @@ void cCarBrickDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* 
 	for (i = 0; i < m_count; i++, entry++) {
 		cCarBrick* brick = (cCarBrick*) m_bricks[i];
 		brick->FUN_004037b0(entry->m_brick, entry->m_rot, ((cUniqueBricks*) m_unk0x04)->FUN_00404fd0(entry->m_brick, entry->m_rot));
-		v = entry->m_pos;
+		sVec3 v = entry->m_pos;
 		sMatrix33 m;
 		m.FUN_004a4d30(p_rot);
 		v.FUN_004a4e00(m);
@@ -147,6 +146,7 @@ void cCarBrickDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* 
 
 	if (info->m_type <= 8) {
 		sQuat flipped;
+		sVec3 v;
 		v.FUN_inline_Set(0.0f, 1.0f, 0.0f);
 		*(sVec3*) &flipped = v;
 		flipped.m_w = 0.0f;
