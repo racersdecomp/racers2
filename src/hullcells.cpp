@@ -565,8 +565,9 @@ int cUnk0x4fa9a0::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p
 				for (int k = 4; k != 0; k--) {
 					if (hit & bit) {
 						if (mask & bit) {
-							out->m_pos.m_x = factor * off[0] + e->m_pos.m_x;
-							out->m_pos.m_y = factor * off[1] + e->m_pos.m_y;
+							sVec3* pos = &out->m_pos;
+							pos->m_x = factor * off[0] + e->m_pos.m_x;
+							pos->m_y = factor * off[1] + e->m_pos.m_y;
 							out->m_scale = (unsigned short) scale;
 							out->m_node = *child + e->m_node;
 							out = g_unk0x700560.FUN_0050a890();

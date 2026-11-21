@@ -692,7 +692,7 @@ int cPickupFxA::VTable0x04()
 }
 
 // Colour times a scalar: the copy is scaled in place and copied out (the original's by-value colour product).
-inline sMaterialColourValue FUN_inline_ScaleColour(sMaterialColourValue p_colour, float p_scale)
+inline sMaterialColourValue FUN_inline_ScaleColour(float p_scale, sMaterialColourValue p_colour)
 {
 	p_colour.m_r *= p_scale;
 	p_colour.m_g *= p_scale;
@@ -707,10 +707,10 @@ void cPickupFxA::VTable0x0c(cObject* p_object)
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	float fade = mobile.m_unk0x48->m_fade;
 	float f = 1.0f - fade;
-	m_unk0xc0->m_emissive = FUN_inline_ScaleColour(m_unk0xc4, f * m_unk0xd4);
+	m_unk0xc0->m_emissive = FUN_inline_ScaleColour(f * m_unk0xd4, m_unk0xc4);
 	g_renderer->VTable0x30(&m_unk0x98, mobile.GetPos());
 	g_renderer->VTable0x4c(m_unk0xbc);
-	m_unk0xc0->m_emissive = FUN_inline_ScaleColour(m_unk0x5c, f * m_unk0x6c);
+	m_unk0xc0->m_emissive = FUN_inline_ScaleColour(f * m_unk0x6c, m_unk0x5c);
 	g_renderer->VTable0x30(&m_unk0x30, mobile.GetPos());
 	g_renderer->VTable0x4c(m_unk0xbc);
 	m_unk0x58->m_unk0x44 = fade;
