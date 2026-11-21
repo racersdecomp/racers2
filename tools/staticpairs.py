@@ -334,6 +334,7 @@ def run(cmp):
         pairs = _sanity(db, pairs, width, EntityType, ImageId)
 
     stats = defaultdict(int)
+    exact_thunks = []
     with db.batch() as batch:
         for o, r, kind in pairs:
             er = db.get(ImageId.RECOMP, r, exact=True)
@@ -349,12 +350,22 @@ def run(cmp):
                 nm = er.name or er.get('symbol')
                 batch.set(ImageId.ORIG, o, name=nm, type=EntityType.DATA, size=1)
                 batch.set(ImageId.RECOMP, r, type=EntityType.DATA)
-            else:  # thunk: keep it out of the function statistics
+            else:  # thunk: stays a LABEL in reccmp (regression gate untouched); byte-identical ones are listed in
+                # staticpairs_thunks.txt, which tools/progress_common.py counts as exact matches (notes/tooling.md)
                 nm = er.best_name()
+                tsz = er.any_size(ImageId.RECOMP) or 0
+                if tsz and same_bytes(o, r, tsz):
+                    exact_thunks.append((o, tsz))
                 batch.set(ImageId.ORIG, o, name=nm, computed_name=nm, type=EntityType.LABEL, size=er.any_size(ImageId.RECOMP))
                 batch.set(ImageId.RECOMP, r, type=EntityType.LABEL)
             batch.match(o, r)
             stats[kind] += 1
+    try:
+        with open('staticpairs_thunks.txt', 'w') as f:
+            f.write(''.join('%x %d\n' % t for t in sorted(exact_thunks)))
+    except OSError:
+        pass
+    _log('%d byte-identical thunk pairs' % len(exact_thunks))
     _log('%d functions scanned, pairs %s, %d dropped (ambiguous)' % (nfunc, dict(stats), drop))
 
 
