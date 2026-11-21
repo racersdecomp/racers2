@@ -116,6 +116,43 @@ static inline float FUN_inline_TerrainAbs(float p_value)
 	return *(float*) &bits;
 }
 
+// match-only: the original stops expanding the nested sUnk0x08 constructor inside `new sModelMesh` (it calls
+// 0x43b860 in the four-element loop), which needs at least eight more inline call sites later in 0x4c84c0
+// (I2 nested share). These helpers are code-neutral where they are used; WHICH statements the original wrote
+// through helpers is inferred (index clamps, min / max tracking, vector copies), not known.
+static inline void FUN_inline_ClampLow(int& p_v)
+{
+	if (p_v < 0) {
+		p_v = 0;
+	}
+}
+
+static inline void FUN_inline_ClampHigh(int& p_v, int p_n)
+{
+	if (p_v >= p_n) {
+		p_v = p_n - 1;
+	}
+}
+
+static inline void FUN_inline_Lower(int& p_min, int p_v)
+{
+	if (p_v < p_min) {
+		p_min = p_v;
+	}
+}
+
+static inline void FUN_inline_Raise(int& p_max, int p_v)
+{
+	if (p_v > p_max) {
+		p_max = p_v;
+	}
+}
+
+static inline void FUN_inline_VecCopy(sVec3& p_dst, const sVec3& p_src)
+{
+	p_dst = p_src;
+}
+
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::FUN_004a2f10()
 {
@@ -212,24 +249,14 @@ void cTerrain2::FUN_004a2f10()
 					int dx;
 					for (dx = -1; dx < 2; dx++) {
 						int cx = dx + x;
-						if (cx < 0) {
-							cx = 0;
-						}
-
-						if (cx >= m_width) {
-							cx = m_width - 1;
-						}
+						FUN_inline_ClampLow(cx);
+						FUN_inline_ClampHigh(cx, m_width);
 
 						int dy;
 						for (dy = -1; dy < 2; dy++) {
 							int cy = dy + y;
-							if (cy < 0) {
-								cy = 0;
-							}
-
-							if (cy >= m_height) {
-								cy = m_height - 1;
-							}
+							FUN_inline_ClampLow(cy);
+							FUN_inline_ClampHigh(cy, m_height);
 
 							sum += pixels[cy * m_height + cx];
 						}
@@ -242,7 +269,7 @@ void cTerrain2::FUN_004a2f10()
 			}
 
 			float scaleY = g_terrain2HeightScale * m_scaleY;
-			*(sVec3*) &m_unk0x150 = *(sVec3*) &m_scaleX;
+			FUN_inline_VecCopy(*(sVec3*) &m_unk0x150, *(sVec3*) &m_scaleX);
 			m_scaleY = scaleY;
 			m_unk0x148 = 1.0f / scaleY;
 			FUN_004cbb80();
@@ -318,11 +345,11 @@ void cTerrain2::FUN_004a2f10()
 
 		m_rotated = (axisAligned == 0);
 		if (m_rotated == 1) {
-			m_origin = m_offset;
+			FUN_inline_VecCopy(m_origin, m_offset);
 			g_renderer->FUN_004be5b0(this);
 		} else {
 			sVec3* pos = cObject::m_unk0x54->GetPos();
-			m_origin = *pos;
+			FUN_inline_VecCopy(m_origin, *pos);
 			m_origin -= m_offset;
 			g_renderer->FUN_004be5b0(this);
 		}
@@ -337,13 +364,8 @@ void cTerrain2::FUN_004a2f10()
 		int y;
 		for (y = 0; y < m_height; y++) {
 			sTerrainPoint* point = FUN_004cb630(x, y);
-			if ((int) point->m_height < m_unk0x16c) {
-				m_unk0x16c = point->m_height;
-			}
-
-			if ((int) point->m_height > m_unk0x170) {
-				m_unk0x170 = point->m_height;
-			}
+			FUN_inline_Lower(m_unk0x16c, point->m_height);
+			FUN_inline_Raise(m_unk0x170, point->m_height);
 		}
 	}
 }
