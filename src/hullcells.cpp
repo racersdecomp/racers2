@@ -207,10 +207,10 @@ static inline void FUN_inline_TriAppend(sTriCell* p_cell, unsigned short* p_src,
 		int k = p_count - 1;
 		do {
 			p_cell->m_unk0x0c++;
-			src++;
-			(*p_cursor)->m_id = src[-1];
+			(*p_cursor)->m_id = *src;
 			(*p_cursor)->m_next = (unsigned short) p_cell->m_unk0x0c;
 			(*p_cursor)++;
+			src++;
 			k--;
 		} while (k != 0);
 	}
@@ -471,10 +471,10 @@ void sTriCell::FUN_0050a810(unsigned short* p_src, int p_count, unsigned short**
 		int k = p_count - 1;
 		do {
 			m_unk0x0c++;
-			src++;
-			cursor->m_node->m_id = src[-1];
+			cursor->m_node->m_id = *src;
 			cursor->m_node->m_next = (unsigned short) m_unk0x0c;
 			cursor->m_node++;
+			src++;
 			k--;
 		} while (k != 0);
 	}
