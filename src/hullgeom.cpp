@@ -140,9 +140,10 @@ sVec3* cUnk0x4f9100::FUN_004f9340(sVec3* p_out)
 	int i;
 
 	for (i = 0; i < m_unk0x10; i++) {
-		float* s = (float*) ((char*) m_unk0x08 + i * 0x14);
+		sUnk0x14* sph = &m_unk0x08[i];
+		float* s = (float*) sph;
 		sVec3 v;
-		v.FUN_inline_Set(s[3] + s[0], s[1] + s[3], s[2] + s[3]);
+		v.FUN_inline_Set(s[0] + s[3], s[1] + s[3], s[2] + s[3]);
 		FUN_004f91b0((float*) &max, (float*) &v);
 	}
 	for (i = 0; i < m_unk0x14; i++) {
