@@ -95,7 +95,7 @@ struct sBonusColour {
 // 0x496500, 0x496520, 0x496550, 0x496580, 0x4965b0, 0x4965e0, 0x496610, 0x496640, 0x496670 and
 // 0x4966a0; the thunks and initialisers are compiler-generated).
 // GLOBAL: LEGORACERS2 0x5784b8
-sName24 g_unk0x5784b8 = sName24("");
+sName24 g_unk0x5784b8 = sName24("noname");
 // GLOBAL: LEGORACERS2 0x578250
 float g_unk0x578250 = 1.0f / g_unk0x549348;
 // GLOBAL: LEGORACERS2 0x5784a0
