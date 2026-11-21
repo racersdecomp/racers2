@@ -1952,14 +1952,16 @@ void cMenuText::FUN_00463a60(const wchar_t* p_text, unsigned int p_flags, float 
 	m_text->FUN_004b3980(p_text, p_flags, p_speed);
 	m_text->FUN_004b3e50(m_scale);
 
+	int count = 0;
 	float width = m_text->m_width;
 	m_width = width;
-	int count = width > 0.0001f ? FUN_inline_FloatToInt(1.0f / width + c_unk0x5326f8) : 0;
+	if (width > 0.0001f) {
+		count = FUN_inline_FloatToInt(1.0f / width + c_unk0x5326f8);
+	}
 
-	while (count > 0) {
+	for (int i = 0; i < count; i++) {
 		m_text->FUN_004b3bb0(p_text, 0);
 		m_text->FUN_004b3e50(m_scale);
-		count--;
 	}
 }
 

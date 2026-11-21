@@ -50,8 +50,9 @@ struct sVec3F : public sVec3 {
 // 0x4c1ee0 is the constructor, called (not inlined) from the factory's create function 0x4c2d90.
 
 
-// GLOBAL: LEGORACERS2 0x67a3f8
-cSkeletonFactory g_skeletonFactory = cSkeletonFactory("cSkeleton");
+// Defined further down, where the original has its initialiser 0x4c2d70: its name string follows the
+// strings of the functions before it (D14).
+extern cSkeletonFactory g_skeletonFactory;
 
 // GLOBAL: LEGORACERS2 0x54a620
 cObjectFactory* g_unk0x54a620 = &g_skeletonFactory;
@@ -449,6 +450,9 @@ void cSkeleton::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot)
 	*p_pos = offset;
 	p_rot->FUN_004a55f0(m);
 }
+
+// GLOBAL: LEGORACERS2 0x67a3f8
+cSkeletonFactory g_skeletonFactory = cSkeletonFactory("cSkeleton");
 
 // FUNCTION: LEGORACERS2 0x4c2d90
 cObject* cSkeletonFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

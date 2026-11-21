@@ -39,8 +39,9 @@ inline void FUN_inline_SetHidden(unsigned int* p_flags)
 
 // 0x577078: g_hitAPickup (eventnames.cpp).
 
-// GLOBAL: LEGORACERS2 0x575900
-cWeaponPickupFactory g_weaponPickupFactory = cWeaponPickupFactory("cWeaponPickup");
+// Defined further down, where the original has its initialiser 0x4899b0: its name string follows the
+// strings of the functions before it (D14).
+extern cWeaponPickupFactory g_weaponPickupFactory;
 
 // GLOBAL: LEGORACERS2 0x575920
 sMobileDescBitsInit g_unk0x575920 = sMobileDescBitsInit(sObjectDescHeader(2, sName24("PowerupBrick"), sName24(g_unk0x553888)),
@@ -287,6 +288,9 @@ void cWeaponPickup::FUN_004aa790()
 		g_unk0x5544a4->FUN_004911e0(this);
 	}
 }
+
+// GLOBAL: LEGORACERS2 0x575900
+cWeaponPickupFactory g_weaponPickupFactory = cWeaponPickupFactory("cWeaponPickup");
 
 // FUNCTION: LEGORACERS2 0x4899d0
 cObject* cWeaponPickupFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
