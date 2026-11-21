@@ -1,5 +1,6 @@
 #include "maths.h"
 #include "image.h"
+#include "tgargba.h"
 
 #include "app.h"
 #include "file.h"
@@ -245,21 +246,16 @@ unsigned int sTgaImage::FUN_004f5c40(int p_x, int p_y)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5cc0
-unsigned char* sTgaImage::FUN_004f5cc0(unsigned char* p_out, int p_x, int p_y)
+sTgaRgba sTgaImage::FUN_004f5cc0(int p_x, int p_y)
 {
 	int bytes = m_unk0x0c >> 3;
 	if (bytes != 1) {
 		if (bytes > 2 && bytes <= 4) {
-			*(unsigned int*) p_out = FUN_004f5c40(p_x, p_y);
-			return p_out;
+			return sTgaRgba(FUN_004f5c40(p_x, p_y));
 		}
 		FUN_004ab2a0("Type of bitmap Unknown.");
-		p_out[0] = 0xff;
-		p_out[1] = 0xff;
-		p_out[2] = 0xff;
-		p_out[3] = 0xff;
-		return p_out;
+		return sTgaRgba(0xff, 0xff, 0xff, 0xff);
 	}
-	*(unsigned int*) p_out = ((unsigned int*) m_palette)[FUN_004f5c40(p_x, p_y)];
-	return p_out;
+	sTgaRgba colour = ((sTgaRgba*) m_palette)[FUN_004f5c40(p_x, p_y)];
+	return colour;
 }

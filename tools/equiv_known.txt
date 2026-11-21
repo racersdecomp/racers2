@@ -1,7 +1,13 @@
 # Hand-judged equiv.py DIFFERENT results (notes/equiv_differences.md, status ARTEFACT): the tool reports them as
 # DIFFERENT but the original and our code were read and behave the same. precheck --equiv downgrades a DIFFERENT
-# verdict to INFO only while its description is IDENTICAL to the recorded one (a new difference still FAILs).
-# format: <address> <first difference as printed by equiv.py>
+# verdict to INFO while its address AND difference class match a line here (eq2, 2026-11-21; tools/equiv_class.py).
+# The class drops per-trial values (arena addresses, argument values, call ordinals) so a judged artefact does not go
+# stale when another trial fails first; a difference of another class at the same address still FAILs.
+# format: <address> [class=<class>;] <first difference as printed by equiv.py>
+#   without class= the class is derived from the text (old lines stay valid); several lines per address are allowed.
+#   `python tools/equiv_class.py "<description>"` prints the class of a description.
+# Caution: write-arena[/nB] is coarse (any differing store into an arena buffer). Record it only when the judged
+# mechanism really covers every arena store of the function; prefer a narrower line when the function is large.
 0x453640 write arena 0x3f203050 (1 byte): orig 0x0 / ours 0x1
 0x453a60 write arena 0x3f314c5e (1 byte): orig 0x0 / ours 0x84
 0x454070 call #0: orig only: call 0x4541f0 args()
@@ -162,3 +168,24 @@
 0x4d9610 call #2 0x5 [slot 0x3c] arg 1: orig 0x61 / ours 0x0
 0x4e5f90 call #15: orig call 0x4e1e20 / ours call 0x4d9160
 0x501580 write arena 0x3f202058: orig 0x3f0f798c(0.5604484) / ours 0xbf9d4ff1(-1.229002)
+0x424430 class=write-arena/2B; write arena 0x3f39a0b4 (2 byte): orig 0xb8da / ours 0x0   [eqt2 2026-11-21: E1 (lwin 4) + E5 (twin "-" literal)]
+0x424430 class=write-arena; (class seen in another hard trial)   [eqt2 2026-11-21: E1 (lwin 4) + E5 (twin "-" literal)]
+0x4ccc40 class=write-arena; write arena 0x3f3d0284: orig 0x494f / ours 0x494e   [eqt2 2026-11-21: E3 (denormal: st0 kept vs float reloaded)]
+0x4bb210 class=call-arg 0x4a4b00 arg 0; call #20 0x4a4b00 cFile::Write arg 0: orig 0x0 / ours 0x3f10d410(0.5657358)   [eqt2 2026-11-21: E1 (EQUIVALENT with --lwin 4)]
+0x4ea690 class=bitflip 0x1; stores differ by the same bit flip 0x1 (orig xor ours) in many trials e.g. write arena 0x3f3a4598: orig 0x1 / ours 0x0   [eqt2 2026-11-21: E1 (frame swap puts light behind colour; lwin 4 clears)]
+0x43cf40 class=write-arena; write arena 0x3f1bf094: orig 0x80000007 / ours 0x406170a5(3.5225)   [eqt2 2026-11-21: E4 (ours calls out-of-line sVec3::FUN_inline_Set, original stores inline)]
+0x43cf40 class=call-ours-only ours:?FUN_inline_Set@sVec3@@QAEXMMM@Z; (class seen in another hard trial)   [eqt2 2026-11-21: E4 (ours calls out-of-line sVec3::FUN_inline_Set, original stores inline)]
+0x469920 class=call-ours-only 0x4292a0; call #1: ours only: call 0x4292a0 args(0x3f05b7cc(0.5223358))   [eqt2 2026-11-21: E5 (loop end &tbl[3].m_dir paired to neighbour global 0x5715f4)]
+0x4167e0 class=call-arg 0x4b3980 arg 1; call #16 0x4b3980 arg 1: orig 0x8 / ours 0xc   [eqt2 2026-11-21: E5 (loop end pointer paired to neighbour global)]
+0x439bd0 class=call-ours-only *[slot 0x0]; call #111: ours only: call* 0x400000 [slot 0x0] args(0x3, 0x0, 0x3f387158(0.7204795), 0x64)   [eqt2 2026-11-21: E5 (loop end pointer of a static array paired to neighbour global)]
+0x439bd0 class=write-global 0x56c410; (class seen in another hard trial)   [eqt2 2026-11-21: E5 (loop end pointer of a static array paired to neighbour global)]
+0x4409a0 class=write-global 0x56e104; write global 0x56e104: orig 0x8 / ours 0x2   [eqt2 2026-11-21: E3 (function-local statics)]
+0x4882e0 class=write-global 0x5744e4; write global 0x5744e4: orig 0xbc35670b(-0.01107193) / ours 0x1   [eqt2 2026-11-21: E3 (function-local statics)]
+0x4e0db0 class=write-global 0x67bc08; write global 0x67bc08: orig 0x0 / ours 0x40a8260d(5.254645)   [eqt2 2026-11-21: E5 (loop end pointer of a static array paired to neighbour global)]
+0x4e0db0 class=write-global 0x67bd00; (class seen in another hard trial)   [eqt2 2026-11-21: E5 (loop end pointer of a static array paired to neighbour global)]
+0x4155b0 class=return eax; return eax: orig 0x3f2010d8(0.625257) / ours 0x3f202032(0.6254913)   [eqt2 2026-11-21: E3 (garbage table index)]
+0x4b1000 class=call-target 0x4b1010/0x4b0fc0; call #0: orig tail 0x4b1010 / ours tail 0x4b0fc0   [eqt2 2026-11-21: E5 (thunk chain)]
+0x4e0560 class=call-target *[slot 0x18]/*[slot 0x18]; call #5: orig call* 0xe1d69671 [slot 0x18] / ours call* 0x0 [slot 0x18]   [eqt2 2026-11-21: E3 (vcall through garbage)]
+0x4f29f0 class=write-arena; (class seen in another hard trial)   [eqt2 2026-11-21: E1]
+0x50d890 class=write-arena; write arena 0x3f2030ac: orig 0x80000036 / ours 0x8000006e   [eqt2 2026-11-21: E3 (denormal)]
+0x4d9610 class=call-arg 0x4aeac0 arg 1; call #3 0x4aeac0 arg 1: orig 0x3f3ec088(0.7451253) / ours 0x5   [eqt2 2026-11-21: E1]

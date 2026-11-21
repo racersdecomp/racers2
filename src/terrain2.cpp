@@ -12,6 +12,7 @@
 #include "name.h"
 #include "profile.h"
 #include "asmmem.h"
+#include "tgargba.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -1750,6 +1751,12 @@ void cTerrain2::FUN_004cbb80()
 // GLOBAL: LEGORACERS2 0x536800
 const float g_terrain2Inv765 = 1.0f / 765.0f;
 
+// Brightness (mean of the colour channels) scaled by alpha, 0..1.
+inline float FUN_inline_Coverage(const sTgaRgba& p_colour)
+{
+	return ((float) (p_colour.m_b + p_colour.m_g + p_colour.m_r) * g_terrain2Inv765) * ((float) p_colour.m_a * (1.0f / 255.0f));
+}
+
 // FUNCTION: LEGORACERS2 0x4cbd10
 void cTerrain2::FUN_004cbd10()
 {
@@ -1803,9 +1810,7 @@ void cTerrain2::FUN_004cbd10()
 							point->m_flags &= 0x7e;
 						}
 						else {
-							unsigned char pixel[4];
-							unsigned char* rgba = image.FUN_004f5cc0(pixel, (x - 1) / xScale, (y - 1) / yScale);
-							if (((float) (rgba[2] + rgba[1] + rgba[0]) * g_terrain2Inv765) * ((float) rgba[3] * (1.0f / 255.0f)) < 0.5f) {
+							if (FUN_inline_Coverage(image.FUN_004f5cc0((x - 1) / xScale, (y - 1) / yScale)) < 0.5f) {
 								point->m_flags &= 0x7e;
 							}
 							else {
