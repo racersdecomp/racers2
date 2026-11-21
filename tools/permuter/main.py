@@ -475,6 +475,13 @@ def cmd_negtest(args):
     return 1 if bad or not pos else 0
 
 
+def cmd_selftest5(args):
+    """Unit cases for the perm5 numbering passes (passes4.py / selftest5.py)."""
+    from permuter import selftest5
+    prj = setup(args)
+    return selftest5.run(prj.src)
+
+
 def cmd_selftest(args):
     """Parse every annotated function and apply each pass a few times: counts per pass."""
     from permuter import passes as P
@@ -483,6 +490,7 @@ def cmd_selftest(args):
     ann = S.annotation_index(prj.src)
     stats = {p.name: [0, 0, 0] for p in P.PASSES}
     nparse = nfail = 0
+    errs = {}
     rng = random.Random(1)
     addrs = sorted(a for a, (p, k) in ann.items() if k == "FUNCTION")
     if args.limit:
@@ -508,11 +516,16 @@ def cmd_selftest(args):
                     stats[p.name][0 if out is not None else 1] += 1
                     if out is not None:
                         S.Parser(out, tinfo.type_names).block(0)  # result must still parse
-                except Exception:  # pylint: disable=broad-except
+                except Exception as ex:  # pylint: disable=broad-except
                     stats[p.name][2] += 1
+                    import traceback
+                    fr = traceback.extract_tb(ex.__traceback__)[-1]
+                    errs.setdefault((p.name, type(ex).__name__, "%s:%d" % (os.path.basename(fr.filename), fr.lineno)), []).append(hex(a))
     print("functions parsed %d, failed %d" % (nparse, nfail))
     for k, (ok, ns, ex) in stats.items():
         print("  %-18s applied %6d  no-site %6d  errors %5d" % (k, ok, ns, ex))
+    for (pn, en, where), fns in sorted(errs.items()):
+        print("  ERR %-18s %s at %s x%d (e.g. %s)" % (pn, en, where, len(fns), fns[0]))
 
 
 def main():
@@ -548,6 +561,8 @@ def main():
     p.add_argument("--sample", type=int, default=0)
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--verbose", action="store_true")
+    p = sub.add_parser("selftest5")
+    common(p)
     p = sub.add_parser("negtest")
     common(p)
     p = sub.add_parser("scoretest")
@@ -563,7 +578,7 @@ def main():
     p.add_argument("--fp", action="store_true")
     args = ap.parse_args()
     fn = {"list": cmd_list, "run": cmd_run, "batch": cmd_batch, "status": cmd_status, "verify": cmd_verify,
-          "apply": cmd_apply, "calibrate": cmd_calibrate, "scoretest": cmd_scoretest, "negtest": cmd_negtest, "selftest": cmd_selftest}[args.cmd]
+          "apply": cmd_apply, "calibrate": cmd_calibrate, "scoretest": cmd_scoretest, "negtest": cmd_negtest, "selftest5": cmd_selftest5, "selftest": cmd_selftest}[args.cmd]
     sys.exit(fn(args) or 0)
 
 
