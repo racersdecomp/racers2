@@ -110,6 +110,12 @@ inline void FUN_inline_Probe(const char* p_name, int* p_found)
 	cFile(p_name, 0, p_found);
 }
 
+static inline float FUN_inline_TerrainAbs(float p_value)
+{
+	unsigned int bits = *(unsigned int*) &p_value & 0x7fffffff;
+	return *(float*) &bits;
+}
+
 // FUNCTION: LEGORACERS2 0x4c84c0
 void cTerrain2::FUN_004a2f10()
 {
@@ -308,7 +314,7 @@ void cTerrain2::FUN_004a2f10()
 
 		sQuat* rot = cObject::m_unk0x54->GetRot();
 		float w = rot->m_w;
-		int axisAligned = (w == 1.0f && FUN_inline_Abs(-rot->m_x) <= 0.0001f && FUN_inline_Abs(-rot->m_y) <= 0.0001f && FUN_inline_Abs(-rot->m_z) <= 0.0001f) ? 1 : 0;
+		int axisAligned = (w == 1.0f && FUN_inline_TerrainAbs(-rot->m_x) <= 0.0001f && FUN_inline_TerrainAbs(-rot->m_y) <= 0.0001f && FUN_inline_TerrainAbs(-rot->m_z) <= 0.0001f) ? 1 : 0;
 
 		m_rotated = (axisAligned == 0);
 		if (m_rotated == 1) {
