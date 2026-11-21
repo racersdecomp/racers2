@@ -287,8 +287,8 @@ static inline int FUN_inline_GetState(cUnk0x554470* p_state)
 int cCutscene::FUN_0047f6a0(float p_time)
 {
 	FUN_0047fe00(p_time);
-	int state = FUN_inline_GetState(FUN_inline_Unk554470());
-	if (state != 2 && state != 3 && state != 4) {
+	cUnk0x554470* s = FUN_inline_Unk554470();
+	if (s->m_unk0x58 != 2 && s->m_unk0x58 != 3 && s->m_unk0x58 != 4) {
 		m_state = 2;
 	}
 
@@ -550,8 +550,11 @@ void cCutscene::FUN_0047fd10()
 		actor->FUN_0047c280();
 	}
 
-	cCinematicManager::FUN_0045ba20()->FUN_0045bc10(FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c, 2);
-	m_unk0xa24[1] = m_unk0xa24[0] = 0.0f;
+	int id = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
+	cCinematicManager::FUN_0045ba20()->FUN_0045bc10(id, 2);
+	for (i = 0; i < 2; i++) {
+		m_unk0xa24[i] = 0.0f;
+	}
 	for (i = 0; i < 2; i++) {
 		FUN_inline_ClearFlag(&m_overlays[i]->m_flags, 4);
 	}
