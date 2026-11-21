@@ -134,7 +134,7 @@ public:
 	sControllerState* FUN_004b7eb0();                                  // latest state
 	void FUN_004b7f20(const sControllerState* p_state, unsigned int p_from, unsigned int p_to); // record
 
-	int m_valid;                         // 0x00 cleared when the history wraps
+	volatile int m_valid;                        // 0x00 cleared when the history wraps
 	void* m_owner;                       // 0x04
 	int m_device;                        // 0x08
 	sControllerState* m_history;         // 0x0c 0x4000 frames, "Controller Data"
