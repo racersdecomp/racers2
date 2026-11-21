@@ -16,7 +16,7 @@ cDustPuffs::cDustPuffs() : m_head(0), m_tail(0), m_texture(-1)
 }
 
 // FUNCTION: LEGORACERS2 0x470740
-void cDustPuffs::VTable0x00()
+void cDustPuffs::Initialise()
 {
 	for (int i = 0; i < 0x200; i++) {
 		m_nodes[i] = 0;

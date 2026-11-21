@@ -95,8 +95,8 @@ void cStealth::FUN_004a2f10()
 		sName24 stealName("Stealth Steal");
 		static sFileName loopFile("Game Data\\sounds\\weapons\\loops\\Stealth.vag");
 		static sFileName stealFile("Game Data\\sounds\\weapons\\Ststeal.vag");
-		static sWeaponSoundDesc loopDesc(m_name, loopName, loopFile);
-		static sWeaponSoundDesc stealDesc(m_name, stealName, stealFile);
+		static sInitSoundEffect loopDesc(m_name, loopName, loopFile);
+		static sInitSoundEffect stealDesc(m_name, stealName, stealFile);
 		sm->VTable0x34((sSoundDesc*) &loopDesc, this, 0);
 		sm->VTable0x34((sSoundDesc*) &stealDesc, this, 0);
 		m_unk0x1a8 = sm->VTable0x44(this, &loopName);

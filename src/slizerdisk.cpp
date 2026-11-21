@@ -687,8 +687,8 @@ void cSlizerDisk::FUN_0048ca50(float p_time)
 
 // The weapon sound descriptions are built from (name, file, owner): the original constructs the owner name first,
 // then the file, then the name (right-to-left argument order), and copies them in member order.
-struct sSlizerSoundDesc : public sWeaponSoundDesc {
-	sSlizerSoundDesc(const sName24& p_name, const sFileName& p_file, const sName24& p_owner) : sWeaponSoundDesc(p_owner, p_name, p_file) {}
+struct sSlizerSoundDesc : public sInitSoundEffect {
+	sSlizerSoundDesc(const sName24& p_name, const sFileName& p_file, const sName24& p_owner) : sInitSoundEffect(p_owner, p_name, p_file) {}
 };
 
 // GLOBAL: LEGORACERS2 0x576228

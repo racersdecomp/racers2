@@ -171,7 +171,7 @@ class cShockRing : public cUnk0x67a318Client {
 public:
 	cShockRing() : m_mesh(0), m_count(0) {}
 
-	void VTable0x00();         // 0x48a7a0 init
+	void Initialise();         // 0x48a7a0 init
 	int VTable0x04();          // 0x48aa00 update
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x08() {}       // queue (empty)
@@ -197,7 +197,7 @@ public:
 	cShockSparks() : m_tex(-1), m_count(0) {}
 
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	void VTable0x00() {}       // init (empty)
+	void Initialise() {}       // init (empty)
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x04() { return 1; }
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED

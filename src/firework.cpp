@@ -17,7 +17,8 @@ static const float c_pi = 3.1415927f;
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x4742b0/0x4742c0, g_twoPi at 0x5723d0), the
 // initialiser of the factory below (0x4742d0/0x4742e0) and the atexit destructors of the
-// function-local statics of cFireWork::VTable0x00 (0x474c80 - 0x474d10, empty).
+// function-local statics of cFireWork::Initialise (0x474c80 - 0x474d10, empty). The statics carry the
+// original names (SFXFile1-5, SFXLaunch..): their .bss order is a hash walk over the names (rule D17).
 
 // The unit's own constants (right after pi and the two vtables).
 // GLOBAL: LEGORACERS2 0x532ef8
@@ -32,11 +33,13 @@ const float g_fwRise = 0.045f;
 // GLOBAL: LEGORACERS2 0x532f04
 const float g_fwMaxRise = 1.545f;
 
+// match-only name (original unknown): its bare name enters the .bss hash walk and puts it between
+// SFXLaunch and SFXSqueal, as in the original (rules D10/D17; tools/staticorder.py names; b213).
 // GLOBAL: LEGORACERS2 0x572180
-cFireWorkFactory g_fireWorkFactory = cFireWorkFactory("cFireWork");
+cFireWorkFactory fireWorkFactory = cFireWorkFactory("cFireWork");
 
 // GLOBAL: LEGORACERS2 0x5475d0
-cObjectFactory* g_unk0x5475d0 = &g_fireWorkFactory;
+cObjectFactory* g_unk0x5475d0 = &fireWorkFactory;
 
 // FUNCTION: LEGORACERS2 0x474300
 cObject* cFireWorkFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
@@ -52,7 +55,7 @@ cFireWork::cFireWork()
 }
 
 // FUNCTION: LEGORACERS2 0x474350
-void cFireWork::VTable0x00()
+void cFireWork::Initialise()
 {
 	cSoundManager* sm = FUN_004af2f0(1);
 	sName24 launchName("Launch");
@@ -60,22 +63,22 @@ void cFireWork::VTable0x00()
 	sName24 explode1Name("Explode1");
 	sName24 explode2Name("Explode2");
 	sName24 crackleName("Crackle");
-	static sFileName launchFile("Game Data\\sounds\\Firework\\launch01.vag");
-	static sFileName squealFile("Game Data\\sounds\\Firework\\squeal01.vag");
-	static sFileName bang04File("Game Data\\sounds\\Firework\\bang04.vag");
-	static sFileName bang03File("Game Data\\sounds\\Firework\\bang03.vag");
-	static sFileName bang02File("Game Data\\sounds\\Firework\\bang02.vag");
-	static sWeaponSoundDesc launchDesc(sName24("NON C OBJECT"), launchName, launchFile);
-	static sWeaponSoundDesc squealDesc(sName24("NON C OBJECT"), squealName, squealFile);
-	static sWeaponSoundDesc explode1Desc(sName24("NON C OBJECT"), explode1Name, bang04File);
-	static sWeaponSoundDesc explode2Desc(sName24("NON C OBJECT"), explode2Name, bang03File);
-	static sWeaponSoundDesc crackleDesc(sName24("NON C OBJECT"), crackleName, bang02File);
+	static sFileName SFXFile1("Game Data\\sounds\\Firework\\launch01.vag");
+	static sFileName SFXFile2("Game Data\\sounds\\Firework\\squeal01.vag");
+	static sFileName SFXFile3("Game Data\\sounds\\Firework\\bang04.vag");
+	static sFileName SFXFile4("Game Data\\sounds\\Firework\\bang03.vag");
+	static sFileName SFXFile5("Game Data\\sounds\\Firework\\bang02.vag");
+	static sInitSoundEffect SFXLaunch(sName24("NON C OBJECT"), launchName, SFXFile1);
+	static sInitSoundEffect SFXSqueal(sName24("NON C OBJECT"), squealName, SFXFile2);
+	static sInitSoundEffect SFXExplode1(sName24("NON C OBJECT"), explode1Name, SFXFile3);
+	static sInitSoundEffect SFXExplode2(sName24("NON C OBJECT"), explode2Name, SFXFile4);
+	static sInitSoundEffect SFXCrackle(sName24("NON C OBJECT"), crackleName, SFXFile5);
 
-	sm->VTable0x34((sSoundDesc*) &launchDesc, (cObject*) this, 0);
-	sm->VTable0x34((sSoundDesc*) &squealDesc, (cObject*) this, 0);
-	sm->VTable0x34((sSoundDesc*) &explode1Desc, (cObject*) this, 0);
-	sm->VTable0x34((sSoundDesc*) &explode2Desc, (cObject*) this, 0);
-	sm->VTable0x34((sSoundDesc*) &crackleDesc, (cObject*) this, 0);
+	sm->VTable0x34((sSoundDesc*) &SFXLaunch, (cObject*) this, 0);
+	sm->VTable0x34((sSoundDesc*) &SFXSqueal, (cObject*) this, 0);
+	sm->VTable0x34((sSoundDesc*) &SFXExplode1, (cObject*) this, 0);
+	sm->VTable0x34((sSoundDesc*) &SFXExplode2, (cObject*) this, 0);
+	sm->VTable0x34((sSoundDesc*) &SFXCrackle, (cObject*) this, 0);
 
 	m_voices[0] = sm->VTable0x44((cObject*) this, &launchName);
 	m_voices[0]->VTable0x18(1.0f, 1.0f);
@@ -592,7 +595,7 @@ void cUnk0x475a50::FUN_00475ab0()
 	cFireWork** p = m_fireworks;
 	m_enabled = 0;
 	for (int i = 0; i < 4; i++, p++) {
-		(*p)->VTable0x00();
+		(*p)->Initialise();
 	}
 }
 

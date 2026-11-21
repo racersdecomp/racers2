@@ -64,7 +64,7 @@ class cStarFx : public cUnk0x67a318Client {
 public:
 	cStarFx() : m_count(0) {} // inline in the effects manager's init
 
-	void VTable0x00();        // 0x47a9e0 initialise
+	void Initialise();        // 0x47a9e0 initialise
 	int VTable0x04();         // 0x47aa60 update
 	void VTable0x08();        // 0x47aba0 draw
 	void VTable0x0c(int p_a); // 0x47abc0 draw (sprites)
