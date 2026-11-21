@@ -957,7 +957,9 @@ void cDisplay::VTable0x034()
 
 inline float FUN_inline_Cot(float p_angle)
 {
-	return cos(p_angle) / sin(p_angle);
+	float c = cos(p_angle);
+	float s = sin(p_angle);
+	return c / s;
 }
 
 // FUNCTION: LEGORACERS2 0x4de160
@@ -1025,11 +1027,11 @@ void cDisplay::VTable0x028(float p_scale, float p_fovX, float p_fovY, float p_ne
 	m_unk0x780 = p_far;
 	if (p_perspective != 0) {
 		m_matrices[3].m_m[11] = 1.0f;
-		p_far = p_far / (p_far - p_near);
+		float q = p_far / (p_far - p_near);
 		projection[0] = FUN_inline_Cot(p_fovX * 0.5f);
 		m_matrices[3].m_m[5] = FUN_inline_Cot(p_fovY * 0.5f);
-		m_matrices[3].m_m[10] = p_far;
-		m_matrices[3].m_m[14] = -(p_near * p_far);
+		m_matrices[3].m_m[10] = q;
+		m_matrices[3].m_m[14] = -(p_near * q);
 	}
 	else {
 		float aspect = g_unk0x65307c->m_aspect;
