@@ -453,28 +453,31 @@ struct sTextureEntryInit : public sModelTextureEntry {
 	}
 };
 
+// Constructor of the material list entries (inline in the original: new[] with a constructor loop
+// that calls the base constructor 0x4be320 out of line).
+// SIZE 0x5c
+struct sMaterialEntryInit {
+	sMaterialEntryInit()
+	{
+		sUnk0x4c06d0* material = (sUnk0x4c06d0*) this;
+		material->FUN_004be320();
+		material->m_unk0x58 = 0;
+		material->m_unk0x5a = 0;
+	}
+
+	char m_pad[0x5c];
+};
+
 // FUNCTION: LEGORACERS2 0x4be0a0
 int cUnk0x549dfcView::FUN_004be0a0()
 {
 	cMemManager* mm;
-	int i;
 
 	m_unk0x4d0 = 8;
 	m_unk0x4d4 = 8;
 	m_unk0x4d8 = 3;
 
-	sUnk0x4c06d0* materials = (sUnk0x4c06d0*) operator new(0x7d * sizeof(sUnk0x4c06d0));
-	if (materials != 0) {
-		sUnk0x4c06d0* material = materials;
-		for (i = 0x7d; i != 0; i--) {
-			material->FUN_004be320();
-			material->m_unk0x58 = 0;
-			material->m_unk0x5a = 0;
-			material++;
-		}
-	}
-
-	m_unk0x88 = materials;
+	m_unk0x88 = (sUnk0x4c06d0*) new sMaterialEntryInit[0x7d];
 
 	sModelTextureEntry* textures = new sTextureEntryInit[0x340];
 	m_unk0x8c = textures;
@@ -482,12 +485,9 @@ int cUnk0x549dfcView::FUN_004be0a0()
 	cTextureSequence* sequences = new cTextureSequence[0x20];
 	m_unk0x94 = (int) sequences;
 
-	mm = cMemManager::GetInstance();
-	m_unk0x98 = (sModelTextureEntry**) mm->Alloc(0x80, "Animated textures");
-	mm = cMemManager::GetInstance();
-	m_unk0xa0 = (sUnk0x4c06d0**) mm->Alloc(0x80, "Animated materials");
-	mm = cMemManager::GetInstance();
-	m_unk0xa8 = (sMaterialHook*) mm->Alloc(0x180, "Material animators");
+	m_unk0x98 = (sModelTextureEntry**) cMemManager::GetInstance()->Alloc(0x80, "Animated textures");
+	m_unk0xa0 = (sUnk0x4c06d0**) cMemManager::GetInstance()->Alloc(0x80, "Animated materials");
+	m_unk0xa8 = (sMaterialHook*) cMemManager::GetInstance()->Alloc(0x180, "Material animators");
 	m_unk0xac = 0;
 	m_unk0xa4 = 0;
 	m_unk0x9c = 0;
