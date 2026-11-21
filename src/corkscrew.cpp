@@ -529,8 +529,7 @@ int cCorkscrew::VTable0x18(float p_time)
 
 		if (keys & 8) {
 			if (m_unk0x19c > 0.6 && m_unk0x1a8 == 0) {
-				sQuat* current = CS_BODY.GetRot();
-				sQuat saved = *current;
+				sQuat saved = *CS_BODY.GetRot();
 
 				sVec3 back;
 				back.m_x = 0.0f;
