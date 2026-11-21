@@ -2428,7 +2428,7 @@ void cHudArrow::FUN_00433400(int p_a)
 		sModelMesh* meshes = group->m_meshes;
 		int n = group->m_numMeshes;
 		for (int j = 0; j < n; j++) {
-			((sHudMeshFlags*) &meshes[j].m_unk0x06)->m_unk3 = (p_a == 0);
+			((sHudMeshFlags*) &meshes[j].m_flags.m_word)->m_unk3 = (p_a == 0);
 			meshes[j].FUN_inline_SetMaterial(m_unk0x18c);
 		}
 	}

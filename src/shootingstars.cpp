@@ -93,7 +93,7 @@ cShootingStars::cShootingStars(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 // accessors the original really had is unknown.
 inline void FUN_inline_StarSetFlag(sModelMesh* p_mesh, int p_flag)
 {
-	p_mesh->m_unk0x06 |= p_flag;
+	p_mesh->m_flags.m_word |= p_flag;
 }
 
 inline void FUN_inline_StarPut(short*& p_index, int p_value)

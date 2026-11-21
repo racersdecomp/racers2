@@ -650,17 +650,13 @@ float cUnk0x505300::FUN_00506cf0(float* p_origin, float* p_dir)
 	for (i = 3; i != 0; i--) {
 		sVec3 n = *axis;
 		if (((n.m_z * dir->m_z) + (n.m_x * dir->m_x)) + (n.m_y * dir->m_y) > 0.0f) {
-			n.m_x = n.m_x * -1.0f;
-			n.m_y = n.m_y * -1.0f;
-			n.m_z = n.m_z * -1.0f;
+			n *= -1.0f;
 		}
 		sVec3 rel = *origin;
-		rel.m_x = rel.m_x - m_centre.m_x;
-		rel.m_y = rel.m_y - m_centre.m_y;
-		rel.m_z = rel.m_z - m_centre.m_z;
+		rel -= m_centre;
 		float dn = ((n.m_z * dir->m_z) + (n.m_x * dir->m_x)) + (n.m_y * dir->m_y);
 		if (dn <= -1e-6f) {
-			float t = (-*h - (((rel.m_z * n.m_z) + (rel.m_y * n.m_y)) + (rel.m_x * n.m_x))) / dn;
+			float t = (-*h - rel.FUN_inline_Dot(n)) / dn;
 			if (t < best) {
 				best = t;
 				found = 1;

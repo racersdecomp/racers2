@@ -49,7 +49,11 @@ public:
 
 // Four ints cleared from the last to the first (0xa2c - 0xa38 of cCutscene).
 struct sCutsceneZero4 {
-	sCutsceneZero4()
+	sCutsceneZero4() { FUN_inline_Clear(); }
+
+	// The clear as a member: its stores then may alias the caller's own member stores for the scheduler, which is
+	// the order the original has in 0x480060 (vc6_scheduling.md 7.5).
+	void FUN_inline_Clear()
 	{
 		m_i[3] = 0;
 		m_i[2] = 0;

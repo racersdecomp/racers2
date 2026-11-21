@@ -253,7 +253,7 @@ void cRain::VTable0x00()
 	FUN_inline_RainSetShort(&m_lines->m_unk0x02, m_numDrops * 2);
 	m_lines->m_unk0x0c = (cVertexBufferView*) ((cDisplay*) g_unk0x549dfc)->FUN_004e94b0(9, m_numDrops * 6, 1, 1);
 	FUN_inline_RainSetShort(&m_lines->m_unk0x04, m_material);
-	m_lines->m_unk0x06 |= 0x20;
+	m_lines->m_flags.m_word |= 0x20;
 	FUN_inline_RainResetLayers(&m_lines->m_layers);
 	FUN_inline_RainAddLayer(&m_lines->m_layers, 0, m_texScale, 0, 0);
 
@@ -313,7 +313,7 @@ void cRain::VTable0x00()
 		m_quads->m_unk0x0c = (cVertexBufferView*) vb;
 		m_quads->m_unk0x10 = (cIndexBufferView*) g_renderer->VTable0x100(0, m_numDrops * 12);
 		FUN_inline_RainSetShort(&m_quads->m_unk0x04, m_material);
-		m_quads->m_unk0x06 |= 0x20;
+		m_quads->m_flags.m_word |= 0x20;
 		FUN_inline_RainResetLayers(&m_quads->m_layers);
 		FUN_inline_RainAddLayer(&m_quads->m_layers, 0, m_texScale, 0, 0);
 

@@ -36,13 +36,20 @@ struct sCorkVertex {
 	float m_v;              // 0x14
 };
 
-// One of the eight trail quads (0x70 bytes); the renderer takes the whole record (queue type 3).
-// SIZE 0x70
-struct sCorkQuad {
-	sCorkQuad() : m_unk0x00(2), m_unk0x08(0) {}
+// match-only: the first two fields sit in a base with its own constructor so that the type store and the
+// store at +0x08 belong to two constructors (the original orders the vector-constructor pushes among them;
+// vc6_scheduling.md 7.5). Which of the two fields was the sub-object in the original is a guess.
+struct sCorkQuadHead {
+	sCorkQuadHead(int p_type) : m_unk0x00(p_type) {}
 
 	int m_unk0x00;             // 0x00
 	int m_unk0x04;             // 0x04
+};
+// One of the eight trail quads (0x70 bytes); the renderer takes the whole record (queue type 3).
+// SIZE 0x70
+struct sCorkQuad : public sCorkQuadHead {
+	sCorkQuad() : sCorkQuadHead(2), m_unk0x08(0) {}
+
 	short m_unk0x08;           // 0x08
 	short m_unk0x0a;           // 0x0a
 	int m_texture;             // 0x0c

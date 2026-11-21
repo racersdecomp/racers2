@@ -680,10 +680,7 @@ void cCutscene::FUN_00480060()
 	v[1] = 0.65f;
 	FUN_inline_Unk554470()->FUN_00427e40(v, 0, -1, -1, -1, -1);
 	m_state = 3;
-	m_unk0xa2c.m_i[3] = 0;
-	m_unk0xa2c.m_i[2] = 0;
-	m_unk0xa2c.m_i[1] = 0;
-	m_unk0xa2c.m_i[0] = 0;
+	m_unk0xa2c.FUN_inline_Clear();
 	FUN_0047e360()->FUN_0047e770(0);
 	m_unk0xa10 = 0;
 	FUN_0047ff90(1.0f);

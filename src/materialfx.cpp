@@ -405,7 +405,7 @@ int FUN_0045ec40(sUnk0x4c06d0* p_material, int p_mode)
 			for (i = 0; i < g_unk0x570c2c; i++) {
 				cMobileBody* body = g_unk0x570b18[i].m_body;
 				sVec3 v = body->m_unk0xc0;
-				float len2 = (v.m_x * v.m_x) + ((v.m_y * v.m_y) + (v.m_z * v.m_z));
+				float len2 = v.FUN_inline_LengthSq();
 				float speed;
 				if (len2 > 0.001f) {
 					sMatrix33* matrix = body->GetMatrix();
@@ -413,9 +413,7 @@ int FUN_0045ec40(sUnk0x4c06d0* p_material, int p_mode)
 					axis.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 					float len = (float) sqrt(len2);
 					float inv = 1.0f / len;
-					v.m_x = v.m_x * inv;
-					v.m_y = v.m_y * inv;
-					v.m_z = v.m_z * inv;
+					v *= inv;
 					speed = (axis.m_x * v.m_x + (v.m_y * axis.m_y + v.m_z * axis.m_z)) * len * 0.02f;
 					if (speed > 0.6f) {
 						speed = 0.6f;
@@ -521,7 +519,7 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 						sUnk0x4c06d0* material = g_renderer->FUN_004c06d0(mesh->m_unk0x04);
 						if (material != 0 && strcmp(&material->m_unk0x4c, name) == 0) {
 							cVertexBufferView* vb = mesh->m_unk0x0c;
-							mesh->m_unk0x06 |= 0x20;
+							mesh->m_flags.m_word |= 0x20;
 							if (vb->VTable0x04(0, 0, 0, 0) == 1) {
 								vb->VTable0x4c(0);
 								sVec3 min = sFxVec3C(2147483648.0f, 2147483648.0f, 2147483648.0f);
