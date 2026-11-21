@@ -1568,7 +1568,7 @@ int cDisplay::FUN_004e5f90(sMaterial* p_material, sMaterialDesc* p_desc, int p_f
 				cTexture* texture = &m_textures[m_unk0x22cdc[tex->m_entries[i].m_index]];
 				IDirect3DBaseTexture8* d3dTexture = texture->m_d3dTextures[1];
 				if (d3dTexture != 0) {
-					if ((texture->m_d3dFlags & 8) == 8) {
+					if (texture->m_d3d.m_cube == 1) {
 						d3dTexture->Release();
 					} else {
 						d3dTexture->Release();

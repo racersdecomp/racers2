@@ -1816,7 +1816,7 @@ void cDisplay::FUN_004dfb60(sTextureRef* p_ref, int p_stage)
 		slot->m_valid = 1;
 	}
 	if (p_ref->m_type == 1 || p_ref->m_type == 9) {
-		if ((m_textures[p_ref->m_index].m_d3dFlags & 8) == 8) {
+		if (m_textures[p_ref->m_index].m_d3d.m_cube == 1) {
 			if (slot != 0) {
 				COPY_MEMORY2(local, m_matrices, 0x40, copy1)
 				FUN_004ddeb0(local, slot->m_m);
@@ -1844,7 +1844,7 @@ int cDisplay::VTable0x120(sTextureRef* p_ref, int p_flag)
 {
 	int bits = 0;
 	if (p_ref->m_type == 1 || p_ref->m_type == 9) {
-		if (p_ref->m_type == 9 && (m_textures[p_ref->m_index].m_d3dFlags & 8) == 8) {
+		if (p_ref->m_type == 9 && m_textures[p_ref->m_index].m_d3d.m_cube == 1) {
 			bits = (p_flag == 1) ? 0x10 : 0x30;
 		}
 		else {
