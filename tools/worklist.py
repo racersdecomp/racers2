@@ -166,7 +166,9 @@ def why(notes, ad):
         for line in open(tsv, encoding="utf-8", errors="replace"):
             p = line.rstrip("\n").split("\t")
             if len(p) >= 9 and p[0] == ad:
-                print("  style      %s: has %s; %s norm %s %s -> %s (census context, not a tested lever)" % (p[3], p[4], p[5], p[6], p[7], p[8]))
+                tested = p[9] if len(p) > 9 and p[9] else ""
+                print("  style      %s: has %s; %s norm %s %s -> %s (%s)" % (
+                    p[3], p[4], p[5], p[6], p[7], p[8], ("TESTED: " + tested) if tested else "census context, untested; such rows gained 1 of 16"))
     return len(m)
 
 

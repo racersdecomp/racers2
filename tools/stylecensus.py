@@ -21,8 +21,10 @@ What it does:
     then the choice's code weight (CHOICES: 2 = known to change VC6 output, 1 = likely, 0 = context only: either the
     form never changes code (rule book N) or the original's instructions dictate it (`cmp x, 1`, fdiv, a jump table's
     default, a count-down loop), so it is measured but never listed as a deviation).
-Outputs: markdown tables (--out, default stdout) and notes/style_deviations.tsv in the shared checkout (--tsv), which
-`tools/worklist.py --why` reads for its `style:` line.
+Outputs: markdown tables (--out, default stdout). The deviation rows go to a tsv only on request: --tsv FILE, or
+--shared-tsv for notes/style_deviations.tsv in the shared checkout, which `tools/worklist.py --why` reads for its
+`style` lines. Rows whose conforming form was already scored are listed in tools/stylecensus_tested.tsv (addr, choice,
+before, after, result): they sink to the end of the list and carry the result. Add a line there when you test a row.
 Limits: a text census. It cannot see types (bit fields, struct copies of unknown types) and it does not know which of
 our matched functions were steered by the choice: a form that never changes code only records OUR habit (rule book
 section N). See notes/style_census.md for the validation of the list.
@@ -408,7 +410,7 @@ def analyse(header, body):
             elif calls and "*" in t and uses <= 2 and "->" in rhs.replace("this->", ""):
                 links.append(name)
             elif calls and "*" in t:
-                objptrs.append(name)    # object pointer used for calls: not a cached value (validation: 5 of 5 flips lost)
+                objptrs.append(name)    # object pointer used for calls: not a cached value (validation: 3 of 3 call-through flips lost 10-15 points)
             elif uses >= 2 and "&" not in t and not _written(name, flat) and not _written(re.sub(r"^\([\w\s\*]+\)\s*", "", rhs), flat, True):
                 cached.append(name)
         elif re.match(r"^(\([\w\s\*]+\)\s*)?&\s*\(?%s\s*\[" % MEMBER, rhs) or (re.match(r"^%s\s*\+\s*\w+$" % MEMBER, rhs) and "*" in t):
@@ -423,7 +425,7 @@ def analyse(header, body):
         if flat[max(0, m.start() - 1):m.start()] == "&":
             continue
         reread[e] += 1
-    rr = [e for e, k in reread.items() if k >= 2]
+    rr = [e for e, k in reread.items() if k >= 2 and not _written(e, flat, True)]   # same filter as the cached side
     if cached or rr:
         v["reload"] = ("B" if cached else "A", ("cached: " + ",".join(sorted(cached))) if cached else ("re-read: " + ",".join(sorted(rr)[:3])))
     spelled = collections.Counter(re.sub(r"\s", "", m.group(1)) for m in re.finditer(r"(%s\s*\[[^\]]+\])\s*(?:\.|->)" % MEMBER, flat))
@@ -538,6 +540,18 @@ def collect(scores):
     return rows
 
 
+def load_tested():
+    """{(addr, choice): 'before -> after result'} from tools/stylecensus_tested.tsv: rows whose conforming form was scored"""
+    out = {}
+    path = os.path.join(HERE, "stylecensus_tested.tsv")
+    if os.path.exists(path):
+        for line in open(path, encoding="utf-8"):
+            q = line.rstrip("\n").split("\t")
+            if len(q) >= 5 and q[0].startswith("0x"):
+                out[(q[0], q[1])] = "%s -> %s %s" % (q[2], q[3], q[4])
+    return out
+
+
 def tally(rows, key):
     """{(group, choice): [A, B]} over evidence rows"""
     t = collections.defaultdict(lambda: [0, 0])
@@ -587,7 +601,10 @@ def build(args):
                 devs.append(dict(r=r, c=c, level=level, norm=nm, vote=vt, detail=detail,
                                  fix=CH[c][5] if nm[0] == "A" else CH[c][6]))
     lv = {"unit": 0, "class": 1, "side": 2}
-    devs.sort(key=lambda d: (lv[d["level"]], -CH[d["c"]][4], -d["norm"][1] / d["norm"][2], -d["norm"][2], d["r"]["lines"]))
+    tested = load_tested()
+    for d in devs:
+        d["tested"] = tested.get(("0x%x" % d["r"]["addr"], d["c"]), "")
+    devs.sort(key=lambda d: (bool(d["tested"]), lv[d["level"]], -CH[d["c"]][4], -d["norm"][1] / d["norm"][2], -d["norm"][2], d["r"]["lines"]))
     return rows, ev, op, tu, tc, ts, ou, osd, devs, rc
 
 
@@ -694,31 +711,32 @@ def report(args):
     w("### DEVIATION LIST (%d rows; %d at unit level, %d class, %d side)" % (
         len(devs), sum(1 for d in devs if d["level"] == "unit"), sum(1 for d in devs if d["level"] == "class"),
         sum(1 for d in devs if d["level"] == "side")))
-    w("Ranked: unit-level norms first, then the choice's code weight, norm share, norm size, smaller functions first.")
+    w("Ranked: untested rows first; unit-level norms first, then the choice's code weight, norm share, norm size, smaller "
+      "functions first. Rows already scored with the conforming form (tools/stylecensus_tested.tsv) sink to the end with their result.")
     w("")
-    w("| # | addr | unit | score | choice | function has | norm (level, share) | conforming form |")
-    w("|---|---|---|---|---|---|---|---|")
+    w("| # | addr | unit | score | choice | function has | norm (level, share) | conforming form | tested |")
+    w("|---|---|---|---|---|---|---|---|---|")
     top = args.top or len(devs)
     for i, d in enumerate(devs[:top]):
         r = d["r"]
-        w("| %d | 0x%x | %s | %.1f | %s | %s (%s) | %s %s %d/%d | %s |" % (
+        w("| %d | 0x%x | %s | %.1f | %s | %s (%s) | %s %s %d/%d | %s | %s |" % (
             i + 1, r["addr"], r["unit"], r["score"] * 100, d["c"], CH[d["c"]][2 if d["vote"] == "A" else 3], d["detail"],
-            d["level"], CH[d["c"]][2 if d["norm"][0] == "A" else 3], d["norm"][1], d["norm"][2], d["fix"]))
+            d["level"], CH[d["c"]][2 if d["norm"][0] == "A" else 3], d["norm"][1], d["norm"][2], d["fix"], d["tested"]))
     out = "\n".join(L) + "\n"
     if args.out:
         open(args.out, "w", encoding="utf-8").write(out)
     else:
         sys.stdout.write(out)
-    tsv = args.tsv or os.path.join(shared_root(), "notes", "style_deviations.tsv")
-    if not args.no_tsv:
+    tsv = args.tsv or (os.path.join(shared_root(), "notes", "style_deviations.tsv") if args.shared_tsv else None)
+    if tsv:
         with open(tsv, "w", encoding="utf-8") as f:
-            f.write("addr\tunit\tscore\tchoice\thas\tlevel\tnorm\tshare\tfix\n")
+            f.write("addr\tunit\tscore\tchoice\thas\tlevel\tnorm\tshare\tfix\ttested\n")
             for d in devs:
                 r = d["r"]
-                f.write("0x%x\t%s\t%.1f\t%s\t%s\t%s\t%s\t%d/%d\t%s\n" % (
+                f.write("0x%x\t%s\t%.1f\t%s\t%s\t%s\t%s\t%d/%d\t%s\t%s\n" % (
                     r["addr"], r["unit"], r["score"] * 100, d["c"], d["detail"], d["level"],
-                    CH[d["c"]][2 if d["norm"][0] == "A" else 3], d["norm"][1], d["norm"][2], d["fix"]))
-    sys.stderr.write("stylecensus: %d evidence, %d open, %d deviations; tsv %s\n" % (len(ev), len(op), len(devs), "-" if args.no_tsv else tsv))
+                    CH[d["c"]][2 if d["norm"][0] == "A" else 3], d["norm"][1], d["norm"][2], d["fix"], d["tested"]))
+    sys.stderr.write("stylecensus: %d evidence, %d open, %d deviations; tsv %s\n" % (len(ev), len(op), len(devs), tsv or "-"))
 
 
 def one(args):
@@ -882,7 +900,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out")
     ap.add_argument("--tsv")
-    ap.add_argument("--no-tsv", action="store_true")
+    ap.add_argument("--no-tsv", action="store_true", help="(default now; kept for old command lines)")
+    ap.add_argument("--shared-tsv", action="store_true", help="write notes/style_deviations.tsv in the SHARED checkout (what worklist --why reads)")
     ap.add_argument("--min-n", type=int, default=8)
     ap.add_argument("--min-share", type=float, default=0.85)
     ap.add_argument("--top", type=int, default=0)
