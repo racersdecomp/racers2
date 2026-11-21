@@ -347,7 +347,6 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 			int indexPos = 0;
 			int vertexBase = 0;
 			int vertexCount = 0;
-			char* current;
 			char** order;
 			int n;
 
@@ -361,15 +360,15 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 				do {
 					if (i < tileCount) {
-						current = *order;
+						cursor = *order;
 
-						if (TILE_LOD(current) < 0) {
-							mode = mode & ((signed char) (FIELD(char, current, 0x11e) << 7) >> 7);
+						if (TILE_LOD(cursor) < 0) {
+							mode = mode & ((signed char) (FIELD(char, cursor, 0x11e) << 7) >> 7);
 							goto next;
 						}
 
 						if (mode == -1) {
-							mode = (signed char) (FIELD(char, current, 0x11e) << 7) >> 7;
+							mode = (signed char) (FIELD(char, cursor, 0x11e) << 7) >> 7;
 						}
 
 						if (mode == 0 || count == 0x20 || vertexCount > maxVertices) {
@@ -532,10 +531,10 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 					mode = -1;
 
 				add:
-					batch[count] = current;
+					batch[count] = cursor;
 					count++;
-					vertexCount += ((sTerrainMip*) (current + TILE_LOD(current) * 0x20 + 0x90))->m_height *
-								   ((sTerrainMip*) (current + TILE_LOD(current) * 0x20 + 0x90))->m_width;
+					vertexCount += ((sTerrainMip*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90))->m_height *
+								   ((sTerrainMip*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90))->m_width;
 
 				next:
 					i++;
