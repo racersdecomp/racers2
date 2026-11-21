@@ -1085,9 +1085,7 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 			box->FUN_005054d0((float*) &axis, (float*) &corner);
 			float* A = (float*) box + axisIdx * 3 + 3;
 			sVec3 cr;
-			cr.m_z = axis.m_x * A[1] - axis.m_y * A[0];
-			cr.m_x = axis.m_y * A[2] - axis.m_z * A[1];
-			cr.m_y = axis.m_z * A[0] - axis.m_x * A[2];
+			cr.FUN_inline_Cross(axis, *(sVec3*) A);
 			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by
 			// one ulp at frame 1404 (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
 			float cornerDot = corner.FUN_inline_Dot(cr);

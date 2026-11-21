@@ -685,9 +685,7 @@ int cFxHosted::VTable0x04()
 			}
 			else {
 				if (m_unk0x1dc == 0) {
-					node->m_unk0x10.m_x = node->m_unk0x00.m_x + node->m_unk0x10.m_x;
-					node->m_unk0x10.m_y = node->m_unk0x00.m_y + node->m_unk0x10.m_y;
-					node->m_unk0x10.m_z = node->m_unk0x00.m_z + node->m_unk0x10.m_z;
+					node->m_unk0x10 += node->m_unk0x00;
 					node->m_unk0x00.m_y = node->m_unk0x00.m_y - 0.001f;
 				}
 				else {

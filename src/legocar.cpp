@@ -1128,9 +1128,8 @@ void cLegoCar::FUN_004438b0(sVec3* p_out)
 {
 	*p_out = m_wheels[2]->FUN_inline_Vec0xd4();
 	sVec3 v = m_wheels[3]->FUN_inline_Vec0xd4();
-	p_out->m_x = (v.m_x + p_out->m_x) * 0.5f;
-	p_out->m_y = (v.m_y + p_out->m_y) * 0.5f;
-	p_out->m_z = (v.m_z + p_out->m_z) * 0.5f;
+	*p_out += v;
+	*p_out *= 0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x443930

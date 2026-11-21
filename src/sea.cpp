@@ -98,23 +98,18 @@ void cSea::FUN_004a2f10()
 		m_unk0x1e4[1].m_rows = 9;
 	}
 
-	int columns = m_unk0x1e4[1].m_columns;
 	m_unk0x1e4[0].m_vertices = 9;
-	int vertices = columns * m_unk0x1e4[1].m_rows;
-	int rows = m_unk0x1e4[1].m_rows - 1;
-	int indices = (columns * 2 + 1) * rows;
-	m_unk0x1e4[1].m_indices = indices;
-	*(sVec2*) &m_unk0x1e4[0].m_stepX = sVec2(0.5f, 0.5f);
-	m_unk0x1e4[1].m_vertices = vertices;
-	float step = 1.0f / (float) (columns - 1);
-	m_unk0x220 = indices * 16;
+	m_unk0x1e4[1].m_vertices = m_unk0x1e4[1].m_columns * m_unk0x1e4[1].m_rows;
 	m_unk0x1e4[0].m_indices = 14;
+	m_unk0x1e4[1].m_indices = (m_unk0x1e4[1].m_columns * 2 + 1) * (m_unk0x1e4[1].m_rows - 1);
+	*(sVec2*) &m_unk0x1e4[0].m_stepX = sVec2(0.5f, 0.5f);
+	*(sVec2*) &m_unk0x1e4[1].m_stepX =
+		sVec2(1.0f / (float) (m_unk0x1e4[1].m_columns - 1), 1.0f / (float) (m_unk0x1e4[1].m_rows - 1));
 	m_unk0x214 = 0;
-	m_unk0x218 = vertices * 16;
+	m_unk0x218 = m_unk0x1e4[1].m_vertices * 16;
 	m_unk0x21c = 0;
+	m_unk0x220 = m_unk0x1e4[1].m_indices * 16;
 	m_unk0x224 = 0.015625f;
-	m_unk0x1e4[1].m_stepX = step;
-	m_unk0x1e4[1].m_stepY = 1.0f / (float) rows;
 	FUN_004fed90();
 
 	material.m_diffuse = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);

@@ -1068,7 +1068,8 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	}
 
 	mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));
-	mesh->FUN_inline_SetIndices(((cSplineRenderer*) g_unk0x549dfc)->S100(0, (unsigned short) mesh->FUN_inline_GetNumPrims() * 3));
+	int numIndices = (unsigned short) mesh->FUN_inline_GetNumPrims() * 3;
+	mesh->FUN_inline_SetIndices(((cSplineRenderer*) g_unk0x549dfc)->S100(0, numIndices));
 	if (FUN_inline_LockIndices(&FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0], (unsigned short) FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetNumPrims() * 3, 1) == 1) {
 		int total = segments * 8;
 		if (m_closed != 0) {

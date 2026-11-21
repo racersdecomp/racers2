@@ -83,8 +83,7 @@ cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc) : cUnk0x54(
 	m_unk0xa1 = 0;
 	m_unk0x9c = g_unk0x549bb4;
 	g_unk0x549bb4 = g_unk0x549bb4 + 1;
-	float mass = p_desc->m_unk0x28;
-	m_unk0x120 = mass;
+	m_unk0x120 = p_desc->m_unk0x28;
 	m_unk0x124 = 1.0f / m_unk0x120;
 	m_unk0x114 = *(sVec3*) &p_desc->m_unk0x2c;
 	m_unk0x114 *= m_unk0x124;

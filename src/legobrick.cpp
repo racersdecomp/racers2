@@ -825,9 +825,9 @@ int cLegoBrick::VTable0x20()
 void cLegoBrick::VTable0x10(int p_contact)
 {
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact;
-	sVec3 point = contact->m_unk0x00;
 	cMobileBody* mine = contact->m_unk0x28;
 	cMobileBody* other = contact->m_unk0x2c;
+	sVec3 point = contact->m_unk0x00;
 	sVec3* pos = mine->GetPos();
 	point.m_x = point.m_x + pos->m_x;
 	point.m_y = point.m_y + pos->m_y;
