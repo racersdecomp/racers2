@@ -22,11 +22,10 @@ struct sAsyncRead {
 	OVERLAPPED m_overlapped; // 0x1c
 };
 
+// (name chosen so its .bss bucket precedes g_twoPi's: rule D10, match-only)
 // GLOBAL: LEGORACERS2 0x6e4810
-sAsyncRead g_asyncReads[32];
+sAsyncRead g_asyncReadTable[32];
 
-// GLOBAL: LEGORACERS2 0x6e4e10
-int g_unk0x6e4e10;
 
 // GLOBAL: LEGORACERS2 0x6e4e14
 int g_unk0x6e4e14;
@@ -210,14 +209,14 @@ int FUN_004f25a0(HANDLE p_file, int p_unused, void* p_dest, DWORD p_size)
 	int i;
 	sAsyncRead* entry;
 	for (i = 0; i < 32; i++) {
-		if (!g_asyncReads[i].m_active) {
+		if (!g_asyncReadTable[i].m_active) {
 			goto found;
 		}
 	}
 	return -1;
 
 found:
-	entry = &g_asyncReads[i];
+	entry = &g_asyncReadTable[i];
 	entry->m_file = p_file;
 	entry->m_size = p_size;
 	entry->m_dest = (char*) p_dest;
@@ -240,7 +239,7 @@ int FUN_004f2610(int p_index, DWORD* p_size)
 		return 0;
 	}
 
-	sAsyncRead* entry = &g_asyncReads[p_index];
+	sAsyncRead* entry = &g_asyncReadTable[p_index];
 	if (entry->m_pending == 1) {
 		if (!GetOverlappedResult(entry->m_file, &entry->m_overlapped, &entry->m_done, TRUE)) {
 			entry->m_active = 0;
@@ -260,7 +259,7 @@ int FUN_004f2690()
 {
 	int count = 0;
 	for (int i = 0; i < 32; i++) {
-		if (g_asyncReads[i].m_active == 1) {
+		if (g_asyncReadTable[i].m_active == 1) {
 			count++;
 		}
 	}
@@ -273,7 +272,7 @@ int FUN_004f26b0(int* p_index)
 	int i;
 	sAsyncRead* entry;
 	for (i = *p_index; i < 32; i++) {
-		entry = &g_asyncReads[i];
+		entry = &g_asyncReadTable[i];
 		if (entry->m_active == 1) {
 			if (entry->m_pending != 1) {
 				goto found;
@@ -298,7 +297,7 @@ found:
 // FUNCTION: LEGORACERS2 0x4f2730
 sAsyncRead* FUN_004f2730(int p_index)
 {
-	return &g_asyncReads[p_index];
+	return &g_asyncReadTable[p_index];
 }
 
 // FUNCTION: LEGORACERS2 0x4f2740

@@ -145,7 +145,7 @@ struct sSplineColour {
 };
 
 extern sVec3Init g_unk0x6e4e20;
-extern sVec3Init g_unk0x6e4e58;
+extern sVec3Init g_unk0x6e4e58nx;
 
 // The spline points as the constructor allocates them: new[] of an inline default constructor (the orig's
 // null test + `xor eax, eax` arm and the `i <= count - 1` loop are the vector-new expansion).
@@ -153,7 +153,7 @@ struct sSplinePointNew : public sSplinePoint {
 	sSplinePointNew()
 	{
 		m_pos = g_unk0x6e4e20;
-		m_up = g_unk0x6e4e58;
+		m_up = g_unk0x6e4e58nx;
 		m_flags = 0;
 	}
 };
