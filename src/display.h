@@ -431,8 +431,7 @@ struct sTextureD3DFlags {
 	unsigned int m_cube : 1;    // bit 3: cube texture
 	unsigned int m_bit4 : 1;    // bit 4: system copy format differs (FUN_004d9050)
 	unsigned int m_bit5 : 1;    // bit 5
-	unsigned int m_format : 16; // bits 6-21: index into cDisplay::m_unk0x824 (bpp code)
-	unsigned int m_unk22 : 10;  // bits 22-31
+	unsigned int m_format : 16; // bits 6-21: index into cDisplay::m_unk0x824 (bpp code); bits 22-31 unused
 };
 
 // cTexture+0x90.
