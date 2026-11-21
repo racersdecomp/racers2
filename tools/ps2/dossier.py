@@ -179,6 +179,7 @@ def x86_stores(code, a, funcs=None):
     out = []
     pushes, sub = 0, None
     prologue = True
+    frame_ebp = False  # ebp is a frame pointer only after `mov ebp, esp`; otherwise an ordinary base register
     for ins in x86_insns(code, a):
         m, op = ins.mnemonic, ins.op_str
         if prologue:
@@ -189,6 +190,7 @@ def x86_stores(code, a, funcs=None):
                 sub = int(op.split(', ')[1], 0)
                 continue
             if m == 'mov' and op in ('ebp, esp',):
+                frame_ebp = True
                 continue
             prologue = False
         if m == 'call':
@@ -208,7 +210,7 @@ def x86_stores(code, a, funcs=None):
             if not mo:
                 continue
             e = mo.group(1).replace(' ', '')
-            if 'esp' in e or 'ebp' in e:
+            if 'esp' in e or ('ebp' in e and frame_ebp):
                 continue
             mm = re.match(r'^(e[a-z]{2})(?:\+e[a-z]{2}(?:\*\d)?)?([+-]0x[0-9a-f]+|[+-]\d+)?$', e)
             if mm:
@@ -304,7 +306,9 @@ def dossier(db, a, out=print, layout=True, all_stores=False):
     params = ps2_params(f['name'])
     words = (c.get('retn') or 0) // 4
     note = ''
-    if c.get('retn') is not None and len(params) != words:
+    if c.get('retn') == 0 and params:
+        note = '  (ret 0: caller cleans up - __cdecl / static / varargs; no count check)'
+    elif c.get('retn') and len(params) != words:
         dbl = sum(1 for p in params if p.strip() == 'double')
         if len(params) + dbl != words:
             note = '  <-- differs (PC ret %d = %d stack words; trust the PC ret, or the pair is wrong; __cdecl / '\
@@ -335,6 +339,7 @@ def dossier(db, a, out=print, layout=True, all_stores=False):
     out('   PS2 callees in order (%d):' % len(f.get('callees', [])))
     inl = []
     helper_hits = collections.Counter()
+    weak = {}
     ps2_paired = set(q['pc'] for t in f.get('callees', []) for q in db.ps2pc.get(t, []))
     pc_extra = [x for x in pccal if x not in ps2_paired]
 
@@ -376,9 +381,16 @@ def dossier(db, a, out=print, layout=True, all_stores=False):
     rest = [(x, n) for x, n in left.items() if n > 0]
     out('   PC callees with no PS2 call: %s' % (', '.join('%#x %s%s' % (x, (db.C.get(x, {}).get('name') or '')[:40],
                                                                      ' x%d' % n if n > 1 else '') for x, n in rest[:12]) or 'none'))
-    for h, n in helper_hits.items():
-        out('   HELPER BOUNDARY: the PC original calls %#x %s, which makes %d call(s) the PS2 makes directly here '
-            '(PS2 inlined a helper, or the PC split one out)' % (h, db.C.get(h, {}).get('name') or '', n))
+    for h, n in list(helper_hits.items()):
+        hc = db.C.get(h, {})
+        k = len(hc.get('callees', []))
+        strong = k and n * 2 >= k
+        if not strong:
+            weak[h] = helper_hits.pop(h)
+        out('   %s: the PC original calls %#x %s (size %d, %d call sites); %d PS2 calls made directly here land in its callees%s' % (
+            'HELPER BOUNDARY' if strong else 'weak helper link', h, hc.get('name') or '', hc.get('size', 0), k, n,
+            ' (PS2 inlined a helper, or the PC split one out)' if strong else
+            ' (under half of its calls: maybe a shared utility, not a split helper)'))
     # ---- store order
     def nm_ps2(t):
         g = db.P.get(t)
