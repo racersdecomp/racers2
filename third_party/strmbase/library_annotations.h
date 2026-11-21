@@ -46,10 +46,10 @@
 // CBaseRenderer::Pause
 
 // LIBRARY: LEGORACERS2 0x49c040
-// CCritSec::Lock (EnterCriticalSection)
+// CCritSec::~CCritSec
 
 // LIBRARY: LEGORACERS2 0x49c050
-// CAutoLock::~CAutoLock (LeaveCriticalSection)
+// CAutoLock::~CAutoLock
 
 // LIBRARY: LEGORACERS2 0x49c060
 // CBaseRenderer::Run
@@ -82,7 +82,7 @@
 // CBaseRenderer::GetSampleTimes
 
 // LIBRARY: LEGORACERS2 0x49c450
-// CBaseRenderer::ShouldDrawSampleNow (return S_FALSE)
+// CBaseRenderer::ShouldDrawSampleNow
 
 // LIBRARY: LEGORACERS2 0x49c460
 // CBaseRenderer::SignalTimerFired
@@ -171,8 +171,17 @@
 // LIBRARY: LEGORACERS2 0x49cff0
 // CRendererInputPin::CheckMediaType
 
+// LIBRARY: LEGORACERS2 0x49d010
+// CRendererInputPin::Active
+
+// LIBRARY: LEGORACERS2 0x49d020
+// CRendererInputPin::Inactive
+
 // LIBRARY: LEGORACERS2 0x49d030
 // CRendererInputPin::SetMediaType
+
+// LIBRARY: LEGORACERS2 0x49d060
+// CBasePin::QueryInternalConnections
 
 // LIBRARY: LEGORACERS2 0x49d070
 // CBaseVideoRenderer::CBaseVideoRenderer
@@ -185,6 +194,9 @@
 
 // LIBRARY: LEGORACERS2 0x49d160
 // CBaseVideoRenderer::ResetStreamingTimes
+
+// LIBRARY: LEGORACERS2 0x49d240
+// CBaseVideoRenderer::OnStartStreaming
 
 // LIBRARY: LEGORACERS2 0x49d250
 // CBaseVideoRenderer::OnStopStreaming
@@ -303,6 +315,9 @@
 // LIBRARY: LEGORACERS2 0x49e700
 // CBaseFilter::NotifyEvent
 
+// LIBRARY: LEGORACERS2 0x49e760
+// CBaseFilter::GetPinVersion
+
 // LIBRARY: LEGORACERS2 0x49e770
 // CBaseFilter::Register
 
@@ -322,7 +337,7 @@
 // CEnumPins::QueryInterface
 
 // LIBRARY: LEGORACERS2 0x49ea10
-// CEnumPins::AddRef (InterlockedIncrement)
+// CEnumPins::AddRef
 
 // LIBRARY: LEGORACERS2 0x49ea30
 // CEnumPins::Release
@@ -355,7 +370,7 @@
 // CEnumMediaTypes::QueryInterface
 
 // LIBRARY: LEGORACERS2 0x49edc0
-// CEnumMediaTypes::AddRef (InterlockedIncrement)
+// CEnumMediaTypes::AddRef
 
 // LIBRARY: LEGORACERS2 0x49ede0
 // CEnumMediaTypes::Release
@@ -431,6 +446,15 @@
 
 // LIBRARY: LEGORACERS2 0x49fb30
 // CBasePin::EnumMediaTypes
+
+// LIBRARY: LEGORACERS2 0x49fbc0
+// CBasePin::GetMediaType
+
+// LIBRARY: LEGORACERS2 0x49fbd0
+// CBasePin::GetMediaTypeVersion
+
+// LIBRARY: LEGORACERS2 0x49fbe0
+// CBasePin::Run
 
 // LIBRARY: LEGORACERS2 0x49fbf0
 // CBasePin::SetSink
@@ -542,3 +566,71 @@
 
 // LIBRARY: LEGORACERS2 0x4a0fe0
 // CPosPassThru::~CPosPassThru
+
+// GUID constants from the DX8 SDK GUID libraries (strmiids.lib, dxguid.lib), referenced by the base classes
+// and by game code (DirectPlay 8 in cNetwork). Linked prebuilt: their names come from our PDB (b222).
+// GLOBAL: LEGORACERS2 0x534b78
+extern "C" const GUID IID_IMediaEventSink;
+
+// GLOBAL: LEGORACERS2 0x534b88
+extern "C" const GUID IID_IQualityControl;
+
+// GLOBAL: LEGORACERS2 0x534b98
+extern "C" const GUID IID_IFilterMapper;
+
+// GLOBAL: LEGORACERS2 0x534bb8
+extern "C" const GUID IID_IAMovieSetup;
+
+// GLOBAL: LEGORACERS2 0x534bc8
+extern "C" const GUID IID_IMemInputPin;
+
+// GLOBAL: LEGORACERS2 0x534bd8
+extern "C" const GUID IID_IMemAllocator;
+
+// GLOBAL: LEGORACERS2 0x534be8
+extern "C" const GUID IID_IMediaSample2;
+
+// GLOBAL: LEGORACERS2 0x534c08
+extern "C" const GUID IID_IMediaFilter;
+
+// GLOBAL: LEGORACERS2 0x534c18
+extern "C" const GUID IID_IEnumMediaTypes;
+
+// GLOBAL: LEGORACERS2 0x534c28
+extern "C" const GUID IID_IEnumPins;
+
+// GLOBAL: LEGORACERS2 0x534c38
+extern "C" const GUID IID_IPin;
+
+// GLOBAL: LEGORACERS2 0x534c78
+extern "C" const GUID IID_IQualProp;
+
+// GLOBAL: LEGORACERS2 0x534c98
+extern "C" const GUID CLSID_MemoryAllocator;
+
+// GLOBAL: LEGORACERS2 0x534cd8
+extern "C" const GUID CLSID_FilterMapper;
+
+// GLOBAL: LEGORACERS2 0x538268
+extern "C" const GUID IID_IUnknown;
+
+// GLOBAL: LEGORACERS2 0x538278
+extern "C" const GUID IID_IPersist;
+
+// GLOBAL: LEGORACERS2 0x5382f8
+extern "C" const GUID CLSID_DP8SP_TCPIP;
+
+// GLOBAL: LEGORACERS2 0x538308
+extern "C" const GUID CLSID_DP8SP_SERIAL;
+
+// GLOBAL: LEGORACERS2 0x538318
+extern "C" const GUID CLSID_DP8SP_MODEM;
+
+// GLOBAL: LEGORACERS2 0x538328
+extern "C" const GUID CLSID_DP8SP_IPX;
+
+// GLOBAL: LEGORACERS2 0x538358
+extern "C" const GUID IID_IDirectPlay8Address;
+
+// GLOBAL: LEGORACERS2 0x538368
+extern "C" const GUID CLSID_DirectPlay8Address;
