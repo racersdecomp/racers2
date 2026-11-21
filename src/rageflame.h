@@ -173,7 +173,7 @@ class cRageFlame : public cUnk0x67a318Client {
 public:
 	cRageFlame();
 
-	void VTable0x00();        // 0x475ce0 init (not decompiled)
+	void Initialise();        // 0x475ce0 init (not decompiled)
 	int VTable0x04();         // update
 	void VTable0x08();        // queue for drawing
 	void VTable0x0c(int p_a); // draw

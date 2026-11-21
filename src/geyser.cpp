@@ -42,7 +42,7 @@ cGeyser::cGeyser() : m_maxAge(4.0f)
 }
 
 // FUNCTION: LEGORACERS2 0x4775a0
-void cGeyser::VTable0x00()
+void cGeyser::Initialise()
 {
 	int tex;
 	sUnk0x67a318Node** part = m_part;
@@ -317,7 +317,7 @@ void cUnk0x477fd0::FUN_00478030()
 	cGeyser** g = m_geyser;
 	m_count = 0;
 	for (int i = 0; i < 8; i++) {
-		g[i]->VTable0x00();
+		g[i]->Initialise();
 	}
 }
 

@@ -201,7 +201,7 @@ struct sSnowSpriteDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x46da20
-void cSnow::VTable0x00()
+void cSnow::Initialise()
 {
 	int i;
 	sSnowSpriteDesc desc;
@@ -603,7 +603,7 @@ void cWorldSnow::FUN_004a2f10()
 		for (i = 0; i < m_count; i++) {
 			cSnow* snow = new cSnow(&m_desc, list->FUN_004ab220(i));
 			m_snow[i] = snow;
-			snow->VTable0x00();
+			snow->Initialise();
 		}
 	}
 }

@@ -9,7 +9,7 @@
 // g_pi
 
 // FUNCTION: LEGORACERS2 0x476f30
-void cUnk0x477170::VTable0x00()
+void cUnk0x477170::Initialise()
 {
 	int i;
 	for (i = 0; i < 3; i++) {

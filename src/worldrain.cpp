@@ -215,7 +215,7 @@ inline void FUN_inline_RainAddLayer(sModelMeshLayers* p_layers, int p_id, int p_
 extern const float g_unk0x531560; // 1.3 (legobrick.cpp)
 
 // FUNCTION: LEGORACERS2 0x46b4d0
-void cRain::VTable0x00()
+void cRain::Initialise()
 {
 	int i;
 	cIndexBufferView* ib;
@@ -377,15 +377,17 @@ void cRain::VTable0x00()
 	m_flash->FUN_004b2e20(0);
 
 	// match-only name: the statics are laid out by the hash of their decorated names (matching_rules
-	// D10); this name puts the names right after the descriptions, as in the original, so that the
-	// loop's end address (the end of the descriptions) is the same symbol on both sides.
-	static sThunderNames s_namesTable;
-	static sThunderFiles s_files;
-	static sThunderDescs s_descs(s_namesTable, s_files);
+	// D10); these names put the names right after the descriptions, as in the original, so that the
+	// loop's end address (the end of the descriptions) is the same symbol on both sides. The key holds
+	// the function's name (Initialise@cRain), so renaming the function means re-choosing these
+	// (tools/staticorder.py names; b213).
+	static sThunderNames nameTable;
+	static sThunderFiles fileTable;
+	static sThunderDescs thunderDescs(nameTable, fileTable);
 
 	cSoundManager* sound = FUN_004af2f0(1);
-	sSoundDesc* descs = &s_descs.m_a;
-	sName24* names = &s_namesTable.m_a;
+	sSoundDesc* descs = &thunderDescs.m_a;
+	sName24* names = &nameTable.m_a;
 	for (i = 0; i < 3; i++) {
 		sound->VTable0x34(&descs[i], (cObject*) (void*) this, 0);
 		cSoundVoice* voice = sound->VTable0x44((cObject*) (void*) this, &names[i]);
@@ -901,7 +903,7 @@ void cWorldRain::FUN_004a2f10()
 		for (i = 0; i < m_count; i++) {
 			cRain* rain = new cRain(&m_desc, list->FUN_004ab220(i));
 			m_rain[i] = rain;
-			rain->VTable0x00();
+			rain->Initialise();
 		}
 	}
 }

@@ -46,7 +46,7 @@ inline sSmokeUv FUN_inline_Uv(float p_u, float p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x470110
-void cSmokeParticles::VTable0x00()
+void cSmokeParticles::Initialise()
 {
 	m_texture = ((cUnk0x549dfcEffectView*) g_unk0x549dfc)->FUN_004c0b70("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
 	m_count = 0;
