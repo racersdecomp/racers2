@@ -610,7 +610,8 @@ void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
 	desc.m_font = m_font;
 	desc.m_unk0x20 = 0;
 	desc.m_unk0x24 = 0;
-	desc.m_unk0x28 = g_unk0x532914;
+	float size = g_unk0x532914;
+	desc.m_unk0x28 = size;
 	desc.m_unk0x2c = 0.0f;
 	desc.m_unk0x30 = 0;
 

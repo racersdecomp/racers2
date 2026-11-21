@@ -207,10 +207,10 @@ void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_u
 	int* flag = &g_unk0x67a51c[stride];
 	sHullTriangle* tri = p_hull->m_mesh.m_tris;
 	sHullVertex* v00 = p_hull->m_mesh.m_verts;
-	p_hull->m_mesh.m_numTris = p_nx * p_nz * 2;
 	sHullVertex* v01 = v00 + 1;
 	sHullVertex* v11 = v01 + stride - 1;
 	sHullVertex* v10 = v11 - 1;
+	p_hull->m_mesh.m_numTris = p_nx * p_nz * 2;
 	int i;
 	int j;
 

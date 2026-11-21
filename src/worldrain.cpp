@@ -711,8 +711,8 @@ void cRain::VTable0x0c(int p_a)
 			d.m_z = drop->m_z - cpos.m_z;
 			if (d.m_y * d.m_y + (d.m_x * d.m_x + d.m_z * d.m_z) >= 2.25f) {
 				sVec3* v = (sVec3*) out;
-				out += stride;
 				*v = *drop;
+				out += stride;
 
 				v = (sVec3*) out;
 				v->m_x = side.m_x + drop->m_x;
@@ -731,23 +731,23 @@ void cRain::VTable0x0c(int p_a)
 
 					p.m_z = z - 0.015f;
 					v = (sVec3*) out;
-					out += stride;
 					*v = p;
+					out += stride;
 
 					q.m_x = x - 0.015f;
 					v = (sVec3*) out;
-					out += stride;
 					*v = q;
+					out += stride;
 
 					FUN_inline_RainAdd(p.m_z, 0.03f);
 					v = (sVec3*) out;
-					out += stride;
 					*v = p;
+					out += stride;
 
 					FUN_inline_RainAdd(q.m_x, 0.03f);
 					v = (sVec3*) out;
-					out += stride;
 					*v = q;
+					out += stride;
 				}
 				else {
 					out += stride * 4;

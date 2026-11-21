@@ -784,11 +784,13 @@ int cLegoCar::VTable0x18(float p_time)
 		s = (28.0f - speed) * 0.035714287f;
 	}
 	float oldSteer = m_unk0x190;
-	m_unk0x190 = (((s * 0.3f + 0.5f) * m_unk0x198) * (float) (int) input.m_steer) * 0.007874016f;
+	float oldSpeed = m_unk0x18c;
 	if ((FUN_inline_At<int>(m_unk0x1bc, 0xd8) & 1) == 1) {
 		m_unk0x190 = 0.0f;
 	}
-	float oldSpeed = m_unk0x18c;
+	else {
+		m_unk0x190 = (((s * 0.3f + 0.5f) * m_unk0x198) * (float) (int) input.m_steer) * 0.007874016f;
+	}
 	if ((m_unk0x1ac & 2) == 2) {
 		m_unk0x18c = 0.0f;
 	}
@@ -805,8 +807,8 @@ int cLegoCar::VTable0x18(float p_time)
 		float grip = m_unk0x1a4; // match-only: the original loads it before f12
 		float f12 = FUN_inline_At<float>(this, 0x218) + 1.0f;
 		if (f1 != 0.0f) {
-			m_unk0x214 |= 4;
 			f12 = (f1 + f1) + f12;
+			m_unk0x214 |= 4;
 		}
 		else {
 			m_unk0x214 &= 0xfffffffb;
