@@ -13,6 +13,7 @@ usage:
 
 Fingerprints (kinds), strongest first:
   XORCOPY  `xor a,b; and a,M; xor a,b` = field-to-field copy ((a^b)&M)^b
+  SIGN1    `and r,~b; xor r,b` (b one bit) = store of 1 into a SIGNED one-bit field `int x : 1` (rule K21)
   XORTEST  `xor a,b; test a,M` (M a run of 2+ bits) = field inequality between two words
   CONSTST  `and X,A; or X,B` with B's bits kept by A (A = ~(M & ~B)): constant store into a field wider than B
   BIT1ST   `and r,1; shl r,n` (n>0) feeding an `or`: a 1-bit field store from a computed value
@@ -42,7 +43,7 @@ for _f, _ns in (("eax", "eax ax al ah"), ("ebx", "ebx bx bl bh"), ("ecx", "ecx c
     for _n in _ns.split():
         R32[_n] = _f
 
-STRONG = ("XORCOPY", "XORTEST", "CONSTST", "BIT1ST", "SHLSAR", "SHLSHR", "FLDCMP")
+STRONG = ("SIGN1", "XORCOPY", "XORTEST", "CONSTST", "BIT1ST", "SHLSAR", "SHLSHR", "FLDCMP")
 ALLK = STRONG + ("INSERT", "BYTEOP")
 
 
@@ -196,8 +197,17 @@ class Scan:
                                     mk = key_of(i, 0) or (store_after(jj, {regof(i, 0)}) if regof(i, 0) else None)
                                     hits.append(("INSERT", mk, i.address))
                             break
-                    # BIT1ST
+                    # SIGN1 (rule K21): `and r,~b; xor r,b` = store into a signed one-bit field (int x : 1)
                     r = regof(i, 0)
+                    nb = ~A & full
+                    if r and is_run(nb) and is_run(nb)[1] == 1:
+                        for jj in range(j + 1, min(j + 3, len(ins))):
+                            i1 = ins[jj]
+                            if i1.mnemonic == "xor" and len(i1.operands) == 2 and regof(i1, 0) == r \
+                                    and imm(i1, 1) is not None and (imm(i1, 1) & 0xffffffff) & full == nb:
+                                hits.append(("SIGN1", src.get(r) or store_after(jj, {r}), i.address))
+                                break
+                    # BIT1ST
                     if A == 1 and r:
                         for jj in range(j + 1, min(j + 4, len(ins))):
                             i1 = ins[jj]
