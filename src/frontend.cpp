@@ -18,7 +18,12 @@
 #include "gameview.h"
 #include "app.h"
 
-extern int g_unk0x679fe0;
+class cUnk0x679f88;
+extern cUnk0x679f88 g_unk0x679f88;
+#ifndef G_UNK0x679FE0_DEFINED
+#define G_UNK0x679FE0_DEFINED
+#define g_unk0x679fe0 (*(int*) ((char*) &g_unk0x679f88 + 0x58)) // g_unk0x679f88.m_paused (stubs.h)
+#endif
 
 // Static initialisers of this unit. 0x41c000/10 is the 2 pi pair from maths.h; 0x41c020 - 0x41c060 are the
 // three pairs of gamestatics.h (noname, 1 / 0.5, 1 / 0.25); the rest follow in source order. Each
@@ -693,7 +698,8 @@ void cFrontEnd::FUN_0041d1e0(int p_flag)
 				}
 			}
 			size = max;
-			*(sVec2*) &m_unk0x1c8 = pos;
+			sVec2* tabMin = (sVec2*) &m_unk0x1c8; // PS2: sPoint MenuTabBoundMin
+			*tabMin = pos;
 			*(sVec2*) &m_unk0x1d0 = pos;
 			m_unk0x1d0 = max.m_x + m_unk0x1d0;
 			m_unk0x1d4 = max.m_y + m_unk0x1d4;
@@ -934,7 +940,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 			at.m_y = ext.m_y * 0.5f + y;
 			m_sprite->FUN_004b2e40((sVec2*) &at);
 			m_sprite->FUN_004b2f30((sVec2*) &ext);
-			*(sFeTex5*) &m_sprite->m_desc.m_texture = tex;
+			*(sFeTex5*) &m_sprite->m_desc.m_mat.m_texture = tex;
 			m_sprite->FUN_004b2e20(1);
 		} else {
 			if (ext.m_x > p_size[0]) {

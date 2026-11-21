@@ -1568,4 +1568,5 @@ def main():
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    import rule
+    rule.run_main(main, old_ids=True)

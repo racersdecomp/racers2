@@ -275,7 +275,7 @@ void cIconSet::FUN_00460900()
 	for (i = 0; i < m_count; i++) {
 		m_names[i] = 0;
 		m_sprites[i]->FUN_004b2e20(0);
-		g_renderer->FUN_004c0ee0(m_sprites[i]->m_desc.m_texture, 1);
+		g_renderer->FUN_004c0ee0(m_sprites[i]->m_desc.m_mat.m_texture, 1);
 		m_sprites[i]->FUN_004b2e00();
 		m_sprites[i] = 0;
 	}
@@ -458,7 +458,7 @@ void cScrollingMenu::FUN_00460cd0()
 	m_icons.FUN_00460690(g_unk0x5447f8, g_unk0x5448c4);
 
 	sOverlaySprite* background = m_icons.FUN_00460970("icon_background");
-	m_unk0x2304 = background->m_desc.m_texture;
+	m_unk0x2304 = background->m_desc.m_mat.m_texture;
 
 	sColor color(0xff, 0xff, 0xff, 0xff);
 	sMenuPairRaw pos;

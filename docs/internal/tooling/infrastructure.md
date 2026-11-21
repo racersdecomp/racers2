@@ -63,3 +63,15 @@ regressions.
   to the build directory makes the objects relocatable and cacheable.
 - **Line endings.** A generated file checked out with CRLF line endings looked stale to its
   generator, and triggered a full regeneration in every new worktree.
+
+## Exit-handler thunks count as exact matches (2026-11-21, user decision)
+
+The one-byte `ret` thunks that the original registers with the exit-handler list for statics with empty
+destructors are paired by `tools/staticpairs.py` and stay typed LABEL in reccmp, so the per-function
+regression gate (which reads reccmp.json only) is unaffected. Each paired thunk whose bytes equal ours is
+also written to `staticpairs_thunks.txt` (`hexaddr size`) next to the build's reccmp.json. `tools/ship.py`
+copies it to `notes/reccmp_thunks.txt`, and `progress_common.current_scores()` adds score 1.0 for every
+listed address that is a game function of the same size. Treemap, ship counts and headline numbers
+therefore count them as exact; an unpaired or differing thunk stays "nosource". History rows computed
+from old reccmp JSONs do not include them. Measured on the first build: 198 of 203 paired thunks are
+identical; exact game functions 4430 -> 4628 of 5506 (80.46% -> 84.05%).

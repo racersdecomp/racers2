@@ -6,7 +6,7 @@
 
 // Short object description: the flags and names at the start of sObjectDesc, 0x34 bytes. The
 // objects of this unit are built from a static one. (The same shape as pausemode.h's
-// sObjectDescHeader and overlay.h's sObjectDescHead.)
+// sObjectDescHeader and objectlist.h's sObjectDescHeader.)
 struct sModeObjectDesc {
 	sModeObjectDesc(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
 		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)

@@ -101,7 +101,7 @@ void cMouseCursor::FUN_00424130(sVec2* p_pos)
 void cMouseCursor::FUN_00424160(int p_pressed)
 {
 	if (m_enabled) {
-		*(sSpriteTexEntry*) &m_sprite->m_desc.m_texture = g_unk0x554488->m_entries[p_pressed ? 0x10c : 0x10d];
+		*(sSpriteTexEntry*) &m_sprite->m_desc.m_mat.m_texture = g_unk0x554488->m_entries[p_pressed ? 0x10c : 0x10d];
 	}
 }
 

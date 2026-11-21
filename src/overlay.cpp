@@ -25,7 +25,7 @@ extern const float g_unk0x535d04;
 
 
 // (A macro only so that reccmp's GLOBAL parser sees the variable name last on the line.)
-#define OVERLAY_MANAGER_DESC (sObjectDesc*) &sObjectDescHead(0xb, sName24("Global Overlay Manager"), sName24(g_unk0x553888))
+#define OVERLAY_MANAGER_DESC (sObjectDesc*) &sObjectDescHeader(0xb, sName24("Global Overlay Manager"), sName24(g_unk0x553888))
 
 // GLOBAL: LEGORACERS2 0x655228
 cOverlayManager g_overlayManager(OVERLAY_MANAGER_DESC);
@@ -136,7 +136,7 @@ void sOverlaySprite::FUN_004b2fd0(sVec2* p_min, sVec2* p_max)
 void sOverlaySprite::FUN_004b3000(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture)
 {
 	if (p_texture != -1) {
-		m_desc.m_texture = p_texture;
+		m_desc.m_mat.m_texture = p_texture;
 	}
 
 	m_desc.m_uv[0] = *p_uv0;
@@ -146,19 +146,19 @@ void sOverlaySprite::FUN_004b3000(const sVec2* p_uv0, const sVec2* p_uv1, int p_
 // FUNCTION: LEGORACERS2 0x4b3030
 void sOverlaySprite::FUN_004b3030(int p_texture)
 {
-	m_desc.m_texture = p_texture;
+	m_desc.m_mat.m_texture = p_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3040
 void sOverlaySprite::FUN_004b3040(const unsigned int* p_color)
 {
-	m_desc.m_color = *p_color;
+	m_desc.m_mat.m_color = *p_color;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3050
 void sOverlaySprite::FUN_004b3050(unsigned char p_alpha)
 {
-	((unsigned char*) &m_desc.m_color)[3] = p_alpha;
+	m_desc.m_mat.SetAlpha(p_alpha);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3060
@@ -388,7 +388,7 @@ void cOverlayManager::FUN_004b3540(int p_front)
 				continue;
 			}
 
-			state.m_stages[0].m_texture = sprite->m_desc.m_texture;
+			state.m_stages[0].m_texture = sprite->m_desc.m_mat.m_texture;
 
 			if (sprite->m_desc.m_mode != 2) {
 				FUN_inline_OverlayRenderer()->VTable0xf4(&sprite->m_desc, &state);
