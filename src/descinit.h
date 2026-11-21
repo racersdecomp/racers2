@@ -85,7 +85,7 @@ struct sDescMobileFlags {
 		m_rest = 0;
 	}
 
-	unsigned int m_bit0 : 1;
+	int m_bit0 : 1; // signed: storing 1 gives the original's `and al,0xfe; xor eax,1` (0x44e6b0)
 	unsigned int m_bit1 : 1;
 	unsigned int m_rest : 30;
 };
