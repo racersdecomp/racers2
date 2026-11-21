@@ -824,14 +824,12 @@ int cMenuSlider::FUN_0041abf0(float p_value, float* p_out)
 	float v = 0.0f;
 	int i = 0;
 	int best = 0;
-	float* out = p_out;
-	float& bestDist = *(float*) &p_out;
-	*out = 0.0f;
-	bestDist = 1000.0f;
+	*p_out = 0.0f;
+	float bestDist = 1000.0f;
 	do {
 		float dist = (float) fabs(v - p_value);
 		if (dist < bestDist) {
-			*out = v;
+			*p_out = v;
 			best = i;
 			bestDist = dist;
 		}
