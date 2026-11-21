@@ -1569,9 +1569,9 @@ void cDisplay::VTable0x01c(sColour4 p_colour)
 		f[i] = 0.0f;
 	}
 
-	float r = (float) p_colour.m_r * s_oneOver255;
-	float g = (float) p_colour.m_g * s_oneOver255;
 	float b = (float) p_colour.m_b * s_oneOver255;
+	float g = (float) p_colour.m_g * s_oneOver255;
+	float r = (float) p_colour.m_r * s_oneOver255;
 	material->Specular.a = 1.0f;
 	material->Diffuse.a = 1.0f;
 	material->Ambient.a = 1.0f;

@@ -734,7 +734,7 @@ void cMechAIObject::VTable0x60()
 
 	m_car->SetPos(&pos);
 	m_car->SetRot(&rot);
-	((cMobileBody*) m_car)->VTable0x4c();
+	m_car->FUN_inline_MobileBody()->VTable0x4c();
 	m_state = 1;
 	m_unk0x26c = 0;
 	m_input.SetBit0(0);

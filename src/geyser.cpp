@@ -96,7 +96,7 @@ int cGeyser::VTable0x04()
 	sVec3 up;
 	up.m_x = 0.0f;
 	up.m_z = 0.0f;
-	up.m_y = m_strength * m_ramp;
+	up.m_y = m_ramp * m_strength;
 	int spawned = 0;
 
 	if (*part == 0) {
@@ -118,7 +118,8 @@ int cGeyser::VTable0x04()
 	case 2:
 		m_timer = m_timer - g_unk0x5790d4;
 		if (rnd > 0x78) {
-			m_ramp = m_ramp > gust ? gust : m_ramp;
+			float ramp = m_ramp;
+			m_ramp = ramp > gust ? gust : m_ramp;
 		}
 		if (m_timer <= 0.0f) {
 			m_timer = 30.0f;
@@ -191,7 +192,8 @@ int cGeyser::VTable0x04()
 					if (p->m_life <= 1.0f) {
 						p->m_life = p->m_life + 0.05f;
 					}
-					p->m_vel[0] = p->m_sideX * p->m_life;
+					float side = p->m_sideX;
+					p->m_vel[0] = side * p->m_life;
 					p->m_vel[2] = p->m_sideZ * p->m_life;
 				}
 				p->m_vel[1] = p->m_vel[1] - 0.0165f;
