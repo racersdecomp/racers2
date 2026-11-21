@@ -61,13 +61,18 @@ import os
 import struct
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# LR2_SHARED (tools/env.sh) = the main checkout that holds the local-only exe, toolchains and notes, so the tool
+# also runs from a worktree.  LR2_LIBMATCH_VC picks the toolchain directory whose LIBCMT is compared: the exe's
+# rich header says its CRT objects are compiler build 8047 = tools/msvc600-sp5 (tools/msvc600 is build 8168, which
+# is what made the heap functions "near"; notes/library_versions.md).
+ROOT = os.environ.get('LR2_SHARED') or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EXE = os.path.join(ROOT, 'iso', 'install', 'LEGO Racers 2.exe')
 GHIDRA_FUNCS = os.path.join(ROOT, 'ghidra_out', 'functions.csv')
 BASE = 0x400000
 
 DX = os.path.join(ROOT, 'tools', 'dx8sdk', 'lib')
-VC = os.path.join(ROOT, 'tools', 'msvc600', 'VC98', 'Lib')
+_vc = os.environ.get('LR2_LIBMATCH_VC') or ('msvc600-sp5' if os.path.isdir(os.path.join(ROOT, 'tools', 'msvc600-sp5')) else 'msvc600')
+VC = os.path.join(ROOT, 'tools', _vc, 'VC98', 'Lib')
 LIBRARIES = [
 	os.path.join(DX, 'd3dx8.lib'),
 	os.path.join(DX, 'dxguid.lib'),
@@ -76,6 +81,9 @@ LIBRARIES = [
 	os.path.join(DX, 'dxerr8.lib'),
 	os.path.join(VC, 'LIBCMT.LIB'),
 ]
+# LR2_LIBMATCH_ONLY="a.lib;b.lib": compare just these archives (e.g. a library rebuilt with another compiler build).
+if os.environ.get('LR2_LIBMATCH_ONLY'):
+	LIBRARIES = [p for p in os.environ['LR2_LIBMATCH_ONLY'].split(';') if p]
 
 IMAGE_SCN_CNT_CODE = 0x20
 IMAGE_SCN_LNK_COMDAT = 0x1000

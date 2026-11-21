@@ -37,11 +37,21 @@ inline void FUN_inline_ScaleCalled(sVec3& p_v, float p_s)
 }
 #pragma inline_depth()
 
+// The flags word of a contact (m_unk0x4a) as bit fields: bit 0 the side (see hullgeom.cpp), bit 1
+// "a triangle feature", bits 2.. the triangle's index in g_unk0x6ff018. Written through a cast like
+// sContactSide: the original keeps the flag update behind the record's earlier stores (0x50ba00).
+struct sContactTri {
+	unsigned short m_side : 1;
+	unsigned short m_tri : 1;
+	unsigned short m_index : 14;
+};
+
 // Marks the record as a feature of the triangle (the shape of all the places that do it).
 inline void FUN_inline_SetTriangle(sContact* p_rec, sHullTriangle* p_tri)
 {
-	p_rec->m_unk0x4a |= 2;
-	p_rec->m_unk0x4a = (unsigned short) ((p_tri - g_unk0x6ff018) * 4) | (p_rec->m_unk0x4a & 3);
+	sContactTri* f = (sContactTri*) &p_rec->m_unk0x4a;
+	f->m_tri = 1;
+	f->m_index = p_tri - g_unk0x6ff018;
 }
 
 // The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
@@ -503,7 +513,9 @@ int sHullTriangle::FUN_0050bfd0(const sVec3& p_origin, const sVec3& p_dir, sCont
 						p_out.m_unk0x24 = t;
 						p_out.m_unk0x0c = m_normal;
 						p_out.m_unk0x00 = h;
-						FUN_inline_SetTriangle(&p_out, this);
+						// the ray hit sets the flags word directly (its update is not held behind the stores above)
+						p_out.m_unk0x4a |= 2;
+						p_out.m_unk0x4a = (unsigned short) ((this - g_unk0x6ff018) * 4) | (p_out.m_unk0x4a & 3);
 						p_out.m_unk0x18 = m_normal;
 						return 1;
 					}
