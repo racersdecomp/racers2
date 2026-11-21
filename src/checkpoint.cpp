@@ -18,14 +18,16 @@ static const float c_twoPi = c_pi * 2.0f;
 // 0x4bccb0/0x4bccc0 build the factories. 0x4bcd80 is the compiler-generated cUnk0x54 adjustor
 // thunk for the deleting destructor (sub ecx, 0x58; jmp 0x4391c0).
 
-// GLOBAL: LEGORACERS2 0x67a028
-cCheckPointSupervisorFactory g_checkPointSupervisorFactory = cCheckPointSupervisorFactory("cCheckPointSupervisor");
+// Defined further down, where the original has its initialiser 0x4bcc20: its name string follows the
+// strings of the functions before it (D14).
+extern cCheckPointSupervisorFactory g_checkPointSupervisorFactory;
 
 // GLOBAL: LEGORACERS2 0x54a3dc
 cObjectFactory* g_unk0x54a3dc = &g_checkPointSupervisorFactory;
 
-// GLOBAL: LEGORACERS2 0x67a008
-cCheckPointFactory g_checkPointFactory = cCheckPointFactory("cCheckPoint");
+// Defined further down, where the original has its initialiser 0x4bccc0: its name string follows the
+// strings of the functions before it (D14).
+extern cCheckPointFactory g_checkPointFactory;
 
 // GLOBAL: LEGORACERS2 0x54a3e0
 cObjectFactory* g_unk0x54a3e0 = &g_checkPointFactory;
@@ -675,6 +677,9 @@ void sRacerProgress::FUN_004bcba0(int p_laps, int p_loop)
 	}
 }
 
+// GLOBAL: LEGORACERS2 0x67a028
+cCheckPointSupervisorFactory g_checkPointSupervisorFactory = cCheckPointSupervisorFactory("cCheckPointSupervisor");
+
 // FUNCTION: LEGORACERS2 0x4bcc40
 cObject* cCheckPointSupervisorFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
@@ -692,6 +697,9 @@ int cCheckPointSupervisorFactory::VTable0x0c(void* p_buffer, int* p_size, int p_
 
 	return 0;
 }
+
+// GLOBAL: LEGORACERS2 0x67a008
+cCheckPointFactory g_checkPointFactory = cCheckPointFactory("cCheckPoint");
 
 // FUNCTION: LEGORACERS2 0x4bcce0
 cObject* cCheckPointFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

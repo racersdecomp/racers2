@@ -28,8 +28,9 @@ float g_stomperHalfInv = 1.0f / g_stomperHalf;
 // GLOBAL: LEGORACERS2 0x577980
 float g_stomperQuarterInv = 1.0f / g_stomperQuarter;
 
-// GLOBAL: LEGORACERS2 0x5773d8
-cLegoStomperMechFactory g_legoStomperMechFactory = cLegoStomperMechFactory("cLegoStomperMech");
+// Defined further down, where the original has its initialiser 0x4933d0: its name string follows the
+// strings of the functions before it (D14).
+extern cLegoStomperMechFactory g_legoStomperMechFactory;
 
 // GLOBAL: LEGORACERS2 0x5490ec
 cObjectFactory* g_unk0x5490ec = &g_legoStomperMechFactory;
@@ -263,6 +264,9 @@ int cLegoStomperMech::VTable0x18(float p_time)
 
 	return result;
 }
+
+// GLOBAL: LEGORACERS2 0x5773d8
+cLegoStomperMechFactory g_legoStomperMechFactory = cLegoStomperMechFactory("cLegoStomperMech");
 
 // FUNCTION: LEGORACERS2 0x4933f0
 cObject* cLegoStomperMechFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
