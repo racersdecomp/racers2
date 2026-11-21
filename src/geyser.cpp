@@ -254,7 +254,8 @@ void cGeyser::FUN_00477e70(const sVec3* p_pos, sGeyserColor p_color, float p_str
 		node->m_ramp = 0.0f;
 		node->m_unk0x48 = 2;
 		node->m_unk0x34 = 5.0f;
-		node->m_baseColor = m_color;
+		sGeyserColor color = m_color;
+		node->m_baseColor = color;
 	}
 }
 
