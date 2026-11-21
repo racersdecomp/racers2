@@ -1829,8 +1829,8 @@ void cLegoCar::FUN_00444db0()
 				b = 0.6f;
 			}
 			m_voices[2]->VTable0x1c((c - 3.0f) * 0.0009765625f + 0.8f);
-			c = b + 0.4f;
-			m_voices[2]->VTable0x18(c, c);
+			float volume = b + 0.4f;
+			m_voices[2]->VTable0x18(volume, volume);
 			m_voices[2]->VTable0x34();
 		}
 		else {
