@@ -470,15 +470,17 @@ void cSea::FUN_004fed90()
 			m_unk0x228 = m_unk0x248->m_scaleY;
 
 			// The tiles (in steps of two) that have a corner below the top of the waves.
-			for (int ty = 0; ty < m_unk0x248->m_tilesY; ty += 2) {
-				for (int tx = 0; tx < m_unk0x248->m_tilesX; tx += 2) {
+			int i;
+			int j;
+			for (j = 0; j < m_unk0x248->m_tilesY; j += 2) {
+				for (i = 0; i < m_unk0x248->m_tilesX; i += 2) {
 					int found = 0;
 					for (int dy = 0; dy < 2; dy++) {
 						for (int dx = 0; dx < 2; dx++) {
-							tile = m_unk0x248->FUN_004ca850(dx + tx, dy + ty);
+							tile = m_unk0x248->FUN_004ca850(dx + i, dy + j);
 							for (int k = 0; k < 8; k++) {
 								if (tile->m_corner[k].m_pos.m_y < top) {
-									list[m_unk0x1cc] = ty << 16 | tx;
+									list[m_unk0x1cc] = j << 16 | i;
 									m_unk0x1cc++;
 									found = 1;
 									break;
@@ -503,34 +505,33 @@ void cSea::FUN_004fed90()
 			m_unk0x1c8 += m_unk0x1d4 + m_unk0x1d0 + m_unk0x1cc;
 			sSeaCell* cells = new sSeaCell[m_unk0x1c8];
 			m_unk0x1b4 = cells;
-			int i = 0;
+			j = 0;
 			sSeaVec2 size;
 			size = sSeaVec2(tile->m_corner[6].m_pos.m_x, tile->m_corner[6].m_pos.m_z);
 			size -= sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			size.m_x = size.m_x + size.m_x;
 			size.m_z = size.m_z + size.m_z;
-			for (; i < m_unk0x1cc; i++) {
-				unsigned int entry = list[i];
+			for (; j < m_unk0x1cc; j++) {
+				unsigned int entry = list[j];
 				int tx = entry & 0xffff;
 				int ty = (int) entry >> 16;
 				tile = m_unk0x248->FUN_004ca850(tx, ty);
 				cells->m_pos = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 				cells->m_size = size;
-				int k;
-				for (k = 0; k < 4; k++) {
-					if (low - m_unk0x248->FUN_004ca850((k & 1) + tx, (k >> 1) + ty)->m_corner[1].m_pos.m_y <
+				for (i = 0; i < 4; i++) {
+					if (low - m_unk0x248->FUN_004ca850((i & 1) + tx, (i >> 1) + ty)->m_corner[1].m_pos.m_y <
 						m_unk0x234) {
 						break;
 					}
 				}
 
-				cells->m_flags = k < 4 && m_unk0x24c == 1 ? 0x10 : 0;
+				cells->m_flags = i < 4 && m_unk0x24c == 1 ? 0x10 : 0;
 
 				if (shell != 0) {
 					float highest = -2.1474836e+09f;
 					static sSeaCorners s_corners;
-					for (k = 0; k < 4; k++) {
-						shell->FUN_004d5c30((k & 1) + tx, (k >> 1) + ty, (float*) s_corners.m_points);
+					for (i = 0; i < 4; i++) {
+						shell->FUN_004d5c30((i & 1) + tx, (i >> 1) + ty, (float*) s_corners.m_points);
 						for (int e = 0; e < 8; e++) {
 							if (highest < s_corners.m_points[e].m_y) {
 								highest = s_corners.m_points[e].m_y;
@@ -550,56 +551,57 @@ void cSea::FUN_004fed90()
 			}
 
 			cMemManager::GetInstance()->Free(list);
-			int countX = m_unk0x248->m_tilesX >> 1;
-			int countY = m_unk0x248->m_tilesY >> 1;
+			tilesX = m_unk0x248->m_tilesX >> 1;
+			tilesY = m_unk0x248->m_tilesY >> 1;
 
 			// The rim of the terrain: two rows / columns of cells outside each side.
 			tile = m_unk0x248->FUN_004ca850(0, 0);
-			sSeaVec2 start;
-			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
-			sSeaVec2 pos;
-			pos.m_z = start.m_z - size.m_z;
+			sSeaVec2 pos(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
+			sSeaVec2 start = pos;
+			pos.m_z -= size.m_z;
 			for (int row = 0; row < 2; row++) {
 				pos.m_x = start.m_x;
-				for (i = 0; i < countX; i++) {
-					cells->m_tileX = -1;
+				for (i = 0; i < tilesX; i++) {
 					cells->m_pos = pos;
+					pos.m_x += size.m_x;
 					cells->m_size = size;
+					cells->m_tileX = -1;
 					cells->m_type = 1;
 					cells->m_flags = 3;
-					pos.m_x += size.m_x;
 					cells++;
 				}
 
 				pos.m_z -= size.m_z;
 			}
 
-			tile = m_unk0x248->FUN_004ca850(0, countY * 2 - 2);
+			tile = m_unk0x248->FUN_004ca850(0, tilesY * 2 - 2);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
-			pos.m_z = start.m_z + size.m_z;
+			start.m_z += size.m_z;
+			pos.m_z = start.m_z;
 			for (int row = 0; row < 2; row++) {
 				pos.m_x = start.m_x;
-				for (i = 0; i < countX; i++) {
-					cells->m_tileX = -1;
+				for (i = 0; i < tilesX; i++) {
 					cells->m_pos = pos;
+					pos.m_x += size.m_x;
 					cells->m_size = size;
+					cells->m_tileX = -1;
 					cells->m_type = 1;
 					cells->m_flags = 0xc;
-					pos.m_x += size.m_x;
 					cells++;
 				}
 
 				pos.m_z += size.m_z;
 			}
 
-			countY += 4;
+			tilesY += 4;
 			tile = m_unk0x248->FUN_004ca850(0, 0);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
-			pos.m_x = start.m_x - size.m_x;
+			start.m_x -= size.m_x;
 			start.m_z = start.m_z - size.m_z - size.m_z;
+			pos.m_x = start.m_x;
 			for (int column = 0; column < 2; column++) {
 				pos.m_z = start.m_z;
-				for (i = 0; i < countY; i++) {
+				for (i = 0; i < tilesY; i++) {
 					cells->m_pos = pos;
 					pos.m_z += size.m_z;
 					cells->m_size = size;
@@ -612,13 +614,14 @@ void cSea::FUN_004fed90()
 				pos.m_x -= size.m_x;
 			}
 
-			tile = m_unk0x248->FUN_004ca850(countX * 2 - 2, 0);
+			tile = m_unk0x248->FUN_004ca850(tilesX * 2 - 2, 0);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
-			pos.m_x = start.m_x + size.m_x;
+			start.m_x += size.m_x;
 			start.m_z = start.m_z - size.m_z - size.m_z;
+			pos.m_x = start.m_x;
 			for (int column = 0; column < 2; column++) {
 				pos.m_z = start.m_z;
-				for (i = 0; i < countY; i++) {
+				for (i = 0; i < tilesY; i++) {
 					cells->m_pos = pos;
 					pos.m_z += size.m_z;
 					cells->m_size = size;
@@ -632,7 +635,7 @@ void cSea::FUN_004fed90()
 			}
 
 			// The skirt: a border of m_desc.m_border around the rim that fades out.
-			countX += 4;
+			tilesX += 4;
 			tile = m_unk0x248->FUN_004ca850(0, 0);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			float twoWidth = size.m_x + size.m_x;
@@ -641,7 +644,7 @@ void cSea::FUN_004fed90()
 			start.m_z = start.m_z - twoDepth - m_desc.m_border;
 			sSeaVec2 corner0 = start;
 			corner0.m_x = start.m_x - m_desc.m_border;
-			for (i = 0; i < countX; i++) {
+			for (i = 0; i < tilesX; i++) {
 				cells->m_pos = start;
 				cells->m_size = sSeaVec2(size.m_x, m_desc.m_border);
 				cells->m_tileX = -1;
@@ -662,7 +665,7 @@ void cSea::FUN_004fed90()
 			start.m_z = size.m_z * 3.0f + start.m_z;
 			sSeaVec2 corner2 = start;
 			corner2.m_x = start.m_x - m_desc.m_border;
-			for (i = 0; i < countX; i++) {
+			for (i = 0; i < tilesX; i++) {
 				cells->m_pos = start;
 				cells->m_size = sSeaVec2(size.m_x, m_desc.m_border);
 				cells->m_tileX = -1;
@@ -681,7 +684,7 @@ void cSea::FUN_004fed90()
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			start.m_x = start.m_x - twoWidth - m_desc.m_border;
 			start.m_z = start.m_z - twoDepth;
-			for (i = 0; i < countY; i++) {
+			for (i = 0; i < tilesY; i++) {
 				cells->m_pos = start;
 				cells->m_size = sSeaVec2(m_desc.m_border, size.m_z);
 				cells->m_tileX = -1;
@@ -699,7 +702,7 @@ void cSea::FUN_004fed90()
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			start.m_x = size.m_x * 3.0f + start.m_x;
 			start.m_z = start.m_z - twoDepth;
-			for (i = 0; i < countY; i++) {
+			for (i = 0; i < tilesY; i++) {
 				cells->m_pos = start;
 				cells->m_size = sSeaVec2(m_desc.m_border, size.m_z);
 				cells->m_tileX = -1;
