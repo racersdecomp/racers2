@@ -117,8 +117,9 @@ void cMenuItem::FUN_00419780(const sVec2* p_pos, float p_width, int p_layer, flo
 	sVec2 size;
 	size.m_x = scaleX * c_bracketScaleX;
 	size.m_y = scaleY * c_bracketScaleY;
-	// The constructor stops after the first clip corner: the original's stores of the second corner, the
-	// mode and the rectangle follow the size in statement order (notes/vc6_il_order.md, lever L1).
+	// match-only: the description constructor stops after the first clip corner (the sibling descriptions
+	// set both corners and the rectangle); the original's stores of the second corner, the mode and the
+	// rectangle follow the size in statement order (notes/vc6_il_order.md, lever L1).
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_mode = 1;
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
