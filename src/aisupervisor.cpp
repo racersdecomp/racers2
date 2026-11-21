@@ -524,7 +524,6 @@ void cAIReplay::FUN_0044a5f0(sAIReplayTarget* p_object)
 			m_unk0x46514 = *position;
 			m_unk0x46520.FUN_004a5440(*(sPackedQuat*) ((char*) this + (count + 2) * 16));
 			m_unk0x0c = m_unk0x0c + 1;
-			m_unk0x08 = m_unk0x08 + 1;
 		}
 		else {
 			sQuat current;
@@ -535,8 +534,8 @@ void cAIReplay::FUN_0044a5f0(sAIReplayTarget* p_object)
 			m_unk0x46514.FUN_004a4ce0(m_unk0x14[m_unk0x0c].m_pos, m_unk0x14[m_unk0x0c - 1].m_pos, t);
 			m_unk0x46520.FUN_004a5780(current, previous, t);
 			p_object->m_unk0x70 = 0.75f;
-			m_unk0x08 = m_unk0x08 + 1;
 		}
+		m_unk0x08 = m_unk0x08 + 1;
 	}
 }
 
