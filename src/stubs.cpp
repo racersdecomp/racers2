@@ -121,15 +121,6 @@ cTypeId::cTypeId(int p_category)
 	m_id = p_category << 8;
 }
 
-// STUB: LEGORACERS2 0x4a0de0
-CMediaPosition::CMediaPosition(const TCHAR* name, LPUNKNOWN pUnk) : CUnknown(name, pUnk) {}
-
-// STUB: LEGORACERS2 0x4a0f60
-CPosPassThru::CPosPassThru(const TCHAR* pName, LPUNKNOWN pUnk, HRESULT* phr, IPin* pPin)
-	: CMediaPosition(pName, pUnk), m_pPin(pPin)
-{
-}
-
 int cLR2App::VTable0x7c()
 {
 	return 1;

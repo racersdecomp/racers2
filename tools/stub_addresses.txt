@@ -7,14 +7,8 @@
 # Functions named FUN_xxxxxxxx are annotated automatically and need no entry. Data is only
 # annotated when listed here - never list addresses inside the cGameManager object
 # (0x5543f8-0x55dfd8) or the shared float constants (tools/shared_constants.txt).
-CBaseDispatch::~CBaseDispatch() 0x4a0c50  # ctlutil.cpp
 CBaseObject::CBaseObject(const char*) -  # DirectShow base classes (strmbase) called by ctlutil.cpp / wxlist.cpp / mtype.cpp. combase.cpp
 CBaseObject::~CBaseObject() 0x4a03f0
-CMediaPosition::GetIDsOfNames(const _GUID&, unsigned short**, unsigned int, unsigned long, long*) 0x4a0eb0
-CMediaPosition::GetTypeInfo(unsigned int, unsigned long, ITypeInfo**) 0x4a0e80
-CMediaPosition::GetTypeInfoCount(unsigned int*) 0x4a0e60
-CMediaPosition::Invoke(long, const _GUID&, unsigned long, unsigned short, tagDISPPARAMS*, tagVARIANT*, tagEXCEPINFO*, unsigned int*) 0x4a0ee0
-CMediaPosition::NonDelegatingQueryInterface(const _GUID&, void**) 0x4a0e10
 cAnimTrack::cAnimTrack(int) 0x4f6840
 cAnimTrack::~cAnimTrack() 0x4f68a0
 cBonusMars::VTable0x60() -  # Slot 0x60 of cBonusMars is cBonusXalax::VTable0x60 (0x4983b0) in the original.

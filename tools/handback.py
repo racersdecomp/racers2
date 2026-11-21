@@ -148,18 +148,23 @@ def inventory_rows(worker_text):
 
 
 def proposals(worker_text):
+    """Entries of the '## Proposed rules' section, each a list of lines.
+
+    Bullet form (current): a rule is a top-level '- ' / '* ' item plus every following line up to the next top-level
+    item (indented continuation lines, nested sub-bullets, blank lines inside it, a wrapped line that was not indented).
+    Legacy form (no top-level bullets at all): a rule is a non-indented line plus its indented continuation lines.
+    Parenthetical notes '(...)' at top level and text before the first rule are not rules."""
     sec = section(worker_text, r'## Proposed rules')
     if not sec:
         return []
+    bullet = any(re.match(r'[-*]\s+\S', ln) for ln in sec)
     ents = []
     for ln in sec:
-        if not ln.strip():
-            if ents:
-                ents[-1].append(ln)
-            continue
-        if ln[0] not in ' \t':
-            if ln.startswith('('):  # parenthetical note, not an entry
-                continue
+        if bullet:
+            starts = re.match(r'[-*]\s+\S', ln) is not None
+        else:
+            starts = bool(ln.strip()) and ln[0] not in ' 	' and not ln.startswith('(')
+        if starts:
             ents.append([ln])
         elif ents:
             ents[-1].append(ln)
@@ -167,8 +172,16 @@ def proposals(worker_text):
     for e in ents:
         while e and not e[-1].strip():
             e.pop()
+        if bullet:
+            e = [re.sub(r'^[-*]\s+', '', e[0], count=1)] + [('  ' + x.lstrip()) if x.strip() and x[0] not in ' 	' else x
+                                                          for x in e[1:]]
         out.append(e)
     return out
+
+
+def bullet_form(worker_text):
+    sec = section(worker_text, r'## Proposed rules') or []
+    return any(re.match(r'[-*]\s+\S', ln) for ln in sec)
 
 
 def family_of(text):
@@ -245,7 +258,8 @@ def cmd_rules(ctx, a):
         nxt[m.group(1)] += 1
     for rid, k in zip(ids, pick):
         e = props[k - 1]
-        first = re.sub(r'^\S+\s*', '', e[0], count=1)       # drop the provisional label
+        # legacy entries start with a provisional label token (Q-new-1, XE); bullet entries were stripped of '- ' already
+        first = e[0] if bullet_form(wt) else re.sub(r'^\S+\s*', '', e[0], count=1)
         first = re.sub(r'^\(\s*', '(', first)
         body = [('- %s %s' if first.startswith('(') else '- %s (' + a.tag + ') %s') % (rid, first)] + e[1:]
         fam = re.match(r'[A-Z]+', rid).group(0)
@@ -355,6 +369,21 @@ def selftest():
         assert h.startswith('﻿') and 'Next free tag: b191 (MATCHER POOL = 3; matchers: b1 x, b190 try it;' in h and h.count('Next free tag') == 1, h
         assert 'Pool: b1 b190. Next free tag b191.' in r('queue.md')
         assert 'free matcher slots: 1' in run('pool')
+        # bullet-form proposals: multi-line rules, nested sub-bullets, a wrapped unindented line, two rules that start alike
+        w('workers/t2.md', '# t2\n## Proposed rules\n(note: not a rule)\n'
+          '- When a library stalls below exact, try the other back end\n  first (continuation one)\n  - nested point\n\n  second paragraph\n'
+          '- When a library stalls below exact, name it from the vtable\nwrapped without indent\n'
+          '- Short one\n\n## Other\nx\n')
+        pr = proposals(open(os.path.join(n, 'workers/t2.md'), encoding='utf-8').read())
+        assert len(pr) == 3, pr
+        assert len(pr[0]) == 5 and pr[0][1] == '  first (continuation one)' and pr[0][2] == '  - nested point', pr[0]
+        assert pr[1] == ['When a library stalls below exact, name it from the vtable', '  wrapped without indent'], pr[1]
+        assert pr[2] == ['Short one'], pr[2]
+        run('rules', 't2', '--accept', 'K2,K3', '--entries', '1,2')
+        rules = r('matching_rules.md')
+        assert '- K2 (t2) When a library stalls below exact, try the other back end\n  first (continuation one)\n' in rules, rules
+        assert '- K3 (t2) When a library stalls below exact, name it from the vtable\n  wrapped without indent' in rules, rules
+        assert rules.count('(t2) When a library stalls') == 2
         print('selftest OK')
     finally:
         shutil.rmtree(d, ignore_errors=True)

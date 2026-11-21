@@ -61,6 +61,15 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   if(NOT rc EQUAL 0)
     message(FATAL_ERROR "tools/sdkpatch.py failed on ${strm}/amfilter.cpp")
   endif()
+  # ctlutil.cpp: src/ctlutil.cpp reproduces the unit from CPosPassThru::NonDelegatingQueryInterface (0x4a1050) on; the
+  # part before it (CBaseDispatch, CMediaPosition, the CPosPassThru constructor) is the SDK file cut at that point.
+  # It is built with /Gy so that CMediaControl / CMediaEvent, which are not in the game, drop out at /OPT:REF.
+  set(ctlutil_head "${bin_dir}/strmbase_edited/ctlutil_head.cpp")
+  execute_process(COMMAND python "${root}/tools/sdkpatch.py" "${strm}/ctlutil.cpp" "${ctlutil_head}" head
+    RESULT_VARIABLE rc)
+  if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "tools/sdkpatch.py failed on ${strm}/ctlutil.cpp")
+  endif()
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${root}/tools/sdkpatch.py")
   set(strm_sources "")
   foreach(f renbase amfilter combase wxutil)
@@ -70,8 +79,9 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
       list(APPEND strm_sources "${strm}/${f}.cpp")
     endif()
   endforeach()
-  target_sources(${target} PRIVATE ${strm_sources})
+  target_sources(${target} PRIVATE ${strm_sources} "${ctlutil_head}")
   set_source_files_properties(${strm_sources} PROPERTIES COMPILE_OPTIONS "/GX;/LR2_CL=msvc600")
+  set_source_files_properties("${ctlutil_head}" PROPERTIES COMPILE_OPTIONS "/GX;/Gy;/LR2_CL=msvc600")
   set_source_files_properties("${strm}/wxutil.cpp" PROPERTIES COMPILE_DEFINITIONS "_WIN32_DCOM")
   # Include directories stay with the callers (src/ first, then the DX8 include and baseclasses, then Xiph).
 endfunction()

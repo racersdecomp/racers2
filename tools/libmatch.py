@@ -58,6 +58,7 @@ import collections
 import csv
 import difflib
 import os
+import re
 import struct
 import sys
 
@@ -187,7 +188,7 @@ def parse_coff(obj):
 
 class LibFunc:
 	"""A library function (or, with `parts`, a whole non-COMDAT code section) as a masked pattern."""
-	__slots__ = ('name', 'lib', 'member', 'pattern', 'relocs', 'nlit', 'key', 'parts', 'kind')
+	__slots__ = ('name', 'lib', 'member', 'pattern', 'relocs', 'nlit', 'key', 'parts', 'kind', 'alts')
 
 	def __init__(self, name, lib, member, pattern, relocs, parts=None):
 		self.name, self.lib, self.member = name, lib, member
@@ -197,6 +198,7 @@ class LibFunc:
 		self.key = (tuple(pattern), tuple(relocs))
 		self.parts = parts                # [(offset, LibFunc)] for a section unit
 		self.kind = 'code'                # 'data' for data tables found in code sections
+		self.alts = []                    # members of identical same-name functions dropped as duplicates
 
 
 def is_func_symbol(sym, sec):
@@ -493,6 +495,59 @@ def filter_names(m, s, fns):
 	return clean or sorted({n for _, n in scored})
 
 
+def resolve_ambiguous(m, records):
+	"""Settle ambiguous records that the call graph and the object layout decide (b225: this used to be edited into the
+	CSV by hand).
+	  * one symbol defined by two objects (d3dx8's F2IBegin is in cd3dxblt.obj and cd3dxcodec.obj): the copy at an
+	    address belongs to the object whose placed functions span that address;
+	  * identical-code folds of the compiler-generated scalar deleting destructors (??_G<class>): each class's
+	    destructor is a tail jump to its base's destructor, so a folded copy that calls a destructor which jumps to a
+	    placed base destructor can only be a class of that base."""
+	ranges = {}
+	for fn, (s, _) in m.assign.items():
+		lo, hi = ranges.get(fn.member, (s, s))
+		ranges[fn.member] = (min(lo, s), max(hi, s + len(fn.pattern)))
+	for r in records:
+		if r['match'] != 'ambiguous':
+			continue
+		s = r['address'] - BASE
+		fns = r['fns']
+		names = {f.name for f in fns}
+		if len(names) == 1 and (len({f.member for f in fns}) > 1 or any(f.alts for f in fns)):
+			inside = []
+			for f in fns:
+				for mem in [f.member] + f.alts:
+					if mem in ranges and ranges[mem][0] <= s < ranges[mem][1]:
+						g = LibFunc(f.name, f.lib, mem, f.pattern, f.relocs)
+						inside.append(g)
+			if len({f.member for f in inside}) != 1:
+				continue
+			f = inside[0]
+			callers = sorted(g.name for g, (gs, _) in m.assign.items() if g.member == f.member and any(
+				rel[1] == IMAGE_REL_I386_REL32 and rel[2] == f.name and m.text.reloc_target(gs, rel) == s
+				for rel in g.relocs))
+			r.update(fns=[f], match='exact', evid='both objects define it; this copy lies in the %s range%s' % (
+				f.member.split('\\')[-1], ' and %s calls it' % callers[0] if callers else ''))
+		elif all(n.startswith('??_G') for n in names):
+			kept, base_of = [], None
+			for f in fns:
+				call = next((rel for rel in f.relocs if rel[1] == IMAGE_REL_I386_REL32 and rel[2].startswith('??1')), None)
+				dtors = [d for d in m.byname.get(call[2], ()) if d.relocs] if call else []
+				if not dtors:
+					continue
+				t = m.text.reloc_target(s, call)
+				if t is None or m.text.data[t] != 0xE9:
+					continue
+				u = (t + 5 + struct.unpack_from('<i', m.text.data, t + 1)[0]) & 0xFFFFFFFF
+				base = dtors[0].relocs[0][2]
+				if u in m.placed_name.get(base, ()):
+					kept.append(f)
+					base_of = base
+			if kept and len(kept) < len(fns):
+				r.update(fns=kept, match='exact', evid='samecode: ICF fold; each class destructor tail-jumps to %s (%d classes)' % (
+					base_of, len(kept)))
+
+
 def build_records(m):
 	"""Collapse assignments and unresolved hits into one record per exe address."""
 	at = collections.defaultdict(list)
@@ -524,6 +579,7 @@ def build_records(m):
 		records.append(dict(address=BASE + s, fns=fns, match='ambiguous', fraction='',
 			evidence='%d sites' % max(len(m.hits[f]) for f in fns)))
 
+	resolve_ambiguous(m, records)
 	# name the records.  Several candidates for one address: keep those whose call targets
 	# check out, then those from the same object as the neighbouring unambiguous records
 	# (the linker keeps an object's functions together).
@@ -542,9 +598,12 @@ def build_records(m):
 				r['names'] = local
 		if len(r['names']) > 1 and r['match'] == 'exact':
 			r['evidence'] = 'samecode'
+		if r.get('evid'):
+			r['evidence'] = r['evid']
 		f0 = max((f for f in r['fns'] if f.name in r['names']), key=lambda f: len(f.pattern))
 		r.update(size=len(f0.pattern), name='|'.join(r['names']), library=f0.lib,
 			member=f0.member, kind=f0.kind)
+		r.pop('evid', None)
 		del r['fns'], r['names']
 	return records
 
@@ -723,6 +782,75 @@ def similarity(pat, exe):
 
 # ----------------------------------------------------------------------------- main
 
+def read_annotations(path):
+	"""{exe address: name} from the `// LIBRARY: LEGORACERS2 0xADDR` + `// Name` comment pairs of a reccmp annotation header."""
+	out = {}
+	if not os.path.exists(path):
+		return out
+	lines = open(path, encoding='utf-8', errors='replace').read().split('\n')
+	for i, ln in enumerate(lines[:-1]):
+		m = re.match(r'// LIBRARY: LEGORACERS2 (0x[0-9a-fA-F]+)\s*$', ln.strip())
+		if m and lines[i + 1].startswith('// '):
+			out[int(m.group(1), 16)] = lines[i + 1][3:].strip()
+	return out
+
+
+def demangled(sym):
+	"""'?M@C@@...' -> 'C::M', '??0C@@...' -> 'C::C', '??1C@@...' -> 'C::~C' (enough to compare with our annotations)."""
+	m = re.match(r'\?\?([01])([^@]+)@@', sym)
+	if m:
+		return '%s::%s%s' % (m.group(2), '~' if m.group(1) == '1' else '', m.group(2))
+	m = re.match(r'\?([^?@]+)@([^@]+)@@', sym)
+	return '%s::%s' % (m.group(2), m.group(1)) if m else sym
+
+
+def merge_parts(records):
+	"""Add the rows of the libraries that have no archive to match against: the DirectShow base classes (strmbase) and
+	Xiph (libvorbis / libogg) are compiled into the game from sources, so their rows come from the part files
+	notes/library_functions_strmbase.csv and _xiph.csv (identified from the disassembly and the SDK / upstream sources).
+	A part row that is not `exact` is promoted to exact when our own reccmp annotation header
+	(third_party/<part>/library_annotations.h) names that address and build/reccmp.json scores the function 100%;
+	the annotation's name replaces an unidentified or wrong one (b222: 16 strmbase rows, b220: 8 xiph rows were edited by
+	hand before this)."""
+	repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+	score = {}
+	rj = os.path.join(repo, 'build', 'reccmp.json')
+	if os.path.exists(rj):
+		import json
+		for e in json.load(open(rj))['data']:
+			a = e.get('address')
+			if e.get('type') == 1 and a and e.get('matching') == 1.0:
+				score[int(a, 16)] = True
+	else:
+		print('merge_parts: no build/reccmp.json: part rows are kept as stored', file=sys.stderr)
+	have = {r['address'] for r in records}
+	for part in ('strmbase', 'xiph'):
+		path = os.path.join(ROOT, 'notes', 'library_functions_%s.csv' % part)
+		if not os.path.exists(path):
+			print('merge_parts: %s missing, skipped' % path, file=sys.stderr)
+			continue
+		ann = read_annotations(os.path.join(repo, 'third_party', part, 'library_annotations.h'))
+		n = changed = 0
+		for row in csv.DictReader(open(path, newline='')):
+			a = int(row['address'], 16)
+			if a in have:
+				continue
+			if row['match'] != 'exact' and a in ann and score.get(a):
+				name = ann[a] if part == 'strmbase' else row['name']
+				cands = row['name'].split('|')
+				if row['name'].startswith('?'):
+					keep = [c for c in cands if demangled(c) == name]
+					name = '|'.join(keep) if keep else row['name']
+				row['name'] = name
+				row['match'] = 'exact'
+				row['evidence'] = 'annotated (third_party/%s/library_annotations.h), reccmp 100%%' % part
+				changed += 1
+			row['address'], row['size'] = a, int(row['size'])
+			records.append(row)
+			n += 1
+		print('merge_parts: %s %d rows (%d promoted by annotation)' % (part, n, changed), file=sys.stderr)
+
+
 def main():
 	ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
 	ap.add_argument('--out', default=os.path.join(ROOT, 'notes', 'library_functions.csv'))
@@ -737,7 +865,7 @@ def main():
 	args = ap.parse_args()
 
 	text = Text(EXE)
-	funcs, units, seen = [], [], set()
+	funcs, units, seen = [], [], {}
 	for path in LIBRARIES:
 		if not os.path.exists(path):
 			print('missing library %s, skipped' % path, file=sys.stderr)
@@ -747,8 +875,11 @@ def main():
 		for fn in fs:
 			# COMDATs (inline functions, templates) repeat across objects and libraries
 			k = (fn.name, fn.key)
+			if k in seen:
+				if seen[k].member != fn.member and fn.member not in seen[k].alts:
+					seen[k].alts.append(fn.member)
 			if k not in seen:
-				seen.add(k)
+				seen[k] = fn
 				funcs.append(fn)
 				n += 1
 		units += us
@@ -759,6 +890,8 @@ def main():
 	records = build_records(m)
 	if not args.no_near:
 		records += near_matches(m, records, args.near_threshold, args.local_threshold)
+	if not os.environ.get('LR2_LIBMATCH_ONLY'):
+		merge_parts(records)
 	records.sort(key=lambda r: r['address'])
 
 	os.makedirs(os.path.dirname(args.out), exist_ok=True)

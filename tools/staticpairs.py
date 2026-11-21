@@ -22,6 +22,17 @@ import sys
 from collections import defaultdict
 
 
+def _outpath(name):
+    # Side files belong next to reccmp.json: cmp.sh runs reccmp from its build dir (has reccmp-build.yml), but diff.sh /
+    # fscore style runs start in the worktree root, where they used to leave an untracked file; use <root>/build then.
+    here = os.getcwd()
+    if os.path.exists(os.path.join(here, 'reccmp-build.yml')):
+        return os.path.join(here, name)
+    d = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'build')
+    os.makedirs(d, exist_ok=True)
+    return os.path.join(d, name)
+
+
 def _log(msg):
     if os.environ.get('LR2_STATICPAIRS_VERBOSE'):
         sys.stderr.write('staticpairs: %s\n' % msg)
@@ -119,7 +130,7 @@ def _sanity(db, pairs, width, EntityType, ImageId):
     if len(lines) > 10:
         sys.stderr.write('  ... %d more: full list in staticpairs_dropped.txt (next to reccmp.json)\n' % (len(lines) - 10))
     try:
-        with open('staticpairs_dropped.txt', 'w') as f:
+        with open(_outpath('staticpairs_dropped.txt'), 'w') as f:
             f.write(msg + '\n' + '\n'.join(lines) + '\n')
     except OSError:
         pass
@@ -361,7 +372,7 @@ def run(cmp):
             batch.match(o, r)
             stats[kind] += 1
     try:
-        with open('staticpairs_thunks.txt', 'w') as f:
+        with open(_outpath('staticpairs_thunks.txt'), 'w') as f:
             f.write(''.join('%x %d\n' % t for t in sorted(exact_thunks)))
     except OSError:
         pass
