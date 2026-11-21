@@ -196,11 +196,16 @@ void FUN_004f6360(); // shut down the display
 
 extern float g_unk0x5790d0; // frame time
 extern float g_unk0x5790d4; // frame time step (stubs.cpp)
-extern int g_unk0x679fe0;
 extern cUnk0x54a330* g_unk0x54a330;
 class cUnk0x535fa0;
 extern cUnk0x535fa0* g_unk0x679e34; // the collision interface (collision.h)
 extern cUnk0x549dfc* g_unk0x549dfc;
 extern cUnk0x679f88 g_unk0x679f88;
+// 0x679fe0 is not a separate global: it is g_unk0x679f88's m_paused (0x58), the "game is paused" flag
+// (pausemode.h). It used to be a generated zero stub, so nothing ever saw the game paused (bug2).
+#ifndef G_UNK0x679FE0_DEFINED
+#define G_UNK0x679FE0_DEFINED
+#define g_unk0x679fe0 (*(int*) ((char*) &g_unk0x679f88 + 0x58))
+#endif
 
 #endif // STUBS_H
