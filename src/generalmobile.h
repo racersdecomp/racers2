@@ -75,7 +75,12 @@ public:
 // VTABLE: LEGORACERS2 0x530880 cMobileBody
 class cUnk0x5308d0 : public cGeneralMobile {
 public:
-	cUnk0x5308d0(cTypeId p_type, sGeneralMobileDesc* p_desc); // 0x43f8d0, out of line (stubs.cpp)
+	// Inline; the copy the compiler emits where it does not expand it is 0x43f8d0 (PS2: no out-of-line constructor).
+	// FUNCTION: LEGORACERS2 0x43f8d0
+	cUnk0x5308d0(cTypeId p_type, sGeneralMobileDesc* p_desc)
+		: cGeneralMobile(p_type, p_desc), m_unk0x180(0), m_unk0x184(1), m_unk0x188(0)
+	{
+	}
 
 	// The original inlines this empty destructor everywhere (0x42f3a0 is the folded scalar deleting destructor of
 	// the classes without their own) except in the cLegoCar unit, where it is out of line (0x440980) and

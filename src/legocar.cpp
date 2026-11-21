@@ -1961,7 +1961,8 @@ void cCarShellManager::FUN_004454b0(int p_index, cLegoShellBrick* p_brick)
 	}
 	m_items[p_index] = *(int*) ((char*) p_brick + 0x60);
 	sMatrix33 m;
-	m.FUN_004a4d30(p_brick->FUN_00440070());
+	sQuat* rot = p_brick->FUN_00440070();
+	m.FUN_004a4d30(rot);
 	g_unk0x679e34->VTable0x10((cUnk0x4d7eb0*) m_items[p_index], p_brick->FUN_00440060(), (int) &m, 1);
 	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
 	FUN_00445560();

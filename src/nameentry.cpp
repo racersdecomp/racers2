@@ -217,12 +217,11 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 		float rowX = p_pos->m_x - k_unk0x5303e8 * 3.5f;
 		pos.m_x = rowX;
 		pos.m_y = pos.m_y + k_unk0x5303ec;
-		wchar_t* nameChar = m_name;
 		wchar_t text[2];
 		text[1] = 0;
 		for (i = 0; i < 8; i++) {
 			if (i < m_len) {
-				text[0] = *nameChar;
+				text[0] = m_name[i];
 			}
 			else {
 				text[0] = 0;
@@ -231,7 +230,6 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 			m_nameText[i]->FUN_004b3e50(k_unk0x5303f0);
 			m_nameText[i]->FUN_004b3d40(&pos, -1);
 			pos.m_x = pos.m_x + k_unk0x5303e8;
-			nameChar++;
 		}
 
 		pos.m_y = pos.m_y + k_unk0x5303f4;

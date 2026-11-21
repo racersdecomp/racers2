@@ -349,12 +349,13 @@ cCarBuilderScreen::cCarBuilderScreen() : m_unk0x00(0), m_player(-1), m_state(-1)
 {
 	m_unk0x27bc = -1;
 	m_unk0x27dc = -1;
-	for (int i = 0; i < 2; i++) {
+	int i;
+	for (i = 0; i < 2; i++) {
 		m_handles2[i] = -1;
 	}
-	m_handles3[0] = -1;
-	m_handles3[1] = -1;
-	m_handles3[2] = -1;
+	for (i = 0; i < 3; i++) {
+		m_handles3[i] = -1;
+	}
 	// match-only: two loops (the original materialises a fresh zero for texts 4 and 5; texts 0-3 are
 	// the four positioned labels, 4 and 5 the two counters)
 	for (int j = 0; j < 4; j++) {

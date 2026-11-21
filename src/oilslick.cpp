@@ -234,9 +234,7 @@ int cOilSlick::FUN_00488d90()
 
 	int i;
 	for (i = 0; i < 4; i++) {
-		m_quad.m_v[i].m_pos.m_x = m_quad.m_v[i].m_pos.m_x + pos->m_x;
-		m_quad.m_v[i].m_pos.m_y = pos->m_y + m_quad.m_v[i].m_pos.m_y;
-		m_quad.m_v[i].m_pos.m_z = m_quad.m_v[i].m_pos.m_z + pos->m_z;
+		m_quad.m_v[i].m_pos += *pos;
 	}
 
 	return 1;

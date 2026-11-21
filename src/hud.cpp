@@ -519,7 +519,7 @@ void cHud::FUN_004a2f10()
 
 // FUNCTION: LEGORACERS2 0x42f140
 cHudArrow::cHudArrow(cTypeId p_type, sGeneralMobileDesc* p_desc)
-	: cGeneralMobile(p_type, p_desc), m_unk0x180(0), m_unk0x184(1), m_unk0x188(0), m_unk0x190(0), m_unk0x18c(-1)
+	: cUnk0x5308d0(p_type, p_desc), m_unk0x190(0), m_unk0x18c(-1)
 {
 }
 
@@ -2437,4 +2437,4 @@ void cHudArrow::FUN_00433400(int p_a)
 // Documented stubs: the bodies are not decompiled yet (see notes/workers/g40.md).
 
 // SYNTHETIC: LEGORACERS2 0x473b10
-// cHudArrow::`scalar deleting destructor'
+// cFxHost::`scalar deleting destructor'
