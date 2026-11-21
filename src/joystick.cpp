@@ -22,6 +22,10 @@ HRESULT g_unk0x6e4634;
 // (a local one-slot redeclaration was an ODR conflict, 0x4 vs 0x5c bytes; typeaudit ta2).
 #include "secondaryfxmanager.h"
 
+// Constants pooled with other units (slizerdisk.cpp, legobrick.cpp): the original loads them from there.
+extern const float g_unk0x533c9c; // 1000000.0
+extern const float g_unk0x5314b4; // 1/3
+
 inline cForceEffect::~cForceEffect()
 {
 	((cSecondaryFXManager*) this)->cSecondaryFXManager::FUN_004aa790();
@@ -427,10 +431,10 @@ LPCDIEFFECT FUN_004ed250(int p_type, float p_a, float p_b, float p_c)
 		s_per[3] = FUN_inline_FloatToInt(period * 10000.0f);
 	}
 	s_per[0] = FUN_inline_FloatToInt(p_b * 10000.0f);
-	float duration = p_c * 1000000.0f;
+	float duration = p_c * g_unk0x533c9c;
 	((DIEFFECT_DX5*) s_eff)->dwDuration = FUN_inline_FloatToInt(duration);
 	s_env[2] = FUN_inline_FloatToInt(duration * 0.2f);
-	s_env[4] = FUN_inline_FloatToInt(duration * 0.33333334f);
+	s_env[4] = FUN_inline_FloatToInt(duration * g_unk0x5314b4);
 	return (LPCDIEFFECT) s_eff;
 }
 

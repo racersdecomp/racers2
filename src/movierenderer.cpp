@@ -35,15 +35,32 @@
 // GLOBAL: LEGORACERS2 0x534ce8
 // MEDIASUBTYPE_RGB24
 
-// The class id of the renderer filter (0x549770); the media control and event interface ids used
-// by the player function (0x5496a8 / 0x549698) are __uuidof of the interfaces.
-struct __declspec(uuid("{71771540-2017-11cf-ae26-0020afd79767}")) CLSID_MovieRenderer;
+// The three GUIDs below are the compiler's uuidof data in the original; defined here with the original
+// addresses so references pair by name. The strmiids ones (IID_IGraphBuilder 0x534b68, CLSID_FilterGraph
+// 0x534cc8, IID_IBaseFilter 0x534bf8, CLSID_MPEG1Splitter 0x534cb8, CLSID_DSoundRender 0x534ca8) cannot be
+// defined here (strmiids.obj is one object: LNK2005), so they are annotated declarations.
+// GLOBAL: LEGORACERS2 0x534b68
+extern "C" const GUID IID_IGraphBuilder;
+// GLOBAL: LEGORACERS2 0x534cc8
+extern "C" const GUID CLSID_FilterGraph;
+// GLOBAL: LEGORACERS2 0x534bf8
+extern "C" const GUID IID_IBaseFilter;
+// GLOBAL: LEGORACERS2 0x534cb8
+extern "C" const GUID CLSID_MPEG1Splitter;
+// GLOBAL: LEGORACERS2 0x534ca8
+extern "C" const GUID CLSID_DSoundRender;
+// GLOBAL: LEGORACERS2 0x5496a8
+const GUID g_iidMediaControl = { 0x56a868b1, 0x0ad4, 0x11ce, { 0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };
+// GLOBAL: LEGORACERS2 0x549698
+const GUID g_iidMediaEvent = { 0x56a868b6, 0x0ad4, 0x11ce, { 0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70 } };
+// GLOBAL: LEGORACERS2 0x549770
+const GUID g_clsidMovieRenderer = { 0x71771540, 0x2017, 0x11cf, { 0xae, 0x26, 0x00, 0x20, 0xaf, 0xd7, 0x97, 0x67 } };
 
 // The Direct3D device (0x58b8f0).
 
 // FUNCTION: LEGORACERS2 0x499920
 cMovieRenderer::cMovieRenderer(LPUNKNOWN p_unknown, HRESULT* p_result)
-	: CBaseVideoRenderer(__uuidof(CLSID_MovieRenderer), NULL, p_unknown, p_result), m_numTextures(0)
+	: CBaseVideoRenderer(g_clsidMovieRenderer, NULL, p_unknown, p_result), m_numTextures(0)
 {
 	for (int i = 0; i < 8; i++) {
 		m_sysTextures[i] = NULL;
@@ -509,8 +526,8 @@ int FUN_00499500(const char* p_file, int p_skippable)
 								hr = graph->Connect(splitterAudio, audioIn);
 								hr = graph->Connect(splitterVideo, rendererIn);
 
-								if (graph->QueryInterface(__uuidof(IMediaControl), (void**) &control) == 0) {
-									if (graph->QueryInterface(__uuidof(IMediaEvent), (void**) &events) == 0) {
+								if (graph->QueryInterface(g_iidMediaControl, (void**) &control) == 0) {
+									if (graph->QueryInterface(g_iidMediaEvent, (void**) &events) == 0) {
 										renderer->FUN_0049a210();
 										control->Run();
 										GetAsyncKeyState(VK_ESCAPE);

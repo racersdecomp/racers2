@@ -30,7 +30,7 @@ const float g_unk0x5331e0 = 0.25f;
 float g_unk0x572b94 = 1.0f / g_unk0x5331e0;
 
 // GLOBAL: LEGORACERS2 0x572f28
-char g_unk0x572f28[0x5c];
+char g_unk0x572f28[0x40]; // 0x572f68 is the next unit's g_noName
 
 // GLOBAL: LEGORACERS2 0x572f84
 char* g_unk0x572f84;
