@@ -307,12 +307,14 @@ void cTerrain2::FUN_004a2f10()
 			level = &levels[15];
 			k = 16;
 			do {
-				cMemManager::GetInstance()->Free(*level);
+				mm = cMemManager::GetInstance();
+				mm->Free(*level);
 				level--;
 				k--;
 			} while (k != 0);
 
-			cMemManager::GetInstance()->Free(m_points);
+			mm = cMemManager::GetInstance();
+			mm->Free(m_points);
 			m_points = 0;
 			FUN_004cb470();
 			FUN_004ca6a0();
