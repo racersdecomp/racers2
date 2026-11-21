@@ -76,14 +76,10 @@ struct sOverlayRenderState {
 struct sOverlaySpriteMat {
 	sOverlaySpriteMat() : m_color(0xffffffff), m_texture(0) {}
 
-	// match-only: unused. Its 5 front-end symbols, with the removal of the duplicate sObjectDescHead
-	// (use objectlist.h's sObjectDescHeader), keep the symbol count after this header as it was before this
-	// struct existed (rule G10: 0x4e2850, 0x434ed0, 0x4360d0, 0x446790 are tie-sensitive to it).
-	void Set(unsigned int p_color, int p_texture)
-	{
-		m_color = p_color;
-		m_texture = p_texture;
-	}
+	// Used by sOverlaySprite::FUN_004b3050. Rule G10: this struct (+11 front-end symbols), this setter (+5) and
+	// the removed duplicate sObjectDescHead (-16) leave the symbol count after overlay.h unchanged; 0x4e2850,
+	// 0x434ed0, 0x4360d0, 0x446790 and 0x4297d0 move when it changes (tools/g10predict.py before editing).
+	void SetAlpha(unsigned char p_alpha) { ((unsigned char*) &m_color)[3] = p_alpha; }
 
 	unsigned int m_color; // 0x00 ARGB, alpha at 0x03
 	int m_texture;        // 0x04 the low 16 bits go to the render state

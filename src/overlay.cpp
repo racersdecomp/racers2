@@ -158,7 +158,7 @@ void sOverlaySprite::FUN_004b3040(const unsigned int* p_color)
 // FUNCTION: LEGORACERS2 0x4b3050
 void sOverlaySprite::FUN_004b3050(unsigned char p_alpha)
 {
-	((unsigned char*) &m_desc.m_mat.m_color)[3] = p_alpha;
+	m_desc.m_mat.SetAlpha(p_alpha);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3060
