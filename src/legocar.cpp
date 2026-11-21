@@ -63,7 +63,7 @@ cObject* cLegoCarFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	sLegoCarDesc* desc = (sLegoCarDesc*) p_desc;
 	*(sVec3*) &((sGeneralMobileDesc*) desc)->m_unk0x60 = FUN_inline_Vec3(0.44036695f, 0.35294116f, 1.0666666f);
-	desc->FUN_inline_Floats()->m_unk0xf8 = 0.5f;
+	desc->m_unk0xf0.m_unk0xf8 = 0.5f;
 	return new cLegoCar(desc);
 }
 
