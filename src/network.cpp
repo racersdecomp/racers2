@@ -993,28 +993,20 @@ found:
 void cNetwork::FUN_004f44c0(int* p_packet, int p_unused)
 {
 	int* packet = p_packet;
-	int i = 0;
 	int count = m_numPlayers;
-	sNetPlayer* player;
-
-	if (0 < count) {
-		sNetPlayer* search = m_players;
-		do {
-			if (search->m_playerId == packet[1]) {
-				player = &m_players[i];
-				p_packet = (int*) player->m_record;
-				goto found;
-			}
-			i++;
-			search++;
-		} while (i < count);
+	sNetPlayer* player = (sNetPlayer*) p_packet;
+	int i;
+	for (i = 0; i < count; i++) {
+		if (m_players[i].m_playerId == packet[1]) {
+			player = &m_players[i];
+			p_packet = (int*) player->m_record;
+			break;
+		}
 	}
-	player = (sNetPlayer*) p_packet;
-
-found:
 	if (i < count) {
 		((cControllerRecord*) p_packet)->FUN_004b7f20((sControllerState*) (packet + 2), packet[3], packet[3]);
-		player->m_seqA[player->m_seqAIndex] = packet[3];
+		int frame = packet[3];
+		player->m_seqA[player->m_seqAIndex] = frame;
 		player->m_seqAIndex++;
 		if (player->m_seqAIndex == 0x40) {
 			player->m_seqAIndex = 0;
@@ -1022,20 +1014,17 @@ found:
 
 		if (FUN_004b27f0() == FUN_004b27d0()) {
 			int n = 0x3f;
-			volatile unsigned int* seq = &player->m_seqB[63];
 			do {
-				if (*seq == (unsigned int) packet[3]) {
+				if (player->m_seqB[n] == (unsigned int) packet[3]) {
 					return;
 				}
-				seq--;
-			} while (n-- != 0);
+			} while (n--);
 
-			int out[4];
-			out[0] = packet[0];
-			out[1] = packet[1];
-			out[2] = packet[2];
-			out[3] = packet[3];
-			FUN_004f3670(out, 0x10, 0x4a, 0, (DPNHANDLE*) &p_packet);
+			struct sRaw {
+				int m_a[4];
+			};
+			sRaw out = *(sRaw*) packet;
+			FUN_004f3670(&out, 0x10, 0x4a, 0, (DPNHANDLE*) &p_packet);
 			player->m_seqB[player->m_seqBIndex] = packet[3];
 			player->m_seqBIndex++;
 			if (player->m_seqBIndex == 0x40) {
