@@ -1,6 +1,21 @@
 #ifndef OBJFLAGS_H
 #define OBJFLAGS_H
 
+// Flag helpers (inline in the original; they take the address of the flags word).
+inline void FUN_inline_SetFlag(unsigned int* p_flags, unsigned int p_flag)
+{
+	if ((*p_flags & p_flag) != p_flag) {
+		*p_flags |= p_flag;
+	}
+}
+
+inline void FUN_inline_ClearFlag(unsigned int* p_flags, unsigned int p_flag)
+{
+	if (*p_flags & p_flag) {
+		*p_flags &= ~p_flag;
+	}
+}
+
 // Flag helpers that notify (0x2000000 is set when the flag ends up clear).
 inline void FUN_inline_SetFlagNotify(unsigned int* p_flags, unsigned int p_flag)
 {

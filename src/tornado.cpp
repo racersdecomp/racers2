@@ -32,6 +32,7 @@ const float g_unk0x533824 = 2.237f;
 const float g_unk0x533828 = 3.6f;
 
 #include "gamestatics.h"
+#include "objflags.h"
 
 // GLOBAL: LEGORACERS2 0x533830
 const float g_unk0x533830 = 30.0f;
@@ -272,15 +273,8 @@ void cTornado::FUN_004a2fe0()
 void cTornado::VTable0x5c()
 {
 	m_unk0x184 = 5;
-	if (m_flags & 8) {
-		m_flags &= ~8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if (m_flags & 2) {
-		m_flags &= ~2;
-	}
+	FUN_inline_ClearFlagNotify(&m_flags, 8);
+	FUN_inline_ClearFlag(&m_flags, 2);
 	m_unk0x188 = 1;
 	m_unk0x194 = 0.0f;
 	m_unk0x198 = *((cTorKart*) m_unk0x190)->VTable0x54();

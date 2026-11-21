@@ -221,8 +221,10 @@ void cReverbManager::FUN_0043d7b0(int p_effect, float p_a, float p_b)
 		m_listeners[i] = cObjectList::FUN_004a2dd0()->FUN_004ab220(i);
 	}
 
-	m_current[0] = 0;
-	m_current[1] = 0;
+	for (i = 0; i < 2; i++) {
+		m_current[i] = 0;
+	}
+
 	m_unk0xb8 = 8;
 	m_unk0xb4 = 1;
 }
