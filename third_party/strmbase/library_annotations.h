@@ -542,3 +542,71 @@
 
 // LIBRARY: LEGORACERS2 0x4a0fe0
 // CPosPassThru::~CPosPassThru
+
+// GUID constants from the DX8 SDK GUID libraries (strmiids.lib, dxguid.lib), referenced by the base classes
+// and by game code (DirectPlay 8 in cNetwork). Linked prebuilt: their names come from our PDB (b222).
+// GLOBAL: LEGORACERS2 0x534b78
+extern "C" const GUID IID_IMediaEventSink;
+
+// GLOBAL: LEGORACERS2 0x534b88
+extern "C" const GUID IID_IQualityControl;
+
+// GLOBAL: LEGORACERS2 0x534b98
+extern "C" const GUID IID_IFilterMapper;
+
+// GLOBAL: LEGORACERS2 0x534bb8
+extern "C" const GUID IID_IAMovieSetup;
+
+// GLOBAL: LEGORACERS2 0x534bc8
+extern "C" const GUID IID_IMemInputPin;
+
+// GLOBAL: LEGORACERS2 0x534bd8
+extern "C" const GUID IID_IMemAllocator;
+
+// GLOBAL: LEGORACERS2 0x534be8
+extern "C" const GUID IID_IMediaSample2;
+
+// GLOBAL: LEGORACERS2 0x534c08
+extern "C" const GUID IID_IMediaFilter;
+
+// GLOBAL: LEGORACERS2 0x534c18
+extern "C" const GUID IID_IEnumMediaTypes;
+
+// GLOBAL: LEGORACERS2 0x534c28
+extern "C" const GUID IID_IEnumPins;
+
+// GLOBAL: LEGORACERS2 0x534c38
+extern "C" const GUID IID_IPin;
+
+// GLOBAL: LEGORACERS2 0x534c78
+extern "C" const GUID IID_IQualProp;
+
+// GLOBAL: LEGORACERS2 0x534c98
+extern "C" const GUID CLSID_MemoryAllocator;
+
+// GLOBAL: LEGORACERS2 0x534cd8
+extern "C" const GUID CLSID_FilterMapper;
+
+// GLOBAL: LEGORACERS2 0x538268
+extern "C" const GUID IID_IUnknown;
+
+// GLOBAL: LEGORACERS2 0x538278
+extern "C" const GUID IID_IPersist;
+
+// GLOBAL: LEGORACERS2 0x5382f8
+extern "C" const GUID CLSID_DP8SP_TCPIP;
+
+// GLOBAL: LEGORACERS2 0x538308
+extern "C" const GUID CLSID_DP8SP_SERIAL;
+
+// GLOBAL: LEGORACERS2 0x538318
+extern "C" const GUID CLSID_DP8SP_MODEM;
+
+// GLOBAL: LEGORACERS2 0x538328
+extern "C" const GUID CLSID_DP8SP_IPX;
+
+// GLOBAL: LEGORACERS2 0x538358
+extern "C" const GUID IID_IDirectPlay8Address;
+
+// GLOBAL: LEGORACERS2 0x538368
+extern "C" const GUID CLSID_DirectPlay8Address;

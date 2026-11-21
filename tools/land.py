@@ -231,7 +231,7 @@ FOLD_STATE = {'built_clean': False}
 # by PID) are noted but do not. LR2_LAND_RTSMOKE=0 turns it off.
 # (nd1) The smoke runs HEADLESS (rtgate.py DEFAULT_HEADLESS: null Direct3D 8, no display needed); RT_HEADLESS=0 in the
 # runner's environment opts out to the real display.
-RT_PATHS = ('src/', 'third_party/', 'hook/', 'tools/hook_gen.py', 'tools/hook_build.sh')
+RT_PATHS = ('src/', 'third_party/', 'hook/', 'cmake/', 'tools/sdkpatch.py', 'tools/hook_gen.py', 'tools/hook_build.sh')
 RT_TIMEOUT = float(os.environ.get('LR2_LAND_RTSMOKE_TIMEOUT', '600'))
 
 

@@ -590,3 +590,90 @@ static ogg_uint32_t crc_lookup[256];
 // GLOBAL: LEGORACERS2 0x6fc5a8
 static int crc_ready;
 
+// psy.c masking-curve tables (masking.h) and smallft.c's factor table, referenced by _vp_psy_init and drfti1.
+// GLOBAL: LEGORACERS2 0x54c2dc
+static float tone_125_40dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54c3bc
+static float tone_125_60dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54c49c
+static float tone_125_80dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54c57c
+static float tone_125_100dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54c65c
+static float tone_250_40dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54c73c
+static float tone_250_60dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54c81c
+static float tone_250_80dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54c8fc
+static float tone_250_100dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54c9dc
+static float tone_500_40dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54cabc
+static float tone_500_60dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54cb9c
+static float tone_500_80dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54cc7c
+static float tone_500_100dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54cd5c
+static float tone_1000_40dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54ce3c
+static float tone_1000_60dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54cf1c
+static float tone_1000_80dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54cffc
+static float tone_1000_100dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54d0dc
+static float tone_2000_40dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54d1bc
+static float tone_2000_60dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54d29c
+static float tone_2000_80dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54d37c
+static float tone_2000_100dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54d45c
+static float tone_4000_40dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54d53c
+static float tone_4000_60dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54d61c
+static float tone_4000_80dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54d6fc
+static float tone_4000_100dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54d7dc
+static float tone_8000_40dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54d8bc
+static float tone_8000_60dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54d99c
+static float tone_8000_80dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54da7c
+static float tone_8000_100dB_SL[];
+
+// GLOBAL: LEGORACERS2 0x54e0c0
+static int ntryh[4];

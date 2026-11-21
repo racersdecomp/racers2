@@ -488,7 +488,7 @@ def cache_key(syms, text, timeout, nodll=False, args_game=None):
 # `--refresh-ref` (env RT_REFRESH_REF=1) relaunches them. The key must be complete: a stale reference would let a
 # zero-divergence check pass silently.
 REF_DIR = SHARED / "build-hook" / "rtref"
-REF_SOURCES = ("hook/hookmain.cpp", "hook/nulld3d8.cpp", "hook/nulld3d8.h", "hook/rtshared.h", "hook/launcher.cpp", "hook/CMakeLists.txt",
+REF_SOURCES = ("hook/hookmain.cpp", "hook/nulld3d8.cpp", "hook/nulld3d8.h", "hook/rtshared.h", "hook/launcher.cpp", "hook/CMakeLists.txt", "cmake/lr2_libs.cmake",
                "tools/hook_gen.py", "tools/hook_build.sh")
 _ref_ident = {}
 
