@@ -121,7 +121,7 @@ void cCarBuilderBrick::FUN_004aa790()
 				int count = group->m_numMeshes;
 				sModelMesh* mesh = group->m_meshes;
 				for (j = 0; j < count; j++) {
-					(unsigned short&) mesh[j].m_unk0x06 |= 6;
+					(unsigned short&) mesh[j].m_flags.m_word |= 6;
 				}
 			}
 
@@ -137,7 +137,7 @@ void cCarBuilderBrick::FUN_004aa790()
 				int count = group->m_numMeshes;
 				sModelMesh* mesh = group->m_meshes;
 				for (j = 0; j < count; j++) {
-					(unsigned short&) mesh[j].m_unk0x06 &= ~6; // unsigned in the original
+					(unsigned short&) mesh[j].m_flags.m_word &= ~6; // unsigned in the original
 				}
 			}
 

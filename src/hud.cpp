@@ -631,9 +631,9 @@ void cHud::FUN_0042f490(cHudCar* p_car)
 	m_unk0x1f4 = 0.0f;
 	m_unk0x1f8 = 1.0f;
 	m_unk0x200 = 0.5f / (float) tan(m_unk0x6c->m_unk0x1d0 * 0.5f);
+	m_unk0x204 = 0.5f / (float) tan(m_unk0x6c->m_unk0x1d4 * 0.5f);
 	m_unk0x58 = 0;
 	m_unk0x5c = 0;
-	m_unk0x204 = 0.5f / (float) tan(m_unk0x6c->m_unk0x1d4 * 0.5f);
 	height = m_unk0x64->m_unk0x190;
 	m_unk0x1bc = height;
 	m_unk0x1a4 = 0;
@@ -2428,7 +2428,7 @@ void cHudArrow::FUN_00433400(int p_a)
 		sModelMesh* meshes = group->m_meshes;
 		int n = group->m_numMeshes;
 		for (int j = 0; j < n; j++) {
-			((sHudMeshFlags*) &meshes[j].m_unk0x06)->m_unk3 = (p_a == 0);
+			((sHudMeshFlags*) &meshes[j].m_flags.m_word)->m_unk3 = (p_a == 0);
 			meshes[j].FUN_inline_SetMaterial(m_unk0x18c);
 		}
 	}

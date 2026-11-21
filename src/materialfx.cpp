@@ -519,7 +519,7 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 						sUnk0x4c06d0* material = g_renderer->FUN_004c06d0(mesh->m_unk0x04);
 						if (material != 0 && strcmp(&material->m_unk0x4c, name) == 0) {
 							cVertexBufferView* vb = mesh->m_unk0x0c;
-							mesh->m_unk0x06 |= 0x20;
+							mesh->m_flags.m_word |= 0x20;
 							if (vb->VTable0x04(0, 0, 0, 0) == 1) {
 								vb->VTable0x4c(0);
 								sVec3 min = sFxVec3C(2147483648.0f, 2147483648.0f, 2147483648.0f);

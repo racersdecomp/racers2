@@ -510,8 +510,27 @@ struct sModelMeshLayers {
 	sUnk0x08 m_layers[4];    // 0x08
 };
 
+// The flag word of a mesh (low byte: flags, bit 8: hidden while the model's centre is outside the frustum). It
+// clears itself: the original orders this store against the mesh constructor's other stores, which is what a
+// member object's constructor gives (vc6_scheduling.md 7.5).
 struct sModelMeshFlags {
-	unsigned short m_unk0 : 8;
+	sModelMeshFlags() : m_word(0) {}
+
+	short m_word;
+};
+// The flag word bit by bit (a view of sModelMeshFlags). Units that treat the low byte as one field have their
+// own view (hud.h, rageflame.cpp, skidmark.cpp).
+// match-only: one name per bit. The number of names declared in this header decides exact register ties in
+// other units (rule G10: 0x446790, 0x4297d0, 0x450e70, 0x49ae80 need this struct to weigh 17 symbols).
+struct sModelMeshFlagBits {
+	unsigned short m_unk0 : 1;
+	unsigned short m_unk1 : 1;
+	unsigned short m_unk2 : 1;
+	unsigned short m_unk3 : 1; // cleared / set by the hud for its arrow meshes
+	unsigned short m_unk4 : 1;
+	unsigned short m_unk5 : 1;
+	unsigned short m_unk6 : 1;
+	unsigned short m_unk7 : 1;
 	unsigned short m_hidden : 1; // set while drawing a model whose centre is outside the frustum
 };
 
@@ -521,7 +540,7 @@ struct sModelMesh {
 	sModelMesh();
 #else
 	// match-only: the original inlines this constructor in every unit except model.cpp (see model.cpp)
-	sModelMesh() : m_unk0x00(0), m_unk0x02(0), m_unk0x04(0), m_unk0x06(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(0) {}
+	sModelMesh() : m_unk0x00(0), m_unk0x02(0), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(0) {}
 #endif
 	~sModelMesh();
 	sModelMesh& FUN_004a9300(const sModelMesh& p_other, const sVec3& p_offset);
@@ -550,15 +569,12 @@ struct sModelMesh {
 	int FUN_inline_GetMaterial() { return m_unk0x04; }
 	int FUN_inline_GetNumPrims() { return m_unk0x00; }                     // aitrack.cpp, spline.cpp
 	sModelMeshLayers* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
-	void FUN_inline_SetFlag(int p_flag) { m_unk0x06 |= p_flag; }
+	void FUN_inline_SetFlag(int p_flag) { m_flags.m_word |= p_flag; }
 
 	short m_unk0x00;               // 0x00
 	short m_unk0x02;               // 0x02
 	short m_unk0x04;               // 0x04 material
-	union {
-		short m_unk0x06;           // 0x06
-		sModelMeshFlags m_flags;   // 0x06
-	};
+	sModelMeshFlags m_flags;       // 0x06
 	void* m_unk0x08;               // 0x08
 	cVertexBufferView* m_unk0x0c;  // 0x0c
 	cIndexBufferView* m_unk0x10;   // 0x10

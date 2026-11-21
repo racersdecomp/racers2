@@ -25,12 +25,19 @@ struct sOilVertex {
 	sVec2 m_uv[1];       // 0x10 (an array of one: built through the vector constructor iterator, 0x409190)
 };
 
-// The primitive handed to the renderer sink (cBonusSink::VTable0x00(3, 0, &quad, 100)), 0x70 bytes.
-struct sOilQuad {
-	sOilQuad() : m_unk0x00(2), m_unk0x08(0) {}
+// match-only: the first two fields sit in a base with its own constructor so that the type store and the
+// store at +0x08 belong to two constructors (the original orders the vector-constructor pushes among them;
+// vc6_scheduling.md 7.5). Which of the two fields was the sub-object in the original is a guess.
+struct sOilQuadHead {
+	sOilQuadHead(int p_type) : m_unk0x00(p_type) {}
 
 	int m_unk0x00;          // 0x00: 2
 	int m_unk0x04;          // 0x04: 5
+};
+// The primitive handed to the renderer sink (cBonusSink::VTable0x00(3, 0, &quad, 100)), 0x70 bytes.
+struct sOilQuad : public sOilQuadHead {
+	sOilQuad() : sOilQuadHead(2), m_unk0x08(0) {}
+
 	short m_unk0x08;        // 0x08
 	int m_unk0x0c;          // 0x0c: texture handle
 	sOilVertex m_v[4];      // 0x10
