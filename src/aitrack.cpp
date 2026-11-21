@@ -77,23 +77,28 @@ const unsigned short g_killBoxIndices[36] = {0, 1, 2, 2, 3, 0, 6, 5, 4, 7, 6, 4,
 // GLOBAL: LEGORACERS2 0x535f70
 const float g_aiTurnDegrees = 45.0f;
 
-// GLOBAL: LEGORACERS2 0x679bc8
-cKillSphereFactory g_killSphereFactory = cKillSphereFactory("cKillSphere");
+// Defined further down, where the original has its initialiser 0x4b6dd0: its name string follows the
+// strings of the functions before it (D14).
+extern cKillSphereFactory g_killSphereFactory;
 
-// GLOBAL: LEGORACERS2 0x679b88
-cKillBoxFactory g_killBoxFactory = cKillBoxFactory("cKillBox");
+// Defined further down, where the original has its initialiser 0x4b6e80: its name string follows the
+// strings of the functions before it (D14).
+extern cKillBoxFactory g_killBoxFactory;
 
-// GLOBAL: LEGORACERS2 0x679be8
-cKillSphereSupervisorFactory g_killSphereSupervisorFactory = cKillSphereSupervisorFactory("cKillSphereSupervisor");
+// Defined further down, where the original has its initialiser 0x4b6f50: its name string follows the
+// strings of the functions before it (D14).
+extern cKillSphereSupervisorFactory g_killSphereSupervisorFactory;
 
-// GLOBAL: LEGORACERS2 0x679c08
-cAISectionFactory g_aiSectionFactory = cAISectionFactory("cAISection");
+// Defined further down, where the original has its initialiser 0x4b6d00: its name string follows the
+// strings of the functions before it (D14).
+extern cAISectionFactory g_aiSectionFactory;
 
 // GLOBAL: LEGORACERS2 0x679ba8
 cAIQuadFactory g_aiQuadFactory = cAIQuadFactory("cAIQuad");
 
-// GLOBAL: LEGORACERS2 0x679c28
-cAISupervisorFactory g_aiSupervisorFactory = cAISupervisorFactory("cAISupervisor");
+// Defined further down, where the original has its initialiser 0x4b6c60: its name string follows the
+// strings of the functions before it (D14).
+extern cAISupervisorFactory g_aiSupervisorFactory;
 
 // The development-build sphere / box volumes register with this by name.
 #define FIND_KILL_SUPERVISOR() ((cKillSphereSupervisor*) FUN_004a37f0(&sName24("KillSphereSupervisor"), 0, 0))
@@ -1193,6 +1198,9 @@ int cAISupervisor::FUN_004b6bc0(cAISection* p_from, cAISection* p_to, int p_dept
 // Factories (static initialisers 0x4b6c50 / 0x4b6c60 ...: see the globals above)
 // ---------------------------------------------------------------------------
 
+// GLOBAL: LEGORACERS2 0x679c28
+cAISupervisorFactory g_aiSupervisorFactory = cAISupervisorFactory("cAISupervisor");
+
 // FUNCTION: LEGORACERS2 0x4b6c80
 cObject* cAISupervisorFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
@@ -1211,6 +1219,9 @@ int cAISupervisorFactory::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsig
 	return 0;
 }
 
+// GLOBAL: LEGORACERS2 0x679c08
+cAISectionFactory g_aiSectionFactory = cAISectionFactory("cAISection");
+
 // FUNCTION: LEGORACERS2 0x4b6d20
 cObject* cAISectionFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
@@ -1227,6 +1238,9 @@ cObject* cAIQuadFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 	return new cAIQuad(p_desc);
 }
 
+// GLOBAL: LEGORACERS2 0x679bc8
+cKillSphereFactory g_killSphereFactory = cKillSphereFactory("cKillSphere");
+
 // FUNCTION: LEGORACERS2 0x4b6df0
 cObject* cKillSphereFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
@@ -1237,6 +1251,9 @@ cObject* cKillSphereFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 	return new cKillSphere((sKillSphereDesc*) p_desc);
 }
 
+// GLOBAL: LEGORACERS2 0x679b88
+cKillBoxFactory g_killBoxFactory = cKillBoxFactory("cKillBox");
+
 // FUNCTION: LEGORACERS2 0x4b6ea0
 cObject* cKillBoxFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
@@ -1246,6 +1263,9 @@ cObject* cKillBoxFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 
 	return new cKillBox((sKillBoxDesc*) p_desc);
 }
+
+// GLOBAL: LEGORACERS2 0x679be8
+cKillSphereSupervisorFactory g_killSphereSupervisorFactory = cKillSphereSupervisorFactory("cKillSphereSupervisor");
 
 // FUNCTION: LEGORACERS2 0x4b6f70
 cObject* cKillSphereSupervisorFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
