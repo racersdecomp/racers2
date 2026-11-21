@@ -794,15 +794,14 @@ void cDisplay::VTable0x05c(const float* p_in, float* p_out)
 // FUNCTION: LEGORACERS2 0x4ddc00
 float cDisplay::VTable0x060(const float* p_in, float* p_out)
 {
-	float* m = m_matrices[6].m_m;
-	p_out[0] = ((m[8] * p_in[2]) + (m[0] * p_in[0])) + (m[4] * p_in[1]);
-	p_out[1] = ((m[9] * p_in[2]) + (m[1] * p_in[0])) + (m[5] * p_in[1]);
-	p_out[2] = ((m[10] * p_in[2]) + (m[2] * p_in[0])) + (m[6] * p_in[1]);
-	float w = ((m[11] * p_in[2]) + (m[3] * p_in[0])) + (m[7] * p_in[1]);
-	p_out[0] += m[12];
-	p_out[1] += m[13];
-	p_out[2] += m[14];
-	w += m[15];
+	p_out[0] = ((m_matrices[6].m_m[8] * p_in[2]) + (m_matrices[6].m_m[0] * p_in[0])) + (m_matrices[6].m_m[4] * p_in[1]);
+	p_out[1] = ((m_matrices[6].m_m[9] * p_in[2]) + (m_matrices[6].m_m[1] * p_in[0])) + (m_matrices[6].m_m[5] * p_in[1]);
+	p_out[2] = ((m_matrices[6].m_m[10] * p_in[2]) + (m_matrices[6].m_m[2] * p_in[0])) + (m_matrices[6].m_m[6] * p_in[1]);
+	float w = ((m_matrices[6].m_m[11] * p_in[2]) + (m_matrices[6].m_m[3] * p_in[0])) + (m_matrices[6].m_m[7] * p_in[1]);
+	p_out[0] += m_matrices[6].m_m[12];
+	p_out[1] += m_matrices[6].m_m[13];
+	p_out[2] += m_matrices[6].m_m[14];
+	w += m_matrices[6].m_m[15];
 	if (w > 0.0f) {
 		w = 1.0f / w;
 		p_out[0] *= w;
@@ -815,15 +814,14 @@ float cDisplay::VTable0x060(const float* p_in, float* p_out)
 // FUNCTION: LEGORACERS2 0x4ddce0
 float cDisplay::VTable0x064(const float* p_in, float* p_out)
 {
-	float* m = m_matrices[7].m_m;
-	p_out[0] = ((m[8] * p_in[2]) + (m[0] * p_in[0])) + (m[4] * p_in[1]);
-	p_out[1] = ((m[9] * p_in[2]) + (m[1] * p_in[0])) + (m[5] * p_in[1]);
-	p_out[2] = ((m[10] * p_in[2]) + (m[2] * p_in[0])) + (m[6] * p_in[1]);
-	float w = ((m[11] * p_in[2]) + (m[3] * p_in[0])) + (m[7] * p_in[1]);
-	p_out[0] += m[12];
-	p_out[1] += m[13];
-	p_out[2] += m[14];
-	w += m[15];
+	p_out[0] = ((m_matrices[7].m_m[8] * p_in[2]) + (m_matrices[7].m_m[0] * p_in[0])) + (m_matrices[7].m_m[4] * p_in[1]);
+	p_out[1] = ((m_matrices[7].m_m[9] * p_in[2]) + (m_matrices[7].m_m[1] * p_in[0])) + (m_matrices[7].m_m[5] * p_in[1]);
+	p_out[2] = ((m_matrices[7].m_m[10] * p_in[2]) + (m_matrices[7].m_m[2] * p_in[0])) + (m_matrices[7].m_m[6] * p_in[1]);
+	float w = ((m_matrices[7].m_m[11] * p_in[2]) + (m_matrices[7].m_m[3] * p_in[0])) + (m_matrices[7].m_m[7] * p_in[1]);
+	p_out[0] += m_matrices[7].m_m[12];
+	p_out[1] += m_matrices[7].m_m[13];
+	p_out[2] += m_matrices[7].m_m[14];
+	w += m_matrices[7].m_m[15];
 	if (w > 0.0f) {
 		w = 1.0f / w;
 		p_out[0] *= w;
