@@ -305,7 +305,8 @@ int cNetwork::FUN_004f3670(void* p_data, int p_size, unsigned char p_flags, int 
 		sendFlags = 0x80000001;
 	}
 	else {
-		handle = (DPNHANDLE*) ((char*) m_sends.FUN_004f3c20(*(short*) (packet + 6)) + 4);
+		short packetId = *(short*) (packet + 6);
+		handle = (DPNHANDLE*) ((char*) m_sends.FUN_004f3c20(packetId) + 4);
 	}
 
 	if (p_flags & 1) {
@@ -329,11 +330,15 @@ int cNetwork::FUN_004f3670(void* p_data, int p_size, unsigned char p_flags, int 
 		return 3;
 	}
 
+	int status;
 	if (!handle) {
-		return 2;
+		status = 2;
+	}
+	else {
+		status = m_sends.FUN_004f3d00(*(short*) p_out);
 	}
 
-	return m_sends.FUN_004f3d00(*(short*) p_out);
+	return status;
 }
 
 // FUNCTION: LEGORACERS2 0x4f37d0
