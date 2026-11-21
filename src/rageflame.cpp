@@ -199,7 +199,7 @@ inline void FUN_inline_FlameAddLayer(sModelMeshLayers* p_layers, int p_id, int p
 	}
 }
 
-// The low byte of a mesh's flag word (model.h sModelMeshFlags) as a bit field: the original ORs the flag in
+// match-only: low byte of a mesh flag word (model.h sModelMeshFlags) as a bit field: the original ORs the flag in
 // through one.
 struct sFlameMeshFlagByte {
 	unsigned short m_unk0 : 8;
