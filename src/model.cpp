@@ -797,9 +797,8 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 
 	if (geoTag == 0x304f4547 || geoTag == 0x314f4547) {
 		file->FUN_004a2290(&m_numGroups, 4, 1);
-		int numGroups = m_numGroups;
-		m_groups = new sModelGroup[numGroups];
-		for (i = 0; i < numGroups; i++) {
+		m_groups = new sModelGroup[m_numGroups];
+		for (i = 0; i < m_numGroups; i++) {
 			m_groups[i].m_unk0x00 = i + 1;
 		}
 
