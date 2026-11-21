@@ -1103,9 +1103,9 @@ void cLegoCar::FUN_00443790(float p_a)
 	p_a = (g_unk0x531584 * p_a) * *(float*) ((char*) this + 0x178);
 	sMatrix33 m = *FUN_inline_BodyOf(this)->GetMatrix();
 	sVec3 dir;
-	dir.m_x = m.m_m[0][2];
-	dir.m_y = m.m_m[1][2];
-	dir.m_z = m.m_m[2][2];
+	dir.m_x = m.FUN_inline_Get(2);
+	dir.m_y = m.FUN_inline_Get(5);
+	dir.m_z = m.FUN_inline_Get(8);
 	dir *= p_a;
 	*(sVec3*) ((char*) this + 0x100) += dir;
 }

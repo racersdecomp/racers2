@@ -203,8 +203,10 @@ void cSlizerDisk::VTable0x58(int p_a)
 	FUN_0048c9f0();
 }
 
-// p_v += p_d * p_s (file-local inline; 0x48c740, 0x48bb00's first trail point).
-inline void FUN_inline_SdAddScaled(sVec3& p_v, const sVec3& p_d, float p_s)
+// p_v += p_d * p_s (file-local inline; 0x48c740, 0x48bb00's first trail point). The scale is the FIRST
+// parameter and callers pass it as an expression (no named local): measured, that gives it a symbol id between
+// diff.x and diff.y in 0x48c740, which is the original's x87 operand order (notes/vc6_x87.md 7).
+inline void FUN_inline_SdAddScaled(float p_s, sVec3& p_v, const sVec3& p_d)
 {
 	p_v.m_x = p_s * p_d.m_x + p_v.m_x;
 	p_v.m_y = p_s * p_d.m_y + p_v.m_y;
@@ -280,7 +282,7 @@ void cSlizerDisk::FUN_0048bb00()
 	m_unk0x9c = m_unk0x190->m_unk0x60;
 	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;
 	sVec3 next = m_pos;
-	FUN_inline_SdAddScaled(next, m_unk0xc0, g_unk0x5790d4);
+	FUN_inline_SdAddScaled(g_unk0x5790d4, next, m_unk0xc0);
 	m_unk0x1dc->FUN_0048d8d0(&next, &m_unk0x1b0, &m_unk0xc0);
 	m_unk0x1d8 = 0;
 	m_unk0x194 = 0;
@@ -528,12 +530,11 @@ int cSlizerDisk::VTable0x20()
 	if (m_unk0x184 == 4) {
 		sVec3 diff = m_unk0x1c0;
 		diff -= m_unk0xc0;
-		float k = g_unk0x5790d4 * 10.0f;
-		FUN_inline_SdAddScaled(m_unk0xc0, diff, k);
-		FUN_inline_SdAddScaled(m_pos, m_unk0xc0, g_unk0x5790d4);
+		FUN_inline_SdAddScaled(g_unk0x5790d4 * 10.0f, m_unk0xc0, diff);
+		FUN_inline_SdAddScaled(g_unk0x5790d4, m_pos, m_unk0xc0);
 		m_unk0xa8 = m_unk0xc0;
 		sVec3 next = m_pos;
-		FUN_inline_SdAddScaled(next, m_unk0xc0, g_unk0x5790d4);
+		FUN_inline_SdAddScaled(g_unk0x5790d4, next, m_unk0xc0);
 		m_unk0x1dc->FUN_0048d8d0(&next, &m_unk0x1b0, &m_unk0xc0);
 		return 1;
 	}

@@ -315,22 +315,6 @@ int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	return 0;
 }
 
-static inline void GrowBounds(sPoint2* p_min, sPoint2* p_max, const sPoint2& p_tmin, const sPoint2& p_tmax)
-{
-	if (p_tmin.m_x < p_min->m_x) {
-		p_min->m_x = p_tmin.m_x;
-	}
-	if (p_tmin.m_y < p_min->m_y) {
-		p_min->m_y = p_tmin.m_y;
-	}
-	if (p_tmax.m_x > p_max->m_x) {
-		p_max->m_x = p_tmax.m_x;
-	}
-	if (p_tmax.m_y > p_max->m_y) {
-		p_max->m_y = p_tmax.m_y;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x426130
 void cMenuUnk530460::FUN_00426130(sVec2* p_min, sVec2* p_max)
 {
@@ -345,7 +329,18 @@ void cMenuUnk530460::FUN_00426130(sVec2* p_min, sVec2* p_max)
 	do {
 		text->FUN_004b3b10(*id, 9, 0);
 		text->FUN_004b3f30((sVec2*) &tmin, (sVec2*) &tmax);
-		GrowBounds((sPoint2*) p_min, (sPoint2*) p_max, tmin, tmax);
+		if (tmin.m_x < p_min->m_x) {
+			p_min->m_x = tmin.m_x;
+		}
+		if (tmin.m_y < p_min->m_y) {
+			p_min->m_y = tmin.m_y;
+		}
+		if (tmax.m_x > p_max->m_x) {
+			p_max->m_x = tmax.m_x;
+		}
+		if (tmax.m_y > p_max->m_y) {
+			p_max->m_y = tmax.m_y;
+		}
 		id++;
 	} while ((int) id < (int) &k_unk0x530454[3]);
 	text->FUN_004b3b10(-1, 0, 0);
@@ -353,7 +348,18 @@ void cMenuUnk530460::FUN_00426130(sVec2* p_min, sVec2* p_max)
 	text = m_texts[9];
 	text->FUN_004b3b10(0x92, 9, 0);
 	text->FUN_004b3f30((sVec2*) &tmin, (sVec2*) &tmax);
-	GrowBounds((sPoint2*) p_min, (sPoint2*) p_max, tmin, tmax);
+	if (tmin.m_x < p_min->m_x) {
+		p_min->m_x = tmin.m_x;
+	}
+	if (tmin.m_y < p_min->m_y) {
+		p_min->m_y = tmin.m_y;
+	}
+	if (tmax.m_x > p_max->m_x) {
+		p_max->m_x = tmax.m_x;
+	}
+	if (tmax.m_y > p_max->m_y) {
+		p_max->m_y = tmax.m_y;
+	}
 
 	float width = g_unk0x5544a8->FUN_00423100(-1, text) * k_unk0x530434;
 	tmin = *(sPoint2*) &text->m_desc.m_x;

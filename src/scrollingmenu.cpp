@@ -1738,10 +1738,9 @@ void cScrollingMenu::FUN_00463390(cModel* p_model, sMenuItem* p_item)
 	else {
 		p_item->m_scale = 1.0f;
 	}
-	sVec3& offset = *(sVec3*) p_item->m_offset;
-	offset = *(sVec3*) min;
-	offset += *(sVec3*) max;
-	offset *= -0.5f;
+	*(sVec3*) p_item->m_offset = *(sVec3*) min;
+	*(sVec3*) p_item->m_offset += *(sVec3*) max;
+	*(sVec3*) p_item->m_offset *= -0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x463550
