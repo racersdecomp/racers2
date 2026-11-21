@@ -26,13 +26,13 @@ void cUnk0x45dc40::FUN_0045db50()
 	sMatrix33 m = *m_unk0x20->VTable0x18();
 	sVec3 pos = *m_unk0x20->VTable0x14();
 	sCineSpline* spline = m_unk0x00;
+	int last = n - 1;
 	pos.m_y += 2.0f;
 	sVec3 dir;
 	dir.FUN_inline_Set(m.FUN_inline_Get(2), m.FUN_inline_Get(5), m.FUN_inline_Get(8));
 	sVec3 off;
 	off.FUN_inline_Set(dir.m_x * -7.0f, 2.0f - dir.m_y * 7.0f, dir.m_z * -7.0f);
 	pos += off;
-	int last = n - 1;
 	*reinterpret_cast<sVec3*>(reinterpret_cast<char*>(spline->m_points) + last * 0x20) = pos;
 	spline->FUN_004d1aa0(last - 1, 1.0f, 0, 1);
 	spline->FUN_004d1a70();
