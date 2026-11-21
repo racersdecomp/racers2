@@ -508,10 +508,10 @@ void cBloodhound::FUN_004aa790()
 		cObject::FUN_004aa790();
 		sUnk0x48Placement* placement = (sUnk0x48Placement*) m_unk0x48;
 		sVec3 pos = placement->m_pos;
-		float scaled = m_unk0x1f0 * 255.0f;
+		float fade = m_unk0x1f0;
+		float scaled = fade * 255.0f;
 		sQuat rot = placement->m_rot;
-		unsigned char cb[4];
-		*(unsigned int*) cb = g_unk0x5737b4.m_c;
+		unsigned int colour = g_unk0x5737b4.m_c;
 		unsigned int alpha = FUN_inline_FloatToInt(scaled);
 		if (alpha & 0x80000000) {
 			alpha = 0;
@@ -520,6 +520,7 @@ void cBloodhound::FUN_004aa790()
 			alpha = 0xff;
 		}
 
+		unsigned char* cb = (unsigned char*) &colour;
 		cb[2] = (unsigned char) (cb[2] * alpha >> 8);
 		cb[1] = (unsigned char) (cb[1] * alpha >> 8);
 		cb[0] = (unsigned char) (cb[0] * alpha >> 8);
@@ -554,9 +555,9 @@ void cBloodhound::FUN_004aa790()
 					b.FUN_004a4e00(m2);
 				}
 				a += pos;
-				quad->m_v[0].m_col = *(unsigned int*) cb;
-				quad->m_v[1].m_col = *(unsigned int*) cb;
-				quad->m_v[2].m_col = *(unsigned int*) cb;
+				quad->m_v[0].m_col = colour;
+				quad->m_v[1].m_col = colour;
+				quad->m_v[2].m_col = colour;
 				*(sVec3*) &quad->m_v[0].m_x = a;
 				b += pos;
 				*(sVec3*) &quad->m_v[2].m_x = b;
