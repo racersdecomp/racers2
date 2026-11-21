@@ -210,9 +210,7 @@ void cSkeleton::FUN_004c22c0()
 	sSkelBone* bones = m_unk0x194;
 	sVec3 offset = bones[0].m_offset;
 	sQuat rot = bones[0].m_rot;
-	offset.m_x += m_unk0x1ec.m_x;
-	offset.m_y += m_unk0x1ec.m_y;
-	offset.m_z += m_unk0x1ec.m_z;
+	offset += m_unk0x1ec;
 	bones[0].m_worldRot = rot;
 	bones[0].m_worldPos = offset;
 	sVec3 pos = offset;
@@ -231,9 +229,7 @@ void cSkeleton::FUN_004c22c0()
 			sMatrix33 matrix;
 			matrix.FUN_004a4d30(&rot);
 			offset.FUN_004a4e00(matrix);
-			offset.m_x = pos.m_x + offset.m_x;
-			offset.m_y = pos.m_y + offset.m_y;
-			offset.m_z = pos.m_z + offset.m_z;
+			offset += pos;
 			rot.FUN_004a5500(bone->m_rot);
 			i++;
 			bone->m_worldRot = rot;

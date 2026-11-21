@@ -360,13 +360,8 @@ void cCamera::FUN_004ba9f0()
 	}
 
 	sVec3 delta = cMobileBody::m_pos;
-	delta.m_x -= m_unk0x5c.m_x;
-	delta.m_y -= m_unk0x5c.m_y;
-	delta.m_z -= m_unk0x5c.m_z;
-	float scale = 1.0f / g_unk0x5790d4;
-	delta.m_x = scale * delta.m_x;
-	float dy = delta.m_y; delta.m_y = dy * scale;
-	float dz = delta.m_z; delta.m_z = dz * scale;
+	delta -= m_unk0x5c;
+	delta *= 1.0f / g_unk0x5790d4;
 	m_unk0xc0 = delta;
 }
 

@@ -844,7 +844,7 @@ void cDiskSensor::FUN_0048d8d0(const sVec3* p_pos, const sVec3* p_dir, const sVe
 	sVec3 w;
 	w.FUN_inline_Cross(*p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
 	w.FUN_004a4c80();
-	float d = (w.m_z * p_dir->m_z) + (w.m_y * p_dir->m_y) + (w.m_x * p_dir->m_x);
+	float d = w.FUN_inline_Dot(*p_dir);
 	m_unk0x194 = *p_dir;
 	m_unk0x194 -= FUN_inline_DiskScaled(w, d);
 	m_unk0x194.FUN_004a4c80();
