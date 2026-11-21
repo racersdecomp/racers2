@@ -258,7 +258,7 @@ void cUnk0x4338c0::FUN_00433c50()
 	for (i = 0; i < 4; i++) {
 		sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 		m_sprites[i] = sprite;
-		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + i);
+		*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + i);
 		int row = (i >> 1) & 1;
 		pos.m_x = (float) (i & 1) * half.m_x;
 		pos.m_y = (float) row * half.m_y;
@@ -271,7 +271,7 @@ void cUnk0x4338c0::FUN_00433c50()
 	desc.m_layer = 7;
 	for (i = 0; i < 3; i++) {
 		sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 4 + i);
+		*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 4 + i);
 		m_sprites[4 + i] = sprite;
 		sprite->FUN_004b2e40(&sVec2(0.0f, 0.0f));
 		sprite->FUN_004b2f30(&g_unk0x56be60);
@@ -281,7 +281,7 @@ void cUnk0x4338c0::FUN_00433c50()
 	desc.m_layer = 8;
 	sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 	m_sprites[7] = sprite;
-	*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 7);
+	*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 7);
 	pos = g_unk0x56be80;
 	pos.m_x += g_unk0x5309bc * 0.5f + g_unk0x56be60.m_x;
 	pos.m_y += g_unk0x56be60.m_y * 0.5f;
@@ -297,12 +297,12 @@ void cUnk0x4338c0::FUN_00433c50()
 	for (i = 0; i < 5; i++) {
 		sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 		m_sprites[j++] = sprite;
-		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 8);
+		*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 8);
 		sprite->FUN_004b2e20(1);
 
 		sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 		m_sprites[j++] = sprite;
-		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = *table->FUN_inline_Entry(0x10e + 9);
+		*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 9);
 		sprite->FUN_004b2e20(1);
 
 		FUN_00434060(i, m_level[i]);

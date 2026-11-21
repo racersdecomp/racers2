@@ -216,7 +216,7 @@ struct sGmView {
 
 // Pointer members typed with the names of branch w/g46's gamemgr.h (the superset of this header,
 // to be merged into it): forward declarations only.
-class cGmPauseDetector;
+class cPauseDetector;
 class cPauseScreen;
 class cEffectsManager;
 class cSecondaryFXManager;
@@ -339,7 +339,7 @@ public:
 	int m_unk0x60;               // 0x60
 	int m_unk0x64;               // 0x64
 	int m_unk0x68;               // 0x68
-	cGmPauseDetector* m_unk0x6c; // 0x6c
+	cPauseDetector* m_unk0x6c;   // 0x6c
 	cPauseScreen* m_unk0x70;     // 0x70
 	cLocalisation* m_unk0x74;    // 0x74
 	cHudResources* m_unk0x78;    // 0x78 (0x554470)
