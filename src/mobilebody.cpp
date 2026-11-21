@@ -503,20 +503,21 @@ void cMobileBody::FUN_004a70c0(const sVec3* p_pos)
 	pos->FUN_004a4e50(parentMatrix);
 }
 
-// Conjugate in place, returning the quaternion (0x4a7130 calls the multiply on the result).
-static inline sQuat& FUN_inline_Conjugate(sQuat& p_q)
+// Conjugate of p_in written to p_out, returning p_out. 0x4a7130 passes the same quaternion as both: the two
+// references are not known to be one object, so the copy of w onto itself stays in the code as in the original.
+static inline sQuat& FUN_inline_Conjugate(sQuat& p_out, const sQuat& p_in)
 {
-	p_q.m_x = -p_q.m_x;
-	p_q.m_y = -p_q.m_y;
-	p_q.m_z = -p_q.m_z;
-	p_q.m_w = p_q.m_w;
-	return p_q;
+	p_out.m_x = -p_in.m_x;
+	p_out.m_y = -p_in.m_y;
+	p_out.m_z = -p_in.m_z;
+	p_out.m_w = p_in.m_w;
+	return p_out;
 }
 
 // FUNCTION: LEGORACERS2 0x4a7130
 void cMobileBody::FUN_004a7130(const sQuat* p_rot)
 {
 	m_unk0x88 = *m_unk0xa4->GetRot();
-	FUN_inline_Conjugate(m_unk0x88).FUN_004a5500(*p_rot);
+	FUN_inline_Conjugate(m_unk0x88, m_unk0x88).FUN_004a5500(*p_rot);
 }
 

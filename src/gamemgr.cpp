@@ -792,12 +792,21 @@ char* cGameManager::FUN_00408910(int p_level)
 // The brick list's description: the header copied in from a temporary, then sUniqueBricksInit as plain
 // data (the original calls no sFileName constructor for the copies; 0x4297d0 builds the same block).
 struct sGmBricksDesc {
-	sGmBricksDesc(const sObjectDescHeader& p_head, const sFileName& p_0, const sFileName& p_1, const sFileName& p_2)
+	sGmBricksDesc(const sObjectDescHeader& p_head, void** p_players, int p_count, float p_second, float p_scale,
+		const sFileName& p_0, const sFileName& p_1, const sFileName& p_2)
 		: m_head(p_head)
 	{
 		*(sFileName*) m_name0x60 = p_0;
 		*(sFileName*) m_name0xe0 = p_1;
 		*(sFileName*) m_name0x160 = p_2;
+		m_unk0x1e0 = p_players;
+		m_unk0x1e4 = p_count;
+		m_unk0x1e8 = 0;
+		m_unk0x1ec = 0;
+		m_unk0x1f0 = 0;
+		m_useCollision = 0;
+		m_unk0x279fc = p_second;
+		m_unk0x27a00 = p_scale;
 	}
 
 	sObjectDescHeader m_head; // 0x00
@@ -842,16 +851,8 @@ void cGameManager::FUN_00408bf0(float p_a, float p_b)
 	}
 
 	sObjectDescHeader noNameDesc(2, sName24("NoName"), sName24(g_unk0x553888));
-	sGmBricksDesc bricks(noNameDesc, g_uniqueBricksFile,
-		sFileName(g_unk0x553888), sFileName(g_unk0x553888));
-	bricks.m_unk0x1e0 = (void**) players;
-	bricks.m_unk0x1e4 = g_gmData->m_unk0x18;
-	bricks.m_unk0x1e8 = 0;
-	bricks.m_unk0x1ec = 0;
-	bricks.m_unk0x1f0 = 0;
-	bricks.m_useCollision = 0;
-	bricks.m_unk0x279fc = second;
-	bricks.m_unk0x27a00 = span * 0.7f + p_a;
+	sGmBricksDesc bricks(noNameDesc, (void**) players, g_gmData->m_unk0x18, second, span * 0.7f + p_a,
+		g_uniqueBricksFile, sFileName(g_unk0x553888), sFileName(g_unk0x553888));
 	m_unk0xa0 = new cUniqueBricks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_name0x60);
 	m_unk0xa0->FUN_004a2f10();
 	m_unk0x98->FUN_00460190(g_gmData->m_unk0x0c);

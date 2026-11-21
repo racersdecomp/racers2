@@ -617,7 +617,8 @@ int sSatAxis::FUN_0050d770(const sVec3* p_a, const sVec3* p_b, float p_radius, c
 	m_radius = p_radius;
 	float lo = m_axis.FUN_inline_Dot(*p_p);
 	float hi = m_axis.FUN_inline_Dot(*p_q);
-	float sum = hi + lo;
+	float sum = hi;
+	sum += lo;
 	if ((*(unsigned int*) &hi) & 0x80000000) {
 		m_min = sum;
 		m_max = lo;

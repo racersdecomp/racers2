@@ -223,10 +223,9 @@ int cOilSlick::FUN_00488d90()
 	u.m_x = f * n.m_z - hit.m_z * n.m_y;
 	u.m_y = n.m_x * hit.m_z;
 	w.FUN_inline_Cross(n, u);
-	float s = k_unk0x533918;
-	w *= s;
+	w *= k_unk0x533918;
 	m_quad.m_v[3].m_pos = w;
-	u *= s;
+	u *= k_unk0x533918;
 	w *= -1.0f;
 	m_quad.m_v[0].m_pos = w;
 	m_quad.m_v[2].m_pos = u;
