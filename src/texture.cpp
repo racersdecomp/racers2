@@ -7,6 +7,11 @@
 #include <stdlib.h>
 #include <string.h>
 
+// The mip file extension: a const array of this unit (.rdata, after its maths constants), read by all
+// four users below. The pooled ".MIP" literal belongs to image.cpp (D14).
+// GLOBAL: LEGORACERS2 0x5363c0
+extern const char g_unk0x5363c0[] = ".MIP";
+
 // Hand-written fistp of the frame time step (the caller gets an ebp frame).
 inline int FUN_inline_StepToInt()
 {
@@ -40,7 +45,7 @@ int cTextureItem::FUN_004bf920(char* p_name, sTgaImage* p_image)
 	FUN_inline_Memcpy(name, p_name, len + 1);
 	char* suffix = name + len - 4;
 	strcpy(suffix, "_NM");
-	strcat(suffix, ".MIP");
+	strcat(suffix, g_unk0x5363c0);
 	if (p_image->FUN_004f54a0(name, 0) == 0) {
 		if (p_image->FUN_004f54a0(p_name, 0) == 0) {
 			return 0;
@@ -59,12 +64,12 @@ int cTextureItem::FUN_004bfa60(char* p_name, sTgaImage* p_image)
 	char name[0x84];
 	int len = strlen(p_name);
 	FUN_inline_Memcpy(name, p_name, len + 1);
-	strcpy(name + len - 4, ".MIP");
+	strcpy(name + len - 4, g_unk0x5363c0);
 	if (p_image->FUN_004f54a0(name, 0) == 0) {
 		if (p_image->FUN_004f54a0(p_name, 0) == 0) {
 			return 0;
 		}
-		g_renderer->VTable0xd8(p_name, ".MIP", p_image);
+		g_renderer->VTable0xd8(p_name, g_unk0x5363c0, p_image);
 		p_image->FUN_004f59c0();
 		if (p_image->FUN_004f54a0(name, 0) == 0) {
 			return 0;
@@ -640,7 +645,7 @@ int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c
 			strcpy(name + i, "HighRes\\");
 			strcpy(name + i + 8, p_name + i);
 			i = strlen(name);
-			strcpy(name + i - 4, ".MIP");
+			strcpy(name + i - 4, g_unk0x5363c0);
 			if (cFile::FUN_004a2300(name) == 0) {
 				FUN_inline_Memcpy(name, p_name, len + 1);
 			}
