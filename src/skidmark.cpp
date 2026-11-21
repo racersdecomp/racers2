@@ -211,10 +211,16 @@ inline cUnk0x549dfcView* FUN_inline_SkidRenderer()
 	return g_renderer;
 }
 
+// match-only: low byte of a mesh flag word (model.h sModelMeshFlags) as a bit field: the original ORs the flag in
+// through one.
+struct sSkidMeshFlagByte {
+	unsigned short m_unk0 : 8;
+};
+
 // Sets a flag bit of a mesh.
 inline void FUN_inline_SkidSetFlag(sSkidMesh* p_mesh, int p_flag)
 {
-	((sModelMeshFlags*) &p_mesh->m_unk0x06)->m_unk0 |= p_flag;
+	((sSkidMeshFlagByte*) &p_mesh->m_unk0x06)->m_unk0 |= p_flag;
 }
 
 // The locked index data of an index buffer.

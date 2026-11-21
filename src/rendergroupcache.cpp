@@ -209,7 +209,7 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 	if (p_entry->m_unk0x00 == 0) {
 		inst = (cUnk0x48*) p_entry->m_unk0x0c;
 		mesh = (sModelMesh*) p_entry->m_unk0x08;
-		mesh->m_flags.m_hidden = ~(inst->m_flags >> 3) & 1;
+		((sModelMeshFlagBits*) &mesh->m_flags)->m_hidden = ~(inst->m_flags >> 3) & 1;
 		if (m_unk0x4c8 != 0) {
 			m_unk0x4c8 = 0;
 			VTable0x124(0xe);
