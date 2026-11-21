@@ -376,7 +376,7 @@ cCarBuilderScreen::~cCarBuilderScreen()
 
 extern sFileName g_wheelModels[14]; // 0x56d998 (legocar.cpp)
 #define g_unk0x56d998 ((char (*)[0x80]) g_wheelModels)
-extern int g_unk0x5327d0[]; // pairs of floats (copied as raw dwords)
+extern const int g_unk0x5327d0[]; // pairs of floats (copied as raw dwords)
 
 // match-only (I10): inline twins of the description constructors of carbuilderwheel.h / carbuilder.h. The original
 // expands them here (the flag word folded to 2 = sObjectFlags(1, 0, ...), the names copied from the constructors'

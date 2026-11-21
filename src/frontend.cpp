@@ -1238,10 +1238,10 @@ inline int FrontEndFloatToInt(float p_f)
 }
 
 // GLOBAL: LEGORACERS2 0x5302b0
-int g_unk0x5302b0[16] = {0, 576, 1, 578, 2, 574, 4, 579, 5, 581, 6, 580, 7, 582, 8, 577};
+extern const int g_unk0x5302b0[16] = {0, 576, 1, 578, 2, 574, 4, 579, 5, 581, 6, 580, 7, 582, 8, 577};
 
 // GLOBAL: LEGORACERS2 0x5302f0
-int g_unk0x5302f0[2] = {3, 574};
+extern const int g_unk0x5302f0[2] = {3, 574};
 
 
 // FUNCTION: LEGORACERS2 0x422710
@@ -1249,7 +1249,7 @@ void cFrontEnd::FUN_00422710()
 {
 	switch (Level(m_depth).m_screen) {
 	case 11: {
-		int* table = FUN_0049a760()->VTable0x7c() != 0 ? g_unk0x5302f0 : g_unk0x5302b0;
+		const int* table = FUN_0049a760()->VTable0x7c() != 0 ? g_unk0x5302f0 : g_unk0x5302b0;
 		int value = table[FUN_00423870(0) * 2];
 		if (value != g_unk0x53e3bc->m_language) {
 			g_unk0x53e3bc->m_language = value;
@@ -2242,7 +2242,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10((FUN_00423230() != 0xb) ? 0xb2 : 0xb7, 0, 0);
 		cMenuChoice* list = (cMenuChoice*) FUN_00420c80(9);
 		if (list != 0) {
-			int* table = g_unk0x5302f0;
+			const int* table = g_unk0x5302f0;
 			if (FUN_0049a760()->VTable0x7c() == 0) {
 				table = g_unk0x5302b0;
 			}
