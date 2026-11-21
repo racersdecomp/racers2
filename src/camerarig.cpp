@@ -53,10 +53,10 @@ sName24 g_unk0x572b40 = sName24("noname");
 float g_unk0x547ad4 = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x5331b4
-float g_unk0x5331b4 = 0.25f;
+extern const float g_unk0x5331b4 = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x5331b8
-float g_unk0x5331b8 = 0.4f;
+extern const float g_unk0x5331b8 = 0.4f;
 
 // GLOBAL: LEGORACERS2 0x572b34
 float g_unk0x572b34 = 1.0f / g_unk0x547ad4;

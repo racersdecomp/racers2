@@ -1021,8 +1021,8 @@ struct sDepthFormats {
 	int m_formats[6];
 	int m_count;
 };
-extern const sDepthFormats g_unk0x549e00;
-extern const sDepthFormats g_unk0x549e1c;
+extern sDepthFormats g_unk0x549e00;
+extern sDepthFormats g_unk0x549e1c;
 
 unsigned int FUN_004ae9d0(unsigned int p_max);
 

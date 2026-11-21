@@ -10,9 +10,10 @@
 // 0x4c4140, 0x4c41a0, 0x4c4200 and 0x4c4cb0 are members of the sUnk0x4faef0Owner placeholder, which
 // is really cTerrain2 (the other users of this class go through that name).
 
-// Per-vertex "hole" flags of the patch built by FUN_004c46e0, one per vertex (91 = 10 * 9 + 1).
+// Per-vertex "hole" flags of the patch built by FUN_004c46e0, one per vertex. At most 90: this unit's
+// g_twoPi copy (maths.h) follows at 0x67a684.
 // GLOBAL: LEGORACERS2 0x67a51c
-int g_unk0x67a51c[0x5b];
+int g_unk0x67a51c[0x5a];
 
 // Edge flags with nothing set, passed to sTerrainMip::FUN_004cb340.
 // GLOBAL: LEGORACERS2 0x67a688
