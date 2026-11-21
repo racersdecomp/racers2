@@ -13,6 +13,9 @@ static sName24 g_unk0x56e900 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x542aec
 static const float k_unk0x542aec = 0.5f;
+// The object's own name, an array of this unit (the pooled literal belongs to mechai.cpp, D14).
+// GLOBAL: LEGORACERS2 0x542af0
+char g_unk0x542af0[] = "cMechAIObject";
 
 // GLOBAL: LEGORACERS2 0x53169c
 static const float k_unk0x53169c = 0.25f;
@@ -97,7 +100,7 @@ void cAIObject0x445ef0::FUN_004a2f10()
 	unsigned int& flags = m_unk0x1f4->m_flags;
 	flags = flags & 0xffe0dfff | 0xc000;
 	FUN_004b9850(m_unk0x1f4->cMobileBody::m_unk0x08);
-	m_unk0x90 = "cMechAIObject";
+	m_unk0x90 = g_unk0x542af0;
 	m_unk0x1f8 = m_unk0x1f4->m_unk0x1e4;
 	m_unk0x1f8->m_mode = 1;
 	m_unk0x1fc = m_unk0x1f8->FUN_004c5560("IDLE_LOOP", 1);
