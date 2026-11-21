@@ -36,11 +36,11 @@ MILESTONES = [
     ('Reproduce the original toolchain', 'done', 'VC6 SP5: our build carries the same compiler and CRT build numbers as the game'),
     ('Parallel workflow', 'done', 'Workers in their own worktrees and branches; a dedicated integrator merges behind a verified full build'),
     ('Application object and DirectShow base classes', 'done', 'cLR2App, plus the statically linked DirectShow library compiled from SDK source'),
-    ('Engine units, wave 2', 'active', 'Maths, display, sound, collision, models, object factory, profiler and more: decompiled by workers, being integrated'),
-    ('Game code, first units', 'active', 'First workers on the game-code half of the exe (0x401000-0x49a000)'),
-    ('Resolve the remaining near-misses', 'active', 'Functions at 56-98% similar; compiler version and flags are ruled out, so the source shape is still wrong'),
-    ('Decompile WinMain', 'active', 'The real entry point, replacing the placeholder'),
-    ('Large functions', 'todo', 'The 262 functions over 800 bytes hold about 39% of game code and are being left as stubs for now'),
+    ('Engine units and game code', 'done', 'Every hand-written game function is written: 5374 of them; the other 132 are compiler-generated, folded or split pieces that need no source of their own'),
+    ('Decompile WinMain', 'done', 'The real entry point replaces the placeholder; the rebuilt exe starts on its own'),
+    ('Run a build made only from our source', 'done', 'The rebuilt exe boots to the main menu and runs a scripted arcade race, compared frame by frame with the original'),
+    ('Byte-match the remaining functions', 'active', 'About 750 functions are still not byte-identical; most differ only in register choice, instruction order or stack slots. From 2026-11-21 the exact count includes 198 one-byte paired thunks, which is the step in the history chart'),
+    ('Compiler research', 'active', 'Working out the instruction scheduler of the original compiler, stack-slot and register tie-break models so the last functions can be matched from source'),
 ]
 
 
