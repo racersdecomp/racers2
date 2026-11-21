@@ -544,12 +544,18 @@ int cLegoBrick::VTable0x50()
 	return sizeof(cLegoBrick);
 }
 
+// Layer bits of the flags word, updated through its address (as cCheckPoint does): the stored value is
+// then not carried into the test that follows, so it is a one-use temporary of the scratch rotation.
+static inline void FUN_inline_Flags(unsigned int* p_flags, unsigned int p_clear, unsigned int p_set)
+{
+	*p_flags = *p_flags & p_clear | p_set;
+}
+
 // FUNCTION: LEGORACERS2 0x43f920
 void cLegoBrick::FUN_004a2f10()
 {
 	cGeneralMobile::FUN_004a2f10();
-	unsigned int flags = m_flags;
-	m_flags = (flags & 0xffe03fff) | 0x2000;
+	FUN_inline_Flags(&m_flags, 0xffe03fff, 0x2000);
 	if ((m_flags & 0x800000) == 0) {
 		if (m_unk0x18c->m_unk0x58->m_unk0x1bc->FUN_0044b060() == 1) {
 			g_unk0x5543f8.FUN_0045e930(m_unk0x48, 0);
