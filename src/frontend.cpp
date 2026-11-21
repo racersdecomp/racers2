@@ -162,7 +162,7 @@ FE_SIZE_CHECK(chkSettings, sGameSettings, 0x7fbc);
 int g_unk0x53ee5c[2] = {15, 37};
 
 // GLOBAL: LEGORACERS2 0x5302ac
-float g_unk0x5302ac = 0.5f;
+extern const float g_unk0x5302ac = 0.5f;
 
 // 0x530380 (1 / 6) is a shared __real constant (hud.cpp uses it too): not annotated, a literal below.
 

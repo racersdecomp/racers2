@@ -33,13 +33,13 @@ sName24 g_unk0x5741a8 = sName24("noname");
 float g_unk0x5489bc = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x533738
-float g_unk0x533738 = 0.25f;
+extern const float g_unk0x533738 = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x53374c
-float g_unk0x53374c = 5.0f;
+extern const float g_unk0x53374c = 5.0f;
 
 // GLOBAL: LEGORACERS2 0x533750
-float g_unk0x533750 = 2.0f;
+extern const float g_unk0x533750 = 2.0f;
 
 // GLOBAL: LEGORACERS2 0x574198
 float g_unk0x574198 = 1.0f / g_unk0x5489bc;
@@ -48,28 +48,28 @@ float g_unk0x574198 = 1.0f / g_unk0x5489bc;
 float g_unk0x5741a0 = 1.0f / g_unk0x533738;
 
 // GLOBAL: LEGORACERS2 0x533754
-float g_unk0x533754 = 0.2f;
+extern const float g_unk0x533754 = 0.2f;
 
 // GLOBAL: LEGORACERS2 0x533758
-float g_unk0x533758 = 3.0f;
+extern const float g_unk0x533758 = 3.0f;
 
 // GLOBAL: LEGORACERS2 0x53375c
-float g_unk0x53375c = 0.08f;
+extern const float g_unk0x53375c = 0.08f;
 
 // GLOBAL: LEGORACERS2 0x533760
-float g_unk0x533760 = 2.4f;
+extern const float g_unk0x533760 = 2.4f;
 
 // GLOBAL: LEGORACERS2 0x53373c
-float g_unk0x53373c = 0.5f;
+extern const float g_unk0x53373c = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x533740
-float g_unk0x533740 = 5.0f;
+extern const float g_unk0x533740 = 5.0f;
 
 // GLOBAL: LEGORACERS2 0x533744
-float g_unk0x533744 = 2.0f;
+extern const float g_unk0x533744 = 2.0f;
 
 // GLOBAL: LEGORACERS2 0x533748
-float g_unk0x533748 = 1.4f;
+extern const float g_unk0x533748 = 1.4f;
 
 // Set to 1 once the shard directions have been computed (0x485d40).
 // GLOBAL: LEGORACERS2 0x5740a0
