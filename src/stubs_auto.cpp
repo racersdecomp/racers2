@@ -100,9 +100,6 @@ cUnk0x4d7eb0* g_unk0x6ff040;
 // GLOBAL: LEGORACERS2 0x6ff400
 wchar_t g_unk0x6ff400[0x80];
 
-// autostub: ?g_k0x52f7a4@@3MB
-extern const float g_k0x52f7a4 = 0;
-
 // ---- Functions ----
 
 // autostub: ?FUN_004047a0@cUnk0x535fa0@@QAEHPAUsUnk0x4f4eb0@@@Z

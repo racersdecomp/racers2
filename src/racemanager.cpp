@@ -71,6 +71,9 @@ const float g_k0x52f798 = 120.0f;
 // GLOBAL: LEGORACERS2 0x52f79c
 const float g_k0x52f79c = 1e+11f;
 const float g_k0x52f7a0 = 1.1f;
+// External linkage: slizerdisk.cpp's angle table reads this constant. A plain namespace-scope const is
+// file-local in C++, so that reference used to resolve to a zero autostub (eq1: 0x48be10 stored 0).
+extern const float g_k0x52f7a4;
 // GLOBAL: LEGORACERS2 0x52f7a4
 const float g_k0x52f7a4 = -0.25f;
 // GLOBAL: LEGORACERS2 0x52f7a8
