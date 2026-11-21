@@ -306,7 +306,8 @@ struct sSlizerAngles {
 		m_f[13] = 0.0f;
 		m_f[14] = 0.0f;
 		m_f[1] = c_pi * 0.5f;
-		m_f[4] = g_k0x52f7a4 * c_pi;
+		float pi = c_pi; // match-only: X3 local makes pi the first-loaded operand (fld pi; fmul k)
+		m_f[4] = g_k0x52f7a4 * pi;
 		m_f[5] = g_unk0x52f49c * c_pi;
 		m_f[7] = -c_pi;
 		m_f[8] = (c_pi * 3.0f) * g_k0x52f7a4;

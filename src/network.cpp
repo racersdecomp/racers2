@@ -1128,9 +1128,9 @@ int cNetwork::FUN_004f47c0(int p_unused)
 	}
 
 	unsigned int frame = m_waitFrame;
-	volatile unsigned int* seq = (unsigned int*) ((char*) player + 0x144);
-	for (int n = 0x3f; n >= 0; n--, seq--) {
-		if (*seq == frame) {
+	int n = 0x40;
+	while (n--) {
+		if (player->m_seqA[n] == frame) {
 			m_waitPlayer = 0;
 			return 1;
 		}
