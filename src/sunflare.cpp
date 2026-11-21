@@ -1,7 +1,8 @@
-// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// This unit's pi (0x532b54): maths.h's copy is this one, so the 2 pi initialiser loads it (rule D3).
 // GLOBAL: LEGORACERS2 0x532b54
 const float c_sunFlarePi = 3.1415927f;
 #define LR2_UNIT_PI c_sunFlarePi
+
 #include "sunflare.h"
 
 #include "camera.h"
@@ -87,10 +88,10 @@ void cSunFlare::FUN_004a2f10()
 		desc.m_unk0x40 = 0.0f;
 		desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		desc.m_rect[1] = sVec2(0.0f, 0.0f);
-		desc.m_color = *(unsigned int*) &sSunFlareInitColor(0, 0, 0, 0);
+		desc.m_mat.m_color = *(unsigned int*) &sSunFlareInitColor(0, 0, 0, 0);
 		desc.m_mode = 1;
 		desc.m_unk0x44 = 4;
-		desc.m_texture = m_texture[c_sunFlareTexture[i]];
+		desc.m_mat.m_texture = m_texture[c_sunFlareTexture[i]];
 		desc.m_uv[0] = sVec2(0.0f, 0.0f);
 		desc.m_uv[1] = sVec2(1.0f, 1.0f);
 		m_sprite[i] = g_overlayManager.FUN_004b33b0(&desc);
@@ -99,11 +100,11 @@ void cSunFlare::FUN_004a2f10()
 
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
 	desc.m_rect[1] = sVec2(1.0f, 1.0f);
-	desc.m_color = *(unsigned int*) &sSunFlareInitColor(0, 0, 0, 0);
+	desc.m_mat.m_color = *(unsigned int*) &sSunFlareInitColor(0, 0, 0, 0);
 	desc.m_unk0x40 = 0.0f;
 	desc.m_mode = 0;
 	desc.m_unk0x44 = 2;
-	desc.m_texture = -1;
+	desc.m_mat.m_texture = -1;
 	desc.m_uv[0] = sVec2(0.0f, 0.0f);
 	desc.m_uv[1] = sVec2(1.0f, 1.0f);
 	m_sprite[i] = g_overlayManager.FUN_004b33b0(&desc);

@@ -111,8 +111,8 @@ void cHudManager::FUN_0042d270()
 		c = markers[2]->m_pos;
 	}
 
-	m_originX = a.m_x;
-	m_originY = a.m_z;
+	m_origin.m_x = a.m_x;
+	m_origin.m_y = a.m_z;
 	float lenBC = FUN_inline_FlatDistance(c, b);
 	float lenAB = FUN_inline_FlatDistance(a, b);
 	float dx = c.m_x - a.m_x;
@@ -153,28 +153,28 @@ void cHudManager::FUN_0042d270()
 }
 
 // FUNCTION: LEGORACERS2 0x42d5f0
-void cHudManager::FUN_0042d5f0(const sVec3* p_pos, float* p_out)
+void cHudManager::FUN_0042d5f0(const sVec3* p_pos, sVec2* p_out)
 {
 	FUN_inline_Rotate(p_pos->m_x, p_pos->m_y, p_pos->m_z, p_out);
-	p_out[0] = m_scaleX * p_out[0];
-	p_out[1] = m_scaleY * p_out[1];
+	p_out->m_x = m_scaleX * p_out->m_x;
+	p_out->m_y = m_scaleY * p_out->m_y;
 
-	if (p_out[0] < 0.0f) {
-		p_out[0] = 0.0f;
+	if (p_out->m_x < 0.0f) {
+		p_out->m_x = 0.0f;
 	}
-	else if (p_out[0] > m_width) {
-		p_out[0] = m_width;
-	}
-
-	if (p_out[1] < 0.0f) {
-		p_out[1] = 0.0f;
-	}
-	else if (p_out[1] > m_height) {
-		p_out[1] = m_height;
+	else if (p_out->m_x > m_width) {
+		p_out->m_x = m_width;
 	}
 
-	p_out[0] = p_out[0] - m_width * 0.5f;
-	p_out[1] = p_out[1] - m_height * 0.5f;
+	if (p_out->m_y < 0.0f) {
+		p_out->m_y = 0.0f;
+	}
+	else if (p_out->m_y > m_height) {
+		p_out->m_y = m_height;
+	}
+
+	p_out->m_x = p_out->m_x - m_width * 0.5f;
+	p_out->m_y = p_out->m_y - m_height * 0.5f;
 }
 
 // Four colour bytes built in the argument list of the sprite colour call.
@@ -209,7 +209,7 @@ void cHud::FUN_0042d6e0()
 					sRacerProgress* racer = &supervisor->m_racers[i];
 					sVec3 pos = *racer->m_racer->GetPos();
 					sVec2 screen;
-					m_manager->FUN_0042d5f0(&pos, (float*) &screen);
+					m_manager->FUN_0042d5f0(&pos, &screen);
 					cHudManager* mgr = m_manager; // match-only: G9 (an inline accessor in the original?)
 					screen += *mgr->m_positions.FUN_0042dd40(0xe);
 					dot->FUN_004b2e40(&screen);
@@ -227,7 +227,7 @@ void cHud::FUN_0042d6e0()
 		for (int i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
 			sVec3 pos = *((cAIObject*) g_unk0x53e3c0->m_players[i])->VTable0x54();
 			sVec2 screen;
-			m_manager->FUN_0042d5f0(&pos, (float*) &screen);
+			m_manager->FUN_0042d5f0(&pos, &screen);
 			cHudManager* mgr = m_manager; // match-only: G9
 			screen += *mgr->m_positions.FUN_0042dd40(0x3a);
 			m_sprites[0x12 + i]->FUN_004b2e40(&screen);

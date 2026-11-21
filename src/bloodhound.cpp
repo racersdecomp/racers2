@@ -11,6 +11,7 @@ static const float g_unk0x533554 = 3.1415927f;
 #include "terrain.h"
 #include "startlights.h"
 #include "weapondesc.h"
+#include "objflags.h"
 
 #include <math.h>
 
@@ -261,15 +262,8 @@ void cBloodhound::VTable0x5c()
 {
 	((cGameManager*) this)->FUN_00479030(); // the shared empty function (D4)
 	m_unk0x184 = 4;
-	if ((m_flags & 8) != 0) {
-		m_flags &= ~8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-	if ((m_flags & 2) != 0) {
-		m_flags &= ~2;
-	}
+	FUN_inline_ClearFlagNotify(&m_flags, 8);
+	FUN_inline_ClearFlag(&m_flags, 2);
 	m_unk0x1d4 = 0;
 	m_unk0x1d8 = 0;
 	m_unk0x1ec = 0;

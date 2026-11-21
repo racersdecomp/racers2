@@ -601,9 +601,7 @@ sVec3* sRacerProgress::FUN_004bca80()
 	if (!m_directionValid) {
 		if (m_distance > 0.001f) {
 			float inv = 1.0f / m_distance;
-			m_direction.m_x = inv * m_direction.m_x;
-			m_direction.m_y = inv * m_direction.m_y;
-			m_direction.m_z = inv * m_direction.m_z;
+			m_direction *= inv;
 			m_directionValid = 1;
 		}
 		else {

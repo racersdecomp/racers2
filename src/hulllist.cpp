@@ -35,7 +35,8 @@ inline sTriCell::~sTriCell()
 		g_unk0x6fdff4 |= 1;
 
 		if (m_pool) {
-			cMemManager::GetInstance()->Free(m_pool);
+			cMemManager* mm = cMemManager::GetInstance();
+			mm->Free(m_pool);
 		}
 	}
 }

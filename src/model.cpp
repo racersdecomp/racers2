@@ -174,13 +174,15 @@ void cModel::FUN_004a7510(cUnk0x48* p_inst)
 		((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x3c(&inst->m_pos, inst->m_model->m_radius, m_unk0x04, &inst->m_unk0xd4);
 	}
 
+	sModelMesh* mesh;
+	sModelMesh* end;
 	if (inst->m_unk0xc0) {
 		if (m_unk0x10) {
 			group = m_unk0x10;
 		}
 
-		sModelMesh* mesh = group->m_meshes;
-		sModelMesh* end = mesh + group->m_numMeshes;
+		mesh = group->m_meshes;
+		end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
 			mesh->m_flags.m_hidden = !visible;
@@ -202,8 +204,8 @@ void cModel::FUN_004a7510(cUnk0x48* p_inst)
 		}
 	}
 	else {
-		sModelMesh* mesh = group->m_meshes;
-		sModelMesh* end = mesh + group->m_numMeshes;
+		mesh = group->m_meshes;
+		end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
 			mesh->m_flags.m_hidden = !visible;
@@ -693,13 +695,13 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 	int numBitmaps;
 	int numMaterials;
 	int geoTag;
+	int chunkSize;
 	int i;
 	int bitmapIndex;
 
 	file->FUN_004a2290(&m_magic, 4, 1);
 	if (m_magic >= 0x314c444d) {
-		int ignored;
-		file->FUN_004a2290(&ignored, 4, 1);
+		file->FUN_004a2290(&chunkSize, 4, 1);
 	}
 
 	file->FUN_004a2290(&m_unk0x34, 0xc, 1);
@@ -779,7 +781,6 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 		geoTag = 0x304f4547;
 	}
 	else {
-		int chunkSize;
 		file->FUN_004a2290(&geoTag, 4, 1);
 		file->FUN_004a2290(&chunkSize, 4, 1);
 		if (geoTag == 0x30473250) {
@@ -1288,13 +1289,13 @@ int sModelResources::FUN_004a97f0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4a9810
-void sModelResources::FUN_004a9810(int p_index, short p_id)
+void sModelResources::FUN_004a9810(int p_index, int p_id)
 {
-	m_ids[p_index] = p_id;
+	m_ids[p_index] = (short) p_id;
 }
 
 // FUNCTION: LEGORACERS2 0x4a9830
-void sModelResources::FUN_004a9830(int p_index, short p_id)
+void sModelResources::FUN_004a9830(int p_index, int p_id)
 {
-	m_ids[m_count0 + p_index] = p_id;
+	m_ids[m_count0 + p_index] = (short) p_id;
 }

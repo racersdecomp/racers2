@@ -133,7 +133,7 @@ void cMenuItem::FUN_00419780(const sVec2* p_pos, float p_width, int p_layer, flo
 		}
 		sprite->FUN_004b2e40(&pos);
 		sprite->FUN_004b2f30(&size);
-		*(sSpriteTexEntry*) &sprite->m_desc.m_texture = table->m_entries[0xa8 + i];
+		*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = table->m_entries[0xa8 + i];
 		sprite->FUN_004b3070(p_layer);
 		sprite->FUN_004b2e20(1);
 		i++;
@@ -352,7 +352,7 @@ void cMenuVolume::FUN_00419cb0(int p_id, const sVec2* p_pos, float p_value, int 
 		pos += g_volumeOffsets[i];
 		VolSprite(m_sprites, i)->FUN_004b2e40(&pos);
 		VolSprite(m_sprites, i)->FUN_004b2f30(&g_volumeSizes[i]);
-		*(sSpriteTexEntry*) &VolSprite(m_sprites, i)->m_desc.m_texture = table->m_entries[0xa4 + i];
+		*(sSpriteTexEntry*) &VolSprite(m_sprites, i)->m_desc.m_mat.m_texture = table->m_entries[0xa4 + i];
 		VolSprite(m_sprites, i)->FUN_004b2e20(1);
 		i++;
 	} while (i < 4);
@@ -590,7 +590,7 @@ void cMenuSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, floa
 	for (i = 0; i < 4; i++) {
 		SliderSpriteRef(m_sprites, i) = g_overlayManager.FUN_004b33b0(&desc);
 		// REAL BUG fixed (L1b): the index was 0xac; the original copies from table + 0xd60 = entry 0xab.
-		*(sSpriteTexEntry*) &SliderSprite(m_sprites, i)->m_desc.m_texture = table->m_entries[0xab + i];
+		*(sSpriteTexEntry*) &SliderSprite(m_sprites, i)->m_desc.m_mat.m_texture = table->m_entries[0xab + i];
 		SliderSprite(m_sprites, i)->FUN_004b3070((i == 3) + 9);
 		SliderSprite(m_sprites, i)->FUN_004b2e20(1);
 	}

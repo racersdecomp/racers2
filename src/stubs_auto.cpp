@@ -81,10 +81,6 @@ cUnk0x535fa0* g_unk0x679e34;
 // GLOBAL: LEGORACERS2 0x679e38
 cUnk0x679e38* g_unk0x679e38;
 
-// autostub: ?g_unk0x679fe0@@3HA
-// GLOBAL: LEGORACERS2 0x679fe0
-int g_unk0x679fe0;
-
 // autostub: ?g_unk0x6ff034@@3PAUsVec3@@A
 // GLOBAL: LEGORACERS2 0x6ff034
 sVec3* g_unk0x6ff034;

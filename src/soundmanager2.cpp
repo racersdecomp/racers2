@@ -22,8 +22,8 @@
 // FUNCTION: LEGORACERS2 0x4b0800
 cSoundSample* cSoundManager::FUN_004b0800(const char* p_name)
 {
-	cSoundSample* p = m_samples;
-	for (int i = 0; i < 0x100; i++, p++) {
+	for (int i = 0; i < 0x100; i++) {
+		cSoundSample* p = &m_samples[i];
 		if (p->m_unk0x84 != 0 && strcmp(p->m_name.m_name, p_name) == 0) {
 			return p;
 		}

@@ -68,10 +68,27 @@ struct sOverlayRenderState {
 	sOverlayRenderStage m_stages[4];   // 0x08
 };
 
+// Colour and texture of a sprite: an embedded struct with its own constructor (its `this` is the
+// strength-reduced base of cOverlayManager's sprite-array loop, 0x4b30c0). The PS2 build's sOverlayProps
+// has the same offsets: a 4-byte colour class (cBGRA) at 0x28, set to white with the members, and the
+// texture page int at 0x2c; it does not show whether the two were wrapped in one struct.
+// SIZE 0x08
+struct sOverlaySpriteMat {
+	sOverlaySpriteMat() : m_color(0xffffffff), m_texture(0) {}
+
+	// Used by sOverlaySprite::FUN_004b3050. Rule G10: this struct (+11 front-end symbols), this setter (+5) and
+	// the removed duplicate sObjectDescHead (-16) leave the symbol count after overlay.h unchanged; 0x4e2850,
+	// 0x434ed0, 0x4360d0, 0x446790 and 0x4297d0 move when it changes (tools/g10predict.py before editing).
+	void SetAlpha(unsigned char p_alpha) { ((unsigned char*) &m_color)[3] = p_alpha; }
+
+	unsigned int m_color; // 0x00 ARGB, alpha at 0x03
+	int m_texture;        // 0x04 the low 16 bits go to the render state
+};
+
 // Description of a sprite; also the quad passed to the renderer.
 // SIZE 0x54
 struct sOverlaySpriteDesc {
-	sOverlaySpriteDesc() : m_color(0xffffffff), m_texture(0)
+	sOverlaySpriteDesc()
 	{
 		m_unk0x40 = 0;
 		m_unk0x44 = 0;
@@ -87,8 +104,7 @@ struct sOverlaySpriteDesc {
 	sVec2 m_clip[2];        // 0x10 drawn only when m_rect overlaps this
 	float m_tileW;          // 0x20 tile size for m_mode 2
 	float m_tileH;          // 0x24
-	unsigned int m_color;   // 0x28 ARGB, alpha at 0x2b
-	int m_texture;          // 0x2c the low 16 bits go to the render state
+	sOverlaySpriteMat m_mat; // 0x28
 	sVec2 m_uv[2];          // 0x30
 	float m_unk0x40;        // 0x40: rotation angle
 	int m_unk0x44;          // 0x44
@@ -254,20 +270,6 @@ struct sOverlaySpriteNode {
 struct sOverlayTextNode {
 	cOverlayText* m_item;     // 0x00
 	sOverlayTextNode* m_next; // 0x04
-};
-
-// Head of an object description (the part cObject's constructor reads). The manager is built
-// from one of these on the stack, not from a full sObjectDesc.
-// SIZE 0x34
-struct sObjectDescHead {
-	sObjectDescHead(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	unsigned int m_flags;   // 0x00
-	sName24 m_name;         // 0x04
-	sName24 m_parentName;   // 0x1c
 };
 
 // SIZE 0x24950

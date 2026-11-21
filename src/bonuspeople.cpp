@@ -1,5 +1,9 @@
 // The unit has its own gamestatics copies below (orig names, own layout): keep the header's out.
 #define GAMESTATICS_H
+// This unit's pi (0x53473c); the maths.h copy is this one (rule D3).
+// GLOBAL: LEGORACERS2 0x53473c
+static const float k_pi = 3.1415927f;
+#define LR2_UNIT_PI k_pi
 #include "bonuspeople.h"
 #include "scripttrigger.h"
 
@@ -18,8 +22,6 @@
 // GLOBAL: LEGORACERS2 0x578600
 static sName24 g_noName = sName24("noname");
 
-// GLOBAL: LEGORACERS2 0x53473c
-static const float k_pi = g_pi;
 
 // GLOBAL: LEGORACERS2 0x549618
 static const float k_unk0x549618 = 0.5f;

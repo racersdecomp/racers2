@@ -11,6 +11,7 @@
 #include "profile.h"
 #include "skybox.h"
 #include "stubs.h"
+#include "objflags.h"
 
 // Object drawing: cObject's model instance and the per-frame draw of the object list.
 // The unit's maths.h 2 pi initialiser is at 0x4aa3f0 / 0x4aa400 (compiler-generated); it ends
@@ -183,9 +184,7 @@ void cObjectList::FUN_004aa7b0(float p_dt)
 			phys->VTable0x44(&pos, &rot);
 
 			if (object->m_flags & 0x2000000) {
-				if (object->m_flags & 0x2000000) {
-					object->m_flags &= ~0x2000000;
-				}
+				FUN_inline_ClearFlag(&object->m_flags, 0x2000000);
 
 				object->FUN_004a3010((int) phys->VTable0x14(), (int) phys->VTable0x1c());
 				phys->VTable0x40();
@@ -242,9 +241,9 @@ static inline void FUN_DrawDebugBars()
 	texture.m_texture = -1;
 	texture.m_uv[0] = sVec2(0.0f, 0.0f);
 	texture.m_uv[1] = sVec2(1.0f, 1.0f);
-	*(sSpriteTexEntry*) &quad.m_texture = texture;
+	*(sSpriteTexEntry*) &quad.m_mat.m_texture = texture;
 	quad.m_unk0x44 = 0;
-	quad.m_color = 0xffffffff;
+	quad.m_mat.m_color = 0xffffffff;
 
 	RENDER_DISPLAY->VTable0x098(0);
 	for (i = 0; i < 32; i++) {
@@ -262,7 +261,7 @@ static inline void FUN_DrawDebugBars()
 	for (j = 0x90; j < 400; j += 8) {
 		unsigned char scratch[4];
 		unsigned char* colour = g_renderer->FUN_004be460(scratch, j % 0x168, 0x3ff, 0x3ff);
-		quad.m_color = *(unsigned int*) colour;
+		quad.m_mat.m_color = *(unsigned int*) colour;
 		RENDER_DISPLAY->VTable0x0f4(&quad, (sTexSet*) &state);
 		RENDER_DISPLAY->VTable0x124(0xc);
 	}

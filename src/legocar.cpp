@@ -1640,8 +1640,8 @@ void cLegoCarBody::VTable0x4c()
 // FUNCTION: LEGORACERS2 0x4449e0
 void cLegoCar::VTable0x54(float p_value)
 {
-	*(int*) &m_unk0x1b0 = *(int*) &p_value;
-	FUN_inline_BodyOf(this)->VTable0x4c();
+	m_unk0x1b0 = p_value;
+	VTable0x4c();
 }
 
 // GLOBAL: LEGORACERS2 0x5315a0
