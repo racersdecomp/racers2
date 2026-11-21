@@ -1186,7 +1186,8 @@ void cGameManager::FUN_00409950()
 	}
 	m_unk0x88 = new cHudManager((sObjectDesc*) &hudDesc);
 	m_unk0x88->FUN_004a2f10();
-	m_unk0x88->m_flags |= 0x400000;
+	unsigned int* hudFlags = &m_unk0x88->m_flags;
+	*hudFlags |= 0x400000;
 	m_unk0xd4->FUN_00502a10(0.9f);
 	m_unk0xd4->FUN_004339e0(0);
 

@@ -540,7 +540,8 @@ void cUnk0x549dfcView::FUN_004be330()
 			}
 			else {
 				VTable0x114(i)->VTable0x0c();
-				VTable0x114(i)->m_unk0x06 &= ~1;
+				cTextureObject* tex = VTable0x114(i);
+				tex->m_unk0x06 &= ~1;
 			}
 		}
 	}
