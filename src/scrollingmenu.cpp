@@ -1949,10 +1949,10 @@ void cMenuText::FUN_004639d0(int p_id, unsigned int p_flags, float p_speed)
 // FUNCTION: LEGORACERS2 0x463a60
 void cMenuText::FUN_00463a60(const wchar_t* p_text, unsigned int p_flags, float p_speed)
 {
-	int count = 0;
 	m_text->FUN_004b3980(p_text, p_flags, p_speed);
 	m_text->FUN_004b3e50(m_scale);
 
+	int count = 0;
 	float width = m_text->m_width;
 	m_width = width;
 	if (width > 0.0001f) {
