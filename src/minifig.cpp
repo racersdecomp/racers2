@@ -5,7 +5,17 @@
 
 #include "flare.h"
 #include "rageflame.h"
-#include "gamestatics.h"
+// gamestatics.h's statics, written out so the unit's 0.25 can be annotated (0x44e3a0 divides by it).
+#ifndef GAMESTATICS_H
+#define GAMESTATICS_H
+#include "name.h"
+static sName24 g_noname("noname");
+static float g_unkHalf = 0.5f;           // in .data
+// GLOBAL: LEGORACERS2 0x531b24
+static const float g_unkQuarter = 0.25f; // in .rdata
+static float g_unkInvHalf = 1.0f / g_unkHalf;
+static float g_unkInvQuarter = 1.0f / g_unkQuarter;
+#endif
 #include "maths.h"
 
 #include <math.h>
@@ -782,7 +792,7 @@ void cMiniFig::FUN_00450070(float p_time)
 // FUNCTION: LEGORACERS2 0x450300
 void cMiniFig::FUN_00450300(const char* p_name, float p_a, int p_b)
 {
-	if (m_unk0x138 <= 0.25f) {
+	if (m_unk0x138 <= g_unkQuarter) {
 		m_unk0x140 = p_name;
 		return;
 	}
@@ -796,7 +806,7 @@ void cMiniFig::FUN_00450300(const char* p_name, float p_a, int p_b)
 
 	anim->FUN_004c5720(on);
 	m_unk0x138 = 0.0f;
-	m_unk0x13c = anim->m_tracks[m_unk0x144]->m_entry->m_unk0x144 / p_a - 0.25f;
+	m_unk0x13c = anim->m_tracks[m_unk0x144]->m_entry->m_unk0x144 / p_a - g_unkQuarter;
 	anim->FUN_004c56c0(m_unk0x144, p_a);
 	m_unk0x144 = m_unk0x144 == 0;
 	if (p_b != m_unk0x16c) {

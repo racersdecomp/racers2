@@ -812,7 +812,8 @@ cSoundVoice* cTextBox::FUN_00438d60(int p_speaker, int* p_last)
 
 	sName24 name;
 	sprintf((char*) &name, "%s%d", g_textBoxVoices[set].m_key, *p_last + 1);
-	return sound->VTable0x44((cObject*) g_unk0x554490, &name);
+	cObject* owner = (cObject*) g_unk0x554490;
+	return sound->VTable0x44(owner, &name);
 }
 
 // FUNCTION: LEGORACERS2 0x438e80

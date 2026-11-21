@@ -820,11 +820,11 @@ int cMenuSlider::FUN_0041abf0(float p_value, float* p_out)
 {
 	float v = 0.0f;
 	int i = 0;
-	float* out = p_out;
 	int best = 0;
+	float* out = p_out;
 	float& bestDist = *(float*) &p_out;
-	bestDist = 1000.0f;
 	*out = 0.0f;
+	bestDist = 1000.0f;
 	do {
 		float dist = (float) fabs(v - p_value);
 		if (dist < bestDist) {
@@ -1256,9 +1256,9 @@ void cMenuNumber::FUN_0041b840()
 		m_digits[1] = 0;
 		return;
 	}
+	m_digits[0] = (value / 10) % 10 + '0';
 	m_digits[1] = digit + '0';
 	m_digits[2] = 0;
-	m_digits[0] = (value / 10) % 10 + '0';
 }
 
 // FUNCTION: LEGORACERS2 0x41b8a0

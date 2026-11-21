@@ -31,6 +31,11 @@ struct sLapTimerDesc {
 // SIZE 0x08
 struct sLapClock {
 	sLapClock(float p_sec, float p_frac) : m_sec(p_sec), m_frac(p_frac) {}
+	void Clear() // stores through the clock's own this: the reset keeps the paused-flag load below them
+	{
+		m_frac = 0;
+		m_sec = 0;
+	}
 
 	float m_sec;  // 0x00
 	float m_frac; // 0x04
@@ -53,10 +58,8 @@ public:
 
 	void FUN_inline_Reset() // the checkpoint supervisor's restart
 	{
-		m_total.m_frac = 0;
-		m_total.m_sec = 0;
-		m_lap.m_frac = 0;
-		m_lap.m_sec = 0;
+		m_total.Clear();
+		m_lap.Clear();
 		m_numBest = 0;
 		m_numLaps = 0;
 	}

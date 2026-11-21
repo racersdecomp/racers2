@@ -295,8 +295,8 @@ void cObjectList::FUN_004a3350(cObject* p_object)
 		}
 	}
 
-	for (i++; i < g_objectCount; i++) {
-		g_objectList[i - 1] = g_objectList[i];
+	for (unsigned int j = i + 1; j < g_objectCount; j++) {
+		g_objectList[j - 1] = g_objectList[j];
 	}
 
 	g_objectCount--;

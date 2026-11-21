@@ -292,8 +292,9 @@ int cUnk0x4731f0::FUN_00473bf0()
 		sFxActive* last = end - 1;
 		do {
 			if (cur->m_item->VTable0x04() == 0) {
+				sFxPool* pool = cur->m_pool;
 				cur->m_item->m_unk0x04 = 0;
-				cur->m_pool->m_used--;
+				pool->m_used--;
 				if (cur < end - 1) {
 					*cur = *last;
 				}
