@@ -25,7 +25,6 @@
 #include "maths.h"
 #include "pickup.h"
 #include "skeleton.h"
-#include "slizerdisk.h"
 #include "stubs.h"
 #include "voiceplayer.h"
 #include <streams.h>
@@ -100,6 +99,9 @@ cUnk0x4d7eb0* g_unk0x6ff040;
 // autostub: ?g_unk0x6ff400@@3PAGA
 // GLOBAL: LEGORACERS2 0x6ff400
 wchar_t g_unk0x6ff400[0x80];
+
+// autostub: ?g_k0x52f7a4@@3MB
+extern const float g_k0x52f7a4 = 0;
 
 // ---- Functions ----
 
@@ -255,10 +257,5 @@ sSaveCell::sSaveCell()
 
 // autostub: ??0sSkelBone@@QAE@XZ
 sSkelBone::sSkelBone()
-{
-}
-
-// autostub: ??0sSlizerVecPair@@QAE@XZ
-sSlizerVecPair::sSlizerVecPair()
 {
 }

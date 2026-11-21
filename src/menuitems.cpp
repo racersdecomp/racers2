@@ -911,10 +911,14 @@ int cMenuToggle::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	int dir = FUN_00419940(p_input, 1);
 	if (dir) {
 		unsigned int old = m_state;
-		int state = m_wrap != 0 ? (old != 1) : (dir == -1);
-		m_state = state;
-		if (state != old) {
-			m_text->FUN_004b3b10(state == 0, 1, 0);
+		if (m_wrap != 0) {
+			m_state = old != 1;
+		}
+		else {
+			m_state = dir == -1;
+		}
+		if (m_state != old) {
+			m_text->FUN_004b3b10(m_state == 0, 1, 0);
 			*p_changed = 3;
 		}
 	}
