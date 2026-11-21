@@ -52,7 +52,7 @@ public:
 	cRain(sWorldRainDesc* p_desc, cObject* p_owner);
 	~cRain() {}
 
-	void VTable0x00();        // 0x46b4d0 init
+	void Initialise();        // 0x46b4d0 init
 	int VTable0x04();         // 0x46c360 update
 	void VTable0x08();        // 0x46cad0 queue for drawing
 	void VTable0x0c(int p_a); // 0x46cba0 draw

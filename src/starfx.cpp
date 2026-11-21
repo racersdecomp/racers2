@@ -3,7 +3,7 @@
 // Static initialiser: 0x47a9d0 (2 pi, from maths.h).
 
 // FUNCTION: LEGORACERS2 0x47a9e0
-void cStarFx::VTable0x00()
+void cStarFx::Initialise()
 {
 	m_tex = ((cRendererView*) g_unk0x549dfc)->FUN_004c0b70("game data\\common\\effects\\common\\textures\\star.tga", 0, -1, 1, 1);
 	m_count = 0;

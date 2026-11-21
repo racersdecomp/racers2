@@ -84,7 +84,7 @@ inline void FUN_inline_SetupVoice(cSoundVoice*& p_voice)
 void cShockwave::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		m_ring.VTable0x00();
+		m_ring.Initialise();
 		int& tex = m_unk0x5b0; // match-only: the reference keeps the two texture stores apart (Q6)
 		tex = g_renderer->FUN_004c0b70("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 		m_sparks.m_tex = tex;
@@ -95,9 +95,9 @@ void cShockwave::FUN_004a2f10()
 		static sFileName chargeFile("Game Data\\sounds\\weapons\\swcharge.vag");
 		static sFileName fireFile("Game Data\\sounds\\weapons\\swfire.vag");
 		static sFileName rumbleFile("Game Data\\sounds\\weapons\\swrumble.vag");
-		static sWeaponSoundDesc chargeDesc(m_name, chargeName, chargeFile);
-		static sWeaponSoundDesc fireDesc(m_name, fireName, fireFile);
-		static sWeaponSoundDesc rumbleDesc(m_name, rumbleName, rumbleFile);
+		static sInitSoundEffect chargeDesc(m_name, chargeName, chargeFile);
+		static sInitSoundEffect fireDesc(m_name, fireName, fireFile);
+		static sInitSoundEffect rumbleDesc(m_name, rumbleName, rumbleFile);
 		sm->VTable0x34((sSoundDesc*) &chargeDesc, this, 0);
 		sm->VTable0x34((sSoundDesc*) &fireDesc, this, 0);
 		sm->VTable0x34((sSoundDesc*) &rumbleDesc, this, 0);
@@ -359,7 +359,7 @@ inline void FUN_inline_ShockSetFlag(sModelMesh* p_mesh, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x48a7a0
-void cShockRing::VTable0x00()
+void cShockRing::Initialise()
 {
 	sMaterialInfo mat;
 	mat.m_diffuse = sShockColour(0.0f, 0.0f, 0.0f, 0.0f);

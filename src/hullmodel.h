@@ -46,7 +46,7 @@ struct sHullTriangle {
 	void FUN_004fa9e0(sHullVertex* p_new, sHullVertex* p_old);
 	int FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg);
 	int FUN_0050c410(void* p_a, int p_arg);
-	int FUN_0050bfd0(void* p_a, void* p_b, void* p_c);
+	int FUN_0050bfd0(const sVec3& p_origin, const sVec3& p_dir, sContact& p_out);
 	sHullVertex* FUN_0050c390(float* p_dir);                                 // the corner with the smallest dot product
 	int FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_depth, int* p_index); // least penetration axis
 	int FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out);                  // the 13 axis box vs triangle test

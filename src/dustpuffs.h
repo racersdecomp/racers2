@@ -13,7 +13,7 @@ class cDustPuffs : public cUnk0x67a318Client {
 public:
 	cDustPuffs();
 
-	void VTable0x00();        // init
+	void Initialise();        // init
 	int VTable0x04();         // update
 	void VTable0x08();        // queue for drawing
 	void VTable0x0c(int p_a); // draw

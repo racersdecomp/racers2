@@ -225,7 +225,7 @@ inline short* FUN_inline_FlameIndices(cIndexBufferView* p_ib)
 
 // Builds the mesh (15 triangle pairs of index data, 48 vertices), the material and the textures.
 // FUNCTION: LEGORACERS2 0x475ce0
-void cRageFlame::VTable0x00()
+void cRageFlame::Initialise()
 {
 	int i = 0;
 	sMaterialInfo material;
