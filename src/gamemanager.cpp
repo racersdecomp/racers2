@@ -199,8 +199,8 @@ void sControllerConfig::FUN_0040ad60(cControlSink* p_sink)
 		pair = &m_unk0x64[0][0];
 	}
 
+	event.m_unk0x00 = 3;
 	do {
-		event.m_unk0x00 = 3;
 		event.m_unk0x04 = i;
 		event.m_unk0x14 = pair[1];
 		switch (*pair) {
