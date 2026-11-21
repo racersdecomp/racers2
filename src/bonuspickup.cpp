@@ -295,9 +295,7 @@ void cBonusPickup::FUN_00496250(int p_mode, sVec3* p_a, sVec3* p_b)
 	case 3:
 		m_unk0x194 = *p_a;
 		m_unk0x1a0 = *p_b;
-		m_unk0x1a0.m_x -= m_unk0x194.m_x;
-		m_unk0x1a0.m_y -= m_unk0x194.m_y;
-		m_unk0x1a0.m_z -= m_unk0x194.m_z;
+		m_unk0x1a0 -= m_unk0x194;
 		FUN_inline_SetBit8(&m_flags);
 		FUN_inline_SetBit2(&m_flags);
 		FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);

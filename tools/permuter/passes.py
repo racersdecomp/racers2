@@ -982,3 +982,5 @@ def enabled(allow_fp=False, allow_unsafe=False, only=None):
 
 from . import passes2  # noqa: E402,F401  (registers the perm2 passes)
 from . import passes3  # noqa: E402,F401  (registers the perm3 passes)
+
+from . import passes4  # noqa: E402,F401  (registers the perm5 numbering passes)

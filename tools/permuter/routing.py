@@ -10,7 +10,9 @@ regswap    + registers renamed                                 reorder_decls mov
 stackslot  + [esp+n] differs                                   reorder_decls move_decl unhoist hoist_multi hoist_temp
                                                                ref_temp temp_sink_move ternary_form fresh_local reuse_local
 addrorder  + order of terms in [] (lea / loop set-up)          unwalk ptr_walk elem_ptr index_form loop_form reassoc commute
-fpcommute  + x87 operand roles swapped                         float_temp fp_commute_same (--fp on) hoist_multi commute
+fpcommute  + x87 operand roles swapped                         symbol-numbering passes first (perm5, passes4.py: decl_perm decl_hoist decl_sink
+                                                               drop_dead_local param_swap param_fresh struct_scope_split/merge scope_block; with --unsafe also
+                                                               decl_perm_mem struct_scope_any), then float_temp fp_commute_same (--fp on) hoist_multi commute
 shape      different instructions                              ternary_form unwalk temp_sink_move unhoist hoist_temp loop_form
                                                                and_chain early_return ternary compound_assign
 symbol     naming artefacts only                               (nothing: not a body problem)
@@ -22,11 +24,12 @@ import os
 
 ROUTE = {
     "reorder": "stmt_move stmt_move_far reorder_stmts sink_decl move_decl reorder_decls split_merge_decl temp_sink_move unhoist",
-    "regswap": "reorder_decls move_decl sink_decl split_merge_decl unhoist temp_sink_move hoist_multi hoist_temp ternary_form "
+    "regswap": "decl_perm decl_hoist decl_sink reorder_decls move_decl sink_decl split_merge_decl unhoist temp_sink_move hoist_multi hoist_temp ternary_form "
                "stmt_move reuse_local fresh_local",
     "stackslot": "reorder_decls move_decl unhoist hoist_multi hoist_temp ref_temp temp_sink_move ternary_form fresh_local reuse_local",
     "addrorder": "unwalk ptr_walk elem_ptr index_form loop_form reassoc commute",
-    "fpcommute": "float_temp fp_commute_same hoist_multi commute",
+    "fpcommute": "decl_perm decl_hoist decl_sink drop_dead_local param_swap param_fresh struct_scope_split struct_scope_merge scope_block "
+                 "decl_perm_mem struct_scope_any float_temp fp_commute_same hoist_multi commute",
     "shape": "ternary_form unwalk temp_sink_move unhoist hoist_temp loop_form and_chain early_return ternary compound_assign",
     "symbol": "",
 }
