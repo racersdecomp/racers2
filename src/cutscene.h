@@ -4,7 +4,7 @@
 #include "gmglobals.h"
 #include "objectlist.h"
 #include "memmanager.h"
-#include "overlay.h" // sObjectDescHead
+#include "overlay.h"
 #include "objflags.h"
 #include "unk554470.h"
 #include "unk5544a8.h"
@@ -133,20 +133,7 @@ public:
 typedef sEventPlayerRec sUnk0x53e3c0Player;
 inline sUnk0x53e3c0Player* FUN_inline_Players() { return (sUnk0x53e3c0Player*) g_unk0x53e3c0; }
 
-// Flag helpers (inline in the original; they take the address of the flags word).
-inline void FUN_inline_SetFlag(unsigned int* p_flags, unsigned int p_flag)
-{
-	if ((*p_flags & p_flag) != p_flag) {
-		*p_flags |= p_flag;
-	}
-}
-
-inline void FUN_inline_ClearFlag(unsigned int* p_flags, unsigned int p_flag)
-{
-	if (*p_flags & p_flag) {
-		*p_flags &= ~p_flag;
-	}
-}
+// Flag helpers FUN_inline_SetFlag / FUN_inline_ClearFlag: objflags.h.
 
 // cUnk0x554480 (g_unk0x554480, the game manager): bonusgame.h.
 

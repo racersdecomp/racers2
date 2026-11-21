@@ -361,7 +361,7 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 		sVec2 iconPos = *p_pos;
 		iconPos.m_x = iconPos.m_x + g_unk0x56c020.m_x;
 		iconPos.m_y = iconPos.m_y + g_unk0x56c020.m_y;
-		*(sTextBoxSpriteTemplate*) &m_sprites[9]->m_desc.m_texture =
+		*(sTextBoxSpriteTemplate*) &m_sprites[9]->m_desc.m_mat.m_texture =
 			((cTextBoxResources*) g_unk0x554488)->m_templates[icon];
 		FUN_inline_Sprite(m_sprites, 9)->FUN_004b2e40(&iconPos);
 		FUN_inline_Sprite(m_sprites, 9)->FUN_004b2f30(&iconSize);

@@ -239,6 +239,10 @@ def main():
         return 1
     with open(cache, 'rb') as s, open(os.path.join(NOTES, 'reccmp.json'), 'wb') as d:
         d.write(s.read())
+    tf = os.path.join(bdir, 'staticpairs_thunks.txt')   # paired byte-identical thunks count as exact (progress_common)
+    with open(os.path.join(NOTES, 'reccmp_thunks.txt'), 'wb') as d:
+        if os.path.exists(tf):
+            d.write(open(tf, 'rb').read())
     lap('reccmp')
     doc, cur = funcs(cache)
     implemented = sum(1 for x in doc['data'] if x.get('type') == 1 and not x.get('stub'))

@@ -1,6 +1,7 @@
 #include "oilslick.h"
 
 #include "maths.h"
+#include "objflags.h"
 #include "flare.h" // FUN_inline_FloatToInt
 
 // Unit 0x4888a0-0x489060. 0x4888a0/0x4888b0 are the maths.h initialiser; 0x4888c0 (g_noName),
@@ -70,20 +71,11 @@ void cOilSlick::FUN_004a2f10()
 	m_quad.m_v[2].m_colour = col;
 	m_quad.m_v[3].m_colour = col;
 
-	if ((m_flags & 8) != 8) {
-		m_flags |= 8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	FUN_inline_SetFlagNotify(&m_flags, 8);
 
-	if ((m_flags & 4) != 4) {
-		m_flags |= 4;
-	}
+	FUN_inline_SetFlag(&m_flags, 4);
 
-	if ((m_flags & 2) != 2) {
-		m_flags |= 2;
-	}
+	FUN_inline_SetFlag(&m_flags, 2);
 }
 
 // Same code as cIceCrystal::FUN_004a2fe0 (0x485f90), which the original's vtable shares.
@@ -105,16 +97,9 @@ void cOilSlick::VTable0x5c()
 {
 	m_state = 4;
 	m_unk0x188 = 1;
-	if (m_flags & 4) {
-		m_flags &= ~4;
-	}
+	FUN_inline_ClearFlag(&m_flags, 4);
 
-	if (m_flags & 8) {
-		m_flags &= ~8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	FUN_inline_ClearFlagNotify(&m_flags, 8);
 
 	if (!FUN_00488d90()) {
 		VTable0x60();

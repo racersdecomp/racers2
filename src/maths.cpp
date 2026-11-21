@@ -385,7 +385,8 @@ void sQuat::FUN_004a5850(const sVec3& p_from, const sVec3& p_to, const sVec3& p_
 {
 	sVec3 dir = p_from;
 	dir -= p_to;
-	float len = sqrt(dir.FUN_inline_LengthSq());
+	float len = dir.FUN_inline_LengthSq();
+	len = sqrt(len);
 	if (len == 0.0f) {
 		return;
 	}

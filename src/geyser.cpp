@@ -149,7 +149,7 @@ int cGeyser::VTable0x04()
 		if (p->m_life > 0.0f) {
 			p->m_age = g_unk0x5790d4 + p->m_age;
 			if (p->m_age < m_maxAge) {
-				sGeyserColor c = *(sGeyserColor*) &p->m_color;
+				sGeyserColor c = p->m_color;
 				if (c.m_r > 0) {
 					c.m_r--;
 				}
@@ -159,7 +159,7 @@ int cGeyser::VTable0x04()
 				if (c.m_b > 0) {
 					c.m_b--;
 				}
-				*(sGeyserColor*) &p->m_color = c;
+				p->m_color = c;
 
 				sVec3 oldPos = p->m_pos;
 				sVec3& pos = p->m_pos += *(sVec3*) p->m_vel;
@@ -205,9 +205,9 @@ int cGeyser::VTable0x04()
 			pos.m_y = pos.m_y - p->m_sideZ;
 			p->m_pos = pos;
 
-			sGeyserColor c = *(sGeyserColor*) &p->m_baseColor;
+			sGeyserColor c = p->m_baseColor;
 			c.m_b = (FUN_004b99b0()->m_int1.FUN_inline_Next() & 0x7f) + 0x80;
-			*(sGeyserColor*) &p->m_color = c;
+			p->m_color = c;
 
 			if ((i & 0xf) == 0) {
 				float size = (FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
@@ -229,7 +229,7 @@ int cGeyser::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x477e70
-void cGeyser::FUN_00477e70(const sVec3* p_pos, int p_color, float p_strength)
+void cGeyser::FUN_00477e70(const sVec3* p_pos, sGeyserColor p_color, float p_strength)
 {
 	int i;
 
@@ -350,5 +350,5 @@ void cUnk0x477fd0::FUN_004780b0(const sVec3* p_pos, const int* p_color, float p_
 	if (m_count == 8) {
 		FUN_004ab2a0("Trying to allocate Too many Geysers\r\n");
 	}
-	geyser->FUN_00477e70(p_pos, *p_color, p_strength);
+	geyser->FUN_00477e70(p_pos, *(const sGeyserColor*) p_color, p_strength);
 }

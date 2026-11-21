@@ -400,7 +400,7 @@ int sFont::FUN_004c3db0(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_wid
 {
 	sFontGlyph* glyph = &m_glyphs[m_charmap[p_char]];
 
-	p_quad->m_texture = glyph->m_texture;
+	p_quad->m_mat.m_texture = glyph->m_texture;
 	p_quad->m_uv[0].m_x = glyph->m_u;
 	p_quad->m_uv[0].m_y = glyph->m_v;
 	p_quad->m_uv[1].m_x = glyph->m_du + glyph->m_u;

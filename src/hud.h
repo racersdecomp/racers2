@@ -333,18 +333,20 @@ public:
 	virtual int VTable0x50() { return sizeof(*this); }
 
 	void FUN_0042d270();               // 0x42d270, not in this unit
-	void FUN_0042d5f0(const sVec3* p_pos, float* p_out); // 0x42d5f0 (mapmarker.cpp)
+	void FUN_0042d5f0(const sVec3* p_pos, sVec2* p_out); // 0x42d5f0 (mapmarker.cpp)
 	void FUN_00433050(cHudCar* p_car); // 0x433050: attach the first HUD of type 7 to a car
 	void FUN_00433090();               // 0x433090
 	void FUN_004330c0(cObject* p_car, int p_flag); // 0x4330c0
 	void FUN_00433130();               // 0x433130
 
-	void FUN_inline_Rotate(float p_x, float p_y, float p_z, float* p_out)
+	void FUN_inline_Rotate(float p_x, float p_y, float p_z, sVec2* p_out)
 	{
-		p_x -= m_originX;
-		p_z -= m_originY;
-		p_out[0] = p_x * m_unk0x3d4 + p_z * m_unk0x3d8;
-		p_out[1] = p_x * m_unk0x3d8 - p_z * m_unk0x3d4;
+		sVec2 p;
+		p.m_x = p_x;
+		p.m_y = p_z;
+		p -= m_origin;
+		p_out->m_x = p.m_x * m_unk0x3d4 + p.m_y * m_unk0x3d8;
+		p_out->m_y = p.m_x * m_unk0x3d8 - p.m_y * m_unk0x3d4;
 	}
 
 	cHud* m_huds[2];            // 0x58
@@ -353,10 +355,9 @@ public:
 	void* m_unk0x3d0;           // 0x3d0 (nonzero: front-end use, no race HUD)
 	float m_unk0x3d4;           // 0x3d4
 	float m_unk0x3d8;           // 0x3d8
-	float m_originX;            // 0x3dc
-	float m_originY;            // 0x3e0
-	float m_width;              // 0x3e4
-	float m_height;             // 0x3e8
+	sVec2 m_origin;             // 0x3dc PS2 DWARF: sPoint MapOrigin
+	float m_width;              // 0x3e4 PS2 DWARF: sPoint MapSize at 0x3e4; kept as two floats: merging them moves
+	float m_height;             // 0x3e8 the G10 symbol count of hudgraphics.cpp (0x4360d0 91.25 -> 89.21)
 	float m_scaleX;             // 0x3ec
 	float m_scaleY;             // 0x3f0
 };

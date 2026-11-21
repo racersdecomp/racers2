@@ -12,6 +12,7 @@ static const float c_pi = 3.1415927f;
 #include "random.h"
 #include "rendererview.h"
 #include "terrain.h"
+#include "objflags.h"
 
 #include <math.h>
 

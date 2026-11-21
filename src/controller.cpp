@@ -349,6 +349,17 @@ void cUnk0x54a330::FUN_004b8250(void* p_owner, sControllerState* p_state, int p_
 
 // 0x4b8450: compiler-generated destructor thunk for s_none, registered with atexit.
 
+static inline void FUN_inline_TimeSub(sControllerTimeVal* p_a, const sControllerTimeVal* p_b)
+{
+	p_a->m_usec -= p_b->m_usec;
+	while (p_a->m_usec & 0x80000000) {
+		p_a->m_usec += 1000000;
+		p_a->m_sec--;
+	}
+
+	p_a->m_sec -= p_b->m_sec;
+}
+
 // FUNCTION: LEGORACERS2 0x4b8460
 void cUnk0x54a330::FUN_004b8460(sControllerTime* p_time)
 {
@@ -364,13 +375,7 @@ void cUnk0x54a330::FUN_004b8460(sControllerTime* p_time)
 	}
 
 	p_time->m_game = p_time->m_real;
-	p_time->m_game.m_usec -= m_pausedTime.m_usec;
-	while (p_time->m_game.m_usec & 0x80000000) {
-		p_time->m_game.m_usec += 1000000;
-		p_time->m_game.m_sec--;
-	}
-
-	p_time->m_game.m_sec -= m_pausedTime.m_sec;
+	FUN_inline_TimeSub(&p_time->m_game, &m_pausedTime);
 	p_time->m_gameTicks = p_time->m_ticks;
 	p_time->m_gameTicks -= m_pausedTicks;
 }

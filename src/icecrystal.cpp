@@ -16,6 +16,7 @@ extern float g_unk0x5790cc;
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "bergai.h"
 #include "weapondesc.h"
+#include "objflags.h"
 
 inline sVec3* cWeaponOwner::FUN_0043e9b0() { return (sVec3*) ((cBergAIObject*) this)->FUN_0043e9b0(); }
 inline sVec3* cWeaponOwner::FUN_0043e9c0() { return (sVec3*) ((cBergAIObject*) this)->FUN_0043e9c0(); }
@@ -212,9 +213,7 @@ void cIceCrystal::VTable0x5c()
 
 	m_unk0x188 = 1;
 
-	if (m_flags & 4) {
-		m_flags &= ~4;
-	}
+	FUN_inline_ClearFlag(&m_flags, 4);
 
 	if (m_flags & 8) {
 		m_flags &= ~8;
@@ -224,9 +223,7 @@ void cIceCrystal::VTable0x5c()
 		}
 	}
 
-	if (m_flags & 2) {
-		m_flags &= ~2;
-	}
+	FUN_inline_ClearFlag(&m_flags, 2);
 
 	*(int*) ((char*) this + 0xf4) = *(int*) ((char*) m_unk0x190 + 0x60);
 	FUN_00481460();

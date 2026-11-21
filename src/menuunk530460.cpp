@@ -262,7 +262,7 @@ int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		n = session->m_unk0x27f4;
 		int rank = session->m_unk0x27f8;
 		if (n >= 0 && n < 5 && rank >= 1 && rank <= 5) {
-			*(sSpriteTexEntry*) &m_sprite->m_desc.m_texture = g_unk0x554488->m_entries[262 + n];
+			*(sSpriteTexEntry*) &m_sprite->m_desc.m_mat.m_texture = g_unk0x554488->m_entries[262 + n];
 			m_sprite->FUN_004b2e20(1);
 			int base;
 			switch (n) {

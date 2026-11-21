@@ -18,7 +18,6 @@ struct sDescData {
 	unsigned int m_flags;
 	sNameData m_name;
 	sNameData m_parentName;
-	char m_unk0x34[0x60 - 0x34];
 };
 
 // GLOBAL: LEGORACERS2 0x56f950

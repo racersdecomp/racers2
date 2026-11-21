@@ -214,19 +214,19 @@ int cFireWork::VTable0x04()
 		switch (FUN_004b99b0()->m_int1.FUN_inline_Next() & 3) {
 		case 0:
 			c = sColour(0xc0, 0xc0, 0xc0, 0xff);
-			m_colour = *(unsigned int*) &c;
+			m_colour = c;
 			break;
 		case 1:
 			c = sColour(0x40, 0xc0, 0xc0, 0xff);
-			m_colour = *(unsigned int*) &c;
+			m_colour = c;
 			break;
 		case 2:
 			c = sColour(0x40, 0xc0, 0x40, 0xff);
-			m_colour = *(unsigned int*) &c;
+			m_colour = c;
 			break;
 		case 3:
 			c = sColour(0x40, 0x40, 0xc0, 0xff);
-			m_colour = *(unsigned int*) &c;
+			m_colour = c;
 			break;
 		}
 		}
@@ -267,7 +267,7 @@ int cFireWork::VTable0x04()
 			m_voices[2]->VTable0x34();
 			m_voices[3]->VTable0x34();
 			m_stage = 2;
-			g_unk0x55449c->m_unk0x64->FUN_00473fb0(&m_rocketPos, 4.0f, 12.0f, 0x200, *(sColour*) &m_colour, 3.0f);
+			g_unk0x55449c->m_unk0x64->FUN_00473fb0(&m_rocketPos, 4.0f, 12.0f, 0x200, m_colour, 3.0f);
 			m_state = 1;
 			break;
 		case 2:
@@ -279,7 +279,7 @@ int cFireWork::VTable0x04()
 		}
 
 		if (burst) {
-			unsigned int colour = m_colour;
+			sColour colour = m_colour;
 			float step2 = (c_pi + c_pi) * 0.0625f;
 			float step1 = c_pi * 0.0625f;
 			for (int i = 0; i < 16; i++) {
@@ -295,7 +295,7 @@ int cFireWork::VTable0x04()
 						dir.m_y = -(float) cos(angle1);
 						dir.m_z = -((float) cos(angle2) * s1);
 						dir.FUN_004a4c80();
-						*(unsigned int*) &(*slot)->m_blue = colour;
+						*(sColour*) &(*slot)->m_blue = colour;
 						(*slot)->m_pos = m_rocketPos;
 						slot++;
 						slot[-1]->m_vel = dir;
