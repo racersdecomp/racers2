@@ -984,6 +984,23 @@ void cUnk0x67bafc::FUN_004d48e0(int p_level, int p_x, int p_y)
 	}
 }
 
+// The 2-bit visibility of the cell (p_x, p_y) in a row of the table.
+inline unsigned int FUN_inline_GetVisibility(const sOcclusionRow* p_row, int p_x, int p_y)
+{
+	int index = (p_y << p_row->m_log2Width) + p_x;
+	return (p_row->m_cells[index >> 2] >> ((index & 3) << 1)) & 3;
+}
+
+// Stores the 2-bit visibility of the cell (p_x, p_y) in a row of the table.
+inline void FUN_inline_SetVisibility(sOcclusionRow* p_row, int p_x, int p_y, int p_value)
+{
+	unsigned int index = (p_y << p_row->m_log2Width) + p_x;
+	unsigned char* cell = p_row->m_cells + (index >> 2);
+	int shift = (index & 3) << 1;
+	unsigned char keep = ~(3 << shift) & *cell;
+	*cell = keep | ((p_value & 3) << shift);
+}
+
 // Generates the visibility data: for every viewer cell, the 2-bit visibility of every cell, then
 // the upper levels from the lower ones. Reports progress through the application.
 // FUNCTION: LEGORACERS2 0x4d4a50
@@ -1031,43 +1048,27 @@ void cUnk0x67bafc::FUN_004d4a50(cTerrain2* p_terrain)
 	for (row = 0; row < m_numRows; row++) {
 		int level;
 		for (level = 1; level < m_numLevels; level++) {
-			int cy = 0;
-			int* entry = (int*) ((char*) m_rowsBase + (m_numLevels * row + level) * 8);
-			if (0 < (m_height >> level)) {
-				do {
-					int cx = 0;
-					if (0 < (m_width >> level)) {
-						do {
-							int same = 1;
-							int index = ((cy * 2) << *((char*) entry - 3)) + cx * 2;
-							unsigned char value = *(unsigned char*) ((index >> 2) + entry[-2]) >> ((index & 3) << 1) & 3;
-							int sy = cy * 2;
-							int rows = 2;
-							do {
-								int cols = 2;
-								index = (sy << *((char*) entry - 3)) + cx * 2;
-								do {
-									if ((*(unsigned char*) ((index >> 2) + entry[-2]) >> ((index & 3) << 1) & 3) != value) {
-										same = 0;
-									}
-									index++;
-									cols--;
-								} while (cols != 0);
-								sy++;
-								rows--;
-							} while (rows != 0);
-							if (same != 1) {
-								value = 3;
+			sOcclusionRow* rows = &m_rowsBase[m_numLevels * row + level];
+			int cy;
+			for (cy = 0; cy < (m_height >> level); cy++) {
+				int cx;
+				for (cx = 0; cx < (m_width >> level); cx++) {
+					int same = 1;
+					unsigned int value = FUN_inline_GetVisibility(rows - 1, cx * 2, cy * 2);
+					int y;
+					for (y = cy * 2; y <= cy * 2 + 1; y++) {
+						int x;
+						for (x = cx * 2; x <= cx * 2 + 1; x++) {
+							if (FUN_inline_GetVisibility(rows - 1, x, y) != value) {
+								same = 0;
 							}
-							unsigned int target = (cy << *((unsigned char*) entry + 5)) + cx;
-							unsigned char* byte = (unsigned char*) ((target >> 2) + entry[0]);
-							int shift = (target & 3) << 1;
-							cx++;
-							*byte = ~(3 << shift) & *byte | value << shift;
-						} while (cx < (m_width >> level));
+						}
 					}
-					cy++;
-				} while (cy < (m_height >> level));
+					if (same != 1) {
+						value = 3;
+					}
+					FUN_inline_SetVisibility(rows, cx, cy, value);
+				}
 			}
 		}
 	}
@@ -1094,16 +1095,6 @@ int __cdecl FUN_004d4ec0(int p_x, int p_y)
 		g_unk0x67ba6c++;
 	}
 	return 1;
-}
-
-// Stores the 2-bit visibility of the cell (p_x, p_y) in a row of the table.
-inline void FUN_inline_SetVisibility(sOcclusionRow* p_row, int p_x, int p_y, int p_value)
-{
-	unsigned int index = (p_y << p_row->m_log2Width) + p_x;
-	unsigned char* cell = p_row->m_cells + (index >> 2);
-	int shift = (index & 3) << 1;
-	unsigned char keep = ~(3 << shift) & *cell;
-	*cell = keep | ((p_value & 3) << shift);
 }
 
 // Casts the visibility rays between two cells' boxes. Returns 2 if every ray from the first box
