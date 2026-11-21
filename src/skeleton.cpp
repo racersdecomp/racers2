@@ -153,7 +153,8 @@ void cSkeleton::FUN_004a2f10()
 
 		m_unk0x1e4 = new cAnimMaster((sAnimOwner*) this, header);
 		m_unk0x1e4->FUN_004a2f10();
-		m_unk0x1e4->m_flags |= 0x400000;
+		unsigned int* flags = &m_unk0x1e4->m_flags;
+		*flags |= 0x400000;
 
 		cMemManager::GetInstance()->Free(header);
 	}
