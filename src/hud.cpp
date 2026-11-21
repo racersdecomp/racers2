@@ -478,13 +478,13 @@ void cHud::FUN_004a2f10()
 		map.m_uv[1].m_x = 1.0f;
 		map.m_uv[1].m_y = 0.0f;
 		int texture = g_renderer->FUN_004c0b70(g_unk0x53fc4c, 0, -1, 1, 1);
-		map.m_texture = texture;
+		map.m_mat.m_texture = texture;
 		map.m_unk0x44 = 7;
-		map.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
+		map.m_mat.m_color = *(unsigned int*) &sHudColorC(0xff, 0xff, 0xff, 0);
 		bonus.m_unk0x04 = m_sprites[34] = g_overlayManager.FUN_004b33b0(&map);
 		m_sprites[34]->FUN_004b2e20(0);
 		map.m_unk0x44 = 0;
-		map.m_color = 0xffffffff;
+		map.m_mat.m_color = 0xffffffff;
 		for (i = 0; i < 0x18; i++) {
 			m_sprites[35 + i] = g_overlayManager.FUN_004b33b0(&map);
 			m_sprites[35 + i]->FUN_004b3070(2);
@@ -835,10 +835,10 @@ void cHud::FUN_0042f620()
 					return;
 				}
 				m_sprites[14]->FUN_004b2e20(1);
-				*(sHudTexRect*) &m_sprites[14]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
+				*(sHudTexRect*) &m_sprites[14]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
 				m_sprites[14]->FUN_004b3050(0xff);
 				m_sprites[15]->FUN_004b2e20(1);
-				*(sHudTexRect*) &m_sprites[15]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
+				*(sHudTexRect*) &m_sprites[15]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
 				m_sprites[15]->FUN_004b3050(0);
 				return;
 			}
@@ -852,10 +852,10 @@ void cHud::FUN_0042f620()
 					m_sprites[18 + i]->FUN_004b3050(0);
 				}
 				m_sprites[14]->FUN_004b2e20(1);
-				*(sHudTexRect*) &m_sprites[14]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
+				*(sHudTexRect*) &m_sprites[14]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
 				m_sprites[14]->FUN_004b3050(0xff);
 				m_sprites[15]->FUN_004b2e20(1);
-				*(sHudTexRect*) &m_sprites[15]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
+				*(sHudTexRect*) &m_sprites[15]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7);
 				m_sprites[15]->FUN_004b3050(0);
 				m_texts[11]->FUN_004b3e40(font);
 				m_texts[11]->FUN_004b3e10(4);
@@ -954,7 +954,7 @@ void cHud::FUN_00430090()
 			if (count.FUN_00410e70(key) == 0) {
 				rect++;
 			}
-			*(sHudTexRect*) &m_sprites[sprite]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(rect);
+			*(sHudTexRect*) &m_sprites[sprite]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(rect);
 			m_sprites[sprite]->FUN_004b2e20(1);
 		}
 	}
@@ -1374,7 +1374,7 @@ void cHud::FUN_00430ee0()
 			index = m_unk0x68->m_place;
 		}
 		sHudTexRect* rect = g_unk0x554488->FUN_inline_Entry(30 + index);
-		*(sHudTexRect*) &m_sprites[13]->m_desc.m_texture = *rect;
+		*(sHudTexRect*) &m_sprites[13]->m_desc.m_mat.m_texture = *rect;
 		m_sprites[13]->FUN_004b2e20(1);
 		int id = FUN_00432e00(index);
 		m_texts[11]->FUN_004b3b10(id, 8, 0);
@@ -1409,7 +1409,7 @@ void cHud::FUN_00430f60()
 	sUnk0x554488* table = g_unk0x554488;
 	for (int digit = 2; digit >= 0; digit--) {
 		sOverlaySprite** sprite = &m_sprites[10 + digit];
-		*(sHudTexRect*) &(*sprite)->m_desc.m_texture = *table->FUN_inline_Entry(30 + value % 10);
+		*(sHudTexRect*) &(*sprite)->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(30 + value % 10);
 		(*sprite)->FUN_004b2e20(1);
 		if (digit <= 0) {
 			break;
@@ -1780,11 +1780,11 @@ void cHud::FUN_00431f10(float p_time)
 		for (int i = 0; i < 5; i++) {
 			if (fill >= 0.2f) {
 				m_sprites[3 + i]->FUN_004b2f30(&size);
-				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(22 + i);
+				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(22 + i);
 			}
 			else if (fill <= 0.0f) {
 				m_sprites[3 + i]->FUN_004b2f30(&size);
-				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(21);
+				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(21);
 			}
 			else {
 				float f = fill * 5.0f;
@@ -1793,7 +1793,7 @@ void cHud::FUN_00431f10(float p_time)
 				m_sprites[3 + i]->FUN_004b2f30(&part);
 				sHudTexRect rect = *g_unk0x554488->FUN_inline_Entry(22 + i);
 				rect.m_uv[1].m_x = rect.m_uv[0].m_x + (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * f;
-				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_texture = rect;
+				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_mat.m_texture = rect;
 				sVec2 rest = pos;
 				rest.m_x = f * size.m_x + pos.m_x;
 				m_sprites[8]->FUN_004b2e40(&rest);
@@ -1802,7 +1802,7 @@ void cHud::FUN_00431f10(float p_time)
 				m_sprites[8]->FUN_004b2f30(&restSize);
 				rect = *g_unk0x554488->FUN_inline_Entry(21);
 				rect.m_uv[0].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * f + rect.m_uv[0].m_x;
-				*(sHudTexRect*) &m_sprites[8]->m_desc.m_texture = rect;
+				*(sHudTexRect*) &m_sprites[8]->m_desc.m_mat.m_texture = rect;
 				m_sprites[8]->FUN_004b2e20(1);
 			}
 			m_sprites[3 + i]->FUN_004b2e20(1);
@@ -2058,10 +2058,10 @@ void cHud::FUN_00432310(float p_time)
 	}
 
 	if (rectA != -1) {
-		*(sHudTexRect*) &m_sprites[14]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(rectA);
+		*(sHudTexRect*) &m_sprites[14]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(rectA);
 	}
 	if (rectB != -1) {
-		*(sHudTexRect*) &m_sprites[15]->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(rectB);
+		*(sHudTexRect*) &m_sprites[15]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(rectB);
 	}
 	m_sprites[14]->FUN_004b3050((int) (alphaA * 255.0f));
 	m_sprites[15]->FUN_004b3050((int) (alphaB * 255.0f));
@@ -2128,7 +2128,7 @@ void cHud::FUN_004328d0()
 					sVec2 size = *mgr->m_positions.FUN_0042dd40(0xd);
 					size *= scale;
 					sprite->FUN_004b2f30(&size);
-					*(sHudTexRect*) &sprite->m_desc.m_texture = *g_unk0x554488->FUN_inline_Entry(7 + player->m_unk0x180);
+					*(sHudTexRect*) &sprite->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(7 + player->m_unk0x180);
 					sprite->FUN_004b3050(0x7f);
 					show = 1;
 				}

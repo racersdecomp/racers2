@@ -222,7 +222,7 @@ void cGameManager::FUN_004a2f10()
 		FUN_inline_GmEmpty(m_unk0xcc);
 
 		sObjectDescHeader pauseDesc(10, sName24("Pause Detector"), sName24(g_unk0x553888));
-		m_unk0x6c = new cGmPauseDetector((sObjectDesc*) &pauseDesc);
+		m_unk0x6c = new cPauseDetector((sObjectDesc*) &pauseDesc);
 		m_unk0x6c->m_flags |= 0x400000;
 		m_unk0x6c->FUN_004a2f10();
 		m_unk0x70 = new cPauseScreen;
