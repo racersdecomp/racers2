@@ -232,10 +232,12 @@ typedef void(__cdecl* tNetPlayerGone)(int p_id, unsigned int p_lastSeq);
 HRESULT WINAPI FUN_004f2fd0(PVOID p_context, DWORD p_type, PVOID p_message);
 HRESULT WINAPI FUN_004f2ff0(PVOID p_context, DWORD p_type, PVOID p_message);
 
-// VTABLE: LEGORACERS2 0x535be8
-class cNetwork {
+// The members of cNetwork live in this non-virtual base: the original's dynamic initialiser of
+// g_network (0x4b1410) stores the vftable after every member (core_brief A6). The offsets in the
+// comments below are cNetwork's (the vtable pointer is at 0x00, the object is at 0x654768).
+class cNetworkData {
 public:
-	cNetwork()
+	cNetworkData()
 	{
 		m_selectedProvider = -1;
 		m_peer = 0;
@@ -274,6 +276,51 @@ public:
 		m_listLock = 0;
 		m_gameFlag = 0;
 	}
+
+	IDirectPlay8Peer* m_peer;             // 0x04
+	IDirectPlay8LobbiedApplication* m_lobby; // 0x08
+	sDpnPlayer* m_players;                // 0x0c "Network players", 0x250 each
+	int m_maxPlayers;                     // 0x10
+	int m_numPlayers;                     // 0x14
+	int m_nextId;                         // 0x18 (zeroed by the constructor, otherwise unused here)
+	int m_lobbied;                        // 0x1c started from a lobby
+	int m_state;                          // 0x20 0 none, 1 joining, 2 hosting
+	int m_localDpnid;                     // 0x24 DirectPlay id of the local player
+	void* m_callback;                     // 0x28 passed to FUN_004b1550 (used by the message handler)
+	tNetPlayerGone m_playerGone;          // 0x2c called when a player is removed
+	sNetProvider* m_providers;            // 0x30 "Network service providers"
+	int m_maxProviders;                   // 0x34
+	int m_numProviders;                   // 0x38
+	int m_selectedProvider;               // 0x3c
+	IDirectPlay8Address* m_addrA;         // 0x40 host address (provider only), passed to EnumHosts
+	IDirectPlay8Address* m_addrB;         // 0x44 device address, passed to EnumHosts and Host
+	DPNHANDLE m_enumHandle;               // 0x48 outstanding EnumHosts
+	int m_enumCounter;                    // 0x4c EnumHosts async context
+	sNetSession* m_sessions;              // 0x50 "Network sessions"
+	int m_maxSessions;                    // 0x54
+	int m_numSessions;                    // 0x58
+	DPNHANDLE m_connectHandle;            // 0x5c outstanding Connect
+	sNetDevice* m_devices;                // 0x60 "Network devices"
+	int m_maxDevices;                     // 0x64
+	int m_numDevices;                     // 0x68
+	DWORD m_timeout;                      // 0x6c
+	cNetPacketPool m_pool;                // 0x70
+	cNetQueue m_queue;                    // 0x9c
+	cNetSendTable m_sends;                // 0xc0
+	volatile int m_listLock;              // 0xd4 spin lock around the session list
+	int m_gameFlag;                       // 0xd8
+	int m_enabled;                        // 0xdc networked game active
+	unsigned int m_waitFrame;             // 0xe0
+	cControllerRecord* m_waitRecord;      // 0xe4
+	sDpnPlayer* m_waitPlayer;             // 0xe8
+	int m_unk0xec;                        // 0xec
+	cNetHandleTable m_handles;            // 0xf0
+};
+
+// VTABLE: LEGORACERS2 0x535be8
+class cNetwork : public cNetworkData {
+public:
+	cNetwork() {}
 
 	virtual int FUN_004b1550(sNetInit* p_init, void* p_callback);  // 0x00 initialise
 	virtual void FUN_004b14e0(tNetPlayerGone p_callback);          // 0x04 set the "player gone" callback
@@ -331,45 +378,6 @@ public:
 	void FUN_004b2790(int p_dpnid, int p_id);
 	int FUN_004b27e0();
 
-	// The vtable pointer is at 0x00 (the object is at 0x654768).
-	IDirectPlay8Peer* m_peer;             // 0x04
-	IDirectPlay8LobbiedApplication* m_lobby; // 0x08
-	sDpnPlayer* m_players;                // 0x0c "Network players", 0x250 each
-	int m_maxPlayers;                     // 0x10
-	int m_numPlayers;                     // 0x14
-	int m_nextId;                         // 0x18 (zeroed by the constructor, otherwise unused here)
-	int m_lobbied;                        // 0x1c started from a lobby
-	int m_state;                          // 0x20 0 none, 1 joining, 2 hosting
-	int m_localDpnid;                     // 0x24 DirectPlay id of the local player
-	void* m_callback;                     // 0x28 passed to FUN_004b1550 (used by the message handler)
-	tNetPlayerGone m_playerGone;          // 0x2c called when a player is removed
-	sNetProvider* m_providers;            // 0x30 "Network service providers"
-	int m_maxProviders;                   // 0x34
-	int m_numProviders;                   // 0x38
-	int m_selectedProvider;               // 0x3c
-	IDirectPlay8Address* m_addrA;         // 0x40 host address (provider only), passed to EnumHosts
-	IDirectPlay8Address* m_addrB;         // 0x44 device address, passed to EnumHosts and Host
-	DPNHANDLE m_enumHandle;               // 0x48 outstanding EnumHosts
-	int m_enumCounter;                    // 0x4c EnumHosts async context
-	sNetSession* m_sessions;              // 0x50 "Network sessions"
-	int m_maxSessions;                    // 0x54
-	int m_numSessions;                    // 0x58
-	DPNHANDLE m_connectHandle;            // 0x5c outstanding Connect
-	sNetDevice* m_devices;                // 0x60 "Network devices"
-	int m_maxDevices;                     // 0x64
-	int m_numDevices;                     // 0x68
-	DWORD m_timeout;                      // 0x6c
-	cNetPacketPool m_pool;                // 0x70
-	cNetQueue m_queue;                    // 0x9c
-	cNetSendTable m_sends;                // 0xc0
-	volatile int m_listLock;              // 0xd4 spin lock around the session list
-	int m_gameFlag;                       // 0xd8
-	int m_enabled;                        // 0xdc networked game active
-	unsigned int m_waitFrame;             // 0xe0
-	cControllerRecord* m_waitRecord;      // 0xe4
-	sDpnPlayer* m_waitPlayer;             // 0xe8
-	int m_unk0xec;                        // 0xec
-	cNetHandleTable m_handles;            // 0xf0
 };
 
 extern cNetwork g_network; // 0x654768
