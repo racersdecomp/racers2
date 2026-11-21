@@ -530,8 +530,8 @@ void cBloodhound::FUN_004aa790()
 
 		if (m_unk0x1ec > 0.0f) {
 			int i;
-			sBhQuad* prev = &m_unk0x1f8[7];
 			sBhQuad* quad = m_unk0x1f8;
+			sBhQuad* prev = &m_unk0x1f8[7];
 			float* table = &m_unk0x194[2];
 			for (i = 0; i < 8; i++, table++, quad++) {
 				sVec3 a;

@@ -1,6 +1,7 @@
 #include "corkscrew.h"
 
 #include "maths.h"
+#include "objflags.h"
 #include "random.h"
 #include "stubs.h"
 #include "unk679e34.h"
@@ -319,41 +320,12 @@ void cCorkscrew::VTable0x5c()
 	m_unk0x1e8 = 50.0f;
 	m_unk0x1a0 = 1;
 
-	if (m_flags & 8) {
-		m_flags &= ~8;
-
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
-
-	if (m_flags & 2) {
-		m_flags &= ~2;
-	}
-
-	unsigned int* drillFlags = &m_unk0x1f4->m_flags;
-	if (*drillFlags & 8) {
-		*drillFlags &= ~8;
-
-		if (!(*drillFlags & 8)) {
-			*drillFlags |= 0x2000000;
-		}
-	}
-
-	drillFlags = &m_unk0x1f4->m_flags;
-	if (*drillFlags & 2) {
-		*drillFlags &= ~2;
-	}
-
-	unsigned int* sensorFlags = &m_unk0x208->m_flags;
-	if (*sensorFlags & 2) {
-		*sensorFlags &= ~2;
-	}
-
-	sensorFlags = &m_unk0x208->m_flags;
-	if (*sensorFlags & 4) {
-		*sensorFlags &= ~4;
-	}
+	FUN_inline_ClearFlagNotify(&m_flags, 8);
+	FUN_inline_ClearFlag(&m_flags, 2);
+	FUN_inline_ClearFlagNotify(&m_unk0x1f4->m_flags, 8);
+	FUN_inline_ClearFlag(&m_unk0x1f4->m_flags, 2);
+	FUN_inline_ClearFlag(&m_unk0x208->m_flags, 2);
+	FUN_inline_ClearFlag(&m_unk0x208->m_flags, 4);
 
 	m_unk0x1d0.m_z = 0.0f;
 	m_unk0x1d0.m_x = 0.0f;
@@ -373,7 +345,7 @@ void cCorkscrew::VTable0x5c()
 	kartVel->m_x = scale * kartVel->m_x;
 	kartVel->m_y = scale * kartVel->m_y;
 	kartVel->m_z = scale * kartVel->m_z;
-	CS_V3(0x100) = *kartVel;
+	FUN_inline_MobileBody()->m_unk0xa8 = *kartVel;
 
 	FUN_004b9850(cMobileBody::m_unk0x08);
 	FUN_004b9850(m_unk0x208->cMobileBody::m_unk0x08);
