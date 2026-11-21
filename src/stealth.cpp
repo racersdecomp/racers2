@@ -1,3 +1,7 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x533d48
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
 #include "pickupmanager.h"
 #include "stealth.h"
 
@@ -243,7 +247,7 @@ int cStealth::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x48e360
 float cStealth::FUN_0048e360(float p_a, float p_b, float p_t)
 {
-	return (float) sin((p_t - 0.5f) * 3.1415927f) * ((p_b - p_a) * 0.5f) + (p_a + p_b) * 0.5f;
+	return (float) sin((p_t - 0.5f) * g_pi) * ((p_b - p_a) * 0.5f) + (p_a + p_b) * 0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x48e3a0

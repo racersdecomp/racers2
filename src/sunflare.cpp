@@ -1,3 +1,7 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x532b54
+const float c_sunFlarePi = 3.1415927f;
+#define LR2_UNIT_PI c_sunFlarePi
 #include "sunflare.h"
 
 #include "camera.h"
@@ -24,9 +28,6 @@ public:
 
 // Static initialisers: 0x46ebb0 (2 pi, from maths.h), 0x46f6d0 (the factory).
 
-// This unit's pi (0x532b54); the copy maths.h makes is only used by its 2 pi initialiser.
-// GLOBAL: LEGORACERS2 0x532b54
-const float c_sunFlarePi = 3.1415927f;
 
 // Time scale of the fade.
 
