@@ -663,16 +663,18 @@ void cTornado::FUN_004aa790()
 		}
 		for (k = 0; k < 7; k++) {
 			sTornadoQuad* quad = &m_unk0x331c[k * 6];
+			sVec3* b = whisps.m_p[k];
+			sVec3* c = b + 1;
 			for (j = 0; j < 6; j++) {
 				sTornadoQuad* q = &m_unk0x331c[k * 6 + j];
-				sVec3* b = &whisps.m_p[k][j * 2];
-				sVec3* c = &whisps.m_p[k][j * 2 + 1];
 				*(sVec3*) &q->m_v[0] = b[0];
 				*(sVec3*) &q->m_v[1] = c[1];
 				*(sVec3*) &q->m_v[2] = c[0];
 				*(sVec3*) &q->m_v[3] = c[2];
 				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, quad, 100);
 				quad++;
+				b += 2;
+				c += 2;
 			}
 		}
 	}
