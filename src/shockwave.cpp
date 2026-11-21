@@ -271,9 +271,6 @@ int cShockwave::VTable0x18(float p_time)
 	return r;
 }
 
-// The curve the ring size follows over its radius.
-float __stdcall FUN_0048ada0(float p_a);
-
 // FUNCTION: LEGORACERS2 0x48a650
 void cShockwave::FUN_004aa790()
 {
@@ -286,7 +283,7 @@ void cShockwave::FUN_004aa790()
 
 		for (int i = 0; i < 6; i++) {
 			float t = m_unk0x670[i];
-			float scale = (((t * 0.0125f) * g_unk0x52f408) + g_unk0x52f408) * 30.0f;
+			float scale = (((t * 0.0125f) * g_unk0x52f408) + 0.5f) * 30.0f; // match-only: the named 0.5 stops VC6 folding 0.0125 * 0.5
 			m_ring.FUN_0048ad00(m_unk0x670[i], scale, FUN_0048ada0(t), m_unk0x688[i], &top);
 		}
 
@@ -551,7 +548,7 @@ void cShockRing::FUN_0048ad00(float p_a, float p_b, float p_c, unsigned int p_d,
 }
 
 // FUNCTION: LEGORACERS2 0x48ada0
-float __stdcall FUN_0048ada0(float p_a)
+float cShockwave::FUN_0048ada0(float p_a)
 {
 	if (p_a > 80.0f) {
 		return 0.0f;
