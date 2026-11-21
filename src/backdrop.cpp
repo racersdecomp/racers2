@@ -115,8 +115,10 @@ void cBackdrop::FUN_00426a30()
 		m_created = 1;
 		g_unk0x554488->FUN_00436e10();
 		sSpriteDescPod desc;
+		*(sVec2*) &desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		*(sVec2*) &desc.m_rect[1] = sVec2(0.5f, 0.5f);
 		desc.m_unk0x44 = 7;
+		desc.m_layer = 0;
 		for (int i = 0; i < 8; i++) {
 			m_sprites[i] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 			m_sprites[i]->FUN_004b2e20(0);

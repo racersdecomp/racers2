@@ -1689,11 +1689,8 @@ void cCarAIObject::VTable0x60()
 		d.m_y = d.m_y - own->m_y;
 		d.m_z = d.m_z - own->m_z;
 		d.FUN_004a4c80();
-		d.m_y = d.m_y * radius;
-		d.m_z = d.m_z * radius;
-		position.m_x = position.m_x + d.m_x * radius;
-		position.m_y = d.m_y + position.m_y;
-		position.m_z = position.m_z + d.m_z;
+		d *= radius;
+		position += d;
 	}
 	cAIWorld* world = g_unk0x5544b8;
 	if (world != 0 && world->FUN_004b55c0(&position) != 0) {

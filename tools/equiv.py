@@ -9,6 +9,16 @@ options: --trials N (200)  --seed S  --jobs J  --json FILE (default <build>/equi
          --nargs N (stack argument words to fill when the prototype is unknown)  --ret eax|st0|none|edx:eax
          --harness FILE.py (custom input builder, see `harness` in notes/equiv_tool.md)  --bss zero|random
          --sample-100 N (pick N random functions at 100% instead; for validating the tool itself)
+         --selftest [N] (harness self-test: pinned byte-identical functions + N seeded 100% ones; exit 1 on any hard trial)
+         --insns N (instructions per run, the binding limit)  --timeout S (wall-clock backstop only)
+
+Harness invariants (eq2, 2026-11-21): a byte-identical function can only differ through the harness, so
+  - runs end on an instruction count, not on wall-clock time (results must not depend on machine load);
+  - a for-real helper (memcpy, a tiny runnable callee) that follows a random pointer into image memory or our
+    shifted data makes the trial inconclusive ("wild"), as an out-of-function read already did;
+  - where our .text overlaps the original's .rdata/.data, addresses there are the original's (Model.ours_addr).
+DIFFERENT results carry "class" (tools/equiv_class.py): the difference with its per-trial values removed;
+tools/equiv_known.txt and precheck match judged artefacts on (address, class).
 
 What is compared per trial (see notes/equiv_tool.md for the full design):
   - the sequence of calls out of the function: (callee original address, stack arguments, ecx for
@@ -47,6 +57,9 @@ from unicorn import (Uc, UcError, UC_ARCH_X86, UC_MODE_32, UC_HOOK_CODE, UC_HOOK
                      UC_HOOK_INTR, UC_HOOK_BLOCK, UC_PROT_ALL)
 from unicorn import x86_const as R
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from equiv_class import diff_class  # noqa: E402  (eq2: difference classes, shared with precheck)
+
 TARGET = "LEGORACERS2"
 PAGE = 0x1000
 # Random scratch buffers ("this", pointer arguments, pointers inside random data). Placed so that a
@@ -69,7 +82,10 @@ FCELL, RCELL = THUNK + 0x100, THUNK + 0x108
 TRIVB = 0x7FE00000           # copies of small original callees (run for real) on our side
 TRIVSIZE = 0x20000
 SENTINEL = 0x7FFF0000        # return address of the tested function
-MAX_INSNS = 200000
+SELFTEST_PINNED = (0x4E74C0, 0x412DD0)   # byte-identical, reported DIFFERENT by the pre-eq2 harness
+MAX_INSNS = 40000           # instructions per run (eq2: the binding limit, so a verdict never depends on machine load;
+                             # 40000 is about what the old 0.3 s wall-clock limit allowed on a slow, hook-dense function)
+WALL_BACKSTOP = 3.0          # seconds per run: safety net only (a run this slow ends as timeout, flagged "wall")
 MIN_CONCLUSIVE = 20          # fewer conclusive trials than this (or 10%) -> SKIPPED
 LWIN = 0x40                    # bytes behind a local's address that the callee is assumed to read AND write (struct window)
 OUT_FILL = 0x100               # bytes of callee "output" written behind a stack pointer passed to a callee
@@ -444,7 +460,9 @@ class Model:
         """a is an address of our image (link-time range) or of our moved .data."""
         if self.dshift:
             # our native .data range holds the original's data in the emulator
-            return self.ours.base <= a < self.ours.secs[".rdata"][0] or self.shifted(a)
+            # eq2: our .text now runs past the original's data_lo (0x52f000); setup maps the original .rdata/.data
+            # over that tail, so a store there hits original data on both sides and must not be translated
+            return self.ours.base <= a < min(self.ours.secs[".rdata"][0], self.orig.data_lo) or self.shifted(a)
         return self.ours.base <= a < self.ours.base + self.ours.size
 
     # address translation ours -> orig
@@ -1415,17 +1433,30 @@ class Run:
             return False
         return not (self.s.name == "ours" and self.m.ours.data_lo <= address < self.m.ours.data_hi)
 
+    def _wild_access(self, pc, address):
+        """eq2: an image-range access is wild from the tested function AND from code run for real on its
+        behalf (the for-real helpers of Model.runnable, in place on orig / at TRIVB on ours, and the REAL_EXEC
+        CRT helpers): a random pointer followed by a helper (e.g. 0x4b33b0 popping a free list whose head is
+        random .bss) reads orig .text on one side and our image on the other, so the two sides see different
+        bytes although the code is byte-identical. A helper touching its own code range (memcpy's jump tables
+        in .text) is not wild: accesses within 0x1000 of the helper's pc are exempt."""
+        if self.s.lo <= pc < self.s.hi:
+            return True
+        return abs(address - pc) >= 0x1000
+
     def _on_read(self, uc, access, address, size, value, user):
         if self.wild is not None or not self._is_wild(address):
             return
         pc = uc.reg_read(R.UC_X86_REG_EIP)
-        if self.s.lo <= pc < self.s.hi:
+        if self._wild_access(pc, address):
             self.wild = address
 
     def _on_win_read(self, uc, access, address, size, value, user):
         """a load through a register from our moved .rdata/.data (see _on_write)."""
+        pc = uc.reg_read(R.UC_X86_REG_EIP)
+        if self.wild is None and TRIVB <= pc < TRIVB + TRIVSIZE:
+            self.wild = address     # eq2: a for-real helper (original body, never names our data) following a random pointer
         if self.garbage is None:
-            pc = uc.reg_read(R.UC_X86_REG_EIP)
             ins = self.s.ins.get(pc) if self.s.lo <= pc < self.s.hi else None
             if ins is not None and not ins.absv:
                 self.garbage, self.garb_ev, self.garb_w = "wild load from our moved data", len(self.events), len(self.wranges)
@@ -1436,11 +1467,15 @@ class Run:
         pc = uc.reg_read(R.UC_X86_REG_EIP)
         inside = self.s.lo <= pc < self.s.hi
         if not inside and (self.m.orig.base <= address < self.m.orig.base + self.m.orig.size):
+            if self.wild is None and self._is_wild(address) and self._wild_access(pc, address):
+                self.wild = address     # a for-real helper storing through a random pointer into the image range
             return  # a real-executed CRT helper touching its own static data
         if self.s.lo <= address < self.s.hi:
             self.selfmod = True
         elif inside and self.wild is None and self._is_wild(address):
             self.wild = address     # a random pointer into the image range
+        if self.wild is None and TRIVB <= pc < TRIVB + TRIVSIZE and self.m.shifted(address):
+            self.wild = address     # eq2: a for-real helper storing through a random pointer into our moved data
         if inside and self.garbage is None and self.s.name == "ours" and self.m.shifted(address):
             # a store through a register into our moved .rdata/.data: unless the instruction names a global
             # itself this is a wild pointer that happens to land in the window (the original's side sees
@@ -1745,8 +1780,10 @@ class Run:
         uc = self.uc
         t0 = time.time()
         try:
+            # eq2: the instruction count is the limit; the wall clock is only a backstop (it used to be the binding
+            # limit at 0.3 s, so under --jobs load a run could time out on one side only: verdict noise)
             uc.emu_start(self.s.addr, SENTINEL, timeout=int(self.o.timeout * 1e6 * self.scale),
-                         count=MAX_INSNS * self.scale)
+                         count=self.o.insns * self.scale)
         except UcError as e:
             if self.end is None:
                 eip = uc.reg_read(R.UC_X86_REG_EIP)
@@ -1758,7 +1795,10 @@ class Run:
             if eip == SENTINEL:
                 self.end = ("ret", None)
             else:
-                self.end = ("timeout", f"stopped at {self._rel(eip)} after {time.time() - t0:.1f}s")
+                wall = time.time() - t0 >= 0.9 * self.o.timeout * self.scale
+                self.end = ("timeout", f"stopped at {self._rel(eip)} after "
+                            + (f"the {self.o.timeout * self.scale:g} s wall-clock backstop" if wall
+                               else f"{self.o.insns * self.scale} instructions"))
         elif self.end[0] == "tail" and eip != SENTINEL and self.end[1] is not None:
             pass
         self.collect()
@@ -2202,7 +2242,8 @@ class Opts:
         self.seed = 1
         self.nargs = 4
         self.ret = None
-        self.timeout = 0.3     # seconds per run
+        self.timeout = WALL_BACKSTOP   # seconds per run (backstop; eq2)
+        self.insns = MAX_INSNS         # instructions per run (the binding limit)
         self.budget = 120.0    # seconds per function
         self.fpcw = 0x27F     # 53-bit precision (0x7f = 24-bit, as Direct3D 8 leaves it in the game)
         self.harness = None
@@ -2246,6 +2287,7 @@ def check_function(model, oaddr, opts, keep=None):
     ctx = {"rdtsc": any(i.mn == "rdtsc" for i in ours.ins.values()) or any(i.mn == "rdtsc" for i in orig.ins.values()),
            "retn_differs": model.retn("orig", oaddr) != model.retn("ours", raddr)}
     nhard = 0
+    hard_cls = Counter()     # eq2: difference class of each hard trial (tools/equiv_class.py)
     t0 = time.time()
     for k in range(opts.trials):
         seed = opts.seed * 1000003 + k * 7919 + oaddr
@@ -2310,6 +2352,7 @@ def check_function(model, oaddr, opts, keep=None):
             if len(art_text) < 12:
                 art_text += [f"[{d[2]}] {d[1]}" for d in diffs if d[0] == "art"][:2]
         if cls == "hard":
+            hard_cls[diff_class(next(d[1] for d in diffs if d[0] == "hard"))] += 1
             nhard += 1
             if nhard >= 5:
                 break
@@ -2338,7 +2381,8 @@ def check_function(model, oaddr, opts, keep=None):
     if "hard" in first:
         k, seed, diffs = first["hard"]
         hard = [d[1] for d in diffs if d[0] == "hard"]
-        res.update(verdict="DIFFERENT", trial=k, seed=seed, description=hard[0], details=hard[:12])
+        res.update(verdict="DIFFERENT", trial=k, seed=seed, description=hard[0], details=hard[:12],
+                   **{"class": diff_class(hard[0]), "classes": dict(hard_cls)})
         if unpaired:
             res["note"] = "our code uses globals with no original counterpart: " + ", ".join(res["unpaired_globals"])
         return res
@@ -2351,7 +2395,8 @@ def check_function(model, oaddr, opts, keep=None):
         res.update(verdict="DIFFERENT", trial=k, seed=seed,
                    description=repeated[0] + (" e.g. " + garb_ex[repeated[0]] if repeated[0] in garb_ex else ""),
                    details=[t + (" e.g. " + garb_ex[t] if t in garb_ex else "") for t in repeated[:12]],
-                   note="difference repeats in >= 5 trials, so it is not explained by the random garbage state")
+                   note="difference repeats in >= 5 trials, so it is not explained by the random garbage state",
+                   **{"class": diff_class(repeated[0])})
         return res
     if "art" in first:
         kind = art_kinds.most_common(1)[0][0]
@@ -2654,6 +2699,9 @@ def main():
     ap.add_argument("--build", default="build")
     ap.add_argument("--all-below", type=float)
     ap.add_argument("--sample-100", type=int)
+    ap.add_argument("--selftest", type=int, nargs="?", const=40, metavar="N",
+                    help="harness self-test: the pinned byte-identical functions plus N (default 40) seeded 100%% functions, "
+                         "no cache; fails (exit 1) if any of them has a single hard trial")
     ap.add_argument("--trials", type=int, default=200)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
@@ -2663,7 +2711,8 @@ def main():
     ap.add_argument("--ret", choices=("eax", "st0", "none", "edx:eax", "al", "ax"))
     ap.add_argument("--harness")
     ap.add_argument("--bss", choices=("random", "zero"), default="random")
-    ap.add_argument("--timeout", type=float, default=0.3, help="seconds per run (default 0.3)")
+    ap.add_argument("--timeout", type=float, default=WALL_BACKSTOP, help="wall-clock backstop in seconds per run (default %(default)s)")
+    ap.add_argument("--insns", type=int, default=MAX_INSNS, help="instructions per run, the binding limit (default %(default)s)")
     ap.add_argument("--budget", type=float, default=120.0, help="seconds per function (default 120)")
     ap.add_argument("--verbose", metavar="ADDR", nargs="+", help="dump the first differing trial of each address")
     ap.add_argument("--fpcw", type=lambda x: int(x, 0), default=0x27F,
@@ -2674,7 +2723,7 @@ def main():
                     help="every call event overwrites N bytes of each arena object it receives (finds loads/stores moved across calls)")
     a = ap.parse_args()
     bdir = Path(a.build).resolve()
-    opts = Opts(trials=a.trials, seed=a.seed, nargs=a.nargs, ret=a.ret, harness=a.harness, timeout=a.timeout, budget=a.budget,
+    opts = Opts(trials=a.trials, seed=a.seed, nargs=a.nargs, ret=a.ret, harness=a.harness, timeout=a.timeout, insns=a.insns, budget=a.budget,
                 fpcw=a.fpcw, clobber=a.clobber, lwin=a.lwin)
     if a.verbose:
         model = Model(bdir, a.bss)
@@ -2682,6 +2731,11 @@ def main():
             dump_trial(model, int(v, 16), opts)
         return
     addrs = [int(x, 16) for x in a.addrs]
+    if a.selftest is not None:
+        # eq2: a byte-identical function can only differ through the harness; these two did before the eq2 fixes
+        # (a for-real helper wandering into image memory; wall-clock timeouts)
+        addrs += [a_ for a_ in SELFTEST_PINNED if a_ not in addrs]
+        a.sample_100, a.no_cache = a.selftest, True
     sim = {}
     if a.all_below is not None or a.sample_100:
         data = reccmp_json(bdir)
@@ -2784,6 +2838,15 @@ def main():
     out.write_text(json.dumps({"build": str(bdir), "trials": a.trials, "seed": a.seed, "totals": dict(tot),
                                "results": results}, indent=1))
     print(f"written {out}")
+    if a.selftest is not None:
+        ident = [r for r in results if sim.get(int(r["address"], 16), 0) >= 100 or int(r["address"], 16) in SELFTEST_PINNED]
+        bad = [r for r in ident if r["verdict"] == "DIFFERENT" or r.get("counts", {}).get("hard")]
+        nconc = sum(1 for r in ident if r["verdict"] not in ("SKIPPED",))
+        print(f"selftest: {len(ident)} byte-identical functions, {nconc} conclusive, {len(bad)} with hard trials")
+        for r in bad:
+            print(f"  FAIL {r['address']} {r['verdict']} hard={r.get('counts', {}).get('hard', 0)}: "
+                  f"{r.get('description') or r.get('reason') or ''}"[:200])
+        sys.exit(1 if bad else 0)
 
 
 if __name__ == "__main__":
