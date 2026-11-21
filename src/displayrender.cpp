@@ -1274,10 +1274,10 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		world.FUN_inline_SetColumn(0, m_matrices[1].m_m[0], m_matrices[1].m_m[4], m_matrices[1].m_m[8]);
 		world.FUN_inline_SetColumn(1, m_matrices[1].m_m[1], m_matrices[1].m_m[5], m_matrices[1].m_m[9]);
 		world.FUN_inline_SetColumn(2, m_matrices[1].m_m[2], m_matrices[1].m_m[6], m_matrices[1].m_m[10]);
-		cRenderSource* source = p_call->m_source;
 		if (baseSet == 0xf || set == 0xf || vectors == 0) {
 			return;
 		}
+		cRenderSource* source = p_call->m_source;
 		stage = p_call->m_tex.FUN_004dede0(3);
 		int index;
 		if (stage != 0) {
