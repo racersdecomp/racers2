@@ -2,6 +2,7 @@
 #define FIREWORK_H
 
 #include "maths.h"
+#include "visualise.h"
 #include "objectlist.h"
 #include "particlepool.h"
 #include "soundmanager.h"
@@ -67,10 +68,10 @@ public:
 	sVec3 m_pos;                       // 0x04 launch position
 	sVec3 m_rocketPos;                 // 0x10
 	sVec3 m_rocketVel;                 // 0x1c
-	unsigned int m_colour;             // 0x28 0xAARRGGBB
+	sColour m_colour;                  // 0x28
 	int m_stage;                       // 0x2c explosion stage (0, 1 or 2)
 	int m_crackle;                     // 0x30 the explosion crackles
-	int m_unk0x34;                     // 0x34
+	float m_unk0x34;                   // 0x34
 	int m_next;                        // 0x38 next spark particle
 	cSoundVoice* m_voices[5];          // 0x3c launch, squeal, explode1, explode2, crackle
 	sFireWorkNode* m_particles[256];   // 0x50
