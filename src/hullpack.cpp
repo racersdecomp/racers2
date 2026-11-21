@@ -31,8 +31,9 @@ int cUnk0x4f9100::FUN_004fab80(int p_dst, int* p_size, int p_arg)
 	const void* src;
 
 	if (m_unk0x00) {
-		count = 0x100; src = m_unk0x00;
-		COPY_VARS(dst, src, count, copy0);
+		const void* src0;
+		count = 0x100; src0 = m_unk0x00;
+		COPY_VARS(dst, src0, count, copy0);
 		dst += 0x100;
 		*p_size += 0x100;
 	}
