@@ -82,7 +82,8 @@ void cSpinner::FUN_004a2f10()
 			cSpinnerBodyView* body = FUN_inline_Body();
 			if (body) {
 				sVec3* pos = body->VTable0x14();
-				m_basePos = *pos;
+				// match-only: the plain sVec3 copy lets the m_offset load rise above these stores (Q6)
+				*(sVec3*) &m_basePos = *pos;
 				sVec3 p = *pos;
 				sVec3& dir = FUN_inline_Desc()->m_direction;
 				FUN_inline_AddScaled(p, dir, m_offset);
