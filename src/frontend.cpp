@@ -940,7 +940,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 			at.m_y = ext.m_y * 0.5f + y;
 			m_sprite->FUN_004b2e40((sVec2*) &at);
 			m_sprite->FUN_004b2f30((sVec2*) &ext);
-			*(sFeTex5*) &m_sprite->m_desc.m_texture = tex;
+			*(sFeTex5*) &m_sprite->m_desc.m_mat.m_texture = tex;
 			m_sprite->FUN_004b2e20(1);
 		} else {
 			if (ext.m_x > p_size[0]) {
