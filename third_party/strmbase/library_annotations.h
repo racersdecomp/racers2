@@ -662,9 +662,6 @@ extern "C" const GUID CLSID_DirectPlay8Address;
 // CPosPassThru::CPosPassThru
 
 // Run-time helpers linked from the CRT (llMulDiv calls them).
-// LIBRARY: LEGORACERS2 0x51a870
-// __alldiv
-
 // LIBRARY: LEGORACERS2 0x51a920
 // __allshl
 
@@ -673,9 +670,6 @@ extern "C" const GUID CLSID_DirectPlay8Address;
 
 // LIBRARY: LEGORACERS2 0x51a9c0
 // __aulldiv
-
-// LIBRARY: LEGORACERS2 0x51aa30
-// __allmul
 
 // Data of combase.cpp: the object counter and the lazily loaded OleAut32 module.
 // GLOBAL: LEGORACERS2 0x57877c
