@@ -1,3 +1,7 @@
+// This unit's 0.25 constant and its inverse (g_unk0x5331e0 / g_unk0x572b94 below) are gamestatics.h's copies.
+#define LR2_UNIT_QUARTER g_unk0x5331e0
+#define LR2_UNIT_INVQUARTER g_unk0x572b94
+
 #include "maths.h"
 #include "eventlist.h"
 
