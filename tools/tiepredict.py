@@ -29,6 +29,13 @@ mod 4. --temps prints them in creation order: `t#id (temp #n, id&3): op(operands
 stores | other]`, operands as sym#id(name), t#id(#n), constants, [..+disp]; --plain prints the same id-free
 ("temp #n: ...") so two source variants can be diffed to see which construct added or removed a value. Every hash
 compare that involves a temp names the temp's expression.
+
+User symbols (cx10, notes/vc6_symbol_ids.md): --ids lists every user symbol record of the function in CREATION order
+(sites 0x1071db70 for parameters / locals / an expansion's this, FUN_10703ba0 for the pieces of an aggregate) with
+its id, kind, name, for a piece offset:size and type (int / flt / blk), and every free (FUN_10706247: a freed record
+keeps its id and the next allocation reuses it, so the symbols of inline expansions recycle ids). Compares are then
+annotated with the names: sym#12(target+0:flt4) vs sym#11(p_s). --quiet prints only the annotated compares.
+--cl "/DV=1" passes extra cl options (probe files with #if variants).
 """
 import argparse
 import glob
