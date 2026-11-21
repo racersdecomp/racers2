@@ -164,7 +164,7 @@ void cSkelMobile::FUN_004525b0(float p_time, int p_a)
 	mat.FUN_004a4d30(GetRot());
 	v.FUN_004a4e00(mat);
 	m_unk0x2a8 &= 0xfffffff7;
-	if ((v.m_z * v.m_z + v.m_y * v.m_y) + v.m_x * v.m_x < 0.001f) {
+	if (v.FUN_inline_LengthSq() < 0.001f) {
 		m_unk0x2a8 |= 8;
 	}
 
@@ -172,7 +172,7 @@ void cSkelMobile::FUN_004525b0(float p_time, int p_a)
 	v *= m_unk0x2f4;
 	sVec3 d = v;
 	d -= m_unk0xc0;
-	float dot = (d.m_z * m_unk0x2ac.m_z + d.m_y * m_unk0x2ac.m_y) + d.m_x * m_unk0x2ac.m_x;
+	float dot = d.FUN_inline_Dot(m_unk0x2ac);
 	sVec3 e = d;
 	if (dot != 0.0f && (float) sqrt(e.FUN_00431ef0(e)) != 0.0f) {
 		e.FUN_004a4c80();

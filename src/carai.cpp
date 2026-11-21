@@ -1489,14 +1489,14 @@ int cCarAIObject::FUN_00457dd0()
 	sVec3* velocity = &m_unk0x58->m_unk0x118;
 	F(sVec3, 0x2ec) = *velocity;
 	sVec3 own = *velocity;
-	if ((own.m_z * own.m_z + own.m_y * own.m_y) + own.m_x * own.m_x > 0.001f) {
+	if (own.FUN_inline_LengthSq() > 0.001f) {
 		own.FUN_004a4c80();
 	}
 	sVec3 theirs = ((cCarAICar*) m_unk0x284->m_unk0x04)->m_unk0x118;
 	// The original takes the other car's velocity for the closing speed BEFORE normalising it (the normalised
 	// copy is not used afterwards).
-	float relative = m_unk0x2cc - ((own.m_z * theirs.m_z + own.m_y * theirs.m_y) + theirs.m_x * own.m_x);
-	if ((theirs.m_z * theirs.m_z + theirs.m_y * theirs.m_y) + theirs.m_x * theirs.m_x >= 0.001f) {
+	float relative = m_unk0x2cc - own.FUN_inline_Dot(theirs);
+	if (theirs.FUN_inline_LengthSq() >= 0.001f) {
 		theirs.FUN_004a4c80();
 	}
 	if (r < 1.0) {

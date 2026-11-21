@@ -362,12 +362,8 @@ void cUnk0x54::FUN_004a6a60()
 				return;
 			}
 			if (spin < g_unk0x535388) {
-				self->m_unk0xb4.m_x = self->m_unk0xb4.m_x * 0.7f;
-				self->m_unk0xb4.m_y = self->m_unk0xb4.m_y * 0.7f;
-				self->m_unk0xb4.m_z = self->m_unk0xb4.m_z * 0.7f;
-				self->m_unk0xcc.m_x = self->m_unk0xcc.m_x * 0.5f;
-				self->m_unk0xcc.m_y = self->m_unk0xcc.m_y * 0.5f;
-				self->m_unk0xcc.m_z = self->m_unk0xcc.m_z * 0.5f;
+				self->m_unk0xb4 *= 0.7f;
+				self->m_unk0xcc *= 0.5f;
 				sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 				self->m_unk0x108 = zero;
 			}
