@@ -104,8 +104,30 @@ def load_scores(path):
         return {}
 
 
+def thunk_exact(path=None):
+    """{addr: 1.0} for the byte-identical atexit destructor thunks our build pairs (user decision 2026-11-21: they
+    count as exact matches). notes/reccmp_thunks.txt is the build's staticpairs_thunks.txt ("hexaddr size" lines,
+    written by tools/staticpairs.py, copied next to notes/reccmp.json by tools/ship.py). Only addresses that are game
+    functions of the same size count; unpaired or different thunks stay nosource."""
+    path = path or os.path.join(SHARED, 'notes', 'reccmp_thunks.txt')
+    if not os.path.exists(path):
+        return {}
+    fns = all_functions()
+    out = {}
+    for ln in open(path):
+        p = ln.split()
+        if len(p) == 2:
+            a, sz = int(p[0], 16), int(p[1])
+            if a in fns and fns[a][0] == sz and not fns[a][1] and GAME_START <= a < GAME_END:
+                out[a] = 1.0
+    return out
+
+
 def current_scores():
-    return load_scores(os.path.join(SHARED, 'notes', 'reccmp.json'))
+    sc = load_scores(os.path.join(SHARED, 'notes', 'reccmp.json'))
+    for a, v in thunk_exact().items():
+        sc.setdefault(a, v)
+    return sc
 
 
 def equiv_verdicts():
