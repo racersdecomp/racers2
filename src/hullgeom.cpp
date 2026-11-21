@@ -140,7 +140,7 @@ sVec3* cUnk0x4f9100::FUN_004f9340(sVec3* p_out)
 	int i;
 
 	for (i = 0; i < m_unk0x10; i++) {
-		sUnk0x14* sph = &m_unk0x08[i];
+		sUnk0x14* sph = &m_unk0x08[i]; // match-only: numbering device for operand order
 		float* s = (float*) sph;
 		sVec3 v;
 		v.FUN_inline_Set(s[0] + s[3], s[1] + s[3], s[2] + s[3]);
