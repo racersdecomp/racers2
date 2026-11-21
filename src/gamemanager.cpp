@@ -138,7 +138,9 @@ void cGameManager::FUN_0040ac30()
 		slot->m_unk0x338 = 0;
 		slot->m_unk0x33c = 0;
 		slot->m_unk0x340 = 0;
-		memset(&slot->m_unk0x324, 0, sizeof(slot->m_unk0x324));
+		for (int j = 0; j < 4; j++) {
+			slot->m_unk0x324.m_v[j] = 0;
+		}
 	}
 
 	g_unk0x53e3c0->m_slots[0].m_unk0x0c = 1;

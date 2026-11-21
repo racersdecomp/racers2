@@ -643,8 +643,7 @@ int cBloodhound::FUN_00483030()
 	if (m_unk0x4cc == 0) {
 		return 1;
 	}
-	sVec3* tp = BhField<cGeneralMobile*>(m_unk0x4cc, 0x1e8)->GetPos();
-	sVec3 aim = *tp;
+	sVec3 aim = *BhField<cGeneralMobile*>(m_unk0x4cc, 0x1e8)->GetPos();
 	aim.m_y = aim.m_y + 1.5f;
 	FUN_00483110(&aim, 1);
 	sVec3 d = aim;

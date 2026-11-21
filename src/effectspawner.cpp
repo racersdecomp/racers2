@@ -115,8 +115,23 @@ public:
 	void VTable0x14() {}
 };
 
+// A sibling of cFxIdleA, not a subclass: the original's pool 0x6c element construction stores only this vptr
+// after the cFxClient constructor (no 0x532d98 store in between), and PS2 has a separate class per pool.
 // VTABLE: LEGORACERS2 0x532d68
-class cFxIdleB : public cFxIdleA {
+class cFxIdleB : public cFxClient {
+public:
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
+	void VTable0x00() {}
+	// FUNCTION: LEGORACERS2 0x403910 FOLDED
+	int VTable0x04() { return 0; }
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
+	void VTable0x08() {}
+	// FUNCTION: LEGORACERS2 0x403930 FOLDED
+	void VTable0x0c(int p_a) {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
+	void VTable0x10() {}
+	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
+	void VTable0x14() {}
 };
 
 // Own-unit constants.

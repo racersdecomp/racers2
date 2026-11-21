@@ -899,13 +899,29 @@ int cLegoCar::VTable0x18(float p_time)
 	return changed;
 }
 
+// The block at params+0xe4 reset at the start of each physics step: two scale factors (m_unk0x1d4
+// points at them) and a short counter at +0x10. Reset as one sub-object: its three stores go through
+// one materialised pointer (`add eax,0xe4`), which three separate member stores do not give.
+struct sLegoCarScale {
+	void FUN_inline_Reset()
+	{
+		m_unk0x10 = 0;
+		m_y = 1.0f;
+		m_x = 1.0f;
+	}
+
+	float m_x;        // 0x00
+	float m_y;        // 0x04
+	int m_unk0x08;    // 0x08
+	int m_unk0x0c;    // 0x0c
+	short m_unk0x10;  // 0x10
+};
+
 // FUNCTION: LEGORACERS2 0x442f20
 int cLegoCar::VTable0x24()
 {
 	sLegoCarParams* params = m_unk0x1bc;
-	FUN_inline_At<short>(params, 0xf4) = 0;
-	FUN_inline_At<float>(params, 0xe8) = 1.0f;
-	FUN_inline_At<float>(params, 0xe4) = 1.0f;
+	FUN_inline_At<sLegoCarScale>(params, 0xe4).FUN_inline_Reset();
 	params = m_unk0x1bc;
 	sVec3* velocity = (sVec3*) ((char*) this + 0x100);
 	sVec3* angular = (sVec3*) ((char*) this + 0x10c);
