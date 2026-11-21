@@ -422,6 +422,27 @@ struct sTextureEntry {
 	cTextureEntrySub m_sub;     // 0x08
 };
 
+// cTexture+0x9c. The original's code is bit-field code: a 1-bit store masks the value with 1 before
+// the shift, a field compare tests the field in place (`and 0x3fffc0; cmp 0x40`, `xor; test 0x3fffc0`).
+struct sTextureD3DFlags {
+	unsigned int m_bit0 : 1;    // bit 0
+	unsigned int m_bit1 : 1;    // bit 1
+	unsigned int m_bit2 : 1;    // bit 2
+	unsigned int m_cube : 1;    // bit 3: cube texture
+	unsigned int m_bit4 : 1;    // bit 4: system copy format differs (FUN_004d9050)
+	unsigned int m_bit5 : 1;    // bit 5
+	unsigned int m_format : 16; // bits 6-21: index into cDisplay::m_unk0x824 (bpp code)
+	unsigned int m_unk22 : 10;  // bits 22-31
+};
+
+// cTexture+0x90.
+struct sTextureMipBits {
+	unsigned short m_bit0 : 1;   // bit 0
+	unsigned short m_bit1 : 1;   // bit 1
+	unsigned short m_unk2 : 7;   // bits 2-8
+	unsigned short m_levels : 7; // bits 9-15: mip level count
+};
+
 // Texture slot; cDisplay has 800 of them at 0x38d8 (constructor 0x4abe50).
 // VTABLE: LEGORACERS2 0x5358e4
 // SIZE 0xa0
@@ -458,10 +479,16 @@ public:
 	short m_height;                       // 0x8a
 	char m_unk0x8c[2];                    // 0x8c
 	short m_unk0x8e;                      // 0x8e
-	unsigned short m_unk0x90;             // 0x90 bits 9-15: mip level count
+	union {
+		unsigned short m_unk0x90;         // 0x90
+		sTextureMipBits m_mip;            // 0x90
+	};
 	char m_unk0x92[2];                    // 0x92
 	IDirect3DBaseTexture8* m_d3dTextures[2]; // 0x94 (0x98 is the one tested by 0x4da020)
-	unsigned int m_d3dFlags;              // 0x9c bit 3: cube texture, bit 4, bit 5, bits 6-7 bpp code
+	union {
+		unsigned int m_d3dFlags;          // 0x9c
+		sTextureD3DFlags m_d3d;           // 0x9c
+	};
 };
 
 // cDisplay+0x28768: 5000 cVertexBuffer (constructor 0x4abde0); +0x8b3e8: 5000 sD3DIndexBuffer
