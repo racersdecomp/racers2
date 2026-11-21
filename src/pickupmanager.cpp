@@ -830,9 +830,9 @@ void cPickupFxB::VTable0x0c(cObject* p_object)
 	float fade = ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
 	float f = 1.0f - fade;
 	sPickupFxColour colour = *(sPickupFxColour*) m_colourA;
-	cMobileBody& body = *(cMobileBody*) ((char*) p_object + 0x58);
 	colour *= f;
 	*(sPickupFxColour*) &m_unk0x78->m_emissive = colour;
+	cMobileBody& body = *(cMobileBody*) ((char*) p_object + 0x58);
 	g_renderer->VTable0x30(&m_matrixA, body.GetPos());
 	g_renderer->VTable0x4c(m_unk0x74);
 	colour = *(sPickupFxColour*) m_colourB;
