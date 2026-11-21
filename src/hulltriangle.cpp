@@ -37,11 +37,21 @@ inline void FUN_inline_ScaleCalled(sVec3& p_v, float p_s)
 }
 #pragma inline_depth()
 
+// The flags word of a contact (m_unk0x4a) as bit fields: bit 0 the side (see hullgeom.cpp), bit 1
+// "a triangle feature", bits 2.. the triangle's index in g_unk0x6ff018. Written through a cast like
+// sContactSide: the original keeps the flag update behind the record's earlier stores (0x50ba00).
+struct sContactTri {
+	unsigned short m_side : 1;
+	unsigned short m_tri : 1;
+	unsigned short m_index : 14;
+};
+
 // Marks the record as a feature of the triangle (the shape of all the places that do it).
 inline void FUN_inline_SetTriangle(sContact* p_rec, sHullTriangle* p_tri)
 {
-	p_rec->m_unk0x4a |= 2;
-	p_rec->m_unk0x4a = (unsigned short) ((p_tri - g_unk0x6ff018) * 4) | (p_rec->m_unk0x4a & 3);
+	sContactTri* f = (sContactTri*) &p_rec->m_unk0x4a;
+	f->m_tri = 1;
+	f->m_index = p_tri - g_unk0x6ff018;
 }
 
 // The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
@@ -465,25 +475,21 @@ void sHullHits::FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b)
 // A ray against the triangle: hits when the ray starts in front of the plane, points into it, the
 // hit is nearer than the t in p_c's depth field and lies inside the three edges. Fills the record p_c.
 // FUNCTION: LEGORACERS2 0x50bfd0
-int sHullTriangle::FUN_0050bfd0(void* p_a, void* p_b, void* p_c)
+int sHullTriangle::FUN_0050bfd0(const sVec3& p_origin, const sVec3& p_dir, sContact& p_out)
 {
-	sVec3* origin = (sVec3*) p_a;
-	sVec3* dir = (sVec3*) p_b;
-	sContact* out = (sContact*) p_c;
-
-	float dist = m_d - origin->FUN_inline_Dot(m_normal);
+	float dist = m_d - p_origin.FUN_inline_Dot(m_normal);
 	if (dist <= 0.0000001f) {
-		float denom = dir->FUN_inline_Dot(m_normal);
+		float denom = p_dir.FUN_inline_Dot(m_normal);
 		if (denom > -0.0000001f) {
 			return 0;
 		}
 
 		float t = dist / denom;
-		if (t <= out->m_unk0x24 && t >= 0.0f) {
-			sVec3 h = *origin;
-			h.m_x = t * dir->m_x + h.m_x;
-			h.m_y = t * dir->m_y + h.m_y;
-			h.m_z = t * dir->m_z + h.m_z;
+		if (t <= p_out.m_unk0x24 && t >= 0.0f) {
+			sVec3 h = p_origin;
+			h.m_x = t * p_dir.m_x + h.m_x;
+			h.m_y = t * p_dir.m_y + h.m_y;
+			h.m_z = t * p_dir.m_z + h.m_z;
 
 			sVec3 e = m_verts[1]->m_unk0x00;
 			sVec3 r = m_verts[0]->m_unk0x00;
@@ -504,11 +510,13 @@ int sHullTriangle::FUN_0050bfd0(void* p_a, void* p_b, void* p_c)
 					r -= h;
 					c.FUN_inline_Cross(r, e);
 					if (m_normal.FUN_00431ef0(c) >= -0.0000001f) {
-						out->m_unk0x24 = t;
-						out->m_unk0x0c = m_normal;
-						out->m_unk0x00 = h;
-						FUN_inline_SetTriangle(out, this);
-						out->m_unk0x18 = m_normal;
+						p_out.m_unk0x24 = t;
+						p_out.m_unk0x0c = m_normal;
+						p_out.m_unk0x00 = h;
+						// the ray hit sets the flags word directly (its update is not held behind the stores above)
+						p_out.m_unk0x4a |= 2;
+						p_out.m_unk0x4a = (unsigned short) ((this - g_unk0x6ff018) * 4) | (p_out.m_unk0x4a & 3);
+						p_out.m_unk0x18 = m_normal;
 						return 1;
 					}
 				}

@@ -1208,7 +1208,6 @@ void cCarAIObject::FUN_00456a00(float p_time)
 // FUNCTION: LEGORACERS2 0x457260
 void cCarAIObject::FUN_00457260()
 {
-	int i = 0;
 	int found = 0;
 	if (F(float, 0x314) > k_unk0x532068) {
 		F(float, 0x314) = k_unk0x532068;
@@ -1244,17 +1243,12 @@ void cCarAIObject::FUN_00457260()
 		up.m_y = upy;
 		float upz = matrix->m_m[2][1];
 		up.m_z = upz;
-		for (; i < m_unk0x1f4 && !found; i++) {
+		for (int i = 0; i < m_unk0x1f4 && !found; i++) {
 			if (FUN_inline_IsCar(m_unk0x74[i].m_unk0x08->m_unk0x04) && m_unk0x74[i].m_unk0x00 < g_unk0x56f7c8) {
 				sVec3 d = *m_unk0x74[i].m_unk0x08->VTable0x14();
 				d -= *m_unk0x58->m_body.VTable0x14();
 				int r = FUN_004b73d0(&right, &d, &up);
-				if (left) {
-					if (r == 3) {
-						found = 1;
-					}
-				}
-				else if (r == 1) {
+				if ((left && r == 3) || (!left && r == 1)) {
 					found = 1;
 				}
 			}

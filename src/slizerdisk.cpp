@@ -504,8 +504,7 @@ int cSlizerDisk::VTable0x24()
 		if (m_unk0x1dc->FUN_0048d880(&contact)) {
 			m_unk0x1cc = contact.m_unk0x0c;
 			float d = contact.m_unk0x24 - g_unk0x533bcc;
-			sVec3* sensorPos = ((cMobileBody*) ((char*) m_unk0x1dc + 0x58))->GetPos();
-			sVec3 t = *sensorPos;
+			sVec3 t = *((cMobileBody*) ((char*) m_unk0x1dc + 0x58))->GetPos();
 			float k = -d;
 			sVec3* axis = &m_unk0x1dc->m_unk0x194;
 			t.m_x = k * axis->m_x + t.m_x;
@@ -515,9 +514,10 @@ int cSlizerDisk::VTable0x24()
 			t.m_y = t.m_y - m_pos.m_y;
 			t.m_z = t.m_z - m_pos.m_z;
 			t.FUN_004a4c80();
-			m_unk0x1c0.m_x = t.m_x * m_unk0x1bc;
-			m_unk0x1c0.m_y = t.m_y * m_unk0x1bc;
-			m_unk0x1c0.m_z = t.m_z * m_unk0x1bc;
+			float s = m_unk0x1bc;
+			m_unk0x1c0.m_x = t.m_x * s;
+			m_unk0x1c0.m_y = t.m_y * s;
+			m_unk0x1c0.m_z = t.m_z * s;
 			return 1;
 		}
 		m_unk0x1c0 = m_unk0xc0;
@@ -830,11 +830,17 @@ static inline sVec3 FUN_inline_DiskScaled(const sVec3& p_v, float p_s)
 }
 
 // d += v * s (b49 b; s = 2 gives `fld; fadd st,st; fadd [d]`).
+// match-only: the float locals emit no code; each one before the scheduler's 81-entry window cut takes a slot, and
+// with one or two more slots than the plain form the cut falls where the original's does (measured, cx13). Which
+// form the original had (local, accessor, pass-through helper) is not known.
 static inline void FUN_inline_DiskAddScaled(sVec3& p_d, const sVec3& p_v, float p_s)
 {
-	p_d.m_x += p_v.m_x * p_s;
-	p_d.m_y += p_v.m_y * p_s;
-	p_d.m_z += p_v.m_z * p_s;
+	float x = p_v.m_x;
+	p_d.m_x += x * p_s;
+	float y = p_v.m_y;
+	p_d.m_y += y * p_s;
+	float z = p_v.m_z;
+	p_d.m_z += z * p_s;
 }
 
 // FUNCTION: LEGORACERS2 0x48d8d0

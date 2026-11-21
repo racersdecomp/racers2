@@ -67,9 +67,11 @@ set_target_properties(lr2 PROPERTIES OUTPUT_NAME "LEGORacers2")
 # baseclasses directory comes after src/ so that game headers win on a name clash.
 target_include_directories(lr2 PRIVATE "${LR2_SRC_DIR}" "${DX8SDK_DIR}/include"
   "${DX8SDK_DIR}/samples/multimedia/directshow/baseclasses")
-# Exception handling is off for game code, but strmbase was built with the SDK's /GX.
+# Exception handling is off for game code, but strmbase was built with the SDK's /GX, and with the VC6 RTM compiler
+# (Rich header build 8168; everything else is SP5): "/LR2_CL=msvc600" makes tools/pbuild.py compile that source with
+# tools/msvc600 (its own cl/c1xx/c2, Include, Lib). See notes/tooling.md "Per-source compiler".
 set_source_files_properties("${LR2_SRC_DIR}/ctlutil.cpp" "${LR2_SRC_DIR}/wxlist.cpp" "${LR2_SRC_DIR}/mtype.cpp"
-  PROPERTIES COMPILE_OPTIONS "/GX")
+  PROPERTIES COMPILE_OPTIONS "/GX;/LR2_CL=msvc600")
 target_link_directories(lr2 PRIVATE "${DX8SDK_DIR}/lib")
 target_link_libraries(lr2 PRIVATE strmiids dsound d3d8)
 # The original was linked without /debug, i.e. with LINK 6.00's default /OPT:REF, which implies /OPT:ICF.
@@ -126,7 +128,7 @@ if(NOT LR2_ONLY)
     list(APPEND STRM_SOURCES "${STRM_DIR}/${f}.cpp")
   endforeach()
   target_sources(lr2 PRIVATE ${STRM_SOURCES})
-  set_source_files_properties(${STRM_SOURCES} PROPERTIES COMPILE_OPTIONS "/GX")
+  set_source_files_properties(${STRM_SOURCES} PROPERTIES COMPILE_OPTIONS "/GX;/LR2_CL=msvc600")
   set_source_files_properties("${STRM_DIR}/wxutil.cpp" PROPERTIES COMPILE_DEFINITIONS "_WIN32_DCOM")
 endif()
 # Game code (commentaryplayer.cpp) uses the public Xiph headers.

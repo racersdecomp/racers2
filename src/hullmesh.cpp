@@ -144,7 +144,7 @@ int cUnk0x4fb040::FUN_004fb3e0(void* p_a, void* p_b, void* p_c, sTriCell* p_cell
 	unsigned short* node = (unsigned short*) (p_cell->m_pool + p_cell->m_first);
 	while (node != p_cell->m_end) {
 		int i = node[0];
-		if (m_tris[i].FUN_0050bfd0(p_a, p_b, p_c)) {
+		if (m_tris[i].FUN_0050bfd0(*(const sVec3*) p_a, *(const sVec3*) p_b, *(sContact*) p_c)) {
 			hit = 1;
 		}
 
@@ -165,7 +165,7 @@ int cUnk0x4fb040::FUN_004fb460(void* p_a, void* p_b, void* p_c)
 	int hit = 0;
 	sHullTriangle* end = m_tris + m_numTris;
 	for (sHullTriangle* tri = m_tris; tri != end; tri++) {
-		if (tri->FUN_0050bfd0(p_a, p_b, p_c)) {
+		if (tri->FUN_0050bfd0(*(const sVec3*) p_a, *(const sVec3*) p_b, *(sContact*) p_c)) {
 			hit = 1;
 		}
 	}

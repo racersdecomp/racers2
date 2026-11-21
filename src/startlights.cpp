@@ -545,7 +545,8 @@ int cStartLights::VTable0x18(float p_time)
 		}
 	}
 	else if (state == 5) {
-		float f = (1.0f / g_k0x52f7c8) * p_time * g_k0x52f7e0;
+		float f = (1.0f / g_k0x52f7c8) * p_time;
+		f *= g_k0x52f7e0;
 		m_unk0xb4 = f;
 		m_unk0xac->m_diffuse = sStartLightsColour(0.0f, f, 0.0f, 0.0f);
 		m_unk0xac->FUN_004bee30();
