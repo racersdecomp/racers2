@@ -157,6 +157,7 @@ class Search:
     def _params(self):
         """parameter kinds from the signature tokens"""
         out = {}
+        self.param_types = {}
         toks = self.loc.toks
         lo = self.loc.sig_lo
         hi = self.loc.body_lo
@@ -179,6 +180,7 @@ class Search:
                                 k = self.ti.kind_of_type(ty.replace("*", " ").replace("&", " ").strip(), "*" if "*" in ty else "",
                                                          self.ti.typedef_kind)
                                 out[seg[-1].text] = k
+                                self.param_types[seg[-1].text] = ty.replace(" *", "*").replace("* ", "*")
                             seg = []
                         else:
                             seg.append(toks[j])
@@ -391,6 +393,7 @@ class Search:
             st["tried"] += 1
             try:
                 ctx = P.Ctx(cur, self.ti, self.rng, self.params, self.args.fp, self.args.unsafe)
+                ctx.param_types = self.param_types
                 out = p.fn(ctx)
                 if out is not None and not VC.guard(p.name, cur, out):     # lm3: never emit a value-changing variant
                     st["error"] += 1

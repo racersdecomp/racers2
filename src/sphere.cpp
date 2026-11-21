@@ -65,7 +65,7 @@ int sSphere::FUN_00509760(const sVec3* p_origin, const sVec3* p_dir, sContact* p
 	float dx = d.m_x - m_centre.m_x;
 	float dy = d.m_y - m_centre.m_y;
 	float dz = d.m_z - m_centre.m_z;
-	float a = ((p_dir->m_x * p_dir->m_x) + (p_dir->m_y * p_dir->m_y)) + (p_dir->m_z * p_dir->m_z);
+	float a = p_dir->FUN_inline_LengthSq();
 	float b = ((dz * p_dir->m_z) + (dx * p_dir->m_x)) + (dy * p_dir->m_y);
 	b = b + b;
 	// the original sums the squares as (dz^2 + dy^2) + dx^2
