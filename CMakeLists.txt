@@ -114,9 +114,11 @@ if(NOT LR2_ONLY)
   target_sources(lr2 PRIVATE ${XIPH_SOURCES})
   set(XIPH_OPTIONS "/I${XIPH_DIR}/vorbis/include;/I${XIPH_DIR}/vorbis/lib;/I${XIPH_DIR}/ogg/include")
   set_source_files_properties(${XIPH_SOURCES} PROPERTIES COMPILE_OPTIONS "${XIPH_OPTIONS}")
-  # libogg (framing.c, bitwise.c: the Rich header's 2 objects from a different C compiler) was built with the
-  # VC6 Processor Pack back end (tools/vs6sp5/PP/x/c2.dll, chosen through cl's /B2 switch) and /Ob2: with these,
-  # the unmodified upstream framing.c is byte-exact (15 of 15 functions; 8 with the SP5 back end at /Ob1, b220).
+  # libogg (framing.c, bitwise.c) is built with a Processor Pack back end (tools/vs6sp5/PP/x/c2.dll, chosen
+  # through cl's /B2 switch) and /Ob2: the unmodified upstream framing.c is then byte-exact (15 of 15 functions),
+  # which the SP5 back end does not reach. These objects stamp comp.id (48, 9044); the original's Rich header has
+  # (48, 8943) x 2, so the product id matches but the exact PP build is UNVERIFIED (b220). The hook build
+  # (hook/CMakeLists.txt) keeps its own source lists and still uses the default back end and the stock amfilter.cpp.
   get_filename_component(LR2_TOOLS_DIR "${DX8SDK_DIR}" DIRECTORY)
   set(XIPH_PP_C2 "${LR2_TOOLS_DIR}/vs6sp5/PP/x/c2.dll")
   if(EXISTS "${XIPH_PP_C2}")
