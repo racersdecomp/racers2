@@ -254,7 +254,8 @@ float sCineSlot::FUN_0045cc00(float p_dist)
 	else {
 		t = m_unk0x88 * m_unk0x78;
 	}
-	return FUN_inline_ToDegrees(atan(m_unk0x14 / p_dist) * (c_cineE - c_cineF * t));
+	float angle = atan(m_unk0x14 / p_dist);
+	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * t));
 }
 
 // FUNCTION: LEGORACERS2 0x45cc50
@@ -267,7 +268,8 @@ float sCineSlot::FUN_0045cc50(float p_dist)
 	else {
 		t = m_unk0x7c * m_unk0x78;
 	}
-	return FUN_inline_ToDegrees(atan(m_unk0x14 / p_dist) * (c_cineE - c_cineF * t));
+	float angle = atan(m_unk0x14 / p_dist);
+	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * t));
 }
 
 // FUNCTION: LEGORACERS2 0x45cca0
@@ -283,7 +285,8 @@ float sCineSlot::FUN_0045cca0(float p_dist)
 	else {
 		t = 0.0f;
 	}
-	return FUN_inline_ToDegrees(atan(m_unk0x14 / p_dist) * (c_cineE - c_cineF * t));
+	float angle = atan(m_unk0x14 / p_dist);
+	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * t));
 }
 
 // FUNCTION: LEGORACERS2 0x45cd10
@@ -296,7 +299,8 @@ float sCineSlot::FUN_0045cd10(float p_dist)
 	else {
 		t = 0.0f;
 	}
-	return FUN_inline_ToDegrees(atan(m_unk0x14 / p_dist) * (c_cineE - c_cineF * t));
+	float angle = atan(m_unk0x14 / p_dist);
+	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * t));
 }
 
 // FUNCTION: LEGORACERS2 0x45cd60
