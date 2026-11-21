@@ -739,6 +739,24 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                         new = alt
                         via = pair_based(last_rr[0])
                         n_past_end += 1
+            if r and new is not None and t_lo <= site_abs < t_hi and (
+                    mem[site - 1] == 0x3D or (mem[site - 2] == 0x81 and mem[site - 1] >= 0xF8)):
+                # (b213) a loop bound `cmp reg, &table[N].field` more than one element field past our table's end
+                # lands INSIDE the object our linker put next, and was redirected as a reference to THAT object.
+                # cCharBuilder::FUN_00464aa0 compares with &g_unk0x570d88[2].m_direction (end + 0x30, inside our
+                # next object): the lighting loop ran past both lights and wrote through a null light (builder
+                # crash). If the original of this function does not use `new` but does use the end + d of an
+                # object ending up to 0x40 bytes before `val`, take that.
+                fn = map_owner(site_abs, fn=True)
+                if fn is not None and fn[0] in o_fn_of:
+                    o, osz = o_fn_of[fn[0]]
+                    if struct.pack("<I", new) not in orig_bytes[o - obase:o - obase + osz]:
+                        alt = one_past_end(val, site_abs, 0x40)
+                        if alt is not None:
+                            report.append(f"  loop-bound-in-next-object {val:#x} -> {alt:#x} (was {new:#x}) in {fn[1]}")
+                            new = alt
+                            via = pair_based(last_rr[0])
+                            n_past_end += 1
             if t_lo <= site_abs < t_hi:
                 alt = before_start(val, new, site_abs)
                 if alt is not None:
