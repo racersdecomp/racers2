@@ -103,12 +103,12 @@ sVec3* cUnk0x4f9100::FUN_004f91f0(sVec3* p_out)
 	min.m_x = 1e8f;
 	min.m_y = 1e8f;
 	min.m_z = 1e8f;
-	sVec3 v;
 	sVec3 corner;
 	int i;
 
 	for (i = 0; i < m_unk0x10; i++) {
 		float* s = (float*) ((char*) m_unk0x08 + i * 0x14);
+		sVec3 v;
 		v.FUN_inline_Set(s[0] - s[3], s[1] - s[3], s[2] - s[3]);
 		FUN_004f9170((float*) &min, (float*) &v);
 	}
@@ -117,7 +117,7 @@ sVec3* cUnk0x4f9100::FUN_004f91f0(sVec3* p_out)
 	}
 	cUnk0x4fa9a0* hull = m_unk0x00;
 	if (hull) {
-		v = hull->m_unk0x18;
+		sVec3 v = hull->m_unk0x18;
 		v -= hull->m_unk0x24;
 		corner = v;
 		FUN_004f9170((float*) &min, (float*) &corner);
@@ -136,12 +136,12 @@ sVec3* cUnk0x4f9100::FUN_004f9340(sVec3* p_out)
 	max.m_x = -1e8f;
 	max.m_y = -1e8f;
 	max.m_z = -1e8f;
-	sVec3 v;
 	sVec3 corner;
 	int i;
 
 	for (i = 0; i < m_unk0x10; i++) {
 		float* s = (float*) ((char*) m_unk0x08 + i * 0x14);
+		sVec3 v;
 		v.FUN_inline_Set(s[3] + s[0], s[1] + s[3], s[2] + s[3]);
 		FUN_004f91b0((float*) &max, (float*) &v);
 	}
@@ -150,7 +150,7 @@ sVec3* cUnk0x4f9100::FUN_004f9340(sVec3* p_out)
 	}
 	cUnk0x4fa9a0* hull = m_unk0x00;
 	if (hull) {
-		v = hull->m_unk0x18;
+		sVec3 v = hull->m_unk0x18;
 		v += hull->m_unk0x24;
 		corner = v;
 		FUN_004f91b0((float*) &max, (float*) &corner);
