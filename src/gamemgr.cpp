@@ -47,10 +47,6 @@ static __forceinline int& GmPlayerInt(int p_index, int p_offset)
 	return *(int*) ((char*) g_unk0x53e3c0 + p_index * 0x344 + p_offset);
 }
 
-// The language file extensions (0x53e3c4).
-// GLOBAL: LEGORACERS2 0x53e3c4
-char g_unk0x53e3c4[9][4] = {"dan", "dut", "bri", "ame", "fre", "ger", "ita", "spa", "swe"};
-
 
 // GLOBAL: LEGORACERS2 0x52f51c
 const float g_unk0x52f51c = 0.8f;
@@ -76,6 +72,29 @@ sGameSettings* g_unk0x53e3bc = (sGameSettings*) ((char*) &g_unk0x5543f8 + 0x130)
 
 // GLOBAL: LEGORACERS2 0x53e3c0
 sGameState* g_unk0x53e3c0 = (sGameState*) ((char*) &g_unk0x5543f8 + 0x80ec);
+
+// The unit's initialised data is laid out in declaration order (notes/vc6_data_order.md): the language file
+// extensions follow the two pointers, and the registry key / value names follow them as char arrays (two keys
+// and "Config" are unreferenced; a pooled literal would sit among the functions' strings and would be shared).
+// GLOBAL: LEGORACERS2 0x53e3c4
+char g_unk0x53e3c4[9][4] = {"dan", "dut", "bri", "ame", "fre", "ger", "ita", "spa", "swe"};
+
+// GLOBAL: LEGORACERS2 0x53e3e8
+static char g_unk0x53e3e8[] = "Software\\LEGO media\\games\\LEGO Racers 2";
+// GLOBAL: LEGORACERS2 0x53e410
+static char g_unk0x53e410[] = "Software\\LEGO media\\games\\LEGO Racers 2";
+// GLOBAL: LEGORACERS2 0x53e438
+static char g_unk0x53e438[] = "Config";
+// GLOBAL: LEGORACERS2 0x53e440
+static char g_unk0x53e440[] = "Software\\LEGO media\\games\\LEGO Racers 2";
+// GLOBAL: LEGORACERS2 0x53e468
+static char g_unk0x53e468[] = "Language";
+// GLOBAL: LEGORACERS2 0x53e474
+static char g_unk0x53e474[] = "SOFTWARE\\LEGO media\\games\\LEGO Racers 2";
+// GLOBAL: LEGORACERS2 0x53e49c
+static char g_unk0x53e49c[] = "moviespath";
+// GLOBAL: LEGORACERS2 0x53e4a8
+static char g_unk0x53e4a8[] = "CDpath";
 
 // GLOBAL: LEGORACERS2 0x55dfdc
 float g_unk0x55dfdc = 1.0f / g_unk0x53e3b8;
@@ -1574,17 +1593,17 @@ int cGameManager::FUN_0040a540(int p_set, int* p_language)
 	int value;
 	int ok = 0;
 
-	RegCreateKeyExA(HKEY_CURRENT_USER, "Software\\LEGO media\\games\\LEGO Racers 2", 0, 0, 0, KEY_ALL_ACCESS, 0, &key,
+	RegCreateKeyExA(HKEY_CURRENT_USER, g_unk0x53e440, 0, 0, 0, KEY_ALL_ACCESS, 0, &key,
 					&disposition);
 	if (p_set) {
 		if (*p_language >= 0 && *p_language < 9) {
-			RegSetValueExA(key, "Language", 0, REG_DWORD, (BYTE*) p_language, 4);
+			RegSetValueExA(key, g_unk0x53e468, 0, REG_DWORD, (BYTE*) p_language, 4);
 			ok = 1;
 		}
 	}
 	else if (disposition == REG_OPENED_EXISTING_KEY) {
 		p_set = 4;
-		if (RegQueryValueExA(key, "Language", 0, 0, (BYTE*) &value, (DWORD*) &p_set) == 0) {
+		if (RegQueryValueExA(key, g_unk0x53e468, 0, 0, (BYTE*) &value, (DWORD*) &p_set) == 0) {
 			*p_language = value;
 			if (value >= 0 && value < 9) {
 				ok = 1;
@@ -1599,16 +1618,16 @@ int cGameManager::FUN_0040a540(int p_set, int* p_language)
 // FUNCTION: LEGORACERS2 0x40a600
 int cGameManager::FUN_0040a600(char** p_path, int p_cd)
 {
-	const char* name = "CDpath";
+	const char* name = g_unk0x53e4a8;
 	if (!p_cd) {
-		name = "moviespath";
+		name = g_unk0x53e49c;
 	}
 
 	HKEY key = 0;
 	DWORD disposition = 0;
 	int ok;
 
-	RegCreateKeyExA(HKEY_LOCAL_MACHINE, "SOFTWARE\\LEGO media\\games\\LEGO Racers 2", 0, 0, 0, KEY_ALL_ACCESS, 0, &key,
+	RegCreateKeyExA(HKEY_LOCAL_MACHINE, g_unk0x53e474, 0, 0, 0, KEY_ALL_ACCESS, 0, &key,
 					&disposition);
 	ok = 0;
 	if (disposition == REG_OPENED_EXISTING_KEY) {
