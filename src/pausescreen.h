@@ -48,9 +48,23 @@ public:
 // The "Pause Detector" object (its string is at 0x407367, in the previous unit): a cObject that
 // decides every frame whether the game should pause itself. Its vtable is 0x52f5ec and only
 // overrides slot 6. The rest of the class is in the previous unit; only this method is here.
-// VTABLE: LEGORACERS2 0x52f5ec
-class cPauseDetector : public cObject {
+// A cObject subclass without members or virtual overrides (vtable 0x52f63c); its constructor
+// (0x407f00) is in the Game Manager unit (gamemgr.cpp).
+// VTABLE: LEGORACERS2 0x52f63c
+class cUnk0x52f63c : public cObject {
 public:
+	cUnk0x52f63c(sObjectDesc* p_desc); // 0x407f00
+};
+
+// The Game Manager's init (0x407250) builds it inline: 0x407f00, then this vtable. (bug2: it used to be
+// built as a separate class without the override, so the game never paused itself and Esc did nothing
+// in a race.)
+// SIZE 0x58
+// VTABLE: LEGORACERS2 0x52f5ec
+class cPauseDetector : public cUnk0x52f63c {
+public:
+	cPauseDetector(sObjectDesc* p_desc) : cUnk0x52f63c(p_desc) {}
+
 	virtual int VTable0x18(float p_dt); // 0x40b4e0
 };
 

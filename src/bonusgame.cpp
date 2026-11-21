@@ -114,7 +114,7 @@ sBonusColour g_unk0x578498;
 sBonusColour g_unk0x57849c;
 // Description of every bonus game object (only the head is read by cObject's constructor).
 // GLOBAL: LEGORACERS2 0x578218
-sObjectDescHead g_unk0x578218(BONUS_DESC_ARGS);
+sObjectDescHeader g_unk0x578218(BONUS_DESC_ARGS);
 
 // FUNCTION: LEGORACERS2 0x496700
 cBonusGame::cBonusGame()

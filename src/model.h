@@ -693,8 +693,8 @@ struct sModelResources {
 	void FUN_004a97d0();
 	int FUN_004a97e0(int p_index);
 	int FUN_004a97f0(int p_index);
-	void FUN_004a9810(int p_index, short p_id);
-	void FUN_004a9830(int p_index, short p_id);
+	void FUN_004a9810(int p_index, int p_id);
+	void FUN_004a9830(int p_index, int p_id);
 
 	short* m_ids;   // 0x00
 	short m_count0; // 0x04

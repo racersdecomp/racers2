@@ -4,7 +4,7 @@
 #include "gmglobals.h"
 #include "objectlist.h"
 #include "memmanager.h"
-#include "overlay.h" // sObjectDescHead
+#include "overlay.h"
 #include "objflags.h"
 #include "unk554470.h"
 #include "unk5544a8.h"

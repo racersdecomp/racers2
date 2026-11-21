@@ -1505,7 +1505,7 @@ void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 		sprite = (sOverlaySpriteDesc*) &clipped;
 	}
 	int blend = sprite->m_unk0x44;
-	if (blend == 7 && ((unsigned char*) &sprite->m_color)[3] == 0xff) {
+	if (blend == 7 && ((unsigned char*) &sprite->m_mat.m_color)[3] == 0xff) {
 		blend = 0;
 	}
 	VTable0x0c8(blend);
@@ -1565,7 +1565,7 @@ void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 	v[2].m_v = sprite->m_uv[1].m_y;
 	v[3].m_u = sprite->m_uv[1].m_x;
 	v[3].m_v = sprite->m_uv[1].m_y;
-	DWORD colour = sprite->m_color;
+	DWORD colour = sprite->m_mat.m_color;
 	sColour specular(0, 0, 0, 0);
 	for (int i = 0; i < 4; i++) {
 		v[i].m_z = 1.0f;
