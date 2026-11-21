@@ -1,12 +1,13 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x532f54
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "flarelist.h"
 
 #include "maths.h"
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x476f10/0x476f20).
-
-// This unit's copy of maths.h's g_pi.
-// GLOBAL: LEGORACERS2 0x532f54
-// g_pi
 
 // FUNCTION: LEGORACERS2 0x476f30
 void cUnk0x477170::VTable0x00()

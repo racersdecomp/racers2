@@ -1,13 +1,17 @@
+// This unit's copies of maths.h's pi and 2 pi (maths.h's g_pi / g_twoPi are made aliases of them, rule D3).
+// GLOBAL: LEGORACERS2 0x533120
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+// GLOBAL: LEGORACERS2 0x572734
+static const float c_twoPi = c_pi * 2.0f;
+#define LR2_UNIT_TWOPI c_twoPi
+
 #include "wave.h"
 
 #include <math.h>
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x47ad60/0x47ad70) and the scalar deleting
 // destructor 0x47aed0 (identical for cWave and all subclasses, folded).
-
-// This unit's copy of maths.h's g_twoPi.
-// GLOBAL: LEGORACERS2 0x572734
-// g_twoPi
 
 // FUNCTION: LEGORACERS2 0x47ad80
 cWave* FUN_0047ad80(const sWaveDesc* p_desc)

@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x536b20
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "spinner.h"
 
 #include "maths.h"
@@ -9,10 +14,6 @@
 // (compiler-generated): 0x4d73d0 (jmp thunk) / 0x4d73e0, the maths.h 2 pi initialiser (copy at
 // 0x67bb5c, pi at 0x536b20), and 0x4d7830 (jmp thunk) / 0x4d7840, the construction of
 // g_unk0x67bb40 (cSpinnerFactory has no destructor, so there is no atexit).
-
-// maths.h's per-unit pi (annotated so that reccmp resolves this unit's copy).
-// GLOBAL: LEGORACERS2 0x536b20
-extern const float g_pi;
 
 // GLOBAL: LEGORACERS2 0x67bb40
 cSpinnerFactory g_unk0x67bb40;
