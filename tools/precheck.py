@@ -854,15 +854,10 @@ def check_short(bdir):
 
 
 def load_equiv_known():
-	"""address -> description of the DIFFERENT verdicts that were read and judged ARTEFACT (tools/equiv_known.txt)"""
-	out = {}
-	p = os.path.join(ROOT, 'tools', 'equiv_known.txt')
-	if os.path.exists(p):
-		for l in open(p, encoding='utf-8', errors='replace'):
-			if l.strip() and not l.startswith('#'):
-				a, _, d = l.rstrip('\r\n').partition(' ')
-				out[a.lower()] = d
-	return out
+	"""address -> set of difference classes of the DIFFERENT verdicts that were read and judged ARTEFACT
+	(tools/equiv_known.txt; eq2: keyed on the class, tools/equiv_class.py, not on the trial's exact text)"""
+	import equiv_class
+	return equiv_class.load_known(os.path.join(ROOT, 'tools', 'equiv_known.txt'))
 
 
 def check_equiv(base_sha, cur_json, bdir, limit=None):
@@ -901,9 +896,10 @@ def check_equiv(base_sha, cur_json, bdir, limit=None):
 		if v == 'DIFFERENT':
 			desc = r.get('description', r.get('reason', ''))
 			line = '%s %s: %s' % (k, r.get('name', ''), desc)
-			rec = known.get(str(k).lower())
-			if rec and (desc.startswith(rec[:60]) or rec.startswith(desc[:60])):
-				judged.append(line + '   [hand-judged ARTEFACT, tools/equiv_known.txt]')
+			import equiv_class
+			cls = r.get('class') or equiv_class.diff_class(desc)
+			if cls in known.get(str(k).lower(), ()):
+				judged.append(line + '   [hand-judged ARTEFACT class "%s", tools/equiv_known.txt]' % cls)
 			else:
 				bad.append(line)
 	ncached = sum(1 for _, r in items if r.get('cached'))   # perfB2: verdicts served by the equiv cache

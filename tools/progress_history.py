@@ -9,6 +9,10 @@ Counts and bytes only - no game content. Inputs are local (git history, Ghidra f
 notes/reccmp_cache/<sha>.json per-commit reccmp results).
 Function set and rules (identical, equivalent, % similar): tools/progress_common.py - the same set every dataset uses.
 
+CHART STEP (dataset note for the dashboard): from 2026-11-21 exact_matches / identical_functions include 198 one-byte
+paired thunks (byte-identical atexit destructor thunks our build pairs with the original's; user decision, see
+progress_common.thunk_exact). That is the step in the exact-match line on that date, not a burst of new matches.
+
 history.json rows gain, where notes/reccmp_cache/<commit>.json exists (else null):
   similarity_pct        size-weighted mean reccmp similarity over all game-function bytes (nosource = 0)
   identical_bytes_pct   bytes of byte-identical functions / game-function bytes
