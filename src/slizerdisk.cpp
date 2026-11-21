@@ -633,8 +633,9 @@ void cSlizerDisk::FUN_0048ca50(float p_time)
 			if (node->m_unk0x50 < 0.0f) {
 				node->m_unk0x50 = 0.0f;
 			}
+			float fade = node->m_unk0x50;
 			unsigned int colour = g_unk0x576220;
-			unsigned int alpha = FUN_inline_FloatToInt(node->m_unk0x50 * 255.0f);
+			unsigned int alpha = FUN_inline_FloatToInt(fade * 255.0f);
 			if (alpha & 0x80000000) {
 				alpha = 0;
 			} else if (alpha > 0xff) {
