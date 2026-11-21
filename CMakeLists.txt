@@ -112,8 +112,20 @@ if(NOT LR2_ONLY)
     list(APPEND XIPH_SOURCES "${XIPH_DIR}/${f}.c")
   endforeach()
   target_sources(lr2 PRIVATE ${XIPH_SOURCES})
-  set_source_files_properties(${XIPH_SOURCES} PROPERTIES COMPILE_OPTIONS
-    "/I${XIPH_DIR}/vorbis/include;/I${XIPH_DIR}/vorbis/lib;/I${XIPH_DIR}/ogg/include")
+  set(XIPH_OPTIONS "/I${XIPH_DIR}/vorbis/include;/I${XIPH_DIR}/vorbis/lib;/I${XIPH_DIR}/ogg/include")
+  set_source_files_properties(${XIPH_SOURCES} PROPERTIES COMPILE_OPTIONS "${XIPH_OPTIONS}")
+  # libogg (framing.c, bitwise.c: the Rich header's 2 objects from a different C compiler) was built with the
+  # VC6 Processor Pack back end (tools/vs6sp5/PP/x/c2.dll, chosen through cl's /B2 switch) and /Ob2: with these,
+  # the unmodified upstream framing.c is byte-exact (15 of 15 functions; 8 with the SP5 back end at /Ob1, b220).
+  get_filename_component(LR2_TOOLS_DIR "${DX8SDK_DIR}" DIRECTORY)
+  set(XIPH_PP_C2 "${LR2_TOOLS_DIR}/vs6sp5/PP/x/c2.dll")
+  if(EXISTS "${XIPH_PP_C2}")
+    file(TO_NATIVE_PATH "${XIPH_PP_C2}" XIPH_PP_C2_NATIVE)
+    set_source_files_properties("${XIPH_DIR}/ogg/src/framing.c" "${XIPH_DIR}/ogg/src/bitwise.c" PROPERTIES
+      COMPILE_OPTIONS "${XIPH_OPTIONS};/Ob2;/B2${XIPH_PP_C2_NATIVE}")
+  else()
+    message(WARNING "Processor Pack c2.dll not found at ${XIPH_PP_C2}: libogg is built with the default back end")
+  endif()
 endif()
 # --- strmbase (DirectShow base classes), the rest of the statically linked library ---
 # Compiled straight from the local DX8 SDK sample source (not copied into the repo), with the SDK's
@@ -124,8 +136,21 @@ endif()
 if(NOT LR2_ONLY)
   set(STRM_DIR "${DX8SDK_DIR}/samples/multimedia/directshow/baseclasses")
   set(STRM_SOURCES "")
+  # amfilter.cpp is compiled from a copy with the game's local edits (tools/sdkpatch.py, written into the build
+  # directory at configure time; the two destructors that free m_pName).
+  set(STRM_AMFILTER "${CMAKE_BINARY_DIR}/strmbase_edited/amfilter.cpp")
+  execute_process(COMMAND python "${CMAKE_SOURCE_DIR}/tools/sdkpatch.py" "${STRM_DIR}/amfilter.cpp" "${STRM_AMFILTER}"
+    RESULT_VARIABLE STRM_PATCH_RC)
+  if(NOT STRM_PATCH_RC EQUAL 0)
+    message(FATAL_ERROR "tools/sdkpatch.py failed on ${STRM_DIR}/amfilter.cpp")
+  endif()
+  set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${CMAKE_SOURCE_DIR}/tools/sdkpatch.py")
   foreach(f renbase amfilter combase wxutil)
-    list(APPEND STRM_SOURCES "${STRM_DIR}/${f}.cpp")
+    if(f STREQUAL "amfilter")
+      list(APPEND STRM_SOURCES "${STRM_AMFILTER}")
+    else()
+      list(APPEND STRM_SOURCES "${STRM_DIR}/${f}.cpp")
+    endif()
   endforeach()
   target_sources(lr2 PRIVATE ${STRM_SOURCES})
   set_source_files_properties(${STRM_SOURCES} PROPERTIES COMPILE_OPTIONS "/GX;/LR2_CL=msvc600")
