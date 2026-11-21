@@ -191,8 +191,7 @@ void cScriptTrigger::FUN_0047ec70()
 {
 	cSaveGame* checker = g_unk0x554484;
 	int arg = m_cutscene1->m_unk0xad8;
-	cUnk0x5331f0* marker = FUN_0047e360();
-	void* player = marker->m_unk0x5c;
+	void* player = FUN_0047e360()->m_unk0x5c;
 	if (arg != 0) {
 		if (checker->FUN_004119b0(arg) != 0) {
 			m_cutscene1->FUN_0047fa00((cCutsceneTarget*) player, 1);

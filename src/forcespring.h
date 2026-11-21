@@ -10,18 +10,30 @@
 // base (constraint.h) with an extra vtable at 0x536ca4 and a flag at 0xbc. Built in place, 128 at a
 // time, by the list's constructor at 0x4e66c9 (not decompiled here), which stores the intermediate
 // vtable 0x5368e0 before this one. The name is a guess.
+
+// The intermediate class whose vtable 0x5368e0 (only the destructor, like 0x531adc) the list's
+// initialiser stores between the base's and cForceConstraint's. No name evidence. The flag at 0xbc
+// is this class's: its zero store comes before this vtable store (init-list members precede the
+// vptr store in VC6 constructors), so the 0xb0 block is placed here as well.
+// VTABLE: LEGORACERS2 0x5368e0
+class cUnk0x5368e0 : public cUnk0x531adc {
+public:
+	cUnk0x5368e0() : m_unk0xbc(0) {}
+
+	char m_unk0xb0[0x0c]; // 0xb0
+	int m_unk0xbc;        // 0xbc set to 1 by FUN_004fba30
+};
+
 // VTABLE: LEGORACERS2 0x536ca4
 // SIZE 0xcc
-class cForceConstraint : public cUnk0x531adc {
+class cForceConstraint : public cUnk0x5368e0 {
 public:
-	cForceConstraint() : m_unk0xbc(0) {}
+	cForceConstraint() {}
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x04() { return 1; } // 0x403920
 	virtual int FUN_004fba30();            // slot 2: set up (returns 0)
 	virtual int FUN_004fbab0();            // slot 3: solve
 
-	char m_unk0xb0[0x0c]; // 0xb0
-	int m_unk0xbc;        // 0xbc set to 1 by FUN_004fba30
 	sVec3 m_unk0xc0;      // 0xc0
 };
 
@@ -54,7 +66,7 @@ public:
 	// Inline: the original has no out-of-line constructor. 0x4e66c0 is g_forceList's compiler-generated
 	// dynamic initialiser (this constructor inlined, absolute this = 0x67dd40), which the CRT calls with
 	// no this; a thiscall constructor annotated there made the hook harness construct at ecx garbage.
-	cForceList() : cObject(14, 0, 0) { m_count = 0; }
+	cForceList() : cObject(14, 0, 0), m_count(0) {}
 	virtual int VTable0x50(); // 0x4e6730: size getter
 	void FUN_004fbe50();                                           // empty the list
 	void FUN_004fbe60(sContact* p_contacts, int p_count);   // add constraints for the contacts
