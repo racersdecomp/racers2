@@ -67,6 +67,13 @@ void cAnimMaster::FUN_004a2fe0()
 	cObject::FUN_004a2fe0();
 }
 
+// Flag bits cleared through the word's address (a method of a flags word, as sMiniFigFlags has): the
+// value is then a one-use temporary of the scratch rotation and the owner pointer keeps eax.
+static inline void FUN_inline_ClearFlag(unsigned int* p_flags, unsigned int p_mask)
+{
+	*p_flags &= ~p_mask;
+}
+
 // FUNCTION: LEGORACERS2 0x4c5340
 int cAnimMaster::VTable0x18(float p_dt)
 {
@@ -83,7 +90,7 @@ int cAnimMaster::VTable0x18(float p_dt)
 
 	snap = 0;
 	if (m_owner->m_flags & 0x4000) {
-		m_owner->m_flags &= ~0x4000;
+		FUN_inline_ClearFlag(&m_owner->m_flags, 0x4000);
 		snap = 1;
 	}
 

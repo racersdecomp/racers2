@@ -835,12 +835,13 @@ int cStartLightsManager::FUN_00410810()
 		return (int) FUN_0047f990(buf);
 	}
 
-	sUnk0x53e3c0* game = g_unk0x53e3c0;
-
-	switch (game->m_unk0x08) {
+	switch (g_unk0x53e3c0->m_unk0x08) {
 	case 6:
-		if (game->m_unk0x10 == 5) {
-			if (g_unk0x554484->FUN_00411c80(game->m_unk0x0c) == 0) {
+		if (g_unk0x53e3c0->m_unk0x10 == 5) {
+			// The save game is fetched before the argument is evaluated (a pointer value, as an accessor
+			// returns one): the game pointer is then live across the ecx load and cannot share it.
+			cSaveGame* save = g_unk0x554484;
+			if (save->FUN_00411c80(g_unk0x53e3c0->m_unk0x0c) == 0) {
 				return (int) FUN_0047f990("boss_intro");
 			}
 		}
