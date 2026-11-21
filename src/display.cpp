@@ -452,7 +452,9 @@ sD3DIndexBuffer::sD3DIndexBuffer()
 cTexture::cTexture()
 {
 	m_flags &= 0xc000;
-	m_d3dFlags &= 0xfffffff1;
+	m_d3d.m_bit1 = 0;
+	m_d3d.m_bit2 = 0;
+	m_d3d.m_cube = 0;
 	m_d3dTextures[0] = 0;
 	m_d3dTextures[1] = 0;
 }
@@ -460,7 +462,7 @@ cTexture::cTexture()
 // FUNCTION: LEGORACERS2 0x4abe80
 int cTexture::VTable0x18()
 {
-	return (m_unk0x90 >> 1) & 1;
+	return m_mip.m_bit1;
 }
 
 // 0x4abe90 (sCounterPair) and 0x4abea0 (sRenderStateNode) are inline constructors emitted here.
@@ -1302,7 +1304,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 				cTexture* texture = &m_textures[m_unk0x810];
 				IDirect3DBaseTexture8* d3dTexture = texture->m_d3dTextures[1];
 				if (d3dTexture) {
-					if ((texture->m_d3dFlags & 8) == 8) {
+					if (texture->m_d3d.m_cube == 1) {
 						((IDirect3DCubeTexture8*) d3dTexture)->Release();
 					}
 					else {
