@@ -179,7 +179,8 @@ void cDisplay::FUN_004bf0f0(int p_id)
 		slot->m_flags &= 0xfff7;
 	}
 	slot->m_flags = 0;
-	if (p_id == m_numLights - 1) {
+	// The original compares unsigned (the id or the count is probably unsigned in its source).
+	if ((unsigned int) p_id == (unsigned int) m_numLights - 1) {
 		--m_numLights;
 	}
 }

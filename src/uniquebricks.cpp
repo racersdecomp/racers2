@@ -62,7 +62,9 @@ void cUniqueBricks::FUN_004a2f10()
 void cUniqueBricks::FUN_004a2fe0()
 {
 	FUN_00404e00();
-	delete m_collision;
+	if (m_collision) {
+		delete m_collision;
+	}
 	cObject::FUN_004a2fe0();
 }
 
