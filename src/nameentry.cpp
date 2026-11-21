@@ -185,7 +185,7 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 		for (i = 0; i < 3; i++) {
 			sOverlaySprite* sprite = g_overlayManager.FUN_004b33b0(&spriteDesc);
 			m_sprites[i] = sprite;
-			*(sSpriteTexEntry*) &sprite->m_desc.m_texture = table->m_entries[0xaf + i];
+			*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = table->m_entries[0xaf + i];
 			m_sprites[i]->FUN_004b3070(9);
 			m_sprites[i]->FUN_004b2e20(1);
 			if (i == 2) {

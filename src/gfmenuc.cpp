@@ -104,7 +104,7 @@ sVec2 g_unk0x55e620(0.015f, 0.04f);
 // Sets the five dwords of a sprite's texture and uv rectangle from a template.
 inline void FUN_inline_SetTemplate(sOverlaySprite* p_sprite, const sSpriteTexEntry* p_template)
 {
-	*(sSpriteTexEntry*) &p_sprite->m_desc.m_texture = *p_template;
+	*(sSpriteTexEntry*) &p_sprite->m_desc.m_mat.m_texture = *p_template;
 }
 
 inline sSpriteTexEntry* FUN_inline_Template(int p_index)
@@ -520,14 +520,14 @@ void cGfMenuC::FUN_00412dd0(int p_old)
 				half *= 0.5f;
 				pos += half;
 				m_fadeIcons[i]->FUN_004b2e40(&pos);
-				FUN_inline_SetTemplate(m_fadeIcons[i], (sSpriteTexEntry*) &m_icons[i]->m_desc.m_texture);
+				FUN_inline_SetTemplate(m_fadeIcons[i], (sSpriteTexEntry*) &m_icons[i]->m_desc.m_mat.m_texture);
 				m_fadeShadows[i]->FUN_004b2f30(&size);
 				sVec2 offset = size;
 				offset.m_x *= g_unk0x55e620.m_x;
 				offset.m_y *= g_unk0x55e620.m_y;
 				pos += offset;
 				m_fadeShadows[i]->FUN_004b2e40(&pos);
-				FUN_inline_SetTemplate(m_fadeShadows[i], (sSpriteTexEntry*) &m_icons[i]->m_desc.m_texture);
+				FUN_inline_SetTemplate(m_fadeShadows[i], (sSpriteTexEntry*) &m_icons[i]->m_desc.m_mat.m_texture);
 			}
 		}
 	}
