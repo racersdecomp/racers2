@@ -101,9 +101,10 @@ struct sUnk0x4cdb00Desc {
 	sVec3 m_point1;                // 0x3c
 };
 
-// A constraint between two bodies (functions 0x4cd7c0 - 0x4cdd50); built by the cWheel unit and
-// by the code at 0x4fba30. Its vtable (0x531adc) has only the destructor (0x44b3b0, in the game
-// code). The name is unknown.
+// A constraint between two bodies (functions 0x4cd7c0 - 0x4cdbff; PS2 cPassiveForceObject), 0x68
+// bytes; the second base of cWheel (at +0x18c). Its vtable (0x531adc) has only the destructor
+// (0x44b3b0, in the game code). The name is unknown.
+// SIZE 0x68
 // VTABLE: LEGORACERS2 0x531adc
 class cUnk0x531adc {
 public:
@@ -115,14 +116,29 @@ public:
 	void FUN_004cd8c0(sVec3* p_out);      // relative velocity
 	void FUN_004cd910(int p_reverse);     // apply m_unk0x5c as an impulse
 	void FUN_004cdb00(const sUnk0x4cdb00Desc* p_desc);
+
+	sUnk0x4cdd70 m_ends[2]; // 0x04
+	sVec3Init m_unk0x5c;    // 0x5c impulse
+};
+
+// The constraint with a cached effective mass (functions 0x4cdc10 - 0x4cdd50; PS2
+// cReactiveForceObject): the intermediate class whose vtable 0x5368e0 (only the destructor, like
+// 0x531adc) the force list's initialiser stores between the base's and cForceConstraint's. The flag
+// at 0xbc is this class's: its zero store comes before this vtable store (init-list members precede
+// the vptr store in VC6 constructors).
+// VTABLE: LEGORACERS2 0x5368e0
+class cUnk0x5368e0 : public cUnk0x531adc {
+public:
+	cUnk0x5368e0() : m_unk0xbc(0) {}
+
 	void FUN_004cdc10(sVec3* p_out);      // relative acceleration
 	void FUN_004cdc60(sVec3* p_out, const sVec3* p_target, const sVec3* p_dir);
 	void FUN_004cdd00(int p_invert);      // build the effective mass matrix
 
-	sUnk0x4cdd70 m_ends[2]; // 0x04
-	sVec3Init m_unk0x5c;    // 0x5c impulse
-	sMatrix33 m_unk0x68;    // 0x68
-	sMatrix33 m_unk0x8c;    // 0x8c inverse of m_unk0x68
+	sMatrix33 m_unk0x68;  // 0x68
+	sMatrix33 m_unk0x8c;  // 0x8c inverse of m_unk0x68
+	char m_unk0xb0[0x0c]; // 0xb0
+	int m_unk0xbc;        // 0xbc set to 1 by FUN_004fba30
 };
 
 #endif // CONSTRAINT_H
