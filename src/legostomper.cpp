@@ -14,11 +14,19 @@
 // GLOBAL: LEGORACERS2 0x577df8
 sName24 g_stomperNoName = sName24("noname");
 
+// The half (.data) and quarter (.rdata) the two inverses are divided at start-up from (0x491a10 / 0x491a40:
+// `fld 1.0; fdiv [x]; fstp`), so the inverses live in .bss (the gamestatics.h pattern, D15).
+// GLOBAL: LEGORACERS2 0x5490e8
+float g_stomperHalf = 0.5f;
+
+// GLOBAL: LEGORACERS2 0x5341e8
+extern const float g_stomperQuarter = 0.25f;
+
 // GLOBAL: LEGORACERS2 0x577510
-float g_stomperHalfInv = 1.0f / 0.5f;
+float g_stomperHalfInv = 1.0f / g_stomperHalf;
 
 // GLOBAL: LEGORACERS2 0x577980
-float g_stomperQuarterInv = 1.0f / 0.25f;
+float g_stomperQuarterInv = 1.0f / g_stomperQuarter;
 
 // GLOBAL: LEGORACERS2 0x5773d8
 cLegoStomperMechFactory g_legoStomperMechFactory = cLegoStomperMechFactory("cLegoStomperMech");

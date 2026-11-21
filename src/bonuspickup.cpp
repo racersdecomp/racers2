@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x534470
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "bonuspickup.h"
 #include "descinit.h"
 
@@ -181,7 +186,7 @@ void cBonusPickup::FUN_00495ef0(float p_time)
 	}
 
 	sVec3 pos = m_pos;
-	pos.m_y = (float) sin(((g_unk0x5781f0 * 3.1415927f) * m_unk0x18c) * 2.0f) * k_unk0x534484 + pos.m_y;
+	pos.m_y = (float) sin(((g_unk0x5781f0 * g_pi) * m_unk0x18c) * 2.0f) * k_unk0x534484 + pos.m_y;
 	m_unk0x184->SetPos(&pos);
 }
 
@@ -202,7 +207,7 @@ void cBonusPickup::FUN_00495ff0(float p_time)
 	vel.m_x = vel.m_x * t;
 	vel.m_y = vel.m_y * t;
 	vel.m_z = vel.m_z * t;
-	vel.m_y = (float) sin(t * 3.1415927f) * k_unk0x53448c + vel.m_y;
+	vel.m_y = (float) sin(t * g_pi) * k_unk0x53448c + vel.m_y;
 	pos += vel;
 	m_unk0x184->SetPos(&pos);
 }

@@ -1,5 +1,6 @@
 # Original link order of src/ (tools/linkorder.py; read by CMakeLists.txt). Regenerate after adding a unit.
 carbuilder.cpp
+unk403430.cpp
 carbuildercollision.cpp
 carbuilderbrick.cpp
 carbuilderwheel.cpp

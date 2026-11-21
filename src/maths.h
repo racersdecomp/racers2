@@ -12,7 +12,12 @@
 #else
 const float g_pi = 3.1415927f;
 #endif
+#ifdef LR2_UNIT_TWOPI
+// The including unit defined its own, named 2 pi (after its LR2_UNIT_PI) before this header: one copy.
+#define g_twoPi LR2_UNIT_TWOPI
+#else
 const float g_twoPi = g_pi * 2.0f;
+#endif
 
 struct sMatrix33;
 struct sPackedQuat;

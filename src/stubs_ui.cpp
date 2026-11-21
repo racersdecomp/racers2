@@ -45,7 +45,7 @@ const char* g_progressMovies[5] = {
 };
 
 // GLOBAL: LEGORACERS2 0x543638
-extern const float g_unk0x543638 = 0.5f;
+float g_unk0x543638 = 0.5f;
 
 // ---- w/g41 (carbuilderscreen.cpp): data read from the original exe ----
 // GLOBAL: LEGORACERS2 0x53ee34
@@ -56,7 +56,7 @@ int g_unk0x53ee48[5] = { 0, 7, 16, 23, 31 };
 
 // Float pairs (copied as raw dwords).
 // GLOBAL: LEGORACERS2 0x5327d0
-int g_unk0x5327d0[76] = {
+extern const int g_unk0x5327d0[76] = {
 	0x3f99999a, 0x0, 0x3f800000, 0x3f000000, 0x3f800000, 0x3f333333, 0x3fb33333, 0x3e4ccccd,
 	0x3f666666, 0x0, 0x3f800000, 0x0, 0x3f666666, 0x3f99999a, 0x3fa66666, 0x3f000000,
 	0x3fa66666, 0x3e4ccccd, 0x3f800000, 0x0, 0x3f800000, 0x0, 0x3f800000, 0x3f19999a,

@@ -13,7 +13,7 @@
 #include "pausescreen.h"
 
 // GLOBAL: LEGORACERS2 0x53fa10
-extern const float g_unk0x53fa10 = 0.5f;
+float g_unk0x53fa10 = 0.5f;
 
 // LIBRARY: LEGORACERS2 0x51a000
 // _strncmp
