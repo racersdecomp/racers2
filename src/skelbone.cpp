@@ -3,28 +3,6 @@
 // The skeleton bone (sSkelBone, skeleton.h): initialisation from a file entry and the world
 // transform. Unit 0x4f60d0 - 0x4f6300; its constructor (0x460680) is shared and out of line.
 
-// FUNCTION: LEGORACERS2 0x4f60f0
-void sSkelBone::FUN_004f60f0(const short* p_entry, cSkeleton* p_owner)
-{
-	m_owner = p_owner;
-	m_index = p_entry[0];
-	m_parentIndex = p_entry[1];
-	if (m_parentIndex >= 0) {
-		m_parent = this + (m_parentIndex - m_index);
-	}
-	else {
-		m_parent = 0;
-	}
-	m_offset = *(sVec3*) (p_entry + 10);
-	m_rot = *(sQuat*) (p_entry + 2);
-	sQuat identity;
-	identity.m_x = 0;
-	identity.m_y = 0;
-	identity.m_z = 0;
-	identity.m_w = 1.0f;
-	m_worldRot = identity;
-}
-
 // Constant temporaries: a vector, and a quaternion from a vector part and w (file-local; the
 // original builds the identity as a vector temporary copied into the quaternion).
 struct sSkelVec3 : public sVec3 {
@@ -42,6 +20,23 @@ struct sSkelQuat : public sQuat {
 		m_w = p_w;
 	}
 };
+
+// FUNCTION: LEGORACERS2 0x4f60f0
+void sSkelBone::FUN_004f60f0(const short* p_entry, cSkeleton* p_owner)
+{
+	m_owner = p_owner;
+	m_index = p_entry[0];
+	m_parentIndex = p_entry[1];
+	if (m_parentIndex >= 0) {
+		m_parent = this + (m_parentIndex - m_index);
+	}
+	else {
+		m_parent = 0;
+	}
+	m_offset = *(sVec3*) (p_entry + 10);
+	m_rot = *(sQuat*) (p_entry + 2);
+	m_worldRot = sSkelQuat(sSkelVec3(0.0f, 0.0f, 0.0f), 1.0f);
+}
 
 // World rotation = parent's world rotation * local rotation; world position = the local offset
 // rotated by the parent (or, for the root, offset by the owner's position and rotated by its

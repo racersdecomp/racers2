@@ -1846,10 +1846,10 @@ int cDisplay::VTable0x120(sTextureRef* p_ref, int p_flag)
 	if (p_ref->m_type == 1 || p_ref->m_type == 9) {
 		if (p_ref->m_type == 9 && (m_textures[p_ref->m_index].m_d3dFlags & 8) == 8) {
 			bits = (p_flag == 1) ? 0x10 : 0x30;
-			p_ref->m_flags = (p_ref->m_flags & 0xf) | bits;
-			return bits;
 		}
-		bits = 0x30;
+		else {
+			bits = 0x30;
+		}
 	}
 	p_ref->m_flags = (p_ref->m_flags & 0xf) | bits;
 	return bits;
