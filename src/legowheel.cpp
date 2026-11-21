@@ -380,7 +380,7 @@ void cLegoWheel::VTable0x38(int p_contact)
 		}
 		else {
 			sVec3 up = FUN_inline_At<sVec3>(car->m_unk0x1bc, 0x104);
-			if ((up.m_y * contact->m_unk0x0c.m_y + up.m_z * contact->m_unk0x0c.m_z) + up.m_x * contact->m_unk0x0c.m_x
+			if ((up.m_z * contact->m_unk0x0c.m_z + up.m_y * contact->m_unk0x0c.m_y) + up.m_x * contact->m_unk0x0c.m_x
 				< 0.7f) {
 				return;
 			}
