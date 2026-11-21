@@ -1,0 +1,1204 @@
+#!/usr/bin/env python
+"""regwhatif.py - what change in the GLOBAL register allocator's inputs gives the original's registers? (regwhatif1)
+
+usage:
+  python tools/regwhatif.py src/unit.cpp --fn 0xADDR [-v]          # TARGET + CONTRIBUTIONS + EDITS for one function
+  python tools/regwhatif.py src/unit.cpp --fn 0xADDR --try SPEC.py  # also compile each VARIANT of SPEC.py, print
+                                                                    # predicted (EXPECT[name]) vs actual
+  python tools/regwhatif.py --calibrate [N]                         # model check on matched near-tie functions
+  python tools/regwhatif.py --batch LIST [--out F]                  # one row per address (first column of LIST)
+
+Needs one finished tools/cmp.sh in the worktree (flags, reccmp.json, exe). One compile of the unit under the
+tiepredict breakpoint logger (unmodified cl.exe / c2.dll, same method as regprio.py / reglog.py), ~5-20 s.
+
+What it does
+ 1. MEASURE. Logs c2's global colouring of the function (FUN_1072fb58): every list insertion (priority +0x0c,
+    benefit +0x3c, tie key +0x40, available registers +0x20, preference list +0x34), every pick (FUN_10732f7c entry:
+    available set, the set of still-uncoloured interfering neighbours = its third argument; exit: the score array),
+    every commit, the per-block N_b of the priority pass, and EVERY counted reference (FUN_10724b25 at 0x1072508d /
+    0x107252fe: range, cost, weight 2^depth, instruction record -> source line and IL text).
+ 2. REPLAY (model == compiler check). Per colouring round, the pops are re-sorted by (priority desc, tie key desc,
+    insertion later first) and re-coloured with c2's pick rule (score = neighbours' preferences for registers they can
+    still take + 100 x benefit for a neighbour with one register left - own preferences; first lowest score in the
+    table order eax ecx edx esi edi ebx ebp). The replay must reproduce every logged commit AND every logged score
+    array; otherwise the function is marked MODEL-MISMATCH and no lever is printed for that round.
+ 3. TARGET. Our listing (/FAs of the same compile) is aligned with the original's (registers abstracted); every
+    aligned register pair votes "our register R at source line L is the original's Q". A range's target register is
+    the majority vote over the instructions at the lines where it is referenced, in its register.
+ 4. NEEDED CHANGE. Smallest priority change of ONE range (or none) that makes the replayed round give every range its
+    target; else "model cannot" (the original's assignment is not reachable by re-ranking: two targets collide, a
+    target register is not in a range's available set, or no single change does it -> split / local pass /
+    scheduler / reload, not the ranking).
+ 5. CONTRIBUTIONS. For the ranges named, every counted reference: file:line, block(depth), N_b, cost, term
+    N_b x 2^depth x cost, IL instruction (def / use). Compares with 0 cost 0 for constants (notes: C2/G14).
+ 6. EDITS (model level, predicted before any compile): +1 / -1 reference of a named range in a block where it is
+    live, and +1 / -1 distinct value in a block (a named temporary, a cached member, G26 / K15). Each is applied to
+    the logged per-block table (priorities of EVERY range recomputed: N_b changes when a value enters / leaves a
+    block), the round is replayed, and the edits that give the target are printed with the lines of that block.
+    `--try SPEC.py`: SPEC has VARIANTS (fscore format) and EXPECT = {name: 'E<n>'} naming the edit each variant is
+    meant to be; the tool compiles each variant under the logger, prints the measured count change, the replayed and
+    the actual assignment, and the fscore score. Never writes to src/.
+
+Model parts and their status (tags as in notes/vc6_register_allocation.md): priority formula and N_b [R+M, D3];
+reference costs [R+M, C2]; list order (priority, tie key, insertion) [R+M, C1]; pick score [R, F5] (checked here
+against the logged score array per pick [M]); available set at a pick = +0x20 (commit removes the register from
+neighbours, FUN_10733230) [R]; the third argument of FUN_10732f7c = uncoloured interfering neighbours [R, read in
+FUN_10732f7c only; FUN_10732216 not read]; rounds after a split are replayed separately with earlier rounds fixed
+[assumed]; a reference edit does not change range extents, splits, or later rounds [assumed]; source-level forms of
+an edit (which C++ change adds exactly that reference) [assumed: confirm with --try].
+"""
+import argparse
+import difflib
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from collections import Counter, defaultdict
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import tiepredict as tp      # noqa: E402
+import regprio as rp         # noqa: E402
+import reglog as rl          # noqa: E402
+
+ROOT = tp.ROOT
+SHARED = tp.SHARED
+EXE = os.path.join(SHARED, 'iso', 'install', 'LEGO Racers 2.exe')
+PICKE = 0x10732f7c           # pick entry: ecx = range, [esp+4] = bit set of uncoloured interfering neighbour ids
+REFD = 0x1072508d            # priority pass, a counted reference (def list): esi = range, eax = cost, edi = instruction
+REFU = 0x107252fe            # priority pass, a counted reference (use list): esi = range, edi = cost, [esp+0x14] = instr
+REG = rp.REG
+NUM = {v: k for k, v in REG.items()}
+TABLE = [1, 2, 3, 7, 8, 4, 6]   # PTR_DAT_107a0a0c[0]: eax ecx edx esi edi ebx ebp
+SUB = {'al': 'eax', 'ah': 'eax', 'ax': 'eax', 'cl': 'ecx', 'ch': 'ecx', 'cx': 'ecx', 'dl': 'edx', 'dh': 'edx',
+       'dx': 'edx', 'bl': 'ebx', 'bh': 'ebx', 'bx': 'ebx', 'si': 'esi', 'di': 'edi', 'bp': 'ebp'}
+REGS = ('eax', 'ecx', 'edx', 'ebx', 'esi', 'edi', 'ebp')
+REG_RE = re.compile(r'\b(e[abcd]x|e[sd]i|ebp|esp|[abcd][lhx]|si|di|bp)\b')
+
+
+# ---------------------------------------------------------------- compile + log -----------------------------------
+def chunks(base_chain, n=5):
+    """dump specs for the first n chunks of a c2 bit set whose HEADER pointer is at base_chain (e.g. 'esp+4')."""
+    reg, off = base_chain.split('+')
+    out = []
+    inner = '[%s+%s]+0' % (reg, off)          # -> header -> first chunk pointer
+    for k in range(n):
+        out.append('[%s]+0:3' % inner)
+        inner = '[%s]+4' % inner
+    return out
+
+
+def bp_text():
+    ins_extra = ['[[ecx+0x20]+0]+0:3', '[ecx+0x34]+0:3', '[[ecx+0x34]+4]+0x1c:1', '[[ecx+0x34]+0]+0:3',
+                 '[[[ecx+0x34]+0]+4]+0x1c:1', '[[[ecx+0x34]+0]+0]+0:3', '[[[[ecx+0x34]+0]+0]+4]+0x1c:1']
+    lines = [
+        '%x [ecx+0x18]+0:24' % tp.FN_START,
+        '%x ecx+0:17 [ecx+0]+0:16 [[ecx+0]+0x28]+0:8 [ecx+0x28]+0:28 [ecx+0x30]+0:28 %s' % (
+            rp.LIST_INSERT, ' '.join(ins_extra)),
+        '%x [esp+4]+0:17 [[esp+4]+0x10]+0:8 esp+4:1' % rp.COMMIT,
+        '%x abs+0x1079d868:9' % rp.PICK,
+        '%x esi+0:1' % rp.POP,
+        '%x esp+0:1' % rp.PRIO_ENTRY,
+        '%x ebp+0x6c:1 esp+0x24:1' % rp.PRIO_NB,
+        '%x eax+0x18:1' % rp.PRIO_DIES,
+        '%x eax+0x18:1' % rp.PRIO_LIVE,
+        '%x eax+0:1' % rp.PRIO_THRU,
+        '%x ebx+0x1c:1' % rp.RESCUE,
+        '%x [[ecx+0x20]+0]+0:3 %s %s' % (PICKE, ' '.join(chunks('esp+4')), ' '.join(ins_extra[1:])),
+        '%x esp+0x24:1 edi+0x10:1' % REFD,
+        '%x esp+0x24:1 [esp+0x14]+0x10:1 esp+0x14:1' % REFU,
+    ]
+    return '\n'.join(lines) + '\n' + rl.bp_lines().replace(';', '\n') + '\n'
+
+
+def compile_unit(unit, variant=None, tag='rw'):
+    unit = os.path.abspath(unit)
+    dbg = tp.build_dbg()
+    base = os.path.join(ROOT, 'build', 'regwhatif')
+    os.makedirs(base, exist_ok=True)
+    import tempfile
+    tmp = tempfile.mkdtemp(prefix=tag + '-', dir=base)
+    src = unit
+    if variant:                  # the variant text goes into the temp dir, never next to the real source
+        ns = {}
+        exec(open(variant[0], encoding='latin-1').read(), ns)
+        text = open(unit, encoding='latin-1', newline='').read().replace('\r\n', '\n')
+        for nm in list(ns.get('CHAIN', [])) + [variant[1]]:
+            for e in ns['VARIANTS'][nm]:
+                if e[0] not in text:
+                    shutil.rmtree(tmp, ignore_errors=True)
+                    raise SystemExit('variant text not found: %r' % e[0][:60])
+                text = text.replace(e[0], e[1], e[2] if len(e) > 2 else 1)
+        src = os.path.join(tmp, os.path.basename(unit))
+        open(src, 'w', encoding='latin-1', newline='').write(text)
+    bp = os.path.join(tmp, 'bp.txt')
+    open(bp, 'w').write(bp_text())
+    log = os.path.join(tmp, 'log.txt')
+    env = dict(os.environ)
+    env['DBG_OUT'] = log
+    vc = os.path.join(SHARED, 'tools', 'msvc600-sp5', 'VC98')
+    env['INCLUDE'] = os.path.join(vc, 'Include')
+    env['PATH'] = tp.BIN + os.pathsep + env.get('PATH', '')
+    cmd = [dbg, bp, os.path.join(tp.BIN, 'cl.exe'), '/nologo', '/c'] + tp.flags() + ['/I' + os.path.dirname(unit)] + \
+        ['/Fo' + os.path.join(tmp, 'u.obj'), '/FAs', '/Fa' + os.path.join(tmp, 'u.asm'), src]
+    try:
+        r = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=tmp, timeout=900)
+    finally:
+        pass
+    if not os.path.exists(log) or not os.path.exists(os.path.join(tmp, 'u.asm')):
+        raise SystemExit('compile failed: %s %s' % (r.stdout[-1500:], r.stderr[-500:]))
+    return tmp
+
+
+def _part(p):
+    """' |*ecx20@1234:  w w' -> (address, words)"""
+    head, _, rest = p.partition(':')
+    m = re.search(r'@([0-9a-f]+)$', head)
+    return (int(m.group(1), 16) if m else 0), tp.words(rest)
+
+
+def bits_of(chunk):
+    a, w = chunk
+    if a < 0x10000 or len(w) < 3:
+        return set()
+    return {w[0] + k for k in range(32) if w[2] >> k & 1}
+
+
+def setlist(parts):
+    out = set()
+    for a, w in parts:
+        if a < 0x10000 or len(w) < 3:
+            break
+        out |= {w[0] + k for k in range(32) if w[2] >> k & 1}
+    trunc = bool(parts) and parts[-1][0] >= 0x10000 and len(parts[-1][1]) >= 2 and parts[-1][1][1] != 0
+    return out, trunc
+
+
+def prefs_of(P, at):
+    """preference list (+0x34: nodes {next, obj, count}, obj+0x1c = register) from three node dumps at P[at..at+5]"""
+    prefs = []
+    for k in (at, at + 2, at + 4):
+        if len(P) > k + 1 and P[k][0] >= 0x10000 and len(P[k][1]) >= 3 and P[k][1][1]:
+            prefs.append((P[k + 1][1][0] if P[k + 1][1] else 0, rp.s32(P[k][1][2])))
+            if not P[k][1][0]:
+                break
+        else:
+            break
+    return prefs
+
+
+def fn_match(unit, addr):
+    """-> (regex on c2's decorated function name, display name) for the function annotated at addr in unit"""
+    src = open(unit, encoding='latin-1').read().split('\n')
+    for i, l in enumerate(src):
+        if re.search(r'//\s*FUNCTION:\s*LEGORACERS2\s+0x%x\b' % addr, l, re.I):
+            for l2 in src[i + 1:i + 5]:
+                m = re.search(r'(?:(\w+)::)?(~?)(\w+)\s*\(', l2)
+                if m and m.group(3) not in ('if', 'while', 'for', 'return'):
+                    cls, dt, name = m.group(1), m.group(2), m.group(3)
+                    if cls and name == cls:
+                        return re.compile(r'^\?%s%s@@' % ('1' if dt else '0', cls)), '%s::%s%s' % (cls, dt, name)
+                    if cls:
+                        return re.compile(r'^\?%s@%s@@' % (name, cls)), '%s::%s' % (cls, name)
+                    return re.compile(r'^(\?%s@@|_%s$|%s$)' % (name, name, name)), name
+    raise SystemExit('no // FUNCTION: 0x%x in %s' % (addr, unit))
+
+
+def parse_log(tmp, filt):
+    """-> dict(rounds=[...], nodes=..., events=[...]) for the one function selected by filt."""
+    cur = '?'
+    matched = '?'
+    rounds = []
+    rnd = None
+    seq = 0
+    ev = []            # ordered: ('ins', key, info) ('pick', key, avail, nbrs) ('score', key, sc) ('com', key, reg) ...
+    pend = []
+    for line in open(os.path.join(tmp, 'log.txt'), encoding='latin-1'):
+        parts = line.rstrip('\n').split(' |')
+        head = parts[0].split()
+        if len(head) < 2 or head[0] != 'BP':
+            continue
+        addr = int(head[1], 16)
+        if addr == tp.FN_START:
+            ds = [tp.words(p.partition(':')[2]) for p in parts[1:]]
+            cur = tp.dstr(ds[0]) if ds else '?'
+            continue
+        if not filt.search(cur):
+            continue
+        matched = cur
+        regs = dict(x.split('=') for x in head[3:] if '=' in x)
+        P = [_part(p) for p in parts[1:]]
+        ds = [w for a, w in P]
+        if addr == rp.PRIO_ENTRY:
+            rnd = None
+            if int(regs.get('edx', '1'), 16) == 0:
+                rnd = dict(blocks=[], terms=defaultdict(list), refs=defaultdict(list), idx=len(rounds))
+                rounds.append(rnd)
+                ev.append(('round', len(rounds) - 1))
+            pend = []
+            continue
+        if addr in (REFD, REFU):
+            if rnd is None:
+                continue
+            key = regs.get('esi', '?').lstrip('0')
+            if addr == REFD:
+                cost, w, ln, ptr = rp.s32(int(regs['eax'], 16)), ds[0][0], ds[1][0], int(regs['edi'], 16)
+            else:
+                cost, w, ln, ptr = rp.s32(int(regs['edi'], 16)), ds[0][0], ds[1][0], ds[2][0]
+            pend.append((key, cost, ln & 0xffff, ptr, 'def' if addr == REFD else 'use'))
+            continue
+        if addr in (rp.PRIO_NB, rp.PRIO_DIES, rp.PRIO_LIVE, rp.PRIO_THRU):
+            if rnd is None:
+                continue
+            nw = rp.s32(int(regs.get('esi', '0'), 16))
+            if addr == rp.PRIO_NB:
+                bw = ds[0][0] if ds and ds[0] else 0
+                w = ds[1][0] if len(ds) > 1 and ds[1] else 1
+                bi = len(rnd['blocks'])
+                rnd['blocks'].append((bw & 0xffff, bw >> 16, w, nw // w if w else nw))
+                for key, cost, ln, ptr, kd in pend:
+                    rnd['refs'][key].append(dict(bi=bi, cost=cost, line=ln, ptr=ptr, kind=kd))
+                pend = []
+            elif rnd['blocks']:
+                key = regs.get('eax', '?').lstrip('0')
+                cost = rp.s32(ds[0][0]) if ds and ds[0] else 0
+                bi = len(rnd['blocks']) - 1
+                kind = {rp.PRIO_DIES: 'd', rp.PRIO_LIVE: 'r', rp.PRIO_THRU: 't'}[addr]
+                rnd['terms'][key].append((bi, kind, -nw if addr == rp.PRIO_THRU else nw * cost, cost))
+            continue
+        if addr == rp.LIST_INSERT and len(ds) >= 5 and len(ds[0]) >= 17 and len(ds[3]) >= 28 and len(ds[4]) >= 28:
+            rg, sy, cv, b0, b1 = ds[:5]
+            kind = (sy[1] & 0xff) if len(sy) > 1 else -1
+            val = rp.s32(cv[6]) if kind == 0xd and len(cv) > 6 else None
+            desc = ('const %d' % val) if kind == 0xd else 'k%x#%x' % (kind, sy[7] if len(sy) > 7 else 0)
+            key = regs.get('ecx', '?').lstrip('0')
+            avail = bits_of(P[5]) if len(P) > 5 else set()
+            prefs = prefs_of(P, 6)
+            info =dict(key=key, pri=rp.s32(rg[3]), ben=rp.s32(rg[15]), refs=rg[9], b0=b0[27] & 0xffff,
+                        d0=b0[27] >> 16, b1=b1[27] & 0xffff, d1=b1[27] >> 16, tie=rg[16], id=rg[7], desc=desc,
+                        val=val, avail=avail, prefs=prefs, seq=seq, round=len(rounds) - 1, sym=sy[7] if len(sy) > 7 else 0)
+            seq += 1
+            ev.append(('ins', key, info))
+        elif addr == rp.POP:
+            ev.append(('pop', regs.get('esi', '?').lstrip('0')))
+        elif addr == PICKE:
+            nb, tr = setlist(P[1:6])
+            ev.append(('pick', regs.get('ecx', '?').lstrip('0'), bits_of(P[0]), nb, tr, prefs_of(P, 6)))
+        elif addr == rp.PICK and ds and len(ds[0]) >= 9:
+            ev.append(('score', regs.get('ebx', '?').lstrip('0'), [rp.s32(x) for x in ds[0][:9]]))
+        elif addr == rp.RESCUE:
+            ev.append(('rescue', regs.get('edi', '?').lstrip('0')))
+        elif addr == rp.COMMIT and len(ds) >= 3 and ds[2] and len(ds[1]) > 7:
+            ev.append(('com', ('%x' % ds[2][0]).lstrip('0'), ds[1][7]))
+    return dict(rounds=rounds, events=ev, name=matched)
+
+
+# ---------------------------------------------------------------- rounds, replay ----------------------------------
+class Node(object):
+    def __init__(self, info):
+        self.__dict__.update(info)
+        self.reg = None          # observed commit in this round
+        self.pick = None         # (avail, nbr ids, truncated)
+        self.score = None
+        self.popi = None
+        self.rescued = False
+
+
+def build_rounds(log):
+    """Split the event stream into colouring segments (one per priority round). -> list of dict(nodes, order, ...)"""
+    segs = []
+    latest = {}                 # key -> latest ins info
+    latest_id = {}              # range id -> latest ins info (for neighbours never popped in the round)
+    seg = None
+    for e in log['events']:
+        if e[0] == 'round':
+            seg = dict(r=e[1], nodes={}, order=[], before=None, ghost_info={})
+            segs.append(seg)
+            continue
+        if seg is None:
+            continue
+        if e[0] == 'ins':
+            latest[e[1]] = e[2]
+            latest_id[e[2]['id']] = e[2]
+            continue
+        key = e[1]
+        if e[0] == 'pop':
+            info = latest.get(key)
+            if info is None:
+                continue
+            n = Node(info)
+            n.popi = len(seg['order'])
+            seg['nodes'][key] = n           # a later pop of the same record in the same round replaces it
+            seg['order'].append(key)
+        elif e[0] == 'pick' and key in seg['nodes']:
+            seg['nodes'][key].pick = e[2:]
+            for i in e[3]:
+                if i in latest_id and i not in seg['ghost_info']:
+                    seg['ghost_info'][i] = latest_id[i]
+        elif e[0] == 'score' and key in seg['nodes']:
+            seg['nodes'][key].score = e[2]
+        elif e[0] == 'rescue' and key in seg['nodes']:
+            seg['nodes'][key].rescued = True
+        elif e[0] == 'com' and key in seg['nodes']:
+            seg['nodes'][key].reg = e[2]
+    # priorities of the round: list priority of ranges inserted in it, else the block-term sum, else the latest ins
+    for s in segs:
+        rnd = log['rounds'][s['r']]
+        for k, n in s['nodes'].items():
+            if n.round != s['r'] and k in rnd['terms']:
+                n.pri = sum(t[2] for t in rnd['terms'][k])
+        popped = {n.id for n in s['nodes'].values()}
+        s['ghosts'] = {}
+        for i, info in s['ghost_info'].items():
+            if i not in popped:
+                s['ghosts']['g%x' % i] = Node(info)
+    return segs
+
+
+def idmap(seg):
+    m = {n.id: k for k, n in seg.get('ghosts', {}).items()}
+    m.update({n.id: k for k, n in seg['nodes'].items()})
+    return m
+
+
+def allnodes(seg):
+    d = dict(seg.get('ghosts', {}))
+    d.update(seg['nodes'])
+    return d
+
+
+def neighbours(seg):
+    """symmetric interference among the round's popped ranges from the logged pick-time neighbour sets."""
+    ids = idmap(seg)
+    nb = defaultdict(set)
+    for k, n in seg['nodes'].items():
+        if n.pick:
+            for i in n.pick[1]:
+                if i in ids and ids[i] != k:
+                    nb[k].add(ids[i])
+                    nb[ids[i]].add(k)
+    return nb
+
+
+def base_avail(seg, nb):
+    """available registers of each range at the start of the round = its pick-time set plus the registers that
+    earlier commits of THIS round's neighbours removed (bounded by the set at insertion)."""
+    out = {k: set(g.avail) for k, g in seg.get('ghosts', {}).items()}
+    order = seg['order']
+    for k in order:
+        n = seg['nodes'][k]
+        if not n.pick:
+            out[k] = set(n.avail)
+            continue
+        av = set(n.pick[0])
+        for j in order[:n.popi]:
+            m = seg['nodes'][j]
+            if j in nb[k] and m.reg:
+                av.add(m.reg)
+        out[k] = av & n.avail if n.avail else av
+    return out
+
+
+def sort_key(n, pri=None):
+    return (-(n.pri if pri is None else pri), -n.tie, -n.seq)
+
+
+def replay(seg, nb, av0, order, pri=None, collect=False):
+    """re-colour the round in `order`; -> (assign key->reg or None, scores key->list)"""
+    nodes = allnodes(seg)
+    assign = {}
+    scores = {}
+    av = {k: set(v) for k, v in av0.items()}
+    pref = {}
+    for k, n in nodes.items():
+        pref[k] = Counter()
+        for r, c in n.prefs:
+            pref[k][r] += c
+        for r, c in seg.get('fixed', {}).get(k, ()):
+            pref[k][r] += c
+    dyn = seg.get('dyn', {})               # partner key -> [(key, count)]: a commit of partner to X adds X to key
+
+    def commit(k, r):
+        assign[k] = r
+        if r is None:
+            return
+        for j in nb[k]:
+            if j in av:
+                av[j].discard(r)
+        for j, c in dyn.get(k, ()):
+            pref[j][r] += c
+
+    for k in order:
+        n = nodes[k]
+        if n.reg is None and not n.rescued:
+            assign[k] = None           # popped and not coloured in the log (benefit test / split): kept as observed
+            continue
+        if n.rescued:
+            commit(k, n.reg)           # preference rescue: one register forced (G17), not re-modelled
+            continue
+        sc = [0] * 9
+        for j in nb[k]:
+            if j in assign:
+                continue
+            m = nodes[j]
+            if m.ben <= 0:
+                continue
+            for r, c in pref[j].items():
+                if 0 <= r < 9 and r in av[j]:
+                    sc[r] += c
+            if len(av[j]) == 1:
+                sc[next(iter(av[j]))] += 100 * m.ben
+        for r, c in pref[k].items():
+            if 0 <= r < 9:
+                sc[r] -= c
+        best = None
+        for r in TABLE:
+            if r in av[k] and (best is None or sc[r] < sc[best]):
+                best = r
+        scores[k] = sc
+        commit(k, best)
+    return assign, scores
+
+
+def derive_dyn(seg, nb):
+    """preferences that appear between insertion and pick: attributed to the partner committed (earlier in the round)
+    to that register, preferring a non-interfering one (copy partners do not interfere), then the latest. [M: the
+    pick-entry preference list; the commit-side code that adds them was not read]"""
+    nodes = seg['nodes']
+    dyn = defaultdict(list)
+    fixed = defaultdict(list)
+    for k in seg['order']:
+        n = nodes[k]
+        if not n.pick or len(n.pick) < 4:
+            continue
+        d = Counter()
+        for r, c in n.pick[3]:
+            d[r] += c
+        for r, c in n.prefs:
+            d[r] -= c
+        for r, c in d.items():
+            if c <= 0:
+                continue
+            cand = [j for j in seg['order'][:n.popi] if nodes[j].reg == r]
+            cand.sort(key=lambda j: (j not in nb[k], nodes[j].popi))
+            if cand:
+                dyn[cand[-1]].append((k, c))
+            else:
+                fixed[k].append((r, c))
+    seg['dyn'] = dyn
+    seg['fixed'] = fixed
+
+
+def check_round(seg):
+    nb = neighbours(seg)
+    av0 = base_avail(seg, nb)
+    derive_dyn(seg, nb)
+    nodes = seg['nodes']
+    obs = seg['order']
+    srt = sorted(obs, key=lambda k: sort_key(nodes[k]))
+    # order is checked over the ranges (re)inserted in this round; a range popped again without a new insertion
+    # carries the priority of an earlier round (stale in the log) and is not compared
+    cur = []
+    for k in obs:              # first pop of each range (a range that failed is popped again after the others)
+        if nodes[k].round == seg['r'] and k not in cur:
+            cur.append(k)
+    order_ok = sorted(cur, key=lambda k: sort_key(nodes[k])) == cur
+    ghosts = seg.get('ghosts', {})
+    for _ in range(8):     # never-picked neighbours gain preferences too: infer them from the logged score residuals
+        asg, sc = replay(seg, nb, av0, obs)
+        fix = None
+        for i, k in enumerate(obs):
+            n = nodes[k]
+            if not n.score or k not in sc:
+                continue
+            d = [n.score[r] - sc[k][r] for r in range(9)]
+            if any(d[r] for r in TABLE):
+                fix = (i, k, d)
+                break
+        if not fix:
+            break
+        i, k, d = fix
+        done = False
+        for r in TABLE:
+            if d[r] <= 0:
+                continue
+            cand = [g for g in nb[k] if g in ghosts and ghosts[g].ben > 0 and r in av0.get(g, ()) and
+                    not any(asg.get(j) == r and g in nb[j] for j in obs[:i])]
+            part = [j for j in obs[:i] if nodes[j].reg == r]
+            if not cand or not part:
+                continue
+            g = max(cand, key=lambda g: sum(1 for j in obs[i + 1:] if g in nb[j]))
+            part.sort(key=lambda j: (j not in nb[g], nodes[j].popi))
+            seg['dyn'][part[-1]].append((g, d[r]))
+            seg.setdefault('inferred', []).append((g, r, d[r]))
+            done = True
+        if not done:
+            break
+    asg, sc = replay(seg, nb, av0, obs)
+    bad = [k for k in obs if nodes[k].reg is not None and asg.get(k) != nodes[k].reg]
+    sbad = [k for k in obs if nodes[k].score and k in sc and
+            [sc[k][r] for r in TABLE] != [nodes[k].score[r] for r in TABLE]]
+    trunc = any(nodes[k].pick and nodes[k].pick[2] for k in obs)
+    return dict(nb=nb, av0=av0, order_ok=order_ok, sorted=srt, bad=bad, sbad=sbad, trunc=trunc)
+
+
+# ---------------------------------------------------------------- listings, target --------------------------------
+def our_body(tmp, filt):
+    asm = open(os.path.join(tmp, 'u.asm'), encoding='latin-1').read()
+    for m in re.finditer(r'^(\S+)\s+PROC NEAR.*?$(.*?)^\1\s+ENDP', asm, re.M | re.S):
+        if filt.search(m.group(1)):
+            return m.group(2)
+    return ''
+
+
+def parse_ours(body):
+    out, src = [], None
+    for l in body.splitlines():
+        s = l.strip()
+        m = re.match(r';\s*(\d+)\s*:', s)
+        if m:
+            src = int(m.group(1))
+            continue
+        if not s or s.startswith(';') or re.match(r'\$\w+:$', s) or s.upper().startswith(('DD ', 'NPAD', 'ALIGN')):
+            continue
+        t = re.sub(r'\s+', ' ', s.split(';')[0]).strip()
+        if re.match(r'^\$\w+:', t):
+            t = t.split(':', 1)[1].strip()
+        if t:
+            out.append((t, src))
+    return out
+
+
+def parse_orig(addr):
+    t = subprocess.run([sys.executable, os.path.join(HERE, 'x86dis.py'), EXE, 'func', hex(addr), '0x4000'],
+                       capture_output=True, text=True).stdout
+    out = []
+    for l in t.splitlines():
+        m = re.match(r'([0-9a-f]{8})  (.*)', l)
+        if m:
+            out.append((m.group(2).split(';')[0].strip(), None))
+    return out
+
+
+def norm(text):
+    """-> (shape key, [registers in operand order])"""
+    t = text.lower().replace('short ', '')
+    t = re.sub(r'\b(dword|word|byte|qword|tbyte) ptr\b', lambda m: m.group(1)[0], t)
+    mn, _, ops = t.partition(' ')
+    if mn.startswith('j') or mn == 'call':
+        return (mn if mn == 'call' else 'j',), []
+    key = [mn]
+    regs = []
+    for op in [o.strip() for o in ops.split(',')] if ops else []:
+        rs = [SUB.get(r, r) for r in REG_RE.findall(op)]
+        if '[' in op:
+            sz = op[0] if op[:1] in 'dwbqt' and not op.startswith('[') else 'd'
+            key.append('M' + sz + ('s' if 'esp' in rs or 'ebp' in rs and '$' in op else ''))
+            regs += [r for r in rs if r != 'esp']
+        elif rs:
+            r0 = REG_RE.findall(op)[0]
+            key.append('R' + ('8' if len(r0) == 2 and r0[1] in 'lh' else '16' if len(r0) == 2 else ''))
+            regs += rs
+        else:
+            key.append('I')
+    return tuple(key), regs
+
+
+def align(ours, orig):
+    """-> list of (our reg, orig reg, our line) over the register-abstracted alignment."""
+    ok = [norm(t) for t, _ in ours]
+    gk = [norm(t) for t, _ in orig]
+    sm = difflib.SequenceMatcher(None, [k for k, _ in ok], [k for k, _ in gk], autojunk=False)
+    pairs = []
+    matched = 0
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag != 'equal':
+            continue
+        for a, b in zip(range(i1, i2), range(j1, j2)):
+            matched += 1
+            ra, rb = ok[a][1], gk[b][1]
+            if len(ra) != len(rb):
+                continue
+            for x, y in zip(ra, rb):
+                if x in REGS and y in REGS:
+                    pairs.append((x, y, ours[a][1]))
+    return pairs, matched, len(ok), len(gk)
+
+
+def targets(seg_nodes, refs_lines, pairs):
+    """key -> (target reg number or None, votes Counter) from aligned pairs at the range's reference lines."""
+    byline = defaultdict(Counter)
+    whole = defaultdict(Counter)
+    for x, y, ln in pairs:
+        byline[(x, ln)][y] += 1
+        whole[x][y] += 1
+    out = {}
+    for k, n in seg_nodes.items():
+        if n.reg is None or n.reg not in REG:
+            continue
+        r = REG[n.reg]
+        v = Counter()
+        for ln in refs_lines.get(k, ()):
+            v.update(byline.get((r, ln), Counter()))
+        if sum(v.values()) < 2:
+            v = whole.get(r, Counter())
+            src = 'fn'
+        else:
+            src = 'lines'
+        tot = sum(v.values())
+        if not tot:
+            out[k] = (None, v, src)
+            continue
+        q, c = v.most_common(1)[0]
+        if c * 10 >= tot * 7:
+            out[k] = (NUM[q], v, src)
+            continue
+        # mixed votes: hypothesis = the most common OTHER register (>= 2 votes and >= a third of them); marked 'hyp'
+        oth = [(cc, qq) for qq, cc in v.items() if qq != r]
+        if oth:
+            cc, qq = max(oth)
+            if cc >= 2 and cc * 3 >= tot:
+                out[k] = (NUM[qq], v, src + ' hyp')
+                continue
+        out[k] = (None, v, src)
+    return out
+
+
+# ---------------------------------------------------------------- priority table, edits ----------------------------
+def table(log, r):
+    """per-block table of round r: blocks [(b,d,w,N)], per key: {bi: (cost, kind)} with kind ref/thru."""
+    rnd = log['rounds'][r]
+    per = defaultdict(dict)
+    for k, ts in rnd['terms'].items():
+        for bi, kind, amt, cost in ts:
+            if kind == 't':
+                per[k][bi] = (0, 't')
+            else:
+                c0 = per[k].get(bi, (0, 'r'))[0]
+                per[k][bi] = (c0 + cost, 'r')
+    return rnd['blocks'], per
+
+
+def priorities(blocks, per, extra_vals=None):
+    """recompute every priority from the table; extra_vals = {bi: +-n distinct values}"""
+    extra_vals = extra_vals or {}
+    nb = {bi: blocks[bi][3] + extra_vals.get(bi, 0) for bi in range(len(blocks))}
+    out = {}
+    for k, row in per.items():
+        p = 0
+        for bi, (c, kind) in row.items():
+            w = blocks[bi][2]
+            p += -nb[bi] * w if kind == 't' else nb[bi] * w * c
+        out[k] = p
+    return out
+
+
+def apply_edit(blocks, per, ed):
+    """ed = ('ref', key, bi, dcost) or ('val', bi, dn) -> (new per, extra_vals) or None when not modelled."""
+    per2 = {k: dict(v) for k, v in per.items()}
+    extra = {}
+    if ed[0] == 'val':
+        extra[ed[1]] = ed[2]
+        return per2, extra
+    _, k, bi, dc = ed
+    c, kind = per2[k].get(bi, (0, 't'))
+    if kind == 't':
+        if dc <= 0:
+            return None
+        per2[k][bi] = (dc, 'r')
+        extra[bi] = 1
+    else:
+        if c + dc < 0:
+            return None
+        if c + dc == 0:
+            per2[k][bi] = (0, 't')       # its only reference in the block removed: live through (extent assumed)
+            extra[bi] = -1
+        else:
+            per2[k][bi] = (c + dc, 'r')
+    return per2, extra
+
+
+FORMS = {   # source shapes that add / remove exactly one counted reference or one distinct value in a block
+    ('ref', True): 'read the value again in that block (K15: re-read the member at the test; K14: re-derive the '
+                   'pointer); a use as call argument or in arithmetic counts, a compare with 0 of a CONSTANT does not',
+    ('ref', False): 'fold one use of the value in that block into an expression that does not need it (G43), or use '
+                    'the member / parameter directly instead of the local there',
+    ('val', True): 'name a temporary used in that block (G26), or cache a member read there in a local (opposite of K15)',
+    ('val', False): 'drop a named temporary / cached local of that block (use the member or the expression directly)',
+}
+
+
+def segment_order(seg, pri):
+    return sorted(seg['order'], key=lambda k: sort_key(seg['nodes'][k], pri.get(k)))
+
+
+def goal_ok(seg, asg, tgt):
+    for k, t in tgt.items():
+        if t is None:
+            continue
+        if asg.get(k) != t:
+            return False
+    for k, n in seg['nodes'].items():          # nobody may lose a register it had
+        if n.reg is not None and asg.get(k) is None:
+            return False
+    return True
+
+
+# ---------------------------------------------------------------- analysis ------------------------------------------
+def unit_of(addr):
+    pat = re.compile(r'//\s*FUNCTION:\s*LEGORACERS2\s+0x%x\b' % addr, re.I)
+    for dp, _, fs in os.walk(os.path.join(ROOT, 'src')):
+        for f in fs:
+            if f.endswith('.cpp') and not f.startswith('_'):
+                p = os.path.join(dp, f)
+                if pat.search(open(p, encoding='latin-1').read()):
+                    return p
+    return None
+
+
+def brace_line(path, addr):
+    src = open(path, encoding='latin-1').read().split('\n')
+    for i, l in enumerate(src):
+        if re.search(r'//\s*FUNCTION:\s*LEGORACERS2\s+0x%x\b' % addr, l, re.I):
+            for k in range(i + 1, min(i + 12, len(src))):
+                if '{' in src[k]:
+                    return k + 1
+    return 0
+
+
+def il_texts(tmp, filt):
+    out = {}
+    for fn in rl.parse(tmp, filt):
+        for e in fn['events']:
+            if e['t'] == 'ins':
+                out[e['ptr']] = rl.ins_text(e)
+    return out
+
+
+def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
+    """-> dict with everything; prints the report unless quiet."""
+    own = tmp is None
+    if tmp is None:
+        tmp = compile_unit(unit, variant)
+    filt0 = tp.fn_filter(os.path.abspath(unit), hex(addr))
+    filt = fn_match(unit, addr)[0]
+    out = []
+    P = out.append
+    try:
+        log = parse_log(tmp, filt)
+        segs = build_rounds(log)
+        ours = parse_ours(our_body(tmp, filt))
+        il = il_texts(tmp, filt0) if not quiet or verbose else {}
+    finally:
+        if own and not os.environ.get('REGWHATIF_KEEP'):
+            shutil.rmtree(tmp, ignore_errors=True)
+    base = brace_line(unit, addr)
+    srcl = open(unit, encoding='latin-1').read().split('\n')
+    res = dict(addr=addr, name=log['name'], verdict=None, needed=[], edits=[], model_ok=True, rounds=len(segs), out=out)
+    if not segs or not ours:
+        res['verdict'] = 'NO-DATA'
+        P('# 0x%x: no global colouring logged (%s)' % (addr, 'no listing' if not ours else 'no rounds'))
+        if not quiet:
+            print('\n'.join(out))
+        return res
+    orig = parse_orig(addr)
+    pairs, matched, no, ng = align(ours, orig)
+    mism = Counter((x, y) for x, y, _ in pairs if x != y)
+    P('# %s  (0x%x): %d colouring round(s); listing ours %d / orig %d instructions, %d aligned, %d register pairs, '
+      '%d differ' % (log['name'], addr, len(segs), no, ng, matched, len(pairs), sum(mism.values())))
+    if mism:
+        P('#   differing pairs ours->orig: ' + ', '.join('%s->%s x%d' % (a, b, c) for (a, b), c in mism.most_common(8)))
+    res['diffpairs'] = sum(mism.values())
+    # reference lines per key per round
+    first_bad = None
+    allt = {}
+    for s in segs:
+        rnd = log['rounds'][s['r']]
+        lines = {k: {base + x['line'] - 1 for x in rnd['refs'].get(k, [])} for k in s['nodes']}
+        s['tgt'] = targets(s['nodes'], lines, pairs)
+        res.setdefault('round_pri', []).append([(s['nodes'][k].desc, s['nodes'][k].pri, REG.get(s['nodes'][k].reg, '-'))
+                                                for k in s['order']])
+        s['chk'] = check_round(s)
+        allt.update({k: v for k, v in s['tgt'].items()})
+        for k, (t, v, src) in s['tgt'].items():
+            if t is not None and t != s['nodes'][k].reg and first_bad is None:
+                first_bad = s
+    for s in segs:
+        c = s['chk']
+        ok = not c['bad'] and not c['sbad'] and c['order_ok']
+        res['model_ok'] &= ok or s is not first_bad
+        res.setdefault('rounds_bad', []).append('' if ok else '%d:%s%s%s' % (
+            s['r'] + 1, 'C' if c['bad'] else '', 'S' if c['sbad'] else '', 'O' if not c['order_ok'] else ''))
+        if verbose or s is first_bad or not ok:
+            P('# round %d: %d pops; replay %s; list order %s; scores %s%s' % (
+                s['r'] + 1, len(s['order']), 'OK' if not c['bad'] else 'MISMATCH on %d' % len(c['bad']),
+                'OK' if c['order_ok'] else 'NOT the sort order', 'OK' if not c['sbad'] else 'MISMATCH on %d' %
+                len(c['sbad']), ' (neighbour set truncated)' if c['trunc'] else ''))
+        if verbose or s is first_bad:
+            for k in s['order']:
+                n = s['nodes'][k]
+                t, v, src = s['tgt'].get(k, (None, Counter(), ''))
+                P('   %-9s pri %5d ben %3d refs %3d tie %3x  ours %-4s orig %-4s %s%s' % (
+                    n.desc, n.pri, n.ben, n.refs, n.tie, REG.get(n.reg, '-'), REG.get(t, '?') if t else '?',
+                    '' if t is None or t == n.reg else '<== ', ('votes ' + ' '.join('%s:%d' % x for x in v.items()) +
+                                                               ' (%s)' % src) if verbose else ''))
+    if first_bad is None:
+        res['verdict'] = 'NO-CHANGE'
+        P('VERDICT: no change needed: every global-pass range already has the original\'s register' +
+          ('' if not mism else ' (the %d differing register pairs are local-pass temporaries / unattributed: '
+           'tools/reglog.py --defs)' % sum(mism.values())))
+        if mism:
+            res['verdict'] = 'LOCAL'
+            dregs = {a for a, b in mism}
+            unk = sorted({n.desc for s2 in segs for k, n in s2['nodes'].items() if n.reg in REG and
+                          REG[n.reg] in dregs and s2['tgt'].get(k, (None,))[0] is None})
+            if unk:
+                res['verdict'] = 'UNKNOWN-TARGET'
+                out[-1] = ('VERDICT: unknown - global ranges in the differing registers have no clear original '
+                           'register (mixed votes): %s; local pass not excluded' % ', '.join(unk[:6]))
+        if not quiet:
+            print('\n'.join(out))
+        return res
+    s = first_bad
+    nodes = s['nodes']
+    c = s['chk']
+    tgt = {k: v[0] for k, v in s['tgt'].items()}
+    for k in s['order']:                     # ranges without votes keep their register (they must not move)
+        if tgt.get(k) is None and nodes[k].reg is not None:
+            tgt[k] = None
+    wrong = [k for k in s['order'] if tgt.get(k) is not None and tgt[k] != nodes[k].reg]
+    if c['bad'] or c['sbad'] or not c['order_ok']:
+        res['verdict'] = 'MODEL-MISMATCH'
+        P('VERDICT: unknown - the replay does not reproduce round %d of our own build (%s); no lever printed' % (
+            s['r'] + 1, ', '.join(x for x in ('commits' if c['bad'] else '', 'scores' if c['sbad'] else '',
+                                              'order' if not c['order_ok'] else '') if x)))
+        res['needed'] = ['%s %s->%s' % (nodes[k].desc, REG.get(nodes[k].reg), REG.get(tgt[k])) for k in wrong]
+        if not quiet:
+            print('\n'.join(out))
+        return res
+    # impossible targets: two interfering ranges with one target register, or target not available at all
+    imposs = []
+    for k in wrong:
+        if tgt[k] not in c['av0'].get(k, set()):
+            imposs.append('%s: %s is not in its available set {%s} at round start' % (
+                nodes[k].desc, REG[tgt[k]], ' '.join(REG.get(r, str(r)) for r in sorted(c['av0'].get(k, ())))))
+    for k in tgt:
+        for j in c['nb'][k]:
+            if k < j and tgt.get(k) is not None and tgt.get(k) == tgt.get(j):
+                imposs.append('%s and %s interfere but both map to %s' % (nodes[k].desc, nodes[j].desc, REG[tgt[k]]))
+    P('# TARGET (round %d): ' % (s['r'] + 1) + '; '.join('%s %s -> %s' % (nodes[k].desc, REG.get(nodes[k].reg),
+                                                                          REG[tgt[k]]) for k in wrong))
+    nb, av0 = c['nb'], c['av0']
+    pri0 = {k: nodes[k].pri for k in s['order']}
+    # NEEDED: one range's priority moved by d
+    needed = []
+    span = max(abs(p) for p in pri0.values()) * 2 + 10
+    for k in s['order']:
+        if nodes[k].reg is None:
+            continue
+        for d in sorted(range(-span, span + 1), key=abs):
+            if d == 0:
+                continue
+            p2 = dict(pri0)
+            p2[k] += d
+            asg, _ = replay(s, nb, av0, segment_order(s, p2), p2)
+            if goal_ok(s, asg, tgt):
+                needed.append((abs(d), k, d))
+                break
+    needed.sort()
+    if imposs:
+        res['verdict'] = 'MODEL-CANNOT'
+        P('VERDICT: model cannot - ' + '; '.join(imposs) + ' -> the cause is outside the ranking (split / reload / '
+          'local pass / scheduler)')
+    elif not needed:
+        res['verdict'] = 'MODEL-CANNOT'
+        P('VERDICT: model cannot - no single priority change of one range gives the original\'s assignment in this '
+          'round (score / availability decide it, or two ranges must move: the cause may be a split, the local pass '
+          'or the scheduler)')
+    else:
+        res['verdict'] = 'NEEDED'
+        for ad, k, d in needed[:4]:
+            n = nodes[k]
+            txt = 'NEEDED: %s priority %+d (%d -> %d)' % (n.desc, d, n.pri, n.pri + d)
+            P(txt)
+            res['needed'].append(txt[8:])
+    # why each wrong one went where it did (score / availability)
+    for k in wrong:
+        n = nodes[k]
+        sc = n.score or [0] * 9
+        P('#   %s took %s (score %s); target %s %s' % (
+            n.desc, REG.get(n.reg), ' '.join('%s=%d' % (REG[r], sc[r]) for r in TABLE if sc[r]) or 'all 0',
+            REG[tgt[k]], 'was available' if n.pick and tgt[k] in n.pick[0] else 'was NOT available (taken by a neighbour)'))
+    # CONTRIBUTIONS
+    rnd = log['rounds'][s['r']]
+    blocks = rnd['blocks']
+    named = set(wrong) | {k for _, k, _ in needed[:4]}
+    for k in s['order']:
+        if k not in named:
+            continue
+        n = nodes[k]
+        P('# CONTRIBUTIONS %s (pri %d = sum of terms; ben %d; refs %d)' % (n.desc, n.pri, n.ben, n.refs))
+        for x in rnd['refs'].get(k, []):
+            b, d, w, N = blocks[x['bi']]
+            ln = base + x['line'] - 1
+            P('   %s:%-5d blk %3d(d%d) N_b %2d cost %d term %+4d  %-4s %-34s %s' % (
+                os.path.basename(unit), ln, b, d, N, x['cost'], N * w * x['cost'], x['kind'],
+                il.get(x['ptr'], '?')[:34], srcl[ln - 1].strip()[:60] if 0 < ln <= len(srcl) else ''))
+        thru = [(blocks[bi][0], -blocks[bi][3] * blocks[bi][2]) for bi, kind, amt, cost in rnd['terms'].get(k, [])
+                if kind == 't']
+        if thru:
+            P('   live through without reference: ' + ' '.join('blk %d %+d' % t for t in thru))
+    # EDITS: model-level, predicted
+    if res['verdict'] == 'NEEDED':
+        _, per = table(log, s['r'])
+        ptab = priorities(blocks, per)
+        tbad = [nodes[k].desc for k in s['order'] if k in ptab and ptab[k] != pri0[k]]
+        if tbad:
+            P('# note: the block table does not reproduce the logged priority of %s (range extents changed in the '
+              'round?): edits touching them are less certain' % ', '.join(tbad))
+        for k in s['order']:
+            if k in ptab:
+                pri0[k] = ptab[k]
+        edits = []
+        for k in s['order']:
+            if k not in per or nodes[k].reg is None:
+                continue
+            cst = 1 if nodes[k].val is not None else 2
+            for bi in per[k]:
+                for dc in (cst, -cst):
+                    edits.append(('ref', k, bi, dc))
+        for bi in range(len(blocks)):
+            if any(bi in per[k] for k in s['order'] if k in per):
+                edits += [('val', bi, 1), ('val', bi, -1)]
+        good = []
+        for ed in edits:
+            r2 = apply_edit(blocks, per, ed)
+            if r2 is None:
+                continue
+            p2 = priorities(blocks, r2[0], r2[1])
+            pr = {k: p2.get(k, pri0[k]) for k in s['order']}
+            if ed[0] == 'ref':
+                n = nodes[ed[1]]
+                if n.ben + ed[3] * blocks[ed[2]][2] < 1:
+                    continue
+            if ed[0] == 'val' and blocks[ed[1]][3] + ed[2] < 1:
+                continue
+            asg, _ = replay(s, nb, av0, segment_order(s, pr), pr)
+            if goal_ok(s, asg, tgt):
+                moved = sum(1 for k in s['order'] if pr[k] != pri0[k])
+                good.append((moved, ed, pr))
+        good.sort(key=lambda g: (g[0], g[1][0] != 'ref'))
+        for i, (moved, ed, pr) in enumerate(good[:12]):
+            bi = ed[2] if ed[0] == 'ref' else ed[1]
+            b, d, w, N = blocks[bi]
+            lns = sorted({base + x['line'] - 1 for kk in rnd['refs'] for x in rnd['refs'][kk] if x['bi'] == bi})
+            where = '%s:%s' % (os.path.basename(unit), '%d-%d' % (lns[0], lns[-1]) if lns else '?')
+            if ed[0] == 'ref':
+                n = nodes[ed[1]]
+                what = '%s one %s reference of %s (cost %d) in blk %d(d%d, N_b %d)' % (
+                    'ADD' if ed[3] > 0 else 'DROP', 'more' if ed[3] > 0 else '', n.desc, abs(ed[3]), b, d, N)
+            else:
+                what = '%s one distinct value in blk %d(d%d, N_b %d -> %d)' % (
+                    'ADD' if ed[2] > 0 else 'DROP', b, d, N, N + ed[2])
+            ch = ', '.join('%s %d->%d' % (nodes[k].desc, pri0[k], pr[k]) for k in s['order'] if pr[k] != pri0[k])
+            txt = 'E%d: %s at %s; predicted %s; moves %d range(s): %s' % (
+                i + 1, what, where, 'ORIGINAL assignment', moved, ch[:160])
+            P(txt)
+            P('     forms [assumed, confirm with --try]: ' + FORMS[(ed[0], (ed[3] if ed[0] == 'ref' else ed[2]) > 0)])
+            res['edits'].append(dict(id='E%d' % (i + 1), ed=ed, text=txt, round=s['r'],
+                                     moves=[(nodes[k].desc, pr[k] - pri0[k]) for k in s['order'] if pr[k] != pri0[k]]))
+        if not good:
+            P('EDITS: no single reference / value edit in this round gives the target (needs a larger change)')
+    if not quiet:
+        print('\n'.join(out))
+    res['out'] = out
+    return res
+
+
+# ---------------------------------------------------------------- try mode -----------------------------------------
+def try_variants(unit, addr, spec, base_res):
+    ns = {}
+    exec(open(spec, encoding='latin-1').read(), ns)
+    expect = ns.get('EXPECT', {})
+    names = [n for n in ns['VARIANTS'] if n != 'CHAIN']
+    rows = []
+    sc = subprocess.run([sys.executable, os.path.join(HERE, 'fscore.py'), hex(addr), '--variant', spec, '--names'] +
+                        names, capture_output=True, text=True, cwd=ROOT).stdout.strip().splitlines()
+    fs = {}
+    for l in sc:
+        m = re.match(r'(\S+)\s+0x[0-9a-f]+\s+([\d.]+%)', l)
+        if m:
+            fs[m.group(1)] = m.group(2)
+    print('## base fscore %s' % fs.get('base', '?'))
+    r0 = base_res.get('round_pri', [])
+    for name in names:
+        print('## variant %s (expected edit: %s)' % (name, expect.get(name, '-')))
+        pred = next((e for e in base_res.get('edits', []) if e['id'] == expect.get(name)), None)
+        print('   predicted: ' + (pred['text'] if pred else 'no prediction (no matching edit id)'))
+        try:
+            r = analyse(unit, addr, variant=(spec, name), quiet=True)
+        except SystemExit as e:
+            print('   compile failed: %s' % str(e)[:200])
+            continue
+        r1 = r.get('round_pri', [])
+        for i in range(min(len(r0), len(r1), 2)):           # measured priority change, matched by range description
+            a = Counter(d for d, p, g in r0[i])
+            ch = []
+            for (d0, p0, g0), (d1, p1, g1) in zip(r0[i], r1[i]):
+                if d0 == d1 and (p0 != p1 or g0 != g1):
+                    ch.append('%s %d->%d %s->%s' % (d0, p0, p1, g0, g1))
+            if [d for d, p, g in r0[i]] != [d for d, p, g in r1[i]]:
+                ch.append('pop order changed: %s' % ' '.join('%s/%d/%s' % x for x in r1[i])[:200])
+            print('   measured round %d: %s' % (i + 1, '; '.join(ch) or 'no priority / register change'))
+        print('   actual verdict: %s %s' % (r['verdict'], ('; '.join(r['needed'])) or ''))
+        realised = None
+        if pred and pred['round'] < len(r0) and pred['round'] < len(r1):
+            i = pred['round']
+            d0 = defaultdict(list)
+            for d, p, g in r0[i]:
+                d0[d].append(p)
+            d1 = defaultdict(list)
+            for d, p, g in r1[i]:
+                d1[d].append(p)
+            want = Counter(pred['moves'])
+            got = Counter()
+            for d in d0:
+                for p0, p1 in zip(d0[d], d1.get(d, [])):
+                    if p1 != p0:
+                        got[(d, p1 - p0)] += 1
+            realised = got == want
+            print('   edit realised: %s (wanted %s; measured %s)' % (
+                'YES' if realised else 'NO', ' '.join('%s%+d' % m for m in want) or '-',
+                ' '.join('%s%+d' % m for m in got) or 'no change'))
+        # a prediction is tested only when the edit was realised: then the model says ORIGINAL assignment
+        hit = None if not realised else r['verdict'] in ('NO-CHANGE', 'LOCAL')
+        print('   fscore: %s (base %s); prediction %s' % (fs.get(name, '?'), fs.get('base', '?'),
+                                                         'untested (edit not realised)' if hit is None else
+                                                         'HIT' if hit else 'MISS'))
+        rows.append((name, expect.get(name), pred is not None, r['verdict'], fs.get(name, '?'), hit))
+    return rows
+
+
+# ---------------------------------------------------------------- calibration / batch ------------------------------
+def scores():
+    d = json.load(open(os.path.join(ROOT, 'build', 'reccmp.json')))
+    return {int(x['address'], 16): x.get('matching', 0) for x in d['data']}
+
+
+def calibrate(nwant, out=None):
+    sc = scores()
+    byunit = defaultdict(list)
+    for dp, _, fs in os.walk(os.path.join(ROOT, 'src')):
+        for f in fs:
+            if not f.endswith('.cpp') or f.startswith('_'):
+                continue
+            p = os.path.join(dp, f)
+            for m in re.finditer(r'//\s*FUNCTION:\s*LEGORACERS2\s+(0x[0-9a-f]+)', open(p, encoding='latin-1').read(), re.I):
+                a = int(m.group(1), 16)
+                if sc.get(a, 0) >= 1.0:
+                    byunit[p].append(a)
+    units = sorted(byunit, key=lambda u: -len(byunit[u]))
+    rows = []
+    for u in units:
+        if len([r for r in rows if r[3]]) >= nwant:
+            break
+        try:
+            tmp = compile_unit(u, tag='cal')
+        except SystemExit:
+            continue
+        for a in byunit[u]:
+            try:
+                filt = fn_match(u, a)[0]
+                log = parse_log(tmp, filt)
+            except SystemExit:
+                continue
+            segs = build_rounds(log)
+            near = False
+            gap = None
+            for s in segs:
+                nb = neighbours(s)
+                cal = [k for k in s['order'] if s['nodes'][k].reg in (4, 6, 7, 8)]
+                for i, k in enumerate(cal):
+                    for j in cal[i + 1:]:
+                        if j in nb[k]:
+                            g = abs(s['nodes'][k].pri - s['nodes'][j].pri)
+                            gap = g if gap is None else min(gap, g)
+            near = gap is not None and gap <= 2
+            if not near:
+                continue
+            r = analyse(u, a, tmp=tmp, quiet=True)
+            rows.append((a, os.path.relpath(u, ROOT), gap, True, r['verdict'], r.get('model_ok'), r.get('diffpairs')))
+            rb = [x for x in r.get('rounds_bad', []) if x]
+            print('0x%x %-28s gap %d -> %s; replay %d/%d rounds exact%s' % (
+                a, os.path.relpath(u, ROOT), gap, r['verdict'], r.get('rounds', 0) - len(rb), r.get('rounds', 0),
+                (' (bad: %s)' % ' '.join(rb)) if rb else ''), flush=True)
+            rows[-1] = rows[-1] + (len(rb),)
+            if len(rows) >= nwant:
+                break
+        shutil.rmtree(tmp, ignore_errors=True)
+    ok = sum(1 for r in rows if r[4] == 'NO-CHANGE')
+    print('CALIBRATION: %d/%d matched near-tie functions get "no change needed"' % (ok, len(rows)))
+    print('  verdicts: ' + ', '.join('%s %d' % x for x in Counter(r[4] for r in rows).items()))
+    print('  replay exact in every round: %d/%d functions' % (sum(1 for r in rows if len(r) > 7 and not r[7]), len(rows)))
+    return rows
+
+
+def batch(path, out=None):
+    rows = []
+    addrs = []
+    for l in open(path, encoding='latin-1'):
+        m = re.match(r'\s*\|?\s*(0x[0-9a-f]+)', l, re.I)
+        if m:
+            addrs.append(int(m.group(1), 16))
+    for a in addrs:
+        u = unit_of(a)
+        if not u:
+            print('0x%x: no unit' % a)
+            continue
+        try:
+            r = analyse(u, a, quiet=True)
+        except SystemExit as e:
+            print('0x%x: failed %s' % (a, str(e)[:100]))
+            continue
+        if out:
+            os.makedirs(out + '.d', exist_ok=True)
+            open(os.path.join(out + '.d', '0x%x.txt' % a), 'w').write('\n'.join(r.get('out', [])) + '\n')
+        line = '| 0x%x | %s | %s | %s | %s |' % (a, os.path.basename(u), r['verdict'], '; '.join(r['needed'])[:200] or '-',
+                                                 '; '.join(e['text'][:150] for e in r['edits'][:2]) or '-')
+        print(line, flush=True)
+        rows.append(line)
+    if out:
+        open(out, 'w').write('\n'.join(rows) + '\n')
+    return rows
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('unit', nargs='?')
+    ap.add_argument('--fn')
+    ap.add_argument('--variant', nargs=2, metavar=('SPEC', 'NAME'))
+    ap.add_argument('--try', dest='tryspec')
+    ap.add_argument('--calibrate', nargs='?', const=30, type=int)
+    ap.add_argument('--batch')
+    ap.add_argument('--out')
+    ap.add_argument('-v', action='store_true')
+    a = ap.parse_args()
+    if a.calibrate:
+        calibrate(a.calibrate)
+        return
+    if a.batch:
+        batch(a.batch, a.out)
+        return
+    if not a.fn:
+        ap.error('--fn required')
+    addr = int(a.fn, 16)
+    unit = a.unit or unit_of(addr)
+    res = analyse(unit, addr, variant=tuple(a.variant) if a.variant else None, verbose=a.v)
+    if a.tryspec:
+        try_variants(unit, addr, a.tryspec, res)
+
+
+if __name__ == '__main__':
+    main()
