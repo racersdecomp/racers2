@@ -45,8 +45,9 @@ extern const float g_unk0x5332e4 = 3.0f;
 // GLOBAL: LEGORACERS2 0x533338
 extern const float g_unk0x533338 = -1.0f / 30.0f;
 
+// At most 65 entries: this unit's start-up globals follow at 0x572f20 (1 / 0.25) and 0x572f24 (2 pi).
 // GLOBAL: LEGORACERS2 0x572e1c
-cCutscene* g_unk0x572e1c[100];
+cCutscene* g_unk0x572e1c[65];
 
 // GLOBAL: LEGORACERS2 0x572f80
 int g_unk0x572f80;
