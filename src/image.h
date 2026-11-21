@@ -43,6 +43,9 @@ struct sTgaMipInfo {
 	int m_flag11; // 0x10
 };
 
+// RGBA pixel, defined in tgargba.h (kept out of this widely included header: rule G10).
+struct sTgaRgba;
+
 // SIZE 0x14
 struct sTgaImage {
 	sTgaImage()
@@ -65,7 +68,7 @@ struct sTgaImage {
 	int FUN_004f54a0(const char* p_name, int p_unused);                 // load; 0 on failure
 	int FUN_004f5a10(const char* p_name);                                // save
 	unsigned int FUN_004f5c40(int p_x, int p_y);                         // raw pixel
-	unsigned char* FUN_004f5cc0(unsigned char* p_out, int p_x, int p_y); // RGBA (a by-value 4-byte class in the original), returns p_out
+	sTgaRgba FUN_004f5cc0(int p_x, int p_y);                             // RGBA
 
 	// Bytes of pixel data over all mip levels at p_bytes per pixel.
 	int FUN_inline_DataSize(int p_bytes)
