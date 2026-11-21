@@ -59,7 +59,7 @@ const float g_unk0x533be0 = 1.0f;
 // GLOBAL: LEGORACERS2 0x533bd0
 const float g_unk0x533bd0 = 10.0f;
 // GLOBAL: LEGORACERS2 0x533c9c
-extern const float g_unk0x533c9c = 1000000.0f;
+const float g_unk0x533c9c = 1000000.0f;
 
 extern char g_unk0x553888[]; // 0x80 bytes, empty name
 
