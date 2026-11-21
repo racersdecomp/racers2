@@ -444,8 +444,7 @@ void cBonusGame::VTable0x78()
 
 found:
 	m_unk0xe4->VTable0x34();
-	sVec3* pos = m_unk0xe0->VTable0x54();
-	sVec3 from = *pos;
+	sVec3 from = *m_unk0xe0->VTable0x54();
 	sVec3 to = m_unk0x88;
 	from.m_y = from.m_y + 2.0f;
 	to.m_y = to.m_y + 6.0f;
@@ -642,12 +641,8 @@ void cBonusGame::FUN_00497a90(sBonusHudSetup* p_setup)
 void cBonusGame::FUN_00497b10()
 {
 	cBonusConfig* config = (cBonusConfig*) &g_unk0x554480->m_positions;
-	float* p = (float*) config->FUN_0042dd40(0x41);
-	m_unk0x12c = p[0];
-	m_unk0x130 = p[1];
-	p = (float*) config->FUN_0042dd40(0x42);
-	m_unk0x134 = p[0];
-	m_unk0x138 = p[1];
+	*(sVec2*) &m_unk0x12c = *(sVec2*) config->FUN_0042dd40(0x41);
+	*(sVec2*) &m_unk0x134 = *(sVec2*) config->FUN_0042dd40(0x42);
 
 	sVec3 extent;
 	sUnk0x4faef0Owner* bounds;
