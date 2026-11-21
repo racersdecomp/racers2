@@ -484,13 +484,20 @@ void sD3DIndexBuffer::FUN_004e9f20()
 	}
 }
 
+// Locks the first p_count 16-bit indices of a Direct3D index buffer.
+static inline int FUN_inline_LockIndices(IDirect3DIndexBuffer8* p_buffer, int p_count, unsigned char** p_data)
+{
+	return p_buffer->Lock(0, p_count * 2, p_data, 0);
+}
+
 // FUNCTION: LEGORACERS2 0x4e9f40
 void sD3DIndexBuffer::FUN_004e9f40()
 {
 	unsigned char* data;
 
-	if (!m_buffer->Lock(0, m_count * 2, &data, 0)) {
-		MemCopy(data, m_data, m_count * 2);
+	if (!FUN_inline_LockIndices(m_buffer, m_count, &data)) {
+		const void* src = m_data;
+		MemCopy(data, src, m_count * 2);
 		m_buffer->Unlock();
 	}
 }

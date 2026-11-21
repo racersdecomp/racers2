@@ -102,28 +102,21 @@ int FUN_004b4a60(const char* p_switch); // is a command line switch present
 // FUNCTION: LEGORACERS2 0x4175d0
 void cCheatInput::FUN_004175d0()
 {
-	const sComboStep** last = &m_patterns[0].m_last;
-	const sComboStep** table = g_cheatSequences;
-	do {
-		if ((int) table >= (int) g_cheatSwitch) {
-			last[-1] = 0;
-			*last = 0;
+	// Both bounds strength-reduce to &g_cheatSequences[16], i.e. the address of g_cheatSwitch.
+	for (int i = 0; i < 16; i++) {
+		if (i >= (int) (sizeof(g_cheatSequences) / sizeof(g_cheatSequences[0]))) {
+			m_patterns[i].m_begin = 0;
+			m_patterns[i].m_last = 0;
 		}
 		else {
-			const sComboStep* step = *table;
-			last[-1] = step;
-			if (step->m_key >= 0) {
-				int key;
-				do {
-					key = step[1].m_key;
-					step++;
-				} while (key >= 0);
+			const sComboStep* step = g_cheatSequences[i];
+			m_patterns[i].m_begin = step;
+			while (step->m_key >= 0) {
+				step++;
 			}
-			*last = step;
+			m_patterns[i].m_last = step;
 		}
-		table++;
-		last += 2;
-	} while ((int) table < (int) g_cheatSwitch);
+	}
 	m_active = 0;
 }
 

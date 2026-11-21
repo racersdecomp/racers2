@@ -86,8 +86,16 @@ const float g_unk0x52f524 = 0.25f;
 // GLOBAL: LEGORACERS2 0x55e0e4
 const float g_unk0x55e0e4 = 1.0f / g_unk0x52f524;
 
+// The manager's description is built in a stack temporary and then copied (13 dwords) into the
+// global: a by-value helper returning a named local.
+static inline sObjectDescHeader FUN_inline_ManagerDesc(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+{
+	sObjectDescHeader desc(p_flags, p_name, p_parentName);
+	return desc;
+}
+
 // GLOBAL: LEGORACERS2 0x5542c0
-sObjectDescHeader g_unk0x5542c0 = sObjectDescHeader(2, sName24("Game Manager"), sName24(g_unk0x553888));
+sObjectDescHeader g_unk0x5542c0 = FUN_inline_ManagerDesc(2, sName24("Game Manager"), sName24(g_unk0x553888));
 
 // GLOBAL: LEGORACERS2 0x5542f4
 char g_unk0x5542f4[0x100];
@@ -1046,8 +1054,8 @@ void cGameManager::FUN_00409550()
 	int i = 3;
 
 	do {
-		cCamera* camera = *slot;
-		if (camera) {
+		if (*slot) {
+			cCamera* camera = *slot;
 			if (camera->m_unk0x34c) {
 				FUN_004af2f0(1)->VTable0x74(*slot);
 				camera->m_unk0x34c = 0;
