@@ -505,12 +505,13 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 	static sFxVec3 s_angles;
 	static sFxVec3Raw s_axis0;
 	static sFxVec3Raw s_axis1;
+	float uv[2];
 
 	if (p_mode == 0) {
-		char name[] = "PORTAL";
 		cUnk0x549dfcView* renderer = g_renderer;
 		cModel* model = renderer->m_unk0x4cc->m_unk0x08;
 		int groups = model->m_numGroups;
+		char name[] = "PORTAL";
 		for (int i = 0; i < groups; i++) {
 			sModelGroup* g = &model->m_groups[i];
 			sModelMesh* mesh = g->m_meshes;
@@ -558,7 +559,6 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 										float t[2];
 										t[0] = (((vb->VTable0x58()->m_x - min.m_x) * max.m_x - 0.5f) + g_unk0x570c40) * g_unk0x543640;
 										t[1] = (((vb->VTable0x58()->m_y - min.m_y) * max.m_y - 0.5f) + g_unk0x570c44) * g_unk0x543640;
-										float uv[2];
 										uv[0] = s_axis0.m_x * t[0] + t[1] * s_axis0.m_y + 0.5f;
 										uv[1] = s_axis1.m_x * t[0] + t[1] * s_axis1.m_y + 0.5f;
 										vb->VTable0x90(0, uv);
