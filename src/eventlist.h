@@ -18,7 +18,7 @@ class cEventList;
 #include "textparse.h" // FUN_0045de20
 
 // Reader state, shared by the functions of both units.
-extern char g_unk0x572f28[0x5c]; // current token 
+extern char g_unk0x572f28[0x40]; // current token 
 extern char* g_unk0x572f84; // script buffer
 extern char* g_unk0x572f88; // read cursor
 extern char* g_unk0x572f8c; // end of the buffer

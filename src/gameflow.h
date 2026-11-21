@@ -597,7 +597,7 @@ public:
 // g_unk0x554454: gmglobals.h.
 extern sFileName g_unk0x55dfe0; // the text file name (gamemgr.cpp)
 // 10 front end sound files (0x53ed54), then 0x2e car builder model files (0x53ed7c; 0x4270a0).
-extern const char* g_unk0x53ed54[0x38];
+extern const char* g_unk0x53ed54[10]; // followed in memory by g_unk0x53ed7c (gamemanager.h): the original indexes past 10
 extern char g_unk0x53e3c4[9][4];
 inline cGfSaveSystem* GfSave()
 {
