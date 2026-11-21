@@ -646,8 +646,7 @@ struct sCineHit {
 // FUNCTION: LEGORACERS2 0x45da90
 int sCineSlot::FUN_0045da90(const sVec3* p_pos)
 {
-	sVec3* p = m_entry.m_unk0x34->VTable0x14();
-	sVec3 end = *p;
+	sVec3 end = *m_entry.m_unk0x34->VTable0x14();
 	sCineHit hit;
 	cUnk0x535fa0* collision = g_unk0x679e34;
 	if (collision->VTable0x0c(const_cast<sVec3*>(p_pos), &end, reinterpret_cast<sUnk0x4f53e0*>(&hit)) != 0) {
