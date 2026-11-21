@@ -87,8 +87,13 @@ const int g_unk0x531f18[2] = {5, 0};
 // GLOBAL: LEGORACERS2 0x56f768
 sName24 g_unk0x56f768 = sName24("noname");
 
+// Divided at start-up from this unit's half (.data) / quarter (.rdata), so the inverse lives in .bss
+// (the gamestatics.h pattern, D15).
+// GLOBAL: LEGORACERS2 0x54355c
+float g_unk0x54355c = 0.5f;
+
 // GLOBAL: LEGORACERS2 0x56f734
-float g_unk0x56f734 = 1.0f / 0.5f;
+float g_unk0x56f734 = 1.0f / g_unk0x54355c;
 
 // GLOBAL: LEGORACERS2 0x56f73c
 float g_unk0x56f73c = 1.0f / g_unk0x0250;
