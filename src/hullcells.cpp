@@ -328,11 +328,11 @@ static inline void FUN_inline_InsertMany(sTriCell* p_cell, unsigned short* p_ite
 		if (count > 1) {
 			count--;
 			do {
-				p_items++;
-				node++;
 				p_cell->m_unk0x0c++;
-				node[-1].m_id = p_items[-1];
-				node[-1].m_next = (unsigned short) p_cell->m_unk0x0c;
+				node->m_id = *p_items;
+				node->m_next = (unsigned short) p_cell->m_unk0x0c;
+				node++;
+				p_items++;
 				count--;
 			} while (count != 0);
 		}
