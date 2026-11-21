@@ -337,7 +337,16 @@ def parse_items(mk_rel, norm):
             return flags[mm.group(1)]
         body = re.sub(r'\$\((\w+)\)', sub, body.replace('\n', ' '))
         args = norm.args(split_args(body)) if ok[0] and '/Fo' in body and ' -c ' in body else None
-        items.append(Item(mk_rel, obj, src, size, cl, args))
+        it = Item(mk_rel, obj, src, size, cl, args)
+        it.tc = None
+        if args:
+            for t in args:   # per-source compiler override: COMPILE_OPTIONS "/LR2_CL=<dir under tools/>" (notes/tooling.md)
+                if t.startswith('/LR2_CL='):
+                    it.tc = t[8:]
+            if it.tc:
+                it.args = [t for t in args if not t.startswith('/LR2_CL=')]
+                it.cl = re.sub(r'(?i)([\\/])tools[\\/][^\\/]+([\\/]VC98)', lambda m: m.group(1) + 'tools' + m.group(1) + it.tc + m.group(2), cl, count=1)
+        items.append(it)
     return items
 
 
@@ -419,13 +428,21 @@ def main():
         print('pbuild: LR2_SHARED not set (source tools/env.sh): object cache disabled', file=sys.stderr)
     clenv = os.environ.get('CL', '') + '|' + os.environ.get('_CL_', '')
 
-    def env():
+    def env(w=None):
         # nmake names its inline (@<<) files from the PID in %TEMP% and fails with U1054 when many run at
         # once in one directory: give every worker thread its own TEMP
         if not hasattr(local, 'env'):
             d = os.path.join(tmproot, str(threading.get_ident()))
             os.makedirs(d, exist_ok=True)
             local.env = dict(os.environ, TEMP=d, TMP=d)
+        tc = getattr(w, 'tc', None)
+        if tc:   # this source uses another toolchain: its own Bin dirs, Include and Lib
+            e = dict(local.env)
+            top = os.path.dirname(os.path.dirname(w.cl))   # .../tools/<tc>/VC98
+            e['PATH'] = os.pathsep.join([os.path.join(top, 'Bin'), os.path.join(os.path.dirname(top), 'VC', 'Common', 'MSDev98', 'Bin'), e.get('PATH', '')])
+            e['INCLUDE'] = os.path.join(top, 'Include')
+            e['LIB'] = os.path.join(top, 'Lib')
+            return e
         return local.env
 
     def emit(out, bad=False):
@@ -477,7 +494,7 @@ def main():
             return
         if cache.enabled:
             t0 = time.time()
-            p = subprocess.run([w.cl, '/nologo'] + preprocess_args(w.args), capture_output=True, env=env(), cwd=bdir)
+            p = subprocess.run([w.cl, '/nologo'] + preprocess_args(w.args), capture_output=True, env=env(w), cwd=bdir)
             with lock:
                 cache.stat['pp_secs'] += time.time() - t0
             if p.returncode == 0:
@@ -493,7 +510,7 @@ def main():
                     return hit(w, 'hit_pp', ct)
         t0 = time.time()
         for attempt in range(3):
-            p = subprocess.run([w.cl, '/nologo'] + w.args, capture_output=True, text=True, errors='replace', env=env(), cwd=bdir)
+            p = subprocess.run([w.cl, '/nologo'] + w.args, capture_output=True, text=True, errors='replace', env=env(w), cwd=bdir)
             out = p.stdout + p.stderr
             if p.returncode and any(c in out for c in ('U1054', 'C1033', 'C1041')) and attempt < 2:
                 time.sleep(1 + attempt)
