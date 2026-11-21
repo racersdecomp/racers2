@@ -21,6 +21,13 @@ cUnk0x47b230::cUnk0x47b230()
 	m_timer = 0;
 }
 
+// A random value in [-p_scale, p_scale] from a draw in [1, 2).
+static inline float FUN_inline_WindSym(float p_r, float p_scale)
+{
+	p_r = (p_r - 1.0f) * p_scale;
+	return (p_r + p_r) - p_scale;
+}
+
 // FUNCTION: LEGORACERS2 0x47b260
 void cUnk0x47b230::FUN_0047b260()
 {
@@ -33,13 +40,10 @@ void cUnk0x47b230::FUN_0047b260()
 		r.m_x = FUN_004b99b0()->m_float1.FUN_inline_Next();
 		r.m_y = FUN_004b99b0()->m_float1.FUN_inline_Next();
 		r.m_z = FUN_004b99b0()->m_float1.FUN_inline_Next();
-		float x = (r.m_x - 1.0f) * wide;
-		float y = (r.m_y - 1.0f) * range;
-		float z = (r.m_z - 1.0f) * wide;
 		sVec3 g;
-		g.m_x = (x + x) - wide;
-		g.m_y = (y + y) - range;
-		g.m_z = (z + z) - wide;
+		g.m_x = FUN_inline_WindSym(r.m_x, wide);
+		g.m_y = FUN_inline_WindSym(r.m_y, range);
+		g.m_z = FUN_inline_WindSym(r.m_z, wide);
 		m_gust = g;
 		m_timer = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * m_interval + 0.3f;
 	}

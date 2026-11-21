@@ -78,8 +78,8 @@ void cThrusterMobile::FUN_004a2f10()
 		flare.m_color.m_bytes.m_g = thruster[1];
 		flare.m_color.m_bytes.m_b = thruster[2];
 		flare.m_color.m_bytes.m_a = thruster[3];
-		flare.m_attach = this;
 		flare.m_texture = 0;
+		flare.m_attach = this;
 		flare.m_size = 1.25f;
 		sVec3 pos;
 		FUN_00452110(&pos, "THRUSTERPOS01");

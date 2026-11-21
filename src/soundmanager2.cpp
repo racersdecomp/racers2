@@ -235,13 +235,11 @@ void cSoundManager::VTable0x80(cObject* p_object, float p_a, float p_b)
 	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
 	if (listener != 0) {
 		float a = p_a;
-		if (!(a < 0.0f)) {
-			if (a > 1.0f) {
-				a = 1.0f;
-			}
-		}
-		else {
+		if (a < 0.0f) {
 			a = 0.0f;
+		}
+		else if (a > 1.0f) {
+			a = 1.0f;
 		}
 		listener->m_unk0x28 = a;
 		float b = p_b;

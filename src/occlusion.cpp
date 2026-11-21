@@ -760,14 +760,15 @@ int cUnk0x67bafc::FUN_004d40a0(sVec3* p_pos, float p_radius, unsigned char* p_ou
 			float top = pos.m_y + p_radius;
 			for (level = 0; level < m_numLevels; level++, cellX = cellX >> 1, cellZ = cellZ >> 1) {
 				sOcclusionCell* cell = (sOcclusionCell*) ((char*) m_grid[level] + ((cellZ << (m_log2Width - level)) + cellX) * 0x20);
+				sVec3& centre = cell->m_centre;
 				sVec3 min;
-				min.m_x = cell->m_centre.m_x - cell->m_half.m_x;
-				min.m_y = cell->m_centre.m_y - cell->m_half.m_y;
-				min.m_z = cell->m_centre.m_z - cell->m_half.m_z;
+				min.m_x = centre.m_x - cell->m_half.m_x;
+				min.m_y = centre.m_y - cell->m_half.m_y;
+				min.m_z = centre.m_z - cell->m_half.m_z;
 				sVec3 max;
-				max.m_x = cell->m_centre.m_x + cell->m_half.m_x;
-				max.m_y = cell->m_centre.m_y + cell->m_half.m_y;
-				max.m_z = cell->m_centre.m_z + cell->m_half.m_z;
+				max.m_x = centre.m_x + cell->m_half.m_x;
+				max.m_y = centre.m_y + cell->m_half.m_y;
+				max.m_z = centre.m_z + cell->m_half.m_z;
 				if (minX >= min.m_x && maxX <= max.m_x && minZ >= min.m_z && maxZ <= max.m_z && top >= min.m_y &&
 					max.m_y + m_unk0xcc >= top) {
 					unsigned char log2 = *((unsigned char*) m_rowsBase + 5 + level * 8);

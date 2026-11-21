@@ -585,8 +585,8 @@ void cPickupFxA::VTable0x00()
 				float c = (float) cos(angle);
 				float s = (float) sin(angle);
 				sVec3 normal = sVec3C(-c, 0.0f, s);
-				float x = c * -0.95f;
 				s *= 0.95f;
+				float x = c * -0.95f;
 				vertices->VTable0x78(&sVec3C(x, 0.15f, s));
 				FUN_inline_PickupNormal(vertices, &normal);
 				vertices->VTable0x90(0, (float*) &sPickupUv(0.0f, v));

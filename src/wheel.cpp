@@ -232,8 +232,8 @@ int cWheel::VTable0x20()
 	n.m_z = axis.m_z * force;
 	if (n.FUN_inline_Dot(m_unk0x240) <= 0.0f) {
 		n = sVec3Init(0, 0, 0);
-		compression = m_unk0x228;
 		force = 0.0f;
+		compression = m_unk0x228;
 	}
 
 	float friction = m_unk0x22c;
