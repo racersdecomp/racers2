@@ -224,10 +224,8 @@ void cHudModelSelect::VTable0x00()
 		max.m_x = 1.0f / max.m_x;
 		min.m_x = m_camera->m_x * invW;
 		min.m_y = m_camera->m_y * max.m_x;
-		max.m_y = m_camera->m_h * max.m_x;
-		float right = invW * m_camera->m_w;
-		right += min.m_x;
-		max.m_y += min.m_y;
+		sHudVec2 size(invW * m_camera->m_w, m_camera->m_h * max.m_x);
+		size += min;
 		if (min.m_x < HudMin().m_x) {
 			HudMin().m_x = min.m_x;
 		}
@@ -236,12 +234,12 @@ void cHudModelSelect::VTable0x00()
 			HudMin().m_y = min.m_y;
 		}
 
-		if (right > HudMax().m_x) {
-			HudMax().m_x = right;
+		if (size.m_x > HudMax().m_x) {
+			HudMax().m_x = size.m_x;
 		}
 
-		if (max.m_y > HudMax().m_y) {
-			HudMax().m_y = max.m_y;
+		if (size.m_y > HudMax().m_y) {
+			HudMax().m_y = size.m_y;
 		}
 	}
 }
