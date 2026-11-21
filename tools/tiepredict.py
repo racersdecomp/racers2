@@ -29,6 +29,13 @@ mod 4. --temps prints them in creation order: `t#id (temp #n, id&3): op(operands
 stores | other]`, operands as sym#id(name), t#id(#n), constants, [..+disp]; --plain prints the same id-free
 ("temp #n: ...") so two source variants can be diffed to see which construct added or removed a value. Every hash
 compare that involves a temp names the temp's expression.
+
+User symbols (cx10, notes/vc6_symbol_ids.md): --ids lists every user symbol record of the function in CREATION order
+(sites 0x1071db70 for parameters / locals / an expansion's this, FUN_10703ba0 for the pieces of an aggregate) with
+its id, kind, name, for a piece offset:size and type (int / flt / blk), and every free (FUN_10706247: a freed record
+keeps its id and the next allocation reuses it, so the symbols of inline expansions recycle ids). Compares are then
+annotated with the names: sym#12(target+0:flt4) vs sym#11(p_s). --quiet prints only the annotated compares.
+--cl "/DV=1" passes extra cl options (probe files with #if variants).
 """
 import argparse
 import glob
@@ -53,6 +60,10 @@ BIN =os.path.join(SHARED, 'tools', 'msvc600-sp5', 'VC98', 'Bin')
 CMP_FN = 0x1070f6ae      # operand rank comparator (ecx, edx = operand nodes)
 FN_START = 0x1071b95b    # per-function compile start, before any operand sort (ecx = function symbol; [ecx+0x18] = name)
 VN_INSERT = 0x10707e22   # value-numbering table insert on a miss (edx = op, key operands in the list at 0x10799620)
+SYM_MADE = 0x1071db7c    # symbol record just taken for an IL entity (esi = record, +0x1c = id; edi = entity, +0x18 = name)
+PIECE_MADE = 0x10703c88  # FUN_10703ba0: piece record of an aggregate (esi = record, +0x20 size, +0x24 offset; edi = whole)
+SYM_FREE = 0x10706247    # FUN_10706247: records of a symbol go back to the free list (ecx = first; chain at +0xc)
+IL_SITES = {0x1071567e: 'param(first)', 0x10715618: 'param', 0x10714d21: 'local'}
 TEMP_MADE = 0x10707ec6   # inside FUN_10707ebc right after the temp symbol record is taken (eax = record, +0x1c = id)
 WHERE = {0x107115dc: 'walk', 0x10711250: 'walk:operand-load', 0x10711676: 'stores', 0x10708c77: 'stores'}
 OPS = {0x16d: '+', 0x16e: '-', 0x16f: '*', 0x14c: 'load', 0x15b: 'store', 0x15d: 'value'}
@@ -176,6 +187,43 @@ def describe(n, base, bsym, sym, name):
     return 'expr(op %x)' % n[1], None
 
 
+LIVE = {}            # --ids: id -> current owner text (ids are recycled inside one function)
+TYPES = {3: 'int', 4: 'flt', 5: 'blk'}
+
+
+def ids_line(addr, ds, cur, show):
+    """--ids: one line per user symbol record taken or freed, in c2's order; keeps LIVE current."""
+    def nm(ws):
+        t = dstr(ws) if ws else ''
+        return t if t and all(32 < ord(c) < 127 for c in t) else '?'
+    if addr == SYM_FREE:
+        if ds and len(ds[0]) > 7 and ds[0][7] and (ds[0][1] & 0xff) not in (0, 3, 0x10):
+            ids = [d[7] for d in ds[:4] if len(d) > 7 and d[7]]
+            if show:
+                print('%-28s   free  %s' % (cur[:28], ' '.join('sym#%x(%s)' % (i, LIVE.get(i, '?')) for i in ids)))
+        return
+    if len(ds) < 4 or len(ds[0]) < 10:
+        return
+    rec = ds[0]
+    chain = [w for w in ds[3] if 0x10700000 <= w < 0x107b0000]
+    if addr == SYM_MADE:
+        ent = ds[1]
+        site = next((IL_SITES[w] for w in chain if w in IL_SITES), 'other %x' % (chain[1] if len(chain) > 1 else 0))
+        off = ent[3] - (1 << 32) if ent[3] & 0x80000000 else ent[3]
+        LIVE[rec[7]] = nm(ds[2]).lstrip('_')
+        if show:
+            print('%-28s sym#%-3x %-12s %-14s frame%+d size %d' % (cur[:28], rec[7], site, nm(ds[2]), off,
+                                                                 ent[4] if len(ent) > 4 else 0))
+    else:
+        ty = rec[4] & 0xffff
+        tn = TYPES.get(ty >> 12, '%x' % (ty >> 12))
+        when = 'read' if 0x1071bbe6 in chain else 'late %x' % (chain[1] if len(chain) > 1 else 0)
+        LIVE[rec[7]] = '%s+%d:%s%d' % (nm(ds[2]).lstrip('_'), rec[9], tn, rec[8])
+        if show:
+            print('%-28s sym#%-3x %-12s %s+%d:%d %s (piece of sym#%x) [%s]' % (
+                cur[:28], rec[7], 'field', nm(ds[2]), rec[9], rec[8], tn, ds[1][7], when))
+
+
 def flip_hint(a, b):
     """a, b = (form, kind, id) of two same-shape operands: which number decides."""
     if not a or not b:
@@ -199,6 +247,9 @@ def main():
                     help='also list the optimizer temps in creation order (value-numbering inserts, see below)')
     ap.add_argument('--plain', action='store_true',
                     help='with --temps: id-free lines ("temp #n: expr") to diff two source variants')
+    ap.add_argument('--quiet', action='store_true', help='with --ids: only annotate the compares, no creation list')
+    ap.add_argument('--cl', default='', help='extra cl options, e.g. "/DV=1" (probes)')
+    ap.add_argument('--ids', action='store_true', help='list every user symbol piece in creation order')
     a = ap.parse_args()
     if a.plain:
         a.temps = True
@@ -219,14 +270,18 @@ def main():
         '%x ecx+0:12 edx+0:12 [ecx+0x28]+0:8 [edx+0x28]+0:8 [[ecx+0x28]+0x14]+0:8 [[edx+0x28]+0x14]+0:8 '
         '[ecx+0x14]+0:8 [edx+0x14]+0:8 [[ecx+0x14]+0x18]+0:6 [[edx+0x14]+0x18]+0:6\n' % CMP_FN +   # <= 12 dumps
         '%x esp+0:3 abs+0x10799620:3%s\n' % (VN_INSERT, vn) +   # always: compares name their temps
-        '%x eax+0x1c:1 esp+0:24\n' % TEMP_MADE)
+        '%x eax+0x1c:1 esp+0:24\n' % TEMP_MADE +
+        ('%x esi+0:12 edi+0:16 [edi+0x18]+0:10 esp+0:40\n'
+         '%x esi+0:12 edi+0:12 [[edi+0]+0x18]+0:10 esp+0:40\n'
+         '%x ecx+0:12 [ecx+0xc]+0:12 [[ecx+0xc]+0xc]+0:12 [[[ecx+0xc]+0xc]+0xc]+0:12 esp+0:12\n'
+         % (SYM_MADE, PIECE_MADE, SYM_FREE) if a.ids else ''))
     log = os.path.join(tmp, 'log.txt')
     env = dict(os.environ)
     env['DBG_OUT'] = log
     vc = os.path.join(SHARED, 'tools', 'msvc600-sp5', 'VC98')
     env['INCLUDE'] = os.path.join(vc, 'Include')
     env['PATH'] = BIN + os.pathsep + env.get('PATH', '')
-    cmd = [dbg, bp, os.path.join(BIN, 'cl.exe'), '/nologo', '/c'] + flags() + \
+    cmd = [dbg, bp, os.path.join(BIN, 'cl.exe'), '/nologo', '/c'] + flags() + a.cl.split() + \
         ['/Fo' + os.path.join(tmp, 'u.obj'), '/FAs', '/Fa' + os.path.join(tmp, 'u.asm'), unit]
     r = subprocess.run(cmd, capture_output=True, text=True, env=env, cwd=tmp, timeout=900)
     if not os.path.exists(log):
@@ -246,11 +301,15 @@ def main():
         if addr == FN_START:
             cur = dstr(ds[0]) if ds else '?'
             temps = {}
+            LIVE.clear()
             continue
         if filt:
             name, cls = filt
             if name not in cur or (cls and cls not in cur):
                 continue
+        if addr in (SYM_MADE, PIECE_MADE, SYM_FREE):
+            ids_line(addr, ds, cur, a.ids and not a.quiet)
+            continue
         if addr == VN_INSERT:
             regs = dict(x.split('=') for x in head[3:] if '=' in x)
             pending = (int(regs.get('edx', '0'), 16), ds)
@@ -281,6 +340,8 @@ def main():
             continue
         da, ida = describe(na, ds[2], ds[4], ds[6], ds[8] if len(ds) > 8 else [])
         db, idb = describe(nb, ds[3], ds[5], ds[7], ds[9] if len(ds) > 9 else [])
+        if a.ids:
+            da, db = [re.sub(r'sym#([0-9a-f]+)(\([^)]*\))?', lambda m: 'sym#%s(%s)' % (m.group(1), LIVE.get(int(m.group(1), 16), '?')), t) for t in (da, db)]
         first = da if ka > kb else db if kb > ka else 'list order (tie: %s stays first)' % da
         x, y = sorted([(da, ka), (db, kb)])
         key = (cur, x, y)

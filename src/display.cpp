@@ -66,8 +66,8 @@ static __forceinline void MultiplyMatrices(float* p_dst, const float* p_a, const
 	}
 }
 
-// The one-over-255 factor of 0x4ae5c0.
-static const float s_oneOver255 = 1.0f / 255.0f;
+// The one-over-255 factor of 0x4ae5c0, shared with lightdata.cpp.
+extern const float g_unk0x53590c;
 
 // The thunk and the 2 pi initialiser at 0x4ab430 are compiler-generated (maths.h). 0x4ab440 /
 // 0x4ab450 / 0x4ab460 are the static initialiser and atexit registration of the display instance at
@@ -1569,9 +1569,9 @@ void cDisplay::VTable0x01c(sColour4 p_colour)
 		f[i] = 0.0f;
 	}
 
-	float b = (float) p_colour.m_b * s_oneOver255;
-	float g = (float) p_colour.m_g * s_oneOver255;
-	float r = (float) p_colour.m_r * s_oneOver255;
+	float b = (float) p_colour.m_b * g_unk0x53590c;
+	float g = (float) p_colour.m_g * g_unk0x53590c;
+	float r = (float) p_colour.m_r * g_unk0x53590c;
 	material->Specular.a = 1.0f;
 	material->Diffuse.a = 1.0f;
 	material->Ambient.a = 1.0f;

@@ -88,7 +88,8 @@ void cClouds::FUN_004a2f10()
 	for (int layer = 0; layer < 3; layer++) {
 		cRandom* layerRnd = FUN_004b99b0();
 		float spread = c_pi * 0.35f;
-		float angle = layerRnd->m_float1.FUN_0043bcb0() * spread + angle0;
+		float r = layerRnd->m_float1.FUN_0043bcb0();
+		float angle = r * spread + angle0;
 		float sine = (float) sin(angle);
 		float cosine = (float) cos(angle);
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {

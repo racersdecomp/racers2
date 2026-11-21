@@ -558,7 +558,6 @@ int cUnk0x505300::FUN_005066f0(cUnk0x505300* p_other)
 		int ia = k / 3;
 		c->m_unk0x4a &= 0xfffd;
 		sVec3* n = &c->m_unk0x0c;
-		int ib = k - ia * 3;
 		sVec3 pA;
 		sVec3 pB;
 
@@ -571,6 +570,7 @@ int cUnk0x505300::FUN_005066f0(cUnk0x505300* p_other)
 		float cx = ea->m_y * n->m_x - ea->m_x * n->m_y;
 		float cy = n->m_y * ea->m_z - ea->m_y * n->m_z;
 		float cz = ea->m_x * n->m_z - ea->m_z * n->m_x;
+		int ib = k - ia * 3;
 		sVec3* eb = &m_axis[ib];
 		float denom = cy * eb->m_x + (cx * eb->m_z + cz * eb->m_y);
 		if (FUN_inline_AbsBits(denom) < 1e-7f) {

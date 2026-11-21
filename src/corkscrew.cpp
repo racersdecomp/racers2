@@ -732,7 +732,7 @@ static inline void FUN_inline_CorkAddScaled(sVec3& p_out, const sVec3& p_v, floa
 	p_out.m_z = p_s * p_v.m_z + p_out.m_z;
 }
 
-static inline void FUN_inline_CorkScale(sVec3& p_out, const sVec3& p_v, float p_s)
+static inline void FUN_inline_CorkScale(float p_s, sVec3& p_out, const sVec3& p_v)
 {
 	p_out.m_x = p_s * p_v.m_x;
 	p_out.m_y = p_s * p_v.m_y;
@@ -758,7 +758,7 @@ int cCorkscrew::VTable0x24()
 			target -= m_pos;
 			target.FUN_004a4c80();
 
-			FUN_inline_CorkScale(m_unk0x20c, target, m_unk0x1e8);
+			FUN_inline_CorkScale(m_unk0x1e8, m_unk0x20c, target);
 
 			sVec3 trail = *((cMobileBody*) ((char*) m_unk0x208 + 0x58))->GetPos();
 			FUN_inline_CorkAddScaled(trail, *(sVec3*) ((char*) m_unk0x208 + 0x194), -hit.m_unk0x24);

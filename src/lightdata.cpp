@@ -68,7 +68,7 @@ void cLightData::FUN_004bed30(int p_enable)
 }
 
 // GLOBAL: LEGORACERS2 0x53590c
-const float g_unk0x53590c = 1.0f / 255.0f;
+extern const float g_unk0x53590c = 1.0f / 255.0f;
 
 // FUNCTION: LEGORACERS2 0x4bedb0
 void cSceneAmbient::FUN_004bedb0()
