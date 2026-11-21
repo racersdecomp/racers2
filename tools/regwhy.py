@@ -1,4 +1,4 @@
-"""regwhy.py 0xADDR [--src FILE] [--all] [--scratch]: explain a callee-saved register difference with the VC6 colour
+"""regwhy.py 0xADDR [--src FILE] [--all] [--scratch] | --batch RESIDUE.tsv [--out F]: explain a callee-saved register difference with the VC6 colour
 model (notes/vc6_register_allocation.md). STATIC ESTIMATOR, no instrumentation. Always ends with the reg3
 scratch-register report (eax/ecx/edx round-robin of the local pass: first differing pick, rotation vs isolated
 skip, rules R21/R22/R26); --scratch prints only that.
@@ -65,6 +65,11 @@ def our_listing(unit, name, text=None):
     for m in re.finditer(r"^(\S+)\s+PROC NEAR.*?$(.*?)^\1\s+ENDP", a, re.M | re.S):
         if re.search(r"\b\??%s@" % re.escape(name), m.group(1)) or m.group(1).lstrip("?_").startswith(name):
             return m.group(2)
+        if "@" in name:     # constructor / destructor: `Meth@Class` -> ??0Class@@ / ??1Class@@
+            meth, cls = name.split("@", 1)
+            if (meth == cls and m.group(1).startswith("??0%s@@" % cls)) or \
+               (meth == "~" + cls and m.group(1).startswith("??1%s@@" % cls)):
+                return m.group(2)
     raise SystemExit("function %s not in listing" % name)
 
 
@@ -190,6 +195,8 @@ def analyse(ins):
             else:
                 pr -= n * (2 ** depth[b])
         wb["prio"] = pr
+        wb["refblk"] = max(((2 * max(1, len(nref[b])) * (2 ** depth[b]), len(nref[b]), depth[b]) for b in wb["refs"]),
+                           default=(0, 0, 0))     # (weight of one reference, N_b, depth) of its busiest block
         wb["nrefs"] = sum(wb["refs"].values())
         wb["span"] = (b0, b1)
         wb["maxdepth"] = max(depth[b] for b in range(b0, b1 + 1))
@@ -240,24 +247,34 @@ def suggest(ow, uw):
             u["prio"] if u else ""))
     print("== hints")
     rank = {"esi": 0, "edi": 1, "ebx": 2, "ebp": 3}
+    res = []      # structured hints for --batch: dicts with kind swap | add | lower
     for o in of:
         # find the same value in ours by def text
         u = next((w for w in uf if key(w) == key(o)), None)
         if not u:
+            res.append(dict(kind="add", what=label(o), reg=o["reg"], src=None))
             print("   orig keeps %r in %s from the start; ours has no such early value in a callee-saved register "
                   "(in ours it is an immediate/memory operand or a later piece): ADD weight to it - a use in its busiest "
                   "block, or (constant) at least 5 call-crossing uses (sum of 2^depth)." % (label(o), o["reg"]))
             continue
         if u["reg"] != o["reg"]:
             d = "higher" if rank[o["reg"]] < rank[u["reg"]] else "lower"
+            occ = next((w for w in uf if w["reg"] == o["reg"]), None)   # ours: who holds the register o wants
+            res.append(dict(kind="swap", what=label(o), want=o["reg"], have=u["reg"], dir=d, src=u.get("src"),
+                            occ=label(occ) if occ else None, occ_src=occ.get("src") if occ else None,
+                            gap=(occ["prio"] - u["prio"]) if (occ and d == "higher") else
+                                ((u["prio"] - occ["prio"]) if occ else None),
+                            wref=u["refblk"], uprio=u["prio"], oprio=occ["prio"] if occ else None))
             print("   %r: orig %s, ours %s -> it needs %s priority than in ours relative to its neighbours; "
                   "equal-priority values go by FIRST DEFINITION order; one extra/removed reference in a block "
                   "with N values referenced at loop depth d moves it by 2*N*2^d." % (label(o), o["reg"], u["reg"], d))
     for u in uf:
         if not any(key(o) == key(u) for o in of):
+            res.append(dict(kind="lower", what=label(u), reg=u["reg"], src=u.get("src")))
             print("   ours keeps %r in %s, the original does not hold it in a callee-saved register at that point: "
                   "LOWER its weight (fewer uses / shorter range; a constant with < 5 call-crossing uses stays an "
                   "immediate)." % (label(u), u["reg"]))
+    return res
 
 
 SCR = ("eax", "ecx", "edx")
@@ -303,31 +320,252 @@ def scratch_report(oi, ui):
             pairs += list(zip(od[a0:a1], ud[b0:b1]))
     diff = [(o, u) for o, u in pairs if o[1] != u[1]]
     print("== scratch registers (local pass, R21/R22): %d paired definitions, %d differ" % (len(pairs), len(diff)))
+    res = dict(paired=len(pairs), ndiff=len(diff), nord=len(od), nurd=len(ud))
     if not diff:
-        return
+        # same definitions in a different ORDER (a scheduling difference) defeat the sequence pairing: pair the k-th
+        # occurrence of each register-free text instead and report picks that differ as order-coupled
+        seen_o, byt = {}, {}
+        for d in ud:
+            byt.setdefault(d[2], []).append(d)
+        alt = []
+        for d in od:
+            k = seen_o.get(d[2], 0)
+            seen_o[d[2]] = k + 1
+            if k < len(byt.get(d[2], [])):
+                alt.append((d, byt[d[2]][k]))
+        adiff = [(o, u) for o, u in alt if o[1] != u[1]]
+        if adiff and len(alt) >= len(od) - 2:
+            o, u = adiff[0]
+            print("   order-coupled: %d of %d picks differ when paired by text (scheduling order differs)" % (len(adiff), len(alt)))
+            res.update(kind="reorder", ndiff=len(adiff), paired=len(alt), first=(o[1], u[1], ui[u[0]]["text"], u[3], o[2]))
+            return res
+        res["kind"] = "none"
+        return res
     o, u = diff[0]
+    res.update(first=(o[1], u[1], ui[u[0]]["text"], u[3], o[2]))
     print("   first difference: orig %s / ours %s at `%s` (ours src line %s)" % (o[1], u[1], ui[u[0]]["text"], u[3]))
     fwd = sum(1 for o2, u2 in diff if NEXT[o2[1]] == u2[1])
     bwd = sum(1 for o2, u2 in diff if NEXT[u2[1]] == o2[1])
     after = pairs[pairs.index((o, u)):]
     same_after = sum(1 for o2, u2 in after if o2[1] == u2[1])
     if len(diff) >= 2 and (fwd == len(diff) or bwd == len(diff)):
+        res.update(kind="rotation", dir="ahead" if fwd == len(diff) else "behind", ndiffrot=len(diff))
         print("   all %d differing picks rotate %s: ours is one round-robin pick %s -> look for one scratch temp %s in "
               "OURS before that line (named temp, cached global, inline return value, reload), R21" % (
                   len(diff), "orig->ours eax->ecx->edx" if fwd == len(diff) else "orig->ours eax->edx->ecx",
                   "ahead" if fwd == len(diff) else "behind", "too many" if fwd == len(diff) else "missing"))
     elif len(diff) <= 2 and same_after > len(diff):
+        res.update(kind="isolated")
         print("   isolated pick (later picks agree): a precoloured skip or hint on one side - evaluation order around "
               "a thiscall (object before args, R22) or a pointer-chain root local (R26)")
     else:
+        res.update(kind="mixed", fwd=fwd, bwd=bwd)
         print("   mixed (%d forward, %d backward, %d other): several upstream differences or load-op splits (R24)" % (
             fwd, bwd, len(diff) - fwd - bwd))
+    return res
+
+
+def srctext(unit, ln):
+    """text of source line `ln` of src/<unit> ('' when it is not in that file)"""
+    try:
+        return open(os.path.join(ROOT, "src", unit), errors="replace").read().splitlines()[ln - 1].strip()[:70]
+    except Exception:
+        return ""
+
+
+def at(unit, ln):
+    return "line %s `%s`" % (ln, srctext(unit, ln)) if ln else "(no line)"
+
+
+def swap_hint(unit, h):
+    """one-line verdict for a callee-saved swap: which two values swap and what priority change flips them"""
+    wt, wn, wd = h["wref"]
+    gap = h["gap"]
+    who = "%s (%s)" % (h["what"], at(unit, h["src"]))
+    if h["occ"] is None:
+        return "%s wants %s, ours %s; ours has nothing in %s" % (who, h["want"], h["have"], h["want"])
+    t = "%s wants %s, ours %s, which holds `%s` (est. prio %s vs %s)" % (
+        who, h["want"], h["have"], h["occ"], h["uprio"], h["oprio"])
+    if wt <= 0:
+        return t + ": no reference weight estimate"
+    if gap is None or gap <= 0:
+        return t + (": estimate already favours it (gap %s): tie by FIRST-DEFINITION order or a split / "
+                    "rematerialisation the model cannot see" % gap)
+    k = -(-(gap + 1) // wt)
+    if h["dir"] == "higher":
+        return t + ": needs %d more reference(s) (each 2*%d*2^%d = %d) in its busiest block, or fewer in `%s`" % (
+            k, wn, wd, wt, h["occ"])
+    return t + ": needs %d fewer reference(s) (each 2*%d*2^%d = %d) or more weight on `%s`" % (
+        k, wn, wd, wt, h["occ"])
+
+
+def scratch_hint(unit, sr):
+    k = sr.get("kind")
+    if k == "reorder":
+        o, u, txt, ln, _ = sr["first"]
+        return "REORDER", ("%d of %d scratch picks differ, first orig %s / ours %s at `%s` (%s): the same definitions "
+                           "appear in a different ORDER, so the pick differs because the scheduler / statement order "
+                           "differs: fix the order first (tools/schedwhy.py)" % (
+                               sr["ndiff"], sr["paired"], o, u, txt, at(unit, ln)))
+    if k in (None, "none"):
+        return "none", ("no scratch-definition difference found (%d paired defs): the register choice is in a use / "
+                        "non-def instruction or the pairing failed" % sr.get("paired", 0))
+    o, u, txt, ln, _ = sr["first"]
+    base = "first pick orig %s / ours %s at `%s` (%s); %d of %d paired defs differ" % (
+        o, u, txt, at(unit, ln), sr["ndiff"], sr["paired"])
+    if k == "rotation":
+        return "ROTATION", base + (": ours has ONE EXTRA scratch temporary before it (named temp, cached global, "
+                                   "inline return value, reload; R21)" if sr["dir"] == "ahead" else
+                                   ": ours is MISSING one scratch temporary before it (R21)")
+    if k == "isolated":
+        return "ISOLATED-SKIP", base + (": one-off, later picks agree: evaluation order around a thiscall (R22) "
+                                        "or pointer-chain root (R26)")
+    return "MIXED", base + " (%d forward, %d backward): several upstream differences / load-op splits (R24)" % (
+        sr["fwd"], sr["bwd"])
+
+
+def analyse_fn(addr, text=None):
+    unit, name, line = find_function(addr)
+    oi, ui = parse_orig(addr), parse_ours(our_listing(unit, name, text))
+    ow, *_ = analyse(oi)
+    uw, *_ = analyse(ui)
+    import io
+    import contextlib
+    with contextlib.redirect_stdout(io.StringIO()):
+        hints = suggest(ow, uw)
+        sr = scratch_report(oi, ui)
+    return unit, name, hints, sr
+
+
+def verdict(addr, cls):
+    """-> (verdict keyword, one-line hint, concrete: bool, hints, scratch result)"""
+    unit, name, hints, sr = analyse_fn(addr)
+    swaps = [h for h in hints if h["kind"] == "swap"]
+    sk, st = scratch_hint(unit, sr)
+    if "scratch" not in cls or swaps:
+        if swaps:
+            sw = swaps[0]
+            more = "" if len(swaps) == 1 else " (+%d more swap(s))" % (len(swaps) - 1)
+            v = "SWAP" if (sw["occ"] is not None and sw["gap"] is not None and sw["gap"] > 0) else "SWAP-TIE"
+            return v, swap_hint(unit, sw) + more, bool(sw["src"]), hints, sr
+        adds = [h for h in hints if h["kind"] == "add"]
+        lows = [h for h in hints if h["kind"] == "lower"]
+        if adds or lows:
+            parts = ["orig holds `%s` in %s from the start, ours does not (ADD weight)" % (h["what"], h["reg"])
+                     for h in adds[:2]]
+            parts += ["ours holds `%s` (%s) in %s, orig does not (LOWER weight)" % (h["what"], at(unit, h["src"]), h["reg"])
+                      for h in lows[:2]]
+            return (("ADD-WEIGHT" if adds else "LOWER-WEIGHT"), "; ".join(parts) + " | scratch: " + sk,
+                    bool(lows and lows[0]["src"]), hints, sr)
+    concrete = sk in ("ROTATION", "ISOLATED-SKIP", "REORDER") and sr.get("first") is not None and bool(sr["first"][3])
+    return sk, st, concrete, hints, sr
+
+
+def regprio_line(unit, addr):
+    """c2's own colouring of OUR build (tools/regprio.py, measured, ~5 s): the callee-saved commits with priority,
+    references and block range, so a SWAP row shows how close the two neighbours really are. '' on failure."""
+    try:
+        import regprio
+        res = regprio.measure(os.path.join(ROOT, "src", unit), hex(addr))
+        out = []
+        for o in regprio.final_commits(res["out"]):
+            kind, key, txt, val, reg = o[:5]
+            if reg in CS:
+                t2 = re.sub(r"\s+", " ", txt)
+                m = re.search(r"pri= ?(-?\d+).*?refs= ?(\d+) blk (\d+\(d\d+\))\.\. ?(\d+\(d\d+\))", t2)
+                k = re.search(r"(const -?\d+|k\d#\d+)\s*(?:score|$)", t2) or re.search(r"(const -?\d+|k\d#\d+)", t2)
+                out.append("%s %s pri %s refs %s blk %s-%s" % (reg, k.group(1) if k else "?", m.group(1), m.group(2),
+                                                             m.group(3), m.group(4)) if m else "%s %s" % (reg, t2[:50]))
+        return "; ".join(out)
+    except BaseException as e:
+        return ""
+
+
+def firstdiff_line(addr):
+    """tools/firstdiff.py's first divergence as one line (fallback for rows where regwhy finds nothing): '' on failure"""
+    try:
+        t = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "firstdiff.py"), hex(addr)], capture_output=True,
+                           text=True, timeout=120).stdout
+        i = t.index("-- FIRST DIVERGENCE")
+        blk = [l.strip() for l in t[i:].split("\n\n")[0].splitlines()[1:]]
+        return "firstdiff: " + re.sub(r"\s+", " ", " ; ".join(l for l in blk if l))[:360]
+    except Exception:
+        return ""
+
+
+def batch(path, out=None):
+    import collections
+    import time
+    rows, hdr = [], None
+    want = ("scratch-register rotation", "callee-saved role swap", "callee/scratch role mix",
+            "reg-reg copy coalescing", "register choice (unspecified)")
+    for ln in open(path, encoding="utf-8", errors="replace"):
+        f = ln.rstrip("\n").split("\t")
+        if f and f[0] == "address":
+            hdr = f
+            continue
+        if hdr is None or len(f) < len(hdr) - 2:
+            continue
+        r = dict(zip(hdr, f))
+        if r.get("sole_class", "") in want:
+            rows.append(r)
+    t0 = time.time()
+    done = []
+    for r in rows:
+        addr = int(r["address"], 16)
+        try:
+            v, h, concrete, _, _ = verdict(addr, r["sole_class"])
+            if v == "none":
+                h += " | " + firstdiff_line(addr)
+            if v in ("SWAP", "SWAP-TIE", "ADD-WEIGHT", "LOWER-WEIGHT"):
+                rp = regprio_line(find_function(addr)[0], addr)
+                if rp:
+                    h += " | c2 colouring of ours: " + rp
+        except BaseException as e:      # keep the batch going (SystemExit from a failed compile too)
+            v, h, concrete = "FAILED", (str(e) if isinstance(e, SystemExit) else repr(e))[:300].replace("\n", " "), False
+        print("0x%x %s: %s" % (addr, r.get("name", ""), v))
+        sys.stdout.flush()
+        done.append((r, v, h, concrete))
+    if out is None:
+        out = os.path.join(SHARED, "notes", "reghints.md")
+    try:
+        head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=HERE).stdout.strip()
+    except Exception:
+        head = "?"
+    tally = collections.Counter(d[1] for d in done)
+    order = ["SWAP", "SWAP-TIE", "ROTATION", "ISOLATED-SKIP", "REORDER", "ADD-WEIGHT", "LOWER-WEIGHT", "MIXED", "none", "FAILED"]
+    done.sort(key=lambda d: (order.index(d[1]) if d[1] in order else 99, d[0]["address"]))
+    lines = ["# Register-choice hint table (tools/regwhy.py --batch)", "",
+             "Generated %s at %s from %s: %d functions, %.0f s. Regenerate: `python tools/regwhy.py --batch <residue.tsv>` "
+             "after a finished `tools/cmp.sh` of the tree the list describes (residue.tsv: tools/residue_tally.py output; "
+             "rows whose sole class is a register class)." % (
+                 time.strftime("%Y-%m-%d"), head, os.path.basename(path), len(done), time.time() - t0),
+             "", "Verdicts: " + ", ".join("%s %d" % kv for kv in tally.most_common()),
+             "Concrete source-line hint: %d of %d rows." % (sum(1 for d in done if d[3]), len(done)), "",
+             "Read: regwhy is a STATIC ESTIMATOR (listing-level webs, not the compiler's live ranges; "
+             "notes/vc6_register_allocation.md). SWAP = two callee-saved values swap, with the priority change the model "
+             "says flips them (each reference = 2*N*2^depth); SWAP-TIE = the estimate does not explain the swap "
+             "(first-definition tie or a split); ROTATION = scratch picks (eax/ecx/edx round-robin) shifted by one "
+             "extra/missing temporary before the first differing pick; ISOLATED-SKIP = a one-off pick difference; "
+             "REORDER = the same definitions in a different order (scheduling first); MIXED = several causes; none = no def-level difference found. Confirm every hint with a compile "
+             "(`python tools/rule.py R21 R22 R26`). Source lines are from our /FAs listing.", "",
+             "| address | function | score | verdict | hint |", "|---|---|---|---|---|"]
+    for r, v, h, c in done:
+        lines.append("| %s | %s | %s | %s | %s |" % (r["address"], r.get("name", "").replace("|", "/"), r.get("score", ""),
+                                                   v, re.sub(r"\s+", " ", h).replace("|", "/")[:700]))
+    open(out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+    print("# wrote %s (%d rows)" % (out, len(done)))
+    print("# tally: " + ", ".join("%s %d" % kv for kv in tally.most_common()))
+    print("# failed / nothing usable: " + ", ".join(
+        "0x%x" % int(d[0]["address"], 16) for d in done if d[1] in ("FAILED", "none")))
 
 
 def main(argv):
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
         return
+    if argv[0] == "--batch":
+        return batch(argv[1], argv[argv.index("--out") + 1] if "--out" in argv else None)
     addr = int(argv[0], 16)
     unit, name, line = find_function(addr)
     text = open(argv[argv.index("--src") + 1]).read() if "--src" in argv else None
