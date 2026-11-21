@@ -22,7 +22,8 @@ sTriCell g_unk0x6fdfd8;
 inline sTriCell::sTriCell()
 {
 	m_unk0x10 = 500;
-	m_pool = (unsigned int*) cMemManager::GetInstance()->Alloc(m_unk0x10 * 4, "New list of UINT16s.");
+	cMemManager* mm = cMemManager::GetInstance();
+	m_pool = (unsigned int*) mm->Alloc(m_unk0x10 * 4, "New list of UINT16s.");
 	m_end = (unsigned short*) ((char*) m_pool + 0x3fffc);
 	m_unk0x14 = 1;
 	m_unk0x0c = 0;

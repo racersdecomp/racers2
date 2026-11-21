@@ -87,7 +87,6 @@ inline float FUN_inline_WheelDot(const sVec3& p_a, const sVec3& p_b)
 cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
 	: cWheel((sWheelDesc*) p_desc), m_unk0x2ac(0), m_unk0x2b0(0.3f, 0.8f, 8.0f, 15.0f)
 {
-	new (m_link) cLegoWheelLink();
 }
 
 // FUNCTION: LEGORACERS2 0x44b350

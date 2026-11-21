@@ -9,10 +9,10 @@
 
 // Unit 0x4cc800 - 0x4cd7a0: cWheel (factory name "cWheel", g_wheelFactory at 0x67b690). A wheel of a
 // cCar: a cUnk0x5308d0 whose parent object (m_parent, +0x40) is the car. It is held to the ground
-// by a two-body constraint (the 0x68-byte cUnk0x531adc part at +0x18c, whose vtable is replaced by
+// by a two-body constraint (the 0x68-byte cUnk0x531adc second base at +0x18c, vtable
 // 0x536810) and applies the suspension / friction impulses itself.
 
-// Placement construction of the embedded constraint part (the runtime has no <new>).
+// Placement new (the runtime has no <new>); no longer used by the wheel (the constraint is a base).
 #if !defined(_NEW_) && !defined(_INC_NEW)
 inline void* operator new(size_t, void* p_where)
 {
@@ -20,13 +20,6 @@ inline void* operator new(size_t, void* p_where)
 }
 inline void operator delete(void*, void*) {}
 #endif
-
-// Class with only the vtable 0x536810 (slot 0 = 0x44ca40, a shared destructor): placement-new'd over
-// the cUnk0x531adc part to store that vtable.
-class cWheelLink {
-public:
-	virtual ~cWheelLink() {}
-};
 
 extern unsigned int g_unk0x549bb8; // frame counter
 
@@ -55,7 +48,8 @@ struct sWheelDesc : public sGeneralMobileDesc {
 // SIZE 0x294
 // VTABLE: LEGORACERS2 0x536864 cObject
 // VTABLE: LEGORACERS2 0x536814 cMobileBody
-class cWheel : public cUnk0x5308d0 {
+// VTABLE: LEGORACERS2 0x536810
+class cWheel : public cUnk0x5308d0, public cUnk0x531adc {
 public:
 	cWheel(sWheelDesc* p_desc); // 0x4cc820, out of line
 
@@ -78,10 +72,9 @@ public:
 	void FUN_004cd2d0(sQuat* p_out, int p_relative);
 	void FUN_004cd3e0(float p_compression, float p_torque);
 
-	// The constraint part at 0x18c (0x68 bytes: vtable, two ends, the impulse m_unk0x5c).
-	cUnk0x531adc* FUN_inline_Link() { return (cUnk0x531adc*) m_link; }
+	// The constraint part at 0x18c (the second base, 0x68 bytes: vtable, two ends, the impulse m_unk0x5c).
+	cUnk0x531adc* FUN_inline_Link() { return (cUnk0x531adc*) ((char*) this + 0x18c); } // no null check, as in the original
 
-	char m_link[0x68];          // 0x18c
 	cObject* m_unk0x1f4;        // 0x1f4 the object the wheel is attached to
 	float m_unk0x1f8;           // 0x1f8
 	float m_unk0x1fc;           // 0x1fc

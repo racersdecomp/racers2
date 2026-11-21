@@ -2132,7 +2132,6 @@ void cLegoCarBody::FUN_00445990(int p_a)
 	if (other == *(cMobileBody**) ((char*) this - 4)) {
 		other = contact->m_a;
 	}
-	float* c = (float*) contact;
 	float impact = -contact->m_unk0x30.FUN_inline_Dot(contact->m_normal);
 	*(float*) ((char*) this + 0x270) = impact + *(float*) ((char*) this + 0x270);
 	if (other->VTable0x00(0) != 0) {

@@ -11,18 +11,7 @@
 // time, by the list's constructor at 0x4e66c9 (not decompiled here), which stores the intermediate
 // vtable 0x5368e0 before this one. The name is a guess.
 
-// The intermediate class whose vtable 0x5368e0 (only the destructor, like 0x531adc) the list's
-// initialiser stores between the base's and cForceConstraint's. No name evidence. The flag at 0xbc
-// is this class's: its zero store comes before this vtable store (init-list members precede the
-// vptr store in VC6 constructors), so the 0xb0 block is placed here as well.
-// VTABLE: LEGORACERS2 0x5368e0
-class cUnk0x5368e0 : public cUnk0x531adc {
-public:
-	cUnk0x5368e0() : m_unk0xbc(0) {}
-
-	char m_unk0xb0[0x0c]; // 0xb0
-	int m_unk0xbc;        // 0xbc set to 1 by FUN_004fba30
-};
+// The intermediate class cUnk0x5368e0 (vtable 0x5368e0) is in constraint.h.
 
 // VTABLE: LEGORACERS2 0x536ca4
 // SIZE 0xcc
