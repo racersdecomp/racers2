@@ -815,21 +815,20 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 	int b;
 	int sx = m_tilesX / 16;
 	int sy = m_tilesY / 16;
-	sTerrainMeshSlot* slot = m_meshes;
+	sTerrainMeshSlot* q = m_meshes;
 	for (a = 0; a < 16; a++) {
-		int x0 = sx * a;
 		for (b = 0; b < 16; b++) {
-			int y0 = b * sy;
-			slot->m_rect[0] = x0;
-			slot->m_rect[1] = y0;
-			slot->m_rect[2] = sx + x0;
-			slot->m_rect[3] = y0 + sy;
-			slot++;
+			q->m_rect[0] = sx * a;
+			q->m_rect[1] = b * sy;
+			q->m_rect[2] = q->m_rect[0] + sx;
+			q->m_rect[3] = q->m_rect[1] + sy;
+			q++;
 		}
 	}
 
 	int cols = ((m_width / 16) / 8) + 1;
 	int rows = ((m_height / 16) / 8) + 1;
+	sTerrainMeshSlot* slot = m_meshes;
 	int indexCount = (cols * 2 + 1) * (rows - 1) - 1;
 	cIndexBufferView* ib = g_renderer->VTable0x100(1, indexCount);
 	short* indices = (short*) cMemManager::GetInstance()->FUN_004a40d0(indexCount * 2, "Temp Mip4Accel PrimBuffer");
@@ -918,12 +917,12 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 
 	int vertexCount = rows * cols;
 	int quadCount = indexCount - 2;
-	slot = m_meshes;
 	int n = 0x100;
 	do {
 		slot->m_mesh.m_unk0x02 = (short) vertexCount;
 		slot->m_mesh.m_unk0x00 = (short) quadCount;
-		slot->m_mesh.m_unk0x04 = (short) m_unk0x4a10;
+		int material = m_unk0x4a10;
+		slot->m_mesh.m_unk0x04 = material;
 		sModelMesh* mesh = &slot->m_mesh;
 		mesh->m_unk0x0c = g_renderer->VTable0x44(0xb, (unsigned short) mesh->m_unk0x02, 1, 0);
 		mesh->m_unk0x10 = ib;
