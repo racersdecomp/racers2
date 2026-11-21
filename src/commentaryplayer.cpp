@@ -3,6 +3,9 @@
 #include "soundmanager.h"
 #include "stubs.h"
 
+// LIBRARY: LEGORACERS2 0x51b1a2
+// _exit
+
 #include <stdlib.h>
 #include <string.h>
 

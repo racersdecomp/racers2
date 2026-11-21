@@ -11,6 +11,9 @@
 // LIBRARY: LEGORACERS2 0x52ded6
 // __strupr
 
+// LIBRARY: LEGORACERS2 0x5252f6
+// _D3DXLoadSurfaceFromSurface@32
+
 #include <d3dx8tex.h>
 #include <stdlib.h>
 #include <string.h>
@@ -797,34 +800,35 @@ void cDisplay::FUN_004d9ae0(int* p_width, int* p_height, int p_unused)
 	if (limit >= 0x400) {
 		limit = 0x400;
 	}
-	int a = *p_width;
-	if (a <= 4) {
-		a = 4;
+	int size = *p_width;
+	if (size <= 4) {
+		size = 4;
 	}
-	*p_width = a;
-	int b = *p_height;
-	if (b <= 4) {
-		b = 4;
+	*p_width = size;
+	size = *p_height;
+	if (size <= 4) {
+		size = 4;
 	}
-	*p_height = b;
-	a = *p_width;
-	if (a >= (int) limit) {
-		a = limit;
+	*p_height = size;
+	size = *p_width;
+	if (size >= (int) limit) {
+		size = limit;
 	}
-	a = FUN_004a5dc0(a);
-	*p_width = a;
-	b = *p_height;
-	if (b >= (int) limit) {
-		b = limit;
+	size = FUN_004a5dc0(size);
+	*p_width = size;
+	size = *p_height;
+	if (size >= (int) limit) {
+		size = limit;
 	}
-	b = FUN_004a5dc0(b);
-	*p_height = b;
+	size = FUN_004a5dc0(size);
+	*p_height = size;
+	int side = size;
 	if (m_curAdapter->m_caps.TextureCaps & D3DPTEXTURECAPS_SQUAREONLY) {
-		if (*p_width > b) {
-			b = *p_width;
+		if (*p_width > side) {
+			side = *p_width;
 		}
-		*p_width = b;
-		*p_height = b;
+		*p_height = side;
+		*p_width = side;
 	}
 }
 

@@ -220,8 +220,8 @@ void cSmokeParticles::FUN_00470630(sVec3* p_center)
 	float step = (c_smokePi + c_smokePi) * 0.015625f;
 	for (int i = 0x40; i != 0; i--) {
 		sVec3 pos = *p_center;
-		pos.m_x = sin(angle) * g_unk0x52f440 + pos.m_x;
-		pos.m_z = cos(angle) * g_unk0x52f440 + pos.m_z;
+		pos.m_x = (float) sin(angle) * 3.0f + pos.m_x;
+		pos.m_z = (float) cos(angle) * 3.0f + pos.m_z;
 		FUN_00470430(&pos, 0.0f, 0x7f7f7f7f);
 		angle = step + angle;
 	}
