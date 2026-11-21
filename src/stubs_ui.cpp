@@ -74,7 +74,7 @@ int g_unk0x5327d0[76] = {
 
 // ---- w/g38 (gameflow.cpp): tables read from the original exe ----
 // GLOBAL: LEGORACERS2 0x53ed54
-const char* g_unk0x53ed54[0x38] = {
+const char* g_unk0x53ed54[10] = {
 	"Game Data\\sounds\\front end\\Select.vag",
 	"Game Data\\sounds\\front end\\Cancel.vag",
 	"Game Data\\sounds\\front end\\Invalid.vag",
@@ -85,6 +85,12 @@ const char* g_unk0x53ed54[0x38] = {
 	"Game Data\\sounds\\front end\\Newbrick.vag",
 	"Game Data\\sounds\\front end\\Delete.vag",
 	"Game Data\\sounds\\front end\\Cycle.vag",
+};
+
+// The car file table: 46 entries (Sandy 7, Arctic 8, Adventure 8, Mars 8, CarCraze 14 and the bonus car); the
+// first eight are the default players' cars. A table of eight read past its end for the other cars.
+// GLOBAL: LEGORACERS2 0x53ed7c
+const char* g_unk0x53ed7c[46] = {
 	"Game Data\\Car Builder\\Sandy\\Police car.ccd",
 	"Game Data\\Car Builder\\Sandy\\Beach Buggy.ccd",
 	"Game Data\\Car Builder\\Sandy\\CG4x4.ccd",
@@ -130,7 +136,7 @@ const char* g_unk0x53ed54[0x38] = {
 	"Game Data\\Car Builder\\CarCraze\\Lightor.ccd",
 	"Game Data\\Car Builder\\CarCraze\\Snake.ccd",
 	"Game Data\\Car Builder\\CarCraze\\Warrior.ccd",
-	"Game Data\\Car Builder\\Sandy\\Bonus Car.ccd",
+	"Game Data\\Car Builder\\Sandy\\Bonus Car.ccd"
 };
 
 // GLOBAL: LEGORACERS2 0x53ee64
@@ -211,6 +217,10 @@ sGfCharacter g_unk0x543734[0x3e] = {
 	{ "green racer", 43, { -1, -1, 2 } },
 	{ g_unk0x553888, -1, { -1, -1, 2 } },
 };
+
+// The table is followed by g_unk0x53eecc in .data; cGameManager::FUN_0040a970 loops up to that address.
+// GLOBAL: LEGORACERS2 0x53ee68
+int g_unk0x53ee68[25] = {2, 3, 3, 3, 0, 2, 3, 3, 3, 2, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 3, 4, 3};
 
 // GLOBAL: LEGORACERS2 0x53eecc
 const char* g_unk0x53eecc = "Saved Games";

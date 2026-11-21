@@ -4,6 +4,17 @@
 #include "textbox.h"
 
 // The speaker table (0x543728) and the voice sets (0x5436e0).
+// The voice sets come first: the original ends this table at the speaker table (0x543728).
+// GLOBAL: LEGORACERS2 0x5436e0
+sTextBoxVoiceSet g_textBoxVoices[6] = {
+	{7, "JibberBerg", "Berg\\berg"},
+	{10, "JibberGenFemale", "Generic Females\\Genf3"},
+	{8, "JibberGenMale", "Generic Men\\Genmn1"},
+	{10, "JibberMartian", "Martians\\Alien"},
+	{10, "JibberWarrior", "Warrior\\War"},
+	{6, "JibberAngry", "Generic Men\\Angry"},
+};
+
 // GLOBAL: LEGORACERS2 0x543728
 sTextBoxSpeaker g_textBoxSpeakers[63] = {
 	{333, 81, 2, "sparky", -2},
@@ -69,14 +80,4 @@ sTextBoxSpeaker g_textBoxSpeakers[63] = {
 	{517, -1, 4, "green racer", 43},
 	{-1, -1, 2, "", -1},
 	{-1, -1, 2, "", -1},
-};
-
-// GLOBAL: LEGORACERS2 0x5436e0
-sTextBoxVoiceSet g_textBoxVoices[6] = {
-	{7, "JibberBerg", "Berg\\berg"},
-	{10, "JibberGenFemale", "Generic Females\\Genf3"},
-	{8, "JibberGenMale", "Generic Men\\Genmn1"},
-	{10, "JibberMartian", "Martians\\Alien"},
-	{10, "JibberWarrior", "Warrior\\War"},
-	{6, "JibberAngry", "Generic Men\\Angry"},
 };
