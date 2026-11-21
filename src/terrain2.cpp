@@ -649,7 +649,7 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 	sTerrainPoint* data = (sTerrainPoint*) mm->Alloc(cells * m_tileCount * 8, "Mip0 sHMapPoint Data");
 	m_unk0x4ae4 = data;
 	int total = 0;
-	for (t = 0; t < (unsigned int) m_tileCount; t++) {
+	for (t = 0; t < (unsigned int) m_tileCount; t++, tile++) {
 		int used[16];
 		memset(used, 0, sizeof(used));
 		int l;
@@ -721,8 +721,6 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 				dest++;
 			}
 		}
-
-		tile++;
 	}
 
 	char savePath[0x200];
