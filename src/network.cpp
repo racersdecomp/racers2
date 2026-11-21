@@ -39,12 +39,15 @@ HRESULT cNetwork::FUN_004f3010(void* p_context, DWORD p_type, void* p_message, i
 	int size = FUN_004f3080(p_type, p_flag);
 	sNetEvent event = {p_context, p_type, p_message, size, p_flag};
 
+	HRESULT result;
 	if (size > 0) {
 		m_queue.FUN_004f3f20(&event);
-		return 0;
+		result = 0;
+	} else {
+		result = FUN_004f3100(&event);
 	}
 
-	return FUN_004f3100(&event);
+	return result;
 }
 
 // Size of the message structure that must be queued rather than handled on the spot.
