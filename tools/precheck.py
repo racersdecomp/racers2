@@ -606,11 +606,19 @@ def save_head_cache(cur_json):
 		pass
 
 
+EFFECTIVE_CAP = 0.9999   # an effective match (same instructions, other order) is never counted as exact 100%
+
+
 def load_funcs(path):
+	"""{address: (name, matching)}. Exact 100% only: an entry reccmp flags `effective` (the `100%*` of the dashboard) is
+	capped below 1.0, so every regression check treats exact -> effective as a drop (lg1, 2026-11-21)."""
 	out = {}
 	for e in reccmp_noise.normalize(json.load(open(path))['data']):
 		if e.get('type') == 1 and not e.get('stub') and not e.get('library'):
-			out[int(e['address'], 16)] = (e.get('name'), e.get('matching', 0.0))
+			m = e.get('matching', 0.0)
+			if e.get('effective') and m >= 1.0:
+				m = EFFECTIVE_CAP
+			out[int(e['address'], 16)] = (e.get('name'), m)
 	return out
 
 
@@ -707,7 +715,7 @@ def check_e(base_sha, cur_json, scope=None, hdr_full=False):
 	for a in sorted(full_b - full_c):
 		now = cur.get(a)
 		missing += now is None
-		drops.append('0x%x %s: 100%% -> %s' % (a, base[a][0], 'not compared (removed / stub)' if now is None else '%.2f%%' % (now[1] * 100)))
+		drops.append('0x%x %s: 100%% -> %s' % (a, base[a][0], 'not compared (removed / stub)' if now is None else ('effective match only (100%*, no longer exact)' if now[1] == EFFECTIVE_CAP else '%.2f%%' % (now[1] * 100))))
 	if scope is not None:
 		# outside the quick scope only PRESENCE is checked (a drop in percent there needs a rebuilt unit to be real)
 		for a, (nm, m) in sorted(base.items()):
