@@ -265,9 +265,7 @@ int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
 							FUN_004fc1f0(&bodyA, &bodyB, (sUnk0x4fc050Contact*) c);
 							a->Body0x3c((int) c, (int) &bodyA);
 							b->Body0x3c((int) c, (int) &bodyB);
-							b->m_unk0xa8.m_x = bodyB.m_unk0x14.m_x + b->m_unk0xa8.m_x;
-							b->m_unk0xa8.m_y = bodyB.m_unk0x14.m_y + b->m_unk0xa8.m_y;
-							b->m_unk0xa8.m_z = bodyB.m_unk0x14.m_z + b->m_unk0xa8.m_z;
+							b->m_unk0xa8 += bodyB.m_unk0x14;
 							b->m_unk0xb4.m_x = bodyB.m_unk0x20.m_x + b->m_unk0xb4.m_x;
 							b->m_unk0xb4.m_y = bodyB.m_unk0x20.m_y + b->m_unk0xb4.m_y;
 							b->m_unk0xb4.m_z = bodyB.m_unk0x20.m_z + b->m_unk0xb4.m_z;

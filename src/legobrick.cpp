@@ -533,12 +533,6 @@ cLegoBrick::cLegoBrick(sGeneralMobileDesc* p_desc)
 	m_unk0x1bc = 0;
 }
 
-// FUNCTION: LEGORACERS2 0x43f8d0
-cUnk0x5308d0::cUnk0x5308d0(cTypeId p_type, sGeneralMobileDesc* p_desc)
-	: cGeneralMobile(p_type, p_desc), m_unk0x180(0), m_unk0x184(1), m_unk0x188(0)
-{
-}
-
 // FUNCTION: LEGORACERS2 0x43f910
 int cLegoBrick::VTable0x50()
 {
