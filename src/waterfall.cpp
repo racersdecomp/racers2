@@ -50,13 +50,13 @@ cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_scrollU = 0.0f;
 	m_scrollV = 0.0f;
 	FUN_inline_SetColor(&m_color, m_desc.m_color);
+	m_color.m_a = 0xff;
 	m_centre = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_radius = 0.0f;
 	m_numSplash = 0;
 	m_numDrops = 0;
 	m_numSpray = 0;
 	m_numPoints = 0;
-	m_color.m_a = 0xff;
 }
 
 // FUNCTION: LEGORACERS2 0x4ce500
