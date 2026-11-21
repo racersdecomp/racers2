@@ -189,8 +189,10 @@ int cMenuList::VTable0x10(int* p_out, sMenuInput* p_input)
 		if (sel != -1) {
 			*p_out = 3;
 		}
+		FUN_00417010();
+		return result;
 	}
-	else if (m_active != 0) {
+	if (m_active != 0) {
 		return result;
 	}
 	FUN_00417010();

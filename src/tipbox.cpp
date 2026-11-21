@@ -690,7 +690,7 @@ int cGfTipBox::FUN_00418fd0(int* p_style, int* p_extra)
 		*p_extra = menu->m_unk0x1dc;
 		return page;
 	}
-	*p_style = (page - 0x2a) ? -1 : 0;
+	*p_style = page != 0x2a ? -1 : 0;
 	*p_extra = menu->m_unk0x1dc;
 	return page;
 }

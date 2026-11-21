@@ -5,14 +5,18 @@
   python tools/wtclean.py --apply    # copy scratch text files, remove worktrees, prune
 
 KEPT: protected tags, dirty worktrees, branches/HEAD with commits not in `integration`.
-Before removal, small text files from build/scratch-*/ are copied to
-<main>/notes/scratch_keep/<tag>/. Branch refs are never deleted.
+Before removal, small text and SOURCE files from build/scratch-*/ (EXT below, < 1 MB) are copied to
+<main>/notes/scratch_keep/<tag>/; the dry run lists what would be lost: binaries (.exe/.dll) with no kept source of
+the same stem (tr1: cmp5's st.exe/drv.exe tracer was lost that way), and source files over the size limit.
+Branch refs are never deleted.
 """
 import os, subprocess, sys, shutil
 from concurrent.futures import ThreadPoolExecutor
 
 PROTECT = {"integrator", "verify", "eqrun", "wtc1", "kb1", "b107", "b108"}
-EXT = (".py", ".txt", ".md", ".csv", ".patch")
+EXT = (".py", ".txt", ".md", ".csv", ".patch", ".c", ".cpp", ".h", ".asm", ".bat", ".sh", ".ps1", ".json", ".tsv")
+SRC = (".c", ".cpp", ".asm", ".h")       # what a scratch .exe/.dll could have been built from
+BIN = (".exe", ".dll")
 MAXSZ = 1024 * 1024
 
 
@@ -63,26 +67,56 @@ def main():
     print("candidates %d  remove %d  kept %d" % (len(res), len(rem), len(kept)))
     if not apply:
         print("dry run; first removals:", ", ".join(os.path.basename(r[0]) for r in rem[:15]))
-        return
     keep_root = os.path.join(main_co, "notes", "scratch_keep")
+
+    def scan(path):
+        """(files to keep [(src, rel)], warnings) for one worktree's build/scratch-*/."""
+        keep, warn, bins, stems = [], [], [], set()
+        b = os.path.join(path, "build")
+        if not os.path.isdir(b):
+            return keep, warn
+        for d in os.listdir(b):
+            if not d.startswith("scratch-"):
+                continue
+            for root, _, files in os.walk(os.path.join(b, d)):
+                for f in files:
+                    fp = os.path.join(root, f)
+                    low = f.lower()
+                    stem = os.path.join(root, os.path.splitext(low)[0])
+                    try:
+                        sz = os.path.getsize(fp)
+                    except OSError as e:
+                        warn.append("cannot stat %s: %s" % (fp, e))
+                        continue
+                    if low.endswith(EXT):
+                        if sz < MAXSZ:
+                            keep.append((fp, os.path.relpath(fp, b)))
+                            if low.endswith(SRC):
+                                stems.add(stem)
+                        elif low.endswith(SRC):
+                            warn.append("source over %d KB NOT kept: %s" % (MAXSZ // 1024, fp))
+                    elif low.endswith(BIN):
+                        bins.append((fp, stem))
+        for fp, stem in bins:
+            if stem not in stems:
+                warn.append("binary without kept source (lost on removal): %s" % fp)
+        return keep, warn
+
+    for path, _, _ in rem:
+        for w in scan(path)[1]:
+            print("WARN   %-14s %s" % (os.path.basename(path), w))
+    if not apply:
+        return
     done = 0
     for path, _, _ in rem:
         tag = os.path.basename(path)
-        b = os.path.join(path, "build")
-        if os.path.isdir(b):
-            for d in os.listdir(b):
-                if not d.startswith("scratch-"):
-                    continue
-                for root, _, files in os.walk(os.path.join(b, d)):
-                    for f in files:
-                        fp = os.path.join(root, f)
-                        try:
-                            if f.lower().endswith(EXT) and os.path.getsize(fp) < MAXSZ:
-                                dst = os.path.join(keep_root, tag, os.path.relpath(fp, b))
-                                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                                shutil.copy2(fp, dst)
-                        except OSError:
-                            pass
+        for fp, rel in scan(path)[0]:
+            dst = os.path.join(keep_root, tag, rel)
+            try:
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copy2(fp, dst)
+            except OSError as e:
+                print("COPY FAILED %s: %s" % (fp, e))
         r = git(main_co, "worktree", "remove", "--force", "--force", path)
         if r.returncode != 0 and os.path.isdir(path):
             shutil.rmtree(path, ignore_errors=True)

@@ -529,14 +529,9 @@ void cFireWork::VTable0x0c(int p_a)
 		if (*slot && (*slot)->m_state != 0) {
 			sFireWorkNode* first = *slot;
 			FUN_inline_EffectView()->FUN_inline_SetSprite(first->m_tex.m_unk0x00, first->m_unk0x48, first->m_width, first->m_unk0x34);
-			if (i < 0x100) {
-				for (int n = 0x100 - i; n != 0; n--) {
-					sFireWorkNode* node = *slot;
-					if (node && node->m_state != 0) {
-						FUN_inline_EffectView()->VTable0x148((sUnk0x67a318Node*) node);
-					}
-
-					slot++;
+			for (; i < 0x100; i++, slot++) {
+				if (*slot && (*slot)->m_state != 0) {
+					FUN_inline_EffectView()->VTable0x148((sUnk0x67a318Node*) *slot);
 				}
 			}
 			break;
