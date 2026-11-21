@@ -15,7 +15,7 @@ static const float c_cinePi = 3.1415927f;
 // maths.h. Not annotated. The jmp thunk + initialiser pairs that follow (0x45c4b0 ... 0x45c820)
 // initialise the globals below, in order.
 
-extern const float g_unk0x543638;
+extern float g_unk0x543638;
 extern void* g_unk0x5435c4; // stubs_game.cpp
 
 // GLOBAL: LEGORACERS2 0x5324c4

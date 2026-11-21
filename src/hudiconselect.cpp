@@ -13,7 +13,7 @@ inline void cHudSprite::FUN_0044f6e0(int p_a) { ((cMiniFig*) this)->FUN_0044f6e0
 // g_twoPi (0x56ba80), from maths.h. Not annotated. The thunks at 0x42c0c0 - 0x42c3e0 and the
 // initialisers behind them build the globals below, in this order.
 
-extern const float g_unk0x53fa10; // 0.5, stubs.cpp
+extern float g_unk0x53fa10; // 0.5, stubs.cpp
 
 // GLOBAL: LEGORACERS2 0x56ba88
 sName24 g_unk0x56ba88 = sName24("noname");

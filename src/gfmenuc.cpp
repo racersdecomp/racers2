@@ -51,18 +51,8 @@ const float c_unk0x52fa48 = 0.3f;
 const float c_unk0x52fa4c = 1.1f;
 // GLOBAL: LEGORACERS2 0x52fa50
 const float c_unk0x52fa50 = 0.554f;
-// GLOBAL: LEGORACERS2 0x52fa54
-const float c_unk0x52fa54 = 0.703f;
-// GLOBAL: LEGORACERS2 0x52fa58
-const float c_unk0x52fa58 = 0.684f;
-// GLOBAL: LEGORACERS2 0x52fa5c
-const float c_unk0x52fa5c = 0.167f;
-// GLOBAL: LEGORACERS2 0x52fa64
-const float c_unk0x52fa64 = 0.766f;
-// GLOBAL: LEGORACERS2 0x52fa68
-const float c_unk0x52fa68 = 0.6428f;
-// GLOBAL: LEGORACERS2 0x52fa6c
-const float c_unk0x52fa6c = -0.6428f;
+// 0x52fa54 - 0x52fa6c: pooled literals of the initialisers below (each function's in reverse first use,
+// rule D14; not variables: a named const operand is loaded first, the original loads c_unk0x52fa30 first).
 
 // Layout of the ring on the screen (screen fractions). The names are guesses.
 // 0x4120e0 / 0x4120f0: the centre of the ring.
@@ -71,11 +61,11 @@ sVec2 g_unk0x55e610(0.425f, c_unk0x52fa50 + c_unk0x52fa34);
 
 // 0x412110 / 0x412120: size of the centre icon.
 // GLOBAL: LEGORACERS2 0x55e618
-sVec2 g_unk0x55e618(c_unk0x52fa30 * c_unk0x52fa58, c_unk0x52fa54 * c_unk0x52fa30);
+sVec2 g_unk0x55e618(c_unk0x52fa30 * 0.684f, c_unk0x52fa30 * 0.703f);
 
 // 0x412150 / 0x412160: size of an icon.
 // GLOBAL: LEGORACERS2 0x55e648
-sVec2 g_unk0x55e648(c_unk0x52fa30 * 0.125f, c_unk0x52fa5c * c_unk0x52fa30);
+sVec2 g_unk0x55e648(c_unk0x52fa30 * 0.125f, c_unk0x52fa30 * 0.167f);
 
 // 0x412190 / 0x4121a0: offset of the ring.
 // GLOBAL: LEGORACERS2 0x55e630
@@ -83,11 +73,11 @@ sVec2 g_unk0x55e630(0.0205f, -0.0169f);
 
 // 0x4121c0 / 0x4121d0: x axis of the ring.
 // GLOBAL: LEGORACERS2 0x55e628
-sVec2 g_unk0x55e628(c_unk0x52fa30 * c_unk0x52fa68, c_unk0x52fa64 * c_unk0x52fa30);
+sVec2 g_unk0x55e628(c_unk0x52fa30 * 0.6428f, c_unk0x52fa30 * 0.766f);
 
 // 0x4121c0 / 0x412210: y axis of the ring.
 // GLOBAL: LEGORACERS2 0x55e640
-sVec2 g_unk0x55e640(c_unk0x52fa30 * c_unk0x52fa64, c_unk0x52fa6c * c_unk0x52fa30);
+sVec2 g_unk0x55e640(c_unk0x52fa30 * 0.766f, c_unk0x52fa30 * -0.6428f);
 
 // 0x412240 / 0x412250: angle of the first icon.
 // GLOBAL: LEGORACERS2 0x55e63c

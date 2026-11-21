@@ -31,7 +31,7 @@
 
 // autostub: ?g_unk0x553888@@3PADA
 // GLOBAL: LEGORACERS2 0x553888
-char g_unk0x553888[0x80];
+char g_unk0x553888[4];
 
 // autostub: ?g_unk0x561b60@@3UsGfSaveBuf@@A
 // w/g38: .bss of the game flow unit (save buffer, checksums) and other units' globals it reads.

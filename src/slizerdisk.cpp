@@ -86,8 +86,15 @@ float g_unk0x576218 = 1.0f / g_unk0x533bb0;
 // GLOBAL: LEGORACERS2 0x576360
 sVec3C g_unk0x576360(0.0f, 1.5f, 0.0f);
 
+// An ARGB colour packed from its channels (the original stores it at start-up, 0x48b780, so it lives in
+// .bss: built by a function call rather than a constant, D15).
+inline unsigned int FUN_inline_PackArgb(unsigned int p_a, unsigned int p_r, unsigned int p_g, unsigned int p_b)
+{
+	return (p_a << 24) | (p_r << 16) | (p_g << 8) | p_b;
+}
+
 // GLOBAL: LEGORACERS2 0x576220
-unsigned int g_unk0x576220 = 0xfff0e020;
+unsigned int g_unk0x576220 = FUN_inline_PackArgb(0xff, 0xf0, 0xe0, 0x20);
 
 // GLOBAL: LEGORACERS2 0x576358
 float g_unk0x576358 = g_unk0x533bd4 - g_unk0x533bd8;

@@ -76,14 +76,9 @@ void cUniqueBricks::FUN_004a2fe0()
 int cUniqueBricks::FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip)
 {
 	if (**p_cursor == '#') {
-		char* c;
-		do {
-			c = *p_cursor;
-			if (c >= p_end) {
-				break;
-			}
-			*p_cursor = ++c;
-		} while (*c != '\n');
+		while (**p_cursor != '\n' && *p_cursor < p_end) {
+			(*p_cursor)++;
+		}
 
 		(*p_cursor)++;
 		p_out->m_name.m_name[0] = 0;

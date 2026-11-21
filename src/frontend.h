@@ -223,7 +223,7 @@ extern sFeColour g_unk0x561714; // selected item colour (menuitems.cpp g_menuSel
 extern sFeColour g_unk0x561238;
 
 extern int g_unk0x53ee64[25];
-extern float g_unk0x5302ac;
+extern const float g_unk0x5302ac;
 
 // SIZE 0x2b4
 // VTABLE: LEGORACERS2 0x5302fc

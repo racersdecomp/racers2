@@ -402,7 +402,12 @@ int cCamera::FUN_004bab60(cMobileBody* p_target)
 	float height;
 	VTable0x68(&back, &height);
 
-	sVec3C pos = FUN_inline_Mul(dir, back);
+	// Written per component like the lines below (the Mul helper's three no-code float entries moved the
+	// 81-entry scheduling window cut, Q25).
+	sVec3 pos;
+	pos.m_x = dir.m_x * back;
+	pos.m_y = dir.m_y * back;
+	pos.m_z = dir.m_z * back;
 	pos.m_x += up.m_x * height;
 	pos.m_y += up.m_y * height;
 	pos.m_z += up.m_z * height;

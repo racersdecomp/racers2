@@ -14,11 +14,21 @@
 // GLOBAL: LEGORACERS2 0x571c70
 sName24 g_unk0x571c70 = sName24("noname");
 
+// Divided at start-up from this unit's half (.data) / quarter (.rdata), so the inverse lives in .bss
+// (the gamestatics.h pattern, D15).
+// GLOBAL: LEGORACERS2 0x5473a4
+float g_unk0x5473a4 = 0.5f;
+
 // GLOBAL: LEGORACERS2 0x571c60
-float g_unk0x571c60 = 1.0f / 0.5f;
+float g_unk0x571c60 = 1.0f / g_unk0x5473a4;
+
+// Divided at start-up from this unit's half (.data) / quarter (.rdata), so the inverse lives in .bss
+// (the gamestatics.h pattern, D15).
+// GLOBAL: LEGORACERS2 0x532c3c
+extern const float g_unk0x532c3c = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x571c64
-float g_unk0x571c64 = 1.0f / 0.25f;
+float g_unk0x571c64 = 1.0f / g_unk0x532c3c;
 
 // FUNCTION: LEGORACERS2 0x46fb50
 void cUnk0x684::FUN_0046fb50(float p_time)

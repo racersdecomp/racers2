@@ -840,15 +840,15 @@ int cDisplay::FUN_004d9970(cTexture* p_texture, unsigned int p_width, unsigned i
 	if (p_width < 4 || p_height < 4) {
 		return 0;
 	}
-	unsigned int levels = m_curAdapter->m_caps.TextureCaps;
+	unsigned int levels;
 	if (p_flag2 == 0) {
-		if (!(levels & D3DPTEXTURECAPS_MIPMAP)) {
+		if (!(m_curAdapter->m_caps.TextureCaps & D3DPTEXTURECAPS_MIPMAP)) {
 			levels = 1;
 			goto chosen;
 		}
 	}
 	else {
-		if (!(levels & D3DPTEXTURECAPS_MIPCUBEMAP)) {
+		if (!(m_curAdapter->m_caps.TextureCaps & D3DPTEXTURECAPS_MIPCUBEMAP)) {
 			levels = 1;
 			goto chosen;
 		}
@@ -1922,6 +1922,7 @@ void cDisplay::FUN_004dbbe0()
 			}
 		}
 		else {
+			source = &m_textures[m_unk0x4f8];
 			for (level = 0; level < (texture->m_unk0x90 >> 9); level++) {
 				((IDirect3DTexture8*) source->m_d3dTextures[0])->GetSurfaceLevel(start + level, &src);
 				((IDirect3DTexture8*) texture->m_d3dTextures[0])->GetSurfaceLevel(level, &dst);
