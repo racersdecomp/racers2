@@ -1791,7 +1791,8 @@ void cHud::FUN_00431f10(float p_time)
 				part.m_x = f * size.m_x;
 				m_sprites[3 + i]->FUN_004b2f30(&part);
 				sHudTexRect rect = *g_unk0x554488->FUN_inline_Entry(22 + i);
-				rect.m_uv[1].m_x = rect.m_uv[0].m_x + (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * f;
+				rect.m_uv[1].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * f;
+				rect.m_uv[1].m_x += rect.m_uv[0].m_x;
 				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_mat.m_texture = rect;
 				sVec2 rest = pos;
 				rest.m_x = f * size.m_x + pos.m_x;

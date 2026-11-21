@@ -459,8 +459,11 @@ void cMenuVolume::VTable0x00()
 	pos = *(sPoint2*) &text->m_desc.m_x;
 	sPoint2 max;
 	max = pos;
-	max.m_x += text->m_width;
-	max.m_y += text->FUN_004b3ec0();
+	sPoint2 size;
+	size.m_x = text->m_width;
+	max.m_x += size.m_x;
+	size.m_y = text->FUN_004b3ec0();
+	max.m_y += size.m_y;
 	if (pos.m_x < m_boundsMin.m_x) {
 		m_boundsMin.m_x = pos.m_x;
 	}
@@ -911,10 +914,14 @@ int cMenuToggle::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	int dir = FUN_00419940(p_input, 1);
 	if (dir) {
 		unsigned int old = m_state;
-		int state = m_wrap != 0 ? (old != 1) : (dir == -1);
-		m_state = state;
-		if (state != old) {
-			m_text->FUN_004b3b10(state == 0, 1, 0);
+		if (m_wrap != 0) {
+			m_state = old != 1;
+		}
+		else {
+			m_state = dir == -1;
+		}
+		if (m_state != old) {
+			m_text->FUN_004b3b10(m_state == 0, 1, 0);
 			*p_changed = 3;
 		}
 	}
@@ -1225,9 +1232,11 @@ void cMenuChoice2::VTable0x00()
 		if (t->m_text[0] != 0) {
 			sPoint2 min = *(sPoint2*) &t->m_desc.m_x;
 			sPoint2 max = min;
-			float width = t->m_width;
-			max.m_x += width;
-			max.m_y += t->FUN_004b3ec0();
+			sPoint2 size;
+			size.m_x = t->m_width;
+			max.m_x += size.m_x;
+			size.m_y = t->FUN_004b3ec0();
+			max.m_y += size.m_y;
 			if (min.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = min.m_x;
 			}
@@ -1361,9 +1370,11 @@ void cMenuNumber::VTable0x00()
 	cOverlayText* t = m_text;
 	sPoint2 min = *(sPoint2*) &t->m_desc.m_x;
 	sPoint2 max = min;
-	float width = t->m_width;
-	max.m_x += width;
-	max.m_y += t->FUN_004b3ec0();
+	sPoint2 size;
+	size.m_x = t->m_width;
+	max.m_x += size.m_x;
+	size.m_y = t->FUN_004b3ec0();
+	max.m_y += size.m_y;
 	if (min.m_x < m_boundsMin.m_x) {
 		m_boundsMin.m_x = min.m_x;
 	}

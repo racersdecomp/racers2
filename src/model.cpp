@@ -426,8 +426,8 @@ void cModel::FUN_004a7d00(cUnk0x4fa8f0* p_data, unsigned int p_size)
 		FUN_004b9890(&m_unk0x40);
 	}
 
-	m_unk0x44 = p_size;
 	m_unk0x40 = p_data;
+	m_unk0x44 = p_size;
 }
 
 inline int FUN_inline_ReadChunkHeader(cFile* p_file, int* p_tag, unsigned int* p_size)
@@ -1205,12 +1205,11 @@ void cModel::FUN_004a95b0(int p_old, int p_new)
 void cModel::FUN_004a9630(int p_a, int p_b, int p_c)
 {
 	if (p_a) {
-		int flag = p_c;
 		if (!g_renderer->VTable0x190()) {
-			flag = 0;
+			p_c = 0;
 		}
-		FUN_004c5bb0(flag, p_b);
-		if (flag == 1) {
+		FUN_004c5bb0(p_c, p_b);
+		if (p_c == 1) {
 			m_unk0x04 = 1;
 		}
 	}

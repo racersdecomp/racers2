@@ -662,8 +662,9 @@ void cOverlayText::FUN_004b3d40(const sVec2* p_pos, int p_align)
 // FUNCTION: LEGORACERS2 0x4b3dc0
 void cOverlayText::FUN_004b3dc0(const sVec2* p_delta)
 {
-	m_desc.m_x += p_delta->m_x;
-	m_desc.m_y += p_delta->m_y;
+	// match-only: the position is one sVec2 in the original (operator+=); here it is two floats
+	sVec2* pos = (sVec2*) &m_desc.m_x;
+	*pos += *p_delta;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3df0
