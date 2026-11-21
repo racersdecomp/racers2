@@ -176,8 +176,8 @@ void cObjectList::FUN_004aa7b0(float p_dt)
 	cObject** list = g_physicalList;
 	unsigned int count = g_physicalCount;
 
-	for (unsigned int i = 0; i < count; i++) {
-		cObject* object = list[i];
+	for (unsigned int i = 0; i < count; i++, list++) {
+		cObject* object = *list;
 		cUnk0x54View* phys = (cUnk0x54View*) object->m_unk0x54;
 
 		if (phys && !(((object->m_flags >> 1) & 8) | (object->m_flags & 8))) {

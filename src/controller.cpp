@@ -5,6 +5,7 @@
 #include "inputstate.h"
 #include "maths.h"
 #include "memmanager.h"
+#include "secondaryfxmanager.h"
 #include "timer.h"
 
 #include <stddef.h>
@@ -72,7 +73,7 @@ int cUnk0x54a330::FUN_004b7c70(int p_keep)
 			m_records[i]->m_record = 1;
 		}
 
-		m_records[i]->FUN_00479030();
+		((cSecondaryFXManager*) m_records[i])->cSecondaryFXManager::FUN_004aa790();
 		m_records[i]->m_valid = 1;
 	}
 

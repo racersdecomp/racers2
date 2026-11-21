@@ -47,10 +47,6 @@ static __forceinline int& GmPlayerInt(int p_index, int p_offset)
 	return *(int*) ((char*) g_unk0x53e3c0 + p_index * 0x344 + p_offset);
 }
 
-// The language file extensions (0x53e3c4).
-// GLOBAL: LEGORACERS2 0x53e3c4
-char g_unk0x53e3c4[9][4] = {"dan", "dut", "bri", "ame", "fre", "ger", "ita", "spa", "swe"};
-
 
 // GLOBAL: LEGORACERS2 0x52f51c
 const float g_unk0x52f51c = 0.8f;
@@ -76,6 +72,10 @@ sGameSettings* g_unk0x53e3bc = (sGameSettings*) ((char*) &g_unk0x5543f8 + 0x130)
 
 // GLOBAL: LEGORACERS2 0x53e3c0
 sGameState* g_unk0x53e3c0 = (sGameState*) ((char*) &g_unk0x5543f8 + 0x80ec);
+
+// The language file extensions (0x53e3c4).
+// GLOBAL: LEGORACERS2 0x53e3c4
+char g_unk0x53e3c4[9][4] = {"dan", "dut", "bri", "ame", "fre", "ger", "ita", "spa", "swe"};
 
 // GLOBAL: LEGORACERS2 0x55dfdc
 float g_unk0x55dfdc = 1.0f / g_unk0x53e3b8;
