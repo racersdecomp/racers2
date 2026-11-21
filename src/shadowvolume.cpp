@@ -777,15 +777,12 @@ void cUnk0x38::FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b)
 		corner++;
 	}
 
-	float halfX = (max.m_x - min.m_x) * 0.5f;
-	float halfZ = (max.m_z - min.m_z) * 0.5f;
-	sVec3 centre;
-	centre.m_x = halfX + min.m_x;
-	centre.m_y = 0;
-	centre.m_z = halfZ + min.m_z;
-	*(sVec3*) &m_unk0x1c = centre;
-	m_unk0x14 = halfX * p_a;
-	m_unk0x18 = halfZ * p_b;
+	// Width and length hold the half extents until they are scaled (PS2 store order).
+	m_unk0x14 = (max.m_x - min.m_x) * 0.5f;
+	m_unk0x18 = (max.m_z - min.m_z) * 0.5f;
+	*(sVec3*) &m_unk0x1c = FUN_inline_Vec3(m_unk0x14 + min.m_x, 0, m_unk0x18 + min.m_z);
+	m_unk0x14 *= p_a;
+	m_unk0x18 *= p_b;
 }
 
 // FUNCTION: LEGORACERS2 0x4c7700
