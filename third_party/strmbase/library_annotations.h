@@ -46,10 +46,10 @@
 // CBaseRenderer::Pause
 
 // LIBRARY: LEGORACERS2 0x49c040
-// CCritSec::Lock (EnterCriticalSection)
+// CCritSec::~CCritSec
 
 // LIBRARY: LEGORACERS2 0x49c050
-// CAutoLock::~CAutoLock (LeaveCriticalSection)
+// CAutoLock::~CAutoLock
 
 // LIBRARY: LEGORACERS2 0x49c060
 // CBaseRenderer::Run
@@ -82,7 +82,7 @@
 // CBaseRenderer::GetSampleTimes
 
 // LIBRARY: LEGORACERS2 0x49c450
-// CBaseRenderer::ShouldDrawSampleNow (return S_FALSE)
+// CBaseRenderer::ShouldDrawSampleNow
 
 // LIBRARY: LEGORACERS2 0x49c460
 // CBaseRenderer::SignalTimerFired
@@ -171,8 +171,17 @@
 // LIBRARY: LEGORACERS2 0x49cff0
 // CRendererInputPin::CheckMediaType
 
+// LIBRARY: LEGORACERS2 0x49d010
+// CRendererInputPin::Active
+
+// LIBRARY: LEGORACERS2 0x49d020
+// CRendererInputPin::Inactive
+
 // LIBRARY: LEGORACERS2 0x49d030
 // CRendererInputPin::SetMediaType
+
+// LIBRARY: LEGORACERS2 0x49d060
+// CBasePin::QueryInternalConnections
 
 // LIBRARY: LEGORACERS2 0x49d070
 // CBaseVideoRenderer::CBaseVideoRenderer
@@ -185,6 +194,9 @@
 
 // LIBRARY: LEGORACERS2 0x49d160
 // CBaseVideoRenderer::ResetStreamingTimes
+
+// LIBRARY: LEGORACERS2 0x49d240
+// CBaseVideoRenderer::OnStartStreaming
 
 // LIBRARY: LEGORACERS2 0x49d250
 // CBaseVideoRenderer::OnStopStreaming
@@ -303,6 +315,9 @@
 // LIBRARY: LEGORACERS2 0x49e700
 // CBaseFilter::NotifyEvent
 
+// LIBRARY: LEGORACERS2 0x49e760
+// CBaseFilter::GetPinVersion
+
 // LIBRARY: LEGORACERS2 0x49e770
 // CBaseFilter::Register
 
@@ -322,7 +337,7 @@
 // CEnumPins::QueryInterface
 
 // LIBRARY: LEGORACERS2 0x49ea10
-// CEnumPins::AddRef (InterlockedIncrement)
+// CEnumPins::AddRef
 
 // LIBRARY: LEGORACERS2 0x49ea30
 // CEnumPins::Release
@@ -355,7 +370,7 @@
 // CEnumMediaTypes::QueryInterface
 
 // LIBRARY: LEGORACERS2 0x49edc0
-// CEnumMediaTypes::AddRef (InterlockedIncrement)
+// CEnumMediaTypes::AddRef
 
 // LIBRARY: LEGORACERS2 0x49ede0
 // CEnumMediaTypes::Release
@@ -431,6 +446,15 @@
 
 // LIBRARY: LEGORACERS2 0x49fb30
 // CBasePin::EnumMediaTypes
+
+// LIBRARY: LEGORACERS2 0x49fbc0
+// CBasePin::GetMediaType
+
+// LIBRARY: LEGORACERS2 0x49fbd0
+// CBasePin::GetMediaTypeVersion
+
+// LIBRARY: LEGORACERS2 0x49fbe0
+// CBasePin::Run
 
 // LIBRARY: LEGORACERS2 0x49fbf0
 // CBasePin::SetSink
