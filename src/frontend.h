@@ -333,8 +333,7 @@ public:
 	int m_unk0x214;               // 0x214
 	int m_unk0x218;               // 0x218 flags (bit 0: the second player; menuitems.cpp)
 	int m_unk0x21c;               // 0x21c
-	float m_unk0x220;             // 0x220
-	float m_unk0x224;             // 0x224
+	sVec2 m_unk0x220;             // 0x220 mouse position (PS2 DWARF: an sPoint member)
 	int m_unk0x228;               // 0x228
 	int m_numTexts;               // 0x22c number of texts that hold something
 	cOverlayText* m_texts[14];    // 0x230
