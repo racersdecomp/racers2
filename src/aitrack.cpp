@@ -825,12 +825,10 @@ void cAISupervisor::FUN_004b6230(cAISection** p_section, int* p_quad, float* p_p
 
 		sVec3 t = rec->m_dir;
 		if (!p_forward) {
-			t.m_x *= -1.0f;
-			t.m_y *= -1.0f;
-			t.m_z *= -1.0f;
+			t *= -1.0f;
 		}
 
-		if ((d.m_z * t.m_z + d.m_y * t.m_y) + t.m_x * d.m_x < 0.0f) {
+		if (d.FUN_inline_Dot(t) < 0.0f) {
 			break;
 		}
 
