@@ -657,7 +657,8 @@ void cCutscene::FUN_0047ff90(float p_speed)
 {
 	int i;
 	m_unk0xa14 = p_speed;
-	cCinematicManager::FUN_0045ba20()->FUN_0045bca0(FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c, p_speed);
+	int id = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
+	cCinematicManager::FUN_0045ba20()->FUN_0045bca0(id, p_speed);
 	g_unk0x572b58 = p_speed;
 	for (i = 0; i < m_numSlots; i++) {
 		m_slots[i].m_sound->VTable0x1c(p_speed);

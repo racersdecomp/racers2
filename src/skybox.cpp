@@ -8,6 +8,25 @@ cSkyBoxFactory g_skyBoxFactory = cSkyBoxFactory("cSkyBox");
 // GLOBAL: LEGORACERS2 0x54aff4
 cObjectFactory* g_unk0x54aff4 = &g_skyBoxFactory;
 
+// Vector with a component constructor and a quaternion built from a vector part and w (the original
+// builds the identity placement from zero-vector temporaries).
+struct sSkyVec3 : public sVec3 {
+	sSkyVec3(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
+struct sSkyQuat : public sQuat {
+	sSkyQuat(const sVec3& p_v, float p_w)
+	{
+		*(sVec3*) this = p_v;
+		m_w = p_w;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x4e8ea0
 cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 {
@@ -15,20 +34,8 @@ cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 		g_renderer->VTable0xa4(1);
 	}
 
-	sVec3 pos;
-	sQuat rot;
-	pos.m_x = 0;
-	pos.m_y = 0;
-	pos.m_z = 0;
-	rot.m_x = pos.m_x;
-	rot.m_y = pos.m_y;
-	rot.m_z = pos.m_z;
-	rot.m_w = 1.0f;
-	pos.m_x = 0;
-	pos.m_y = 0;
-	pos.m_z = 0;
-	rot.m_x = pos.m_x;
-	FUN_004aa410((char*) &p_desc->m_placement, &pos.m_x, &rot.m_x, 1);
+	sSkyQuat rot(sSkyVec3(0, 0, 0), 1.0f);
+	FUN_004aa410((char*) &p_desc->m_placement, (float*) &sSkyVec3(0, 0, 0), &rot.m_x, 1);
 }
 
 // SYNTHETIC: LEGORACERS2 0x4e8f60

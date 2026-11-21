@@ -43,8 +43,9 @@ const float c_sunFlareSize[21] = {
 // GLOBAL: LEGORACERS2 0x5471f4
 const int c_sunFlareTexture[21] = {0, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 1, 1, 3, 1, 1, 1, 1};
 
-// GLOBAL: LEGORACERS2 0x571c20
-cSunFlareFactory g_sunFlareFactory = cSunFlareFactory("cSunFlare");
+// Defined further down, where the original has its initialiser 0x46f6d0: its name string follows the
+// strings of the functions before it (D14).
+extern cSunFlareFactory g_sunFlareFactory;
 
 // GLOBAL: LEGORACERS2 0x547248
 cObjectFactory* g_unk0x547248 = &g_sunFlareFactory;
@@ -288,6 +289,9 @@ void cSunFlare::FUN_004a2fe0()
 	}
 	cObject::FUN_004a2fe0();
 }
+
+// GLOBAL: LEGORACERS2 0x571c20
+cSunFlareFactory g_sunFlareFactory = cSunFlareFactory("cSunFlare");
 
 // FUNCTION: LEGORACERS2 0x46f6f0
 cObject* cSunFlareFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
