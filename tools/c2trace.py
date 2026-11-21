@@ -47,6 +47,7 @@ ROOT = os.path.abspath(os.path.join(HERE, '..'))
 FN_MARK = 0x1071b95b          # per-function compile start in c2 (ecx = function symbol, [ecx+0x18] = decorated name)
 SELFTEST_FN = 0x1070f6ae      # operand rank comparator; cmp at 0x1070f6b4, jb at 0x1070f6b6 (cmp5)
 SELFTEST_CMP = 0x1070f6b4
+POOL_FNS = {0x107019a7, 0x10701a73, 0x10701a7a, 0x107017eb, 0x1070260e}   # record-pool alloc/free, read by tr1
 
 
 def shared():
@@ -220,7 +221,15 @@ def hunks(pa, pb, a, b):
         elif op == 'd':
             res.append((op, i1 - 1, i2, j1, j1))
         else:
-            res.append((op, i1 - 1, i2, j1 - 1, j2))
+            i1 -= 1; j1 -= 1
+            # GNU diff may start a 'c' hunk with a common run: move the boundary to the real divergence
+            while i1 < i2 and j1 < j2 and a[i1] == b[j1]:
+                i1 += 1; j1 += 1
+            while i1 < i2 and j1 < j2 and a[i2 - 1] == b[j2 - 1]:
+                i2 -= 1; j2 -= 1
+            if i1 == i2 and j1 == j2:
+                continue
+            res.append(('a' if i1 == i2 else 'd' if j1 == j2 else 'c', i1, i2, j1, j2))
     return res
 
 
@@ -259,7 +268,9 @@ def run(a_src, b_src, args, quiet=False):
     lo, hi = img.base, img.base + img.size
     if args.range:
         lo, hi = (int(x, 16) for x in args.range.split(':'))
-    topts = ['-lo', '%x' % lo, '-hi', '%x' % hi]
+    # record [lo,hi) but single-step all of c2 (calls out of c2 run free to a breakpoint at the return address)
+    topts = ['-lo', '%x' % lo, '-hi', '%x' % hi, '-base', '%x' % img.base,
+             '-mlo', '%x' % img.base, '-mhi', '%x' % (img.base + img.size)]
     if args.max:
         topts += ['-max', str(args.max)]
     if args.fn:
@@ -350,6 +361,15 @@ def run(a_src, b_src, args, quiet=False):
                                                                      fa_[i1 - 1]))
             print('    A: %s' % ' '.join('%x' % x for x in a[i1:min(i2, i1 + 10)]))
             print('    B: %s' % ' '.join('%x' % x for x in b[j1:min(j2, j1 + 10)]))
+        pools = {}
+        for (op, i1, i2, j1, j2), br, k in decisions:
+            if k == 'pool':
+                pools.setdefault((br, fa_[i1 - 1]), 0)
+                pools[(br, fa_[i1 - 1])] += 1
+        if pools:
+            print('hidden pool-empty tests (branch in FUN x count; * = not one of the allocators tr1 checked by hand): ' +
+                  ', '.join('%08x in %08x x%d%s' % (br, f, n, '' if f in POOL_FNS else '*')
+                            for (br, f), n in sorted(pools.items())))
         if args.all:
             for op, i1, i2, j1, j2 in hs:
                 if op == 'c':

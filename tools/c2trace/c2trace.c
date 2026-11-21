@@ -31,7 +31,7 @@ static HANDLE hp;
 typedef struct { DWORD addr; BYTE orig; int armed; } BPT;
 static BPT bstart, bret;
 
-static DWORD lo = 0x10700000, hi = 0x107ba000, startva, stopva, fnmark;
+static DWORD lo = 0x10700000, hi = 0x107ba000, base, mlo, mhi, startva, stopva, fnmark;
 static unsigned long outmax = 200000UL, nout;
 static int starthit = 1, stophit = 1, fnhit = 1, until_ret, names;
 static unsigned long maxrec = 50000000UL;
@@ -97,6 +97,9 @@ int main(int argc, char** argv) {
         const char* v = i + 1 < argc ? argv[i + 1] : "0";
         if (!strcmp(a, "-o")) { outpath = v; i++; }
         else if (!strcmp(a, "-lo")) { lo = hexarg(v); i++; }
+        else if (!strcmp(a, "-base")) { base = hexarg(v); i++; }
+        else if (!strcmp(a, "-mlo")) { mlo = hexarg(v); i++; }   /* step (not run free) inside [mlo,mhi), default [lo,hi) */
+        else if (!strcmp(a, "-mhi")) { mhi = hexarg(v); i++; }
         else if (!strcmp(a, "-hi")) { hi = hexarg(v); i++; }
         else if (!strcmp(a, "-start")) { startva = hexarg(v); i++; }
         else if (!strcmp(a, "-hit")) { starthit = fnhit = atoi(v); i++; }
@@ -116,6 +119,7 @@ int main(int argc, char** argv) {
         return 2;
     }
     if (fnmark) { startva = fnmark; if (!fnname) fnname = ""; }
+    if (!mlo && !mhi) { mlo = lo; mhi = hi; }
     for (i++; i < argc; i++) {
         if (strlen(cmd) + strlen(argv[i]) + 4 >= sizeof cmd) { fprintf(stderr, "c2trace: command line too long\n"); return 2; }
         if (cmd[0]) strcat(cmd, " ");
@@ -143,7 +147,7 @@ int main(int argc, char** argv) {
         case LOAD_DLL_DEBUG_EVENT: {
             DWORD b = (DWORD) ev.u.LoadDll.lpBaseOfDll;
             if (ev.u.LoadDll.hFile) CloseHandle(ev.u.LoadDll.hFile);
-            if (b == lo) range_loaded = 1;   /* the traced DLL must load at its preferred base (= -lo) */
+            if (b == (base ? base : lo)) range_loaded = 1;   /* traced DLL must load at its preferred base (-base, default -lo) */
             if (state == 0 && !rearm_tid) arm(&bstart);
             break;
         }
@@ -168,7 +172,7 @@ int main(int argc, char** argv) {
                     } else if (++nstart == starthit) go = 1;
                     if (go) {
                         state = 1; ttid = ev.dwThreadId; tesp = c.Esp;
-                        rec(a);
+                        if (a >= lo && a < hi) rec(a);
                         fprintf(stderr, "C2TRACE start %08lx esp=%08lx\n", a, c.Esp);
                     } else rearm_tid = ev.dwThreadId;
                     c.EFlags |= 0x100;
@@ -176,7 +180,7 @@ int main(int argc, char** argv) {
                 } else if (bret.armed && a == bret.addr) {
                     disarm(&bret);
                     c.Eip = a;
-                    if (state == 1 && ev.dwThreadId == ttid) { rec(a); c.EFlags |= 0x100; }
+                    if (state == 1 && ev.dwThreadId == ttid) { if (a >= lo && a < hi) rec(a); c.EFlags |= 0x100; }
                     SetThreadContext(th, &c);
                 }
                 /* other breakpoints (loader) : continue */
@@ -191,16 +195,17 @@ int main(int argc, char** argv) {
                     else if (fnmark && eip == fnmark) { stop = 1; why = "next function"; }
                     else if (until_ret && c.Esp > tesp) { stop = 1; why = "start frame returned"; }
                     else if (nrec >= maxrec) { stop = 1; why = "max"; }
-                    else if (!(eip >= lo && eip < hi) && ++nout > outmax) { stop = 1; why = "left the range"; }
+                    else if (!(eip >= mlo && eip < mhi) && ++nout > outmax) { stop = 1; why = "left the range"; }
                     if (stop) {
                         state = 2; disarm(&bret);
                         fprintf(stderr, "C2TRACE stop %08lx (%s)\n", eip, why);
-                    } else if (eip >= lo && eip < hi) {
-                        rec(eip); nout = 0;
+                    } else if (eip >= mlo && eip < mhi) {
+                        if (eip >= lo && eip < hi) rec(eip);
+                        nout = 0;
                         c.EFlags |= 0x100; SetThreadContext(th, &c);
                     } else {
                         DWORD r = rd32(c.Esp);
-                        if (r >= lo && r < hi && !bret.armed) {
+                        if (r >= mlo && r < mhi && !bret.armed) {
                             bret.addr = r;
                             if (!arm(&bret)) { c.EFlags |= 0x100; SetThreadContext(th, &c); }
                         } else { c.EFlags |= 0x100; SetThreadContext(th, &c); }
