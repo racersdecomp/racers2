@@ -92,10 +92,14 @@ inline sRaceCarState* FUN_inline_RaceState(int p_index)
 	return (sRaceCarState*) FUN_inline_Racer(p_index)->m_unk0x120;
 }
 
-inline cStartLightsManager* FUN_inline_NewStartLightsManager(sObjectDescHeader p_desc)
-{
-	return new cStartLightsManager((sObjectDesc*) &p_desc);
-}
+// The description cStartLightsManager is created from: the object description head and nothing
+// more, but a type of its own that is built from a head (the PS2 build names it sInitStartOfRace
+// and the constructor takes a pointer to one). Being a separate object copied from the head
+// temporary is what gives 0x40ba40 its second 0x34-byte stack slot. It belongs with
+// cStartLightsManager in startlights.h; it is kept here so that header's symbol count stays put.
+struct sStartLightsManagerDesc : public sObjectDescHeader {
+	sStartLightsManagerDesc(const sObjectDescHeader& p_head) : sObjectDescHeader(p_head) {}
+};
 
 // FUNCTION: LEGORACERS2 0x40b9c0
 sUnk0x554474::sUnk0x554474(sObjectDescHeader* p_desc)
@@ -115,7 +119,8 @@ sUnk0x554474::~sUnk0x554474()
 void sUnk0x554474::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
-	m_unk0x6c = FUN_inline_NewStartLightsManager(sObjectDescHeader(2, sName24("Start of Race Manager"), sName24(g_unk0x553888)));
+	sStartLightsManagerDesc desc(sObjectDescHeader(2, sName24("Start of Race Manager"), sName24(g_unk0x553888)));
+	m_unk0x6c = new cStartLightsManager((sObjectDesc*) &desc);
 	m_unk0x6c->FUN_004a2f10();
 	unsigned int& flags = m_unk0x6c->m_flags;
 	flags |= 0x400000;
