@@ -19,6 +19,11 @@ static sName24 g_unk0x56eb68 = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x542c54
 static const float k_unk0x542c54 = 0.5f;
+// The object names, arrays of this unit (the pooled literals belong to carai.cpp / bonusai.cpp, D14).
+// GLOBAL: LEGORACERS2 0x542c58
+char g_unk0x542c58[] = "cCarAIObject";
+// GLOBAL: LEGORACERS2 0x542c68
+char g_unk0x542c68[] = "cBonusAIObject";
 
 // GLOBAL: LEGORACERS2 0x5317ec
 static const float k_unk0x5317ec = 0.25f;
@@ -101,10 +106,10 @@ void cUnk0x53180c::FUN_004a2f10()
 	m_unk0x1fc = 0;
 	m_unk0x200 = 0;
 	if (m_unk0x64 == 1 || m_unk0x64 == 5 || m_unk0x64 == 6) {
-		sName24 name("cCarAIObject");
+		sName24 name(g_unk0x542c58);
 		m_unk0x90 = name;
 	} else if (m_unk0x64 == 3) {
-		sName24 name("cBonusAIObject");
+		sName24 name(g_unk0x542c68);
 		m_unk0x90 = name;
 	}
 	cAIObject::FUN_004a2f10();
