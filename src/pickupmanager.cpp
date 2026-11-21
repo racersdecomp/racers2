@@ -398,8 +398,7 @@ int cPickupManager::FUN_004905a0(cObject* p_racer)
 		roll = 0.0f;
 	} else {
 		cRandomFloat* r = &random->m_float0;
-		r->m_seed = r->m_seed * r->m_mul;
-		r->m_seed += r->m_add;
+		r->m_seed = r->m_mul * r->m_seed + r->m_add;
 		union {
 			unsigned int u;
 			float f;
@@ -412,9 +411,10 @@ int cPickupManager::FUN_004905a0(cObject* p_racer)
 	found = 0;
 	for (int tries = 0; tries <= 20; tries++) {
 		if (roll < weights[type] && weights[type] != 0.0f) {
+			int wanted = type + 1;
 			for (int i = 0; i < m_count; i++) {
 				cPickupItem* item = m_items[i];
-				if (item->m_type == type + 1 && item->m_state == 0) {
+				if (item->m_type == wanted && item->m_state == 0) {
 					found = item;
 					break;
 				}

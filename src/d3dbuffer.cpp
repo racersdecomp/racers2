@@ -18,9 +18,9 @@ int cDisplay::FUN_004e9420(int p_flags, int p_count, int p_texCount, int p_dynam
 	int i;
 	unsigned int fvf = g_display.FUN_004e9fd0(p_flags, p_texCount);
 	int size = g_display.FUN_004ea000(fvf) * p_count;
-	sD3DVertexBuffer* entry = m_vertexBuffers;
+	sD3DVertexBuffer* entry;
 
-	for (i = 0; i < 0x80; i++, entry++) {
+	for (i = 0, entry = m_vertexBuffers; i < 0x80; i++, entry++) {
 		if (entry->m_flags.m_used && entry->m_remaining >= size && p_dynamic == entry->m_flags.m_dynamic && fvf == entry->m_fvf) {
 			p_vertexBuffer->FUN_004e96a0(entry, p_flags, p_count, p_texCount, p_dynamic);
 			return 1;
