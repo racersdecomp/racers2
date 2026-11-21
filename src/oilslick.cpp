@@ -27,7 +27,7 @@ static const float k_unk0x533910 = 20.0f;
 static const float k_unk0x533914 = 10.0f;
 
 // GLOBAL: LEGORACERS2 0x533918
-static float k_unk0x533918 = 3.5f;
+float k_unk0x533918 = 3.5f; // external linkage: stores through pointers may alias it, so `s` is read once
 
 // GLOBAL: LEGORACERS2 0x5758d8
 static float g_unk0x5758d8 = k_unk0x533918 * k_unk0x533918;
