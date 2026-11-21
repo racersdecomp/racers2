@@ -13,6 +13,7 @@ usage:
 
 Fingerprints (kinds), strongest first:
   XORCOPY  `xor a,b; and a,M; xor a,b` = field-to-field copy ((a^b)&M)^b
+  XORTEST  `xor a,b; test a,M` (M a run of 2+ bits) = field inequality between two words
   CONSTST  `and X,A; or X,B` with B's bits kept by A (A = ~(M & ~B)): constant store into a field wider than B
   BIT1ST   `and r,1; shl r,n` (n>0) feeding an `or`: a 1-bit field store from a computed value
   SHLSAR   `shl r,n; sar r,m` other than the 16/24 sign-extension pairs: signed field extract
@@ -41,7 +42,7 @@ for _f, _ns in (("eax", "eax ax al ah"), ("ebx", "ebx bx bl bh"), ("ecx", "ecx c
     for _n in _ns.split():
         R32[_n] = _f
 
-STRONG = ("XORCOPY", "CONSTST", "BIT1ST", "SHLSAR", "SHLSHR", "FLDCMP")
+STRONG = ("XORCOPY", "XORTEST", "CONSTST", "BIT1ST", "SHLSAR", "SHLSHR", "FLDCMP")
 ALLK = STRONG + ("INSERT", "BYTEOP")
 
 
@@ -60,8 +61,7 @@ def is_run(m):
 def load_json(path):
     if path is None:
         cands = [os.path.join(ROOT, "build", "reccmp.json"), os.path.join(SHARED, "notes", "reccmp.json")]
-        cands = [c for c in cands if os.path.exists(c)]
-        path = max(cands, key=os.path.getmtime)
+        path = next(c for c in cands if os.path.exists(c))   # this tree's build first
     data = json.load(open(path, encoding="utf-8"))["data"]
     return [e for e in data if e.get("type") == 1], path
 
@@ -141,6 +141,13 @@ class Scan:
         def opsz(i, k):
             return i.operands[k].size
 
+        def opid(i):
+            """identity of the first operand: the 32-bit register (al and eax are one), else the memory text"""
+            op = i.operands[0]
+            if op.type == x86.X86_OP_REG:
+                return R32.get(ins_reg_name(op.reg))
+            return i.op_str.split(",")[0].split("ptr")[-1].strip()
+
         for j, i in enumerate(ins):
             mn = i.mnemonic
             ops = i.operands
@@ -164,6 +171,9 @@ class Scan:
                             and i2.mnemonic == "xor" and len(i2.operands) == 2 and regof(i2, 0) == a and regof(i2, 1) == b:
                         mk = store_after(j + 2, {a}) or src.get(b) or src.get(a)
                         hits.append(("XORCOPY", mk, i.address))
+                    elif a != b and i1.mnemonic == "test" and len(i1.operands) == 2 and regof(i1, 0) == a \
+                            and imm(i1, 1) is not None and is_run(imm(i1, 1)) and is_run(imm(i1, 1))[1] >= 2:
+                        hits.append(("XORTEST", src.get(a) or src.get(b), i.address))
             if mn == "and" and two and imm(i, 1) is not None:
                 A = imm(i, 1)
                 full = (1 << (8 * opsz(i, 0))) - 1
@@ -172,7 +182,7 @@ class Scan:
                     # CONSTST / INSERT: look for an or on the same operand
                     for jj in range(j + 1, min(j + 5, len(ins))):
                         i1 = ins[jj]
-                        if i1.mnemonic == "or" and len(i1.operands) == 2 and i1.op_str.split(",")[0] == i.op_str.split(",")[0]:
+                        if i1.mnemonic == "or" and len(i1.operands) == 2 and opid(i1) == opid(i):
                             B = imm(i1, 1)
                             if B is not None:
                                 B &= full
@@ -295,7 +305,7 @@ def main():
                                        "0x4db920,0x4dbbe0,0x4dc000,0x4abe50,0x4abe80",
                     help="functions known to use bit fields in the original (calibration positives)")
     a = ap.parse_args()
-    kinds = set(a.kinds.split(",")) if a.kinds else set(ALLK)
+    kinds = set(a.kinds.split(",")) if a.kinds else set(STRONG) | {"INSERT"}
     funcs, jpath = load_json(a.json)
     sizes = load_sizes(funcs)
     sc = Scan(EXE)
@@ -371,27 +381,43 @@ def main():
         print("positives without a strong hit: %d (first 10: %s)" % (len(miss), " ".join("0x%x" % x for x in miss[:10])))
         return
 
-    # ranking over unmatched functions
+    # ranking over unmatched functions. A hit on an original instruction that sits in an orig-only diff row is
+    # LIVE (our source does not reproduce it yet); hits in matching rows are already reproduced: not a lead.
+    def orig_only(e):
+        s = set()
+        for hunk in e.get("diff") or []:
+            for blk in hunk[1]:
+                for r in blk.get("orig", []):
+                    if r and r[0]:
+                        s.add(int(r[0], 16))
+        return s
+
     flagged = defaultdict(lambda: defaultdict(int))
+    live = defaultdict(int)
     touch_f = defaultdict(set)
     for addr, (e, (hits, touched), exact) in res.items():
+        oo = orig_only(e) if not exact else set()
         for mk in touched:
             if not exact:
                 touch_f[mk].add(addr)
         for k, mk, ia in hits:
             if k in kinds and mk:
                 flagged[mk][k] += 1
+                if k in STRONG and ia in oo:
+                    live[mk] += 1
     rows = []
     for mk, ks in flagged.items():
         fs = touch_f.get(mk, set())
         hitf = {addr for addr, (e, (hits, _), ex) in res.items() if any(h[1] == mk and h[0] in kinds for h in hits)}
         nbytes = sum(sizes[x] for x in fs)
         rows.append((len(fs), nbytes, mk, dict(ks), sorted(hitf)))
-    rows.sort(key=lambda r: (-sum(v for k, v in r[3].items() if k in STRONG), -r[0], -r[1]))
+    rows.sort(key=lambda r: (-live[r[2]], -sum(v for k, v in r[3].items() if k in STRONG), -r[0], -r[1]))
     print("json: %s; functions scanned: %d" % (jpath, len(res)))
-    print("%-34s %5s %7s  kinds / flagged functions" % ("member", "fns", "bytes"))
+    print("member keys: Class+off = this's member; Class+off->+d = member of a pointer member; Class:?+d = unresolved"
+          " base inside a Class method (pooled by the caller's class, NOT the pointee: resolve by hand)")
+    print("%-34s %4s %5s %7s  kinds / flagged functions" % ("member", "live", "fns", "bytes"))
     for nf, nb, mk, ks, hf in rows[:a.top]:
-        print("%-34s %5d %7d  %s  %s" % (mk, nf, nb, " ".join("%s:%d" % kv for kv in sorted(ks.items())),
+        print("%-34s %4d %5d %7d  %s  %s" % (mk, live[mk], nf, nb, " ".join("%s:%d" % kv for kv in sorted(ks.items())),
                                         " ".join("0x%x" % x for x in hf[:8])))
 
 
