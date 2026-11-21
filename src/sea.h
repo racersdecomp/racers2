@@ -40,6 +40,13 @@ struct sSeaVec2 {
 	sSeaVec2() {}
 	sSeaVec2(float p_x, float p_z) : m_x(p_x), m_z(p_z) {}
 
+	sSeaVec2& operator*=(float p_scale)
+	{
+		m_x *= p_scale;
+		m_z *= p_scale;
+		return *this;
+	}
+
 	sSeaVec2& operator-=(const sSeaVec2& p_other)
 	{
 		m_x -= p_other.m_x;

@@ -509,8 +509,7 @@ void cSea::FUN_004fed90()
 			sSeaVec2 size;
 			size = sSeaVec2(tile->m_corner[6].m_pos.m_x, tile->m_corner[6].m_pos.m_z);
 			size -= sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
-			size.m_x = size.m_x + size.m_x;
-			size.m_z = size.m_z + size.m_z;
+			size *= 2.0f; // a cell spans two tiles
 			for (; j < m_unk0x1cc; j++) {
 				unsigned int entry = list[j];
 				int tx = entry & 0xffff;
