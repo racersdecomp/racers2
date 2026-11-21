@@ -1391,8 +1391,8 @@ void sTerrainMip::FUN_004cb340(const sTerrainEdgeFlags* p_flags)
 			}
 			src = m_edges + offset;
 			m_flags.m_unk0x00 = c;
-			for (i = 0; i < m_height; i++) {
-				m_data[m_width * i].m_height = *src++;
+			for (i = 0; i < m_height; i++, src++) {
+				m_data[m_width * i].m_height = *src;
 			}
 		}
 
@@ -1404,8 +1404,8 @@ void sTerrainMip::FUN_004cb340(const sTerrainEdgeFlags* p_flags)
 			}
 			src = m_edges + offset;
 			m_flags.m_unk0x02 = c;
-			for (i = 0; i < m_height; i++) {
-				m_data[m_width * (i + 1) - 1].m_height = *src++;
+			for (i = 0; i < m_height; i++, src++) {
+				m_data[m_width * (i + 1) - 1].m_height = *src;
 			}
 		}
 
@@ -1417,8 +1417,8 @@ void sTerrainMip::FUN_004cb340(const sTerrainEdgeFlags* p_flags)
 			}
 			src = m_edges + offset;
 			m_flags.m_unk0x01 = c;
-			for (i = 0; i < m_width; i++) {
-				m_data[i].m_height = *src++;
+			for (i = 0; i < m_width; i++, src++) {
+				m_data[i].m_height = *src;
 			}
 		}
 
@@ -1430,8 +1430,8 @@ void sTerrainMip::FUN_004cb340(const sTerrainEdgeFlags* p_flags)
 			}
 			src = m_edges + offset;
 			m_flags.m_unk0x03 = c;
-			for (i = 0; i < m_width; i++) {
-				m_data[(m_height - 1) * m_width + i].m_height = *src++;
+			for (i = 0; i < m_width; i++, src++) {
+				m_data[(m_height - 1) * m_width + i].m_height = *src;
 			}
 		}
 	}
