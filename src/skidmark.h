@@ -121,22 +121,13 @@ struct sSkidMesh;
 
 // Mesh description (0x3c bytes) handed to the renderer.
 struct sSkidMesh {
-	sSkidMesh()
-	{
-		m_count = 0;
-		m_unk0x02 = 0;
-		m_unk0x04 = 0;
-		m_unk0x06 = 0;
-		m_unk0x08 = 0;
-		m_vb = 0;
-		m_unk0x10 = 0;
-	}
+	sSkidMesh() : m_count(0), m_unk0x02(0), m_unk0x04(0), m_unk0x08(0), m_vb(0), m_unk0x10(0) {}
 	~sSkidMesh(); // 0x4a7cc0
 
 	unsigned short m_count;    // 0x00
 	unsigned short m_unk0x02;  // 0x02
 	short m_unk0x04;           // 0x04
-	unsigned short m_unk0x06;  // 0x06 (low byte: flags)
+	sModelMeshFlags m_unk0x06; // 0x06 the flag word (its own constructor clears it)
 	int m_unk0x08;             // 0x08
 	cSkidVB* m_vb;             // 0x0c
 	void* m_unk0x10;           // 0x10

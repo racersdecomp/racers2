@@ -355,7 +355,7 @@ inline void FUN_inline_ShockPut(short*& p_index, int p_value)
 
 inline void FUN_inline_ShockSetFlag(sModelMesh* p_mesh, int p_flag)
 {
-	p_mesh->m_unk0x06 |= p_flag;
+	p_mesh->m_flags.m_word |= p_flag;
 }
 
 // FUNCTION: LEGORACERS2 0x48a7a0

@@ -238,7 +238,7 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 			sModelGroup* group = &model->m_groups[g];
 			for (m = 0; m < group->m_numMeshes; m++) {
 				sModelMesh* mesh = &group->m_meshes[m];
-				*(unsigned char*) &mesh->m_unk0x06 |= 0x20;
+				*(unsigned char*) &mesh->m_flags.m_word |= 0x20;
 			}
 		}
 

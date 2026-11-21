@@ -185,7 +185,7 @@ void cModel::FUN_004a7510(cUnk0x48* p_inst)
 		end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
-			mesh->m_flags.m_hidden = !visible;
+			((sModelMeshFlagBits*) &mesh->m_flags)->m_hidden = !visible;
 
 			sUnk0x4c06d0* material = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c06d0(mesh->m_unk0x04);
 			int blended = material->m_unk0x48;
@@ -208,7 +208,7 @@ void cModel::FUN_004a7510(cUnk0x48* p_inst)
 		end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
-			mesh->m_flags.m_hidden = !visible;
+			((sModelMeshFlagBits*) &mesh->m_flags)->m_hidden = !visible;
 
 			if (!inst->m_unk0xb4.m_unk4) {
 				((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x4c(mesh);
@@ -988,7 +988,7 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 
 // FUNCTION: LEGORACERS2 0x4a8e70
 sModelMesh::sModelMesh()
-	: m_unk0x00(0), m_unk0x02(0), m_unk0x04(0), m_unk0x06(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(0)
+	: m_unk0x00(0), m_unk0x02(0), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(0)
 {
 }
 

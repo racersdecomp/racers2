@@ -199,6 +199,12 @@ inline void FUN_inline_FlameAddLayer(sModelMeshLayers* p_layers, int p_id, int p
 	}
 }
 
+// The low byte of a mesh's flag word (model.h sModelMeshFlags) as a bit field: the original ORs the flag in
+// through one.
+struct sFlameMeshFlagByte {
+	unsigned short m_unk0 : 8;
+};
+
 // Sets a flag bit of a mesh.
 // match-only: the original calls the vector constructor iterator for the new mesh's layer array, which
 // needs five more inline call sites after the `new` than plain member stores give (nested inline
@@ -207,7 +213,7 @@ inline void FUN_inline_FlameAddLayer(sModelMeshLayers* p_layers, int p_id, int p
 // accessor-style helpers; which accessors the original really had is unknown.
 inline void FUN_inline_FlameSetFlag(sModelMesh* p_mesh, int p_flag)
 {
-	p_mesh->m_flags.m_unk0 |= p_flag;
+	((sFlameMeshFlagByte*) &p_mesh->m_flags)->m_unk0 |= p_flag;
 }
 
 // The locked index data of an index buffer.

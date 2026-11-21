@@ -30,12 +30,19 @@ struct sBhVertex {
 	sVec2 m_uv;         // 0x10
 };
 
-// One of the eight exhaust quads (0x58 bytes), queued to the renderer as a primitive.
-struct sBhQuad {
-	sBhQuad() : m_unk0x00(0), m_unk0x08(0) {}
+// match-only: the first two fields sit in a base with its own constructor so that the type store and the
+// store at +0x08 belong to two constructors (the original orders the vector-constructor pushes among them;
+// vc6_scheduling.md 7.5). Which of the two fields was the sub-object in the original is a guess.
+struct sBhQuadHead {
+	sBhQuadHead(int p_type) : m_unk0x00(p_type) {}
 
 	int m_unk0x00;        // 0x00
 	int m_unk0x04;        // 0x04 2
+};
+// One of the eight exhaust quads (0x58 bytes), queued to the renderer as a primitive.
+struct sBhQuad : public sBhQuadHead {
+	sBhQuad() : sBhQuadHead(0), m_unk0x08(0) {}
+
 	short m_unk0x08;      // 0x08
 	short m_unk0x0a;      // 0x0a
 	int m_texture;        // 0x0c
