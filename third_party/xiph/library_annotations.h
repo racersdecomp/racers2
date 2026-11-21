@@ -580,3 +580,13 @@
 // LIBRARY: LEGORACERS2 0x51b2a0
 // __CIpow
 
+// LIBRARY: LEGORACERS2 0x51baa0
+// _memchr
+
+// framing.c's run-time CRC table and its (never set) ready flag.
+// GLOBAL: LEGORACERS2 0x6fc1a8
+static ogg_uint32_t crc_lookup[256];
+
+// GLOBAL: LEGORACERS2 0x6fc5a8
+static int crc_ready;
+
