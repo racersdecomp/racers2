@@ -18,6 +18,7 @@
 #include "startlights.h"
 #include "maths.h"
 #include "random.h"
+#include "objflags.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -643,9 +644,7 @@ void cHud::FUN_0042f490(cHudCar* p_car)
 		m_unk0x1c4 = -1.0f;
 	}
 	m_unk0x1d0 = -1;
-	if (m_flags & 4) {
-		m_flags &= ~4;
-	}
+	FUN_inline_ClearFlag(&m_flags, 4);
 	return;
 found:
 	racer = &table->m_racers[i];

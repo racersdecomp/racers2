@@ -11,6 +11,7 @@ static const float c_pi = 3.1415927f;
 #include "random.h"
 #include "rendererview.h"
 #include "terrain.h"
+#include "objflags.h"
 
 #include <math.h>
 
@@ -154,12 +155,7 @@ void cShockwave::VTable0x58(int p_a)
 void cShockwave::VTable0x5c()
 {
 	m_unk0x184 = 5;
-	if (m_flags & 8) {
-		m_flags &= ~8;
-		if (!(m_flags & 8)) {
-			m_flags |= 0x2000000;
-		}
-	}
+	FUN_inline_ClearFlagNotify(&m_flags, 8);
 
 	m_unk0x188 = 1;
 	m_unk0x6a4 = 0;

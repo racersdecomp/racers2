@@ -2,6 +2,7 @@
 
 #include "maths.h"
 #include "memmanager.h"
+#include "objflags.h"
 
 #include <stdio.h>
 
@@ -222,9 +223,7 @@ cLapTimer* cLapTimes::FUN_004c1be0(int p_maxLaps, int p_maxBest)
 			timer->m_lap.m_sec = 0;
 			timer->m_numBest = 0;
 			timer->m_numLaps = 0;
-			if (timer->m_flags & 4) {
-				timer->m_flags &= ~4;
-			}
+			FUN_inline_ClearFlag(&timer->m_flags, 4);
 			return timer;
 		}
 	}

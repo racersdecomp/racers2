@@ -11,6 +11,7 @@
 #include "profile.h"
 #include "skybox.h"
 #include "stubs.h"
+#include "objflags.h"
 
 // Object drawing: cObject's model instance and the per-frame draw of the object list.
 // The unit's maths.h 2 pi initialiser is at 0x4aa3f0 / 0x4aa400 (compiler-generated); it ends
@@ -183,9 +184,7 @@ void cObjectList::FUN_004aa7b0(float p_dt)
 			phys->VTable0x44(&pos, &rot);
 
 			if (object->m_flags & 0x2000000) {
-				if (object->m_flags & 0x2000000) {
-					object->m_flags &= ~0x2000000;
-				}
+				FUN_inline_ClearFlag(&object->m_flags, 0x2000000);
 
 				object->FUN_004a3010((int) phys->VTable0x14(), (int) phys->VTable0x1c());
 				phys->VTable0x40();
