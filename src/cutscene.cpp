@@ -363,19 +363,20 @@ void cCutscene::FUN_0047f730()
 	FUN_0047fb70();
 }
 
-static inline char FUN_inline_ToUpper(char p_c)
-{
-	if (p_c >= 'a' && p_c <= 'z') {
-		p_c &= 0xdf;
-	}
-
-	return p_c;
-}
-
+// Case-insensitive name compare: both characters are read first, then upper-cased in place (the
+// original loads both bytes before either test; a by-value upper-case helper loads the second later).
 static inline int FUN_inline_NameEq(const char* p_a, const char* p_b)
 {
 	for (int j = 0; j < 0x80; j++) {
-		if (FUN_inline_ToUpper(p_a[j]) != FUN_inline_ToUpper(p_b[j])) {
+		char a = p_a[j];
+		char b = p_b[j];
+		if (a >= 'a' && a <= 'z') {
+			a &= 0xdf;
+		}
+		if (b >= 'a' && b <= 'z') {
+			b &= 0xdf;
+		}
+		if (a != b) {
 			return 0;
 		}
 		if (p_a[j] == 0) {
@@ -383,6 +384,13 @@ static inline int FUN_inline_NameEq(const char* p_a, const char* p_b)
 		}
 	}
 	return 1;
+}
+
+// Unconditional flag set through the flags word's address (the by-pointer form keeps the `or`
+// above the vtable load of the following call).
+static inline void FUN_inline_OrFlags(unsigned int* p_flags, unsigned int p_bits)
+{
+	*p_flags |= p_bits;
 }
 
 // FUNCTION: LEGORACERS2 0x47f820
@@ -399,11 +407,9 @@ cCutscene* FUN_0047f820(const char* p_name)
 	}
 
 	cCutscene* scene = new cCutscene((sFileName*) p_name);
-	scene->m_flags |= 0x400000;
+	FUN_inline_OrFlags(&scene->m_flags, 0x400000);
 	scene->FUN_004a2f10();
-	if ((scene->m_flags & 4) != 4) {
-		scene->m_flags |= 4;
-	}
+	FUN_inline_SetFlag(&scene->m_flags, 4);
 
 	g_unk0x572e1c[g_unk0x572f80] = scene;
 	g_unk0x572f80++;

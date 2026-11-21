@@ -19,7 +19,9 @@
 // Two vectors (0x18 bytes); arrays of them are built by the vector constructor iterator, the
 // default constructor being the empty out-of-line 0x409190.
 struct sSlizerVecPair {
-	sSlizerVecPair();
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
+	sSlizerVecPair() {}
+
 	sVec3 m_unk0x00;
 	unsigned int m_unk0x0c; // colour
 	float m_unk0x10;        // u
