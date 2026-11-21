@@ -503,8 +503,8 @@ void cSea::FUN_004fed90()
 			m_unk0x1d0 += (tilesY + tilesX) * 4;
 			m_unk0x1d4 += (tilesY + tilesX) * 2 + 0xc;
 			m_unk0x1c8 += m_unk0x1d4 + m_unk0x1d0 + m_unk0x1cc;
-			sSeaCell* cells = new sSeaCell[m_unk0x1c8];
-			m_unk0x1b4 = cells;
+			m_unk0x1b4 = new sSeaCell[m_unk0x1c8];
+			sSeaCell* cells = m_unk0x1b4;
 			j = 0;
 			sSeaVec2 size;
 			size = sSeaVec2(tile->m_corner[6].m_pos.m_x, tile->m_corner[6].m_pos.m_z);
