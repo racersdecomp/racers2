@@ -171,40 +171,11 @@ void cGfTipBox::FUN_00417e40(int p_kind, void* p_source)
 	FUN_004187f0();
 }
 
-// The sprite description as this unit builds it: sSpriteDescPod with the rectangle set before the
-// clip pair. match-only: 0x426a30 (backdrop) needs the clip pair first with the same members.
-struct sTipSpriteDesc {
-	sTipSpriteDesc() : m_color(0xffffffff), m_texture(0)
-	{
-		*(sVec2*) &m_rect[0] = *(sVec2*) &m_rect[1] = sVec2(0.0f, 0.0f);
-		*(sVec2*) &m_clip[0] = sVec2(0.0f, 0.0f);
-		m_unk0x40 = 0.0f;
-		m_unk0x44 = 0;
-		m_mode = 0;
-		m_viewport = 0;
-		m_layer = 0;
-		*(sVec2*) &m_clip[1] = sVec2(1.0f, 1.0f);
-	}
-
-	sPoint2 m_rect[2];    // 0x00
-	sPoint2 m_clip[2];    // 0x10
-	float m_tileW;        // 0x20
-	float m_tileH;        // 0x24
-	unsigned int m_color; // 0x28
-	int m_texture;        // 0x2c
-	sPodUv m_uv[1];       // 0x30
-	float m_unk0x40;      // 0x40
-	int m_unk0x44;        // 0x44
-	int m_mode;           // 0x48
-	int m_viewport;       // 0x4c
-	int m_layer;          // 0x50
-};
-
 // FUNCTION: LEGORACERS2 0x417fd0
 void cGfTipBox::FUN_00417fd0(int p_main, int p_extra)
 {
 	if (p_main || p_extra) {
-		sTipSpriteDesc desc;
+		sSpriteDescPod desc;
 		desc.m_unk0x44 = 7;
 		*(sColor*) &desc.m_color = sColor(0xff, 0xff, 0xff, 0xc8);
 		if (p_main) {

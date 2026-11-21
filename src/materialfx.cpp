@@ -89,6 +89,8 @@ struct sFxFade {
 
 	cUnk0x48* m_key; // 0x00
 	float m_value;   // 0x04
+
+	float FUN_inline_Value() const { return m_value; }
 };
 
 // A scrolling texture: the model instance, the body whose speed drives it, the position and the texture.
@@ -304,10 +306,10 @@ int FUN_0045e7a0(sUnk0x4c06d0* p_material, int p_mode)
 		cUnk0x549dfcView* renderer = g_renderer;
 		cUnk0x48* instance = renderer->m_unk0x4cc;
 		renderer->VTable0x168(1, &s_matrix, &s_offset);
-		int i;
-		for (i = 0; i < g_unk0x570c20; i++) {
-			if (g_unk0x570490[i].m_key == instance) {
-				p_material->m_unk0x44 = g_unk0x570490[i].m_value;
+		sFxFade* e = g_unk0x570490;
+		for (int i = 0; i < g_unk0x570c20; i++, e++) {
+			if (e->m_key == instance) {
+				p_material->m_unk0x44 = e->FUN_inline_Value();
 				return 1;
 			}
 		}
