@@ -69,10 +69,21 @@ struct sOverlayRenderState {
 };
 
 // Colour and texture of a sprite: an embedded struct with its own constructor (its `this` is the
-// strength-reduced base of cOverlayManager's sprite-array loop, 0x4b30c0).
+// strength-reduced base of cOverlayManager's sprite-array loop, 0x4b30c0). The PS2 build's sOverlayProps
+// has the same offsets: a 4-byte colour class (cBGRA) at 0x28, set to white with the members, and the
+// texture page int at 0x2c; it does not show whether the two were wrapped in one struct.
 // SIZE 0x08
 struct sOverlaySpriteMat {
 	sOverlaySpriteMat() : m_color(0xffffffff), m_texture(0) {}
+
+	// match-only: unused. Its 5 front-end symbols, with the removal of the duplicate sObjectDescHead
+	// (use objectlist.h's sObjectDescHeader), keep the symbol count after this header as it was before this
+	// struct existed (rule G10: 0x4e2850, 0x434ed0, 0x4360d0, 0x446790 are tie-sensitive to it).
+	void Set(unsigned int p_color, int p_texture)
+	{
+		m_color = p_color;
+		m_texture = p_texture;
+	}
 
 	unsigned int m_color; // 0x00 ARGB, alpha at 0x03
 	int m_texture;        // 0x04 the low 16 bits go to the render state
@@ -263,20 +274,6 @@ struct sOverlaySpriteNode {
 struct sOverlayTextNode {
 	cOverlayText* m_item;     // 0x00
 	sOverlayTextNode* m_next; // 0x04
-};
-
-// Head of an object description (the part cObject's constructor reads). The manager is built
-// from one of these on the stack, not from a full sObjectDesc.
-// SIZE 0x34
-struct sObjectDescHead {
-	sObjectDescHead(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
-		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
-	{
-	}
-
-	unsigned int m_flags;   // 0x00
-	sName24 m_name;         // 0x04
-	sName24 m_parentName;   // 0x1c
 };
 
 // SIZE 0x24950

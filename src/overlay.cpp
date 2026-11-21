@@ -25,7 +25,7 @@ extern const float g_unk0x535d04;
 
 
 // (A macro only so that reccmp's GLOBAL parser sees the variable name last on the line.)
-#define OVERLAY_MANAGER_DESC (sObjectDesc*) &sObjectDescHead(0xb, sName24("Global Overlay Manager"), sName24(g_unk0x553888))
+#define OVERLAY_MANAGER_DESC (sObjectDesc*) &sObjectDescHeader(0xb, sName24("Global Overlay Manager"), sName24(g_unk0x553888))
 
 // GLOBAL: LEGORACERS2 0x655228
 cOverlayManager g_overlayManager(OVERLAY_MANAGER_DESC);
