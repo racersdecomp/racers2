@@ -200,7 +200,7 @@ void cLocalisation::FUN_004b79c0(int p_language)
 void cLocalisation::FUN_004b7a60()
 {
 	char* key = m_records;
-	for (int i = 0; i < m_numStrings; i++) {
+	for (int i = 0; i < m_numStrings; i++, key += m_recordSize) {
 		int lo = 0;
 		int hi = i;
 		while (lo < hi) {
@@ -228,6 +228,5 @@ void cLocalisation::FUN_004b7a60()
 
 		m_lookup[lo].m_key = key;
 		m_lookup[lo].m_index = i;
-		key += m_recordSize;
 	}
 }

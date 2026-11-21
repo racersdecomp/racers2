@@ -1547,11 +1547,8 @@ void cCarBuilderScreen::FUN_00469c10()
 // FUNCTION: LEGORACERS2 0x469aa0
 void cCarBuilderScreen::FUN_00469aa0()
 {
-	int i;
-	int* handle = m_handles2;
-	for (i = 2; i != 0; i--) {
-		*handle = g_unk0x554470->FUN_004290b0((cObject**) (handle + 2));
-		handle++;
+	for (int i = 0; i < 2; i++) {
+		m_handles2[i] = g_unk0x554470->FUN_004290b0((cObject**) &m_handles2[i + 2]);
 	}
 	float width = (float) g_unk0x65307c->m_width;
 	cHudCamera* camera = (cHudCamera*) m_ptrs2[0];

@@ -56,10 +56,11 @@ int cStarFx::VTable0x04()
 				c.m_g = (unsigned char) ((c.m_g * u) >> 8);
 				c.m_b = (unsigned char) ((c.m_b * u) >> 8);
 				c.m_a = (unsigned char) ((c.m_a * u) >> 8);
-				n->m_unk0x1c = *(unsigned int*) &c;
-				n->m_unk0x10.m_x = n->m_unk0x10.m_x + n->m_unk0x00.m_x;
-				n->m_unk0x10.m_y = n->m_unk0x00.m_y + n->m_unk0x10.m_y;
-				n->m_unk0x10.m_z = n->m_unk0x00.m_z + n->m_unk0x10.m_z;
+				*(sStarColor*) &n->m_unk0x1c = c;
+				sVec3& pos = n->m_unk0x10;
+				pos.m_x = pos.m_x + n->m_unk0x00.m_x;
+				pos.m_y = n->m_unk0x00.m_y + pos.m_y;
+				pos.m_z = n->m_unk0x00.m_z + pos.m_z;
 				p++;
 			}
 			i++;

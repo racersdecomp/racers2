@@ -461,10 +461,11 @@ void __stdcall FUN_004f9cb0(sContact* p_contacts, int* p_count)
 	int i = 0;
 	while (i < *p_count) {
 		if (p_contacts[i].m_unk0x4a & 1) {
+			const sVec3& a = p_contacts[i].m_unk0x0c;
 			int n = *p_count;
 			for (int j = 0; j < n; j++) {
 				if (!(p_contacts[j].m_unk0x4a & 1)) {
-					float dot = FUN_inline_NormalDot(p_contacts[i].m_unk0x0c, p_contacts[j].m_unk0x0c);
+					float dot = FUN_inline_NormalDot(a, p_contacts[j].m_unk0x0c);
 					if (dot < 0.0f) {
 						for (int k = i; k < *p_count - 1; k++) {
 							p_contacts[k] = p_contacts[k + 1];
