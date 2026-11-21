@@ -3,6 +3,14 @@
 
 #include "maths.h"
 
+#include "secondaryfxmanager.h"
+
+// The empty destructor is the shared bare ret 0x479030 (cSecondaryFXManager::FUN_004aa790 carries the annotation).
+inline sCineSlot::~sCineSlot()
+{
+	((cSecondaryFXManager*) this)->cSecondaryFXManager::FUN_004aa790();
+}
+
 // Unit 0x45b890 - 0x45c230. Static initialisers: 2 pi (0x45b890/0x45b8a0) and g_unk0x56f950
 // (0x45b8b0/0x45b8c0).
 

@@ -8,14 +8,12 @@
 #include "aisupervisor.h"
 #include "app.h"
 #include "camerarig.h"
-#include "checkpoint.h"
 #include "cinematicmanager.h"
 #include "collision.h"
 #include "collisionbody.h"
 #include "collisiongrid.h"
 #include "collisionworld.h"
 #include "controlconfig.h"
-#include "controller.h"
 #include "display.h"
 #include "gameflow.h"
 #include "gameprogress.h"
@@ -99,6 +97,9 @@ cUnk0x4d7eb0* g_unk0x6ff040;
 // autostub: ?g_unk0x6ff400@@3PAGA
 // GLOBAL: LEGORACERS2 0x6ff400
 wchar_t g_unk0x6ff400[0x80];
+
+// autostub: ?g_unk0x531560@@3MB
+extern const float g_unk0x531560 = 0;
 
 // ---- Functions ----
 
@@ -192,12 +193,6 @@ void cCineController::VTable0x08()
 {
 }
 
-// autostub: ?FUN_00479030@cControllerRecord@@QAEXXZ - not annotated (tools/stub_addresses.txt)
-// 0x479030 is the shared bare ret, annotated as cSecondaryFXManager::FUN_004aa790 (secondaryfxmanager.cpp); these copies are folded into it in the original.
-void cControllerRecord::FUN_00479030()
-{
-}
-
 // autostub: ?VTable0x164@cDisplay@@UAEHHHH@Z
 int cDisplay::VTable0x164(int, int, int)
 {
@@ -231,18 +226,6 @@ cUnk0x67a090::~cUnk0x67a090()
 // autostub: ?FUN_00479030@sCineSlot@@QAEXXZ - not annotated (tools/stub_addresses.txt)
 // Shared bare ret at 0x479030 (annotated elsewhere).
 void sCineSlot::FUN_00479030()
-{
-}
-
-// autostub: ??1sCineSlot@@QAE@XZ - not annotated (tools/stub_addresses.txt)
-// Also 0x479030 (folded into the annotated copy, cSecondaryFXManager::FUN_004aa790).
-sCineSlot::~sCineSlot()
-{
-}
-
-// autostub: ??1sRacerProgress@@QAE@XZ - not annotated (tools/stub_addresses.txt)
-// 0x479030 again (shared bare ret).
-sRacerProgress::~sRacerProgress()
 {
 }
 
