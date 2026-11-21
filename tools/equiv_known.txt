@@ -189,3 +189,7 @@
 0x4f29f0 class=write-arena; (class seen in another hard trial)   [eqt2 2026-11-21: E1]
 0x50d890 class=write-arena; write arena 0x3f2030ac: orig 0x80000036 / ours 0x8000006e   [eqt2 2026-11-21: E3 (denormal)]
 0x4d9610 class=call-arg 0x4aeac0 arg 1; call #3 0x4aeac0 arg 1: orig 0x3f3ec088(0.7451253) / ours 0x5   [eqt2 2026-11-21: E1]
+0x4fcba0 class=write-global 0x6f99ec; write global 0x6f99ec (1 byte): orig 0xfd / ours 0xfc   [eqt2 2026-11-21: E5 (loop end pointer paired to our static guard $S6; 1 hard of 200)]
+0x452a80 class=write-arena; (full7 class)   [eq1 2026-11-21 judgement: E2/E3 fst+reload vs unrounded fsin/fcos]
+0x4767c0 class=end ret/fault; (full7 class)   [eq1 2026-11-21 judgement: E5 mutual recursion with mocked helper 0x4766c0]
+0x4a8140 class=write-arena; (full7 class)   [eq1 2026-11-21 judgement: E1/E3 stale bounds record from stubbed cFile read]
