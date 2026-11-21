@@ -289,7 +289,10 @@ void cSlizerDisk::FUN_0048bb00()
 	m_unk0x2cac->VTable0x34();
 }
 
-// Fifteen angle constants built by 0x48be10; nothing reads them.
+// Fifteen angle constants built by 0x48be10; nothing reads them. The factors are float literals
+// (pooled constants, X2) except -0.25, which the original loads from racemanager.cpp's named
+// constant at 0x52f7a4.
+extern const float g_k0x52f7a4; // -0.25 (racemanager.cpp)
 struct sSlizerAngles {
 	sSlizerAngles()
 	{
@@ -299,14 +302,14 @@ struct sSlizerAngles {
 		m_f[10] = 0.0f;
 		m_f[11] = 0.0f;
 		m_f[12] = 0.0f;
-		m_f[0] = g_unk0x52fb14 * c_pi;
+		m_f[0] = c_pi * -0.5f;
 		m_f[13] = 0.0f;
 		m_f[14] = 0.0f;
-		m_f[1] = g_unk0x52f408 * c_pi;
-		m_f[4] = g_unk0x52f7a4 * c_pi;
+		m_f[1] = c_pi * 0.5f;
+		m_f[4] = g_k0x52f7a4 * c_pi;
 		m_f[5] = g_unk0x52f49c * c_pi;
 		m_f[7] = -c_pi;
-		m_f[8] = (g_unk0x52f440 * c_pi) * g_unk0x52f7a4;
+		m_f[8] = (c_pi * 3.0f) * g_k0x52f7a4;
 		m_f[9] = m_f[8];
 	}
 	float m_f[15];
