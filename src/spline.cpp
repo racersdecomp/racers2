@@ -866,9 +866,7 @@ void cSpline::FUN_004d1fc0(int* p_cursor, sVec3* p_pos, sVec3* p_tangent, sVec3*
 {
 	sVec3 t; // one scratch vector for every position, negated normal and uv pair (the original reuses one slot)
 	sVec3 side;
-	side.m_z = p_tangent->m_x * p_up->m_y - p_tangent->m_y * p_up->m_x;
-	side.m_x = p_tangent->m_y * p_up->m_z - p_tangent->m_z * p_up->m_y;
-	side.m_y = p_tangent->m_z * p_up->m_x - p_tangent->m_x * p_up->m_z;
+		side.FUN_inline_Cross(*p_tangent, *p_up);
 	if (side.FUN_00431ef0(side) == 0.0f) {
 		side = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 	}
