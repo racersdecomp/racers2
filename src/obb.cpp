@@ -47,9 +47,10 @@ cUnk0x505300::cUnk0x505300()
 // FUNCTION: LEGORACERS2 0x505370
 void cUnk0x505300::FUN_00505370(float* p_dir, float* p_out)
 {
-	float a = p_dir[0] * m_axis[0].m_x + (m_axis[0].m_z * p_dir[2] + m_axis[0].m_y * p_dir[1]);
-	float b = p_dir[0] * m_axis[1].m_x + (m_axis[1].m_z * p_dir[2] + m_axis[1].m_y * p_dir[1]);
-	float c = p_dir[0] * m_axis[2].m_x + (m_axis[2].m_z * p_dir[2] + m_axis[2].m_y * p_dir[1]);
+	sVec3* dir = (sVec3*) p_dir;
+	float a = dir->m_x * m_axis[0].m_x + (m_axis[0].m_z * dir->m_z + m_axis[0].m_y * dir->m_y);
+	float b = dir->m_x * m_axis[1].m_x + (m_axis[1].m_z * dir->m_z + m_axis[1].m_y * dir->m_y);
+	float c = dir->m_x * m_axis[2].m_x + (m_axis[2].m_z * dir->m_z + m_axis[2].m_y * dir->m_y);
 
 	if (a < -0.05f) {
 		a = m_half.m_x;
