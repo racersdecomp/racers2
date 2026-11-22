@@ -90,7 +90,8 @@ int cForceContact::UpdatePhysics()
 	}
 
 	float limit = g_unk0x5368dc;
-	float k = (g_unk0x5368d8 * 0.5f - scale) * -16.0f;
+	float half = g_unk0x5368d8 * 0.5f;
+	float k = (half - scale) * -16.0f;
 	Vector spring;
 	spring = *dir;
 	spring *= k;

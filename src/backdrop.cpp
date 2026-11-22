@@ -11,7 +11,7 @@
 
 // Duration of the fade, in seconds.
 // GLOBAL: LEGORACERS2 0x5304bc
-const float g_backdropFadeTime = 0.5f;
+extern const float g_backdropFadeTime = 0.5f;
 
 // FUNCTION: LEGORACERS2 0x4267c0
 cSecondaryBackGroundManager::cSecondaryBackGroundManager()
@@ -62,11 +62,11 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 				m_fading = 0;
 			}
 			if (m_previous != -1) {
-				if (!(g_backdropFadeTime >= m_timer)) {
+				float fade = g_backdropFadeTime;
+				if (!(fade >= m_timer)) {
 					p_dt = 1.0f;
 				}
 				else {
-					float fade = g_backdropFadeTime;
 					p_dt = (1.0f / fade) * m_timer;
 				}
 				p_dt = p_dt * 255.0f;
