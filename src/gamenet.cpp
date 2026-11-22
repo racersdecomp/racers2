@@ -73,22 +73,6 @@ static float g_unk0x57804c = 1.0f / k_unk0x5342b4;
 
 // FUN_inline_FloatToInt (hand-written fistp): maths.h.
 
-// The next value of a cRandomFloat generator, in [1, 2).
-inline float FUN_inline_NextFloat(cRandomFloat* p_rf)
-{
-	p_rf->m_seed = p_rf->m_seed * p_rf->m_mul + p_rf->m_add;
-	unsigned int bits = (p_rf->m_seed & p_rf->m_mask) | *(unsigned int*) &p_rf->m_scale;
-	return *(float*) &bits;
-}
-
-// The same with the multiplication written the other way round.
-inline float FUN_inline_NextFloat2(cRandomFloat* p_rf)
-{
-	p_rf->m_seed = p_rf->m_add + p_rf->m_mul * p_rf->m_seed;
-	unsigned int bits = (p_rf->m_seed & p_rf->m_mask) | *(unsigned int*) &p_rf->m_scale;
-	return *(float*) &bits;
-}
-
 // FUNCTION: LEGORACERS2 0x493550
 int cLegoRacer2Application::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
@@ -707,28 +691,24 @@ void cNetworkControl::ServerStartingRace()
 	int count;
 	int ids[8];
 	sNetMessage16 msg;
-	gpNetworkManager->VTable0x68(ids, &count);
-	cRandomFloat* rf = &GetRandomWrapper()->m_float1;
-	int n = FUN_inline_FloatToInt((FUN_inline_NextFloat(rf) - 1.0f) * 10.0f);
+	cControllerSync* net = gpNetworkManager;
+	net->VTable0x68(ids, &count);
+	int n = FUN_inline_FloatToInt((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 10.0f);
 	int i;
-	if (n > 0) {
-		do {
-			int* p = ids;
-			for (int j = 0; j < count - 1; j++, p++) {
-				rf = &GetRandomWrapper()->m_float1;
-				if (FUN_inline_NextFloat2(rf) - 1.0f > 0.5f) {
-					int a = p[0];
-					int b = p[1];
-					p[1] = a;
-					p[0] = b;
-				}
+	for (int k = 0; k < n; k++) {
+		for (int j = 0; j < count - 1; j++) {
+			float r = GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
+			if (r > 0.5f) {
+				int a = ids[j];
+				int b = ids[j + 1];
+				ids[j + 1] = a;
+				ids[j] = b;
 			}
-
-			n--;
-		} while (n != 0);
+		}
 	}
 
-	int timer = gpTimer()->VTable0x08();
+	cMDTimer* clock = gpTimer();
+	int timer = clock->VTable0x08();
 	float maxTime = 0.0f;
 	for (i = 0; i < count; i++) {
 		int index = FUN_inline_FindPlayer(ids[i]);
@@ -737,10 +717,12 @@ void cNetworkControl::ServerStartingRace()
 		}
 	}
 
+	int frameMs = gpControlInterface->m_ticksPerFrame * 1000 / gpControlInterface->m_rate - 5;
+	maxTime = maxTime / (float) frameMs;
 	msg.m_type = 0x16;
-	maxTime = maxTime / (float) (int) (gpControlInterface->m_ticksPerFrame * 1000 / gpControlInterface->m_rate - 5);
 	int frames = FUN_inline_FloatToInt(maxTime);
-	msg.m_frames = frames + 5;
+	int delay = frames + 5;
+	msg.m_frames = delay;
 	msg.m_unk0x0c = m_unk0x27f8;
 	msg.m_unk0x04 = m_unk0x27f0;
 	msg.m_unk0x08 = m_unk0x27f4;

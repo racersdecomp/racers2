@@ -59,12 +59,13 @@ Vector* cEffectWind::GetGust(float p_scale)
 {
 	float scale = p_scale * 0.003f;
 	Vector v;
-	v.m_x = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
-	v.m_x = (v.m_x + v.m_x) - scale;
-	v.m_y = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
-	v.m_y = (v.m_y + v.m_y) - scale;
-	v.m_z = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
-	v.m_z = (v.m_z + v.m_z) - scale;
-	m_offset = v;
-	return &m_offset;
+	float rx = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	v.m_x = (rx + rx) - scale;
+	float ry = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	v.m_y = (ry + ry) - scale;
+	float rz = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	v.m_z = (rz + rz) - scale;
+	Vector* out = &m_offset;
+	*out = v;
+	return out;
 }

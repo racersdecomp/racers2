@@ -133,9 +133,6 @@ struct sGfRace {
 struct sGfCarData {
 	unsigned int m_d[0xbd];
 };
-struct sCharacterInfo {
-	int m_c[4];
-};
 struct sGfTable570e08 {
 	int m_d[10];
 };
@@ -160,7 +157,7 @@ inline sGfPlayer* GfPlayer(int p_index)
 
 // The character table at 0x543734 (name, model, ...) and the model choice tables.
 struct sGfCharacter {
-	const char* m_name;
+	char* m_name;
 	int m_model;
 	int m_unk0x08[3];
 };
