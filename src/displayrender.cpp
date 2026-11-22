@@ -1304,7 +1304,8 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 				vectors += 3;
 				float t = ((dir.m_z * b[2]) + (dir.m_y * b[1])) + (dir.m_x * b[0]);
 				sUVPair uv = *(sUVPair*) source->VTable0x70(baseSet);
-				uv.m_u = s * scaleU + uv.m_u;
+				float du = s * scaleU;
+				uv.m_u = du + uv.m_u;
 				uv.m_v = t * scaleV + uv.m_v;
 				source->VTable0x90(set, &uv.m_u);
 				source->VTable0x50();

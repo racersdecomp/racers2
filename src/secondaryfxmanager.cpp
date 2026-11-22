@@ -50,7 +50,7 @@ int cSecondaryEffectsManager::VTable0x18(float p_time)
 
 // Empty; the original link folded many identical empty functions into this one (35 callers,
 // e.g. cEffectsManager's calls to cUnk0x684's init and shut-down).
-// FUNCTION: LEGORACERS2 0x479030
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
 void cSecondaryEffectsManager::Render()
 {
 }

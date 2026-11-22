@@ -61,7 +61,8 @@ int __cdecl RayTriangleIntersect(float* p_start, float* p_dir, float* p_v0, floa
 		float cz = edge[0].m_y * p_dir[0] - edge[0].m_x * p_dir[1];
 		float cx = edge[0].m_z * p_dir[1] - edge[0].m_y * p_dir[2];
 		float cy = edge[0].m_x * p_dir[2] - edge[0].m_z * p_dir[0];
-		float s = (cz * p_start[2] + cy * p_start[1]) + cx * p_start[0];
+		float sy = cy * p_start[1];
+		float s = (cz * p_start[2] + sy) + cx * p_start[0];
 		lo = (cx * p_v0[0] + cy * p_v0[1]) + cz * p_v0[2];
 		hi = (cx * p_v2[0] + cy * p_v2[1]) + cz * p_v2[2];
 		if (lo > hi) {
@@ -72,7 +73,8 @@ int __cdecl RayTriangleIntersect(float* p_start, float* p_dir, float* p_v0, floa
 			cz = edge[1].m_y * p_dir[0] - edge[1].m_x * p_dir[1];
 			cx = edge[1].m_z * p_dir[1] - edge[1].m_y * p_dir[2];
 			cy = edge[1].m_x * p_dir[2] - edge[1].m_z * p_dir[0];
-			s = (cz * p_start[2] + cy * p_start[1]) + cx * p_start[0];
+			sy = cy * p_start[1];
+			s = (cz * p_start[2] + sy) + cx * p_start[0];
 			lo = (cx * p_v1[0] + cy * p_v1[1]) + cz * p_v1[2];
 			hi = (cx * p_v0[0] + cy * p_v0[1]) + cz * p_v0[2];
 			if (lo > hi) {

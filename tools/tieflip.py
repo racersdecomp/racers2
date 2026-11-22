@@ -73,7 +73,7 @@ def main():
 	src = h.src(unit)
 	text = open(src, errors='replace', newline='').read().replace('\r\n', '\n')
 	funcs = h.funcs(src, text)
-	FLAGS = dict(remove=['/Ox', '/Gf'], add=['/O2'])   # /O2 = COMDAT per function: the scorer needs it (same codegen as the build's /Ox /Gf)
+	FLAGS = dict(remove=['/Ox', '/Gf', '/O2'], add=['/O2'])   # the build's /O2 (cmake/lr2_flags.cmake): one COMDAT per function
 	base_obj = h.compile(src, text=text, tag='base', **FLAGS)
 	if not base_obj:
 		sys.exit('unit does not compile: ' + h.last_log[-400:])

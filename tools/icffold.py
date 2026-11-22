@@ -80,7 +80,7 @@ def read_map(path):
 
 def fold_members(bd):
     """ICF address -> [(source path, line)] of every function the linker folded there, from a /OPT:NOICF relink."""
-    out = os.path.join(bd, 'icffold-noicf')
+    out = os.path.abspath(os.path.join(bd, 'icffold-noicf'))  # the link runs with cwd=bd
     os.makedirs(out, exist_ok=True)
     mk = open(os.path.join(bd, 'CMakeFiles', 'lr2.dir', 'build.make'), errors='replace').read()
     m = re.search(r'LINK\.EXE /nologo @(\S+objects1\.rsp) @<<\s*\n(.*?)\n<<', mk, re.S)

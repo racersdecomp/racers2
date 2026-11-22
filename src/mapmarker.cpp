@@ -130,9 +130,9 @@ void cHUDManager::CalcMapParameters()
 		size = m_positions.GetHUDPosition(0x42);
 	}
 
-	*(sVec2*) &m_width = *size;
+	m_size = *size;
 
-	float shape = m_height / m_width;
+	float shape = m_size.m_y / m_size.m_x;
 	float aspect = 0.75f;
 	if (gpRaceData->m_splitMode == 1) {
 		aspect = 0.375f;
@@ -142,14 +142,14 @@ void cHUDManager::CalcMapParameters()
 	}
 
 	if (aspect * shape < ratio) {
-		m_width = (aspect * m_height) / ratio;
+		m_size.m_x = (aspect * m_size.m_y) / ratio;
 	}
 	else {
-		m_height = (ratio * m_width) / aspect;
+		m_size.m_y = (ratio * m_size.m_x) / aspect;
 	}
 
-	m_scaleX = m_width / lenBC;
-	m_scaleY = m_height / lenAB;
+	m_scaleX = m_size.m_x / lenBC;
+	m_scaleY = m_size.m_y / lenAB;
 }
 
 // FUNCTION: LEGORACERS2 0x42d5f0
@@ -162,19 +162,19 @@ void cHUDManager::FUN_0042d5f0(const Vector* p_pos, sVec2* p_out)
 	if (p_out->m_x < 0.0f) {
 		p_out->m_x = 0.0f;
 	}
-	else if (p_out->m_x > m_width) {
-		p_out->m_x = m_width;
+	else if (p_out->m_x > m_size.m_x) {
+		p_out->m_x = m_size.m_x;
 	}
 
 	if (p_out->m_y < 0.0f) {
 		p_out->m_y = 0.0f;
 	}
-	else if (p_out->m_y > m_height) {
-		p_out->m_y = m_height;
+	else if (p_out->m_y > m_size.m_y) {
+		p_out->m_y = m_size.m_y;
 	}
 
-	p_out->m_x = p_out->m_x - m_width * 0.5f;
-	p_out->m_y = p_out->m_y - m_height * 0.5f;
+	p_out->m_x = p_out->m_x - m_size.m_x * 0.5f;
+	p_out->m_y = p_out->m_y - m_size.m_y * 0.5f;
 }
 
 // Four colour bytes built in the argument list of the sprite colour call.
