@@ -154,12 +154,12 @@ void cAIController::VTable0x50()
 
 	float f = g_unk42 * 0.5f;
 	float scaled = f * *(float*) &g_unk0x53e3c0->m_unk0x20; // read before the stores (orig loads 0x53e3c0 first)
+	m_unk0x254 = scaled + f;
 	m_unk0x2a8 = 10000.0f;
 	m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	m_forward = 1;
 	m_unk0x26c = 1;
 	m_unk0x2a4 = 1;
-	m_unk0x254 = scaled + f;
 	m_unk0x2e4 = 10000.0f;
 	m_tick = 1;
 	m_state = 0;

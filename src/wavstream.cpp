@@ -186,8 +186,8 @@ int cWavStream::FUN_004f14e0(const char* p_name, int p_loop, IDirectSound* p_ds)
 	}
 
 	int twice = m_samplesPerBlock * 2;
-	m_unk0xa0 = m_blockAlign - m_samplesPerBlock;
 	m_unk0xa4 = twice;
+	m_unk0xa0 = m_blockAlign - m_samplesPerBlock;
 	int bytes = m_blockAlign + 0x1c + twice * 2;
 	m_decoder = (sAdpcmState*) GlobalAlloc(0, bytes);
 	if (!m_decoder) {
