@@ -140,7 +140,7 @@ void cMenuBox::Begin(int p_kind, void* p_source)
 		GetMenuBoxPosAndSize(m_NextMenuBoxType, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans);
 		m_timer = g_tipGrowStart;
 		m_phase = 3;
-		FUN_00418a10(3);
+		SetUpShrinkGrow(3);
 		main = 1;
 		extra = m_NextTabActive;
 		break;
@@ -152,7 +152,7 @@ void cMenuBox::Begin(int p_kind, void* p_source)
 		GetMenuBoxPosAndSize(0, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans);
 		m_timer = g_tipGrowStart;
 		m_phase = 3;
-		FUN_00418a10(3);
+		SetUpShrinkGrow(3);
 		main = 1;
 		extra = 0;
 		break;
@@ -162,7 +162,7 @@ void cMenuBox::Begin(int p_kind, void* p_source)
 		GetMenuBoxPosAndSize(0, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans);
 		m_timer = g_tipGrowStart;
 		m_phase = 3;
-		FUN_00418a10(3);
+		SetUpShrinkGrow(3);
 		main = 1;
 		extra = 0;
 		break;
@@ -252,7 +252,7 @@ void cMenuBox::FUN_00418230()
 		if (m_kind != 0) {
 			m_phase = 1;
 			m_timer = g_tipStart;
-			FUN_00418a10(1);
+			SetUpShrinkGrow(1);
 		}
 	}
 }
@@ -286,7 +286,7 @@ void cMenuBox::Update(float p_time)
 			m_unk0x64 = page;
 			m_phase = 1;
 			m_timer = g_tipStart;
-			FUN_00418a10(1);
+			SetUpShrinkGrow(1);
 		}
 	}
 	else if ((kind == 3 || kind == 2) && *(int*) m_source != 0) {
@@ -308,7 +308,7 @@ void cMenuBox::Update(float p_time)
 			m_NextMenuBoxSize = size;
 			m_timer = g_tipGrowStart;
 			m_phase = 3;
-			FUN_00418a10(3);
+			SetUpShrinkGrow(3);
 		}
 	}
 	dt = m_timer - p_time;
@@ -334,7 +334,7 @@ void cMenuBox::Update(float p_time)
 		p_time = p_time - step;
 		if (m_timer <= g_tipMainStart) {
 			m_phase = 2;
-			FUN_00418a10(2);
+			SetUpShrinkGrow(2);
 		}
 	}
 	if (m_phase == 2) {
@@ -359,7 +359,7 @@ void cMenuBox::Update(float p_time)
 			if (m_kind == 0) {
 				if (GetMenuBoxPosAndSize(m_NextMenuBoxType, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans)) {
 					m_phase = 3;
-					FUN_00418a10(3);
+					SetUpShrinkGrow(3);
 					ReturnOverlays();
 					GrabOverlays(m_NextMenuBoxType != -1, m_NextTabActive);
 				}
@@ -383,7 +383,7 @@ void cMenuBox::Update(float p_time)
 		p_time = p_time - step;
 		if (m_timer <= g_tipGrowEnd) {
 			m_phase = 4;
-			FUN_00418a10(4);
+			SetUpShrinkGrow(4);
 		}
 	}
 	if (m_phase == 4) {
@@ -431,7 +431,7 @@ void cMenuBox::SetClipWindow()
 	switch (m_kind) {
 	case 0: {
 		cUnk0x5544a8* mgr = (cUnk0x5544a8*) m_source;
-		mgr->FUN_004236a0(&min, &max);
+		mgr->SetMenuClipWindow(&min, &max);
 		if (m_CurrTabActive) {
 			sVec2 extraMin = m_CurrTabPos;
 			sVec2 extraMax = extraMin;
@@ -445,7 +445,7 @@ void cMenuBox::SetClipWindow()
 		((cMenuItem*) m_source)->VTable0x14(&min, &max);
 		break;
 	case 3:
-		((cMessageBox*) m_source)->FUN_00423d00(&min, &max);
+		((cMessageBox*) m_source)->SetClipWindow(&min, &max);
 		break;
 	}
 }
@@ -462,7 +462,7 @@ void cMenuBox::FUN_004189a0()
 }
 
 // FUNCTION: LEGORACERS2 0x418a10
-void cMenuBox::FUN_00418a10(int p_phase)
+void cMenuBox::SetUpShrinkGrow(int p_phase)
 {
 	sVec2 target;
 	sVec2 cur;
@@ -724,7 +724,7 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size,
 			break;
 		}
 		case 3:
-			((cMessageBox*) m_source)->FUN_00423d30((sVec2*) &min, (sVec2*) &max);
+			((cMessageBox*) m_source)->GetBounds((sVec2*) &min, (sVec2*) &max);
 			*p_dim = 0;
 			break;
 		}
@@ -769,7 +769,7 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size,
 }
 
 // FUNCTION: LEGORACERS2 0x419410
-void cMenuBoxManager::FUN_00419410()
+void cMenuBoxManager::Initialise()
 {
 	m_CurrMenuType = -1;
 	m_NextMenuType = -1;

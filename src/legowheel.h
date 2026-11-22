@@ -63,7 +63,7 @@ struct cLegoTyreMarks {
 	float FUN_0044c300(float p_speed);                        // speed -> 0..1 fade
 	void AddSkidding(sVec3* p_pos, sVec3* p_dir, unsigned char* p_colour, float p_speed); // skid mark
 	void StopSkidding();                                       // end the skid mark
-	void FUN_0044c4d0();                                       // end the dust trail
+	void StopIceCracks();                                       // end the dust trail
 	void AddIceCracks(sVec3* p_pos, sVec3* p_dir);             // dust trail
 
 	int m_unk0x00;     // 0x00 skid mark handle

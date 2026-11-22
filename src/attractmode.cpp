@@ -46,7 +46,7 @@ int cDemoManager::VTable0x18(float p_dt)
 {
 	switch (m_state) {
 	case 1:
-		return FUN_00406b80(p_dt);
+		return StateCountdown(p_dt);
 	case 3:
 		return FUN_00406cd0(*(int*) &p_dt);
 	case 2:
@@ -59,7 +59,7 @@ int cDemoManager::VTable0x18(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x406b80
-int cDemoManager::FUN_00406b80(float p_dt)
+int cDemoManager::StateCountdown(float p_dt)
 {
 	m_timer = m_timer - p_dt;
 	if (m_timer < 0.0f) {
@@ -127,7 +127,7 @@ void cDemoManager::Sleep()
 }
 
 // FUNCTION: LEGORACERS2 0x406d90
-void cDemoManager::FUN_00406d90()
+void cDemoManager::StartTimer()
 {
 	m_timer = g_attractDelay;
 	m_state = 1;

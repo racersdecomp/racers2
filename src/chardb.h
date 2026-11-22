@@ -63,7 +63,7 @@ public:
 	const sFileName* FUN_0044d870(int p_index, int p_kind); // model record (an sCharModelPart): kind 1 alien, 2 Rama, else human
 	int FUN_0044d8c0(int p_index, int p_kind);             // torso texture
 	int FUN_0044d920(int p_index);                         // legs texture
-	int FUN_0044d940(int p_group, int p_index);            // face texture
+	int GetFaceTextureID(int p_group, int p_index);            // face texture
 	void FUN_0044d970();                                   // load the human head models
 	void FUN_0044d9e0();                                   // release them
 	cModel* FUN_0044da70(int p_index);                     // loaded head model or 0

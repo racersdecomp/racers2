@@ -65,7 +65,7 @@ public:
 
 	void FUN_004a2f10();
 	void FUN_0048d830();           // reset the result
-	int FUN_0048d880(sContact* p_out); // copy the result out, 0 if there is none
+	int GetSensorInfo(sContact* p_out); // copy the result out, 0 if there is none
 	void SetSensorPosition(const sVec3* p_pos, const sVec3* p_dir, const sVec3* p_vel);
 
 	int m_unk0x180;    // 0x180 hit count
@@ -140,14 +140,14 @@ public:
 	void VTable0x5c();
 	void VTable0x60();
 
-	float FUN_0048bee0();
+	float GetLaunchRotation();
 	void Launch();            // launch the disk
 	void UpdateTrail(float p_time); // advance the trail
-	void FUN_0048c910();
+	void InitTrailParticles();
 	void FUN_0048c9f0();
 	void FreeTrailParticles();
 	void LoadSounds();
-	void FUN_0048d3e0();
+	void FreeSounds();
 
 	union {
 		int m_unk0x194;             // 0x194

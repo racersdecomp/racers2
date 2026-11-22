@@ -26,7 +26,7 @@ cSpinner::cSpinner(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4d7460
-void cSpinner::FUN_004d7460()
+void cSpinner::CalculateRotationQuat()
 {
 	m_angle = ((g_pi * m_speed * 2.0f) * (1.0f / 60.0f)) * FRAME_TIME;
 	m_axis.FUN_004a4c80();
@@ -57,7 +57,7 @@ void cSpinner::FUN_004a2f10()
 
 	m_speed = FUN_inline_Desc()->m_speed;
 	m_axis = FUN_inline_Desc()->m_axis;
-	FUN_004d7460();
+	CalculateRotationQuat();
 
 	if (FUN_inline_Desc()->m_range < 1e-6f || FUN_inline_Desc()->m_moveSpeed < 1e-6f ||
 		FUN_inline_Desc()->m_direction.FUN_inline_LengthSq() < 1e-7f) {

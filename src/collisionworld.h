@@ -38,7 +38,7 @@ public:
 	scPartitioner(int p_a, sVec3* p_b, float p_c, int p_poolSize, int p_d, int p_unused);
 
 	int FUN_004f5260(scPartitionerInfo* p_item);
-	int FUN_004f5290(scPartitionerInfo* p_item);
+	int AddMobile(scPartitionerInfo* p_item);
 	int FUN_004f52d0(scPartitionerInfo* p_item);
 	int FUN_004f52f0(scPartitionerInfo* p_item);
 	void FUN_004f5330(scPartitionerInfo* p_item);

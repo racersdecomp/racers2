@@ -132,7 +132,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, in
 	sCarBrickEntry* entry = p_data->m_entries;
 	for (i = 0; i < m_count; i++, entry++) {
 		cCarBrick* brick = (cCarBrick*) m_bricks[i];
-		brick->FUN_004037b0(entry->m_brick, entry->m_rot, ((cLegoUniqueBlocks*) m_unk0x04)->GetUniqueModel(entry->m_brick, entry->m_rot));
+		brick->ChangeBrickModel(entry->m_brick, entry->m_rot, ((cLegoUniqueBlocks*) m_unk0x04)->GetUniqueModel(entry->m_brick, entry->m_rot));
 		sVec3 v = entry->m_pos;
 		sMatrix33 m;
 		m.FUN_004a4d30(p_rot);
@@ -143,7 +143,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, in
 		cUnk0x54* base = (cUnk0x54*) ((char*) brick + 0x58);
 		base->SetPos(&v);
 		base->SetRot(p_rot);
-		brick->FUN_00403d10();
+		brick->Activate();
 	}
 
 	int chassis = p_data->m_chassis;

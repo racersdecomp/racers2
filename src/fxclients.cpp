@@ -1158,7 +1158,7 @@ void cExplosionScreenFlash::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x4730e0
-void cExplosionScreenFlash::FUN_004730e0(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range)
+void cExplosionScreenFlash::Initiate(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range)
 {
 	m_sprite->SetColour(&p_color);
 	m_alpha = p_alpha;

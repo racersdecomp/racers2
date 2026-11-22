@@ -44,7 +44,7 @@ public:
 // The game state object at 0x554470 (cutscene.h; +0x58 is the game mode, 9 = racing).
 typedef cUnk0x554470 sUnk0x554470;
 
-// The object at 0x554484 (FUN_004119b0): startlights.h.
+// The object at 0x554484 (PlayStoryContinuationScript): startlights.h.
 
 // The renderer object at gpRenderer + 0x80; slot 0 draws a light.
 class cLightRenderer {

@@ -237,7 +237,7 @@ void cSplineLinker::FUN_004d7270(cSplineObject* p_spline, cGeneralStatic* p_targ
 }
 
 // FUNCTION: LEGORACERS2 0x4d7300
-void cSplineLinker::FUN_004d7300()
+void cSplineLinker::StopMotion()
 {
 	cGeneralStatic* target = m_target;
 	if (target) {

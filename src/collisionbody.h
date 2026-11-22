@@ -104,7 +104,7 @@ public:
 	scShape(int p_source);   // 0x4f9110
 	~scShape();              // 0x4f9640
 
-	void FUN_004f9150();
+	void Reset();
 	sVec3* FUN_004f91f0(sVec3* p_out); // minimum corner
 	sVec3* FUN_004f9340(sVec3* p_out); // maximum corner
 	void FUN_004f9490(int p_a, int p_b, int p_c, int p_d);
@@ -135,7 +135,7 @@ public:
 	~scChilds(); // 0x4fa600
 
 	int FUN_004fa670(int p_dst, int* p_size, int p_arg);                // pack
-	int FUN_004fa790(int p_base);                                       // unpack
+	int Read(int p_base);                                       // unpack
 	cCollisionObject** AddCollisionObjects(cCollisionObject* p_parent, int* p_count); // create the sub-bodies
 	cUnk0x4f50e0* FUN_004fa8b0(unsigned int p_index);                   // placement of a sub-body
 
@@ -214,7 +214,7 @@ public:
 		(sUnk0x1c&) m_bounds = b;
 	}
 	int Read(int p_base);                         // unpack in place (hullnode.cpp)
-	int FUN_004fab00(int p_dst, int* p_size, int p_arg);  // pack (hullpack.cpp)
+	int Write(int p_dst, int* p_size, int p_arg);  // pack (hullpack.cpp)
 	int FUN_004d8190(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out);
 
 	int m_unk0x00;                // 0x00
@@ -250,7 +250,7 @@ public:
 	void FUN_004d8150();
 	int RayIntersect(const sVec3* p_start, const sVec3* p_dir, sUnk0x4d81b0* p_out);
 	void FUN_004d8300(int p_index, const sVec3* p_pos, int p_unused);
-	void FUN_004d8330(scOBox* p_box); // world-space bounding box
+	void GetOBox(scOBox* p_box); // world-space bounding box
 	void SetupAsRay(const sVec3* p_pos, const sVec3* p_axis, float p_scale);
 
 	sCollisionShape* FUN_inline_GetShape() { return (sCollisionShape*) m_owner; }

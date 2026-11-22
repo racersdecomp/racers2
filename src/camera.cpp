@@ -333,13 +333,13 @@ int cCamera::VTable0x20()
 		if (target) {
 			switch (VTable0x54()) {
 			case 0:
-				return FUN_004baa90(target);
+				return LookFromObjectCentre(target);
 			case 1:
 				return FUN_004bab60(target);
 			case 3:
 				return FlyCamera();
 			case 2:
-				return FUN_004bac80(target);
+				return CameraBackAbove(target);
 			case 4: {
 				cMobileBody* other = (cMobileBody*) m_unk0x184->m_unk0x54;
 				return PointAtObjectFromHost(other, target);
@@ -366,7 +366,7 @@ void cCamera::FUN_004ba9f0()
 }
 
 // FUNCTION: LEGORACERS2 0x4baa90
-int cCamera::FUN_004baa90(cMobileBody* p_target)
+int cCamera::LookFromObjectCentre(cMobileBody* p_target)
 {
 	sQuat* other = VTable0x5c();
 	sQuat rot;
@@ -425,7 +425,7 @@ void cCamera::VTable0x64(float* p_back, float* p_up)
 }
 
 // FUNCTION: LEGORACERS2 0x4bac80
-int cCamera::FUN_004bac80(cMobileBody* p_target)
+int cCamera::CameraBackAbove(cMobileBody* p_target)
 {
 	sMatrix33* matrix = p_target->GetMatrix();
 	sVec3C dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);

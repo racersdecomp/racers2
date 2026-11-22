@@ -142,7 +142,7 @@ int cTextBox::VTable0x18(float p_dt)
 	}
 
 	m_timer = p_dt * m_speed + m_timer;
-	if (m_timer >= g_unk0x530a08 && FUN_00438be0() != 0) {
+	if (m_timer >= g_unk0x530a08 && CheckForDownPress() != 0) {
 		m_timer = 0.0f;
 		m_wait = 0.0f;
 	}
@@ -422,7 +422,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 void cTextBox::End()
 {
 	m_active = 0;
-	FUN_00438c90();
+	EndJibber();
 
 	int i;
 	for (i = 3; i >= 0; i--) {
@@ -622,7 +622,7 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 			break;
 		}
 		if (!inside && glyphs != 0) {
-			if (glyphs->FUN_004c4f70(src, &length)) {
+			if (glyphs->IsCharASpecialCharIcon(src, &length)) {
 				remaining = length;
 				inside = 1;
 				if (!full) {
@@ -631,7 +631,7 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 			}
 			else {
 				expanded = g_unk0x56c234;
-				if (glyphs->FUN_004c5110(src, &length, &expanded)) {
+				if (glyphs->IsCharASpecialCharString(src, &length, &expanded)) {
 					*expanded = 0;
 					inside = 1;
 					saved = src + length;
@@ -720,7 +720,7 @@ void cTextBox::FUN_00438b50(float p_speed)
 }
 
 // FUNCTION: LEGORACERS2 0x438be0
-int cTextBox::FUN_00438be0()
+int cTextBox::CheckForDownPress()
 {
 	if (g_unk0x554450 != 0) {
 		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
@@ -738,7 +738,7 @@ int cTextBox::FUN_00438be0()
 // FUNCTION: LEGORACERS2 0x438c40
 void cTextBox::StartJibber()
 {
-	FUN_00438c90();
+	EndJibber();
 	if (m_mode != 1 && m_speaker > -1 && g_textBoxSpeakers[m_speaker].m_voiceSet != -1) {
 		m_voice = GetRandomJibber(m_speaker, &m_variant);
 		m_voice->VTable0x1c(m_speed);
@@ -747,7 +747,7 @@ void cTextBox::StartJibber()
 }
 
 // FUNCTION: LEGORACERS2 0x438c90
-void cTextBox::FUN_00438c90()
+void cTextBox::EndJibber()
 {
 	if (m_voice != 0) {
 		m_voice->VTable0x38();
@@ -760,7 +760,7 @@ void cTextBox::FUN_00438c90()
 void cTextBox::UpdateJibber(float p_dt)
 {
 	if (m_mode == 1 || m_speaker <= -1 || g_textBoxSpeakers[m_speaker].m_voiceSet == -1) {
-		FUN_00438c90();
+		EndJibber();
 		return;
 	}
 
@@ -774,7 +774,7 @@ void cTextBox::UpdateJibber(float p_dt)
 		if (sound->VTable0x48(id) != 0) {
 			return;
 		}
-		FUN_00438c90();
+		EndJibber();
 	}
 
 	if (m_done == 0) {

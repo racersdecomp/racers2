@@ -354,7 +354,7 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 	float drive = 0.0f;
 	cCar* car = FUN_004cca50();
 	if (car) {
-		base = car->FUN_004c8020(m_unk0x1fc);
+		base = car->GetBrakeTorqueMagnitude(m_unk0x1fc);
 	}
 
 	float target = base + FUN_inline_WheelAbs2(m_unk0x260) + 100.0f;

@@ -63,7 +63,7 @@ sGridCell::sGridCell()
 // FUNCTION: LEGORACERS2 0x5084c0
 void sGridCell::Add(scPartitionerInfo* p_entry, scNodeBuffer* p_pool)
 {
-	m_head = p_pool->AllocBefore((int) p_entry, m_head);
+	m_head = p_pool->New((int) p_entry, m_head);
 }
 
 // FUNCTION: LEGORACERS2 0x5084e0

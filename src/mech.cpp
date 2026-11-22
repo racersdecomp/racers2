@@ -132,7 +132,7 @@ void cLegoMechRacer::ShutDownObject()
 	cLegoRacer::ShutDownObject();
 	m_unk0x1e8->m_unk0x48->SetShadowable(0, 0, 1);
 	m_unk0x1f4->ShutDownObject();
-	FUN_00447120();
+	ShutdownFootsteps();
 	if (m_unk0x1f4) {
 		delete m_unk0x1f4;
 	}
@@ -410,7 +410,7 @@ void cLegoMechRacer::SetupFootsteps()
 }
 
 // FUNCTION: LEGORACERS2 0x447120
-void cLegoMechRacer::FUN_00447120()
+void cLegoMechRacer::ShutdownFootsteps()
 {
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	cMechBody* body = m_unk0x1f4;

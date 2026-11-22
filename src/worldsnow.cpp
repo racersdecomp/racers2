@@ -398,7 +398,7 @@ slots:
 			}
 
 			sVec2 move(0.0f, (float) s->m_cur * 0.000125f);
-			s->m_sprite->FUN_004b2f00(&move);
+			s->m_sprite->MovePosition(&move);
 			FUN_inline_SetSpriteSpin(s->m_sprite,
 									 (0.00390625f * (float) s->m_cur) * s->m_spin + FUN_inline_GetSpriteSpin(s->m_sprite));
 

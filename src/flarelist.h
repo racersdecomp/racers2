@@ -65,7 +65,7 @@ public:
 	void LoadFlareTexture(int p_index, int p_load);  // load or release a texture
 	int StartFlare(sFlareDesc* p_desc);        // add a flare, returns its handle or -1
 	void StopFlare(int p_handle);             // remove a flare
-	void FUN_004773a0(int p_handle, float p_alpha); // fade a flare
+	void SetBrightness(int p_handle, float p_alpha); // fade a flare
 	void PositionFlareAtParent(sFlareEntry* p_entry);     // follow the attached object
 
 	sFlareEntry m_entries[0x100]; // 0x0004

@@ -149,7 +149,7 @@ cEffectSkidmarks::cEffectSkidmarks(int p_type, int p_maxQuads, int p_capacity)
 
 // Clear the counters and fill the vertex buffer with zeroed vertices.
 // FUNCTION: LEGORACERS2 0x47a330
-void cEffectSkidmarks::FUN_0047a330()
+void cEffectSkidmarks::Reset()
 {
 	m_used = 0;
 	m_counter = 0;
@@ -256,7 +256,7 @@ inline void FUN_inline_SkidAddStage(sModelMeshLayers* p_layers, int p_id, int p_
 // FUNCTION: LEGORACERS2 0x47a3f0
 void cEffectSkidmarks::Initialise()
 {
-	if (FUN_0047a9b0() != 0) {
+	if (IsInitialised() != 0) {
 		Fatal("Skidmark Effects already initialised.");
 	}
 
@@ -311,7 +311,7 @@ void cEffectSkidmarks::Initialise()
 		indices->VTable0x08(1, 1);
 	}
 
-	FUN_0047a330();
+	Reset();
 	FUN_inline_SkidRenderer()->VTable0x48((cRenderGroup*) m_mesh);
 }
 
@@ -381,7 +381,7 @@ float cEffectSkidmarks::FUN_0047a990()
 }
 
 // FUNCTION: LEGORACERS2 0x47a9b0
-int cEffectSkidmarks::FUN_0047a9b0()
+int cEffectSkidmarks::IsInitialised()
 {
 	return WheelTracks != 0;
 }
@@ -437,7 +437,7 @@ int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const sVec3* p_pos, const sVec
 // FUNCTION: LEGORACERS2 0x47a6d0
 void cEffectSkidmarks::VTable0x10()
 {
-	if (!FUN_0047a9b0()) {
+	if (!IsInitialised()) {
 		Fatal("Skidmark Effect already shut down.");
 	}
 	cRenderGroup* mesh = (cRenderGroup*) m_mesh; // the skid mesh is a model mesh (0x4a7cc0 destructor)

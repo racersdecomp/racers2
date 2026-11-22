@@ -70,9 +70,9 @@ struct sUnk0x554474 : public cObject {
 	void AdjustDynamicCatchup();           // rubber banding of the cars
 	void EndRace(int p_flag); // shut the race down
 	void RestartRace(int p_a);    // restart
-	void FUN_0040e870(int p_a, int p_b, int p_c); // start a given cup / track
+	void NextRace(int p_a, int p_b, int p_c); // start a given cup / track
 	void QuitRace(int p_a);    // leave the race
-	void FUN_0040e970(int p_a);    // go to track p_a + 1 of the cup
+	void QuitRaceToBonus(int p_a);    // go to track p_a + 1 of the cup
 	cCutscene* GetEndOfRaceScript(int p_won); // the cutscene to play after the race
 	int PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts();
 	void StopRacersAndWeapons();

@@ -111,7 +111,7 @@ void cLegoWeapon::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x481540
-int cLegoWeapon::FUN_00481540()
+int cLegoWeapon::StealWeapon()
 {
 	if (m_state != 3) {
 		return 0;
@@ -123,7 +123,7 @@ int cLegoWeapon::FUN_00481540()
 }
 
 // FUNCTION: LEGORACERS2 0x481570
-void cLegoWeapon::FUN_00481570(int p_a)
+void cLegoWeapon::StealWeaponFinish(int p_a)
 {
 	if (m_state == 1) {
 		m_state = 3;

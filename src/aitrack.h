@@ -17,7 +17,7 @@
 // (0x4b6230 - 0x4b6bc0), which take section pointers and quad indices by reference.
 //
 // Kill volumes: cKillSphere and cKillBox register with cKillSphereSupervisor (looked up by the name
-// "KillSphereSupervisor"); FUN_004b55c0 asks whether a point is inside any of them.
+// "KillSphereSupervisor"); TestPosition asks whether a point is inside any of them.
 //
 // Class names are guesses taken from the factory names (cAISupervisor, cAISection, cAIQuad,
 // cKillSphere, cKillBox, cKillSphereSupervisor).
@@ -123,7 +123,7 @@ public:
 	void FUN_004b5540(cKillBox* p_box);        // add
 	void FUN_004b5570(cKillSphere* p_sphere);  // remove
 	void FUN_004b5590(cKillBox* p_box);        // remove
-	int FUN_004b55c0(float* p_pos);            // 1 if the point is inside a sphere or a box
+	int TestPosition(float* p_pos);            // 1 if the point is inside a sphere or a box
 
 	cKillSphere* m_spheres[64]; // 0x58
 	cKillBox* m_boxes[64];      // 0x158
@@ -277,7 +277,7 @@ public:
 	void FUN_004a2f10();                                       // 0x4b6060: copy the description, clear the tables
 	void FUN_004b60c0(cAISection* p_section);                  // register a section
 	cObject* RegisterObject(int p_car, String24 p_className, int p_extra); // create an AI agent for a car
-	void FUN_004b61b0(int p_car, int p_newCar);                // retarget an agent and clear its list
+	void ChangeRegisteredObject(int p_car, int p_newCar);                // retarget an agent and clear its list
 	sAIAgent* GetAIObject(int p_car);                         // find the agent of a car
 
 	// Advance the (section, quad) pair p_section / p_quad along the track (forwards when p_forward is

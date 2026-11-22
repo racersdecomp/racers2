@@ -680,7 +680,7 @@ int cSlider::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 		}
 		if (m_dragging) {
 			cursor->SetCursorActive(1);
-			float pos = FUN_0041ab60();
+			float pos = FindMouseSliderVal();
 			if (cursor->m_buttons & 1) {
 				value = pos;
 			}
@@ -690,7 +690,7 @@ int cSlider::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 			}
 		}
 		else if (any && (cursor->m_pressed & 1)) {
-			float pos = FUN_0041ab60();
+			float pos = FindMouseSliderVal();
 			if (hits[3]) {
 				m_dragging = 1;
 				value = pos;
@@ -804,7 +804,7 @@ bounds:
 }
 
 // FUNCTION: LEGORACERS2 0x41ab60
-float cSlider::FUN_0041ab60()
+float cSlider::FindMouseSliderVal()
 {
 	sPoint2 mouse;
 	g_unk0x554470->m_cursor->GetCursorPosition((sVec2*) &mouse);

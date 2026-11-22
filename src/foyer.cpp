@@ -284,7 +284,7 @@ int cFoyerManager::VTable0x18(float p_time)
 			case 4: {
 				sRaceBits bits = g_unk0x554484->m_raceBits;
 				if (bits.IsTrackUnlocked(gpRaceData->m_unk0x0c, spot + 1) || gpRaceData->m_unk0x04 == 0) {
-					FUN_0043aaf0(spot + 1);
+					GoToRace(spot + 1);
 				}
 				break;
 			}
@@ -326,7 +326,7 @@ int cFoyerManager::VTable0x18(float p_time)
 		case 4:
 		case 5:
 		case 6:
-			FUN_0043aaf0(m_unk0x154 - 2);
+			GoToRace(m_unk0x154 - 2);
 			break;
 		case 7:
 		case 8: {
@@ -435,7 +435,7 @@ void cFoyerManager::EndFoyer()
 }
 
 // FUNCTION: LEGORACERS2 0x43aab0
-void cFoyerManager::FUN_0043aab0()
+void cFoyerManager::QuitFoyer()
 {
 	DoScreenFade(8);
 }
@@ -449,7 +449,7 @@ void cFoyerManager::FUN_0043aac0(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43aaf0
-void cFoyerManager::FUN_0043aaf0(int p_a)
+void cFoyerManager::GoToRace(int p_a)
 {
 	gpRaceData->m_unk0x10 = p_a;
 	if (gpRaceData->m_unk0x0c) {
@@ -462,7 +462,7 @@ void cFoyerManager::FUN_0043aaf0(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43ab40
-void cFoyerManager::FUN_0043ab40(int p_a, int p_b)
+void cFoyerManager::GoToBonus(int p_a, int p_b)
 {
 	gpRaceData->m_unk0x10 = p_a + 1;
 	DoScreenFade(6);
@@ -488,7 +488,7 @@ void cFoyerManager::FreezePlayers(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43abf0
-int cFoyerManager::FUN_0043abf0(sVec3* p_out)
+int cFoyerManager::GetTargetPos(sVec3* p_out)
 {
 	if (!m_hasPos) {
 		return 0;
@@ -507,7 +507,7 @@ void cFoyerManager::SetTargetPos(int p_a)
 			m_hasPos = 1;
 			g_unk0x554484->FUN_00411d40(&p_a, &other);
 			if (p_a != -1) {
-				FUN_0043acb0(p_a);
+				SetFoyerTargetTrigger(p_a);
 				return;
 			}
 
@@ -522,7 +522,7 @@ void cFoyerManager::SetTargetPos(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43acb0
-void cFoyerManager::FUN_0043acb0(int p_i)
+void cFoyerManager::SetFoyerTargetTrigger(int p_i)
 {
 	if (p_i >= 0 && p_i <= 6) {
 		cPositionalObj* object = (cPositionalObj*) FUN_004a37f0(&g_progressScriptNames[p_i], 1, 0);
@@ -725,7 +725,7 @@ void cFoyerManager::SetChallengePositions(int p_a)
 	if (p_a == 1) {
 		if (g_unk0x554484->m_raceBits.HasWorldBeenVisited(0)) {
 			cCutscene* scene = (cCutscene*) FUN_0047f990("intro");
-			cFoyerNode* node = (cFoyerNode*) scene->FUN_004801a0(1);
+			cFoyerNode* node = (cFoyerNode*) scene->GetActorSkeleton(1);
 			cPosRotObject* spot = (cPosRotObject*) FUN_004a37f0(&String24("intro2_sparkypos"), 1, 0);
 			node->m_inner.VTable0x20(&spot->m_pos);
 			node->m_inner.VTable0x24(&spot->m_rot);

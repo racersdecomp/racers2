@@ -1327,7 +1327,7 @@ void cLegoCar::DisableCar()
 }
 
 // FUNCTION: LEGORACERS2 0x444440
-void cLegoCar::FUN_00444440()
+void cLegoCar::EnableCar()
 {
 	FUN_inline_Hide(this);
 	FUN_inline_ClearBit2(this);
@@ -1541,7 +1541,7 @@ void cLegoCar::FUN_00444530(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4445a0
-void cLegoCar::FUN_004445a0()
+void cLegoCar::RepairTheCarTotally()
 {
 	float v = 3.0f;
 	m_unk0x2bc = m_unk0x2b0;
@@ -1632,7 +1632,7 @@ void cLegoCar::DamageCar(float p_a)
 				}
 				p_a = p_a - chunk;
 				if (p_a <= limit) {
-					m_unk0x298->FUN_0043f4e0(5.0f);
+					m_unk0x298->DetatchNextBrick(5.0f);
 					limit = limit - m_unk0x2c0;
 				}
 			}

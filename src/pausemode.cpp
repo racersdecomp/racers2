@@ -44,7 +44,7 @@ void cPauseMode::FUN_004bb780(int p_a)
 // FUNCTION: LEGORACERS2 0x4bb7a0
 void cPauseMode::FUN_004bb7a0()
 {
-	m_time = FUN_00434150();
+	m_time = GetCurrentTimeInSeconds();
 
 	if (m_listener) {
 		m_listener->VTable0x08(m_pauseArg);
@@ -59,7 +59,7 @@ void cPauseMode::FUN_004bb7a0()
 // FUNCTION: LEGORACERS2 0x4bb7f0
 void cPauseMode::FUN_004bb7f0()
 {
-	m_time = FUN_00434150();
+	m_time = GetCurrentTimeInSeconds();
 
 	if (m_listener) {
 		m_listener->VTable0x0c();
@@ -89,7 +89,7 @@ void cPauseMode::UpdatePauseMode()
 	}
 
 	if (m_paused) {
-		float now = FUN_00434150();
+		float now = GetCurrentTimeInSeconds();
 		float dt = now - m_time;
 		m_time = now;
 
@@ -104,7 +104,7 @@ void cPauseMode::UpdatePauseMode()
 // FUNCTION: LEGORACERS2 0x4bb8f0
 void cPauseMode::FUN_004bb8f0(float p_delay)
 {
-	m_timerEnd = FUN_00434150() + p_delay;
+	m_timerEnd = GetCurrentTimeInSeconds() + p_delay;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb910
@@ -114,7 +114,7 @@ int cPauseMode::FUN_004bb910()
 		return 0;
 	}
 
-	float now = FUN_00434150();
+	float now = GetCurrentTimeInSeconds();
 
 	if (now < m_time) {
 		m_timerEnd = -1.0f;
@@ -154,7 +154,7 @@ void cPauseModeController::FUN_004bb9a0(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4bb9b0
-void cPauseModeController::FUN_004bb9b0(float p_dt)
+void cPauseModeController::UpdatePauseMode(float p_dt)
 {
 	g_overlayManager.VTable0x18(p_dt);
 }

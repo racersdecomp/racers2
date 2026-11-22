@@ -27,7 +27,7 @@ public:
 	void Free(void* p_ptr);
 	void* InternalMalloc(unsigned int p_size, int p_front);
 	void InternalFree(void* p_ptr);
-	void UpdateRover();
+	void InternalFixgpCurr();
 	sMemBlock* FindNextFit(sMemBlock** p_start, unsigned int p_units);
 	sMemBlock* FindFromEnd(sMemBlock** p_start, unsigned int p_units);
 	void InitBlock(sMemBlock* p_block, void* p_end, unsigned int p_size);

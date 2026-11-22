@@ -22,7 +22,7 @@ struct sFontPtrs {
 class cLegoFontManager {
 public:
 	cLegoFontManager();                     // 0x42ce60
-	void FUN_0042ce80();            // release all four fonts
+	void ShutDown();            // release all four fonts
 	void LoadFonts(unsigned int p_mode); // create the selected fonts
 	void DestroyFonts(int p_mode);          // release the selected fonts
 

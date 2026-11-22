@@ -52,7 +52,7 @@ public:
 	void StateActive(float p_time);
 	void StateInAir(float p_time);
 	void SetState(int p_mode, sVec3* p_a, sVec3* p_b);
-	int FUN_00496430();
+	int IgnoreRacerCollision();
 
 	int m_unk0x180;       // 0x180: state, 0..4
 	cGeneralMobile* m_unk0x184; // 0x184

@@ -57,7 +57,7 @@ int scPartitioner::FUN_004f5260(scPartitionerInfo* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5290
-int scPartitioner::FUN_004f5290(scPartitionerInfo* p_item)
+int scPartitioner::AddMobile(scPartitionerInfo* p_item)
 {
 	int handle = m_unk0x08->FUN_004f5160(p_item);
 	if (handle != -1) {
@@ -131,7 +131,7 @@ int scPartitioner::RayIntersect(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_re
 	dir.m_y -= p_start->m_y;
 	dir.m_z -= p_start->m_z;
 	p_result->m_unk0x24 = 1.0f;
-	int a = m_unk0x04->FUN_00507e60(&volume, p_start, &dir, p_result);
+	int a = m_unk0x04->RayIntersect(&volume, p_start, &dir, p_result);
 	int b = m_unk0x00->FUN_005088f0(&volume, p_start, &dir, p_result);
 	return a | b;
 }

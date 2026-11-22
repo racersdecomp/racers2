@@ -89,7 +89,7 @@ public:
 	void ShutDownObject();           // vtable+0x1c: destroy the timers
 	virtual int VTable0x50();      // vtable+0x50: size of the object
 
-	cLapTimer* FUN_004c1be0(int p_maxLaps, int p_maxBest); // get a free timer
+	cLapTimer* GetLapTimer(int p_maxLaps, int p_maxBest); // get a free timer
 	void FUN_004c1c50(cLapTimer* p_timer, int p_maxLaps, int p_maxBest);
 
 	cLapTimer* m_timers[8]; // 0x58

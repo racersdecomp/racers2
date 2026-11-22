@@ -53,7 +53,7 @@ public:
 	virtual int VTable0x34(sContact* p_contact); // cUnk0x54 slot 0x34: forwarder to sWeaponPickupHook::FUN_00489860
 
 	void SetStatus(int p_state);
-	void FUN_004898a0(float p_dt);
+	void UpdateFloatingBrick(float p_dt);
 	void FUN_00489850();
 
 	int m_state;      // 0xb4

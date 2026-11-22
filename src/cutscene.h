@@ -128,7 +128,7 @@ public:
 	{
 		((cSplineLinker*) this)->FUN_004d7270((cSplineObject*) p_a, (cGeneralStatic*) p_b, p_c, p_d);
 	}
-	void FUN_004d7300() { ((cSplineLinker*) this)->FUN_004d7300(); }
+	void StopMotion() { ((cSplineLinker*) this)->StopMotion(); }
 };
 
 // Instance: cCinematicDirector (cinematicmanager.h). FUN_0047e360: cTriggerManager (unk5331f0.h).
@@ -209,13 +209,13 @@ public:
 
 	int ProcessStateActive(float p_time);
 	int ProcessStateYesNo(float p_time);
-	int FUN_0047f6a0(float p_time);
+	int ProcessStateSparkyMenu(float p_time);
 	void FUN_0047f6e0();
 	void ExecutePendingEvents();
 	void Activate(cCutsceneTarget* p_target, int p_a);
 	void DeActivate();
 	void Start();
-	void FUN_0047fda0();
+	void End();
 	void UpdateActors(float p_time);
 	void FUN_0047fe40(int p_slot);
 	void ProcessFastForward(float* p_time);
@@ -223,14 +223,14 @@ public:
 	void EnterYesNoState();
 	void EnterSparkyMenuState();
 	void StartSplineLinker(int p_i, int p_a, int p_b, int p_c, float p_f);
-	cObject* FUN_004801a0(int p_i);
-	// FUN_0047d0b0: the list is the same object as cEventList (eventlist.h); event.cpp calls it there.
+	cObject* GetActorSkeleton(int p_i);
+	// GetNextEventTime: the list is the same object as cEventList (eventlist.h); event.cpp calls it there.
 	int IsRunning();
 	unsigned int FUN_004801e0();
 	int FUN_00480200();
-	void FUN_00480210(float p_after, float p_delta);
-	void FUN_00480270(float p_from, float p_to, float p_new);
-	int FUN_00480300(float p_time);
+	void PushEvents(float p_after, float p_delta);
+	void StretchEvents(float p_from, float p_to, float p_new);
+	int FindEventWithTime(float p_time);
 
 	int m_state;                      // 0x58
 	int m_unk0x5c;                    // 0x5c

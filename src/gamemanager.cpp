@@ -82,7 +82,7 @@ void cGameManager::InitialiseGameData()
 	}
 
 	for (int k = 0; k < 2; k++) {
-		FUN_0040a000(&m_unk0x1e4[k], 1, k);
+		SetDefaultControllerMappings(&m_unk0x1e4[k], 1, k);
 	}
 
 	m_unk0x350.UnlockWorld(0);
@@ -101,7 +101,7 @@ void cGameManager::InitialiseGameData()
 
 	PlayMusic(0, -1);
 	m_unk0x78->SetSoundSettings();
-	m_unk0x78->FUN_00427970();
+	m_unk0x78->SetSoundQuality();
 	FUN_004af2f0(1)->VTable0x28(0, 0);
 }
 
@@ -169,7 +169,7 @@ void sControlSetup::SetPlayerName(const sPlayerName* p_name, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x40ad60
-void sControllerConfig::FUN_0040ad60(cControlSink* p_sink)
+void sControllerConfig::MapController(cControlSink* p_sink)
 {
 	sInputEvent event;
 	p_sink->m_unk0x14 = 0;
@@ -335,7 +335,7 @@ void cTrackLockData::UnlockAllBonuses()
 	for (int i = 0; i < 5; i++) {
 		for (int j = 0; j < 2; j++) {
 			if (IsBonusUnlocked(i, j) == 0) {
-				FUN_0040b160(i, j, 0);
+				UnlockBonus(i, j, 0);
 			}
 		}
 	}
@@ -372,7 +372,7 @@ void cTrackLockData::UnlockWorld(unsigned int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x40b0d0
-void cTrackLockData::FUN_0040b0d0(int p_a, int p_b)
+void cTrackLockData::UnlockTrack(int p_a, int p_b)
 {
 	m_unk0x00 |= 1 << (p_a * 5 + 4 + p_b);
 }
@@ -396,7 +396,7 @@ int cTrackLockData::HasWorldBeenVisited(unsigned int p_bit)
 }
 
 // FUNCTION: LEGORACERS2 0x40b160
-void cTrackLockData::FUN_0040b160(int p_a, int p_b, int p_c)
+void cTrackLockData::UnlockBonus(int p_a, int p_b, int p_c)
 {
 	m_unk0x04 |= 1 << (p_a * 3 + p_b);
 	if (p_b == 0 && p_c == 1) {
@@ -472,7 +472,7 @@ void cTrackLockData::FUN_0040b2c0(int p_a, int p_b)
 			for (int j = 1; j <= 5; j++) {
 				if (j != 5 || (p_a != 0 && i != 0)) {
 					if (IsTrackUnlocked(i, j) == 0) {
-						FUN_0040b0d0(i, j);
+						UnlockTrack(i, j);
 					}
 				}
 			}
@@ -480,7 +480,7 @@ void cTrackLockData::FUN_0040b2c0(int p_a, int p_b)
 			if (p_b != 0) {
 				for (int k = 0; k < 2; k++) {
 					if (IsBonusUnlocked(i, k) == 0) {
-						FUN_0040b160(i, k, 0);
+						UnlockBonus(i, k, 0);
 					}
 				}
 			}
@@ -495,7 +495,7 @@ void cCarLockData::LockAll()
 }
 
 // FUNCTION: LEGORACERS2 0x40b350
-void cCarLockData::FUN_0040b350()
+void cCarLockData::UnlockAll()
 {
 	m_flags = 0xffffffff;
 }

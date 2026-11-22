@@ -718,7 +718,7 @@ void cWeaponPickupBandRenderer::VTable0x0c(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4911e0
-void cWeaponsManager::FUN_004911e0(cObject* p_object)
+void cWeaponsManager::RenderPickupBand(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	int light = g_renderer->FUN_004bdf00(mobile.GetPos());
@@ -738,7 +738,7 @@ void cBonusPickupRenderer::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x4917c0
-void cWeaponsManager::FUN_004917c0(cObject* p_object)
+void cWeaponsManager::RenderBonusPickup(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	int light = g_renderer->FUN_004bdf00(mobile.GetPos());

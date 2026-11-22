@@ -10,7 +10,7 @@ class cObject;
 // Names (String24, sFileName) are decompiled: see name.h.
 #include "name.h"
 
-// Application object (cApplication, cLegoRacer2Application, GetApp, FUN_0049ada0): decompiled, see app.h.
+// Application object (cApplication, cLegoRacer2Application, GetApp, UserFunc_GetFileSysMode): decompiled, see app.h.
 #include "app.h"
 
 // Error / log output.
@@ -139,7 +139,7 @@ public:
 	sSurface* GetSurfaceProps();                      // mobilebody.cpp: g_surfaceManager->GetSurface(m_unk0x58)
 	void FUN_004a6bb0(cUnk0x54* p_other, int p_flag);
 	void TryToSleep();
-	void FUN_004a6ec0(sVec3* p_out);
+	void GetRelativeAttachedPos(sVec3* p_out);
 	void UnlinkFromParentPhysics(int p_flag);
 };
 
@@ -163,7 +163,7 @@ class cPauseMode;
 int FUN_004b9810(int p_a, cUnk0x54* p_b);
 void FUN_004b9850(int p_a);
 void FUN_004b9870(int* p_a);
-void FUN_004a6190();
+void ResetPhysicsValues();
 void FUN_004e7080();
 void FUN_0049a490();
 void FUN_004e7b10();

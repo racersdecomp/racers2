@@ -36,7 +36,7 @@ public:
 	int FUN_004bb910();                           // timer still running
 	void FUN_004bb970();                          // cancel a pause request
 
-	float FUN_00434150(); // current time in seconds; does not use this (not in this unit)
+	float GetCurrentTimeInSeconds(); // current time in seconds; does not use this (not in this unit)
 
 	int m_paused;                 // 0x58
 	int m_pauseRequested;         // 0x5c
@@ -63,7 +63,7 @@ public:
 	void FUN_004bb980();           // register with gPauseMode
 	void FUN_004bb990();           // unregister
 	void FUN_004bb9a0(int p_a);
-	void FUN_004bb9b0(float p_dt); // update the 2D overlays
+	void UpdatePauseMode(float p_dt); // update the 2D overlays
 
 	int m_unk0x04; // 0x04
 };

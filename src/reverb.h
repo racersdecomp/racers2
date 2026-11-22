@@ -15,7 +15,7 @@ struct sReverbAreaParams {
 	float m_unk0x34;     // 0x34 reverb parameter (passed to the sound manager)
 	float m_unk0x38;     // 0x38 reverb parameter
 	int m_effect;      // 0x3c reverb effect
-	int m_unk0x40;     // 0x40 matched against the camera test (see cReverbAreaManager::FUN_0043dc40)
+	int m_unk0x40;     // 0x40 matched against the camera test (see cReverbAreaManager::GetReverbArea)
 };
 
 // Parameters of a cReverbInit in its description.
@@ -104,13 +104,13 @@ public:
 	int IsOutsideAllAreas(cObject* p_listener);
 	int FUN_0043d870(int p_index, sVec3 p_pos);
 	int VTable0x18(float p_time);
-	void FUN_0043dad0(int p_index, cReverbArea* p_area);
-	void FUN_0043db30(int p_index, int p_flag);
-	void FUN_0043dba0();
+	void EnterArea(int p_index, cReverbArea* p_area);
+	void LeaveArea(int p_index, int p_flag);
+	void EnterPauseMode();
 	void FUN_0043dbc0();
 	void FUN_0043dbf0(int p_index, const sVec3* p_pos);
 	void FUN_0043dc30();
-	cReverbArea* FUN_0043dc40(const sVec3* p_pos);
+	cReverbArea* GetReverbArea(const sVec3* p_pos);
 
 	int m_numAreas;               // 0x58
 	cReverbArea* m_areas[8];      // 0x5c

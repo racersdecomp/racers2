@@ -54,12 +54,12 @@ public:
 	void VTable0x14(cCollisionObject* p_body, int p_a, int p_b, int p_c);
 	void VTable0x10(cCollisionObject* p_body, int p_a, int p_b, int p_c);
 	cUnk0x4fa8f0* FUN_004f4cc0(cUnk0x4fa8f0* p_buffer);
-	cCollisionObject* FUN_004f4cf0(int p_model, cUnk0x54* p_owner);
+	cCollisionObject* AddInternal(int p_model, cUnk0x54* p_owner);
 	cUnk0x4fa8f0* AddTerrainInternal(int p_source);                // "Creating a new terrain."
-	int FUN_004f4dc0(cCollisionObject** p_body);                  // delete
-	void FUN_004f4df0(cCollisionObject* p_body);
+	int DeleteInternal(cCollisionObject** p_body);                  // delete
+	void DisableObjectInternal(cCollisionObject* p_body);
 	void FUN_004f4e00(cCollisionObject* p_body);
-	int FUN_004f4e10(cUnk0x4fa8f0** p_buffer);                // free
+	int FreeMemoryInternal(cUnk0x4fa8f0** p_buffer);                // free
 	int VTable0x04(scCollisionManager** p_out);
 	int VTable0x08(sVec3* p_centre, float p_radius, int p_a);
 	int VTable0x0c(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result);

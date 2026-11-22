@@ -192,7 +192,7 @@ int cWeaponStealth::VTable0x18(float p_time)
 				p_time = 0;
 				VTable0x60();
 				if (m_unk0x1a4) {
-					m_unk0x1a4->FUN_00481570((int) m_unk0x190);
+					m_unk0x1a4->StealWeaponFinish((int) m_unk0x190);
 				}
 			}
 			m_unk0x190->m_unk0x70 = p_time;
@@ -271,7 +271,7 @@ void cWeaponStealth::VTable0x3c(const String24* p_event, void* p_data)
 		{
 			if (m_unk0x188 == 1 && !m_unk0x1a4) {
 				cStealthVictim* v = (cStealthVictim*) g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) p_data);
-				if (v && v->FUN_00481540()) {
+				if (v && v->StealWeapon()) {
 					m_unk0x1a4 = v;
 					m_unk0x188 = 2;
 					m_unk0x194 = 0;

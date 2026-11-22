@@ -29,7 +29,7 @@
 
 // Real classes behind g6's provisional names.
 inline cCinematicDirector* Instance() { return cCinematicDirector::Instance(); }
-typedef cCinematicSpline cEventBuffer;           // buffer allocated by cCinematicEvent::FUN_004807d0 (0x30 bytes)
+typedef cCinematicSpline cEventBuffer;           // buffer allocated by cCinematicEvent::MakePath (0x30 bytes)
 typedef cScriptActor cEventActor;              // actors addressed by events
 typedef cEffectScreenFades cUnk0x478dd0;
 typedef cSecondaryEffectsManager sUnk0x5544a0;    // g_unk0x5544a0 (bonussupport.h)
@@ -112,7 +112,7 @@ public:
 	virtual int VTable0x50() { return 0; }
 	cEventBody* FUN_inline_Body() { return (cEventBody*) ((char*) this + 0x58); }
 
-	void FUN_004d7460() { ((cSpinner*) this)->FUN_004d7460(); } // (spinner.h)
+	void CalculateRotationQuat() { ((cSpinner*) this)->CalculateRotationQuat(); } // (spinner.h)
 	char m_unk0x58[0xc]; // 0x58 (the body)
 	float m_unk0x64;     // 0x64
 };

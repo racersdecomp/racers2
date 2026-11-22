@@ -76,7 +76,7 @@ void scNodeBuffer::Reset()
 }
 
 // FUNCTION: LEGORACERS2 0x507420
-scNodePtr* scNodeBuffer::AllocBefore(int p_data, scNodePtr* p_next)
+scNodePtr* scNodeBuffer::New(int p_data, scNodePtr* p_next)
 {
 	scNodePtr* node = m_free;
 
@@ -197,12 +197,12 @@ void scListPtr::Init()
 scNodePtr* scListPtr::Insert(int p_data)
 {
 	if (!m_compare || !m_head) {
-		m_head = m_pool->AllocBefore(p_data, m_head);
+		m_head = m_pool->New(p_data, m_head);
 		return m_head;
 	}
 
 	if (m_compare(m_head->m_data, p_data)) {
-		m_head = m_pool->AllocBefore(p_data, m_head);
+		m_head = m_pool->New(p_data, m_head);
 		return m_head;
 	}
 

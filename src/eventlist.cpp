@@ -10,9 +10,9 @@
 #include "memmanager.h"
 #include "camerarig.h"
 
-inline void sActorEntry::FUN_0047c260(cObject* p_obj)
+inline void sActorEntry::SetSkeleton(cObject* p_obj)
 {
-	((cScriptActor*) this)->FUN_0047c260((sCamOwner*) (void*) p_obj);
+	((cScriptActor*) this)->SetSkeleton((sCamOwner*) (void*) p_obj);
 }
 
 inline void sActorEntry::FUN_0047c270()
@@ -76,7 +76,7 @@ void cEventList::Build()
 			FUN_0047dce0();
 			break;
 		case 2:
-			FUN_0047db60();
+			KeywordJibber();
 			break;
 		case 5:
 			FUN_0047d420();
@@ -109,7 +109,7 @@ void cEventList::Build()
 			FUN_0047e080();
 			break;
 		case 0x29:
-			FUN_0047e0e0();
+			KeywordSparkyMenu();
 			break;
 		}
 
@@ -187,7 +187,7 @@ int cEventList::FUN_0047d070()
 }
 
 // FUNCTION: LEGORACERS2 0x47d0b0
-float cEventList::FUN_0047d0b0(float p_time, int p_a)
+float cEventList::GetNextEventTime(float p_time, int p_a)
 {
 	int i = 0;
 	int count = m_eventCount;
@@ -392,7 +392,7 @@ void cEventList::KeywordGlobal()
 			break;
 		case 0x11: {
 			cObject* obj = FUN_0047cf50(0);
-			m_actors[m_actorCount].FUN_0047c260(obj);
+			m_actors[m_actorCount].SetSkeleton(obj);
 			if (!obj) {
 				m_actors[m_actorCount].m_id = ValueForKey(5);
 			}
@@ -476,7 +476,7 @@ void cEventList::KeywordSetSound()
 }
 
 // FUNCTION: LEGORACERS2 0x47db60
-void cEventList::FUN_0047db60()
+void cEventList::KeywordJibber()
 {
 	sDesc0x480400 desc;
 	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
@@ -655,7 +655,7 @@ void cEventList::FUN_0047e080()
 }
 
 // FUNCTION: LEGORACERS2 0x47e0e0
-void cEventList::FUN_0047e0e0()
+void cEventList::KeywordSparkyMenu()
 {
 	sDesc0x480c10 desc;
 	desc.m_time = g_unk0x572f90;

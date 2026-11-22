@@ -38,7 +38,7 @@ struct sEventDescHead {
 // SIZE 0x94
 struct sActorEntry {
 	// The actor entry is a cScriptActor (camerarig.h); these forward to it (inline in eventlist.cpp).
-	inline void FUN_0047c260(cObject* p_obj);
+	inline void SetSkeleton(cObject* p_obj);
 	inline void FUN_0047c270();
 
 	cObject* m_obj;        // 0x00
@@ -195,12 +195,12 @@ public:
 	int FUN_0047d000(int p_table);      // read a token, look it up
 	void FUN_0047d040(float* p_out);    // read three floats
 	int FUN_0047d070();                 // actor index by the actor keyword table
-	float FUN_0047d0b0(float p_time, int p_a);
+	float GetNextEventTime(float p_time, int p_a);
 	void KeywordActor();
 	void FUN_0047d420();
 	void KeywordGlobal();
 	void KeywordSetSound();
-	void FUN_0047db60();
+	void KeywordJibber();
 	void KeywordRenderSleep();
 	void FUN_0047dce0();
 	void FUN_0047dcf0();
@@ -212,7 +212,7 @@ public:
 	void FUN_0047dee0();
 	void FUN_0047e020();
 	void FUN_0047e080();
-	void FUN_0047e0e0();
+	void KeywordSparkyMenu();
 
 	char m_unk0x00[0x68];      // 0x00
 	cObject* m_unk0x68;        // 0x68

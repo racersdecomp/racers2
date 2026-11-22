@@ -28,7 +28,7 @@ struct cCheckPointObjectInfo {
 
 	sVec3* FUN_004bca80();
 	void FUN_004bcb10();
-	void FUN_004bcba0(int p_laps, int p_loop);
+	void IncrementLap(int p_laps, int p_loop);
 
 	cGeneralMobile* m_racer; // 0x00
 	sVec3 m_lastPos;         // 0x04
@@ -119,9 +119,9 @@ public:
 		return 0;
 	}
 
-	void FUN_004bc160();
+	void ResetCheckPointSystem();
 	void FUN_004bc580(cCheckPoint* p_checkPoint);
-	cCheckPointObjectInfo* FUN_004bc5a0(cGeneralMobile* p_racer, int p_human);
+	cCheckPointObjectInfo* RegisterObject(cGeneralMobile* p_racer, int p_human);
 	void FUN_004bc690(cGeneralMobile* p_old, cGeneralMobile* p_new);
 	void FUN_004bc700();
 	void FUN_004bc760();

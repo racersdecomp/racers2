@@ -35,7 +35,7 @@ struct sFileName {
 	sFileName(const char* p_name); // 0x4a2320: clear and copy
 
 	void MakeNameTemporary();                                        // append "~"
-	char* FUN_004a23c0();                                       // extension (after the first '.'), or NULL
+	char* GetFileExtension();                                       // extension (after the first '.'), or NULL
 	void FUN_004a23e0(const char* p_name);                      // clear and copy (assign)
 	void FUN_004a2420(String24* p_out);                          // base name: no directory, no extension, max 17 chars
 	void FUN_004a2460();                                        // upper-case in place

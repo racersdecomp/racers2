@@ -230,7 +230,7 @@ cUnk0x496130* cUnk0x496120::FUN_00496130()
 void cBonusPickup::Render()
 {
 	if (IsVisible()) {
-		g_unk0x5544a4->FUN_004917c0(this);
+		g_unk0x5544a4->RenderBonusPickup(this);
 	}
 }
 
@@ -319,7 +319,7 @@ void cBonusPickup::SetState(int p_mode, sVec3* p_a, sVec3* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x496430
-int cBonusPickup::FUN_00496430()
+int cBonusPickup::IgnoreRacerCollision()
 {
 	return m_unk0x190 > 0.0f;
 }

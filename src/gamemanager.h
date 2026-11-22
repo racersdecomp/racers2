@@ -91,7 +91,7 @@ public:
 // SIZE 0xac
 struct sControllerConfig {
 	sControllerConfig(); // 0x4071f0
-	void FUN_0040ad60(cControlSink* p_sink); // send the configuration to the sink
+	void MapController(cControlSink* p_sink); // send the configuration to the sink
 
 	int m_unk0x00;           // 0x00
 	int m_mode;              // 0x04 1 or 3
@@ -127,11 +127,11 @@ struct cTrackLockData {
 	void UnlockAllBonuses();
 	int FUN_0040b070(int p_id);          // index of p_id in the list, or -1
 	void UnlockWorld(unsigned int p_id);
-	void FUN_0040b0d0(int p_a, int p_b);
+	void UnlockTrack(int p_a, int p_b);
 	int IsTrackUnlocked(int p_a, int p_b);
 	void FUN_0040b120(unsigned int p_bit);
 	int HasWorldBeenVisited(unsigned int p_bit);
-	void FUN_0040b160(int p_a, int p_b, int p_c);
+	void UnlockBonus(int p_a, int p_b, int p_c);
 	int IsBonusUnlocked(int p_a, int p_b);
 	int FUN_0040b1e0(int p_a);
 	void FUN_0040b200(int p_a, int p_b);
@@ -162,7 +162,7 @@ struct sSlotOrder {
 struct cCarLockData {
 	cCarLockData() { LockAll(); }
 	void LockAll(); // reset
-	void FUN_0040b350();
+	void UnlockAll();
 	void FUN_0040b360(int p_id);
 	int FUN_0040b390(int p_id);
 	void FUN_0040b3d0(const unsigned int* p_other);
@@ -296,22 +296,22 @@ public:
 	void FUN_0045f6c0();  // unregister them
 	int FUN_0040a6d0();   // ask for the save path (ignores this)
 	void ReinitialiseObjectsAndManagers();
-	void FUN_00409550();
+	void DestroyCameras();
 	void SetCamerasActive();
-	void FUN_00409fc0(cGmPlayerObj* p_obj);
-	void FUN_00409fe0(cGmPlayerObj* p_obj);
-	void FUN_0040a150(cGmPlayerObj* p_obj, int p_value);
+	void AssignController(cGmPlayerObj* p_obj);
+	void UnassignController(cGmPlayerObj* p_obj);
+	void SetHumanInputRecorded(cGmPlayerObj* p_obj, int p_value);
 	void LoadEverPresentThings(int p_a);
 	void DestroyEverPresentThings(int p_a);
 	void FixUpFonts();
 	void CachePlayerExpressions(int p_a);
 	void SetDefaultPlayerNames();
-	void FUN_004091a0();
+	void ResetInGameManagers();
 	void DestroyInGameManagers();
 	void LoadWorld();
 	void DestroyWorld();
 	char* GetWorldName(int p_level);
-	void FUN_0040a000(sControllerConfig* p_config, int p_mode, int p_index);
+	void SetDefaultControllerMappings(sControllerConfig* p_config, int p_mode, int p_index);
 	void PlayMusic(int p_a, int p_b);
 	void PlayBootVideos();
 	int FUN_0040a540(int p_set, int* p_language);

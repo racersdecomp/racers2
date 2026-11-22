@@ -375,7 +375,7 @@ void cObjectList::FUN_004a3580()
 {
 	ReallocList(0);
 	EnsureHeirarchyOrder();
-	FUN_004a6190();
+	ResetPhysicsValues();
 
 	for (unsigned int i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
@@ -398,7 +398,7 @@ void cObjectList::ReInitialiseAllObjects()
 	ReallocList(0);
 	EnsureHeirarchyOrder();
 	pCollisionSystem->VTable0x18();
-	FUN_004a6190();
+	ResetPhysicsValues();
 
 	for (i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];

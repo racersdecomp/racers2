@@ -429,7 +429,7 @@ void cCarBrickManager::FUN_0043f4a0(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43f4e0
-int cCarBrickManager::FUN_0043f4e0(float p_a)
+int cCarBrickManager::DetatchNextBrick(float p_a)
 {
 	for (int i = 0; i < m_unk0x60; i++) {
 		if (((m_unk0x64[i]->m_unk0x1b0) & 1) != 0) {
@@ -737,7 +737,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		rot = spin;
 		((cMobileBody*) ((char*) this + 0x58))->SetPos(&pos);
 		((cMobileBody*) ((char*) this + 0x58))->SetRot(&rot);
-		g_unk0x55449c->m_unk0x60->FUN_0047ac40(&pos);
+		g_unk0x55449c->m_unk0x60->StartSparkle(&pos);
 		return 1;
 	}
 }

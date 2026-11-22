@@ -144,10 +144,10 @@ int cKillSphere::VTable0x18(float p_time)
 {
 	if (GetApp()->VTable0x14()) {
 		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
-			FUN_004e8b60(0);
+			vizSetOutline(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
 			vizSetColour(&colour);
-			FUN_004e8a80(&m_pos, m_radius);
+			vizAddSphere(&m_pos, m_radius);
 		}
 	}
 
@@ -220,7 +220,7 @@ int cKillBox::VTable0x18(float p_time)
 {
 	if (GetApp()->VTable0x14()) {
 		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
-			FUN_004e8b60(0);
+			vizSetOutline(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
 			vizSetColour(&colour);
 			FUN_004e8900((int) m_verts, (int) pIndices, 8, 12);
@@ -342,7 +342,7 @@ void cKillSphereSupervisor::FUN_004b5590(cKillBox* p_box)
 }
 
 // FUNCTION: LEGORACERS2 0x4b55c0
-int cKillSphereSupervisor::FUN_004b55c0(float* p_pos)
+int cKillSphereSupervisor::TestPosition(float* p_pos)
 {
 	int found = 0;
 	int i;
@@ -734,7 +734,7 @@ cObject* cAISupervisor::RegisterObject(int p_car, String24 p_className, int p_ex
 }
 
 // FUNCTION: LEGORACERS2 0x4b61b0
-void cAISupervisor::FUN_004b61b0(int p_car, int p_newCar)
+void cAISupervisor::ChangeRegisteredObject(int p_car, int p_newCar)
 {
 	sAIAgent* agent = GetAIObject(p_car);
 	if (agent) {

@@ -154,7 +154,7 @@ void cFireWork::VTable0x10()
 
 // Spawns one spark of the rocket's trail from the ring of 256 particles.
 // FUNCTION: LEGORACERS2 0x474db0
-void cFireWork::FUN_00474db0(sVec3 p_pos)
+void cFireWork::SetNextTrailParticle(sVec3 p_pos)
 {
 	sFireWorkNode* node = m_particles[m_next];
 	m_next++;
@@ -355,7 +355,7 @@ int cFireWork::VTable0x04()
 			do {
 				float jitterX = GetRandomWrapper()->m_float1.FUN_inline_Next();
 				float jitterZ = GetRandomWrapper()->m_float1.FUN_inline_Next();
-				FUN_00474db0(v);
+				SetNextTrailParticle(v);
 				v.m_x = ((jitterX - 1.0f) * 0.3f - 0.15f) + v.m_x;
 				v.m_z = ((jitterZ - 1.0f) * 0.3f - 0.15f) + v.m_z;
 				v += w;
@@ -653,7 +653,7 @@ void cFireWorkManager::FUN_00475b40(sVec3* p_pos, float p_delay)
 }
 
 // FUNCTION: LEGORACERS2 0x475b80
-void cFireWorkManager::FUN_00475b80(int p_enable)
+void cFireWorkManager::SwitchFireWorks(int p_enable)
 {
 	cFireWork** p = m_fireworks;
 	m_enabled = p_enable;

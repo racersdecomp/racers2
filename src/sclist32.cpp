@@ -58,11 +58,11 @@ sIdPair::sIdPair()
 	m_lo = 0;
 }
 
-// sIdPair::SetKey (writes the key dword) is identical to cScriptActor::FUN_0047c260 (0x47c260; m_owner at +0): the
+// sIdPair::SetKey (writes the key dword) is identical to cScriptActor::SetSkeleton (0x47c260; m_owner at +0): the
 // original linker folded the two, so the original calls that function. Called as it, on the pair.
 static inline void IdPairSetKey(sIdPair* p_pair, int p_key)
 {
-	((cScriptActor*) p_pair)->FUN_0047c260((sCamOwner*) p_key);
+	((cScriptActor*) p_pair)->SetSkeleton((sCamOwner*) p_key);
 }
 
 // FUNCTION: LEGORACERS2 0x5077c0
@@ -334,7 +334,7 @@ int scPartitionerMobile::Query(scPartitionerInfo* p_box, sCollisionShape** p_buf
 }
 
 // FUNCTION: LEGORACERS2 0x507e60
-int scPartitionerMobile::FUN_00507e60(scPartitionerInfo* p_box, void* p_a, void* p_b, void* p_c)
+int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, void* p_a, void* p_b, void* p_c)
 {
 	int result;
 	int count;
@@ -504,9 +504,9 @@ scNodePtr* scXSpanList::Add(scPartitionerInfo* p_entry)
 {
 	scNodePtr* node;
 	if (!m_head) {
-		node = m_head = p_entry->m_nodeX = m_pool->AllocBefore((int) p_entry, m_head);
+		node = m_head = p_entry->m_nodeX = m_pool->New((int) p_entry, m_head);
 	} else {
-		m_head = m_pool->AllocBefore((int) p_entry, m_head);
+		m_head = m_pool->New((int) p_entry, m_head);
 		p_entry->m_nodeX = m_head;
 
 		node = m_head;
@@ -533,9 +533,9 @@ scNodePtr* scZSpanList::Add(scPartitionerInfo* p_entry)
 {
 	scNodePtr* node;
 	if (!m_head) {
-		node = m_head = p_entry->m_nodeZ = m_pool->AllocBefore((int) p_entry, m_head);
+		node = m_head = p_entry->m_nodeZ = m_pool->New((int) p_entry, m_head);
 	} else {
-		m_head = m_pool->AllocBefore((int) p_entry, m_head);
+		m_head = m_pool->New((int) p_entry, m_head);
 		p_entry->m_nodeZ = m_head;
 
 		node = m_head;

@@ -213,7 +213,7 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 }
 
 // FUNCTION: LEGORACERS2 0x49ada0
-int FUN_0049ada0()
+int UserFunc_GetFileSysMode()
 {
 	return 3;
 }

@@ -148,7 +148,7 @@ public:
 	void VTable0x0c(int p_a); // 0x47a920 draw (cork)
 	void VTable0x10();        // 0x47a6d0 shut down
 
-	void FUN_0047a330(); // after the effects manager's init (not decompiled)
+	void Reset(); // after the effects manager's init (not decompiled)
 
 	int FUN_0047a770();
 	int FUN_0047a780(int p_a, int p_b, int p_c, int p_d);
@@ -156,7 +156,7 @@ public:
 	void AddSkidmark(int p_index, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color);
 	void CloseSkidmark(int* p_index);
 	float FUN_0047a990();
-	int FUN_0047a9b0();
+	int IsInitialised();
 
 	cWheelTrack* WheelTracks; // 0x04
 	int m_used;           // 0x08

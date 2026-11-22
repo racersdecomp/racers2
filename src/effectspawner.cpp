@@ -488,7 +488,7 @@ void cExplosionManager::InitiateScreenFlash(sColour p_colour, sVec3* p_pos, floa
 	if (sprite == 0) {
 		sprite = (cExplosionScreenFlash*) (pool->m_count <= 0 ? 0 : pool->m_data);
 	}
-	sprite->FUN_004730e0(*(unsigned int*) &p_colour, 1.0f, 1.0f / ((float) (int) g_unk0x579140 * p_speed), p_pos, p_range);
+	sprite->Initiate(*(unsigned int*) &p_colour, 1.0f, 1.0f / ((float) (int) g_unk0x579140 * p_speed), p_pos, p_range);
 }
 
 // FUNCTION: LEGORACERS2 0x474170

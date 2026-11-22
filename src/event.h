@@ -72,7 +72,7 @@ public:
 	void VTable0x0c(float p_scale);
 
 	cUnk0x54* MakePhysics(cObject* p_object);
-	cEventBuffer* FUN_004807d0(int p_a);
+	cEventBuffer* MakePath(int p_a);
 
 	sShotState m_shot; // 0x10
 	unsigned int m_unk0x6c; // 0x6c

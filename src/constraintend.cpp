@@ -26,7 +26,7 @@ void cMaterialPoint::FUN_004cdd70(const sUnk0x4cdd70Attach* p_attach, int p_stat
 }
 
 // FUNCTION: LEGORACERS2 0x4cde00
-void cMaterialPoint::FUN_004cde00(const sUnk0x4cdd70Attach* p_attach)
+void cMaterialPoint::Initialise(const sUnk0x4cdd70Attach* p_attach)
 {
 	if (p_attach) {
 		FUN_004cdd70(p_attach, 0);
@@ -76,7 +76,7 @@ void cMaterialPoint::GetWorldVel(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4cdff0
-void cMaterialPoint::FUN_004cdff0()
+void cMaterialPoint::CacheAccelVec()
 {
 	if (m_static) {
 		m_unk0x10 = sVec3Init(0, 0, 0);
@@ -97,7 +97,7 @@ void cMaterialPoint::FUN_004cdff0()
 }
 
 // FUNCTION: LEGORACERS2 0x4ce1c0
-void cMaterialPoint::FUN_004ce1c0(sVec3* p_out)
+void cMaterialPoint::GetWorldAcceleration(sVec3* p_out)
 {
 	cUnk0x54RigidView* body = m_body;
 	if (m_static || body->FUN_inline_IsFrozen()) {

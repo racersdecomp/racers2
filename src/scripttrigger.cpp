@@ -187,7 +187,7 @@ void cScriptTrigger::Activate()
 	int arg = m_cutscene1->m_unk0xad8;
 	void* player = FUN_0047e360()->m_unk0x5c;
 	if (arg != 0) {
-		if (checker->FUN_004119b0(arg) != 0) {
+		if (checker->PlayStoryContinuationScript(arg) != 0) {
 			m_cutscene1->Activate((cCutsceneTarget*) player, 1);
 			m_state = 1;
 			m_active = m_cutscene1;

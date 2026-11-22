@@ -145,7 +145,7 @@ public:
 	                  int p_wrap);
 	void SetUpOptions();
 	void HighlightOption(int p_index, int p_on);
-	float FUN_00416780();
+	float GetMaxOptionStringWidth();
 	float GetMaxButtonStringWidth();
 	void FUN_00416a80(sCtlConfig* p_out);
 	int FUN_00416aa0(int p_value, int p_kind, int p_type);

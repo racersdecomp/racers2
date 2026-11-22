@@ -36,11 +36,11 @@ extern cPauseMode gPauseMode;
 #include "controlconfig.h"
 inline int sFeNetState::StartServer() { return ((cNetworkControl*) this)->StartServer(); }
 inline void sFeNetState::FUN_004938b0() { ((cNetworkControl*) this)->FUN_004938b0(); }
-inline void sFeNetState::FUN_004938f0() { ((cNetworkControl*) this)->FUN_004938f0(); }
+inline void sFeNetState::StartClient() { ((cNetworkControl*) this)->StartClient(); }
 inline void sFeNetState::FUN_00493930() { ((cNetworkControl*) this)->FUN_00493930(); }
 inline void sFeNetState::FUN_00493970() { ((cNetworkControl*) this)->FUN_00493970(); }
-inline int sFeNetState::FUN_004939c0(int p_a) { return ((cNetworkControl*) this)->FUN_004939c0(p_a); }
-inline void sFeNetState::FUN_004943b0() { ((cNetworkControl*) this)->FUN_004943b0(); }
+inline int sFeNetState::ConnectToServer(int p_a) { return ((cNetworkControl*) this)->ConnectToServer(p_a); }
+inline void sFeNetState::ServerStartingPreRace() { ((cNetworkControl*) this)->ServerStartingPreRace(); }
 inline void sPageMode::Begin(int p_a, sVec2* p_pos, int p_player, const void* p_p1, const void* p_p2, int p_b)
 {
 	((cControllerConfig*) this)->Begin(p_a, (sHudVec2*) p_pos, p_player, (sCtlConfig*) p_p1, (sCtlConfig*) p_p2, p_b);
@@ -269,11 +269,11 @@ void cMenuManager::ModeShutDown(int p_flag)
 	}
 	g_unk0x554470->m_unk0x84->End();
 	DestroyMenuItems(p_flag);
-	g_unk0x554488->FUN_00436070(p_flag);
+	g_unk0x554488->RemoveMenuTextures(p_flag);
 }
 
 // FUNCTION: LEGORACERS2 0x41c6d0
-void cMenuManager::FUN_0041c6d0()
+void cMenuManager::FixUpFonts()
 {
 	sHudFontHolder* fonts = g_unk0x5544c4;
 	cFont* largeFont = fonts->m_unk0x08;
@@ -299,7 +299,7 @@ void cMenuManager::CreateMenuItems(int p_flag)
 void cMenuManager::DestroyMenuItems(int p_flag)
 {
 	if (p_flag == 0) {
-		FUN_0041cab0();
+		DestroySecondaryOnlyMenuItems();
 	}
 	DestroyUbiquitousMenuItems();
 }
@@ -396,7 +396,7 @@ void cMenuManager::CreateSecondaryOnlyMenuItems()
 }
 
 // FUNCTION: LEGORACERS2 0x41cab0
-void cMenuManager::FUN_0041cab0()
+void cMenuManager::DestroySecondaryOnlyMenuItems()
 {
 	for (int i = 17; i >= 3; i--) {
 		if (pMenuItems[i]) {
@@ -586,9 +586,9 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, int p_item, sEdgeControlData* 
 			}
 		}
 		if (!moved) {
-			int hit; // both written by FUN_00422b30 first (the original has no initialisers)
+			int hit; // both written by UpdateLeftRightMenuItems first (the original has no initialisers)
 			int item;
-			int result = FUN_00422b30(&rect, &hit, &item);
+			int result = UpdateLeftRightMenuItems(&rect, &hit, &item);
 			if (hit != 0 && item != -1) {
 				PlayMenuSound(item);
 			}
@@ -972,7 +972,7 @@ measure:
 }
 
 // FUNCTION: LEGORACERS2 0x41dbf0
-void cMenuManager::FUN_0041dbf0(int p_screen, int p_item, int p_transient)
+void cMenuManager::PushMenu(int p_screen, int p_item, int p_transient)
 {
 	if (m_depth > 0) {
 		SaveMenuData();
@@ -1031,7 +1031,7 @@ void cMenuManager::FUN_0041dd50(int p_screen, int p_item)
 {
 	m_screen = -1;
 	m_unk0x1a4 = 0;
-	FUN_0041dbf0(p_screen, p_item, 1);
+	PushMenu(p_screen, p_item, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x41dd80
@@ -1296,7 +1296,7 @@ void cMenuManager::SaveMenuData()
 		int value = FUN_00423870(0);
 		if (value != gpGameData->m_unk0xa0) {
 			gpGameData->m_unk0xa0 = value;
-			g_unk0x554470->FUN_00427970();
+			g_unk0x554470->SetSoundQuality();
 			g_unk0x5543f8.PlayMusic(0, 1);
 		}
 		break;
@@ -1318,7 +1318,7 @@ void cMenuManager::SaveMenuData()
 	case 0x20: {
 		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
 		sFePlayerRec* rec = &FE_PLAYERS(gpRaceData)[player];
-		gpGameData->m_unk0x7f8c[player] = FUN_004238a0(0, (int) &rec->m_unk0x324);
+		gpGameData->m_unk0x7f8c[player] = GetMiniFigInfo(0, (int) &rec->m_unk0x324);
 		if (rec->m_unk0x328 < 5) {
 			rec->m_unk0x334 = 1;
 		} else {
@@ -1329,7 +1329,7 @@ void cMenuManager::SaveMenuData()
 	case 0x21: {
 		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
 		sFePlayerRec* rec = &FE_PLAYERS(gpRaceData)[player];
-		int value = FUN_004238e0(0, rec->m_unk0x20);
+		int value = GetCCData(0, rec->m_unk0x20);
 		if (gpRaceData->m_unk0x08 != 4 || gpRaceData->m_unk0x0c != 0) {
 			gpGameData->m_unk0x7f94[player] = value;
 		}
@@ -1346,7 +1346,7 @@ void cMenuManager::SaveMenuData()
 }
 
 // FUNCTION: LEGORACERS2 0x422b30
-int cMenuManager::FUN_00422b30(sEdgeControlData* p_rect, int* p_hit, int* p_item)
+int cMenuManager::UpdateLeftRightMenuItems(sEdgeControlData* p_rect, int* p_hit, int* p_item)
 {
 	int changed;
 	int result = 0;
@@ -1655,7 +1655,7 @@ float cMenuManager::GetMaxTrackNameWidth(int p_group, cTextString* p_text)
 }
 
 // FUNCTION: LEGORACERS2 0x4231d0
-int cMenuManager::FUN_004231d0()
+int cMenuManager::GetParentMenuType()
 {
 	int depth = m_depth;
 	if (depth < 2) {
@@ -1835,7 +1835,7 @@ void cMenuManager::StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e
 }
 
 // FUNCTION: LEGORACERS2 0x4236a0
-void cMenuManager::FUN_004236a0(const sVec2* p_min, const sVec2* p_max)
+void cMenuManager::SetMenuClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
 	int i;
 	for (i = 0; i < 8; i++) {
@@ -1936,7 +1936,7 @@ int cMenuManager::FUN_00423870(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x4238a0
-int cMenuManager::FUN_004238a0(int p_id, int p_value)
+int cMenuManager::GetMiniFigInfo(int p_id, int p_value)
 {
 	int result = -1;
 	for (int i = 10; i < 11; i++) {
@@ -1954,7 +1954,7 @@ struct sFrontEndBlob {
 };
 
 // FUNCTION: LEGORACERS2 0x4238e0
-int cMenuManager::FUN_004238e0(int p_id, int* p_out)
+int cMenuManager::GetCCData(int p_id, int* p_out)
 {
 	for (int i = 11; i < 12; i++) {
 		cMenuItem* item = pMenuItems[i];
@@ -1972,7 +1972,7 @@ int cMenuManager::FUN_004238e0(int p_id, int* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x423940
-int cMenuManager::FUN_00423940(int p_id, int* p_out)
+int cMenuManager::GetNameEntryString(int p_id, int* p_out)
 {
 	for (int i = 12; i < 13; i++) {
 		cMenuItem* item = pMenuItems[i];
@@ -2064,7 +2064,7 @@ void cMenuManager::CreateMenu(int p_screen, int p_selected)
 		gpRaceData->m_unk0x00 = -1;
 		gpRaceData->m_unk0x08 = -1;
 		FUN_00422fd0(3);
-		g_unk0x5544c0->FUN_00406d90();
+		g_unk0x5544c0->StartTimer();
 		break;
 	case 2:
 		m_unk0x1ec = 1;
@@ -2138,7 +2138,7 @@ void cMenuManager::CreateMenu(int p_screen, int p_selected)
 		m_texts[1]->FUN_004b3b10(0x31e, 0, 0);
 		m_texts[1]->FUN_004b3d00("2", 1);
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
-		m_texts[(FUN_004231d0() == 6 || FUN_004231d0() == 0x19) ? 8 : 7]->FUN_004b3b10(0xa8, 0, 0);
+		m_texts[(GetParentMenuType() == 6 || GetParentMenuType() == 0x19) ? 8 : 7]->FUN_004b3b10(0xa8, 0, 0);
 		p_selected = g_unk0x554470->m_unk0x240 == 2;
 		break;
 	}
@@ -2399,7 +2399,7 @@ void cMenuManager::CreateMenu(int p_screen, int p_selected)
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		SetUpNetworkSessionsMenu();
-		FE_NET->FUN_004938f0();
+		FE_NET->StartClient();
 		break;
 	case 0x17: {
 		m_unk0x1b0 = sVec2(0.8f, 0.78f);
@@ -2735,7 +2735,7 @@ void cMenuManager::CreateMenu(int p_screen, int p_selected)
 			if (sel >= total) {
 				sel = 0;
 			}
-			blob->FUN_0042b920(sel);
+			blob->SetCurrCar(sel);
 		}
 		break;
 	}
@@ -2765,7 +2765,7 @@ void cMenuManager::CreateMenu(int p_screen, int p_selected)
 			at.m_y = at.m_y - 0.06f;
 			blob->Begin(-1, (sHudVec2*) &at, 0.5f, 1, 1, 1);
 			blob->FUN_0042b900((sHudModel*) player->m_unk0x20);
-			blob->FUN_0042b920(0);
+			blob->SetCurrCar(0);
 			blob->m_unk0x1c = 1;
 		}
 		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
@@ -3135,7 +3135,7 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 			if (A->FUN_00406cd0(1) != 0) {
-				FUN_0041dbf0(2, -1, 0);
+				PushMenu(2, -1, 0);
 			} else {
 				result = 0;
 				PlayMenuSound(2);
@@ -3143,20 +3143,20 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case 1:
 			if (A->FUN_00406cd0(3) != 0) {
-				FUN_0041dbf0(0x13, -1, 0);
+				PushMenu(0x13, -1, 0);
 			} else {
 				result = 0;
 				PlayMenuSound(2);
 			}
 			break;
 		case 2:
-			FUN_0041dbf0(0x18, -1, 0);
+			PushMenu(0x18, -1, 0);
 			break;
 		case 3:
-			FUN_0041dbf0(5, -1, 0);
+			PushMenu(5, -1, 0);
 			break;
 		case 4:
-			FUN_0041dbf0(6, -1, 0);
+			PushMenu(6, -1, 0);
 			break;
 		case 5:
 			m_unk0x214 = 0;
@@ -3172,23 +3172,23 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 			gpRaceData->m_unk0x04 = 1;
-			FUN_0041dbf0(0x19, -1, 0);
+			PushMenu(0x19, -1, 0);
 			break;
 		case 1:
 			gpRaceData->m_unk0x08 = 0;
-			FUN_0041dbf0(0x1b, -1, 0);
+			PushMenu(0x1b, -1, 0);
 			break;
 		case 2:
 			gpRaceData->m_unk0x08 = -1;
-			FUN_0041dbf0(0x1b, -1, 0);
+			PushMenu(0x1b, -1, 0);
 			break;
 		case 3:
 			gpRaceData->m_unk0x08 = 5;
-			FUN_0041dbf0(0x1b, -1, 0);
+			PushMenu(0x1b, -1, 0);
 			break;
 		case 4:
 			gpRaceData->m_unk0x08 = 4;
-			FUN_0041dbf0(0x1b, -1, 0);
+			PushMenu(0x1b, -1, 0);
 			break;
 		case 5:
 			PopMenu(1, 1);
@@ -3201,10 +3201,10 @@ int cMenuManager::SelectMenuItem()
 	case 3:
 		switch (item) {
 		case 0:
-			FUN_0041dbf0(0x13, -1, 0);
+			PushMenu(0x13, -1, 0);
 			break;
 		case 1:
-			FUN_0041dbf0(0x14, -1, 0);
+			PushMenu(0x14, -1, 0);
 			break;
 		case 5:
 			PopMenu(1, 1);
@@ -3221,7 +3221,7 @@ int cMenuManager::SelectMenuItem()
 			m_unk0x1d8 = 2;
 			break;
 		case 1:
-			FUN_0041dbf0(0x1b, -1, 0);
+			PushMenu(0x1b, -1, 0);
 			break;
 		case 5:
 			PopMenu(1, 1);
@@ -3234,19 +3234,19 @@ int cMenuManager::SelectMenuItem()
 	case 5:
 		switch (item) {
 		case 0:
-			FUN_0041dbf0(8, -1, 0);
+			PushMenu(8, -1, 0);
 			break;
 		case 1:
-			FUN_0041dbf0(9, -1, 0);
+			PushMenu(9, -1, 0);
 			break;
 		case 2:
-			FUN_0041dbf0(10, -1, 0);
+			PushMenu(10, -1, 0);
 			break;
 		case 3:
-			FUN_0041dbf0(0xb, -1, 0);
+			PushMenu(0xb, -1, 0);
 			break;
 		case 4:
-			FUN_0041dbf0(0xc, -1, 0);
+			PushMenu(0xc, -1, 0);
 			break;
 		case 5:
 			PopMenu(1, 1);
@@ -3260,11 +3260,11 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 			m_unk0x204 = 1;
-			FUN_0041dbf0(0x2a, -1, 0);
+			PushMenu(0x2a, -1, 0);
 			break;
 		case 1:
 			m_unk0x204 = 3;
-			FUN_0041dbf0(0x2a, -1, 0);
+			PushMenu(0x2a, -1, 0);
 			break;
 		case 5:
 			PopMenu(1, 1);
@@ -3279,7 +3279,7 @@ int cMenuManager::SelectMenuItem()
 		case 0:
 		case 1:
 			g_unk0x554470->FUN_004293f0(item + 1);
-			FUN_0041dbf0(0x2a, -1, 0);
+			PushMenu(0x2a, -1, 0);
 			break;
 		case 5:
 			PopMenu(1, 1);
@@ -3292,13 +3292,13 @@ int cMenuManager::SelectMenuItem()
 	case 8:
 		switch (item) {
 		case 0:
-			FUN_0041dbf0(0xd, -1, 0);
+			PushMenu(0xd, -1, 0);
 			break;
 		case 1:
-			FUN_0041dbf0(0xe, -1, 0);
+			PushMenu(0xe, -1, 0);
 			break;
 		case 2:
-			FUN_0041dbf0(0xf, -1, 0);
+			PushMenu(0xf, -1, 0);
 			break;
 		case 5:
 			PopMenu(1, 1);
@@ -3314,7 +3314,7 @@ int cMenuManager::SelectMenuItem()
 		case 1:
 			if (A->FUN_00406cd0(item + 1) != 0) {
 				m_unk0x21c = item + 1;
-				FUN_0041dbf0(0x11, -1, 0);
+				PushMenu(0x11, -1, 0);
 			} else {
 				result = 0;
 				PlayMenuSound(2);
@@ -3358,10 +3358,10 @@ int cMenuManager::SelectMenuItem()
 	case 0x10:
 		switch (item) {
 		case 0:
-			FUN_0041dbf0(0x11, -1, 0);
+			PushMenu(0x11, -1, 0);
 			break;
 		case 1:
-			FUN_0041dbf0(0x12, -1, 0);
+			PushMenu(0x12, -1, 0);
 			break;
 		case 5:
 			PopMenu(1, 1);
@@ -3383,17 +3383,17 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 3:
 			gpRaceData->m_unk0x04 = 1;
-			FUN_0041dbf0(0x19, -1, 0);
+			PushMenu(0x19, -1, 0);
 			break;
 		case 0:
 			gpRaceData->m_unk0x08 = 0;
-			FUN_0041dbf0(0x1b, -1, 0);
+			PushMenu(0x1b, -1, 0);
 			break;
 		case 1:
 			if (A->FUN_00406cd0(1) != 0) {
 				gpRaceData->m_unk0x08 = 2;
 				m_unk0x21c = 1;
-				FUN_0041dbf0(0x1f, -1, 0);
+				PushMenu(0x1f, -1, 0);
 				gpRaceData->m_unk0x1a6c = 0;
 				gpRaceData->m_unk0x1a70[0] = 0;
 			} else {
@@ -3403,11 +3403,11 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case 4:
 			gpRaceData->m_unk0x08 = 4;
-			FUN_0041dbf0(0x1b, -1, 0);
+			PushMenu(0x1b, -1, 0);
 			break;
 		case 2:
 			gpRaceData->m_unk0x08 = 3;
-			FUN_0041dbf0(0x1b, -1, 0);
+			PushMenu(0x1b, -1, 0);
 			break;
 		case 5:
 			PopMenu(1, 1);
@@ -3420,13 +3420,13 @@ int cMenuManager::SelectMenuItem()
 	case 0x14:
 		switch (item) {
 		case 0:
-			FUN_0041dbf0(0x15, -1, 0);
+			PushMenu(0x15, -1, 0);
 			net = FE_NET;
 			net->m_unk0x5c = 1;
 			net->m_unk0x60 = 0;
 			break;
 		case 1:
-			FUN_0041dbf0(0x1f, -1, 0);
+			PushMenu(0x1f, -1, 0);
 			net = FE_NET;
 			net->m_unk0x5c = 2;
 			net->m_unk0x64 = 0;
@@ -3443,16 +3443,16 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 			gpRaceData->m_unk0x08 = 0;
-			FUN_0041dbf0(0x1b, -1, 0);
+			PushMenu(0x1b, -1, 0);
 			break;
 		case 1:
 			gpRaceData->m_unk0x08 = 2;
 			m_unk0x21c = 1;
-			FUN_0041dbf0(0x1f, -1, 0);
+			PushMenu(0x1f, -1, 0);
 			break;
 		case 2:
 			gpRaceData->m_unk0x08 = 3;
-			FUN_0041dbf0(0x1b, -1, 0);
+			PushMenu(0x1b, -1, 0);
 			break;
 		case 5:
 			PopMenu(1, 1);
@@ -3469,8 +3469,8 @@ int cMenuManager::SelectMenuItem()
 		case 2:
 		case 3:
 		case 4:
-			if (FE_NET->FUN_004939c0(item) != 0) {
-				FUN_0041dbf0(0x17, -1, 0);
+			if (FE_NET->ConnectToServer(item) != 0) {
+				PushMenu(0x17, -1, 0);
 			}
 			break;
 		case 5:
@@ -3488,7 +3488,7 @@ int cMenuManager::SelectMenuItem()
 		case 1:
 			if (A->FUN_00406cd0(item + 1) != 0) {
 				m_unk0x21c = item + 1;
-				FUN_0041dbf0(4, -1, 0);
+				PushMenu(4, -1, 0);
 			} else {
 				result = 0;
 				PlayMenuSound(2);
@@ -3508,7 +3508,7 @@ int cMenuManager::SelectMenuItem()
 		}
 		switch (item) {
 		case 0:
-			FE_NET->FUN_004943b0();
+			FE_NET->ServerStartingPreRace();
 			break;
 		case 1: {
 			int off = ((sFeObj549fbc*) gpNetworkManager)->VTable0x40() == 0;
@@ -3541,7 +3541,7 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 			g_unk0x554484->FUN_00411670();
-			FUN_0041dbf0(0x1f, -1, 0);
+			PushMenu(0x1f, -1, 0);
 			break;
 		case 1:
 			m_unk0x214 = 1;
@@ -3569,7 +3569,7 @@ int cMenuManager::SelectMenuItem()
 		case 1:
 			if (gpRaceData->m_unk0x1a6c < 10) {
 				gpRaceData->m_unk0x1a70[0] = gpRaceData->m_unk0x1a6c;
-				FUN_0041dbf0(0x1b, 0, 0);
+				PushMenu(0x1b, 0, 0);
 			}
 			break;
 		case 2:
@@ -3613,7 +3613,7 @@ int cMenuManager::SelectMenuItem()
 				cLeagueTracks* list = (cLeagueTracks*) pMenuItems[17];
 				if ((m_unk0x1e0 & 1) != 0) {
 					gpRaceData->m_unk0x1a70[0] = list->m_selected;
-					FUN_0041dbf0(0x1b, 0, 0);
+					PushMenu(0x1b, 0, 0);
 				} else {
 					list->SetControlsActive(1);
 					SetControlsActive(0);
@@ -3717,18 +3717,18 @@ int cMenuManager::SelectMenuItem()
 			if (gpRaceData->m_unk0x08 == 3) {
 				if (A->FUN_00406cd0(1) != 0) {
 					m_unk0x21c = 1;
-					FUN_0041dbf0(0x1f, -1, 0);
+					PushMenu(0x1f, -1, 0);
 				} else {
 					result = 0;
 					PlayMenuSound(2);
 				}
 			} else if (gpRaceData->m_unk0x08 == 4) {
-				FUN_0041dbf0(0x1e, -1, 0);
-			} else if (FUN_004231d0() == 4) {
+				PushMenu(0x1e, -1, 0);
+			} else if (GetParentMenuType() == 4) {
 				FinishMenu(0);
 				m_unk0x1d8 = 3;
 			} else {
-				FUN_0041dbf0(0x1c, -1, 0);
+				PushMenu(0x1c, -1, 0);
 			}
 			break;
 		}
@@ -3761,9 +3761,9 @@ int cMenuManager::SelectMenuItem()
 			}
 			gpGameData->m_unk0x7fa0[v] = item;
 			if (gpRaceData->m_unk0x08 == 5) {
-				FUN_0041dbf0(0x1f, -1, 0);
+				PushMenu(0x1f, -1, 0);
 			} else {
-				FUN_0041dbf0(0x1d, -1, 0);
+				PushMenu(0x1d, -1, 0);
 			}
 			break;
 		}
@@ -3786,7 +3786,7 @@ int cMenuManager::SelectMenuItem()
 				RestartMenu(0, 0x1a);
 			} else if (A->FUN_00406cd0(1) != 0) {
 				m_unk0x21c = 1;
-				FUN_0041dbf0(0x1f, -1, 0);
+				PushMenu(0x1f, -1, 0);
 			} else {
 				result = 0;
 				PlayMenuSound(2);
@@ -3802,7 +3802,7 @@ int cMenuManager::SelectMenuItem()
 			gpRaceData->m_unk0x10 = item + 1;
 			if (A->FUN_00406cd0(1) != 0) {
 				m_unk0x21c = 1;
-				FUN_0041dbf0(0x1f, -1, 0);
+				PushMenu(0x1f, -1, 0);
 			} else {
 				result = 0;
 				PlayMenuSound(2);
@@ -3820,7 +3820,7 @@ int cMenuManager::SelectMenuItem()
 		result = 0;
 		if (item == 0) {
 			int name;
-			if (FUN_00423940(0, &name) != 0) {
+			if (GetNameEntryString(0, &name) != 0) {
 				gpGameData->m_controls.SetPlayerName(
 					buf.FUN_0040af30((const wchar_t*) name),
 					~(unsigned int) m_unk0x218 & 1
@@ -3829,7 +3829,7 @@ int cMenuManager::SelectMenuItem()
 					FinishMenu(0);
 					m_unk0x1d8 = 2;
 				} else {
-					FUN_0041dbf0(0x20, -1, 0);
+					PushMenu(0x20, -1, 0);
 				}
 			}
 		}
@@ -3839,9 +3839,9 @@ int cMenuManager::SelectMenuItem()
 			if (gpRaceData->m_unk0x08 == 4 && gpRaceData->m_unk0x0c == 0) {
 				*(sFeProfileCopy*) FE_PLAYERS(gpRaceData)[~(unsigned int) m_unk0x218 & 1].m_unk0x20 =
 					*(sFeProfileCopy*) g_unk0x554470->m_unk0x180[0x2d]; // 0x234
-				FUN_0041dbf0(0x22, -1, 0);
+				PushMenu(0x22, -1, 0);
 			} else {
-				FUN_0041dbf0(0x21, -1, 0);
+				PushMenu(0x21, -1, 0);
 			}
 		} else {
 			result = 0;
@@ -3853,17 +3853,17 @@ int cMenuManager::SelectMenuItem()
 				if (gpRaceData->m_unk0x00 == 1 && m_unk0x218 == 1) {
 					if (A->FUN_00406cd0(2) != 0) {
 						m_unk0x21c = 2;
-						FUN_0041dbf0(0x1f, -1, 0);
+						PushMenu(0x1f, -1, 0);
 					} else {
 						result = 0;
 						PlayMenuSound(2);
 					}
 				} else {
 					m_unk0x21c = m_unk0x218 | 1;
-					FUN_0041dbf0(0x1a, -1, 0);
+					PushMenu(0x1a, -1, 0);
 				}
 			} else {
-				FUN_0041dbf0(0x22, -1, 0);
+				PushMenu(0x22, -1, 0);
 			}
 		} else {
 			result = 0;
@@ -3877,7 +3877,7 @@ int cMenuManager::SelectMenuItem()
 					flag = 0;
 					if (A->FUN_00406cd0(2) != 0) {
 						m_unk0x21c = 2;
-						FUN_0041dbf0(0x1f, -1, 0);
+						PushMenu(0x1f, -1, 0);
 					} else {
 						result = 0;
 						PlayMenuSound(2);
@@ -3886,10 +3886,10 @@ int cMenuManager::SelectMenuItem()
 				if (gpRaceData->m_unk0x00 == 2) {
 					if (FE_NET->m_unk0x5c == 1) {
 						if (FE_NET->StartServer() != 0) {
-							FUN_0041dbf0(0x17, -1, 0);
+							PushMenu(0x17, -1, 0);
 						}
 					} else {
-						FUN_0041dbf0(0x16, -1, 0);
+						PushMenu(0x16, -1, 0);
 					}
 				} else if (flag != 0) {
 					if (A->FUN_00406cd0(m_unk0x218 | 1) != 0) {
@@ -3922,13 +3922,13 @@ int cMenuManager::SelectMenuItem()
 			}
 			break;
 		case 1:
-			FUN_0041dbf0(0x25, -1, 0);
+			PushMenu(0x25, -1, 0);
 			break;
 		case 2:
-			FUN_0041dbf0(0x26, -1, 0);
+			PushMenu(0x26, -1, 0);
 			break;
 		case 3:
-			FUN_0041dbf0(0x27, -1, 0);
+			PushMenu(0x27, -1, 0);
 			break;
 		case 4:
 			if (gpRaceData->m_unk0x04 != 0) {
@@ -3936,10 +3936,10 @@ int cMenuManager::SelectMenuItem()
 			} else {
 				m_unk0x204 = 3;
 			}
-			FUN_0041dbf0(0x2a, -1, 0);
+			PushMenu(0x2a, -1, 0);
 			break;
 		case 5:
-			FUN_0041dbf0(0x28, -1, 0);
+			PushMenu(0x28, -1, 0);
 			break;
 		default:
 			result = 0;
@@ -3958,10 +3958,10 @@ int cMenuManager::SelectMenuItem()
 			}
 			break;
 		case 1:
-			FUN_0041dbf0(0x26, -1, 0);
+			PushMenu(0x26, -1, 0);
 			break;
 		case 2:
-			FUN_0041dbf0(0x27, -1, 0);
+			PushMenu(0x27, -1, 0);
 			break;
 		case 3:
 			if (gpRaceData->m_unk0x04 != 0) {
@@ -3969,10 +3969,10 @@ int cMenuManager::SelectMenuItem()
 			} else {
 				m_unk0x204 = 3;
 			}
-			FUN_0041dbf0(0x2a, -1, 0);
+			PushMenu(0x2a, -1, 0);
 			break;
 		case 5:
-			FUN_0041dbf0(0x28, -1, 0);
+			PushMenu(0x28, -1, 0);
 			break;
 		default:
 			result = 0;
@@ -4081,7 +4081,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case 5:
 			if (gpRaceData->m_unk0x04 != 0) {
-				FUN_0041dbf0(0x28, -1, 0);
+				PushMenu(0x28, -1, 0);
 			} else {
 				FinishMenu(1);
 				m_unk0x1d8 = 0xd;
@@ -4103,7 +4103,7 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case 1:
 			m_unk0x204 = 4;
-			FUN_0041dbf0(0x2a, -1, 0);
+			PushMenu(0x2a, -1, 0);
 			break;
 		case 2:
 			PopMenu(1, 1);

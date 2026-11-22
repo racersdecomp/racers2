@@ -701,7 +701,7 @@ void scOBox::BuildBoundingBox(int p_a, int p_b, int p_c, int p_d)
 				scOBox box;
 				sVec3 bmin;
 				sVec3 bmax;
-				(*list)->FUN_004d8330(&box);
+				(*list)->GetOBox(&box);
 				box.FUN_00506b90(&bmax);
 				box.FUN_00506a30(&bmin);
 				FUN_00507120(&lo, bmin);

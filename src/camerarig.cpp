@@ -162,7 +162,7 @@ void cScriptActor::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x47c260
-void cScriptActor::FUN_0047c260(sCamOwner* p_owner)
+void cScriptActor::SetSkeleton(sCamOwner* p_owner)
 {
 	m_owner = p_owner;
 }
@@ -177,7 +177,7 @@ void cScriptActor::FUN_0047c270()
 void cScriptActor::StartScript()
 {
 	if (m_mode == 7 || m_mode == 8) {
-		FUN_0047ca00();
+		SetupPodiumActor();
 	}
 
 	m_unk0x48 = 0;
@@ -241,7 +241,7 @@ void cScriptActor::Update(float p_dt)
 	if (m_elapsed < g_unk0x5331b8) {
 		FUN_inline_SetFade(display, g_unk0x572b30 * m_elapsed, m_slot);
 	} else if (m_elapsed < m_duration) {
-		display->FUN_004c5680(m_slot);
+		display->StopAnim(m_slot);
 
 		if (m_unk0x48) {
 			m_unk0x48 = 0;
@@ -401,7 +401,7 @@ void cScriptActor::FUN_0047c9c0(cCamTarget* p_target, const sVec3* p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x47ca00
-void cScriptActor::FUN_0047ca00()
+void cScriptActor::SetupPodiumActor()
 {
 	sCamParams* params = gpRaceData;
 	int want = (m_mode != 7) + 2;

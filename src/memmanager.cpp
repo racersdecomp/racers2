@@ -215,7 +215,7 @@ void* cMemorySystem::InternalMalloc(unsigned int p_size, int p_front)
 			}
 		}
 		else {
-			UpdateRover();
+			InternalFixgpCurr();
 		}
 
 		if (block->m_prev) {
@@ -236,7 +236,7 @@ void* cMemorySystem::InternalMalloc(unsigned int p_size, int p_front)
 		block->m_prev = NULL;
 
 		if (block == gpCurr) {
-			UpdateRover();
+			InternalFixgpCurr();
 		}
 
 		m_numFreeBlocks--;
@@ -346,7 +346,7 @@ void cMemorySystem::InternalFree(void* p_ptr)
 			m_numFreeBlocks -= 2;
 			if (!prev->m_next) {
 				gpHighHeaders = prev;
-				UpdateRover();
+				InternalFixgpCurr();
 				return;
 			}
 		}
@@ -360,7 +360,7 @@ void cMemorySystem::InternalFree(void* p_ptr)
 			m_numFreeBlocks--;
 			if (!prev->m_next) {
 				gpHighHeaders = prev;
-				UpdateRover();
+				InternalFixgpCurr();
 				return;
 			}
 		}
@@ -390,11 +390,11 @@ void cMemorySystem::InternalFree(void* p_ptr)
 		m_numFreeBlocks--;
 	}
 
-	UpdateRover();
+	InternalFixgpCurr();
 }
 
 // FUNCTION: LEGORACERS2 0x4a4480
-void cMemorySystem::UpdateRover()
+void cMemorySystem::InternalFixgpCurr()
 {
 	sMemBlock* block = gpHeaders;
 	sMemBlock* last;

@@ -46,7 +46,7 @@ cUnk0x4fa8f0* ciCollisionSystem::FUN_004f4cc0(cUnk0x4fa8f0* p_buffer)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4cf0
-cCollisionObject* ciCollisionSystem::FUN_004f4cf0(int p_model, cUnk0x54* p_owner)
+cCollisionObject* ciCollisionSystem::AddInternal(int p_model, cUnk0x54* p_owner)
 {
 	if (p_model) {
 		return new cCollisionObject((cCollisionShell*) p_model, p_owner);
@@ -65,14 +65,14 @@ cUnk0x4fa8f0* ciCollisionSystem::AddTerrainInternal(int p_source)
 	cUnk0x4fa8f0* buffer = (cUnk0x4fa8f0*) cMemorySystem::GetMemorySys()->GetMemory(0x1894, "Creating a new terrain.");
 	cCollisionShell* builder = new cCollisionShell(p_source);
 	int offset = 0;
-	builder->FUN_004fab00((int) buffer, &offset, 0x1894);
+	builder->Write((int) buffer, &offset, 0x1894);
 	buffer->Read((int) buffer);
 	delete builder;
 	return buffer;
 }
 
 // FUNCTION: LEGORACERS2 0x4f4dc0
-int ciCollisionSystem::FUN_004f4dc0(cCollisionObject** p_body)
+int ciCollisionSystem::DeleteInternal(cCollisionObject** p_body)
 {
 	delete *p_body;
 	*p_body = 0;
@@ -80,7 +80,7 @@ int ciCollisionSystem::FUN_004f4dc0(cCollisionObject** p_body)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4df0
-void ciCollisionSystem::FUN_004f4df0(cCollisionObject* p_body)
+void ciCollisionSystem::DisableObjectInternal(cCollisionObject* p_body)
 {
 	if (p_body) {
 		p_body->Disable();
@@ -96,7 +96,7 @@ void ciCollisionSystem::FUN_004f4e00(cCollisionObject* p_body)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e10
-int ciCollisionSystem::FUN_004f4e10(cUnk0x4fa8f0** p_buffer)
+int ciCollisionSystem::FreeMemoryInternal(cUnk0x4fa8f0** p_buffer)
 {
 	if (*p_buffer) {
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -182,7 +182,7 @@ void ciCollisionSystem::GenerateBoundingBoxInternal(cUnk0x4fa8f0** p_shell, int 
 		cCollisionShell* builder = new cCollisionShell(&box);
 		*p_shell = builder;
 		p_d = 0;
-		builder->FUN_004fab00((int) buffer, &p_d, 0x8c);
+		builder->Write((int) buffer, &p_d, 0x8c);
 		buffer->Read((int) buffer);
 		delete *p_shell;
 		*p_shell = buffer;

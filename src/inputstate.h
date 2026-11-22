@@ -49,7 +49,7 @@ public:
 	int IsControllerActive(int p_device);             // is a device enabled
 	void ReadSecondaryControllerData(int p_mask);              // poll the devices in the mask
 	sEdgeControlData* GetEdgeControlData(int p_device);
-	int FUN_0042b2c0();                         // any input from an enabled device
+	int AnyControllerActivity();                         // any input from an enabled device
 	int FUN_0042b300();                         // bit 6 of device 2's pressed buttons after polling
 	unsigned int ReadButtons();                // buttons of the devices 0 - 2 ored
 	int FUN_0042b370(int p_set);         // a count from one of two key tables

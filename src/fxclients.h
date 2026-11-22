@@ -265,7 +265,7 @@ public:
 	void VTable0x10();                    // 0x4730d0
 	void VTable0x14();                    // 0x472f70
 
-	void FUN_004730e0(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range);
+	void Initiate(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range);
 
 	cOverlay* m_sprite; // 0x08
 	float m_alpha;            // 0x0c

@@ -58,7 +58,7 @@ public:
 	void FUN_004a2f10();         // vtable+0x10
 	int VTable0x18(float p_dt); // vtable+0x18: the per-frame update, returns 1
 
-	void FUN_004d7460();
+	void CalculateRotationQuat();
 
 	sSpinnerDesc* FUN_inline_Desc() { return (sSpinnerDesc*) m_desc; }
 	cSpinnerBodyView* FUN_inline_Body() { return (cSpinnerBodyView*) m_parent->m_unk0x54; }

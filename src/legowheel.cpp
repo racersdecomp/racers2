@@ -287,7 +287,7 @@ int cLegoWheel::VTable0x20()
 		m_unk0x2b0.AddIceCracks(&groundPoint, normal);
 	}
 	else {
-		m_unk0x2b0.FUN_0044c4d0();
+		m_unk0x2b0.StopIceCracks();
 	}
 
 	if (front && params) {
@@ -569,7 +569,7 @@ void cLegoTyreMarks::StopSkidding()
 }
 
 // FUNCTION: LEGORACERS2 0x44c4d0
-void cLegoTyreMarks::FUN_0044c4d0()
+void cLegoTyreMarks::StopIceCracks()
 {
 	if (m_unk0x04 != -1) {
 		((cEffectSkidmarks*) g_unk0x55449c->m_unk0x74)->CloseSkidmark(&m_unk0x04);
@@ -664,7 +664,7 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 	float drive = 0.0f;
 	cCar* car = FUN_004cca50();
 	if (car) {
-		base = car->FUN_004c8020(m_unk0x1fc);
+		base = car->GetBrakeTorqueMagnitude(m_unk0x1fc);
 	}
 
 	float target = base + FUN_inline_WheelAbs(m_unk0x260) + 100.0f;

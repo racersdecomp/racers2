@@ -102,7 +102,7 @@ void cArcticBonusGame::VTable0x60()
 void cArcticBonusGame::VTable0x68(cBonusPickup* p_pickup)
 {
 	if (m_unk0x78 < m_unk0x70 && p_pickup->m_unk0x180 == 1) {
-		if (!p_pickup->FUN_00496430()) {
+		if (!p_pickup->IgnoreRacerCollision()) {
 			m_unk0x78++;
 			if (m_unk0x78 == m_unk0x70) {
 				m_unk0x160 = 0;

@@ -5,7 +5,7 @@
 
 // FUN_inline_Vec3: maths.h.
 
-// Spline follower created by cCinematicCamera::FUN_0045b580 (0x30 bytes; its methods are the unit
+// Spline follower created by cCinematicCamera::SetSpline (0x30 bytes; its methods are the unit
 // at 0x45daf0, w/g15 cinespline.cpp). The name is unknown.
 class cSpline; // the spline (spline.h)
 typedef cSpline cUnk0x4d1d90;
@@ -53,7 +53,7 @@ public:
 	virtual int VTable0x50(const sVec3* p_pos); // in range and in front of the camera
 	virtual int VTable0x54();                   // has a track target
 
-	void FUN_0045b580(cObject* p_spline);
+	void SetSpline(cObject* p_spline);
 	cCinematicSpline* FUN_0045b5c0();
 	void FUN_0045b5d0(cUnk0x45b5d0Obj* p_target);
 	float FUN_0045b660(const sVec3* p_pos);

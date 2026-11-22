@@ -302,7 +302,7 @@ void cControlInterface::ReadController(void* p_owner, sControllerState* p_state,
 		}
 
 		if (m_paused == 1 || record->m_unk0x174 == 1 || p_live == 1) {
-			FUN_004b85a0(1);
+			PollInputDevices(1);
 			*p_state = record->m_state;
 		}
 		else {
@@ -312,7 +312,7 @@ void cControlInterface::ReadController(void* p_owner, sControllerState* p_state,
 						return;
 					}
 
-					FUN_004b85a0(0);
+					PollInputDevices(0);
 				}
 			}
 
@@ -408,7 +408,7 @@ unsigned int cControlInterface::FUN_004b8570()
 }
 
 // FUNCTION: LEGORACERS2 0x4b85a0
-int cControlInterface::FUN_004b85a0(int p_force)
+int cControlInterface::PollInputDevices(int p_force)
 {
 	HANDLE token = VTable0x08();
 	if (!token) {

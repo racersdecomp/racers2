@@ -440,7 +440,7 @@ public:
 	void ChangeMiniFigMode(int p_state);
 	void ForceMinifigPosition(const sVec3* p_pos);
 	void DoSeatPositionThing(const sVec3* p_pos);
-	void FUN_0044f920();
+	void PositionFigHead();
 	void ModeInitDriving();
 	void ModeDriving(float p_time);
 	void ModeBuilder(float p_time);
@@ -450,14 +450,14 @@ public:
 	void ModeInitOnFoot();
 	void ModeInitStanding();
 	void FUN_0044fe60(const sVec3* p_vec);
-	void FUN_00450c10();
-	void FUN_00450d10(float p_time);
+	void ModeInitNoAnimation();
+	void ModeStanding(float p_time);
 	void MakeTheMiniFigLookSomewhereInteresting();
 	void UpdateShield();
 	void ModeCarBuilder(float p_time);
 	void ShutdownShield();
 	void FUN_00451540(float p_a);
-	void FUN_00451210();
+	void ShutdownFootsteps();
 
 	void FUN_00451250(const sUnk0x08* p_a);
 	void FUN_00451270(int p_a);

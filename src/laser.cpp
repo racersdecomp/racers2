@@ -175,7 +175,7 @@ void cLaserEffect::Render()
 {
 	cQuadRing* bolt = m_bolts;
 	for (int i = 0; i < m_count; i++, bolt++) {
-		bolt->FUN_004787e0();
+		bolt->Render();
 	}
 }
 
@@ -192,7 +192,7 @@ void cQuadRing::FUN_004787b0(unsigned char p_alpha)
 }
 
 // FUNCTION: LEGORACERS2 0x4787e0
-void cQuadRing::FUN_004787e0()
+void cQuadRing::Render()
 {
 	sLaserQuad* quad = Quad(0);
 	for (int i = 0; i < 8; i++, quad++) {

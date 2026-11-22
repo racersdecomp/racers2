@@ -61,12 +61,12 @@ void cCinematicEvent::VTable0x00()
 	cCinematicDirector* camera = Instance();
 	int v = ((sEventPlayerRec*) gpRaceData)[m_list->m_unk0x60->m_unk0x58].m_unk0x5c;
 	if (m_unk0x6c < 0xc) {
-		cEventObject* o = (cEventObject*) m_list->FUN_004801a0(m_unk0x6c);
+		cEventObject* o = (cEventObject*) m_list->GetActorSkeleton(m_unk0x6c);
 		m_shot.m_unk0x14 = o ? &o->m_pos : 0;
 	}
 
 	if (m_unk0x70 < 0xc) {
-		cEventObject* o = (cEventObject*) m_list->FUN_004801a0(m_unk0x70);
+		cEventObject* o = (cEventObject*) m_list->GetActorSkeleton(m_unk0x70);
 		m_shot.m_unk0x34 = o ? &o->m_pos : 0;
 	}
 
@@ -77,7 +77,7 @@ void cCinematicEvent::VTable0x00()
 void cCinematicEvent::VTable0x04()
 {
 	if (m_shot.m_unk0x58 == 0.0f) {
-		m_shot.m_unk0x58 = ((cEventList*) m_list)->FUN_0047d0b0(m_time, 1) - m_time;
+		m_shot.m_unk0x58 = ((cEventList*) m_list)->GetNextEventTime(m_time, 1) - m_time;
 	}
 
 	m_shot.m_unk0x54 = m_shot.m_unk0x58;
@@ -98,7 +98,7 @@ void cCinematicEvent::VTable0x04()
 	case 7:
 	case 8:
 	case 9:
-		m_shot.m_unk0x48 = FUN_004807d0(m_unk0x6c);
+		m_shot.m_unk0x48 = MakePath(m_unk0x6c);
 		m_unk0x74 = 1;
 		m_shot.m_unk0x50 = gpNULLCamera;
 		break;
@@ -126,7 +126,7 @@ void cCinematicEvent::VTable0x04()
 	case 3:
 	case 6:
 	case 9:
-		m_shot.m_unk0x4c = FUN_004807d0(m_unk0x70);
+		m_shot.m_unk0x4c = MakePath(m_unk0x70);
 		m_unk0x78 = 1;
 		break;
 	}
@@ -173,7 +173,7 @@ cUnk0x54* cCinematicEvent::MakePhysics(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4807d0
-cEventBuffer* cCinematicEvent::FUN_004807d0(int p_a)
+cEventBuffer* cCinematicEvent::MakePath(int p_a)
 {
 	cEventBuffer* buffer = new cEventBuffer;
 	buffer->SetSpline((cObject*) p_a);
@@ -220,7 +220,7 @@ cTextBoxEvent::cTextBoxEvent(sEventDesc* p_desc)
 void cTextBoxEvent::VTable0x04()
 {
 	if (m_unk0x2c < 0.0f) {
-		m_unk0x2c = ((cEventList*) m_list)->FUN_0047d0b0(m_time, 2) - m_unk0x2c;
+		m_unk0x2c = ((cEventList*) m_list)->GetNextEventTime(m_time, 2) - m_unk0x2c;
 	}
 
 	cLocalisationStringsManager* table = g_unk0x679b70;
@@ -230,8 +230,8 @@ void cTextBoxEvent::VTable0x04()
 	f = FUN_0045fe80((const short*) out) * f;
 	if (m_unk0x2c - 0.5f < f) {
 		f = f + 0.5f;
-		m_list->FUN_00480210(m_unk0x2c + m_time, f - m_unk0x2c);
-		m_list->FUN_00480270(m_time, m_time + m_unk0x2c, f + m_time);
+		m_list->PushEvents(m_unk0x2c + m_time, f - m_unk0x2c);
+		m_list->StretchEvents(m_time, m_time + m_unk0x2c, f + m_time);
 		m_unk0x2c = f;
 	}
 }
@@ -361,7 +361,7 @@ void cEvent0x53340c::VTable0x00()
 	cEventMobile* mobile = m_unk0x10;
 	float v = m_unk0x14;
 	mobile->m_unk0x64 = v;
-	mobile->FUN_004d7460();
+	mobile->CalculateRotationQuat();
 }
 
 // FUNCTION: LEGORACERS2 0x480d40
@@ -442,7 +442,7 @@ cSmokeEvent::cSmokeEvent(sEventDesc* p_desc) : cEvent(11, p_desc), m_unk0x10((cE
 // FUNCTION: LEGORACERS2 0x480f70
 void cSmokeEvent::VTable0x00()
 {
-	g_unk0x55449c->m_unk0x58->FUN_00470630(&m_unk0x10->m_pos);
+	g_unk0x55449c->m_unk0x58->MakeSmokeCloud(&m_unk0x10->m_pos);
 }
 
 // FUNCTION: LEGORACERS2 0x480f90

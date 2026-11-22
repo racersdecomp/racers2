@@ -407,7 +407,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 
 			RENDER_DISPLAY->VTable0x018();
 			if (camera->m_unk0x1c8 != -1) {
-				g_overlayManager.FUN_004b3540(0);
+				g_overlayManager.RenderOverlay(0);
 			}
 
 			if (GetApp()->VTable0x34()) {
@@ -425,7 +425,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 			if (camera->m_unk0x1c0 != 0 && !(camera->m_flags & 1)) {
 				camera->Use();
 				if (camera->m_unk0x1c8 != -1) {
-					g_overlayManager.FUN_004b3540(1);
+					g_overlayManager.RenderOverlay(1);
 				}
 			}
 		}

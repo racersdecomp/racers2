@@ -22,7 +22,7 @@ int g_unk0x58a170;
 
 inline int FUN_inline_IsVisible(float p_radius, const sVec3* p_pos)
 {
-	return gpCurrentCamera->m_unk0x270[0].FUN_004a74b0(p_pos, p_radius);
+	return gpCurrentCamera->m_unk0x270[0].IsSphereClipped(p_pos, p_radius);
 }
 
 inline int FUN_inline_Light(float p_value)
@@ -125,7 +125,7 @@ void cModel::Render(cRenderObject* p_inst)
 }
 
 // FUNCTION: LEGORACERS2 0x4a74b0
-int sCameraFrustum::FUN_004a74b0(const sVec3* p_pos, float p_radius)
+int sCameraFrustum::IsSphereClipped(const sVec3* p_pos, float p_radius)
 {
 	for (sVec3* normal = m_normals; normal < m_normalsEnd; normal++) {
 		sVec3* point = normal + 6;
@@ -847,7 +847,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					unique = 1;
 				}
 
-				mesh->m_unk0x04 = (short) m_resources.FUN_004a97f0(mesh->m_unk0x04);
+				mesh->m_unk0x04 = (short) m_resources.GetMaterial(mesh->m_unk0x04);
 
 				for (j = 0; j < mesh->m_layers.m_count; j++) {
 					if (g_renderer->VTable0x70(mesh->m_layers.m_layers[j].m_unk0x00) == 0) {
@@ -964,7 +964,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					cIndexBufferView* indexBuffer = g_renderer->VTable0x100(type, numIndices);
 					mesh->m_unk0x10 = indexBuffer;
 					if (indexBuffer->VTable0x04(0, numIndices, 1) == 1) {
-						indexBuffer->FUN_004be020(file, numIndices);
+						indexBuffer->AddIndicesFromFile(file, numIndices);
 						indexBuffer->VTable0x08(1, 1);
 					}
 				}
@@ -1067,7 +1067,7 @@ cModel& cModel::FUN_004a9070(const cModel& p_other)
 		FUN_inline_Memcpy(m_bounds, p_other.m_bounds, 0x74);
 	}
 
-	m_resources.FUN_004a97d0();
+	m_resources.Reset();
 
 	int i;
 	int count = m_numGroups;
@@ -1118,7 +1118,7 @@ static inline cVertexBufferView* FUN_inline_NewVertexBufferLike(cVertexBufferVie
 	return g_renderer->VTable0x44(p_vb->VTable0x28(), p_vb->VTable0x30(), p_vb->VTable0x34(), p_unique);
 }
 
-// Appends p_count indices to an index buffer (the copying sibling of cIndexBufferView::FUN_004be020).
+// Appends p_count indices to an index buffer (the copying sibling of cIndexBufferView::AddIndicesFromFile).
 static inline void FUN_inline_AppendIndices(cIndexBufferView* p_ib, short* p_src, int p_count)
 {
 	FUN_inline_Memcpy(p_ib->m_unk0x14, p_src, p_count * 2);
@@ -1245,7 +1245,7 @@ void cModelResources::Shutdown()
 		mm->Free(m_ids);
 	}
 
-	FUN_004a97d0();
+	Reset();
 }
 
 // FUNCTION: LEGORACERS2 0x4a9770
@@ -1254,7 +1254,7 @@ void cModelResources::UnloadResources()
 	if (m_ids) {
 		int i;
 		for (i = m_count1 - 1; i >= 0; i--) {
-			g_renderer->UnloadMaterial(FUN_004a97f0(i));
+			g_renderer->UnloadMaterial(GetMaterial(i));
 		}
 
 		for (i = NumTextureIndices - 1; i >= 0; i--) {
@@ -1267,7 +1267,7 @@ void cModelResources::UnloadResources()
 }
 
 // FUNCTION: LEGORACERS2 0x4a97d0
-void cModelResources::FUN_004a97d0()
+void cModelResources::Reset()
 {
 	m_ids = 0;
 	m_count1 = 0;
@@ -1281,7 +1281,7 @@ int cModelResources::GetTexture(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4a97f0
-int cModelResources::FUN_004a97f0(int p_index)
+int cModelResources::GetMaterial(int p_index)
 {
 	return m_ids[NumTextureIndices + p_index];
 }

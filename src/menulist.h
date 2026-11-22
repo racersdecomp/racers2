@@ -72,7 +72,7 @@ public:
 	void Begin(int p_a, sVec2* p_pos, int p_b);          // create the texts
 	void SetControlsActive(int p_active);
 	void SetTrackStrings();                                        // refresh the rows
-	void FUN_00417230(int p_row, int p_selected);               // row colour
+	void HighlightString(int p_row, int p_selected);               // row colour
 	void GetMouseActiveOption(int* p_row, cMouseControl* p_cursor);      // row under the pointer
 	void SetNewPosition(const sVec2* p_pos);                      // move
 

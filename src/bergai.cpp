@@ -107,7 +107,7 @@ void cLegoBergRacer::ShutDownObject()
 	cLegoRacer::ShutDownObject();
 	((cBergBody*) m_unk0x1e8)->m_unk0x48->SetShadowable(0, 0, 1);
 	m_body->ShutDownObject();
-	FUN_0043e980();
+	ShutdownFootsteps();
 	if (m_body) {
 		delete m_body;
 	}
@@ -277,7 +277,7 @@ void cLegoBergRacer::SetupFootsteps()
 }
 
 // FUNCTION: LEGORACERS2 0x43e980
-void cLegoBergRacer::FUN_0043e980()
+void cLegoBergRacer::ShutdownFootsteps()
 {
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sound->VTable0x3c(m_body->FUN_inline_Voice()->m_voice);

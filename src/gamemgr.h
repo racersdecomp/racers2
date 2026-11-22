@@ -58,7 +58,7 @@ struct sGmTextList {
 		m_active = 0;
 	}
 
-	void FUN_004086a0(); // free the texts
+	void Stop(); // free the texts
 	void InitText(); // credits: create the texts (racemanager.cpp)
 
 	int m_count;                 // 0x00
@@ -175,7 +175,7 @@ public:
 class cGmObj0xcc {
 public:
 	// The real class is fontset.h cLegoFontManager (gamemgr.cpp allocates that one).
-	void FUN_0042ce80() { ((cLegoFontManager*) this)->FUN_0042ce80(); }
+	void ShutDown() { ((cLegoFontManager*) this)->ShutDown(); }
 	void LoadFonts(int p_a) { ((cLegoFontManager*) this)->LoadFonts(p_a); }
 	void DestroyFonts(int p_a) { ((cLegoFontManager*) this)->DestroyFonts(p_a); }
 
@@ -363,7 +363,7 @@ public:
 	void ShutDownObject(); // vtable+0x1c, 0x49b120: shut down
 
 	void LoadLayerMask(const String24& p_name, int p_a); // push a frame: create the objects of a layer
-	void FUN_0049b2e0(const String24& p_name);         // pop a frame: delete its objects
+	void RemoveLayerMask(const String24& p_name);         // pop a frame: delete its objects
 	void InitialiseGameObjects(float p_from, float p_to);      // initialise the objects of every frame
 	void ShutdownGameObjects();                              // shut down the objects of every frame
 

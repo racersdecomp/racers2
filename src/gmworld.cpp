@@ -186,7 +186,7 @@ void cLegoWorld::LoadLayerMask(const String24& p_name, int p_a)
 
 // Pops the newest frame and destroys the objects it owns (the name argument is not used).
 // FUNCTION: LEGORACERS2 0x49b2e0
-void cLegoWorld::FUN_0049b2e0(const String24& p_name)
+void cLegoWorld::RemoveLayerMask(const String24& p_name)
 {
 	NumLayerMasksLoaded--;
 	int count = m_frames[NumLayerMasksLoaded].m_count;

@@ -39,7 +39,7 @@ void cMouseControl::Begin()
 }
 
 // FUNCTION: LEGORACERS2 0x423fd0
-void cMouseControl::FUN_00423fd0()
+void cMouseControl::End()
 {
 	if (m_sprite) {
 		m_sprite->Free();
@@ -74,7 +74,7 @@ void cMouseControl::Update(const sRawInput* p_input)
 		else if (pos.m_y > 1.0f) {
 			pos.m_y = 1.0f;
 		}
-		FUN_004240e0((sVec2*) &pos);
+		SetCursorPosition((sVec2*) &pos);
 
 		unsigned int prev = m_buttons;
 		m_buttons = (p_input->m_buttons[0] << 8) | p_input->m_buttons[1];
@@ -83,7 +83,7 @@ void cMouseControl::Update(const sRawInput* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x4240e0
-void cMouseControl::FUN_004240e0(const sVec2* p_pos)
+void cMouseControl::SetCursorPosition(const sVec2* p_pos)
 {
 	sVec2 pos = *p_pos;
 	pos -= CursorActivePointOffset;

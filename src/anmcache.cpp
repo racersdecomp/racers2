@@ -16,7 +16,7 @@ int g_unk0x6e4e98;
 cAnimHandler* g_unk0x6e4e9c;
 
 // FUNCTION: LEGORACERS2 0x4f63c0
-cAnimHandler* cAnimHandler::FUN_004f63c0()
+cAnimHandler* cAnimHandler::GetHandler()
 {
 	if (!g_unk0x6e4e98) {
 		g_unk0x6e4e9c = new cAnimHandler();
@@ -29,7 +29,7 @@ cAnimHandler* cAnimHandler::FUN_004f63c0()
 }
 
 // FUNCTION: LEGORACERS2 0x4f6410
-void cAnimHandler::FUN_004f6410()
+void cAnimHandler::FreeHandler()
 {
 	if (--g_unk0x6e4e98 == 0) {
 		delete g_unk0x6e4e9c;
@@ -57,7 +57,7 @@ cAnimHandler::~cAnimHandler()
 }
 
 // FUNCTION: LEGORACERS2 0x4f64d0
-int cAnimHandler::FUN_004f64d0(const char* p_path, const String24* p_name, int p_load)
+int cAnimHandler::SetupAnimation(const char* p_path, const String24* p_name, int p_load)
 {
 	int i;
 	sAnmEntry* entry = m_entries;

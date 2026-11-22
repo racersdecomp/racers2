@@ -13,7 +13,7 @@
 // FUNCTION: LEGORACERS2 0x4fba30
 int cForceContact::PreparePhysics()
 {
-	if (FUN_004cd820()) {
+	if (ForceObjectIsSleeping()) {
 		return 0;
 	}
 
@@ -21,7 +21,7 @@ int cForceContact::PreparePhysics()
 	int n = 2;
 	do {
 		end->CacheWorldRelPos();
-		end->FUN_004cdff0();
+		end->CacheAccelVec();
 		end++;
 		n--;
 	} while (n);
@@ -46,7 +46,7 @@ inline float FUN_inline_FsLengthSq(float p_x, float p_y, float p_z)
 int cForceContact::UpdatePhysics()
 {
 	float scale;
-	if (FUN_004cd820()) {
+	if (ForceObjectIsSleeping()) {
 		return 0;
 	}
 
@@ -60,7 +60,7 @@ int cForceContact::UpdatePhysics()
 	{
 		// own scope: the original reuses this vector's stack slot for `normal` below
 		sVec3 sep;
-		FUN_004cd870(&sep);
+		GetWorldPositionDiff(&sep);
 		dir = &m_unk0xc0;
 		// rt6: the chains below are written with the original's grouping (race culprit)
 		scale = ((sep.m_y * dir->m_y) + (sep.m_z * dir->m_z)) + (sep.m_x * dir->m_x);
@@ -81,7 +81,7 @@ int cForceContact::UpdatePhysics()
 
 	if (v < g_unk0x5368dc) {
 		sVec3 accel;
-		FUN_004cdc10(&accel);
+		GetWorldAccelDiff(&accel);
 		float along = (accel.m_y * dir->m_y + accel.m_z * dir->m_z) + accel.m_x * dir->m_x;
 		if (along < 0.0f) {
 			push = *dir;
@@ -107,7 +107,7 @@ int cForceContact::UpdatePhysics()
 	}
 	push += damp;
 	sVec3* impulse = &m_unk0x5c;
-	FUN_004cdc60(impulse, &push, dir);
+	GetWorldForceToProduceAccelerationInDirection(impulse, &push, dir);
 
 	float mass = ((float*) m_ends[1].m_body)[0x14];
 	float mass0 = ((float*) m_ends[0].m_body)[0x14];
@@ -132,7 +132,7 @@ void cContactForceController::FUN_004fbe50()
 }
 
 // FUNCTION: LEGORACERS2 0x4fbe60
-void cContactForceController::FUN_004fbe60(sContact* p_contacts, int p_count)
+void cContactForceController::AddContacts(sContact* p_contacts, int p_count)
 {
 	int i;
 	sContact* contact;

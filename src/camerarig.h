@@ -143,9 +143,9 @@ public:
 	void FUN_0047c940(const sVec3* p_pos);
 	void SetOrientation(const sQuat* p_rot);
 	void FUN_0047c9c0(cCamTarget* p_target, const sVec3* p_offset);
-	void FUN_0047ca00();
+	void SetupPodiumActor();
 
-	void FUN_0047c260(sCamOwner* p_owner); // out of line (called by the cutscene)
+	void SetSkeleton(sCamOwner* p_owner); // out of line (called by the cutscene)
 	void FUN_0047c270(); // out of line (eventlist.cpp calls it through sActorEntry)
 
 	sCamOwner* m_owner;      // 0x00

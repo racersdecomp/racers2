@@ -129,7 +129,7 @@ void cLegoPauseController::VTable0x04()
 // FUNCTION: LEGORACERS2 0x40b6a0
 void cLegoPauseController::VTable0x10(float p_dt)
 {
-	FUN_004bb9b0(p_dt);
+	UpdatePauseMode(p_dt);
 	if (((cUnk0x5544b0View*) g_unk0x5544b0)->m_unk0x5c != 3) {
 		((cUnk0x5544b0View*) g_unk0x5544b0)->VTable0x18(p_dt);
 		return;
@@ -202,7 +202,7 @@ void cLegoPauseController::VTable0x08(int p_a)
 		m_sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
 		m_sprite->SetLayer(0);
 	}
-	g_unk0x5544bc->FUN_0043dba0();
+	g_unk0x5544bc->EnterPauseMode();
 	gpControlInterface->m_unk0x68 = 0;
 }
 

@@ -377,7 +377,7 @@ void cSandyBonusGame::VTable0x84()
 			cOverlay* marker = m_unk0x10c[i];
 
 			if (m_unk0x1b8[i] == 0 || m_unk0x1b8[i] == 1) {
-				FUN_004981d0(pos, m_people[i]->GetPos());
+				GetMapDotPosition(pos, m_people[i]->GetPos());
 				marker->SetPosition(pos);
 				marker->SetVisibility(1);
 			}
@@ -387,14 +387,14 @@ void cSandyBonusGame::VTable0x84()
 		}
 	}
 
-	FUN_004981d0(pos, m_unk0xe0->VTable0x54());
+	GetMapDotPosition(pos, m_unk0xe0->VTable0x54());
 	m.FUN_004a4d30(m_unk0xe0->VTable0x58());
 	m_unk0x110->SetAngle((float) (atan2(m.m_m[0][2], -m.m_m[2][2]) - k_pi * 0.5f));
 	m_unk0x110->SetPosition(pos);
 	m_unk0x110->SetVisibility(1);
 
 	if (m_unk0x1f8 != -1 && m_unk0x200 == 1) {
-		FUN_004981d0(pos, m_unk0x15c[m_unk0x1f8]->GetPos());
+		GetMapDotPosition(pos, m_unk0x15c[m_unk0x1f8]->GetPos());
 		m_unk0x114->SetPosition(pos);
 		m_unk0x114->SetVisibility(m_unk0x94);
 	}

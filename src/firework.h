@@ -62,7 +62,7 @@ public:
 	void VTable0x0c(int p_a); // 0x475900 draw
 	void VTable0x10();        // 0x474d20 shut down
 
-	void FUN_00474db0(sVec3 p_pos);   // spawn a spark particle at the rocket's trail
+	void SetNextTrailParticle(sVec3 p_pos);   // spawn a spark particle at the rocket's trail
 	void FUN_004759a0(sVec3* p_pos);  // launch from a position
 
 	sVec3 m_pos;                       // 0x04 launch position
@@ -91,7 +91,7 @@ public:
 	int FUN_00475af0();  // update
 	void FUN_00475b20(); // draw
 	void FUN_00475b40(sVec3* p_pos, float p_delay); // launch the first idle firework
-	void FUN_00475b80(int p_enable);                 // start (or stop) all four
+	void SwitchFireWorks(int p_enable);                 // start (or stop) all four
 
 	cFireWork* m_fireworks[4]; // 0x00
 	int m_enabled;             // 0x10

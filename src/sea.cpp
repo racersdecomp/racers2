@@ -237,7 +237,7 @@ void cSea::VTable0x34(int p_a)
 			}
 			else {
 				for (int j = 0; j < 4; j++) {
-					hidden &= shell->FUN_004d42e0((j & 1) + cell->m_tileX, (j >> 1) + cell->m_tileY);
+					hidden &= shell->GetTerrainGridVisibility((j & 1) + cell->m_tileX, (j >> 1) + cell->m_tileY);
 				}
 
 				if ((hidden & 6) == 0) {

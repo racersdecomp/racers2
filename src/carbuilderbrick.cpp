@@ -158,7 +158,7 @@ void cLegoBrickObject::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x403d10
-void cLegoBrickObject::FUN_00403d10()
+void cLegoBrickObject::Activate()
 {
 	m_unk0xdc = 0;
 	m_state |= 0x30;
@@ -198,7 +198,7 @@ void cLegoBrickObject::DeselectBrick()
 }
 
 // FUNCTION: LEGORACERS2 0x403e00
-void cLegoBrickObject::FUN_00403e00(const sVec3* p_target, const sVec3* p_from, int p_unk)
+void cLegoBrickObject::StartFadingWireframeEffect(const sVec3* p_target, const sVec3* p_from, int p_unk)
 {
 	m_state |= 0x100;
 	m_target = *p_target;

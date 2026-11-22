@@ -196,35 +196,35 @@ public:
 	int VTable0x50();     // 0x493680
 
 	void FUN_004936d0();
-	void FUN_00493760(int p_id, int p_frames);
+	void DeadPlayerCallback(int p_id, int p_frames);
 	int StartServer();
 	void FUN_004938b0();
-	int FUN_004938f0();
+	int StartClient();
 	void FUN_00493930();
 	void FUN_00493970();
 	void FUN_00493990();
-	int FUN_004939c0(int p_index);
+	int ConnectToServer(int p_index);
 	void ProcessServer(float p_time);
 	void FUN_004942f0(int p_to);
 	void FUN_00494330(int p_to);
 	void FUN_00494370(int p_to);
 	void BroadcastMyName(int p_to);
-	void FUN_00494170(int p_to);
-	void FUN_00494220(int p_to);
-	void FUN_004943b0();
+	void BroadcastMyCar(int p_to);
+	void BroadcastMyMinifig(int p_to);
+	void ServerStartingPreRace();
 	void ServerStartingRace();
 	void ProcessClient(float p_time);
 	void MaintainPlayerData(float p_time);
-	int FUN_004949a0(float p_time);
+	int CheckDataIsPresent(float p_time);
 	void LoadingComplete();
-	void FUN_00494ae0();
+	void BroadcastSyncPulse();
 	void GetMyDataFromGameManager();
 	sNetName* FUN_00494cd0(int p_index);
-	void FUN_00494d10(int p_id);
-	int FUN_00494d80();
-	void FUN_00494de0();
-	void FUN_00494e20();
-	void FUN_00494e60();
+	void NetworkRacerFinished(int p_id);
+	int CanEndRace();
+	void ThatsItManGameOverManGameOver();
+	void LetsGoNextRaceDriverTypePeople();
+	void IQuiteEnjoyedThatSoLetsDoItAgain();
 
 	int FUN_inline_FindPlayer(int p_id)
 	{

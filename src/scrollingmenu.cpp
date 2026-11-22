@@ -339,7 +339,7 @@ void cScrollingMenu::BeginBuild()
 	for (i = 0; i < 2; i++) {
 		cScrollingTextString* text = new cScrollingTextString;
 		m_labels[i] = text;
-		text->FUN_00463880();
+		text->Initialise();
 	}
 
 	for (int j = 0; j < 0x40; j++) {
@@ -350,7 +350,7 @@ void cScrollingMenu::BeginBuild()
 }
 
 // FUNCTION: LEGORACERS2 0x460b10
-void cScrollingMenu::FUN_00460b10(sRowDesc* p_desc)
+void cScrollingMenu::AddTier(sRowDesc* p_desc)
 {
 	int* row = m_table[p_desc->m_row];
 	int i;
@@ -455,7 +455,7 @@ void cScrollingMenu::EndBuild()
 	m_unk0x2300 = g_renderer->LoadTexture(g_unk0x543e48, 0, -1, 1, 1);
 	InitIconOverlays();
 	InitIconObjects();
-	FUN_00462680();
+	InitIconCarDisplays();
 	InitArrows();
 	m_icons.Build(g_unk0x5447f8, g_unk0x5448c4);
 
@@ -547,7 +547,7 @@ void cScrollingMenu::Hide()
 		m_arrows[i]->SetVisibility(0);
 	}
 
-	FUN_00461110();
+	ReturnCamera();
 }
 
 // FUNCTION: LEGORACERS2 0x460fd0
@@ -581,7 +581,7 @@ void cScrollingMenu::SetUpCamera()
 }
 
 // FUNCTION: LEGORACERS2 0x461110
-void cScrollingMenu::FUN_00461110()
+void cScrollingMenu::ReturnCamera()
 {
 	if (m_unk0x1ec4 != -1) {
 		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_unk0x1ec4);
@@ -591,7 +591,7 @@ void cScrollingMenu::FUN_00461110()
 }
 
 // FUNCTION: LEGORACERS2 0x461150
-void cScrollingMenu::FUN_00461150()
+void cScrollingMenu::ShowText()
 {
 	if (m_state == 0) {
 		m_flip = (m_flip == 0);
@@ -615,7 +615,7 @@ void cScrollingMenu::HideText()
 }
 
 // FUNCTION: LEGORACERS2 0x461230
-void cScrollingMenu::FUN_00461230()
+void cScrollingMenu::HideIcons()
 {
 	int i;
 
@@ -696,7 +696,7 @@ void cScrollingMenu::Destroy()
 	}
 
 	for (i = 1; i >= 0; i--) {
-		m_labels[i]->FUN_00463900();
+		m_labels[i]->ShutDown();
 
 		cScrollingTextString* label = m_labels[i];
 
@@ -1032,7 +1032,7 @@ void cScrollingMenu::FUN_00461be0(int p_row, int p_dir)
 }
 
 // FUNCTION: LEGORACERS2 0x461c20
-void cScrollingMenu::FUN_00461c20(int p_row, int p_id, unsigned int p_set, int p_dir)
+void cScrollingMenu::SetItemEnabled(int p_row, int p_id, unsigned int p_set, int p_dir)
 {
 	int index = p_row * 0x1d + p_dir;
 	int i = 0;
@@ -1120,7 +1120,7 @@ int cScrollingMenu::FUN_00461de0(float p_dt)
 			DoMoveDown();
 			break;
 		case 5:
-			FUN_004632f0();
+			DoFadeText();
 		}
 		if (m_state != 5) {
 			FUN_inline_HideUnused();
@@ -1348,7 +1348,7 @@ void cScrollingMenu::InitIconObjects()
 }
 
 // FUNCTION: LEGORACERS2 0x462680
-void cScrollingMenu::FUN_00462680()
+void cScrollingMenu::InitIconCarDisplays()
 {
 	if (m_hasUnk0x1e60) {
 		cMenuEffect** effect = m_unk0x1e60;
@@ -1672,7 +1672,7 @@ void cScrollingMenu::DoMoveDown()
 }
 
 // FUNCTION: LEGORACERS2 0x4632f0
-void cScrollingMenu::FUN_004632f0()
+void cScrollingMenu::DoFadeText()
 {
 	DoTextCrossFade(m_invTime * m_time);
 }
@@ -1870,7 +1870,7 @@ cScrollingTextString::cScrollingTextString()
 }
 
 // FUNCTION: LEGORACERS2 0x463880
-void cScrollingTextString::FUN_00463880()
+void cScrollingTextString::Initialise()
 {
 	sScrollTextDesc desc;
 
@@ -1889,7 +1889,7 @@ void cScrollingTextString::FUN_00463880()
 }
 
 // FUNCTION: LEGORACERS2 0x463900
-void cScrollingTextString::FUN_00463900()
+void cScrollingTextString::ShutDown()
 {
 	if (m_text) {
 		m_text->Free();

@@ -760,7 +760,7 @@ int cStartOfRace::VTable0x18(float p_time)
 			m_state = 4;
 			m_time = 0.0f;
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				((cLegoRacer*) gpRaceData->m_players[i])->FUN_00449730();
+				((cLegoRacer*) gpRaceData->m_players[i])->StartSequenceInitiated();
 			}
 
 			break;

@@ -148,7 +148,7 @@ void cEffectCameraShaker::Update(float p_time)
 // FUNCTION: LEGORACERS2 0x46ff90
 void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, float p_c)
 {
-	sUnk0x684Item* item = FUN_00470090();
+	sUnk0x684Item* item = GetNextShake();
 	if (item) {
 		item->m_unk0x14 = item->m_unk0x10 = p_a;
 		item->m_unk0x20 = item->m_unk0x1c = p_b;
@@ -163,9 +163,9 @@ void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, float p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x470000
-void cEffectCameraShaker::FUN_00470000(int p_kind, const sVec3* p_pos, float p_a, float p_b, float p_c, float p_d)
+void cEffectCameraShaker::MakeAShake(int p_kind, const sVec3* p_pos, float p_a, float p_b, float p_c, float p_d)
 {
-	sUnk0x684Item* item = FUN_00470090();
+	sUnk0x684Item* item = GetNextShake();
 	if (item) {
 		sVec3 zero;
 		zero.m_x = 0;
@@ -184,7 +184,7 @@ void cEffectCameraShaker::FUN_00470000(int p_kind, const sVec3* p_pos, float p_a
 }
 
 // FUNCTION: LEGORACERS2 0x470090
-sUnk0x684Item* cEffectCameraShaker::FUN_00470090()
+sUnk0x684Item* cEffectCameraShaker::GetNextShake()
 {
 	if (m_count == 32) {
 		return 0;

@@ -95,7 +95,7 @@ public:
 	void FUN_0043e5b0();
 	void ModeRunning(float p_time);
 	void SetupFootsteps();
-	void FUN_0043e980();
+	void ShutdownFootsteps();
 	void* FUN_0043e9b0();
 	void* FUN_0043e9c0();
 	// cLegoRacer's other slots (not decompiled for this class; empty here).

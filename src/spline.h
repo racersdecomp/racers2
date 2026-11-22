@@ -15,7 +15,7 @@ class cCubicSpline {
 public:
 	cCubicSpline(int p_type, float p_param); // 0x4d15e0
 
-	void FUN_004d1610(); // fill m_m / m_d from m_type and m_param
+	void CreateBasisMatrix(); // fill m_m / m_d from m_type and m_param
 	void FUN_004d17d0(); // fill m_d from m_m
 
 	float m_m[16]; // 0x00 4 rows of cubic coefficients (constant, t, t^2, t^3)

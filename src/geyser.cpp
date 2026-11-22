@@ -70,7 +70,7 @@ void cGeyserObject::Initialise()
 		part[i] = 0;
 	}
 	m_state = 0;
-	g_unk0x67a318.FUN_004bd480(this);
+	g_unk0x67a318.RegisterRenderer(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4777a0
@@ -84,7 +84,7 @@ void cGeyserObject::VTable0x10()
 	g_renderer->UnloadTexture(m_texture[2], 1);
 	g_renderer->UnloadTexture(m_texture[1], 1);
 	g_renderer->UnloadTexture(m_texture[0], 1);
-	g_unk0x67a318.FUN_004bd4a0(this);
+	g_unk0x67a318.UnregisterRenderer(this);
 }
 
 // FUNCTION: LEGORACERS2 0x477830

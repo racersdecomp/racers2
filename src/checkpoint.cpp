@@ -266,7 +266,7 @@ void cCheckPointSupervisor::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4bc160
-void cCheckPointSupervisor::FUN_004bc160()
+void cCheckPointSupervisor::ResetCheckPointSystem()
 {
 	for (int i = 0; i < m_racerCount; i++) {
 		m_racers[i].FUN_004bcb10();
@@ -368,7 +368,7 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 				state->m_progress = FUN_004bc7a0(from, best, state->m_distance, crossed);
 
 				if (crossed && best == m_start) {
-					racer->FUN_004bcba0(m_laps, m_loop);
+					racer->IncrementLap(m_laps, m_loop);
 				}
 			}
 		}
@@ -436,7 +436,7 @@ void cCheckPointSupervisor::FUN_004bc580(cCheckPoint* p_checkPoint)
 }
 
 // FUNCTION: LEGORACERS2 0x4bc5a0
-cCheckPointObjectInfo* cCheckPointSupervisor::FUN_004bc5a0(cGeneralMobile* p_racer, int p_human)
+cCheckPointObjectInfo* cCheckPointSupervisor::RegisterObject(cGeneralMobile* p_racer, int p_human)
 {
 	int found = 1;
 	cCheckPointObjectInfo* racer = FUN_inline_Find(p_racer);
@@ -468,7 +468,7 @@ cCheckPointObjectInfo* cCheckPointSupervisor::FUN_004bc5a0(cGeneralMobile* p_rac
 			laps = 9;
 		}
 
-		racer->m_timer = m_lapTimer->FUN_004c1be0(laps, a);
+		racer->m_timer = m_lapTimer->GetLapTimer(laps, a);
 		m_racerCount++;
 
 		if (p_human) {
@@ -653,7 +653,7 @@ void cCheckPointObjectInfo::FUN_004bcb10()
 }
 
 // FUNCTION: LEGORACERS2 0x4bcba0
-void cCheckPointObjectInfo::FUN_004bcba0(int p_laps, int p_loop)
+void cCheckPointObjectInfo::IncrementLap(int p_laps, int p_loop)
 {
 	if (m_lap > 0) {
 		m_flags |= 4;

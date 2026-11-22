@@ -227,7 +227,7 @@ void cTerrain2::FUN_004a2f10()
 			m_dir.GetFileName(&occName, "Occlusion Data");
 			cOcclusionDeterminer* occ = new cOcclusionDeterminer(occName.m_name, this, 0x20, 0);
 			m_unk0x4a84 = occ;
-			FUN_004cb470();
+			SetupMipDists();
 		}
 		else {
 			cTGABitmap tga;
@@ -317,7 +317,7 @@ void cTerrain2::FUN_004a2f10()
 			mm = cMemorySystem::GetMemorySys();
 			mm->Free(m_points);
 			m_points = 0;
-			FUN_004cb470();
+			SetupMipDists();
 			CreateMipLevels();
 			CreateMipEdges();
 			CreateMip4Accels(0);
@@ -663,15 +663,15 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 
-		FUN_004ca630(tile->m_originX, tile->m_originY, minH, &tile->m_corner[0].m_pos);
-		FUN_004ca630(tile->m_originX, tile->m_originY, maxH, &tile->m_corner[1].m_pos);
-		FUN_004ca630(tile->m_originX + cellsX, tile->m_originY, minH, &tile->m_corner[2].m_pos);
-		FUN_004ca630(tile->m_originX + cellsX, tile->m_originY, maxH, &tile->m_corner[3].m_pos);
-		FUN_004ca630(tile->m_originX, tile->m_originY + cellsZ, minH, &tile->m_corner[4].m_pos);
-		FUN_004ca630(tile->m_originX, tile->m_originY + cellsZ, maxH, &tile->m_corner[5].m_pos);
-		FUN_004ca630(tile->m_originX + cellsX, tile->m_originY + cellsZ, minH, &tile->m_corner[6].m_pos);
-		FUN_004ca630(tile->m_originX + cellsX, tile->m_originY + cellsZ, maxH, &tile->m_corner[7].m_pos);
-		FUN_004ca630(m_tileW / 2 + tile->m_originX, m_tileH / 2 + tile->m_originY, (minH + maxH) / 2, &tile->m_centre);
+		GetVertexPos(tile->m_originX, tile->m_originY, minH, &tile->m_corner[0].m_pos);
+		GetVertexPos(tile->m_originX, tile->m_originY, maxH, &tile->m_corner[1].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, minH, &tile->m_corner[2].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, maxH, &tile->m_corner[3].m_pos);
+		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, minH, &tile->m_corner[4].m_pos);
+		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, maxH, &tile->m_corner[5].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, minH, &tile->m_corner[6].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, maxH, &tile->m_corner[7].m_pos);
+		GetVertexPos(m_tileW / 2 + tile->m_originX, m_tileH / 2 + tile->m_originY, (minH + maxH) / 2, &tile->m_centre);
 	}
 
 	int cells = tileH * tileW;
@@ -1004,7 +1004,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					int x = tile->m_originX + xi * 8;
 					int z = tile->m_originY + zi * 8;
 					sVec3 pos;
-					FUN_004ca630(x, z, point->m_height, &pos);
+					GetVertexPos(x, z, point->m_height, &pos);
 					vb->VTable0x78(&pos);
 					sVec3 normal;
 					normal.m_x = (float) point->m_unk0x02 * 127.0f;
@@ -1050,7 +1050,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 }
 
 // FUNCTION: LEGORACERS2 0x4ca630
-void cTerrain2::FUN_004ca630(int p_x, int p_y, unsigned short p_h, sVec3* p_out)
+void cTerrain2::GetVertexPos(int p_x, int p_y, unsigned short p_h, sVec3* p_out)
 {
 	p_out->m_x = (float) (p_x - (m_width >> 1));
 	p_out->m_z = (float) (p_y - (m_height >> 1));
@@ -1093,7 +1093,7 @@ void cTerrain2::CreateMipLevels()
 			}
 			for (int x = 0; x < w; x++) {
 				for (int y = 0; y < h; y++) {
-					FUN_004cab90(mip, src, x, y);
+					CreateMipVertex(mip, src, x, y);
 				}
 			}
 		}
@@ -1157,7 +1157,7 @@ void cTerrain2::FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, i
 }
 
 // FUNCTION: LEGORACERS2 0x4cab90
-void FUN_004cab90(sMapGrid* p_dst, sMapGrid* p_src, int p_x, int p_y)
+void CreateMipVertex(sMapGrid* p_dst, sMapGrid* p_src, int p_x, int p_y)
 {
 	int kernel[9];
 	int weights[9];
@@ -1439,7 +1439,7 @@ void sMapGrid::SetMipEdges(const sTerrainEdgeFlags* p_flags)
 }
 
 // FUNCTION: LEGORACERS2 0x4cb470
-void cTerrain2::FUN_004cb470()
+void cTerrain2::SetupMipDists()
 {
 	int count = m_tileCount;
 	float diagonal = 0.0f;

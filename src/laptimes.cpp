@@ -209,7 +209,7 @@ void cLapTimerManager::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4c1be0
-cLapTimer* cLapTimerManager::FUN_004c1be0(int p_maxLaps, int p_maxBest)
+cLapTimer* cLapTimerManager::GetLapTimer(int p_maxLaps, int p_maxBest)
 {
 	cLapTimer** p = m_timers;
 	int i = 0;

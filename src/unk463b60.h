@@ -127,11 +127,11 @@ public:
 	void Destroy();
 	void BuildScrollingMenu();
 	void SetUpMiniFig();
-	void FUN_00464a60();
+	void ReturnMiniFig();
 	void SetUpLights();
 	void ReturnLights();
 	void SetUpCamera();
-	void FUN_00464d30();
+	void ReturnCamera();
 	void FUN_00465210(int p_a, int p_b);
 	int SelectBodyPart(sUnk0x4653b0Msg* p_msg);
 	void ApplyBodyPart(sUnk0x4653b0Msg* p_msg);

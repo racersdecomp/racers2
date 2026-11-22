@@ -32,7 +32,7 @@ inline float FUN_inline_GridAbs(float p_value)
 // the face normal goes to p_normal, the start to p_hit, which is advanced to the hit point, and *p_t
 // becomes the fraction of the original length at which it was hit.
 // FUNCTION: LEGORACERS2 0x4f8470
-int __cdecl FUN_004f8470(float* p_start, float* p_dir, float* p_v0, float* p_v1, float* p_v2, float* p_t,
+int __cdecl RayTriangleIntersect(float* p_start, float* p_dir, float* p_v0, float* p_v1, float* p_v2, float* p_t,
 	float* p_normal, float* p_hit)
 {
 	// The two edges: vector copies with an in-place subtract. The third edge reuses edge[1] and the last axis

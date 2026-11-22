@@ -169,7 +169,7 @@ void cEffectFlares::StopFlare(int p_handle)
 }
 
 // FUNCTION: LEGORACERS2 0x4773a0
-void cEffectFlares::FUN_004773a0(int p_handle, float p_alpha)
+void cEffectFlares::SetBrightness(int p_handle, float p_alpha)
 {
 	sColorBGRA color = *(sColorBGRA*) &m_entries[p_handle].m_color;
 	color.FUN_inline_Scale(FUN_inline_ClampByte(FUN_inline_FloatToInt(p_alpha * 255.0f)));

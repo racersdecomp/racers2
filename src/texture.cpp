@@ -53,13 +53,13 @@ int cTextureItem::FUN_004bf920(char* p_name, cTGABitmap* p_image)
 		strcpy(suffix, "_NM.TGA");
 		g_renderer->VTable0xdc(name, p_image);
 		p_image->FUN_004f59c0();
-		return FUN_004bfa60(name, p_image);
+		return LoadMIPFile(name, p_image);
 	}
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4bfa60
-int cTextureItem::FUN_004bfa60(char* p_name, cTGABitmap* p_image)
+int cTextureItem::LoadMIPFile(char* p_name, cTGABitmap* p_image)
 {
 	char name[0x84];
 	int len = strlen(p_name);
@@ -103,7 +103,7 @@ cTextureObject* cRenderer::CreateTGATexture(char* p_name, int p_type, int p_inde
 		if ((VTable0x114(i)->m_flags & 1) == 0) {
 			item = (cTextureItem*) VTable0x114(i);
 			item->m_unk0x06 |= 3;
-			item->FUN_004bfce0(p_name, p_type, p_mode);
+			item->Initialise(p_name, p_type, p_mode);
 			item->m_id = i;
 			if (p_load == 0 || item->VTable0x04() != 0) {
 				m_unk0xb4[hash] = item;
@@ -129,7 +129,7 @@ int FUN_004bffb0(char* p_str)
 }
 
 // FUNCTION: LEGORACERS2 0x4bfce0
-void cTextureItem::FUN_004bfce0(char* p_name, short p_a, unsigned char p_flag)
+void cTextureItem::Initialise(char* p_name, short p_a, unsigned char p_flag)
 {
 	unsigned char hash;
 	m_unk0x90 = (short) (char) (p_flag & 1) | (m_unk0x90 & 0xfffe);
@@ -160,7 +160,7 @@ int cTextureItem::FUN_004bfd70()
 			int face;
 			for (face = 0; face < 6; face++) {
 				strcpy(name + len - 4, g_unk0x54a50c[face]);
-				if (FUN_004bfa60(name, &image) != 1) {
+				if (LoadMIPFile(name, &image) != 1) {
 					return 0;
 				}
 				g_renderer->VTable0xec(m_id, &image, name, face);
@@ -173,7 +173,7 @@ int cTextureItem::FUN_004bfd70()
 				result = FUN_004bf920(m_name, &image);
 			}
 			else {
-				result = FUN_004bfa60(m_name, &image);
+				result = LoadMIPFile(m_name, &image);
 			}
 			if (result != 1) {
 				return 0;
@@ -871,7 +871,7 @@ void cRenderer::FUN_004c14f0(int p_flag)
 // Look up the six sky box faces ("..._RT.", "_LF.", ...) among the textures of p_resources; all six
 // found: m_unk0x4dc = 1 and m_unk0x4f8 = p_value.
 // FUNCTION: LEGORACERS2 0x4c1540
-void cRenderer::FUN_004c1540(cModelResources* p_resources, int p_value)
+void cRenderer::SetDefaultEnvironmentMap(cModelResources* p_resources, int p_value)
 {
 	for (int k = 0; k < 6; k++) {
 		int i;

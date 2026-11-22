@@ -60,7 +60,7 @@ public:
 // Index buffer; the fields are those of cIndexBufferView (model.h).
 class cWaterIndexBuffer : public cIndexBufferView {
 public:
-	void FUN_004bdf80(int p_width, int p_height); // fill with the triangle strip of a grid (not decompiled)
+	void SetRectangleStripIndices(int p_width, int p_height); // fill with the triangle strip of a grid (not decompiled)
 };
 
 // The renderer gpRenderer with the signatures this unit calls (model.h's cRenderer and
@@ -208,7 +208,7 @@ public:
 	virtual void Render();           // 0x501230: draw (slot 0x30)
 	virtual void VTable0x34(int p_unused); // 0x501270: draw the segments
 
-	void FUN_00501460(sWaterCourseDesc* p_desc, sVec3* p_pos, float* p_width, float p_t); // point on the curve
+	void GetBezierPoint(sWaterCourseDesc* p_desc, sVec3* p_pos, float* p_width, float p_t); // point on the curve
 	void GetCurveNormal(float p_t, sVec3* p_edges);                                         // left and right edge
 
 	sWaterCourseDesc m_desc;    // 0x058

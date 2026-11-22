@@ -72,7 +72,7 @@ public:
 	virtual void VTable0x0c() = 0;
 	virtual void VTable0x10(int p_flag) = 0;
 
-	void FUN_004be020(cFile* p_file, int p_count); // read p_count indices from the file
+	void AddIndicesFromFile(cFile* p_file, int p_count); // read p_count indices from the file
 
 	int m_unk0x04;          // 0x04
 	int m_unk0x08;          // 0x08
@@ -345,7 +345,7 @@ public:
 	int FUN_004c0770(sMaterialInfo* p_desc, int p_shared);      // create a material; returns its id
 	cTextureObject* FUN_004c09a0(char* p_name, int p_load);     // find or create an .IFL sequence
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
-	void FUN_004c1540(struct cModelResources* p_resources, int p_value); // find the six sky box faces
+	void SetDefaultEnvironmentMap(struct cModelResources* p_resources, int p_value); // find the six sky box faces
 	sUnk0x4c06d0* FUN_004c06f0(char* p_name);
 	unsigned char* FUN_004be460(void* p_out, int p_hue, int p_a, int p_b); // hue (0..359) to an RGBA colour (not decompiled; stubs_v2.cpp)
 	void FUN_004c10d0(char* p_name, tMaterialCallback p_callback);
@@ -706,9 +706,9 @@ struct cModelResources {
 	void Initialise(short p_count0, short p_count1);
 	void Shutdown();
 	void UnloadResources();
-	void FUN_004a97d0();
+	void Reset();
 	int GetTexture(int p_index);
-	int FUN_004a97f0(int p_index);
+	int GetMaterial(int p_index);
 	void FUN_004a9810(int p_index, int p_id);
 	void FUN_004a9830(int p_index, int p_id);
 

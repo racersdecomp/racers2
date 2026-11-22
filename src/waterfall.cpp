@@ -747,7 +747,7 @@ void cWaterFall::Render()
 			}
 
 			if (second) {
-				int limit = ((cWaterSheet*) second)->FUN_004f81b0();
+				int limit = ((cWaterSheet*) second)->GetZOrder();
 				if (detail > limit - 1) {
 					detail = limit - 1;
 				}

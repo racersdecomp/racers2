@@ -130,7 +130,7 @@ void cSkyBox::FUN_004a2f10()
 		}
 	}
 
-	g_renderer->FUN_004c1540(&model->m_resources, m_unk0x58);
+	g_renderer->SetDefaultEnvironmentMap(&model->m_resources, m_unk0x58);
 }
 
 // FUNCTION: LEGORACERS2 0x4e9360

@@ -950,7 +950,7 @@ void cHUD::SetUpCarUpgrades()
 				key = 0;
 				break;
 			}
-			if (count.FUN_00410e70(key) == 0) {
+			if (count.HasCarUpgrade(key) == 0) {
 				rect++;
 			}
 			*(sHudTexRect*) &m_sprites[sprite]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(rect);
@@ -1375,7 +1375,7 @@ void cHUD::UpdateRacePosition()
 		sHudTexRect* rect = g_unk0x554488->FUN_inline_Entry(30 + index);
 		*(sHudTexRect*) &m_sprites[13]->m_desc.m_mat.m_texture = *rect;
 		m_sprites[13]->SetVisibility(1);
-		int id = FUN_00432e00(index);
+		int id = GetSTNDTHTextID(index);
 		m_texts[11]->FUN_004b3b10(id, 8, 0);
 	}
 }
@@ -1495,7 +1495,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	switch (gpRaceData->m_unk0x08) {
 	case 7:
 		game = g_unk0x55447c;
-		if (game->FUN_0043abf0(&targetPos)) {
+		if (game->GetTargetPos(&targetPos)) {
 			delta = targetPos;
 			delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
 			dist = (float) sqrt(delta.FUN_00431ef0(delta));
@@ -2159,7 +2159,7 @@ void cHUD::UpdateTarget()
 			if (place >= 1 && place <= 8) {
 				char buffer[8];
 				sprintf(buffer, ": %d", place);
-				int id = FUN_00432e00(place);
+				int id = GetSTNDTHTextID(place);
 				cTextString* text = m_texts[15];
 				text->SetFont(g_unk0x5544c4->m_unk0x0c);
 				text->SetLayer(4);
@@ -2237,7 +2237,7 @@ void cHUD::ClearHUD()
 }
 
 // FUNCTION: LEGORACERS2 0x432e00
-int cHUD::FUN_00432e00(int p_a)
+int cHUD::GetSTNDTHTextID(int p_a)
 {
 	int result = -1;
 	if (p_a > 3) {
@@ -2310,7 +2310,7 @@ void cHUDManager::ShutDownObject()
 		pHUDs[i]->ShutDownObject();
 		delete pHUDs[i];
 	}
-	g_unk0x554488->FUN_00434b20(HUDMode);
+	g_unk0x554488->RemoveHUDTextures(HUDMode);
 	cObject::ShutDownObject();
 }
 
@@ -2336,7 +2336,7 @@ void cHUDManager::ClearAllHUDs()
 }
 
 // FUNCTION: LEGORACERS2 0x4330c0
-void cHUDManager::FUN_004330c0(cObject* p_car, int p_flag)
+void cHUDManager::SetHUDArrowEnabled(cObject* p_car, int p_flag)
 {
 	for (int i = 0; i < m_count; i++) {
 		if (pHUDs[i]->m_unk0x64 == p_car) {
@@ -2350,7 +2350,7 @@ void cHUDManager::FUN_004330c0(cObject* p_car, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x433130
-void cHUDManager::FUN_00433130()
+void cHUDManager::NotifyBonusHasBeenAwarded()
 {
 	for (int i = 0; i < m_count; i++) {
 		if (pHUDs[i]->m_unk0x58 != 7) {

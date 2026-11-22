@@ -299,7 +299,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 						  depthBias;
 
 			if (((*(unsigned int*) &depth & 0x80000000) == 0) &&
-				(grid->FUN_004d42e0(i >> grid->m_log2Height, grid->m_unk0xec & i) & 7) == 0) {
+				(grid->GetTerrainGridVisibility(i >> grid->m_log2Height, grid->m_unk0xec & i) & 7) == 0) {
 				float distance[3];
 				int lod = maxLod;
 				float* f = thresholds;

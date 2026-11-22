@@ -46,22 +46,22 @@ int FUN_004f90e0(int p_n)
 // FUNCTION: LEGORACERS2 0x4f9100
 scShape::scShape()
 {
-	FUN_004f9150();
+	Reset();
 }
 
 // FUNCTION: LEGORACERS2 0x4f9110
 scShape::scShape(int p_source)
 {
-	FUN_004f9150();
+	Reset();
 	FUN_004f9490(0, 0, 0, 1);
 	scTerrain* owner = m_unk0x04;
 	owner->m_mesh.Reset();
 	owner->m_unk0x00 = 0;
-	m_unk0x04->FUN_004faef0((sUnk0x4faef0Owner*) p_source);
+	m_unk0x04->Build((sUnk0x4faef0Owner*) p_source);
 }
 
 // FUNCTION: LEGORACERS2 0x4f9150
-void scShape::FUN_004f9150()
+void scShape::Reset()
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = 0;
@@ -256,7 +256,7 @@ scShape::~scShape()
 	if (m_unk0x0c) {
 		operator delete(m_unk0x0c);
 	}
-	FUN_004f9150();
+	Reset();
 }
 
 // FUNCTION: LEGORACERS2 0x4f96a0
@@ -278,7 +278,7 @@ int scShape::FUN_004f96a0(scShape* p_other)
 					mov esi, s
 					rep movsd
 				}
-				local.FUN_00509a40(&pCollisionManager->m_rel);
+				local.Transform(&pCollisionManager->m_rel);
 				if (FUN_004f97f0(&local)) {
 					result = 1;
 				}
@@ -600,7 +600,7 @@ int scShape::RayIntersect(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
 	int i = 0;
 	if (m_unk0x10 > 0) {
 		do {
-			if (((scSphere*) &m_unk0x08[i])->FUN_00509760(p_start, p_dir, (sContact*) p_out)) {
+			if (((scSphere*) &m_unk0x08[i])->RayIntersect(p_start, p_dir, (sContact*) p_out)) {
 				hit = 1;
 			}
 			i++;
@@ -613,7 +613,7 @@ int scShape::RayIntersect(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
 			r = m_unk0x00->RayIntersect(p_start, p_dir, (sUnk0x50b380*) p_out);
 		}
 		else {
-			r = m_unk0x04->FUN_004faf60((float*) p_start, (float*) p_dir, (sRayHit*) p_out);
+			r = m_unk0x04->RayIntersect((float*) p_start, (float*) p_dir, (sRayHit*) p_out);
 		}
 		if (r) {
 			return 1;
@@ -657,7 +657,7 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 		scSphere* s = (scSphere*) m_unk0x08;
 		scSphere* end = s + m_unk0x10;
 		for (; s != end; s++) {
-			if (s->FUN_00509760(&p_box->m_centre, &sweep, p_out)) {
+			if (s->RayIntersect(&p_box->m_centre, &sweep, p_out)) {
 				hit = 1;
 			}
 		}

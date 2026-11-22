@@ -51,8 +51,8 @@ public:
 
 	void End();                                                      // free
 	void FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth);              // show
-	void FUN_00423d00(const sVec2* p_min, const sVec2* p_max);                // clip rectangle
-	void FUN_00423d30(sVec2* p_min, sVec2* p_max);                            // bounds
+	void SetClipWindow(const sVec2* p_min, const sVec2* p_max);                // clip rectangle
+	void GetBounds(sVec2* p_min, sVec2* p_max);                            // bounds
 
 	cTextString* m_texts[2]; // 0x00
 };

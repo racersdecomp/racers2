@@ -183,7 +183,7 @@ int FUN_00498270(int p_a);
 // The player block of the settings object (0xac bytes each, from 0xb4).
 class cGfSettingsPlayer {
 public:
-	void FUN_0040ad60(int p_a);
+	void MapController(int p_a);
 };
 class cGfProfileSub { // at 0x1dfc in the profile object
 public:
@@ -215,7 +215,7 @@ public:
 	void LoadMouseCursorTextures();
 	void FUN_00435b40(int p_a);
 	void RemovePlayerFaceTextures(int p_a);
-	void FUN_00437400();
+	void RemoveMouseCursorTextures();
 	char m_unk0x00[0xdec];
 	int m_unk0xdec; // 0xdec
 };
@@ -229,7 +229,7 @@ public:
 	void InformRaceResult(int p_a);
 	int FUN_00411700(void* p_data);
 	void NotifySecondariesHaveFinished();
-	int* FUN_00410bf0(int p_a, int p_b);
+	int* GetCarCreationData(int p_a, int p_b);
 	void StartLoadedAdventure();
 	int* FUN_00410c10(int p_a, void* p_out);
 };
@@ -323,9 +323,9 @@ inline cFoyerManager* GfFoyer()
 }
 // g_unk0x5544b0: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544b0 is a view.
 // g_unk0x5544b4: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544b4 is a view.
-void FUN_00494e60();
-void FUN_00494e20();
-void FUN_00494de0();
+void IQuiteEnjoyedThatSoLetsDoItAgain();
+void LetsGoNextRaceDriverTypePeople();
+void ThatsItManGameOverManGameOver();
 
 // The movie player returned by FUN_0049a390: slot 0 plays a file.
 // The movie player returned by FUN_0049a390: slot 0 plays a file (w/g46 called it cGmMoviePlayer).
@@ -630,7 +630,7 @@ public:
 	int FUN_00427e90();
 	int FUN_00427ea0();
 	int FUN_00428bf0();                // ignores this
-	struct sGfRaceCar* FUN_0042a7e0(); // ignores this
+	struct sGfRaceCar* InformRaceHasFinished(); // ignores this
 	~cSecondaryManager();
 
 	void FUN_004a2f10();
@@ -639,9 +639,9 @@ public:
 	virtual int VTable0x50();
 
 	void LoadSounds(int p_a);
-	void FUN_004278d0();
+	void RemoveSounds();
 	void SetSoundSettings();
-	void FUN_00427970();
+	void SetSoundQuality();
 	void Begin();
 	void StartMenu(int p_a);
 	void RestartMenu();
@@ -674,7 +674,7 @@ public:
 	void UpdateLoadSave(float p_time);
 	void SetRaceData();
 	void ChooseCars();
-	int FUN_00428e40(int* p_a, int* p_b);
+	int ChooseAIPlayers(int* p_a, int* p_b);
 	void StartFrontEnd(int p_a);
 	void FinishFrontEnd(int p_a);
 	void LoadLanguageStrings();
@@ -683,7 +683,7 @@ public:
 	void DestroyStuffNeededForCDCheck();
 	void StartTheRace(int p_a);
 	void FUN_0042a870();
-	void FUN_0042aac0();
+	void ResetCameraViewport();
 	void FUN_0042ab00();
 
 	int DoCDCheck(int p_a);

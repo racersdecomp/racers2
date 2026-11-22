@@ -237,7 +237,7 @@ int cRegisterSplineSkeleton::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned
 // FUNCTION: LEGORACERS2 0x4d6aa0
 void cSplineSkeleton::ResetAnimParams()
 {
-	((cSplineTarget*) m_target)->m_unk0x1e4->FUN_004c5790();
+	((cSplineTarget*) m_target)->m_unk0x1e4->ResetAnimations();
 	float v = *(float*) &m_unk0xb8;
 	((cSplineTarget*) m_target)->m_unk0x1e4->m_runSpeed = v;
 	m_unk0xbc = 0;

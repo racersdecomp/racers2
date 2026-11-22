@@ -136,15 +136,15 @@ public:
 
 	void Begin();
 	void EndFoyer();
-	void FUN_0043aab0();
+	void QuitFoyer();
 	void FUN_0043aac0(int p_a);
-	void FUN_0043aaf0(int p_a);
-	void FUN_0043ab40(int p_a, int p_b);
+	void GoToRace(int p_a);
+	void GoToBonus(int p_a, int p_b);
 	void DoScreenFade(int p_a);
 	void FreezePlayers(int p_a);
-	int FUN_0043abf0(sVec3* p_out);
+	int GetTargetPos(sVec3* p_out);
 	void SetTargetPos(int p_a);
-	void FUN_0043acb0(int p_i);
+	void SetFoyerTargetTrigger(int p_i);
 	void FUN_0043ad10(int p_i);
 	void LoadJumpPointScripts(int p_a);
 	void DestroyJumpPointScripts(int p_a);

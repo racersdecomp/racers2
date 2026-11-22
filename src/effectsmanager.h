@@ -144,7 +144,7 @@ typedef cEffectCarSmoke cUnk0x532d28;
 class cEffectWind {
 public:
 	cEffectWind();
-	void FUN_0047b260(); // update
+	void Update(); // update
 	sVec3* GetGust(float p_scale); // a random offset vector scaled by p_scale (smokeparticles.cpp)
 
 	sVec3 m_pos;          // 0x00 (smokeparticles.cpp: the particles move by m_pos - m_OldWindVel)

@@ -185,7 +185,7 @@ int cLocalisationStringsManager::FUN_004b7910(const char* p_key, wchar_t** p_str
 // FUNCTION: LEGORACERS2 0x4b79c0
 void cLocalisationStringsManager::SetFileExtension(int p_language)
 {
-	char* ext = m_fileName.FUN_004a23c0();
+	char* ext = m_fileName.GetFileExtension();
 	if (ext) {
 		strcpy(ext, m_extensions[p_language]);
 		return;

@@ -75,14 +75,14 @@ cUnk0x4fa8f0* FUN_004b97f0(cUnk0x4fa8f0* p_buffer)
 int FUN_004b9810(int p_a, cUnk0x54* p_b)
 {
 	InitCollisionSystem();
-	return (int) pCollisionSystem->FUN_004f4cf0(p_a, p_b);
+	return (int) pCollisionSystem->AddInternal(p_a, p_b);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9830
 void FUN_004b9830(cCollisionObject* p_body)
 {
 	InitCollisionSystem();
-	pCollisionSystem->FUN_004f4df0(p_body);
+	pCollisionSystem->DisableObjectInternal(p_body);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9850
@@ -95,14 +95,14 @@ void FUN_004b9850(int p_a)
 void FUN_004b9870(int* p_a)
 {
 	InitCollisionSystem();
-	pCollisionSystem->FUN_004f4dc0((cCollisionObject**) p_a);
+	pCollisionSystem->DeleteInternal((cCollisionObject**) p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9890
 int FUN_004b9890(cUnk0x4fa8f0** p_buffer)
 {
 	InitCollisionSystem();
-	return pCollisionSystem->FUN_004f4e10(p_buffer);
+	return pCollisionSystem->FreeMemoryInternal(p_buffer);
 }
 
 // FUNCTION: LEGORACERS2 0x4b98b0

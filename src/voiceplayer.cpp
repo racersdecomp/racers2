@@ -164,7 +164,7 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 		break;
 	case 3: {
 		cGfScreen6c* screen = g_unk0x554470->m_unk0x6c;
-		switch (screen->FUN_0046a000((int*) &p_flags)) {
+		switch (screen->GetState((int*) &p_flags)) {
 		case 0:
 			if (gpRaceData->m_unk0x04 != 0) {
 				switch (gpRaceData->m_unk0x0c) {
@@ -395,5 +395,5 @@ void cNPCTextManager::DestroyNPCs(int p_speaker)
 			}
 		}
 	}
-	g_unk0x554488->FUN_00435870(p_speaker);
+	g_unk0x554488->RemoveCharacterFaceTextures(p_speaker);
 }

@@ -109,7 +109,7 @@ public:
 		p_cell++;
 	}
 	void UpdateVertexBuffer();                                                       // stub
-	int FUN_004f81b0();
+	int GetZOrder();
 
 	float m_unk0x58;  // 0x58
 	float m_unk0x5c;  // 0x5c

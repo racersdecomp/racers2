@@ -121,7 +121,7 @@ void cLegoCheatDetector::FUN_004175d0()
 }
 
 // FUNCTION: LEGORACERS2 0x417630
-void cLegoCheatDetector::FUN_00417630()
+void cLegoCheatDetector::Clear()
 {
 	m_head = -1;
 	m_tail = -1;
@@ -144,7 +144,7 @@ void cLegoCheatDetector::Update(cSecondaryControls* p_input)
 		if (rec.m_stickPressed != 0) {
 			for (int i = 0; i < 4; i++) {
 				if (rec.m_stickPressed & (1 << i)) {
-					FUN_00417700(i, 1);
+					StoreButtonPress(i, 1);
 					return;
 				}
 			}
@@ -152,7 +152,7 @@ void cLegoCheatDetector::Update(cSecondaryControls* p_input)
 		else if (rec.m_pressed != 0) {
 			for (int i = 0; i < 16; i++) {
 				if (rec.m_pressed & (1 << i)) {
-					FUN_00417700(i, 0);
+					StoreButtonPress(i, 0);
 					return;
 				}
 			}
@@ -161,7 +161,7 @@ void cLegoCheatDetector::Update(cSecondaryControls* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x417700
-void cLegoCheatDetector::FUN_00417700(int p_key, int p_stick)
+void cLegoCheatDetector::StoreButtonPress(int p_key, int p_stick)
 {
 	if (m_head == -1) {
 		m_head = 0;
@@ -182,15 +182,15 @@ void cLegoCheatDetector::FUN_00417700(int p_key, int p_stick)
 	sInputHistoryEntry* entry = &m_history[m_tail];
 	entry->m_key = p_key;
 	entry->m_unk0x04 = p_stick;
-	entry->m_time = FUN_00434150();
-	FUN_00417790();
+	entry->m_time = GetCurrentTimeInSeconds();
+	CheckForCheatsActivated();
 }
 
 // FUNCTION: LEGORACERS2 0x417790
-void cLegoCheatDetector::FUN_00417790()
+void cLegoCheatDetector::CheckForCheatsActivated()
 {
 	if (m_tail != -1) {
-		float now = FUN_00434150();
+		float now = GetCurrentTimeInSeconds();
 		const sComboStep** last = &m_LegoCheats[0].m_last;
 		int i = 0;
 		do {
@@ -258,7 +258,7 @@ void cLegoCheatDetector::ActivateCheat(int p_cheat)
 	case 1:
 		((sSlotOrder*) &gpGameData->m_unlocks)->FUN_0040b020();
 		if (p_cheat == 0) {
-			gpGameData->m_trackFlags.FUN_0040b350();
+			gpGameData->m_trackFlags.UnlockAll();
 		}
 		m_active |= 1 << p_cheat;
 		break;

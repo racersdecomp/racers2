@@ -170,7 +170,7 @@ sEdgeControlData* cSecondaryControls::GetEdgeControlData(int p_device)
 }
 
 // FUNCTION: LEGORACERS2 0x42b2c0
-int cSecondaryControls::FUN_0042b2c0()
+int cSecondaryControls::AnyControllerActivity()
 {
 	for (int i = 0; i < 4; i++) {
 		if (IsControllerActive(i) && (m_devices[i].m_stickPressed != 0 || m_devices[i].m_pressed != 0)) {

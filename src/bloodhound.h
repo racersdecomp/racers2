@@ -61,7 +61,7 @@ public:
 	sBhPlayerInfo* GetEdgeControlData(int p_a) { return (sBhPlayerInfo*) ((cLegoRacer*) this)->GetEdgeControlData(p_a); }
 };
 // 0x44b0a0: the racer is stealthed
-inline int FUN_inline_BhStealthed(cBhRacer* p_racer) { return FUN_0044b0a0((cLegoRacer*) p_racer); }
+inline int FUN_inline_BhStealthed(cBhRacer* p_racer) { return IsStealthy((cLegoRacer*) p_racer); }
 
 // A node of a car AI track (0x24 bytes at 0xa8 + index * 0x24): a position and a direction.
 struct sBhTrackNode {
@@ -126,7 +126,7 @@ public:
 
 	void CheckForTargettingChange(int p_direction);
 	int TrackTarget();
-	int FUN_00483030();
+	int AttackTarget();
 	void FlyTowardsPoint(sVec3* p_target, int p_mode);
 
 	float m_unk0x194[8];             // 0x194 cos table

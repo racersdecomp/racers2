@@ -574,9 +574,9 @@ void cCharacterBuilderManager::End()
 	}
 	m_unk0x0c.Hide();
 	m_unk0x410.Hide();
-	FUN_00464a60();
+	ReturnMiniFig();
 	ReturnLights();
-	FUN_00464d30();
+	ReturnCamera();
 	m_unk0x275c->SetVisibility(0);
 	m_unk0x2760->SetVisibility(0);
 	m_unk0x2774->FUN_004b3b10(-1, 0, 0);
@@ -610,7 +610,7 @@ void cCharacterBuilderManager::BuildScrollingMenu()
 	if (0 < g_unk0x544be8) {
 		sUnk0x544b98* a = g_unk0x544b98;
 		do {
-			m_unk0x410.FUN_00460b10(a);
+			m_unk0x410.AddTier(a);
 			i++;
 			a++;
 		} while (i < g_unk0x544be8);
@@ -670,7 +670,7 @@ void cCharacterBuilderManager::SetUpMiniFig()
 }
 
 // FUNCTION: LEGORACERS2 0x464a60
-void cCharacterBuilderManager::FUN_00464a60()
+void cCharacterBuilderManager::ReturnMiniFig()
 {
 	if (m_unk0x2720 != -1) {
 		FUN_inline_Unk554470()->ReturnMiniFig(&m_unk0x271c, m_unk0x2720);
@@ -760,7 +760,7 @@ void cCharacterBuilderManager::SetUpCamera()
 }
 
 // FUNCTION: LEGORACERS2 0x464d30
-void cCharacterBuilderManager::FUN_00464d30()
+void cCharacterBuilderManager::ReturnCamera()
 {
 	if (m_unk0x2728 != -1) {
 		FUN_inline_Unk554470()->ReturnCamera3D(&m_unk0x2724, m_unk0x2728);

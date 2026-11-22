@@ -52,9 +52,9 @@ public:
 	void SpeedBoost(float p_a) { FUN_inline_Car()->SpeedBoost(p_a); }
 	void CalcWheeliePosOffset(sVec3* p_a, sQuat* p_b) { FUN_inline_Car()->CalcWheeliePosOffset(p_a, p_b); }
 	void DisableCar() { FUN_inline_Car()->DisableCar(); }
-	void FUN_00444440() { FUN_inline_Car()->FUN_00444440(); }
+	void EnableCar() { FUN_inline_Car()->EnableCar(); }
 	void FUN_00444580(float p_a) { FUN_inline_Car()->FUN_00444580(p_a); }
-	void FUN_004445a0() { FUN_inline_Car()->FUN_004445a0(); }
+	void RepairTheCarTotally() { FUN_inline_Car()->RepairTheCarTotally(); }
 	void NotifyPitFix(float p_a) { FUN_inline_Car()->NotifyPitFix(p_a); }
 
 	char m_unk0x58[0x1ac - 0x58]; // 0x58
@@ -133,7 +133,7 @@ public:
 	void FUN_00447c50(float p_a);
 	void FUN_00447c60(float p_a);
 	void UpdateWheelie(float p_a);
-	void FUN_00448330();
+	void SetWeaponFiredTimer();
 
 	cUnk0x1f4Obj* m_unk0x1f4; // 0x1f4
 	cUnk0x1f8Obj* m_unk0x1f8; // 0x1f8

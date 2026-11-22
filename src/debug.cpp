@@ -45,7 +45,7 @@ void Fatal(const char* p_format, ...)
 // FUNCTION: LEGORACERS2 0x4ab310
 void FUN_004ab310(const char* p_message, int p_fatal)
 {
-	if (FUN_0049ada0() != 3) {
+	if (UserFunc_GetFileSysMode() != 3) {
 		FUN_004ab370();
 		cFile file(g_unk0x549cb4, 3, NULL);
 		file.Write(p_message, strlen(p_message));

@@ -175,7 +175,7 @@ inline cUnk0x549dfcCameraView* FUN_inline_CameraDisplay()
 struct sCameraFrustum {
 	sCameraFrustum() : m_normalsEnd(m_points), m_count(6) {}
 
-	int FUN_004a74b0(const sVec3* p_pos, float p_radius); // model.cpp
+	int IsSphereClipped(const sVec3* p_pos, float p_radius); // model.cpp
 	int IsSphereInside(const sVec3* p_pos, float p_radius); // objectrender.cpp
 
 	// Inline copy of IsSphereInside as written in the real function (x, y, z evaluation order; used by cWaterFall::Render).
@@ -261,9 +261,9 @@ public:
 	void SetCameraActive();
 	void SetDimensions(sViewport p_viewport);
 	void FUN_004ba9f0();
-	int FUN_004baa90(cMobileBody* p_target);
+	int LookFromObjectCentre(cMobileBody* p_target);
 	int FUN_004bab60(cMobileBody* p_target);
-	int FUN_004bac80(cMobileBody* p_target);
+	int CameraBackAbove(cMobileBody* p_target);
 	int FlyCamera();
 	int PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target);
 	int PointAtThereFromHere(const sVec3* p_a, const sVec3* p_b, const sVec3* p_c);

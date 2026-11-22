@@ -34,7 +34,7 @@ int cControlInterface::VTable0x00()
 	cMMTimer::FUN_004f4a40();
 	g_unk0x6e4e6c->FUN_004f4b60("ATDControlInterfacePollMutex", &m_mutex);
 	g_unk0x6e4e6c->FUN_004f4b10(&m_timer, FUN_004b95b0, m_ticksPerFrame * 1000 / m_rate - 5);
-	FUN_004b85a0(1);
+	PollInputDevices(1);
 	return 1;
 }
 
@@ -56,5 +56,5 @@ void cControlInterface::VTable0x04()
 // FUNCTION: LEGORACERS2 0x4b95b0
 void CALLBACK FUN_004b95b0(UINT p_id, UINT p_msg, DWORD p_user, DWORD p_dw1, DWORD p_dw2)
 {
-	g_unk0x679d48.FUN_004b85a0(1);
+	g_unk0x679d48.PollInputDevices(1);
 }

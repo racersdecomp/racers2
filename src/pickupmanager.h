@@ -151,8 +151,8 @@ public:
 	void FUN_004906a0(cObject* p_racer, int p_type);
 	void FUN_004906f0(float* p_out, sPickupRacer* p_racer);
 	void DeActivateAllWeapons();
-	void FUN_004911e0(cObject* p_object);
-	void FUN_004917c0(cObject* p_object);
+	void RenderPickupBand(cObject* p_object);
+	void RenderBonusPickup(cObject* p_object);
 
 	int m_count;                   // 0x58
 	cPickupItem* m_items[80];      // 0x5c

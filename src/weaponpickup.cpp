@@ -147,7 +147,7 @@ int cWeaponPickup::VTable0x18(float p_time)
 		}
 		break;
 	case 2:
-		FUN_004898a0(p_time);
+		UpdateFloatingBrick(p_time);
 		p_time = p_time + m_timer;
 		m_timer = p_time;
 		if (p_time > 0.05f) {
@@ -192,7 +192,7 @@ void cWeaponPickup::SetStatus(int p_state)
 		m_timer = 0.0f;
 		m_state = 2;
 		FUN_004b9850(handle);
-		FUN_004898a0(0.0f);
+		UpdateFloatingBrick(0.0f);
 		return;
 	case 1:
 		m_state = 1;
@@ -266,7 +266,7 @@ struct sPickupVec3 : public sVec3 {
 };
 
 // FUNCTION: LEGORACERS2 0x4898a0
-void cWeaponPickup::FUN_004898a0(float p_dt)
+void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 {
 	sVec3 pos = *((cUnk0x54*) ((char*) this + 0x58))->GetPos();
 	float t = p_dt + m_unk0xc8;
@@ -285,7 +285,7 @@ void cWeaponPickup::FUN_004898a0(float p_dt)
 void cWeaponPickup::Render()
 {
 	if (IsVisible() != 0) {
-		g_unk0x5544a4->FUN_004911e0(this);
+		g_unk0x5544a4->RenderPickupBand(this);
 	}
 }
 

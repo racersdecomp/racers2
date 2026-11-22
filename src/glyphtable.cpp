@@ -134,7 +134,7 @@ void cSpecialCharManager::LoadTextures()
 	tex.m_v1 = 0.0f;
 	for (i = 0; i < NumInitSpecialCharIcons; i++) {
 		tex.m_texture = g_renderer->LoadTexture(InitSpecialCharIcons[i].m_file, 0, -1, 1, 1);
-		FUN_004c4ed0(i, &tex);
+		SetNewSpecialCharIconTexture(i, &tex);
 	}
 }
 
@@ -147,7 +147,7 @@ void cSpecialCharManager::UnloadTextures()
 	tex.m_texture = -1;
 	for (i = NumInitSpecialCharIcons - 1; i >= 0; i--) {
 		g_renderer->UnloadTexture(FUN_004c4ef0(i), 1);
-		FUN_004c4ed0(i, &tex);
+		SetNewSpecialCharIconTexture(i, &tex);
 	}
 }
 

@@ -48,7 +48,7 @@ class scNodeBuffer {
 public:
 	scNodeBuffer(int p_capacity);                                      // 0x5073a0
 	void Reset();                                                   // 0x507410
-	scNodePtr* AllocBefore(int p_data, scNodePtr* p_next);        // 0x507420
+	scNodePtr* New(int p_data, scNodePtr* p_next);        // 0x507420
 	int Remove(int p_data, scNodePtr** p_head);                   // 0x507470
 	int Free(scNodePtr** p_node);                                   // 0x5074b0
 	int IndexOf(scNodePtr* p_node);                                 // 0x5074f0

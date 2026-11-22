@@ -46,7 +46,7 @@ void cFile::OpenFile(const char* p_name, int p_mode, int* p_result)
 
 	switch (p_mode) {
 	case 0:
-		if (!cFileCat::GetFileCat()->FUN_004a2a30(p_name, &result, this)) {
+		if (!cFileCat::GetFileCat()->OpenReleaseFile(p_name, &result, this)) {
 			result = OpenRead(p_name);
 			if (result) {
 				cFileCat::GetFileCat()->RegisterFileForReading(p_name, this);
@@ -72,7 +72,7 @@ void cFile::OpenFile(const char* p_name, int p_mode, int* p_result)
 // FUNCTION: LEGORACERS2 0x4a2290
 int cFile::FUN_004a2290(void* p_buf, int p_size, int p_flag)
 {
-	return cFileCat::GetFileCat()->FUN_004a2ba0(this, p_buf, p_size, p_flag);
+	return cFileCat::GetFileCat()->ReadData(this, p_buf, p_size, p_flag);
 }
 
 // FUNCTION: LEGORACERS2 0x4a22b0
@@ -96,7 +96,7 @@ cFile::~cFile()
 // FUNCTION: LEGORACERS2 0x4a22e0
 int cFile::FUN_004a22e0(int p_delta)
 {
-	return cFileCat::GetFileCat()->FUN_004a2d20(this, p_delta);
+	return cFileCat::GetFileCat()->SeekCurrent(this, p_delta);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2300
@@ -125,7 +125,7 @@ void sFileName::MakeNameTemporary()
 }
 
 // FUNCTION: LEGORACERS2 0x4a23c0
-char* sFileName::FUN_004a23c0()
+char* sFileName::GetFileExtension()
 {
 	int i;
 	for (i = 0; i < 0x80; i++) {
@@ -202,7 +202,7 @@ cFileCat::cFileCat()
 	: m_dataSize(0), m_uniqueNames(0), m_numUniqueNames(0), m_entries(0), m_numEntries(0), m_lastIndex(0),
 	  m_dataPos(-1), m_flags(0)
 {
-	m_mode = FUN_0049ada0();
+	m_mode = UserFunc_GetFileSysMode();
 	m_dataName = "GameData.Dat";
 	m_listName = "FileList.Inf";
 	m_compressName = gCompressInfName;
@@ -342,7 +342,7 @@ void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 }
 
 // FUNCTION: LEGORACERS2 0x4a2a30
-int cFileCat::FUN_004a2a30(const char* p_name, int* p_found, cFile* p_file)
+int cFileCat::OpenReleaseFile(const char* p_name, int* p_found, cFile* p_file)
 {
 	if (m_mode < 2) {
 		return 0;
@@ -397,7 +397,7 @@ int cFileCat::FUN_004a2a30(const char* p_name, int* p_found, cFile* p_file)
 }
 
 // FUNCTION: LEGORACERS2 0x4a2ba0
-int cFileCat::FUN_004a2ba0(cFile* p_file, void* p_buf, int p_size, int p_flag)
+int cFileCat::ReadData(cFile* p_file, void* p_buf, int p_size, int p_flag)
 {
 	int pos = p_file->m_offset + p_file->m_pos;
 
@@ -455,7 +455,7 @@ int cFileCat::FileExists(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4a2d20
-int cFileCat::FUN_004a2d20(cFile* p_file, int p_delta)
+int cFileCat::SeekCurrent(cFile* p_file, int p_delta)
 {
 	if (p_file->m_size == -1) {
 		return p_file->SeekCurrent(p_delta);

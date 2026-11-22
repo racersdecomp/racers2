@@ -75,7 +75,7 @@ void* cActorFactory::NewActor(int p_which)
 {
 	switch (p_which) {
 	case 2:
-		return FUN_0047b8f0();
+		return NewBossMech();
 	case 1:
 		return (void*) NewSparky();
 	case 3:
@@ -83,7 +83,7 @@ void* cActorFactory::NewActor(int p_which)
 	case 4:
 		return (void*) NewRocketRacer();
 	case 5:
-		return FUN_0047bdf0();
+		return NewBerg();
 	case 6:
 		return (void*) NewSanister();
 	default:
@@ -164,7 +164,7 @@ int cActorFactory::NewSparky()
 }
 
 // FUNCTION: LEGORACERS2 0x47b8f0
-cStaticChar* cActorFactory::FUN_0047b8f0()
+cStaticChar* cActorFactory::NewBossMech()
 {
 	if (!m_obj2) {
 		m_obj2 = new cStaticChar((sSkeletonDesc*) &g_unk0x56e2a0);
@@ -237,7 +237,7 @@ sBodyDescInit InitBerg = sBodyDescInit(
 	sDescFileName("game data\\animation\\martian\\martian.skn"));
 
 // FUNCTION: LEGORACERS2 0x47bdf0
-cStaticChar* cActorFactory::FUN_0047bdf0()
+cStaticChar* cActorFactory::NewBerg()
 {
 	if (!m_obj5) {
 		m_obj5 = new cStaticChar((sSkeletonDesc*) &InitBerg);

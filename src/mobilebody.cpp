@@ -92,7 +92,7 @@ cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc) : cUnk0x54(
 }
 
 // FUNCTION: LEGORACERS2 0x4a6190
-void FUN_004a6190()
+void ResetPhysicsValues()
 {
 	if (!GetApp()->VTable0x14()) {
 		g_unk0x549bb0 = 100;
@@ -443,7 +443,7 @@ sVec3* cMobileBody::FUN_004a6e00()
 }
 
 // FUNCTION: LEGORACERS2 0x4a6ec0
-void cUnk0x54::FUN_004a6ec0(sVec3* p_out)
+void cUnk0x54::GetRelativeAttachedPos(sVec3* p_out)
 {
 	cMobileBody* self = (cMobileBody*) this;
 	*p_out = self->m_unk0x7c;
@@ -476,15 +476,15 @@ void cMobileBody::GetOffsetFromParentVelWS(const sVec3* p_rel, sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6ff0
-sMatrix33* cMobileBody::FUN_004a6ff0()
+sMatrix33* cMobileBody::GetAttachedMat()
 {
 	static cMatrix33Static s_matrix; // atexit stub 0x4a7030
-	s_matrix.FUN_004a4d30(FUN_004a7040());
+	s_matrix.FUN_004a4d30(GetAttachedQ());
 	return &s_matrix;
 }
 
 // FUNCTION: LEGORACERS2 0x4a7040
-sQuat* cMobileBody::FUN_004a7040()
+sQuat* cMobileBody::GetAttachedQ()
 {
 	static cQuatStatic s_rot; // atexit stub 0x4a70b0
 	*(sQuat*) &s_rot = *m_unk0xa4->GetRot();
@@ -493,7 +493,7 @@ sQuat* cMobileBody::FUN_004a7040()
 }
 
 // FUNCTION: LEGORACERS2 0x4a70c0
-void cMobileBody::FUN_004a70c0(const sVec3* p_pos)
+void cMobileBody::SetAttachedPos(const sVec3* p_pos)
 {
 	sVec3* pos = &m_unk0x7c;
 	*pos = *p_pos;

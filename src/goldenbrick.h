@@ -26,7 +26,7 @@
 //                  A brick that is already in the save game never gets a model (see FUN_004a2f10).
 //
 // External callers (other units, 18 of them through the sUnk0x08 constructor 0x43b860 plus the save game
-// code through cSaveTracked::FUN_0043c190 in gameprogress.h) only need FUN_0043c140 / FUN_0043c190
+// code through cSaveTracked::GoldenBrickCollected in gameprogress.h) only need FUN_0043c140 / GoldenBrickCollected
 // and the vtables; everything else is internal.
 //
 // SIZE 0x128
@@ -60,11 +60,11 @@ public:
 
 	// 0x43c140: p_collected 0 = fade in (state 3), non-zero = hide and fade out (state 2).
 	void FUN_0043c140(int p_collected);
-	// 0x43c190: FUN_0043c140(0). Called through cSaveTracked::FUN_0043c190 (gameprogress.h).
-	void FUN_0043c190();
+	// 0x43c190: FUN_0043c140(0). Called through cSaveTracked::GoldenBrickCollected (gameprogress.h).
+	void GoldenBrickCollected();
 	// 0x43c1a0: p_out = quaternion for a rotation of p_angle (radians) around p_axis (not normalised).
 	// A member in the original (ecx is passed but unused).
-	void FUN_0043c1a0(sQuat* p_out, const sVec3* p_axis, float p_angle);
+	void CalculateRotationQuat(sQuat* p_out, const sVec3* p_axis, float p_angle);
 	// 0x43c060: draws one shard: temporarily installs the brick's own instance (m_inst) as m_unk0x48,
 	// places it at p_pos with rotation p_rot and the model p_model, and queues the model.
 	void RenderShard(const sVec3* p_pos, const sQuat* p_rot, cModel* p_model);

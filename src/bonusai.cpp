@@ -147,7 +147,7 @@ int cBonusAIObject::VTable0x18(float p_time)
 				m_unk0x264 = v.FUN_004a4c80();
 			}
 			if (m_unk0x260 != 3) {
-				FUN_004557a0();
+				ChaseStuff();
 			}
 		}
 
@@ -160,7 +160,7 @@ int cBonusAIObject::VTable0x18(float p_time)
 			Following(p_time);
 			break;
 		case 7:
-			FUN_004554e0();
+			Recovering();
 			break;
 		}
 
@@ -302,7 +302,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4554e0
-void cBonusAIObject::FUN_004554e0()
+void cBonusAIObject::Recovering()
 {
 	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
 	m_unk0x278 = node->m_pos;
@@ -378,7 +378,7 @@ static inline float FUN_inline_DistSq(const sVec3* p_a, sVec3* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4557a0
-void cBonusAIObject::FUN_004557a0()
+void cBonusAIObject::ChaseStuff()
 {
 	if (g_unk0x572f94 == 0 && m_unk0x2b0 <= 0.0f) {
 		m_unk0x284 = (cBonusAIBody*) ((sBonusAIPlayer*) gpRaceData->m_players[0])->m_unk0x1e8->m_unk0x54;

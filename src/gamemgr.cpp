@@ -504,7 +504,7 @@ void cGameManager::ShutDownObject()
 	}
 
 	if (m_unk0xcc) {
-		m_unk0xcc->FUN_0042ce80();
+		m_unk0xcc->ShutDown();
 		FUN_inline_GmDelete(m_unk0xcc);
 	}
 
@@ -646,7 +646,7 @@ int cGameManager::VTable0x18(float p_time)
 			}
 
 			if (bottom < list->m_unk0x2d8.m_y) {
-				list->FUN_004086a0();
+				list->Stop();
 			}
 		}
 
@@ -688,7 +688,7 @@ int cGameManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4086a0
-void sGmTextList::FUN_004086a0()
+void sGmTextList::Stop()
 {
 	if (m_active) {
 		cTextString** item = m_items;
@@ -705,7 +705,7 @@ void sGmTextList::FUN_004086a0()
 void cGameManager::ReinitialiseObjectsAndManagers()
 {
 	cObjectList::GetpObjList()->ReInitialiseAllObjects();
-	FUN_004091a0();
+	ResetInGameManagers();
 	cRandom* random = GetRandomWrapper();
 	random->m_float0.m_seed = random->m_unk0x40;
 	random->m_int0.m_seed = random->m_unk0x44;
@@ -756,7 +756,7 @@ void cGameManager::DestroyWorld()
 	FUN_0047e3b0();
 	cCinematicDirector::FUN_0045ba70();
 	DestroyInGameManagers();
-	FUN_00409550();
+	DestroyCameras();
 	DestroyEverPresentThings(0);
 	m_unk0xe0 = -1;
 	gpInputSystem->VTable0x00(0);
@@ -904,7 +904,7 @@ sGmUnk0x24::sGmUnk0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x4091a0
-void cGameManager::FUN_004091a0()
+void cGameManager::ResetInGameManagers()
 {
 	if (m_unk0xac) {
 		m_unk0xac->FUN_004a2f10();
@@ -1068,7 +1068,7 @@ void cGameManager::ResetCameraViewports()
 }
 
 // FUNCTION: LEGORACERS2 0x409550
-void cGameManager::FUN_00409550()
+void cGameManager::DestroyCameras()
 {
 	cCamera** slot = &m_unk0xe4[2];
 	int i = 3;
@@ -1140,7 +1140,7 @@ void cGameManager::LoadFoyer()
 	m_unk0xd4->FUN_00502a10(0.99f);
 	m_unk0xd4->Update(0);
 	cFireWorkManager* effects = m_unk0xa4->m_unk0x80;
-	effects->FUN_00475b80((int) m_unk0x8c->ShouldFireworksBeOn());
+	effects->SwitchFireWorks((int) m_unk0x8c->ShouldFireworksBeOn());
 	m_unk0xd4->FUN_00502a10(1.0f);
 	m_unk0xd4->Update(0);
 	g_unk0x5544cc->End();
@@ -1278,7 +1278,7 @@ void cGameManager::LoadTrack()
 	}
 
 	cFireWorkManager* effects = m_unk0xa4->m_unk0x80;
-	effects->FUN_00475b80((int) m_unk0x8c->ShouldFireworksBeOn());
+	effects->SwitchFireWorks((int) m_unk0x8c->ShouldFireworksBeOn());
 	if (m_unk0xb8->m_unk0x5c != 3) {
 		m_unk0xb8->LoadingComplete();
 	}
@@ -1316,10 +1316,10 @@ void cGameManager::DestroyFoyer()
 	m_unk0x88 = 0;
 	m_unk0xdc->ShutdownGameObjects();
 	if (m_unk0x84->m_unk0xe4) {
-		m_unk0xdc->FUN_0049b2e0(String24("Explore"));
+		m_unk0xdc->RemoveLayerMask(String24("Explore"));
 	}
 	else {
-		m_unk0xdc->FUN_0049b2e0(String24("Foyer"));
+		m_unk0xdc->RemoveLayerMask(String24("Foyer"));
 	}
 }
 
@@ -1361,8 +1361,8 @@ void cGameManager::DestroyTrack()
 		sprintf(name, "Bonus");
 	}
 
-	m_unk0xdc->FUN_0049b2e0(String24(name));
-	m_unk0xdc->FUN_0049b2e0(String24("Static"));
+	m_unk0xdc->RemoveLayerMask(String24(name));
+	m_unk0xdc->RemoveLayerMask(String24("Static"));
 	if (m_unk0x7c) {
 		m_unk0x7c->ShutDownObject();
 		delete m_unk0x7c;
@@ -1371,7 +1371,7 @@ void cGameManager::DestroyTrack()
 }
 
 // FUNCTION: LEGORACERS2 0x409fc0
-void cGameManager::FUN_00409fc0(cGmPlayerObj* p_obj)
+void cGameManager::AssignController(cGmPlayerObj* p_obj)
 {
 	if (p_obj->m_unk0x58 < 8) {
 		gpControlInterface->ReassignController(this, p_obj, p_obj->m_unk0x58, 0);
@@ -1379,7 +1379,7 @@ void cGameManager::FUN_00409fc0(cGmPlayerObj* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x409fe0
-void cGameManager::FUN_00409fe0(cGmPlayerObj* p_obj)
+void cGameManager::UnassignController(cGmPlayerObj* p_obj)
 {
 	if (p_obj->m_unk0x58 < 8) {
 		gpControlInterface->ReassignController(p_obj, this, 0, p_obj->m_unk0x58);
@@ -1387,7 +1387,7 @@ void cGameManager::FUN_00409fe0(cGmPlayerObj* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x40a150
-void cGameManager::FUN_0040a150(cGmPlayerObj* p_obj, int p_value)
+void cGameManager::SetHumanInputRecorded(cGmPlayerObj* p_obj, int p_value)
 {
 	if (p_obj->m_unk0x58 < 8) {
 		m_unk0xf0[p_obj->m_unk0x58]->m_unk0x170 = p_value;
@@ -1409,8 +1409,8 @@ void cGameManager::LoadEverPresentThings(int p_a)
 void cGameManager::DestroyEverPresentThings(int p_a)
 {
 	m_unk0xb0->ModeShutDown(p_a == 0);
-	g_unk0x554488->FUN_00434e30();
-	m_unk0x78->FUN_004278d0();
+	g_unk0x554488->RemoveTextBoxTextures();
+	m_unk0x78->RemoveSounds();
 	m_unk0xb4->UnloadTextures();
 	m_unk0xcc->DestroyFonts(p_a != 0);
 }
@@ -1418,8 +1418,8 @@ void cGameManager::DestroyEverPresentThings(int p_a)
 // FUNCTION: LEGORACERS2 0x40a230
 void cGameManager::FixUpFonts()
 {
-	m_unk0xb0->FUN_0041c6d0();
-	m_unk0x9bdc->FUN_0045f8d0();
+	m_unk0xb0->FixUpFonts();
+	m_unk0x9bdc->FixUpFonts();
 }
 
 // FUNCTION: LEGORACERS2 0x40a250
@@ -1434,7 +1434,7 @@ void cGameManager::CachePlayerExpressions(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x40a000
-void cGameManager::FUN_0040a000(sControllerConfig* p_config, int p_mode, int p_index)
+void cGameManager::SetDefaultControllerMappings(sControllerConfig* p_config, int p_mode, int p_index)
 {
 	p_config->m_unk0x00 = p_index;
 	p_config->m_mode = p_mode;

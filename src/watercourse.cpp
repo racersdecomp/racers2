@@ -217,7 +217,7 @@ void cWaterCourse::FUN_004a2f10()
 	int primCount = indexCount - 2;
 	cWaterIndexBuffer* gridIndices = g_waterRenderer->VTable0x100(1, indexCount);
 	if (gridIndices->VTable0x04(0, 0, 1) == 1) {
-		gridIndices->FUN_004bdf80(m_grid, m_grid);
+		gridIndices->SetRectangleStripIndices(m_grid, m_grid);
 		gridIndices->VTable0x08(1, 1);
 	}
 
@@ -511,7 +511,7 @@ void cWaterCourse::VTable0x34(int p_unused)
 
 // Point on the Bezier curve at p_t (0 - 1) and the width of the ribbon there.
 // FUNCTION: LEGORACERS2 0x501460
-void cWaterCourse::FUN_00501460(sWaterCourseDesc* p_desc, sVec3* p_pos, float* p_width, float p_t)
+void cWaterCourse::GetBezierPoint(sWaterCourseDesc* p_desc, sVec3* p_pos, float* p_width, float p_t)
 {
 	int n = p_desc->m_numPoints - 1;
 	sVec3 zero;
@@ -565,21 +565,21 @@ void cWaterCourse::GetCurveNormal(float p_t, sVec3* p_edges)
 
 	if (p_t < 0.01f) {
 		// start of the curve: forward difference
-		FUN_00501460(&m_desc, &pts[0], &width, p_t);
-		FUN_00501460(&m_desc, &pts[1], &unused, p_t + 0.01f);
+		GetBezierPoint(&m_desc, &pts[0], &width, p_t);
+		GetBezierPoint(&m_desc, &pts[1], &unused, p_t + 0.01f);
 		dir = FUN_inline_WaterSub(pts[1], pts[0]);
 	}
 	else if (p_t > 0.99f) {
 		// end of the curve: backward difference
-		FUN_00501460(&m_desc, &pts[0], &width, p_t);
-		FUN_00501460(&m_desc, &pts[1], &unused, p_t - 0.01f);
+		GetBezierPoint(&m_desc, &pts[0], &width, p_t);
+		GetBezierPoint(&m_desc, &pts[1], &unused, p_t - 0.01f);
 		dir = FUN_inline_WaterSub(pts[0], pts[1]);
 	}
 	else {
 		// middle: central difference
-		FUN_00501460(&m_desc, &pts[0], &width, p_t);
-		FUN_00501460(&m_desc, &pts[1], &unused, p_t - 0.01f);
-		FUN_00501460(&m_desc, &pts[2], &unused, p_t + 0.01f);
+		GetBezierPoint(&m_desc, &pts[0], &width, p_t);
+		GetBezierPoint(&m_desc, &pts[1], &unused, p_t - 0.01f);
+		GetBezierPoint(&m_desc, &pts[2], &unused, p_t + 0.01f);
 		dir = FUN_inline_WaterSub(pts[0], pts[1]);
 		dir += FUN_inline_WaterSub(pts[2], pts[0]);
 	}

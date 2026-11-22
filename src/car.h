@@ -48,7 +48,7 @@ public:
 
 	float GetEngineTorque(float p_a, float p_b);
 	float FUN_004c8010(float p_a);
-	float FUN_004c8020(float p_a);
+	float GetBrakeTorqueMagnitude(float p_a);
 	int DetachWheels();
 
 	float m_unk0x18c;       // 0x18c

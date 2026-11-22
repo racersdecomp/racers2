@@ -64,7 +64,7 @@ struct sMapGrid {
 	sTerrainEdgeFlags m_flags; // 0x1c
 };
 
-void FUN_004cab90(sMapGrid* p_dst, sMapGrid* p_src, int p_x, int p_y);
+void CreateMipVertex(sMapGrid* p_dst, sMapGrid* p_src, int p_x, int p_y);
 void FUN_004cace0(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights, int p_count, int p_centre);
 void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count, int p_centre); // p_centre: pushed by both callers (1), never read
 
@@ -167,11 +167,11 @@ public:
 	int GetTerrainCoverage(const sVec3* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax);
 	void CalcSurfaceNormal(sVec3* p_out, unsigned int p_x, int p_y);   // normal at a cell
 	void CreateLayerAlphaTempInf(unsigned char** p_out);                      // 0x4c9370
-	void FUN_004ca630(int p_x, int p_y, unsigned short p_h, sVec3* p_out);
+	void GetVertexPos(int p_x, int p_y, unsigned short p_h, sVec3* p_out);
 	void CreateMipLevels();
 	sTerrainTile* GetGridInfo(int p_x, int p_y);
 	void CreateMipEdges();
-	void FUN_004cb470();
+	void SetupMipDists();
 	void SetupDynamicMipDists();
 	sTerrainPoint* GetHeightmapPoint(int p_x, int p_y);
 	sTerrainTile* GetHeightMapGrid(int p_x, int p_y);

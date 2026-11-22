@@ -10,7 +10,7 @@
 cCollisionShell::cCollisionShell(scOBox* p_box)
 	: m_unk0x00(0x82), m_unk0x4c(0)
 {
-	m_unk0x04.FUN_004f9150();
+	m_unk0x04.Reset();
 	m_unk0x04.FUN_004f9490(0, 1, 0, 0);
 	ResetBoundingBox(p_box);
 }
@@ -157,7 +157,7 @@ void cCollisionObject::FUN_004d8300(int p_index, const sVec3* p_pos, int p_unuse
 }
 
 // FUNCTION: LEGORACERS2 0x4d8330
-void cCollisionObject::FUN_004d8330(scOBox* p_box)
+void cCollisionObject::GetOBox(scOBox* p_box)
 {
 	cCollisionShell* model = m_model;
 	if (!model) {

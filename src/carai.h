@@ -124,15 +124,15 @@ public:
 	void FUN_00458d70();
 	void DoWeaponUsage(cAIEntity* p_aux);
 	void UseThunderball(int p_flag);
-	void FUN_00458e60(int p_flag);
+	void UseSlizer(int p_flag);
 	void FUN_00458fc0(int p_flag);
 	void UseCorkscrew(int p_flag);
 	void FUN_00459040(int p_flag);
-	void FUN_004590b0(int p_flag);
+	void UseNemesis(int p_flag);
 	void FUN_00459160(int p_flag);
 	void StandardProjectileUsage();
 	int FUN_00458680();   // ignores this
-	void FUN_00458540();
+	void IAmStuckHelpMe();
 	void DoRageUsage();
 	void DoMoveToPoint(float p_time);
 	int DoObstacleAvoid();
@@ -151,7 +151,7 @@ public:
 	void PerceiveEnvironment() { ((sAIAgent*) this)->PerceiveEnvironment(); }
 	float ApproxCollisionPredict(sVec3* p_pos, float p_radius) { return ((sAIAgent*) this)->ApproxCollisionPredict(p_pos, p_radius); }
 	int FindQuadrant(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((sAIAgent*) this)->FindQuadrant(p_a, p_b, p_c); }
-	void FUN_00457670(float p_time);
+	void Following(float p_time);
 	void FUN_00459460();
 
 	cCarAICar* m_unk0x58;            // 0x58

@@ -191,7 +191,7 @@ struct sVec3Cross : public sVec3 {
 };
 
 // Triangle test in another unit (0x4f8470, stubs_u2.cpp).
-int __cdecl FUN_004f8470(float* p_start, float* p_dir, float* p_v0, float* p_v1, float* p_v2, float* p_t, float* p_out2, float* p_out1);
+int __cdecl RayTriangleIntersect(float* p_start, float* p_dir, float* p_v0, float* p_v1, float* p_v2, float* p_t, float* p_out2, float* p_out1);
 
 // Source vertex buffer constructor in another unit (0x4b5f10) and its use here.
 // The constructor (0x4b5f10) is in stubs_u2.cpp.
@@ -416,14 +416,14 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		if (p_generate == 0) {
 			m_ready = LoadInformation(p_file);
 			if (m_ready == 0) {
-				FUN_004d3590(p_terrain);
+				SetupGridInformation(p_terrain);
 				return;
 			}
 		}
 		else {
-			FUN_004d3590(p_terrain);
+			SetupGridInformation(p_terrain);
 			FUN_004d4a50(p_terrain);
-			FUN_004d5e50(p_file);
+			SaveInformation(p_file);
 			m_ready = 1;
 		}
 
@@ -483,7 +483,7 @@ inline void FUN_inline_Max3(sVec3& p_a, const sVec3& p_b)
 
 // Builds the boxes: the bounds of every terrain tile, then each level from the one below.
 // FUNCTION: LEGORACERS2 0x4d3590
-void cOcclusionDeterminer::FUN_004d3590(cTerrain2* p_terrain)
+void cOcclusionDeterminer::SetupGridInformation(cTerrain2* p_terrain)
 {
 	cOcclusionGridInfo* cell = m_grid[0];
 	int y;
@@ -709,7 +709,7 @@ void cOcclusionDeterminer::SetupVisibleGridList(sVec3* p_pos)
 		int gy = entry->m_y;
 		cOcclusionGridInfo* cell = FUN_inline_Cell(0, gx, gy);
 		float top = cell->m_half.m_y + cell->m_centre.m_y;
-		if ((FUN_004d42e0(gx, gy) & 4) == 0) {
+		if ((GetTerrainGridVisibility(gx, gy) & 4) == 0) {
 			g_unk0x67b85c = FUN_004d3e10(gx, gy);
 			for (int corner = 0; corner < 4; corner++) {
 				g_unk0x67ba70 = -2.1474836e+09f;
@@ -803,7 +803,7 @@ inline unsigned int FUN_inline_RowBits(sOcclusionRow* p_row, int p_x, int p_y, i
 // 8, with bit 0 added when the invisible grids cannot see it (0x100 list) or the viewer's row
 // says so.
 // FUNCTION: LEGORACERS2 0x4d42e0
-unsigned int cOcclusionDeterminer::FUN_004d42e0(int p_x, int p_y)
+unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 {
 	int shift = m_unk0xf4;
 	p_y >>= shift;
@@ -1231,7 +1231,7 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x
 		for (j = 4; j < 8; j++) {
 			t = 1.0f;
 			if (((sUnk0x4faef0Owner*) p_terrain)->RayOccluded(&boxB[i * 3], &boxA[j * 3], &t, &out1.m_x, &out2.m_x) == 0) {
-				FUN_004d54f0(p_terrain, p_x1, p_y1, &count);
+				GetPolygons(p_terrain, p_x1, p_y1, &count);
 				for (int quad = 0; quad < count; quad++) {
 					for (int k = 0; k < 8; k++) {
 						if (FUN_004d5720(quad, &boxB[k * 3]) == 0) {
@@ -1264,7 +1264,7 @@ inline void FUN_inline_VbNext(cSourceVertexBuffer* p_vb)
 
 // Fills the quads vertex buffer (m_vbB) with the terrain quads of the grid at (p_x, p_y).
 // FUNCTION: LEGORACERS2 0x4d54f0
-void cOcclusionDeterminer::FUN_004d54f0(cTerrain2* p_terrain, int p_x, int p_y, int* p_count)
+void cOcclusionDeterminer::GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, int* p_count)
 {
 	int shift = m_unk0xf4;
 	*p_count = 0;
@@ -1433,7 +1433,7 @@ void cOcclusionGridInfo::SetupCornersWithIncrement(float* p_out, float p_extraHe
 
 // Saves the map: version 3, the size, the visibility data and the boxes of every level.
 // FUNCTION: LEGORACERS2 0x4d5e50
-void cOcclusionDeterminer::FUN_004d5e50(const char* p_file)
+void cOcclusionDeterminer::SaveInformation(const char* p_file)
 {
 	int result;
 	cFile file(p_file, 1, &result);
@@ -1482,15 +1482,15 @@ int cOcclusionDeterminer::LoadInformation(const char* p_file)
 // FUNCTION: LEGORACERS2 0x4d6050
 int __cdecl FUN_004d6050(float* p_quad, float* p_start, float* p_dir, float* p_t, float* p_out1, float* p_out2)
 {
-	if (FUN_004f8470(p_start, p_dir, p_quad, p_quad + 3, p_quad + 6, p_t, p_out2, p_out1)) {
+	if (RayTriangleIntersect(p_start, p_dir, p_quad, p_quad + 3, p_quad + 6, p_t, p_out2, p_out1)) {
 		return 1;
 	}
-	return FUN_004f8470(p_start, p_dir, p_quad + 6, p_quad + 3, p_quad + 9, p_t, p_out2, p_out1) != 0;
+	return RayTriangleIntersect(p_start, p_dir, p_quad + 6, p_quad + 3, p_quad + 9, p_t, p_out2, p_out1) != 0;
 }
 
 // Grid callback of RayOccluded: tests the segment against the cell's terrain quad.
 // FUNCTION: LEGORACERS2 0x4d60e0
-int __cdecl FUN_004d60e0(int p_x, int p_y)
+int __cdecl ProcessTerrainCell(int p_x, int p_y)
 {
 	float quad[12];
 	if (gpTerrain->GetCornerPoints(p_x, p_y, quad)) {
@@ -1531,6 +1531,6 @@ int sUnk0x4faef0Owner::RayOccluded(float* p_a, float* p_end, float* p_t, float* 
 	float ax = p_a[0];
 	Rasterise(ax * scaleX + TERRAIN_FLOAT(this, 0x164), az * scaleZ + TERRAIN_FLOAT(this, 0x168),
 		g_unk0x67baf0.m_x * scaleX, g_unk0x67baf0.m_z * scaleZ, TERRAIN_INT(this, 0x15c), TERRAIN_INT(this, 0x160),
-		FUN_004d60e0);
+		ProcessTerrainCell);
 	return g_unk0x67ba68;
 }

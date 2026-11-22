@@ -552,7 +552,7 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		}
 
 		if (m_unk0x19c > 5.0f || m_unk0x1a4) {
-			FUN_00485240();
+			StopFurrow();
 			VTable0x60();
 			((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateBlastRing(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
 			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->InitiateFireball(&m_pos, 1.0f);
@@ -622,7 +622,7 @@ void cWeaponCorkScrew::FUN_00485160(sVec3* p_pos, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x485240
-void cWeaponCorkScrew::FUN_00485240()
+void cWeaponCorkScrew::StopFurrow()
 {
 	if (m_unk0x204 != -1) {
 		((cCorkTrailView*) g_unk0x55449c->m_unk0x70)->CloseSkidmark(&m_unk0x204);
@@ -748,7 +748,7 @@ int cWeaponCorkScrew::VTable0x24()
 		CS_V3(0x154) = sVec3C(0.0f, 0.0f, 0.0f);
 
 		sContact hit;
-		if (m_unk0x208->FUN_0048d880(&hit)) {
+		if (m_unk0x208->GetSensorInfo(&hit)) {
 			m_unk0x1b8 = hit.m_unk0x0c;
 			float back = hit.m_unk0x24 - 1.2f;
 
@@ -766,7 +766,7 @@ int cWeaponCorkScrew::VTable0x24()
 			return 0;
 		}
 
-		FUN_00485240();
+		StopFurrow();
 		m_unk0x1a4 = 1;
 		m_unk0x20c = m_unk0xc0;
 	}

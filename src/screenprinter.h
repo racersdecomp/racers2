@@ -23,7 +23,7 @@ public:
 	void ShutDownObject();                 // slot 7 (0x45f870): free the texts
 	int VTable0x50() { return sizeof(*this); } // 0x410380 (shared)
 
-	void FUN_0045f8d0();                              // give every text the current font
+	void FixUpFonts();                              // give every text the current font
 	void FUN_0045f900(const char* p_text, int p_slot); // set one text
 	void ClearString(int p_slot);                    // clear one text
 	void PrintSpec(int p_slot, const char* p_format, ...); // printf into one text

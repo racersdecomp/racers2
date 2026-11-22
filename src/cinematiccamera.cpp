@@ -103,7 +103,7 @@ void cCinematicCamera::FUN_004a2f10()
 		sprintf(buffer, "cine_spline%i", index);
 		cObject* spline = FUN_004a37f0(&String24(buffer), 0, 0);
 		if (spline) {
-			FUN_0045b580(spline);
+			SetSpline(spline);
 		}
 
 		sprintf(buffer, "cine_track%i", index);
@@ -141,7 +141,7 @@ int cCinematicCamera::VTable0x50(const sVec3* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x45b580
-void cCinematicCamera::FUN_0045b580(cObject* p_spline)
+void cCinematicCamera::SetSpline(cObject* p_spline)
 {
 	m_unk0x7c = new cCinematicSpline;
 	m_unk0x7c->SetSpline(p_spline);

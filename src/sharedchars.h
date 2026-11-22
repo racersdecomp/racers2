@@ -53,10 +53,10 @@ public:
 	void* NewActor(int p_which); // acquire
 	void FUN_0047b670(int p_which);  // release
 	int NewSparky();              // slot 1: sparky
-	cStaticChar* FUN_0047b8f0();     // slot 2
+	cStaticChar* NewBossMech();     // slot 2
 	int NewAlienQueen();              // slot 3: rigel
 	int NewRocketRacer();              // slot 4: rocket racer
-	cStaticChar* FUN_0047bdf0();     // slot 5
+	cStaticChar* NewBerg();     // slot 5
 	int NewSanister();              // slot 6: sam sanister
 
 	cCharacter* m_obj1; // 0x00

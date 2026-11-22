@@ -49,8 +49,8 @@ public:
 	void SleepWeaponCollision();
 	void WakeWeaponCollision();
 	void FUN_004814f0();
-	int FUN_00481540();
-	void FUN_00481570(int p_a);
+	int StealWeapon();
+	void StealWeaponFinish(int p_a);
 
 	int m_unk0x180;   // 0x180 kind (5 slizer disk, 7 stealth, 9 ice crystal)
 	union {

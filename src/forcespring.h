@@ -58,7 +58,7 @@ public:
 	cContactForceController() : cObject(14, 0, 0), m_count(0) {}
 	virtual int VTable0x50(); // 0x4e6730: size getter
 	void FUN_004fbe50();                                           // empty the list
-	void FUN_004fbe60(sContact* p_contacts, int p_count);   // add constraints for the contacts
+	void AddContacts(sContact* p_contacts, int p_count);   // add constraints for the contacts
 	int VTable0x20();  // 0x4fbf90: slot 3 of every constraint
 	int VTable0x24();  // 0x4fbf50: slot 2 of every constraint
 

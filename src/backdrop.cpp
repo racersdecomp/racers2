@@ -33,7 +33,7 @@ void cSecondaryBackGroundManager::FUN_004267e0()
 }
 
 // FUNCTION: LEGORACERS2 0x426800
-void cSecondaryBackGroundManager::FUN_00426800()
+void cSecondaryBackGroundManager::ShutDown()
 {
 	if (m_TexturesLoaded) {
 		g_unk0x554488->RemoveSecondaryBackGroundTextures();
@@ -156,13 +156,13 @@ void cSecondaryBackGroundManager::SetMode(int p_mode)
 {
 	m_mode = p_mode;
 	if (!p_mode) {
-		FUN_00426bd0();
+		ClearBackGround();
 		m_fading = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x426bd0
-void cSecondaryBackGroundManager::FUN_00426bd0()
+void cSecondaryBackGroundManager::ClearBackGround()
 {
 	for (int i = 0; i < 8; i++) {
 		if (m_sprites[i]) {

@@ -263,7 +263,7 @@ int cReverbAreaManager::FUN_0043d870(int p_index, sVec3 p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x43dad0
-void cReverbAreaManager::FUN_0043dad0(int p_index, cReverbArea* p_area)
+void cReverbAreaManager::EnterArea(int p_index, cReverbArea* p_area)
 {
 	if (m_current[p_index] != p_area) {
 		m_current[p_index] = p_area;
@@ -276,7 +276,7 @@ void cReverbAreaManager::FUN_0043dad0(int p_index, cReverbArea* p_area)
 }
 
 // FUNCTION: LEGORACERS2 0x43db30
-void cReverbAreaManager::FUN_0043db30(int p_index, int p_flag)
+void cReverbAreaManager::LeaveArea(int p_index, int p_flag)
 {
 	if (p_flag != 0 || m_current[p_index] != 0) {
 		m_current[p_index] = 0;
@@ -289,7 +289,7 @@ void cReverbAreaManager::FUN_0043db30(int p_index, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x43dba0
-void cReverbAreaManager::FUN_0043dba0()
+void cReverbAreaManager::EnterPauseMode()
 {
 	m_currentEffect = 1;
 	FUN_004af2f0(1)->VTable0x28(0, 0);
@@ -301,23 +301,23 @@ void cReverbAreaManager::FUN_0043dbc0()
 	cReverbArea* area = m_current[0];
 	if (area != 0) {
 		m_current[0] = 0;
-		FUN_0043dad0(0, area);
+		EnterArea(0, area);
 	}
 	else {
-		FUN_0043db30(0, 1);
+		LeaveArea(0, 1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x43dbf0
 void cReverbAreaManager::FUN_0043dbf0(int p_index, const sVec3* p_pos)
 {
-	cReverbArea* area = FUN_0043dc40(p_pos);
+	cReverbArea* area = GetReverbArea(p_pos);
 	if (area == 0) {
-		FUN_0043db30(p_index, 0);
+		LeaveArea(p_index, 0);
 		return;
 	}
 
-	FUN_0043dad0(p_index, area);
+	EnterArea(p_index, area);
 }
 
 // FUNCTION: LEGORACERS2 0x43dc30
@@ -327,7 +327,7 @@ void cReverbAreaManager::FUN_0043dc30()
 }
 
 // FUNCTION: LEGORACERS2 0x43dc40
-cReverbArea* cReverbAreaManager::FUN_0043dc40(const sVec3* p_pos)
+cReverbArea* cReverbAreaManager::GetReverbArea(const sVec3* p_pos)
 {
 	int flag;
 	cUnk0x4c4140* unk = (cUnk0x4c4140*) gpRaceData->m_unk0x48;
@@ -384,7 +384,7 @@ void cReverbInit::FUN_004a2f10()
 	cObject::FUN_004a2f10();
 	sReverbInitParams* params = (sReverbInitParams*) m_desc;
 	g_unk0x5544bc->SetDefaultsAndInitialise(params->m_effect, params->m_unk0x50, params->m_unk0x54);
-	g_unk0x5544bc->FUN_0043db30(0, 1);
+	g_unk0x5544bc->LeaveArea(0, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x43dda0
@@ -429,11 +429,11 @@ int cReverbAreaManager::VTable0x18(float p_time)
 				found:
 					if (t > 0.0f) {
 						if (index >= 0) {
-							FUN_0043dad0(i, m_areas[index]);
+							EnterArea(i, m_areas[index]);
 						}
 					}
 					else {
-						FUN_0043db30(i, 0);
+						LeaveArea(i, 0);
 					}
 				}
 			}

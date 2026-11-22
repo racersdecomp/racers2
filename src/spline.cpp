@@ -451,11 +451,11 @@ void cSpline::GetNormal(sVec3* p_out, int p_index, float p_t)
 cCubicSpline::cCubicSpline(int p_type, float p_param)
 	: m_param(p_param), m_type(p_type)
 {
-	FUN_004d1610();
+	CreateBasisMatrix();
 }
 
 // FUNCTION: LEGORACERS2 0x4d1610
-void cCubicSpline::FUN_004d1610()
+void cCubicSpline::CreateBasisMatrix()
 {
 	switch (m_type) {
 	case 1:

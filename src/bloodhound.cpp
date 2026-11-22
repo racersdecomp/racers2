@@ -288,7 +288,7 @@ void cWeaponBloodhound::VTable0x5c()
 		int handle = list->StartFlare(&flare);
 		m_unk0x1e8 = handle;
 		if (handle != -1) {
-			list->FUN_004773a0(handle, 0.0f);
+			list->SetBrightness(handle, 0.0f);
 		}
 	}
 	m_unk0x4e4->VTable0x34();
@@ -388,7 +388,7 @@ int cWeaponBloodhound::VTable0x18(float p_time)
 		break;
 	}
 	case 4:
-		if (FUN_00483030()) {
+		if (AttackTarget()) {
 			m_unk0x188 = 5;
 		}
 		m_unk0x1d4 = p_time + m_unk0x1d4;
@@ -526,7 +526,7 @@ void cWeaponBloodhound::Render()
 		cb[0] = (unsigned char) (cb[0] * alpha >> 8);
 		cb[3] = (unsigned char) (cb[3] * alpha >> 8);
 		if (m_unk0x1e8 != -1) {
-			g_unk0x55449c->m_unk0x84->FUN_004773a0(m_unk0x1e8, m_unk0x1f0);
+			g_unk0x55449c->m_unk0x84->SetBrightness(m_unk0x1e8, m_unk0x1f0);
 		}
 
 		if (m_unk0x1ec > 0.0f) {
@@ -638,7 +638,7 @@ int cWeaponBloodhound::TrackTarget()
 }
 
 // FUNCTION: LEGORACERS2 0x483030
-int cWeaponBloodhound::FUN_00483030()
+int cWeaponBloodhound::AttackTarget()
 {
 	if (m_unk0x4cc == 0) {
 		return 1;

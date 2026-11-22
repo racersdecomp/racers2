@@ -519,8 +519,8 @@ int cWorldRain::VTable0x04()
 
 			sVec2 pos = s->m_a->m_desc.m_rect[0];
 			sVec2 move((pos.m_x - 0.5f) * (m_speed * 0.012f), (pos.m_y + 1.0f) * (m_speed * 0.005f) + (float) s->m_cur * 0.000125f);
-			s->m_a->FUN_004b2f00(&move);
-			s->m_b->FUN_004b2f00(&move);
+			s->m_a->MovePosition(&move);
+			s->m_b->MovePosition(&move);
 
 			if (--s->m_life <= 0) {
 				s->m_active = 0;

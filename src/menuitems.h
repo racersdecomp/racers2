@@ -172,7 +172,7 @@ public:
 	void FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_step, const void* p_labels,
 		int p_leftText, int p_rightText, float p_width);
 	void FUN_0041a7c0();                      // place the thumb
-	float FUN_0041ab60();                     // mouse position on the track, 0 - 1
+	float FindMouseSliderVal();                     // mouse position on the track, 0 - 1
 	int FindNearestNotchValue(float p_value, float* p_out); // nearest step
 	void SetMessageText();                      // set the label
 

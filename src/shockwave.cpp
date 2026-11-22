@@ -291,10 +291,10 @@ void cWeaponShockwave::Render()
 		for (int i = 0; i < 6; i++) {
 			float t = m_unk0x670[i];
 			float scale = (((t * 0.0125f) * g_unk0x52f408) + 0.5f) * 30.0f; // match-only: the named 0.5 stops VC6 folding 0.0125 * 0.5
-			m_ring.FUN_0048ad00(m_unk0x670[i], scale, CalculateRingColour(t), m_unk0x688[i], &top);
+			m_ring.Render(m_unk0x670[i], scale, CalculateRingColour(t), m_unk0x688[i], &top);
 		}
 
-		m_sparks.FUN_0048b2e0(&raw);
+		m_sparks.Render(&raw);
 	}
 }
 
@@ -536,7 +536,7 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, 
 }
 
 // FUNCTION: LEGORACERS2 0x48ad00
-void cShockwaveRing::FUN_0048ad00(float p_a, float p_b, float p_c, unsigned int p_d, const sVec3* p_pos)
+void cShockwaveRing::Render(float p_a, float p_b, float p_c, unsigned int p_d, const sVec3* p_pos)
 {
 	float size = p_c * 0.5f;
 	sShockRingEntry* entry = &m_entries[m_count];
@@ -697,7 +697,7 @@ int cShockwaveParticles::Update(float p_t, float p_total)
 }
 
 // FUNCTION: LEGORACERS2 0x48b2e0
-void cShockwaveParticles::FUN_0048b2e0(const sVec3* p_pos)
+void cShockwaveParticles::Render(const sVec3* p_pos)
 {
 	m_unk0x400 = *p_pos;
 	int z = g_renderer->FUN_004bdf00(&m_unk0x400);

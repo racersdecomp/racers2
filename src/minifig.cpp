@@ -252,7 +252,7 @@ void cLegoMiniFig::ShutDownObject()
 	m_unk0x64->m_unk0x48->SetShadowable(0, 0, 1);
 	m_unk0x64->ShutDownObject();
 	cObject::ShutDownObject();
-	FUN_00451210();
+	ShutdownFootsteps();
 	if (m_unk0x80 <= 0 || m_unk0x80 > 2) {
 		g_renderer->UnloadTexture(m_unk0xe0, 1);
 		g_renderer->UnloadTexture(m_unk0xdc, 1);
@@ -361,7 +361,7 @@ int cLegoMiniFig::VTable0x18(float p_time)
 		ModeOnFoot(p_time);
 		return 1;
 	case 6:
-		FUN_00450d10(p_time);
+		ModeStanding(p_time);
 		return 1;
 	case 5:
 	default:
@@ -422,7 +422,7 @@ void cLegoMiniFig::PickLegs(int p_a)
 void cLegoMiniFig::PickExpression(int p_a)
 {
 	cBodypartManager* db = g_unk0x554494;
-	int r = db->FUN_0044d940(m_unk0x90, p_a);
+	int r = db->GetFaceTextureID(m_unk0x90, p_a);
 	cModel* model = m_unk0x68->m_unk0x48->m_unk0x08;
 	model->ReplaceTexture(m_unk0xa0, r);
 	m_unk0xa0 = r;
@@ -431,7 +431,7 @@ void cLegoMiniFig::PickExpression(int p_a)
 // FUNCTION: LEGORACERS2 0x44f690
 void cLegoMiniFig::PickFace(int p_a)
 {
-	int r = g_unk0x554494->FUN_0044d940(p_a, 0);
+	int r = g_unk0x554494->GetFaceTextureID(p_a, 0);
 	m_unk0x68->m_unk0x48->m_unk0x08->ReplaceTexture(m_unk0xa0, r);
 	m_unk0xa0 = r;
 	m_unk0x90 = p_a;
@@ -470,7 +470,7 @@ void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 		return;
 	case 5:
 	default:
-		FUN_00450c10();
+		ModeInitNoAnimation();
 		return;
 	}
 }
@@ -481,11 +481,11 @@ void cLegoMiniFig::ForceMinifigPosition(const sVec3* p_pos)
 	sVec3 pos = *p_pos;
 	if (m_state == 1) {
 		DoSeatPositionThing(&pos);
-		FUN_0044f920();
+		PositionFigHead();
 	}
 	else {
 		m_unk0x64->FUN_inline_Body()->SetPos(p_pos);
-		FUN_0044f920();
+		PositionFigHead();
 	}
 }
 
@@ -512,7 +512,7 @@ void cLegoMiniFig::DoSeatPositionThing(const sVec3* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x44f920
-void cLegoMiniFig::FUN_0044f920()
+void cLegoMiniFig::PositionFigHead()
 {
 	sVec3 pos;
 	sQuat rot;
@@ -563,7 +563,7 @@ void cLegoMiniFig::ModeInitDriving()
 void cLegoMiniFig::ModeDriving(float p_time)
 {
 	DoSeatPositionThing(0);
-	FUN_0044f920();
+	PositionFigHead();
 	MakeTheMiniFigLookSomewhereInteresting();
 	unsigned int input = *m_unk0x5c->GetControlData(0);
 	float axis = (float) ((signed char*) &input)[2] * (1.0f / 127.0f);
@@ -590,7 +590,7 @@ void cLegoMiniFig::ModeDriving(float p_time)
 		m_unk0xe4 = p_time + m_unk0xe4;
 		if (m_unk0xe4 > 0.0f) {
 			m_unk0xe4 = 0.0f;
-			anim->FUN_004c5680(1);
+			anim->StopAnim(1);
 			m_unk0xf4 = -1;
 		}
 	}
@@ -603,7 +603,7 @@ void cLegoMiniFig::ModeDriving(float p_time)
 		m_unk0xe4 = m_unk0xe4 - p_time;
 		if (m_unk0xe4 < 0.0f) {
 			m_unk0xe4 = 0.0f;
-			anim->FUN_004c5680(1);
+			anim->StopAnim(1);
 			m_unk0xf4 = -1;
 		}
 	}
@@ -632,7 +632,7 @@ void cLegoMiniFig::ModeDriving(float p_time)
 		m_unk0xe8 = p_time * 4.0f + m_unk0xe8;
 		if (m_unk0xe8 > 0.0f) {
 			m_unk0xe8 = 0.0f;
-			anim->FUN_004c5680(2);
+			anim->StopAnim(2);
 			m_unk0xf0 = -1;
 		}
 	}
@@ -645,7 +645,7 @@ void cLegoMiniFig::ModeDriving(float p_time)
 		m_unk0xe8 = m_unk0xe8 - p_time * 4.0f;
 		if (m_unk0xe8 < 0.0f) {
 			m_unk0xe8 = 0.0f;
-			anim->FUN_004c5680(2);
+			anim->StopAnim(2);
 			m_unk0xf0 = -1;
 		}
 	}
@@ -702,7 +702,7 @@ void cLegoMiniFig::ModeInitBuilder()
 	v.m_y = 0.0f;
 	v.m_z = 0.0f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&v);
-	FUN_0044f920();
+	PositionFigHead();
 	m_unk0x148 = 0;
 	m_unk0x140 = 0;
 	m_unk0x144 = 1;
@@ -786,7 +786,7 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 		m_unk0x168 = (FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 1.5f + 0.5f;
 	}
 
-	FUN_0044f920();
+	PositionFigHead();
 }
 
 // FUNCTION: LEGORACERS2 0x450300
@@ -831,7 +831,7 @@ void cLegoMiniFig::ModeInitCarBuilder()
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
-	FUN_0044f920();
+	PositionFigHead();
 	FUN_004b9830((cCollisionObject*) m_unk0x64->m_unk0x08);
 }
 
@@ -849,7 +849,7 @@ void cLegoMiniFig::ModeCarBuilder(float p_time)
 	v += sVec3C(0.0f, 0.16f, 0.0f);
 	v.m_z -= 0.1f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&v);
-	FUN_0044f920();
+	PositionFigHead();
 }
 
 // FUNCTION: LEGORACERS2 0x450500
@@ -1022,12 +1022,12 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 		break;
 	}
 
-	FUN_0044f920();
+	PositionFigHead();
 	MakeTheMiniFigLookSomewhereInteresting();
 }
 
 // FUNCTION: LEGORACERS2 0x450c10
-void cLegoMiniFig::FUN_00450c10()
+void cLegoMiniFig::ModeInitNoAnimation()
 {
 	m_state = 5;
 	FUN_004b9830((cCollisionObject*) m_unk0x64->m_unk0x08);
@@ -1058,9 +1058,9 @@ void cLegoMiniFig::ModeInitStanding()
 }
 
 // FUNCTION: LEGORACERS2 0x450d10
-void cLegoMiniFig::FUN_00450d10(float p_time)
+void cLegoMiniFig::ModeStanding(float p_time)
 {
-	FUN_0044f920();
+	PositionFigHead();
 	if (g_unk0x554450 == 6) {
 		cMiniFigTable* manager = FUN_inline_MiniFigTable();
 		int value = FUN_inline_MiniFigGame()->m_unk0xf8;
@@ -1078,7 +1078,7 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 	m_unk0x64->HeadOverride(0);
 	if (g_unk0x554450 == 3) {
 		sVec3 v;
-		if (g_unk0x55447c->FUN_0043abf0(&v)) {
+		if (g_unk0x55447c->GetTargetPos(&v)) {
 			cLegoSkeleton* part = m_unk0x64;
 			part->m_unk0x19c = v;
 			part->m_unk0x1cc = 1.0f;
@@ -1143,7 +1143,7 @@ void cLegoMiniFig::SetupLegodudeFootsteps()
 }
 
 // FUNCTION: LEGORACERS2 0x451210
-void cLegoMiniFig::FUN_00451210()
+void cLegoMiniFig::ShutdownFootsteps()
 {
 	cUnk0x4af2f0* sound = FUN_004af2f0(1);
 	sSkelFootsteps* steps = &m_unk0x64->m_footsteps;

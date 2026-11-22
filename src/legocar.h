@@ -262,13 +262,13 @@ public:
 	void CalcWheeliePosOffset(sVec3* p_out, sQuat* p_rot);
 	int VTable0x44(int p_a, int p_b); // slot 17: 0x443c00
 	void DisableCar();
-	void FUN_00444440();
+	void EnableCar();
 	void SndCalcBestWheelSpeed();
 	void FUN_00444310();
 	void FUN_00445160();
 	float GetSurfaceGrip();
 	void FUN_00444530(float p_a);
-	void FUN_004445a0();
+	void RepairTheCarTotally();
 	void NotifyPitFix(float p_a);
 	void FUN_00444580(float p_a);
 	void FixCar(float p_a);

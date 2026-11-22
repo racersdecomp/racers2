@@ -182,7 +182,7 @@ void cWeaponSlizer::FUN_004a2f10()
 void cWeaponSlizer::ShutDownObject()
 {
 	m_unk0x1dc->ShutDownObject();
-	FUN_0048d3e0();
+	FreeSounds();
 	FreeTrailParticles();
 	if (g_unk0x548c80 != -1) {
 		g_renderer->UnloadTexture(g_unk0x548c80, 1);
@@ -204,7 +204,7 @@ void cWeaponSlizer::VTable0x58(int p_a)
 	cWeapon::VTable0x58(p_a);
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	FUN_004b9830((cCollisionObject*) m_unk0x1dc->m_unk0x08);
-	FUN_0048c910();
+	InitTrailParticles();
 	FUN_0048c9f0();
 }
 
@@ -247,7 +247,7 @@ void cWeaponSlizer::Launch()
 	FUN_inline_SdColumn(m_unk0x1a4, kartMat, 2);
 	FUN_inline_SdColumn(m_unk0x1b0, kartMat, 1);
 	m_unk0xc0 = m_unk0x1a4;
-	float angle = FUN_0048bee0();
+	float angle = GetLaunchRotation();
 	if (angle != 0.0f) {
 		RotVectorAroundAnAxis(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
 	}
@@ -327,7 +327,7 @@ struct sSlizerAngles {
 sSlizerAngles g_unk0x57669c;
 
 // FUNCTION: LEGORACERS2 0x48bee0
-float cWeaponSlizer::FUN_0048bee0()
+float cWeaponSlizer::GetLaunchRotation()
 {
 	if (m_unk0x190->GetControlData(1)->m_unk0x01 & 0x40) {
 		return -c_pi;
@@ -506,7 +506,7 @@ int cWeaponSlizer::VTable0x24()
 		m_unk0xb4 = sVec3C(0.0f, 0.0f, 0.0f);
 		m_unk0xfc = sVec3C(0.0f, 0.0f, 0.0f);
 		sContact contact;
-		if (m_unk0x1dc->FUN_0048d880(&contact)) {
+		if (m_unk0x1dc->GetSensorInfo(&contact)) {
 			m_unk0x1cc = contact.m_unk0x0c;
 			float d = contact.m_unk0x24 - g_unk0x533bcc;
 			sVec3 t = *((cMobileBody*) ((char*) m_unk0x1dc + 0x58))->GetPos();
@@ -593,7 +593,7 @@ void cWeaponSlizer::FreeTrailParticles()
 }
 
 // FUNCTION: LEGORACERS2 0x48d3e0
-void cWeaponSlizer::FUN_0048d3e0()
+void cWeaponSlizer::FreeSounds()
 {
 	FUN_004af2f0(1)->VTable0x40(this);
 }
@@ -741,7 +741,7 @@ struct sSlizerTex {
 };
 
 // FUNCTION: LEGORACERS2 0x48c910
-void cWeaponSlizer::FUN_0048c910()
+void cWeaponSlizer::InitTrailParticles()
 {
 	sSlizerTex tex(g_unk0x548c80, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	sUnk0x67a318Node** slot = m_unk0x1e0;
@@ -770,7 +770,7 @@ void cWeaponSensor::FUN_0048d830()
 }
 
 // FUNCTION: LEGORACERS2 0x48d880
-int cWeaponSensor::FUN_0048d880(sContact* p_out)
+int cWeaponSensor::GetSensorInfo(sContact* p_out)
 {
 	if (m_unk0x180) {
 		p_out->m_unk0x0c = m_unk0x184;

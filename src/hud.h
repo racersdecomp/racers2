@@ -255,7 +255,7 @@ public:
 	void ClearHUD();               // 0x432d90
 	float FUN_00432260(cHudCar* p_car);  // 0x432260
 	float FUN_004322a0(cHudCar* p_car);  // 0x4322a0
-	int FUN_00432e00(int p_a);         // 0x432e00
+	int GetSTNDTHTextID(int p_a);         // 0x432e00
 
 	int m_unk0x58;              // 0x58 HUD type: 7 = hidden?
 	float m_unk0x5c;            // 0x5c time in the current state
@@ -333,8 +333,8 @@ public:
 	void FUN_0042d5f0(const sVec3* p_pos, sVec2* p_out); // 0x42d5f0 (mapmarker.cpp)
 	void GetHUDForRacer(cHudCar* p_car); // 0x433050: attach the first HUD of type 7 to a car
 	void ClearAllHUDs();               // 0x433090
-	void FUN_004330c0(cObject* p_car, int p_flag); // 0x4330c0
-	void FUN_00433130();               // 0x433130
+	void SetHUDArrowEnabled(cObject* p_car, int p_flag); // 0x4330c0
+	void NotifyBonusHasBeenAwarded();               // 0x433130
 
 	void FUN_inline_Rotate(float p_x, float p_y, float p_z, sVec2* p_out)
 	{

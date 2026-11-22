@@ -58,7 +58,7 @@ cLegoFontManager::cLegoFontManager()
 }
 
 // FUNCTION: LEGORACERS2 0x42ce80
-void cLegoFontManager::FUN_0042ce80()
+void cLegoFontManager::ShutDown()
 {
 	int i;
 	int n;

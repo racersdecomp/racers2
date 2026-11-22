@@ -121,7 +121,7 @@ struct cOverlay {
 	void Free();                                                  // free
 	void SetVisibility(int p_visible);
 	void SetPosition(const sVec2* p_pos);
-	void FUN_004b2f00(const sVec2* p_delta);
+	void MovePosition(const sVec2* p_delta);
 	void SetSize(const sVec2* p_size);                               // negative components are kept
 	void GetSize(sVec2* p_size);
 	void GetOverlayBounds(sVec2* p_min, sVec2* p_max);
@@ -244,7 +244,7 @@ public:
 	void SetLayer(int p_layer);
 	void SetFont(cFont* p_font);
 	void SetScale(float p_scale);
-	float FUN_004b3ea0();                                        // scale
+	float GetScale();                                        // scale
 	float GetStringHeight();                                        // height
 	void SetClipWindow(const sVec2* p_min, const sVec2* p_max);   // clip rectangle
 	int FUN_004b3f10();                                          // length
@@ -285,8 +285,8 @@ public:
 	void UpdateOverlayLists(cOverlay* p_item, int p_from, int p_to);    // move between layers, -1 = free list
 	cTextString* GetTextString(const sOverlayTextDesc* p_desc, int p_id);
 	void UpdateTextStringLists(cTextString* p_item, int p_from, int p_to);
-	void FUN_004b3530(int p_count);
-	void FUN_004b3540(int p_front);                                     // draw
+	void SetNumLayersOnTop(int p_count);
+	void RenderOverlay(int p_front);                                     // draw
 	void FUN_004b3880(int p_unk);
 	void FUN_004b3890(int p_unk);
 	void FUN_004b38b0(int p_unk);
@@ -299,7 +299,7 @@ public:
 	sOverlayTextNode m_textNodes[200];      // 0x242bc
 	sOverlayTextNode* m_textFree;           // 0x248fc
 	sOverlayTextNode* m_textLayers[16];     // 0x24900
-	int m_numFrontLayers;                   // 0x24940 layers drawn by FUN_004b3540(1)
+	int m_numFrontLayers;                   // 0x24940 layers drawn by RenderOverlay(1)
 	int m_unk0x24944;                       // 0x24944
 	int m_unk0x24948;                       // 0x24948
 	int m_unk0x2494c;                       // 0x2494c

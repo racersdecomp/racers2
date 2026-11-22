@@ -302,7 +302,7 @@ float cCar::FUN_004c8010(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4c8020
-float cCar::FUN_004c8020(float p_a)
+float cCar::GetBrakeTorqueMagnitude(float p_a)
 {
 	return p_a * m_unk0x194;
 }

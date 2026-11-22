@@ -20,7 +20,7 @@ public:
 
 	void Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void FUN_0042b900(sHudModel* p_model);
-	void FUN_0042b920(int p_index);
+	void SetCurrCar(int p_index);
 	int FUN_0042bc90(sHudModel** p_out);
 	void SetUpLights();
 	void RemoveLights();
