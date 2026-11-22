@@ -641,12 +641,12 @@ Vector* scOBox::FUN_00506b90(Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x506cf0
-float scOBox::FindCollisionDepth(float* p_origin, float* p_dir)
+float scOBox::FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) const
 {
-	Vector* origin = (Vector*) p_origin;
-	Vector* dir = (Vector*) p_dir;
-	float* h = &m_half.m_x;
-	Vector* axis = m_axis;
+	const Vector* origin = &p_origin;
+	const Vector* dir = &p_dir;
+	const float* h = &m_half.m_x;
+	const Vector* axis = m_axis;
 	float best = 1e7f;
 	int found = 0;
 	int i;
@@ -833,6 +833,6 @@ int sUnk0x5071c0::ComputeDepthAndNormal(scOBox* p_box, sContact* p_out)
 	p_out->m_unk0x0c *= 1.0f / len;
 	p_out->m_unk0x0c *= -1.0f;
 	p_out->m_unk0x18 = p_out->m_unk0x0c;
-	p_out->m_unk0x24 = p_box->FindCollisionDepth((float*) p_out, (float*) &p_out->m_unk0x0c);
+	p_out->m_unk0x24 = p_box->FindCollisionDepth(p_out->m_unk0x00, p_out->m_unk0x0c);
 	return 1;
 }
