@@ -23,14 +23,14 @@ unsigned int g_unk0x549bb8 = 0x40000000; // frame counter
 extern float g_unk0x5790d4;        // frame time step
 extern const float g_unk0x5368dc;  // 0.3 (wheel.cpp)
 
-// GLOBAL: LEGORACERS2 0x67dd40
-cForceList g_forceList;
-
 // FUNCTION: LEGORACERS2 0x4e6730
-int cForceList::VTable0x50()
+inline int cForceList::VTable0x50()
 {
 	return sizeof(cForceList);
 }
+
+// GLOBAL: LEGORACERS2 0x67dd40
+cForceList g_forceList;
 
 // FUNCTION: LEGORACERS2 0x4e6a00
 void cObjectList::FUN_004e6a00()
