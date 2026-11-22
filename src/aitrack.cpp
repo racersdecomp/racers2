@@ -440,14 +440,6 @@ cAIQuad::cAIQuad(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_model(0)
 {
 }
 
-// SYNTHETIC: LEGORACERS2 0x4b5860
-// cAIQuad::`scalar deleting destructor'
-
-// FUNCTION: LEGORACERS2 0x4b5a50
-cAIQuad::~cAIQuad()
-{
-}
-
 // FUNCTION: LEGORACERS2 0x4b5880
 void cAIQuad::InitialiseObject()
 {
@@ -489,6 +481,14 @@ void cAIQuad::ShutDownObject()
 	}
 
 	cObject::ShutDownObject();
+}
+
+// SYNTHETIC: LEGORACERS2 0x4b5860
+// cAIQuad::`scalar deleting destructor'
+
+// FUNCTION: LEGORACERS2 0x4b5a50
+cAIQuad::~cAIQuad()
+{
 }
 
 // 10000.0f, the radius of the generated models (also spline.cpp); defined after its users so that

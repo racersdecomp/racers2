@@ -26,11 +26,7 @@ cObject* cRegisterAwardDisplay::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 // SYNTHETIC: LEGORACERS2 0x4391c0
 // cAwardDisplay::`scalar deleting destructor'
 
-// FUNCTION: LEGORACERS2 0x4391b0
-int cAwardDisplay::VTable0x50()
-{
-	return sizeof(*this);
-}
+// 0x4391b0 cAwardDisplay::VTable0x50 is in-class (header).
 
 // FUNCTION: LEGORACERS2 0x4391e0
 void cAwardDisplay::InitialiseObject()

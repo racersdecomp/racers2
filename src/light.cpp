@@ -123,12 +123,7 @@ void cModelAndSpotLight::InitialiseObject()
 	cSpotLight::InitialiseObject();
 }
 
-// FUNCTION: LEGORACERS2 0x5000c0
-void cModelAndSpotLight::ShutDownObject()
-{
-	cObject::ShutDownObject();
-	m_unk0x48->ShutDown();
-}
+// 0x5000c0 cModelAndSpotLight::ShutDownObject is in-class in light.h.
 
 // SYNTHETIC: LEGORACERS2 0x5000e0
 // cModelAndSpotLight::`scalar deleting destructor'

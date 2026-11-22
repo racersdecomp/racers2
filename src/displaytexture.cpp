@@ -786,45 +786,6 @@ void cTexture::FUN_004d9610()
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x4d9ae0
-void cDisplay::FUN_004d9ae0(int* p_width, int* p_height, int p_unused)
-{
-	unsigned int limit = m_curAdapter->m_caps.MaxTextureHeight;
-	if (limit >= 0x400) {
-		limit = 0x400;
-	}
-	int size = *p_width;
-	if (size <= 4) {
-		size = 4;
-	}
-	*p_width = size;
-	size = *p_height;
-	if (size <= 4) {
-		size = 4;
-	}
-	*p_height = size;
-	size = *p_width;
-	if (size >= (int) limit) {
-		size = limit;
-	}
-	size = FUN_004a5dc0(size);
-	*p_width = size;
-	size = *p_height;
-	if (size >= (int) limit) {
-		size = limit;
-	}
-	size = FUN_004a5dc0(size);
-	*p_height = size;
-	int side = size;
-	if (m_curAdapter->m_caps.TextureCaps & D3DPTEXTURECAPS_SQUAREONLY) {
-		if (*p_width > side) {
-			side = *p_width;
-		}
-		*p_height = side;
-		*p_width = side;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4d9970
 int cDisplay::FUN_004d9970(cTexture* p_texture, unsigned int p_width, unsigned int p_height, unsigned int p_levels, unsigned int p_flag1,
 						   unsigned int p_byte, unsigned int p_flag2)
@@ -874,6 +835,45 @@ chosen:
 	p_texture->m_d3d.m_cube = p_flag2;
 	p_texture->m_d3d.m_bit5 = halved;
 	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4d9ae0
+void cDisplay::FUN_004d9ae0(int* p_width, int* p_height, int p_unused)
+{
+	unsigned int limit = m_curAdapter->m_caps.MaxTextureHeight;
+	if (limit >= 0x400) {
+		limit = 0x400;
+	}
+	int size = *p_width;
+	if (size <= 4) {
+		size = 4;
+	}
+	*p_width = size;
+	size = *p_height;
+	if (size <= 4) {
+		size = 4;
+	}
+	*p_height = size;
+	size = *p_width;
+	if (size >= (int) limit) {
+		size = limit;
+	}
+	size = FUN_004a5dc0(size);
+	*p_width = size;
+	size = *p_height;
+	if (size >= (int) limit) {
+		size = limit;
+	}
+	size = FUN_004a5dc0(size);
+	*p_height = size;
+	int side = size;
+	if (m_curAdapter->m_caps.TextureCaps & D3DPTEXTURECAPS_SQUAREONLY) {
+		if (*p_width > side) {
+			side = *p_width;
+		}
+		*p_height = side;
+		*p_width = side;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d9b70
