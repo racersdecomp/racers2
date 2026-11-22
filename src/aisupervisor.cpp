@@ -781,14 +781,15 @@ void cLegoRacer::InitialiseObject()
 	if (m_unk0xa8 != 0) {
 		AT(int, m_unk0xa8, 0x180) = (int) m_unk0x1e8;
 	}
+	int idx = m_unk0x58;
 	AF(int, 0xd8) = 0;
 	AF(int, 0x12c) = 0x42b40000;
 	m_unk0x124 = 0;
-	sAIPlayerSetup* setup = &((sAIPlayerSetup*) ((char*) FUN_inline_AIGame() + 0x4c))[m_unk0x58];
+	sAIPlayerSetup* setup = &((sAIPlayerSetup*) ((char*) FUN_inline_AIGame() + 0x4c))[idx];
 	m_unk0x64 = setup->m_unk0x08;
 	SetRacerControl(setup->m_unk0x0c);
-	m_unk0x6c = setup->m_unk0x0c;
 	AF(float, 0xe4) = 1.0f;
+	m_unk0x6c = setup->m_unk0x0c;
 	AF(int, 0xe8) = 0;
 	AF(int, 0xec) = 0;
 	unsigned char zero = (unsigned char) FUN_inline_FloatToInt(0.0f);
