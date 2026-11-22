@@ -807,10 +807,11 @@ void sMaterialInfo::FUN_004c11e0(sMaterialParams p_params)
 	m_ambient.m_g = (float) p_params.m_ambient.m_g * (1.0f / 255.0f);
 	m_ambient.m_b = (float) p_params.m_ambient.m_b * (1.0f / 255.0f);
 	m_ambient.m_a = (float) p_params.m_ambient.m_a * (1.0f / 255.0f);
-	m_specular.m_r = (float) p_params.m_specular.m_r * (1.0f / 255.0f);
-	m_specular.m_g = (float) p_params.m_specular.m_g * (1.0f / 255.0f);
-	m_specular.m_b = (float) p_params.m_specular.m_b * (1.0f / 255.0f);
-	m_specular.m_a = (float) p_params.m_specular.m_a * (1.0f / 255.0f);
+	sMaterialColourValue* s = &m_specular;
+	s->m_r = (float) p_params.m_specular.m_r * (1.0f / 255.0f);
+	s->m_g = (float) p_params.m_specular.m_g * (1.0f / 255.0f);
+	s->m_b = (float) p_params.m_specular.m_b * (1.0f / 255.0f);
+	s->m_a = (float) p_params.m_specular.m_a * (1.0f / 255.0f);
 	m_power = p_params.m_power;
 	m_unk0x44 = p_params.m_opacity;
 	m_unk0x48 = p_params.m_blend;

@@ -96,6 +96,7 @@ void cBonusAIObject::VTable0x50()
 	float t = f;
 	t *= g_unk0x53e3c0->m_unk0x20;
 	f = t + f;
+	m_unk0x254 = f;
 	m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	m_unk0x260 = 0;
 	m_unk0x1f8 = m_unk0x2a8;
@@ -103,7 +104,6 @@ void cBonusAIObject::VTable0x50()
 	m_unk0x264 = 0;
 	m_unk0x268 = 0;
 	m_unk0x2ac = 0;
-	m_unk0x254 = f;
 	m_unk0x2b0 = 0;
 	m_unk0x25c = 0;
 	m_unk0x1fc = *m_unk0x58->m_body.VTable0x14();
