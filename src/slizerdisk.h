@@ -87,25 +87,6 @@ public:
 	Vector m_unk0x13c;   // 0x13c (object + 0x194) sweep direction
 };
 
-class cWeaponSlizer;
-
-// Body-side view of a cWeaponSlizer (this = the cMobileBody part, object + 0x58): 0x48c8f0 and
-// 0x48c880 are slots 13 and 15 of the cMobileBody vtable 0x533be4.
-class cSlizerDiskBody : public cMobileBody {
-public:
-	void FUN_0048c880(sContact* p_contact, int p_unused);
-	int FUN_0048c8f0(int p_unused);
-
-	inline cWeaponSlizer* FUN_inline_Disk(); // the object this body belongs to (this - 0x58)
-
-	int m_unk0x128;                    // 0x128 (object + 0x180) weapon kind
-	int m_unk0x12c;                    // 0x12c (object + 0x184) state
-	char m_unk0x130[0x180 - 0x130];
-	int m_unk0x180;                    // 0x180 (object + 0x1d8) bounce count
-	char m_unk0x184[0x2c58 - 0x184];
-	cSoundVoice* m_unk0x2c58;          // 0x2c58 (object + 0x2cb0) "SL_BOUNCE"
-};
-
 // One of the 0x40 recorded positions of the disk's trail (0x38 bytes).
 struct sSlizerTrail {
 	Vector m_unk0x00;  // 0x00 position
@@ -126,8 +107,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cWeaponSlizer(sGeneralMobileDesc* p_desc);
-	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34: forwarder to cSlizerDiskBody::FUN_0048c8f0
-	virtual void Body0x3c(int p_a, int p_b);     // cMobileBody slot 0x3c: forwarder to cSlizerDiskBody::FUN_0048c880
+	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34 (0x48c8f0, this = body): PS2 PreventCollisionImpulse
+	virtual void Body0x3c(int p_a, int p_b);     // cMobileBody slot 0x3c (0x48c880, this = body): PS2 CollisionCallBack
 
 	void InitialiseObject();
 	int VTable0x18(float p_time);
@@ -179,10 +160,5 @@ public:
 	cSoundVoice* m_unk0x2cb0;      // 0x2cb0 "SL_BOUNCE"
 	cSoundVoice* m_unk0x2cb4;      // 0x2cb4 "SL_EXPLODE"
 };
-
-inline cWeaponSlizer* cSlizerDiskBody::FUN_inline_Disk()
-{
-	return (cWeaponSlizer*) ((char*) this - 0x58);
-}
 
 #endif // SLIZERDISK_H
