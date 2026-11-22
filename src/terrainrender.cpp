@@ -187,6 +187,16 @@ inline void cDisplay::FUN_inline_SetSource(int p_buffer, int p_stride, int p_sha
 	}
 }
 
+// Sets all four components to one value. The double parameter keeps the value on the FPU: the original
+// loads it once and stores it with `fst` x3 + `fstp` (a float parameter gives integer moves).
+static inline void FUN_inline_SetAll4(sFloat4* p_v, double p_value)
+{
+	p_v->m_v[0] = p_value;
+	p_v->m_v[1] = p_value;
+	p_v->m_v[2] = p_value;
+	p_v->m_v[3] = p_value;
+}
+
 // Draws the visible tiles of the terrain: chooses a level of detail for each tile, then batches the tiles
 // that share a texture layer into the vertex and index buffers and draws them once per layer.
 // FUNCTION: LEGORACERS2 0x4ea690
@@ -250,10 +260,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 		sUnk0x4c06d0* mat = ((cRenderer*) this)->GetMaterial(m_unk0xc7ed8);
 
 		if (intensity > 1.0f) {
-			material.m_v[0] = intensity;
-			material.m_v[1] = intensity;
-			material.m_v[2] = intensity;
-			material.m_v[3] = intensity;
+			FUN_inline_SetAll4(&material, intensity);
 		}
 
 		*(sFloat4*) ((char*) mat + 0x10) = material;
@@ -261,16 +268,19 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 	FUN_inline_SetVertexScale(p_terrain->m_scaleX, p_terrain->m_scaleY, p_terrain->m_scaleZ);
 	g_unk0x6e4524 = 0;
+	// Both tile extents are loaded before the first divide in the original.
+	int width = p_terrain->m_tileW - 1;
+	int height = p_terrain->m_tileH - 1;
+	g_unk0x6e4528 = 1.0f / (float) width;
+	g_unk0x6e452c = 1.0f / (float) height;
 	g_unk0x6e4530 = 0;
 	g_unk0x6e4534 = 0;
-	g_unk0x6e4528 = 1.0f / (float) (p_terrain->m_tileW - 1);
-	g_unk0x6e452c = 1.0f / (float) (p_terrain->m_tileH - 1);
 	g_unk0x6e4528 = (FIELD(float, p_terrain, 0x4a00) - FIELD(float, p_terrain, 0x49f8)) * g_unk0x6e4528;
+	g_unk0x6e452c = (FIELD(float, p_terrain, 0x4a04) - FIELD(float, p_terrain, 0x49fc)) * g_unk0x6e452c;
 	g_unk0x6e4538 = 0.007874016f;
 	g_unk0x6e453c = 0.007874016f;
 	g_unk0x6e4540 = 0.007874016f;
 	g_unk0x6e4544 = 0;
-	g_unk0x6e452c = (FIELD(float, p_terrain, 0x4a04) - FIELD(float, p_terrain, 0x49fc)) * g_unk0x6e452c;
 
 	int visible = 0;
 	int lodBias = 0;

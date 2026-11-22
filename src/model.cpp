@@ -683,6 +683,17 @@ static inline int FUN_inline_FreeChannel(sModelMeshLayers* p_layers)
 	return value;
 }
 
+// The group with the given type (0 if none). model.h's FUN_inline_FindGroup has a null test the loader's tail lacks.
+static inline sModelGroup* FUN_inline_GroupOfType(cModel* p_model, int p_type)
+{
+	for (int i = 0; i < p_model->m_numGroups; i++) {
+		if (p_model->m_groups[i].m_unk0x00 == p_type) {
+			return &p_model->m_groups[i];
+		}
+	}
+	return 0;
+}
+
 // Reads the model (MDL0 / MDL1 / MDL2) from the file: header, bounds, the bitmap and material
 // tables, then the geometry groups with their meshes (vertex and index buffers).
 // FUNCTION: LEGORACERS2 0x4a8140
@@ -797,8 +808,10 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 
 	if (geoTag == 0x304f4547 || geoTag == 0x314f4547) {
 		file->FUN_004a2290(&m_numGroups, 4, 1);
-		m_groups = new sModelGroup[m_numGroups];
-		for (i = 0; i < m_numGroups; i++) {
+		// One load of the count: the numbering loop compares a register, no reload after its stores (score -0.7, kept).
+		int numGroups = m_numGroups;
+		m_groups = new sModelGroup[numGroups];
+		for (i = 0; i < numGroups; i++) {
 			m_groups[i].m_unk0x00 = i + 1;
 		}
 
@@ -982,7 +995,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 		}
 	}
 
-	m_unk0x10 = FUN_inline_FindGroup(3);
+	m_unk0x10 = FUN_inline_GroupOfType(this, 3);
 }
 
 // FUNCTION: LEGORACERS2 0x4a8e70

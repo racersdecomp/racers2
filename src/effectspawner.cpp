@@ -179,6 +179,21 @@ static inline void FUN_inline_InitPool(sFxPool* p_pool, void* p_data, int p_stri
 	}
 }
 
+// The same fill for pools 0x3c - 0x6c, where the original calls the accessor 0x473b30 (push i; mov ecx,esi; call).
+// A real nested inline helper (a wrapper calling FUN_inline_InitPool) costs 5 points, so this uses the I4 device.
+#pragma inline_depth(0) // match-only: the accessor stays a call in this body (I4 device)
+static inline void FUN_inline_InitPoolCalled(sFxPool* p_pool, void* p_data, int p_stride, int p_count)
+{
+	p_pool->m_data = p_data;
+	p_pool->m_stride = p_stride;
+	p_pool->m_count = p_count;
+	p_pool->m_used = 0;
+	for (int i = 0; i < p_pool->m_count; i++) {
+		p_pool->FUN_00473b30(i)->VTable0x00();
+	}
+}
+#pragma inline_depth()
+
 // FUNCTION: LEGORACERS2 0x473250
 void cExplosionManager::Initialise()
 {
@@ -202,13 +217,13 @@ void cExplosionManager::Initialise()
 
 		FUN_inline_InitPool(&m_unk0x2c, new cExplosionBlastRing[8], 0xac8, 8);
 
-		FUN_inline_InitPool(&m_unk0x3c, new cFxIdleA[0x10], 8, 0x10);
+		FUN_inline_InitPoolCalled(&m_unk0x3c, new cFxIdleA[0x10], 8, 0x10);
 
-		FUN_inline_InitPool(&m_unk0x4c, new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
+		FUN_inline_InitPoolCalled(&m_unk0x4c, new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
 
-		FUN_inline_InitPool(&m_unk0x5c, new cExplosionScreenFlash, 0x28, 1);
+		FUN_inline_InitPoolCalled(&m_unk0x5c, new cExplosionScreenFlash, 0x28, 1);
 
-		FUN_inline_InitPool(&m_unk0x6c, new cFxIdleB[8], 8, 8);
+		FUN_inline_InitPoolCalled(&m_unk0x6c, new cFxIdleB[8], 8, 8);
 
 		cUnk0x549dfcEffectView* renderer = FUN_inline_EffectView();
 		m_unk0xbc = renderer->LoadTexture("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
