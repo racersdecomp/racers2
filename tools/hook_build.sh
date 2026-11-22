@@ -6,6 +6,19 @@ root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$root/tools/env.sh"
 bdir="$root/${LR2_HOOK_BUILD:-build-hook}"
 mkdir -p "$bdir" && cd "$bdir" || exit 1
+# (b232) One hook build per build directory at a time. Two concurrent runs (say `rt.sh build` plus rtgate's own
+# build step) configure the same tree together: cmake_configure.log interleaves and CMake's compiler check fails
+# with "try_compile: Failed to configure test project build system" (b231). A lock whose holder is gone, or one
+# that has no pid file after 60 s, is stale and is taken over.
+lock="$bdir/.hook_build.lock"; waited=
+until mkdir "$lock" 2>/dev/null; do
+  holder=$(cat "$lock/pid" 2>/dev/null)
+  if [ -n "$holder" ] && ! kill -0 "$holder" 2>/dev/null; then rm -rf "$lock"; continue; fi
+  if [ -z "$holder" ] && [ $(( $(date +%s) - $(stat -c %Y "$lock" 2>/dev/null || date +%s) )) -gt 60 ]; then rm -rf "$lock"; continue; fi
+  [ -z "$waited" ] && echo "hook_build: waiting for the hook build already running in $bdir (pid ${holder:-?})" && waited=1
+  sleep 3
+done
+echo $$ > "$lock/pid"; trap 'rm -rf "$lock"' EXIT
 t0=$(date +%s)
 cmake "$root/hook" -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DDX8SDK_DIR=$(cygpath -m "$LR2_SHARED/tools/dx8sdk")" > cmake_configure.log 2>&1 || { cat cmake_configure.log; exit 1; }
 # Like tools/cmp.sh: compile under the machine-wide "build" slot pool (tools/slots.py), LR2_PJOBS objects at a

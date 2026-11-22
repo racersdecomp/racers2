@@ -20,6 +20,8 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
   g  no generated stub (src/stubs_auto.cpp) named FUN_<address> for an address that a FUNCTION annotation
      implements elsewhere ("view class shadowing": the stub silently replaces the real function for
      callers that use the view class)
+  n  no // GLOBAL: in a .cpp on a variable named like a `static` of a header (reccmp resolves the name
+     ambiguously across the header's per-unit copies; b231's g_unkHalf / g_noname drops)
   h  no address that had a real FUNCTION body at the base is now a generated (empty) or hand STUB annotation:
      `inline`-ing / deleting an annotated function makes autostub write an empty stub for other units' callers
   t  (INFO) slight drops of functions whose own source did not change, with a declaration added/removed earlier in the unit or
@@ -370,6 +372,35 @@ def check_g(anns, src_root):
 					bad.append('%s:%d stub %s::FUN_%08x shadows the FUNCTION at %s:%d' % (
 						rel(stub_file), n, cls[0] if cls else '?', a, rel(impl[a][0]), impl[a][1]))
 	report('g', 'FAIL' if bad else 'PASS', 'generated stubs shadowing an implemented function: %d' % len(bad), bad)
+
+
+# ------------------------------------------------------------------ n: annotated global named like a header static
+
+def check_n(anns, src_root):
+	"""b231: a // GLOBAL: in a .cpp whose variable has the name of a `static` declared in a header (every includer
+	gets a copy, e.g. gamestatics.h g_unkHalf) makes reccmp resolve the name ambiguously and drops other units."""
+	hstat = {}
+	for h in sorted(os.listdir(src_root)):
+		if not h.endswith('.h'):
+			continue
+		with open(os.path.join(src_root, h), encoding='latin-1') as f:
+			for n, line in enumerate(f, 1):
+				m = re.match(r'static\s+(?:const\s+)?[\w:<>]+[\s*&]+(\w+)\s*(?:=|;|\[|\()', line)
+				if m:
+					hstat.setdefault(m.group(1), '%s:%d' % (h, n))
+	bad = []
+	cache = {}
+	for path, line, kind, addr, rest in anns:
+		if kind != 'GLOBAL' or not path.endswith('.cpp'):
+			continue
+		if path not in cache:
+			with open(path, encoding='latin-1') as f:
+				cache[path] = f.read().split('\n')
+		nxt = cache[path][line] if line < len(cache[path]) else ''
+		m = re.match(r'\s*(?:static\s+|extern\s+)?(?:const\s+)?[\w:<>]+[\s*&]+(\w+)\s*(?:=|;|\[|\()', nxt)
+		if m and m.group(1) in hstat:
+			bad.append('%s:%d GLOBAL 0x%x names %s, a header static (%s)' % (rel(path), line + 1, addr, m.group(1), hstat[m.group(1)]))
+	report('n', 'FAIL' if bad else 'PASS', 'annotated globals named like a header static: %d' % len(bad), bad)
 
 
 # ------------------------------------------------------------------ h: real function became an empty stub
@@ -974,6 +1005,7 @@ def main():
 		check_c(files)
 		check_d(files)
 		check_g(anns, os.path.join(ROOT, 'src'))
+		check_n(anns, os.path.join(ROOT, 'src'))
 		try:
 			hbase = git('rev-parse', (args.base or git('merge-base', 'HEAD', 'integration')) + '^{commit}')
 		except RuntimeError:
