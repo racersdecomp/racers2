@@ -384,10 +384,10 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 					m_vertices[3].m_tu = uFraction;
 					m_vertices[1].m_tu = uFraction;
 
+					left = right;
+
 					device->SetTexture(0, m_textures[base + tileCol]);
 					device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, m_vertices, sizeof(sMovieVertex));
-
-					left = right;
 				}
 
 				top = quadHeight + top;
