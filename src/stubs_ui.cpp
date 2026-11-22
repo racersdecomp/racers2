@@ -48,12 +48,6 @@ const char* g_progressMovies[5] = {
 float g_unk0x543638 = 0.5f;
 
 // ---- w/g41 (carbuilderscreen.cpp): data read from the original exe ----
-// GLOBAL: LEGORACERS2 0x53ee34
-int g_unk0x53ee34[5] = { 7, 8, 7, 8, 6 };
-
-// GLOBAL: LEGORACERS2 0x53ee48
-int g_unk0x53ee48[5] = { 0, 7, 16, 23, 31 };
-
 // Float pairs (copied as raw dwords).
 // GLOBAL: LEGORACERS2 0x5327d0
 extern const int g_unk0x5327d0[76] = {
@@ -138,6 +132,13 @@ const char* g_unk0x53ed7c[46] = {
 	"Game Data\\Car Builder\\CarCraze\\Warrior.ccd",
 	"Game Data\\Car Builder\\Sandy\\Bonus Car.ccd"
 };
+
+// 0x53ee34 / 0x53ee48 follow the 0x53ed54 / 0x53ed7c string tables in .data (gameflow's loop ends at 0x53ee34).
+// GLOBAL: LEGORACERS2 0x53ee34
+int g_unk0x53ee34[5] = { 7, 8, 7, 8, 6 };
+
+// GLOBAL: LEGORACERS2 0x53ee48
+int g_unk0x53ee48[5] = { 0, 7, 16, 23, 31 };
 
 // GLOBAL: LEGORACERS2 0x53ee64
 int g_unk0x53ee64[25] = { 2, 2, 3, 3, 3, 0, 2, 3, 3, 3, 2, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 3, 4 };
