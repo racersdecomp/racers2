@@ -352,6 +352,7 @@ def main(argv):
         return g
     sup = collections.defaultdict(collections.Counter)
     refpc, refps = collections.Counter(), collections.Counter()
+    refset = collections.defaultdict(set)      # names2: PC functions referencing each global (twin check)
     for pc, r in pc2.items():
         t, _ = tier_fn(r['band'], r['ev'], r['stage'])
         if t == 'C' or pc not in XF:
@@ -361,6 +362,7 @@ def main(argv):
               and not d.startswith('__')}
         for g in gp:
             refpc[g] += 1
+            refset[g].add(pc)
         for n in dn:
             refps[n] += 1
         for g in gp:
@@ -395,6 +397,14 @@ def main(argv):
                 T = 'C'
             full = n
             new = n.split('::')[-1]
+            # names2: two variables of one unit whose reference sets are equal or nested (adjacent arrays used by the
+            # same functions, the g_keyMapsTable / AxisLookupTable case) cannot be told apart by references: A -> B
+            if T == 'A':
+                tw = [h for h in gstarts if h != g and globals_[h][1] == unit and refset.get(h)
+                      and (refset[h] <= refset[g] or refset[g] <= refset[h])]
+                if tw:
+                    T = 'B'
+                    ev += ', twin reference set with %s: demoted to B' % ', '.join(globals_[h][0] for h in tw[:3])
             claims[n].append((TIERS.index(T), g))
         kind = 'cstatic' if '::' in full else 'global'
         rows.append(dict(kind=kind, pc_addr='0x%x' % g, unit=unit, our_qualified=ident, old=ident,

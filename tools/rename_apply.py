@@ -37,6 +37,7 @@ PH = re.compile(r'^(FUN_[0-9a-fA-F]{8}|VTable0x[0-9a-fA-F]+|[cs]Unk\w*|cGmObj\w*
                 r'|m_unk\w*|\w*0x[0-9a-fA-F]+\w*)$')
 # code / comment / literal scanner: literals are kept verbatim, identifiers outside them may be replaced
 SCAN = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|[A-Za-z_]\w*|.', re.S)
+DECOR_LINE = re.compile(r'^\s*//\s*\?\S*@\S*\s*$')
 ANNOT = re.compile(r'^\s*//\s*(FUNCTION|STUB|SYNTHETIC|LIBRARY|GLOBAL|VTABLE|TEMPLATE):\s*LEGORACERS2')
 
 
@@ -56,6 +57,20 @@ def replace_tokens(text, mapping, lo=0, hi=None):
     out, n, pos = [], 0, 0
     for m in SCAN.finditer(text, lo, hi):
         t = m.group(0)
+        if t not in mapping and t[:1].isupper():
+            # names2: a decorated name quoted in a comment (`// ?s_x@?1??f@@YAPAVcFoo@@XZ@4V2@A`, the key reccmp pairs a
+            # function-local static by) glues type codes to the class name: rename the name behind the codes
+            ls = text.rfind('\n', 0, m.start()) + 1
+            le = text.find('\n', m.start())
+            if DECOR_LINE.match(text[ls:le if le >= 0 else len(text)]):
+                for k in range(1, min(len(t), 17)):
+                    if t[k:] in mapping and re.match(r'[0-9A-Z_]+$', t[:k]):
+                        out.append(text[pos:m.start()])
+                        out.append(t[:k] + mapping[t[k:]])
+                        pos = m.end()
+                        n += 1
+                        break
+            continue
         if t in mapping:
             ls = text.rfind('\n', 0, m.start()) + 1
             le = text.find('\n', m.start())
@@ -81,11 +96,17 @@ def func_region(text, addr):
     return m.start(), (m.end() + nxt.start()) if nxt else len(text)
 
 
-def plan(rows, stages, tier):
+def plan(rows, stages, tier, held=None):
+    """held: {token: reason} left alone (still pending, so local-static keys containing them are not whole)"""
     kinds = {STAGE_KIND[s] for s in stages}
     token_map, coll = {}, []
+    held = held or {}
     for r in rows:
         if r['kind'] in kinds and r.get('decided') and r.get('dtier') in tier and r['old'] != r['decided']:
+            if r['old'] in held:
+                if not any(c.startswith('HOLD %s ' % r['old']) for c in coll):
+                    coll.append('HOLD %s -> %s: %s' % (r['old'], r['decided'], held[r['old']] or 'held'))
+                continue
             prev = token_map.get(r['old'])
             if prev and prev != r['decided']:
                 coll.append('TOKEN %s -> %s and %s (kept the first)' % (r['old'], prev, r['decided']))
@@ -134,15 +155,29 @@ def main(argv):
     ap.add_argument('--dry-run', action='store_true')
     ap.add_argument('--src', default=os.path.join(ROOT, 'src'))
     ap.add_argument('--diff')
+    ap.add_argument('--hold', help='file of old tokens to leave alone (one per line, `token  # reason`)')
+    ap.add_argument('--map-out', help='write the final old<TAB>new list (tokens, then unit:addr:old scoped statics)')
+    ap.add_argument('--no-twin', action='store_true', help='do not demote twin-reference globals')
+    ap.add_argument('--keep-overloads', action='store_true',
+                    help='keep same-class merges whose declarations all differ in parameter count (no defaults)')
     a = ap.parse_args(argv)
     rows = load(a.table)
-    token_map, scoped, coll, skipped = plan(rows, a.stages, a.tier)
+    held = {}
+    if a.hold:
+        for ln in open(a.hold, encoding='utf-8'):
+            t = ln.split('#')[0].strip()
+            if t:
+                held[t] = ln.partition('#')[2].strip()
+    token_map, scoped, coll, skipped = plan(rows, a.stages, a.tier, held)
     files = sorted(f for f in os.listdir(a.src) if f.endswith(('.cpp', '.h', '.inl')) and f != 'stubs_auto.cpp')
     paths = [os.path.join(a.src, f) for f in files] + [os.path.join(ROOT, 'tools', 'stub_addresses.txt')]
     texts = {p: open(p, encoding='latin-1', newline='').read() for p in paths}
     # collisions: new names already present in the tree as identifiers (not counting tokens renamed away)
     present = collections.Counter()
+    planned = dict(token_map)
+    import rename_scope
     for t in texts.values():
+        t = rename_scope.blank(t)            # names2: code only (comment mentions are not a clash)
         for m in SCAN.finditer(t):
             s = m.group(0)
             if s[0].isalpha() or s[0] == '_':
@@ -150,6 +185,7 @@ def main(argv):
     # methods already declared per class (header class bodies): a function renamed to a name its class already
     # declares is an overload / redefinition clash -> token dropped
     methods = collections.defaultdict(set)
+    arity = collections.defaultdict(lambda: collections.defaultdict(list))
     for p, t in texts.items():
         if not p.endswith('.h'):
             continue
@@ -162,6 +198,10 @@ def main(argv):
                     body.append(c)
                 i += 1
             methods[cm.group(1)] |= set(re.findall(r'\b([A-Za-z_]\w*)\s*\(', ''.join(body)))
+            for mm in re.finditer(r'\b([A-Za-z_]\w*)\s*\(([^()]*)\)', rename_scope.blank(''.join(body))):
+                ps = mm.group(2).strip()
+                arity[cm.group(1)][mm.group(1)].append(
+                    None if '=' in ps or '...' in ps else (0 if ps in ('', 'void') else ps.count(',') + 1))
     tok_classes, tok_kind = collections.defaultdict(set), {}
     for r in rows:
         if r['kind'] in ('func', 'vfunc'):
@@ -177,6 +217,7 @@ def main(argv):
                 del token_map[o]
     # two tokens renamed into one name inside one class (e.g. FUN_x -> Update and VTable0x.. -> Update): drop both
     changed_any = True
+    kept_ovl = set()
     while changed_any:
         changed_any = False
         for c, ms in methods.items():
@@ -190,6 +231,16 @@ def main(argv):
                     fam = [s_ for s_ in gone if tok_kind.get(s_) == 'vfunc']
                     if len(fam) == 1 and len(src_) - len(gone) == 0 and len(gone) > 1:
                         gone = [s_ for s_ in gone if s_ not in fam]
+                    if gone and a.keep_overloads:
+                        ar = [arity[c].get(s_, []) for s_ in sorted(src_)]
+                        flat = [x[0] for x in ar if len(x) == 1 and x[0] is not None]
+                        if len(flat) == len(src_) and len(set(flat)) == len(flat) and (c, n) not in kept_ovl:
+                            kept_ovl.add((c, n))
+                            coll.append('OVERLOAD-KEPT %s -> %s inside %s (parameter counts %s)' % (
+                                ', '.join(sorted(src_)), n, c, flat))
+                            continue
+                        if (c, n) in kept_ovl:
+                            continue
                     if gone:
                         coll.append('OVERLOAD %s -> %s inside %s (tokens dropped)' % (', '.join(gone), n, c))
                         for s_ in gone:
@@ -206,13 +257,77 @@ def main(argv):
                         'two free functions' if len(os_) > 1 else 'name already in the tree'))
             for o in os_:
                 del token_map[o]
+    # names2: twin globals. A tier-A global pair is demoted (dropped unless the run includes tier B) when another
+    # variable of the same unit claims the same PS2 name, or when the two are referenced by equal or nested sets of
+    # annotated functions in src (adjacent arrays used by the same functions: g_keyMapsTable / AxisLookupTable)
+    kind_of_row = {r['old']: r['kind'] for r in rows if r.get('decided')}
+    if not a.no_twin:
+        gl_rows = [r for r in rows if r['kind'] in ('global', 'cstatic')]
+        unit_of = {r['old']: r['unit'] for r in gl_rows}
+        dt = {r['old']: r.get('dtier') for r in gl_rows}
+        refs = collections.defaultdict(set)
+        want = set(unit_of)
+        for p, t in texts.items():
+            if not p.endswith(('.cpp', '.h')):
+                continue
+            starts = [m.start() for m in re.finditer(r'//\s*(?:FUNCTION|STUB):\s*LEGORACERS2\s+0x[0-9a-fA-F]+', t)]
+            ends = [m.start() for m in re.finditer(r'^\s*//\s*(?:FUNCTION|STUB|SYNTHETIC|GLOBAL|VTABLE):\s*LEGORACERS2', t, re.M)]
+            import bisect
+            for m in SCAN.finditer(rename_scope.blank(t)):
+                s = m.group(0)
+                if s in want:
+                    i = bisect.bisect_right(starts, m.start()) - 1
+                    if i >= 0:
+                        e = ends[bisect.bisect_right(ends, starts[i])] if bisect.bisect_right(ends, starts[i]) < len(ends) else len(t)
+                        if m.start() < e:
+                            refs[s].add((p, starts[i]))
+        by_unit = collections.defaultdict(list)
+        for o, u in unit_of.items():
+            by_unit[u].append(o)
+        new_of = {r['old']: r['new'] for r in gl_rows}
+        for o in sorted(token_map):
+            if kind_of_row.get(o) != 'global' or dt.get(o) != 'A':
+                continue
+            why = []
+            for h in by_unit[unit_of[o]]:
+                if h == o:
+                    continue
+                if new_of.get(h) and new_of[h] == new_of.get(o):
+                    why.append('%s claims the same PS2 name' % h)
+                elif refs.get(h) and refs.get(o) and refs[h] == refs[o] and not re.match(r'[ck]_', h):
+                    # equal sets only (nested sets are common: a constant read by one of the functions); constants
+                    # (c_/k_ in .rdata) are not twins of a variable
+                    why.append('%s has the same reference set (%d functions)' % (h, len(refs[o])))
+            if why:
+                # dropped at every tier: references cannot tell the twins apart, so the pair has no evidence
+                # (names2 AB run: g_keyMapsTable -> AxisLookupTable kept at AB still broke controlconfig's bucket fix)
+                coll.append('TWIN %s -> %s: ambiguous pair, dropped (%s)' % (o, token_map.pop(o), '; '.join(why[:2])))
+    # names2: name-lookup check (rename_scope.py): uses that would bind elsewhere, hides, accidental overrides
+    model = rename_scope.Model(texts)
+    sdrop, notes = rename_scope.resolve(model, token_map)
+    for o, n, why in sdrop:
+        coll.append('SCOPE %s -> %s dropped: %s' % (o, n, why))
+    coll.extend('SCOPE-INFO ' + x for x in notes)
+    # tokens dropped after planning: local statics whose key contains them are no longer whole
+    gone = {o: 'dropped' for o in planned if o not in token_map}
+    if gone:
+        _, scoped, _, skipped = plan(rows, a.stages, a.tier, dict(held, **gone))
     olds = set(token_map)
     by_new = collections.defaultdict(list)
+    exists_drop = []
     kind_of = {r['old']: r['kind'] for r in rows if r.get('decided')}
     for o, n in token_map.items():
         by_new[n].append(o)
         if present.get(n) and n not in olds and kind_of.get(o) in ('class', 'global', 'member'):
-            coll.append('EXISTS %s -> %s: %s already used %d times in the tree' % (o, n, n, present[n]))
+            coll.append('EXISTS %s -> %s: %s already used %d times in the code%s' % (
+                o, n, n, present[n], ' (global: token dropped)' if kind_of.get(o) == 'global' else ''))
+            if kind_of.get(o) == 'global':
+                exists_drop.append(o)
+    for o in exists_drop:
+        token_map.pop(o, None)
+        by_new[o and planned[o]].remove(o)
+    if exists_drop:
+        _, scoped, _, skipped = plan(rows, a.stages, a.tier, dict(held, **{o: 'dropped' for o in planned if o not in token_map}))
     for n, os_ in by_new.items():
         if len(os_) > 1 and any(kind_of.get(o) in ('class', 'global') for o in os_):
             coll.append('MERGE %s <- %s' % (n, ', '.join(sorted(os_))))
@@ -258,6 +373,12 @@ def main(argv):
                 rel = os.path.relpath(p, ROOT).replace('\\', '/')
                 fo.writelines(difflib.unified_diff(texts[p].splitlines(True), new_texts[p].splitlines(True),
                                                    'a/' + rel, 'b/' + rel, n=1))
+    if a.map_out:
+        with open(a.map_out, 'w', encoding='utf-8', newline='\n') as fo:
+            for o in sorted(token_map):
+                fo.write('%s\t%s\n' % (o, token_map[o]))
+            for unit, addr, old, new in scoped:
+                fo.write('%s:0x%x:%s\t%s\n' % (unit, addr, old, new))
     if not a.dry_run:
         for p in changed:
             with open(p, 'w', encoding='latin-1', newline='') as fo:
