@@ -400,9 +400,10 @@ int cIceCrystal::VTable0x18(float p_time)
 
 				shard->m_unk0x58 += *vel;
 				shard->m_unk0x70.m_y = g_unk0x5790cc * p_time + shard->m_unk0x70.m_y;
-				v[0].m_color = m_unk0x9f4;
-				v[1].m_color = m_unk0x9f4;
-				v[2].m_color = m_unk0x9f4;
+				int colour = m_unk0x9f4;
+				v[0].m_color = colour;
+				v[1].m_color = colour;
+				v[2].m_color = colour;
 				shard++;
 			}
 			break;

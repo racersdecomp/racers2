@@ -624,7 +624,9 @@ void cUnk0x549dfcView::FUN_004c6fe0(cUnk0x48* p_inst)
 			up.m_z = 1.0f / (shadow->m_unk0x18 + shadow->m_unk0x18);
 			for (int c = 0; c < 4; c++) {
 				sVec3* corner = &corners[c];
-				ox.m_x = (side.m_x * corner->m_x + side.m_y * corner->m_y) + side.m_z * corner->m_z;
+				// match-only: same value as (x + y) + z and same code here; this spelling makes the uv[0] sum
+				// below reload r.m_z as the original does (inventory)
+				ox.m_x = side.m_z * corner->m_z + (side.m_y * corner->m_y + side.m_x * corner->m_x);
 				ox.m_z = (fwd.m_x * corner->m_x + fwd.m_z * corner->m_z) + fwd.m_y * corner->m_y;
 				*corner = ox;
 				corner->m_x = pos.m_x + corner->m_x;

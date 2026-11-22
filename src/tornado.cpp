@@ -435,7 +435,8 @@ int cTornado::VTable0x18(float p_time)
 		sVec3 pos = m_unk0x198;
 		pos.m_x = FUN_inline_TorRange(FUN_004b99b0(), lo, s) + pos.m_x;
 		pos.m_y = FUN_inline_TorRange(FUN_004b99b0(), 0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
-		pos.m_z = FUN_inline_TorRange(FUN_004b99b0(), lo, s) + pos.m_z;
+		// match-only: -s here, lo above: the original copies lo's slot into the z call's parameter (inventory)
+		pos.m_z = FUN_inline_TorRange(FUN_004b99b0(), -s, s) + pos.m_z;
 		TorField<cTorParticles*>(g_unk0x55449c, 0x58)->FUN_004706d0(&pos, m_unk0x1a4 * 1.5f, 0xffff9030);
 		SetPos(&m_unk0x198);
 		return 1;

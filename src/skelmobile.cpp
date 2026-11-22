@@ -180,9 +180,8 @@ void cSkelMobile::FUN_004525b0(float p_time, int p_a)
 		d -= e;
 	}
 
-	float inv = 1.0f / g_unk0x5790d4;
 	sVec3 w = d;
-	w *= inv;
+	w *= 1.0f / g_unk0x5790d4;
 	w *= m_unk0x120 * 0.4f;
 	if (p_a == 0) {
 		m_unk0x2f8 = 0;
