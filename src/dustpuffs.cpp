@@ -66,7 +66,8 @@ int cDustPuffs::VTable0x04()
 {
 	unsigned int end = FUN_inline_End();
 	for (unsigned int i = m_head; i < end; i++) {
-		if (!FUN_004708c0(m_nodes[i & 0x1ff])) {
+		sUnk0x67a318Node* node = m_nodes[i & 0x1ff];
+		if (!FUN_004708c0(node)) {
 			FUN_00470bb0(i & 0x1ff);
 		}
 	}
