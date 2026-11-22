@@ -48,7 +48,7 @@ int cAttractMode::VTable0x18(float p_dt)
 	case 1:
 		return FUN_00406b80(p_dt);
 	case 3:
-		return FUN_00406cd0(p_dt);
+		return FUN_00406cd0(*(int*) &p_dt);
 	case 2:
 		return FUN_00406bb0(p_dt);
 	case 0:
@@ -95,7 +95,7 @@ int cAttractMode::FUN_00406bb0(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x406cd0
-int cAttractMode::FUN_00406cd0(float p_dt)
+int cAttractMode::FUN_00406cd0(int p_a)
 {
 	return 1;
 }

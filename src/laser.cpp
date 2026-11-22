@@ -183,10 +183,10 @@ void cLaser::FUN_004aa790()
 void sLaserBolt::FUN_004787b0(unsigned char p_alpha)
 {
 	for (int i = 0; i < 8; i++) {
-		m_quads[i].m_verts[0].m_color.m_a = p_alpha;
-		m_quads[i].m_verts[1].m_color.m_a = p_alpha;
-		m_quads[i].m_verts[2].m_color.m_a = p_alpha;
-		m_quads[i].m_verts[3].m_color.m_a = p_alpha;
+		Quad(i)->m_verts[0].m_color.m_a = p_alpha;
+		Quad(i)->m_verts[1].m_color.m_a = p_alpha;
+		Quad(i)->m_verts[2].m_color.m_a = p_alpha;
+		Quad(i)->m_verts[3].m_color.m_a = p_alpha;
 	}
 	m_unk0x380 = p_alpha;
 }
@@ -194,7 +194,7 @@ void sLaserBolt::FUN_004787b0(unsigned char p_alpha)
 // FUNCTION: LEGORACERS2 0x4787e0
 void sLaserBolt::FUN_004787e0()
 {
-	sLaserQuad* quad = m_quads;
+	sLaserQuad* quad = Quad(0);
 	for (int i = 0; i < 8; i++, quad++) {
 		int h = ((cRendererView*) g_unk0x549dfc)->FUN_004bdf00(&quad->m_verts[0]);
 		((cRendererView*) g_unk0x549dfc)->m_drawer->VTable0x00(3, 0, quad, h);
@@ -207,7 +207,7 @@ sLaserQuadDefaults g_laserQuadDefaults = sLaserQuadDefaults(sLaserUVRect(0.0f, 1
 // FUNCTION: LEGORACERS2 0x478890
 void sLaserBolt::FUN_00478890(const sVec3* p_ringA, const sVec3* p_ringB, const sLaserColor* p_color)
 {
-	sLaserQuad* q = m_quads;
+	sLaserQuad* q = Quad(0);
 	for (int i = 0; i < 8; i++, q++) {
 		int j = i - 1;
 		if (i == 0) {

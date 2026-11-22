@@ -3,6 +3,7 @@
 // unit's copy at 0x6fd5b8, pi at 0x537530), so the unit includes maths.h first.
 #include "maths.h"
 #include "sclist32.h"
+#include "camerarig.h"
 
 #include "collisiongrid.h"
 #include "collisionworld.h"
@@ -57,10 +58,24 @@ sIdPair::sIdPair()
 	m_lo = 0;
 }
 
+// sIdPair::SetKey (writes the key dword) is identical to cCameraRig::FUN_0047c260 (0x47c260; m_owner at +0): the
+// original linker folded the two, so the original calls that function. Called as it, on the pair.
+static inline void IdPairSetKey(sIdPair* p_pair, int p_key)
+{
+	((cCameraRig*) p_pair)->FUN_0047c260((sCamOwner*) p_key);
+}
+
 // FUNCTION: LEGORACERS2 0x5077c0
 sIdPair::sIdPair(int p_key)
 {
-	SetKey(p_key);
+	IdPairSetKey(this, p_key);
+}
+
+// Not annotated and no longer called: the body the original linker folded into 0x47c260 (kept only so the symbol
+// population, which the compiler's numbering ties depend on, stays as it was).
+void sIdPair::SetKey(int p_key)
+{
+	*(int*) this = p_key;
 }
 
 // FUNCTION: LEGORACERS2 0x5077e0
@@ -112,11 +127,6 @@ int sIdPair::GetKey()
 	return *(int*) this;
 }
 
-// Not annotated: identical to a game function at 0x47c260, folded into it by the linker.
-void sIdPair::SetKey(int p_key)
-{
-	*(int*) this = p_key;
-}
 
 // FUNCTION: LEGORACERS2 0x5078c0
 scList32::scList32(int p_capacity, cCollisionList* p_owner)
@@ -169,7 +179,7 @@ void scList32::FUN_00507a80(scList32* p_other)
 	}
 
 	do {
-		pair.SetKey(entry->m_value);
+		IdPairSetKey(&pair, entry->m_value);
 
 		if (pair >= otherPair) {
 			if (!(pair == otherPair)) {
@@ -179,7 +189,7 @@ void scList32::FUN_00507a80(scList32* p_other)
 						return;
 					}
 
-					otherPair.SetKey(other->m_value);
+					IdPairSetKey(&otherPair, other->m_value);
 				}
 
 				if (!(pair == otherPair)) {
