@@ -12,7 +12,7 @@
 //   0 setup, 1 wait for the start lights, 2 racing, 3 (winner cutscene wait, 60 s limit),
 //   4 finish delay, 5 network wait, 6 finish (choose a cutscene), 7 cutscene, 8 leave,
 //   9 fade out then leave, 10 shut down, 12 restart.
-// The earlier names sUnk0x554474 (startlights.h), cGmObj0x7c (gamemgr.h), cGfG554474 (gameflow.h)
+// PS2 cRaceManager (was sUnk0x554474). The earlier names cGmObj0x7c (gamemgr.h), cGfG554474 (gameflow.h)
 // and cNetScreenB (gamenet.h) are all this class.
 
 class cStartOfRace;
@@ -21,7 +21,7 @@ class cAIManager;
 class cCutscene;
 struct sObjectDescHeader;
 
-// The record at sUnk0x554474 + 0x70: the local player's car (the first with kind 1).
+// The record at cRaceManager + 0x70: the local player's car (the first with kind 1).
 // SIZE 0x70
 struct sUnk0x554474Sub0x70 {
 	char m_unk0x00[0x6c];
@@ -54,11 +54,11 @@ struct sRaceCarState {
 
 // SIZE 0x7c
 // VTABLE: LEGORACERS2 0x52f740
-struct sUnk0x554474 : public cObject {
+struct cRaceManager : public cObject {
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	sUnk0x554474(sObjectDescHeader* p_desc); // 0x40b9c0
-	~sUnk0x554474();                         // 0x40ba30 (deleting destructor 0x40ba10)
+	cRaceManager(sObjectDescHeader* p_desc); // 0x40b9c0
+	~cRaceManager();                         // 0x40ba30 (deleting destructor 0x40ba10)
 
 	void FUN_004a2f10();           // 0x40ba40: create the start lights manager
 	int VTable0x18(float p_time);  // 0x40bb20: the race state machine
@@ -90,7 +90,5 @@ struct sUnk0x554474 : public cObject {
 	cCutscene* m_unk0x74;                    // 0x74
 	int m_unk0x78;                           // 0x78
 };
-
-typedef sUnk0x554474 cRaceManager;
 
 #endif // RACEMANAGER_H

@@ -12,12 +12,15 @@ that point into .rdata/.data/.bss (absolute addresses, tables `[reg*4+disp]`, `p
   SPAN    for table / address operands whose object is known to reccmp (named entity): the whole object,
   LAYOUT  two paired addresses of one function lie < 0x40 apart in the original but a different distance apart in ours
           (a field moved: extra / missing member, wrong type width). Reported once per function and cluster.
+  GUARD   (--guards) an init guard byte (byte access to .bss) of the function lies on the other side of one of the
+          function's paired .bss statics in ours than in the original (the $S key or counter differs; rules D10/D35).
 
 Pointer dwords (both sides inside their image) are masked; .bss reads as zero (initial image only). Known runtime-only
 differences go in tools/datacheck_waivers.txt: `0xORIG_DATA_ADDR  reason` (any function) or `0xFUNC:0xORIG_DATA_ADDR`.
 
 usage (worktree root, after tools/cmp.sh):
   python tools/datacheck.py [--build build] [--all100 | --funcs 0xA 0xB ... | --changed [--base REF]] [--json OUT] [--no-waive]
+                            [--guards]
 Findings in functions below 100% (--changed / --funcs) are printed as INFO and do not count: their streams are
 misaligned and positional operands pair unrelated data. At 100% they are mismatches. exit 0 clean, 1 mismatches.
 """
@@ -93,7 +96,7 @@ def fmt_val(b, mn, w):
 
 
 class Checker:
-    def __init__(self, bdir):
+    def __init__(self, bdir, guards=False):
         import capstone
         import equiv
         self.m = equiv.Model(bdir)
@@ -102,6 +105,7 @@ class Checker:
         self.o, self.r = self.m.orig, self.m.ours
         self.glob, self.per = load_waivers()
         self.ranges = self.m.ranges           # (our lo, our hi, orig lo, name)
+        self.guards = guards
 
     def isptr(self, img, v):
         return img.base <= v < img.base + img.size
@@ -165,6 +169,8 @@ class Checker:
             if f:
                 finds.append(f)
         finds += self.layout(oaddr, pairs)
+        if self.guards:
+            finds += self.guard_order(oaddr, pairs)
         return finds
 
     def waived(self, oaddr, va):
@@ -227,6 +233,30 @@ class Checker:
         return out
 
 
+    def guard_order(self, fn, pairs):
+        """GUARD findings: a guard byte (byte-wide .bss access) on the other side of a paired .bss static"""
+        def inbss(img, a):
+            return any(lo <= a < hi for lo, hi in img.bss)
+        bss = [k for k in pairs if inbss(self.o, k[0]) and inbss(self.r, k[1])]
+        guards = sorted(set(k for k in bss if pairs[k][1] == 1 and '$S' in (self.our_range(k[1]) or (0, 0, 0, ''))[3]))
+        statics = sorted(k for k in bss if k not in guards and (self.our_range(k[1]) or (0, 0, 0, ''))[3].startswith('s_'))
+        out = []
+        for go, gr in guards:
+            bad = guard_side(go, gr, statics)
+            if bad:
+                so, sr = bad[0]
+                out.append({'fn': fn, 'name': self.m.rname.get(fn, ''), 'kind': 'GUARD', 'orig': go, 'ours': gr, 'width': 1,
+                            'obytes': '', 'rbytes': '', 'mn': '', 'waived': self.waived(fn, go), 'sym': '',
+                            'oval': 'orig guard %s static %#x' % ('before' if go < so else 'after', so),
+                            'rval': 'ours %s %#x (%d of %d statics)' % ('before' if gr < sr else 'after', sr, len(bad), len(statics))})
+        return out
+
+
+def guard_side(go, gr, statics):
+    """the static pairs (orig, ours) that the guard pair (go, gr) sits on different sides of"""
+    return [(so, sr) for so, sr in statics if (go < so) != (gr < sr)]
+
+
 def functions_at_100(json_path):
     d = json.load(open(json_path))['data']
     out = []
@@ -253,9 +283,9 @@ def split_sub100(res, pct):
     return hard, [f for f in res if pct.get(f['fn'], 1.0) < 1.0]
 
 
-def run(bdir, addrs, json_path=None, waive=True):
+def run(bdir, addrs, json_path=None, waive=True, guards=False):
     """-> (findings, nfuncs). findings are not-waived unless waive is False."""
-    ck = Checker(bdir)
+    ck = Checker(bdir, guards)
     res, n = [], 0
     for a in addrs:
         f = ck.check(a)
@@ -278,6 +308,8 @@ def selftest():
     hard, info = split_sub100(fs, {0x474e70: 0.97, 0x401000: 1.0})
     assert [f['fn'] for f in hard] == [0x401000, 0x402000] and [f['fn'] for f in info] == [0x474e70], (hard, info)
     assert split_sub100(fs, {})[1] == []
+    st = [(0x100, 0x900), (0x110, 0x910)]
+    assert guard_side(0x0f0, 0x8f0, st) == [] and guard_side(0x0f0, 0x920, st) == st and guard_side(0x108, 0x920, st) == [st[1]]
     print('datacheck selftest OK')
 
 
@@ -292,6 +324,7 @@ def main():
     ap.add_argument('--base')
     ap.add_argument('--json')
     ap.add_argument('--no-waive', action='store_true')
+    ap.add_argument('--guards', action='store_true', help='also report GUARD: an init guard on the wrong side of a paired static')
     a = ap.parse_args()
     bdir = os.path.abspath(a.build)
     if a.funcs:
@@ -302,7 +335,7 @@ def main():
         addrs = sorted(precheck.quick_scope(precheck.git('rev-parse', base + '^{commit}'))[0])
     else:
         addrs = functions_at_100(os.path.join(bdir, 'reccmp.json'))
-    res, n = run(bdir, addrs, waive=not a.no_waive)
+    res, n = run(bdir, addrs, waive=not a.no_waive, guards=a.guards)
     info = []
     if not a.all100:
         res, info = split_sub100(res, match_pct(os.path.join(bdir, 'reccmp.json')))

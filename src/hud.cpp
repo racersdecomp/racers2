@@ -983,7 +983,7 @@ int cHUD::VTable0x18(float p_time)
 	int i;
 	switch (m_unk0x58) {
 	case 0: {
-		sUnk0x554474* race = g_unk0x554474;
+		cRaceManager* race = g_unk0x554474;
 		if (g_unk0x554450 == 4) {
 			if (race->m_state == 1) {
 				if (race->m_unk0x6c->m_state <= 2) {
@@ -1127,7 +1127,7 @@ int cHUD::VTable0x18(float p_time)
 				UpdateNetworkRaceResultsText();
 			}
 			if (g_unk0x554450 == 4) {
-				sUnk0x554474* race = g_unk0x554474;
+				cRaceManager* race = g_unk0x554474;
 				done = race->m_state == 6;
 				if (race->m_unk0x60 != 0) {
 					break;

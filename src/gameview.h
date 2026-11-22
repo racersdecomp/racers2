@@ -149,7 +149,7 @@ extern sIdleDemo g_unk0x53e390[];
 
 // The Menu Manager at 0x5544a8 is frontend.h cMenuManager (gmglobals.h).
 
-// The mode-4 object at 0x554474: sUnk0x554474 (startlights.h).
+// The mode-4 object at 0x554474: cRaceManager (startlights.h).
 
 // The renderer gpRenderer, as far as the game-mode units use it (stubs.h has a placeholder
 // cUnk0x549dfc without virtual functions).

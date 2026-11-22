@@ -415,7 +415,7 @@ void cAIController::FUN_00453a60(float p_time)
 		}
 
 		sVec3 perp;
-		FUN_inline_AIPerp(perp, qdir, g_unk0x52f2f0);
+		FUN_inline_AIPerp(perp, qdir, 0.0f);
 		perp.FUN_004a4c80();
 		float lat = FUN_inline_AIDot(perp, fwd);
 		float w0 = quad->m_width0;
