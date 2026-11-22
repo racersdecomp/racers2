@@ -84,7 +84,10 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 	m_unk0x7bc = c_pi * 0.016666668f;
 
 	random = FUN_004b99b0();
-	float r = random->m_float1.FUN_inline_Next() - 1.0f;
+	cRandomFloat& f = random->m_float1;
+	f.m_seed = f.m_seed * f.m_mul + f.m_add;
+	unsigned int bits = (f.m_seed & f.m_mask) | *(unsigned int*) &f.m_scale;
+	float r = *(float*) &bits - 1.0f;
 	m_unk0x7c0 = ((r + r + 1.0f) * c_pi) / (float) m_desc->m_numPoints;
 
 	cLightningRenderer* renderer;
