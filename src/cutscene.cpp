@@ -14,7 +14,7 @@ static float g_cutBlend = g_cutEight * 3.0f - g_cutEight;
 // GLOBAL: LEGORACERS2 0x5332d4
 static const float g_cutQuarter = 0.25f;
 // GLOBAL: LEGORACERS2 0x572e14
-static float g_cutInvQuarter = 1.0f / g_cutQuarter;
+static float g_cutInvQuart = 1.0f / g_cutQuarter;
 
 
 
@@ -59,7 +59,7 @@ extern const float g_unk0x533338 = -1.0f / 30.0f;
 
 // At most 65 entries: this unit's start-up globals follow at 0x572f20 (1 / 0.25) and 0x572f24 (2 pi).
 // GLOBAL: LEGORACERS2 0x572e1c
-cCutscene* g_unk0x572e1c[65];
+cCutscene* g_cutTable[65];
 
 // GLOBAL: LEGORACERS2 0x572f80
 int g_unk0x572f80;
@@ -413,8 +413,8 @@ cCutscene* FUN_0047f820(const char* p_name)
 	}
 
 	for (int i = 0; i < g_unk0x572f80; i++) {
-		if (FUN_inline_NameEq(p_name, g_unk0x572e1c[i]->m_name.m_name)) {
-			return g_unk0x572e1c[i];
+		if (FUN_inline_NameEq(p_name, g_cutTable[i]->m_name.m_name)) {
+			return g_cutTable[i];
 		}
 	}
 
@@ -423,7 +423,7 @@ cCutscene* FUN_0047f820(const char* p_name)
 	scene->FUN_004a2f10();
 	FUN_inline_SetFlag(&scene->m_flags, 4);
 
-	g_unk0x572e1c[g_unk0x572f80] = scene;
+	g_cutTable[g_unk0x572f80] = scene;
 	g_unk0x572f80++;
 	return scene;
 }
@@ -432,7 +432,7 @@ cCutscene* FUN_0047f820(const char* p_name)
 void FUN_0047f910(const char* p_name)
 {
 	if (*p_name != '\0') {
-		cCutscene* scene = g_unk0x572e1c[g_unk0x572f80 - 1];
+		cCutscene* scene = g_cutTable[g_unk0x572f80 - 1];
 		if (!FUN_inline_NameEq(p_name, scene->m_name.m_name) && cMemManager::GetInstance()->m_unk0x0c == 0) {
 			return;
 		}
@@ -447,8 +447,8 @@ void FUN_0047f910(const char* p_name)
 cCutscene* FUN_0047f990(const char* p_name)
 {
 	for (int i = 0; i < g_unk0x572f80; i++) {
-		if (strcmp((const char*) g_unk0x572e1c[i]->m_unk0xac0.m_name, p_name) == 0) {
-			return g_unk0x572e1c[i];
+		if (strcmp((const char*) g_cutTable[i]->m_unk0xac0.m_name, p_name) == 0) {
+			return g_cutTable[i];
 		}
 	}
 
