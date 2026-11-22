@@ -1,4 +1,15 @@
 #include "battlemanager.h"
+#include "maths.h"
+
+// Derived constants of this unit (loaded from this unit's .rdata, not folded). They come before the
+// "noname" / 1 / 0.5 / 1 / 0.25 initialisers of gamestatics.h, which a header below pulls in.
+// GLOBAL: LEGORACERS2 0x52f428
+static const float g_bmEight = 0.8f;
+static float g_bmBlend = g_bmEight * 3.0f - g_bmEight;
+// GLOBAL: LEGORACERS2 0x52f42c
+static const float g_bmQuarter = 0.25f;
+// GLOBAL: LEGORACERS2 0x554250
+static float g_bmInvQuarter = 1.0f / g_bmQuarter;
 
 #include "aiinput.h"
 #include "aisupervisor.h"
@@ -8,7 +19,6 @@
 #include "gamenet.h"
 #include "hud.h"
 #include "legocar.h"
-#include "maths.h"
 #include "pickupmanager.h"
 #include "soundmanager.h"
 #include "terrain.h"

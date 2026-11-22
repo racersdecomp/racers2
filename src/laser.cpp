@@ -25,15 +25,6 @@ struct sLaserQuadDefaults {
 	sLaserUVRect m_rect;
 };
 
-// GLOBAL: LEGORACERS2 0x5726e8
-sLaserQuadDefaults g_laserQuadDefaults = sLaserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
-
-// GLOBAL: LEGORACERS2 0x5726c8
-cLaserFactory g_laserFactory = cLaserFactory("cLaser");
-
-// GLOBAL: LEGORACERS2 0x5478ec
-cObjectFactory* g_unk0x5478ec = &g_laserFactory;
-
 // FUNCTION: LEGORACERS2 0x478110
 cLaser::cLaser(sLaserDesc* p_desc)
 	: cObject(9, p_desc, 0),
@@ -210,6 +201,9 @@ void sLaserBolt::FUN_004787e0()
 	}
 }
 
+// GLOBAL: LEGORACERS2 0x5726e8
+sLaserQuadDefaults g_laserQuadDefaults = sLaserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
+
 // FUNCTION: LEGORACERS2 0x478890
 void sLaserBolt::FUN_00478890(const sVec3* p_ringA, const sVec3* p_ringB, const sLaserColor* p_color)
 {
@@ -310,3 +304,9 @@ cObject* cLaserFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	return new cLaser((sLaserDesc*) p_desc);
 }
+
+// GLOBAL: LEGORACERS2 0x5726c8
+cLaserFactory g_laserFactory = cLaserFactory("cLaser");
+
+// GLOBAL: LEGORACERS2 0x5478ec
+cObjectFactory* g_unk0x5478ec = &g_laserFactory;

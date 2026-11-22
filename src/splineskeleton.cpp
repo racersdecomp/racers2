@@ -6,12 +6,6 @@
 
 // Static initialisers: 0x4d6290/0x4d62a0 (2 pi, from maths.h), 0x4d69d0/0x4d69e0 (the factory).
 
-// GLOBAL: LEGORACERS2 0x67bb00
-cSplineSkeletonFactory g_splineSkeletonFactory = cSplineSkeletonFactory("cSplineSkeleton");
-
-// GLOBAL: LEGORACERS2 0x54aca4
-cObjectFactory* g_unk0x54aca4 = &g_splineSkeletonFactory;
-
 // FUNCTION: LEGORACERS2 0x4d62b0
 cSplineSkeleton::cSplineSkeleton(sSplineSkeletonDesc* p_desc)
 	: cObject(7, p_desc, 0), m_spline(0), m_target(0), m_unk0x94(0), m_unk0xa0(0), m_unk0xa4(0), m_unk0xa8(0),
@@ -197,6 +191,12 @@ int cSplineSkeleton::VTable0x18(float p_time)
 	SKEL_BODY(m_target)->SetRot(&rot);
 	return 1;
 }
+
+// GLOBAL: LEGORACERS2 0x67bb00
+cSplineSkeletonFactory g_splineSkeletonFactory = cSplineSkeletonFactory("cSplineSkeleton");
+
+// GLOBAL: LEGORACERS2 0x54aca4
+cObjectFactory* g_unk0x54aca4 = &g_splineSkeletonFactory;
 
 // FUNCTION: LEGORACERS2 0x4d6a00
 cObject* cSplineSkeletonFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

@@ -17,7 +17,6 @@
 #include "display.h"
 #include "gameflow.h"
 #include "gameprogress.h"
-#include "generalmobile.h"
 #include "inputtail.h"
 #include "joystick.h"
 #include "maths.h"
@@ -173,12 +172,6 @@ void cLR2App::VTable0x48()
 float cPickup::VTable0x54()
 {
 	return 0;
-}
-
-// autostub: ??1cUnk0x67a090@@QAE@XZ - not annotated (tools/stub_addresses.txt)
-// The 0x479030 copy (empty, shared): not annotated twice.
-cUnk0x67a090::~cUnk0x67a090()
-{
 }
 
 // autostub: ?FUN_00479030@sCineSlot@@QAEXXZ - not annotated (tools/stub_addresses.txt)
