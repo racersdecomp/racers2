@@ -264,9 +264,7 @@ int cWheel::VTable0x20()
 			t = (slip * 4.0f) * t;
 		}
 		t = t / slip;
-		sideForce.m_x = t * rel.m_x;
-		sideForce.m_y = rel.m_y * t;
-		sideForce.m_z = rel.m_z * t;
+		sideForce.FUN_inline_Set(t * rel.m_x, rel.m_y * t, rel.m_z * t);
 		torque = -(spinAxis.FUN_inline_Dot(sideForce) * m_unk0x21c);
 	}
 
