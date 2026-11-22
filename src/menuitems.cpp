@@ -328,7 +328,8 @@ void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, floa
 	m_step = p_step;
 	m_flags = p_flags;
 	*(sVec2*) &m_x = *p_pos;
-	m_y = g_volumeSizes[0].m_y * 0.5f + m_y;
+	float half = g_volumeSizes[0].m_y * 0.5f;
+	m_y = half + m_y;
 
 	sMenuTextDesc textDesc;
 	textDesc.m_color = 0xffffffff;

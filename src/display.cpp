@@ -1274,7 +1274,8 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			sSetModeSpriteDesc desc;
 			sModelMeshLayers state;
 			sSetModeTexEntry texture;
-			texture.m_texture = m_unk0x810;
+			int tex = m_unk0x810;
+			texture.m_texture = tex;
 			texture.m_uv[0] = sVec2(0.0f, 1.0f);
 			texture.m_uv[1] = sVec2(1.0f, 0.0f);
 			*(sSetModeTexEntry*) &desc.m_texture = texture;
@@ -1282,7 +1283,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			desc.m_rect[1] = sVec2(0.625f, 0.53f);
 			state.m_count = 1;
 			state.m_layers[0].m_unk0x00 = 0;
-			state.m_layers[0].m_unk0x04.m_unk0x00 = (short) m_unk0x810;
+			state.m_layers[0].m_unk0x04.m_unk0x00 = (short) tex;
 			state.m_layers[0].m_unk0x04.m_unk0x02 = 0;
 			state.m_layers[0].m_unk0x04.m_unk0x03 = 0;
 			state.m_mask = 1;
