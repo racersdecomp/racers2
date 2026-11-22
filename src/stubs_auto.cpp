@@ -88,7 +88,6 @@ cCollisionObject* g_unk0x6ff040;
 // GLOBAL: LEGORACERS2 0x6ff400
 wchar_t g_unk0x6ff400[0x80];
 
-
 // ---- Functions ----
 
 // autostub: ?FUN_004047a0@ciCollisionSystem@@QAEHPAUsUnk0x4f4eb0@@@Z
