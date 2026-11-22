@@ -104,14 +104,14 @@ float cWaveSawDown::VTable0x08(float p_offset)
 float cWaveNoisySine::VTable0x04(float p_time)
 {
 	float value = sin(FUN_inline_SetPhase(p_time) * g_twoPi) * m_amplitude + m_offset;
-	return (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * value;
+	return (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * value;
 }
 
 // FUNCTION: LEGORACERS2 0x47b1c0
 float cWaveNoisySine::VTable0x08(float p_offset)
 {
 	float value = sin((p_offset + m_current) * g_twoPi) * m_amplitude + m_offset;
-	return (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * value;
+	return (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * value;
 }
 
 // SYNTHETIC: LEGORACERS2 0x47aed0

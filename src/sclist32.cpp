@@ -132,8 +132,8 @@ int sIdPair::GetKey()
 scList32::scList32(int p_capacity, scInfoList* p_owner)
 {
 	m_capacity = p_capacity;
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	m_entries = (sScEntry*) mm->Alloc(m_capacity * sizeof(sScEntry), "New scList32.");
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	m_entries = (sScEntry*) mm->GetMemory(m_capacity * sizeof(sScEntry), "New scList32.");
 	m_head.m_next = 0xffff;
 	m_end = &m_entries[0xffff];
 	m_unique = 0;
@@ -200,7 +200,7 @@ void scList32::FUN_00507a80(scList32* p_other)
 			{
 				cCollisionObject* a = GetBody(pair.GetLo());
 				cCollisionObject* b = GetBody(pair.GetHi());
-				pCollisionManager->FUN_00508a10(a, b);
+				pCollisionManager->Intersect(a, b);
 			}
 		}
 
@@ -346,7 +346,7 @@ int cBroadPhase::FUN_00507e60(scPartitionerInfo* p_box, void* p_a, void* p_b, vo
 
 	if (count > 0) {
 		for (int i = 0; i < count; i++) {
-			if (buf[i]->m_unk0x08->FUN_004d81b0((const sVec3*) p_a, (const sVec3*) p_b, (sUnk0x4d81b0*) p_c)) {
+			if (buf[i]->m_unk0x08->RayIntersect((const sVec3*) p_a, (const sVec3*) p_b, (sUnk0x4d81b0*) p_c)) {
 				result = 1;
 			}
 		}

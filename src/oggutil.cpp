@@ -305,7 +305,7 @@ void FUN_005032f0(int p_code, const char* p_fmt, ...)
 	va_list args;
 	va_start(args, p_fmt);
 	vsprintf(buffer, p_fmt, args);
-	FUN_004ab3b0("%s:0x%08x:%s", buffer, p_code, FUN_00503180(p_code));
+	MyPrintf("%s:0x%08x:%s", buffer, p_code, FUN_00503180(p_code));
 }
 
 // FUNCTION: LEGORACERS2 0x503340

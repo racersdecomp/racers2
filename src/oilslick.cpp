@@ -50,7 +50,7 @@ int cWeaponOilslick::VTable0x50()
 void cWeaponOilslick::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		m_unk0x194 = g_renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\oilslick.tga", 0, -1, 1, 1);
+		m_unk0x194 = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\oilslick.tga", 0, -1, 1, 1);
 	}
 
 	cLegoWeapon::FUN_004a2f10();
@@ -82,7 +82,7 @@ void cWeaponOilslick::FUN_004a2f10()
 void cWeaponOilslick::FUN_004a2fe0()
 {
 	cLegoWeapon::FUN_004a2fe0();
-	g_renderer->FUN_004c0ee0(m_unk0x194, 1);
+	g_renderer->UnloadTexture(m_unk0x194, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x488b00
@@ -201,7 +201,7 @@ int cWeaponOilslick::FUN_00488d90()
 		return 0;
 	}
 
-	((cUnk0x4c4200*) gpRaceData->m_unk0x48)->FUN_004c4200(&from, &hit, &n);
+	((cUnk0x4c4200*) gpRaceData->m_unk0x48)->GetSupportPoint(&from, &hit, &n);
 
 	sVec3* pos = &m_unk0x208;
 	*pos = n;

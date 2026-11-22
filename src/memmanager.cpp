@@ -28,7 +28,7 @@ int cMemorySystem::g_unk0x578c9c;
 cMemorySystem* g_memManager;
 
 // FUNCTION: LEGORACERS2 0x4a3ed0
-cMemorySystem* cMemorySystem::GetInstance()
+cMemorySystem* cMemorySystem::GetMemorySys()
 {
 	if (!g_memManager) {
 		static cMemorySystem s_memManager;
@@ -44,7 +44,7 @@ cMemorySystem* cMemorySystem::GetInstance()
 void cMemorySystem::Enter()
 {
 	if (m_busy == 1) {
-		FUN_004ab2a0("Thread overlap, make this wait till its ok");
+		Fatal("Thread overlap, make this wait till its ok");
 	}
 
 	m_busy = 1;
@@ -54,7 +54,7 @@ void cMemorySystem::Enter()
 void cMemorySystem::Leave()
 {
 	if (m_busy == 0) {
-		FUN_004ab2a0("Exiting function without entering???");
+		Fatal("Exiting function without entering???");
 	}
 
 	m_busy = 0;
@@ -68,7 +68,7 @@ cMemorySystem::cMemorySystem()
 	m_useCrt = 0;
 	gpCurr = NULL;
 
-	unsigned int size = FUN_0049a760()->VTable0x4c();
+	unsigned int size = GetApp()->VTable0x4c();
 
 	m_heap = NULL;
 	sMemBlock* mem;
@@ -96,9 +96,9 @@ cMemorySystem::cMemorySystem()
 	block->m_prev = NULL;
 	m_freeUnits = block->m_size;
 
-	void* test = AllocBlock(size - 0x810, 1);
+	void* test = InternalMalloc(size - 0x810, 1);
 	if (test) {
-		FreeBlock(test);
+		InternalFree(test);
 		g_unk0x578c9c = 1;
 	}
 }
@@ -110,7 +110,7 @@ void cMemorySystem::FUN_004a4040()
 }
 
 // FUNCTION: LEGORACERS2 0x4a4050
-void* cMemorySystem::Alloc(size_t p_size, const char* p_tag)
+void* cMemorySystem::GetMemory(size_t p_size, const char* p_tag)
 {
 	if (m_useCrt) {
 		return malloc(p_size);
@@ -119,16 +119,16 @@ void* cMemorySystem::Alloc(size_t p_size, const char* p_tag)
 	Enter();
 
 	size_t size = (p_size + 15) & ~15;
-	void* ptr = AllocBlock(size, 1);
+	void* ptr = InternalMalloc(size, 1);
 
-	if (FUN_0049a760()->VTable0x14()) {
+	if (GetApp()->VTable0x14()) {
 		if (!ptr) {
-			FUN_004ab2a0("Out of memory");
+			Fatal("Out of memory");
 		}
 	}
 
 	if (!ptr) {
-		FUN_004ab3b0("Out of memory mallocing:%d bytes", size);
+		MyPrintf("Out of memory mallocing:%d bytes", size);
 	}
 
 	Leave();
@@ -136,7 +136,7 @@ void* cMemorySystem::Alloc(size_t p_size, const char* p_tag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a40d0
-void* cMemorySystem::FUN_004a40d0(size_t p_size, const char* p_tag)
+void* cMemorySystem::GetMemoryHigh(size_t p_size, const char* p_tag)
 {
 	if (m_useCrt) {
 		return malloc(p_size);
@@ -145,16 +145,16 @@ void* cMemorySystem::FUN_004a40d0(size_t p_size, const char* p_tag)
 	Enter();
 
 	size_t size = (p_size + 15) & ~15;
-	void* ptr = AllocBlock(size, 0);
+	void* ptr = InternalMalloc(size, 0);
 
-	if (FUN_0049a760()->VTable0x14()) {
+	if (GetApp()->VTable0x14()) {
 		if (!ptr) {
-			FUN_004ab2a0("Out of memory");
+			Fatal("Out of memory");
 		}
 	}
 
 	if (!ptr) {
-		FUN_004ab3b0("Out of memory mallocing:%d bytes", size);
+		MyPrintf("Out of memory mallocing:%d bytes", size);
 	}
 
 	Leave();
@@ -170,24 +170,24 @@ void cMemorySystem::Free(void* p_ptr)
 	}
 
 	Enter();
-	FreeBlock(p_ptr);
+	InternalFree(p_ptr);
 	Leave();
 }
 
 // FUNCTION: LEGORACERS2 0x4a4190
 void* operator new(size_t p_size)
 {
-	return cMemorySystem::GetInstance()->Alloc(p_size, "Memory for New");
+	return cMemorySystem::GetMemorySys()->GetMemory(p_size, "Memory for New");
 }
 
 // FUNCTION: LEGORACERS2 0x4a41b0
 void operator delete(void* p_ptr)
 {
-	cMemorySystem::GetInstance()->Free(p_ptr);
+	cMemorySystem::GetMemorySys()->Free(p_ptr);
 }
 
 // FUNCTION: LEGORACERS2 0x4a41d0
-void* cMemorySystem::AllocBlock(unsigned int p_size, int p_front)
+void* cMemorySystem::InternalMalloc(unsigned int p_size, int p_front)
 {
 	unsigned int units = ((p_size + 15) >> 4) + 1;
 	sMemBlock* block;
@@ -291,7 +291,7 @@ void* cMemorySystem::AllocBlock(unsigned int p_size, int p_front)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4350
-void cMemorySystem::FreeBlock(void* p_ptr)
+void cMemorySystem::InternalFree(void* p_ptr)
 {
 	sMemBlock* block = (sMemBlock*) p_ptr - 1;
 	sMemBlock* prev = gpHeaders;

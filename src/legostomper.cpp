@@ -211,16 +211,16 @@ void cLegoStomperMech::FUN_004a2f10()
 	if (created == 1) {
 		cRenderObject* inst = m_unk0x48;
 		cModel* model = inst->m_unk0x08;
-		inst->FUN_004aa260(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
-		model->m_shadow->FUN_004c75d0(model->m_bounds, 1.5f, 1.25f);
-		model->m_shadow->FUN_004c7700();
+		inst->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
+		model->m_shadow->SetDimensions(model->m_bounds, 1.5f, 1.25f);
+		model->m_shadow->SetNoOffset();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x493240
 void cLegoStomperMech::FUN_004a2fe0()
 {
-	m_unk0x48->FUN_004aa260(0, 0, 1);
+	m_unk0x48->SetShadowable(0, 0, 1);
 	cSkeleton::FUN_004a2fe0();
 }
 

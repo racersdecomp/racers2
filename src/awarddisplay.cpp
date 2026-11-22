@@ -42,7 +42,7 @@ void cAwardDisplay::FUN_004a2f10()
 
 	cGeneralStatic::FUN_004a2f10();
 
-	if (FUN_004392d0()) {
+	if (IsAwardOn()) {
 		m_unk0x1c0 = 1;
 		m_unk0x48->m_unk0x08 = (sUnk0x48Inner*) m_model2;
 	}
@@ -53,8 +53,8 @@ void cAwardDisplay::FUN_004a2fe0()
 {
 	m_unk0x48->m_unk0x08 = (sUnk0x48Inner*) m_model1;
 	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
-	ModelTracker.FUN_004a7a70(m_model2);
-	ModelTracker.FUN_004a7a70(m_model1);
+	ModelTracker.DeleteModel(m_model2);
+	ModelTracker.DeleteModel(m_model1);
 }
 
 // FUNCTION: LEGORACERS2 0x439290
@@ -62,7 +62,7 @@ int cAwardDisplay::VTable0x18(float p_time)
 {
 	int result = 0;
 
-	if (m_unk0x1c0 == 0 && FUN_004392d0()) {
+	if (m_unk0x1c0 == 0 && IsAwardOn()) {
 		result = 1;
 		m_unk0x1c0 = result;
 		m_unk0x48->m_unk0x08 = (sUnk0x48Inner*) m_model2;
@@ -72,7 +72,7 @@ int cAwardDisplay::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4392d0
-int cAwardDisplay::FUN_004392d0()
+int cAwardDisplay::IsAwardOn()
 {
 	cGoldenBrickAwards first = g_unk0x554484->m_unlocks;
 
@@ -81,7 +81,7 @@ int cAwardDisplay::FUN_004392d0()
 	case 1:
 	case 2:
 	case 3:
-		return first.FUN_00410d70(gpRaceData->m_unk0x0c, m_type + 1);
+		return first.HasGoldenBrickRace(gpRaceData->m_unk0x0c, m_type + 1);
 	case 4:
 	case 5:
 	case 6:

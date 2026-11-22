@@ -58,7 +58,7 @@ int cCinematicGameInterfaceLR2::VTable0x10(int p_slot)
 // FUNCTION: LEGORACERS2 0x45c380
 int cCinematicGameInterfaceLR2::VTable0x14(int p_slot, int p_count, void* p_entries)
 {
-	float extra = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * 3.0f;
+	float extra = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 3.0f;
 	sCineEntry* entry = (sCineEntry*) p_entries;
 	for (int i = 0; i < gpRaceData->m_count; i++) {
 		cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];

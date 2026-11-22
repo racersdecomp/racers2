@@ -141,14 +141,14 @@ int cScriptTrigger::VTable0x18(float p_dt)
 		case 0:
 			m_unk0x17c = 0;
 			target = (cObject*) m_cutscene1->FUN_004801e0();
-			if (inside != 0 && target->FUN_004aa540() != 0) {
+			if (inside != 0 && target->IsVisible() != 0) {
 				unsigned char* bytes = (unsigned char*) &p_dt;
 				*(unsigned short*) (bytes + 2) = 0;
 				bytes[0] = 0;
 				bytes[1] = 0;
-				((cUnk0x54a330Ext*) gpControlInterface)->FUN_004b8250(player, &p_dt, 0, 1);
+				((cUnk0x54a330Ext*) gpControlInterface)->ReadController(player, &p_dt, 0, 1);
 				if (bytes[1] & 0x20) {
-					FUN_0047ec70();
+					Activate();
 					result = 1;
 					return 1;
 				}
@@ -158,7 +158,7 @@ int cScriptTrigger::VTable0x18(float p_dt)
 
 			break;
 		case 1:
-			if (m_active->FUN_004801c0() == 0) {
+			if (m_active->IsRunning() == 0) {
 				m_state = 2;
 				m_timer = 0;
 				result = 1;
@@ -181,27 +181,27 @@ int cScriptTrigger::VTable0x18(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x47ec70
-void cScriptTrigger::FUN_0047ec70()
+void cScriptTrigger::Activate()
 {
 	cStoryManager* checker = g_unk0x554484;
 	int arg = m_cutscene1->m_unk0xad8;
 	void* player = FUN_0047e360()->m_unk0x5c;
 	if (arg != 0) {
 		if (checker->FUN_004119b0(arg) != 0) {
-			m_cutscene1->FUN_0047fa00((cCutsceneTarget*) player, 1);
+			m_cutscene1->Activate((cCutsceneTarget*) player, 1);
 			m_state = 1;
 			m_active = m_cutscene1;
 			return;
 		}
 
 		if (m_cutscene2 != 0) {
-			m_cutscene2->FUN_0047fa00((cCutsceneTarget*) player, 1);
+			m_cutscene2->Activate((cCutsceneTarget*) player, 1);
 			m_state = 1;
 			m_active = m_cutscene2;
 			return;
 		}
 	} else {
-		m_cutscene1->FUN_0047fa00((cCutsceneTarget*) player, 1);
+		m_cutscene1->Activate((cCutsceneTarget*) player, 1);
 		m_state = 1;
 		m_active = m_cutscene1;
 	}

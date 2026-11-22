@@ -98,9 +98,9 @@ struct sCarWheelDesc {
 cObject* cCarFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	sCarDesc* desc = (sCarDesc*) p_desc;
-	FUN_0049a760()->VTable0x14();
+	GetApp()->VTable0x14();
 	cCar* car = new cCar(desc);
-	if (FUN_0049a760()->VTable0x14()) {
+	if (GetApp()->VTable0x14()) {
 		return car;
 	}
 
@@ -142,7 +142,7 @@ cObject* cCarFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 		}
 
 		cWheel* wheel = new cWheel((sWheelDesc*) &d);
-		wheel->FUN_004a3040(car, 0);
+		wheel->LinkToParent(car, 0);
 	}
 	return car;
 }
@@ -212,7 +212,7 @@ int cCar::VTable0x18(float p_time)
 
 	sControllerState state;
 	if (!(m_unk0x1ac & 1)) {
-		gpControlInterface->FUN_004b8250(this, &state, 0, 0);
+		gpControlInterface->ReadController(this, &state, 0, 0);
 	}
 
 	unsigned char buttons = state.m_buttonsLo;
@@ -285,7 +285,7 @@ static inline float FUN_inline_AbsBits(float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4c7fd0
-float cCar::FUN_004c7fd0(float p_a, float p_b)
+float cCar::GetEngineTorque(float p_a, float p_b)
 {
 	p_b = FUN_inline_AbsBits(p_b);
 	if (p_b < 12.0f) {
@@ -308,12 +308,12 @@ float cCar::FUN_004c8020(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4c8030
-int cCar::FUN_004c8030()
+int cCar::DetachWheels()
 {
 	sControllerState state;
 
 	state.Clear();
-	gpControlInterface->FUN_004b8250(this, &state, 0, 0);
+	gpControlInterface->ReadController(this, &state, 0, 0);
 	if (state.m_buttonsLo & 8) {
 		FUN_004af2f0(1)->VTable0x44(this, &sName24("Bill"))->VTable0x38();
 		FUN_004af2f0(1)->VTable0x44(this, &sName24("Frank"))->VTable0x38();

@@ -63,7 +63,7 @@ void cSunFlare::FUN_004a2f10()
 	sOverlaySpriteDesc desc;
 	int i;
 
-	cObjectList* list = cObjectList::FUN_004a2dd0();
+	cObjectList* list = cObjectList::GetpObjList();
 
 	static sSunFlareInitColor colors[21] = {
 		sSunFlareInitColor(0xffffff80), sSunFlareInitColor(0xffd08040), sSunFlareInitColor(0xffa08040),
@@ -77,10 +77,10 @@ void cSunFlare::FUN_004a2f10()
 
 	cObject::FUN_004a2f10();
 
-	m_texture[0] = g_renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
-	m_texture[1] = g_renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\flares\\sml_flare.tga", 0, -1, 1, 1);
-	m_texture[2] = g_renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\flares\\sml_flare2.tga", 0, -1, 1, 1);
-	m_texture[3] = g_renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\flares\\sml_flare3.tga", 0, -1, 1, 1);
+	m_texture[0] = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
+	m_texture[1] = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare.tga", 0, -1, 1, 1);
+	m_texture[2] = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare2.tga", 0, -1, 1, 1);
+	m_texture[3] = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare3.tga", 0, -1, 1, 1);
 
 	for (i = 0; i < 21; i++) {
 		*(sVec2*) m_size[i] = sVec2(c_sunFlareSize[i], c_sunFlareSize[i]);
@@ -95,8 +95,8 @@ void cSunFlare::FUN_004a2f10()
 		desc.m_mat.m_texture = m_texture[c_sunFlareTexture[i]];
 		desc.m_uv[0] = sVec2(0.0f, 0.0f);
 		desc.m_uv[1] = sVec2(1.0f, 1.0f);
-		m_sprite[i] = g_overlayManager.FUN_004b33b0(&desc);
-		m_sprite[i]->FUN_004b2e20(0);
+		m_sprite[i] = g_overlayManager.GetOverlay(&desc);
+		m_sprite[i]->SetVisibility(0);
 	}
 
 	desc.m_rect[0] = sVec2(0.0f, 0.0f);
@@ -108,13 +108,13 @@ void cSunFlare::FUN_004a2f10()
 	desc.m_mat.m_texture = -1;
 	desc.m_uv[0] = sVec2(0.0f, 0.0f);
 	desc.m_uv[1] = sVec2(1.0f, 1.0f);
-	m_sprite[i] = g_overlayManager.FUN_004b33b0(&desc);
-	m_sprite[i]->FUN_004b2e20(0);
+	m_sprite[i] = g_overlayManager.GetOverlay(&desc);
+	m_sprite[i]->SetVisibility(0);
 
 	m_maxFade = 1.0f;
 	m_fade = 0.0f;
 	m_visible = 0;
-	m_time = list->FUN_004ab1c0();
+	m_time = list->GetNumWorldCameras();
 }
 
 // FUNCTION: LEGORACERS2 0x46f090
@@ -209,7 +209,7 @@ void cSunFlare::FUN_004aa790()
 		sVec2 pos[21];
 
 		for (i = 0; i < 22; i++) {
-			m_sprite[i]->FUN_004b2e20(0);
+			m_sprite[i]->SetVisibility(0);
 		}
 
 		((cV4Renderer*) gpRenderer)->VTable0x34();
@@ -256,10 +256,10 @@ void cSunFlare::FUN_004aa790()
 						sVec2 size((m_size[i][0] + m_size[i][0]) * aspect, m_size[i][1] + m_size[i][1]);
 						sSunFlareColor c = scale;
 						c.FUN_inline_Modulate(*(sSunFlareColor*) &m_color[i]);
-						m_sprite[i]->FUN_004b2e40(&pos[i]);
-						m_sprite[i]->FUN_004b2f30(&size);
-						m_sprite[i]->FUN_004b3040((const unsigned int*) &c);
-						m_sprite[i]->FUN_004b2e20(1);
+						m_sprite[i]->SetPosition(&pos[i]);
+						m_sprite[i]->SetSize(&size);
+						m_sprite[i]->SetColour((const unsigned int*) &c);
+						m_sprite[i]->SetVisibility(1);
 						scale = scale2;
 					}
 
@@ -267,8 +267,8 @@ void cSunFlare::FUN_004aa790()
 						unsigned int a = FUN_inline_FloatToInt(((edge - 0.75f) * 4.0f) * 255.0f) & 0xff;
 						sSunFlareColor c;
 						c.FUN_inline_SetScaled(*(sSunFlareColor*) &m_color[0], a);
-						m_sprite[21]->FUN_004b3040((const unsigned int*) &c);
-						m_sprite[21]->FUN_004b2e20(1);
+						m_sprite[21]->SetColour((const unsigned int*) &c);
+						m_sprite[21]->SetVisibility(1);
 					}
 				}
 			}
@@ -282,10 +282,10 @@ void cSunFlare::FUN_004a2fe0()
 	int i;
 
 	for (i = 0; i < 22; i++) {
-		m_sprite[i]->FUN_004b2e00();
+		m_sprite[i]->Free();
 	}
 	for (i = 3; i >= 0; i--) {
-		g_renderer->FUN_004c0ee0(m_texture[i], 1);
+		g_renderer->UnloadTexture(m_texture[i], 1);
 	}
 	cObject::FUN_004a2fe0();
 }

@@ -1,7 +1,7 @@
 #include "random.h"
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x4b9920/0x4b9930, g_twoPi at 0x679e44) and
-// the empty atexit destructor of FUN_004b99b0's static (0x4b9a10).
+// the empty atexit destructor of GetRandomWrapper's static (0x4b9a10).
 
 // GLOBAL: LEGORACERS2 0x679e94
 cRandom* g_unk0x679e94;
@@ -27,7 +27,7 @@ cRandomInt::cRandomInt()
 }
 
 // FUNCTION: LEGORACERS2 0x4b99b0
-cRandom* FUN_004b99b0()
+cRandom* GetRandomWrapper()
 {
 	if (!g_unk0x679e94) {
 		// The name sets the .bss order (D9): the original has the guard $S4 before the object;

@@ -41,11 +41,11 @@ struct sHudPos {
 // SIZE 0x36c
 class cHUDPositions {
 public:
-	void FUN_0042d9c0();
-	void FUN_0042da00(sFileName* p_name);
-	void FUN_0042db40(sFileName* p_name);
+	void InitialiseHUDPositions();
+	void GetHUDPosFileName(sFileName* p_name);
+	void ReadHUDPositionsFromFile(sFileName* p_name);
 	float FUN_0042dcb0(const char* p_str); // parse a decimal number (does not use this)
-	sVec2* FUN_0042dd40(int p_index);
+	sVec2* GetHUDPosition(int p_index);
 
 	sHudPos m_pos[0x49]; // 0x000
 	int m_flag[0x49];    // 0x248 set when the line has a "POS" token
@@ -91,7 +91,7 @@ typedef sRacerProgress sHudRacer;
 
 class cHudCar;
 
-// Per-car record of the pickup manager (cWeaponsManager::FUN_00490130 returns a cPickupItem): a view
+// Per-car record of the pickup manager (cWeaponsManager::DoesRacerHaveAWeapon returns a cPickupItem): a view
 // with the virtual at +0x64 that returns the car and the field at +0x188.
 class sHudPlayer : public cObject {
 public:
@@ -231,28 +231,28 @@ public:
 	void FUN_004a2fe0();          // 0x42f3f0: shut down
 	virtual int VTable0x50() { return sizeof(*this); } // 0x4472f0 (shared with another class of size 0x208)
 
-	void FUN_0042f490(cHudCar* p_car); // 0x42f490: attach to a car
+	void StartHUD(cHudCar* p_car); // 0x42f490: attach to a car
 	void FUN_0042f600();               // 0x42f600
 	void FUN_004302c0(int p_value);    // 0x4302c0
-	void FUN_00430090();               // 0x430090: show the lap / position text of all three players
-	int FUN_004309c0();                // 0x4309c0
-	void FUN_0042d6e0();               // 0x42d6e0, not in this unit
-	void FUN_00430ad0();               // 0x430ad0
-	void FUN_00430b80();               // 0x430b80
-	void FUN_00430bf0(float p_time);   // 0x430bf0
-	void FUN_00430d20();               // 0x430d20
-	void FUN_004307a0();               // 0x4307a0: name and time of every finisher
-	void FUN_00430ee0();               // 0x430ee0
-	void FUN_00430f60();               // 0x430f60
-	void FUN_004310a0(float p_time);   // 0x4310a0 (3660 bytes): move the arrow
-	void FUN_00431f10(float p_time);   // 0x431f10 (723 bytes)
-	void FUN_00432310(float p_time);   // 0x432310 (1435 bytes)
-	void FUN_0042f620();               // 0x42f620 (2662 bytes)
-	void FUN_004328d0();               // 0x4328d0 (517 bytes)
-	void FUN_00432ae0();               // 0x432ae0 (327 bytes)
-	int FUN_00432c30(cObject* p_object, sVec2* p_screen, float* p_distance); // 0x432c30 (345 bytes): project an object to the screen
-	void FUN_004321f0();               // 0x4321f0
-	void FUN_00432d90();               // 0x432d90
+	void SetUpCarUpgrades();               // 0x430090: show the lap / position text of all three players
+	int UpdateLap();                // 0x4309c0
+	void UpdateMap();               // 0x42d6e0, not in this unit
+	void UpdateRaceTimes();               // 0x430ad0
+	void UpdateBonusTimer();               // 0x430b80
+	void UpdateRecordLapDisplay(float p_time);   // 0x430bf0
+	void SetRecordText();               // 0x430d20
+	void UpdateNetworkRaceResultsText();               // 0x4307a0: name and time of every finisher
+	void UpdateRacePosition();               // 0x430ee0
+	void UpdateSpeedo();               // 0x430f60
+	void UpdateCPArrow(float p_time);   // 0x4310a0 (3660 bytes): move the arrow
+	void UpdateRageGauge(float p_time);   // 0x431f10 (723 bytes)
+	void UpdateWeaponIcon(float p_time);   // 0x432310 (1435 bytes)
+	void SetUpHUD();               // 0x42f620 (2662 bytes)
+	void UpdateStealWeaponIcons();               // 0x4328d0 (517 bytes)
+	void UpdateTarget();               // 0x432ae0 (327 bytes)
+	int CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_distance); // 0x432c30 (345 bytes): project an object to the screen
+	void UpdateGoldenBrick();               // 0x4321f0
+	void ClearHUD();               // 0x432d90
 	float FUN_00432260(cHudCar* p_car);  // 0x432260
 	float FUN_004322a0(cHudCar* p_car);  // 0x4322a0
 	int FUN_00432e00(int p_a);         // 0x432e00
@@ -329,10 +329,10 @@ public:
 	// FUNCTION: LEGORACERS2 0x432e80
 	virtual int VTable0x50() { return sizeof(*this); }
 
-	void FUN_0042d270();               // 0x42d270, not in this unit
+	void CalcMapParameters();               // 0x42d270, not in this unit
 	void FUN_0042d5f0(const sVec3* p_pos, sVec2* p_out); // 0x42d5f0 (mapmarker.cpp)
-	void FUN_00433050(cHudCar* p_car); // 0x433050: attach the first HUD of type 7 to a car
-	void FUN_00433090();               // 0x433090
+	void GetHUDForRacer(cHudCar* p_car); // 0x433050: attach the first HUD of type 7 to a car
+	void ClearAllHUDs();               // 0x433090
 	void FUN_004330c0(cObject* p_car, int p_flag); // 0x4330c0
 	void FUN_00433130();               // 0x433130
 

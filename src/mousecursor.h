@@ -61,24 +61,24 @@ public:
 	// The object is hudgraphics.h's cOverlayTextureManager (w/u15; its functions are real there). This view
 	// keeps the names the UI code uses and forwards to it.
 	cOverlayTextureManager* FUN_inline_Gfx() { return (cOverlayTextureManager*) this; }
-	void FUN_00436e10() { FUN_inline_Gfx()->FUN_00436e10(); } // acquire
-	void FUN_00436f20() { FUN_inline_Gfx()->FUN_00436f20(); } // release
-	void FUN_00434bc0() { FUN_inline_Gfx()->FUN_00434bc0(); }
+	void LoadSecondaryBackGroundTextures() { FUN_inline_Gfx()->LoadSecondaryBackGroundTextures(); } // acquire
+	void RemoveSecondaryBackGroundTextures() { FUN_inline_Gfx()->RemoveSecondaryBackGroundTextures(); } // release
+	void LoadTextBoxTextures() { FUN_inline_Gfx()->LoadTextBoxTextures(); }
 	void FUN_00434e30() { FUN_inline_Gfx()->FUN_00434e30(); }
 	void FUN_00435b40(void* p_flags) { FUN_inline_Gfx()->FUN_00435b40((int*) p_flags); }
-	void FUN_00435bc0(void* p_flags) { FUN_inline_Gfx()->FUN_00435bc0((int*) p_flags); }
-	void FUN_00437380() { FUN_inline_Gfx()->FUN_00437380(); } // (w/g38)
+	void RemovePlayerFaceTextures(void* p_flags) { FUN_inline_Gfx()->RemovePlayerFaceTextures((int*) p_flags); }
+	void LoadMouseCursorTextures() { FUN_inline_Gfx()->LoadMouseCursorTextures(); } // (w/g38)
 	void FUN_00437400() { FUN_inline_Gfx()->FUN_00437400(); }
-	void FUN_00437430(int p_a) { FUN_inline_Gfx()->FUN_00437430(p_a); }
+	void LoadLoadingScreenTextures(int p_a) { FUN_inline_Gfx()->LoadLoadingScreenTextures(p_a); }
 	void FUN_00437770(int p_a) { FUN_inline_Gfx()->FUN_00437770(p_a); }
-	void FUN_00434ed0(int p_speaker) { FUN_inline_Gfx()->FUN_00434ed0(p_speaker); }
+	void LoadCharacterFaceTextures(int p_speaker) { FUN_inline_Gfx()->LoadCharacterFaceTextures(p_speaker); }
 	void FUN_00435870(int p_speaker) { FUN_inline_Gfx()->FUN_00435870(p_speaker); }
 	void FUN_00434b20(void* p_owner) { FUN_inline_Gfx()->FUN_00434b20(p_owner); } // (hud.cpp)
-	void FUN_004342a0(void* p_owner) { FUN_inline_Gfx()->FUN_004342a0(p_owner); } // (hud.cpp)
-	void FUN_00435c40(int p_flag) { FUN_inline_Gfx()->FUN_00435c40(p_flag); } // (frontend.cpp)
+	void LoadHUDTextures(void* p_owner) { FUN_inline_Gfx()->LoadHUDTextures(p_owner); } // (hud.cpp)
+	void LoadMenuTextures(int p_flag) { FUN_inline_Gfx()->LoadMenuTextures(p_flag); } // (frontend.cpp)
 	void FUN_00436070(int p_flag) { FUN_inline_Gfx()->FUN_00436070(p_flag); } // (frontend.cpp)
-	void FUN_004360d0(int p_a) { FUN_inline_Gfx()->FUN_004360d0(p_a); } // (tipbox.cpp)
-	void FUN_00436af0(int p_a) { FUN_inline_Gfx()->FUN_00436af0(p_a); }
+	void LoadMenuBoxTextures(int p_a) { FUN_inline_Gfx()->LoadMenuBoxTextures(p_a); } // (tipbox.cpp)
+	void RemoveMenuBoxTextures(int p_a) { FUN_inline_Gfx()->RemoveMenuBoxTextures(p_a); }
 
 	sSpriteTexEntry* FUN_inline_Entry(int p_index) { return &m_entries[p_index]; }
 
@@ -93,14 +93,14 @@ public:
 class cMouseControl {
 public:
 	cMouseControl() : m_enabled(0), m_sprite(0), m_buttons(0), m_pressed(0) {}
-	void FUN_00423ec0();                       // create the sprite
+	void Begin();                       // create the sprite
 	void FUN_00423fd0();                       // free it
-	void FUN_00423ff0(const sRawInput* p_input);
+	void Update(const sRawInput* p_input);
 	void FUN_004240e0(const sVec2* p_pos);
-	void FUN_00424130(sVec2* p_pos);           // position of the hot spot
-	void FUN_00424160(int p_pressed);          // select the texture
-	int FUN_004241a0(cTextString* p_text);    // is the pointer over the text
-	int FUN_00424220(cOverlay* p_sprite);
+	void GetCursorPosition(sVec2* p_pos);           // position of the hot spot
+	void SetCursorActive(int p_pressed);          // select the texture
+	int IsCursorWithinStringBounds(cTextString* p_text);    // is the pointer over the text
+	int IsCursorWithinOverlayBounds(cOverlay* p_sprite);
 
 	int m_enabled;               // 0x00
 	cOverlay* m_sprite;    // 0x04

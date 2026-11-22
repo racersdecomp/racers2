@@ -46,10 +46,10 @@ public:
 	virtual int VTable0x50();
 	virtual void VTable0x54(float p_value);
 
-	float FUN_004c7fd0(float p_a, float p_b);
+	float GetEngineTorque(float p_a, float p_b);
 	float FUN_004c8010(float p_a);
 	float FUN_004c8020(float p_a);
-	int FUN_004c8030();
+	int DetachWheels();
 
 	float m_unk0x18c;       // 0x18c
 	float m_unk0x190;       // 0x190

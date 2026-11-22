@@ -30,7 +30,7 @@ static int g_waterOctaves[4] = {65536, 32768, 16384, 50000};
 static inline float FUN_inline_SinTable(int p_index)
 {
 	if (g_sineTableReady == 0) {
-		FUN_004a5e10(g_sineTable, 0x100);
+		InitSineTable(g_sineTable, 0x100);
 		g_sineTableReady = 1;
 	}
 
@@ -152,11 +152,11 @@ void cWaterCourse::FUN_004a2f10()
 	m_segments = new sWaterSegment[count];
 	m_material = ((cRenderer*) gpRenderer)->FUN_004c0770(&m_desc.m_material, 1);
 	if (m_desc.m_texture0.m_name[0]) {
-		m_texture0 = g_renderer->FUN_004c0b70(m_desc.m_texture0.m_name, 0, -1, 1, 1);
+		m_texture0 = g_renderer->LoadTexture(m_desc.m_texture0.m_name, 0, -1, 1, 1);
 	}
 
 	if (m_desc.m_texture1.m_name[0]) {
-		m_texture1 = g_renderer->FUN_004c0b70(m_desc.m_texture1.m_name, 4, -1, 1, 1);
+		m_texture1 = g_renderer->LoadTexture(m_desc.m_texture1.m_name, 4, -1, 1, 1);
 	}
 
 	// The curve itself: one vertex per control point, drawn in the development build.
@@ -189,7 +189,7 @@ void cWaterCourse::FUN_004a2f10()
 	}
 
 	if (pathIndices->VTable0x04(0, 0, 1) == 1) {
-		short* temp = (short*) cMemorySystem::GetInstance()->FUN_004a40d0(numIndices * 2, "Temp indices");
+		short* temp = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(numIndices * 2, "Temp indices");
 		short* p = temp;
 		for (int i = 0; i < segCount; i++) {
 			*p++ = (short) i;
@@ -199,7 +199,7 @@ void cWaterCourse::FUN_004a2f10()
 
 		FUN_inline_Memcpy(pathIndices->m_unk0x14, temp, numIndices * 2);
 		pathIndices->m_unk0x14 = (short*) ((char*) pathIndices->m_unk0x14 + numIndices * 2);
-		cMemorySystem::GetInstance()->Free(temp);
+		cMemorySystem::GetMemorySys()->Free(temp);
 		pathIndices->VTable0x08(1, 1);
 	}
 
@@ -236,8 +236,8 @@ void cWaterCourse::FUN_004a2f10()
 	float prevT = 0.0f;
 	for (i = 0; i < m_desc.m_numPoints; i++) {
 		sWaterSegment* seg = &m_segments[i];
-		cMemorySystem* mm = cMemorySystem::GetInstance();
-		FUN_inline_SetHeights(seg, (float*) mm->Alloc(m_grid * 4, "Water course grid heights"));
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
+		FUN_inline_SetHeights(seg, (float*) mm->GetMemory(m_grid * 4, "Water course grid heights"));
 		cWaterVertexBuffer* vb = g_waterRenderer->VTable0x44(0xb, vertexCount, 2, 1);
 		FUN_inline_SetVertices(seg, vb);
 		FUN_inline_SetOrigin(seg, uv);
@@ -249,7 +249,7 @@ void cWaterCourse::FUN_004a2f10()
 			vb->VTable0x4c(0);
 			for (int row = 0; row < m_grid; row++) {
 				sVec3 edges[2];
-				FUN_00501580(t, edges);
+				GetCurveNormal(t, edges);
 				sVec3 delta = edges[1];
 				delta -= edges[0];
 				delta *= 1.0f / (float) (m_grid - 1);
@@ -271,8 +271,8 @@ void cWaterCourse::FUN_004a2f10()
 
 		uv += FUN_inline_GetExtent(seg);
 		FUN_inline_SetGrid(seg, m_grid);
-		seg->FUN_00501880(&m_desc.m_origin);
-		seg->FUN_00500f30(1, i, 0, m_desc.m_rippleBuild * 0.05f);
+		seg->CentreGeometry(&m_desc.m_origin);
+		seg->UpdateUVCoords(1, i, 0, m_desc.m_rippleBuild * 0.05f);
 	}
 
 	m_gridMesh->FUN_inline_SetVertices((cVertexBufferView*) m_segments[0].m_vertices);
@@ -301,7 +301,7 @@ void cWaterCourse::FUN_004a2fe0()
 			}
 
 			if (m_segments[i].m_heights) {
-				cMemorySystem* mm = cMemorySystem::GetInstance();
+				cMemorySystem* mm = cMemorySystem::GetMemorySys();
 				mm->Free(m_segments[i].m_heights);
 				m_segments[i].m_heights = 0;
 			}
@@ -322,9 +322,9 @@ void cWaterCourse::FUN_004a2fe0()
 		m_pathMesh = 0;
 	}
 
-	g_renderer->FUN_004c0ee0(m_texture1, 1);
-	g_renderer->FUN_004c0ee0(m_texture0, 1);
-	g_renderer->FUN_004c1050(m_material);
+	g_renderer->UnloadTexture(m_texture1, 1);
+	g_renderer->UnloadTexture(m_texture0, 1);
+	g_renderer->UnloadMaterial(m_material);
 	if (m_segments) {
 		delete m_segments;
 		m_segments = 0;
@@ -364,7 +364,7 @@ int cWaterCourse::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x500f30
-void sWaterSegment::FUN_00500f30(int p_mode, int p_index, int p_frame, float p_amplitude)
+void sWaterSegment::UpdateUVCoords(int p_mode, int p_index, int p_frame, float p_amplitude)
 {
 	if (p_mode == 1) {
 		// Texture coordinates of both layers, with a ripple in u.
@@ -454,7 +454,7 @@ struct sQuatV : public sQuat {
 
 inline int FUN_inline_SphereVisible(const sVec3* p_centre, float p_radius)
 {
-	return gpCurrentCamera->m_unk0x270[0].FUN_004aa730(p_centre, p_radius);
+	return gpCurrentCamera->m_unk0x270[0].IsSphereInside(p_centre, p_radius);
 }
 
 // FUNCTION: LEGORACERS2 0x501270
@@ -466,7 +466,7 @@ void cWaterCourse::VTable0x34(int p_unused)
 	sWaterSegment* seg;
 	if (map && m_segments[0].m_cell == -1) {
 		for (i = 0, seg = m_segments; i < m_desc.m_numPoints; i++, seg++) {
-			((cUnk0x4d40a0*) map)->FUN_004d40a0(&seg->m_centre, seg->m_radius, (unsigned char*) &seg->m_cell);
+			((cUnk0x4d40a0*) map)->GetOcclusionLink(&seg->m_centre, seg->m_radius, (unsigned char*) &seg->m_cell);
 		}
 	}
 
@@ -485,7 +485,7 @@ void cWaterCourse::VTable0x34(int p_unused)
 		}
 
 		{
-			seg->FUN_00500f30(0, i, m_frame, amplitude);
+			seg->UpdateUVCoords(0, i, m_frame, amplitude);
 			m_gridMesh->m_unk0x0c = (cVertexBufferView*) seg->m_vertices;
 			sVec3 zero;
 			zero.m_z = 0.0f;
@@ -498,7 +498,7 @@ void cWaterCourse::VTable0x34(int p_unused)
 	}
 
 	m_gridMesh->m_unk0x0c = 0;
-	if (FUN_0049a760()->VTable0x14()) {
+	if (GetApp()->VTable0x14()) {
 		sVec3 zero;
 		zero.m_z = 0.0f;
 		zero.m_y = 0.0f;
@@ -547,7 +547,7 @@ inline sVec3C FUN_inline_WaterSub(const sVec3& p_a, const sVec3& p_b)
 
 // Left and right edge of the ribbon at p_t: p_edges[0] and p_edges[1].
 // FUNCTION: LEGORACERS2 0x501580
-void cWaterCourse::FUN_00501580(float p_t, sVec3* p_edges)
+void cWaterCourse::GetCurveNormal(float p_t, sVec3* p_edges)
 {
 	sVec3 pts[3]; // the curve at p_t, one step back / forward (one 36-byte object at the top of the frame)
 	sVec3 dir;
@@ -606,7 +606,7 @@ inline float FUN_inline_WaterLen3(float p_x, double p_y, double p_z)
 
 // Centres the grid's vertices on their bounding box, keeps the heights and the bounding sphere.
 // FUNCTION: LEGORACERS2 0x501880
-void sWaterSegment::FUN_00501880(const sVec3* p_offset)
+void sWaterSegment::CentreGeometry(const sVec3* p_offset)
 {
 	sVec3 min;
 	sVec3 max;

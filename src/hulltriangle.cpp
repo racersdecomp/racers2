@@ -475,7 +475,7 @@ void sHullHits::FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b)
 // A ray against the triangle: hits when the ray starts in front of the plane, points into it, the
 // hit is nearer than the t in p_c's depth field and lies inside the three edges. Fills the record p_c.
 // FUNCTION: LEGORACERS2 0x50bfd0
-int scTriangle::FUN_0050bfd0(const sVec3& p_origin, const sVec3& p_dir, sContact& p_out)
+int scTriangle::RayIntersect(const sVec3& p_origin, const sVec3& p_dir, sContact& p_out)
 {
 	float dist = m_d - p_origin.FUN_inline_Dot(m_normal);
 	if (dist <= 0.0000001f) {
@@ -578,7 +578,7 @@ int sHullHits::FUN_0050ca30(sHullVertex* p_v)
 
 // The triangle slot whose normal is almost p_normal.
 // FUNCTION: LEGORACERS2 0x50ca70
-int sHullHits::FUN_0050ca70(sVec3* p_normal)
+int sHullHits::FindCoplanarPlane(sVec3* p_normal)
 {
 	scTriangle** t = m_tris;
 	int cnt = m_numA;
@@ -842,7 +842,7 @@ static inline float FUN_inline_DotXZY(const sVec3& p_a, const sVec3& p_b)
 // The least penetration axis of the box and the triangle: returns the axis (pointing from the box
 // into the triangle), its depth and which of the 13 candidates it is (0 face, 1-3 box axes, 4-12 edges).
 // FUNCTION: LEGORACERS2 0x50cba0
-int scTriangle::FUN_0050cba0(scOBox* p_box, float* p_axis, float* p_depth, int* p_index)
+int scTriangle::FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth, int* p_index)
 {
 	float x;
 	sSatAxis axes[13];
@@ -1025,7 +1025,7 @@ int scTriangle::FUN_0050c410(void* p_a, int p_arg)
 	float depth;
 	int kind;
 
-	if (!FUN_0050cba0(box, (float*) &axis, &depth, &kind)) {
+	if (!FastMinAxisOverlap(box, (float*) &axis, &depth, &kind)) {
 		return 0;
 	}
 
@@ -1033,7 +1033,7 @@ int scTriangle::FUN_0050c410(void* p_a, int p_arg)
 	case 0: {
 		if (hits->m_numA < 0x10) {
 			hits->FUN_0050cad0(this);
-			if (hits->FUN_0050ca70(&m_normal) < 0) {
+			if (hits->FindCoplanarPlane(&m_normal) < 0) {
 				sContact* rec = FUN_inline_AddTri(hits, this);
 				if (rec != 0) {
 					box->FUN_005054d0((float*) &axis, (float*) rec);
@@ -1061,7 +1061,7 @@ int scTriangle::FUN_0050c410(void* p_a, int p_arg)
 			rec->m_unk0x0c = axis;
 			FUN_inline_SetTriangle(rec, this);
 			rec->m_unk0x18 = rec->m_unk0x0c;
-			rec->m_unk0x24 = box->FUN_00506cf0((float*) rec, (float*) &rec->m_unk0x0c);
+			rec->m_unk0x24 = box->FindCollisionDepth((float*) rec, (float*) &rec->m_unk0x0c);
 			return 1;
 		}
 		break;

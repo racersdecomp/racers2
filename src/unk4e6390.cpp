@@ -34,7 +34,7 @@ void cWorld::FUN_004a2f10()
 	while (file.FUN_004a2290(&header, 0x20, 0)) {
 		file.FUN_004a2290(&size, 4, 1);
 
-		static sObjectDesc* s_buffer = (sObjectDesc*) cMemorySystem::GetInstance()->Alloc(
+		static sObjectDesc* s_buffer = (sObjectDesc*) cMemorySystem::GetMemorySys()->GetMemory(
 			0x20000,
 			"Load Temp Buffer this memory can be reclaimed with double ended memory system"
 		);
@@ -42,7 +42,7 @@ void cWorld::FUN_004a2f10()
 		file.FUN_004a2290(s_buffer, size, 1);
 
 		if ((unsigned char) (s_buffer->m_flags >> 5) != 0xff) {
-			g_objectFactoryList.FUN_004bd1b0(header.m_name.m_name, size, s_buffer, 1);
+			g_objectFactoryList.ObjectFactory(header.m_name.m_name, size, s_buffer, 1);
 		}
 	}
 }

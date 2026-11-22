@@ -57,7 +57,7 @@ cObjectFactory* cObjectFactoryList::FUN_004bd150(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4bd1b0
-cObject* cObjectFactoryList::FUN_004bd1b0(const char* p_name, int p_a, sObjectDesc* p_desc, int p_fatal)
+cObject* cObjectFactoryList::ObjectFactory(const char* p_name, int p_a, sObjectDesc* p_desc, int p_fatal)
 {
 	cObjectFactory* factory = g_objectFactoryList.FUN_004bd150(p_name);
 	if (factory) {
@@ -65,7 +65,7 @@ cObject* cObjectFactoryList::FUN_004bd1b0(const char* p_name, int p_a, sObjectDe
 	}
 
 	if (p_fatal) {
-		FUN_004ab2a0("Unknown object class name '%s'", p_name);
+		Fatal("Unknown object class name '%s'", p_name);
 	}
 
 	return 0;

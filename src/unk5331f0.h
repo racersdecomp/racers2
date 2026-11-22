@@ -127,7 +127,7 @@ public:
 	int VTable0x18(float p_dt);
 	void FUN_004a2fe0();
 
-	void FUN_0047e770(int p_active);
+	void SetFFEffectEnabled(int p_active);
 	void FUN_0047e7c0(float p_pitch);
 
 	int m_unk0x58;                  // 0x58

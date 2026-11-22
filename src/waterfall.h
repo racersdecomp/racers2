@@ -98,14 +98,14 @@ public:
 	void FUN_004aa790();           // slot 12 (0x4cfc00): queue for drawing
 	void VTable0x34(int p_a);      // slot 13 (0x4cfcf0): draw the particles
 
-	void FUN_004ce640();
-	void FUN_004ce7a0(int p_unused);
-	void FUN_004cef80();
+	void FreeParticles();
+	void FindWaterfallEdges(int p_unused);
+	void UpdateModel();
 	void FUN_004cf1f0(float p_distance, int* p_segment, float* p_fraction);
-	void FUN_004cf2b0();
-	void FUN_004cf740();
-	void FUN_004cf900();
-	void FUN_004cfb80();
+	void CreateWaterSplashes();
+	void UpdateWaterSplashes();
+	void CreateWaterDrops();
+	void UpdateWaterDrops();
 
 	sWaterFallDesc m_desc;                // 0x058
 	cObject* m_target;                    // 0x0d4 object found by m_desc.m_source
@@ -171,7 +171,7 @@ public:
 	void VTable0x34(int p_a);      // slot 13 (0x4d0940): draw the particles
 
 	void FUN_004d09d0(cUnk0x54* p_object, const sVec3* p_offset); // attach to the physics part of an object
-	void FUN_004d0a00();
+	void UpdatePosAndOri();
 
 	sSteamPointDesc m_desc;               // 0x058
 	sUnk0x67a318Node** m_particles;       // 0x0f8

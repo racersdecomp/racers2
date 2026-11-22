@@ -56,7 +56,7 @@ struct sSpecialBrickFileList {
 // SIZE 0x2f4
 struct sSavedCarBrick {
 	// The shared empty constructor (inline; the original's cBrickManager constructor, expanded in
-	// cCarBuilderManager::FUN_00467ba0, builds m_saved.m_bricks with the vector constructor iterator and it).
+	// cCarBuilderManager::Initialise, builds m_saved.m_bricks with the vector constructor iterator and it).
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sSavedCarBrick() {}
 
@@ -69,7 +69,7 @@ struct sSavedCarBrick {
 struct sSavedCar {
 	int m_count;                // 0x00 number of bricks
 	int m_version;              // 0x04 0x13
-	int m_chassis;              // 0x08 result of FUN_0046a200 on the first brick's model
+	int m_chassis;              // 0x08 result of GetChassisIndexFromChassisName on the first brick's model
 	sVec3 m_min;                // 0x0c bounding box
 	sVec3 m_max;                // 0x18
 	sSavedCarBrick m_bricks[0x24]; // 0x24
@@ -85,7 +85,7 @@ struct sUniqueBrickRot {
 	sVec3 m_offset;         // 0x1c
 };
 
-// Controller state passed to FUN_00401490.
+// Controller state passed to Update.
 struct sBrickInput {
 	int m_unk0x00;          // 0x00
 	unsigned int m_buttons; // 0x04 0x120 = rotate one way, 0x90 = the other
@@ -96,13 +96,13 @@ struct sBrickInput {
 // Chassis lookup, a member object of the game state (0x554470 + 0x6c); the name is a guess.
 class cCarBuilderChassis {
 public:
-	int FUN_0046a200(sFileName* p_name); // 0x46a200: chassis id of a model file
+	int GetChassisIndexFromChassisName(sFileName* p_name); // 0x46a200: chassis id of a model file
 };
 
 // Hot state of the game that the builder reads (the object at 0x554470): cUnk0x554470 (unk554470.h).
 typedef cUnk0x554470 sCarBuilderGame;
 
-// The description of a car builder (built by cCarBuilderManager::FUN_00467ba0): the common head,
+// The description of a car builder (built by cCarBuilderManager::Initialise): the common head,
 // then the world mask, the origin and two cell sizes.
 // SIZE 0x4c
 struct sCarBuilderDesc {
@@ -133,7 +133,7 @@ struct sCarBuilderCell : public sBrickCell {
 // VTABLE: LEGORACERS2 0x532930
 class cBrickManager : public cObject {
 public:
-	// INLINE (the only construction is in cCarBuilderManager::FUN_00467ba0)
+	// INLINE (the only construction is in cCarBuilderManager::Initialise)
 	cBrickManager(sObjectDesc* p_desc)
 		: cObject(9, p_desc, 0), m_cellSize(0.4f), m_cellHeight(0.16f), m_worlds(((sCarBuilderDesc*) p_desc)->m_worlds),
 		  m_hasCar(0), m_origin(((sCarBuilderDesc*) p_desc)->m_origin), m_originCell(((sCarBuilderDesc*) p_desc)->m_cell),
@@ -147,37 +147,37 @@ public:
 	void FUN_004a2f10();                  // 0x4011b0 slot 4: create the bricks
 	void FUN_004a2fe0();                  // 0x401420 slot 7: destroy the bricks
 
-	void FUN_00401490(int p_unused, sBrickInput* p_input);
-	int FUN_004016c0(int p_brick, int p_rot);
-	int FUN_00401830(int p_brick, int p_rot);
-	void FUN_00401b80();
-	int FUN_00401bd0();
-	void FUN_00401cb0(int p_step);
+	void Update(int p_unused, sBrickInput* p_input);
+	int ChangeBrickToNewUniqueBlock(int p_brick, int p_rot);
+	int ActivateANewBrick(int p_brick, int p_rot);
+	void DeselectCurrentBrick();
+	int DeactivateCurrentBrick();
+	void CycleThruActiveBricks(int p_step);
 	void FUN_00401db0(const sVec3* p_pos, int p_offset);
 	void FUN_00401e00(int p_dx, int p_dy, int p_dz);
 	void FUN_00401e90(int p_step);
-	void FUN_00401ee0();
+	void ClearBrickManager();
 	int FUN_00401f80(sVec3* p_out, int p_absolute);
 	int FUN_00402050();
-	void FUN_00402070();
+	void InitialiseGrid();
 	void FUN_004020c0();
-	void FUN_004020f0();
-	int FUN_00402110();
-	void FUN_004021d0();
-	void FUN_00402220(const sVec3* p_pos, int p_flag);
-	void FUN_00402350(int p_brick, int p_rot, sBrickCell* p_cell, int p_add);
-	int FUN_00402470(int p_brickA, int p_rotA, sBrickCell* p_cellA, int p_brickB, int p_rotB, sBrickCell* p_cellB);
+	void ShutDownGrid();
+	int PlaceCurrentBrick();
+	void RemoveCurrentBrick();
+	void PositionCurrentBrickInBestPos(const sVec3* p_pos, int p_flag);
+	void FlagCoveredBricks(int p_brick, int p_rot, sBrickCell* p_cell, int p_add);
+	int BricksCoincideInXZ(int p_brickA, int p_rotA, sBrickCell* p_cellA, int p_brickB, int p_rotB, sBrickCell* p_cellB);
 	void FUN_00402680(int p_brick, int p_rot, sBrickCell* p_cell, int* p_out);
 	void FUN_00402770(const sVec3* p_pos, sBrickCell* p_cell);
-	void FUN_00402820(sVec3* p_pos, sBrickCell* p_cell);
+	void GetWorldPosFromGridPos(sVec3* p_pos, sBrickCell* p_cell);
 	void FUN_004028b0(int p_brick, int p_rot, sBrickCell* p_cell);
 	void FUN_00402a10(int p_brick, int p_rot, sBrickCell* p_cell);
-	int FUN_00402b70(int p_brick, int p_rot, sBrickCell* p_cell);
-	int FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_unk);
+	int CheckBrickCollision(int p_brick, int p_rot, sBrickCell* p_cell);
+	int FindBestGridPos(int p_brick, int p_rot, sBrickCell* p_cell, int p_unk);
 	int FUN_00402eb0(int p_brick, int p_rot, sBrickCell* p_cell);
-	void FUN_00403060(int p_save);
+	void StoreOutCarCreationData(int p_save);
 	void FUN_004031e0(sSavedCar* p_car);
-	void FUN_004033c0();
+	void CreateEscapeList();
 
 	// cLegoBrickObject methods used by the builder are in carbuilderbrick.h.
 	float m_cellSize;                          // 0x58 horizontal size of a cell

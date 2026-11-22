@@ -36,7 +36,7 @@ public:
 		char m_unk0x00;
 		unsigned char m_unk0x01;
 	};
-	sUnk0x44a4f0* FUN_0044a4f0(int p_a) { return (sUnk0x44a4f0*) ((cLegoRacer*) this)->FUN_0044a4f0(p_a); } // (aisupervisor.h)
+	sUnk0x44a4f0* GetControlData(int p_a) { return (sUnk0x44a4f0*) ((cLegoRacer*) this)->GetControlData(p_a); } // (aisupervisor.h)
 	sVec3* FUN_0043e9b0();
 	sVec3* FUN_0043e9c0();
 

@@ -92,14 +92,14 @@ int scChilds::FUN_004fa790(int p_base)
 	base += m_unk0x10 * 4;
 	for (int i = 0; i < m_unk0x10; i++) {
 		m_unk0x0c[i] = (cCollisionShell*) base;
-		base = m_unk0x0c[i]->FUN_004fa8f0(base);
+		base = m_unk0x0c[i]->Read(base);
 	}
 
 	return base;
 }
 
 // FUNCTION: LEGORACERS2 0x4fa7f0
-cCollisionObject** scChilds::FUN_004fa7f0(cCollisionObject* p_owner, int* p_count)
+cCollisionObject** scChilds::AddCollisionObjects(cCollisionObject* p_owner, int* p_count)
 {
 	if (!m_unk0x08) {
 		*p_count = 0;

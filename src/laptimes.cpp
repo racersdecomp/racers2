@@ -14,7 +14,7 @@ sLapTimeString::sLapTimeString(float p_time, char p_separator)
 	m_text[5] = p_separator;
 	m_text[2] = p_separator;
 	m_text[8] = 0;
-	FUN_004c16a0(p_time);
+	ConvertTimeToText(p_time);
 }
 
 // FUNCTION: LEGORACERS2 0x4c1680
@@ -29,7 +29,7 @@ void sLapTimeString::FUN_004c1680(char p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4c16a0
-void sLapTimeString::FUN_004c16a0(float p_time)
+void sLapTimeString::ConvertTimeToText(float p_time)
 {
 	if (p_time < 0.0f) {
 		FUN_004c1680('-');
@@ -168,7 +168,7 @@ void cLapTimerManager::FUN_004a2f10()
 {
 	if ((m_flags & 0x800000) == 0) {
 		char name[16];
-		m_pool = (float*) cMemorySystem::GetInstance()->Alloc(0x1e0, "LapTimesMemStore");
+		m_pool = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x1e0, "LapTimesMemStore");
 
 		sObjectDescHeader header(0xe, sName24(g_unk0x553888), m_name);
 		sLapTimerDesc desc(header);
@@ -204,7 +204,7 @@ void cLapTimerManager::FUN_004a2fe0()
 		delete m_timers[i];
 	}
 
-	cMemorySystem* mm = cMemorySystem::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_pool);
 }
 

@@ -125,9 +125,9 @@ void cTriggerManager::FUN_004a2f10()
 		desc.m_texture.m_unk0x00 = -1;
 
 		for (i = 0; i < 3; i++) {
-			cOverlay* s = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
-			s->FUN_004b2e20(0);
-			s->FUN_004b3070(0);
+			cOverlay* s = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+			s->SetVisibility(0);
+			s->SetLayer(0);
 			m_sprites[i] = s;
 		}
 
@@ -138,7 +138,7 @@ void cTriggerManager::FUN_004a2f10()
 		m_voice = sound->VTable0x44(this, &sName24("FFSND"));
 		m_voice->VTable0x18(0.25f, 0.25f);
 
-		m_node = g_unk0x67a318.FUN_004bd4f0();
+		m_node = g_unk0x67a318.GetParticle();
 		m_node->m_unk0x1c = -1;
 		*((unsigned char*) m_node + 0x1f) = 0xff;
 		sUnk0x67a318Tex tex;
@@ -149,7 +149,7 @@ void cTriggerManager::FUN_004a2f10()
 		tex.m_unk0x04[0].m_y = 1.0f;
 		tex.m_unk0x04[1].m_x = 1.0f;
 		m_node->m_unk0x48 = 0;
-		tex.m_unk0x00 = g_renderer->FUN_004c0b70(g_unk0x548624, 0, -1, 1, 1);
+		tex.m_unk0x00 = g_renderer->LoadTexture(g_unk0x548624, 0, -1, 1, 1);
 		m_texture = tex.m_unk0x00;
 		m_node->m_unk0x20 = tex;
 	}
@@ -163,14 +163,14 @@ void cTriggerManager::FUN_004a2fe0()
 	cObject::FUN_004a2fe0();
 	cOverlay** sprite = m_sprites;
 	for (int i = 3; i != 0; i--) {
-		(*sprite)->FUN_004b2e00();
+		(*sprite)->Free();
 		sprite++;
 	}
 
 	cSoundManagerBase* sound = (cSoundManagerBase*) FUN_004af2f0(1);
 	sound->VTable0x40(this);
-	g_renderer->FUN_004c0ee0(m_texture, 1);
-	g_unk0x67a318.FUN_004bd590(m_node);
+	g_renderer->UnloadTexture(m_texture, 1);
+	g_unk0x67a318.FreeParticle(m_node);
 }
 
 // Not model.h's FUN_inline_Abs: this shape goes through an int local.
@@ -199,7 +199,7 @@ int cTriggerManager::VTable0x18(float p_dt)
 			sPoint2 pos;
 			pos.m_x = 0.0f;
 			*(int*) &pos.m_y = *(int*) &t;
-			(*sprite)->FUN_004b2e40((sVec2*) &pos);
+			(*sprite)->SetPosition((sVec2*) &pos);
 			t += 0.33333334f;
 			if (t > 1.0f) {
 				t -= 1.0f;
@@ -215,12 +215,12 @@ int cTriggerManager::VTable0x18(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x47e770
-void cTriggerManager::FUN_0047e770(int p_active)
+void cTriggerManager::SetFFEffectEnabled(int p_active)
 {
 	m_active = p_active;
 	cOverlay** sprite = m_sprites;
 	for (int i = 3; i != 0; i--) {
-		(*sprite)->FUN_004b2e20(p_active);
+		(*sprite)->SetVisibility(p_active);
 		sprite++;
 	}
 

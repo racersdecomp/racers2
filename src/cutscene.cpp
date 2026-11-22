@@ -25,11 +25,11 @@ static float g_cutInvQuart = 1.0f / g_cutQuarter;
 #include "gameflow.h"
 inline int cUnk0x554470::FUN_00427e90() { return ((cSecondaryManager*) this)->FUN_00427e90(); }
 inline int cUnk0x554470::FUN_00427ea0() { return ((cSecondaryManager*) this)->FUN_00427ea0(); }
-inline unsigned int cUnk0x42b330::FUN_0042b330() { return ((cSecondaryControls*) this)->FUN_0042b330(); }
+inline unsigned int cUnk0x42b330::ReadButtons() { return ((cSecondaryControls*) this)->ReadButtons(); }
 
 // The target is the AI object (cLegoNormalRacer, unk447190.h).
-inline void cCutsceneTarget::FUN_00447990() { ((cLegoNormalRacer*) this)->FUN_00447990(); }
-inline void cCutsceneTarget::FUN_00447a00() { ((cLegoNormalRacer*) this)->FUN_00447a00(); }
+inline void cCutsceneTarget::SetModeDriving() { ((cLegoNormalRacer*) this)->SetModeDriving(); }
+inline void cCutsceneTarget::SetModeStanding() { ((cLegoNormalRacer*) this)->SetModeStanding(); }
 inline void cCutsceneTarget::FUN_0044a4c0() { ((cLegoRacer*) this)->FUN_0044a4c0(); }
 inline void cCutsceneTarget::FUN_0044a4e0() { ((cLegoRacer*) this)->FUN_0044a4e0(); }
 
@@ -130,7 +130,7 @@ void cCutscene::FUN_004a2f10()
 		}
 
 		if (gpRaceData->m_unk0x04 != 0 || g_unk0x554450 == 6) {
-			((cEventList*) this)->FUN_0047cd00();
+			((cEventList*) this)->Build();
 		}
 
 		for (i = 0; i < m_numEvents; i++) {
@@ -147,7 +147,7 @@ void cCutscene::FUN_004a2f10()
 
 		cUnk0x47c060* rigs = m_unk0x6c; // match-only: the original loads the array pointer once before the loop
 		for (i = 0; i < 12; i++) {
-			rigs[i].FUN_0047c090();
+			rigs[i].Initialise();
 		}
 	}
 
@@ -183,7 +183,7 @@ void cCutscene::FUN_004a2fe0()
 	cObject::FUN_004a2fe0();
 
 	for (i = 11; i >= 0; i--) {
-		m_unk0x6c[i].FUN_0047c1f0();
+		m_unk0x6c[i].Shutdown();
 	}
 
 	for (i = m_numEvents - 1; i >= 0; i--) {
@@ -212,14 +212,14 @@ int cCutscene::VTable0x18(float p_time)
 {
 	switch (m_state) {
 	case 1:
-		FUN_0047fd10();
+		Start();
 		m_state = 2;
-		g_unk0x5544a0->m_unk0x58->FUN_00478dd0(2, 0);
+		g_unk0x5544a0->m_unk0x58->ScreenFade(2, 0);
 		return 1;
 	case 2:
-		return FUN_0047f4b0(p_time);
+		return ProcessStateActive(p_time);
 	case 3:
-		return FUN_0047f630(p_time);
+		return ProcessStateYesNo(p_time);
 	case 4:
 		return FUN_0047f6a0(p_time);
 	default:
@@ -228,7 +228,7 @@ int cCutscene::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x47f4b0
-int cCutscene::FUN_0047f4b0(float p_time)
+int cCutscene::ProcessStateActive(float p_time)
 {
 	if (m_time < 0.0f) {
 		float t = p_time + m_time;
@@ -243,10 +243,10 @@ int cCutscene::FUN_0047f4b0(float p_time)
 
 			m_unk0x60->VTable0x5c(&m_unk0x9d4->m_pos, 0);
 			m_unk0x60->VTable0x60(&m_unk0x9d4->m_rot, 0);
-			m_unk0x60->FUN_004496a0(1);
+			m_unk0x60->FreezePlayer(1);
 			if (m_unk0x9ec != 0) {
 				if (m_unk0x64 != 2) {
-					m_unk0x60->FUN_00447a00();
+					m_unk0x60->SetModeStanding();
 				}
 
 				cCutsceneNode* node = m_unk0x60->m_unk0x1e8;
@@ -255,25 +255,25 @@ int cCutscene::FUN_0047f4b0(float p_time)
 				FUN_inline_SetFlag(&node->m_flags, 2);
 			}
 
-			g_unk0x5544a0->m_unk0x58->FUN_00478dd0(1, 0);
+			g_unk0x5544a0->m_unk0x58->ScreenFade(1, 0);
 			m_state = 1;
 			return 1;
 		}
 	}
 	else {
-		FUN_0047fe60(&p_time);
+		ProcessFastForward(&p_time);
 		m_time = p_time + m_time;
-		FUN_0047fe00(p_time);
-		FUN_0047f730();
+		UpdateActors(p_time);
+		ExecutePendingEvents();
 	}
 
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x47f630
-int cCutscene::FUN_0047f630(float p_time)
+int cCutscene::ProcessStateYesNo(float p_time)
 {
-	FUN_0047fe00(p_time);
+	UpdateActors(p_time);
 	cUnk0x554470* state = FUN_inline_Unk554470();
 	if (state->FUN_00427e90() == 0) {
 		if (state->FUN_00427ea0() != 0) {
@@ -282,10 +282,10 @@ int cCutscene::FUN_0047f630(float p_time)
 		}
 		else {
 			m_unk0xa3c = 3;
-			FUN_0047fb70();
+			DeActivate();
 		}
 
-		g_unk0x554490->FUN_0045fad0(1.0f);
+		g_unk0x554490->SetTimerSpeed(1.0f);
 	}
 
 	return 1;
@@ -299,7 +299,7 @@ static inline int FUN_inline_GetState(cUnk0x554470* p_state)
 // FUNCTION: LEGORACERS2 0x47f6a0
 int cCutscene::FUN_0047f6a0(float p_time)
 {
-	FUN_0047fe00(p_time);
+	UpdateActors(p_time);
 	cUnk0x554470* s = FUN_inline_Unk554470();
 	if (s->m_unk0x58 != 2 && s->m_unk0x58 != 3 && s->m_unk0x58 != 4) {
 		m_state = 2;
@@ -328,7 +328,7 @@ static inline unsigned int FUN_inline_Mask(unsigned int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x47f730
-void cCutscene::FUN_0047f730()
+void cCutscene::ExecutePendingEvents()
 {
 	if (m_time <= m_endTime) {
 		while (m_nextEvent < m_numEvents) {
@@ -345,7 +345,7 @@ void cCutscene::FUN_0047f730()
 			return;
 		}
 
-		volatile unsigned int flags = FUN_inline_Unk554470()->m_unk0x78->FUN_0042b330() & 0x202;
+		volatile unsigned int flags = FUN_inline_Unk554470()->m_unk0x78->ReadButtons() & 0x202;
 		if (flags == 0) {
 			if (m_unk0x9d0 == 0) {
 				m_unk0x9d0 = 1;
@@ -360,7 +360,7 @@ void cCutscene::FUN_0047f730()
 
 		if (m_unk0xa3c == 0) {
 			m_unk0xa3c = 1;
-			FUN_0047fb70();
+			DeActivate();
 			return;
 		}
 	}
@@ -372,7 +372,7 @@ void cCutscene::FUN_0047f730()
 		}
 	}
 
-	FUN_0047fb70();
+	DeActivate();
 }
 
 // Case-insensitive name compare: both characters are read first, then upper-cased in place (the
@@ -433,7 +433,7 @@ void FUN_0047f910(const char* p_name)
 {
 	if (*p_name != '\0') {
 		cCutscene* scene = g_cutTable[g_unk0x572f80 - 1];
-		if (!FUN_inline_NameEq(p_name, scene->m_name.m_name) && cMemorySystem::GetInstance()->m_unk0x0c == 0) {
+		if (!FUN_inline_NameEq(p_name, scene->m_name.m_name) && cMemorySystem::GetMemorySys()->m_unk0x0c == 0) {
 			return;
 		}
 
@@ -456,10 +456,10 @@ cCutscene* FUN_0047f990(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x47fa00
-void cCutscene::FUN_0047fa00(cCutsceneTarget* p_target, int p_a)
+void cCutscene::Activate(cCutsceneTarget* p_target, int p_a)
 {
 	if (m_unk0xadc != 0) {
-		g_unk0x55447c->FUN_0043b000(m_unk0xadc);
+		g_unk0x55447c->ActivateJumpPointScript(m_unk0xadc);
 		return;
 	}
 
@@ -471,12 +471,12 @@ void cCutscene::FUN_0047fa00(cCutsceneTarget* p_target, int p_a)
 		m_unk0xa10 = 0;
 		m_unk0xa3c = 0;
 		m_unk0x9d0 = 0;
-		FUN_0047ff90(1.0f);
+		SetSpeed(1.0f);
 		cObject* model = p_target->m_unk0x1f4->m_unk0x64;
 		m_unk0x6c->FUN_0047c260((sCamOwner*) model);
 		FUN_inline_SetFlag(&model->m_flags, 2);
-		cCinematicDirector* state = cCinematicDirector::FUN_0045ba20();
-		m_unk0x5c = state->FUN_0045c210(FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c);
+		cCinematicDirector* state = cCinematicDirector::Instance();
+		m_unk0x5c = state->GetViewportState(FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c);
 		if (m_unk0x9e8 != 0) {
 			g_unk0x554480->FUN_004330c0(p_target, 0);
 			float t;
@@ -488,17 +488,17 @@ void cCutscene::FUN_0047fa00(cCutsceneTarget* p_target, int p_a)
 			}
 
 			m_time = t;
-			p_target->FUN_0044a550(1);
+			p_target->SetIgnoreControllerInputs(1);
 			p_target->VTable0x74(1);
 			p_target->FUN_0044a4c0();
 		}
 		else {
 			m_time = 0;
-			FUN_0047fd10();
+			Start();
 		}
 
 		FUN_inline_SetFlagNotify(&FUN_0047e360()->m_flags, 8);
-		g_unk0x5544a8->FUN_0041de70(1);
+		g_unk0x5544a8->FinishMenu(1);
 		g_unk0x554490->FUN_00460070();
 		g_unk0x572f94 = 1;
 		if (m_flags & 4) {
@@ -508,11 +508,11 @@ void cCutscene::FUN_0047fa00(cCutsceneTarget* p_target, int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x47fb70
-void cCutscene::FUN_0047fb70()
+void cCutscene::DeActivate()
 {
 	FUN_0047f6e0();
 	int player = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
-	cCinematicDirector::FUN_0045ba20()->FUN_0045bc10(player, m_unk0x5c);
+	cCinematicDirector::Instance()->SetViewportState(player, m_unk0x5c);
 	g_unk0x554490->FUN_00460070();
 	FUN_0047fda0();
 	cUnk0x4d6b00** overlay = m_overlays;
@@ -524,23 +524,23 @@ void cCutscene::FUN_0047fb70()
 		m_unk0x60->m_unk0xac = 1;
 	}
 
-	FUN_0047ff90(1.0f);
+	SetSpeed(1.0f);
 	if (m_unk0x9e8 != 0) {
-		m_unk0x60->FUN_0044a550(0);
+		m_unk0x60->SetIgnoreControllerInputs(0);
 		m_unk0x60->VTable0x74(0);
-		m_unk0x60->FUN_004496a0(0);
+		m_unk0x60->FreezePlayer(0);
 		m_unk0x60->FUN_0044a4e0();
 		if (m_unk0xa3c == 1 || m_unk0xa3c == 3 || m_unk0x9cc != 0) {
-			g_unk0x5544a0->m_unk0x58->FUN_00478dd0(2, 0);
+			g_unk0x5544a0->m_unk0x58->ScreenFade(2, 0);
 		}
 
 		if (m_unk0x9ec != 0) {
 			FUN_inline_ClearFlag(&m_unk0x60->m_unk0x1e8->m_flags, 2);
 			if (m_unk0x64 != 2) {
-				m_unk0x60->FUN_00447990();
+				m_unk0x60->SetModeDriving();
 			}
 			else {
-				FUN_00480340(m_unk0x60);
+				OnFootHack(m_unk0x60);
 			}
 
 			if (m_unk0x9f0 != 0) {
@@ -551,7 +551,7 @@ void cCutscene::FUN_0047fb70()
 	}
 
 	g_unk0x554480->FUN_004330c0(m_unk0x60, 1);
-	FUN_0047e360()->FUN_0047e770(0);
+	FUN_0047e360()->SetFFEffectEnabled(0);
 	m_state = 0;
 	FUN_inline_ClearFlagNotify(&FUN_0047e360()->m_flags, 8);
 	g_unk0x572f94 = 0;
@@ -561,16 +561,16 @@ void cCutscene::FUN_0047fb70()
 }
 
 // FUNCTION: LEGORACERS2 0x47fd10
-void cCutscene::FUN_0047fd10()
+void cCutscene::Start()
 {
 	int i;
 	cUnk0x47c060* actor = m_unk0x6c;
 	for (i = 0; i < m_unk0x70; i++, actor++) {
-		actor->FUN_0047c280();
+		actor->StartScript();
 	}
 
 	int id = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
-	cCinematicDirector::FUN_0045ba20()->FUN_0045bc10(id, 2);
+	cCinematicDirector::Instance()->SetViewportState(id, 2);
 	for (i = 0; i < 2; i++) {
 		m_unk0xa24[i] = 0.0f;
 	}
@@ -585,7 +585,7 @@ void cCutscene::FUN_0047fda0()
 	int i;
 	cUnk0x47c060* actor = &m_unk0x6c[m_unk0x70 - 1];
 	for (i = 0; i < m_unk0x70; i++, actor--) {
-		actor->FUN_0047c370();
+		actor->EndScript();
 	}
 
 	for (i = 0; i < 2; i++) {
@@ -594,11 +594,11 @@ void cCutscene::FUN_0047fda0()
 }
 
 // FUNCTION: LEGORACERS2 0x47fe00
-void cCutscene::FUN_0047fe00(float p_time)
+void cCutscene::UpdateActors(float p_time)
 {
 	cUnk0x47c060* actor = m_unk0x6c;
 	for (int i = 0; i < m_unk0x70; i++, actor++) {
-		actor->FUN_0047c3d0(p_time);
+		actor->Update(p_time);
 	}
 }
 
@@ -609,13 +609,13 @@ void cCutscene::FUN_0047fe40(int p_slot)
 }
 
 // FUNCTION: LEGORACERS2 0x47fe60
-void cCutscene::FUN_0047fe60(float* p_time)
+void cCutscene::ProcessFastForward(float* p_time)
 {
 	float u;
 	float t;
 	float f;
 	float q;
-	unsigned int bit = FUN_inline_Unk554470()->m_unk0x78->FUN_0042b330() & 1;
+	unsigned int bit = FUN_inline_Unk554470()->m_unk0x78->ReadButtons() & 1;
 	switch (m_unk0xa10) {
 	case 0:
 		if (bit != 0) {
@@ -635,15 +635,15 @@ void cCutscene::FUN_0047fe60(float* p_time)
 		if (u > g_unk0x5332dc) {
 			m_unk0xa10 = 2;
 			m_unk0xa18 = 0;
-			FUN_0047e360()->FUN_0047e770(1);
+			FUN_0047e360()->SetFFEffectEnabled(1);
 		}
 
 		break;
 	case 2:
 		if (bit == 0) {
 			m_unk0xa10 = 0;
-			FUN_0047e360()->FUN_0047e770(0);
-			FUN_0047ff90(1.0f);
+			FUN_0047e360()->SetFFEffectEnabled(0);
+			SetSpeed(1.0f);
 			return;
 		}
 
@@ -659,25 +659,25 @@ void cCutscene::FUN_0047fe60(float* p_time)
 		}
 
 		*p_time = f * *p_time;
-		FUN_0047ff90(f);
+		SetSpeed(f);
 		break;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x47ff90
-void cCutscene::FUN_0047ff90(float p_speed)
+void cCutscene::SetSpeed(float p_speed)
 {
 	int i;
 	m_unk0xa14 = p_speed;
 	int id = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
-	cCinematicDirector::FUN_0045ba20()->FUN_0045bca0(id, p_speed);
+	cCinematicDirector::Instance()->FUN_0045bca0(id, p_speed);
 	g_unk0x572b58 = p_speed;
 	for (i = 0; i < m_numSlots; i++) {
 		m_slots[i].m_sound->VTable0x1c(p_speed);
 	}
 
 	FUN_0047e360()->FUN_0047e7c0(p_speed);
-	g_unk0x554490->FUN_0045fad0(p_speed);
+	g_unk0x554490->SetTimerSpeed(p_speed);
 	for (i = 0; i < 2; i++) {
 		m_overlays[i]->FUN_004d7260(m_unk0xa24[i] * m_unk0xa14);
 	}
@@ -686,33 +686,33 @@ void cCutscene::FUN_0047ff90(float p_speed)
 }
 
 // FUNCTION: LEGORACERS2 0x480060
-void cCutscene::FUN_00480060()
+void cCutscene::EnterYesNoState()
 {
 	float v[2];
 	v[0] = 0.5f;
 	v[1] = 0.65f;
-	FUN_inline_Unk554470()->FUN_00427e40(v, 0, -1, -1, -1, -1);
+	FUN_inline_Unk554470()->StartYesNoSubMenu(v, 0, -1, -1, -1, -1);
 	m_state = 3;
 	m_unk0xa2c.FUN_inline_Clear();
-	FUN_0047e360()->FUN_0047e770(0);
+	FUN_0047e360()->SetFFEffectEnabled(0);
 	m_unk0xa10 = 0;
-	FUN_0047ff90(1.0f);
-	g_unk0x554490->FUN_0045fad0(0.0f);
+	SetSpeed(1.0f);
+	g_unk0x554490->SetTimerSpeed(0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x4800f0
-void cCutscene::FUN_004800f0()
+void cCutscene::EnterSparkyMenuState()
 {
-	FUN_inline_Unk554470()->FUN_00427d90(0x2d);
+	FUN_inline_Unk554470()->StartMenu(0x2d);
 	m_state = 4;
-	FUN_0047e360()->FUN_0047e770(0);
+	FUN_0047e360()->SetFFEffectEnabled(0);
 	m_unk0xa10 = 0;
-	FUN_0047ff90(1.0f);
-	g_unk0x554490->FUN_0045fad0(0.0f);
+	SetSpeed(1.0f);
+	g_unk0x554490->SetTimerSpeed(0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x480140
-void cCutscene::FUN_00480140(int p_i, int p_a, int p_b, int p_c, float p_f)
+void cCutscene::StartSplineLinker(int p_i, int p_a, int p_b, int p_c, float p_f)
 {
 	if (p_f != 0.0f) {
 		m_unk0xa24[p_i] = p_f;
@@ -730,7 +730,7 @@ cObject* cCutscene::FUN_004801a0(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x4801c0
-int cCutscene::FUN_004801c0()
+int cCutscene::IsRunning()
 {
 	if (m_state == 1 || m_state == 2 || m_state == 3 || m_state == 4) {
 		return 1;
@@ -817,7 +817,7 @@ int cCutscene::FUN_00480300(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x480340
-void FUN_00480340(cCutsceneTarget* p_target)
+void OnFootHack(cCutsceneTarget* p_target)
 {
-	p_target->m_unk0x1f4->m_unk0x64->m_unk0x1e4->FUN_004c55f0("RUN_LOOP", 1);
+	p_target->m_unk0x1f4->m_unk0x64->m_unk0x1e4->InitAnimIntoSlot("RUN_LOOP", 1);
 }

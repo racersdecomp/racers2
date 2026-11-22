@@ -38,7 +38,7 @@ void cMaterialPoint::FUN_004cde00(const sUnk0x4cdd70Attach* p_attach)
 }
 
 // FUNCTION: LEGORACERS2 0x4cde60
-void cMaterialPoint::FUN_004cde60(sVec3* p_out)
+void cMaterialPoint::GetWorldPos(sVec3* p_out)
 {
 	if (m_static) {
 		*p_out = m_local;
@@ -50,7 +50,7 @@ void cMaterialPoint::FUN_004cde60(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4cdec0
-void cMaterialPoint::FUN_004cdec0()
+void cMaterialPoint::CacheWorldRelPos()
 {
 	if (m_static) {
 		m_unk0x1c = m_local;
@@ -62,7 +62,7 @@ void cMaterialPoint::FUN_004cdec0()
 }
 
 // FUNCTION: LEGORACERS2 0x4cdf10
-void cMaterialPoint::FUN_004cdf10(sVec3* p_out)
+void cMaterialPoint::GetWorldVel(sVec3* p_out)
 {
 	if (m_static) {
 		*p_out = sVec3Init(0, 0, 0);
@@ -120,7 +120,7 @@ void cMaterialPoint::FUN_004ce1c0(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4ce300
-void cMaterialPoint::FUN_004ce300(sMatrix33* p_out)
+void cMaterialPoint::GetEffectiveInvMassMatrix(sMatrix33* p_out)
 {
 	if (m_static) {
 		FUN_inline_SetDiagonal(p_out, 0.0f);
@@ -131,7 +131,7 @@ void cMaterialPoint::FUN_004ce300(sMatrix33* p_out)
 	cUnk0x54RigidView* body = m_body;
 	sMatrix33 k;
 	k.FUN_004a5080(r);
-	p_out->FUN_004a4ea0(body->m_unk0xd8, k);
+	p_out->GetMatMul(body->m_unk0xd8, k);
 
 	float invMass = body->m_unk0x124;
 	p_out->m_m[0][0] += invMass;

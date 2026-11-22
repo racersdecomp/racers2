@@ -42,14 +42,14 @@ void cEffectFlameTrails::VTable0x10()
 	}
 
 	for (int i = 7; i >= 0; i--) {
-		g_renderer->FUN_004c0ee0(m_textures[i], 1);
+		g_renderer->UnloadTexture(m_textures[i], 1);
 	}
 
-	g_renderer->FUN_004c1050(m_material);
+	g_renderer->UnloadMaterial(m_material);
 }
 
 // FUNCTION: LEGORACERS2 0x476040
-void cEffectFlameTrails::FUN_00476040()
+void cEffectFlameTrails::Reset()
 {
 	m_count = 0;
 	m_frame = 0;
@@ -240,7 +240,7 @@ void cEffectFlameTrails::Initialise()
 	m_material = g_renderer->FUN_004c0770(&material, 0);
 	for (; i < 8; i++) {
 		name[37] = (char) ('1' + i);
-		m_textures[i] = g_renderer->FUN_004c0b70(name, 0, -1, 1, 1);
+		m_textures[i] = g_renderer->LoadTexture(name, 0, -1, 1, 1);
 	}
 
 	m_mesh = new cRenderGroup;
@@ -276,7 +276,7 @@ void cEffectFlameTrails::Initialise()
 	}
 
 	((cRageRendererView*) gpRenderer)->VTable0x48(m_mesh);
-	FUN_00476040();
+	Reset();
 }
 
 // Fills the mesh from the trails: each trail point becomes three vertices (the point and the two
@@ -401,7 +401,7 @@ void cEffectFlameTrails::VTable0x0c(int p_a)
 
 // Adds a point to the trail of an owner (or starts one): the owner passes its pointer as an id.
 // FUNCTION: LEGORACERS2 0x4766c0
-void cEffectFlameTrails::FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag)
+void cEffectFlameTrails::DropTrail(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag)
 {
 	int i = 0;
 	m_unk0x443c = 1;
@@ -418,16 +418,16 @@ void cEffectFlameTrails::FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_ow
 
 			if (count == 0x10) {
 				trail->m_state = 2;
-				FUN_004767c0(p_pos, p_dir, p_owner, p_flag, trail);
+				StartANewTrail(p_pos, p_dir, p_owner, p_flag, trail);
 				return;
 			}
 
-			FUN_00476a90(p_pos, p_dir, p_flag, trail);
+			ExtendTrail(p_pos, p_dir, p_flag, trail);
 			return;
 		}
 	}
 
-	FUN_004767c0(p_pos, p_dir, p_owner, p_flag, 0);
+	StartANewTrail(p_pos, p_dir, p_owner, p_flag, 0);
 }
 
 // Halves a value in place (by reference: the original reloads the member it has just stored).
@@ -466,7 +466,7 @@ inline float FUN_inline_AbsBits(float p_x)
 
 // Starts a new trail, continuing prev if there is one.
 // FUNCTION: LEGORACERS2 0x4767c0
-void cEffectFlameTrails::FUN_004767c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag, sRageFlameTrail* p_prev)
+void cEffectFlameTrails::StartANewTrail(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag, sRageFlameTrail* p_prev)
 {
 	if (m_count == 0x20) {
 		return;
@@ -508,7 +508,7 @@ void cEffectFlameTrails::FUN_004767c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_ow
 		trail->m_points[0] = *last;
 		sVec3 delta = *p_pos;
 		delta -= last->m_pos;
-		if (FUN_00476d40(delta) == 1) {
+		if (IsFlameVertical(delta) == 1) {
 			m_count--;
 			return;
 		}
@@ -519,13 +519,13 @@ void cEffectFlameTrails::FUN_004767c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_ow
 			delta += last->m_pos;
 			point->m_pos = delta;
 			point->m_dist = g_unk0x532f18;
-			FUN_00476dd0(p_dir, trail);
-			FUN_004766c0(p_pos, p_dir, p_owner, p_flag);
+			UpdateFlamePoint(p_dir, trail);
+			DropTrail(p_pos, p_dir, p_owner, p_flag);
 			return;
 		}
 
 		point->m_dist = len;
-		FUN_00476dd0(p_dir, trail);
+		UpdateFlamePoint(p_dir, trail);
 		return;
 	}
 
@@ -535,7 +535,7 @@ void cEffectFlameTrails::FUN_004767c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_ow
 
 // Appends a point to an existing trail, or replaces its last one when it is close.
 // FUNCTION: LEGORACERS2 0x476a90
-void cEffectFlameTrails::FUN_00476a90(sVec3* p_pos, sVec3* p_dir, int p_flag, sRageFlameTrail* p_trail)
+void cEffectFlameTrails::ExtendTrail(sVec3* p_pos, sVec3* p_dir, int p_flag, sRageFlameTrail* p_trail)
 {
 	short count = p_trail->m_count;
 	sRageFlamePoint* second = &p_trail->m_points[count - 2];
@@ -546,7 +546,7 @@ void cEffectFlameTrails::FUN_00476a90(sVec3* p_pos, sVec3* p_dir, int p_flag, sR
 		float len = FUN_inline_FlameLen(delta);
 		if (len > 0.01f && len < g_unk0x532f18) {
 			second++;
-			if (FUN_00476d40(delta) != 0) {
+			if (IsFlameVertical(delta) != 0) {
 				return;
 			}
 
@@ -557,7 +557,7 @@ void cEffectFlameTrails::FUN_00476a90(sVec3* p_pos, sVec3* p_dir, int p_flag, sR
 				FUN_inline_FlameHalve(second->m_life);
 			}
 
-			FUN_00476dd0(p_dir, p_trail);
+			UpdateFlamePoint(p_dir, p_trail);
 			return;
 		}
 	}
@@ -565,7 +565,7 @@ void cEffectFlameTrails::FUN_00476a90(sVec3* p_pos, sVec3* p_dir, int p_flag, sR
 	sRageFlamePoint* next = &p_trail->m_points[count];
 	delta = *p_pos;
 	delta -= next[-1].m_pos;
-	if (FUN_00476d40(delta) == 1) {
+	if (IsFlameVertical(delta) == 1) {
 		return;
 	}
 
@@ -583,13 +583,13 @@ void cEffectFlameTrails::FUN_00476a90(sVec3* p_pos, sVec3* p_dir, int p_flag, sR
 			delta += next[-1].m_pos;
 			next->m_pos = delta;
 			next->m_dist = g_unk0x532f18;
-			FUN_00476dd0(p_dir, p_trail);
-			FUN_004766c0(p_pos, p_dir, (cUnk0x54*) p_trail->m_id, p_flag);
+			UpdateFlamePoint(p_dir, p_trail);
+			DropTrail(p_pos, p_dir, (cUnk0x54*) p_trail->m_id, p_flag);
 			return;
 		}
 
 		next->m_dist = len;
-		FUN_00476dd0(p_dir, p_trail);
+		UpdateFlamePoint(p_dir, p_trail);
 	}
 }
 
@@ -607,7 +607,7 @@ static inline void FUN_inline_FlameCross(sVec3& p_t, const sVec3& p_a, const sVe
 	p_t.m_x = x;
 }
 // FUNCTION: LEGORACERS2 0x476dd0
-void cEffectFlameTrails::FUN_00476dd0(sVec3* p_dir, sRageFlameTrail* p_trail)
+void cEffectFlameTrails::UpdateFlamePoint(sVec3* p_dir, sRageFlameTrail* p_trail)
 {
 	sRageFlamePoint* point = &p_trail->m_points[p_trail->m_count - 1];
 	sVec3 delta = point->m_pos;
@@ -640,7 +640,7 @@ inline float FUN_inline_FlameLenSq(const sVec3& p_v)
 // Whether a direction is steep: its normalised vertical part (the dot product with the up axis) is
 // above 0.75. The original keeps all three scaled components stored, as a dot product reads them.
 // FUNCTION: LEGORACERS2 0x476d40
-int cEffectFlameTrails::FUN_00476d40(sVec3 p_dir)
+int cEffectFlameTrails::IsFlameVertical(sVec3 p_dir)
 {
 	float lenSq = FUN_inline_FlameLenSq(p_dir);
 	if (lenSq > 0.0001f) {

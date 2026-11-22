@@ -48,7 +48,7 @@ inline sSmokeUv FUN_inline_Uv(float p_u, float p_v)
 // FUNCTION: LEGORACERS2 0x470110
 void cEffectCarSmoke::Initialise()
 {
-	m_texture = ((cUnk0x549dfcEffectView*) gpRenderer)->FUN_004c0b70("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
+	m_texture = ((cUnk0x549dfcEffectView*) gpRenderer)->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
 	m_count = 0;
 }
 
@@ -57,13 +57,13 @@ void cEffectCarSmoke::VTable0x10()
 {
 	sUnk0x67a318Node** slot = m_particles;
 	for (int i = m_count; i > 0; i--) {
-		g_unk0x67a318.FUN_004bd590(*slot);
+		g_unk0x67a318.FreeParticle(*slot);
 		*slot = 0;
 		slot++;
 	}
 
 	m_count = 0;
-	((cUnk0x549dfcEffectView*) gpRenderer)->FUN_004c0ee0(m_texture, 1);
+	((cUnk0x549dfcEffectView*) gpRenderer)->UnloadTexture(m_texture, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x470190
@@ -98,7 +98,7 @@ int cEffectCarSmoke::VTable0x04()
 			if (t <= 0.0f) {
 				m_count--;
 				*slot = m_particles[m_count];
-				g_unk0x67a318.FUN_004bd590(node);
+				g_unk0x67a318.FreeParticle(node);
 				continue;
 			}
 
@@ -157,13 +157,13 @@ void cEffectCarSmoke::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x470430
-int cEffectCarSmoke::FUN_00470430(sVec3* p_pos, float p_life, unsigned int p_color)
+int cEffectCarSmoke::StartSmokeParticle(sVec3* p_pos, float p_life, unsigned int p_color)
 {
 	if (m_count == 0x100) {
 		return 0;
 	}
 
-	sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
+	sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
 	if (node == 0) {
 		return 0;
 	}
@@ -171,8 +171,8 @@ int cEffectCarSmoke::FUN_00470430(sVec3* p_pos, float p_life, unsigned int p_col
 	m_particles[m_count] = node;
 	m_count++;
 
-	cRandom* random = FUN_004b99b0();
-	float size = random->m_float1.FUN_0043bcb0() * 0.5f;
+	cRandom* random = GetRandomWrapper();
+	float size = random->m_float1.rand() * 0.5f;
 	node->m_unk0x1c = p_color;
 	node->m_unk0x0c = p_color;
 	node->m_unk0x48 = 2;
@@ -190,7 +190,7 @@ int cEffectCarSmoke::FUN_00470430(sVec3* p_pos, float p_life, unsigned int p_col
 	tex.m_uv[1] = uv1;
 	*(sSmokeTex*) &node->m_unk0x20 = tex;
 
-	sVec3* offset = g_unk0x55449c->m_unk0x5c->FUN_0047b400(3.0f);
+	sVec3* offset = g_unk0x55449c->m_unk0x5c->GetGust(3.0f);
 	sVec3 v = *offset;
 	v.m_y = v.m_y + 0.01f;
 	sVec3* dst = &node->m_unk0x00; // match-only
@@ -198,7 +198,7 @@ int cEffectCarSmoke::FUN_00470430(sVec3* p_pos, float p_life, unsigned int p_col
 
 	sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;
 	if (p_life == 0.0f) {
-		float r = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1);
+		float r = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
 		state->m_duration = 3.0f;
 		state->m_phase = 2;
 		state->m_time = r * 4.0f + 2.0f;
@@ -207,7 +207,7 @@ int cEffectCarSmoke::FUN_00470430(sVec3* p_pos, float p_life, unsigned int p_col
 
 	state->m_duration = p_life;
 	float half = p_life * 0.5f;
-	float r = FUN_inline_RandomFloat(&FUN_004b99b0()->m_float1);
+	float r = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
 	state->m_phase = 2;
 	state->m_time = (r * half) + half;
 	return 1;
@@ -222,7 +222,7 @@ void cEffectCarSmoke::FUN_00470630(sVec3* p_center)
 		sVec3 pos = *p_center;
 		pos.m_x = (float) sin(angle) * 3.0f + pos.m_x;
 		pos.m_z = (float) cos(angle) * 3.0f + pos.m_z;
-		FUN_00470430(&pos, 0.0f, 0x7f7f7f7f);
+		StartSmokeParticle(&pos, 0.0f, 0x7f7f7f7f);
 		angle = step + angle;
 	}
 }
@@ -230,5 +230,5 @@ void cEffectCarSmoke::FUN_00470630(sVec3* p_center)
 // FUNCTION: LEGORACERS2 0x4706d0
 int cEffectCarSmoke::FUN_004706d0(sVec3* p_pos, float p_life, unsigned int p_color)
 {
-	return FUN_00470430(p_pos, p_life, p_color);
+	return StartSmokeParticle(p_pos, p_life, p_color);
 }

@@ -162,9 +162,9 @@ public:
 	cModelAndSpotLight(sObjectDesc* p_desc)
 		: cSpotLight(p_desc), m_rotation(sVec3Init(0.0f, 0.0f, 0.0f), 1.0f)
 	{
-		FUN_004aa410(((sLightDesc*) p_desc)->m_model, &m_position.m_x, &m_rotation.m_x, 0);
+		CreateRenderObject(((sLightDesc*) p_desc)->m_model, &m_position.m_x, &m_rotation.m_x, 0);
 	}
-	virtual ~cModelAndSpotLight() { FUN_004aa530(); }
+	virtual ~cModelAndSpotLight() { DeleteRenderObject(); }
 
 	virtual void FUN_004a2f10();
 	virtual void FUN_004a2fe0();

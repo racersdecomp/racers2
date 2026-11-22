@@ -42,7 +42,7 @@ void sSkelBone::FUN_004f60f0(const short* p_entry, cSkeleton* p_owner)
 // rotated by the parent (or, for the root, offset by the owner's position and rotated by its
 // body rotation) plus the parent's position.
 // FUNCTION: LEGORACERS2 0x4f61a0
-void sSkelBone::FUN_004f61a0()
+void sSkelBone::CalcBonePos()
 {
 	if (m_parentIndex >= 0) {
 		m_worldRot = m_parent->m_worldRot;

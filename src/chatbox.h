@@ -67,13 +67,13 @@ struct sChatLine {
 class cChatHandler {
 public:
 	cChatHandler();                          // 0x495020
-	void FUN_00495060();                 // clear the input line
-	void FUN_00495080();                 // clear the history
+	void ClearEditLine();                 // clear the input line
+	void ClearLines();                 // clear the history
 	void FUN_004950c0();                 // advance the history ring and clear its new line
 	sChatLine* FUN_00495100(int p_offset);
 	cChatHandler* FUN_00495130(unsigned int* p_canAdd);
 	void FUN_00495150();                 // enter pressed: add to history, send
-	void FUN_004952b0();                 // process queued keys
+	void Update();                 // process queued keys
 
 	sChatLine m_lines[11]; // 0x000
 	int m_current;         // 0x23c
@@ -86,7 +86,7 @@ public:
 // Pool of 0x80 slots with in-use flags, 0x280 bytes.
 class cSlotPool {
 public:
-	int* FUN_00495360();
+	int* GetTracker();
 	void FUN_00495390();
 
 	int m_slots[0x80];       // 0x000

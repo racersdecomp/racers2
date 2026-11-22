@@ -64,8 +64,8 @@ ATOM FUN_004b4750(WNDPROC p_wndProc, HBRUSH p_background)
 	wc.cbClsExtra = 0;
 	wc.cbWndExtra = 0;
 	wc.hInstance = instance;
-	wc.hIcon = LoadIconA(instance, MAKEINTRESOURCE(FUN_0049a760()->VTable0x3c()));
-	if (FUN_0049a760()->VTable0x14()) {
+	wc.hIcon = LoadIconA(instance, MAKEINTRESOURCE(GetApp()->VTable0x3c()));
+	if (GetApp()->VTable0x14()) {
 		wc.hCursor = NULL;
 	}
 	else {
@@ -117,7 +117,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 		rect.top = 0;
 		rect.right = p_width;
 		rect.bottom = p_height;
-		AdjustWindowRectEx(&rect, WS_OVERLAPPEDWINDOW, FUN_0049a760()->VTable0x14(), WS_EX_OVERLAPPEDWINDOW);
+		AdjustWindowRectEx(&rect, WS_OVERLAPPEDWINDOW, GetApp()->VTable0x14(), WS_EX_OVERLAPPEDWINDOW);
 		wnd = CreateWindowExA(
 			WS_EX_OVERLAPPEDWINDOW,
 			"Saracen II",
@@ -139,7 +139,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 	}
 
 	HWND view;
-	if (FUN_0049a760()->VTable0x14()) {
+	if (GetApp()->VTable0x14()) {
 		view = CreateWindowExA(
 			0,
 			"static",
@@ -155,7 +155,7 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 			NULL
 		);
 		if (!view) {
-			FUN_004ab2a0("Could not make view window");
+			Fatal("Could not make view window");
 		}
 	}
 	else {
@@ -170,8 +170,8 @@ int FUN_004b4800(int p_unused, int p_x, int p_y, int p_width, int p_height, int 
 	g_unk0x67a4a0.m_hwnd = wnd;
 	g_unk0x67a4a0.m_view = view;
 
-	if (FUN_0049a760()->VTable0x14()) {
-		g_unk0x67a4a0.m_accel = LoadAcceleratorsA(g_unk0x67a4a0.m_hInstance, MAKEINTRESOURCE(FUN_0049a760()->VTable0x40()));
+	if (GetApp()->VTable0x14()) {
+		g_unk0x67a4a0.m_accel = LoadAcceleratorsA(g_unk0x67a4a0.m_hInstance, MAKEINTRESOURCE(GetApp()->VTable0x40()));
 	}
 
 	return 1;

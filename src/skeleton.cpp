@@ -64,9 +64,9 @@ int cSkeleton::VTable0x18(float p_time)
 		return 0;
 	}
 
-	FUN_004c22c0();
+	RefreshSkeletonForNewFrame();
 	if (m_unk0x1b4 == 1) {
-		FUN_004c2790(p_time);
+		CalculateHeadPoint(p_time);
 	}
 
 	m_unk0x18c |= 2;
@@ -107,8 +107,8 @@ void cSkeleton::VTable0x2c()
 	unsigned int flags = (m_unk0x18c |= 0x4000);
 	if ((flags & 0x2000) && (flags & 0x1000) && (flags & 4) != 1) {
 		if (m_unk0x284) {
-			if (!FUN_004f5d60()->VTable0x04((cRenderSkin*) m_unk0x284)) {
-				m_unk0x284->FUN_004e8090();
+			if (!GetPlatformSpecificAccelerator()->VTable0x04((cRenderSkin*) m_unk0x284)) {
+				m_unk0x284->ProcessBlendVertices();
 				m_unk0x284->FUN_004e82b0();
 			}
 		}
@@ -137,7 +137,7 @@ void cSkeleton::FUN_004a2f10()
 	if ((m_flags & 0x800000) == 0) {
 		cFile file((const char*) &m_params, 0, 0);
 		int size = file.FUN_004a22c0();
-		sSkelFileHeader* header = (sSkelFileHeader*) cMemorySystem::GetInstance()->FUN_004a40d0(size, "skeleton buffer space");
+		sSkelFileHeader* header = (sSkelFileHeader*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "skeleton buffer space");
 		file.FUN_004a2290(header, size, 1);
 
 		m_unk0x190 = header->m_numBones;
@@ -157,14 +157,14 @@ void cSkeleton::FUN_004a2f10()
 		unsigned int* flags = &m_unk0x1e4->m_flags;
 		*flags |= 0x400000;
 
-		cMemorySystem::GetInstance()->Free(header);
+		cMemorySystem::GetMemorySys()->Free(header);
 	}
 
 	cGeneralMobile::FUN_004a2f10();
 	m_unk0x18c &= ~1;
 	m_unk0x1ec = FUN_inline_Vec3(0, 0, 0);
 	m_unk0x1f8 = FUN_inline_Vec3(0, 0, 0);
-	FUN_004c22c0();
+	RefreshSkeletonForNewFrame();
 
 	m_unk0x284 = (cUnk0x284*) m_unk0x48->m_unk0x08->m_unk0x18;
 	if (m_unk0x284) {
@@ -207,7 +207,7 @@ void cSkeleton::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x4c22c0
-void cSkeleton::FUN_004c22c0()
+void cSkeleton::RefreshSkeletonForNewFrame()
 {
 	sSkelBone* bones = m_unk0x194;
 	sVec3 offset = bones[0].m_offset;
@@ -242,7 +242,7 @@ void cSkeleton::FUN_004c22c0()
 }
 
 // FUNCTION: LEGORACERS2 0x4c24b0
-void cSkeleton::FUN_004c24b0(const sVec3* p_vec)
+void cSkeleton::SetExternalForce(const sVec3* p_vec)
 {
 	m_unk0x288 = *p_vec;
 	m_unk0x18c |= 0x20000;
@@ -270,7 +270,7 @@ int cSkeleton::VTable0x20()
 			m_unk0x18c &= ~0x20000;
 		}
 
-		return cMobileBody::FUN_004a67b0();
+		return cMobileBody::StandardUpdatePhysics();
 	}
 
 	if (!(m_unk0x18c & 0x10000)) {
@@ -296,7 +296,7 @@ int cSkeleton::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x4c26e0
-void cSkeleton::FUN_004c26e0(int p_a)
+void cSkeleton::HeadOverride(int p_a)
 {
 	if (m_unk0x198 >= 0) {
 		if (p_a) {
@@ -316,7 +316,7 @@ void cSkeleton::FUN_004c26e0(int p_a)
 int cSkeleton::VTable0x24()
 {
 	if (!(m_unk0x18c & 0x400)) {
-		return FUN_004a6620();
+		return StandardPreparePhysics();
 	}
 
 	return 0;
@@ -329,7 +329,7 @@ void cSkeleton::FUN_004c2770(float p_angle)
 }
 
 // FUNCTION: LEGORACERS2 0x4c2790
-void cSkeleton::FUN_004c2790(float p_time)
+void cSkeleton::CalculateHeadPoint(float p_time)
 {
 	if (m_unk0x198 < 0) {
 		return;
@@ -362,7 +362,7 @@ void cSkeleton::FUN_004c2790(float p_time)
 	target.FUN_004a4e00(matrix);
 	target.FUN_004a4c80();
 
-	result.FUN_004a5850(target, sVec3C(0.0f, 0.0f, 0.0f), m_unk0x1a8, 1);
+	result.CreateLineOfSightOri(target, sVec3C(0.0f, 0.0f, 0.0f), m_unk0x1a8, 1);
 
 	sVec3C forward(0.0f, 0.0f, 1.0f);
 	matrix.FUN_004a4d30(&parentInv);
@@ -379,7 +379,7 @@ void cSkeleton::FUN_004c2790(float p_time)
 		if (t < 1.0f) {
 			sQuat from = root->m_rot;
 			sQuat last = m_unk0x1bc;
-			result.FUN_004a5780(from, last, t);
+			result.LinearInterpolatation(from, last, t);
 			m_unk0x1cc = p_time + m_unk0x1cc;
 		}
 		else {
@@ -393,11 +393,11 @@ void cSkeleton::FUN_004c2790(float p_time)
 		}
 		sQuat last = m_unk0x1bc;
 		sQuat current = result;
-		result.FUN_004a5780(last, current, m_unk0x1cc);
+		result.LinearInterpolatation(last, current, m_unk0x1cc);
 	}
 
 	root->m_rot = result;
-	root->FUN_004f61a0();
+	root->CalcBonePos();
 	m_unk0x1bc = result;
 	m_unk0x1d4 = result;
 }
@@ -419,7 +419,7 @@ static inline void FUN_inline_SkelSetColumn(sMatrix33& p_m, int p_c, const sVec3
 }
 
 // FUNCTION: LEGORACERS2 0x4c2b60
-void cSkeleton::FUN_004c2b60(sVec3* p_pos, sQuat* p_rot)
+void cSkeleton::GetHeadPosAndOrient(sVec3* p_pos, sQuat* p_rot)
 {
 	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
 

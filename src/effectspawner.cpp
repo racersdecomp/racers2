@@ -180,14 +180,14 @@ static inline void FUN_inline_InitPool(sFxPool* p_pool, void* p_data, int p_stri
 }
 
 // FUNCTION: LEGORACERS2 0x473250
-void cExplosionManager::FUN_00473250()
+void cExplosionManager::Initialise()
 {
 	int i;
 	char path[0x80];
 
 	m_unk0xcc = 0;
 	if (m_unk0x00 == 0) {
-		static sBoulderDesc s_desc(sFxDescHead(2, sName24("Explosion Object"), sName24(g_unk0x553888)),
+		static sBoulderDesc ExplosionObjectGM(sFxDescHead(2, sName24("Explosion Object"), sName24(g_unk0x553888)),
 			sFxDescBody(sFxPlacementC(sFxVec3C(0.0f, 0.0f, 0.0f), sFxQuatC(sFxVec3C(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0.0f),
 				1000.0f, sFxVec3C(1.0f, 1.0f, 1.0f)),
 			"game data\\common\\effects\\explosions\\models\\rock.md2");
@@ -211,32 +211,32 @@ void cExplosionManager::FUN_00473250()
 		FUN_inline_InitPool(&m_unk0x6c, new cFxIdleB[8], 8, 8);
 
 		cUnk0x549dfcEffectView* renderer = FUN_inline_EffectView();
-		m_unk0xbc = renderer->FUN_004c0b70("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
+		m_unk0xbc = renderer->LoadTexture("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
 		renderer = FUN_inline_EffectView();
-		m_unk0xc0 = renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", 0, -1, 1, 1);
+		m_unk0xc0 = renderer->LoadTexture("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", 0, -1, 1, 1);
 		renderer = FUN_inline_EffectView();
-		m_unk0xc4 = renderer->FUN_004c0b70("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		m_unk0xc4 = renderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 
 		for (i = 0; i < 0x10; i++) {
 			sprintf(path, "game data\\common\\effects\\explosions\\textures\\ring%02d.tga", i + 1);
-			m_unk0x7c[i] = FUN_inline_EffectView()->FUN_004c0b70(path, 0, -1, 1, 1);
+			m_unk0x7c[i] = FUN_inline_EffectView()->LoadTexture(path, 0, -1, 1, 1);
 		}
 
-		static sName24 s_lavaName("Lava Fire");
-		static sFileName s_lavaFile("Game Data\\sounds\\common\\lavashot.vag");
+		static sName24 SoundName("Lava Fire");
+		static sFileName SoundFileName("Game Data\\sounds\\common\\lavashot.vag");
 
 		cPS2SoundInterface* sm = FUN_004af2f0(1);
 		for (i = 0; i < 0x20; i++) {
 			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(i);
-			sprintf(s_desc.m_head.m_name.m_name, "Explosion Boulder %d", i);
-			item->m_host = new cFxHost(8, (sGeneralMobileDesc*) &s_desc);
+			sprintf(ExplosionObjectGM.m_head.m_name.m_name, "Explosion Boulder %d", i);
+			item->m_host = new cFxHost(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
 			item->m_host->FUN_004a2f10();
 			item->m_host->m_flags |= 0x400000;
-			item->FUN_00472c80(0);
+			item->ToggleDebrisObject(0);
 
-			sInitSoundEffect sound(s_desc.m_head.m_name, s_lavaName, s_lavaFile);
+			sInitSoundEffect sound(ExplosionObjectGM.m_head.m_name, SoundName, SoundFileName);
 			sm->VTable0x34((sSoundDesc*) &sound, item->m_host, 0);
-			item->m_sound = sm->VTable0x44(item->m_host, &s_lavaName);
+			item->m_sound = sm->VTable0x44(item->m_host, &SoundName);
 			item->m_sound->VTable0x08(0x180);
 			item->m_sound->VTable0x2c(150.0f, 250.0f);
 		}
@@ -349,7 +349,7 @@ inline void sFxPool::FUN_00473ec0()
 }
 
 // FUNCTION: LEGORACERS2 0x473c80
-void cExplosionManager::FUN_00473c80()
+void cExplosionManager::Shutdown()
 {
 	int i;
 	cPS2SoundInterface* sm = FUN_004af2f0(1);
@@ -365,11 +365,11 @@ void cExplosionManager::FUN_00473c80()
 	}
 
 	for (i = 0xf; i >= 0; i--) {
-		FUN_inline_EffectView()->FUN_004c0ee0(m_unk0x7c[i], 1);
+		FUN_inline_EffectView()->UnloadTexture(m_unk0x7c[i], 1);
 	}
-	FUN_inline_EffectView()->FUN_004c0ee0(m_unk0xc4, 1);
-	FUN_inline_EffectView()->FUN_004c0ee0(m_unk0xc0, 1);
-	FUN_inline_EffectView()->FUN_004c0ee0(m_unk0xbc, 1);
+	FUN_inline_EffectView()->UnloadTexture(m_unk0xc4, 1);
+	FUN_inline_EffectView()->UnloadTexture(m_unk0xc0, 1);
+	FUN_inline_EffectView()->UnloadTexture(m_unk0xbc, 1);
 
 	m_unk0x6c.FUN_00473ec0();
 	m_unk0x5c.FUN_00473ec0();
@@ -421,47 +421,47 @@ cFxClient* cExplosionManager::FUN_00473f00(sFxPool* p_pool)
 }
 
 // FUNCTION: LEGORACERS2 0x473f80
-void cExplosionManager::FUN_00473f80(sVec3* p_pos, float p_scale)
+void cExplosionManager::InitiateFireball(sVec3* p_pos, float p_scale)
 {
 	cExplosionFireball* flip = (cExplosionFireball*) FUN_00473f00(&m_unk0x0c);
 	if (flip != 0) {
-		flip->FUN_004712c0(p_pos, 80.0f, 0x10, m_unk0xbc);
+		flip->Initiate(p_pos, 80.0f, 0x10, m_unk0xbc);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x473fb0
-void cExplosionManager::FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d)
+void cExplosionManager::InitiateHotFragments(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d)
 {
 	cExplosionHotFragments* burst = (cExplosionHotFragments*) FUN_00473f00(&m_unk0x1c);
 	if (burst != 0) {
-		burst->FUN_004718d0(p_pos, p_a * 0.15f, (float) (int) g_unk0x579140 * p_b, m_unk0xc4, p_c, *(int*) &p_colour, p_d);
+		burst->Initiate(p_pos, p_a * 0.15f, (float) (int) g_unk0x579140 * p_b, m_unk0xc4, p_c, *(int*) &p_colour, p_d);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x474010
-void cExplosionManager::FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e)
+void cExplosionManager::InitiateBlastRing(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e)
 {
 	cExplosionBlastRing* trail = (cExplosionBlastRing*) FUN_00473f00(&m_unk0x2c);
 	if (trail != 0) {
-		trail->FUN_00471f40(p_pos, p_a * 50.0f, p_b, (float) (int) g_unk0x579140 * p_c, p_d, 60.0f, 0x10, (int) m_unk0x7c, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (sVec3*) p_e);
+		trail->Initiate(p_pos, p_a * 50.0f, p_b, (float) (int) g_unk0x579140 * p_c, p_d, 60.0f, 0x10, (int) m_unk0x7c, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (sVec3*) p_e);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x474070
-void cExplosionManager::FUN_00474070(sVec3* p_pos, float p_a, int p_count, cModel* p_model)
+void cExplosionManager::InitiateSmokingDebris(sVec3* p_pos, float p_a, int p_count, cModel* p_model)
 {
 	if (p_model == 0) {
 		p_model = m_unk0xc8;
 	}
 
-	if (FUN_004b99b0()->m_unk0x48 != 0) {
+	if (GetRandomWrapper()->m_unk0x48 != 0) {
 		if (m_unk0xcc == 0) {
 			cObject* terrain = gpRaceData->m_unk0x48;
 			m_unk0xcc = 1;
 			if (terrain != 0) {
 				int id = *(int*) ((char*) terrain + 0x4a58);
 				if (id != -1) {
-					m_unk0xc8->FUN_004a95b0(-1, id);
+					m_unk0xc8->ReplaceTexture(-1, id);
 				}
 			}
 		}
@@ -472,7 +472,7 @@ void cExplosionManager::FUN_00474070(sVec3* p_pos, float p_a, int p_count, cMode
 			do {
 				cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) FUN_00473f00(pool);
 				if (item != 0) {
-					item->FUN_004725d0(p_pos, p_model, 0.0f, 1, m_unk0xc4, 20.0f, 1.0f);
+					item->Initiate(p_pos, p_model, 0.0f, 1, m_unk0xc4, 20.0f, 1.0f);
 				}
 				n--;
 			} while (n != 0);
@@ -481,7 +481,7 @@ void cExplosionManager::FUN_00474070(sVec3* p_pos, float p_a, int p_count, cMode
 }
 
 // FUNCTION: LEGORACERS2 0x474120
-void cExplosionManager::FUN_00474120(sColour p_colour, sVec3* p_pos, float p_speed, float p_range)
+void cExplosionManager::InitiateScreenFlash(sColour p_colour, sVec3* p_pos, float p_speed, float p_range)
 {
 	sFxPool* pool = &m_unk0x5c;
 	cExplosionScreenFlash* sprite = (cExplosionScreenFlash*) FUN_00473f00(pool);
@@ -492,9 +492,9 @@ void cExplosionManager::FUN_00474120(sColour p_colour, sVec3* p_pos, float p_spe
 }
 
 // FUNCTION: LEGORACERS2 0x474170
-void cExplosionManager::FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model)
+void cExplosionManager::InitiateVolanicBoulder(sVec3* p_pos, int p_a, int p_b, cModel* p_model)
 {
-	if (FUN_004b99b0()->m_unk0x48 != 0) {
+	if (GetRandomWrapper()->m_unk0x48 != 0) {
 		cModel* model = p_model;
 		if (model == 0) {
 			model = m_unk0xc8;
@@ -502,31 +502,31 @@ void cExplosionManager::FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_m
 
 		cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) FUN_00473f00(&m_unk0x4c);
 		if (item != 0) {
-			item->FUN_004725d0(p_pos, model, 100.0f, 8, m_unk0xc0, *(float*) &p_a, *(float*) &p_b);
+			item->Initiate(p_pos, model, 100.0f, 8, m_unk0xc0, *(float*) &p_a, *(float*) &p_b);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4741d0
-void cExplosionManager::FUN_004741d0(sVec3* p_pos, float p_scale, int p_type)
+void cExplosionManager::Initiate(sVec3* p_pos, float p_scale, int p_type)
 {
 	unsigned char type = p_type;
 	if (type & 1) {
-		FUN_00473f80(p_pos, p_scale);
+		InitiateFireball(p_pos, p_scale);
 	}
 	if (type & 2) {
-		FUN_00473fb0(p_pos, p_scale, 3.0f, 1000, 0xffff00, 1.0f);
+		InitiateHotFragments(p_pos, p_scale, 3.0f, 1000, 0xffff00, 1.0f);
 	}
 	if (type & 4) {
-		FUN_00474010(p_pos, p_scale, 15.0f, 2.0f, 0.0f, 0, 0, 0);
+		InitiateBlastRing(p_pos, p_scale, 15.0f, 2.0f, 0.0f, 0, 0, 0);
 	}
 	if (type & 0x10) {
-		FUN_00474070(p_pos, p_scale, 5, 0);
+		InitiateSmokingDebris(p_pos, p_scale, 5, 0);
 	}
 	if (type & 0x20) {
 		sColour colour;
 		*(unsigned int*) &colour = 0xffff8000;
-		FUN_00474120(colour, 0, 1.0f, 1.0f);
+		InitiateScreenFlash(colour, 0, 1.0f, 1.0f);
 	}
 }
 

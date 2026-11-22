@@ -50,12 +50,12 @@ const float g_unk0x533bbc = 1.5f;
 const float g_unk0x533bc0 = 1.0f;
 // GLOBAL: LEGORACERS2 0x533bc4
 const float g_unk0x533bc4 = -0.35f;
-// 0x533bc8 (1.8f, the trail's half width) is a literal in FUN_0048ca50.
+// 0x533bc8 (1.8f, the trail's half width) is a literal in UpdateTrail.
 // GLOBAL: LEGORACERS2 0x533bcc
 const float g_unk0x533bcc = 1.2f;
 // GLOBAL: LEGORACERS2 0x533be0
 const float g_unk0x533be0 = 1.0f;
-// 0x533ca0 (0.81525f, upward drift of the spark) is a literal in FUN_0048ca50.
+// 0x533ca0 (0.81525f, upward drift of the spark) is a literal in UpdateTrail.
 // GLOBAL: LEGORACERS2 0x533bd0
 const float g_unk0x533bd0 = 10.0f;
 
@@ -132,12 +132,12 @@ void cWeaponSlizer::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		if (g_unk0x548c80 == -1) {
-			g_unk0x548c80 = g_renderer->FUN_004c0b70(g_unk0x548c78, 0, -1, 1, 1);
+			g_unk0x548c80 = g_renderer->LoadTexture(g_unk0x548c78, 0, -1, 1, 1);
 		}
 		if (g_unk0x548c84 == -1) {
-			g_unk0x548c84 = g_renderer->FUN_004c0b70(g_unk0x548c7c, 0, -1, 1, 1);
+			g_unk0x548c84 = g_renderer->LoadTexture(g_unk0x548c7c, 0, -1, 1, 1);
 		}
-		FUN_0048d310();
+		LoadSounds();
 		cWeaponSensor* sensor = new cWeaponSensor;
 		m_unk0x1dc = sensor;
 		sensor->m_flags |= 0x400000;
@@ -183,13 +183,13 @@ void cWeaponSlizer::FUN_004a2fe0()
 {
 	m_unk0x1dc->FUN_004a2fe0();
 	FUN_0048d3e0();
-	FUN_0048ca20();
+	FreeTrailParticles();
 	if (g_unk0x548c80 != -1) {
-		g_renderer->FUN_004c0ee0(g_unk0x548c80, 1);
+		g_renderer->UnloadTexture(g_unk0x548c80, 1);
 		g_unk0x548c80 = -1;
 	}
 	if (g_unk0x548c84 != -1) {
-		g_renderer->FUN_004c0ee0(g_unk0x548c84, 1);
+		g_renderer->UnloadTexture(g_unk0x548c84, 1);
 		g_unk0x548c84 = -1;
 	}
 	cWeapon::FUN_004a2fe0();
@@ -241,7 +241,7 @@ struct sSlizerKart {
 };
 
 // FUNCTION: LEGORACERS2 0x48bb00
-void cWeaponSlizer::FUN_0048bb00()
+void cWeaponSlizer::Launch()
 {
 	sMatrix33* kartMat = ((sSlizerKart*) m_unk0x190->m_unk0x1e8)->m_body.GetMatrix();
 	FUN_inline_SdColumn(m_unk0x1a4, kartMat, 2);
@@ -249,7 +249,7 @@ void cWeaponSlizer::FUN_0048bb00()
 	m_unk0xc0 = m_unk0x1a4;
 	float angle = FUN_0048bee0();
 	if (angle != 0.0f) {
-		FUN_004a5d20(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
+		RotVectorAroundAnAxis(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
 	}
 	m_unk0x1a4 *= g_unk0x576210 * g_unk0x5790d4;
 	sVec3* kartVel = &m_unk0x190->m_unk0x1e8->m_unk0x118;
@@ -288,7 +288,7 @@ void cWeaponSlizer::FUN_0048bb00()
 	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;
 	sVec3 next = m_pos;
 	FUN_inline_SdAddScaled(g_unk0x5790d4, next, m_unk0xc0);
-	m_unk0x1dc->FUN_0048d8d0(&next, &m_unk0x1b0, &m_unk0xc0);
+	m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &m_unk0xc0);
 	m_unk0x1d8 = 0;
 	m_unk0x194 = 0;
 	m_unk0x1bc = g_unk0x533bd4;
@@ -329,7 +329,7 @@ sSlizerAngles g_unk0x57669c;
 // FUNCTION: LEGORACERS2 0x48bee0
 float cWeaponSlizer::FUN_0048bee0()
 {
-	if (m_unk0x190->FUN_0044a4f0(1)->m_unk0x01 & 0x40) {
+	if (m_unk0x190->GetControlData(1)->m_unk0x01 & 0x40) {
 		return -c_pi;
 	}
 	return 0.0f;
@@ -345,13 +345,13 @@ void cWeaponSlizer::VTable0x60()
 	d -= *ownerPos;
 	if (d.FUN_00431ef0(d) < 1000000.0f) {
 		sVec3* at = &m_pos;
-		g_unk0x55449c->m_unk0x64->FUN_00473f80(at, 1.0f);
+		g_unk0x55449c->m_unk0x64->InitiateFireball(at, 1.0f);
 		sColour colour;
 		colour.m_r = 0x40;
 		colour.m_g = 0x40;
 		colour.m_b = 0xff;
 		colour.m_a = 0;
-		g_unk0x55449c->m_unk0x64->FUN_00473fb0(at, 1.5f, 3.0f, 0x100, colour, 1.0f);
+		g_unk0x55449c->m_unk0x64->InitiateHotFragments(at, 1.5f, 3.0f, 0x100, colour, 1.0f);
 		m_unk0x2cb4->VTable0x34();
 	}
 	}
@@ -371,7 +371,7 @@ void cWeaponSlizer::VTable0x60()
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	FUN_004b9830((cCollisionObject*) m_unk0x1dc->m_unk0x08);
 	cWeapon::VTable0x60();
-	FUN_0048ca20();
+	FreeTrailParticles();
 	m_unk0x2cac->VTable0x38();
 }
 
@@ -392,8 +392,8 @@ int cWeaponSlizer::VTable0x18(float p_time)
 	switch (m_unk0x184) {
 	case 5:
 		m_unk0x194f = p_time + m_unk0x194f;
-		if (!(m_unk0x190->FUN_0044a4f0(0)->m_unk0x01 & 8) || m_unk0x194f > g_unk0x533be0) {
-			FUN_0048bb00();
+		if (!(m_unk0x190->GetControlData(0)->m_unk0x01 & 8) || m_unk0x194f > g_unk0x533be0) {
+			Launch();
 		}
 		return 1;
 	case 4:
@@ -423,7 +423,7 @@ int cWeaponSlizer::VTable0x18(float p_time)
 		rot.FUN_004a55f0(mat);
 		cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
 		body->SetRot(&rot);
-		FUN_0048ca50(p_time);
+		UpdateTrail(p_time);
 		m_unk0x194f = p_time + m_unk0x194f;
 		if (m_unk0x194f > g_unk0x533bdc) {
 			VTable0x60();
@@ -541,7 +541,7 @@ int cWeaponSlizer::VTable0x20()
 		m_unk0xa8 = m_unk0xc0;
 		sVec3 next = m_pos;
 		FUN_inline_SdAddScaled(g_unk0x5790d4, next, m_unk0xc0);
-		m_unk0x1dc->FUN_0048d8d0(&next, &m_unk0x1b0, &m_unk0xc0);
+		m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &m_unk0xc0);
 		return 1;
 	}
 	return 0;
@@ -584,10 +584,10 @@ void cWeaponSlizer::FUN_0048c9f0()
 }
 
 // FUNCTION: LEGORACERS2 0x48ca20
-void cWeaponSlizer::FUN_0048ca20()
+void cWeaponSlizer::FreeTrailParticles()
 {
 	for (int i = 0; i < 0x30; i++) {
-		g_unk0x67a318.FUN_004bd590(m_unk0x1e0[i]);
+		g_unk0x67a318.FreeParticle(m_unk0x1e0[i]);
 		m_unk0x1e0[i] = 0;
 	}
 }
@@ -599,7 +599,7 @@ void cWeaponSlizer::FUN_0048d3e0()
 }
 
 // FUNCTION: LEGORACERS2 0x48ca50
-void cWeaponSlizer::FUN_0048ca50(float p_time)
+void cWeaponSlizer::UpdateTrail(float p_time)
 {
 	m_unk0x2ca4 = (m_unk0x2ca4 + 1) % 0x40;
 	sSlizerTrail* trail = &m_unk0x2a4[m_unk0x2ca4];
@@ -709,7 +709,7 @@ sSlizerSoundDesc g_unk0x5760f8 = sSlizerSoundDesc("SL_FIRE", "game data\\sounds\
 sSlizerSoundDesc g_unk0x576580 = sSlizerSoundDesc("SL_EXPLODE", "game data\\sounds\\weapons\\slhit.vag", "noname");
 
 // FUNCTION: LEGORACERS2 0x48d310
-void cWeaponSlizer::FUN_0048d310()
+void cWeaponSlizer::LoadSounds()
 {
 	cUnk0x4af2f0* sm = FUN_004af2f0(1);
 	sm->VTable0x34((sSoundDesc*) &g_unk0x576228, this, 0);
@@ -746,7 +746,7 @@ void cWeaponSlizer::FUN_0048c910()
 	sSlizerTex tex(g_unk0x548c80, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	sUnk0x67a318Node** slot = m_unk0x1e0;
 	for (int i = 0x30; i != 0; i--) {
-		sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
+		sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
 		if (node) {
 			node->m_unk0x0c = g_unk0x576220;
 			node->m_unk0x48 = 2;
@@ -820,7 +820,7 @@ void cWeaponSensor::FUN_004a2f10()
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	sVec3C up(0.0f, -1.0f, 0.0f);
 	sVec3C zero(0.0f, 0.0f, 0.0f);
-	((cCollisionObject*) m_unk0x08)->FUN_004d8460(&zero, &up, g_unk0x533bd0);
+	((cCollisionObject*) m_unk0x08)->SetupAsRay(&zero, &up, g_unk0x533bd0);
 	m_flags = (m_flags & 0xffe03fff) | 0x2000;
 }
 
@@ -849,7 +849,7 @@ static inline void FUN_inline_DiskAddScaled(sVec3& p_d, const sVec3& p_v, float 
 }
 
 // FUNCTION: LEGORACERS2 0x48d8d0
-void cWeaponSensor::FUN_0048d8d0(const sVec3* p_pos, const sVec3* p_dir, const sVec3* p_vel)
+void cWeaponSensor::SetSensorPosition(const sVec3* p_pos, const sVec3* p_dir, const sVec3* p_vel)
 {
 	sVec3C up(0.0f, 1.0f, 0.0f);
 	sVec3 w;
@@ -861,7 +861,7 @@ void cWeaponSensor::FUN_0048d8d0(const sVec3* p_pos, const sVec3* p_dir, const s
 	m_unk0x194.FUN_004a4c80();
 	m_pos = *p_pos;
 	FUN_inline_DiskAddScaled(m_pos, m_unk0x194, 2.0f);
-	m_rot.FUN_004a5b90(up, m_unk0x194);
+	m_rot.CreateReorientationQuat(up, m_unk0x194);
 	FUN_0048d830();
 }
 

@@ -238,7 +238,7 @@ public:
 // Tracked point the characters walk to (g_unk0x554470->m_unk0x6c). Provisional.
 class cUnk0x46a100 {
 public:
-	void FUN_0046a100(sVec3* p_out);
+	void GetDriverPos(sVec3* p_out);
 };
 
 // The objects at 0x554470 (unk554470.h cUnk0x554470), 0x5544b4 (bonusgame.h cBonusGameManager), 0x554474
@@ -352,11 +352,11 @@ public:
 	virtual void VTable0x68(int p_a) {}             // 0x68
 
 	// The driver is a cLegoRacer (aisupervisor.h).
-	void FUN_00449750(int p_a, int p_b, float p_c, float p_d)
+	void ProcessNormalRacerCamera(int p_a, int p_b, float p_c, float p_d)
 	{
-		((cLegoRacer*) this)->FUN_00449750((cCamera*) p_a, (int*) p_b, p_c, p_d);
+		((cLegoRacer*) this)->ProcessNormalRacerCamera((cCamera*) p_a, (int*) p_b, p_c, p_d);
 	}
-	unsigned int* FUN_0044a4f0(int p_a) { return (unsigned int*) ((cLegoRacer*) this)->FUN_0044a4f0(p_a); }
+	unsigned int* GetControlData(int p_a) { return (unsigned int*) ((cLegoRacer*) this)->GetControlData(p_a); }
 
 	int m_unk0x58;                 // 0x58 index into gpRaceData's table
 	char m_unk0x5c[0x60 - 0x5c];   // 0x5c
@@ -425,37 +425,37 @@ public:
 	int VTable0x18(float p_time);   // vtable+0x18 (0x44f250)
 	void FUN_004a2f10();            // vtable+0x10 (0x44ec50)
 	void FUN_004a2fe0();            // vtable+0x1c (0x44f0d0)
-	void FUN_00450e70();
-	void FUN_004512a0();
+	void SetupLegodudeFootsteps();
+	void InitialiseShield();
 	int VTable0x44(int p_a, int p_b); // vtable+0x44 (0x450e40)
 	// FUNCTION: LEGORACERS2 0x44f530
 	virtual int VTable0x50() { return sizeof(*this); } // vtable+0x50
 
-	void FUN_0044f570(int p_a);
-	void FUN_0044f5d0(int p_a, int p_b);
-	void FUN_0044f610(int p_a);
-	void FUN_0044f650(int p_a);
-	void FUN_0044f690(int p_a);
-	void FUN_00450300(const char* p_name, float p_a, int p_b);
-	void FUN_0044f6e0(int p_state);
-	void FUN_0044f7c0(const sVec3* p_pos);
-	void FUN_0044f820(const sVec3* p_pos);
+	void PickHead(int p_a);
+	void PickTorso(int p_a, int p_b);
+	void PickLegs(int p_a);
+	void PickExpression(int p_a);
+	void PickFace(int p_a);
+	void SetNextBuilderAnim(const char* p_name, float p_a, int p_b);
+	void ChangeMiniFigMode(int p_state);
+	void ForceMinifigPosition(const sVec3* p_pos);
+	void DoSeatPositionThing(const sVec3* p_pos);
 	void FUN_0044f920();
-	void FUN_0044f960();
-	void FUN_0044fac0(float p_time);
-	void FUN_00450070(float p_time);
-	void FUN_00450720(float p_time);
-	void FUN_0044fec0();
-	void FUN_004503e0();
-	void FUN_00450500();
-	void FUN_00450c30();
+	void ModeInitDriving();
+	void ModeDriving(float p_time);
+	void ModeBuilder(float p_time);
+	void ModeOnFoot(float p_time);
+	void ModeInitBuilder();
+	void ModeInitCarBuilder();
+	void ModeInitOnFoot();
+	void ModeInitStanding();
 	void FUN_0044fe60(const sVec3* p_vec);
 	void FUN_00450c10();
 	void FUN_00450d10(float p_time);
-	void FUN_00450d60();
-	void FUN_00451440();
-	void FUN_004504a0(float p_time);
-	void FUN_004513f0();
+	void MakeTheMiniFigLookSomewhereInteresting();
+	void UpdateShield();
+	void ModeCarBuilder(float p_time);
+	void ShutdownShield();
 	void FUN_00451540(float p_a);
 	void FUN_00451210();
 

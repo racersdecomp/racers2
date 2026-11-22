@@ -74,7 +74,7 @@ sBitSetInit::sBitSetInit(unsigned char p_group)
 	}
 
 	if (p_group != 0xfc) {
-		FUN_004a3a60(p_group);
+		FlipLayer(p_group);
 	}
 }
 
@@ -215,15 +215,15 @@ void cReverbAreaManager::FUN_0043d750()
 }
 
 // FUNCTION: LEGORACERS2 0x43d7b0
-void cReverbAreaManager::FUN_0043d7b0(int p_effect, float p_a, float p_b)
+void cReverbAreaManager::SetDefaultsAndInitialise(int p_effect, float p_a, float p_b)
 {
 	m_defaultEffect = p_effect;
 	m_unk0x7c = p_a;
 	m_unk0x80 = p_b;
 
-	int count = cObjectList::FUN_004a2dd0()->FUN_004ab1c0();
+	int count = cObjectList::GetpObjList()->GetNumWorldCameras();
 	for (int i = 0; i < count; i++) {
-		m_listeners[i] = cObjectList::FUN_004a2dd0()->FUN_004ab220(i);
+		m_listeners[i] = cObjectList::GetpObjList()->GetWorldCamera(i);
 	}
 
 	for (i = 0; i < 2; i++) {
@@ -235,7 +235,7 @@ void cReverbAreaManager::FUN_0043d7b0(int p_effect, float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x43d830
-int cReverbAreaManager::FUN_0043d830(cObject* p_listener)
+int cReverbAreaManager::IsOutsideAllAreas(cObject* p_listener)
 {
 	for (int i = 0; i < 2; i++) {
 		if (!m_listeners[i]) {
@@ -334,7 +334,7 @@ cReverbArea* cReverbAreaManager::FUN_0043dc40(const sVec3* p_pos)
 	if (unk) {
 		sVec3 a;
 		sVec3 b;
-		unk->FUN_004c4200(p_pos, &a, &b);
+		unk->GetSupportPoint(p_pos, &a, &b);
 		if (p_pos->m_y < a.m_y) {
 			flag = 1;
 		}
@@ -383,7 +383,7 @@ void cReverbInit::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 	sReverbInitParams* params = (sReverbInitParams*) m_desc;
-	g_unk0x5544bc->FUN_0043d7b0(params->m_effect, params->m_unk0x50, params->m_unk0x54);
+	g_unk0x5544bc->SetDefaultsAndInitialise(params->m_effect, params->m_unk0x50, params->m_unk0x54);
 	g_unk0x5544bc->FUN_0043db30(0, 1);
 }
 
@@ -414,9 +414,9 @@ int cReverbAreaManager::VTable0x18(float p_time)
 		m_unk0xb4 = 1;
 	}
 
-	int count = cObjectList::FUN_004a2dd0()->FUN_004ab1c0();
+	int count = cObjectList::GetpObjList()->GetNumWorldCameras();
 	for (int i = 0; i < count; i++) {
-		cObject* listener = cObjectList::FUN_004a2dd0()->FUN_004ab220(i);
+		cObject* listener = cObjectList::GetpObjList()->GetWorldCamera(i);
 		const sVec3* src = ((sPosSource*) ((char*) listener + 0x58))->VTable0x14();
 		sVec3 pos = *src;
 		if (m_unk0xb4 == 0 && FUN_0043d870(i, *src) == 0) {

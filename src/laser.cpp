@@ -70,7 +70,7 @@ void cLaserEffect::FUN_004a2f10()
 		float step = g_twoPi * m_unk0xbc / m_count;
 
 		sVec3 perp;
-		FUN_00478a70(&perp, &m_dir);
+		PerpendicularVector(&perp, &m_dir);
 
 		int i = 0;
 		float angle = 0.0f;
@@ -83,7 +83,7 @@ void cLaserEffect::FUN_004a2f10()
 			sVec3 offsetA = perp;
 			centreA *= f1;
 			centreA += m_start;
-			FUN_004a5d20(&offsetA, &m_dir, angle, 0);
+			RotVectorAroundAnAxis(&offsetA, &m_dir, angle, 0);
 			offsetA *= m_unk0xb8;
 			centreA += offsetA;
 
@@ -92,14 +92,14 @@ void cLaserEffect::FUN_004a2f10()
 			centreB += m_start;
 			sVec3 offsetB = perp;
 			nextAngle = angle + step;
-			FUN_004a5d20(&offsetB, &m_dir, nextAngle, 0);
+			RotVectorAroundAnAxis(&offsetB, &m_dir, nextAngle, 0);
 			offsetB *= m_unk0xb8;
 			centreB += offsetB;
 
 			sLaserRing ringA;
 			sLaserRing ringB;
-			ringA.FUN_004789b0(&centreA, &m_dir, m_unk0xb4);
-			ringB.FUN_004789b0(&centreB, &m_dir, m_unk0xb4);
+			ringA.Build(&centreA, &m_dir, m_unk0xb4);
+			ringB.Build(&centreB, &m_dir, m_unk0xb4);
 			m_bolts[i].FUN_00478890(ringA.m_pts, ringB.m_pts, &m_color);
 		}
 
@@ -240,16 +240,16 @@ void sLaserBolt::FUN_00478890(const sVec3* p_ringA, const sVec3* p_ringB, const 
 }
 
 // FUNCTION: LEGORACERS2 0x4789b0
-void sLaserRing::FUN_004789b0(const sVec3* p_centre, const sVec3* p_axis, float p_radius)
+void sLaserRing::Build(const sVec3* p_centre, const sVec3* p_axis, float p_radius)
 {
 	float step = g_twoPi * 0.125f;
 	sVec3 start;
-	FUN_00478a70(&start, p_axis);
+	PerpendicularVector(&start, p_axis);
 	sVec3* p = m_pts;
 	for (int i = 0; i < 8; i++, p++) {
 		float* e = &p->m_z;
 		*p = start;
-		FUN_004a5d20(p, p_axis, (float) i * step, 0);
+		RotVectorAroundAnAxis(p, p_axis, (float) i * step, 0);
 		p->m_x = p_radius * p->m_x;
 		e[-1] = p_radius * e[-1];
 		e[0] = p_radius * e[0];
@@ -269,7 +269,7 @@ static inline float LaserLenSq(float p_x, float p_y, float p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x478a70
-void FUN_00478a70(sVec3* p_out, const sVec3* p_axis)
+void PerpendicularVector(sVec3* p_out, const sVec3* p_axis)
 {
 	float e[3];
 	e[0] = 0.0f;

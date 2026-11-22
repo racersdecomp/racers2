@@ -20,7 +20,7 @@ struct cRenderGroup;
 // SIZE 0x20
 struct sOcclusionCell {
 	void FUN_004d5cd0(float* p_out);                      // the 8 corners, 0x4d5cd0
-	void FUN_004d5da0(float* p_out, float p_extraHeight); // the 8 corners, top raised, 0x4d5da0
+	void SetupCornersWithIncrement(float* p_out, float p_extraHeight); // the 8 corners, top raised, 0x4d5da0
 
 	sVec3 m_centre;     // 0x00
 	float m_radius;     // 0x0c
@@ -66,7 +66,7 @@ class cSourceVertexBuffer {
 public:
 	cSourceVertexBuffer(unsigned short p_flags, short p_count, int p_unk, int p_align)
 	{
-		((sVertexSource*) this)->FUN_004b5f10(p_flags, p_count, p_unk, p_align);
+		((sVertexSource*) this)->Setup(p_flags, p_count, p_unk, p_align);
 	}
 
 	int m_posOffset;            // 0x00 offset of the position in a vertex
@@ -95,22 +95,22 @@ public:
 	{
 		return &m_grid[p_level][(p_y << (m_log2Width - p_level)) + p_x];
 	}
-	int FUN_004d3a60(cCamera* p_camera);
+	int SetViewpoint(cCamera* p_camera);
 	int FUN_004d3e10(int p_x, int p_y);
-	void FUN_004d3f00(sVec3* p_pos);
-	int FUN_004d40a0(sVec3* p_pos, float p_radius, unsigned char* p_out);
+	void SetupVisibleGridList(sVec3* p_pos);
+	int GetOcclusionLink(sVec3* p_pos, float p_radius, unsigned char* p_out);
 	unsigned int FUN_004d42e0(int p_x, int p_y);
 	int FUN_004d4520(float* p_box);
 	int FUN_004d46a0(cCamera* p_camera);
 	void FUN_004d48e0(int p_level, int p_x, int p_y);
 	void FUN_004d4a50(cTerrain2* p_terrain);
 	void FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
-	int FUN_004d5310(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
+	int CreateStaticInformation2(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
 	void FUN_004d54f0(cTerrain2* p_terrain, int p_x, int p_y, int* p_count);
 	int FUN_004d5720(int p_quad, float* p_point);
-	int FUN_004d5c30(int p_x, int p_y, float* p_out);
+	int GetWorldGridCoordinates(int p_x, int p_y, float* p_out);
 	void FUN_004d5e50(const char* p_file);
-	int FUN_004d5f30(const char* p_file);
+	int LoadInformation(const char* p_file);
 
 	cTerrain2* m_terrain;                 // 0x00
 	int m_ready;                          // 0x04 the visibility data exists

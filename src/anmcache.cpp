@@ -51,7 +51,7 @@ cAnimHandler::~cAnimHandler()
 {
 	for (int i = 0x80; i > 0; i--) {
 		if (m_entries[i - 1].m_used && m_entries[i - 1].m_refCount) {
-			FUN_004f67e0(i - 1);
+			FreeAnim(i - 1);
 		}
 	}
 }
@@ -64,7 +64,7 @@ int cAnimHandler::FUN_004f64d0(const char* p_path, const sName24* p_name, int p_
 	for (i = 0; i < 0x80; i++, entry++) {
 		if (entry->m_used && !strcmp(p_path, entry->m_path) && p_name->FUN_inline_Equals(&entry->m_name)) {
 			if (p_load) {
-				FUN_004f6610(i);
+				ActivateAnim(i);
 			}
 			return i;
 		}
@@ -86,7 +86,7 @@ found:
 	entry->m_refCount = 0;
 
 	if (p_load) {
-		FUN_004f6610(i);
+		ActivateAnim(i);
 	}
 
 	m_count++;
@@ -94,7 +94,7 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x4f6610
-void cAnimHandler::FUN_004f6610(int p_index)
+void cAnimHandler::ActivateAnim(int p_index)
 {
 	sAnmEntry* entry = &m_entries[p_index];
 	if (entry->m_refCount) {
@@ -112,8 +112,8 @@ void cAnimHandler::FUN_004f6610(int p_index)
 	cFile file(fileName, 0, 0);
 	int size = file.FUN_004a22c0();
 
-	sAnmHeader* header = (sAnmHeader*) cMemorySystem::GetInstance()->FUN_004a40d0(0x20, "ANM Header");
-	entry->m_data = cMemorySystem::GetInstance()->Alloc(size - 0x20, "ANM Body");
+	sAnmHeader* header = (sAnmHeader*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x20, "ANM Header");
+	entry->m_data = cMemorySystem::GetMemorySys()->GetMemory(size - 0x20, "ANM Body");
 	file.FUN_004a2290(header, 0x20, 1);
 	file.FUN_004a2290(entry->m_data, size - 0x20, 1);
 
@@ -130,15 +130,15 @@ void cAnimHandler::FUN_004f6610(int p_index)
 	entry->m_unk0x13c = 1.0f / entry->m_unk0x138;
 	entry->m_unk0x144 = entry->m_unk0x13c * entry->m_unk0x130;
 
-	cMemorySystem::GetInstance()->Free(header);
+	cMemorySystem::GetMemorySys()->Free(header);
 }
 
 // FUNCTION: LEGORACERS2 0x4f67e0
-void cAnimHandler::FUN_004f67e0(int p_index)
+void cAnimHandler::FreeAnim(int p_index)
 {
 	sAnmEntry* entry = &m_entries[p_index];
 	if (--entry->m_refCount == 0) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(entry->m_data);
 	}
 }

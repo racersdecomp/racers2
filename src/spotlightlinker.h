@@ -17,7 +17,7 @@ public:
 	virtual void FUN_004a2f10();
 	virtual int VTable0x18(float p_time);
 
-	void FUN_00501c70(cUnk0x4d1d90* p_curve, cSpotLight* p_light, float p_time);
+	void FollowSpline(cUnk0x4d1d90* p_curve, cSpotLight* p_light, float p_time);
 
 	sName24 m_unk0x58;         // 0x58
 	cUnk0x4d1d90* m_unk0x70;   // 0x70

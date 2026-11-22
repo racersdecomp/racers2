@@ -220,17 +220,17 @@ cSpline::cSpline(sObjectDesc* p_desc)
 		m_points[i] = desc->m_points[i];
 	}
 
-	FUN_004d1a20();
-	if (FUN_0049a760()->VTable0x14()) {
+	CalculateSplineLength();
+	if (GetApp()->VTable0x14()) {
 		if (m_count < 2) {
-			FUN_004ab2a0("Not enough control points");
+			Fatal("Not enough control points");
 		}
 
 		sVec3 zero;
 		zero.m_x = 0;
 		zero.m_y = 0;
 		zero.m_z = 0;
-		FUN_004aa410((char*) &g_splineModelName, &zero.m_x, &g_splineIdentity.m_x, 1);
+		CreateRenderObject((char*) &g_splineModelName, &zero.m_x, &g_splineIdentity.m_x, 1);
 		cModel* model = new cModel;
 		m_model = model;
 		FUN_004d2670(model);
@@ -244,11 +244,11 @@ cSpline::cSpline(sObjectDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x4d0ee0
 cSpline::~cSpline()
 {
-	if (FUN_0049a760()->VTable0x14() && m_unk0x48) {
-		m_unk0x48->FUN_004a9b40();
-		FUN_004aa530();
-		g_renderer->FUN_004c1050(g_unk0x67b798);
-		g_renderer->FUN_004c0ee0(g_unk0x67b7c4, 1);
+	if (GetApp()->VTable0x14() && m_unk0x48) {
+		m_unk0x48->ShutDown();
+		DeleteRenderObject();
+		g_renderer->UnloadMaterial(g_unk0x67b798);
+		g_renderer->UnloadTexture(g_unk0x67b7c4, 1);
 	}
 
 	operator delete(m_basis);
@@ -263,7 +263,7 @@ void cSpline::FUN_004a2f10()
 		m_points[i] = ((sSplineDescView*) m_desc)->m_points[i];
 	}
 
-	FUN_004d1a20();
+	CalculateSplineLength();
 	m_unk0x70 = -1;
 	m_unk0x6c = -1;
 }
@@ -277,7 +277,7 @@ static inline void FUN_inline_AddScaled(sVec3& p_out, const sVec3& p_v, float p_
 }
 
 // FUNCTION: LEGORACERS2 0x4d0f60
-void cSpline::FUN_004d0f60(sVec3* p_out, int p_index, float p_t)
+void cSpline::GetPoint(sVec3* p_out, int p_index, float p_t)
 {
 	int next = p_index + 1;
 	if (next >= m_count) {
@@ -340,7 +340,7 @@ void cSpline::FUN_004d0f60(sVec3* p_out, int p_index, float p_t)
 }
 
 // FUNCTION: LEGORACERS2 0x4d11c0
-void cSpline::FUN_004d11c0(sVec3* p_out, int p_index, float p_t)
+void cSpline::GetDirection(sVec3* p_out, int p_index, float p_t)
 {
 	int next = p_index + 1;
 	if (next >= m_count) {
@@ -392,7 +392,7 @@ void cSpline::FUN_004d11c0(sVec3* p_out, int p_index, float p_t)
 }
 
 // FUNCTION: LEGORACERS2 0x4d1390
-void cSpline::FUN_004d1390(sVec3* p_out, int p_index, float p_t)
+void cSpline::GetNormal(sVec3* p_out, int p_index, float p_t)
 {
 	int next = p_index + 1;
 	if (next >= m_count) {
@@ -576,27 +576,27 @@ void FUN_004d18c0(short* p_material, short* p_texture)
 	desc.m_blend = 0;
 	*p_material = ((cRenderer*) gpRenderer)->FUN_004be050(&desc, 1);
 	sFileName unused;
-	*p_texture = g_renderer->FUN_004c0b70("Game Data\\Editor Only\\Common\\Textures\\Arrow.tga", 0, -1, 1, 1);
+	*p_texture = g_renderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\Arrow.tga", 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4d1980
-void cSpline::FUN_004d1980(int* p_cursor, int p_index)
+void cSpline::MakeSectionVertices(int* p_cursor, int p_index)
 {
 	for (int i = 1; i <= 8; i++) {
 		float t = (float) i * 0.125f;
 		sVec3 pos;
 		sVec3 up;
 		sVec3 tangent;
-		FUN_004d0f60(&pos, p_index, t);
-		FUN_004d1390(&up, p_index, t);
-		FUN_004d11c0(&tangent, p_index, t);
+		GetPoint(&pos, p_index, t);
+		GetNormal(&up, p_index, t);
+		GetDirection(&tangent, p_index, t);
 		FUN_004d1800(&tangent, &up);
-		FUN_004d1fc0(p_cursor, &pos, &tangent, &up);
+		AddVerticesForCrossSection(p_cursor, &pos, &tangent, &up);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d1a20
-float cSpline::FUN_004d1a20()
+float cSpline::CalculateSplineLength()
 {
 	float total = 0.0f;
 	int count = m_count;
@@ -605,7 +605,7 @@ float cSpline::FUN_004d1a20()
 	}
 
 	for (int i = 0; i < count; i++) {
-		total = FUN_004d1aa0(i, 1.0f, 0.0f, 1) + total;
+		total = CalculateCurveLength(i, 1.0f, 0.0f, 1) + total;
 	}
 
 	m_length = total;
@@ -644,7 +644,7 @@ inline void FUN_inline_CopyVec3(sVec3& p_dst, const sVec3& p_src)
 }
 
 // FUNCTION: LEGORACERS2 0x4d1aa0
-float cSpline::FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store)
+float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_store)
 {
 	if (p_t == 0.0f) {
 		if (p_store != 0) {
@@ -718,7 +718,7 @@ float cSpline::FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store)
 			}
 			else {
 				sVec3 cur;
-				FUN_004d0f60(&cur, p_index, s);
+				GetPoint(&cur, p_index, s);
 				delta = cur;
 				delta -= pos;
 				pos = cur;
@@ -745,7 +745,7 @@ float cSpline::FUN_004d1aa0(int p_index, float p_t, float p_t0, int p_store)
 }
 
 // FUNCTION: LEGORACERS2 0x4d1d90
-float cSpline::FUN_004d1d90(sVec3* p_out, float p_distance, int* p_index)
+float cSpline::GetPointAtDistance(sVec3* p_out, float p_distance, int* p_index)
 {
 	float dist = p_distance;
 	if (dist > m_length) {
@@ -820,13 +820,13 @@ float cSpline::FUN_004d1d90(sVec3* p_out, float p_distance, int* p_index)
 			t = 1.0f;
 		}
 
-		got = FUN_004d1aa0(index, t, 0.0f, 0);
+		got = CalculateCurveLength(index, t, 0.0f, 0);
 		if (got <= high && got >= dist - 0.01f) {
 			break;
 		}
 	}
 
-	FUN_004d0f60(p_out, index, t);
+	GetPoint(p_out, index, t);
 	*p_index = index;
 	return t;
 }
@@ -836,12 +836,12 @@ void cSpline::FUN_004d1f70(int* p_cursor)
 {
 	sVec3 pos;
 	sVec3 tangent;
-	FUN_004d0f60(&pos, 0, 0.0f);
-	FUN_004d11c0(&tangent, 0, 0.0f);
-	FUN_004d1fc0(p_cursor, &pos, &tangent, &m_points[0].m_up);
+	GetPoint(&pos, 0, 0.0f);
+	GetDirection(&tangent, 0, 0.0f);
+	AddVerticesForCrossSection(p_cursor, &pos, &tangent, &m_points[0].m_up);
 }
 
-// Vertex writers of the eight-vertex quad pair (FUN_004d1fc0); every value goes through one sVec3 there.
+// Vertex writers of the eight-vertex quad pair (AddVerticesForCrossSection); every value goes through one sVec3 there.
 struct sSplineUV {
 	float m_u;
 	float m_v;
@@ -863,7 +863,7 @@ inline void FUN_inline_SetUV(cSourceVertexBuffer& p_vb, int p_i, const sVec3& p_
 }
 
 // FUNCTION: LEGORACERS2 0x4d1fc0
-void cSpline::FUN_004d1fc0(int* p_cursor, sVec3* p_pos, sVec3* p_tangent, sVec3* p_up)
+void cSpline::AddVerticesForCrossSection(int* p_cursor, sVec3* p_pos, sVec3* p_tangent, sVec3* p_up)
 {
 	sVec3 t; // one scratch vector for every position, negated normal and uv pair (the original reuses one slot)
 	sVec3 side;
@@ -877,8 +877,8 @@ void cSpline::FUN_004d1fc0(int* p_cursor, sVec3* p_pos, sVec3* p_tangent, sVec3*
 	side *= 0.5f;
 
 	cSourceVertexBuffer source(0xb, 8, 2, 4);
-	cMemorySystem* mm0 = cMemorySystem::GetInstance();
-	source.m_data = (unsigned char*) mm0->Alloc(source.m_count * source.m_stride, "cSourceVertexBuffer");
+	cMemorySystem* mm0 = cMemorySystem::GetMemorySys();
+	source.m_data = (unsigned char*) mm0->GetMemory(source.m_count * source.m_stride, "cSourceVertexBuffer");
 	source.m_owned = 1;
 
 	// Eight vertices: the top side on the left, then the right (position, normal, texture coordinates).
@@ -962,7 +962,7 @@ void cSpline::FUN_004d1fc0(int* p_cursor, sVec3* p_pos, sVec3* p_tangent, sVec3*
 	((cSplineVertexView*) m_model->m_groups->m_meshes[0].m_unk0x0c)->V10(&source, *p_cursor);
 	*p_cursor = *p_cursor + 8;
 	if (source.m_owned && source.m_data) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(source.m_data);
 	}
 }
@@ -1061,11 +1061,11 @@ void cSpline::FUN_004d2670(cModel* p_model)
 
 	int i;
 	for (i = 0; i < m_count - 1; i++) {
-		FUN_004d1980(&cursor, i);
+		MakeSectionVertices(&cursor, i);
 	}
 
 	if (m_closed != 0) {
-		FUN_004d1980(&cursor, m_count - 1);
+		MakeSectionVertices(&cursor, m_count - 1);
 	}
 
 	mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));

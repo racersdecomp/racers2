@@ -20,11 +20,11 @@ static const float c_pi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x679e98
 cCameraFactory g_cameraFactory;
 
-// The camera last made current by FUN_004ba280.
+// The camera last made current by Use.
 // GLOBAL: LEGORACERS2 0x679ef0
 cCamera* gpCurrentCamera = 0;
 
-// Set when the first camera has been created without the editor (FUN_0049a760()->VTable0x14()).
+// Set when the first camera has been created without the editor (GetApp()->VTable0x14()).
 // GLOBAL: LEGORACERS2 0x679ef4
 int g_unk0x679ef4 = 0;
 
@@ -34,7 +34,7 @@ cObject* cCameraFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	sCameraDesc* desc = (sCameraDesc*) p_desc;
 
-	if (!FUN_0049a760()->VTable0x14()) {
+	if (!GetApp()->VTable0x14()) {
 		if (g_unk0x679ef4) {
 			return 0;
 		}
@@ -173,7 +173,7 @@ void cCamera::FUN_004a2f10()
 	m_unk0x348 = 0;
 
 	if (m_unk0x1c0) {
-		FUN_004ba3b0();
+		SetCameraActive();
 	}
 }
 
@@ -184,10 +184,10 @@ void cCamera::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x4ba280
-void cCamera::FUN_004ba280()
+void cCamera::Use()
 {
 	gpCurrentCamera = this;
-	FUN_004ba3b0();
+	SetCameraActive();
 
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(&m_rot);
@@ -206,7 +206,7 @@ void cCamera::FUN_004ba280()
 
 	if (m_unk0x1cc) {
 		if (g_unk0x67bafc) {
-			g_unk0x67bafc->FUN_004d3a60(this);
+			g_unk0x67bafc->SetViewpoint(this);
 		}
 
 		if (m_unk0x314 == 1) {
@@ -221,7 +221,7 @@ void cCamera::FUN_004ba280()
 }
 
 // FUNCTION: LEGORACERS2 0x4ba370
-float cCamera::FUN_004ba370(const sVec3* p_point)
+float cCamera::GetZOrder(const sVec3* p_point)
 {
 	const sVec3* pos = GetPos();
 	return (p_point->m_z - pos->m_z) * m_unk0x308.m_z + (p_point->m_y - pos->m_y) * m_unk0x308.m_y +
@@ -229,7 +229,7 @@ float cCamera::FUN_004ba370(const sVec3* p_point)
 }
 
 // FUNCTION: LEGORACERS2 0x4ba3b0
-void cCamera::FUN_004ba3b0()
+void cCamera::SetCameraActive()
 {
 	m_unk0x1c0 = 1;
 	int height = m_viewport.m_height;
@@ -298,7 +298,7 @@ void cCamera::FUN_004ba3b0()
 }
 
 // FUNCTION: LEGORACERS2 0x4ba810
-void cCamera::FUN_004ba810(sViewport p_viewport)
+void cCamera::SetDimensions(sViewport p_viewport)
 {
 	FUN_inline_CameraDisplay()->VTable0xb4(m_unk0x1c4, p_viewport);
 	m_viewport = p_viewport;
@@ -337,12 +337,12 @@ int cCamera::VTable0x20()
 			case 1:
 				return FUN_004bab60(target);
 			case 3:
-				return FUN_004bade0();
+				return FlyCamera();
 			case 2:
 				return FUN_004bac80(target);
 			case 4: {
 				cMobileBody* other = (cMobileBody*) m_unk0x184->m_unk0x54;
-				return FUN_004baf90(other, target);
+				return PointAtObjectFromHost(other, target);
 			}
 			}
 		}
@@ -373,7 +373,7 @@ int cCamera::FUN_004baa90(cMobileBody* p_target)
 
 	if (other) {
 		rot = *GetRot();
-		rot.FUN_004a5780(*other, rot, VTable0x60());
+		rot.LinearInterpolatation(*other, rot, VTable0x60());
 	}
 	else {
 		rot = *p_target->GetRot();
@@ -448,22 +448,22 @@ int cCamera::FUN_004bac80(cMobileBody* p_target)
 	sVec3 look = *p_target->GetPos();
 	look.m_y += 0.8f;
 	sQuat rot = *GetRot();
-	rot.FUN_004a5850(look, *GetPos(), sVec3C(0.0f, 1.0f, 0.0f), 0);
+	rot.CreateLineOfSightOri(look, *GetPos(), sVec3C(0.0f, 1.0f, 0.0f), 0);
 	SetRot(&rot);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4bade0
-int cCamera::FUN_004bade0()
+int cCamera::FlyCamera()
 {
 	sUnk0x448750 input;
 	for (int i = 0; i < 2; i++) {
-		input.FUN_00448750(i, 0);
+		input.SetAxis(i, 0);
 	}
 
 	input.m_unk0x00 = 0;
 	input.m_buttons = 0;
-	gpControlInterface->FUN_004b8250(this, (sControllerState*) &input, 0, 0);
+	gpControlInterface->ReadController(this, (sControllerState*) &input, 0, 0);
 
 	float yaw = input.m_dx * 0.00012303150f;
 	float pitch = input.m_dy * 0.00012303150f;
@@ -500,9 +500,9 @@ int cCamera::FUN_004bade0()
 	m_unk0x324.m_x += pitch;
 
 	sMatrix33 euler;
-	euler.FUN_004a4f60(m_unk0x324);
+	euler.RotAnglesToMatrix(m_unk0x324);
 	sMatrix33 transposed;
-	transposed.FUN_004a5040(euler);
+	transposed.Transpose(euler);
 	sQuat rot;
 	rot.FUN_004a55f0(transposed);
 	SetRot(&rot);
@@ -510,7 +510,7 @@ int cCamera::FUN_004bade0()
 }
 
 // FUNCTION: LEGORACERS2 0x4baf90
-int cCamera::FUN_004baf90(cMobileBody* p_other, cMobileBody* p_target)
+int cCamera::PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target)
 {
 	sVec3 pos = *p_other->GetPos();
 	((cMobileBody*) m_unk0x184->m_unk0x54)->GetPos();
@@ -530,19 +530,19 @@ int cCamera::FUN_004baf90(cMobileBody* p_other, cMobileBody* p_target)
 	sVec3 look = *p_target->GetPos();
 	sQuat rot = *GetRot();
 	sQuat current = *GetRot();
-	rot.FUN_004a5850(look, pos, sVec3C(0.0f, 1.0f, 0.0f), 0);
+	rot.CreateLineOfSightOri(look, pos, sVec3C(0.0f, 1.0f, 0.0f), 0);
 	float t = VTable0x58();
-	rot.FUN_004a5780(rot, current, t);
+	rot.LinearInterpolatation(rot, current, t);
 	SetRot(&rot);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb120
-int cCamera::FUN_004bb120(const sVec3* p_a, const sVec3* p_b, const sVec3* p_c)
+int cCamera::PointAtThereFromHere(const sVec3* p_a, const sVec3* p_b, const sVec3* p_c)
 {
 	SetPos(p_a);
 	sQuat rot = *GetRot();
-	rot.FUN_004a5850(*p_b, *p_a, *p_c, 0);
+	rot.CreateLineOfSightOri(*p_b, *p_a, *p_c, 0);
 	SetRot(&rot);
 	return 1;
 }

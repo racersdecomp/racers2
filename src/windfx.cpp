@@ -37,15 +37,15 @@ void cEffectWind::FUN_0047b260()
 		float range = (0.01f * m_strength) * g_unk0x5790d0;
 		float wide = range + range;
 		sVec3 r;
-		r.m_x = FUN_004b99b0()->m_float1.FUN_inline_Next();
-		r.m_y = FUN_004b99b0()->m_float1.FUN_inline_Next();
-		r.m_z = FUN_004b99b0()->m_float1.FUN_inline_Next();
+		r.m_x = GetRandomWrapper()->m_float1.FUN_inline_Next();
+		r.m_y = GetRandomWrapper()->m_float1.FUN_inline_Next();
+		r.m_z = GetRandomWrapper()->m_float1.FUN_inline_Next();
 		sVec3 g;
 		g.m_x = FUN_inline_WindSym(r.m_x, wide);
 		g.m_y = FUN_inline_WindSym(r.m_y, range);
 		g.m_z = FUN_inline_WindSym(r.m_z, wide);
 		m_gust = g;
-		m_timer = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * m_interval + 0.3f;
+		m_timer = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * m_interval + 0.3f;
 	}
 	else {
 		m_pos.m_x = m_gust.m_x * 0.1f + m_pos.m_x;
@@ -55,15 +55,15 @@ void cEffectWind::FUN_0047b260()
 }
 
 // FUNCTION: LEGORACERS2 0x47b400
-sVec3* cEffectWind::FUN_0047b400(float p_scale)
+sVec3* cEffectWind::GetGust(float p_scale)
 {
 	float scale = p_scale * 0.003f;
 	sVec3 v;
-	v.m_x = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	v.m_x = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
 	v.m_x = (v.m_x + v.m_x) - scale;
-	v.m_y = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	v.m_y = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
 	v.m_y = (v.m_y + v.m_y) - scale;
-	v.m_z = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+	v.m_z = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
 	v.m_z = (v.m_z + v.m_z) - scale;
 	m_offset = v;
 	return &m_offset;

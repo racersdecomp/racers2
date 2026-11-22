@@ -47,7 +47,7 @@ void cLeagueTracks::VTable0x04(cFont* p_font)
 }
 
 // FUNCTION: LEGORACERS2 0x416b90
-void cLeagueTracks::FUN_00416b90(int p_a, sVec2* p_pos, int p_b)
+void cLeagueTracks::Begin(int p_a, sVec2* p_pos, int p_b)
 {
 	FUN_00419740();
 	m_id = p_a;
@@ -57,21 +57,21 @@ void cLeagueTracks::FUN_00416b90(int p_a, sVec2* p_pos, int p_b)
 	int i;
 	sTextDescPod desc;
 	desc.m_font = m_font;
-	m_title = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
+	m_title = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
 	m_unk0xb0 = 0;
 	m_unk0xb4 = 0;
 	if (m_title) {
-		m_unk0xb0 = g_unk0x5544a8->FUN_00423100(-1, m_title);
+		m_unk0xb0 = g_unk0x5544a8->GetMaxTrackNameWidth(-1, m_title);
 		m_unk0xb0 = m_unk0xb0 * g_menuTextScale;
 		m_title->FUN_004b3b70(g_menuWidthText, 4, 0);
 		m_unk0xb4 = m_title->m_width;
 		m_unk0xb4 = m_unk0xb4 * g_menuTextScale;
-		m_title->FUN_004b3920();
+		m_title->Free();
 	}
 	desc.m_layer = 9;
 	for (i = 0; i < 10; i++) {
-		m_labels[i] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
-		m_values[i] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
+		m_labels[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+		m_values[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
 	}
 	float halfName = m_unk0xb4 * 0.5f;
 	sPoint2 left = *(sPoint2*) p_pos;
@@ -79,16 +79,16 @@ void cLeagueTracks::FUN_00416b90(int p_a, sVec2* p_pos, int p_b)
 	sPoint2 right = left;
 	right.m_x = m_unk0xb0 * 0.5f + right.m_x;
 	for (i = 0; i < 10; i++) {
-		m_labels[i]->FUN_004b3d40((sVec2*) &left, -1);
-		m_values[i]->FUN_004b3d40((sVec2*) &right, -1);
+		m_labels[i]->SetPosition((sVec2*) &left, -1);
+		m_values[i]->SetPosition((sVec2*) &right, -1);
 		left.m_y = g_menuRowStep + left.m_y;
 		right.m_y = left.m_y;
 	}
-	FUN_00417010();
+	SetTrackStrings();
 	cMouseControl* cursor = g_unk0x554470->m_cursor;
 	if (cursor && cursor->m_enabled) {
-		cursor->FUN_00424130((sVec2*) &m_mouse);
-		FUN_00417410(&m_hover, cursor);
+		cursor->GetCursorPosition((sVec2*) &m_mouse);
+		GetMouseActiveOption(&m_hover, cursor);
 	}
 	VTable0x00();
 }
@@ -98,11 +98,11 @@ void cLeagueTracks::VTable0x0c()
 {
 	for (int i = 9; i >= 0; i--) {
 		if (m_values[i]) {
-			m_values[i]->FUN_004b3920();
+			m_values[i]->Free();
 			m_values[i] = 0;
 		}
 		if (m_labels[i]) {
-			m_labels[i]->FUN_004b3920();
+			m_labels[i]->Free();
 			m_labels[i] = 0;
 		}
 	}
@@ -140,12 +140,12 @@ int cLeagueTracks::VTable0x10(int* p_out, sMenuInput* p_input)
 			if (*(unsigned char*) &cursor->m_pressed & 1) {
 				pressed = 1;
 			}
-			FUN_00417410(&m_hover, cursor);
+			GetMouseActiveOption(&m_hover, cursor);
 			if (m_hover != -1) {
-				cursor->FUN_00424160(1);
+				cursor->SetCursorActive(1);
 			}
 			sPoint2 pos;
-			cursor->FUN_00424130((sVec2*) &pos);
+			cursor->GetCursorPosition((sVec2*) &pos);
 			if (FUN_inline_AbsBits(m_mouse.m_x - pos.m_x) > 0.0001f || FUN_inline_AbsBits(m_mouse.m_y - pos.m_y) > 0.0001f) {
 				if (m_hover != -1) {
 					sel = m_hover;
@@ -174,12 +174,12 @@ int cLeagueTracks::VTable0x10(int* p_out, sMenuInput* p_input)
 			}
 		}
 		if ((p_input->m_pressed & 1) != 0 || (pressed && m_hover == sel)) {
-			FUN_00416fe0(0);
+			SetControlsActive(0);
 			result = 2;
 			*p_out = 0;
 		}
 		else if ((p_input->m_pressed & 0x202) != 0) {
-			FUN_00416fe0(0);
+			SetControlsActive(0);
 			sel = -1;
 			*p_out = 1;
 		}
@@ -189,23 +189,23 @@ int cLeagueTracks::VTable0x10(int* p_out, sMenuInput* p_input)
 		if (sel != -1) {
 			*p_out = 3;
 		}
-		FUN_00417010();
+		SetTrackStrings();
 		return result;
 	}
 	if (m_active != 0) {
 		return result;
 	}
-	FUN_00417010();
+	SetTrackStrings();
 	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x416fe0
-void cLeagueTracks::FUN_00416fe0(int p_active)
+void cLeagueTracks::SetControlsActive(int p_active)
 {
 	m_active = p_active;
 	if (p_active) {
 		m_selected = 0;
-		FUN_00417010();
+		SetTrackStrings();
 		m_unk0x58 = 1;
 	}
 }
@@ -221,7 +221,7 @@ inline const char* FUN_inline_FormatNumber(char* p_text, int p_number)
 }
 
 // FUNCTION: LEGORACERS2 0x417010
-void cLeagueTracks::FUN_00417010()
+void cLeagueTracks::SetTrackStrings()
 {
 	int rows = gpRaceData->m_unk0x1a6c;
 	float halfName = m_unk0xb4 * 0.5f;
@@ -266,11 +266,11 @@ void cLeagueTracks::FUN_00417010()
 			int number = gpRaceData->m_value[i];
 			value->FUN_004b3b70(FUN_inline_FormatNumber(text, number), 4, 0);
 		}
-		label->FUN_004b3e50(g_menuTextScale);
-		value->FUN_004b3e50(g_menuTextScale);
-		label->FUN_004b3d40((sVec2*) &left, -1);
+		label->SetScale(g_menuTextScale);
+		value->SetScale(g_menuTextScale);
+		label->SetPosition((sVec2*) &left, -1);
 		left.m_y = g_menuRowStep + left.m_y;
-		value->FUN_004b3d40((sVec2*) &right, -1);
+		value->SetPosition((sVec2*) &right, -1);
 		right.m_y = left.m_y;
 		FUN_00417230(i, i == selected);
 	}
@@ -297,8 +297,8 @@ void cLeagueTracks::FUN_00417230(int p_row, int p_selected)
 	else {
 		color.m_all = 0xffffffff;
 	}
-	label->FUN_004b3df0(&color.m_all);
-	value->FUN_004b3df0(&color.m_all);
+	label->SetColour(&color.m_all);
+	value->SetColour(&color.m_all);
 	if (pulse) {
 		label->m_desc.m_flags |= 0x40;
 		value->m_desc.m_flags |= 0x40;
@@ -315,10 +315,10 @@ void cLeagueTracks::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 	cMenuBase::VTable0x14(p_min, p_max);
 	for (int i = 0; i < 10; i++) {
 		if (m_labels[i]) {
-			m_labels[i]->FUN_004b3ee0(p_min, p_max);
+			m_labels[i]->SetClipWindow(p_min, p_max);
 		}
 		if (m_values[i]) {
-			m_values[i]->FUN_004b3ee0(p_min, p_max);
+			m_values[i]->SetClipWindow(p_min, p_max);
 		}
 	}
 }
@@ -332,7 +332,7 @@ void cLeagueTracks::VTable0x00()
 		if (m_labels[i]->m_text[0] != 0) {
 			sPoint2 min;
 			sPoint2 max;
-			m_labels[i]->FUN_004b3f30((sVec2*) &min, (sVec2*) &max);
+			m_labels[i]->GetStringBounds((sVec2*) &min, (sVec2*) &max);
 			if (min.m_y < m_boundsMin.m_y) {
 				m_boundsMin.m_y = min.m_y;
 			}
@@ -347,11 +347,11 @@ void cLeagueTracks::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x417410
-void cLeagueTracks::FUN_00417410(int* p_row, cMouseControl* p_cursor)
+void cLeagueTracks::GetMouseActiveOption(int* p_row, cMouseControl* p_cursor)
 {
 	*p_row = -1;
 	for (int i = 0; i < 10; i++) {
-		if (p_cursor->FUN_004241a0(m_labels[i])) {
+		if (p_cursor->IsCursorWithinStringBounds(m_labels[i])) {
 			*p_row = i;
 			return;
 		}
@@ -359,7 +359,7 @@ void cLeagueTracks::FUN_00417410(int* p_row, cMouseControl* p_cursor)
 }
 
 // FUNCTION: LEGORACERS2 0x417450
-void cLeagueTracks::FUN_00417450(const sVec2* p_pos)
+void cLeagueTracks::SetNewPosition(const sVec2* p_pos)
 {
 	if (FUN_inline_AbsBits(m_pos.m_x - p_pos->m_x) <= 0.0001f && FUN_inline_AbsBits(m_pos.m_y - p_pos->m_y) <= 0.0001f) {
 		return;
@@ -371,11 +371,11 @@ void cLeagueTracks::FUN_00417450(const sVec2* p_pos)
 	left.m_x = left.m_x - halfValue;
 	right.m_x = m_unk0xb0 * 0.5f + right.m_x;
 	for (int i = 0; i < 10; i++) {
-		m_labels[i]->FUN_004b3d40((sVec2*) &left, -1);
-		m_values[i]->FUN_004b3d40((sVec2*) &right, -1);
+		m_labels[i]->SetPosition((sVec2*) &left, -1);
+		m_values[i]->SetPosition((sVec2*) &right, -1);
 		left.m_y = g_menuRowStep + left.m_y;
 		right.m_y = left.m_y;
 	}
-	FUN_00417010();
+	SetTrackStrings();
 	VTable0x00();
 }

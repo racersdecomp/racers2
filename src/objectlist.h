@@ -6,15 +6,15 @@
 // Set of up to 256 bits. The name is a guess.
 class cBitSet {
 public:
-	int FUN_004a3a20(unsigned char p_bit);
-	void FUN_004a3a60(unsigned char p_bit);
+	int IsLayerOn(unsigned char p_bit);
+	void FlipLayer(unsigned char p_bit);
 
 	unsigned int m_bits[8]; // 0x00
 };
 
 // Object description passed to constructors.
 struct sObjectDesc {
-	unsigned int FUN_004a3140();
+	unsigned int GetEditorSleepAll();
 	void FUN_004a3150();
 
 	unsigned int m_flags;       // 0x00
@@ -83,13 +83,13 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x4c(int) {}
 
-	void FUN_004a3040(cObject* p_parent, int p_flag);
-	void FUN_004a3090(int p_flag);
-	void FUN_004a3120(int p_a);
-	void FUN_004e6a30();
-	void FUN_004aa410(char* p_a, float* p_b, float* p_c, int p_d);
-	void FUN_004aa530();
-	int FUN_004aa540();  // objectrender.cpp: visibility test, also sets the fade
+	void LinkToParent(cObject* p_parent, int p_flag);
+	void UnlinkFromParent(int p_flag);
+	void SetFading(int p_a);
+	void UpdateCollObjectPosition();
+	void CreateRenderObject(char* p_a, float* p_b, float* p_c, int p_d);
+	void DeleteRenderObject();
+	int IsVisible();  // objectrender.cpp: visibility test, also sets the fade
 	void FUN_00439b50(int p_param); // bonusvortex.cpp: 0 sets the render/active flag bits 1-3, non-zero clears them
 
 	cTypeId m_type;            // 0x04
@@ -114,28 +114,28 @@ public:
 	cObjectList() : m_unk0x00(0), m_unk0x04(0) {}
 	~cObjectList() {}
 
-	static cObjectList* FUN_004a2dd0(); // GetInstance
+	static cObjectList* GetpObjList(); // GetMemorySys
 
-	void FUN_004a3170(unsigned int p_capacity);
-	void FUN_004a3290(cObject* p_object);
+	void ReallocList(unsigned int p_capacity);
+	void AddObjectToList(cObject* p_object);
 	void FUN_004a3350(cObject* p_object);
-	void FUN_004a33d0();
+	void EnsureHeirarchyOrder();
 	void FUN_004a34a0();
 	void FUN_004a3580();
-	void FUN_004a35f0();
+	void ReInitialiseAllObjects();
 	void FUN_004a36c0(float p_time);
 	void FUN_004a3710();
 	cObject* FUN_004a3780(const sName24* p_name, int p_unused, cBitSet* p_mask);
 
-	void FUN_004e67c0(float p_time);
-	int FUN_004e6ad0(class cContactBuffer** p_out); // collect the contacts and resolve them; returns their number
+	void MoveAllObjects(float p_time);
+	int RespondToCollisions(class cContactBuffer** p_out); // collect the contacts and resolve them; returns their number
 	void FUN_004e6a00();
 	void FUN_004e6aa0(); // update the collision bodies of the collidable objects
 	void FUN_004e7ae0(int*); // match-only: parameter name left out to keep 0x4297d0's file-context tie (G10) after FUN_004e6aa0 was added
-	void FUN_004aa7b0(float p_dt); // objectrender.cpp
-	void FUN_004aa8e0(float p_dt);
-	int FUN_004ab1c0();               // objectrender.cpp
-	cObject* FUN_004ab220(int p_index); // objectrender.cpp
+	void MoveRenderObjectsToSubFrame(float p_dt); // objectrender.cpp
+	void RenderAllObjects(float p_dt);
+	int GetNumWorldCameras();               // objectrender.cpp
+	cObject* GetWorldCamera(int p_index); // objectrender.cpp
 
 	int m_unk0x00; // 0x00
 	int m_unk0x04; // 0x04
@@ -146,11 +146,11 @@ cObject* FUN_004a37f0(const sName24* p_name, int p_unused, cBitSet* p_mask);
 // Frame timer (static instance at 0x6ff520). The name is a guess.
 class cFrameTimer {
 public:
-	cFrameTimer() { FUN_004a3810(0); }
+	cFrameTimer() { ResetTimer(0); }
 	~cFrameTimer() {}
 
-	void FUN_004a3810(int p_a);
-	int FUN_004a3840(float* p_dt);
+	void ResetTimer(int p_a);
+	int UpdateNewFrame(float* p_dt);
 
 	unsigned int m_sec;      // 0x00
 	unsigned int m_usec;     // 0x04
@@ -173,7 +173,7 @@ inline cFrameTimer* FUN_inline_GetFrameTimer()
 	return &s_frameTimer;
 }
 
-void FUN_004a3aa0();
+void AppMainLoop();
 void FUN_004a3ca0();
 
 #endif // OBJECTLIST_H

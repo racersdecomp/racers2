@@ -10,12 +10,12 @@
 // 0x4c4140, 0x4c41a0, 0x4c4200 and 0x4c4cb0 are members of the sUnk0x4faef0Owner placeholder, which
 // is really cTerrain2 (the other users of this class go through that name).
 
-// Per-vertex "hole" flags of the patch built by FUN_004c46e0, one per vertex. At most 90: this unit's
+// Per-vertex "hole" flags of the patch built by BuildCollisionVertices, one per vertex. At most 90: this unit's
 // g_twoPi copy (maths.h) follows at 0x67a684.
 // GLOBAL: LEGORACERS2 0x67a51c
 int g_unk0x67a51c[0x5a];
 
-// Edge flags with nothing set, passed to sTerrainMip::FUN_004cb340.
+// Edge flags with nothing set, passed to sTerrainMip::SetMipEdges.
 // GLOBAL: LEGORACERS2 0x67a688
 sTerrainEdgeFlags g_unk0x67a688;
 
@@ -39,7 +39,7 @@ inline float FUN_inline_TerrainAbs(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x4c3f40
-int cTerrain2::FUN_004c3f40(int p_x, int p_z, float* p_out)
+int cTerrain2::GetCornerPoints(int p_x, int p_z, float* p_out)
 {
 	if (p_x < 0) {
 		return 0;
@@ -57,7 +57,7 @@ int cTerrain2::FUN_004c3f40(int p_x, int p_z, float* p_out)
 		return 0;
 	}
 
-	sTerrainTile* tile = FUN_004cb680(p_x, p_z);
+	sTerrainTile* tile = GetHeightMapGrid(p_x, p_z);
 
 	if ((p_x - tile->m_originX) + 1 >= m_tileW || (p_z - tile->m_originY) + 1 >= m_tileH) {
 		tile = 0;
@@ -73,15 +73,15 @@ int cTerrain2::FUN_004c3f40(int p_x, int p_z, float* p_out)
 	sTerrainPoint* p11;
 
 	if (tile == 0) {
-		p00 = FUN_004cb630(p_x, p_z);
-		p01 = FUN_004cb630(p_x, p_z + 1);
-		p10 = FUN_004cb630(p_x + 1, p_z);
-		p11 = FUN_004cb630(p_x + 1, p_z + 1);
+		p00 = GetHeightmapPoint(p_x, p_z);
+		p01 = GetHeightmapPoint(p_x, p_z + 1);
+		p10 = GetHeightmapPoint(p_x + 1, p_z);
+		p11 = GetHeightmapPoint(p_x + 1, p_z + 1);
 	} else {
 		sTerrainMip* mip = &tile->m_mip[0];
 		p_x = p_x - tile->m_originX;
 		p_z = p_z - tile->m_originY;
-		mip->FUN_004cb340(&g_unk0x67a688);
+		mip->SetMipEdges(&g_unk0x67a688);
 		int i0 = mip->m_width * p_z + p_x;
 		int i1 = (p_z + 1) * mip->m_width + p_x;
 		p00 = mip->m_data + i0;
@@ -111,7 +111,7 @@ int cTerrain2::FUN_004c3f40(int p_x, int p_z, float* p_out)
 // Builds the vertices of the patch x0..x1, z0..z1 into the hull's mesh and the hole flags into
 // g_unk0x67a51c. Fails if the patch lies entirely below p_minY or has fewer than three open vertices.
 // FUNCTION: LEGORACERS2 0x4c46e0
-int cTerrain2::FUN_004c46e0(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
+int cTerrain2::BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
 {
 	sTerrainMip* mip = 0;
 	sTerrainTile* tile;
@@ -162,9 +162,9 @@ int cTerrain2::FUN_004c46e0(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int
 			}
 
 			if (tile == 0) {
-				tile = FUN_004cb680(x, z);
+				tile = GetHeightMapGrid(x, z);
 				mip = &tile->m_mip[0];
-				mip->FUN_004cb340(&g_unk0x67a68c);
+				mip->SetMipEdges(&g_unk0x67a68c);
 			}
 
 			sTerrainPoint* pt = mip->m_data + ((z - tile->m_originY) * mip->m_width - tile->m_originX + x);
@@ -199,7 +199,7 @@ int cTerrain2::FUN_004c46e0(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int
 	return open >= 3;
 }
 
-// Builds the two triangles of every cell of the (p_nx x p_nz) patch FUN_004c46e0 left in the
+// Builds the two triangles of every cell of the (p_nx x p_nz) patch BuildCollisionVertices left in the
 // hull's mesh, skipping the cells whose far corner is a hole.
 // FUNCTION: LEGORACERS2 0x4c4970
 void cTerrain2::FUN_004c4970(scTerrain* p_hull, int p_nx, int p_nz, float p_unused)
@@ -285,7 +285,7 @@ void cTerrain2::FUN_004c4970(scTerrain* p_hull, int p_nx, int p_nz, float p_unus
 
 // Builds the triangles of the cells x0..x1, z0..z1 (at most 9 x 8 of them) into the hull's mesh.
 // FUNCTION: LEGORACERS2 0x4c4bf0
-void cTerrain2::FUN_004c4bf0(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
+void cTerrain2::BuildCollisionMesh(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
 {
 	p_hull->m_mesh.m_numTris = 0;
 	p_hull->m_mesh.m_numVerts = 0;
@@ -306,7 +306,7 @@ void cTerrain2::FUN_004c4bf0(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, in
 		}
 	}
 
-	if (!FUN_004c46e0(p_hull, p_x0, p_z0, p_x1, p_z1, p_minY)) {
+	if (!BuildCollisionVertices(p_hull, p_x0, p_z0, p_x1, p_z1, p_minY)) {
 		p_hull->m_mesh.m_numVerts = 0;
 		p_hull->m_mesh.m_numTris = 0;
 		return;
@@ -318,7 +318,7 @@ void cTerrain2::FUN_004c4bf0(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, in
 // The grid range (in cells, clamped to the terrain) covered by a circle around a point; false if it
 // does not touch the terrain.
 // FUNCTION: LEGORACERS2 0x4c4d30
-int cTerrain2::FUN_004c4d30(const sVec3* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax)
+int cTerrain2::GetTerrainCoverage(const sVec3* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax)
 {
 	sVec3 pos = *p_pos;
 	float cx = (pos.m_x * m_unk0x144) + m_unk0x164;
@@ -394,7 +394,7 @@ sVec3* sUnk0x4faef0Owner::FUN_004c41a0(sVec3* p_out)
 
 // Builds the terrain triangles under a sphere (centre p_a, radius in p_b's bits) into the hull.
 // FUNCTION: LEGORACERS2 0x4c4cb0
-void sUnk0x4faef0Owner::FUN_004c4cb0(scTerrain* p_hull, void* p_a, int p_b)
+void sUnk0x4faef0Owner::BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int p_b)
 {
 	cTerrain2* terrain = (cTerrain2*) this;
 	const sVec3* pos = (const sVec3*) p_a;
@@ -404,10 +404,10 @@ void sUnk0x4faef0Owner::FUN_004c4cb0(scTerrain* p_hull, void* p_a, int p_b)
 	int xMax;
 	int zMax;
 
-	terrain->FUN_004c4d30(pos, radius, &xMin, &zMin, &xMax, &zMax);
+	terrain->GetTerrainCoverage(pos, radius, &xMin, &zMin, &xMax, &zMax);
 
 	if (xMax > xMin && zMax > zMin) {
-		terrain->FUN_004c4bf0(p_hull, xMin, zMin, xMax, zMax, pos->m_y - radius);
+		terrain->BuildCollisionMesh(p_hull, xMin, zMin, xMax, zMax, pos->m_y - radius);
 		return;
 	}
 
@@ -426,19 +426,19 @@ static inline void FUN_inline_ToWorld(cTerrain2* terrain, sVec3* p_a, sVec3* p_b
 }
 
 // FUNCTION: LEGORACERS2 0x4c4200
-int sUnk0x4faef0Owner::FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b)
+int sUnk0x4faef0Owner::GetSupportPoint(const sVec3* p_pos, sVec3* p_a, sVec3* p_b)
 {
 	cTerrain2* terrain = (cTerrain2*) this;
 	sVec3 pos = *p_pos;
 	pos -= *terrain->cObject::m_unk0x54->GetPos();
-	pos.FUN_004a4e50(*terrain->cObject::m_unk0x54->GetMatrix());
+	pos.TransposedMatMul(*terrain->cObject::m_unk0x54->GetMatrix());
 
 	int xMin;
 	int zMin;
 	int xMax;
 	int zMax;
 
-	if (!terrain->FUN_004c4d30(&pos, 0.0f, &xMin, &zMin, &xMax, &zMax)) {
+	if (!terrain->GetTerrainCoverage(&pos, 0.0f, &xMin, &zMin, &xMax, &zMax)) {
 		*p_a = pos;
 		*p_b = sVec3C(0.0f, 1.0f, 0.0f);
 		FUN_inline_ToWorld(terrain, p_a, p_b);
@@ -452,7 +452,7 @@ int sUnk0x4faef0Owner::FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b)
 
 	for (int x = xMin; x <= xMin + 1; x++) {
 		for (int z = zMin; z <= zMin + 1; z++) {
-			sTerrainPoint* point = terrain->FUN_004cb630(x, z);
+			sTerrainPoint* point = terrain->GetHeightmapPoint(x, z);
 			*pp = point;
 			v->m_x = ((float) x - terrain->m_unk0x164) * terrain->m_scaleX;
 			v->m_y = (float) point->m_height * terrain->m_scaleY;

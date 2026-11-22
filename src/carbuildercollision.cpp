@@ -34,13 +34,13 @@ sMatrix33 g_unk0x553890 = FUN_inline_Identity();
 cBrickCollisionData::cBrickCollisionData(cLegoUniqueBlocks* p_bricks)
 {
 	m_bricks = p_bricks;
-	m_buffer = (char*) cMemorySystem::GetInstance()->Alloc(140000, "Memory for storing car builder collision data ");
+	m_buffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(140000, "Memory for storing car builder collision data ");
 }
 
 // FUNCTION: LEGORACERS2 0x403510
 cBrickCollisionData::~cBrickCollisionData()
 {
-	cMemorySystem* mm = cMemorySystem::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_buffer);
 }
 
@@ -71,13 +71,13 @@ void cBrickCollisionData::FUN_00403530(sBrickCell* p_size, sBrickCell* p_out, sB
 
 // Loads the .BCD file of every brick that is in use.
 // FUNCTION: LEGORACERS2 0x4035d0
-void cBrickCollisionData::FUN_004035d0()
+void cBrickCollisionData::ReadBrickCollisionData()
 {
 	char* buffer = m_buffer;
 	m_count = m_bricks->m_count;
 
 	for (int i = 0; i < m_count; i++) {
-		if (!m_bricks->FUN_004048e0(i)) {
+		if (!m_bricks->IsBlockActive(i)) {
 			m_headers[i] = 0;
 			m_cells[i] = 0;
 		}
@@ -86,13 +86,13 @@ void cBrickCollisionData::FUN_004035d0()
 			m_cells[i] = (unsigned char*) buffer + sizeof(sBrickCollisionHeader);
 
 			int category;
-			sFileName name = *m_bricks->FUN_00404830(i, &category);
+			sFileName name = *m_bricks->GetName(i, &category);
 			strcpy(name.FUN_004a23c0(), "BCD");
 
 			cFile file(name.m_name, 0, 0);
 			int size = file.FUN_004a22c0();
 			file.FUN_004a2290(m_headers[i], size, 1);
-			file.FUN_004a22b0();
+			file.Size();
 			buffer += size;
 		}
 	}
@@ -109,7 +109,7 @@ unsigned char* cBrickCollisionData::FUN_004036d0(int p_brick, int p_rot, sBrickC
 }
 
 // FUNCTION: LEGORACERS2 0x403770
-unsigned char cBrickCollisionData::FUN_00403770(int p_brick, int p_rot, sBrickCell* p_cell)
+unsigned char cBrickCollisionData::GetVoxelFlags(int p_brick, int p_rot, sBrickCell* p_cell)
 {
 	return *FUN_004036d0(p_brick, p_rot, p_cell);
 }

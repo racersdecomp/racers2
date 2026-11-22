@@ -60,7 +60,7 @@ public:
 	void VTable0x0c(int p_a); // 0x477f50 draw
 	void VTable0x10();        // 0x4777a0 shut down
 
-	void FUN_00477e70(const sVec3* p_pos, sGeyserColor p_color, float p_strength); // start
+	void GetParticles(const sVec3* p_pos, sGeyserColor p_color, float p_strength); // start
 
 	float m_maxAge;                 // 0x004 particle lifetime
 	int m_state;                    // 0x008 0 idle, 1 rising, 2 full, 3 dying

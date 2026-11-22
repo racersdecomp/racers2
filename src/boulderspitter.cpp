@@ -62,10 +62,10 @@ int cBoulderSpitter::VTable0x18(float p_time)
 
 	m_timer = g_unk0x579114 + m_timer;
 	if (m_interval <= m_timer) {
-		if (FUN_004b99b0()->m_unk0x48 != 0) {
+		if (GetRandomWrapper()->m_unk0x48 != 0) {
 			m_timer = m_timer - m_interval;
 
-			cRandom* r = FUN_004b99b0();
+			cRandom* r = GetRandomWrapper();
 			unsigned int v;
 			if (r->m_unk0x48 == 0) {
 				v = 0;
@@ -78,7 +78,7 @@ int cBoulderSpitter::VTable0x18(float p_time)
 				m_interval = 500.0f;
 			}
 			else {
-				r = FUN_004b99b0();
+				r = GetRandomWrapper();
 				float f = params->m_rate;
 				if (r->m_unk0x48 == 0) {
 					f = 0.0f;
@@ -89,7 +89,7 @@ int cBoulderSpitter::VTable0x18(float p_time)
 				m_interval = (params->m_rate * 0.5f + f) * 1000.0f;
 			}
 
-			r = FUN_004b99b0();
+			r = GetRandomWrapper();
 			float angle = c_boulderPi + c_boulderPi;
 			if (r->m_unk0x48 == 0) {
 				angle = 0.0f;
@@ -98,7 +98,7 @@ int cBoulderSpitter::VTable0x18(float p_time)
 				angle = FUN_inline_RandomFloat(&r->m_float0) * angle;
 			}
 
-			r = FUN_004b99b0();
+			r = GetRandomWrapper();
 			float radiusParam = params->m_radius;
 			double radius;
 			if (r->m_unk0x48 == 0) {
@@ -111,7 +111,7 @@ int cBoulderSpitter::VTable0x18(float p_time)
 			sVec3 pos = params->m_center;
 			pos.m_x = sin(angle) * radius + pos.m_x;
 			pos.m_z = cos(angle) * radius + pos.m_z;
-			g_unk0x55449c->m_unk0x64->FUN_00474170(&pos, params->m_unk0x14, params->m_unk0x18, m_model);
+			g_unk0x55449c->m_unk0x64->InitiateVolanicBoulder(&pos, params->m_unk0x14, params->m_unk0x18, m_model);
 		}
 	}
 
@@ -122,7 +122,7 @@ int cBoulderSpitter::VTable0x18(float p_time)
 void cBoulderSpitter::FUN_004a2fe0()
 {
 	cObject::FUN_004a2fe0();
-	ModelTracker.FUN_004a7a70(m_model);
+	ModelTracker.DeleteModel(m_model);
 	m_model = 0;
 }
 

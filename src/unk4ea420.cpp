@@ -18,7 +18,7 @@ static const float c_pi = 3.1415927f;
 // FUNCTION: LEGORACERS2 0x4ea440
 void cDisplayMovieTexture::VTable0x0c()
 {
-	g_renderer->FUN_004c0ee0(m_id, 0);
+	g_renderer->UnloadTexture(m_id, 0);
 }
 
 // Find the texture of this name among the 4 slots at 0xc7a30 (0x124 bytes each), or set up a free

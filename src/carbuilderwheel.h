@@ -7,7 +7,7 @@
 class cLegoBrickObject;
 
 // Constructors that build an sObjectDesc piece by piece. They are ordinary (not inline) functions
-// defined in carbuilderwheel.cpp after FUN_00403fd0, and other units call them too (0x404100 from
+// defined in carbuilderwheel.cpp after CreateALegoBrick, and other units call them too (0x404100 from
 // 74 places, 0x404150 from 10). In the original they are probably constructors of sVec3, sQuat,
 // sPlacementDesc and sObjectDesc themselves; here they are derived helper types so the shared
 // aggregates in maths.h / stubs.h / objectlist.h keep no constructors.
@@ -60,7 +60,7 @@ struct sObjectDescInit {
 	sFileName m_model;           // 0x5c
 };
 
-cLegoBrickObject* FUN_00403fd0();
+cLegoBrickObject* CreateALegoBrick();
 void FUN_004042a0(cObject* p_object);
 
 extern char g_unk0x553888[];

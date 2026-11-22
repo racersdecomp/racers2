@@ -128,7 +128,7 @@ public:
 	void FUN_00479030(); // empty, shared with many classes (not in this unit)
 	void FUN_004b7d80(void* p_owner, int p_device, int p_unused);    // set owner
 	void FUN_004b7da0(const sControllerBinding* p_binding);           // add binding
-	cControllerInputDevice* FUN_004b7dd0();                           // device of the first binding
+	cControllerInputDevice* GetRealDevice();                           // device of the first binding
 	sControllerBinding* FUN_004b7e30(int p_index);                     // binding
 	sControllerState* FUN_004b7e40(unsigned int p_frame);              // recorded state
 	sControllerState* FUN_004b7eb0();                                  // latest state
@@ -257,11 +257,11 @@ public:
 	void FUN_004b7c50(unsigned int p_rate, unsigned int p_ticksPerFrame);
 	int FUN_004b7c70(int p_keep);
 	void FUN_004b7d40();
-	cController* FUN_004b7f60(void* p_owner, int p_device, int p_create, int p_record);
-	void FUN_004b8010(void* p_owner, void* p_newOwner, int p_device, int p_newDevice);
-	void FUN_004b8040(void* p_owner, int p_device, int p_record, int p_defaults);
-	void FUN_004b8220(void* p_owner, int p_device, const sControllerBinding* p_binding);
-	void FUN_004b8250(void* p_owner, sControllerState* p_state, int p_device, int p_live);
+	cController* GetController(void* p_owner, int p_device, int p_create, int p_record);
+	void ReassignController(void* p_owner, void* p_newOwner, int p_device, int p_newDevice);
+	void AssignControls(void* p_owner, int p_device, int p_record, int p_defaults);
+	void AddNewMapping(void* p_owner, int p_device, const sControllerBinding* p_binding);
+	void ReadController(void* p_owner, sControllerState* p_state, int p_device, int p_live);
 	void FUN_004b8460(sControllerTime* p_time);
 	void FUN_004b8520(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks);
 	unsigned int FUN_004b8570();
@@ -269,7 +269,7 @@ public:
 	void FUN_004b8f40(int p_paused); // pause / resume the game clock (not in this unit)
 	void FUN_004b9030();                                  // restart the interval timer (not in this unit)
 	void FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec); // interval timer elapsed (not in this unit)
-	int FUN_004b86f0(cController* p_record, int p_frames);
+	int PollInputDevice(cController* p_record, int p_frames);
 	void FUN_004b9190(int p_a, const char* p_name); // load the control data file (racemanager.cpp)
 	void FUN_004b90b0(int p_a, const char* p_name); // save it
 };

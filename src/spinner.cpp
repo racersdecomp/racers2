@@ -38,7 +38,7 @@ void cSpinner::FUN_004d7460()
 	(sVec3&) rot *= (float) sin(half);
 	rot.m_w = (float) cos(half);
 	m_rot = rot;
-	m_rot.FUN_004a5310();
+	m_rot.Normalise();
 }
 
 // FUNCTION: LEGORACERS2 0x4d7510
@@ -97,7 +97,7 @@ int cSpinner::VTable0x18(float p_dt)
 			{
 				sQuat rot = *body->VTable0x1c();
 				rot.FUN_004a5500(m_rot);
-				rot.FUN_004a5310();
+				rot.Normalise();
 				body->VTable0x24(&rot);
 			}
 

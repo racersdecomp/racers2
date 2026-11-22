@@ -22,7 +22,7 @@ static const float c_pi = 3.1415927f;
 // the atexit destructors of the statics in FUN_00489b60. 0x4038d0 / 0x403920 (the empty slots of
 // the effect vtables) are folded and not annotated.
 
-// The shared 0x100-entry sine table the ring uses (lazily filled by FUN_004a5e10), defined by
+// The shared 0x100-entry sine table the ring uses (lazily filled by InitSineTable), defined by
 // stubs_u24.cpp until its owner is decompiled.
 
 // GLOBAL: LEGORACERS2 0x575e30
@@ -86,7 +86,7 @@ void cWeaponShockwave::FUN_004a2f10()
 	if (!(m_flags & 0x800000)) {
 		m_ring.Initialise();
 		int& tex = m_unk0x5b0; // match-only: the reference keeps the two texture stores apart (Q6)
-		tex = g_renderer->FUN_004c0b70("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 		m_sparks.m_tex = tex;
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		static sName24 chargeName("SWCharge");
@@ -141,7 +141,7 @@ void cWeaponShockwave::FUN_004a2fe0()
 	sm->VTable0x3c(m_unk0x6b8);
 	sm->VTable0x3c(m_unk0x6b4);
 	sm->VTable0x3c(m_unk0x6b0);
-	g_renderer->FUN_004c0ee0(m_unk0x5b0, 1);
+	g_renderer->UnloadTexture(m_unk0x5b0, 1);
 	m_ring.VTable0x10();
 	m_sparks.VTable0x10();
 }
@@ -197,7 +197,7 @@ int cWeaponShockwave::VTable0x18(float p_time)
 
 			m_unk0x6a0 = 0.75f;
 			m_sparks.FUN_0048ae20(p_time, g_unk0x533aac);
-			m_sparks.FUN_0048b0d0(0.0f, g_unk0x533aac);
+			m_sparks.Update(0.0f, g_unk0x533aac);
 			m_unk0x188 = 2;
 			break;
 		case 2:
@@ -217,11 +217,11 @@ int cWeaponShockwave::VTable0x18(float p_time)
 			}
 
 			m_unk0x6a0 = m_unk0x6a0 * g_unk0x533b98;
-			m_sparks.FUN_0048b0d0(m_unk0x6a4, g_unk0x533aac);
+			m_sparks.Update(m_unk0x6a4, g_unk0x533aac);
 			if (m_unk0x6a4 >= g_unk0x533aac) {
 				m_unk0x188 = 3;
 				m_unk0x6a4 = 0;
-				g_unk0x55449c->m_unk0x68->FUN_0046ff90(g_unk0x533ab0, 10.0f, 0);
+				g_unk0x55449c->m_unk0x68->StartGlobalShake(g_unk0x533ab0, 10.0f, 0);
 				char* body2 = *(char**) (*(char**) ((char*) m_unk0x190 + 0x1e8) + 0x48);
 				// effectspawner.cpp types the 5th argument int (0x3c23d70a = 0.01f) and the last one int (a position).
 				sColour orange;
@@ -232,10 +232,10 @@ int cWeaponShockwave::VTable0x18(float p_time)
 				up.m_x = 0;
 				up.m_y = 1.0f;
 				up.m_z = 0;
-				((cExplosionManager*) g_unk0x55449c->m_unk0x64)->FUN_00474010((sVec3*) &up, 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, (int) (body2 + 0x9c));
+				((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateBlastRing((sVec3*) &up, 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, (int) (body2 + 0x9c));
 				sColour spark;
 				*(unsigned int*) &spark = 0xffffff00;
-				((cExplosionManager*) g_unk0x55449c->m_unk0x64)->FUN_00474120(spark, (sVec3*) &pos, 2.0f, 500.0f);
+				((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateScreenFlash(spark, (sVec3*) &pos, 2.0f, 500.0f);
 				m_sparks.VTable0x10();
 				m_unk0x6b4->VTable0x34();
 				break;
@@ -291,7 +291,7 @@ void cWeaponShockwave::FUN_004aa790()
 		for (int i = 0; i < 6; i++) {
 			float t = m_unk0x670[i];
 			float scale = (((t * 0.0125f) * g_unk0x52f408) + 0.5f) * 30.0f; // match-only: the named 0.5 stops VC6 folding 0.0125 * 0.5
-			m_ring.FUN_0048ad00(m_unk0x670[i], scale, FUN_0048ada0(t), m_unk0x688[i], &top);
+			m_ring.FUN_0048ad00(m_unk0x670[i], scale, CalculateRingColour(t), m_unk0x688[i], &top);
 		}
 
 		m_sparks.FUN_0048b2e0(&raw);
@@ -378,7 +378,7 @@ void cShockwaveRing::Initialise()
 
 	m_count = 0;
 	m_material = g_renderer->FUN_004c0770(&mat, 0);
-	m_tex = g_renderer->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\shockwave\\shock0001.tga", 0, -1, 1, 1);
+	m_tex = g_renderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\shockwave\\shock0001.tga", 0, -1, 1, 1);
 	m_mesh = new cRenderGroup();
 	FUN_inline_ShockSetShort(&m_mesh->m_unk0x02, 99);
 	FUN_inline_ShockSetShort(&m_mesh->m_unk0x00, 0x80);
@@ -389,7 +389,7 @@ void cShockwaveRing::Initialise()
 
 	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cShockRenderer*) gpRenderer)->VTable0x44(9, 0x63, 1, 1);
 	m_mesh->m_unk0x10 = ((cShockRenderer*) gpRenderer)->VTable0x100(0, 0x180);
-	FUN_0048ab80((cShockVB*) m_mesh->m_unk0x0c, 1.0f, 1.0f, 0, 0);
+	FillRingVertexBuffer((cShockVB*) m_mesh->m_unk0x0c, 1.0f, 1.0f, 0, 0);
 	if (m_mesh->m_unk0x10->VTable0x04(0, 0, 1) == 1) {
 		int base = 0;
 		short* p = m_mesh->m_unk0x10->m_unk0x10;
@@ -452,14 +452,14 @@ void cShockwaveRing::VTable0x0c(int p_a)
 	sShockRingEntry* entry = (sShockRingEntry*) p_a;
 	sShockLights lights;
 	m_count = 0;
-	FUN_0048ab80((cShockVB*) m_mesh->m_unk0x0c, entry->m_unk0x14, entry->m_unk0x18, 1, entry->m_unk0x0c);
+	FillRingVertexBuffer((cShockVB*) m_mesh->m_unk0x0c, entry->m_unk0x14, entry->m_unk0x18, 1, entry->m_unk0x0c);
 	sShockColor color;
 	float s = entry->m_unk0x10;
 	color.m_r = s;
 	color.m_g = s;
 	color.m_b = 0.0f;
 	color.m_a = s;
-	*(sShockColor*) ((char*) g_renderer->FUN_004c06d0(m_material) + 0x30) = color;
+	*(sShockColor*) ((char*) g_renderer->GetMaterial(m_material) + 0x30) = color;
 
 	sShockQuat rot(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
 	g_renderer->VTable0x2c(&rot, &entry->m_unk0x00);
@@ -476,13 +476,13 @@ void cShockwaveRing::VTable0x10()
 		operator delete(mesh);
 	}
 
-	g_renderer->FUN_004c0ee0(m_tex, 1);
-	g_renderer->FUN_004c1050(m_material);
+	g_renderer->UnloadTexture(m_tex, 1);
+	g_renderer->UnloadMaterial(m_material);
 }
 
 // Builds the ring's strip of 33 columns of 3 vertices, each column displaced by the noise table.
 // FUNCTION: LEGORACERS2 0x48ab80
-void cShockwaveRing::FUN_0048ab80(cShockVB* p_vb, float p_a, float p_b, int p_c, unsigned int p_d)
+void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, int p_c, unsigned int p_d)
 {
 	float half = p_b * 0.5f;
 	p_b = half;
@@ -496,7 +496,7 @@ void cShockwaveRing::FUN_0048ab80(cShockVB* p_vb, float p_a, float p_b, int p_c,
 		for (int i = 0x21; i != 0; i--) {
 			sVec3 pos;
 			if (!g_sineTableReady) {
-				FUN_004a5e10(g_sineTable, 0x100);
+				InitSineTable(g_sineTable, 0x100);
 				g_sineTableReady = 1;
 			}
 
@@ -508,7 +508,7 @@ void cShockwaveRing::FUN_0048ab80(cShockVB* p_vb, float p_a, float p_b, int p_c,
 			}
 
 			if (!g_sineTableReady) {
-				FUN_004a5e10(g_sineTable, 0x100);
+				InitSineTable(g_sineTable, 0x100);
 				g_sineTableReady = 1;
 			}
 
@@ -555,7 +555,7 @@ void cShockwaveRing::FUN_0048ad00(float p_a, float p_b, float p_c, unsigned int 
 }
 
 // FUNCTION: LEGORACERS2 0x48ada0
-float cWeaponShockwave::FUN_0048ada0(float p_a)
+float cWeaponShockwave::CalculateRingColour(float p_a)
 {
 	if (p_a > 80.0f) {
 		return 0.0f;
@@ -574,7 +574,7 @@ float cWeaponShockwave::FUN_0048ada0(float p_a)
 
 static inline cRandom* ShockRandom()
 {
-	return FUN_004b99b0();
+	return GetRandomWrapper();
 }
 
 // Float sine / cosine (the original's products are float products of these, and each call is an inline site).
@@ -609,7 +609,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 	m_unk0x418 = 0.005f;
 
 	for (int i = 0; i < 0xfa; i++) {
-		sShockNode* node = (sShockNode*) g_unk0x67a318.FUN_004bd4f0();
+		sShockNode* node = (sShockNode*) g_unk0x67a318.GetParticle();
 		if (!node) {
 			return;
 		}
@@ -646,7 +646,7 @@ void sUnk0x67a318Node::FUN_0048b0c0(sColorBGRA p_color)
 }
 
 // FUNCTION: LEGORACERS2 0x48b0d0
-int cShockwaveParticles::FUN_0048b0d0(float p_t, float p_total)
+int cShockwaveParticles::Update(float p_t, float p_total)
 {
 	if (m_count > 0) {
 		unsigned int colors[4];
@@ -674,7 +674,7 @@ int cShockwaveParticles::FUN_0048b0d0(float p_t, float p_total)
 		m_unk0x3f4.m_y = m_unk0x3f4.m_y + m_unk0x418;
 		m_unk0x418 = m_unk0x418 + 0.0025f;
 		sMatrix33 m;
-		m.FUN_004a4f60(m_unk0x3f4);
+		m.RotAnglesToMatrix(m_unk0x3f4);
 		sVec3 a;
 		a.FUN_inline_Set(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
 		sVec3 b;
@@ -743,7 +743,7 @@ void cShockwaveParticles::VTable0x0c(int p_a)
 void cShockwaveParticles::VTable0x10()
 {
 	for (int i = 0; i < m_count; i++) {
-		g_unk0x67a318.FUN_004bd590(m_nodes[i]);
+		g_unk0x67a318.FreeParticle(m_nodes[i]);
 		m_nodes[i] = 0;
 	}
 

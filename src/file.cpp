@@ -18,7 +18,7 @@ BOOL cFile::OpenRead(const char* p_name)
 {
 	const char* name = p_name;
 
-	if (g_unk0x549b58 && !FUN_0049a760()->VTable0x14() && !_stricmp("GameData.dat", p_name)) {
+	if (g_unk0x549b58 && !GetApp()->VTable0x14() && !_stricmp("GameData.dat", p_name)) {
 		m_compressed = TRUE;
 		name = "GameData.gtc";
 		g_unk0x549b58 = 0;
@@ -123,10 +123,10 @@ cCompressedChunkCache::cCompressedChunkCache()
 	if (FUN_0049ada0() >= 2) {
 		cFile file(g_compressInfName, 0, 0);
 		m_numChunks = file.FUN_004a22c0() / sizeof(sCompressedChunkInfo);
-		cMemorySystem* mm = cMemorySystem::GetInstance();
-		m_chunks = (sCompressedChunkInfo*) mm->Alloc(file.FUN_004a22c0(), "sCompressedChunkInfo array");
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
+		m_chunks = (sCompressedChunkInfo*) mm->GetMemory(file.FUN_004a22c0(), "sCompressedChunkInfo array");
 		file.FUN_004a2290(m_chunks, file.FUN_004a22c0(), 1);
-		m_buffer = (unsigned char*) cMemorySystem::GetInstance()->Alloc(0x20080, "Compressed data buffer");
+		m_buffer = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemory(0x20080, "Compressed data buffer");
 	}
 }
 
@@ -134,13 +134,13 @@ cCompressedChunkCache::cCompressedChunkCache()
 cCompressedChunkCache::~cCompressedChunkCache()
 {
 	if (m_buffer) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(m_buffer);
 		m_buffer = NULL;
 	}
 
 	if (m_chunks) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(m_chunks);
 		m_chunks = NULL;
 	}
@@ -153,12 +153,12 @@ void cCompressedChunkCache::LoadChunk(int p_index)
 		m_currentChunk = p_index;
 
 		if (m_filePos != m_chunks[p_index].m_offset) {
-			cFileCat* cat = cFileCat::FUN_004a2500();
+			cFileCat* cat = cFileCat::GetFileCat();
 			cat->m_dataFile.Seek(m_chunks[p_index].m_offset);
 		}
 
 		if (m_chunks[p_index].m_paddedSize < 0x20000) {
-			cFileCat* cat = cFileCat::FUN_004a2500();
+			cFileCat* cat = cFileCat::GetFileCat();
 			cat->m_dataFile.ReadRaw(
 				m_buffer + 0x20040 - m_chunks[p_index].m_paddedSize,
 				m_chunks[p_index].m_paddedSize,
@@ -168,7 +168,7 @@ void cCompressedChunkCache::LoadChunk(int p_index)
 			FUN_004e7bb0(m_buffer + 0x20040 - m_chunks[p_index].m_compSize, m_buffer, 0);
 		}
 		else {
-			cFileCat* cat = cFileCat::FUN_004a2500();
+			cFileCat* cat = cFileCat::GetFileCat();
 			cat->m_dataFile.ReadRaw(m_buffer, 0x20000, m_chunks[p_index].m_offset, 1);
 		}
 

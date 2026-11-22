@@ -37,15 +37,15 @@ void cAnimMaster::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 	m_numBones = m_owner->m_numBones;
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	m_pose.m_rots = (sQuat*) mm->Alloc(m_numBones << 4, "QSpace for anim master");
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	m_pose.m_rots = (sQuat*) mm->GetMemory(m_numBones << 4, "QSpace for anim master");
 
 	for (int i = 0; i < 4; i++) {
 		m_tracks[i] = new cAnimPlayer(m_numBones);
 	}
 
 	m_cache = cAnimHandler::FUN_004f63c0();
-	FUN_004c53a0();
+	SetupAllAnimsInSkeleton();
 	FUN_004c54f0();
 	m_mode = 2;
 	m_runState = 0;
@@ -62,7 +62,7 @@ void cAnimMaster::FUN_004a2fe0()
 		delete m_tracks[i];
 	}
 
-	cMemorySystem* mm = cMemorySystem::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_pose.m_rots);
 	cObject::FUN_004a2fe0();
 }
@@ -81,7 +81,7 @@ int cAnimMaster::VTable0x18(float p_dt)
 
 	switch (m_mode) {
 	case 2:
-		FUN_004c5b50(p_dt);
+		ProcessAutoAnimation(p_dt);
 	case 1:
 		break;
 	default:
@@ -95,18 +95,18 @@ int cAnimMaster::VTable0x18(float p_dt)
 	}
 
 	FUN_004c5750(p_dt, snap);
-	FUN_004c57d0(snap);
+	BlendActiveAnims(snap);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4c53a0
-void cAnimMaster::FUN_004c53a0()
+void cAnimMaster::SetupAllAnimsInSkeleton()
 {
 	char* list;
 	if (!m_animList) {
 		cFile file(m_owner->m_animFile, 0, 0);
 		int size = file.FUN_004a22c0();
-		list = (char*) cMemorySystem::GetInstance()->Alloc(size, "ANIMMASTER buffer");
+		list = (char*) cMemorySystem::GetMemorySys()->GetMemory(size, "ANIMMASTER buffer");
 		file.FUN_004a2290(list, size, 1);
 	}
 	else {
@@ -137,7 +137,7 @@ void cAnimMaster::FUN_004c53a0()
 	}
 
 	if (!m_animList) {
-		cMemorySystem::GetInstance()->Free(list);
+		cMemorySystem::GetMemorySys()->Free(list);
 	}
 
 	m_animList = 0;
@@ -147,7 +147,7 @@ void cAnimMaster::FUN_004c53a0()
 void cAnimMaster::FUN_004c54f0()
 {
 	for (int i = 0; i < m_numAnims; i++) {
-		m_cache->FUN_004f6610(m_anims[i]);
+		m_cache->ActivateAnim(m_anims[i]);
 	}
 }
 
@@ -155,12 +155,12 @@ void cAnimMaster::FUN_004c54f0()
 void cAnimMaster::FUN_004c5530()
 {
 	for (int i = m_numAnims - 1; i >= 0; i--) {
-		m_cache->FUN_004f67e0(m_anims[i]);
+		m_cache->FreeAnim(m_anims[i]);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c5560
-int cAnimMaster::FUN_004c5560(const char* p_name, int p_unused)
+int cAnimMaster::FindAnimationID(const char* p_name, int p_unused)
 {
 	sName24 name(p_name);
 
@@ -174,15 +174,15 @@ int cAnimMaster::FUN_004c5560(const char* p_name, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4c55f0
-void cAnimMaster::FUN_004c55f0(const char* p_name, int p_track)
+void cAnimMaster::InitAnimIntoSlot(const char* p_name, int p_track)
 {
 	cAnimPlayer* track = m_tracks[p_track];
-	int anim = FUN_004c5560(p_name, 1);
+	int anim = FindAnimationID(p_name, 1);
 	track->FUN_004f68c0(&m_cache->m_entries[anim], 1.0f, 1.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x4c5640
-void cAnimMaster::FUN_004c5640(int p_anim, int p_track)
+void cAnimMaster::InitAnimIDIntoSlot(int p_anim, int p_track)
 {
 	m_tracks[p_track]->FUN_004f68c0(&m_cache->m_entries[p_anim], 1.0f, 1.0f);
 }
@@ -194,7 +194,7 @@ void cAnimMaster::FUN_004c5680(int p_track)
 }
 
 // FUNCTION: LEGORACERS2 0x4c56a0
-void cAnimMaster::FUN_004c56a0(int p_track, float p_speed, float p_weight, int p_unused)
+void cAnimMaster::SetManualParameters(int p_track, float p_speed, float p_weight, int p_unused)
 {
 	cAnimPlayer* track = m_tracks[p_track];
 	track->m_speed = p_speed;
@@ -202,13 +202,13 @@ void cAnimMaster::FUN_004c56a0(int p_track, float p_speed, float p_weight, int p
 }
 
 // FUNCTION: LEGORACERS2 0x4c56c0
-void cAnimMaster::FUN_004c56c0(int p_track, float p_speed)
+void cAnimMaster::SetManualSpeed(int p_track, float p_speed)
 {
 	m_tracks[p_track]->m_speed = p_speed;
 }
 
 // FUNCTION: LEGORACERS2 0x4c56e0
-void cAnimMaster::FUN_004c56e0(float p_weight, int p_track)
+void cAnimMaster::SetAnimBlend(float p_weight, int p_track)
 {
 	m_tracks[p_track]->m_weight = p_weight;
 }
@@ -220,7 +220,7 @@ float cAnimMaster::FUN_004c5700(int p_track)
 }
 
 // FUNCTION: LEGORACERS2 0x4c5720
-void cAnimMaster::FUN_004c5720(float p_weight)
+void cAnimMaster::SetManualBlend(float p_weight)
 {
 	m_tracks[0]->m_weight = p_weight;
 	m_tracks[1]->m_weight = 1.0f - p_weight;
@@ -251,7 +251,7 @@ void cAnimMaster::FUN_004c5790()
 }
 
 // FUNCTION: LEGORACERS2 0x4c57d0
-void cAnimMaster::FUN_004c57d0(int p_flag)
+void cAnimMaster::BlendActiveAnims(int p_flag)
 {
 	cAnimPlayer* active[4];
 	float weights[4];
@@ -370,7 +370,7 @@ void cAnimMaster::FUN_004c59b0(sAnimPose* p_a, sAnimPose* p_b, float p_t, int p_
 		}
 		else {
 			for (; n > 0; n--) {
-				dst->FUN_004a5780(*a, *b, p_t);
+				dst->LinearInterpolatation(*a, *b, p_t);
 				dst++;
 				a++;
 				b++;
@@ -380,14 +380,14 @@ void cAnimMaster::FUN_004c59b0(sAnimPose* p_a, sAnimPose* p_b, float p_t, int p_
 }
 
 // FUNCTION: LEGORACERS2 0x4c5b50
-void cAnimMaster::FUN_004c5b50(float p_dt)
+void cAnimMaster::ProcessAutoAnimation(float p_dt)
 {
 	switch (m_runState) {
 	case 1:
 		break;
 	default:
-		FUN_004c55f0("RUN_LOOP", 0);
-		FUN_004c56c0(0, m_runSpeed);
+		InitAnimIntoSlot("RUN_LOOP", 0);
+		SetManualSpeed(0, m_runSpeed);
 		m_runState = 1;
 	}
 }

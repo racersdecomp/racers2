@@ -62,13 +62,13 @@ public:
 	virtual sQuat* VTable0x58();
 
 	// The block is the driver, a cLegoRacer (aisupervisor.h); 0x447c60 is cLegoNormalRacer's (unk447190.h, inline in legocar.cpp).
-	void FUN_00449750(int p_a, int p_b, float p_c, float p_d)
+	void ProcessNormalRacerCamera(int p_a, int p_b, float p_c, float p_d)
 	{
-		((cLegoRacer*) this)->FUN_00449750((cCamera*) p_a, (int*) p_b, p_c, p_d);
+		((cLegoRacer*) this)->ProcessNormalRacerCamera((cCamera*) p_a, (int*) p_b, p_c, p_d);
 	}
-	int FUN_0044b060() { return ((cLegoRacer*) this)->FUN_0044b060(); }
-	void FUN_0044afb0(float p_a) { ((cLegoRacer*) this)->FUN_0044afb0(p_a); }
-	unsigned int* FUN_0044a4f0(int p_a) { return (unsigned int*) ((cLegoRacer*) this)->FUN_0044a4f0(p_a); } // controller input
+	int CanHaveShield() { return ((cLegoRacer*) this)->CanHaveShield(); }
+	void TriggerShield(float p_a) { ((cLegoRacer*) this)->TriggerShield(p_a); }
+	unsigned int* GetControlData(int p_a) { return (unsigned int*) ((cLegoRacer*) this)->GetControlData(p_a); } // controller input
 	void FUN_00447c60(float p_time);
 
 	char m_unk0x04[0x58 - 0x04];
@@ -202,17 +202,17 @@ typedef cLegoCarBrick cLegoShellBrick;
 class cCarShellManager {
 public:
 	cCarShellManager(); // 0x4451b0, out of line
-	~cCarShellManager(); // 0x4451d0, out of line (a tail jump to FUN_004451e0)
+	~cCarShellManager(); // 0x4451d0, out of line (a tail jump to FatalIfInitialised)
 
-	void FUN_004451e0();
-	void FUN_00445210();
+	void FatalIfInitialised();
+	void ShutDownObject();
 	void FUN_00445240(cLegoShellBrick** p_bricks, int p_count);
 	void FUN_004452e0();
 	void FUN_004452f0(cLegoCar* p_car);
 	void FUN_004453f0();
-	void FUN_00445450(int p_index);
-	void FUN_004454b0(int p_index, cLegoShellBrick* p_brick);
-	void FUN_00445560();
+	void DetachBrick(int p_index);
+	void AttachBrick(int p_index, cLegoShellBrick* p_brick);
+	void SetShellSize();
 
 	int m_count;           // 0x00 number of entries in m_items
 	int* m_items;          // 0x04
@@ -238,9 +238,9 @@ public:
 	void FUN_004a2f10(); // slot 4: 0x4409a0
 	int VTable0x18(float p_time); // slot 6: 0x442730
 	int VTable0x24(); // slot 9: 0x442f20 (STUB, 628 bytes)
-	void FUN_00443cd0();  // STUB, 1456 bytes
-	void FUN_00444db0();  // STUB, 943 bytes
-	void FUN_00445640(float p_a); // 0x445640
+	void SendThatCarToTheFudgeFactory();  // STUB, 1456 bytes
+	void ProcessSounds();  // STUB, 943 bytes
+	void SetFeedback(float p_a); // 0x445640
 	// cMobileBody slots, forwarders to the body view cLegoCarBody (the original points at those functions).
 	virtual void VTable0x10(int p_a);
 	virtual int VTable0x34(sContact* p_contact);
@@ -253,27 +253,27 @@ public:
 	void FUN_004a2fe0(); // slot 7: 0x4425a0
 	int VTable0x20(); // slot 8: 0x4431a0
 	void VTable0x3c(const sName24* p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
-	void FUN_00445a80(int p_a, cRenderObject* p_model);
+	void ManageTextureAnimation(int p_a, cRenderObject* p_model);
 	void FUN_004447d0(); // slot 0x34 of the object at 0x284 (original 0x4447d0)
 	void FUN_004447e0(); // slot 0x34 of the object at 0x288 (original 0x4447e0)
-	void FUN_00443790(float p_a);
+	void SpeedBoost(float p_a);
 	void FUN_00443830(sVec3* p_out);
 	void FUN_004438b0(sVec3* p_out);
-	void FUN_00443930(sVec3* p_out, sQuat* p_rot);
+	void CalcWheeliePosOffset(sVec3* p_out, sQuat* p_rot);
 	int VTable0x44(int p_a, int p_b); // slot 17: 0x443c00
-	void FUN_00444370();
+	void DisableCar();
 	void FUN_00444440();
-	void FUN_00444280();
+	void SndCalcBestWheelSpeed();
 	void FUN_00444310();
 	void FUN_00445160();
-	float FUN_00444d70();
+	float GetSurfaceGrip();
 	void FUN_00444530(float p_a);
 	void FUN_004445a0();
-	void FUN_004445e0(float p_a);
+	void NotifyPitFix(float p_a);
 	void FUN_00444580(float p_a);
-	void FUN_00444650(float p_a);
-	void FUN_004447f0(float p_a);
-	void FUN_00444960();
+	void FixCar(float p_a);
+	void DamageCar(float p_a);
+	void PinkEffectRepair();
 
 	cLegoCarBody& Body() { return (cLegoCarBody&) *(cMobileBody*) this; }
 

@@ -79,7 +79,7 @@ public:
 	virtual void FUN_004aa790();                 // 0x4f8050
 	virtual void VTable0x34(int p_a);             // 0x4f81d0
 
-	void FUN_004f7690();                                                       // stub
+	void Drop();                                                       // stub
 	// One wave step of one cell. Inline: expanded at the first five sites of VTable0x18, called at the rest.
 	// FUNCTION: LEGORACERS2 0x4f7c90
 	void FUN_004f7c90(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
@@ -108,7 +108,7 @@ public:
 		m_unk0x70 += t;
 		p_cell++;
 	}
-	void FUN_004f7d10();                                                       // stub
+	void UpdateVertexBuffer();                                                       // stub
 	int FUN_004f81b0();
 
 	float m_unk0x58;  // 0x58

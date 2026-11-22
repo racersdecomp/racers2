@@ -67,13 +67,13 @@ cOverlayTextureManager::cOverlayTextureManager() : m_flags(0)
 }
 
 // FUNCTION: LEGORACERS2 0x4342a0
-void cOverlayTextureManager::FUN_004342a0(void* p_owner)
+void cOverlayTextureManager::LoadHUDTextures(void* p_owner)
 {
 	int tex;
 
 	if (!(m_flags & 1)) {
 		m_flags |= 1;
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\HUD Graphics 1.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\HUD Graphics 1.tga", 0, -1, 1, 1);
 		m_s[0].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 0, 0.0019140625f, 0.9980859f, 0.27152345f, 0.7128516f);
 		m_s[1].m_tex = tex;
@@ -102,79 +102,79 @@ void cOverlayTextureManager::FUN_004342a0(void* p_owner)
 		FUN_inline_SpriteUv(m_s, 26, 0.80269533f, 0.5840234f, 0.9902734f, 0.38472655f);
 		m_s[27].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 27, 0.65425783f, 0.32621095f, 0.9668359f, 0.04097656f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
 		m_s[31].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 31, 0.017539062f, 0.8985937f, 0.23246093f, 0.13265625f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
 		m_s[32].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 32, 0.25972655f, 0.8985937f, 0.47464845f, 0.13265625f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
 		m_s[33].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 33, 0.48628905f, 0.8985937f, 0.7012109f, 0.13265625f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Fonts\\numbers1.tga", 0, -1, 1, 1);
 		m_s[34].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 34, 0.7206641f, 0.8985937f, 0.9355859f, 0.13265625f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
 		m_s[35].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 35, 0.03316406f, 0.8985937f, 0.25589845f, 0.16390625f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
 		m_s[36].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 36, 0.27535155f, 0.8985937f, 0.49027345f, 0.13265625f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
 		m_s[37].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 37, 0.50582033f, 0.8985937f, 0.72074217f, 0.13265625f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Fonts\\numbers2.tga", 0, -1, 1, 1);
 		m_s[38].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 38, 0.7441016f, 0.8985937f, 0.9590234f, 0.13265625f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Fonts\\numbers3.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Fonts\\numbers3.tga", 0, -1, 1, 1);
 		m_s[39].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 39, 0.042890623f, 0.8985937f, 0.47273436f, 0.13265625f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Fonts\\numbers3.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Fonts\\numbers3.tga", 0, -1, 1, 1);
 		m_s[30].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 30, 0.5194531f, 0.8985937f, 0.9492969f, 0.13265625f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Pause menu system\\pa gold brick icon.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Pause menu system\\pa gold brick icon.tga", 0, -1, 1, 1);
 		m_s[6].m_tex = tex;
 		FUN_inline_SpriteFull(&m_s[6]);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\no weapon.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Weapon icon targas\\no weapon.tga", 0, -1, 1, 1);
 		m_s[7].m_tex = tex;
 		FUN_inline_SpriteFull(&m_s[7]);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\nemesis.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Weapon icon targas\\nemesis.tga", 0, -1, 1, 1);
 		m_s[8].m_tex = tex;
 		FUN_inline_SpriteFull(&m_s[8]);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\shockwave.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Weapon icon targas\\shockwave.tga", 0, -1, 1, 1);
 		m_s[9].m_tex = tex;
 		FUN_inline_SpriteFull(&m_s[9]);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\bloodhound.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Weapon icon targas\\bloodhound.tga", 0, -1, 1, 1);
 		m_s[10].m_tex = tex;
 		FUN_inline_SpriteFull(&m_s[10]);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\corkscrew.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Weapon icon targas\\corkscrew.tga", 0, -1, 1, 1);
 		m_s[11].m_tex = tex;
 		FUN_inline_SpriteFull(&m_s[11]);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\slizer disc.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Weapon icon targas\\slizer disc.tga", 0, -1, 1, 1);
 		m_s[12].m_tex = tex;
 		FUN_inline_SpriteFull(&m_s[12]);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\thunderball.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Weapon icon targas\\thunderball.tga", 0, -1, 1, 1);
 		m_s[13].m_tex = tex;
 		FUN_inline_SpriteFull(&m_s[13]);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\stealth.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Weapon icon targas\\stealth.tga", 0, -1, 1, 1);
 		m_s[14].m_tex = tex;
 		FUN_inline_SpriteFull(&m_s[14]);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\timer 01.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 01.tga", 0, -1, 1, 1);
 		m_s[15].m_tex = tex;
 		FUN_inline_SpriteFull(&m_s[15]);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\timer 02.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 02.tga", 0, -1, 1, 1);
 		m_s[16].m_tex = tex;
 		FUN_inline_SpriteFull(&m_s[16]);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\timer 03.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 03.tga", 0, -1, 1, 1);
 		m_s[17].m_tex = tex;
 		m_s[17].FUN_00434b00();
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\timer 04.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 04.tga", 0, -1, 1, 1);
 		m_s[18].m_tex = tex;
 		m_s[18].FUN_00434b00();
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\timer 05.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 05.tga", 0, -1, 1, 1);
 		m_s[19].m_tex = tex;
 		m_s[19].FUN_00434b00();
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Weapon icon targas\\timer 06.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Weapon icon targas\\timer 06.tga", 0, -1, 1, 1);
 		m_s[20].m_tex = tex;
 		m_s[20].FUN_00434b00();
 
@@ -204,7 +204,7 @@ void cOverlayTextureManager::FUN_004342a0(void* p_owner)
 			sprintf(g_unk0x56be90, "Game Data\\HUD\\Bonus Games\\Map.tga");
 		}
 
-		tex = g_renderer->FUN_004c0b70(g_unk0x56be90, 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture(g_unk0x56be90, 0, -1, 1, 1);
 		m_s[28].m_tex = tex;
 		m_s[28].FUN_00434b00();
 	}
@@ -224,28 +224,28 @@ void cOverlayTextureManager::FUN_00434b20(void* p_owner)
 {
 	if (m_flags & 1) {
 		m_flags &= 0xfffffffe;
-		g_renderer->FUN_004c0ee0(m_s[0].m_tex, 1);
+		g_renderer->UnloadTexture(m_s[0].m_tex, 1);
 		for (int i = 39; i >= 30; i--) {
-			g_renderer->FUN_004c0ee0(m_s[i].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[i].m_tex, 1);
 		}
 
-		g_renderer->FUN_004c0ee0(m_s[6].m_tex, 1);
+		g_renderer->UnloadTexture(m_s[6].m_tex, 1);
 		for (int j = 7; j < 21; j++) {
-			g_renderer->FUN_004c0ee0(m_s[j].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[j].m_tex, 1);
 		}
 
-		g_renderer->FUN_004c0ee0(m_s[28].m_tex, 1);
+		g_renderer->UnloadTexture(m_s[28].m_tex, 1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x434bc0
-void cOverlayTextureManager::FUN_00434bc0()
+void cOverlayTextureManager::LoadTextBoxTextures()
 {
 	int tex;
 
 	if (!(m_flags & 2)) {
 		m_flags |= 2;
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text Box\\text box.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Text Box\\text box.tga", 0, -1, 1, 1);
 		m_s[40].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 40, 0.08578125f, 0.9142187f, 0.41421875f, 0.5857813f);
 		m_s[41].m_tex = tex;
@@ -264,7 +264,7 @@ void cOverlayTextureManager::FUN_00434bc0()
 		FUN_00434d90(5,0x1e,0x1b,0x21,0x2f, (1.0f / 64.0f), (1.0f / 64.0f));
 		m_s[48].m_tex = tex;
 		FUN_00434d90(0x15,0x15,0x2a,0x2a,0x30, (1.0f / 64.0f), (1.0f / 64.0f));
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text Box\\text box arrow.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Text Box\\text box arrow.tga", 0, -1, 1, 1);
 		m_s[49].m_tex = tex;
 		FUN_00434e00(0x31);
 	}
@@ -293,8 +293,8 @@ void cOverlayTextureManager::FUN_00434e30()
 {
 	if (m_flags & 2) {
 		m_flags &= 0xfffffffd;
-		g_renderer->FUN_004c0ee0(m_s[40].m_tex, 1);
-		g_renderer->FUN_004c0ee0(m_s[49].m_tex, 1);
+		g_renderer->UnloadTexture(m_s[40].m_tex, 1);
+		g_renderer->UnloadTexture(m_s[49].m_tex, 1);
 	}
 }
 
@@ -319,7 +319,7 @@ unsigned int cOverlayTextureManager::FUN_00434e70(int p_set)
 }
 
 // FUNCTION: LEGORACERS2 0x434ed0
-void cOverlayTextureManager::FUN_00434ed0(int p_mask)
+void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 {
 	int tex;
 	unsigned int mask;
@@ -328,7 +328,7 @@ void cOverlayTextureManager::FUN_00434ed0(int p_mask)
 		m_flags |= 4;
 		mask = FUN_00434e70(p_mask);
 		if ((mask & 1) != 0) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text box faces\\face frame 01.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 01.tga", 0, -1, 1, 1);
 			m_s[50].m_tex = tex;
 			m_s[50].m_uv[0].m_x = 0.0019140625f;
 			m_s[50].m_uv[0].m_y = 0.9980859f;
@@ -351,7 +351,7 @@ void cOverlayTextureManager::FUN_00434ed0(int p_mask)
 			m_s[53].m_uv[1].m_y = 0.0058203125f;
 		}
 		if ((mask & 2) != 0) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text box faces\\face frame 02.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 02.tga", 0, -1, 1, 1);
 			m_s[54].m_tex = tex;
 			m_s[54].m_uv[0].m_x = 0.0019140625f;
 			m_s[54].m_uv[0].m_y = 0.9980859f;
@@ -374,7 +374,7 @@ void cOverlayTextureManager::FUN_00434ed0(int p_mask)
 			m_s[57].m_uv[1].m_y = 0.0058203125f;
 		}
 		if ((mask & 4) != 0) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text box faces\\face frame 03.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 03.tga", 0, -1, 1, 1);
 			m_s[58].m_tex = tex;
 			m_s[58].m_uv[0].m_x = 0.0019140625f;
 			m_s[58].m_uv[0].m_y = 0.9980859f;
@@ -397,7 +397,7 @@ void cOverlayTextureManager::FUN_00434ed0(int p_mask)
 			m_s[61].m_uv[1].m_y = 0.0058203125f;
 		}
 		if ((mask & 8) != 0) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text box faces\\face frame 04.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 04.tga", 0, -1, 1, 1);
 			m_s[62].m_tex = tex;
 			m_s[62].m_uv[0].m_x = 0.0019140625f;
 			m_s[62].m_uv[0].m_y = 0.9980859f;
@@ -420,7 +420,7 @@ void cOverlayTextureManager::FUN_00434ed0(int p_mask)
 			m_s[65].m_uv[1].m_y = 0.0058203125f;
 		}
 		if ((mask & 0x10) != 0) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text box faces\\face frame 05.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 05.tga", 0, -1, 1, 1);
 			m_s[66].m_tex = tex;
 			m_s[66].m_uv[0].m_x = 0.0019140625f;
 			m_s[66].m_uv[0].m_y = 0.9980859f;
@@ -443,7 +443,7 @@ void cOverlayTextureManager::FUN_00434ed0(int p_mask)
 			m_s[69].m_uv[1].m_y = 0.0058203125f;
 		}
 		if ((mask & 0x20) != 0) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text box faces\\face frame 06.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 06.tga", 0, -1, 1, 1);
 			m_s[70].m_tex = tex;
 			m_s[70].m_uv[0].m_x = 0.0019140625f;
 			m_s[70].m_uv[0].m_y = 0.9980859f;
@@ -466,7 +466,7 @@ void cOverlayTextureManager::FUN_00434ed0(int p_mask)
 			m_s[73].m_uv[1].m_y = 0.0058203125f;
 		}
 		if ((mask & 0x40) != 0) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text box faces\\face frame 07.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 07.tga", 0, -1, 1, 1);
 			m_s[74].m_tex = tex;
 			m_s[74].m_uv[0].m_x = 0.0019140625f;
 			m_s[74].m_uv[0].m_y = 0.9980859f;
@@ -489,7 +489,7 @@ void cOverlayTextureManager::FUN_00434ed0(int p_mask)
 			m_s[77].m_uv[1].m_y = 0.0058203125f;
 		}
 		if ((mask & 0x80) != 0) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text box faces\\face frame 08.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 08.tga", 0, -1, 1, 1);
 			m_s[78].m_tex = tex;
 			m_s[78].m_uv[0].m_x = 0.0019140625f;
 			m_s[78].m_uv[0].m_y = 0.9980859f;
@@ -512,7 +512,7 @@ void cOverlayTextureManager::FUN_00434ed0(int p_mask)
 			m_s[81].m_uv[1].m_y = 0.0058203125f;
 		}
 		if ((mask & 0x100) != 0) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text box faces\\face frame 09.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 09.tga", 0, -1, 1, 1);
 			m_s[82].m_tex = tex;
 			m_s[82].m_uv[0].m_x = 0.0019140625f;
 			m_s[82].m_uv[0].m_y = 0.9980859f;
@@ -535,7 +535,7 @@ void cOverlayTextureManager::FUN_00434ed0(int p_mask)
 			m_s[85].m_uv[1].m_y = 0.0058203125f;
 		}
 		if ((mask & 0x200) != 0) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text box faces\\face frame 10.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 10.tga", 0, -1, 1, 1);
 			m_s[86].m_tex = tex;
 			m_s[86].m_uv[0].m_x = 0.0019140625f;
 			m_s[86].m_uv[0].m_y = 0.9980859f;
@@ -552,7 +552,7 @@ void cOverlayTextureManager::FUN_00434ed0(int p_mask)
 			FUN_00434d90(0x80,0x80,0xff,0xff,0x59, (1.0f / 256.0f), (1.0f / 256.0f));
 		}
 		if ((mask & 0x400) != 0) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text box faces\\face frame 11.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 11.tga", 0, -1, 1, 1);
 			m_s[90].m_tex = tex;
 			FUN_00434d90(0,0,0x7f,0x7f,0x5a, (1.0f / 256.0f), (1.0f / 256.0f));
 			m_s[91].m_tex = tex;
@@ -563,7 +563,7 @@ void cOverlayTextureManager::FUN_00434ed0(int p_mask)
 			FUN_00434d90(0x80,0x80,0xff,0xff,0x5d, (1.0f / 256.0f), (1.0f / 256.0f));
 		}
 		if ((mask & 0x800) != 0) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text box faces\\face frame 12.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 12.tga", 0, -1, 1, 1);
 			m_s[94].m_tex = tex;
 			FUN_00434d90(0,0,0x7f,0x7f,0x5e, (1.0f / 256.0f), (1.0f / 256.0f));
 			m_s[81].m_tex = tex;
@@ -574,7 +574,7 @@ void cOverlayTextureManager::FUN_00434ed0(int p_mask)
 			FUN_00434d90(0x80,0x80,0xff,0xff,0x60, (1.0f / 256.0f), (1.0f / 256.0f));
 		}
 		if ((mask & 0x1000) != 0) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Text box faces\\face frame 13.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 13.tga", 0, -1, 1, 1);
 			m_s[97].m_tex = tex;
 			FUN_00434d90(0,0,0x7f,0x7f,0x61, (1.0f / 256.0f), (1.0f / 256.0f));
 			m_s[98].m_tex = tex;
@@ -639,7 +639,7 @@ void cOverlayTextureManager::FUN_00435870(int p_mask)
 					entry = 0x32;
 				}
 
-				g_renderer->FUN_004c0ee0(m_s[entry].m_tex, 1);
+				g_renderer->UnloadTexture(m_s[entry].m_tex, 1);
 			}
 		} while (0 < (n = i));
 	}
@@ -690,7 +690,7 @@ void cOverlayTextureManager::FUN_00435a30(unsigned int p_idx)
 	int t = p_idx & 3;
 	unsigned char x = (t & 1) * 0x80;
 	unsigned char y = ((t >> 1) & 1) * 0x80;
-	m_s[p_idx].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
+	m_s[p_idx].m_tex = g_renderer->LoadTexture(name.m_name, 0, -1, 1, 1);
 	m_s[p_idx].m_uv[0].m_x = ((float) x + 0.49f) * (1.0f / 256.0f);
 	m_s[p_idx].m_uv[0].m_y = 1.0f - ((float) y + 0.49f) * (1.0f / 256.0f);
 	m_s[p_idx].m_uv[1].m_x = ((float) (unsigned char) (x + 0x7f) - 0.49f) * (1.0f / 256.0f);
@@ -724,13 +724,13 @@ void cOverlayTextureManager::FUN_00435b40(int* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x435bc0
-void cOverlayTextureManager::FUN_00435bc0(int* p_pos)
+void cOverlayTextureManager::RemovePlayerFaceTextures(int* p_pos)
 {
 	if (p_pos) {
 		if (m_slot[0] != -1) {
 			for (int i = 1; i >= 0; i--) {
 				if (m_slot[i] != -1) {
-					g_renderer->FUN_004c0ee0(m_s[m_slot[i]].m_tex, 1);
+					g_renderer->UnloadTexture(m_s[m_slot[i]].m_tex, 1);
 					m_slot[i] = -1;
 				}
 			}
@@ -740,60 +740,60 @@ void cOverlayTextureManager::FUN_00435bc0(int* p_pos)
 		if (m_flags & 8) {
 			m_flags &= 0xfffffff7;
 			for (int i = 163; i >= 100; i--) {
-				g_renderer->FUN_004c0ee0(m_s[i].m_tex, 1);
+				g_renderer->UnloadTexture(m_s[i].m_tex, 1);
 			}
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x435c40
-void cOverlayTextureManager::FUN_00435c40(int p_a)
+void cOverlayTextureManager::LoadMenuTextures(int p_a)
 {
 	int tex;
 
 	if (!(m_flags & 0x10)) {
 		m_flags |= 0x10;
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Pause menu system\\pa dial.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial.tga", 0, -1, 1, 1);
 		m_s[164].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 164, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Pause menu system\\pa dial pointer.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial pointer.tga", 0, -1, 1, 1);
 		m_s[165].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 165, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Pause menu system\\pa dial low.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial low.tga", 0, -1, 1, 1);
 		m_s[166].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 166, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Pause menu system\\pa dial high.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Pause menu system\\pa dial high.tga", 0, -1, 1, 1);
 		m_s[167].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 167, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Pause menu system\\pa adjust arrow left.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Pause menu system\\pa adjust arrow left.tga", 0, -1, 1, 1);
 		m_s[168].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 168, 0.25765625f, 0.7892187f, 0.6954687f, 0.22640625f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\HUD\\Pause menu system\\pa adjust arrow right.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\HUD\\Pause menu system\\pa adjust arrow right.tga", 0, -1, 1, 1);
 		m_s[169].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 169, 0.27328125f, 0.7892187f, 0.7110937f, 0.22640625f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Misc\\sound icon.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\sound icon.tga", 0, -1, 1, 1);
 		m_s[170].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 170, 0.0f, 1.0f, 1.0f, 0.0f);
 		if (p_a == 0) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", 0, -1, 1, 1);
 			m_s[171].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 171, 0.00765625f, 0.9923437f, 0.28921875f, 0.02328125f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", 0, -1, 1, 1);
 			m_s[172].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 172, 0.47640625f, 0.9923437f, 0.5079687f, 0.02328125f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Base.tga", 0, -1, 1, 1);
 			m_s[173].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 173, 0.6951563f, 0.9923437f, 0.9767187f, 0.02328125f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Inactive.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Slider Inactive.tga", 0, -1, 1, 1);
 			m_s[174].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 174, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Misc\\space bar.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\space bar.tga", 0, -1, 1, 1);
 			m_s[175].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 175, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\backspace.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\backspace.tga", 0, -1, 1, 1);
 			m_s[176].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 176, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Ch Builder bits\\tick.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Ch Builder bits\\tick.tga", 0, -1, 1, 1);
 			m_s[177].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 177, 0.0f, 1.0f, 1.0f, 0.0f);
 			const char* lang;
@@ -824,7 +824,7 @@ void cOverlayTextureManager::FUN_00435c40(int p_a)
 			}
 			sFileName name;
 			sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Misc\\Loading languages\\Loading word %s.tga", lang);
-			tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture(name.m_name, 0, -1, 1, 1);
 			m_s[178].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 178, 0.0f, 1.0f, 1.0f, 0.0f);
 		}
@@ -839,24 +839,24 @@ void cOverlayTextureManager::FUN_00436070(int p_a)
 		m_flags &= 0xffffffef;
 		if (p_a == 0) {
 			for (int i = 178; i > 170; i--) {
-				g_renderer->FUN_004c0ee0(m_s[i].m_tex, 1);
+				g_renderer->UnloadTexture(m_s[i].m_tex, 1);
 			}
 		}
 
 		for (int j = 170; j > 163; j--) {
-			g_renderer->FUN_004c0ee0(m_s[j].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[j].m_tex, 1);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4360d0
-void cOverlayTextureManager::FUN_004360d0(int p_mode)
+void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 {
 	int tex;
 
 	if (!(m_flags & 0x20)) {
 		m_flags |= 0x20;
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Blue.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Blue.tga", 0, -1, 1, 1);
 		m_s[179].m_tex = tex;
 		m_s[179].m_uv[0].m_x = 0.003828125f;
 		m_s[179].m_uv[0].m_y = 0.9961719f;
@@ -882,7 +882,7 @@ void cOverlayTextureManager::FUN_004360d0(int p_mode)
 		m_s[187].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 187, 0.48820314f, 0.5117969f, 0.5039844f, 0.49601564f);
 		if (p_mode == 1) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Red.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Red.tga", 0, -1, 1, 1);
 			m_s[188].m_tex = tex;
 			m_s[188].m_uv[0].m_y = 0.9961719f;
 			m_s[188].m_uv[1].m_x = 0.48835936f;
@@ -904,115 +904,115 @@ void cOverlayTextureManager::FUN_004360d0(int p_mode)
 			FUN_inline_SpriteUv(m_s, 195, 0.003828125f, 0.5117969f, 0.48835936f, 0.49601564f);
 			m_s[196].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 196, 0.48820314f, 0.5117969f, 0.5039844f, 0.49601564f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\ch top left.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch top left.tga", 0, -1, 1, 1);
 			m_s[206].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 206, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\ch top right.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch top right.tga", 0, -1, 1, 1);
 			m_s[207].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 207, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\ch bottom right.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch bottom right.tga", 0, -1, 1, 1);
 			m_s[208].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 208, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\ch bottom left.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch bottom left.tga", 0, -1, 1, 1);
 			m_s[209].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 209, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\ch top mid.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch top mid.tga", 0, -1, 1, 1);
 			m_s[210].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 210, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\ch right.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch right.tga", 0, -1, 1, 1);
 			m_s[211].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 211, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\ch bottom mid.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch bottom mid.tga", 0, -1, 1, 1);
 			m_s[212].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 212, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\ch left.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch left.tga", 0, -1, 1, 1);
 			m_s[213].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 213, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\ch middle.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\ch middle.tga", 0, -1, 1, 1);
 			m_s[214].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 214, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top left.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top left.tga", 0, -1, 1, 1);
 			m_s[215].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 215, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top right.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top right.tga", 0, -1, 1, 1);
 			m_s[216].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 216, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom right.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom right.tga", 0, -1, 1, 1);
 			m_s[217].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 217, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom left.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom left.tga", 0, -1, 1, 1);
 			m_s[218].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 218, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Top.tga", 0, -1, 1, 1);
 			m_s[219].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 219, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Right.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Right.tga", 0, -1, 1, 1);
 			m_s[220].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 220, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Bottom.tga", 0, -1, 1, 1);
 			m_s[221].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 221, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Left.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Left.tga", 0, -1, 1, 1);
 			m_s[222].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 222, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Middle.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Blue Middle.tga", 0, -1, 1, 1);
 			m_s[223].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 223, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top left.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top left.tga", 0, -1, 1, 1);
 			m_s[224].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 224, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top right.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top right.tga", 0, -1, 1, 1);
 			m_s[225].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 225, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom right.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom right.tga", 0, -1, 1, 1);
 			m_s[226].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 226, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom left.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom left.tga", 0, -1, 1, 1);
 			m_s[227].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 227, 0.0f, 1.0f, 1.0f, 0.0f);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top.tga", 0, -1, 1, 1);
 			m_s[228].m_tex = tex;
 			FUN_00434e00(0xe4);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Right.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Right.tga", 0, -1, 1, 1);
 			m_s[229].m_tex = tex;
 			FUN_00434e00(0xe5);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom.tga", 0, -1, 1, 1);
 			m_s[230].m_tex = tex;
 			FUN_00434e00(0xe6);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Left.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Left.tga", 0, -1, 1, 1);
 			m_s[231].m_tex = tex;
 			FUN_00434e00(0xe7);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Middle.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Middle.tga", 0, -1, 1, 1);
 			m_s[232].m_tex = tex;
 			FUN_00434e00(0xe8);
 			return;
 		}
 		if (p_mode == 2) {
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top left.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top left.tga", 0, -1, 1, 1);
 			m_s[197].m_tex = tex;
 			FUN_00434e00(0xc5);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top right.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top right.tga", 0, -1, 1, 1);
 			m_s[198].m_tex = tex;
 			FUN_00434e00(0xc6);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom right.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom right.tga", 0, -1, 1, 1);
 			m_s[199].m_tex = tex;
 			FUN_00434e00(199);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom left.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom left.tga", 0, -1, 1, 1);
 			m_s[200].m_tex = tex;
 			FUN_00434e00(200);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Top.tga", 0, -1, 1, 1);
 			m_s[201].m_tex = tex;
 			FUN_00434e00(0xc9);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Right.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Right.tga", 0, -1, 1, 1);
 			m_s[202].m_tex = tex;
 			FUN_00434e00(0xca);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Bottom.tga", 0, -1, 1, 1);
 			m_s[203].m_tex = tex;
 			FUN_00434e00(0xcb);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Left.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Left.tga", 0, -1, 1, 1);
 			m_s[204].m_tex = tex;
 			FUN_00434e00(0xcc);
-			tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Middle.tga", 0, -1, 1, 1);
+			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Pause\\Middle.tga", 0, -1, 1, 1);
 			m_s[205].m_tex = tex;
 			FUN_00434e00(0xcd);
 		}
@@ -1021,7 +1021,7 @@ void cOverlayTextureManager::FUN_004360d0(int p_mode)
 
 
 // FUNCTION: LEGORACERS2 0x436af0
-void cOverlayTextureManager::FUN_00436af0(int p_mode)
+void cOverlayTextureManager::RemoveMenuBoxTextures(int p_mode)
 {
 	if (!(m_flags & 0x20)) {
 		return;
@@ -1029,53 +1029,53 @@ void cOverlayTextureManager::FUN_00436af0(int p_mode)
 
 	m_flags &= 0xffffffdf;
 	if (p_mode == 1) {
-			g_renderer->FUN_004c0ee0(m_s[232].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[231].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[230].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[229].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[228].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[227].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[226].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[225].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[224].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[223].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[222].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[221].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[220].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[219].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[218].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[217].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[216].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[215].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[214].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[213].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[212].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[211].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[210].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[209].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[208].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[207].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[206].m_tex, 1);
-		g_renderer->FUN_004c0ee0(m_s[188].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[232].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[231].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[230].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[229].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[228].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[227].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[226].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[225].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[224].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[223].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[222].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[221].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[220].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[219].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[218].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[217].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[216].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[215].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[214].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[213].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[212].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[211].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[210].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[209].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[208].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[207].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[206].m_tex, 1);
+		g_renderer->UnloadTexture(m_s[188].m_tex, 1);
 	}
 	else if (p_mode == 2) {
-			g_renderer->FUN_004c0ee0(m_s[205].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[204].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[203].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[202].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[201].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[200].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[199].m_tex, 1);
-			g_renderer->FUN_004c0ee0(m_s[198].m_tex, 1);
-		g_renderer->FUN_004c0ee0(m_s[197].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[205].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[204].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[203].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[202].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[201].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[200].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[199].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[198].m_tex, 1);
+		g_renderer->UnloadTexture(m_s[197].m_tex, 1);
 	}
 
-	g_renderer->FUN_004c0ee0(m_s[179].m_tex, 1);
+	g_renderer->UnloadTexture(m_s[179].m_tex, 1);
 }
 
 
 // FUNCTION: LEGORACERS2 0x436e10
-void cOverlayTextureManager::FUN_00436e10()
+void cOverlayTextureManager::LoadSecondaryBackGroundTextures()
 {
 	if (!(m_flags & 0x40)) {
 		m_flags |= 0x40;
@@ -1086,7 +1086,7 @@ void cOverlayTextureManager::FUN_00436e10()
 			int len = strlen(name.m_name);
 			for (int i = 0; i < 4; i++) {
 				name.m_name[len - 5] = (char) i + '1';
-				m_s[233 + c * 4 + i].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
+				m_s[233 + c * 4 + i].m_tex = g_renderer->LoadTexture(name.m_name, 0, -1, 1, 1);
 				m_s[233 + c * 4 + i].m_uv[0].m_x = 0.0f;
 				m_s[233 + c * 4 + i].m_uv[0].m_y = 1.0f;
 				m_s[233 + c * 4 + i].m_uv[1].m_x = 1.0f;
@@ -1097,78 +1097,78 @@ void cOverlayTextureManager::FUN_00436e10()
 }
 
 // FUNCTION: LEGORACERS2 0x436f20
-void cOverlayTextureManager::FUN_00436f20()
+void cOverlayTextureManager::RemoveSecondaryBackGroundTextures()
 {
 	if (m_flags & 0x40) {
 		m_flags &= 0xffffffbf;
 		for (int i = 233; i < 249; i++) {
-			g_renderer->FUN_004c0ee0(m_s[i].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[i].m_tex, 1);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x436f50
-void cOverlayTextureManager::FUN_00436f50()
+void cOverlayTextureManager::LoadSecondaryCircularThingTextures()
 {
 	int tex;
 
 	if (!(m_flags & 0x80)) {
 		m_flags |= 0x80;
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\circular thing.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\circular thing.tga", 0, -1, 1, 1);
 		m_s[249].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 249, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\one player icon.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\one player icon.tga", 0, -1, 1, 1);
 		m_s[250].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 250, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\two player icon.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\two player icon.tga", 0, -1, 1, 1);
 		m_s[251].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 251, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\builder icon.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\builder icon.tga", 0, -1, 1, 1);
 		m_s[252].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 252, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\options logo.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\options logo.tga", 0, -1, 1, 1);
 		m_s[253].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 253, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\load and save icon.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\load and save icon.tga", 0, -1, 1, 1);
 		m_s[254].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 254, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Adventure.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Adventure.tga", 0, -1, 1, 1);
 		m_s[255].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 255, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Arcade.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Arcade.tga", 0, -1, 1, 1);
 		m_s[256].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 256, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Best Times.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Best Times.tga", 0, -1, 1, 1);
 		m_s[257].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 257, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Time Attack.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Time Attack.tga", 0, -1, 1, 1);
 		m_s[258].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 258, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Bonus Games.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Bonus Games.tga", 0, -1, 1, 1);
 		m_s[259].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 259, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Battle.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon Battle.tga", 0, -1, 1, 1);
 		m_s[260].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 260, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon League.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Mode Icon League.tga", 0, -1, 1, 1);
 		m_s[261].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 261, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Sandy Bay.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Sandy Bay.tga", 0, -1, 1, 1);
 		m_s[262].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 262, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Arctic.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Arctic.tga", 0, -1, 1, 1);
 		m_s[263].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 263, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Adventurers.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Adventurers.tga", 0, -1, 1, 1);
 		m_s[264].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 264, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon LOM.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon LOM.tga", 0, -1, 1, 1);
 		m_s[265].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 265, 0.0f, 1.0f, 1.0f, 0.0f);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Xalax.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\World Icon Xalax.tga", 0, -1, 1, 1);
 		m_s[266].m_tex = tex;
 		FUN_00434e00(0x10a);
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Exit Icon.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Circular Thing\\Exit Icon.tga", 0, -1, 1, 1);
 		m_s[267].m_tex = tex;
 		FUN_00434e00(0x10b);
 	}
@@ -1176,24 +1176,24 @@ void cOverlayTextureManager::FUN_00436f50()
 
 
 // FUNCTION: LEGORACERS2 0x437350
-void cOverlayTextureManager::FUN_00437350()
+void cOverlayTextureManager::RemoveSecondaryCircularThingTextures()
 {
 	if (m_flags & 0x80) {
 		m_flags &= 0xffffff7f;
 		for (int i = 267; i > 248; i--) {
-			g_renderer->FUN_004c0ee0(m_s[i].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[i].m_tex, 1);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x437380
-void cOverlayTextureManager::FUN_00437380()
+void cOverlayTextureManager::LoadMouseCursorTextures()
 {
 	int tex;
 
 	if (!(m_flags & 0x100)) {
 		m_flags |= 0x100;
-		tex = g_renderer->FUN_004c0b70("Game Data\\Frontend\\Frontend bits\\Misc\\Cursors.tga", 0, -1, 1, 1);
+		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Misc\\Cursors.tga", 0, -1, 1, 1);
 		m_s[268].m_tex = tex;
 		FUN_inline_SpriteUv(m_s, 268, 0.07414062f, 0.9923437f, 0.45710936f, 0.02328125f);
 		m_s[269].m_tex = tex;
@@ -1207,12 +1207,12 @@ void cOverlayTextureManager::FUN_00437400()
 {
 	if (m_flags & 0x100) {
 		m_flags &= 0xfffffeff;
-		g_renderer->FUN_004c0ee0(m_s[269].m_tex, 1);
+		g_renderer->UnloadTexture(m_s[269].m_tex, 1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x437430
-void cOverlayTextureManager::FUN_00437430(int p_world)
+void cOverlayTextureManager::LoadLoadingScreenTextures(int p_world)
 {
 	if (!(m_flags & 0x200)) {
 		m_flags |= 0x200;
@@ -1243,16 +1243,16 @@ void cOverlayTextureManager::FUN_00437430(int p_world)
 		int len = strlen(name.m_name);
 		for (int i = 0; i < 4; i++) {
 			name.m_name[len - 5] = (char) i + '1';
-			m_s[270 + i].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
+			m_s[270 + i].m_tex = g_renderer->LoadTexture(name.m_name, 0, -1, 1, 1);
 			FUN_inline_SpriteFull(&m_s[270 + i]);
 		}
 
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\Loading bar %s.tga", world);
-		m_s[274].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
+		m_s[274].m_tex = g_renderer->LoadTexture(name.m_name, 0, -1, 1, 1);
 		FUN_inline_SpriteUv(m_s, 274, 0.00765625f, 0.9923437f, 0.46109375f, 0.02328125f);
-		m_s[275].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
+		m_s[275].m_tex = g_renderer->LoadTexture(name.m_name, 0, -1, 1, 1);
 		FUN_inline_SpriteUv(m_s, 275, 0.49203125f, 0.9923437f, 0.49234375f, 0.02328125f);
-		m_s[276].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
+		m_s[276].m_tex = g_renderer->LoadTexture(name.m_name, 0, -1, 1, 1);
 		FUN_inline_SpriteUv(m_s, 276, 0.5232813f, 0.9923437f, 0.9767187f, 0.02328125f);
 
 		const char* lang;
@@ -1282,13 +1282,13 @@ void cOverlayTextureManager::FUN_00437430(int p_world)
 			lang = "Swedish";
 		}
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\Loading languages\\Loading word %s.tga", lang);
-		m_s[277].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
+		m_s[277].m_tex = g_renderer->LoadTexture(name.m_name, 0, -1, 1, 1);
 		FUN_inline_SpriteUv(m_s, 277, 0.0f, 1.0f, 1.0f, 0.0f);
 
 		sprintf(name.m_name, "Game Data\\Frontend\\Frontend bits\\Loading Screens\\equaliser %s.tga", world);
-		m_s[278].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
+		m_s[278].m_tex = g_renderer->LoadTexture(name.m_name, 0, -1, 1, 1);
 		FUN_inline_SpriteUv(m_s, 278, 0.00765625f, 0.8985937f, 0.9767187f, 0.7264063f);
-		m_s[279].m_tex = g_renderer->FUN_004c0b70(name.m_name, 0, -1, 1, 1);
+		m_s[279].m_tex = g_renderer->LoadTexture(name.m_name, 0, -1, 1, 1);
 		FUN_inline_SpriteUv(m_s, 279, 0.00765625f, 0.7110937f, 0.9767187f, 0.6951563f);
 	}
 }
@@ -1300,7 +1300,7 @@ void cOverlayTextureManager::FUN_00437770(int p_unused)
 	if (m_flags & 0x200) {
 		m_flags &= 0xfffffdff;
 		for (int i = 279; i > 269; i--) {
-			g_renderer->FUN_004c0ee0(m_s[i].m_tex, 1);
+			g_renderer->UnloadTexture(m_s[i].m_tex, 1);
 		}
 	}
 }

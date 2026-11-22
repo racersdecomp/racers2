@@ -100,13 +100,13 @@ public:
 	virtual ~cMobileBody() {}                       // 0x48
 	virtual void VTable0x4c();                       // 0x4c: 0x42f240
 
-	void FUN_004a61d0(cObject* p_owner);   // reset the dynamic state, take position / rotation from the description
-	void FUN_004a6480();                   // m_unk0xd8 = world inverse inertia from m_matrix and m_unk0x114
-	void FUN_004a64c0();                   // derive velocities from the momenta, clamp the speeds
-	int FUN_004a6620();                    // collect gravity (and clear forces when fixed); returns 0
+	void InitMobilePhysics(cObject* p_owner);   // reset the dynamic state, take position / rotation from the description
+	void StoreCurrentInvI();                   // m_unk0xd8 = world inverse inertia from m_matrix and m_unk0x114
+	void UpdateVelAndw();                   // derive velocities from the momenta, clamp the speeds
+	int StandardPreparePhysics();                    // collect gravity (and clear forces when fixed); returns 0
 	void FUN_004a6710();                   // sleep test
-	int FUN_004a67b0();                    // integrate one step; returns 1 if the body moved
-	void FUN_004a6f00(const sVec3* p_rel, sVec3* p_out); // velocity of the point p_rel (in this body's frame) of the parent
+	int StandardUpdatePhysics();                    // integrate one step; returns 1 if the body moved
+	void GetOffsetFromParentVelWS(const sVec3* p_rel, sVec3* p_out); // velocity of the point p_rel (in this body's frame) of the parent
 	sVec3* FUN_004a6e00();                 // world position of an attached body (static result)
 	sMatrix33* FUN_004a6ff0();             // world matrix of an attached body (static result)
 	sQuat* FUN_004a7040();                 // world rotation of an attached body (static result)

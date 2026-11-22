@@ -46,10 +46,10 @@ sColour vizColour(0x80, 0x80, 0x80, 0xff);
 sVec3 vizCameraPos;
 
 // GLOBAL: LEGORACERS2 0x6843e8
-int g_unk0x6843e8 = FUN_0049a760()->VTable0x5c();
+int g_unk0x6843e8 = GetApp()->VTable0x5c();
 
 // GLOBAL: LEGORACERS2 0x6844a8
-int g_unk0x6844a8 = FUN_0049a760()->VTable0x60();
+int g_unk0x6844a8 = GetApp()->VTable0x60();
 
 // GLOBAL: LEGORACERS2 0x684490
 cVizVertexBatch g_unk0x684490;
@@ -108,7 +108,7 @@ void FUN_004e86f0(int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8720
-void FUN_004e8720(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, int p_unused)
+void vizAddMesh(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, int p_unused)
 {
 	if (FUN_004e86b0()) {
 		vzPhysics transform(*p_pos, *p_rot, *p_scale);
@@ -130,12 +130,12 @@ void FUN_004e8720(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, int p_unused)
 		int triangleCount = buffer->m_triangleCount;
 
 		if (g_unk0x684490.FUN_00502c90(vertexCount)) {
-			FUN_0049a760()->VTable0x88("visualisation vertex buffer full");
+			GetApp()->VTable0x88("visualisation vertex buffer full");
 			return;
 		}
 
 		if (g_unk0x6844b0.FUN_00502cc0(triangleCount)) {
-			FUN_0049a760()->VTable0x88("visualisation triangle buffer full");
+			GetApp()->VTable0x88("visualisation triangle buffer full");
 			return;
 		}
 
@@ -172,14 +172,14 @@ void FUN_004e8890(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, void* p_vertic
 	if (FUN_004e86b0()) {
 		FUN_004e86c0((int) p_vertices, p_vertexCount, 0xc);
 		FUN_004e86f0((int) p_indices, p_indexCount / 3, 6);
-		FUN_004e8720(p_pos, p_rot, p_scale, p_unused);
+		vizAddMesh(p_pos, p_rot, p_scale, p_unused);
 		FUN_004e86c0(0, 0, 0);
 		FUN_004e86f0(0, 0, 0);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e8b40
-void FUN_004e8b40(sColour* p_colour)
+void vizSetColour(sColour* p_colour)
 {
 	if (FUN_004e86b0()) {
 		vizColour = *p_colour;
@@ -210,14 +210,14 @@ void FUN_004e8b80(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8c00
-int FUN_004e8c00(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
+int vizCameraInCylinder(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
 {
 	if (p_a >= 0.0001f && p_b >= 0.0001f) {
 		sVec3 pos = *p_pos;
 		sQuat rot;
 		*(sVec3*) &rot = *p_dir;
 		rot.m_w = 1.0f;
-		rot.FUN_004a5310();
+		rot.Normalise();
 
 		sMatrix33 rotMatrix;
 		rotMatrix.FUN_004a4d30(&rot);
@@ -229,7 +229,7 @@ int FUN_004e8c00(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
 		scale.m_y = p_b;
 		scale.m_z = p_a;
 		vzPhysics transform(pos, rotMatrix, scale);
-		transform.FUN_00502bf0(&local);
+		transform.InverseTransform(&local);
 
 		if (local.m_y >= 0.0f && local.m_y <= 1.0f && local.m_x * local.m_x + local.m_z * local.m_z <= 1.0f) {
 			return 1;
@@ -240,7 +240,7 @@ int FUN_004e8c00(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8d60
-int FUN_004e8d60(sVec3* p_pos, float p_radius)
+int vizCameraInSphere(sVec3* p_pos, float p_radius)
 {
 	if (p_radius >= 0.0001f) {
 		sVec3 pos = *p_pos;
@@ -255,7 +255,7 @@ int FUN_004e8d60(sVec3* p_pos, float p_radius)
 		MemSet(&identity, 0, sizeof(identity));
 		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
 		vzPhysics transform(pos, identity, scale);
-		transform.FUN_00502bf0(&local);
+		transform.InverseTransform(&local);
 
 		if (local.m_x * local.m_x + local.m_y * local.m_y + local.m_z * local.m_z <= 1.0f) {
 			return 1;
@@ -276,13 +276,13 @@ void FUN_004e8a80(sVec3* p_pos, float p_radius)
 		scale.m_x = p_radius;
 		scale.m_y = p_radius;
 		scale.m_z = p_radius;
-		int visible = FUN_004e8d60(p_pos, p_radius);
+		int visible = vizCameraInSphere(p_pos, p_radius);
 		FUN_004e8890(p_pos, &identity, &scale, g_unk0x54babc, g_unk0x6fc178, g_unk0x54bac0, g_unk0x6fc17c, visible);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e89e0
-void FUN_004e89e0(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
+void vizAddCylinder(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
 {
 	if (FUN_004e86b0()) {
 		sVec3 scale;
@@ -294,8 +294,8 @@ void FUN_004e89e0(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
 		sMatrix33 rot;
-		rot.FUN_004a5290(up, *p_dir);
-		int visible = FUN_004e8c00(p_pos, p_dir, p_a, p_b);
+		rot.CreateReorientationMatrix(up, *p_dir);
+		int visible = vizCameraInCylinder(p_pos, p_dir, p_a, p_b);
 		FUN_004e8890(p_pos, &rot, &scale, g_unk0x54baa4, g_unk0x6fc160, g_unk0x54baa8, g_unk0x6fc164, visible);
 	}
 }
@@ -317,7 +317,7 @@ void FUN_004e8900(int p_a, int p_b, int p_c, int p_d)
 	pos.m_x = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
-	FUN_004e8720(&pos, &identity, &scale, 0);
+	vizAddMesh(&pos, &identity, &scale, 0);
 	FUN_004e86c0(0, 0, 0);
 	FUN_004e86f0(0, 0, 0);
 }

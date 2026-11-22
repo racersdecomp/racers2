@@ -61,10 +61,10 @@ int g_unk0x53fed8 = 10;
 // FUNCTION: LEGORACERS2 0x4334c0
 void cUnk0x679b74::FUN_004334c0()
 {
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	m_glyphStore = (sSpecialGlyph*) mm->Alloc(NumInitSpecialCharIcons * sizeof(sSpecialGlyph), "Special Char Icons");
-	mm = cMemorySystem::GetInstance();
-	m_stringStore = (sSpecialString*) mm->Alloc(g_unk0x53fed8 * sizeof(sSpecialString), "Special Char Strings");
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	m_glyphStore = (sSpecialGlyph*) mm->GetMemory(NumInitSpecialCharIcons * sizeof(sSpecialGlyph), "Special Char Icons");
+	mm = cMemorySystem::GetMemorySys();
+	m_stringStore = (sSpecialString*) mm->GetMemory(g_unk0x53fed8 * sizeof(sSpecialString), "Special Char Strings");
 
 	int i;
 	const unsigned char* src;
@@ -94,7 +94,7 @@ void cUnk0x679b74::FUN_004334c0()
 		wchar_t* text;
 		dst = str->m_text;
 		cLocalisationStringsManager* loc = g_unk0x55446c;
-		if (loc->FUN_004b78c0(sdef->m_string, &text)) {
+		if (loc->GetString(sdef->m_string, &text)) {
 			do {
 				*dst++ = *text;
 			} while (*text++ != 0);
@@ -103,7 +103,7 @@ void cUnk0x679b74::FUN_004334c0()
 	}
 
 	for (i = 0; i < 2; i++) {
-		FUN_00433750(gpGameData->m_controls.m_names[i].m_chars, i);
+		SetPlayerName(gpGameData->m_controls.m_names[i].m_chars, i);
 	}
 	g_overlayManager.FUN_004b38b0((int) this);
 }
@@ -115,14 +115,14 @@ void cUnk0x679b74::FUN_00433640()
 
 	m_numStrings = 0;
 	m_numGlyphs = 0;
-	mm = cMemorySystem::GetInstance();
+	mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_stringStore);
-	mm = cMemorySystem::GetInstance();
+	mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_glyphStore);
 }
 
 // FUNCTION: LEGORACERS2 0x433680
-void cUnk0x679b74::FUN_00433680()
+void cUnk0x679b74::LoadTextures()
 {
 	int i;
 	sGlyphTexture tex;
@@ -133,26 +133,26 @@ void cUnk0x679b74::FUN_00433680()
 	tex.m_u1 = 1.0f;
 	tex.m_v1 = 0.0f;
 	for (i = 0; i < NumInitSpecialCharIcons; i++) {
-		tex.m_texture = g_renderer->FUN_004c0b70(InitSpecialCharIcons[i].m_file, 0, -1, 1, 1);
+		tex.m_texture = g_renderer->LoadTexture(InitSpecialCharIcons[i].m_file, 0, -1, 1, 1);
 		FUN_004c4ed0(i, &tex);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x433700
-void cUnk0x679b74::FUN_00433700()
+void cUnk0x679b74::UnloadTextures()
 {
 	int i;
 	sGlyphTexture tex;
 
 	tex.m_texture = -1;
 	for (i = NumInitSpecialCharIcons - 1; i >= 0; i--) {
-		g_renderer->FUN_004c0ee0(FUN_004c4ef0(i), 1);
+		g_renderer->UnloadTexture(FUN_004c4ef0(i), 1);
 		FUN_004c4ed0(i, &tex);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x433750
-void cUnk0x679b74::FUN_00433750(const wchar_t* p_text, int p_index)
+void cUnk0x679b74::SetPlayerName(const wchar_t* p_text, int p_index)
 {
 	sSpecialString* str = m_stringStore + p_index;
 	wchar_t* dst = str->m_text;

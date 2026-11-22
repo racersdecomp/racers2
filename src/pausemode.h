@@ -17,7 +17,7 @@ class cPauseListener;
 
 // Pause handling: the only instance is g_unk0x679f88, named "Global Pause Mode". Its vtable
 // (0x5360d0) has no overrides of cObject's. Pause / unpause requests (FUN_004bb760 /
-// FUN_004bb780) are applied on the next FUN_004bb850, which cObjectList's frame function calls
+// FUN_004bb780) are applied on the next UpdatePauseMode, which cObjectList's frame function calls
 // once per frame. The real class name is unknown.
 // SIZE 0x78
 // VTABLE: LEGORACERS2 0x5360d0
@@ -31,7 +31,7 @@ public:
 	void FUN_004bb780(int p_a);                   // request unpause
 	void FUN_004bb7a0();                          // pause now
 	void FUN_004bb7f0();                          // unpause now
-	void FUN_004bb850();                          // per-frame update
+	void UpdatePauseMode();                          // per-frame update
 	void FUN_004bb8f0(float p_delay);             // start a timer running out after p_delay seconds
 	int FUN_004bb910();                           // timer still running
 	void FUN_004bb970();                          // cancel a pause request

@@ -26,14 +26,14 @@ cAnimPlayer::cAnimPlayer(int p_numBones)
 	m_speed = 0.0f;
 	m_pose.m_frame = 0.0f;
 	m_pose.m_unk0x10 = sAnimVec3(0.0f, 0.0f, 0.0f);
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	m_pose.m_rots = (sQuat*) mm->Alloc(m_numBones << 4, "Frame Quat space for animplayer");
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	m_pose.m_rots = (sQuat*) mm->GetMemory(m_numBones << 4, "Frame Quat space for animplayer");
 }
 
 // FUNCTION: LEGORACERS2 0x4f68a0
 cAnimPlayer::~cAnimPlayer()
 {
-	cMemorySystem* mm = cMemorySystem::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_pose.m_rots);
 }
 
@@ -196,7 +196,7 @@ void cAnimPlayer::FUN_004f68f0(float p_dt, int p_flag)
 					}
 					else {
 						for (int n = m_numBones; n > 0; n--) {
-							dst->FUN_004a5780(*qa, *qb, w);
+							dst->LinearInterpolatation(*qa, *qb, w);
 							dst++;
 							qa++;
 							qb++;

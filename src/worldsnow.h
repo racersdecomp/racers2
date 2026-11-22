@@ -57,7 +57,7 @@ public:
 	void VTable0x10();        // 0x46e5c0 shut down
 
 	void FUN_0046e650(sVec3* p_out); // random flake velocity
-	void FUN_0046e770();             // scatter all flakes around the camera
+	void SetupParticles();             // scatter all flakes around the camera
 	float FUN_0046d9e0();            // random flake offset
 
 	cCamera* m_owner;            // 0x004 the camera this snow is drawn for

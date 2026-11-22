@@ -40,15 +40,15 @@ public:
 class cLoadingScreensManager {
 public:
 	cLoadingScreensManager();          // 0x4338c0
-	void FUN_004338f0(int p_a); // start
-	void FUN_004339a0();     // stop
-	void FUN_004339e0(int p_paused); // update
-	void FUN_00433aa0(float p_dt);   // move the bars
-	void FUN_00433c50();     // create the sprites
+	void Begin(int p_a); // start
+	void End();     // stop
+	void Update(int p_paused); // update
+	void UpdateBricks(float p_dt);   // move the bars
+	void InitialiseOverlays();     // create the sprites
 	// 0x434150: current time in seconds (does not use this; pausemode.h cPauseMode, annotated there)
 	float FUN_00434150() { return ((cPauseMode*) this)->FUN_00434150(); }
-	void FUN_00433fc0();     // position the sprites
-	void FUN_00434060(int p_bar, float p_level);
+	void SetOverlayPositions();     // position the sprites
+	void SetBrickPositionAndSize(int p_bar, float p_level);
 	// 0x502a10 (store a value; folded with cVizBatch::FUN_00502a10, vizshapes.h, which is annotated).
 	void FUN_00502a10(float p_a);
 

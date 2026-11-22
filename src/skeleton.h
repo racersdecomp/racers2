@@ -13,7 +13,7 @@
 class cUnk0x284 {
 public:
 	// = cRenderSkin (model.h, engine)
-	void FUN_004e8090() { ((cRenderSkin*) this)->FUN_004e8090(); }
+	void ProcessBlendVertices() { ((cRenderSkin*) this)->ProcessBlendVertices(); }
 	void FUN_004e82b0() { ((cRenderSkin*) this)->FUN_004e82b0(); }
 
 	int m_unk0x00;
@@ -30,7 +30,7 @@ public:
 	virtual void VTable0x00();
 	virtual int VTable0x04(cUnk0x284* p_object);
 
-	static cUnk0x4f5d60* FUN_004f5d60();
+	static cUnk0x4f5d60* GetPlatformSpecificAccelerator();
 };
 
 // Header of the skeleton file (loaded into "skeleton buffer space").
@@ -49,7 +49,7 @@ class cSkeleton;
 struct sSkelBone {
 	sSkelBone();
 	void FUN_004f60f0(const short* p_entry, cSkeleton* p_owner); // init from a file entry
-	void FUN_004f61a0();                                          // compute the world rotation / position
+	void CalcBonePos();                                          // compute the world rotation / position
 
 	cSkeleton* m_owner;   // 0x00
 	sSkelBone* m_parent;  // 0x04
@@ -94,12 +94,12 @@ public:
 	int VTable0x40() { return 2; } // 0x4c8150, shared with cCar (car.cpp)
 
 	void FUN_004c1e10(int p_on);
-	void FUN_004c22c0();
-	void FUN_004c24b0(const sVec3* p_vec);
+	void RefreshSkeletonForNewFrame();
+	void SetExternalForce(const sVec3* p_vec);
 	void FUN_004c2770(float p_angle);
-	void FUN_004c26e0(int p_a);
-	void FUN_004c2b60(sVec3* p_pos, sQuat* p_rot);
-	void FUN_004c2790(float p_time);
+	void HeadOverride(int p_a);
+	void GetHeadPosAndOrient(sVec3* p_pos, sQuat* p_rot);
+	void CalculateHeadPoint(float p_time);
 
 	// Slot 20 (0x4c1f40): size getter
 	virtual int VTable0x50();

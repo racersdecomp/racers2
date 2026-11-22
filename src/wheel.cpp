@@ -102,7 +102,7 @@ void cWheel::VTable0x38(int p_contact)
 		}
 
 		if (m_unk0x23c != g_unk0x549bb8) {
-			FUN_inline_Link()->FUN_004cdb00((const sUnk0x4cdb00Desc*) contact);
+			FUN_inline_Link()->SetupContactPoints((const sUnk0x4cdb00Desc*) contact);
 			m_unk0x240 = contact->m_unk0x0c;
 			m_unk0x258 = contact->m_unk0x24;
 			float y = m_unk0x240.m_y;
@@ -119,15 +119,15 @@ int cWheel::VTable0x24()
 	if (m_parent != m_unk0x1f4) {
 		sVec3 saved = m_unk0x268;
 		if (m_parent) {
-			FUN_004a3090(1);
+			UnlinkFromParent(1);
 		}
-		FUN_004a3040(m_unk0x1f4, 1);
+		LinkToParent(m_unk0x1f4, 1);
 		m_unk0x268 = saved;
 	}
 
 	cCar* car = FUN_004cca50();
 	if (!m_parent) {
-		return FUN_inline_Body().FUN_004a6620();
+		return FUN_inline_Body().StandardPreparePhysics();
 	}
 
 	if (m_unk0x23c != g_unk0x549bb8) {
@@ -152,8 +152,8 @@ int cWheel::VTable0x24()
 				car->m_unk0x1b4 |= m_unk0x238;
 			}
 		}
-		FUN_inline_Link()->m_ends[0].FUN_004cdec0();
-		FUN_inline_Link()->m_ends[1].FUN_004cdec0();
+		FUN_inline_Link()->m_ends[0].CacheWorldRelPos();
+		FUN_inline_Link()->m_ends[1].CacheWorldRelPos();
 	}
 	return 0;
 }
@@ -162,7 +162,7 @@ int cWheel::VTable0x24()
 int cWheel::VTable0x20()
 {
 	if (!m_parent) {
-		return FUN_inline_Body().FUN_004a67b0();
+		return FUN_inline_Body().StandardUpdatePhysics();
 	}
 
 	cCar* car = FUN_004cca50();
@@ -171,11 +171,11 @@ int cWheel::VTable0x20()
 	}
 
 	if (!(car->m_unk0x1b4 & m_unk0x238)) {
-		FUN_004cd3e0(m_unk0x228, 0);
+		MoveTheWheel(m_unk0x228, 0);
 		m_unk0x280 = 0;
 		m_unk0x284 = 0;
-		if (car->FUN_004c8030()) {
-			FUN_004a3090(0);
+		if (car->DetachWheels()) {
+			UnlinkFromParent(0);
 		}
 		return 1;
 	}
@@ -190,7 +190,7 @@ int cWheel::VTable0x20()
 	m_unk0x280 = FUN_inline_Link()->m_ends[other].m_body->m_owner;
 
 	sVec3 groundPoint;
-	FUN_inline_Link()->m_ends[other].FUN_004cde60(&groundPoint);
+	FUN_inline_Link()->m_ends[other].GetWorldPos(&groundPoint);
 
 	sVec3 p = m_unk0x268;
 	p.FUN_004a4e00(*body->VTable0x18());
@@ -207,9 +207,9 @@ int cWheel::VTable0x20()
 	}
 
 	sVec3 groundVel;
-	FUN_inline_Link()->m_ends[other].FUN_004cdf10(&groundVel);
+	FUN_inline_Link()->m_ends[other].GetWorldVel(&groundVel);
 	sVec3 bodyVel;
-	FUN_inline_Body().FUN_004a6f00(&m_unk0x268, &bodyVel);
+	FUN_inline_Body().GetOffsetFromParentVelWS(&m_unk0x268, &bodyVel);
 
 	sVec3 n = bodyVel;
 	n -= groundVel;
@@ -232,13 +232,13 @@ int cWheel::VTable0x20()
 
 	float friction = m_unk0x22c;
 	sQuat q;
-	FUN_004cd2d0(&q, 0);
+	GetWheelDirection(&q, 0);
 	q.FUN_004a5500(*body->VTable0x1c());
 	sMatrix33 m;
 	m.FUN_004a4d30(&q);
 
 	sVec3 rel;
-	FUN_inline_Link()->FUN_004cd8c0(&rel);
+	FUN_inline_Link()->GetWorldVelocityDiff(&rel);
 	rel *= -1.0f;
 
 	sVec3 spinAxis;
@@ -274,7 +274,7 @@ int cWheel::VTable0x20()
 	sVec3 local = own->m_local;
 	local.m_y = local.m_y * m_unk0x234;
 	own->m_local = local;
-	own->FUN_004cdec0();
+	own->CacheWorldRelPos();
 
 	int count = m_unk0x278;
 	if (m_unk0x27c && m_unk0x27c->m_unk0x274) {
@@ -291,18 +291,18 @@ int cWheel::VTable0x20()
 	if (m_unk0x274) {
 		FUN_inline_Link()->m_unk0x5c = n;
 		FUN_inline_Link()->m_unk0x5c += sideForce;
-		FUN_inline_Link()->FUN_004cd910(0);
+		FUN_inline_Link()->ApplyForce(0);
 	}
 
-	FUN_004cd3e0(compression, torque);
-	if (car && car->FUN_004c8030()) {
-		FUN_004a3090(0);
+	MoveTheWheel(compression, torque);
+	if (car && car->DetachWheels()) {
+		UnlinkFromParent(0);
 	}
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4cd2d0
-void cWheel::FUN_004cd2d0(sQuat* p_out, int p_relative)
+void cWheel::GetWheelDirection(sQuat* p_out, int p_relative)
 {
 	float angle = 0.0f;
 	cCar* car = FUN_004cca50();
@@ -348,7 +348,7 @@ static inline float FUN_inline_WheelAbs2(float p_f)
 }
 
 // FUNCTION: LEGORACERS2 0x4cd3e0
-void cWheel::FUN_004cd3e0(float p_compression, float p_torque)
+void cWheel::MoveTheWheel(float p_compression, float p_torque)
 {
 	float base = 0.0f;
 	float drive = 0.0f;
@@ -365,7 +365,7 @@ void cWheel::FUN_004cd3e0(float p_compression, float p_torque)
 	float error = p_torque - target;
 
 	if (car) {
-		drive = -car->FUN_004c7fd0(m_unk0x200, speed);
+		drive = -car->GetEngineTorque(m_unk0x200, speed);
 	}
 
 	float slip = g_unk0x5790d4 * m_unk0x230 * drive + m_unk0x260;
@@ -406,7 +406,7 @@ void cWheel::FUN_004cd3e0(float p_compression, float p_torque)
 	spinQuat.m_w = (float) cos(angle * 0.5f);
 
 	sQuat q;
-	FUN_004cd2d0(&q, 1);
+	GetWheelDirection(&q, 1);
 	q.FUN_004a5500(spinQuat);
 	m_unk0x88 = q;
 }

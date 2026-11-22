@@ -20,7 +20,7 @@ int g_unk0x6843b0;
 // FUNCTION: LEGORACERS2 0x4e7ae0
 void cObjectList::FUN_004e7ae0(int* p_frame)
 {
-	if (!FUN_0049a760()->VTable0x14()) {
+	if (!GetApp()->VTable0x14()) {
 		gpControlInterface->m_unk0x18 = *p_frame;
 	}
 }

@@ -67,39 +67,39 @@ inline float FUN_inline_CloudRand2(cRandom* p_rnd, float p_lo, float p_hi)
 // FUNCTION: LEGORACERS2 0x46aab0
 void cClouds::FUN_004a2f10()
 {
-	cRandom* rnd = FUN_004b99b0();
+	cRandom* rnd = GetRandomWrapper();
 	float twoPi = c_pi * 2.0f;
-	float angle0 = rnd->m_float1.FUN_0043bcb0() * twoPi;
+	float angle0 = rnd->m_float1.rand() * twoPi;
 	float w = m_desc.m_unk0x58;
 	float h = m_desc.m_unk0x5c;
 	float minW = m_desc.m_unk0x58 - m_desc.m_unk0x58 * 0.125f;
 	float minH = m_desc.m_unk0x5c - m_desc.m_unk0x5c * 0.125f;
 	cObject::FUN_004a2f10();
 	if (m_desc.m_tex[0].m_name[0]) {
-		m_tex0 = g_renderer->FUN_004c0b70(m_desc.m_tex[0].m_name, 0, -1, 1, 1);
+		m_tex0 = g_renderer->LoadTexture(m_desc.m_tex[0].m_name, 0, -1, 1, 1);
 	}
 
 	if (m_desc.m_tex[1].m_name[0]) {
-		m_tex1 = g_renderer->FUN_004c0b70(m_desc.m_tex[1].m_name, 0, -1, 1, 1);
+		m_tex1 = g_renderer->LoadTexture(m_desc.m_tex[1].m_name, 0, -1, 1, 1);
 	}
 
 	m_clouds = new sCloud[m_total];
 	sCloud* cloud = m_clouds;
 	for (int layer = 0; layer < 3; layer++) {
-		cRandom* layerRnd = FUN_004b99b0();
+		cRandom* layerRnd = GetRandomWrapper();
 		float spread = c_pi * 0.35f;
-		float r = layerRnd->m_float1.FUN_0043bcb0();
+		float r = layerRnd->m_float1.rand();
 		float angle = r * spread + angle0;
 		float sine = (float) sin(angle);
 		float cosine = (float) cos(angle);
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
-			float dist = FUN_inline_CloudRand(0.0f, m_desc.m_unk0x40[layer] * 0.25f, FUN_004b99b0()) - 0.125f + m_desc.m_unk0x40[layer];
+			float dist = FUN_inline_CloudRand(0.0f, m_desc.m_unk0x40[layer] * 0.25f, GetRandomWrapper()) - 0.125f + m_desc.m_unk0x40[layer];
 			sVec3 vel = FUN_inline_Vec3(dist * sine, 0.0f, dist * cosine);
-			cloud->m_halfWidth = ((sCloudRandomFloat*) &FUN_004b99b0()->m_float1)->FUN_inline_Range(minW, w);
-			cloud->m_halfHeight = ((sCloudRandomFloat*) &FUN_004b99b0()->m_float1)->FUN_inline_Range(minH, h);
-			cloud->m_pos = FUN_inline_Vec3(FUN_inline_CloudRand2(FUN_004b99b0(), -m_desc.m_extent, m_desc.m_extent),
+			cloud->m_halfWidth = ((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minW, w);
+			cloud->m_halfHeight = ((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minH, h);
+			cloud->m_pos = FUN_inline_Vec3(FUN_inline_CloudRand2(GetRandomWrapper(), -m_desc.m_extent, m_desc.m_extent),
 				m_desc.m_heights[layer],
-				FUN_inline_CloudRand(-m_desc.m_extent, m_desc.m_extent, FUN_004b99b0()));
+				FUN_inline_CloudRand(-m_desc.m_extent, m_desc.m_extent, GetRandomWrapper()));
 			cloud->m_vel = vel;
 			cloud->m_alpha = m_desc.m_alphas[layer];
 			cloud->m_mesh.m_flags = m_desc.m_unk0x170 ? 6 : 2;
@@ -136,8 +136,8 @@ void cClouds::FUN_004a2fe0()
 	}
 
 	m_clouds = 0;
-	g_renderer->FUN_004c0ee0(m_tex1, 1);
-	g_renderer->FUN_004c0ee0(m_tex0, 1);
+	g_renderer->UnloadTexture(m_tex1, 1);
+	g_renderer->UnloadTexture(m_tex0, 1);
 	cObject::FUN_004a2fe0();
 }
 

@@ -34,7 +34,7 @@ public:
 	void VTable0x0c(int p_a); // 0x4703b0 slot 3: the renderer's draw callback
 	void VTable0x10();        // 0x470140 slot 4: free the particles and the texture
 
-	int FUN_00470430(sVec3* p_pos, float p_life, unsigned int p_color); // add a particle
+	int StartSmokeParticle(sVec3* p_pos, float p_life, unsigned int p_color); // add a particle
 	void FUN_00470630(sVec3* p_center);                                 // ring of 64 particles
 	int FUN_004706d0(sVec3* p_pos, float p_life, unsigned int p_color);
 

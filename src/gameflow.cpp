@@ -35,14 +35,14 @@
 #include "profile.h"
 #include "descinit.h"
 inline void cGfScreen70::FUN_00463f20() { ((cCharacterBuilderManager*) this)->~cCharacterBuilderManager(); }
-inline void cGfScreen70::FUN_00464700() { ((cCharacterBuilderManager*) this)->FUN_00464700(); }
-inline void cGfScreen70::FUN_004647c0() { ((cCharacterBuilderManager*) this)->FUN_004647c0(); }
-inline void cGfScreen70::FUN_00463f40(cFont* p_font) { ((cCharacterBuilderManager*) this)->FUN_00463f40((int) p_font); }
-inline int cGfScreen70::FUN_00464240(float p_time, cGfInput* p_input) { return ((cCharacterBuilderManager*) this)->FUN_00464240(p_time, (cSecondaryControls*) p_input); }
-inline void cGfScreen70::FUN_004644d0(int p_a) { ((cCharacterBuilderManager*) this)->FUN_004644d0(p_a); }
+inline void cGfScreen70::End() { ((cCharacterBuilderManager*) this)->End(); }
+inline void cGfScreen70::Destroy() { ((cCharacterBuilderManager*) this)->Destroy(); }
+inline void cGfScreen70::Initialise(cFont* p_font) { ((cCharacterBuilderManager*) this)->Initialise((int) p_font); }
+inline int cGfScreen70::Update(float p_time, cGfInput* p_input) { return ((cCharacterBuilderManager*) this)->Update(p_time, (cSecondaryControls*) p_input); }
+inline void cGfScreen70::Begin(int p_a) { ((cCharacterBuilderManager*) this)->Begin(p_a); }
 inline void cGfG5544b4::FUN_00497280() { ((cBonusGameManager*) this)->FUN_00497280(); }
-inline void cGfSub64::FUN_004c26e0(int p_a) { ((cSkeleton*) this)->FUN_004c26e0(p_a); }
-inline void cHudSprite::FUN_0044f6e0(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f6e0(p_a); }
+inline void cGfSub64::HeadOverride(int p_a) { ((cSkeleton*) this)->HeadOverride(p_a); }
+inline void cHudSprite::ChangeMiniFigMode(int p_a) { ((cLegoMiniFig*) this)->ChangeMiniFigMode(p_a); }
 inline void FUN_00494e60() { ((cNetworkControl*) g_unk0x5544b0)->FUN_00494e60(); }
 inline void FUN_00494e20() { ((cNetworkControl*) g_unk0x5544b0)->FUN_00494e20(); }
 inline void FUN_00494de0() { ((cNetworkControl*) g_unk0x5544b0)->FUN_00494de0(); }
@@ -161,7 +161,7 @@ void cSecondaryManager::FUN_004a2f10()
 	FUN_0042ab00();
 	FUN_0042a870();
 
-	if (FUN_0049a760()->VTable0x7c()) {
+	if (GetApp()->VTable0x7c()) {
 		if (g_unk0x56b950 == 0) {
 			g_unk0x56b950 = ((cGfDisc*) FUN_004c1d30())->VTable0x08("BASLUS-", "20042", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
 		}
@@ -171,7 +171,7 @@ void cSecondaryManager::FUN_004a2f10()
 	}
 
 	m_unk0x78 = new cGfInput;
-	m_unk0x78->FUN_0042af70();
+	m_unk0x78->Initialise();
 
 	m_unk0x7c = new cGfObj7c;
 	FUN_inline_Empty(m_unk0x7c);
@@ -192,7 +192,7 @@ void cSecondaryManager::FUN_004a2f10()
 	m_unk0x110->m_unk0x1cc = 0;
 
 	for (int i = 0; i < 0x2e; i++) {
-		m_unk0x180[i] = cMemorySystem::GetInstance()->Alloc(0x2f4, "Secondaries CCD Store");
+		m_unk0x180[i] = cMemorySystem::GetMemorySys()->GetMemory(0x2f4, "Secondaries CCD Store");
 		FUN_00403380(sFileName(g_unk0x53ed54[i + 10]).m_name, m_unk0x180[i]);
 	}
 
@@ -273,7 +273,7 @@ void cSecondaryManager::FUN_004a2fe0()
 		m_unk0x17c = 0;
 	}
 
-	m_unk0x8c->FUN_00423a00();
+	m_unk0x8c->End();
 	cGfMenuD* menuD = m_unk0x8c;
 	if (menuD) {
 		FUN_inline_Empty(menuD);
@@ -281,13 +281,13 @@ void cSecondaryManager::FUN_004a2fe0()
 	}
 	m_unk0x8c = 0;
 
-	m_unk0x88->FUN_00412360();
+	m_unk0x88->ShutDown();
 	if (m_unk0x88) {
 		delete m_unk0x88;
 	}
 	m_unk0x88 = 0;
 
-	m_unk0x84->FUN_00419470();
+	m_unk0x84->ShutDown();
 	cMenuBoxManager* menuB = m_unk0x84;
 	if (menuB) {
 		FUN_inline_Empty(menuB);
@@ -313,7 +313,7 @@ void cSecondaryManager::FUN_004a2fe0()
 
 	for (i = 0x2d; i >= 0; i--) {
 		if (m_unk0x180[i]) {
-			cMemorySystem* mm = cMemorySystem::GetInstance();
+			cMemorySystem* mm = cMemorySystem::GetMemorySys();
 			mm->Free(m_unk0x180[i]);
 			m_unk0x180[i] = 0;
 		}
@@ -356,8 +356,8 @@ int cSecondaryManager::VTable0x18(float p_time)
 	}
 
 	int result = 1;
-	m_unk0x78->FUN_0042b220(-1);
-	m_unk0x7c->FUN_00423ff0(&m_unk0x78->m_raw3);
+	m_unk0x78->ReadSecondaryControllerData(-1);
+	m_unk0x7c->Update(&m_unk0x78->m_raw3);
 	if (m_unk0x78->FUN_0042b2c0()) {
 		g_unk0x5544c0->FUN_00406dc0();
 	}
@@ -368,22 +368,22 @@ int cSecondaryManager::VTable0x18(float p_time)
 			m_unk0x58 = 8;
 		}
 		else {
-			FUN_004297d0(-1);
+			StartFrontEnd(-1);
 			if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c != 3) {
-				FUN_00427df0();
+				RestartMenu();
 			}
 			else {
 				int message = 1;
 				if (m_unk0x60 == 0) {
 					int unused;
-					if (FUN_0049a760()->VTable0x7c() == 0 && GfSave()->FUN_0040a540(0, &unused) == 0) {
+					if (GetApp()->VTable0x7c() == 0 && GfSave()->FUN_0040a540(0, &unused) == 0) {
 						message = 0xb;
 					}
 
 					m_unk0x60 = 1;
 				}
 
-				FUN_00427d90(message);
+				StartMenu(message);
 				if (message == 0x2c) {
 					FUN_004293d0();
 				}
@@ -391,67 +391,67 @@ int cSecondaryManager::VTable0x18(float p_time)
 		}
 		break;
 	case 1:
-		if (FUN_0042ac90(1)) {
-			GfSave()->FUN_0040a440();
-			FUN_0042a740();
+		if (DoCDCheck(1)) {
+			GfSave()->PlayBootVideos();
+			DestroyStuffNeededForCDCheck();
 			m_unk0x58 = 9;
-			FUN_004279b0();
+			Begin();
 		}
 		break;
 	case 2:
-		FUN_00427eb0(0, p_time);
+		UpdateMenu(0, p_time);
 		break;
 	case 3:
 	case 4:
 	case 5:
-		FUN_00428270(p_time);
+		UpdateLoadSave(p_time);
 		break;
 	case 6: {
-		int answer = m_unk0x70->FUN_00464240(p_time, m_unk0x78);
+		int answer = m_unk0x70->Update(p_time, m_unk0x78);
 		if (answer) {
-			m_unk0x70->FUN_00464700();
+			m_unk0x70->End();
 			if (((sGfRace*) gpRaceData)->m_unk0x04 && answer != -1) {
-				FUN_00429750(~((cGfMenuF*) g_unk0x5544a8)->m_unk0x218 & 1, ((sGfRace*) gpRaceData)->m_unk0x0c);
+				StartCarBuilder(~((cGfMenuF*) g_unk0x5544a8)->m_unk0x218 & 1, ((sGfRace*) gpRaceData)->m_unk0x0c);
 			}
 			else {
-				FUN_00427df0();
+				RestartMenu();
 			}
 		}
 		break;
 	}
 	case 7: {
-		int answer = m_unk0x6c->FUN_00468350(p_time, m_unk0x78);
+		int answer = m_unk0x6c->Update(p_time, m_unk0x78);
 		if (answer == 1) {
-			m_unk0x6c->FUN_00468e30();
+			m_unk0x6c->End();
 			if (((sGfRace*) gpRaceData)->m_unk0x04) {
 				cGfMenuF* menu = ((cGfMenuF*) g_unk0x5544a8);
 				if (((sGfRace*) gpRaceData)->m_unk0x00 == 1 && (~menu->m_unk0x218 & 1) == 0) {
 					if (((sGfRace*) gpRaceData)->m_unk0x0c == 0) {
 						menu->FUN_00422ff0(2);
-						FUN_00427d90(0x1f);
+						StartMenu(0x1f);
 					}
 					else {
-						FUN_00429750(1, ((sGfRace*) gpRaceData)->m_unk0x0c);
+						StartCarBuilder(1, ((sGfRace*) gpRaceData)->m_unk0x0c);
 					}
 				}
 				else {
-					g_unk0x554484->FUN_004117f0();
+					g_unk0x554484->NotifySecondariesHaveFinished();
 					menu->FUN_0041dd30();
-					FUN_0042a380(1);
+					FinishFrontEnd(1);
 					m_unk0x58 = 9;
 				}
 			}
 			else {
-				FUN_00427df0();
+				RestartMenu();
 			}
 		}
 		else if (answer == 2) {
-			m_unk0x6c->FUN_00468e30();
+			m_unk0x6c->End();
 			if (((sGfRace*) gpRaceData)->m_unk0x04) {
-				FUN_00429730(~((cGfMenuF*) g_unk0x5544a8)->m_unk0x218 & 1);
+				StartCharacterBuilder(~((cGfMenuF*) g_unk0x5544a8)->m_unk0x218 & 1);
 			}
 			else {
-				FUN_00427df0();
+				RestartMenu();
 			}
 		}
 		break;
@@ -464,15 +464,15 @@ int cSecondaryManager::VTable0x18(float p_time)
 
 		FUN_0049a390()->VTable0x00(m_unk0x90.m_name, 1);
 		sound->VTable0x0c();
-		FUN_inline_GetFrameTimer()->FUN_004a3810(0);
+		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		if (((sGfRace*) gpRaceData)->m_unk0x04) {
 			m_unk0x90.m_name[0] = 0;
 			if (*(int*) g_unk0x554484->FUN_00410bf0(0, ((sGfRace*) gpRaceData)->m_unk0x0c) == 0) {
-				FUN_004297d0(((sGfRace*) gpRaceData)->m_unk0x0c);
-				FUN_00429750(0, ((sGfRace*) gpRaceData)->m_unk0x0c);
+				StartFrontEnd(((sGfRace*) gpRaceData)->m_unk0x0c);
+				StartCarBuilder(0, ((sGfRace*) gpRaceData)->m_unk0x0c);
 			}
 			else {
-				g_unk0x554484->FUN_004117f0();
+				g_unk0x554484->NotifySecondariesHaveFinished();
 				m_unk0x58 = 9;
 			}
 		}
@@ -485,12 +485,12 @@ int cSecondaryManager::VTable0x18(float p_time)
 		result = 0;
 	}
 
-	m_unk0x80->FUN_00426820(p_time);
+	m_unk0x80->Update(p_time);
 	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4276e0
-void cSecondaryManager::FUN_004276e0(int p_a)
+void cSecondaryManager::LoadSounds(int p_a)
 {
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	for (int i = 0; i < 10; i++) {
@@ -520,7 +520,7 @@ void cSecondaryManager::FUN_004278d0()
 }
 
 // FUNCTION: LEGORACERS2 0x427910
-void cSecondaryManager::FUN_00427910()
+void cSecondaryManager::SetSoundSettings()
 {
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	float volume = ((sGfSettings*) gpGameData)->m_unk0x9c;
@@ -544,15 +544,15 @@ void cSecondaryManager::FUN_00427970()
 }
 
 // FUNCTION: LEGORACERS2 0x4279b0
-void cSecondaryManager::FUN_004279b0()
+void cSecondaryManager::Begin()
 {
 	if (g_unk0x554460 == 0) {
-		if (FUN_0042ac90(0)) {
-			GfSave()->FUN_0040a440();
+		if (DoCDCheck(0)) {
+			GfSave()->PlayBootVideos();
 		}
 		else {
 			m_unk0x58 = 1;
-			FUN_0042a6f0();
+			LoadStuffNeededForCDCheck();
 			return;
 		}
 	}
@@ -564,32 +564,32 @@ void cSecondaryManager::FUN_004279b0()
 }
 
 // FUNCTION: LEGORACERS2 0x427d90
-void cSecondaryManager::FUN_00427d90(int p_a)
+void cSecondaryManager::StartMenu(int p_a)
 {
 	m_unk0x58 = 2;
 	((cGfMenuF*) g_unk0x5544a8)->FUN_0041dd50(p_a, 0);
-	m_unk0x80->FUN_00426bb0(2);
-	m_unk0x84->FUN_00419680(1);
-	m_unk0x88->FUN_00412f20(1);
+	m_unk0x80->SetMode(2);
+	m_unk0x84->SwitchOnOff(1);
+	m_unk0x88->SwitchOnOff(1);
 	m_unk0x17c->FUN_00417630();
 }
 
 // FUNCTION: LEGORACERS2 0x427df0
-void cSecondaryManager::FUN_00427df0()
+void cSecondaryManager::RestartMenu()
 {
 	m_unk0x58 = 2;
-	((cGfMenuF*) g_unk0x5544a8)->FUN_0041ddb0(0, -1);
-	m_unk0x80->FUN_00426bb0(2);
-	m_unk0x84->FUN_00419680(1);
-	m_unk0x88->FUN_00412f20(1);
+	((cGfMenuF*) g_unk0x5544a8)->RestartMenu(0, -1);
+	m_unk0x80->SetMode(2);
+	m_unk0x84->SwitchOnOff(1);
+	m_unk0x88->SwitchOnOff(1);
 }
 
 // FUNCTION: LEGORACERS2 0x427e40
-void cSecondaryManager::FUN_00427e40(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
+void cSecondaryManager::StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
 {
 	m_unk0x58 = 2;
-	((cGfMenuF*) g_unk0x5544a8)->FUN_00423640(p_a, p_b, p_c, p_d, p_e, p_f);
-	m_unk0x84->FUN_00419680(1);
+	((cGfMenuF*) g_unk0x5544a8)->StartYesNoSubMenu(p_a, p_b, p_c, p_d, p_e, p_f);
+	m_unk0x84->SwitchOnOff(1);
 }
 
 // FUNCTION: LEGORACERS2 0x427e90
@@ -605,41 +605,41 @@ int cSecondaryManager::FUN_00427ea0()
 }
 
 // FUNCTION: LEGORACERS2 0x427eb0
-void cSecondaryManager::FUN_00427eb0(int p_a, float p_time)
+void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 {
 	cGfInput* input = 0;
 	if (p_a == 0) {
 		if (g_unk0x679fe0) {
-			m_unk0x78->FUN_0042b220(-1);
+			m_unk0x78->ReadSecondaryControllerData(-1);
 		}
 
 		input = m_unk0x78;
 		if (input) {
-			m_unk0x17c->FUN_00417640(input);
+			m_unk0x17c->Update(input);
 		}
 	}
 
 	int idle = 0;
-	switch (((cGfMenuF*) g_unk0x5544a8)->FUN_0041caf0(p_time, 0, (sInputDeviceRecord*) p_a, input)) {
+	switch (((cGfMenuF*) g_unk0x5544a8)->UpdateMenu(p_time, 0, (sInputDeviceRecord*) p_a, input)) {
 	case 1:
-		FUN_0042a770(0);
+		StartTheRace(0);
 		break;
 	case 2:
-		FUN_00429730(~((cGfMenuF*) g_unk0x5544a8)->m_unk0x218 & 1);
+		StartCharacterBuilder(~((cGfMenuF*) g_unk0x5544a8)->m_unk0x218 & 1);
 		break;
 	case 3:
-		FUN_00429750(~((cGfMenuF*) g_unk0x5544a8)->m_unk0x218 & 1, ((sGfRace*) gpRaceData)->m_unk0x0c);
+		StartCarBuilder(~((cGfMenuF*) g_unk0x5544a8)->m_unk0x218 & 1, ((sGfRace*) gpRaceData)->m_unk0x0c);
 		break;
 	case 4:
 		if (m_unk0x64) {
-			FUN_0042a380(1);
+			FinishFrontEnd(1);
 		}
 
 		m_unk0x58 = 9;
-		g_unk0x554484->FUN_004117f0();
+		g_unk0x554484->NotifySecondariesHaveFinished();
 		break;
 	case 5:
-		FUN_0042a860();
+		RequestExitGame();
 		break;
 	case 6:
 		FUN_004293d0();
@@ -660,13 +660,13 @@ void cSecondaryManager::FUN_00427eb0(int p_a, float p_time)
 			FUN_00494e60();
 		}
 		else if (((sGfRace*) gpRaceData)->m_unk0x08 == 3) {
-			g_unk0x554478->FUN_00406930();
+			g_unk0x554478->RestartBattle();
 		}
 		else if (((sGfRace*) gpRaceData)->m_unk0x08 == 4) {
 			((cGfG5544b4*) g_unk0x5544b4)->VTable0x58();
 		}
 		else {
-			((cGfG554474*) g_unk0x554474)->FUN_0040e830(0);
+			((cGfG554474*) g_unk0x554474)->RestartRace(0);
 		}
 
 		idle = 1;
@@ -678,7 +678,7 @@ void cSecondaryManager::FUN_00427eb0(int p_a, float p_time)
 
 		if (((sGfRace*) gpRaceData)->m_unk0x04 != 0) {
 			if (g_unk0x554450 == 4) {
-				((cGfG554474*) g_unk0x554474)->FUN_0040e8e0(0);
+				((cGfG554474*) g_unk0x554474)->QuitRace(0);
 			}
 			else if (g_unk0x554450 == 6) {
 				((cGfG5544b4*) g_unk0x5544b4)->VTable0x5c(0);
@@ -704,7 +704,7 @@ void cSecondaryManager::FUN_00427eb0(int p_a, float p_time)
 			GfFoyer()->FUN_0043aab0();
 		}
 		else if (g_unk0x554450 == 4) {
-			((cGfG554474*) g_unk0x554474)->FUN_0040e8e0(0);
+			((cGfG554474*) g_unk0x554474)->QuitRace(0);
 		}
 		else if (g_unk0x554450 == 6) {
 			((cGfG5544b4*) g_unk0x5544b4)->VTable0x5c(0);
@@ -721,7 +721,7 @@ void cSecondaryManager::FUN_00427eb0(int p_a, float p_time)
 			g_unk0x679f88.FUN_004bb780(0);
 		}
 
-		((cGfG554474*) g_unk0x554474)->FUN_0040e830(1);
+		((cGfG554474*) g_unk0x554474)->RestartRace(1);
 		idle = 1;
 		break;
 	case 0xd:
@@ -733,10 +733,10 @@ void cSecondaryManager::FUN_00427eb0(int p_a, float p_time)
 			FUN_00494de0();
 		}
 		else if (g_unk0x554450 == 5) {
-			g_unk0x554478->FUN_00406960();
+			g_unk0x554478->QuitBattle();
 		}
 		else if (g_unk0x554450 == 4) {
-			((cGfG554474*) g_unk0x554474)->FUN_0040e8e0(1);
+			((cGfG554474*) g_unk0x554474)->QuitRace(1);
 		}
 		else if (g_unk0x554450 == 3) {
 			GfFoyer()->FUN_0043aab0();
@@ -758,45 +758,45 @@ void cSecondaryManager::FUN_00427eb0(int p_a, float p_time)
 
 	int state = m_unk0x58;
 	if (state != 2 && state != 3 && state != 4 && state != 5) {
-		m_unk0x80->FUN_00426bb0(0);
-		m_unk0x84->FUN_00419680(0);
-		m_unk0x88->FUN_00412f20(0);
+		m_unk0x80->SetMode(0);
+		m_unk0x84->SwitchOnOff(0);
+		m_unk0x88->SwitchOnOff(0);
 	}
 
-	m_unk0x84->FUN_00419520(p_time);
+	m_unk0x84->Update(p_time);
 	m_unk0x88->FUN_00412770(p_time);
 }
 
 // FUNCTION: LEGORACERS2 0x428270
-void cSecondaryManager::FUN_00428270(float p_time)
+void cSecondaryManager::UpdateLoadSave(float p_time)
 {
 	switch (m_unk0x5c) {
 	case 10: {
 		for (int i = 0; i < 3; i++) {
 			cTextString* text = (cTextString*) m_unk0x258[i];
 			if (text) {
-				text->FUN_004b3920();
+				text->Free();
 				m_unk0x258[i] = 0;
 			}
 		}
 
 		if (m_unk0x58 == 5) {
-			m_unk0x8c->FUN_00423a00();
-			FUN_00427d90(1);
+			m_unk0x8c->End();
+			StartMenu(1);
 		}
 		else {
 			if (g_unk0x679fe0) {
-				m_unk0x78->FUN_0042b220(-1);
+				m_unk0x78->ReadSecondaryControllerData(-1);
 			}
 
 			if (m_unk0x23c != 0 || m_unk0x78->FUN_0042b2c0()) {
 				if (m_unk0x238 != 0) {
 					if (m_unk0x58 == 3) {
 						if (((sGfRace*) gpRaceData)->m_unk0x04 != 0) {
-							g_unk0x554484->FUN_00411690();
+							g_unk0x554484->StartLoadedAdventure();
 						}
 						else {
-							FUN_00429580();
+							SetUpStuffAfterLoadingGameData();
 						}
 					}
 					else {
@@ -805,8 +805,8 @@ void cSecondaryManager::FUN_00428270(float p_time)
 					}
 				}
 
-				((cGfMenuF*) g_unk0x5544a8)->FUN_00422620(m_unk0x238);
-				m_unk0x8c->FUN_00423a00();
+				((cGfMenuF*) g_unk0x5544a8)->NotifyLoadSaveHasFinished(m_unk0x238);
+				m_unk0x8c->End();
 				m_unk0x58 = 2;
 			}
 		}
@@ -830,9 +830,9 @@ void cSecondaryManager::FUN_00428270(float p_time)
 			strcat(path.m_name, g_unk0x53eed0);
 			cFile file(path.m_name, 1, 0);
 			m_unk0x238 = file.Write(&g_unk0x561b60, 0x9df0);
-			file.FUN_004a22b0();
-			cGfAppView* app = (cGfAppView*) FUN_0049a760();
-			cGfAppView* app2 = (cGfAppView*) FUN_0049a760();
+			file.Size();
+			cGfAppView* app = (cGfAppView*) GetApp();
+			cGfAppView* app2 = (cGfAppView*) GetApp();
 			app2->VTable0x84(app->VTable0x80(1));
 			m_unk0x5c = 10;
 			message = m_unk0x238 ? 0x118 : 0x119;
@@ -843,7 +843,7 @@ void cSecondaryManager::FUN_00428270(float p_time)
 	}
 	}
 
-	m_unk0x84->FUN_00419520(p_time);
+	m_unk0x84->Update(p_time);
 }
 
 // FUNCTION: LEGORACERS2 0x428540
@@ -889,7 +889,7 @@ int cSecondaryManager::FUN_004285a0()
 }
 
 // FUNCTION: LEGORACERS2 0x428650
-void cSecondaryManager::FUN_00428650()
+void cSecondaryManager::SetRaceData()
 {
 	int humans;
 	int i;
@@ -1046,7 +1046,7 @@ void cSecondaryManager::FUN_00428650()
 		((sGfRace*) gpRaceData)->m_unk0x1c[0] = 0;
 	}
 
-	FUN_00428c50();
+	ChooseCars();
 	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
 		int index = GfPlayer(i)->m_car.m_d[2];
 		if ((int) GfPlayer(i)->m_car.m_d[1] < 3) {
@@ -1061,9 +1061,9 @@ void cSecondaryManager::FUN_00428650()
 		if (player->m_type == 1) {
 			if (((sGfRace*) gpRaceData)->m_unk0x04 != 0) {
 				cCarUpgradeAwards* sub = &g_unk0x554484->m_medals;
-				player->m_unk0x334[1] = sub->FUN_00410f70(0);
-				player->m_unk0x334[2] = sub->FUN_00410f70(1);
-				player->m_unk0x334[3] = sub->FUN_00410f70(2);
+				player->m_unk0x334[1] = sub->GetUpgradeValue(0);
+				player->m_unk0x334[2] = sub->GetUpgradeValue(1);
+				player->m_unk0x334[3] = sub->GetUpgradeValue(2);
 			}
 			else if (((sGfRace*) gpRaceData)->m_unk0x08 == 5) {
 				player->m_unk0x334[1] = 0.4f;
@@ -1133,7 +1133,7 @@ int cSecondaryManager::FUN_00428bf0()
 }
 
 // FUNCTION: LEGORACERS2 0x428c50
-void cSecondaryManager::FUN_00428c50()
+void cSecondaryManager::ChooseCars()
 {
 	sGfColor colors[8];
 	int models[8];
@@ -1235,7 +1235,7 @@ int cSecondaryManager::FUN_00428e40(int* p_colors, int* p_models)
 				break;
 			}
 
-			characters->FUN_0044df70(g_unk0x543734[index].m_name, p_colors + i * 4);
+			characters->GetCharacterInfo(g_unk0x543734[index].m_name, p_colors + i * 4);
 			int model = g_unk0x543734[index].m_model;
 			p_models[i] = model;
 			if (model == -2) {
@@ -1255,7 +1255,7 @@ int cSecondaryManager::FUN_00428e40(int* p_colors, int* p_models)
 	color.m_c[1] = 0;
 	color.m_c[2] = 0;
 	color.m_c[3] = 0;
-	characters->FUN_0044df70(g_unk0x543734[5].m_name, &color);
+	characters->GetCharacterInfo(g_unk0x543734[5].m_name, &color);
 	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
 		if (GfPlayer(i)->m_type == 1) {
 			*(sGfColor*) (p_colors + i * 4) = color;
@@ -1267,12 +1267,12 @@ int cSecondaryManager::FUN_00428e40(int* p_colors, int* p_models)
 }
 
 // FUNCTION: LEGORACERS2 0x429060
-int cSecondaryManager::FUN_00429060(unsigned int p_mask)
+int cSecondaryManager::GetButtonPressed(unsigned int p_mask)
 {
-	m_unk0x78->FUN_0042b220(-1);
+	m_unk0x78->ReadSecondaryControllerData(-1);
 	for (int i = 0; i <= 2; i++) {
-		if (m_unk0x78->FUN_0042b200(i)) {
-			if (m_unk0x78->FUN_0042b2b0(i)->m_pressed & p_mask) {
+		if (m_unk0x78->IsControllerActive(i)) {
+			if (m_unk0x78->GetEdgeControlData(i)->m_pressed & p_mask) {
 				return 1;
 			}
 		}
@@ -1282,7 +1282,7 @@ int cSecondaryManager::FUN_00429060(unsigned int p_mask)
 }
 
 // FUNCTION: LEGORACERS2 0x4290b0
-int cSecondaryManager::FUN_004290b0(cObject** p_out)
+int cSecondaryManager::GetCamera3D(cObject** p_out)
 {
 	int i;
 	for (i = 0; i < 3; i++) {
@@ -1306,7 +1306,7 @@ int cSecondaryManager::FUN_004290b0(cObject** p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x429130
-void cSecondaryManager::FUN_00429130(cObject** p_out, int p_id)
+void cSecondaryManager::ReturnCamera3D(cObject** p_out, int p_id)
 {
 	int i;
 	for (i = 0; i < 3; i++) {
@@ -1323,7 +1323,7 @@ void cSecondaryManager::FUN_00429130(cObject** p_out, int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x429180
-int cSecondaryManager::FUN_00429180(cObject** p_out)
+int cSecondaryManager::GetMiniFig(cObject** p_out)
 {
 	if (m_unk0x130 != -1) {
 		return -1;
@@ -1339,16 +1339,16 @@ int cSecondaryManager::FUN_00429180(cObject** p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4291e0
-void cSecondaryManager::FUN_004291e0(cObject** p_out, int p_unused)
+void cSecondaryManager::ReturnMiniFig(cObject** p_out, int p_unused)
 {
 	m_unk0x130 = -1;
 	*p_out = 0;
-	((cHudSprite*) m_unk0x12c)->FUN_0044f6e0(5);
-	m_unk0x12c->m_unk0x64->FUN_004c26e0(0);
+	((cHudSprite*) m_unk0x12c)->ChangeMiniFigMode(5);
+	m_unk0x12c->m_unk0x64->HeadOverride(0);
 }
 
 // FUNCTION: LEGORACERS2 0x429220
-int cSecondaryManager::FUN_00429220(cObject** p_out)
+int cSecondaryManager::GetAmbientLight(cObject** p_out)
 {
 	if (m_unk0x138 != -1) {
 		return -1;
@@ -1364,14 +1364,14 @@ int cSecondaryManager::FUN_00429220(cObject** p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x429280
-void cSecondaryManager::FUN_00429280(cObject** p_out, int p_unused)
+void cSecondaryManager::ReturnAmbientLight(cObject** p_out, int p_unused)
 {
 	m_unk0x138 = -1;
 	*p_out = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4292a0
-int cSecondaryManager::FUN_004292a0(cObject** p_out)
+int cSecondaryManager::GetDirectionalLight(cObject** p_out)
 {
 	int i;
 	for (i = 0; i < 3; i++) {
@@ -1395,7 +1395,7 @@ int cSecondaryManager::FUN_004292a0(cObject** p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x429320
-void cSecondaryManager::FUN_00429320(cObject** p_out, int p_id)
+void cSecondaryManager::ReturnDirectionalLight(cObject** p_out, int p_id)
 {
 	int i;
 	for (i = 0; i < 3; i++) {
@@ -1453,7 +1453,7 @@ void cSecondaryManager::FUN_004293f0(int p_value)
 int cSecondaryManager::FUN_00429400()
 {
 	int result = 0;
-	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 1);
+	cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
 
 	sFileName path;
 	GfSave()->FUN_0040a7d0(path.m_name, 0);
@@ -1461,34 +1461,34 @@ int cSecondaryManager::FUN_00429400()
 	strcat(path.m_name, g_unk0x53eecc);
 	strcat(path.m_name, "\\");
 	strcat(path.m_name, g_unk0x53eed0);
-	if (cFile::FUN_004a2300(path.m_name)) {
+	if (cFile::FileExists(path.m_name)) {
 		cFile file(path.m_name, 0, 0);
 		int size = file.FUN_004a22c0();
 		if (size == 0x9df0) {
 			result = file.FUN_004a2290(&g_unk0x561b60, size, 1);
-			file.FUN_004a22b0();
+			file.Size();
 			if (result) {
 				result = FUN_004285a0();
 			}
 		}
 	}
 
-	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 0);
+	cFileCat::GetFileCat()->FUN_004a2d80(1, 0);
 	if (result) {
-		FUN_00429580();
+		SetUpStuffAfterLoadingGameData();
 	}
 
 	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x429580
-void cSecondaryManager::FUN_00429580()
+void cSecondaryManager::SetUpStuffAfterLoadingGameData()
 {
 	for (int i = 0; i < 2; i++) {
-		((sControlSetup*) gpGameData)->FUN_0040ad30((const sPlayerName*) (((sGfSettings*) gpGameData)->m_unk0x04 + i * 0x14), i);
+		((sControlSetup*) gpGameData)->SetPlayerName((const sPlayerName*) (((sGfSettings*) gpGameData)->m_unk0x04 + i * 0x14), i);
 	}
 
-	FUN_00427910();
+	SetSoundSettings();
 	FUN_00427970();
 	((cDisplay*) gpRenderer)
 		->FUN_004bec30(((sGfSettings*) gpGameData)->m_unk0x20c, ((sGfSettings*) gpGameData)->m_unk0x210, ((sGfSettings*) gpGameData)->m_unk0x214);
@@ -1498,7 +1498,7 @@ void cSecondaryManager::FUN_00429580()
 		((sGfSettings*) gpGameData)->m_unk0xb0 = value;
 	}
 
-	FUN_0042a6b0(((sGfSettings*) gpGameData)->m_unk0xb0);
+	SetNewLanguage(((sGfSettings*) gpGameData)->m_unk0xb0);
 }
 
 // FUNCTION: LEGORACERS2 0x429620
@@ -1518,14 +1518,14 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 
 	// One mode variable: the current mode, later the new one handed to the app (the original keeps
 	// it in memory from the start, address taken below); `old` is the copy the retry uses.
-	sDisplayMode mode = *FUN_0049a760()->GetDisplayMode();
+	sDisplayMode mode = *GetApp()->GetDisplayMode();
 	sDisplayMode old = mode;
 	display = (cGfDisplayView*) gpRenderer;
 	int ok = display->SetMode(p_mode->m_width, p_mode->m_height, p_mode->m_bpp, 0);
 	if (ok == 0) {
 		display = (cGfDisplayView*) gpRenderer;
 		if (display->SetMode(old.m_width, old.m_height, old.m_bpp, 0) == 0) {
-			FUN_0042a860();
+			RequestExitGame();
 			return 0;
 		}
 	}
@@ -1533,28 +1533,28 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 	FUN_0042aac0();
 	if (ok) {
 		mode = *p_mode;
-		FUN_0049a760()->SetDisplayMode(&mode, 0);
+		GetApp()->SetDisplayMode(&mode, 0);
 	}
 
 	return ok;
 }
 
 // FUNCTION: LEGORACERS2 0x429730
-void cSecondaryManager::FUN_00429730(int p_a)
+void cSecondaryManager::StartCharacterBuilder(int p_a)
 {
-	m_unk0x70->FUN_004644d0(p_a);
+	m_unk0x70->Begin(p_a);
 	m_unk0x58 = 6;
 }
 
 // FUNCTION: LEGORACERS2 0x429750
-void cSecondaryManager::FUN_00429750(int p_a, int p_b)
+void cSecondaryManager::StartCarBuilder(int p_a, int p_b)
 {
 	int flag = 1;
 	if (((sGfRace*) gpRaceData)->m_unk0x04 && p_b) {
 		flag = 0;
 	}
 
-	m_unk0x6c->FUN_00467ff0(p_a, p_b, flag);
+	m_unk0x6c->Begin(p_a, p_b, flag);
 	m_unk0x58 = 7;
 }
 
@@ -1566,7 +1566,7 @@ void cSecondaryManager::FUN_00429790(const char* p_name)
 	sprintf(m_unk0x90.m_name, "%s%s", base, p_name);
 }
 
-// File-local helpers for FUN_004297d0 (the original builds every description in place on the stack).
+// File-local helpers for StartFrontEnd (the original builds every description in place on the stack).
 
 // Four floats set in the body of an inline constructor (the original's temporaries: one stack slot
 // per argument, like sQuatC / sVec3C).
@@ -1631,7 +1631,7 @@ struct sGfBricksDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x4297d0
-void cSecondaryManager::FUN_004297d0(int p_a)
+void cSecondaryManager::StartFrontEnd(int p_a)
 {
 	int i;
 
@@ -1641,14 +1641,14 @@ void cSecondaryManager::FUN_004297d0(int p_a)
 	((cGfDisplayView*) gpRenderer)->VTable0x08(0);
 	g_overlayManager.FUN_004b3530(2);
 	cLoadingScreensManager* progress = g_unk0x5544cc;
-	progress->FUN_004338f0(1);
+	progress->Begin(1);
 	if (((cGfDisplayView*) gpRenderer)->VTable0x08(2) == 0) {
-		FUN_0042a860();
+		RequestExitGame();
 	}
 
-	progress->FUN_004339e0(1);
+	progress->Update(1);
 	((cGfDisplayView*) gpRenderer)->VTable0x08(1);
-	m_unk0x110->FUN_004ba3b0();
+	m_unk0x110->SetCameraActive();
 	FUN_004af2f0(1)->VTable0x70((sName24*) ((char*) m_unk0x110 + 0x10), m_unk0x110);
 	FUN_004af2f0(1)->VTable0x28(0.0f, 0.0f);
 	if (g_unk0x5544bc) {
@@ -1656,18 +1656,18 @@ void cSecondaryManager::FUN_004297d0(int p_a)
 	}
 
 	FUN_004a6020(0.0f);
-	GfSave()->FUN_0040a170(1);
+	GfSave()->LoadEverPresentThings(1);
 	progress->FUN_00502a10(0.05f);
-	progress->FUN_004339e0(0);
-	g_unk0x554488->FUN_00437380();
+	progress->Update(0);
+	g_unk0x554488->LoadMouseCursorTextures();
 	progress->FUN_00502a10(0.1f);
-	progress->FUN_004339e0(0);
+	progress->Update(0);
 	((cGfG554494*) g_unk0x554494)->FUN_0044e210();
 	progress->FUN_00502a10(0.2f);
-	progress->FUN_004339e0(0);
-	g_unk0x554490->FUN_00460190(-1);
+	progress->Update(0);
+	g_unk0x554490->LoadNPCs(-1);
 	progress->FUN_00502a10(0.3f);
-	progress->FUN_004339e0(0);
+	progress->Update(0);
 
 	// The three cameras.
 	sObjectDescHeader camHead(0, sName24("NoName"), sName24(g_unk0x553888));
@@ -1691,14 +1691,14 @@ void cSecondaryManager::FUN_004297d0(int p_a)
 	}
 
 	progress->FUN_00502a10(0.32f);
-	progress->FUN_004339e0(0);
+	progress->Update(0);
 
 	// The character.
 	sMiniFigDesc figure(0, 5, 0, 0, 0, g_noname);
 	m_unk0x12c = (cGfObj12c*) new cLegoMiniFig(&figure);
 	m_unk0x12c->FUN_004a2f10();
 	progress->FUN_00502a10(0.33f);
-	progress->FUN_004339e0(0);
+	progress->Update(0);
 
 	// The ambient light.
 	sGfAmbientLightDesc ambient(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888),
@@ -1719,7 +1719,7 @@ void cSecondaryManager::FUN_004297d0(int p_a)
 	}
 
 	progress->FUN_00502a10(0.34f);
-	progress->FUN_004339e0(0);
+	progress->Update(0);
 
 	// The car builder's brick list.
 	sFileName empty(g_unk0x553888);
@@ -1758,35 +1758,35 @@ void cSecondaryManager::FUN_004297d0(int p_a)
 	m_unk0x74 = new cGfUniqueBricks((sObjectDesc*) &bricks, (sGfBricksInit*) bricks.m_name0x60);
 	m_unk0x74->FUN_004a2f10();
 
-	m_unk0x6c->FUN_00467ba0(g_unk0x5544c4->m_font, p_a);
+	m_unk0x6c->Initialise(g_unk0x5544c4->m_font, p_a);
 	progress->FUN_00502a10(0.8f);
-	progress->FUN_004339e0(0);
+	progress->Update(0);
 	if (p_a == -1) {
-		m_unk0x70->FUN_00463f40(g_unk0x5544c4->m_font);
+		m_unk0x70->Initialise(g_unk0x5544c4->m_font);
 		progress->FUN_00502a10(0.9f);
-		progress->FUN_004339e0(0);
+		progress->Update(0);
 		g_unk0x554488->FUN_00435b40(0);
 		progress->FUN_00502a10(0.95f);
-		progress->FUN_004339e0(0);
-		m_unk0x80->FUN_00426a30();
+		progress->Update(0);
+		m_unk0x80->Begin();
 		m_unk0x88->FUN_00412390();
-		FUN_0042a550();
+		LoadLanguageStrings();
 	}
 
 	FUN_004af2f0(1)->VTable0x38();
 	progress->FUN_00502a10(1.0f);
-	progress->FUN_004339e0(0);
-	g_unk0x5544cc->FUN_004339a0();
+	progress->Update(0);
+	g_unk0x5544cc->End();
 	if (((cGfDisplayView*) gpRenderer)->VTable0x08(2) == 0) {
-		FUN_0042a860();
+		RequestExitGame();
 	}
 
 	FUN_0042aac0();
 	((sGfSettings*) gpGameData)->m_unk0x21c = ((cGfDisplayView*) gpRenderer)->VTable0x184();
-	m_unk0x7c->FUN_00423ec0();
+	m_unk0x7c->Begin();
 	FUN_004af2f0(1)->VTable0x2c(0);
-	GfSave()->FUN_0040a290(0, 1);
-	FUN_inline_GetFrameTimer()->FUN_004a3810(0);
+	GfSave()->PlayMusic(0, 1);
+	FUN_inline_GetFrameTimer()->ResetTimer(0);
 }
 
 // FUNCTION: LEGORACERS2 0x42a2e0
@@ -1807,7 +1807,7 @@ void cDirectionalLight::FUN_004a2f10()
 void cDirectionalLight::FUN_0042a360()
 {
 	cObject::FUN_004a2f10();
-	if (((sObjectDesc*) &m_flags)->FUN_004a3140() == 0) {
+	if (((sObjectDesc*) &m_flags)->GetEditorSleepAll() == 0) {
 		((cHudScene*) this)->FUN_004bedb0();
 	}
 }
@@ -1816,34 +1816,34 @@ void cDirectionalLight::FUN_0042a360()
 void cAmbientLight::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
-	if (((sObjectDesc*) &m_flags)->FUN_004a3140() == 0) {
+	if (((sObjectDesc*) &m_flags)->GetEditorSleepAll() == 0) {
 		((cHudScene*) this)->FUN_004bedb0();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x42a380
-void cSecondaryManager::FUN_0042a380(int p_a)
+void cSecondaryManager::FinishFrontEnd(int p_a)
 {
-	if (FUN_0042ac90(1)) {
+	if (DoCDCheck(1)) {
 		int i;
 
 		m_unk0x64 = 0;
 		if (p_a) {
-			FUN_00428650();
+			SetRaceData();
 		}
 
 		g_overlayManager.FUN_004b3530(0);
-		GfSave()->FUN_0040a3b0();
+		GfSave()->StopMusic();
 		m_unk0x7c->FUN_00423fd0();
 		if (m_unk0x68 == -1) {
-			FUN_0042a660();
-			m_unk0x88->FUN_004123b0();
-			m_unk0x80->FUN_00426b60();
-			g_unk0x554488->FUN_00435bc0(0);
-			m_unk0x70->FUN_004647c0();
+			DestroyLanguageStrings();
+			m_unk0x88->End();
+			m_unk0x80->End();
+			g_unk0x554488->RemovePlayerFaceTextures(0);
+			m_unk0x70->Destroy();
 		}
 
-		m_unk0x6c->FUN_00468ee0();
+		m_unk0x6c->Destroy();
 
 		if (m_unk0x74) {
 			m_unk0x74->FUN_004a2fe0();
@@ -1879,26 +1879,26 @@ void cSecondaryManager::FUN_0042a380(int p_a)
 			}
 		}
 
-		g_unk0x554490->FUN_004603e0(-1);
+		g_unk0x554490->DestroyNPCs(-1);
 		((cGfG554494*) g_unk0x554494)->FUN_0044e290();
 		g_unk0x554488->FUN_00437400();
-		GfSave()->FUN_0040a1d0(1);
+		GfSave()->DestroyEverPresentThings(1);
 		FUN_004af2f0(1)->VTable0x74(m_unk0x110);
 		m_unk0x110->m_unk0x1c0 = 0;
-		g_unk0x5544c0->FUN_00406d60();
+		g_unk0x5544c0->Sleep();
 		FUN_004af2f0(1)->VTable0x1c(-1);
 		FUN_004af2f0(1)->VTable0x50(0);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x42a550
-void cSecondaryManager::FUN_0042a550()
+void cSecondaryManager::LoadLanguageStrings()
 {
 	if (m_unk0x4d0 == 0) {
 		sFileName path;
-		m_unk0x4d0 = cMemorySystem::GetInstance()->Alloc(960000, "Language strings store");
+		m_unk0x4d0 = cMemorySystem::GetMemorySys()->GetMemory(960000, "Language strings store");
 		unsigned int mask = 8;
-		if (FUN_0049a760()->VTable0x7c() == 0) {
+		if (GetApp()->VTable0x7c() == 0) {
 			mask = 0xfffffff7;
 		}
 
@@ -1912,7 +1912,7 @@ void cSecondaryManager::FUN_0042a550()
 				cFile file(path.m_name, 0, 0);
 				int size = file.FUN_004a22c0();
 				file.FUN_004a2290(data, size, 1);
-				file.FUN_004a22b0();
+				file.Size();
 				m_unk0x4d4[i] = data;
 				data += 120000;
 			}
@@ -1921,7 +1921,7 @@ void cSecondaryManager::FUN_0042a550()
 }
 
 // FUNCTION: LEGORACERS2 0x42a660
-void cSecondaryManager::FUN_0042a660()
+void cSecondaryManager::DestroyLanguageStrings()
 {
 	if (m_unk0x4d0) {
 		for (int i = 8; i >= 0; i--) {
@@ -1929,7 +1929,7 @@ void cSecondaryManager::FUN_0042a660()
 		}
 
 		if (m_unk0x4d0) {
-			cMemorySystem* mm = cMemorySystem::GetInstance();
+			cMemorySystem* mm = cMemorySystem::GetMemorySys();
 			mm->Free(m_unk0x4d0);
 			m_unk0x4d0 = 0;
 		}
@@ -1937,54 +1937,54 @@ void cSecondaryManager::FUN_0042a660()
 }
 
 // FUNCTION: LEGORACERS2 0x42a6b0
-void cSecondaryManager::FUN_0042a6b0(int p_index)
+void cSecondaryManager::SetNewLanguage(int p_index)
 {
 	void* data = 0;
 	if (m_unk0x64 == 0 || (data = m_unk0x4d4[p_index]) != 0) {
-		g_unk0x679b70->FUN_004b77b0(p_index, (int*) data, 0x10);
-		GfSave()->FUN_0040a3d0();
+		g_unk0x679b70->LoadLocalisationFile(p_index, (int*) data, 0x10);
+		GfSave()->SetDefaultPlayerNames();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x42a6f0
-void cSecondaryManager::FUN_0042a6f0()
+void cSecondaryManager::LoadStuffNeededForCDCheck()
 {
 	cGfDisplayView* display = (cGfDisplayView*) gpRenderer;
 	display->VTable0x08(0);
-	((cGmObj0xcc*) g_unk0x5544c4)->FUN_0042cef0(2);
-	g_unk0x5544ac->FUN_00433680();
-	m_unk0x110->FUN_004ba3b0();
+	((cGmObj0xcc*) g_unk0x5544c4)->LoadFonts(2);
+	g_unk0x5544ac->LoadTextures();
+	m_unk0x110->SetCameraActive();
 	display = (cGfDisplayView*) gpRenderer;
 	if (display->VTable0x08(2) == 0) {
-		FUN_0042a860();
+		RequestExitGame();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x42a740
-void cSecondaryManager::FUN_0042a740()
+void cSecondaryManager::DestroyStuffNeededForCDCheck()
 {
 	m_unk0x110->m_unk0x1c0 = 0;
-	g_unk0x5544ac->FUN_00433700();
-	((cGmObj0xcc*) g_unk0x5544c4)->FUN_0042d020(2);
+	g_unk0x5544ac->UnloadTextures();
+	((cGmObj0xcc*) g_unk0x5544c4)->DestroyFonts(2);
 }
 
 // FUNCTION: LEGORACERS2 0x42a770
-void cSecondaryManager::FUN_0042a770(int p_a)
+void cSecondaryManager::StartTheRace(int p_a)
 {
 	if (m_unk0x64) {
-		FUN_0042a380(1);
+		FinishFrontEnd(1);
 	}
 	else {
-		FUN_00428650();
+		SetRaceData();
 	}
 
 	g_unk0x554450 = 1;
 	g_unk0x554454 = 0;
 	m_unk0x58 = 9;
 	if (p_a) {
-		m_unk0x80->FUN_00426bb0(0);
-		m_unk0x84->FUN_00419680(0);
-		m_unk0x88->FUN_00412f20(0);
+		m_unk0x80->SetMode(0);
+		m_unk0x84->SwitchOnOff(0);
+		m_unk0x88->SwitchOnOff(0);
 	}
 }
 
@@ -2011,7 +2011,7 @@ sGfRaceCar* cSecondaryManager::FUN_0042a7e0()
 		((sGfRace*) gpRaceData)->m_unk0x1a70++;
 		break;
 	case 6:
-		g_unk0x554484->FUN_00411b10((sUnk0x554474Sub0x70*) result);
+		g_unk0x554484->InformRaceResult((sUnk0x554474Sub0x70*) result);
 		return result;
 	}
 
@@ -2019,7 +2019,7 @@ sGfRaceCar* cSecondaryManager::FUN_0042a7e0()
 }
 
 // FUNCTION: LEGORACERS2 0x42a860
-void FUN_0042a860()
+void RequestExitGame()
 {
 	g_unk0x67a4a0.m_destroyRequested = 1;
 }
@@ -2117,7 +2117,7 @@ void cSecondaryManager::FUN_0042a870()
 // FUNCTION: LEGORACERS2 0x42aac0
 void cSecondaryManager::FUN_0042aac0()
 {
-	m_unk0x110->FUN_004ba810(sViewport(0, 0, gpDisplayChars->m_width, gpDisplayChars->m_height));
+	m_unk0x110->SetDimensions(sViewport(0, 0, gpDisplayChars->m_width, gpDisplayChars->m_height));
 }
 
 // FUNCTION: LEGORACERS2 0x42ab00
@@ -2187,7 +2187,7 @@ void cSecondaryManager::FUN_0042ab00()
 }
 
 // FUNCTION: LEGORACERS2 0x42ac90
-int cSecondaryManager::FUN_0042ac90(int p_a)
+int cSecondaryManager::DoCDCheck(int p_a)
 {
 	if (FUN_0049ada0() != 3) {
 		return 1;
@@ -2195,7 +2195,7 @@ int cSecondaryManager::FUN_0042ac90(int p_a)
 
 	if (m_unk0x4c0 != 0) {
 		if (m_unk0x58 == 9) {
-			m_unk0x78->FUN_0042b220(-1);
+			m_unk0x78->ReadSecondaryControllerData(-1);
 		}
 
 		if (m_unk0x78->FUN_0042b2c0() == 0) {
@@ -2209,7 +2209,7 @@ int cSecondaryManager::FUN_0042ac90(int p_a)
 			cTextString** texts = (cTextString**) m_unk0x4c4;
 			for (int i = 0; i < 2; i++) {
 				if (texts[i]) {
-					texts[i]->FUN_004b3920();
+					texts[i]->Free();
 					texts[i] = 0;
 				}
 			}
@@ -2222,31 +2222,31 @@ int cSecondaryManager::FUN_0042ac90(int p_a)
 			sOverlayTextDesc desc;
 			desc.m_font = g_unk0x5544c4->m_font;
 			desc.m_layer = 0xf;
-			m_unk0x4c4[0] = (int) g_overlayManager.FUN_004b3470(&desc, -1);
-			m_unk0x4c4[1] = (int) g_overlayManager.FUN_004b3470(&desc, -1);
+			m_unk0x4c4[0] = (int) g_overlayManager.GetTextString(&desc, -1);
+			m_unk0x4c4[1] = (int) g_overlayManager.GetTextString(&desc, -1);
 
 			float scale = 0.5f;
-			((cTextString*) m_unk0x4c4[0])->FUN_004b3e50(scale);
+			((cTextString*) m_unk0x4c4[0])->SetScale(scale);
 			((cTextString*) m_unk0x4c4[0])->FUN_004b3b10(0x39f, 9, 0);
 			float width0 = ((cTextString*) m_unk0x4c4[0])->m_width;
 			if (width0 > 0.8f) {
 				scale = (0.8f / width0) * 0.5f;
 			}
 
-			((cTextString*) m_unk0x4c4[0])->FUN_004b3e50(scale);
-			((cTextString*) m_unk0x4c4[0])->FUN_004b3d40(&sVec2(0.5f, 0.45f), -1);
+			((cTextString*) m_unk0x4c4[0])->SetScale(scale);
+			((cTextString*) m_unk0x4c4[0])->SetPosition(&sVec2(0.5f, 0.45f), -1);
 			((cTextString*) m_unk0x4c4[0])->FUN_004b3b10(0x39f, 9, 0);
 
 			scale = 0.5f;
-			((cTextString*) m_unk0x4c4[1])->FUN_004b3e50(scale);
+			((cTextString*) m_unk0x4c4[1])->SetScale(scale);
 			((cTextString*) m_unk0x4c4[1])->FUN_004b3b10(0x2b, 9, 0);
 			float width1 = ((cTextString*) m_unk0x4c4[1])->m_width;
 			if (width1 > 0.8f) {
 				scale = (0.8f / width1) * 0.5f;
 			}
 
-			((cTextString*) m_unk0x4c4[1])->FUN_004b3e50(scale);
-			((cTextString*) m_unk0x4c4[1])->FUN_004b3d40(&sVec2(0.5f, 0.52f), -1);
+			((cTextString*) m_unk0x4c4[1])->SetScale(scale);
+			((cTextString*) m_unk0x4c4[1])->SetPosition(&sVec2(0.5f, 0.52f), -1);
 			((cTextString*) m_unk0x4c4[1])->FUN_004b3b10(0x2b, 9, 0);
 		}
 
@@ -2260,7 +2260,7 @@ int cSecondaryManager::FUN_0042ac90(int p_a)
 int FUN_0042af30()
 {
 	if (GetDriveTypeA(0) == DRIVE_CDROM) {
-		FUN_0042a860();
+		RequestExitGame();
 		return 1;
 	}
 

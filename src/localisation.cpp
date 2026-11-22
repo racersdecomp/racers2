@@ -34,11 +34,11 @@ cLocalisationStringsManager::cLocalisationStringsManager()
 }
 
 // FUNCTION: LEGORACERS2 0x4b75c0
-void cLocalisationStringsManager::FUN_004b75c0(sFileName* p_name, char (*p_extensions)[4], int p_numLanguages)
+void cLocalisationStringsManager::Initialise(sFileName* p_name, char (*p_extensions)[4], int p_numLanguages)
 {
 	m_numLanguages = p_numLanguages;
 	m_fileName = *p_name;
-	char(*extensions)[4] = (char(*)[4]) cMemorySystem::GetInstance()->Alloc(
+	char(*extensions)[4] = (char(*)[4]) cMemorySystem::GetMemorySys()->GetMemory(
 		p_numLanguages * 4,
 		"Localisation - File extension array space"
 	);
@@ -53,7 +53,7 @@ void cLocalisationStringsManager::FUN_004b75c0(sFileName* p_name, char (*p_exten
 
 	m_maxFileSize = 0;
 	for (i = 0; i < p_numLanguages; i++) {
-		FUN_004b79c0(i);
+		SetFileExtension(i);
 		cFile file(m_fileName.m_name, 0, NULL);
 		int size = file.FUN_004a22c0();
 		if (size > m_maxFileSize) {
@@ -61,41 +61,41 @@ void cLocalisationStringsManager::FUN_004b75c0(sFileName* p_name, char (*p_exten
 		}
 	}
 
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	m_data = (int*) mm->Alloc(m_maxFileSize, "Localisation strings buffer");
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	m_data = (int*) mm->GetMemory(m_maxFileSize, "Localisation strings buffer");
 
-	FUN_004b79c0(0);
+	SetFileExtension(0);
 	cFile file(m_fileName.m_name, 0, NULL);
 	int offset;
 	file.FUN_004a2290(&offset, 4, 1);
 	offset = offset * 4 + 8;
 	file.FUN_004a2290(m_data, offset + 4, 1);
-	file.FUN_004a22b0();
+	file.Size();
 
 	int count = *(int*) ((char*) m_data + offset);
-	m_lookup = (sLocalisationLookup*) cMemorySystem::GetInstance()->Alloc(
+	m_lookup = (sLocalisationLookup*) cMemorySystem::GetMemorySys()->GetMemory(
 		count * 8,
 		"Localisation strings order lookup"
 	);
 }
 
 // FUNCTION: LEGORACERS2 0x4b7740
-void cLocalisationStringsManager::FUN_004b7740()
+void cLocalisationStringsManager::Destroy()
 {
 	if (m_lookup) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(m_lookup);
 		m_lookup = NULL;
 	}
 
 	if (m_data) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(m_data);
 		m_data = NULL;
 	}
 
 	if (m_extensions) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(m_extensions);
 		m_extensions = NULL;
 	}
@@ -105,7 +105,7 @@ void cLocalisationStringsManager::FUN_004b7740()
 }
 
 // FUNCTION: LEGORACERS2 0x4b77b0
-void cLocalisationStringsManager::FUN_004b77b0(int p_language, int* p_data, int p_recordSize)
+void cLocalisationStringsManager::LoadLocalisationFile(int p_language, int* p_data, int p_recordSize)
 {
 	m_recordSize = p_recordSize;
 
@@ -118,11 +118,11 @@ void cLocalisationStringsManager::FUN_004b77b0(int p_language, int* p_data, int 
 		}
 	}
 	else {
-		FUN_004b79c0(p_language);
+		SetFileExtension(p_language);
 		cFile file(m_fileName.m_name, 0, NULL);
 		int size = file.FUN_004a22c0();
 		file.FUN_004a2290(m_data, size, 1);
-		file.FUN_004a22b0();
+		file.Size();
 	}
 
 	int* p = m_data;
@@ -142,7 +142,7 @@ void cLocalisationStringsManager::FUN_004b77b0(int p_language, int* p_data, int 
 }
 
 // FUNCTION: LEGORACERS2 0x4b78c0
-int cLocalisationStringsManager::FUN_004b78c0(int p_index, wchar_t** p_string)
+int cLocalisationStringsManager::GetString(int p_index, wchar_t** p_string)
 {
 	if (p_index >= 0 && p_index < m_numStrings) {
 		*p_string = m_strings + *(int*) (m_records + m_recordSize * (p_index + 1) - 4);
@@ -179,11 +179,11 @@ int cLocalisationStringsManager::FUN_004b7910(const char* p_key, wchar_t** p_str
 		}
 	}
 
-	return FUN_004b78c0(index, p_string);
+	return GetString(index, p_string);
 }
 
 // FUNCTION: LEGORACERS2 0x4b79c0
-void cLocalisationStringsManager::FUN_004b79c0(int p_language)
+void cLocalisationStringsManager::SetFileExtension(int p_language)
 {
 	char* ext = m_fileName.FUN_004a23c0();
 	if (ext) {

@@ -71,7 +71,7 @@ public:
 	void VTable0x08();
 	void VTable0x0c(float p_scale);
 
-	cUnk0x54* FUN_004806f0(cObject* p_object);
+	cUnk0x54* MakePhysics(cObject* p_object);
 	cEventBuffer* FUN_004807d0(int p_a);
 
 	sShotState m_shot; // 0x10

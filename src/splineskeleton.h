@@ -51,7 +51,7 @@ public:
 	void FUN_004d64d0(cSplineObject* p_spline, cObject* p_target);
 	void FUN_004d6530();
 	void FUN_004d65a0();
-	void FUN_004d6aa0();
+	void ResetAnimParams();
 
 	sName24 m_name;           // 0x58
 	sName24 m_targetName;     // 0x70

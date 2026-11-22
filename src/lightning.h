@@ -131,12 +131,12 @@ public:
 	{
 		return ((cRenderer*) this)->FUN_004c0770((sMaterialInfo*) p_desc, p_unk);
 	}
-	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d) // load a texture
+	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d) // load a texture
 	{
-		return ((cRenderer*) this)->FUN_004c0b70(p_name, p_a, p_b, p_c, p_d);
+		return ((cRenderer*) this)->LoadTexture(p_name, p_a, p_b, p_c, p_d);
 	}
-	void FUN_004c0ee0(int p_tex, int p_flag) { ((cRenderer*) this)->FUN_004c0ee0(p_tex, p_flag); }
-	void FUN_004c1050(int p_material) { ((cRenderer*) this)->FUN_004c1050(p_material); }
+	void UnloadTexture(int p_tex, int p_flag) { ((cRenderer*) this)->UnloadTexture(p_tex, p_flag); }
+	void UnloadMaterial(int p_material) { ((cRenderer*) this)->UnloadMaterial(p_material); }
 	int FUN_004bdf00(const sVec3* p_pos) { return ((cRenderer*) this)->FUN_004bdf00((sVec3*) p_pos); }
 
 	char m_unk0x04[0x78];       // 0x04
@@ -180,9 +180,9 @@ class cLightningThread {
 public:
 	cLightningThread() : m_unk0x7c8(0) {}
 
-	void FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_texture); // build the mesh
-	void FUN_004fcba0(int p_init);                                              // next set of random control points
-	int FUN_004fce60();                                                         // update the points, 1
+	void Initialise(sLightningDesc* p_desc, int p_material, int p_texture); // build the mesh
+	void UpdateBezier(int p_init);                                              // next set of random control points
+	int Update();                                                         // update the points, 1
 	void FUN_004fd400();                                                        // write the vertices
 	void FUN_004fd580();                                                        // cull and draw
 	void FUN_004fd600();                                                        // free the mesh

@@ -56,14 +56,14 @@ static inline sUnk0x08* FUN_inline_FindLayerM(cRenderGroup* p_mesh, int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x4a7250
-void cModel::FUN_004a7250(cRenderObject* p_inst)
+void cModel::Render(cRenderObject* p_inst)
 {
 	cUnk0x48View* inst = (cUnk0x48View*) p_inst;
 	inst->m_unk0xb4.m_visible = FUN_inline_IsVisible(m_radius, &inst->m_pos);
 
 	int unk;
 	if (inst->m_unk0xd0) {
-		unk = ((cRenderer*) gpRenderer)->FUN_004bdf00(p_inst->FUN_004a9d20());
+		unk = ((cRenderer*) gpRenderer)->FUN_004bdf00(p_inst->GetCentreOffset());
 	}
 	else {
 		unk = FUN_inline_Light(inst->m_unk0xb8);
@@ -94,7 +94,7 @@ void cModel::FUN_004a7250(cRenderObject* p_inst)
 		if (offset) {
 			for (; mesh < end; mesh++, offset++) {
 				sVec3 pos = inst->FUN_inline_Offset(offset);
-				int light = ((cRenderer*) gpRenderer)->FUN_004bdf30(gpCurrentCamera->FUN_004ba370(&pos));
+				int light = ((cRenderer*) gpRenderer)->FUN_004bdf30(gpCurrentCamera->GetZOrder(&pos));
 				((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(0, p_inst, mesh, light);
 			}
 		}
@@ -109,7 +109,7 @@ void cModel::FUN_004a7250(cRenderObject* p_inst)
 		cRenderGroup* end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
-			if (((cRenderer*) gpRenderer)->FUN_004c06d0(mesh->m_unk0x04)->m_unk0x48) {
+			if (((cRenderer*) gpRenderer)->GetMaterial(mesh->m_unk0x04)->m_unk0x48) {
 				((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(0, p_inst, mesh, unk);
 			}
 			else {
@@ -143,11 +143,11 @@ int sCameraFrustum::FUN_004a74b0(const sVec3* p_pos, float p_radius)
 // The radius goes through a by-value float parameter (X6): the original copies it through a stack slot.
 inline void FUN_inline_Bounds(cRenderObject* p_inst, float p_radius, int p_unk, int* p_result)
 {
-	((cRenderer*) gpRenderer)->VTable0x3c(p_inst->FUN_004a9d20(), p_radius, p_unk, p_result);
+	((cRenderer*) gpRenderer)->VTable0x3c(p_inst->GetCentreOffset(), p_radius, p_unk, p_result);
 }
 
 // FUNCTION: LEGORACERS2 0x4a7510
-void cModel::FUN_004a7510(cRenderObject* p_inst)
+void cModel::RenderDirectly(cRenderObject* p_inst)
 {
 	cUnk0x48View* inst = (cUnk0x48View*) p_inst;
 	int visible = FUN_inline_IsVisible(m_radius, &inst->m_pos);
@@ -187,7 +187,7 @@ void cModel::FUN_004a7510(cRenderObject* p_inst)
 		for (; mesh < end; mesh++) {
 			((sModelMeshFlagBits*) &mesh->m_flags)->m_hidden = !visible;
 
-			sUnk0x4c06d0* material = ((cRenderer*) gpRenderer)->FUN_004c06d0(mesh->m_unk0x04);
+			sUnk0x4c06d0* material = ((cRenderer*) gpRenderer)->GetMaterial(mesh->m_unk0x04);
 			int blended = material->m_unk0x48;
 			float opacity = material->m_unk0x44;
 			material->m_unk0x48 = 1;
@@ -252,7 +252,7 @@ void cModel::FUN_004a7510(cRenderObject* p_inst)
 // FUNCTION: LEGORACERS2 0x4a7900
 int sModelCacheEntry::FUN_004a7900(const char* p_name)
 {
-	if (!FUN_0049a760()->VTable0x14()) {
+	if (!GetApp()->VTable0x14()) {
 		return _strcmpi(p_name, m_name) == 0;
 	}
 
@@ -311,7 +311,7 @@ void cModelCache::FUN_004a7a30(cModel* p_model, const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4a7a70
-int cModelCache::FUN_004a7a70(cModel* p_model)
+int cModelCache::DeleteModel(cModel* p_model)
 {
 	unsigned int i;
 	for (i = 0; i < m_count; i++) {
@@ -356,14 +356,14 @@ cModelCache ModelTracker;
 // FUNCTION: LEGORACERS2 0x4a7ba0
 cModel::~cModel()
 {
-	m_resources.FUN_004a9770();
+	m_resources.UnloadResources();
 
 	if (m_unk0x40) {
 		FUN_004b9890(&m_unk0x40);
 		m_unk0x40 = 0;
 	}
 
-	FUN_004a9630(0, 0, 1);
+	SetShadowable(0, 0, 1);
 
 	if (m_unk0x18) {
 		delete m_unk0x18;
@@ -379,7 +379,7 @@ cModel::~cModel()
 	}
 
 	FUN_inline_Renderer()->VTable0x160(this);
-	m_resources.FUN_004a9750();
+	m_resources.Shutdown();
 
 	if (m_bounds) {
 		delete m_bounds;
@@ -406,7 +406,7 @@ void sModelGroup::FUN_004a7c60()
 cRenderGroup::~cRenderGroup()
 {
 	if (m_unk0x08) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(m_unk0x08);
 	}
 
@@ -453,7 +453,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 	}
 
 	FUN_inline_Renderer()->FUN_004c14f0(1);
-	model->FUN_004a8140(p_name, &file, p_unique, p_unk);
+	model->ReadModel(p_name, &file, p_unique, p_unk);
 
 	int regenerate = 0;
 	int tag;
@@ -461,7 +461,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 	while (FUN_inline_ReadChunkHeader(&file, &tag, &size)) {
 		switch (tag) {
 		case 0x30414853:
-			model->FUN_004c6e80(&file, 0x30414853, size);
+			model->ReadShadowInfo(&file, 0x30414853, size);
 			break;
 		case 0x304e4b53:
 			model->m_unk0x18 = new cRenderSkin(model, &file);
@@ -519,7 +519,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 			break;
 		case 0x444c4f43:
 			if (p_collision == 1) {
-				if (!model->FUN_004a80c0(&file, 0x444c4f43, size)) {
+				if (!model->ReadCollisionData(&file, 0x444c4f43, size)) {
 					regenerate = 1;
 				}
 			}
@@ -533,13 +533,13 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 		}
 	}
 
-	file.FUN_004a22b0();
+	file.Size();
 	FUN_inline_Renderer()->FUN_004c14f0(0);
 	model->FUN_004a9020();
 
 	if (regenerate) {
-		FUN_004ab3b0("Regenerate Collision for Model %s.", p_name);
-		FUN_0049a760()->VTable0x8c((int) p_name, (int) model);
+		MyPrintf("Regenerate Collision for Model %s.", p_name);
+		GetApp()->VTable0x8c((int) p_name, (int) model);
 	}
 
 	if (!p_unique) {
@@ -550,7 +550,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 }
 
 // FUNCTION: LEGORACERS2 0x4a80c0
-int cModel::FUN_004a80c0(cFile* p_file, int p_tag, unsigned int p_size)
+int cModel::ReadCollisionData(cFile* p_file, int p_tag, unsigned int p_size)
 {
 	FUN_004a7d00(0, 0);
 	if (p_tag != 0x444c4f43) {
@@ -563,8 +563,8 @@ int cModel::FUN_004a80c0(cFile* p_file, int p_tag, unsigned int p_size)
 		return 2;
 	}
 
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	m_unk0x40 = (cUnk0x4fa8f0*) mm->Alloc(m_unk0x44, "New Collision Data");
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	m_unk0x40 = (cUnk0x4fa8f0*) mm->GetMemory(m_unk0x44, "New Collision Data");
 	p_file->FUN_004a2290(m_unk0x40, m_unk0x44, 1);
 	return FUN_004b97f0(m_unk0x40) != 0;
 }
@@ -655,7 +655,7 @@ inline void sModelBoundsLoad::FUN_inline_Set(const sVec3& p_first, const sModelB
 	m_centre *= 0.5f;
 	m_radius = m_centre.FUN_00431ef0(m_centre) > 0.0f ? (float) sqrt(m_centre.FUN_00431ef0(m_centre)) : 0.0f;
 	m_centre += m_corners[1];
-	FUN_004a8ed0();
+	CalculateCircular();
 }
 #pragma inline_depth()
 
@@ -686,7 +686,7 @@ static inline int FUN_inline_FreeChannel(sModelMeshLayers* p_layers)
 // Reads the model (MDL0 / MDL1 / MDL2) from the file: header, bounds, the bitmap and material
 // tables, then the geometry groups with their meshes (vertex and index buffers).
 // FUNCTION: LEGORACERS2 0x4a8140
-void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p_unk)
+void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_unk)
 {
 	cFile* file = p_file;
 	int streamed = 0;
@@ -720,7 +720,7 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 			file->FUN_004a2290(&angle, 4, 1);
 
 			sMatrix33 matrix;
-			matrix.FUN_004a4f60(sVec3Inl(0.0f, angle, 0.0f));
+			matrix.RotAnglesToMatrix(sVec3Inl(0.0f, angle, 0.0f));
 			((sModelBoundsLoad*) m_bounds)->FUN_inline_Set(sVec3Inl(box.m_box[0], box.m_box[4], box.m_box[2]), box, matrix);
 		}
 
@@ -733,19 +733,19 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 
 	// Bitmaps: names and flags, loaded through the renderer.
 	file->FUN_004a2290(&numBitmaps, 4, 1);
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	sModelBitmap* bitmaps = (sModelBitmap*) mm->FUN_004a40d0(numBitmaps * 0x108, "Temporary model bitmaps");
-	mm = cMemorySystem::GetInstance();
-	int* indices = (int*) mm->FUN_004a40d0(numBitmaps * 4, "Temporary model bitmap indices");
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	sModelBitmap* bitmaps = (sModelBitmap*) mm->GetMemoryHigh(numBitmaps * 0x108, "Temporary model bitmaps");
+	mm = cMemorySystem::GetMemorySys();
+	int* indices = (int*) mm->GetMemoryHigh(numBitmaps * 4, "Temporary model bitmap indices");
 	file->FUN_004a2290(bitmaps, numBitmaps * 0x108, 1);
 
 	for (bitmapIndex = 0; bitmapIndex < numBitmaps; bitmapIndex++) {
 		if (g_renderer->VTable0x78(bitmaps[bitmapIndex].m_type) == 1) {
 			if (bitmaps[bitmapIndex].m_shared == bitmapIndex) {
-				indices[bitmapIndex] = g_renderer->FUN_004c0b70(bitmaps[bitmapIndex].m_name, bitmaps[bitmapIndex].m_type, -1, 1, 1);
+				indices[bitmapIndex] = g_renderer->LoadTexture(bitmaps[bitmapIndex].m_name, bitmaps[bitmapIndex].m_type, -1, 1, 1);
 			}
 			else {
-				indices[bitmapIndex] = g_renderer->FUN_004c0b70(bitmaps[bitmapIndex].m_name, bitmaps[bitmapIndex].m_type, indices[bitmaps[bitmapIndex].m_shared], 1, 1);
+				indices[bitmapIndex] = g_renderer->LoadTexture(bitmaps[bitmapIndex].m_name, bitmaps[bitmapIndex].m_type, indices[bitmaps[bitmapIndex].m_shared], 1, 1);
 			}
 		}
 		else {
@@ -754,13 +754,13 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 	}
 
 	file->FUN_004a2290(&numMaterials, 4, 1);
-	m_resources.FUN_004a9710(numBitmaps, numMaterials);
+	m_resources.Initialise(numBitmaps, numMaterials);
 	for (i = 0; i < numBitmaps; i++) {
 		m_resources.FUN_004a9810(i, indices[i]);
 	}
 
-	cMemorySystem::GetInstance()->Free(indices);
-	cMemorySystem::GetInstance()->Free(bitmaps);
+	cMemorySystem::GetMemorySys()->Free(indices);
+	cMemorySystem::GetMemorySys()->Free(bitmaps);
 
 	// Materials
 	for (i = 0; i < numMaterials; i++) {
@@ -771,7 +771,7 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 		}
 		else {
 			file->FUN_004a2290(&params, 0x1c, 1);
-			material.FUN_004c11e0(params);
+			material.Convert(params);
 		}
 		int id = g_renderer->FUN_004c0770(&material, 1);
 		m_resources.FUN_004a9830(i, id);
@@ -840,7 +840,7 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 						usesLayers = 1;
 					}
 					if (layer->m_unk0x04.m_unk0x00 != -1) {
-						layer->m_unk0x04.m_unk0x00 = (short) m_resources.FUN_004a97e0(layer->m_unk0x04.m_unk0x00);
+						layer->m_unk0x04.m_unk0x00 = (short) m_resources.GetTexture(layer->m_unk0x04.m_unk0x00);
 					}
 				}
 				if (usesLayers == 1) {
@@ -890,15 +890,15 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 				}
 				else {
 					int stride = header.m_stride;
-					cMemorySystem* mm = cMemorySystem::GetInstance();
-					header.m_data = mm->FUN_004a40d0(header.m_count * stride, "Temporary vertex buffer");
+					cMemorySystem* mm = cMemorySystem::GetMemorySys();
+					header.m_data = mm->GetMemoryHigh(header.m_count * stride, "Temporary vertex buffer");
 					header.m_unk0x1c = 0;
 					file->FUN_004a2290(header.m_data, header.m_count * header.m_stride, 1);
 					unsigned int format = g_renderer->VTable0x110(mesh->m_layers.m_mask);
 					local84 += header.m_count;
 					mesh->m_unk0x0c = g_renderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_unk0x07, unique);
 					mesh->m_unk0x0c->VTable0x10(&header, 0);
-					mm = cMemorySystem::GetInstance();
+					mm = cMemorySystem::GetMemorySys();
 					mm->Free(header.m_data);
 				}
 
@@ -975,7 +975,7 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 				}
 
 				if (header.m_unk0x1c != 0 && header.m_data != 0) {
-					cMemorySystem* mm = cMemorySystem::GetInstance();
+					cMemorySystem* mm = cMemorySystem::GetMemorySys();
 					mm->Free(header.m_data);
 				}
 			}
@@ -997,7 +997,7 @@ sModelGroup::sModelGroup() : m_numMeshes(0), m_unk0x0c(0), m_meshes(0)
 }
 
 // FUNCTION: LEGORACERS2 0x4a8ed0
-void sModelBounds::FUN_004a8ed0()
+void sModelBounds::CalculateCircular()
 {
 	m_unk0x60 = 1;
 
@@ -1093,8 +1093,8 @@ cModel& cModel::FUN_004a9070(const cModel& p_other)
 	}
 
 	if (m_unk0x40 && m_unk0x44 > 0) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
-		m_unk0x40 = (cUnk0x4fa8f0*) mm->Alloc(m_unk0x44, "New Collision Data");
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
+		m_unk0x40 = (cUnk0x4fa8f0*) mm->GetMemory(m_unk0x44, "New Collision Data");
 		FUN_inline_Memcpy((void*) m_unk0x40, (void*) p_other.m_unk0x40, m_unk0x44);
 		FUN_004b97f0(m_unk0x40);
 		return *this;
@@ -1184,7 +1184,7 @@ cRenderGroup& cRenderGroup::operator=(const cRenderGroup& p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x4a95b0
-void cModel::FUN_004a95b0(int p_old, int p_new)
+void cModel::ReplaceTexture(int p_old, int p_new)
 {
 	for (int i = 0; i < m_numGroups; i++) {
 		int count = m_groups[i].m_numMeshes;
@@ -1201,24 +1201,24 @@ void cModel::FUN_004a95b0(int p_old, int p_new)
 }
 
 // FUNCTION: LEGORACERS2 0x4a9630
-void cModel::FUN_004a9630(int p_a, int p_b, int p_c)
+void cModel::SetShadowable(int p_a, int p_b, int p_c)
 {
 	if (p_a) {
 		if (!g_renderer->VTable0x190()) {
 			p_c = 0;
 		}
-		FUN_004c5bb0(p_c, p_b);
+		ProduceShadowInfo(p_c, p_b);
 		if (p_c == 1) {
 			m_unk0x04 = 1;
 		}
 	}
 	else {
-		FUN_004c6c90();
+		DeleteShadowInfo();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a9680
-void cModel::FUN_004a9680(cRenderObject* p_instance)
+void cModel::RenderShadowVolume(cRenderObject* p_instance)
 {
 	if (m_shadow) {
 		if (gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&p_instance->m_pos, m_radius + 50.0f)) {
@@ -1229,19 +1229,19 @@ void cModel::FUN_004a9680(cRenderObject* p_instance)
 }
 
 // FUNCTION: LEGORACERS2 0x4a9710
-void cModelResources::FUN_004a9710(short p_count0, short p_count1)
+void cModelResources::Initialise(short p_count0, short p_count1)
 {
 	m_count0 = p_count0;
 	m_count1 = p_count1;
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	m_ids = (short*) mm->Alloc((m_count1 + m_count0) * sizeof(short), "Model resources");
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	m_ids = (short*) mm->GetMemory((m_count1 + m_count0) * sizeof(short), "Model resources");
 }
 
 // FUNCTION: LEGORACERS2 0x4a9750
-void cModelResources::FUN_004a9750()
+void cModelResources::Shutdown()
 {
 	if (m_ids) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(m_ids);
 	}
 
@@ -1249,16 +1249,16 @@ void cModelResources::FUN_004a9750()
 }
 
 // FUNCTION: LEGORACERS2 0x4a9770
-void cModelResources::FUN_004a9770()
+void cModelResources::UnloadResources()
 {
 	if (m_ids) {
 		int i;
 		for (i = m_count1 - 1; i >= 0; i--) {
-			g_renderer->FUN_004c1050(FUN_004a97f0(i));
+			g_renderer->UnloadMaterial(FUN_004a97f0(i));
 		}
 
 		for (i = m_count0 - 1; i >= 0; i--) {
-			g_renderer->FUN_004c0ee0(FUN_004a97e0(i), 1);
+			g_renderer->UnloadTexture(GetTexture(i), 1);
 		}
 
 		m_count1 = 0;
@@ -1275,7 +1275,7 @@ void cModelResources::FUN_004a97d0()
 }
 
 // FUNCTION: LEGORACERS2 0x4a97e0
-int cModelResources::FUN_004a97e0(int p_index)
+int cModelResources::GetTexture(int p_index)
 {
 	return m_ids[p_index];
 }

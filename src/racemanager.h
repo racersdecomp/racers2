@@ -66,17 +66,17 @@ struct sUnk0x554474 : public cObject {
 	// FUNCTION: LEGORACERS2 0x40ba00
 	virtual int VTable0x50() { return sizeof(*this); }
 
-	void FUN_0040e490();           // adjust the saved rubber banding value by how the human did
-	void FUN_0040e640();           // rubber banding of the cars
-	void FUN_0040e730(int p_flag); // shut the race down
-	void FUN_0040e830(int p_a);    // restart
+	void AdjustDynamicDifficulty();           // adjust the saved rubber banding value by how the human did
+	void AdjustDynamicCatchup();           // rubber banding of the cars
+	void EndRace(int p_flag); // shut the race down
+	void RestartRace(int p_a);    // restart
 	void FUN_0040e870(int p_a, int p_b, int p_c); // start a given cup / track
-	void FUN_0040e8e0(int p_a);    // leave the race
+	void QuitRace(int p_a);    // leave the race
 	void FUN_0040e970(int p_a);    // go to track p_a + 1 of the cup
-	cCutscene* FUN_0040e9c0(int p_won); // the cutscene to play after the race
-	int FUN_0040ea20();
-	void FUN_0040ea80();
-	void FUN_0040eb00(int p_a);
+	cCutscene* GetEndOfRaceScript(int p_won); // the cutscene to play after the race
+	int PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts();
+	void StopRacersAndWeapons();
+	void SetCinematicsEnabled(int p_a);
 	void FUN_0040eb40();
 	void FUN_0040eb50();
 

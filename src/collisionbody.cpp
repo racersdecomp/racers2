@@ -12,11 +12,11 @@ cCollisionShell::cCollisionShell(scOBox* p_box)
 {
 	m_unk0x04.FUN_004f9150();
 	m_unk0x04.FUN_004f9490(0, 1, 0, 0);
-	FUN_004d7910(p_box);
+	ResetBoundingBox(p_box);
 }
 
 // FUNCTION: LEGORACERS2 0x4d7910
-void cCollisionShell::FUN_004d7910(scOBox* p_box)
+void cCollisionShell::ResetBoundingBox(scOBox* p_box)
 {
 	m_unk0x04.m_unk0x14 = 1;
 	*m_unk0x04.m_unk0x0c = *p_box;
@@ -48,7 +48,7 @@ cCollisionObject::cCollisionObject(cCollisionShell* p_model, cUnk0x54* p_owner)
 {
 	m_owner = p_owner;
 	if (m_model) {
-		m_children = m_model->m_unk0x38.FUN_004fa7f0(this, &m_numChildren);
+		m_children = m_model->m_unk0x38.AddCollisionObjects(this, &m_numChildren);
 		m_parent = 0;
 		((sBodyBits*) &m_unk0x88)->m_index = 0;
 		((sBodyBits*) &m_unk0x88)->m_fixed = 0;
@@ -95,12 +95,12 @@ void cCollisionObject::FUN_004d8090(const cUnk0x4f50e0* p_parent, const cUnk0x4f
 }
 
 // FUNCTION: LEGORACERS2 0x4d8110
-void cCollisionObject::FUN_004d8110()
+void cCollisionObject::Disable()
 {
 	m_unk0x3c.FUN_004fb690();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
-			m_children[i]->FUN_004d8110();
+			m_children[i]->Disable();
 		}
 	}
 }
@@ -119,11 +119,11 @@ void cCollisionObject::FUN_004d8150()
 // FUNCTION: LEGORACERS2 0x4d8190
 int cCollisionShell::FUN_004d8190(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
 {
-	return m_unk0x04.FUN_004fa210(p_start, p_dir, p_out);
+	return m_unk0x04.RayIntersect(p_start, p_dir, p_out);
 }
 
 // FUNCTION: LEGORACERS2 0x4d81b0
-int cCollisionObject::FUN_004d81b0(const sVec3* p_start, const sVec3* p_dir, sUnk0x4d81b0* p_out)
+int cCollisionObject::RayIntersect(const sVec3* p_start, const sVec3* p_dir, sUnk0x4d81b0* p_out)
 {
 	cUnk0x4f50e0 inv;
 	inv.FUN_inline_Invert(m_placement);
@@ -274,11 +274,11 @@ inline float FUN_inline_MatAt(const sMatrix33& p_m, int p_row, int p_col)
 // Place the body: the box gets the rotation that takes the x axis to p_axis, the centre p_pos and
 // half extents (p_scale, 0, 0); the model bounds are recomputed and the body re-inserted.
 // FUNCTION: LEGORACERS2 0x4d8460
-void cCollisionObject::FUN_004d8460(const sVec3* p_pos, const sVec3* p_axis, float p_scale)
+void cCollisionObject::SetupAsRay(const sVec3* p_pos, const sVec3* p_axis, float p_scale)
 {
 	scOBox* box = m_model->m_unk0x04.m_unk0x0c;
 	sMatrix33 rot;
-	rot.FUN_004a5290(sBodyVec(1.0f, 0.0f, 0.0f), *p_axis);
+	rot.CreateReorientationMatrix(sBodyVec(1.0f, 0.0f, 0.0f), *p_axis);
 
 	box->m_axis[0].m_x = FUN_inline_MatAt(rot, 0, 0);
 	box->m_axis[0].m_y = FUN_inline_MatAt(rot, 1, 0);
@@ -297,7 +297,7 @@ void cCollisionObject::FUN_004d8460(const sVec3* p_pos, const sVec3* p_axis, flo
 	FUN_inline_Empty(); // match-only
 
 	if (FUN_inline_IsLinked(this)) {
-		FUN_004d8110();
+		Disable();
 		FUN_004d8150();
 	}
 

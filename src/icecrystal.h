@@ -91,8 +91,8 @@ public:
 	virtual void VTable0x5c();     // 0x485fb0
 	virtual void VTable0x60();     // 0x486030
 
-	int FUN_00486510();
-	void FUN_00486700();
+	int DropASpike();
+	void ShatterSpike();
 
 	int m_unk0x194;            // 0x194 texture handle
 	sIceShard m_unk0x198[16];  // 0x198

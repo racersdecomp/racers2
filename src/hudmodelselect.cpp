@@ -7,12 +7,12 @@ static const float c_pi = 3.1415927f;
 #include "carbrickdisplay.h"
 
 // cHudView is a cCarDisplay (carbrickdisplay.h).
-inline void cHudView::FUN_0046a2e0() { ((cCarDisplay*) this)->FUN_0046a2e0(); }
-inline void cHudView::FUN_0046a4a0() { ((cCarDisplay*) this)->FUN_0046a4a0(); }
-inline void cHudView::FUN_0046a880() { ((cCarDisplay*) this)->FUN_0046a880(); }
-inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a)
+inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
+inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
+inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
+inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a)
 {
-	((cCarDisplay*) this)->FUN_0046a8e0((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a);
+	((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a);
 }
 
 // 0x42b3a0 (jmp thunk) / 0x42b3b0: compiler-generated dynamic initialiser of this unit's copy of
@@ -65,24 +65,24 @@ void cCarSelect::VTable0x04(cFont* p_font)
 	m_font = p_font;
 	cHudView* view = new cHudView;
 	m_view = view;
-	view->FUN_0046a2e0();
+	view->Initialise();
 }
 
 // FUNCTION: LEGORACERS2 0x42b770
 void cCarSelect::VTable0x08()
 {
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->FUN_00429130((cObject**) &m_camera, m_cameraHandle);
+		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
-	FUN_0042bea0();
-	m_view->FUN_0046a4a0();
+	RemoveLights();
+	m_view->ShutDown();
 	delete m_view;
 }
 
 // FUNCTION: LEGORACERS2 0x42b7c0
-void cCarSelect::FUN_0042b7c0(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
+void cCarSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
 	FUN_00419740();
 	m_id = p_id;
@@ -90,24 +90,24 @@ void cCarSelect::FUN_0042b7c0(int p_id, sHudVec2* p_pos, float p_scale, int p_fl
 	m_unk0x48 = p_flag;
 	m_count = 0;
 	m_current = 0;
-	m_cameraHandle = g_unk0x554470->FUN_004290b0((cObject**) &m_camera);
+	m_cameraHandle = g_unk0x554470->GetCamera3D((cObject**) &m_camera);
 	m_size = g_unk0x56b990;
 	m_size *= p_scale;
 	float h = m_size.m_y * 0.5f;
 	m_pos = *p_pos;
 	m_pos.m_y = h + m_pos.m_y;
 	if (p_build) {
-		FUN_0042bcb0();
+		SetUpLights();
 	}
 
 	m_view->m_unk0x04 = (int) g_unk0x554470->m_unk0x74;
-	FUN_0042bf00(&m_pos, &m_size);
+	SetUpViewPort(&m_pos, &m_size);
 	if (!m_unk0x48) {
 		VTable0x00();
 		sHudVec2 v = HudMin();
 		v += HudMax();
 		v *= 0.5f;
-		FUN_00419780((const sVec2*) &v, v.m_x - HudMin().m_x, -1, 1.0f);
+		SetUpArrowOverlays((const sVec2*) &v, v.m_x - HudMin().m_x, -1, 1.0f);
 	}
 
 	VTable0x00();
@@ -127,7 +127,7 @@ void cCarSelect::FUN_0042b920(int p_index)
 	sQuat rot;
 	(sVec3&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	rot.m_w = 1.0f;
-	m_view->FUN_0046a8e0(m_models[m_current], &CarSelectPos, &rot, 1);
+	m_view->SetNewCar(m_models[m_current], &CarSelectPos, &rot, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x42b990
@@ -135,7 +135,7 @@ int cCarSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
 {
 	*p_out = -1;
 	if (!m_unk0x48) {
-		int step = FUN_00419940(p_a, 1);
+		int step = UpdateArrows(p_a, 1);
 		if (step) {
 			int cur = m_current;
 			int start = cur;
@@ -165,7 +165,7 @@ int cCarSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
 				sQuat rot;
 				(sVec3&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 				rot.m_w = 1.0f;
-				m_view->FUN_0046a8e0(m_models[m_current], &CarSelectPos, &rot, 1);
+				m_view->SetNewCar(m_models[m_current], &CarSelectPos, &rot, 1);
 				*p_out = 3;
 			}
 		}
@@ -178,17 +178,17 @@ int cCarSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
 void cCarSelect::VTable0x0c()
 {
 	if (!m_unk0x48) {
-		FUN_00419910();
+		RemoveArrowOverlays();
 	}
 
 	cMenuItem::VTable0x0c();
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->FUN_00429130((cObject**) &m_camera, m_cameraHandle);
+		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
-	FUN_0042bea0();
-	m_view->FUN_0046a880();
+	RemoveLights();
+	m_view->DestroyCar();
 }
 
 // FUNCTION: LEGORACERS2 0x42bb00
@@ -208,7 +208,7 @@ void cCarSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 		size.m_y = m_size.m_y;
 	}
 
-	FUN_0042bf00(&m_pos, &size);
+	SetUpViewPort(&m_pos, &size);
 }
 
 // FUNCTION: LEGORACERS2 0x42bb90
@@ -252,16 +252,16 @@ int cCarSelect::FUN_0042bc90(sHudModel** p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x42bcb0
-void cCarSelect::FUN_0042bcb0()
+void cCarSelect::SetUpLights()
 {
 	if (m_sceneHandle == -1) {
-		m_sceneHandle = g_unk0x554470->FUN_00429220((cObject**) &m_scene);
+		m_sceneHandle = g_unk0x554470->GetAmbientLight((cObject**) &m_scene);
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] == -1) {
 			cHudResources* res = g_unk0x554470;
-			m_lightHandles[i] = res->FUN_004292a0((cObject**) &m_lights[i]);
+			m_lightHandles[i] = res->GetDirectionalLight((cObject**) &m_lights[i]);
 		}
 	}
 
@@ -282,23 +282,23 @@ void cCarSelect::FUN_0042bcb0()
 }
 
 // FUNCTION: LEGORACERS2 0x42bea0
-void cCarSelect::FUN_0042bea0()
+void cCarSelect::RemoveLights()
 {
 	if (m_sceneHandle != -1) {
-		g_unk0x554470->FUN_00429280((cObject**) &m_scene, m_sceneHandle);
+		g_unk0x554470->ReturnAmbientLight((cObject**) &m_scene, m_sceneHandle);
 		m_sceneHandle = -1;
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] != -1) {
-			g_unk0x554470->FUN_00429320((cObject**) &m_lights[i], m_lightHandles[i]);
+			g_unk0x554470->ReturnDirectionalLight((cObject**) &m_lights[i], m_lightHandles[i]);
 			m_lightHandles[i] = -1;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x42bf00
-void cCarSelect::FUN_0042bf00(sHudVec2* p_pos, sHudVec2* p_size)
+void cCarSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
 {
 	sHudVec3 target;
 	sHudVec3 eye;
@@ -310,12 +310,12 @@ void cCarSelect::FUN_0042bf00(sHudVec2* p_pos, sHudVec2* p_size)
 				v += *p_pos;
 				float w = (float) gpDisplayChars->m_width;
 				float h = (float) gpDisplayChars->m_height;
-				m_camera->FUN_004ba810(sHudRect(FUN_inline_FloatToInt(v.m_x * w), FUN_inline_FloatToInt(v.m_y * h),
+				m_camera->SetDimensions(sHudRect(FUN_inline_FloatToInt(v.m_x * w), FUN_inline_FloatToInt(v.m_y * h),
 					FUN_inline_FloatToInt(w * p_size->m_x), FUN_inline_FloatToInt(h * p_size->m_y)));
 			}
 			float fov = g_unk0x53063c;
 			m_camera->m_unk0x1a4 = fov;
-			m_camera->FUN_004ba3b0();
+			m_camera->SetCameraActive();
 			target = g_unk0x56b9c0;
 			target += g_unk0x56ba10;
 			eye = g_unk0x56b9c0;
@@ -324,7 +324,7 @@ void cCarSelect::FUN_0042bf00(sHudVec2* p_pos, sHudVec2* p_size)
 				up.m_x = 0.0f;
 				up.m_y = 1.0f;
 				up.m_z = 0.0f;
-				m_camera->FUN_004bb120(&eye, &target, &up);
+				m_camera->PointAtThereFromHere(&eye, &target, &up);
 			}
 		}
 		else {

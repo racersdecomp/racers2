@@ -50,19 +50,19 @@ void cGeyserObject::Initialise()
 	m_strength = 0.0f;
 	m_ramp = 0.0f;
 
-	tex = g_renderer->FUN_004c0b70("game data\\common\\textures\\geyser01.tga", 0, -1, 1, 1);
+	tex = g_renderer->LoadTexture("game data\\common\\textures\\geyser01.tga", 0, -1, 1, 1);
 	m_texture[0] = tex;
 	m_tex[0] = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
-	tex = g_renderer->FUN_004c0b70("game data\\common\\textures\\geyser02.tga", 0, -1, 1, 1);
+	tex = g_renderer->LoadTexture("game data\\common\\textures\\geyser02.tga", 0, -1, 1, 1);
 	m_texture[1] = tex;
 	m_tex[1] = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
-	tex = g_renderer->FUN_004c0b70("game data\\common\\textures\\geyser03.tga", 0, -1, 1, 1);
+	tex = g_renderer->LoadTexture("game data\\common\\textures\\geyser03.tga", 0, -1, 1, 1);
 	m_texture[2] = tex;
 	m_tex[2] = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
-	tex = g_renderer->FUN_004c0b70("game data\\common\\textures\\geyser04.tga", 0, -1, 1, 1);
+	tex = g_renderer->LoadTexture("game data\\common\\textures\\geyser04.tga", 0, -1, 1, 1);
 	m_texture[3] = tex;
 	m_tex[3] = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
@@ -77,13 +77,13 @@ void cGeyserObject::Initialise()
 void cGeyserObject::VTable0x10()
 {
 	for (int i = 0; i < 0x80; i++) {
-		g_unk0x67a318.FUN_004bd590(m_part[i]);
+		g_unk0x67a318.FreeParticle(m_part[i]);
 		m_part[i] = 0;
 	}
-	g_renderer->FUN_004c0ee0(m_texture[3], 1);
-	g_renderer->FUN_004c0ee0(m_texture[2], 1);
-	g_renderer->FUN_004c0ee0(m_texture[1], 1);
-	g_renderer->FUN_004c0ee0(m_texture[0], 1);
+	g_renderer->UnloadTexture(m_texture[3], 1);
+	g_renderer->UnloadTexture(m_texture[2], 1);
+	g_renderer->UnloadTexture(m_texture[1], 1);
+	g_renderer->UnloadTexture(m_texture[0], 1);
 	g_unk0x67a318.FUN_004bd4a0(this);
 }
 
@@ -91,8 +91,8 @@ void cGeyserObject::VTable0x10()
 int cGeyserObject::VTable0x04()
 {
 	sUnk0x67a318Node** part = m_part;
-	float gust = FUN_004b99b0()->FUN_inline_Scaled(0.3f) + 0.7f;
-	int rnd = FUN_004b99b0()->m_int1.FUN_inline_Next() & 0x7f;
+	float gust = GetRandomWrapper()->FUN_inline_Scaled(0.3f) + 0.7f;
+	int rnd = GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f;
 	sVec3 up;
 	up.m_x = 0.0f;
 	up.m_z = 0.0f;
@@ -182,9 +182,9 @@ int cGeyserObject::VTable0x04()
 				p->m_vel[2] = (p->m_vel[2] - oldWind.m_z) + newWind.m_z;
 
 				if (p->m_vel[1] > 0.5f) {
-					if ((FUN_004b99b0()->m_int1.FUN_inline_Next() & 0x7f) > 0x78) {
-						float size = (FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-						g_unk0x55449c->m_unk0x78->FUN_00470ad0(&p->m_pos, (unsigned int*) &sGeyserColor(0x40, 0x40, 0x40, 0), size + 1.0f, size);
+					if ((GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) > 0x78) {
+						float size = (GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
+						g_unk0x55449c->m_unk0x78->MakeDustParticle(&p->m_pos, (unsigned int*) &sGeyserColor(0x40, 0x40, 0x40, 0), size + 1.0f, size);
 					}
 				}
 
@@ -208,20 +208,20 @@ int cGeyserObject::VTable0x04()
 			p->m_pos = pos;
 
 			sGeyserColor c = p->m_baseColor;
-			c.m_b = (FUN_004b99b0()->m_int1.FUN_inline_Next() & 0x7f) + 0x80;
+			c.m_b = (GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f) + 0x80;
 			p->m_color = c;
 
 			if ((i & 0xf) == 0) {
-				float size = (FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
-				g_unk0x55449c->m_unk0x78->FUN_00470ad0(&pos, (unsigned int*) &sGeyserColor(0x40, 0x40, 0x40, 0), size + 2.0f, size);
+				float size = (GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.5f) + 0.5f;
+				g_unk0x55449c->m_unk0x78->MakeDustParticle(&pos, (unsigned int*) &sGeyserColor(0x40, 0x40, 0x40, 0), size + 2.0f, size);
 			}
 
 			*(sVec3*) p->m_vel = up;
 			p->m_tex = m_tex[g_geyserTick & 3];
 			p->m_age = 0.0f;
 			p->m_life = 0.1f;
-			p->m_sideX = FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.2f - 0.1f;
-			p->m_sideZ = FUN_004b99b0()->m_float1.FUN_inline_Next01() * 0.2f - 0.1f;
+			p->m_sideX = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f - 0.1f;
+			p->m_sideZ = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 0.2f - 0.1f;
 			p->m_ramp = m_ramp;
 			spawned = 1;
 		}
@@ -231,7 +231,7 @@ int cGeyserObject::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x477e70
-void cGeyserObject::FUN_00477e70(const sVec3* p_pos, sGeyserColor p_color, float p_strength)
+void cGeyserObject::GetParticles(const sVec3* p_pos, sGeyserColor p_color, float p_strength)
 {
 	int i;
 
@@ -244,9 +244,9 @@ void cGeyserObject::FUN_00477e70(const sVec3* p_pos, sGeyserColor p_color, float
 	m_timer2 = 10.0f;
 
 	for (i = 0; i < 0x80; i++) {
-		sGeyserParticle* node = (sGeyserParticle*) g_unk0x67a318.FUN_004bd4f0();
+		sGeyserParticle* node = (sGeyserParticle*) g_unk0x67a318.GetParticle();
 		if (node == 0) {
-			FUN_004ab2a0("Not enough Particals to generate the Geyser effect\r\n");
+			Fatal("Not enough Particals to generate the Geyser effect\r\n");
 		}
 		m_part[i] = (sUnk0x67a318Node*) node;
 		node->m_age = 0.0f;
@@ -353,7 +353,7 @@ void cUnk0x477fd0::FUN_004780b0(const sVec3* p_pos, const int* p_color, float p_
 
 	geyser = m_geyser[m_count++];
 	if (m_count == 8) {
-		FUN_004ab2a0("Trying to allocate Too many Geysers\r\n");
+		Fatal("Trying to allocate Too many Geysers\r\n");
 	}
-	geyser->FUN_00477e70(p_pos, *(const sGeyserColor*) p_color, p_strength);
+	geyser->GetParticles(p_pos, *(const sGeyserColor*) p_color, p_strength);
 }

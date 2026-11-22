@@ -19,9 +19,9 @@ static float g_pauseInvQuarter = 1.0f / g_pauseQuarter;
 #include "stubs.h"
 #include "aisupervisor.h"
 
-inline sPlayerInfo* sGamePlayer::FUN_0044a520(int p_a)
+inline sPlayerInfo* sGamePlayer::GetEdgeControlData(int p_a)
 {
-	return (sPlayerInfo*) ((cLegoRacer*) this)->FUN_0044a520(p_a);
+	return (sPlayerInfo*) ((cLegoRacer*) this)->GetEdgeControlData(p_a);
 }
 
 // The unit starts with maths.h's g_twoPi initialiser (0x40b3e0 jmp -> 0x40b3f0, not annotated),
@@ -85,7 +85,7 @@ int cPauseDetector::VTable0x18(float p_dt)
 			do {
 				sGamePlayer* candidate = gpRaceData->m_players[i];
 				if (candidate != 0 && candidate->m_unk0x6c == 1) {
-					if ((candidate->FUN_0044a520(0)->m_flags & 0x200) != 0) {
+					if ((candidate->GetEdgeControlData(0)->m_flags & 0x200) != 0) {
 						found = 1;
 						player = candidate;
 						break;
@@ -120,7 +120,7 @@ void cLegoPauseController::VTable0x00()
 void cLegoPauseController::VTable0x04()
 {
 	if (m_sprite != 0) {
-		m_sprite->FUN_004b2e00();
+		m_sprite->Free();
 		m_sprite = 0;
 	}
 	FUN_004bb990();
@@ -138,10 +138,10 @@ void cLegoPauseController::VTable0x10(float p_dt)
 	switch (g_unk0x554470->m_state) {
 	case 3:
 	case 4:
-		g_unk0x554470->FUN_00428270(p_dt);
+		g_unk0x554470->UpdateLoadSave(p_dt);
 		break;
 	default:
-		g_unk0x554470->FUN_00427eb0(0, p_dt);
+		g_unk0x554470->UpdateMenu(0, p_dt);
 		break;
 	}
 }
@@ -187,7 +187,7 @@ void cLegoPauseController::VTable0x08(int p_a)
 	m_unk0x10 = 0;
 	m_unk0x0c = 0;
 	m_unk0x08 = 0;
-	g_unk0x554470->FUN_00427d90((g_unk0x554450 == 3) + 0x23);
+	g_unk0x554470->StartMenu((g_unk0x554450 == 3) + 0x23);
 	if (m_sprite == 0) {
 		sPauseSpriteDesc desc;
 		desc.m_pos = sHudVec2(0.0f, 0.0f);
@@ -199,8 +199,8 @@ void cLegoPauseController::VTable0x08(int p_a)
 		desc.m_v1 = 0.0f;
 		desc.m_color = *(unsigned int*) &sHudColor(0xff, 0xff, 0xff, 0x80);
 		desc.m_unk0x44 = 5;
-		m_sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-		m_sprite->FUN_004b3070(0);
+		m_sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		m_sprite->SetLayer(0);
 	}
 	g_unk0x5544bc->FUN_0043dba0();
 	gpControlInterface->m_unk0x68 = 0;
@@ -217,7 +217,7 @@ void cLegoPauseController::VTable0x0c()
 {
 	g_unk0x5544bc->FUN_0043dbc0();
 	if (m_sprite != 0) {
-		m_sprite->FUN_004b2e00();
+		m_sprite->Free();
 		m_sprite = 0;
 	}
 	g_unk0x679f88.FUN_004bb8f0(0.3f);

@@ -7,7 +7,7 @@
 // 0x4fa8e0.
 
 // FUNCTION: LEGORACERS2 0x4fa8f0
-int cUnk0x4fa8f0::FUN_004fa8f0(int p_base)
+int cUnk0x4fa8f0::Read(int p_base)
 {
 	*(int*) (p_base + 0x4c) = 0;
 	if (m_unk0x00 != 0x82) {

@@ -62,7 +62,7 @@ static inline int FUN_inline_AllFound(cMapMarker** p_markers)
 // "cMapMarker19" of the current map: marker 1 is the origin corner, marker 2 the corner along the
 // first edge, marker 3 the opposite corner.
 // FUNCTION: LEGORACERS2 0x42d270
-void cHUDManager::FUN_0042d270()
+void cHUDManager::CalcMapParameters()
 {
 	cMapMarker* markers[4];
 	markers[0] = 0;
@@ -124,10 +124,10 @@ void cHUDManager::FUN_0042d270()
 
 	sVec2* size;
 	if (g_unk0x554450 != 5) {
-		size = m_positions.FUN_0042dd40(0xf);
+		size = m_positions.GetHUDPosition(0xf);
 	}
 	else {
-		size = m_positions.FUN_0042dd40(0x42);
+		size = m_positions.GetHUDPosition(0x42);
 	}
 
 	*(sVec2*) &m_width = *size;
@@ -193,7 +193,7 @@ struct sDotColour {
 // The map dots of the players: one overlay sprite per player (m_sprites[18 + i]), placed at the
 // player's map position and coloured by whether it is this HUD's player.
 // FUNCTION: LEGORACERS2 0x42d6e0
-void cHUD::FUN_0042d6e0()
+void cHUD::UpdateMap()
 {
 	if (g_unk0x554450 != 5) {
 		cCheckPointSupervisor* supervisor = g_unk0x554474->m_unk0x64;
@@ -201,23 +201,23 @@ void cHUD::FUN_0042d6e0()
 			cOverlay* dot = m_sprites[0x12 + i];
 			cRacerGhostCar* replay = ((cLegoRacer*) gpRaceData->m_players[i])->m_unk0x11c;
 			if (replay && replay->m_unk0x46530 == 2 && replay->m_unk0x00 == 0) {
-				dot->FUN_004b2e20(0);
+				dot->SetVisibility(0);
 			}
 			else {
-				dot->FUN_004b2e20(1);
+				dot->SetVisibility(1);
 				if (i >= 0 && i < supervisor->m_racerCount && &supervisor->m_racers[i] != 0) {
 					sRacerProgress* racer = &supervisor->m_racers[i];
 					sVec3 pos = *racer->m_racer->GetPos();
 					sVec2 screen;
 					m_manager->FUN_0042d5f0(&pos, &screen);
 					cHUDManager* mgr = m_manager; // match-only: G9 (an inline accessor in the original?)
-					screen += *mgr->m_positions.FUN_0042dd40(0xe);
-					dot->FUN_004b2e40(&screen);
+					screen += *mgr->m_positions.GetHUDPosition(0xe);
+					dot->SetPosition(&screen);
 					if (racer == m_unk0x68) {
-						dot->FUN_004b3040((unsigned int*) &sDotColour(0xff, 0, 0, 0xff));
+						dot->SetColour((unsigned int*) &sDotColour(0xff, 0, 0, 0xff));
 					}
 					else {
-						dot->FUN_004b3040((unsigned int*) &sDotColour(0xff, 0xff, 0xff, 0xff));
+						dot->SetColour((unsigned int*) &sDotColour(0xff, 0xff, 0xff, 0xff));
 					}
 				}
 			}
@@ -229,13 +229,13 @@ void cHUD::FUN_0042d6e0()
 			sVec2 screen;
 			m_manager->FUN_0042d5f0(&pos, &screen);
 			cHUDManager* mgr = m_manager; // match-only: G9
-			screen += *mgr->m_positions.FUN_0042dd40(0x3a);
-			m_sprites[0x12 + i]->FUN_004b2e40(&screen);
+			screen += *mgr->m_positions.GetHUDPosition(0x3a);
+			m_sprites[0x12 + i]->SetPosition(&screen);
 			if (m_unk0x64 == (cHudCar*) gpRaceData->m_players[i]) {
-				m_sprites[0x12 + i]->FUN_004b3040((unsigned int*) &sDotColour(0, 0, 0xff, 0xff));
+				m_sprites[0x12 + i]->SetColour((unsigned int*) &sDotColour(0, 0, 0xff, 0xff));
 			}
 			else {
-				m_sprites[0x12 + i]->FUN_004b3040((unsigned int*) &sDotColour(0xff, 0xff, 0xff, 0xff));
+				m_sprites[0x12 + i]->SetColour((unsigned int*) &sDotColour(0xff, 0xff, 0xff, 0xff));
 			}
 		}
 	}

@@ -94,8 +94,8 @@ void cArcticBonusGame::VTable0x60()
 {
 	cBonusGameManager::VTable0x60();
 
-	m_unk0x84 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\balloon.tga", 0, -1, 1, 1);
-	m_unk0x80 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\balloon_grey.tga", 0, -1, 1, 1);
+	m_unk0x84 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\balloon.tga", 0, -1, 1, 1);
+	m_unk0x80 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\balloon_grey.tga", 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4957d0
@@ -109,7 +109,7 @@ void cArcticBonusGame::VTable0x68(cBonusPickup* p_pickup)
 				m_unk0x164 = 0;
 			}
 
-			p_pickup->FUN_00496250(2, 0, 0);
+			p_pickup->SetState(2, 0, 0);
 			m_unk0xe4->VTable0x34();
 		}
 	}
@@ -128,12 +128,12 @@ int cArcticBonusGame::VTable0x7c(float p_time)
 	if (m_unk0x64 < 0.0f) {
 		m_unk0x64 = 0;
 		m_unk0x5c = 0;
-		FUN_00497820(0x8b);
+		PrepareEndState(0x8b);
 	}
 
 	if (m_unk0x74 == m_unk0x58) {
 		m_unk0x5c = 1;
-		FUN_00497820(0x23);
+		PrepareEndState(0x23);
 	}
 
 	if (m_unk0x78 != 0) {

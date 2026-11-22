@@ -94,7 +94,7 @@ void cSplineLinker::FUN_004a2f10()
 
 			sVec3 pos = m_target->m_desc->m_placement.m_pos;
 			sVec3 out;
-			spline->FUN_004d0f60(&out, 0, 0);
+			spline->GetPoint(&out, 0, 0);
 			sVec3 d = pos;
 			d -= out;
 			m_unk0xb4 = d;
@@ -112,7 +112,7 @@ int cSplineLinker::VTable0x18(float p_time)
 		return 0;
 	}
 
-	FUN_004d6e60(m_spline, m_target, p_time);
+	FollowSpline(m_spline, m_target, p_time);
 	return 1;
 }
 
@@ -150,7 +150,7 @@ inline void FUN_inline_LinkMomenta(cGeneralStatic* p_target, const sVec3& p_angu
 }
 
 // FUNCTION: LEGORACERS2 0x4d6e60
-void cSplineLinker::FUN_004d6e60(cSplineObject* p_spline, cGeneralStatic* p_target, float p_time)
+void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_target, float p_time)
 {
 	float t = p_time * m_unk0x94 + m_unk0x98;
 	if (t >= m_length) {
@@ -162,7 +162,7 @@ void cSplineLinker::FUN_004d6e60(cSplineObject* p_spline, cGeneralStatic* p_targ
 
 	sVec3 point;
 	int segment;
-	float fraction = p_spline->FUN_004d1d90(&point, t, &segment);
+	float fraction = p_spline->GetPointAtDistance(&point, t, &segment);
 	m_unk0x98 = t;
 
 	sQuatLinkVW rot(sVec3Init(0.0f, 0.0f, 0.0f), 1.0f);
@@ -172,19 +172,19 @@ void cSplineLinker::FUN_004d6e60(cSplineObject* p_spline, cGeneralStatic* p_targ
 		sVec3 up;
 		if (m_unk0x9c & 8) {
 			// 'to' stays unset on this path, as in the original.
-			p_spline->FUN_004d1d90(&from, t, &segment);
+			p_spline->GetPointAtDistance(&from, t, &segment);
 		}
 		else {
-			p_spline->FUN_004d11c0(&from, segment, fraction);
+			p_spline->GetDirection(&from, segment, fraction);
 			to = sVec3Init(0.0f, 0.0f, 0.0f);
 		}
 
-		p_spline->FUN_004d1390(&up, segment, fraction);
+		p_spline->GetNormal(&up, segment, fraction);
 		if (m_unk0x94 < 0.0f) {
 			up *= -1.0f;
 		}
 
-		rot.FUN_004a5850(from, to, up, 0);
+		rot.CreateLineOfSightOri(from, to, up, 0);
 	}
 
 	sVec3Init pos(m_unk0xa8, m_unk0xac, 0.0f);

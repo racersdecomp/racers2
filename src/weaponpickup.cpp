@@ -112,10 +112,10 @@ void cWeaponPickup::FUN_004a2f10()
 	m_unk0xc4 = (float) zero;
 	m_unk0xc8 = (float) zero;
 	if (gpRaceData->m_unk0x08 == 5) {
-		FUN_004896e0(zero);
+		SetStatus(zero);
 	}
 	else {
-		FUN_004896e0(2);
+		SetStatus(2);
 	}
 }
 
@@ -142,7 +142,7 @@ int cWeaponPickup::VTable0x18(float p_time)
 		m_timer = p_time;
 		if (p_time < 0.0f) {
 			m_timer = 0.0f;
-			FUN_004896e0(2);
+			SetStatus(2);
 			return 0;
 		}
 		break;
@@ -159,7 +159,7 @@ int cWeaponPickup::VTable0x18(float p_time)
 		p_time = m_timer - p_time;
 		m_timer = p_time;
 		if (p_time < 0.0f) {
-			FUN_004896e0(1);
+			SetStatus(1);
 			return 0;
 		}
 		break;
@@ -168,7 +168,7 @@ int cWeaponPickup::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4896e0
-void cWeaponPickup::FUN_004896e0(int p_state)
+void cWeaponPickup::SetStatus(int p_state)
 {
 	int handle = m_unk0x08;
 	switch (p_state) {
@@ -284,7 +284,7 @@ void cWeaponPickup::FUN_004898a0(float p_dt)
 // FUNCTION: LEGORACERS2 0x489980
 void cWeaponPickup::FUN_004aa790()
 {
-	if (FUN_004aa540() != 0) {
+	if (IsVisible() != 0) {
 		g_unk0x5544a4->FUN_004911e0(this);
 	}
 }

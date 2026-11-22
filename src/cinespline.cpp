@@ -7,20 +7,20 @@
 
 
 // FUNCTION: LEGORACERS2 0x45db10
-sVec3* cCinematicSpline::FUN_0045db10(float p_t)
+sVec3* cCinematicSpline::GetPoint(float p_t)
 {
 	int unused;
 	if (m_unk0x10 != 0) {
-		FUN_0045db50();
+		SetLastCPPosition();
 	}
 	sCineSpline* spline = m_unk0x00;
 	float sxl = spline->m_length;
-	spline->FUN_004d1d90(&m_unk0x04, sxl * p_t, (int*) &unused);
+	spline->GetPointAtDistance(&m_unk0x04, sxl * p_t, (int*) &unused);
 	return &m_unk0x04;
 }
 
 // FUNCTION: LEGORACERS2 0x45db50
-void cCinematicSpline::FUN_0045db50()
+void cCinematicSpline::SetLastCPPosition()
 {
 	int n = m_unk0x00->m_count;
 	sMatrix33 m = *m_unk0x20->VTable0x18();
@@ -34,16 +34,16 @@ void cCinematicSpline::FUN_0045db50()
 	off.FUN_inline_Set(dir.m_x * -7.0f, 2.0f - dir.m_y * 7.0f, dir.m_z * -7.0f);
 	pos += off;
 	*reinterpret_cast<sVec3*>(reinterpret_cast<char*>(spline->m_points) + last * 0x20) = pos;
-	spline->FUN_004d1aa0(last - 1, 1.0f, 0, 1);
+	spline->CalculateCurveLength(last - 1, 1.0f, 0, 1);
 	spline->FUN_004d1a70();
 }
 
 // FUNCTION: LEGORACERS2 0x45dc40
-void cCinematicSpline::FUN_0045dc40(cObject* p_spline)
+void cCinematicSpline::SetSpline(cObject* p_spline)
 {
 	sCineSpline* spline = (sCineSpline*) p_spline;
 	m_unk0x00 = spline;
-	spline->FUN_004d1a20();
+	spline->CalculateSplineLength();
 }
 
 // FUNCTION: LEGORACERS2 0x45dc60
@@ -55,5 +55,5 @@ float cCinematicSpline::FUN_0045dc60()
 // FUNCTION: LEGORACERS2 0x45dc70
 void cCinematicSpline::FUN_0045dc70(sVec3* p_out, float p_t, void* p_unk)
 {
-	m_unk0x00->FUN_004d1d90(p_out, p_t, (int*) p_unk);
+	m_unk0x00->GetPointAtDistance(p_out, p_t, (int*) p_unk);
 }

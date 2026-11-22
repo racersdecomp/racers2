@@ -13,16 +13,16 @@ class cCircularThing {
 public:
 	cCircularThing();                     // 0x4122d0
 	void FUN_00412300();            // reset the state (not the sprites)
-	void FUN_00412360();            // free the sprites and the circular menu graphics
+	void ShutDown();            // free the sprites and the circular menu graphics
 	void FUN_00412390();            // load the circular menu graphics
-	void FUN_004123b0();            // like FUN_00412360
-	void FUN_004123e0(int p_fade);  // create the sprites of one set (1: the fading copy, 0: the main set + centre)
-	void FUN_004126e0(int p_centre, int p_main, int p_fade);  // free the sprites of the given sets
+	void End();            // like ShutDown
+	void GrabOverlays(int p_fade);  // create the sprites of one set (1: the fading copy, 0: the main set + centre)
+	void ReturnOverlays(int p_centre, int p_main, int p_fade);  // free the sprites of the given sets
 	void FUN_00412770(float p_time);
-	void FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale); // icon position and scale at an angle
-	void FUN_00412dd0(int p_old);   // copy the main set into the fading set
-	void FUN_00412f20(int p_enable);
-	int FUN_00412f70(int p_mode);   // build the main set for a mode, returns the number of icons
+	void CalcIconPos(float p_angle, sVec2* p_pos, float* p_scale); // icon position and scale at an angle
+	void SetUpFadeIcons(int p_old);   // copy the main set into the fading set
+	void SwitchOnOff(int p_enable);
+	int SetUpIconsForMenu(int p_mode);   // build the main set for a mode, returns the number of icons
 
 	cOverlay* m_icons[7];       // 0x00 six icons, [6] (0x18) is the centre icon
 	cOverlay* m_shadows[7];     // 0x1c their shadows, [6] (0x34) the centre's

@@ -51,7 +51,7 @@ int cLayerManager::FUN_004e6600()
 }
 
 // FUNCTION: LEGORACERS2 0x4e6610
-int cLayerManager::FUN_004e6610(const char* p_name, cBitSet* p_mask)
+int cLayerManager::GetLayerMask(const char* p_name, cBitSet* p_mask)
 {
 	for (int i = 0; i < 10; i++) {
 		if (!strcmp(m_layerNames[i].m_name, p_name)) {

@@ -103,7 +103,7 @@ extern const float c_bracketScaleY = 19.0f / 384.0f;
 extern const float c_bracketScaleX = 15.0f / 512.0f;
 
 // FUNCTION: LEGORACERS2 0x419780
-void cMenuItem::FUN_00419780(const sVec2* p_pos, float p_width, int p_layer, float p_scale)
+void cMenuItem::SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_layer, float p_scale)
 {
 	if (p_layer == -1) {
 		p_layer = 9;
@@ -127,7 +127,7 @@ void cMenuItem::FUN_00419780(const sVec2* p_pos, float p_width, int p_layer, flo
 
 	int i = 0;
 	do {
-		cOverlay* sprite = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+		cOverlay* sprite = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
 		m_brackets[i] = sprite;
 		sVec2 pos = *p_pos;
 		if (!i) {
@@ -136,28 +136,28 @@ void cMenuItem::FUN_00419780(const sVec2* p_pos, float p_width, int p_layer, flo
 		else {
 			pos.m_x = pos.m_x + p_width;
 		}
-		sprite->FUN_004b2e40(&pos);
-		sprite->FUN_004b2f30(&size);
+		sprite->SetPosition(&pos);
+		sprite->SetSize(&size);
 		*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = table->m_entries[0xa8 + i];
-		sprite->FUN_004b3070(p_layer);
-		sprite->FUN_004b2e20(1);
+		sprite->SetLayer(p_layer);
+		sprite->SetVisibility(1);
 		i++;
 	} while (i < 2);
 }
 
 // FUNCTION: LEGORACERS2 0x419910
-void cMenuItem::FUN_00419910()
+void cMenuItem::RemoveArrowOverlays()
 {
 	for (int i = 1; i >= 0; i--) {
 		if (m_brackets[i]) {
-			m_brackets[i]->FUN_004b2e00();
+			m_brackets[i]->Free();
 			m_brackets[i] = 0;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x419940
-int cMenuItem::FUN_00419940(sInputDeviceRecord* p_input, int p_axis)
+int cMenuItem::UpdateArrows(sInputDeviceRecord* p_input, int p_axis)
 {
 	int i;
 
@@ -186,7 +186,7 @@ int cMenuItem::FUN_00419940(sInputDeviceRecord* p_input, int p_axis)
 			int dir = -1;
 			cOverlay** bracket = m_brackets;
 			do {
-				if (cursor->FUN_00424220(*bracket)) {
+				if (cursor->IsCursorWithinOverlayBounds(*bracket)) {
 					hit = dir;
 				}
 				dir += 2;
@@ -194,7 +194,7 @@ int cMenuItem::FUN_00419940(sInputDeviceRecord* p_input, int p_axis)
 			} while (dir < 3);
 
 			if (hit) {
-				cursor->FUN_00424160(1);
+				cursor->SetCursorActive(1);
 				unsigned int buttons;
 				if (p_axis) {
 					buttons = cursor->m_pressed;
@@ -219,7 +219,7 @@ void cMenuItem::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 {
 	for (int i = 0; i < 2; i++) {
 		if (m_brackets[i]) {
-			m_brackets[i]->FUN_004b3090(p_min, p_max);
+			m_brackets[i]->SetClipWindow(p_min, p_max);
 		}
 	}
 }
@@ -240,7 +240,7 @@ void cMenuItem::VTable0x00()
 			sPoint2 pos;
 			pos = sprite->m_desc.m_rect[0];
 			sPoint2 size;
-			sprite->FUN_004b2fb0((sVec2*) &size);
+			sprite->GetSize((sVec2*) &size);
 			max = pos;
 			max += size;
 			if (pos.m_x < m_boundsMin.m_x) {
@@ -317,7 +317,7 @@ static inline cOverlay* VolSprite(cOverlay** p_sprites, int p_index)
 // Creates the volume slider: the label, the four sprites of the bar (bar, knob and the end markers)
 // and the brackets.
 // FUNCTION: LEGORACERS2 0x419cb0
-void cDial::FUN_00419cb0(int p_id, const sVec2* p_pos, float p_value, int p_flags, float p_step)
+void cDial::Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, float p_step)
 {
 	FUN_00419740();
 	if (p_step <= 0.0f) {
@@ -340,11 +340,11 @@ void cDial::FUN_00419cb0(int p_id, const sVec2* p_pos, float p_value, int p_flag
 	textDesc.m_clip[1] = sVec2(1.0f, 1.0f);
 	textDesc.m_font = m_font;
 	textDesc.m_layer = 9;
-	m_text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &textDesc, -1);
+	m_text = g_overlayManager.GetTextString((sOverlayTextDesc*) &textDesc, -1);
 	m_text->FUN_004b3b10(0x1a, 1, 0);
 	sVec2 textPos = *(sVec2*) &m_x;
 	textPos += g_volumeTextOffset;
-	m_text->FUN_004b3d40(&textPos, -1);
+	m_text->SetPosition(&textPos, -1);
 
 	sOverlaySpriteDesc desc;
 	desc.m_layer = 9;
@@ -352,36 +352,36 @@ void cDial::FUN_00419cb0(int p_id, const sVec2* p_pos, float p_value, int p_flag
 	sUnk0x554488* table = g_unk0x554488;
 	int i = 0;
 	do {
-		VolSpriteRef(m_sprites, i) = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+		VolSpriteRef(m_sprites, i) = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
 		sVec2 pos = *(sVec2*) &m_x;
 		pos += g_volumeOffsets[i];
-		VolSprite(m_sprites, i)->FUN_004b2e40(&pos);
-		VolSprite(m_sprites, i)->FUN_004b2f30(&g_volumeSizes[i]);
+		VolSprite(m_sprites, i)->SetPosition(&pos);
+		VolSprite(m_sprites, i)->SetSize(&g_volumeSizes[i]);
 		*(sSpriteTexEntry*) &VolSprite(m_sprites, i)->m_desc.m_mat.m_texture = table->m_entries[0xa4 + i];
-		VolSprite(m_sprites, i)->FUN_004b2e20(1);
+		VolSprite(m_sprites, i)->SetVisibility(1);
 		i++;
 	} while (i < 4);
-	VolSprite(m_sprites, 1)->FUN_004b3070(10);
-	FUN_0041a0c0();
+	VolSprite(m_sprites, 1)->SetLayer(10);
+	SetDotPosition();
 	sVec2 bracketPos = *(sVec2*) &m_x;
 	bracketPos.m_y += c_volumeBracketY;
-	FUN_00419780(&bracketPos, VolWidth(m_text) * 0.5f, -1, 1.0f);
+	SetUpArrowOverlays(&bracketPos, VolWidth(m_text) * 0.5f, -1, 1.0f);
 	VTable0x00();
 }
 
 // FUNCTION: LEGORACERS2 0x419fa0
 void cDial::VTable0x0c()
 {
-	FUN_00419910();
+	RemoveArrowOverlays();
 	if (m_text) {
-		m_text->FUN_004b3920();
+		m_text->Free();
 		m_text = 0;
 	}
 	cOverlay** sprite = m_sprites;
 	int i = 4;
 	do {
 		if (*sprite) {
-			(*sprite)->FUN_004b2e00();
+			(*sprite)->Free();
 			*sprite = 0;
 		}
 		sprite++;
@@ -395,7 +395,7 @@ int cDial::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 {
 	*p_changed = -1;
 	float old = m_value;
-	int dir = FUN_00419940(p_input, 0);
+	int dir = UpdateArrows(p_input, 0);
 	if (dir) {
 		m_value = (float) dir * m_step + m_value;
 	}
@@ -406,7 +406,7 @@ int cDial::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		m_value = 1.0f;
 	}
 	if (m_value != old) {
-		FUN_0041a0c0();
+		SetDotPosition();
 		if (m_flags & 1) {
 			cMenuSound* sound = (cMenuSound*) FUN_004af2f0(1);
 			sound->VTable0x68(m_value, m_value);
@@ -427,14 +427,14 @@ const float c_volumeAngleStart = 0.7854f;
 const float c_volumeAngleEnd = -0.7854f;
 
 // FUNCTION: LEGORACERS2 0x41a0c0
-void cDial::FUN_0041a0c0()
+void cDial::SetDotPosition()
 {
 	sPoint2 pos;
 	pos.m_x = (float) sin((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y * 0.75f;
 	pos.m_y = (float) cos((c_volumeAngleEnd - c_volumeAngleStart) * m_value + c_volumeAngleStart) * g_volumeOffsets[1].m_y;
 	pos.m_x += m_x;
 	pos.m_y += m_y;
-	m_sprites[1]->FUN_004b2e40((sVec2*) &pos);
+	m_sprites[1]->SetPosition((sVec2*) &pos);
 }
 
 // FUNCTION: LEGORACERS2 0x41a120
@@ -442,13 +442,13 @@ void cDial::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 {
 	cMenuItem::VTable0x14(p_min, p_max);
 	if (m_text) {
-		m_text->FUN_004b3ee0(p_min, p_max);
+		m_text->SetClipWindow(p_min, p_max);
 	}
 	cOverlay** sprite = m_sprites;
 	int i = 4;
 	do {
 		if (*sprite) {
-			(*sprite)->FUN_004b3090(p_min, p_max);
+			(*sprite)->SetClipWindow(p_min, p_max);
 		}
 		sprite++;
 		i--;
@@ -467,7 +467,7 @@ void cDial::VTable0x00()
 	sPoint2 size;
 	size.m_x = text->m_width;
 	max.m_x += size.m_x;
-	size.m_y = text->FUN_004b3ec0();
+	size.m_y = text->GetStringHeight();
 	max.m_y += size.m_y;
 	if (pos.m_x < m_boundsMin.m_x) {
 		m_boundsMin.m_x = pos.m_x;
@@ -487,7 +487,7 @@ void cDial::VTable0x00()
 		sPoint2 pos;
 		pos = (*sprite)->m_desc.m_rect[0];
 		sPoint2 size;
-		(*sprite)->FUN_004b2fb0((sVec2*) &size);
+		(*sprite)->GetSize((sVec2*) &size);
 		sPoint2 max;
 		max = pos;
 		max += size;
@@ -523,12 +523,12 @@ cSlider::cSlider() : cMenuItem(-1), m_pos(0.0f, 0.0f), m_width(0), m_value(0), m
 // FUNCTION: LEGORACERS2 0x41a760
 void cSlider::VTable0x0c()
 {
-	FUN_00419910();
+	RemoveArrowOverlays();
 	cTextString** text = &m_texts[2];
 	int i = 3;
 	do {
 		if (*text) {
-			(*text)->FUN_004b3920();
+			(*text)->Free();
 			*text = 0;
 		}
 		text--;
@@ -538,7 +538,7 @@ void cSlider::VTable0x0c()
 	i = 4;
 	do {
 		if (*sprite) {
-			(*sprite)->FUN_004b2e00();
+			(*sprite)->Free();
 			*sprite = 0;
 		}
 		sprite--;
@@ -596,26 +596,26 @@ void cSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_
 	desc.m_mode = 1;
 	int i;
 	for (i = 0; i < 4; i++) {
-		SliderSpriteRef(m_sprites, i) = g_overlayManager.FUN_004b33b0(&desc);
+		SliderSpriteRef(m_sprites, i) = g_overlayManager.GetOverlay(&desc);
 		// REAL BUG fixed (L1b): the index was 0xac; the original copies from table + 0xd60 = entry 0xab.
 		*(sSpriteTexEntry*) &SliderSprite(m_sprites, i)->m_desc.m_mat.m_texture = table->m_entries[0xab + i];
-		SliderSprite(m_sprites, i)->FUN_004b3070((i == 3) + 9);
-		SliderSprite(m_sprites, i)->FUN_004b2e20(1);
+		SliderSprite(m_sprites, i)->SetLayer((i == 3) + 9);
+		SliderSprite(m_sprites, i)->SetVisibility(1);
 	}
 
-	SliderSprite(m_sprites, 1)->FUN_004b2e40(&m_pos);
+	SliderSprite(m_sprites, 1)->SetPosition(&m_pos);
 	sVec2 pos = m_pos;
 	pos.m_x = pos.m_x - (m_width - c_sliderEndWidth) * 0.5f;
-	SliderSprite(m_sprites, 0)->FUN_004b2e40(&pos);
+	SliderSprite(m_sprites, 0)->SetPosition(&pos);
 	pos.m_x = (m_width - c_sliderEndWidth) + pos.m_x;
-	SliderSprite(m_sprites, 2)->FUN_004b2e40(&pos);
-	SliderSprite(m_sprites, 3)->FUN_004b2e40(&pos);
+	SliderSprite(m_sprites, 2)->SetPosition(&pos);
+	SliderSprite(m_sprites, 3)->SetPosition(&pos);
 	sVec2 size(m_width - (c_sliderEndWidth + c_sliderEndWidth), g_sliderThumbSize.m_y);
-	SliderSprite(m_sprites, 1)->FUN_004b2f30(&size);
+	SliderSprite(m_sprites, 1)->SetSize(&size);
 	size.m_x = c_sliderEndWidth;
-	SliderSprite(m_sprites, 0)->FUN_004b2f30(&size);
-	SliderSprite(m_sprites, 2)->FUN_004b2f30(&size);
-	SliderSprite(m_sprites, 3)->FUN_004b2f30(&g_sliderThumbSize);
+	SliderSprite(m_sprites, 0)->SetSize(&size);
+	SliderSprite(m_sprites, 2)->SetSize(&size);
+	SliderSprite(m_sprites, 3)->SetSize(&g_sliderThumbSize);
 	FUN_0041a7c0();
 
 	sMenuTextDesc textDesc;
@@ -629,22 +629,22 @@ void cSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_
 	textDesc.m_font = m_font;
 	textDesc.m_layer = 9;
 	for (i = 0; i < 3; i++) {
-		m_texts[i] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &textDesc, -1);
+		m_texts[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &textDesc, -1);
 	}
 	m_texts[0]->FUN_004b3b10(p_leftText, 0, 0);
-	m_texts[0]->FUN_004b3e50(c_sliderLabelScale);
+	m_texts[0]->SetScale(c_sliderLabelScale);
 	sVec2 textPos = m_pos;
 	textPos.m_y = textPos.m_y + (g_sliderThumbSize.m_y * 0.5f + c_sliderLabelOffset);
 	textPos.m_x = textPos.m_x - m_width * 0.5f;
-	m_texts[0]->FUN_004b3d40(&textPos, -1);
+	m_texts[0]->SetPosition(&textPos, -1);
 	m_texts[1]->FUN_004b3b10(p_rightText, 2, 0);
-	m_texts[1]->FUN_004b3e50(c_sliderLabelScale);
+	m_texts[1]->SetScale(c_sliderLabelScale);
 	textPos.m_x = textPos.m_x + m_width;
-	m_texts[1]->FUN_004b3d40(&textPos, -1);
-	FUN_0041ac50();
+	m_texts[1]->SetPosition(&textPos, -1);
+	SetMessageText();
 	sVec2 center = m_pos;
 	float half = m_width * 0.5f; // match-only (plausible): the original stores the copy before the half-width push
-	FUN_00419780(&center, half, -1, 1.0f);
+	SetUpArrowOverlays(&center, half, -1, 1.0f);
 	VTable0x00();
 }
 
@@ -654,7 +654,7 @@ void cSlider::FUN_0041a7c0()
 	sPoint2 pos;
 	pos = *(sPoint2*) &m_pos.m_x;
 	pos.m_x += (m_shown - 0.5f) * (m_width - g_sliderThumbSize.m_x);
-	m_sprites[3]->FUN_004b2e40((sVec2*) &pos);
+	m_sprites[3]->SetPosition((sVec2*) &pos);
 }
 
 // FUNCTION: LEGORACERS2 0x41a810
@@ -667,7 +667,7 @@ int cSlider::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		int any = 0;
 		int hits[4];
 		for (int i = 0; i < 4; i++) {
-			if (cursor->FUN_00424220(m_sprites[i])) {
+			if (cursor->IsCursorWithinOverlayBounds(m_sprites[i])) {
 				hits[i] = 1;
 				any = 1;
 			}
@@ -676,16 +676,16 @@ int cSlider::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 			}
 		}
 		if (any) {
-			cursor->FUN_00424160(1);
+			cursor->SetCursorActive(1);
 		}
 		if (m_dragging) {
-			cursor->FUN_00424160(1);
+			cursor->SetCursorActive(1);
 			float pos = FUN_0041ab60();
 			if (cursor->m_buttons & 1) {
 				value = pos;
 			}
 			else {
-				FUN_0041abf0(pos, &value);
+				FindNearestNotchValue(pos, &value);
 				m_dragging = 0;
 			}
 		}
@@ -696,12 +696,12 @@ int cSlider::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 				value = pos;
 			}
 			else {
-				FUN_0041abf0(pos, &value);
+				FindNearestNotchValue(pos, &value);
 			}
 		}
 	}
 	if (!m_dragging) {
-		int dir = FUN_00419940(p_input, 1);
+		int dir = UpdateArrows(p_input, 1);
 		if (dir) {
 			value = (float) dir * m_step + value;
 		}
@@ -717,7 +717,7 @@ int cSlider::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		if (!m_dragging) {
 			*p_changed = 3;
 		}
-		FUN_0041ac50();
+		SetMessageText();
 	}
 	if (m_shown != m_value) {
 		if (m_dragging) {
@@ -751,7 +751,7 @@ void cSlider::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 	int i = 3;
 	do {
 		if (*text) {
-			(*text)->FUN_004b3ee0(p_min, p_max);
+			(*text)->SetClipWindow(p_min, p_max);
 		}
 		text++;
 		i--;
@@ -760,7 +760,7 @@ void cSlider::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 	i = 4;
 	do {
 		if (*sprite) {
-			(*sprite)->FUN_004b3090(p_min, p_max);
+			(*sprite)->SetClipWindow(p_min, p_max);
 		}
 		sprite++;
 		i--;
@@ -778,12 +778,12 @@ void cSlider::VTable0x00()
 		sPoint2 max;
 		if (i < 3) {
 			if ((*item)->m_text[0] != 0) {
-				(*item)->FUN_004b3f30((sVec2*) &min, (sVec2*) &max);
+				(*item)->GetStringBounds((sVec2*) &min, (sVec2*) &max);
 				goto bounds;
 			}
 		}
 		else {
-			((cOverlay*) *item)->FUN_004b2fd0((sVec2*) &min, (sVec2*) &max);
+			((cOverlay*) *item)->GetOverlayBounds((sVec2*) &min, (sVec2*) &max);
 bounds:
 			if (min.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = min.m_x;
@@ -807,7 +807,7 @@ bounds:
 float cSlider::FUN_0041ab60()
 {
 	sPoint2 mouse;
-	g_unk0x554470->m_cursor->FUN_00424130((sVec2*) &mouse);
+	g_unk0x554470->m_cursor->GetCursorPosition((sVec2*) &mouse);
 	float width = m_width - g_sliderThumbSize.m_x;
 	float left = m_pos.m_x - 0.5f * width;
 	float right = left + width;
@@ -823,7 +823,7 @@ float cSlider::FUN_0041ab60()
 // 1.001f at 0x530258 is a linker-folded literal shared with objectlist.cpp (G92): written as a literal.
 
 // FUNCTION: LEGORACERS2 0x41abf0
-int cSlider::FUN_0041abf0(float p_value, float* p_out)
+int cSlider::FindNearestNotchValue(float p_value, float* p_out)
 {
 	float v = 0.0f;
 	int i = 0;
@@ -845,22 +845,22 @@ int cSlider::FUN_0041abf0(float p_value, float* p_out)
 
 
 // FUNCTION: LEGORACERS2 0x41ac50
-void cSlider::FUN_0041ac50()
+void cSlider::SetMessageText()
 {
 	if (m_labels) {
 		float unused;
-		int index = FUN_0041abf0(m_value, &unused);
+		int index = FindNearestNotchValue(m_value, &unused);
 		m_texts[2]->FUN_004b3b70(m_labels + index * 0x18, 1, 0);
-		m_texts[2]->FUN_004b3e50(c_sliderLabelScale);
+		m_texts[2]->SetScale(c_sliderLabelScale);
 		sPoint2 pos;
 		pos = *(sPoint2*) &m_pos.m_x;
 		pos.m_y += g_sliderThumbSize.m_y * 0.5f + c_sliderLabelOffset;
-		m_texts[2]->FUN_004b3d40((sVec2*) &pos, -1);
+		m_texts[2]->SetPosition((sVec2*) &pos, -1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x41acd0
-void cOnOff::FUN_0041acd0(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, int p_wrap)
+void cOnOff::Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, int p_wrap)
 {
 	FUN_00419740();
 	m_id = p_id;
@@ -879,8 +879,8 @@ void cOnOff::FUN_0041acd0(int p_id, const sVec2* p_pos, int p_state, int p_noCen
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
 	desc.m_layer = 9;
-	m_text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
-	m_text->FUN_004b3d40(p_pos, -1);
+	m_text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+	m_text->SetPosition(p_pos, -1);
 	m_text->FUN_004b3b10(label, 1, 0);
 	VTable0x00();
 
@@ -889,21 +889,21 @@ void cOnOff::FUN_0041acd0(int p_id, const sVec2* p_pos, int p_state, int p_noCen
 	pos = *(sPoint2*) p_pos;
 	if (!p_noCentre) {
 		pos.m_x = width * 0.5f + pos.m_x;
-		m_text->FUN_004b3d40((sVec2*) &pos, -1);
+		m_text->SetPosition((sVec2*) &pos, -1);
 	}
 	sPoint2 bracketPos;
 	bracketPos = pos;
-	bracketPos.m_y = m_text->FUN_004b3ec0() * 0.5f + bracketPos.m_y;
-	FUN_00419780((sVec2*) &bracketPos, width * 0.5f, -1, 1.0f);
+	bracketPos.m_y = m_text->GetStringHeight() * 0.5f + bracketPos.m_y;
+	SetUpArrowOverlays((sVec2*) &bracketPos, width * 0.5f, -1, 1.0f);
 	VTable0x00();
 }
 
 // FUNCTION: LEGORACERS2 0x41ae40
 void cOnOff::VTable0x0c()
 {
-	FUN_00419910();
+	RemoveArrowOverlays();
 	if (m_text) {
-		m_text->FUN_004b3920();
+		m_text->Free();
 		m_text = 0;
 	}
 	cMenuItem::VTable0x0c();
@@ -913,7 +913,7 @@ void cOnOff::VTable0x0c()
 int cOnOff::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 {
 	*p_changed = -1;
-	int dir = FUN_00419940(p_input, 1);
+	int dir = UpdateArrows(p_input, 1);
 	if (dir) {
 		unsigned int old = m_state;
 		if (m_wrap != 0) {
@@ -931,7 +931,7 @@ int cOnOff::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x41aee0
-void cOnOff::FUN_0041aee0(sVec2* p_min, sVec2* p_max)
+void cOnOff::FindMaxOnOffStringBounds(sVec2* p_min, sVec2* p_max)
 {
 	sPoint2 min;
 	sPoint2 max;
@@ -940,7 +940,7 @@ void cOnOff::FUN_0041aee0(sVec2* p_min, sVec2* p_max)
 	int i = 0;
 	do {
 		m_text->FUN_004b3b10(i == 0, 1, 0);
-		m_text->FUN_004b3f30((sVec2*) &min, (sVec2*) &max);
+		m_text->GetStringBounds((sVec2*) &min, (sVec2*) &max);
 		if (min.m_x < p_min->m_x) {
 			p_min->m_x = min.m_x;
 		}
@@ -963,7 +963,7 @@ void cOnOff::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 {
 	cMenuItem::VTable0x14(p_min, p_max);
 	if (m_text) {
-		m_text->FUN_004b3ee0(p_min, p_max);
+		m_text->SetClipWindow(p_min, p_max);
 	}
 }
 
@@ -973,7 +973,7 @@ void cOnOff::VTable0x00()
 	cMenuItem::VTable0x00();
 	sPoint2 min;
 	sPoint2 max;
-	FUN_0041aee0((sVec2*) &min, (sVec2*) &max);
+	FindMaxOnOffStringBounds((sVec2*) &min, (sVec2*) &max);
 	if (min.m_x < m_boundsMin.m_x) {
 		m_boundsMin.m_x = min.m_x;
 	}
@@ -1004,7 +1004,7 @@ cYesNo::~cYesNo()
 // Creates the two option chooser: five texts (the two option names, the label in the middle, the two
 // brackets' captions) laid out in a row, the selected one pulsing, and the brackets.
 // FUNCTION: LEGORACERS2 0x41b0d0
-void cYesNo::FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, int p_a, int p_b, int p_textA,
+void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_a, int p_b, int p_textA,
 	int p_textB, float p_width, int p_d, int p_wrap)
 {
 	FUN_00419740();
@@ -1025,22 +1025,22 @@ void cYesNo::FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, int p_a,
 	desc.m_layer = layer;
 	int i;
 	for (i = 0; i < 5; i++) {
-		m_texts[i] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
+		m_texts[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
 	}
 
 	// each bracket caption is shrunk to fit p_width (orig keeps the measured width on the FPU stack)
-	m_texts[3]->FUN_004b3e50(1.0f);
+	m_texts[3]->SetScale(1.0f);
 	m_texts[3]->FUN_004b3b10(p_textA, 8, 0);
 	float widthA = m_texts[3]->m_width;
 	if (widthA > p_width) {
-		m_texts[3]->FUN_004b3e50(p_width / widthA);
+		m_texts[3]->SetScale(p_width / widthA);
 		m_texts[3]->FUN_004b3b10(p_textA, 8, 0);
 	}
-	m_texts[4]->FUN_004b3e50(1.0f);
+	m_texts[4]->SetScale(1.0f);
 	m_texts[4]->FUN_004b3b10(p_textB, 8, 0);
 	float widthB = m_texts[4]->m_width;
 	if (widthB > p_width) {
-		m_texts[4]->FUN_004b3e50(p_width / widthB);
+		m_texts[4]->SetScale(p_width / widthB);
 		m_texts[4]->FUN_004b3b10(p_textB, 8, 0);
 	}
 	// orig: both arms push their own id into one shared call (tail-merged)
@@ -1066,16 +1066,16 @@ void cYesNo::FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, int p_a,
 		color = *(unsigned int*) &NiceBlueColour;
 	}
 	if (p_selected != 0) {
-		m_texts[0]->FUN_004b3df0(&color);
+		m_texts[0]->SetColour(&color);
 		unsigned int white = 0xffffffff;
-		m_texts[2]->FUN_004b3df0(&white);
+		m_texts[2]->SetColour(&white);
 		m_texts[0]->m_desc.m_flags = 0x40;
 		m_texts[2]->m_desc.m_flags = 0;
 	}
 	else {
 		unsigned int white = 0xffffffff;
-		m_texts[0]->FUN_004b3df0(&white);
-		m_texts[2]->FUN_004b3df0(&color);
+		m_texts[0]->SetColour(&white);
+		m_texts[2]->SetColour(&color);
 		m_texts[2]->m_desc.m_flags = 0x40;
 		m_texts[0]->m_desc.m_flags = 0;
 	}
@@ -1089,33 +1089,33 @@ void cYesNo::FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, int p_a,
 
 	sVec2 pos = *p_pos;
 	if (p_textA != -1) {
-		m_texts[3]->FUN_004b3d40(&pos, 9);
+		m_texts[3]->SetPosition(&pos, 9);
 		pos.m_y = pos.m_y + 0.05f;
 	}
 	if (p_textB != -1) {
-		m_texts[4]->FUN_004b3d40(&pos, 9);
+		m_texts[4]->SetPosition(&pos, 9);
 		pos.m_y = pos.m_y + 0.05f;
 	}
 	pos.m_x = pos.m_x - total * 0.5f;
 	for (i = 0; i < 3; i++) {
-		m_texts[i]->FUN_004b3d40(&pos, -1);
+		m_texts[i]->SetPosition(&pos, -1);
 		pos.m_x = pos.m_x + widths[i];
 	}
 
 	sVec2 min;
 	sVec2 max;
-	m_texts[0]->FUN_004b3f30(&min, &max);
+	m_texts[0]->GetStringBounds(&min, &max);
 	float left = min.m_x;
-	m_texts[2]->FUN_004b3f30(&min, &max);
+	m_texts[2]->GetStringBounds(&min, &max);
 	float right = max.m_x;
 	// orig: the height call is evaluated first (constructor arguments right to left), x stored first
-	sVec2 center((right + left) * 0.5f, m_texts[0]->FUN_004b3ec0() * 0.5f + min.m_y);
-	FUN_00419780(&center, center.m_x - left, layer, 1.0f);
+	sVec2 center((right + left) * 0.5f, m_texts[0]->GetStringHeight() * 0.5f + min.m_y);
+	SetUpArrowOverlays(&center, center.m_x - left, layer, 1.0f);
 
 	cMouseControl* cursor = g_unk0x554470->m_cursor;
 	if (cursor && cursor->m_enabled) {
-		cursor->FUN_00424130(&m_mouse);
-		FUN_0041b6f0(&m_hover, cursor);
+		cursor->GetCursorPosition(&m_mouse);
+		GetMouseActiveOption(&m_hover, cursor);
 	}
 	VTable0x00();
 }
@@ -1123,12 +1123,12 @@ void cYesNo::FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, int p_a,
 // FUNCTION: LEGORACERS2 0x41b510
 void cYesNo::VTable0x0c()
 {
-	FUN_00419910();
+	RemoveArrowOverlays();
 	cTextString** text = &m_texts[4];
 	int i = 5;
 	do {
 		if (*text) {
-			(*text)->FUN_004b3920();
+			(*text)->Free();
 			*text = 0;
 		}
 		text--;
@@ -1144,7 +1144,7 @@ int cYesNo::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	*p_changed = -1;
 	int old = m_selected;
 	int result = 0;
-	int dir = FUN_00419940(p_input, 1);
+	int dir = UpdateArrows(p_input, 1);
 	if (dir == -1) {
 		m_selected = 1;
 	}
@@ -1154,12 +1154,12 @@ int cYesNo::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 	cMouseControl* cursor = g_unk0x554470->m_cursor;
 	if (cursor && cursor->m_enabled) {
 		int* hover = &m_hover;
-		FUN_0041b6f0(hover, cursor);
+		GetMouseActiveOption(hover, cursor);
 		if (*hover != -1) {
-			cursor->FUN_00424160(1);
+			cursor->SetCursorActive(1);
 		}
 		sPoint2 mouse;
-		cursor->FUN_00424130((sVec2*) &mouse);
+		cursor->GetCursorPosition((sVec2*) &mouse);
 		if (AbsF(m_mouse.m_x - mouse.m_x) > 0.0001f || AbsF(m_mouse.m_y - mouse.m_y) > 0.0001f) {
 			if (*hover != -1) {
 				m_selected = *hover;
@@ -1184,10 +1184,10 @@ int cYesNo::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		else {
 			color = *(unsigned int*) &NiceBlueColour;
 		}
-		m_texts[index]->FUN_004b3df0(&color);
+		m_texts[index]->SetColour(&color);
 		old = -1;
 		cTextString** other = &m_texts[2 - index];
-		(*other)->FUN_004b3df0((unsigned int*) &old);
+		(*other)->SetColour((unsigned int*) &old);
 		m_texts[index]->m_desc.m_flags = 0x40;
 		(*other)->m_desc.m_flags = 0;
 		*p_changed = 3;
@@ -1196,14 +1196,14 @@ int cYesNo::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x41b6f0
-void cYesNo::FUN_0041b6f0(int* p_out, cMouseControl* p_cursor)
+void cYesNo::GetMouseActiveOption(int* p_out, cMouseControl* p_cursor)
 {
 	*p_out = -1;
-	if (p_cursor->FUN_004241a0(m_texts[0])) {
+	if (p_cursor->IsCursorWithinStringBounds(m_texts[0])) {
 		*p_out = 1;
 		return;
 	}
-	if (p_cursor->FUN_004241a0(m_texts[2])) {
+	if (p_cursor->IsCursorWithinStringBounds(m_texts[2])) {
 		*p_out = 0;
 	}
 }
@@ -1216,7 +1216,7 @@ void cYesNo::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 	int i = 5;
 	do {
 		if (*text) {
-			(*text)->FUN_004b3ee0(p_min, p_max);
+			(*text)->SetClipWindow(p_min, p_max);
 		}
 		text++;
 		i--;
@@ -1237,7 +1237,7 @@ void cYesNo::VTable0x00()
 			sPoint2 size;
 			size.m_x = t->m_width;
 			max.m_x += size.m_x;
-			size.m_y = t->FUN_004b3ec0();
+			size.m_y = t->GetStringHeight();
 			max.m_y += size.m_y;
 			if (min.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = min.m_x;
@@ -1273,7 +1273,7 @@ void cNumberSelect::FUN_0041b840()
 }
 
 // FUNCTION: LEGORACERS2 0x41b8a0
-void cNumberSelect::FUN_0041b8a0(int p_id, const sVec2* p_pos, int p_value, int p_min, int p_max, int p_wrap)
+void cNumberSelect::Begin(int p_id, const sVec2* p_pos, int p_value, int p_min, int p_max, int p_wrap)
 {
 	FUN_00419740();
 	m_id = p_id;
@@ -1292,9 +1292,9 @@ void cNumberSelect::FUN_0041b8a0(int p_id, const sVec2* p_pos, int p_value, int 
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
 	desc.m_layer = 9;
-	m_text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
+	m_text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
 	FUN_0041b840();
-	m_text->FUN_004b3d40(p_pos, -1);
+	m_text->SetPosition(p_pos, -1);
 	m_text->FUN_004b3b70(m_digits, 1, 0);
 	if (m_min < m_max) {
 		VTable0x00();
@@ -1302,7 +1302,7 @@ void cNumberSelect::FUN_0041b8a0(int p_id, const sVec2* p_pos, int p_value, int 
 		pos = m_boundsMin;
 		pos += m_boundsMax;
 		pos *= 0.5f;
-		FUN_00419780((sVec2*) &pos, pos.m_x - m_boundsMin.m_x, -1, 1.0f);
+		SetUpArrowOverlays((sVec2*) &pos, pos.m_x - m_boundsMin.m_x, -1, 1.0f);
 	}
 	VTable0x00();
 }
@@ -1310,9 +1310,9 @@ void cNumberSelect::FUN_0041b8a0(int p_id, const sVec2* p_pos, int p_value, int 
 // FUNCTION: LEGORACERS2 0x41ba00
 void cNumberSelect::VTable0x0c()
 {
-	FUN_00419910();
+	RemoveArrowOverlays();
 	if (m_text) {
-		m_text->FUN_004b3920();
+		m_text->Free();
 		m_text = 0;
 	}
 	cMenuItem::VTable0x0c();
@@ -1322,7 +1322,7 @@ void cNumberSelect::VTable0x0c()
 int cNumberSelect::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 {
 	*p_changed = -1;
-	int dir = FUN_00419940(p_input, 1);
+	int dir = UpdateArrows(p_input, 1);
 	if (dir) {
 		int min = m_min;
 		int old = m_value;
@@ -1357,7 +1357,7 @@ void cNumberSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 {
 	cMenuItem::VTable0x14(p_min, p_max);
 	if (m_text) {
-		m_text->FUN_004b3ee0(p_min, p_max);
+		m_text->SetClipWindow(p_min, p_max);
 	}
 }
 
@@ -1375,7 +1375,7 @@ void cNumberSelect::VTable0x00()
 	sPoint2 size;
 	size.m_x = t->m_width;
 	max.m_x += size.m_x;
-	size.m_y = t->FUN_004b3ec0();
+	size.m_y = t->GetStringHeight();
 	max.m_y += size.m_y;
 	if (min.m_x < m_boundsMin.m_x) {
 		m_boundsMin.m_x = min.m_x;
@@ -1407,7 +1407,7 @@ void cStringSelect::FUN_0041bbc0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x41bc20
-void cStringSelect::FUN_0041bc20(int p_id, const sVec2* p_pos, int* p_labels, int p_count, int p_selected,
+void cStringSelect::Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_count, int p_selected,
 	int* p_numbers, int p_noCentre, float p_scale, float p_width, int p_wrap)
 {
 	FUN_00419740();
@@ -1437,10 +1437,10 @@ void cStringSelect::FUN_0041bc20(int p_id, const sVec2* p_pos, int* p_labels, in
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
 	desc.m_layer = 9;
-	m_text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
-	m_text->FUN_004b3e50(m_scale);
+	m_text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+	m_text->SetScale(m_scale);
 	FUN_0041bbc0(m_selected);
-	m_text->FUN_004b3d40(p_pos, -1);
+	m_text->SetPosition(p_pos, -1);
 	VTable0x00();
 
 	float width = m_boundsMax.m_x - m_boundsMin.m_x;
@@ -1448,13 +1448,13 @@ void cStringSelect::FUN_0041bc20(int p_id, const sVec2* p_pos, int* p_labels, in
 	pos = *(sPoint2*) p_pos;
 	if (!p_noCentre) {
 		pos.m_x = width * 0.5f + pos.m_x;
-		m_text->FUN_004b3d40((sVec2*) &pos, -1);
+		m_text->SetPosition((sVec2*) &pos, -1);
 	}
 	if (m_count > 1) {
 		sPoint2 bracketPos;
 		bracketPos = pos;
-		bracketPos.m_y = m_text->FUN_004b3ec0() * 0.5f + bracketPos.m_y;
-		FUN_00419780((sVec2*) &bracketPos, width * 0.5f, -1, m_scale);
+		bracketPos.m_y = m_text->GetStringHeight() * 0.5f + bracketPos.m_y;
+		SetUpArrowOverlays((sVec2*) &bracketPos, width * 0.5f, -1, m_scale);
 	}
 	VTable0x00();
 }
@@ -1462,9 +1462,9 @@ void cStringSelect::FUN_0041bc20(int p_id, const sVec2* p_pos, int* p_labels, in
 // FUNCTION: LEGORACERS2 0x41be00
 void cStringSelect::VTable0x0c()
 {
-	FUN_00419910();
+	RemoveArrowOverlays();
 	if (m_text) {
-		m_text->FUN_004b3920();
+		m_text->Free();
 		m_text = 0;
 	}
 	cMenuItem::VTable0x0c();
@@ -1474,7 +1474,7 @@ void cStringSelect::VTable0x0c()
 int cStringSelect::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 {
 	*p_changed = -1;
-	int dir = FUN_00419940(p_input, 1);
+	int dir = UpdateArrows(p_input, 1);
 	if (dir) {
 		int old = m_selected;
 		int selected = dir + m_selected;
@@ -1506,7 +1506,7 @@ void cStringSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 {
 	cMenuItem::VTable0x14(p_min, p_max);
 	if (m_text) {
-		m_text->FUN_004b3ee0(p_min, p_max);
+		m_text->SetClipWindow(p_min, p_max);
 	}
 }
 
@@ -1518,7 +1518,7 @@ void cStringSelect::VTable0x00()
 		FUN_0041bbc0(i);
 		sPoint2 pos;
 		pos = *(sPoint2*) &m_text->m_desc.m_x;
-		float height = m_text->FUN_004b3ec0();
+		float height = m_text->GetStringHeight();
 		float width = m_text->m_width;
 		if (width < m_width) {
 			float extra = m_width - width;

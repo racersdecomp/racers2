@@ -66,7 +66,7 @@ public:
 	void FUN_004a2f10();
 	void FUN_0048d830();           // reset the result
 	int FUN_0048d880(sContact* p_out); // copy the result out, 0 if there is none
-	void FUN_0048d8d0(const sVec3* p_pos, const sVec3* p_dir, const sVec3* p_vel);
+	void SetSensorPosition(const sVec3* p_pos, const sVec3* p_dir, const sVec3* p_vel);
 
 	int m_unk0x180;    // 0x180 hit count
 	sVec3 m_unk0x184;  // 0x184 hit normal
@@ -141,12 +141,12 @@ public:
 	void VTable0x60();
 
 	float FUN_0048bee0();
-	void FUN_0048bb00();            // launch the disk
-	void FUN_0048ca50(float p_time); // advance the trail
+	void Launch();            // launch the disk
+	void UpdateTrail(float p_time); // advance the trail
 	void FUN_0048c910();
 	void FUN_0048c9f0();
-	void FUN_0048ca20();
-	void FUN_0048d310();
+	void FreeTrailParticles();
+	void LoadSounds();
 	void FUN_0048d3e0();
 
 	union {

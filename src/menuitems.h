@@ -108,9 +108,9 @@ public:
 	~cMenuItem();
 
 	void FUN_00419740();                                                                   // begin init
-	void FUN_00419780(const sVec2* p_pos, float p_width, int p_layer, float p_scale);     // create the brackets
-	void FUN_00419910();                                                                   // free the brackets
-	int FUN_00419940(sInputDeviceRecord* p_input, int p_axis);                             // -1 / 0 / 1 from input
+	void SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_layer, float p_scale);     // create the brackets
+	void RemoveArrowOverlays();                                                                   // free the brackets
+	int UpdateArrows(sInputDeviceRecord* p_input, int p_axis);                             // -1 / 0 / 1 from input
 
 	virtual void VTable0x00();                                              // 0x419a30: bounds
 	virtual void VTable0x04(cFont* p_font);                                 // 0x419720
@@ -142,8 +142,8 @@ class cDial : public cMenuItem {
 public:
 	cDial();
 
-	void FUN_00419cb0(int p_id, const sVec2* p_pos, float p_value, int p_flags, float p_step);
-	void FUN_0041a0c0();                                        // place the knob
+	void Begin(int p_id, const sVec2* p_pos, float p_value, int p_flags, float p_step);
+	void SetDotPosition();                                        // place the knob
 
 	virtual void VTable0x00();                                   // 0x41a170
 	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
@@ -173,8 +173,8 @@ public:
 		int p_leftText, int p_rightText, float p_width);
 	void FUN_0041a7c0();                      // place the thumb
 	float FUN_0041ab60();                     // mouse position on the track, 0 - 1
-	int FUN_0041abf0(float p_value, float* p_out); // nearest step
-	void FUN_0041ac50();                      // set the label
+	int FindNearestNotchValue(float p_value, float* p_out); // nearest step
+	void SetMessageText();                      // set the label
 
 	virtual void VTable0x00();                                   // 0x41aab0
 	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
@@ -202,8 +202,8 @@ public:
 class cOnOff : public cMenuItem {
 public:
 	cOnOff() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
-	void FUN_0041acd0(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, int p_wrap);
-	void FUN_0041aee0(sVec2* p_min, sVec2* p_max); // bounds over both states
+	void Begin(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, int p_wrap);
+	void FindMaxOnOffStringBounds(sVec2* p_min, sVec2* p_max); // bounds over both states
 
 	virtual void VTable0x00();                                   // 0x41b000
 	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
@@ -225,9 +225,9 @@ public:
 	cYesNo();
 	~cYesNo();
 
-	void FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, int p_a, int p_b, int p_textA,
+	void Begin(int p_id, const sVec2* p_pos, int p_selected, int p_a, int p_b, int p_textA,
 		int p_textB, float p_width, int p_d, int p_wrap);
-	void FUN_0041b6f0(int* p_out, cMouseControl* p_cursor); // which option the pointer is over
+	void GetMouseActiveOption(int* p_out, cMouseControl* p_cursor); // which option the pointer is over
 
 	virtual void VTable0x00();                                   // 0x41b780
 	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
@@ -250,7 +250,7 @@ class cNumberSelect : public cMenuItem {
 public:
 	cNumberSelect() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
 	void FUN_0041b840();                                  // format m_value into m_digits
-	void FUN_0041b8a0(int p_id, const sVec2* p_pos, int p_value, int p_min, int p_max, int p_wrap);
+	void Begin(int p_id, const sVec2* p_pos, int p_value, int p_min, int p_max, int p_wrap);
 
 	virtual void VTable0x00();                                   // 0x41bae0
 	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
@@ -275,7 +275,7 @@ public:
 	cStringSelect() : cMenuItem(-1), m_count(0), m_selected(0), m_text(0) {} // inline in the front-end (0x41c890)
 	~cStringSelect() {}
 	void FUN_0041bbc0(int p_index);                      // show an entry
-	void FUN_0041bc20(int p_id, const sVec2* p_pos, int* p_labels, int p_count, int p_selected,
+	void Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_count, int p_selected,
 		int* p_numbers, int p_noCentre, float p_scale, float p_width, int p_wrap);
 
 	virtual void VTable0x00();                                   // 0x41bef0

@@ -126,8 +126,8 @@ void cSandyBonusGame::VTable0x60()
 {
 	cBonusGameManager::VTable0x60();
 
-	m_unk0x84 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\people full.tga", 0, -1, 1, 1);
-	m_unk0x80 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\people grey.tga", 0, -1, 1, 1);
+	m_unk0x84 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people full.tga", 0, -1, 1, 1);
+	m_unk0x80 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\people grey.tga", 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x498770
@@ -155,27 +155,27 @@ int cSandyBonusGame::VTable0x7c(float p_time)
 	if (m_unk0x64 < 0.0f) {
 		m_unk0x64 = 0;
 		m_unk0x5c = 0;
-		FUN_00497820(0x8b);
+		PrepareEndState(0x8b);
 	}
 
 	if (m_unk0x74 == m_unk0x58) {
 		m_unk0x5c = 1;
-		FUN_00497820(0x23);
+		PrepareEndState(0x23);
 	}
 
 	switch (m_unk0x200) {
 	case 0:
-		FUN_004988d0(p_time);
+		StateDrivingSolo(p_time);
 		return 1;
 	case 1:
-		FUN_00498a70(p_time);
+		StateDrivingWithPassenger(p_time);
 		return 1;
 	case 2:
-		FUN_00498b60(p_time);
+		StatePickingUp(p_time);
 		m_unk0x64 = p_time + m_unk0x64;
 		return 1;
 	case 3:
-		FUN_00498c80(p_time);
+		StateDroppingOff(p_time);
 		m_unk0x64 = p_time + m_unk0x64;
 	}
 
@@ -183,7 +183,7 @@ int cSandyBonusGame::VTable0x7c(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4988d0
-void cSandyBonusGame::FUN_004988d0(float p_time)
+void cSandyBonusGame::StateDrivingSolo(float p_time)
 {
 	int i;
 
@@ -192,7 +192,7 @@ void cSandyBonusGame::FUN_004988d0(float p_time)
 		m_unk0x1a8 = p_time;
 
 		if (p_time < 0.0f) {
-			FUN_00499140();
+			MakeThePassengerStandUpAgain();
 			m_unk0x1b8[m_unk0x1f8] = 1;
 			return;
 		}
@@ -220,7 +220,7 @@ void cSandyBonusGame::FUN_004988d0(float p_time)
 			}
 		}
 
-		if (m_unk0x204 != -1 && (m_unk0xe0->FUN_0044a4f0(1)[1] & 0x20)) {
+		if (m_unk0x204 != -1 && (m_unk0xe0->GetControlData(1)[1] & 0x20)) {
 			char name[16];
 
 			m_unk0x1f8 = m_unk0x204;
@@ -236,9 +236,9 @@ void cSandyBonusGame::FUN_004988d0(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x498a70
-void cSandyBonusGame::FUN_00498a70(float p_time)
+void cSandyBonusGame::StateDrivingWithPassenger(float p_time)
 {
-	FUN_00498fe0();
+	PutThePassengerInTheTaxi();
 
 	sVec3 t = *m_unk0x15c[m_unk0x1f8]->GetPos();
 	sVec3* b = m_unk0xe0->VTable0x54();
@@ -252,7 +252,7 @@ void cSandyBonusGame::FUN_00498a70(float p_time)
 
 		m_unk0x200 = 3;
 		m_unk0x1b8[m_unk0x1f8] = 3;
-		m_unk0xe0->FUN_0044a550(1);
+		m_unk0xe0->SetIgnoreControllerInputs(1);
 		m_unk0xe0->VTable0x74(1);
 		sprintf(name, "dropoff%i", m_unk0x1f8);
 		m_unk0x1b0 = (cBonusSound*) FUN_0047f990(name);
@@ -262,18 +262,18 @@ void cSandyBonusGame::FUN_00498a70(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x498b60
-void cSandyBonusGame::FUN_00498b60(float p_time)
+void cSandyBonusGame::StatePickingUp(float p_time)
 {
 	switch (m_unk0x1b4) {
 	case 1:
-		if (!m_unk0x1ac->FUN_004801c0()) {
-			m_unk0xe0->FUN_004496a0(0);
+		if (!m_unk0x1ac->IsRunning()) {
+			m_unk0xe0->FreezePlayer(0);
 			m_unk0x200 = 1;
-			g_unk0x5544a0->m_unk0x58->FUN_00478dd0(2, 0);
+			g_unk0x5544a0->m_unk0x58->ScreenFade(2, 0);
 			return;
 		}
 
-		FUN_00498fe0();
+		PutThePassengerInTheTaxi();
 		return;
 	case 0:
 		p_time = p_time + m_unk0x1a4;
@@ -281,36 +281,36 @@ void cSandyBonusGame::FUN_00498b60(float p_time)
 
 		if (p_time > k_unk0x534750) {
 			if (m_unk0x1ac) {
-				m_unk0x1ac->FUN_0047fa00((cCutsceneTarget*) m_unk0xe0, 1);
-				g_unk0x5544a0->m_unk0x58->FUN_00478dd0(1, 0);
+				m_unk0x1ac->Activate((cCutsceneTarget*) m_unk0xe0, 1);
+				g_unk0x5544a0->m_unk0x58->ScreenFade(1, 0);
 				g_unk0x554490->FUN_0045ffb0(g_unk0x534760[m_unk0x1f8], m_unk0x1f8 + 0x121, g_unk0x534758, 0);
-				FUN_00499100();
-				m_unk0xe0->FUN_004496a0(1);
+				MakeThePassengerSitDown();
+				m_unk0xe0->FreezePlayer(1);
 				m_unk0x1b4 = 1;
 				return;
 			}
 
 			m_unk0x1a0 = 0;
-			m_unk0xe0->FUN_004496a0(0);
-			FUN_00499100();
+			m_unk0xe0->FreezePlayer(0);
+			MakeThePassengerSitDown();
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x498c80
-void cSandyBonusGame::FUN_00498c80(float p_time)
+void cSandyBonusGame::StateDroppingOff(float p_time)
 {
 	switch (m_unk0x1b4) {
 	case 1:
-		if (!m_unk0x1b0->FUN_004801c0()) {
-			m_unk0xe0->FUN_004496a0(0);
+		if (!m_unk0x1b0->IsRunning()) {
+			m_unk0xe0->FreezePlayer(0);
 			m_unk0x200 = 0;
 			FUN_00499280();
-			g_unk0x5544a0->m_unk0x58->FUN_00478dd0(2, 0);
+			g_unk0x5544a0->m_unk0x58->ScreenFade(2, 0);
 			return;
 		}
 
-		FUN_004991c0();
+		PutThePassengerByTheStopSign();
 		return;
 	case 0:
 		p_time = p_time + m_unk0x1a4;
@@ -318,23 +318,23 @@ void cSandyBonusGame::FUN_00498c80(float p_time)
 
 		if (p_time > k_unk0x534750) {
 			if (m_unk0x1b0) {
-				m_unk0x1b0->FUN_0047fa00((cCutsceneTarget*) m_unk0xe0, 1);
-				g_unk0x5544a0->m_unk0x58->FUN_00478dd0(1, 0);
+				m_unk0x1b0->Activate((cCutsceneTarget*) m_unk0xe0, 1);
+				g_unk0x5544a0->m_unk0x58->ScreenFade(1, 0);
 				g_unk0x554490->FUN_0045ffb0(g_unk0x534760[m_unk0x1f8], 0x128, g_unk0x53475c, 0);
-				FUN_00499140();
-				FUN_004991c0();
-				m_unk0xe0->FUN_004496a0(1);
+				MakeThePassengerStandUpAgain();
+				PutThePassengerByTheStopSign();
+				m_unk0xe0->FreezePlayer(1);
 				m_unk0x1b4 = 1;
 				return;
 			}
 
-			m_unk0xe0->FUN_004496a0(0);
+			m_unk0xe0->FreezePlayer(0);
 			m_unk0x200 = 0;
 			FUN_00499280();
 			return;
 		}
 
-		FUN_00498fe0();
+		PutThePassengerInTheTaxi();
 	}
 }
 
@@ -378,35 +378,35 @@ void cSandyBonusGame::VTable0x84()
 
 			if (m_unk0x1b8[i] == 0 || m_unk0x1b8[i] == 1) {
 				FUN_004981d0(pos, m_people[i]->GetPos());
-				marker->FUN_004b2e40(pos);
-				marker->FUN_004b2e20(1);
+				marker->SetPosition(pos);
+				marker->SetVisibility(1);
 			}
 			else {
-				marker->FUN_004b2e20(0);
+				marker->SetVisibility(0);
 			}
 		}
 	}
 
 	FUN_004981d0(pos, m_unk0xe0->VTable0x54());
 	m.FUN_004a4d30(m_unk0xe0->VTable0x58());
-	m_unk0x110->FUN_004b3060((float) (atan2(m.m_m[0][2], -m.m_m[2][2]) - k_pi * 0.5f));
-	m_unk0x110->FUN_004b2e40(pos);
-	m_unk0x110->FUN_004b2e20(1);
+	m_unk0x110->SetAngle((float) (atan2(m.m_m[0][2], -m.m_m[2][2]) - k_pi * 0.5f));
+	m_unk0x110->SetPosition(pos);
+	m_unk0x110->SetVisibility(1);
 
 	if (m_unk0x1f8 != -1 && m_unk0x200 == 1) {
 		FUN_004981d0(pos, m_unk0x15c[m_unk0x1f8]->GetPos());
-		m_unk0x114->FUN_004b2e40(pos);
-		m_unk0x114->FUN_004b2e20(m_unk0x94);
+		m_unk0x114->SetPosition(pos);
+		m_unk0x114->SetVisibility(m_unk0x94);
 	}
 	else {
-		m_unk0x114->FUN_004b2e20(0);
+		m_unk0x114->SetVisibility(0);
 	}
 
-	m_unk0x108->FUN_004b2e20(1);
+	m_unk0x108->SetVisibility(1);
 }
 
 // FUNCTION: LEGORACERS2 0x498fe0
-void cSandyBonusGame::FUN_00498fe0()
+void cSandyBonusGame::PutThePassengerInTheTaxi()
 {
 	cBonusPerson* person = m_people[m_unk0x1f8];
 	sQuat* rot = m_unk0xe0->m_unk0x1f8->GetRot();
@@ -426,24 +426,24 @@ void cSandyBonusGame::FUN_00498fe0()
 	v.m_z = v.m_z + pos->m_z;
 	person->SetPos(&v);
 	person->SetRot(rot);
-	person->FUN_00452a40(rot);
+	person->SetForwardDirFromQuat(rot);
 	person->m_unk0x2e8 = 0;
 	cMobileBody* body = (cMobileBody*) ((char*) person + 0x58);
 	FUN_004b9830((cCollisionObject*) body->m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x499100
-void cSandyBonusGame::FUN_00499100()
+void cSandyBonusGame::MakeThePassengerSitDown()
 {
 	cBonusLoops* loops = m_people[m_unk0x1f8]->m_unk0x1e4;
 
-	loops->FUN_004c55f0("DRIVE_CENTRE", 0);
-	loops->FUN_004c55f0("DRIVE_CENTRE", 1);
-	loops->FUN_004c55f0("DRIVE_CENTRE", 2);
+	loops->InitAnimIntoSlot("DRIVE_CENTRE", 0);
+	loops->InitAnimIntoSlot("DRIVE_CENTRE", 1);
+	loops->InitAnimIntoSlot("DRIVE_CENTRE", 2);
 }
 
 // FUNCTION: LEGORACERS2 0x499140
-void cSandyBonusGame::FUN_00499140()
+void cSandyBonusGame::MakeThePassengerStandUpAgain()
 {
 	cBonusPerson* person = m_people[m_unk0x1f8];
 
@@ -462,13 +462,13 @@ void cSandyBonusGame::FUN_00499140()
 
 	cBonusLoops* loops = person->m_unk0x1e4;
 
-	loops->FUN_004c55f0("IDLE_LOOP", 0);
-	loops->FUN_004c55f0("IDLE_LOOP", 1);
-	loops->FUN_004c55f0("IDLE_LOOP", 2);
+	loops->InitAnimIntoSlot("IDLE_LOOP", 0);
+	loops->InitAnimIntoSlot("IDLE_LOOP", 1);
+	loops->InitAnimIntoSlot("IDLE_LOOP", 2);
 }
 
 // FUNCTION: LEGORACERS2 0x4991c0
-void cSandyBonusGame::FUN_004991c0()
+void cSandyBonusGame::PutThePassengerByTheStopSign()
 {
 	cBonusPerson* target = m_unk0x15c[m_unk0x1f8];
 	sVec3 v;
@@ -489,7 +489,7 @@ void cSandyBonusGame::FUN_004991c0()
 
 	person->SetPos(&v);
 	person->SetRot(target->GetRot());
-	person->FUN_00452a40(target->GetRot());
+	person->SetForwardDirFromQuat(target->GetRot());
 }
 
 // FUNCTION: LEGORACERS2 0x499280
@@ -507,7 +507,7 @@ void cSandyBonusGame::FUN_00499280()
 }
 
 // FUNCTION: LEGORACERS2 0x4992e0
-void cSandyBonusGame::FUN_004992e0()
+void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 {
 	cBonusPerson* person = m_people[m_unk0x1f8];
 	cBonusLoops* loops = person->m_unk0x1e4;
@@ -540,14 +540,14 @@ void cSandyBonusGame::FUN_004992e0()
 	t.m_x = fx + fx;
 	t.m_y = t.m_y + t.m_y;
 	t.m_z = t.m_z + t.m_z;
-	person->FUN_004c24b0(&v);
+	person->SetExternalForce(&v);
 
 	sVec3 w = *body->GetPos();
 
 	w += t;
 	body->SetPos(&w);
-	loops->FUN_004c55f0("INAIR_LOOP", 0);
-	loops->FUN_004c55f0("INAIR_LOOP", 1);
+	loops->InitAnimIntoSlot("INAIR_LOOP", 0);
+	loops->InitAnimIntoSlot("INAIR_LOOP", 1);
 }
 
 // FUNCTION: LEGORACERS2 0x499410
@@ -555,7 +555,7 @@ void cSandyBonusGame::VTable0x6c()
 {
 	if (m_unk0x200 == 1) {
 		m_unk0xe8->VTable0x34();
-		FUN_004992e0();
+		PingThePassengerOutOfTheTaxi();
 		m_unk0x1a8 = 3.0f;
 		m_unk0x200 = 0;
 		m_unk0x78 = 0;

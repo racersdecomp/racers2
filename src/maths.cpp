@@ -33,7 +33,7 @@ float sVec3::FUN_004a4c80()
 }
 
 // FUNCTION: LEGORACERS2 0x4a4ce0
-void sVec3::FUN_004a4ce0(const sVec3& p_a, const sVec3& p_b, float p_t)
+void sVec3::LinearInterpolation(const sVec3& p_a, const sVec3& p_b, float p_t)
 {
 	m_x = p_t * p_a.m_x;
 	m_y = p_t * p_a.m_y;
@@ -83,7 +83,7 @@ sVec3& sVec3::FUN_004a4e00(const sMatrix33& p_m)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4e50
-sVec3& sVec3::FUN_004a4e50(const sMatrix33& p_m)
+sVec3& sVec3::TransposedMatMul(const sMatrix33& p_m)
 {
 	float x = (p_m.m_m[0][0] * m_x) + (p_m.m_m[1][0] * m_y) + (p_m.m_m[2][0] * m_z);
 	float y = (p_m.m_m[0][1] * m_x) + (p_m.m_m[1][1] * m_y) + (p_m.m_m[2][1] * m_z);
@@ -95,7 +95,7 @@ sVec3& sVec3::FUN_004a4e50(const sMatrix33& p_m)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4ea0
-sMatrix33& sMatrix33::FUN_004a4ea0(const sMatrix33& p_a, const sMatrix33& p_b)
+sMatrix33& sMatrix33::GetMatMul(const sMatrix33& p_a, const sMatrix33& p_b)
 {
 	for (int i = 0; i < 3; i++) {
 		float a0 = p_a.m_m[i][0];
@@ -129,7 +129,7 @@ sMatrix33& sMatrix33::FUN_004a4f00(const sMatrix33& p_a, const sMatrix33& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4f60
-sMatrix33& sMatrix33::FUN_004a4f60(const sVec3& p_angles)
+sMatrix33& sMatrix33::RotAnglesToMatrix(const sVec3& p_angles)
 {
 	float sx = sin(p_angles.m_x);
 	float cx = cos(p_angles.m_x);
@@ -153,7 +153,7 @@ sMatrix33& sMatrix33::FUN_004a4f60(const sVec3& p_angles)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5040
-sMatrix33& sMatrix33::FUN_004a5040(const sMatrix33& p_m)
+sMatrix33& sMatrix33::Transpose(const sMatrix33& p_m)
 {
 	for (int i = 0; i < 3; i++) {
 		for (int j = 0; j < 3; j++) {
@@ -194,7 +194,7 @@ sMatrix33& sMatrix33::FUN_004a5110(const sMatrix33& p_m)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5150
-sMatrix33& sMatrix33::FUN_004a5150(const sMatrix33& p_m)
+sMatrix33& sMatrix33::Invert(const sMatrix33& p_m)
 {
 	float det = p_m.FUN_004a5250();
 	float inv = 0.0f;
@@ -225,10 +225,10 @@ float sMatrix33::FUN_004a5250() const
 }
 
 // FUNCTION: LEGORACERS2 0x4a5290
-void sMatrix33::FUN_004a5290(const sVec3& p_a, const sVec3& p_b)
+void sMatrix33::CreateReorientationMatrix(const sVec3& p_a, const sVec3& p_b)
 {
 	sQuat q;
-	q.FUN_004a5b90(p_a, p_b);
+	q.CreateReorientationQuat(p_a, p_b);
 	FUN_004a4d30(&q);
 }
 
@@ -246,7 +246,7 @@ sMatrix33& sMatrix33::FUN_004a52c0(const sVec3& p_v, const sMatrix33& p_m)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5310
-float sQuat::FUN_004a5310()
+float sQuat::Normalise()
 {
 	float len = sqrt(((m_x * m_x) + (m_y * m_y) + (m_z * m_z)) + (m_w * m_w));
 	if (len == 0.0f) {
@@ -291,7 +291,7 @@ sQuat& sQuat::FUN_004a5440(const sPackedQuat& p_packed)
 		}
 	}
 	m_w = w;
-	FUN_004a5310();
+	Normalise();
 	return *this;
 }
 
@@ -365,7 +365,7 @@ sQuat& sQuat::FUN_004a55f0(const sMatrix33& p_m)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5780
-void sQuat::FUN_004a5780(const sQuat& p_a, const sQuat& p_b, float p_t)
+void sQuat::LinearInterpolatation(const sQuat& p_a, const sQuat& p_b, float p_t)
 {
 	sQuat b = p_b;
 	if (((b.m_x * p_a.m_x) + (b.m_y * p_a.m_y) + (b.m_z * p_a.m_z)) + (b.m_w * p_a.m_w) < 0.0f) {
@@ -375,13 +375,13 @@ void sQuat::FUN_004a5780(const sQuat& p_a, const sQuat& p_b, float p_t)
 		b.m_w *= -1.0f;
 	}
 
-	FUN_004a4ce0(p_a, b, p_t);
+	LinearInterpolation(p_a, b, p_t);
 	m_w = p_t * p_a.m_w + (1.0f - p_t) * b.m_w;
-	FUN_004a5310();
+	Normalise();
 }
 
 // FUNCTION: LEGORACERS2 0x4a5850
-void sQuat::FUN_004a5850(const sVec3& p_from, const sVec3& p_to, const sVec3& p_up, int p_flag)
+void sQuat::CreateLineOfSightOri(const sVec3& p_from, const sVec3& p_to, const sVec3& p_up, int p_flag)
 {
 	sVec3 dir = p_from;
 	dir -= p_to;
@@ -394,11 +394,11 @@ void sQuat::FUN_004a5850(const sVec3& p_from, const sVec3& p_to, const sVec3& p_
 	len = 1.0f / len;
 	sVec3 up = p_up;
 	dir *= len;
-	FUN_004a5910(dir, up, p_flag);
+	CreateDirectionOri(dir, up, p_flag);
 }
 
 // FUNCTION: LEGORACERS2 0x4a5910
-void sQuat::FUN_004a5910(const sVec3& p_dir, sVec3& p_up, int p_flag)
+void sQuat::CreateDirectionOri(const sVec3& p_dir, sVec3& p_up, int p_flag)
 {
 	sVec3 side;
 	float len;
@@ -451,7 +451,7 @@ void sQuat::FUN_004a5910(const sVec3& p_dir, sVec3& p_up, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5b90
-void sQuat::FUN_004a5b90(const sVec3& p_a, const sVec3& p_b)
+void sQuat::CreateReorientationQuat(const sVec3& p_a, const sVec3& p_b)
 {
 	sVec3 axis;
 	float d = (p_a.m_x * p_b.m_x) + (p_a.m_y * p_b.m_y) + (p_a.m_z * p_b.m_z);
@@ -484,7 +484,7 @@ void sQuat::FUN_004a5b90(const sVec3& p_a, const sVec3& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5d20
-void FUN_004a5d20(sVec3* p_v, const sVec3* p_axis, float p_angle, int p_normalise)
+void RotVectorAroundAnAxis(sVec3* p_v, const sVec3* p_axis, float p_angle, int p_normalise)
 {
 	sVec3 axis = *p_axis;
 	if (p_normalise) {
@@ -529,7 +529,7 @@ int FUN_004a5df0(int p_n)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5e10
-void FUN_004a5e10(float* p_table, int p_count)
+void InitSineTable(float* p_table, int p_count)
 {
 	float inv = 1.0f / p_count;
 	for (int i = 0; i < p_count; i++) {

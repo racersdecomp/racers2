@@ -48,7 +48,7 @@ int g_unk0x549bb0 = 100; // body id counter (100 - 499)
 int g_unk0x549bb4 = 1; // body serial number
 
 // GLOBAL: LEGORACERS2 0x579140
-unsigned int g_unk0x579140 = FUN_0049a760()->GetFrameRate();
+unsigned int g_unk0x579140 = GetApp()->GetFrameRate();
 // GLOBAL: LEGORACERS2 0x5790d0
 float g_unk0x5790d0 = 1.0f / (float) (int) g_unk0x579140; // frame time
 // GLOBAL: LEGORACERS2 0x579114
@@ -88,13 +88,13 @@ cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc) : cUnk0x54(
 	m_unk0x114 = *(sVec3*) &p_desc->m_unk0x2c;
 	m_unk0x114 *= m_unk0x124;
 	m_unk0x78 = p_desc;
-	FUN_004a61d0(p_owner);
+	InitMobilePhysics(p_owner);
 }
 
 // FUNCTION: LEGORACERS2 0x4a6190
 void FUN_004a6190()
 {
-	if (!FUN_0049a760()->VTable0x14()) {
+	if (!GetApp()->VTable0x14()) {
 		g_unk0x549bb0 = 100;
 	}
 }
@@ -127,7 +127,7 @@ struct sMbQuat : public sQuat {
 };
 
 // FUNCTION: LEGORACERS2 0x4a61d0
-void cMobileBody::FUN_004a61d0(cObject* p_owner)
+void cMobileBody::InitMobilePhysics(cObject* p_owner)
 {
 	sMbVec3 zero(0.0f, 0.0f, 0.0f);
 	m_unk0x0c &= ~2;
@@ -137,8 +137,8 @@ void cMobileBody::FUN_004a61d0(cObject* p_owner)
 	m_unk0xcc = zero;
 	m_unk0xfc = zero;
 	m_unk0x108 = zero;
-	FUN_004a6480();
-	FUN_004a64c0();
+	StoreCurrentInvI();
+	UpdateVelAndw();
 	m_unk0x7c = sMbVec3(0.0f, 0.0f, 0.0f);
 	m_unk0x88 = sMbQuat(sMbVec3(0.0f, 0.0f, 0.0f), 1.0f);
 	m_unk0x9c = g_unk0x549bb0;
@@ -157,7 +157,7 @@ void cMobileBody::FUN_004a61d0(cObject* p_owner)
 		m_rot = m_unk0x78->m_placement.m_rot;
 		m_matrix.FUN_004a4d30(&m_rot);
 		m_unk0xa0 = 0;
-		FUN_004a6480();
+		StoreCurrentInvI();
 	}
 }
 
@@ -181,7 +181,7 @@ void cUnk0x54::SetRot(const sQuat* p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6440
-sSurface* cUnk0x54::FUN_004a6440()
+sSurface* cUnk0x54::GetSurfaceProps()
 {
 	cSurfaceManagerBase* manager = g_surfaceManager;
 	return manager->GetSurface(*(int*) &m_unk0x58);
@@ -190,19 +190,19 @@ sSurface* cUnk0x54::FUN_004a6440()
 // FUNCTION: LEGORACERS2 0x4a6460
 void cUnk0x54::VTable0x0c(sSurface* p_out, int p_a, int p_b)
 {
-	*p_out = *FUN_004a6440();
+	*p_out = *GetSurfaceProps();
 }
 
 // FUNCTION: LEGORACERS2 0x4a6480
-void cMobileBody::FUN_004a6480()
+void cMobileBody::StoreCurrentInvI()
 {
 	sMatrix33 tmp;
 	tmp.FUN_004a52c0(m_unk0x114, m_matrix);
-	m_unk0xd8.FUN_004a4ea0(m_matrix, tmp);
+	m_unk0xd8.GetMatMul(m_matrix, tmp);
 }
 
 // FUNCTION: LEGORACERS2 0x4a64c0
-void cMobileBody::FUN_004a64c0()
+void cMobileBody::UpdateVelAndw()
 {
 	float invMass = m_unk0x124;
 	sVec3& ang = m_unk0xb4;
@@ -250,7 +250,7 @@ static inline void FUN_inline_MbScaled(sVec3& p_d, const sVec3& p_v, float p_s)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6620
-int cMobileBody::FUN_004a6620()
+int cMobileBody::StandardPreparePhysics()
 {
 	if (m_unk0xa4) {
 		return ((int (__fastcall*)(cMobileBody*)) FUN_00473140)(this); // match-only: thiscall-like call of the folded `return 0` body (this stays in ecx)
@@ -303,7 +303,7 @@ struct sMbStepQuat : public sQuat {
 };
 
 // FUNCTION: LEGORACERS2 0x4a67b0
-int cMobileBody::FUN_004a67b0()
+int cMobileBody::StandardUpdatePhysics()
 {
 	if (m_unk0xa4) {
 		return ((int (__fastcall*)(cMobileBody*)) FUN_00473140)(this); // match-only: thiscall-like call of the folded `return 0` body (this stays in ecx)
@@ -339,10 +339,10 @@ int cMobileBody::FUN_004a67b0()
 
 	m_rot.FUN_inline_Add(torqueQuat);
 	m_rot.FUN_inline_Add(spinQuat);
-	m_rot.FUN_004a5310();
+	m_rot.Normalise();
 	m_matrix.FUN_004a4d30(&m_rot);
-	FUN_004a6480();
-	FUN_004a64c0();
+	StoreCurrentInvI();
+	UpdateVelAndw();
 	return 1;
 }
 
@@ -350,7 +350,7 @@ int cMobileBody::FUN_004a67b0()
 // body that the object code and the constraint code use).
 
 // FUNCTION: LEGORACERS2 0x4a6a60
-void cUnk0x54::FUN_004a6a60()
+void cUnk0x54::TryToSleep()
 {
 	cMobileBody* self = (cMobileBody*) this;
 	if (self->Body0x08()) {
@@ -388,7 +388,7 @@ void cUnk0x54::FUN_004a6bb0(cUnk0x54* p_other, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6c30
-void cUnk0x54::FUN_004a6c30(int p_flag)
+void cUnk0x54::UnlinkFromParentPhysics(int p_flag)
 {
 	cMobileBody* self = (cMobileBody*) this;
 	if (p_flag == 0) {
@@ -401,14 +401,14 @@ void cUnk0x54::FUN_004a6c30(int p_flag)
 		self->m_unk0x9c = self->m_unk0x98;
 
 		sVec3 velocity;
-		self->FUN_004a6f00(&self->m_unk0x7c, &velocity);
+		self->GetOffsetFromParentVelWS(&self->m_unk0x7c, &velocity);
 		float scale = self->m_unk0x120;
 		sVec3* a8 = &self->m_unk0xa8; // match-only: store scheduling of the scaled velocity
 		a8->m_x = velocity.m_x * scale;
 		a8->m_y = velocity.m_y * scale;
 		a8->m_z = velocity.m_z * scale;
 		self->m_unk0xb4 = sMbVec3(0.0f, 0.0f, 0.0f);
-		self->FUN_004a6480();
+		self->StoreCurrentInvI();
 
 		cMobileBody* source = (cMobileBody*) self->VTable0x28();
 		if (!source->VTable0x00(0)) {
@@ -418,10 +418,10 @@ void cUnk0x54::FUN_004a6c30(int p_flag)
 			self->m_unk0xcc = source->m_unk0xcc;
 		}
 		sMatrix33 inverse;
-		inverse.FUN_004a5150(self->m_unk0xd8);
+		inverse.Invert(self->m_unk0xd8);
 		self->m_unk0xb4 = self->m_unk0xcc;
 		self->m_unk0xb4.FUN_004a4e00(inverse);
-		self->FUN_004a64c0();
+		self->UpdateVelAndw();
 	}
 
 	self->m_unk0xa4 = 0;
@@ -451,7 +451,7 @@ void cUnk0x54::FUN_004a6ec0(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6f00
-void cMobileBody::FUN_004a6f00(const sVec3* p_rel, sVec3* p_out)
+void cMobileBody::GetOffsetFromParentVelWS(const sVec3* p_rel, sVec3* p_out)
 {
 	sVec3 r;
 	if (!m_unk0xa4->VTable0x00(0)) {
@@ -500,7 +500,7 @@ void cMobileBody::FUN_004a70c0(const sVec3* p_pos)
 	*pos -= *m_unk0xa4->GetPos();
 	sMatrix33 parentMatrix;
 	parentMatrix.FUN_004a4d30(m_unk0xa4->GetRot());
-	pos->FUN_004a4e50(parentMatrix);
+	pos->TransposedMatMul(parentMatrix);
 }
 
 // Conjugate of p_in written to p_out, returning p_out. 0x4a7130 passes the same quaternion as both: the two

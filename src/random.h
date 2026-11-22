@@ -12,7 +12,7 @@
 class cRandomFloat {
 public:
 	cRandomFloat();
-	float FUN_0043bcb0(); // next value in [0, 1)
+	float rand(); // next value in [0, 1)
 
 	// Next value in [1, 2): random mantissa bits under m_scale's exponent.
 	float FUN_inline_Next()
@@ -53,7 +53,7 @@ public:
 	unsigned int m_seed; // 0x08
 };
 
-// Function-local static of FUN_004b99b0 (at 0x679e48, guard 0x679e40). Callers also use
+// Function-local static of GetRandomWrapper (at 0x679e48, guard 0x679e40). Callers also use
 // +0x40, +0x44 and +0x48, which the constructor leaves alone.
 // SIZE 0x4c
 class cRandom {
@@ -63,7 +63,7 @@ public:
 
 	// A value in [0, p_max) from the second float generator (shockwave.cpp 0x47f560: the generator pointer is
 	// evaluated first, then the argument, then the out-of-line 0x43bcb0).
-	float FUN_inline_Scaled(float p_max) { return m_float1.FUN_0043bcb0() * p_max; }
+	float FUN_inline_Scaled(float p_max) { return m_float1.rand() * p_max; }
 
 	cRandomFloat m_float0; // 0x00
 	cRandomFloat m_float1; // 0x14
@@ -74,7 +74,7 @@ public:
 	int m_unk0x48;         // 0x48
 };
 
-cRandom* FUN_004b99b0();
+cRandom* GetRandomWrapper();
 
 
 #endif // RANDOM_H

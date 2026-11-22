@@ -373,7 +373,7 @@ void cDisplay::VTable0x0c8(int p_mode)
 // FUNCTION: LEGORACERS2 0x4dcf30
 void cDisplay::FUN_004dcf30(sTextureRef* p_ref)
 {
-	sUnk0x4c06d0* material = ((cRenderer*) this)->FUN_004c06d0(p_ref->m_index);
+	sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(p_ref->m_index);
 	if (m_unk0xc70a0 == 1) {
 		sMatrixSlot* slot = m_unk0xc70a4;
 		for (int i = 0; i < 9; i++, slot++) {
@@ -408,7 +408,7 @@ void cDisplay::FUN_004dcf30(sTextureRef* p_ref)
 // FUNCTION: LEGORACERS2 0x4dd0b0
 void cDisplay::FUN_004dd0b0(int p_index)
 {
-	sUnk0x4c06d0* material = ((cRenderer*) this)->FUN_004c06d0(p_index);
+	sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(p_index);
 	material->FUN_004fb7f0(m_unk0x24528);
 	m_device->SetMaterial((D3DMATERIAL8*) m_unk0x24528);
 	int value;
@@ -426,7 +426,7 @@ void cDisplay::FUN_004dd0b0(int p_index)
 int cDisplay::VTable0x00c()
 {
 	if (m_unk0xc7ed0 != 0) {
-		cApp* app = FUN_0049a760();
+		cApp* app = GetApp();
 		if (app->VTable0x94() != 0 || (GetActiveWindow() == g_unk0x67a4a0.m_hwnd && IsIconic(g_unk0x67a4a0.m_hwnd) == 0)) {
 			HRESULT result = m_device->TestCooperativeLevel();
 			if (result != D3DERR_DEVICELOST) {
@@ -616,7 +616,7 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 	}
 	if (p_call->m_flags & 2) {
 		// Wireframe overlay in the material's emissive colour.
-		sUnk0x4c06d0* material = ((cRenderer*) this)->FUN_004c06d0(p_call->m_material);
+		sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(p_call->m_material);
 		FUN_inline_SetEmissive(this, material);
 		SetRenderState(D3DRS_FILLMODE, D3DFILL_WIREFRAME);
 		FUN_004dcf30((sTextureRef*) p_call);
@@ -964,7 +964,7 @@ inline float FUN_inline_Cot(float p_angle)
 void cDisplay::VTable0x038(const sMatrix33* p_rot, const sVec3* p_pos)
 {
 	sMatrix33 transposed;
-	transposed.FUN_004a5040(*p_rot);
+	transposed.Transpose(*p_rot);
 	sVec3 negPos;
 	negPos.m_x = -p_pos->m_x;
 	negPos.m_y = -p_pos->m_y;
@@ -1099,8 +1099,8 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 	if (indices->m_unk0x0c != 0 || p_call->m_unk0x08 != 0) {
 		return;
 	}
-	p_call->m_unk0x08 = (float*) cMemorySystem::GetInstance()->Alloc(FUN_inline_BumpVerts(p_call) * 0x18, "Bump map vectors");
-	float* faces = (float*) cMemorySystem::GetInstance()->FUN_004a40d0(FUN_inline_BumpFaces(p_call) * 0x18, "FaceDirections");
+	p_call->m_unk0x08 = (float*) cMemorySystem::GetMemorySys()->GetMemory(FUN_inline_BumpVerts(p_call) * 0x18, "Bump map vectors");
+	float* faces = (float*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_BumpFaces(p_call) * 0x18, "FaceDirections");
 	unsigned short* index = indices->m_unk0x10;
 	sVec3 t;
 	sVec3 b;
@@ -1188,7 +1188,7 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 		*out++ = t;
 		*out++ = b;
 	}
-	cMemorySystem::GetInstance()->Free(faces);
+	cMemorySystem::GetMemorySys()->Free(faces);
 }
 
 // Texture coordinates copied as one block.
@@ -1219,9 +1219,9 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
 		sMatrix33 rot;
-		rot.FUN_004a5290(up, dir);
+		rot.CreateReorientationMatrix(up, dir);
 		sMatrix33 m;
-		m.FUN_004a4ea0(rot, world);
+		m.GetMatMul(rot, world);
 		source->VTable0x1c(1);
 		if (source->VTable0x04(0, count, 0, 0) == 1) {
 			source->VTable0x4c(0);
@@ -1753,7 +1753,7 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 	}
 	else {
 		if (!g_sineTableReady) {
-			FUN_004a5e10(g_sineTable, 256);
+			InitSineTable(g_sineTable, 256);
 			g_sineTableReady = 1;
 		}
 		float sn = g_sineTable[angle];
@@ -1762,7 +1762,7 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 			angle -= 0x100;
 		}
 		if (!g_sineTableReady) {
-			FUN_004a5e10(g_sineTable, 256);
+			InitSineTable(g_sineTable, 256);
 			g_sineTableReady = 1;
 		}
 		float cs = g_sineTable[angle];
@@ -1998,7 +1998,7 @@ void cDisplay::VTable0x13c(const void* p_vertices, int p_count)
 		m_device->SetVertexShader(0x12);
 	}
 	FUN_004e1e60(-1);
-	sUnk0x4c06d0* material = ((cRenderer*) this)->FUN_004c06d0(0);
+	sUnk0x4c06d0* material = ((cRenderer*) this)->GetMaterial(0);
 	material->FUN_004fb7f0(m_unk0x24528);
 	sFloat4 zero;
 	zero.m_v[0] = 0.0f;

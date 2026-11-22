@@ -70,7 +70,7 @@ static float s_sineTable[0x100];
 inline float* FUN_inline_SineTable()
 {
 	if (!s_sineTableReady) {
-		FUN_004a5e10(s_sineTable, 0x100);
+		InitSineTable(s_sineTable, 0x100);
 		s_sineTableReady = 1;
 	}
 
@@ -148,14 +148,14 @@ void cGoldenBrick::FUN_004a2f10()
 		m_spawnInterval = 20.0f;
 		m_head = 0;
 		m_count = 0x55;
-		cMemorySystem* mm = cMemorySystem::GetInstance();
-		m_nodes = (sUnk0x67a318Node**) mm->Alloc(m_count * 4, "Golden brick dust particles");
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
+		m_nodes = (sUnk0x67a318Node**) mm->GetMemory(m_count * 4, "Golden brick dust particles");
 		int j;
 		for (j = 0; j < m_count; j++) {
 			m_nodes[j] = 0;
 		}
 
-		m_texture = FUN_inline_EffectView()->FUN_004c0b70("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		m_texture = FUN_inline_EffectView()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 	}
 
 	cGeneralStatic::FUN_004a2f10();
@@ -165,19 +165,19 @@ void cGoldenBrick::FUN_004a2f10()
 void cGoldenBrick::FUN_004a2fe0()
 {
 	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
-	FUN_inline_EffectView()->FUN_004c0ee0(m_texture, 1);
+	FUN_inline_EffectView()->UnloadTexture(m_texture, 1);
 
 	int i;
 	for (i = 0; i < m_count; i++) {
-		g_unk0x67a318.FUN_004bd590(m_nodes[i]);
+		g_unk0x67a318.FreeParticle(m_nodes[i]);
 		m_nodes[i] = 0;
 	}
-	cMemorySystem* mm = cMemorySystem::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_nodes);
 
 	for (i = 1; i >= 0; i--) {
 		if (m_shards[i]) {
-			ModelTracker.FUN_004a7a70(m_shards[i]);
+			ModelTracker.DeleteModel(m_shards[i]);
 			m_shards[i] = 0;
 		}
 	}
@@ -195,7 +195,7 @@ void cGoldenBrick::FUN_004a2fe0()
 // Random number in [0, 1) from a cRandomFloat. In the original this is an out-of-line member
 // (ecx = the generator) that is only called from FUN_0043b980's first use.
 // FUNCTION: LEGORACERS2 0x43bcb0
-float cRandomFloat::FUN_0043bcb0()
+float cRandomFloat::rand()
 {
 	return FUN_inline_Next() - 1.0f;
 }
@@ -216,7 +216,7 @@ int cGoldenBrick::VTable0x18(float p_time)
 		m_rot.FUN_004a5500(m_step);
 		m_counter++;
 		if (m_counter >= 0x2000) {
-			m_rot.FUN_004a5310();
+			m_rot.Normalise();
 			m_counter = 0;
 		}
 
@@ -235,16 +235,16 @@ int cGoldenBrick::VTable0x18(float p_time)
 			}
 
 			if (!*slot) {
-				*slot = g_unk0x67a318.FUN_004bd4f0();
+				*slot = g_unk0x67a318.GetParticle();
 			}
 
 			sUnk0x67a318Node* node = *slot;
 			if (node) {
 				// the original computes 2 pi before the Rand call and keeps it in a stack float (X6)
-				cRandom* random = FUN_004b99b0();
+				cRandom* random = GetRandomWrapper();
 				float twoPi = c_pi * 2.0f;
-				float phi = random->m_float1.FUN_0043bcb0() * twoPi;
-				float theta = (FUN_inline_RandNext1(FUN_004b99b0()) - 1.0f) * (c_pi * 2.0f);
+				float phi = random->m_float1.rand() * twoPi;
+				float theta = (FUN_inline_RandNext1(GetRandomWrapper()) - 1.0f) * (c_pi * 2.0f);
 				float sinTheta = (float) sin(theta);
 
 				sVec3 offset;
@@ -305,7 +305,7 @@ int cGoldenBrick::VTable0x18(float p_time)
 void cGoldenBrick::FUN_004aa790()
 {
 	if (m_state && m_unk0x48) {
-		if (FUN_004aa540()) {
+		if (IsVisible()) {
 			if (m_fade > 0.0f) {
 				FUN_inline_SetFade(m_unk0x48, m_fade);
 			}
@@ -332,7 +332,7 @@ void cGoldenBrick::FUN_004aa790()
 
 				sQuat shardRot = q;
 				shardRot.FUN_004a5500(m_tilt);
-				FUN_0043c060(&shardPos, &shardRot, m_shards[i & 1]);
+				RenderShard(&shardPos, &shardRot, m_shards[i & 1]);
 
 				if (i == 5) {
 					break;
@@ -383,19 +383,19 @@ void cGoldenBrick::VTable0x34(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43c060
-void cGoldenBrick::FUN_0043c060(const sVec3* p_pos, const sQuat* p_rot, cModel* p_model)
+void cGoldenBrick::RenderShard(const sVec3* p_pos, const sQuat* p_rot, cModel* p_model)
 {
 	cRenderObject* saved = m_unk0x48;
 	m_unk0x48 = m_inst;
-	m_unk0x48->FUN_004a9d90((int) p_pos);
-	m_unk0x48->FUN_004a9ff0((int) p_rot);
+	m_unk0x48->SetPosition((int) p_pos);
+	m_unk0x48->SetOrientation((int) p_rot);
 	m_unk0x48->m_unk0x08 = p_model;
 
-	if (FUN_004aa540() == 1) {
+	if (IsVisible() == 1) {
 		float dist = m_unk0x48->m_dist;
 		m_unk0x48->m_unk0xbc = g_renderer->FUN_inline_Size(dist, p_model->m_radius);
 		m_unk0x48->m_unk0xd4 = -1;
-		p_model->FUN_004a7510(m_unk0x48);
+		p_model->RenderDirectly(m_unk0x48);
 	}
 
 	m_unk0x48->m_unk0x08 = 0;

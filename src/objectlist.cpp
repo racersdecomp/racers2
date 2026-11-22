@@ -50,10 +50,10 @@ int g_objectListsValid = 0;
 int g_unk0x578c10 = 0;
 
 // FUNCTION: LEGORACERS2 0x4a2dd0
-cObjectList* cObjectList::FUN_004a2dd0()
+cObjectList* cObjectList::GetpObjList()
 {
-	static cObjectList g_objectListInstance;
-	return &g_objectListInstance;
+	static cObjectList TheList;
+	return &TheList;
 }
 
 // FUNCTION: LEGORACERS2 0x4a2e20
@@ -73,20 +73,20 @@ cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cUnk0x54* p_unk0x54)
 		m_flags = (m_flags & ~1) ^ 1;
 	}
 
-	cObjectList::FUN_004a2dd0()->FUN_004a3290(this);
+	cObjectList::GetpObjList()->AddObjectToList(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2ed0
 cObject::~cObject()
 {
-	if (cMemorySystem::GetInstance()->m_unk0x0c == 0) {
+	if (cMemorySystem::GetMemorySys()->m_unk0x0c == 0) {
 		cUnk0x4af2f0* sound = FUN_004af2f0(0);
 		if (sound) {
 			sound->VTable0x40(this);
 		}
 	}
 
-	cObjectList::FUN_004a2dd0()->FUN_004a3350(this);
+	cObjectList::GetpObjList()->FUN_004a3350(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2f10
@@ -116,7 +116,7 @@ void cObject::FUN_004a2f10()
 
 		if (inner->m_unk0x40) {
 			FUN_004b9850(m_unk0x54->m_unk0x08);
-			FUN_004e6a30();
+			UpdateCollObjectPosition();
 		}
 	}
 
@@ -124,7 +124,7 @@ void cObject::FUN_004a2f10()
 
 	if (m_parentName.m_name[0]) {
 		cObject* parent = FUN_004a37f0(&m_parentName, 1, 0);
-		FUN_004a3040(parent, 0);
+		LinkToParent(parent, 0);
 	}
 
 	m_flags |= 0x800000;
@@ -147,12 +147,12 @@ void cObject::FUN_004a2fe0()
 // FUNCTION: LEGORACERS2 0x4a3010
 void cObject::FUN_004a3010(int p_a, int p_b)
 {
-	m_unk0x48->FUN_004a9d90(p_a);
-	m_unk0x48->FUN_004a9ff0(p_b);
+	m_unk0x48->SetPosition(p_a);
+	m_unk0x48->SetOrientation(p_b);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3040
-void cObject::FUN_004a3040(cObject* p_parent, int p_flag)
+void cObject::LinkToParent(cObject* p_parent, int p_flag)
 {
 	if (m_unk0x54 && m_unk0x54->VTable0x00(0) && p_parent->m_unk0x54) {
 		m_unk0x54->FUN_004a6bb0(p_parent->m_unk0x54, p_flag);
@@ -166,10 +166,10 @@ void cObject::FUN_004a3040(cObject* p_parent, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a3090
-void cObject::FUN_004a3090(int p_flag)
+void cObject::UnlinkFromParent(int p_flag)
 {
 	if (m_unk0x54 && m_unk0x54->VTable0x00(0) && m_parent->m_unk0x54) {
-		m_unk0x54->FUN_004a6c30(p_flag);
+		m_unk0x54->UnlinkFromParentPhysics(p_flag);
 	}
 
 	m_parent = 0;
@@ -186,20 +186,20 @@ void cObject::VTable0x48(int p_a)
 		float tmp = m_unk0x48->m_unk0x08->m_radius;
 		float radius = tmp;
 		m_unk0x50 = radius;
-		((cOcclusionDeterminer*) p_a)->FUN_004d40a0(&m_unk0x48->m_pos, radius, &m_unk0x4c);
+		((cOcclusionDeterminer*) p_a)->GetOcclusionLink(&m_unk0x48->m_pos, radius, &m_unk0x4c);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a3120
-void cObject::FUN_004a3120(int p_a)
+void cObject::SetFading(int p_a)
 {
 	if (m_unk0x48) {
-		m_unk0x48->FUN_004aa360(p_a);
+		m_unk0x48->SetFading(p_a);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a3140
-unsigned int sObjectDesc::FUN_004a3140()
+unsigned int sObjectDesc::GetEditorSleepAll()
 {
 	return (m_flags >> 4) & 1;
 }
@@ -207,13 +207,13 @@ unsigned int sObjectDesc::FUN_004a3140()
 // FUNCTION: LEGORACERS2 0x4a3150
 void sObjectDesc::FUN_004a3150()
 {
-	if (!FUN_0049a760()->VTable0x14()) {
+	if (!GetApp()->VTable0x14()) {
 		m_flags &= ~0x10;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a3170
-void cObjectList::FUN_004a3170(unsigned int p_capacity)
+void cObjectList::ReallocList(unsigned int p_capacity)
 {
 	if (!g_objectListIsStatic) {
 		if (!p_capacity) {
@@ -221,10 +221,10 @@ void cObjectList::FUN_004a3170(unsigned int p_capacity)
 		}
 	}
 	else if (!p_capacity) {
-		p_capacity = FUN_0049a760()->VTable0x64();
+		p_capacity = GetApp()->VTable0x64();
 	}
 
-	cObject** list = (cObject**) cMemorySystem::GetInstance()->Alloc(p_capacity * sizeof(cObject*), "Main Object List");
+	cObject** list = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main Object List");
 
 	cObject** old = g_objectList;
 	for (int i = 0; i < g_objectCount; i++) {
@@ -232,7 +232,7 @@ void cObjectList::FUN_004a3170(unsigned int p_capacity)
 	}
 
 	if (!g_objectListIsStatic) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(g_objectList);
 	}
 
@@ -241,31 +241,31 @@ void cObjectList::FUN_004a3170(unsigned int p_capacity)
 	g_objectListCapacity = p_capacity;
 
 	if (g_physicalList) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(g_physicalList);
 	}
 
 	if (g_collidableList) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(g_collidableList);
 	}
 
-	g_physicalList = (cObject**) cMemorySystem::GetInstance()->Alloc(p_capacity * sizeof(cObject*), "Main physical List");
+	g_physicalList = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main physical List");
 	g_collidableList =
-		(cObject**) cMemorySystem::GetInstance()->Alloc(p_capacity * sizeof(cObject*), "Main collidable List");
+		(cObject**) cMemorySystem::GetMemorySys()->GetMemory(p_capacity * sizeof(cObject*), "Main collidable List");
 	g_objectListsValid = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3290
-void cObjectList::FUN_004a3290(cObject* p_object)
+void cObjectList::AddObjectToList(cObject* p_object)
 {
-	if (g_objectListIsStatic && cMemorySystem::GetInstance()->g_unk0x578c9c == 1) {
-		FUN_004a3170(0);
+	if (g_objectListIsStatic && cMemorySystem::GetMemorySys()->g_unk0x578c9c == 1) {
+		ReallocList(0);
 	}
 
 	if (g_objectCount >= g_objectListCapacity) {
-		if (FUN_0049a760()->VTable0x68()) {
-			FUN_004a3170(g_objectListCapacity + 0x100);
+		if (GetApp()->VTable0x68()) {
+			ReallocList(g_objectListCapacity + 0x100);
 		}
 	}
 
@@ -304,7 +304,7 @@ void cObjectList::FUN_004a3350(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4a33d0
-void cObjectList::FUN_004a33d0()
+void cObjectList::EnsureHeirarchyOrder()
 {
 	for (int i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
@@ -324,7 +324,7 @@ void cObjectList::FUN_004a33d0()
 				}
 			}
 
-			FUN_004ab2a0("failed to find the parent object in the list!");
+			Fatal("failed to find the parent object in the list!");
 
 		found:
 			g_objectList[i] = parent;
@@ -373,14 +373,14 @@ void cObjectList::FUN_004a34a0()
 // FUNCTION: LEGORACERS2 0x4a3580
 void cObjectList::FUN_004a3580()
 {
-	FUN_004a3170(0);
-	FUN_004a33d0();
+	ReallocList(0);
+	EnsureHeirarchyOrder();
 	FUN_004a6190();
 
 	for (unsigned int i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
 		if (object->m_flags & 1) {
-			FUN_0049a760()->VTable0x10(&object->m_name);
+			GetApp()->VTable0x10(&object->m_name);
 			object->FUN_004a2f10();
 		}
 	}
@@ -391,12 +391,12 @@ void cObjectList::FUN_004a3580()
 }
 
 // FUNCTION: LEGORACERS2 0x4a35f0
-void cObjectList::FUN_004a35f0()
+void cObjectList::ReInitialiseAllObjects()
 {
 	int i;
 
-	FUN_004a3170(0);
-	FUN_004a33d0();
+	ReallocList(0);
+	EnsureHeirarchyOrder();
 	pCollisionSystem->VTable0x18();
 	FUN_004a6190();
 
@@ -422,7 +422,7 @@ void cObjectList::FUN_004a35f0()
 	for (i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
 		if ((object->m_flags & 1) && object->VTable0x14()) {
-			FUN_0049a760()->VTable0x10(&object->m_name);
+			GetApp()->VTable0x10(&object->m_name);
 			object->FUN_004a2f10();
 		}
 	}
@@ -474,7 +474,7 @@ cObject* cObjectList::FUN_004a3780(const sName24* p_name, int p_unused, cBitSet*
 		cObject* object = g_objectList[i];
 
 		if (object->m_name.FUN_inline_Equals(p_name)) {
-			if (!p_mask || p_mask->FUN_004a3a20(object->m_flags >> 5)) {
+			if (!p_mask || p_mask->IsLayerOn(object->m_flags >> 5)) {
 				result = object;
 				break;
 			}
@@ -487,23 +487,23 @@ cObject* cObjectList::FUN_004a3780(const sName24* p_name, int p_unused, cBitSet*
 // FUNCTION: LEGORACERS2 0x4a37f0
 cObject* FUN_004a37f0(const sName24* p_name, int p_unused, cBitSet* p_mask)
 {
-	return cObjectList::FUN_004a2dd0()->FUN_004a3780(p_name, p_unused, p_mask);
+	return cObjectList::GetpObjList()->FUN_004a3780(p_name, p_unused, p_mask);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3810
-void cFrameTimer::FUN_004a3810(int p_a)
+void cFrameTimer::ResetTimer(int p_a)
 {
 	m_ticks = 0;
 	m_usec = 0;
 	m_sec = 0;
 	m_lastUsec = 0;
 	m_lastSec = 0;
-	FUN_004b2960()->VTable0x14();
+	gpTimer()->VTable0x14();
 	gpControlInterface->FUN_004b7c70(p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3840
-int cFrameTimer::FUN_004a3840(float* p_dt)
+int cFrameTimer::UpdateNewFrame(float* p_dt)
 {
 	unsigned int sec;
 	unsigned int usec;
@@ -518,7 +518,7 @@ int cFrameTimer::FUN_004a3840(float* p_dt)
 
 	gpControlInterface->FUN_004b8520(&sec, &usec, &ticks);
 
-	if (FUN_0049a760()->VTable0x14()) {
+	if (GetApp()->VTable0x14()) {
 		g_unk0x578c10 ^= 1;
 		*p_dt = 0.0f;
 		return g_unk0x578c10;
@@ -567,43 +567,43 @@ int cFrameTimer::FUN_004a3840(float* p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x4a3a20
-int cBitSet::FUN_004a3a20(unsigned char p_bit)
+int cBitSet::IsLayerOn(unsigned char p_bit)
 {
 	return (m_bits[p_bit >> 5] & (1 << (p_bit % 32))) != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3a60
-void cBitSet::FUN_004a3a60(unsigned char p_bit)
+void cBitSet::FlipLayer(unsigned char p_bit)
 {
 	int i = p_bit >> 5;
 	m_bits[i] ^= 1 << (p_bit % 32);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3aa0
-void FUN_004a3aa0()
+void AppMainLoop()
 {
 	float dt;
 	float time;
-	int total = FUN_004e71c0(sName24("Total Time"));
+	int total = TimeBar_Start(sName24("Total Time"));
 
-	if (FUN_0049a760()->VTable0x1c()) {
+	if (GetApp()->VTable0x1c()) {
 		return;
 	}
 
-	cObjectList* list = cObjectList::FUN_004a2dd0();
+	cObjectList* list = cObjectList::GetpObjList();
 	time = g_unk0x5790d0;
 
-	if (g_unk0x5499c0 || FUN_0049a760()->VTable0x14()) {
+	if (g_unk0x5499c0 || GetApp()->VTable0x14()) {
 		list->FUN_004a3580();
-		list = cObjectList::FUN_004a2dd0();
+		list = cObjectList::GetpObjList();
 	}
 
 	cFrameTimer* frameTimer = FUN_inline_GetFrameTimer();
 
 	FUN_004e7b10();
 
-	while (frameTimer->FUN_004a3840(&dt)) {
-		int handle = FUN_004e71c0(sName24("Move All Time"));
+	while (frameTimer->UpdateNewFrame(&dt)) {
+		int handle = TimeBar_Start(sName24("Move All Time"));
 		list->FUN_004e7ae0((int*) &frameTimer->m_ticks);
 
 		if (g_objectListsValid != 1) {
@@ -611,37 +611,37 @@ void FUN_004a3aa0()
 		}
 
 		list->FUN_004e6a00();
-		list->FUN_004e67c0(time);
-		FUN_004e77f0(handle);
+		list->MoveAllObjects(time);
+		TimeBar_Stop(handle);
 
-		handle = FUN_004e71c0(sName24("Update All Time"));
+		handle = TimeBar_Start(sName24("Update All Time"));
 		list->FUN_004a36c0(time);
 
-		if (FUN_0049a760()->VTable0x14()) {
+		if (GetApp()->VTable0x14()) {
 			list->FUN_004a3580();
 		}
 
 		frameTimer->m_ticks++;
-		FUN_004e77f0(handle);
+		TimeBar_Stop(handle);
 	}
 
-	int handle = FUN_004e71c0(sName24("Update Sound Time"));
+	int handle = TimeBar_Start(sName24("Update Sound Time"));
 	FUN_004af2f0(1)->VTable0x1c(frameTimer->m_ticks);
-	FUN_004e77f0(handle);
-	g_unk0x679f88.FUN_004bb850();
+	TimeBar_Stop(handle);
+	g_unk0x679f88.UpdatePauseMode();
 
 	if (g_objectListsValid != 1) {
 		list->FUN_004a34a0();
 	}
 
-	list->FUN_004aa8e0(dt);
-	FUN_0049a760()->VTable0x28();
+	list->RenderAllObjects(dt);
+	GetApp()->VTable0x28();
 	g_unk0x5499c0 = 0;
-	FUN_004e77f0(total);
+	TimeBar_Stop(total);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3ca0
 void FUN_004a3ca0()
 {
-	cObjectList::FUN_004a2dd0()->FUN_004a3710();
+	cObjectList::GetpObjList()->FUN_004a3710();
 }

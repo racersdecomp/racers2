@@ -31,7 +31,7 @@ extern const float g_unk0x532c3c = 0.25f;
 float g_unk0x571c64 = 1.0f / g_unk0x532c3c;
 
 // FUNCTION: LEGORACERS2 0x46fb50
-void cEffectCameraShaker::FUN_0046fb50(float p_time)
+void cEffectCameraShaker::Update(float p_time)
 {
 	int i;
 
@@ -58,14 +58,14 @@ void cEffectCameraShaker::FUN_0046fb50(float p_time)
 		}
 
 		float scale = item->m_unk0x20 * 0.01f;
-		cRandom* rnd = FUN_004b99b0();
-		float r = rnd->m_float1.FUN_0043bcb0();
+		cRandom* rnd = GetRandomWrapper();
+		float r = rnd->m_float1.rand();
 		item->m_vel.m_x = ((r * scale + r * scale) - scale) + item->m_vel.m_x;
 
-		float r2 = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+		float r2 = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
 		item->m_vel.m_y = ((r2 + r2) - scale) + item->m_vel.m_y;
 
-		float r3 = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+		float r3 = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
 		item->m_vel.m_z = ((r3 + r3) - scale) + item->m_vel.m_z;
 
 		item->m_vel *= 0.8f;
@@ -112,9 +112,9 @@ void cEffectCameraShaker::FUN_0046fb50(float p_time)
 
 					// Rumble on the first frame of an entry.
 					if (kart->m_unk0x68 == 1) {
-						cController* record = gpControlInterface->FUN_004b7f60(kart, 0, 0, 1);
+						cController* record = gpControlInterface->GetController(kart, 0, 0, 1);
 						if (record) {
-							cControllerInputDevice* device = record->FUN_004b7dd0();
+							cControllerInputDevice* device = record->GetRealDevice();
 							if (device && device->VTable0x24()) {
 								if (p_time + item->m_unk0x14 == item->m_unk0x10) {
 									cUnk0x684Rumble* rumble = kart->m_unk0x1f0;
@@ -146,7 +146,7 @@ void cEffectCameraShaker::FUN_0046fb50(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x46ff90
-void cEffectCameraShaker::FUN_0046ff90(float p_a, float p_b, float p_c)
+void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, float p_c)
 {
 	sUnk0x684Item* item = FUN_00470090();
 	if (item) {

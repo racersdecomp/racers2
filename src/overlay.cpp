@@ -49,14 +49,14 @@ void cOverlay::FUN_004b2de0(const sOverlaySpriteDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2e00
-void cOverlay::FUN_004b2e00()
+void cOverlay::Free()
 {
 	m_flags = 0;
-	g_overlayManager.FUN_004b33f0(this, m_desc.m_layer, -1);
+	g_overlayManager.UpdateOverlayLists(this, m_desc.m_layer, -1);
 }
 
 // FUNCTION: LEGORACERS2 0x4b2e20
-void cOverlay::FUN_004b2e20(int p_visible)
+void cOverlay::SetVisibility(int p_visible)
 {
 	if (p_visible == 1) {
 		m_flags |= 2;
@@ -67,7 +67,7 @@ void cOverlay::FUN_004b2e20(int p_visible)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2e40
-void cOverlay::FUN_004b2e40(const sVec2* p_pos)
+void cOverlay::SetPosition(const sVec2* p_pos)
 {
 	sVec2 size = m_desc.m_rect[1];
 	size -= m_desc.m_rect[0];
@@ -93,7 +93,7 @@ void cOverlay::FUN_004b2f00(const sVec2* p_delta)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2f30
-void cOverlay::FUN_004b2f30(const sVec2* p_size)
+void cOverlay::SetSize(const sVec2* p_size)
 {
 	if (p_size->m_x >= 0.0f) {
 		if (m_desc.m_mode & 1) {
@@ -119,14 +119,14 @@ void cOverlay::FUN_004b2f30(const sVec2* p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2fb0
-void cOverlay::FUN_004b2fb0(sVec2* p_size)
+void cOverlay::GetSize(sVec2* p_size)
 {
 	p_size->m_x = m_desc.m_rect[1].m_x - m_desc.m_rect[0].m_x;
 	p_size->m_y = m_desc.m_rect[1].m_y - m_desc.m_rect[0].m_y;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2fd0
-void cOverlay::FUN_004b2fd0(sVec2* p_min, sVec2* p_max)
+void cOverlay::GetOverlayBounds(sVec2* p_min, sVec2* p_max)
 {
 	*p_min = m_desc.m_rect[0];
 	*p_max = m_desc.m_rect[1];
@@ -144,38 +144,38 @@ void cOverlay::FUN_004b3000(const sVec2* p_uv0, const sVec2* p_uv1, int p_textur
 }
 
 // FUNCTION: LEGORACERS2 0x4b3030
-void cOverlay::FUN_004b3030(int p_texture)
+void cOverlay::SetTexturePage(int p_texture)
 {
 	m_desc.m_mat.m_texture = p_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3040
-void cOverlay::FUN_004b3040(const unsigned int* p_color)
+void cOverlay::SetColour(const unsigned int* p_color)
 {
 	m_desc.m_mat.m_color = *p_color;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3050
-void cOverlay::FUN_004b3050(unsigned char p_alpha)
+void cOverlay::SetAlpha(unsigned char p_alpha)
 {
 	m_desc.m_mat.SetAlpha(p_alpha);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3060
-void cOverlay::FUN_004b3060(float p_unk)
+void cOverlay::SetAngle(float p_unk)
 {
 	m_desc.m_unk0x40 = p_unk;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3070
-void cOverlay::FUN_004b3070(int p_layer)
+void cOverlay::SetLayer(int p_layer)
 {
-	g_overlayManager.FUN_004b33f0(this, m_desc.m_layer, p_layer);
+	g_overlayManager.UpdateOverlayLists(this, m_desc.m_layer, p_layer);
 	m_desc.m_layer = p_layer;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3090
-void cOverlay::FUN_004b3090(const sVec2* p_min, const sVec2* p_max)
+void cOverlay::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
 	m_desc.m_clip[0] = *p_min;
 	m_desc.m_clip[1] = *p_max;
@@ -235,21 +235,21 @@ int cOverlayManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4b33b0
-cOverlay* cOverlayManager::FUN_004b33b0(const sOverlaySpriteDesc* p_desc)
+cOverlay* cOverlayManager::GetOverlay(const sOverlaySpriteDesc* p_desc)
 {
 	sOverlaySpriteNode* node = m_spriteFree;
 	if (!node) {
 		return 0;
 	}
 
-	FUN_004b33f0(node->m_item, -1, p_desc->m_layer);
+	UpdateOverlayLists(node->m_item, -1, p_desc->m_layer);
 	cOverlay* item = node->m_item;
 	item->FUN_004b2de0(p_desc);
 	return item;
 }
 
 // FUNCTION: LEGORACERS2 0x4b33f0
-void cOverlayManager::FUN_004b33f0(cOverlay* p_item, int p_from, int p_to)
+void cOverlayManager::UpdateOverlayLists(cOverlay* p_item, int p_from, int p_to)
 {
 	sOverlaySpriteNode** head = p_from == -1 ? &m_spriteFree : &m_spriteLayers[p_from];
 
@@ -279,21 +279,21 @@ void cOverlayManager::FUN_004b33f0(cOverlay* p_item, int p_from, int p_to)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3470
-cTextString* cOverlayManager::FUN_004b3470(const sOverlayTextDesc* p_desc, int p_id)
+cTextString* cOverlayManager::GetTextString(const sOverlayTextDesc* p_desc, int p_id)
 {
 	sOverlayTextNode* node = m_textFree;
 	if (!node) {
 		return 0;
 	}
 
-	FUN_004b34b0(node->m_item, -1, p_desc->m_layer);
+	UpdateTextStringLists(node->m_item, -1, p_desc->m_layer);
 	cTextString* item = node->m_item;
-	item->FUN_004b38c0(p_id, p_desc);
+	item->ReInitialise(p_id, p_desc);
 	return item;
 }
 
 // FUNCTION: LEGORACERS2 0x4b34b0
-void cOverlayManager::FUN_004b34b0(cTextString* p_item, int p_from, int p_to)
+void cOverlayManager::UpdateTextStringLists(cTextString* p_item, int p_from, int p_to)
 {
 	sOverlayTextNode** head = p_from == -1 ? &m_textFree : &m_textLayers[p_from];
 
@@ -448,24 +448,24 @@ void cOverlayManager::FUN_004b38b0(int p_unk)
 }
 
 // FUNCTION: LEGORACERS2 0x4b38c0
-void cTextString::FUN_004b38c0(int p_id, const sOverlayTextDesc* p_desc)
+void cTextString::ReInitialise(int p_id, const sOverlayTextDesc* p_desc)
 {
 	m_desc = *p_desc;
 	m_flags = 3;
 	FUN_004b3b10(p_id, m_desc.m_flags, m_desc.m_speed);
-	FUN_004b3d40((sVec2*) &m_desc.m_x, m_desc.m_flags);
+	SetPosition((sVec2*) &m_desc.m_x, m_desc.m_flags);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3920
-void cTextString::FUN_004b3920()
+void cTextString::Free()
 {
 	m_flags = 0;
 	m_text[0] = 0;
-	g_overlayManager.FUN_004b34b0(this, m_desc.m_layer, -1);
+	g_overlayManager.UpdateTextStringLists(this, m_desc.m_layer, -1);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3950
-void cTextString::FUN_004b3950(int p_visible)
+void cTextString::SetVisibility(int p_visible)
 {
 	if (p_visible == 1) {
 		m_flags |= 2;
@@ -538,7 +538,7 @@ void cTextString::FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, floa
 		pos.m_x += m_width;
 	}
 
-	FUN_004b3d40(&pos, p_flags);
+	SetPosition(&pos, p_flags);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3b10
@@ -552,7 +552,7 @@ void cTextString::FUN_004b3b10(int p_id, unsigned int p_flags, float p_speed)
 	}
 
 	cLocalisationStringsManager* localisation = g_unk0x679b70;
-	if (localisation->FUN_004b78c0(p_id, (wchar_t**) &p_id)) {
+	if (localisation->GetString(p_id, (wchar_t**) &p_id)) {
 		FUN_004b3980((const wchar_t*) p_id, p_flags, p_speed);
 	}
 }
@@ -622,7 +622,7 @@ void cTextString::FUN_004b3bb0(const wchar_t* p_text, int p_space)
 void cTextString::FUN_004b3cc0(int p_id, int p_space)
 {
 	cLocalisationStringsManager* localisation;
-	if (p_id != -1 && (localisation = g_unk0x679b70)->FUN_004b78c0(p_id, (wchar_t**) &p_id)) {
+	if (p_id != -1 && (localisation = g_unk0x679b70)->GetString(p_id, (wchar_t**) &p_id)) {
 		FUN_004b3bb0((const wchar_t*) p_id, p_space);
 	}
 }
@@ -640,7 +640,7 @@ void cTextString::FUN_004b3d00(const char* p_text, int p_space)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3d40
-void cTextString::FUN_004b3d40(const sVec2* p_pos, int p_align)
+void cTextString::SetPosition(const sVec2* p_pos, int p_align)
 {
 	m_desc.m_x = p_pos->m_x;
 	m_desc.m_y = p_pos->m_y;
@@ -660,7 +660,7 @@ void cTextString::FUN_004b3d40(const sVec2* p_pos, int p_align)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3dc0
-void cTextString::FUN_004b3dc0(const sVec2* p_delta)
+void cTextString::MovePosition(const sVec2* p_delta)
 {
 	// match-only: the position is one sVec2 in the original (operator+=); here it is two floats
 	sVec2* pos = (sVec2*) &m_desc.m_x;
@@ -668,7 +668,7 @@ void cTextString::FUN_004b3dc0(const sVec2* p_delta)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3df0
-void cTextString::FUN_004b3df0(const unsigned int* p_color)
+void cTextString::SetColour(const unsigned int* p_color)
 {
 	m_desc.m_color = *p_color;
 }
@@ -680,20 +680,20 @@ void cTextString::FUN_004b3e00(unsigned char p_alpha)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3e10
-void cTextString::FUN_004b3e10(int p_layer)
+void cTextString::SetLayer(int p_layer)
 {
-	g_overlayManager.FUN_004b34b0(this, m_desc.m_layer, p_layer);
+	g_overlayManager.UpdateTextStringLists(this, m_desc.m_layer, p_layer);
 	m_desc.m_layer = p_layer;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3e40
-void cTextString::FUN_004b3e40(cFont* p_font)
+void cTextString::SetFont(cFont* p_font)
 {
 	m_desc.m_font = p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x4b3e50
-void cTextString::FUN_004b3e50(float p_scale)
+void cTextString::SetScale(float p_scale)
 {
 	m_desc.m_scale = p_scale;
 	if (fabs(1.0f - p_scale) < 0.01f) {
@@ -717,14 +717,14 @@ float cTextString::FUN_004b3ea0()
 }
 
 // FUNCTION: LEGORACERS2 0x4b3ec0
-float cTextString::FUN_004b3ec0()
+float cTextString::GetStringHeight()
 {
 	cFont* font = m_desc.m_font;
 	return FUN_004b3ea0() * (font->m_unk0x20 * font->m_unk0x18);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3ee0
-void cTextString::FUN_004b3ee0(const sVec2* p_min, const sVec2* p_max)
+void cTextString::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
 	m_desc.m_clip[0] = *p_min;
 	m_desc.m_clip[1] = *p_max;
@@ -744,7 +744,7 @@ int cTextString::FUN_004b3f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4b3f30
-void cTextString::FUN_004b3f30(sVec2* p_min, sVec2* p_max)
+void cTextString::GetStringBounds(sVec2* p_min, sVec2* p_max)
 {
 	if (!m_text[0]) {
 		*p_min = sVec2(1.0f, 1.0f);
@@ -757,7 +757,7 @@ void cTextString::FUN_004b3f30(sVec2* p_min, sVec2* p_max)
 	p_max->m_x = m_desc.m_x;
 	p_max->m_y = m_desc.m_y;
 	p_max->m_x = m_width + p_max->m_x;
-	p_max->m_y += FUN_004b3ec0();
+	p_max->m_y += GetStringHeight();
 }
 
 // The glyph quad: sOverlaySpriteDesc with the texture as the out-of-line-constructed handle
@@ -1002,7 +1002,7 @@ float cTextString::VTable0x00()
 			w = (m_desc.m_font->m_unk0x2c + m_desc.m_font->m_unk0x24) * m_desc.m_font->m_unk0x14;
 		}
 		else {
-			m_desc.m_font->FUN_004c3e30(text, &length, &w);
+			m_desc.m_font->GetCharacterWidth(text, &length, &w);
 		}
 
 		if (scaled) {

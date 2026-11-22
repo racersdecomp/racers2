@@ -112,7 +112,7 @@ sIceShardHead::sIceShardHead(int p_a)
 void cWeaponIcespikes::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		m_unk0x194 = g_renderer->FUN_004c0b70("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
+		m_unk0x194 = g_renderer->LoadTexture("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
 
 		// opaque white vertex colour (255 in every byte)
 		float f255 = 255.0f;
@@ -193,7 +193,7 @@ float cWeaponIcespikes::VTable0x54()
 void cWeaponIcespikes::FUN_004a2fe0()
 {
 	cWeapon::FUN_004a2fe0();
-	g_renderer->FUN_004c0ee0(m_unk0x194, 1);
+	g_renderer->UnloadTexture(m_unk0x194, 1);
 }
 
 // Same code as cWeaponOilslick::VTable0x58 (0x488b00), which the original's vtable shares.
@@ -208,7 +208,7 @@ void cWeaponIcespikes::VTable0x5c()
 {
 	m_unk0x184 = 4;
 
-	if (!FUN_00486510()) {
+	if (!DropASpike()) {
 		VTable0x60();
 		return;
 	}
@@ -228,7 +228,7 @@ void cWeaponIcespikes::VTable0x5c()
 	FUN_inline_ClearFlag(&m_flags, 2);
 
 	*(int*) ((char*) this + 0xf4) = *(int*) ((char*) m_unk0x190 + 0x60);
-	FUN_00481460();
+	WakeWeaponCollision();
 }
 
 // FUNCTION: LEGORACERS2 0x486030
@@ -279,7 +279,7 @@ static inline float FUN_inline_IceJitter(float p_scale, cRandom* p_random)
 	if (p_random->m_unk0x48 == 0) {
 		return 0.0f;
 	}
-	float v = p_random->m_float0.FUN_0043bcb0() * p_scale;
+	float v = p_random->m_float0.rand() * p_scale;
 	return (v + v) - p_scale;
 }
 
@@ -296,7 +296,7 @@ static inline float FUN_inline_IceVelocity(float p_scale, cRandom* p_random)
 // Small jitter used on the hover position: (random - 1) * 0.1 - 0.05
 static inline float FUN_inline_IceWobble()
 {
-	cRandom* r = FUN_004b99b0();
+	cRandom* r = GetRandomWrapper();
 	if (r->m_unk0x48 == 0) {
 		return 0.0f;
 	}
@@ -421,7 +421,7 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 	return result;
 }
 
-// A vector with a destructor, as the function-local statics of FUN_00486510 have.
+// A vector with a destructor, as the function-local statics of DropASpike have.
 struct sIceStaticVec : public sVec3 {
 	sIceStaticVec(float p_x, float p_y, float p_z)
 	{
@@ -433,7 +433,7 @@ struct sIceStaticVec : public sVec3 {
 };
 
 // FUNCTION: LEGORACERS2 0x486510
-int cWeaponIcespikes::FUN_00486510()
+int cWeaponIcespikes::DropASpike()
 {
 	cWeaponOwner* owner = m_unk0x190;
 
@@ -456,21 +456,21 @@ int cWeaponIcespikes::FUN_00486510()
 	m_unk0x9d8 = 0.0f;
 	((cMobileBody*) ((char*) this + 0x58))->SetPos(&m_unk0x9dc);
 
-	static sIceStaticVec s_zero(0.0f, 0.0f, 0.0f);
-	static sIceStaticVec s_up(0.0f, 0.0f, 1.0f);
+	static sIceStaticVec Empty(0.0f, 0.0f, 0.0f);
+	static sIceStaticVec ForwardDir(0.0f, 0.0f, 1.0f);
 
 	sQuat rot;
-	rot.FUN_004a5850(s_up, s_zero, c, 0);
+	rot.CreateLineOfSightOri(ForwardDir, Empty, c, 0);
 	((cMobileBody*) ((char*) this + 0x58))->SetRot(&rot);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x486700
-void cWeaponIcespikes::FUN_00486700()
+void cWeaponIcespikes::ShatterSpike()
 {
 	m_unk0x188 = 5;
 	m_unk0x18c = 0.0f;
-	FUN_00481450();
+	SleepWeaponCollision();
 
 	sIceShard* shard = m_unk0x198;
 	sIceShardDirs* dirs = g_unk0x5741c0;
@@ -493,17 +493,17 @@ void cWeaponIcespikes::FUN_00486700()
 				break;
 			}
 
-			local.m_x = FUN_inline_IceJitter(g_unk0x533754, FUN_004b99b0()) + local.m_x;
-			local.m_y = FUN_inline_IceJitter(g_unk0x533754, FUN_004b99b0()) + local.m_y;
-			local.m_z = FUN_inline_IceJitter(g_unk0x533754, FUN_004b99b0()) + local.m_z;
+			local.m_x = FUN_inline_IceJitter(g_unk0x533754, GetRandomWrapper()) + local.m_x;
+			local.m_y = FUN_inline_IceJitter(g_unk0x533754, GetRandomWrapper()) + local.m_y;
+			local.m_z = FUN_inline_IceJitter(g_unk0x533754, GetRandomWrapper()) + local.m_z;
 			local += m_unk0x9e8;
 			shard->FUN_inline_Vertices()[j].m_pos = local;
 		}
 
-		shard->m_unk0x70.m_x = FUN_inline_IceVelocity(g_unk0x533758, FUN_004b99b0());
-		shard->m_unk0x70.m_y = FUN_inline_IceVelocity(g_unk0x533758 + g_unk0x533758, FUN_004b99b0());
-		shard->m_unk0x70.m_z = FUN_inline_IceVelocity(g_unk0x533758, FUN_004b99b0());
-		float spin = FUN_inline_IceVelocity(g_unk0x53375c, FUN_004b99b0());
+		shard->m_unk0x70.m_x = FUN_inline_IceVelocity(g_unk0x533758, GetRandomWrapper());
+		shard->m_unk0x70.m_y = FUN_inline_IceVelocity(g_unk0x533758 + g_unk0x533758, GetRandomWrapper());
+		shard->m_unk0x70.m_z = FUN_inline_IceVelocity(g_unk0x533758, GetRandomWrapper());
+		float spin = FUN_inline_IceVelocity(g_unk0x53375c, GetRandomWrapper());
 		shard->m_unk0x7c = (float) sin(spin);
 		shard->m_unk0x80 = (float) cos(spin);
 
@@ -532,7 +532,7 @@ int cIceCrystalBody::FUN_00486a20(sIceContact* p_contact)
 	}
 
 	other->VTable0x3c(&g_hitAnIceSpike, FUN_inline_Crystal());
-	FUN_inline_Crystal()->FUN_00486700();
+	FUN_inline_Crystal()->ShatterSpike();
 	return 0;
 }
 

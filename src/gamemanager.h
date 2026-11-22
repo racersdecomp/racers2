@@ -40,7 +40,7 @@ struct sWideSlot {
 // The player setup at 0x130: a float and the two player names.
 // SIZE 0x2c
 struct sControlSetup {
-	void FUN_0040ad30(const sPlayerName* p_name, int p_index); // store a player name
+	void SetPlayerName(const sPlayerName* p_name, int p_index); // store a player name
 
 	sControlSetup()
 	{
@@ -114,7 +114,7 @@ class cBestTimes {
 public:
 	void FUN_0040af60(int p_a, int p_b, const sTableEntry* p_entry);
 	void FUN_0040af90(int p_a, int p_b, const sTableEntry* p_entry);
-	sTableEntry* FUN_0040afc0(int p_a, int p_b);
+	sTableEntry* GetBestLapTime(int p_a, int p_b);
 	sTableEntry* FUN_0040afe0(int p_a, int p_b);
 };
 
@@ -124,22 +124,22 @@ public:
 struct cTrackLockData {
 	cTrackLockData() { FUN_0040b000(); }
 	void FUN_0040b000(); // reset
-	void FUN_0040b040();
+	void UnlockAllBonuses();
 	int FUN_0040b070(int p_id);          // index of p_id in the list, or -1
-	void FUN_0040b0a0(unsigned int p_id);
+	void UnlockWorld(unsigned int p_id);
 	void FUN_0040b0d0(int p_a, int p_b);
-	int FUN_0040b0f0(int p_a, int p_b);
+	int IsTrackUnlocked(int p_a, int p_b);
 	void FUN_0040b120(unsigned int p_bit);
-	int FUN_0040b140(unsigned int p_bit);
+	int HasWorldBeenVisited(unsigned int p_bit);
 	void FUN_0040b160(int p_a, int p_b, int p_c);
-	int FUN_0040b1b0(int p_a, int p_b);
+	int IsBonusUnlocked(int p_a, int p_b);
 	int FUN_0040b1e0(int p_a);
 	void FUN_0040b200(int p_a, int p_b);
 	int FUN_0040b220(int p_a, int p_b);
-	void FUN_0040b250(const cTrackLockData* p_other); // merge
+	void Merge(const cTrackLockData* p_other); // merge
 	void FUN_0040b2c0(int p_a, int p_b);
-	// 0x42b200 is cSecondaryControls::FUN_0042b200 (inputstate.cpp): the same bit test on the first field.
-	int FUN_0042b200(int p_a) { return ((cSecondaryControls*) this)->FUN_0042b200(p_a); }
+	// 0x42b200 is cSecondaryControls::IsControllerActive (inputstate.cpp): the same bit test on the first field.
+	int IsControllerActive(int p_a) { return ((cSecondaryControls*) this)->IsControllerActive(p_a); }
 
 	unsigned int m_unk0x00; // 0x00
 	unsigned int m_unk0x04; // 0x04
@@ -160,8 +160,8 @@ struct sSlotOrder {
 // A set of flags of two things (ids 0x0f and 0x25).
 // SIZE 0x04
 struct cCarLockData {
-	cCarLockData() { FUN_0040b340(); }
-	void FUN_0040b340(); // reset
+	cCarLockData() { LockAll(); }
+	void LockAll(); // reset
 	void FUN_0040b350();
 	void FUN_0040b360(int p_id);
 	int FUN_0040b390(int p_id);
@@ -289,50 +289,50 @@ public:
 	// It is annotated as cSecondaryEffectsManager::FUN_004aa790, so call that copy.
 	void FUN_00479030();
 
-	void FUN_0040a970();  // reset the whole manager
+	void InitialiseGameData();  // reset the whole manager
 	void FUN_0040abc0();  // reset the race state
-	void FUN_0040ac30();  // set up the eight default players in the data at 0x53e3c0 (ignores this)
-	void FUN_0045f610();  // register the animated material callbacks (materialfx.cpp; ignores this)
+	void InitialiseInitRaceData();  // set up the eight default players in the data at 0x53e3c0 (ignores this)
+	void RegisterMaterialAnimators();  // register the animated material callbacks (materialfx.cpp; ignores this)
 	void FUN_0045f6c0();  // unregister them
 	int FUN_0040a6d0();   // ask for the save path (ignores this)
-	void FUN_004086e0();
+	void ReinitialiseObjectsAndManagers();
 	void FUN_00409550();
-	void FUN_004095b0();
+	void SetCamerasActive();
 	void FUN_00409fc0(cGmPlayerObj* p_obj);
 	void FUN_00409fe0(cGmPlayerObj* p_obj);
 	void FUN_0040a150(cGmPlayerObj* p_obj, int p_value);
-	void FUN_0040a170(int p_a);
-	void FUN_0040a1d0(int p_a);
-	void FUN_0040a230();
-	void FUN_0040a250(int p_a);
-	void FUN_0040a3d0();
+	void LoadEverPresentThings(int p_a);
+	void DestroyEverPresentThings(int p_a);
+	void FixUpFonts();
+	void CachePlayerExpressions(int p_a);
+	void SetDefaultPlayerNames();
 	void FUN_004091a0();
-	void FUN_004091e0();
-	void FUN_00408710();
-	void FUN_00408850();
-	char* FUN_00408910(int p_level);
+	void DestroyInGameManagers();
+	void LoadWorld();
+	void DestroyWorld();
+	char* GetWorldName(int p_level);
 	void FUN_0040a000(sControllerConfig* p_config, int p_mode, int p_index);
-	void FUN_0040a290(int p_a, int p_b);
-	void FUN_0040a440();
+	void PlayMusic(int p_a, int p_b);
+	void PlayBootVideos();
 	int FUN_0040a540(int p_set, int* p_language);
 	int FUN_0040a600(char** p_path, int p_cd);
 	void FUN_0040a760();
 	void FUN_0040a7d0(char* p_path, int p_create);
-	void FUN_004095e0();
-	void FUN_00409950();
-	void FUN_00408bf0(float p_a, float p_b);
+	void LoadFoyer();
+	void LoadTrack();
+	void CreateInGameManagers(float p_a, float p_b);
 	void FUN_004092d0();
 	void FUN_00408a10(int p_index, const sViewport& p_viewport, int p_a, int p_flag);
-	void FUN_00409440();
-	void FUN_00409880();
-	void FUN_0040a3b0(); // does not use this
-	void FUN_00409e50();
+	void ResetCameraViewports();
+	void DestroyFoyer();
+	void StopMusic(); // does not use this
+	void DestroyTrack();
 	// Unit 0x45e930 (not decompiled; the car / AI code calls them on the manager).
-	void FUN_0045e960(class cRenderObject* p_model);
+	void RemoveFromShieldAnimator(class cRenderObject* p_model);
 	void FUN_0045edf0(int p_a, class cMobileBody* p_b, int p_c);
 	void FUN_0045ee30(int p_a);
-	void FUN_0045e9b0(class cRenderObject* p_model, float p_a);
-	void FUN_0045e930(class cRenderObject* p_model, int p_a);
+	void SetShieldAnimator(class cRenderObject* p_model, float p_a);
+	void AddToShieldAnimator(class cRenderObject* p_model, int p_a);
 
 	int m_unk0x58;               // 0x58
 	int m_unk0x5c;               // 0x5c
@@ -398,7 +398,7 @@ public:
 	int m_unk0x80c4[2];                     // 0x80c4
 	int m_unk0x80cc;                        // 0x80cc
 	enum { c_flagCount0x80d0 = 5 };
-	int m_unk0x80d0[c_flagCount0x80d0];     // 0x80d0 flags, all set to 1 by FUN_0040a970 (one loop)
+	int m_unk0x80d0[c_flagCount0x80d0];     // 0x80d0 flags, all set to 1 by InitialiseGameData (one loop)
 	unsigned int m_unk0x80e4;               // 0x80e4
 	char m_unk0x80e8[0x4];
 	int m_unk0x80ec;                        // 0x80ec
@@ -455,9 +455,9 @@ extern sGameSettings* gpGameData;
 // names use it.
 class cUnk0x679b74Names {
 public:
-	void FUN_00433750(const sPlayerName* p_name, int p_index)
+	void SetPlayerName(const sPlayerName* p_name, int p_index)
 	{
-		((cUnk0x679b74*) this)->FUN_00433750((const wchar_t*) p_name, p_index);
+		((cUnk0x679b74*) this)->SetPlayerName((const wchar_t*) p_name, p_index);
 	}
 };
 

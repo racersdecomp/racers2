@@ -35,10 +35,10 @@ void cGmMoviePlayer::VTable0x00(const char* p_name, int p_loop)
 	}
 
 	g_display.FUN_004e1e60(-1);
-	cMemorySystem::GetInstance()->FUN_004a4530();
-	cMemorySystem::GetInstance()->m_useCrt = 1;
+	cMemorySystem::GetMemorySys()->FUN_004a4530();
+	cMemorySystem::GetMemorySys()->m_useCrt = 1;
 	FUN_00499500(p_name, p_loop);
-	cMemorySystem::GetInstance()->m_useCrt = 0;
+	cMemorySystem::GetMemorySys()->m_useCrt = 0;
 
 	for (i = 4; i > 0; i--) {
 		g_renderer->VTable0x20(7);

@@ -24,9 +24,9 @@ public:
 class cCineSlotObject : public cObject {
 public:
 	void FUN_004ba9f0() { ((cCamera*) this)->FUN_004ba9f0(); }
-	void FUN_004bb120(const sVec3* p_from, const sVec3* p_to, const sVec3* p_up) // look at
+	void PointAtThereFromHere(const sVec3* p_from, const sVec3* p_to, const sVec3* p_up) // look at
 	{
-		((cCamera*) this)->FUN_004bb120(p_from, p_to, p_up);
+		((cCamera*) this)->PointAtThereFromHere(p_from, p_to, p_up);
 	}
 
 	cObject* FUN_inline_Sub() { return reinterpret_cast<cObject*>(m_unk0x58); }
@@ -77,11 +77,11 @@ struct cCinematicOperator {
 	void FUN_0045c920();
 	void FUN_0045c990();
 	void FUN_0045c9e0();
-	void FUN_0045ca30();
+	void InitializeShot();
 	int FUN_0045cab0(float p_dt);
 	// The manager passes its argument through unchanged (the same dword).
 	int FUN_0045cab0(int p_arg) { return FUN_0045cab0(*(float*) &p_arg); }
-	int FUN_0045cad0(float p_dt);
+	int TimeCondition(float p_dt);
 	void FUN_0045cb70(float p_dist);
 	float FUN_0045cbe0(float p_unused);
 	float FUN_0045cbf0(float p_unused);
@@ -102,10 +102,10 @@ struct cCinematicOperator {
 	int FUN_0045d280(float p_dt);
 	int FUN_0045d3b0(float p_dt);
 	float FUN_0045d460(cCineTarget* p_target);
-	void FUN_0045d480(float p_dt);
+	void UpdateCamTargetPosition(float p_dt);
 	void FUN_0045d5c0();
-	void FUN_0045d690(sVec3* p_out, float p_dt);
-	void FUN_0045d920();
+	void GetObjectBoundCameraPosition(sVec3* p_out, float p_dt);
+	void DoFirstPersonView();
 	int FUN_0045da90(const sVec3* p_pos);
 	void FUN_00479030(); // shared empty function (not annotated)
 
@@ -148,7 +148,7 @@ struct cCinematicDirectorImp {
 	cCinematicCamera* FUN_0045bdd0(sCineEntry* p_entry);
 	void FUN_0045c100(int p_slot);
 	void FUN_0045c160(sCineEntry* p_entry);
-	int FUN_0045c1d0(float p_value);
+	int RangeForDistanceSquared(float p_value);
 
 	cCinematicGameInterfaceLR2* m_unk0x000;       // 0x000
 	cCinematicOperator m_slots[4];              // 0x004
@@ -175,15 +175,15 @@ public:
 	virtual void FUN_004a2f10();
 	virtual void FUN_004a2fe0();
 
-	static cCinematicDirector* FUN_0045ba20();
+	static cCinematicDirector* Instance();
 	static void FUN_0045ba70();
 	void FUN_0045bb60(cCinematicCamera* p_camera);
-	void FUN_0045bc10(int p_slot, int p_mode);
+	void SetViewportState(int p_slot, int p_mode);
 	void FUN_0045bca0(int p_slot, float p_value);
 	void FUN_0045bcc0(int p_slot, sCineEntry* p_entry);
 	int FUN_0045bcf0(int p_arg);
 	virtual int VTable0x18(float p_time) { return FUN_0045bcf0(*(int*) &p_time); } // 0x45bcf0
-	int FUN_0045c210(int p_slot);
+	int GetViewportState(int p_slot);
 
 	cCinematicDirectorImp* m_unk0x58; // 0x58
 };

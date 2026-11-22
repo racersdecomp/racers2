@@ -74,15 +74,15 @@ int cBattleManager::VTable0x18(float p_dt)
 
 	switch (m_state) {
 	case 0:
-		FUN_inline_GetFrameTimer()->FUN_004a3810(0);
-		g_unk0x5543f8.FUN_004086e0();
+		FUN_inline_GetFrameTimer()->ResetTimer(0);
+		g_unk0x5543f8.ReinitialiseObjectsAndManagers();
 		if (gpRaceData->m_unk0x00 == 2) {
 			gpNetworkManager->VTable0x84(1);
 		}
 
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			g_unk0x5543f8.FUN_0040a150((cGmPlayerObj*) gpRaceData->m_players[i], 1);
-			FUN_inline_Player(i)->FUN_004496a0(1);
+			FUN_inline_Player(i)->FreezePlayer(1);
 			m_slots[i].m_score = 100.0f;
 			m_slots[i].m_out = 0;
 			m_slots[i].m_rank = 1;
@@ -91,29 +91,29 @@ int cBattleManager::VTable0x18(float p_dt)
 		m_nextScore = -1000.0f;
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			if (FUN_inline_Player(i)->m_unk0x68 == 1) {
-				g_unk0x554480->FUN_00433050((cHudCar*) gpRaceData->m_players[i]);
+				g_unk0x554480->GetHUDForRacer((cHudCar*) gpRaceData->m_players[i]);
 			}
 		}
 
 		FUN_004af2f0(1)->VTable0x2c(0);
-		g_unk0x5543f8.FUN_004095b0();
+		g_unk0x5543f8.SetCamerasActive();
 		m_state = 1;
 		m_time = 0.0f;
 		g_unk0x554470->m_unk0x8c->FUN_00423a30(0x153, &sVec2(0.5f, 0.5f), 0.8f);
-		g_unk0x5543f8.FUN_0040a290(1, 1);
-		FUN_inline_GetFrameTimer()->FUN_004a3810(0);
+		g_unk0x5543f8.PlayMusic(1, 1);
+		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		break;
 	case 1:
-		FUN_00406710();
+		UpdateBattleInfo();
 		if (m_time >= 5.0f) {
 			m_time = 0.0f;
 			m_state = 2;
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				FUN_inline_Player(i)->FUN_004496a0(0);
+				FUN_inline_Player(i)->FreezePlayer(0);
 				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x154, &sVec2(0.5f, 0.5f), 0.8f);
 			}
 
-			g_unk0x5543f8.FUN_0040a290(1, 2);
+			g_unk0x5543f8.PlayMusic(1, 2);
 			gpInputSystem->VTable0x00(1);
 		}
 
@@ -122,7 +122,7 @@ int cBattleManager::VTable0x18(float p_dt)
 		if (p_dt >= 1.0f) {
 			m_time = 0.0f;
 			m_state = 3;
-			g_unk0x554470->m_unk0x8c->FUN_00423a00();
+			g_unk0x554470->m_unk0x8c->End();
 		}
 
 		// fall through
@@ -134,7 +134,7 @@ int cBattleManager::VTable0x18(float p_dt)
 					m_slots[i].m_out = 1;
 					m_slots[i].m_score = m_nextScore;
 					m_nextScore = m_nextScore + 100.0f;
-					FUN_inline_Player(i)->FUN_00449640(2);
+					FUN_inline_Player(i)->SetRacerControl(2);
 					g_unk0x5543f8.FUN_0040a150((cGmPlayerObj*) gpRaceData->m_players[i], 0);
 					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
 						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
@@ -146,14 +146,14 @@ int cBattleManager::VTable0x18(float p_dt)
 			}
 		}
 
-		FUN_00406710();
+		UpdateBattleInfo();
 		if (count >= gpRaceData->m_numPlayers - 1) {
 			m_state = 4;
 			m_time = 0.0f;
 			gpInputSystem->VTable0x00(0);
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				if (m_slots[i].m_out == 0) {
-					FUN_inline_Player(i)->FUN_00449640(2);
+					FUN_inline_Player(i)->SetRacerControl(2);
 					g_unk0x5543f8.FUN_0040a150((cGmPlayerObj*) gpRaceData->m_players[i], 0);
 				}
 			}
@@ -215,13 +215,13 @@ int cBattleManager::VTable0x18(float p_dt)
 
 		break;
 	case 6:
-		if (FUN_00406810(-1) != 0) {
-			g_unk0x554470->m_unk0x8c->FUN_00423a00();
-			g_unk0x554480->FUN_00433090();
-			g_unk0x554470->FUN_00427d90(0x29);
+		if (CheckHumanRacersForButtonPress(-1) != 0) {
+			g_unk0x554470->m_unk0x8c->End();
+			g_unk0x554480->ClearAllHUDs();
+			g_unk0x554470->StartMenu(0x29);
 			m_state = 7;
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				FUN_inline_Player(i)->FUN_004496a0(1);
+				FUN_inline_Player(i)->FreezePlayer(1);
 			}
 		}
 
@@ -233,7 +233,7 @@ int cBattleManager::VTable0x18(float p_dt)
 
 // Scores the players (life ratio of the cars still in) and ranks them best first.
 // FUNCTION: LEGORACERS2 0x406710
-void cBattleManager::FUN_00406710()
+void cBattleManager::UpdateBattleInfo()
 {
 	int i;
 	int j;
@@ -287,57 +287,57 @@ cHudCar* cBattleManager::FUN_004067e0(cObject* p_car)
 }
 
 // FUNCTION: LEGORACERS2 0x406810
-int cBattleManager::FUN_00406810(int p_mask)
+int cBattleManager::CheckHumanRacersForButtonPress(int p_mask)
 {
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
 		if (gpRaceData->m_slots[i].m_unk0x0c == 1) {
-			sAIInput* input = ((cLegoRacer*) gpRaceData->m_players[i])->FUN_0044a4f0(1);
+			sAIInput* input = ((cLegoRacer*) gpRaceData->m_players[i])->GetControlData(1);
 			if (p_mask & ((input->m_unk0x00 << 8) | input->m_flags)) {
 				return 1;
 			}
 		}
 	}
 
-	return g_unk0x554470->FUN_00429060(1);
+	return g_unk0x554470->GetButtonPressed(1);
 }
 
 // FUNCTION: LEGORACERS2 0x406880
-void cBattleManager::FUN_00406880(int p_flag)
+void cBattleManager::EndBattle(int p_flag)
 {
 	int i;
 
-	g_unk0x554470->m_unk0x8c->FUN_00423a00();
-	g_unk0x554480->FUN_00433090();
+	g_unk0x554470->m_unk0x8c->End();
+	g_unk0x554480->ClearAllHUDs();
 	if (gpRaceData->m_unk0x00 == 2) {
 		gpNetworkManager->VTable0x84(0);
 	}
 
 	for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 		FUN_inline_Player(i)->VTable0x70();
-		FUN_inline_Player(i)->FUN_004496a0(1);
+		FUN_inline_Player(i)->FreezePlayer(1);
 	}
 
 	m_state = 8;
-	g_unk0x5544a4->FUN_004907f0();
+	g_unk0x5544a4->DeActivateAllWeapons();
 	if (p_flag != 0) {
-		g_unk0x5543f8.FUN_00409e50();
+		g_unk0x5543f8.DestroyTrack();
 	}
 
-	g_unk0x5543f8.FUN_0040a3b0();
+	g_unk0x5543f8.StopMusic();
 }
 
 // FUNCTION: LEGORACERS2 0x406930
-void cBattleManager::FUN_00406930()
+void cBattleManager::RestartBattle()
 {
-	FUN_00406880(0);
+	EndBattle(0);
 	m_state = 0;
 	FUN_004af2f0(1)->VTable0x50(2);
 }
 
 // FUNCTION: LEGORACERS2 0x406960
-void cBattleManager::FUN_00406960()
+void cBattleManager::QuitBattle()
 {
-	FUN_00406880(1);
+	EndBattle(1);
 	g_unk0x554450 = 2;
 	g_unk0x554454 = 0;
 }

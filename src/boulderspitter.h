@@ -36,7 +36,7 @@ struct sObjectDescMember {
 };
 
 // Random helpers shared by the units around 0x470000: inline copies of the generators' step
-// (the generator is a singleton returned by FUN_004b99b0).
+// (the generator is a singleton returned by GetRandomWrapper).
 inline float FUN_inline_RandomFloat(cRandomFloat* p_r)
 {
 	p_r->m_seed = p_r->m_mul * p_r->m_seed + p_r->m_add;
@@ -68,7 +68,7 @@ public:
 	int m_unk0x4d0; // 0x4d0 detail level
 };
 
-// Particle spawner at g_unk0x55449c->m_unk0x64: cExplosionManager::FUN_00474170 (effectsmanager.h).
+// Particle spawner at g_unk0x55449c->m_unk0x64: cExplosionManager::InitiateVolanicBoulder (effectsmanager.h).
 
 
 extern float g_unk0x579114;

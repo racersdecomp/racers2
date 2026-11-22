@@ -87,7 +87,7 @@ public:
 	virtual void VTable0x00(int p_a, cRenderObject* p_inst, cRenderGroup* p_mesh, int p_d) = 0;
 };
 
-// Material returned by the renderer's FUN_004c06d0. The name is a guess.
+// Material returned by the renderer's GetMaterial. The name is a guess.
 struct sUnk0x4c06d0;
 typedef void (*tMaterialCallback)(sUnk0x4c06d0* p_material, int p_mode);
 struct sTgaImage; // image.h
@@ -100,7 +100,7 @@ struct sMaterialColour {
 	unsigned char m_a;
 };
 
-// Compact material description, passed by value (0x1c bytes) to sMaterialInfo::FUN_004c11e0
+// Compact material description, passed by value (0x1c bytes) to sMaterialInfo::Convert
 // (call sites 0x4be050, 0x4ec2c0, 0x4f82c0, 0x4a8140).
 // SIZE 0x1c
 struct sMaterialParams {
@@ -135,7 +135,7 @@ struct sMaterialInfo {
 	}
 
 	void FUN_004c04e0(char* p_name);
-	void FUN_004c11e0(sMaterialParams p_params);
+	void Convert(sMaterialParams p_params);
 	sMaterialInfo* FUN_004be320(); // clear the blend flag, callback and name (the constructor's stores, out of line)
 
 	sMaterialColourValue m_diffuse;  // 0x00
@@ -331,31 +331,31 @@ public:
 	float FUN_inline_Size(float p_dist, float p_radius) { return VTable0x58(p_radius, p_dist); }
 
 	int FUN_004bdf00(sVec3* p_pos);
-	void FUN_004bda20(sRenderGroupEntry* p_entry); // draw one render group entry
-	int FUN_004be0a0();
+	void RenderLink(sRenderGroupEntry* p_entry); // draw one render group entry
+	int InitialiseGeneric();
 	void FUN_004be330();
 	void FUN_004be5b0(cObject* p_object);
-	void FUN_004be650();
-	void FUN_004be860();
-	void FUN_004c6fe0(cRenderObject* p_inst); // draw the projected shadow of an instance (shadow unit)
+	void InitialiseProjectedShadows();
+	void ShutdownProjectedShadows();
+	void RenderShadowTexture(cRenderObject* p_inst); // draw the projected shadow of an instance (shadow unit)
 	int FUN_004bdf30(float p_dist);
-	sUnk0x4c06d0* FUN_004c06d0(int p_id);
-	cTextureObject* FUN_004bfb50(char* p_name, int p_type, int p_index, int p_mode, int p_flags, int p_load);
+	sUnk0x4c06d0* GetMaterial(int p_id);
+	cTextureObject* CreateTGATexture(char* p_name, int p_type, int p_index, int p_mode, int p_flags, int p_load);
 	int FUN_004be050(sMaterialParams* p_params, int p_shared); // create a material from sMaterialParams
 	int FUN_004c0770(sMaterialInfo* p_desc, int p_shared);      // create a material; returns its id
 	cTextureObject* FUN_004c09a0(char* p_name, int p_load);     // find or create an .IFL sequence
-	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
+	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
 	void FUN_004c1540(struct cModelResources* p_resources, int p_value); // find the six sky box faces
 	sUnk0x4c06d0* FUN_004c06f0(char* p_name);
 	unsigned char* FUN_004be460(void* p_out, int p_hue, int p_a, int p_b); // hue (0..359) to an RGBA colour (not decompiled; stubs_v2.cpp)
 	void FUN_004c10d0(char* p_name, tMaterialCallback p_callback);
 	void FUN_004c1150(tMaterialCallback p_callback);
-	void FUN_004c0ee0(int p_id, int p_flag);
+	void UnloadTexture(int p_id, int p_flag);
 	sModelTextureEntry* FUN_004c0ae0(int p_id, unsigned int p_flags);
 	sModelTextureEntry* FUN_004c0b30(cTextureObject* p_object);
 	int FUN_004c0a60(cTextureObject* p_object, short p_flags);
 	void FUN_004c0ec0(int p_id);
-	void FUN_004c1050(int p_id);
+	void UnloadMaterial(int p_id);
 	void FUN_004be5e0(cObject* p_object);
 	int FUN_004c0770(void* p_desc, int p_a) { return FUN_004c0770((sMaterialInfo*) p_desc, p_a); } // game callers
 	void FUN_004c14f0(int p_flag);
@@ -449,7 +449,7 @@ struct sUnk0x08 {
 	}
 
 	// Sets all four fields. An inline member in the original: called where the nested inline share runs out
-	// (0x4b5fd0 is its out-of-line copy, emitted in the cAITrack unit: cAIQuad::FUN_004b5a60 calls it), expanded
+	// (0x4b5fd0 is its out-of-line copy, emitted in the cAITrack unit: cAIQuad::MakeModel calls it), expanded
 	// elsewhere.
 	// FUNCTION: LEGORACERS2 0x4b5fd0
 	void FUN_004b5fd0(int p_id, short p_texture, unsigned char p_a, unsigned char p_b)
@@ -597,7 +597,7 @@ struct sModelGroup {
 // SIZE 0x74
 struct sModelBounds {
 	sModelBounds() : m_unk0x60(1), m_radius(0) {}
-	void FUN_004a8ed0();
+	void CalculateCircular();
 
 	sVec3 m_corners[8]; // 0x00
 	int m_unk0x60;      // 0x60 cleared when the box is flat (x/z extents differ by more than 2x)
@@ -616,8 +616,8 @@ public:
 	}
 
 	sShadowInfo* FUN_004c6d60(sShadowInfo* p_other); // copy, shadow unit
-	void FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b); // fit the projected shadow to the bounds
-	void FUN_004c7700();                                            // clear the centre
+	void SetDimensions(sModelBounds* p_bounds, float p_a, float p_b); // fit the projected shadow to the bounds
+	void SetNoOffset();                                            // clear the centre
 	void FUN_004c7740(sVec3* p_out);                                // the four corners of the projected shadow
 
 	char* m_unk0x00; // 0x00 edges (sShadowEdge, 0x24 bytes each), "Shadow edge info"
@@ -685,7 +685,7 @@ class cRenderSkin {
 public:
 	cRenderSkin(cModel* p_model, cFile* p_file);
 	~cRenderSkin();
-	void FUN_004e8090();
+	void ProcessBlendVertices();
 	void FUN_004e82b0();
 
 	sSkinOwner* m_unk0x00;    // 0x00 the skeleton
@@ -703,11 +703,11 @@ public:
 struct cModelResources {
 	cModelResources() : m_ids(0), m_count0(0), m_count1(0) {}
 
-	void FUN_004a9710(short p_count0, short p_count1);
-	void FUN_004a9750();
-	void FUN_004a9770();
+	void Initialise(short p_count0, short p_count1);
+	void Shutdown();
+	void UnloadResources();
 	void FUN_004a97d0();
-	int FUN_004a97e0(int p_index);
+	int GetTexture(int p_index);
 	int FUN_004a97f0(int p_index);
 	void FUN_004a9810(int p_index, int p_id);
 	void FUN_004a9830(int p_index, int p_id);
@@ -779,17 +779,17 @@ public:
 	}
 	~cModel();
 
-	void FUN_004a7250(cRenderObject* p_inst);
-	void FUN_004a7510(cRenderObject* p_inst);
+	void Render(cRenderObject* p_inst);
+	void RenderDirectly(cRenderObject* p_inst);
 	void FUN_004a7d00(cUnk0x4fa8f0* p_data, unsigned int p_size);
 	static cModel* FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk);
-	int FUN_004a80c0(cFile* p_file, int p_tag, unsigned int p_size);
-	void FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p_unk);
+	int ReadCollisionData(cFile* p_file, int p_tag, unsigned int p_size);
+	void ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_unk);
 	void FUN_004a9020();
 	cModel& FUN_004a9070(const cModel& p_other);
-	void FUN_004a95b0(int p_old, int p_new);
-	void FUN_004a9630(int p_a, int p_b, int p_c);
-	void FUN_004a9680(cRenderObject* p_instance);
+	void ReplaceTexture(int p_old, int p_new);
+	void SetShadowable(int p_a, int p_b, int p_c);
+	void RenderShadowVolume(cRenderObject* p_instance);
 	sModelGroup* FUN_inline_FindGroup(int p_type)
 	{
 		for (int i = 0; i < m_numGroups; i++) {
@@ -805,10 +805,10 @@ public:
 
 		return 0;
 	}
-	void FUN_004c5bb0(int p_a, int p_b);                              // shadow unit
-	void FUN_004c6c90();                                              // shadow unit
-	void FUN_004c6980(cRenderObject* p_inst);                              // draw the shadow volume, shadow unit
-	void FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size); // "SHA0" chunk, shadow unit
+	void ProduceShadowInfo(int p_a, int p_b);                              // shadow unit
+	void DeleteShadowInfo();                                              // shadow unit
+	void BuildShadowVolume(cRenderObject* p_inst);                              // draw the shadow volume, shadow unit
+	void ReadShadowInfo(cFile* p_file, int p_tag, unsigned int p_size); // "SHA0" chunk, shadow unit
 
 	unsigned int m_magic;                // 0x00 "MDL2"
 	int m_unk0x04;               // 0x04
@@ -860,7 +860,7 @@ public:
 
 	cModel* FUN_004a79e0(const char* p_name);
 	void FUN_004a7a30(cModel* p_model, const char* p_name);
-	int FUN_004a7a70(cModel* p_model);
+	int DeleteModel(cModel* p_model);
 	void FUN_004a7b20(cModel* p_model);
 
 	unsigned int m_count;              // 0x00

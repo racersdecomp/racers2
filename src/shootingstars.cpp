@@ -142,7 +142,7 @@ void cShootingStars::FUN_004a2f10()
 
 	cIndexBufferView* ib = m_mesh->m_unk0x10;
 	if (ib->VTable0x04(0, numIndices, 1) == 1) {
-		short* indices = (short*) cMemorySystem::GetInstance()->FUN_004a40d0(numIndices * 2, "Temp indices");
+		short* indices = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(numIndices * 2, "Temp indices");
 		int base = 0;
 		short* p = indices;
 		for (i = 0; i < m_params.m_count; i++) {
@@ -156,7 +156,7 @@ void cShootingStars::FUN_004a2f10()
 		}
 		FUN_inline_Memcpy(ib->m_unk0x14, indices, numIndices * 2);
 		FUN_inline_StarAdvance(ib, numIndices * 2);
-		cMemorySystem::GetInstance()->Free(indices);
+		cMemorySystem::GetMemorySys()->Free(indices);
 		ib->VTable0x08(1, 1);
 	}
 
@@ -271,16 +271,16 @@ int cShootingStars::VTable0x18(float p_time)
 	}
 	vb->VTable0x1c(0);
 
-	if (FUN_004b99b0()->m_float1.FUN_inline_Next01() > m_threshold && freeStar) {
+	if (GetRandomWrapper()->m_float1.FUN_inline_Next01() > m_threshold && freeStar) {
 		freeStar->m_time = 0.0f;
 		float base = ((1.0f / (float) (int) g_unk0x579140) * 1536.0f) * 4.0f;
 		// match-only: no named `low`; one local fewer gives the first Next01's inline `this` the original's id
 		// (vc6_numbering 10, X17).
-		freeStar->m_speed = (base - base * 0.75f) * FUN_004b99b0()->m_float1.FUN_0043bcb0() + base * 0.75f;
-		cRandom* rnd = FUN_004b99b0();
+		freeStar->m_speed = (base - base * 0.75f) * GetRandomWrapper()->m_float1.rand() + base * 0.75f;
+		cRandom* rnd = GetRandomWrapper();
 		float twoPi = c_starPi + c_starPi;
-		float angle = rnd->m_float1.FUN_0043bcb0() * twoPi;
-		float dist = FUN_004b99b0()->m_float1.FUN_inline_Next01() * 1536.0f + 3072.0f;
+		float angle = rnd->m_float1.rand() * twoPi;
+		float dist = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 1536.0f + 3072.0f;
 		freeStar->m_pos.m_y = 1536.0f;
 		freeStar->m_pos.m_x = TrigSin(angle) * dist;
 		freeStar->m_pos.m_z = TrigCos(angle) * dist;
@@ -299,7 +299,7 @@ void cShootingStars::FUN_004a2fe0()
 		delete m_mesh;
 		m_mesh = 0;
 	}
-	g_renderer->FUN_004c1050(m_material);
+	g_renderer->UnloadMaterial(m_material);
 	if (m_stars) {
 		delete m_stars;
 		m_stars = 0;

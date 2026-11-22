@@ -69,12 +69,12 @@ public:
 	virtual int VTable0x10(int* p_out, sMenuInput* p_input);    // 0x416df0: update
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max); // 0x417300: clip
 
-	void FUN_00416b90(int p_a, sVec2* p_pos, int p_b);          // create the texts
-	void FUN_00416fe0(int p_active);
-	void FUN_00417010();                                        // refresh the rows
+	void Begin(int p_a, sVec2* p_pos, int p_b);          // create the texts
+	void SetControlsActive(int p_active);
+	void SetTrackStrings();                                        // refresh the rows
 	void FUN_00417230(int p_row, int p_selected);               // row colour
-	void FUN_00417410(int* p_row, cMouseControl* p_cursor);      // row under the pointer
-	void FUN_00417450(const sVec2* p_pos);                      // move
+	void GetMouseActiveOption(int* p_row, cMouseControl* p_cursor);      // row under the pointer
+	void SetNewPosition(const sVec2* p_pos);                      // move
 
 	// 0x28 / 0x30: the bounds of the rows are cMenuItem::m_boundsMin / m_boundsMax.
 	int m_active;                // 0x48

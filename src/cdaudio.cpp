@@ -91,7 +91,7 @@ void cPS2SoundInterface::VTable0x68(float p_left, float p_right)
 	}
 
 	if (p_left > 1.0f || p_left < 0.0f) {
-		FUN_004ab2a0("FPU precision prob %f", p_left);
+		Fatal("FPU precision prob %f", p_left);
 	}
 
 	if (m_unk0x2486c) {
@@ -108,20 +108,20 @@ void cPS2SoundInterface::VTable0x68(float p_left, float p_right)
 	MIXERCAPS caps;
 	for (UINT i = 0; i < numDevs; i++) {
 		if (mixerGetDevCaps(i, &caps, sizeof(caps))) {
-			FUN_004ab2a0("Unable to open mixer device (CAPS)");
+			Fatal("Unable to open mixer device (CAPS)");
 			return;
 		}
 	}
 
 	if (mixerOpen(&mixer, 0, 0, 0, 0x10000)) {
-		FUN_004ab2a0("Unable to open mixer device (OPEN)");
+		Fatal("Unable to open mixer device (OPEN)");
 	}
 
 	MIXERLINE line;
 	line.dwComponentType = MIXERLINE_COMPONENTTYPE_SRC_COMPACTDISC;
 	line.cbStruct = sizeof(line);
 	if (mixerGetLineInfo((HMIXEROBJ) mixer, &line, MIXER_GETLINEINFOF_COMPONENTTYPE)) {
-		FUN_004ab2a0("Unable to get line info - CDSETVOL");
+		Fatal("Unable to get line info - CDSETVOL");
 	}
 
 	MIXERCONTROL control;
@@ -132,7 +132,7 @@ void cPS2SoundInterface::VTable0x68(float p_left, float p_right)
 	controls.cbmxctrl = sizeof(control);
 	controls.pamxctrl = &control;
 	if (mixerGetLineControls((HMIXEROBJ) mixer, &controls, MIXER_GETLINECONTROLSF_ONEBYTYPE)) {
-		FUN_004ab2a0("Unable to open mixer device (OPEN)");
+		Fatal("Unable to open mixer device (OPEN)");
 	}
 
 	MIXERCONTROLDETAILS_UNSIGNED value;
@@ -144,20 +144,20 @@ void cPS2SoundInterface::VTable0x68(float p_left, float p_right)
 	details.cbDetails = sizeof(value);
 	details.paDetails = &value;
 	if (mixerGetControlDetails((HMIXEROBJ) mixer, &details, MIXER_GETCONTROLDETAILSF_VALUE)) {
-		FUN_004ab2a0("Unable to get volume from mixer device");
+		Fatal("Unable to get volume from mixer device");
 	}
 
 	value.dwValue = (DWORD) (p_left * 65535.0f);
 	if (value.dwValue > 0xffff) {
-		FUN_004ab2a0("Range check failed %u", value.dwValue);
+		Fatal("Range check failed %u", value.dwValue);
 	}
 
 	if (mixerSetControlDetails((HMIXEROBJ) mixer, &details, MIXER_SETCONTROLDETAILSF_VALUE)) {
-		FUN_004ab2a0("Unable to set volume from mixer device");
+		Fatal("Unable to set volume from mixer device");
 	}
 
 	if (mixerClose(mixer)) {
-		FUN_004ab2a0("Unable to close mixer device");
+		Fatal("Unable to close mixer device");
 	}
 }
 
@@ -182,20 +182,20 @@ void cPS2SoundInterface::VTable0x6c(float* p_left, float* p_right)
 	MIXERCAPS caps;
 	for (UINT i = 0; i < numDevs; i++) {
 		if (mixerGetDevCaps(i, &caps, sizeof(caps))) {
-			FUN_004ab2a0("Unable to open mixer device (CAPS)");
+			Fatal("Unable to open mixer device (CAPS)");
 			return;
 		}
 	}
 
 	if (mixerOpen(&mixer, 0, 0, 0, 0x10000)) {
-		FUN_004ab2a0("Unable to open mixer device (OPEN)");
+		Fatal("Unable to open mixer device (OPEN)");
 	}
 
 	MIXERLINE line;
 	line.dwComponentType = MIXERLINE_COMPONENTTYPE_SRC_COMPACTDISC;
 	line.cbStruct = sizeof(line);
 	if (mixerGetLineInfo((HMIXEROBJ) mixer, &line, MIXER_GETLINEINFOF_COMPONENTTYPE)) {
-		FUN_004ab2a0("Unable to get line info - CDSETVOL");
+		Fatal("Unable to get line info - CDSETVOL");
 	}
 
 	MIXERCONTROL control;
@@ -206,7 +206,7 @@ void cPS2SoundInterface::VTable0x6c(float* p_left, float* p_right)
 	controls.cbmxctrl = sizeof(control);
 	controls.pamxctrl = &control;
 	if (mixerGetLineControls((HMIXEROBJ) mixer, &controls, MIXER_GETLINECONTROLSF_ONEBYTYPE)) {
-		FUN_004ab2a0("Unable to open mixer device (OPEN)");
+		Fatal("Unable to open mixer device (OPEN)");
 	}
 
 	MIXERCONTROLDETAILS_UNSIGNED value;
@@ -218,16 +218,16 @@ void cPS2SoundInterface::VTable0x6c(float* p_left, float* p_right)
 	details.cbDetails = sizeof(value);
 	details.paDetails = &value;
 	if (mixerGetControlDetails((HMIXEROBJ) mixer, &details, MIXER_GETCONTROLDETAILSF_VALUE)) {
-		FUN_004ab2a0("Unable to get volume from mixer device");
+		Fatal("Unable to get volume from mixer device");
 	}
 
 	*p_right = *p_left = value.dwValue * (1.0f / 65535.0f);
 	if (*p_left > 1.0f || *p_left < 0.0f) {
-		FUN_004ab2a0("FPU precision prob %f", *p_left);
+		Fatal("FPU precision prob %f", *p_left);
 	}
 
 	if (mixerClose(mixer)) {
-		FUN_004ab2a0("Unable to close mixer device");
+		Fatal("Unable to close mixer device");
 	}
 }
 
@@ -283,9 +283,9 @@ void cPS2SoundInterface::FUN_004ef3b0(int p_track)
 	MultiByteToWideChar(CP_ACP, 0, file, -1, m_unk0x248f4, 0xff);
 
 	if (!m_unk0x249f4) {
-		cMemorySystem::GetInstance()->m_useCrt = 1;
+		cMemorySystem::GetMemorySys()->m_useCrt = 1;
 		m_unk0x249f4 = new cWavStream(file, 1, g_soundDriver->m_ds);
-		cMemorySystem::GetInstance()->m_useCrt = 0;
+		cMemorySystem::GetMemorySys()->m_useCrt = 0;
 		m_unk0x24870 = 1;
 		FUN_004ef560(m_unk0x249f8, m_unk0x249f8);
 	}
@@ -331,9 +331,9 @@ void cPS2SoundInterface::FUN_004ef5c0()
 {
 	if (m_unk0x2486c && m_unk0x24870) {
 		FUN_004ef520();
-		cMemorySystem::GetInstance()->m_useCrt = 1;
+		cMemorySystem::GetMemorySys()->m_useCrt = 1;
 		delete m_unk0x249f4;
-		cMemorySystem::GetInstance()->m_useCrt = 0;
+		cMemorySystem::GetMemorySys()->m_useCrt = 0;
 		m_unk0x249f4 = 0;
 		m_unk0x24870 = 0;
 	}
@@ -346,45 +346,45 @@ int cPS2SoundInterface::FUN_004ef630(HRESULT p_result)
 	case 0x80004002:
 		break;
 	case 0x80004003:
-		FUN_004ab2a0("Pointer Null - DSHOW");
+		Fatal("Pointer Null - DSHOW");
 		return 1;
 	case 0x80004004:
-		FUN_004ab2a0("Connect Pins Aborted - DSHOW");
+		Fatal("Connect Pins Aborted - DSHOW");
 		return 1;
 	case 0x80004005:
-		FUN_004ab2a0("Failed: Unknown error - DSHOW");
+		Fatal("Failed: Unknown error - DSHOW");
 		return 1;
 	case 0x80040154:
 		break;
 	case 0x80040216:
-		FUN_004ab2a0("Object has no name - DSHOW");
+		Fatal("Object has no name - DSHOW");
 		return 1;
 	case 0x80040217:
-		FUN_004ab2a0("Cannot connect pins - DSHOW");
+		Fatal("Cannot connect pins - DSHOW");
 		return 1;
 	case 0x80040218:
-		FUN_004ab2a0("Unable to find combination of Filter to suit file - DSHOW");
+		Fatal("Unable to find combination of Filter to suit file - DSHOW");
 		return 1;
 	case 0x8004022f:
-		FUN_004ab2a0("Invalid file format -DSHOW");
+		Fatal("Invalid file format -DSHOW");
 		return 1;
 	case 0x80040240:
-		FUN_004ab2a0("Unknown file type - DSHOW");
+		Fatal("Unknown file type - DSHOW");
 		return 1;
 	case 0x80040241:
-		FUN_004ab2a0("Cannot load source filter - DSHOW");
+		Fatal("Cannot load source filter - DSHOW");
 		return 1;
 	case 0x8004025f:
-		FUN_004ab2a0("NIG - DSHOW");
+		Fatal("NIG - DSHOW");
 		return 1;
 	case 0x80040265:
-		FUN_004ab2a0("Unsupported stream - DSHOW");
+		Fatal("Unsupported stream - DSHOW");
 		return 1;
 	case 0x8007000e:
-		FUN_004ab2a0("Out of Memory");
+		Fatal("Out of Memory");
 		return 1;
 	case 0x80070057:
-		FUN_004ab3b0("Invalid Argument - DSHOW");
+		MyPrintf("Invalid Argument - DSHOW");
 		return 1;
 	case 0x88780046:
 		break;
@@ -393,43 +393,43 @@ int cPS2SoundInterface::FUN_004ef630(HRESULT p_result)
 	case 0x887800aa:
 		break;
 	case 0x88781151:
-		FUN_004ab2a0("A required object is not initialized or failed to initialize");
+		Fatal("A required object is not initialized or failed to initialize");
 		return 1;
 	case 0x88781162:
 		break;
 	case 0x88781180:
-		FUN_004ab2a0("A required object is not initialized or failed to initialize");
+		Fatal("A required object is not initialized or failed to initialize");
 		return 1;
 	case 0x88781183:
-		FUN_004ab2a0("A required object is not initialized or failed to initialize");
+		Fatal("A required object is not initialized or failed to initialize");
 		return 1;
 	case 0x88781182:
-		FUN_004ab2a0("Unable to open file");
+		Fatal("Unable to open file");
 		return 1;
 	case 0x88781184:
 		break;
 	case 0x88781226:
-		FUN_004ab2a0("Performance cannot support audiopaths");
+		Fatal("Performance cannot support audiopaths");
 		return 1;
 	case 0:
 		return 0;
 	case 0x4022d:
-		FUN_004ab2a0("Duplicate Name - DSHOW");
+		Fatal("Duplicate Name - DSHOW");
 		return 1;
 	case 0x40242:
-		FUN_004ab2a0("Unable to find suitable renderer - DSHOW");
+		Fatal("Unable to find suitable renderer - DSHOW");
 		return 1;
 	case 0x40257:
-		FUN_004ab2a0("Unable to find suitable video renderer - DSHOW");
+		Fatal("Unable to find suitable video renderer - DSHOW");
 		return 1;
 	case 0x40258:
-		FUN_004ab2a0("Unable to find suitable audio renderer - DSHOW");
+		Fatal("Unable to find suitable audio renderer - DSHOW");
 		return 1;
 	default:
-		FUN_004ab2a0("Uncaught error - DSHOW");
+		Fatal("Uncaught error - DSHOW");
 		return 1;
 	}
 
-	FUN_004ab2a0("A required object is not initialized or failed to initialize");
+	Fatal("A required object is not initialized or failed to initialize");
 	return 1;
 }

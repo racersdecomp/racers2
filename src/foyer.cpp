@@ -12,7 +12,7 @@
 
 inline void cFoyerManager::FUN_inline_SetMode(int p_mode, float p_time)
 {
-	((cUnk0x478bc0*) g_unk0x5544a0->m_unk0x58)->FUN_00478dd0(p_mode, p_time);
+	((cUnk0x478bc0*) g_unk0x5544a0->m_unk0x58)->ScreenFade(p_mode, p_time);
 }
 #include "unk679e34.h"
 #include "window.h"
@@ -20,10 +20,10 @@ inline void cFoyerManager::FUN_inline_SetMode(int p_mode, float p_time)
 #include <stdio.h>
 #include <string.h>
 
-inline unsigned int cUnk0x42b330::FUN_0042b330() { return ((cSecondaryControls*) this)->FUN_0042b330(); }
+inline unsigned int cUnk0x42b330::ReadButtons() { return ((cSecondaryControls*) this)->ReadButtons(); }
 
 // The foyer target is the cutscene target (cutscene.h), which forwards to the AI object.
-inline void cFoyerTarget::FUN_004496a0(int p_a) { ((cCutsceneTarget*) this)->FUN_004496a0(p_a); }
+inline void cFoyerTarget::FreezePlayer(int p_a) { ((cCutsceneTarget*) this)->FreezePlayer(p_a); }
 
 // Static initialisers: 0x43a0e0 (2 pi, from maths.h), 0x43a100 (g_noname), 0x43a120 - 0x43a1b0
 // (float globals), 0x43a1e0 (the factory) and 0x43b1d0 (g_zeroVec). The matching jmp thunks
@@ -168,7 +168,7 @@ void cFoyerManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x43a3d0
-void cFoyerManager::FUN_0043a3d0()
+void cFoyerManager::Begin()
 {
 	m_state = 0;
 	m_unk0xe4 = m_unk0xe8;
@@ -223,8 +223,8 @@ int cFoyerManager::VTable0x18(float p_time)
 		cFoyerStartPos* start = m_startPos[slot];
 		((cLegoRacer*) m_unk0x64)->VTable0x5c(&start->m_pos, 1);
 		((cLegoRacer*) m_unk0x64)->VTable0x60(&start->m_rot, 1);
-		g_unk0x554480->FUN_00433050((cHudCar*) m_unk0x64);
-		FUN_0043ac30(1);
+		g_unk0x554480->GetHUDForRacer((cHudCar*) m_unk0x64);
+		SetTargetPos(1);
 		m_unk0x150 = 0;
 		cStoryManager* save = g_unk0x554484;
 		int scene = save->FUN_00411a30(gpRaceData->m_unk0x0c);
@@ -240,9 +240,9 @@ int cFoyerManager::VTable0x18(float p_time)
 				m_unk0x150 = (cCutscene*) FUN_0047f990(g_progressScriptNames[scene].m_name);
 			}
 			if (m_unk0x150) {
-				m_unk0x150->FUN_0047fa00((cCutsceneTarget*) m_unk0x64, 1);
+				m_unk0x150->Activate((cCutsceneTarget*) m_unk0x64, 1);
 				m_state = 2;
-				FUN_0043ac30(0);
+				SetTargetPos(0);
 			}
 			else {
 				m_unk0x154 = -1;
@@ -254,14 +254,14 @@ int cFoyerManager::VTable0x18(float p_time)
 		}
 
 		FUN_004af2f0(1)->VTable0x2c(0);
-		g_unk0x5543f8.FUN_0040a290(2, 1);
+		g_unk0x5543f8.PlayMusic(2, 1);
 		gpInputSystem->VTable0x00(1);
-		FUN_0043b070();
+		SetBossGate();
 		if (gpRaceData->m_unk0x0c == 0) {
-			FUN_0043b1f0(g_unk0x554484->m_unk0x1de4);
+			SetChallengePositions(g_unk0x554484->m_unk0x1de4);
 		}
 
-		FUN_inline_GetFrameTimer()->FUN_004a3810(0);
+		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		return 1;
 	}
 	case 1: {
@@ -283,7 +283,7 @@ int cFoyerManager::VTable0x18(float p_time)
 			case 3:
 			case 4: {
 				sRaceBits bits = g_unk0x554484->m_raceBits;
-				if (bits.FUN_0040b0f0(gpRaceData->m_unk0x0c, spot + 1) || gpRaceData->m_unk0x04 == 0) {
+				if (bits.IsTrackUnlocked(gpRaceData->m_unk0x0c, spot + 1) || gpRaceData->m_unk0x04 == 0) {
 					FUN_0043aaf0(spot + 1);
 				}
 				break;
@@ -298,16 +298,16 @@ int cFoyerManager::VTable0x18(float p_time)
 				int index = g_unk0x554484->FUN_00411cb0(0);
 				cCutscene* scene = m_jumps[0][index - 7]; // FUN_00411cb0 returns 7 - 11
 				if (scene) {
-					scene->FUN_0047fa00((cCutsceneTarget*) m_unk0x64, 1);
+					scene->Activate((cCutsceneTarget*) m_unk0x64, 1);
 					m_unk0x154 = index;
 					m_unk0x150 = scene;
 					m_state = 2;
-					FUN_0043ac30(0);
+					SetTargetPos(0);
 				}
 				break;
 			}
 			default:
-				g_unk0x55dfd4->FUN_0045f930(0);
+				g_unk0x55dfd4->ClearString(0);
 			}
 		}
 
@@ -315,7 +315,7 @@ int cFoyerManager::VTable0x18(float p_time)
 		return 1;
 	}
 	case 2: {
-		if (m_unk0x150->FUN_004801c0()) {
+		if (m_unk0x150->IsRunning()) {
 			break;
 		}
 
@@ -335,11 +335,11 @@ int cFoyerManager::VTable0x18(float p_time)
 				FUN_0043aac0(m_unk0x60 - 8);
 			}
 			else if (result == 3) {
-				g_unk0x554484->FUN_00411e50();
+				g_unk0x554484->AtJumpPointNotTeleporting();
 				m_state = 1;
 			}
 			else {
-				FUN_0043ac30(1);
+				SetTargetPos(1);
 				m_state = 1;
 			}
 			break;
@@ -347,14 +347,14 @@ int cFoyerManager::VTable0x18(float p_time)
 		case 9:
 		case 10:
 		case 11:
-			g_unk0x554484->FUN_00411e50();
+			g_unk0x554484->AtJumpPointNotTeleporting();
 			m_state = 1;
 			break;
 		default:
 			m_state = 1;
-			FUN_0043ac30(1);
+			SetTargetPos(1);
 			if (gpRaceData->m_unk0x0c == 0) {
-				FUN_0043b1f0(m_unk0x154 + 1);
+				SetChallengePositions(m_unk0x154 + 1);
 			}
 		}
 
@@ -372,9 +372,9 @@ int cFoyerManager::VTable0x18(float p_time)
 		}
 		break;
 	case 4: {
-		FUN_0043aa60();
+		EndFoyer();
 		gpRaceData->m_unk0x08 = 6;
-		FUN_inline_Unk554470()->FUN_00428650();
+		FUN_inline_Unk554470()->SetRaceData();
 		int next = gpRaceData->m_unk0x0c;
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
@@ -382,14 +382,14 @@ int cFoyerManager::VTable0x18(float p_time)
 		return 1;
 	}
 	case 5:
-		FUN_0043aa60();
-		g_unk0x554484->FUN_00411db0(m_unk0xe0);
+		EndFoyer();
+		g_unk0x554484->TeleportToWorld(m_unk0xe0);
 		m_unk0xe0 = -1;
 		return 1;
 	case 6: {
-		FUN_0043aa60();
+		EndFoyer();
 		gpRaceData->m_unk0x08 = 4;
-		FUN_inline_Unk554470()->FUN_00428650();
+		FUN_inline_Unk554470()->SetRaceData();
 		int next = gpRaceData->m_unk0x0c;
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
@@ -397,17 +397,17 @@ int cFoyerManager::VTable0x18(float p_time)
 		return 1;
 	}
 	case 7: {
-		unsigned int buttons = FUN_inline_Unk554470()->m_unk0x78->FUN_0042b330() & 0x202;
+		unsigned int buttons = FUN_inline_Unk554470()->m_unk0x78->ReadButtons() & 0x202;
 		m_unk0x158 = m_unk0x158 - p_time;
 		if (m_unk0x158 < 0.0f || buttons != 0) {
 			g_unk0x554490->FUN_00460070();
-			FUN_0043aba0(0);
+			FreezePlayers(0);
 			m_state = 1;
 		}
 		break;
 	}
 	case 8:
-		FUN_0043aa60();
+		EndFoyer();
 		if (m_unk0xe4 == 0 && m_unk0xe8 == 0) {
 			g_unk0x554450 = 2;
 			g_unk0x554454 = 0;
@@ -424,20 +424,20 @@ int cFoyerManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43aa60
-void cFoyerManager::FUN_0043aa60()
+void cFoyerManager::EndFoyer()
 {
-	g_unk0x5543f8.FUN_0040a3b0();
+	g_unk0x5543f8.StopMusic();
 	gpInputSystem->VTable0x00(0);
-	m_unk0x64->FUN_004496a0(1);
-	g_unk0x554480->FUN_00433090();
-	g_unk0x5543f8.FUN_00409880();
+	m_unk0x64->FreezePlayer(1);
+	g_unk0x554480->ClearAllHUDs();
+	g_unk0x5543f8.DestroyFoyer();
 	m_state = 9;
 }
 
 // FUNCTION: LEGORACERS2 0x43aab0
 void cFoyerManager::FUN_0043aab0()
 {
-	FUN_0043ab70(8);
+	DoScreenFade(8);
 }
 
 // FUNCTION: LEGORACERS2 0x43aac0
@@ -453,7 +453,7 @@ void cFoyerManager::FUN_0043aaf0(int p_a)
 {
 	gpRaceData->m_unk0x10 = p_a;
 	if (gpRaceData->m_unk0x0c) {
-		FUN_0043ab70(4);
+		DoScreenFade(4);
 		g_unk0x554484->m_unk0x1df0 = p_a - 1;
 	} else {
 		m_state = 4;
@@ -465,12 +465,12 @@ void cFoyerManager::FUN_0043aaf0(int p_a)
 void cFoyerManager::FUN_0043ab40(int p_a, int p_b)
 {
 	gpRaceData->m_unk0x10 = p_a + 1;
-	FUN_0043ab70(6);
+	DoScreenFade(6);
 	g_unk0x554484->m_unk0x1df0 = p_b + 5;
 }
 
 // FUNCTION: LEGORACERS2 0x43ab70
-void cFoyerManager::FUN_0043ab70(int p_a)
+void cFoyerManager::DoScreenFade(int p_a)
 {
 	m_state = 3;
 	m_nextState = p_a;
@@ -478,13 +478,13 @@ void cFoyerManager::FUN_0043ab70(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43aba0
-void cFoyerManager::FUN_0043aba0(int p_a)
+void cFoyerManager::FreezePlayers(int p_a)
 {
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-		m_unk0x64->FUN_004496a0(p_a);
+		m_unk0x64->FreezePlayer(p_a);
 	}
 
-	FUN_0043ac30(p_a == 0);
+	SetTargetPos(p_a == 0);
 }
 
 // FUNCTION: LEGORACERS2 0x43abf0
@@ -499,7 +499,7 @@ int cFoyerManager::FUN_0043abf0(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x43ac30
-void cFoyerManager::FUN_0043ac30(int p_a)
+void cFoyerManager::SetTargetPos(int p_a)
 {
 	int other;
 	if (gpRaceData->m_unk0x04 != 0 && m_unk0xe4 == 0) {
@@ -548,7 +548,7 @@ void cFoyerManager::FUN_0043ad10(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x43ad60
-void cFoyerManager::FUN_0043ad60(int p_a)
+void cFoyerManager::LoadJumpPointScripts(int p_a)
 {
 	int count = p_a ? 1 : 5;
 	sFileName name;
@@ -563,7 +563,7 @@ void cFoyerManager::FUN_0043ad60(int p_a)
 			}
 
 			for (int j = 0; j < n; j++) {
-				FUN_0043aec0(&name, p_a, i, j);
+				GetJumpPointScriptFileName(&name, p_a, i, j);
 				m_jumps[i][j] = FUN_0047f820(name.m_name);
 			}
 		}
@@ -571,7 +571,7 @@ void cFoyerManager::FUN_0043ad60(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43ae20
-void cFoyerManager::FUN_0043ae20(int p_a)
+void cFoyerManager::DestroyJumpPointScripts(int p_a)
 {
 	sFileName name;
 	int n = p_a ? 1 : 5;
@@ -579,7 +579,7 @@ void cFoyerManager::FUN_0043ae20(int p_a)
 		if (i != p_a) {
 			for (int j = 4; j >= 0; j--) {
 				if (m_jumps[i][j]) {
-					FUN_0043aec0(&name, p_a, i, j);
+					GetJumpPointScriptFileName(&name, p_a, i, j);
 					FUN_0047f910(name.m_name);
 					m_jumps[i][j] = 0;
 				}
@@ -590,7 +590,7 @@ void cFoyerManager::FUN_0043ae20(int p_a)
 
 // Builds the path of the jump point script for a world, area and jump kind.
 // FUNCTION: LEGORACERS2 0x43aec0
-void cFoyerManager::FUN_0043aec0(sFileName* p_out, int p_a, int p_b, int p_c)
+void cFoyerManager::GetJumpPointScriptFileName(sFileName* p_out, int p_a, int p_b, int p_c)
 {
 	char levelName[0x40];
 	if (FUN_004b4a60("/levelname")) {
@@ -607,30 +607,30 @@ void cFoyerManager::FUN_0043aec0(sFileName* p_out, int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x43afb0
-void cFoyerManager::FUN_0043afb0(int p_i)
+void cFoyerManager::NotifyScriptHasStarted(int p_i)
 {
 	if (p_i != -1) {
 		m_unk0x150 = (cCutscene*) FUN_0047f990(g_progressScriptNames[p_i].m_name);
 		if (m_unk0x150) {
 			m_unk0x154 = p_i;
 			m_state = 2;
-			FUN_0043ac30(0);
+			SetTargetPos(0);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x43b000
-void cFoyerManager::FUN_0043b000(int p_i)
+void cFoyerManager::ActivateJumpPointScript(int p_i)
 {
 	int j = g_unk0x554484->FUN_00411cb0(p_i);
 	cCutscene* cutscene = m_jumps[p_i][j - 7]; // FUN_00411cb0 returns 7 - 11
 	if (cutscene) {
-		if (!cutscene->FUN_004801c0()) {
-			cutscene->FUN_0047fa00((cCutsceneTarget*) m_unk0x64, 1);
+		if (!cutscene->IsRunning()) {
+			cutscene->Activate((cCutsceneTarget*) m_unk0x64, 1);
 			m_unk0x154 = j;
 			m_unk0x150 = cutscene;
 			m_state = 2;
-			FUN_0043ac30(0);
+			SetTargetPos(0);
 			m_unk0x60 = p_i + 8;
 		}
 	}
@@ -663,13 +663,13 @@ static inline void FUN_inline_Hide(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x43b070
-void cFoyerManager::FUN_0043b070()
+void cFoyerManager::SetBossGate()
 {
 	if (gpRaceData->m_unk0x0c != 0 && m_unk0xe4 == 0) {
 		cStoryManager* save = g_unk0x554484;
 		cObject* barrier = FUN_004a37f0(&sName24("boss_barrier"), 0, 0);
 		cObject* barrier2 = FUN_004a37f0(&sName24("boss_barrier2"), 0, 0);
-		if (save->m_raceBits.FUN_0040b0f0(gpRaceData->m_unk0x0c, 5)) {
+		if (save->m_raceBits.IsTrackUnlocked(gpRaceData->m_unk0x0c, 5)) {
 			if (barrier) {
 				FUN_inline_Show(barrier);
 				FUN_004b9830((cCollisionObject*) barrier->m_unk0x54->m_unk0x08);
@@ -697,7 +697,7 @@ void cFoyerManager::FUN_0043b070()
 sFoyerVec3Zero g_unk0x56cb80;
 
 // FUNCTION: LEGORACERS2 0x43b1f0
-void cFoyerManager::FUN_0043b1f0(int p_a)
+void cFoyerManager::SetChallengePositions(int p_a)
 {
 	const int* entry = g_unk0x530c9c[p_a];
 	for (int i = 0; i < 4; i++) {
@@ -723,7 +723,7 @@ void cFoyerManager::FUN_0043b1f0(int p_a)
 	}
 
 	if (p_a == 1) {
-		if (g_unk0x554484->m_raceBits.FUN_0040b140(0)) {
+		if (g_unk0x554484->m_raceBits.HasWorldBeenVisited(0)) {
 			cCutscene* scene = (cCutscene*) FUN_0047f990("intro");
 			cFoyerNode* node = (cFoyerNode*) scene->FUN_004801a0(1);
 			cPosRotObject* spot = (cPosRotObject*) FUN_004a37f0(&sName24("intro2_sparkypos"), 1, 0);

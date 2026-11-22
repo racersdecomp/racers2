@@ -49,7 +49,7 @@ void cSplineSkeleton::FUN_004a2f10()
 			m_unk0xbc = 1;
 			m_unk0x98 = len * 0.01f;
 			if (((cSplineTarget*) m_target)->m_unk0x1e4) {
-				FUN_004d6aa0();
+				ResetAnimParams();
 			}
 			sVec3 zero;
 			zero.m_x = 0;
@@ -105,7 +105,7 @@ struct sQuatLook : public sQuat {
 	{
 		*(sVec3*) this = sVec3Init(0.0f, 0.0f, 0.0f);
 		m_w = 1.0f;
-		FUN_004a5850(p_from, p_to, p_up, 0);
+		CreateLineOfSightOri(p_from, p_to, p_up, 0);
 	}
 };
 
@@ -125,7 +125,7 @@ int cSplineSkeleton::VTable0x18(float p_time)
 	}
 
 	if (m_unk0xbc && ((cSplineTarget*) m_target)->m_unk0x1e4) {
-		FUN_004d6aa0();
+		ResetAnimParams();
 	}
 
 	// x, y: sideways drift speeds; z: speed along the spline
@@ -154,16 +154,16 @@ int cSplineSkeleton::VTable0x18(float p_time)
 
 	sVec3 point;
 	int segment;
-	float fraction = m_spline->FUN_004d1d90(&point, t, &segment);
+	float fraction = m_spline->GetPointAtDistance(&point, t, &segment);
 	m_unk0x98 = t;
 
 	sVec3Init up(0.0f, 1.0f, 0.0f);
 	if (m_unk0x9c & 4) {
-		m_spline->FUN_004d1390(&up, segment, fraction);
+		m_spline->GetNormal(&up, segment, fraction);
 	}
 
 	sVec3 tangent;
-	m_spline->FUN_004d11c0(&tangent, segment, fraction);
+	m_spline->GetDirection(&tangent, segment, fraction);
 
 	sQuatLook rot(tangent, sVec3Init(0.0f, 0.0f, 0.0f), up);
 
@@ -235,7 +235,7 @@ int cRegisterSplineSkeleton::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned
 }
 
 // FUNCTION: LEGORACERS2 0x4d6aa0
-void cSplineSkeleton::FUN_004d6aa0()
+void cSplineSkeleton::ResetAnimParams()
 {
 	((cSplineTarget*) m_target)->m_unk0x1e4->FUN_004c5790();
 	float v = *(float*) &m_unk0xb8;

@@ -66,7 +66,7 @@ void cCollisionSFXManager::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x43ccc0
-void cCollisionSFXManager::FUN_0043ccc0(int p_index, const sVec3* p_pos, float p_speed)
+void cCollisionSFXManager::StartCollSFX(int p_index, const sVec3* p_pos, float p_speed)
 {
 	if (p_index > 0 && p_index <= m_count) {
 		float volume = FUN_0043cd30(p_speed);

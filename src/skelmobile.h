@@ -50,11 +50,11 @@ class cWalkerSkeleton : public cSkeleton {
 public:
 	cWalkerSkeleton(sSkeletonDesc* p_desc); // 0x452460, out of line
 
-	void FUN_004524c0(cLegoRacer* p_owner, int p_a);
-	void FUN_004525b0(float p_time, int p_a);
-	void FUN_00452a40(const sQuat* p_rot);
-	void FUN_00452a80(float p_time);
-	void FUN_00453210(int p_index);
+	void InitialiseWalkingValues(cLegoRacer* p_owner, int p_a);
+	void MoveWalkerSkeleton(float p_time, int p_a);
+	void SetForwardDirFromQuat(const sQuat* p_rot);
+	void SteerWalkerSkeletonByAngle(float p_time);
+	void ProcessFootsteps(int p_index);
 
 	int VTable0x20(); // 0x452fc0 (and the body's slot 11, thunk 0x43e9d0)
 	int VTable0x24(); // 0x452dd0 (and the body's slot 12, thunk 0x43e9e0)

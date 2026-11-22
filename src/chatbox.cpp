@@ -82,12 +82,12 @@ void cKeyQueue::FUN_00495010()
 cChatHandler::cChatHandler()
 	: m_current(0), m_dirty(1)
 {
-	FUN_00495060();
-	FUN_00495080();
+	ClearEditLine();
+	ClearLines();
 }
 
 // FUNCTION: LEGORACERS2 0x495060
-void cChatHandler::FUN_00495060()
+void cChatHandler::ClearEditLine()
 {
 	for (int i = 0; i < 0x18; i++) {
 		m_lines[0].m_text[i] = 0;
@@ -97,7 +97,7 @@ void cChatHandler::FUN_00495060()
 }
 
 // FUNCTION: LEGORACERS2 0x495080
-void cChatHandler::FUN_00495080()
+void cChatHandler::ClearLines()
 {
 	for (int i = 1; i <= 10; i++) {
 		for (int j = 0; j < 0x18; j++) {
@@ -170,13 +170,13 @@ void cChatHandler::FUN_00495150()
 		}
 
 		gpNetworkManager->VTable0x48(&msg, 0x34, 0x4a, m_playerId, reply);
-		FUN_00495060();
+		ClearEditLine();
 		m_dirty = 1;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4952b0
-void cChatHandler::FUN_004952b0()
+void cChatHandler::Update()
 {
 	cKeyQueue* keys = &m_keys;
 
@@ -209,7 +209,7 @@ void cChatHandler::FUN_004952b0()
 }
 
 // FUNCTION: LEGORACERS2 0x495360
-int* cSlotPool::FUN_00495360()
+int* cSlotPool::GetTracker()
 {
 	for (int i = 0; i < 0x80; i++) {
 		if (!m_used[i]) {

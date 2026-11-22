@@ -154,7 +154,7 @@ float g_unk0x543640 = 1.0f;
 
 // CRYSTL / CRYSTL1: the material pulses between dark and bright while its texture rotates.
 // FUNCTION: LEGORACERS2 0x45e090
-int FUN_0045e090(sUnk0x4c06d0* p_material, int p_mode)
+int CrystalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 {
 	static sFxMatrix s_matrix;
 	static sFxVec3 s_offset;
@@ -169,7 +169,7 @@ int FUN_0045e090(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_x += c_unk0x53259c;
 		s_angles.m_y = s_angles.m_y + 0.0025f;
 		s_angles.m_z += c_unk0x532594;
-		s_matrix.FUN_004a4f60(s_angles);
+		s_matrix.RotAnglesToMatrix(s_angles);
 		g_unk0x570c18 = (c_pi + c_pi) / (int) (g_unk0x579140 * 8) + g_unk0x570c18;
 		float s = (float) sin(g_unk0x570c18);
 		float dark = s * 0.15f + c_unk0x532590;
@@ -194,12 +194,12 @@ int FUN_0045e090(sUnk0x4c06d0* p_material, int p_mode)
 // FUNCTION: LEGORACERS2 0x45e2b0
 int FUN_0045e2b0(sUnk0x4c06d0* p_material, int p_mode)
 {
-	return FUN_0045e090(p_material, p_mode);
+	return CrystalMaterialAnimator(p_material, p_mode);
 }
 
 // CRYSTL2: a slower, brighter variant.
 // FUNCTION: LEGORACERS2 0x45e2d0
-int FUN_0045e2d0(sUnk0x4c06d0* p_material, int p_mode)
+int CrystalMaterialAnimator2(sUnk0x4c06d0* p_material, int p_mode)
 {
 	static sFxMatrix s_matrix;
 	static sFxVec3 s_offset;
@@ -214,7 +214,7 @@ int FUN_0045e2d0(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_x += c_unk0x53259c;
 		s_angles.m_y = s_angles.m_y + 0.0025f;
 		s_angles.m_z += c_unk0x532594;
-		s_matrix.FUN_004a4f60(s_angles);
+		s_matrix.RotAnglesToMatrix(s_angles);
 		g_unk0x570c1c = (c_pi + c_pi) / (int) (g_unk0x579140 << 4) + g_unk0x570c1c;
 		float s = (float) sin(g_unk0x570c1c);
 		float dark = s * 0.15f + c_unk0x532590;
@@ -252,7 +252,7 @@ static inline float FxFadeValue(const sFxFade* p_e)
 }
 
 // FUNCTION: LEGORACERS2 0x45e520
-int FUN_0045e520(sUnk0x4c06d0* p_material, int p_mode)
+int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 {
 	static sFxMatrix s_matrix;
 	static sFxVec3 s_offset;
@@ -276,7 +276,7 @@ int FUN_0045e520(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_x = s_angles.m_x + 0.03f;
 		s_angles.m_y = s_angles.m_y + 0.05f;
 		s_angles.m_z = s_angles.m_z + 0.02f;
-		s_matrix.FUN_004a4f60(s_angles);
+		s_matrix.RotAnglesToMatrix(s_angles);
 		g_unk0x570c24 = g_unk0x570c24 + s_hueStep;
 		int scratch;
 		int hue = (int) (g_unk0x570c24 >> 16) % 360;
@@ -296,16 +296,16 @@ int FUN_0045e520(sUnk0x4c06d0* p_material, int p_mode)
 
 // MSHIELD: the same fade table, no colour cycling.
 // FUNCTION: LEGORACERS2 0x45e7a0
-int FUN_0045e7a0(sUnk0x4c06d0* p_material, int p_mode)
+int MechShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 {
-	static sFxMatrix s_matrix;
-	static sFxVec3 s_offset;
-	static sFxVec3 s_angles;
+	static sFxMatrix RotationMatrix;
+	static sFxVec3 Translation;
+	static sFxVec3 Rotation;
 
 	if (p_mode == 0) {
 		cRenderer* renderer = g_renderer;
 		cRenderObject* instance = renderer->m_unk0x4cc;
-		renderer->VTable0x168(1, &s_matrix, &s_offset);
+		renderer->VTable0x168(1, &RotationMatrix, &Translation);
 		sFxFade* e = g_unk0x570490;
 		for (int i = 0; i < g_unk0x570c20; i++, e++) {
 			if (e->m_key == instance) {
@@ -315,17 +315,17 @@ int FUN_0045e7a0(sUnk0x4c06d0* p_material, int p_mode)
 		}
 	}
 	else if (p_mode == 1) {
-		s_angles.m_x = s_angles.m_x + 0.03f;
-		s_angles.m_y = s_angles.m_y + 0.05f;
-		s_angles.m_z = s_angles.m_z + 0.02f;
-		s_matrix.FUN_004a4f60(s_angles);
+		Rotation.m_x = Rotation.m_x + 0.03f;
+		Rotation.m_y = Rotation.m_y + 0.05f;
+		Rotation.m_z = Rotation.m_z + 0.02f;
+		RotationMatrix.RotAnglesToMatrix(Rotation);
 	}
 	return 1;
 }
 
 // Adds a model to the fade table (value = the opacity as raw float bits).
 // FUNCTION: LEGORACERS2 0x45e930
-void cGameManager::FUN_0045e930(cRenderObject* p_model, int p_a)
+void cGameManager::AddToShieldAnimator(cRenderObject* p_model, int p_a)
 {
 	int count = g_unk0x570c20;
 	if (count != 0xbe) {
@@ -338,7 +338,7 @@ void cGameManager::FUN_0045e930(cRenderObject* p_model, int p_a)
 
 // Removes every entry of a model (the last entry moves into the hole).
 // FUNCTION: LEGORACERS2 0x45e960
-void cGameManager::FUN_0045e960(cRenderObject* p_model)
+void cGameManager::RemoveFromShieldAnimator(cRenderObject* p_model)
 {
 	int i;
 	for (i = 0; i < g_unk0x570c20; i++) {
@@ -352,7 +352,7 @@ void cGameManager::FUN_0045e960(cRenderObject* p_model)
 
 // Sets the opacity of a model's entries.
 // FUNCTION: LEGORACERS2 0x45e9b0
-void cGameManager::FUN_0045e9b0(cRenderObject* p_model, float p_a)
+void cGameManager::SetShieldAnimator(cRenderObject* p_model, float p_a)
 {
 	int i;
 	for (i = 0; i < g_unk0x570c20; i++) {
@@ -379,12 +379,12 @@ int FUN_0045e9e0(sUnk0x4c06d0* p_material, int p_mode)
 		g_unk0x570c28 = g_unk0x570c28 + s_step;
 		if (g_unk0x570c28 > c_pi + c_pi) {
 			g_unk0x570c28 = g_unk0x570c28 - (c_pi + c_pi);
-			cRandom* rnd = FUN_004b99b0();
+			cRandom* rnd = GetRandomWrapper();
 			if (rnd->m_float1.FUN_inline_Next01() > 0.8f) {
 				g_unk0x54363c = 0.4f;
 			}
 			else {
-				rnd = FUN_004b99b0();
+				rnd = GetRandomWrapper();
 				g_unk0x54363c = rnd->m_float1.FUN_inline_Next01() * 0.25f;
 			}
 		}
@@ -396,7 +396,7 @@ int FUN_0045e9e0(sUnk0x4c06d0* p_material, int p_mode)
 
 // TRACKS: scrolls a texture along a body's velocity (the table filled by 0x45edf0).
 // FUNCTION: LEGORACERS2 0x45ec40
-int FUN_0045ec40(sUnk0x4c06d0* p_material, int p_mode)
+int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 {
 	if (p_mode == 0) {
 		cRenderObject* instance = g_renderer->m_unk0x4cc;
@@ -497,7 +497,7 @@ inline void FUN_inline_FxSetColour(sMaterialColourValue* p_dst, float p_r, float
 // "PORTAL" in the instance being drawn (fitted to the mesh's extent, rotated and zoomed over
 // time); mode 1 animates the angles; mode 2 sets the material defaults.
 // FUNCTION: LEGORACERS2 0x45ee90
-int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
+int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 {
 	static sFxMatrix s_matrix0;
 	static sFxMatrix s_matrix1;
@@ -517,7 +517,7 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 			cRenderGroup* mesh = g->m_meshes;
 			int count = g->m_numMeshes;
 			for (int j = 0; j < count; j++) {
-						sUnk0x4c06d0* material = g_renderer->FUN_004c06d0(mesh->m_unk0x04);
+						sUnk0x4c06d0* material = g_renderer->GetMaterial(mesh->m_unk0x04);
 						if (material != 0 && strcmp(&material->m_unk0x4c, name) == 0) {
 							cVertexBufferView* vb = mesh->m_unk0x0c;
 							mesh->m_flags.m_word |= 0x20;
@@ -577,9 +577,9 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 	}
 	if (p_mode == 1) {
 		s_angles.m_z += c_unk0x532594;
-		s_matrix0.FUN_004a4f60(s_angles);
+		s_matrix0.RotAnglesToMatrix(s_angles);
 		float spin = s_angles.m_z;
-		s_matrix1.FUN_004a4f60(sFxVec3C(0.0f, 0.0f, spin * c_unk0x5325a8));
+		s_matrix1.RotAnglesToMatrix(sFxVec3C(0.0f, 0.0f, spin * c_unk0x5325a8));
 		s_axis0.FUN_inline_Set(s_matrix1.m_m[0][0], s_matrix1.m_m[1][0], s_matrix1.m_m[2][0]);
 		s_axis1.FUN_inline_Set(s_matrix1.m_m[0][1], s_matrix1.m_m[1][1], s_matrix1.m_m[2][1]);
 		float twoPi = c_pi + c_pi;
@@ -605,28 +605,28 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 
 // Registers the callbacks.
 // FUNCTION: LEGORACERS2 0x45f610
-void cGameManager::FUN_0045f610()
+void cGameManager::RegisterMaterialAnimators()
 {
-	g_renderer->FUN_004c10d0("CRYSTL", (tMaterialCallback) FUN_0045e090);
+	g_renderer->FUN_004c10d0("CRYSTL", (tMaterialCallback) CrystalMaterialAnimator);
 	g_renderer->FUN_004c10d0("CRYSTL1", (tMaterialCallback) FUN_0045e2b0);
-	g_renderer->FUN_004c10d0("CRYSTL2", (tMaterialCallback) FUN_0045e2d0);
-	g_renderer->FUN_004c10d0("SHIELD", (tMaterialCallback) FUN_0045e520);
-	g_renderer->FUN_004c10d0("MSHIELD", (tMaterialCallback) FUN_0045e7a0);
+	g_renderer->FUN_004c10d0("CRYSTL2", (tMaterialCallback) CrystalMaterialAnimator2);
+	g_renderer->FUN_004c10d0("SHIELD", (tMaterialCallback) ShieldMaterialAnimator);
+	g_renderer->FUN_004c10d0("MSHIELD", (tMaterialCallback) MechShieldMaterialAnimator);
 	g_renderer->FUN_004c10d0("SHAFTS", (tMaterialCallback) FUN_0045e9e0);
-	g_renderer->FUN_004c10d0("TRACKS", (tMaterialCallback) FUN_0045ec40);
-	g_renderer->FUN_004c10d0("PORTAL", (tMaterialCallback) FUN_0045ee90);
+	g_renderer->FUN_004c10d0("TRACKS", (tMaterialCallback) TankTrackMaterialAnimator);
+	g_renderer->FUN_004c10d0("PORTAL", (tMaterialCallback) PortalMaterialAnimator);
 }
 
 // Unregisters them.
 // FUNCTION: LEGORACERS2 0x45f6c0
 void cGameManager::FUN_0045f6c0()
 {
-	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045ee90);
-	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045ec40);
+	g_renderer->FUN_004c1150((tMaterialCallback) PortalMaterialAnimator);
+	g_renderer->FUN_004c1150((tMaterialCallback) TankTrackMaterialAnimator);
 	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045e9e0);
-	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045e7a0);
-	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045e520);
-	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045e2d0);
+	g_renderer->FUN_004c1150((tMaterialCallback) MechShieldMaterialAnimator);
+	g_renderer->FUN_004c1150((tMaterialCallback) ShieldMaterialAnimator);
+	g_renderer->FUN_004c1150((tMaterialCallback) CrystalMaterialAnimator2);
 	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045e2b0);
-	g_renderer->FUN_004c1150((tMaterialCallback) FUN_0045e090);
+	g_renderer->FUN_004c1150((tMaterialCallback) CrystalMaterialAnimator);
 }

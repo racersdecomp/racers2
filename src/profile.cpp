@@ -37,7 +37,7 @@ static inline sProfileTimer& ProfTimer(sProfileTimer* p_timers, int p_index)
 
 static inline cTextString* ProfCreateText(sUnk0x4b3470Desc* p_desc)
 {
-	return g_overlayManager.FUN_004b3470((const sOverlayTextDesc*) p_desc, -1);
+	return g_overlayManager.GetTextString((const sOverlayTextDesc*) p_desc, -1);
 }
 
 static inline cOverlay* ProfSprite(cOverlay* p_sprite)
@@ -47,7 +47,7 @@ static inline cOverlay* ProfSprite(cOverlay* p_sprite)
 
 static inline cOverlay* ProfCreate(sUnk0x4b33b0Desc* p_desc)
 {
-	return g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) p_desc);
+	return g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) p_desc);
 }
 
 // FUNCTION: LEGORACERS2 0x4e74c0
@@ -57,7 +57,7 @@ cProfiler::cProfiler()
 	float scale;
 	int enabled;
 
-	FUN_0049adc0(&scale, &enabled, &fontName);
+	TimeBar_UserFunc_SetParams(&scale, &enabled, &fontName);
 
 	cUnk0x4c3540* font = new cUnk0x4c3540(0x62, (const char*) &fontName, 0, 0x2e, 0);
 	m_font = font;
@@ -79,13 +79,13 @@ cProfiler::cProfiler()
 
 	for (i = 0; i < 10; i++) {
 		ProfTimer(m_timers, i).m_bar = ProfCreate(&spriteDesc);
-		ProfSprite(ProfTimer(m_timers, i).m_bar)->FUN_004b2e20(0);
+		ProfSprite(ProfTimer(m_timers, i).m_bar)->SetVisibility(0);
 
 		sVec2 pos(c_profileLeft, y);
-		ProfSprite(ProfTimer(m_timers, i).m_bar)->FUN_004b2e40(&pos);
+		ProfSprite(ProfTimer(m_timers, i).m_bar)->SetPosition(&pos);
 
 		sVec2 size(0.0f, c_profileRowHeight * 0.5f);
-		ProfSprite(ProfTimer(m_timers, i).m_bar)->FUN_004b2f30(&size);
+		ProfSprite(ProfTimer(m_timers, i).m_bar)->SetSize(&size);
 
 		labelPos.m_y = y - c_profileRowHeight * 0.5f;
 		*(sVec2*) &textDesc.m_pos = labelPos;
@@ -98,13 +98,13 @@ cProfiler::cProfiler()
 
 	for (i = 0; i < 0x14; i++) {
 		m_markers[i] = ProfCreate(&spriteDesc);
-		ProfSprite(m_markers[i])->FUN_004b2e20(1);
+		ProfSprite(m_markers[i])->SetVisibility(1);
 
 		sVec2 pos(0.0f, c_profileTop);
-		ProfSprite(m_markers[i])->FUN_004b2e40(&pos);
+		ProfSprite(m_markers[i])->SetPosition(&pos);
 
 		sVec2 size(0.01f, 0.01f);
-		ProfSprite(m_markers[i])->FUN_004b2f30(&size);
+		ProfSprite(m_markers[i])->SetSize(&size);
 	}
 }
 
@@ -119,10 +119,10 @@ inline void cProfiler::FUN_inline_SetScale(float p_scale)
 
 	for (i = 0; i < 4; i++) {
 		sVec2 pos((c_profileRight - c_profileLeft) * ((float) i * c_profile60Hz / m_scale) + c_profileLeft, c_profileTop);
-		m_markers[i]->FUN_004b2e40(&pos);
+		m_markers[i]->SetPosition(&pos);
 
 		sVec2 size(0.01f, 0.02f);
-		m_markers[i]->FUN_004b2f30(&size);
+		m_markers[i]->SetSize(&size);
 	}
 
 	for (i = 0; i < 4; i++) {
@@ -130,10 +130,10 @@ inline void cProfiler::FUN_inline_SetScale(float p_scale)
 			(c_profileRight - c_profileLeft) * (((float) i * c_profile60Hz + c_profile120Hz) / m_scale) + c_profileLeft,
 			c_profileTop
 		);
-		m_markers[4 + i]->FUN_004b2e40(&pos);
+		m_markers[4 + i]->SetPosition(&pos);
 
 		sVec2 size(0.005f, 0.02f);
-		m_markers[4 + i]->FUN_004b2f30(&size);
+		m_markers[4 + i]->SetSize(&size);
 	}
 
 	for (i = 0; i < 4; i++) {
@@ -145,10 +145,10 @@ inline void cProfiler::FUN_inline_SetScale(float p_scale)
 					c_profileLeft,
 				c_profileTop
 			);
-			m_markers[8 + i * 2 + j]->FUN_004b2e40(&pos);
+			m_markers[8 + i * 2 + j]->SetPosition(&pos);
 
 			sVec2 size(0.005f, 0.01f);
-			m_markers[8 + i * 2 + j]->FUN_004b2f30(&size);
+			m_markers[8 + i * 2 + j]->SetSize(&size);
 		}
 	}
 }
@@ -159,7 +159,7 @@ inline cProfiler* FUN_inline_GetProfiler()
 	float scale;
 	int enabled;
 
-	FUN_0049adc0(&scale, &enabled, &fontName);
+	TimeBar_UserFunc_SetParams(&scale, &enabled, &fontName);
 
 	if (!enabled) {
 		return NULL;
@@ -178,7 +178,7 @@ inline cProfiler* FUN_inline_GetProfiler()
 }
 
 // FUNCTION: LEGORACERS2 0x4e71c0
-int FUN_004e71c0(const sName24& p_name)
+int TimeBar_Start(const sName24& p_name)
 {
 	cProfiler* profiler = FUN_inline_GetProfiler();
 
@@ -208,7 +208,7 @@ int FUN_004e71c0(const sName24& p_name)
 			timer->m_label->FUN_004b3b70(timer->m_name.m_name, 0, 0);
 		}
 
-		FUN_004b2960()->VTable0x0c(&timer->m_sec, &timer->m_usec);
+		gpTimer()->VTable0x0c(&timer->m_sec, &timer->m_usec);
 		timer->m_running = 1;
 		return (int) timer;
 	}
@@ -217,7 +217,7 @@ int FUN_004e71c0(const sName24& p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4e77f0
-void FUN_004e77f0(int p_handle)
+void TimeBar_Stop(int p_handle)
 {
 	cProfiler* profiler = FUN_inline_GetProfiler();
 
@@ -226,7 +226,7 @@ void FUN_004e77f0(int p_handle)
 		unsigned int sec;
 		unsigned int usec;
 
-		FUN_004b2960()->VTable0x0c(&sec, &usec);
+		gpTimer()->VTable0x0c(&sec, &usec);
 
 		int elapsed = (sec - timer->m_sec) * 1000000 - timer->m_usec + usec;
 		timer->m_time = (float) elapsed / (profiler->m_scale * 1000.0f);
@@ -234,7 +234,7 @@ void FUN_004e77f0(int p_handle)
 		timer->m_running = 0;
 
 		sVec2 size(timer->m_time, c_profileRowHeight * 0.5f);
-		timer->m_bar->FUN_004b2f30(&size);
-		timer->m_bar->FUN_004b2e20(1);
+		timer->m_bar->SetSize(&size);
+		timer->m_bar->SetVisibility(1);
 	}
 }

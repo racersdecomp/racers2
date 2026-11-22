@@ -26,7 +26,7 @@ extern const float g_fwGravity; // firework.cpp (0x532efc)
 inline float* FUN_inline_SineTable()
 {
 	if (!g_sineTableReady) {
-		FUN_004a5e10(g_sineTable, 0x100);
+		InitSineTable(g_sineTable, 0x100);
 		g_sineTableReady = 1;
 	}
 
@@ -63,8 +63,8 @@ cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 void cWaterFall::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
-	m_texSmoke = FUN_inline_EffectView()->FUN_004c0b70("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
-	m_texDrop = FUN_inline_EffectView()->FUN_004c0b70(
+	m_texSmoke = FUN_inline_EffectView()->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
+	m_texDrop = FUN_inline_EffectView()->LoadTexture(
 		"game data\\common\\effects\\common\\textures\\waterfall_effects\\water_droplet.tga", 0, -1, 1, 1
 	);
 
@@ -95,30 +95,30 @@ void cWaterFall::FUN_004a2f10()
 		m_target2 = 0;
 	}
 
-	FUN_004ce7a0(m_desc.m_mode);
-	m_unk0x4d8 = FUN_0049a760()->VTable0x14();
+	FindWaterfallEdges(m_desc.m_mode);
+	m_unk0x4d8 = GetApp()->VTable0x14();
 }
 
 // FUNCTION: LEGORACERS2 0x4ce5f0
 void cWaterFall::FUN_004a2fe0()
 {
-	FUN_004ce640();
+	FreeParticles();
 	m_numSplash = 0;
 	m_numDrops = 0;
 	m_numSpray = 0;
-	FUN_inline_EffectView()->FUN_004c0ee0(m_texDrop, 1);
-	FUN_inline_EffectView()->FUN_004c0ee0(m_texSmoke, 1);
+	FUN_inline_EffectView()->UnloadTexture(m_texDrop, 1);
+	FUN_inline_EffectView()->UnloadTexture(m_texSmoke, 1);
 	cObject::FUN_004a2fe0();
 }
 
 // Frees every particle.
 // FUNCTION: LEGORACERS2 0x4ce640
-void cWaterFall::FUN_004ce640()
+void cWaterFall::FreeParticles()
 {
 	sUnk0x67a318Node** p = m_spray;
 	int n = 0x20;
 	do {
-		g_unk0x67a318.FUN_004bd590(*p);
+		g_unk0x67a318.FreeParticle(*p);
 		*p = 0;
 		p++;
 		n--;
@@ -127,7 +127,7 @@ void cWaterFall::FUN_004ce640()
 	p = m_drops;
 	n = 0x20;
 	do {
-		g_unk0x67a318.FUN_004bd590(*p);
+		g_unk0x67a318.FreeParticle(*p);
 		*p = 0;
 		p++;
 		n--;
@@ -136,7 +136,7 @@ void cWaterFall::FUN_004ce640()
 	p = m_splash;
 	n = 0x40;
 	do {
-		g_unk0x67a318.FUN_004bd590(*p);
+		g_unk0x67a318.FreeParticle(*p);
 		*p = 0;
 		p++;
 		n--;
@@ -166,16 +166,16 @@ int cWaterFall::VTable0x18(float p_time)
 	}
 
 	if (oldTarget != m_target) {
-		FUN_004ce640();
-		FUN_004ce7a0(m_desc.m_mode);
+		FreeParticles();
+		FindWaterfallEdges(m_desc.m_mode);
 	}
 
 	if (m_target) {
-		FUN_004cef80();
-		FUN_004cf740();
-		FUN_004cf2b0();
-		FUN_004cfb80();
-		FUN_004cf900();
+		UpdateModel();
+		UpdateWaterSplashes();
+		CreateWaterSplashes();
+		UpdateWaterDrops();
+		CreateWaterDrops();
 	}
 
 	return 0;
@@ -210,7 +210,7 @@ inline float FUN_inline_WfAbs(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x4ce7a0
-void cWaterFall::FUN_004ce7a0(int p_unused)
+void cWaterFall::FindWaterfallEdges(int p_unused)
 {
 	if (m_target) {
 		cModel* model = m_target->m_unk0x48->m_unk0x08;
@@ -410,7 +410,7 @@ static inline void FUN_inline_WfWrap(float& p_total, float& p_step)
 
 // Scrolls the texture coordinates of the model of the target.
 // FUNCTION: LEGORACERS2 0x4cef80
-void cWaterFall::FUN_004cef80()
+void cWaterFall::UpdateModel()
 {
 	sModelGroup* group = m_target->m_unk0x48->m_unk0x08->FUN_inline_FindGroup(1);
 	cRenderGroup* meshes = group ? group->m_meshes : 0;
@@ -497,7 +497,7 @@ void cWaterFall::FUN_004cf1f0(float p_distance, int* p_segment, float* p_fractio
 
 // Creates the particles that are missing: spray and droplets along the top edge of the fall.
 // FUNCTION: LEGORACERS2 0x4cf2b0
-void cWaterFall::FUN_004cf2b0()
+void cWaterFall::CreateWaterSplashes()
 {
 	int segment;
 	float fraction;
@@ -514,7 +514,7 @@ void cWaterFall::FUN_004cf2b0()
 	step = m_length / (float) (m_numSpray >> 1);
 	for (; i < m_numSpray; i++, slot++) {
 		if (*slot == 0) {
-			node = g_unk0x67a318.FUN_004bd4f0();
+			node = g_unk0x67a318.GetParticle();
 			*slot = node;
 			if (node) {
 				FUN_004cf1f0(position, &segment, &fraction);
@@ -527,14 +527,14 @@ void cWaterFall::FUN_004cf2b0()
 				node->FUN_0048b0c0(sColorBGRA(0, 0, 0, 0));
 				node->m_unk0x4c = 0;
 				float rate = (1000.0f / g_unk0x579114) * 0.001f;
-				cRandom* rnd = FUN_004b99b0();
-				float random = rnd->m_float1.FUN_0043bcb0();
+				cRandom* rnd = GetRandomWrapper();
+				float random = rnd->m_float1.rand();
 				rate = (((random * rate) * 0.5f) + rate) * 65536.0f;
 				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(rate);
 				float rise;
 				if (i & 1) {
-					rnd = FUN_004b99b0();
-					random = rnd->m_float1.FUN_0043bcb0();
+					rnd = GetRandomWrapper();
+					random = rnd->m_float1.rand();
 					rise = (random + random + 1.0f) * 0.04f;
 				}
 				else {
@@ -555,7 +555,7 @@ void cWaterFall::FUN_004cf2b0()
 	step = m_length / (float) m_numDrops;
 	for (; i < m_numDrops; i++, slot++) {
 		if (*slot == 0) {
-			sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
+			sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
 			*slot = node;
 			if (node) {
 				FUN_004cf1f0(position, &segment, &fraction);
@@ -566,14 +566,14 @@ void cWaterFall::FUN_004cf2b0()
 				node->m_unk0x20 = sUnk0x67a318Tex(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 				node->m_unk0x10 = pos;
 				node->m_unk0x1c = *(unsigned int*) &m_color;
-				cRandom* rnd = FUN_004b99b0();
+				cRandom* rnd = GetRandomWrapper();
 				float value = (rnd->m_float1.FUN_inline_Next() - 1.0f) * 65536.0f;
 				*(int*) &node->m_unk0x4c = FUN_inline_FloatToInt(value);
 				float rate = (1000.0f / g_unk0x579114) * 0.0025f;
-				rnd = FUN_004b99b0();
+				rnd = GetRandomWrapper();
 				float spin = ((((rnd->m_float1.FUN_inline_Next() - 1.0f) * rate) + rate) * 65536.0f) * (256.0f / (c_pi + c_pi));
 				*(int*) &node->m_unk0x50 = FUN_inline_FloatToInt(spin);
-				rnd = FUN_004b99b0();
+				rnd = GetRandomWrapper();
 				float r2 = rnd->m_float1.FUN_inline_Next();
 				*(float*) &node->m_unk0x54 = (r2 - 1.0f) + (r2 - 1.0f) + 3.5f;
 			}
@@ -584,7 +584,7 @@ void cWaterFall::FUN_004cf2b0()
 
 // Ages the spray and droplets: fades and grows them, lifts the spray.
 // FUNCTION: LEGORACERS2 0x4cf740
-void cWaterFall::FUN_004cf740()
+void cWaterFall::UpdateWaterSplashes()
 {
 	sColorBGRA color;
 	int i;
@@ -618,7 +618,7 @@ void cWaterFall::FUN_004cf740()
 				node->m_unk0x10.m_y = *(float*) &node->m_unk0x54 + node->m_unk0x10.m_y;
 			}
 			else {
-				g_unk0x67a318.FUN_004bd590(node);
+				g_unk0x67a318.FreeParticle(node);
 				*slot = 0;
 			}
 		}
@@ -652,7 +652,7 @@ static inline float FUN_inline_DropRand(cRandom* p_rnd)
 
 // Creates the splash particles that are missing.
 // FUNCTION: LEGORACERS2 0x4cf900
-void cWaterFall::FUN_004cf900()
+void cWaterFall::CreateWaterDrops()
 {
 	int i = 0;
 	float segments = (float) (m_numPoints - 2);
@@ -661,26 +661,26 @@ void cWaterFall::FUN_004cf900()
 	if (0 < m_numSplash) {
 		do {
 			if (*slot == 0) {
-				sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
+				sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
 				*slot = node;
 				if (node) {
-					cRandom* rnd = FUN_004b99b0();
-					float f = rnd->m_float1.FUN_0043bcb0() * segments;
+					cRandom* rnd = GetRandomWrapper();
+					float f = rnd->m_float1.rand() * segments;
 					int segment = FUN_inline_FloatToInt(f);
-					rnd = FUN_004b99b0();
-					float r = rnd->m_float1.FUN_0043bcb0();
+					rnd = GetRandomWrapper();
+					float r = rnd->m_float1.rand();
 					sVec3 pos = m_points[segment + 1].m_pos;
 					pos -= m_points[segment].m_pos;
 					pos *= r;
 					pos += m_points[segment].m_pos;
 					sVec3 vel;
-					rnd = FUN_004b99b0();
-					r = rnd->m_float1.FUN_0043bcb0();
+					rnd = GetRandomWrapper();
+					r = rnd->m_float1.rand();
 					vel.m_x = (r * 0.05f - g_fwGravity) + m_points[segment].m_dir.m_x * 0.15f;
-					rnd = FUN_004b99b0();
-					r = rnd->m_float1.FUN_0043bcb0();
+					rnd = GetRandomWrapper();
+					r = rnd->m_float1.rand();
 					vel.m_y = r * 0.25f + 0.2f;
-					rnd = FUN_004b99b0();
+					rnd = GetRandomWrapper();
 					r = FUN_inline_DropRand(rnd);
 					vel.m_z = ((r - 1.0f) * 0.05f - g_fwGravity) + m_points[segment].m_dir.m_z * 0.15f;
 					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
@@ -703,7 +703,7 @@ void cWaterFall::FUN_004cf900()
 
 // Moves the splash particles and frees the ones that have fallen back to where they started.
 // FUNCTION: LEGORACERS2 0x4cfb80
-void cWaterFall::FUN_004cfb80()
+void cWaterFall::UpdateWaterDrops()
 {
 	int i = 0;
 	sUnk0x67a318Node** slot = m_splash;
@@ -712,7 +712,7 @@ void cWaterFall::FUN_004cfb80()
 			sUnk0x67a318Node* node = *slot;
 			if (node) {
 				if (node->m_unk0x10.m_y < *(float*) &node->m_unk0x58[0]) {
-					g_unk0x67a318.FUN_004bd590(node);
+					g_unk0x67a318.FreeParticle(node);
 					*slot = 0;
 				}
 				else {
@@ -733,7 +733,7 @@ void cWaterFall::FUN_004cfb80()
 void cWaterFall::FUN_004aa790()
 {
 	if (m_target) {
-		float distance = gpCurrentCamera->FUN_004ba370(&m_centre);
+		float distance = gpCurrentCamera->GetZOrder(&m_centre);
 		if (distance + m_radius > 0.1f) {
 			if (!gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisibleXYZ(&m_centre, m_radius)) {
 				return;
@@ -878,9 +878,9 @@ struct sSteamPointFlags {
 void cSteamPoint::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
-	m_texture = FUN_inline_EffectView()->FUN_004c0b70("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	m_particles = (sUnk0x67a318Node**) mm->Alloc(m_numParticles << 2, "Steam point particles");
+	m_texture = FUN_inline_EffectView()->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	m_particles = (sUnk0x67a318Node**) mm->GetMemory(m_numParticles << 2, "Steam point particles");
 	int i = 0;
 	sUnk0x67a318Node** p = m_particles;
 	for (; i < m_numParticles; i++, p++) {
@@ -915,7 +915,7 @@ void cSteamPoint::FUN_004a2fe0()
 	sUnk0x67a318Node** p = m_particles;
 	if (0 < m_numParticles) {
 		do {
-			g_unk0x67a318.FUN_004bd590(*p);
+			g_unk0x67a318.FreeParticle(*p);
 			*p = 0;
 			i++;
 			p++;
@@ -923,10 +923,10 @@ void cSteamPoint::FUN_004a2fe0()
 	}
 
 	m_numParticles = 0;
-	cMemorySystem* mm = cMemorySystem::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_particles);
 	m_particles = 0;
-	FUN_inline_EffectView()->FUN_004c0ee0(m_texture, 1);
+	FUN_inline_EffectView()->UnloadTexture(m_texture, 1);
 	cObject::FUN_004a2fe0();
 }
 
@@ -952,7 +952,7 @@ int cSteamPoint::VTable0x18(float p_time)
 		moving = 1;
 	}
 	if (m_attached) {
-		FUN_004d0a00();
+		UpdatePosAndOri();
 	}
 
 	int i = 0;
@@ -961,16 +961,16 @@ int cSteamPoint::VTable0x18(float p_time)
 		do {
 			sUnk0x67a318Node** current = slot;
 			if (*slot == 0) {
-				sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
+				sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
 				*current = node;
 				if (node) {
 					sVec3 pos = m_desc.m_pos;
-					cRandom* random = FUN_004b99b0();
+					cRandom* random = GetRandomWrapper();
 					float twoPi = c_pi + c_pi;
-					float angle = random->m_float1.FUN_0043bcb0() * twoPi;
-					cRandom* random2 = FUN_004b99b0();
+					float angle = random->m_float1.rand() * twoPi;
+					cRandom* random2 = GetRandomWrapper();
 					float radius = m_desc.m_unk0x60;
-					float distance = random2->m_float1.FUN_0043bcb0() * radius;
+					float distance = random2->m_float1.rand() * radius;
 					node->m_unk0x20 = sUnk0x67a318Tex(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 					pos.m_x = TrigSin(angle) * distance + pos.m_x;
 					pos.m_z = TrigCos(angle) * distance + pos.m_z;
@@ -978,10 +978,10 @@ int cSteamPoint::VTable0x18(float p_time)
 					node->m_unk0x00 = m_velocity;
 					node->FUN_0048b0c0(sColorBGRA(0, 0, 0, 0));
 					float rate = (1000.0f / g_unk0x579114) * 0.001f;
-					cRandomFloat* rng2 = &FUN_004b99b0()->m_float1;
+					cRandomFloat* rng2 = &GetRandomWrapper()->m_float1;
 					*(float*) &node->m_unk0x50 = (((rng2->FUN_inline_Next() - 1.0f) * rate) * 0.25f) + rate;
 					node->m_unk0x4c = 0;
-					rng2 = &FUN_004b99b0()->m_float1;
+					rng2 = &GetRandomWrapper()->m_float1;
 					float half = m_rate * 0.5f;
 					float r2 = rng2->FUN_inline_Next() - 1.0f;
 					*(float*) &node->m_unk0x54 = m_rate * 0.75f + r2 * half;
@@ -1024,7 +1024,7 @@ int cSteamPoint::VTable0x18(float p_time)
 					node->m_unk0x10.m_y = *(float*) &node->m_unk0x54 + node->m_unk0x10.m_y;
 				}
 				else {
-					g_unk0x67a318.FUN_004bd590(node);
+					g_unk0x67a318.FreeParticle(node);
 					*slot = 0;
 				}
 			}
@@ -1040,7 +1040,7 @@ int cSteamPoint::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x4d0890
 void cSteamPoint::FUN_004aa790()
 {
-	float distance = gpCurrentCamera->FUN_004ba370(&m_centre);
+	float distance = gpCurrentCamera->GetZOrder(&m_centre);
 	if (distance + m_radius > 0.1f) {
 		if (!gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&m_centre, m_radius)) {
 			return;
@@ -1082,7 +1082,7 @@ void cSteamPoint::FUN_004d09d0(cUnk0x54* p_object, const sVec3* p_offset)
 
 // Moves the point and its velocity with the attached object.
 // FUNCTION: LEGORACERS2 0x4d0a00
-void cSteamPoint::FUN_004d0a00()
+void cSteamPoint::UpdatePosAndOri()
 {
 	sVec3* pos = &m_desc.m_pos;
 	sQuat* rot = m_attached->GetRot();

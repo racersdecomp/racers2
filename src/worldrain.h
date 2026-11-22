@@ -58,7 +58,7 @@ public:
 	void VTable0x0c(int p_a); // 0x46cba0 draw
 	void VTable0x10();        // 0x46d2d0 shut down
 
-	void FUN_0046d3c0(); // scatter the drops around the camera
+	void SetupRainDrops(); // scatter the drops around the camera
 
 	cCamera* m_owner;          // 0x004 the camera this rain is drawn for
 	int m_material;            // 0x008

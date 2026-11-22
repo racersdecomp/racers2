@@ -28,11 +28,11 @@ public:
 	}
 
 	int FUN_004707b0(); // is initialised
-	void FUN_004707c0(); // remove all puffs
+	void FreeAllParticles(); // remove all puffs
 	int FUN_004708c0(sUnk0x67a318Node* p_node); // update one puff, 0 when it has expired
-	void FUN_00470ad0(const sVec3* p_pos, const unsigned int* p_color, float p_size, float p_unused); // add a puff (the last float is not read)
-	int FUN_00470ba0(sUnk0x67a318Node* p_node); // node is valid
-	int FUN_00470bb0(unsigned int p_index); // release one slot
+	void MakeDustParticle(const sVec3* p_pos, const unsigned int* p_color, float p_size, float p_unused); // add a puff (the last float is not read)
+	int ParticleIsValid(sUnk0x67a318Node* p_node); // node is valid
+	int FreeParticle(unsigned int p_index); // release one slot
 	sUnk0x67a318Node* FUN_00470c00(); // allocate a slot
 
 	sUnk0x67a318Node* m_nodes[0x200]; // 0x004

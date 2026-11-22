@@ -45,7 +45,7 @@ void cLegoBrickObject::FUN_004a2f10()
 	m_unk0xdc = 0;
 	m_offset = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_origModel = m_model = FUN_004037e0();
-	FUN_00403d50();
+	Deactivate();
 }
 
 // FUNCTION: LEGORACERS2 0x403a30
@@ -114,7 +114,7 @@ int cLegoBrickObject::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x403bf0
 void cLegoBrickObject::FUN_004aa790()
 {
-	if (m_unk0x48 && FUN_004aa540()) {
+	if (m_unk0x48 && IsVisible()) {
 		cRenderObject* inst = m_unk0x48;
 
 		if (m_state & 0x100) {
@@ -131,8 +131,8 @@ void cLegoBrickObject::FUN_004aa790()
 			}
 
 			inst->m_fade = 0.0f;
-			inst->FUN_004a9d90((int) &m_target);
-			model->FUN_004a7510(inst);
+			inst->SetPosition((int) &m_target);
+			model->RenderDirectly(inst);
 
 			sVec3 pos = m_target;
 			pos.m_y = m_curY;
@@ -147,7 +147,7 @@ void cLegoBrickObject::FUN_004aa790()
 			}
 
 			inst->m_fade = 0.5f;
-			inst->FUN_004a9d90((int) &pos);
+			inst->SetPosition((int) &pos);
 			inst->FUN_004a9bd0();
 		}
 		else {
@@ -169,14 +169,14 @@ void cLegoBrickObject::FUN_00403d10()
 }
 
 // FUNCTION: LEGORACERS2 0x403d50
-void cLegoBrickObject::FUN_00403d50()
+void cLegoBrickObject::Deactivate()
 {
 	m_state &= ~0x10;
 	FUN_inline_Show();
 	if ((m_flags & 4) != 4) {
 		m_flags |= 4;
 	}
-	FUN_00403db0();
+	DeselectBrick();
 }
 
 // FUNCTION: LEGORACERS2 0x403da0
@@ -186,7 +186,7 @@ void cLegoBrickObject::FUN_00403da0()
 }
 
 // FUNCTION: LEGORACERS2 0x403db0
-void cLegoBrickObject::FUN_00403db0()
+void cLegoBrickObject::DeselectBrick()
 {
 	m_state &= ~0x20;
 	if (m_state & 0x10) {
@@ -236,7 +236,7 @@ void cLegoBrickObject::FUN_00403ea0(const sVec3* p_target, const sVec3* p_from, 
 }
 
 // FUNCTION: LEGORACERS2 0x403f90
-void cLegoBrickObject::FUN_00403f90()
+void cLegoBrickObject::EndFadingWireframeEffect()
 {
 	m_state &= ~0x100;
 }

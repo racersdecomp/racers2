@@ -25,7 +25,7 @@ void cEffectDustPuffs::Initialise()
 	// Original line 47 of Dust Puffs.cpp.
 	LR2_ASSERT_AT(47, DUSTPUFFS_FILE, !FUN_004707b0(), "Object Already Initialised");
 
-	m_texture = FUN_inline_EffectView()->FUN_004c0b70("game data\\common\\textures\\Smoke\\smoke001.tga", 0, -1, 1, 1);
+	m_texture = FUN_inline_EffectView()->LoadTexture("game data\\common\\textures\\Smoke\\smoke001.tga", 0, -1, 1, 1);
 	m_head = 0;
 	m_tail = 0;
 	g_unk0x67a318.FUN_004bd480(this);
@@ -38,12 +38,12 @@ int cEffectDustPuffs::FUN_004707b0()
 }
 
 // FUNCTION: LEGORACERS2 0x4707c0
-void cEffectDustPuffs::FUN_004707c0()
+void cEffectDustPuffs::FreeAllParticles()
 {
 	for (unsigned int i = 0; i < 0x200; i++) {
 		m_head = i;
-		if (FUN_00470ba0(m_nodes[i])) {
-			FUN_00470bb0(i);
+		if (ParticleIsValid(m_nodes[i])) {
+			FreeParticle(i);
 		}
 		m_nodes[i] = 0;
 	}
@@ -55,9 +55,9 @@ void cEffectDustPuffs::FUN_004707c0()
 // FUNCTION: LEGORACERS2 0x470810
 void cEffectDustPuffs::VTable0x10()
 {
-	FUN_004707c0();
+	FreeAllParticles();
 	g_unk0x67a318.FUN_004bd4a0(this);
-	FUN_inline_EffectView()->FUN_004c0ee0(m_texture, 1);
+	FUN_inline_EffectView()->UnloadTexture(m_texture, 1);
 	m_texture = -1;
 }
 
@@ -68,7 +68,7 @@ int cEffectDustPuffs::VTable0x04()
 	for (unsigned int i = m_head; i < end; i++) {
 		sUnk0x67a318Node* node = m_nodes[i & 0x1ff];
 		if (!FUN_004708c0(node)) {
-			FUN_00470bb0(i & 0x1ff);
+			FreeParticle(i & 0x1ff);
 		}
 	}
 
@@ -85,7 +85,7 @@ inline float FUN_inline_Recip(float p_x)
 // FUNCTION: LEGORACERS2 0x4708c0
 int cEffectDustPuffs::FUN_004708c0(sUnk0x67a318Node* p_node)
 {
-	if (!FUN_00470ba0(p_node)) {
+	if (!ParticleIsValid(p_node)) {
 		return 0;
 	}
 
@@ -137,7 +137,7 @@ void cEffectDustPuffs::VTable0x0c(int p_a)
 
 	for (; i < end; i++) {
 		sUnk0x67a318Node* node = m_nodes[i & 0x1ff];
-		if (FUN_00470ba0(node)) {
+		if (ParticleIsValid(node)) {
 			FUN_inline_EffectView()->FUN_inline_SetSprite(node->m_unk0x20.m_unk0x00, node->m_unk0x48, node->m_unk0x38, node->m_unk0x34);
 			break;
 		}
@@ -145,7 +145,7 @@ void cEffectDustPuffs::VTable0x0c(int p_a)
 
 	for (i = m_head; i < end; i++) {
 		sUnk0x67a318Node* node = m_nodes[i & 0x1ff];
-		if (FUN_00470ba0(node)) {
+		if (ParticleIsValid(node)) {
 			FUN_inline_EffectView()->VTable0x148(node);
 		}
 	}
@@ -154,7 +154,7 @@ void cEffectDustPuffs::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x470ad0
-void cEffectDustPuffs::FUN_00470ad0(const sVec3* p_pos, const unsigned int* p_color, float p_size, float p_unused)
+void cEffectDustPuffs::MakeDustParticle(const sVec3* p_pos, const unsigned int* p_color, float p_size, float p_unused)
 {
 	if (FUN_inline_EffectView()->m_unk0x4d0 > 3) {
 		sUnk0x67a318Node* node = FUN_00470c00();
@@ -173,19 +173,19 @@ void cEffectDustPuffs::FUN_00470ad0(const sVec3* p_pos, const unsigned int* p_co
 }
 
 // FUNCTION: LEGORACERS2 0x470ba0
-int cEffectDustPuffs::FUN_00470ba0(sUnk0x67a318Node* p_node)
+int cEffectDustPuffs::ParticleIsValid(sUnk0x67a318Node* p_node)
 {
 	return p_node != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x470bb0
-int cEffectDustPuffs::FUN_00470bb0(unsigned int p_index)
+int cEffectDustPuffs::FreeParticle(unsigned int p_index)
 {
-	if (!FUN_00470ba0(m_nodes[p_index])) {
+	if (!ParticleIsValid(m_nodes[p_index])) {
 		return 0;
 	}
 
-	g_unk0x67a318.FUN_004bd590(m_nodes[p_index]);
+	g_unk0x67a318.FreeParticle(m_nodes[p_index]);
 	m_nodes[p_index] = 0;
 	m_head++;
 	return 1;
@@ -194,18 +194,18 @@ int cEffectDustPuffs::FUN_00470bb0(unsigned int p_index)
 // FUNCTION: LEGORACERS2 0x470c00
 sUnk0x67a318Node* cEffectDustPuffs::FUN_00470c00()
 {
-	sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
+	sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
 	if (!node) {
 		return 0;
 	}
 
 	if (m_tail >= 0xffffffff) {
-		FUN_004707c0();
+		FreeAllParticles();
 	}
 
 	unsigned int index = m_tail++ & 0x1ff;
-	if (FUN_00470ba0(m_nodes[index])) {
-		FUN_00470bb0(index);
+	if (ParticleIsValid(m_nodes[index])) {
+		FreeParticle(index);
 	}
 
 	m_nodes[index] = node;

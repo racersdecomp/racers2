@@ -16,7 +16,7 @@ static const float c_pi = 3.1415927f;
 
 // Compilation unit 0x4fdd20 - 0x4ff8f0 (0x4fdd10 jmp thunk / 0x4fdd20: compiler-generated dynamic
 // initialiser of this unit's copy of g_twoPi, from maths.h; not annotated). 0x4ff840 is the empty
-// destructor wrapper of the function-local static in FUN_004fed90, 0x4ff850 (jmp thunk) /
+// destructor wrapper of the function-local static in CreateRequiredGrids, 0x4ff850 (jmp thunk) /
 // 0x4ff860 is the static initialiser of g_seaFactory. 0x4ff8e0 / 0x4ff8f0 already belong to the
 // next unit (the pi initialiser of the sound unit).
 
@@ -110,7 +110,7 @@ void cSea::FUN_004a2f10()
 	m_unk0x21c = 0;
 	m_unk0x220 = m_unk0x1e4[1].m_indices * 16;
 	m_unk0x224 = 0.015625f;
-	FUN_004fed90();
+	CreateRequiredGrids();
 
 	material.m_diffuse = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sSeaColourValue(0.0f, 0.0f, 0.0f, 0.0f);
@@ -122,9 +122,9 @@ void cSea::FUN_004a2f10()
 	m_unk0x1d8 = ((cRenderer*) gpRenderer)->FUN_004c0770((sMaterialInfo*) &material, 1);
 	m_unk0x1e0 = -1;
 	m_unk0x1dc = -1;
-	m_unk0x1dc = g_renderer->FUN_004c0b70((const char*) &m_desc.m_texture, 0, -1, 1, 1);
+	m_unk0x1dc = g_renderer->LoadTexture((const char*) &m_desc.m_texture, 0, -1, 1, 1);
 	if (m_desc.m_texture2.m_name[0]) {
-		m_unk0x1e0 = g_renderer->FUN_004c0b70((const char*) &m_desc.m_texture2, 4, m_unk0x1dc, 1, 1);
+		m_unk0x1e0 = g_renderer->LoadTexture((const char*) &m_desc.m_texture2, 4, m_unk0x1dc, 1, 1);
 	}
 
 	m_unk0x1bc = new cRenderGroup;
@@ -175,9 +175,9 @@ void cSea::FUN_004a2fe0()
 		m_unk0x1bc = 0;
 	}
 
-	g_renderer->FUN_004c0ee0(m_unk0x1e0, 1);
-	g_renderer->FUN_004c0ee0(m_unk0x1dc, 1);
-	g_renderer->FUN_004c1050(m_unk0x1d8);
+	g_renderer->UnloadTexture(m_unk0x1e0, 1);
+	g_renderer->UnloadTexture(m_unk0x1dc, 1);
+	g_renderer->UnloadMaterial(m_unk0x1d8);
 	if (m_unk0x1b4) {
 		delete m_unk0x1b4;
 		m_unk0x1b4 = 0;
@@ -233,7 +233,7 @@ void cSea::VTable0x34(int p_a)
 		for (int i = 0; i < m_unk0x1c8; i++, cell++) {
 			unsigned int hidden = 0xffffffff;
 			if ((cell->m_flags & 0x20) == 0) {
-				FUN_004fe700(cell);
+				RenderGrid(cell);
 			}
 			else {
 				for (int j = 0; j < 4; j++) {
@@ -241,7 +241,7 @@ void cSea::VTable0x34(int p_a)
 				}
 
 				if ((hidden & 6) == 0) {
-					FUN_004fe700(cell);
+					RenderGrid(cell);
 				}
 			}
 		}
@@ -249,7 +249,7 @@ void cSea::VTable0x34(int p_a)
 	else {
 		sSeaCell* cell = m_unk0x1b4;
 		for (int i = 0; i < m_unk0x1c8; i++, cell++) {
-			FUN_004fe700(cell);
+			RenderGrid(cell);
 		}
 	}
 
@@ -283,7 +283,7 @@ void cSea::FUN_004fe600()
 }
 
 // FUNCTION: LEGORACERS2 0x4fe700
-void cSea::FUN_004fe700(sSeaCell* p_cell)
+void cSea::RenderGrid(sSeaCell* p_cell)
 {
 	int type = p_cell->m_type;
 	sSeaGrid* grid;
@@ -320,11 +320,11 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 			int tileY = p_cell->m_tileY;
 			int halfColumns = columns >> 1;
 			int halfRows = grid->m_rows >> 1;
-			int stride = m_unk0x248->FUN_004ca850(0, 0)->m_mip[2].m_width;
+			int stride = m_unk0x248->GetGridInfo(0, 0)->m_mip[2].m_width;
 			for (int pass = 0; pass < 2; pass++) {
 				sSeaHeight* heights[2];
-				heights[0] = (sSeaHeight*) m_unk0x248->FUN_004ca850(tileX, tileY + pass)->m_mip[2].m_data;
-				heights[1] = (sSeaHeight*) m_unk0x248->FUN_004ca850(tileX + 1, tileY + pass)->m_mip[2].m_data;
+				heights[0] = (sSeaHeight*) m_unk0x248->GetGridInfo(tileX, tileY + pass)->m_mip[2].m_data;
+				heights[1] = (sSeaHeight*) m_unk0x248->GetGridInfo(tileX + 1, tileY + pass)->m_mip[2].m_data;
 				for (int row = 0; row < halfRows; row++) {
 					pos.m_x = p_cell->m_pos.m_x;
 					uv.m_u = cellUv.m_u;
@@ -443,7 +443,7 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 }
 
 // FUNCTION: LEGORACERS2 0x4fed90
-void cSea::FUN_004fed90()
+void cSea::CreateRequiredGrids()
 {
 	float low = m_desc.m_level - m_desc.m_depth;
 	m_unk0x1d4 = 0;
@@ -457,7 +457,7 @@ void cSea::FUN_004fed90()
 			int tilesX = m_unk0x248->m_tilesX >> 1;
 			int tilesY = m_unk0x248->m_tilesY >> 1;
 			unsigned int* list =
-				(unsigned int*) cMemorySystem::GetInstance()->FUN_004a40d0(tilesY * tilesX * 4, "Sea level testing");
+				(unsigned int*) cMemorySystem::GetMemorySys()->GetMemoryHigh(tilesY * tilesX * 4, "Sea level testing");
 			sTerrainFreed* shell = m_unk0x248->m_unk0x4a84;
 			cUnk0x54* body = (cUnk0x54*) ((char*) m_unk0x248 + 0x58); // the cUnk0x54 base, without the null test of a conversion
 			float seaTop = top + body->GetPos()->m_y;
@@ -472,7 +472,7 @@ void cSea::FUN_004fed90()
 					int found = 0;
 					for (int dy = 0; dy < 2; dy++) {
 						for (int dx = 0; dx < 2; dx++) {
-							tile = m_unk0x248->FUN_004ca850(dx + i, dy + j);
+							tile = m_unk0x248->GetGridInfo(dx + i, dy + j);
 							for (int k = 0; k < 8; k++) {
 								if (tile->m_corner[k].m_pos.m_y < top) {
 									list[m_unk0x1cc] = j << 16 | i;
@@ -509,11 +509,11 @@ void cSea::FUN_004fed90()
 				unsigned int entry = list[j];
 				int tx = entry & 0xffff;
 				int ty = (int) entry >> 16;
-				tile = m_unk0x248->FUN_004ca850(tx, ty);
+				tile = m_unk0x248->GetGridInfo(tx, ty);
 				cells->m_pos = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 				cells->m_size = size;
 				for (i = 0; i < 4; i++) {
-					if (low - m_unk0x248->FUN_004ca850((i & 1) + tx, (i >> 1) + ty)->m_corner[1].m_pos.m_y <
+					if (low - m_unk0x248->GetGridInfo((i & 1) + tx, (i >> 1) + ty)->m_corner[1].m_pos.m_y <
 						m_unk0x234) {
 						break;
 					}
@@ -525,7 +525,7 @@ void cSea::FUN_004fed90()
 					float highest = -2.1474836e+09f;
 					static sSeaCorners s_corners;
 					for (i = 0; i < 4; i++) {
-						shell->FUN_004d5c30((i & 1) + tx, (i >> 1) + ty, (float*) s_corners.m_points);
+						shell->GetWorldGridCoordinates((i & 1) + tx, (i >> 1) + ty, (float*) s_corners.m_points);
 						for (int e = 0; e < 8; e++) {
 							if (highest < s_corners.m_points[e].m_y) {
 								highest = s_corners.m_points[e].m_y;
@@ -544,12 +544,12 @@ void cSea::FUN_004fed90()
 				cells++;
 			}
 
-			cMemorySystem::GetInstance()->Free(list);
+			cMemorySystem::GetMemorySys()->Free(list);
 			tilesX = m_unk0x248->m_tilesX >> 1;
 			tilesY = m_unk0x248->m_tilesY >> 1;
 
 			// The rim of the terrain: two rows / columns of cells outside each side.
-			tile = m_unk0x248->FUN_004ca850(0, 0);
+			tile = m_unk0x248->GetGridInfo(0, 0);
 			sSeaVec2 pos(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			sSeaVec2 start = pos;
 			pos.m_z -= size.m_z;
@@ -568,7 +568,7 @@ void cSea::FUN_004fed90()
 				pos.m_z -= size.m_z;
 			}
 
-			tile = m_unk0x248->FUN_004ca850(0, tilesY * 2 - 2);
+			tile = m_unk0x248->GetGridInfo(0, tilesY * 2 - 2);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			start.m_z += size.m_z;
 			pos.m_z = start.m_z;
@@ -588,7 +588,7 @@ void cSea::FUN_004fed90()
 			}
 
 			tilesY += 4;
-			tile = m_unk0x248->FUN_004ca850(0, 0);
+			tile = m_unk0x248->GetGridInfo(0, 0);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			start.m_x -= size.m_x;
 			start.m_z = start.m_z - size.m_z - size.m_z;
@@ -608,7 +608,7 @@ void cSea::FUN_004fed90()
 				pos.m_x -= size.m_x;
 			}
 
-			tile = m_unk0x248->FUN_004ca850(tilesX * 2 - 2, 0);
+			tile = m_unk0x248->GetGridInfo(tilesX * 2 - 2, 0);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			start.m_x += size.m_x;
 			start.m_z = start.m_z - size.m_z - size.m_z;
@@ -630,7 +630,7 @@ void cSea::FUN_004fed90()
 
 			// The skirt: a border of m_desc.m_border around the rim that fades out.
 			tilesX += 4;
-			tile = m_unk0x248->FUN_004ca850(0, 0);
+			tile = m_unk0x248->GetGridInfo(0, 0);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			float twoWidth = size.m_x + size.m_x;
 			start.m_x = start.m_x - twoWidth;
@@ -653,7 +653,7 @@ void cSea::FUN_004fed90()
 			}
 
 			sSeaVec2 corner1 = start;
-			tile = m_unk0x248->FUN_004ca850(0, m_unk0x248->m_tilesY - 2);
+			tile = m_unk0x248->GetGridInfo(0, m_unk0x248->m_tilesY - 2);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			start.m_x = start.m_x - twoWidth;
 			start.m_z = size.m_z * 3.0f + start.m_z;
@@ -674,7 +674,7 @@ void cSea::FUN_004fed90()
 			}
 
 			sSeaVec2 corner3 = start;
-			tile = m_unk0x248->FUN_004ca850(0, 0);
+			tile = m_unk0x248->GetGridInfo(0, 0);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			start.m_x = start.m_x - twoWidth - m_desc.m_border;
 			start.m_z = start.m_z - twoDepth;
@@ -692,7 +692,7 @@ void cSea::FUN_004fed90()
 				cells++;
 			}
 
-			tile = m_unk0x248->FUN_004ca850(m_unk0x248->m_tilesX - 2, 0);
+			tile = m_unk0x248->GetGridInfo(m_unk0x248->m_tilesX - 2, 0);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			start.m_x = size.m_x * 3.0f + start.m_x;
 			start.m_z = start.m_z - twoDepth;

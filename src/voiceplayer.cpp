@@ -84,7 +84,7 @@ int cNPCTextManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x45fad0
-void cNPCTextManager::FUN_0045fad0(float p_speed)
+void cNPCTextManager::SetTimerSpeed(float p_speed)
 {
 	m_speed = p_speed;
 	m_manager->FUN_00439040(p_speed);
@@ -131,8 +131,8 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 	position:
 		{
 			cHUDManager* mgr = g_unk0x554480;
-			a = *(sVec2*) mgr->m_positions.FUN_0042dd40(10);
-			b = *(sVec2*) mgr->m_positions.FUN_0042dd40(11);
+			a = *(sVec2*) mgr->m_positions.GetHUDPosition(10);
+			b = *(sVec2*) mgr->m_positions.GetHUDPosition(11);
 		}
 		break;
 	case 2:
@@ -233,10 +233,10 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 
 	FUN_00460070();
 	wchar_t* text = 0;
-	g_unk0x55446c->FUN_004b78c0(textId, &text);
+	g_unk0x55446c->GetString(textId, &text);
 	m_time = p_time;
 	m_id = 0;
-	m_bubble = m_manager->FUN_00438fd0(text, &a, &b, 0, flag, 2, p_arg);
+	m_bubble = m_manager->StartTextBox(text, &a, &b, 0, flag, 2, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x45fe80
@@ -253,14 +253,14 @@ int FUN_0045fe80(const short* p_text)
 void cNPCTextManager::FUN_0045feb0(int p_id, const char* p_key, float p_time, int p_arg)
 {
 	cHUDPositions* list = &g_unk0x554480->m_positions;
-	sVec2 a = *(sVec2*) list->FUN_0042dd40(10);
-	sVec2 b = *(sVec2*) list->FUN_0042dd40(11);
+	sVec2 a = *(sVec2*) list->GetHUDPosition(10);
+	sVec2 b = *(sVec2*) list->GetHUDPosition(11);
 	FUN_00460070();
 	wchar_t* text = 0;
 	g_unk0x55446c->FUN_004b7910(p_key, &text);
 	m_time = p_time;
 	m_id = p_id;
-	m_bubble = m_manager->FUN_00438fd0(text, &a, &b, p_id, m_unk0x6c, 2, p_arg);
+	m_bubble = m_manager->StartTextBox(text, &a, &b, p_id, m_unk0x6c, 2, p_arg);
 	float speed = m_manager->FUN_00439060();
 	int n = FUN_0045fe80((short*) text);
 	if ((float) n * speed > p_time - 0.5f) {
@@ -272,14 +272,14 @@ void cNPCTextManager::FUN_0045feb0(int p_id, const char* p_key, float p_time, in
 void cNPCTextManager::FUN_0045ffb0(int p_id, int p_textId, float p_time, int p_arg)
 {
 	cHUDPositions* list = &g_unk0x554480->m_positions;
-	sVec2 a = *(sVec2*) list->FUN_0042dd40(10);
-	sVec2 b = *(sVec2*) list->FUN_0042dd40(11);
+	sVec2 a = *(sVec2*) list->GetHUDPosition(10);
+	sVec2 b = *(sVec2*) list->GetHUDPosition(11);
 	FUN_00460070();
 	wchar_t* text = 0;
-	g_unk0x55446c->FUN_004b78c0(p_textId, &text);
+	g_unk0x55446c->GetString(p_textId, &text);
 	m_time = p_time;
 	m_id = p_id;
-	m_bubble = m_manager->FUN_00438fd0(text, &a, &b, p_id, m_unk0x6c, 2, p_arg);
+	m_bubble = m_manager->StartTextBox(text, &a, &b, p_id, m_unk0x6c, 2, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x460050
@@ -295,7 +295,7 @@ void cNPCTextManager::FUN_00460070()
 {
 	if (m_id != -1) {
 		if (m_bubble && m_bubble->m_active) {
-			m_bubble->FUN_00438540();
+			m_bubble->End();
 			m_bubble = 0;
 		}
 		m_id = -1;
@@ -337,7 +337,7 @@ int* cNPCTextManager::FUN_004600a0(int p_speaker, int* p_count)
 }
 
 // FUNCTION: LEGORACERS2 0x460130
-unsigned int cNPCTextManager::FUN_00460130(int p_speaker)
+unsigned int cNPCTextManager::GetJibberMask(int p_speaker)
 {
 	int count;
 	int* list = FUN_004600a0(p_speaker, &count);
@@ -352,10 +352,10 @@ unsigned int cNPCTextManager::FUN_00460130(int p_speaker)
 }
 
 // FUNCTION: LEGORACERS2 0x460190
-void cNPCTextManager::FUN_00460190(int p_speaker)
+void cNPCTextManager::LoadNPCs(int p_speaker)
 {
-	g_unk0x554488->FUN_00434ed0(p_speaker);
-	unsigned int mask = FUN_00460130(p_speaker);
+	g_unk0x554488->LoadCharacterFaceTextures(p_speaker);
+	unsigned int mask = GetJibberMask(p_speaker);
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sName24 sample;
 	sFileName file;
@@ -379,9 +379,9 @@ void cNPCTextManager::FUN_00460190(int p_speaker)
 }
 
 // FUNCTION: LEGORACERS2 0x4603e0
-void cNPCTextManager::FUN_004603e0(int p_speaker)
+void cNPCTextManager::DestroyNPCs(int p_speaker)
 {
-	unsigned int mask = FUN_00460130(p_speaker);
+	unsigned int mask = GetJibberMask(p_speaker);
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sName24 name;
 	for (int i = 5; i >= 0; i--) {

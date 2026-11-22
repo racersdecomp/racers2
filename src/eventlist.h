@@ -7,7 +7,7 @@
 #include "soundmanager.h"
 #include "model.h"
 
-// Units 0x47ca60 - 0x47cc30 (the keyword lookup FUN_0047cb60) and 0x47cc30 - 0x47e130 (the rest):
+// Units 0x47ca60 - 0x47cc30 (the keyword lookup ValueForKey) and 0x47cc30 - 0x47e130 (the rest):
 // a reader for the cut-scene / cinematic script format ("$end", "$animation", "$actor", ...) that
 // builds a list of events. The string "cEventList::Build" names the class. All other names are
 // guesses.
@@ -60,7 +60,7 @@ struct sSoundEntry {
 	int m_handle;       // 0xa4
 };
 
-// The description handed to the sound manager (slot 0x34) by FUN_0047d8e0 is sSoundDesc (soundmanager.h).
+// The description handed to the sound manager (slot 0x34) by KeywordSetSound is sSoundDesc (soundmanager.h).
 
 // Event classes constructed by the parser (constructors at 0x480400 - 0x480fd0, not in these
 // units). Placeholders with the right sizes.
@@ -174,20 +174,20 @@ struct sDesc0x480fd0 : sEventDescHead {
 };
 typedef cEvent0x53347c cEvent0x480fd0; // ctor 0x480fd0 (event.h)
 
-// The sound manager interface used by FUN_0047d8e0 (see cUnk0x4af2f0 in stubs.h).
+// The sound manager interface used by KeywordSetSound (see cUnk0x4af2f0 in stubs.h).
 
-// The reader. Methods are in address order; unit 0x47ca60 only has FUN_0047cb60.
+// The reader. Methods are in address order; unit 0x47ca60 only has ValueForKey.
 // SIZE 0xae0
 class cEventList {
 public:
-	int FUN_0047cb60(int p_table); // keyword lookup in a table (unit 0x47ca60)
+	int ValueForKey(int p_table); // keyword lookup in a table (unit 0x47ca60)
 
 	// 0x479030 is an empty function shared with cGameManager (see factoryrefs.h); it is called on
 	// this object here.
 	void FUN_00479030() { ((cGameManager*) this)->FUN_00479030(); }
 
 	void FUN_0047ccd0(cEvent* p_event); // add an event
-	void FUN_0047cd00();                // Build
+	void Build();                // Build
 	int FUN_0047cee0();                 // read a token, true unless it is "$end"
 	cObject* FUN_0047cf50(int p_flag);  // read a token, find the object of that name
 	float FUN_0047cfa0();               // read a float
@@ -196,12 +196,12 @@ public:
 	void FUN_0047d040(float* p_out);    // read three floats
 	int FUN_0047d070();                 // actor index by the actor keyword table
 	float FUN_0047d0b0(float p_time, int p_a);
-	void FUN_0047d100();
+	void KeywordActor();
 	void FUN_0047d420();
-	void FUN_0047d650();
-	void FUN_0047d8e0();
+	void KeywordGlobal();
+	void KeywordSetSound();
 	void FUN_0047db60();
-	void FUN_0047dc30();
+	void KeywordRenderSleep();
 	void FUN_0047dce0();
 	void FUN_0047dcf0();
 	void FUN_0047dd40();

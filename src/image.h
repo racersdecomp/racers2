@@ -65,9 +65,9 @@ struct sTgaImage {
 
 	void FUN_004f59c0(); // free the pixels and the palette
 
-	int FUN_004f54a0(const char* p_name, int p_unused);                 // load; 0 on failure
+	int LoadFile(const char* p_name, int p_unused);                 // load; 0 on failure
 	int FUN_004f5a10(const char* p_name);                                // save
-	unsigned int FUN_004f5c40(int p_x, int p_y);                         // raw pixel
+	unsigned int GetPixelColor(int p_x, int p_y);                         // raw pixel
 	sTgaRgba FUN_004f5cc0(int p_x, int p_y);                             // RGBA
 
 	// Bytes of pixel data over all mip levels at p_bytes per pixel.

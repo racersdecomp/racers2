@@ -188,8 +188,8 @@ void cCarBrickManager::FUN_004a2f10()
 
 	if ((m_flags & 0x800000) == 0) {
 		m_unk0x60 = 0;
-		cMemorySystem* mm = cMemorySystem::GetInstance();
-		cLegoCarBrick** bricks = (cLegoCarBrick**) mm->Alloc(m_unk0x5c->m_count * 4, "array of GM ptrs for carbricks");
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
+		cLegoCarBrick** bricks = (cLegoCarBrick**) mm->GetMemory(m_unk0x5c->m_count * 4, "array of GM ptrs for carbricks");
 		m_unk0x64 = bricks;
 		cLegoUniqueBlocks* unique = (cLegoUniqueBlocks*) g_unk0x554498;
 		int count = m_unk0x5c->m_count;
@@ -198,9 +198,9 @@ void cCarBrickManager::FUN_004a2f10()
 				sBrickEntry* entry = &m_unk0x5c->m_entries[n];
 				if (entry == &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
 					// the car body: show the shell model on the car and give it a shadow
-					cModel* model = unique->FUN_00404fd0(entry->m_brickId, 0);
+					cModel* model = unique->GetUniqueModel(entry->m_brickId, 0);
 					int category;
-					sFileName* name = unique->FUN_00404830(entry->m_brickId, &category);
+					sFileName* name = unique->GetName(entry->m_brickId, &category);
 					cRenderObject* inst = m_unk0x58->m_unk0x48;
 					int length = strlen(name->m_name);
 					const char* shadow = 0;
@@ -225,7 +225,7 @@ void cCarBrickManager::FUN_004a2f10()
 							i++;
 						}
 					}
-					inst->FUN_004aa260(1, (int) shadow, 1);
+					inst->SetShadowable(1, (int) shadow, 1);
 
 					sVec3Ext lo;
 					sVec3Ext hi;
@@ -255,7 +255,7 @@ void cCarBrickManager::FUN_004a2f10()
 					else if (depth > 5.0f) {
 						depth = 5.0f;
 					}
-					model->m_shadow->FUN_004c75d0(model->m_bounds, 2.0f - (width - 2.0f) * g_unk0x5314b4,
+					model->m_shadow->SetDimensions(model->m_bounds, 2.0f - (width - 2.0f) * g_unk0x5314b4,
 												  1.5f - (depth - 2.0f) * g_unk0x5314b4 * 0.5f);
 				}
 				else {
@@ -267,12 +267,12 @@ void cCarBrickManager::FUN_004a2f10()
 					cLegoCarBrick* brick = new cLegoCarBrick((sGeneralMobileDesc*) &s_desc);
 					bricks[n] = brick;
 					brick->m_flags |= 0x400000;
-					cModel* model = unique->FUN_00404fd0(entry->m_brickId, 0);
+					cModel* model = unique->GetUniqueModel(entry->m_brickId, 0);
 					brick->m_unk0x48->m_unk0x08 = model;
 					if (g_renderer->VTable0x190() == 1) {
-						model->FUN_004a9630(1, 0, 1);
+						model->SetShadowable(1, 0, 1);
 					}
-					brick->FUN_004405d0(1, m_unk0x58);
+					brick->ManageTextureAnimation(1, m_unk0x58);
 					m_unk0x60++;
 				}
 			}
@@ -292,7 +292,7 @@ void cCarBrickManager::FUN_004a2f10()
 				cLegoCarBrick* b = *brick;
 				b->FUN_004a2f10();
 				b->m_unk0x1b0 = 0;
-				FUN_0043f710(i, 0.0f);
+				AttatchBrickToCar(i, 0.0f);
 			}
 		}
 	}
@@ -343,9 +343,9 @@ void cCarBrickManager::FUN_004a2fe0()
 				cLegoCarBrick* brick = *slot;
 				cRenderObject* inst = brick->m_unk0x48;
 				cModel* model = inst->m_unk0x08;
-				brick->FUN_004405d0(0, m_unk0x58);
+				brick->ManageTextureAnimation(0, m_unk0x58);
 				if (g_renderer->VTable0x190() == 1) {
-					model->FUN_004a9630(0, 0, 1);
+					model->SetShadowable(0, 0, 1);
 				}
 				int handle = *(int*) ((char*) brick->cObject::m_unk0x54 + 8);
 				if (handle) {
@@ -376,11 +376,11 @@ void cCarBrickManager::FUN_004a2fe0()
 			do {
 				sBrickEntry* entry = (sBrickEntry*) ((char*) m_unk0x5c + offset + 0x24);
 				if (&m_unk0x5c->m_entries[m_unk0x5c->m_count - 1] == entry) {
-					unique->FUN_00404fd0(entry->m_brickId, 0)->FUN_004a9630(0, 0, 1);
+					unique->GetUniqueModel(entry->m_brickId, 0)->SetShadowable(0, 0, 1);
 					m_unk0x58->m_unk0x48->m_unk0x08 = (cModel*) m_unk0x68;
 				}
 				else {
-					unique->FUN_00404fd0(entry->m_brickId, 0);
+					unique->GetUniqueModel(entry->m_brickId, 0);
 					if (*slot) {
 						delete *slot;
 					}
@@ -390,7 +390,7 @@ void cCarBrickManager::FUN_004a2fe0()
 				remaining--;
 			} while (remaining != 0);
 		}
-		cMemorySystem::GetInstance()->Free(m_unk0x64);
+		cMemorySystem::GetMemorySys()->Free(m_unk0x64);
 	}
 }
 
@@ -423,7 +423,7 @@ void cCarBrickManager::FUN_0043f4a0(float p_a)
 	for (int i = 0; i < m_unk0x60; i++) {
 		cLegoCarBrick* brick = m_unk0x64[i];
 		if (!(brick->m_unk0x1b0 & 4) && !(brick->m_unk0x1b0 & 8)) { // neither loose nor done
-			FUN_0043f560(i, p_a);
+			DetatchBrickFromCar(i, p_a);
 		}
 	}
 }
@@ -433,7 +433,7 @@ int cCarBrickManager::FUN_0043f4e0(float p_a)
 {
 	for (int i = 0; i < m_unk0x60; i++) {
 		if (((m_unk0x64[i]->m_unk0x1b0) & 1) != 0) {
-			FUN_0043f560(i, p_a);
+			DetatchBrickFromCar(i, p_a);
 			return 1;
 		}
 	}
@@ -441,11 +441,11 @@ int cCarBrickManager::FUN_0043f4e0(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43f520
-int cCarBrickManager::FUN_0043f520(float p_a)
+int cCarBrickManager::AttatchNextBrick(float p_a)
 {
 	for (int i = m_unk0x60; i > 0; i--) {
 		if ((m_unk0x64[i - 1]->m_unk0x1b0 & 4) != 0) {
-			FUN_0043f710(i - 1, p_a);
+			AttatchBrickToCar(i - 1, p_a);
 			return 1;
 		}
 	}
@@ -455,7 +455,7 @@ int cCarBrickManager::FUN_0043f520(float p_a)
 // A random value in [0, 1) from the shared generator; 0 when the generator is not running.
 inline float FUN_inline_BrickRandom()
 {
-	cRandom* r = FUN_004b99b0();
+	cRandom* r = GetRandomWrapper();
 	if (r->m_unk0x48 == 0) {
 		return 0.0f;
 	}
@@ -463,7 +463,7 @@ inline float FUN_inline_BrickRandom()
 }
 
 // FUNCTION: LEGORACERS2 0x43f560
-void cCarBrickManager::FUN_0043f560(int p_index, float p_unused)
+void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 {
 	m_unk0x58->FUN_004447e0();
 	cLegoCarBrick* brick = m_unk0x64[p_index];
@@ -482,13 +482,13 @@ void cCarBrickManager::FUN_0043f560(int p_index, float p_unused)
 	brick->m_unk0x1a0 = FUN_inline_At<sVec3>(m_unk0x58, 0x118);
 	brick->m_unk0x194 = v;
 	brick->m_unk0x1ac |= 3;
-	m_unk0x58->m_unk0x29c->FUN_00445450(p_index);
+	m_unk0x58->m_unk0x29c->DetachBrick(p_index);
 	g_brickRing.FUN_0043eae0(brick);
 	m_unk0x70--;
 }
 
 // FUNCTION: LEGORACERS2 0x43f710
-void cCarBrickManager::FUN_0043f710(int p_index, float p_time)
+void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 {
 	cLegoCarBrick* brick = m_unk0x64[p_index];
 	g_brickRing.FUN_0043eb10(brick);
@@ -521,7 +521,7 @@ void cCarBrickManager::FUN_0043f710(int p_index, float p_time)
 		brick->m_unk0x1b0 = state | 2;
 		brick->m_unk0x1b8 = p_time;
 	}
-	m_unk0x58->m_unk0x29c->FUN_004454b0(p_index, brick);
+	m_unk0x58->m_unk0x29c->AttachBrick(p_index, brick);
 	m_unk0x70++;
 }
 
@@ -552,8 +552,8 @@ void cLegoCarBrick::FUN_004a2f10()
 	cGeneralMobile::FUN_004a2f10();
 	FUN_inline_Flags(&m_flags, 0xffe03fff, 0x2000);
 	if ((m_flags & 0x800000) == 0) {
-		if (m_unk0x18c->m_unk0x58->m_unk0x1bc->FUN_0044b060() == 1) {
-			g_unk0x5543f8.FUN_0045e930(m_unk0x48, 0);
+		if (m_unk0x18c->m_unk0x58->m_unk0x1bc->CanHaveShield() == 1) {
+			g_unk0x5543f8.AddToShieldAnimator(m_unk0x48, 0);
 		}
 	}
 }
@@ -561,8 +561,8 @@ void cLegoCarBrick::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x43f970
 void cLegoCarBrick::FUN_004a2fe0()
 {
-	if (m_unk0x18c->m_unk0x58->m_unk0x1bc->FUN_0044b060() == 1) {
-		g_unk0x5543f8.FUN_0045e960(m_unk0x48);
+	if (m_unk0x18c->m_unk0x58->m_unk0x1bc->CanHaveShield() == 1) {
+		g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x48);
 	}
 	cGeneralMobile::FUN_004a2fe0();
 }
@@ -619,7 +619,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		FUN_004b9830((cCollisionObject*) m_unk0x08);
 		{
 			p_time = (m_unk0x1b4 - g_unk0x531458) / (g_unk0x53145c - g_unk0x531458);
-			FUN_004a3120(0);
+			SetFading(0);
 			m_unk0x180 = p_time;
 		}
 		if ((m_flags & 2) != 2) {
@@ -644,7 +644,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		if ((m_flags & 4) != 4) {
 			m_flags |= 4;
 		}
-		FUN_004a3120(1);
+		SetFading(1);
 		*((char*) cObject::m_unk0x54 + 0xa0) = 0;
 		FUN_004b9830((cCollisionObject*) m_unk0x08);
 		return 1;
@@ -667,14 +667,14 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		if (m_unk0x1b0 & 1) {
 			if (params != 0) {
 				m_unk0x180 = BrickFloatAt(params, 0x70);
-				if (params->FUN_0044b060() == 1) {
+				if (params->CanHaveShield() == 1) {
 					cRenderObject* model = m_unk0x48;
 					model->m_unk0xa8 = *(short*) ((char*) params + 0x1cc);
 					model->FUN_0043ff70();
-					m_unk0x48->FUN_004aa2a0((const sUnk0x08*) ((char*) params + 0x1c4));
+					m_unk0x48->SetForcedTexture((const sUnk0x08*) ((char*) params + 0x1c4));
 					m_unk0x48->m_flags |= 0x20;
 					if (*(float*) ((char*) params + 0x1ac) > 0.0f) {
-						g_unk0x5543f8.FUN_0045e9b0(m_unk0x48, BrickFloatAt(params, 0x1b0));
+						g_unk0x5543f8.SetShieldAnimator(m_unk0x48, BrickFloatAt(params, 0x1b0));
 					}
 				}
 			}
@@ -867,7 +867,7 @@ void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigCo
 		if (p_strength > 30.0f) {
 			p_strength = 30.0f;
 		}
-		cRandomFloat* rnd = &FUN_004b99b0()->m_float1;
+		cRandomFloat* rnd = &GetRandomWrapper()->m_float1;
 		rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
 		unsigned int rbits = (rnd->m_seed & rnd->m_mask) | *(unsigned int*) &rnd->m_scale;
 		float size = ((*(float*) &rbits - 1.0f) * 0.8f + 0.6f)
@@ -891,17 +891,17 @@ void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigCo
 		p_colour.m_bytes[0] = (p_colour.m_bytes[0] * alpha) >> 8;
 		p_colour.m_bytes[3] = (p_colour.m_bytes[3] * alpha) >> 8;
 		sVec3 at = *p_pos;
-		rnd = &FUN_004b99b0()->m_float1;
+		rnd = &GetRandomWrapper()->m_float1;
 		at.m_x = ((rnd->FUN_inline_Next() - 1.0f) * 0.5f - 0.25f) + at.m_x;
-		rnd = &FUN_004b99b0()->m_float1;
+		rnd = &GetRandomWrapper()->m_float1;
 		at.m_z = ((rnd->FUN_inline_Next() - 1.0f) * 0.5f - 0.25f) + at.m_z;
 		at.m_y = p_strength * 0.5f + at.m_y;
-		g_unk0x55449c->m_unk0x78->FUN_00470ad0(&at, (const unsigned int*) p_colour.m_bytes, p_strength, 0.0f);
+		g_unk0x55449c->m_unk0x78->MakeDustParticle(&at, (const unsigned int*) p_colour.m_bytes, p_strength, 0.0f);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4405d0
-void cLegoCarBrick::FUN_004405d0(int p_flag, cLegoCar* p_car)
+void cLegoCarBrick::ManageTextureAnimation(int p_flag, cLegoCar* p_car)
 {
-	p_car->FUN_00445a80(p_flag, m_unk0x48);
+	p_car->ManageTextureAnimation(p_flag, m_unk0x48);
 }

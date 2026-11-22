@@ -11,8 +11,8 @@ void cMarsBonusGame::VTable0x60()
 {
 	cBonusGameManager::VTable0x60();
 
-	m_unk0x84 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\power crystals full.tga", 0, -1, 1, 1);
-	m_unk0x80 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\power crystals grey.tga", 0, -1, 1, 1);
+	m_unk0x84 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals full.tga", 0, -1, 1, 1);
+	m_unk0x80 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals grey.tga", 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x498420
@@ -71,7 +71,7 @@ void cBonusCollectGame::VTable0x68(cBonusPickup* p_pickup)
 	if (m_unk0x78 < m_unk0x70 && p_pickup->m_unk0x180 == 1) {
 		if (!p_pickup->FUN_00496430()) {
 			m_unk0x78++;
-			p_pickup->FUN_00496250(2, 0, 0);
+			p_pickup->SetState(2, 0, 0);
 			m_unk0xe4->VTable0x34();
 		}
 	}

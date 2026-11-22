@@ -79,7 +79,7 @@ void cStartLights::FUN_0040ed60()
 
 	for (i = 0; i < 6; i++) {
 		if (m_nodes[i] == 0) {
-			if ((m_nodes[i] = g_unk0x67a318.FUN_004bd4f0()) == 0) {
+			if ((m_nodes[i] = g_unk0x67a318.GetParticle()) == 0) {
 				break;
 			}
 		}
@@ -202,7 +202,7 @@ void cStartLights::FUN_0040f0a0()
 	sUnk0x67a318Node** p = m_nodes;
 
 	for (int i = 0; i < m_count; i++, p++) {
-		g_unk0x67a318.FUN_004bd590(*p);
+		g_unk0x67a318.FreeParticle(*p);
 		*p = 0;
 	}
 
@@ -222,7 +222,7 @@ static inline void FUN_inline_SlSize(sUnk0x67a318Node* p_node, float p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x40f0e0
-void cStartLights::FUN_0040f0e0()
+void cStartLights::SetupLights()
 {
 	sVec3 ofs;
 	ofs.m_x = 0.0f;
@@ -325,7 +325,7 @@ struct sSlLightDesc {
 void cStartLightsManager::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		m_unk0xb0 = g_renderer->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
+		m_unk0xb0 = g_renderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
 
 		sObjectDescHeader head(0, sName24("Start Light Source"), sName24(g_unk0x553888));
 		sSlLightDesc desc(
@@ -373,22 +373,22 @@ void cStartLightsManager::FUN_004a2fe0()
 		m_unk0xac = 0;
 	}
 
-	((cRenderer*) gpRenderer)->FUN_004c0ee0(m_unk0xb0, 1);
+	((cRenderer*) gpRenderer)->UnloadTexture(m_unk0xb0, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x40f7e0
-void cStartLightsManager::FUN_0040f7e0()
+void cStartLightsManager::LoadStartSounds()
 {
 	if (m_unk0xa0 == 0 && m_unk0xa4 == 0) {
 		cPS2SoundInterface* sound = FUN_004af2f0(1);
 		sName24 name321("321");
 		sName24 nameGo("Go");
-		static sFileName s_file321 = sFileName("Game Data\\sounds\\common\\321.vag");
-		static sFileName s_fileGo = sFileName("Game Data\\sounds\\common\\Go.vag");
-		static sSoundDesc s_desc321(name321, s_file321, m_name, 0);
-		static sSoundDesc s_descGo(nameGo, s_fileGo, m_name, 0);
-		sound->VTable0x34(&s_desc321, this, 0);
-		sound->VTable0x34(&s_descGo, this, 0);
+		static sFileName Filename321 = sFileName("Game Data\\sounds\\common\\321.vag");
+		static sFileName FilenameGo = sFileName("Game Data\\sounds\\common\\Go.vag");
+		static sSoundDesc Effect321(name321, Filename321, m_name, 0);
+		static sSoundDesc EffectGo(nameGo, FilenameGo, m_name, 0);
+		sound->VTable0x34(&Effect321, this, 0);
+		sound->VTable0x34(&EffectGo, this, 0);
 		m_unk0xa0 = sound->VTable0x44(this, &name321);
 		m_unk0xa4 = sound->VTable0x44(this, &nameGo);
 	}
@@ -421,7 +421,7 @@ struct sSlVec4B : public sVec4 {
 };
 
 // FUNCTION: LEGORACERS2 0x40fbc0
-void cStartLightsManager::FUN_0040fbc0(int p_a)
+void cStartLightsManager::Begin(int p_a)
 {
 	if (p_a == 0) {
 		m_unk0x8c[0] = g_renderer->FUN_004c06f0("LIGHT1");
@@ -459,7 +459,7 @@ void cStartLightsManager::FUN_0040fbc0(int p_a)
 			m_unk0x98 = 0;
 			m_unk0x9c = g_k0x52f7c0;
 			m_lights.FUN_0040ed60();
-			m_lights.FUN_0040f0e0();
+			m_lights.SetupLights();
 	}
 }
 
@@ -711,28 +711,28 @@ int cStartOfRace::VTable0x18(float p_time)
 			player->VTable0x74(1);
 		}
 
-		m_lights->FUN_0040fbc0(0);
+		m_lights->Begin(0);
 		m_state = 1;
 		m_time = 0.0f;
 		break;
 	case 1:
 		m_time = p_time + m_time;
 		if (m_time >= g_k0x52f7b8) {
-			g_unk0x5543f8.FUN_004095b0();
+			g_unk0x5543f8.SetCamerasActive();
 			m_time = 0.0f;
 			if (g_unk0x554474->m_unk0x60 != 0) {
 				m_state = 3;
-				FUN_004107c0();
+				RestartTimersAndObjects();
 			}
 			else {
-				m_unk0x64 = (void*) FUN_00410810();
+				m_unk0x64 = (void*) GetStartOfRaceScript();
 				if (m_unk0x64 != 0) {
-					((cCutscene*) m_unk0x64)->FUN_0047fa00((cCutsceneTarget*) gpRaceData->m_players[0], 1);
+					((cCutscene*) m_unk0x64)->Activate((cCutsceneTarget*) gpRaceData->m_players[0], 1);
 					m_state = 2;
 				}
 				else {
 					m_state = 3;
-					FUN_004107c0();
+					RestartTimersAndObjects();
 				}
 			}
 
@@ -740,7 +740,7 @@ int cStartOfRace::VTable0x18(float p_time)
 		}
 		break;
 	case 2:
-		if (((cCutscene*) m_unk0x64)->FUN_004801c0() == 0) {
+		if (((cCutscene*) m_unk0x64)->IsRunning() == 0) {
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
 				if (player->m_unk0xa8) {
@@ -749,14 +749,14 @@ int cStartOfRace::VTable0x18(float p_time)
 			}
 
 			m_state = 3;
-			FUN_004107c0();
+			RestartTimersAndObjects();
 			break;
 		}
 		break;
 	case 3:
 		m_time = p_time + m_time;
 		if (m_time >= g_k0x52f7bc) {
-			m_lights->FUN_0040fbc0(1);
+			m_lights->Begin(1);
 			m_state = 4;
 			m_time = 0.0f;
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
@@ -771,12 +771,12 @@ int cStartOfRace::VTable0x18(float p_time)
 			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
 			float* t = (float*) ((char*) player + 0x124);
 			if (*t == 0.0f) {
-				if (player->FUN_0044a4f0(0)->m_flags & 1) {
+				if (player->GetControlData(0)->m_flags & 1) {
 					*t = m_lights->FUN_00410280();
 				}
 			}
 			else {
-				if (!(player->FUN_0044a4f0(0)->m_flags & 1)) {
+				if (!(player->GetControlData(0)->m_flags & 1)) {
 					*t = 0.0f;
 				}
 			}
@@ -784,7 +784,7 @@ int cStartOfRace::VTable0x18(float p_time)
 
 		if (m_lights->m_unk0x98 >= 4) {
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				((cLegoRacer*) gpRaceData->m_players[i])->FUN_004496a0(0);
+				((cLegoRacer*) gpRaceData->m_players[i])->FreezePlayer(0);
 				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
 				float t = *(float*) ((char*) player + 0x124);
 				if (t > 0.0f) {
@@ -819,15 +819,15 @@ void cStartOfRace::FUN_004107b0()
 }
 
 // FUNCTION: LEGORACERS2 0x4107c0
-void cStartOfRace::FUN_004107c0()
+void cStartOfRace::RestartTimersAndObjects()
 {
-	g_unk0x5543f8.FUN_004086e0();
+	g_unk0x5543f8.ReinitialiseObjectsAndManagers();
 	int v = g_unk0x554474->m_unk0x60;
-	FUN_inline_GetFrameTimer()->FUN_004a3810(v);
+	FUN_inline_GetFrameTimer()->ResetTimer(v);
 }
 
 // FUNCTION: LEGORACERS2 0x410810
-int cStartOfRace::FUN_00410810()
+int cStartOfRace::GetStartOfRaceScript()
 {
 	char buf[16];
 
@@ -842,7 +842,7 @@ int cStartOfRace::FUN_00410810()
 			// The save game is fetched before the argument is evaluated (a pointer value, as an accessor
 			// returns one): the game pointer is then live across the ecx load and cannot share it.
 			cStoryManager* save = g_unk0x554484;
-			if (save->FUN_00411c80(gpRaceData->m_unk0x0c) == 0) {
+			if (save->HasBossBeenDefeated(gpRaceData->m_unk0x0c) == 0) {
 				return (int) FUN_0047f990("boss_intro");
 			}
 		}

@@ -42,8 +42,8 @@ cUnk0x4c3540::cUnk0x4c3540(int, const char*, const char*, int, int) 0x4c3540  # 
 scShape::scShape() 0x4f9100
 scShape::scShape(int) 0x4f9110
 scShape::~scShape() 0x4f9640
-cBodypartManager::FUN_0044e190(int, int, int) 0x44e190  # cUnk0x4d62b0 is the engine cluster's cSplineSkeleton (splineskeleton.h): drop these 3 stubs there.
-cUnk0x5544a4::FUN_00490130(int) 0x490130  # g_unk0x53156c (30.0) is defined (annotated) in legocar.cpp.
+cBodypartManager::CacheFace(int, int, int) 0x44e190  # cUnk0x4d62b0 is the engine cluster's cSplineSkeleton (splineskeleton.h): drop these 3 stubs there.
+cUnk0x5544a4::DoesRacerHaveAWeapon(int) 0x490130  # g_unk0x53156c (30.0) is defined (annotated) in legocar.cpp.
 cUnk0x67a090::~cUnk0x67a090() -  # The 0x479030 copy (empty, shared): not annotated twice.
 gpGameData 0x53e3bc
 gpRaceData 0x53e3c0  # Bonus games / chat box (sg7). Provisional.
@@ -120,7 +120,7 @@ g_unk0x554470 0x554470
 ?FUN_004b0fc0@cSoundUnk0x34@@QAEXXZ 0x4b0fc0 keep  # cSoundUnk0x34::FUN_004b0fc0: not referenced by our code, but names a call target in the original
 ?VTable0x04@cRenderGroupCacheC@@UAEXXZ 0x4bd900 keep  # cRenderGroupCacheC::VTable0x04: not referenced by our code, but names a call target in the original
 cBonusAIObject::VTable0x54() -  # 0x41c3f0 is cMenuManager::VTable0x50 (frontend.cpp; this slot points at the same folded body): unannotated.
-cMenuBoxManager::FUN_004194c0(int) 0x4194c0  # Callees of the front-end unit (w/g36, frontend.cpp) that are not decompiled yet.
+cMenuBoxManager::Begin(int) 0x4194c0  # Callees of the front-end unit (w/g36, frontend.cpp) that are not decompiled yet.
 cCircularThing::cCircularThing() 0x4122d0
 cWeaponPickupBandRenderer::VTable0x00() -  # w/g49: the pickup effect slots that are not decompiled yet (unannotated placeholders; the vtables 0x5341b8 / 0x5341a4 are annotated in pickupmanager.h).
 cUnk0x554478::FUN_00406980(cObject*) 0x406980  # Callees of the HUD unit (w/g40, hud.cpp) that are not decompiled yet.

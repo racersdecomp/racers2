@@ -100,8 +100,8 @@ public:
 	cReverbAreaManager(sObjectDesc* p_desc);
 
 	void FUN_0043d750();
-	void FUN_0043d7b0(int p_effect, float p_a, float p_b);
-	int FUN_0043d830(cObject* p_listener);
+	void SetDefaultsAndInitialise(int p_effect, float p_a, float p_b);
+	int IsOutsideAllAreas(cObject* p_listener);
 	int FUN_0043d870(int p_index, sVec3 p_pos);
 	int VTable0x18(float p_time);
 	void FUN_0043dad0(int p_index, cReverbArea* p_area);

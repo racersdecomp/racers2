@@ -61,10 +61,10 @@ struct sWheelImpulse {
 struct cLegoTyreMarks {
 	cLegoTyreMarks(float p_a, float p_b, float p_c, float p_d); // 0x44c2d0
 	float FUN_0044c300(float p_speed);                        // speed -> 0..1 fade
-	void FUN_0044c340(sVec3* p_pos, sVec3* p_dir, unsigned char* p_colour, float p_speed); // skid mark
-	void FUN_0044c4b0();                                       // end the skid mark
+	void AddSkidding(sVec3* p_pos, sVec3* p_dir, unsigned char* p_colour, float p_speed); // skid mark
+	void StopSkidding();                                       // end the skid mark
 	void FUN_0044c4d0();                                       // end the dust trail
-	void FUN_0044c4f0(sVec3* p_pos, sVec3* p_dir);             // dust trail
+	void AddIceCracks(sVec3* p_pos, sVec3* p_dir);             // dust trail
 
 	int m_unk0x00;     // 0x00 skid mark handle
 	int m_unk0x04;     // 0x04 dust trail handle
@@ -95,7 +95,7 @@ public:
 	virtual int VTable0x34(sContact* p_contact);      // cMobileBody slot 0x34: 0x44c040
 	virtual void VTable0x38(int p_contact);           // cMobileBody slot 0x38: 0x44bf50
 
-	void FUN_0044c750(float p_compression, float p_torque); // rolling / suspension position
+	void MoveTheWheel(float p_compression, float p_torque); // rolling / suspension position
 
 	// (No accessor for m_unk0x260 here: this header's declaration count is tie-sensitive for mech.cpp 0x446790 and
 	// gameflow.cpp 0x428650, G10; m_rest above took the place of the old FUN_inline_Slip.)

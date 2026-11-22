@@ -17,7 +17,7 @@ extern float g_unk0x5790cc;
 #include "collisiongrid.h"
 #include "hullmodel.h"
 
-// What FUN_004a6440 returns (copied into the owner at 0xe4 as five dwords).
+// What GetSurfaceProps returns (copied into the owner at 0xe4 as five dwords).
 struct sSkelRecord {
 	int m_unk0x00[4];
 	short m_type; // 0x10
@@ -26,7 +26,7 @@ struct sSkelRecord {
 
 class cSkelUnk54 {
 public:
-	sSkelRecord* FUN_004a6440() { return (sSkelRecord*) ((cUnk0x54*) this)->FUN_004a6440(); }
+	sSkelRecord* GetSurfaceProps() { return (sSkelRecord*) ((cUnk0x54*) this)->GetSurfaceProps(); }
 };
 
 // The object the global at 0x53e3c0+0x48 points to (a cObject with a body at +0x58).
@@ -42,7 +42,7 @@ public:
 class cSkelPlayer : public cObject {
 public:
 	// 0x4c4200 (hullmodel.h sUnk0x4faef0Owner)
-	void FUN_004c4200(sVec3* p_a, sVec3* p_b, sVec3* p_c) { ((sUnk0x4faef0Owner*) this)->FUN_004c4200(p_a, p_b, p_c); }
+	void GetSupportPoint(sVec3* p_a, sVec3* p_b, sVec3* p_c) { ((sUnk0x4faef0Owner*) this)->GetSupportPoint(p_a, p_b, p_c); }
 
 	cSkelPlayerBody m_body; // 0x58
 };
@@ -134,7 +134,7 @@ int cWalkerSkeleton::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x4524c0
-void cWalkerSkeleton::FUN_004524c0(cLegoRacer* p_owner, int p_a)
+void cWalkerSkeleton::InitialiseWalkingValues(cLegoRacer* p_owner, int p_a)
 {
 	// Statement order measured (b138): the int zero store first gives the original's zero register,
 	// and 0x2d0 is a copy of 0x2c4 (the original builds four temporaries for five vectors).
@@ -157,7 +157,7 @@ void cWalkerSkeleton::FUN_004524c0(cLegoRacer* p_owner, int p_a)
 // to the skeleton (not while 0x2f8, a timer, runs or when the "on ground" bit 4 is clear), then
 // turns the axis at 0x2b8 towards the one at 0x2c4 and the body's rotation to match.
 // FUNCTION: LEGORACERS2 0x4525b0
-void cWalkerSkeleton::FUN_004525b0(float p_time, int p_a)
+void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 {
 	sVec3 v = m_unk0x1f8;
 	sMatrix33 mat;
@@ -191,7 +191,7 @@ void cWalkerSkeleton::FUN_004525b0(float p_time, int p_a)
 		w = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 
-	FUN_004c24b0(&w);
+	SetExternalForce(&w);
 	m_unk0x2a8 |= 0x10;
 	{
 	sVec3 a = m_unk0x2b8;
@@ -217,7 +217,7 @@ void cWalkerSkeleton::FUN_004525b0(float p_time, int p_a)
 		zero.m_y = 0.0f;
 		zero.m_z = 0.0f;
 		sQuat q;
-		q.FUN_004a5850(m_unk0x2b8, zero, m_unk0x2c4, 0);
+		q.CreateLineOfSightOri(m_unk0x2b8, zero, m_unk0x2c4, 0);
 		SetRot(&q);
 	}
 
@@ -228,7 +228,7 @@ void cWalkerSkeleton::FUN_004525b0(float p_time, int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x452a40
-void cWalkerSkeleton::FUN_00452a40(const sQuat* p_rot)
+void cWalkerSkeleton::SetForwardDirFromQuat(const sQuat* p_rot)
 {
 	sMatrix33 m;
 	m.FUN_004a4d30(p_rot);
@@ -241,7 +241,7 @@ void cWalkerSkeleton::FUN_00452a40(const sQuat* p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x452a80
-void cWalkerSkeleton::FUN_00452a80(float p_time)
+void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 {
 	// the unit's own pi (maths.h) times the pooled 1 / 180 literal: orig fld [pi]; fmul [1/180]
 	p_time = (((g_pi * 0.0055555557f) * p_time) * g_unk0x5790d4) * 0.5f;
@@ -281,12 +281,12 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 	m_unk0x2ac = sSkelVec3(0.0f, 1.0f, 0.0f);
 	if (m_unk0x2a4) {
 		int* record = (int*) &m_unk0x2a4->m_unk0xe4;
-		g_unk0x55dfd4->FUN_0045f950(0, g_unk0x553888);
+		g_unk0x55dfd4->PrintSpec(0, g_unk0x553888);
 		if (other == gpRaceData->m_unk0x48) {
 			sVec3 pos = *GetPos();
 			sVec3 out;
 			char scratch[12];
-			((cSkelPlayer*) gpRaceData->m_unk0x48)->FUN_004c4200(&pos, (sVec3*) scratch, &out);
+			((cSkelPlayer*) gpRaceData->m_unk0x48)->GetSupportPoint(&pos, (sVec3*) scratch, &out);
 			m_unk0x2ac = out;
 			m_unk0x2a8 |= 2;
 			if (m_unk0x2ec) {
@@ -299,7 +299,7 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 			((cSkelPlayer*) gpRaceData->m_unk0x48)->m_body.VTable0x0c(record, &m_pos, 2.0f);
 		}
 		else if (other->m_unk0x54) {
-			sSkelRecord* rec = ((cSkelUnk54*) other->m_unk0x54)->FUN_004a6440();
+			sSkelRecord* rec = ((cSkelUnk54*) other->m_unk0x54)->GetSurfaceProps();
 			if (rec && rec->m_type == 100) {
 				m_unk0x2c4 = p_contact->m_unk0x0c;
 				m_unk0x2ac = p_contact->m_unk0x0c;
@@ -343,7 +343,7 @@ int cWalkerSkeleton::VTable0x24()
 	}
 	cLegoRacer* owner = m_unk0x2a4;
 	if (owner == 0 || !(owner->m_unk0xd8 & 4)) {
-		FUN_004a6620();
+		StandardPreparePhysics();
 		return 0;
 	}
 	m_unk0xfc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -387,20 +387,20 @@ int cWalkerSkeleton::VTable0x20()
 		m_unk0x2f0 = 0.0f;
 		m_unk0x300 = 0;
 		m_unk0x2d0 = m_unk0x2c4;
-		return FUN_004a67b0();
+		return StandardUpdatePhysics();
 	}
 	m_unk0x2f0 = g_unk0x5790d4 + m_unk0x2f0;
 	float t = m_unk0x2f0;
 	if (t > 1.0f) {
 		t = 1.0f;
 	}
-	m_unk0x2c4.FUN_004a4ce0(sSkelVec3(0.0f, 1.0f, 0.0f), m_unk0x2d0, t);
+	m_unk0x2c4.LinearInterpolation(sSkelVec3(0.0f, 1.0f, 0.0f), m_unk0x2d0, t);
 	m_unk0x300 = 0;
-	return FUN_004a67b0();
+	return StandardUpdatePhysics();
 }
 
 // FUNCTION: LEGORACERS2 0x453210
-void cWalkerSkeleton::FUN_00453210(int p_index)
+void cWalkerSkeleton::ProcessFootsteps(int p_index)
 {
 	if (m_footsteps.m_on != 0) {
 		cAnimPlayer* track = m_unk0x1e4->m_tracks[p_index];

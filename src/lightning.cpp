@@ -14,10 +14,10 @@ static const float c_pi = 3.1415927f;
 
 // One compilation unit (0x4fc750 - 0x4fdd10): cLightning. It opens with the maths.h initialiser
 // (0x4fc750 jmp -> 0x4fc760, copy of g_twoPi at 0x6f9a50), not annotated. 0x4fce50 is the
-// compiler-generated destructor of the static control-point array in FUN_004fcba0 (an empty
+// compiler-generated destructor of the static control-point array in UpdateBezier (an empty
 // function), and 0x4fdcb0 (jmp) / 0x4fdcc0 is the static initialiser of g_lightningFactory.
 
-// The eight control points of the random Bezier curve (static of FUN_004fcba0, 0x6f99f0, guard
+// The eight control points of the random Bezier curve (static of UpdateBezier, 0x6f99f0, guard
 // bit 0 at 0x6f99ec). The empty destructor is what makes the compiler register 0x4fce50 with atexit.
 struct sLightningControlPoints {
 	~sLightningControlPoints() {}
@@ -32,7 +32,7 @@ struct sLightningTexture {
 
 inline float FUN_inline_Random01()
 {
-	return FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f;
+	return GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
 }
 
 // Length of a vector from its components (by value: the original loads z, y, x and squares them on the FPU stack).
@@ -74,16 +74,16 @@ inline void FUN_inline_BoltOffset(sVec3& p_out, const sVec3& p_in, const sVec3& 
 }
 
 // FUNCTION: LEGORACERS2 0x4fc770
-void cLightningThread::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_texture)
+void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_texture)
 {
 	m_desc = p_desc;
 
-	cRandom* random = FUN_004b99b0();
+	cRandom* random = GetRandomWrapper();
 	float twoPi = c_pi + c_pi;
 	m_unk0x7b8 = (random->m_float1.FUN_inline_Next() - 1.0f) * twoPi;
 	m_unk0x7bc = c_pi * 0.016666668f;
 
-	random = FUN_004b99b0();
+	random = GetRandomWrapper();
 	cRandomFloat& f = random->m_float1;
 	f.m_seed = f.m_seed * f.m_mul + f.m_add;
 	unsigned int bits = (f.m_seed & f.m_mask) | *(unsigned int*) &f.m_scale;
@@ -113,7 +113,7 @@ void cLightningThread::FUN_004fc770(sLightningDesc* p_desc, int p_material, int 
 	cIndexBufferView* indexBuffer = m_unk0x7c8->FUN_inline_GetIndices();
 	if (indexBuffer->VTable0x04(0, 0, 1) == 1) {
 		int bytes = indexCount * 2;
-		short* indices = (short*) cMemorySystem::GetInstance()->FUN_004a40d0(bytes, "Temp indices");
+		short* indices = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(bytes, "Temp indices");
 		short* p = indices;
 		for (i = 0; i < (m_unk0x7cc >> 2); i++) {
 			*p++ = (short) (i * 4);
@@ -132,7 +132,7 @@ void cLightningThread::FUN_004fc770(sLightningDesc* p_desc, int p_material, int 
 
 		FUN_inline_Memcpy(indexBuffer->m_unk0x14, indices, bytes);
 		indexBuffer->m_unk0x14 = (short*) ((char*) indexBuffer->m_unk0x14 + bytes);
-		cMemorySystem::GetInstance()->Free(indices);
+		cMemorySystem::GetMemorySys()->Free(indices);
 		indexBuffer->VTable0x08(1, 1);
 	}
 
@@ -165,13 +165,13 @@ void cLightningThread::FUN_004fc770(sLightningDesc* p_desc, int p_material, int 
 	int n = 2;
 	do {
 		m_unk0x600 = i;
-		FUN_004fcba0(1);
+		UpdateBezier(1);
 		n--;
 	} while (n);
 }
 
 // FUNCTION: LEGORACERS2 0x4fcba0
-void cLightningThread::FUN_004fcba0(int p_init)
+void cLightningThread::UpdateBezier(int p_init)
 {
 	if (m_unk0x600 == 0) {
 		float t = 0.0f;
@@ -182,13 +182,13 @@ void cLightningThread::FUN_004fcba0(int p_init)
 		float step = 1.0f / span;
 		float period = (float) m_unk0x604;
 		float invPeriod = 1.0f / period;
-		static sLightningControlPoints s_points;
+		static sLightningControlPoints ControlPoints;
 		float extent = m_desc->m_unk0x5c;
 		float half = extent * 0.5f;
 		for (int k = 0; k < 8; k++) {
-			s_points.m_points[k].m_x = FUN_inline_Random01() * extent - half;
-			s_points.m_points[k].m_y = 0.0f;
-			s_points.m_points[k].m_z = FUN_inline_Random01() * extent - half;
+			ControlPoints.m_points[k].m_x = FUN_inline_Random01() * extent - half;
+			ControlPoints.m_points[k].m_y = 0.0f;
+			ControlPoints.m_points[k].m_z = FUN_inline_Random01() * extent - half;
 		}
 
 		m_unk0x608 ^= 1;
@@ -198,7 +198,7 @@ void cLightningThread::FUN_004fcba0(int p_init)
 			int i = 0;
 			if (0 < m_desc->m_numPoints) {
 				do {
-					FUN_0050d890(s_points.m_points, 8, t, older);
+					FUN_0050d890(ControlPoints.m_points, 8, t, older);
 					t += step;
 					i++;
 					older++;
@@ -210,7 +210,7 @@ void cLightningThread::FUN_004fcba0(int p_init)
 		}
 
 		for (int i = 0; i < m_desc->m_numPoints; i++, newer++, older++) {
-			FUN_0050d890(s_points.m_points, 8, t, newer);
+			FUN_0050d890(ControlPoints.m_points, 8, t, newer);
 			*(sVec3*) &m_unk0x300[i] = *older;
 			m_unk0x480[i].m_x = (newer->m_x - older->m_x) * invPeriod;
 			m_unk0x480[i].m_y = 0.0f;
@@ -230,10 +230,10 @@ void cLightningThread::FUN_004fcba0(int p_init)
 }
 
 // FUNCTION: LEGORACERS2 0x4fce60
-int cLightningThread::FUN_004fce60()
+int cLightningThread::Update()
 {
 	float half = m_desc->m_unk0x64 * 0.5f;
-	FUN_004fcba0(0);
+	UpdateBezier(0);
 
 	sLightningDesc* desc = m_desc;
 	sVec3 step = desc->m_end;
@@ -252,17 +252,17 @@ int cLightningThread::FUN_004fce60()
 		do {
 			pos += step;
 			{
-				cRandom* r = FUN_004b99b0();
+				cRandom* r = GetRandomWrapper();
 				float w = m_desc->m_unk0x64;
 				m_unk0x610[i].m_x = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_x) - half;
 			}
 			{
-				cRandom* r = FUN_004b99b0();
+				cRandom* r = GetRandomWrapper();
 				float w = m_desc->m_unk0x64;
 				m_unk0x610[i].m_y = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_y) - half;
 			}
 			{
-				cRandom* r = FUN_004b99b0();
+				cRandom* r = GetRandomWrapper();
 				float w = m_desc->m_unk0x64;
 				m_unk0x610[i].m_z = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_z) - half;
 			}
@@ -298,7 +298,7 @@ int cLightningThread::FUN_004fce60()
 	if (0 < n) {
 		do {
 			if (g_sineTableReady == 0) {
-				FUN_004a5e10(g_sineTable, 0x100);
+				InitSineTable(g_sineTable, 0x100);
 				g_sineTableReady = 1;
 			}
 
@@ -425,9 +425,9 @@ void cLightning::FUN_004a2f10()
 	m_unk0x20b4 = 1;
 	m_unk0x20a8 = ((cRenderer*) gpRenderer)->FUN_004c0770(&material, 0);
 	m_unk0x20ac = ((cLightningRenderer*) gpRenderer)
-					  ->FUN_004c0b70("game data\\common\\textures\\lightning.tga", 0, -1, 1, 1);
+					  ->LoadTexture("game data\\common\\textures\\lightning.tga", 0, -1, 1, 1);
 	m_unk0x20b0 = ((cLightningRenderer*) gpRenderer)
-					  ->FUN_004c0b70("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
+					  ->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
 
 	sVec3 delta = m_desc.m_end;
 	delta.m_x -= m_desc.m_start.m_x;
@@ -439,7 +439,7 @@ void cLightning::FUN_004a2f10()
 	}
 
 	for (; i < 2; i++) {
-		m_unk0x20b8[i] = g_unk0x67a318.FUN_004bd4f0();
+		m_unk0x20b8[i] = g_unk0x67a318.GetParticle();
 		if (m_unk0x20b8[i]) {
 			sVec3* pos = &m_unk0x20b8[i]->m_unk0x10;
 			*pos = i == 0 ? m_desc.m_start : m_desc.m_end;
@@ -451,7 +451,7 @@ void cLightning::FUN_004a2f10()
 	}
 
 	for (i = 0; i < m_desc.m_numBolts; i++) {
-		m_unk0x058[i].FUN_004fc770(&m_desc, m_unk0x20a8, m_unk0x20ac);
+		m_unk0x058[i].Initialise(&m_desc, m_unk0x20a8, m_unk0x20ac);
 	}
 
 	VTable0x18(0.0f);
@@ -468,7 +468,7 @@ int cLightning::VTable0x18(float p_time)
 	if (0 < m_desc.m_numBolts) {
 		do {
 			cLightningThread* bolt = &m_unk0x058[i];
-			bolt->FUN_004fce60();
+			bolt->Update();
 			i++;
 		} while (i < m_desc.m_numBolts);
 	}
@@ -543,19 +543,19 @@ void cLightning::FUN_004a2fe0()
 	}
 
 	if (m_unk0x20b8[1]) {
-		g_unk0x67a318.FUN_004bd590(m_unk0x20b8[1]);
+		g_unk0x67a318.FreeParticle(m_unk0x20b8[1]);
 	}
 
 	if (m_unk0x20b8[0]) {
-		g_unk0x67a318.FUN_004bd590(m_unk0x20b8[0]);
+		g_unk0x67a318.FreeParticle(m_unk0x20b8[0]);
 	}
 
 	cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
-	renderer->FUN_004c0ee0(m_unk0x20b0, 1);
+	renderer->UnloadTexture(m_unk0x20b0, 1);
 	renderer = (cLightningRenderer*) gpRenderer;
-	renderer->FUN_004c0ee0(m_unk0x20ac, 1);
+	renderer->UnloadTexture(m_unk0x20ac, 1);
 	renderer = (cLightningRenderer*) gpRenderer;
-	renderer->FUN_004c1050(m_unk0x20a8);
+	renderer->UnloadMaterial(m_unk0x20a8);
 	cObject::FUN_004a2fe0();
 }
 

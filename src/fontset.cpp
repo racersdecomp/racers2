@@ -76,7 +76,7 @@ void cLegoFontManager::FUN_0042ce80()
 				id = &font->m_ids[last];
 				n = last + 1;
 				do {
-					g_renderer->FUN_004c0ee0(*id, 1);
+					g_renderer->UnloadTexture(*id, 1);
 					id--;
 					n--;
 				} while (n != 0);
@@ -96,7 +96,7 @@ static inline void FUN_inline_SetSize(cUnk0x4c3540* p_font, float p_x, float p_y
 }
 
 // FUNCTION: LEGORACERS2 0x42cef0
-void cLegoFontManager::FUN_0042cef0(unsigned int p_mode)
+void cLegoFontManager::LoadFonts(unsigned int p_mode)
 {
 	int first;
 	int last;
@@ -121,7 +121,7 @@ void cLegoFontManager::FUN_0042cef0(unsigned int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x42d020
-void cLegoFontManager::FUN_0042d020(int p_mode)
+void cLegoFontManager::DestroyFonts(int p_mode)
 {
 	int first;
 	int last;
@@ -130,7 +130,7 @@ void cLegoFontManager::FUN_0042d020(int p_mode)
 		cUnk0x4c3540* font = m_fonts.m_p[i];
 		if (font != 0) {
 			for (int j = font->m_numIds - 1; j >= 0; j--) {
-				g_renderer->FUN_004c0ee0(font->m_ids[j], 1);
+				g_renderer->UnloadTexture(font->m_ids[j], 1);
 			}
 			delete font;
 			m_fonts.m_p[i] = 0;

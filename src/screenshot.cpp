@@ -115,7 +115,7 @@ void FUN_004bb210()
 	infoHeader.biClrImportant = 0;
 
 	CreateDirectoryA(g_unk0x679ef8.m_name, NULL);
-	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 1);
+	cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
 
 	int found = 0;
 	char path[0x80];
@@ -125,7 +125,7 @@ void FUN_004bb210()
 		sprintf(name, "\\Photo%03d.bmp", number++);
 		strcat(path, name);
 
-		if (!cFile::FUN_004a2300(path)) {
+		if (!cFile::FileExists(path)) {
 			found = 1;
 			break;
 		}
@@ -138,10 +138,10 @@ void FUN_004bb210()
 			file.Write(&infoHeader, sizeof(infoHeader));
 			file.Write(pixels, infoHeader.biHeight * infoHeader.biWidth * 3);
 		}
-		file.FUN_004a22b0();
+		file.Size();
 	}
 
-	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 0);
+	cFileCat::GetFileCat()->FUN_004a2d80(1, 0);
 	free(pixels);
 	surface->UnlockRect();
 	if (surface) {

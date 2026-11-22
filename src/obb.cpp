@@ -468,7 +468,7 @@ int scOBox::FUN_00505ae0(scOBox* p_other, sVec3* p_rel, sVec3* p_axes, float* p_
 }
 
 // FUNCTION: LEGORACERS2 0x506580
-int scOBox::FUN_00506580(scOBox* p_other, float* p_rel, float* p_axis, float* p_depth, int* p_index)
+int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, float* p_depth, int* p_index)
 {
 	float axes[45];
 	float depths[15];
@@ -513,14 +513,14 @@ int scOBox::FUN_00506580(scOBox* p_other, float* p_rel, float* p_axis, float* p_
 }
 
 // FUNCTION: LEGORACERS2 0x5066f0
-int scOBox::FUN_005066f0(scOBox* p_other)
+int scOBox::Intersect(scOBox* p_other)
 {
 	float rel[3];
 	sVec3 axis;
 	float depth;
 	int index;
 
-	if (FUN_00506580(p_other, rel, (float*) &axis, &depth, &index) == 0) {
+	if (FindMinBoxOverlap(p_other, rel, (float*) &axis, &depth, &index) == 0) {
 		return 0;
 	}
 
@@ -641,7 +641,7 @@ sVec3* scOBox::FUN_00506b90(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x506cf0
-float scOBox::FUN_00506cf0(float* p_origin, float* p_dir)
+float scOBox::FindCollisionDepth(float* p_origin, float* p_dir)
 {
 	sVec3* origin = (sVec3*) p_origin;
 	sVec3* dir = (sVec3*) p_dir;
@@ -680,7 +680,7 @@ float scOBox::FUN_00506cf0(float* p_origin, float* p_dir)
 }
 
 // FUNCTION: LEGORACERS2 0x506e60
-void scOBox::FUN_00506e60(int p_a, int p_b, int p_c, int p_d)
+void scOBox::BuildBoundingBox(int p_a, int p_b, int p_c, int p_d)
 {
 	sVec3* pmin = (sVec3*) p_c;
 	sVec3* pmax = (sVec3*) p_d;
@@ -812,7 +812,7 @@ inline float FUN_inline_Len3(float p_x, float p_y, float p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x5071c0
-int sUnk0x5071c0::FUN_005071c0(scOBox* p_box, sContact* p_out)
+int sUnk0x5071c0::ComputeDepthAndNormal(scOBox* p_box, sContact* p_out)
 {
 	if (p_box == 0) {
 		return 0;
@@ -833,6 +833,6 @@ int sUnk0x5071c0::FUN_005071c0(scOBox* p_box, sContact* p_out)
 	p_out->m_unk0x0c *= 1.0f / len;
 	p_out->m_unk0x0c *= -1.0f;
 	p_out->m_unk0x18 = p_out->m_unk0x0c;
-	p_out->m_unk0x24 = p_box->FUN_00506cf0((float*) p_out, (float*) &p_out->m_unk0x0c);
+	p_out->m_unk0x24 = p_box->FindCollisionDepth((float*) p_out, (float*) &p_out->m_unk0x0c);
 	return 1;
 }

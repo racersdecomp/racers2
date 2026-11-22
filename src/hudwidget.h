@@ -123,11 +123,11 @@ struct sHudModel {
 // A view of cCamera (camera.h): the methods forward to the real ones.
 class cHudCamera {
 public:
-	void FUN_004ba810(sHudRect p_rect) { ((cCamera*) this)->FUN_004ba810(*(sViewport*) &p_rect); } // set the viewport rectangle
-	void FUN_004ba3b0() { ((cCamera*) this)->FUN_004ba3b0(); }
-	void FUN_004bb120(sHudVec3* p_eye, sHudVec3* p_target, sHudVec3* p_up)
+	void SetDimensions(sHudRect p_rect) { ((cCamera*) this)->SetDimensions(*(sViewport*) &p_rect); } // set the viewport rectangle
+	void SetCameraActive() { ((cCamera*) this)->SetCameraActive(); }
+	void PointAtThereFromHere(sHudVec3* p_eye, sHudVec3* p_target, sHudVec3* p_up)
 	{
-		((cCamera*) this)->FUN_004bb120((const sVec3*) p_eye, (const sVec3*) p_target, (const sVec3*) p_up);
+		((cCamera*) this)->PointAtThereFromHere((const sVec3*) p_eye, (const sVec3*) p_target, (const sVec3*) p_up);
 	}
 
 	char m_unk0x00[0x1a4];
@@ -175,12 +175,12 @@ public:
 // Resource of the unit at 0x42c0a0 (0x429180), drawn through the 0x44f5xx methods.
 class cHudSprite {
 public:
-	inline void FUN_0044f570(int p_a); // = cLegoMiniFig (inline in hudiconselect.cpp)
-	inline void FUN_0044f5d0(int p_a, int p_b);
-	inline void FUN_0044f610(int p_a);
-	inline void FUN_0044f650(int p_a);
-	inline void FUN_0044f690(int p_a);
-	inline void FUN_0044f6e0(int p_a);
+	inline void PickHead(int p_a); // = cLegoMiniFig (inline in hudiconselect.cpp)
+	inline void PickTorso(int p_a, int p_b);
+	inline void PickLegs(int p_a);
+	inline void PickExpression(int p_a);
+	inline void PickFace(int p_a);
+	inline void ChangeMiniFigMode(int p_a);
 
 	char m_unk0x00[0x64];
 	struct sHudSpriteInner* m_unk0x64; // 0x64
@@ -238,10 +238,10 @@ public:
 	cHudView(); // inline, gameflow.h (needs the complete cSecondaryManager)
 
 	// = cCarDisplay (carbrickdisplay.h; inline in hudmodelselect.cpp)
-	inline void FUN_0046a2e0();
-	inline void FUN_0046a4a0();
-	inline void FUN_0046a880();
-	inline void FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a);
+	inline void Initialise();
+	inline void ShutDown();
+	inline void DestroyCar();
+	inline void SetNewCar(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a);
 
 	int m_unk0x00;       // 0x00
 	int m_unk0x04;       // 0x04

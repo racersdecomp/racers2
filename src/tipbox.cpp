@@ -107,11 +107,11 @@ void cMenuBox::FUN_00417d40()
 // FUNCTION: LEGORACERS2 0x417e30
 void cMenuBox::FUN_00417e30()
 {
-	FUN_004181c0();
+	ReturnOverlays();
 }
 
 // FUNCTION: LEGORACERS2 0x417e40
-void cMenuBox::FUN_00417e40(int p_kind, void* p_source)
+void cMenuBox::Begin(int p_kind, void* p_source)
 {
 	m_kind = p_kind;
 	int main = 0;
@@ -137,7 +137,7 @@ void cMenuBox::FUN_00417e40(int p_kind, void* p_source)
 			type = 7;
 		}
 		m_type = type;
-		FUN_00419090(m_newStyle, &m_newPos, &m_newSize, &m_newExtraPos, &m_newExtraSize, &m_newDim);
+		GetMenuBoxPosAndSize(m_newStyle, &m_newPos, &m_newSize, &m_newExtraPos, &m_newExtraSize, &m_newDim);
 		m_timer = g_tipGrowStart;
 		m_phase = 3;
 		FUN_00418a10(3);
@@ -149,7 +149,7 @@ void cMenuBox::FUN_00417e40(int p_kind, void* p_source)
 		m_newStyle = 0;
 		m_newHasExtra = 0;
 		m_type = 10;
-		FUN_00419090(0, &m_newPos, &m_newSize, &m_newExtraPos, &m_newExtraSize, &m_newDim);
+		GetMenuBoxPosAndSize(0, &m_newPos, &m_newSize, &m_newExtraPos, &m_newExtraSize, &m_newDim);
 		m_timer = g_tipGrowStart;
 		m_phase = 3;
 		FUN_00418a10(3);
@@ -159,7 +159,7 @@ void cMenuBox::FUN_00417e40(int p_kind, void* p_source)
 	case 3:
 		m_newStyle = 0;
 		m_newHasExtra = 0;
-		FUN_00419090(0, &m_newPos, &m_newSize, &m_newExtraPos, &m_newExtraSize, &m_newDim);
+		GetMenuBoxPosAndSize(0, &m_newPos, &m_newSize, &m_newExtraPos, &m_newExtraSize, &m_newDim);
 		m_timer = g_tipGrowStart;
 		m_phase = 3;
 		FUN_00418a10(3);
@@ -167,12 +167,12 @@ void cMenuBox::FUN_00417e40(int p_kind, void* p_source)
 		extra = 0;
 		break;
 	}
-	FUN_00417fd0(main, extra);
-	FUN_004187f0();
+	GrabOverlays(main, extra);
+	SetClipWindow();
 }
 
 // FUNCTION: LEGORACERS2 0x417fd0
-void cMenuBox::FUN_00417fd0(int p_main, int p_extra)
+void cMenuBox::GrabOverlays(int p_main, int p_extra)
 {
 	if (p_main || p_extra) {
 		sSpriteDescPod desc;
@@ -181,30 +181,30 @@ void cMenuBox::FUN_00417fd0(int p_main, int p_extra)
 		if (p_main) {
 			for (int i = 0; i < 9; i++) {
 				if (!m_main[i]) {
-					m_main[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-					m_main[i]->FUN_004b2e20(0);
-					m_main[i]->FUN_004b3070(m_type);
+					m_main[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+					m_main[i]->SetVisibility(0);
+					m_main[i]->SetLayer(m_type);
 				}
 				if (!m_shadow[i]) {
-					m_shadow[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-					m_shadow[i]->FUN_004b2e20(0);
-					m_shadow[i]->FUN_004b3070(5);
-					m_shadow[i]->FUN_004b3040((unsigned int*) &sColor(0, 0, 0, 0x80));
+					m_shadow[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+					m_shadow[i]->SetVisibility(0);
+					m_shadow[i]->SetLayer(5);
+					m_shadow[i]->SetColour((unsigned int*) &sColor(0, 0, 0, 0x80));
 				}
 			}
 		}
 		if (p_extra) {
 			for (int i = 0; i < 9; i++) {
 				if (!m_extra[i]) {
-					m_extra[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-					m_extra[i]->FUN_004b2e20(0);
-					m_extra[i]->FUN_004b3070(7);
+					m_extra[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+					m_extra[i]->SetVisibility(0);
+					m_extra[i]->SetLayer(7);
 				}
 				if (!m_extraShadow[i]) {
-					m_extraShadow[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-					m_extraShadow[i]->FUN_004b2e20(0);
-					m_extraShadow[i]->FUN_004b3070(5);
-					m_extraShadow[i]->FUN_004b3040((unsigned int*) &sColor(0, 0, 0, 0x80));
+					m_extraShadow[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+					m_extraShadow[i]->SetVisibility(0);
+					m_extraShadow[i]->SetLayer(5);
+					m_extraShadow[i]->SetColour((unsigned int*) &sColor(0, 0, 0, 0x80));
 				}
 			}
 		}
@@ -212,17 +212,17 @@ void cMenuBox::FUN_00417fd0(int p_main, int p_extra)
 }
 
 // FUNCTION: LEGORACERS2 0x4181c0
-void cMenuBox::FUN_004181c0()
+void cMenuBox::ReturnOverlays()
 {
 	cOverlay** p = &m_extra[8];
 	int i = 9;
 	do {
 		if (p[9]) {
-			p[9]->FUN_004b2e00();
+			p[9]->Free();
 			p[9] = 0;
 		}
 		if (*p) {
-			(*p)->FUN_004b2e00();
+			(*p)->Free();
 			*p = 0;
 		}
 		p--;
@@ -232,11 +232,11 @@ void cMenuBox::FUN_004181c0()
 	i = 9;
 	do {
 		if (p[9]) {
-			p[9]->FUN_004b2e00();
+			p[9]->Free();
 			p[9] = 0;
 		}
 		if (*p) {
-			(*p)->FUN_004b2e00();
+			(*p)->Free();
 			*p = 0;
 		}
 		p--;
@@ -266,7 +266,7 @@ void cMenuBox::FUN_00418260()
 }
 
 // FUNCTION: LEGORACERS2 0x418280
-void cMenuBox::FUN_00418280(float p_time)
+void cMenuBox::Update(float p_time)
 {
 	int kind = m_kind;
 	int phase;
@@ -290,7 +290,7 @@ void cMenuBox::FUN_00418280(float p_time)
 		}
 	}
 	else if ((kind == 3 || kind == 2) && *(int*) m_source != 0) {
-		FUN_00419090(m_newStyle, &pos, &size, &m_newExtraPos, &m_newExtraSize, &m_newDim);
+		GetMenuBoxPosAndSize(m_newStyle, &pos, &size, &m_newExtraPos, &m_newExtraSize, &m_newDim);
 		if (m_phase == 0) {
 			curPos = m_pos;
 			curSize = m_size;
@@ -329,7 +329,7 @@ void cMenuBox::FUN_00418280(float p_time)
 			if (m_extraSize.m_y < 0.0f) {
 				m_extraSize.m_y = 0.0f;
 			}
-			FUN_00418ba0(m_style, &m_extraPos, &m_extraSize, 1);
+			SetUpMenuBoxOverlays(m_style, &m_extraPos, &m_extraSize, 1);
 		}
 		p_time = p_time - step;
 		if (m_timer <= g_tipMainStart) {
@@ -352,16 +352,16 @@ void cMenuBox::FUN_00418280(float p_time)
 			if (m_size.m_y < 0.0f) {
 				m_size.m_y = 0.0f;
 			}
-			FUN_00418ba0(m_style, &m_pos, &m_size, 0);
+			SetUpMenuBoxOverlays(m_style, &m_pos, &m_size, 0);
 		}
 		p_time = p_time - step;
 		if (m_timer <= g_tipGrowStart) {
 			if (m_kind == 0) {
-				if (FUN_00419090(m_newStyle, &m_newPos, &m_newSize, &m_newExtraPos, &m_newExtraSize, &m_newDim)) {
+				if (GetMenuBoxPosAndSize(m_newStyle, &m_newPos, &m_newSize, &m_newExtraPos, &m_newExtraSize, &m_newDim)) {
 					m_phase = 3;
 					FUN_00418a10(3);
-					FUN_004181c0();
-					FUN_00417fd0(m_newStyle != -1, m_newHasExtra);
+					ReturnOverlays();
+					GrabOverlays(m_newStyle != -1, m_newHasExtra);
 				}
 			}
 			else {
@@ -378,7 +378,7 @@ void cMenuBox::FUN_00418280(float p_time)
 			sPoint2 v = m_velocity;
 			v *= step;
 			m_size += v;
-			FUN_00418ba0(m_style, &m_pos, &m_size, 0);
+			SetUpMenuBoxOverlays(m_style, &m_pos, &m_size, 0);
 		}
 		p_time = p_time - step;
 		if (m_timer <= g_tipGrowEnd) {
@@ -395,19 +395,19 @@ void cMenuBox::FUN_00418280(float p_time)
 			sPoint2 v = m_velocity;
 			v *= step;
 			m_extraSize += v;
-			FUN_00418ba0(m_style, &m_extraPos, &m_extraSize, 1);
+			SetUpMenuBoxOverlays(m_style, &m_extraPos, &m_extraSize, 1);
 		}
 		if (m_timer <= 0.0f) {
 			m_phase = 0;
 		}
 	}
 	if (phase != 0) {
-		FUN_004187f0();
+		SetClipWindow();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4187f0
-void cMenuBox::FUN_004187f0()
+void cMenuBox::SetClipWindow()
 {
 	sVec2 min = m_size;
 	min *= -0.5f;
@@ -436,7 +436,7 @@ void cMenuBox::FUN_004187f0()
 			sVec2 extraMin = m_extraPos;
 			sVec2 extraMax = extraMin;
 			extraMax += m_extraSize;
-			mgr->FUN_00423710(&extraMin, &extraMax);
+			mgr->SetTabClipWindow(&extraMin, &extraMax);
 		}
 		break;
 	}
@@ -453,7 +453,7 @@ void cMenuBox::FUN_004187f0()
 // FUNCTION: LEGORACERS2 0x4189a0
 void cMenuBox::FUN_004189a0()
 {
-	FUN_004181c0();
+	ReturnOverlays();
 	m_unk0x64 = -1;
 	m_style = -1;
 	m_size = sVec2(0.0f, 0.0f);
@@ -508,7 +508,7 @@ void cMenuBox::FUN_00418a10(int p_phase)
 }
 
 // FUNCTION: LEGORACERS2 0x418ba0
-void cMenuBox::FUN_00418ba0(int p_style, sPoint2* p_pos, sPoint2* p_size, int p_second)
+void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size, int p_second)
 {
 	sVec2 corner;
 	sVec2 origin;
@@ -618,22 +618,22 @@ void cMenuBox::FUN_00418ba0(int p_style, sPoint2* p_pos, sPoint2* p_size, int p_
 			size = corner;
 			break;
 		}
-		(*mainp)->FUN_004b2e40(&pos);
-		(*mainp)->FUN_004b2f30(&size);
+		(*mainp)->SetPosition(&pos);
+		(*mainp)->SetSize(&size);
 		*(sSpriteTexEntry*) ((char*) *mainp + 0x30) = *entry;
-		(*mainp)->FUN_004b2e20(1);
+		(*mainp)->SetVisibility(1);
 		if (m_dim != 0) {
-			(*mainp)->FUN_004b3050(200);
+			(*mainp)->SetAlpha(200);
 		}
 		else {
-			(*mainp)->FUN_004b3050(0xff);
+			(*mainp)->SetAlpha(0xff);
 		}
 		sVec2 shadowPos = pos;
 		shadowPos += shadow;
-		(*shadowp)->FUN_004b2e40(&shadowPos);
-		(*shadowp)->FUN_004b2f30(&size);
+		(*shadowp)->SetPosition(&shadowPos);
+		(*shadowp)->SetSize(&size);
 		*(sSpriteTexEntry*) ((char*) *shadowp + 0x30) = *entry;
-		(*shadowp)->FUN_004b2e20(1);
+		(*shadowp)->SetVisibility(1);
 		mainp++;
 		entry++;
 		shadowp++;
@@ -667,7 +667,7 @@ int cMenuBox::FUN_00418fd0(int* p_style, int* p_extra)
 }
 
 // FUNCTION: LEGORACERS2 0x419090
-int cMenuBox::FUN_00419090(int p_style, sPoint2* p_pos, sPoint2* p_size, sPoint2* p_extraPos,
+int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size, sPoint2* p_extraPos,
 	sPoint2* p_extraSize, int* p_dim)
 {
 	sPoint2 corner;
@@ -787,10 +787,10 @@ void cMenuBoxManager::FUN_00419410()
 }
 
 // FUNCTION: LEGORACERS2 0x419470
-void cMenuBoxManager::FUN_00419470()
+void cMenuBoxManager::ShutDown()
 {
 	if (m_hud) {
-		g_unk0x554488->FUN_00436af0(m_hud);
+		g_unk0x554488->RemoveMenuBoxTextures(m_hud);
 	}
 	cMenuBox** box = &m_boxes[5];
 	for (int i = 6; i; i--) {
@@ -806,27 +806,27 @@ void cMenuBoxManager::FUN_00419470()
 }
 
 // FUNCTION: LEGORACERS2 0x4194c0
-void cMenuBoxManager::FUN_004194c0(int p_hud)
+void cMenuBoxManager::Begin(int p_hud)
 {
 	if (m_hud == 0 && p_hud != 0) {
 		m_hud = p_hud;
-		g_unk0x554488->FUN_004360d0(p_hud);
-		FUN_00419680(1);
+		g_unk0x554488->LoadMenuBoxTextures(p_hud);
+		SwitchOnOff(1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4194f0
-void cMenuBoxManager::FUN_004194f0()
+void cMenuBoxManager::End()
 {
 	if (m_hud) {
-		g_unk0x554488->FUN_00436af0(m_hud);
-		FUN_00419680(0);
+		g_unk0x554488->RemoveMenuBoxTextures(m_hud);
+		SwitchOnOff(0);
 		m_hud = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x419520
-void cMenuBoxManager::FUN_00419520(float p_time)
+void cMenuBoxManager::Update(float p_time)
 {
 	if (m_enabled && m_hud) {
 		cUnk0x5544a8* menu = g_unk0x5544a8;
@@ -839,7 +839,7 @@ void cMenuBoxManager::FUN_00419520(float p_time)
 				cMenuItem* it = *item;
 				if (it && it->m_active && it->m_unk0x1c) {
 					count++;
-					(*box++)->FUN_00417e40(1, it);
+					(*box++)->Begin(1, it);
 				}
 				item++;
 			}
@@ -858,7 +858,7 @@ void cMenuBoxManager::FUN_00419520(float p_time)
 		int kind = m_boxes[2]->m_kind;
 		if (menu->m_unk0x208 != 0) {
 			if (kind == -1) {
-				m_boxes[2]->FUN_00417e40(2, (void*) menu->m_unk0x20c);
+				m_boxes[2]->Begin(2, (void*) menu->m_unk0x20c);
 			}
 		}
 		else if (kind != -1) {
@@ -869,7 +869,7 @@ void cMenuBoxManager::FUN_00419520(float p_time)
 		kind = box1->m_kind;
 		if (pair->m_texts[0] != 0) {
 			if (kind == -1) {
-				box1->FUN_00417e40(3, pair);
+				box1->Begin(3, pair);
 			}
 		}
 		else {
@@ -880,20 +880,20 @@ void cMenuBoxManager::FUN_00419520(float p_time)
 		}
 		cMenuBox** box = m_boxes;
 		for (int n = 6; n; n--) {
-			(*box)->FUN_00418280(p_time);
+			(*box)->Update(p_time);
 			box++;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x419680
-void cMenuBoxManager::FUN_00419680(int p_enable)
+void cMenuBoxManager::SwitchOnOff(int p_enable)
 {
 	// 0x4196a8 is the tail of this function (the hide loop), not a function of its own.
 	if (m_hud != 0 || p_enable != 0) {
 		m_enabled = p_enable;
 		if (p_enable != 0) {
-			m_boxes[0]->FUN_00417e40(0, g_unk0x5544a8);
+			m_boxes[0]->Begin(0, g_unk0x5544a8);
 			return;
 		}
 		cMenuBox** box = m_boxes;

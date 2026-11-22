@@ -69,8 +69,8 @@ public:
 
 	cMobileBody& FUN_inline_Body() { return *(cMobileBody*) ((char*) this + 0x58); } // no null check, as in the original
 	cCar* FUN_004cca50(); // the car (m_parent)
-	void FUN_004cd2d0(sQuat* p_out, int p_relative);
-	void FUN_004cd3e0(float p_compression, float p_torque);
+	void GetWheelDirection(sQuat* p_out, int p_relative);
+	void MoveTheWheel(float p_compression, float p_torque);
 
 	// The constraint part at 0x18c (the second base, 0x68 bytes: vtable, two ends, the impulse m_unk0x5c).
 	cUnk0x531adc* FUN_inline_Link() { return (cUnk0x531adc*) ((char*) this + 0x18c); } // no null check, as in the original

@@ -69,7 +69,7 @@ static sCharLight g_unk0x570d88[2] = {
 		sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec3Init(-1.0f, 1.0f, -1.0f))
 };
 
-// The rows and items of the character builder menu (cCharacterBuilderManager::FUN_00464840).
+// The rows and items of the character builder menu (cCharacterBuilderManager::BuildScrollingMenu).
 // GLOBAL: LEGORACERS2 0x544b98
 sUnk0x544b98 g_unk0x544b98[5] = {
 	{ 0, -1, 83, 1 },
@@ -183,7 +183,7 @@ extern const float c_unk0x5326c4; // 0x5326c4 (0.4), defined in scrollingmenu.cp
 
 static inline cOverlay* CbCreateSprite(sOverlaySpriteDesc* p_desc)
 {
-	return g_overlayManager.FUN_004b33b0(p_desc);
+	return g_overlayManager.GetOverlay(p_desc);
 }
 
 static inline cOverlay* CbSprite(cOverlay* p_sprite)
@@ -199,47 +199,47 @@ static inline cUnk0x549dfcB* CbTextures()
 // Sets the screen up: the sprite list, the scrolling menu, five texts, two sprites for the side bars and
 // the red peg texture.
 // FUNCTION: LEGORACERS2 0x463f40
-void cCharacterBuilderManager::FUN_00463f40(int p_font)
+void cCharacterBuilderManager::Initialise(int p_font)
 {
 	m_unk0x08 = p_font;
-	m_unk0x0c.FUN_00460690(g_unk0x543f50, g_unk0x5445f4);
-	FUN_00464840();
+	m_unk0x0c.Build(g_unk0x543f50, g_unk0x5445f4);
+	BuildScrollingMenu();
 	m_unk0x2770 = m_unk0x08;
 	sOverlayTextDesc textDesc;
 	textDesc.m_font = (cFont*) m_unk0x08;
 	textDesc.m_scale = 0.71428573f;
-	m_unk0x2774 = g_overlayManager.FUN_004b3470(&textDesc, -1);
-	m_unk0x2774->FUN_004b3e10(6);
-	m_unk0x2778 = g_overlayManager.FUN_004b3470(&textDesc, -1);
-	m_unk0x2778->FUN_004b3e10(5);
-	m_unk0x2778->FUN_004b3df0((unsigned int*) &sColor(0, 0, 0, 0x80));
-	m_unk0x277c = g_overlayManager.FUN_004b3470(&textDesc, -1);
-	m_unk0x277c->FUN_004b3e10(6);
-	m_unk0x2780 = g_overlayManager.FUN_004b3470(&textDesc, -1);
-	m_unk0x2780->FUN_004b3e10(5);
-	m_unk0x2780->FUN_004b3df0((unsigned int*) &sColor(0, 0, 0, 0x80));
+	m_unk0x2774 = g_overlayManager.GetTextString(&textDesc, -1);
+	m_unk0x2774->SetLayer(6);
+	m_unk0x2778 = g_overlayManager.GetTextString(&textDesc, -1);
+	m_unk0x2778->SetLayer(5);
+	m_unk0x2778->SetColour((unsigned int*) &sColor(0, 0, 0, 0x80));
+	m_unk0x277c = g_overlayManager.GetTextString(&textDesc, -1);
+	m_unk0x277c->SetLayer(6);
+	m_unk0x2780 = g_overlayManager.GetTextString(&textDesc, -1);
+	m_unk0x2780->SetLayer(5);
+	m_unk0x2780->SetColour((unsigned int*) &sColor(0, 0, 0, 0x80));
 	textDesc.m_scale = 0.6857143f;
-	m_unk0x2784 = g_overlayManager.FUN_004b3470(&textDesc, -1);
-	m_unk0x2784->FUN_004b3d40(&sVec2(0.225f, 0.9f), -1);
-	m_unk0x2784->FUN_004b3e10(6);
-	m_unk0x2784->FUN_004b3e50(0.6857143f);
+	m_unk0x2784 = g_overlayManager.GetTextString(&textDesc, -1);
+	m_unk0x2784->SetPosition(&sVec2(0.225f, 0.9f), -1);
+	m_unk0x2784->SetLayer(6);
+	m_unk0x2784->SetScale(0.6857143f);
 	sOverlaySpriteDesc spriteDesc;
 	*(sColor*) &spriteDesc.m_mat.m_color = sColor(0xff, 0xff, 0xff, 0xff);
 	spriteDesc.m_rect[0] = sVec2(0.0f, 0.0f);
 	spriteDesc.m_mat.m_texture = -1;
 	spriteDesc.m_rect[1] = sVec2(0.25f, c_unk0x5326b8 * 0.25f);
-	m_unk0x275c = g_overlayManager.FUN_004b33b0(&spriteDesc);
-	m_unk0x2760 = g_overlayManager.FUN_004b33b0(&spriteDesc);
-	m_unk0x275c->FUN_004b3070(6);
-	m_unk0x2760->FUN_004b3070(6);
-	m_unk0x276c = CbTextures()->FUN_004c0b70("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
-	FUN_00464700();
+	m_unk0x275c = g_overlayManager.GetOverlay(&spriteDesc);
+	m_unk0x2760 = g_overlayManager.GetOverlay(&spriteDesc);
+	m_unk0x275c->SetLayer(6);
+	m_unk0x2760->SetLayer(6);
+	m_unk0x276c = CbTextures()->LoadTexture("Game Data\\Frontend\\Ch Builder Bits\\red_peg_tile.tga", 0, -1, 1, 1);
+	End();
 }
 
 // The per frame update of the builder screen. p_input is the input set (devices 0 - 2 are merged into one
 // record). Returns 1 when the screen is done, -1 when the player went back a page, else 0.
 // FUNCTION: LEGORACERS2 0x464240
-int cCharacterBuilderManager::FUN_00464240(float p_time, cSecondaryControls* p_input)
+int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 {
 	int result = 0;
 	sInputDeviceRecord input;
@@ -249,26 +249,26 @@ int cCharacterBuilderManager::FUN_00464240(float p_time, cSecondaryControls* p_i
 	input.m_buttons = 0;
 	if (p_input) {
 		for (int i = 0; i <= 2; i++) {
-			if (p_input->FUN_0042b200(i)) {
-				input.FUN_004b9370(p_input->FUN_0042b2b0(i));
+			if (p_input->IsControllerActive(i)) {
+				input.MergeControlData(p_input->GetEdgeControlData(i));
 			}
 		}
 	}
 
 	cMouseControl* cursor = g_unk0x554470->m_cursor;
 	if (cursor) {
-		cursor->FUN_00424160(0);
+		cursor->SetCursorActive(0);
 	}
 
-	FUN_00464d70(p_time);
+	DrawPartOverlays(p_time);
 	if (m_unk0x00 != 5) {
 		cScrollingMenu* menu = &m_unk0x410;
 		if (menu->FUN_00461de0(p_time)) {
 			sMenuSelection selection;
-			menu->FUN_00461b10(&selection);
+			menu->GetCurrentSelection(&selection);
 			if (m_unk0x27ac) {
 				m_unk0x27ac = 0;
-				FUN_004653b0((sUnk0x4653b0Msg*) &selection);
+				ApplyBodyPart((sUnk0x4653b0Msg*) &selection);
 			}
 
 			int select = input.m_pressed & 1;
@@ -281,7 +281,7 @@ int cCharacterBuilderManager::FUN_00464240(float p_time, cSecondaryControls* p_i
 					nav = 2;
 				}
 				else if (cursor && cursor->m_enabled) {
-					switch (menu->FUN_00461cc0(cursor)) {
+					switch (menu->CheckMouseActivation(cursor)) {
 					case 1:
 						nav = 1;
 						break;
@@ -297,24 +297,24 @@ int cCharacterBuilderManager::FUN_00464240(float p_time, cSecondaryControls* p_i
 
 			int idx = -1;
 			if (nav == 1) {
-				if (menu->FUN_00461410()) {
+				if (menu->MoveLeft()) {
 					FUN_00465210(1, *(int*) &c_unk0x5326c0);
 					idx = 3;
 				}
 			}
 			else if (nav == 2) {
-				if (menu->FUN_004615a0()) {
+				if (menu->MoveRight()) {
 					FUN_00465210(2, *(int*) &c_unk0x5326c0);
 					idx = 3;
 				}
 			}
 			else if (select) {
-				idx = FUN_00465240((sUnk0x4653b0Msg*) &selection);
+				idx = SelectBodyPart((sUnk0x4653b0Msg*) &selection);
 			}
 			else if (input.m_pressed & 0x202) {
 				idx = 2;
 				if (selection.m_row != 0) {
-					menu->FUN_00461740();
+					menu->MoveUp();
 					FUN_00465210(3, *(int*) &c_unk0x5326c4);
 					m_unk0x00--;
 					g_unk0x554490->FUN_0045faf0(0, idx, -1.0f, m_unk0x04);
@@ -364,24 +364,24 @@ static const float k_unk0x532738 = 0.005f;
 // Starts the screen for player p_player: shows the sprites, builds the character, selects the first
 // item and lays the five texts out around the 3D view.
 // FUNCTION: LEGORACERS2 0x4644d0
-void cCharacterBuilderManager::FUN_004644d0(int p_player)
+void cCharacterBuilderManager::Begin(int p_player)
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = p_player;
 	g_unk0x554490->FUN_0045faf0(0, 2, -1.0f, p_player);
-	m_unk0x0c.FUN_004608a0();
-	FUN_00464c20();
-	FUN_00464aa0();
-	FUN_004648c0();
-	m_unk0x410.FUN_00460e20(m_unk0x276c, 0);
-	m_unk0x275c->FUN_004b2e20(1);
+	m_unk0x0c.Show();
+	SetUpCamera();
+	SetUpLights();
+	SetUpMiniFig();
+	m_unk0x410.Show(m_unk0x276c, 0);
+	m_unk0x275c->SetVisibility(1);
 	m_unk0x274c = 0;
 	sMenuSelection selection;
-	m_unk0x410.FUN_00461b10(&selection);
+	m_unk0x410.GetCurrentSelection(&selection);
 	m_unk0x2764 = selection.m_unk0x0c;
 	m_unk0x2768 = -1;
-	m_unk0x275c->FUN_004b3030(selection.m_unk0x0c);
-	FUN_00464d70(0);
+	m_unk0x275c->SetTexturePage(selection.m_unk0x0c);
+	DrawPartOverlays(0);
 	m_unk0x2774->FUN_004b3b10(0x396, 10, 0);
 	m_unk0x2778->FUN_004b3b10(0x396, 10, 0);
 	m_unk0x277c->FUN_004b3b10(0x397, 10, 0);
@@ -400,18 +400,18 @@ void cCharacterBuilderManager::FUN_004644d0(int p_player)
 	pos.m_x = x;
 	float y = k_unk0x532728;
 	pos.m_y = y;
-	m_unk0x2774->FUN_004b3d40(&pos, -1);
+	m_unk0x2774->SetPosition(&pos, -1);
 	pos.m_x = k_unk0x532738 + x;
 	pos.m_y = k_unk0x532738 + k_unk0x532728;
-	m_unk0x2778->FUN_004b3d40(&pos, -1);
+	m_unk0x2778->SetPosition(&pos, -1);
 	float x2 = k_unk0x532730;
 	pos.m_x = x2;
 	float y2 = k_unk0x53272c;
 	pos.m_y = y2;
-	m_unk0x277c->FUN_004b3d40(&pos, -1);
+	m_unk0x277c->SetPosition(&pos, -1);
 	pos.m_x = k_unk0x532738 + k_unk0x532730;
 	pos.m_y = k_unk0x53272c + k_unk0x532738;
-	m_unk0x2780->FUN_004b3d40(&pos, -1);
+	m_unk0x2780->SetPosition(&pos, -1);
 	m_unk0x2784->FUN_004b3980((const wchar_t*) ((char*) gpGameData + m_unk0x04 * 0x14 + 4), 9, 0);
 	m_unk0x27ac = 1;
 }
@@ -439,7 +439,7 @@ static const float k_unk0x532760 = 0.585f;
 // direction m_unk0x2744 (1 / 2 left / right, 3 / 4 down / up) and clips them to the frame. When the
 // time is up and a change is waiting, the next item takes over.
 // FUNCTION: LEGORACERS2 0x464d70
-void cCharacterBuilderManager::FUN_00464d70(float p_time)
+void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 {
 	sVec2 posA;
 	posA.m_x = 0.58f;
@@ -476,12 +476,12 @@ void cCharacterBuilderManager::FUN_00464d70(float p_time)
 	else {
 		posB.m_x = 0.825f;
 	}
-	m_unk0x275c->FUN_004b2e40(&posA);
-	m_unk0x2760->FUN_004b2e40(&posB);
-	m_unk0x275c->FUN_004b3030(m_unk0x2764);
-	m_unk0x2760->FUN_004b3030(m_unk0x2768);
-	FUN_00464ff0(m_unk0x275c);
-	FUN_00464ff0(m_unk0x2760);
+	m_unk0x275c->SetPosition(&posA);
+	m_unk0x2760->SetPosition(&posB);
+	m_unk0x275c->SetTexturePage(m_unk0x2764);
+	m_unk0x2760->SetTexturePage(m_unk0x2768);
+	ClipOverlayToViewport(m_unk0x275c);
+	ClipOverlayToViewport(m_unk0x2760);
 	if (m_unk0x2758 > p_time) {
 		m_unk0x2758 = m_unk0x2758 - p_time;
 		if (m_unk0x2758 < p_time) {
@@ -490,7 +490,7 @@ void cCharacterBuilderManager::FUN_00464d70(float p_time)
 			m_unk0x2768 = m_unk0x2764;
 			m_unk0x2754 = 1.0f / m_unk0x2750;
 			sMenuSelection selection;
-			m_unk0x410.FUN_00461b10(&selection);
+			m_unk0x410.GetCurrentSelection(&selection);
 			m_unk0x2764 = selection.m_unk0x0c;
 		}
 	}
@@ -499,7 +499,7 @@ void cCharacterBuilderManager::FUN_00464d70(float p_time)
 // Fits one preview sprite into the frame: its position is clipped against the frame's edges (the
 // texture coordinates follow) or the sprite is hidden when it is completely outside.
 // FUNCTION: LEGORACERS2 0x464ff0
-void cCharacterBuilderManager::FUN_00464ff0(cOverlay* p_sprite)
+void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 {
 	float uv0[2];
 	float uv1[2];
@@ -517,7 +517,7 @@ void cCharacterBuilderManager::FUN_00464ff0(cOverlay* p_sprite)
 	if (pos[0] < k_unk0x532760) {
 		float d = k_unk0x532760 - pos[0];
 		if (d > 0.25f) {
-			p_sprite->FUN_004b2e20(0);
+			p_sprite->SetVisibility(0);
 			return;
 		}
 		uv0[0] = d * 4.0f;
@@ -526,7 +526,7 @@ void cCharacterBuilderManager::FUN_00464ff0(cOverlay* p_sprite)
 	} else if (pos[0] > k_unk0x53275c) {
 		float d = pos[0] - k_unk0x53275c;
 		if (d > 0.25f) {
-			p_sprite->FUN_004b2e20(0);
+			p_sprite->SetVisibility(0);
 			return;
 		}
 		uv1[0] = 1.0f - d * 4.0f;
@@ -535,50 +535,50 @@ void cCharacterBuilderManager::FUN_00464ff0(cOverlay* p_sprite)
 	if (pos[1] < k_unk0x532740) {
 		float d = k_unk0x532740 - pos[1];
 		if (d > height) {
-			p_sprite->FUN_004b2e20(0);
+			p_sprite->SetVisibility(0);
 			return;
 		}
 		uv0[1] = 1.0f - (1.0f / height) * d;
 		size[1] = size[1] * uv0[1];
 		pos[1] = pos[1] + d;
-		p_sprite->FUN_004b2e40((sVec2*) pos);
-		p_sprite->FUN_004b2f30((sVec2*) size);
+		p_sprite->SetPosition((sVec2*) pos);
+		p_sprite->SetSize((sVec2*) size);
 		p_sprite->FUN_004b3000((sVec2*) uv0, (sVec2*) uv1, -1);
-		p_sprite->FUN_004b2e20(1);
+		p_sprite->SetVisibility(1);
 		return;
 	} else {
 		float limit = k_unk0x53274c - height;
 		if (pos[1] > limit) {
 			float d = pos[1] - limit;
 			if (d > height) {
-				p_sprite->FUN_004b2e20(0);
+				p_sprite->SetVisibility(0);
 				return;
 			}
 			uv1[1] = (1.0f / height) * d;
 			size[1] = (1.0f - uv1[1]) * size[1];
 		}
 	}
-	p_sprite->FUN_004b2e40((sVec2*) pos);
-	p_sprite->FUN_004b2f30((sVec2*) size);
+	p_sprite->SetPosition((sVec2*) pos);
+	p_sprite->SetSize((sVec2*) size);
 	p_sprite->FUN_004b3000((sVec2*) uv0, (sVec2*) uv1, -1);
-	p_sprite->FUN_004b2e20(1);
+	p_sprite->SetVisibility(1);
 }
 
 // FUNCTION: LEGORACERS2 0x464700
-void cCharacterBuilderManager::FUN_00464700()
+void cCharacterBuilderManager::End()
 {
 	m_unk0x00 = -1;
 	cUnk0x554490* g = g_unk0x554490;
 	if (!g->m_id) {
 		g->FUN_00460050(0);
 	}
-	m_unk0x0c.FUN_004608d0();
-	m_unk0x410.FUN_00460f10();
+	m_unk0x0c.Hide();
+	m_unk0x410.Hide();
 	FUN_00464a60();
-	FUN_00464bb0();
+	ReturnLights();
 	FUN_00464d30();
-	m_unk0x275c->FUN_004b2e20(0);
-	m_unk0x2760->FUN_004b2e20(0);
+	m_unk0x275c->SetVisibility(0);
+	m_unk0x2760->SetVisibility(0);
 	m_unk0x2774->FUN_004b3b10(-1, 0, 0);
 	m_unk0x2778->FUN_004b3b10(-1, 0, 0);
 	m_unk0x277c->FUN_004b3b10(-1, 0, 0);
@@ -588,24 +588,24 @@ void cCharacterBuilderManager::FUN_00464700()
 }
 
 // FUNCTION: LEGORACERS2 0x4647c0
-void cCharacterBuilderManager::FUN_004647c0()
+void cCharacterBuilderManager::Destroy()
 {
-	m_unk0x2784->FUN_004b3920();
-	m_unk0x2780->FUN_004b3920();
-	m_unk0x277c->FUN_004b3920();
-	m_unk0x2778->FUN_004b3920();
-	m_unk0x2774->FUN_004b3920();
-	m_unk0x0c.FUN_00460900();
-	m_unk0x410.FUN_004612a0();
-	m_unk0x275c->FUN_004b2e00();
-	m_unk0x2760->FUN_004b2e00();
-	((cUnk0x549dfcB*) gpRenderer)->FUN_004c0ee0(m_unk0x276c, 1);
+	m_unk0x2784->Free();
+	m_unk0x2780->Free();
+	m_unk0x277c->Free();
+	m_unk0x2778->Free();
+	m_unk0x2774->Free();
+	m_unk0x0c.Destroy();
+	m_unk0x410.Destroy();
+	m_unk0x275c->Free();
+	m_unk0x2760->Free();
+	((cUnk0x549dfcB*) gpRenderer)->UnloadTexture(m_unk0x276c, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x464840
-void cCharacterBuilderManager::FUN_00464840()
+void cCharacterBuilderManager::BuildScrollingMenu()
 {
-	m_unk0x410.FUN_00460a60();
+	m_unk0x410.BeginBuild();
 	int i = 0;
 	if (0 < g_unk0x544be8) {
 		sUnk0x544b98* a = g_unk0x544b98;
@@ -619,20 +619,20 @@ void cCharacterBuilderManager::FUN_00464840()
 	if (0 < g_unk0x5454f8) {
 		sUnk0x544bf0* b = g_unk0x544bf0;
 		do {
-			m_unk0x410.FUN_00460b60(b, 1);
+			m_unk0x410.AddItem(b, 1);
 			i++;
 			b++;
 		} while (i < g_unk0x5454f8);
 	}
-	m_unk0x410.FUN_00461260((cFont*) m_unk0x08);
-	m_unk0x410.FUN_00460cd0();
+	m_unk0x410.SetFont((cFont*) m_unk0x08);
+	m_unk0x410.EndBuild();
 }
 
 // FUNCTION: LEGORACERS2 0x4648c0
-void cCharacterBuilderManager::FUN_004648c0()
+void cCharacterBuilderManager::SetUpMiniFig()
 {
 	if (m_unk0x2720 == -1) {
-		m_unk0x2720 = FUN_inline_Unk554470()->FUN_00429180(&m_unk0x271c);
+		m_unk0x2720 = FUN_inline_Unk554470()->GetMiniFig(&m_unk0x271c);
 	}
 	cBodypartManager* db = g_unk0x554494;
 	m_unk0x2788 = db->m_unk0x460 - 8;
@@ -657,33 +657,33 @@ void cCharacterBuilderManager::FUN_004648c0()
 	if (d < 0 || d >= 8) {
 		d = 0;
 	}
-	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f570(m_unk0x2790 - 1);
-	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f690(m_unk0x2794 + b);
-	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f650(0);
-	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f5d0(m_unk0x2788 - 1, 0);
-	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f610(m_unk0x278c - 1);
-	m_unk0x410.FUN_00461b80(0, b, 0);
-	m_unk0x410.FUN_00461b80(1, a, 0);
-	m_unk0x410.FUN_00461b80(2, c, 0);
-	m_unk0x410.FUN_00461b80(3, d, 0);
-	((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f6e0(3);
+	((cUnk0x1f4Obj*) m_unk0x271c)->PickHead(m_unk0x2790 - 1);
+	((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(m_unk0x2794 + b);
+	((cUnk0x1f4Obj*) m_unk0x271c)->PickExpression(0);
+	((cUnk0x1f4Obj*) m_unk0x271c)->PickTorso(m_unk0x2788 - 1, 0);
+	((cUnk0x1f4Obj*) m_unk0x271c)->PickLegs(m_unk0x278c - 1);
+	m_unk0x410.SetDefaultSelection(0, b, 0);
+	m_unk0x410.SetDefaultSelection(1, a, 0);
+	m_unk0x410.SetDefaultSelection(2, c, 0);
+	m_unk0x410.SetDefaultSelection(3, d, 0);
+	((cUnk0x1f4Obj*) m_unk0x271c)->ChangeMiniFigMode(3);
 }
 
 // FUNCTION: LEGORACERS2 0x464a60
 void cCharacterBuilderManager::FUN_00464a60()
 {
 	if (m_unk0x2720 != -1) {
-		FUN_inline_Unk554470()->FUN_004291e0(&m_unk0x271c, m_unk0x2720);
+		FUN_inline_Unk554470()->ReturnMiniFig(&m_unk0x271c, m_unk0x2720);
 		m_unk0x271c = 0;
 		m_unk0x2720 = -1;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x464aa0
-void cCharacterBuilderManager::FUN_00464aa0()
+void cCharacterBuilderManager::SetUpLights()
 {
 	if (m_unk0x2730 == -1) {
-		m_unk0x2730 = FUN_inline_Unk554470()->FUN_00429220(&m_unk0x272c);
+		m_unk0x2730 = FUN_inline_Unk554470()->GetAmbientLight(&m_unk0x272c);
 	}
 	((cUnk0x429220*) m_unk0x272c)->m_ambient = g_unk0x570cf8;
 	((cUnk0x429220*) m_unk0x272c)->FUN_004bedb0();
@@ -691,7 +691,7 @@ void cCharacterBuilderManager::FUN_00464aa0()
 	int i = 0;
 	for (; (int) &l->m_direction < (int) &g_unk0x570d88[2].m_direction; l++, i++) {
 		if (m_unk0x273c[i] == -1) {
-			m_unk0x273c[i] = FUN_inline_Unk554470()->FUN_004292a0(&m_unk0x2734[i]);
+			m_unk0x273c[i] = FUN_inline_Unk554470()->GetDirectionalLight(&m_unk0x2734[i]);
 			l->m_direction.FUN_004a4c80();
 			cUnk0x4292a0* light = (cUnk0x4292a0*) m_unk0x2734[i];
 			light->m_params.m_diffuse = l->m_diffuse;
@@ -705,17 +705,17 @@ void cCharacterBuilderManager::FUN_00464aa0()
 }
 
 // FUNCTION: LEGORACERS2 0x464bb0
-void cCharacterBuilderManager::FUN_00464bb0()
+void cCharacterBuilderManager::ReturnLights()
 {
 	for (int i = 1; i >= 0; i--) {
 		if (m_unk0x273c[i] != -1) {
-			FUN_inline_Unk554470()->FUN_00429320(&m_unk0x2734[i], m_unk0x273c[i]);
+			FUN_inline_Unk554470()->ReturnDirectionalLight(&m_unk0x2734[i], m_unk0x273c[i]);
 			m_unk0x273c[i] = -1;
 			m_unk0x2734[i] = 0;
 		}
 	}
 	if (m_unk0x2730 != -1) {
-		FUN_inline_Unk554470()->FUN_00429280(&m_unk0x272c, m_unk0x2730);
+		FUN_inline_Unk554470()->ReturnAmbientLight(&m_unk0x272c, m_unk0x2730);
 		m_unk0x2730 = -1;
 		m_unk0x272c = 0;
 	}
@@ -740,9 +740,9 @@ static inline int FUN_inline_Round(float p_f)
 }
 
 // FUNCTION: LEGORACERS2 0x464c20
-void cCharacterBuilderManager::FUN_00464c20()
+void cCharacterBuilderManager::SetUpCamera()
 {
-	m_unk0x2728 = FUN_inline_Unk554470()->FUN_004290b0(&m_unk0x2724);
+	m_unk0x2728 = FUN_inline_Unk554470()->GetCamera3D(&m_unk0x2724);
 	sDisplayOptions* d = gpDisplayChars;
 	float fw = (float) d->m_width;
 	float fh;
@@ -750,20 +750,20 @@ void cCharacterBuilderManager::FUN_00464c20()
 	int w = FUN_inline_Round(fw * k_unk0x532744);
 	int y = FUN_inline_Round(fh * k_unk0x532740);
 	int x = FUN_inline_Round(fw * k_unk0x53273c);
-	((cUnk0x4ba810*) m_unk0x2724)->FUN_004ba810(sUnk0x4ba810Rect(x, y, w, h));
+	((cUnk0x4ba810*) m_unk0x2724)->SetDimensions(sUnk0x4ba810Rect(x, y, w, h));
 	((cUnk0x4ba810*) m_unk0x2724)->m_fov = 47.5f;
-	((cUnk0x4ba810*) m_unk0x2724)->FUN_004ba3b0();
+	((cUnk0x4ba810*) m_unk0x2724)->SetCameraActive();
 	sVec3 up = { 0.0f, 1.0f, 0.0f };
 	sVec3 target = { 0.0f, 0.5f, 0.0f };
 	sVec3 eye = { -0.8f, 1.3f, 2.4f };
-	((cUnk0x4ba810*) m_unk0x2724)->FUN_004bb120(&eye, &target, &up);
+	((cUnk0x4ba810*) m_unk0x2724)->PointAtThereFromHere(&eye, &target, &up);
 }
 
 // FUNCTION: LEGORACERS2 0x464d30
 void cCharacterBuilderManager::FUN_00464d30()
 {
 	if (m_unk0x2728 != -1) {
-		FUN_inline_Unk554470()->FUN_00429130(&m_unk0x2724, m_unk0x2728);
+		FUN_inline_Unk554470()->ReturnCamera3D(&m_unk0x2724, m_unk0x2728);
 		m_unk0x2724 = 0;
 		m_unk0x2728 = -1;
 	}
@@ -782,32 +782,32 @@ void cCharacterBuilderManager::FUN_00465210(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4653b0
-void cCharacterBuilderManager::FUN_004653b0(sUnk0x4653b0Msg* p_msg)
+void cCharacterBuilderManager::ApplyBodyPart(sUnk0x4653b0Msg* p_msg)
 {
 	int v;
 	switch (p_msg->m_type) {
 	case 0:
 		v = m_unk0x2794 + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f690(v);
-		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f650(0);
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(v);
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickExpression(0);
 		m_unk0x279c = v;
 		m_unk0x27a8 = p_msg->m_value < 5;
 		return;
 	case 1:
 		v = m_unk0x2790 + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f570(v);
-		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f690(m_unk0x279c);
-		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f650(0);
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickHead(v);
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(m_unk0x279c);
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickExpression(0);
 		m_unk0x2798 = v;
 		return;
 	case 2:
 		v = m_unk0x2788 + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f5d0(v, 0);
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickTorso(v, 0);
 		m_unk0x27a0 = v;
 		return;
 	case 3:
 		v = m_unk0x278c + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_0044f610(v);
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickLegs(v);
 		m_unk0x27a4 = v;
 	}
 }
@@ -815,42 +815,42 @@ void cCharacterBuilderManager::FUN_004653b0(sUnk0x4653b0Msg* p_msg)
 extern const float c_unk0x5326c4; // 0x5326c4 (0.4), defined in scrollingmenu.cpp
 
 // FUNCTION: LEGORACERS2 0x465240
-int cCharacterBuilderManager::FUN_00465240(sUnk0x4653b0Msg* p_msg)
+int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg* p_msg)
 {
 	int result = 5;
 	switch (p_msg->m_type) {
 	case 0:
-		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_HEAD", 1.0f, 0);
-		m_unk0x410.FUN_004618d0(-1);
+		((cUnk0x1f4Obj*) m_unk0x271c)->SetNextBuilderAnim("CB_HEAD", 1.0f, 0);
+		m_unk0x410.MoveDown(-1);
 		FUN_00465210(4, *(int*) &c_unk0x5326c4);
 		break;
 	case 1:
-		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_HAT", 1.0f, 0);
-		m_unk0x410.FUN_004618d0(-1);
+		((cUnk0x1f4Obj*) m_unk0x271c)->SetNextBuilderAnim("CB_HAT", 1.0f, 0);
+		m_unk0x410.MoveDown(-1);
 		FUN_00465210(4, *(int*) &c_unk0x5326c4);
 		break;
 	case 2:
-		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_TORSO", 1.0f, 0);
-		m_unk0x410.FUN_004618d0(-1);
+		((cUnk0x1f4Obj*) m_unk0x271c)->SetNextBuilderAnim("CB_TORSO", 1.0f, 0);
+		m_unk0x410.MoveDown(-1);
 		FUN_00465210(4, *(int*) &c_unk0x5326c4);
 		break;
 	case 3:
-		((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_LEGS", 0.66f, 0);
-		m_unk0x410.FUN_004618d0(-1);
+		((cUnk0x1f4Obj*) m_unk0x271c)->SetNextBuilderAnim("CB_LEGS", 0.66f, 0);
+		m_unk0x410.MoveDown(-1);
 		FUN_00465210(4, *(int*) &c_unk0x5326c4);
 		break;
 	case 4:
 		switch (p_msg->m_value) {
 		case 0:
 			result = 0;
-			((cUnk0x1f4Obj*) m_unk0x271c)->FUN_00450300("CB_FINISHED", 1.0f, 0);
+			((cUnk0x1f4Obj*) m_unk0x271c)->SetNextBuilderAnim("CB_FINISHED", 1.0f, 0);
 			m_unk0x27b0 = 0;
 			break;
 		case 1:
 			result = 2;
-			m_unk0x410.FUN_004618d0(-1);
+			m_unk0x410.MoveDown(-1);
 			FUN_00465210(4, *(int*) &c_unk0x5326c4);
-			m_unk0x410.FUN_00461b80(4, 0, 0);
+			m_unk0x410.SetDefaultSelection(4, 0, 0);
 			m_unk0x00 = 0;
 			goto done;
 		default:

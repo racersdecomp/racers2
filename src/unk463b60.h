@@ -38,7 +38,7 @@ typedef sViewport sUnk0x4ba810Rect;
 // Camera held in the resource slot 0x2724 of the character builder: cCamera (camera.h; m_fov at 0x1a4).
 typedef cCamera cUnk0x4ba810;
 
-// Message handled by cCharacterBuilderManager::FUN_004653b0 (type 0..3; the value is at 0x08).
+// Message handled by cCharacterBuilderManager::ApplyBodyPart (type 0..3; the value is at 0x08).
 struct sUnk0x4653b0Msg {
 	int m_type;      // 0x00
 	int m_unk0x04;   // 0x04
@@ -118,23 +118,23 @@ public:
 	cCharacterBuilderManager();
 	~cCharacterBuilderManager();
 
-	void FUN_00463f40(int p_font);
-	int FUN_00464240(float p_time, class cSecondaryControls* p_input);
-	void FUN_004644d0(int p_player);
-	void FUN_00464d70(float p_time);
-	void FUN_00464ff0(cOverlay* p_sprite);
-	void FUN_00464700();
-	void FUN_004647c0();
-	void FUN_00464840();
-	void FUN_004648c0();
+	void Initialise(int p_font);
+	int Update(float p_time, class cSecondaryControls* p_input);
+	void Begin(int p_player);
+	void DrawPartOverlays(float p_time);
+	void ClipOverlayToViewport(cOverlay* p_sprite);
+	void End();
+	void Destroy();
+	void BuildScrollingMenu();
+	void SetUpMiniFig();
 	void FUN_00464a60();
-	void FUN_00464aa0();
-	void FUN_00464bb0();
-	void FUN_00464c20();
+	void SetUpLights();
+	void ReturnLights();
+	void SetUpCamera();
 	void FUN_00464d30();
 	void FUN_00465210(int p_a, int p_b);
-	int FUN_00465240(sUnk0x4653b0Msg* p_msg);
-	void FUN_004653b0(sUnk0x4653b0Msg* p_msg);
+	int SelectBodyPart(sUnk0x4653b0Msg* p_msg);
+	void ApplyBodyPart(sUnk0x4653b0Msg* p_msg);
 
 	int m_unk0x00;                  // 0x00
 	int m_unk0x04;                  // 0x04

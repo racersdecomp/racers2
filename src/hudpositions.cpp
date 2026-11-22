@@ -28,15 +28,15 @@ char g_unk0x56bb58[16];
 char g_unk0x56bb68[16];
 
 // FUNCTION: LEGORACERS2 0x42d9c0
-void cHUDPositions::FUN_0042d9c0()
+void cHUDPositions::InitialiseHUDPositions()
 {
 	sFileName name;
-	FUN_0042da00(&name);
-	FUN_0042db40(&name);
+	GetHUDPosFileName(&name);
+	ReadHUDPositionsFromFile(&name);
 }
 
 // FUNCTION: LEGORACERS2 0x42da00
-void cHUDPositions::FUN_0042da00(sFileName* p_name)
+void cHUDPositions::GetHUDPosFileName(sFileName* p_name)
 {
 	g_unk0x56bb58[0] = 0;
 	g_unk0x56bb68[0] = 0;
@@ -75,11 +75,11 @@ void cHUDPositions::FUN_0042da00(sFileName* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x42db40
-void cHUDPositions::FUN_0042db40(sFileName* p_name)
+void cHUDPositions::ReadHUDPositionsFromFile(sFileName* p_name)
 {
 	cFile file(p_name->m_name, 0, 0);
 	int size = file.FUN_004a22c0();
-	char* buf = (char*) cMemorySystem::GetInstance()->Alloc(size, "HUD positions read-in");
+	char* buf = (char*) cMemorySystem::GetMemorySys()->GetMemory(size, "HUD positions read-in");
 	file.FUN_004a2290(buf, size, 1);
 
 	char* end = buf + size - 1;
@@ -134,7 +134,7 @@ void cHUDPositions::FUN_0042db40(sFileName* p_name)
 		}
 	}
 
-	cMemorySystem::GetInstance()->Free(buf);
+	cMemorySystem::GetMemorySys()->Free(buf);
 }
 
 // FUNCTION: LEGORACERS2 0x42dcb0
@@ -166,7 +166,7 @@ float cHUDPositions::FUN_0042dcb0(const char* p_str)
 }
 
 // FUNCTION: LEGORACERS2 0x42dd40
-sVec2* cHUDPositions::FUN_0042dd40(int p_index)
+sVec2* cHUDPositions::GetHUDPosition(int p_index)
 {
 	return (sVec2*) (m_pos + p_index);
 }

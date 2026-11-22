@@ -57,9 +57,9 @@ typedef cSecondaryEffectsManager cUnk0x5544a0;
 class cCamera;
 class cBonusKart {
 public:
-	void FUN_004496a0(int p_a) { ((cLegoRacer*) this)->FUN_004496a0(p_a); } // (aisupervisor.h)
-	void FUN_0044a550(int p_a) { ((cLegoRacer*) this)->FUN_0044a550(p_a); }
-	unsigned char* FUN_0044a4f0(int p_a); // inline in bonusgame.h (cWeaponOwner's)
+	void FreezePlayer(int p_a) { ((cLegoRacer*) this)->FreezePlayer(p_a); } // (aisupervisor.h)
+	void SetIgnoreControllerInputs(int p_a) { ((cLegoRacer*) this)->SetIgnoreControllerInputs(p_a); }
+	unsigned char* GetControlData(int p_a); // inline in bonusgame.h (cWeaponOwner's)
 
 	virtual void VTable0x00();
 	virtual void VTable0x04();

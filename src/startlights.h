@@ -72,7 +72,7 @@ public:
 	virtual void FUN_0040f010(int p_unused); // 0x0c: draw the nodes
 	virtual void FUN_0040f0a0(); // 0x10: give the nodes back
 
-	void FUN_0040f0e0();         // not virtual: place the six lights around the car
+	void SetupLights();         // not virtual: place the six lights around the car
 
 	sUnk0x67a318Node* m_nodes[6]; // 0x04
 	int m_count;                  // 0x1c
@@ -104,8 +104,8 @@ public:
 	void FUN_00410090(int p_which, int p_unused);
 	float FUN_00410280();
 	void FUN_0040fb70();
-	void FUN_0040fbc0(int p_a);
-	void FUN_0040f7e0();          // creates the two sounds ("321" and "Go")
+	void Begin(int p_a);
+	void LoadStartSounds();          // creates the two sounds ("321" and "Go")
 
 	cStartLightsCar* m_unk0x58;     // 0x58 the car
 	cStartLights m_lights;        // 0x5c
@@ -143,18 +143,18 @@ public:
 
 	void FUN_004a2f10();           // 0x4103c0
 	int VTable0x18(float p_time);  // 0x4104a0
-	int FUN_00410810();            // starts the "/script" cutscene (ignores this)
+	int GetStartOfRaceScript();            // starts the "/script" cutscene (ignores this)
 	void FUN_004a2fe0();           // 0x410470
 	// FUNCTION: LEGORACERS2 0x410380
 	virtual int VTable0x50() { return sizeof(*this); }
 
 	void FUN_004107b0();
-	void FUN_004107c0();           // shows the race timer (ignores this)
+	void RestartTimersAndObjects();           // shows the race timer (ignores this)
 
 	int m_state;           // 0x58
 	float m_time;          // 0x5c
 	cStartLightsManager* m_lights; // 0x60
-	void* m_unk0x64;        // 0x64 script started by FUN_00410810
+	void* m_unk0x64;        // 0x64 script started by GetStartOfRaceScript
 };
 
 #include "racemanager.h"

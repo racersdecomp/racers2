@@ -143,7 +143,7 @@ int FUN_00501e70(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 // A cone: a ring of 8 vertices, the apex above and the centre of the base, 8 side and 8 base
 // triangles.
 // FUNCTION: LEGORACERS2 0x502000
-int FUN_00502000(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount)
+int VizConeGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount)
 {
 	float angle = 0.0f;
 	*p_indexCount = 0;
@@ -155,7 +155,7 @@ int FUN_00502000(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 	} while (*p_vertexCount < 8);
 
 	if (*p_vertexCount + 2 > 10) {
-		FUN_004ab2a0("Wrong Number Of Vertices.");
+		Fatal("Wrong Number Of Vertices.");
 	}
 
 	sVizVertex apex(0.0f, 1.0f, 0.0f);
@@ -168,7 +168,7 @@ int FUN_00502000(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 	int i = 0;
 	do {
 		if (*p_indexCount + 6 > 0x30) {
-			FUN_004ab2a0("Wrong Number Of Indices.");
+			Fatal("Wrong Number Of Indices.");
 		}
 
 		p_indices[(*p_indexCount)++] = (unsigned short) i;
@@ -186,7 +186,7 @@ int FUN_00502000(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 
 // A sphere: 9 rings of 16 vertices, as 128 quads.
 // FUNCTION: LEGORACERS2 0x502180
-int FUN_00502180(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount)
+int VizSphereGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount)
 {
 	int ring;
 	int segment;
@@ -203,7 +203,7 @@ int FUN_00502180(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 			p_vertices[*p_vertexCount] = sVizVertex((float) sin(angle) * ringSin, -ringCos, -(float) cos(angle) * ringSin);
 			(*p_vertexCount)++;
 			if (*p_vertexCount > 0x90) {
-				FUN_004ab2a0("Wrong Number Of Vertices.");
+				Fatal("Wrong Number Of Vertices.");
 			}
 		}
 	}
@@ -214,7 +214,7 @@ int FUN_00502180(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 		for (segment = 0; segment < 16; segment++) {
 			int next = (segment + 1) % 16;
 			if (*p_indexCount + 6 > 0xc00) {
-				FUN_004ab2a0("Too Many Indices in VizSphere.");
+				Fatal("Too Many Indices in VizSphere.");
 			}
 
 			short a = base + (short) segment;
@@ -240,7 +240,7 @@ static inline void FUN_inline_VizAdd(sVizVertex& p_v, const sVizVertex& p_o)
 
 // A cone on top of a box (the arrow shape): the cone scaled and moved up, the box scaled.
 // FUNCTION: LEGORACERS2 0x502340
-int FUN_00502340(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount)
+int VizArrowGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount)
 {
 	sVizVertex coneVertices[10];
 	unsigned short coneIndices[48];
@@ -252,7 +252,7 @@ int FUN_00502340(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 	int boxIndexCount = 0;
 	int i;
 
-	FUN_00502000(coneVertices, &coneVertexCount, coneIndices, &coneIndexCount);
+	VizConeGeneric(coneVertices, &coneVertexCount, coneIndices, &coneIndexCount);
 	FUN_00501e70(boxVertices, &boxVertexCount, boxIndices, &boxIndexCount);
 	*p_vertexCount = 0;
 	for (i = 0; i < coneVertexCount; i++) {
@@ -283,7 +283,7 @@ int FUN_00502340(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 	for (i = 0; i < boxIndexCount; i++) {
 		p_indices[*p_indexCount] = boxIndices[i] + (unsigned short) boxBase;
 		if ((int) (unsigned int) p_indices[i] > *p_vertexCount) {
-			FUN_004ab2a0("Wrong Index.");
+			Fatal("Wrong Index.");
 		}
 
 		(*p_indexCount)++;
@@ -303,7 +303,7 @@ static inline void FUN_inline_VizAdd2(sVizVertex& p_v, const sVizVertex& p_o)
 }
 
 // FUNCTION: LEGORACERS2 0x502550
-int FUN_00502550(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount)
+int VizCylinderGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_indices, int* p_indexCount)
 {
 	float angle = 0.0f;
 	*p_indexCount = 0;
@@ -327,7 +327,7 @@ int FUN_00502550(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 	int i = 0;
 	do {
 		if (*p_indexCount + 6 > 0xc0) {
-			FUN_004ab2a0("Too Many Indices in VizCylinder.");
+			Fatal("Too Many Indices in VizCylinder.");
 		}
 
 		int next = (i + 1) % 16;
@@ -349,7 +349,7 @@ int FUN_00502550(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 	i = 0;
 	do {
 		if (*p_indexCount + 6 > 0xc0) {
-			FUN_004ab2a0("Too Many Indices in VizCylinder.");
+			Fatal("Too Many Indices in VizCylinder.");
 		}
 
 		p_indices[*p_indexCount] = (unsigned short) i;
@@ -376,16 +376,16 @@ int FUN_00502550(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 int g_unk0x6fb5a0 = FUN_00501e70((sVizVertex*) g_unk0x54bab4, &g_unk0x6fc170, (unsigned short*) g_unk0x54bab8, &g_unk0x6fc174);
 
 // GLOBAL: LEGORACERS2 0x6fbf60
-int g_unk0x6fbf60 = FUN_00502550((sVizVertex*) g_unk0x54baa4, &g_unk0x6fc160, (unsigned short*) g_unk0x54baa8, &g_unk0x6fc164);
+int g_unk0x6fbf60 = VizCylinderGeneric((sVizVertex*) g_unk0x54baa4, &g_unk0x6fc160, (unsigned short*) g_unk0x54baa8, &g_unk0x6fc164);
 
 // GLOBAL: LEGORACERS2 0x6fc0f8
-int g_unk0x6fc0f8 = FUN_00502180((sVizVertex*) g_unk0x54babc, &g_unk0x6fc178, (unsigned short*) g_unk0x54bac0, &g_unk0x6fc17c);
+int g_unk0x6fc0f8 = VizSphereGeneric((sVizVertex*) g_unk0x54babc, &g_unk0x6fc178, (unsigned short*) g_unk0x54bac0, &g_unk0x6fc17c);
 
 // GLOBAL: LEGORACERS2 0x6f9d98
-int g_unk0x6f9d98 = FUN_00502000((sVizVertex*) g_unk0x54bac4, &g_unk0x6fc180, (unsigned short*) g_unk0x54bac8, &g_unk0x6fc184);
+int g_unk0x6f9d98 = VizConeGeneric((sVizVertex*) g_unk0x54bac4, &g_unk0x6fc180, (unsigned short*) g_unk0x54bac8, &g_unk0x6fc184);
 
 // GLOBAL: LEGORACERS2 0x6fb788
-int g_unk0x6fb788 = FUN_00502340((sVizVertex*) g_unk0x54baac, &g_unk0x6fc168, (unsigned short*) g_unk0x54bab0, &g_unk0x6fc16c);
+int g_unk0x6fb788 = VizArrowGeneric((sVizVertex*) g_unk0x54baac, &g_unk0x6fc168, (unsigned short*) g_unk0x54bab0, &g_unk0x6fc16c);
 
 // FUNCTION: LEGORACERS2 0x5028d0
 void cVizBatch::FUN_005028d0(int p_count, void* p_data, int p_stride)
@@ -484,16 +484,16 @@ void vzPhysics::FUN_00502b80(sVec3* p_vector, sMatrix33* p_matrix)
 	p_vector->m_y = m_translation.m_y + p_vector->m_y;
 	p_vector->m_z = m_translation.m_z + p_vector->m_z;
 	sMatrix33 copy = *p_matrix;
-	p_matrix->FUN_004a4ea0(m_rotation, copy);
+	p_matrix->GetMatMul(m_rotation, copy);
 }
 
 // FUNCTION: LEGORACERS2 0x502bf0
-void vzPhysics::FUN_00502bf0(sVec3* p_vector)
+void vzPhysics::InverseTransform(sVec3* p_vector)
 {
 	p_vector->m_x = p_vector->m_x - m_translation.m_x;
 	p_vector->m_y = p_vector->m_y - m_translation.m_y;
 	p_vector->m_z = p_vector->m_z - m_translation.m_z;
-	p_vector->FUN_004a4e50(m_rotation);
+	p_vector->TransposedMatMul(m_rotation);
 	p_vector->m_x = p_vector->m_x / m_scale.m_x;
 	p_vector->m_y = p_vector->m_y / m_scale.m_y;
 	p_vector->m_z = p_vector->m_z / m_scale.m_z;

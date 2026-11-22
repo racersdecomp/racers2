@@ -62,7 +62,7 @@ public:
 
 	// Start the effect at p_pos: it lasts about p_time seconds and runs through its p_frames
 	// frames p_speed times a second.
-	void FUN_004712c0(sVec3* p_pos, float p_speed, int p_frames, int p_tex);
+	void Initiate(sVec3* p_pos, float p_speed, int p_frames, int p_tex);
 
 	sUnk0x67a318Node* m_node; // 0x08
 	sVec3 m_pos;              // 0x0c
@@ -87,7 +87,7 @@ public:
 	void VTable0x14();                    // 0x471480
 
 	// STUB, 675 bytes: starts the burst (called from 0x474xxx with a position, a size, a count...).
-	void FUN_004718d0(sVec3* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f);
+	void Initiate(sVec3* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f);
 
 	sUnk0x67a318Node* m_nodes[1000]; // 0x008
 	int m_count;                     // 0xfa8
@@ -163,7 +163,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x14() {}
 
-	void FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
+	void Initiate(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
 					  unsigned int p_col1, unsigned int p_col2, sVec3* p_follow);
 
 	char m_unk0x08[4];                    // 0x08
@@ -230,11 +230,11 @@ public:
 
 	// STUBs: 0x4725d0 (812 bytes) binds the effect to a host object, 0x472900 (622 bytes) allocates
 	// and fills one more node.
-	void FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e);
-	sUnk0x67a318Node* FUN_00472900();
+	void Initiate(sVec3* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e);
+	sUnk0x67a318Node* GetNewParticle();
 
-	void FUN_00472b70(sUnk0x67a318Node* p_node);
-	void FUN_00472c80(int p_a);
+	void SetupParticleTexture(sUnk0x67a318Node* p_node);
+	void ToggleDebrisObject(int p_a);
 
 	sUnk0x67a318Node* m_nodes[110]; // 0x008
 	float m_unk0x1c0;               // 0x1c0 age

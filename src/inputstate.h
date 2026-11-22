@@ -18,8 +18,8 @@ struct sRawInput {
 
 // SIZE 0x10. The methods are in the engine (0x4b92b0, 0x4b9370), not decompiled.
 struct sInputDeviceRecord {
-	void FUN_004b92b0(const sRawInput* p_raw);       // update from the raw input
-	void FUN_004b9370(const sInputDeviceRecord* p_other); // or the other record in
+	void CalculateEdgeValues(const sRawInput* p_raw);       // update from the raw input
+	void MergeControlData(const sInputDeviceRecord* p_other); // or the other record in
 
 	unsigned int m_buttons;      // 0x00
 	unsigned int m_pressed;      // 0x04 newly pressed buttons
@@ -44,14 +44,14 @@ public:
 
 		m_raw3.FUN_00427470();
 	}
-	void FUN_0042af70();                        // 0x42af70 (608 bytes): sets up the devices; not decompiled
+	void Initialise();                        // 0x42af70 (608 bytes): sets up the devices; not decompiled
 	cSecondaryControls& FUN_0042b1e0(int p_device);    // enable a device
-	int FUN_0042b200(int p_device);             // is a device enabled
-	void FUN_0042b220(int p_mask);              // poll the devices in the mask
-	sInputDeviceRecord* FUN_0042b2b0(int p_device);
+	int IsControllerActive(int p_device);             // is a device enabled
+	void ReadSecondaryControllerData(int p_mask);              // poll the devices in the mask
+	sInputDeviceRecord* GetEdgeControlData(int p_device);
 	int FUN_0042b2c0();                         // any input from an enabled device
 	int FUN_0042b300();                         // bit 6 of device 2's pressed buttons after polling
-	unsigned int FUN_0042b330();                // buttons of the devices 0 - 2 ored
+	unsigned int ReadButtons();                // buttons of the devices 0 - 2 ored
 	int FUN_0042b370(int p_set);         // a count from one of two key tables
 
 	unsigned int m_enabled; // 0x00 bit mask of enabled devices

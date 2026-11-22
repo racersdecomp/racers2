@@ -5,12 +5,12 @@
 #include "stubs.h"
 
 // Tail (0x4b97f0 - 0x4b9911) of the unit that starts at 0x4b95c0 (maths.h 2 pi initialiser at
-// 0x4b95c0/0x4b95d0). FUN_004b95e0 (not in this file) creates the unit's three singletons
+// 0x4b95c0/0x4b95d0). InitCollisionSystem (not in this file) creates the unit's three singletons
 // pCollisionSystem (8 bytes, vtable 0x535fa0), g_unk0x679e38 and pCollisionManager on first use; the
 // functions here are free-function wrappers around pCollisionSystem's methods (0x4f4cc0 - 0x4f5000,
 // another unit). Merge this file with the unit's head when that is decompiled.
 
-void FUN_004b95e0(); // create the singletons
+void InitCollisionSystem(); // create the singletons
 
 cUnk0x4fa8f0* FUN_004b97f0(cUnk0x4fa8f0* p_buffer);
 // FUN_004b9810, FUN_004b9850, FUN_004b9870: declared in stubs.h (with int handles)

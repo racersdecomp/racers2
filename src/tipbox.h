@@ -22,19 +22,19 @@ public:
 	cMenuBox(); // 0x417d10
 
 	void FUN_00417d40();                              // reset
-	void FUN_00417e30();                              // jmp thunk to FUN_004181c0
-	void FUN_00417e40(int p_kind, void* p_source);    // show for a source
-	void FUN_00417fd0(int p_main, int p_extra);       // create the sprites
-	void FUN_004181c0();                              // free the sprites
+	void FUN_00417e30();                              // jmp thunk to ReturnOverlays
+	void Begin(int p_kind, void* p_source);    // show for a source
+	void GrabOverlays(int p_main, int p_extra);       // create the sprites
+	void ReturnOverlays();                              // free the sprites
 	void FUN_00418230();                              // start closing
 	void FUN_00418260();                              // hide at once
-	void FUN_00418280(float p_time);                  // update
-	void FUN_004187f0();                              // clip the source to the box
+	void Update(float p_time);                  // update
+	void SetClipWindow();                              // clip the source to the box
 	void FUN_004189a0();                              // free and reset the geometry
 	void FUN_00418a10(int p_phase);                   // start a phase
-	void FUN_00418ba0(int p_style, sPoint2* p_pos, sPoint2* p_size, int p_second); // lay out the frame
+	void SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size, int p_second); // lay out the frame
 	int FUN_00418fd0(int* p_style, int* p_extra);     // style of the menu manager's current page
-	int FUN_00419090(int p_style, sPoint2* p_pos, sPoint2* p_size, sPoint2* p_extraPos,
+	int GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size, sPoint2* p_extraPos,
 		sPoint2* p_extraSize, int* p_dim);            // geometry of the source
 
 	int m_type;                       // 0x00 layer of the frame sprites (6, 7 or 10)
@@ -69,11 +69,11 @@ public:
 class cMenuBoxManager {
 public:
 	void FUN_00419410();               // create the boxes
-	void FUN_00419470();               // free everything
-	void FUN_004194c0(int p_hud);
-	void FUN_004194f0();
-	void FUN_00419520(float p_time);   // update
-	void FUN_00419680(int p_enable);
+	void ShutDown();               // free everything
+	void Begin(int p_hud);
+	void End();
+	void Update(float p_time);   // update
+	void SwitchOnOff(int p_enable);
 
 	cMenuBox* m_boxes[6]; // 0x00
 	int m_enabled;         // 0x18

@@ -155,9 +155,9 @@ int cSoundSample::FUN_004b0ad0(sFileName p_name)
 		return 0;
 	}
 
-	cMemorySystem::GetInstance()->m_useCrt = 1;
+	cMemorySystem::GetMemorySys()->m_useCrt = 1;
 	m_unk0x8c = (int) operator new(m_unk0x88);
-	cMemorySystem::GetInstance()->m_useCrt = 0;
+	cMemorySystem::GetMemorySys()->m_useCrt = 0;
 	if (m_unk0x8c == 0) {
 		return 0;
 	}
@@ -166,7 +166,7 @@ int cSoundSample::FUN_004b0ad0(sFileName p_name)
 		return 0;
 	}
 
-	file.FUN_004a22b0();
+	file.Size();
 	return 1;
 }
 
@@ -175,9 +175,9 @@ int cSoundSample::FUN_004b0ad0(sFileName p_name)
 void cSoundSample::FUN_004b0bd0()
 {
 	if (m_unk0x8c != 0) {
-		cMemorySystem::GetInstance()->m_useCrt = 1;
+		cMemorySystem::GetMemorySys()->m_useCrt = 1;
 		operator delete((void*) m_unk0x8c);
-		cMemorySystem::GetInstance()->m_useCrt = 0;
+		cMemorySystem::GetMemorySys()->m_useCrt = 0;
 		m_unk0x8c = 0;
 		m_unk0x88 = 0;
 	}
@@ -205,7 +205,7 @@ void cPS2SoundInterface::VTable0x74(cObject* p_object)
 		listener->m_unk0x00 = 0;
 		m_unk0x24b9c--;
 		if (m_unk0x24b9c < 0) {
-			FUN_004ab2a0("Invalid amount of listeners <0");
+			Fatal("Invalid amount of listeners <0");
 		}
 	}
 }
@@ -408,23 +408,23 @@ void cPS2SoundInterface::VTable0x04()
 
 		for (i = 0; i < 0x200; i++) {
 			if (m_voices[i].m_unk0xc4 != 0 || m_voices[i].m_buffer != 0) {
-				FUN_004ab3b0("Monkeys on fire: %s", m_voices[i].m_ownerName.m_name);
+				MyPrintf("Monkeys on fire: %s", m_voices[i].m_ownerName.m_name);
 			}
 		}
 
 		for (i = 0; i < 0x100; i++) {
 			if (m_samples[i].m_unk0x90 != 0) {
-				FUN_004ab3b0("Monkeys exploding: %s %x", m_samples[i].m_name.m_name, m_samples[i].m_unk0x90);
+				MyPrintf("Monkeys exploding: %s %x", m_samples[i].m_name.m_name, m_samples[i].m_unk0x90);
 			}
 		}
 
-		cMemorySystem::GetInstance()->m_useCrt = 1;
+		cMemorySystem::GetMemorySys()->m_useCrt = 1;
 		if (g_soundDriver != 0) {
 			delete g_soundDriver;
 			g_soundDriver = 0;
 		}
 
-		cMemorySystem::GetInstance()->m_useCrt = 0;
+		cMemorySystem::GetMemorySys()->m_useCrt = 0;
 		m_unk0x08 = 1;
 	}
 }
@@ -434,7 +434,7 @@ void cPS2SoundInterface::VTable0x04()
 void cPS2SoundInterface::VTable0x0c()
 {
 	int i;
-	cMemorySystem::GetInstance()->m_useCrt = 1;
+	cMemorySystem::GetMemorySys()->m_useCrt = 1;
 	switch (m_mode) {
 	case 0:
 		g_soundDriver = new cSoundMono(g_soundHwnd);
@@ -473,7 +473,7 @@ void cPS2SoundInterface::VTable0x0c()
 		break;
 	}
 
-	cMemorySystem::GetInstance()->m_useCrt = 0;
+	cMemorySystem::GetMemorySys()->m_useCrt = 0;
 	if (m_disabled == 0) {
 		for (i = 0; i < 0x100; i++) {
 			if (m_samples[i].m_unk0x84 != 0 && &m_samples[i] != 0) {

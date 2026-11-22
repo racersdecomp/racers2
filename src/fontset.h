@@ -23,8 +23,8 @@ class cLegoFontManager {
 public:
 	cLegoFontManager();                     // 0x42ce60
 	void FUN_0042ce80();            // release all four fonts
-	void FUN_0042cef0(unsigned int p_mode); // create the selected fonts
-	void FUN_0042d020(int p_mode);          // release the selected fonts
+	void LoadFonts(unsigned int p_mode); // create the selected fonts
+	void DestroyFonts(int p_mode);          // release the selected fonts
 
 	sFontPtrs m_fonts;        // 0x00
 	int m_kinds[4];           // 0x10 character set index of each font

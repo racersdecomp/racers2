@@ -146,7 +146,7 @@ void cWeaponBloodhound::FUN_004a2f10()
 		char texture[] = "game data\\common\\textures\\bh_engburst_01.tga";
 		for (i = 0; i < 3; i++) {
 			texture[39] = (char) ('1' + i);
-			m_unk0x4b8[i] = g_renderer->FUN_004c0b70(texture, 0, -1, 1, 1);
+			m_unk0x4b8[i] = g_renderer->LoadTexture(texture, 0, -1, 1, 1);
 		}
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		sName24 launchName("Launch");
@@ -179,9 +179,9 @@ void cWeaponBloodhound::FUN_004a2f10()
 	}
 	cWeapon::FUN_004a2f10();
 	if (fresh == 1) {
-		m_unk0x48->FUN_004aa260(1, 0, 0);
+		m_unk0x48->SetShadowable(1, 0, 0);
 		char* model = (char*) m_unk0x48->m_unk0x08;
-		((cBhShadow*) BhField<void*>(model, 0x28))->FUN_004c75d0(BhField<void*>(model, 0x14), 1.3f, 1.3f);
+		((cBhShadow*) BhField<void*>(model, 0x28))->SetDimensions(BhField<void*>(model, 0x14), 1.3f, 1.3f);
 	}
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -225,14 +225,14 @@ void cWeaponBloodhound::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x482100
 void cWeaponBloodhound::FUN_004a2fe0()
 {
-	m_unk0x48->FUN_004aa260(0, 0, 1);
+	m_unk0x48->SetShadowable(0, 0, 1);
 	cWeapon::FUN_004a2fe0();
 	cUnk0x4af2f0* sm = FUN_004af2f0(1);
 	sm->VTable0x3c(m_unk0x4ec);
 	sm->VTable0x3c(m_unk0x4e8);
 	sm->VTable0x3c(m_unk0x4e4);
 	for (int i = 2; i >= 0; i--) {
-		g_renderer->FUN_004c0ee0(m_unk0x4b8[i], 1);
+		g_renderer->UnloadTexture(m_unk0x4b8[i], 1);
 	}
 }
 
@@ -243,7 +243,7 @@ void cWeaponBloodhound::VTable0x58(int p_a)
 	BhField<int>(this, 0xf4) = BhField<int>(m_unk0x190, 0x60);
 	m_unk0x4cc = 0;
 	m_unk0x188 = 1;
-	FUN_004827c0(1);
+	CheckForTargettingChange(1);
 	m_unk0x1e8 = -1;
 }
 
@@ -285,7 +285,7 @@ void cWeaponBloodhound::VTable0x5c()
 		sFlareDesc flare;
 		flare.m_attach = this;
 		flare.m_pos = *(sVec3*) &g_unk0x5736f8;
-		int handle = list->FUN_00477170(&flare);
+		int handle = list->StartFlare(&flare);
 		m_unk0x1e8 = handle;
 		if (handle != -1) {
 			list->FUN_004773a0(handle, 0.0f);
@@ -310,7 +310,7 @@ void cWeaponBloodhound::VTable0x60()
 	}
 	m_unk0x4e8->VTable0x38();
 	if (m_unk0x1e8 != -1) {
-		g_unk0x55449c->m_unk0x84->FUN_00477350(m_unk0x1e8);
+		g_unk0x55449c->m_unk0x84->StopFlare(m_unk0x1e8);
 		m_unk0x1e8 = -1;
 	}
 	m_unk0x4cc = 0;
@@ -323,7 +323,7 @@ int cWeaponBloodhound::VTable0x18(float p_time)
 	int base = cWeapon::VTable0x18(p_time);
 	if (m_unk0x184 < 4) {
 		cObject* old = m_unk0x4cc;
-		FUN_004827c0(0);
+		CheckForTargettingChange(0);
 		if (base == 0 && m_unk0x4cc == old) {
 			return 0;
 		}
@@ -340,7 +340,7 @@ int cWeaponBloodhound::VTable0x18(float p_time)
 		SetRot(&rot);
 		m_matrix.FUN_004a4d30(&m_rot);
 		m_unk0x1d8 = g_unk0x533570;
-		sBhAIEntity* entity = BhField<cBhAIManager*>(g_unk0x554474, 0x68)->FUN_004b61f0(BhField<cObject*>(m_unk0x190, 0x1e8));
+		sBhAIEntity* entity = BhField<cBhAIManager*>(g_unk0x554474, 0x68)->GetAIObject(BhField<cObject*>(m_unk0x190, 0x1e8));
 		m_unk0x4c4 = entity->m_unk0x68;
 		m_unk0x4c8 = entity->m_unk0x6c;
 		m_unk0x188 = 2;
@@ -365,7 +365,7 @@ int cWeaponBloodhound::VTable0x18(float p_time)
 		m_matrix.FUN_004a4d30(&m_rot);
 		m_unk0x1d4 = p_time + m_unk0x1d4;
 		if (m_unk0x1d4 > g_unk0x53356c) {
-			cWeapon::FUN_00481460();
+			cWeapon::WakeWeaponCollision();
 			sVec3 zero;
 			zero.m_x = 0;
 			zero.m_y = 0;
@@ -377,7 +377,7 @@ int cWeaponBloodhound::VTable0x18(float p_time)
 		}
 		break;
 	case 3: {
-		int closeEnough = FUN_00482de0();
+		int closeEnough = TrackTarget();
 		if (m_unk0x1d4 > g_unk0x53358c && closeEnough) {
 			m_unk0x188 = 4;
 		}
@@ -397,11 +397,11 @@ int cWeaponBloodhound::VTable0x18(float p_time)
 		}
 		break;
 	case 5:
-		((cBhEffects*) g_unk0x55449c->m_unk0x64)->FUN_004741d0(&m_pos, 1.5f, 3);
+		((cBhEffects*) g_unk0x55449c->m_unk0x64)->Initiate(&m_pos, 1.5f, 3);
 		m_unk0x4ec->VTable0x34();
 		VTable0x60();
 	}
-	cRandom* rnd = FUN_004b99b0();
+	cRandom* rnd = GetRandomWrapper();
 	float r = rnd->m_float1.FUN_inline_Next();
 	m_unk0x1f4 = 1;
 	m_unk0x1f0 = (((r - 1.0f) * 0.3f) + 0.7f) * m_unk0x1ec;
@@ -409,14 +409,14 @@ int cWeaponBloodhound::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4827c0
-void cWeaponBloodhound::FUN_004827c0(int p_direction)
+void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 {
 	if (m_unk0x4cc == 0) {
 		p_direction = 1;
 	} else if (p_direction == 0 && gpRaceData->m_count <= 2) {
 		return;
 	}
-	unsigned int flags = ((cBhRacer*) m_unk0x190)->FUN_0044a520(0)->m_flags;
+	unsigned int flags = ((cBhRacer*) m_unk0x190)->GetEdgeControlData(0)->m_flags;
 	if (p_direction == 0 && (flags & 0x80) == 0) {
 		if ((flags & 0x100) == 0) {
 			return;
@@ -563,7 +563,7 @@ void cWeaponBloodhound::FUN_004aa790()
 				*(sVec3*) &quad->m_v[2].m_x = b;
 				*(sVec3*) &prev->m_v[1].m_x = a;
 				if (m_unk0x1f4 != 0) {
-					cRandom* rnd = FUN_004b99b0();
+					cRandom* rnd = GetRandomWrapper();
 					float r = rnd->m_float1.FUN_inline_Next();
 					float scaledR = (r - 1.0f) * 3.0f;
 					int pick = FUN_inline_FloatToInt(scaledR);
@@ -596,7 +596,7 @@ static inline void BhAddTwice(sVec3& p_v, const sVec3& p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x482de0
-int cWeaponBloodhound::FUN_00482de0()
+int cWeaponBloodhound::TrackTarget()
 {
 	cBhAIManager* ai = BhField<cBhAIManager*>(g_unk0x554474, 0x68);
 	cObject* target = 0;
@@ -612,7 +612,7 @@ int cWeaponBloodhound::FUN_00482de0()
 	sVec3 pos = *GetPos();
 	sVec3 dir;
 	dir.FUN_inline_Set(BhField<float>(this, 0x8c), BhField<float>(this, 0x98), BhField<float>(this, 0xa4));
-	ai->FUN_004b6230(&m_unk0x4c4, &m_unk0x4c8, &pos, &dir, 1, 0, target);
+	ai->FindNextPoint(&m_unk0x4c4, &m_unk0x4c8, &pos, &dir, 1, 0, target);
 	sBhTrackNode* node = &m_unk0x4c4->m_nodes[m_unk0x4c8];
 	sVec3 aim = node->m_pos;
 	dir = node->m_dir;
@@ -624,7 +624,7 @@ int cWeaponBloodhound::FUN_00482de0()
 	// rt6: the original's grouping (race culprit)
 	BhAddTwice(aim, m_unk0x1dc);
 	BhAddTwice(aim, dir);
-	FUN_00483110(&aim, 0);
+	FlyTowardsPoint(&aim, 0);
 	if (target != 0) {
 		sVec3 d = *((cGeneralMobile*) target)->GetPos();
 		d -= *GetPos();
@@ -645,7 +645,7 @@ int cWeaponBloodhound::FUN_00483030()
 	}
 	sVec3 aim = *BhField<cGeneralMobile*>(m_unk0x4cc, 0x1e8)->GetPos();
 	aim.m_y = aim.m_y + 1.5f;
-	FUN_00483110(&aim, 1);
+	FlyTowardsPoint(&aim, 1);
 	sVec3 d = aim;
 	d -= m_pos;
 	float distSq = d.FUN_inline_LengthSqZyx();
@@ -657,7 +657,7 @@ int cWeaponBloodhound::FUN_00483030()
 }
 
 // FUNCTION: LEGORACERS2 0x483110
-void cWeaponBloodhound::FUN_00483110(sVec3* p_target, int p_mode)
+void cWeaponBloodhound::FlyTowardsPoint(sVec3* p_target, int p_mode)
 {
 	float* matrix = (float*) GetMatrix();
 	sVec3 fwd;
@@ -692,7 +692,7 @@ void cWeaponBloodhound::FUN_00483110(sVec3* p_target, int p_mode)
 	}
 	sQuat q;
 	sVec3C up(0.0f, 1.0f, 0.0f);
-	q.FUN_004a5850(d, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
+	q.CreateLineOfSightOri(d, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
 	SetRot(&q);
 	m_matrix.FUN_004a4d30(&m_rot);
 	float lowLimit = 0.7f;

@@ -12,8 +12,8 @@ cRenderSkin::cRenderSkin(cModel* p_model, cFile* p_file)
 
 	int size;
 	p_file->FUN_004a2290(&size, 4, 1);
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	m_blend = mm->Alloc(size, "blend vertices");
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	m_blend = mm->GetMemory(size, "blend vertices");
 	p_file->FUN_004a2290(m_blend, size, 1);
 
 	int* count = &m_numVertices;
@@ -23,11 +23,11 @@ cRenderSkin::cRenderSkin(cModel* p_model, cFile* p_file)
 	for (int i = 0; i < *count; vertex++, i++) {
 		p_file->FUN_004a2290(vertex, 4, 1);
 		p_file->FUN_004a2290(&size, 4, 1);
-		mm = cMemorySystem::GetInstance();
-		vertex->m_lookup = (short*) mm->Alloc(size, "BlendVertex lookup array");
+		mm = cMemorySystem::GetMemorySys();
+		vertex->m_lookup = (short*) mm->GetMemory(size, "BlendVertex lookup array");
 		p_file->FUN_004a2290(vertex->m_lookup, size, 1);
-		mm = cMemorySystem::GetInstance();
-		vertex->m_positions = (sVec3*) mm->Alloc(vertex->m_count * sizeof(sVec3), "Vector positions");
+		mm = cMemorySystem::GetMemorySys();
+		vertex->m_positions = (sVec3*) mm->GetMemory(vertex->m_count * sizeof(sVec3), "Vector positions");
 	}
 }
 
@@ -37,14 +37,14 @@ cRenderSkin::~cRenderSkin()
 	sBlendVertex* vertex = &m_vertices[m_numVertices - 1];
 
 	for (int i = m_numVertices; i > 0; i--, vertex--) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(vertex->m_positions);
-		mm = cMemorySystem::GetInstance();
+		mm = cMemorySystem::GetMemorySys();
 		mm->Free(vertex->m_lookup);
 	}
 
 	delete m_vertices;
-	cMemorySystem* mm = cMemorySystem::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_blend);
 }
 
@@ -52,7 +52,7 @@ cRenderSkin::~cRenderSkin()
 // +0x2c) and a translation (+0x3c) for each bone of the skeleton, then for each skin vertex writes
 // the weighted sum of matrix[bone] * pos + translation[bone] to its output.
 // FUNCTION: LEGORACERS2 0x4e8090
-void cRenderSkin::FUN_004e8090()
+void cRenderSkin::ProcessBlendVertices()
 {
 	sMatrix33 rots[64];
 	sVec3 trans[64];

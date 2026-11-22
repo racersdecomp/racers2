@@ -76,7 +76,7 @@ void cPauseMode::FUN_004bb7f0()
 }
 
 // FUNCTION: LEGORACERS2 0x4bb850
-void cPauseMode::FUN_004bb850()
+void cPauseMode::UpdatePauseMode()
 {
 	if (m_pauseRequested == 1) {
 		m_pauseRequested = 0;

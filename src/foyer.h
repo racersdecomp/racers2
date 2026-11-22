@@ -26,7 +26,7 @@ class cCutscene;
 // The object at +0x64 of the controller (a camera or script target; not decompiled).
 class cFoyerTarget {
 public:
-	inline void FUN_004496a0(int p_a); // = cLegoRacer::FUN_004496a0 (aisupervisor.cpp; inline in foyer.cpp)
+	inline void FreezePlayer(int p_a); // = cLegoRacer::FreezePlayer (aisupervisor.cpp; inline in foyer.cpp)
 };
 
 // Characters' sub-object at +0x58: slot 0x20 sets the position, slot 0x24 the rotation.
@@ -134,25 +134,25 @@ public:
 
 	static void FUN_inline_SetMode(int p_mode, float p_time); // inline, foyer.cpp
 
-	void FUN_0043a3d0();
-	void FUN_0043aa60();
+	void Begin();
+	void EndFoyer();
 	void FUN_0043aab0();
 	void FUN_0043aac0(int p_a);
 	void FUN_0043aaf0(int p_a);
 	void FUN_0043ab40(int p_a, int p_b);
-	void FUN_0043ab70(int p_a);
-	void FUN_0043aba0(int p_a);
+	void DoScreenFade(int p_a);
+	void FreezePlayers(int p_a);
 	int FUN_0043abf0(sVec3* p_out);
-	void FUN_0043ac30(int p_a);
+	void SetTargetPos(int p_a);
 	void FUN_0043acb0(int p_i);
 	void FUN_0043ad10(int p_i);
-	void FUN_0043ad60(int p_a);
-	void FUN_0043ae20(int p_a);
-	void FUN_0043aec0(sFileName* p_out, int p_a, int p_b, int p_c);
-	void FUN_0043afb0(int p_i);
-	void FUN_0043b000(int p_i);
-	void FUN_0043b070();
-	void FUN_0043b1f0(int p_a);
+	void LoadJumpPointScripts(int p_a);
+	void DestroyJumpPointScripts(int p_a);
+	void GetJumpPointScriptFileName(sFileName* p_out, int p_a, int p_b, int p_c);
+	void NotifyScriptHasStarted(int p_i);
+	void ActivateJumpPointScript(int p_i);
+	void SetBossGate();
+	void SetChallengePositions(int p_a);
 
 	int m_state;                 // 0x58
 	int m_nextState;             // 0x5c

@@ -54,7 +54,7 @@ public:
 };
 
 struct sCamSub {
-	void FUN_0044f650(int p_a); // cLegoMiniFig's (minifig.h; inline in camerarig.cpp)
+	void PickExpression(int p_a); // cLegoMiniFig's (minifig.h; inline in camerarig.cpp)
 
 	char m_unk0x00[0x84];
 	int m_unk0x84; // 0x84
@@ -73,7 +73,7 @@ struct sCamPlayerSub {
 // A player object (0x447a00 is one of its methods).
 class cCamPlayer {
 public:
-	void FUN_00447a00();
+	void SetModeStanding();
 
 	char m_unk0x00[0x120];
 	sCamPlayerInfo* m_info;    // 0x120
@@ -88,7 +88,7 @@ typedef sGameState sCamParams;
 
 // The owner (the first member of the director).
 struct sCamOwner {
-	void FUN_004c26e0(int p_a);
+	void HeadOverride(int p_a);
 
 	char m_unk0x00[0x58];
 	cUnk0x47c940Host m_host;       // 0x58
@@ -131,17 +131,17 @@ class cScriptActor {
 public:
 	cScriptActor();
 	~cScriptActor() {} // (the cutscene deletes an array of them)
-	void FUN_0047c090();
-	void FUN_0047c1f0();
-	void FUN_0047c280();
-	void FUN_0047c370();
-	void FUN_0047c3d0(float p_dt);
-	void FUN_0047c780(sName24* p_name, float p_a, float p_b);
-	void FUN_0047c870(int p_state, float p_length);
-	void FUN_0047c900(int p_a);
+	void Initialise();
+	void Shutdown();
+	void StartScript();
+	void EndScript();
+	void Update(float p_dt);
+	void SetNextAnim(sName24* p_name, float p_a, float p_b);
+	void SetNextExpression(int p_state, float p_length);
+	void StartMotion(int p_a);
 	void FUN_0047c930();
 	void FUN_0047c940(const sVec3* p_pos);
-	void FUN_0047c970(const sQuat* p_rot);
+	void SetOrientation(const sQuat* p_rot);
 	void FUN_0047c9c0(cCamTarget* p_target, const sVec3* p_offset);
 	void FUN_0047ca00();
 

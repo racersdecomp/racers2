@@ -46,9 +46,9 @@ struct scTriangle {
 	void FUN_004fa9e0(sHullVertex* p_new, sHullVertex* p_old);
 	int FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg);
 	int FUN_0050c410(void* p_a, int p_arg);
-	int FUN_0050bfd0(const sVec3& p_origin, const sVec3& p_dir, sContact& p_out);
+	int RayIntersect(const sVec3& p_origin, const sVec3& p_dir, sContact& p_out);
 	sHullVertex* FUN_0050c390(float* p_dir);                                 // the corner with the smallest dot product
-	int FUN_0050cba0(scOBox* p_box, float* p_axis, float* p_depth, int* p_index); // least penetration axis
+	int FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth, int* p_index); // least penetration axis
 	int FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out);                  // the 13 axis box vs triangle test
 
 	sHullVertex* m_verts[3]; // 0x00
@@ -109,11 +109,11 @@ struct sUnk0x4faea0Arg {
 
 // Callee classes (not decompiled).
 struct sUnk0x4faef0Owner {
-	void FUN_004c4cb0(scTerrain* p_hull, void* p_a, int p_b);
+	void BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int p_b);
 	sVec3* FUN_004c4140(sVec3* p_out); // bounds minimum (bonus pickup: gpRaceData->m_unk0x48)
 	sVec3* FUN_004c41a0(sVec3* p_out); // bounds maximum
-	int FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b); // the terrain surface under a point (terrainquery.cpp; terrain.h cUnk0x4c4200 is a view)
-	int FUN_004d6160(float* p_a, float* p_end, float* p_t, float* p_out1, float* p_out2);
+	int GetSupportPoint(const sVec3* p_pos, sVec3* p_a, sVec3* p_b); // the terrain surface under a point (terrainquery.cpp; terrain.h cUnk0x4c4200 is a view)
+	int RayOccluded(float* p_a, float* p_end, float* p_t, float* p_out1, float* p_out2);
 };
 
 struct sUnk0x5069e0Obj {
@@ -134,14 +134,14 @@ extern scTriangle* pTrianglesArray;
 
 // SIZE 0x10
 struct scMesh {
-	void FUN_004fb040();
+	void Reset();
 	void FUN_004fb050();
 	void FUN_004fb080(int p_numVerts, int p_numTris);
 	int FUN_004fb180(float* p_sphere, sTriCell* p_cell, int p_arg);
 	int FUN_004fb240(void* p_a, sTriCell* p_cell, int p_arg);
 	int FUN_004fb2c0(float* p_sphere, int p_arg);
 	int FUN_004fb380(void* p_a, int p_arg);
-	int FUN_004fb3e0(void* p_a, void* p_b, void* p_c, sTriCell* p_cell);
+	int RayIntersect(void* p_a, void* p_b, void* p_c, sTriCell* p_cell);
 	int FUN_004fb460(void* p_a, void* p_b, void* p_c);
 	void FUN_004faa50(sHullVertex* p_old);
 	int FUN_004faa90(int p_base);
@@ -158,7 +158,7 @@ struct scTerrain {
 	void FUN_004fae20();
 	int FUN_004fae40(void* p_a);
 	int FUN_004fae70(float* p_sphere, int p_b);
-	int FUN_004faea0(sUnk0x5069e0Obj* p_a, int p_b);
+	int Intersect(sUnk0x5069e0Obj* p_a, int p_b);
 	void FUN_004faef0(sUnk0x4faef0Owner* p_owner);
 	int FUN_004faf20(int p_a);
 	int FUN_004faf40(int p_a);
@@ -184,7 +184,7 @@ struct scAABBtree {
 	int FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz); // three long axes
 	unsigned int FUN_0050ab60(float* p_pos, float p_x0, float p_x1, float p_y0, float p_y1, float p_z0, float p_z1);
 	void FUN_0050abf0(float p_lo, float p_hi, sNodeEntry* p_entry, sNodeQueue* p_queue); // one long axis: expand an entry
-	int FUN_0050ad20(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp
+	int RayIntersect(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp
 	void FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c); // hullquery.cpp (stub)
 
 	unsigned short* m_unk0x00; // 0x00
@@ -212,7 +212,7 @@ struct scAABBtree {
 // The model (cCollisionShell = cUnk0x4fa8f0), its geometry (scShape, called cUnk0x4fa930 here
 // before) and node list (scChilds) are declared in collisionbody.h.
 
-// Bits of cCollisionObject::m_unk0x88 as scChilds::FUN_004fa7f0 writes them.
+// Bits of cCollisionObject::m_unk0x88 as scChilds::AddCollisionObjects writes them.
 struct sUnk0x88Bits {
 	unsigned int m_index : 31;
 	unsigned int m_fixed : 1;

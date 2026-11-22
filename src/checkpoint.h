@@ -15,7 +15,7 @@ class cCheckPointSupervisor;
 
 // Lap timers (cLapTimer, cLapTimerManager = "Lap Timer Manager"): laptimes.h.
 
-// Debug line drawing (sColour, FUN_004e8b40 set colour, FUN_004e89e0 draw an arrow): visualise.h.
+// Debug line drawing (sColour, vizSetColour set colour, vizAddCylinder draw an arrow): visualise.h.
 
 // sVec3 with the constructor sRacerProgress's initialiser list needs (maths.h's sVec3 has none).
 
@@ -126,7 +126,7 @@ public:
 	void FUN_004bc700();
 	void FUN_004bc760();
 	float FUN_004bc7a0(int p_from, int p_to, float p_dist, int p_crossed);
-	void FUN_004bc860();
+	void VisualiseCPLinks();
 
 	cLapTimerManager* m_lapTimer;    // 0x58
 	int m_reset;                     // 0x5c

@@ -28,14 +28,14 @@ public:
 	virtual int VTable0x10(int* p_out, sInputDeviceRecord* p_a);               // 0x42c6d0 slot 4
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);           // 0x42c880 slot 5
 
-	void FUN_0042c510(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
+	void Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void FUN_0042c670(sHudIconEntry* p_entry);
 	void FUN_0042c6b0(int p_index);
 	void FUN_0042c810(int p_index);
 	int FUN_0042ca10(sHudIconEntry* p_out);
-	void FUN_0042ca50();
-	void FUN_0042cc40();
-	void FUN_0042cca0(sHudVec2* p_pos, sHudVec2* p_size);
+	void SetUpLights();
+	void RemoveLights();
+	void SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size);
 
 	int m_unk0x48;                    // 0x48
 	sHudIconEntry m_entries[10];      // 0x4c

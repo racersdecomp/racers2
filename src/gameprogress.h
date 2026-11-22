@@ -8,7 +8,7 @@
 
 // Saved game progress (0x4108b0 - 0x4120c0): the object behind the pointer at 0x554484 holds the
 // per-player records, the unlock bit sets and the career state, with a backup copy of the whole
-// 0x1e34 byte block that is restored by FUN_00411690. All names here are guesses from behaviour.
+// 0x1e34 byte block that is restored by StartLoadedAdventure. All names here are guesses from behaviour.
 
 // Bit sets of the career (0x1df4). SIZE 0x08
 struct cGoldenBrickAwards {
@@ -16,11 +16,11 @@ struct cGoldenBrickAwards {
 	void FUN_00410c30();               // clear
 	void FUN_00410c40();               // set every bit of set A
 	void FUN_00410c80();               // set every bit of set B
-	int FUN_00410cb0();                // count of bits in set B plus set A
+	int GetNumGoldenBricksHidden();                // count of bits in set B plus set A
 	int FUN_00410cd0();                // count of bits set in set A (5 x 4 bits)
 	int FUN_00410d10();                // count of bits set in set B (5 x 3 bits)
 	void FUN_00410d40(int p_a, int p_b); // set bit (p_a * 4 + p_b - 1) of set A
-	int FUN_00410d70(int p_a, int p_b);  // test it
+	int HasGoldenBrickRace(int p_a, int p_b);  // test it
 	void FUN_00410d90(int p_a, int p_b); // set bit (p_a * 3 + p_b) of set B
 	int FUN_00410dc0(int p_a, int p_b);  // test it
 
@@ -29,9 +29,9 @@ struct cGoldenBrickAwards {
 
 // Three 5-bit fields (a count 0-10 in the low four bits, a flag in bit 4) at 0x1dfc. SIZE 0x04
 struct cCarUpgradeAwards {
-	cCarUpgradeAwards() { FUN_0040b340(); }
+	cCarUpgradeAwards() { LockAll(); }
 	// 0x40b340: the folded clear of cCarLockData (gamemanager.cpp).
-	void FUN_0040b340() { ((cCarLockData*) this)->FUN_0040b340(); }
+	void LockAll() { ((cCarLockData*) this)->LockAll(); }
 	int FUN_00410de0(int p_id);   // maps 1, 2, 3 to field 0, 2, 1; anything else gives -1
 	void FUN_00410e10();          // set every flag and bump every count ten times
 	void FUN_00410e40(int p_i);   // set flag i
@@ -41,7 +41,7 @@ struct cCarUpgradeAwards {
 	int FUN_00410ee0();           // number of flags set
 	void FUN_00410f10(int p_i);   // count i = min(count + 1, 10)
 	int FUN_00410f50(int p_i);    // count i
-	float FUN_00410f70(int p_i);  // count * 0.08 plus 0.2 when the flag is set
+	float GetUpgradeValue(int p_i);  // count * 0.08 plus 0.2 when the flag is set
 
 	int m_bits; // 0x00
 };
@@ -106,7 +106,7 @@ struct sSaveDataT {
 	R m_records[10];          // 0x0058
 	int m_unk0x1de0;          // 0x1de0
 	int m_unk0x1de4;          // 0x1de4
-	int m_unk0x1de8;          // 0x1de8 state of FUN_004117f0
+	int m_unk0x1de8;          // 0x1de8 state of NotifySecondariesHaveFinished
 	int m_unk0x1dec;          // 0x1dec
 	int m_unk0x1df0;          // 0x1df0
 	cGoldenBrickAwards m_unlocks;       // 0x1df4
@@ -147,39 +147,39 @@ typedef sUnk0x554474Sub0x70 sProgressUnk70;
 class cStoryManager : public sSaveData {
 public:
 	cStoryManager();                                  // 0x410fc0
-	void FUN_00410a30();                          // reset to a new game
+	void SetDefaultValues();                          // reset to a new game
 	void FUN_00410b60(const sSaveName* p_name, int p_i);
 	void FUN_00410b80(const sSaveVec4* p_colour, int p_value, int p_i);
 	void FUN_00410bc0(const sSaveRecord* p_record, int p_a, int p_b);
 	sSaveRecord* FUN_00410bf0(int p_a, int p_b);
 	sSaveVec4* FUN_00410c10(int p_i, int* p_value);
 	void FUN_004110e0();
-	void FUN_00411110();
+	void SetStoryRaceDifficulty();
 	int FUN_004111b0(cSaveTracked* p_obj);
 	void FUN_00411230(cSaveTracked* p_obj);
 	void FUN_00411260(cSaveTracked* p_obj);
 	int FUN_004112b0(cSaveTracked* p_obj);
-	void FUN_004113e0(cSaveTracked* p_obj);
-	int FUN_004114a0();
+	void BonusVortexActivated(cSaveTracked* p_obj);
+	int NotifyBonusGameWon();
 	void FUN_004114f0(int p_i);
-	void FUN_00411520();
+	void SetNewUnlockedTracks();
 	void FUN_00411670();
-	void FUN_00411690();                          // restore the backup
+	void StartLoadedAdventure();                          // restore the backup
 	int FUN_00411700(const sSaveData* p_data);    // load a block
 	void FUN_00411740();                          // back up
-	int FUN_00411760();
+	int ShouldFireworksBeOn();
 	int FUN_004117a0();
-	void FUN_004117f0();
+	void NotifySecondariesHaveFinished();
 	int FUN_004119b0(int p_i);
 	int FUN_00411a30(int p_i);
-	void FUN_00411b10(sProgressUnk70* p_obj);
-	int FUN_00411c80(int p_i);
+	void InformRaceResult(sProgressUnk70* p_obj);
+	int HasBossBeenDefeated(int p_i);
 	int FUN_00411cb0(int p_i);
 	void FUN_00411d40(int* p_a, int* p_b);
-	void FUN_00411db0(int p_i);
-	void FUN_00411e50();
+	void TeleportToWorld(int p_i);
+	void AtJumpPointNotTeleporting();
 	void FUN_00411e90(int p_i);
-	int FUN_00411eb0(int p_i);
+	int ActivateCheat(int p_i);
 
 	sSaveDataT<sSaveBackupRecord> m_backup; // 0x1e34
 	cSaveTracked* m_tracked[3];       // 0x3c68

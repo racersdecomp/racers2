@@ -25,10 +25,10 @@ static const float c_pi = 3.1415927f;
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbrickdisplay.h"
 
-inline void cHudView::FUN_0046a2e0() { ((cCarDisplay*) this)->FUN_0046a2e0(); }
-inline void cHudView::FUN_0046a4a0() { ((cCarDisplay*) this)->FUN_0046a4a0(); }
-inline void cHudView::FUN_0046a880() { ((cCarDisplay*) this)->FUN_0046a880(); }
-inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarDisplay*) this)->FUN_0046a8e0((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a); }
+inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
+inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
+inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
+inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a); }
 
 // 0x4604c0 / 0x4604d0: compiler-generated dynamic initialiser (pi + pi, from maths.h).
 
@@ -215,7 +215,7 @@ struct sIconSpriteDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x460690
-void cStaticOverlayManager::FUN_00460690(const sIconDesc* p_descs, int p_count)
+void cStaticOverlayManager::Build(const sIconDesc* p_descs, int p_count)
 {
 	int i;
 
@@ -230,7 +230,7 @@ void cStaticOverlayManager::FUN_00460690(const sIconDesc* p_descs, int p_count)
 		desc.m_color = *(unsigned int*) &color;
 		desc.m_uv0 = uv0;
 		desc.m_uv1 = uv1;
-		desc.m_texture.m_unk0x00 = g_renderer->FUN_004c0b70(p_descs->m_texture, 0, -1, 1, 1);
+		desc.m_texture.m_unk0x00 = g_renderer->LoadTexture(p_descs->m_texture, 0, -1, 1, 1);
 		sVec2 pos(p_descs->m_unk0x04, p_descs->m_unk0x08);
 		sVec2 size(p_descs->m_unk0x0c, p_descs->m_unk0x10);
 		sVec2 tile(p_descs->m_unk0x14, p_descs->m_unk0x18);
@@ -241,44 +241,44 @@ void cStaticOverlayManager::FUN_00460690(const sIconDesc* p_descs, int p_count)
 		desc.m_tile = tile;
 		desc.m_mode = p_descs->m_unk0x3c;
 
-		m_sprites[m_count] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-		m_sprites[m_count]->FUN_004b3070(p_descs->m_unk0x40);
+		m_sprites[m_count] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		m_sprites[m_count]->SetLayer(p_descs->m_unk0x40);
 		m_names[m_count] = p_descs->m_name;
-		m_sprites[m_count]->FUN_004b2e20(0);
+		m_sprites[m_count]->SetVisibility(0);
 		m_count++;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4608a0
-void cStaticOverlayManager::FUN_004608a0()
+void cStaticOverlayManager::Show()
 {
 	int i;
 
 	for (i = 0; i < m_count; i++) {
-		m_sprites[i]->FUN_004b2e20(1);
+		m_sprites[i]->SetVisibility(1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4608d0
-void cStaticOverlayManager::FUN_004608d0()
+void cStaticOverlayManager::Hide()
 {
 	int i;
 
 	for (i = 0; i < m_count; i++) {
-		m_sprites[i]->FUN_004b2e20(0);
+		m_sprites[i]->SetVisibility(0);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x460900
-void cStaticOverlayManager::FUN_00460900()
+void cStaticOverlayManager::Destroy()
 {
 	int i;
 
 	for (i = 0; i < m_count; i++) {
 		m_names[i] = 0;
-		m_sprites[i]->FUN_004b2e20(0);
-		g_renderer->FUN_004c0ee0(m_sprites[i]->m_desc.m_mat.m_texture, 1);
-		m_sprites[i]->FUN_004b2e00();
+		m_sprites[i]->SetVisibility(0);
+		g_renderer->UnloadTexture(m_sprites[i]->m_desc.m_mat.m_texture, 1);
+		m_sprites[i]->Free();
 		m_sprites[i] = 0;
 	}
 
@@ -326,12 +326,12 @@ cScrollingMenu::~cScrollingMenu()
 }
 
 // FUNCTION: LEGORACERS2 0x460a60
-void cScrollingMenu::FUN_00460a60()
+void cScrollingMenu::BeginBuild()
 {
 	int i;
 
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	m_items = (sMenuItem*) mm->Alloc(m_capacity * sizeof(sMenuItem), "Memory for cScrollingMenu");
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	m_items = (sMenuItem*) mm->GetMemory(m_capacity * sizeof(sMenuItem), "Memory for cScrollingMenu");
 	m_numItems = 0;
 	m_hasObjects = 0;
 	m_hasUnk0x1e60 = 0;
@@ -370,7 +370,7 @@ void cScrollingMenu::FUN_00460b10(sRowDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x460b60
-void cScrollingMenu::FUN_00460b60(sItemDesc* p_desc, int p_mask)
+void cScrollingMenu::AddItem(sItemDesc* p_desc, int p_mask)
 {
 	int link = p_desc->m_link;
 	int row = p_desc->m_row;
@@ -379,7 +379,7 @@ void cScrollingMenu::FUN_00460b60(sItemDesc* p_desc, int p_mask)
 	FUN_004621e0(row, item, p_mask);
 
 	if (p_desc->m_texture != 0) {
-		item->m_unk0x28 = g_renderer->FUN_004c0b70(p_desc->m_texture, 0, -1, 1, 1);
+		item->m_unk0x28 = g_renderer->LoadTexture(p_desc->m_texture, 0, -1, 1, 1);
 	}
 	else {
 		item->m_unk0x28 = -1;
@@ -387,7 +387,7 @@ void cScrollingMenu::FUN_00460b60(sItemDesc* p_desc, int p_mask)
 
 	if (p_desc->m_model != 0) {
 		item->m_model = cModel::FUN_004a7d40(p_desc->m_model, 0, 0, 1);
-		FUN_00463390(item->m_model, item);
+		FindModelParams(item->m_model, item);
 
 		float scale = 1.0f;
 
@@ -441,7 +441,7 @@ void cScrollingMenu::FUN_00460b60(sItemDesc* p_desc, int p_mask)
 }
 
 // FUNCTION: LEGORACERS2 0x460cd0
-void cScrollingMenu::FUN_00460cd0()
+void cScrollingMenu::EndBuild()
 {
 	int i;
 	int j;
@@ -452,12 +452,12 @@ void cScrollingMenu::FUN_00460cd0()
 		}
 	}
 
-	m_unk0x2300 = g_renderer->FUN_004c0b70(g_unk0x543e48, 0, -1, 1, 1);
-	FUN_00462350();
-	FUN_004624c0();
+	m_unk0x2300 = g_renderer->LoadTexture(g_unk0x543e48, 0, -1, 1, 1);
+	InitIconOverlays();
+	InitIconObjects();
 	FUN_00462680();
-	FUN_004635c0();
-	m_icons.FUN_00460690(g_unk0x5447f8, g_unk0x5448c4);
+	InitArrows();
+	m_icons.Build(g_unk0x5447f8, g_unk0x5448c4);
 
 	cOverlay* background = m_icons.FUN_00460970("icon_background");
 	m_unk0x2304 = background->m_desc.m_mat.m_texture;
@@ -468,32 +468,32 @@ void cScrollingMenu::FUN_00460cd0()
 	pos.m_y = y;
 	pos.m_x = 0.0f;
 
-	m_labels[0]->m_text->FUN_004b3df0((unsigned int*) &color);
-	m_labels[1]->m_text->FUN_004b3df0((unsigned int*) &color);
-	m_labels[0]->m_text->FUN_004b3d40((const sVec2*) &pos, -1);
-	m_labels[1]->m_text->FUN_004b3d40((const sVec2*) &pos, -1);
-	m_labels[0]->m_text->FUN_004b3e10(6);
-	m_labels[1]->m_text->FUN_004b3e10(6);
-	m_labels[0]->m_text->FUN_004b3950(0);
-	m_labels[1]->m_text->FUN_004b3950(0);
+	m_labels[0]->m_text->SetColour((unsigned int*) &color);
+	m_labels[1]->m_text->SetColour((unsigned int*) &color);
+	m_labels[0]->m_text->SetPosition((const sVec2*) &pos, -1);
+	m_labels[1]->m_text->SetPosition((const sVec2*) &pos, -1);
+	m_labels[0]->m_text->SetLayer(6);
+	m_labels[1]->m_text->SetLayer(6);
+	m_labels[0]->m_text->SetVisibility(0);
+	m_labels[1]->m_text->SetVisibility(0);
 }
 
 // FUNCTION: LEGORACERS2 0x460e20
-void cScrollingMenu::FUN_00460e20(int p_texture, int p_keep)
+void cScrollingMenu::Show(int p_texture, int p_keep)
 {
 	int i;
 
 	cOverlay* background = m_icons.FUN_00460970("icon_background");
-	background->FUN_004b3030(p_texture);
-	m_icons.FUN_004608a0();
+	background->SetTexturePage(p_texture);
+	m_icons.Show();
 	m_unk0x2308 = 1;
 
 	if (p_keep == 0) {
-		m_labels[0]->m_text->FUN_004b3950(1);
-		m_labels[1]->m_text->FUN_004b3950(1);
+		m_labels[0]->m_text->SetVisibility(1);
+		m_labels[1]->m_text->SetVisibility(1);
 
 		for (i = 0; i < 2; i++) {
-			m_arrows[i]->FUN_004b2e20(1);
+			m_arrows[i]->SetVisibility(1);
 		}
 
 		m_unk0x2308 = 0;
@@ -504,31 +504,31 @@ void cScrollingMenu::FUN_00460e20(int p_texture, int p_keep)
 		int id = m_current->m_unk0x38;
 
 		if (id != -1) {
-			m_labels[0]->FUN_004639d0(id, 0, 0);
+			m_labels[0]->SetText(id, 0, 0);
 		}
 		else {
-			m_labels[0]->FUN_004639d0(m_table[0][ROW_UNK6C], 0, 0);
+			m_labels[0]->SetText(m_table[0][ROW_UNK6C], 0, 0);
 		}
 		m_flip = 0;
 		m_time = 0;
 		m_speed = 1.0f;
 		m_state = 0;
 		m_pending = 0;
-		FUN_00460fd0();
+		SetUpCamera();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x460f10
-void cScrollingMenu::FUN_00460f10()
+void cScrollingMenu::Hide()
 {
 	int i;
 
-	m_icons.FUN_004608d0();
-	m_labels[0]->m_text->FUN_004b3950(0);
-	m_labels[1]->m_text->FUN_004b3950(0);
+	m_icons.Hide();
+	m_labels[0]->m_text->SetVisibility(0);
+	m_labels[1]->m_text->SetVisibility(0);
 
 	for (i = 0; i < 0x20; i++) {
-		m_sprites[i]->FUN_004b2e20(0);
+		m_sprites[i]->SetVisibility(0);
 	}
 
 	for (i = 0; i < 0x32; i++) {
@@ -539,22 +539,22 @@ void cScrollingMenu::FUN_00460f10()
 
 	for (i = 0; i < 8; i++) {
 		if (m_unk0x1e60[i]) {
-			m_unk0x1e60[i]->FUN_0046a880();
+			m_unk0x1e60[i]->DestroyCar();
 		}
 	}
 
 	for (i = 0; i < 2; i++) {
-		m_arrows[i]->FUN_004b2e20(0);
+		m_arrows[i]->SetVisibility(0);
 	}
 
 	FUN_00461110();
 }
 
 // FUNCTION: LEGORACERS2 0x460fd0
-void cScrollingMenu::FUN_00460fd0()
+void cScrollingMenu::SetUpCamera()
 {
 	if (m_unk0x1ec4 == -1) {
-		m_unk0x1ec4 = g_unk0x554470->FUN_004290b0((cObject**) &m_camera);
+		m_unk0x1ec4 = g_unk0x554470->GetCamera3D((cObject**) &m_camera);
 	}
 
 	sDisplayOptions* options = gpDisplayChars;
@@ -565,11 +565,11 @@ void cScrollingMenu::FUN_00460fd0()
 	int y1 = FUN_inline_FloatToInt(g_unk0x570c88.m_y * height);
 	int x0 = FUN_inline_FloatToInt(g_unk0x570c88.m_x * width);
 
-	m_camera->FUN_004ba810(sViewport(x0, y1, x1, y0));
+	m_camera->SetDimensions(sViewport(x0, y1, x1, y0));
 
 	float fov = c_unk0x5326a0;
 	m_camera->m_fov = fov;
-	m_camera->FUN_004ba3b0();
+	m_camera->SetCameraActive();
 
 	sVec3 target = g_unk0x570cc8;
 	sVec3 position = g_unk0x570cc8;
@@ -577,14 +577,14 @@ void cScrollingMenu::FUN_00460fd0()
 	target.m_x = g_unk0x570cd8.m_x + g_unk0x570cc8.m_x;
 	target.m_y = g_unk0x570cd8.m_y + target.m_y;
 	target.m_z = g_unk0x570cd8.m_z + target.m_z;
-	m_camera->FUN_004bb120(&target, &position, &g_unk0x570c70);
+	m_camera->PointAtThereFromHere(&target, &position, &g_unk0x570c70);
 }
 
 // FUNCTION: LEGORACERS2 0x461110
 void cScrollingMenu::FUN_00461110()
 {
 	if (m_unk0x1ec4 != -1) {
-		g_unk0x554470->FUN_00429130((cObject**) &m_camera, m_unk0x1ec4);
+		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_unk0x1ec4);
 		m_camera = 0;
 		m_unk0x1ec4 = -1;
 	}
@@ -598,17 +598,17 @@ void cScrollingMenu::FUN_00461150()
 		m_state = 5;
 		m_time = c_unk0x5326c8;
 		m_invTime = 1.0f / c_unk0x5326c8;
-		m_labels[0]->m_text->FUN_004b3950(1);
-		m_labels[1]->m_text->FUN_004b3950(1);
+		m_labels[0]->m_text->SetVisibility(1);
+		m_labels[1]->m_text->SetVisibility(1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4611c0
-void cScrollingMenu::FUN_004611c0()
+void cScrollingMenu::HideText()
 {
 	m_flip = (m_flip == 0);
-	m_labels[m_flip]->FUN_004639d0(-1, 0, 0);
-	m_labels[m_flip]->m_text->FUN_004b3950(1);
+	m_labels[m_flip]->SetText(-1, 0, 0);
+	m_labels[m_flip]->m_text->SetVisibility(1);
 	m_state = 5;
 	m_time = c_unk0x5326c8;
 	m_invTime = 1.0f / c_unk0x5326c8;
@@ -620,34 +620,34 @@ void cScrollingMenu::FUN_00461230()
 	int i;
 
 	for (i = 0; i < 2; i++) {
-		m_arrows[i]->FUN_004b2e20(0);
+		m_arrows[i]->SetVisibility(0);
 	}
 
 	m_unk0x2308 = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x461260
-void cScrollingMenu::FUN_00461260(cFont* p_font)
+void cScrollingMenu::SetFont(cFont* p_font)
 {
-	m_labels[0]->FUN_004639a0(p_font, c_unk0x5326d0);
-	m_labels[1]->FUN_004639a0(p_font, c_unk0x5326d0);
+	m_labels[0]->SetFontAndSize(p_font, c_unk0x5326d0);
+	m_labels[1]->SetFontAndSize(p_font, c_unk0x5326d0);
 }
 
 // FUNCTION: LEGORACERS2 0x4612a0
-void cScrollingMenu::FUN_004612a0()
+void cScrollingMenu::Destroy()
 {
 	int i;
 
 	cOverlay* background = m_icons.FUN_00460970("icon_background");
-	background->FUN_004b3030(m_unk0x2304);
-	m_icons.FUN_00460900();
-	FUN_004637a0();
+	background->SetTexturePage(m_unk0x2304);
+	m_icons.Destroy();
+	ShutDownArrows();
 
 	cMenuEffect** effect = &m_unk0x1e60[7];
 
 	for (i = 8; i != 0; i--, effect--) {
 		if (*effect) {
-			(*effect)->FUN_0046a4a0();
+			(*effect)->ShutDown();
 			delete *effect;
 			*effect = 0;
 		}
@@ -665,10 +665,10 @@ void cScrollingMenu::FUN_004612a0()
 	}
 
 	for (i = 0; i < 0x20; i++) {
-		m_sprites[i]->FUN_004b2e00();
+		m_sprites[i]->Free();
 	}
 
-	g_renderer->FUN_004c0ee0(m_unk0x2300, 1);
+	g_renderer->UnloadTexture(m_unk0x2300, 1);
 
 	int last = m_numItems;
 	sMenuItem* items = m_items;
@@ -681,13 +681,13 @@ void cScrollingMenu::FUN_004612a0()
 
 		do {
 			if (field[1]) {
-				if (ModelTracker.FUN_004a7a70((cModel*) field[1])) {
+				if (ModelTracker.DeleteModel((cModel*) field[1])) {
 					field[1] = 0;
 				}
 			}
 
 			if (*field > -1) {
-				g_renderer->FUN_004c0ee0(*field, 1);
+				g_renderer->UnloadTexture(*field, 1);
 			}
 
 			field -= 0x1d;
@@ -706,12 +706,12 @@ void cScrollingMenu::FUN_004612a0()
 		}
 	}
 
-	cMemorySystem* mm = cMemorySystem::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_items);
 }
 
 // FUNCTION: LEGORACERS2 0x461410
-int cScrollingMenu::FUN_00461410()
+int cScrollingMenu::MoveLeft()
 {
 	if (m_state != 0) {
 		if (m_pending == 0) {
@@ -743,16 +743,16 @@ int cScrollingMenu::FUN_00461410()
 
 				if (item->m_unk0x38 != -1) {
 					m_flip = (m_flip == 0);
-					m_labels[m_flip]->FUN_004639d0(item->m_unk0x38, 0, 0);
-					m_labels[m_flip]->m_text->FUN_004b3950(1);
+					m_labels[m_flip]->SetText(item->m_unk0x38, 0, 0);
+					m_labels[m_flip]->m_text->SetVisibility(1);
 				}
 				else if (start->m_unk0x38 != -1) {
 					m_flip = (m_flip == 0);
-					m_labels[m_flip]->FUN_004639d0(m_table[m_row][ROW_UNK6C], 0, 0);
-					m_labels[m_flip]->m_text->FUN_004b3950(1);
+					m_labels[m_flip]->SetText(m_table[m_row][ROW_UNK6C], 0, 0);
+					m_labels[m_flip]->m_text->SetVisibility(1);
 				}
 
-				m_arrows[0]->FUN_004b3030(m_arrowTex1);
+				m_arrows[0]->SetTexturePage(m_arrowTex1);
 				m_state = 1;
 				m_time = c_unk0x5326c0;
 				m_invTime = 1.0f / c_unk0x5326c0;
@@ -775,7 +775,7 @@ int cScrollingMenu::FUN_00461410()
 }
 
 // FUNCTION: LEGORACERS2 0x4615a0
-int cScrollingMenu::FUN_004615a0()
+int cScrollingMenu::MoveRight()
 {
 	if (m_state != 0) {
 		if (m_pending == 0) {
@@ -807,16 +807,16 @@ int cScrollingMenu::FUN_004615a0()
 
 				if (item->m_unk0x38 != -1) {
 					m_flip = (m_flip == 0);
-					m_labels[m_flip]->FUN_004639d0(item->m_unk0x38, 0, 0);
-					m_labels[m_flip]->m_text->FUN_004b3950(1);
+					m_labels[m_flip]->SetText(item->m_unk0x38, 0, 0);
+					m_labels[m_flip]->m_text->SetVisibility(1);
 				}
 				else if (start->m_unk0x38 != -1) {
 					m_flip = (m_flip == 0);
-					m_labels[m_flip]->FUN_004639d0(m_table[m_row][ROW_UNK6C], 0, 0);
-					m_labels[m_flip]->m_text->FUN_004b3950(1);
+					m_labels[m_flip]->SetText(m_table[m_row][ROW_UNK6C], 0, 0);
+					m_labels[m_flip]->m_text->SetVisibility(1);
 				}
 
-				m_arrows[1]->FUN_004b3030(m_arrowTex1);
+				m_arrows[1]->SetTexturePage(m_arrowTex1);
 				m_state = 2;
 				m_time = c_unk0x5326c0;
 				m_invTime = 1.0f / c_unk0x5326c0;
@@ -839,7 +839,7 @@ int cScrollingMenu::FUN_004615a0()
 }
 
 // FUNCTION: LEGORACERS2 0x461740
-void cScrollingMenu::FUN_00461740()
+void cScrollingMenu::MoveUp()
 {
 	if (m_state != 0) {
 		if (m_pending == 0) {
@@ -870,16 +870,16 @@ void cScrollingMenu::FUN_00461740()
 		}
 
 		m_current = (sMenuItem*) ((int*) this)[ROW_CUR + m_table[m_row][ROW_DIR] + m_row * 0x1d];
-		FUN_00461aa0();
+		MakeSureCurrentItemIsEnabled();
 		m_flip = (m_flip == 0);
 
 		if (m_current->m_unk0x38 != -1) {
-			m_labels[m_flip]->FUN_004639d0(m_current->m_unk0x38, 0, 0);
+			m_labels[m_flip]->SetText(m_current->m_unk0x38, 0, 0);
 		}
 		else {
-			m_labels[m_flip]->FUN_004639d0(m_table[m_row][ROW_UNK6C], 0, 0);
+			m_labels[m_flip]->SetText(m_table[m_row][ROW_UNK6C], 0, 0);
 		}
-		m_labels[m_flip]->m_text->FUN_004b3950(1);
+		m_labels[m_flip]->m_text->SetVisibility(1);
 		m_state = 3;
 		m_time = c_unk0x5326c4;
 		m_invTime = 1.0f / c_unk0x5326c4;
@@ -903,7 +903,7 @@ static inline int FUN_inline_TargetRow(const sMenuItem* p_current, int p_row)
 }
 
 // FUNCTION: LEGORACERS2 0x4618d0
-void cScrollingMenu::FUN_004618d0(int p_row)
+void cScrollingMenu::MoveDown(int p_row)
 {
 	if (m_state != 0) {
 		if (m_pending == 0) {
@@ -936,15 +936,15 @@ void cScrollingMenu::FUN_004618d0(int p_row)
 			m_current = (sMenuItem*) ((int*) this)[ROW_CUR + m_table[target][ROW_DIR] + target * 0x1d];
 		} while (((int*) this)[ROW_ACTIVE + m_table[target][ROW_DIR] + target * 0x1d] <= 1);
 
-		FUN_00461aa0();
+		MakeSureCurrentItemIsEnabled();
 		m_flip = (m_flip == 0);
 		if (m_current->m_unk0x38 != -1) {
-			m_labels[m_flip]->FUN_004639d0(m_current->m_unk0x38, 0, 0);
+			m_labels[m_flip]->SetText(m_current->m_unk0x38, 0, 0);
 		}
 		else {
-			m_labels[m_flip]->FUN_004639d0(m_table[m_row][ROW_UNK6C], 0, 0);
+			m_labels[m_flip]->SetText(m_table[m_row][ROW_UNK6C], 0, 0);
 		}
-		m_labels[m_flip]->m_text->FUN_004b3950(1);
+		m_labels[m_flip]->m_text->SetVisibility(1);
 		m_state = 4;
 		m_time = c_unk0x5326c4;
 		m_invTime = 1.0f / c_unk0x5326c4;
@@ -953,7 +953,7 @@ void cScrollingMenu::FUN_004618d0(int p_row)
 }
 
 // FUNCTION: LEGORACERS2 0x461aa0
-void cScrollingMenu::FUN_00461aa0()
+void cScrollingMenu::MakeSureCurrentItemIsEnabled()
 {
 	sMenuItem* start = m_current;
 	int dir = m_table[m_row][ROW_DIR];
@@ -985,7 +985,7 @@ void cScrollingMenu::FUN_00461aa0()
 }
 
 // FUNCTION: LEGORACERS2 0x461b10
-int cScrollingMenu::FUN_00461b10(sMenuSelection* p_out)
+int cScrollingMenu::GetCurrentSelection(sMenuSelection* p_out)
 {
 	if (!m_current) {
 		return 0;
@@ -1002,7 +1002,7 @@ int cScrollingMenu::FUN_00461b10(sMenuSelection* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x461b80
-void cScrollingMenu::FUN_00461b80(int p_row, int p_id, int p_dir)
+void cScrollingMenu::SetDefaultSelection(int p_row, int p_id, int p_dir)
 {
 	int index = p_row * 0x1d + p_dir;
 	sMenuItem* item;
@@ -1061,18 +1061,18 @@ void cScrollingMenu::FUN_00461c20(int p_row, int p_id, unsigned int p_set, int p
 }
 
 // FUNCTION: LEGORACERS2 0x461cc0
-int cScrollingMenu::FUN_00461cc0(cMouseControl* p_in)
+int cScrollingMenu::CheckMouseActivation(cMouseControl* p_in)
 {
 	int i = 0;
 	if ((p_in == 0) || (p_in->m_enabled == 0)) {
 		return 0;
 	}
-	p_in->FUN_00424160(0);
+	p_in->SetCursorActive(0);
 	unsigned int pressed = p_in->m_pressed & 1;
 	int result = 0;
 	cOverlay** arrow = m_arrows;
 	do {
-		if ((p_in->FUN_00424220(*arrow) != 0) && (p_in->FUN_00424160(1), pressed != 0)) {
+		if ((p_in->IsCursorWithinOverlayBounds(*arrow) != 0) && (p_in->SetCursorActive(1), pressed != 0)) {
 			result = (i != 0) + 1;
 		}
 		i++;
@@ -1084,8 +1084,8 @@ int cScrollingMenu::FUN_00461cc0(cMouseControl* p_in)
 	float y0 = c_unk0x5326bc - half;
 	float y1 = c_unk0x5326a8 + y0;
 	sMenuPairRaw pos;
-	p_in->FUN_00424130((sVec2*) &pos);
-	if ((((pos.m_x >= x0) && (pos.m_x <= x1)) && (pos.m_y >= y0)) && ((pos.m_y <= y1 && (p_in->FUN_00424160(1), pressed != 0)))) {
+	p_in->GetCursorPosition((sVec2*) &pos);
+	if ((((pos.m_x >= x0) && (pos.m_x <= x1)) && (pos.m_y >= y0)) && ((pos.m_y <= y1 && (p_in->SetCursorActive(1), pressed != 0)))) {
 		result = 3;
 	}
 	return result;
@@ -1108,16 +1108,16 @@ int cScrollingMenu::FUN_00461de0(float p_dt)
 		m_time = m_time - p_dt;
 		switch (m_state) {
 		case 1:
-			FUN_00463060();
+			DoMoveLeft();
 			break;
 		case 2:
-			FUN_004630c0();
+			DoMoveRight();
 			break;
 		case 3:
-			FUN_00463120();
+			DoMoveUp();
 			break;
 		case 4:
-			FUN_00463200();
+			DoMoveDown();
 			break;
 		case 5:
 			FUN_004632f0();
@@ -1128,28 +1128,28 @@ int cScrollingMenu::FUN_00461de0(float p_dt)
 		return 0;
 	}
 	if (m_unk0x2308 == 0) {
-		FUN_004626e0(m_row, m_current, 0.0f, 0.0f);
+		SetTierIconPositions(m_row, m_current, 0.0f, 0.0f);
 	}
 	FUN_inline_HideUnused();
-	m_labels[m_flip == 0]->m_text->FUN_004b3950(0);
+	m_labels[m_flip == 0]->m_text->SetVisibility(0);
 	m_state = 0;
 	cOverlay** arrow = m_arrows;
 	for (i = 2; i != 0; i--) {
-		(*arrow)->FUN_004b3030(m_arrowTex0);
+		(*arrow)->SetTexturePage(m_arrowTex0);
 		arrow++;
 	}
 	switch (m_pending) {
 	case 1:
-		FUN_00461410();
+		MoveLeft();
 		break;
 	case 2:
-		FUN_004615a0();
+		MoveRight();
 		break;
 	case 3:
-		FUN_00461740();
+		MoveUp();
 		break;
 	case 4:
-		FUN_004618d0(-1);
+		MoveDown(-1);
 	}
 	m_pending = 0;
 	return 1;
@@ -1238,7 +1238,7 @@ sMenuItem* cScrollingMenu::FUN_00462310(int p_row, int p_id, int p_dir)
 }
 
 // FUNCTION: LEGORACERS2 0x462350
-void cScrollingMenu::FUN_00462350()
+void cScrollingMenu::InitIconOverlays()
 {
 	sScrollSpriteDesc desc;
 	int i;
@@ -1261,10 +1261,10 @@ void cScrollingMenu::FUN_00462350()
 	cOverlay** sprite = m_sprites;
 
 	for (i = 0x20; i != 0; i--) {
-		cOverlay* s = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-		s->FUN_004b3070(2);
-		s->FUN_004b2e20(0);
-		s->FUN_004b3030(-1);
+		cOverlay* s = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		s->SetLayer(2);
+		s->SetVisibility(0);
+		s->SetTexturePage(-1);
 		*sprite = s;
 		sprite++;
 	}
@@ -1327,7 +1327,7 @@ struct sMenuDDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x4624c0
-void cScrollingMenu::FUN_004624c0()
+void cScrollingMenu::InitIconObjects()
 {
 	if (m_hasObjects) {
 		sMenuDPlacement placement(sMenuDVec3(0.0f, 0.0f, 0.0f), sMenuDQuat(sMenuDVec3(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f);
@@ -1356,14 +1356,14 @@ void cScrollingMenu::FUN_00462680()
 
 		for (i = 8; i != 0; i--) {
 			*effect = new cMenuEffect;
-			(*effect)->FUN_0046a2e0();
+			(*effect)->Initialise();
 			effect++;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4626e0
-void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float p_y)
+void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_x, float p_y)
 {
 	float y = c_unk0x5326bc + p_y;
 	float x = p_x + 0.5f;
@@ -1386,13 +1386,13 @@ void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float
 				spos.m_x = x;
 				m_numSprites++;
 				spos.m_y = y;
-				sprite->FUN_004b2e40((const sVec2*) &spos);
-				sprite->FUN_004b3030(p_item->m_unk0x28);
+				sprite->SetPosition((const sVec2*) &spos);
+				sprite->SetTexturePage(p_item->m_unk0x28);
 				sMenuPairRaw ssize;
 				ssize.m_y = c_unk0x5326b8 * size;
 				ssize.m_x = size;
-				sprite->FUN_004b2f30((const sVec2*) &ssize);
-				sprite->FUN_004b2e20(1);
+				sprite->SetSize((const sVec2*) &ssize);
+				sprite->SetVisibility(1);
 			}
 			else if (p_item->m_unk0x34 == 1) {
 				cObject* obj = m_objects[m_numObjects];
@@ -1524,7 +1524,7 @@ void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float
 				pos.m_z = pos.m_z + p_item->m_offset[2];
 				sQuat quat;
 				FUN_004637f0((float*) &quat, p_item->m_unk0x50);
-				effect->FUN_0046a8e0((sHudModel*) p_item->m_unk0x30, (sHudVec3*) &pos, &quat, 0);
+				effect->SetNewCar((sHudModel*) p_item->m_unk0x30, (sHudVec3*) &pos, &quat, 0);
 			}
 
 			if (p_item->m_values[dir] >= 0) {
@@ -1532,17 +1532,17 @@ void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float
 					sOverlayTextDesc desc;
 					desc.m_font = (cFont*) g_unk0x5544c4->m_font;
 					desc.m_layer = 3;
-					m_texts[m_numTexts] = g_overlayManager.FUN_004b3470(&desc, -1);
+					m_texts[m_numTexts] = g_overlayManager.GetTextString(&desc, -1);
 				}
 				cTextString* text = m_texts[m_numTexts];
 				m_numTexts++;
 				sName24 name;
 				sprintf((char*) &name, "%d", p_item->m_values[dir]);
-				text->FUN_004b3e50(0.7f);
+				text->SetScale(0.7f);
 				sMenuPairRaw tpos;
 				tpos.m_x = x;
 				tpos.m_y = y - 0.04f;
-				text->FUN_004b3d40((const sVec2*) &tpos, -1);
+				text->SetPosition((const sVec2*) &tpos, -1);
 				text->FUN_004b3b70((const char*) &name, 9, 0);
 			}
 		}
@@ -1604,25 +1604,25 @@ void cScrollingMenu::FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float
 }
 
 // FUNCTION: LEGORACERS2 0x463060
-void cScrollingMenu::FUN_00463060()
+void cScrollingMenu::DoMoveLeft()
 {
 	float t = m_invTime * m_time;
 
-	FUN_004626e0(m_row, m_current, -((c_unk0x5326a4 + c_unk0x5326b0) * m_speed * t), 0.0f);
-	FUN_00463310(t);
+	SetTierIconPositions(m_row, m_current, -((c_unk0x5326a4 + c_unk0x5326b0) * m_speed * t), 0.0f);
+	DoTextCrossFade(t);
 }
 
 // FUNCTION: LEGORACERS2 0x4630c0
-void cScrollingMenu::FUN_004630c0()
+void cScrollingMenu::DoMoveRight()
 {
 	float t = m_invTime * m_time;
 
-	FUN_004626e0(m_row, m_current, (c_unk0x5326a4 + c_unk0x5326b0) * m_speed * t, 0.0f);
-	FUN_00463310(t);
+	SetTierIconPositions(m_row, m_current, (c_unk0x5326a4 + c_unk0x5326b0) * m_speed * t, 0.0f);
+	DoTextCrossFade(t);
 }
 
 // FUNCTION: LEGORACERS2 0x463120
-void cScrollingMenu::FUN_00463120()
+void cScrollingMenu::DoMoveUp()
 {
 	float local;
 	float other;
@@ -1641,13 +1641,13 @@ void cScrollingMenu::FUN_00463120()
 		other = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 + local;
 	}
 
-	FUN_004626e0(m_row, m_current, 0.0f, -value);
-	FUN_004626e0(m_previousRow, m_previous, 0.0f, other);
-	FUN_00463310(local);
+	SetTierIconPositions(m_row, m_current, 0.0f, -value);
+	SetTierIconPositions(m_previousRow, m_previous, 0.0f, other);
+	DoTextCrossFade(local);
 }
 
 // FUNCTION: LEGORACERS2 0x463200
-void cScrollingMenu::FUN_00463200()
+void cScrollingMenu::DoMoveDown()
 {
 	float local;
 	float first;
@@ -1666,31 +1666,31 @@ void cScrollingMenu::FUN_00463200()
 		second = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 + local;
 	}
 
-	FUN_004626e0(m_row, m_current, 0.0f, first);
-	FUN_004626e0(m_previousRow, m_previous, 0.0f, -second);
-	FUN_00463310(local);
+	SetTierIconPositions(m_row, m_current, 0.0f, first);
+	SetTierIconPositions(m_previousRow, m_previous, 0.0f, -second);
+	DoTextCrossFade(local);
 }
 
 // FUNCTION: LEGORACERS2 0x4632f0
 void cScrollingMenu::FUN_004632f0()
 {
-	FUN_00463310(m_invTime * m_time);
+	DoTextCrossFade(m_invTime * m_time);
 }
 
 // FUNCTION: LEGORACERS2 0x463310
-void cScrollingMenu::FUN_00463310(float p_alpha)
+void cScrollingMenu::DoTextCrossFade(float p_alpha)
 {
 	if (m_labels[m_flip == 0]->m_text->m_flags & 2) {
 		sColor color(0xff, 0xff, 0xff, 0);
 		color.m_a = (unsigned char) (int) (p_alpha * 255.0f);
-		m_labels[m_flip == 0]->m_text->FUN_004b3df0((unsigned int*) &color);
+		m_labels[m_flip == 0]->m_text->SetColour((unsigned int*) &color);
 		color.m_a = 0xff - color.m_a;
-		m_labels[m_flip]->m_text->FUN_004b3df0((unsigned int*) &color);
+		m_labels[m_flip]->m_text->SetColour((unsigned int*) &color);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x463390
-void cScrollingMenu::FUN_00463390(cModel* p_model, sMenuItem* p_item)
+void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItem* p_item)
 {
 	float min[3];
 	float max[3];
@@ -1790,12 +1790,12 @@ struct sArrowSpriteDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x4635c0
-void cScrollingMenu::FUN_004635c0()
+void cScrollingMenu::InitArrows()
 {
 	int i;
 
-	m_arrowTex0 = g_renderer->FUN_004c0b70(g_unk0x543e4c, 0, -1, 1, 1);
-	m_arrowTex1 = g_renderer->FUN_004c0b70(g_unk0x543e50, 0, -1, 1, 1);
+	m_arrowTex0 = g_renderer->LoadTexture(g_unk0x543e4c, 0, -1, 1, 1);
+	m_arrowTex1 = g_renderer->LoadTexture(g_unk0x543e50, 0, -1, 1, 1);
 
 	sArrowSpriteDesc desc;
 
@@ -1817,9 +1817,9 @@ void cScrollingMenu::FUN_004635c0()
 		desc.m_uv0 = sVec2(x * 0.0078125f, 0.1328125f);
 		desc.m_uv1 = sVec2((x + 55.0f) * 0.0078125f, 0.8671875f);
 
-		m_arrows[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-		m_arrows[i]->FUN_004b3070(0xe);
-		m_arrows[i]->FUN_004b2e20(0);
+		m_arrows[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		m_arrows[i]->SetLayer(0xe);
+		m_arrows[i]->SetVisibility(0);
 
 		sMenuPairRaw pos;
 		pos.m_x = ((c_unk0x5326a4 + c_unk0x5326a8) * 0.5f + c_unk0x5326b0) * 0.5f;
@@ -1832,22 +1832,22 @@ void cScrollingMenu::FUN_004635c0()
 		}
 
 		pos.m_y = c_unk0x5326bc + 0.002f;
-		m_arrows[i]->FUN_004b2e40((const sVec2*) &pos);
+		m_arrows[i]->SetPosition((const sVec2*) &pos);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4637a0
-void cScrollingMenu::FUN_004637a0()
+void cScrollingMenu::ShutDownArrows()
 {
 	int i;
 
 	for (i = 1; i >= 0; i--) {
-		m_arrows[i]->FUN_004b2e00();
+		m_arrows[i]->Free();
 		m_arrows[i] = 0;
 	}
 
-	g_renderer->FUN_004c0ee0(m_arrowTex1, 1);
-	g_renderer->FUN_004c0ee0(m_arrowTex0, 1);
+	g_renderer->UnloadTexture(m_arrowTex1, 1);
+	g_renderer->UnloadTexture(m_arrowTex0, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4637f0
@@ -1884,7 +1884,7 @@ void cScrollingTextString::FUN_00463880()
 	desc.m_unk0x30 = 0;
 	desc.m_clip1 = sMenuPair(1.0f, 1.0f);
 
-	m_text = g_overlayManager.FUN_004b3470((const sOverlayTextDesc*) &desc, -1);
+	m_text = g_overlayManager.GetTextString((const sOverlayTextDesc*) &desc, -1);
 	m_width = 0.0f;
 }
 
@@ -1892,7 +1892,7 @@ void cScrollingTextString::FUN_00463880()
 void cScrollingTextString::FUN_00463900()
 {
 	if (m_text) {
-		m_text->FUN_004b3920();
+		m_text->Free();
 		m_text = 0;
 	}
 }
@@ -1913,19 +1913,19 @@ void cScrollingTextString::FUN_00463920(const sVec2* p_pos)
 		pos.m_x = 0.0f;
 	}
 
-	m_text->FUN_004b3d40((const sVec2*) &pos, -1);
+	m_text->SetPosition((const sVec2*) &pos, -1);
 }
 
 // FUNCTION: LEGORACERS2 0x4639a0
-void cScrollingTextString::FUN_004639a0(cFont* p_font, float p_scale)
+void cScrollingTextString::SetFontAndSize(cFont* p_font, float p_scale)
 {
-	m_text->FUN_004b3e40(p_font);
-	m_text->FUN_004b3e50(p_scale);
+	m_text->SetFont(p_font);
+	m_text->SetScale(p_scale);
 	m_scale = p_scale;
 }
 
 // FUNCTION: LEGORACERS2 0x4639d0
-void cScrollingTextString::FUN_004639d0(int p_id, unsigned int p_flags, float p_speed)
+void cScrollingTextString::SetText(int p_id, unsigned int p_flags, float p_speed)
 {
 	if (p_id == -1) {
 		m_text->FUN_004b3b10(-1, 0, 0);
@@ -1933,25 +1933,25 @@ void cScrollingTextString::FUN_004639d0(int p_id, unsigned int p_flags, float p_
 	else {
 		cLocalisationStringsManager* localisation = g_unk0x679b70;
 
-		if (!localisation->FUN_004b78c0(p_id, (wchar_t**) &p_id)) {
+		if (!localisation->GetString(p_id, (wchar_t**) &p_id)) {
 			return;
 		}
 
-		FUN_00463a60((const wchar_t*) p_id, p_flags, p_speed);
+		RepeatString((const wchar_t*) p_id, p_flags, p_speed);
 	}
 
 	sUnkFloat2 pos = *(sUnkFloat2*) &m_text->m_desc.m_x;
 
 	pos.m_x = 0.0f;
-	m_text->FUN_004b3d40((const sVec2*) &pos, -1);
-	m_text->FUN_004b3e50(m_scale);
+	m_text->SetPosition((const sVec2*) &pos, -1);
+	m_text->SetScale(m_scale);
 }
 
 // FUNCTION: LEGORACERS2 0x463a60
-void cScrollingTextString::FUN_00463a60(const wchar_t* p_text, unsigned int p_flags, float p_speed)
+void cScrollingTextString::RepeatString(const wchar_t* p_text, unsigned int p_flags, float p_speed)
 {
 	m_text->FUN_004b3980(p_text, p_flags, p_speed);
-	m_text->FUN_004b3e50(m_scale);
+	m_text->SetScale(m_scale);
 
 	int count = 0;
 	float width = m_text->m_width;
@@ -1962,7 +1962,7 @@ void cScrollingTextString::FUN_00463a60(const wchar_t* p_text, unsigned int p_fl
 
 	for (int i = 0; i < count; i++) {
 		m_text->FUN_004b3bb0(p_text, 0);
-		m_text->FUN_004b3e50(m_scale);
+		m_text->SetScale(m_scale);
 	}
 }
 

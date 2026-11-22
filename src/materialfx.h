@@ -8,7 +8,7 @@
 // (cRenderer::FUN_004c10d0) and unregistered (FUN_004c1150).
 //
 // SHIELD / MSHIELD fade a model's material and TRACKS scrolls a texture from a body's speed; both
-// are driven through two small tables that the cUnk0x5543f8 object edits (FUN_0045e930 / 0x45e960 /
+// are driven through two small tables that the cUnk0x5543f8 object edits (AddToShieldAnimator / 0x45e960 /
 // 0x45e9b0 for the fade table of 0xbe entries; 0x45edf0 / 0x45ee30 for the 16 scrolling textures).
 
 

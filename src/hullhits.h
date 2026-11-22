@@ -24,7 +24,7 @@ struct sSatAxis {
 
 // An edge feature: its two end vertices and the (up to two) triangles that share it. SIZE 0x10
 struct sUnk0x5071c0 {
-	int FUN_005071c0(scOBox* p_box, sContact* p_out);
+	int ComputeDepthAndNormal(scOBox* p_box, sContact* p_out);
 
 	sHullVertex* m_a;   // 0x00
 	sHullVertex* m_b;   // 0x04
@@ -42,7 +42,7 @@ struct sHullHits {
 	int FUN_0050bef0(sHullVertex* p_a, sHullVertex* p_b);     // edge slot of the edge a - b, -1
 	void FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b);    // free the vertex slots of a and b
 	int FUN_0050ca30(sHullVertex* p_v);                       // triangle slot that has p_v as a vertex, -1
-	int FUN_0050ca70(sVec3* p_normal);                        // triangle slot whose normal is nearly p_normal, -1
+	int FindCoplanarPlane(sVec3* p_normal);                        // triangle slot whose normal is nearly p_normal, -1
 	void FUN_0050cad0(scTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
 
 	sUnk0x5071c0 m_edges[0x20]; // 0x000

@@ -151,11 +151,11 @@ void cCircularThing::FUN_00412300()
 }
 
 // FUNCTION: LEGORACERS2 0x412360
-void cCircularThing::FUN_00412360()
+void cCircularThing::ShutDown()
 {
-	FUN_004126e0(1, 1, 1);
+	ReturnOverlays(1, 1, 1);
 	if (m_loaded) {
-		g_unk0x554488->FUN_inline_Gfx()->FUN_00437350();
+		g_unk0x554488->FUN_inline_Gfx()->RemoveSecondaryCircularThingTextures();
 		m_loaded = 0;
 	}
 }
@@ -165,24 +165,24 @@ void cCircularThing::FUN_00412390()
 {
 	if (!m_loaded) {
 		m_loaded = 1;
-		g_unk0x554488->FUN_inline_Gfx()->FUN_00436f50();
+		g_unk0x554488->FUN_inline_Gfx()->LoadSecondaryCircularThingTextures();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4123b0
-void cCircularThing::FUN_004123b0()
+void cCircularThing::End()
 {
-	FUN_004126e0(1, 1, 1);
+	ReturnOverlays(1, 1, 1);
 	if (m_loaded) {
 		m_loaded = 0;
-		g_unk0x554488->FUN_inline_Gfx()->FUN_00437350();
+		g_unk0x554488->FUN_inline_Gfx()->RemoveSecondaryCircularThingTextures();
 	}
 }
 
 /// Creates the sprites of the icons that have an angle. p_fade 0: the main set (and the centre icon
 // and its shadow); 1: the fading copy.
 // FUNCTION: LEGORACERS2 0x4123e0
-void cCircularThing::FUN_004123e0(int p_fade)
+void cCircularThing::GrabOverlays(int p_fade)
 {
 	sUnk0x554488* entries = g_unk0x554488;
 	sSpriteDescV desc;
@@ -193,24 +193,24 @@ void cCircularThing::FUN_004123e0(int p_fade)
 	for (int i = 0; i < 6; i++) {
 		if (m_angles[i] >= 0.0f) {
 			if (p_fade) {
-				m_fadeIcons[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-				m_fadeIcons[i]->FUN_004b3070(4);
-				m_fadeIcons[i]->FUN_004b2f30(&g_unk0x55e648);
-				m_fadeShadows[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-				m_fadeShadows[i]->FUN_004b3070(3);
-				m_fadeShadows[i]->FUN_004b2f30(&g_unk0x55e648);
+				m_fadeIcons[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+				m_fadeIcons[i]->SetLayer(4);
+				m_fadeIcons[i]->SetSize(&g_unk0x55e648);
+				m_fadeShadows[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+				m_fadeShadows[i]->SetLayer(3);
+				m_fadeShadows[i]->SetSize(&g_unk0x55e648);
 				sGfColour shadow(0, 0, 0, 0x80);
-				m_fadeShadows[i]->FUN_004b3040((unsigned int*) &shadow);
+				m_fadeShadows[i]->SetColour((unsigned int*) &shadow);
 			}
 			else {
-				m_icons[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-				m_icons[i]->FUN_004b3070(4);
-				m_icons[i]->FUN_004b2f30(&g_unk0x55e648);
-				m_shadows[i] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-				m_shadows[i]->FUN_004b3070(3);
-				m_shadows[i]->FUN_004b2f30(&g_unk0x55e648);
+				m_icons[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+				m_icons[i]->SetLayer(4);
+				m_icons[i]->SetSize(&g_unk0x55e648);
+				m_shadows[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+				m_shadows[i]->SetLayer(3);
+				m_shadows[i]->SetSize(&g_unk0x55e648);
 				sGfColour shadow(0, 0, 0, 0x80);
-				m_shadows[i]->FUN_004b3040((unsigned int*) &shadow);
+				m_shadows[i]->SetColour((unsigned int*) &shadow);
 			}
 			created++;
 		}
@@ -219,24 +219,24 @@ void cCircularThing::FUN_004123e0(int p_fade)
 	if (p_fade == 0 && created > 0) {
 		desc.m_unk0x44 = 1;
 		if (m_icons[6] == 0) {
-			m_icons[6] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-			m_icons[6]->FUN_004b3070(2);
-			m_icons[6]->FUN_004b2e40(&CircularThingPos);
-			m_icons[6]->FUN_004b2f30(&g_unk0x55e618);
+			m_icons[6] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+			m_icons[6]->SetLayer(2);
+			m_icons[6]->SetPosition(&CircularThingPos);
+			m_icons[6]->SetSize(&g_unk0x55e618);
 			FUN_inline_SetTemplate(m_icons[6], entries->FUN_inline_Entry(249));
 		}
 		if (m_shadows[6] == 0) {
-			m_shadows[6] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
-			m_shadows[6]->FUN_004b3070(1);
+			m_shadows[6] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+			m_shadows[6]->SetLayer(1);
 			sVec2 pos = CircularThingPos;
 			sVec2 offset = g_unk0x55e618;
 			offset.m_x *= CircularThingShadowOffsetMult.m_x;
 			offset.m_y *= CircularThingShadowOffsetMult.m_y;
 			pos += offset;
-			m_shadows[6]->FUN_004b2e40(&pos);
-			m_shadows[6]->FUN_004b2f30(&g_unk0x55e618);
+			m_shadows[6]->SetPosition(&pos);
+			m_shadows[6]->SetSize(&g_unk0x55e618);
 			sGfColour shadow(0, 0, 0, 0x80);
-			m_shadows[6]->FUN_004b3040((unsigned int*) &shadow);
+			m_shadows[6]->SetColour((unsigned int*) &shadow);
 			FUN_inline_SetTemplate(m_shadows[6], entries->FUN_inline_Entry(249));
 		}
 	}
@@ -245,36 +245,36 @@ void cCircularThing::FUN_004123e0(int p_fade)
 // Frees the sprites: p_centre the centre icon and its shadow, p_main the main set, p_fade the
 // fading set.
 // FUNCTION: LEGORACERS2 0x4126e0
-void cCircularThing::FUN_004126e0(int p_centre, int p_main, int p_fade)
+void cCircularThing::ReturnOverlays(int p_centre, int p_main, int p_fade)
 {
 	if (p_centre) {
 		if (m_shadows[6]) {
-			m_shadows[6]->FUN_004b2e00();
+			m_shadows[6]->Free();
 			m_shadows[6] = 0;
 		}
 		if (m_icons[6]) {
-			m_icons[6]->FUN_004b2e00();
+			m_icons[6]->Free();
 			m_icons[6] = 0;
 		}
 	}
 	for (int i = 5; i >= 0; i--) {
 		if (p_fade) {
 			if (m_fadeShadows[i]) {
-				m_fadeShadows[i]->FUN_004b2e00();
+				m_fadeShadows[i]->Free();
 				m_fadeShadows[i] = 0;
 			}
 			if (m_fadeIcons[i]) {
-				m_fadeIcons[i]->FUN_004b2e00();
+				m_fadeIcons[i]->Free();
 				m_fadeIcons[i] = 0;
 			}
 		}
 		if (p_main) {
 			if (m_shadows[i]) {
-				m_shadows[i]->FUN_004b2e00();
+				m_shadows[i]->Free();
 				m_shadows[i] = 0;
 			}
 			if (m_icons[i]) {
-				m_icons[i]->FUN_004b2e00();
+				m_icons[i]->Free();
 				m_icons[i] = 0;
 			}
 		}
@@ -299,9 +299,9 @@ void cCircularThing::FUN_00412770(float p_time)
 		if (selection != m_selection) {
 			m_fading = 1;
 			m_fadeTimer = c_unk0x52fa2c;
-			FUN_00412dd0(m_selection);
+			SetUpFadeIcons(m_selection);
 			m_prevMode = m_mode;
-			m_mode = FUN_00412f70(selection);
+			m_mode = SetUpIconsForMenu(selection);
 			m_angle = m_angles[idx];
 			m_blinkTimer = 0;
 			m_selection = selection;
@@ -316,24 +316,24 @@ void cCircularThing::FUN_00412770(float p_time)
 				if (m_mode == 0) {
 					show = 1;
 				}
-				FUN_004126e0(show, 0, 1);
+				ReturnOverlays(show, 0, 1);
 			}
 			int fade = FUN_inline_MenuFloatToInt(1.0f / c_unk0x52fa2c * m_fadeTimer * 255.0f);
 			alpha = (unsigned char) fade;
 			for (int i = 0; i < 6; i++) {
 				if (m_fadeIcons[i]) {
-					m_fadeIcons[i]->FUN_004b3050((unsigned char) fade);
+					m_fadeIcons[i]->SetAlpha((unsigned char) fade);
 				}
 				if (m_fadeShadows[i]) {
-					m_fadeShadows[i]->FUN_004b3050((unsigned char) (alpha >> 1));
+					m_fadeShadows[i]->SetAlpha((unsigned char) (alpha >> 1));
 				}
 			}
 			if (m_prevMode > 0 && m_mode == 0) {
 				if (m_icons[6]) {
-					m_icons[6]->FUN_004b3050((unsigned char) fade);
+					m_icons[6]->SetAlpha((unsigned char) fade);
 				}
 				if (m_shadows[6]) {
-					m_shadows[6]->FUN_004b3050((unsigned char) (alpha >> 1));
+					m_shadows[6]->SetAlpha((unsigned char) (alpha >> 1));
 				}
 			}
 		}
@@ -415,8 +415,8 @@ void cCircularThing::FUN_00412770(float p_time)
 			for (int i = 0; i < 6; i++) {
 				if (m_angles[i] >= 0.0f) {
 					sVec2 pos;
-					FUN_00412ca0(m_angle - m_angles[i], &pos, &scale);
-					m_icons[i]->FUN_004b2e40(&pos);
+					CalcIconPos(m_angle - m_angles[i], &pos, &scale);
+					m_icons[i]->SetPosition(&pos);
 					if (i == m_blink) {
 						float t;
 						if (m_blinkTimer > c_unk0x52fa48) {
@@ -430,7 +430,7 @@ void cCircularThing::FUN_00412770(float p_time)
 					sVec2 size = g_unk0x55e648;
 					size.m_x = g_unk0x55e648.m_x * scale;
 					size.m_y = size.m_y * scale;
-					m_icons[i]->FUN_004b2f30(&size);
+					m_icons[i]->SetSize(&size);
 					unsigned char a;
 					if (m_fading) {
 						a = (unsigned char) (255 - alpha);
@@ -438,32 +438,32 @@ void cCircularThing::FUN_00412770(float p_time)
 					else {
 						a = 255;
 					}
-					m_icons[i]->FUN_004b3050(a);
+					m_icons[i]->SetAlpha(a);
 					sVec2 off = size;
 					off.m_x = off.m_x * CircularThingShadowOffsetMult.m_x;
 					off.m_y = CircularThingShadowOffsetMult.m_y * off.m_y;
 					pos += off;
-					m_shadows[i]->FUN_004b2e40(&pos);
-					m_shadows[i]->FUN_004b2f30(&size);
-					m_shadows[i]->FUN_004b3050((unsigned char) (a >> 1));
+					m_shadows[i]->SetPosition(&pos);
+					m_shadows[i]->SetSize(&size);
+					m_shadows[i]->SetAlpha((unsigned char) (a >> 1));
 				}
 			}
 
 			if (m_fading && m_prevMode == 0) {
 				unsigned char a = (unsigned char) (255 - alpha);
-				m_icons[6]->FUN_004b3050(a);
-				m_shadows[6]->FUN_004b3050((unsigned char) (a >> 1));
+				m_icons[6]->SetAlpha(a);
+				m_shadows[6]->SetAlpha((unsigned char) (a >> 1));
 				return;
 			}
-			m_icons[6]->FUN_004b3050(0xff);
-			m_shadows[6]->FUN_004b3050(0x80);
+			m_icons[6]->SetAlpha(0xff);
+			m_shadows[6]->SetAlpha(0x80);
 		}
 	}
 }
 
 // Position and scale of the icon at p_angle on the ring.
 // FUNCTION: LEGORACERS2 0x412ca0
-void cCircularThing::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
+void cCircularThing::CalcIconPos(float p_angle, sVec2* p_pos, float* p_scale)
 {
 	float twoPi = c_pi + c_pi;
 	if (p_angle < 0.0f) {
@@ -496,27 +496,27 @@ void cCircularThing::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
 // Copies the sprites of the main set into the fading set (position, size and picture), so that
 // the old icons can be faded out while the new ones appear.
 // FUNCTION: LEGORACERS2 0x412dd0
-void cCircularThing::FUN_00412dd0(int p_old)
+void cCircularThing::SetUpFadeIcons(int p_old)
 {
 	if (p_old != -1) {
-		FUN_004123e0(1);
+		GrabOverlays(1);
 		for (int i = 0; i < 6; i++) {
 			if (m_angles[i] >= 0.0f) {
 				sVec2 size;
-				m_icons[i]->FUN_004b2fb0(&size);
-				m_fadeIcons[i]->FUN_004b2f30(&size);
+				m_icons[i]->GetSize(&size);
+				m_fadeIcons[i]->SetSize(&size);
 				sVec2 pos = m_icons[i]->m_desc.m_rect[0];
 				sVec2 half = size;
 				half *= 0.5f;
 				pos += half;
-				m_fadeIcons[i]->FUN_004b2e40(&pos);
+				m_fadeIcons[i]->SetPosition(&pos);
 				FUN_inline_SetTemplate(m_fadeIcons[i], (sSpriteTexEntry*) &m_icons[i]->m_desc.m_mat.m_texture);
-				m_fadeShadows[i]->FUN_004b2f30(&size);
+				m_fadeShadows[i]->SetSize(&size);
 				sVec2 offset = size;
 				offset.m_x *= CircularThingShadowOffsetMult.m_x;
 				offset.m_y *= CircularThingShadowOffsetMult.m_y;
 				pos += offset;
-				m_fadeShadows[i]->FUN_004b2e40(&pos);
+				m_fadeShadows[i]->SetPosition(&pos);
 				FUN_inline_SetTemplate(m_fadeShadows[i], (sSpriteTexEntry*) &m_icons[i]->m_desc.m_mat.m_texture);
 			}
 		}
@@ -524,11 +524,11 @@ void cCircularThing::FUN_00412dd0(int p_old)
 }
 
 // FUNCTION: LEGORACERS2 0x412f20
-void cCircularThing::FUN_00412f20(int p_enable)
+void cCircularThing::SwitchOnOff(int p_enable)
 {
 	m_enabled = p_enable;
 	if (p_enable == 0) {
-		FUN_004126e0(1, 1, 1);
+		ReturnOverlays(1, 1, 1);
 		m_fading = 0;
 		m_selection = -1;
 		m_mode = 0;
@@ -539,7 +539,7 @@ void cCircularThing::FUN_00412f20(int p_enable)
 // Builds the main set for a mode (the frontend's selection) and returns the number of icons it
 // shows. The icons are spread evenly over the ring, an icon id of -1 leaves a gap that is skipped.
 // FUNCTION: LEGORACERS2 0x412f70
-int cCircularThing::FUN_00412f70(int p_mode)
+int cCircularThing::SetUpIconsForMenu(int p_mode)
 {
 	int count = 0;
 	int ids[6];
@@ -599,8 +599,8 @@ int cCircularThing::FUN_00412f70(int p_mode)
 		}
 	}
 
-	FUN_004126e0(0, 1, 0);
-	FUN_004123e0(0);
+	ReturnOverlays(0, 1, 0);
+	GrabOverlays(0);
 	sUnk0x554488* entries = g_unk0x554488;
 	for (i = 0; i < 6; i++) {
 		if (m_angles[i] != -1.0f) {
@@ -612,9 +612,9 @@ int cCircularThing::FUN_00412f70(int p_mode)
 			}
 			if (m_icons[i]) {
 				sVec2 centre(0.5f, 0.5f);
-				m_icons[i]->FUN_004b2e40(&centre);
+				m_icons[i]->SetPosition(&centre);
 				sVec2 size(0.2f, 0.2f);
-				m_icons[i]->FUN_004b2f30(&size);
+				m_icons[i]->SetSize(&size);
 			}
 		}
 	}

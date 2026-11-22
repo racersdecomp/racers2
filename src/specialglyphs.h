@@ -41,9 +41,9 @@ class cUnk0x679b74 {
 public:
 	void FUN_004334c0();                                               // fill from the tables at 0x53fcf0 / 0x53fe10 (glyphtable.cpp)
 	void FUN_00433640();                                               // reset and free
-	void FUN_00433680();                                               // load the glyph textures
-	void FUN_00433700();                                               // release the glyph textures
-	void FUN_00433750(const wchar_t* p_text, int p_index);             // set string p_index's replacement
+	void LoadTextures();                                               // load the glyph textures
+	void UnloadTextures();                                               // release the glyph textures
+	void SetPlayerName(const wchar_t* p_text, int p_index);             // set string p_index's replacement
 	void FUN_004c4eb0(sSpecialGlyph* p_glyph);                         // add a glyph
 	void FUN_004c4ed0(int p_glyph, const sGlyphTexture* p_texture);    // set its texture
 	int FUN_004c4ef0(int p_glyph);                                     // its texture

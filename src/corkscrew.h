@@ -72,12 +72,12 @@ typedef cWeaponSensor cCorkscrewSensor;
 class cCorkSpawnerView {
 public:
 	cExplosionManager* FUN_inline_Real() { return (cExplosionManager*) this; }
-	void FUN_00473f80(sVec3* p_pos, float p_scale) { FUN_inline_Real()->FUN_00473f80(p_pos, p_scale); }
-	void FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e)
+	void InitiateFireball(sVec3* p_pos, float p_scale) { FUN_inline_Real()->InitiateFireball(p_pos, p_scale); }
+	void InitiateBlastRing(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e)
 	{
-		FUN_inline_Real()->FUN_00474010(p_pos, p_a, p_b, p_c, p_d, p_colour1, p_colour2, p_e);
+		FUN_inline_Real()->InitiateBlastRing(p_pos, p_a, p_b, p_c, p_d, p_colour1, p_colour2, p_e);
 	}
-	void FUN_004741d0(sVec3* p_pos, float p_a, int p_b) { FUN_inline_Real()->FUN_004741d0(p_pos, p_a, p_b); }
+	void Initiate(sVec3* p_pos, float p_a, int p_b) { FUN_inline_Real()->Initiate(p_pos, p_a, p_b); }
 };
 
 // cEffectSkidmarks (skidmark.h) takes its arguments as raw words.
@@ -88,11 +88,11 @@ public:
 	{
 		return FUN_inline_Real()->FUN_0047a780(*(int*) &p_life, (int) p_pos, (int) p_dir, (int) p_colour);
 	}
-	void FUN_0047a820(int p_handle, sVec3* p_pos, sVec3* p_dir, unsigned int* p_colour)
+	void AddSkidmark(int p_handle, sVec3* p_pos, sVec3* p_dir, unsigned int* p_colour)
 	{
-		FUN_inline_Real()->FUN_0047a820(p_handle, p_pos, p_dir, p_colour);
+		FUN_inline_Real()->AddSkidmark(p_handle, p_pos, p_dir, p_colour);
 	}
-	void FUN_0047a8a0(int* p_handle) { FUN_inline_Real()->FUN_0047a8a0(p_handle); }
+	void CloseSkidmark(int* p_handle) { FUN_inline_Real()->CloseSkidmark(p_handle); }
 };
 
 // Static descriptions (constructed at start-up by 0x4835e0, 0x4836e0 and 0x483880; descinit.h types):
@@ -139,7 +139,7 @@ public:
 	void FUN_00485160(sVec3* p_pos, int p_flag);
 	void FUN_00485240();
 	void FUN_00485270();
-	void FUN_004852e0();
+	void UpdateEngineEffect();
 
 	int m_unk0x194;                 // 0x194
 	int m_unk0x198;                 // 0x198

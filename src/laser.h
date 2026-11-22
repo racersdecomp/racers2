@@ -73,12 +73,12 @@ struct sLaserBolt {
 // Eight points around a circle (a ring of the tube).
 // SIZE 0x60
 struct sLaserRing {
-	void FUN_004789b0(const sVec3* p_centre, const sVec3* p_axis, float p_radius);
+	void Build(const sVec3* p_centre, const sVec3* p_axis, float p_radius);
 
 	sVec3 m_pts[8]; // 0x00
 };
 
-void FUN_00478a70(sVec3* p_out, const sVec3* p_axis);
+void PerpendicularVector(sVec3* p_out, const sVec3* p_axis);
 
 // The animation curve object made by FUN_0047ad80 (unit 0x47ad60): cWave / sWaveDesc (wave.h).
 typedef sWaveDesc sLaserCurve;

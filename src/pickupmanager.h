@@ -19,7 +19,7 @@ class cWeaponsManager;
 class cPickupWeaponUser {
 public:
 	void FUN_00489850();
-	void FUN_004896e0(int p_a);
+	void SetStatus(int p_a);
 };
 
 // One pickup object owned by the manager (class not decompiled).
@@ -138,19 +138,19 @@ public:
 	virtual int VTable0x50(); // 0x48fe60
 
 	void FUN_004900a0(int p_a);
-	int FUN_004900d0(cObject* p_racer);
-	int FUN_00490100(cObject* p_racer, int p_type);
-	cPickupItem* FUN_00490130(cObject* p_racer);
+	int GiveRacerAWeapon(cObject* p_racer);
+	int RacerDemandsAWeapon(cObject* p_racer, int p_type);
+	cPickupItem* DoesRacerHaveAWeapon(cObject* p_racer);
 	void FUN_00490170(cPickupItem* p_item, cObject* p_racer);
 	void FUN_004901b0(cPickupItem* p_item, int p_unused);
 	void FUN_00490210(cPickupItem* p_item, int p_unused);
 	void FUN_00490250(cPickupItem* p_item, cObject* p_racer);
-	void FUN_00490290();
+	void CreateAllWeaponsForThisGame();
 	void FUN_00490570();
-	int FUN_004905a0(cObject* p_racer);
+	int WeaponBlackBoxAllocator(cObject* p_racer);
 	void FUN_004906a0(cObject* p_racer, int p_type);
 	void FUN_004906f0(float* p_out, sPickupRacer* p_racer);
-	void FUN_004907f0();
+	void DeActivateAllWeapons();
 	void FUN_004911e0(cObject* p_object);
 	void FUN_004917c0(cObject* p_object);
 

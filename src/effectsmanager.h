@@ -113,11 +113,11 @@ public:
 
 	// Non-virtual renderer methods (declared on model.h's cRenderer).
 	int FUN_004bdf00(const sVec3* p_pos) { return ((cRenderer*) this)->FUN_004bdf00((sVec3*) p_pos); }
-	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d) // load a texture
+	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d) // load a texture
 	{
-		return ((cRenderer*) this)->FUN_004c0b70(p_name, p_a, p_b, p_c, p_d);
+		return ((cRenderer*) this)->LoadTexture(p_name, p_a, p_b, p_c, p_d);
 	}
-	void FUN_004c0ee0(int p_tex, int p_flag) { ((cRenderer*) this)->FUN_004c0ee0(p_tex, p_flag); } // release a texture
+	void UnloadTexture(int p_tex, int p_flag) { ((cRenderer*) this)->UnloadTexture(p_tex, p_flag); } // release a texture
 
 	char m_unk0x04[0x78];        // 0x04
 	cUnk0x549dfcQueue* m_unk0x7c; // 0x7c
@@ -145,12 +145,12 @@ class cEffectWind {
 public:
 	cEffectWind();
 	void FUN_0047b260(); // update
-	sVec3* FUN_0047b400(float p_scale); // a random offset vector scaled by p_scale (smokeparticles.cpp)
+	sVec3* GetGust(float p_scale); // a random offset vector scaled by p_scale (smokeparticles.cpp)
 
 	sVec3 m_pos;          // 0x00 (smokeparticles.cpp: the particles move by m_pos - m_oldPos)
 	sVec3 m_oldPos;       // 0x0c
 	sVec3 m_gust;         // 0x18 velocity of the wind, new random value each interval
-	sVec3 m_offset;       // 0x24 the random vector FUN_0047b400 returns
+	sVec3 m_offset;       // 0x24 the random vector GetGust returns
 	float m_strength;     // 0x30 5.0
 	float m_interval;     // 0x34 0.5
 	float m_timer;        // 0x38 time to the next gust
@@ -201,18 +201,18 @@ class cExplosionManager {
 public:
 	cExplosionManager();                              // 0x4731f0
 	void FUN_00473210(int p_count, sFxPool* p_pool); // shut down the first p_count items of a pool (slot 5)
-	void FUN_00473250(); // after the manager's init
+	void Initialise(); // after the manager's init
 	int FUN_00473bf0();  // update
 	void FUN_00473c60(); // draw
-	void FUN_00473c80(); // shut down
+	void Shutdown(); // shut down
 	cFxClient* FUN_00473f00(sFxPool* p_pool); // take a free item from the pool and make it active, or 0
-	void FUN_00473f80(sVec3* p_pos, float p_scale);
-	void FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d);
-	void FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model); // spawn rock particles (boulderspitter.cpp)
-	void FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e); // (corkscrew.cpp)
-	void FUN_00474070(sVec3* p_pos, float p_a, int p_count, cModel* p_model); // spawn p_count rocks
-	void FUN_00474120(sColour p_colour, sVec3* p_pos, float p_speed, float p_range); // spawn a sprite
-	void FUN_004741d0(sVec3* p_pos, float p_scale, int p_type); // spawn effects by type bits (corkscrew.cpp, bloodhound.cpp)
+	void InitiateFireball(sVec3* p_pos, float p_scale);
+	void InitiateHotFragments(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d);
+	void InitiateVolanicBoulder(sVec3* p_pos, int p_a, int p_b, cModel* p_model); // spawn rock particles (boulderspitter.cpp)
+	void InitiateBlastRing(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e); // (corkscrew.cpp)
+	void InitiateSmokingDebris(sVec3* p_pos, float p_a, int p_count, cModel* p_model); // spawn p_count rocks
+	void InitiateScreenFlash(sColour p_colour, sVec3* p_pos, float p_speed, float p_range); // spawn a sprite
+	void Initiate(sVec3* p_pos, float p_scale, int p_type); // spawn effects by type bits (corkscrew.cpp, bloodhound.cpp)
 
 	sFxActive* m_unk0x00;   // 0x00 active list (0x69 entries)
 	int m_unk0x04;          // 0x04 capacity
@@ -278,7 +278,7 @@ typedef cEffectFlameTrails cUnk0x475c90;
 class cEffectDustPuffs;
 class cEffectFlares;
 
-// Unit 0x470c60 - 0x471160: the "Effects Manager" object (FUN_00408bf0 creates it under that
+// Unit 0x470c60 - 0x471160: the "Effects Manager" object (CreateInGameManagers creates it under that
 // name). It owns the particle effects, creates
 // them in its init, updates them (VTable0x18) and queues them for drawing (VTable0x30). The
 // class name follows the object name.

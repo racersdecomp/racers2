@@ -27,9 +27,9 @@ struct sVec3 {
 	float FUN_00431ef0(const sVec3& p_other) const;                   // dot product, not in this unit
 	float FUN_004a4c80();                                             // normalise, returns the old length
 	float FUN_004af2b0() const;                                       // length, in the sound manager unit
-	void FUN_004a4ce0(const sVec3& p_a, const sVec3& p_b, float p_t); // this = a * t + b * (1 - t)
+	void LinearInterpolation(const sVec3& p_a, const sVec3& p_b, float p_t); // this = a * t + b * (1 - t)
 	sVec3& FUN_004a4e00(const sMatrix33& p_m);                        // this = m * this
-	sVec3& FUN_004a4e50(const sMatrix33& p_m);                        // this = transpose(m) * this
+	sVec3& TransposedMatMul(const sMatrix33& p_m);                        // this = transpose(m) * this
 
 	// Inline helpers. Their exact shapes are what reproduces the original's FPU code (an inlined
 	// call keeps its by-value float parameters on the FPU stack, and the cross product stores z
@@ -98,11 +98,11 @@ inline sVec3 FUN_inline_Vec3(float p_x, float p_y, float p_z)
 	return v;
 }
 
-// The vector part is an sVec3: FUN_004a5780 calls sVec3::FUN_004a4ce0 on this and on its
+// The vector part is an sVec3: LinearInterpolatation calls sVec3::LinearInterpolation on this and on its
 // arguments, and FUN_004a5500 copies the xyz parts as a unit.
 // SIZE 0x10
 struct sQuat : public sVec3 {
-	// Component-wise sum (inline; cMobileBody::FUN_004a67b0 adds its two rotation increments with it).
+	// Component-wise sum (inline; cMobileBody::StandardUpdatePhysics adds its two rotation increments with it).
 	sQuat& FUN_inline_Add(const sQuat& p_other)
 	{
 		m_x = p_other.m_x + m_x;
@@ -111,14 +111,14 @@ struct sQuat : public sVec3 {
 		m_w = p_other.m_w + m_w;
 		return *this;
 	}
-	float FUN_004a5310();                                                   // normalise, returns the old length
+	float Normalise();                                                   // normalise, returns the old length
 	sQuat& FUN_004a5440(const sPackedQuat& p_packed);                       // unpack
 	sQuat& FUN_004a5500(const sQuat& p_other);                              // multiply
 	sQuat& FUN_004a55f0(const sMatrix33& p_m);                              // from rotation matrix
-	void FUN_004a5780(const sQuat& p_a, const sQuat& p_b, float p_t);       // normalised lerp
-	void FUN_004a5850(const sVec3& p_from, const sVec3& p_to, const sVec3& p_up, int p_flag);
-	void FUN_004a5910(const sVec3& p_dir, sVec3& p_up, int p_flag);
-	void FUN_004a5b90(const sVec3& p_a, const sVec3& p_b);                  // rotation from a to b
+	void LinearInterpolatation(const sQuat& p_a, const sQuat& p_b, float p_t);       // normalised lerp
+	void CreateLineOfSightOri(const sVec3& p_from, const sVec3& p_to, const sVec3& p_up, int p_flag);
+	void CreateDirectionOri(const sVec3& p_dir, sVec3& p_up, int p_flag);
+	void CreateReorientationQuat(const sVec3& p_a, const sVec3& p_b);                  // rotation from a to b
 
 	float m_w; // 0x0c
 };
@@ -138,15 +138,15 @@ struct sPackedQuat {
 // SIZE 0x24
 struct sMatrix33 {
 	sMatrix33& FUN_004a4d30(const sQuat* p_rot);                            // from quaternion
-	sMatrix33& FUN_004a4ea0(const sMatrix33& p_a, const sMatrix33& p_b);  // this = a * b
+	sMatrix33& GetMatMul(const sMatrix33& p_a, const sMatrix33& p_b);  // this = a * b
 	sMatrix33& FUN_004a4f00(const sMatrix33& p_a, const sMatrix33& p_b);  // this = transpose(a) * b
-	sMatrix33& FUN_004a4f60(const sVec3& p_angles);                         // from Euler angles (x, y, z)
-	sMatrix33& FUN_004a5040(const sMatrix33& p_m);                          // this = transpose(m)
+	sMatrix33& RotAnglesToMatrix(const sVec3& p_angles);                         // from Euler angles (x, y, z)
+	sMatrix33& Transpose(const sMatrix33& p_m);                          // this = transpose(m)
 	sMatrix33& FUN_004a5080(const sVec3& p_v);                              // -[v]x^2 (point inertia)
 	sMatrix33& FUN_004a5110(const sMatrix33& p_m);                          // this += m
-	sMatrix33& FUN_004a5150(const sMatrix33& p_m);                          // this = inverse(m)
+	sMatrix33& Invert(const sMatrix33& p_m);                          // this = inverse(m)
 	float FUN_004a5250() const;                                             // determinant
-	void FUN_004a5290(const sVec3& p_a, const sVec3& p_b);                  // rotation from a to b
+	void CreateReorientationMatrix(const sVec3& p_a, const sVec3& p_b);                  // rotation from a to b
 	sMatrix33& FUN_004a52c0(const sVec3& p_v, const sMatrix33& p_m);       // diag(v) * transpose(m)
 
 	float FUN_inline_Get(int p_index) const { return (&m_m[0][0])[p_index]; }
@@ -161,14 +161,14 @@ struct sMatrix33 {
 	float m_m[3][3]; // 0x00
 };
 
-void FUN_004a5d20(sVec3* p_v, const sVec3* p_axis, float p_angle, int p_normalise);
+void RotVectorAroundAnAxis(sVec3* p_v, const sVec3* p_axis, float p_angle, int p_normalise);
 int FUN_004a5dc0(int p_n);
 int FUN_004a5df0(int p_n);
-void FUN_004a5e10(float* p_table, int p_count);
+void InitSineTable(float* p_table, int p_count);
 
 // The shared 256-entry sine table (bss 0x578cc0, directly after this unit's g_twoPi at 0x578cbc)
 // and its ready flag (0x5790c0, directly after the table). Several units fill it lazily inline:
-// `if (!g_sineTableReady) { FUN_004a5e10(g_sineTable, 256); g_sineTableReady = 1; }` and then read
+// `if (!g_sineTableReady) { InitSineTable(g_sineTable, 256); g_sineTableReady = 1; }` and then read
 // g_sineTable[i] (i = a byte). Defined in maths.cpp.
 extern float g_sineTable[256];
 extern int g_sineTableReady;

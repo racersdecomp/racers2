@@ -17,7 +17,7 @@ struct sGridVec3 {
 
 // Walks the cells under the segment from (p_x, p_y) along (p_dx, p_dy) in a grid of p_w x p_h cells,
 // calling p_callback for each until it returns 0.
-int FUN_004f88f0(float p_x, float p_y, float p_dx, float p_dy, int p_w, int p_h, tGridCellCallback p_callback);
+int Rasterise(float p_x, float p_y, float p_dx, float p_dy, int p_w, int p_h, tGridCellCallback p_callback);
 
 // Clips one axis of the segment against [0, p_size]; the parametric range goes to p_min / p_max.
 int FUN_004f8c40(float p_pos, float p_dir, float p_size, float* p_min, float* p_max);

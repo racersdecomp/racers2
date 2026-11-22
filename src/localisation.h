@@ -17,17 +17,17 @@ struct sLocalisationLookup {
 //   int numChars; int charTable[numChars]; int unk; int unk; int numStrings;
 //   records[numStrings] of m_recordSize bytes: key (m_recordSize - 4 chars) + int byte offset;
 //   UTF-16 text.
-// The record offsets are converted to UTF-16 character indices into m_strings by FUN_004b77b0.
+// The record offsets are converted to UTF-16 character indices into m_strings by LoadLocalisationFile.
 // SIZE 0xd4
 class cLocalisationStringsManager {
 public:
 	cLocalisationStringsManager();
-	void FUN_004b75c0(sFileName* p_name, char (*p_extensions)[4], int p_numLanguages); // Init
-	void FUN_004b7740();                                                               // Release
-	void FUN_004b77b0(int p_language, int* p_data, int p_recordSize);                  // Load
-	int FUN_004b78c0(int p_index, wchar_t** p_string);                                 // GetString by index
+	void Initialise(sFileName* p_name, char (*p_extensions)[4], int p_numLanguages); // Init
+	void Destroy();                                                               // Release
+	void LoadLocalisationFile(int p_language, int* p_data, int p_recordSize);                  // Load
+	int GetString(int p_index, wchar_t** p_string);                                 // GetString by index
 	int FUN_004b7910(const char* p_key, wchar_t** p_string);                           // GetString by key
-	void FUN_004b79c0(int p_language);                                                 // set m_fileName's extension
+	void SetFileExtension(int p_language);                                                 // set m_fileName's extension
 	void FUN_004b7a60();                                                               // build m_lookup
 
 	char (*m_extensions)[4];       // 0x00 "Localisation - File extension array space"

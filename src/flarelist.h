@@ -4,7 +4,7 @@
 #include "effectsmanager.h"
 #include "objectlist.h"
 
-// Flare description passed to cEffectFlares::FUN_00477170 (cFlare builds it inline).
+// Flare description passed to cEffectFlares::StartFlare (cFlare builds it inline).
 // SIZE 0x1c
 struct sFlareDesc {
 	sFlareDesc()
@@ -62,11 +62,11 @@ public:
 	void VTable0x0c(int p_a) {} // 0x403930 (shared empty function)
 	void VTable0x10();        // shut down
 
-	void FUN_004770d0(int p_index, int p_load);  // load or release a texture
-	int FUN_00477170(sFlareDesc* p_desc);        // add a flare, returns its handle or -1
-	void FUN_00477350(int p_handle);             // remove a flare
+	void LoadFlareTexture(int p_index, int p_load);  // load or release a texture
+	int StartFlare(sFlareDesc* p_desc);        // add a flare, returns its handle or -1
+	void StopFlare(int p_handle);             // remove a flare
 	void FUN_004773a0(int p_handle, float p_alpha); // fade a flare
-	void FUN_00477440(sFlareEntry* p_entry);     // follow the attached object
+	void PositionFlareAtParent(sFlareEntry* p_entry);     // follow the attached object
 
 	sFlareEntry m_entries[0x100]; // 0x0004
 	int m_count;                  // 0x1804

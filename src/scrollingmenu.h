@@ -66,7 +66,7 @@ struct sScrollTextDesc {
 	int m_unk0x30;        // 0x30
 };
 
-// Description of an item for cScrollingMenu::FUN_00460b60. SIZE 0x44
+// Description of an item for cScrollingMenu::AddItem. SIZE 0x44
 struct sItemDesc {
 	int m_row;              // 0x00
 	int m_link;             // 0x04 row the item leads to
@@ -83,7 +83,7 @@ struct sItemDesc {
 	int m_values[5];        // 0x30
 };
 
-// One entry of the table that cStaticOverlayManager::FUN_00460690 builds sprites from.
+// One entry of the table that cStaticOverlayManager::Build builds sprites from.
 // SIZE 0x44
 struct sIconDesc {
 	const char* m_name; // 0x00
@@ -113,10 +113,10 @@ class cStaticOverlayManager {
 public:
 	cStaticOverlayManager();                                       // 0x460680 (out of line)
 	~cStaticOverlayManager() { ((cGameManager*) this)->FUN_00479030(); } // the shared empty function
-	void FUN_00460690(const sIconDesc* p_descs, int p_count); // build the sprites
-	void FUN_004608a0();                              // show all
-	void FUN_004608d0();                              // hide all
-	void FUN_00460900();                              // free all
+	void Build(const sIconDesc* p_descs, int p_count); // build the sprites
+	void Show();                              // show all
+	void Hide();                              // hide all
+	void Destroy();                              // free all
 	cOverlay* FUN_00460970(const char* p_name); // find by name
 
 	cOverlay* m_sprites[0x80]; // 0x000
@@ -132,9 +132,9 @@ public:
 	void FUN_00463af0(float p_dt);   // scroll
 	void FUN_00463900();             // free the text
 	void FUN_00463920(const sVec2* p_pos);
-	void FUN_004639a0(cFont* p_font, float p_scale);
-	void FUN_004639d0(int p_id, unsigned int p_flags, float p_speed);
-	void FUN_00463a60(const wchar_t* p_text, unsigned int p_flags, float p_speed);
+	void SetFontAndSize(cFont* p_font, float p_scale);
+	void SetText(int p_id, unsigned int p_flags, float p_speed);
+	void RepeatString(const wchar_t* p_text, unsigned int p_flags, float p_speed);
 
 	cTextString* m_text; // 0x00
 	float m_width;        // 0x04
@@ -212,7 +212,7 @@ struct sMenuVec3 : public sVec3 {
 	}
 };
 
-// What cScrollingMenu::FUN_00461b10 reports about the current item. SIZE 0x1c
+// What cScrollingMenu::GetCurrentSelection reports about the current item. SIZE 0x1c
 struct sMenuSelection {
 	int m_row;     // 0x00
 	int m_unk0x04; // 0x04 item link (0x40)
@@ -244,39 +244,39 @@ class cScrollingMenu {
 public:
 	cScrollingMenu(int p_capacity);                 // 0x4609e0
 	~cScrollingMenu();                              // 0x460a50 (destroys m_icons)
-	void FUN_00460a60();                            // allocate
+	void BeginBuild();                            // allocate
 	void FUN_00460b10(sRowDesc* p_desc);            // set up a row
-	void FUN_00460b60(sItemDesc* p_desc, int p_mask); // add an item
-	void FUN_00461260(cFont* p_font);
-	void FUN_00463390(cModel* p_model, sMenuItem* p_item); // measure a model (does not use this)
+	void AddItem(sItemDesc* p_desc, int p_mask); // add an item
+	void SetFont(cFont* p_font);
+	void FindModelParams(cModel* p_model, sMenuItem* p_item); // measure a model (does not use this)
 	void FUN_00463550(sMenuBox* p_box, sVec3* p_out);
 	void FUN_004637f0(float* p_out, int p_degrees);
-	void FUN_00460cd0();
-	void FUN_00460e20(int p_a, int p_b);
-	void FUN_00460f10();
-	void FUN_00460fd0();
+	void EndBuild();
+	void Show(int p_a, int p_b);
+	void Hide();
+	void SetUpCamera();
 	void FUN_00461110();                            // release the camera
 	void FUN_00461150();
-	void FUN_004611c0();
+	void HideText();
 	void FUN_00461230();
-	void FUN_004612a0();
-	int FUN_00461410();
-	int FUN_004615a0();
-	void FUN_00461740();
-	void FUN_004618d0(int p_a);
-	void FUN_00461aa0();
-	int FUN_00461b10(sMenuSelection* p_out);
-	void FUN_00461b80(int p_row, int p_id, int p_dir);
+	void Destroy();
+	int MoveLeft();
+	int MoveRight();
+	void MoveUp();
+	void MoveDown(int p_a);
+	void MakeSureCurrentItemIsEnabled();
+	int GetCurrentSelection(sMenuSelection* p_out);
+	void SetDefaultSelection(int p_row, int p_id, int p_dir);
 	void FUN_00461be0(int p_row, int p_dir);
 	void FUN_00461c20(int p_row, int p_id, unsigned int p_set, int p_dir);
-	int FUN_00461cc0(class cMouseControl* p_in);
+	int CheckMouseActivation(class cMouseControl* p_in);
 	int FUN_00461de0(float p_dt);
 	__forceinline void FUN_inline_HideUnused()  // hide everything not drawn this frame
 	{
 		int i;
 		for (i = m_numSprites; i < 0x20; i++) {
 			cOverlay* s = m_sprites[i];
-			s->FUN_004b2e20(0);
+			s->SetVisibility(0);
 		}
 
 		for (i = m_numObjects; i < 0x32; i++) {
@@ -289,14 +289,14 @@ public:
 		for (i = m_numUnk0x1e60; i < 8; i++) {
 			cMenuEffect* e = m_unk0x1e60[i];
 			if (e) {
-				e->FUN_0046a880();
+				e->DestroyCar();
 			}
 		}
 
 		for (i = m_numTexts; i < 8; i++) {
 			cTextString* t = m_texts[i];
 			if (t) {
-				t->FUN_004b3920();
+				t->Free();
 				m_texts[i] = 0;
 			}
 		}
@@ -304,18 +304,18 @@ public:
 	sMenuItem* FUN_004621b0();
 	void FUN_004621e0(int p_row, sMenuItem* p_item, unsigned int p_mask);
 	sMenuItem* FUN_00462310(int p_row, int p_id, int p_dir);
-	void FUN_00462350();
-	void FUN_004624c0();
+	void InitIconOverlays();
+	void InitIconObjects();
 	void FUN_00462680();
-	void FUN_004626e0(int p_row, sMenuItem* p_item, float p_x, float p_y);
-	void FUN_00463060();
-	void FUN_004630c0();
-	void FUN_00463120();
-	void FUN_00463200();
+	void SetTierIconPositions(int p_row, sMenuItem* p_item, float p_x, float p_y);
+	void DoMoveLeft();
+	void DoMoveRight();
+	void DoMoveUp();
+	void DoMoveDown();
 	void FUN_004632f0();
-	void FUN_00463310(float p_alpha);
-	void FUN_004635c0();
-	void FUN_004637a0();
+	void DoTextCrossFade(float p_alpha);
+	void InitArrows();
+	void ShutDownArrows();
 	void FUN_00463af0(float p_dt);
 
 	int m_table[0x40][0x1d];          // 0x0000

@@ -57,12 +57,12 @@ public:
 	cEffectScreenFades() : m_mode(0), m_sprite(0), m_speed(1.0f) {}
 	~cEffectScreenFades() {}
 
-	void FUN_0040b340();                           // m_mode = 0 (a shared folded function)
+	void LockAll();                           // m_mode = 0 (a shared folded function)
 	void FUN_00478be0();                           // shut down
 	void FUN_00478bf0();                           // create the sprite if there is none
 	void FUN_00478d00();                           // free the sprite
-	void FUN_00478d20(float p_dt);                 // advance the fade
-	void FUN_00478dd0(int p_mode, float p_time);   // 0 off, 1 black, 2 fade in, 3 fade out
+	void Update(float p_dt);                 // advance the fade
+	void ScreenFade(int p_mode, float p_time);   // 0 off, 1 black, 2 fade in, 3 fade out
 
 	int m_mode;            // 0x00 0 idle, 2 fading in, 3 fading out
 	cOverlay* m_sprite; // 0x04

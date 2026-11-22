@@ -229,7 +229,7 @@ int cAIController::VTable0x18(float p_time)
 		if (m_supervisor->m_count > 0 && m_section != 0) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
-			m_supervisor->FUN_004b6230(&m_section, &m_quad, (float*) m_car->GetPos(), (float*) &dir, m_forward, 0, 0);
+			m_supervisor->FindNextPoint(&m_section, &m_quad, (float*) m_car->GetPos(), (float*) &dir, m_forward, 0, 0);
 		}
 
 		if (m_vel.FUN_inline_LengthSq() < 0.001f) {
@@ -249,7 +249,7 @@ int cAIController::VTable0x18(float p_time)
 		if (m_car->GetPos()->m_y < limit) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
-			m_supervisor->FUN_004b6930(&m_section, &m_quad, (float*) m_car->GetPos());
+			m_supervisor->FindWhereIAm(&m_section, &m_quad, (float*) m_car->GetPos());
 			float limit2 = *(float*) &m_section->m_unk0xa4;
 			if (m_car->GetPos()->m_y < limit2 - 100.0f) {
 				VTable0x60();
@@ -258,7 +258,7 @@ int cAIController::VTable0x18(float p_time)
 	}
 
 	if (m_tick == 1) {
-		FUN_004b6fa0();
+		PerceiveEnvironment();
 	}
 
 	if (m_tick == 9) {
@@ -357,7 +357,7 @@ void cAIController::FUN_00453a60(float p_time)
 		sMatrix33* matrix = m_car->GetMatrix();
 		sVec3 forward = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		if (m_supervisor->m_count > 0 && m_section != 0) {
-			m_supervisor->FUN_004b67f0(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &target, 0, forward);
+			m_supervisor->GetAverageCurve(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &target, 0, forward);
 		}
 		else {
 			target = m_dir;
@@ -480,7 +480,7 @@ void cAIController::FUN_00453a60(float p_time)
 		if (m_unk0x2a8 > g_unk1p5) {
 			m_lastSection = m_section;
 			m_lastQuad = m_quad;
-			m_supervisor->FUN_004b6930(&m_section, &m_quad, (float*) m_car->GetPos());
+			m_supervisor->FindWhereIAm(&m_section, &m_quad, (float*) m_car->GetPos());
 			m_state = 7;
 		}
 	}
@@ -576,7 +576,7 @@ int cAIController::FUN_004541f0()
 
 	sVec3 tp = *m_target->GetPos();
 	float radius = m_target->m_owner->m_unk0x50;
-	float d = FUN_004b7250(&tp, radius);
+	float d = ApproxCollisionPredict(&tp, radius);
 	if (d > 1.0f) {
 		return 0;
 	}
@@ -592,7 +592,7 @@ int cAIController::FUN_004541f0()
 	fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	sVec3 dir;
 	if (m_state == 1 && m_supervisor->m_count > 0 && m_section != 0) {
-		m_supervisor->FUN_004b67f0(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &dir, 0, fwd);
+		m_supervisor->GetAverageCurve(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &dir, 0, fwd);
 	}
 	else {
 		dir = fwd;
@@ -609,7 +609,7 @@ int cAIController::FUN_004541f0()
 
 	float scale = gap * 0.5f;
 	scale = scale + 0.5f;
-	FUN_004a5d20(&dir, &up, scale * angle, 0);
+	RotVectorAroundAnAxis(&dir, &up, scale * angle, 0);
 	m_dir = dir;
 	m_state = 2;
 	m_unk0x2a8 = g_unk0x0210;
@@ -641,7 +641,7 @@ int cAIController::FUN_004544a0()
 	fwd.m_z = FUN_inline_AIMGet(matrix, 2, 2);
 	sVec3 diff = *m_target->GetPos();
 	diff -= *m_car->GetPos();
-	if (FUN_004b73d0(&fwd, &diff, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
+	if (FindQuadrant(&fwd, &diff, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
 		sMatrix33* targetMatrix = m_target->GetMatrix();
 		sVec3 tf;
 		tf.m_x = FUN_inline_AIMGet(targetMatrix, 0, 2);
@@ -657,10 +657,10 @@ int cAIController::FUN_004544a0()
 		negDiff.m_x = -diff.m_x;
 		negDiff.m_y = -diff.m_y;
 		negDiff.m_z = -diff.m_z;
-		if (FUN_004b73d0(&tf, &negDiff, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
+		if (FindQuadrant(&tf, &negDiff, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
 			sVec3 tp = *m_target->GetPos();
 			float radius = m_target->m_owner->m_unk0x50;
-			float d = FUN_004b7250(&tp, radius);
+			float d = ApproxCollisionPredict(&tp, radius);
 			if (d > 1.0f) {
 				d = 1.0f;
 			}
@@ -677,7 +677,7 @@ int cAIController::FUN_004544a0()
 			perp.FUN_004a4c80();
 			float angle = (perp.FUN_inline_Dot(fwd) >= 0.0f) ? (c_pi * (1.0f / 180.0f)) * -90.0f : (c_pi * (1.0f / 180.0f)) * 90.0f;
 
-			FUN_004a5d20(&fwd, &axis, (d * 0.5f) * angle, 0);
+			RotVectorAroundAnAxis(&fwd, &axis, (d * 0.5f) * angle, 0);
 			m_state = 2;
 			m_dir = fwd;
 			m_unk0x2a8 = g_unk0x0210;
@@ -724,7 +724,7 @@ void cAIController::VTable0x60()
 				dir.m_z = -dir.m_z;
 			}
 
-			rot.FUN_004a5850(dir, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
+			rot.CreateLineOfSightOri(dir, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
 		}
 		else {
 			pos = m_savedPos;
@@ -781,8 +781,8 @@ void cAIController::FUN_00454990(float p_time)
 	cAISection* sec = section;
 	cCheckPoint* cp = race->m_checkPoints[next - 1];
 	sVec3 pos = *((cUnk0x54*) ((char*) cp + 0x58))->GetPos();
-	m_supervisor->FUN_004b6930(&sec, &quad, (float*) &pos);
-	int r = m_supervisor->FUN_004b6a60(m_section, m_quad, sec, quad, m_forward, 0);
+	m_supervisor->FindWhereIAm(&sec, &quad, (float*) &pos);
+	int r = m_supervisor->IsPointInFront(m_section, m_quad, sec, quad, m_forward, 0);
 	int forward = m_forward;
 	if (forward == 0) {
 		if (r == 0) {

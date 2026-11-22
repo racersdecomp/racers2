@@ -32,7 +32,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	MSG msg;
 
 	if (!CreateMutexA(NULL, FALSE, "Saracen II") || GetLastError() == ERROR_ALREADY_EXISTS) {
-		HWND hwnd = FindWindowA("Saracen II", FUN_0049a760()->GetName());
+		HWND hwnd = FindWindowA("Saracen II", GetApp()->GetName());
 		if (hwnd) {
 			if (IsIconic(hwnd)) {
 				ShowWindow(hwnd, SW_RESTORE);
@@ -45,11 +45,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	SetUnhandledExceptionFilter(FUN_004c32b0);
 	CoInitializeEx(NULL, 0);
 
-	if (!cMemorySystem::GetInstance()->g_unk0x578c9c) {
+	if (!cMemorySystem::GetMemorySys()->g_unk0x578c9c) {
 		return 0;
 	}
 
-	FUN_0049a760()->VTable0x44();
+	GetApp()->VTable0x44();
 
 	if (!FUN_004b4690(hInstance, FUN_004c32c0, lpCmdLine)) {
 		return 0;
@@ -59,11 +59,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		SetCurrentDirectoryA("..\\");
 	}
 
-	if (!FUN_004f6310()) {
+	if (!InitialiseEngine()) {
 		return 0;
 	}
 
-	FUN_0049a760()->VTable0x48();
+	GetApp()->VTable0x48();
 	FUN_004af2f0(1);
 
 	if (!FUN_004b4a60("/highqualitysound") || !FUN_004b4a60("/lowqualitysound")) {
@@ -81,7 +81,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 
 	while (msg.message != WM_QUIT) {
 		BOOL got;
-		if (FUN_0049a760()->VTable0x24()) {
+		if (GetApp()->VTable0x24()) {
 			got = PeekMessageA(&msg, NULL, 0, 0, PM_REMOVE);
 		}
 		else {
@@ -89,18 +89,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		}
 
 		if (got) {
-			if (FUN_0049a760()->VTable0x20(&msg)) {
+			if (GetApp()->VTable0x20(&msg)) {
 				TranslateMessage(&msg);
 				DispatchMessageA(&msg);
 			}
 		}
 
-		if (!got || FUN_0049a760()->VTable0x18()) {
+		if (!got || GetApp()->VTable0x18()) {
 			if (g_unk0x67a4a0.m_active) {
 				if (GetAsyncKeyState(VK_F10) & 1) {
 					FUN_004bb210();
 				}
-				FUN_004a3aa0();
+				AppMainLoop();
 			}
 		}
 
@@ -124,7 +124,7 @@ LONG WINAPI FUN_004c32b0(EXCEPTION_POINTERS* p_info)
 // FUNCTION: LEGORACERS2 0x4c32c0
 LRESULT CALLBACK FUN_004c32c0(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
-	if (!FUN_0049a760()->VTable0x38(p_hwnd, p_msg, p_wParam, p_lParam)) {
+	if (!GetApp()->VTable0x38(p_hwnd, p_msg, p_wParam, p_lParam)) {
 		return 0;
 	}
 

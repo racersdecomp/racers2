@@ -25,7 +25,7 @@ int g_debugFileCleared;
 char g_unk0x549cb4[0x100] = "DBUG";
 
 // FUNCTION: LEGORACERS2 0x4ab2a0
-void FUN_004ab2a0(const char* p_format, ...)
+void Fatal(const char* p_format, ...)
 {
 	char buffer[256];
 	va_list args;
@@ -34,7 +34,7 @@ void FUN_004ab2a0(const char* p_format, ...)
 	vsprintf(buffer, p_format, args);
 
 	if (strlen(buffer) > 256) {
-		FUN_004ab2a0("TempString too small in Fatal()");
+		Fatal("TempString too small in Fatal()");
 	}
 
 	FUN_004ab310(buffer, 1);
@@ -63,7 +63,7 @@ void FUN_004ab370()
 }
 
 // FUNCTION: LEGORACERS2 0x4ab3b0
-void FUN_004ab3b0(const char* p_format, ...)
+void MyPrintf(const char* p_format, ...)
 {
 	char buffer[256];
 	va_list args;
@@ -72,9 +72,9 @@ void FUN_004ab3b0(const char* p_format, ...)
 	vsprintf(buffer, p_format, args);
 
 	if (strlen(buffer) > 256) {
-		FUN_004ab2a0("TempString too small in MyPrintf()");
+		Fatal("TempString too small in MyPrintf()");
 	}
 
 	FUN_004ab310(buffer, 0);
-	FUN_0049a760()->VTable0x88(buffer);
+	GetApp()->VTable0x88(buffer);
 }

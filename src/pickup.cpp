@@ -44,11 +44,11 @@ void cLegoWeapon::FUN_004a2f10()
 		m_flags |= 4;
 	}
 
-	FUN_00481450();
+	SleepWeaponCollision();
 }
 
 // FUNCTION: LEGORACERS2 0x481450
-void cLegoWeapon::FUN_00481450()
+void cLegoWeapon::SleepWeaponCollision()
 {
 	if (m_unk0x08) {
 		FUN_004b9830((cCollisionObject*) m_unk0x08);
@@ -56,7 +56,7 @@ void cLegoWeapon::FUN_00481450()
 }
 
 // FUNCTION: LEGORACERS2 0x481460
-void cLegoWeapon::FUN_00481460()
+void cLegoWeapon::WakeWeaponCollision()
 {
 	if (m_unk0x08) {
 		FUN_004b9850(m_unk0x08);
@@ -107,7 +107,7 @@ void cLegoWeapon::VTable0x60()
 		m_flags |= 4;
 	}
 
-	FUN_00481450();
+	SleepWeaponCollision();
 }
 
 // FUNCTION: LEGORACERS2 0x481540

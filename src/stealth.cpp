@@ -270,7 +270,7 @@ void cWeaponStealth::VTable0x3c(const sName24* p_event, void* p_data)
 		} while (i < 0x18);
 		{
 			if (m_unk0x188 == 1 && !m_unk0x1a4) {
-				cStealthVictim* v = (cStealthVictim*) g_unk0x5544a4->FUN_00490130((cObject*) p_data);
+				cStealthVictim* v = (cStealthVictim*) g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) p_data);
 				if (v && v->FUN_00481540()) {
 					m_unk0x1a4 = v;
 					m_unk0x188 = 2;

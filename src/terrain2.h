@@ -47,7 +47,7 @@ struct sTerrainEdgeFlags {
 // One mip level of one terrain tile, 0x20 bytes (tile + 0x90 + 0x20 * level).
 struct sTerrainMip {
 	void FUN_004cb100(sTerrainMip* p_next);               // 0x4cb100
-	void FUN_004cb340(const sTerrainEdgeFlags* p_flags); // 0x4cb340
+	void SetMipEdges(const sTerrainEdgeFlags* p_flags); // 0x4cb340
 
 	sTerrainPoint* m_data;    // 0x00
 	short m_width;            // 0x04
@@ -160,36 +160,36 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x50() { return 0; }
 
-	int FUN_004c3f40(int p_x, int p_z, float* p_out);             // the four corners of a cell
-	int FUN_004c46e0(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
+	int GetCornerPoints(int p_x, int p_z, float* p_out);             // the four corners of a cell
+	int BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
 	void FUN_004c4970(scTerrain* p_hull, int p_nx, int p_nz, float p_unused);
-	void FUN_004c4bf0(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
-	int FUN_004c4d30(const sVec3* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax);
-	void FUN_004c9260(sVec3* p_out, unsigned int p_x, int p_y);   // normal at a cell
-	void FUN_004c9370(unsigned char** p_out);                      // 0x4c9370
+	void BuildCollisionMesh(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
+	int GetTerrainCoverage(const sVec3* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax);
+	void CalcSurfaceNormal(sVec3* p_out, unsigned int p_x, int p_y);   // normal at a cell
+	void CreateLayerAlphaTempInf(unsigned char** p_out);                      // 0x4c9370
 	void FUN_004ca630(int p_x, int p_y, unsigned short p_h, sVec3* p_out);
-	void FUN_004ca6a0();
-	sTerrainTile* FUN_004ca850(int p_x, int p_y);
-	void FUN_004caeb0();
+	void CreateMipLevels();
+	sTerrainTile* GetGridInfo(int p_x, int p_y);
+	void CreateMipEdges();
 	void FUN_004cb470();
-	void FUN_004cb530();
-	sTerrainPoint* FUN_004cb630(int p_x, int p_y);
-	sTerrainTile* FUN_004cb680(int p_x, int p_y);
+	void SetupDynamicMipDists();
+	sTerrainPoint* GetHeightmapPoint(int p_x, int p_y);
+	sTerrainTile* GetHeightMapGrid(int p_x, int p_y);
 	void FUN_004cb780(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSurface* p_out);
 	void FUN_004cbaa0(sTgaImage* p_image, int p_index, unsigned char p_value);
-	void FUN_004cbb80();
-	void FUN_004cbd10();
+	void ApplyOffsetHeights();
+	void GetTerrainHoles();
 	void FUN_004cbaa0_();
 	void FUN_004cc7b0_();
-	void FUN_004cc300();
-	void FUN_004c95b0(unsigned char** p_levels);
-	void FUN_004c9fa0(class cFile* p_file);
+	void ReadTerrainData();
+	void CreateGridInfo(unsigned char** p_levels);
+	void CreateMip4Accels(class cFile* p_file);
 	void FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, int p_y, int* p_width, int* p_height); // grid vertices of a tile
 	virtual void VTable0x0c(sSurface* p_out, int p_pos, int p_radius);         // 0x4cb6d0: the surface under a sphere (cUnk0x54 slot 3)
-	void FUN_004cbf30();
-	void FUN_004f6eb0(int p_a);
-	void FUN_004f6df0();
-	int FUN_004cc7b0();
+	void WriteTerrainData();
+	void eWriteDataToDisk(int p_a);
+	void eInitEditorData();
+	int DataFileExists();
 
 	sFileName m_dir;                  // 0xb4
 	int m_unk0x134;                   // 0x134 number of texture layers

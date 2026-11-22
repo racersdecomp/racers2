@@ -36,7 +36,7 @@ cObjectFactory* g_unk0x54a3e0 = &g_checkPointFactory;
 // GLOBAL: LEGORACERS2 0x67a048
 int g_unk0x67a048[8];
 
-// Nonzero: draw the links between checkpoints (FUN_004bc860). The name puts it after g_unk0x67a048 in .bss as in
+// Nonzero: draw the links between checkpoints (VisualiseCPLinks). The name puts it after g_unk0x67a048 in .bss as in
 // the original (D10 hash bucket 0x3b4 > 0x38b; the address-style name sorted it before the array, so the array's
 // `[place * 4 - 4]` displacement was the flag's own address and the equivalence tester paired it with the flag).
 // GLOBAL: LEGORACERS2 0x67a068
@@ -68,7 +68,7 @@ cCheckPoint::cCheckPoint(sCheckPointDesc* p_desc)
 	}
 
 	if (group != 0xfc) {
-		mask.FUN_004a3a60(group);
+		mask.FlipLayer(group);
 	}
 
 	m_supervisor = (cCheckPointSupervisor*) FUN_004a37f0(&p_desc->m_parentName, 1, &mask);
@@ -238,7 +238,7 @@ cCheckPointSupervisor::~cCheckPointSupervisor()
 // FUNCTION: LEGORACERS2 0x4bc050
 void cCheckPointSupervisor::FUN_004a2f10()
 {
-	if (!(m_flags & 0x800000) && !FUN_0049a760()->VTable0x14()) {
+	if (!(m_flags & 0x800000) && !GetApp()->VTable0x14()) {
 		sObjectDescHeader desc(0, sName24("Lap Timer Manager"), sName24(g_unk0x553888));
 		m_lapTimer = new cLapTimerManager((sObjectDesc*) &desc);
 		m_lapTimer->m_flags |= 0x400000;
@@ -246,7 +246,7 @@ void cCheckPointSupervisor::FUN_004a2f10()
 
 	cObject::FUN_004a2f10();
 
-	if (!FUN_0049a760()->VTable0x14()) {
+	if (!GetApp()->VTable0x14()) {
 		m_lapTimer->FUN_004a2f10();
 	}
 }
@@ -254,13 +254,13 @@ void cCheckPointSupervisor::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x4bc110
 void cCheckPointSupervisor::FUN_004a2fe0()
 {
-	if (!FUN_0049a760()->VTable0x14()) {
+	if (!GetApp()->VTable0x14()) {
 		m_lapTimer->FUN_004a2fe0();
 	}
 
 	cObject::FUN_004a2fe0();
 
-	if (!FUN_0049a760()->VTable0x14()) {
+	if (!GetApp()->VTable0x14()) {
 		delete m_lapTimer;
 	}
 }
@@ -290,7 +290,7 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 	}
 
 	if (g_drawGateLinks) {
-		FUN_004bc860();
+		VisualiseCPLinks();
 	}
 
 	if (!m_reset) {
@@ -557,16 +557,16 @@ float cCheckPointSupervisor::FUN_004bc7a0(int p_from, int p_to, float p_dist, in
 }
 
 // FUNCTION: LEGORACERS2 0x4bc860
-void cCheckPointSupervisor::FUN_004bc860()
+void cCheckPointSupervisor::VisualiseCPLinks()
 {
-	if (m_count && FUN_0049a760()->VTable0x14()) {
+	if (m_count && GetApp()->VTable0x14()) {
 		{
 			sColour colour;
 			colour.m_b = 0;
 			colour.m_r = 0xff;
 			colour.m_g = 0xff;
 			colour.m_a = 0xff;
-			FUN_004e8b40(&colour);
+			vizSetColour(&colour);
 		}
 
 		for (int i = 1; i <= m_count; i++) {
@@ -589,7 +589,7 @@ void cCheckPointSupervisor::FUN_004bc860()
 						to.m_y -= from.m_y;
 						to.m_z -= from.m_z;
 						to.FUN_004a4c80();
-						FUN_004e89e0(&from, &to, 0.2f, (float) sqrt(distSq));
+						vizAddCylinder(&from, &to, 0.2f, (float) sqrt(distSq));
 					}
 				}
 			}

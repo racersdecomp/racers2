@@ -4,19 +4,19 @@
 // Compilation unit 0x4f5d40 - 0x4f60d0. 0x4f5d40 (jmp thunk) / 0x4f5d50: compiler-generated
 // dynamic initialiser of this unit's copy of g_twoPi, from maths.h. Not annotated.
 // 0x4f5da0 is the scalar deleting destructor of both classes (folded), 0x4f5dc0 the atexit
-// function of the static in FUN_004f5d60 (not annotated).
+// function of the static in GetPlatformSpecificAccelerator (not annotated).
 
 // FUNCTION: LEGORACERS2 0x4f5d60
-cUnk0x5370a4* FUN_004f5d60()
+cUnk0x5370a4* GetPlatformSpecificAccelerator()
 {
-	// The guard of s_unk.
+	// The guard of Accelerator.
 	// static local at 0x6e4e80 (not a reccmp GLOBAL: D8)
-	// ?$S4@?1??FUN_004f5d60@@YAPAVcUnk0x5370a4@@XZ@4EA
+	// ?$S4@?1??GetPlatformSpecificAccelerator@@YAPAVcUnk0x5370a4@@XZ@4EA
 
 	// static local at 0x6e4e88 (not a reccmp GLOBAL: D8)
-	// ?s_unk@?1??FUN_004f5d60@@YAPAVcUnk0x5370a4@@XZ@4VcPS2PlatformSpecificAccelerator@@A
-	static cPS2PlatformSpecificAccelerator s_unk;
-	return &s_unk;
+	// ?Accelerator@?1??GetPlatformSpecificAccelerator@@YAPAVcUnk0x5370a4@@XZ@4VcPS2PlatformSpecificAccelerator@@A
+	static cPS2PlatformSpecificAccelerator Accelerator;
+	return &Accelerator;
 }
 
 // FUNCTION: LEGORACERS2 0x4f5dd0

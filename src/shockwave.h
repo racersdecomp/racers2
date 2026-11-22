@@ -179,7 +179,7 @@ public:
 	void VTable0x10();         // 0x48ab40 shut down
 
 	// Builds the ring strip; the original passes this in ecx and does not use it.
-	void FUN_0048ab80(cShockVB* p_vb, float p_a, float p_b, int p_c, unsigned int p_d);
+	void FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, int p_c, unsigned int p_d);
 	void FUN_0048ad00(float p_a, float p_b, float p_c, unsigned int p_d, const sVec3* p_pos);
 
 	cRenderGroup* m_mesh;             // 0x04
@@ -206,7 +206,7 @@ public:
 	void VTable0x10();         // 0x48b440 shut down
 
 	void FUN_0048ae20(float p_a, float p_b);  // create the sparks
-	int FUN_0048b0d0(float p_t, float p_total); // update them
+	int Update(float p_t, float p_total); // update them
 	void FUN_0048b2e0(const sVec3* p_pos);
 
 	sShockNode* m_nodes[250];  // 0x004
@@ -238,7 +238,7 @@ public:
 	virtual void VTable0x60();     // 0x48a2b0
 
 	void FUN_0048a730();           // tell the other karts
-	float FUN_0048ada0(float p_a); // ring colour for a radius (does not use this)
+	float CalculateRingColour(float p_a); // ring colour for a radius (does not use this)
 
 	cShockwaveParticles m_sparks;      // 0x194
 	int m_unk0x5b0;             // 0x5b0 texture

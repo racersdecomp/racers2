@@ -92,9 +92,9 @@ struct sSkidSegment {
 	sSkidSegment(); // 0x479e80
 
 	void FUN_0047a200();
-	int FUN_00479ca0(const sVec3* p_pos, const sVec3* p_dir, sVec3* p_side, sVec3* p_delta);
+	int CalculateDirections(const sVec3* p_pos, const sVec3* p_dir, sVec3* p_side, sVec3* p_delta);
 	void FUN_00479f30(float p_width, const sVec3* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid);
-	int FUN_0047a000(sSkidQuad* p_quad, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid);
+	int GenerateStrip(sSkidQuad* p_quad, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid);
 
 	float m_width;      // 0x00
 	sVec3 m_a;          // 0x04 left edge of the last quad
@@ -153,8 +153,8 @@ public:
 	int FUN_0047a770();
 	int FUN_0047a780(int p_a, int p_b, int p_c, int p_d);
 	int FUN_0047a810();
-	void FUN_0047a820(int p_index, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color);
-	void FUN_0047a8a0(int* p_index);
+	void AddSkidmark(int p_index, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color);
+	void CloseSkidmark(int* p_index);
 	float FUN_0047a990();
 	int FUN_0047a9b0();
 

@@ -22,7 +22,7 @@ public:
 	void FUN_004a2fe0();
 	virtual int VTable0x50();
 
-	void FUN_0043ccc0(int p_index, const sVec3* p_pos, float p_speed);
+	void StartCollSFX(int p_index, const sVec3* p_pos, float p_speed);
 	float FUN_0043cd30(float p_speed);
 
 	int m_count;                  // 0x58

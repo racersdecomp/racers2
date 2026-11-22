@@ -36,20 +36,20 @@ cFile::cFile(const char* p_name, int p_mode, int* p_result)
 	m_pos = 0;
 	m_unk0x10 = -1;
 	m_compressed = 0;
-	FUN_004a21f0(p_name, p_mode, p_result);
+	OpenFile(p_name, p_mode, p_result);
 }
 
 // FUNCTION: LEGORACERS2 0x4a21f0
-void cFile::FUN_004a21f0(const char* p_name, int p_mode, int* p_result)
+void cFile::OpenFile(const char* p_name, int p_mode, int* p_result)
 {
 	int result;
 
 	switch (p_mode) {
 	case 0:
-		if (!cFileCat::FUN_004a2500()->FUN_004a2a30(p_name, &result, this)) {
+		if (!cFileCat::GetFileCat()->FUN_004a2a30(p_name, &result, this)) {
 			result = OpenRead(p_name);
 			if (result) {
-				cFileCat::FUN_004a2500()->FUN_004a2810(p_name, this);
+				cFileCat::GetFileCat()->RegisterFileForReading(p_name, this);
 			}
 		}
 		break;
@@ -72,37 +72,37 @@ void cFile::FUN_004a21f0(const char* p_name, int p_mode, int* p_result)
 // FUNCTION: LEGORACERS2 0x4a2290
 int cFile::FUN_004a2290(void* p_buf, int p_size, int p_flag)
 {
-	return cFileCat::FUN_004a2500()->FUN_004a2ba0(this, p_buf, p_size, p_flag);
+	return cFileCat::GetFileCat()->FUN_004a2ba0(this, p_buf, p_size, p_flag);
 }
 
 // FUNCTION: LEGORACERS2 0x4a22b0
-void cFile::FUN_004a22b0()
+void cFile::Size()
 {
-	cFileCat::FUN_004a2500()->FUN_004a2c20(this);
+	cFileCat::GetFileCat()->FUN_004a2c20(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4a22c0
 int cFile::FUN_004a22c0()
 {
-	return cFileCat::FUN_004a2500()->FUN_004a2c40(this);
+	return cFileCat::GetFileCat()->FUN_004a2c40(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4a22d0
 cFile::~cFile()
 {
-	FUN_004a22b0();
+	Size();
 }
 
 // FUNCTION: LEGORACERS2 0x4a22e0
 int cFile::FUN_004a22e0(int p_delta)
 {
-	return cFileCat::FUN_004a2500()->FUN_004a2d20(this, p_delta);
+	return cFileCat::GetFileCat()->FUN_004a2d20(this, p_delta);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2300
-int cFile::FUN_004a2300(const char* p_name)
+int cFile::FileExists(const char* p_name)
 {
-	return cFileCat::FUN_004a2500()->FUN_004a2c60(p_name);
+	return cFileCat::GetFileCat()->FileExists(p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2320
@@ -119,7 +119,7 @@ sFileName::sFileName()
 }
 
 // FUNCTION: LEGORACERS2 0x4a2380
-void sFileName::FUN_004a2380()
+void sFileName::MakeNameTemporary()
 {
 	strcat(m_name, "~");
 }
@@ -179,7 +179,7 @@ void sFileName::FUN_004a2460()
 }
 
 // FUNCTION: LEGORACERS2 0x4a2480
-void sFileName::FUN_004a2480(sFileName* p_out, const char* p_name)
+void sFileName::GetFileName(sFileName* p_out, const char* p_name)
 {
 	strcpy(p_out->m_name, m_name);
 	strcat(p_out->m_name, "\\");
@@ -187,7 +187,7 @@ void sFileName::FUN_004a2480(sFileName* p_out, const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4a2500
-cFileCat* cFileCat::FUN_004a2500()
+cFileCat* cFileCat::GetFileCat()
 {
 	if (!g_fileCat) {
 		static cFileCat g_fileCatInstance;
@@ -209,7 +209,7 @@ cFileCat::cFileCat()
 }
 
 // FUNCTION: LEGORACERS2 0x4a25c0
-void cFileCat::FUN_004a25c0(int p_force)
+void cFileCat::Initialise(int p_force)
 {
 	int i;
 
@@ -227,9 +227,9 @@ void cFileCat::FUN_004a25c0(int p_force)
 	case 0:
 		return;
 	case 1: {
-		m_uniqueNames = (sFileName*) cMemorySystem::GetInstance()->Alloc(0x400000, "cFileCat: Unique file list");
+		m_uniqueNames = (sFileName*) cMemorySystem::GetMemorySys()->GetMemory(0x400000, "cFileCat: Unique file list");
 
-		int exists = FUN_004a2c60(m_dataName) && FUN_004a2c60(m_listName);
+		int exists = FileExists(m_dataName) && FileExists(m_listName);
 		if (!exists) {
 			cFile data(m_dataName, 1, 0);
 			cFile list(m_listName, 1, 0);
@@ -237,7 +237,7 @@ void cFileCat::FUN_004a25c0(int p_force)
 		else {
 			cFile list(m_listName, 0, 0);
 			int size = list.FUN_004a22c0();
-			m_entries = (sFileEntry*) cMemorySystem::GetInstance()->Alloc(size, "cFileCat: File entry list");
+			m_entries = (sFileEntry*) cMemorySystem::GetMemorySys()->GetMemory(size, "cFileCat: File entry list");
 			list.FUN_004a2290(m_entries, size, 1);
 			m_numEntries = size / 0x88;
 
@@ -252,14 +252,14 @@ void cFileCat::FUN_004a25c0(int p_force)
 				m_uniqueNames[i] = *entry;
 			}
 
-			cMemorySystem* mm = cMemorySystem::GetInstance();
+			cMemorySystem* mm = cMemorySystem::GetMemorySys();
 			mm->Free(m_entries);
 
 			cFile data(m_dataName, 0, 0);
 			m_dataSize = data.FUN_004a22c0();
 
 			if (m_dataSize & 0x7ff) {
-				FUN_004ab2a0("offset misaligned");
+				Fatal("offset misaligned");
 			}
 		}
 		break;
@@ -268,7 +268,7 @@ void cFileCat::FUN_004a25c0(int p_force)
 	case 3: {
 		cFile list(m_listName, 0, 0);
 		int size = list.FUN_004a22c0();
-		m_entries = (sFileEntry*) cMemorySystem::GetInstance()->Alloc(size, "cFileCat: File entry list");
+		m_entries = (sFileEntry*) cMemorySystem::GetMemorySys()->GetMemory(size, "cFileCat: File entry list");
 		list.FUN_004a2290(m_entries, size, 1);
 		m_numEntries = size / 0x88;
 
@@ -276,16 +276,16 @@ void cFileCat::FUN_004a25c0(int p_force)
 			m_entries[i].FUN_004a2460();
 		}
 
-		m_dataFile.FUN_004a21f0(m_dataName, 0, 0);
+		m_dataFile.OpenFile(m_dataName, 0, 0);
 		break;
 	}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a2810
-void cFileCat::FUN_004a2810(const char* p_name, cFile* p_file)
+void cFileCat::RegisterFileForReading(const char* p_name, cFile* p_file)
 {
-	FUN_004a25c0(0);
+	Initialise(0);
 
 	switch (m_mode) {
 	case 0:
@@ -307,7 +307,7 @@ void cFileCat::FUN_004a2810(const char* p_name, cFile* p_file)
 
 		if (i == m_numUniqueNames) {
 			if (m_numUniqueNames >= 0x8000) {
-				FUN_004ab2a0("cFileCat: Too many files");
+				Fatal("cFileCat: Too many files");
 			}
 
 			m_uniqueNames[m_numUniqueNames] = name;
@@ -323,7 +323,7 @@ void cFileCat::FUN_004a2810(const char* p_name, cFile* p_file)
 			list.Write(&entry, sizeof(entry));
 
 			int padded = (size + 0x7ff) & ~0x7ff;
-			void* buf = cMemorySystem::GetInstance()->Alloc(padded, "cFileCat: File transfer buffer");
+			void* buf = cMemorySystem::GetMemorySys()->GetMemory(padded, "cFileCat: File transfer buffer");
 			if (padded > 0) {
 				memset(buf, 0xc7, padded);
 			}
@@ -334,7 +334,7 @@ void cFileCat::FUN_004a2810(const char* p_name, cFile* p_file)
 
 			cFile data(m_dataName, 3, 0);
 			data.Write(buf, padded);
-			cMemorySystem::GetInstance()->Free(buf);
+			cMemorySystem::GetMemorySys()->Free(buf);
 			m_dataSize += padded;
 		}
 		break;
@@ -364,7 +364,7 @@ int cFileCat::FUN_004a2a30(const char* p_name, int* p_found, cFile* p_file)
 		return 0;
 	}
 
-	FUN_004a25c0(0);
+	Initialise(0);
 
 	sFileName name(p_name);
 	int start = m_lastIndex;
@@ -434,13 +434,13 @@ int cFileCat::FUN_004a2c40(cFile* p_file)
 }
 
 // FUNCTION: LEGORACERS2 0x4a2c60
-int cFileCat::FUN_004a2c60(const char* p_name)
+int cFileCat::FileExists(const char* p_name)
 {
 	if (m_mode < 2 || m_flags & 1) {
 		return cFile::FUN_004a4b80(p_name);
 	}
 
-	FUN_004a25c0(0);
+	Initialise(0);
 
 	sFileName name(p_name);
 	name.FUN_004a2460();

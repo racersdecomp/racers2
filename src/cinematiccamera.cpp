@@ -92,7 +92,7 @@ void cCinematicCamera::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		if (m_unk0xa0 == 0) {
-			cCinematicDirector* manager = cCinematicDirector::FUN_0045ba20();
+			cCinematicDirector* manager = cCinematicDirector::Instance();
 			manager->FUN_0045bb60(this);
 		}
 
@@ -144,7 +144,7 @@ int cCinematicCamera::VTable0x50(const sVec3* p_pos)
 void cCinematicCamera::FUN_0045b580(cObject* p_spline)
 {
 	m_unk0x7c = new cCinematicSpline;
-	m_unk0x7c->FUN_0045dc40(p_spline);
+	m_unk0x7c->SetSpline(p_spline);
 }
 
 // FUNCTION: LEGORACERS2 0x45b5c0

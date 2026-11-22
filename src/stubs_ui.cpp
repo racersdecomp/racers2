@@ -219,7 +219,7 @@ sGfCharacter g_unk0x543734[0x3e] = {
 	{ g_unk0x553888, -1, { -1, -1, 2 } },
 };
 
-// The table is followed by g_unk0x53eecc in .data; cGameManager::FUN_0040a970 loops up to that address.
+// The table is followed by g_unk0x53eecc in .data; cGameManager::InitialiseGameData loops up to that address.
 // GLOBAL: LEGORACERS2 0x53ee68
 int g_unk0x53ee68[25] = {2, 3, 3, 3, 0, 2, 3, 3, 3, 2, 3, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 3, 4, 3};
 

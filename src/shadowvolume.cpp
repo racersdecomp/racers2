@@ -74,7 +74,7 @@ inline int FUN_inline_VecNear(const sVec3& p_a, const sVec3& p_b)
 // its group 2 (or 1), or only counts a user when the model already has it. p_texture is the
 // shadow texture name (a char*), 0 = the renderer's default shadow texture.
 // FUNCTION: LEGORACERS2 0x4c5bb0
-void cModel::FUN_004c5bb0(int p_enable, int p_texture)
+void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 {
 	int retry = 0;
 	int type = 2;
@@ -87,14 +87,14 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 	int vbase;
 	int meshIndex;
 
-	g_renderer->FUN_004be650();
+	g_renderer->InitialiseProjectedShadows();
 	if (m_shadow == 0) {
 		m_shadow = new sShadowInfo;
 	}
 
 	int user = m_shadow->m_unk0x34++;
 	if (p_texture != 0) {
-		m_shadow->m_unk0x28 = g_renderer->FUN_004c0b70((const char*) p_texture, 0, -1, 1, 1);
+		m_shadow->m_unk0x28 = g_renderer->LoadTexture((const char*) p_texture, 0, -1, 1, 1);
 		if (user < 0x20) {
 			m_shadow->m_unk0x2c |= 1 << user;
 		}
@@ -117,9 +117,9 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 			return;
 		}
 
-		sShadowFace* faces = (sShadowFace*) cMemorySystem::GetInstance()->FUN_004a40d0(24000, "Temp shadow faces");
-		sShadowEdge* edges = (sShadowEdge*) cMemorySystem::GetInstance()->FUN_004a40d0(180000, "Temp shadow edges");
-		sVec3* vectors = (sVec3*) cMemorySystem::GetInstance()->FUN_004a40d0(36000, "Temp shadow vectors");
+		sShadowFace* faces = (sShadowFace*) cMemorySystem::GetMemorySys()->GetMemoryHigh(24000, "Temp shadow faces");
+		sShadowEdge* edges = (sShadowEdge*) cMemorySystem::GetMemorySys()->GetMemoryHigh(180000, "Temp shadow edges");
+		sVec3* vectors = (sVec3*) cMemorySystem::GetMemorySys()->GetMemoryHigh(36000, "Temp shadow vectors");
 
 		for (;;) {
 			numEdges = 0;
@@ -331,9 +331,9 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 			}
 		}
 
-		m_shadow->m_unk0x04 = (char*) cMemorySystem::GetInstance()->Alloc(kept * 12, "Shadow face info");
+		m_shadow->m_unk0x04 = (char*) cMemorySystem::GetMemorySys()->GetMemory(kept * 12, "Shadow face info");
 		sVec3* outFace = (sVec3*) m_shadow->m_unk0x04;
-		m_shadow->m_unk0x00 = (char*) cMemorySystem::GetInstance()->Alloc(outEdges * 0x24, "Shadow edge info");
+		m_shadow->m_unk0x00 = (char*) cMemorySystem::GetMemorySys()->GetMemory(outEdges * 0x24, "Shadow edge info");
 		sShadowOutEdge* out = (sShadowOutEdge*) m_shadow->m_unk0x00;
 		m_shadow->m_unk0x08 = outEdges;
 		m_shadow->m_unk0x0c = kept;
@@ -370,9 +370,9 @@ void cModel::FUN_004c5bb0(int p_enable, int p_texture)
 			}
 		}
 
-		cMemorySystem::GetInstance()->Free(vectors);
-		cMemorySystem::GetInstance()->Free(edges);
-		cMemorySystem::GetInstance()->Free(faces);
+		cMemorySystem::GetMemorySys()->Free(vectors);
+		cMemorySystem::GetMemorySys()->Free(edges);
+		cMemorySystem::GetMemorySys()->Free(faces);
 	}
 
 	if (user < 0x20) {
@@ -397,7 +397,7 @@ inline void FUN_inline_ScaleColour(unsigned char* p_colour, unsigned int p_alpha
 // Draws the shadow volume of an instance: for every edge on the silhouette (one face towards the
 // light, the other away) a quad from the edge to the edge pushed 50 units along the light.
 // FUNCTION: LEGORACERS2 0x4c6980
-void cModel::FUN_004c6980(cRenderObject* p_inst)
+void cModel::BuildShadowVolume(cRenderObject* p_inst)
 {
 	sMatrix33 matrix;
 	sQuat* rot = &p_inst->m_rot;
@@ -405,7 +405,7 @@ void cModel::FUN_004c6980(cRenderObject* p_inst)
 	sVec3 light = *(sVec3*) &p_inst->m_unk0xd8;
 	if (g_renderer->VTable0x190() != 0 && (m_shadow != 0 ? m_shadow->m_unk0x04 != 0 : 0) && m_shadow->m_unk0x10 != 0) {
 		sMatrix33 transposed;
-		transposed.FUN_004a5040(matrix);
+		transposed.Transpose(matrix);
 		light.FUN_004a4e00(transposed);
 		sVec3 ext = light;
 		ext *= 50.0f;
@@ -478,7 +478,7 @@ void cModel::FUN_004c6980(cRenderObject* p_inst)
 // Releases one user of the shadow data; the last user frees it. The renderer's shadow quad
 // loses a reference as well.
 // FUNCTION: LEGORACERS2 0x4c6c90
-void cModel::FUN_004c6c90()
+void cModel::DeleteShadowInfo()
 {
 	if (m_shadow != 0) {
 		m_shadow->m_unk0x34--;
@@ -488,19 +488,19 @@ void cModel::FUN_004c6c90()
 				m_shadow->m_unk0x30 &= ~bit;
 				if (m_shadow->m_unk0x30 == 0) {
 					if (m_shadow->m_unk0x00 != 0) {
-						cMemorySystem* mm = cMemorySystem::GetInstance();
+						cMemorySystem* mm = cMemorySystem::GetMemorySys();
 						mm->Free(m_shadow->m_unk0x00);
 					}
 
 					if (m_shadow->m_unk0x04 != 0) {
-						cMemorySystem* mm = cMemorySystem::GetInstance();
+						cMemorySystem* mm = cMemorySystem::GetMemorySys();
 						mm->Free(m_shadow->m_unk0x04);
 					}
 				}
 			}
 
 			if ((m_shadow->m_unk0x2c & (1 << m_shadow->m_unk0x34)) != 0) {
-				g_renderer->FUN_004c0ee0(m_shadow->m_unk0x28, 1);
+				g_renderer->UnloadTexture(m_shadow->m_unk0x28, 1);
 			}
 
 			if (m_shadow->m_unk0x34 == 0) {
@@ -509,7 +509,7 @@ void cModel::FUN_004c6c90()
 			}
 		}
 
-		g_renderer->FUN_004be860();
+		g_renderer->ShutdownProjectedShadows();
 	}
 }
 
@@ -531,8 +531,8 @@ sShadowInfo* sShadowInfo::FUN_004c6d60(sShadowInfo* p_other)
 	}
 
 	if (p_other->m_unk0x04 != 0) {
-		m_unk0x04 = (char*) cMemorySystem::GetInstance()->Alloc(m_unk0x0c * 12, "Shadow face info");
-		m_unk0x00 = (char*) cMemorySystem::GetInstance()->Alloc(m_unk0x08 * 0x24, "Shadow edge info");
+		m_unk0x04 = (char*) cMemorySystem::GetMemorySys()->GetMemory(m_unk0x0c * 12, "Shadow face info");
+		m_unk0x00 = (char*) cMemorySystem::GetMemorySys()->GetMemory(m_unk0x08 * 0x24, "Shadow edge info");
 		FUN_inline_Memcpy(m_unk0x00, p_other->m_unk0x00, m_unk0x08 * 0x24);
 		FUN_inline_Memcpy(m_unk0x04, p_other->m_unk0x04, m_unk0x0c * 12);
 		m_unk0x30 |= 1 << m_unk0x34;
@@ -545,19 +545,19 @@ sShadowInfo* sShadowInfo::FUN_004c6d60(sShadowInfo* p_other)
 // Reads the "SHA0" chunk of a model file: the face normals and the edges. Any other chunk is
 // skipped.
 // FUNCTION: LEGORACERS2 0x4c6e80
-void cModel::FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size)
+void cModel::ReadShadowInfo(cFile* p_file, int p_tag, unsigned int p_size)
 {
 	if (p_tag == 0x30414853) {
 		if (g_renderer->VTable0x190() == 1) {
-			g_renderer->FUN_004be650();
+			g_renderer->InitialiseProjectedShadows();
 			m_shadow = new sShadowInfo;
 			p_file->FUN_004a2290(&m_shadow->m_unk0x0c, 4, 1);
-			cMemorySystem* mm = cMemorySystem::GetInstance();
-			m_shadow->m_unk0x04 = (char*) mm->Alloc(m_shadow->m_unk0x0c * 12, "Shadow face info");
+			cMemorySystem* mm = cMemorySystem::GetMemorySys();
+			m_shadow->m_unk0x04 = (char*) mm->GetMemory(m_shadow->m_unk0x0c * 12, "Shadow face info");
 			p_file->FUN_004a2290(m_shadow->m_unk0x04, m_shadow->m_unk0x0c * 12, 1);
 			p_file->FUN_004a2290(&m_shadow->m_unk0x08, 4, 1);
-			mm = cMemorySystem::GetInstance();
-			m_shadow->m_unk0x00 = (char*) mm->Alloc(m_shadow->m_unk0x08 * 0x24, "Shadow edge info");
+			mm = cMemorySystem::GetMemorySys();
+			m_shadow->m_unk0x00 = (char*) mm->GetMemory(m_shadow->m_unk0x08 * 0x24, "Shadow edge info");
 			p_file->FUN_004a2290(m_shadow->m_unk0x00, m_shadow->m_unk0x08 * 0x24, 1);
 			m_shadow->m_unk0x30 |= 1 << m_shadow->m_unk0x34;
 			m_shadow->m_unk0x34++;
@@ -572,7 +572,7 @@ void cModel::FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size)
 // Draws the shadow an instance throws on the objects around it (the renderer's list): the shadow
 // quad is projected onto each object's mesh, darker the closer the object is below the instance.
 // FUNCTION: LEGORACERS2 0x4c6fe0
-void cRenderer::FUN_004c6fe0(cRenderObject* p_inst)
+void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 {
 	unsigned int colour = 0xa0a0a0a0;
 	sVec3 ox;
@@ -740,7 +740,7 @@ void cRenderer::FUN_004c6fe0(cRenderObject* p_inst)
 // Fits the projected shadow to the model's bounding box: the centre of the box in x and z, the
 // half extents scaled by the two factors.
 // FUNCTION: LEGORACERS2 0x4c75d0
-void sShadowInfo::FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b)
+void sShadowInfo::SetDimensions(sModelBounds* p_bounds, float p_a, float p_b)
 {
 	sVec3 min;
 	min.m_x = 2147483648.0f;
@@ -788,7 +788,7 @@ void sShadowInfo::FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4c7700
-void sShadowInfo::FUN_004c7700()
+void sShadowInfo::SetNoOffset()
 {
 	sVec3 zero;
 	zero.m_x = 0;

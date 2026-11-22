@@ -135,7 +135,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 							}
 						}
 
-						((sTerrainMip*) (tile + 0x90 + lod * 0x20))->FUN_004cb340(&flags);
+						((sTerrainMip*) (tile + 0x90 + lod * 0x20))->SetMipEdges(&flags);
 					}
 
 					rows = p_terrain->m_tilesY;
@@ -247,7 +247,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 		material.m_v[1] = 1.0f;
 		material.m_v[2] = 1.0f;
 		material.m_v[3] = 1.0f;
-		sUnk0x4c06d0* mat = ((cRenderer*) this)->FUN_004c06d0(m_unk0xc7ed8);
+		sUnk0x4c06d0* mat = ((cRenderer*) this)->GetMaterial(m_unk0xc7ed8);
 
 		if (intensity > 1.0f) {
 			material.m_v[0] = intensity;
@@ -283,7 +283,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	float* thresholds = (float*) ((char*) p_terrain + 0x1d8 + maxLod * 4);
 	char* cursor = tile;
 
-	p_terrain->FUN_004cb530();
+	p_terrain->SetupDynamicMipDists();
 
 	if (m_unk0x4d0 <= 3) {
 		maxLod--;
@@ -501,7 +501,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 									FUN_inline_SetSource((int) m_unk0xc7ee0, 0x24, 0x152);
 								}
 
-								if (FUN_0049a760()->VTable0x30() != 0) {
+								if (GetApp()->VTable0x30() != 0) {
 									SetRenderState((D3DRENDERSTATETYPE) 8, 2);
 									// Yellow as one dword (the original pushes it from a register; a byte-wise
 									// sColour4 local costs a frame slot it does not have).
@@ -913,7 +913,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 
 	unsigned short* out = FIELD(unsigned short*, indexObject, 0x10);
 	unsigned short* indices = out;
-	sTerrainTile* origin = p_terrain->FUN_004ca850(0, 0);
+	sTerrainTile* origin = p_terrain->GetGridInfo(0, 0);
 	float invX = 1.0f / (origin->m_corner[2].m_pos.m_x - origin->m_min.m_x);
 	float invZ = 1.0f / (origin->m_corner[4].m_pos.m_z - origin->m_min.m_z);
 
@@ -1020,7 +1020,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 
 		for (int tz = z0; tz <= z1; tz++) {
 			for (int tx = x0; tx <= x1; tx++) {
-				tile = p_terrain->FUN_004ca850(tx, tz);
+				tile = p_terrain->GetGridInfo(tx, tz);
 				int level;
 
 				if (p_mode == 1) {
@@ -1211,7 +1211,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 			cz = p_terrain->m_tilesY - 1;
 		}
 
-		tile = p_terrain->FUN_004ca850(cx, cz);
+		tile = p_terrain->GetGridInfo(cx, cz);
 		centre.m_x -= p_terrain->m_offset.m_x;
 		centre.m_z -= p_terrain->m_offset.m_z;
 		lastX = tile->m_mip[0].m_width - 1;
@@ -1283,7 +1283,7 @@ void cDisplay::FUN_004ec2c0(int p_value)
 		params.m_specular.m_r = black;
 		params.m_opacity = 0.0f;
 		params.m_blend = (IsHardwareTnL() == 1) ? 4 : 3;
-		material.FUN_004c11e0(params);
+		material.Convert(params);
 		m_unk0xc7ed8 = ((cRenderer*) this)->FUN_004c0770(&material, 0);
 		m_numVertices = 0x2420;
 		m_unk0xc7ee8 = FUN_004e9e10((void*) 1, 0x4a60);

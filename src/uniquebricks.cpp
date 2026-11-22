@@ -29,9 +29,9 @@ void cLegoUniqueBlocks::FUN_004a2f10()
 
 	cFile file(m_fileName.m_name, 0, 0);
 	int size = file.FUN_004a22c0();
-	char* buffer = (char*) cMemorySystem::GetInstance()->Alloc(size + 0x40, "temp buffer for ubnames");
+	char* buffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(size + 0x40, "temp buffer for ubnames");
 	file.FUN_004a2290(buffer, size, 1);
-	file.FUN_004a22b0();
+	file.Size();
 
 	char* end = buffer + size - 1;
 	char* cursor = buffer;
@@ -46,7 +46,7 @@ void cLegoUniqueBlocks::FUN_004a2f10()
 		}
 	} while (!done);
 
-	cMemorySystem::GetInstance()->Free(buffer);
+	cMemorySystem::GetMemorySys()->Free(buffer);
 
 	if (m_useCollision) {
 		m_collision = new cBrickCollisionData(this);
@@ -55,13 +55,13 @@ void cLegoUniqueBlocks::FUN_004a2f10()
 		m_collision = 0;
 	}
 
-	FUN_00404a40(m_unk0x1f0);
+	InitialiseUniqueModelBlocks(m_unk0x1f0);
 }
 
 // FUNCTION: LEGORACERS2 0x404420
 void cLegoUniqueBlocks::FUN_004a2fe0()
 {
-	FUN_00404e00();
+	ShutDownUniqueModelBlocks();
 	if (m_collision) {
 		delete m_collision;
 	}
@@ -250,10 +250,10 @@ void cLegoUniqueBlocks::FUN_004047b0(sBrickInfo* p_info)
 }
 
 // FUNCTION: LEGORACERS2 0x404830
-sFileName* cLegoUniqueBlocks::FUN_00404830(int p_id, int* p_category)
+sFileName* cLegoUniqueBlocks::GetName(int p_id, int* p_category)
 {
 	if (p_id >= m_count) {
-		FUN_004ab2a0("invalid name ID in uniqueblocknames");
+		Fatal("invalid name ID in uniqueblocknames");
 	}
 
 	*p_category = m_bricks[p_id].m_category;
@@ -273,50 +273,50 @@ int cLegoUniqueBlocks::FUN_00404870(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4048e0
-int cLegoUniqueBlocks::FUN_004048e0(int p_id)
+int cLegoUniqueBlocks::IsBlockActive(int p_id)
 {
 	if (p_id >= m_count) {
-		FUN_004ab2a0("invalid name ID in uniqueblocknames");
+		Fatal("invalid name ID in uniqueblocknames");
 	}
 
 	return m_bricks[p_id].m_unk0x00;
 }
 
 // FUNCTION: LEGORACERS2 0x404920
-float cLegoUniqueBlocks::FUN_00404920(int p_id)
+float cLegoUniqueBlocks::GetBrickScale(int p_id)
 {
 	if (p_id >= m_count) {
-		FUN_004ab2a0("invalid name ID in uniqueblocknames");
+		Fatal("invalid name ID in uniqueblocknames");
 	}
 
 	return m_bricks[p_id].m_scale;
 }
 
 // FUNCTION: LEGORACERS2 0x404960
-int cLegoUniqueBlocks::FUN_00404960(int p_id)
+int cLegoUniqueBlocks::GetBrickOriIndex(int p_id)
 {
 	if (p_id >= m_count) {
-		FUN_004ab2a0("invalid name ID in uniqueblocknames");
+		Fatal("invalid name ID in uniqueblocknames");
 	}
 
 	return m_bricks[p_id].m_ori;
 }
 
 // FUNCTION: LEGORACERS2 0x4049a0
-float cLegoUniqueBlocks::FUN_004049a0(int p_id)
+float cLegoUniqueBlocks::GetBrickOffset(int p_id)
 {
 	if (p_id >= m_count) {
-		FUN_004ab2a0("invalid name ID in uniqueblocknames");
+		Fatal("invalid name ID in uniqueblocknames");
 	}
 
 	return m_bricks[p_id].m_offset;
 }
 
 // FUNCTION: LEGORACERS2 0x4049e0
-int cLegoUniqueBlocks::FUN_004049e0(int p_id)
+int cLegoUniqueBlocks::GetWorldMask(int p_id)
 {
 	if (p_id >= m_count) {
-		FUN_004ab2a0("invalid name ID in uniqueblocknames");
+		Fatal("invalid name ID in uniqueblocknames");
 	}
 
 	return m_bricks[p_id].m_unk0x138;

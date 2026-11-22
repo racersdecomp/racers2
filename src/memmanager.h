@@ -18,15 +18,15 @@ public:
 	cMemorySystem();
 	~cMemorySystem() {}
 
-	static cMemorySystem* GetInstance();
+	static cMemorySystem* GetMemorySys();
 	void Enter();
 	void Leave();
 	void FUN_004a4040();
-	void* Alloc(size_t p_size, const char* p_tag);
-	void* FUN_004a40d0(size_t p_size, const char* p_tag);
+	void* GetMemory(size_t p_size, const char* p_tag);
+	void* GetMemoryHigh(size_t p_size, const char* p_tag);
 	void Free(void* p_ptr);
-	void* AllocBlock(unsigned int p_size, int p_front);
-	void FreeBlock(void* p_ptr);
+	void* InternalMalloc(unsigned int p_size, int p_front);
+	void InternalFree(void* p_ptr);
 	void UpdateRover();
 	sMemBlock* FindNextFit(sMemBlock** p_start, unsigned int p_units);
 	sMemBlock* FindFromEnd(sMemBlock** p_start, unsigned int p_units);

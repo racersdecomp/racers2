@@ -131,7 +131,7 @@ public:
 	void FUN_004d7300() { ((cSplineLinker*) this)->FUN_004d7300(); }
 };
 
-// FUN_0045ba20: cCinematicDirector (cinematicmanager.h). FUN_0047e360: cTriggerManager (unk5331f0.h).
+// Instance: cCinematicDirector (cinematicmanager.h). FUN_0047e360: cTriggerManager (unk5331f0.h).
 
 // Per-player data in the array at gpRaceData (0x344 bytes each; sEventPlayerRec, stubs_g6.h).
 typedef sEventPlayerRec sUnk0x53e3c0Player;
@@ -175,12 +175,12 @@ public:
 	virtual void VTable0x74(int p_a);
 
 	// The AI object's methods (cLegoRacer 0x4483b0 - 0x44b0d0, cBonusAIObject 0x447190; not merged yet).
-	void FUN_004496a0(int p_a) { ((cUnk0xe0*) this)->FUN_004496a0(p_a); }
-	void FUN_00447990(); // cBonusAIObject's (unk447190.h; inline in cutscene.cpp)
-	void FUN_00447a00(); // likewise
+	void FreezePlayer(int p_a) { ((cUnk0xe0*) this)->FreezePlayer(p_a); }
+	void SetModeDriving(); // cBonusAIObject's (unk447190.h; inline in cutscene.cpp)
+	void SetModeStanding(); // likewise
 	void FUN_0044a4c0(); // cLegoRacer's (aisupervisor.h; inline in cutscene.cpp)
 	void FUN_0044a4e0(); // likewise
-	void FUN_0044a550(int p_a) { ((cUnk0xe0*) this)->FUN_0044a550(p_a); }
+	void SetIgnoreControllerInputs(int p_a) { ((cUnk0xe0*) this)->SetIgnoreControllerInputs(p_a); }
 
 	int m_unk0x58;        // 0x58 player index
 	char m_unk0x5c[8];
@@ -207,25 +207,25 @@ public:
 	int VTable0x18(float p_time); // 0x47f420 slot 6: update by state
 	void FUN_004a2fe0();          // 0x47f330 slot 7: shut down
 
-	int FUN_0047f4b0(float p_time);
-	int FUN_0047f630(float p_time);
+	int ProcessStateActive(float p_time);
+	int ProcessStateYesNo(float p_time);
 	int FUN_0047f6a0(float p_time);
 	void FUN_0047f6e0();
-	void FUN_0047f730();
-	void FUN_0047fa00(cCutsceneTarget* p_target, int p_a);
-	void FUN_0047fb70();
-	void FUN_0047fd10();
+	void ExecutePendingEvents();
+	void Activate(cCutsceneTarget* p_target, int p_a);
+	void DeActivate();
+	void Start();
 	void FUN_0047fda0();
-	void FUN_0047fe00(float p_time);
+	void UpdateActors(float p_time);
 	void FUN_0047fe40(int p_slot);
-	void FUN_0047fe60(float* p_time);
-	void FUN_0047ff90(float p_speed);
-	void FUN_00480060();
-	void FUN_004800f0();
-	void FUN_00480140(int p_i, int p_a, int p_b, int p_c, float p_f);
+	void ProcessFastForward(float* p_time);
+	void SetSpeed(float p_speed);
+	void EnterYesNoState();
+	void EnterSparkyMenuState();
+	void StartSplineLinker(int p_i, int p_a, int p_b, int p_c, float p_f);
 	cObject* FUN_004801a0(int p_i);
 	// FUN_0047d0b0: the list is the same object as cEventList (eventlist.h); event.cpp calls it there.
-	int FUN_004801c0();
+	int IsRunning();
 	unsigned int FUN_004801e0();
 	int FUN_00480200();
 	void FUN_00480210(float p_after, float p_delta);
@@ -275,7 +275,7 @@ extern int g_unk0x572f80;          // count
 
 cCutscene* FUN_0047f820(const char* p_name);
 void FUN_0047f910(const char* p_name);
-void FUN_00480340(cCutsceneTarget* p_target);
+void OnFootHack(cCutsceneTarget* p_target);
 cCutscene* FUN_0047f990(const char* p_name);
 
 #endif // CUTSCENE_H

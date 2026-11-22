@@ -74,18 +74,18 @@ public:
 	void FUN_004a2fe0();           // slot 7: shut down
 	virtual int VTable0x50();      // size of the object
 
-	void FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_size, int p_speaker, int p_mode,
+	void Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_size, int p_speaker, int p_mode,
 					  int p_maxLines, int p_player);                          // show a text
-	void FUN_00438540();                                                      // hide (not in this unit's scope)
-	float FUN_004385c0(const wchar_t* p_text, float* p_width);                // lay out; returns the height
-	void FUN_00438940(const wchar_t* p_text, wchar_t* p_out, int p_max, int* p_consumed, int* p_copied);
+	void End();                                                      // hide (not in this unit's scope)
+	float SplitUpText(const wchar_t* p_text, float* p_width);                // lay out; returns the height
+	void CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, int* p_consumed, int* p_copied);
 	int FUN_00438ac0(const wchar_t* p_text, const wchar_t** p_out);           // "~~ACC" etc: control text
 	void FUN_00438b50(float p_speed);
 	int FUN_00438be0();                                                       // a local human player is pressing a button
-	void FUN_00438c40();                                                      // start the voice
+	void StartJibber();                                                      // start the voice
 	void FUN_00438c90();                                                      // stop the voice
-	void FUN_00438cb0(float p_dt);                                            // keep the voice going
-	cSoundVoice* FUN_00438d60(int p_speaker, int* p_last);                    // start a random clip
+	void UpdateJibber(float p_dt);                                            // keep the voice going
+	cSoundVoice* GetRandomJibber(int p_speaker, int* p_last);                    // start a random clip
 
 	int m_active;                        // 0x58
 	int m_speaker;                       // 0x5c index into g_textBoxSpeakers
@@ -122,7 +122,7 @@ public:
 	virtual int VTable0x50();               // size of the object
 
 	// The speech bubble calls of the voice player (voiceplayer.cpp; stubs in stubs_ui.cpp).
-	cTextBox* FUN_00438fd0(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, int p_unk, int p_mode, int p_arg);
+	cTextBox* StartTextBox(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, int p_unk, int p_mode, int p_arg);
 	void FUN_00439030();
 	void FUN_00439040(float p_speed);
 	void FUN_00439050(float p_speed);

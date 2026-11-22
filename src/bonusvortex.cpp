@@ -120,14 +120,14 @@ void cBonusVortex::FUN_004a2f10()
 		for (i = 0; i < 16; i++) {
 			nameA[53] = (char) ((i + 1) / 10) + '0';
 			nameA[54] = (char) ((i + 1) % 10) + '0';
-			m_funnelTex[i] = g_renderer->FUN_004c0b70(nameA, 0, -1, 1, 1);
+			m_funnelTex[i] = g_renderer->LoadTexture(nameA, 0, -1, 1, 1);
 		}
 
 		char nameB[] = "game data\\common\\effects\\common\\textures\\tornado\\whisp01.tga";
 		for (i = 0; i < 6; i++) {
 			nameB[54] = (char) ((i + 1) / 10) + '0';
 			nameB[55] = (char) ((i + 1) % 10) + '0';
-			m_coneTex[i] = g_renderer->FUN_004c0b70(nameB, 0, -1, 1, 1);
+			m_coneTex[i] = g_renderer->LoadTexture(nameB, 0, -1, 1, 1);
 		}
 	}
 
@@ -228,7 +228,7 @@ void cBonusVortex::FUN_004a2f10()
 	m_angleC = 0.0f;
 
 	for (i = 4; i >= 0; i--) {
-		cRandom* rnd = FUN_004b99b0();
+		cRandom* rnd = GetRandomWrapper();
 		m_whisp[i] = VortexRand(rnd, c_pi + c_pi);
 	}
 
@@ -249,7 +249,7 @@ void cBonusVortex::FUN_004a2fe0()
 	int* tex = &m_coneTex[5];
 	int i = 6;
 	do {
-		g_renderer->FUN_004c0ee0(*tex, 1);
+		g_renderer->UnloadTexture(*tex, 1);
 		tex--;
 		i--;
 	} while (i != 0);
@@ -257,7 +257,7 @@ void cBonusVortex::FUN_004a2fe0()
 	tex = &m_funnelTex[15];
 	i = 16;
 	do {
-		g_renderer->FUN_004c0ee0(*tex, 1);
+		g_renderer->UnloadTexture(*tex, 1);
 		tex--;
 		i--;
 	} while (i != 0);
@@ -349,7 +349,7 @@ static inline float VortexCos(float p_x)
 // FUNCTION: LEGORACERS2 0x439bd0
 void cBonusVortex::FUN_004aa790()
 {
-	if (m_active && (m_unk0x48 == 0 || FUN_004aa540())) {
+	if (m_active && (m_unk0x48 == 0 || IsVisible())) {
 		sVec3 centre = m_pos;
 
 		static sVortexPoint WhorlCentreLevels[6];

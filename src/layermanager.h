@@ -21,7 +21,7 @@ struct sLayerMasks {
 };
 
 // Named object-category masks ("layers"). The world (vtable 0x534ac8) finds its layer manager by
-// the class name "ceLayerManager" (0x49b06c) and asks it for masks with FUN_004e6610.
+// the class name "ceLayerManager" (0x49b06c) and asks it for masks with GetLayerMask.
 // SIZE 0x288
 // VTABLE: LEGORACERS2 0x536bf0
 class cLayerManager : public cObject {
@@ -30,7 +30,7 @@ public:
 
 	virtual int FUN_004e6600(); // vtable+0x50, size of the object
 
-	int FUN_004e6610(const char* p_name, cBitSet* p_mask);
+	int GetLayerMask(const char* p_name, cBitSet* p_mask);
 
 	sLayerMasks m_layers;     // 0x058
 	sName24 m_layerNames[10]; // 0x198

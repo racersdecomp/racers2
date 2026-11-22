@@ -25,8 +25,8 @@ public:
 
 	void FUN_0045f8d0();                              // give every text the current font
 	void FUN_0045f900(const char* p_text, int p_slot); // set one text
-	void FUN_0045f930(int p_slot);                    // clear one text
-	void FUN_0045f950(int p_slot, const char* p_format, ...); // printf into one text
+	void ClearString(int p_slot);                    // clear one text
+	void PrintSpec(int p_slot, const char* p_format, ...); // printf into one text
 
 	cTextString* m_texts[4]; // 0x58
 };

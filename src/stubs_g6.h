@@ -28,7 +28,7 @@
 #include "model.h"
 
 // Real classes behind g6's provisional names.
-inline cCinematicDirector* FUN_0045ba20() { return cCinematicDirector::FUN_0045ba20(); }
+inline cCinematicDirector* Instance() { return cCinematicDirector::Instance(); }
 typedef cCinematicSpline cEventBuffer;           // buffer allocated by cCinematicEvent::FUN_004807d0 (0x30 bytes)
 typedef cScriptActor cEventActor;              // actors addressed by events
 typedef cEffectScreenFades cUnk0x478dd0;

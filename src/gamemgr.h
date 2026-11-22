@@ -40,7 +40,7 @@
 struct sGmTextSlot {
 	inline void FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, float p_delta, int p_flag); // create a text under the previous one
 	inline float FUN_0040e430();                                                                    // bottom edge of the text
-	inline void FUN_0040e450();                                                                     // shrink it to fit the screen
+	inline void FitToScreenWidth();                                                                     // shrink it to fit the screen
 
 	cTextString* m_text; // 0x00
 };
@@ -59,7 +59,7 @@ struct sGmTextList {
 	}
 
 	void FUN_004086a0(); // free the texts
-	void FUN_0040c460(); // credits: create the texts (racemanager.cpp)
+	void InitText(); // credits: create the texts (racemanager.cpp)
 
 	int m_count;                 // 0x00
 	cTextString* m_items[180];  // 0x04
@@ -147,8 +147,8 @@ public:
 	// The real class is specialglyphs.h cUnk0x679b74 (its m_unk0x00 is this vtable pointer).
 	virtual void VTable0x00() { ((cUnk0x679b74*) this)->FUN_004334c0(); } // 0x4334c0 init
 	virtual void VTable0x04() { ((cUnk0x679b74*) this)->FUN_00433640(); } // 0x433640 shut down
-	void FUN_00433680() { ((cUnk0x679b74*) this)->FUN_00433680(); }
-	void FUN_00433700() { ((cUnk0x679b74*) this)->FUN_00433700(); }
+	void LoadTextures() { ((cUnk0x679b74*) this)->LoadTextures(); }
+	void UnloadTextures() { ((cUnk0x679b74*) this)->UnloadTextures(); }
 
 	char m_unk0x04[0x54 - 0x04];
 	int m_unk0x54;               // 0x54
@@ -163,7 +163,7 @@ public:
 class cGmObj0xb8 : public cObject {
 public:
 	cGmObj0xb8(sObjectDescHeader* p_desc); // 0x4935b0
-	void FUN_00494a50();
+	void LoadingComplete();
 
 	char m_unk0x58[0x5c - 0x58];
 	int m_unk0x5c;               // 0x5c (3 = the network layer is active)
@@ -176,8 +176,8 @@ class cGmObj0xcc {
 public:
 	// The real class is fontset.h cLegoFontManager (gamemgr.cpp allocates that one).
 	void FUN_0042ce80() { ((cLegoFontManager*) this)->FUN_0042ce80(); }
-	void FUN_0042cef0(int p_a) { ((cLegoFontManager*) this)->FUN_0042cef0(p_a); }
-	void FUN_0042d020(int p_a) { ((cLegoFontManager*) this)->FUN_0042d020(p_a); }
+	void LoadFonts(int p_a) { ((cLegoFontManager*) this)->LoadFonts(p_a); }
+	void DestroyFonts(int p_a) { ((cLegoFontManager*) this)->DestroyFonts(p_a); }
 
 	char m_unk0x00[0x20];
 };
@@ -362,10 +362,10 @@ public:
 	void FUN_004a2f10(); // vtable+0x10, 0x49ae80: load the world file
 	void FUN_004a2fe0(); // vtable+0x1c, 0x49b120: shut down
 
-	void FUN_0049b190(const sName24& p_name, int p_a); // push a frame: create the objects of a layer
+	void LoadLayerMask(const sName24& p_name, int p_a); // push a frame: create the objects of a layer
 	void FUN_0049b2e0(const sName24& p_name);         // pop a frame: delete its objects
-	void FUN_0049b340(float p_from, float p_to);      // initialise the objects of every frame
-	void FUN_0049b4d0();                              // shut down the objects of every frame
+	void InitialiseGameObjects(float p_from, float p_to);      // initialise the objects of every frame
+	void ShutdownGameObjects();                              // shut down the objects of every frame
 
 	// One frame of the nested load stack (0x24 bytes): the layer name, then the objects it owns.
 	struct sFrame {
@@ -387,8 +387,8 @@ public:
 	sFrame m_frames[10];             // 0x32f4
 };
 
-void FUN_0042a860();
-// FUN_0045ba20: stubs_g6.h (inline, cCinematicDirector::FUN_0045ba20).
+void RequestExitGame();
+// Instance: stubs_g6.h (inline, cCinematicDirector::Instance).
 void FUN_0047e3b0();
 void FUN_0045ba70();
 

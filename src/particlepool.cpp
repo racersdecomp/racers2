@@ -102,7 +102,7 @@ void cParticleManager::FUN_004bd4a0(cUnk0x67a318Client* p_client)
 }
 
 // FUNCTION: LEGORACERS2 0x4bd4f0
-sUnk0x67a318Node* cParticleManager::FUN_004bd4f0()
+sUnk0x67a318Node* cParticleManager::GetParticle()
 {
 	sUnk0x67a318Node* node = m_free;
 	if (node == 0) {
@@ -131,7 +131,7 @@ sUnk0x67a318Node* cParticleManager::FUN_004bd4f0()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd590
-void cParticleManager::FUN_004bd590(sUnk0x67a318Node* p_node)
+void cParticleManager::FreeParticle(sUnk0x67a318Node* p_node)
 {
 	if (p_node) {
 		sUnk0x67a318Node* next = p_node->m_next;

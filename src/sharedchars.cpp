@@ -29,7 +29,7 @@ inline void FUN_inline_Place(cCharacter* p_c, const sVec3& p_pos, const sQuat& p
 // Static initialisers: 0x47b4f0/0x47b500 (2 pi, from maths.h), 0x47b510/0x47b520 (g_noName),
 // 0x47b530/0x47b540, 0x47b560/0x47b570, 0x47b7a0/0x47b7b0, 0x47b960/0x47b970, 0x47bab0/0x47bac0,
 // 0x47bc00/0x47bc10, 0x47be40/0x47be50 (the descriptions). The static destructor stub 0x47b5d0
-// belongs to the instance in FUN_0047b590.
+// belongs to the instance in Instance.
 
 // GLOBAL: LEGORACERS2 0x572a48
 sName24 g_noName = sName24("noname");
@@ -47,10 +47,10 @@ const float g_unk0x5331a4 = 0.25f;
 float g_unk0x572a40 = 1.0f / g_unk0x5331a4;
 
 // FUNCTION: LEGORACERS2 0x47b590
-cActorFactory* cActorFactory::FUN_0047b590()
+cActorFactory* cActorFactory::Instance()
 {
-	static cActorFactory s_instance;
-	return &s_instance;
+	static cActorFactory instance;
+	return &instance;
 }
 
 // FUNCTION: LEGORACERS2 0x47b5e0
@@ -71,21 +71,21 @@ cActorFactory::cActorFactory()
 }
 
 // FUNCTION: LEGORACERS2 0x47b610
-void* cActorFactory::FUN_0047b610(int p_which)
+void* cActorFactory::NewActor(int p_which)
 {
 	switch (p_which) {
 	case 2:
 		return FUN_0047b8f0();
 	case 1:
-		return (void*) FUN_0047b7d0();
+		return (void*) NewSparky();
 	case 3:
-		return (void*) FUN_0047b990();
+		return (void*) NewAlienQueen();
 	case 4:
-		return (void*) FUN_0047bae0();
+		return (void*) NewRocketRacer();
 	case 5:
 		return FUN_0047bdf0();
 	case 6:
-		return (void*) FUN_0047be70();
+		return (void*) NewSanister();
 	default:
 		return 0;
 	}
@@ -144,15 +144,15 @@ void cActorFactory::FUN_0047b670(int p_which)
 sCharDesc g_unk0x572780(0, 6, 0, 0, 0, g_noName);
 
 // FUNCTION: LEGORACERS2 0x47b7d0
-int cActorFactory::FUN_0047b7d0()
+int cActorFactory::NewSparky()
 {
 	if (!m_obj1) {
 		cBodypartManager* table = g_unk0x554494;
 		int local;
-		g_unk0x572780.m_unk0x3c = table->FUN_0044db00("sparky", &local);
+		g_unk0x572780.m_unk0x3c = table->GetHeadID("sparky", &local);
 		g_unk0x572780.m_unk0x40 = g_unk0x572780.m_unk0x3c;
-		g_unk0x572780.m_unk0x44 = table->FUN_0044dcf0("sparky", &local);
-		g_unk0x572780.m_unk0x48 = table->FUN_0044dec0("sparky");
+		g_unk0x572780.m_unk0x44 = table->GetTorsoID("sparky", &local);
+		g_unk0x572780.m_unk0x48 = table->GetLegsID("sparky");
 		m_obj1 = new cCharacter(&g_unk0x572780);
 		m_obj1->m_flags |= 0x400000;
 		FUN_inline_Place(m_obj1, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));
@@ -184,13 +184,13 @@ cStaticChar* cActorFactory::FUN_0047b8f0()
 sCharDesc g_unk0x572ac8(0, 6, 0, 0, 0, g_noName);
 
 // FUNCTION: LEGORACERS2 0x47b990
-int cActorFactory::FUN_0047b990()
+int cActorFactory::NewAlienQueen()
 {
 	if (!m_obj3) {
 		cBodypartManager* table = g_unk0x554494;
 		int local;
-		g_unk0x572ac8.m_unk0x3c = table->FUN_0044db00("rigel", &local);
-		g_unk0x572ac8.m_unk0x44 = table->FUN_0044dcf0("rigel", &local);
+		g_unk0x572ac8.m_unk0x3c = table->GetHeadID("rigel", &local);
+		g_unk0x572ac8.m_unk0x44 = table->GetTorsoID("rigel", &local);
 		g_unk0x572ac8.m_unk0x40 = -1;
 		m_obj3 = new cCharacter(&g_unk0x572ac8);
 		m_obj3->m_flags |= 0x400000;
@@ -206,15 +206,15 @@ int cActorFactory::FUN_0047b990()
 sCharDesc g_unk0x572a60(0, 6, 0, 0, 0, g_noName);
 
 // FUNCTION: LEGORACERS2 0x47bae0
-int cActorFactory::FUN_0047bae0()
+int cActorFactory::NewRocketRacer()
 {
 	if (!m_obj4) {
 		cBodypartManager* table = g_unk0x554494;
 		int local;
-		g_unk0x572a60.m_unk0x3c = table->FUN_0044db00("rocket racer", &local);
+		g_unk0x572a60.m_unk0x3c = table->GetHeadID("rocket racer", &local);
 		g_unk0x572a60.m_unk0x40 = g_unk0x572a60.m_unk0x3c;
-		g_unk0x572a60.m_unk0x44 = table->FUN_0044dcf0("rocket racer", &local);
-		g_unk0x572a60.m_unk0x48 = table->FUN_0044dec0("rocket racer");
+		g_unk0x572a60.m_unk0x44 = table->GetTorsoID("rocket racer", &local);
+		g_unk0x572a60.m_unk0x48 = table->GetLegsID("rocket racer");
 		m_obj4 = new cCharacter(&g_unk0x572a60);
 		m_obj4->m_flags |= 0x400000;
 		FUN_inline_Place(m_obj4, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));
@@ -254,15 +254,15 @@ cStaticChar* cActorFactory::FUN_0047bdf0()
 sCharDesc g_unk0x5727e8(0, 6, 0, 0, 0, g_noName);
 
 // FUNCTION: LEGORACERS2 0x47be70
-int cActorFactory::FUN_0047be70()
+int cActorFactory::NewSanister()
 {
 	if (!m_obj6) {
 		cBodypartManager* table = g_unk0x554494;
 		int local;
-		g_unk0x5727e8.m_unk0x3c = table->FUN_0044db00("sam sanister", &local);
+		g_unk0x5727e8.m_unk0x3c = table->GetHeadID("sam sanister", &local);
 		g_unk0x5727e8.m_unk0x40 = g_unk0x5727e8.m_unk0x3c;
-		g_unk0x5727e8.m_unk0x44 = table->FUN_0044dcf0("sam sanister", &local);
-		g_unk0x5727e8.m_unk0x48 = table->FUN_0044dec0("sam sanister");
+		g_unk0x5727e8.m_unk0x44 = table->GetTorsoID("sam sanister", &local);
+		g_unk0x5727e8.m_unk0x48 = table->GetLegsID("sam sanister");
 		m_obj6 = new cCharacter(&g_unk0x5727e8);
 		m_obj6->m_flags |= 0x400000;
 		FUN_inline_Place(m_obj6, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));

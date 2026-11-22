@@ -19,6 +19,6 @@ public:
 	virtual int VTable0x04(cRenderSkin* p_skin); // 0x4f5dd0: skin the vertices and copy them into the meshes
 };
 
-cUnk0x5370a4* FUN_004f5d60();
+cUnk0x5370a4* GetPlatformSpecificAccelerator();
 
 #endif // UNK5370A4_H

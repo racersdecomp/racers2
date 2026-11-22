@@ -83,12 +83,12 @@ cObject* cRegisterMiniFig::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 
 	g_unk0x56cc30.m_layer = (unsigned char) (p_desc->m_flags >> 5);
 	g_unk0x56cc30.m_unk0x4c = FUN_inline_NameData(p_desc->m_name);
-	g_unk0x56cc30.m_unk0x3c = db->FUN_0044db00(name, &result);
-	g_unk0x56cc30.m_unk0x44 = db->FUN_0044dcf0(name, &result);
+	g_unk0x56cc30.m_unk0x3c = db->GetHeadID(name, &result);
+	g_unk0x56cc30.m_unk0x44 = db->GetTorsoID(name, &result);
 
 	if (result == 0) {
 		g_unk0x56cc30.m_unk0x40 = g_unk0x56cc30.m_unk0x3c;
-		g_unk0x56cc30.m_unk0x48 = db->FUN_0044dec0(name);
+		g_unk0x56cc30.m_unk0x48 = db->GetLegsID(name);
 	}
 	else {
 		g_unk0x56cc30.m_unk0x40 = result == 1 ? -1 : -2;

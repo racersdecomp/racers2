@@ -52,7 +52,7 @@ public:
 	virtual int VTable0x50();   // slot 20 (0x489250): size
 	virtual int VTable0x34(sContact* p_contact); // cUnk0x54 slot 0x34: forwarder to sWeaponPickupHook::FUN_00489860
 
-	void FUN_004896e0(int p_state);
+	void SetStatus(int p_state);
 	void FUN_004898a0(float p_dt);
 	void FUN_00489850();
 

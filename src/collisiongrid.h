@@ -68,8 +68,8 @@ public:
 		m_b = 0;
 	}
 
-	int FUN_00508a10(cCollisionObject* p_a, cCollisionObject* p_b);
-	int FUN_00508ca0(scShape* p_shape, scOBox* p_template);
+	int Intersect(cCollisionObject* p_a, cCollisionObject* p_b);
+	int ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_template);
 
 	sContact m_contacts[256];  // 0x0000
 	int m_count;               // 0x4c00

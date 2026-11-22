@@ -46,7 +46,7 @@ void cObjectList::FUN_004e6a00()
 }
 
 // FUNCTION: LEGORACERS2 0x4e6a30
-void cObject::FUN_004e6a30()
+void cObject::UpdateCollObjectPosition()
 {
 	cUnk0x54CollisionView* unk = (cUnk0x54CollisionView*) m_unk0x54;
 	int handle;
@@ -70,12 +70,12 @@ void cObjectList::FUN_004e6aa0()
 	cObject** end = g_collidableList + g_collidableCount;
 
 	for (cObject** it = g_collidableList; it != end; it++) {
-		(*it)->FUN_004e6a30();
+		(*it)->UpdateCollObjectPosition();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e67c0
-void cObjectList::FUN_004e67c0(float p_time)
+void cObjectList::MoveAllObjects(float p_time)
 {
 	if (m_unk0x04) {
 		return;
@@ -86,7 +86,7 @@ void cObjectList::FUN_004e67c0(float p_time)
 	float t = p_time; // match-only: the original copies the time step through the FPU (fld / fstp)
 	g_unk0x5790d4 = t;
 	FUN_004e6aa0();
-	int count = FUN_004e6ad0((cContactBuffer**) &p_time);
+	int count = RespondToCollisions((cContactBuffer**) &p_time);
 	g_forceList.FUN_004fbe50();
 	g_forceList.FUN_004fbe60((sContact*) *(int*) &p_time, count);
 
@@ -164,7 +164,7 @@ inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, sVec3* p_lin, sVec3* p_
 }
 
 // FUNCTION: LEGORACERS2 0x4e6ad0
-int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
+int cObjectList::RespondToCollisions(cContactBuffer** p_out)
 {
 	if (!pCollisionSystem) {
 		return 0;
@@ -269,7 +269,7 @@ int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
 							b->m_unk0xb4.m_x = bodyB.m_unk0x20.m_x + b->m_unk0xb4.m_x;
 							b->m_unk0xb4.m_y = bodyB.m_unk0x20.m_y + b->m_unk0xb4.m_y;
 							b->m_unk0xb4.m_z = bodyB.m_unk0x20.m_z + b->m_unk0xb4.m_z;
-							b->FUN_004a64c0();
+							b->UpdateVelAndw();
 						}
 						else {
 							FUN_004fc680((cUnk0x4fc580Body*) a, (sUnk0x4fc580Contact*) c);
@@ -292,7 +292,7 @@ int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
 					a->m_unk0xb4.m_x = bodyA.m_unk0x20.m_x + a->m_unk0xb4.m_x;
 					a->m_unk0xb4.m_y = bodyA.m_unk0x20.m_y + a->m_unk0xb4.m_y;
 					a->m_unk0xb4.m_z = bodyA.m_unk0x20.m_z + a->m_unk0xb4.m_z;
-					a->FUN_004a64c0();
+					a->UpdateVelAndw();
 
 					unsigned int* flags = &a->m_owner->m_flags;
 					if (*flags & 2) {

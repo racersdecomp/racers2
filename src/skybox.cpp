@@ -24,12 +24,12 @@ struct sSkyQuat : public sQuat {
 // FUNCTION: LEGORACERS2 0x4e8ea0
 cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 {
-	if (!((sObjectDesc*) &m_flags)->FUN_004a3140()) {
+	if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
 		g_renderer->VTable0xa4(1);
 	}
 
 	sSkyQuat rot(sSkyVec3(0, 0, 0), 1.0f);
-	FUN_004aa410((char*) &p_desc->m_placement, (float*) &sSkyVec3(0, 0, 0), &rot.m_x, 1);
+	CreateRenderObject((char*) &p_desc->m_placement, (float*) &sSkyVec3(0, 0, 0), &rot.m_x, 1);
 }
 
 // SYNTHETIC: LEGORACERS2 0x4e8f60
@@ -38,11 +38,11 @@ cSkyBox::cSkyBox(sObjectDesc* p_desc) : cObject(2, p_desc, 0), m_unk0x58(-1)
 // FUNCTION: LEGORACERS2 0x4e8f80
 cSkyBox::~cSkyBox()
 {
-	if (!((sObjectDesc*) &m_flags)->FUN_004a3140()) {
+	if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
 		g_renderer->VTable0xa4(0);
 	}
 
-	FUN_004aa530();
+	DeleteRenderObject();
 }
 
 // The six sky box face names (the first six pointers sit just before the factory pointer 0x54aff4).
@@ -57,7 +57,7 @@ void cSkyBox::FUN_004a2f10()
 	float x = 0;
 	float y = 0;
 	float z = 0;
-	m_unk0x48->FUN_004a9880();
+	m_unk0x48->Initialise();
 	cObject::FUN_004a2f10();
 
 	cModel* model = m_unk0x48->m_unk0x08;
@@ -107,7 +107,7 @@ void cSkyBox::FUN_004a2f10()
 	}
 
 	for (int t = 0; t < model->m_resources.m_count0; t++) {
-		cTextureObject* texture = g_renderer->VTable0x114(model->m_resources.FUN_004a97e0(t));
+		cTextureObject* texture = g_renderer->VTable0x114(model->m_resources.GetTexture(t));
 		if (texture != 0) {
 			char* name = texture->m_name;
 			int len = strlen(name);
@@ -118,7 +118,7 @@ void cSkyBox::FUN_004a2f10()
 						char path[0x80];
 						strcpy(path, name);
 						strcpy(path + len - 7, ".TGA");
-						m_unk0x58 = g_renderer->FUN_004c0b70(path, 0, -1, 1, 1);
+						m_unk0x58 = g_renderer->LoadTexture(path, 0, -1, 1, 1);
 						break;
 					}
 				}
@@ -136,15 +136,15 @@ void cSkyBox::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x4e9360
 void cSkyBox::FUN_004a2fe0()
 {
-	g_renderer->FUN_004c0ee0(m_unk0x58, 1);
+	g_renderer->UnloadTexture(m_unk0x58, 1);
 	cObject::FUN_004a2fe0();
-	m_unk0x48->FUN_004a9b40();
+	m_unk0x48->ShutDown();
 }
 
 // FUNCTION: LEGORACERS2 0x4e9390
 void cSkyBox::FUN_004e9390(int p_pos)
 {
-	m_unk0x48->FUN_004a9d90(p_pos);
+	m_unk0x48->SetPosition(p_pos);
 }
 
 // GLOBAL: LEGORACERS2 0x6844e0

@@ -22,16 +22,16 @@ public:
 	virtual void VTable0x84();            // 0x498e70
 	virtual void VTable0x8c();            // 0x498db0
 
-	void FUN_004988d0(float p_time);
-	void FUN_00498a70(float p_time);
-	void FUN_00498b60(float p_time);
-	void FUN_00498c80(float p_time);
-	void FUN_00498fe0();
-	void FUN_00499100();
-	void FUN_00499140();
-	void FUN_004991c0();
+	void StateDrivingSolo(float p_time);
+	void StateDrivingWithPassenger(float p_time);
+	void StatePickingUp(float p_time);
+	void StateDroppingOff(float p_time);
+	void PutThePassengerInTheTaxi();
+	void MakeThePassengerSitDown();
+	void MakeThePassengerStandUpAgain();
+	void PutThePassengerByTheStopSign();
 	void FUN_00499280();
-	void FUN_004992e0();
+	void PingThePassengerOutOfTheTaxi();
 
 	cBonusPerson* m_unk0x15c[16];   // 0x15c: drop-off targets
 	char m_unk0x19c[0x1a0 - 0x19c]; // 0x19c

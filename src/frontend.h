@@ -33,7 +33,7 @@ typedef cNameEntry sPageFlag;
 class sPageMode : public cMenuItem {
 public:
 	sPageMode(); // 0x415760
-	void FUN_00415930(int p_a, sVec2* p_pos, int p_player, const void* p_p1, const void* p_p2, int p_b);
+	void Begin(int p_a, sVec2* p_pos, int p_player, const void* p_p1, const void* p_p2, int p_b);
 	void FUN_00416a80(int p_value);
 	char m_unk0x48[0x148 - 0x48];
 	int m_mode; // 0x148
@@ -148,7 +148,7 @@ struct sFeNetState {
 	void FUN_004938b0();
 	void FUN_00493930();
 	int FUN_004939c0(int p_a);
-	int FUN_004937f0();
+	int StartServer();
 	void FUN_004943b0();
 	void FUN_00493970();
 	void FUN_004938f0();
@@ -237,56 +237,56 @@ public:
 	// The selected item of level p_i. The original addresses it as ((p_i + 4) * 0x14) from this.
 	int& Selected(int p_i) { return *(int*) ((char*) this + (p_i + 4) * 0x14); }
 
-	void FUN_0041c500(int p_flag);
-	void FUN_0041c680(int p_flag);
+	void ModeInitialise(int p_flag);
+	void ModeShutDown(int p_flag);
 	void FUN_0041c6d0();
-	void FUN_0041c710(int p_flag);
-	void FUN_0041c730(int p_flag);
-	void FUN_0041c750();
-	void FUN_0041c810();
-	void FUN_0041c890();
+	void CreateMenuItems(int p_flag);
+	void DestroyMenuItems(int p_flag);
+	void CreateUbiquitousMenuItems();
+	void DestroyUbiquitousMenuItems();
+	void CreateSecondaryOnlyMenuItems();
 	void FUN_0041cab0();
-	unsigned int FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord* p_extra, cSecondaryControls* p_input);
-	int FUN_0041d100(float p_dt);
-	void FUN_0041d1e0(int p_flag);
-	void FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_size);
+	unsigned int UpdateMenu(float p_dt, int p_item, sInputDeviceRecord* p_extra, cSecondaryControls* p_input);
+	int UpdateMenuFade(float p_dt);
+	void UpdateMenuTab(int p_flag);
+	void SetUpMenuTab(int p_a, int p_b, int p_c, float* p_pos, float* p_size);
 	void FUN_0041dbf0(int p_screen, int p_item, int p_transient);
-	void FUN_0041dcc0(int p_flag, int p_count);
+	void PopMenu(int p_flag, int p_count);
 	void FUN_0041dd30();
 	void FUN_0041dd50(int p_screen, int p_item);
 	void FUN_0041dd80(int p_screen);
-	void FUN_0041ddb0(int p_flag, int p_screen);
+	void RestartMenu(int p_flag, int p_screen);
 	int FUN_0041de40();
-	void FUN_0041de70(int p_flag);
-	void FUN_0041dec0(int p_screen, int p_selected);
+	void FinishMenu(int p_flag);
+	void CreateMenu(int p_screen, int p_selected);
 	static void FUN_00420bd0();
-	void FUN_00420be0(int p_flag);
+	void RemoveMenu(int p_flag);
 	cMenuItem* FUN_00420c80(int p_screen);
-	int FUN_00420d30();
-	void FUN_00422620(int p_flag);
-	void FUN_00422710();
+	int SelectMenuItem();
+	void NotifyLoadSaveHasFinished(int p_flag);
+	void SaveMenuData();
 	int FUN_00422b30(sInputDeviceRecord* p_rect, int* p_hit, int* p_item);
-	void FUN_00422c60(void* p_input);
-	void FUN_00422d60();
-	void FUN_00422f50(int p_flag);
+	void UpdateDynamicMenuOptions(void* p_input);
+	void SetUpNetworkSessionsMenu();
+	void SetControlsActive(int p_flag);
 	void FUN_00422fa0(int p_flag);
 	void FUN_00422fd0(int p_style);
 	void FUN_00422ff0(int p_style);
-	void FUN_00423000(int p_index); // calls slot 0x34 of the sound voice at 0x554470 + 0x154 + 4 * p_index
-	int FUN_00423020(int p_index);
+	void PlayMenuSound(int p_index); // calls slot 0x34 of the sound voice at 0x554470 + 0x154 + 4 * p_index
+	int IsOptionValid(int p_index);
 	void FUN_00423060();
 	int FUN_00423090(float* p_pos, float* p_size);
 	void FUN_004230d0(float* p_pos, float* p_size);
-	float FUN_00423100(int p_group, cTextString* p_text);
+	float GetMaxTrackNameWidth(int p_group, cTextString* p_text);
 	int FUN_004231d0();
 	int FUN_00423200();
-	int FUN_00423230();
-	void FUN_00423260(); // 721 bytes, not attempted (parameters unknown)
+	int GetRootMenuType();
+	void FindMenuBounds(); // 721 bytes, not attempted (parameters unknown)
 	float FUN_00423540(float p_a, float p_b);
-	void FUN_004235a0(int p_index, int p_selected);
-	void FUN_00423640(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
+	void HighlightItem(int p_index, int p_selected);
+	void StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 	void FUN_004236a0(const sVec2* p_min, const sVec2* p_max);
-	void FUN_00423710(const sVec2* p_min, const sVec2* p_max);
+	void SetTabClipWindow(const sVec2* p_min, const sVec2* p_max);
 	float FUN_00423770(int p_id);
 	float FUN_004237a0(int p_id);
 	int FUN_004237e0(int p_id);

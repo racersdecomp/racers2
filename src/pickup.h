@@ -46,8 +46,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	virtual int VTable0x64(int* p_out) { return 0; } // 0x403900 (the bloodhound overrides it: writes its target through p_out)
 
-	void FUN_00481450();
-	void FUN_00481460();
+	void SleepWeaponCollision();
+	void WakeWeaponCollision();
 	void FUN_004814f0();
 	int FUN_00481540();
 	void FUN_00481570(int p_a);

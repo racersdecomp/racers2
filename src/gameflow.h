@@ -81,7 +81,7 @@ struct sGfSettings {
 	char m_unk0x00[0x04];
 	char m_unk0x04[0x90]; // 0x04 two records of 0x14 bytes (controller set-up)
 	int m_unk0x94;        // 0x94
-	void FUN_0040ad30(const void* p_record, int p_index); // 0x40ad30: copy a record in
+	void SetPlayerName(const void* p_record, int p_index); // 0x40ad30: copy a record in
 	float m_unk0x98;      // 0x98 volume
 	float m_unk0x9c;      // 0x9c volume
 	int m_unk0xa0;        // 0xa0
@@ -187,7 +187,7 @@ public:
 };
 class cGfProfileSub { // at 0x1dfc in the profile object
 public:
-	float FUN_00410f70(int p_a);
+	float GetUpgradeValue(int p_a);
 };
 // g_unk0x554460: gmglobals.h.
 extern int g_unk0x56b950;
@@ -212,9 +212,9 @@ extern sGfSaveBuf g_unk0x561b60; // the 0x9df0-byte GameSave file image
 #define g_unk0x56b94c (*(int*) ((char*) &g_unk0x561b60 + 0x9dec))
 class cGfG554488 { // the object at 0x554488
 public:
-	void FUN_00437380();
+	void LoadMouseCursorTextures();
 	void FUN_00435b40(int p_a);
-	void FUN_00435bc0(int p_a);
+	void RemovePlayerFaceTextures(int p_a);
 	void FUN_00437400();
 	char m_unk0x00[0xdec];
 	int m_unk0xdec; // 0xdec
@@ -226,11 +226,11 @@ extern const char* g_unk0x53eed0;
 class cGfProfile { // the object at 0x554484
 public:
 	void FUN_00411740();
-	void FUN_00411b10(int p_a);
+	void InformRaceResult(int p_a);
 	int FUN_00411700(void* p_data);
-	void FUN_004117f0();
+	void NotifySecondariesHaveFinished();
 	int* FUN_00410bf0(int p_a, int p_b);
-	void FUN_00411690();
+	void StartLoadedAdventure();
 	int* FUN_00410c10(int p_a, void* p_out);
 };
 // g_unk0x554484: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfProfile is a view.
@@ -346,7 +346,7 @@ cGmMoviePlayer* FUN_0049a390();
 // FUN_00403380 (load a file into a buffer): gamemanager.h.
 int FUN_004b4b30(const char* p_switch);
 // 0x427e90 / 0x427ea0: cSecondaryManager methods (they ignore this; callers pass the flow object).
-void FUN_0042a860();
+void RequestExitGame();
 int FUN_0042af30();
 
 // Objects the flow object owns.
@@ -359,12 +359,12 @@ typedef cSecondaryControls cGfInput;
 
 class cGfSub64 {
 public:
-	void FUN_004c26e0(int p_a);
+	void HeadOverride(int p_a);
 };
 
 class cGfObj12c : public cObject {
 public:
-	void FUN_0044f6e0(int p_a);
+	void ChangeMiniFigMode(int p_a);
 	char m_unk0x58[0x0c];
 	cGfSub64* m_unk0x64;
 };
@@ -400,13 +400,13 @@ class cMouseControl;
 typedef cMouseControl cGfObj7c;
 class cGfG554490 { // the object at 0x554490
 public:
-	void FUN_00460190(int p_a);
-	void FUN_004603e0(int p_a);
+	void LoadNPCs(int p_a);
+	void DestroyNPCs(int p_a);
 };
 typedef cBodypartManager cGfG554494; // the object at 0x554494 (chardb.h)
 class cGfG5544c0 { // the object at 0x5544c0
 public:
-	void FUN_00406d60();
+	void Sleep();
 	void FUN_00406dc0();
 };
 // g_unk0x554490: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554490 is a view.
@@ -426,13 +426,13 @@ typedef cCarBuilderManager cGfScreen6c;
 class cGfScreen70 { // 0x70
 public:
 	char m_size[0x27b4]; // allocation size of the real class
-	void FUN_00463f40(cFont* p_font);
-	int FUN_00464240(float p_time, cGfInput* p_input);
-	void FUN_00464700();
+	void Initialise(cFont* p_font);
+	int Update(float p_time, cGfInput* p_input);
+	void End();
 	cGfScreen70(); // 0x463ec0
 	void FUN_00463f20();
-	void FUN_004647c0();
-	void FUN_004644d0(int p_a);
+	void Destroy();
+	void Begin(int p_a);
 };
 // The object returned by FUN_004c1d30: creates and releases a handle for the disc check.
 class cGfDisc {
@@ -565,9 +565,9 @@ public:
 
 class cGfG5544cc { // the object at 0x5544cc: the loading progress bar
 public:
-	void FUN_004338f0(int p_a);
-	void FUN_004339a0();
-	void FUN_004339e0(int p_a);
+	void Begin(int p_a);
+	void End();
+	void Update(int p_a);
 	void FUN_00502a10(float p_fraction);
 };
 class cGfG5544bc { // the object at 0x5544bc
@@ -580,15 +580,15 @@ public:
 
 class cGfG5544ac { // the object at 0x5544ac
 public:
-	void FUN_00433680();
-	void FUN_00433700();
+	void LoadTextures();
+	void UnloadTextures();
 };
 class cGfG5544c4 { // the object at 0x5544c4
 public:
 	int m_unk0x00;
 	cFont* m_unk0x04; // 0x04 the font of the front end texts
-	void FUN_0042cef0(int p_a);
-	void FUN_0042d020(int p_a);
+	void LoadFonts(int p_a);
+	void DestroyFonts(int p_a);
 };
 // g_unk0x5544ac: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544ac is a view.
 // g_unk0x5544c4: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544c4 is a view.
@@ -613,7 +613,7 @@ inline void FUN_inline_Empty(void* p_this)
 // The next value of the second random number generator (inlined by the callers).
 inline unsigned int FUN_inline_NextRandom()
 {
-	cRandomInt* r = &FUN_004b99b0()->m_int1;
+	cRandomInt* r = &GetRandomWrapper()->m_int1;
 	r->m_seed = r->m_mul * r->m_seed + r->m_add;
 	return r->m_seed;
 }
@@ -638,56 +638,56 @@ public:
 	void FUN_004a2fe0();
 	virtual int VTable0x50();
 
-	void FUN_004276e0(int p_a);
+	void LoadSounds(int p_a);
 	void FUN_004278d0();
-	void FUN_00427910();
+	void SetSoundSettings();
 	void FUN_00427970();
-	void FUN_004279b0();
-	void FUN_00427d90(int p_a);
-	void FUN_00427df0();
-	void FUN_00427e40(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
+	void Begin();
+	void StartMenu(int p_a);
+	void RestartMenu();
+	void StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 	void FUN_00428540();
 	int FUN_00428620(unsigned char* p_data, int p_size);
 
 	int FUN_004285a0();
 	int FUN_00429400();
-	void FUN_00429580();
+	void SetUpStuffAfterLoadingGameData();
 	int FUN_00429620(const sDisplayMode* p_mode);
-	int FUN_00429060(unsigned int p_mask);
-	int FUN_004290b0(cObject** p_out);
-	void FUN_00429130(cObject** p_out, int p_id);
-	int FUN_00429180(cObject** p_out);
-	void FUN_004291e0(cObject** p_out, int p_unused);
-	int FUN_00429220(cObject** p_out);
-	void FUN_00429280(cObject** p_out, int p_unused);
-	int FUN_004292a0(cObject** p_out);
-	void FUN_00429320(cObject** p_out, int p_id);
+	int GetButtonPressed(unsigned int p_mask);
+	int GetCamera3D(cObject** p_out);
+	void ReturnCamera3D(cObject** p_out, int p_id);
+	int GetMiniFig(cObject** p_out);
+	void ReturnMiniFig(cObject** p_out, int p_unused);
+	int GetAmbientLight(cObject** p_out);
+	void ReturnAmbientLight(cObject** p_out, int p_unused);
+	int GetDirectionalLight(cObject** p_out);
+	void ReturnDirectionalLight(cObject** p_out, int p_id);
 	void FUN_00429370();
 	void FUN_004293b0();
 	void FUN_004293d0();
 	void FUN_004293f0(int p_value);
-	void FUN_00429730(int p_a);
-	void FUN_00429750(int p_a, int p_b);
+	void StartCharacterBuilder(int p_a);
+	void StartCarBuilder(int p_a, int p_b);
 	void FUN_00429790(const char* p_name);
 
-	void FUN_00427eb0(int p_a, float p_time);
-	void FUN_00428270(float p_time);
-	void FUN_00428650();
-	void FUN_00428c50();
+	void UpdateMenu(int p_a, float p_time);
+	void UpdateLoadSave(float p_time);
+	void SetRaceData();
+	void ChooseCars();
 	int FUN_00428e40(int* p_a, int* p_b);
-	void FUN_004297d0(int p_a);
-	void FUN_0042a380(int p_a);
-	void FUN_0042a550();
-	void FUN_0042a660();
-	void FUN_0042a6b0(int p_index);
-	void FUN_0042a740();
-	void FUN_0042a770(int p_a);
+	void StartFrontEnd(int p_a);
+	void FinishFrontEnd(int p_a);
+	void LoadLanguageStrings();
+	void DestroyLanguageStrings();
+	void SetNewLanguage(int p_index);
+	void DestroyStuffNeededForCDCheck();
+	void StartTheRace(int p_a);
 	void FUN_0042a870();
 	void FUN_0042aac0();
 	void FUN_0042ab00();
 
-	int FUN_0042ac90(int p_a);
-	void FUN_0042a6f0();
+	int DoCDCheck(int p_a);
+	void LoadStuffNeededForCDCheck();
 
 	union {
 		int m_unk0x58;                // 0x58 state

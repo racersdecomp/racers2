@@ -32,12 +32,12 @@ int cSpotLightLinker::VTable0x18(float p_time)
 		return 0;
 	}
 
-	FUN_00501c70(m_unk0x70, m_unk0x74, p_time);
+	FollowSpline(m_unk0x70, m_unk0x74, p_time);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x501c70
-void cSpotLightLinker::FUN_00501c70(cUnk0x4d1d90* p_curve, cSpotLight* p_light, float p_time)
+void cSpotLightLinker::FollowSpline(cUnk0x4d1d90* p_curve, cSpotLight* p_light, float p_time)
 {
 	float t = p_time * m_unk0x7c + m_unk0x80;
 	if (t >= m_unk0x78) {
@@ -49,7 +49,7 @@ void cSpotLightLinker::FUN_00501c70(cUnk0x4d1d90* p_curve, cSpotLight* p_light, 
 
 	sVec3 position;
 	int unused;
-	p_curve->FUN_004d1d90(&position, t, &unused);
+	p_curve->GetPointAtDistance(&position, t, &unused);
 	m_unk0x80 = t;
 
 	if ((position -= m_unk0x74->m_position).FUN_inline_LengthSqZyx() > 0.0f) {

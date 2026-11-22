@@ -32,8 +32,8 @@
 #include "aitrack.h"
 #include "minifig.h"
 #include "materialfx.h"
-#include "unk5331f0.h" // (also stubs_g6.h: FUN_0045ba20)
-inline void cGmObj0xb8::FUN_00494a50() { ((cNetworkControl*) this)->FUN_00494a50(); }
+#include "unk5331f0.h" // (also stubs_g6.h: Instance)
+inline void cGmObj0xb8::LoadingComplete() { ((cNetworkControl*) this)->LoadingComplete(); }
 
 
 // Unit 0x406dd0 - 0x40a870. Compiler-generated static initialisers, in order: 0x406dd0/0x406de0
@@ -231,20 +231,20 @@ void cGameManager::FUN_004a2f10()
 		}
 
 		FUN_0040a760();
-		FUN_004b95e0();
+		InitCollisionSystem();
 		for (int i = 0; i < 8; i++) {
-			gpControlInterface->FUN_004b8040(this, i, 1, 0);
-			m_unk0xf0[i] = (cGmCar*) gpControlInterface->FUN_004b7f60(this, i, 0, 1);
+			gpControlInterface->AssignControls(this, i, 1, 0);
+			m_unk0xf0[i] = (cGmCar*) gpControlInterface->GetController(this, i, 0, 1);
 		}
 
-		FUN_0040a970();
+		InitialiseGameData();
 		FUN_0040abc0();
-		FUN_0040ac30();
+		InitialiseInitRaceData();
 		m_unk0x74 = new cLocalisationStringsManager;
-		m_unk0x74->FUN_004b75c0(&g_unk0x55dfe0, g_unk0x53e3c4, 9);
-		m_unk0x74->FUN_004b77b0(gpGameData->m_language, 0, 0x10);
+		m_unk0x74->Initialise(&g_unk0x55dfe0, g_unk0x53e3c4, 9);
+		m_unk0x74->LoadLocalisationFile(gpGameData->m_language, 0, 0x10);
 		g_overlayManager.FUN_004b3880((int) m_unk0x74);
-		FUN_0040a3d0();
+		SetDefaultPlayerNames();
 		m_unk0xcc = (cGmObj0xcc*) new cLegoFontManager;
 		FUN_inline_GmEmpty(m_unk0xcc);
 
@@ -348,10 +348,10 @@ void cGameManager::FUN_004a2f10()
 		m_unk0x9bdc->FUN_004a2f10();
 
 		if (FUN_004b4a60("/overdraw")) {
-			FUN_0049a760()->m_unk0x10 = 1;
+			GetApp()->m_unk0x10 = 1;
 		}
 
-		FUN_0045f610();
+		RegisterMaterialAnimators();
 		m_unk0xd8 = new sGmTextList;
 	}
 
@@ -510,7 +510,7 @@ void cGameManager::FUN_004a2fe0()
 
 	if (m_unk0x74) {
 		g_overlayManager.FUN_004b3890((int) m_unk0x74);
-		m_unk0x74->FUN_004b7740();
+		m_unk0x74->Destroy();
 		FUN_inline_GmDelete(m_unk0x74);
 		m_unk0x74 = 0;
 	}
@@ -528,22 +528,22 @@ int cGameManager::VTable0x18(float p_time)
 	switch (m_unk0x58) {
 	case 0:
 		if (m_unk0x5c == 0) {
-			m_unk0xa8->m_unk0x58->FUN_00478dd0(0, 0);
-			m_unk0x78->FUN_004279b0();
+			m_unk0xa8->m_unk0x58->ScreenFade(0, 0);
+			m_unk0x78->Begin();
 			m_unk0x5c = 1;
 		}
 
 		break;
 	case 1: {
 		if (m_unk0x78->m_unk0x64) {
-			if (!m_unk0x78->FUN_0042ac90(1)) {
+			if (!m_unk0x78->DoCDCheck(1)) {
 				break;
 			}
 
-			m_unk0x78->FUN_0042a380(1);
+			m_unk0x78->FinishFrontEnd(1);
 		}
 
-		m_unk0x78->FUN_00428650();
+		m_unk0x78->SetRaceData();
 		if (FUN_004b4a60("/foyer")) {
 			m_unk0x58 = 3;
 		}
@@ -572,18 +572,18 @@ int cGameManager::VTable0x18(float p_time)
 		}
 
 		m_unk0x5c = 0;
-		FUN_00408710();
+		LoadWorld();
 		unsigned int option = (m_unk0x78->m_unk0x17c->m_active >> 11) & 1;
 		((cGmRenderer*) gpRenderer)->VTable0x17c(option);
 		gpControlInterface->m_unk0x68 = option;
 		break;
 	}
 	case 2: {
-		if (!m_unk0x78->FUN_0042ac90(1)) {
+		if (!m_unk0x78->DoCDCheck(1)) {
 			break;
 		}
 
-		FUN_00408850();
+		DestroyWorld();
 		int next = m_unk0x60;
 		if (next >= 0 && next < 5) {
 			g_gmData->m_unk0x0c = next;
@@ -602,10 +602,10 @@ int cGameManager::VTable0x18(float p_time)
 	}
 	case 3:
 		if (m_unk0x5c == 0) {
-			FUN_004095e0();
-			FUN_inline_GetFrameTimer()->FUN_004a3810(0);
-			g_unk0x5543f8.FUN_004095b0();
-			m_unk0x84->FUN_0043a3d0();
+			LoadFoyer();
+			FUN_inline_GetFrameTimer()->ResetTimer(0);
+			g_unk0x5543f8.SetCamerasActive();
+			m_unk0x84->Begin();
 			m_unk0x5c = 1;
 		}
 
@@ -617,12 +617,12 @@ int cGameManager::VTable0x18(float p_time)
 			for (int i = 0; i < list->m_count; it++, i++) {
 				// original: the text is moved before its pointer is tested for null
 				sVec2 delta(0.0f, list->m_unk0x2e8);
-				(*it)->FUN_004b3dc0(&delta);
+				(*it)->MovePosition(&delta);
 				cTextString* item = *it;
 				int visible;
 				if (item) {
 					float top = item->m_desc.m_y;
-					if (item->FUN_004b3ec0() + item->m_desc.m_y > list->m_unk0x2d8.m_y && top < list->m_unk0x2e0.m_y) {
+					if (item->GetStringHeight() + item->m_desc.m_y > list->m_unk0x2d8.m_y && top < list->m_unk0x2e0.m_y) {
 						visible = 1;
 					}
 					else {
@@ -633,7 +633,7 @@ int cGameManager::VTable0x18(float p_time)
 					visible = 0;
 				}
 
-				item->FUN_004b3950(visible);
+				item->SetVisibility(visible);
 			}
 
 			float bottom;
@@ -642,7 +642,7 @@ int cGameManager::VTable0x18(float p_time)
 				bottom = -1.0f;
 			}
 			else {
-				bottom = (*last)->FUN_004b3ec0() + (*last)->m_desc.m_y;
+				bottom = (*last)->GetStringHeight() + (*last)->m_desc.m_y;
 			}
 
 			if (bottom < list->m_unk0x2d8.m_y) {
@@ -651,7 +651,7 @@ int cGameManager::VTable0x18(float p_time)
 		}
 
 		if (m_unk0x5c == 0) {
-			FUN_00409950();
+			LoadTrack();
 			if (m_unk0xb8->m_unk0x5c == 3) {
 				m_unk0x7c->m_state = 0;
 			}
@@ -663,8 +663,8 @@ int cGameManager::VTable0x18(float p_time)
 	}
 	case 5:
 		if (m_unk0x5c == 0) {
-			FUN_00409950();
-			FUN_inline_GetFrameTimer()->FUN_004a3810(0);
+			LoadTrack();
+			FUN_inline_GetFrameTimer()->ResetTimer(0);
 			if (m_unk0xb8->m_unk0x5c == 3) {
 				m_unk0x80->m_state = 0;
 			}
@@ -675,8 +675,8 @@ int cGameManager::VTable0x18(float p_time)
 		break;
 	case 6:
 		if (m_unk0x5c == 0) {
-			FUN_00409950();
-			FUN_inline_GetFrameTimer()->FUN_004a3810(0);
+			LoadTrack();
+			FUN_inline_GetFrameTimer()->ResetTimer(0);
 			m_unk0xbc->VTable0x54(g_gmData->m_unk0x10 - 1);
 			m_unk0x5c = 1;
 		}
@@ -693,7 +693,7 @@ void sGmTextList::FUN_004086a0()
 	if (m_active) {
 		cTextString** item = m_items;
 		for (int i = 0; i < m_count; item++, i++) {
-			(*item)->FUN_004b3920();
+			(*item)->Free();
 		}
 
 		m_active = 0;
@@ -702,49 +702,49 @@ void sGmTextList::FUN_004086a0()
 }
 
 // FUNCTION: LEGORACERS2 0x4086e0
-void cGameManager::FUN_004086e0()
+void cGameManager::ReinitialiseObjectsAndManagers()
 {
-	cObjectList::FUN_004a2dd0()->FUN_004a35f0();
+	cObjectList::GetpObjList()->ReInitialiseAllObjects();
 	FUN_004091a0();
-	cRandom* random = FUN_004b99b0();
+	cRandom* random = GetRandomWrapper();
 	random->m_float0.m_seed = random->m_unk0x40;
 	random->m_int0.m_seed = random->m_unk0x44;
 	random->m_unk0x48 = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x408710
-void cGameManager::FUN_00408710()
+void cGameManager::LoadWorld()
 {
 	((cGmRenderer*) gpRenderer)->VTable0x188(gpGameData->m_unk0x218);
 	((cGmRenderer*) gpRenderer)->VTable0x08(0);
 	cLoadingScreensManager* progress = g_unk0x5544cc;
-	progress->FUN_004338f0(0);
+	progress->Begin(0);
 	if (!((cGmRenderer*) gpRenderer)->VTable0x08(2)) {
-		FUN_0042a860();
+		RequestExitGame();
 	}
 
-	progress->FUN_004339e0(1);
+	progress->Update(1);
 	((cGmRenderer*) gpRenderer)->VTable0x08(1);
-	FUN_0040a170(0);
+	LoadEverPresentThings(0);
 	progress->FUN_00502a10(0.05f);
-	progress->FUN_004339e0(0);
+	progress->Update(0);
 	FUN_004092d0();
 	progress->FUN_00502a10(0.06f);
-	progress->FUN_004339e0(0);
-	FUN_00408bf0(0.06f, 0.2f);
-	cCinematicDirector::FUN_0045ba20();
+	progress->Update(0);
+	CreateInGameManagers(0.06f, 0.2f);
+	cCinematicDirector::Instance();
 	FUN_0047e360();
 	progress->FUN_00502a10(0.21f);
-	progress->FUN_004339e0(0);
-	m_unk0xdc = new cLegoWorld(FUN_00408910(g_gmData->m_unk0x0c));
+	progress->Update(0);
+	m_unk0xdc = new cLegoWorld(GetWorldName(g_gmData->m_unk0x0c));
 	m_unk0xdc->FUN_004a2f10();
 	progress->FUN_00502a10(0.22f);
-	progress->FUN_004339e0(0);
+	progress->Update(0);
 	m_unk0xe0 = g_gmData->m_unk0x0c;
 }
 
 // FUNCTION: LEGORACERS2 0x408850
-void cGameManager::FUN_00408850()
+void cGameManager::DestroyWorld()
 {
 	m_unk0x94->FUN_00439030();
 	if (m_unk0xdc) {
@@ -755,19 +755,19 @@ void cGameManager::FUN_00408850()
 
 	FUN_0047e3b0();
 	cCinematicDirector::FUN_0045ba70();
-	FUN_004091e0();
+	DestroyInGameManagers();
 	FUN_00409550();
-	FUN_0040a1d0(0);
+	DestroyEverPresentThings(0);
 	m_unk0xe0 = -1;
 	gpInputSystem->VTable0x00(0);
 	sControllerState state;
-	gpControlInterface->FUN_004b8250(this, &state, 0, 1);
+	gpControlInterface->ReadController(this, &state, 0, 1);
 	FUN_004af2f0(1)->VTable0x1c(-1);
 	FUN_004af2f0(1)->VTable0x50(0);
 }
 
 // FUNCTION: LEGORACERS2 0x408910
-char* cGameManager::FUN_00408910(int p_level)
+char* cGameManager::GetWorldName(int p_level)
 {
 	char name[0x40];
 
@@ -794,13 +794,13 @@ char* cGameManager::FUN_00408910(int p_level)
 	}
 
 	// static local at 0x55e108 (not a reccmp GLOBAL: D8)
-	// ?$S34@?8??FUN_00408910@cGameManager@@QAEPADH@Z@4EA
+	// ?$S34@?8??GetWorldName@cGameManager@@QAEPADH@Z@4EA
 
 	// static local at 0x55e060 (not a reccmp GLOBAL: D8)
-	// ?s_path@?8??FUN_00408910@cGameManager@@QAEPADH@Z@4UsFileName@@A
-	static sFileName s_path;
-	sprintf(s_path.m_name, "Game Data\\Saved Worlds\\%s.wrl", name);
-	return s_path.m_name;
+	// ?WorldName@?8??GetWorldName@cGameManager@@QAEPADH@Z@4UsFileName@@A
+	static sFileName WorldName;
+	sprintf(WorldName.m_name, "Game Data\\Saved Worlds\\%s.wrl", name);
+	return WorldName.m_name;
 }
 
 // The "NoName" object at 0xa0 of the manager is the unique brick list (cLegoUniqueBlocks, vtable 0x52f68c,
@@ -843,7 +843,7 @@ struct sGmBricksDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x408bf0
-void cGameManager::FUN_00408bf0(float p_a, float p_b)
+void cGameManager::CreateInGameManagers(float p_a, float p_b)
 {
 	float span = p_b - p_a;
 
@@ -852,7 +852,7 @@ void cGameManager::FUN_00408bf0(float p_a, float p_b)
 	m_unk0xa4->m_flags |= 0x400000;
 	m_unk0xa4->FUN_004a2f10();
 	m_unk0xd4->FUN_00502a10(span * 0.1f + p_a);
-	m_unk0xd4->FUN_004339e0(0);
+	m_unk0xd4->Update(0);
 
 	sGmHeadDesc weaponsDesc(sObjectDescHeader(2, sName24("Weapons Manager"), sName24(g_unk0x553888)));
 	m_unk0xac = new cWeaponsManager((sObjectDesc*) &weaponsDesc);
@@ -860,7 +860,7 @@ void cGameManager::FUN_00408bf0(float p_a, float p_b)
 	m_unk0xac->FUN_004a2f10();
 	float second = span * 0.2f + p_a;
 	m_unk0xd4->FUN_00502a10(second);
-	m_unk0xd4->FUN_004339e0(0);
+	m_unk0xd4->Update(0);
 
 	// original: the address of this STACK array is stored in the object (m_unk0x1e0); nothing in the
 	// unique-bricks unit reads +0x1e0 back, so the dangling pointer is never used.
@@ -874,9 +874,9 @@ void cGameManager::FUN_00408bf0(float p_a, float p_b)
 		UniqueBrickNamesFile, sFileName(g_unk0x553888), sFileName(g_unk0x553888));
 	m_unk0xa0 = new cLegoUniqueBlocks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_name0x60);
 	m_unk0xa0->FUN_004a2f10();
-	m_unk0x98->FUN_00460190(g_gmData->m_unk0x0c);
+	m_unk0x98->LoadNPCs(g_gmData->m_unk0x0c);
 	m_unk0xd4->FUN_00502a10(span * 0.75f + p_a);
-	m_unk0xd4->FUN_004339e0(0);
+	m_unk0xd4->Update(0);
 
 	sUnk0x554488* list = g_unk0x554488;
 	for (int j = 0; j < g_gmData->m_unk0x18; j++) {
@@ -886,16 +886,16 @@ void cGameManager::FUN_00408bf0(float p_a, float p_b)
 	}
 
 	m_unk0xd4->FUN_00502a10(span * 0.8f + p_a);
-	m_unk0xd4->FUN_004339e0(0);
+	m_unk0xd4->Update(0);
 	m_unk0xbc = (cGmObj0xbc*) FUN_00496760(g_gmData->m_unk0x0c);
 	m_unk0xd4->FUN_00502a10(span * 0.9f + p_a);
-	m_unk0xd4->FUN_004339e0(0);
+	m_unk0xd4->Update(0);
 
 	sObjectDescHeader collDesc(2, sName24("CollSFX Manager"), sName24(g_unk0x553888));
 	m_unk0xd0 = new cCollisionSFXManager((sObjectDesc*) &collDesc);
 	m_unk0xd0->FUN_004a2f10();
 	m_unk0xd4->FUN_00502a10(span + p_a);
-	m_unk0xd4->FUN_004339e0(0);
+	m_unk0xd4->Update(0);
 }
 
 // 0x409190 is the shared empty constructor, annotated as sVec2::sVec2 (stubs.cpp).
@@ -914,11 +914,11 @@ void cGameManager::FUN_004091a0()
 		m_unk0xa4->FUN_004a2f10();
 	}
 
-	m_unk0xa4->m_unk0x88->FUN_00476040();
+	m_unk0xa4->m_unk0x88->Reset();
 }
 
 // FUNCTION: LEGORACERS2 0x4091e0
-void cGameManager::FUN_004091e0()
+void cGameManager::DestroyInGameManagers()
 {
 	if (m_unk0xd0) {
 		m_unk0xd0->FUN_004a2fe0();
@@ -932,8 +932,8 @@ void cGameManager::FUN_004091e0()
 		m_unk0xbc = 0;
 	}
 
-	g_unk0x554488->FUN_00435bc0(&g_gmData->m_unk0x370);
-	m_unk0x98->FUN_004603e0(m_unk0xe0);
+	g_unk0x554488->RemovePlayerFaceTextures(&g_gmData->m_unk0x370);
+	m_unk0x98->DestroyNPCs(m_unk0xe0);
 
 	if (m_unk0xa0) {
 		m_unk0xa0->FUN_004a2fe0();
@@ -1035,33 +1035,33 @@ void cGameManager::FUN_004092d0()
 }
 
 // FUNCTION: LEGORACERS2 0x409440
-void cGameManager::FUN_00409440()
+void cGameManager::ResetCameraViewports()
 {
 	switch (g_gmData->m_unk0x1c) {
 	case 0: {
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		m_unk0xe4[0]->FUN_004ba810(sViewport(0, 0, fullWidth, fullHeight));
+		m_unk0xe4[0]->SetDimensions(sViewport(0, 0, fullWidth, fullHeight));
 		break;
 	}
 	case 1: {
 		int width = gpDisplayChars->m_width;
 		int half = (unsigned int) gpDisplayChars->m_height >> 1;
-		m_unk0xe4[0]->FUN_004ba810(sViewport(0, 0, width, half));
-		m_unk0xe4[1]->FUN_004ba810(sViewport(0, half, width, half));
+		m_unk0xe4[0]->SetDimensions(sViewport(0, 0, width, half));
+		m_unk0xe4[1]->SetDimensions(sViewport(0, half, width, half));
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		m_unk0xe4[2]->FUN_004ba810(sViewport(0, 0, fullWidth, fullHeight));
+		m_unk0xe4[2]->SetDimensions(sViewport(0, 0, fullWidth, fullHeight));
 		break;
 	}
 	case 2: {
 		int half = (unsigned int) gpDisplayChars->m_width >> 1;
 		int height = gpDisplayChars->m_height;
-		m_unk0xe4[0]->FUN_004ba810(sViewport(0, 0, half, height));
-		m_unk0xe4[1]->FUN_004ba810(sViewport(half, 0, half, height));
+		m_unk0xe4[0]->SetDimensions(sViewport(0, 0, half, height));
+		m_unk0xe4[1]->SetDimensions(sViewport(half, 0, half, height));
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		m_unk0xe4[2]->FUN_004ba810(sViewport(0, 0, fullWidth, fullHeight));
+		m_unk0xe4[2]->SetDimensions(sViewport(0, 0, fullWidth, fullHeight));
 		break;
 	}
 	}
@@ -1092,28 +1092,28 @@ void cGameManager::FUN_00409550()
 }
 
 // FUNCTION: LEGORACERS2 0x4095b0
-void cGameManager::FUN_004095b0()
+void cGameManager::SetCamerasActive()
 {
 	cCamera** slot = m_unk0xe4;
 	for (int i = 0; i < 3; i++, slot++) {
 		if (*slot) {
-			(*slot)->FUN_004ba3b0();
+			(*slot)->SetCameraActive();
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4095e0
-void cGameManager::FUN_004095e0()
+void cGameManager::LoadFoyer()
 {
 	if (m_unk0x84->m_unk0xe8) {
-		m_unk0xdc->FUN_0049b190(sName24("Explore"), 1);
+		m_unk0xdc->LoadLayerMask(sName24("Explore"), 1);
 	}
 	else {
-		m_unk0xdc->FUN_0049b190(sName24("Foyer"), 1);
+		m_unk0xdc->LoadLayerMask(sName24("Foyer"), 1);
 	}
 	m_unk0xd4->FUN_00502a10(0.25f);
-	m_unk0xd4->FUN_004339e0(0);
-	m_unk0xdc->FUN_0049b340(0.25f, 0.8f);
+	m_unk0xd4->Update(0);
+	m_unk0xdc->InitialiseGameObjects(0.25f, 0.8f);
 
 	sGmHudDesc hudDesc(sObjectDescHeader(2, sName24("HUD Manager"), sName24(g_unk0x553888)), 2);
 	m_unk0x88 = new cHUDManager((sObjectDesc*) &hudDesc);
@@ -1121,37 +1121,37 @@ void cGameManager::FUN_004095e0()
 	unsigned int* hudFlags = &m_unk0x88->m_flags;
 	*hudFlags |= 0x400000;
 	m_unk0xd4->FUN_00502a10(0.9f);
-	m_unk0xd4->FUN_004339e0(0);
+	m_unk0xd4->Update(0);
 	GmPlayerInt(0, 0x5c) = 0;
 	g_gmData->m_unk0x28[0] = (cGmPlayer*) FUN_004487b0(0);
 	m_unk0x84->m_unk0x64 = (cFoyerTarget*) g_gmData->m_unk0x28[0];
 	m_unk0xd4->FUN_00502a10(0.95f);
-	m_unk0xd4->FUN_004339e0(0);
-	FUN_0040a250(1);
+	m_unk0xd4->Update(0);
+	CachePlayerExpressions(1);
 	m_unk0xd4->FUN_00502a10(0.97f);
-	m_unk0xd4->FUN_004339e0(0);
+	m_unk0xd4->Update(0);
 	if (!m_unk0x84->m_unk0xe8) {
-		m_unk0x84->FUN_0043ad60(m_unk0xe0);
+		m_unk0x84->LoadJumpPointScripts(m_unk0xe0);
 	}
 
 	cGmObj0x47e360* mode = (cGmObj0x47e360*) FUN_0047e360();
 	mode->m_unk0x58 = 1;
 	mode->m_unk0x5c = g_gmData->m_unk0x28[0];
 	m_unk0xd4->FUN_00502a10(0.99f);
-	m_unk0xd4->FUN_004339e0(0);
+	m_unk0xd4->Update(0);
 	cUnk0x475a50* effects = m_unk0xa4->m_unk0x80;
-	effects->FUN_00475b80((int) m_unk0x8c->FUN_00411760());
+	effects->FUN_00475b80((int) m_unk0x8c->ShouldFireworksBeOn());
 	m_unk0xd4->FUN_00502a10(1.0f);
-	m_unk0xd4->FUN_004339e0(0);
-	g_unk0x5544cc->FUN_004339a0();
+	m_unk0xd4->Update(0);
+	g_unk0x5544cc->End();
 	if (!((cGmRenderer*) gpRenderer)->VTable0x08(2)) {
-		FUN_0042a860();
+		RequestExitGame();
 	}
 
-	FUN_00409440();
+	ResetCameraViewports();
 	gpGameData->m_unk0x218 = ((cGmRenderer*) gpRenderer)->VTable0x184();
 	FUN_004af2f0(1)->VTable0x38();
-	cMemorySystem::GetInstance()->FUN_004a4530();
+	cMemorySystem::GetMemorySys()->FUN_004a4530();
 }
 
 // The Race Manager's description: the header copied in by value (the original builds the header
@@ -1163,9 +1163,9 @@ struct sGmRaceDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x409950
-void cGameManager::FUN_00409950()
+void cGameManager::LoadTrack()
 {
-	cRandom* random = FUN_004b99b0();
+	cRandom* random = GetRandomWrapper();
 	random->m_unk0x40 = random->m_float0.m_seed;
 	random->m_unk0x44 = random->m_int0.m_seed;
 	random->m_unk0x48 = 0;
@@ -1178,10 +1178,10 @@ void cGameManager::FUN_00409950()
 	}
 
 	m_unk0xd4->FUN_00502a10(0.23f);
-	m_unk0xd4->FUN_004339e0(0);
-	m_unk0xdc->FUN_0049b190(sName24("Static"), 1);
+	m_unk0xd4->Update(0);
+	m_unk0xdc->LoadLayerMask(sName24("Static"), 1);
 	m_unk0xd4->FUN_00502a10(0.24f);
-	m_unk0xd4->FUN_004339e0(0);
+	m_unk0xd4->Update(0);
 
 	char name[0x14]; // not cleared, as in the original (set for modes 4, 5 and 6)
 	if (m_unk0x58 == 4) {
@@ -1194,10 +1194,10 @@ void cGameManager::FUN_00409950()
 		sprintf(name, "Bonus");
 	}
 
-	m_unk0xdc->FUN_0049b190(sName24(name), 0);
+	m_unk0xdc->LoadLayerMask(sName24(name), 0);
 	m_unk0xd4->FUN_00502a10(0.25f);
-	m_unk0xd4->FUN_004339e0(0);
-	m_unk0xdc->FUN_0049b340(0.25f, 0.85f);
+	m_unk0xd4->Update(0);
+	m_unk0xdc->InitialiseGameObjects(0.25f, 0.85f);
 
 	sGmHudDesc hudDesc(sObjectDescHeader(2, sName24("HUD Manager"), sName24(g_unk0x553888)), 0);
 	if (m_unk0x58 == 6) {
@@ -1208,7 +1208,7 @@ void cGameManager::FUN_00409950()
 	unsigned int* hudFlags = &m_unk0x88->m_flags;
 	*hudFlags |= 0x400000;
 	m_unk0xd4->FUN_00502a10(0.9f);
-	m_unk0xd4->FUN_004339e0(0);
+	m_unk0xd4->Update(0);
 
 	if (m_unk0x58 != 5) {
 		sName24 aiName("AI Supervisor Bonus");
@@ -1231,7 +1231,7 @@ void cGameManager::FUN_00409950()
 		cp->m_unk0x60 = g_gmData->m_unk0x14;
 		cp->m_unk0x64 = (type == 5);
 		if (g_gmData->m_unk0x08 == 6) {
-			g_unk0x554484->FUN_00411110();
+			g_unk0x554484->SetStoryRaceDifficulty();
 		}
 		else {
 			switch (g_gmData->m_unk0x0c) {
@@ -1264,10 +1264,10 @@ void cGameManager::FUN_00409950()
 	}
 
 	m_unk0xd4->FUN_00502a10(0.95f);
-	m_unk0xd4->FUN_004339e0(0);
-	FUN_0040a250(1);
+	m_unk0xd4->Update(0);
+	CachePlayerExpressions(1);
 	m_unk0xd4->FUN_00502a10(0.98f);
-	m_unk0xd4->FUN_004339e0(0);
+	m_unk0xd4->Update(0);
 	cGmObj0x47e360* mode = (cGmObj0x47e360*) FUN_0047e360();
 	if (g_gmData->m_unk0x04 != 0) {
 		mode->m_unk0x58 = 1;
@@ -1278,43 +1278,43 @@ void cGameManager::FUN_00409950()
 	}
 
 	cUnk0x475a50* effects = m_unk0xa4->m_unk0x80;
-	effects->FUN_00475b80((int) m_unk0x8c->FUN_00411760());
+	effects->FUN_00475b80((int) m_unk0x8c->ShouldFireworksBeOn());
 	if (m_unk0xb8->m_unk0x5c != 3) {
-		m_unk0xb8->FUN_00494a50();
+		m_unk0xb8->LoadingComplete();
 	}
 
 	m_unk0xd4->FUN_00502a10(1.0f);
-	m_unk0xd4->FUN_004339e0(0);
-	g_unk0x5544cc->FUN_004339a0();
+	m_unk0xd4->Update(0);
+	g_unk0x5544cc->End();
 	if (!((cGmRenderer*) gpRenderer)->VTable0x08(2)) {
-		FUN_0042a860();
+		RequestExitGame();
 	}
 
-	FUN_00409440();
+	ResetCameraViewports();
 	gpGameData->m_unk0x218 = ((cGmRenderer*) gpRenderer)->VTable0x184();
 	if (m_unk0x58 == 4) {
 		m_unk0x7c->FUN_0040eb40();
 	}
 
 	FUN_004af2f0(1)->VTable0x38();
-	cMemorySystem::GetInstance()->FUN_004a4530();
+	cMemorySystem::GetMemorySys()->FUN_004a4530();
 }
 
 // FUNCTION: LEGORACERS2 0x409880
-void cGameManager::FUN_00409880()
+void cGameManager::DestroyFoyer()
 {
 	if (!m_unk0x84->m_unk0xe4) {
-		m_unk0x84->FUN_0043ae20(m_unk0xe0);
+		m_unk0x84->DestroyJumpPointScripts(m_unk0xe0);
 	}
 
-	FUN_0040a250(0);
+	CachePlayerExpressions(0);
 	g_gmData->m_unk0x28[0]->FUN_004a2fe0();
 	delete g_gmData->m_unk0x28[0];
 	g_gmData->m_unk0x28[0] = 0;
 	m_unk0x88->FUN_004a2fe0();
 	delete m_unk0x88;
 	m_unk0x88 = 0;
-	m_unk0xdc->FUN_0049b4d0();
+	m_unk0xdc->ShutdownGameObjects();
 	if (m_unk0x84->m_unk0xe4) {
 		m_unk0xdc->FUN_0049b2e0(sName24("Explore"));
 	}
@@ -1324,7 +1324,7 @@ void cGameManager::FUN_00409880()
 }
 
 // FUNCTION: LEGORACERS2 0x409e50
-void cGameManager::FUN_00409e50()
+void cGameManager::DestroyTrack()
 {
 	char name[0x14];
 
@@ -1332,7 +1332,7 @@ void cGameManager::FUN_00409e50()
 		m_unk0x7c->FUN_0040eb50();
 	}
 
-	FUN_0040a250(0);
+	CachePlayerExpressions(0);
 	for (int i = g_gmData->m_unk0x18 - 1; i >= 0; i--) {
 		if (g_gmData->m_unk0x28[i]) {
 			g_gmData->m_unk0x28[i]->FUN_004a2fe0();
@@ -1349,7 +1349,7 @@ void cGameManager::FUN_00409e50()
 	m_unk0x88->FUN_004a2fe0();
 	delete m_unk0x88;
 	m_unk0x88 = 0;
-	m_unk0xdc->FUN_0049b4d0();
+	m_unk0xdc->ShutdownGameObjects();
 
 	if (m_unk0x58 == 4) {
 		sprintf(name, "Track %d", g_gmData->m_unk0x10);
@@ -1374,7 +1374,7 @@ void cGameManager::FUN_00409e50()
 void cGameManager::FUN_00409fc0(cGmPlayerObj* p_obj)
 {
 	if (p_obj->m_unk0x58 < 8) {
-		gpControlInterface->FUN_004b8010(this, p_obj, p_obj->m_unk0x58, 0);
+		gpControlInterface->ReassignController(this, p_obj, p_obj->m_unk0x58, 0);
 	}
 }
 
@@ -1382,7 +1382,7 @@ void cGameManager::FUN_00409fc0(cGmPlayerObj* p_obj)
 void cGameManager::FUN_00409fe0(cGmPlayerObj* p_obj)
 {
 	if (p_obj->m_unk0x58 < 8) {
-		gpControlInterface->FUN_004b8010(p_obj, this, 0, p_obj->m_unk0x58);
+		gpControlInterface->ReassignController(p_obj, this, 0, p_obj->m_unk0x58);
 	}
 }
 
@@ -1395,40 +1395,40 @@ void cGameManager::FUN_0040a150(cGmPlayerObj* p_obj, int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x40a170
-void cGameManager::FUN_0040a170(int p_a)
+void cGameManager::LoadEverPresentThings(int p_a)
 {
-	m_unk0xcc->FUN_0042cef0(p_a != 0);
-	FUN_0040a230();
-	m_unk0xb4->FUN_00433680();
-	m_unk0x78->FUN_004276e0(p_a);
-	g_unk0x554488->FUN_00434bc0();
-	m_unk0xb0->FUN_0041c500(p_a == 0);
+	m_unk0xcc->LoadFonts(p_a != 0);
+	FixUpFonts();
+	m_unk0xb4->LoadTextures();
+	m_unk0x78->LoadSounds(p_a);
+	g_unk0x554488->LoadTextBoxTextures();
+	m_unk0xb0->ModeInitialise(p_a == 0);
 }
 
 // FUNCTION: LEGORACERS2 0x40a1d0
-void cGameManager::FUN_0040a1d0(int p_a)
+void cGameManager::DestroyEverPresentThings(int p_a)
 {
-	m_unk0xb0->FUN_0041c680(p_a == 0);
+	m_unk0xb0->ModeShutDown(p_a == 0);
 	g_unk0x554488->FUN_00434e30();
 	m_unk0x78->FUN_004278d0();
-	m_unk0xb4->FUN_00433700();
-	m_unk0xcc->FUN_0042d020(p_a != 0);
+	m_unk0xb4->UnloadTextures();
+	m_unk0xcc->DestroyFonts(p_a != 0);
 }
 
 // FUNCTION: LEGORACERS2 0x40a230
-void cGameManager::FUN_0040a230()
+void cGameManager::FixUpFonts()
 {
 	m_unk0xb0->FUN_0041c6d0();
 	m_unk0x9bdc->FUN_0045f8d0();
 }
 
 // FUNCTION: LEGORACERS2 0x40a250
-void cGameManager::FUN_0040a250(int p_a)
+void cGameManager::CachePlayerExpressions(int p_a)
 {
 	int id = g_gmData->m_unk0x374;
 	if (id >= 0) {
 		for (int i = 0; i < 8; i++) {
-			m_unk0x9c->FUN_0044e190(id, i, p_a);
+			m_unk0x9c->CacheFace(id, i, p_a);
 		}
 	}
 }
@@ -1490,7 +1490,7 @@ void cGameManager::FUN_0040a000(sControllerConfig* p_config, int p_mode, int p_i
 }
 
 // FUNCTION: LEGORACERS2 0x40a290
-void cGameManager::FUN_0040a290(int p_a, int p_b)
+void cGameManager::PlayMusic(int p_a, int p_b)
 {
 	if (!FUN_004b4a60("/nomusic")) {
 		cPS2SoundInterface* sound = FUN_004af2f0(1);
@@ -1539,25 +1539,25 @@ void cGameManager::FUN_0040a290(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x40a3b0
-void cGameManager::FUN_0040a3b0()
+void cGameManager::StopMusic()
 {
 	FUN_004af2f0(1)->VTable0x60();
 }
 
 // FUNCTION: LEGORACERS2 0x40a3d0
-void cGameManager::FUN_0040a3d0()
+void cGameManager::SetDefaultPlayerNames()
 {
 	wchar_t* text;
 	sPlayerName name;
 
-	m_unk0x74->FUN_004b78c0(0x391, &text);
-	m_unk0x130.FUN_0040ad30(name.FUN_0040af30(text), 0);
-	m_unk0x74->FUN_004b78c0(0x392, &text);
-	m_unk0x130.FUN_0040ad30(name.FUN_0040af30(text), 1);
+	m_unk0x74->GetString(0x391, &text);
+	m_unk0x130.SetPlayerName(name.FUN_0040af30(text), 0);
+	m_unk0x74->GetString(0x392, &text);
+	m_unk0x130.SetPlayerName(name.FUN_0040af30(text), 1);
 }
 
 // FUNCTION: LEGORACERS2 0x40a440
-void cGameManager::FUN_0040a440()
+void cGameManager::PlayBootVideos()
 {
 	m_unk0x68 = 1;
 
@@ -1582,7 +1582,7 @@ void cGameManager::FUN_0040a440()
 		player->VTable0x00(path.m_name, i != 0);
 	}
 
-	FUN_inline_GetFrameTimer()->FUN_004a3810(0);
+	FUN_inline_GetFrameTimer()->ResetTimer(0);
 	sound->VTable0x0c();
 }
 
@@ -1658,14 +1658,14 @@ int cGameManager::FUN_0040a6d0()
 	if (g_unk0x5543f8.FUN_0040a600(&base, 1)) {
 		sFileName name;
 		sprintf(name.m_name, "%slanguage\\export.Swe", base);
-		cFileCat::FUN_004a2500()->FUN_004a2d80(1, 1);
-		if (cFile::FUN_004a2300(name.m_name)) {
+		cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
+		if (cFile::FileExists(name.m_name)) {
 			if (FUN_004a4bc0(name.m_name) == 4) {
 				ok = 1;
 			}
 		}
 
-		cFileCat::FUN_004a2500()->FUN_004a2d80(1, 0);
+		cFileCat::GetFileCat()->FUN_004a2d80(1, 0);
 	}
 
 	return ok;

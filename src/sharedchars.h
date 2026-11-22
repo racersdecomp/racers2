@@ -41,23 +41,23 @@ extern sBodyDescInit g_unk0x56e2a0; // the blue mech body description (mech.cpp,
 typedef cSkeleton cStaticChar;
 
 // The cache. Slot n holds the object (+0) and its reference count (+4). Static instance inside
-// FUN_0047b590.
+// Instance.
 // SIZE 0x30
 class cActorFactory {
 public:
 	cActorFactory();
 	~cActorFactory() {}
 
-	static cActorFactory* FUN_0047b590(); // GetInstance
+	static cActorFactory* Instance(); // GetMemorySys
 
-	void* FUN_0047b610(int p_which); // acquire
+	void* NewActor(int p_which); // acquire
 	void FUN_0047b670(int p_which);  // release
-	int FUN_0047b7d0();              // slot 1: sparky
+	int NewSparky();              // slot 1: sparky
 	cStaticChar* FUN_0047b8f0();     // slot 2
-	int FUN_0047b990();              // slot 3: rigel
-	int FUN_0047bae0();              // slot 4: rocket racer
+	int NewAlienQueen();              // slot 3: rigel
+	int NewRocketRacer();              // slot 4: rocket racer
 	cStaticChar* FUN_0047bdf0();     // slot 5
-	int FUN_0047be70();              // slot 6: sam sanister
+	int NewSanister();              // slot 6: sam sanister
 
 	cCharacter* m_obj1; // 0x00
 	int m_count1;      // 0x04

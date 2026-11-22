@@ -174,10 +174,10 @@ void cWeaponCorkScrew::FUN_004a2f10()
 		m_unk0x1f8->m_flags |= 0x400000;
 
 		if (m_unk0x218[0] == -1) {
-			m_unk0x218[0] = g_renderer->FUN_004c0b70("Game data\\common\\textures\\corkscrew_trail_01.tga", 0, -1, 1, 1);
-			m_unk0x218[1] = g_renderer->FUN_004c0b70("Game data\\common\\textures\\corkscrew_trail_02.tga", 0, -1, 1, 1);
-			m_unk0x218[2] = g_renderer->FUN_004c0b70("Game data\\common\\textures\\corkscrew_trail_03.tga", 0, -1, 1, 1);
-			m_unk0x218[3] = g_renderer->FUN_004c0b70("Game data\\common\\textures\\corkscrew_trail_04.tga", 0, -1, 1, 1);
+			m_unk0x218[0] = g_renderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_01.tga", 0, -1, 1, 1);
+			m_unk0x218[1] = g_renderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_02.tga", 0, -1, 1, 1);
+			m_unk0x218[2] = g_renderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_03.tga", 0, -1, 1, 1);
+			m_unk0x218[3] = g_renderer->LoadTexture("Game data\\common\\textures\\corkscrew_trail_04.tga", 0, -1, 1, 1);
 		}
 
 		m_unk0x208 = new cCorkscrewSensor;
@@ -263,10 +263,10 @@ void cWeaponCorkScrew::FUN_004a2fe0()
 	m_unk0x1f4->FUN_004a2fe0();
 	m_unk0x208->FUN_004a2fe0();
 	cWeapon::FUN_004a2fe0();
-	g_renderer->FUN_004c0ee0(m_unk0x218[3], 1);
-	g_renderer->FUN_004c0ee0(m_unk0x218[2], 1);
-	g_renderer->FUN_004c0ee0(m_unk0x218[1], 1);
-	g_renderer->FUN_004c0ee0(m_unk0x218[0], 1);
+	g_renderer->UnloadTexture(m_unk0x218[3], 1);
+	g_renderer->UnloadTexture(m_unk0x218[2], 1);
+	g_renderer->UnloadTexture(m_unk0x218[1], 1);
+	g_renderer->UnloadTexture(m_unk0x218[0], 1);
 
 	if (m_unk0x208) {
 		delete m_unk0x208;
@@ -417,16 +417,16 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 	cCorkInputDevice* device;
 	sMatrix33 ownerMat;
 
-	m_unk0x190->FUN_0044a4f0(0);
+	m_unk0x190->GetControlData(0);
 
 	if (m_unk0x190->m_unk0x68 != 1) {
 		device = 0;
 	} else {
-		cController* record = gpControlInterface->FUN_004b7f60(m_unk0x190, 0, 0, 1);
+		cController* record = gpControlInterface->GetController(m_unk0x190, 0, 0, 1);
 		if (!record) {
 			device = 0;
 		} else {
-			device = (cCorkInputDevice*) record->FUN_004b7dd0();
+			device = (cCorkInputDevice*) record->GetRealDevice();
 			if (!device) {
 				device = 0;
 			} else {
@@ -488,11 +488,11 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		probe.m_x = p_time * vel->m_x + probe.m_x;
 		probe.m_y = p_time * vel->m_y + probe.m_y;
 		probe.m_z = p_time * vel->m_z + probe.m_z;
-		m_unk0x208->FUN_0048d8d0(&probe, &m_unk0x1ac, vel);
+		m_unk0x208->SetSensorPosition(&probe, &m_unk0x1ac, vel);
 	}
 		// fall through
 	case 3: {
-		cWeaponOwner::sUnk0x44a4f0* flags = m_unk0x190->FUN_0044a4f0(0);
+		cWeaponOwner::sUnk0x44a4f0* flags = m_unk0x190->GetControlData(0);
 		unsigned int keys = flags->m_unk0x01 | ((unsigned char) flags->m_unk0x00 << 8);
 
 		m_unk0x1ac.m_x = (m_unk0x1b8.m_x - m_unk0x1ac.m_x) * p_time * 10.0f + m_unk0x1ac.m_x;
@@ -504,7 +504,7 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		// Steer: take the heading in the body's frame without its sideways part, and rebuild the
 		// orientation from it.
 		sMatrix33 mat = *CS_BODY.GetMatrix();
-		dir->FUN_004a4e50(mat);
+		dir->TransposedMatMul(mat);
 		dir->m_x = 0.0f;
 		dir->FUN_004a4e00(mat);
 		dir->FUN_004a4c80();
@@ -554,11 +554,11 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		if (m_unk0x19c > 5.0f || m_unk0x1a4) {
 			FUN_00485240();
 			VTable0x60();
-			((cExplosionManager*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
-			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_00473f80(&m_pos, 1.0f);
+			((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateBlastRing(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
+			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->InitiateFireball(&m_pos, 1.0f);
 
 			if (m_unk0x1a4 && gpRenderer->m_unk0x4d0 >= 4) {
-				((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_004741d0(&sVec3C(m_pos.m_x, m_pos.m_y + 1.0f, m_pos.m_z), 1.0f, 0x10);
+				((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->Initiate(&sVec3C(m_pos.m_x, m_pos.m_y + 1.0f, m_pos.m_z), 1.0f, 0x10);
 			}
 
 			m_unk0x5ac[2]->VTable0x34();
@@ -566,7 +566,7 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 
 		float capped = m_unk0x19c < 4.0f ? m_unk0x19c : 4.0f;
 		m_unk0x1e8 = 50.0f - capped * 2.5f;
-		FUN_004852e0();
+		UpdateEngineEffect();
 		return 1;
 	}
 	}
@@ -617,7 +617,7 @@ void cWeaponCorkScrew::FUN_00485160(sVec3* p_pos, int p_flag)
 	}
 
 	// one ternary of two colour temporaries: orig dark in the dead p_pos slot, grey in the p_flag slot (F8)
-	trails->FUN_0047a820(m_unk0x204, &pos, &m_unk0x1dc, p_flag ? (unsigned int*) &sCorkColourT(0x10, 0x10, 0x10, 0x20) : (unsigned int*) &sCorkColourT(0x80, 0x80, 0x80, 0xff));
+	trails->AddSkidmark(m_unk0x204, &pos, &m_unk0x1dc, p_flag ? (unsigned int*) &sCorkColourT(0x10, 0x10, 0x10, 0x20) : (unsigned int*) &sCorkColourT(0x80, 0x80, 0x80, 0xff));
 	m_unk0x5ac[3]->VTable0x34();
 }
 
@@ -625,7 +625,7 @@ void cWeaponCorkScrew::FUN_00485160(sVec3* p_pos, int p_flag)
 void cWeaponCorkScrew::FUN_00485240()
 {
 	if (m_unk0x204 != -1) {
-		((cCorkTrailView*) g_unk0x55449c->m_unk0x70)->FUN_0047a8a0(&m_unk0x204);
+		((cCorkTrailView*) g_unk0x55449c->m_unk0x70)->CloseSkidmark(&m_unk0x204);
 		m_unk0x5ac[3]->VTable0x38();
 	}
 }
@@ -662,7 +662,7 @@ void cWeaponCorkScrew::FUN_00485270()
 }
 
 // FUNCTION: LEGORACERS2 0x4852e0
-void cWeaponCorkScrew::FUN_004852e0()
+void cWeaponCorkScrew::UpdateEngineEffect()
 {
 	sMatrix33 mat = *CS_BODY.GetMatrix();
 	int r = rand();
@@ -779,7 +779,7 @@ int cWeaponCorkScrew::VTable0x20()
 {
 	if (m_unk0x1a0 == 3) {
 		float jitter;
-		cRandom* random = FUN_004b99b0();
+		cRandom* random = GetRandomWrapper();
 		if (random->m_unk0x48 == 0) {
 			jitter = 0.0f;
 		} else {
@@ -795,11 +795,11 @@ int cWeaponCorkScrew::VTable0x20()
 
 		sVec3 smoke = m_pos;
 		smoke.m_y = smoke.m_y - 0.5f;
-		g_unk0x55449c->m_unk0x78->FUN_00470ad0(&smoke, (unsigned int*) &sCorkColourT(0x80, 0x80, 0x80, 0x80), 0.5f, jitter + 0.5f);
+		g_unk0x55449c->m_unk0x78->MakeDustParticle(&smoke, (unsigned int*) &sCorkColourT(0x80, 0x80, 0x80, 0x80), 0.5f, jitter + 0.5f);
 
 		sVec3 ahead = m_pos;
 		FUN_inline_CorkAddScaled(ahead, m_unk0xc0, g_unk0x5790d4);
-		m_unk0x208->FUN_0048d8d0(&ahead, &m_unk0x1ac, &m_unk0xc0);
+		m_unk0x208->SetSensorPosition(&ahead, &m_unk0x1ac, &m_unk0xc0);
 		return 1;
 	}
 

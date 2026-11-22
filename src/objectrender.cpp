@@ -56,13 +56,13 @@ struct sUnk0x1cc {
 };
 
 // FUNCTION: LEGORACERS2 0x4aa410
-void cObject::FUN_004aa410(char* p_a, float* p_b, float* p_c, int p_d)
+void cObject::CreateRenderObject(char* p_a, float* p_b, float* p_c, int p_d)
 {
 	m_unk0x48 = new cRenderObject(this, *(sFileName*) p_a, *(sVec3*) p_b, *(sQuat*) p_c, p_d);
 }
 
 // FUNCTION: LEGORACERS2 0x4aa530
-void cObject::FUN_004aa530()
+void cObject::DeleteRenderObject()
 {
 	if (m_unk0x48) {
 		delete m_unk0x48;
@@ -76,13 +76,13 @@ static inline float FUN_inline_Radius(const cObject* p_object)
 
 static inline int FUN_inline_InFrustum(cCamera* p_camera, const sVec3* p_pos, float p_radius)
 {
-	return p_camera->m_unk0x270[0].FUN_004aa730(p_pos, p_radius);
+	return p_camera->m_unk0x270[0].IsSphereInside(p_pos, p_radius);
 }
 
 // FUNCTION: LEGORACERS2 0x4aa540
-int cObject::FUN_004aa540()
+int cObject::IsVisible()
 {
-	float dist = gpCurrentCamera->FUN_004ba370(&m_unk0x48->m_pos);
+	float dist = gpCurrentCamera->GetZOrder(&m_unk0x48->m_pos);
 	m_unk0x48->m_dist = dist;
 
 	if (FUN_inline_Radius(this) + dist <= 0.1f) {
@@ -136,7 +136,7 @@ int cObject::FUN_004aa540()
 }
 
 // FUNCTION: LEGORACERS2 0x4aa730
-int sCameraFrustum::FUN_004aa730(const sVec3* p_pos, float p_radius)
+int sCameraFrustum::IsSphereInside(const sVec3* p_pos, float p_radius)
 {
 	p_radius = -p_radius;
 	for (sVec3* normal = m_normals; normal < m_normalsEnd; normal++) {
@@ -155,13 +155,13 @@ int sCameraFrustum::FUN_004aa730(const sVec3* p_pos, float p_radius)
 // FUNCTION: LEGORACERS2 0x4aa790
 void cObject::FUN_004aa790()
 {
-	if (m_unk0x48 && FUN_004aa540()) {
+	if (m_unk0x48 && IsVisible()) {
 		m_unk0x48->FUN_004a9bd0();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4aa7b0
-void cObjectList::FUN_004aa7b0(float p_dt)
+void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 {
 	sVec3 pos;
 	sVec3 lerpPos;
@@ -193,8 +193,8 @@ void cObjectList::FUN_004aa7b0(float p_dt)
 				object->FUN_004a3010((int) phys->VTable0x14(), (int) phys->VTable0x1c());
 			}
 			else {
-				lerpPos.FUN_004a4ce0(pos, *phys->VTable0x14(), p_dt);
-				lerpRot.FUN_004a5780(rot, *phys->VTable0x1c(), p_dt);
+				lerpPos.LinearInterpolation(pos, *phys->VTable0x14(), p_dt);
+				lerpRot.LinearInterpolatation(rot, *phys->VTable0x1c(), p_dt);
 				object->FUN_004a3010((int) &lerpPos, (int) &lerpRot);
 			}
 		}
@@ -277,7 +277,7 @@ static inline void FUN_DrawDebugBars()
 // are drawn. With the debug flag of the application on, a strip of 32 and a ring of colour bars is
 // drawn over the view (FUN_DrawDebugBars, inlined here as in the original).
 // FUNCTION: LEGORACERS2 0x4aa8e0
-void cObjectList::FUN_004aa8e0(float p_dt)
+void cObjectList::RenderAllObjects(float p_dt)
 {
 	unsigned int i;
 	unsigned int idx;
@@ -298,11 +298,11 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 		g_unk0x5499b8 = 0;
 	}
 
-	begin = FUN_004e71c0(sName24("Begin Rendering"));
+	begin = TimeBar_Start(sName24("Begin Rendering"));
 	canRender = RENDER_DISPLAY->VTable0x00c();
-	FUN_004e77f0(begin);
-	timer = FUN_004e71c0(sName24("Rendering Time"));
-	FUN_004aa7b0(p_dt);
+	TimeBar_Stop(begin);
+	timer = TimeBar_Start(sName24("Rendering Time"));
+	MoveRenderObjectsToSubFrame(p_dt);
 
 	if (canRender == 1) {
 		first = -1;
@@ -327,7 +327,7 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 				first = idx;
 			}
 
-			camera->FUN_004ba280();
+			camera->Use();
 			if (camera->m_unk0x1cc != 0) {
 				int j;
 				int drawn;
@@ -372,7 +372,7 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 					drawn++;
 				}
 
-				if (FUN_0049a760()->VTable0x34()) {
+				if (GetApp()->VTable0x34()) {
 					RENDER_DISPLAY->VTable0x088(1);
 					RENDER_DISPLAY->VTable0x090(7);
 					RENDER_DISPLAY->VTable0x094(2, 6, 0);
@@ -397,7 +397,7 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 				FUN_inline_FlushCache(0);
 			}
 			else {
-				if (FUN_0049a760()->VTable0x34()) {
+				if (GetApp()->VTable0x34()) {
 					RENDER_DISPLAY->VTable0x088(1);
 					RENDER_DISPLAY->VTable0x090(7);
 					RENDER_DISPLAY->VTable0x094(2, 6, 0);
@@ -410,7 +410,7 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 				g_overlayManager.FUN_004b3540(0);
 			}
 
-			if (FUN_0049a760()->VTable0x34()) {
+			if (GetApp()->VTable0x34()) {
 				FUN_DrawDebugBars();
 			}
 		}
@@ -423,7 +423,7 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 
 			cCamera* camera = (cCamera*) object;
 			if (camera->m_unk0x1c0 != 0 && !(camera->m_flags & 1)) {
-				camera->FUN_004ba280();
+				camera->Use();
 				if (camera->m_unk0x1c8 != -1) {
 					g_overlayManager.FUN_004b3540(1);
 				}
@@ -431,8 +431,8 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 		}
 	}
 
-	FUN_004e77f0(timer);
-	finish = FUN_004e71c0(sName24("Finish Rendering"));
+	TimeBar_Stop(timer);
+	finish = TimeBar_Start(sName24("Finish Rendering"));
 	if (canRender == 1) {
 		RENDER_DISPLAY->VTable0x010();
 	}
@@ -442,12 +442,12 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 		RENDER_DISPLAY->VTable0x020(7);
 	}
 
-	FUN_004e77f0(finish);
+	TimeBar_Stop(finish);
 	FUN_004e8830();
 }
 
 // FUNCTION: LEGORACERS2 0x4ab1c0
-int cObjectList::FUN_004ab1c0()
+int cObjectList::GetNumWorldCameras()
 {
 	int n = 0;
 
@@ -473,7 +473,7 @@ int cObjectList::FUN_004ab1c0()
 }
 
 // FUNCTION: LEGORACERS2 0x4ab220
-cObject* cObjectList::FUN_004ab220(int p_index)
+cObject* cObjectList::GetWorldCamera(int p_index)
 {
 	int n = 0;
 

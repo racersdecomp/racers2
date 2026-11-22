@@ -36,7 +36,7 @@ public:
 	void FUN_004a2fe0();
 	int VTable0x50();
 
-	int FUN_004392d0();
+	int IsAwardOn();
 
 	sFileName m_name1;  // 0xb4
 	sFileName m_name2;  // 0x134

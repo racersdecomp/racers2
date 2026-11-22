@@ -82,15 +82,15 @@ void cThrusterMobile::FUN_004a2f10()
 		flare.m_attach = this;
 		flare.m_size = 1.25f;
 		sVec3 pos;
-		FUN_00452110(&pos, "THRUSTERPOS01");
+		GetEffectPosition(&pos, "THRUSTERPOS01");
 		flare.m_pos = pos;
-		g_unk0x55449c->m_unk0x84->FUN_00477170(&flare);
+		g_unk0x55449c->m_unk0x84->StartFlare(&flare);
 		((cSteamPoint*) m_unk0x184)->FUN_004d09d0((cUnk0x54*) (cMobileBody*) this, &pos);
-		FUN_00452110(&pos, "THRUSTERPOS02");
+		GetEffectPosition(&pos, "THRUSTERPOS02");
 		flare.m_pos = pos;
-		g_unk0x55449c->m_unk0x84->FUN_00477170(&flare);
+		g_unk0x55449c->m_unk0x84->StartFlare(&flare);
 		((cSteamPoint*) m_unk0x188)->FUN_004d09d0((cUnk0x54*) (cMobileBody*) this, &pos);
-		if (FUN_00452110(&pos, "FLAREPOS01")) {
+		if (GetEffectPosition(&pos, "FLAREPOS01")) {
 			flare.m_pos = pos;
 			unsigned char* engine = (unsigned char*) &m_unk0x194;
 			flare.m_color.m_bytes.m_r = engine[0];
@@ -99,7 +99,7 @@ void cThrusterMobile::FUN_004a2f10()
 			flare.m_color.m_bytes.m_a = engine[3];
 			flare.m_size = 6.0f;
 			flare.m_texture = m_unk0x198;
-			g_unk0x55449c->m_unk0x84->FUN_00477170(&flare);
+			g_unk0x55449c->m_unk0x84->StartFlare(&flare);
 		}
 	}
 }
@@ -117,7 +117,7 @@ void cThrusterMobile::FUN_004a2fe0()
 // Finds the mesh of the model whose material texture has the base name p_name and returns the
 // average of its vertices in p_out (0 when there is no such mesh).
 // FUNCTION: LEGORACERS2 0x452110
-int cThrusterMobile::FUN_00452110(sVec3* p_out, const char* p_name)
+int cThrusterMobile::GetEffectPosition(sVec3* p_out, const char* p_name)
 {
 	sVec3 zero;
 	zero.m_x = 0.0f;
@@ -160,7 +160,7 @@ int cThrusterMobile::FUN_00452110(sVec3* p_out, const char* p_name)
 			}
 
 			verts->VTable0x08(0);
-			g_renderer->FUN_004c06d0(mesh->m_unk0x04)->m_unk0x44 = 2.0f;
+			g_renderer->GetMaterial(mesh->m_unk0x04)->m_unk0x44 = 2.0f;
 			float scale = 1.0f / (float) n;
 			p_out->m_x = scale * p_out->m_x;
 			p_out->m_y = scale * p_out->m_y;

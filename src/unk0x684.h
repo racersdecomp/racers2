@@ -78,8 +78,8 @@ class cEffectCameraShaker {
 public:
 	cEffectCameraShaker() : m_count(0) {}
 
-	void FUN_0046fb50(float p_time); // update (not decompiled)
-	void FUN_0046ff90(float p_a, float p_b, float p_c);
+	void Update(float p_time); // update (not decompiled)
+	void StartGlobalShake(float p_a, float p_b, float p_c);
 	void FUN_00470000(int p_kind, const sVec3* p_pos, float p_a, float p_b, float p_c, float p_d);
 	sUnk0x684Item* FUN_00470090();   // allocate an entry, NULL when full
 	void FUN_004700b0(int p_index);  // remove an entry (the last one takes its place)

@@ -53,7 +53,7 @@ cCinematicDirector::~cCinematicDirector()
 }
 
 // FUNCTION: LEGORACERS2 0x45ba20
-cCinematicDirector* cCinematicDirector::FUN_0045ba20()
+cCinematicDirector* cCinematicDirector::Instance()
 {
 	if (!g_unk0x56f988) {
 		g_unk0x56f988 = new cCinematicDirector;
@@ -121,7 +121,7 @@ void cCinematicDirectorImp::FUN_0045bb90()
 }
 
 // FUNCTION: LEGORACERS2 0x45bc10
-void cCinematicDirector::FUN_0045bc10(int p_slot, int p_mode)
+void cCinematicDirector::SetViewportState(int p_slot, int p_mode)
 {
 	cCinematicOperator* slot = &m_unk0x58->m_slots[p_slot];
 	if (slot->m_unk0x00 != p_mode) {
@@ -156,7 +156,7 @@ void cCinematicDirector::FUN_0045bca0(int p_slot, float p_value)
 void cCinematicDirector::FUN_0045bcc0(int p_slot, sCineEntry* p_entry)
 {
 	m_unk0x58->m_slots[p_slot].m_entry = *p_entry;
-	m_unk0x58->m_slots[p_slot].FUN_0045ca30();
+	m_unk0x58->m_slots[p_slot].InitializeShot();
 }
 
 // FUNCTION: LEGORACERS2 0x45bcf0
@@ -246,8 +246,8 @@ cCinematicCamera* cCinematicDirectorImp::FUN_0045bdd0(sCineEntry* p_entry)
 		}
 	}
 
-	m_unk0xc18 = FUN_0045c1d0(bestDist);
-	m_unk0xc1c = FUN_0045c1d0(bestAhead);
+	m_unk0xc18 = RangeForDistanceSquared(bestDist);
+	m_unk0xc1c = RangeForDistanceSquared(bestAhead);
 	return best;
 }
 
@@ -291,7 +291,7 @@ void cCinematicDirectorImp::FUN_0045c010(int p_slot)
 			FUN_0045c160(entry);
 			if (FUN_0045bda0(p_slot, entry)) {
 				m_slots[p_slot].m_entry = *entry;
-				m_slots[p_slot].FUN_0045ca30();
+				m_slots[p_slot].InitializeShot();
 				return;
 			}
 		}
@@ -317,7 +317,7 @@ void cCinematicDirectorImp::FUN_0045c100(int p_slot)
 		entry->m_unk0x08 = 1;
 		entry->m_unk0x54 = 1.5f;
 		entry->m_unk0x58 = 3.4028235e38f;
-		m_slots[p_slot].FUN_0045ca30();
+		m_slots[p_slot].InitializeShot();
 	}
 }
 
@@ -348,7 +348,7 @@ void cCinematicDirectorImp::FUN_0045c160(sCineEntry* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x45c1d0
-int cCinematicDirectorImp::FUN_0045c1d0(float p_value)
+int cCinematicDirectorImp::RangeForDistanceSquared(float p_value)
 {
 	if (g_unk0x5322e8 * 0.6f > p_value) {
 		return 0;
@@ -363,7 +363,7 @@ int cCinematicDirectorImp::FUN_0045c1d0(float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x45c210
-int cCinematicDirector::FUN_0045c210(int p_slot)
+int cCinematicDirector::GetViewportState(int p_slot)
 {
 	return m_unk0x58->m_slots[p_slot].m_unk0x00;
 }

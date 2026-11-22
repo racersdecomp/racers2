@@ -49,13 +49,13 @@ public:
 	cUnk0x58Body* FUN_inline_Body() { return (cUnk0x58Body*) ((char*) this + 0x58); }
 
 	cLegoCar* FUN_inline_Car() { return (cLegoCar*) this; }
-	void FUN_00443790(float p_a) { FUN_inline_Car()->FUN_00443790(p_a); }
-	void FUN_00443930(sVec3* p_a, sQuat* p_b) { FUN_inline_Car()->FUN_00443930(p_a, p_b); }
-	void FUN_00444370() { FUN_inline_Car()->FUN_00444370(); }
+	void SpeedBoost(float p_a) { FUN_inline_Car()->SpeedBoost(p_a); }
+	void CalcWheeliePosOffset(sVec3* p_a, sQuat* p_b) { FUN_inline_Car()->CalcWheeliePosOffset(p_a, p_b); }
+	void DisableCar() { FUN_inline_Car()->DisableCar(); }
 	void FUN_00444440() { FUN_inline_Car()->FUN_00444440(); }
 	void FUN_00444580(float p_a) { FUN_inline_Car()->FUN_00444580(p_a); }
 	void FUN_004445a0() { FUN_inline_Car()->FUN_004445a0(); }
-	void FUN_004445e0(float p_a) { FUN_inline_Car()->FUN_004445e0(p_a); }
+	void NotifyPitFix(float p_a) { FUN_inline_Car()->NotifyPitFix(p_a); }
 
 	char m_unk0x58[0x1ac - 0x58]; // 0x58
 	unsigned int m_unk0x1ac;      // 0x1ac
@@ -69,14 +69,14 @@ public:
 class cUnk0x1f4Obj : public cObject {
 public:
 	cLegoMiniFig* FUN_inline_Fig() { return (cLegoMiniFig*) this; }
-	void FUN_0044f570(int p_a) { FUN_inline_Fig()->FUN_0044f570(p_a); }
-	void FUN_0044f5d0(int p_a, int p_b) { FUN_inline_Fig()->FUN_0044f5d0(p_a, p_b); }
-	void FUN_0044f610(int p_a) { FUN_inline_Fig()->FUN_0044f610(p_a); }
-	void FUN_0044f650(int p_a) { FUN_inline_Fig()->FUN_0044f650(p_a); }
-	void FUN_0044f690(int p_a) { FUN_inline_Fig()->FUN_0044f690(p_a); }
-	void FUN_00450300(const char* p_name, float p_a, int p_b) { FUN_inline_Fig()->FUN_00450300(p_name, p_a, p_b); }
-	void FUN_0044f6e0(int p_a) { FUN_inline_Fig()->FUN_0044f6e0(p_a); }
-	void FUN_0044f7c0(sVec3* p_a) { FUN_inline_Fig()->FUN_0044f7c0(p_a); }
+	void PickHead(int p_a) { FUN_inline_Fig()->PickHead(p_a); }
+	void PickTorso(int p_a, int p_b) { FUN_inline_Fig()->PickTorso(p_a, p_b); }
+	void PickLegs(int p_a) { FUN_inline_Fig()->PickLegs(p_a); }
+	void PickExpression(int p_a) { FUN_inline_Fig()->PickExpression(p_a); }
+	void PickFace(int p_a) { FUN_inline_Fig()->PickFace(p_a); }
+	void SetNextBuilderAnim(const char* p_name, float p_a, int p_b) { FUN_inline_Fig()->SetNextBuilderAnim(p_name, p_a, p_b); }
+	void ChangeMiniFigMode(int p_a) { FUN_inline_Fig()->ChangeMiniFigMode(p_a); }
+	void ForceMinifigPosition(sVec3* p_a) { FUN_inline_Fig()->ForceMinifigPosition(p_a); }
 
 	char m_unk0x58[0x64 - 0x58]; // 0x58
 	void* m_unk0x64;             // 0x64
@@ -124,15 +124,15 @@ public:
 	virtual void VTable0x70();                     // 0x447920
 	virtual void VTable0x74(int p_a);              // 0x447b20
 	virtual void VTable0x78();                     // 0x447b70
-	virtual void VTable0x7c(int p_flag) { FUN_0044a550(p_flag); } // 0x446630 (same code as cLegoMechRacer's)
+	virtual void VTable0x7c(int p_flag) { SetIgnoreControllerInputs(p_flag); } // 0x446630 (same code as cLegoMechRacer's)
 	virtual void VTable0x80(int p_a, float p_b, int* p_c); // 0x447e50
 
-	void FUN_00447930();
-	void FUN_00447990();
-	void FUN_00447a00();
+	void SetModeOnFoot();
+	void SetModeDriving();
+	void SetModeStanding();
 	void FUN_00447c50(float p_a);
 	void FUN_00447c60(float p_a);
-	void FUN_00447c80(float p_a);
+	void UpdateWheelie(float p_a);
 	void FUN_00448330();
 
 	cUnk0x1f4Obj* m_unk0x1f4; // 0x1f4

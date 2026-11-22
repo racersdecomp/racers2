@@ -154,10 +154,10 @@ int cBonusPickup::VTable0x18(float p_time)
 	switch (m_unk0x180) {
 	case 1:
 	case 4:
-		FUN_00495ef0(p_time);
+		StateActive(p_time);
 		return 1;
 	case 3:
-		FUN_00495ff0(p_time);
+		StateInAir(p_time);
 		return 1;
 	default:
 		return 0;
@@ -165,13 +165,13 @@ int cBonusPickup::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x495ef0
-void cBonusPickup::FUN_00495ef0(float p_time)
+void cBonusPickup::StateActive(float p_time)
 {
 	if (m_unk0x190 > 0.0f) {
 		m_unk0x190 -= p_time;
 		if (m_unk0x190 < 0.0f) {
 			m_unk0x190 = 0;
-			FUN_00496250(1, 0, 0);
+			SetState(1, 0, 0);
 		}
 	}
 
@@ -191,13 +191,13 @@ void cBonusPickup::FUN_00495ef0(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x495ff0
-void cBonusPickup::FUN_00495ff0(float p_time)
+void cBonusPickup::StateInAir(float p_time)
 {
 	m_unk0x188 = p_time + m_unk0x188;
 
 	if (m_unk0x188 > k_unk0x534488) {
-		FUN_00496250(0, 0, 0);
-		g_unk0x5543f8.FUN_00496120()->FUN_00496130()->FUN_00473fb0(m_unk0x184->GetPos(), 0.75f, 3.0f, 0x50, 0xffff00, 1.0f);
+		SetState(0, 0, 0);
+		g_unk0x5543f8.FUN_00496120()->FUN_00496130()->InitiateHotFragments(m_unk0x184->GetPos(), 0.75f, 3.0f, 0x50, 0xffff00, 1.0f);
 		return;
 	}
 
@@ -229,7 +229,7 @@ cUnk0x496130* cUnk0x496120::FUN_00496130()
 // FUNCTION: LEGORACERS2 0x496140
 void cBonusPickup::FUN_004aa790()
 {
-	if (FUN_004aa540()) {
+	if (IsVisible()) {
 		g_unk0x5544a4->FUN_004917c0(this);
 	}
 }
@@ -253,7 +253,7 @@ int cBonusPickup::VTable0x34(sContact* p_contact)
 // FUNCTION: LEGORACERS2 0x4961b0
 int cBonusPickup::VTable0x20()
 {
-	int result = cMobileBody::FUN_004a67b0();
+	int result = cMobileBody::StandardUpdatePhysics();
 
 	float lo = m_unk0x1ac.m_x + 3.0f;
 	if (lo > m_pos.m_x) {
@@ -281,7 +281,7 @@ int cBonusPickup::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x496250
-void cBonusPickup::FUN_00496250(int p_mode, sVec3* p_a, sVec3* p_b)
+void cBonusPickup::SetState(int p_mode, sVec3* p_a, sVec3* p_b)
 {
 	switch (p_mode) {
 	case 0:

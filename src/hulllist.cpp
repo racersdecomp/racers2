@@ -22,8 +22,8 @@ sTriCell g_unk0x6fdfd8;
 inline sTriCell::sTriCell()
 {
 	m_unk0x10 = 500;
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	m_pool = (unsigned int*) mm->Alloc(m_unk0x10 * 4, "New list of UINT16s.");
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	m_pool = (unsigned int*) mm->GetMemory(m_unk0x10 * 4, "New list of UINT16s.");
 	m_end = (unsigned short*) ((char*) m_pool + 0x3fffc);
 	m_unk0x14 = 1;
 	m_unk0x0c = 0;
@@ -36,7 +36,7 @@ inline sTriCell::~sTriCell()
 		g_unk0x6fdff4 |= 1;
 
 		if (m_pool) {
-			cMemorySystem* mm = cMemorySystem::GetInstance();
+			cMemorySystem* mm = cMemorySystem::GetMemorySys();
 			mm->Free(m_pool);
 		}
 	}
@@ -46,14 +46,14 @@ inline sTriCell::~sTriCell()
 void scAABBtree::FUN_00508e50()
 {
 	if (m_unk0x00) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(m_unk0x00);
 	}
 
 	m_mesh.FUN_004fb050();
 	m_unk0x00 = 0;
 	m_unk0x04 = 0;
-	m_mesh.FUN_004fb040();
+	m_mesh.Reset();
 	m_unk0x94[0] = 0;
 	m_unk0x94[1] = 0;
 	m_unk0x94[2] = 0;

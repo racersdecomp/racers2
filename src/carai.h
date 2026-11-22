@@ -42,7 +42,7 @@ class cCarAICar : public cObject {
 public:
 	virtual int VTable0x50();           // 0x50
 	virtual void VTable0x54(float p_time); // 0x54: advance the car
-	void FUN_00444960();                // 0x444960
+	void PinkEffectRepair();                // 0x444960
 
 	cCarAIBody m_body;              // 0x58
 	char m_unk0x5c[0x118 - 0x5c];   // 0x5c
@@ -122,35 +122,35 @@ public:
 	virtual int VTable0x6c();                    // 0x455d10
 
 	void FUN_00458d70();
-	void FUN_00458dc0(cAIEntity* p_aux);
-	void FUN_00458e70(int p_flag);
+	void DoWeaponUsage(cAIEntity* p_aux);
+	void UseThunderball(int p_flag);
 	void FUN_00458e60(int p_flag);
 	void FUN_00458fc0(int p_flag);
-	void FUN_00458fe0(int p_flag);
+	void UseCorkscrew(int p_flag);
 	void FUN_00459040(int p_flag);
 	void FUN_004590b0(int p_flag);
 	void FUN_00459160(int p_flag);
-	void FUN_00459180();
+	void StandardProjectileUsage();
 	int FUN_00458680();   // ignores this
 	void FUN_00458540();
-	void FUN_00458be0();
-	void FUN_004595c0(float p_time);
-	int FUN_00457ab0();
-	void FUN_00456a00(float p_time);
-	void FUN_00457260();
-	void FUN_00457430();
-	void FUN_004577b0();
-	int FUN_00457dd0();
-	int FUN_00458160();
-	int FUN_00458340();
-	void FUN_00458a70(float p_time);
+	void DoRageUsage();
+	void DoMoveToPoint(float p_time);
+	int DoObstacleAvoid();
+	void DecideWhereToGo(float p_time);
+	void UpdateDesiredPathOffset();
+	void Recovering();
+	void ExaminePerception();
+	int DoCarInteraction();
+	int DoCheckpointInteraction();
+	int DoPowerupCollect();
+	void CheckpointTest(float p_time);
 
 	// cAIObject's members 0x4b6fa0 / 0x4b7250 / 0x4b73d0 (aitrack.cpp). This class shares cAIAgent's layout up to 0x2a8
 	// but not beyond (0x2a8 is an id here), and its members 0x58 - 0x2a4 have their own names / view types: rebasing
 	// it onto a common 0x2a8 base (split out of cAIObject) means renaming them in carai.cpp. Until then: forwarders.
-	void FUN_004b6fa0() { ((sAIAgent*) this)->FUN_004b6fa0(); }
-	float FUN_004b7250(sVec3* p_pos, float p_radius) { return ((sAIAgent*) this)->FUN_004b7250(p_pos, p_radius); }
-	int FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((sAIAgent*) this)->FUN_004b73d0(p_a, p_b, p_c); }
+	void PerceiveEnvironment() { ((sAIAgent*) this)->PerceiveEnvironment(); }
+	float ApproxCollisionPredict(sVec3* p_pos, float p_radius) { return ((sAIAgent*) this)->ApproxCollisionPredict(p_pos, p_radius); }
+	int FindQuadrant(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((sAIAgent*) this)->FindQuadrant(p_a, p_b, p_c); }
 	void FUN_00457670(float p_time);
 	void FUN_00459460();
 

@@ -67,7 +67,7 @@ public:
 	void FUN_0043c1a0(sQuat* p_out, const sVec3* p_axis, float p_angle);
 	// 0x43c060: draws one shard: temporarily installs the brick's own instance (m_inst) as m_unk0x48,
 	// places it at p_pos with rotation p_rot and the model p_model, and queues the model.
-	void FUN_0043c060(const sVec3* p_pos, const sQuat* p_rot, cModel* p_model);
+	void RenderShard(const sVec3* p_pos, const sQuat* p_rot, cModel* p_model);
 	// FUN_00439b50 (a cObject member, bonusvortex.cpp) sets or clears the render/active flag bits.
 
 	int m_state;                 // 0xb4

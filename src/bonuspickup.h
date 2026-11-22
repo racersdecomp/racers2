@@ -49,9 +49,9 @@ public:
 	virtual void FUN_004aa790(); // vtable+0x30
 	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34
 
-	void FUN_00495ef0(float p_time);
-	void FUN_00495ff0(float p_time);
-	void FUN_00496250(int p_mode, sVec3* p_a, sVec3* p_b);
+	void StateActive(float p_time);
+	void StateInAir(float p_time);
+	void SetState(int p_mode, sVec3* p_a, sVec3* p_b);
 	int FUN_00496430();
 
 	int m_unk0x180;       // 0x180: state, 0..4

@@ -33,7 +33,7 @@ const int g_inputKeysB[9] = { 0x0, 0x4, 0x5, 0x2, 0x6, 0x7, 0x8, 0x1, 0x3 };
 // of g_inputKeysB, keyboard = the arrow keys, enter, escape and keypad keys of g_inputKeysA,
 // mouse = two axes and 12 buttons.
 // FUNCTION: LEGORACERS2 0x42af70
-void cSecondaryControls::FUN_0042af70()
+void cSecondaryControls::Initialise()
 {
 	cHudResources* game = g_unk0x554470;
 	int device;
@@ -49,13 +49,13 @@ void cSecondaryControls::FUN_0042af70()
 	}
 
 	for (device = 0; device < 4; device++) {
-		if (FUN_0042b200(device)) {
+		if (IsControllerActive(device)) {
 			if (device != 3) {
-				gpControlInterface->FUN_004b8040(game, device, 0, 0);
-				gpControlInterface->FUN_004b7f60(game, device, 0, 1)->m_unk0x174 = 1;
+				gpControlInterface->AssignControls(game, device, 0, 0);
+				gpControlInterface->GetController(game, device, 0, 1)->m_unk0x174 = 1;
 			}
 			else {
-				gpControlInterface->FUN_004b8040(game, 3, 1, 0);
+				gpControlInterface->AssignControls(game, 3, 1, 0);
 			}
 
 			switch (device) {
@@ -77,7 +77,7 @@ void cSecondaryControls::FUN_0042af70()
 						binding.m_inputType = 6;
 						binding.m_inputIndex = g_inputKeysB[j - 2];
 					}
-					gpControlInterface->FUN_004b8220(game, device, &binding);
+					gpControlInterface->AddNewMapping(game, device, &binding);
 				}
 				break;
 			}
@@ -97,12 +97,12 @@ void cSecondaryControls::FUN_0042af70()
 						binding.m_targetIndex = j - 4;
 						binding.m_inputIndex = g_inputKeysA[j];
 					}
-					gpControlInterface->FUN_004b8220(game, 2, &binding);
+					gpControlInterface->AddNewMapping(game, 2, &binding);
 				}
 				binding.m_target = 3;
 				binding.m_targetIndex = 9;
 				binding.m_inputIndex = 1;
-				gpControlInterface->FUN_004b8220(game, 2, &binding);
+				gpControlInterface->AddNewMapping(game, 2, &binding);
 				break;
 			}
 			case 3: {
@@ -122,7 +122,7 @@ void cSecondaryControls::FUN_0042af70()
 						binding.m_inputType = 6;
 						binding.m_inputIndex = j - 2;
 					}
-					gpControlInterface->FUN_004b8220(game, 3, &binding);
+					gpControlInterface->AddNewMapping(game, 3, &binding);
 				}
 				break;
 			}
@@ -139,23 +139,23 @@ cSecondaryControls& cSecondaryControls::FUN_0042b1e0(int p_device)
 }
 
 // FUNCTION: LEGORACERS2 0x42b200
-int cSecondaryControls::FUN_0042b200(int p_device)
+int cSecondaryControls::IsControllerActive(int p_device)
 {
 	return (m_enabled & (1 << p_device)) != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x42b220
-void cSecondaryControls::FUN_0042b220(int p_mask)
+void cSecondaryControls::ReadSecondaryControllerData(int p_mask)
 {
 	cHudResources* game = g_unk0x554470;
 	for (int i = 0; i < 4; i++) {
-		if ((p_mask & (1 << i)) && FUN_0042b200(i)) {
+		if ((p_mask & (1 << i)) && IsControllerActive(i)) {
 			sRawInput raw;
 			raw.m_axes = 0;
 			raw.m_buttons[0] = 0;
 			raw.m_buttons[1] = 0;
-			gpControlInterface->FUN_004b8250(game, (sControllerState*) &raw, i, i != 3);
-			m_devices[i].FUN_004b92b0(&raw);
+			gpControlInterface->ReadController(game, (sControllerState*) &raw, i, i != 3);
+			m_devices[i].CalculateEdgeValues(&raw);
 			if (i == 3) {
 				m_raw3 = raw;
 			}
@@ -164,7 +164,7 @@ void cSecondaryControls::FUN_0042b220(int p_mask)
 }
 
 // FUNCTION: LEGORACERS2 0x42b2b0
-sInputDeviceRecord* cSecondaryControls::FUN_0042b2b0(int p_device)
+sInputDeviceRecord* cSecondaryControls::GetEdgeControlData(int p_device)
 {
 	return &m_devices[p_device];
 }
@@ -173,7 +173,7 @@ sInputDeviceRecord* cSecondaryControls::FUN_0042b2b0(int p_device)
 int cSecondaryControls::FUN_0042b2c0()
 {
 	for (int i = 0; i < 4; i++) {
-		if (FUN_0042b200(i) && (m_devices[i].m_stickPressed != 0 || m_devices[i].m_pressed != 0)) {
+		if (IsControllerActive(i) && (m_devices[i].m_stickPressed != 0 || m_devices[i].m_pressed != 0)) {
 			return 1;
 		}
 	}
@@ -183,22 +183,22 @@ int cSecondaryControls::FUN_0042b2c0()
 // FUNCTION: LEGORACERS2 0x42b300
 int cSecondaryControls::FUN_0042b300()
 {
-	if (!FUN_0042b200(2)) {
+	if (!IsControllerActive(2)) {
 		return 0;
 	}
-	FUN_0042b220(4);
+	ReadSecondaryControllerData(4);
 	signed char* pressed = (signed char*) &m_devices[2].m_pressed;
 	unsigned int b = *pressed;
 	return (b & 0x40) >> 6;
 }
 
 // FUNCTION: LEGORACERS2 0x42b330
-unsigned int cSecondaryControls::FUN_0042b330()
+unsigned int cSecondaryControls::ReadButtons()
 {
 	unsigned int buttons = 0;
-	FUN_0042b220(-1);
+	ReadSecondaryControllerData(-1);
 	for (int i = 0; i < 4; i++) {
-		if (FUN_0042b200(i) && i != 3) {
+		if (IsControllerActive(i) && i != 3) {
 			buttons |= m_devices[i].m_buttons;
 		}
 	}

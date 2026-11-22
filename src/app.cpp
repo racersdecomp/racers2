@@ -47,13 +47,13 @@ int cApp::VTable0x74()
 }
 
 // FUNCTION: LEGORACERS2 0x49a760
-cApp* FUN_0049a760()
+cApp* GetApp()
 {
-	static cLegoRacer2Application s_app;
-	return &s_app;
+	static cLegoRacer2Application GameApp;
+	return &GameApp;
 }
 
-// 0x49a7a0: compiler-generated destructor thunk for s_app, registered with atexit.
+// 0x49a7a0: compiler-generated destructor thunk for GameApp, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x49a7b0
 int cLegoRacer2Application::VTable0x50()
@@ -226,7 +226,7 @@ float cLegoRacer2Application::VTable0x0c()
 
 // Font used by the profiler's screen output (0x4e71c0 and others).
 // FUNCTION: LEGORACERS2 0x49adc0
-void FUN_0049adc0(float* p_size, int* p_unk, sFileName* p_name)
+void TimeBar_UserFunc_SetParams(float* p_size, int* p_unk, sFileName* p_name)
 {
 	*p_unk = 0;
 	*p_size = 66.666664f;
@@ -275,7 +275,7 @@ void cLegoRacer2Application::VTable0x00()
 {
 	m_mode = sModeInit(640, 480, 16);
 
-	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 1);
+	cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
 
 	sFileName path;
 	g_unk0x5543f8.FUN_0040a7d0(path.m_name, 0);
@@ -284,14 +284,14 @@ void cLegoRacer2Application::VTable0x00()
 	strcat(path.m_name, "\\");
 	strcat(path.m_name, g_unk0x54978c);
 
-	if (cFile::FUN_004a2300(path.m_name)) {
+	if (cFile::FileExists(path.m_name)) {
 		cFile file(path.m_name, 0, 0);
 
 		int size = file.FUN_004a22c0();
 		if (size == 0x10) {
 			sAppSettingsRecord record;
 			file.FUN_004a2290(&record, size, 1);
-			file.FUN_004a22b0();
+			file.Size();
 
 			if (record.m_magic == 0xc0f1c0f1) {
 				m_mode = record.m_mode;
@@ -299,14 +299,14 @@ void cLegoRacer2Application::VTable0x00()
 		}
 	}
 
-	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 0);
+	cFileCat::GetFileCat()->FUN_004a2d80(1, 0);
 }
 
 // Saves the display mode to LR2.cfg (creating the directory first).
 // FUNCTION: LEGORACERS2 0x49b780
 void cLegoRacer2Application::VTable0x04()
 {
-	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 1);
+	cFileCat::GetFileCat()->FUN_004a2d80(1, 1);
 
 	sFileName path;
 	g_unk0x5543f8.FUN_0040a7d0(path.m_name, 0);
@@ -322,7 +322,7 @@ void cLegoRacer2Application::VTable0x04()
 
 	cFile file(path.m_name, 1, 0);
 	file.Write(&s_record, 0x10);
-	file.FUN_004a22b0();
+	file.Size();
 
-	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 0);
+	cFileCat::GetFileCat()->FUN_004a2d80(1, 0);
 }

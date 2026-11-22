@@ -20,7 +20,7 @@ static inline void FUN_inline_SphereAddScaled(sVec3& p_out, const sVec3& p_v, fl
 }
 
 // FUNCTION: LEGORACERS2 0x509600
-int scSphere::FUN_00509600(const scSphere* p_other)
+int scSphere::Intersect(const scSphere* p_other)
 {
 	float d = m_centre.m_x - p_other->m_centre.m_x;
 	float dy = m_centre.m_y - p_other->m_centre.m_y;

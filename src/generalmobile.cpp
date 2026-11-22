@@ -28,20 +28,20 @@ cUnk0x67a090 g_unk0x67a090;
 cGeneralMobile::cGeneralMobile(cTypeId p_type, sGeneralMobileDesc* p_desc)
 	: cObject(p_type, p_desc, (cUnk0x54*) (cMobileBody*) this), cMobileBody(this, (sUnk0x535398Desc*) &p_desc->m_placement)
 {
-	FUN_004aa410(p_desc->m_model.m_name, &FUN_inline_GetPos()->m_x, &FUN_inline_GetRot()->m_x, p_desc->m_mobileFlags & 1);
+	CreateRenderObject(p_desc->m_model.m_name, &FUN_inline_GetPos()->m_x, &FUN_inline_GetRot()->m_x, p_desc->m_mobileFlags & 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4bcea0
 cGeneralMobile::~cGeneralMobile()
 {
-	FUN_004aa530();
+	DeleteRenderObject();
 }
 
 // FUNCTION: LEGORACERS2 0x4bced0
 void cGeneralMobile::FUN_004a2f10()
 {
-	m_unk0x48->FUN_004a9880();
-	FUN_004a61d0(this);
+	m_unk0x48->Initialise();
+	InitMobilePhysics(this);
 	cObject::FUN_004a2f10();
 }
 
@@ -49,32 +49,32 @@ void cGeneralMobile::FUN_004a2f10()
 void cGeneralMobile::FUN_004a2fe0()
 {
 	cObject::FUN_004a2fe0();
-	m_unk0x48->FUN_004a9b40();
+	m_unk0x48->ShutDown();
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf10
 int cGeneralMobile::VTable0x20()
 {
-	return FUN_004a67b0();
+	return StandardUpdatePhysics();
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf20
 int cGeneralMobile::VTable0x24()
 {
-	return FUN_004a6620();
+	return StandardPreparePhysics();
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf30
 void cGeneralMobile::VTable0x4c(int p_a)
 {
-	((cUnk0x4d40a0*) p_a)->FUN_004d40a0(&m_unk0x48->m_pos, FUN_inline_Unk0x50(), &m_unk0x4c);
+	((cUnk0x4d40a0*) p_a)->GetOcclusionLink(&m_unk0x48->m_pos, FUN_inline_Unk0x50(), &m_unk0x4c);
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf60
 void cUnk0x5308d0::FUN_004aa790()
 {
 	if (m_unk0x48 && (m_unk0x184 || gpCurrentCamera == m_unk0x188)) {
-		if (FUN_004aa540() == 1) {
+		if (IsVisible() == 1) {
 			if (m_unk0x180 > 0.0f) {
 				FUN_inline_SetFade(m_unk0x48, m_unk0x180);
 			}
@@ -89,7 +89,7 @@ void cUnk0x5308d0::FUN_004aa790()
 			}
 
 			if (m_unk0x180 < 1.0f) {
-				m_unk0x48->FUN_004a9cb0();
+				m_unk0x48->RenderShadow();
 			}
 		}
 	}

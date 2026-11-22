@@ -94,7 +94,7 @@ void cDisplay::FUN_004ab470()
 		indexBuffer->FUN_004e9f20();
 		indexBuffer->m_flags.m_bit0 = 0;
 		if (indexBuffer->m_type == 1 && indexBuffer->m_data) {
-			cMemorySystem::GetInstance()->Free(indexBuffer->m_data);
+			cMemorySystem::GetMemorySys()->Free(indexBuffer->m_data);
 			indexBuffer->m_data = 0;
 		}
 	} while (--i);
@@ -114,7 +114,7 @@ void cDisplay::FUN_004ab470()
 		vertexBuffer->cVertexBuffer::FUN_004e9540();
 		sVertexBufferData* data = vertexBuffer; // the base's destructor (this ? this + 8 : 0)
 		if (data->m_owned && data->m_data) {
-			cMemorySystem* manager = cMemorySystem::GetInstance();
+			cMemorySystem* manager = cMemorySystem::GetMemorySys();
 			manager->Free(data->m_data);
 		}
 	} while (--i);
@@ -126,7 +126,7 @@ void cDisplay::FUN_004ab470()
 void cIndexBufferBase::VTable0x00()
 {
 	if (m_type == 1 && m_data) {
-		cMemorySystem* manager = cMemorySystem::GetInstance();
+		cMemorySystem* manager = cMemorySystem::GetMemorySys();
 		manager->Free(m_data);
 		m_data = 0;
 	}
@@ -419,7 +419,7 @@ cDisplay::cDisplay()
 	m_unk0x4fc[4] = 2;
 	m_unk0x4fc[8] = 2;
 
-	if (FUN_0049a760()->VTable0x14()) {
+	if (GetApp()->VTable0x14()) {
 		m_unk0xc7ed4 = 1;
 		m_unk0xc7ecc = 1;
 		m_unk0xc7ed0 = 1;
@@ -642,7 +642,7 @@ int cDisplay::Init()
 	int n;
 	MEMORYSTATUS status;
 
-	sDisplayMode mode = *FUN_0049a760()->GetDisplayMode();
+	sDisplayMode mode = *GetApp()->GetDisplayMode();
 	width = mode.m_width;
 	height = mode.m_height;
 	bpp = mode.m_bpp;
@@ -654,7 +654,7 @@ int cDisplay::Init()
 
 	gpDisplayChars = new sDisplayOptions;
 
-	strcpy(g_unk0x67a4a0.m_title, FUN_0049a760()->GetName());
+	strcpy(g_unk0x67a4a0.m_title, GetApp()->GetName());
 
 	if (FUN_004b4a60("/width")) {
 		width = FUN_004b4b30("/width");
@@ -675,7 +675,7 @@ int cDisplay::Init()
 		m_fillMode = D3DFILL_WIREFRAME;
 	}
 
-	if (FUN_0049a760()->VTable0x14()) {
+	if (GetApp()->VTable0x14()) {
 		windowed = 1;
 	}
 	else {
@@ -687,7 +687,7 @@ int cDisplay::Init()
 	gpDisplayChars->m_device = m_adapter;
 
 	if (FUN_004b4a60("/options")) {
-		FUN_0049a760()->VTable0x90();
+		GetApp()->VTable0x90();
 	}
 
 	m_vbUsage = gpDisplayChars->m_writeOnlyVBs == 1 ? D3DUSAGE_WRITEONLY : 0;
@@ -739,7 +739,7 @@ int cDisplay::Init()
 			GetClientRect(g_unk0x67a4a0.m_view, &clientRect);
 			m_mode.Width = clientRect.right;
 			m_mode.Height = clientRect.bottom;
-			if (!FUN_0049a760()->VTable0x14()) {
+			if (!GetApp()->VTable0x14()) {
 				FUN_inline_SetOptionsMode(gpDisplayChars, clientRect.right, clientRect.bottom, bpp, 0);
 			}
 			m_curAdapter->m_adapter = 0;
@@ -765,7 +765,7 @@ int cDisplay::Init()
 		else {
 			m_behaviorFlags = D3DCREATE_SOFTWARE_VERTEXPROCESSING;
 		}
-		if (FUN_0049a760()->VTable0x14()) {
+		if (GetApp()->VTable0x14()) {
 			m_behaviorFlags |= D3DCREATE_MULTITHREADED;
 		}
 
@@ -897,7 +897,7 @@ int cDisplay::Init()
 		flags->m_unk9 = 0;
 		flags->m_unk10 = 1;
 		source.m_kind = -1;
-		m_unk0x22cd8 = ((cRenderer*) this)->FUN_004c0b70(g_unk0x553888, 0, -1, 0, 1);
+		m_unk0x22cd8 = ((cRenderer*) this)->LoadTexture(g_unk0x553888, 0, -1, 0, 1);
 		VTable0x0d4(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
 		source.m_unk0x0e &= 0xfe00;
 		source.m_kind = 1;

@@ -29,10 +29,10 @@ const float g_hullEpsilon = 1e-5f;
 sNodeQueue g_unk0x6fe000;
 
 // FUNCTION: LEGORACERS2 0x50ad20
-int scAABBtree::FUN_0050ad20(void* p_a, void* p_b, sUnk0x50b380* p_c)
+int scAABBtree::RayIntersect(void* p_a, void* p_b, sUnk0x50b380* p_c)
 {
 	FUN_0050b090(p_a, p_b, p_c);
-	return m_mesh.FUN_004fb3e0(p_a, p_b, p_c, &g_unk0x6fdfd8);
+	return m_mesh.RayIntersect(p_a, p_b, p_c, &g_unk0x6fdfd8);
 }
 
 // One axis of the slab test below: narrows p_tmin .. p_tmax to the part of the ray inside
@@ -76,7 +76,7 @@ inline int FUN_inline_Slab(float p_o, float p_d, float p_lo, float p_hi, float& 
 // Slab test of the ray p_origin + t * p_dir against the box p_centre +- p_half for t from 0 to
 // *p_tmax, one axis after the other. Returns whether the ray reaches the box.
 // FUNCTION: LEGORACERS2 0x50ad60
-int FUN_0050ad60(float* p_origin, float* p_dir, float* p_tmax, float* p_centre, float* p_half)
+int RayCubeIntersect(float* p_origin, float* p_dir, float* p_tmax, float* p_centre, float* p_half)
 {
 	float tmax = *p_tmax;
 	float tmin = 0.0f;
@@ -142,7 +142,7 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 					o->m_x = step * corner->m_x + o->m_x;
 					o->m_y = step * corner->m_y + o->m_y;
 					o->m_z = step * corner->m_z + o->m_z;
-					if (FUN_0050ad60((float*) p_a, (float*) p_b, &tmax, &o->m_x, &half.m_x)) {
+					if (RayCubeIntersect((float*) p_a, (float*) p_b, &tmax, &o->m_x, &half.m_x)) {
 						out->m_scale = (unsigned short) scale;
 						out->m_node = *child + e->m_node;
 						out = FUN_inline_Advance(&g_unk0x6fe000);

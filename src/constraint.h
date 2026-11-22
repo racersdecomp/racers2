@@ -78,12 +78,12 @@ struct cMaterialPoint {
 
 	void FUN_004cdd70(const sUnk0x4cdd70Attach* p_attach, int p_static); // set
 	void FUN_004cde00(const sUnk0x4cdd70Attach* p_attach);               // set, world point if static
-	void FUN_004cde60(sVec3* p_out);                                     // world position of the point
-	void FUN_004cdec0();                                                 // update m_unk0x1c
-	void FUN_004cdf10(sVec3* p_out);                                     // velocity of the point
+	void GetWorldPos(sVec3* p_out);                                     // world position of the point
+	void CacheWorldRelPos();                                                 // update m_unk0x1c
+	void GetWorldVel(sVec3* p_out);                                     // velocity of the point
 	void FUN_004cdff0();                                                 // update m_unk0x10
 	void FUN_004ce1c0(sVec3* p_out);                                     // acceleration of the point
-	void FUN_004ce300(sMatrix33* p_out);                                 // inverse effective mass
+	void GetEffectiveInvMassMatrix(sMatrix33* p_out);                                 // inverse effective mass
 
 	cUnk0x54RigidView* m_body; // 0x00
 	sVec3Init m_local;         // 0x04 point in body space (world space when m_static)
@@ -92,7 +92,7 @@ struct cMaterialPoint {
 	int m_static;              // 0x28 the body does not move
 };
 
-// Description handed to cUnk0x531adc::FUN_004cdb00: two points and the bodies they are on.
+// Description handed to cUnk0x531adc::SetupContactPoints: two points and the bodies they are on.
 struct sUnk0x4cdb00Desc {
 	sVec3 m_point0;                // 0x00
 	char m_unk0x0c[0x1c];          // 0x0c
@@ -113,9 +113,9 @@ public:
 
 	int FUN_004cd820();                   // both ends fixed or frozen
 	void FUN_004cd870(sVec3* p_out);      // separation of the two points
-	void FUN_004cd8c0(sVec3* p_out);      // relative velocity
-	void FUN_004cd910(int p_reverse);     // apply m_unk0x5c as an impulse
-	void FUN_004cdb00(const sUnk0x4cdb00Desc* p_desc);
+	void GetWorldVelocityDiff(sVec3* p_out);      // relative velocity
+	void ApplyForce(int p_reverse);     // apply m_unk0x5c as an impulse
+	void SetupContactPoints(const sUnk0x4cdb00Desc* p_desc);
 
 	cMaterialPoint m_ends[2]; // 0x04
 	sVec3Init m_unk0x5c;    // 0x5c impulse
@@ -133,7 +133,7 @@ public:
 
 	void FUN_004cdc10(sVec3* p_out);      // relative acceleration
 	void FUN_004cdc60(sVec3* p_out, const sVec3* p_target, const sVec3* p_dir);
-	void FUN_004cdd00(int p_invert);      // build the effective mass matrix
+	void CacheMassMatrix(int p_invert);      // build the effective mass matrix
 
 	sMatrix33 m_unk0x68;  // 0x68
 	sMatrix33 m_unk0x8c;  // 0x8c inverse of m_unk0x68

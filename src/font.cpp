@@ -134,7 +134,7 @@ fill_done:
 }
 
 // FUNCTION: LEGORACERS2 0x4c3540
-int cFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
+int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
 {
 	int maxCell = 0;
 	int numGlyphs = 0;
@@ -222,13 +222,13 @@ int cFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 	}
 
 	m_numIds = 0;
-	int tex = g_renderer->FUN_004c0b70(g_unk0x553888, 0, 0, 0, 1);
+	int tex = g_renderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
 	cursorY = 0;
 	cursorX = 0;
 	m_ids[m_numIds] = tex;
 	m_numIds++;
 
-	((sTgaImage*) &image)->FUN_004f54a0(p_file, 1);
+	((sTgaImage*) &image)->LoadFile(p_file, 1);
 
 	float w = image.m_width;
 	float root = (float) sqrt(w * image.m_height);
@@ -244,8 +244,8 @@ int cFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 	m_texSize = m_texSize < (int) FONT_DISPLAY->GetMaxTextureSize() ? m_texSize : (int) FONT_DISPLAY->GetMaxTextureSize();
 
 	int bytes = (image.m_bpp & 0xff) >> 3;
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	unsigned char* bitmap = (unsigned char*) mm->FUN_004a40d0(m_texSize * m_texSize * bytes, "Temp Font Bitmap");
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	unsigned char* bitmap = (unsigned char*) mm->GetMemoryHigh(m_texSize * m_texSize * bytes, "Temp Font Bitmap");
 	FUN_inline_FontMemSet(bitmap, 0, m_texSize * m_texSize * bytes);
 
 	surf.m_palette = image.m_palette;
@@ -291,7 +291,7 @@ int cFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 			}
 			FONT_DISPLAY->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
 			FUN_inline_FontMemSet(bitmap, 0, m_texSize * m_texSize * bytes);
-			tex = g_renderer->FUN_004c0b70(g_unk0x553888, 0, 0, 0, 1);
+			tex = g_renderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
 			cursorY = 0;
 			cursorX = 0;
 			m_ids[m_numIds] = tex;
@@ -331,7 +331,7 @@ int cFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 		FONT_DISPLAY->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
 	}
 
-	cMemorySystem::GetInstance()->Free(bitmap);
+	cMemorySystem::GetMemorySys()->Free(bitmap);
 	((sTgaImage*) &image)->FUN_004f59c0();
 
 	glyph = m_glyphs;
@@ -413,7 +413,7 @@ int cFont::FUN_004c3db0(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_wid
 
 // Width of the character (or special glyph) at p_text; the length of a glyph name goes to p_length.
 // FUNCTION: LEGORACERS2 0x4c3e30
-int cFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
+int cFont::GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_width)
 {
 	if (*p_text == ' ') {
 		float w = m_unk0x28 * m_unk0x14;

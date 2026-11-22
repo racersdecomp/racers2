@@ -22,7 +22,7 @@ class cPostRaceInfo : public cMenuItem {
 public:
 	cPostRaceInfo();
 
-	void FUN_00426460(int p_id, sVec2* p_pos);
+	void Begin(int p_id, sVec2* p_pos);
 
 	virtual void VTable0x00();                                   // 0x4266d0: bounds
 	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
@@ -36,7 +36,7 @@ public:
 	cTextString* m_texts[6]; // 0x48
 };
 
-// The object at 0x5544a8 (cUnk0x5544a8, FUN_00423100): gameview.h / gmglobals.h.
+// The object at 0x5544a8 (cUnk0x5544a8, GetMaxTrackNameWidth): gameview.h / gmglobals.h.
 
 // A menu line of twelve texts and a sprite; m_state 0 - 2 picks the layout.
 // SIZE 0x88
@@ -45,8 +45,8 @@ class cLobbyDetailsDisplay : public cMenuItem {
 public:
 	cLobbyDetailsDisplay();
 
-	void FUN_00425900(int p_id, const sVec2* p_pos, int p_state); // init
-	void FUN_00426130(sVec2* p_min, sVec2* p_max);                // bounds of the texts
+	void Begin(int p_id, const sVec2* p_pos, int p_state); // init
+	void FindRaceDetailsTabBounds(sVec2* p_min, sVec2* p_max);                // bounds of the texts
 
 	virtual void VTable0x00();                                   // 0x426330: bounds
 	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80

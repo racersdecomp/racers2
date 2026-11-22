@@ -34,7 +34,7 @@ struct sSeaDesc {
 	unsigned char m_colour[4]; // 0x158 r, g, b, a
 };
 
-// A point or a size in the xz plane, 8 bytes (FUN_004fed90 builds them as temporaries and copies
+// A point or a size in the xz plane, 8 bytes (CreateRequiredGrids builds them as temporaries and copies
 // them into the cells whole).
 struct sSeaVec2 {
 	sSeaVec2() {}
@@ -88,7 +88,7 @@ struct sSeaGrid {
 };
 
 // The eight corner points the terrain reports for a tile (a function-local static of
-// FUN_004fed90, with an empty destructor).
+// CreateRequiredGrids, with an empty destructor).
 struct sSeaCorners {
 	~sSeaCorners() {}
 
@@ -143,8 +143,8 @@ public:
 	virtual void VTable0x34(int p_a);      // 0x4fe480 draw
 
 	void FUN_004fe600();                   // flush the batch
-	void FUN_004fe700(sSeaCell* p_cell);   // add a cell to the batch
-	void FUN_004fed90();                   // find the cells
+	void RenderGrid(sSeaCell* p_cell);   // add a cell to the batch
+	void CreateRequiredGrids();                   // find the cells
 
 	sSeaDesc m_desc;               // 0x58
 	sSeaCell* m_unk0x1b4;          // 0x1b4 cells

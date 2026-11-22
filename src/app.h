@@ -3,7 +3,7 @@
 
 // The application object: a generic engine base class (cApp, default title "NextGen Game") and
 // the LEGO Racers 2 subclass (cLegoRacer2Application, title "LEGO Racers 2"). The only instance is the function
-// local static in FUN_0049a760. Both class names are guesses.
+// local static in GetApp. Both class names are guesses.
 //
 // cApp is header-only: its virtual functions are inline, and the ones not shared with other
 // classes were emitted in app.cpp's unit (0x49a640 - 0x49a740). The rest of its slots point at
@@ -25,7 +25,7 @@ struct sDisplayMode {
 
 class cApp;
 
-cApp* FUN_0049a760();
+cApp* GetApp();
 
 // VTABLE: LEGORACERS2 0x534a2c
 // SIZE 0x14
@@ -155,7 +155,7 @@ inline int cApp::VTable0x60()
 // FUNCTION: LEGORACERS2 0x49a670
 inline float cApp::GetFrameTime()
 {
-	return 1.0f / FUN_0049a760()->GetFrameRate();
+	return 1.0f / GetApp()->GetFrameRate();
 }
 
 // FUNCTION: LEGORACERS2 0x49a690
@@ -215,7 +215,7 @@ inline void cApp::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
 }
 
 int FUN_0049ada0();
-void FUN_0049adc0(float* p_size, int* p_unk, sFileName* p_name);
+void TimeBar_UserFunc_SetParams(float* p_size, int* p_unk, sFileName* p_name);
 
 // Not in this unit (placeholders in stubs.cpp).
 

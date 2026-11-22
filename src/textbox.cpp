@@ -3,9 +3,9 @@
 #include "gameview.h"
 #include "aisupervisor.h"
 
-inline sPlayerInfo* sGamePlayer::FUN_0044a520(int p_a)
+inline sPlayerInfo* sGamePlayer::GetEdgeControlData(int p_a)
 {
-	return (sPlayerInfo*) ((cLegoRacer*) this)->FUN_0044a520(p_a);
+	return (sPlayerInfo*) ((cLegoRacer*) this)->GetEdgeControlData(p_a);
 }
 #include "random.h"
 #include "specialglyphs.h"
@@ -103,7 +103,7 @@ void cTextBox::FUN_004a2fe0()
 	int i = 4;
 	do {
 		if (*text != 0) {
-			(*text)->FUN_004b3920();
+			(*text)->Free();
 			*text = 0;
 		}
 		text--;
@@ -111,7 +111,7 @@ void cTextBox::FUN_004a2fe0()
 	} while (i != 0);
 
 	if (m_text != 0) {
-		m_text->FUN_004b3920();
+		m_text->Free();
 		m_text = 0;
 	}
 
@@ -119,7 +119,7 @@ void cTextBox::FUN_004a2fe0()
 	i = 11;
 	do {
 		if (*sprite != 0) {
-			(*sprite)->FUN_004b2e00();
+			(*sprite)->Free();
 			*sprite = 0;
 		}
 		sprite--;
@@ -136,7 +136,7 @@ int cTextBox::VTable0x18(float p_dt)
 		return 0;
 	}
 
-	FUN_00438cb0(p_dt);
+	UpdateJibber(p_dt);
 	if (m_done != 0) {
 		return 0;
 	}
@@ -177,7 +177,7 @@ int cTextBox::VTable0x18(float p_dt)
 			for (int i = 0; i < m_maxLines; i++) {
 				if (i != next) {
 					pos = sVec2(0.0f, -lineHeight);
-					m_lineTexts[i]->FUN_004b3dc0(&pos);
+					m_lineTexts[i]->MovePosition(&pos);
 				}
 			}
 		}
@@ -190,7 +190,7 @@ int cTextBox::VTable0x18(float p_dt)
 		pos.m_x += g_unk0x56c2d8.m_x + g_unk0x56c020.m_x;
 		pos += *(const sVec2*) &g_unk0x56c2d0;
 		pos.m_y += (float) (shown + 1) * lineHeight;
-		m_lineTexts[next]->FUN_004b3d40(&pos, -1);
+		m_lineTexts[next]->SetPosition(&pos, -1);
 		m_lineTexts[next]->FUN_004b3980(m_lines[m_curLine], 0, 0);
 		int length = m_lineTexts[next]->FUN_004b3f10();
 		m_wait = (float) length * m_baseSpeed;
@@ -198,16 +198,16 @@ int cTextBox::VTable0x18(float p_dt)
 		m_last = next;
 		m_curLine++;
 		if (m_curLine >= m_numLines) {
-			m_sprites[10]->FUN_004b2e20(0);
+			m_sprites[10]->SetVisibility(0);
 		}
 	}
 
 	if (m_curLine < m_numLines) {
 		if (((int) (m_timer * 100.0f) & 0x7f) < 0x40) {
-			m_sprites[10]->FUN_004b2e20(1);
+			m_sprites[10]->SetVisibility(1);
 		}
 		else {
-			m_sprites[10]->FUN_004b2e20(0);
+			m_sprites[10]->SetVisibility(0);
 		}
 	}
 	return 1;
@@ -253,7 +253,7 @@ inline cOverlay* FUN_inline_Sprite(cOverlay** p_sprites, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x437dc0
-void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_size, int p_speaker,
+void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_size, int p_speaker,
 							int p_mode, int p_maxLines, int p_player)
 {
 	sVec2 size = *p_size;
@@ -283,43 +283,43 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 	do {
 		*(sTextBoxSpriteTemplate*) &desc.m_texture = *tpl;
 		if (*sprite == 0) {
-			*sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
+			*sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
 		}
-		(*sprite)->FUN_004b3070(5);
+		(*sprite)->SetLayer(5);
 		sprite++;
 		tpl++;
 		i--;
 	} while (i != 0);
 
 	if (m_sprites[9] == 0) {
-		m_sprites[9] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
+		m_sprites[9] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
 	}
-	FUN_inline_Sprite(m_sprites, 9)->FUN_004b3070(6);
+	FUN_inline_Sprite(m_sprites, 9)->SetLayer(6);
 
 	*(sTextBoxSpriteTemplate*) &desc.m_texture = res->m_templates[49];
 	if (m_sprites[10] == 0) {
-		m_sprites[10] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
+		m_sprites[10] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
 	}
-	FUN_inline_Sprite(m_sprites, 10)->FUN_004b3070(6);
+	FUN_inline_Sprite(m_sprites, 10)->SetLayer(6);
 
 	// The texts: the speaker's name and four lines.
 	sOverlayTextDesc textDesc;
 	textDesc.m_font = *(cFont**) g_unk0x5544c4;
 	textDesc.m_layer = 6;
 	if (m_text == 0) {
-		m_text = g_overlayManager.FUN_004b3470(&textDesc, -1);
+		m_text = g_overlayManager.GetTextString(&textDesc, -1);
 	}
 	cTextString** line = &m_lineTexts[0];
 	int j = 4;
 	do {
 		if (*line == 0) {
-			*line = g_overlayManager.FUN_004b3470(&textDesc, -1);
+			*line = g_overlayManager.GetTextString(&textDesc, -1);
 		}
 		line++;
 		j--;
 	} while (j != 0);
 
-	float height = (g_unk0x56bfd0.m_y + g_unk0x56bfc8.m_y) + FUN_004385c0(p_text, &size.m_x);
+	float height = (g_unk0x56bfd0.m_y + g_unk0x56bfc8.m_y) + SplitUpText(p_text, &size.m_x);
 	if (height < (g_unk0x56c020.m_y + g_unk0x56c020.m_y) + g_unk0x56c2d8.m_y) {
 		height = (g_unk0x56c020.m_y + g_unk0x56c020.m_y) + g_unk0x56c2d8.m_y;
 	}
@@ -344,8 +344,8 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 	} else {
 		m_text->FUN_004b3b10(g_textBoxSpeakers[p_speaker].m_textId, 0, 0);
 	}
-	m_text->FUN_004b3d40(&textPos, -1);
-	m_text->FUN_004b3df0((unsigned int*) &NiceRedColour);
+	m_text->SetPosition(&textPos, -1);
+	m_text->SetColour((unsigned int*) &NiceRedColour);
 
 	// The speaker's icon.
 	int icon;
@@ -355,7 +355,7 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 		icon = g_textBoxSpeakers[p_speaker].m_icon;
 	}
 	if (icon == -1) {
-		FUN_inline_Sprite(m_sprites, 9)->FUN_004b2e20(0);
+		FUN_inline_Sprite(m_sprites, 9)->SetVisibility(0);
 	} else {
 		sVec2 iconSize = *(const sVec2*) &g_unk0x56c2d8;
 		sVec2 iconPos = *p_pos;
@@ -363,63 +363,63 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 		iconPos.m_y = iconPos.m_y + g_unk0x56c020.m_y;
 		*(sTextBoxSpriteTemplate*) &m_sprites[9]->m_desc.m_mat.m_texture =
 			((cTextBoxResources*) g_unk0x554488)->m_templates[icon];
-		FUN_inline_Sprite(m_sprites, 9)->FUN_004b2e40(&iconPos);
-		FUN_inline_Sprite(m_sprites, 9)->FUN_004b2f30(&iconSize);
+		FUN_inline_Sprite(m_sprites, 9)->SetPosition(&iconPos);
+		FUN_inline_Sprite(m_sprites, 9)->SetSize(&iconSize);
 	}
 
 	// The frame: corners 0 - 3, top 4, right 5, bottom 6, left 7, centre 8.
 	sVec2 pos = *p_pos;
-	FUN_inline_Sprite(m_sprites, 0)->FUN_004b2e40(&pos);
+	FUN_inline_Sprite(m_sprites, 0)->SetPosition(&pos);
 	pos.m_x = (size.m_x - g_unk0x56c028.m_x) + pos.m_x;
-	FUN_inline_Sprite(m_sprites, 1)->FUN_004b2e40(&pos);
+	FUN_inline_Sprite(m_sprites, 1)->SetPosition(&pos);
 	pos.m_y = (size.m_y - g_unk0x56c028.m_y) + pos.m_y;
-	FUN_inline_Sprite(m_sprites, 2)->FUN_004b2e40(&pos);
+	FUN_inline_Sprite(m_sprites, 2)->SetPosition(&pos);
 	pos.m_x = p_pos->m_x;
-	FUN_inline_Sprite(m_sprites, 3)->FUN_004b2e40(&pos);
+	FUN_inline_Sprite(m_sprites, 3)->SetPosition(&pos);
 
 	sVec2 edge;
 	edge.m_x = size.m_x - (g_unk0x56c028.m_x + g_unk0x56c028.m_x);
 	edge.m_y = g_unk0x56c028.m_y;
 	pos = *p_pos;
 	pos.m_x = pos.m_x + g_unk0x56c028.m_x;
-	FUN_inline_Sprite(m_sprites, 4)->FUN_004b2e40(&pos);
-	FUN_inline_Sprite(m_sprites, 4)->FUN_004b2f30(&edge);
+	FUN_inline_Sprite(m_sprites, 4)->SetPosition(&pos);
+	FUN_inline_Sprite(m_sprites, 4)->SetSize(&edge);
 	pos.m_y = (size.m_y - g_unk0x56c028.m_y) + pos.m_y;
-	FUN_inline_Sprite(m_sprites, 6)->FUN_004b2e40(&pos);
-	FUN_inline_Sprite(m_sprites, 6)->FUN_004b2f30(&edge);
+	FUN_inline_Sprite(m_sprites, 6)->SetPosition(&pos);
+	FUN_inline_Sprite(m_sprites, 6)->SetSize(&edge);
 
 	edge.m_x = g_unk0x56c028.m_x;
 	edge.m_y = size.m_y - (g_unk0x56c028.m_y + g_unk0x56c028.m_y);
 	pos = *p_pos;
 	pos.m_y = pos.m_y + g_unk0x56c028.m_y;
-	FUN_inline_Sprite(m_sprites, 7)->FUN_004b2e40(&pos);
-	FUN_inline_Sprite(m_sprites, 7)->FUN_004b2f30(&edge);
+	FUN_inline_Sprite(m_sprites, 7)->SetPosition(&pos);
+	FUN_inline_Sprite(m_sprites, 7)->SetSize(&edge);
 	pos.m_x = (size.m_x - g_unk0x56c028.m_x) + pos.m_x;
-	FUN_inline_Sprite(m_sprites, 5)->FUN_004b2e40(&pos);
-	FUN_inline_Sprite(m_sprites, 5)->FUN_004b2f30(&edge);
+	FUN_inline_Sprite(m_sprites, 5)->SetPosition(&pos);
+	FUN_inline_Sprite(m_sprites, 5)->SetSize(&edge);
 
 	pos = *p_pos;
 	edge.m_x = size.m_x - (g_unk0x56c028.m_x + g_unk0x56c028.m_x);
 	edge.m_y = size.m_y - (g_unk0x56c028.m_y + g_unk0x56c028.m_y);
 	pos.m_x = pos.m_x + g_unk0x56c028.m_x;
 	pos.m_y = pos.m_y + g_unk0x56c028.m_y;
-	FUN_inline_Sprite(m_sprites, 8)->FUN_004b2e40(&pos);
-	FUN_inline_Sprite(m_sprites, 8)->FUN_004b2f30(&edge);
+	FUN_inline_Sprite(m_sprites, 8)->SetPosition(&pos);
+	FUN_inline_Sprite(m_sprites, 8)->SetSize(&edge);
 
 	// The cursor in the lower right corner.
 	sVec2 cursorPos = *p_pos;
 	sVec2 cursorSize = *(const sVec2*) &g_unk0x56bfd0;
 	cursorPos.m_x = ((size.m_x - g_unk0x56bfd0.m_x) * 0.5f + cursorPos.m_x) + g_unk0x56bfc8.m_x;
 	cursorPos.m_y = ((size.m_y - g_unk0x56bfd0.m_y) - g_unk0x56bfc8.m_y) + cursorPos.m_y;
-	FUN_inline_Sprite(m_sprites, 10)->FUN_004b2e40(&cursorPos);
-	FUN_inline_Sprite(m_sprites, 10)->FUN_004b2f30(&cursorSize);
+	FUN_inline_Sprite(m_sprites, 10)->SetPosition(&cursorPos);
+	FUN_inline_Sprite(m_sprites, 10)->SetSize(&cursorSize);
 
-	FUN_00438c40();
+	StartJibber();
 }
 
 // Hide the box: stop the voice and release the sprites and texts.
 // FUNCTION: LEGORACERS2 0x438540
-void cTextBox::FUN_00438540()
+void cTextBox::End()
 {
 	m_active = 0;
 	FUN_00438c90();
@@ -427,26 +427,26 @@ void cTextBox::FUN_00438540()
 	int i;
 	for (i = 3; i >= 0; i--) {
 		if (m_lineTexts[i] != 0) {
-			m_lineTexts[i]->FUN_004b3920();
+			m_lineTexts[i]->Free();
 			m_lineTexts[i] = 0;
 		}
 	}
 
 	if (m_text != 0) {
-		m_text->FUN_004b3920();
+		m_text->Free();
 		m_text = 0;
 	}
 
 	for (i = 10; i >= 0; i--) {
 		if (m_sprites[i] != 0) {
-			m_sprites[i]->FUN_004b2e00();
+			m_sprites[i]->Free();
 			m_sprites[i] = 0;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4385c0
-float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
+float cTextBox::SplitUpText(const wchar_t* p_text, float* p_width)
 {
 	if (p_text == 0) {
 		return 0.0f;
@@ -459,7 +459,7 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 
 	int consumed;
 	int copied;
-	FUN_00438940(p_text, g_unk0x56c030, 0x100, &consumed, &copied);
+	CopyOverText(p_text, g_unk0x56c030, 0x100, &consumed, &copied);
 
 	int numWords = 0;
 	m_numLines = 0;
@@ -533,7 +533,7 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 				src[0] = ' ';
 			}
 			int length = 1;
-			if (font->FUN_004c3e30(src, &length, &charWidth)) {
+			if (font->GetCharacterWidth(src, &length, &charWidth)) {
 				wordWidth = charWidth + wordWidth;
 				lineWidth = charWidth + lineWidth;
 				if (lineWidth > maxWidth && !(wordWidth > maxWidth)) {
@@ -571,7 +571,7 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 			break;
 		}
 		if (!inMacro) {
-			FUN_00438940(next, g_unk0x56c030, 0x100, &consumed, &copied);
+			CopyOverText(next, g_unk0x56c030, 0x100, &consumed, &copied);
 			src = g_unk0x56c030;
 			next = next + consumed;
 		}
@@ -585,7 +585,7 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 }
 
 // FUNCTION: LEGORACERS2 0x438940
-void cTextBox::FUN_00438940(const wchar_t* p_text, wchar_t* p_out, int p_max, int* p_consumed, int* p_copied)
+void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, int* p_consumed, int* p_copied)
 {
 	const wchar_t* src = p_text;
 	wchar_t* out = p_out;
@@ -725,7 +725,7 @@ int cTextBox::FUN_00438be0()
 	if (g_unk0x554450 != 0) {
 		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
 			if (gpRaceData->m_slots[i].m_unk0x0c == 1) {
-				unsigned char* info = (unsigned char*) ((cLegoRacer*) gpRaceData->m_players[i])->FUN_0044a520(0);
+				unsigned char* info = (unsigned char*) ((cLegoRacer*) gpRaceData->m_players[i])->GetEdgeControlData(0);
 				if ((info[8] & 8) != 0) {
 					return 1;
 				}
@@ -736,11 +736,11 @@ int cTextBox::FUN_00438be0()
 }
 
 // FUNCTION: LEGORACERS2 0x438c40
-void cTextBox::FUN_00438c40()
+void cTextBox::StartJibber()
 {
 	FUN_00438c90();
 	if (m_mode != 1 && m_speaker > -1 && g_textBoxSpeakers[m_speaker].m_voiceSet != -1) {
-		m_voice = FUN_00438d60(m_speaker, &m_variant);
+		m_voice = GetRandomJibber(m_speaker, &m_variant);
 		m_voice->VTable0x1c(m_speed);
 		m_voice->VTable0x34();
 	}
@@ -757,7 +757,7 @@ void cTextBox::FUN_00438c90()
 }
 
 // FUNCTION: LEGORACERS2 0x438cb0
-void cTextBox::FUN_00438cb0(float p_dt)
+void cTextBox::UpdateJibber(float p_dt)
 {
 	if (m_mode == 1 || m_speaker <= -1 || g_textBoxSpeakers[m_speaker].m_voiceSet == -1) {
 		FUN_00438c90();
@@ -778,14 +778,14 @@ void cTextBox::FUN_00438cb0(float p_dt)
 	}
 
 	if (m_done == 0) {
-		m_voice = FUN_00438d60(m_speaker, &m_variant);
+		m_voice = GetRandomJibber(m_speaker, &m_variant);
 		m_voice->VTable0x1c(m_speed);
 		m_voice->VTable0x34();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x438d60
-cSoundVoice* cTextBox::FUN_00438d60(int p_speaker, int* p_last)
+cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int* p_last)
 {
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	int set;
@@ -802,7 +802,7 @@ cSoundVoice* cTextBox::FUN_00438d60(int p_speaker, int* p_last)
 		count--;
 	}
 
-	cRandomInt* random = &FUN_004b99b0()->m_int1;
+	cRandomInt* random = &GetRandomWrapper()->m_int1;
 	random->m_seed = random->m_add + random->m_mul * random->m_seed;
 	int pick = (int) ((random->m_seed >> 8) * count) >> 24;
 	if (*p_last >= 0 && pick >= *p_last) {
@@ -862,11 +862,11 @@ void cTextBoxManager::FUN_004a2fe0()
 
 // Show a text in the first free box; returns the box, or 0 when all are in use.
 // FUNCTION: LEGORACERS2 0x438fd0
-cTextBox* cTextBoxManager::FUN_00438fd0(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, int p_unk, int p_mode, int p_arg)
+cTextBox* cTextBoxManager::StartTextBox(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, int p_unk, int p_mode, int p_arg)
 {
 	for (int i = 0; i < 1; i++) {
 		if (m_boxes[i]->m_active == 0) {
-			m_boxes[i]->FUN_00437dc0(p_text, p_a, p_b, p_id, p_unk, p_mode, p_arg);
+			m_boxes[i]->Begin(p_text, p_a, p_b, p_id, p_unk, p_mode, p_arg);
 			return m_boxes[i];
 		}
 	}
@@ -878,7 +878,7 @@ cTextBox* cTextBoxManager::FUN_00438fd0(const wchar_t* p_text, sVec2* p_a, sVec2
 void cTextBoxManager::FUN_00439030()
 {
 	if (m_boxes[0]->m_active != 0) {
-		m_boxes[0]->FUN_00438540();
+		m_boxes[0]->End();
 	}
 }
 

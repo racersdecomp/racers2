@@ -25,12 +25,12 @@ public:
 	void FUN_005054d0(float* p_dir, float* p_out);        // the opposite corner
 	int FUN_00505630(float* p_sphere, int p_flag);        // box vs sphere (x, y, z, radius, radius^2): adds a contact
 	int FUN_00505ae0(scOBox* p_other, sVec3* p_rel, sVec3* p_axes, float* p_depths); // box vs box SAT, 15 axes
-	int FUN_00506580(scOBox* p_other, float* p_rel, float* p_axis, float* p_depth, int* p_index);
-	int FUN_005066f0(scOBox* p_other);              // box vs box: adds a contact
+	int FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, float* p_depth, int* p_index);
+	int Intersect(scOBox* p_other);              // box vs box: adds a contact
 	sVec3* FUN_00506a30(sVec3* p_out);                   // minimum corner of the axis-aligned bounds
 	sVec3* FUN_00506b90(sVec3* p_out);                   // maximum corner
-	float FUN_00506cf0(float* p_origin, float* p_dir);    // ray distance to the box faces
-	void FUN_00506e60(int p_a, int p_b, int p_c, int p_d); // bounds of a list of bodies (list, count, min, max)
+	float FindCollisionDepth(float* p_origin, float* p_dir);    // ray distance to the box faces
+	void BuildBoundingBox(int p_a, int p_b, int p_c, int p_d); // bounds of a list of bodies (list, count, min, max)
 
 	sVec3 m_centre;  // 0x00
 	sVec3 m_axis[3]; // 0x0c
@@ -52,7 +52,7 @@ public:
 	// this = inverse(p_other)
 	void FUN_inline_Invert(const cUnk0x4f50e0& p_other)
 	{
-		m_rot.FUN_004a5040(p_other.m_rot);
+		m_rot.Transpose(p_other.m_rot);
 		m_pos = p_other.m_pos;
 		m_pos.FUN_004a4e00(m_rot);
 		m_pos *= -1.0f;
@@ -69,7 +69,7 @@ public:
 	{
 		m_pos = p_local.m_pos;
 		m_pos.FUN_004a4e00(p_parent.m_rot);
-		m_rot.FUN_004a4ea0(p_parent.m_rot, p_local.m_rot);
+		m_rot.GetMatMul(p_parent.m_rot, p_local.m_rot);
 		m_pos += p_parent.m_pos;
 	}
 
@@ -77,7 +77,7 @@ public:
 	sMatrix33 m_rot; // 0x0c
 };
 
-// Result of a ray test (FUN_004d81b0).
+// Result of a ray test (RayIntersect).
 struct sUnk0x4d81b0 {
 	sVec3 m_pos;            // 0x00
 	sVec3 m_normal;         // 0x0c
@@ -111,10 +111,10 @@ public:
 	int FUN_004f96a0(scShape* p_other);                          // contacts with another model
 	int FUN_004f97f0(scSphere* p_sphere);                              // contacts with a sphere (in this model's frame)
 	int FUN_004f9d50(scOBox* p_box);                            // contacts with a box
-	int FUN_004fa210(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out); // ray test
+	int RayIntersect(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out); // ray test
 	int FUN_004fa930(int p_base);                                    // unpack (hullnode.cpp)
 	int FUN_004fab80(int p_dst, int* p_size, int p_arg);             // pack (hullpack.cpp)
-	int FUN_004fa2b0(scOBox* p_box, sContact* p_out);           // contacts with a box
+	int ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out);           // contacts with a box
 
 	scAABBtree* m_unk0x00;    // 0x00
 	scTerrain* m_unk0x04;    // 0x04
@@ -136,7 +136,7 @@ public:
 
 	int FUN_004fa670(int p_dst, int* p_size, int p_arg);                // pack
 	int FUN_004fa790(int p_base);                                       // unpack
-	cCollisionObject** FUN_004fa7f0(cCollisionObject* p_parent, int* p_count); // create the sub-bodies
+	cCollisionObject** AddCollisionObjects(cCollisionObject* p_parent, int* p_count); // create the sub-bodies
 	cUnk0x4f50e0* FUN_004fa8b0(unsigned int p_index);                   // placement of a sub-body
 
 	cUnk0x4f50e0* m_unk0x00;    // 0x00 placements
@@ -169,7 +169,7 @@ public:
 	~cCollisionShell();                   // 0x4d7bc0
 	cCollisionShell(int p_source);        // 0x4d7be0
 
-	void FUN_004d7910(scOBox* p_box); // set the box and recompute the bounds
+	void ResetBoundingBox(scOBox* p_box); // set the box and recompute the bounds
 	void FUN_inline_UpdateBounds()
 	{
 		sVec3 tmp1;
@@ -213,7 +213,7 @@ public:
 		b.m_radius = sqrt(maxSq);
 		(sUnk0x1c&) m_bounds = b;
 	}
-	int FUN_004fa8f0(int p_base);                         // unpack in place (hullnode.cpp)
+	int Read(int p_base);                         // unpack in place (hullnode.cpp)
 	int FUN_004fab00(int p_dst, int* p_size, int p_arg);  // pack (hullpack.cpp)
 	int FUN_004d8190(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out);
 
@@ -246,12 +246,12 @@ public:
 
 	void FUN_004d7ff0(const sVec3* p_pos, const sMatrix33* p_rot, int* p_c);
 	void FUN_004d8090(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, int* p_c);
-	void FUN_004d8110();
+	void Disable();
 	void FUN_004d8150();
-	int FUN_004d81b0(const sVec3* p_start, const sVec3* p_dir, sUnk0x4d81b0* p_out);
+	int RayIntersect(const sVec3* p_start, const sVec3* p_dir, sUnk0x4d81b0* p_out);
 	void FUN_004d8300(int p_index, const sVec3* p_pos, int p_unused);
 	void FUN_004d8330(scOBox* p_box); // world-space bounding box
-	void FUN_004d8460(const sVec3* p_pos, const sVec3* p_axis, float p_scale);
+	void SetupAsRay(const sVec3* p_pos, const sVec3* p_axis, float p_scale);
 
 	sCollisionShape* FUN_inline_GetShape() { return (sCollisionShape*) m_owner; }
 

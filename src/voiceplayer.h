@@ -113,7 +113,7 @@ public:
 	void FUN_004a2f10();                               // slot 4 (0x45fa60)
 	int VTable0x18(float p_time);                      // slot 6 (0x45fa80)
 
-	void FUN_0045fad0(float p_speed);
+	void SetTimerSpeed(float p_speed);
 	void FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, int p_arg);
 	void FUN_0045feb0(int p_id, const char* p_key, float p_time, int p_arg);
 	// The bonus games pass the key as a name (its characters are at offset 0).
@@ -125,9 +125,9 @@ public:
 	void FUN_00460050(int p_id);
 	void FUN_00460070();
 	int* FUN_004600a0(int p_speaker, int* p_count);       // does not use this
-	unsigned int FUN_00460130(int p_speaker);             // does not use this
-	void FUN_00460190(int p_speaker);
-	void FUN_004603e0(int p_speaker);
+	unsigned int GetJibberMask(int p_speaker);             // does not use this
+	void LoadNPCs(int p_speaker);
+	void DestroyNPCs(int p_speaker);
 
 	cUnk0x55448c* m_manager;     // 0x58
 	int m_id;                    // 0x5c -1 when idle

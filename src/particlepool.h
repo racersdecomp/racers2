@@ -124,8 +124,8 @@ public:
 
 	void FUN_004bd480(cUnk0x67a318Client* p_client);
 	void FUN_004bd4a0(cUnk0x67a318Client* p_client);
-	sUnk0x67a318Node* FUN_004bd4f0();
-	void FUN_004bd590(sUnk0x67a318Node* p_node);
+	sUnk0x67a318Node* GetParticle();
+	void FreeParticle(sUnk0x67a318Node* p_node);
 
 	int m_count;                         // 0x58
 	cUnk0x67a318Client* m_clients[16];   // 0x5c

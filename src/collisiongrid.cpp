@@ -38,7 +38,7 @@ cCollisionObject** g_unk0x54c100 = g_unk0x6fd5bc46;
 // GLOBAL: LEGORACERS2 0x54c104
 cCollisionObject** g_unk0x54c104 = g_unk0x6fd5bc46 + 0x80;
 
-// Set around the FUN_004f96a0 call in cContactBuffer::FUN_00508a10; defined elsewhere.
+// Set around the FUN_004f96a0 call in cContactBuffer::Intersect; defined elsewhere.
 extern sVec3* g_unk0x6ff034;
 extern sVec3* g_unk0x6ff038;
 extern cCollisionObject* g_unk0x6ff03c;
@@ -131,7 +131,7 @@ void cCollisionGrid::FUN_00508520(scPartitionerInfo* p_entry)
 						return;
 					}
 
-					pCollisionManager->FUN_00508a10(body, other->m_body);
+					pCollisionManager->Intersect(body, other->m_body);
 				}
 			}
 		}
@@ -274,7 +274,7 @@ int FUN_00508970(int p_x, int p_z)
 		*g_unk0x54c100 = body;
 		g_unk0x54c100++;
 
-		if (body->FUN_004d81b0((const sVec3*) g_unk0x6fdfc49y, (const sVec3*) g_unk0x6fd7bcnz, (sUnk0x4d81b0*) g_unk0x6fdfcc0)) {
+		if (body->RayIntersect((const sVec3*) g_unk0x6fdfc49y, (const sVec3*) g_unk0x6fd7bcnz, (sUnk0x4d81b0*) g_unk0x6fdfcc0)) {
 			g_unk0x6fd7c00a = 1;
 		}
 	}
@@ -283,7 +283,7 @@ int FUN_00508970(int p_x, int p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x508a10
-int cContactBuffer::FUN_00508a10(cCollisionObject* p_a, cCollisionObject* p_b)
+int cContactBuffer::Intersect(cCollisionObject* p_a, cCollisionObject* p_b)
 {
 	m_a = p_a;
 	m_b = p_b;
@@ -327,7 +327,7 @@ int cContactBuffer::FUN_00508a10(cCollisionObject* p_a, cCollisionObject* p_b)
 	rel->m_pos.m_x = b0->m_pos.m_x - a0->m_pos.m_x;
 	rel->m_pos.m_y = b0->m_pos.m_y - a0->m_pos.m_y;
 	rel->m_pos.m_z = b0->m_pos.m_z - a0->m_pos.m_z;
-	rel->m_pos.FUN_004a4e50(a0->m_rot);
+	rel->m_pos.TransposedMatMul(a0->m_rot);
 	rel->m_rot.FUN_004a4f00(a0->m_rot, b0->m_rot);
 
 	int first = m_count;
@@ -335,7 +335,7 @@ int cContactBuffer::FUN_00508a10(cCollisionObject* p_a, cCollisionObject* p_b)
 	scShape* b = &m_b->m_model->m_unk0x04;
 
 	if (m_b->m_unk0x88 & 0x80000000) {
-		if (!FUN_00508ca0(a, b->m_unk0x0c)) {
+		if (!ShapeBoxRayIntersect(a, b->m_unk0x0c)) {
 			return 0;
 		}
 	}
@@ -368,7 +368,7 @@ int cContactBuffer::FUN_00508a10(cCollisionObject* p_a, cCollisionObject* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x508ca0
-int cContactBuffer::FUN_00508ca0(scShape* p_shape, scOBox* p_template)
+int cContactBuffer::ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_template)
 {
 	if (m_count >= 0xff) {
 		return 0;
@@ -387,7 +387,7 @@ int cContactBuffer::FUN_00508ca0(scShape* p_shape, scOBox* p_template)
 	t.m_axis[1].FUN_004a4e00(xf->m_rot);
 	t.m_axis[2].FUN_004a4e00(xf->m_rot);
 
-	if (!p_shape->FUN_004fa2b0(&t, out)) {
+	if (!p_shape->ShapeBoxRayIntersect(&t, out)) {
 		return 0;
 	}
 

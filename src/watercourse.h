@@ -174,8 +174,8 @@ struct sWaterCourseDesc {
 // SIZE 0x3c
 struct sWaterSegment {
 	sWaterSegment();                                                        // 0x500d20 (out of line: new[] calls it in a loop)
-	void FUN_00500f30(int p_mode, int p_index, int p_frame, float p_amplitude); // mode 1: texture coordinates, else heights and scroll
-	void FUN_00501880(const sVec3* p_offset);                         // centre the grid on its bounds
+	void UpdateUVCoords(int p_mode, int p_index, int p_frame, float p_amplitude); // mode 1: texture coordinates, else heights and scroll
+	void CentreGeometry(const sVec3* p_offset);                         // centre the grid on its bounds
 
 	cWaterVertexBuffer* m_vertices; // 0x00
 	float* m_heights;               // 0x04 one per row ("Water course grid heights")
@@ -209,7 +209,7 @@ public:
 	virtual void VTable0x34(int p_unused); // 0x501270: draw the segments
 
 	void FUN_00501460(sWaterCourseDesc* p_desc, sVec3* p_pos, float* p_width, float p_t); // point on the curve
-	void FUN_00501580(float p_t, sVec3* p_edges);                                         // left and right edge
+	void GetCurveNormal(float p_t, sVec3* p_edges);                                         // left and right edge
 
 	sWaterCourseDesc m_desc;    // 0x058
 	cRenderGroup* m_pathMesh;     // 0x490 the curve itself, drawn in the development build

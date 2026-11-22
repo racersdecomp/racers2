@@ -55,7 +55,7 @@ scShape::scShape(int p_source)
 	FUN_004f9150();
 	FUN_004f9490(0, 0, 0, 1);
 	scTerrain* owner = m_unk0x04;
-	owner->m_mesh.FUN_004fb040();
+	owner->m_mesh.Reset();
 	owner->m_unk0x00 = 0;
 	m_unk0x04->FUN_004faef0((sUnk0x4faef0Owner*) p_source);
 }
@@ -176,7 +176,7 @@ struct sHullSphereNew : public sUnk0x14 {
 struct sHullCellsNew : public scAABBtree {
 	sHullCellsNew()
 	{
-		m_mesh.FUN_004fb040();
+		m_mesh.Reset();
 		sVec3Zero zero;
 		m_unk0x24 = zero;
 		m_unk0x18 = zero;
@@ -187,7 +187,7 @@ struct sHullCellsNew : public scAABBtree {
 		}
 		m_unk0x00 = 0;
 		m_unk0x04 = 0;
-		m_mesh.FUN_004fb040();
+		m_mesh.Reset();
 		for (int j = 0; j < 8; j++) {
 			m_unk0x94[j] = 0;
 		}
@@ -197,8 +197,8 @@ struct sHullCellsNew : public scAABBtree {
 struct sHullOwnerNew : public scTerrain {
 	sHullOwnerNew()
 	{
-		m_mesh.FUN_004fb040();
-		m_mesh.FUN_004fb040();
+		m_mesh.Reset();
+		m_mesh.Reset();
 		m_unk0x00 = 0;
 	}
 };
@@ -354,7 +354,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 		scSphere* s = (scSphere*) m_unk0x08;
 		scSphere* end = s + m_unk0x10;
 		for (; s != end; s++) {
-			if (s->FUN_00509600(p_sphere)) {
+			if (s->Intersect(p_sphere)) {
 				result = 1;
 			}
 		}
@@ -431,7 +431,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 						break;
 					}
 					if ((int) hits.m_edges[i].m_a > 0x20) {
-						if (hits.m_edges[i].FUN_005071c0(hits.m_box, &hits.m_recsC[i])) {
+						if (hits.m_edges[i].ComputeDepthAndNormal(hits.m_box, &hits.m_recsC[i])) {
 							FUN_inline_StoreContactCall(buf, &hits.m_recsC[i], pos);
 							(*count)++;
 						}
@@ -505,7 +505,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 		scOBox* b = m_unk0x0c;
 		scOBox* end = b + m_unk0x14;
 		for (; b != end; b++) {
-			if (b->FUN_005066f0(p_box)) {
+			if (b->Intersect(p_box)) {
 				result = 1;
 			}
 		}
@@ -524,7 +524,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 			found = m_unk0x00->FUN_00509a90(p_box, &hits);
 		}
 		else {
-			found = m_unk0x04->FUN_004faea0((sUnk0x5069e0Obj*) p_box, (int) &hits);
+			found = m_unk0x04->Intersect((sUnk0x5069e0Obj*) p_box, (int) &hits);
 		}
 		if (found) {
 			result = 1;
@@ -572,7 +572,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 						break;
 					}
 					if ((int) hits.m_edges[i].m_a > 0x20) {
-						if (hits.m_edges[i].FUN_005071c0(hits.m_box, &hits.m_recsC[i])) {
+						if (hits.m_edges[i].ComputeDepthAndNormal(hits.m_box, &hits.m_recsC[i])) {
 							FUN_inline_StoreContactCall(buf, &hits.m_recsC[i], pos);
 							(*count)++;
 						}
@@ -594,7 +594,7 @@ done:
 
 // Ray test against the spheres and the hull.
 // FUNCTION: LEGORACERS2 0x4fa210
-int scShape::FUN_004fa210(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
+int scShape::RayIntersect(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
 {
 	int hit = 0;
 	int i = 0;
@@ -610,7 +610,7 @@ int scShape::FUN_004fa210(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
 	if (m_unk0x00 || m_unk0x04) {
 		int r;
 		if (m_unk0x00) {
-			r = m_unk0x00->FUN_0050ad20(p_start, p_dir, (sUnk0x50b380*) p_out);
+			r = m_unk0x00->RayIntersect(p_start, p_dir, (sUnk0x50b380*) p_out);
 		}
 		else {
 			r = m_unk0x04->FUN_004faf60((float*) p_start, (float*) p_dir, (sRayHit*) p_out);
@@ -643,7 +643,7 @@ static inline void FUN_inline_SweepSphere(scSphere* p_sphere, const sVec3* p_sta
 
 // Sweeps a box along its first axis against the spheres and the hull; p_out is a contact.
 // FUNCTION: LEGORACERS2 0x4fa2b0
-int scShape::FUN_004fa2b0(scOBox* p_box, sContact* p_out)
+int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 {
 	int hit = 0;
 	float* box = (float*) p_box;
@@ -693,7 +693,7 @@ int scShape::FUN_004fa2b0(scOBox* p_box, sContact* p_out)
 		hi.m_x += ex;
 		hi.m_y += ey;
 		hi.m_z += ez;
-		if (m_unk0x00->FUN_00509d00((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.FUN_004fb3e0(box, &sweep, p_out, &g_unk0x6fdfd8)) {
+		if (m_unk0x00->FUN_00509d00((float*) &lo, (float*) &hi) && m_unk0x00->m_mesh.RayIntersect(box, &sweep, p_out, &g_unk0x6fdfd8)) {
 			hit = 1;
 		}
 	}

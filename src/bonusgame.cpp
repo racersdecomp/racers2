@@ -20,9 +20,9 @@ static const float c_unk0x534540 = 3.1415927f;
 #include "hud.h"
 
 
-inline int* cBonusConfig::FUN_0042dd40(int p_id)
+inline int* cBonusConfig::GetHUDPosition(int p_id)
 {
-	return (int*) ((cHUDPositions*) this)->FUN_0042dd40(p_id);
+	return (int*) ((cHUDPositions*) this)->GetHUDPosition(p_id);
 }
 
 #include "random.h"
@@ -174,10 +174,10 @@ void cBonusGameManager::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		sOverlayTextDesc textDesc;
-		m_unk0x100 = g_overlayManager.FUN_004b3470(&textDesc, -1);
+		m_unk0x100 = g_overlayManager.GetTextString(&textDesc, -1);
 		sVec2 pos(0.5f, 0.5f);
-		m_unk0x100->FUN_004b3d40(&pos, -1);
-		m_unk0x100->FUN_004b3e40((cFont*) g_unk0x5544c4->m_font);
+		m_unk0x100->SetPosition(&pos, -1);
+		m_unk0x100->SetFont((cFont*) g_unk0x5544c4->m_font);
 
 		static sSoundDesc s_scoreDesc("BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag", "noname");
 		static sSoundDesc s_guardDesc("BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag", "noname");
@@ -207,7 +207,7 @@ void cBonusGameManager::FUN_004a2fe0()
 	sound->VTable0x3c(m_unk0xec);
 	sound->VTable0x3c(m_unk0xe8);
 	sound->VTable0x3c(m_unk0xe4);
-	m_unk0x100->FUN_004b3920();
+	m_unk0x100->Free();
 	VTable0x64();
 }
 
@@ -216,15 +216,15 @@ int cBonusGameManager::VTable0x18(float p_time)
 {
 	switch (m_unk0xf8) {
 	case 0:
-		return FUN_004972a0(p_time);
+		return StateIntro(p_time);
 	case 1:
-		return FUN_00497300(p_time);
+		return StatePressWhenReady(p_time);
 	case 2:
 		return VTable0x7c(p_time);
 	case 3:
-		return FUN_004978b0(p_time);
+		return StateEndPause(p_time);
 	case 4:
-		return FUN_004979d0(p_time);
+		return StateOutro(p_time);
 	case 5:
 		break;
 	case 6:
@@ -238,7 +238,7 @@ int cBonusGameManager::VTable0x18(float p_time)
 // Inline wrapper: its float parameter stays on the FPU stack until the call.
 inline void FUN_inline_BonusHud(int p_a, float p_b)
 {
-	g_unk0x5544a0->m_unk0x58->FUN_00478dd0(p_a, p_b);
+	g_unk0x5544a0->m_unk0x58->ScreenFade(p_a, p_b);
 }
 
 // FUNCTION: LEGORACERS2 0x496f00
@@ -254,9 +254,9 @@ void cBonusGameManager::VTable0x54(int p_flag)
 	m_unk0x60 = 0;
 	m_unk0xf0 = 0;
 	m_unk0xe0 = gpRaceData->m_karts[0];
-	g_unk0x554480->FUN_00433050((cHudCar*) m_unk0xe0);
-	m_unk0xe0->m_unk0xa8->FUN_004ba3b0();
-	m_unk0xe0->FUN_004496a0(1);
+	g_unk0x554480->GetHUDForRacer((cHudCar*) m_unk0xe0);
+	m_unk0xe0->m_unk0xa8->SetCameraActive();
+	m_unk0xe0->FreezePlayer(1);
 
 	if (gpRaceData->m_unk0x04 != 0) {
 		const char* name = "bonus_intro_2";
@@ -276,24 +276,24 @@ void cBonusGameManager::VTable0x54(int p_flag)
 	}
 
 	if (m_unk0xf4 != 0) {
-		m_unk0xf4->FUN_0047fa00((cCutsceneTarget*) m_unk0xe0, 1);
+		m_unk0xf4->Activate((cCutsceneTarget*) m_unk0xe0, 1);
 		m_unk0xf8 = 0;
 	}
 	else {
 		g_unk0x554490->FUN_0045faf0(0, 4, -1.0f, 0);
 		m_unk0xf8 = 1;
-		m_unk0xe0->FUN_004496a0(1);
+		m_unk0xe0->FreezePlayer(1);
 		m_unk0x158 = 0;
 	}
 
-	FUN_inline_GetFrameTimer()->FUN_004a3810(0);
+	FUN_inline_GetFrameTimer()->ResetTimer(0);
 }
 
 // FUNCTION: LEGORACERS2 0x497090
 void cBonusGameManager::VTable0x58()
 {
-	g_unk0x5543f8.FUN_0040a3b0();
-	g_unk0x554480->FUN_00433090();
+	g_unk0x5543f8.StopMusic();
+	g_unk0x554480->ClearAllHUDs();
 	FUN_inline_BonusHud(2, c_unk0x534558);
 	FUN_004af2f0(1)->VTable0x50(2);
 	m_unk0xfc = 0;
@@ -303,27 +303,27 @@ void cBonusGameManager::VTable0x58()
 	m_unk0x60 = 0;
 	m_unk0xf0 = 0;
 	m_unk0xe0 = gpRaceData->m_karts[0];
-	g_unk0x554480->FUN_00433050((cHudCar*) m_unk0xe0);
-	m_unk0xe0->m_unk0xa8->FUN_004ba3b0();
-	m_unk0xe0->FUN_004496a0(1);
-	FUN_inline_GetFrameTimer()->FUN_004a3810(0);
-	g_unk0x5543f8.FUN_004086e0();
-	FUN_00497b10();
-	FUN_00497be0();
+	g_unk0x554480->GetHUDForRacer((cHudCar*) m_unk0xe0);
+	m_unk0xe0->m_unk0xa8->SetCameraActive();
+	m_unk0xe0->FreezePlayer(1);
+	FUN_inline_GetFrameTimer()->ResetTimer(0);
+	g_unk0x5543f8.ReinitialiseObjectsAndManagers();
+	InitMapHUDItems();
+	InitScoreHUDItems();
 	VTable0x80();
 	g_unk0x554490->FUN_0045faf0(0, 4, -1.0f, 0);
 	m_unk0xf8 = 1;
 	m_unk0x158 = 0;
-	m_unk0xe0->FUN_004496a0(1);
+	m_unk0xe0->FreezePlayer(1);
 	FUN_004af2f0(1)->VTable0x2c(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4971d0
 void cBonusGameManager::VTable0x5c(int p_a)
 {
-	g_unk0x5543f8.FUN_0040a3b0();
-	g_unk0x554480->FUN_00433090();
-	g_unk0x5543f8.FUN_00409e50();
+	g_unk0x5543f8.StopMusic();
+	g_unk0x554480->ClearAllHUDs();
+	g_unk0x5543f8.DestroyTrack();
 
 	if (gpRaceData->m_unk0x04 == 0 || (p_a != 0 && m_unk0xf8 == 7)) {
 		g_unk0x554450 = 2;
@@ -333,7 +333,7 @@ void cBonusGameManager::VTable0x5c(int p_a)
 	}
 
 	gpRaceData->m_unk0x08 = 7;
-	FUN_inline_Unk554470()->FUN_00428650();
+	FUN_inline_Unk554470()->SetRaceData();
 	int pending = gpRaceData->m_unk0x0c;
 	g_unk0x554450 = 2;
 	g_unk0x554454 = 0;
@@ -350,12 +350,12 @@ void cBonusGameManager::FUN_00497280()
 }
 
 // FUNCTION: LEGORACERS2 0x4972a0
-int cBonusGameManager::FUN_004972a0(float p_time)
+int cBonusGameManager::StateIntro(float p_time)
 {
-	if (m_unk0xf4->FUN_004801c0() == 0) {
+	if (m_unk0xf4->IsRunning() == 0) {
 		m_unk0xf8 = 1;
 		m_unk0x158 = 0;
-		m_unk0xe0->FUN_004496a0(1);
+		m_unk0xe0->FreezePlayer(1);
 		g_unk0x554490->FUN_0045faf0(0, 4, -1.0f, 0);
 		return 1;
 	}
@@ -376,10 +376,10 @@ inline sButtonBits FUN_inline_ButtonBits(sControllerState* p_state)
 }
 
 // FUNCTION: LEGORACERS2 0x497300
-int cBonusGameManager::FUN_00497300(float p_time)
+int cBonusGameManager::StatePressWhenReady(float p_time)
 {
 	sControllerState state;
-	gpControlInterface->FUN_004b8250(m_unk0xe0, &state, 0, 1);
+	gpControlInterface->ReadController(m_unk0xe0, &state, 0, 1);
 
 	if (FUN_inline_ButtonBits(&state).m_bits == 0) {
 		if (m_unk0x158 == 0) {
@@ -388,10 +388,10 @@ int cBonusGameManager::FUN_00497300(float p_time)
 		}
 	}
 	else if (m_unk0x158 != 0) {
-		((cGameManager*) &g_unk0x5543f8)->FUN_0040a290(3, 1);
+		((cGameManager*) &g_unk0x5543f8)->PlayMusic(3, 1);
 		gpInputSystem->VTable0x00(1);
 		m_unk0xf8 = 2;
-		m_unk0xe0->FUN_004496a0(0);
+		m_unk0xe0->FreezePlayer(0);
 		g_unk0x554490->FUN_00460070();
 		return 1;
 	}
@@ -411,12 +411,12 @@ int cBonusGameManager::VTable0x7c(float p_time)
 	if (m_unk0x64 < 0.0f) {
 		m_unk0x64 = 0;
 		m_unk0x5c = 0;
-		FUN_00497820(0x8b);
+		PrepareEndState(0x8b);
 	}
 
 	if (m_unk0x74 >= m_unk0x58) {
 		m_unk0x5c = 1;
-		FUN_00497820(0x23);
+		PrepareEndState(0x23);
 	}
 
 	if (m_unk0x78 != 0) {
@@ -456,7 +456,7 @@ found:
 	sVec3 to = m_unk0x88;
 	from.m_y = from.m_y + 2.0f;
 	to.m_y = to.m_y + 6.0f;
-	pickup->FUN_00496250(3, &from, &to);
+	pickup->SetState(3, &from, &to);
 	m_unk0x78--;
 	m_unk0x74++;
 }
@@ -505,12 +505,12 @@ void cBonusGameManager::VTable0x6c()
 				sVec3 velocity;
 				float vy = c_unk0x534570;
 				velocity.m_y = vy;
-				velocity.m_x = ((FUN_inline_BonusRandom(&FUN_004b99b0()->m_float1) - 1.0f) - 0.5f) * c_unk0x534570 * 2.0f;
-				velocity.m_z = ((FUN_inline_BonusRandom(&FUN_004b99b0()->m_float1) - 1.0f) - 0.5f) * c_unk0x534570 * 2.0f;
+				velocity.m_x = ((FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1) - 1.0f) - 0.5f) * c_unk0x534570 * 2.0f;
+				velocity.m_z = ((FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1) - 1.0f) - 0.5f) * c_unk0x534570 * 2.0f;
 				*(sVec3*) ((char*) pickup + 0x100) = velocity;
 				pickup->m_unk0xc0 = velocity;
 				m_unk0x78--;
-				pickup->FUN_00496250(4, 0, 0);
+				pickup->SetState(4, 0, 0);
 			}
 			i++;
 			pickups++;
@@ -538,7 +538,7 @@ int cBonusGameManager::FUN_00497780()
 }
 
 // FUNCTION: LEGORACERS2 0x497820
-void cBonusGameManager::FUN_00497820(int p_a)
+void cBonusGameManager::PrepareEndState(int p_a)
 {
 	if (m_unk0x5c == 1) {
 		FUN_00497780();
@@ -547,28 +547,28 @@ void cBonusGameManager::FUN_00497820(int p_a)
 	m_unk0xf8 = 3;
 	m_unk0x100->FUN_004b3b10(p_a, 1, 0);
 	sVec2 pos(0.5f, 0.5f);
-	m_unk0x100->FUN_004b3d40(&pos, -1);
+	m_unk0x100->SetPosition(&pos, -1);
 	m_unk0xfc = 0;
-	m_unk0xe0->FUN_0044a550(1);
+	m_unk0xe0->SetIgnoreControllerInputs(1);
 	m_unk0xe0->VTable0x74(1);
 	gpInputSystem->VTable0x00(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4978b0
-int cBonusGameManager::FUN_004978b0(float p_time)
+int cBonusGameManager::StateEndPause(float p_time)
 {
 	p_time = p_time + m_unk0xfc;
 	m_unk0xfc = p_time;
 
 	if (p_time < c_unk0x53455c) {
-		m_unk0x100->FUN_004b3950((int) (p_time * 3.0f) & 1);
+		m_unk0x100->SetVisibility((int) (p_time * 3.0f) & 1);
 		return 1;
 	}
 
 	m_unk0xf4 = 0;
 	if (gpRaceData->m_unk0x04 != 0) {
 		if (m_unk0x5c != 0) {
-			m_unk0x60 = g_unk0x554484->FUN_004114a0();
+			m_unk0x60 = g_unk0x554484->NotifyBonusGameWon();
 			if (m_unk0x60 != 0) {
 				m_unk0xf4 = FUN_0047f990("bonus_win");
 			}
@@ -579,38 +579,38 @@ int cBonusGameManager::FUN_004978b0(float p_time)
 	}
 
 	if (m_unk0xf4 != 0) {
-		m_unk0xf4->FUN_0047fa00((cCutsceneTarget*) m_unk0xe0, 1);
+		m_unk0xf4->Activate((cCutsceneTarget*) m_unk0xe0, 1);
 		m_unk0xf8 = 4;
 	}
 	else {
 		if (m_unk0x5c == 0 || m_unk0x60 == 0) {
-			FUN_inline_Unk554470()->FUN_00427d90(0x29);
+			FUN_inline_Unk554470()->StartMenu(0x29);
 			m_unk0xf8 = 7;
 		}
 		else {
 			m_unk0xf8 = 5;
-			FUN_inline_Unk554470()->FUN_00427d90(0x30);
-			m_unk0xe0->FUN_0044a550(1);
+			FUN_inline_Unk554470()->StartMenu(0x30);
+			m_unk0xe0->SetIgnoreControllerInputs(1);
 			m_unk0xe0->VTable0x74(1);
 		}
 	}
-	m_unk0x100->FUN_004b3950(0);
+	m_unk0x100->SetVisibility(0);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4979d0
-int cBonusGameManager::FUN_004979d0(float p_time)
+int cBonusGameManager::StateOutro(float p_time)
 {
-	if (m_unk0xf4->FUN_004801c0() == 0) {
-		m_unk0xe0->FUN_0044a550(1);
+	if (m_unk0xf4->IsRunning() == 0) {
+		m_unk0xe0->SetIgnoreControllerInputs(1);
 		m_unk0xe0->VTable0x74(1);
 		if (m_unk0x5c == 0 || m_unk0x60 == 0) {
-			FUN_inline_Unk554470()->FUN_00427d90(0x29);
+			FUN_inline_Unk554470()->StartMenu(0x29);
 			m_unk0xf8 = 7;
 			return 1;
 		}
 		m_unk0xf8 = 5;
-		FUN_inline_Unk554470()->FUN_00427d90(0x30);
+		FUN_inline_Unk554470()->StartMenu(0x30);
 		return 1;
 	}
 	return 0;
@@ -622,14 +622,14 @@ int cBonusGameManager::FUN_00497a50(float p_time)
 	p_time = p_time + m_unk0xfc;
 	m_unk0xfc = p_time;
 	if (p_time > c_unk0x534560) {
-		FUN_inline_Unk554470()->FUN_00427d90(0x29);
+		FUN_inline_Unk554470()->StartMenu(0x29);
 		m_unk0xf8 = 7;
 	}
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x497a90
-void cBonusGameManager::FUN_00497a90(sBonusHudSetup* p_setup)
+void cBonusGameManager::SetUpHUD(sBonusHudSetup* p_setup)
 {
 	m_unk0x104 = p_setup->m_unk0x00;
 	m_unk0x10c = p_setup->m_unk0x08;
@@ -640,17 +640,17 @@ void cBonusGameManager::FUN_00497a90(sBonusHudSetup* p_setup)
 	m_unk0x108 = p_setup->m_unk0x04;
 	m_unk0x124 = p_setup->m_unk0x1c;
 	VTable0x60();
-	FUN_00497b10();
-	FUN_00497be0();
+	InitMapHUDItems();
+	InitScoreHUDItems();
 	VTable0x80();
 }
 
 // FUNCTION: LEGORACERS2 0x497b10
-void cBonusGameManager::FUN_00497b10()
+void cBonusGameManager::InitMapHUDItems()
 {
 	cBonusConfig* config = (cBonusConfig*) &g_unk0x554480->m_positions;
-	*(sVec2*) &m_unk0x12c = *(sVec2*) config->FUN_0042dd40(0x41);
-	*(sVec2*) &m_unk0x134 = *(sVec2*) config->FUN_0042dd40(0x42);
+	*(sVec2*) &m_unk0x12c = *(sVec2*) config->GetHUDPosition(0x41);
+	*(sVec2*) &m_unk0x134 = *(sVec2*) config->GetHUDPosition(0x42);
 
 	sVec3 extent;
 	sUnk0x4faef0Owner* bounds;
@@ -663,18 +663,18 @@ void cBonusGameManager::FUN_00497b10()
 }
 
 // FUNCTION: LEGORACERS2 0x497be0
-void cBonusGameManager::FUN_00497be0()
+void cBonusGameManager::InitScoreHUDItems()
 {
 	cBonusConfig* config = (cBonusConfig*) &g_unk0x554480->m_positions;
-	m_unk0x11c->FUN_004b3d40((sVec2*) config->FUN_0042dd40(0x45), -1);
+	m_unk0x11c->SetPosition((sVec2*) config->GetHUDPosition(0x45), -1);
 	cFont* font = FUN_inline_FontHolder()->m_unk0x0c;
-	m_unk0x11c->FUN_004b3e40(font);
-	m_unk0x11c->FUN_004b3e10(4);
-	float* scale = (float*) config->FUN_0042dd40(0x46);
+	m_unk0x11c->SetFont(font);
+	m_unk0x11c->SetLayer(4);
+	float* scale = (float*) config->GetHUDPosition(0x46);
 	m_unk0x120 = *scale;
-	m_unk0x118->FUN_004b2e40((sVec2*) config->FUN_0042dd40(0x43));
-	m_unk0x118->FUN_004b2f30((sVec2*) config->FUN_0042dd40(0x44));
-	m_unk0x118->FUN_004b3030(m_unk0x84);
+	m_unk0x118->SetPosition((sVec2*) config->GetHUDPosition(0x43));
+	m_unk0x118->SetSize((sVec2*) config->GetHUDPosition(0x44));
+	m_unk0x118->SetTexturePage(m_unk0x84);
 }
 
 // The sprite loops of VTable0x80: the position / size scratch is four floats.
@@ -688,15 +688,15 @@ void cBonusGameManager::VTable0x80()
 {
 	cBonusConfig* config = (cBonusConfig*) &g_unk0x554480->m_positions;
 	sBonusSpriteStep step;
-	*(sVec2*) step.m_pos = *(sVec2*) config->FUN_0042dd40(0x47);
-	*(sVec2*) step.m_size = *(sVec2*) config->FUN_0042dd40(0x48);
+	*(sVec2*) step.m_pos = *(sVec2*) config->GetHUDPosition(0x47);
+	*(sVec2*) step.m_size = *(sVec2*) config->GetHUDPosition(0x48);
 
 	for (int i = 0; i < 5; i++) {
 		cOverlay* sprite = m_unk0x104[i];
-		sprite->FUN_004b3030(m_unk0x80);
-		sprite->FUN_004b2e40((sVec2*) step.m_pos);
-		sprite->FUN_004b2f30((sVec2*) step.m_size);
-		sprite->FUN_004b2e20(0);
+		sprite->SetTexturePage(m_unk0x80);
+		sprite->SetPosition((sVec2*) step.m_pos);
+		sprite->SetSize((sVec2*) step.m_size);
+		sprite->SetVisibility(0);
 		step.m_pos[0] = step.m_size[0] + step.m_pos[0] + c_unk0x534564;
 	}
 }
@@ -707,8 +707,8 @@ void cBonusGameManager::FUN_00497d20()
 	char text[16];
 	sprintf(text, "%d/%d", m_unk0x74, m_unk0x58);
 	m_unk0x11c->FUN_004b3b70(text, 0, 0);
-	m_unk0x11c->FUN_004b3e50(m_unk0x120);
-	m_unk0x118->FUN_004b2e20(1);
+	m_unk0x11c->SetScale(m_unk0x120);
+	m_unk0x118->SetVisibility(1);
 }
 
 // FUNCTION: LEGORACERS2 0x497d80
@@ -722,12 +722,12 @@ void cBonusGameManager::VTable0x84()
 		do {
 			if (m_unk0x98[i]->m_unk0x180 == 1) {
 				cOverlay* sprite = m_unk0x10c[i];
-				sprite->FUN_004b2e20(1);
+				sprite->SetVisibility(1);
 				FUN_004981d0((sVec2*) screen, m_unk0x98[i]->GetPos());
-				sprite->FUN_004b2e40((sVec2*) screen);
+				sprite->SetPosition((sVec2*) screen);
 			}
 			else {
-				m_unk0x10c[i]->FUN_004b2e20(0);
+				m_unk0x10c[i]->SetVisibility(0);
 			}
 			i++;
 		} while (i < m_unk0xd8);
@@ -735,19 +735,19 @@ void cBonusGameManager::VTable0x84()
 
 	FUN_004981d0((sVec2*) screen, m_unk0xe0->VTable0x54());
 	m.FUN_004a4d30(m_unk0xe0->VTable0x58());
-	m_unk0x110->FUN_004b3060((float) atan2(m.m_m[0][2], -m.m_m[2][2]) - c_unk0x534540 * 0.5f);
-	m_unk0x110->FUN_004b2e40((sVec2*) screen);
-	m_unk0x110->FUN_004b2e20(1);
+	m_unk0x110->SetAngle((float) atan2(m.m_m[0][2], -m.m_m[2][2]) - c_unk0x534540 * 0.5f);
+	m_unk0x110->SetPosition((sVec2*) screen);
+	m_unk0x110->SetVisibility(1);
 
 	if (m_unk0x94 != 0) {
 		FUN_004981d0((sVec2*) screen, &m_unk0x88);
-		m_unk0x114->FUN_004b2e40((sVec2*) screen);
-		m_unk0x114->FUN_004b2e20(1);
+		m_unk0x114->SetPosition((sVec2*) screen);
+		m_unk0x114->SetVisibility(1);
 	}
 	else {
-		m_unk0x114->FUN_004b2e20(0);
+		m_unk0x114->SetVisibility(0);
 	}
-	m_unk0x108->FUN_004b2e20(1);
+	m_unk0x108->SetVisibility(1);
 }
 
 // FUNCTION: LEGORACERS2 0x497ee0
@@ -757,8 +757,8 @@ void cBonusGameManager::VTable0x88()
 	if (0 < m_unk0x78) {
 		do {
 			cOverlay* sprite = m_unk0x104[i];
-			sprite->FUN_004b2e20(1);
-			sprite->FUN_004b3030(m_unk0x84);
+			sprite->SetVisibility(1);
+			sprite->SetTexturePage(m_unk0x84);
 			i++;
 		} while (i < m_unk0x78);
 	}
@@ -767,8 +767,8 @@ void cBonusGameManager::VTable0x88()
 	if (i < m_unk0x70) {
 		do {
 			cOverlay* sprite = m_unk0x104[i];
-			sprite->FUN_004b2e20(1);
-			sprite->FUN_004b3030(m_unk0x80);
+			sprite->SetVisibility(1);
+			sprite->SetTexturePage(m_unk0x80);
 			i++;
 		} while (i < m_unk0x70);
 	}
@@ -777,23 +777,23 @@ void cBonusGameManager::VTable0x88()
 // FUNCTION: LEGORACERS2 0x497f50
 void cBonusGameManager::VTable0x60()
 {
-	m_unk0x14c = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\arrow.tga", 0, -1, 1, 1);
-	m_unk0x150 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\pickup.tga", 0, -1, 1, 1);
-	m_unk0x154 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\target.tga", 0, -1, 1, 1);
+	m_unk0x14c = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\arrow.tga", 0, -1, 1, 1);
+	m_unk0x150 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\pickup.tga", 0, -1, 1, 1);
+	m_unk0x154 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\target.tga", 0, -1, 1, 1);
 
-	m_unk0x110->FUN_004b3040((unsigned int*) &g_unk0x578254);
-	m_unk0x110->FUN_004b2f30(&g_unk0x5784a8);
-	m_unk0x110->FUN_004b3030(m_unk0x14c);
-	m_unk0x114->FUN_004b3040((unsigned int*) &g_unk0x57849c);
-	m_unk0x114->FUN_004b2f30(&g_unk0x5784a8);
-	m_unk0x114->FUN_004b3030(m_unk0x154);
+	m_unk0x110->SetColour((unsigned int*) &g_unk0x578254);
+	m_unk0x110->SetSize(&g_unk0x5784a8);
+	m_unk0x110->SetTexturePage(m_unk0x14c);
+	m_unk0x114->SetColour((unsigned int*) &g_unk0x57849c);
+	m_unk0x114->SetSize(&g_unk0x5784a8);
+	m_unk0x114->SetTexturePage(m_unk0x154);
 
 	for (int i = 0; i < 16; i++) {
 		cOverlay* sprite = m_unk0x10c[i];
-		sprite->FUN_004b3040((unsigned int*) &g_unk0x578498);
-		sprite->FUN_004b2f30(&g_unk0x5784a8);
-		sprite->FUN_004b3030(m_unk0x150);
-		sprite->FUN_004b2e20(0);
+		sprite->SetColour((unsigned int*) &g_unk0x578498);
+		sprite->SetSize(&g_unk0x5784a8);
+		sprite->SetTexturePage(m_unk0x150);
+		sprite->SetVisibility(0);
 	}
 	m_unk0x128 = 1;
 }
@@ -802,12 +802,12 @@ void cBonusGameManager::VTable0x60()
 void cBonusGameManager::VTable0x64()
 {
 	if (m_unk0x128 != 0) {
-		g_renderer->FUN_004c0ee0(m_unk0x14c, 1);
-		g_renderer->FUN_004c0ee0(m_unk0x150, 1);
-		g_renderer->FUN_004c0ee0(m_unk0x154, 1);
-		g_renderer->FUN_004c0ee0(m_unk0x84, 1);
-		g_renderer->FUN_004c0ee0(m_unk0x80, 1);
-		g_renderer->FUN_004c0ee0(m_unk0x124, 1);
+		g_renderer->UnloadTexture(m_unk0x14c, 1);
+		g_renderer->UnloadTexture(m_unk0x150, 1);
+		g_renderer->UnloadTexture(m_unk0x154, 1);
+		g_renderer->UnloadTexture(m_unk0x84, 1);
+		g_renderer->UnloadTexture(m_unk0x80, 1);
+		g_renderer->UnloadTexture(m_unk0x124, 1);
 	}
 }
 
@@ -831,7 +831,7 @@ void cBonusGameManager::VTable0x8c()
 			break;
 		}
 		m_unk0x98[m_unk0xd8] = pickup;
-		pickup->FUN_00496250(1, 0, 0);
+		pickup->SetState(1, 0, 0);
 		m_unk0xd8++;
 	}
 

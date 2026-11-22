@@ -43,9 +43,9 @@ public:
 	int FUN_004f52f0(scPartitionerInfo* p_item);
 	void FUN_004f5330(scPartitionerInfo* p_item);
 	void FUN_004f5340(scPartitionerInfo* p_item);
-	void FUN_004f5370();
-	int FUN_004f53a0(sVec3* p_centre, float p_radius, int p_a);
-	int FUN_004f53e0(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result);
+	void Intersect();
+	int GetClosestMobiles(sVec3* p_centre, float p_radius, int p_a);
+	int RayIntersect(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result);
 
 	cCollisionGrid* m_unk0x00; // 0x00
 	cBroadPhase* m_unk0x04;    // 0x04

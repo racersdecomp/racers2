@@ -140,7 +140,7 @@ struct sBonusAIInput {
 		}
 	}
 	// 0x448750 (camera.h sUnk0x448750: the same input record)
-	void FUN_inline_SetAxis(int p_index, float p_value) { ((sUnk0x448750*) this)->FUN_00448750(p_index, p_value); }
+	void FUN_inline_SetAxis(int p_index, float p_value) { ((sUnk0x448750*) this)->SetAxis(p_index, p_value); }
 
 	unsigned char m_unk0x00;      // 0x00
 	union {
@@ -184,12 +184,12 @@ public:
 	virtual void VTable0x68();   // 0x4534b0
 	virtual void VTable0x6c();   // 0x455d10
 
-	void FUN_00455070(float p_time);
+	void DecideWhereToGo(float p_time);
 	void FUN_004554e0();
-	void FUN_00455610(float p_time);
+	void Following(float p_time);
 	void FUN_004557a0();
-	void FUN_004b6fa0();
-	int FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c);
+	void PerceiveEnvironment();
+	int FindQuadrant(sVec3* p_a, sVec3* p_b, sVec3* p_c);
 
 	cBonusAICar* m_unk0x58;          // 0x58
 	sBonusAIInput m_unk0x5c;         // 0x5c

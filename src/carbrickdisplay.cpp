@@ -59,11 +59,11 @@ struct sCbdWheelDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x46a2e0
-void cCarDisplay::FUN_0046a2e0()
+void cCarDisplay::Initialise()
 {
-	m_bricks = (cObject**) cMemorySystem::GetInstance()->Alloc(0x90, "lego brick array in Car Display in car builder");
+	m_bricks = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(0x90, "lego brick array in Car Display in car builder");
 	for (int i = 0; i < 36; i++) {
-		m_bricks[i] = (cObject*) FUN_00403fd0();
+		m_bricks[i] = (cObject*) CreateALegoBrick();
 	}
 
 	sCbdWheelDesc desc(sObjectDescHeader(0xe, sName24("NoName"), sName24(g_unk0x553888)),
@@ -80,7 +80,7 @@ void cCarDisplay::FUN_0046a2e0()
 }
 
 // FUNCTION: LEGORACERS2 0x46a4a0
-void cCarDisplay::FUN_0046a4a0()
+void cCarDisplay::ShutDown()
 {
 	int i;
 	int j;
@@ -98,7 +98,7 @@ void cCarDisplay::FUN_0046a4a0()
 		FUN_004042a0(((cObject**) m_bricks)[i]);
 	}
 
-	cMemorySystem* mm = cMemorySystem::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_bricks);
 }
 
@@ -106,7 +106,7 @@ void cCarDisplay::FUN_0046a4a0()
 // moved to the entry's position (rotated by p_rot, offset so that the car's bounding box is
 // centred on p_pos), then the four pegs under the chassis are shown at the chassis' wheel places.
 // FUNCTION: LEGORACERS2 0x46a500
-void cCarDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d)
+void cCarDisplay::BuildCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d)
 {
 	sVec3 off = *p_pos;
 	if (p_d != 0) {
@@ -132,7 +132,7 @@ void cCarDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot
 	sCarBrickEntry* entry = p_data->m_entries;
 	for (i = 0; i < m_count; i++, entry++) {
 		cCarBrick* brick = (cCarBrick*) m_bricks[i];
-		brick->FUN_004037b0(entry->m_brick, entry->m_rot, ((cLegoUniqueBlocks*) m_unk0x04)->FUN_00404fd0(entry->m_brick, entry->m_rot));
+		brick->FUN_004037b0(entry->m_brick, entry->m_rot, ((cLegoUniqueBlocks*) m_unk0x04)->GetUniqueModel(entry->m_brick, entry->m_rot));
 		sVec3 v = entry->m_pos;
 		sMatrix33 m;
 		m.FUN_004a4d30(p_rot);
@@ -229,7 +229,7 @@ void cCarDisplay::FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot
 }
 
 // FUNCTION: LEGORACERS2 0x46a880
-void cCarDisplay::FUN_0046a880()
+void cCarDisplay::DestroyCar()
 {
 	int i;
 	int j;
@@ -241,7 +241,7 @@ void cCarDisplay::FUN_0046a880()
 	}
 
 	for (i = m_count - 1; i >= 0; i--) {
-		((cCarBrick*) m_bricks[i])->FUN_00403d50();
+		((cCarBrick*) m_bricks[i])->Deactivate();
 	}
 
 	m_count = 0;
@@ -249,12 +249,12 @@ void cCarDisplay::FUN_0046a880()
 }
 
 // FUNCTION: LEGORACERS2 0x46a8e0
-void cCarDisplay::FUN_0046a8e0(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d)
+void cCarDisplay::SetNewCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d)
 {
 	if (m_count > 0) {
-		FUN_0046a880();
+		DestroyCar();
 	}
 
-	FUN_0046a500(p_data, p_pos, p_rot, p_d);
+	BuildCar(p_data, p_pos, p_rot, p_d);
 	m_unk0x0c = p_data;
 }

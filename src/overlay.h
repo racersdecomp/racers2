@@ -76,7 +76,7 @@ struct sOverlayRenderState {
 struct sOverlaySpriteMat {
 	sOverlaySpriteMat() : m_color(0xffffffff), m_texture(0) {}
 
-	// Used by cOverlay::FUN_004b3050. Rule G10: this struct (+11 front-end symbols), this setter (+5) and
+	// Used by cOverlay::SetAlpha. Rule G10: this struct (+11 front-end symbols), this setter (+5) and
 	// the removed duplicate sObjectDescHead (-16) leave the symbol count after overlay.h unchanged; 0x4e2850,
 	// 0x434ed0, 0x4360d0, 0x446790 and 0x4297d0 move when it changes (tools/g10predict.py before editing).
 	void SetAlpha(unsigned char p_alpha) { ((unsigned char*) &m_color)[3] = p_alpha; }
@@ -118,20 +118,20 @@ struct cOverlay {
 	cOverlay() : m_flags(0) {}
 
 	void FUN_004b2de0(const sOverlaySpriteDesc* p_desc);                  // init
-	void FUN_004b2e00();                                                  // free
-	void FUN_004b2e20(int p_visible);
-	void FUN_004b2e40(const sVec2* p_pos);
+	void Free();                                                  // free
+	void SetVisibility(int p_visible);
+	void SetPosition(const sVec2* p_pos);
 	void FUN_004b2f00(const sVec2* p_delta);
-	void FUN_004b2f30(const sVec2* p_size);                               // negative components are kept
-	void FUN_004b2fb0(sVec2* p_size);
-	void FUN_004b2fd0(sVec2* p_min, sVec2* p_max);
+	void SetSize(const sVec2* p_size);                               // negative components are kept
+	void GetSize(sVec2* p_size);
+	void GetOverlayBounds(sVec2* p_min, sVec2* p_max);
 	void FUN_004b3000(const sVec2* p_uv0, const sVec2* p_uv1, int p_texture); // texture -1: keep
-	void FUN_004b3030(int p_texture);
-	void FUN_004b3040(const unsigned int* p_color);
-	void FUN_004b3050(unsigned char p_alpha);
-	void FUN_004b3060(float p_unk);
-	void FUN_004b3070(int p_layer);
-	void FUN_004b3090(const sVec2* p_min, const sVec2* p_max);           // clip rectangle
+	void SetTexturePage(int p_texture);
+	void SetColour(const unsigned int* p_color);
+	void SetAlpha(unsigned char p_alpha);
+	void SetAngle(float p_unk);
+	void SetLayer(int p_layer);
+	void SetClipWindow(const sVec2* p_min, const sVec2* p_max);           // clip rectangle
 
 	unsigned int m_flags;      // 0x00 bit 0: in use, bit 1: visible
 	sOverlaySpriteDesc m_desc; // 0x04
@@ -186,15 +186,15 @@ struct cFont {
 	// constructor (a constructor would return this in eax; the callers keep the new result in ebx).
 	cFont(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
 	{
-		FUN_004c3540(p_id, p_file, p_charset, p_cellWidth, p_caseMode);
+		Load(p_id, p_file, p_charset, p_cellWidth, p_caseMode);
 	}
 	cFont(int p_id, cFont* p_parent) { FUN_004c3ed0(p_id, p_parent); }
 
-	int FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode);
+	int Load(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode);
 	void FUN_004c3ed0(int p_id, cFont* p_parent); // derived font
 
 	int FUN_004c3db0(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_width);
-	int FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width);
+	int GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_width);
 
 	int m_id;                       // 0x00
 	int m_bits;                     // 0x04 bits per pixel of the glyph bitmaps
@@ -228,27 +228,27 @@ public:
 	virtual void VTable0x04(float p_dt);                        // 0x4b43d0: update
 	virtual void VTable0x08(sOverlayRenderState* p_state);      // 0x4b3fd0: draw
 
-	void FUN_004b38c0(int p_id, const sOverlayTextDesc* p_desc); // init
-	void FUN_004b3920();                                         // free
-	void FUN_004b3950(int p_visible);
+	void ReInitialise(int p_id, const sOverlayTextDesc* p_desc); // init
+	void Free();                                         // free
+	void SetVisibility(int p_visible);
 	void FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, float p_speed);
 	void FUN_004b3b10(int p_id, unsigned int p_flags, float p_speed);
 	void FUN_004b3b70(const char* p_text, unsigned int p_flags, float p_speed);
 	void FUN_004b3bb0(const wchar_t* p_text, int p_space);       // append
 	void FUN_004b3cc0(int p_id, int p_space);
 	void FUN_004b3d00(const char* p_text, int p_space);
-	void FUN_004b3d40(const sVec2* p_pos, int p_align);          // align -1: keep
-	void FUN_004b3dc0(const sVec2* p_delta);
-	void FUN_004b3df0(const unsigned int* p_color);
+	void SetPosition(const sVec2* p_pos, int p_align);          // align -1: keep
+	void MovePosition(const sVec2* p_delta);
+	void SetColour(const unsigned int* p_color);
 	void FUN_004b3e00(unsigned char p_alpha);
-	void FUN_004b3e10(int p_layer);
-	void FUN_004b3e40(cFont* p_font);
-	void FUN_004b3e50(float p_scale);
+	void SetLayer(int p_layer);
+	void SetFont(cFont* p_font);
+	void SetScale(float p_scale);
 	float FUN_004b3ea0();                                        // scale
-	float FUN_004b3ec0();                                        // height
-	void FUN_004b3ee0(const sVec2* p_min, const sVec2* p_max);   // clip rectangle
+	float GetStringHeight();                                        // height
+	void SetClipWindow(const sVec2* p_min, const sVec2* p_max);   // clip rectangle
 	int FUN_004b3f10();                                          // length
-	void FUN_004b3f30(sVec2* p_min, sVec2* p_max);               // bounds
+	void GetStringBounds(sVec2* p_min, sVec2* p_max);               // bounds
 
 	wchar_t m_text[0x100];          // 0x004
 	unsigned int m_flags;           // 0x204 bit 0: in use, bit 1: visible
@@ -281,10 +281,10 @@ public:
 	int VTable0x18(float p_time); // update the texts
 	virtual int VTable0x50(); // size of the object
 
-	cOverlay* FUN_004b33b0(const sOverlaySpriteDesc* p_desc);     // allocate
-	void FUN_004b33f0(cOverlay* p_item, int p_from, int p_to);    // move between layers, -1 = free list
-	cTextString* FUN_004b3470(const sOverlayTextDesc* p_desc, int p_id);
-	void FUN_004b34b0(cTextString* p_item, int p_from, int p_to);
+	cOverlay* GetOverlay(const sOverlaySpriteDesc* p_desc);     // allocate
+	void UpdateOverlayLists(cOverlay* p_item, int p_from, int p_to);    // move between layers, -1 = free list
+	cTextString* GetTextString(const sOverlayTextDesc* p_desc, int p_id);
+	void UpdateTextStringLists(cTextString* p_item, int p_from, int p_to);
 	void FUN_004b3530(int p_count);
 	void FUN_004b3540(int p_front);                                     // draw
 	void FUN_004b3880(int p_unk);

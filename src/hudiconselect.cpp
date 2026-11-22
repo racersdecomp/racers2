@@ -2,12 +2,12 @@
 #include "minifig.h"
 
 // cHudSprite is a cLegoMiniFig (minifig.h).
-inline void cHudSprite::FUN_0044f570(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f570(p_a); }
-inline void cHudSprite::FUN_0044f5d0(int p_a, int p_b) { ((cLegoMiniFig*) this)->FUN_0044f5d0(p_a, p_b); }
-inline void cHudSprite::FUN_0044f610(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f610(p_a); }
-inline void cHudSprite::FUN_0044f650(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f650(p_a); }
-inline void cHudSprite::FUN_0044f690(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f690(p_a); }
-inline void cHudSprite::FUN_0044f6e0(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f6e0(p_a); }
+inline void cHudSprite::PickHead(int p_a) { ((cLegoMiniFig*) this)->PickHead(p_a); }
+inline void cHudSprite::PickTorso(int p_a, int p_b) { ((cLegoMiniFig*) this)->PickTorso(p_a, p_b); }
+inline void cHudSprite::PickLegs(int p_a) { ((cLegoMiniFig*) this)->PickLegs(p_a); }
+inline void cHudSprite::PickExpression(int p_a) { ((cLegoMiniFig*) this)->PickExpression(p_a); }
+inline void cHudSprite::PickFace(int p_a) { ((cLegoMiniFig*) this)->PickFace(p_a); }
+inline void cHudSprite::ChangeMiniFigMode(int p_a) { ((cLegoMiniFig*) this)->ChangeMiniFigMode(p_a); }
 
 // 0x42c0a0 (jmp thunk) / 0x42c0b0: compiler-generated dynamic initialiser of this unit's copy of
 // g_twoPi (0x56ba80), from maths.h. Not annotated. The thunks at 0x42c0c0 - 0x42c3e0 and the
@@ -68,20 +68,20 @@ cMiniFigSelect::cMiniFigSelect()
 void cMiniFigSelect::VTable0x08()
 {
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->FUN_00429130((cObject**) &m_camera, m_cameraHandle);
+		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
 	if (m_spriteHandle != -1) {
-		g_unk0x554470->FUN_004291e0((cObject**) &m_sprite, m_spriteHandle);
+		g_unk0x554470->ReturnMiniFig((cObject**) &m_sprite, m_spriteHandle);
 		m_spriteHandle = -1;
 	}
 
-	FUN_0042cc40();
+	RemoveLights();
 }
 
 // FUNCTION: LEGORACERS2 0x42c510
-void cMiniFigSelect::FUN_0042c510(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
+void cMiniFigSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
 	FUN_00419740();
 	m_id = p_id;
@@ -89,26 +89,26 @@ void cMiniFigSelect::FUN_0042c510(int p_id, sHudVec2* p_pos, float p_scale, int 
 	m_unk0x48 = p_flag;
 	m_count = 0;
 	m_current = 0;
-	m_spriteHandle = g_unk0x554470->FUN_00429180((cObject**) &m_sprite);
-	m_cameraHandle = g_unk0x554470->FUN_004290b0((cObject**) &m_camera);
+	m_spriteHandle = g_unk0x554470->GetMiniFig((cObject**) &m_sprite);
+	m_cameraHandle = g_unk0x554470->GetCamera3D((cObject**) &m_camera);
 	m_size = g_unk0x56ba58;
 	m_size *= p_scale;
 	float h = m_size.m_y * 0.5f;
 	m_pos = *p_pos;
 	m_pos.m_y = h + m_pos.m_y;
 	if (p_build) {
-		FUN_0042ca50();
+		SetUpLights();
 	}
 
-	FUN_0042cca0(&m_pos, &m_size);
-	m_sprite->FUN_0044f6e0(6);
+	SetUpViewPort(&m_pos, &m_size);
+	m_sprite->ChangeMiniFigMode(6);
 	m_sprite->m_unk0x64->m_unk0x58.VTable0x20(&g_unk0x56ba60);
 	if (!m_unk0x48) {
 		VTable0x00();
 		sHudVec2 v = HudMin();
 		v += HudMax();
 		v *= 0.5f;
-		FUN_00419780((const sVec2*) &v, v.m_x - HudMin().m_x, -1, 1.0f);
+		SetUpArrowOverlays((const sVec2*) &v, v.m_x - HudMin().m_x, -1, 1.0f);
 	}
 
 	VTable0x00();
@@ -133,7 +133,7 @@ int cMiniFigSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
 {
 	*p_out = -1;
 	if (!m_unk0x48) {
-		int step = FUN_00419940(p_a, 1);
+		int step = UpdateArrows(p_a, 1);
 		if (step) {
 			int cur = m_current;
 			int start = cur;
@@ -175,31 +175,31 @@ int cMiniFigSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
 void cMiniFigSelect::VTable0x0c()
 {
 	if (!m_unk0x48) {
-		FUN_00419910();
+		RemoveArrowOverlays();
 	}
 
 	cMenuItem::VTable0x0c();
 	if (m_cameraHandle != -1) {
-		g_unk0x554470->FUN_00429130((cObject**) &m_camera, m_cameraHandle);
+		g_unk0x554470->ReturnCamera3D((cObject**) &m_camera, m_cameraHandle);
 		m_cameraHandle = -1;
 	}
 
 	if (m_spriteHandle != -1) {
-		g_unk0x554470->FUN_004291e0((cObject**) &m_sprite, m_spriteHandle);
+		g_unk0x554470->ReturnMiniFig((cObject**) &m_sprite, m_spriteHandle);
 		m_spriteHandle = -1;
 	}
 
-	FUN_0042cc40();
+	RemoveLights();
 }
 
 // FUNCTION: LEGORACERS2 0x42c810
 void cMiniFigSelect::FUN_0042c810(int p_index)
 {
-	m_sprite->FUN_0044f570(m_entries[p_index].m_unk0x00);
-	m_sprite->FUN_0044f690(m_entries[p_index].m_unk0x04);
-	m_sprite->FUN_0044f650(0);
-	m_sprite->FUN_0044f5d0(m_entries[p_index].m_unk0x08, 0);
-	m_sprite->FUN_0044f610(m_entries[p_index].m_unk0x0c);
+	m_sprite->PickHead(m_entries[p_index].m_unk0x00);
+	m_sprite->PickFace(m_entries[p_index].m_unk0x04);
+	m_sprite->PickExpression(0);
+	m_sprite->PickTorso(m_entries[p_index].m_unk0x08, 0);
+	m_sprite->PickLegs(m_entries[p_index].m_unk0x0c);
 }
 
 // FUNCTION: LEGORACERS2 0x42c880
@@ -219,7 +219,7 @@ void cMiniFigSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 		size.m_y = m_size.m_y;
 	}
 
-	FUN_0042cca0(&m_pos, &size);
+	SetUpViewPort(&m_pos, &size);
 }
 
 // FUNCTION: LEGORACERS2 0x42c910
@@ -263,16 +263,16 @@ int cMiniFigSelect::FUN_0042ca10(sHudIconEntry* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x42ca50
-void cMiniFigSelect::FUN_0042ca50()
+void cMiniFigSelect::SetUpLights()
 {
 	if (m_sceneHandle == -1) {
-		m_sceneHandle = g_unk0x554470->FUN_00429220((cObject**) &m_scene);
+		m_sceneHandle = g_unk0x554470->GetAmbientLight((cObject**) &m_scene);
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] == -1) {
 			cHudResources* res = g_unk0x554470;
-			m_lightHandles[i] = res->FUN_004292a0((cObject**) &m_lights[i]);
+			m_lightHandles[i] = res->GetDirectionalLight((cObject**) &m_lights[i]);
 		}
 	}
 
@@ -293,23 +293,23 @@ void cMiniFigSelect::FUN_0042ca50()
 }
 
 // FUNCTION: LEGORACERS2 0x42cc40
-void cMiniFigSelect::FUN_0042cc40()
+void cMiniFigSelect::RemoveLights()
 {
 	if (m_sceneHandle != -1) {
-		g_unk0x554470->FUN_00429280((cObject**) &m_scene, m_sceneHandle);
+		g_unk0x554470->ReturnAmbientLight((cObject**) &m_scene, m_sceneHandle);
 		m_sceneHandle = -1;
 	}
 
 	for (int i = 0; i < 2; i++) {
 		if (m_lightHandles[i] != -1) {
-			g_unk0x554470->FUN_00429320((cObject**) &m_lights[i], m_lightHandles[i]);
+			g_unk0x554470->ReturnDirectionalLight((cObject**) &m_lights[i], m_lightHandles[i]);
 			m_lightHandles[i] = -1;
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x42cca0
-void cMiniFigSelect::FUN_0042cca0(sHudVec2* p_pos, sHudVec2* p_size)
+void cMiniFigSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
 {
 	sHudVec3 target;
 	sHudVec3 eye;
@@ -321,12 +321,12 @@ void cMiniFigSelect::FUN_0042cca0(sHudVec2* p_pos, sHudVec2* p_size)
 				v += *p_pos;
 				float w = (float) gpDisplayChars->m_width;
 				float h = (float) gpDisplayChars->m_height;
-				m_camera->FUN_004ba810(sHudRect(FUN_inline_FloatToInt(v.m_x * w), FUN_inline_FloatToInt(v.m_y * h),
+				m_camera->SetDimensions(sHudRect(FUN_inline_FloatToInt(v.m_x * w), FUN_inline_FloatToInt(v.m_y * h),
 					FUN_inline_FloatToInt(w * p_size->m_x), FUN_inline_FloatToInt(h * p_size->m_y)));
 			}
 			float fov = g_unk0x53066c;
 			m_camera->m_unk0x1a4 = fov;
-			m_camera->FUN_004ba3b0();
+			m_camera->SetCameraActive();
 			target = g_unk0x56ba48;
 			target += g_unk0x56ba70;
 			eye = g_unk0x56ba48;
@@ -335,7 +335,7 @@ void cMiniFigSelect::FUN_0042cca0(sHudVec2* p_pos, sHudVec2* p_size)
 				up.m_x = 0.0f;
 				up.m_y = 1.0f;
 				up.m_z = 0.0f;
-				m_camera->FUN_004bb120(&eye, &target, &up);
+				m_camera->PointAtThereFromHere(&eye, &target, &up);
 			}
 		}
 		else {

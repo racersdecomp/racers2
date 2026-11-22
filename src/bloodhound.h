@@ -58,7 +58,7 @@ struct sBhPlayerInfo {
 // The racer object (the weapon's owner and its targets).
 class cBhRacer : public cObject {
 public:
-	sBhPlayerInfo* FUN_0044a520(int p_a) { return (sBhPlayerInfo*) ((cLegoRacer*) this)->FUN_0044a520(p_a); }
+	sBhPlayerInfo* GetEdgeControlData(int p_a) { return (sBhPlayerInfo*) ((cLegoRacer*) this)->GetEdgeControlData(p_a); }
 };
 // 0x44b0a0: the racer is stealthed
 inline int FUN_inline_BhStealthed(cBhRacer* p_racer) { return FUN_0044b0a0((cLegoRacer*) p_racer); }
@@ -81,21 +81,21 @@ struct sBhAIEntity {
 // The AI manager at g_unk0x554474 + 0x68.
 class cBhAIManager {
 public:
-	sBhAIEntity* FUN_004b61f0(cObject* p_key) { return (sBhAIEntity*) ((cAIManager*) this)->FUN_004b61f0(p_key); }
-	void FUN_004b6230(sBhTrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, cObject* p_c)
+	sBhAIEntity* GetAIObject(cObject* p_key) { return (sBhAIEntity*) ((cAIManager*) this)->GetAIObject(p_key); }
+	void FindNextPoint(sBhTrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, cObject* p_c)
 	{
-		((cAISupervisor*) this)->FUN_004b6230((cAISection**) p_track, p_index, (float*) p_pos, (float*) p_dir, p_a, p_b, (int) p_c);
+		((cAISupervisor*) this)->FindNextPoint((cAISection**) p_track, p_index, (float*) p_pos, (float*) p_dir, p_a, p_b, (int) p_c);
 	}
 };
 // g_unk0x55449c->m_unk0x64 (cExplosionManager): spawns an effect.
 class cBhEffects {
 public:
-	void FUN_004741d0(sVec3* p_pos, float p_scale, int p_type) { ((cExplosionManager*) this)->FUN_004741d0(p_pos, p_scale, p_type); }
+	void Initiate(sVec3* p_pos, float p_scale, int p_type) { ((cExplosionManager*) this)->Initiate(p_pos, p_scale, p_type); }
 };
 // The shadow object at model + 0x28.
 class cBhShadow {
 public:
-	void FUN_004c75d0(void* p_bounds, float p_a, float p_b) { ((sShadowInfo*) this)->FUN_004c75d0((sModelBounds*) p_bounds, p_a, p_b); }
+	void SetDimensions(void* p_bounds, float p_a, float p_b) { ((sShadowInfo*) this)->SetDimensions((sModelBounds*) p_bounds, p_a, p_b); }
 };
 
 // The bloodhound weapon, 0x4f0 bytes. State (m_unk0x184, the pickup base's state) 4 = fired; its
@@ -124,10 +124,10 @@ public:
 	void VTable0x60();
 	int VTable0x64(int* p_out);
 
-	void FUN_004827c0(int p_direction);
-	int FUN_00482de0();
+	void CheckForTargettingChange(int p_direction);
+	int TrackTarget();
 	int FUN_00483030();
-	void FUN_00483110(sVec3* p_target, int p_mode);
+	void FlyTowardsPoint(sVec3* p_target, int p_mode);
 
 	float m_unk0x194[8];             // 0x194 cos table
 	float m_unk0x1b4[8];             // 0x1b4 the same

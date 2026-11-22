@@ -14,7 +14,7 @@ void cEffectFlares::Initialise()
 {
 	int i;
 	for (i = 0; i < 3; i++) {
-		FUN_004770d0(i, 1);
+		LoadFlareTexture(i, 1);
 	}
 
 	m_count = 0;
@@ -32,14 +32,14 @@ void cEffectFlares::VTable0x10()
 {
 	int i;
 	for (i = 0; i < 0x100; i++) {
-		g_unk0x67a318.FUN_004bd590(m_entries[i].m_node);
+		g_unk0x67a318.FreeParticle(m_entries[i].m_node);
 		m_entries[i].m_node = 0;
 	}
 
 	m_count = 0;
 
 	for (i = 2; i >= 0; i--) {
-		FUN_004770d0(i, 0);
+		LoadFlareTexture(i, 0);
 	}
 }
 
@@ -67,7 +67,7 @@ void cEffectFlares::VTable0x08()
 			sUnk0x67a318Node* node = entry->m_node;
 			if (node) {
 				if (entry->m_attach) {
-					FUN_00477440(entry);
+					PositionFlareAtParent(entry);
 				}
 
 				sVec3 screen;
@@ -85,28 +85,28 @@ void cEffectFlares::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x4770d0
-void cEffectFlares::FUN_004770d0(int p_index, int p_load)
+void cEffectFlares::LoadFlareTexture(int p_index, int p_load)
 {
 	if (p_load) {
 		switch (p_index) {
 		case 0:
-			m_textures[0] = FUN_inline_EffectView()->FUN_004c0b70("game data\\common\\textures\\bh_flare.tga", 0, -1, 1, 1);
+			m_textures[0] = FUN_inline_EffectView()->LoadTexture("game data\\common\\textures\\bh_flare.tga", 0, -1, 1, 1);
 			break;
 		case 1:
-			m_textures[1] = FUN_inline_EffectView()->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\flares\\light_flare.tga", 0, -1, 1, 1);
+			m_textures[1] = FUN_inline_EffectView()->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flares\\light_flare.tga", 0, -1, 1, 1);
 			break;
 		case 2:
-			m_textures[2] = FUN_inline_EffectView()->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\flares\\floaty_flare.tga", 0, -1, 1, 1);
+			m_textures[2] = FUN_inline_EffectView()->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flares\\floaty_flare.tga", 0, -1, 1, 1);
 			break;
 		}
 	}
 	else {
-		FUN_inline_EffectView()->FUN_004c0ee0(m_textures[p_index], 1);
+		FUN_inline_EffectView()->UnloadTexture(m_textures[p_index], 1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x477170
-int cEffectFlares::FUN_00477170(sFlareDesc* p_desc)
+int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 {
 	int i;
 	for (i = 0; i < 0x100; i++) {
@@ -119,7 +119,7 @@ int cEffectFlares::FUN_00477170(sFlareDesc* p_desc)
 		return -1;
 	}
 
-	sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
+	sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
 	if (!node) {
 		return -1;
 	}
@@ -130,7 +130,7 @@ int cEffectFlares::FUN_00477170(sFlareDesc* p_desc)
 	entry->m_attach = p_desc->m_attach;
 
 	if (m_textures[p_desc->m_texture] == -1) {
-		FUN_004770d0(p_desc->m_texture, 1);
+		LoadFlareTexture(p_desc->m_texture, 1);
 	}
 
 	node->m_unk0x1c = p_desc->m_color.m_value;
@@ -146,23 +146,23 @@ int cEffectFlares::FUN_00477170(sFlareDesc* p_desc)
 
 	if (p_desc->m_attach) {
 		entry->m_offset = p_desc->m_pos;
-		FUN_00477440(entry);
+		PositionFlareAtParent(entry);
 	}
 	else {
 		node->m_unk0x10 = p_desc->m_pos;
 	}
 
-	node->m_unk0x4cf = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f;
+	node->m_unk0x4cf = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f;
 	node->m_unk0x50 = 0.5f;
 	node->m_unk0x54 = i;
 	return i;
 }
 
 // FUNCTION: LEGORACERS2 0x477350
-void cEffectFlares::FUN_00477350(int p_handle)
+void cEffectFlares::StopFlare(int p_handle)
 {
 	if (p_handle >= 0 && p_handle < 0x100) {
-		g_unk0x67a318.FUN_004bd590(m_entries[p_handle].m_node);
+		g_unk0x67a318.FreeParticle(m_entries[p_handle].m_node);
 		m_entries[p_handle].m_node = 0;
 		m_count--;
 	}
@@ -177,7 +177,7 @@ void cEffectFlares::FUN_004773a0(int p_handle, float p_alpha)
 }
 
 // FUNCTION: LEGORACERS2 0x477440
-void cEffectFlares::FUN_00477440(sFlareEntry* p_entry)
+void cEffectFlares::PositionFlareAtParent(sFlareEntry* p_entry)
 {
 	sVec3 pos = p_entry->m_offset;
 	sMatrix33 matrix;

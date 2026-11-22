@@ -5,7 +5,7 @@
 
 // Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. cCarBrickManager is the manager owned
 // by a cLegoCar (cLegoCar::m_unk0x298); it builds one cLegoCarBrick per brick of the car's layout, takes
-// them off the car (FUN_0043f560), puts them back (FUN_0043f710) and keeps a ring of the most recent
+// them off the car (DetatchBrickFromCar), puts them back (AttatchBrickToCar) and keeps a ring of the most recent
 // ones (g_brickRing). The names are guesses from behaviour.
 
 class cLegoCar;
@@ -75,7 +75,7 @@ public:
 	void VTable0x10(int p_contact);    // cMobileBody slot 4: 0x4402b0 (a spark where the brick hits)
 
 	void FUN_0043ffe0();               // clear the pending impulse
-	void FUN_004405d0(int p_flag, cLegoCar* p_car); // tell the car's shell code about the model
+	void ManageTextureAnimation(int p_flag, cLegoCar* p_car); // tell the car's shell code about the model
 	int FUN_00440060();                // the layout entry
 	sQuat* FUN_00440070();             // the rotation of the entry
 
@@ -116,9 +116,9 @@ public:
 
 	void FUN_0043f4a0(float p_a);      // take off every brick that is on the car
 	int FUN_0043f4e0(float p_a);       // take off the first brick on the car
-	int FUN_0043f520(float p_a);       // put back the last loose brick
-	void FUN_0043f560(int p_index, float p_unused); // take brick p_index off the car
-	void FUN_0043f710(int p_index, float p_time);   // put brick p_index back (p_time != 0: it comes back over time)
+	int AttatchNextBrick(float p_a);       // put back the last loose brick
+	void DetatchBrickFromCar(int p_index, float p_unused); // take brick p_index off the car
+	void AttatchBrickToCar(int p_index, float p_time);   // put brick p_index back (p_time != 0: it comes back over time)
 
 	cLegoCar* m_unk0x58;        // 0x58 the car
 	sBrickList* m_unk0x5c;      // 0x5c the layout

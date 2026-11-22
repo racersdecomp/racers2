@@ -131,6 +131,6 @@ int cLegoRacer2Application::VTable0x7c()
 void cGeneralStatic::FUN_004a2fe0()
 {
 	cObject::FUN_004a2fe0();
-	m_unk0x48->FUN_004a9b40();
+	m_unk0x48->ShutDown();
 }
 

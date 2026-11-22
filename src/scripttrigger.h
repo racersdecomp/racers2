@@ -64,9 +64,9 @@ public:
 // gpControlInterface seen with the method that reads the buttons.
 class cUnk0x54a330Ext {
 public:
-	void FUN_004b8250(cTriggerPlayer* p_player, void* p_out, int p_a, int p_b) // (controller.h)
+	void ReadController(cTriggerPlayer* p_player, void* p_out, int p_a, int p_b) // (controller.h)
 	{
-		((cControlInterface*) this)->FUN_004b8250(p_player, (sControllerState*) p_out, p_a, p_b);
+		((cControlInterface*) this)->ReadController(p_player, (sControllerState*) p_out, p_a, p_b);
 	}
 };
 
@@ -92,7 +92,7 @@ public:
 	void FUN_004a2fe0();      // slot 7: release the cutscenes
 	void FUN_004aa790();      // slot 12 (0x30): draw the marker light
 
-	void FUN_0047ec70();
+	void Activate();
 
 	sVec3 m_pos;              // 0x58
 	float m_radiusSq;         // 0x64

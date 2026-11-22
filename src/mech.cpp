@@ -85,16 +85,16 @@ void cLegoMechRacer::FUN_004a2f10()
 		m_unk0x1f4 = new cMechBody((sSkeletonDesc*) &g_unk0x56e2a0);
 		m_unk0x1f4->m_flags |= 0x400000;
 		m_unk0x1f4->m_unk0x39c = this;
-		FUN_00446790();
+		SetupFootsteps();
 	}
 
 	m_unk0x1f4->FUN_004a2f10();
 	m_unk0x1e8 = m_unk0x1f4;
 	if (created == 1) {
 		cModel* model = m_unk0x1f4->m_unk0x48->m_unk0x08;
-		m_unk0x1f4->m_unk0x48->FUN_004aa260(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
-		model->m_shadow->FUN_004c75d0(model->m_bounds, 1.5f, 1.25f);
-		model->m_shadow->FUN_004c7700();
+		m_unk0x1f4->m_unk0x48->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
+		model->m_shadow->SetDimensions(model->m_bounds, 1.5f, 1.25f);
+		model->m_shadow->SetNoOffset();
 	}
 
 	unsigned int& flags = m_unk0x1f4->m_flags;
@@ -103,34 +103,34 @@ void cLegoMechRacer::FUN_004a2f10()
 	m_unk0x90 = g_unk0x542af0;
 	m_unk0x1f8 = m_unk0x1f4->m_unk0x1e4;
 	m_unk0x1f8->m_mode = 1;
-	m_unk0x1fc = m_unk0x1f8->FUN_004c5560("IDLE_LOOP", 1);
-	m_unk0x204 = m_unk0x1f8->FUN_004c5560("SUPERRUN_LOOP", 1);
-	m_unk0x1f8->FUN_004c5640(m_unk0x1fc, 0);
-	m_unk0x1f8->FUN_004c5640(m_unk0x204, 1);
-	m_unk0x1f8->FUN_004c56a0(0, 1.0f, 1.0f, 0);
-	m_unk0x1f8->FUN_004c56a0(1, 1.0f, 0.0f, 0);
+	m_unk0x1fc = m_unk0x1f8->FindAnimationID("IDLE_LOOP", 1);
+	m_unk0x204 = m_unk0x1f8->FindAnimationID("SUPERRUN_LOOP", 1);
+	m_unk0x1f8->InitAnimIDIntoSlot(m_unk0x1fc, 0);
+	m_unk0x1f8->InitAnimIDIntoSlot(m_unk0x204, 1);
+	m_unk0x1f8->SetManualParameters(0, 1.0f, 1.0f, 0);
+	m_unk0x1f8->SetManualParameters(1, 1.0f, 0.0f, 0);
 	m_unk0x220 = k_unk0x5316a8;
 	m_unk0x224 = 0.0f;
 	m_unk0x214 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_unk0x1f4->FUN_004524c0(this, 1);
+	m_unk0x1f4->InitialiseWalkingValues(this, 1);
 	cLegoRacer::FUN_004a2f10();
-	if (FUN_0044b060() == 1) {
-		g_unk0x5543f8.FUN_0045e930(m_unk0x1f4->m_unk0x48, 0);
+	if (CanHaveShield() == 1) {
+		g_unk0x5543f8.AddToShieldAnimator(m_unk0x1f4->m_unk0x48, 0);
 	}
 
-	m_unk0x1f4->m_unk0x48->FUN_004aa360(0);
+	m_unk0x1f4->m_unk0x48->SetFading(0);
 	VTable0x70();
 }
 
 // FUNCTION: LEGORACERS2 0x446180
 void cLegoMechRacer::FUN_004a2fe0()
 {
-	if (FUN_0044b060() == 1) {
-		g_unk0x5543f8.FUN_0045e960(m_unk0x1f4->m_unk0x48);
+	if (CanHaveShield() == 1) {
+		g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x1f4->m_unk0x48);
 	}
 
 	cLegoRacer::FUN_004a2fe0();
-	m_unk0x1e8->m_unk0x48->FUN_004aa260(0, 0, 1);
+	m_unk0x1e8->m_unk0x48->SetShadowable(0, 0, 1);
 	m_unk0x1f4->FUN_004a2fe0();
 	FUN_00447120();
 	if (m_unk0x1f4) {
@@ -142,7 +142,7 @@ void cLegoMechRacer::FUN_004a2fe0()
 int cLegoMechRacer::VTable0x18(float p_time)
 {
 	int result = cLegoRacer::VTable0x18(p_time);
-	if (FUN_0044b060() == 1) {
+	if (CanHaveShield() == 1) {
 		cRenderObject* model = m_unk0x1f4->m_unk0x48;
 		int id = (short) m_unk0x1cc;
 		model->m_unk0xa8 = id;
@@ -153,27 +153,27 @@ int cLegoMechRacer::VTable0x18(float p_time)
 			model->m_flags |= 0x10;
 		}
 
-		m_unk0x1f4->m_unk0x48->FUN_004aa2a0((const sUnk0x08*) &m_unk0x1c4);
+		m_unk0x1f4->m_unk0x48->SetForcedTexture((const sUnk0x08*) &m_unk0x1c4);
 		m_unk0x1f4->m_unk0x48->m_flags |= 0x20;
 		if (m_unk0x1ac > 0.0f) {
 			float fade = m_unk0x1b0; // float local: the orig passes it with fld / fstp [esp] (X6)
-			g_unk0x5543f8.FUN_0045e9b0(m_unk0x1f4->m_unk0x48, fade);
+			g_unk0x5543f8.SetShieldAnimator(m_unk0x1f4->m_unk0x48, fade);
 		}
 	}
 
 	switch (m_unk0xdc) {
 	case 6:
-		FUN_00446420(p_time);
+		ModeStanding(p_time);
 		break;
 	case 7:
-		FUN_004464d0(p_time);
+		ModeRunning(p_time);
 		break;
 	case 8:
 		((cPS2SoundInterface*) this)->FUN_004ef550(*(int*) &p_time); // empty, shared with other classes
 		break;
 	}
 
-	unsigned int bits = *(unsigned int*) FUN_0044a4f0(0);
+	unsigned int bits = *(unsigned int*) GetControlData(0);
 	int analog = ((signed char*) &bits)[2];
 	float value = analog * 0.007874016f;
 	float steer = 0.0f;
@@ -184,8 +184,8 @@ int cLegoMechRacer::VTable0x18(float p_time)
 		steer = -100.0f;
 	}
 
-	m_unk0x1f4->FUN_00452a80(steer);
-	m_unk0x1f4->FUN_004525b0(1.0f, 0);
+	m_unk0x1f4->SteerWalkerSkeletonByAngle(steer);
+	m_unk0x1f4->MoveWalkerSkeleton(1.0f, 0);
 	return result;
 }
 
@@ -209,8 +209,8 @@ void cLegoMechRacer::FUN_00446380(int p_mode)
 void cLegoMechRacer::VTable0x70()
 {
 	sQuat rot = *VTable0x58();
-	m_unk0x1f4->FUN_00452a40(&rot);
-	FUN_004496d0((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f4);
+	m_unk0x1f4->SetForwardDirFromQuat(&rot);
+	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f4);
 	FUN_00446410();
 }
 
@@ -221,9 +221,9 @@ void cLegoMechRacer::FUN_00446410()
 }
 
 // FUNCTION: LEGORACERS2 0x446420
-void cLegoMechRacer::FUN_00446420(float p_time)
+void cLegoMechRacer::ModeStanding(float p_time)
 {
-	sAIInput in = *FUN_0044a4f0(0);
+	sAIInput in = *GetControlData(0);
 	if (in.m_bit0) {
 		FUN_00446380(7);
 	}
@@ -235,8 +235,8 @@ void cLegoMechRacer::FUN_00446420(float p_time)
 		}
 	}
 
-	m_unk0x1f8->FUN_004c56a0(0, 1.0f, 1.0f - m_unk0x224, 0);
-	m_unk0x1f8->FUN_004c56a0(1, m_unk0x220, m_unk0x224, 0);
+	m_unk0x1f8->SetManualParameters(0, 1.0f, 1.0f - m_unk0x224, 0);
+	m_unk0x1f8->SetManualParameters(1, m_unk0x220, m_unk0x224, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4464c0
@@ -246,7 +246,7 @@ void cLegoMechRacer::FUN_004464c0()
 }
 
 // FUNCTION: LEGORACERS2 0x4464d0
-void cLegoMechRacer::FUN_004464d0(float p_time)
+void cLegoMechRacer::ModeRunning(float p_time)
 {
 	if (m_unk0x224 < 1.0f) {
 		m_unk0x224 = k_unk0x5316b4 * p_time + m_unk0x224;
@@ -254,10 +254,10 @@ void cLegoMechRacer::FUN_004464d0(float p_time)
 			m_unk0x224 = 1.0f;
 		}
 
-		m_unk0x1f8->FUN_004c56a0(0, 1.0f, 1.0f - m_unk0x224, 0);
+		m_unk0x1f8->SetManualParameters(0, 1.0f, 1.0f - m_unk0x224, 0);
 	}
 
-	unsigned int buttons = *(unsigned int*) FUN_0044a4f0(0);
+	unsigned int buttons = *(unsigned int*) GetControlData(0);
 	if (buttons & 0x200) {
 		m_unk0x220 = m_unk0x220 - k_unk0x5316b0 * 3.0f;
 	}
@@ -278,9 +278,9 @@ void cLegoMechRacer::FUN_004464d0(float p_time)
 		FUN_00446380(6);
 	}
 
-	m_unk0x1f8->FUN_004c56a0(1, m_unk0x220, m_unk0x224, 0);
+	m_unk0x1f8->SetManualParameters(1, m_unk0x220, m_unk0x224, 0);
 	if (m_unk0x220 > 0.0f) {
-		m_unk0x1f4->FUN_00453210(1);
+		m_unk0x1f4->ProcessFootsteps(1);
 	}
 }
 
@@ -293,7 +293,7 @@ void cLegoMechRacer::FUN_00446620()
 // FUNCTION: LEGORACERS2 0x446630
 void cLegoMechRacer::VTable0x7c(int p_flag)
 {
-	FUN_0044a550(p_flag);
+	SetIgnoreControllerInputs(p_flag);
 }
 
 // FUNCTION: LEGORACERS2 0x446640
@@ -325,13 +325,13 @@ void cLegoMechRacer::VTable0x60(sQuat* p_rot, int p_flag)
 // FUNCTION: LEGORACERS2 0x4466b0
 void cLegoMechRacer::VTable0x80(int p_a, float p_b, int* p_c)
 {
-	FUN_0044afb0(5.0f);
+	TriggerShield(5.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x446350
 int cMechBody::VTable0x44(int p_a, int p_b)
 {
-	m_unk0x39c->FUN_00449750((cCamera*) p_a, (int*) p_b, 20.0f, 1.0f);
+	m_unk0x39c->ProcessNormalRacerCamera((cCamera*) p_a, (int*) p_b, 20.0f, 1.0f);
 	return 1;
 }
 
@@ -356,24 +356,24 @@ void cMechBody::VTable0x3c(const sName24* p_name, void* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x446790
-void cLegoMechRacer::FUN_00446790()
+void cLegoMechRacer::SetupFootsteps()
 {
 	sSkelFootsteps* steps = &m_unk0x1f4->m_footsteps;
 	steps->m_on = 1;
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sName24* owner = &m_unk0x1f4->m_name;
-	static sSoundDesc thud("Thud", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
-	static sSoundDesc piston("Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
-	static sSoundDesc swivel("Swivel", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
-	static sSoundDesc thud2("Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
-	static sSoundDesc piston2("Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
-	static sSoundDesc swivel2("Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
-	sound->VTable0x34(&thud, m_unk0x1f4, 0);
-	sound->VTable0x34(&piston, m_unk0x1f4, 0);
-	sound->VTable0x34(&swivel, m_unk0x1f4, 0);
-	sound->VTable0x34(&thud2, m_unk0x1f4, 0);
-	sound->VTable0x34(&piston2, m_unk0x1f4, 0);
-	sound->VTable0x34(&swivel2, m_unk0x1f4, 0);
+	static sSoundDesc BlueSound1("Thud", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
+	static sSoundDesc BlueSound2("Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
+	static sSoundDesc BlueSound3("Swivel", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
+	static sSoundDesc BlueSound4("Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
+	static sSoundDesc BlueSound5("Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
+	static sSoundDesc BlueSound6("Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
+	sound->VTable0x34(&BlueSound1, m_unk0x1f4, 0);
+	sound->VTable0x34(&BlueSound2, m_unk0x1f4, 0);
+	sound->VTable0x34(&BlueSound3, m_unk0x1f4, 0);
+	sound->VTable0x34(&BlueSound4, m_unk0x1f4, 0);
+	sound->VTable0x34(&BlueSound5, m_unk0x1f4, 0);
+	sound->VTable0x34(&BlueSound6, m_unk0x1f4, 0);
 	steps->m_voices[0] = sound->VTable0x44(m_unk0x1f4, &sName24("Thud"));
 	steps->m_voices[1] = sound->VTable0x44(m_unk0x1f4, &sName24("Piston"));
 	steps->m_voices[2] = sound->VTable0x44(m_unk0x1f4, &sName24("Swivel"));

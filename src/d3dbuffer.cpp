@@ -33,7 +33,7 @@ int cDisplay::FUN_004e9420(int p_flags, int p_count, int p_texCount, int p_dynam
 // FUNCTION: LEGORACERS2 0x4e94b0
 cVertexBuffer* cDisplay::FUN_004e94b0(int p_flags, int p_count, int p_texCount, int p_dynamic)
 {
-	if (FUN_0049a760()->VTable0x14()) {
+	if (GetApp()->VTable0x14()) {
 		p_dynamic = 1;
 	}
 
@@ -604,9 +604,9 @@ int sD3DVertexBuffer::FUN_004ea080(int p_flags, int p_count, int p_texCount, int
 	m_size = size;
 	m_remaining = size;
 	m_used = 0;
-	FUN_0049a760()->VTable0x58();
-	cMemorySystem* memManager = cMemorySystem::GetInstance();
-	m_local = memManager->Alloc(m_size, "Local copy of vertex buffer");
+	GetApp()->VTable0x58();
+	cMemorySystem* memManager = cMemorySystem::GetMemorySys();
+	m_local = memManager->GetMemory(m_size, "Local copy of vertex buffer");
 	return 1;
 }
 
@@ -690,8 +690,8 @@ void sD3DVertexBuffer::FUN_004ea2f0()
 	if (m_buffer) {
 		if (--m_refs < 1) {
 			FUN_004ea340();
-			FUN_0049a760()->VTable0x58();
-			cMemorySystem* memManager = cMemorySystem::GetInstance();
+			GetApp()->VTable0x58();
+			cMemorySystem* memManager = cMemorySystem::GetMemorySys();
 			memManager->Free(m_local);
 			m_local = 0;
 			m_flags.m_used = 0;
@@ -714,8 +714,8 @@ int sD3DAlloc::FUN_004ea360(int p_size)
 	m_count = 0;
 	m_remaining = p_size;
 	m_total = p_size;
-	FUN_0049a760()->VTable0x58();
-	m_base = cMemorySystem::GetInstance()->Alloc(p_size, "D3D buffer allocation");
+	GetApp()->VTable0x58();
+	m_base = cMemorySystem::GetMemorySys()->GetMemory(p_size, "D3D buffer allocation");
 	m_cursor = m_base;
 	return 1;
 }
@@ -734,8 +734,8 @@ void sD3DAlloc::FUN_004ea3e0()
 {
 	if (m_base) {
 		if (--m_count < 1) {
-			FUN_0049a760()->VTable0x58();
-			cMemorySystem* memManager = cMemorySystem::GetInstance();
+			GetApp()->VTable0x58();
+			cMemorySystem* memManager = cMemorySystem::GetMemorySys();
 			memManager->Free(m_base);
 			m_base = 0;
 		}

@@ -46,8 +46,8 @@ public:
 	static void FUN_004f6410();       // release it
 
 	int FUN_004f64d0(const char* p_path, const sName24* p_name, int p_load); // find or add, returns the index or -1
-	void FUN_004f6610(int p_index);   // add a reference, loading the file on the first one
-	void FUN_004f67e0(int p_index);   // drop a reference, freeing the data on the last one
+	void ActivateAnim(int p_index);   // add a reference, loading the file on the first one
+	void FreeAnim(int p_index);   // drop a reference, freeing the data on the last one
 
 	int m_count;                // 0x000
 	sAnmEntry m_entries[0x80];  // 0x004

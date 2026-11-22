@@ -234,7 +234,7 @@ int cSound3D::SetFrequency(IDirectSoundBuffer* p_buffer, int p_frequency)
 	}
 
 	if (p_buffer->SetFrequency(p_frequency)) {
-		FUN_004ab2a0("DXS_SetBufferFrequency:IDirectSoundBuffer_SetFrequency, frequency=%d", p_frequency);
+		Fatal("DXS_SetBufferFrequency:IDirectSoundBuffer_SetFrequency, frequency=%d", p_frequency);
 		result = 0;
 	}
 
@@ -382,7 +382,7 @@ void cSound3D::FUN_004f02f0(cSoundInstance* p_voice)
 
 		if (!p_voice->m_buffer->QueryInterface(g_iidSound3DBuffer, (void**) buf3d)) {
 			if ((p_voice->m_unk0x8c > p_voice->m_unk0x88) || (p_voice->m_unk0x88 < 0.0f) || (p_voice->m_unk0x8c < 0.0f)) {
-				FUN_004ab3b0("Sound Distance weirdness: min %f 	max %f OBJECT %s", (double) p_voice->m_unk0x8c, (double) p_voice->m_unk0x88, p_voice->m_ownerName.m_name);
+				MyPrintf("Sound Distance weirdness: min %f 	max %f OBJECT %s", (double) p_voice->m_unk0x8c, (double) p_voice->m_unk0x88, p_voice->m_ownerName.m_name);
 			}
 
 			(*buf3d)->SetMinDistance(p_voice->m_unk0x8c, DS3D_DEFERRED);
@@ -421,7 +421,7 @@ void cSound3D::VTable0x1c()
 
 			if (result) {
 				FUN_005032f0(result, "DS3D Get3dbufint failed");
-				FUN_004ab2a0("commit deferred failed");
+				Fatal("commit deferred failed");
 			}
 		}
 	}

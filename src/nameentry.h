@@ -15,14 +15,14 @@ class cNameEntry : public cMenuItem {
 public:
 	cNameEntry(); // 0x4243b0
 
-	void FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_name, int p_wrap); // build
+	void Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int p_wrap); // build
 	void FUN_00424bb0(int p_row, int p_col);                                            // type a key
 	void FUN_00424c40();                                                                // backspace
-	void FUN_00424c80(int p_on);                                                        // highlight the selected key
+	void HighlightActiveChars(int p_on);                                                        // highlight the selected key
 	void FUN_00424d10(int p_on);                                                        // highlight the cursor
 	void FUN_004251e0(int* p_out, int* p_row, int* p_col);                              // keyboard keys
 	wchar_t* FUN_00425460();                                                            // the name once done
-	void FUN_00425480(int* p_row, int* p_col, cMouseControl* p_cursor);                  // key under the pointer
+	void GetMouseActiveChar(int* p_row, int* p_col, cMouseControl* p_cursor);                  // key under the pointer
 
 	virtual void VTable0x00();                                              // 0x425610: bounds
 	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }             // 0x416b80

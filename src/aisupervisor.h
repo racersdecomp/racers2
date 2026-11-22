@@ -32,10 +32,10 @@ class cAIManager {
 public:
 	// 0x4b60d0 - 0x4b61f0 are cAISupervisor's (aitrack.h, r9 cluster).
 	cAISupervisor* FUN_inline_Sup() { return (cAISupervisor*) this; }
-	cAIEntity* FUN_004b61f0(void* p_key) { return (cAIEntity*) FUN_inline_Sup()->FUN_004b61f0((int) p_key); }
-	cObject* FUN_004b60d0(void* p_key, sName24 p_name, int p_flag)
+	cAIEntity* GetAIObject(void* p_key) { return (cAIEntity*) FUN_inline_Sup()->GetAIObject((int) p_key); }
+	cObject* RegisterObject(void* p_key, sName24 p_name, int p_flag)
 	{
-		return FUN_inline_Sup()->FUN_004b60d0((int) p_key, p_name, p_flag);
+		return FUN_inline_Sup()->RegisterObject((int) p_key, p_name, p_flag);
 	}
 	void FUN_004b61b0(void* p_a, void* p_b) { FUN_inline_Sup()->FUN_004b61b0((int) p_a, (int) p_b); }
 	void FUN_00489970(void* p_a, int p_flag);      // 0x489970
@@ -147,9 +147,9 @@ class cAIRegistry {
 public:
 	void FUN_00409fc0(cObject* p_object); // 0x409fc0: add to the list
 	void FUN_00409fe0(cObject* p_object); // 0x409fe0: remove from the list
-	void FUN_0045e9b0(cRenderObject* p_model, int p_fade) // 0x45e9b0 (factoryrefs.h): set the fade (a float as raw bits)
+	void SetShieldAnimator(cRenderObject* p_model, int p_fade) // 0x45e9b0 (factoryrefs.h): set the fade (a float as raw bits)
 	{
-		((cGameManager*) this)->FUN_0045e9b0(p_model, *(float*) &p_fade);
+		((cGameManager*) this)->SetShieldAnimator(p_model, *(float*) &p_fade);
 	}
 };
 
@@ -173,7 +173,7 @@ class cRacerGhostCar {
 public:
 	cRacerGhostCar(unsigned int p_flags);              // 0x44a590
 	void FUN_0044a5c0(sAIReplayTarget* p_object);  // restart
-	void FUN_0044a5f0(sAIReplayTarget* p_object);          // play back one frame
+	void OverlayGhostDataForFrame(sAIReplayTarget* p_object);          // play back one frame
 	void FUN_0044a710();                           // record one frame
 	void FUN_0044a780(int p_save);                 // finish recording
 
@@ -193,7 +193,7 @@ struct sAIVoiceRecord;
 
 // The processed controller state at +0xb4 / +0xc8 (16 bytes; 0x4b92b0 is another unit).
 struct sAIAnalog {
-	void FUN_004b92b0(const sAIInput* p_state); // 0x4b92b0
+	void CalculateEdgeValues(const sAIInput* p_state); // 0x4b92b0
 	int m_unk0x00;
 	int m_unk0x04;
 	int m_unk0x08;
@@ -219,9 +219,9 @@ public:
 class cAIGlobal {
 public:
 	// 0x405cf0 is cLegoUniqueBlocks' (uniquebricks.h).
-	void FUN_00405cf0(int p_a, int p_b, void* p_c, int p_d)
+	void FindSeatPosition(int p_a, int p_b, void* p_c, int p_d)
 	{
-		((cLegoUniqueBlocks*) this)->FUN_00405cf0(p_a, p_b, (sVec3*) p_c, p_d);
+		((cLegoUniqueBlocks*) this)->FindSeatPosition(p_a, p_b, (sVec3*) p_c, p_d);
 	}
 };
 
@@ -237,9 +237,9 @@ struct sAIShieldDesc {
 class cAIRenderer {
 public:
 	int FUN_004c0770(sAIShieldDesc* p_desc, int p_flag) { return ((cRenderer*) this)->FUN_004c0770(p_desc, p_flag); } // 0x4c0770: create a material (model.h)
-	int FUN_004c0b70(const char* p_path, int p_a, int p_b, int p_c, int p_d) // 0x4c0b70: load a texture (model.h)
+	int LoadTexture(const char* p_path, int p_a, int p_b, int p_c, int p_d) // 0x4c0b70: load a texture (model.h)
 	{
-		return ((cRenderer*) this)->FUN_004c0b70(p_path, p_a, p_b, p_c, p_d);
+		return ((cRenderer*) this)->LoadTexture(p_path, p_a, p_b, p_c, p_d);
 	}
 };
 
@@ -262,9 +262,9 @@ struct sAIObjectDesc {
 // (cinematicmanager.h cCinematicDirector)
 class cAIPlayerStates {
 public:
-	int FUN_0045c210(int p_index) { return ((cCinematicDirector*) this)->FUN_0045c210(p_index); } // 0x45c210
+	int GetViewportState(int p_index) { return ((cCinematicDirector*) this)->GetViewportState(p_index); } // 0x45c210
 };
-// (0x45ba20 is cCinematicDirector::FUN_0045ba20, the singleton accessor)
+// (0x45ba20 is cCinematicDirector::Instance, the singleton accessor)
 
 cLegoRacer* FUN_004487b0(int p_player);
 int __fastcall FUN_0044b0a0(cLegoRacer* p_object);
@@ -277,7 +277,7 @@ struct sAIInputRec : public sUnk0x448750 {
 	{
 		int i;
 		for (i = 0; i < 2; i++) {
-			FUN_00448750(i, 0);
+			SetAxis(i, 0);
 		}
 		m_unk0x00 = 0;
 		m_buttons = 0;
@@ -360,7 +360,7 @@ public:
 	virtual void VTable0x5c(sVec3* p_pos, int p_flag) = 0;
 	virtual void VTable0x60(sQuat* p_rot, int p_flag) = 0;
 	virtual void VTable0x64() = 0;
-	virtual void VTable0x68(float p_a) = 0; // (0x447c10 in cLegoNormalRacer: passed on to cLegoCar::FUN_004445e0)
+	virtual void VTable0x68(float p_a) = 0; // (0x447c10 in cLegoNormalRacer: passed on to cLegoCar::NotifyPitFix)
 	virtual void VTable0x6c(float p_a) = 0; // (0x447bb0 in cLegoNormalRacer)
 	virtual void VTable0x70() = 0;
 	virtual void VTable0x74(int p_flag) = 0;
@@ -370,19 +370,19 @@ public:
 
 	cLegoRacer(sObjectDesc* p_desc);
 
-	int FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, float p_height); // follow camera
-	void FUN_0044a920();
-	void FUN_00449640(int p_mode);
-	void FUN_004496a0(int p_flag);
-	void FUN_004496d0(cGeneralMobile* p_a, cGeneralMobile* p_b);
+	int ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float p_distance, float p_height); // follow camera
+	void LoadSounds();
+	void SetRacerControl(int p_mode);
+	void FreezePlayer(int p_flag);
+	void ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b);
 	void FUN_00449730();
 	void FUN_0044a160(float p_time);
 	void FUN_0044a1b0(float p_time);
 	void FUN_0044a4c0();
 	void FUN_0044a4e0();
-	sAIInput* FUN_0044a4f0(int p_flag);
-	sAIAnalog* FUN_0044a520(int p_flag);
-	void FUN_0044a550(int p_flag);
+	sAIInput* GetControlData(int p_flag);
+	sAIAnalog* GetEdgeControlData(int p_flag);
+	void SetIgnoreControllerInputs(int p_flag);
 	int FUN_0044a870();
 	void FUN_0044ab90();
 	void FUN_0044abd0(int p_index);
@@ -390,11 +390,11 @@ public:
 	void FUN_0044ad00(int p_value);
 	void FUN_0044ad10();
 	void FUN_0044ad30();
-	void FUN_0044ad40();
-	void FUN_0044ae80();
-	void FUN_0044aec0();
-	void FUN_0044afb0(float p_unused);
-	int FUN_0044b060();
+	void InitialiseShield();
+	void ShutdownShield();
+	void UpdateShield();
+	void TriggerShield(float p_unused);
+	int CanHaveShield();
 
 	int m_unk0x58;                     // 0x58 player index (description +0x34)
 	int m_unk0x5c;                     // 0x5c (description +0x38)
@@ -507,11 +507,11 @@ public:
 
 	void FUN_00446380(int p_mode);
 	void FUN_00446410();
-	void FUN_00446420(float p_time);
+	void ModeStanding(float p_time);
 	void FUN_004464c0();
-	void FUN_004464d0(float p_time);
+	void ModeRunning(float p_time);
 	void FUN_00446620();
-	void FUN_00446790();
+	void SetupFootsteps();
 	void FUN_00447120();
 
 	cMechBody* m_unk0x1f4;           // 0x1f4 the body (a skeleton mobile)

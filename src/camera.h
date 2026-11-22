@@ -176,9 +176,9 @@ struct sCameraFrustum {
 	sCameraFrustum() : m_normalsEnd(m_points), m_count(6) {}
 
 	int FUN_004a74b0(const sVec3* p_pos, float p_radius); // model.cpp
-	int FUN_004aa730(const sVec3* p_pos, float p_radius); // objectrender.cpp
+	int IsSphereInside(const sVec3* p_pos, float p_radius); // objectrender.cpp
 
-	// Inline copy of FUN_004aa730 as written in the real function (x, y, z evaluation order; used by cWaterFall::FUN_004aa790).
+	// Inline copy of IsSphereInside as written in the real function (x, y, z evaluation order; used by cWaterFall::FUN_004aa790).
 	int FUN_inline_IsVisibleXYZ(const sVec3* p_pos, float p_radius)
 	{
 		p_radius = -p_radius;
@@ -194,7 +194,7 @@ struct sCameraFrustum {
 		return 1;
 	}
 
-	// Inline copy of FUN_004aa730 (used by cModel::FUN_004a9680).
+	// Inline copy of IsSphereInside (used by cModel::RenderShadowVolume).
 	int FUN_inline_IsVisible(const sVec3* p_pos, float p_radius)
 	{
 		p_radius = -p_radius;
@@ -256,17 +256,17 @@ public:
 	virtual void VTable0x64(float* p_back, float* p_up);     // 0x64: offsets for mode 2
 	virtual void VTable0x68(float* p_back, float* p_up);     // 0x68: offsets for mode 1
 
-	void FUN_004ba280();
-	float FUN_004ba370(const sVec3* p_point);
-	void FUN_004ba3b0();
-	void FUN_004ba810(sViewport p_viewport);
+	void Use();
+	float GetZOrder(const sVec3* p_point);
+	void SetCameraActive();
+	void SetDimensions(sViewport p_viewport);
 	void FUN_004ba9f0();
 	int FUN_004baa90(cMobileBody* p_target);
 	int FUN_004bab60(cMobileBody* p_target);
 	int FUN_004bac80(cMobileBody* p_target);
-	int FUN_004bade0();
-	int FUN_004baf90(cMobileBody* p_other, cMobileBody* p_target);
-	int FUN_004bb120(const sVec3* p_a, const sVec3* p_b, const sVec3* p_c);
+	int FlyCamera();
+	int PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target);
+	int PointAtThereFromHere(const sVec3* p_a, const sVec3* p_b, const sVec3* p_c);
 
 	cObject* m_unk0x180;        // 0x180 controller / target
 	cObject* m_unk0x184;        // 0x184
@@ -310,11 +310,11 @@ public:
 
 extern cCamera* gpCurrentCamera;
 
-// Free-fly input (FUN_004bade0); same layout as sControllerState (controller.h), whose inline
-// constructor does not match the code here. FUN_00448750 sets an axis from a float.
+// Free-fly input (FlyCamera); same layout as sControllerState (controller.h), whose inline
+// constructor does not match the code here. SetAxis sets an axis from a float.
 // SIZE 0x04
 struct sUnk0x448750 {
-	void FUN_00448750(int p_index, float p_value);
+	void SetAxis(int p_index, float p_value);
 
 	unsigned char m_unk0x00;  // 0x00
 	union {

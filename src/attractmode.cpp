@@ -30,7 +30,7 @@ sIdleDemo g_unk0x53e390[5] = { { 0, 1 }, { 1, 1 }, { 2, 1 }, { 3, 1 }, { 4, 1 } 
 cDemoManager::cDemoManager()
 	: cObject(9, (sObjectDesc*) &g_attractDesc, 0), m_state(0), m_text(0)
 {
-	m_demoIndex = (int) FUN_004b2960()->VTable0x08() % 5;
+	m_demoIndex = (int) gpTimer()->VTable0x08() % 5;
 }
 
 // SYNTHETIC: LEGORACERS2 0x406b00
@@ -50,7 +50,7 @@ int cDemoManager::VTable0x18(float p_dt)
 	case 3:
 		return FUN_00406cd0(*(int*) &p_dt);
 	case 2:
-		return FUN_00406bb0(p_dt);
+		return StateActive(p_dt);
 	case 0:
 		return 0;
 	default:
@@ -63,13 +63,13 @@ int cDemoManager::FUN_00406b80(float p_dt)
 {
 	m_timer = m_timer - p_dt;
 	if (m_timer < 0.0f) {
-		FUN_00406ce0();
+		StartDemoRace();
 	}
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x406bb0
-int cDemoManager::FUN_00406bb0(float p_dt)
+int cDemoManager::StateActive(float p_dt)
 {
 	if (g_unk0x554450 != 4) {
 		return 0;
@@ -82,14 +82,14 @@ int cDemoManager::FUN_00406bb0(float p_dt)
 		desc.m_pos = sHudVec2(0.5f, 0.8f);
 		desc.m_scale = 0.5f;
 		desc.m_font = g_unk0x5544c4->m_font;
-		m_text = g_overlayManager.FUN_004b3470((const sOverlayTextDesc*) &desc, -1);
+		m_text = g_overlayManager.GetTextString((const sOverlayTextDesc*) &desc, -1);
 		m_text->FUN_004b3b10(0x2b, 9, 0);
-		m_text->FUN_004b3950(1);
+		m_text->SetVisibility(1);
 		return 1;
 	}
 
 	if (m_text != 0 && !active) {
-		m_text->FUN_004b3950(0);
+		m_text->SetVisibility(0);
 	}
 	return 1;
 }
@@ -101,26 +101,26 @@ int cDemoManager::FUN_00406cd0(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x406ce0
-void cDemoManager::FUN_00406ce0()
+void cDemoManager::StartDemoRace()
 {
 	sIdleDemo* demo = &g_unk0x53e390[m_demoIndex];
 	gpRaceData->m_unk0x0c = demo->m_unk0x00;
 	gpRaceData->m_unk0x10 = demo->m_unk0x04;
 	gpRaceData->m_unk0x08 = 8;
 	gpRaceData->m_unk0x00 = 0;
-	g_unk0x554470->FUN_0042a770(1);
-	g_unk0x5544a8->FUN_0041de70(1);
+	g_unk0x554470->StartTheRace(1);
+	g_unk0x5544a8->FinishMenu(1);
 	m_state = 2;
 	m_timer = 0;
 	m_demoIndex = (m_demoIndex + 1) % 5;
 }
 
 // FUNCTION: LEGORACERS2 0x406d60
-void cDemoManager::FUN_00406d60()
+void cDemoManager::Sleep()
 {
 	m_timer = g_attractDelay;
 	if (m_text != 0) {
-		m_text->FUN_004b3920();
+		m_text->Free();
 		m_text = 0;
 	}
 	m_state = 0;
@@ -132,7 +132,7 @@ void cDemoManager::FUN_00406d90()
 	m_timer = g_attractDelay;
 	m_state = 1;
 	if (m_text != 0) {
-		m_text->FUN_004b3920();
+		m_text->Free();
 		m_text = 0;
 	}
 }

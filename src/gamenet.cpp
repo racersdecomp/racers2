@@ -16,10 +16,10 @@ inline sNetName::sNetName()
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "textpair.h"
-inline void cNetSound::FUN_00423a00() { ((cMessageBox*) this)->FUN_00423a00(); }
+inline void cNetSound::End() { ((cMessageBox*) this)->End(); }
 inline void cNetSound::FUN_00423a30(int p_id, sVec2* p_pos, float p_volume) { ((cMessageBox*) this)->FUN_00423a30(p_id, p_pos, p_volume); }
 
-inline void cNetRacer::FUN_00449640(int p_a) { ((cLegoRacer*) this)->FUN_00449640(p_a); }
+inline void cNetRacer::SetRacerControl(int p_a) { ((cLegoRacer*) this)->SetRacerControl(p_a); }
 
 // Unit 0x493450 - 0x494ea0. The 0x493450 jmp thunk and 0x493460 initialiser come from maths.h; the
 // further dynamic initialisers are 0x493480 (g_unk0x578048), 0x4934b0 (g_unk0x578040), 0x4934e0
@@ -148,11 +148,11 @@ void cNetworkControl::FUN_00493760(int p_id, int p_frames)
 	msg.m_type = 0x19;
 	msg.m_frame = gpControlInterface->m_frameOffset + p_frames;
 	msg.m_id = p_id;
-	gpNetworkManager->VTable0x48(&msg, 0xc, 0x4b, 0, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 0xc, 0x4b, 0, m_pool.GetTracker());
 }
 
 // FUNCTION: LEGORACERS2 0x4937f0
-int cNetworkControl::FUN_004937f0()
+int cNetworkControl::StartServer()
 {
 	gpNetworkManager->VTable0x3c(0);
 	m_gameName = sName24("xxx's Game");
@@ -163,8 +163,8 @@ int cNetworkControl::FUN_004937f0()
 	if (result != 0) {
 		m_serverState = 1;
 		gpNetworkManager->VTable0x58("TESTNAME");
-		m_chat.FUN_00495080();
-		m_chat.FUN_00495060();
+		m_chat.ClearLines();
+		m_chat.ClearEditLine();
 		gpNetworkManager->VTable0x04(FUN_00493740);
 	}
 
@@ -209,7 +209,7 @@ void cNetworkControl::FUN_00493930()
 void cNetworkControl::FUN_00493970()
 {
 	m_mode = 3;
-	FUN_inline_Unk554470()->m_unk0x8c->FUN_00423a00();
+	FUN_inline_Unk554470()->m_unk0x8c->End();
 }
 
 // FUNCTION: LEGORACERS2 0x493990
@@ -247,7 +247,7 @@ int cNetworkControl::VTable0x18(float p_time)
 	if (m_timer >= 0.0f) {
 		m_timer -= p_time;
 		if (m_timer <= 0.0f) {
-			FUN_inline_Unk554470()->m_unk0x8c->FUN_00423a00();
+			FUN_inline_Unk554470()->m_unk0x8c->End();
 		}
 	}
 
@@ -258,7 +258,7 @@ int cNetworkControl::VTable0x18(float p_time)
 			if (m_players[index].m_unk0x2c != -1) {
 				unsigned int offset = gpControlInterface->m_frameOffset;
 				if (m_players[index].m_unk0x2c <= gpControlInterface->FUN_004b8570() - offset) {
-					FUN_inline_NetSettings()->m_racers[i]->FUN_00449640(2);
+					FUN_inline_NetSettings()->m_racers[i]->SetRacerControl(2);
 					FILL_MEMORY(&m_players[index], 0, 0x334, fill);
 					m_players[index].m_unk0x2c = -1;
 					m_players[index].m_id = -1;
@@ -270,22 +270,22 @@ int cNetworkControl::VTable0x18(float p_time)
 	}
 
 	if (m_mode == 1) {
-		FUN_00493c40(p_time);
+		ProcessServer(p_time);
 		return 1;
 	}
 
 	if (m_mode == 2) {
-		FUN_00493dd0(p_time);
+		ProcessClient(p_time);
 	}
 
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x493c40
-void cNetworkControl::FUN_00493c40(float p_time)
+void cNetworkControl::ProcessServer(float p_time)
 {
 	if (m_serverState >= 0) {
-		FUN_00494670(p_time);
+		MaintainPlayerData(p_time);
 	}
 
 	for (int i = 0; i < 8; i++) {
@@ -299,7 +299,7 @@ void cNetworkControl::FUN_00493c40(float p_time)
 		int id = gpNetworkManager->VTable0x60();
 		int index = FUN_inline_FindPlayer(id);
 		if (index != -1) {
-			FUN_00494b20();
+			GetMyDataFromGameManager();
 			gpNetworkManager->VTable0x3c(1);
 			m_serverState = 2;
 			m_chat.m_playerId = gpNetworkManager->VTable0x60();
@@ -309,11 +309,11 @@ void cNetworkControl::FUN_00493c40(float p_time)
 		break;
 	}
 	case 2:
-		m_chat.FUN_004952b0();
+		m_chat.Update();
 		return;
 	case 3:
 		if (FUN_004949a0(p_time) != 0) {
-			FUN_00494a50();
+			LoadingComplete();
 			m_serverState = 4;
 			m_countdown = 0;
 			return;
@@ -338,7 +338,7 @@ void cNetworkControl::FUN_00493c40(float p_time)
 				FUN_00494ae0();
 			}
 			else {
-				FUN_00494420();
+				ServerStartingRace();
 			}
 
 			for (int i = 0; i < 8; i++) {
@@ -350,12 +350,12 @@ void cNetworkControl::FUN_00493c40(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x493dd0
-void cNetworkControl::FUN_00493dd0(float p_time)
+void cNetworkControl::ProcessClient(float p_time)
 {
 	sNetMessage29 msg;
 	int state;
 	if (m_clientState > 2) {
-		FUN_00494670(p_time);
+		MaintainPlayerData(p_time);
 	}
 
 	switch (m_clientState) {
@@ -373,8 +373,8 @@ void cNetworkControl::FUN_00493dd0(float p_time)
 		if (state == 2) {
 			m_clientState = 3;
 			m_countdown = 0.0f;
-			m_chat.FUN_00495080();
-			m_chat.FUN_00495060();
+			m_chat.ClearLines();
+			m_chat.ClearEditLine();
 			return;
 		}
 
@@ -387,7 +387,7 @@ void cNetworkControl::FUN_00493dd0(float p_time)
 
 		done:
 			FUN_00493930();
-			g_unk0x5544a8->FUN_0041dcc0(1, 1);
+			g_unk0x5544a8->PopMenu(1, 1);
 			return;
 		}
 
@@ -400,8 +400,8 @@ void cNetworkControl::FUN_00493dd0(float p_time)
 			int index = FUN_inline_FindPlayer(id);
 			if (index != -1) {
 				m_countdown = 0.0f;
-				FUN_00494b20();
-				FUN_004940c0(-1);
+				GetMyDataFromGameManager();
+				BroadcastMyName(-1);
 				FUN_00494170(-1);
 				FUN_00494220(-1);
 				m_clientState = 4;
@@ -413,11 +413,11 @@ void cNetworkControl::FUN_00493dd0(float p_time)
 
 		break;
 	case 4:
-		m_chat.FUN_004952b0();
+		m_chat.Update();
 		return;
 	case 5:
 		if (FUN_004949a0(p_time) != 0) {
-			FUN_00494a50();
+			LoadingComplete();
 			m_clientState = 6;
 			return;
 		}
@@ -426,10 +426,10 @@ void cNetworkControl::FUN_00493dd0(float p_time)
 	case 10:
 		if (m_unk0x2a88 != 0) {
 			if (FUN_inline_NetSettings()->m_unk0x08 == 3) {
-				g_unk0x554478->FUN_00406960();
+				g_unk0x554478->QuitBattle();
 			}
 			else {
-				g_unk0x554474->FUN_0040e8e0(1);
+				g_unk0x554474->QuitRace(1);
 			}
 
 			goto done;
@@ -445,7 +445,7 @@ void cNetworkControl::FUN_00493dd0(float p_time)
 		if ((FUN_inline_NetSettings()->m_unk0x08 == 3 && count == m_numPlayers - 1) || count == m_numPlayers) {
 			msg.m_type = 0xe;
 			msg.m_value = 0;
-			gpNetworkManager->VTable0x48(&msg, 8, 0x13, 0, m_pool.FUN_00495360());
+			gpNetworkManager->VTable0x48(&msg, 8, 0x13, 0, m_pool.GetTracker());
 			m_clientState = 0xb;
 			for (int i = 0; i < 8; i++) {
 				m_players[i].m_unk0x1c = 0;
@@ -455,14 +455,14 @@ void cNetworkControl::FUN_00493dd0(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4940c0
-void cNetworkControl::FUN_004940c0(int p_to)
+void cNetworkControl::BroadcastMyName(int p_to)
 {
 	sNetMessage4 msg;
 	int id = gpNetworkManager->VTable0x60();
 	int index = FUN_inline_FindPlayer(id);
 	msg.m_name = m_players[index].m_name;
 	msg.m_flag = p_to != -1;
-	gpNetworkManager->VTable0x48(&msg, 0x1c, (p_to != -1) ? 3 : 0x4b, p_to, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 0x1c, (p_to != -1) ? 3 : 0x4b, p_to, m_pool.GetTracker());
 }
 
 // FUNCTION: LEGORACERS2 0x494170
@@ -474,7 +474,7 @@ void cNetworkControl::FUN_00494170(int p_to)
 	int index = FUN_inline_FindPlayer(id);
 	msg.m_flag = p_to != -1;
 	msg.m_blob = *(sNetBlob*) &m_players[index].m_unk0x40;
-	gpNetworkManager->VTable0x48(&msg, 0x2fc, (p_to != -1) ? 3 : 0x4b, p_to, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 0x2fc, (p_to != -1) ? 3 : 0x4b, p_to, m_pool.GetTracker());
 }
 
 // FUNCTION: LEGORACERS2 0x494220
@@ -485,7 +485,7 @@ void cNetworkControl::FUN_00494220(int p_to)
 	int index = FUN_inline_FindPlayer(id);
 	msg.m_flag = p_to != -1;
 	msg.m_vec = m_players[index].m_unk0x30;
-	gpNetworkManager->VTable0x48(&msg, 0x18, (p_to != -1) ? 3 : 0x4b, p_to, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 0x18, (p_to != -1) ? 3 : 0x4b, p_to, m_pool.GetTracker());
 }
 
 // FUNCTION: LEGORACERS2 0x4942f0
@@ -522,7 +522,7 @@ void cNetworkControl::FUN_004943b0()
 		sNetMessage29 msg;
 		msg.m_type = 0x15;
 		msg.m_value = 0;
-		gpNetworkManager->VTable0x48(&msg, 8, 0xb, 0, m_pool.FUN_00495360());
+		gpNetworkManager->VTable0x48(&msg, 8, 0xb, 0, m_pool.GetTracker());
 		for (int i = 0; i < 8; i++) {
 			m_players[i].m_unk0x28 = 1;
 			m_players[i].m_unk0x24 = 0;
@@ -567,16 +567,16 @@ int cNetworkControl::FUN_004949a0(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x494a50
-void cNetworkControl::FUN_00494a50()
+void cNetworkControl::LoadingComplete()
 {
 	sNetMessage29 msg;
 	msg.m_type = 0xc;
 	msg.m_value = 0;
-	cRandom* random = FUN_004b99b0();
+	cRandom* random = GetRandomWrapper();
 	int seed = m_unk0x2b08;
 	random->m_unk0x40 = seed;
 	random->m_unk0x44 = seed;
-	gpNetworkManager->VTable0x48(&msg, 8, 0x13, 0, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 8, 0x13, 0, m_pool.GetTracker());
 	if (m_mode == 1) {
 		m_serverState = 6;
 		m_countdown = 5.0f;
@@ -593,11 +593,11 @@ void cNetworkControl::FUN_00494ae0()
 	sNetMessage29 msg;
 	msg.m_type = 0x17;
 	msg.m_value = 0;
-	gpNetworkManager->VTable0x48(&msg, 8, 0x4b, 0, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 8, 0x4b, 0, m_pool.GetTracker());
 }
 
 // FUNCTION: LEGORACERS2 0x494b20
-void cNetworkControl::FUN_00494b20()
+void cNetworkControl::GetMyDataFromGameManager()
 {
 	int index = FUN_inline_FindPlayer(gpNetworkManager->VTable0x60());
 	m_players[index].m_unk0x30 = FUN_inline_NetSettings()->m_unk0x370;
@@ -608,7 +608,7 @@ void cNetworkControl::FUN_00494b20()
 		m_unk0x27f8 = FUN_inline_NetSettings()->m_unk0x10;
 		m_unk0x27f4 = FUN_inline_NetSettings()->m_unk0x0c;
 		m_laps = ((int*) FUN_inline_NetProfile())[(FUN_inline_NetSettings()->m_unk0x0c + 2) * 5 + FUN_inline_NetSettings()->m_unk0x10];
-		FUN_004ab3b0("Server thinks there are %d laps", m_laps);
+		MyPrintf("Server thinks there are %d laps", m_laps);
 		if (m_unk0x27f0 == 2) {
 			m_numRecs = FUN_inline_NetSettings()->m_unk0x1a6c;
 			for (int i = 0; i < m_numRecs; i++) {
@@ -680,7 +680,7 @@ void cNetworkControl::FUN_00494de0()
 	sNetMessage29 msg;
 	msg.m_type = 0x1b;
 	msg.m_value = 0;
-	gpNetworkManager->VTable0x48(&msg, 8, 0xb, 0, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 8, 0xb, 0, m_pool.GetTracker());
 }
 
 // FUNCTION: LEGORACERS2 0x494e20
@@ -689,7 +689,7 @@ void cNetworkControl::FUN_00494e20()
 	sNetMessage29 msg;
 	msg.m_type = 0x1c;
 	msg.m_value = 1;
-	gpNetworkManager->VTable0x48(&msg, 8, 0xb, 0, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 8, 0xb, 0, m_pool.GetTracker());
 }
 
 // FUNCTION: LEGORACERS2 0x494e60
@@ -698,24 +698,24 @@ void cNetworkControl::FUN_00494e60()
 	sNetMessage29 msg;
 	msg.m_type = 0x1e;
 	msg.m_value = 1;
-	gpNetworkManager->VTable0x48(&msg, 8, 0xb, 0, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 8, 0xb, 0, m_pool.GetTracker());
 }
 
 // FUNCTION: LEGORACERS2 0x494420
-void cNetworkControl::FUN_00494420()
+void cNetworkControl::ServerStartingRace()
 {
 	int count;
 	int ids[8];
 	sNetMessage16 msg;
 	gpNetworkManager->VTable0x68(ids, &count);
-	cRandomFloat* rf = &FUN_004b99b0()->m_float1;
+	cRandomFloat* rf = &GetRandomWrapper()->m_float1;
 	int n = FUN_inline_FloatToInt((FUN_inline_NextFloat(rf) - 1.0f) * 10.0f);
 	int i;
 	if (n > 0) {
 		do {
 			int* p = ids;
 			for (int j = 0; j < count - 1; j++, p++) {
-				rf = &FUN_004b99b0()->m_float1;
+				rf = &GetRandomWrapper()->m_float1;
 				if (FUN_inline_NextFloat2(rf) - 1.0f > 0.5f) {
 					int a = p[0];
 					int b = p[1];
@@ -728,7 +728,7 @@ void cNetworkControl::FUN_00494420()
 		} while (n != 0);
 	}
 
-	int timer = FUN_004b2960()->VTable0x08();
+	int timer = gpTimer()->VTable0x08();
 	float maxTime = 0.0f;
 	for (i = 0; i < count; i++) {
 		int index = FUN_inline_FindPlayer(ids[i]);
@@ -762,13 +762,13 @@ void cNetworkControl::FUN_00494420()
 	}
 
 	msg.m_timer = timer;
-	gpNetworkManager->VTable0x48(&msg, 0xbc, 0xb, ids[0], m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 0xbc, 0xb, ids[0], m_pool.GetTracker());
 }
 
 // Drops the players that have been missing from the controller sync's list for more than two seconds
 // and adds the ones that have appeared.
 // FUNCTION: LEGORACERS2 0x494670
-void cNetworkControl::FUN_00494670(float p_time)
+void cNetworkControl::MaintainPlayerData(float p_time)
 {
 	if (m_clientState == 7 || m_serverState == 5 || m_clientState == 8 || m_serverState == 6) {
 		return;
@@ -798,7 +798,7 @@ void cNetworkControl::FUN_00494670(float p_time)
 					if (id == gpNetworkManager->VTable0x64() && m_mode == 2) {
 						if (m_clientState == 4) {
 							FUN_00493930();
-							g_unk0x5544a8->FUN_0041dcc0(1, 1);
+							g_unk0x5544a8->PopMenu(1, 1);
 							sVec2 pos(0.5f, 0.5f);
 							FUN_inline_Unk554470()->m_unk0x8c->FUN_00423a30(0x10c, &pos, 0.8f);
 							m_timer = 5.0f;
@@ -806,7 +806,7 @@ void cNetworkControl::FUN_00494670(float p_time)
 						else {
 							for (i = 0; i < FUN_inline_NetSettings()->m_numRacers; i++) {
 								if (FUN_inline_NetSettings()->m_racers[i]->m_unk0x68 == 3) {
-									FUN_inline_NetSettings()->m_racers[i]->FUN_00449640(2);
+									FUN_inline_NetSettings()->m_racers[i]->SetRacerControl(2);
 								}
 							}
 

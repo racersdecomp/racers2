@@ -133,8 +133,8 @@ void cWeaponThunderBall::FUN_004a2f10()
 		m_angle = sVec3C(0.0f, 0.0f, 0.0f);
 		m_angleSpeed = sVec3C(0.0f, 0.05f, 0.025f);
 
-		m_tex1 = g_renderer->FUN_004c0b70("game data\\common\\weapons\\common\\textures\\bubble.tga", 0, -1, 1, 1);
-		m_tex2 = g_renderer->FUN_004c0b70("game data\\common\\skybox\\default sky box.tga", 9, m_tex1, 1, 1);
+		m_tex1 = g_renderer->LoadTexture("game data\\common\\weapons\\common\\textures\\bubble.tga", 0, -1, 1, 1);
+		m_tex2 = g_renderer->LoadTexture("game data\\common\\skybox\\default sky box.tga", 9, m_tex1, 1, 1);
 
 		// The material description: the two colours, flag 2 at 0x48, the rest cleared.
 		*(sMaterialColourValue*) m_color0 = sTBColour(0.75f, 0.75f, 0.75f, 0.0f);
@@ -158,12 +158,12 @@ void cWeaponThunderBall::FUN_004a2f10()
 		m_mesh->m_layers.FUN_inline_AddLayer(9, m_tex2, 1, 0);
 		m_mesh->FUN_inline_SetFlag(0x20);
 
-		FUN_0048f850(cObject::m_unk0x50, 0);
+		GenerateVertices(cObject::m_unk0x50, 0);
 
 		cIndexBufferView* ib = m_mesh->FUN_inline_GetIndices();
 		if (ib->VTable0x04(0, 0x600, 1) == 1) {
 			int n = 0;
-			short* idx = (short*) cMemorySystem::GetInstance()->FUN_004a40d0(0xc00, "Temp indices");
+			short* idx = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0xc00, "Temp indices");
 			int base = 0;
 			do {
 				int col = 0;
@@ -180,7 +180,7 @@ void cWeaponThunderBall::FUN_004a2f10()
 			} while (base < 0x110);
 			FUN_inline_CopyBytes(ib->m_unk0x14, idx, 0xc00);
 			ib->m_unk0x14 = (short*) ((char*) ib->m_unk0x14 + 0xc00);
-			cMemorySystem::GetInstance()->Free(idx);
+			cMemorySystem::GetMemorySys()->Free(idx);
 			ib->VTable0x08(1, 1);
 		}
 		((cTBRenderer*) gpRenderer)->VTable0x48(m_mesh);
@@ -228,9 +228,9 @@ void cWeaponThunderBall::FUN_004a2fe0()
 	sm->VTable0x3c(m_fire);
 	sm->VTable0x3c(m_drop);
 	sm->VTable0x3c(m_charge);
-	g_renderer->FUN_004c1050(m_material);
-	g_renderer->FUN_004c0ee0(m_tex2, 1);
-	g_renderer->FUN_004c0ee0(m_tex1, 1);
+	g_renderer->UnloadMaterial(m_material);
+	g_renderer->UnloadTexture(m_tex2, 1);
+	g_renderer->UnloadTexture(m_tex1, 1);
 	cRenderGroup* mesh = m_mesh;
 	if (mesh) {
 		delete mesh;
@@ -313,7 +313,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 	int r = cWeapon::VTable0x18(p_time);
 	int hit = 0;
 	// The two input bytes as one word, first byte high (orig: xor ebx; mov bh,[eax]; mov bl,[eax+1]).
-	cWeaponOwner::sUnk0x44a4f0* in = m_unk0x190->FUN_0044a4f0(0);
+	cWeaponOwner::sUnk0x44a4f0* in = m_unk0x190->GetControlData(0);
 	unsigned short buttons = (unsigned short) ((unsigned char) in->m_unk0x00 << 8 | in->m_unk0x01);
 
 	// The owner's input device, if it is a human player's and has force feedback.
@@ -322,12 +322,12 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 		dev = 0;
 	}
 	else {
-		cController* rec = gpControlInterface->FUN_004b7f60(m_unk0x190, 0, 0, 1);
+		cController* rec = gpControlInterface->GetController(m_unk0x190, 0, 0, 1);
 		if (!rec) {
 			dev = 0;
 		}
 		else {
-			cTBDevice* d = (cTBDevice*) rec->FUN_004b7dd0();
+			cTBDevice* d = (cTBDevice*) rec->GetRealDevice();
 			if (!d) {
 				dev = 0;
 			}
@@ -351,7 +351,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 
 	switch (m_state) {
 	case 3:
-		((cTBEffects*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_blastColor0, m_blastColor1, 0);
+		((cTBEffects*) g_unk0x55449c->m_unk0x64)->InitiateBlastRing(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_blastColor0, m_blastColor1, 0);
 		if (dev) {
 			dev->VTable0x34(1.0f);
 		}
@@ -364,7 +364,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 		m_state = 4;
 		// fall through
 	case 4:
-		FUN_0048f850(m_radius, 2);
+		GenerateVertices(m_radius, 2);
 		m_radius = m_radius + m_radiusSpeed;
 		{
 			float speed = m_radiusSpeed; // match-only: the speed is loaded before the factor
@@ -387,7 +387,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 			body->SetPos(&m_pos);
 			body->m_unk0xa8 = vel;
 			body->m_unk0xa8 *= body->FUN_inline_Unk0x120();
-			body->FUN_004a64c0();
+			body->UpdateVelAndw();
 			float v = (m_time * 0.5f) / g_unk0x533e64;
 			if (dev) {
 				dev->VTable0x28(0, v < 0.2f ? 0.2f : v);
@@ -404,7 +404,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 			vel.m_z = 0.0f;
 			body->m_unk0xa8 = vel;
 			body->m_unk0xa8 *= body->FUN_inline_Unk0x120();
-			body->FUN_004a64c0();
+			body->UpdateVelAndw();
 			hit = FUN_0048f710(m_state, FUN_inline_Round(m_fade * 255.0f));
 		}
 		cSoundVoice* charge = m_charge; // match-only: loaded before the test
@@ -424,7 +424,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 			charge2->VTable0x1c(1.0f);
 			m_fire->VTable0x1c(1.0f);
 		}
-		FUN_0048f850(m_radius, 1);
+		GenerateVertices(m_radius, 1);
 		if (m_fade < 1.0f) {
 			m_fade = 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140) + m_fade;
 		}
@@ -483,11 +483,11 @@ static inline sMaterialColourValue FUN_inline_Fade(sMaterialColourValue p_colour
 }
 
 // FUNCTION: LEGORACERS2 0x48f850
-void cWeaponThunderBall::FUN_0048f850(float p_radius, int p_mode)
+void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 {
 	int i;
 	cTBVertexBuffer* vb = (cTBVertexBuffer*) m_mesh->m_unk0x0c;
-	m_params = (float*) g_renderer->FUN_004c06d0(m_material);
+	m_params = (float*) g_renderer->GetMaterial(m_material);
 	((sMaterialColourValue*) m_params)[0] = FUN_inline_Fade(*(sMaterialColourValue*) m_color0, m_fade);
 	((sMaterialColourValue*) m_params)[1] = FUN_inline_Fade(*(sMaterialColourValue*) m_color1, m_fade);
 
@@ -572,7 +572,7 @@ void cWeaponThunderBall::FUN_0048f850(float p_radius, int p_mode)
 				phase &= 0xf;
 				col++;
 			} while (col <= 0x10);
-			cRandomInt* rnd = &FUN_004b99b0()->m_int1;
+			cRandomInt* rnd = &GetRandomWrapper()->m_int1;
 			rnd->m_seed = rnd->m_mul * rnd->m_seed + rnd->m_add;
 			phase += rnd->m_seed & 7;
 			i++;
@@ -601,7 +601,7 @@ void cWeaponThunderBall::FUN_004aa790()
 void cWeaponThunderBall::VTable0x34(int p_a)
 {
 	sMatrix33 rot;
-	rot.FUN_004a4f60(m_angle);
+	rot.RotAnglesToMatrix(m_angle);
 	sVec3 pos;
 	if (m_phase == 1 || m_state >= 3) {
 		pos = m_pos;

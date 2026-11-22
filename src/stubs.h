@@ -10,12 +10,12 @@ class cObject;
 // Names (sName24, sFileName) are decompiled: see name.h.
 #include "name.h"
 
-// Application object (cApp, cLegoRacer2Application, FUN_0049a760, FUN_0049ada0): decompiled, see app.h.
+// Application object (cApp, cLegoRacer2Application, GetApp, FUN_0049ada0): decompiled, see app.h.
 #include "app.h"
 
 // Error / log output.
-void FUN_004ab2a0(const char* p_format, ...); // Fatal (debug.h)
-void FUN_004ab3b0(const char* p_format, ...); // MyPrintf (debug.h)
+void Fatal(const char* p_format, ...); // Fatal (debug.h)
+void MyPrintf(const char* p_format, ...); // MyPrintf (debug.h)
 
 // Aligned allocation used for the cMemorySystem heap.
 void* FUN_004e7b90(unsigned int p_size, unsigned int p_align);
@@ -78,7 +78,7 @@ public:
 		  m_unk0x54(p_desc->m_unk0x20), m_unk0x58(p_desc->m_unk0x24)
 	{
 		m_unk0x0c &= ~2;
-		m_rot.FUN_004a5310();
+		m_rot.Normalise();
 		m_matrix.FUN_004a4d30(&m_rot);
 	}
 	// Slot order from the vtables at 0x531c3c (cUnk0x54) and 0x52f318 / 0x53529c. The inline
@@ -136,11 +136,11 @@ public:
 	float m_unk0x58;                    // 0x58 surface index (read as an int)
 
 
-	sSurface* FUN_004a6440();                      // mobilebody.cpp: g_surfaceManager->GetSurface(m_unk0x58)
+	sSurface* GetSurfaceProps();                      // mobilebody.cpp: g_surfaceManager->GetSurface(m_unk0x58)
 	void FUN_004a6bb0(cUnk0x54* p_other, int p_flag);
-	void FUN_004a6a60();
+	void TryToSleep();
 	void FUN_004a6ec0(sVec3* p_out);
-	void FUN_004a6c30(int p_flag);
+	void UnlinkFromParentPhysics(int p_flag);
 };
 
 // The sound manager (FUN_004af2f0): decompiled, see soundmanager.h.
@@ -159,7 +159,7 @@ public:
 
 // The pause mode object g_unk0x679f88: decompiled, see pausemode.h.
 class cPauseMode;
-#include "timer.h" // cTimer, FUN_004b2960 (decompiled in timer.cpp)
+#include "timer.h" // cTimer, gpTimer (decompiled in timer.cpp)
 int FUN_004b9810(int p_a, cUnk0x54* p_b);
 void FUN_004b9850(int p_a);
 void FUN_004b9870(int* p_a);
@@ -167,8 +167,8 @@ void FUN_004a6190();
 void FUN_004e7080();
 void FUN_0049a490();
 void FUN_004e7b10();
-int FUN_004e71c0(const sName24& p_name); // profiler: start timing
-void FUN_004e77f0(int p_handle);         // profiler: stop timing
+int TimeBar_Start(const sName24& p_name); // profiler: start timing
+void TimeBar_Stop(int p_handle);         // profiler: stop timing
 
 struct sObjectDesc;
 
@@ -191,7 +191,7 @@ public:
 };
 
 extern unsigned int g_unk0x579140;
-int FUN_004f6310();  // set up the display (not decompiled)
+int InitialiseEngine();  // set up the display (not decompiled)
 void FUN_004f6360(); // shut down the display
 
 extern float g_unk0x5790d0; // frame time

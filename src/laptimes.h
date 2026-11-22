@@ -12,7 +12,7 @@
 struct sLapTimeString {
 	sLapTimeString(float p_time, char p_separator);
 	void FUN_004c1680(char p_c);    // fill all digits with p_c
-	void FUN_004c16a0(float p_time); // format
+	void ConvertTimeToText(float p_time); // format
 
 	char m_text[9]; // 0x00
 };

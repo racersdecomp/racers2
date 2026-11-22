@@ -141,14 +141,14 @@ int cNetwork::FUN_004b1550(sNetInit* p_init, void* p_callback)
 	m_maxDevices = p_init->m_maxDevices;
 	m_maxProviders = p_init->m_maxProviders;
 	m_callback = p_callback;
-	memManager = cMemorySystem::GetInstance();
-	m_players = (sNetPlayer*) memManager->Alloc(m_maxPlayers * sizeof(sNetPlayer), "Network players");
-	memManager = cMemorySystem::GetInstance();
-	m_sessions = (sNetSession*) memManager->Alloc(m_maxSessions * sizeof(sNetSession), "Network sessions");
-	memManager = cMemorySystem::GetInstance();
-	m_devices = (sNetDevice*) memManager->Alloc(m_maxDevices * sizeof(sNetDevice), "Network devices");
-	memManager = cMemorySystem::GetInstance();
-	m_providers = (sNetProvider*) memManager->Alloc(m_maxProviders * sizeof(sNetProvider), "Network service providers");
+	memManager = cMemorySystem::GetMemorySys();
+	m_players = (sNetPlayer*) memManager->GetMemory(m_maxPlayers * sizeof(sNetPlayer), "Network players");
+	memManager = cMemorySystem::GetMemorySys();
+	m_sessions = (sNetSession*) memManager->GetMemory(m_maxSessions * sizeof(sNetSession), "Network sessions");
+	memManager = cMemorySystem::GetMemorySys();
+	m_devices = (sNetDevice*) memManager->GetMemory(m_maxDevices * sizeof(sNetDevice), "Network devices");
+	memManager = cMemorySystem::GetMemorySys();
+	m_providers = (sNetProvider*) memManager->GetMemory(m_maxProviders * sizeof(sNetProvider), "Network service providers");
 	m_pool.FUN_004f3820(p_init->m_poolA, p_init->m_poolB, p_init->m_poolC);
 	m_queue.FUN_004f3e70(p_init->m_queueSize);
 	m_sends.FUN_004f3b40(p_init->m_sendEntries);
@@ -202,22 +202,22 @@ void cNetwork::FUN_004b1700()
 	}
 
 	if (m_providers != 0) {
-		memManager = cMemorySystem::GetInstance();
+		memManager = cMemorySystem::GetMemorySys();
 		memManager->Free(m_providers);
 		m_providers = 0;
 	}
 	if (m_players != 0) {
-		memManager = cMemorySystem::GetInstance();
+		memManager = cMemorySystem::GetMemorySys();
 		memManager->Free(m_players);
 		m_players = 0;
 	}
 	if (m_sessions != 0) {
-		memManager = cMemorySystem::GetInstance();
+		memManager = cMemorySystem::GetMemorySys();
 		memManager->Free(m_sessions);
 		m_sessions = 0;
 	}
 	if (m_devices != 0) {
-		memManager = cMemorySystem::GetInstance();
+		memManager = cMemorySystem::GetMemorySys();
 		memManager->Free(m_devices);
 		m_devices = 0;
 	}
@@ -336,12 +336,12 @@ int cNetwork::FUN_004b19f0()
 		return 0;
 	}
 
-	cMemorySystem* memManager = cMemorySystem::GetInstance();
+	cMemorySystem* memManager = cMemorySystem::GetMemorySys();
 	DPN_SERVICE_PROVIDER_INFO* buffer =
-		(DPN_SERVICE_PROVIDER_INFO*) memManager->FUN_004a40d0(size, "DirectPlay service providers");
+		(DPN_SERVICE_PROVIDER_INFO*) memManager->GetMemoryHigh(size, "DirectPlay service providers");
 	result = m_peer->EnumServiceProviders(NULL, NULL, buffer, &size, &count, 0);
 	if (result != 0) {
-		cMemorySystem::GetInstance()->Free(buffer);
+		cMemorySystem::GetMemorySys()->Free(buffer);
 		return 0;
 	}
 
@@ -389,7 +389,7 @@ int cNetwork::FUN_004b19f0()
 		} while (i < m_numProviders);
 	}
 
-	cMemorySystem::GetInstance()->Free(buffer);
+	cMemorySystem::GetMemorySys()->Free(buffer);
 	return 1;
 }
 
@@ -405,11 +405,11 @@ int cNetwork::FUN_004b1db0(int p_provider)
 	int offset;
 	int i;
 
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	buffer = mm->FUN_004a40d0(size, "Temporary network devices");
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	buffer = mm->GetMemoryHigh(size, "Temporary network devices");
 	if (m_peer->EnumServiceProviders(&m_providers[p_provider].m_guid, NULL, (DPN_SERVICE_PROVIDER_INFO*) buffer, &size,
 									 &count, 0) != 0) {
-		cMemorySystem::GetInstance()->Free(buffer);
+		cMemorySystem::GetMemorySys()->Free(buffer);
 		return 0;
 	}
 
@@ -429,7 +429,7 @@ int cNetwork::FUN_004b1db0(int p_provider)
 		} while (i < m_numDevices);
 	}
 
-	cMemorySystem::GetInstance()->Free(buffer);
+	cMemorySystem::GetMemorySys()->Free(buffer);
 	return 1;
 }
 

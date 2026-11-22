@@ -26,7 +26,7 @@ struct sCharTexturePart {
 	int m_texture;    // 0x80
 };
 
-// Result of FUN_0044df70: the indices of a character's parts.
+// Result of GetCharacterInfo: the indices of a character's parts.
 struct sCharPartIndices {
 	int m_unk0x00; // 0x00 head index
 	int m_unk0x04; // 0x04 -1 / -2 for the alien / Rama heads
@@ -67,13 +67,13 @@ public:
 	void FUN_0044d970();                                   // load the human head models
 	void FUN_0044d9e0();                                   // release them
 	cModel* FUN_0044da70(int p_index);                     // loaded head model or 0
-	int FUN_0044db00(const char* p_name, int* p_result);   // find a head
-	int FUN_0044dcf0(const char* p_name, int* p_result);   // find a torso
-	int FUN_0044dec0(const char* p_name);                  // find legs
-	void FUN_0044df70(const char* p_name, void* p_out);      // p_out is an sCharPartIndices
-	void FUN_0044dfe0(int p_index, int p_load);            // legs texture load / release
-	void FUN_0044e060(int p_index, int p_kind, int p_load); // torso texture load / release
-	void FUN_0044e190(int p_group, int p_index, int p_load); // face texture load / release
+	int GetHeadID(const char* p_name, int* p_result);   // find a head
+	int GetTorsoID(const char* p_name, int* p_result);   // find a torso
+	int GetLegsID(const char* p_name);                  // find legs
+	void GetCharacterInfo(const char* p_name, void* p_out);      // p_out is an sCharPartIndices
+	void CacheLegs(int p_index, int p_load);            // legs texture load / release
+	void CacheTorso(int p_index, int p_kind, int p_load); // torso texture load / release
+	void CacheFace(int p_group, int p_index, int p_load); // face texture load / release
 	void FUN_0044e210();                                   // load the textures of the last nine entries
 	void FUN_0044e290();                                   // release them
 

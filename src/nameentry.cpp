@@ -84,7 +84,7 @@ cNameEntry::cNameEntry()
 }
 
 // FUNCTION: LEGORACERS2 0x424430
-void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_name, int p_wrap)
+void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int p_wrap)
 {
 	// pos at function scope (the description's clip temporaries then share the letter cursor's slot,
 	// not pos's) and the row loop addressing through `index` (one induction variable for the keys and
@@ -100,18 +100,18 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 
 	int i;
 	for (i = 0; i < 8; i++) {
-		m_nameText[i] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
-		m_cursorText[i] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
+		m_nameText[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+		m_cursorText[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
 	}
 	for (i = 0; i < 5; i++) {
 		for (int j = 0; j < 10; j++) {
-			m_keys[i][j] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
+			m_keys[i][j] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
 		}
 	}
 
 	wchar_t* letters;
 	cLocalisationStringsManager* loc = g_unk0x679b70;
-	if (loc->FUN_004b78c0(0xb5, &letters) != 0) {
+	if (loc->GetString(0xb5, &letters) != 0) {
 		const wchar_t* end = letters;
 		while (*end != 0) {
 			end++;
@@ -151,7 +151,7 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 					letter++;
 					m_grid[0][index + col] = text[0];
 					text[1] = 0;
-					m_keys[0][index + col]->FUN_004b3d40(&pos, -1);
+					m_keys[0][index + col]->SetPosition(&pos, -1);
 					m_keys[0][index + col]->FUN_004b3980(text, 1, 0);
 				}
 				else {
@@ -173,7 +173,7 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 			wchar_t text[2];
 			text[0] = m_grid[m_rows][digit];
 			text[1] = 0;
-			m_keys[m_rows][digit]->FUN_004b3d40(&pos, -1);
+			m_keys[m_rows][digit]->SetPosition(&pos, -1);
 			m_keys[m_rows][digit]->FUN_004b3980(text, 1, 0);
 			pos.m_x = pos.m_x + g_unk0x5619e8.m_x;
 		}
@@ -183,26 +183,26 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 		spriteDesc.m_mode = 1;
 		spriteDesc.m_unk0x44 = 7;
 		for (i = 0; i < 3; i++) {
-			cOverlay* sprite = g_overlayManager.FUN_004b33b0(&spriteDesc);
+			cOverlay* sprite = g_overlayManager.GetOverlay(&spriteDesc);
 			m_sprites[i] = sprite;
 			*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = table->m_entries[0xaf + i];
-			m_sprites[i]->FUN_004b3070(9);
-			m_sprites[i]->FUN_004b2e20(1);
+			m_sprites[i]->SetLayer(9);
+			m_sprites[i]->SetVisibility(1);
 			if (i == 2) {
-				m_sprites[2]->FUN_004b3050(0x7f);
+				m_sprites[2]->SetAlpha(0x7f);
 			}
 		}
 
 		pos.m_y = pos.m_y + k_unk0x5303e4;
 		pos.m_x = p_pos->m_x;
-		m_sprites[0]->FUN_004b2e40(&pos);
-		m_sprites[0]->FUN_004b2f30(&g_unk0x5619e0);
+		m_sprites[0]->SetPosition(&pos);
+		m_sprites[0]->SetSize(&g_unk0x5619e0);
 		pos.m_x = pos.m_x + g_unk0x5619f0;
-		m_sprites[1]->FUN_004b2e40(&pos);
-		m_sprites[1]->FUN_004b2f30(&g_unk0x5619f8);
+		m_sprites[1]->SetPosition(&pos);
+		m_sprites[1]->SetSize(&g_unk0x5619f8);
 		pos.m_x = pos.m_x + g_unk0x5619f4;
-		m_sprites[2]->FUN_004b2e40(&pos);
-		m_sprites[2]->FUN_004b2f30(&g_unk0x5619f8);
+		m_sprites[2]->SetPosition(&pos);
+		m_sprites[2]->SetSize(&g_unk0x5619f8);
 
 		m_len = 0;
 		wchar_t* dest = m_name;
@@ -227,8 +227,8 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 				text[0] = 0;
 			}
 			m_nameText[i]->FUN_004b3980(text, 1, 0);
-			m_nameText[i]->FUN_004b3e50(k_unk0x5303f0);
-			m_nameText[i]->FUN_004b3d40(&pos, -1);
+			m_nameText[i]->SetScale(k_unk0x5303f0);
+			m_nameText[i]->SetPosition(&pos, -1);
 			pos.m_x = pos.m_x + k_unk0x5303e8;
 		}
 
@@ -236,20 +236,20 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 		pos.m_x = rowX;
 		for (i = 0; i < 8; i++) {
 			m_cursorText[i]->FUN_004b3b70("-", 1, 0);
-			m_cursorText[i]->FUN_004b3e50(k_unk0x5303f8);
-			m_cursorText[i]->FUN_004b3d40(&pos, -1);
+			m_cursorText[i]->SetScale(k_unk0x5303f8);
+			m_cursorText[i]->SetPosition(&pos, -1);
 			pos.m_x = pos.m_x + k_unk0x5303e8;
 		}
 
 		m_row = 5;
 		m_col = 2;
 		m_done = 0;
-		FUN_00424c80(1);
+		HighlightActiveChars(1);
 		FUN_00424d10(1);
 		cMouseControl* cursor = g_unk0x554470->m_cursor;
 		if (cursor != 0 && cursor->m_enabled != 0) {
-			cursor->FUN_00424130(&m_mouse);
-			FUN_00425480(&m_hoverRow, &m_hoverCol, cursor);
+			cursor->GetCursorPosition(&m_mouse);
+			GetMouseActiveChar(&m_hoverRow, &m_hoverCol, cursor);
 		}
 		VTable0x00();
 	}
@@ -262,7 +262,7 @@ void cNameEntry::VTable0x0c()
 	int i;
 	for (i = 0; i < 3; i++, sprite--) {
 		if (*sprite != 0) {
-			(*sprite)->FUN_004b2e00();
+			(*sprite)->Free();
 			*sprite = 0;
 		}
 	}
@@ -271,7 +271,7 @@ void cNameEntry::VTable0x0c()
 	for (i = 0; i < 5; i++) {
 		for (int j = 0; j < 10; j++, key--) {
 			if (*key != 0) {
-				(*key)->FUN_004b3920();
+				(*key)->Free();
 				*key = 0;
 			}
 		}
@@ -279,11 +279,11 @@ void cNameEntry::VTable0x0c()
 
 	for (i = 7; i >= 0; i--) {
 		if (m_cursorText[i] != 0) {
-			m_cursorText[i]->FUN_004b3920();
+			m_cursorText[i]->Free();
 			m_cursorText[i] = 0;
 		}
 		if (m_nameText[i] != 0) {
-			m_nameText[i]->FUN_004b3920();
+			m_nameText[i]->Free();
 			m_nameText[i] = 0;
 		}
 	}
@@ -323,7 +323,7 @@ void cNameEntry::FUN_00424c40()
 }
 
 // FUNCTION: LEGORACERS2 0x424c80
-void cNameEntry::FUN_00424c80(int p_on)
+void cNameEntry::HighlightActiveChars(int p_on)
 {
 	unsigned int colour = 0xffffffff;
 	if (p_on != 0) {
@@ -338,13 +338,13 @@ void cNameEntry::FUN_00424c80(int p_on)
 	if (m_row == 5) {
 		cOverlay* sprite = m_sprites[m_col];
 		if (m_col == 2) {
-			sprite->FUN_004b3050((p_on != 0) ? 0xff : 0x7f);
+			sprite->SetAlpha((p_on != 0) ? 0xff : 0x7f);
 			return;
 		}
-		sprite->FUN_004b3040(&colour);
+		sprite->SetColour(&colour);
 		return;
 	}
-	m_keys[m_row][m_col]->FUN_004b3df0(&colour);
+	m_keys[m_row][m_col]->SetColour(&colour);
 }
 
 // FUNCTION: LEGORACERS2 0x424d10
@@ -361,7 +361,7 @@ void cNameEntry::FUN_00424d10(int p_on)
 	}
 
 	if (m_len < 8) {
-		m_cursorText[m_len]->FUN_004b3df0(&colour);
+		m_cursorText[m_len]->SetColour(&colour);
 	}
 }
 
@@ -381,21 +381,21 @@ int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 		if (cursor->m_pressed & 2) {
 			rightClick = 1;
 		}
-		FUN_00425480(&m_hoverRow, &m_hoverCol, cursor);
+		GetMouseActiveChar(&m_hoverRow, &m_hoverCol, cursor);
 		if (m_hoverRow != -1 && m_hoverCol != -1) {
-			cursor->FUN_00424160(1);
+			cursor->SetCursorActive(1);
 		}
 		sPoint2 mouse;
-		cursor->FUN_00424130((sVec2*) &mouse);
+		cursor->GetCursorPosition((sVec2*) &mouse);
 		if (AbsF(m_mouse.m_x - mouse.m_x) > 0.0001f || AbsF(m_mouse.m_y - mouse.m_y) > 0.0001f || click != 0) {
 			if (m_hoverRow != -1 && m_hoverCol != -1) {
 				row = m_hoverRow;
 				col = m_hoverCol;
 				if (row != m_row || col != m_col) {
-					FUN_00424c80(0);
+					HighlightActiveChars(0);
 					m_row = row;
 					m_col = col;
-					FUN_00424c80(1);
+					HighlightActiveChars(1);
 					*p_out = 3;
 				}
 			}
@@ -535,10 +535,10 @@ int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 
 	if (*p_out != -1) {
 		if (m_len < 8 || (row == 5 && col != 0)) {
-			FUN_00424c80(0);
+			HighlightActiveChars(0);
 			m_row = row;
 			m_col = col;
-			FUN_00424c80(1);
+			HighlightActiveChars(1);
 		}
 		else {
 			*p_out = 2;
@@ -644,7 +644,7 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 		sCtlPair pair;
 		pair.m_kind = 0;
 		pair.m_value = key;
-		const wchar_t* text = FUN_004155b0(1, &pair);
+		const wchar_t* text = GetUnicodeStringFromMapping(1, &pair);
 		if (text == 0) {
 			return;
 		}
@@ -701,7 +701,7 @@ wchar_t* cNameEntry::FUN_00425460()
 }
 
 // FUNCTION: LEGORACERS2 0x425480
-void cNameEntry::FUN_00425480(int* p_row, int* p_col, cMouseControl* p_cursor)
+void cNameEntry::GetMouseActiveChar(int* p_row, int* p_col, cMouseControl* p_cursor)
 {
 	*p_row = -1;
 	*p_col = -1;
@@ -709,7 +709,7 @@ void cNameEntry::FUN_00425480(int* p_row, int* p_col, cMouseControl* p_cursor)
 		for (int row = 0; row < 5; row++) {
 			for (int col = 0; col < 10; col++) {
 				cTextString* text = m_keys[row][col];
-				if (text->m_text[0] != 0 && p_cursor->FUN_004241a0(text)) {
+				if (text->m_text[0] != 0 && p_cursor->IsCursorWithinStringBounds(text)) {
 					*p_row = row;
 					*p_col = col;
 					break;
@@ -738,7 +738,7 @@ void cNameEntry::FUN_00425480(int* p_row, int* p_col, cMouseControl* p_cursor)
 					continue;
 				}
 			}
-			if (p_cursor->FUN_00424220(sprite)) {
+			if (p_cursor->IsCursorWithinOverlayBounds(sprite)) {
 				*p_row = 5;
 				*p_col = i;
 				return;
@@ -754,22 +754,22 @@ void cNameEntry::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 	int i;
 	for (i = 0; i < 8; i++) {
 		if (m_nameText[i] != 0) {
-			m_nameText[i]->FUN_004b3ee0(p_min, p_max);
+			m_nameText[i]->SetClipWindow(p_min, p_max);
 		}
 		if (m_cursorText[i] != 0) {
-			m_cursorText[i]->FUN_004b3ee0(p_min, p_max);
+			m_cursorText[i]->SetClipWindow(p_min, p_max);
 		}
 	}
 	for (i = 0; i < 5; i++) {
 		for (int j = 0; j < 10; j++) {
 			if (m_keys[i][j] != 0) {
-				m_keys[i][j]->FUN_004b3ee0(p_min, p_max);
+				m_keys[i][j]->SetClipWindow(p_min, p_max);
 			}
 		}
 	}
 	for (i = 0; i < 3; i++) {
 		if (m_sprites[i] != 0) {
-			m_sprites[i]->FUN_004b3090(p_min, p_max);
+			m_sprites[i]->SetClipWindow(p_min, p_max);
 		}
 	}
 }
@@ -793,7 +793,7 @@ void cNameEntry::VTable0x00()
 			text = m_nameText[i - 8];
 		}
 		if (text->m_text[0] != 0) {
-			text->FUN_004b3f30((sVec2*) &lo, (sVec2*) &hi);
+			text->GetStringBounds((sVec2*) &lo, (sVec2*) &hi);
 			if (lo.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = lo.m_x;
 			}
@@ -812,7 +812,7 @@ void cNameEntry::VTable0x00()
 	for (int row = 0; row < 5; row++) {
 		for (int col = 0; col < 10; col++) {
 			if (m_keys[row][col]->m_text[0] != 0) {
-				m_keys[row][col]->FUN_004b3f30((sVec2*) &lo, (sVec2*) &hi);
+				m_keys[row][col]->GetStringBounds((sVec2*) &lo, (sVec2*) &hi);
 				if (lo.m_x < m_boundsMin.m_x) {
 					m_boundsMin.m_x = lo.m_x;
 				}
@@ -831,7 +831,7 @@ void cNameEntry::VTable0x00()
 
 	for (int k = 0; k < 3; k++) {
 		if (m_sprites[k] != 0) {
-			m_sprites[k]->FUN_004b2fd0((sVec2*) &lo, (sVec2*) &hi);
+			m_sprites[k]->GetOverlayBounds((sVec2*) &lo, (sVec2*) &hi);
 			if (lo.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = lo.m_x;
 			}

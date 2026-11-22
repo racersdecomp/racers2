@@ -23,7 +23,7 @@
 // The animation controller at body+0x1e4 (also AI object +0x1f8; skelmobile.h m_unk0x1e4).
 typedef cAnimMaster cUnk0x1e4Anim;
 
-// The state of the AI's controls (FUN_0044a4f0 returns it): aiinput.h sAIInput.
+// The state of the AI's controls (GetControlData returns it): aiinput.h sAIInput.
 
 // The position / rotation part of a body (at +0x58 of the body, the secondary vtable 0x531320).
 class cUnk0x58Part {
@@ -91,10 +91,10 @@ public:
 
 	void FUN_0043e480(int p_state);
 	void FUN_0043e500();
-	void FUN_0043e510(float p_time);
+	void ModeStanding(float p_time);
 	void FUN_0043e5b0();
-	void FUN_0043e5c0(float p_time);
-	void FUN_0043e770();
+	void ModeRunning(float p_time);
+	void SetupFootsteps();
 	void FUN_0043e980();
 	void* FUN_0043e9b0();
 	void* FUN_0043e9c0();
@@ -110,7 +110,7 @@ public:
 	void VTable0x74(int p_flag) {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x78() {}
-	void VTable0x7c(int p_flag) { FUN_0044a550(p_flag); } // 0x446630 (shared with cLegoMechRacer)
+	void VTable0x7c(int p_flag) { SetIgnoreControllerInputs(p_flag); } // 0x446630 (shared with cLegoMechRacer)
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
 	void VTable0x80(int p_a, float p_b, int* p_c) {}
 

@@ -29,7 +29,7 @@ static const float c_pickupPi = 3.1415927f;
 #include <math.h>
 #include <string.h>
 inline void cPickupItem::FUN_004814f0() { ((cLegoWeapon*) this)->FUN_004814f0(); }
-inline void cPickupWeaponUser::FUN_004896e0(int p_a) { ((cWeaponPickup*) this)->FUN_004896e0(p_a); }
+inline void cPickupWeaponUser::SetStatus(int p_a) { ((cWeaponPickup*) this)->SetStatus(p_a); }
 inline void cPickupWeaponUser::FUN_00489850() { ((cWeaponPickup*) this)->FUN_00489850(); }
 
 // Static initialisers: 0x48fd40 (2 pi, from maths.h), 0x48fd60 (g_noname2), 0x48fd80 / 0x48fdb0
@@ -128,7 +128,7 @@ void cWeaponsManager::FUN_004a2f10()
 		m_fxA.VTable0x00();
 		m_fxB.VTable0x00();
 		m_count = 0;
-		FUN_00490290();
+		CreateAllWeaponsForThisGame();
 	}
 
 	cObject::FUN_004a2f10();
@@ -171,14 +171,14 @@ void cWeaponsManager::VTable0x3c(const sName24* p_name, void* p_data)
 	sName24* name = (sName24*) p_name;
 	int* data = (int*) p_data;
 	if (name->FUN_inline_Equals(&LRMSG_PlayerWantsWeapon)) {
-		if (FUN_004900d0((cObject*) data[0]) == 1 && data[1]) {
+		if (GiveRacerAWeapon((cObject*) data[0]) == 1 && data[1]) {
 			((cPickupWeaponUser*) data[1])->FUN_00489850();
-			((cPickupWeaponUser*) data[1])->FUN_004896e0(3);
+			((cPickupWeaponUser*) data[1])->SetStatus(3);
 		}
 	} else if (name->FUN_inline_Equals(&g_playerDemandsWeapon)) {
-		FUN_00490100((cObject*) data[0], data[1]);
+		RacerDemandsAWeapon((cObject*) data[0], data[1]);
 	} else if (name->FUN_inline_Equals(&LRMSG_PlayerFiresWeapon)) {
-		cPickupItem* item = FUN_00490130((cObject*) p_data);
+		cPickupItem* item = DoesRacerHaveAWeapon((cObject*) p_data);
 		if (item) {
 			if (item->m_state == 2) {
 				item->FUN_004814f0();
@@ -199,19 +199,19 @@ void cWeaponsManager::FUN_004900a0(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4900d0
-int cWeaponsManager::FUN_004900d0(cObject* p_racer)
+int cWeaponsManager::GiveRacerAWeapon(cObject* p_racer)
 {
-	if (FUN_00490130(p_racer)) {
+	if (DoesRacerHaveAWeapon(p_racer)) {
 		return 0;
 	}
 
-	return FUN_004905a0(p_racer) == 1;
+	return WeaponBlackBoxAllocator(p_racer) == 1;
 }
 
 // FUNCTION: LEGORACERS2 0x490100
-int cWeaponsManager::FUN_00490100(cObject* p_racer, int p_type)
+int cWeaponsManager::RacerDemandsAWeapon(cObject* p_racer, int p_type)
 {
-	if (FUN_00490130(p_racer)) {
+	if (DoesRacerHaveAWeapon(p_racer)) {
 		return 0;
 	}
 
@@ -220,7 +220,7 @@ int cWeaponsManager::FUN_00490100(cObject* p_racer, int p_type)
 }
 
 // FUNCTION: LEGORACERS2 0x490130
-cPickupItem* cWeaponsManager::FUN_00490130(cObject* p_racer)
+cPickupItem* cWeaponsManager::DoesRacerHaveAWeapon(cObject* p_racer)
 {
 	int count = m_pairCount;
 	int i = 0;
@@ -301,7 +301,7 @@ extern sMobileDescInit g_unk0x576490;
 extern sWeaponDescInit g_unk0x5740a8;
 
 // FUNCTION: LEGORACERS2 0x490290
-void cWeaponsManager::FUN_00490290()
+void cWeaponsManager::CreateAllWeaponsForThisGame()
 {
 	int i;
 	cObject* object;
@@ -387,12 +387,12 @@ void cWeaponsManager::FUN_00490570()
 }
 
 // FUNCTION: LEGORACERS2 0x4905a0
-int cWeaponsManager::FUN_004905a0(cObject* p_racer)
+int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 {
 	float weights[7];
 	cPickupItem* found;
 	FUN_004906f0(weights, (sPickupRacer*) p_racer);
-	cRandom* random = FUN_004b99b0();
+	cRandom* random = GetRandomWrapper();
 	float roll;
 	if (random->m_unk0x48 == 0) {
 		roll = 0.0f;
@@ -499,7 +499,7 @@ void cWeaponsManager::FUN_004906f0(float* p_out, sPickupRacer* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x4907f0
-void cWeaponsManager::FUN_004907f0()
+void cWeaponsManager::DeActivateAllWeapons()
 {
 	for (int i = 0; i < m_count; i++) {
 		if (m_items[i]->m_state != 0) {
@@ -559,8 +559,8 @@ void cWeaponPickupBandRenderer::VTable0x00()
 	material.m_unk0x48 = 1;
 	m_unk0x8c *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	m_unk0x08 = g_renderer->FUN_004c0770(&material, 0);
-	m_unk0x58 = g_renderer->FUN_004c06d0(m_unk0x08);
-	m_unk0x0c = g_renderer->FUN_004c0b70("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
+	m_unk0x58 = g_renderer->GetMaterial(m_unk0x08);
+	m_unk0x0c = g_renderer->LoadTexture("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
 	m_unk0x54 = new cRenderGroup;
 	int n = m_unk0x04;
 	m_unk0x54->FUN_inline_SetMaterial(m_unk0x08);
@@ -608,7 +608,7 @@ void cWeaponPickupBandRenderer::VTable0x00()
 	if (indices->VTable0x04(0, 0, 1) == 1) {
 		
 		int bytes = n * 2;
-		short* temp = (short*) cMemorySystem::GetInstance()->FUN_004a40d0(bytes, "Temp indices");
+		short* temp = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(bytes, "Temp indices");
 		short* p = temp;
 		for (int j = 0; j < n; j++) {
 			*p = (short) j;
@@ -616,16 +616,16 @@ void cWeaponPickupBandRenderer::VTable0x00()
 		}
 
 		FUN_inline_PickupWriteIndices(indices, temp, n * 2);
-		cMemorySystem::GetInstance()->Free(temp);
+		cMemorySystem::GetMemorySys()->Free(temp);
 		indices->VTable0x08(1, 1);
 	}
 
 	FUN_inline_Renderer()->VTable0x48(m_unk0x54);
 	material.m_unk0x48 = 2;
 	m_unk0x70 = FUN_inline_Renderer()->FUN_004c0770(&material, 0);
-	m_unk0xc0 = FUN_inline_Renderer()->FUN_004c06d0(m_unk0x70);
-	m_unk0x74 = FUN_inline_Renderer()->FUN_004c0b70("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
-	FUN_004be8d0(&m_unk0xbc, (short) m_unk0x70, (short) m_unk0x74, (((FUN_inline_Renderer()->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
+	m_unk0xc0 = FUN_inline_Renderer()->GetMaterial(m_unk0x70);
+	m_unk0x74 = FUN_inline_Renderer()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
+	MakeSphere(&m_unk0xbc, (short) m_unk0x70, (short) m_unk0x74, (((FUN_inline_Renderer()->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
 	VTable0x04();
 }
 
@@ -637,10 +637,10 @@ void cWeaponPickupBandRenderer::VTable0x10()
 		m_unk0xbc = 0;
 	}
 
-	g_renderer->FUN_004c0ee0(m_unk0x74, 1);
-	g_renderer->FUN_004c1050(m_unk0x70);
-	g_renderer->FUN_004c0ee0(m_unk0x0c, 1);
-	g_renderer->FUN_004c1050(m_unk0x08);
+	g_renderer->UnloadTexture(m_unk0x74, 1);
+	g_renderer->UnloadMaterial(m_unk0x70);
+	g_renderer->UnloadTexture(m_unk0x0c, 1);
+	g_renderer->UnloadMaterial(m_unk0x08);
 	if (m_unk0x54) {
 		delete m_unk0x54;
 		m_unk0x54 = 0;
@@ -660,7 +660,7 @@ int cWeaponPickupBandRenderer::VTable0x04()
 	euler->m_x = m_unk0x24.m_x + euler->m_x;
 	euler->m_y = m_unk0x24.m_y + euler->m_y;
 	euler->m_z = m_unk0x24.m_z + euler->m_z;
-	m_unk0x30.FUN_004a4f60(*euler);
+	m_unk0x30.RotAnglesToMatrix(*euler);
 	unsigned char* c = g_renderer->FUN_004be460(buffer, m_unk0x10 >> 16, 0x3ff, 0x3ff);
 	m_unk0x5c.m_r = c[2] * (1.0f / 255.0f);
 	m_unk0x5c.m_g = c[1] * (1.0f / 255.0f);
@@ -680,7 +680,7 @@ int cWeaponPickupBandRenderer::VTable0x04()
 	euler->m_x = m_unk0x8c.m_x + euler->m_x;
 	euler->m_y = m_unk0x8c.m_y + euler->m_y;
 	euler->m_z = m_unk0x8c.m_z + euler->m_z;
-	m_unk0x98.FUN_004a4f60(*euler);
+	m_unk0x98.RotAnglesToMatrix(*euler);
 	c = g_renderer->FUN_004be460(buffer, m_unk0x78 >> 16, 0x3ff, 0x3ff);
 	m_unk0xc4.m_r = c[2] * (1.0f / 255.0f);
 	m_unk0xc4.m_g = c[1] * (1.0f / 255.0f);
@@ -733,8 +733,8 @@ void cBonusPickupRenderer::VTable0x10()
 		m_unk0x74 = 0;
 	}
 
-	g_renderer->FUN_004c0ee0(m_unk0x08, 1);
-	g_renderer->FUN_004c1050(m_unk0x04);
+	g_renderer->UnloadTexture(m_unk0x08, 1);
+	g_renderer->UnloadMaterial(m_unk0x04);
 }
 
 // FUNCTION: LEGORACERS2 0x4917c0
@@ -785,9 +785,9 @@ void cBonusPickupRenderer::VTable0x00()
 	material.m_unk0x44 = 0.5f;
 	material.m_unk0x48 = 2;
 	m_unk0x04 = g_renderer->FUN_004c0770(&material, 0);
-	m_unk0x78 = g_renderer->FUN_004c06d0(m_unk0x04);
-	m_unk0x08 = g_renderer->FUN_004c0b70("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
-	FUN_004be8d0(&m_unk0x74, (short) m_unk0x04, (short) m_unk0x08, (((g_renderer->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.5f);
+	m_unk0x78 = g_renderer->GetMaterial(m_unk0x04);
+	m_unk0x08 = g_renderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
+	MakeSphere(&m_unk0x74, (short) m_unk0x04, (short) m_unk0x08, (((g_renderer->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.5f);
 	cVertexBufferView* vertices = m_unk0x74->m_unk0x0c;
 	if (vertices->VTable0x04(0, 0, 0, 0) == 1) {
 		vertices->VTable0x4c(0);
@@ -861,14 +861,14 @@ int cBonusPickupRenderer::VTable0x04()
 	float sy = m_rotSpeed.m_y;
 	rot->m_y = sy + rot->m_y;
 	rot->m_z = m_rotSpeed.m_z + rot->m_z;
-	m_matrixA.FUN_004a4f60(*rot);
+	m_matrixA.RotAnglesToMatrix(*rot);
 	sVec3 flipped;
 	float x = rot->m_x;
 	flipped.m_x = x;
 	flipped.m_y = -m_rot.m_y;
 	float z = m_rot.m_z;
 	flipped.m_z = z;
-	m_matrixB.FUN_004a4f60(flipped);
+	m_matrixB.RotAnglesToMatrix(flipped);
 	unsigned char* c = g_renderer->FUN_004be460(buffer, m_angle >> 16, 0x3ff, 0x3ff);
 	m_colourA[0] = c[2] * (1.0f / 255.0f);
 	m_colourA[1] = c[1] * (1.0f / 255.0f);

@@ -15,15 +15,15 @@ class cFileCat {
 public:
 	cFileCat();
 
-	static cFileCat* FUN_004a2500(); // GetInstance
+	static cFileCat* GetFileCat(); // GetMemorySys
 
-	void FUN_004a25c0(int p_force);
-	void FUN_004a2810(const char* p_name, cFile* p_file);
+	void Initialise(int p_force);
+	void RegisterFileForReading(const char* p_name, cFile* p_file);
 	int FUN_004a2a30(const char* p_name, int* p_found, cFile* p_file);
 	int FUN_004a2ba0(cFile* p_file, void* p_buf, int p_size, int p_flag);
 	void FUN_004a2c20(cFile* p_file);
 	int FUN_004a2c40(cFile* p_file);
-	int FUN_004a2c60(const char* p_name);
+	int FileExists(const char* p_name);
 	int FUN_004a2d20(cFile* p_file, int p_delta);
 	void FUN_004a2d80(unsigned int p_mask, int p_set);
 

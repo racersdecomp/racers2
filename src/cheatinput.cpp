@@ -92,7 +92,7 @@ const sComboStep* g_cheatSequences[16] = {
 	g_cheatSequence15
 };
 
-// The command line switch tested by cLegoCheatDetector::FUN_004178a0. It must directly follow the sequence
+// The command line switch tested by cLegoCheatDetector::ActivateCheat. It must directly follow the sequence
 // table: FUN_004175d0 uses its address as the table's end (defined here, after the table, so that our
 // .data has the same adjacency; standalone build, notes/workers/sb1.md).
 // GLOBAL: LEGORACERS2 0x53ecc8
@@ -128,7 +128,7 @@ void cLegoCheatDetector::FUN_00417630()
 }
 
 // FUNCTION: LEGORACERS2 0x417640
-void cLegoCheatDetector::FUN_00417640(cSecondaryControls* p_input)
+void cLegoCheatDetector::Update(cSecondaryControls* p_input)
 {
 	sInputDeviceRecord rec;
 	rec.m_stickPressed = 0;
@@ -137,8 +137,8 @@ void cLegoCheatDetector::FUN_00417640(cSecondaryControls* p_input)
 	rec.m_buttons = 0;
 	if (p_input) {
 		for (int i = 0; i <= 2; i++) {
-			if (p_input->FUN_0042b200(i)) {
-				rec.FUN_004b9370(p_input->FUN_0042b2b0(i));
+			if (p_input->IsControllerActive(i)) {
+				rec.MergeControlData(p_input->GetEdgeControlData(i));
 			}
 		}
 		if (rec.m_stickPressed != 0) {
@@ -219,7 +219,7 @@ void cLegoCheatDetector::FUN_00417790()
 						if (count <= 0) {
 							step--;
 							if (step < last[-1]) {
-								FUN_004178a0(i);
+								ActivateCheat(i);
 								return;
 							}
 							count = step->m_count;
@@ -248,9 +248,9 @@ void cLegoCheatDetector::FUN_00417790()
 }
 
 // FUNCTION: LEGORACERS2 0x4178a0
-void cLegoCheatDetector::FUN_004178a0(int p_cheat)
+void cLegoCheatDetector::ActivateCheat(int p_cheat)
 {
-	if (gpRaceData->m_unk0x04 != 0 && g_unk0x554484->FUN_00411eb0(p_cheat) != 0) {
+	if (gpRaceData->m_unk0x04 != 0 && g_unk0x554484->ActivateCheat(p_cheat) != 0) {
 		goto notify;
 	}
 	switch (p_cheat) {
@@ -263,7 +263,7 @@ void cLegoCheatDetector::FUN_004178a0(int p_cheat)
 		m_active |= 1 << p_cheat;
 		break;
 	case 2:
-		gpGameData->m_unlocks.FUN_0040b040();
+		gpGameData->m_unlocks.UnlockAllBonuses();
 		m_active |= 4;
 		break;
 	case 5:
@@ -272,10 +272,10 @@ void cLegoCheatDetector::FUN_004178a0(int p_cheat)
 	case 8: {
 		cTrackLockData* manager = &gpGameData->m_unlocks;
 		int device = p_cheat - 4;
-		if (manager->FUN_0042b200(device)) {
+		if (manager->IsControllerActive(device)) {
 			return;
 		}
-		manager->FUN_0040b0a0(device);
+		manager->UnlockWorld(device);
 		manager->FUN_0040b2c0(1, 0);
 		m_active |= 1 << p_cheat;
 		break;

@@ -95,26 +95,26 @@ public:
 
 	static int FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_out, int p_skip);
 	void FUN_004047b0(sBrickInfo* p_info);
-	sFileName* FUN_00404830(int p_id, int* p_category);
+	sFileName* GetName(int p_id, int* p_category);
 	int FUN_00404870(const char* p_name);
-	int FUN_004048e0(int p_id);
-	float FUN_00404920(int p_id);
-	int FUN_00404960(int p_id);
-	float FUN_004049a0(int p_id);
-	int FUN_004049e0(int p_id);
+	int IsBlockActive(int p_id);
+	float GetBrickScale(int p_id);
+	int GetBrickOriIndex(int p_id);
+	float GetBrickOffset(int p_id);
+	int GetWorldMask(int p_id);
 
 	int FUN_00404e70(const char* p_name, unsigned int* p_mask, int p_slot); // marks the bricks listed in a file
 	void FUN_00404ff0(sUniqueBrick* p_brick, int p_rot);  // turn the copy of the model, rotate its box
-	void FUN_00405330(sUniqueBrick* p_brick, int p_rot);  // snap the box to the grid, work out the offset
+	void GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot);  // snap the box to the grid, work out the offset
 	void FUN_00405820(sUniqueBrick* p_brick);             // bounding box of rotation 0
-	int FUN_00405a00(cRenderGroup* p_mesh);                 // vertex count of a pin / hole mesh, else 0
-	int FUN_00405ab0(cRenderGroup* p_mesh, float* p_out);   // a mesh's stud position
-	int FUN_00405ed0(cRenderGroup* p_mesh);                 // vertex count of the SEAT_POS mesh, else 0
+	int UniquePinTypeTextureExists(cRenderGroup* p_mesh);                 // vertex count of a pin / hole mesh, else 0
+	int GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float* p_out);   // a mesh's stud position
+	int UniqueSeatPosTextureExists(cRenderGroup* p_mesh);                 // vertex count of the SEAT_POS mesh, else 0
 	void FUN_00404f90(int p_world, sFileName* p_generic, sFileName* p_list, sFileName* p_extra); // next unit: loads the lists of a world
-	void FUN_00404a40(int p_a); // next unit
-	void FUN_00404e00();        // next unit
-	cModel* FUN_00404fd0(int p_brick, int p_rot); // next unit: the model of a brick in a rotation (carbuilder.cpp)
-	int FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag); // next unit (carbuilder.cpp)
+	void InitialiseUniqueModelBlocks(int p_a); // next unit
+	void ShutDownUniqueModelBlocks();        // next unit
+	cModel* GetUniqueModel(int p_brick, int p_rot); // next unit: the model of a brick in a rotation (carbuilder.cpp)
+	int FindSeatPosition(int p_brick, int p_rot, sVec3* p_out, int p_flag); // next unit (carbuilder.cpp)
 
 	float m_unk0x58;                     // 0x58 0.4
 	float m_unk0x5c;                     // 0x5c 0.16

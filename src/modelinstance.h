@@ -114,7 +114,7 @@ struct sUnk0x48Tail {
 
 // Placed model: a cModel (shared through the model cache unless m_flags bit 0 is set) with its own
 // position, rotation, bounding box and fade distances. cObject::m_unk0x48 points at one; it is
-// created by cObject::FUN_004aa410. The class name is kept as cRenderObject because objectlist.h uses it.
+// created by cObject::CreateRenderObject. The class name is kept as cRenderObject because objectlist.h uses it.
 // SIZE 0xe4
 // VTABLE: LEGORACERS2 0x530f98
 class cRenderObject : public cUnk0x48Place, public cUnk0x48Draw, public sUnk0x48Tail {
@@ -140,16 +140,16 @@ public:
 	virtual ~cRenderObject();          // vtable+0x00 (0x4a9870)
 	virtual void FUN_004a9bd0();  // vtable+0x04, draw
 
-	void FUN_004a9880();          // load the model
-	void FUN_004a9b40();          // release the model
-	void FUN_004a9cb0();
-	sVec3* FUN_004a9d20();        // centre
-	void FUN_004a9d90(int p_pos); // set position, p_pos is a const sVec3*
-	void FUN_004a9ff0(int p_rot); // set rotation, p_rot is a const sQuat*
-	void FUN_004aa260(int p_a, int p_b, int p_c);
-	void FUN_004aa2a0(const sUnk0x08* p_state);
+	void Initialise();          // load the model
+	void ShutDown();          // release the model
+	void RenderShadow();
+	sVec3* GetCentreOffset();        // centre
+	void SetPosition(int p_pos); // set position, p_pos is a const sVec3*
+	void SetOrientation(int p_rot); // set rotation, p_rot is a const sQuat*
+	void SetShadowable(int p_a, int p_b, int p_c);
+	void SetForcedTexture(const sUnk0x08* p_state);
 	void FUN_0043ff70(); // 0x43ff70: set or clear flag 0x10 from m_unk0xa8 / m_unk0xac
-	void FUN_004aa360(int p_a);
+	void SetFading(int p_a);
 
 	static void FUN_004aa300(int p_level);
 	static void FUN_004aa3c0(float p_a, float p_b);

@@ -11,9 +11,9 @@ void FUN_004af360(); // sound manager shutdown (soundmanager.cpp)
 
 // Sets the display up, starts the controller input manager and the controller polling clock.
 // FUNCTION: LEGORACERS2 0x4f6310
-int FUN_004f6310()
+int InitialiseEngine()
 {
-	if (!((cRenderer*) gpRenderer)->FUN_004be0a0()) {
+	if (!((cRenderer*) gpRenderer)->InitialiseGeneric()) {
 		return 0;
 	}
 
@@ -21,7 +21,7 @@ int FUN_004f6310()
 		return 0;
 	}
 
-	gpControlInterface->FUN_004b7c50(g_unk0x579140, FUN_0049a760()->VTable0x74());
+	gpControlInterface->FUN_004b7c50(g_unk0x579140, GetApp()->VTable0x74());
 	return 1;
 }
 
@@ -29,7 +29,7 @@ int FUN_004f6310()
 // FUNCTION: LEGORACERS2 0x4f6360
 void FUN_004f6360()
 {
-	cMemorySystem::GetInstance()->FUN_004a4040();
+	cMemorySystem::GetMemorySys()->FUN_004a4040();
 	FUN_004a3ca0();
 	FUN_004af360();
 	gpControlInterface->FUN_004b7d40();

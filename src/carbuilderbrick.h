@@ -5,7 +5,7 @@
 #include "model.h"
 #include "modelinstance.h"
 
-// A brick (or wheel, see FUN_00403fd0) shown in the car builder. It can be hidden, highlighted and
+// A brick (or wheel, see CreateALegoBrick) shown in the car builder. It can be hidden, highlighted and
 // animated up and down between two heights (FUN_00403e00 / FUN_00403ea0). The methods at
 // 0x4037b0 - 0x403850 are in the previous unit. The name is a guess.
 // SIZE 0x104
@@ -29,12 +29,12 @@ public:
 	void FUN_00403850(const sVec3* p_pos);                        // previous unit: move to
 
 	void FUN_00403d10();
-	void FUN_00403d50();
+	void Deactivate();
 	void FUN_00403da0();
-	void FUN_00403db0();
+	void DeselectBrick();
 	void FUN_00403e00(const sVec3* p_target, const sVec3* p_from, int p_unk);
 	void FUN_00403ea0(const sVec3* p_target, const sVec3* p_from, int p_unk);
-	void FUN_00403f90();
+	void EndFadingWireframeEffect();
 
 	// The position (cUnk0x54 slot 5, 0x403940) without a null check on the brick (carbuilder.cpp).
 	sVec3* FUN_inline_Pos()

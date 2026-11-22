@@ -21,16 +21,16 @@
 // 0x2a8) but not yet expressed (see carai.h / bonusai.h). Slot 27 (0x455d10) was folded by the linker into a
 // copy in another unit.
 //
-// cAISupervisor::FUN_004b60d0 creates one of these by class name and then fills in m_supervisor,
-// m_car and m_unk0x64. aitrack.h's sAIAgent is cAIObject; FUN_004b6fa0, FUN_004b7250 and
-// FUN_004b73d0 are members of it that were compiled into the AI supervisor unit (aitrack.cpp).
+// cAISupervisor::RegisterObject creates one of these by class name and then fills in m_supervisor,
+// m_car and m_unk0x64. aitrack.h's sAIAgent is cAIObject; PerceiveEnvironment, ApproxCollisionPredict and
+// FindQuadrant are members of it that were compiled into the AI supervisor unit (aitrack.cpp).
 
 class cAISupervisor;
 class cAISection;
 class cUnk0x5544a4;
 struct sUnk0x554474;
 
-// One object near an AI car, see cAIController::FUN_004b6fa0.
+// One object near an AI car, see cAIController::PerceiveEnvironment.
 struct sAINear {
 	float m_dist;       // 0x00 distance to the car
 	float m_dot;        // 0x04 cosine of the angle to the car's forward vector
@@ -93,17 +93,17 @@ public:
 	void FUN_0045a4e0();                   // state 7 handling (defined in the cMechAIObject unit, mechai.cpp)
 
 	// Compiled into the AI supervisor unit (aitrack.cpp).
-	void FUN_004b6fa0();                                 // collect the objects near the car
-	float FUN_004b7250(sVec3* p_target, float p_radius); // lateral distance / width
-	int FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis); // region 0 - 4 of p_dir about p_pos +- 45 degrees
+	void PerceiveEnvironment();                                 // collect the objects near the car
+	float ApproxCollisionPredict(sVec3* p_target, float p_radius); // lateral distance / width
+	int FindQuadrant(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis); // region 0 - 4 of p_dir about p_pos +- 45 degrees
 
 	cGeneralMobile* m_car;       // 0x58 the controlled car
 	sAIInput m_input;            // 0x5c the output: steering and buttons
 	cAISupervisor* m_supervisor; // 0x60
-	int m_unk0x64;               // 0x64 (the last argument of FUN_004b60d0)
+	int m_unk0x64;               // 0x64 (the last argument of RegisterObject)
 	cAISection* m_section;       // 0x68 the section the car is in (0 = none)
 	int m_quad;                  // 0x6c the quad of that section
-	float m_radiusSq;            // 0x70 squared search radius of FUN_004b6fa0 (1400.0)
+	float m_radiusSq;            // 0x70 squared search radius of PerceiveEnvironment (1400.0)
 	sAINear m_near[32];          // 0x74 sorted by m_dot, largest first
 	int m_nearCount;             // 0x1f4
 	int m_tick;                  // 0x1f8 frame counter 0 - 24; the work is spread over it

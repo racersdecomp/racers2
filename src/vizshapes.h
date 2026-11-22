@@ -58,7 +58,7 @@ class vzPhysics {
 public:
 	vzPhysics(const sVec3& p_translation, const sMatrix33& p_rotation, const sVec3& p_scale); // 0x502b30
 	void FUN_00502b80(sVec3* p_vector, sMatrix33* p_matrix);
-	void FUN_00502bf0(sVec3* p_vector);
+	void InverseTransform(sVec3* p_vector);
 	void FUN_00502c40(sVec3* p_vector);
 
 	sVec3 m_translation;  // 0x00

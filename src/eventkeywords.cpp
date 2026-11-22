@@ -235,7 +235,7 @@ sKeyword g_unk0x547fb0[] = {
 };
 
 // FUNCTION: LEGORACERS2 0x47cb60
-int cEventList::FUN_0047cb60(int p_table)
+int cEventList::ValueForKey(int p_table)
 {
 	sKeyword* entry;
 

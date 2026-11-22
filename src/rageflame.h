@@ -179,12 +179,12 @@ public:
 	void VTable0x0c(int p_a); // draw
 	void VTable0x10();        // shut down
 
-	void FUN_00476040();
-	int FUN_00476d40(sVec3 p_dir);                           // direction is too steep
-	void FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag);  // add a point to the owner's trail
-	void FUN_004767c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag, sRageFlameTrail* p_prev); // start a trail
-	void FUN_00476a90(sVec3* p_pos, sVec3* p_dir, int p_flag, sRageFlameTrail* p_trail); // extend a trail
-	void FUN_00476dd0(sVec3* p_dir, sRageFlameTrail* p_trail); // the sideways vector of the last point
+	void Reset();
+	int IsFlameVertical(sVec3 p_dir);                           // direction is too steep
+	void DropTrail(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag);  // add a point to the owner's trail
+	void StartANewTrail(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag, sRageFlameTrail* p_prev); // start a trail
+	void ExtendTrail(sVec3* p_pos, sVec3* p_dir, int p_flag, sRageFlameTrail* p_trail); // extend a trail
+	void UpdateFlamePoint(sVec3* p_dir, sRageFlameTrail* p_trail); // the sideways vector of the last point
 
 	int m_count;                 // 0x0004
 	sRageFlameTrail m_trails[32]; // 0x0008

@@ -13,10 +13,10 @@ public:
 	cSecondaryBackGroundManager();
 	void FUN_004267e0();                   // reset
 	void FUN_00426800();                   // release the texture table
-	void FUN_00426820(float p_dt);         // update
-	void FUN_00426a30();                   // create the sprites
-	void FUN_00426b60();                   // free the sprites
-	void FUN_00426bb0(int p_mode);         // 0 off, 1 manual, 2 follow the state
+	void Update(float p_dt);         // update
+	void Begin();                   // create the sprites
+	void End();                   // free the sprites
+	void SetMode(int p_mode);         // 0 off, 1 manual, 2 follow the state
 	void FUN_00426bd0();                   // hide the sprites
 	int FUN_00426c00();                    // picture for the current state, -1 none
 

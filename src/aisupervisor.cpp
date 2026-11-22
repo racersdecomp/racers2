@@ -12,7 +12,7 @@ static float g_aisupInvQuarter = 1.0f / g_aisupQuarter;
 
 #include "aisupervisor.h"
 #include "inputstate.h"
-inline void sAIAnalog::FUN_004b92b0(const sAIInput* p_state) { ((sInputDeviceRecord*) this)->FUN_004b92b0((const sRawInput*) p_state); }
+inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sInputDeviceRecord*) this)->CalculateEdgeValues((const sRawInput*) p_state); }
 #include "bergai.h"
 
 #include <math.h>
@@ -70,7 +70,7 @@ float g_unk0x56ec48;
 cLegoRacer* g_unk0x56ec4c;
 
 // FUNCTION: LEGORACERS2 0x448750
-void sUnk0x448750::FUN_00448750(int p_index, float p_value)
+void sUnk0x448750::SetAxis(int p_index, float p_value)
 {
 	if (p_value < -1.0f) {
 		p_value = -1.0f;
@@ -93,12 +93,12 @@ void cLegoRacer::FUN_004a2fe0()
 	if (m_unk0x8c) {
 		m_unk0x8c->FUN_004a2fe0();
 	}
-	FUN_0044ae80();
+	ShutdownShield();
 	cObject::FUN_004a2fe0();
 	FUN_0044ab90();
-	cController* record = gpControlInterface->FUN_004b7f60(this, 0, 0, 1);
+	cController* record = gpControlInterface->GetController(this, 0, 0, 1);
 	if (record) {
-		cAIDevice* device = (cAIDevice*) record->FUN_004b7dd0();
+		cAIDevice* device = (cAIDevice*) record->GetRealDevice();
 		if (device) {
 			device->VTable0x44();
 			device->VTable0x18(0);
@@ -111,10 +111,10 @@ void cLegoRacer::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x449640
-void cLegoRacer::FUN_00449640(int p_mode)
+void cLegoRacer::SetRacerControl(int p_mode)
 {
 	if (m_unk0x68 != 2 && p_mode == 2) {
-		cAIDriver* driver = (cAIDriver*) m_unk0x88->FUN_004b61f0(m_unk0x1e8);
+		cAIDriver* driver = (cAIDriver*) m_unk0x88->GetAIObject(m_unk0x1e8);
 		driver->VTable0x58();
 	}
 	m_unk0x68 = p_mode;
@@ -124,7 +124,7 @@ void cLegoRacer::FUN_00449640(int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x4496a0
-void cLegoRacer::FUN_004496a0(int p_flag)
+void cLegoRacer::FreezePlayer(int p_flag)
 {
 	if (p_flag) {
 		VTable0x78();
@@ -134,7 +134,7 @@ void cLegoRacer::FUN_004496a0(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4496d0
-void cLegoRacer::FUN_004496d0(cGeneralMobile* p_a, cGeneralMobile* p_b)
+void cLegoRacer::ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b)
 {
 	if (g_unk0x554450 != 3) {
 		m_unk0x88->FUN_004b61b0(p_a, p_b);
@@ -148,7 +148,7 @@ void cLegoRacer::FUN_004496d0(cGeneralMobile* p_a, cGeneralMobile* p_b)
 // FUNCTION: LEGORACERS2 0x449730
 void cLegoRacer::FUN_00449730()
 {
-	cAIDriver* driver = (cAIDriver*) m_unk0x88->FUN_004b61f0(m_unk0x1e8);
+	cAIDriver* driver = (cAIDriver*) m_unk0x88->GetAIObject(m_unk0x1e8);
 	driver->VTable0x5c();
 }
 
@@ -213,7 +213,7 @@ void cLegoRacer::VTable0x3c(const sName24* p_name, void* p_data)
 			FUN_inline_AIOverlay()->VTable0x6c();
 			return;
 		}
-		cAIEntity* entity = FUN_inline_AIEvents()->FUN_00490130(this);
+		cAIEntity* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(this);
 		if (entity == 0) {
 			return;
 		}
@@ -228,7 +228,7 @@ void cLegoRacer::VTable0x3c(const sName24* p_name, void* p_data)
 	}
 	if (name->FUN_inline_Equals(&g_hitABonusVortex)) {
 		if (m_unk0x68 == 1) {
-			g_unk0x554484->FUN_004113e0((cSaveTracked*) p_data);
+			g_unk0x554484->BonusVortexActivated((cSaveTracked*) p_data);
 		}
 	}
 	if (name->FUN_inline_Equals(&g_hitByCorkScrew)) {
@@ -266,7 +266,7 @@ void cLegoRacer::FUN_0044a4e0()
 }
 
 // FUNCTION: LEGORACERS2 0x44a4f0
-sAIInput* cLegoRacer::FUN_0044a4f0(int p_flag)
+sAIInput* cLegoRacer::GetControlData(int p_flag)
 {
 	if (p_flag || m_unk0x68 == 1 || m_unk0x68 == 3) {
 		return (sAIInput*) &m_unk0xb0;
@@ -275,7 +275,7 @@ sAIInput* cLegoRacer::FUN_0044a4f0(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x44a520
-sAIAnalog* cLegoRacer::FUN_0044a520(int p_flag)
+sAIAnalog* cLegoRacer::GetEdgeControlData(int p_flag)
 {
 	if (p_flag || m_unk0x68 == 1 || m_unk0x68 == 3) {
 		return (sAIAnalog*) &m_unk0xb4;
@@ -284,7 +284,7 @@ sAIAnalog* cLegoRacer::FUN_0044a520(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x44a550
-void cLegoRacer::FUN_0044a550(int p_flag)
+void cLegoRacer::SetIgnoreControllerInputs(int p_flag)
 {
 	if (p_flag != 0) {
 		m_unk0xd8 = m_unk0xd8 | 1;
@@ -323,7 +323,7 @@ void cRacerGhostCar::FUN_0044a5c0(sAIReplayTarget* p_object)
 // FUNCTION: LEGORACERS2 0x44a870
 int cLegoRacer::FUN_0044a870()
 {
-	cAIEntity* entity = FUN_inline_AIEvents()->FUN_00490130(this);
+	cAIEntity* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(this);
 	if (entity != 0 && entity->m_unk0x180 == 7) {
 		return 0;
 	}
@@ -388,16 +388,16 @@ void cLegoRacer::FUN_0044ad30()
 }
 
 // FUNCTION: LEGORACERS2 0x44ae80
-void cLegoRacer::FUN_0044ae80()
+void cLegoRacer::ShutdownShield()
 {
-	if (FUN_0044b060() == 1) {
-		g_renderer->FUN_004c0ee0(m_unk0x1b4, 1);
-		g_renderer->FUN_004c1050(m_unk0x1b8);
+	if (CanHaveShield() == 1) {
+		g_renderer->UnloadTexture(m_unk0x1b4, 1);
+		g_renderer->UnloadMaterial(m_unk0x1b8);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x44b060
-int cLegoRacer::FUN_0044b060()
+int cLegoRacer::CanHaveShield()
 {
 	if (FUN_inline_AIGame()->m_unk0x04 != 0) {
 		if (m_unk0x64 == 2) {
@@ -458,7 +458,7 @@ void cLegoRacer::FUN_0044abd0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x44aec0
-void cLegoRacer::FUN_0044aec0()
+void cLegoRacer::UpdateShield()
 {
 	if (m_unk0x1b4 != -1 && m_unk0x1a8 > 0.0f) {
 		if (m_unk0x1ac - 0.2f < m_unk0x1a8) {
@@ -473,7 +473,7 @@ void cLegoRacer::FUN_0044aec0()
 				m_unk0x1b0 = (limit - m_unk0x1a8) / limit;
 			}
 		}
-		g_unk0x5543f8.FUN_0045e9b0(m_unk0x48, m_unk0x1b0);
+		g_unk0x5543f8.SetShieldAnimator(m_unk0x48, m_unk0x1b0);
 		m_unk0x1a8 = m_unk0x1a8 - g_unk0x5790d0;
 		if (m_unk0x1a8 < 0.0f) {
 			m_unk0x1a8 = 0.0f;
@@ -484,7 +484,7 @@ void cLegoRacer::FUN_0044aec0()
 }
 
 // FUNCTION: LEGORACERS2 0x44afb0
-void cLegoRacer::FUN_0044afb0(float p_unused)
+void cLegoRacer::TriggerShield(float p_unused)
 {
 	if (m_unk0x1b4 != -1 && FUN_inline_AIGame()->m_unk0x04 != 0) {
 		if (m_unk0x64 != 2) {
@@ -501,7 +501,7 @@ void cLegoRacer::FUN_0044afb0(float p_unused)
 			record.m_unk0x07 = 0;
 			FUN_0044ace0(&record);
 			FUN_0044ad00(m_unk0x1b8);
-			FUN_0044aec0();
+			UpdateShield();
 			m_unk0x1a8 = 2.5f;
 			m_unk0x1ac = 2.5f;
 		}
@@ -511,7 +511,7 @@ void cLegoRacer::FUN_0044afb0(float p_unused)
 // FUNCTION: LEGORACERS2 0x44b0a0
 int __fastcall FUN_0044b0a0(cLegoRacer* p_object)
 {
-	cAIEntity* entity = FUN_inline_AIEvents()->FUN_00490130(p_object);
+	cAIEntity* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(p_object);
 	if (entity == 0) {
 		return 0;
 	}
@@ -522,7 +522,7 @@ int __fastcall FUN_0044b0a0(cLegoRacer* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x44a5f0
-void cRacerGhostCar::FUN_0044a5f0(sAIReplayTarget* p_object)
+void cRacerGhostCar::OverlayGhostDataForFrame(sAIReplayTarget* p_object)
 {
 	unsigned int count = m_unk0x0c;
 	if (count == m_unk0x04) {
@@ -543,8 +543,8 @@ void cRacerGhostCar::FUN_0044a5f0(sAIReplayTarget* p_object)
 			sQuat previous;
 			previous.FUN_004a5440(m_unk0x14[m_unk0x0c - 1].m_rot);
 			float t = (float) (int) (m_unk0x08 % step) / (float) (int) step;
-			m_unk0x46514.FUN_004a4ce0(m_unk0x14[m_unk0x0c].m_pos, m_unk0x14[m_unk0x0c - 1].m_pos, t);
-			m_unk0x46520.FUN_004a5780(current, previous, t);
+			m_unk0x46514.LinearInterpolation(m_unk0x14[m_unk0x0c].m_pos, m_unk0x14[m_unk0x0c - 1].m_pos, t);
+			m_unk0x46520.LinearInterpolatation(current, previous, t);
 			p_object->m_unk0x70 = 0.75f;
 		}
 		m_unk0x08 = m_unk0x08 + 1;
@@ -610,7 +610,7 @@ cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
 	  m_unk0x190(0.0f), m_unk0x194(0.0f), m_unk0x198(0.0f), m_unk0x1b4(-1), m_unk0x1bc(1), m_unk0x1c0(0), m_unk0x1c4(-1),
 	  m_unk0x1ec(0), m_unk0x1f0(0)
 {
-	m_unk0x13c.FUN_004a5310();
+	m_unk0x13c.Normalise();
 	m_unk0x60 = (m_unk0x58 + 8) * 0x80;
 	m_unk0x90 = "cINVALIDAIObject";
 	for (int i = 0; i < 6; i++) {
@@ -750,21 +750,21 @@ void cLegoRacer::FUN_004a2f10()
 			}
 		}
 		((cAIRegistry*) &g_unk0x5543f8)->FUN_00409fc0(this);
-		cController* record = gpControlInterface->FUN_004b7f60(this, 0, 0, 1);
+		cController* record = gpControlInterface->GetController(this, 0, 0, 1);
 		if (record) {
-			cAIDevice* device = (cAIDevice*) record->FUN_004b7dd0();
+			cAIDevice* device = (cAIDevice*) record->GetRealDevice();
 			if (device) {
 				device->VTable0x18(1);
 			}
 		}
 		if (FUN_inline_AIModeHolder()->m_unk0x5c != 3) {
-			gpNetworkManager->VTable0x6c(m_unk0x5c, gpControlInterface->FUN_004b7f60(this, 0, 0, 1));
+			gpNetworkManager->VTable0x6c(m_unk0x5c, gpControlInterface->GetController(this, 0, 0, 1));
 		}
 		if (m_unk0x88 != 0) {
-			m_unk0x8c = m_unk0x88->FUN_004b60d0(m_unk0x1e8, m_unk0x90, 1);
+			m_unk0x8c = m_unk0x88->RegisterObject(m_unk0x1e8, m_unk0x90, 1);
 		}
-		FUN_0044a920();
-		FUN_0044ad40();
+		LoadSounds();
+		InitialiseShield();
 	}
 	cObject::FUN_004a2f10();
 	m_unk0x1a8 = 0.0f;
@@ -786,7 +786,7 @@ void cLegoRacer::FUN_004a2f10()
 	m_unk0x124 = 0;
 	sAIPlayerSetup* setup = &((sAIPlayerSetup*) ((char*) FUN_inline_AIGame() + 0x4c))[m_unk0x58];
 	m_unk0x64 = setup->m_unk0x08;
-	FUN_00449640(setup->m_unk0x0c);
+	SetRacerControl(setup->m_unk0x0c);
 	m_unk0x6c = setup->m_unk0x0c;
 	AF(float, 0xe4) = 1.0f;
 	AF(int, 0xe8) = 0;
@@ -819,7 +819,7 @@ void cLegoRacer::FUN_004a2f10()
 	(sQuat&) m_unk0x13c = sAIQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
 	int mode = g_unk0x554450;
 	if (mode == 4) {
-		FUN_004496a0(1);
+		FreezePlayer(1);
 	}
 	if (mode != 3) {
 		char name[24];
@@ -851,14 +851,14 @@ void cLegoRacer::FUN_004a2f10()
 		}
 	}
 	else {
-		FUN_00449640(1);
+		SetRacerControl(1);
 		if (m_unk0xa8 != 0) {
 			m_unk0xac = 1;
 		}
-		FUN_004496a0(0);
+		FreezePlayer(0);
 	}
 	sAIPlayerSetup::sRow* row = &setup->m_rows[setup->m_unk0x20];
-	g_unk0x554498->FUN_00405cf0(row->m_unk0x0c, row->m_unk0x10, setup->m_unk0x314, 0);
+	g_unk0x554498->FindSeatPosition(row->m_unk0x0c, row->m_unk0x10, setup->m_unk0x314, 0);
 	AF(sVec3, 0x180) = FUN_inline_Vec3(0.0f, 200.0f, 0.0f);
 	m_unk0x1c0 = 0;
 	m_unk0x1bc = 1;
@@ -872,12 +872,12 @@ void cLegoRacer::FUN_004a2f10()
 		AF(int, 0x1f0) = 0;
 		return;
 	}
-	cController* record = gpControlInterface->FUN_004b7f60(this, 0, 0, 1);
+	cController* record = gpControlInterface->GetController(this, 0, 0, 1);
 	if (record == 0) {
 		AF(int, 0x1f0) = 0;
 		return;
 	}
-	cAIDevice* device = (cAIDevice*) record->FUN_004b7dd0();
+	cAIDevice* device = (cAIDevice*) record->GetRealDevice();
 	if (device == 0) {
 		AF(int, 0x1f0) = 0;
 		return;
@@ -897,8 +897,8 @@ int cLegoRacer::VTable0x18(float p_time)
 	if (m_unk0x68 != 1 && m_unk0x68 != 3) {
 		if (m_unk0x6c == 1) {
 			sAIInputRec state;
-			gpControlInterface->FUN_004b8250(this, (sControllerState*) &state, 0, 1);
-			AF(sAIAnalog, 0xb4).FUN_004b92b0((sAIInput*) &state);
+			gpControlInterface->ReadController(this, (sControllerState*) &state, 0, 1);
+			AF(sAIAnalog, 0xb4).CalculateEdgeValues((sAIInput*) &state);
 			AF(int, 0xb0) = *(int*) &state;
 		}
 		else {
@@ -912,16 +912,16 @@ int cLegoRacer::VTable0x18(float p_time)
 	}
 	else {
 		sAIInputRec state;
-		gpControlInterface->FUN_004b8250(this, (sControllerState*) &state, 0, 0);
-		AF(sAIAnalog, 0xb4).FUN_004b92b0((sAIInput*) &state);
+		gpControlInterface->ReadController(this, (sControllerState*) &state, 0, 0);
+		AF(sAIAnalog, 0xb4).CalculateEdgeValues((sAIInput*) &state);
 		AF(int, 0xb0) = *(int*) &state;
 	}
 	int mode = m_unk0x68;
 	if (mode != 1 && mode != 3 && mode != 4) {
 		sAIInputRec state;
-		cAIEntity* entity = m_unk0x88->FUN_004b61f0(m_unk0x1e8);
+		cAIEntity* entity = m_unk0x88->GetAIObject(m_unk0x1e8);
 		*(int*) &state = AT(int, entity, 0x5c);
-		AF(sAIAnalog, 0xc8).FUN_004b92b0((sAIInput*) &state);
+		AF(sAIAnalog, 0xc8).CalculateEdgeValues((sAIInput*) &state);
 		AF(int, 0xc4) = *(int*) &state;
 	}
 	else {
@@ -935,7 +935,7 @@ int cLegoRacer::VTable0x18(float p_time)
 		if (replay != 0) {
 			if (replay->m_unk0x46530 == 2) {
 				if (replay->m_unk0x00 == 1) {
-					replay->FUN_0044a5f0((sAIReplayTarget*) this);
+					replay->OverlayGhostDataForFrame((sAIReplayTarget*) this);
 					VTable0x5c(&m_unk0x11c->m_unk0x46514, 1);
 					VTable0x60(&m_unk0x11c->m_unk0x46520, 1);
 				}
@@ -953,7 +953,7 @@ int cLegoRacer::VTable0x18(float p_time)
 			}
 		}
 	}
-	FUN_0044aec0();
+	UpdateShield();
 	AF(cAITilt, 0xf8).FUN_0044cbe0();
 	FUN_0044a1b0(p_time);
 	if (m_unk0x19c > 0.0f) {
@@ -982,7 +982,7 @@ int cLegoRacer::VTable0x18(float p_time)
 		}
 	}
 	unsigned int flags;
-	if (m_unk0x68 == 1 && (FUN_0044a4f0(0)->m_flags & 0x40) != 0) {
+	if (m_unk0x68 == 1 && (GetControlData(0)->m_flags & 0x40) != 0) {
 		flags = m_unk0xd8 | 0x100;
 	}
 	else {
@@ -1002,7 +1002,7 @@ int cLegoRacer::VTable0x18(float p_time)
 	unsigned int bits;
 	if (m_unk0x120 != 0 && ((bits = m_unk0x120->m_unk0x38) & 1) != 0) {
 		unsigned int bit2 = (((int) (char) bits) & 4U) >> 2;
-		cCarAIObject* ai = (cCarAIObject*) m_unk0x88->FUN_004b61f0(m_unk0x1e8);
+		cCarAIObject* ai = (cCarAIObject*) m_unk0x88->GetAIObject(m_unk0x1e8);
 		cCarAICar* car = (cCarAICar*) m_unk0x1e8;
 		sQuat* rotation = car->m_body.VTable0x1c();
 		sVec3* position = car->m_body.VTable0x14();
@@ -1012,7 +1012,7 @@ int cLegoRacer::VTable0x18(float p_time)
 		if (*track != 0) {
 			ai->m_unk0x270 = (int) *track;
 			ai->m_unk0x274 = ai->m_unk0x6c;
-			((cAISupervisor*) ai->m_unk0x60)->FUN_004b6930((cAISection**) track, &ai->m_unk0x6c, (float*) ai->m_unk0x58->m_body.VTable0x14());
+			((cAISupervisor*) ai->m_unk0x60)->FindWhereIAm((cAISection**) track, &ai->m_unk0x6c, (float*) ai->m_unk0x58->m_body.VTable0x14());
 			sMatrix33* matrix = ai->m_unk0x58->m_body.VTable0x18();
 			int index = ai->m_unk0x6c;
 			sCarAITrack* t = *track;
@@ -1027,7 +1027,7 @@ int cLegoRacer::VTable0x18(float p_time)
 				none.m_z = 0.0f;
 				AT(sVec3, ai, 0x21c) = t->m_nodes[index].m_pos;
 				AT(float, ai, 0x220) = AT(float, ai, 0x220) + 0.5f;
-				AT(sQuat, ai, 0x228).FUN_004a5850(t->m_nodes[index].m_dir, none, up, 0);
+				AT(sQuat, ai, 0x228).CreateLineOfSightOri(t->m_nodes[index].m_dir, none, up, 0);
 			}
 		}
 		AT(int, ai, 0x238) = 0;
@@ -1079,9 +1079,9 @@ inline float FUN_inline_AILen3d(double p_x, double p_y, double p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x449750
-int cLegoRacer::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, float p_height)
+int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float p_distance, float p_height)
 {
-	if (cCinematicDirector::FUN_0045ba20()->FUN_0045c210(m_unk0x58) == 1) {
+	if (cCinematicDirector::Instance()->GetViewportState(m_unk0x58) == 1) {
 		return 0;
 	}
 	// The car (m_unk0x1e8) is re-read at every use in the original.
@@ -1121,7 +1121,7 @@ int cLegoRacer::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance,
 				p_distance = 32.0f;
 			}
 			target.m_y = target.m_y + p_distance;
-			p_camera->FUN_004bb120(&target, &position, &dir);
+			p_camera->PointAtThereFromHere(&target, &position, &dir);
 			sMatrix33* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
 			sVec3 right;
 			right.FUN_inline_Set(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
@@ -1251,7 +1251,7 @@ int cLegoRacer::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance,
 		offset = current;
 	}
 	want = offset;
-	p_camera->FUN_004bb120(&want, &pos, &lift);
+	p_camera->PointAtThereFromHere(&want, &pos, &lift);
 	*prev = *((cMobileBody*) ((char*) p_camera + 0x58))->GetPos();
 	if ((m_unk0xd8 & 0x100) != 0) {
 		// the original overwrites want with the eye and pos with the look-at point, and the final
@@ -1264,7 +1264,7 @@ int cLegoRacer::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance,
 		pos.m_x = pos.m_x - forward.m_x * 10.0f;
 		pos.m_y = pos.m_y - forward.m_y * 10.0f;
 		pos.m_z = pos.m_z - forward.m_z * 10.0f;
-		p_camera->FUN_004bb120(&want, &pos, &lift);
+		p_camera->PointAtThereFromHere(&want, &pos, &lift);
 	}
 	unsigned int cameraFlags = FUN_inline_AIView()->m_unk0x17c->m_unk0x178;
 	if ((cameraFlags & 0x1000) != 0 && (cameraFlags & 0x400) == 0) {
@@ -1288,7 +1288,7 @@ int cLegoRacer::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance,
 }
 
 // FUNCTION: LEGORACERS2 0x44a920
-void cLegoRacer::FUN_0044a920()
+void cLegoRacer::LoadSounds()
 {
 	static sName24 s_names[6] = {
 		sName24("RacerSoundCheckPoint"), sName24("RacerSoundFinalLap"),    sName24("RacerSoundWin"),
@@ -1336,9 +1336,9 @@ struct sAIShieldColour : public sMaterialColourValue {
 };
 
 // FUNCTION: LEGORACERS2 0x44ad40
-void cLegoRacer::FUN_0044ad40()
+void cLegoRacer::InitialiseShield()
 {
-	if (FUN_0044b060() == 1) {
+	if (CanHaveShield() == 1) {
 		sMaterialInfo desc;
 		desc.m_diffuse = sAIShieldColour(0.0f, 0.0f, 0.0f, 0.0f);
 		desc.m_ambient = sAIShieldColour(0.0f, 0.0f, 0.0f, 0.0f);
@@ -1349,7 +1349,7 @@ void cLegoRacer::FUN_0044ad40()
 		desc.m_unk0x48 = 1;
 		desc.FUN_004c04e0("MSHIELD");
 		m_unk0x1b8 = ((cRenderer*) gpRenderer)->FUN_004c0770(&desc, 1);
-		int texture = ((cAIRenderer*) gpRenderer)->FUN_004c0b70("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
+		int texture = ((cAIRenderer*) gpRenderer)->LoadTexture("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 		m_unk0x1a8 = 0.0f;
 		m_unk0x1ac = 0.0f;
 		m_unk0x1b4 = texture;

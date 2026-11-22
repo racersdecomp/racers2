@@ -36,13 +36,13 @@ void cSecondaryBackGroundManager::FUN_004267e0()
 void cSecondaryBackGroundManager::FUN_00426800()
 {
 	if (m_created) {
-		g_unk0x554488->FUN_00436f20();
+		g_unk0x554488->RemoveSecondaryBackGroundTextures();
 		m_created = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x426820
-void cSecondaryBackGroundManager::FUN_00426820(float p_dt)
+void cSecondaryBackGroundManager::Update(float p_dt)
 {
 	if (m_mode != 0 && m_created != 0) {
 		if (m_mode == 2) {
@@ -74,13 +74,13 @@ void cSecondaryBackGroundManager::FUN_00426820(float p_dt)
 				int base = m_previous * 4 + 0xe9;
 				for (int i = 0; i < 4; i++) {
 					*(sSpriteTexEntry*) &m_sprites[i + 4]->m_desc.m_mat.m_texture = table->m_entries[base + i];
-					m_sprites[i + 4]->FUN_004b3050(alpha);
-					m_sprites[i + 4]->FUN_004b2e20(1);
+					m_sprites[i + 4]->SetAlpha(alpha);
+					m_sprites[i + 4]->SetVisibility(1);
 				}
 			}
 			else {
 				for (int i = 4; i < 8; i++) {
-					m_sprites[i]->FUN_004b2e20(0);
+					m_sprites[i]->SetVisibility(0);
 				}
 			}
 			if (m_current != -1) {
@@ -95,13 +95,13 @@ void cSecondaryBackGroundManager::FUN_00426820(float p_dt)
 				int base = m_current * 4 + 0xe9;
 				for (int i = 0; i < 4; i++) {
 					*(sSpriteTexEntry*) &m_sprites[i + 0]->m_desc.m_mat.m_texture = table->m_entries[base + i];
-					m_sprites[i + 0]->FUN_004b3050(alpha);
-					m_sprites[i + 0]->FUN_004b2e20(1);
+					m_sprites[i + 0]->SetAlpha(alpha);
+					m_sprites[i + 0]->SetVisibility(1);
 				}
 			}
 			else {
 				for (int i = 0; i < 4; i++) {
-					m_sprites[i]->FUN_004b2e20(0);
+					m_sprites[i]->SetVisibility(0);
 				}
 			}
 		}
@@ -109,19 +109,19 @@ void cSecondaryBackGroundManager::FUN_00426820(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x426a30
-void cSecondaryBackGroundManager::FUN_00426a30()
+void cSecondaryBackGroundManager::Begin()
 {
 	if (m_created == 0) {
 		m_created = 1;
-		g_unk0x554488->FUN_00436e10();
+		g_unk0x554488->LoadSecondaryBackGroundTextures();
 		sSpriteDescPod desc;
 		*(sVec2*) &desc.m_rect[0] = sVec2(0.0f, 0.0f);
 		*(sVec2*) &desc.m_rect[1] = sVec2(0.5f, 0.5f);
 		desc.m_unk0x44 = 7;
 		desc.m_layer = 0;
 		for (int i = 0; i < 8; i++) {
-			m_sprites[i] = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
-			m_sprites[i]->FUN_004b2e20(0);
+			m_sprites[i] = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+			m_sprites[i]->SetVisibility(0);
 			sPoint2 pos;
 			pos.m_x = 0.5f;
 			if ((i & 1) == 0) {
@@ -131,28 +131,28 @@ void cSecondaryBackGroundManager::FUN_00426a30()
 			if ((i & 2) == 0) {
 				pos.m_y = 0.0f;
 			}
-			m_sprites[i]->FUN_004b2e40((sVec2*) &pos);
+			m_sprites[i]->SetPosition((sVec2*) &pos);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x426b60
-void cSecondaryBackGroundManager::FUN_00426b60()
+void cSecondaryBackGroundManager::End()
 {
 	if (m_created) {
 		for (int i = 7; i >= 0; i--) {
 			if (m_sprites[i]) {
-				m_sprites[i]->FUN_004b2e00();
+				m_sprites[i]->Free();
 				m_sprites[i] = 0;
 			}
 		}
 		m_created = 0;
-		g_unk0x554488->FUN_00436f20();
+		g_unk0x554488->RemoveSecondaryBackGroundTextures();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x426bb0
-void cSecondaryBackGroundManager::FUN_00426bb0(int p_mode)
+void cSecondaryBackGroundManager::SetMode(int p_mode)
 {
 	m_mode = p_mode;
 	if (!p_mode) {
@@ -166,7 +166,7 @@ void cSecondaryBackGroundManager::FUN_00426bd0()
 {
 	for (int i = 0; i < 8; i++) {
 		if (m_sprites[i]) {
-			m_sprites[i]->FUN_004b2e20(0);
+			m_sprites[i]->SetVisibility(0);
 		}
 	}
 	m_current = -1;

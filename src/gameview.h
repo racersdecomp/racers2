@@ -272,7 +272,7 @@ struct sPlayerInfo {
 };
 
 struct sGamePlayer {
-	inline sPlayerInfo* FUN_0044a520(int p_a); // = cLegoRacer::FUN_0044a520 (inline in pausescreen.cpp, textbox.cpp)
+	inline sPlayerInfo* GetEdgeControlData(int p_a); // = cLegoRacer::GetEdgeControlData (inline in pausescreen.cpp, textbox.cpp)
 	inline void FUN_0044abd0(int p_a);         // = cLegoRacer::FUN_0044abd0 (inline in frontend.cpp)
 
 	char m_unk0x00[0x6c];

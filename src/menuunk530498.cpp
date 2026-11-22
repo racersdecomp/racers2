@@ -37,7 +37,7 @@ cPostRaceInfo::cPostRaceInfo() : cMenuItem(-1)
 }
 
 // FUNCTION: LEGORACERS2 0x426460
-void cPostRaceInfo::FUN_00426460(int p_id, sVec2* p_pos)
+void cPostRaceInfo::Begin(int p_id, sVec2* p_pos)
 {
 	FUN_00419740();
 	int i = 0;
@@ -55,8 +55,8 @@ void cPostRaceInfo::FUN_00426460(int p_id, sVec2* p_pos)
 	switch (gpRaceData->m_unk0x08) {
 	case 2: {
 		sVec2 pos = *p_pos;
-		m_texts[0] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
-		m_texts[0]->FUN_004b3e50(k_unk0x530494);
+		m_texts[0] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+		m_texts[0]->SetScale(k_unk0x530494);
 		int id;
 		if (gpRaceData->m_unk0x1a70[0] < gpRaceData->m_unk0x1a6c) {
 			id = 0x143;
@@ -65,19 +65,19 @@ void cPostRaceInfo::FUN_00426460(int p_id, sVec2* p_pos)
 			id = 0x142;
 		}
 		m_texts[0]->FUN_004b3b10(id, 1, 0);
-		m_texts[0]->FUN_004b3d40(&pos, -1);
+		m_texts[0]->SetPosition(&pos, -1);
 		cTextString** text = &m_texts[1];
 		do {
 			pos.m_y = k_unk0x530488 + pos.m_y;
 			pos.m_x = p_pos->m_x - k_unk0x53048c;
-			*text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
-			(*text)->FUN_004b3e50(k_unk0x530494);
+			*text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+			(*text)->SetScale(k_unk0x530494);
 			(*text)->FUN_004b3980(gpGameData->m_controls.m_names[i].m_chars, 1, 0);
-			(*text)->FUN_004b3d40(&pos, -1);
+			(*text)->SetPosition(&pos, -1);
 			pos.m_x = k_unk0x530490 + p_pos->m_x;
 			text++;
-			*text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
-			(*text)->FUN_004b3e50(k_unk0x530494);
+			*text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
+			(*text)->SetScale(k_unk0x530494);
 			int n;
 			if (i == 0) {
 				n = gpRaceData->m_unk0x1a70[1];
@@ -87,7 +87,7 @@ void cPostRaceInfo::FUN_00426460(int p_id, sVec2* p_pos)
 			}
 			sprintf(g_unk0x561a28, "%d", n);
 			(*text)->FUN_004b3b70(g_unk0x561a28, 4, 0);
-			(*text)->FUN_004b3d40(&pos, -1);
+			(*text)->SetPosition(&pos, -1);
 			text++;
 			i++;
 		} while (i < 2);
@@ -104,7 +104,7 @@ void cPostRaceInfo::VTable0x0c()
 	int i = 6;
 	do {
 		if (*text) {
-			(*text)->FUN_004b3920();
+			(*text)->Free();
 			*text = 0;
 		}
 		text--;
@@ -121,7 +121,7 @@ void cPostRaceInfo::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 	int i = 6;
 	do {
 		if (*text) {
-			(*text)->FUN_004b3ee0(p_min, p_max);
+			(*text)->SetClipWindow(p_min, p_max);
 		}
 		text++;
 		i--;
@@ -139,7 +139,7 @@ void cPostRaceInfo::VTable0x00()
 	int i = 6;
 	do {
 		if (*text && (*text)->m_text[0] != 0) {
-			(*text)->FUN_004b3f30((sVec2*) &min, (sVec2*) &max);
+			(*text)->GetStringBounds((sVec2*) &min, (sVec2*) &max);
 			if (min.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = min.m_x;
 			}

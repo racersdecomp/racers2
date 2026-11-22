@@ -74,14 +74,14 @@ typedef cHudView cCarBuilderSub24;
 // The object at cCarBuilderObject::m_unk0x1a0. Provisional.
 class cCarBuilderPart {
 public:
-	int FUN_00405cf0(int p_a, int p_b, sVec3* p_out, int p_flag);
+	int FindSeatPosition(int p_a, int p_b, sVec3* p_out, int p_flag);
 };
 
 // The object at cCarBuilderManager::m_object (a cObject; the class is not known). Provisional.
 class cCarBuilderObject : public cObject {
 public:
-	void FUN_00401ee0();
-	void FUN_00401b80();
+	void ClearBrickManager();
+	void DeselectCurrentBrick();
 
 	int FUN_00401f80(sVec3* p_out, int p_flag);
 
@@ -97,37 +97,37 @@ public:
 	cCarBuilderManager();
 	~cCarBuilderManager();
 
-	void FUN_00467ba0(cFont* p_font, int p_a);                      // (w/g38)
-	void FUN_00467ff0(int p_a, int p_b, int p_c);                   // STUB
-	int FUN_00468350(float p_time, class cSecondaryControls* p_input);     // STUB: the per frame update
-	void FUN_00467de0();
-	void FUN_00468f40();
-	void FUN_00469aa0();
-	void FUN_00469c50(float p_dt);
-	void FUN_004697a0();
-	void FUN_00469920();
+	void Initialise(cFont* p_font, int p_a);                      // (w/g38)
+	void Begin(int p_a, int p_b, int p_c);                   // STUB
+	int Update(float p_time, class cSecondaryControls* p_input);     // STUB: the per frame update
+	void LoadWheelModels();
+	void BuildScrollingMenu();
+	void SetUpCameras();
+	void UpdateCameras(float p_dt);
+	void SetUpMiniFig();
+	void SetUpLights();
 	void FUN_00467e50();
 	int FUN_00467ea0(int p_index);
 	void FUN_00467eb0();
 	void FUN_00467f50();
 	void FUN_00467f80(int p_slot);
-	void FUN_00468e30();
-	void FUN_00468ee0();
+	void End();
+	void Destroy();
 	void FUN_004698e0();
-	void FUN_00469a30();
+	void ReturnLights();
 	void FUN_00469c10();
-	void FUN_0046a100(sVec3* p_out);
+	void GetDriverPos(sVec3* p_out);
 	// Helpers that fill a menu item description (members: the callers load ecx = this; they do not use it).
-	void FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc);
+	void MakeTickMenuItem(int p_a, sCarBuilderItemDesc* p_desc);
 	void FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc);
 	void FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc);
-	void FUN_00469590(cLegoUniqueBlocks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc* p_desc);
-	void FUN_00469630();
-	void FUN_004696e0();
-	void FUN_00469fc0();
+	void MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc* p_desc);
+	void GoBackToScrollingMenu();
+	void DisableMenuItems();
+	void SetBricksLeftText();
 	int FUN_0046a000(int* p_out);
 	int FUN_0046a040();
-	int FUN_0046a200(const char* p_name);
+	int GetChassisIndexFromChassisName(const char* p_name);
 
 	int m_unk0x00;                      // 0x00
 	int m_player;                       // 0x04 index into the per-player data

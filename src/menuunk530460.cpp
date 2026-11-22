@@ -62,7 +62,7 @@ cLobbyDetailsDisplay::cLobbyDetailsDisplay() : cMenuItem(-1)
 }
 
 // FUNCTION: LEGORACERS2 0x425900
-void cLobbyDetailsDisplay::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
+void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 {
 	FUN_00419740();
 	m_id = p_id;
@@ -83,16 +83,16 @@ void cLobbyDetailsDisplay::FUN_00425900(int p_id, const sVec2* p_pos, int p_stat
 	cTextString** slot = m_texts;
 	int i = 12;
 	do {
-		*slot = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &textDesc, -1);
+		*slot = g_overlayManager.GetTextString((sOverlayTextDesc*) &textDesc, -1);
 		slot++;
 		i--;
 	} while (i);
 
 	sSpriteDescV spriteDesc;
 	spriteDesc.m_mode = 1;
-	m_sprite = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &spriteDesc);
-	m_sprite->FUN_004b2e20(0);
-	m_sprite->FUN_004b3070(8);
+	m_sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &spriteDesc);
+	m_sprite->SetVisibility(0);
+	m_sprite->SetLayer(8);
 
 	switch (m_state) {
 	case 2: {
@@ -100,8 +100,8 @@ void cLobbyDetailsDisplay::FUN_00425900(int p_id, const sVec2* p_pos, int p_stat
 		slot = m_texts;
 		i = 10;
 		do {
-			(*slot)->FUN_004b3e50(k_unk0x530444);
-			(*slot)->FUN_004b3d40(&pos, -1);
+			(*slot)->SetScale(k_unk0x530444);
+			(*slot)->SetPosition(&pos, -1);
 			pos.m_y = k_unk0x53043c + pos.m_y;
 			slot++;
 			i--;
@@ -111,12 +111,12 @@ void cLobbyDetailsDisplay::FUN_00425900(int p_id, const sVec2* p_pos, int p_stat
 		return;
 	}
 	case 1:
-		m_texts[0]->FUN_004b3d40(p_pos, -1);
-		m_texts[0]->FUN_004b3df0((const unsigned int*) &NiceRedColour);
-		m_texts[0]->FUN_004b3e50(k_unk0x530440);
-		m_texts[1]->FUN_004b3d40(p_pos, -1);
-		m_texts[1]->FUN_004b3df0((const unsigned int*) &NiceRedColour);
-		m_texts[1]->FUN_004b3e50(k_unk0x530440);
+		m_texts[0]->SetPosition(p_pos, -1);
+		m_texts[0]->SetColour((const unsigned int*) &NiceRedColour);
+		m_texts[0]->SetScale(k_unk0x530440);
+		m_texts[1]->SetPosition(p_pos, -1);
+		m_texts[1]->SetColour((const unsigned int*) &NiceRedColour);
+		m_texts[1]->SetScale(k_unk0x530440);
 		VTable0x00();
 		return;
 	case 0: {
@@ -125,7 +125,7 @@ void cLobbyDetailsDisplay::FUN_00425900(int p_id, const sVec2* p_pos, int p_stat
 		slot = m_texts;
 		i = 8;
 		do {
-			(*slot)->FUN_004b3d40(&pos, -1);
+			(*slot)->SetPosition(&pos, -1);
 			pos.m_y = k_unk0x530430 + pos.m_y;
 			slot++;
 			i--;
@@ -136,9 +136,9 @@ void cLobbyDetailsDisplay::FUN_00425900(int p_id, const sVec2* p_pos, int p_stat
 		spritePos.m_y = spritePos.m_y + g_unk0x561a10.m_y;
 		spritePos.m_x = spritePos.m_x + MenuTabOffset.m_x;
 		spritePos.m_y = spritePos.m_y + MenuTabOffset.m_y;
-		m_sprite->FUN_004b2e40(&spritePos);
+		m_sprite->SetPosition(&spritePos);
 		sVec2 spriteSize(0.125f, 0.16666667f);
-		m_sprite->FUN_004b2f30(&spriteSize);
+		m_sprite->SetSize(&spriteSize);
 
 		sVec2 textPos = *p_pos;
 		textPos.m_x = textPos.m_x + g_unk0x561a20.m_x;
@@ -146,16 +146,16 @@ void cLobbyDetailsDisplay::FUN_00425900(int p_id, const sVec2* p_pos, int p_stat
 		textPos.m_x = textPos.m_x + MenuTabOffset.m_x;
 		textPos.m_y = textPos.m_y + MenuTabOffset.m_y;
 		cTextString** text = &m_texts[8];
-		(*text)->FUN_004b3d40(&textPos, -1);
-		(*text)->FUN_004b3e50(k_unk0x530434);
+		(*text)->SetPosition(&textPos, -1);
+		(*text)->SetScale(k_unk0x530434);
 
 		sVec2 labelPos = *p_pos;
 		labelPos.m_x = labelPos.m_x + g_unk0x561a08.m_x;
 		labelPos.m_y = labelPos.m_y + g_unk0x561a08.m_y;
 		labelPos.m_x = labelPos.m_x + MenuTabOffset.m_x;
 		labelPos.m_y = labelPos.m_y + MenuTabOffset.m_y;
-		m_texts[9]->FUN_004b3d40(&labelPos, -1);
-		m_texts[9]->FUN_004b3e50(k_unk0x530438);
+		m_texts[9]->SetPosition(&labelPos, -1);
+		m_texts[9]->SetScale(k_unk0x530438);
 
 		VTable0x00();
 
@@ -163,13 +163,13 @@ void cLobbyDetailsDisplay::FUN_00425900(int p_id, const sVec2* p_pos, int p_stat
 		float x = (m_unk0x40.m_x - m_unk0x38.m_x) * 0.5f + m_boundsMax.m_x + MenuTabOffset.m_x;
 		centre.m_x = x;
 		centre.m_y = spriteSize.m_y * 0.5f + centre.m_y;
-		m_sprite->FUN_004b2e40(&centre);
+		m_sprite->SetPosition(&centre);
 
 		i = 2;
 		do {
 			centre = *(sVec2*) &(*text)->m_desc.m_x;
 			centre.m_x = x;
-			(*text)->FUN_004b3d40(&centre, -1);
+			(*text)->SetPosition(&centre, -1);
 			text++;
 			i--;
 		} while (i);
@@ -183,14 +183,14 @@ void cLobbyDetailsDisplay::FUN_00425900(int p_id, const sVec2* p_pos, int p_stat
 void cLobbyDetailsDisplay::VTable0x0c()
 {
 	if (m_sprite) {
-		m_sprite->FUN_004b2e00();
+		m_sprite->Free();
 		m_sprite = 0;
 	}
 	cTextString** text = &m_texts[11];
 	int i = 12;
 	do {
 		if (*text) {
-			(*text)->FUN_004b3920();
+			(*text)->Free();
 			*text = 0;
 		}
 		text--;
@@ -241,7 +241,7 @@ int cLobbyDetailsDisplay::VTable0x10(int* p_changed, sInputDeviceRecord* p_input
 				return 0;
 			}
 
-			line->FUN_004b3d40(&pos, -1);
+			line->SetPosition(&pos, -1);
 			m_texts[1]->FUN_004b3b70("-", 0x48, 0);
 			return 0;
 		}
@@ -263,7 +263,7 @@ int cLobbyDetailsDisplay::VTable0x10(int* p_changed, sInputDeviceRecord* p_input
 		int rank = session->m_unk0x27f8;
 		if (n >= 0 && n < 5 && rank >= 1 && rank <= 5) {
 			*(sSpriteTexEntry*) &m_sprite->m_desc.m_mat.m_texture = g_unk0x554488->m_entries[262 + n];
-			m_sprite->FUN_004b2e20(1);
+			m_sprite->SetVisibility(1);
 			int base;
 			switch (n) {
 			case 1:
@@ -302,7 +302,7 @@ int cLobbyDetailsDisplay::VTable0x10(int* p_changed, sInputDeviceRecord* p_input
 			return 0;
 		}
 
-		m_sprite->FUN_004b2e20(0);
+		m_sprite->SetVisibility(0);
 		m_texts[i++]->FUN_004b3b10(-1, 0, 0);
 		last = m_texts[i];
 		break;
@@ -316,11 +316,11 @@ int cLobbyDetailsDisplay::VTable0x10(int* p_changed, sInputDeviceRecord* p_input
 }
 
 // FUNCTION: LEGORACERS2 0x426130
-void cLobbyDetailsDisplay::FUN_00426130(sVec2* p_min, sVec2* p_max)
+void cLobbyDetailsDisplay::FindRaceDetailsTabBounds(sVec2* p_min, sVec2* p_max)
 {
 	*p_min = sVec2(1.0f, 1.0f);
 	*p_max = sVec2(0.0f, 0.0f);
-	m_sprite->FUN_004b2fd0(p_min, p_max);
+	m_sprite->GetOverlayBounds(p_min, p_max);
 
 	cTextString* text = m_texts[8];
 	sPoint2 tmin;
@@ -328,7 +328,7 @@ void cLobbyDetailsDisplay::FUN_00426130(sVec2* p_min, sVec2* p_max)
 	const int* id = k_unk0x530454;
 	do {
 		text->FUN_004b3b10(*id, 9, 0);
-		text->FUN_004b3f30((sVec2*) &tmin, (sVec2*) &tmax);
+		text->GetStringBounds((sVec2*) &tmin, (sVec2*) &tmax);
 		if (tmin.m_x < p_min->m_x) {
 			p_min->m_x = tmin.m_x;
 		}
@@ -347,7 +347,7 @@ void cLobbyDetailsDisplay::FUN_00426130(sVec2* p_min, sVec2* p_max)
 
 	text = m_texts[9];
 	text->FUN_004b3b10(0x92, 9, 0);
-	text->FUN_004b3f30((sVec2*) &tmin, (sVec2*) &tmax);
+	text->GetStringBounds((sVec2*) &tmin, (sVec2*) &tmax);
 	if (tmin.m_x < p_min->m_x) {
 		p_min->m_x = tmin.m_x;
 	}
@@ -361,7 +361,7 @@ void cLobbyDetailsDisplay::FUN_00426130(sVec2* p_min, sVec2* p_max)
 		p_max->m_y = tmax.m_y;
 	}
 
-	float width = g_unk0x5544a8->FUN_00423100(-1, text) * k_unk0x530434;
+	float width = g_unk0x5544a8->GetMaxTrackNameWidth(-1, text) * k_unk0x530434;
 	tmin = *(sPoint2*) &text->m_desc.m_x;
 	tmin.m_x -= width * 0.5f;
 	tmax = tmin;
@@ -386,14 +386,14 @@ void cLobbyDetailsDisplay::VTable0x00()
 		m_boundsMax = p;
 		m_boundsMax.m_x = k_unk0x530450 + m_boundsMax.m_x;
 		m_boundsMax.m_y = 9.0f * k_unk0x53043c + m_boundsMax.m_y;
-		m_boundsMax.m_y = m_texts[11]->FUN_004b3ec0() + m_boundsMax.m_y;
+		m_boundsMax.m_y = m_texts[11]->GetStringHeight() + m_boundsMax.m_y;
 		break;
 	case 1:
 		p = m_pos;
 		m_boundsMin = p;
 		m_boundsMax = p;
 		m_boundsMax.m_x = k_unk0x53044c + m_boundsMax.m_x;
-		m_boundsMax.m_y = m_texts[0]->FUN_004b3ec0() + m_boundsMax.m_y;
+		m_boundsMax.m_y = m_texts[0]->GetStringHeight() + m_boundsMax.m_y;
 		break;
 	case 0:
 		p = m_pos;
@@ -401,7 +401,7 @@ void cLobbyDetailsDisplay::VTable0x00()
 		m_boundsMax = p;
 		m_boundsMax.m_x = (k_unk0x53042c + k_unk0x53042c) + m_boundsMax.m_x;
 		m_boundsMax.m_y = 8.0f * k_unk0x530430 + m_boundsMax.m_y;
-		FUN_00426130((sVec2*) &m_unk0x38, (sVec2*) &m_unk0x40);
+		FindRaceDetailsTabBounds((sVec2*) &m_unk0x38, (sVec2*) &m_unk0x40);
 		break;
 	}
 }

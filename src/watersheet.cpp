@@ -149,7 +149,7 @@ void cWaterSheet::FUN_004a2f10()
 	m_unk0xd0->FUN_inline_SetIndices(m_unk0xbc[0]);
 	m_unk0xd0->FUN_inline_SetNumPrims(m_unk0x84[0] - 2);
 	m_unk0xd0->FUN_inline_SetNumVertices(m_unk0x94[0]);
-	m_unk0xac = g_renderer->FUN_004c0b70(m_desc.m_unk0x34.m_name, 0, -1, 1, 1);
+	m_unk0xac = g_renderer->LoadTexture(m_desc.m_unk0x34.m_name, 0, -1, 1, 1);
 	m_unk0xd0->FUN_inline_SetMaterial(m_unk0xa8);
 	m_unk0xd0->m_layers.FUN_inline_Reset(1);
 	m_unk0xd0->m_layers.FUN_inline_AddLayer(0, m_unk0xac, 0, 3);
@@ -159,7 +159,7 @@ void cWaterSheet::FUN_004a2f10()
 	}
 
 	if (m_desc.m_unk0xb4.m_name[0] != 0) {
-		m_unk0xb0 = g_renderer->FUN_004c0b70(m_desc.m_unk0xb4.m_name, 9, m_unk0xac, 1, 1);
+		m_unk0xb0 = g_renderer->LoadTexture(m_desc.m_unk0xb4.m_name, 9, m_unk0xac, 1, 1);
 		m_unk0xd0->m_layers.FUN_inline_AddLayer(9, m_unk0xb0, 1, 0);
 		m_unk0xd0->m_layers.FUN_inline_AddLayer(6, -1, 0, 0);
 	}
@@ -182,12 +182,12 @@ void cWaterSheet::FUN_004a2f10()
 void cWaterSheet::FUN_004a2fe0()
 {
 	if ((m_flags & 1) == 0) {
-		g_renderer->FUN_004c0ee0(m_unk0xb0, 1);
-		g_renderer->FUN_004c0ee0(m_unk0xac, 1);
+		g_renderer->UnloadTexture(m_unk0xb0, 1);
+		g_renderer->UnloadTexture(m_unk0xac, 1);
 		m_unk0xd0->m_unk0x10 = 0;
 		delete m_unk0xd0;
 		m_unk0xd0 = 0;
-		g_renderer->FUN_004c1050(m_unk0xa8);
+		g_renderer->UnloadMaterial(m_unk0xa8);
 		if (m_unk0xb8) {
 			delete m_unk0xb8;
 		}
@@ -206,7 +206,7 @@ void cWaterSheet::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x4f7690
-void cWaterSheet::FUN_004f7690()
+void cWaterSheet::Drop()
 {
 	unsigned int bits;
 	if (m_unk0x6c > 2.0f) {
@@ -216,20 +216,20 @@ void cWaterSheet::FUN_004f7690()
 		bits = 0;
 	}
 	else {
-		bits = FUN_004b99b0()->m_int1.FUN_inline_Next();
+		bits = GetRandomWrapper()->m_int1.FUN_inline_Next();
 	}
 
 	int x;
 	int y;
 	if ((bits & 1) != 0) {
-		cRandom* rnd = FUN_004b99b0();
+		cRandom* rnd = GetRandomWrapper();
 		float range = (float) m_desc.m_unk0x150 - 3.1f;
 		x = FUN_inline_FloatToInt((rnd->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
 		y = 2;
 	}
 	else {
 		x = 2;
-		cRandom* rnd = FUN_004b99b0();
+		cRandom* rnd = GetRandomWrapper();
 		float range = (float) m_desc.m_unk0x154 - 3.1f;
 		y = FUN_inline_FloatToInt((rnd->m_float1.FUN_inline_Next() - 1.0f) * range + 1.1f);
 	}
@@ -258,7 +258,7 @@ int cWaterSheet::VTable0x18(float p_time)
 				m_unk0x80++;
 				if (m_unk0x80 >= m_desc.m_unk0x16c) {
 					m_unk0x80 = 0;
-					FUN_004f7690();
+					Drop();
 				}
 			}
 
@@ -321,7 +321,7 @@ struct sWaterSheetColour {
 };
 
 // FUNCTION: LEGORACERS2 0x4f7d10
-void cWaterSheet::FUN_004f7d10()
+void cWaterSheet::UpdateVertexBuffer()
 {
 	int step = 1 << m_unk0xa4;
 	float x0 = m_unk0x58 * -0.5f;
@@ -399,7 +399,7 @@ void cWaterSheet::FUN_004f7d10()
 
 static inline int FUN_inline_WsVisible(cCamera* p_camera, const sVec3* p_pos, float p_radius)
 {
-	return p_camera->m_unk0x270[0].FUN_004aa730(p_pos, p_radius);
+	return p_camera->m_unk0x270[0].IsSphereInside(p_pos, p_radius);
 }
 
 // FUNCTION: LEGORACERS2 0x4f8050
@@ -425,7 +425,7 @@ void cWaterSheet::FUN_004aa790()
 
 		if (m_unk0xa4 != lod) {
 			m_unk0xa4 = lod;
-			FUN_004f7d10();
+			UpdateVertexBuffer();
 			int count = m_unk0x84[m_unk0xa4] - 2;
 			m_unk0xd0->m_unk0x00 = count;
 			int first = m_unk0x94[m_unk0xa4];
@@ -510,7 +510,7 @@ int cWaterSheetFactory::VTable0x0c(void* p_descV, int* p_size, int p_mode, unsig
 	p_desc->m_unk0x164 = rec.m_unk0x188;
 	p_desc->m_unk0x150 = rec.m_unk0x140;
 	p_desc->m_unk0x154 = rec.m_unk0x18c;
-	p_desc->m_material.FUN_004c11e0(rec.m_params);
+	p_desc->m_material.Convert(rec.m_params);
 	p_desc->m_rot = rec.m_rot;
 	p_desc->m_pos = rec.m_pos;
 	p_desc->m_unk0x1d0 = rec.m_unk0x174;

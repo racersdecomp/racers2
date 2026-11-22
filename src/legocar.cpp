@@ -482,8 +482,8 @@ void cLegoCar::FUN_004a2f10()
 		m_voices[8]->VTable0x38();
 	}
 	cCar::FUN_004a2f10();
-	if (created == 1 && m_unk0x1bc->FUN_0044b060() == 1) {
-		g_unk0x5543f8.FUN_0045e930(m_unk0x48, 0);
+	if (created == 1 && m_unk0x1bc->CanHaveShield() == 1) {
+		g_unk0x5543f8.AddToShieldAnimator(m_unk0x48, 0);
 	}
 	m_unk0x298->FUN_004a2f10();
 	cMobileBody* body = FUN_inline_BodyOf(this);
@@ -562,7 +562,7 @@ void cLegoCar::FUN_004a2f10()
 		w->m_unk0x294 = pos;
 		s_desc.m_head.m_body.m_placement.m_pos = dir;
 		w->FUN_004a2f10();
-		w->FUN_004a3040(this, 0);
+		w->LinkToParent(this, 0);
 		if (m_unk0x248 != 0) {
 			sLcWheelModel* model = *FUN_inline_At<sLcWheelModel**>(w, 0x60);
 			if (model->m_count < 1) {
@@ -575,10 +575,10 @@ void cLegoCar::FUN_004a2f10()
 		}
 		if (created == 1) {
 			if (*m_unk0x1d0 <= 8 && g_renderer->VTable0x190() == 1) {
-				w->m_unk0x48->FUN_004aa260(1, 0, 1);
+				w->m_unk0x48->SetShadowable(1, 0, 1);
 			}
-			if (m_unk0x1bc->FUN_0044b060() == 1) {
-				g_unk0x5543f8.FUN_0045e930(w->m_unk0x48, 0);
+			if (m_unk0x1bc->CanHaveShield() == 1) {
+				g_unk0x5543f8.AddToShieldAnimator(w->m_unk0x48, 0);
 			}
 		}
 		FUN_inline_At<int>(w, 0xf4) = -4;
@@ -590,7 +590,7 @@ void cLegoCar::FUN_004a2f10()
 		}
 	}
 	if (created == 1) {
-		FUN_00445a80(1, m_unk0x48);
+		ManageTextureAnimation(1, m_unk0x48);
 	}
 	FUN_inline_At<cLegoWheel*>(m_wheels[0], 0x27c) = m_wheels[1];
 	FUN_inline_At<cLegoWheel*>(m_wheels[1], 0x27c) = m_wheels[0];
@@ -631,23 +631,23 @@ void cLegoCar::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x4425a0
 void cLegoCar::FUN_004a2fe0()
 {
-	FUN_00445a80(0, m_unk0x48);
+	ManageTextureAnimation(0, m_unk0x48);
 	int i;
 	for (i = 3; i >= 0; i--) {
 		cLegoWheel* w = m_wheels[i];
-		if (m_unk0x1bc->FUN_0044b060() == 1) {
-			g_unk0x5543f8.FUN_0045e960(w->m_unk0x48);
+		if (m_unk0x1bc->CanHaveShield() == 1) {
+			g_unk0x5543f8.RemoveFromShieldAnimator(w->m_unk0x48);
 		}
 		if (*m_unk0x1d0 <= 8) {
 			if (g_renderer->VTable0x190() == 1) {
-				w->m_unk0x48->FUN_004aa260(0, 0, 1);
+				w->m_unk0x48->SetShadowable(0, 0, 1);
 			}
 		}
 		w->FUN_004a2fe0();
 	}
 	m_unk0x298->FUN_004a2fe0();
-	if (m_unk0x1bc->FUN_0044b060() == 1) {
-		g_unk0x5543f8.FUN_0045e960(m_unk0x48);
+	if (m_unk0x1bc->CanHaveShield() == 1) {
+		g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x48);
 	}
 	cGeneralMobile::FUN_004a2fe0();
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
@@ -723,14 +723,14 @@ int cLegoCar::VTable0x18(float p_time)
 			*(int*) &m_unk0x188 = camera;
 			m_unk0x184 = 0;
 		}
-		if (params->FUN_0044b060() == 1) {
+		if (params->CanHaveShield() == 1) {
 			FUN_inline_At<int>(m_unk0x48, 0xa8) = FUN_inline_At<short>(m_unk0x1bc, 0x1cc);
 			m_unk0x48->FUN_0043ff70();
-			m_unk0x48->FUN_004aa2a0((sUnk0x08*) ((char*) m_unk0x1bc + 0x1c4));
+			m_unk0x48->SetForcedTexture((sUnk0x08*) ((char*) m_unk0x1bc + 0x1c4));
 			FUN_inline_At<unsigned int>(m_unk0x48, 0xb4) |= 0x20;
 			params = m_unk0x1bc;
 			if (FUN_inline_At<float>(params, 0x1ac) > 0.0f) {
-				g_unk0x5543f8.FUN_0045e9b0(m_unk0x48, FUN_inline_CarFloat(params, 0x1b0));
+				g_unk0x5543f8.SetShieldAnimator(m_unk0x48, FUN_inline_CarFloat(params, 0x1b0));
 			}
 		}
 		cLegoWheel** wheel = m_wheels;
@@ -748,7 +748,7 @@ int cLegoCar::VTable0x18(float p_time)
 				*(int*) &w->m_unk0x188 = wcamera;
 				w->m_unk0x184 = 0;
 			}
-			if (m_unk0x1bc->FUN_0044b060() == 1) {
+			if (m_unk0x1bc->CanHaveShield() == 1) {
 				void* model = w->m_unk0x48;
 				int index = FUN_inline_At<short>(m_unk0x1bc, 0x1cc);
 				FUN_inline_At<int>(model, 0xa8) = index;
@@ -758,11 +758,11 @@ int cLegoCar::VTable0x18(float p_time)
 				else {
 					FUN_inline_At<unsigned int>(model, 0xb4) |= 0x10;
 				}
-				w->m_unk0x48->FUN_004aa2a0((sUnk0x08*) ((char*) m_unk0x1bc + 0x1c4));
+				w->m_unk0x48->SetForcedTexture((sUnk0x08*) ((char*) m_unk0x1bc + 0x1c4));
 				FUN_inline_At<unsigned int>(w->m_unk0x48, 0xb4) |= 0x20;
 				params = m_unk0x1bc;
 				if (FUN_inline_At<float>(params, 0x1ac) > 0.0f) {
-					g_unk0x5543f8.FUN_0045e9b0(w->m_unk0x48, FUN_inline_CarFloat(params, 0x1b0));
+					g_unk0x5543f8.SetShieldAnimator(w->m_unk0x48, FUN_inline_CarFloat(params, 0x1b0));
 				}
 			}
 			wheel++;
@@ -771,7 +771,7 @@ int cLegoCar::VTable0x18(float p_time)
 	}
 	void* sub = FUN_inline_At<void*>(m_unk0x1bc, 0x11c);
 	if (sub == 0 || FUN_inline_At<int>(sub, 0x46530) == 1) {
-		FUN_00444db0();
+		ProcessSounds();
 	}
 	if (m_unk0x1b0 > 0.0f) {
 		m_unk0x1b0 = m_unk0x1b0 - p_time;
@@ -792,7 +792,7 @@ int cLegoCar::VTable0x18(float p_time)
 		FUN_inline_BodyOf(this)->VTable0x4c();
 		return changed;
 	}
-	sLegoCarInput input = *(sLegoCarInput*) m_unk0x1bc->FUN_0044a4f0(0);
+	sLegoCarInput input = *(sLegoCarInput*) m_unk0x1bc->GetControlData(0);
 	float speed = (float) sqrt(((sVec3*) ((char*) this + 0x118))->FUN_inline_LengthSq());
 	float s = 0.0f;
 	if (speed < 28.0f) {
@@ -880,7 +880,7 @@ int cLegoCar::VTable0x18(float p_time)
 	if (oldForward != FUN_inline_At<float>(this, 0x1f4)) {
 		changed = 1;
 	}
-	FUN_00443cd0();
+	SendThatCarToTheFudgeFactory();
 	if (m_unk0x2a8 > 0.0f) {
 		m_unk0x2a8 = m_unk0x2a8 - p_time;
 		if (m_unk0x2a8 < 0.0f) {
@@ -902,10 +902,10 @@ int cLegoCar::VTable0x18(float p_time)
 			FUN_inline_At<float>(this, 0x22c) = 0.0f;
 		}
 	}
-	FUN_00444280();
+	SndCalcBestWheelSpeed();
 	FUN_00444310();
 	((cGameManager*) this)->FUN_00479030(); // the shared empty function (orig calls 0x479030 here)
-	FUN_00445640(speed);
+	SetFeedback(speed);
 	params = m_unk0x1bc;
 	if ((FUN_inline_At<unsigned char>(params, 0xd8) & 4) && FUN_inline_At<int>(this, 0x1d8) != 0 && FUN_inline_At<short>(params, 0xf4) != 100) {
 		((cUnk0x44cb90*) ((char*) params + 0xf8))->FUN_0044cb90();
@@ -997,7 +997,7 @@ int cLegoCar::VTable0x24()
 		force->m_y = v * FUN_inline_At<float>(this, 0x178) + force->m_y;
 		return 0;
 	}
-	return FUN_inline_BodyOf(this)->FUN_004a6620();
+	return FUN_inline_BodyOf(this)->StandardPreparePhysics();
 }
 
 // FUNCTION: LEGORACERS2 0x4431a0
@@ -1115,7 +1115,7 @@ cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos
 	s_desc.m_unk0xf0 = 10000.0f;
 	s_full.m_entry = entry;
 	s_full.m_params = p_params;
-	return g_objectFactoryList.FUN_004bd1b0((const char*) &sName24("cLegoCar"), 0x110, (sObjectDesc*) &s_full, 1);
+	return g_objectFactoryList.ObjectFactory((const char*) &sName24("cLegoCar"), 0x110, (sObjectDesc*) &s_full, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4436e0
@@ -1131,7 +1131,7 @@ void cLegoCar::FUN_004a3010(int p_pos, int p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x443790
-void cLegoCar::FUN_00443790(float p_a)
+void cLegoCar::SpeedBoost(float p_a)
 {
 	p_a = (g_unk0x531584 * p_a) * *(float*) ((char*) this + 0x178);
 	sMatrix33 m = *FUN_inline_BodyOf(this)->GetMatrix();
@@ -1166,7 +1166,7 @@ void cLegoCar::FUN_004438b0(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x443930
-void cLegoCar::FUN_00443930(sVec3* p_out, sQuat* p_rot)
+void cLegoCar::CalcWheeliePosOffset(sVec3* p_out, sQuat* p_rot)
 {
 	sVec3 mid;
 	sVec3 offset;
@@ -1220,7 +1220,7 @@ void cLegoCar::VTable0x3c(const sName24* p_name, void* p_data)
 		m_unk0x1bc->VTable0x3c(&g_hitAnIceSpike, p_value);
 	}
 	if (name->FUN_inline_Equals(&g_pitSurfaceContact)) {
-		FUN_004445e0(*(float*) p_value);
+		NotifyPitFix(*(float*) p_value);
 	}
 }
 
@@ -1245,7 +1245,7 @@ int cLegoCar::VTable0x44(int p_a, int p_b)
 			m_unk0x240 = limit;
 		}
 	}
-	((cLegoRacer*) m_unk0x1bc)->FUN_00449750((cCamera*) p_a, (int*) p_b, m_unk0x240, scale);
+	((cLegoRacer*) m_unk0x1bc)->ProcessNormalRacerCamera((cCamera*) p_a, (int*) p_b, m_unk0x240, scale);
 	return 1;
 }
 
@@ -1309,7 +1309,7 @@ inline void FUN_inline_ClearBit4(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x444370
-void cLegoCar::FUN_00444370()
+void cLegoCar::DisableCar()
 {
 	FUN_inline_Show(this);
 	FUN_inline_SetBit2(this);
@@ -1359,7 +1359,7 @@ inline float FUN_inline_CarLen3(float p_x, double p_y, double p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x443cd0
-void cLegoCar::FUN_00443cd0()
+void cLegoCar::SendThatCarToTheFudgeFactory()
 {
 	if (FUN_inline_At<unsigned char>(m_unk0x1bc, 0xd8) & 4) {
 		return;
@@ -1446,20 +1446,20 @@ void cLegoCar::FUN_00443cd0()
 			sVec3 pos = *body->GetPos();
 			sVec3 hit;
 			char scratch[12];
-			// called on the real class: the inline forwarder cUnk0x4c4200::FUN_004c4200 loads the object
+			// called on the real class: the inline forwarder cUnk0x4c4200::GetSupportPoint loads the object
 			// before the arguments (scratch rotation, G4)
-			if (((sUnk0x4faef0Owner*) FUN_inline_At<void*>(gpRaceData, 0x48))->FUN_004c4200(&pos, (sVec3*) scratch, &hit) != 0) {
+			if (((sUnk0x4faef0Owner*) FUN_inline_At<void*>(gpRaceData, 0x48))->GetSupportPoint(&pos, (sVec3*) scratch, &hit) != 0) {
 				up = hit;
 			}
 		}
-		target.FUN_004a5850(from, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
+		target.CreateLineOfSightOri(from, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
 		// match-only: double locals and the dot written twice (a clamp macro in the original?) keep the
 		// three matrix values on the FPU as copies, popped after the sum (b16 idiom, b13 double locals).
 		double mx = m->m_m[0][1];
 		double my = m->m_m[1][1];
 		double mz = m->m_m[2][1];
 		float d = (float) ((up.m_z * mz + up.m_y * my) + up.m_x * mx) < 0.0f ? 0.0f : (float) ((up.m_z * mz + up.m_y * my) + up.m_x * mx);
-		rot.FUN_004a5780(target, rot, (1.0f - d) * 0.08f);
+		rot.LinearInterpolatation(target, rot, (1.0f - d) * 0.08f);
 	}
 	else {
 		if (state == 1) {
@@ -1482,14 +1482,14 @@ void cLegoCar::FUN_00443cd0()
 		sum.m_x *= inv;
 		sum.m_y *= inv;
 		sum.m_z *= inv;
-		target.FUN_004a5850(fwd, sVec3C(0.0f, 0.0f, 0.0f), sum, 0);
-		rot.FUN_004a5780(target, rot, 0.08f);
+		target.CreateLineOfSightOri(fwd, sVec3C(0.0f, 0.0f, 0.0f), sum, 0);
+		rot.LinearInterpolatation(target, rot, 0.08f);
 	}
 	body->SetRot(&rot);
 }
 
 // FUNCTION: LEGORACERS2 0x444280
-void cLegoCar::FUN_00444280()
+void cLegoCar::SndCalcBestWheelSpeed()
 {
 	if (m_unk0x204) {
 		m_unk0x25c = 0;
@@ -1547,13 +1547,13 @@ void cLegoCar::FUN_004445a0()
 	m_unk0x2bc = m_unk0x2b0;
 	int again;
 	do {
-		again = m_unk0x298->FUN_0043f520(v);
+		again = m_unk0x298->AttatchNextBrick(v);
 		v += 0.3f;
 	} while (again);
 }
 
 // FUNCTION: LEGORACERS2 0x4445e0
-void cLegoCar::FUN_004445e0(float p_a)
+void cLegoCar::NotifyPitFix(float p_a)
 {
 	if (m_unk0x2ac == 0.0f) {
 		m_voices[5]->VTable0x34();
@@ -1562,7 +1562,7 @@ void cLegoCar::FUN_004445e0(float p_a)
 	if (m_unk0x2a8 == 0.0f) {
 		m_unk0x2a8 = 0.1f;
 		m_unk0x2a4 = p_a;
-		FUN_00444650(p_a);
+		FixCar(p_a);
 	}
 }
 
@@ -1573,7 +1573,7 @@ void cLegoCar::FUN_00444580(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x444650
-void cLegoCar::FUN_00444650(float p_a)
+void cLegoCar::FixCar(float p_a)
 {
 	if (m_unk0x2bc != m_unk0x2b0) {
 		if (m_unk0x2bc < m_unk0x2b8) {
@@ -1601,7 +1601,7 @@ void cLegoCar::FUN_00444650(float p_a)
 				}
 				p_a = chunk + p_a;
 				if (p_a > limit) {
-					m_unk0x298->FUN_0043f520(v);
+					m_unk0x298->AttatchNextBrick(v);
 					limit = limit + m_unk0x2c0;
 					v = v + 0.1f;
 				}
@@ -1612,7 +1612,7 @@ void cLegoCar::FUN_00444650(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4447f0
-void cLegoCar::FUN_004447f0(float p_a)
+void cLegoCar::DamageCar(float p_a)
 {
 	if (m_unk0x2bc > 0.0f && m_unk0x2a8 == 0.0f) {
 		float end = m_unk0x2bc - p_a;
@@ -1648,12 +1648,12 @@ void cLegoCar::FUN_004447f0(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x444960
-void cLegoCar::FUN_00444960()
+void cLegoCar::PinkEffectRepair()
 {
 	if (m_unk0x2bc >= m_unk0x2b8) {
 		float diff = m_unk0x2bc - m_unk0x2b8;
-		FUN_004447f0(diff);
-		FUN_00444650(diff);
+		DamageCar(diff);
+		FixCar(diff);
 	}
 }
 
@@ -1718,10 +1718,10 @@ void cLegoCarBody::FUN_00444a00(sLegoCarContact* p_contact, void* p_impact)
 	}
 	float speed = (float) sqrt(p_contact->m_unk0x30.FUN_00431ef0(p_contact->m_unk0x30)) * ratio;
 	if (FUN_inline_At<int>(car->m_unk0x1bc, 0x1b4) != -1 && other->VTable0x00(0) != 0 && speed > g_unk0x5315a0) {
-		car->m_unk0x1bc->FUN_0044afb0(5.0f);
+		car->m_unk0x1bc->TriggerShield(5.0f);
 	}
 	p_contact->m_a->GetPos();
-	((cUnk0x54*) other)->FUN_004a6440(); // mobilebody.cpp
+	((cUnk0x54*) other)->GetSurfaceProps(); // mobilebody.cpp
 	if ((g_unk0x554450 == 6 || speed >= g_unk0x5315a0) && g_unk0x554450 != 3 && FUN_inline_At<float>(this, 0x1d4) == 0.0f) {
 		sVec3 normal = p_contact->m_normal;
 		sVec3 vel = FUN_inline_At<sVec3>(this, 0xc0);
@@ -1784,7 +1784,7 @@ int cLegoCarBody::VTable0x34(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x444d70
-float cLegoCar::FUN_00444d70()
+float cLegoCar::GetSurfaceGrip()
 {
 	float cutoff = m_unk0x1bc->m_unk0x110;
 	float v = (1.0f - cutoff) * *m_unk0x1d4 + m_unk0x21c * 0.5f;
@@ -1797,7 +1797,7 @@ float cLegoCar::FUN_00444d70()
 // The sound factors are literals: the original pools them for this unit at 0x531668 - 0x531680 in
 // descending order of first use, and multiplies the local first (a const float global loads first).
 // FUNCTION: LEGORACERS2 0x444db0
-void cLegoCar::FUN_00444db0()
+void cLegoCar::ProcessSounds()
 {
 	float local14 = 0.8f;
 	float a = m_unk0x25c;
@@ -1904,22 +1904,22 @@ cCarShellManager::cCarShellManager()
 // FUNCTION: LEGORACERS2 0x4451d0
 cCarShellManager::~cCarShellManager()
 {
-	FUN_004451e0();
+	FatalIfInitialised();
 }
 
 // FUNCTION: LEGORACERS2 0x4451e0
-void cCarShellManager::FUN_004451e0()
+void cCarShellManager::FatalIfInitialised()
 {
 	if (m_items || m_count || m_unk0x14 || m_unk0x0c) {
-		FUN_004ab2a0("cCarShellManager Is Not Shutdown.");
+		Fatal("cCarShellManager Is Not Shutdown.");
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x445210
-void cCarShellManager::FUN_00445210()
+void cCarShellManager::ShutDownObject()
 {
 	if (!m_items && !m_count && !m_unk0x14 && !m_unk0x0c) {
-		FUN_004ab2a0("cCarShellManager Is Not Initialised.");
+		Fatal("cCarShellManager Is Not Initialised.");
 	}
 }
 
@@ -1947,7 +1947,7 @@ void cCarShellManager::FUN_004452e0()
 // FUNCTION: LEGORACERS2 0x4452f0
 void cCarShellManager::FUN_004452f0(cLegoCar* p_car)
 {
-	FUN_004451e0();
+	FatalIfInitialised();
 	m_unk0x18 = FUN_inline_Vec3(-2.0f, 0.0f, -2.0f);
 	m_unk0x24 = FUN_inline_Vec3(2.0f, 3.0f, 2.0f);
 	m_unk0x08 = *(int*) ((char*) p_car + 0x60);
@@ -1957,7 +1957,7 @@ void cCarShellManager::FUN_004452f0(cLegoCar* p_car)
 	cCarBrickManager* sub = p_car->m_unk0x298;
 	FUN_00445240(*(cLegoShellBrick***) ((char*) sub + 0x64), *(int*) ((char*) sub + 0x60));
 	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
-	FUN_00445560();
+	SetShellSize();
 	pCollisionSystem->FUN_004b9900((int*) m_unk0x08, (int) m_unk0x14);
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	FUN_004b9850(m_unk0x08);
@@ -1966,7 +1966,7 @@ void cCarShellManager::FUN_004452f0(cLegoCar* p_car)
 // FUNCTION: LEGORACERS2 0x4453f0
 void cCarShellManager::FUN_004453f0()
 {
-	FUN_00445210();
+	ShutDownObject();
 	FUN_004b9890(&m_unk0x14);
 	FUN_004452e0();
 	FUN_004b9870(&m_unk0x10);
@@ -1980,21 +1980,21 @@ void cCarShellManager::FUN_004453f0()
 }
 
 // FUNCTION: LEGORACERS2 0x445450
-void cCarShellManager::FUN_00445450(int p_index)
+void cCarShellManager::DetachBrick(int p_index)
 {
 	if (p_index < 0 || p_index > m_count + 1) {
-		FUN_004ab2a0("Bad Brick Index.");
+		Fatal("Bad Brick Index.");
 	}
 	m_items[p_index] = 0;
 	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
-	FUN_00445560();
+	SetShellSize();
 }
 
 // FUNCTION: LEGORACERS2 0x4454b0
-void cCarShellManager::FUN_004454b0(int p_index, cLegoShellBrick* p_brick)
+void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 {
 	if (p_index < 0 || p_index > m_count + 1) {
-		FUN_004ab2a0("Bad Brick Index.");
+		Fatal("Bad Brick Index.");
 	}
 	m_items[p_index] = *(int*) ((char*) p_brick + 0x60);
 	sMatrix33 m;
@@ -2002,13 +2002,13 @@ void cCarShellManager::FUN_004454b0(int p_index, cLegoShellBrick* p_brick)
 	m.FUN_004a4d30(rot);
 	pCollisionSystem->VTable0x10((cCollisionObject*) m_items[p_index], p_brick->FUN_00440060(), (int) &m, 1);
 	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
-	FUN_00445560();
+	SetShellSize();
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	FUN_004b9850(m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x445560
-void cCarShellManager::FUN_00445560()
+void cCarShellManager::SetShellSize()
 {
 	float* box = *(float**) ((char*) m_unk0x14 + 0x10);
 	sVec3 ext = *(sVec3*) (box + 12);
@@ -2078,7 +2078,7 @@ struct sLegoCarEngineVoice {
 };
 
 // FUNCTION: LEGORACERS2 0x445640
-void cLegoCar::FUN_00445640(float p_a)
+void cLegoCar::SetFeedback(float p_a)
 {
 	sLegoCarParams* params = m_unk0x1bc;
 	float* tuning = &FUN_inline_At<float>(params, 0xe4);
@@ -2109,7 +2109,7 @@ void cLegoCar::FUN_00445640(float p_a)
 				if (f > 1.0f) {
 					f = 1.0f;
 				}
-				if (FUN_004b99b0()->m_float1.FUN_inline_Next01() > 0.5f) {
+				if (GetRandomWrapper()->m_float1.FUN_inline_Next01() > 0.5f) {
 					f = f * -1.0f;
 				}
 				FUN_inline_At<cLegoEngineSound*>(params, 0x1f0)->VTable0x34(f);
@@ -2118,7 +2118,7 @@ void cLegoCar::FUN_00445640(float p_a)
 				unsigned int last = FUN_inline_At<unsigned int>(this, 0x290);
 				if (g_unk0x549bb8 - last > 3) {
 					float size = FUN_inline_At<float>(this, 0x2c8);
-					g_unk0x5544c8->FUN_0043ccc0(FUN_inline_At<int>(this, 0x2cc), (sVec3*) ((char*) this + 0x78), size);
+					g_unk0x5544c8->StartCollSFX(FUN_inline_At<int>(this, 0x2cc), (sVec3*) ((char*) this + 0x78), size);
 					last = g_unk0x549bb8;
 				}
 				FUN_inline_At<unsigned int>(this, 0x290) = last;
@@ -2201,7 +2201,7 @@ void cLegoCarBody::FUN_00445990(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x445a80
-void cLegoCar::FUN_00445a80(int p_a, cRenderObject* p_model)
+void cLegoCar::ManageTextureAnimation(int p_a, cRenderObject* p_model)
 {
 	int count;
 	char* base = *(char**) ((char*) p_model + 8);
@@ -2212,7 +2212,7 @@ void cLegoCar::FUN_00445a80(int p_a, cRenderObject* p_model)
 		int n = *(int*) (group + 8);
 		char* entry = *(char**) (group + 0x10);
 		for (; n > 0; n--, entry += 0x3c) {
-			sUnk0x4c06d0* material = g_renderer->FUN_004c06d0(*(short*) (entry + 4));
+			sUnk0x4c06d0* material = g_renderer->GetMaterial(*(short*) (entry + 4));
 			if (material && !strcmp((char*) material + 0x4c, tracks)) {
 				if (p_a == 1) {
 					g_unk0x5543f8.FUN_0045edf0((int) p_model, this ? (cMobileBody*) this : 0, *(short*) (entry + 0x20));

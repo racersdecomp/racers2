@@ -22,9 +22,9 @@ sVec2 g_cursorSize(25.0f / 512.0f, 1.0f / 12.0f);
 sVec2 g_cursorHotSpot(3.0f / 512.0f, 1.0f / 192.0f);
 
 // FUNCTION: LEGORACERS2 0x423ec0
-void cMouseControl::FUN_00423ec0()
+void cMouseControl::Begin()
 {
-	m_enabled = g_unk0x554470->m_input->FUN_0042b200(3) != 0;
+	m_enabled = g_unk0x554470->m_input->IsControllerActive(3) != 0;
 
 	sUnk0x554488* table = g_unk0x554488;
 	sSpriteDescPod desc;
@@ -34,15 +34,15 @@ void cMouseControl::FUN_00423ec0()
 	desc.m_rect[1].m_y = ry + g_cursorSize.m_y;
 	*(sSpriteTexEntry*) &desc.m_texture = table->m_entries[0x10d];
 	desc.m_layer = 0xf;
-	m_sprite = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
-	m_sprite->FUN_004b2e20(m_enabled);
+	m_sprite = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+	m_sprite->SetVisibility(m_enabled);
 }
 
 // FUNCTION: LEGORACERS2 0x423fd0
 void cMouseControl::FUN_00423fd0()
 {
 	if (m_sprite) {
-		m_sprite->FUN_004b2e00();
+		m_sprite->Free();
 		m_sprite = 0;
 	}
 	m_enabled = 0;
@@ -54,11 +54,11 @@ const float g_cursorSpeed = 0.25f;
 
 
 // FUNCTION: LEGORACERS2 0x423ff0
-void cMouseControl::FUN_00423ff0(const sRawInput* p_input)
+void cMouseControl::Update(const sRawInput* p_input)
 {
 	if (m_enabled) {
 		sPoint2 pos;
-		FUN_00424130((sVec2*) &pos);
+		GetCursorPosition((sVec2*) &pos);
 
 		pos.m_x += (float) p_input->m_d[0] * (1.0f / 127.0f) * g_cursorSpeed;
 		if (pos.m_x < 0.0f) {
@@ -87,18 +87,18 @@ void cMouseControl::FUN_004240e0(const sVec2* p_pos)
 {
 	sVec2 pos = *p_pos;
 	pos -= g_cursorHotSpot;
-	m_sprite->FUN_004b2e40(&pos);
+	m_sprite->SetPosition(&pos);
 }
 
 // FUNCTION: LEGORACERS2 0x424130
-void cMouseControl::FUN_00424130(sVec2* p_pos)
+void cMouseControl::GetCursorPosition(sVec2* p_pos)
 {
 	*p_pos = m_sprite->m_desc.m_rect[0];
 	*p_pos += g_cursorHotSpot;
 }
 
 // FUNCTION: LEGORACERS2 0x424160
-void cMouseControl::FUN_00424160(int p_pressed)
+void cMouseControl::SetCursorActive(int p_pressed)
 {
 	if (m_enabled) {
 		*(sSpriteTexEntry*) &m_sprite->m_desc.m_mat.m_texture = g_unk0x554488->m_entries[p_pressed ? 0x10c : 0x10d];
@@ -106,23 +106,23 @@ void cMouseControl::FUN_00424160(int p_pressed)
 }
 
 // FUNCTION: LEGORACERS2 0x4241a0
-int cMouseControl::FUN_004241a0(cTextString* p_text)
+int cMouseControl::IsCursorWithinStringBounds(cTextString* p_text)
 {
 	sPoint2 min;
 	sPoint2 max;
 	sPoint2 pos;
-	p_text->FUN_004b3f30((sVec2*) &min, (sVec2*) &max);
-	FUN_00424130((sVec2*) &pos);
+	p_text->GetStringBounds((sVec2*) &min, (sVec2*) &max);
+	GetCursorPosition((sVec2*) &pos);
 	return min.m_x <= pos.m_x && max.m_x >= pos.m_x && min.m_y <= pos.m_y && max.m_y >= pos.m_y;
 }
 
 // FUNCTION: LEGORACERS2 0x424220
-int cMouseControl::FUN_00424220(cOverlay* p_sprite)
+int cMouseControl::IsCursorWithinOverlayBounds(cOverlay* p_sprite)
 {
 	sPoint2 min;
 	sPoint2 max;
 	sPoint2 pos;
-	p_sprite->FUN_004b2fd0((sVec2*) &min, (sVec2*) &max);
-	FUN_00424130((sVec2*) &pos);
+	p_sprite->GetOverlayBounds((sVec2*) &min, (sVec2*) &max);
+	GetCursorPosition((sVec2*) &pos);
 	return min.m_x <= pos.m_x && max.m_x >= pos.m_x && min.m_y <= pos.m_y && max.m_y >= pos.m_y;
 }

@@ -120,7 +120,7 @@ sGridVec3& sGridVec3::FUN_004f88c0(float p_scale, const sGridVec3* p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x4f88f0
-int FUN_004f88f0(float p_x, float p_y, float p_dx, float p_dy, int p_w, int p_h, tGridCellCallback p_callback)
+int Rasterise(float p_x, float p_y, float p_dx, float p_dy, int p_w, int p_h, tGridCellCallback p_callback)
 {
 	if (FUN_004f8ab0(&p_x, &p_y, &p_dx, &p_dy, (float) p_w, (float) p_h)) {
 		float cellX = (float) FUN_inline_FloatToInt(p_x - 0.5f) + 0.5f;
@@ -291,6 +291,6 @@ void FUN_004f8da0(float p_x0, float p_z0, float p_x1, float p_z1, float p_origin
 {
 	float scaleX = (float) p_cellsX / p_sizeX;
 	float scaleZ = (float) p_cellsZ / p_sizeZ;
-	FUN_004f88f0((p_x0 - p_originX) * scaleX, (p_z0 - p_originZ) * scaleZ, scaleX * p_x1, scaleZ * p_z1, p_cellsX,
+	Rasterise((p_x0 - p_originX) * scaleX, (p_z0 - p_originZ) * scaleZ, scaleX * p_x1, scaleZ * p_z1, p_cellsX,
 		p_cellsZ, p_callback);
 }

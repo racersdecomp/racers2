@@ -5,7 +5,7 @@
 #include "stubs.h"
 
 // On-screen profiler (0x4e71a0 - 0x4e7abf): named timers drawn as bars, with marker lines at
-// 1/60, 1/120 and 1/240 s. FUN_0049adc0 reports it as disabled in the shipped game.
+// 1/60, 1/120 and 1/240 s. TimeBar_UserFunc_SetParams reports it as disabled in the shipped game.
 
 // ---------------------------------------------------------------------------
 // Placeholder declarations of what the profiler passes to the overlay manager (overlay.h).
@@ -114,7 +114,7 @@ struct sUnk0x4b3470Desc {
 	int m_unk0x30;        // 0x30
 };
 
-void FUN_0049adc0(float* p_scale, int* p_enabled, sFileName* p_fontName);
+void TimeBar_UserFunc_SetParams(float* p_scale, int* p_enabled, sFileName* p_fontName);
 
 // ---------------------------------------------------------------------------
 // Profiler
@@ -148,7 +148,7 @@ public:
 	cOverlay* m_markers[0x14]; // 0x210
 };
 
-int FUN_004e71c0(const sName24& p_name); // start a timer, returns a handle
-void FUN_004e77f0(int p_handle);         // stop a timer
+int TimeBar_Start(const sName24& p_name); // start a timer, returns a handle
+void TimeBar_Stop(int p_handle);         // stop a timer
 
 #endif // PROFILE_H

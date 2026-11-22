@@ -102,8 +102,8 @@ cObject* cModelAndSpotLightFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_de
 void cModelAndSpotLight::SetDirection(const sVec3* p_direction)
 {
 	m_direction = *p_direction;
-	m_rotation.FUN_004a5910(m_direction, m_up, 0);
-	m_unk0x48->FUN_004a9ff0((int) &m_rotation);
+	m_rotation.CreateDirectionOri(m_direction, m_up, 0);
+	m_unk0x48->SetOrientation((int) &m_rotation);
 }
 
 // FUNCTION: LEGORACERS2 0x4fffc0
@@ -116,10 +116,10 @@ void cModelAndSpotLight::FUN_004a2f10()
 		m_up = sVec3Init(0.0f, 1.0f, 0.0f);
 	}
 
-	m_rotation.FUN_004a5910(m_direction, m_up, 0);
-	m_unk0x48->FUN_004a9d90((int) &m_position);
-	m_unk0x48->FUN_004a9ff0((int) &m_rotation);
-	m_unk0x48->FUN_004a9880();
+	m_rotation.CreateDirectionOri(m_direction, m_up, 0);
+	m_unk0x48->SetPosition((int) &m_position);
+	m_unk0x48->SetOrientation((int) &m_rotation);
+	m_unk0x48->Initialise();
 	cSpotLight::FUN_004a2f10();
 }
 
@@ -127,7 +127,7 @@ void cModelAndSpotLight::FUN_004a2f10()
 void cModelAndSpotLight::FUN_004a2fe0()
 {
 	cObject::FUN_004a2fe0();
-	m_unk0x48->FUN_004a9b40();
+	m_unk0x48->ShutDown();
 }
 
 // SYNTHETIC: LEGORACERS2 0x5000e0

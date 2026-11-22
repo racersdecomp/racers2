@@ -65,5 +65,5 @@ void FUN_004f1270(cObject* p_object, sVec3* p_x, sVec3* p_y, sVec3* p_z)
 // FUNCTION: LEGORACERS2 0x4f12e0
 float FUN_004f12e0()
 {
-	return 1.0f / FUN_0049a760()->GetFrameRate();
+	return 1.0f / GetApp()->GetFrameRate();
 }

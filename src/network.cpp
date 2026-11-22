@@ -88,8 +88,8 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 		DWORD bytes = 0;
 		HRESULT result = m_peer->GetPeerInfo(message->dpnidPlayer, NULL, &bytes, 0);
 		if (result == 0 || result == DPNERR_BUFFERTOOSMALL) {
-			cMemorySystem* mm = cMemorySystem::GetInstance();
-			DPN_PLAYER_INFO* info = (DPN_PLAYER_INFO*) mm->FUN_004a40d0(bytes, "DirectPlay peer info");
+			cMemorySystem* mm = cMemorySystem::GetMemorySys();
+			DPN_PLAYER_INFO* info = (DPN_PLAYER_INFO*) mm->GetMemoryHigh(bytes, "DirectPlay peer info");
 			ZERO_VARS(info, bytes, peerinfo)
 			info->dwSize = sizeof(DPN_PLAYER_INFO);
 			result = m_peer->GetPeerInfo(message->dpnidPlayer, info, &bytes, 0);
@@ -120,13 +120,13 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 				}
 				if ((info->dwPlayerFlags & DPNPLAYER_LOCAL) != 0) {
 					m_localDpnid = message->dpnidPlayer;
-					cMemorySystem::GetInstance()->Free(info);
+					cMemorySystem::GetMemorySys()->Free(info);
 					return 0;
 				}
 				if (FUN_004b26b0() == m_localDpnid) {
 					FUN_004f3620(message->dpnidPlayer, player->m_playerId);
 				}
-				cMemorySystem::GetInstance()->Free(info);
+				cMemorySystem::GetMemorySys()->Free(info);
 				return 0;
 			}
 		}
@@ -137,7 +137,7 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 		return 0;
 	case DPN_MSGID_HOST_MIGRATE:
 		if (((DPNMSG_HOST_MIGRATE*) p_event->m_message)->dpnidNewHost == m_localDpnid) {
-			FUN_004ab3b0("Asked to become the new host");
+			MyPrintf("Asked to become the new host");
 			return 0;
 		}
 		break;
@@ -371,7 +371,7 @@ void cNetPacketPool::FUN_004f3820(unsigned int p_a, int p_b, int p_c)
 	m_numA = quarter;
 	m_numC = quarter;
 
-	char* data = (char*) cMemorySystem::GetInstance()->Alloc(total, "Network packets");
+	char* data = (char*) cMemorySystem::GetMemorySys()->GetMemory(total, "Network packets");
 	int count = m_numSlots;
 	m_buffer = data;
 	sNetPoolSlot* slot = new sNetPoolSlot[count];
@@ -409,7 +409,7 @@ void cNetPacketPool::FUN_004f3930()
 	m_lock = 1;
 	delete m_slots;
 	m_slots = 0;
-	cMemorySystem* memManager = cMemorySystem::GetInstance();
+	cMemorySystem* memManager = cMemorySystem::GetMemorySys();
 	memManager->Free(m_buffer);
 	m_buffer = 0;
 	m_lock = 0;
@@ -692,7 +692,7 @@ void cNetSendTable::FUN_004f3dd0()
 // FUNCTION: LEGORACERS2 0x4f3e70
 void cNetQueue::FUN_004f3e70(int p_size)
 {
-	char* buffer = (char*) cMemorySystem::GetInstance()->Alloc(p_size, "Network receive buffer");
+	char* buffer = (char*) cMemorySystem::GetMemorySys()->GetMemory(p_size, "Network receive buffer");
 	m_write = buffer;
 	m_read = buffer;
 	m_buffer = buffer;
@@ -709,7 +709,7 @@ void cNetQueue::FUN_004f3eb0()
 	while (m_lock == 1) {
 	}
 	m_lock = 1;
-	cMemorySystem* memManager = cMemorySystem::GetInstance();
+	cMemorySystem* memManager = cMemorySystem::GetMemorySys();
 	memManager->Free(m_buffer);
 	m_buffer = 0;
 	m_lock = 0;
@@ -864,7 +864,7 @@ void cNetwork::FUN_004f4190(cController* p_record, sControllerState* p_state, un
 	packet.m_type = -100;
 	int axis = 0;
 	do {
-		packet.m_state.FUN_00448750(axis, 0);
+		packet.m_state.SetAxis(axis, 0);
 		axis++;
 	} while (axis < 2);
 	packet.m_state.m_unk0x00 = 0;

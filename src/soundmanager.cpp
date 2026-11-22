@@ -90,12 +90,12 @@ cPS2SoundInterface::~cPS2SoundInterface()
 	FUN_004b07e0();
 	FUN_004eec30();
 
-	cMemorySystem::GetInstance()->m_useCrt = 1;
+	cMemorySystem::GetMemorySys()->m_useCrt = 1;
 	if (g_soundDriver) {
 		delete g_soundDriver;
 		g_soundDriver = NULL;
 	}
-	cMemorySystem::GetInstance()->m_useCrt = 0;
+	cMemorySystem::GetMemorySys()->m_useCrt = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4af4e0
@@ -115,7 +115,7 @@ void cPS2SoundInterface::FUN_004af4e0()
 	VTable0x28(0.0f, 0.0f);
 	m_dt = FUN_004f12e0();
 
-	cMemorySystem::GetInstance()->m_useCrt = 1;
+	cMemorySystem::GetMemorySys()->m_useCrt = 1;
 
 	switch (m_mode) {
 	case 0:
@@ -155,7 +155,7 @@ void cPS2SoundInterface::FUN_004af4e0()
 		break;
 	}
 
-	cMemorySystem::GetInstance()->m_useCrt = 0;
+	cMemorySystem::GetMemorySys()->m_useCrt = 0;
 
 	FUN_004b02d0();
 	FUN_004b07c0();
@@ -589,7 +589,7 @@ int cPS2SoundInterface::VTable0x48(int p_index)
 {
 	DWORD status;
 	if (m_voices[p_index].m_buffer->GetStatus(&status)) {
-		FUN_004ab2a0("Invalid Parameter");
+		Fatal("Invalid Parameter");
 	}
 
 	return (status & 0xff) & DSBSTATUS_PLAYING;

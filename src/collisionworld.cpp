@@ -107,7 +107,7 @@ void scPartitioner::FUN_004f5340(scPartitionerInfo* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5370
-void scPartitioner::FUN_004f5370()
+void scPartitioner::Intersect()
 {
 	pCollisionManager->m_count = 0;
 	m_unk0x00->FUN_005088b0(m_unk0x04);
@@ -115,7 +115,7 @@ void scPartitioner::FUN_004f5370()
 }
 
 // FUNCTION: LEGORACERS2 0x4f53a0
-int scPartitioner::FUN_004f53a0(sVec3* p_centre, float p_radius, int p_a)
+int scPartitioner::GetClosestMobiles(sVec3* p_centre, float p_radius, int p_a)
 {
 	scPartitionerInfo volume(p_centre, p_radius);
 	int result = m_unk0x04->Query(&volume, (sCollisionShape**) p_a);
@@ -123,7 +123,7 @@ int scPartitioner::FUN_004f53a0(sVec3* p_centre, float p_radius, int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4f53e0
-int scPartitioner::FUN_004f53e0(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result)
+int scPartitioner::RayIntersect(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result)
 {
 	scPartitionerInfo volume(p_start, p_end);
 	sVec3 dir = *p_end;

@@ -363,7 +363,7 @@ const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index)
 	} else {
 		pairs = p_config->m_pairs1;
 	}
-	return FUN_004155b0(p_config->m_mode, pairs + p_index);
+	return GetUnicodeStringFromMapping(p_config->m_mode, pairs + p_index);
 }
 
 // The text of entry p_index of a key-name table: the entry's own text, or its localised string;
@@ -375,7 +375,7 @@ static inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int
 		text = p_entry->m_text;
 	}
 	else {
-		g_unk0x679b70->FUN_004b78c0(p_entry->m_id, &text);
+		g_unk0x679b70->GetString(p_entry->m_id, &text);
 		if ((p_entry->m_id == 0x23c || p_entry->m_id == 0x390) && p_type == 3 && p_index != -1) {
 			int number = p_index + 1;
 			wchar_t* dest = g_unk0x6ff400;
@@ -403,7 +403,7 @@ static inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int
 }
 
 // FUNCTION: LEGORACERS2 0x4155b0
-const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding)
+const wchar_t* GetUnicodeStringFromMapping(int p_type, sCtlPair* p_binding)
 {
 	sMenuString* table = JoypadLookupTable;
 	if (p_type != 3) {
@@ -475,7 +475,7 @@ void cControllerConfig::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x415930
-void cControllerConfig::FUN_00415930(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config,
+void cControllerConfig::Begin(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config,
                                   sCtlConfig* p_other, int p_wrap)
 {
 	FUN_00419740();
@@ -497,18 +497,18 @@ void cControllerConfig::FUN_00415930(int p_id, sHudVec2* p_pos, int p_index, sCt
 
 	for (int i = 0; i < 15; i++) {
 		if (m_texts[i] == 0) {
-			m_texts[i] = g_overlayManager.FUN_004b3470(&desc, -1);
+			m_texts[i] = g_overlayManager.GetTextString(&desc, -1);
 		}
 	}
 
 	for (int j = 0; j < 11; j++) {
 		if (m_binds[j] == 0) {
-			m_binds[j] = g_overlayManager.FUN_004b3470(&desc, -1);
+			m_binds[j] = g_overlayManager.GetTextString(&desc, -1);
 		}
 	}
 
 	VTable0x00();
-	FUN_00416210();
+	SetUpOptions();
 }
 
 // FUNCTION: LEGORACERS2 0x415a60
@@ -525,7 +525,7 @@ void cControllerConfig::VTable0x0c()
 	cTextString** bind = &m_binds[10];
 	for (int i = 0; i < 11; i++, bind--) {
 		if (*bind != 0) {
-			(*bind)->FUN_004b3920();
+			(*bind)->Free();
 			*bind = 0;
 		}
 	}
@@ -533,7 +533,7 @@ void cControllerConfig::VTable0x0c()
 	cTextString** text = &m_texts[14];
 	for (int j = 0; j < 15; j++, text--) {
 		if (*text != 0) {
-			(*text)->FUN_004b3920();
+			(*text)->Free();
 			*text = 0;
 		}
 	}
@@ -646,7 +646,7 @@ int cControllerConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 		replacement.m_kind = kind;
 		replacement.m_value = pressed;
 		sCtlPair old = base[slot];
-		const wchar_t* name = FUN_004155b0(type, &replacement);
+		const wchar_t* name = GetUnicodeStringFromMapping(type, &replacement);
 		if (name == 0 || *name == 0) {
 			return 0;
 		}
@@ -670,7 +670,7 @@ int cControllerConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 
 				if (other[other_slot].m_value == replacement.m_value && other[other_slot].m_kind == replacement.m_kind) {
 					other[other_slot] = old;
-					const wchar_t* oldName = FUN_004155b0(type, &old);
+					const wchar_t* oldName = GetUnicodeStringFromMapping(type, &old);
 					if (oldName != 0) {
 						m_binds[row]->FUN_004b3980(oldName, 0xd, 0);
 					}
@@ -681,7 +681,7 @@ int cControllerConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 		}
 
 		base[slot] = replacement;
-		const wchar_t* newName = FUN_004155b0(type, &replacement);
+		const wchar_t* newName = GetUnicodeStringFromMapping(type, &replacement);
 		if (newName != 0) {
 			m_binds[m_editing]->FUN_004b3980(newName, 0xd, 0);
 		}
@@ -729,7 +729,7 @@ int cControllerConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 				}
 			}
 
-			FUN_00416210();
+			SetUpOptions();
 			return 0;
 		}
 	}
@@ -762,8 +762,8 @@ int cControllerConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 	} while (m_texts[next]->m_text[0] == 0);
 
 	if (next != current) {
-		FUN_00416700(current, 0);
-		FUN_00416700(next, 1);
+		HighlightOption(current, 0);
+		HighlightOption(next, 1);
 		m_selected = next;
 		*p_out = 3;
 	}
@@ -783,7 +783,7 @@ int cControllerConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 			}
 
 			((cGameManager*) &g_unk0x5543f8)->FUN_0040a000((sControllerConfig*) &m_config, m_config.m_mode, dev);
-			FUN_00416210();
+			SetUpOptions();
 			*p_out = 0;
 			break;
 		}
@@ -826,14 +826,14 @@ void cControllerConfig::VTable0x14(const sVec2* p_a, const sVec2* p_b)
 	cTextString** text = m_texts;
 	for (int i = 0; i < 15; i++, text++) {
 		if (*text != 0) {
-			(*text)->FUN_004b3ee0((sVec2*) p_a, (sVec2*) p_b);
+			(*text)->SetClipWindow((sVec2*) p_a, (sVec2*) p_b);
 		}
 	}
 
 	cTextString** bind = m_binds;
 	for (int j = 0; j < 11; j++, bind++) {
 		if (*bind != 0) {
-			(*bind)->FUN_004b3ee0((sVec2*) p_a, (sVec2*) p_b);
+			(*bind)->SetClipWindow((sVec2*) p_a, (sVec2*) p_b);
 		}
 	}
 
@@ -852,7 +852,7 @@ void cControllerConfig::VTable0x00()
 	m_unk0x38 = sVec2(1.0f, 1.0f);
 	m_unk0x40 = sVec2(0.0f, 0.0f);
 	float width = FUN_00416780();
-	float height = FUN_004167e0();
+	float height = GetMaxButtonStringWidth();
 	float diff = (width - height) * 0.5f;
 	float margin = g_unk0x52fa88 * 0.5f;
 	m_boundsMin = *(sVec2*) &m_posX;
@@ -866,7 +866,7 @@ void cControllerConfig::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x416210
-void cControllerConfig::FUN_00416210()
+void cControllerConfig::SetUpOptions()
 {
 	int type = m_config.m_mode;
 	for (int i = 0; i < 15; i++) {
@@ -887,7 +887,7 @@ void cControllerConfig::FUN_00416210()
 	pos.m_y = (g_unk0x52fa84 + pos.m_y) + g_ccLineGap;
 	title->FUN_004b3b10(0xa9, 0xd, 0);
 	title->FUN_004b3bb0(number, 1);
-	title->FUN_004b3d40((sVec2*) &pos, -1);
+	title->SetPosition((sVec2*) &pos, -1);
 	pos.m_x = right;
 
 	int vals[3];
@@ -934,7 +934,7 @@ void cControllerConfig::FUN_00416210()
 		m_list1->VTable0x0c();
 	}
 
-	m_list1->FUN_0041bc20(-1, (sVec2*) &pos, ids, count, selected, vals, 1, g_unk0x52fa80, m_unk0x184, 1);
+	m_list1->Begin(-1, (sVec2*) &pos, ids, count, selected, vals, 1, g_unk0x52fa80, m_unk0x184, 1);
 	if (m_list2->m_active != 0) {
 		m_list2->VTable0x0c();
 	}
@@ -946,12 +946,12 @@ void cControllerConfig::FUN_00416210()
 		pos.m_y = g_ccLineGap + pos.m_y;
 		pos.m_x = left;
 		text->FUN_004b3b10(0x33d, 9, 0);
-		text->FUN_004b3d40((sVec2*) &pos, -1);
+		text->SetPosition((sVec2*) &pos, -1);
 		int ids2[2];
 		ids2[0] = 0xe6;
 		ids2[1] = 0xe7;
 		pos.m_x = right;
-		m_list2->FUN_0041bc20(-1, (sVec2*) &pos, ids2, 2, m_config.m_unk0x08 == 0, 0, 1, g_unk0x52fa80, m_unk0x184, 1);
+		m_list2->Begin(-1, (sVec2*) &pos, ids2, 2, m_config.m_unk0x08 == 0, 0, 1, g_unk0x52fa80, m_unk0x184, 1);
 	}
 	else if (type == 1) {
 		for (row = 0; row < 2; row++) {
@@ -973,15 +973,15 @@ void cControllerConfig::FUN_00416210()
 			text->FUN_004b3b10(label, 9, 0);
 			pos.m_y = g_ccLineGap + pos.m_y;
 			pos.m_x = left;
-			text->FUN_004b3d40((sVec2*) &pos, -1);
-			const wchar_t* name = FUN_004155b0(1, &m_config.m_pairs0[row]);
+			text->SetPosition((sVec2*) &pos, -1);
+			const wchar_t* name = GetUnicodeStringFromMapping(1, &m_config.m_pairs0[row]);
 			cTextString* bind = m_binds[bindIndex];
 			if (name != 0) {
 				bind->FUN_004b3980(name, 9, 0);
 			}
 
 			pos.m_x = right;
-			bind->FUN_004b3d40((sVec2*) &pos, -1);
+			bind->SetPosition((sVec2*) &pos, -1);
 		}
 
 		pairs = m_config.m_pairs1;
@@ -1029,27 +1029,27 @@ rows:
 		text->FUN_004b3b10(label, 9, 0);
 		pos.m_y = g_ccLineGap + pos.m_y;
 		pos.m_x = left;
-		text->FUN_004b3d40((sVec2*) &pos, -1);
-		const wchar_t* name = FUN_004155b0(type, pair);
+		text->SetPosition((sVec2*) &pos, -1);
+		const wchar_t* name = GetUnicodeStringFromMapping(type, pair);
 		cTextString* bind = m_binds[row + 2];
 		if (name != 0) {
 			bind->FUN_004b3980(name, 0xd, 0);
 		}
 
 		pos.m_x = right;
-		bind->FUN_004b3d40((sVec2*) &pos, -1);
+		bind->SetPosition((sVec2*) &pos, -1);
 	}
 
 	cTextString* text = m_texts[13];
 	text->FUN_004b3b10(0x39c, 9, 0);
 	pos.m_y = g_ccLineGap + pos.m_y;
 	pos.m_x = left;
-	text->FUN_004b3d40((sVec2*) &pos, -1);
+	text->SetPosition((sVec2*) &pos, -1);
 	text = m_texts[14];
 	text->FUN_004b3b10(6, 9, 0);
 	pos.m_y = g_ccLineGap + pos.m_y;
 	pos.m_x = left;
-	text->FUN_004b3d40((sVec2*) &pos, -1);
+	text->SetPosition((sVec2*) &pos, -1);
 
 	while (m_texts[m_selected]->m_text[0] == 0) {
 		m_selected = m_selected + 1;
@@ -1061,17 +1061,17 @@ rows:
 	for (int n = 0; n < 15; n++) {
 		if (m_texts[n]->m_text[0] != 0) {
 			if (n == m_selected) {
-				FUN_00416700(n, 1);
+				HighlightOption(n, 1);
 			}
 			else {
-				FUN_00416700(n, 0);
+				HighlightOption(n, 0);
 			}
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x416700
-void cControllerConfig::FUN_00416700(int p_index, int p_on)
+void cControllerConfig::HighlightOption(int p_index, int p_on)
 {
 	cTextString* text = m_texts[p_index];
 	unsigned int colour;
@@ -1083,13 +1083,13 @@ void cControllerConfig::FUN_00416700(int p_index, int p_on)
 			colour = *(unsigned int*) &NiceBlueColour;
 		}
 
-		text->FUN_004b3df0(&colour);
+		text->SetColour(&colour);
 		text->m_desc.m_flags |= 0x40;
 		return;
 	}
 
 	colour = 0xffffffff;
-	text->FUN_004b3df0(&colour);
+	text->SetColour(&colour);
 	text->m_desc.m_flags &= 0xffffffbf;
 }
 
@@ -1114,7 +1114,7 @@ float cControllerConfig::FUN_00416780()
 }
 
 // FUNCTION: LEGORACERS2 0x4167e0
-float cControllerConfig::FUN_004167e0()
+float cControllerConfig::GetMaxButtonStringWidth()
 {
 	cTextString* measure = m_binds[10];
 	float widest = 0.0f;

@@ -56,7 +56,7 @@ public:
 	virtual void VTable0x38();
 	virtual void VTable0x3c(const sName24* p_name, void* p_data);
 
-	cAIEntity* FUN_00490130(void* p_key); // 0x490130 (bonuspickup.h cUnk0x5544a4): find the entity (by key) in the table at +0x19c
+	cAIEntity* DoesRacerHaveAWeapon(void* p_key); // 0x490130 (bonuspickup.h cUnk0x5544a4): find the entity (by key) in the table at +0x19c
 };
 
 // The game state object that 0x53e3c0 points at. Only the used fields are named.
@@ -134,9 +134,9 @@ inline cAIEvents* FUN_inline_AIEvents() { return (cAIEvents*) g_unk0x5544a4; }
 #include "bonuspickup.h"
 #include "pickupmanager.h"
 
-inline cAIEntity* cAIEvents::FUN_00490130(void* p_key)
+inline cAIEntity* cAIEvents::DoesRacerHaveAWeapon(void* p_key)
 {
-	return (cAIEntity*) ((cWeaponsManager*) this)->FUN_00490130((cObject*) p_key);
+	return (cAIEntity*) ((cWeaponsManager*) this)->DoesRacerHaveAWeapon((cObject*) p_key);
 }
 
 // The event names (0x576f50 ...) are eventnames.h's.

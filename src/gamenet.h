@@ -73,7 +73,7 @@ struct sNetPlayer {
 // A racer, as far as the session uses it.
 class cNetRacer {
 public:
-	void FUN_00449640(int p_a); // cLegoRacer's (aisupervisor.h; inline in gamenet.cpp)
+	void SetRacerControl(int p_a); // cLegoRacer's (aisupervisor.h; inline in gamenet.cpp)
 
 	char m_unk0x00[0x5c];
 	int m_playerId; // 0x5c
@@ -143,7 +143,7 @@ struct sNetMessage2 {
 	int m_flag;      // 0x2f8
 };
 
-// Sent by FUN_00494420 (0xbc bytes).
+// Sent by ServerStartingRace (0xbc bytes).
 struct sNetMessage16 {
 	int m_type;        // 0x00 0x16
 	int m_unk0x04;     // 0x04
@@ -163,7 +163,7 @@ struct sNetMessage16 {
 // The sound / event object at +0x8c of the global at 0x554470.
 class cNetSound {
 public:
-	void FUN_00423a00();
+	void End();
 	void FUN_00423a30(int p_id, sVec2* p_pos, float p_volume);
 };
 
@@ -197,28 +197,28 @@ public:
 
 	void FUN_004936d0();
 	void FUN_00493760(int p_id, int p_frames);
-	int FUN_004937f0();
+	int StartServer();
 	void FUN_004938b0();
 	int FUN_004938f0();
 	void FUN_00493930();
 	void FUN_00493970();
 	void FUN_00493990();
 	int FUN_004939c0(int p_index);
-	void FUN_00493c40(float p_time);
+	void ProcessServer(float p_time);
 	void FUN_004942f0(int p_to);
 	void FUN_00494330(int p_to);
 	void FUN_00494370(int p_to);
-	void FUN_004940c0(int p_to);
+	void BroadcastMyName(int p_to);
 	void FUN_00494170(int p_to);
 	void FUN_00494220(int p_to);
 	void FUN_004943b0();
-	void FUN_00494420();
-	void FUN_00493dd0(float p_time);
-	void FUN_00494670(float p_time);
+	void ServerStartingRace();
+	void ProcessClient(float p_time);
+	void MaintainPlayerData(float p_time);
 	int FUN_004949a0(float p_time);
-	void FUN_00494a50();
+	void LoadingComplete();
 	void FUN_00494ae0();
-	void FUN_00494b20();
+	void GetMyDataFromGameManager();
 	sNetName* FUN_00494cd0(int p_index);
 	void FUN_00494d10(int p_id);
 	int FUN_00494d80();

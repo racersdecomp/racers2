@@ -2,7 +2,7 @@
 #define TIMER_H
 
 // High resolution timer built on the CPU time stamp counter (0x4b2940 - 0x4b2d00). The only
-// instance is the function-local static returned by FUN_004b2960. The name cTimer is a guess.
+// instance is the function-local static returned by gpTimer. The name cTimer is a guess.
 // The rdtsc reads (0x4b2b90, 0x4b2bc0, 0x4b2c00) are hand-written inline assembly.
 // The members are only 4-byte aligned in the original (m_depth at 0x04, not 0x08).
 #pragma pack(push, 4)
@@ -34,6 +34,6 @@ public:
 
 #pragma pack(pop)
 
-cTimer* FUN_004b2960();
+cTimer* gpTimer();
 
 #endif // TIMER_H

@@ -26,7 +26,7 @@ cController::cController(int p_record)
 	m_unk0x178 = 0;
 
 	if (p_record) {
-		m_history = (sControllerState*) cMemorySystem::GetInstance()->Alloc(0x10000, "Controller Data");
+		m_history = (sControllerState*) cMemorySystem::GetMemorySys()->GetMemory(0x10000, "Controller Data");
 	}
 }
 
@@ -34,7 +34,7 @@ cController::cController(int p_record)
 cController::~cController()
 {
 	if (m_history) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(m_history);
 	}
 
@@ -118,7 +118,7 @@ void cController::FUN_004b7da0(const sControllerBinding* p_binding)
 }
 
 // FUNCTION: LEGORACERS2 0x4b7dd0
-cControllerInputDevice* cController::FUN_004b7dd0()
+cControllerInputDevice* cController::GetRealDevice()
 {
 	if (m_numBindings == 0) {
 		return NULL;
@@ -190,7 +190,7 @@ void cController::FUN_004b7f20(const sControllerState* p_state, unsigned int p_f
 }
 
 // FUNCTION: LEGORACERS2 0x4b7f60
-cController* cControlInterface::FUN_004b7f60(void* p_owner, int p_device, int p_create, int p_record)
+cController* cControlInterface::GetController(void* p_owner, int p_device, int p_create, int p_record)
 {
 	int i;
 	for (i = 0; i < m_numRecords; i++) {
@@ -213,15 +213,15 @@ cController* cControlInterface::FUN_004b7f60(void* p_owner, int p_device, int p_
 }
 
 // FUNCTION: LEGORACERS2 0x4b8010
-void cControlInterface::FUN_004b8010(void* p_owner, void* p_newOwner, int p_device, int p_newDevice)
+void cControlInterface::ReassignController(void* p_owner, void* p_newOwner, int p_device, int p_newDevice)
 {
-	FUN_004b7f60(p_owner, p_device, 0, 1)->FUN_004b7d80(p_newOwner, p_newDevice, 1);
+	GetController(p_owner, p_device, 0, 1)->FUN_004b7d80(p_newOwner, p_newDevice, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4b8040
-void cControlInterface::FUN_004b8040(void* p_owner, int p_device, int p_record, int p_defaults)
+void cControlInterface::AssignControls(void* p_owner, int p_device, int p_record, int p_defaults)
 {
-	FUN_004b7f60(p_owner, p_device, 1, p_record)->m_unk0x168 = NULL;
+	GetController(p_owner, p_device, 1, p_record)->m_unk0x168 = NULL;
 
 	if (p_defaults) {
 		sControllerBinding buttons[12];
@@ -271,29 +271,29 @@ void cControlInterface::FUN_004b8040(void* p_owner, int p_device, int p_record, 
 		}
 
 		for (i = 0; i < 2; i++) {
-			FUN_004b8220(p_owner, p_device, &axes[i]);
+			AddNewMapping(p_owner, p_device, &axes[i]);
 		}
 
 		for (i = 0; i < 12; i++) {
-			FUN_004b8220(p_owner, p_device, &buttons[i]);
+			AddNewMapping(p_owner, p_device, &buttons[i]);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b8220
-void cControlInterface::FUN_004b8220(void* p_owner, int p_device, const sControllerBinding* p_binding)
+void cControlInterface::AddNewMapping(void* p_owner, int p_device, const sControllerBinding* p_binding)
 {
-	FUN_004b7f60(p_owner, p_device, 0, 1)->FUN_004b7da0(p_binding);
+	GetController(p_owner, p_device, 0, 1)->FUN_004b7da0(p_binding);
 }
 
 // FUNCTION: LEGORACERS2 0x4b8250
-void cControlInterface::FUN_004b8250(void* p_owner, sControllerState* p_state, int p_device, int p_live)
+void cControlInterface::ReadController(void* p_owner, sControllerState* p_state, int p_device, int p_live)
 {
-	static sControllerState s_none;
+	static sControllerState NullData;
 
 	unsigned int frame = m_unk0x18 / m_ticksPerFrame;
-	cController* record = FUN_004b7f60(p_owner, p_device, 0, 1);
-	*p_state = s_none;
+	cController* record = GetController(p_owner, p_device, 0, 1);
+	*p_state = NullData;
 
 	if (record) {
 		if (record->m_unk0x178 && frame > m_frameOffset && gpNetworkManager->VTable0x80() &&
@@ -323,7 +323,7 @@ void cControlInterface::FUN_004b8250(void* p_owner, sControllerState* p_state, i
 				}
 
 				if (frame < m_frameOffset) {
-					*p_state = s_none;
+					*p_state = NullData;
 				}
 				else {
 					*p_state = *record->FUN_004b7e40(frame - m_frameOffset);
@@ -348,7 +348,7 @@ void cControlInterface::FUN_004b8250(void* p_owner, sControllerState* p_state, i
 	}
 }
 
-// 0x4b8450: compiler-generated destructor thunk for s_none, registered with atexit.
+// 0x4b8450: compiler-generated destructor thunk for NullData, registered with atexit.
 
 static inline void FUN_inline_TimeSub(sControllerTimeVal* p_a, const sControllerTimeVal* p_b)
 {
@@ -364,7 +364,7 @@ static inline void FUN_inline_TimeSub(sControllerTimeVal* p_a, const sController
 // FUNCTION: LEGORACERS2 0x4b8460
 void cControlInterface::FUN_004b8460(sControllerTime* p_time)
 {
-	cTimer* timer = FUN_004b2960();
+	cTimer* timer = gpTimer();
 	timer->VTable0x0c(&p_time->m_real.m_sec, &p_time->m_real.m_usec);
 	p_time->m_ticks = p_time->m_real.m_usec * m_rate / 1000000 + p_time->m_real.m_sec * m_rate;
 
@@ -450,7 +450,7 @@ int cControlInterface::FUN_004b85a0(int p_force)
 			cController* record = m_records[i];
 			if (record->m_unk0x178 == 0) {
 				record->m_state.Clear();
-				FUN_004b86f0(record, count);
+				PollInputDevice(record, count);
 			}
 		}
 	}
@@ -480,7 +480,7 @@ int cControlInterface::FUN_004b85a0(int p_force)
 // m_buttonsLo, 8 - 15 in m_buttonsHi) against a 0.5 threshold. Axes without input return to centre
 // (m_unk0x28 == 1: by the return step, == 2: halved), then are stored as (char) (value * 127).
 // Recording records copy the manager's m_frame into m_lastFrame. Returns 1.
-// Helpers of FUN_004b86f0 (compiler-inlined in the original). The jump-table cases are in the original's
+// Helpers of PollInputDevice (compiler-inlined in the original). The jump-table cases are in the original's
 // layout order 3, 4, 5, 0, 1, 2, 6, 7; the dec-chain switches are in value order (VC6 lays them out reversed).
 // Button p_index on when p_value >= 0.5 (the original compares a float at every site).
 static inline void FUN_inline_SetButton(cController* p_record, int p_index, float p_value)
@@ -547,7 +547,7 @@ static inline float FUN_inline_ControllerAbsBits(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x4b86f0
-int cControlInterface::FUN_004b86f0(cController* p_record, int p_frames)
+int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 {
 	cControlInterface* mgr = this;
 	sControllerState latest = *p_record->FUN_004b7eb0();
@@ -865,7 +865,7 @@ void cControlInterface::FUN_004b9030()
 // FUNCTION: LEGORACERS2 0x4b9040
 void cControlInterface::FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec)
 {
-	FUN_004b2960()->VTable0x0c(&m_unk0xb4.m_sec, &m_unk0xb4.m_usec);
+	gpTimer()->VTable0x0c(&m_unk0xb4.m_sec, &m_unk0xb4.m_usec);
 	unsigned int* usec = &m_unk0xb4.m_usec;
 	sControllerTimeVal* t = &m_unk0xb4;
 	t->m_usec -= m_unk0x9c.m_real.m_usec;
@@ -955,7 +955,7 @@ int cControlInterface::FUN_004b9280()
 }
 
 // FUNCTION: LEGORACERS2 0x4b92b0
-void sInputDeviceRecord::FUN_004b92b0(const sRawInput* p_raw)
+void sInputDeviceRecord::CalculateEdgeValues(const sRawInput* p_raw)
 {
 	unsigned int oldButtons = m_buttons;
 	unsigned int oldStick = m_stick;
@@ -982,7 +982,7 @@ void sInputDeviceRecord::FUN_004b92b0(const sRawInput* p_raw)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9370
-void sInputDeviceRecord::FUN_004b9370(const sInputDeviceRecord* p_other)
+void sInputDeviceRecord::MergeControlData(const sInputDeviceRecord* p_other)
 {
 	m_buttons |= p_other->m_buttons;
 	m_pressed |= p_other->m_pressed;

@@ -16,7 +16,7 @@ char g_unk0x6e47d8;
 void cPS2SoundInterface::VTable0x84(int p_a, int p_unused1, int p_unused2)
 {
 	if (m_unk0x24ba0 == 1) {
-		FUN_004ab3b0("SSFX Commentary already running");
+		MyPrintf("SSFX Commentary already running");
 		return;
 	}
 

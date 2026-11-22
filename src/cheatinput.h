@@ -36,10 +36,10 @@ public:
 	float FUN_00434150() { return ((cPauseMode*) this)->FUN_00434150(); }
 	void FUN_004175d0();                    // set up the patterns
 	void FUN_00417630();                    // clear the history
-	void FUN_00417640(cSecondaryControls* p_input);
+	void Update(cSecondaryControls* p_input);
 	void FUN_00417700(int p_key, int p_stick); // add a press
 	void FUN_00417790();                    // look for a sequence
-	void FUN_004178a0(int p_cheat);         // apply a cheat
+	void ActivateCheat(int p_cheat);         // apply a cheat
 
 	sInputHistoryEntry m_history[20]; // 0x00
 	int m_head;                       // 0xf0

@@ -15,7 +15,7 @@ void scTerrain::FUN_004fae20()
 // FUNCTION: LEGORACERS2 0x4fae40
 int scTerrain::FUN_004fae40(void* p_a)
 {
-	m_unk0x00->FUN_004c4cb0(this, p_a, ((int*) p_a)[3]);
+	m_unk0x00->BuildCollisionTerrain(this, p_a, ((int*) p_a)[3]);
 	return m_mesh.m_numTris > 0;
 }
 
@@ -30,7 +30,7 @@ int scTerrain::FUN_004fae70(float* p_sphere, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4faea0
-int scTerrain::FUN_004faea0(sUnk0x5069e0Obj* p_a, int p_b)
+int scTerrain::Intersect(sUnk0x5069e0Obj* p_a, int p_b)
 {
 	sUnk0x4faea0Arg local;
 	p_a->FUN_005069e0(&local);
@@ -75,7 +75,7 @@ int scTerrain::FUN_004faf60(float* p_a, float* p_b, sRayHit* p_c)
 	end.m_z = length * p_b[2] + end.m_z;
 	sVec3 out1;
 	sVec3 out2;
-	if (!m_unk0x00->FUN_004d6160(p_a, &end.m_x, &t, &out1.m_x, &out2.m_x)) {
+	if (!m_unk0x00->RayOccluded(p_a, &end.m_x, &t, &out1.m_x, &out2.m_x)) {
 		return 0;
 	}
 

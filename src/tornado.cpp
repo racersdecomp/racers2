@@ -112,13 +112,13 @@ void cWeaponNemesis::FUN_004a2f10()
 		for (i = 0; i < 16; i++) {
 			funnel[53] = (char) ((i + 1) / 10) + '0';
 			funnel[54] = (char) ((i + 1) % 10) + '0';
-			m_unk0x32dc[i] = g_renderer->FUN_004c0b70(funnel, 0, -1, 1, 1);
+			m_unk0x32dc[i] = g_renderer->LoadTexture(funnel, 0, -1, 1, 1);
 		}
 		char whisp[] = "game data\\common\\effects\\common\\textures\\tornado\\whisp01.tga";
 		for (i = 0; i < 6; i++) {
 			whisp[54] = (char) ((i + 1) / 10) + '0';
 			whisp[55] = (char) ((i + 1) % 10) + '0';
-			m_unk0x457c[i] = g_renderer->FUN_004c0b70(whisp, 0, -1, 1, 1);
+			m_unk0x457c[i] = g_renderer->LoadTexture(whisp, 0, -1, 1, 1);
 		}
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		static sName24 growName("Grow");
@@ -262,10 +262,10 @@ void cWeaponNemesis::FUN_004a2fe0()
 	sm->VTable0x3c(m_unk0x45a0);
 	sm->VTable0x3c(m_unk0x45a4);
 	for (int i = 5; i >= 0; i--) {
-		g_renderer->FUN_004c0ee0(m_unk0x457c[i], 1);
+		g_renderer->UnloadTexture(m_unk0x457c[i], 1);
 	}
 	for (int j = 15; j >= 0; j--) {
-		g_renderer->FUN_004c0ee0(m_unk0x32dc[j], 1);
+		g_renderer->UnloadTexture(m_unk0x32dc[j], 1);
 	}
 }
 
@@ -289,7 +289,7 @@ void cWeaponNemesis::VTable0x5c()
 	float* w = &m_unk0x1c0[6];
 	int n = 7;
 	do {
-		cRandom* rnd = FUN_004b99b0();
+		cRandom* rnd = GetRandomWrapper();
 		float scale = c_pi + c_pi;
 		if (rnd->m_unk0x48 == 0) {
 			scale = 0.0f;
@@ -386,7 +386,7 @@ int cWeaponNemesis::VTable0x18(float p_time)
 				m_unk0x194 = 0.0f;
 				m_unk0x1a8 = m_unk0x1a4 / g_unk0x53383c;
 			}
-			if (!(m_unk0x190->FUN_0044a4f0(0)->m_unk0x01 & 8)) {
+			if (!(m_unk0x190->GetControlData(0)->m_unk0x01 & 8)) {
 				m_unk0x188 = 4;
 				m_unk0x4594 &= ~1;
 				m_unk0x45a4->VTable0x34();
@@ -433,10 +433,10 @@ int cWeaponNemesis::VTable0x18(float p_time)
 		float s = m_unk0x1a4 * 0.5f;
 		float lo = -s;
 		sVec3 pos = m_unk0x198;
-		pos.m_x = FUN_inline_TorRange(FUN_004b99b0(), lo, s) + pos.m_x;
-		pos.m_y = FUN_inline_TorRange(FUN_004b99b0(), 0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
+		pos.m_x = FUN_inline_TorRange(GetRandomWrapper(), lo, s) + pos.m_x;
+		pos.m_y = FUN_inline_TorRange(GetRandomWrapper(), 0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
 		// match-only: -s here, lo above: the original copies lo's slot into the z call's parameter (inventory)
-		pos.m_z = FUN_inline_TorRange(FUN_004b99b0(), -s, s) + pos.m_z;
+		pos.m_z = FUN_inline_TorRange(GetRandomWrapper(), -s, s) + pos.m_z;
 		TorField<cTorParticles*>(g_unk0x55449c, 0x58)->FUN_004706d0(&pos, m_unk0x1a4 * 1.5f, 0xffff9030);
 		SetPos(&m_unk0x198);
 		return 1;
@@ -452,7 +452,7 @@ int cWeaponNemesis::VTable0x18(float p_time)
 int cWeaponNemesis::VTable0x24()
 {
 	if (m_unk0x184 < 5) {
-		return FUN_004a6620();
+		return StandardPreparePhysics();
 	}
 	float range = g_unk0x533830;
 	g_unk0x575698[0] = 0x80;

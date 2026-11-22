@@ -5,7 +5,7 @@
 // FUNCTION: LEGORACERS2 0x47a9e0
 void cEffectSparkles::Initialise()
 {
-	m_tex = ((cRendererView*) gpRenderer)->FUN_004c0b70("game data\\common\\effects\\common\\textures\\star.tga", 0, -1, 1, 1);
+	m_tex = ((cRendererView*) gpRenderer)->LoadTexture("game data\\common\\effects\\common\\textures\\star.tga", 0, -1, 1, 1);
 	m_count = 0;
 }
 
@@ -14,10 +14,10 @@ void cEffectSparkles::VTable0x10()
 {
 	sUnk0x67a318Node** p = m_nodes;
 	for (int i = m_count; i > 0; i--, p++) {
-		g_unk0x67a318.FUN_004bd590(*p);
+		g_unk0x67a318.FreeParticle(*p);
 	}
 	m_count = 0;
-	((cRendererView*) gpRenderer)->FUN_004c0ee0(m_tex, 1);
+	((cRendererView*) gpRenderer)->UnloadTexture(m_tex, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x47aa60
@@ -33,7 +33,7 @@ int cEffectSparkles::VTable0x04()
 			if (t > 0.5f) {
 				m_count--;
 				*p = m_nodes[m_count];
-				g_unk0x67a318.FUN_004bd590(n);
+				g_unk0x67a318.FreeParticle(n);
 			}
 			else {
 				float f;
@@ -94,7 +94,7 @@ void cEffectSparkles::VTable0x0c(int)
 void cEffectSparkles::FUN_0047ac40(const sVec3* p_pos)
 {
 	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 3 && m_count != 500) {
-		sUnk0x67a318Node* n = g_unk0x67a318.FUN_004bd4f0();
+		sUnk0x67a318Node* n = g_unk0x67a318.GetParticle();
 		if (n) {
 			m_nodes[m_count] = n;
 			m_count++;

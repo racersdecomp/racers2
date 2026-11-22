@@ -19,7 +19,7 @@ extern float g_unk0x579128; // frame time scale (mobilebody.cpp)
 // Next random value in [1, 2) from the second generator of the global random object.
 inline float FUN_inline_Rand()
 {
-	return FUN_004b99b0()->m_float1.FUN_inline_Next();
+	return GetRandomWrapper()->m_float1.FUN_inline_Next();
 }
 
 // Calls a vertex buffer slot that cVertexBuffer declares without a return value.
@@ -34,17 +34,17 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 {
 	float x = (FUN_inline_Rand() - 1.0f) * 0.01f + 0.015f;
 	sVec2 pos(((FUN_inline_Rand() - 1.0f) - 0.1f) * 1.2f, ((FUN_inline_Rand() - 1.0f) - 0.1f) * 1.2f);
-	m_a->FUN_004b2e40(&pos);
+	m_a->SetPosition(&pos);
 
 	{
 		sVec2 size(x, x * p_aspect);
-		m_a->FUN_004b2f30(&size);
+		m_a->SetSize(&size);
 	}
 
-	m_b->FUN_004b2e40(&pos);
+	m_b->SetPosition(&pos);
 	{
 		sVec2 size(x, x * p_aspect);
-		m_b->FUN_004b2f30(&size);
+		m_b->SetSize(&size);
 	}
 
 	m_life = FUN_inline_FloatToInt(((FUN_inline_Rand() - 1.0f) * 100.0f) + 100.0f);
@@ -233,9 +233,9 @@ void cWorldRain::Initialise()
 	m_lineMode = 1;
 	m_detail = g_renderer->m_unk0x4d0 > 6;
 
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	m_drops = (sVec3*) mm->Alloc(m_numDrops * 0xc, "Rain drops");
-	FUN_0046d3c0();
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	m_drops = (sVec3*) mm->GetMemory(m_numDrops * 0xc, "Rain drops");
+	SetupRainDrops();
 
 	sRainMaterialParams materialDesc;
 	materialDesc.m_diffuse = sColor(0, 0, 0, 0);
@@ -246,7 +246,7 @@ void cWorldRain::Initialise()
 	materialDesc.m_opacity = 0;
 	materialDesc.m_blend = 2;
 	m_material = ((cRenderer*) gpRenderer)->FUN_004be050((sMaterialParams*) &materialDesc, 0);
-	m_texScale = g_renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\rain scale.tga", 0, -1, 1, 1);
+	m_texScale = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\rain scale.tga", 0, -1, 1, 1);
 
 	// The line mesh: one line (two vertices) per drop, in a vertex buffer with room for six
 	// vertices per drop.
@@ -342,8 +342,8 @@ void cWorldRain::Initialise()
 		g_renderer->VTable0x48(m_quads);
 	}
 
-	m_texDrop1 = g_renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\raindrop1.tga", 0, -1, 1, 1);
-	m_texDrop2 = g_renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\raindrop2.tga", 0, -1, 1, 1);
+	m_texDrop1 = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\raindrop1.tga", 0, -1, 1, 1);
+	m_texDrop2 = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\raindrop2.tga", 0, -1, 1, 1);
 
 	// The splash sprites, hidden until a splash starts.
 	desc.m_color = 0xffffffff;
@@ -356,13 +356,13 @@ void cWorldRain::Initialise()
 		desc.m_size += sVec2(0.05f, 0.05f); // VC6 folds x (0 + 0.05) and keeps the y add
 		FUN_inline_RainSetTexture(desc.m_texture, m_texDrop2);
 		desc.m_unk0x44 = 2;
-		m_splash[i].m_a = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
-		m_splash[i].m_a->FUN_004b2e20(0);
+		m_splash[i].m_a = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+		m_splash[i].m_a->SetVisibility(0);
 
 		FUN_inline_RainSetTexture(desc.m_texture, m_texDrop1);
 		desc.m_unk0x44 = 6;
-		m_splash[i].m_b = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
-		m_splash[i].m_b->FUN_004b2e20(0);
+		m_splash[i].m_b = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+		m_splash[i].m_b->SetVisibility(0);
 		m_splash[i].m_active = 0;
 	}
 
@@ -373,8 +373,8 @@ void cWorldRain::Initialise()
 	desc.m_pos = sVec2(0.0f, 0.0f);
 	desc.m_size = sVec2(1.0f, 1.0f);
 	desc.m_unk0x44 = 3;
-	m_flash = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
-	m_flash->FUN_004b2e20(0);
+	m_flash = g_overlayManager.GetOverlay((sOverlaySpriteDesc*) &desc);
+	m_flash->SetVisibility(0);
 
 	// match-only names: the statics are laid out by the hash of their decorated names (matching_rules
 	// D10); these names put the names right after the descriptions, as in the original, so that the
@@ -415,7 +415,7 @@ int cWorldRain::VTable0x04()
 	}
 
 	if (m_outside == 1) {
-		m_outside = g_unk0x5544bc->FUN_0043d830(m_owner);
+		m_outside = g_unk0x5544bc->IsOutsideAllAreas(m_owner);
 	}
 	if (m_outside == 1) {
 		if (m_intensity < 1.0f) {
@@ -540,8 +540,8 @@ int cWorldRain::VTable0x04()
 		((unsigned char*) &color)[0] = alpha;
 		((unsigned char*) &color)[1] = alpha;
 		((unsigned char*) &color)[2] = alpha;
-		s->m_a->FUN_004b3040(&color);
-		s->m_b->FUN_004b3040(&color);
+		s->m_a->SetColour(&color);
+		s->m_b->SetColour(&color);
 	}
 
 	// Thunder.
@@ -572,14 +572,14 @@ void cWorldRain::VTable0x08()
 	int i;
 	if (m_owner != gpCurrentCamera) {
 		for (i = 0; i < 32; i++) {
-			m_splash[i].m_a->FUN_004b2e20(0);
-			m_splash[i].m_b->FUN_004b2e20(0);
+			m_splash[i].m_a->SetVisibility(0);
+			m_splash[i].m_b->SetVisibility(0);
 		}
 	}
 	else {
 		for (i = 0; i < 32; i++) {
-			m_splash[i].m_a->FUN_004b2e20(m_splash[i].m_active);
-			m_splash[i].m_b->FUN_004b2e20(m_splash[i].m_active);
+			m_splash[i].m_a->SetVisibility(m_splash[i].m_active);
+			m_splash[i].m_b->SetVisibility(m_splash[i].m_active);
 		}
 		cUnk0x549dfcEffectView* view2 = FUN_inline_EffectView();
 		view2->m_unk0x7c->VTable0x00(4, 0, this, 1);
@@ -587,7 +587,7 @@ void cWorldRain::VTable0x08()
 
 	int t = m_thunderTimer;
 	if (0 < t || t <= -0x32 || m_flashing != 1) {
-		m_flash->FUN_004b2e20(0);
+		m_flash->SetVisibility(0);
 		return;
 	}
 
@@ -595,8 +595,8 @@ void cWorldRain::VTable0x08()
 	if (alpha >= 0xff) {
 		alpha = 0xff;
 	}
-	m_flash->FUN_004b3050(alpha);
-	m_flash->FUN_004b2e20(1);
+	m_flash->SetAlpha(alpha);
+	m_flash->SetVisibility(1);
 }
 
 // The renderer's light selection for a position: a mask and three more words (the constructor
@@ -654,7 +654,7 @@ void cWorldRain::VTable0x0c(int p_a)
 	*pos = side;
 	d -= side;
 	if ((float) sqrt(d.FUN_00431ef0(d)) > 5.0f) {
-		FUN_0046d3c0();
+		SetupRainDrops();
 	}
 
 	if (m_intensity <= 0.0f) {
@@ -663,7 +663,7 @@ void cWorldRain::VTable0x0c(int p_a)
 
 	int drawn = 0;
 	sRainLights lights;
-	sUnk0x4c06d0* material = g_renderer->FUN_004c06d0(m_material);
+	sUnk0x4c06d0* material = g_renderer->GetMaterial(m_material);
 
 	sRainColor color;
 	color.m_r = 0.75f;
@@ -805,14 +805,14 @@ void cWorldRain::VTable0x10()
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sound->VTable0x40((cObject*) (void*) this);
 
-	m_flash->FUN_004b2e00();
+	m_flash->Free();
 	for (i = 0; i < 32; i++) {
-		m_splash[i].m_a->FUN_004b2e00();
-		m_splash[i].m_b->FUN_004b2e00();
+		m_splash[i].m_a->Free();
+		m_splash[i].m_b->Free();
 	}
 
-	g_renderer->FUN_004c0ee0(m_texDrop2, 1);
-	g_renderer->FUN_004c0ee0(m_texDrop1, 1);
+	g_renderer->UnloadTexture(m_texDrop2, 1);
+	g_renderer->UnloadTexture(m_texDrop1, 1);
 
 	if (m_quads != 0) {
 		m_quads->m_unk0x0c = 0;
@@ -827,11 +827,11 @@ void cWorldRain::VTable0x10()
 		m_lines = 0;
 	}
 
-	g_renderer->FUN_004c0ee0(m_texScale, 1);
-	g_renderer->FUN_004c1050(m_material);
+	g_renderer->UnloadTexture(m_texScale, 1);
+	g_renderer->UnloadMaterial(m_material);
 
 	if (m_drops != 0) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(m_drops);
 	}
 }
@@ -847,14 +847,14 @@ struct sRainVec3C : public sVec3 {
 };
 
 // FUNCTION: LEGORACERS2 0x46d3c0
-void cWorldRain::FUN_0046d3c0()
+void cWorldRain::SetupRainDrops()
 {
 	int i;
 	if (g_unk0x67bafc != 0) {
 		m_outside = ((int*) g_unk0x67bafc)[3] != 1;
 	}
 	if (m_outside == 1) {
-		m_outside = g_unk0x5544bc->FUN_0043d830(m_owner);
+		m_outside = g_unk0x5544bc->IsOutsideAllAreas(m_owner);
 	}
 
 	m_intensity = (m_outside == 0) ? 0.0f : 1.0f;
@@ -881,10 +881,10 @@ void cWorldRainManager::FUN_004a2f10()
 	int i;
 	int detail = g_renderer->m_unk0x4d0;
 	float scale = 1.0f;
-	cObjectList* list = cObjectList::FUN_004a2dd0();
+	cObjectList* list = cObjectList::GetpObjList();
 	cObject::FUN_004a2f10();
 
-	m_count = list->FUN_004ab1c0();
+	m_count = list->GetNumWorldCameras();
 	if (m_count > 4) {
 		m_count = 4;
 	}
@@ -901,7 +901,7 @@ void cWorldRainManager::FUN_004a2f10()
 		m_desc.m_numDrops = FUN_inline_FloatToInt((float) perCamera * scale);
 
 		for (i = 0; i < m_count; i++) {
-			cWorldRain* rain = new cWorldRain(&m_desc, list->FUN_004ab220(i));
+			cWorldRain* rain = new cWorldRain(&m_desc, list->GetWorldCamera(i));
 			m_rain[i] = rain;
 			rain->Initialise();
 		}

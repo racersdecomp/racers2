@@ -46,7 +46,7 @@ cRenderObject::~cRenderObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4a9880
-void cRenderObject::FUN_004a9880()
+void cRenderObject::Initialise()
 {
 	float dx;
 	sMatrix33 matrix;
@@ -57,10 +57,10 @@ void cRenderObject::FUN_004a9880()
 
 		if (model->m_shadow) {
 			m_flags |= 6;
-			model->FUN_004a9630(1, 0, 1);
+			model->SetShadowable(1, 0, 1);
 		}
 
-		if (!model->m_unk0x24 || FUN_0049a760()->VTable0x14()) {
+		if (!model->m_unk0x24 || GetApp()->VTable0x14()) {
 			m_unk0xc4 = 0;
 			m_near = 8192.0f;
 			m_far = 8192.0f;
@@ -123,7 +123,7 @@ void cRenderObject::FUN_004a9880()
 }
 
 // FUNCTION: LEGORACERS2 0x4a9b40
-void cRenderObject::FUN_004a9b40()
+void cRenderObject::ShutDown()
 {
 	if (m_bounds) {
 		delete m_bounds;
@@ -132,7 +132,7 @@ void cRenderObject::FUN_004a9b40()
 
 	if ((m_flags & 4) == 4) {
 		m_flags &= ~6;
-		m_unk0x08->FUN_004a9630(0, 0, 1);
+		m_unk0x08->SetShadowable(0, 0, 1);
 	}
 
 	if (m_flags & 1) {
@@ -142,7 +142,7 @@ void cRenderObject::FUN_004a9b40()
 		}
 	}
 	else if (m_unk0x08) {
-		ModelTracker.FUN_004a7a70(m_unk0x08);
+		ModelTracker.DeleteModel(m_unk0x08);
 		m_unk0x08 = 0;
 	}
 }
@@ -164,28 +164,28 @@ void cRenderObject::FUN_004a9bd0()
 		if (m_bounds) {
 			float radius = m_bounds->m_radius;
 			int unk = model->m_unk0x04;
-			g_renderer->VTable0x3c(FUN_004a9d20(), radius, unk, &m_unk0xd4);
+			g_renderer->VTable0x3c(GetCentreOffset(), radius, unk, &m_unk0xd4);
 		}
 		else {
 			g_renderer->VTable0x3c(&m_pos, FUN_inline_ModelRadius(model), model->m_unk0x04, &m_unk0xd4);
 		}
 
 		if (m_bits.m_bit1 == 1 && m_unk0xbc > 0.026666667f) {
-			m_unk0x08->FUN_004a9680(this);
+			m_unk0x08->RenderShadowVolume(this);
 		}
 
-		m_unk0x08->FUN_004a7250(this);
+		m_unk0x08->Render(this);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4a9cb0
-void cRenderObject::FUN_004a9cb0()
+void cRenderObject::RenderShadow()
 {
 	if (m_unk0x08) {
 		float dist = m_dist;
 		m_unk0xbc = g_renderer->FUN_inline_Size(dist, m_unk0x08->m_radius);
 		if (m_bits.m_bit1 == 1 && m_unk0xbc > 0.026666667f) {
-			m_unk0x08->FUN_004a9680(this);
+			m_unk0x08->RenderShadowVolume(this);
 		}
 	}
 }
@@ -201,15 +201,15 @@ struct sZeroVec3 {
 };
 
 // FUNCTION: LEGORACERS2 0x4a9d20
-sVec3* cRenderObject::FUN_004a9d20()
+sVec3* cRenderObject::GetCentreOffset()
 {
-	static sZeroVec3 g_zero;
+	static sZeroVec3 Centre;
 
 	if (m_bounds) {
 		return &m_bounds->m_centre;
 	}
 
-	return (sVec3*) &g_zero;
+	return (sVec3*) &Centre;
 }
 
 // Atexit destructor of the static above, 0x4a9d80 (compiler-generated).
@@ -276,7 +276,7 @@ inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const
 }
 
 // FUNCTION: LEGORACERS2 0x4a9d90
-void cRenderObject::FUN_004a9d90(int p_pos)
+void cRenderObject::SetPosition(int p_pos)
 {
 	m_pos = *(const sVec3*) p_pos;
 	sModelBounds* bounds = m_bounds;
@@ -290,7 +290,7 @@ void cRenderObject::FUN_004a9d90(int p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4a9ff0
-void cRenderObject::FUN_004a9ff0(int p_rot)
+void cRenderObject::SetOrientation(int p_rot)
 {
 	m_rot = *(const sQuat*) p_rot;
 	sModelBounds* bounds = m_bounds;
@@ -304,17 +304,17 @@ void cRenderObject::FUN_004a9ff0(int p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x4aa260
-void cRenderObject::FUN_004aa260(int p_a, int p_b, int p_c)
+void cRenderObject::SetShadowable(int p_a, int p_b, int p_c)
 {
 	m_flags = (m_flags & ~2) | ((p_a & 1) << 1);
 
 	if (m_unk0x08) {
-		m_unk0x08->FUN_004a9630(p_a, p_b, p_c);
+		m_unk0x08->SetShadowable(p_a, p_b, p_c);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4aa2a0
-void cRenderObject::FUN_004aa2a0(const sUnk0x08* p_state)
+void cRenderObject::SetForcedTexture(const sUnk0x08* p_state)
 {
 	m_unk0xac = *p_state;
 	g_renderer->VTable0x120(&m_unk0xac, 0);
@@ -341,7 +341,7 @@ void cRenderObject::FUN_004aa300(int p_level)
 }
 
 // FUNCTION: LEGORACERS2 0x4aa360
-void cRenderObject::FUN_004aa360(int p_a)
+void cRenderObject::SetFading(int p_a)
 {
 	if (p_a == 1) {
 		m_far = g_unk0x549c78;

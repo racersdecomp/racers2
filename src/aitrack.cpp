@@ -73,7 +73,7 @@ const unsigned short g_killBoxIndices[36] = {0, 1, 2, 2, 3, 0, 6, 5, 4, 7, 6, 4,
 											 4, 5, 1, 0, 4, 1, 5, 6, 2, 5, 2, 1, 4, 3, 7, 0, 3, 4};
 
 
-// Turn angle of FUN_004b73d0, in degrees.
+// Turn angle of FindQuadrant, in degrees.
 // GLOBAL: LEGORACERS2 0x535f70
 const float g_aiTurnDegrees = 45.0f;
 
@@ -108,7 +108,7 @@ extern cAISupervisorFactory g_aiSupervisorFactory;
 void cKillSphere::FUN_004a2f10()
 {
 	if ((m_flags & 0x800000) == 0) {
-		if (!FUN_0049a760()->VTable0x14()) {
+		if (!GetApp()->VTable0x14()) {
 			if ((m_flags & 4) != 4) {
 				m_flags |= 4;
 			}
@@ -131,7 +131,7 @@ void cKillSphere::FUN_004a2f10()
 void cKillSphere::FUN_004a2fe0()
 {
 	cObject::FUN_004a2fe0();
-	if (!FUN_0049a760()->VTable0x14()) {
+	if (!GetApp()->VTable0x14()) {
 		cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
 		if (supervisor) {
 			supervisor->FUN_004b5570(this);
@@ -142,11 +142,11 @@ void cKillSphere::FUN_004a2fe0()
 // FUNCTION: LEGORACERS2 0x4b50f0
 int cKillSphere::VTable0x18(float p_time)
 {
-	if (FUN_0049a760()->VTable0x14()) {
-		if (!((sObjectDesc*) &m_flags)->FUN_004a3140()) {
+	if (GetApp()->VTable0x14()) {
+		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
 			FUN_004e8b60(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
-			FUN_004e8b40(&colour);
+			vizSetColour(&colour);
 			FUN_004e8a80(&m_pos, m_radius);
 		}
 	}
@@ -162,8 +162,8 @@ int cKillSphere::VTable0x18(float p_time)
 void cKillBox::FUN_004a2f10()
 {
 	if ((m_flags & 0x800000) == 0) {
-		if (FUN_0049a760()->VTable0x14()) {
-			m_verts = (float*) cMemorySystem::GetInstance()->Alloc(0x60, "KillBox Vis Mesh vertices");
+		if (GetApp()->VTable0x14()) {
+			m_verts = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x60, "KillBox Vis Mesh vertices");
 			*(sKillBoxCorners*) m_verts = g_killBoxCorners;
 
 			for (int i = 0; i < 8; i++) {
@@ -184,7 +184,7 @@ void cKillBox::FUN_004a2f10()
 			}
 		}
 
-		if (!FUN_0049a760()->VTable0x14()) {
+		if (!GetApp()->VTable0x14()) {
 			if ((m_flags & 4) != 4) {
 				m_flags |= 4;
 			}
@@ -202,15 +202,15 @@ void cKillBox::FUN_004a2f10()
 void cKillBox::FUN_004a2fe0()
 {
 	cObject::FUN_004a2fe0();
-	if (!FUN_0049a760()->VTable0x14()) {
+	if (!GetApp()->VTable0x14()) {
 		cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
 		if (supervisor) {
 			supervisor->FUN_004b5590(this);
 		}
 	}
 
-	if (FUN_0049a760()->VTable0x14() && m_verts) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+	if (GetApp()->VTable0x14() && m_verts) {
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(m_verts);
 	}
 }
@@ -218,11 +218,11 @@ void cKillBox::FUN_004a2fe0()
 // FUNCTION: LEGORACERS2 0x4b5330
 int cKillBox::VTable0x18(float p_time)
 {
-	if (FUN_0049a760()->VTable0x14()) {
-		if (!((sObjectDesc*) &m_flags)->FUN_004a3140()) {
+	if (GetApp()->VTable0x14()) {
+		if (!((sObjectDesc*) &m_flags)->GetEditorSleepAll()) {
 			FUN_004e8b60(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
-			FUN_004e8b40(&colour);
+			vizSetColour(&colour);
 			FUN_004e8900((int) m_verts, (int) g_killBoxIndices, 8, 12);
 		}
 	}
@@ -398,7 +398,7 @@ void cAISection::FUN_004a2f10()
 		m_quads[i] = desc->m_quads[i];
 	}
 
-	if (!FUN_0049a760()->VTable0x14()) {
+	if (!GetApp()->VTable0x14()) {
 		unsigned char group = (unsigned char) (desc->m_flags >> 5);
 		cBitSet mask;
 		unsigned int fill = 0;
@@ -411,7 +411,7 @@ void cAISection::FUN_004a2f10()
 		}
 
 		if (group != 0xfc) {
-			mask.FUN_004a3a60(group);
+			mask.FlipLayer(group);
 		}
 
 		m_supervisor = (cAISupervisor*) FUN_004a37f0(&desc->m_parentName, 1, &mask);
@@ -428,7 +428,7 @@ void cAISection::FUN_004a2f10()
 // GLOBAL: LEGORACERS2 0x679c48
 sFileName g_aiQuadModelName = sFileName("Game Data\\Editor Only\\Control Point\\Models\\1 meter white diamond.MD2");
 
-// Material and texture ids of the quad (created by cAIQuad::FUN_004b5a60, freed by FUN_004a2fe0).
+// Material and texture ids of the quad (created by cAIQuad::MakeModel, freed by FUN_004a2fe0).
 // GLOBAL: LEGORACERS2 0x679bc4
 short g_aiQuadMaterial;
 
@@ -451,7 +451,7 @@ cAIQuad::~cAIQuad()
 // FUNCTION: LEGORACERS2 0x4b5880
 void cAIQuad::FUN_004a2f10()
 {
-	if (FUN_0049a760()->VTable0x14()) {
+	if (GetApp()->VTable0x14()) {
 		sAIQuadDesc* desc = (sAIQuadDesc*) m_desc;
 		for (int i = 0; i < 4; i++) {
 			(sVec3&) m_corners[i] = desc->m_corners[i];
@@ -459,9 +459,9 @@ void cAIQuad::FUN_004a2f10()
 
 		m_unk0x8c = desc->m_unk0x64;
 		m_model = 0;
-		FUN_004aa410(g_aiQuadModelName.m_name, (float*) &sVec3C(0.0f, 0.0f, 0.0f), (float*) &g_splineIdentity, 1);
+		CreateRenderObject(g_aiQuadModelName.m_name, (float*) &sVec3C(0.0f, 0.0f, 0.0f), (float*) &g_splineIdentity, 1);
 		m_model = new cModel;
-		FUN_004b5a60();
+		MakeModel();
 		m_unk0x48->m_unk0x08 = m_model;
 	}
 
@@ -481,11 +481,11 @@ void cAIQuad::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x4b59f0
 void cAIQuad::FUN_004a2fe0()
 {
-	if (FUN_0049a760()->VTable0x14() && m_unk0x48) {
-		m_unk0x48->FUN_004a9b40();
-		FUN_004aa530();
-		g_renderer->FUN_004c1050(g_aiQuadMaterial);
-		g_renderer->FUN_004c0ee0(g_aiQuadTexture, 1);
+	if (GetApp()->VTable0x14() && m_unk0x48) {
+		m_unk0x48->ShutDown();
+		DeleteRenderObject();
+		g_renderer->UnloadMaterial(g_aiQuadMaterial);
+		g_renderer->UnloadTexture(g_aiQuadTexture, 1);
 	}
 
 	cObject::FUN_004a2fe0();
@@ -542,16 +542,16 @@ static inline void FUN_inline_SetUV(sVertexSource& p_vb, int p_i, const sVec2& p
 // Lays out and allocates a source buffer / frees it.
 static inline void FUN_inline_InitSource(sVertexSource& p_vb, unsigned int p_flags, short p_count, int p_texCount, int p_align)
 {
-	p_vb.FUN_004b5f10(p_flags, p_count, p_texCount, p_align);
-	cMemorySystem* mm = cMemorySystem::GetInstance();
-	p_vb.m_data = (char*) mm->Alloc(p_vb.m_numVertices * p_vb.m_stride, "cSourceVertexBuffer");
+	p_vb.Setup(p_flags, p_count, p_texCount, p_align);
+	cMemorySystem* mm = cMemorySystem::GetMemorySys();
+	p_vb.m_data = (char*) mm->GetMemory(p_vb.m_numVertices * p_vb.m_stride, "cSourceVertexBuffer");
 	p_vb.m_owned = 1;
 }
 
 static inline void FUN_inline_FreeSource(sVertexSource& p_vb)
 {
 	if (p_vb.m_owned && p_vb.m_data) {
-		cMemorySystem* mm = cMemorySystem::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(p_vb.m_data);
 	}
 }
@@ -575,7 +575,7 @@ static inline int FUN_inline_LockIndices(cRenderGroup* p_mesh, int p_count, int 
 }
 
 // FUNCTION: LEGORACERS2 0x4b5a60
-void cAIQuad::FUN_004b5a60()
+void cAIQuad::MakeModel()
 {
 	sRendererMaterialDesc material;
 	material.m_diffuse = sColour(255, 255, 255, 255);
@@ -586,7 +586,7 @@ void cAIQuad::FUN_004b5a60()
 	material.m_opacity = 0.0f;
 	material.m_blend = 0;
 	g_aiQuadMaterial = g_renderer->FUN_004be050((sMaterialParams*) &material, 1);
-	g_aiQuadTexture = g_renderer->FUN_004c0b70("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
+	g_aiQuadTexture = g_renderer->LoadTexture("Game Data\\Editor Only\\Common\\Textures\\AI.tga", 0, -1, 1, 1);
 
 	m_model->m_magic = 0x314c444d; // "MDL1"
 	FUN_inline_SetNumGroups(m_model, 1);
@@ -641,7 +641,7 @@ void cAIQuad::FUN_004b5a60()
 }
 
 // FUNCTION: LEGORACERS2 0x4b5f10
-void sVertexSource::FUN_004b5f10(unsigned int p_flags, short p_count, int p_texCount, int p_align)
+void sVertexSource::Setup(unsigned int p_flags, short p_count, int p_texCount, int p_align)
 {
 	m_stride = 0;
 	m_numVertices = p_count;
@@ -720,11 +720,11 @@ void cAISupervisor::FUN_004b60c0(cAISection* p_section)
 }
 
 // FUNCTION: LEGORACERS2 0x4b60d0
-cObject* cAISupervisor::FUN_004b60d0(int p_car, sName24 p_className, int p_extra)
+cObject* cAISupervisor::RegisterObject(int p_car, sName24 p_className, int p_extra)
 {
 	sObjectDescHeader desc(0, sName24("NoName"), sName24(g_unk0x553888));
 	desc.m_name = p_className;
-	cObject* object = g_objectFactoryList.FUN_004bd1b0((const char*) &p_className, 0x34, (sObjectDesc*) &desc, 1);
+	cObject* object = g_objectFactoryList.ObjectFactory((const char*) &p_className, 0x34, (sObjectDesc*) &desc, 1);
 	m_agents[m_agentCount] = (sAIAgent*) object;
 	m_agents[m_agentCount]->m_supervisor = this;
 	m_agents[m_agentCount]->m_car = (cGeneralMobile*) p_car;
@@ -736,7 +736,7 @@ cObject* cAISupervisor::FUN_004b60d0(int p_car, sName24 p_className, int p_extra
 // FUNCTION: LEGORACERS2 0x4b61b0
 void cAISupervisor::FUN_004b61b0(int p_car, int p_newCar)
 {
-	sAIAgent* agent = FUN_004b61f0(p_car);
+	sAIAgent* agent = GetAIObject(p_car);
 	if (agent) {
 		agent->m_car = (cGeneralMobile*) p_newCar;
 		sAINear* entry = agent->m_near;
@@ -751,7 +751,7 @@ void cAISupervisor::FUN_004b61b0(int p_car, int p_newCar)
 }
 
 // FUNCTION: LEGORACERS2 0x4b61f0
-sAIAgent* cAISupervisor::FUN_004b61f0(int p_car)
+sAIAgent* cAISupervisor::GetAIObject(int p_car)
 {
 	sAIAgent* r = 0;
 	int i = 0;
@@ -781,7 +781,7 @@ static inline sVec3 FUN_inline_AIDiff(const sVec3& p_a, const sVec3& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4b6230
-void cAISupervisor::FUN_004b6230(cAISection** p_section, int* p_quad, float* p_pos, float* p_dir, int p_forward, int p_a6, int p_a7)
+void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, float* p_pos, float* p_dir, int p_forward, int p_a6, int p_a7)
 {
 	int quad = *p_quad;
 	cAISection* section = *p_section;
@@ -794,7 +794,7 @@ void cAISupervisor::FUN_004b6230(cAISection** p_section, int* p_quad, float* p_p
 		lastSection = section;
 		if (p_forward) {
 			if (quad == 7) {
-				FUN_004b6450(&section, p_pos, p_dir, 1, p_a6, p_a7);
+				AdvanceSection(&section, p_pos, p_dir, 1, p_a6, p_a7);
 				quad = 0;
 			}
 			else {
@@ -802,7 +802,7 @@ void cAISupervisor::FUN_004b6230(cAISection** p_section, int* p_quad, float* p_p
 			}
 		}
 		else if (quad == 0) {
-			FUN_004b6450(&section, p_pos, p_dir, 0, p_a6, p_a7);
+			AdvanceSection(&section, p_pos, p_dir, 0, p_a6, p_a7);
 			quad = 7;
 		}
 		else {
@@ -842,7 +842,7 @@ void cAISupervisor::FUN_004b6230(cAISection** p_section, int* p_quad, float* p_p
 }
 
 // FUNCTION: LEGORACERS2 0x4b6450
-void cAISupervisor::FUN_004b6450(cAISection** p_section, float* p_pos, float* p_dir, int p_forward, int p_flag, int p_agent)
+void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* p_dir, int p_forward, int p_flag, int p_agent)
 {
 	int agentSection = 0;
 	int* list;
@@ -926,12 +926,12 @@ void cAISupervisor::FUN_004b6450(cAISection** p_section, float* p_pos, float* p_
 		}
 	}
 	else {
-		sAIAgent* agent = FUN_004b61f0(p_agent);
+		sAIAgent* agent = GetAIObject(p_agent);
 		if (agent) {
 			cAISection* target = agent->m_section;
 			for (i = 0; i < 8; i++) {
 				if (list[i] != 0) {
-					m_scratch[i] = (float) FUN_004b66f0(m_sections[list[i] - 1], target, 0, 0);
+					m_scratch[i] = (float) RecurseDistToSection(m_sections[list[i] - 1], target, 0, 0);
 				}
 			}
 		}
@@ -950,7 +950,7 @@ void cAISupervisor::FUN_004b6450(cAISection** p_section, float* p_pos, float* p_
 }
 
 // FUNCTION: LEGORACERS2 0x4b66f0
-int cAISupervisor::FUN_004b66f0(cAISection* p_from, cAISection* p_to, int p_dist, int p_depth)
+int cAISupervisor::RecurseDistToSection(cAISection* p_from, cAISection* p_to, int p_dist, int p_depth)
 {
 	if (p_from == p_to) {
 		return p_dist;
@@ -987,7 +987,7 @@ int cAISupervisor::FUN_004b66f0(cAISection* p_from, cAISection* p_to, int p_dist
 			for (i = 0; i < 8; i++) {
 				int index = section->m_next[i] - 1;
 				if (index >= 0) {
-					scores[i] = FUN_004b66f0(m_sections[index], p_to, dist, p_depth + 1);
+					scores[i] = RecurseDistToSection(m_sections[index], p_to, dist, p_depth + 1);
 				}
 				else {
 					scores[i] = 10000;
@@ -1007,7 +1007,7 @@ int cAISupervisor::FUN_004b66f0(cAISection* p_from, cAISection* p_to, int p_dist
 }
 
 // FUNCTION: LEGORACERS2 0x4b67f0
-void cAISupervisor::FUN_004b67f0(cAISection** p_section, int* p_quad, float* p_pos, int p_forward, float* p_out, int p_a6, sVec3 p_dir)
+void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, float* p_pos, int p_forward, float* p_out, int p_a6, sVec3 p_dir)
 {
 	cAISection* section = *p_section;
 	int quad = *p_quad;
@@ -1015,7 +1015,7 @@ void cAISupervisor::FUN_004b67f0(cAISection** p_section, int* p_quad, float* p_p
 	for (int i = 4; i != 0; i--) {
 		if (p_forward != 0) {
 			if (quad == 7) {
-				FUN_004b6450(&section, p_pos, (float*) &p_dir, 1, p_a6, 0);
+				AdvanceSection(&section, p_pos, (float*) &p_dir, 1, p_a6, 0);
 				quad = 0;
 			}
 			else {
@@ -1024,7 +1024,7 @@ void cAISupervisor::FUN_004b67f0(cAISection** p_section, int* p_quad, float* p_p
 		}
 		else {
 			if (quad == 0) {
-				FUN_004b6450(&section, p_pos, (float*) &p_dir, 0, p_a6, 0);
+				AdvanceSection(&section, p_pos, (float*) &p_dir, 0, p_a6, 0);
 				quad = 7;
 			}
 			else {
@@ -1058,7 +1058,7 @@ inline float FUN_inline_AITrackDistSq(sVec3 p_a, const sVec3& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4b6930
-void cAISupervisor::FUN_004b6930(cAISection** p_section, int* p_quad, float* p_pos)
+void cAISupervisor::FindWhereIAm(cAISection** p_section, int* p_quad, float* p_pos)
 {
 	cAISection* section = *p_section;
 	int quad = *p_quad;
@@ -1080,7 +1080,7 @@ void cAISupervisor::FUN_004b6930(cAISection** p_section, int* p_quad, float* p_p
 }
 
 // FUNCTION: LEGORACERS2 0x4b6a60
-int cAISupervisor::FUN_004b6a60(cAISection* p_a, int p_quadA, cAISection* p_b, int p_quadB, int p_unused, int p_flag)
+int cAISupervisor::IsPointInFront(cAISection* p_a, int p_quadA, cAISection* p_b, int p_quadB, int p_unused, int p_flag)
 {
 	if (m_count <= 2) {
 		return 1;
@@ -1117,8 +1117,8 @@ int cAISupervisor::FUN_004b6a60(cAISection* p_a, int p_quadA, cAISection* p_b, i
 		return relation == 0;
 	}
 
-	int forward = FUN_004b6b30(p_a, p_b, 0);
-	int backward = FUN_004b6bc0(p_a, p_b, 0);
+	int forward = RecurseIPIFForward(p_a, p_b, 0);
+	int backward = RecurseIPIFBackward(p_a, p_b, 0);
 	if (forward == 9 && backward == 9) {
 		return p_flag == 0;
 	}
@@ -1127,7 +1127,7 @@ int cAISupervisor::FUN_004b6a60(cAISection* p_a, int p_quadA, cAISection* p_b, i
 }
 
 // FUNCTION: LEGORACERS2 0x4b6b30
-int cAISupervisor::FUN_004b6b30(cAISection* p_from, cAISection* p_to, int p_depth)
+int cAISupervisor::RecurseIPIFForward(cAISection* p_from, cAISection* p_to, int p_depth)
 {
 	int result = -1;
 	int* list = p_from->m_next;
@@ -1149,7 +1149,7 @@ int cAISupervisor::FUN_004b6b30(cAISection* p_from, cAISection* p_to, int p_dept
 	for (i = 0; i < 8; i++) {
 		if (list[i] != 0) {
 			cAISection* section = m_sections[list[i] - 1];
-			result = FUN_004b6b30(section, p_to, p_depth + 1);
+			result = RecurseIPIFForward(section, p_to, p_depth + 1);
 			if (result != 9) {
 				break;
 			}
@@ -1160,7 +1160,7 @@ int cAISupervisor::FUN_004b6b30(cAISection* p_from, cAISection* p_to, int p_dept
 }
 
 // FUNCTION: LEGORACERS2 0x4b6bc0
-int cAISupervisor::FUN_004b6bc0(cAISection* p_from, cAISection* p_to, int p_depth)
+int cAISupervisor::RecurseIPIFBackward(cAISection* p_from, cAISection* p_to, int p_depth)
 {
 	int result = -1;
 	int* list = p_from->m_prev;
@@ -1182,7 +1182,7 @@ int cAISupervisor::FUN_004b6bc0(cAISection* p_from, cAISection* p_to, int p_dept
 	for (i = 0; i < 8; i++) {
 		if (list[i] != 0) {
 			cAISection* section = m_sections[list[i] - 1];
-			result = FUN_004b6bc0(section, p_to, p_depth + 1);
+			result = RecurseIPIFBackward(section, p_to, p_depth + 1);
 			if (result != 9) {
 				break;
 			}
@@ -1279,7 +1279,7 @@ cObject* cKillSphereSupervisorFactory::FUN_004a3e60(int p_unused, sObjectDesc* p
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b6fa0
-void cAIObject::FUN_004b6fa0()
+void cAIObject::PerceiveEnvironment()
 {
 	sVec3 carPos = *m_car->GetPos();
 	cUnk0x54* carBody = m_car->cObject::m_unk0x54;
@@ -1292,7 +1292,7 @@ void cAIObject::FUN_004b6fa0()
 	}
 
 	m_nearCount = 0;
-	cObjectList::FUN_004a2dd0();
+	cObjectList::GetpObjList();
 	entry = m_near;
 	cObject** list = g_collidableList;
 	for (int n = g_collidableCount; n > 0; n--, list++) {
@@ -1356,7 +1356,7 @@ void cAIObject::FUN_004b6fa0()
 }
 
 // FUNCTION: LEGORACERS2 0x4b7250
-float cAIObject::FUN_004b7250(sVec3* p_target, float p_radius)
+float cAIObject::ApproxCollisionPredict(sVec3* p_target, float p_radius)
 {
 	float rhalf = p_radius * 0.5f;
 	float chalf = m_car->cObject::m_unk0x50 * 0.5f;
@@ -1390,7 +1390,7 @@ float cAIObject::FUN_004b7250(sVec3* p_target, float p_radius)
 }
 
 // FUNCTION: LEGORACERS2 0x4b73d0
-int cAIObject::FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
+int cAIObject::FindQuadrant(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
 {
 	float angle = c_pi * g_unk0x530c58;
 	angle *= g_aiTurnDegrees;
@@ -1400,8 +1400,8 @@ int cAIObject::FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
 	sVec3 right;
 	right = v;
 	left = v;
-	FUN_004a5d20(&left, p_axis, angle, 0);
-	FUN_004a5d20(&right, p_axis, -angle, 0);
+	RotVectorAroundAnAxis(&left, p_axis, angle, 0);
+	RotVectorAroundAnAxis(&right, p_axis, -angle, 0);
 	float dotLeft = left.m_z * p_dir->m_z + left.m_y * p_dir->m_y + left.m_x * p_dir->m_x;
 	float dotRight = right.m_z * p_dir->m_z + right.m_y * p_dir->m_y + right.m_x * p_dir->m_x;
 	if (dotLeft > 0.0f) {

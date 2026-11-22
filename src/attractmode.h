@@ -34,10 +34,10 @@ public:
 	void FUN_004a2fe0() { cObject::FUN_004a2fe0(); }  // slot 7, 0x4ba270 (shared jmp thunk)
 
 	int FUN_00406b80(float p_dt);  // state 1: count down the timer
-	int FUN_00406bb0(float p_dt);  // state 2: show or hide the prompt
+	int StateActive(float p_dt);  // state 2: show or hide the prompt
 	int FUN_00406cd0(int p_a);  // state 3 (a folded `return 1`; the front-end calls it with an int)
-	void FUN_00406ce0();           // start the next demo
-	void FUN_00406d60();           // go to state 0
+	void StartDemoRace();           // start the next demo
+	void Sleep();           // go to state 0
 	void FUN_00406d90();           // go to state 1
 	void FUN_00406dc0();           // restart the timer
 

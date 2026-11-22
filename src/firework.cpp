@@ -118,7 +118,7 @@ void cFireWork::Initialise()
 	m_voices[4]->VTable0x08(0x80);
 	m_voices[4]->VTable0x28(1.0f, 0.0f, 0.0f);
 
-	m_texture = g_renderer->FUN_004c0b70("game data\\common\\textures\\Firework_ember.tga", 0, -1, 1, 1);
+	m_texture = g_renderer->LoadTexture("game data\\common\\textures\\Firework_ember.tga", 0, -1, 1, 1);
 	sUnk0x67a318Tex tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	*(sUnk0x67a318Tex*) &m_tex = tex;
 	sVec3 zero;
@@ -144,12 +144,12 @@ void cFireWork::VTable0x10()
 	sm->VTable0x3c(m_voices[1]);
 	sm->VTable0x3c(m_voices[0]);
 	for (int i = 0x100; i != 0; i--) {
-		g_unk0x67a318.FUN_004bd590((sUnk0x67a318Node*) *slot);
+		g_unk0x67a318.FreeParticle((sUnk0x67a318Node*) *slot);
 		*slot = 0;
 		slot++;
 	}
 
-	FUN_inline_EffectView()->FUN_004c0ee0(m_texture, 1);
+	FUN_inline_EffectView()->UnloadTexture(m_texture, 1);
 }
 
 // Spawns one spark of the rocket's trail from the ring of 256 particles.
@@ -158,7 +158,7 @@ void cFireWork::FUN_00474db0(sVec3 p_pos)
 {
 	sFireWorkNode* node = m_particles[m_next];
 	m_next++;
-	cRandomInt* rnd = &FUN_004b99b0()->m_int1;
+	cRandomInt* rnd = &GetRandomWrapper()->m_int1;
 	rnd->m_seed = rnd->m_seed * rnd->m_mul + rnd->m_add;
 	unsigned int green = rnd->m_seed & 0x7f;
 	if (m_next >= 0x100) {
@@ -207,8 +207,8 @@ int cFireWork::VTable0x04()
 	// slot at esp+0x38 (c2 packs them into one group; as one variable it took the lower slot).
 	sVec3 w;
 	sVec3 vel;
-	float r1 = FUN_004b99b0()->m_float1.FUN_inline_Next();
-	float r2 = FUN_004b99b0()->m_float1.FUN_inline_Next();
+	float r1 = GetRandomWrapper()->m_float1.FUN_inline_Next();
+	float r2 = GetRandomWrapper()->m_float1.FUN_inline_Next();
 	vel.m_x = (r1 - 1.0f) * 0.3f - 0.15f;
 	vel.m_y = 0.0f;
 	vel.m_z = (r2 - 1.0f) * 0.3f - 0.15f;
@@ -222,7 +222,7 @@ int cFireWork::VTable0x04()
 
 		{
 		sColour c; // the colour of this rocket, copied out per case (88.5 vs 86.3 with argument temporaries)
-		switch (FUN_004b99b0()->m_int1.FUN_inline_Next() & 3) {
+		switch (GetRandomWrapper()->m_int1.FUN_inline_Next() & 3) {
 		case 0:
 			c = sColour(0xc0, 0xc0, 0xc0, 0xff);
 			m_colour = c;
@@ -278,7 +278,7 @@ int cFireWork::VTable0x04()
 			m_voices[2]->VTable0x34();
 			m_voices[3]->VTable0x34();
 			m_stage = 2;
-			g_unk0x55449c->m_unk0x64->FUN_00473fb0(&m_rocketPos, 4.0f, 12.0f, 0x200, m_colour, 3.0f);
+			g_unk0x55449c->m_unk0x64->InitiateHotFragments(&m_rocketPos, 4.0f, 12.0f, 0x200, m_colour, 3.0f);
 			m_state = 1;
 			break;
 		case 2:
@@ -296,10 +296,10 @@ int cFireWork::VTable0x04()
 			for (int i = 0; i < 16; i++) {
 				float angle1 = i * step1;
 				float s1 = (float) sin(angle1);
-				FUN_004b99b0()->m_int1.FUN_inline_Next();
+				GetRandomWrapper()->m_int1.FUN_inline_Next();
 				for (int j = 0; j < 32; j++) {
 					if (((j ^ i) & 1) == 0) {
-						float r = FUN_004b99b0()->m_float1.FUN_inline_Next();
+						float r = GetRandomWrapper()->m_float1.FUN_inline_Next();
 						float angle2 = j * step2;
 						sVec3 dir;
 						dir.m_x = (float) sin(angle2) * s1;
@@ -342,9 +342,9 @@ int cFireWork::VTable0x04()
 		w = *rp;
 		*rp += m_rocketVel;
 		sVec3 v = *rp;
-		float r = FUN_004b99b0()->m_float1.FUN_inline_Next();
+		float r = GetRandomWrapper()->m_float1.FUN_inline_Next();
 		float size = (r - 1.0f) * 0.3f + 0.2f;
-		g_unk0x55449c->m_unk0x78->FUN_00470ad0(&v, (unsigned int*) &sColour(0x80, 0x80, 0x80, 0x80), 0.1f, size);
+		g_unk0x55449c->m_unk0x78->MakeDustParticle(&v, (unsigned int*) &sColour(0x80, 0x80, 0x80, 0x80), 0.1f, size);
 
 		w -= *rp;
 		float length = FUN_inline_FireWorkLength(w.m_x, w.m_y, w.m_z);
@@ -353,8 +353,8 @@ int cFireWork::VTable0x04()
 		if (0.0f < length) {
 			float step = length * 0.25f;
 			do {
-				float jitterX = FUN_004b99b0()->m_float1.FUN_inline_Next();
-				float jitterZ = FUN_004b99b0()->m_float1.FUN_inline_Next();
+				float jitterX = GetRandomWrapper()->m_float1.FUN_inline_Next();
+				float jitterZ = GetRandomWrapper()->m_float1.FUN_inline_Next();
 				FUN_00474db0(v);
 				v.m_x = ((jitterX - 1.0f) * 0.3f - 0.15f) + v.m_x;
 				v.m_z = ((jitterZ - 1.0f) * 0.3f - 0.15f) + v.m_z;
@@ -471,7 +471,7 @@ int cFireWork::VTable0x04()
 			if (count == 0) {
 				p->m_delay -= g_unk0x5790d4;
 				if (p->m_delay < 0.0f) {
-					if (m_crackle != 0 && p->m_flag == 1 && (FUN_004b99b0()->m_int1.FUN_inline_Next() & 3) == 0) {
+					if (m_crackle != 0 && p->m_flag == 1 && (GetRandomWrapper()->m_int1.FUN_inline_Next() & 3) == 0) {
 						red = 0xfa;
 						green = 0xfa;
 						blue = 0xfa;
@@ -481,7 +481,7 @@ int cFireWork::VTable0x04()
 							m_voices[4]->VTable0x34();
 						}
 
-						g_unk0x55449c->m_unk0x78->FUN_00470ad0(&p->m_pos, (unsigned int*) &sColour(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
+						g_unk0x55449c->m_unk0x78->MakeDustParticle(&p->m_pos, (unsigned int*) &sColour(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
 						p->m_delay = 0.0f;
 					}
 					else {
@@ -563,7 +563,7 @@ void cFireWork::FUN_004759a0(sVec3* p_pos)
 	if (!m_particles[0]) {
 		sFireWorkNode** slot = m_particles;
 		for (int i = 0x100; i != 0; i--) {
-			sFireWorkNode* node = (sFireWorkNode*) g_unk0x67a318.FUN_004bd4f0();
+			sFireWorkNode* node = (sFireWorkNode*) g_unk0x67a318.GetParticle();
 			*slot = node;
 			if (node) {
 				node->m_delay = 0.0f;

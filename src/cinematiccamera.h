@@ -15,9 +15,9 @@ public:
 	cCinematicSpline() : m_unk0x10(0) {}
 	~cCinematicSpline() {}
 
-	sVec3* FUN_0045db10(float p_t);
-	void FUN_0045db50();
-	void FUN_0045dc40(cObject* p_spline);
+	sVec3* GetPoint(float p_t);
+	void SetLastCPPosition();
+	void SetSpline(cObject* p_spline);
 	float FUN_0045dc60();
 	void FUN_0045dc70(sVec3* p_out, float p_t, void* p_unk);
 

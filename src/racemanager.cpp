@@ -158,7 +158,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 	switch (m_state) {
 	case 0: {
 		float fade = g_k0x52f73c;
-		g_unk0x5544a0->m_unk0x58->FUN_00478dd0(2, fade);
+		g_unk0x5544a0->m_unk0x58->ScreenFade(2, fade);
 		sGameState* gs = gpRaceData;
 		cCheckPointSupervisor* cps = m_unk0x64;
 		int kind = gs->m_unk0x08;
@@ -172,13 +172,13 @@ int sUnk0x554474::VTable0x18(float p_time)
 		}
 
 		if (m_unk0x60 == 0 && gpRaceData->m_unk0x08 == 6) {
-			g_unk0x554484->FUN_00411110();
+			g_unk0x554484->SetStoryRaceDifficulty();
 		}
 
 		int v = m_unk0x60;
-		FUN_inline_GetFrameTimer()->FUN_004a3810(v);
-		g_unk0x5543f8.FUN_004086e0();
-		FUN_0040eb00(m_unk0x60 != 0 || gpRaceData->m_unk0x08 == 8);
+		FUN_inline_GetFrameTimer()->ResetTimer(v);
+		g_unk0x5543f8.ReinitialiseObjectsAndManagers();
+		SetCinematicsEnabled(m_unk0x60 != 0 || gpRaceData->m_unk0x08 == 8);
 
 		if (gpRaceData->m_unk0x00 == 2) {
 			gpNetworkManager->VTable0x84(1);
@@ -186,17 +186,17 @@ int sUnk0x554474::VTable0x18(float p_time)
 
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			g_unk0x5543f8.FUN_0040a150((cGmPlayerObj*) gpRaceData->m_players[i], m_unk0x60 == 0);
-			FUN_inline_Racer(i)->FUN_0044a550(0);
+			FUN_inline_Racer(i)->SetIgnoreControllerInputs(0);
 		}
 
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			if (FUN_inline_Racer(i)->m_unk0x68 == 1) {
-				g_unk0x554480->FUN_00433050((cHudCar*) gpRaceData->m_players[i]);
+				g_unk0x554480->GetHUDForRacer((cHudCar*) gpRaceData->m_players[i]);
 			}
 		}
 
 		FUN_004af2f0(1)->VTable0x2c(0);
-		g_unk0x5543f8.FUN_0040a290(1, (gpRaceData->m_unk0x10 != 5 ? -2 : 0) + 3);
+		g_unk0x5543f8.PlayMusic(1, (gpRaceData->m_unk0x10 != 5 ? -2 : 0) + 3);
 		cStartOfRace* lights = m_unk0x6c;
 		lights->m_state = 0;
 		lights->m_time = 0;
@@ -204,7 +204,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		m_time = 0;
 		m_unk0x64->FUN_004bc700();
 		v = m_unk0x60;
-		FUN_inline_GetFrameTimer()->FUN_004a3810(v);
+		FUN_inline_GetFrameTimer()->ResetTimer(v);
 		return 1;
 	}
 	case 1:
@@ -217,17 +217,17 @@ int sUnk0x554474::VTable0x18(float p_time)
 			m_unk0x64->FUN_004bc760();
 			m_state = (gpRaceData->m_unk0x08 == 8) + 2;
 			m_time = 0;
-			g_unk0x5543f8.FUN_0040a290(1, (gpRaceData->m_unk0x10 != 5 ? -2 : 0) + 4);
+			g_unk0x5543f8.PlayMusic(1, (gpRaceData->m_unk0x10 != 5 ? -2 : 0) + 4);
 			return 1;
 		}
 		break;
 	case 2: {
-		FUN_0040e640();
+		AdjustDynamicCatchup();
 		sGameState* gs = gpRaceData;
 		if (gs->m_unk0x08 == 5 && (FUN_inline_RaceState(0)->m_flags & 4) != 0) {
 			float time = FUN_inline_RaceState(0)->m_unk0x40->m_unk0x6c;
 			sGameSettings* st = gpGameData;
-			sTableEntry* entry = st->FUN_inline_Records()->FUN_0040afc0(gs->m_unk0x0c, gs->m_unk0x10);
+			sTableEntry* entry = st->FUN_inline_Records()->GetBestLapTime(gs->m_unk0x0c, gs->m_unk0x10);
 			float best = ((float*) entry)[5];
 			if (best < 0.0f || time < best) {
 				sTableEntry copy;
@@ -250,7 +250,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 					}
 					else {
 						g_unk0x5543f8.FUN_0040a150((cGmPlayerObj*) racer, 0);
-						racer->FUN_00449640(2);
+						racer->SetRacerControl(2);
 					}
 				}
 				else {
@@ -267,7 +267,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 				return 1;
 			}
 
-			if (g_unk0x554470->FUN_00429060(0xffffffff) == 0) {
+			if (g_unk0x554470->GetButtonPressed(0xffffffff) == 0) {
 				return 1;
 			}
 
@@ -277,7 +277,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		}
 
 		m_state = 4;
-		FUN_0040eb00(1);
+		SetCinematicsEnabled(1);
 		gpInputSystem->VTable0x00(0);
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			g_unk0x5543f8.FUN_0040a150((cGmPlayerObj*) gpRaceData->m_players[i], 0);
@@ -288,19 +288,19 @@ int sUnk0x554474::VTable0x18(float p_time)
 		}
 
 		if (m_unk0x60 != 0) {
-			g_unk0x554470->FUN_00427d90(0x29);
+			g_unk0x554470->StartMenu(0x29);
 			m_state = 8;
 			m_time = g_k0x52f72c;
 		}
 		else {
 			m_time = 0;
-			m_unk0x78 = FUN_0040ea20();
+			m_unk0x78 = PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts();
 			m_unk0x70 = (sUnk0x554474Sub0x70*) g_unk0x554470->FUN_0042a7e0();
 		}
 
 		if (gpRaceData->m_unk0x00 == 2) {
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				FUN_inline_Racer(i)->FUN_00449640(2);
+				FUN_inline_Racer(i)->SetRacerControl(2);
 				if (FUN_inline_Session()->m_mode == 1) {
 					m_state = 5;
 				}
@@ -314,15 +314,15 @@ int sUnk0x554474::VTable0x18(float p_time)
 	case 12: {
 		sGmTextList* list = g_unk0x5543f8.m_unk0xd8;
 		if (list != 0 && list->m_active == 0) {
-			list->FUN_0040c460();
+			list->InitText();
 			float bottom = list->m_unk0x2d4 + 1.0f;
 			list->m_active = 1;
 			float dy = bottom - list->m_items[0]->m_desc.m_y;
 			cTextString** item = list->m_items;
 			for (i = 0; i < list->m_count; item++, i++) {
 				sVec2 delta(0.0f, dy);
-				(*item)->FUN_004b3dc0(&delta);
-				(*item)->FUN_004b3950(0);
+				(*item)->MovePosition(&delta);
+				(*item)->SetVisibility(0);
 			}
 		}
 
@@ -330,8 +330,8 @@ int sUnk0x554474::VTable0x18(float p_time)
 		return 1;
 	}
 	case 3: {
-		FUN_0040e640();
-		int done = g_unk0x554470->FUN_00429060(0xffffffff);
+		AdjustDynamicCatchup();
+		int done = g_unk0x554470->GetButtonPressed(0xffffffff);
 		int over = FUN_inline_RaceState(0)->m_lap > FUN_inline_RaceState(0)->m_laps;
 		if (m_time > 60.0f) {
 			over = 1;
@@ -340,15 +340,15 @@ int sUnk0x554474::VTable0x18(float p_time)
 			m_time = 0;
 			m_state = 9;
 			float fade = g_k0x52f738;
-			g_unk0x5544a0->m_unk0x58->FUN_00478dd0(3, fade);
-			g_unk0x5544c0->FUN_00406d60();
+			g_unk0x5544a0->m_unk0x58->ScreenFade(3, fade);
+			g_unk0x5544c0->Sleep();
 			return 1;
 		}
 
 		break;
 	}
 	case 5:
-		FUN_0040e640();
+		AdjustDynamicCatchup();
 		if (FUN_inline_Session()->FUN_00494d80() != 0) {
 			m_time = 0;
 			m_state = 4;
@@ -357,7 +357,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 
 		break;
 	case 4:
-		FUN_0040e640();
+		AdjustDynamicCatchup();
 		if (m_time >= g_k0x52f72c) {
 			if (gpRaceData->m_unk0x00 == 2 && FUN_inline_Session()->m_mode == 2) {
 				m_state = 8;
@@ -374,59 +374,59 @@ int sUnk0x554474::VTable0x18(float p_time)
 
 		break;
 	case 6:
-		FUN_0040e640();
-		if (((cBattleManager*) this)->FUN_00406810(-1) != 0) { // 0x406810 ignores its this
+		AdjustDynamicCatchup();
+		if (((cBattleManager*) this)->CheckHumanRacersForButtonPress(-1) != 0) { // 0x406810 ignores its this
 			if (m_unk0x60 == 0) {
-				FUN_0040e490();
+				AdjustDynamicDifficulty();
 			}
 
 			m_unk0x74 = 0;
 			if (m_unk0x70 != 0) {
-				m_unk0x74 = FUN_0040e9c0(m_unk0x70->m_unk0x6c == 1);
+				m_unk0x74 = GetEndOfRaceScript(m_unk0x70->m_unk0x6c == 1);
 			}
 
-			g_unk0x554480->FUN_00433090();
+			g_unk0x554480->ClearAllHUDs();
 			if (m_unk0x74 != 0) {
-				FUN_0040ea80();
-				m_unk0x74->FUN_0047fa00((cCutsceneTarget*) gpRaceData->m_players[0], 1);
+				StopRacersAndWeapons();
+				m_unk0x74->Activate((cCutsceneTarget*) gpRaceData->m_players[0], 1);
 				m_state = 7;
 				return 1;
 			}
 
-			g_unk0x554470->FUN_00427d90(0x29);
-			FUN_0040eb00(0);
+			g_unk0x554470->StartMenu(0x29);
+			SetCinematicsEnabled(0);
 			m_state = 8;
 			return 1;
 		}
 
 		break;
 	case 7:
-		if (m_unk0x74->FUN_004801c0() == 0) {
-			g_unk0x554480->FUN_00433090();
+		if (m_unk0x74->IsRunning() == 0) {
+			g_unk0x554480->ClearAllHUDs();
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				cLegoRacer* racer = FUN_inline_Racer(i);
-				racer->FUN_004496a0(1);
-				racer->FUN_0044a550(1);
+				racer->FreezePlayer(1);
+				racer->SetIgnoreControllerInputs(1);
 			}
 
 			if (g_unk0x554484->FUN_004117a0() != 0) {
-				FUN_0040e830(1);
+				RestartRace(1);
 				return 1;
 			}
 
-			g_unk0x554470->FUN_00427d90(0x29);
-			FUN_0040eb00(0);
+			g_unk0x554470->StartMenu(0x29);
+			SetCinematicsEnabled(0);
 			m_state = 8;
 			return 1;
 		}
 
 		break;
 	case 8:
-		FUN_0040e640();
+		AdjustDynamicCatchup();
 		return 1;
 	case 9:
 		if (now > g_k0x52f738) {
-			FUN_0040e8e0(1);
+			QuitRace(1);
 		}
 
 		break;
@@ -487,7 +487,7 @@ struct sCreditsTextDesc {
 // id, the style (red headings, orange sub-headings, pale blue names) and the gap to the previous
 // text (0.1 for headings, none for names). The first text sits at m_unk0x2d4.
 // FUNCTION: LEGORACERS2 0x40c460
-void sGmTextList::FUN_0040c460()
+void sGmTextList::InitText()
 {
 	sHudFontHolder* fontHolder = g_unk0x5544c4;
 	cFont* font = (cFont*) fontHolder->m_unk0x0c;
@@ -847,7 +847,7 @@ void sGmTextList::FUN_0040c460()
 
 	m_count = slot - (sGmTextSlot*) this;
 	if (m_count > 180) {
-		FUN_004ab2a0("Too Many Strings in credits.");
+		Fatal("Too Many Strings in credits.");
 	}
 
 	float fps = (float) (int) g_unk0x579140;
@@ -867,12 +867,12 @@ inline void sGmTextSlot::FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, 
 		pos.m_y += p_delta;
 	}
 
-	m_text = g_overlayManager.FUN_004b3470(p_desc, p_id);
-	FUN_0040e450();
+	m_text = g_overlayManager.GetTextString(p_desc, p_id);
+	FitToScreenWidth();
 	m_text->FUN_004b3b10(p_id, 9, 0);
 	if (m_text != 0) {
-		m_text->FUN_004b3950(0);
-		m_text->FUN_004b3d40(&pos, -1);
+		m_text->SetVisibility(0);
+		m_text->SetPosition(&pos, -1);
 	}
 }
 
@@ -883,22 +883,22 @@ inline float sGmTextSlot::FUN_0040e430()
 		return 0.0f;
 	}
 
-	return m_text->FUN_004b3ec0() + m_text->m_desc.m_y;
+	return m_text->GetStringHeight() + m_text->m_desc.m_y;
 }
 
 // FUNCTION: LEGORACERS2 0x40e450
-inline void sGmTextSlot::FUN_0040e450()
+inline void sGmTextSlot::FitToScreenWidth()
 {
 	if (m_text != 0) {
 		float width = m_text->m_width;
 		if (width > 0.9f) {
-			m_text->FUN_004b3e50((m_text->FUN_004b3ea0() / width) * 0.9f);
+			m_text->SetScale((m_text->FUN_004b3ea0() / width) * 0.9f);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x40e490
-void sUnk0x554474::FUN_0040e490()
+void sUnk0x554474::AdjustDynamicDifficulty()
 {
 	float lowSum = 0.0f;
 	float highSum = 0.0f;
@@ -965,7 +965,7 @@ void sUnk0x554474::FUN_0040e490()
 }
 
 // FUNCTION: LEGORACERS2 0x40e640
-void sUnk0x554474::FUN_0040e640()
+void sUnk0x554474::AdjustDynamicCatchup()
 {
 	if (gpRaceData->m_unk0x24 != 0) {
 		int count = gpRaceData->m_numPlayers;
@@ -1006,7 +1006,7 @@ void sUnk0x554474::FUN_0040e640()
 }
 
 // FUNCTION: LEGORACERS2 0x40e730
-void sUnk0x554474::FUN_0040e730(int p_flag)
+void sUnk0x554474::EndRace(int p_flag)
 {
 	int i;
 
@@ -1015,15 +1015,15 @@ void sUnk0x554474::FUN_0040e730(int p_flag)
 		cTextString** p = list->m_items;
 		int k;
 		for (k = 0; k < list->m_count; p++, k++) {
-			(*p)->FUN_004b3920();
+			(*p)->Free();
 		}
 
 		list->m_active = 0;
 		list->m_count = 0;
 	}
 
-	FUN_004b99b0()->m_unk0x48 = 0;
-	g_unk0x554480->FUN_00433090();
+	GetRandomWrapper()->m_unk0x48 = 0;
+	g_unk0x554480->ClearAllHUDs();
 	m_unk0x64->FUN_004bc160();
 	m_unk0x6c->FUN_004107b0();
 	if (gpRaceData->m_unk0x00 == 2) {
@@ -1033,24 +1033,24 @@ void sUnk0x554474::FUN_0040e730(int p_flag)
 	for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 		cLegoRacer* racer = FUN_inline_Racer(i);
 		racer->VTable0x70();
-		FUN_inline_Racer(i)->FUN_004496a0(1);
+		FUN_inline_Racer(i)->FreezePlayer(1);
 	}
 
 	m_state = 10;
-	g_unk0x5544a4->FUN_004907f0();
+	g_unk0x5544a4->DeActivateAllWeapons();
 	g_unk0x55449c->FUN_004a2f10();
 	if (p_flag != 0) {
-		g_unk0x5543f8.FUN_00409e50();
+		g_unk0x5543f8.DestroyTrack();
 	}
 
-	g_unk0x5543f8.FUN_0040a3b0();
+	g_unk0x5543f8.StopMusic();
 }
 
 // FUNCTION: LEGORACERS2 0x40e830
-void sUnk0x554474::FUN_0040e830(int p_a)
+void sUnk0x554474::RestartRace(int p_a)
 {
 	m_unk0x60 = p_a;
-	FUN_0040e730(0);
+	EndRace(0);
 	FUN_004af2f0(1)->VTable0x50(2);
 	m_state = g_unk0x554484->FUN_004117a0() != 0 ? 12 : 0;
 }
@@ -1063,11 +1063,11 @@ void sUnk0x554474::FUN_0040e870(int p_a, int p_b, int p_c)
 	}
 
 	if (p_a == gpRaceData->m_unk0x0c && p_b == gpRaceData->m_unk0x10) {
-		FUN_0040e830(0);
+		RestartRace(0);
 		return;
 	}
 
-	FUN_0040e730(1);
+	EndRace(1);
 	gpRaceData->m_unk0x0c = p_a;
 	gpRaceData->m_unk0x10 = p_b;
 	g_unk0x554458 = p_a;
@@ -1076,10 +1076,10 @@ void sUnk0x554474::FUN_0040e870(int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x40e8e0
-void sUnk0x554474::FUN_0040e8e0(int p_a)
+void sUnk0x554474::QuitRace(int p_a)
 {
 	int eight = m_state == 8;
-	FUN_0040e730(1);
+	EndRace(1);
 	if (gpRaceData->m_unk0x08 == 6) {
 		if (eight && p_a != 0) {
 			g_unk0x554450 = 2;
@@ -1100,7 +1100,7 @@ void sUnk0x554474::FUN_0040e8e0(int p_a)
 // FUNCTION: LEGORACERS2 0x40e970
 void sUnk0x554474::FUN_0040e970(int p_a)
 {
-	FUN_0040e730(1);
+	EndRace(1);
 	gpRaceData->m_unk0x10 = p_a + 1;
 	gpRaceData->m_unk0x08 = 4;
 	int v = gpRaceData->m_unk0x0c;
@@ -1110,7 +1110,7 @@ void sUnk0x554474::FUN_0040e970(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x40e9c0
-cCutscene* sUnk0x554474::FUN_0040e9c0(int p_won)
+cCutscene* sUnk0x554474::GetEndOfRaceScript(int p_won)
 {
 	if (gpRaceData->m_unk0x08 == 6) {
 		if (gpRaceData->m_unk0x0c == 0 || gpRaceData->m_unk0x10 == 5) {
@@ -1127,17 +1127,17 @@ cCutscene* sUnk0x554474::FUN_0040e9c0(int p_won)
 }
 
 // FUNCTION: LEGORACERS2 0x40ea20
-int sUnk0x554474::FUN_0040ea20()
+int sUnk0x554474::PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts()
 {
 	sGameState* gs = gpRaceData;
 	cStoryManager* save = g_unk0x554484;
 	if (gs->m_unk0x04 != 0) {
 		if (gs->m_unk0x0c == 0) {
-			return save->m_unlocks.FUN_00410d70(0, gs->m_unk0x10) == 0;
+			return save->m_unlocks.HasGoldenBrickRace(0, gs->m_unk0x10) == 0;
 		}
 
 		if (gs->m_unk0x10 == 5) {
-			if (save->FUN_00411c80(gs->m_unk0x0c) != 0 && gpRaceData->m_unk0x0c != 4) {
+			if (save->HasBossBeenDefeated(gs->m_unk0x0c) != 0 && gpRaceData->m_unk0x0c != 4) {
 				return 0;
 			}
 		}
@@ -1157,32 +1157,32 @@ struct sVec3Temp : public sVec3 {
 };
 
 // FUNCTION: LEGORACERS2 0x40ea80
-void sUnk0x554474::FUN_0040ea80()
+void sUnk0x554474::StopRacersAndWeapons()
 {
-	g_unk0x5544a4->FUN_004907f0();
+	g_unk0x5544a4->DeActivateAllWeapons();
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
 		cLegoRacer* racer = FUN_inline_Racer(i);
 		racer->VTable0x64();
-		racer->FUN_004496a0(1);
+		racer->FreezePlayer(1);
 		racer->VTable0x5c(&sVec3Temp(0, 0, 0), 1);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x40eb00
-void sUnk0x554474::FUN_0040eb00(int p_a)
+void sUnk0x554474::SetCinematicsEnabled(int p_a)
 {
 	int on = p_a != 0;
-	cCinematicDirector* cine = cCinematicDirector::FUN_0045ba20();
-	cine->FUN_0045bc10(0, on);
+	cCinematicDirector* cine = cCinematicDirector::Instance();
+	cine->SetViewportState(0, on);
 	if (gpRaceData->m_unk0x00 == 1) {
-		cine->FUN_0045bc10(1, on);
+		cine->SetViewportState(1, on);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x40eb40
 void sUnk0x554474::FUN_0040eb40()
 {
-	m_unk0x6c->m_lights->FUN_0040f7e0();
+	m_unk0x6c->m_lights->LoadStartSounds();
 }
 
 // FUNCTION: LEGORACERS2 0x40eb50

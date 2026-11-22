@@ -56,16 +56,16 @@ struct sVisTarget {
 int FUN_004e86b0();
 void FUN_004e86c0(int p_a, int p_b, int p_c);
 void FUN_004e86f0(int p_a, int p_b, int p_c);
-void FUN_004e8720(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, int p_unused);
+void vizAddMesh(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, int p_unused);
 void FUN_004e8830();
 void FUN_004e8890(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused);
 void FUN_004e8900(int p_a, int p_b, int p_c, int p_d);
-void FUN_004e89e0(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b);
+void vizAddCylinder(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b);
 void FUN_004e8a80(sVec3* p_pos, float p_radius);
-void FUN_004e8b40(sColour* p_colour);
+void vizSetColour(sColour* p_colour);
 void FUN_004e8b60(int p_flag);
 void FUN_004e8b80(int p_flag);
-int FUN_004e8c00(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b);
-int FUN_004e8d60(sVec3* p_pos, float p_radius);
+int vizCameraInCylinder(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b);
+int vizCameraInSphere(sVec3* p_pos, float p_radius);
 
 #endif // VISUALISE_H

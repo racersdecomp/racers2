@@ -619,7 +619,7 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_
 			}
 
 			image.m_levels = levels;
-			image.m_data = cMemorySystem::GetInstance()->FUN_004a40d0(FUN_inline_TexSize(&image), "Temporary scaled bitmap");
+			image.m_data = cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_TexSize(&image), "Temporary scaled bitmap");
 			FUN_004d8950(p_source, &image);
 		}
 	}
@@ -672,7 +672,7 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_
 		}
 	}
 	if (image.m_data != FUN_inline_TexLevel(p_source, 0)) {
-		cMemorySystem::GetInstance()->Free(image.m_data);
+		cMemorySystem::GetMemorySys()->Free(image.m_data);
 	}
 	return 1;
 }
@@ -1369,7 +1369,7 @@ flags:
 		image.m_palette = 0;
 	}
 	else {
-		image.m_palette = (unsigned char*) cMemorySystem::GetInstance()->FUN_004a40d0(0x400, "MipMap Palette");
+		image.m_palette = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x400, "MipMap Palette");
 		MemCopy(image.m_palette, p_image->m_palette, 0x400);
 	}
 	int level;
@@ -1379,7 +1379,7 @@ flags:
 	for (level = 0; level < levels1; level++) {
 		bytes += (image.m_width >> level) * (image.m_height >> level) * bpp;
 	}
-	image.m_data = (unsigned char*) cMemorySystem::GetInstance()->FUN_004a40d0(bytes, "MipMap Bitmap");
+	image.m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(bytes, "MipMap Bitmap");
 	bytes = 0;
 	int levels2 = image.m_levels;
 	bpp = image.m_bpp >> 3;
@@ -1441,7 +1441,7 @@ int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
 	} while (path[i] != '.');
 	if (i > 0) {
 		strcpy(&path[i], ".BIF");
-		if (!cFile::FUN_004a2300(path)) {
+		if (!cFile::FileExists(path)) {
 			i = strlen(path) + 1;
 			do {
 				i--;
@@ -1451,12 +1451,12 @@ int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
 			} while (path[i] != '\\');
 			strcpy(&path[i + 1], "ALL FILES.BIF");
 		}
-		if (cFile::FUN_004a2300(path) == 1) {
+		if (cFile::FileExists(path) == 1) {
 			int ok;
 			cFile file(path, 0, &ok);
 			if (ok == 1) {
 				int size = file.FUN_004a22c0();
-				char* text = (char*) cMemorySystem::GetInstance()->FUN_004a40d0(size + 1, "Temporary bitmap info");
+				char* text = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size + 1, "Temporary bitmap info");
 				file.FUN_004a2290(text, size, 0);
 				text[size] = 0;
 				_strupr(text);
@@ -1473,7 +1473,7 @@ int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
 				if (FUN_004dabe0(text, "ALPHA CHANNEL", &value) == 1) {
 					p_options->m_alpha = value;
 				}
-				cMemorySystem::GetInstance()->Free(text);
+				cMemorySystem::GetMemorySys()->Free(text);
 				result = 1;
 			}
 		}
@@ -1658,7 +1658,7 @@ int cDisplay::VTable0x0dc(const char* p_name, sTgaImage* p_image)
 	*(unsigned short*) &image.m_flags &= 0xfe00;
 	image.m_bpp = 32;
 	image.m_palette = 0;
-	image.m_data = (unsigned char*) cMemorySystem::GetInstance()->Alloc(size, "Temporary normal map");
+	image.m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemory(size, "Temporary normal map");
 	const unsigned char* palette = p_image->m_palette;
 	unsigned char* out = image.m_data;
 	for (int y = 0; y < height; y++) {
@@ -2025,7 +2025,7 @@ int cDisplay::FUN_004dc000()
 		}
 	}
 	for (i = 0; i < 0x7d; i++) {
-		((cRenderer*) this)->FUN_004c06d0(i);
+		((cRenderer*) this)->GetMaterial(i);
 	}
 	for (i = 0; i < 5000; i++) {
 		m_vertexBufferObjects[i].m_flagsRaw = ((m_vertexBufferObjects[i].m_flagsRaw & 1) << 1) | (m_vertexBufferObjects[i].m_flagsRaw & 0xfffffffd);

@@ -167,7 +167,7 @@ public:
 // cMobileBody (the part at +0x58 of a cGeneralMobile) with the method this unit calls.
 class cTBBody : public cMobileBody {
 public:
-	// FUN_004a64c0 (the velocity update) is cMobileBody's (mobilebody.cpp).
+	// UpdateVelAndw (the velocity update) is cMobileBody's (mobilebody.cpp).
 
 	float FUN_inline_Unk0x120() { return *(float*) ((char*) this + 0x120); }
 };
@@ -196,7 +196,7 @@ public:
 	virtual void VTable0x60();      // 0x48f190
 
 	int FUN_0048f710(int p_state, int p_value);
-	void FUN_0048f850(float p_radius, int p_mode);
+	void GenerateVertices(float p_radius, int p_mode);
 
 	int m_unk0x194;               // 0x194
 	int m_unk0x198;               // 0x198

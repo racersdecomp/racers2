@@ -20,13 +20,13 @@ int cForceContact::FUN_004fba30()
 	cMaterialPoint* end = m_ends;
 	int n = 2;
 	do {
-		end->FUN_004cdec0();
+		end->CacheWorldRelPos();
 		end->FUN_004cdff0();
 		end++;
 		n--;
 	} while (n);
 
-	FUN_004cdd00(0);
+	CacheMassMatrix(0);
 	m_unk0xbc = 1;
 	m_unk0x5c = sVec3Init(0, 0, 0);
 	return 0;
@@ -51,7 +51,7 @@ int cForceContact::FUN_004fbab0()
 	}
 
 	if (m_unk0xbc == 0) {
-		FUN_004cd910(1);
+		ApplyForce(1);
 	}
 
 	m_unk0xbc = 0;
@@ -70,7 +70,7 @@ int cForceContact::FUN_004fbab0()
 	}
 
 	sVec3 rel;
-	FUN_004cd8c0(&rel);
+	GetWorldVelocityDiff(&rel);
 
 	sVec3Init push(0.0f, 0.0f, 0.0f);
 	float v = ((rel.m_y * dir->m_y) + (rel.m_z * dir->m_z)) + (rel.m_x * dir->m_x);
@@ -121,7 +121,7 @@ int cForceContact::FUN_004fbab0()
 		rel *= scale;
 		*impulse -= rel;
 	}
-	FUN_004cd910(0);
+	ApplyForce(0);
 	return 0;
 }
 
@@ -150,7 +150,7 @@ void cContactForceController::FUN_004fbe60(sContact* p_contacts, int p_count)
 				}
 
 				cForceContact* constraint = &m_constraints[m_count++];
-				constraint->FUN_004cdb00((const sUnk0x4cdb00Desc*)contact);
+				constraint->SetupContactPoints((const sUnk0x4cdb00Desc*)contact);
 				constraint->m_unk0xc0 = contact->m_unk0x0c;
 				constraint->m_unk0x5c = sVec3Init(0, 0, 0);
 			}

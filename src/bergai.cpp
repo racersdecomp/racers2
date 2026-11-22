@@ -65,16 +65,16 @@ void cLegoBergRacer::FUN_004a2f10()
 		m_body = new cBergBody((sSkeletonDesc*) &g_unk0x56cdb8);
 		m_body->m_flags |= 0x400000;
 		m_body->m_ai = this;
-		FUN_0043e770();
+		SetupFootsteps();
 	}
 	m_body->FUN_004a2f10();
 	m_unk0x1e8 = m_body;
 	if (created == 1) {
 		cRenderObject* instance = m_body->m_unk0x48;
 		cModel* model = instance->m_unk0x08;
-		instance->FUN_004aa260(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
-		model->m_shadow->FUN_004c75d0(model->m_bounds, 0.8f, 1.25f);
-		model->m_shadow->FUN_004c7700();
+		instance->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
+		model->m_shadow->SetDimensions(model->m_bounds, 0.8f, 1.25f);
+		model->m_shadow->SetNoOffset();
 	}
 	*(int*) ((char*) m_body + 0xf4) = m_unk0x60;
 	unsigned int* flags = &m_body->m_flags;
@@ -86,26 +86,26 @@ void cLegoBergRacer::FUN_004a2f10()
 	}
 	m_anim = (cAnimMaster*) m_body->m_unk0x1e4;
 	m_anim->m_mode = 1;
-	m_unk0x1fc = m_anim->FUN_004c5560("IDLE_LOOP", 1);
-	m_unk0x204 = m_anim->FUN_004c5560("RUN_LOOP", 1);
-	m_anim->FUN_004c5640(m_unk0x1fc, 0);
-	m_anim->FUN_004c5640(m_unk0x204, 1);
-	m_anim->FUN_004c56a0(0, 1.0f, 1.0f, 0);
-	m_anim->FUN_004c56a0(1, 1.0f, 0.0f, 0);
+	m_unk0x1fc = m_anim->FindAnimationID("IDLE_LOOP", 1);
+	m_unk0x204 = m_anim->FindAnimationID("RUN_LOOP", 1);
+	m_anim->InitAnimIDIntoSlot(m_unk0x1fc, 0);
+	m_anim->InitAnimIDIntoSlot(m_unk0x204, 1);
+	m_anim->SetManualParameters(0, 1.0f, 1.0f, 0);
+	m_anim->SetManualParameters(1, 1.0f, 0.0f, 0);
 	m_unk0x220 = g_unk0x531310;
 	m_unk0x224 = 0.0f;
 	m_unk0x214 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_body->FUN_004524c0(0, 0);
+	m_body->InitialiseWalkingValues(0, 0);
 	cLegoRacer::FUN_004a2f10();
 	VTable0x70();
-	m_body->m_unk0x48->FUN_004aa360(0);
+	m_body->m_unk0x48->SetFading(0);
 }
 
 // FUNCTION: LEGORACERS2 0x43e330
 void cLegoBergRacer::FUN_004a2fe0()
 {
 	cLegoRacer::FUN_004a2fe0();
-	((cBergBody*) m_unk0x1e8)->m_unk0x48->FUN_004aa260(0, 0, 1);
+	((cBergBody*) m_unk0x1e8)->m_unk0x48->SetShadowable(0, 0, 1);
 	m_body->FUN_004a2fe0();
 	FUN_0043e980();
 	if (m_body) {
@@ -119,21 +119,21 @@ int cLegoBergRacer::VTable0x18(float p_time)
 	int result = cLegoRacer::VTable0x18(p_time);
 	switch (m_unk0xdc) {
 	case 9:
-		FUN_0043e510(p_time);
+		ModeStanding(p_time);
 		break;
 	case 10:
-		FUN_0043e5c0(p_time);
+		ModeRunning(p_time);
 		break;
 	}
-	float axis = (float) (signed char) FUN_0044a4f0(0)->m_unk0x02 * (1.0f / 127.0f);
+	float axis = (float) (signed char) GetControlData(0)->m_unk0x02 * (1.0f / 127.0f);
 	float turn = 0.0f;
 	if (axis > 0.1f) {
 		turn = 100.0f;
 	} else if (axis < -0.1f) {
 		turn = -100.0f;
 	}
-	m_body->FUN_00452a80(turn);
-	m_body->FUN_004525b0(3.5f, 0);
+	m_body->SteerWalkerSkeletonByAngle(turn);
+	m_body->MoveWalkerSkeleton(3.5f, 0);
 	VTable0x5c(((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x14(), 1);
 	VTable0x60(((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x1c(), 1);
 	return result;
@@ -142,7 +142,7 @@ int cLegoBergRacer::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x43e450
 int cBergBody::VTable0x44(int p_a, int p_b)
 {
-	m_ai->FUN_00449750((cCamera*) p_a, (int*) p_b, 8.0f, 1.0f);
+	m_ai->ProcessNormalRacerCamera((cCamera*) p_a, (int*) p_b, 8.0f, 1.0f);
 	return 1;
 }
 
@@ -160,8 +160,8 @@ void cLegoBergRacer::FUN_0043e480(int p_state)
 void cLegoBergRacer::VTable0x70()
 {
 	sQuat rot = *VTable0x58();
-	m_body->FUN_00452a40(&rot);
-	FUN_004496d0((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_body);
+	m_body->SetForwardDirFromQuat(&rot);
+	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_body);
 	FUN_0043e500();
 }
 
@@ -172,9 +172,9 @@ void cLegoBergRacer::FUN_0043e500()
 }
 
 // FUNCTION: LEGORACERS2 0x43e510
-void cLegoBergRacer::FUN_0043e510(float p_time)
+void cLegoBergRacer::ModeStanding(float p_time)
 {
-	sAIInput input = *FUN_0044a4f0(0);
+	sAIInput input = *GetControlData(0);
 	if (input.m_flags & 1) {
 		FUN_0043e480(10);
 	}
@@ -184,8 +184,8 @@ void cLegoBergRacer::FUN_0043e510(float p_time)
 			m_unk0x224 = 0.0f;
 		}
 	}
-	m_anim->FUN_004c56a0(0, 1.0f, 1.0f - m_unk0x224, 0);
-	m_anim->FUN_004c56a0(1, m_unk0x220, m_unk0x224, 0);
+	m_anim->SetManualParameters(0, 1.0f, 1.0f - m_unk0x224, 0);
+	m_anim->SetManualParameters(1, m_unk0x220, m_unk0x224, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x43e5b0
@@ -195,16 +195,16 @@ void cLegoBergRacer::FUN_0043e5b0()
 }
 
 // FUNCTION: LEGORACERS2 0x43e5c0
-void cLegoBergRacer::FUN_0043e5c0(float p_time)
+void cLegoBergRacer::ModeRunning(float p_time)
 {
 	if (m_unk0x224 < 1.0f) {
 		m_unk0x224 = g_unk0x53131c * p_time + m_unk0x224;
 		if (m_unk0x224 > 1.0f) {
 			m_unk0x224 = 1.0f;
 		}
-		m_anim->FUN_004c56a0(0, 1.0f, 1.0f - m_unk0x224, 0);
+		m_anim->SetManualParameters(0, 1.0f, 1.0f - m_unk0x224, 0);
 	}
-	unsigned int flags = *(unsigned int*) FUN_0044a4f0(0);
+	unsigned int flags = *(unsigned int*) GetControlData(0);
 	if (flags & 0x200) {
 		m_unk0x220 = m_unk0x220 - g_unk0x531318 * 3.0f;
 	} else if (flags & 0x100) {
@@ -221,9 +221,9 @@ void cLegoBergRacer::FUN_0043e5c0(float p_time)
 		m_unk0x220 = g_unk0x531310;
 		FUN_0043e480(9);
 	}
-	m_anim->FUN_004c56a0(1, m_unk0x220, m_unk0x224, 0);
+	m_anim->SetManualParameters(1, m_unk0x220, m_unk0x224, 0);
 	if (m_unk0x220 > 0.1f) {
-		m_body->FUN_00453210(1);
+		m_body->ProcessFootsteps(1);
 	}
 }
 
@@ -251,7 +251,7 @@ void cLegoBergRacer::VTable0x60(sQuat* p_rot, int p_update)
 }
 
 // FUNCTION: LEGORACERS2 0x43e770
-void cLegoBergRacer::FUN_0043e770()
+void cLegoBergRacer::SetupFootsteps()
 {
 	cBergBody* body = m_body;
 	sBergVoice* voice = body->FUN_inline_Voice();
@@ -259,8 +259,8 @@ void cLegoBergRacer::FUN_0043e770()
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sName24* owner = &m_body->m_name;
 	// static local at 0x56cfd8 (not a reccmp GLOBAL: D8)
-	static sSoundDesc s_desc("Thud", "game data\\sounds\\footstep\\grass07.vag", *owner);
-	sound->VTable0x34(&s_desc, m_body, 0);
+	static sSoundDesc BergSound1("Thud", "game data\\sounds\\footstep\\grass07.vag", *owner);
+	sound->VTable0x34(&BergSound1, m_body, 0);
 	voice->m_voice = sound->VTable0x44(m_body, &sName24("Thud"));
 	voice->m_unk0x04 = 1;
 	voice->m_voice->VTable0x18(0.5f, 0.5f);

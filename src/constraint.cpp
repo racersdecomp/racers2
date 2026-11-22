@@ -31,22 +31,22 @@ int cUnk0x531adc::FUN_004cd820()
 void cUnk0x531adc::FUN_004cd870(sVec3* p_out)
 {
 	sVec3 p;
-	m_ends[0].FUN_004cde60(&p);
-	m_ends[1].FUN_004cde60(p_out);
+	m_ends[0].GetWorldPos(&p);
+	m_ends[1].GetWorldPos(p_out);
 	*p_out -= p;
 }
 
 // FUNCTION: LEGORACERS2 0x4cd8c0
-void cUnk0x531adc::FUN_004cd8c0(sVec3* p_out)
+void cUnk0x531adc::GetWorldVelocityDiff(sVec3* p_out)
 {
 	sVec3 v;
-	m_ends[0].FUN_004cdf10(p_out);
-	m_ends[1].FUN_004cdf10(&v);
+	m_ends[0].GetWorldVel(p_out);
+	m_ends[1].GetWorldVel(&v);
 	*p_out -= v;
 }
 
 // FUNCTION: LEGORACERS2 0x4cd910
-void cUnk0x531adc::FUN_004cd910(int p_reverse)
+void cUnk0x531adc::ApplyForce(int p_reverse)
 {
 	if (FUN_004cd820()) {
 		return;
@@ -86,15 +86,15 @@ void cUnk0x531adc::FUN_004cd910(int p_reverse)
 	int static0 = m_ends[0].m_static;
 	int static1 = m_ends[1].m_static;
 	if (!static0 && static1) {
-		((cUnk0x54*) m_ends[0].m_body)->FUN_004a6a60();
+		((cUnk0x54*) m_ends[0].m_body)->TryToSleep();
 	}
 	else if (static0 && !static1) {
-		((cUnk0x54*) m_ends[1].m_body)->FUN_004a6a60();
+		((cUnk0x54*) m_ends[1].m_body)->TryToSleep();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4cdb00
-void cUnk0x531adc::FUN_004cdb00(const sUnk0x4cdb00Desc* p_desc)
+void cUnk0x531adc::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
 {
 	for (int i = 0; i < 2; i++) {
 		cUnk0x54RigidView* body = p_desc->m_body[i];
@@ -111,7 +111,7 @@ void cUnk0x531adc::FUN_004cdb00(const sUnk0x4cdb00Desc* p_desc)
 		}
 
 		if (body->VTable0x00(0)) {
-			point.FUN_004a4e50(*body->VTable0x18());
+			point.TransposedMatMul(*body->VTable0x18());
 		}
 		else {
 			point += *body->VTable0x14();
@@ -146,13 +146,13 @@ void cUnk0x5368e0::FUN_004cdc60(sVec3* p_out, const sVec3* p_target, const sVec3
 }
 
 // FUNCTION: LEGORACERS2 0x4cdd00
-void cUnk0x5368e0::FUN_004cdd00(int p_invert)
+void cUnk0x5368e0::CacheMassMatrix(int p_invert)
 {
 	sMatrix33 k;
-	m_ends[0].FUN_004ce300(&m_unk0x68);
-	m_ends[1].FUN_004ce300(&k);
+	m_ends[0].GetEffectiveInvMassMatrix(&m_unk0x68);
+	m_ends[1].GetEffectiveInvMassMatrix(&k);
 	m_unk0x68.FUN_004a5110(k);
 	if (p_invert) {
-		m_unk0x8c.FUN_004a5150(m_unk0x68);
+		m_unk0x8c.Invert(m_unk0x68);
 	}
 }

@@ -54,7 +54,7 @@ void cScreenPrint::FUN_004a2f10()
 	float y = 0;
 	for (int i = 0; i < 4; i++) {
 		desc.FUN_inline_SetPos(0.1f, y + 0.7f);
-		m_texts[i] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
+		m_texts[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
 		y = y + 0.04f;
 	}
 }
@@ -64,7 +64,7 @@ void cScreenPrint::FUN_004a2fe0()
 {
 	for (int i = 3; i >= 0; i--) {
 		if (m_texts[i]) {
-			m_texts[i]->FUN_004b3920();
+			m_texts[i]->Free();
 			m_texts[i] = 0;
 		}
 	}
@@ -76,7 +76,7 @@ int cScreenPrint::VTable0x18(float p_time)
 {
 	if (g_unk0x5544c4->m_unk0x00 == 0) {
 		for (int i = 0; i < 4; i++) {
-			FUN_0045f930(i);
+			ClearString(i);
 		}
 		return 1;
 	}
@@ -89,7 +89,7 @@ void cScreenPrint::FUN_0045f8d0()
 	cFont* font = g_unk0x5544c4->m_unk0x00;
 	for (int i = 0; i < 4; i++) {
 		if (m_texts[i]) {
-			m_texts[i]->FUN_004b3e40(font);
+			m_texts[i]->SetFont(font);
 		}
 	}
 }
@@ -103,7 +103,7 @@ void cScreenPrint::FUN_0045f900(const char* p_text, int p_slot)
 }
 
 // FUNCTION: LEGORACERS2 0x45f930
-void cScreenPrint::FUN_0045f930(int p_slot)
+void cScreenPrint::ClearString(int p_slot)
 {
 	if (m_texts[p_slot]) {
 		m_texts[p_slot]->FUN_004b3b10(-1, 0, 0);
@@ -111,14 +111,14 @@ void cScreenPrint::FUN_0045f930(int p_slot)
 }
 
 // FUNCTION: LEGORACERS2 0x45f950
-void cScreenPrint::FUN_0045f950(int p_slot, const char* p_format, ...)
+void cScreenPrint::PrintSpec(int p_slot, const char* p_format, ...)
 {
 	char buf[512];
 	va_list args;
 	va_start(args, p_format);
 	vsprintf(buf, p_format, args);
 	if (strlen(buf) > 512) {
-		FUN_004ab2a0("TempString too small in ScreenPrinter()");
+		Fatal("TempString too small in ScreenPrinter()");
 	}
 	FUN_0045f900(buf, p_slot);
 }

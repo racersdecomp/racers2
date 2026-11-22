@@ -38,7 +38,7 @@ int sSkidQuad::FUN_00479bc0(sSkidMesh* p_mesh)
 }
 
 // FUNCTION: LEGORACERS2 0x479ca0
-int sSkidSegment::FUN_00479ca0(const sVec3* p_pos, const sVec3* p_dir, sVec3* p_side, sVec3* p_delta)
+int sSkidSegment::CalculateDirections(const sVec3* p_pos, const sVec3* p_dir, sVec3* p_side, sVec3* p_delta)
 {
 	*p_delta = *p_pos;
 	*p_delta -= m_last;
@@ -143,7 +143,7 @@ cEffectSkidmarks::cEffectSkidmarks(int p_type, int p_maxQuads, int p_capacity)
 	m_segs = 0;
 	m_mesh = 0;
 	if (!FUN_0047a2b0(p_maxQuads)) {
-		FUN_004ab2a0("MaxQuads in Skidmark should be power of 2.");
+		Fatal("MaxQuads in Skidmark should be power of 2.");
 	}
 }
 
@@ -257,7 +257,7 @@ inline void FUN_inline_SkidAddStage(sModelMeshLayers* p_layers, int p_id, int p_
 void cEffectSkidmarks::Initialise()
 {
 	if (FUN_0047a9b0() != 0) {
-		FUN_004ab2a0("Skidmark Effects already initialised.");
+		Fatal("Skidmark Effects already initialised.");
 	}
 
 	m_segs = new sSkidSegment[m_capacity];
@@ -276,14 +276,14 @@ void cEffectSkidmarks::Initialise()
 
 	switch (m_type) {
 	case 2:
-		m_tex1 = g_renderer->FUN_004c0b70("Game Data\\Common\\Textures\\Ice_Cracks\\IceCracks.tga", 0, -1, 1, 1);
+		m_tex1 = g_renderer->LoadTexture("Game Data\\Common\\Textures\\Ice_Cracks\\IceCracks.tga", 0, -1, 1, 1);
 		break;
 	case 1:
-		m_tex1 = g_renderer->FUN_004c0b70("Game Data\\Common\\Textures\\CorkScrew_Furrow_01.tga", 0, -1, 1, 1);
-		m_tex2 = g_renderer->FUN_004c0b70("Game Data\\Common\\Textures\\CorkScrew_Furrow_02.tga", 0, -1, 1, 1);
+		m_tex1 = g_renderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_01.tga", 0, -1, 1, 1);
+		m_tex2 = g_renderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_02.tga", 0, -1, 1, 1);
 		break;
 	case 0:
-		m_tex1 = g_renderer->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\Roadmarks\\Skidmark1.tga", 0, -1, 1, 1);
+		m_tex1 = g_renderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\Roadmarks\\Skidmark1.tga", 0, -1, 1, 1);
 		break;
 	}
 
@@ -351,7 +351,7 @@ int cEffectSkidmarks::FUN_0047a810()
 }
 
 // FUNCTION: LEGORACERS2 0x47a8a0
-void cEffectSkidmarks::FUN_0047a8a0(int* p_index)
+void cEffectSkidmarks::CloseSkidmark(int* p_index)
 {
 	if (*p_index >= 0) {
 		m_segs[*p_index].FUN_0047a200();
@@ -396,12 +396,12 @@ struct sSkidUVC : public sSkidUV {
 };
 
 // FUNCTION: LEGORACERS2 0x47a000
-int sSkidSegment::FUN_0047a000(sSkidQuad* p_quad, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid)
+int sSkidSegment::GenerateStrip(sSkidQuad* p_quad, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid)
 {
 	sVec3 delta;
 	sVec3 side;
 	p_quad->m_id = m_index;
-	if (!FUN_00479ca0(p_pos, p_dir, &side, &delta)) {
+	if (!CalculateDirections(p_pos, p_dir, &side, &delta)) {
 		return 0;
 	}
 	float len = delta.FUN_inline_LengthSqZyx();
@@ -438,34 +438,34 @@ int sSkidSegment::FUN_0047a000(sSkidQuad* p_quad, const sVec3* p_pos, const sVec
 void cEffectSkidmarks::VTable0x10()
 {
 	if (!FUN_0047a9b0()) {
-		FUN_004ab2a0("Skidmark Effect already shut down.");
+		Fatal("Skidmark Effect already shut down.");
 	}
 	cRenderGroup* mesh = (cRenderGroup*) m_mesh; // the skid mesh is a model mesh (0x4a7cc0 destructor)
 	delete mesh;
 	m_mesh = 0;
 	switch (m_type) {
 	case 0:
-		((cRendererView*) gpRenderer)->FUN_004c0ee0(m_tex1, 1);
+		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
 		break;
 	case 1:
-		((cRendererView*) gpRenderer)->FUN_004c0ee0(m_tex2, 1);
-		((cRendererView*) gpRenderer)->FUN_004c0ee0(m_tex1, 1);
+		((cRendererView*) gpRenderer)->UnloadTexture(m_tex2, 1);
+		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
 		break;
 	case 2:
-		((cRendererView*) gpRenderer)->FUN_004c0ee0(m_tex1, 1);
+		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
 		break;
 	}
-	((cRendererView*) gpRenderer)->FUN_004c1050(m_tex);
+	((cRendererView*) gpRenderer)->UnloadMaterial(m_tex);
 	delete m_segs;
 	m_segs = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x47a820
-void cEffectSkidmarks::FUN_0047a820(int p_index, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color)
+void cEffectSkidmarks::AddSkidmark(int p_index, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color)
 {
 	sSkidQuad quad;
 	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 5 && p_index >= 0) {
-		if (m_segs[p_index].FUN_0047a000(&quad, p_pos, p_dir, p_color, this)) {
+		if (m_segs[p_index].GenerateStrip(&quad, p_pos, p_dir, p_color, this)) {
 			if (quad.FUN_00479bc0(m_mesh)) {
 				int n = FUN_0047a810();
 				m_mesh->m_count = (unsigned short) (n * 2);
@@ -493,7 +493,7 @@ void cEffectSkidmarks::VTable0x0c(int)
 	((cRendererView*) gpRenderer)->VTable0x34();
 	((cRendererView*) gpRenderer)->VTable0x4c(m_mesh);
 	if (m_type == 1) {
-		int* r = (int*) ((cRenderer*) gpRenderer)->FUN_004c06d0(m_mesh->m_unk0x04);
+		int* r = (int*) ((cRenderer*) gpRenderer)->GetMaterial(m_mesh->m_unk0x04);
 		r[0x12] = 2;
 		FUN_inline_SetStageTex(&m_mesh->m_layers.m_layers[0], m_tex2);
 		((cRendererView*) gpRenderer)->VTable0x4c(m_mesh);

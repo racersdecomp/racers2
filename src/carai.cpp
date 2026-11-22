@@ -16,7 +16,7 @@ static const float c_pi = 3.1415927f;
 #include "inputstate.h"
 
 
-inline void cCarAICar::FUN_00444960() { ((cLegoCar*) this)->FUN_00444960(); }
+inline void cCarAICar::PinkEffectRepair() { ((cLegoCar*) this)->PinkEffectRepair(); }
 
 extern float g_unk0x5790d4; // frame time (camera.h)
 
@@ -233,10 +233,10 @@ void cCarAIObject::FUN_004a2f10()
 void cCarAIObject::VTable0x5c()
 {
 	float base = k_unk0x532054 + k_unk0x532054;
-	cRandom* r = FUN_004b99b0();
+	cRandom* r = GetRandomWrapper();
 	float f = FUN_inline_RandFloat(r);
 	if (f < m_unk0x24c) {
-		cRandom* r2 = FUN_004b99b0();
+		cRandom* r2 = GetRandomWrapper();
 		float g;
 		if (r2->m_unk0x48 == 0) {
 			g = -1.0f;
@@ -269,13 +269,13 @@ int cCarAIObject::FUN_00458680()
 }
 
 // FUNCTION: LEGORACERS2 0x458be0
-void cCarAIObject::FUN_00458be0()
+void cCarAIObject::DoRageUsage()
 {
 	cCarAICar* car = m_unk0x58;
-	cAIEntity* aux = FUN_inline_AIEvents()->FUN_00490130(car->m_unk0x1bc);
+	cAIEntity* aux = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(car->m_unk0x1bc);
 	if (aux && aux->m_unk0x180 == 4 && (m_unk0x5c.m_flags & 8)) {
 		// The count of named locals sets the RNG imul operand tie (matching_rules X15).
-		float f = FUN_inline_RandFloat(FUN_004b99b0());
+		float f = FUN_inline_RandFloat(GetRandomWrapper());
 		if (f < 0.2f) {
 			m_unk0x5c.SetBit3(0);
 		}
@@ -307,7 +307,7 @@ void cCarAIObject::VTable0x58()
 		if (m_unk0x68 != 0) {
 			m_unk0x270 = (int) m_unk0x68;
 			m_unk0x274 = m_unk0x6c;
-			((cAISupervisor*) m_unk0x60)->FUN_004b6930((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14());
+			((cAISupervisor*) m_unk0x60)->FindWhereIAm((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14());
 		}
 	}
 	m_unk0x2c8 = 1;
@@ -346,7 +346,7 @@ void cCarAIObject::FUN_00458d70()
 }
 
 // FUNCTION: LEGORACERS2 0x458dc0
-void cCarAIObject::FUN_00458dc0(cAIEntity* p_aux)
+void cCarAIObject::DoWeaponUsage(cAIEntity* p_aux)
 {
 	if (!(m_unk0x5c.m_flags & 8)) {
 		int big = m_unk0x24c > 0.6f;
@@ -361,13 +361,13 @@ void cCarAIObject::FUN_00458dc0(cAIEntity* p_aux)
 			FUN_00458fc0(big);
 			return;
 		case 4:
-			FUN_00458fe0(big);
+			UseCorkscrew(big);
 			return;
 		case 5:
 			FUN_00458e60(big);
 			return;
 		case 6:
-			FUN_00458e70(big);
+			UseThunderball(big);
 			return;
 		case 7:
 			FUN_00459040(big);
@@ -378,7 +378,7 @@ void cCarAIObject::FUN_00458dc0(cAIEntity* p_aux)
 // FUNCTION: LEGORACERS2 0x458e60
 void cCarAIObject::FUN_00458e60(int p_flag)
 {
-	FUN_00459180();
+	StandardProjectileUsage();
 }
 
 // FUNCTION: LEGORACERS2 0x458fc0
@@ -389,9 +389,9 @@ void cCarAIObject::FUN_00458fc0(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x458fe0
-void cCarAIObject::FUN_00458fe0(int p_flag)
+void cCarAIObject::UseCorkscrew(int p_flag)
 {
-	FUN_00459180();
+	StandardProjectileUsage();
 	float scaled = k_unk0x532084 * m_unk0x244;
 	if (p_flag && !(m_unk0x5c.m_flags & 8) && scaled + k_unk0x532084 * 0.75f < m_unk0x2e0) {
 		m_unk0x5c.SetBit3(1);
@@ -400,7 +400,7 @@ void cCarAIObject::FUN_00458fe0(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x458e70
-void cCarAIObject::FUN_00458e70(int p_flag)
+void cCarAIObject::UseThunderball(int p_flag)
 {
 	float near2 = 0.0f;
 	float far2 = 0.0f;
@@ -425,10 +425,10 @@ void cCarAIObject::FUN_00458e70(int p_flag)
 	if ((near2 * 10.0f + far2 * 5.0f) * k_unk0x532208 > limit) {
 		m_unk0x5c.SetBit3(1);
 		if (p_flag != 0) {
-			cRandom* r = FUN_004b99b0();
+			cRandom* r = GetRandomWrapper();
 			if (r->m_unk0x48 != 0 && FUN_inline_RandFloat(r) >= 0.3f) {
 				// the inline's 0.0f return is not folded: orig `fld 0.0; fadd 1.0` on that path
-				m_unk0x2e4 = FUN_inline_RandFloat(FUN_004b99b0()) + 1.0f;
+				m_unk0x2e4 = FUN_inline_RandFloat(GetRandomWrapper()) + 1.0f;
 				return;
 			}
 		}
@@ -470,7 +470,7 @@ void cCarAIObject::FUN_004590b0(int p_flag)
 			return;
 		}
 		float f = 1.0f - m_unk0x24c;
-		cRandom* r = FUN_004b99b0();
+		cRandom* r = GetRandomWrapper();
 		float lo = -f;
 		if (r->m_unk0x48 != 0) {
 			lo = (f - lo) * r->m_float0.FUN_inline_Next01() + lo;
@@ -557,7 +557,7 @@ void cCarAIObject::FUN_00458540()
 		none.m_x = 0.0f;
 		none.m_y = 0.0f;
 		none.m_z = 0.0f;
-		m_unk0x208.FUN_004a5850(dir, none, up, 0);
+		m_unk0x208.CreateLineOfSightOri(dir, none, up, 0);
 		m_unk0x318 = 1;
 		VTable0x60();
 		m_unk0x2c8 = 1;
@@ -566,7 +566,7 @@ void cCarAIObject::FUN_00458540()
 }
 
 // FUNCTION: LEGORACERS2 0x4595c0
-void cCarAIObject::FUN_004595c0(float p_time)
+void cCarAIObject::DoMoveToPoint(float p_time)
 {
 	float low;
 	float high;
@@ -597,7 +597,7 @@ void cCarAIObject::FUN_004595c0(float p_time)
 		do {
 			if (entry->m_unk0x04 > PickupMaxDotP && entry->m_unk0x00 < dist) {
 				m_unk0x284 = entry->m_unk0x08;
-				FUN_00457ab0();
+				DoObstacleAvoid();
 			}
 			i++;
 			entry++;
@@ -792,7 +792,7 @@ int cCarAIObject::VTable0x18(float p_time)
 				dir.m_y = -dir.m_y;
 				dir.m_z = -dir.m_z;
 			}
-			m_unk0x208.FUN_004a5850(dir, sVec3C(0.0f, 0.0f, 0.0f), sVec3C(0.0f, 1.0f, 0.0f), 0);
+			m_unk0x208.CreateLineOfSightOri(dir, sVec3C(0.0f, 0.0f, 0.0f), sVec3C(0.0f, 1.0f, 0.0f), 0);
 		}
 		F(float, 0x23c) = 2.0f;
 	}
@@ -818,7 +818,7 @@ int cCarAIObject::VTable0x18(float p_time)
 		if (m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0) {
 			m_unk0x270 = (int) m_unk0x68;
 			m_unk0x274 = m_unk0x6c;
-			((cAISupervisor*) m_unk0x60)->FUN_004b6230((cAISection**) &m_unk0x68, &m_unk0x6c,
+			((cAISupervisor*) m_unk0x60)->FindNextPoint((cAISection**) &m_unk0x68, &m_unk0x6c,
 													 (float*) m_unk0x58->m_body.VTable0x14(), (float*) &facing,
 													 m_unk0x2b0, F(int, 0x2ac), F(int, 0x328));
 		}
@@ -831,7 +831,7 @@ int cCarAIObject::VTable0x18(float p_time)
 		if (m_unk0x58->m_body.VTable0x14()->m_y < limit) {
 			m_unk0x270 = (int) m_unk0x68;
 			m_unk0x274 = m_unk0x6c;
-			((cAISupervisor*) m_unk0x60)->FUN_004b6930((cAISection**) &m_unk0x68, &m_unk0x6c,
+			((cAISupervisor*) m_unk0x60)->FindWhereIAm((cAISection**) &m_unk0x68, &m_unk0x6c,
 													 (float*) m_unk0x58->m_body.VTable0x14());
 			limit = m_unk0x68->m_unk0xa4;
 			if (m_unk0x58->m_body.VTable0x14()->m_y < limit - 100.0f) {
@@ -843,21 +843,21 @@ int cCarAIObject::VTable0x18(float p_time)
 		return 1;
 	}
 	if (F(int, 0x1f8) == 1) {
-		FUN_004b6fa0();
+		PerceiveEnvironment();
 	}
 	if (F(int, 0x1f8) == 9) {
 		if (g_unk0x554450 == 4) {
-			FUN_00458a70(m_unk0x2d4);
+			CheckpointTest(m_unk0x2d4);
 		}
 		m_unk0x2d4 = 0.0f;
 	}
 	if (F(int, 0x1f8) == 17) {
 		if (FUN_inline_IsCar(m_unk0x58) && m_unk0x26c == 0) {
-			cAIEntity* entity = FUN_inline_AIEvents()->FUN_00490130(m_unk0x58->m_unk0x1bc);
+			cAIEntity* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(m_unk0x58->m_unk0x1bc);
 			if (entity != 0) {
-				FUN_00458dc0(entity);
+				DoWeaponUsage(entity);
 			}
-			FUN_00458be0();
+			DoRageUsage();
 		}
 		cCarAICar* c = m_unk0x58;
 		if (!FUN_inline_IsCar(c)) {
@@ -870,7 +870,7 @@ int cCarAIObject::VTable0x18(float p_time)
 			F(int, 0x2ac) = 0;
 		}
 		if (m_unk0x26c == 0) {
-			FUN_004577b0();
+			ExaminePerception();
 		}
 		else {
 			FUN_00458d70();
@@ -878,7 +878,7 @@ int cCarAIObject::VTable0x18(float p_time)
 	}
 	switch (m_unk0x2c8) {
 	case 7:
-		FUN_00457430();
+		Recovering();
 		break;
 	case 5:
 		m_unk0x2c0 = m_unk0x2c0 - p_time;
@@ -907,7 +907,7 @@ int cCarAIObject::VTable0x18(float p_time)
 		FUN_00457670(p_time);
 		break;
 	case 9:
-		FUN_004595c0(p_time);
+		DoMoveToPoint(p_time);
 		break;
 	}
 	if (F(int, 0x238) >= 2) {
@@ -923,7 +923,7 @@ int cCarAIObject::VTable0x18(float p_time)
 		if (m_unk0x2c0 < 0.0f) {
 			m_unk0x2c8 = 1;
 			m_unk0x26c = 0;
-			FUN_00456a00(p_time);
+			DecideWhereToGo(p_time);
 		}
 	}
 	else if (F(float, 0x2d8) > k_unk0x53207c) {
@@ -955,7 +955,7 @@ int cCarAIObject::VTable0x18(float p_time)
 		}
 	}
 	else {
-		FUN_00456a00(p_time);
+		DecideWhereToGo(p_time);
 	}
 	if (m_unk0x2c8 != 0 && m_unk0x2c8 != 7 && m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0) {
 		if (m_unk0x270 == (int) m_unk0x68 && m_unk0x274 == m_unk0x6c) {
@@ -965,7 +965,7 @@ int cCarAIObject::VTable0x18(float p_time)
 			F(float, 0x2d8) = 0.0f;
 		}
 	}
-	cAIEntity* entity = FUN_inline_AIEvents()->FUN_00490130(m_unk0x58->m_unk0x1bc);
+	cAIEntity* entity = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(m_unk0x58->m_unk0x1bc);
 	if (entity != 0 && m_unk0x2e4 <= 0.0f) {
 		F(float, 0x2e8) += p_time;
 	}
@@ -1004,7 +1004,7 @@ int cCarAIObject::VTable0x18(float p_time)
 static inline float FUN_inline_MGet(sMatrix33* p_m, int p_r, int p_c) { return p_m->m_m[p_r][p_c]; }
 
 // FUNCTION: LEGORACERS2 0x456a00
-void cCarAIObject::FUN_00456a00(float p_time)
+void cCarAIObject::DecideWhereToGo(float p_time)
 {
 	sCarAINode* node = 0;
 	if (0 < m_unk0x60->m_unk0x58 && m_unk0x68 != 0) {
@@ -1021,7 +1021,7 @@ void cCarAIObject::FUN_00456a00(float p_time)
 			ref = m_unk0x2ec;
 		}
 		if (m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0) {
-			((cAISupervisor*) m_unk0x60)->FUN_004b67f0((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), m_unk0x2b0,
+			((cAISupervisor*) m_unk0x60)->GetAverageCurve((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), m_unk0x2b0,
 									(float*) &target, F(int, 0x2ac), ref);
 		}
 		else {
@@ -1117,7 +1117,7 @@ void cCarAIObject::FUN_00456a00(float p_time)
 			m_unk0x310 = m_unk0x30c;
 		}
 		steer = steer - (m_unk0x310 - m_unk0x30c) * 0.6f;
-		FUN_00457260();
+		UpdateDesiredPathOffset();
 		lat = m_unk0x30c;
 		if (lat < 0.0f) {
 			lat = -lat;
@@ -1180,7 +1180,7 @@ void cCarAIObject::FUN_00456a00(float p_time)
 		if (m_unk0x2c0 > k_unk0x532074) {
 			m_unk0x270 = (int) m_unk0x68;
 			m_unk0x274 = m_unk0x6c;
-			((cAISupervisor*) m_unk0x60)->FUN_004b6930((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14());
+			((cAISupervisor*) m_unk0x60)->FindWhereIAm((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14());
 			m_unk0x2c8 = 7;
 		}
 	}
@@ -1206,7 +1206,7 @@ void cCarAIObject::FUN_00456a00(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x457260
-void cCarAIObject::FUN_00457260()
+void cCarAIObject::UpdateDesiredPathOffset()
 {
 	int found = 0;
 	if (m_unk0x314 > k_unk0x532068) {
@@ -1247,7 +1247,7 @@ void cCarAIObject::FUN_00457260()
 			if (FUN_inline_IsCar(m_unk0x74[i].m_unk0x08->m_unk0x04) && m_unk0x74[i].m_unk0x00 < g_unk0x56f7c8) {
 				sVec3 d = *m_unk0x74[i].m_unk0x08->VTable0x14();
 				d -= *m_unk0x58->m_body.VTable0x14();
-				int r = FUN_004b73d0(&right, &d, &up);
+				int r = FindQuadrant(&right, &d, &up);
 				if ((left && r == 3) || (!left && r == 1)) {
 					found = 1;
 				}
@@ -1263,7 +1263,7 @@ void cCarAIObject::FUN_00457260()
 }
 
 // FUNCTION: LEGORACERS2 0x457430
-void cCarAIObject::FUN_00457430()
+void cCarAIObject::Recovering()
 {
 	F(float, 0x2d8) = g_unk0x5790d4 * 0.3f + F(float, 0x2d8);
 	if (0 < m_unk0x60->m_unk0x58 && m_unk0x68 != 0) {
@@ -1285,7 +1285,7 @@ void cCarAIObject::FUN_00457430()
 				float t = (dist - smaller) / (smaller * 3.0f);
 				sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
 				sVec3 out;
-				((cAISupervisor*) m_unk0x60)->FUN_004b67f0((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), m_unk0x2b0, (float*) &out, 0,
+				((cAISupervisor*) m_unk0x60)->GetAverageCurve((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), m_unk0x2b0, (float*) &out, 0,
 										FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]));
 				float rest = 1.0f - t;
 				out *= rest;
@@ -1300,7 +1300,7 @@ void cCarAIObject::FUN_00457430()
 }
 
 // FUNCTION: LEGORACERS2 0x4577b0
-void cCarAIObject::FUN_004577b0()
+void cCarAIObject::ExaminePerception()
 {
 	if (!FUN_inline_IsCar(m_unk0x58) || m_unk0x1f4 == 0) {
 		return;
@@ -1330,34 +1330,34 @@ void cCarAIObject::FUN_004577b0()
 			if (type == k_unk0x5320b8[j]) {
 				switch (type) {
 				case 4: {
-					cRandom* r = FUN_004b99b0();
+					cRandom* r = GetRandomWrapper();
 					if (FUN_inline_RandFloat(r) >= m_unk0x250) {
 						break;
 					}
 				}
 				case 0:
 					if (m_unk0x70 * 0.5f > m_unk0x74[i].m_unk0x00) {
-						found = FUN_00457ab0();
+						found = DoObstacleAvoid();
 					}
 					break;
 				case 3:
 					if (m_unk0x70 * 0.5f > m_unk0x74[i].m_unk0x00) {
-						found = FUN_00457dd0();
+						found = DoCarInteraction();
 					}
 					break;
 				case 5:
 					if (m_unk0x70 * 0.5f > m_unk0x74[i].m_unk0x00) {
-						found = FUN_00458160();
+						found = DoCheckpointInteraction();
 					}
 					break;
 				case 2:
 					if (m_unk0x74[i].m_unk0x04 > PickupMaxDotP) {
-						found = FUN_00458340();
+						found = DoPowerupCollect();
 					}
 					break;
 				case 6:
 					if (m_unk0x2c8 == 9 && m_unk0x70 * 0.5f > m_unk0x74[i].m_unk0x00) {
-						FUN_00457ab0();
+						DoObstacleAvoid();
 					}
 					found = 0;
 					break;
@@ -1382,7 +1382,7 @@ void cCarAIObject::FUN_004577b0()
 			if (!FUN_inline_IsCar(m_unk0x74[selected].m_unk0x08->m_unk0x04)) {
 				return;
 			}
-			cRandom* r = FUN_004b99b0();
+			cRandom* r = GetRandomWrapper();
 			if (FUN_inline_RandFloat(r) < m_unk0x250) {
 				F(int, 0x328) = (int) m_unk0x284->m_unk0x04;
 			}
@@ -1393,7 +1393,7 @@ void cCarAIObject::FUN_004577b0()
 }
 
 // FUNCTION: LEGORACERS2 0x457ab0
-int cCarAIObject::FUN_00457ab0()
+int cCarAIObject::DoObstacleAvoid()
 {
 	if (m_unk0x2cc < k_unk0x5320a8) {
 		return 0;
@@ -1401,7 +1401,7 @@ int cCarAIObject::FUN_00457ab0()
 	sVec3 position = *m_unk0x284->VTable0x14();
 	// one float local for the radius argument and, later, the closeness (orig [esp+8] for both)
 	float closeness = m_unk0x284->m_unk0x04->m_unk0x50;
-	float r = FUN_004b7250(&position, closeness);
+	float r = ApproxCollisionPredict(&position, closeness);
 	if (r > 1.0f) {
 		return 0;
 	}
@@ -1419,7 +1419,7 @@ int cCarAIObject::FUN_00457ab0()
 		{ float t = matrix->m_m[1][2]; forward.m_y = t; }
 		{ float t = matrix->m_m[2][2]; forward.m_z = t; }
 		if (m_unk0x2c8 == 1 && m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0) {
-			((cAISupervisor*) m_unk0x60)->FUN_004b67f0((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), m_unk0x2b0, (float*) &aim, 0, forward);
+			((cAISupervisor*) m_unk0x60)->GetAverageCurve((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), m_unk0x2b0, (float*) &aim, 0, forward);
 		}
 		else {
 			aim = forward;
@@ -1444,7 +1444,7 @@ int cCarAIObject::FUN_00457ab0()
 	else {
 		angle = (c_pi * 0.0055555557f) * 50.0f;
 	}
-	FUN_004a5d20(&aim, &axis, ((closeness * 0.5f) + 0.5f) * angle, 0);
+	RotVectorAroundAnAxis(&aim, &axis, ((closeness * 0.5f) + 0.5f) * angle, 0);
 	m_unk0x278 = aim;
 	m_unk0x2c8 = (m_unk0x2c8 != 9) ? 2 : 10;
 	m_unk0x2c0 = k_unk0x532078;
@@ -1469,7 +1469,7 @@ struct sCarAIShapeRadius {
 };
 
 // FUNCTION: LEGORACERS2 0x457dd0
-int cCarAIObject::FUN_00457dd0()
+int cCarAIObject::DoCarInteraction()
 {
 	int result = 0;
 	float diff = m_unk0x314 - m_unk0x310;
@@ -1479,7 +1479,7 @@ int cCarAIObject::FUN_00457dd0()
 	}
 	sVec3 other = *m_unk0x284->VTable0x14();
 	float r = ((sCarAIShapeRadius*) AT(void*, m_unk0x284->m_unk0x04->m_unk0x48, 8))->m_radius;
-	r = FUN_004b7250(&other, r);
+	r = ApproxCollisionPredict(&other, r);
 	sVec3* velocity = &m_unk0x58->m_unk0x118;
 	m_unk0x2ec = *velocity;
 	sVec3 own = *velocity;
@@ -1497,10 +1497,10 @@ int cCarAIObject::FUN_00457dd0()
 		sVec3 position = *m_unk0x58->m_body.VTable0x14();
 		other -= position;
 		float dist = other.FUN_004a4c80();
-		cRandom* rnd = FUN_004b99b0();
+		cRandom* rnd = GetRandomWrapper();
 		if (FUN_inline_RandFloat(rnd) >= m_unk0x240) {
 			if ((relative > k_unk0x5320a4 && dist < 20.0f) || (relative > k_unk0x5320a8 && dist < 5.0f)) {
-				result = FUN_00457ab0();
+				result = DoObstacleAvoid();
 				if (result != 0) {
 					m_unk0x308 = 1;
 				}
@@ -1513,7 +1513,7 @@ int cCarAIObject::FUN_00457dd0()
 					m_unk0x314 = -k_unk0x532070;
 				}
 				else {
-					cRandom* r2 = FUN_004b99b0();
+					cRandom* r2 = GetRandomWrapper();
 					if (r2->m_unk0x48 != 0 && FUN_inline_RandFloat(r2) > 0.5f) {
 						*(int*) &m_unk0x314 = *(int*) &k_unk0x532070;
 					}
@@ -1531,7 +1531,7 @@ int cCarAIObject::FUN_00457dd0()
 }
 
 // FUNCTION: LEGORACERS2 0x458160
-int cCarAIObject::FUN_00458160()
+int cCarAIObject::DoCheckpointInteraction()
 {
 	int result = 0;
 	sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
@@ -1549,7 +1549,7 @@ int cCarAIObject::FUN_00458160()
 	d.m_x = d.m_x - position->m_x;
 	d.m_y = d.m_y - position->m_y;
 	d.m_z = d.m_z - position->m_z;
-	if (FUN_004b73d0(&right, &d, &up) == 0) {
+	if (FindQuadrant(&right, &d, &up) == 0) {
 		matrix = m_unk0x284->VTable0x18();
 		sVec3 right2;
 		{ float t = matrix->m_m[0][2]; right2.m_x = t; }
@@ -1568,10 +1568,10 @@ int cCarAIObject::FUN_00458160()
 		back.m_x = -d.m_x;
 		back.m_y = -d.m_y;
 		back.m_z = -d.m_z;
-		if (FUN_004b73d0(&right2, &back, &up) == 0) {
+		if (FindQuadrant(&right2, &back, &up) == 0) {
 			sVec3 other = *m_unk0x284->VTable0x14();
 			float r = ((sCarAIShapeRadius*) AT(void*, m_unk0x284->m_unk0x04->m_unk0x48, 8))->m_radius;
-			r = FUN_004b7250(&other, r);
+			r = ApproxCollisionPredict(&other, r);
 			if (r <= 1.0f && r < 0.8f) {
 				return 0;
 			}
@@ -1595,17 +1595,17 @@ static inline void FUN_inline_CrossInPlace(sVec3& p_t, const sVec3& p_a, const s
 }
 
 // FUNCTION: LEGORACERS2 0x458340
-int cCarAIObject::FUN_00458340()
+int cCarAIObject::DoPowerupCollect()
 {
-	if (FUN_inline_AIEvents()->FUN_00490130(m_unk0x58->m_unk0x1bc) != 0) {
+	if (FUN_inline_AIEvents()->DoesRacerHaveAWeapon(m_unk0x58->m_unk0x1bc) != 0) {
 		return 0;
 	}
 	int result = 0;
 	sCarAITrack* track = m_unk0x68;
 	int index = m_unk0x6c;
 	sVec3 position = *m_unk0x284->VTable0x14();
-	((cAISupervisor*) m_unk0x60)->FUN_004b6930((cAISection**) &track, &index, (float*) &position);
-	if (((cAISupervisor*) m_unk0x60)->FUN_004b6a60((cAISection*) m_unk0x68, m_unk0x6c, (cAISection*) track, index, m_unk0x2b0, 1) != 0) {
+	((cAISupervisor*) m_unk0x60)->FindWhereIAm((cAISection**) &track, &index, (float*) &position);
+	if (((cAISupervisor*) m_unk0x60)->IsPointInFront((cAISection*) m_unk0x68, m_unk0x6c, (cAISection*) track, index, m_unk0x2b0, 1) != 0) {
 		sCarAINode* node = &track->m_nodes[index];
 		sVec3 d = node->m_pos;
 		d.m_x = d.m_x - position.m_x;
@@ -1712,13 +1712,13 @@ void cCarAIObject::VTable0x60()
 		car->m_body.VTable0x20(&position);
 		car->m_body.VTable0x24(&rotation);
 		car->VTable0x54(g_unk0x5790d0 * 4.0f);
-		car->FUN_00444960();
+		car->PinkEffectRepair();
 	}
 	if (g_unk0x554450 == 4 && 0 < m_unk0x60->m_unk0x58) {
 		if (m_unk0x68 != 0) {
 			m_unk0x274 = m_unk0x6c;
 			m_unk0x270 = (int) m_unk0x68;
-			((cAISupervisor*) m_unk0x60)->FUN_004b6930((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14());
+			((cAISupervisor*) m_unk0x60)->FindWhereIAm((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14());
 		}
 	}
 	m_unk0x2c8 = 1;
@@ -1732,7 +1732,7 @@ void cCarAIObject::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x458a70
-void cCarAIObject::FUN_00458a70(float p_time)
+void cCarAIObject::CheckpointTest(float p_time)
 {
 	if (m_unk0x60->m_unk0x58 <= 0) {
 		return;
@@ -1760,8 +1760,8 @@ void cCarAIObject::FUN_00458a70(float p_time)
 	int index = m_unk0x6c;
 	cCarAICar* ahead = AT(cCarAICar*, supervisor, 0x68 + slot * 4);
 	sVec3 position = *ahead->m_body.VTable0x14();
-	((cAISupervisor*) m_unk0x60)->FUN_004b6930((cAISection**) &track, &index, (float*) &position);
-	int r = ((cAISupervisor*) m_unk0x60)->FUN_004b6a60((cAISection*) m_unk0x68, m_unk0x6c, (cAISection*) track, index, m_unk0x2b0, 0);
+	((cAISupervisor*) m_unk0x60)->FindWhereIAm((cAISection**) &track, &index, (float*) &position);
+	int r = ((cAISupervisor*) m_unk0x60)->IsPointInFront((cAISection*) m_unk0x68, m_unk0x6c, (cAISection*) track, index, m_unk0x2b0, 0);
 	if ((m_unk0x2b0 != 0 && r == 0) || (m_unk0x2b0 == 0 && r != 0)) {
 		m_unk0x2d0 = p_time + m_unk0x2d0;
 	}
@@ -1775,7 +1775,7 @@ void cCarAIObject::FUN_00458a70(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x459180
-void cCarAIObject::FUN_00459180()
+void cCarAIObject::StandardProjectileUsage()
 {
 	int count = 0;
 	int i;
@@ -1796,7 +1796,7 @@ void cCarAIObject::FUN_00459180()
 	for (i = 0; i < FUN_inline_AIGame()->m_unk0x18; i++) {
 		cCarAICar* car = (cCarAICar*) AT(cObject*, FUN_inline_AIGame()->m_unk0x28[i], 0x1e8);
 		sVec3 position = *car->m_body.VTable0x14();
-		int blocked = FUN_004b73d0(&forward, &position, &up);
+		int blocked = FindQuadrant(&forward, &position, &up);
 		int alive = 1;
 		cLegoRacer* player = FUN_inline_AIGame()->m_unk0x28[i];
 		int type = AT(int, player, 0x64);

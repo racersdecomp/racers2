@@ -20,7 +20,7 @@
 #endif
 
 // FUNCTION: LEGORACERS2 0x4f54a0
-int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
+int sTgaImage::LoadFile(const char* p_name, int p_unused)
 {
 	sTgaHeader header;
 	int remaining;
@@ -48,12 +48,12 @@ int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
 	remaining -= 0x12;
 	file.FUN_004a2290(&header, 0x12, 1);
 
-	if (FUN_0049a760()->VTable0x14()) {
+	if (GetApp()->VTable0x14()) {
 		if (header.m_imageType != 1 && header.m_imageType != 3 && header.m_imageType != 2) {
-			FUN_004ab2a0("'%s' is not an uncompressed palettised or true colour TGA", p_name);
+			Fatal("'%s' is not an uncompressed palettised or true colour TGA", p_name);
 		}
 		if (header.m_bpp != 8 && header.m_bpp != 0x10 && header.m_bpp != 0x18 && header.m_bpp != 0x20) {
-			FUN_004ab2a0("'%s' has %d bits per pixel (which is bad)", p_name, header.m_bpp);
+			Fatal("'%s' has %d bits per pixel (which is bad)", p_name, header.m_bpp);
 		}
 	}
 
@@ -62,8 +62,8 @@ int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
 	m_unk0x0c = header.m_bpp;
 	m_flagBits = ((((unsigned char*) &header.m_mapLength)[0] | ((unsigned char*) &header.m_mapLength)[1] << 8) & 0x1ff) ^ (m_flagBits & 0xfe00);
 
-	if (FUN_0049a760()->VTable0x14() && header.m_idLength > sizeof(id)) {
-		FUN_004ab2a0("ID field too large in TGA");
+	if (GetApp()->VTable0x14() && header.m_idLength > sizeof(id)) {
+		Fatal("ID field too large in TGA");
 	}
 	file.FUN_004a2290(id, header.m_idLength, 1);
 	remaining -= header.m_idLength;
@@ -83,8 +83,8 @@ int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
 	if (header.m_bpp == 8) {
 		m_unk0x10 = 2;
 		m_flagBits = (m_flagBits & 0xfe00) ^ 0x100;
-		m_palette = (unsigned char*) cMemorySystem::GetInstance()->FUN_004a40d0(0x400, "Palette Data TGA::LoadFile");
-		m_data = (unsigned char*) cMemorySystem::GetInstance()->FUN_004a40d0(FUN_inline_DataSize(), "BitMap Data TGA::LoadFile");
+		m_palette = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x400, "Palette Data TGA::LoadFile");
+		m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_DataSize(), "BitMap Data TGA::LoadFile");
 		file.FUN_004a2290(m_palette, (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3), 1);
 		remaining -= (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3);
 		switch (header.m_mapEntrySize) {
@@ -115,8 +115,8 @@ int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
 		case 0x20:
 			break;
 		default:
-			if (FUN_0049a760()->VTable0x14() && header.m_imageType != 3) {
-				FUN_004ab2a0("'%s' has %d bits per colour map entry (which is bad)", p_name, header.m_mapEntrySize);
+			if (GetApp()->VTable0x14() && header.m_imageType != 3) {
+				Fatal("'%s' has %d bits per colour map entry (which is bad)", p_name, header.m_mapEntrySize);
 			}
 			break;
 		}
@@ -126,7 +126,7 @@ int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
 		m_flagBits &= 0xfe00;
 		m_unk0x10 = 1;
 		m_palette = 0;
-		data = (unsigned char*) cMemorySystem::GetInstance()->FUN_004a40d0(FUN_inline_DataSize(4), "BitMap Data TGA::LoadFile");
+		data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_DataSize(4), "BitMap Data TGA::LoadFile");
 		m_data = data;
 		if (header.m_bpp == 0x20) {
 			m_flags.m_bit11 = 1;
@@ -143,12 +143,12 @@ void sTgaImage::FUN_004f59c0()
 
 	unsigned char* data = FUN_inline_Level(0);
 	if (data != 0) {
-		cMemorySystem::GetInstance()->Free(data);
+		cMemorySystem::GetMemorySys()->Free(data);
 		m_data = 0;
 	}
 	unsigned char* palette = m_palette;
 	if (palette != 0) {
-		cMemorySystem::GetInstance()->Free(palette);
+		cMemorySystem::GetMemorySys()->Free(palette);
 		m_palette = 0;
 	}
 }
@@ -224,7 +224,7 @@ int sTgaImage::FUN_004f5a10(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5c40
-unsigned int sTgaImage::FUN_004f5c40(int p_x, int p_y)
+unsigned int sTgaImage::GetPixelColor(int p_x, int p_y)
 {
 	unsigned char* data = FUN_inline_Level(0);
 	int bytes = m_unk0x0c >> 3;
@@ -241,7 +241,7 @@ unsigned int sTgaImage::FUN_004f5c40(int p_x, int p_y)
 	case 4:
 		return *(unsigned int*) (data + row * p_y + p_x);
 	}
-	FUN_004ab2a0("Type of bitmap Unknown.");
+	Fatal("Type of bitmap Unknown.");
 	return 0xffffffff;
 }
 
@@ -251,11 +251,11 @@ sTgaRgba sTgaImage::FUN_004f5cc0(int p_x, int p_y)
 	int bytes = m_unk0x0c >> 3;
 	if (bytes != 1) {
 		if (bytes > 2 && bytes <= 4) {
-			return sTgaRgba(FUN_004f5c40(p_x, p_y));
+			return sTgaRgba(GetPixelColor(p_x, p_y));
 		}
-		FUN_004ab2a0("Type of bitmap Unknown.");
+		Fatal("Type of bitmap Unknown.");
 		return sTgaRgba(0xff, 0xff, 0xff, 0xff);
 	}
-	sTgaRgba colour = ((sTgaRgba*) m_palette)[FUN_004f5c40(p_x, p_y)];
+	sTgaRgba colour = ((sTgaRgba*) m_palette)[GetPixelColor(p_x, p_y)];
 	return colour;
 }

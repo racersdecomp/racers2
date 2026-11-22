@@ -3,10 +3,10 @@
 #include "maths.h"
 #include "gamemanager.h"
 
-// The original calls the folded copy at 0x40b340 (cCarLockData::FUN_0040b340, gamemanager.cpp).
-inline void cUnk0x478bc0::FUN_0040b340()
+// The original calls the folded copy at 0x40b340 (cCarLockData::LockAll, gamemanager.cpp).
+inline void cUnk0x478bc0::LockAll()
 {
-	((cCarLockData*) this)->FUN_0040b340();
+	((cCarLockData*) this)->LockAll();
 }
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x478f10/0x478f20) and the scalar deleting
@@ -30,7 +30,7 @@ void cSecondaryEffectsManager::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 	m_unk0x58 = new cUnk0x478bc0;
-	m_unk0x58->FUN_0040b340();
+	m_unk0x58->LockAll();
 }
 
 // FUNCTION: LEGORACERS2 0x478fe0
@@ -44,7 +44,7 @@ void cSecondaryEffectsManager::FUN_004a2fe0()
 // FUNCTION: LEGORACERS2 0x479010
 int cSecondaryEffectsManager::VTable0x18(float p_time)
 {
-	m_unk0x58->FUN_00478d20(p_time);
+	m_unk0x58->Update(p_time);
 	return 1;
 }
 

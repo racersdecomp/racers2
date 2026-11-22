@@ -9,14 +9,14 @@
 
 // Unit 0x46a240 - 0x46a920: the "lego brick array in Car Display in car builder" (string at
 // 0x546f88). It owns 36 brick objects (9 rows of 4, models listed in a table of nine 0x80-byte
-// file names at 0x56d998) and a heap block of 36 more objects built by FUN_00403fd0. The class and
+// file names at 0x56d998) and a heap block of 36 more objects built by CreateALegoBrick. The class and
 // member names are guesses.
 
 // A brick object (0x104 bytes, constructor 0x403890): cLegoBrickObject (carbuilderbrick.h).
 typedef cLegoBrickObject cCarBrick;
 // FUN_004042a0: carbuilderwheel.h.
 
-// What FUN_0046a500 shows: a car (chassis) with its bricks. In the game manager it is the
+// What BuildCar shows: a car (chassis) with its bricks. In the game manager it is the
 // 0x2f4-byte record of a built car (0x6c / 0x94c into the player's slot). The names are guesses.
 // SIZE 0x24 (header)
 struct sCarBrickEntry {
@@ -37,11 +37,11 @@ struct sCarBrickData {
 // SIZE 0xa0
 class cCarDisplay {
 public:
-	void FUN_0046a2e0();
-	void FUN_0046a4a0();
-	void FUN_0046a500(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d);
-	void FUN_0046a880();
-	void FUN_0046a8e0(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d);
+	void Initialise();
+	void ShutDown();
+	void BuildCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d);
+	void DestroyCar();
+	void SetNewCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d);
 
 	cObject** m_bricks; // 0x00 heap block of 36 pointers
 	char* m_unk0x04;    // 0x04 the unique-brick table (brick * 0x13c + rot * 0x28 + 0x2a4 is a position)

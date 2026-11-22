@@ -10,13 +10,13 @@
 // g_twoPi (0x654c1c), from maths.h. Not annotated.
 
 // FUNCTION: LEGORACERS2 0x4b2960
-cTimer* FUN_004b2960()
+cTimer* gpTimer()
 {
-	static cTimer s_timer;
-	return &s_timer;
+	static cTimer MDTimer;
+	return &MDTimer;
 }
 
-// 0x4b29a0: compiler-generated destructor thunk for s_timer, registered with atexit.
+// 0x4b29a0: compiler-generated destructor thunk for MDTimer, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4b29b0
 cTimer::cTimer()

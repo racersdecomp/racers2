@@ -30,14 +30,14 @@ typedef cWalkerSkeleton cBonusPerson; // (bonussupport.h)
 
 // The kart / player object the bonus games drive: cBonusKart (bonussupport.h).
 typedef cBonusKart cUnk0xe0;
-inline unsigned char* cBonusKart::FUN_0044a4f0(int p_a) { return (unsigned char*) ((cWeaponOwner*) this)->FUN_0044a4f0(p_a); } // the kart (weapon.h)
+inline unsigned char* cBonusKart::GetControlData(int p_a) { return (unsigned char*) ((cWeaponOwner*) this)->GetControlData(p_a); } // the kart (weapon.h)
 
 extern float g_unk0x5790cc;
 
 // Config table of the game manager (g_unk0x554480 + 0x64): one entry per id, each a few floats.
 class cBonusConfig {
 public:
-	inline int* FUN_0042dd40(int p_id); // = cHUDPositions (hud.h; inline in bonusgame.cpp)
+	inline int* GetHUDPosition(int p_id); // = cHUDPositions (hud.h; inline in bonusgame.cpp)
 };
 
 class cCutsceneTarget; // cutscene.h
@@ -61,7 +61,7 @@ struct sBonusRecord {
 
 class cBonusPickup; // bonuspickup.h
 
-// Hud sprite / text setup struct passed to cBonusGameManager::FUN_00497a90 by the derived games.
+// Hud sprite / text setup struct passed to cBonusGameManager::SetUpHUD by the derived games.
 struct sBonusHudSetup {
 	cOverlay** m_unk0x00; // 0x00 -> 0x104
 	cOverlay* m_unk0x04;  // 0x04 -> 0x108
@@ -106,16 +106,16 @@ public:
 	virtual void VTable0x8c();               // 0x498120
 
 	void FUN_00497280();
-	int FUN_004972a0(float p_time);
-	int FUN_00497300(float p_time);
+	int StateIntro(float p_time);
+	int StatePressWhenReady(float p_time);
 	int FUN_00497780();
-	void FUN_00497820(int p_a);
-	int FUN_004978b0(float p_time);
-	int FUN_004979d0(float p_time);
+	void PrepareEndState(int p_a);
+	int StateEndPause(float p_time);
+	int StateOutro(float p_time);
 	int FUN_00497a50(float p_time);
-	void FUN_00497a90(sBonusHudSetup* p_setup);
-	void FUN_00497b10();
-	void FUN_00497be0();
+	void SetUpHUD(sBonusHudSetup* p_setup);
+	void InitMapHUDItems();
+	void InitScoreHUDItems();
 	void FUN_00497d20();
 	void FUN_00498100();
 	void FUN_004981d0(sVec2* p_out, sVec3* p_pos);

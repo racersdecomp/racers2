@@ -36,13 +36,13 @@ cMessageBox::cMessageBox()
 }
 
 // FUNCTION: LEGORACERS2 0x423a00
-void cMessageBox::FUN_00423a00()
+void cMessageBox::End()
 {
 	cTextString** text = &m_texts[1];
 	int i = 2;
 	do {
 		if (*text) {
-			(*text)->FUN_004b3920();
+			(*text)->Free();
 			*text = 0;
 		}
 		text--;
@@ -81,7 +81,7 @@ void cMessageBox::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 			FUN_inline_InitDesc(&desc);
 			desc.m_font = g_unk0x5544c4->m_font;
 			desc.m_layer = 0xb;
-			*text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
+			*text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
 		}
 		(*text)->FUN_004b3b10(-1, 0, 0);
 		text++;
@@ -89,12 +89,12 @@ void cMessageBox::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 	} while (i);
 
 	wchar_t* str = 0;
-	g_unk0x55446c->FUN_004b78c0(p_id, &str);
+	g_unk0x55446c->GetString(p_id, &str);
 	if (str) {
 		pos = *p_pos;
 		float scale = k_unk0x5303b8;
-		m_texts[0]->FUN_004b3e50(scale);
-		m_texts[0]->FUN_004b3d40((sVec2*) &pos, -1);
+		m_texts[0]->SetScale(scale);
+		m_texts[0]->SetPosition((sVec2*) &pos, -1);
 		m_texts[0]->FUN_004b3980(str, 9, 0);
 		if (m_texts[0]->m_width > p_maxWidth) {
 			wchar_t* src = str;
@@ -121,7 +121,7 @@ void cMessageBox::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 			}
 			*dst = 0;
 			dst++;
-			m_texts[0]->FUN_004b3e50(scale);
+			m_texts[0]->SetScale(scale);
 			m_texts[0]->FUN_004b3980(g_unk0x561760, 9, 0);
 			float w0 = m_texts[0]->m_width;
 			if (w0 > p_maxWidth) {
@@ -132,18 +132,18 @@ void cMessageBox::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 				*dst++ = *src++;
 			}
 			*dst = 0;
-			m_texts[1]->FUN_004b3e50(scale);
+			m_texts[1]->SetScale(scale);
 			m_texts[1]->FUN_004b3980(second, 9, 0);
 			float w1 = m_texts[1]->m_width;
 			if (w1 > p_maxWidth) {
 				scale = (p_maxWidth / w1) * scale;
 			}
-			m_texts[0]->FUN_004b3e50(scale);
-			m_texts[0]->FUN_004b3d40((sVec2*) &pos, -1);
+			m_texts[0]->SetScale(scale);
+			m_texts[0]->SetPosition((sVec2*) &pos, -1);
 			m_texts[0]->FUN_004b3980(g_unk0x561760, 9, 0);
 			pos.m_y = k_unk0x5303bc * scale + pos.m_y;
-			m_texts[1]->FUN_004b3e50(scale);
-			m_texts[1]->FUN_004b3d40((sVec2*) &pos, -1);
+			m_texts[1]->SetScale(scale);
+			m_texts[1]->SetPosition((sVec2*) &pos, -1);
 			m_texts[1]->FUN_004b3980(second, 9, 0);
 		}
 	}
@@ -156,7 +156,7 @@ void cMessageBox::FUN_00423d00(const sVec2* p_min, const sVec2* p_max)
 	int i = 2;
 	do {
 		if (*text) {
-			(*text)->FUN_004b3ee0(p_min, p_max);
+			(*text)->SetClipWindow(p_min, p_max);
 		}
 		text++;
 		i--;
@@ -178,7 +178,7 @@ void cMessageBox::FUN_00423d30(sVec2* p_min, sVec2* p_max)
 		if (*text && (*text)->m_text[0]) {
 			sPoint2 tmin;
 			sPoint2 tmax;
-			(*text)->FUN_004b3f30((sVec2*) &tmin, (sVec2*) &tmax);
+			(*text)->GetStringBounds((sVec2*) &tmin, (sVec2*) &tmax);
 			if (tmin.m_x < p_min->m_x) {
 				p_min->m_x = tmin.m_x;
 			}

@@ -233,7 +233,7 @@ public:
 
 	void FUN_004a2f10();      // development builds: build the model
 	void FUN_004a2fe0();      // development builds: release it
-	void FUN_004b5a60();      // build the quad model (cModel with one mesh of 4 vertices, 4 triangles)
+	void MakeModel();      // build the quad model (cModel with one mesh of 4 vertices, 4 triangles)
 
 	cModel* m_model;          // 0x58
 	sAIQuadCorner m_corners[4]; // 0x5c each starts as g_unk0x6e4e20 (member-array construction loop)
@@ -276,28 +276,28 @@ public:
 
 	void FUN_004a2f10();                                       // 0x4b6060: copy the description, clear the tables
 	void FUN_004b60c0(cAISection* p_section);                  // register a section
-	cObject* FUN_004b60d0(int p_car, sName24 p_className, int p_extra); // create an AI agent for a car
+	cObject* RegisterObject(int p_car, sName24 p_className, int p_extra); // create an AI agent for a car
 	void FUN_004b61b0(int p_car, int p_newCar);                // retarget an agent and clear its list
-	sAIAgent* FUN_004b61f0(int p_car);                         // find the agent of a car
+	sAIAgent* GetAIObject(int p_car);                         // find the agent of a car
 
 	// Advance the (section, quad) pair p_section / p_quad along the track (forwards when p_forward is
 	// set) while the position is past the quad: at most 100 steps.
-	void FUN_004b6230(cAISection** p_section, int* p_quad, float* p_pos, float* p_dir, int p_forward, int p_a6, int p_a7);
+	void FindNextPoint(cAISection** p_section, int* p_quad, float* p_pos, float* p_dir, int p_forward, int p_a6, int p_a7);
 	// Step to the next / previous section when the quad index overflows: picks the successor whose
 	// quad faces p_dir best (p_agent != 0: the one with the shortest route to the agent's section).
-	void FUN_004b6450(cAISection** p_section, float* p_pos, float* p_dir, int p_forward, int p_flag, int p_agent);
-	int FUN_004b66f0(cAISection* p_from, cAISection* p_to, int p_dist, int p_depth); // route length in sections
+	void AdvanceSection(cAISection** p_section, float* p_pos, float* p_dir, int p_forward, int p_flag, int p_agent);
+	int RecurseDistToSection(cAISection* p_from, cAISection* p_to, int p_dist, int p_depth); // route length in sections
 	// Average direction of the next four quads; written to p_out (x and z negated when not forward).
-	void FUN_004b67f0(cAISection** p_section, int* p_quad, float* p_pos, int p_forward, float* p_out, int p_a6, sVec3 p_dir);
+	void GetAverageCurve(cAISection** p_section, int* p_quad, float* p_pos, int p_forward, float* p_out, int p_a6, sVec3 p_dir);
 	// Nearest quad to p_pos over all sections (starts from the current pair).
-	void FUN_004b6930(cAISection** p_section, int* p_quad, float* p_pos);
-	int FUN_004b6a60(cAISection* p_a, int p_quadA, cAISection* p_b, int p_quadB, int p_unused, int p_flag);
+	void FindWhereIAm(cAISection** p_section, int* p_quad, float* p_pos);
+	int IsPointInFront(cAISection* p_a, int p_quadA, cAISection* p_b, int p_quadB, int p_unused, int p_flag);
 	// Classify p_dir against the p_pos direction rotated 45 degrees either way about p_axis: a region
 	// number 0 - 4. The original is a thiscall that does not use `this` (it is stdcall-like: ret 0xc),
 	// so it is declared here although the supervisor is not involved.
-	// 0x4b73d0 is cAIController::FUN_004b73d0 (aicontroller.h).
-	int FUN_004b6b30(cAISection* p_from, cAISection* p_to, int p_depth); // steps forwards from p_from to p_to, 9 = not found
-	int FUN_004b6bc0(cAISection* p_from, cAISection* p_to, int p_depth); // steps backwards
+	// 0x4b73d0 is cAIController::FindQuadrant (aicontroller.h).
+	int RecurseIPIFForward(cAISection* p_from, cAISection* p_to, int p_depth); // steps forwards from p_from to p_to, 9 = not found
+	int RecurseIPIFBackward(cAISection* p_from, cAISection* p_to, int p_depth); // steps backwards
 
 	int m_count;                      // 0x58 number of sections
 	cAISection* m_sections[256];      // 0x5c
@@ -305,7 +305,7 @@ public:
 	int m_unk0x460;                   // 0x460
 	char m_unk0x464[0x400];           // 0x464
 	int m_unk0x864;                   // 0x864
-	float m_scratch[8];               // 0x868 FUN_004b6450's per-neighbour scores
+	float m_scratch[8];               // 0x868 AdvanceSection's per-neighbour scores
 	int m_agentCount;                 // 0x888
 	sAIAgent* m_agents[32];           // 0x88c
 };

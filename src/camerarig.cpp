@@ -8,9 +8,9 @@
 #include "carbuilderwheel.h"
 
 // The player is the AI object (cLegoNormalRacer, unk447190.h).
-inline void sCamOwner::FUN_004c26e0(int p_a) { ((cSkeleton*) this)->FUN_004c26e0(p_a); }
-inline void cCamPlayer::FUN_00447a00() { ((cLegoNormalRacer*) this)->FUN_00447a00(); }
-inline void sCamSub::FUN_0044f650(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f650(p_a); }
+inline void sCamOwner::HeadOverride(int p_a) { ((cSkeleton*) this)->HeadOverride(p_a); }
+inline void cCamPlayer::SetModeStanding() { ((cLegoNormalRacer*) this)->SetModeStanding(); }
+inline void sCamSub::PickExpression(int p_a) { ((cLegoMiniFig*) this)->PickExpression(p_a); }
 #include "random.h"
 #include "sharedchars.h"
 
@@ -21,7 +21,7 @@ inline void sCamSub::FUN_0044f650(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f65
 // The shared random float in [0, 1): the mantissa bits of a float in [1, 2) minus one.
 static inline float FUN_inline_RandomB()
 {
-	cRandomFloat* r = &FUN_004b99b0()->m_float1;
+	cRandomFloat* r = &GetRandomWrapper()->m_float1;
 	unsigned int seed = r->m_mul * r->m_seed + r->m_add;
 	r->m_seed = seed;
 	unsigned int bits = r->m_mask & seed;
@@ -32,7 +32,7 @@ static inline float FUN_inline_RandomB()
 // The same with the multiplication operands the other way round.
 static inline float FUN_inline_RandomA()
 {
-	cRandomFloat* r = &FUN_004b99b0()->m_float1;
+	cRandomFloat* r = &GetRandomWrapper()->m_float1;
 	unsigned int seed = r->m_seed * r->m_mul + r->m_add;
 	r->m_seed = seed;
 	unsigned int bits = r->m_mask & seed;
@@ -43,7 +43,7 @@ static inline float FUN_inline_RandomA()
 // Sets the fade level: p_value counts up for slot 1 and down for the other slot.
 static inline void FUN_inline_SetFade(cUnk0x4c55f0* p_display, float p_value, int p_slot)
 {
-	p_display->FUN_004c5720(p_slot == 1 ? p_value : 1.0f - p_value);
+	p_display->SetManualBlend(p_slot == 1 ? p_value : 1.0f - p_value);
 }
 
 // GLOBAL: LEGORACERS2 0x572b40
@@ -104,7 +104,7 @@ struct sRigCameraDesc : public sRigCameraHead {
 // Create the camera object (a cSplineSkeleton with an empty description), mark it, get the shared
 // character for the rig's mode and load the face textures of the character's group.
 // FUNCTION: LEGORACERS2 0x47c090
-void cScriptActor::FUN_0047c090()
+void cScriptActor::Initialise()
 {
 	sRigCameraDesc desc;
 	desc.m_unk0x64 = 0;
@@ -121,7 +121,7 @@ void cScriptActor::FUN_0047c090()
 	}
 
 	if (m_mode) {
-		m_owner = (sCamOwner*) cActorFactory::FUN_0047b590()->FUN_0047b610(m_mode);
+		m_owner = (sCamOwner*) cActorFactory::Instance()->NewActor(m_mode);
 	}
 
 	if (m_unk0x24) {
@@ -129,13 +129,13 @@ void cScriptActor::FUN_0047c090()
 		int group = m_unk0x08->m_unk0x84;
 		cBodypartManager* db = g_unk0x554494;
 		for (int i = 0; i < 8; i++) {
-			db->FUN_0044e190(group, i, 1);
+			db->CacheFace(group, i, 1);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x47c1f0
-void cScriptActor::FUN_0047c1f0()
+void cScriptActor::Shutdown()
 {
 	if (m_unk0x24) {
 		int v = m_unk0x08->m_unk0x84;
@@ -143,13 +143,13 @@ void cScriptActor::FUN_0047c1f0()
 
 		if (db) {
 			for (int i = 7; i >= 0; i--) {
-				db->FUN_0044e190(v, i, 0);
+				db->CacheFace(v, i, 0);
 			}
 		}
 	}
 
 	if (m_mode) {
-		cActorFactory::FUN_0047b590()->FUN_0047b670(m_mode);
+		cActorFactory::Instance()->FUN_0047b670(m_mode);
 	}
 
 	m_camera->FUN_004a2fe0();
@@ -174,7 +174,7 @@ void cScriptActor::FUN_0047c270()
 }
 
 // FUNCTION: LEGORACERS2 0x47c280
-void cScriptActor::FUN_0047c280()
+void cScriptActor::StartScript()
 {
 	if (m_mode == 7 || m_mode == 8) {
 		FUN_0047ca00();
@@ -187,22 +187,22 @@ void cScriptActor::FUN_0047c280()
 
 	cUnk0x4c55f0* display = m_owner->m_display;
 	display->m_mode = 1;
-	display->FUN_004c55f0(m_nameA.m_name, 0);
+	display->InitAnimIntoSlot(m_nameA.m_name, 0);
 	float rate0 = display->m_tracks[0]->m_speed;
 	m_rate[0] = rate0;
 	m_scale[0] = 1.0f;
-	display->FUN_004c55f0(m_nameA.m_name, 1);
+	display->InitAnimIntoSlot(m_nameA.m_name, 1);
 	float rate1 = display->m_tracks[1]->m_speed;
 	m_rate[1] = rate1;
 	m_scale[1] = 1.0f;
 	float duration = FUN_inline_TrackInfo(display->m_tracks[0])->m_unk0x144;
 	m_duration = duration;
-	display->FUN_004c56a0(0, 1.0f, 0.0f, 0);
-	display->FUN_004c56a0(1, 1.0f, 1.0f, 0);
-	display->FUN_004c5720(0.0f);
-	display->FUN_004c56e0(0.0f, 2);
-	display->FUN_004c56e0(0.0f, 3);
-	m_owner->FUN_004c26e0(0);
+	display->SetManualParameters(0, 1.0f, 0.0f, 0);
+	display->SetManualParameters(1, 1.0f, 1.0f, 0);
+	display->SetManualBlend(0.0f);
+	display->SetAnimBlend(0.0f, 2);
+	display->SetAnimBlend(0.0f, 3);
+	m_owner->HeadOverride(0);
 	m_following = 0;
 
 	unsigned int& flags = m_camera->m_flags;
@@ -213,15 +213,15 @@ void cScriptActor::FUN_0047c280()
 }
 
 // FUNCTION: LEGORACERS2 0x47c370
-void cScriptActor::FUN_0047c370()
+void cScriptActor::EndScript()
 {
 	FUN_0047c930();
 
 	cUnk0x4c55f0* display = m_owner->m_display;
-	display->FUN_004c55f0(m_nameA.m_name, 0);
-	display->FUN_004c55f0(m_nameA.m_name, 1);
-	display->FUN_004c56c0(0, m_rate[0]);
-	display->FUN_004c56c0(1, m_rate[1]);
+	display->InitAnimIntoSlot(m_nameA.m_name, 0);
+	display->InitAnimIntoSlot(m_nameA.m_name, 1);
+	display->SetManualSpeed(0, m_rate[0]);
+	display->SetManualSpeed(1, m_rate[1]);
 
 	unsigned int& flags = m_camera->m_flags;
 
@@ -231,7 +231,7 @@ void cScriptActor::FUN_0047c370()
 }
 
 // FUNCTION: LEGORACERS2 0x47c3d0
-void cScriptActor::FUN_0047c3d0(float p_dt)
+void cScriptActor::Update(float p_dt)
 {
 	cUnk0x4c55f0* display = m_owner->m_display;
 	m_owner->m_flags |= 0x4000;
@@ -245,14 +245,14 @@ void cScriptActor::FUN_0047c3d0(float p_dt)
 
 		if (m_unk0x48) {
 			m_unk0x48 = 0;
-			FUN_0047c780(&m_nameB, m_unk0x40, m_unk0x44);
+			SetNextAnim(&m_nameB, m_unk0x40, m_unk0x44);
 		}
 	} else {
-		FUN_0047c780(&m_nameA, 1.0f, 3.4028235e38f);
+		SetNextAnim(&m_nameA, 1.0f, 3.4028235e38f);
 	}
 
-	display->FUN_004c56c0(0, g_unk0x572b58 * m_scale[0]);
-	display->FUN_004c56c0(1, g_unk0x572b58 * m_scale[1]);
+	display->SetManualSpeed(0, g_unk0x572b58 * m_scale[0]);
+	display->SetManualSpeed(1, g_unk0x572b58 * m_scale[1]);
 
 	int state = m_state;
 
@@ -266,7 +266,7 @@ void cScriptActor::FUN_0047c3d0(float p_dt)
 					m_toggle = m_toggle == 0;
 					int v = FUN_inline_RandomB() < 0.65f ? 1 : 6;
 
-					m_unk0x08->FUN_0044f650(m_toggle * v);
+					m_unk0x08->PickExpression(m_toggle * v);
 
 					if (m_toggle) {
 						m_nextTime = FUN_inline_RandomA() * 0.2f + m_nextTime + 0.1f;
@@ -284,7 +284,7 @@ void cScriptActor::FUN_0047c3d0(float p_dt)
 					v += 2;
 				}
 
-				m_unk0x08->FUN_0044f650(v);
+				m_unk0x08->PickExpression(v);
 
 				if (m_toggle) {
 					m_nextTime = FUN_inline_RandomA() * 0.2f + m_nextTime + 0.1f;
@@ -294,7 +294,7 @@ void cScriptActor::FUN_0047c3d0(float p_dt)
 			}
 		} else {
 			m_state = 10;
-			m_unk0x08->FUN_0044f650(0);
+			m_unk0x08->PickExpression(0);
 		}
 	}
 
@@ -311,7 +311,7 @@ void cScriptActor::FUN_0047c3d0(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x47c780
-void cScriptActor::FUN_0047c780(sName24* p_name, float p_a, float p_b)
+void cScriptActor::SetNextAnim(sName24* p_name, float p_a, float p_b)
 {
 	if (m_elapsed < g_unk0x5331b8) {
 		m_nameB = *p_name;
@@ -322,8 +322,8 @@ void cScriptActor::FUN_0047c780(sName24* p_name, float p_a, float p_b)
 	}
 
 	cUnk0x4c55f0* display = m_owner->m_display;
-	display->FUN_004c55f0(p_name->m_name, m_slot);
-	display->FUN_004c5720(m_slot == 1 ? 1.0f : 0.0f);
+	display->InitAnimIntoSlot(p_name->m_name, m_slot);
+	display->SetManualBlend(m_slot == 1 ? 1.0f : 0.0f);
 
 	if (p_b == 0.0f) {
 		m_duration = FUN_inline_TrackInfo(display->m_tracks[m_slot])->m_unk0x144 / p_a - g_unk0x5331b8;
@@ -332,13 +332,13 @@ void cScriptActor::FUN_0047c780(sName24* p_name, float p_a, float p_b)
 	}
 
 	m_elapsed = 0.0f;
-	display->FUN_004c56c0(m_slot, p_a);
+	display->SetManualSpeed(m_slot, p_a);
 	m_scale[m_slot] = p_a;
 	m_slot = m_slot == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x47c870
-void cScriptActor::FUN_0047c870(int p_state, float p_length)
+void cScriptActor::SetNextExpression(int p_state, float p_length)
 {
 	m_state = p_state;
 	m_stateLength = p_length;
@@ -348,15 +348,15 @@ void cScriptActor::FUN_0047c870(int p_state, float p_length)
 	if (p_state == 8 || p_state == 9) {
 		m_toggle = 0;
 		m_nextTime = FUN_inline_RandomA() * 0.2f + 0.1f;
-		m_unk0x08->FUN_0044f650(0);
+		m_unk0x08->PickExpression(0);
 		return;
 	}
 
-	m_unk0x08->FUN_0044f650(p_state);
+	m_unk0x08->PickExpression(p_state);
 }
 
 // FUNCTION: LEGORACERS2 0x47c900
-void cScriptActor::FUN_0047c900(int p_a)
+void cScriptActor::StartMotion(int p_a)
 {
 	m_camera->FUN_004d64d0(p_a, m_owner);
 	m_camera->FUN_004d6530();
@@ -378,7 +378,7 @@ void cScriptActor::FUN_0047c940(const sVec3* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x47c970
-void cScriptActor::FUN_0047c970(const sQuat* p_rot)
+void cScriptActor::SetOrientation(const sQuat* p_rot)
 {
 	m_owner->m_host.FUN_SetRot(p_rot);
 
@@ -412,7 +412,7 @@ void cScriptActor::FUN_0047ca00()
 
 		if (player->m_info->m_unk0x3c == want) {
 			m_owner = player->m_sub->m_owner;
-			player->FUN_00447a00();
+			player->SetModeStanding();
 			return;
 		}
 	}

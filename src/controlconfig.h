@@ -141,12 +141,12 @@ public:
 	virtual int VTable0x10(int* p_out, sInputDeviceRecord* p_input);                    // 0x415ae0 slot 4
 	virtual void VTable0x14(const sVec2* p_a, const sVec2* p_b);                    // 0x416090 slot 5
 
-	void FUN_00415930(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config, sCtlConfig* p_other,
+	void Begin(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config, sCtlConfig* p_other,
 	                  int p_wrap);
-	void FUN_00416210();
-	void FUN_00416700(int p_index, int p_on);
+	void SetUpOptions();
+	void HighlightOption(int p_index, int p_on);
 	float FUN_00416780();
-	float FUN_004167e0();
+	float GetMaxButtonStringWidth();
 	void FUN_00416a80(sCtlConfig* p_out);
 	int FUN_00416aa0(int p_value, int p_kind, int p_type);
 
@@ -167,7 +167,7 @@ public:
 	int m_waiting;                // 0x188
 };
 
-const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding);
+const wchar_t* GetUnicodeStringFromMapping(int p_type, sCtlPair* p_binding);
 const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index);
 
 extern char g_unk0x553888[];
