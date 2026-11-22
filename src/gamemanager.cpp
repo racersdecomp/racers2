@@ -1,3 +1,15 @@
+#include "maths.h"
+
+// Derived constants of this unit (loaded from its .rdata, not folded), before the statics of gamestatics.h.
+// GLOBAL: LEGORACERS2 0x52f6f4
+static const float g_gmgrEight = 0.8f;
+// GLOBAL: LEGORACERS2 0x55e130
+static float g_gmgrBlend = g_gmgrEight * 3.0f - g_gmgrEight;
+// GLOBAL: LEGORACERS2 0x52f6f8
+static const float g_gmgrQuarter = 0.25f;
+// GLOBAL: LEGORACERS2 0x55e128
+static float g_gmgrInvQuarter = 1.0f / g_gmgrQuarter;
+
 #include "gamemanager.h"
 
 #include "gameview.h"

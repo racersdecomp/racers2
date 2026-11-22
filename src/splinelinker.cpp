@@ -6,12 +6,6 @@
 
 // Static initialisers: 0x4d6ae0/0x4d6af0 (2 pi, from maths.h), 0x4d7330/0x4d7340 (the factory).
 
-// GLOBAL: LEGORACERS2 0x67bb20
-cSplineLinkerFactory g_splineLinkerFactory = cSplineLinkerFactory("cSplineLinker");
-
-// GLOBAL: LEGORACERS2 0x54acb8
-cObjectFactory* g_unk0x54acb8 = &g_splineLinkerFactory;
-
 // FUNCTION: LEGORACERS2 0x4d6b00
 cSplineLinker::cSplineLinker(sSplineLinkerDesc* p_desc)
 	: cObject(9, p_desc, 0), m_spline(0), m_target(0), m_unk0x94(p_desc->m_unk0x64), m_unk0xa0(p_desc->m_unk0x6c),
@@ -253,6 +247,12 @@ void cSplineLinker::FUN_004d7300()
 
 	m_unk0x9c |= 0x80;
 }
+
+// GLOBAL: LEGORACERS2 0x67bb20
+cSplineLinkerFactory g_splineLinkerFactory = cSplineLinkerFactory("cSplineLinker");
+
+// GLOBAL: LEGORACERS2 0x54acb8
+cObjectFactory* g_unk0x54acb8 = &g_splineLinkerFactory;
 
 // FUNCTION: LEGORACERS2 0x4d7360
 cObject* cSplineLinkerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

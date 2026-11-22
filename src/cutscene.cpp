@@ -6,6 +6,18 @@
 #include "splinelinker.h"
 #include "carbuilderwheel.h"
 
+// Derived constants of this unit (loaded from its .rdata, not folded), before the statics of gamestatics.h.
+// GLOBAL: LEGORACERS2 0x5332d0
+static const float g_cutEight = 0.8f;
+// GLOBAL: LEGORACERS2 0x572f1c
+static float g_cutBlend = g_cutEight * 3.0f - g_cutEight;
+// GLOBAL: LEGORACERS2 0x5332d4
+static const float g_cutQuarter = 0.25f;
+// GLOBAL: LEGORACERS2 0x572e14
+static float g_cutInvQuarter = 1.0f / g_cutQuarter;
+
+
+
 #include <string.h>
 
 // ci-ui merge: views of other units forward inline to the real classes.
