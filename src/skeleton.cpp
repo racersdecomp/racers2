@@ -286,8 +286,11 @@ int cSkeleton::VTable0x20()
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(body->GetRot());
 	vel.FUN_004a4e00(matrix);
-	vel *= g_unk0x5790d4;
-	pos += vel;
+	float s = g_unk0x5790d4;
+	vel *= s;
+	pos.m_x += vel.m_x;
+	pos.m_y += vel.m_y;
+	pos.m_z += vel.m_z;
 	cObject::m_unk0x54->SetPos(&pos);
 	return 1;
 }

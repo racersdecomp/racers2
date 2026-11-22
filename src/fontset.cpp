@@ -125,35 +125,15 @@ void cFontSet::FUN_0042d020(int p_mode)
 {
 	int first;
 	int last;
-	int i;
-	int n;
-	int top;
-	int* id;
-	cUnk0x4c3540* font;
-	cUnk0x4c3540** slot;
-
 	FUN_inline_Range(p_mode, &first, &last);
-	if (first <= last) {
-		slot = &m_fonts.m_p[last];
-		p_mode = (last - first) + 1;
-		do {
-			font = *slot;
-			if (font != 0) {
-				top = font->m_numIds - 1;
-				if (top >= 0) {
-					id = &font->m_ids[top];
-					n = top + 1;
-					do {
-						g_renderer->FUN_004c0ee0(*id, 1);
-						id--;
-						n--;
-					} while (n != 0);
-				}
-				delete font;
-				*slot = 0;
+	for (int i = last; i >= first; i--) {
+		cUnk0x4c3540* font = m_fonts.m_p[i];
+		if (font != 0) {
+			for (int j = font->m_numIds - 1; j >= 0; j--) {
+				g_renderer->FUN_004c0ee0(font->m_ids[j], 1);
 			}
-			slot--;
-			p_mode--;
-		} while (p_mode != 0);
+			delete font;
+			m_fonts.m_p[i] = 0;
+		}
 	}
 }
