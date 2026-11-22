@@ -294,9 +294,9 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 	}
 
 	if (!m_reset) {
-		sRacerProgress* racer = m_racers;
 		m_finished = 0;
 		int last = 0;
+		sRacerProgress* racer = m_racers;
 		int i;
 
 		for (i = 0; i < m_racerCount; i++, racer++) {

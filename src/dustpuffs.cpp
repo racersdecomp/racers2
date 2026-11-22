@@ -156,8 +156,8 @@ void cDustPuffs::FUN_00470ad0(const sVec3* p_pos, const unsigned int* p_color, f
 		sUnk0x67a318Node* node = FUN_00470c00();
 		if (node) {
 			node->m_unk0x1c = *p_color;
-			node->m_unk0x38 = p_size;
 			node->m_unk0x0c = *p_color;
+			node->m_unk0x38 = p_size;
 			node->m_unk0x3c = p_size;
 			node->m_unk0x34 = 0.25f;
 			node->m_unk0x10 = *p_pos;
