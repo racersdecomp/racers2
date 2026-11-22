@@ -1051,6 +1051,7 @@ def gen_L6(fn, types):
 # `(float)` casts, class-scoped member types from the headers AND the unit, unique global / accessor return types);
 # anything unknown is skipped, so a wrong type can only come from a wrong declaration table, never from guessing.
 FLEVERS = ('F1', 'F2', 'F3', 'F4', 'F5', 'F6')
+TIE5_REV = 'dc6ad61f'   # the tree tie5's five float wins were measured on (selftest controls read src/ from it)
 ALL_LEVERS = LEVERS + FLEVERS
 ARITH = ('+', '-', '*', '/')
 CMP = ('<', '>', '<=', '>=', '==', '!=')
@@ -1463,6 +1464,16 @@ class FCtx:
         for b in bad:
             self.vars[b] = None
         self.sites = None
+        # address-taken / reference-bound locals: their reads are memory reads (a store through an alias is invisible)
+        self.aliased = set()
+        for k, t in enumerate(T):
+            if t.kind == 'id' and t.t in self.vars and k and T[k - 1].t == '&' and \
+                    (k < 2 or T[k - 2].kind != 'id' and T[k - 2].t not in (')', ']')):
+                self.aliased.add(t.t)
+        for st in fn.stmts:
+            d = decl_info(st.toks)
+            if d and '&' in d['stars'] and d['eq'] is not None:
+                self.aliased |= {x.t for x in st.toks[st.toks.index(d['eq']) + 1:] if x.kind == 'id'}
 
     @staticmethod
     def _decl(toks, d, add):
@@ -1611,7 +1622,7 @@ class FCtx:
         if n.k == 'num':
             return True
         if n.k == 'id':
-            return n.op in self.vars
+            return n.op in self.vars and n.op not in self.aliased
         if n.k == 'member':
             return n.op == '.' and self.local_only(n.kids[0])
         if n.k == 'index':
@@ -1628,6 +1639,35 @@ class FCtx:
         if n.k == 'id':
             return n.op in self.vars
         return n.k == 'member' and n.op == '.' and self.local_only(n.kids[0])
+
+
+def fwritten(fn, k, calls=True):
+    """name token k may be modified there: written() plus a store / ++ / -- through `.m` / `[i]` after it, a method
+    call on it, or a bare call argument (it may bind to a non-const reference)"""
+    T = fn.toks
+    if written(fn, k):
+        return True
+    j = k + 1
+    while j < len(T):
+        if T[j].t in ('.', '->') and j + 1 < len(T) and T[j + 1].kind == 'id':
+            j += 2
+        elif T[j].t == '[':
+            c = match_tok(T, j)
+            if c is None:
+                return True
+            j = c + 1
+        else:
+            break
+    nxt = T[j].t if j < len(T) else ''
+    if j > k + 1 and (nxt in ASSIGN or nxt in ('++', '--')):
+        return True
+    if not calls:
+        return False
+    if j > k + 1 and nxt == '(':
+        return True
+    prev = T[k - 1].t if k else ''
+    return prev in ('(', ',') and nxt in (',', ')') and k >= 2 and \
+        (T[k - 2].kind == 'id' and T[k - 2].t not in KEYWORDS or T[k - 2].t in (')', ']') or prev == ',')
 
 
 def impure_calls(n):
@@ -1744,12 +1784,12 @@ def fctx(fn, types):
     return c
 
 
-def unsafe_between(fn, ctx, k0, k1, names, memread):
+def unsafe_between(fn, ctx, k0, k1, names, memread, calls=True):
     """token range [k0, k1) of fn.toks: does anything there write `names`, or (memread) call / store through memory?"""
     T = fn.toks
     for k in range(k0, min(k1, len(T))):
         t = T[k]
-        if t.kind == 'id' and t.t in names and not (k and T[k - 1].t in ('.', '->', '::')) and written(fn, k):
+        if t.kind == 'id' and t.t in names and not (k and T[k - 1].t in ('.', '->', '::')) and fwritten(fn, k, calls):
             return True
         if memread:
             if t.kind == 'id' and k + 1 < len(T) and T[k + 1].t == '(' and t.t not in KEYWORDS and t.t not in PURE:
@@ -1810,6 +1850,16 @@ def single_use_float(fn, ctx, st, loose=False):
             return None
     if unsafe_between(fn, ctx, k0, ks, base_names(e), not ctx.local_only(e)):
         return None
+    if not loose and not ctx.local_only(e):
+        a = occ[0]
+        while a > k0 and fn.toks[a - 1].t not in (';', '{', '}'):
+            a -= 1
+        b = occ[0]
+        while b < len(fn.toks) and fn.toks[b].t not in (';', '{', '}'):
+            b += 1
+        seg = fn.toks[a:b]
+        if has_call(seg, allow_pure=True) or sum(1 for t in seg if t.t in ASSIGN) > 1 or any(t.t in ('++', '--') for t in seg):
+            return None
     return name, e, occ[0]
 
 
@@ -1872,6 +1922,11 @@ def gen_F1(fn, types):
                     continue
                 memread = not ctx.local_only(n)
                 if memread and (any(c not in inner for c in allcalls) or nassign > 1):
+                    continue
+                nm_ = base_names(n)
+                evald = [rr.kids[1] if rr.k == 'assign' else rr for rr in roots]
+                if any(unsafe_between(fn, ctx, fn.tok_at(q[x.i]), fn.tok_at(q[x.j]) + 1, nm_, False, calls=False)
+                       for x in evald):
                     continue
                 pri = 0 if (p is not None and p.k == 'bin' and p.op in ('+', '-') and n.op in ('*', '/')) else \
                     (1 if p is not None and p.k in ('bin', 'call') or kind == 'args' else 2)
@@ -2116,7 +2171,10 @@ def gen_F5(fn, types):
             continue
         if not any(nx.s <= T[k].s < nx.e for k in occ):
             continue
-        if unsafe_between(fn, ctx, k0, occ[-1], base_names(e), not ctx.local_only(e)):
+        kend = occ[-1]
+        while kend < len(T) and T[kend].t not in (';', '{', '}'):
+            kend += 1
+        if unsafe_between(fn, ctx, k0, kend, base_names(e), not ctx.local_only(e)):
             continue
         et = ntext(fn, st.toks, e)
         ed = [(st.s, st.e, '')] + [(T[k].s, T[k].e, et) for k in occ]
@@ -2136,7 +2194,8 @@ def gen_F6(fn, types):
         if r.k == 'assign' and r.op == '=' and r.kids[1].k == 'assign' and r.kids[1].op == '=':
             A, inner = r.kids
             B, E = inner.kids
-            if A.k in atom and B.k in atom and ctx.is_float(A) and ctx.is_float(B) and not side_effects(E):
+            if A.k in atom and B.k in atom and ctx.is_float(A) and ctx.is_float(B) and not side_effects(E) and \
+                    not any(side_effects(x) or impure_calls(x) for x in (A, B)):
                 ta, tb, te = ntext(fn, q, A), ntext(fn, q, B), ntext(fn, q, E)
                 out.append(Var('F6', 'split `%s = %s = ...`' % (ta, tb), [(st.s, st.e, '%s = %s; %s = %s;' % (tb, te, ta, tb))]))
     for (s1, r1), (s2, r2) in zip(ex, ex[1:]):
@@ -2148,7 +2207,8 @@ def gen_F6(fn, types):
         Y, R = r2.kids
         if X.k not in atom or Y.k not in atom or not ctx.is_float(X) or not ctx.is_float(Y):
             continue
-        if tok_seq(s2.toks, R) != tok_seq(s1.toks, X) or side_effects(E) or impure_calls(X) or impure_calls(Y):
+        if tok_seq(s2.toks, R) != tok_seq(s1.toks, X) or side_effects(E) or impure_calls(X) or impure_calls(Y) or \
+                side_effects(X) or side_effects(Y):
             continue
         if E.k == 'assign' or tok_seq(s1.toks, X) == tok_seq(s2.toks, Y):
             continue
@@ -2369,6 +2429,8 @@ def lever_cols(levers):
 def classify(row):
     if 'base' not in row:
         return 'SKIPPED'
+    if row.get('n', 1) == 0:
+        return 'NO-CANDIDATES'
     if row['best'] >= 99.995 and row['base'] < 99.995:
         return 'REACHES-100'
     if row['best'] > row['base'] + EPS:
@@ -2497,11 +2559,13 @@ def report(a):
     rows.sort(key=lambda r: ({'REACHES-100': 0, 'IMPROVES': 1}.get(r['class'], 2), -float(r['best']) + float(r['base'])))
     cnt = collections.Counter(r['class'] for r in rows)
     L = []
-    L.append('# fsearch: per-function lever search (tools/fsearch.py, tools15, %s)\n' % time.strftime('%Y-%m-%d'))
+    L.append('# fsearch: per-function lever search (tools/fsearch.py, %s)\n' % time.strftime('%Y-%m-%d'))
     L.append('Each lever applied alone (best variant per lever shown), L7 = best non-overlapping wins together + L1 on '
-             'top. A winning variant is EVIDENCE about the original source: check it against the listing before applying; '
-             'nothing here was applied to src/. Diffs: absolute paths below (worker tree tools15), REACHES-100 diffs '
-             'inline.\n')
+             'top. L1-L6: tools15 levers; F1-F6: float residency levers (tools18). A winning variant is EVIDENCE about the '
+             'original source: check it against the listing before applying; nothing here was applied to src/. '
+             'REACHES-100 diffs inline.\n')
+    secs = sum(float(r.get('seconds') or 0) for r in rows)
+    L.append('Search time (sum of per-function seconds): %.0f s\n' % secs)
     L.append('Counts: %s (of %d functions)\n' % (', '.join('%s %d' % kv for kv in sorted(cnt.items())), len(rows)))
     cols = [c for c in ALL_LEVERS + ('L7',) if rows and c in rows[0]]
     wl = collections.Counter(r['win_lever'] for r in rows if r['win_lever'])
@@ -2673,6 +2737,16 @@ def selftest(a):
     check('F6 split a chained assignment', has(vs, 'p_v->m_y = p_a; p_v->m_x = p_v->m_y;'))
     check('F6 chain two copies', has(vs, 'p_v->m_z = s = p_a * 2.0f;'))
     check('F6 store the other side first', has(vs, 'p_v->m_z = p_a * 2.0f; s = p_v->m_z;'))
+    fn, vs = fvars('\tV d;\n\tV e;\n\tfloat x = p_a;\n\tfloat s = 0.0f;\n\tif (p_i) {\n\t\td.m_x = 2.0f;\n\t\th(e);\n'
+                   '\t\tk(&x);\n\t\ts = d.m_x * p_a + 1.0f;\n\t\ts = e.m_y * p_a + s;\n\t\ts = x * p_b + s;\n\t}\n'
+                   '\tp_v->m_x = s;\n', 'F1')
+    check('F1 top of block refused past `d.m_x =`, `h(e)`, an address-taken local',
+          not rhas(vs, r'\{ float fs_f\d+ = d\.m_x') and not rhas(vs, r'\{ float fs_f\d+ = e\.m_y') and
+          not rhas(vs, r'\{ float fs_f\d+ = x \*') and rhas(vs, r'float (fs_f\d+) = d\.m_x \* p_a; s = \1'))
+    fn, vs = fvars('\tV d;\n\tfloat s;\n\tfloat t = d.m_x;\n\td.m_x = 1.0f;\n\ts = t;\n\tfloat u = d.m_y;\n'
+                   '\tN(d);\n\ts = u + s;\n\tfloat w = p_v->m_z;\n\ts = w + h();\n\tp_v->m_x = s;\n', 'F2')
+    check('F2 refused past a member store, a by-reference call, into a statement with a call',
+          not rhas(vs, r's = \(d\.m_x\);') and not rhas(vs, r's = \(d\.m_y\) \+ s;') and not rhas(vs, r'\(p_v->m_z\) \+ h\(\)'))
     tf = FTypes(cls)
     check('FTypes: comma members, class scope, inline params',
           tf.member('m_z', 'V') == 'float' and tf.member('m_x', 'W') == 'int' and
@@ -2725,10 +2799,10 @@ def selftest(a):
                               r'float speed = FUN_inline_SnowLength\(\1, \2, \3\);'])]
     for ad, L, pats in tie5:
         u = fscore.find_unit(ad, srcdir)
-        if not u:
-            print('selftest tie5 control 0x%x skipped (no annotation)' % ad)
+        t = git_show(TIE5_REV, 'src/' + u[0]) if u else None
+        if t is None:
+            print('selftest tie5 control 0x%x skipped (no annotation / no git object)' % ad)
             continue
-        t = fscore.read_text(os.path.join(srcdir, u[0]))
         try:
             fn = Fn(t, ad)
         except ValueError:
