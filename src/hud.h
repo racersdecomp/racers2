@@ -353,8 +353,7 @@ public:
 	float m_unk0x3d4;           // 0x3d4
 	float m_unk0x3d8;           // 0x3d8
 	sVec2 m_origin;             // 0x3dc PS2 DWARF: sPoint MapOrigin
-	float m_width;              // 0x3e4 PS2 DWARF: sPoint MapSize at 0x3e4; kept as two floats: merging them moves
-	float m_height;             // 0x3e8 the G10 symbol count of hudgraphics.cpp (0x4360d0 91.25 -> 89.21)
+	sVec2 m_size;               // 0x3e4 PS2 DWARF: sPoint MapSize
 	float m_scaleX;             // 0x3ec
 	float m_scaleY;             // 0x3f0
 };
