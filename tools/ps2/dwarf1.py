@@ -574,6 +574,9 @@ def trust(n, pct):
     return 'TRUSTED' if n >= 3 else 'agrees (under 3 members: not judged)'
 
 
+MEMBER_HOOK = None   # a list: diff() appends (PS2 class, our class, conf, offset, PS2 member, status, our member)
+
+
 def diff(dw, build, ta_json, classmap_path, out_path):
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
     import json
@@ -658,6 +661,8 @@ def diff(dw, build, ta_json, classmap_path, out_path):
                     status = 'inside'
                     ourm = '%s+%#x' % (chain[-1][0], o - chain[-1][2])
                 ps_sh = ('bitfield',) if bitf else m['shape']
+                if MEMBER_HOOK is not None:   # tools/ps2/nametable.py collects every member pairing
+                    MEMBER_HOOK.append((pname, oc, conf, o, m['name'], status, ourm if status == 'start' else ''))
                 if status == 'start':
                     osh = our_shape(T, starts[0][1])
                     same = norm(ps_sh) == norm(osh) or (bitf and osh[0] in ('bitfield',))
