@@ -676,13 +676,15 @@ void cWaterFall::CreateWaterDrops()
 					Vector vel;
 					rnd = GetRandomWrapper();
 					r = rnd->m_float1.rand();
-					vel.m_x = (r * 0.05f - g_fwGravity) + m_points[segment].m_dir.m_x * 0.15f;
+					float jx = r * 0.05f;
+					vel.m_x = (jx - g_fwGravity) + m_points[segment].m_dir.m_x * 0.15f;
 					rnd = GetRandomWrapper();
 					r = rnd->m_float1.rand();
 					vel.m_y = r * 0.25f + 0.2f;
 					rnd = GetRandomWrapper();
 					r = FUN_inline_DropRand(rnd);
-					vel.m_z = ((r - 1.0f) * 0.05f - g_fwGravity) + m_points[segment].m_dir.m_z * 0.15f;
+					float jz = (r - 1.0f) * 0.05f;
+					vel.m_z = (jz - g_fwGravity) + m_points[segment].m_dir.m_z * 0.15f;
 					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 					vel *= scale;
 					node->m_unk0x10 = pos;
