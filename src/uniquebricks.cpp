@@ -133,13 +133,13 @@ int cUniqueBricks::FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_out,
 			}
 		}
 
-		float sign = 1.0f;
 		int ori = 0;
 		float scale = 1.0f;
 		int scaleState = 0;
 		float scaleFrac = 1.0f;
 		int offsetState = 0;
 		float offset = 0.0f;
+		float sign = 1.0f;
 		int oriActive = 0;
 		float offsetFrac = 1.0f;
 

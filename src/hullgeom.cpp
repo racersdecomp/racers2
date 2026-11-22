@@ -370,8 +370,8 @@ int cUnk0x4f9100::FUN_004f97f0(sSphere* p_sphere)
 	if (m_unk0x00 || m_unk0x04) {
 		hits.m_box = 0;
 		hits.m_numA = 0;
-		hits.m_numC = 0;
 		hits.m_numB = 0;
+		hits.m_numC = 0;
 		hits.m_unk0x2c0[0] = -1;
 		hits.m_unk0x2c0[1] = -1;
 		hits.m_unk0x2c0[2] = -1;
@@ -511,8 +511,8 @@ int cUnk0x4f9100::FUN_004f9d50(cUnk0x505300* p_box)
 	if (m_unk0x00 || m_unk0x04) {
 		hits.m_box = p_box;
 		hits.m_numA = 0;
-		hits.m_numC = 0;
 		hits.m_numB = 0;
+		hits.m_numC = 0;
 		hits.m_unk0x2c0[0] = -1;
 		hits.m_unk0x2c0[1] = -1;
 		hits.m_unk0x2c0[2] = -1;
