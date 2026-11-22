@@ -32,11 +32,11 @@ struct cCheckPointObjectInfo {
 
 	cGeneralMobile* m_racer; // 0x00
 	sVec3 m_lastPos;         // 0x04
-	int m_checkPoint;        // 0x10 last checkpoint passed
-	int m_nextCheckPoint;    // 0x14 nearest next checkpoint
+	int CurrentCPIndex;        // 0x10 last checkpoint passed
+	int NearestCPIndex;    // 0x14 nearest next checkpoint
 	float m_distance;        // 0x18 to the next checkpoint
 	sVec3Init m_direction;   // 0x1c to the next checkpoint
-	int m_directionValid;    // 0x28
+	int NearestCPDirNormalised;    // 0x28
 	int m_lap;               // 0x2c
 	int m_laps;              // 0x30
 	float m_progress;        // 0x34

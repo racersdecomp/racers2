@@ -73,8 +73,8 @@ class scListPtr {
 public:
 	scListPtr(scNodeBuffer* p_pool, tListCompare p_compare); // 0x5075a0
 	void Init();                                         // 0x5075d0
-	virtual scNodePtr* Insert(int p_data);             // 0x5075e0
-	virtual void Resort(scNodePtr* p_node);              // 0x507670
+	virtual scNodePtr* Add(int p_data);             // 0x5075e0
+	virtual void Update(scNodePtr* p_node);              // 0x507670
 	int Remove(int p_data);                            // 0x507720
 	int RemoveNode(scNodePtr* p_node);                   // 0x507740
 	int IndexOf(scNodePtr* p_node);                      // 0x507770

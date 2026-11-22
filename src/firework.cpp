@@ -585,7 +585,7 @@ void cFireWork::FUN_004759a0(sVec3* p_pos)
 cFireWorkManager::cFireWorkManager()
 {
 	for (int i = 0; i < 4; i++) {
-		m_fireworks[i] = new cFireWork;
+		m_FireWorkSubManagers[i] = new cFireWork;
 	}
 }
 
@@ -593,14 +593,14 @@ cFireWorkManager::cFireWorkManager()
 cFireWorkManager::~cFireWorkManager()
 {
 	for (int i = 3; i >= 0; i--) {
-		delete m_fireworks[i];
+		delete m_FireWorkSubManagers[i];
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x475ab0
 void cFireWorkManager::FUN_00475ab0()
 {
-	cFireWork** p = m_fireworks;
+	cFireWork** p = m_FireWorkSubManagers;
 	m_enabled = 0;
 	for (int i = 0; i < 4; i++, p++) {
 		(*p)->Initialise();
@@ -611,7 +611,7 @@ void cFireWorkManager::FUN_00475ab0()
 void cFireWorkManager::FUN_00475ad0()
 {
 	for (int i = 0; i < 4; i++) {
-		m_fireworks[i]->VTable0x10();
+		m_FireWorkSubManagers[i]->VTable0x10();
 	}
 }
 
@@ -623,7 +623,7 @@ int cFireWorkManager::FUN_00475af0()
 	}
 
 	for (int i = 0; i < 4; i++) {
-		m_fireworks[i]->VTable0x04();
+		m_FireWorkSubManagers[i]->VTable0x04();
 	}
 
 	return 1;
@@ -634,7 +634,7 @@ void cFireWorkManager::FUN_00475b20()
 {
 	if (m_enabled != 0) {
 		for (int i = 0; i < 4; i++) {
-			m_fireworks[i]->VTable0x08();
+			m_FireWorkSubManagers[i]->VTable0x08();
 		}
 	}
 }
@@ -642,7 +642,7 @@ void cFireWorkManager::FUN_00475b20()
 // FUNCTION: LEGORACERS2 0x475b40
 void cFireWorkManager::FUN_00475b40(sVec3* p_pos, float p_delay)
 {
-	cFireWork** p = m_fireworks;
+	cFireWork** p = m_FireWorkSubManagers;
 	for (int i = 0; i < 4; i++, p++) {
 		if ((*p)->m_state == 0) {
 			(*p)->m_delay = p_delay;
@@ -655,7 +655,7 @@ void cFireWorkManager::FUN_00475b40(sVec3* p_pos, float p_delay)
 // FUNCTION: LEGORACERS2 0x475b80
 void cFireWorkManager::SwitchFireWorks(int p_enable)
 {
-	cFireWork** p = m_fireworks;
+	cFireWork** p = m_FireWorkSubManagers;
 	m_enabled = p_enable;
 	for (int i = 0; i < 4; i++, p++) {
 		(*p)->m_state = p_enable != 0;

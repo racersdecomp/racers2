@@ -173,7 +173,7 @@ sEdgeControlData* cSecondaryControls::GetEdgeControlData(int p_device)
 int cSecondaryControls::AnyControllerActivity()
 {
 	for (int i = 0; i < 4; i++) {
-		if (IsControllerActive(i) && (m_devices[i].m_stickPressed != 0 || m_devices[i].m_pressed != 0)) {
+		if (IsControllerActive(i) && (m_devices[i].EdgeAxesBits != 0 || m_devices[i].m_pressed != 0)) {
 			return 1;
 		}
 	}

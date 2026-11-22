@@ -136,7 +136,7 @@ public:
 	float m_unk0x58;                    // 0x58 surface index (read as an int)
 
 
-	sSurface* GetSurfaceProps();                      // mobilebody.cpp: g_surfaceManager->GetSurface(m_unk0x58)
+	sSurface* GetSurfaceProps();                      // mobilebody.cpp: g_surfaceManager->GetpSurface(m_unk0x58)
 	void FUN_004a6bb0(cUnk0x54* p_other, int p_flag);
 	void TryToSleep();
 	void GetRelativeAttachedPos(sVec3* p_out);

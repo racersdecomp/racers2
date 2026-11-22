@@ -376,7 +376,7 @@ public:
 	int m_unk0xac;              // 0xac count
 	int m_unk0xb0;              // 0xb0 1: defer loading textures
 	cTextureObject* m_unk0xb4[0x100]; // 0xb4 last texture created per name hash
-	cRenderGroup* m_unk0x4b4;     // 0x4b4 shadow quad mesh
+	cRenderGroup* ShadowMaterialIndex;     // 0x4b4 shadow quad mesh
 	int m_unk0x4b8;             // 0x4b8 its material
 	int m_unk0x4bc;             // 0x4bc its texture
 	int m_unk0x4c0;             // 0x4c0 reference count

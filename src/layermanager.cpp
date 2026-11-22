@@ -45,7 +45,7 @@ cLayerManager::cLayerManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 }
 
 // FUNCTION: LEGORACERS2 0x4e6600
-int cLayerManager::FUN_004e6600()
+int cLayerManager::GetObjectSize()
 {
 	return sizeof(cLayerManager);
 }

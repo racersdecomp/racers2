@@ -524,9 +524,9 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, int p_item, sEdgeControlData* 
 			sel = Selected(m_depth);
 		}
 		int cur = sel;
-		if ((rect.m_stickPressed & 8) != 0) {
+		if ((rect.EdgeAxesBits & 8) != 0) {
 			step = 1;
-		} else if ((rect.m_stickPressed & 4) != 0) {
+		} else if ((rect.EdgeAxesBits & 4) != 0) {
 			step = -1;
 		}
 		clickLeft = 0;
@@ -1363,8 +1363,8 @@ int cMenuManager::UpdateLeftRightMenuItems(sEdgeControlData* p_rect, int* p_hit,
 			if (item->m_id == selected) {
 				rect = *p_rect;
 			} else {
-				rect.m_stickPressed = 0;
-				rect.m_stick = 0;
+				rect.EdgeAxesBits = 0;
+				rect.AxesBits = 0;
 				rect.m_pressed = 0;
 				rect.m_buttons = 0;
 			}
@@ -3089,8 +3089,8 @@ struct sFeColourArg {
 struct sFeInputClear : public sEdgeControlData {
 	sFeInputClear()
 	{
-		m_stickPressed = 0;
-		m_stick = 0;
+		EdgeAxesBits = 0;
+		AxesBits = 0;
 		m_pressed = 0;
 		m_buttons = 0;
 	}

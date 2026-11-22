@@ -679,8 +679,8 @@ struct sCbVec3Copy : public sVec3 {
 int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 {
 	sEdgeControlData input;
-	input.m_stickPressed = 0;
-	input.m_stick = 0;
+	input.EdgeAxesBits = 0;
+	input.AxesBits = 0;
 	input.m_pressed = 0;
 	input.m_buttons = 0;
 	if (p_input) {
@@ -738,10 +738,10 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		int select = input.m_pressed & 1;
 		int nav = 0;
 		if (select == 0) {
-			if (input.m_stick & 1) {
+			if (input.AxesBits & 1) {
 				nav = 1;
 			}
-			else if (input.m_stick & 2) {
+			else if (input.AxesBits & 2) {
 				nav = 2;
 			}
 			else if (mouse != 0 && mouse->m_enabled != 0) {

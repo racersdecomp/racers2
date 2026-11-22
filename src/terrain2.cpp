@@ -1593,7 +1593,7 @@ void cTerrain2::FUN_004cb780(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSu
 
 				float weight = (float) (int) nibble;
 				total = weight + total;
-				sSurface* surface = ((cSurfaceManagerBase*) g_surfaceManager)->GetSurface(m_unk0x4a90[layer]);
+				sSurface* surface = ((cSurfaceManagerBase*) g_surfaceManager)->GetpSurface(m_unk0x4a90[layer]);
 				nx = weight * surface->m_unk0x00 + nx;
 				ny = weight * surface->m_unk0x04 + ny;
 				nz = weight * surface->m_unk0x08 + nz;

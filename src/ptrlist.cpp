@@ -194,7 +194,7 @@ void scListPtr::Init()
 }
 
 // FUNCTION: LEGORACERS2 0x5075e0
-scNodePtr* scListPtr::Insert(int p_data)
+scNodePtr* scListPtr::Add(int p_data)
 {
 	if (!m_compare || !m_head) {
 		m_head = m_pool->New(p_data, m_head);
@@ -219,7 +219,7 @@ scNodePtr* scListPtr::Insert(int p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x507670
-void scListPtr::Resort(scNodePtr* p_node)
+void scListPtr::Update(scNodePtr* p_node)
 {
 	if (!m_compare) {
 		return;

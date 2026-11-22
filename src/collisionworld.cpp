@@ -14,7 +14,7 @@ scInfoList::scInfoList(scNodeBuffer* p_pool) : scListPtr(p_pool, 0)
 // FUNCTION: LEGORACERS2 0x4f5160
 int scInfoList::FUN_004f5160(scPartitionerInfo* p_item)
 {
-	return IndexOf(scListPtr::Insert((int) p_item));
+	return IndexOf(scListPtr::Add((int) p_item));
 }
 
 // FUNCTION: LEGORACERS2 0x4f5180
@@ -102,8 +102,8 @@ void scPartitioner::FUN_004f5330(scPartitionerInfo* p_item)
 void scPartitioner::FUN_004f5340(scPartitionerInfo* p_item)
 {
 	scPartitionerMobile* other = m_unk0x04;
-	other->m_x.Resort(p_item->m_nodeX);
-	other->m_z.Resort(p_item->m_nodeZ);
+	other->m_x.Update(p_item->m_nodeX);
+	other->m_z.Update(p_item->m_nodeZ);
 }
 
 // FUNCTION: LEGORACERS2 0x4f5370

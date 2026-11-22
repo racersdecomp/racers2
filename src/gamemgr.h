@@ -146,7 +146,7 @@ public:
 
 	// The real class is specialglyphs.h cSpecialCharManager (its m_unk0x00 is this vtable pointer).
 	virtual void VTable0x00() { ((cSpecialCharManager*) this)->Initialise(); } // 0x4334c0 init
-	virtual void VTable0x04() { ((cSpecialCharManager*) this)->FUN_00433640(); } // 0x433640 shut down
+	virtual void VTable0x04() { ((cSpecialCharManager*) this)->ShutDown(); } // 0x433640 shut down
 	void LoadTextures() { ((cSpecialCharManager*) this)->LoadTextures(); }
 	void UnloadTextures() { ((cSpecialCharManager*) this)->UnloadTextures(); }
 

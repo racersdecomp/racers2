@@ -69,7 +69,7 @@ public:
 	cDirectionalLight(sObjectDesc* p_desc, const struct sLightInit* p_init);
 
 	void FUN_004a2f10(); // 0x42a2e0 (slot 4; in the game flow unit)
-	void FUN_0042a360();
+	void InitialiseObject();
 
 	void FUN_004bef60();
 

@@ -256,7 +256,7 @@ public:
 	unsigned char m_markers[8];     // 0x23c positions of the special glyphs in m_text
 	int m_numMarkers;               // 0x244
 	float m_time;                   // 0x248
-	int m_typed;                    // 0x24c typewriter position
+	int StringWidth;                    // 0x24c typewriter position
 	float m_width;                  // 0x250
 };
 

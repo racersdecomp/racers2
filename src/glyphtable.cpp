@@ -109,7 +109,7 @@ void cSpecialCharManager::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x433640
-void cSpecialCharManager::FUN_00433640()
+void cSpecialCharManager::ShutDown()
 {
 	cMemorySystem* mm;
 

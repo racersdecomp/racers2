@@ -170,10 +170,10 @@ int cMenuItem::UpdateArrows(sEdgeControlData* p_input, int p_axis)
 	int result = 0;
 	unsigned int stick;
 	if (p_axis) {
-		stick = p_input->m_stickPressed;
+		stick = p_input->EdgeAxesBits;
 	}
 	else {
-		stick = p_input->m_stick;
+		stick = p_input->AxesBits;
 	}
 
 	if (stick & 3) {

@@ -316,7 +316,7 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 
 				g_unk0x67a048[place - 1] = i;
 
-				int from = racer->m_checkPoint;
+				int from = racer->CurrentCPIndex;
 				int* next;
 				int nextCount;
 				if (!from) {
@@ -336,7 +336,7 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 					if (*next) {
 						float dist;
 						if (m_checkPoints[*next - 1]->FUN_004bbb70(racer, p_time, &dist)) {
-							racer->m_checkPoint = *next;
+							racer->CurrentCPIndex = *next;
 							crossed = 1;
 							racer->m_flags |= 1;
 							best = *next;
@@ -355,7 +355,7 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 					}
 				}
 
-				racer->m_nextCheckPoint = best;
+				racer->NearestCPIndex = best;
 				racer->m_distance = (float) sqrt(bestDist);
 				sVec3& dir = racer->m_direction;
 				dir = m_checkPoints[best - 1]->m_gate.m_centre;
@@ -364,7 +364,7 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 				dir.m_y -= pos->m_y;
 				dir.m_z -= pos->m_z;
 				cCheckPointObjectInfo* state = racer;
-				state->m_directionValid = 0;
+				state->NearestCPDirNormalised = 0;
 				state->m_progress = FUN_004bc7a0(from, best, state->m_distance, crossed);
 
 				if (crossed && best == m_start) {
@@ -400,13 +400,13 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 			if (m_racers[0].m_lap <= m_laps) {
 				int* next;
 				int nextCount;
-				if (!m_racers[0].m_checkPoint) {
+				if (!m_racers[0].CurrentCPIndex) {
 					next = &m_start;
 					nextCount = 1;
 				}
 				else {
 					nextCount = 4;
-					next = m_checkPoints[m_racers[0].m_checkPoint - 1]->m_next;
+					next = m_checkPoints[m_racers[0].CurrentCPIndex - 1]->m_next;
 				}
 
 				for (int j = nextCount; j > 0; j--, next++) {
@@ -450,7 +450,7 @@ cCheckPointObjectInfo* cCheckPointSupervisor::RegisterObject(cGeneralMobile* p_r
 		racer->FUN_inline_UpdatePos();
 	}
 
-	racer->m_checkPoint = 0;
+	racer->CurrentCPIndex = 0;
 	racer->m_lap = 0;
 	racer->m_laps = m_laps;
 	racer->m_progress = 0;
@@ -599,7 +599,7 @@ void cCheckPointSupervisor::VisualiseCPLinks()
 
 // FUNCTION: LEGORACERS2 0x4bca20
 cCheckPointObjectInfo::cCheckPointObjectInfo(cGeneralMobile* p_racer, int p_checkPoint)
-	: m_racer(p_racer), m_checkPoint(p_checkPoint), m_nextCheckPoint(0), m_distance(0), m_direction(0, 0, 0), m_directionValid(0), m_lap(0),
+	: m_racer(p_racer), CurrentCPIndex(p_checkPoint), NearestCPIndex(0), m_distance(0), m_direction(0, 0, 0), NearestCPDirNormalised(0), m_lap(0),
 	  m_progress(0), m_flags(0), m_place(0), m_timer(0)
 {
 	if (p_racer && m_racer) {
@@ -610,18 +610,18 @@ cCheckPointObjectInfo::cCheckPointObjectInfo(cGeneralMobile* p_racer, int p_chec
 // FUNCTION: LEGORACERS2 0x4bca80
 sVec3* cCheckPointObjectInfo::FUN_004bca80()
 {
-	if (!m_directionValid) {
+	if (!NearestCPDirNormalised) {
 		if (m_distance > 0.001f) {
 			float inv = 1.0f / m_distance;
 			m_direction *= inv;
-			m_directionValid = 1;
+			NearestCPDirNormalised = 1;
 		}
 		else {
 			sVec3 up;
 			up.m_x = 0;
 			up.m_y = 0;
 			up.m_z = 1.0f;
-			m_directionValid = 1;
+			NearestCPDirNormalised = 1;
 			(sVec3&) m_direction = up;
 		}
 	}
@@ -640,7 +640,7 @@ void cCheckPointObjectInfo::FUN_004bcb10()
 	zero.m_x = 0;
 	zero.m_y = 0;
 	zero.m_z = 0;
-	m_checkPoint = 0;
+	CurrentCPIndex = 0;
 	(sVec3&) m_direction = zero;
 	m_distance = 0;
 	m_lap = 0;

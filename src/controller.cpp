@@ -958,27 +958,27 @@ int cControlInterface::FUN_004b9280()
 void sEdgeControlData::CalculateEdgeValues(const sRawInput* p_raw)
 {
 	unsigned int oldButtons = m_buttons;
-	unsigned int oldStick = m_stick;
+	unsigned int oldStick = AxesBits;
 	m_buttons = (p_raw->m_buttons[0] << 8) | p_raw->m_buttons[1];
 	float x = (float) p_raw->m_d[0] * 0.007874016f;
 	float y = (float) p_raw->m_d[1] * 0.007874016f;
-	m_stick = 0;
+	AxesBits = 0;
 	if (x < -0.5f) {
-		m_stick = 1;
+		AxesBits = 1;
 	}
 	else if (x > 0.5f) {
-		m_stick = 2;
+		AxesBits = 2;
 	}
 
 	if (y < -0.5f) {
-		m_stick |= 4;
+		AxesBits |= 4;
 	}
 	else if (y > 0.5f) {
-		m_stick |= 8;
+		AxesBits |= 8;
 	}
 
 	m_pressed = ~oldButtons & m_buttons;
-	m_stickPressed = ~oldStick & m_stick;
+	EdgeAxesBits = ~oldStick & AxesBits;
 }
 
 // FUNCTION: LEGORACERS2 0x4b9370
@@ -986,6 +986,6 @@ void sEdgeControlData::MergeControlData(const sEdgeControlData* p_other)
 {
 	m_buttons |= p_other->m_buttons;
 	m_pressed |= p_other->m_pressed;
-	m_stick |= p_other->m_stick;
-	m_stickPressed |= p_other->m_stickPressed;
+	AxesBits |= p_other->AxesBits;
+	EdgeAxesBits |= p_other->EdgeAxesBits;
 }

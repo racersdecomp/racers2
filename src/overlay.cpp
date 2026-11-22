@@ -485,7 +485,7 @@ void cTextString::FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, floa
 	m_desc.m_speed = p_speed;
 	m_desc.m_flags = p_flags;
 	m_time = 0;
-	m_typed = 0;
+	StringWidth = 0;
 	m_numMarkers = 0;
 	m_flags |= 2;
 
@@ -938,22 +938,22 @@ void cTextString::VTable0x04(float p_dt)
 	}
 
 	m_time += p_dt;
-	if (!(m_desc.m_flags & 0x10) || !m_text[m_typed + 1]) {
+	if (!(m_desc.m_flags & 0x10) || !m_text[StringWidth + 1]) {
 		return;
 	}
 
-	while (m_time > m_desc.m_speed && m_text[m_typed + 1]) {
+	while (m_time > m_desc.m_speed && m_text[StringWidth + 1]) {
 		m_time -= m_desc.m_speed;
-		m_text[m_typed] = m_text[m_typed + 1];
-		m_typed++;
+		m_text[StringWidth] = m_text[StringWidth + 1];
+		StringWidth++;
 
 		for (int i = 0; i < m_numMarkers; i++) {
-			if (m_markers[i] == m_typed) {
+			if (m_markers[i] == StringWidth) {
 				m_markers[i]--;
 			}
 		}
 
-		m_text[m_typed] = 0;
+		m_text[StringWidth] = 0;
 	}
 }
 

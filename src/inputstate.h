@@ -23,8 +23,8 @@ struct sEdgeControlData {
 
 	unsigned int m_buttons;      // 0x00
 	unsigned int m_pressed;      // 0x04 newly pressed buttons
-	unsigned int m_stick;        // 0x08 bits 0 / 1: x < / > 0, 2 / 3: y < / > 0
-	unsigned int m_stickPressed; // 0x0c
+	unsigned int AxesBits;        // 0x08 bits 0 / 1: x < / > 0, 2 / 3: y < / > 0
+	unsigned int EdgeAxesBits; // 0x0c
 };
 
 class cSecondaryControls {
@@ -36,8 +36,8 @@ public:
 	{
 		sEdgeControlData* r = m_devices;
 		for (int i = 4; i != 0; i--, r++) {
-			r->m_stickPressed = 0;
-			r->m_stick = 0;
+			r->EdgeAxesBits = 0;
+			r->AxesBits = 0;
 			r->m_pressed = 0;
 			r->m_buttons = 0;
 		}

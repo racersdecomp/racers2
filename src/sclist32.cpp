@@ -392,7 +392,7 @@ void scZSpanList::FUN_00507f80(scList32* p_pairs)
 }
 
 // FUNCTION: LEGORACERS2 0x508010
-void scXSpanList::Resort(scNodePtr* p_node)
+void scXSpanList::Update(scNodePtr* p_node)
 {
 	scNodePtr* next = p_node->m_next;
 	if (next && ENTRY(p_node)->m_minX > ENTRY(next)->m_minX) {
@@ -420,7 +420,7 @@ void scXSpanList::Resort(scNodePtr* p_node)
 }
 
 // FUNCTION: LEGORACERS2 0x508100
-void scZSpanList::Resort(scNodePtr* p_node)
+void scZSpanList::Update(scNodePtr* p_node)
 {
 	scNodePtr* next = p_node->m_next;
 	if (next && ENTRY(p_node)->m_minZ > ENTRY(next)->m_minZ) {
