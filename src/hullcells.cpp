@@ -300,6 +300,30 @@ void sTriCell::FUN_0050a110(unsigned short* p_items, int p_count)
 	}
 }
 
+// Resets the queue and pushes the root node (node 0, scale 1) at p_a, p_b, p_c.
+// FUNCTION: LEGORACERS2 0x50a280
+void sNodeQueue::FUN_0050a280(float p_a, float p_b, float p_c)
+{
+	m_tail = 0;
+	m_head = 0;
+	m_unk0x1010 = 0;
+	m_next = m_ring;
+	m_cur = m_ring;
+	sNodeEntry* e = m_next;
+	e->m_node = 0;
+	e->m_pos.m_x = p_a;
+	e->m_pos.m_y = p_b;
+	e->m_pos.m_z = p_c;
+	e->m_scale = 1;
+	FUN_inline_Advance(this);
+}
+
+// FUNCTION: LEGORACERS2 0x50a2e0
+sNodeEntry* sNodeQueue::FUN_0050a2e0()
+{
+	return FUN_inline_Pop(this);
+}
+
 // The body of sTriCell::FUN_0050a110 as 0x50a300 expands it (0x50a300 is a wrapper: the list's first word is the
 // count). The ids go through p_items in the fast path and a second cursor in the search loop. `last` is
 // uninitialised in the original and lands in the wrapper's dead p_cell slot, so it starts as that pointer value;
@@ -401,6 +425,81 @@ void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell)
 	FUN_inline_InsertMany(p_cell, p_items + 1, *p_items);
 }
 
+// Two long axes: the same walk as FUN_00509d00 with entries that carry two coordinates. p_c1 and
+// p_c2 are the root node's position.
+// FUNCTION: LEGORACERS2 0x50a470
+int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2)
+{
+	if (*m_unk0x00 == 0) {
+		g_unk0x6fdfd8.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
+		return 1;
+	}
+
+	FUN_inline_Reset(&g_unk0x700560, p_c1, p_c2, 0.0f);
+
+	sNodeEntry* e = g_unk0x700560.m_cur;
+	while (g_unk0x700560.m_head != g_unk0x700560.m_tail) {
+		unsigned short* tree = m_unk0x00;
+		unsigned int node = e->m_node;
+		unsigned short bits = tree[node];
+		if (bits == 0) {
+			FUN_inline_AddLeaf(&tree[node + 1], &g_unk0x6fdfd8);
+		}
+		else {
+			if ((g_unk0x700560.m_tail - g_unk0x700560.m_head) + 8 > 0x100) {
+				return 1;
+			}
+
+			unsigned int mask = 0x1f;
+			if (e->m_pos.m_x < p_min1) {
+				mask = 0x1a;
+			}
+			else if (e->m_pos.m_x > p_max1) {
+				mask = 0x15;
+			}
+
+			if (e->m_pos.m_y < p_min2) {
+				mask &= 0x1c;
+			}
+			else if (e->m_pos.m_y > p_max2) {
+				mask &= 0x13;
+			}
+
+			unsigned int hit = bits;
+			mask &= hit;
+			if (mask != 0) {
+				int scale = e->m_scale << 1;
+				float* off = m_unk0xb4[0];
+				sNodeEntry* out = g_unk0x700560.m_next;
+				unsigned short* child = &tree[node + 1];
+				int bit = 1;
+				float factor = 1.0f / (float) scale;
+				for (int k = 4; k != 0; k--) {
+					if (hit & bit) {
+						if (mask & bit) {
+							Vector* pos = &out->m_pos;
+							pos->m_x = factor * off[0] + e->m_pos.m_x;
+							pos->m_y = factor * off[1] + e->m_pos.m_y;
+							out->m_scale = (unsigned short) scale;
+							out->m_node = *child + e->m_node;
+							out = g_unk0x700560.FUN_0050a890();
+						}
+
+						child++;
+					}
+
+					off += 2;
+					bit <<= 1;
+				}
+			}
+		}
+
+		e = FUN_inline_Pop(&g_unk0x700560);
+	}
+
+	return 1;
+}
+
 // Sorted insert of one id, starting from the cursor (which is moved along). Returns 1 when the id
 // was added.
 // FUNCTION: LEGORACERS2 0x50a710
@@ -483,109 +582,10 @@ void sTriCell::FUN_0050a810(unsigned short* p_src, int p_count, unsigned short**
 	m_unk0x0c++;
 }
 
-// Resets the queue and pushes the root node (node 0, scale 1) at p_a, p_b, p_c.
-// FUNCTION: LEGORACERS2 0x50a280
-void sNodeQueue::FUN_0050a280(float p_a, float p_b, float p_c)
-{
-	m_tail = 0;
-	m_head = 0;
-	m_unk0x1010 = 0;
-	m_next = m_ring;
-	m_cur = m_ring;
-	sNodeEntry* e = m_next;
-	e->m_node = 0;
-	e->m_pos.m_x = p_a;
-	e->m_pos.m_y = p_b;
-	e->m_pos.m_z = p_c;
-	e->m_scale = 1;
-	FUN_inline_Advance(this);
-}
-
-// FUNCTION: LEGORACERS2 0x50a2e0
-sNodeEntry* sNodeQueue::FUN_0050a2e0()
-{
-	return FUN_inline_Pop(this);
-}
-
 // FUNCTION: LEGORACERS2 0x50a890
 sNodeEntry* sNodeQueue::FUN_0050a890()
 {
 	return FUN_inline_Advance(this);
-}
-
-// Two long axes: the same walk as FUN_00509d00 with entries that carry two coordinates. p_c1 and
-// p_c2 are the root node's position.
-// FUNCTION: LEGORACERS2 0x50a470
-int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2)
-{
-	if (*m_unk0x00 == 0) {
-		g_unk0x6fdfd8.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
-		return 1;
-	}
-
-	FUN_inline_Reset(&g_unk0x700560, p_c1, p_c2, 0.0f);
-
-	sNodeEntry* e = g_unk0x700560.m_cur;
-	while (g_unk0x700560.m_head != g_unk0x700560.m_tail) {
-		unsigned short* tree = m_unk0x00;
-		unsigned int node = e->m_node;
-		unsigned short bits = tree[node];
-		if (bits == 0) {
-			FUN_inline_AddLeaf(&tree[node + 1], &g_unk0x6fdfd8);
-		}
-		else {
-			if ((g_unk0x700560.m_tail - g_unk0x700560.m_head) + 8 > 0x100) {
-				return 1;
-			}
-
-			unsigned int mask = 0x1f;
-			if (e->m_pos.m_x < p_min1) {
-				mask = 0x1a;
-			}
-			else if (e->m_pos.m_x > p_max1) {
-				mask = 0x15;
-			}
-
-			if (e->m_pos.m_y < p_min2) {
-				mask &= 0x1c;
-			}
-			else if (e->m_pos.m_y > p_max2) {
-				mask &= 0x13;
-			}
-
-			unsigned int hit = bits;
-			mask &= hit;
-			if (mask != 0) {
-				int scale = e->m_scale << 1;
-				float* off = m_unk0xb4[0];
-				sNodeEntry* out = g_unk0x700560.m_next;
-				unsigned short* child = &tree[node + 1];
-				int bit = 1;
-				float factor = 1.0f / (float) scale;
-				for (int k = 4; k != 0; k--) {
-					if (hit & bit) {
-						if (mask & bit) {
-							Vector* pos = &out->m_pos;
-							pos->m_x = factor * off[0] + e->m_pos.m_x;
-							pos->m_y = factor * off[1] + e->m_pos.m_y;
-							out->m_scale = (unsigned short) scale;
-							out->m_node = *child + e->m_node;
-							out = g_unk0x700560.FUN_0050a890();
-						}
-
-						child++;
-					}
-
-					off += 2;
-					bit <<= 1;
-				}
-			}
-		}
-
-		e = FUN_inline_Pop(&g_unk0x700560);
-	}
-
-	return 1;
 }
 
 // Three long axes: the same walk with entries that carry all three coordinates (the child offsets

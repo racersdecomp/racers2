@@ -71,7 +71,9 @@ public:
 	void ShutDownObject();               // slot 7: 0x43f970
 	int VTable0x20();                  // slot 8: 0x4401e0 (also cMobileBody's slot 0x2c)
 	int VTable0x24();                  // slot 9: 0x43ffc0 (also cMobileBody's slot 0x30)
-	int VTable0x50();                  // slot 20: 0x43f910
+	// GetObjectSize on the PS2 (multidef there: an in-class definition); a virtual slot 20.
+	// FUNCTION: LEGORACERS2 0x43f910
+	virtual int VTable0x50() { return sizeof(*this); }
 	void VTable0x10(int p_contact);    // cMobileBody slot 4: 0x4402b0 (a spark where the brick hits)
 
 	void FUN_0043ffe0();               // clear the pending impulse

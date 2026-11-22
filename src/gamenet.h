@@ -193,7 +193,9 @@ public:
 	~cNetworkControl() { ((cGameManager*) &m_chat.m_keys)->FUN_00479030(); }
 
 	int VTable0x18(float p_time);                  // 0x493a40
-	int VTable0x50();     // 0x493680
+	// GetObjectSize on the PS2 (multidef there: an in-class definition); a virtual slot 20.
+	// FUNCTION: LEGORACERS2 0x493680
+	virtual int VTable0x50() { return sizeof(*this); }
 
 	void FUN_004936d0();
 	void DeadPlayerCallback(int p_id, int p_frames);
