@@ -11,11 +11,11 @@
 // time, by the list's constructor at 0x4e66c9 (not decompiled here), which stores the intermediate
 // vtable 0x5368e0 before this one. The name is a guess.
 
-// The intermediate class cUnk0x5368e0 (vtable 0x5368e0) is in constraint.h.
+// The intermediate class cReactiveForceObject (vtable 0x5368e0) is in constraint.h.
 
 // VTABLE: LEGORACERS2 0x536ca4
 // SIZE 0xcc
-class cForceContact : public cUnk0x5368e0 {
+class cForceContact : public cReactiveForceObject {
 public:
 	cForceContact() {}
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
