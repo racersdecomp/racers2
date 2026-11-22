@@ -3,7 +3,6 @@
 
 #include "weapon.h"
 #include "effectsmanager.h"
-#include "gamestatics.h"
 #include "maths.h"
 #include "random.h"
 #include "sounddesc.h"
@@ -93,6 +92,11 @@ public:
 	float VTable0x54();
 	void VTable0x5c();
 	void VTable0x60();
+
+	// The phase lengths (PS2 class statics, .rodata, in this order; the car AI reads m_ReleaseTime).
+	static const float m_GrowTime;    // 0x533834
+	static const float m_ReleaseTime; // 0x533838
+	static const float m_FadeTime;    // 0x53383c
 
 	float m_unk0x194;                // 0x194 time in the sub-state
 	Vector m_unk0x198;                // 0x198 position

@@ -34,9 +34,9 @@ float g_unk0x548b98 = 0.5f;
 // GLOBAL: LEGORACERS2 0x533aa8
 const float g_unk0x533aa8 = 0.25f;
 // GLOBAL: LEGORACERS2 0x533aac
-const float g_unk0x533aac = 3.0f;
+const float cWeaponShockwave::m_ShockBuildTime = 3.0f;
 // GLOBAL: LEGORACERS2 0x533ab0
-const float g_unk0x533ab0 = 4.0f;
+const float cWeaponShockwave::m_ShockFireTime = 4.0f;
 // GLOBAL: LEGORACERS2 0x533b98
 const float g_unk0x533b98 = 1.01f;
 // (0x533b9c is annotated in contactresponse.cpp)
@@ -49,7 +49,7 @@ float g_unk0x575ce8 = 1.0f / g_unk0x548b98;
 float g_unk0x575d0c = 1.0f / g_unk0x533aa8;
 
 // GLOBAL: LEGORACERS2 0x575cec
-float g_unk0x575cec = g_unk0x533ab0 * 0.0625f;
+float g_unk0x575cec = cWeaponShockwave::m_ShockFireTime * 0.0625f;
 
 // FUNCTION: LEGORACERS2 0x489ae0
 cWeaponShockwave::cWeaponShockwave(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
@@ -66,8 +66,8 @@ int cWeaponShockwave::VTable0x50()
 // FUNCTION: LEGORACERS2 0x489b50
 float cWeaponShockwave::VTable0x54()
 {
-	float r = g_unk0x533ab0;
-	r += g_unk0x533aac;
+	float r = m_ShockFireTime;
+	r += m_ShockBuildTime;
 	return r;
 }
 
@@ -196,15 +196,15 @@ int cWeaponShockwave::VTable0x18(float p_time)
 			}
 
 			m_unk0x6a0 = 0.75f;
-			m_sparks.FUN_0048ae20(p_time, g_unk0x533aac);
-			m_sparks.Update(0.0f, g_unk0x533aac);
+			m_sparks.FUN_0048ae20(p_time, m_ShockBuildTime);
+			m_sparks.Update(0.0f, m_ShockBuildTime);
 			m_unk0x188 = 2;
 			break;
 		case 2:
 			m_unk0x6a4 = p_time + m_unk0x6a4;
 			for (i = 0; i < 6; i++) {
 				m_unk0x688[i] += (i & 1) ? 1 : -1;
-				if (g_unk0x533aac * 0.7f > m_unk0x6a4) {
+				if (m_ShockBuildTime * 0.7f > m_unk0x6a4) {
 					float f = m_unk0x670[i] - m_unk0x6a0;
 					m_unk0x670[i] = f;
 					if (f < 5.0f) {
@@ -217,11 +217,11 @@ int cWeaponShockwave::VTable0x18(float p_time)
 			}
 
 			m_unk0x6a0 = m_unk0x6a0 * g_unk0x533b98;
-			m_sparks.Update(m_unk0x6a4, g_unk0x533aac);
-			if (m_unk0x6a4 >= g_unk0x533aac) {
+			m_sparks.Update(m_unk0x6a4, m_ShockBuildTime);
+			if (m_unk0x6a4 >= m_ShockBuildTime) {
 				m_unk0x188 = 3;
 				m_unk0x6a4 = 0;
-				g_unk0x55449c->m_unk0x68->StartGlobalShake(g_unk0x533ab0, 10.0f, 0);
+				g_unk0x55449c->m_unk0x68->StartGlobalShake(m_ShockFireTime, 10.0f, 0);
 				char* body2 = *(char**) (*(char**) ((char*) m_unk0x190 + 0x1e8) + 0x48);
 				// effectspawner.cpp types the 5th argument int (0x3c23d70a = 0.01f) and the last one int (a position).
 				sColour orange;
@@ -264,7 +264,7 @@ int cWeaponShockwave::VTable0x18(float p_time)
 			}
 
 			m_unk0x6a4 = p_time + m_unk0x6a4;
-			if (m_unk0x6a4 >= g_unk0x533ab0) {
+			if (m_unk0x6a4 >= m_ShockFireTime) {
 				VTable0x60();
 				break;
 			}
