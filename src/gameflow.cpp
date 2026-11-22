@@ -1193,11 +1193,11 @@ int cSecondaryManager::ChooseAIPlayers(int* p_colors, int* p_models)
 			int index;
 			switch (race->m_unk0x0c) {
 			case 2:
-				if (race->m_unk0x08 != 6 || race->m_unk0x10 != 5) {
-					index = g_unk0x53eed4[i];
+				if (race->m_unk0x08 == 6 && race->m_unk0x10 == 5) {
+					index = 0x1f;
 				}
 				else {
-					index = 0x1f;
+					index = g_unk0x53eed4[i];
 				}
 				break;
 			case 4:
@@ -1209,10 +1209,7 @@ int cSecondaryManager::ChooseAIPlayers(int* p_colors, int* p_models)
 				}
 				break;
 			default:
-				if (race->m_unk0x08 != 6) {
-					index = g_unk0x53eed4[i];
-				}
-				else {
+				if (race->m_unk0x08 == 6) {
 					switch (race->m_unk0x10) {
 					default:
 						index = 8;
@@ -1227,6 +1224,9 @@ int cSecondaryManager::ChooseAIPlayers(int* p_colors, int* p_models)
 						index = 9;
 						break;
 					}
+				}
+				else {
+					index = g_unk0x53eed4[i];
 				}
 				break;
 			case 1:
