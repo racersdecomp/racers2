@@ -28,6 +28,7 @@ Checks (each prints PASS / FAIL / INFO with file:line details; the exit code is 
      in an included header: labelled `tie-flip candidate`, appended to <shared>/notes/tieflips.tsv (see tools/tieflip.py)
   f  functions below 70% that this branch annotates (lines added since the base; --all-low: all)
      and that have no CLOSE-REVIEWED / REVIEWED-OK mark in the --notes file (INFO without --notes)
+  lint  reccmp-decomplint error count (total and per kind) must not exceed tools/lint_baseline.txt (tools/lintgate.py)
   spec  when docs/spec/ (or tools/speclint.py) changed since the base or in the working tree: tools/speclint.py
      must pass (no addresses, placeholder identifiers, C/asm code fences, code vocabulary or links out of the
      clean-room specification set; see docs/spec/CONTRIBUTING.md). Runs with the static checks.
@@ -960,6 +961,25 @@ def check_spec(base_ref):
 		lines[:-1] if r.returncode else ())
 
 
+def check_lint():
+	"""lint: reccmp-decomplint error count must not rise above tools/lint_baseline.txt (its exit status is always 1:
+	the function_out_of_order errors are deliberate placements). Lower the baseline with tools/lintgate.py --update."""
+	import lintgate
+	r = lintgate.run_lint(ROOT)
+	if r is None:
+		report('lint', 'INFO', 'reccmp-decomplint not available: lint count not checked')
+		return
+	count, kinds = r
+	base = lintgate.baseline()
+	up = lintgate.rises(count, kinds, base)
+	if up:
+		report('lint', 'FAIL', 'reccmp-decomplint errors rose above the baseline in tools/lint_baseline.txt (run `reccmp-decomplint --module LEGORACERS2 src`)', up)
+	elif base is not None and count < base[0]:
+		report('lint', 'INFO', 'reccmp-decomplint errors %d < baseline %d: lower it with tools/lintgate.py --update' % (count, base[0]))
+	else:
+		report('lint', 'PASS', 'reccmp-decomplint errors %d (baseline %s)' % (count, base and base[0]))
+
+
 def quick_scope(base_sha):
 	"""(addresses annotated in the .cpp files changed since the base or in the working tree - at HEAD/working tree
 	or at the base -, those files, changed headers)"""
@@ -1019,6 +1039,7 @@ def main():
 				return None
 		stub_before = stub_text()
 		check_spec(args.base)
+		check_lint()
 	if not args.static:
 		try:
 			base_ref = args.base or git('merge-base', 'HEAD', 'integration')
