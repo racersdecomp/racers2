@@ -140,7 +140,7 @@ contains the function. `/debug` turns both options off unless they are given. cl
 (it reads it as `/Gy` plus an unknown option). The code is the same with `/O2` and `/Ox /Gf`; only
 placement and folding differ.
 
-Switching from `/Ox /Gf` to `/O2` cost 29 functions at 100% (4983 to 4954). All of them are source
+Switching from `/Ox /Gf` to `/O2` cost 23 functions at 100% (4987 to 4964). All of them are source
 items: functions our build leaves unreferenced (non-virtual where the original's vtable has them),
 or pairs we fold that the original keeps apart (one side should have another kind). See
 `tools/expected_drops/lay5.tsv`.
