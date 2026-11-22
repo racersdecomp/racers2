@@ -50,63 +50,6 @@ static inline cOverlay* ProfCreate(sUnk0x4b33b0Desc* p_desc)
 	return g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) p_desc);
 }
 
-// FUNCTION: LEGORACERS2 0x4e74c0
-cProfiler::cProfiler()
-{
-	sFileName fontName;
-	float scale;
-	int enabled;
-
-	TimeBar_UserFunc_SetParams(&scale, &enabled, &fontName);
-
-	cUnk0x4c3540* font = new cUnk0x4c3540(0x62, (const char*) &fontName, 0, 0x2e, 0);
-	m_font = font;
-	font->m_unk0x14 = 0.3f / 640.0f;
-	font->m_unk0x18 = 0.3f / 480.0f;
-
-	sUnk0x4b33b0Desc spriteDesc;
-	spriteDesc.m_unk0x28 = *(unsigned int*) &sColor(0x80, 0x80, 0xff, 0x10);
-	spriteDesc.m_unk0x2c.m_unk0x00 = -1;
-	spriteDesc.m_unk0x44 = 2;
-
-	sUnk0x4b3470Desc textDesc;
-	textDesc.m_font = m_font;
-
-	float y = c_profileTop + 0.05f;
-	int i;
-	sVec2 labelPos;
-	labelPos.m_x = 0.05f;
-
-	for (i = 0; i < 10; i++) {
-		ProfTimer(m_timers, i).m_bar = ProfCreate(&spriteDesc);
-		ProfSprite(ProfTimer(m_timers, i).m_bar)->SetVisibility(0);
-
-		sVec2 pos(c_profileLeft, y);
-		ProfSprite(ProfTimer(m_timers, i).m_bar)->SetPosition(&pos);
-
-		sVec2 size(0.0f, c_profileRowHeight * 0.5f);
-		ProfSprite(ProfTimer(m_timers, i).m_bar)->SetSize(&size);
-
-		labelPos.m_y = y - c_profileRowHeight * 0.5f;
-		*(sVec2*) &textDesc.m_pos = labelPos;
-		ProfTimer(m_timers, i).m_label = ProfCreateText(&textDesc);
-
-		y += c_profileRowHeight;
-	}
-
-	scale = 1000.0f / 30.0f;
-
-	for (i = 0; i < 0x14; i++) {
-		m_markers[i] = ProfCreate(&spriteDesc);
-		ProfSprite(m_markers[i])->SetVisibility(1);
-
-		sVec2 pos(0.0f, c_profileTop);
-		ProfSprite(m_markers[i])->SetPosition(&pos);
-
-		sVec2 size(0.01f, 0.01f);
-		ProfSprite(m_markers[i])->SetSize(&size);
-	}
-}
 
 // Set the bar scale and position the marker lines for it.
 inline void cProfiler::FUN_inline_SetScale(float p_scale)
@@ -214,6 +157,63 @@ int TimeBar_Start(const String24& p_name)
 	}
 
 	return 0;
+}
+// FUNCTION: LEGORACERS2 0x4e74c0
+cProfiler::cProfiler()
+{
+	sFileName fontName;
+	float scale;
+	int enabled;
+
+	TimeBar_UserFunc_SetParams(&scale, &enabled, &fontName);
+
+	cUnk0x4c3540* font = new cUnk0x4c3540(0x62, (const char*) &fontName, 0, 0x2e, 0);
+	m_font = font;
+	font->m_unk0x14 = 0.3f / 640.0f;
+	font->m_unk0x18 = 0.3f / 480.0f;
+
+	sUnk0x4b33b0Desc spriteDesc;
+	spriteDesc.m_unk0x28 = *(unsigned int*) &sColor(0x80, 0x80, 0xff, 0x10);
+	spriteDesc.m_unk0x2c.m_unk0x00 = -1;
+	spriteDesc.m_unk0x44 = 2;
+
+	sUnk0x4b3470Desc textDesc;
+	textDesc.m_font = m_font;
+
+	float y = c_profileTop + 0.05f;
+	int i;
+	sVec2 labelPos;
+	labelPos.m_x = 0.05f;
+
+	for (i = 0; i < 10; i++) {
+		ProfTimer(m_timers, i).m_bar = ProfCreate(&spriteDesc);
+		ProfSprite(ProfTimer(m_timers, i).m_bar)->SetVisibility(0);
+
+		sVec2 pos(c_profileLeft, y);
+		ProfSprite(ProfTimer(m_timers, i).m_bar)->SetPosition(&pos);
+
+		sVec2 size(0.0f, c_profileRowHeight * 0.5f);
+		ProfSprite(ProfTimer(m_timers, i).m_bar)->SetSize(&size);
+
+		labelPos.m_y = y - c_profileRowHeight * 0.5f;
+		*(sVec2*) &textDesc.m_pos = labelPos;
+		ProfTimer(m_timers, i).m_label = ProfCreateText(&textDesc);
+
+		y += c_profileRowHeight;
+	}
+
+	scale = 1000.0f / 30.0f;
+
+	for (i = 0; i < 0x14; i++) {
+		m_markers[i] = ProfCreate(&spriteDesc);
+		ProfSprite(m_markers[i])->SetVisibility(1);
+
+		sVec2 pos(0.0f, c_profileTop);
+		ProfSprite(m_markers[i])->SetPosition(&pos);
+
+		sVec2 size(0.01f, 0.01f);
+		ProfSprite(m_markers[i])->SetSize(&size);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e77f0

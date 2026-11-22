@@ -5,11 +5,6 @@
 
 #include <math.h>
 
-// FUNCTION: LEGORACERS2 0x509a40
-void scSphere::Transform(const cUnk0x4f50e0* p_placement)
-{
-	p_placement->FUN_inline_Transform(m_centre);
-}
 
 // p_out += p_v * p_s (the original reads p_v through a pointer register)
 static inline void FUN_inline_SphereAddScaled(Vector& p_out, const Vector& p_v, float p_s)
@@ -129,4 +124,9 @@ float scSphere::FUN_00509920(const Vector* p_origin, const Vector* p_dir)
 	}
 
 	return t1;
+}
+// FUNCTION: LEGORACERS2 0x509a40
+void scSphere::Transform(const cUnk0x4f50e0* p_placement)
+{
+	p_placement->FUN_inline_Transform(m_centre);
 }

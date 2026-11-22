@@ -116,18 +116,6 @@ cTextureObject* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type,
 	return 0;
 }
 
-// FUNCTION: LEGORACERS2 0x4bffb0
-int FUN_004bffb0(const char* p_str)
-{
-	int sum = 0;
-	char c = *p_str;
-	while (c != 0) {
-		sum += c;
-		c = *++p_str;
-	}
-	return sum & 0xff;
-}
-
 // FUNCTION: LEGORACERS2 0x4bfce0
 void cTexture::Initialise(const char* p_name, eMapType p_type, int p_flag)
 {
@@ -183,6 +171,18 @@ int cTexture::VTable0x04()
 		}
 	}
 	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4bffb0
+int FUN_004bffb0(const char* p_str)
+{
+	int sum = 0;
+	char c = *p_str;
+	while (c != 0) {
+		sum += c;
+		c = *++p_str;
+	}
+	return sum & 0xff;
 }
 
 // FUNCTION: LEGORACERS2 0x4bffd0
@@ -431,39 +431,6 @@ sUnk0x4c06d0* cRenderer::GetMaterial(int p_id)
 	return m_unk0x88 + p_id;
 }
 
-// FUNCTION: LEGORACERS2 0x4c0910
-void cUnk0x549dfc::FUN_004c0910()
-{
-	cRenderer* view = (cRenderer*) this;
-	int i = 0;
-	if (0 < view->m_unk0x9c) {
-		do {
-			view->m_unk0x98[i]->m_object->VTable0x08();
-			i++;
-		} while (i < view->m_unk0x9c);
-	}
-	i = 0;
-	if (0 < view->m_unk0xa4) {
-		do {
-			sUnk0x4c06d0* material = view->m_unk0xa0[i];
-			if (material->m_unk0x54 != 0) {
-				material->m_unk0x54(material, 3);
-			}
-			i++;
-		} while (i < view->m_unk0xa4);
-	}
-	i = 0;
-	if (0 < view->m_unk0xa4) {
-		do {
-			sUnk0x4c06d0* material = view->m_unk0xa0[i];
-			if (material->m_unk0x54 != 0) {
-				material->m_unk0x54(material, 1);
-			}
-			i++;
-		} while (i < view->m_unk0xa4);
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4c06f0
 sUnk0x4c06d0* cRenderer::FUN_004c06f0(char* p_name)
 {
@@ -524,6 +491,39 @@ int cRenderer::FUN_004c0770(sMaterialInfo* p_desc, int p_shared)
 		}
 	}
 	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4c0910
+void cUnk0x549dfc::FUN_004c0910()
+{
+	cRenderer* view = (cRenderer*) this;
+	int i = 0;
+	if (0 < view->m_unk0x9c) {
+		do {
+			view->m_unk0x98[i]->m_object->VTable0x08();
+			i++;
+		} while (i < view->m_unk0x9c);
+	}
+	i = 0;
+	if (0 < view->m_unk0xa4) {
+		do {
+			sUnk0x4c06d0* material = view->m_unk0xa0[i];
+			if (material->m_unk0x54 != 0) {
+				material->m_unk0x54(material, 3);
+			}
+			i++;
+		} while (i < view->m_unk0xa4);
+	}
+	i = 0;
+	if (0 < view->m_unk0xa4) {
+		do {
+			sUnk0x4c06d0* material = view->m_unk0xa0[i];
+			if (material->m_unk0x54 != 0) {
+				material->m_unk0x54(material, 1);
+			}
+			i++;
+		} while (i < view->m_unk0xa4);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c09a0
