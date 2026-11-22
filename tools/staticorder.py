@@ -41,6 +41,19 @@ usage:
   python tools/staticorder.py fit OBJ FUNCNAME ORDER [--words w1,w2,...]
         ORDER = our static names in the ORIGINAL's address order (comma list); prints which names are
         out of place and, for each, candidate s_<word> names whose bucket satisfies every constraint.
+  python tools/staticorder.py counter FILE.obj [...]
+        the unit's `$S<n>` / `$E<n>` counter (rule D35, notes/static_layout.md): every number the object
+        shows (guards, atexit thunks, initialiser functions, .CRT$XCU pointers) and the numbers it does NOT
+        show = invisible consumers (class-static data member declarations, anonymous unions, const-reference
+        temporaries, dead / uncalled statics). Per guard: how far it could legally move down.
+  python tools/staticorder.py solve BUILD PAIRS UNIT.cpp.obj [--names FILE] [--range LO:HI] [-v]
+        joint check of one unit: candidate names + a counter model against the ORIGINAL's order.
+        FILE: lines `old=new` (identifier renames applied inside the decorated keys: static, function,
+        class and type names; `#` comments). Prints the order of the named statics under those names, then
+        every counter state (one shift for the unit, and per-guard non-decreasing shifts) for which ALL
+        paired statics and guards fall into the original's order, with the chance rate of such a fit.
+  python tools/staticorder.py solveall BUILD PAIRS [--namesdir DIR] [--range LO:HI]
+        `solve` over every unit whose order differs; DIR holds <unit>.names files (missing = current names).
 """
 import os
 import re
@@ -241,6 +254,219 @@ def renamed(key, old, new):
     return '?' + new + key[len(old) + 1:]
 
 
+# ---- unit counter and joint solver (cx23; rule D35, notes/static_layout.md) --------------------------------
+
+NUM_RE = re.compile(r'^_?\??\$([SE])(\d+)(?:@\?\d+\?\?(.+?)@4EA)?$')
+
+
+def counter_symbols(path):
+    """{n: (letter, section, enclosing function or '')} for every $S<n> / $E<n> symbol of an object."""
+    out = subprocess.run(['dumpbin', '-nologo', '-symbols', path], capture_output=True, text=True).stdout
+    secname, res = {}, {}
+    for ln in out.splitlines():
+        m = re.match(r'^[0-9A-F]{3,} ([0-9A-F]{8}) (SECT[0-9A-F]+)\s+\S+\s+(?:\(\)\s+)?(Static|External)\s+\| (\S+)', ln)
+        if not m:
+            continue
+        sect, name = m.group(2), m.group(4)
+        if name.startswith('.') and int(m.group(1), 16) == 0:
+            secname.setdefault(sect, name)
+            continue
+        nm = NUM_RE.match(name)
+        if nm:
+            res[int(nm.group(2))] = (nm.group(1), secname.get(sect, sect), (nm.group(3) or '').split('@')[0])
+    return res
+
+
+def report_counter(path):
+    syms = counter_symbols(path)
+    if not syms:
+        print('%s: no $S / $E symbols' % os.path.basename(path))
+        return
+    top = max(syms)
+    hidden = [n for n in range(1, top + 1) if n not in syms]
+    print('%s: counter reaches %d; %d visible, %d invisible %s' % (
+        os.path.basename(path), top, len(syms), len(hidden), hidden if hidden else ''))
+    kinds = {('S', '.bss'): 'guard / class-static guard / anonymous union', ('E', '.text'): 'initialiser or atexit thunk',
+             ('S', '.CRT$XCU'): 'initialiser pointer'}
+    for n in sorted(syms):
+        let, sec, fn = syms[n]
+        if let == 'S' and fn:
+            below = sum(1 for h in hidden if h < n)
+            print('  $S%-3d guard in %-28s invisible before it: %d (legal shift >= -%d)' % (n, fn, below, below))
+        elif '-v' in sys.argv:
+            print('  $%s%-3d %s' % (let, n, kinds.get((let, sec), sec)))
+
+
+def load_names(path):
+    subs = {}
+    if path and os.path.exists(path):
+        for ln in open(path, encoding='utf-8'):
+            ln = ln.split('#')[0].strip()
+            if '=' in ln:
+                a, b = ln.split('=', 1)
+                subs[a.strip()] = b.strip()
+    return subs
+
+
+def rekey(key, subs, shift=0):
+    """The decorated key after identifier renames and a counter shift. Identifiers are replaced where they
+    stand as a whole name (`old@` after `?`, `@` or a type-code letter/digit). Returns (key, warning)."""
+    warn = ''
+    for old, new in subs.items():
+        key2 = re.sub(r'(?<![a-z_])(?<![a-z_0-9][0-9])%s@' % re.escape(old), lambda m: new + '@', key)
+        if key2 != key and re.search(r'(?<![A-Za-z_0-9])%s@' % re.escape(new), key):
+            warn = 'back-reference: %s already in the key' % new
+        key = key2
+    m = re.match(r'^\?\$S(\d+)@', key)
+    if m and shift:
+        key = '?$S%d@' % (int(m.group(1)) + shift) + key[m.end():]
+    return key, warn
+
+
+def _concordant(items):
+    """items: [(orig, bucket, seq)]; pairs in the original's order / all pairs. Equal buckets: the later
+    declared (higher seq) must come first; unknown seq (None) counts as fitting."""
+    good = total = 0
+    srt = sorted(items)
+    for i in range(len(srt)):
+        for j in range(i + 1, len(srt)):
+            a, b = srt[i], srt[j]
+            total += 1
+            if a[1] < b[1] or (a[1] == b[1] and (a[2] is None or b[2] is None or a[2] > b[2])):
+                good += 1
+    return good, total
+
+
+def solve_unit(build, pairs_file, unit, names=None, rng=None, verbose=False, lay=None):
+    """Joint check of one unit (see the module docstring). Returns a dict for solveall."""
+    rows = (lay or layout(build, pairs_file)).get(unit)
+    if not rows:
+        print('no function-local .bss statics for', unit)
+        return None
+    subs = load_names(names) if isinstance(names, str) else (names or {})
+    objp = [p for p in find_objs(build) if os.path.basename(p) == unit]
+    csyms = counter_symbols(objp[0]) if objp else {}
+    hidden = [n for n in range(1, max(csyms or [0]) + 1) if n not in csyms]
+    paired = sorted((r for r in rows if r[1] is not None), key=lambda r: r[1])
+    named, guards, warns = [], [], []
+    for our, orig, k, n, f in paired:
+        if n.startswith('$S'):
+            guards.append((orig, k, int(n[2:]), f.split('@')[0]))
+        else:
+            nk, w = rekey(k, subs)
+            if w:
+                warns.append('%s: %s' % (n, w))
+            named.append((orig, bucket(nk), None, n, f.split('@')[0], bucket(k), nk))
+    cur_all = [(o, b0, None) for o, b, s, n, f, b0, nk in named] + [(o, bucket(k), n) for o, k, n, f in guards]
+    new_named = [(o, b, None) for o, b, s, n, f, b0, nk in named]
+    g0, t0 = _concordant([(o, b0, None) for o, b, s, n, f, b0, nk in named])
+    g1, t1 = _concordant(new_named)
+    ga, ta = _concordant(cur_all)
+    low = -min([sum(1 for h in hidden if h < n) for o, k, n, f in guards] or [0])
+    lo, hi = rng or (min(low, 0), 64)
+    lo = max(lo, 1 - min([n for o, k, n, f in guards] or [1]))
+
+    def gb(g, d):
+        return bucket(rekey(g[1], subs, d)[0])
+
+    uniform = []
+    for d in range(lo, hi + 1):
+        items = new_named + [(g[0], gb(g, d), g[2] + d) for g in guards]
+        g_, t_ = _concordant(items)
+        if g_ == t_:
+            uniform.append(d)
+    # per-guard shifts, non-decreasing in counter order (a missing consumer can sit between two functions)
+    step = []
+    if guards and g1 == t1 and len(guards) <= 8:
+        gs = sorted(guards, key=lambda g: g[2])
+        feas = []
+        for g in gs:
+            feas.append([d for d in range(lo, hi + 1)
+                         if _concordant(new_named + [(g[0], gb(g, d), None)])[0] == t1 + len(new_named)])
+
+        def rec(i, last, acc):
+            if len(step) >= 2000:
+                return
+            if i == len(gs):
+                items = new_named + [(g[0], gb(g, d), g[2] + d) for g, d in zip(gs, acc)]
+                g_, t_ = _concordant(items)
+                if g_ == t_:
+                    step.append(tuple(acc))
+                return
+            for d in feas[i]:
+                if d >= last:
+                    rec(i + 1, d, acc + [d])
+        rec(0, lo, [])
+    span = hi - lo + 1
+    res = dict(unit=unit, named=len(named), guards=len(guards), cur=(ga, ta), named_cur=(g0, t0), named_new=(g1, t1),
+               uniform=uniform, step=len(step), span=span, legal_low=low, warns=warns,
+               funcs=sorted({f for o, b, s, n, f, b0, nk in named} | {g[3] for g in guards}))
+    if verbose is not None:
+        print('== %s: %d named statics + %d guards paired; %d renames given' % (unit, len(named), len(guards), len(subs)))
+        print('   whole unit now: %d/%d pairs in the original order' % (ga, ta))
+        print('   named statics: now %d/%d, with the names %d/%d%s' % (g0, t0, g1, t1, '  NAMES FIT' if g1 == t1 else ''))
+        for w in warns:
+            print('   WARN', w)
+        print('   counter: legal shift >= %d (invisible consumers of ours ahead of the first guard); tried %d..%d' % (low, lo, hi))
+        if not guards:
+            print('   no guards paired: the order depends on names only')
+        elif g1 != t1:
+            best = max(range(lo, hi + 1), key=lambda d: (_concordant(new_named + [(g[0], gb(g, d), g[2] + d) for g in guards])[0], -abs(d)))
+            bg, bt = _concordant(new_named + [(g[0], gb(g, best), g[2] + best) for g in guards])
+            print('   names do not fit yet: counter not solvable (best one-shift %+d gives %d/%d)' % (best, bg, bt))
+        else:
+            print('   one shift for the unit: %s  (%d of %d states fit: chance rate %.0f%%)' % (
+                ' '.join('%+d' % d for d in uniform) or 'NONE', len(uniform), span, 100.0 * len(uniform) / span))
+            if not uniform or verbose:
+                print('   per-guard non-decreasing shifts: %d solutions%s' % (
+                    len(step), (' e.g. ' + ' | '.join(','.join('%+d' % d for d in s_) for s_ in sorted(step, key=lambda s_: max(abs(x) for x in s_))[:4])) if step else ''))
+        if verbose:
+            d = uniform[0] if uniform else 0
+            if 0 in uniform:
+                d = 0
+            print('   original order, bucket now -> with names (guards at shift %+d):' % d)
+            allr = [(o, b0, b, n, f) for o, b, s, n, f, b0, nk in named] + [(g[0], bucket(g[1]), gb(g, d), '$S%d' % g[2], g[3]) for g in guards]
+            for o, b0, b, n, f in sorted(allr):
+                print('     %x  %03x -> %03x  %s in %s' % (o, b0, b, n, f))
+    return res
+
+
+def solve_all(build, pairs_file, namesdir=None, rng=None):
+    lay = layout(build, pairs_file)
+    out = []
+    for unit in sorted(lay):
+        rows = [r for r in lay[unit] if r[1] is not None]
+        if len(rows) < 2:
+            continue
+        by_orig = sorted(rows, key=lambda r: r[1])
+        if [r[0] for r in by_orig] == sorted(r[0] for r in by_orig):
+            continue
+        nf = os.path.join(namesdir, unit.split('.')[0] + '.names') if namesdir else None
+        r = solve_unit(build, pairs_file, unit, nf, rng, verbose=None, lay=lay)
+        r['nsubs'] = len(load_names(nf))
+        out.append(r)
+    print('%-18s %5s %6s %9s %9s %9s  %s' % ('unit', 'named', 'guards', 'now', 'named-now', 'named-new', 'counter states that give the original order'))
+    full = 0
+    for r in out:
+        nn = r['named_new']
+        if nn[0] != nn[1]:
+            verdict = 'NAMES MISSING'
+        elif not r['guards']:
+            verdict = 'SOLVED by names (no guard)'
+        elif r['uniform']:
+            verdict = 'shift ' + ' '.join('%+d' % d for d in r['uniform'][:8]) + ' (chance %.0f%%)' % (100.0 * len(r['uniform']) / r['span'])
+        elif r['step']:
+            verdict = 'per-guard shifts only (%d solutions)' % r['step']
+        else:
+            verdict = 'NO counter state in range'
+        if nn[0] == nn[1] and (not r['guards'] or r['uniform'] or r['step']):
+            full += 1
+        print('%-18s %5d %6d %4d/%-4d %4d/%-4d %4d/%-4d  %s' % (
+            r['unit'].split('.')[0], r['named'], r['guards'], r['cur'][0], r['cur'][1], r['named_cur'][0], r['named_cur'][1], nn[0], nn[1], verdict))
+    print('%d units out of order; %d reproducible with the given names and a counter state' % (len(out), full))
+    return out
+
+
 def main(argv):
     if not argv:
         print(__doc__)
@@ -266,6 +492,21 @@ def main(argv):
             T, 'variable' if g else 'function-local static', B))
     elif mode == 'layout':
         report_layout(argv[1] if len(argv) > 1 else 'build', argv[2] if len(argv) > 2 else 'build/staticpairs_all.txt')
+    elif mode == 'counter':
+        for p_ in argv[1:]:
+            if not p_.startswith('-'):
+                report_counter(p_)
+    elif mode in ('solve', 'solveall'):
+        rng = None
+        if '--range' in argv:
+            a, b = argv[argv.index('--range') + 1].split(':')
+            rng = (int(a), int(b))
+        if mode == 'solveall':
+            nd = argv[argv.index('--namesdir') + 1] if '--namesdir' in argv else None
+            solve_all(argv[1], argv[2], nd, rng)
+        else:
+            nf = argv[argv.index('--names') + 1] if '--names' in argv else None
+            solve_unit(argv[1], argv[2], argv[3], nf, rng, verbose='-v' in argv)
     elif mode == 'fitunit':
         return fit_unit(argv[1], argv[2], argv[3])
     elif mode == 'rename':
