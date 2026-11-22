@@ -1519,8 +1519,8 @@ int cTerrain2::RayOccluded(float* p_a, float* p_end, float* p_t, float* p_out1, 
 	g_unk0x67b848 = p_out2;
 	g_unk0x67b84c = p_out1;
 	gpTerrain = this;
-	if (g_unk0x67baf0.m_x * g_unk0x67baf0.m_x + g_unk0x67baf0.m_z * g_unk0x67baf0.m_z +
-			g_unk0x67baf0.m_y * g_unk0x67baf0.m_y < 0.00001f) {
+	float yy = g_unk0x67baf0.m_y * g_unk0x67baf0.m_y;
+	if (g_unk0x67baf0.m_x * g_unk0x67baf0.m_x + g_unk0x67baf0.m_z * g_unk0x67baf0.m_z + yy < 0.00001f) {
 		return 0;
 	}
 	cTerrain2* terrain = this;

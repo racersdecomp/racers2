@@ -1614,7 +1614,8 @@ int cCarAIObject::DoPowerupCollect()
 			t.m_z = -t.m_z;
 		}
 		FUN_inline_CrossInPlace(t, sVec3C(0.0f, 1.0f, 0.0f), t);
-		if ((t.m_z * t.m_z + t.m_y * t.m_y) + t.m_x * t.m_x < 0.001f) {
+		float zz = t.m_z * t.m_z;
+		if ((zz + t.m_y * t.m_y) + t.m_x * t.m_x < 0.001f) {
 			t = sVec3C(0.0f, 1.0f, 0.0f);
 		}
 		else {
