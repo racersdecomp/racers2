@@ -93,7 +93,7 @@ public:
 	void FUN_00475b40(sVec3* p_pos, float p_delay); // launch the first idle firework
 	void SwitchFireWorks(int p_enable);                 // start (or stop) all four
 
-	cFireWork* m_fireworks[4]; // 0x00
+	cFireWork* m_FireWorkSubManagers[4]; // 0x00
 	int m_enabled;             // 0x10
 };
 

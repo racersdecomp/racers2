@@ -104,14 +104,14 @@ struct sFrontEndTexEntry {
 };
 
 // The input record the manager forwards is inputstate.h sEdgeControlData (m_buttons, m_pressed
-// (bit 0 accept, 0x202 back, 0x42 ...), m_stick, m_stickPressed (bit 2 up, bit 3 down)); the input
+// (bit 0 accept, 0x202 back, 0x42 ...), AxesBits, EdgeAxesBits (bit 2 up, bit 3 down)); the input
 // manager is cSecondaryControls; the mouse (cSecondaryManager + 0x7c) cMouseControl.
 
 // The record used to start out zeroed (the w/g36 placeholder had a constructor storing 0 from the last field down).
 inline void FUN_inline_ClearInput(sEdgeControlData* p_rect)
 {
-	p_rect->m_stickPressed = 0;
-	p_rect->m_stick = 0;
+	p_rect->EdgeAxesBits = 0;
+	p_rect->AxesBits = 0;
 	p_rect->m_pressed = 0;
 	p_rect->m_buttons = 0;
 }

@@ -404,7 +404,7 @@ int cNameEntry::VTable0x10(int* p_out, sEdgeControlData* p_input)
 		}
 	}
 
-	unsigned int stick = p_input->m_stickPressed;
+	unsigned int stick = p_input->EdgeAxesBits;
 	if (stick & 0xc) {
 		row += (stick & 4) ? -1 : 1;
 		if (row < 0) {

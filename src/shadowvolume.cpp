@@ -590,9 +590,9 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 			texture = m_unk0x4bc;
 		}
 
-		m_unk0x4b4->m_layers.m_layers[0].m_unk0x04.m_unk0x00 = (short) texture;
-		cVertexBufferView* vb = m_unk0x4b4->m_unk0x0c;
-		cIndexBufferView* ib = m_unk0x4b4->m_unk0x10;
+		ShadowMaterialIndex->m_layers.m_layers[0].m_unk0x04.m_unk0x00 = (short) texture;
+		cVertexBufferView* vb = ShadowMaterialIndex->m_unk0x0c;
+		cIndexBufferView* ib = ShadowMaterialIndex->m_unk0x10;
 		float uv[2];
 		sMatrix33 matrix;
 		sMatrix33 objectMatrix;
@@ -663,11 +663,11 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 					cObject* object = *(cObject**) (list->m_elemSize * index + list->m_data);
 					ox = *object->m_unk0x54->GetPos();
 					objectMatrix = *object->m_unk0x54->GetMatrix();
-					m_unk0x4b4->m_unk0x00 = 0;
+					ShadowMaterialIndex->m_unk0x00 = 0;
 					if (vb->VTable0x04(0, 0, 0, 0) == 1) {
 						if (ib->VTable0x04(0, 0, 1) == 1) {
-							VTable0xfc(object, &q, corners, 4, m_unk0x4b4, 0);
-							int n = (unsigned short) m_unk0x4b4->m_unk0x02;
+							VTable0xfc(object, &q, corners, 4, ShadowMaterialIndex, 0);
+							int n = (unsigned short) ShadowMaterialIndex->m_unk0x02;
 							q.FUN_004a4e00(objectMatrix);
 							q.m_x = ox.m_x + q.m_x;
 							q.m_y = ox.m_y + q.m_y;
@@ -710,7 +710,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 								} while (n != 0);
 							}
 							else {
-								m_unk0x4b4->m_unk0x00 = 0;
+								ShadowMaterialIndex->m_unk0x00 = 0;
 							}
 
 							ib->VTable0x08(1, 0);
@@ -719,11 +719,11 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 						vb->VTable0x08(1);
 					}
 
-					if ((unsigned short) m_unk0x4b4->m_unk0x00 > 0) {
+					if ((unsigned short) ShadowMaterialIndex->m_unk0x00 > 0) {
 						sVec3* objectPos = object->m_unk0x54->GetPos();
 						sMatrix33* objectMat = object->m_unk0x54->GetMatrix();
 						VTable0x30(objectMat, objectPos);
-						VTable0x4c(m_unk0x4b4);
+						VTable0x4c(ShadowMaterialIndex);
 					}
 
 					list = m_unk0x4c4;

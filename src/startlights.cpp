@@ -94,7 +94,7 @@ void cStartLights::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x40edb0
-int cStartLights::FUN_0040edb0()
+int cStartLights::Update()
 {
 	if (m_count >= 6) {
 		unsigned int red = 0xffff0000;
@@ -176,7 +176,7 @@ void cStartLights::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x40f010
-void cStartLights::FUN_0040f010(int p_unused)
+void cStartLights::RenderDirectly(int p_unused)
 {
 	sUnk0x67a318Node** p = m_nodes;
 
@@ -479,7 +479,7 @@ inline void FUN_inline_SetLevel(cStartLightsManager* p_this, float p_level)
 {
 	p_this->m_lights.m_unk0x28 = p_level;
 	cStartLights* lights = &p_this->m_lights;
-	lights->FUN_0040edb0();
+	lights->Update();
 }
 
 // FUNCTION: LEGORACERS2 0x40fdd0

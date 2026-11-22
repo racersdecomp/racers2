@@ -511,7 +511,7 @@ int cRenderer::InitialiseGeneric()
 	mm = cMemorySystem::GetMemorySys();
 	list->m_data = (char*) mm->GetMemory(list->m_elemSize * list->m_capacity, "Elements in a cSimpleList");
 	m_unk0x4c0 = 0;
-	m_unk0x4b4 = 0;
+	ShadowMaterialIndex = 0;
 	return VTable0x00();
 }
 
@@ -649,15 +649,15 @@ void cRenderer::InitialiseProjectedShadows()
 		m_unk0x4b8 = FUN_004c0770(&desc, 0);
 		m_unk0x4bc = LoadTexture("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
 
-		m_unk0x4b4 = new cRenderGroup;
-		m_unk0x4b4->FUN_inline_SetVertices(VTable0x44(0xd, 0x400, 1, 1));
-		m_unk0x4b4->FUN_inline_SetIndices(VTable0x100(0, 0x1686));
-		m_unk0x4b4->FUN_inline_SetFlag(0x40); // mesh flag 0x40 (not the hidden bit)
-		m_unk0x4b4->FUN_inline_SetMaterial(m_unk0x4b8);
-		m_unk0x4b4->m_layers.FUN_inline_Reset(1);
-		m_unk0x4b4->m_layers.FUN_inline_AddLayer(0, m_unk0x4bc, 0, 0);
+		ShadowMaterialIndex = new cRenderGroup;
+		ShadowMaterialIndex->FUN_inline_SetVertices(VTable0x44(0xd, 0x400, 1, 1));
+		ShadowMaterialIndex->FUN_inline_SetIndices(VTable0x100(0, 0x1686));
+		ShadowMaterialIndex->FUN_inline_SetFlag(0x40); // mesh flag 0x40 (not the hidden bit)
+		ShadowMaterialIndex->FUN_inline_SetMaterial(m_unk0x4b8);
+		ShadowMaterialIndex->m_layers.FUN_inline_Reset(1);
+		ShadowMaterialIndex->m_layers.FUN_inline_AddLayer(0, m_unk0x4bc, 0, 0);
 
-		VTable0x48(m_unk0x4b4);
+		VTable0x48(ShadowMaterialIndex);
 	}
 	m_unk0x4c0++;
 }
@@ -667,10 +667,10 @@ void cRenderer::InitialiseProjectedShadows()
 void cRenderer::ShutdownProjectedShadows()
 {
 	if (m_unk0x4c0 != 0 && --m_unk0x4c0 == 0) {
-		cRenderGroup* mesh = m_unk0x4b4;
+		cRenderGroup* mesh = ShadowMaterialIndex;
 		if (mesh != 0) {
 			delete mesh;
-			m_unk0x4b4 = 0;
+			ShadowMaterialIndex = 0;
 		}
 
 		g_renderer->UnloadTexture(m_unk0x4bc, 1);

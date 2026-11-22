@@ -40,7 +40,7 @@ struct sSpecialString {
 class cSpecialCharManager {
 public:
 	void Initialise();                                               // fill from the tables at 0x53fcf0 / 0x53fe10 (glyphtable.cpp)
-	void FUN_00433640();                                               // reset and free
+	void ShutDown();                                               // reset and free
 	void LoadTextures();                                               // load the glyph textures
 	void UnloadTextures();                                               // release the glyph textures
 	void SetPlayerName(const wchar_t* p_text, int p_index);             // set string p_index's replacement

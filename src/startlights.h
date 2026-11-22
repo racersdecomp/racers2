@@ -67,9 +67,9 @@ public:
 	}
 
 	virtual void Initialise(); // 0x00: take the six nodes from the pool
-	virtual int FUN_0040edb0();  // 0x04: set the colour from m_unk0x28 and the owner's state
+	virtual int Update();  // 0x04: set the colour from m_unk0x28 and the owner's state
 	virtual void Render(); // 0x08: draw the first node if it is in view
-	virtual void FUN_0040f010(int p_unused); // 0x0c: draw the nodes
+	virtual void RenderDirectly(int p_unused); // 0x0c: draw the nodes
 	virtual void Shutdown(); // 0x10: give the nodes back
 
 	void SetupLights();         // not virtual: place the six lights around the car

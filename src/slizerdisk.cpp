@@ -881,7 +881,7 @@ inline float FUN_inline_Fabs(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x48d6c0
-int cDiskSensorBody::FUN_0048d6c0(sContact* p_contact)
+int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 {
 	if (p_contact->m_shapeA->m_owner == (cObject*) ((char*) this - 0x58)) {
 		cObject* other = p_contact->m_shapeB->m_owner;
@@ -911,7 +911,7 @@ int cDiskSensorBody::FUN_0048d6c0(sContact* p_contact)
 
 int cWeaponSensor::VTable0x34(sContact* p_contact)
 {
-	return ((cDiskSensorBody*) FUN_inline_MobileBody())->FUN_0048d6c0(p_contact);
+	return ((cDiskSensorBody*) FUN_inline_MobileBody())->PreventCollisionImpulse(p_contact);
 }
 
 int cWeaponSlizer::VTable0x34(sContact* p_contact)

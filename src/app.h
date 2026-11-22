@@ -85,9 +85,9 @@ public:
 	virtual int VTable0x68() { return 0; }             // 0x68
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x6c() { return 0; }             // 0x6c
-	virtual int GetFrameRate();                        // 0x70
+	virtual int GetPhysicsFPS();                        // 0x70
 	virtual int VTable0x74();                          // 0x74
-	virtual float GetFrameTime();                      // 0x78
+	virtual float GetSecondsPerFrame();                      // 0x78
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x7c() { return 0; }             // 0x7c
 	// FUNCTION: LEGORACERS2 0x40ec90 FOLDED
@@ -124,7 +124,7 @@ public:
 	int VTable0x4c();                                                            // 0x49a7e0
 	int VTable0x50();                                                            // 0x49a7b0
 	int VTable0x64();                                                            // 0x49a7c0
-	int GetFrameRate();                                                          // 0x49a690
+	int GetPhysicsFPS();                                                          // 0x49a690
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x74() { return 1; }                                               // 0x403920
 	int VTable0x7c();                                                            // 0x486a70, not in this unit
@@ -153,13 +153,13 @@ inline int cApplication::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x49a670
-inline float cApplication::GetFrameTime()
+inline float cApplication::GetSecondsPerFrame()
 {
-	return 1.0f / GetApp()->GetFrameRate();
+	return 1.0f / GetApp()->GetPhysicsFPS();
 }
 
 // FUNCTION: LEGORACERS2 0x49a690
-inline int cLegoRacer2Application::GetFrameRate()
+inline int cLegoRacer2Application::GetPhysicsFPS()
 {
 	return 30;
 }
@@ -203,7 +203,7 @@ inline int cApplication::VTable0x64()
 }
 
 // FUNCTION: LEGORACERS2 0x49a720
-inline int cApplication::GetFrameRate()
+inline int cApplication::GetPhysicsFPS()
 {
 	return 60;
 }

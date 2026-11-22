@@ -128,10 +128,10 @@ int cLeagueTracks::VTable0x10(int* p_out, sMenuInput* p_input)
 	int sel = m_selected;
 	if (active != 0) {
 		int rows = gpRaceData->m_unk0x1a6c;
-		if (p_input->m_stickPressed & 4) {
+		if (p_input->EdgeAxesBits & 4) {
 			sel = sel - 1;
 		}
-		else if (p_input->m_stickPressed & 8) {
+		else if (p_input->EdgeAxesBits & 8) {
 			sel = sel + 1;
 		}
 		pressed = 0;

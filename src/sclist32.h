@@ -85,7 +85,7 @@ public:
 	cCollisionObject* GetBody(int p_index);                 // 0x507bc0
 	scPartitionerInfo* GetEntry(int p_index);               // 0x507bd0
 
-	// Insert p_key in order; returns 0 when full (or a duplicate in a unique list).
+	// Add p_key in order; returns 0 when full (or a duplicate in a unique list).
 	int FUN_inline_Insert(int p_key)
 	{
 		int value;
@@ -167,7 +167,7 @@ public:
 	float GetMin(scNodePtr* p_node);                     // 0x507c10
 	float GetMax(scNodePtr* p_node);                     // 0x507c90
 	void FUN_00507ef0(scList32* p_pairs);                // collect overlapping pairs
-	void Resort(scNodePtr* p_node);                      // 0x508010
+	void Update(scNodePtr* p_node);                      // 0x508010
 	int Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_max); // 0x508290
 	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x508330
 };
@@ -181,7 +181,7 @@ public:
 	float GetMin(scNodePtr* p_node);                     // 0x507ce0
 	float GetMax(scNodePtr* p_node);                     // 0x507cf0
 	void FUN_00507f80(scList32* p_pairs);                // collect overlapping pairs
-	void Resort(scNodePtr* p_node);                      // 0x508100
+	void Update(scNodePtr* p_node);                      // 0x508100
 	int Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_max); // 0x5081f0
 	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x5083e0
 };

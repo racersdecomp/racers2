@@ -131,8 +131,8 @@ void cLegoCheatDetector::Clear()
 void cLegoCheatDetector::Update(cSecondaryControls* p_input)
 {
 	sEdgeControlData rec;
-	rec.m_stickPressed = 0;
-	rec.m_stick = 0;
+	rec.EdgeAxesBits = 0;
+	rec.AxesBits = 0;
 	rec.m_pressed = 0;
 	rec.m_buttons = 0;
 	if (p_input) {
@@ -141,9 +141,9 @@ void cLegoCheatDetector::Update(cSecondaryControls* p_input)
 				rec.MergeControlData(p_input->GetEdgeControlData(i));
 			}
 		}
-		if (rec.m_stickPressed != 0) {
+		if (rec.EdgeAxesBits != 0) {
 			for (int i = 0; i < 4; i++) {
-				if (rec.m_stickPressed & (1 << i)) {
+				if (rec.EdgeAxesBits & (1 << i)) {
 					StoreButtonPress(i, 1);
 					return;
 				}

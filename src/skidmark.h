@@ -101,8 +101,8 @@ struct cWheelTrack {
 	sVec3 m_b;          // 0x10 right edge of the last quad
 	sSkidColor m_color; // 0x1c
 	sVec3 m_last;       // 0x20 last position
-	sVec3 m_side;       // 0x2c
-	sVec3 m_delta;      // 0x38
+	sVec3 Side;       // 0x2c
+	sVec3 Dir;      // 0x38
 	int m_active;       // 0x44
 	int m_index;        // 0x48
 	float m_age;        // 0x4c

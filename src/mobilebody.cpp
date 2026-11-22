@@ -48,7 +48,7 @@ int g_unk0x549bb0 = 100; // body id counter (100 - 499)
 int g_unk0x549bb4 = 1; // body serial number
 
 // GLOBAL: LEGORACERS2 0x579140
-unsigned int g_unk0x579140 = GetApp()->GetFrameRate();
+unsigned int g_unk0x579140 = GetApp()->GetPhysicsFPS();
 // GLOBAL: LEGORACERS2 0x5790d0
 float g_unk0x5790d0 = 1.0f / (float) (int) g_unk0x579140; // frame time
 // GLOBAL: LEGORACERS2 0x579114
@@ -184,7 +184,7 @@ void cUnk0x54::SetRot(const sQuat* p_rot)
 sSurface* cUnk0x54::GetSurfaceProps()
 {
 	cSurfaceManagerBase* manager = g_surfaceManager;
-	return manager->GetSurface(*(int*) &m_unk0x58);
+	return manager->GetpSurface(*(int*) &m_unk0x58);
 }
 
 // FUNCTION: LEGORACERS2 0x4a6460

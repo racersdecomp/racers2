@@ -65,7 +65,7 @@ void cLegoFontManager::ShutDown()
 	int last;
 	int* id;
 	cUnk0x4c3540* font;
-	cUnk0x4c3540** slot = &m_fonts.m_p[3];
+	cUnk0x4c3540** slot = &m_pFonts.m_p[3];
 
 	i = 4;
 	do {
@@ -102,20 +102,20 @@ void cLegoFontManager::LoadFonts(unsigned int p_mode)
 	int last;
 	FUN_inline_Range(p_mode, &first, &last);
 	for (int i = first; i <= last; i++) {
-		if (m_fonts.m_p[i] == 0) {
+		if (m_pFonts.m_p[i] == 0) {
 			const sFontDef* def = &g_unk0x53fa20[i];
 			if (def->m_parent == -1) {
-				m_fonts.m_p[i] = new cUnk0x4c3540(i, def->m_file, g_unk0x53fa18[def->m_kind], def->m_a, def->m_b);
-				m_kinds[i] = def->m_kind;
+				m_pFonts.m_p[i] = new cUnk0x4c3540(i, def->m_file, g_unk0x53fa18[def->m_kind], def->m_a, def->m_b);
+				m_FontCharOrderIndex[i] = def->m_kind;
 			}
 			else {
-				m_fonts.m_p[i] = new cUnk0x4c3540(2, m_fonts.m_p[def->m_parent]);
-				m_kinds[i] = g_unk0x53fa20[def->m_parent].m_kind;
+				m_pFonts.m_p[i] = new cUnk0x4c3540(2, m_pFonts.m_p[def->m_parent]);
+				m_FontCharOrderIndex[i] = g_unk0x53fa20[def->m_parent].m_kind;
 			}
-			cUnk0x4c3540* font = m_fonts.m_p[i];
+			cUnk0x4c3540* font = m_pFonts.m_p[i];
 			FUN_inline_SetSize(font, def->m_scale * 0.0015625f, def->m_scale * 0.0020833334f);
 			float unk = def->m_unk0x14;
-			m_fonts.m_p[i]->m_unk0x2c = unk;
+			m_pFonts.m_p[i]->m_unk0x2c = unk;
 		}
 	}
 }
@@ -127,13 +127,13 @@ void cLegoFontManager::DestroyFonts(int p_mode)
 	int last;
 	FUN_inline_Range(p_mode, &first, &last);
 	for (int i = last; i >= first; i--) {
-		cUnk0x4c3540* font = m_fonts.m_p[i];
+		cUnk0x4c3540* font = m_pFonts.m_p[i];
 		if (font != 0) {
 			for (int j = font->NumTextures - 1; j >= 0; j--) {
 				g_renderer->UnloadTexture(font->m_ids[j], 1);
 			}
 			delete font;
-			m_fonts.m_p[i] = 0;
+			m_pFonts.m_p[i] = 0;
 		}
 	}
 }

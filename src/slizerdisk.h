@@ -60,7 +60,7 @@ public:
 	int VTable0x24() { return 0; }
 	void Render() {}
 	cWeaponSensor();
-	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34: forwarder to cDiskSensorBody::FUN_0048d6c0
+	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34: forwarder to cDiskSensorBody::PreventCollisionImpulse
 	~cWeaponSensor();
 
 	void FUN_004a2f10();
@@ -79,7 +79,7 @@ public:
 // this-pointer matches; the original has it in that vtable.
 class cDiskSensorBody : public cMobileBody {
 public:
-	int FUN_0048d6c0(sContact* p_contact); // collision callback
+	int PreventCollisionImpulse(sContact* p_contact); // collision callback
 
 	int m_unk0x128;     // 0x128 (object + 0x180) hit count
 	sVec3 m_unk0x12c;   // 0x12c (object + 0x184) hit normal

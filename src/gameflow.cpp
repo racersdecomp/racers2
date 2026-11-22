@@ -1804,7 +1804,7 @@ void cDirectionalLight::FUN_004a2f10()
 // 0x42a330 is cGfObj13c's scalar deleting destructor (compiler-generated).
 
 // FUNCTION: LEGORACERS2 0x42a360
-void cDirectionalLight::FUN_0042a360()
+void cDirectionalLight::InitialiseObject()
 {
 	cObject::FUN_004a2f10();
 	if (((sObjectDesc*) &m_flags)->GetEditorSleepAll() == 0) {

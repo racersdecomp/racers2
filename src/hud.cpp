@@ -1522,7 +1522,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	default: {
 		delta = *m_unk0x68->FUN_004bca80();
 		dist = m_unk0x68->m_distance;
-		targetIndex = m_unk0x68->m_nextCheckPoint;
+		targetIndex = m_unk0x68->NearestCPIndex;
 		cCheckPoint* checkPoint = ((cCheckPointSupervisor*) g_unk0x554474->m_unk0x64)->m_checkPoints[targetIndex - 1];
 		targetMatrix = *FUN_inline_Mobile(checkPoint)->GetMatrix();
 		targetPos = checkPoint->m_gate.m_centre;

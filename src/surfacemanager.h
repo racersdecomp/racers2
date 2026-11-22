@@ -57,7 +57,7 @@ public:
 	}
 
 	virtual ~cSurfaceManagerBase() { g_surfaceManager = 0; }
-	virtual sSurface* GetSurface(int p_index) = 0; // vtable+0x50
+	virtual sSurface* GetpSurface(int p_index) = 0; // vtable+0x50
 	virtual void CheatMode_RallySurfaces() = 0;               // vtable+0x54
 
 	sSurfaceTable m_table; // 0x58
@@ -70,7 +70,7 @@ public:
 		: cSurfaceManagerBase(p_type, p_desc)
 	{
 	}
-	virtual sSurface* GetSurface(int p_index);
+	virtual sSurface* GetpSurface(int p_index);
 	virtual void CheatMode_RallySurfaces();
 	virtual int GetSize();
 };

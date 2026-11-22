@@ -26,8 +26,8 @@ public:
 	void LoadFonts(unsigned int p_mode); // create the selected fonts
 	void DestroyFonts(int p_mode);          // release the selected fonts
 
-	sFontPtrs m_fonts;        // 0x00
-	int m_kinds[4];           // 0x10 character set index of each font
+	sFontPtrs m_pFonts;        // 0x00
+	int m_FontCharOrderIndex[4];           // 0x10 character set index of each font
 };
 
 #endif // FONTSET_H

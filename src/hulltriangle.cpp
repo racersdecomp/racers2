@@ -41,7 +41,7 @@ inline void FUN_inline_ScaleCalled(sVec3& p_v, float p_s)
 // "a triangle feature", bits 2.. the triangle's index in pTrianglesArray. Written through a cast like
 // sContactSide: the original keeps the flag update behind the record's earlier stores (0x50ba00).
 struct sContactTri {
-	unsigned short m_side : 1;
+	unsigned short Side : 1;
 	unsigned short m_tri : 1;
 	unsigned short m_index : 14;
 };

@@ -316,7 +316,7 @@ int scShape::FUN_004f96a0(scShape* p_other)
 // The side bit of a contact's flags word (bit 0 of m_unk0x4a): the original assigns it as a 1-bit
 // field (xor / and 1 / xor), not with a mask.
 struct sContactSide {
-	unsigned short m_side : 1;
+	unsigned short Side : 1;
 };
 
 // Copies one hit contact into the contact buffer and marks on which side of the contact's plane the
@@ -329,7 +329,7 @@ static inline void FUN_inline_StoreContact(scCollisionManager* p_buf, const sCon
 {
 	p_buf->m_contacts[p_buf->m_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_buf->m_count];
-	((sContactSide*) &c->m_unk0x4a)->m_side =
+	((sContactSide*) &c->m_unk0x4a)->Side =
 		FUN_inline_ContactDot(*(const sVec3*) p_pos, c->m_unk0x0c) > FUN_inline_ContactDot(c->m_unk0x00, c->m_unk0x0c);
 }
 
@@ -340,7 +340,7 @@ static inline void FUN_inline_StoreContactCall(scCollisionManager* p_buf, const 
 	p_buf->m_contacts[p_buf->m_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_buf->m_count];
 	float d = FUN_inline_ContactDot(*(const sVec3*) p_pos, c->m_unk0x0c);
-	((sContactSide*) &p_buf->m_contacts[p_buf->m_count].m_unk0x4a)->m_side = d > c->m_unk0x00.FUN_00431ef0(c->m_unk0x0c);
+	((sContactSide*) &p_buf->m_contacts[p_buf->m_count].m_unk0x4a)->Side = d > c->m_unk0x00.FUN_00431ef0(c->m_unk0x0c);
 }
 
 // FUNCTION: LEGORACERS2 0x4f97f0

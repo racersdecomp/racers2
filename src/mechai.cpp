@@ -775,7 +775,7 @@ void cMechAIObject::FUN_0045b060(float p_time)
 		return;
 	}
 
-	int next = progress->m_nextCheckPoint;
+	int next = progress->NearestCPIndex;
 	if (next == 0) {
 		return;
 	}

@@ -63,15 +63,15 @@ int cWheelTrack::CalculateDirections(const sVec3* p_pos, const sVec3* p_dir, sVe
 	p_side->m_x = hx * half;
 	p_side->m_y = hy * half;
 	p_side->m_z = p_side->m_z * half;
-	if (m_side.m_x * m_side.m_x + m_side.m_y * m_side.m_y + m_side.m_z * m_side.m_z < 0.00001f) {
+	if (Side.m_x * Side.m_x + Side.m_y * Side.m_y + Side.m_z * Side.m_z < 0.00001f) {
 		m_a = m_last;
 		m_b = m_last;
 		m_a -= *p_side;
 		m_b += *p_side;
 	}
 	m_last = *p_pos;
-	m_side = *p_side;
-	m_delta = *p_delta;
+	Side = *p_side;
+	Dir = *p_delta;
 	return 1;
 }
 
@@ -86,8 +86,8 @@ cWheelTrack::cWheelTrack()
 	m_active = 0;
 	m_index = 0;
 	m_age = 0.0f;
-	m_side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_delta = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	Side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	Dir = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x479f30
@@ -98,9 +98,9 @@ void cWheelTrack::FUN_00479f30(float p_width, const sVec3* p_pos, int p_unused, 
 	m_b = *p_pos;
 	m_color = *p_color;
 	m_last = *p_pos;
-	m_side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	Side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_active = 1;
-	m_delta = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	Dir = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_index = p_skid->FUN_0047a770();
 }
 
@@ -113,8 +113,8 @@ void cWheelTrack::FUN_0047a200()
 	m_last = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_active = 0;
 	m_index = 0;
-	m_side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_delta = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	Side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	Dir = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_color = sSkidColor(0, 0, 0, 0);
 }
 
