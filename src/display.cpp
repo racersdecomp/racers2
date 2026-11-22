@@ -303,7 +303,10 @@ void cVertexBuffer::VTable0x84(int p_index, const void* p_src)
 // FUNCTION: LEGORACERS2 0x4ab7f0
 void cVertexBuffer::VTable0x90(int p_set, const void* p_src)
 {
-	((sVertexTexCoord*) (m_cursor + m_texCoordOffset))[p_set] = *(const sVertexTexCoord*) p_src;
+	const int* src = (const int*) p_src;
+	int* dst = (int*) (m_cursor + m_texCoordOffset);
+	dst[p_set * 2] = src[0];
+	dst[p_set * 2 + 1] = src[1];
 }
 
 // FUNCTION: LEGORACERS2 0x4ab820

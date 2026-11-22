@@ -498,12 +498,12 @@ void cLightning::FUN_004aa790()
 	if (m_unk0x20b4) {
 		if (m_unk0x20b8[0]) {
 			cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
-			int dist = renderer->FUN_004bdf00(&m_desc.m_start);
+			int dist = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_desc.m_start);
 			renderer = (cLightningRenderer*) g_unk0x549dfc;
 			renderer->m_unk0x7c->VTable0x00(5, 0, this, dist);
 			if (m_unk0x20b8[0]) {
 				renderer = (cLightningRenderer*) g_unk0x549dfc;
-				dist = renderer->FUN_004bdf00(&m_desc.m_start);
+				dist = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_desc.m_start);
 				renderer = (cLightningRenderer*) g_unk0x549dfc;
 				renderer->m_unk0x7c->VTable0x00(2, 0, m_unk0x20b8[0], dist);
 			}
@@ -511,7 +511,7 @@ void cLightning::FUN_004aa790()
 
 		if (m_unk0x20b8[1]) {
 			cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
-			int dist = renderer->FUN_004bdf00(&m_desc.m_end);
+			int dist = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_desc.m_end);
 			renderer = (cLightningRenderer*) g_unk0x549dfc;
 			renderer->m_unk0x7c->VTable0x00(2, 0, m_unk0x20b8[1], dist);
 		}
