@@ -1,4 +1,5 @@
 #include "hud.h"
+#include "gamestatics.h"
 #include "cutscene.h"
 
 #include "unk447190.h"
