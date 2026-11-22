@@ -240,6 +240,10 @@ public:
 	void FUN_0048a730();           // tell the other karts
 	float CalculateRingColour(float p_a); // ring colour for a radius (does not use this)
 
+	// The phase lengths (PS2 class statics, .rodata, in this order).
+	static const float m_ShockBuildTime; // 0x533aac
+	static const float m_ShockFireTime;  // 0x533ab0
+
 	cShockwaveParticles m_sparks;      // 0x194
 	int m_unk0x5b0;             // 0x5b0 texture
 	cShockwaveRing m_ring;          // 0x5b4

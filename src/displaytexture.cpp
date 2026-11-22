@@ -1175,7 +1175,6 @@ int cDisplay::FUN_004da240(int p_flags, int p_compressed, int p_exact)
 {
 	// Chooses the texture format (index into m_entries). p_flags bits 0-1: wanted depth (16, 16,
 	// 24, 32), bit 2: needs alpha. p_compressed 1: prefer a DXTn format the device offers.
-	int f = 0;
 	int best = 0;
 	int index = 0;
 	unsigned int bestAlpha = 0;
@@ -1213,11 +1212,8 @@ int cDisplay::FUN_004da240(int p_flags, int p_compressed, int p_exact)
 		alpha[2] = MAKEFOURCC('D', 'X', 'T', '2');
 		alpha[3] = MAKEFOURCC('D', 'X', 'T', '4');
 		alpha[4] = MAKEFOURCC('D', 'X', 'T', '4');
-		int* formats = alpha;
-		if ((p_flags & 4) == 0) {
-			formats = opaque;
-		}
-		for (; f < 5; f++, formats++) {
+		int* formats = (p_flags & 4) ? alpha : opaque;
+		for (int f = 0; f < 5; f++, formats++) {
 			sTextureEntry* entry = m_entries;
 			for (i = 0; i < m_numEntries; i++, entry++) {
 				if (entry->m_unk0x00 == *formats) {

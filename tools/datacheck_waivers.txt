@@ -5,6 +5,8 @@
 # LAYOUT between two SEPARATE .bss objects (not fields of one struct): VC6 places a unit's statics by its own symbol order
 # (ours puts even the unit's file-scope globals in another order); no runtime effect. b56, after fixing the real store-order hit.
 0x489b60:0x575e48 cShockwave: sFileName static after the global sName24 0x575e30 (orig) vs after the second sound descriptor (ours)
+0x489b60:0x575cf0 cShockwave: SFXName2 after SFXName3 +0x20 (orig) vs +0x18 (ours): the $S guard of InitialiseObject sits elsewhere (compiler-numbered, D35); no uniform counter shift fits the unit (staticorder solve: per-guard shifts only), hdr5
+0x489b60:0x575d18 cShockwave: SFXRumble after SFXName2 +0x28 (orig) vs +0x20 (ours): same guard placement (D35), hdr5
 0x48dbf0:0x576888 cStealth: loopFile static 8 bytes after loopDesc (orig) vs after the guard byte and two globals (ours)
 0x474350:0x5723d8 cFireWork: SFXExplode1 after the unit's 2 pi float and a guard (orig) vs right after SFXCrackle (ours); g_twoPi is the shared maths.h name (its original name unknown), guards are compiler-numbered (b213)
 0x474350:0x5724f0 cFireWork: SFXFile5 right after SFXExplode1 (orig) vs after the $S8 guard (ours); guard placement follows the compiler's numbering, not a source name (b213)

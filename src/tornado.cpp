@@ -37,11 +37,11 @@ const float g_unk0x533828 = 3.6f;
 // GLOBAL: LEGORACERS2 0x533830
 const float g_unk0x533830 = 30.0f;
 // GLOBAL: LEGORACERS2 0x533834
-const float g_unk0x533834 = 2.0f;
+const float cWeaponNemesis::m_GrowTime = 2.0f;
 // GLOBAL: LEGORACERS2 0x533838
-extern const float g_unk0x533838 = 6.0f; // (also read by carai.cpp)
+const float cWeaponNemesis::m_ReleaseTime = 6.0f;
 // GLOBAL: LEGORACERS2 0x53383c
-const float g_unk0x53383c = 3.0f;
+const float cWeaponNemesis::m_FadeTime = 3.0f;
 // GLOBAL: LEGORACERS2 0x533840
 const float g_unk0x533840 = 1.3f;
 // GLOBAL: LEGORACERS2 0x533844
@@ -97,9 +97,9 @@ int cWeaponNemesis::VTable0x50()
 // FUNCTION: LEGORACERS2 0x486c40
 float cWeaponNemesis::VTable0x54()
 {
-	float total = g_unk0x53383c;
-	total += g_unk0x533838;
-	total += g_unk0x533834;
+	float total = m_FadeTime;
+	total += m_ReleaseTime;
+	total += m_GrowTime;
 	return total;
 }
 
@@ -285,7 +285,7 @@ void cWeaponNemesis::VTable0x5c()
 	m_unk0x1bc = 0.0f;
 	m_unk0x1ac = 0.0f;
 	m_unk0x1b0 = 0;
-	m_unk0x1a8 = g_unk0x533844 / g_unk0x533834;
+	m_unk0x1a8 = g_unk0x533844 / m_GrowTime;
 	float* w = &m_unk0x1c0[6];
 	int n = 7;
 	do {
@@ -376,7 +376,7 @@ int cWeaponNemesis::VTable0x18(float p_time)
 		switch (m_unk0x188) {
 		case 3:
 			m_unk0x194 = p_time + m_unk0x194;
-			if (m_unk0x194 > g_unk0x533838) {
+			if (m_unk0x194 > m_ReleaseTime) {
 				sTorForce force;
 				force.m_kind = 1;
 				force.m_mag = 15.0f;
@@ -384,7 +384,7 @@ int cWeaponNemesis::VTable0x18(float p_time)
 				((cTorKart*) m_unk0x190)->VTable0x80(m_unk0x180, 0, (float*) &force);
 				m_unk0x188 = 5;
 				m_unk0x194 = 0.0f;
-				m_unk0x1a8 = m_unk0x1a4 / g_unk0x53383c;
+				m_unk0x1a8 = m_unk0x1a4 / m_FadeTime;
 			}
 			if (!(m_unk0x190->GetControlData(0)->m_unk0x01 & 8)) {
 				m_unk0x188 = 4;
@@ -400,10 +400,10 @@ int cWeaponNemesis::VTable0x18(float p_time)
 					m_unk0x1a4 = g_unk0x533840;
 				}
 			}
-			if (m_unk0x194 > g_unk0x533838) {
+			if (m_unk0x194 > m_ReleaseTime) {
 				m_unk0x188 = 5;
 				m_unk0x194 = 0.0f;
-				m_unk0x1a8 = m_unk0x1a4 / g_unk0x53383c;
+				m_unk0x1a8 = m_unk0x1a4 / m_FadeTime;
 			}
 			break;
 		case 5:
@@ -412,7 +412,7 @@ int cWeaponNemesis::VTable0x18(float p_time)
 			}
 			m_unk0x194 = p_time + m_unk0x194;
 			m_unk0x1a4 = m_unk0x1a4 - p_time * m_unk0x1a8;
-			if (m_unk0x194 > g_unk0x53383c) {
+			if (m_unk0x194 > m_FadeTime) {
 				VTable0x60();
 			}
 			break;
@@ -421,7 +421,7 @@ int cWeaponNemesis::VTable0x18(float p_time)
 		case 2:
 			m_unk0x194 = p_time + m_unk0x194;
 			m_unk0x1a4 = p_time * m_unk0x1a8 + m_unk0x1a4;
-			if (m_unk0x194 > g_unk0x533834) {
+			if (m_unk0x194 > m_GrowTime) {
 				m_unk0x188 = 3;
 				m_unk0x194 = 0.0f;
 			}
