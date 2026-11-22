@@ -316,6 +316,7 @@ public:
 	cRegisterAISupervisor(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
 	int VTable0x08() { return 3; } // 0x4ba110 (shared)
 	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize); // "AI Supervisor Layer %i"
 };

@@ -227,6 +227,7 @@ void cLegoBergRacer::ModeRunning(float p_time)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x446640 FOLDED
 void cLegoBergRacer::VTable0x5c(Vector* p_pos, int p_flag)
 {
 	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x20(p_pos);
@@ -240,7 +241,7 @@ void cLegoBergRacer::VTable0x5c(Vector* p_pos, int p_flag)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x43e710
+// FUNCTION: LEGORACERS2 0x43e710 FOLDED
 void cLegoBergRacer::VTable0x60(sQuat* p_rot, int p_update)
 {
 	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x24(p_rot);

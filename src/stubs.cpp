@@ -121,6 +121,7 @@ cTypeId::cTypeId(int p_category)
 	m_id = p_category << 8;
 }
 
+// FUNCTION: LEGORACERS2 0x486a70 FOLDED
 int cLegoRacer2Application::VTable0x7c()
 {
 	return 1;
@@ -128,6 +129,7 @@ int cLegoRacer2Application::VTable0x7c()
 
 // Slot 7 of cGeneralStatic's cObject vtable. The original linker folded it with the identical
 // cGeneralMobile::ShutDownObject (0x4bcef0, generalmobile.cpp), so it is not annotated here.
+// FUNCTION: LEGORACERS2 0x4bcef0 FOLDED
 void cGeneralStatic::ShutDownObject()
 {
 	cObject::ShutDownObject();

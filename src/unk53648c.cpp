@@ -23,17 +23,19 @@ int cUnk0x53648c::VTable0x10(int, int, int, int)
 	return 0;
 }
 
-// FUNCTION: LEGORACERS2 0x4c1d20
+// FUNCTION: LEGORACERS2 0x4c1d20 FOLDED
 void cUnk0x53648c::VTable0x1c(int, int, int)
 {
 }
 
 // Identical to VTable0x1c; the linker folded them into 0x4c1d20.
+// FUNCTION: LEGORACERS2 0x4c1d20 FOLDED
 void cUnk0x53648c::VTable0x20(int, int, int)
 {
 }
 
 // Identical to VTable0x1c; the linker folded them into 0x4c1d20.
+// FUNCTION: LEGORACERS2 0x4c1d20 FOLDED
 void cUnk0x53648c::VTable0x24(int, int, int)
 {
 }

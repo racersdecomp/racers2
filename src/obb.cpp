@@ -577,13 +577,16 @@ int scOBox::Intersect(scOBox* p_other)
 		float cz = ea->m_x * n->m_z - ea->m_z * n->m_x;
 		int ib = k - ia * 3;
 		Vector* eb = &m_axis[ib];
-		float denom = cy * eb->m_x + (cx * eb->m_z + cz * eb->m_y);
+		float ez = cx * eb->m_z;
+		float denom = cy * eb->m_x + (ez + cz * eb->m_y);
 		if (FUN_inline_AbsBits(denom) < 1e-7f) {
 			return 0;
 		}
 		c->m_unk0x00 = pA;
 		// rt6: the original's grouping (z + y) + x on both sides
-		float t = ((((pB.m_z * cx) + (pB.m_y * cz)) + (pB.m_x * cy)) - (((pA.m_z * cx) + (pA.m_y * cz)) + (pA.m_x * cy))) / denom;
+		float by = pB.m_y * cz;
+		float ay = pA.m_y * cz;
+		float t = ((((pB.m_z * cx) + by) + (pB.m_x * cy)) - (((pA.m_z * cx) + ay) + (pA.m_x * cy))) / denom;
 		c->m_unk0x00.m_x = t * eb->m_x + c->m_unk0x00.m_x;
 		c->m_unk0x00.m_y = t * eb->m_y + c->m_unk0x00.m_y;
 		c->m_unk0x00.m_z = t * eb->m_z + c->m_unk0x00.m_z;

@@ -63,7 +63,8 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   endif()
   # ctlutil.cpp: src/ctlutil.cpp reproduces the unit from CPosPassThru::NonDelegatingQueryInterface (0x4a1050) on; the
   # part before it (CBaseDispatch, CMediaPosition, the CPosPassThru constructor) is the SDK file cut at that point.
-  # It is built with /Gy so that CMediaControl / CMediaEvent, which are not in the game, drop out at /OPT:REF.
+  # It is built with /Gy so that CMediaControl / CMediaEvent, which are not in the game, drop out at /OPT:REF
+  # (game code has /Gy too since it moved to /O2, cmake/lr2_flags.cmake; kept explicit for this file).
   set(ctlutil_head "${bin_dir}/strmbase_edited/ctlutil_head.cpp")
   execute_process(COMMAND python "${root}/tools/sdkpatch.py" "${strm}/ctlutil.cpp" "${ctlutil_head}" head
     RESULT_VARIABLE rc)

@@ -619,6 +619,7 @@ void cWorldSnowManager::InitialiseObject()
 }
 
 // Slot 6 is 0x46d6f0 in the rain unit (the same code serves both classes).
+// FUNCTION: LEGORACERS2 0x46d6f0 FOLDED
 int cWorldSnowManager::VTable0x18(float p_time)
 {
 	int i;
@@ -628,7 +629,7 @@ int cWorldSnowManager::VTable0x18(float p_time)
 	return 0;
 }
 
-// FUNCTION: LEGORACERS2 0x46ead0
+// FUNCTION: LEGORACERS2 0x46ead0 FOLDED
 void cWorldSnowManager::Render()
 {
 	int i;

@@ -7,7 +7,7 @@
 
 What it does:
   * compiles the function's unit with the build's OWN command line (CMake's build.make + flags.make of the build dir:
-    /Ox /Gf, include order, defines; the INCLUDE of tools/env.sh), in a private scratch directory;
+    /O2, include order, defines; the INCLUDE of tools/env.sh), in a private scratch directory;
   * "links" the function in place at the full build's address (permuter scorer: relocations resolved through the
     build's .map, own jump tables section-relative, the size from the object's CodeView proc record = the PDB size
     reccmp uses) and scores it with reccmp's own FunctionComparator (orig sizes from tools/orig_sizes.csv as in
@@ -287,7 +287,7 @@ def baseline_check(sc, unit, addrs):
     from permuter import coff
     bad = []
     if not hasattr(coff.Obj, 'proc_lengths'):
-        return ['tools/permuter next to this fscore.py is older than fscore (no /Ox /Gf support): %s' % coff.__file__]
+        return ['tools/permuter next to this fscore.py is older than fscore (no shared-.text support): %s' % coff.__file__]
     snap = sc.snap
     try:
         if os.path.getmtime(os.path.join(snap, 'reccmp.json')) < os.path.getmtime(os.path.join(snap, 'LEGORacers2.exe')) - 1:

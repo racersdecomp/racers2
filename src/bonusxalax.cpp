@@ -58,7 +58,7 @@ void cCarCrazeBonusGame::VTable0x58()
 	m_unk0x94 = 1;
 }
 
-// FUNCTION: LEGORACERS2 0x4983b0
+// FUNCTION: LEGORACERS2 0x4983b0 FOLDED
 void cCarCrazeBonusGame::VTable0x60()
 {
 	cBonusGameManager::VTable0x60();

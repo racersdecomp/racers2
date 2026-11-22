@@ -121,7 +121,7 @@ int sIdPair::GetHi()
 	return m_hi;
 }
 
-// FUNCTION: LEGORACERS2 0x5078b0
+// FUNCTION: LEGORACERS2 0x5078b0 FOLDED
 int sIdPair::GetKey()
 {
 	return *(int*) this;

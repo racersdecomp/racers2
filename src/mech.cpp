@@ -296,7 +296,7 @@ void cLegoMechRacer::VTable0x7c(int p_flag)
 	SetIgnoreControllerInputs(p_flag);
 }
 
-// FUNCTION: LEGORACERS2 0x446640
+// FUNCTION: LEGORACERS2 0x446640 FOLDED
 void cLegoMechRacer::VTable0x5c(Vector* p_pos, int p_flag)
 {
 	m_unk0x1f4->FUN_inline_Body()->VTable0x20(p_pos);
@@ -311,6 +311,7 @@ void cLegoMechRacer::VTable0x5c(Vector* p_pos, int p_flag)
 }
 
 // 0x43e710 (the code is identical to the 0x43e0e0 class's, which the linker folded: not annotated here)
+// FUNCTION: LEGORACERS2 0x43e710 FOLDED
 void cLegoMechRacer::VTable0x60(sQuat* p_rot, int p_flag)
 {
 	m_unk0x1f4->FUN_inline_Body()->VTable0x24(p_rot);
