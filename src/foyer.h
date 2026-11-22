@@ -16,7 +16,7 @@
 // guesses from behaviour. Callee classes below are minimal declarations of code in other units.
 
 class cFoyerHotSpot;
-class cCutscene;
+class cEventList;
 
 // Pieces of other units: the game state gpRaceData (terrain.h sGameState), the saved game
 // g_unk0x554484 (gameprogress.h cStoryManager), the SecondaryFX manager g_unk0x5544a0 (gameview.h view;
@@ -49,9 +49,9 @@ public:
 	cFoyerNodeInner m_inner; // 0x58
 };
 
-// The script object played on the foyer's characters is cutscene.h's cCutscene (foyer.cpp includes it).
+// The script object played on the foyer's characters is cutscene.h's cEventList (foyer.cpp includes it).
 
-cCutscene* FUN_0047f820(const char* p_name);
+cEventList* FUN_0047f820(const char* p_name);
 void FUN_0047f910(const char* p_name);
 // FUN_0047f990 (find a cutscene by name): startlights.h (returns void*).
 
@@ -165,8 +165,8 @@ public:
 	int m_unk0xe0;               // 0xe0
 	int m_unk0xe4;               // 0xe4
 	int m_unk0xe8;               // 0xe8
-	cCutscene* m_jumps[5][5];    // 0xec [level][FUN_00411cb0 result - 7] (0x43a480 / 0x43b000 index it from 0xd0 + 4 * (5 * level + result))
-	cCutscene* m_unk0x150;       // 0x150
+	cEventList* m_jumps[5][5];    // 0xec [level][FUN_00411cb0 result - 7] (0x43a480 / 0x43b000 index it from 0xd0 + 4 * (5 * level + result))
+	cEventList* m_unk0x150;       // 0x150
 	int m_unk0x154;              // 0x154
 	float m_unk0x158;            // 0x158
 };

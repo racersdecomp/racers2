@@ -727,7 +727,7 @@ int cStartOfRace::VTable0x18(float p_time)
 			else {
 				m_unk0x64 = (void*) GetStartOfRaceScript();
 				if (m_unk0x64 != 0) {
-					((cCutscene*) m_unk0x64)->Activate((cCutsceneTarget*) gpRaceData->m_players[0], 1);
+					((cEventList*) m_unk0x64)->Activate((cCutsceneTarget*) gpRaceData->m_players[0], 1);
 					m_state = 2;
 				}
 				else {
@@ -740,7 +740,7 @@ int cStartOfRace::VTable0x18(float p_time)
 		}
 		break;
 	case 2:
-		if (((cCutscene*) m_unk0x64)->IsRunning() == 0) {
+		if (((cEventList*) m_unk0x64)->IsRunning() == 0) {
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
 				if (player->m_unk0xa8) {
