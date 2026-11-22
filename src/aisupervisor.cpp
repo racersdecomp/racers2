@@ -668,8 +668,8 @@ cAIObject* FUN_004487b0(int p_player)
 			AT(int, object, 0x118) = replay->m_unk0x46530;
 			if ((desc->m_unk0x44 & 0x18) == 0x10) {
 				int value = AT(int, FUN_inline_AIGame()->m_unk0x28[desc->m_unk0x44 & 3], 0x60);
-				AT(float, object, 0x70) = 1.0f;
 				AT(int, object, 0x60) = value;
+				AT(float, object, 0x70) = 1.0f;
 			}
 		}
 	}

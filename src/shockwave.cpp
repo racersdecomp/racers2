@@ -595,9 +595,9 @@ void cShockSparks::FUN_0048ae20(float p_a, float p_b)
 {
 	sUnk0x67a318Tex tex(m_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	VTable0x10();
+	m_count = 0;
 	sVec3C v(0.0f, 0.0f, 0.0f);
 	m_unk0x400 = v;
-	m_count = 0;
 	v.FUN_inline_Set(0.0f, 0.01f, 0.0f);
 	m_unk0x3f4 = v;
 	m_unk0x418 = 0.005f;

@@ -1082,10 +1082,10 @@ void cTerrain2::FUN_004ca6a0()
 		sTerrainTile* tiles = m_tiles;
 		for (int t = 0; t < m_tileCount; t++) {
 			sTerrainMip* mip = &tiles[t].m_mip[level];
+			mip->m_data = &data[t * h * w];
 			sTerrainMip* src = &tiles[t].m_mip[level - 1];
 			mip->m_width = (short) w;
 			mip->m_height = (short) h;
-			mip->m_data = &data[t * h * w];
 			mip->m_edges = 0;
 			for (int k = 0; k < 4; k++) {
 				(&mip->m_unk0x14)[k] = 0;

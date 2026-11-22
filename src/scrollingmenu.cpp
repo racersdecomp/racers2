@@ -955,10 +955,9 @@ void cScrollingMenu::FUN_00461aa0()
 {
 	sMenuItem* start = m_current;
 	int dir = m_table[m_row][ROW_DIR];
-	unsigned int bit = 1 << dir;
 	sMenuItem* item = start;
 
-	while (!(item->m_mask & bit) || item->m_values[dir] >= 0) {
+	while (!(item->m_mask & (1 << dir)) || item->m_values[dir] >= 0) {
 		item = item->m_next[dir];
 
 		if (!item) {
@@ -969,7 +968,7 @@ void cScrollingMenu::FUN_00461aa0()
 	if (!item) {
 		item = start;
 
-		while (!(item->m_mask & bit) || item->m_values[dir] >= 0) {
+		while (!(item->m_mask & (1 << dir)) || item->m_values[dir] >= 0) {
 			item = item->m_prev[dir];
 
 			if (!item) {
