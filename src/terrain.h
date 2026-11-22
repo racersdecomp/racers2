@@ -3,7 +3,7 @@
 
 #include "objectlist.h"
 #include "terrain2.h"
-#include "hullmodel.h" // sUnk0x4faef0Owner
+#include "hullmodel.h"
 
 // Engine terrain object: cTerrain2 (terrain2.h, ci-engine g-unit).
 typedef cTerrain2 cTerrain;
@@ -90,7 +90,7 @@ class cUnk0x4c4200 {
 public:
 	int GetSupportPoint(Vector* p_pos, void* p_out, Vector* p_normal)
 	{
-		return ((sUnk0x4faef0Owner*) this)->GetSupportPoint(p_pos, (Vector*) p_out, p_normal); // terrainquery.cpp
+		return ((cTerrain2*) this)->GetSupportPoint(p_pos, (Vector*) p_out, p_normal); // terrainquery.cpp
 	}
 };
 

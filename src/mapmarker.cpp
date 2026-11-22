@@ -90,11 +90,11 @@ void cHUDManager::CalcMapParameters()
 	b.m_z = 1.0f;
 	c.m_x = 2.0f;
 	c.m_z = 2.0f;
-	sUnk0x4faef0Owner* bounds = (sUnk0x4faef0Owner*) gpRaceData->m_unk0x48;
+	cTerrain2* bounds = (cTerrain2*) gpRaceData->m_unk0x48;
 	if (bounds) {
 		Vector d;
-		a = *bounds->FUN_004c4140(&d);
-		c = *bounds->FUN_004c41a0(&d);
+		a = *bounds->GetPmin(&d);
+		c = *bounds->GetPmax(&d);
 		b.m_x = a.m_x;
 		b.m_z = c.m_z;
 	}

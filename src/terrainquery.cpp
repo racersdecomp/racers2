@@ -7,8 +7,8 @@
 
 // Compilation unit 0x4c3f20 - 0x4c4e90 (cTerrain2 collision queries): 0x4c3f20 (jmp thunk) /
 // 0x4c3f30: compiler-generated initialiser of this unit's g_twoPi (from maths.h), not annotated.
-// 0x4c4140, 0x4c41a0, 0x4c4200 and 0x4c4cb0 are members of the sUnk0x4faef0Owner placeholder, which
-// is really cTerrain2 (the other users of this class go through that name).
+// 0x4c4140, 0x4c41a0, 0x4c4200 and 0x4c4cb0 are cTerrain2 members (PS2 Terrain Collision.cpp: GetPmin,
+// GetPmax, GetSupportPoint, BuildCollisionTerrain).
 
 // Per-vertex "hole" flags of the patch built by BuildCollisionVertices, one per vertex. At most 90: this unit's
 // g_twoPi copy (maths.h) follows at 0x67a684.
@@ -364,11 +364,11 @@ int cTerrain2::GetTerrainCoverage(const Vector* p_pos, float p_radius, int* p_xM
 	return !(bad | outside);
 }
 
-// The terrain's lowest corner (the placeholder owner class is really cTerrain2).
+// The terrain's lowest corner.
 // FUNCTION: LEGORACERS2 0x4c4140
-Vector* sUnk0x4faef0Owner::FUN_004c4140(Vector* p_out)
+Vector* cTerrain2::GetPmin(Vector* p_out)
 {
-	cTerrain2* terrain = (cTerrain2*) this;
+	cTerrain2* terrain = this;
 	float z = (float) -((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
 	float y = (float) terrain->m_unk0x16c * terrain->m_scaleY;
 	float x = (float) -((terrain->m_width + 1) / 2) * terrain->m_scaleX;
@@ -380,9 +380,9 @@ Vector* sUnk0x4faef0Owner::FUN_004c4140(Vector* p_out)
 
 // The terrain's highest corner.
 // FUNCTION: LEGORACERS2 0x4c41a0
-Vector* sUnk0x4faef0Owner::FUN_004c41a0(Vector* p_out)
+Vector* cTerrain2::GetPmax(Vector* p_out)
 {
-	cTerrain2* terrain = (cTerrain2*) this;
+	cTerrain2* terrain = this;
 	float z = (float) ((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
 	float y = (float) terrain->m_unk0x170 * terrain->m_scaleY;
 	float x = (float) ((terrain->m_width + 1) / 2) * terrain->m_scaleX;
@@ -394,9 +394,9 @@ Vector* sUnk0x4faef0Owner::FUN_004c41a0(Vector* p_out)
 
 // Builds the terrain triangles under a sphere (centre p_a, radius in p_b's bits) into the hull.
 // FUNCTION: LEGORACERS2 0x4c4cb0
-void sUnk0x4faef0Owner::BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int p_b)
+void cTerrain2::BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int p_b)
 {
-	cTerrain2* terrain = (cTerrain2*) this;
+	cTerrain2* terrain = this;
 	const Vector* pos = (const Vector*) p_a;
 	float radius = *(float*) &p_b;
 	int xMin;
@@ -426,9 +426,9 @@ static inline void FUN_inline_ToWorld(cTerrain2* terrain, Vector* p_a, Vector* p
 }
 
 // FUNCTION: LEGORACERS2 0x4c4200
-int sUnk0x4faef0Owner::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
+int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 {
-	cTerrain2* terrain = (cTerrain2*) this;
+	cTerrain2* terrain = this;
 	Vector pos = *p_pos;
 	pos -= *terrain->cObject::m_unk0x54->GetPos();
 	pos.TransposedMatMul(*terrain->cObject::m_unk0x54->GetMatrix());
