@@ -58,6 +58,142 @@ const GUID g_clsidMovieRenderer = { 0x71771540, 0x2017, 0x11cf, { 0xae, 0x26, 0x
 
 // The Direct3D device (0x58b8f0).
 
+
+// Plays the movie file p_file in a filter graph of its own (MPEG splitter -> the game's audio and
+// video renderers) and returns when it ends; with p_skippable (or the cheat command-line switch)
+// Escape ends it early.
+// FUNCTION: LEGORACERS2 0x499500
+int FUN_00499500(const char* p_file, int p_skippable)
+{
+	// NULL-initialised in the original's store order; pin has no initialiser (only Next() writes it)
+	IPin* splitterIn = NULL;
+	IPin* rendererIn = NULL;
+	IPin* audioIn = NULL;
+	IPin* sourceOut = NULL;
+	IPin* splitterAudio = NULL;
+	IPin* splitterVideo = NULL;
+	IBaseFilter* audioRenderer = NULL;
+	IBaseFilter* splitter = NULL;
+	IGraphBuilder* graph = NULL;
+	IMediaControl* control = NULL;
+	IMediaEvent* events = NULL;
+	IBaseFilter* source;
+	IEnumPins* enumPins;
+	IPin* pin;
+	PIN_INFO pinInfo;
+	HRESULT hr;
+	WCHAR wideName[0x104];
+
+	MultiByteToWideChar(0, 0, p_file, -1, wideName, 0x104);
+
+	if (FUN_004b4a60(g_cheatSwitch)) {
+		p_skippable = 1;
+	}
+
+	if (CoCreateInstance(CLSID_FilterGraph, NULL, CLSCTX_INPROC_SERVER, IID_IGraphBuilder, (void**) &graph) == 0) {
+		if (CoCreateInstance(CLSID_MPEG1Splitter, NULL, CLSCTX_INPROC_SERVER, IID_IBaseFilter, (void**) &splitter) == 0) {
+			if (CoCreateInstance(CLSID_DSoundRender, NULL, CLSCTX_INPROC_SERVER, IID_IBaseFilter, (void**) &audioRenderer) == 0) {
+				if (graph->AddFilter(splitter, L"MPEGSPLITTER") == 0) {
+					// STRING: LEGORACERS2 0x54972c
+					if (graph->AddFilter(audioRenderer, L"ATDAUDIORENDERER") == 0) {
+						cMovieRenderer* renderer = new cMovieRenderer(NULL, &hr);
+						IBaseFilter* rendererFilter = renderer;
+
+						// STRING: LEGORACERS2 0x549704
+						if (graph->AddFilter(rendererFilter, L"ATDTEXTURERENDERER") == 0) {
+							if (graph->AddSourceFilter(wideName, L"SOURCE", &source) == 0) {
+								// the audio renderer's input pin, found by its name
+								audioRenderer->EnumPins(&enumPins);
+								while (enumPins->Next(1, &pin, NULL) == 0) {
+									pin->QueryPinInfo(&pinInfo);
+									pin->Release();
+									if (pinInfo.dir == PINDIR_INPUT) {
+										break;
+									}
+								}
+								enumPins->Release();
+
+								hr = splitter->FindPin(L"Input", &splitterIn);
+								hr = rendererFilter->FindPin(L"In", &rendererIn);
+								hr = audioRenderer->FindPin(pinInfo.achName, &audioIn);
+								hr = source->FindPin(L"Output", &sourceOut);
+								hr = graph->Connect(sourceOut, splitterIn);
+								// STRING: LEGORACERS2 0x5496c4
+								hr = splitter->FindPin(L"Audio", &splitterAudio);
+								hr = splitter->FindPin(L"Video", &splitterVideo);
+								hr = graph->Connect(splitterAudio, audioIn);
+								hr = graph->Connect(splitterVideo, rendererIn);
+
+								if (graph->QueryInterface(g_iidMediaControl, (void**) &control) == 0) {
+									if (graph->QueryInterface(g_iidMediaEvent, (void**) &events) == 0) {
+										renderer->FUN_0049a210();
+										control->Run();
+										GetAsyncKeyState(VK_ESCAPE);
+
+										if (renderer->FUN_0049a1e0(events) == 1) {
+											do {
+												Sleep(100);
+												if (p_skippable == 1 && (GetAsyncKeyState(VK_ESCAPE) & 1)) {
+													break;
+												}
+											} while (renderer->FUN_0049a1e0(events) == 1);
+										}
+
+										control->Stop();
+										events->Release();
+									}
+
+									control->Release();
+								}
+
+								if (sourceOut != NULL) {
+									sourceOut->Release();
+								}
+
+								if (rendererIn != NULL) {
+									rendererIn->Release();
+								}
+
+								if (audioIn != NULL) {
+									audioIn->Release();
+								}
+
+								if (splitterVideo != NULL) {
+									splitterVideo->Release();
+								}
+
+								if (splitterAudio != NULL) {
+									splitterAudio->Release();
+								}
+
+								if (splitterIn != NULL) {
+									splitterIn->Release();
+								}
+
+								graph->RemoveFilter(source);
+								source->Release();
+							}
+
+							graph->RemoveFilter(rendererFilter);
+						}
+
+						graph->RemoveFilter(audioRenderer);
+					}
+
+					graph->RemoveFilter(splitter);
+				}
+
+				audioRenderer->Release();
+			}
+
+			splitter->Release();
+		}
+
+		graph->Release();
+	}
+
+	return 1;
+}
 // FUNCTION: LEGORACERS2 0x499920
 cMovieRenderer::cMovieRenderer(LPUNKNOWN p_unknown, HRESULT* p_result)
 	: CBaseVideoRenderer(g_clsidMovieRenderer, NULL, p_unknown, p_result), m_numTextures(0)
@@ -462,140 +598,4 @@ void cMovieRenderer::FUN_0049a210()
 			g_display.m_device->UpdateTexture(*tex, tex[8]);
 		}
 	}
-}
-
-// Plays the movie file p_file in a filter graph of its own (MPEG splitter -> the game's audio and
-// video renderers) and returns when it ends; with p_skippable (or the cheat command-line switch)
-// Escape ends it early.
-// FUNCTION: LEGORACERS2 0x499500
-int FUN_00499500(const char* p_file, int p_skippable)
-{
-	// NULL-initialised in the original's store order; pin has no initialiser (only Next() writes it)
-	IPin* splitterIn = NULL;
-	IPin* rendererIn = NULL;
-	IPin* audioIn = NULL;
-	IPin* sourceOut = NULL;
-	IPin* splitterAudio = NULL;
-	IPin* splitterVideo = NULL;
-	IBaseFilter* audioRenderer = NULL;
-	IBaseFilter* splitter = NULL;
-	IGraphBuilder* graph = NULL;
-	IMediaControl* control = NULL;
-	IMediaEvent* events = NULL;
-	IBaseFilter* source;
-	IEnumPins* enumPins;
-	IPin* pin;
-	PIN_INFO pinInfo;
-	HRESULT hr;
-	WCHAR wideName[0x104];
-
-	MultiByteToWideChar(0, 0, p_file, -1, wideName, 0x104);
-
-	if (FUN_004b4a60(g_cheatSwitch)) {
-		p_skippable = 1;
-	}
-
-	if (CoCreateInstance(CLSID_FilterGraph, NULL, CLSCTX_INPROC_SERVER, IID_IGraphBuilder, (void**) &graph) == 0) {
-		if (CoCreateInstance(CLSID_MPEG1Splitter, NULL, CLSCTX_INPROC_SERVER, IID_IBaseFilter, (void**) &splitter) == 0) {
-			if (CoCreateInstance(CLSID_DSoundRender, NULL, CLSCTX_INPROC_SERVER, IID_IBaseFilter, (void**) &audioRenderer) == 0) {
-				if (graph->AddFilter(splitter, L"MPEGSPLITTER") == 0) {
-					// STRING: LEGORACERS2 0x54972c
-					if (graph->AddFilter(audioRenderer, L"ATDAUDIORENDERER") == 0) {
-						cMovieRenderer* renderer = new cMovieRenderer(NULL, &hr);
-						IBaseFilter* rendererFilter = renderer;
-
-						// STRING: LEGORACERS2 0x549704
-						if (graph->AddFilter(rendererFilter, L"ATDTEXTURERENDERER") == 0) {
-							if (graph->AddSourceFilter(wideName, L"SOURCE", &source) == 0) {
-								// the audio renderer's input pin, found by its name
-								audioRenderer->EnumPins(&enumPins);
-								while (enumPins->Next(1, &pin, NULL) == 0) {
-									pin->QueryPinInfo(&pinInfo);
-									pin->Release();
-									if (pinInfo.dir == PINDIR_INPUT) {
-										break;
-									}
-								}
-								enumPins->Release();
-
-								hr = splitter->FindPin(L"Input", &splitterIn);
-								hr = rendererFilter->FindPin(L"In", &rendererIn);
-								hr = audioRenderer->FindPin(pinInfo.achName, &audioIn);
-								hr = source->FindPin(L"Output", &sourceOut);
-								hr = graph->Connect(sourceOut, splitterIn);
-								// STRING: LEGORACERS2 0x5496c4
-								hr = splitter->FindPin(L"Audio", &splitterAudio);
-								hr = splitter->FindPin(L"Video", &splitterVideo);
-								hr = graph->Connect(splitterAudio, audioIn);
-								hr = graph->Connect(splitterVideo, rendererIn);
-
-								if (graph->QueryInterface(g_iidMediaControl, (void**) &control) == 0) {
-									if (graph->QueryInterface(g_iidMediaEvent, (void**) &events) == 0) {
-										renderer->FUN_0049a210();
-										control->Run();
-										GetAsyncKeyState(VK_ESCAPE);
-
-										if (renderer->FUN_0049a1e0(events) == 1) {
-											do {
-												Sleep(100);
-												if (p_skippable == 1 && (GetAsyncKeyState(VK_ESCAPE) & 1)) {
-													break;
-												}
-											} while (renderer->FUN_0049a1e0(events) == 1);
-										}
-
-										control->Stop();
-										events->Release();
-									}
-
-									control->Release();
-								}
-
-								if (sourceOut != NULL) {
-									sourceOut->Release();
-								}
-
-								if (rendererIn != NULL) {
-									rendererIn->Release();
-								}
-
-								if (audioIn != NULL) {
-									audioIn->Release();
-								}
-
-								if (splitterVideo != NULL) {
-									splitterVideo->Release();
-								}
-
-								if (splitterAudio != NULL) {
-									splitterAudio->Release();
-								}
-
-								if (splitterIn != NULL) {
-									splitterIn->Release();
-								}
-
-								graph->RemoveFilter(source);
-								source->Release();
-							}
-
-							graph->RemoveFilter(rendererFilter);
-						}
-
-						graph->RemoveFilter(audioRenderer);
-					}
-
-					graph->RemoveFilter(splitter);
-				}
-
-				audioRenderer->Release();
-			}
-
-			splitter->Release();
-		}
-
-		graph->Release();
-	}
-
-	return 1;
 }
