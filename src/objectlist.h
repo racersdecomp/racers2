@@ -133,7 +133,7 @@ public:
 	int RespondToCollisions(class scCollisionManager** p_out); // collect the contacts and resolve them; returns their number
 	void FUN_004e6a00();
 	void FUN_004e6aa0(); // update the collision bodies of the collidable objects
-	void FUN_004e7ae0(int*); // match-only: parameter name left out to keep 0x4297d0's file-context tie (G10) after FUN_004e6aa0 was added
+	void FUN_004e7ae0(int* p_frame); // platform.cpp
 	void MoveRenderObjectsToSubFrame(float p_dt); // objectrender.cpp
 	void RenderAllObjects(float p_dt);
 	int GetNumWorldCameras();               // objectrender.cpp

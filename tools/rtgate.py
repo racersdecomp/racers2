@@ -20,6 +20,7 @@ also compares screenshot pixels - that needs the display awake. Without $LR2_SHA
                   racing at the end, clean exit) and the behaviour check: the race-aligned first divergence from the
                   zero-hook reference must not be earlier than baseline race_first_frame (10**9 = none allowed)
    (iii) builder: `scenario builder --fresh` (adventure character builder; bld1) PASS + clean exit
+   (iii') adventure saves: bossmars, bossarctic, bossdino, bosscc, bonus (bug3), same rule; --skip adventure
    the STANDALONE exe ($LR2_BUILD or build/, LEGORacers2.exe, `--exe ours`; sb2), unless --skip ours:
    (iv)  ours-menu: `visual menu --exe ours --close --json` vs baseline ours_menu_visual, rules as (i)
    (v)   ours-race: `statediff race --exe ours --close --json` vs baseline ours_race_first_frame, rules as (ii)
@@ -51,6 +52,9 @@ RT = ["bash", os.path.join(ROOT, "tools", "rt.sh")]
 FIXED = ["--fixed-step", "33333"]
 OURS = ["--exe", "ours"]
 NO_DIVERGENCE = 10 ** 9
+# (bug3) adventure-save scenarios, fixed step, PASS + clean exit (3/3 stable 2026-11-22 with cBonusVortex::Render
+# hooked; bonus is the only one that runs it). --skip adventure leaves them out.
+ADVENTURE = ("bossmars", "bossarctic", "bossdino", "bosscc", "bonus")
 # race window of the gate: frames 0..3600 = race seconds 0..80 (the race starts at frame ~1200). rt7's two race bugs
 # diverged at frames 2565 (0x456a00 brake bit) and ~1202-1248 (standalone AI tuning table); `statediff race` alone
 # compares to frame 6000.
@@ -298,6 +302,9 @@ def gate(a):
                            ex.submit(race_check, base, "race_first_frame", (), ship)))
         if "builder" not in skip:
             checks.append(("builder", "scenario", None, ex.submit(once_more, lambda: scenario_check("builder", FIXED))))
+        if "adventure" not in skip:
+            for sc in ADVENTURE:
+                checks.append((sc, "scenario", None, ex.submit(once_more, lambda sc=sc: scenario_check(sc, FIXED))))
         if not skip & {"ours", "ours-menu"}:
             checks.append(("standalone visual menu", "visual", "ours_menu_visual",
                            ex.submit(visual_check, base, "ours_menu_visual", OURS)))

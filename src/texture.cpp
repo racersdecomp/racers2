@@ -80,7 +80,7 @@ int cTexture::LoadMIPFile(char* p_name, cTGABitmap* p_image)
 
 // p_index and p_flags are not used.
 // FUNCTION: LEGORACERS2 0x4bfb50
-cTextureObject* cRenderer::CreateTGATexture(char* p_name, int p_type, int p_index, int p_mode, int p_flags, int p_load)
+cTextureObject* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load)
 {
 	int i;
 	cTexture* item;
@@ -117,7 +117,7 @@ cTextureObject* cRenderer::CreateTGATexture(char* p_name, int p_type, int p_inde
 }
 
 // FUNCTION: LEGORACERS2 0x4bffb0
-int FUN_004bffb0(char* p_str)
+int FUN_004bffb0(const char* p_str)
 {
 	int sum = 0;
 	char c = *p_str;
@@ -129,13 +129,13 @@ int FUN_004bffb0(char* p_str)
 }
 
 // FUNCTION: LEGORACERS2 0x4bfce0
-void cTexture::Initialise(char* p_name, short p_a, unsigned char p_flag)
+void cTexture::Initialise(const char* p_name, eMapType p_type, int p_flag)
 {
 	unsigned char hash;
 	m_unk0x90 = (short) (char) (p_flag & 1) | (m_unk0x90 & 0xfffe);
 	strcpy(m_name, p_name);
 	m_unk0x90 &= 0xfffd;
-	m_unk0x8c = p_a;
+	m_unk0x8c = p_type;
 	m_unk0x8e = 0;
 	hash = FUN_004bffb0(m_name);
 	m_unk0x06 = (hash << 6) | (m_unk0x06 & 0xc03f);
@@ -186,10 +186,10 @@ int cTexture::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x4bffd0
-int cTexture::FUN_004bffd0(char* p_name, unsigned int p_hash, int p_b)
+int cTexture::FUN_004bffd0(const char* p_name, unsigned int p_hash, eMapType p_type)
 {
 	if ((m_unk0x06 & 1) != 0 && (m_unk0x90 & 1) != 0 && ((m_unk0x06 & 0x3fc0) >> 6) == p_hash) {
-		if (strcmp(m_name, p_name) == 0 && m_unk0x8c == p_b) {
+		if (strcmp(m_name, p_name) == 0 && m_unk0x8c == p_type) {
 			return 1;
 		}
 	}
@@ -654,7 +654,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_
 			}
 			_strupr(name);
 		}
-		return FUN_004c0a60(CreateTGATexture(name, p_a, p_b, p_c, p_d, load), p_d);
+		return FUN_004c0a60(CreateTGATexture(name, (eMapType) p_a, p_b, p_c, p_d, load), p_d);
 	}
 	if (strcmp(ext, ".IFL") == 0) {
 		return FUN_004c0a60(FUN_004c09a0(name, load), p_d);

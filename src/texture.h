@@ -12,7 +12,7 @@
 
 extern float g_unk0x579114; // frame time step
 
-int FUN_004bffb0(char* p_str); // name hash (byte sum)
+int FUN_004bffb0(const char* p_str); // name hash (byte sum)
 
 // The renderer's texture slots are cTexture (display.h).
 

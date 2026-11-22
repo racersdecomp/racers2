@@ -526,6 +526,7 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
     dis = Dis()
     obs = defaultdict(lambda: defaultdict(int))  # our value -> {orig value: count}
     obs_fn = defaultdict(set)
+    fn_obs = defaultdict(list)  # orig function -> [(our value, orig value, from a `cmp reg, imm` loop bound)] (writable data)
     # Alignments depend only on the instruction shapes (no addresses in them), so they are cached across
     # builds in <build dir>/hook_gen_align.pickle: after a one-unit change only that unit's are recomputed.
     align_path = bdir / "hook_gen_align.pickle"
@@ -571,12 +572,105 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                             continue
                     obs[ov][tv] += 1
                     obs_fn[ov].add(orig)
+                    if secs[".data"][0] <= ov < secs[".data"][1]:
+                        fn_obs[orig].append((ov, tv, ours[ba + k][0].startswith("cmp ")))
     try:
         align_path.write_bytes(pickle.dumps(align_new))
     except OSError:
         pass
     inferred = {}  # our exact value -> orig value
     conflicts = []
+    # (bug3) Function-local statics have no entity, so every operand is paired on its own, by instruction
+    # alignment: where the two compilers biased a cursor differently (`mov edx, &WhorlPoints[0].m_y` in ours,
+    # `mov eax, &WhorlPoints[0]` in the original) a misaligned pair goes unnoticed. cBonusVortex::Render 0x439bd0:
+    # our WhorlPoints+4 was paired with the original's WhorlCentreLevels+8 (0x56cb30), so the hooked ring loop wrote
+    # 0x480 bytes of floats over game memory 0x56cb2c - 0x56cfac (cObjectFactoryList's table at 0x56cc08: crash at
+    # the next world load in all five save-fixture scenarios); its cone arrays went 8 bytes early, onto the guard.
+    # A function's pairing is inconsistent when, outside loop bounds (`cmp reg, end` legitimately equals the next
+    # object's start), two of our values pair with the same original address, or a value pairs into the original
+    # extent of an object already redirected from elsewhere in our image. Then every writable value that function
+    # observed is dropped program-wide (all or nothing: a half-redirected set of arrays would compare a DLL cursor
+    # with a game end address); the statics stay DLL-local, which is right for scratch data the function rewrites.
+    pre = sorted((r[2], r[2] + (r[1] - r[0]), r[0], r[1], r[3]) for r in ranges)
+    pre_starts = [p[0] for p in pre]
+
+    def pre_cover(tv):
+        i = bisect.bisect_right(pre_starts, tv) - 1
+        return pre[i] if i >= 0 and pre[i][0] <= tv < pre[i][1] else None
+
+    # A value pairing into an already redirected object A while lying a few bytes outside our A (a cursor biased
+    # differently: cMaterialList::FUN_004e2850 0x102aff4c = our s_67bdc0 - 4 paired with the original's s_67bdc0
+    # + 0) is dropped alone, so the stage-3 rules (before_start / one_past_end) map it through A. Far from our A
+    # it is another copy of the same object (a header static duplicated per unit: cGoldenBrick::VTable0x34's sine
+    # table flag -> maths.cpp's g_sineTableReady) and the pair is right: kept.
+    bad_vals = {}
+    bad_fns = set()
+    for fo, lst in sorted(fn_obs.items()):
+        why = None
+        seen_t = {}
+        for ov, tv, is_cmp in lst:
+            if is_cmp:
+                continue
+            if tv in seen_t and seen_t[tv] != ov:
+                why = f"{seen_t[tv]:#x} and {ov:#x} both -> {tv:#x}"
+                break
+            seen_t[tv] = ov
+        if why:
+            vals = sorted({ov for ov, _, _ in lst})
+            report.append(f"  inconsistent operand pairing in {fo:#x} ({why}): dropped {', '.join(hex(v) for v in vals)}")
+            bad_fns.add(fo)
+            for v in vals:
+                bad_vals[v] = fo
+            continue
+        for ov, tv, is_cmp in lst:
+            pc = pre_cover(tv)
+            if not is_cmp and pc is not None and not pc[2] <= ov < pc[3] and pc[2] - 0x40 <= ov < pc[3] + 0x40:
+                report.append(f"  inconsistent operand pair in {fo:#x}: {ov:#x} -> {tv:#x} is inside {pc[4]} but "
+                              f"outside our copy ({pc[2]:#x}-{pc[3]:#x}): dropped {ov:#x}")
+                bad_vals[ov] = fo
+    for v in bad_vals:
+        obs.pop(v, None)
+    # A function whose pairing was dropped keeps its statics in the DLL, so it is unhookable (source gap) unless
+    # they are private to it: in the original, no other function references the span of original addresses its
+    # dropped values paired with (outside objects redirected by name). Then our F with its own copies behaves as the
+    # original F with the game's (a function-local static is reachable only through its function), and F stays
+    # hookable. cBonusVortex::Render's WhorlCentreLevels / WhorlPoints / CirclePoints are of this kind.
+    private_vals = {}  # our value -> our function address allowed to use its DLL copy
+
+    def is_operand(p, v):
+        """The dword at original address p is an absolute operand `v` of a real instruction (decoded from the start
+        of the function holding p), not bytes of a rel32 / other immediate that happen to fall in the span."""
+        i = bisect.bisect_right(sorted_starts, p) - 1
+        fs = sorted_starts[i] if i >= 0 and p - sorted_starts[i] < 0x10000 else max(p - 15, otext_lo)
+        for a, s, _mn, ops in dis.lite.disasm_lite(orig_bytes[fs - obase:p + 16 - obase], fs):
+            if a <= p < a + s:
+                return f"{v:#x}" in ops
+            if a > p:
+                break
+        return True  # undecodable: count it (conservative)
+
+    for fo in sorted(bad_fns):
+        tvs = [tv for ov, tv, _ in fn_obs[fo]]
+        lo, hi = min(tvs), max(tvs) + 4
+        fend = fo + fentries[fo]["osize"]
+        foreign = []
+        t0, t1 = otext_lo - obase, otext_hi - obase
+        for off in range(4):
+            for j, (v,) in enumerate(struct.iter_unpack("<I", orig_bytes[t0 + off:t0 + off + ((t1 - t0 - off) & ~3)])):
+                if lo <= v < hi and pre_cover(v) is None:
+                    p = obase + t0 + off + 4 * j
+                    if not fo <= p < fend and is_operand(p, v):
+                        foreign.append((p, v))
+        if foreign:
+            report.append(f"  {fo:#x}: original statics {lo:#x}-{hi:#x} also referenced elsewhere "
+                          f"({', '.join(f'{p:#x}:{v:#x}' for p, v in foreign[:4])}): stays unhookable")
+            continue
+        report.append(f"  {fo:#x}: original statics {lo:#x}-{hi:#x} referenced only by this function: hookable "
+                      f"with its own copies")
+        ours_fn = base + fentries[fo]["rva"]
+        for v, f in bad_vals.items():
+            if f == fo:
+                private_vals[v] = ours_fn
     by_entity = defaultdict(dict)
     for ov, tvs in obs.items():
         if len(tvs) > 1:
@@ -826,6 +920,8 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
             is_vtable = "vftable" in name or name.startswith("??_7")
             if secs[".rdata"][0] <= val < secs[".rdata"][1] and not is_vtable:
                 continue  # read-only constant (e.g. a unit's own g_pi): a harmless duplicate
+            if private_vals.get(val) == fn[0]:
+                continue  # (bug3) a static private to this function: its own copy is fine
             g = gaps[name]
             g["refs"] += 1
             g["obj"] = ms[2] if ms else "?"
@@ -897,6 +993,9 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
     out += [f"redirect ranges: {k}: {v}" for k, v in sorted(src_count.items())]
     out.append(f"bodies under 5 bytes given the alignment padding for their jmp back: {len(n_room)}")
     out.append(f"redirect ranges: inferred by operand pairing: {n_inferred_ranges}; single inferred addresses: {len(inferred)}")
+    out.append(f"functions with inconsistent operand pairing (their writable values not redirected): "
+               f"{len(bad_fns)}: {', '.join(hex(f) for f in sorted(bad_fns))}; single pairs dropped: "
+               f"{sum(1 for f in bad_vals.values() if f not in bad_fns)}")
     out.append(f"references redirected: {nrel} (plus {dead} inside dead copies, left alone); "
                f"{n_past_end} of them one-past-the-end loop bounds")
     out.append(f"source gaps (un-redirected game data used by our code): {len(gaps)}; "

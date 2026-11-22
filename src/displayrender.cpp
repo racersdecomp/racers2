@@ -473,8 +473,8 @@ void cUnk0x245e8::FUN_004dd240(sDisplayStats* p_out)
 	}
 	if (now - g_unk0x67bd5c > 1000) {
 		if (g_unk0x67bd5c != 0) {
-			g_unk0x67bc78.m_unk0x00[0] = (float) (m_cur.m_unk0x04 - m_prev.m_unk0x04);
-			float count = (float) (m_cur.m_unk0x00 - m_prev.m_unk0x00);
+			g_unk0x67bc78.m_unk0x00[0] = (float) (m_unk0x04 - m_unk0x5b4);
+			float count = (float) (m_unk0x00 - m_unk0x5b0);
 			g_unk0x67bc78.m_unk0x00[1] = count;
 			if (g_unk0x67bc78.m_unk0x00[0] > 0.0f) {
 				count /= g_unk0x67bc78.m_unk0x00[0];
@@ -482,7 +482,7 @@ void cUnk0x245e8::FUN_004dd240(sDisplayStats* p_out)
 			g_unk0x67bc78.m_unk0x00[2] = count;
 			unsigned int sum = 0;
 			for (int i = 0; i < 8; i++) {
-				sum += m_cur.m_unk0x568[i].m_count - m_prev.m_unk0x568[i].m_count;
+				sum += m_unk0x568[i].m_count - m_unk0xb18[i].m_count;
 			}
 			if (g_unk0x67bc78.m_unk0x00[0] > 0.0f) {
 				g_unk0x67bc78.m_unk0x00[3] = sum / g_unk0x67bc78.m_unk0x00[0];
@@ -491,17 +491,17 @@ void cUnk0x245e8::FUN_004dd240(sDisplayStats* p_out)
 				g_unk0x67bc78.m_unk0x00[3] = sum;
 			}
 			if (g_unk0x67bc78.m_unk0x00[0] > 0.0f) {
-				g_unk0x67bc78.m_unk0x00[5] = (unsigned int) (m_cur.m_unk0x5a8[0] - m_prev.m_unk0x5a8[0]) / g_unk0x67bc78.m_unk0x00[0];
+				g_unk0x67bc78.m_unk0x00[5] = (unsigned int) (m_unk0x5a8.m_count - m_unk0xb58.m_count) / g_unk0x67bc78.m_unk0x00[0];
 			}
 			else {
-				g_unk0x67bc78.m_unk0x00[5] = (unsigned int) (m_cur.m_unk0x5a8[0] - m_prev.m_unk0x5a8[0]);
+				g_unk0x67bc78.m_unk0x00[5] = (unsigned int) (m_unk0x5a8.m_count - m_unk0xb58.m_count);
 			}
 		}
-		m_prev.m_unk0x00 = m_cur.m_unk0x00;
-		m_prev.m_unk0x04 = m_cur.m_unk0x04;
-		COPY_MEMORY2(m_prev.m_unk0x08, m_cur.m_unk0x08, 0x560, copy1)
-		COPY_MEMORY2(m_prev.m_unk0x568, m_cur.m_unk0x568, 0x40, copy2)
-		COPY_MEMORY2(m_prev.m_unk0x5a8, m_cur.m_unk0x5a8, 8, copy3)
+		m_unk0x5b0 = m_unk0x00;
+		m_unk0x5b4 = m_unk0x04;
+		COPY_MEMORY2(m_unk0x5b8, m_unk0x08, 0x560, copy1)
+		COPY_MEMORY2(m_unk0xb18, m_unk0x568, 0x40, copy2)
+		COPY_MEMORY2(&m_unk0xb58, &m_unk0x5a8, 8, copy3)
 		g_unk0x67bd5c = now;
 	}
 	*p_out = g_unk0x67bc78;
