@@ -178,6 +178,63 @@ void FUN_004e8890(Vector* p_pos, sMatrix33* p_rot, Vector* p_scale, void* p_vert
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4e8900
+void FUN_004e8900(int p_a, int p_b, int p_c, int p_d)
+{
+	FUN_004e86c0(p_a, p_c, 0xc);
+	FUN_004e86f0(p_b, p_d, 6);
+
+	Vector scale;
+	scale.m_x = 1.0f;
+	scale.m_y = 1.0f;
+	scale.m_z = 1.0f;
+	Vector pos;
+	sMatrix33 identity;
+	MemSet(&identity, 0, sizeof(identity));
+	identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
+	pos.m_x = 0.0f;
+	pos.m_y = 0.0f;
+	pos.m_z = 0.0f;
+	vizAddMesh(&pos, &identity, &scale, 0);
+	FUN_004e86c0(0, 0, 0);
+	FUN_004e86f0(0, 0, 0);
+}
+
+// FUNCTION: LEGORACERS2 0x4e89e0
+void vizAddCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b)
+{
+	if (FUN_004e86b0()) {
+		Vector scale;
+		scale.m_x = p_a;
+		scale.m_y = p_b;
+		scale.m_z = p_a;
+		Vector up;
+		up.m_x = 0.0f;
+		up.m_y = 1.0f;
+		up.m_z = 0.0f;
+		sMatrix33 rot;
+		rot.CreateReorientationMatrix(up, *p_dir);
+		int visible = vizCameraInCylinder(p_pos, p_dir, p_a, p_b);
+		FUN_004e8890(p_pos, &rot, &scale, g_unk0x54baa4, g_unk0x6fc160, g_unk0x54baa8, g_unk0x6fc164, visible);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e8a80
+void vizAddSphere(Vector* p_pos, float p_radius)
+{
+	if (FUN_004e86b0()) {
+		sMatrix33 identity;
+		MemSet(&identity, 0, sizeof(identity));
+		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
+		Vector scale;
+		scale.m_x = p_radius;
+		scale.m_y = p_radius;
+		scale.m_z = p_radius;
+		int visible = vizCameraInSphere(p_pos, p_radius);
+		FUN_004e8890(p_pos, &identity, &scale, g_unk0x54babc, g_unk0x6fc178, g_unk0x54bac0, g_unk0x6fc17c, visible);
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4e8b40
 void vizSetColour(sColour* p_colour)
 {
@@ -263,61 +320,4 @@ int vizCameraInSphere(Vector* p_pos, float p_radius)
 	}
 
 	return 0;
-}
-
-// FUNCTION: LEGORACERS2 0x4e8a80
-void vizAddSphere(Vector* p_pos, float p_radius)
-{
-	if (FUN_004e86b0()) {
-		sMatrix33 identity;
-		MemSet(&identity, 0, sizeof(identity));
-		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
-		Vector scale;
-		scale.m_x = p_radius;
-		scale.m_y = p_radius;
-		scale.m_z = p_radius;
-		int visible = vizCameraInSphere(p_pos, p_radius);
-		FUN_004e8890(p_pos, &identity, &scale, g_unk0x54babc, g_unk0x6fc178, g_unk0x54bac0, g_unk0x6fc17c, visible);
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x4e89e0
-void vizAddCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b)
-{
-	if (FUN_004e86b0()) {
-		Vector scale;
-		scale.m_x = p_a;
-		scale.m_y = p_b;
-		scale.m_z = p_a;
-		Vector up;
-		up.m_x = 0.0f;
-		up.m_y = 1.0f;
-		up.m_z = 0.0f;
-		sMatrix33 rot;
-		rot.CreateReorientationMatrix(up, *p_dir);
-		int visible = vizCameraInCylinder(p_pos, p_dir, p_a, p_b);
-		FUN_004e8890(p_pos, &rot, &scale, g_unk0x54baa4, g_unk0x6fc160, g_unk0x54baa8, g_unk0x6fc164, visible);
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x4e8900
-void FUN_004e8900(int p_a, int p_b, int p_c, int p_d)
-{
-	FUN_004e86c0(p_a, p_c, 0xc);
-	FUN_004e86f0(p_b, p_d, 6);
-
-	Vector scale;
-	scale.m_x = 1.0f;
-	scale.m_y = 1.0f;
-	scale.m_z = 1.0f;
-	Vector pos;
-	sMatrix33 identity;
-	MemSet(&identity, 0, sizeof(identity));
-	identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
-	pos.m_x = 0.0f;
-	pos.m_y = 0.0f;
-	pos.m_z = 0.0f;
-	vizAddMesh(&pos, &identity, &scale, 0);
-	FUN_004e86c0(0, 0, 0);
-	FUN_004e86f0(0, 0, 0);
 }

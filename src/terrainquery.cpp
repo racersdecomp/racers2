@@ -108,6 +108,129 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, float* p_out)
 	return ~p11->m_flags & 1;
 }
 
+// The terrain's lowest corner.
+// FUNCTION: LEGORACERS2 0x4c4140
+Vector* cTerrain2::GetPmin(Vector* p_out)
+{
+	cTerrain2* terrain = this;
+	float z = (float) -((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
+	float y = (float) terrain->m_unk0x16c * terrain->m_scaleY;
+	float x = (float) -((terrain->m_width + 1) / 2) * terrain->m_scaleX;
+	p_out->m_x = x;
+	p_out->m_y = y;
+	p_out->m_z = z;
+	return p_out;
+}
+
+// The terrain's highest corner.
+// FUNCTION: LEGORACERS2 0x4c41a0
+Vector* cTerrain2::GetPmax(Vector* p_out)
+{
+	cTerrain2* terrain = this;
+	float z = (float) ((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
+	float y = (float) terrain->m_unk0x170 * terrain->m_scaleY;
+	float x = (float) ((terrain->m_width + 1) / 2) * terrain->m_scaleX;
+	p_out->m_x = x;
+	p_out->m_y = y;
+	p_out->m_z = z;
+	return p_out;
+}
+
+// The terrain surface under a point: p_a gets the point moved onto the surface, p_b the surface
+// normal (both in world space); returns 1, or 0 (p_a the point itself, p_b up) off the terrain or
+// over a hole.
+// Back from the terrain's local frame: rotate the point and the normal, move the point.
+static inline void FUN_inline_ToWorld(cTerrain2* terrain, Vector* p_a, Vector* p_b)
+{
+	p_a->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
+	*p_a += *terrain->cObject::m_unk0x54->GetPos();
+	p_b->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
+}
+
+// FUNCTION: LEGORACERS2 0x4c4200
+int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
+{
+	cTerrain2* terrain = this;
+	Vector pos = *p_pos;
+	pos -= *terrain->cObject::m_unk0x54->GetPos();
+	pos.TransposedMatMul(*terrain->cObject::m_unk0x54->GetMatrix());
+
+	int xMin;
+	int zMin;
+	int xMax;
+	int zMax;
+
+	if (!terrain->GetTerrainCoverage(&pos, 0.0f, &xMin, &zMin, &xMax, &zMax)) {
+		*p_a = pos;
+		*p_b = sVec3C(0.0f, 1.0f, 0.0f);
+		FUN_inline_ToWorld(terrain, p_a, p_b);
+		return 0;
+	}
+
+	sTerrainPoint* points[4];
+	Vector verts[4];
+	sTerrainPoint** pp = points;
+	Vector* v = verts;
+
+	for (int x = xMin; x <= xMin + 1; x++) {
+		for (int z = zMin; z <= zMin + 1; z++) {
+			sTerrainPoint* point = terrain->GetHeightmapPoint(x, z);
+			*pp = point;
+			v->m_x = ((float) x - terrain->m_unk0x164) * terrain->m_scaleX;
+			v->m_y = (float) point->m_height * terrain->m_scaleY;
+			v->m_z = ((float) z - terrain->m_unk0x168) * terrain->m_scaleZ;
+			pp++;
+			v++;
+		}
+	}
+
+	if (points[3]->m_flags & 1) {
+		*p_a = pos;
+		*p_b = sVec3C(0.0f, 1.0f, 0.0f);
+		FUN_inline_ToWorld(terrain, p_a, p_b);
+		return 0;
+	}
+
+	if (pos.m_x - verts[0].m_x <= 0.0001f
+		|| (pos.m_z - verts[0].m_z) / (pos.m_x - verts[0].m_x)
+			<= (verts[3].m_z - verts[0].m_z) / (verts[3].m_x - verts[0].m_x)) {
+		verts[1] = verts[3];
+	}
+	else {
+		verts[2] = verts[3];
+	}
+
+	Vector a = verts[1];
+	a -= verts[0];
+	Vector b = verts[2];
+	b -= verts[1];
+	Vector n;
+	n.FUN_inline_Cross(a, b);
+
+	double ny = n.m_y;
+	if (FUN_inline_TerrainAbs((float) ny) < 0.00001f) {
+		return 0;
+	}
+
+	*p_a = pos;
+	// match-only: the original adds a zero it stored as a dword ONCE (`mov [esp+0x1c],0`) and loads
+	// for both x and z (`fld [esp+0x1c]; fadd [edi]`); every natural 0.0f form is folded away
+	// (L4 ~30 forms, b116 6 more). Natural form not found (UNVERIFIED).
+	float zero;
+	*(int*) &zero = 0;
+	*p_a += sVec3C(
+		zero,
+		((n.m_y * verts[0].m_y + n.m_z * verts[0].m_z) + n.m_x * verts[0].m_x
+		 - ((pos.m_y * n.m_y + n.m_z * pos.m_z) + n.m_x * pos.m_x))
+			/ (float) ny,
+		zero
+	);
+	n.FUN_004a4c80();
+	*p_b = n;
+	FUN_inline_ToWorld(terrain, p_a, p_b);
+	return 1;
+}
+
 // Builds the vertices of the patch x0..x1, z0..z1 into the hull's mesh and the hole flags into
 // g_unk0x67a51c. Fails if the patch lies entirely below p_minY or has fewer than three open vertices.
 // FUNCTION: LEGORACERS2 0x4c46e0
@@ -315,6 +438,28 @@ void cTerrain2::BuildCollisionMesh(scTerrain* p_hull, int p_x0, int p_z0, int p_
 	FUN_004c4970(p_hull, nx, nz, p_minY);
 }
 
+// Builds the terrain triangles under a sphere (centre p_a, radius in p_b's bits) into the hull.
+// FUNCTION: LEGORACERS2 0x4c4cb0
+void cTerrain2::BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int p_b)
+{
+	cTerrain2* terrain = this;
+	const Vector* pos = (const Vector*) p_a;
+	float radius = *(float*) &p_b;
+	int xMin;
+	int zMin;
+	int xMax;
+	int zMax;
+
+	terrain->GetTerrainCoverage(pos, radius, &xMin, &zMin, &xMax, &zMax);
+
+	if (xMax > xMin && zMax > zMin) {
+		terrain->BuildCollisionMesh(p_hull, xMin, zMin, xMax, zMax, pos->m_y - radius);
+		return;
+	}
+
+	p_hull->m_mesh.m_numVerts = 0; p_hull->m_mesh.m_numTris = 0;
+}
+
 // The grid range (in cells, clamped to the terrain) covered by a circle around a point; false if it
 // does not touch the terrain.
 // FUNCTION: LEGORACERS2 0x4c4d30
@@ -362,149 +507,4 @@ int cTerrain2::GetTerrainCoverage(const Vector* p_pos, float p_radius, int* p_xM
 	}
 
 	return !(bad | outside);
-}
-
-// The terrain's lowest corner.
-// FUNCTION: LEGORACERS2 0x4c4140
-Vector* cTerrain2::GetPmin(Vector* p_out)
-{
-	cTerrain2* terrain = this;
-	float z = (float) -((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
-	float y = (float) terrain->m_unk0x16c * terrain->m_scaleY;
-	float x = (float) -((terrain->m_width + 1) / 2) * terrain->m_scaleX;
-	p_out->m_x = x;
-	p_out->m_y = y;
-	p_out->m_z = z;
-	return p_out;
-}
-
-// The terrain's highest corner.
-// FUNCTION: LEGORACERS2 0x4c41a0
-Vector* cTerrain2::GetPmax(Vector* p_out)
-{
-	cTerrain2* terrain = this;
-	float z = (float) ((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
-	float y = (float) terrain->m_unk0x170 * terrain->m_scaleY;
-	float x = (float) ((terrain->m_width + 1) / 2) * terrain->m_scaleX;
-	p_out->m_x = x;
-	p_out->m_y = y;
-	p_out->m_z = z;
-	return p_out;
-}
-
-// Builds the terrain triangles under a sphere (centre p_a, radius in p_b's bits) into the hull.
-// FUNCTION: LEGORACERS2 0x4c4cb0
-void cTerrain2::BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int p_b)
-{
-	cTerrain2* terrain = this;
-	const Vector* pos = (const Vector*) p_a;
-	float radius = *(float*) &p_b;
-	int xMin;
-	int zMin;
-	int xMax;
-	int zMax;
-
-	terrain->GetTerrainCoverage(pos, radius, &xMin, &zMin, &xMax, &zMax);
-
-	if (xMax > xMin && zMax > zMin) {
-		terrain->BuildCollisionMesh(p_hull, xMin, zMin, xMax, zMax, pos->m_y - radius);
-		return;
-	}
-
-	p_hull->m_mesh.m_numVerts = 0; p_hull->m_mesh.m_numTris = 0;
-}
-
-// The terrain surface under a point: p_a gets the point moved onto the surface, p_b the surface
-// normal (both in world space); returns 1, or 0 (p_a the point itself, p_b up) off the terrain or
-// over a hole.
-// Back from the terrain's local frame: rotate the point and the normal, move the point.
-static inline void FUN_inline_ToWorld(cTerrain2* terrain, Vector* p_a, Vector* p_b)
-{
-	p_a->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
-	*p_a += *terrain->cObject::m_unk0x54->GetPos();
-	p_b->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
-}
-
-// FUNCTION: LEGORACERS2 0x4c4200
-int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
-{
-	cTerrain2* terrain = this;
-	Vector pos = *p_pos;
-	pos -= *terrain->cObject::m_unk0x54->GetPos();
-	pos.TransposedMatMul(*terrain->cObject::m_unk0x54->GetMatrix());
-
-	int xMin;
-	int zMin;
-	int xMax;
-	int zMax;
-
-	if (!terrain->GetTerrainCoverage(&pos, 0.0f, &xMin, &zMin, &xMax, &zMax)) {
-		*p_a = pos;
-		*p_b = sVec3C(0.0f, 1.0f, 0.0f);
-		FUN_inline_ToWorld(terrain, p_a, p_b);
-		return 0;
-	}
-
-	sTerrainPoint* points[4];
-	Vector verts[4];
-	sTerrainPoint** pp = points;
-	Vector* v = verts;
-
-	for (int x = xMin; x <= xMin + 1; x++) {
-		for (int z = zMin; z <= zMin + 1; z++) {
-			sTerrainPoint* point = terrain->GetHeightmapPoint(x, z);
-			*pp = point;
-			v->m_x = ((float) x - terrain->m_unk0x164) * terrain->m_scaleX;
-			v->m_y = (float) point->m_height * terrain->m_scaleY;
-			v->m_z = ((float) z - terrain->m_unk0x168) * terrain->m_scaleZ;
-			pp++;
-			v++;
-		}
-	}
-
-	if (points[3]->m_flags & 1) {
-		*p_a = pos;
-		*p_b = sVec3C(0.0f, 1.0f, 0.0f);
-		FUN_inline_ToWorld(terrain, p_a, p_b);
-		return 0;
-	}
-
-	if (pos.m_x - verts[0].m_x <= 0.0001f
-		|| (pos.m_z - verts[0].m_z) / (pos.m_x - verts[0].m_x)
-			<= (verts[3].m_z - verts[0].m_z) / (verts[3].m_x - verts[0].m_x)) {
-		verts[1] = verts[3];
-	}
-	else {
-		verts[2] = verts[3];
-	}
-
-	Vector a = verts[1];
-	a -= verts[0];
-	Vector b = verts[2];
-	b -= verts[1];
-	Vector n;
-	n.FUN_inline_Cross(a, b);
-
-	double ny = n.m_y;
-	if (FUN_inline_TerrainAbs((float) ny) < 0.00001f) {
-		return 0;
-	}
-
-	*p_a = pos;
-	// match-only: the original adds a zero it stored as a dword ONCE (`mov [esp+0x1c],0`) and loads
-	// for both x and z (`fld [esp+0x1c]; fadd [edi]`); every natural 0.0f form is folded away
-	// (L4 ~30 forms, b116 6 more). Natural form not found (UNVERIFIED).
-	float zero;
-	*(int*) &zero = 0;
-	*p_a += sVec3C(
-		zero,
-		((n.m_y * verts[0].m_y + n.m_z * verts[0].m_z) + n.m_x * verts[0].m_x
-		 - ((pos.m_y * n.m_y + n.m_z * pos.m_z) + n.m_x * pos.m_x))
-			/ (float) ny,
-		zero
-	);
-	n.FUN_004a4c80();
-	*p_b = n;
-	FUN_inline_ToWorld(terrain, p_a, p_b);
-	return 1;
 }

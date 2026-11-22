@@ -936,16 +936,6 @@ void cWorldRainManager::ShutDownObject()
 	cObject::ShutDownObject();
 }
 
-// 0x46ead0 is shared with the snow's identical slot 12 and is not in this unit.
-// FUNCTION: LEGORACERS2 0x46ead0 FOLDED
-void cWorldRainManager::Render()
-{
-	int i;
-	for (i = 0; i < m_count; i++) {
-		m_rain[i]->VTable0x08();
-	}
-}
-
 // 0x46d770 / 0x46d780: compiler-generated static initialiser of the factory below.
 // GLOBAL: LEGORACERS2 0x5719f0
 cRegisterWorldRain g_worldRainFactory = cRegisterWorldRain("cWorldRain");
@@ -957,4 +947,14 @@ cObjectFactory* g_unk0x546fc4 = &g_worldRainFactory;
 cObject* cRegisterWorldRain::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWorldRainManager(p_desc);
+}
+
+// 0x46ead0 is shared with the snow's identical slot 12 and is not in this unit.
+// FUNCTION: LEGORACERS2 0x46ead0 FOLDED
+void cWorldRainManager::Render()
+{
+	int i;
+	for (i = 0; i < m_count; i++) {
+		m_rain[i]->VTable0x08();
+	}
 }
