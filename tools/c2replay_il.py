@@ -508,8 +508,10 @@ def decorated(meta, addr):
 
 
 # ---------------------------------------------------------------- names for the listing
-# Opcode names are given only where the reader's dispatch (FUN_10714b7f) or the operand shape plus the listings
-# make the meaning plain; the rest print as op_XX.
+# Opcode names. MEASURED (operand shape + listings of probes): sym, const, label, jump, pragma, block{ }block, end,
+# assign, load. Everything else is ASSUMED from position in expressions (0x27 prints as `arg` but also follows
+# a pointer + constant pair, so it is probably an add); unnamed opcodes print as op_XX. The operand SHAPE of
+# every opcode is exact (table read from c2.dll, checked against c2's own reads).
 OPN = {0x02: 'add', 0x03: 'sub', 0x04: 'mul', 0x05: 'div', 0x06: 'mod', 0x08: 'neg', 0x09: 'and', 0x0a: 'xor',
        0x0b: 'or', 0x0c: 'shl', 0x0d: 'shr', 0x0e: 'not', 0x0f: 'add=', 0x10: 'sub=', 0x11: 'mul=', 0x12: 'div=',
        0x13: 'mod=', 0x15: 'and=', 0x16: 'xor=', 0x17: 'or=', 0x18: 'shr=', 0x19: 'shl=',
@@ -674,7 +676,7 @@ def cmd_dump(a):
         for r in u.gl:
             recs[r.kind] = recs.get(r.kind, 0) + 1
         named = [o for o in ops if o in OPN]
-        print('%s: %d function bodies (%d undecodable), %d IL tokens, %d distinct opcodes (%d named = %.0f%% of '
+        print('%s: %d function bodies (%d undecodable), %d IL tokens, %d distinct opcodes (%d with a name, most names assumed = %.0f%% of '
               'kinds, %.0f%% of tokens); record kinds %s' % (
                   u.meta['unit'], len(u.funcs), bad, nt, len(ops), len(named), 100.0 * len(named) / max(len(ops), 1),
                   100.0 * sum(ops[o] for o in named) / max(nt, 1), ' '.join('%d:%d' % kv for kv in sorted(recs.items()))))

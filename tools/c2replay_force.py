@@ -35,6 +35,7 @@ PICK = 0x10733101           # edi = register chosen, ebx = range
 ASSIGN = 0x1073cc74         # ecx = register number, edx = temp symbol
 DEF = 0x107385b4            # call FUN_1073c97c
 CURSOR = 0x1079d710
+SCORES = 0x1079d868         # at PICK: the score of each register (index = register number) for the range in ebx
 TABLE = 0x107adff4
 SITES = {'pick': (PICK, 'edi'), 'assign': (ASSIGN, 'ecx'), 'cursor': (DEF, 'abs+%x' % CURSOR)}
 REG = {'eax': 1, 'ecx': 2, 'edx': 3, 'ebx': 4, 'ebp': 6, 'esi': 7, 'edi': 8}
@@ -80,7 +81,7 @@ def sites(C, d, refresh=False):
     log = os.path.join(d, 'force-log.txt')
     with open(bp, 'w') as f:
         f.write('%x [ecx+0x18]+0:24\n' % FN_START)
-        f.write('%x\n%x\n%x abs+0x%x:1\n' % (PICK, ASSIGN, DEF, CURSOR))
+        f.write('%x abs+0x%x:9\n%x\n%x abs+0x%x:1\n' % (PICK, SCORES, ASSIGN, DEF, CURSOR))
     rc, obj, out, w = C.run(d, wrap=[debugger(C), bp], env_extra={'DBG_OUT': log}, tag='sites', timeout=3600)
     if rc or not obj:
         sys.exit('c2replay force: logging run failed rc %s: %s' % (rc, out[-400:]))
@@ -94,7 +95,7 @@ def sites(C, d, refresh=False):
             cur = res.setdefault(name, {'pick': [], 'assign': [], 'cursor': []})
         elif cur is not None:
             if addr == PICK:
-                cur['pick'].append((hit, regs['edi']))
+                cur['pick'].append((hit, regs['edi'], regs['ebx'], ds[0]))
             elif addr == ASSIGN:
                 cur['assign'].append((hit, regs['ecx']))
             elif addr == DEF:
@@ -170,7 +171,8 @@ def search(C, d, fn, site, sc, maxk=None, out=None, stop=True):
     base = sc.score(addr, u.meta['unit'], os.path.join(u.dir, 'ref.obj')) if addr is not None else None
     res = []
     hits = mine[site][:maxk] if maxk else mine[site]
-    for k, (ghit, old) in enumerate(hits, 1):
+    for k, h in enumerate(hits, 1):
+        ghit, old = h[0], h[1]
         alts = range(7) if site == 'cursor' else (1, 2, 3, 4, 6, 7, 8)
         for v in alts:
             if v == old:
@@ -206,7 +208,10 @@ def cmd_force(a):
     if a.list:
         print('%s: %d picks, %d temporary assignments, %d definition picks' % (
             name, len(mine['pick']), len(mine['assign']), len(mine['cursor'])))
-        print('pick   ' + ' '.join('%d:%s' % (i, RNAME.get(v, v)) for i, (_, v) in enumerate(mine['pick'], 1)))
+        for i, h in enumerate(mine['pick'], 1):
+            print('pick %2d: range %x gets %-3s scores %s' % (i, h[2] if len(h) > 2 else 0, RNAME.get(h[1], h[1]),
+                  ' '.join('%s=%d' % (RNAME[r], h[3][r] - (1 << 32) if h[3][r] >> 31 else h[3][r])
+                           for r in (1, 2, 3, 7, 8, 4, 6)) if len(h) > 3 else ''))
         print('assign ' + ' '.join('%d:%s' % (i, RNAME.get(v, v)) for i, (_, v) in enumerate(mine['assign'], 1)))
         print('cursor ' + ' '.join('%d:%d' % (i, v) for i, (_, v) in enumerate(mine['cursor'], 1)))
         return 0

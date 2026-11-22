@@ -210,6 +210,8 @@ def mutate(d, fn, kind, n=0, at=0, which='own'):
             ref = set(p[2] for t in toks for p in t.keys()) - set(r.f['key'] for r in syms if r.kind in (1, 2, 3))
             ref.discard(f.f['key'])
             sel = sorted(k for k in ref if k in u.names and (which == 'all' or k >= lo))
+            if which == 'all':
+                sel = [k for k in sel if k >= 0x8000]      # a 2-byte key cannot be moved (see Full.remap)
             if which.startswith('k'):
                 sel = [int(x) for x in which[1:].split(',')]
         m = {k: F.new_key(k, n) for k in sel}
