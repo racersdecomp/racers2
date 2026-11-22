@@ -22,7 +22,7 @@
 
 class cCutsceneTarget;
 
-// Four ints cleared from the last to the first (0xa2c - 0xa38 of cCutscene).
+// Four ints cleared from the last to the first (0xa2c - 0xa38 of cEventList).
 struct sCutsceneZero4 {
 	sCutsceneZero4() { FUN_inline_Clear(); }
 
@@ -174,10 +174,10 @@ public:
 
 // SIZE 0xae0
 // VTABLE: LEGORACERS2 0x5332e8
-class cCutscene : public cObject {
+class cEventList : public cObject {
 public:
-	cCutscene(sFileName* p_name); // 0x47efa0
-	~cCutscene();                 // 0x47f0a0
+	cEventList(sFileName* p_name); // 0x47efa0
+	~cEventList();                 // 0x47f0a0
 
 	void InitialiseObject();          // 0x47f0b0 slot 4: initialise
 	int VTable0x18(float p_time); // 0x47f420 slot 6: update by state
@@ -200,7 +200,6 @@ public:
 	void EnterSparkyMenuState();
 	void StartSplineLinker(int p_i, int p_a, int p_b, int p_c, float p_f);
 	cObject* GetActorSkeleton(int p_i);
-	// GetNextEventTime: the list is the same object as cEventList (eventlist.h); event.cpp calls it there.
 	int IsRunning();
 	unsigned int FUN_004801e0();
 	int FUN_00480200();
@@ -208,15 +207,48 @@ public:
 	void StretchEvents(float p_from, float p_to, float p_new);
 	int FindEventWithTime(float p_time);
 
+	// The script parser (eventkeywords.cpp: unit 0x47ca60; eventlist.cpp: unit 0x47cc30).
+	int ValueForKey(int p_table); // keyword lookup in a table (unit 0x47ca60)
+
+	void FUN_00479030(); // the empty cGameManager function (eventlist.h)
+
+	void FUN_0047ccd0(cEvent* p_event); // add an event
+	void Build();                       // Build
+	int FUN_0047cee0();                 // read a token, true unless it is "$end"
+	cObject* FUN_0047cf50(int p_flag);  // read a token, find the object of that name
+	float FUN_0047cfa0();               // read a float
+	int FUN_0047cfd0();                 // read an int
+	int FUN_0047d000(int p_table);      // read a token, look it up
+	void FUN_0047d040(float* p_out);    // read three floats
+	int FUN_0047d070();                 // actor index by the actor keyword table
+	float GetNextEventTime(float p_time, int p_a);
+	void KeywordActor();
+	void FUN_0047d420();
+	void KeywordGlobal();
+	void KeywordSetSound();
+	void KeywordJibber();
+	void KeywordRenderSleep();
+	void FUN_0047dce0();
+	void FUN_0047dcf0();
+	void FUN_0047dd40();
+	void FUN_0047dd70();
+	void FUN_0047ddd0();
+	void FUN_0047de20();
+	void FUN_0047de80();
+	void FUN_0047dee0();
+	void FUN_0047e020();
+	void FUN_0047e080();
+	void KeywordSparkyMenu();
+
 	int m_state;                      // 0x58
 	int m_unk0x5c;                    // 0x5c
 	cCutsceneTarget* m_unk0x60;       // 0x60
 	int m_unk0x64;                    // 0x64
-	int m_unk0x68;                    // 0x68
-	cScriptActor* m_unk0x6c;          // 0x6c array of 12
-	int m_unk0x70;                    // 0x70
-	sCutsceneSlot m_slots[8];         // 0x74
-	int m_numSlots;                   // 0x5b4
+	int m_unk0x68;                    // 0x68 an object (by name), else an actor index
+	cScriptActor* m_actors;           // 0x6c array of 12
+	int m_actorCount;                 // 0x70
+	sCutsceneSlot m_sounds[8];        // 0x74
+	int m_soundCount;                 // 0x5b4
 	cEvent* m_events[0x100];  // 0x5b8
 	int m_numEvents;                  // 0x9b8
 	int m_nextEvent;                  // 0x9bc
@@ -226,7 +258,7 @@ public:
 	int m_unk0x9cc;                   // 0x9cc
 	int m_unk0x9d0;                   // 0x9d0
 	sCutscenePlaced* m_unk0x9d4;      // 0x9d4
-	char m_unk0x9d8[0xc];             // 0x9d8
+	Vector m_unk0x9d8;                // 0x9d8
 	sCutscenePlaced* m_unk0x9e4;      // 0x9e4
 	int m_unk0x9e8;                   // 0x9e8
 	int m_unk0x9ec;                   // 0x9ec
@@ -246,12 +278,12 @@ public:
 	int m_unk0xadc;                   // 0xadc
 };
 
-extern cCutscene* g_cutTable[]; // 0x572e1c
+extern cEventList* g_cutTable[]; // 0x572e1c
 extern int g_unk0x572f80;          // count
 
-cCutscene* FUN_0047f820(const char* p_name);
+cEventList* FUN_0047f820(const char* p_name);
 void FUN_0047f910(const char* p_name);
 void OnFootHack(cCutsceneTarget* p_target);
-cCutscene* FUN_0047f990(const char* p_name);
+cEventList* FUN_0047f990(const char* p_name);
 
 #endif // CUTSCENE_H

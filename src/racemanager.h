@@ -18,7 +18,7 @@
 class cStartOfRace;
 class cCheckPointSupervisor;
 class cAIManager;
-class cCutscene;
+class cEventList;
 struct sObjectDescHeader;
 
 // The record at cRaceManager + 0x70: the local player's car (the first with kind 1).
@@ -73,7 +73,7 @@ struct cRaceManager : public cObject {
 	void NextRace(int p_a, int p_b, int p_c); // start a given cup / track
 	void QuitRace(int p_a);    // leave the race
 	void QuitRaceToBonus(int p_a);    // go to track p_a + 1 of the cup
-	cCutscene* GetEndOfRaceScript(int p_won); // the cutscene to play after the race
+	cEventList* GetEndOfRaceScript(int p_won); // the cutscene to play after the race
 	int PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts();
 	void StopRacersAndWeapons();
 	void SetCinematicsEnabled(int p_a);
@@ -87,7 +87,7 @@ struct cRaceManager : public cObject {
 	cAIManager* m_unk0x68;                   // 0x68 the "AI Supervisor"
 	cStartOfRace* m_unk0x6c;          // 0x6c "Start of Race Manager"
 	sUnk0x554474Sub0x70* m_unk0x70;          // 0x70
-	cCutscene* m_unk0x74;                    // 0x74
+	cEventList* m_unk0x74;                    // 0x74
 	int m_unk0x78;                           // 0x78
 };
 
