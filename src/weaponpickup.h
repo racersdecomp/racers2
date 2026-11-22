@@ -32,11 +32,6 @@ struct sHitInfo {
 	sHitParty* m_b; // 0x2c
 };
 
-class sWeaponPickupHook {
-public:
-	int FUN_00489860(sHitInfo* p_hit);
-};
-
 // SIZE 0xd0
 // VTABLE: LEGORACERS2 0x533a38 cObject
 // VTABLE: LEGORACERS2 0x5339e8 cUnk0x54
@@ -50,7 +45,7 @@ public:
 	void ShutDownObject();        // slot 7 (0x4895b0): shut down
 	void Render();        // slot 12 (0x489980; cObject slot 0x30)
 	virtual int VTable0x50();   // slot 20 (0x489250): size
-	virtual int VTable0x34(sContact* p_contact); // cUnk0x54 slot 0x34: forwarder to sWeaponPickupHook::FUN_00489860
+	virtual int VTable0x34(sContact* p_contact); // cUnk0x54 slot 0x34 (0x489860; PS2 PreventCollisionImpulse)
 
 	void SetStatus(int p_state);
 	void UpdateFloatingBrick(float p_dt);
