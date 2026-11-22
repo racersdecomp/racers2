@@ -263,6 +263,64 @@ int cReverbAreaManager::FUN_0043d870(int p_index, Vector p_pos)
 	return 0;
 }
 
+// FUNCTION: LEGORACERS2 0x43d8d0
+int cReverbAreaManager::VTable0x18(float p_time)
+{
+	if (g_unk0x554450 < 3) {
+		return 0;
+	}
+
+	if (m_unk0xb8 > 0) {
+		m_unk0xb8--;
+		if (m_unk0xb8 != 0) {
+			return 1;
+		}
+
+		m_unk0xb4 = 1;
+	}
+
+	int count = cObjectList::GetpObjList()->GetNumWorldCameras();
+	for (int i = 0; i < count; i++) {
+		cObject* listener = cObjectList::GetpObjList()->GetWorldCamera(i);
+		const Vector* src = ((sPosSource*) ((char*) listener + 0x58))->VTable0x14();
+		Vector pos = *src;
+		if (m_unk0xb4 == 0 && FUN_0043d870(i, *src) == 0) {
+			Vector d = pos;
+			d -= m_lastPos[i];
+			int index = -1;
+			float t = 0.0f;
+			if (m_current[i] != 0) {
+				if (m_current[i]->FUN_0043d6c0(&m_lastPos[i], &d, &pos, &t)) {
+				found:
+					if (t > 0.0f) {
+						if (index >= 0) {
+							EnterArea(i, m_areas[index]);
+						}
+					}
+					else {
+						LeaveArea(i, 0);
+					}
+				}
+			}
+			else {
+				for (index = 0; index < m_numAreas; index++) {
+					if (m_areas[index]->FUN_0043d6c0(&m_lastPos[i], &d, &pos, &t)) {
+						goto found;
+					}
+				}
+			}
+		}
+		else {
+			FUN_0043dbf0(i, &pos);
+		}
+
+		m_lastPos[i] = pos;
+	}
+
+	m_unk0xb4 = 0;
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x43dad0
 void cReverbAreaManager::EnterArea(int p_index, cReverbArea* p_area)
 {
@@ -397,62 +455,4 @@ void cReverbInit::ShutDownObject()
 	}
 
 	FUN_004af2f0(1)->VTable0x28(0, 0);
-}
-
-// FUNCTION: LEGORACERS2 0x43d8d0
-int cReverbAreaManager::VTable0x18(float p_time)
-{
-	if (g_unk0x554450 < 3) {
-		return 0;
-	}
-
-	if (m_unk0xb8 > 0) {
-		m_unk0xb8--;
-		if (m_unk0xb8 != 0) {
-			return 1;
-		}
-
-		m_unk0xb4 = 1;
-	}
-
-	int count = cObjectList::GetpObjList()->GetNumWorldCameras();
-	for (int i = 0; i < count; i++) {
-		cObject* listener = cObjectList::GetpObjList()->GetWorldCamera(i);
-		const Vector* src = ((sPosSource*) ((char*) listener + 0x58))->VTable0x14();
-		Vector pos = *src;
-		if (m_unk0xb4 == 0 && FUN_0043d870(i, *src) == 0) {
-			Vector d = pos;
-			d -= m_lastPos[i];
-			int index = -1;
-			float t = 0.0f;
-			if (m_current[i] != 0) {
-				if (m_current[i]->FUN_0043d6c0(&m_lastPos[i], &d, &pos, &t)) {
-				found:
-					if (t > 0.0f) {
-						if (index >= 0) {
-							EnterArea(i, m_areas[index]);
-						}
-					}
-					else {
-						LeaveArea(i, 0);
-					}
-				}
-			}
-			else {
-				for (index = 0; index < m_numAreas; index++) {
-					if (m_areas[index]->FUN_0043d6c0(&m_lastPos[i], &d, &pos, &t)) {
-						goto found;
-					}
-				}
-			}
-		}
-		else {
-			FUN_0043dbf0(i, &pos);
-		}
-
-		m_lastPos[i] = pos;
-	}
-
-	m_unk0xb4 = 0;
-	return 1;
 }

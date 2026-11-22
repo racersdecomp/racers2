@@ -40,7 +40,7 @@ cLeagueTracks::cLeagueTracks()
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x416b80
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
 void cLeagueTracks::VTable0x04(cFont* p_font)
 {
 	m_font = p_font;

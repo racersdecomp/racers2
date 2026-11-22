@@ -166,6 +166,21 @@ void cShootingStars::InitialiseObject()
 	((cV4Renderer*) gpRenderer)->VTable0x48(m_mesh);
 }
 
+// FUNCTION: LEGORACERS2 0x4794d0
+void cShootingStars::ShutDownObject()
+{
+	if (m_mesh) {
+		delete m_mesh;
+		m_mesh = 0;
+	}
+	g_renderer->UnloadMaterial(m_material);
+	if (m_stars) {
+		delete m_stars;
+		m_stars = 0;
+	}
+	cObject::ShutDownObject();
+}
+
 // The drop of the sky dome at a distance (k * d^2).
 static inline float FUN_inline_StarDrop(float p_d)
 {
@@ -290,21 +305,6 @@ int cShootingStars::VTable0x18(float p_time)
 	m_mesh->m_unk0x02 = (short) vertices;
 	m_mesh->m_unk0x00 = (short) (vertices >> 1);
 	return 0;
-}
-
-// FUNCTION: LEGORACERS2 0x4794d0
-void cShootingStars::ShutDownObject()
-{
-	if (m_mesh) {
-		delete m_mesh;
-		m_mesh = 0;
-	}
-	g_renderer->UnloadMaterial(m_material);
-	if (m_stars) {
-		delete m_stars;
-		m_stars = 0;
-	}
-	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x479a90

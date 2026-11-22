@@ -202,52 +202,6 @@ have_sign:
 	} while (i != 0);
 }
 
-// FUNCTION: LEGORACERS2 0x433fc0
-void cLoadingScreensManager::SetOverlayPositions()
-{
-	sVec2 a(g_unk0x56be80);
-	m_sprites[4]->SetPosition(&a);
-	a.m_x = g_unk0x56be60.m_x + a.m_x;
-	sVec2 b(g_unk0x5309bc * m_unk0x08, g_unk0x56be60.m_y);
-	m_sprites[5]->SetPosition(&a);
-	m_sprites[5]->SetSize(&b);
-	a.m_x = b.m_x + a.m_x;
-	m_sprites[6]->SetPosition(&a);
-	for (int i = 0; i < 5; i++) {
-		SetBrickPositionAndSize(i, m_level[i]);
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x434060
-void cLoadingScreensManager::SetBrickPositionAndSize(int p_bar, float p_level)
-{
-	sVec2 b(g_unk0x56be68);
-	sVec2 a(g_unk0x56be78);
-	b.m_y = (g_unk0x56be68.m_y - g_unk0x5309c0) * p_level;
-	a.m_x = (g_unk0x5309c4 + g_unk0x56be68.m_x) * p_bar + g_unk0x56be78.m_x;
-	int idx = p_bar * 2 + 9;
-	cOverlay* s = m_sprites[idx];
-	a.m_y = a.m_y - b.m_y;
-	s->SetPosition(&a);
-	s->SetSize(&b);
-	sVec2 c(g_unk0x56be68.m_x, g_unk0x5309c0);
-	sVec2 d(a);
-	d.m_y = d.m_y - c.m_y;
-	s = m_sprites[idx - 1];
-	s->SetPosition(&d);
-	s->SetSize(&c);
-}
-
-// The current time; the pause object's member (cLoadingScreensManager and cLegoCheatDetector forward to it inline).
-// FUNCTION: LEGORACERS2 0x434150
-float cPauseMode::GetCurrentTimeInSeconds()
-{
-	unsigned int sec;
-	unsigned int usec;
-	gpTimer()->VTable0x0c(&sec, &usec);
-	return (float) (int) (sec * 1000000 + usec) * 1e-6f;
-}
-
 // FUNCTION: LEGORACERS2 0x433c50
 void cLoadingScreensManager::InitialiseOverlays()
 {
@@ -312,4 +266,50 @@ void cLoadingScreensManager::InitialiseOverlays()
 
 		SetBrickPositionAndSize(i, m_level[i]);
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x433fc0
+void cLoadingScreensManager::SetOverlayPositions()
+{
+	sVec2 a(g_unk0x56be80);
+	m_sprites[4]->SetPosition(&a);
+	a.m_x = g_unk0x56be60.m_x + a.m_x;
+	sVec2 b(g_unk0x5309bc * m_unk0x08, g_unk0x56be60.m_y);
+	m_sprites[5]->SetPosition(&a);
+	m_sprites[5]->SetSize(&b);
+	a.m_x = b.m_x + a.m_x;
+	m_sprites[6]->SetPosition(&a);
+	for (int i = 0; i < 5; i++) {
+		SetBrickPositionAndSize(i, m_level[i]);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x434060
+void cLoadingScreensManager::SetBrickPositionAndSize(int p_bar, float p_level)
+{
+	sVec2 b(g_unk0x56be68);
+	sVec2 a(g_unk0x56be78);
+	b.m_y = (g_unk0x56be68.m_y - g_unk0x5309c0) * p_level;
+	a.m_x = (g_unk0x5309c4 + g_unk0x56be68.m_x) * p_bar + g_unk0x56be78.m_x;
+	int idx = p_bar * 2 + 9;
+	cOverlay* s = m_sprites[idx];
+	a.m_y = a.m_y - b.m_y;
+	s->SetPosition(&a);
+	s->SetSize(&b);
+	sVec2 c(g_unk0x56be68.m_x, g_unk0x5309c0);
+	sVec2 d(a);
+	d.m_y = d.m_y - c.m_y;
+	s = m_sprites[idx - 1];
+	s->SetPosition(&d);
+	s->SetSize(&c);
+}
+
+// The current time; the pause object's member (cLoadingScreensManager and cLegoCheatDetector forward to it inline).
+// FUNCTION: LEGORACERS2 0x434150
+float cPauseMode::GetCurrentTimeInSeconds()
+{
+	unsigned int sec;
+	unsigned int usec;
+	gpTimer()->VTable0x0c(&sec, &usec);
+	return (float) (int) (sec * 1000000 + usec) * 1e-6f;
 }

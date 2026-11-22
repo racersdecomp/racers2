@@ -37,11 +37,7 @@ cMenuItem::cMenuItem(int p_id)
 	m_brackets[1] = 0;
 }
 
-// FUNCTION: LEGORACERS2 0x419720
-void cMenuItem::VTable0x04(cFont* p_font)
-{
-	m_font = p_font;
-}
+// 0x419720 cMenuItem::VTable0x04 is in-class (menuitems.h).
 
 // FUNCTION: LEGORACERS2 0x419730
 cMenuItem::~cMenuItem()
@@ -1544,4 +1540,43 @@ void cStringSelect::VTable0x00()
 		}
 	}
 	FUN_0041bbc0(m_selected);
+}
+
+// The items' Initialise (VTable0x04): out of line in the PS2 Menu Items.cpp (global there). Identical
+// bodies, folded with cLeagueTracks::VTable0x04 into 0x416b80.
+
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cDial::VTable0x04(cFont* p_font)
+{
+	m_font = p_font;
+}
+
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cSlider::VTable0x04(cFont* p_font)
+{
+	m_font = p_font;
+}
+
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cOnOff::VTable0x04(cFont* p_font)
+{
+	m_font = p_font;
+}
+
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cYesNo::VTable0x04(cFont* p_font)
+{
+	m_font = p_font;
+}
+
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cNumberSelect::VTable0x04(cFont* p_font)
+{
+	m_font = p_font;
+}
+
+// FUNCTION: LEGORACERS2 0x416b80 FOLDED
+void cStringSelect::VTable0x04(cFont* p_font)
+{
+	m_font = p_font;
 }

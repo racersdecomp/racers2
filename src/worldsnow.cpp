@@ -105,6 +105,17 @@ inline float FUN_inline_GetSpriteSpin(cOverlay* p_sprite)
 	return *(float*) ((char*) p_sprite + 0x44);
 }
 
+
+// Slot 6 is 0x46d6f0 in the rain unit (the same code serves both classes).
+// FUNCTION: LEGORACERS2 0x46d6f0 FOLDED
+int cWorldSnowManager::VTable0x18(float p_time)
+{
+	int i;
+	for (i = 0; i < m_count; i++) {
+		m_snow[i]->VTable0x04();
+	}
+	return 0;
+}
 // FUNCTION: LEGORACERS2 0x46d7f0
 float sSnowSlot::FUN_0046d7f0()
 {
@@ -616,17 +627,6 @@ void cWorldSnowManager::InitialiseObject()
 			snow->Initialise();
 		}
 	}
-}
-
-// Slot 6 is 0x46d6f0 in the rain unit (the same code serves both classes).
-// FUNCTION: LEGORACERS2 0x46d6f0 FOLDED
-int cWorldSnowManager::VTable0x18(float p_time)
-{
-	int i;
-	for (i = 0; i < m_count; i++) {
-		m_snow[i]->VTable0x04();
-	}
-	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x46ead0 FOLDED
