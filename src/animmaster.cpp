@@ -131,7 +131,7 @@ void cAnimMaster::SetupAllAnimsInSkeleton()
 	dir[slash] = 0;
 
 	for (i = 0; i < m_numAnims; i++) {
-		sName24 animName(name);
+		String24 animName(name);
 		m_anims[i] = m_cache->FUN_004f64d0(dir, &animName, 0);
 		name += 0x20;
 	}
@@ -162,7 +162,7 @@ void cAnimMaster::FUN_004c5530()
 // FUNCTION: LEGORACERS2 0x4c5560
 int cAnimMaster::FindAnimationID(const char* p_name, int p_unused)
 {
-	sName24 name(p_name);
+	String24 name(p_name);
 
 	for (int i = 0; i < m_numAnims; i++) {
 		if (name.FUN_inline_Equals(&m_cache->m_entries[m_anims[i]].m_name)) {

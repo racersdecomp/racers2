@@ -56,9 +56,9 @@ float g_unk0x572b58;
 // GLOBAL: LEGORACERS2 0x572f94
 int g_unk0x572f94;
 
-// autostub: ?pCollisionManager@@3PAVcContactBuffer@@A
+// autostub: ?pCollisionManager@@3PAVscCollisionManager@@A
 // GLOBAL: LEGORACERS2 0x679e30
-cContactBuffer* pCollisionManager;
+scCollisionManager* pCollisionManager;
 
 // autostub: ?pCollisionSystem@@3PAVciCollisionSystem@@A
 // GLOBAL: LEGORACERS2 0x679e34
@@ -130,6 +130,11 @@ _AMMediaType* __stdcall CreateMediaType(const _AMMediaType*)
 	return 0;
 }
 
+// autostub: ??0cBone@@QAE@XZ
+cBone::cBone()
+{
+}
+
 // autostub: ?VTable0x04@cCinematicGameInterfaceLR2@@UAEXXZ - not annotated (tools/stub_addresses.txt)
 // Slots 1 and 2 of cCinematicGameInterfaceLR2 are the shared empty function 0x479030.
 void cCinematicGameInterfaceLR2::VTable0x04()
@@ -174,10 +179,5 @@ float cLegoWeapon::VTable0x54()
 // autostub: ??0sSaveCell@@QAE@XZ - not annotated (tools/stub_addresses.txt)
 // The shared empty constructor 0x409190 (folded; not annotated).
 sSaveCell::sSaveCell()
-{
-}
-
-// autostub: ??0sSkelBone@@QAE@XZ
-sSkelBone::sSkelBone()
 {
 }

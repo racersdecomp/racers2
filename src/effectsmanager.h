@@ -268,7 +268,7 @@ public:
 	cGeyserObject* m_geyser[8];  // 0x04
 };
 
-// Unit 0x4742b0: the fireworks (cUnk0x475a50, firework.h).
+// Unit 0x4742b0: the fireworks (cFireWorkManager, firework.h).
 
 // Unit 0x475bb0: the rage flame (cEffectFlameTrails, rageflame.h).
 class cEffectFlameTrails;
@@ -304,7 +304,7 @@ public:
 	cUnk0x47a2d0* m_unk0x74;  // 0x74 (a cUnk0x532cec)
 	cEffectDustPuffs* m_unk0x78;    // 0x78
 	cUnk0x477fd0* m_unk0x7c;  // 0x7c
-	cUnk0x475a50* m_unk0x80;  // 0x80
+	cFireWorkManager* m_unk0x80;  // 0x80
 	cEffectFlares* m_unk0x84;  // 0x84 flares
 	cUnk0x475c90* m_unk0x88;  // 0x88
 };

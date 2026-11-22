@@ -17,7 +17,7 @@ inline sPlayerInfo* sGamePlayer::GetEdgeControlData(int p_a)
 // (0x4377d0 - 0x437950, one jmp thunk and one initialiser each).
 
 // GLOBAL: LEGORACERS2 0x56c2b8
-sName24 g_unk0x56c2b8 = sName24("noname");
+String24 g_unk0x56c2b8 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x541b18
 const float g_unk0x541b18 = 0.5f;
@@ -602,7 +602,7 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 	*p_consumed = 0;
 	*p_copied = 0;
 	int inside = 0;
-	cUnk0x679b74* glyphs = g_unk0x679b74;
+	cSpecialCharManager* glyphs = g_unk0x679b74;
 	int full = 0;
 
 	for (;;) {
@@ -810,7 +810,7 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int* p_last)
 	}
 	*p_last = pick;
 
-	sName24 name;
+	String24 name;
 	sprintf((char*) &name, "%s%d", g_textBoxVoices[set].m_key, *p_last + 1);
 	cObject* owner = (cObject*) g_unk0x554490;
 	return sound->VTable0x44(owner, &name);
@@ -834,12 +834,12 @@ cTextBoxManager::~cTextBoxManager()
 void cTextBoxManager::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		sObjectDescHeader tmp(2, sName24("NoName"), sName24(g_unk0x553888));
+		sObjectDescHeader tmp(2, String24("NoName"), String24(g_unk0x553888));
 		sObjectDescHeader desc = tmp;
 		{
 			char buffer[0x18];
 			sprintf(buffer, "Text Box %d", 0);
-			desc.m_name = sName24(buffer);
+			desc.m_name = String24(buffer);
 		}
 		m_boxes[0] = new cTextBox((sObjectDesc*) &desc);
 		m_boxes[0]->FUN_004a2f10();

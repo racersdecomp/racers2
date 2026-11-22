@@ -52,10 +52,10 @@ int g_unk0x6843e8 = GetApp()->VTable0x5c();
 int g_unk0x6844a8 = GetApp()->VTable0x60();
 
 // GLOBAL: LEGORACERS2 0x684490
-cVizVertexBatch g_unk0x684490;
+vzVertexPack g_unk0x684490;
 
 // GLOBAL: LEGORACERS2 0x6844b0
-cVizIndexBatch g_unk0x6844b0;
+vzTrianglePack g_unk0x6844b0;
 
 // GLOBAL: LEGORACERS2 0x684440
 sIdentityTransform g_unk0x684440;

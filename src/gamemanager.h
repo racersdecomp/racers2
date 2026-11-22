@@ -451,13 +451,13 @@ struct sGameSettings {
 
 extern sGameSettings* gpGameData;
 
-// A view of the glyph / name table g_unk0x679b74 (cUnk0x679b74, specialglyphs.h) as far as the player
+// A view of the glyph / name table g_unk0x679b74 (cSpecialCharManager, specialglyphs.h) as far as the player
 // names use it.
 class cUnk0x679b74Names {
 public:
 	void SetPlayerName(const sPlayerName* p_name, int p_index)
 	{
-		((cUnk0x679b74*) this)->SetPlayerName((const wchar_t*) p_name, p_index);
+		((cSpecialCharManager*) this)->SetPlayerName((const wchar_t*) p_name, p_index);
 	}
 };
 

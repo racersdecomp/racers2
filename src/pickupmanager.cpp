@@ -93,7 +93,7 @@ struct sPickupUv {
 const float c_unk0x548f58 = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x576f38
-sName24 g_noname2 = sName24("noname");
+String24 g_noname2 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x576f28
 float g_unk0x576f28 = 1.0f / c_unk0x548f58;
@@ -166,9 +166,9 @@ int cWeaponsManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x48ffb0
-void cWeaponsManager::VTable0x3c(const sName24* p_name, void* p_data)
+void cWeaponsManager::VTable0x3c(const String24* p_name, void* p_data)
 {
-	sName24* name = (sName24*) p_name;
+	String24* name = (String24*) p_name;
 	int* data = (int*) p_data;
 	if (name->FUN_inline_Equals(&LRMSG_PlayerWantsWeapon)) {
 		if (GiveRacerAWeapon((cObject*) data[0]) == 1 && data[1]) {

@@ -6,7 +6,7 @@ extern char g_unk0x553888[];
 // cObject::~cObject).
 
 // GLOBAL: LEGORACERS2 0x679f88
-cPauseMode gPauseMode = cPauseMode(sObjectDescHeader(10, sName24("Global Pause Mode"), sName24(g_unk0x553888)));
+cPauseMode gPauseMode = cPauseMode(sObjectDescHeader(10, String24("Global Pause Mode"), String24(g_unk0x553888)));
 
 // FUNCTION: LEGORACERS2 0x4bb6f0
 cPauseMode::cPauseMode(const sObjectDescHeader& p_desc)
@@ -16,13 +16,13 @@ cPauseMode::cPauseMode(const sObjectDescHeader& p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4bb740
-void cPauseMode::FUN_004bb740(cPauseListener* p_listener)
+void cPauseMode::FUN_004bb740(cPauseModeController* p_listener)
 {
 	m_listener = p_listener;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb750
-void cPauseMode::FUN_004bb750(cPauseListener* p_listener)
+void cPauseMode::FUN_004bb750(cPauseModeController* p_listener)
 {
 	m_listener = 0;
 }
@@ -136,25 +136,25 @@ void cPauseMode::FUN_004bb970()
 }
 
 // FUNCTION: LEGORACERS2 0x4bb980
-void cPauseListener::FUN_004bb980()
+void cPauseModeController::FUN_004bb980()
 {
 	gPauseMode.FUN_004bb740(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4bb990
-void cPauseListener::FUN_004bb990()
+void cPauseModeController::FUN_004bb990()
 {
 	gPauseMode.FUN_004bb750(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4bb9a0
-void cPauseListener::FUN_004bb9a0(int p_a)
+void cPauseModeController::FUN_004bb9a0(int p_a)
 {
 	m_unk0x04 = p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb9b0
-void cPauseListener::FUN_004bb9b0(float p_dt)
+void cPauseModeController::FUN_004bb9b0(float p_dt)
 {
 	g_overlayManager.VTable0x18(p_dt);
 }

@@ -37,7 +37,7 @@
 // The sound description as this unit's inline constructor builds it: the same layout as sSoundDesc
 // (soundmanager.h), but field 0xd8 starts as 0.
 struct sGfSoundDesc {
-	sGfSoundDesc(const sName24& p_ownerName, const sName24& p_name, const sFileName& p_file)
+	sGfSoundDesc(const String24& p_ownerName, const String24& p_name, const sFileName& p_file)
 		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
 		  m_unk0xd4(0), m_unk0xd8(0), m_unk0xdc(1), m_priority(5), m_unk0xe4(30.0f), m_unk0xe8(150.0f), m_unk0xec(0),
 		  m_unk0xf0(0), m_unk0xf4(0), m_unk0xf8(0)
@@ -49,13 +49,13 @@ struct sGfSoundDesc {
 		m_unk0xfc[4] = 0;
 		m_unk0xfc[5] = 0;
 		m_unk0x114 = 0;
-		m_unk0xb0 = sName24("Empty");
+		m_unk0xb0 = String24("Empty");
 	}
 
-	sName24 m_ownerName;     // 0x00
-	sName24 m_name;          // 0x18
+	String24 m_ownerName;     // 0x00
+	String24 m_name;          // 0x18
 	sFileName m_file;        // 0x30
-	sName24 m_unk0xb0;       // 0xb0
+	String24 m_unk0xb0;       // 0xb0
 	float m_volume;          // 0xc8
 	float m_pan;             // 0xcc
 	float m_pitch;           // 0xd0
@@ -237,7 +237,7 @@ public:
 
 int FUN_004b4a60(const char* p_switch);
 
-// The application object through the two slots 0x428270 uses with one argument (cApp's own
+// The application object through the two slots 0x428270 uses with one argument (cApplication's own
 // declarations of 0x80 / 0x84 take other arguments).
 class cGfAppView {
 public:

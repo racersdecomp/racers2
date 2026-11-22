@@ -98,8 +98,8 @@ struct sViewport {
 // SIZE 0x68
 struct sCameraDesc {
 	unsigned int m_flags;   // 0x00
-	sName24 m_name;         // 0x04
-	sName24 m_parentName;   // 0x1c
+	String24 m_name;         // 0x04
+	String24 m_parentName;   // 0x1c
 	sViewport m_viewport;   // 0x34
 	sQuat m_rot;            // 0x44
 	sVec3 m_pos;            // 0x54
@@ -300,9 +300,9 @@ public:
 
 // SIZE 0x1c
 // VTABLE: LEGORACERS2 0x535ff0
-class cCameraFactory : public cObjectFactory {
+class cRegisterCamera : public cObjectFactory {
 public:
-	cCameraFactory() : cObjectFactory("cCamera") {}
+	cRegisterCamera() : cObjectFactory("cCamera") {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 	int VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p_dV);

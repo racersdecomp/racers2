@@ -178,7 +178,7 @@ inline cProfiler* FUN_inline_GetProfiler()
 }
 
 // FUNCTION: LEGORACERS2 0x4e71c0
-int TimeBar_Start(const sName24& p_name)
+int TimeBar_Start(const String24& p_name)
 {
 	cProfiler* profiler = FUN_inline_GetProfiler();
 

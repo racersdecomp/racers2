@@ -25,7 +25,7 @@ public:
 	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }      // 0x416b80 slot 1 (inline)
 	virtual void VTable0x08();                                 // 0x42c4b0 slot 2
 	virtual void VTable0x0c();                                 // 0x42c7a0 slot 3
-	virtual int VTable0x10(int* p_out, sInputDeviceRecord* p_a);               // 0x42c6d0 slot 4
+	virtual int VTable0x10(int* p_out, sEdgeControlData* p_a);               // 0x42c6d0 slot 4
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);           // 0x42c880 slot 5
 
 	void Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap);

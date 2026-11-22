@@ -12,20 +12,20 @@
 extern char g_unk0x553888[]; // 4 bytes, empty name
 
 // A copy of the object description held by the object. Plain data apart from the constructor:
-// the constructor takes plain strings and passes sName24 temporaries (evaluated right to left) to
+// the constructor takes plain strings and passes String24 temporaries (evaluated right to left) to
 // an inline Set - its `this` is computed before the temporaries and held across their constructors
-// (0x46f740: `lea ebp,[ebx+0x58]` before the first sName24 call; b103).
+// (0x46f740: `lea ebp,[ebx+0x58]` before the first String24 call; b103).
 // SIZE 0x60
 struct sObjectDescMember {
-	void Set(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+	void Set(unsigned int p_flags, const String24& p_name, const String24& p_parentName)
 	{
 		m_flags = p_flags;
-		*(sName24*) m_name = p_name;
-		*(sName24*) m_parentName = p_parentName;
+		*(String24*) m_name = p_name;
+		*(String24*) m_parentName = p_parentName;
 	}
 	sObjectDescMember(unsigned int p_flags, const char* p_name, const char* p_parentName)
 	{
-		Set(p_flags, sName24(p_name), sName24(p_parentName));
+		Set(p_flags, String24(p_name), String24(p_parentName));
 	}
 
 	unsigned int m_flags;       // 0x00
@@ -92,9 +92,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x532c20
-class cBoulderSpitterFactory : public cObjectFactory {
+class cRegisterBoulderSpitter : public cObjectFactory {
 public:
-	cBoulderSpitterFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterBoulderSpitter(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

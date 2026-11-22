@@ -47,8 +47,8 @@ struct sTgaMipInfo {
 struct sTgaRgba;
 
 // SIZE 0x14
-struct sTgaImage {
-	sTgaImage()
+struct cTGABitmap {
+	cTGABitmap()
 	{
 		m_palette = 0;
 		m_data = 0;
@@ -61,7 +61,7 @@ struct sTgaImage {
 		m_flags.m_bit10 = 1;
 		m_unk0x10 = -1;
 	}
-	~sTgaImage(); // 0x4f5a00: FUN_004f59c0 (compiled to a jmp)
+	~cTGABitmap(); // 0x4f5a00: FUN_004f59c0 (compiled to a jmp)
 
 	void FUN_004f59c0(); // free the pixels and the palette
 
@@ -117,7 +117,7 @@ struct sTgaImage {
 };
 
 // The same layout with an out-of-line constructor (0x4c3d70, font.cpp) and no destructor of its own: the
-// image the font loader and the mip builder (cDisplay::VTable0x0d8) work on, destroyed as an sTgaImage.
+// image the font loader and the mip builder (cDisplay::VTable0x0d8) work on, destroyed as an cTGABitmap.
 // SIZE 0x14
 struct sFontTga {
 	sFontTga(); // 0x4c3d70

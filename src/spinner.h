@@ -7,8 +7,8 @@
 // Description of a cSpinner (the type-specific part follows the common header of sObjectDesc).
 struct sSpinnerDesc {
 	unsigned int m_flags;   // 0x00
-	sName24 m_name;         // 0x04
-	sName24 m_parentName;   // 0x1c
+	String24 m_name;         // 0x04
+	String24 m_parentName;   // 0x1c
 	sVec3 m_axis;           // 0x34 spin axis
 	float m_speed;          // 0x40 spin speed (revolutions per second at 60 frames per second?)
 	sVec3 m_direction;      // 0x44 direction of the back-and-forth movement
@@ -74,9 +74,9 @@ public:
 
 // Factory registered as "cSpinner" (g_unk0x67bb40).
 // VTABLE: LEGORACERS2 0x536b84
-class cSpinnerFactory : public cObjectFactory {
+class cRegisterSpinner : public cObjectFactory {
 public:
-	cSpinnerFactory() : cObjectFactory("cSpinner") {}
+	cRegisterSpinner() : cObjectFactory("cSpinner") {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // vtable+0x04
 };

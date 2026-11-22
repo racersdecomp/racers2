@@ -1,16 +1,16 @@
 #ifndef NAME_H
 #define NAME_H
 
-// Fixed-size name strings. sName24's out-of-line members are in name.cpp; sFileName's are in
+// Fixed-size name strings. String24's out-of-line members are in name.cpp; sFileName's are in
 // filewrap.cpp (they sit in the same compilation unit as the cFile wrappers and cFileCat).
 
 // 0x18-byte name.
 // SIZE 0x18
-struct sName24 {
-	sName24();                   // 0x4a2170: clear
-	sName24(const char* p_name); // 0x4a2130: clear and copy
+struct String24 {
+	String24();                   // 0x4a2170: clear
+	String24(const char* p_name); // 0x4a2130: clear and copy
 
-	int FUN_inline_Equals(const sName24* p_other) const
+	int FUN_inline_Equals(const String24* p_other) const
 	{
 		for (int i = 0; i < 0x18; i++) {
 			if (p_other->m_name[i] != m_name[i]) {
@@ -37,7 +37,7 @@ struct sFileName {
 	void MakeNameTemporary();                                        // append "~"
 	char* FUN_004a23c0();                                       // extension (after the first '.'), or NULL
 	void FUN_004a23e0(const char* p_name);                      // clear and copy (assign)
-	void FUN_004a2420(sName24* p_out);                          // base name: no directory, no extension, max 17 chars
+	void FUN_004a2420(String24* p_out);                          // base name: no directory, no extension, max 17 chars
 	void FUN_004a2460();                                        // upper-case in place
 	void GetFileName(sFileName* p_out, const char* p_name);    // p_out = this + "\\" + p_name
 

@@ -12,7 +12,7 @@
 // sound descriptions in the slot 4 function; 0x493420 / 0x493430 / 0x493440 are compiler thunks.
 
 // GLOBAL: LEGORACERS2 0x577df8
-sName24 g_stomperNoName = sName24("noname");
+String24 g_stomperNoName = String24("noname");
 
 // The half (.data) and quarter (.rdata) the two inverses are divided at start-up from (0x491a10 / 0x491a40:
 // `fld 1.0; fdiv [x]; fstp`), so the inverses live in .bss (the gamestatics.h pattern, D15).
@@ -30,7 +30,7 @@ float g_stomperQuarterInv = 1.0f / g_stomperQuarter;
 
 // Defined further down, where the original has its initialiser 0x4933d0: its name string follows the
 // strings of the functions before it (D14).
-extern cLegoStomperMechFactory g_legoStomperMechFactory;
+extern cRegisterLegoStomperMech g_legoStomperMechFactory;
 
 // GLOBAL: LEGORACERS2 0x5490ec
 cObjectFactory* g_unk0x5490ec = &g_legoStomperMechFactory;
@@ -105,12 +105,12 @@ void cLegoStomperMech::FUN_004a2f10()
 			sm->VTable0x34((sSoundDesc*) &thud2, this, 0);
 			sm->VTable0x34((sSoundDesc*) &piston2, this, 0);
 			sm->VTable0x34((sSoundDesc*) &swivel2, this, 0);
-			cSoundVoice* v0 = sm->VTable0x44(this, &sName24("Thud"));
-			cSoundVoice* v1 = sm->VTable0x44(this, &sName24("Piston"));
-			cSoundVoice* v2 = sm->VTable0x44(this, &sName24("Swivel"));
-			cSoundVoice* v3 = sm->VTable0x44(this, &sName24("Thud2"));
-			cSoundVoice* v4 = sm->VTable0x44(this, &sName24("Piston2"));
-			cSoundVoice* v5 = sm->VTable0x44(this, &sName24("Swivel2"));
+			cSoundVoice* v0 = sm->VTable0x44(this, &String24("Thud"));
+			cSoundVoice* v1 = sm->VTable0x44(this, &String24("Piston"));
+			cSoundVoice* v2 = sm->VTable0x44(this, &String24("Swivel"));
+			cSoundVoice* v3 = sm->VTable0x44(this, &String24("Thud2"));
+			cSoundVoice* v4 = sm->VTable0x44(this, &String24("Piston2"));
+			cSoundVoice* v5 = sm->VTable0x44(this, &String24("Swivel2"));
 			m_steps[0].m_time = 0.0f;
 			m_steps[0].m_sound = v0;
 			m_steps[0].m_dust = 8.0f;
@@ -141,10 +141,10 @@ void cLegoStomperMech::FUN_004a2f10()
 			sm->VTable0x34((sSoundDesc*) &bthud, this, 0);
 			sm->VTable0x34((sSoundDesc*) &lift2, this, 0);
 			sm->VTable0x34((sSoundDesc*) &bthud2, this, 0);
-			cSoundVoice* v0 = sm->VTable0x44(this, &sName24("BLift"));
-			cSoundVoice* v1 = sm->VTable0x44(this, &sName24("BThud"));
-			cSoundVoice* v2 = sm->VTable0x44(this, &sName24("BLift2"));
-			cSoundVoice* v3 = sm->VTable0x44(this, &sName24("BThud2"));
+			cSoundVoice* v0 = sm->VTable0x44(this, &String24("BLift"));
+			cSoundVoice* v1 = sm->VTable0x44(this, &String24("BThud"));
+			cSoundVoice* v2 = sm->VTable0x44(this, &String24("BLift2"));
+			cSoundVoice* v3 = sm->VTable0x44(this, &String24("BThud2"));
 			m_steps[0].m_time = 1.0f;
 			m_steps[0].m_sound = v0;
 			m_steps[0].m_dust = 0.0f;
@@ -165,8 +165,8 @@ void cLegoStomperMech::FUN_004a2f10()
 			static sStomperSound fthud(m_name, "FThud", "game data\\sounds\\mars\\frogfoot.vag");
 			sm->VTable0x34((sSoundDesc*) &hop, this, 0);
 			sm->VTable0x34((sSoundDesc*) &fthud, this, 0);
-			cSoundVoice* v0 = sm->VTable0x44(this, &sName24("FHop"));
-			cSoundVoice* v1 = sm->VTable0x44(this, &sName24("FThud"));
+			cSoundVoice* v0 = sm->VTable0x44(this, &String24("FHop"));
+			cSoundVoice* v1 = sm->VTable0x44(this, &String24("FThud"));
 			m_steps[0].m_time = 16.0f;
 			m_steps[0].m_sound = v0;
 			m_steps[0].m_dust = 0.0f;
@@ -179,7 +179,7 @@ void cLegoStomperMech::FUN_004a2f10()
 			m_stepCount = 2;
 			static sStomperSound foot(m_name, "Foot", "game data\\sounds\\mars\\bluemech\\foot.vag");
 			sm->VTable0x34((sSoundDesc*) &foot, this, 0);
-			cSoundVoice* v0 = sm->VTable0x44(this, &sName24("Foot"));
+			cSoundVoice* v0 = sm->VTable0x44(this, &String24("Foot"));
 			m_steps[0].m_time = 3.0f;
 			m_steps[0].m_sound = v0;
 			m_steps[0].m_dust = 5.0f;
@@ -192,7 +192,7 @@ void cLegoStomperMech::FUN_004a2f10()
 			m_stepCount = 2;
 			static sStomperSound foot(m_name, "Foot", "game data\\sounds\\mars\\bluemech\\foot.vag");
 			sm->VTable0x34((sSoundDesc*) &foot, this, 0);
-			cSoundVoice* v0 = sm->VTable0x44(this, &sName24("Foot"));
+			cSoundVoice* v0 = sm->VTable0x44(this, &String24("Foot"));
 			m_steps[0].m_time = 0.0f;
 			m_steps[0].m_sound = v0;
 			m_steps[0].m_dust = 6.0f;
@@ -266,10 +266,10 @@ int cLegoStomperMech::VTable0x18(float p_time)
 }
 
 // GLOBAL: LEGORACERS2 0x5773d8
-cLegoStomperMechFactory g_legoStomperMechFactory = cLegoStomperMechFactory("cLegoStomperMech");
+cRegisterLegoStomperMech g_legoStomperMechFactory = cRegisterLegoStomperMech("cLegoStomperMech");
 
 // FUNCTION: LEGORACERS2 0x4933f0
-cObject* cLegoStomperMechFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterLegoStomperMech::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cLegoStomperMech((sSkeletonDesc*) p_desc);
 }

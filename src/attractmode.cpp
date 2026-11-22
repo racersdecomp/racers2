@@ -20,7 +20,7 @@ static float g_attractInvQuarter = 1.0f / g_attractQuarter;
 const float g_attractDelay = 45.0f;
 
 // GLOBAL: LEGORACERS2 0x554280
-sModeObjectDesc g_attractDesc = sModeObjectDesc(10, sName24("NoName"), sName24(g_unk0x553888));
+sModeObjectDesc g_attractDesc = sModeObjectDesc(10, String24("NoName"), String24(g_unk0x553888));
 
 // The idle demo table (see gameview.h sIdleDemo).
 // GLOBAL: LEGORACERS2 0x53e390

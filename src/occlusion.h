@@ -18,7 +18,7 @@ struct cRenderGroup;
 // minimum and [4..6] the maximum; afterwards [0..2] is the centre, m_radius the half diagonal and
 // m_half the half extents.
 // SIZE 0x20
-struct sOcclusionCell {
+struct cOcclusionGridInfo {
 	void FUN_004d5cd0(float* p_out);                      // the 8 corners, 0x4d5cd0
 	void SetupCornersWithIncrement(float* p_out, float p_extraHeight); // the 8 corners, top raised, 0x4d5da0
 
@@ -91,7 +91,7 @@ public:
 
 	void FUN_004d3590(cTerrain2* p_terrain);
 	// The box at (x, y) of a level (FUN_004d3590 reads the level below through it: `level - 1` stays a value).
-	sOcclusionCell* FUN_inline_Cell(int p_level, int p_x, int p_y)
+	cOcclusionGridInfo* FUN_inline_Cell(int p_level, int p_x, int p_y)
 	{
 		return &m_grid[p_level][(p_y << (m_log2Width - p_level)) + p_x];
 	}
@@ -121,7 +121,7 @@ public:
 	sVec3 m_half;                         // 0x28 half size of the map
 	sQuat m_rot;                          // 0x34 terrain rotation
 	sMatrix33 m_matrix;                   // 0x44 transpose of the terrain rotation
-	sOcclusionCell* m_grid[8];            // 0x68 boxes, one array per level
+	cOcclusionGridInfo* m_grid[8];            // 0x68 boxes, one array per level
 	int m_levelBytes[8];                  // 0x88 bytes of visibility data per viewer cell and level
 	int m_log2Width;                      // 0xa8
 	sOcclusionRow* m_rowsBase;            // 0xac one row per level per viewer cell, plus a default

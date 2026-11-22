@@ -52,7 +52,7 @@ struct sVec3F : public sVec3 {
 
 // Defined further down, where the original has its initialiser 0x4c2d70: its name string follows the
 // strings of the functions before it (D14).
-extern cSkeletonFactory g_skeletonFactory;
+extern cRegisterSkeleton g_skeletonFactory;
 
 // GLOBAL: LEGORACERS2 0x54a620
 cObjectFactory* g_unk0x54a620 = &g_skeletonFactory;
@@ -132,7 +132,7 @@ int cSkeleton::VTable0x50()
 // FUNCTION: LEGORACERS2 0x4c1f50
 void cSkeleton::FUN_004a2f10()
 {
-	sSkelBone* bones;
+	cBone* bones;
 
 	if ((m_flags & 0x800000) == 0) {
 		cFile file((const char*) &m_params, 0, 0);
@@ -142,7 +142,7 @@ void cSkeleton::FUN_004a2f10()
 
 		m_unk0x190 = header->m_numBones;
 		m_unk0x198 = header->m_root;
-		bones = new sSkelBone[m_unk0x190];
+		bones = new cBone[m_unk0x190];
 		m_unk0x194 = bones;
 
 		const short* entry = (const short*) ((char*) header + header->m_boneOffset);
@@ -174,7 +174,7 @@ void cSkeleton::FUN_004a2f10()
 	}
 
 	if (m_unk0x198 > 0) {
-		sSkelBone* root = &m_unk0x194[m_unk0x198];
+		cBone* root = &m_unk0x194[m_unk0x198];
 		sMatrix33 matrix;
 		matrix.FUN_004a4d30(&root->m_worldRot);
 		sVec3F axis(matrix.m_m[0][0], matrix.m_m[1][0], matrix.m_m[2][0]);
@@ -209,7 +209,7 @@ void cSkeleton::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x4c22c0
 void cSkeleton::RefreshSkeletonForNewFrame()
 {
-	sSkelBone* bones = m_unk0x194;
+	cBone* bones = m_unk0x194;
 	sVec3 offset = bones[0].m_offset;
 	sQuat rot = bones[0].m_rot;
 	offset += m_unk0x1ec;
@@ -219,12 +219,12 @@ void cSkeleton::RefreshSkeletonForNewFrame()
 
 	int i = 1;
 	if (m_unk0x190 > i) {
-		sSkelBone* bone = bones;
+		cBone* bone = bones;
 		do {
 			bone++;
 			offset = bone->m_offset;
 			if (bone->m_parentIndex != i - 1) {
-				sSkelBone* parent = &m_unk0x194[bone->m_parentIndex];
+				cBone* parent = &m_unk0x194[bone->m_parentIndex];
 				rot = parent->m_worldRot;
 				pos = parent->m_worldPos;
 			}
@@ -335,8 +335,8 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 		return;
 	}
 
-	sSkelBone* root = &m_unk0x194[m_unk0x198];
-	sSkelBone* parent = &m_unk0x194[root->m_parentIndex];
+	cBone* root = &m_unk0x194[m_unk0x198];
+	cBone* parent = &m_unk0x194[root->m_parentIndex];
 	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
 
 	sVec3 target = m_unk0x19c;
@@ -424,7 +424,7 @@ void cSkeleton::GetHeadPosAndOrient(sVec3* p_pos, sQuat* p_rot)
 	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
 
 	sQuat bodyRot = *body->GetRot();
-	sSkelBone* root = &m_unk0x194[m_unk0x198];
+	cBone* root = &m_unk0x194[m_unk0x198];
 	sQuat boneRot = root->m_worldRot;
 	sQuat combined = bodyRot;
 	combined.FUN_004a5500(boneRot);
@@ -455,16 +455,16 @@ void cSkeleton::GetHeadPosAndOrient(sVec3* p_pos, sQuat* p_rot)
 }
 
 // GLOBAL: LEGORACERS2 0x67a3f8
-cSkeletonFactory g_skeletonFactory = cSkeletonFactory("cSkeleton");
+cRegisterSkeleton g_skeletonFactory = cRegisterSkeleton("cSkeleton");
 
 // FUNCTION: LEGORACERS2 0x4c2d90
-cObject* cSkeletonFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSkeleton::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSkeleton((sSkeletonDesc*) p_desc);
 }
 
 // FUNCTION: LEGORACERS2 0x4c2dc0
-int cSkeletonFactory::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV)
+int cRegisterSkeleton::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV)
 {
 	int p_a = (int) p_aV;
 	int p_b = (int) p_bV;

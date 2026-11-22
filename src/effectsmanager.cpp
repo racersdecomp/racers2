@@ -46,7 +46,7 @@ void cEffectsManager::FUN_004a2f10()
 		m_unk0x78->Initialise();
 		m_unk0x7c = new cUnk0x477fd0;
 		m_unk0x7c->FUN_00478030();
-		m_unk0x80 = new cUnk0x475a50;
+		m_unk0x80 = new cFireWorkManager;
 		m_unk0x80->FUN_00475ab0();
 		m_unk0x84 = new cEffectFlares;
 		m_unk0x84->Initialise();

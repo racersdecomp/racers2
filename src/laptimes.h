@@ -9,8 +9,8 @@
 
 // Time formatted as "MM:SS:HH" (the separator is chosen by the caller).
 // SIZE 0x09
-struct sLapTimeString {
-	sLapTimeString(float p_time, char p_separator);
+struct cTimerText {
+	cTimerText(float p_time, char p_separator);
 	void FUN_004c1680(char p_c);    // fill all digits with p_c
 	void ConvertTimeToText(float p_time); // format
 

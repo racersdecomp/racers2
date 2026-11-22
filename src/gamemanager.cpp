@@ -15,7 +15,7 @@ static float g_gmgrInvQuarter = 1.0f / g_gmgrQuarter;
 #include "gameview.h"
 
 // The unit starts with maths.h's g_twoPi initialiser (0x40a870 jmp -> 0x40a880, not annotated),
-// followed by compiler-generated initialisers of derived constants and of a static sName24
+// followed by compiler-generated initialisers of derived constants and of a static String24
 // ("noname", 0x40a900), not reproduced.
 
 // FUNCTION: LEGORACERS2 0x40a970

@@ -56,7 +56,7 @@ extern sTextBoxSpeaker g_textBoxSpeakers[];
 // and the numeric members are assigned in the constructor body.
 // SIZE 0x118
 struct sVoiceSoundDesc {
-	sVoiceSoundDesc(const sName24& p_ownerName, const sName24& p_name, const sFileName& p_file)
+	sVoiceSoundDesc(const String24& p_ownerName, const String24& p_name, const sFileName& p_file)
 		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file)
 	{
 		m_volume = 1.0f;
@@ -79,13 +79,13 @@ struct sVoiceSoundDesc {
 		m_unk0xfc[4] = 0;
 		m_unk0xfc[5] = 0;
 		m_unk0x114 = 0;
-		m_unk0xb0 = sName24("Empty");
+		m_unk0xb0 = String24("Empty");
 	}
 
-	sName24 m_ownerName;     // 0x00
-	sName24 m_name;          // 0x18
+	String24 m_ownerName;     // 0x00
+	String24 m_name;          // 0x18
 	sFileName m_file;        // 0x30
-	sName24 m_unk0xb0;       // 0xb0
+	String24 m_unk0xb0;       // 0xb0
 	float m_volume;          // 0xc8
 	float m_pan;             // 0xcc
 	float m_pitch;           // 0xd0
@@ -117,7 +117,7 @@ public:
 	void FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, int p_arg);
 	void FUN_0045feb0(int p_id, const char* p_key, float p_time, int p_arg);
 	// The bonus games pass the key as a name (its characters are at offset 0).
-	void FUN_0045feb0(int p_id, const sName24& p_key, float p_time, int p_arg)
+	void FUN_0045feb0(int p_id, const String24& p_key, float p_time, int p_arg)
 	{
 		FUN_0045feb0(p_id, (const char*) &p_key, p_time, p_arg);
 	}

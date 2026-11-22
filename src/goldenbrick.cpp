@@ -58,7 +58,7 @@ const float g_unk0x56cc00 = (g_pi * 2.0f) * c_unk0x530ed8;
 const float g_unk0x56cbf0 = g_pi * 2.0f * 2.0;
 
 // GLOBAL: LEGORACERS2 0x56cbd0
-cGoldenBrickFactory g_goldenBrickFactory = cGoldenBrickFactory("cGoldenBrick");
+cRegisterGoldenBrick g_goldenBrickFactory = cRegisterGoldenBrick("cGoldenBrick");
 
 // GLOBAL: LEGORACERS2 0x541e68
 cObjectFactory* g_unk0x541e68 = &g_goldenBrickFactory;
@@ -82,7 +82,7 @@ inline float* FUN_inline_SineTable()
 // destructor. They come out of the cRenderObject constructor expanded in FUN_004a2f10 below.
 
 // FUNCTION: LEGORACERS2 0x43b4b0
-cObject* cGoldenBrickFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterGoldenBrick::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cGoldenBrick(p_desc);
 }

@@ -58,7 +58,7 @@ static inline void AddVertex(cSea* p_sea, const sVec3& p_pos, const sSeaUv& p_uv
 // FUNCTION: LEGORACERS2 0x4fdd30
 cSea::cSea(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0),
-	  m_desc(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888))
+	  m_desc(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888))
 {
 	m_desc = *(sSeaDesc*) p_desc;
 	m_unk0x1b4 = 0;
@@ -764,19 +764,19 @@ void cSea::CreateRequiredGrids()
 }
 
 // GLOBAL: LEGORACERS2 0x6f9ac0
-cSeaFactory g_seaFactory = cSeaFactory("cSea");
+cRegisterSea g_seaFactory = cRegisterSea("cSea");
 
 // GLOBAL: LEGORACERS2 0x54b9ac
 cObjectFactory* g_unk0x54b9ac = &g_seaFactory;
 
 // FUNCTION: LEGORACERS2 0x4ff880
-cObject* cSeaFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSea::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSea(p_desc);
 }
 
 // FUNCTION: LEGORACERS2 0x4ff8b0
-int cSeaFactory::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
+int cRegisterSea::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
 {
 	if (p_c < 2) {
 		sObjectDesc* desc = (sObjectDesc*) p_buffer;

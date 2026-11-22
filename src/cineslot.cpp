@@ -39,7 +39,7 @@ const float c_cineTwo = 2.0f;
 const float c_cineDegrees = 180.0f;
 
 // GLOBAL: LEGORACERS2 0x56faa0
-sName24 g_unk0x56faa0 = sName24("noname");
+String24 g_unk0x56faa0 = String24("noname");
 // GLOBAL: LEGORACERS2 0x56fa24
 const float g_unk0x56fa24 = 1.0f / g_unk0x543638;
 // GLOBAL: LEGORACERS2 0x56fa8c

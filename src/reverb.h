@@ -28,8 +28,8 @@ struct sReverbInitParams {
 
 // Sound manager (FUN_004af2f0(1)): slot 0x28 sets the reverb. cPS2SoundInterface, soundmanager.h.
 
-// Bit set with one bit (or all bits for 0xfc) set. Constructor 0x43d260; probably cBitSet's own.
-struct sBitSetInit : public cBitSet {
+// Bit set with one bit (or all bits for 0xfc) set. Constructor 0x43d260; probably cLayerMask's own.
+struct sBitSetInit : public cLayerMask {
 	sBitSetInit(unsigned char p_group);
 };
 
@@ -198,25 +198,25 @@ inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 }
 
 // VTABLE: LEGORACERS2 0x5311d8
-class cReverbAreaFactory : public cObjectFactory {
+class cRegisterReverbArea : public cObjectFactory {
 public:
-	cReverbAreaFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterReverbArea(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // VTABLE: LEGORACERS2 0x5311e8
-class cReverbGatewayFactory : public cObjectFactory {
+class cRegisterReverbGateway : public cObjectFactory {
 public:
-	cReverbGatewayFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterReverbGateway(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // VTABLE: LEGORACERS2 0x531298
-class cReverbInitFactory : public cObjectFactory {
+class cRegisterReverbInit : public cObjectFactory {
 public:
-	cReverbInitFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterReverbInit(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

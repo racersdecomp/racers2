@@ -9,10 +9,10 @@
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x46fab0/0x46fac0, g_twoPi at 0x571c68).
 
-// 0x46fad0 / 0x46fae0 is the initialiser of the sName24 "noname" at 0x571c70; 0x46faf0 / 0x46fb00
+// 0x46fad0 / 0x46fae0 is the initialiser of the String24 "noname" at 0x571c70; 0x46faf0 / 0x46fb00
 // and 0x46fb20 / 0x46fb30 initialise the floats at 0x571c60 and 0x571c64.
 // GLOBAL: LEGORACERS2 0x571c70
-sName24 g_unk0x571c70 = sName24("noname");
+String24 g_unk0x571c70 = String24("noname");
 
 // Divided at start-up from this unit's half (.data) / quarter (.rdata), so the inverse lives in .bss
 // (the gamestatics.h pattern, D15).

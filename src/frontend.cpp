@@ -411,7 +411,7 @@ void cMenuManager::FUN_0041cab0()
 const float g_unk0x530284 = 0.5f;
 
 // FUNCTION: LEGORACERS2 0x41caf0
-unsigned int cMenuManager::UpdateMenu(float p_dt, int p_item, sInputDeviceRecord* p_extra, cSecondaryControls* p_input)
+unsigned int cMenuManager::UpdateMenu(float p_dt, int p_item, sEdgeControlData* p_extra, cSecondaryControls* p_input)
 {
 	int depth = m_depth;
 	if (depth > 0 && p_item != Level(depth).m_item) {
@@ -429,7 +429,7 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, int p_item, sInputDeviceRecord
 	if (m_state != 0) {
 		active = 0;
 	}
-	sInputDeviceRecord rect;
+	sEdgeControlData rect;
 	FUN_inline_ClearInput(&rect);
 	if (p_input != 0) {
 		for (int i = 0; i <= 2; i++) {
@@ -784,7 +784,7 @@ void cMenuManager::SetUpMenuTab(int p_a, int p_b, int p_c, float* p_pos, float* 
 			at.m_y = at.m_y + 0.02f;
 			name = *(sFeRecord24*) gpGameData->FUN_inline_Records()->GetBestLapTime(
 				gpRaceData->m_unk0x0c, p_c + 1);
-			sLapTimeString timeText(*(float*) &name.m_v[5], ':');
+			cTimerText timeText(*(float*) &name.m_v[5], ':');
 			cTextString* time = m_texts[11];
 			time->FUN_004b3b70(timeText.m_text, 5, 0);
 			time->SetScale(g_unk0x5302ac);
@@ -814,7 +814,7 @@ void cMenuManager::SetUpMenuTab(int p_a, int p_b, int p_c, float* p_pos, float* 
 			at.m_x = p_size[0] * 0.5f + at.m_x;
 			at.m_y = at.m_y + 0.16666667f;
 			name = *(sFeRecord24*) gpGameData->FUN_inline_Records()->FUN_0040afe0(gpRaceData->m_unk0x0c, p_c);
-			sLapTimeString timeText(*(float*) &name.m_v[5], ':');
+			cTimerText timeText(*(float*) &name.m_v[5], ':');
 			count = 10;
 			cTextString* text = m_texts[9];
 			text->FUN_004b3b10(0xaf, 5, 0);
@@ -1346,14 +1346,14 @@ void cMenuManager::SaveMenuData()
 }
 
 // FUNCTION: LEGORACERS2 0x422b30
-int cMenuManager::FUN_00422b30(sInputDeviceRecord* p_rect, int* p_hit, int* p_item)
+int cMenuManager::FUN_00422b30(sEdgeControlData* p_rect, int* p_hit, int* p_item)
 {
 	int changed;
 	int result = 0;
 	cMenuItem** page = pMenuItems;
 	int count = 18;
 	int selected = Selected(m_depth);
-	sInputDeviceRecord rect;
+	sEdgeControlData rect;
 	FUN_inline_ClearInput(&rect);
 	*p_hit = 0;
 	*p_item = -1;
@@ -1401,7 +1401,7 @@ void cMenuManager::UpdateDynamicMenuOptions(void* p_input)
 		switch (m_screen) {
 		case 0x1a: {
 			cMenuItem* item = pMenuItems[17];
-			if (item->VTable0x10((int*) &p_input, (sInputDeviceRecord*) p_input) == 2) {
+			if (item->VTable0x10((int*) &p_input, (sEdgeControlData*) p_input) == 2) {
 				SelectMenuItem();
 			}
 			if ((int) p_input != -1) {
@@ -1418,7 +1418,7 @@ void cMenuManager::UpdateDynamicMenuOptions(void* p_input)
 			cMenuItem** page = &pMenuItems[14];
 			for (int i = 3; i != 0; i--, page++) {
 				if ((*page)->m_active) {
-					(*page)->VTable0x10((int*) &p_input, (sInputDeviceRecord*) input);
+					(*page)->VTable0x10((int*) &p_input, (sEdgeControlData*) input);
 				}
 			}
 			if ((m_unk0x1e0 & 1) &&
@@ -2197,7 +2197,7 @@ void cMenuManager::CreateMenu(int p_screen, int p_selected)
 		at.m_y = at.m_y + 0.12f;
 		slider = (cSlider*) FUN_00420c80(3);
 		if (slider != 0) {
-			static sName24 s_modeNames[50];
+			static String24 s_modeNames[50];
 			cSecondaryManager* flow = g_unk0x554470;
 			int count = flow->m_unk0x4bc;
 			if (count > 1) {
@@ -3086,7 +3086,7 @@ struct sFeColourArg {
 };
 
 // A cleared input record built in the argument list.
-struct sFeInputClear : public sInputDeviceRecord {
+struct sFeInputClear : public sEdgeControlData {
 	sFeInputClear()
 	{
 		m_stickPressed = 0;

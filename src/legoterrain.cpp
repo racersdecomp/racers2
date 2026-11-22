@@ -13,7 +13,7 @@ const float g_unk0x542edc = 0.5f;
 const float g_unk0x53196c = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x56ec78
-sName24 g_unk0x56ec78 = sName24("noname");
+String24 g_unk0x56ec78 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x56ec6c
 float g_unk0x56ec6c = 1.0f / g_unk0x542edc;
@@ -42,20 +42,20 @@ void cLegoTerrain::ShutDownObject()
 }
 
 // VTABLE: LEGORACERS2 0x531a14
-class cLegoTerrainFactory : public cObjectFactory {
+class cRegisterLegoTerrain : public cObjectFactory {
 public:
-	cLegoTerrainFactory() : cObjectFactory("cLegoTerrain") {}
+	cRegisterLegoTerrain() : cObjectFactory("cLegoTerrain") {}
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x56ec50
-cLegoTerrainFactory g_legoTerrainFactory;
+cRegisterLegoTerrain g_legoTerrainFactory;
 
 // GLOBAL: LEGORACERS2 0x542ee0
 cObjectFactory* g_unk0x542ee0 = &g_legoTerrainFactory;
 
 // FUNCTION: LEGORACERS2 0x44b220
-cObject* cLegoTerrainFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterLegoTerrain::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cLegoTerrain(p_desc);
 }

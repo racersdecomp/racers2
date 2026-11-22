@@ -6,7 +6,7 @@
 #include "memmanager.h"
 #include "model.h"
 
-// Unit 0x4334a0 - 0x433790: the initialiser of the special glyph table (cUnk0x679b74, whose
+// Unit 0x4334a0 - 0x433790: the initialiser of the special glyph table (cSpecialCharManager, whose
 // lookup code is in the unit at 0x4c4e90). 0x4334a0 / 0x4334b0 are the compiler-generated
 // initialiser of this unit's copy of g_twoPi (from maths.h). Not annotated.
 
@@ -59,7 +59,7 @@ sStringDef g_unk0x53fe10[10] = {
 int g_unk0x53fed8 = 10;
 
 // FUNCTION: LEGORACERS2 0x4334c0
-void cUnk0x679b74::Initialise()
+void cSpecialCharManager::Initialise()
 {
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_glyphStore = (sSpecialGlyph*) mm->GetMemory(NumInitSpecialCharIcons * sizeof(sSpecialGlyph), "Special Char Icons");
@@ -109,7 +109,7 @@ void cUnk0x679b74::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x433640
-void cUnk0x679b74::FUN_00433640()
+void cSpecialCharManager::FUN_00433640()
 {
 	cMemorySystem* mm;
 
@@ -122,7 +122,7 @@ void cUnk0x679b74::FUN_00433640()
 }
 
 // FUNCTION: LEGORACERS2 0x433680
-void cUnk0x679b74::LoadTextures()
+void cSpecialCharManager::LoadTextures()
 {
 	int i;
 	sGlyphTexture tex;
@@ -139,7 +139,7 @@ void cUnk0x679b74::LoadTextures()
 }
 
 // FUNCTION: LEGORACERS2 0x433700
-void cUnk0x679b74::UnloadTextures()
+void cSpecialCharManager::UnloadTextures()
 {
 	int i;
 	sGlyphTexture tex;
@@ -152,7 +152,7 @@ void cUnk0x679b74::UnloadTextures()
 }
 
 // FUNCTION: LEGORACERS2 0x433750
-void cUnk0x679b74::SetPlayerName(const wchar_t* p_text, int p_index)
+void cSpecialCharManager::SetPlayerName(const wchar_t* p_text, int p_index)
 {
 	sSpecialString* str = m_stringStore + p_index;
 	wchar_t* dst = str->m_text;

@@ -164,7 +164,7 @@ void cSecondaryControls::ReadSecondaryControllerData(int p_mask)
 }
 
 // FUNCTION: LEGORACERS2 0x42b2b0
-sInputDeviceRecord* cSecondaryControls::GetEdgeControlData(int p_device)
+sEdgeControlData* cSecondaryControls::GetEdgeControlData(int p_device)
 {
 	return &m_devices[p_device];
 }

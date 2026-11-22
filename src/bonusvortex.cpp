@@ -67,7 +67,7 @@ sVortexColour g_unk0x56c344(0x00, 0xff, 0xff, 0x80);
 float g_unk0x56c340 = (g_pi + g_pi) * 0.0625f;
 
 // GLOBAL: LEGORACERS2 0x56c318
-cBonusVortexFactory g_bonusVortexFactory = cBonusVortexFactory("cBonusVortex");
+cRegisterBonusVortex g_bonusVortexFactory = cRegisterBonusVortex("cBonusVortex");
 
 // GLOBAL: LEGORACERS2 0x541b78
 cObjectFactory* g_unk0x541b78 = &g_bonusVortexFactory;
@@ -89,7 +89,7 @@ struct sVortexCone {
 };
 
 // FUNCTION: LEGORACERS2 0x439580
-cObject* cBonusVortexFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterBonusVortex::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cBonusVortex(p_desc);
 }

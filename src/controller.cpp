@@ -364,7 +364,7 @@ static inline void FUN_inline_TimeSub(sControllerTimeVal* p_a, const sController
 // FUNCTION: LEGORACERS2 0x4b8460
 void cControlInterface::FUN_004b8460(sControllerTime* p_time)
 {
-	cTimer* timer = gpTimer();
+	cMDTimer* timer = gpTimer();
 	timer->VTable0x0c(&p_time->m_real.m_sec, &p_time->m_real.m_usec);
 	p_time->m_ticks = p_time->m_real.m_usec * m_rate / 1000000 + p_time->m_real.m_sec * m_rate;
 
@@ -955,7 +955,7 @@ int cControlInterface::FUN_004b9280()
 }
 
 // FUNCTION: LEGORACERS2 0x4b92b0
-void sInputDeviceRecord::CalculateEdgeValues(const sRawInput* p_raw)
+void sEdgeControlData::CalculateEdgeValues(const sRawInput* p_raw)
 {
 	unsigned int oldButtons = m_buttons;
 	unsigned int oldStick = m_stick;
@@ -982,7 +982,7 @@ void sInputDeviceRecord::CalculateEdgeValues(const sRawInput* p_raw)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9370
-void sInputDeviceRecord::MergeControlData(const sInputDeviceRecord* p_other)
+void sEdgeControlData::MergeControlData(const sEdgeControlData* p_other)
 {
 	m_buttons |= p_other->m_buttons;
 	m_pressed |= p_other->m_pressed;

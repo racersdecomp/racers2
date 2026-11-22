@@ -225,7 +225,7 @@ static inline void FUN_inline_SetSamplers(int p_mode, int p_value)
 	RENDER_DISPLAY->VTable0x094(0, p_mode, p_value);
 }
 
-// Debug display of the application (cApp::VTable0x34): a column of 32 bars down the left edge
+// Debug display of the application (cApplication::VTable0x34): a column of 32 bars down the left edge
 // (VTable0x094 selects the sampler states per bar) and a ring of colour bars over the view.
 // REAL BUG fixed (b131): the bars' y extents go to m_rect[0].m_y / m_rect[1].m_y (we wrote the clip x).
 static inline void FUN_DrawDebugBars()
@@ -298,10 +298,10 @@ void cObjectList::RenderAllObjects(float p_dt)
 		g_unk0x5499b8 = 0;
 	}
 
-	begin = TimeBar_Start(sName24("Begin Rendering"));
+	begin = TimeBar_Start(String24("Begin Rendering"));
 	canRender = RENDER_DISPLAY->VTable0x00c();
 	TimeBar_Stop(begin);
-	timer = TimeBar_Start(sName24("Rendering Time"));
+	timer = TimeBar_Start(String24("Rendering Time"));
 	MoveRenderObjectsToSubFrame(p_dt);
 
 	if (canRender == 1) {
@@ -432,7 +432,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 	}
 
 	TimeBar_Stop(timer);
-	finish = TimeBar_Start(sName24("Finish Rendering"));
+	finish = TimeBar_Start(String24("Finish Rendering"));
 	if (canRender == 1) {
 		RENDER_DISPLAY->VTable0x010();
 	}

@@ -103,12 +103,12 @@ struct sFrontEndTexEntry {
 	sFrontEndPoint m_uv[2];
 };
 
-// The input record the manager forwards is inputstate.h sInputDeviceRecord (m_buttons, m_pressed
+// The input record the manager forwards is inputstate.h sEdgeControlData (m_buttons, m_pressed
 // (bit 0 accept, 0x202 back, 0x42 ...), m_stick, m_stickPressed (bit 2 up, bit 3 down)); the input
 // manager is cSecondaryControls; the mouse (cSecondaryManager + 0x7c) cMouseControl.
 
 // The record used to start out zeroed (the w/g36 placeholder had a constructor storing 0 from the last field down).
-inline void FUN_inline_ClearInput(sInputDeviceRecord* p_rect)
+inline void FUN_inline_ClearInput(sEdgeControlData* p_rect)
 {
 	p_rect->m_stickPressed = 0;
 	p_rect->m_stick = 0;
@@ -246,7 +246,7 @@ public:
 	void DestroyUbiquitousMenuItems();
 	void CreateSecondaryOnlyMenuItems();
 	void FUN_0041cab0();
-	unsigned int UpdateMenu(float p_dt, int p_item, sInputDeviceRecord* p_extra, cSecondaryControls* p_input);
+	unsigned int UpdateMenu(float p_dt, int p_item, sEdgeControlData* p_extra, cSecondaryControls* p_input);
 	int UpdateMenuFade(float p_dt);
 	void UpdateMenuTab(int p_flag);
 	void SetUpMenuTab(int p_a, int p_b, int p_c, float* p_pos, float* p_size);
@@ -265,7 +265,7 @@ public:
 	int SelectMenuItem();
 	void NotifyLoadSaveHasFinished(int p_flag);
 	void SaveMenuData();
-	int FUN_00422b30(sInputDeviceRecord* p_rect, int* p_hit, int* p_item);
+	int FUN_00422b30(sEdgeControlData* p_rect, int* p_hit, int* p_item);
 	void UpdateDynamicMenuOptions(void* p_input);
 	void SetUpNetworkSessionsMenu();
 	void SetControlsActive(int p_flag);

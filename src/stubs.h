@@ -7,10 +7,10 @@
 
 class cObject;
 
-// Names (sName24, sFileName) are decompiled: see name.h.
+// Names (String24, sFileName) are decompiled: see name.h.
 #include "name.h"
 
-// Application object (cApp, cLegoRacer2Application, GetApp, FUN_0049ada0): decompiled, see app.h.
+// Application object (cApplication, cLegoRacer2Application, GetApp, FUN_0049ada0): decompiled, see app.h.
 #include "app.h"
 
 // Error / log output.
@@ -159,7 +159,7 @@ public:
 
 // The pause mode object gPauseMode: decompiled, see pausemode.h.
 class cPauseMode;
-#include "timer.h" // cTimer, gpTimer (decompiled in timer.cpp)
+#include "timer.h" // cMDTimer, gpTimer (decompiled in timer.cpp)
 int FUN_004b9810(int p_a, cUnk0x54* p_b);
 void FUN_004b9850(int p_a);
 void FUN_004b9870(int* p_a);
@@ -167,7 +167,7 @@ void FUN_004a6190();
 void FUN_004e7080();
 void FUN_0049a490();
 void FUN_004e7b10();
-int TimeBar_Start(const sName24& p_name); // profiler: start timing
+int TimeBar_Start(const String24& p_name); // profiler: start timing
 void TimeBar_Stop(int p_handle);         // profiler: stop timing
 
 struct sObjectDesc;
@@ -187,7 +187,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x40eca0
 	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize) { return 0; } // fix up a description
 
-	sName24 m_name; // 0x04
+	String24 m_name; // 0x04
 };
 
 extern unsigned int g_unk0x579140;

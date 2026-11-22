@@ -366,7 +366,7 @@ void cNameEntry::FUN_00424d10(int p_on)
 }
 
 // FUNCTION: LEGORACERS2 0x424d70
-int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
+int cNameEntry::VTable0x10(int* p_out, sEdgeControlData* p_input)
 {
 	*p_out = -1;
 	int row = m_row;

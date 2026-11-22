@@ -7,8 +7,8 @@
 // sObjectDesc header followed by the gravity, -19.0 in every shipped world).
 struct sWorldPropertiesDesc {
 	unsigned int m_flags; // 0x00
-	sName24 m_name;       // 0x04
-	sName24 m_parentName; // 0x1c
+	String24 m_name;       // 0x04
+	String24 m_parentName; // 0x1c
 	float m_gravity;      // 0x34
 };
 

@@ -63,7 +63,7 @@ cLaserEffect::~cLaserEffect()
 void cLaserEffect::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		m_bolts = new sLaserBolt[m_count];
+		m_bolts = new cQuadRing[m_count];
 
 		sVec3 delta = m_end;
 		delta -= m_start;
@@ -141,7 +141,7 @@ int cLaserEffect::VTable0x18(float p_time)
 		else if (v > 255) {
 			v = 255;
 		}
-		sLaserBolt* bolt = m_bolts;
+		cQuadRing* bolt = m_bolts;
 		for (int i = 0; i < m_count; i++, bolt++) {
 			bolt->FUN_004787b0(v);
 		}
@@ -173,14 +173,14 @@ int cLaserEffect::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x478770
 void cLaserEffect::Render()
 {
-	sLaserBolt* bolt = m_bolts;
+	cQuadRing* bolt = m_bolts;
 	for (int i = 0; i < m_count; i++, bolt++) {
 		bolt->FUN_004787e0();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4787b0
-void sLaserBolt::FUN_004787b0(unsigned char p_alpha)
+void cQuadRing::FUN_004787b0(unsigned char p_alpha)
 {
 	for (int i = 0; i < 8; i++) {
 		Quad(i)->m_verts[0].m_color.m_a = p_alpha;
@@ -192,7 +192,7 @@ void sLaserBolt::FUN_004787b0(unsigned char p_alpha)
 }
 
 // FUNCTION: LEGORACERS2 0x4787e0
-void sLaserBolt::FUN_004787e0()
+void cQuadRing::FUN_004787e0()
 {
 	sLaserQuad* quad = Quad(0);
 	for (int i = 0; i < 8; i++, quad++) {
@@ -205,7 +205,7 @@ void sLaserBolt::FUN_004787e0()
 sLaserQuadDefaults g_laserQuadDefaults = sLaserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
 
 // FUNCTION: LEGORACERS2 0x478890
-void sLaserBolt::FUN_00478890(const sVec3* p_ringA, const sVec3* p_ringB, const sLaserColor* p_color)
+void cQuadRing::FUN_00478890(const sVec3* p_ringA, const sVec3* p_ringB, const sLaserColor* p_color)
 {
 	sLaserQuad* q = Quad(0);
 	for (int i = 0; i < 8; i++, q++) {

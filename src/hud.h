@@ -52,7 +52,7 @@ public:
 };
 
 // Statistics of a racer as the HUD reads them: a view of the racer's cLapTimer (laptimes.h;
-// sRacerProgress::m_timer).
+// cCheckPointObjectInfo::m_timer).
 struct sHudStats {
 	char m_unk0x00[0x5c]; // 0x00
 	float m_unk0x5c;      // 0x5c
@@ -84,10 +84,10 @@ inline cMobileBody& FUN_inline_Body(cGeneralMobile& p_object)
 	return p_object;
 }
 
-// The progress record of a racer is checkpoint.h's sRacerProgress (the table is the
+// The progress record of a racer is checkpoint.h's cCheckPointObjectInfo (the table is the
 // cCheckPointSupervisor at +0x64 of the Race Manager).
-struct sRacerProgress;
-typedef sRacerProgress sHudRacer;
+struct cCheckPointObjectInfo;
+typedef cCheckPointObjectInfo sHudRacer;
 
 class cHudCar;
 
@@ -292,14 +292,14 @@ public:
 };
 
 // Head of the description handed to cHUD's constructor (the part cObject reads). The names are
-// plain arrays here: the original assigns them without calling sName24's default constructor.
+// plain arrays here: the original assigns them without calling String24's default constructor.
 // SIZE 0x34
 struct sHudDescHead {
-	sHudDescHead(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+	sHudDescHead(unsigned int p_flags, const String24& p_name, const String24& p_parentName)
 	{
 		m_flags = p_flags;
-		*(sName24*) m_name = p_name;
-		*(sName24*) m_parentName = p_parentName;
+		*(String24*) m_name = p_name;
+		*(String24*) m_parentName = p_parentName;
 	}
 
 	unsigned int m_flags;    // 0x00

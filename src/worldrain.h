@@ -40,7 +40,7 @@ struct sRainSplash {
 // Description of a cWorldRainManager record: the common head followed by the number of drops.
 // SIZE 0x38
 struct sWorldRainDesc : public sObjectDescHeader {
-	sWorldRainDesc() : sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)) {}
+	sWorldRainDesc() : sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)) {}
 
 	int m_numDrops; // 0x34
 };
@@ -106,9 +106,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x532abc
-class cWorldRainFactory : public cObjectFactory {
+class cRegisterWorldRain : public cObjectFactory {
 public:
-	cWorldRainFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterWorldRain(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

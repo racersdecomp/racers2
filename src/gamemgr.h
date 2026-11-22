@@ -12,7 +12,7 @@
 #include "chardb.h" // cBodypartManager, the base of cGmObj0x9c (Bodypart Manager)
 #include "layermanager.h" // cWorld, the base of cLegoWorld
 #include "pausemode.h" // sObjectDescHeader
-#include "pausescreen.h" // cUnk0x52f63c, cPauseDetector
+#include "pausescreen.h" // cPauseModeDetector, cPauseDetector
 #include "random.h"
 #include "camera.h"
 #include "localisation.h"
@@ -24,7 +24,7 @@
 #include "gameprogress.h"   // cStoryManager (0x8c)
 #include "foyer.h"          // cFoyerManager (0x84, Foyer Manager)
 #include "pickupmanager.h"  // cWeaponsManager (0xac, Weapons Manager)
-#include "specialglyphs.h"  // cUnk0x679b74 (0xb4)
+#include "specialglyphs.h"  // cSpecialCharManager (0xb4)
 #include "fontset.h"        // cLegoFontManager (0xcc)
 
 // Unit 0x406dd0 - 0x40a870: the "Game Manager" object (g_unk0x5543f8, a cObject built at 0x406fa0)
@@ -33,7 +33,7 @@
 // 0x40b3e0 (branch w/g2, src/gamemanager.h) defines the same class from the other side, so the
 // two class definitions have to be merged (this one is a superset of the layout; names agree).
 
-// cUnk0x52f63c (vtable 0x52f63c, ctor 0x407f00 in this unit): pausescreen.h, the base of cPauseDetector.
+// cPauseModeDetector (vtable 0x52f63c, ctor 0x407f00 in this unit): pausescreen.h, the base of cPauseDetector.
 
 // The address of one entry of sGmTextList::m_items: the helpers of the race manager unit take it as
 // their this (the previous entry is at this[-1]).
@@ -144,11 +144,11 @@ public:
 	// Init list: the original stores the four fields BEFORE the vptr (hierscan VPTR-LAST).
 	cGmObj0xb4() : m_unk0x54(0), m_unk0x98(0), m_unk0x9c(0), m_unk0xa0(0) {}
 
-	// The real class is specialglyphs.h cUnk0x679b74 (its m_unk0x00 is this vtable pointer).
-	virtual void VTable0x00() { ((cUnk0x679b74*) this)->Initialise(); } // 0x4334c0 init
-	virtual void VTable0x04() { ((cUnk0x679b74*) this)->FUN_00433640(); } // 0x433640 shut down
-	void LoadTextures() { ((cUnk0x679b74*) this)->LoadTextures(); }
-	void UnloadTextures() { ((cUnk0x679b74*) this)->UnloadTextures(); }
+	// The real class is specialglyphs.h cSpecialCharManager (its m_unk0x00 is this vtable pointer).
+	virtual void VTable0x00() { ((cSpecialCharManager*) this)->Initialise(); } // 0x4334c0 init
+	virtual void VTable0x04() { ((cSpecialCharManager*) this)->FUN_00433640(); } // 0x433640 shut down
+	void LoadTextures() { ((cSpecialCharManager*) this)->LoadTextures(); }
+	void UnloadTextures() { ((cSpecialCharManager*) this)->UnloadTextures(); }
 
 	char m_unk0x04[0x54 - 0x04];
 	int m_unk0x54;               // 0x54
@@ -185,7 +185,7 @@ public:
 // The saved game (0x3c74 bytes, ctor 0x410fc0): gameprogress.h cStoryManager.
 
 
-// The "Pause Detector" (cUnk0x52f63c's constructor, then its own vtable 0x52f5ec): pausescreen.h cPauseDetector.
+// The "Pause Detector" (cPauseModeDetector's constructor, then its own vtable 0x52f5ec): pausescreen.h cPauseDetector.
 
 // The "KillSphereSupervisor" (600 bytes, ctor 0x4b5460).
 class cGmObj0xc0 : public cObject {
@@ -362,14 +362,14 @@ public:
 	void FUN_004a2f10(); // vtable+0x10, 0x49ae80: load the world file
 	void ShutDownObject(); // vtable+0x1c, 0x49b120: shut down
 
-	void LoadLayerMask(const sName24& p_name, int p_a); // push a frame: create the objects of a layer
-	void FUN_0049b2e0(const sName24& p_name);         // pop a frame: delete its objects
+	void LoadLayerMask(const String24& p_name, int p_a); // push a frame: create the objects of a layer
+	void FUN_0049b2e0(const String24& p_name);         // pop a frame: delete its objects
 	void InitialiseGameObjects(float p_from, float p_to);      // initialise the objects of every frame
 	void ShutdownGameObjects();                              // shut down the objects of every frame
 
 	// One frame of the nested load stack (0x24 bytes): the layer name, then the objects it owns.
 	struct sFrame {
-		sName24 m_name; // 0x00 layer name ("Static", "Track 1", "Foyer", ...)
+		String24 m_name; // 0x00 layer name ("Static", "Track 1", "Foyer", ...)
 		int m_first;    // 0x18 index of its first object in the object list
 		int m_count;    // 0x1c number of objects it owns
 		int m_unk0x20;  // 0x20 wanted state of layer bit 0xfd (1 for "Static")

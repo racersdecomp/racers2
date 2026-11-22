@@ -47,9 +47,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x530ad0
-class cAwardDisplayFactory : public cObjectFactory {
+class cRegisterAwardDisplay : public cObjectFactory {
 public:
-	cAwardDisplayFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterAwardDisplay(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

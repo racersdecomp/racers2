@@ -21,7 +21,7 @@ struct sAnmHeader {
 // SIZE 0x148
 struct sAnmEntry {
 	char m_path[0x100];  // 0x000 directory
-	sName24 m_name;      // 0x100 file name without the ".bsa"
+	String24 m_name;      // 0x100 file name without the ".bsa"
 	int m_used;          // 0x118
 	int m_refCount;      // 0x11c
 	void* m_data;        // 0x120 everything after the header
@@ -45,7 +45,7 @@ public:
 	static cAnimHandler* FUN_004f63c0(); // acquire the shared instance
 	static void FUN_004f6410();       // release it
 
-	int FUN_004f64d0(const char* p_path, const sName24* p_name, int p_load); // find or add, returns the index or -1
+	int FUN_004f64d0(const char* p_path, const String24* p_name, int p_load); // find or add, returns the index or -1
 	void ActivateAnim(int p_index);   // add a reference, loading the file on the first one
 	void FreeAnim(int p_index);   // drop a reference, freeing the data on the last one
 

@@ -18,31 +18,31 @@ extern char g_unk0x553888[];
 // Head of the descriptions both classes keep a copy of at +0x58: the default is flags 0, name
 // "NoName", parent "". The constructor is inline (the original copies the pieces).
 struct sEffectDescHead {
-	sEffectDescHead(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName)
+	sEffectDescHead(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName)
 		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
 	{
 	}
 
 	sObjectFlags m_flags; // 0x00
-	sName24 m_name;       // 0x04
-	sName24 m_parentName; // 0x1c
+	String24 m_name;       // 0x04
+	String24 m_parentName; // 0x1c
 };
 
 // Description of a waterfall, 0x7c bytes (the object keeps a copy at +0x58).
 // SIZE 0x7c
 struct sWaterFallDesc {
 	sWaterFallDesc()
-		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888))
+		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888))
 	{
 	}
 
 	sEffectDescHead m_head;      // 0x00
-	sName24 m_source;            // 0x34 name of the object whose model gives the path of the fall
+	String24 m_source;            // 0x34 name of the object whose model gives the path of the fall
 	int m_mode;                  // 0x4c 0 - 3: direction in which the texture scrolls
 	unsigned char m_color[4];    // 0x50 r, g, b, a
 	float m_intensity;           // 0x54 0 - 1
 	float m_scroll[2];           // 0x58 texture scroll per update
-	sName24 m_second;            // 0x60 name of the water sheet the fall lands in
+	String24 m_second;            // 0x60 name of the water sheet the fall lands in
 	float m_scale;               // 0x78
 };
 
@@ -127,14 +127,14 @@ public:
 	int m_numSplash;                      // 0x4c4
 	sColorBGRA m_color;                   // 0x4c8
 	sVec3 m_centre;                       // 0x4cc
-	int m_unk0x4d8;                       // 0x4d8 result of cApp::VTable0x14 (development build)
+	int m_unk0x4d8;                       // 0x4d8 result of cApplication::VTable0x14 (development build)
 };
 
 // Description of a steam point, 0xa0 bytes (the object keeps a copy at +0x58).
 // SIZE 0xa0
 struct sSteamPointDesc {
 	sSteamPointDesc()
-		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888))
+		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888))
 	{
 	}
 
@@ -151,7 +151,7 @@ struct sSteamPointDesc {
 	float m_unk0x6c;          // 0x6c speed
 	float m_unk0x70;          // 0x70
 	float m_unk0x74;          // 0x74 opacity
-	sName24 m_target;         // 0x78 name of the object the point is attached to
+	String24 m_target;         // 0x78 name of the object the point is attached to
 	sVec3 m_offset;           // 0x90 offset from that object
 	int m_unk0x9c;            // 0x9c nonzero = visible
 };

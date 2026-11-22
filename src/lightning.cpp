@@ -560,13 +560,13 @@ void cLightning::ShutDownObject()
 }
 
 // GLOBAL: LEGORACERS2 0x6f99d0
-cLightningFactory g_lightningFactory = cLightningFactory("cLightning");
+cRegisterLightning g_lightningFactory = cRegisterLightning("cLightning");
 
 // GLOBAL: LEGORACERS2 0x54b974
 cObjectFactory* g_unk0x54b974 = &g_lightningFactory;
 
 // FUNCTION: LEGORACERS2 0x4fdce0
-cObject* cLightningFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterLightning::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cLightning(p_desc);
 }

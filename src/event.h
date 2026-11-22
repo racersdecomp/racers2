@@ -52,9 +52,9 @@ public:
 
 // Type 0.
 // VTABLE: LEGORACERS2 0x53334c
-class cEvent0x53334c : public cEvent {
+class cSoundEvent : public cEvent {
 public:
-	cEvent0x53334c(sEventDesc* p_desc);
+	cSoundEvent(sEventDesc* p_desc);
 	void VTable0x00();
 
 	int m_unk0x10; // 0x10
@@ -90,7 +90,7 @@ public:
 	void VTable0x04();
 
 	int m_unk0x10;   // 0x10
-	sName24 m_name;  // 0x14
+	String24 m_name;  // 0x14
 	float m_unk0x2c; // 0x2c
 };
 
@@ -103,7 +103,7 @@ public:
 	void VTable0x0c(float p_scale);
 
 	cEventActor* m_unk0x10; // 0x10
-	sName24 m_name;         // 0x14
+	String24 m_name;         // 0x14
 	float m_unk0x2c;        // 0x2c
 	float m_unk0x30;        // 0x30
 };
@@ -123,9 +123,9 @@ public:
 
 // Type 5.
 // VTABLE: LEGORACERS2 0x5333ac
-class cEvent0x5333ac : public cEvent {
+class cActorPositionEvent : public cEvent {
 public:
-	cEvent0x5333ac(sEventDesc* p_desc);
+	cActorPositionEvent(sEventDesc* p_desc);
 	void VTable0x00();
 
 	cEventActor* m_unk0x10; // 0x10
@@ -134,9 +134,9 @@ public:
 
 // Type 6.
 // VTABLE: LEGORACERS2 0x5333bc
-class cEvent0x5333bc : public cEvent {
+class cActorMotionEvent : public cEvent {
 public:
-	cEvent0x5333bc(sEventDesc* p_desc);
+	cActorMotionEvent(sEventDesc* p_desc);
 	void VTable0x00();
 
 	cEventActor* m_unk0x10; // 0x10
@@ -145,9 +145,9 @@ public:
 
 // Type 7.
 // VTABLE: LEGORACERS2 0x5333cc
-class cEvent0x5333cc : public cEvent {
+class cActorLinkEvent : public cEvent {
 public:
-	cEvent0x5333cc(sEventDesc* p_desc);
+	cActorLinkEvent(sEventDesc* p_desc);
 	void VTable0x00();
 
 	cEventActor* m_unk0x10; // 0x10
@@ -165,9 +165,9 @@ public:
 
 // Type 9.
 // VTABLE: LEGORACERS2 0x5333ec
-class cEvent0x5333ec : public cEvent {
+class cScreenFadeEvent : public cEvent {
 public:
-	cEvent0x5333ec(sEventDesc* p_desc);
+	cScreenFadeEvent(sEventDesc* p_desc);
 	void VTable0x00();
 
 	int m_unk0x10; // 0x10
@@ -175,9 +175,9 @@ public:
 
 // Type 10.
 // VTABLE: LEGORACERS2 0x5333fc
-class cEvent0x5333fc : public cEvent {
+class cCameraShakeEvent : public cEvent {
 public:
-	cEvent0x5333fc(sEventDesc* p_desc);
+	cCameraShakeEvent(sEventDesc* p_desc);
 	void VTable0x00();
 };
 
@@ -194,9 +194,9 @@ public:
 
 // Type 0xe.
 // VTABLE: LEGORACERS2 0x53341c
-class cEvent0x53341c : public cEvent {
+class cMobileMotionEvent : public cEvent {
 public:
-	cEvent0x53341c(sEventDesc* p_desc);
+	cMobileMotionEvent(sEventDesc* p_desc);
 	void VTable0x00();
 	void VTable0x0c(float p_scale);
 
@@ -209,9 +209,9 @@ public:
 
 // Type 0xd.
 // VTABLE: LEGORACERS2 0x53342c
-class cEvent0x53342c : public cEvent {
+class cMobilePositionEvent : public cEvent {
 public:
-	cEvent0x53342c(sEventDesc* p_desc);
+	cMobilePositionEvent(sEventDesc* p_desc);
 	void VTable0x00();
 
 	cEventMobile* m_unk0x10; // 0x10
@@ -220,9 +220,9 @@ public:
 
 // Type 0x11.
 // VTABLE: LEGORACERS2 0x53343c
-class cEvent0x53343c : public cEvent {
+class cJibberEvent : public cEvent {
 public:
-	cEvent0x53343c(sEventDesc* p_desc);
+	cJibberEvent(sEventDesc* p_desc);
 	void VTable0x00();
 
 	int m_unk0x10; // 0x10
@@ -230,9 +230,9 @@ public:
 
 // Type 0x12.
 // VTABLE: LEGORACERS2 0x53344c
-class cEvent0x53344c : public cEvent {
+class cRenderSleepEvent : public cEvent {
 public:
-	cEvent0x53344c(sEventDesc* p_desc);
+	cRenderSleepEvent(sEventDesc* p_desc);
 	void VTable0x00();
 
 	cEventMobile* m_unk0x10; // 0x10
@@ -241,9 +241,9 @@ public:
 
 // Type 0xb.
 // VTABLE: LEGORACERS2 0x53345c
-class cEvent0x53345c : public cEvent {
+class cSmokeEvent : public cEvent {
 public:
-	cEvent0x53345c(sEventDesc* p_desc);
+	cSmokeEvent(sEventDesc* p_desc);
 	void VTable0x00();
 
 	cEventObject* m_unk0x10; // 0x10
@@ -259,9 +259,9 @@ public:
 
 // Type 0xf.
 // VTABLE: LEGORACERS2 0x53347c
-class cEvent0x53347c : public cEvent {
+class cMobileFadeEvent : public cEvent {
 public:
-	cEvent0x53347c(sEventDesc* p_desc);
+	cMobileFadeEvent(sEventDesc* p_desc);
 	void VTable0x00();
 
 	cObject* m_unk0x10; // 0x10

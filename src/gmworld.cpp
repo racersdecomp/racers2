@@ -143,13 +143,13 @@ void cLegoWorld::ShutDownObject()
 // Pushes a frame for the layer p_name and creates every kept object whose layer (description
 // flags bits 5-12) is in that layer's mask. Bit 0xfd of the mask is forced to p_a.
 // FUNCTION: LEGORACERS2 0x49b190
-void cLegoWorld::LoadLayerMask(const sName24& p_name, int p_a)
+void cLegoWorld::LoadLayerMask(const String24& p_name, int p_a)
 {
 	m_frames[NumLayerMasksLoaded].m_name = p_name;
 	m_frames[NumLayerMasksLoaded].m_first = m_numObjects;
 	m_frames[NumLayerMasksLoaded].m_unk0x20 = p_a;
 
-	cBitSet mask;
+	cLayerMask mask;
 	for (int j = 0; j < 8; j++) {
 		mask.m_bits[j] = 0;
 	}
@@ -186,7 +186,7 @@ void cLegoWorld::LoadLayerMask(const sName24& p_name, int p_a)
 
 // Pops the newest frame and destroys the objects it owns (the name argument is not used).
 // FUNCTION: LEGORACERS2 0x49b2e0
-void cLegoWorld::FUN_0049b2e0(const sName24& p_name)
+void cLegoWorld::FUN_0049b2e0(const String24& p_name)
 {
 	NumLayerMasksLoaded--;
 	int count = m_frames[NumLayerMasksLoaded].m_count;
@@ -238,7 +238,7 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 	sFrame* frame = m_frames;
 
 	for (int f = NumLayerMasksLoaded; f > 0; f--, frame++) {
-		cBitSet mask;
+		cLayerMask mask;
 		for (int j = 0; j < 8; j++) {
 			mask.m_bits[j] = 0;
 		}
@@ -271,7 +271,7 @@ void cLegoWorld::ShutdownGameObjects()
 	sFrame* frame = &m_frames[NumLayerMasksLoaded - 1];
 
 	for (int f = NumLayerMasksLoaded; f > 0; f--, frame--) {
-		cBitSet mask;
+		cLayerMask mask;
 		for (int j = 0; j < 8; j++) {
 			mask.m_bits[j] = 0;
 		}

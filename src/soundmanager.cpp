@@ -570,7 +570,7 @@ void cPS2SoundInterface::VTable0x40(cObject* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x4b0220
-cSoundVoice* cPS2SoundInterface::VTable0x44(cObject* p_owner, const sName24* p_name)
+cSoundVoice* cPS2SoundInterface::VTable0x44(cObject* p_owner, const String24* p_name)
 {
 	if (p_owner) {
 		for (int i = 0; i < 0x200; i++) {
@@ -651,11 +651,11 @@ void cSoundVoice::FUN_004b03b0()
 	m_owner = NULL;
 	m_flags = 0;
 	{
-		sName24 name(g_unk0x553888);
+		String24 name(g_unk0x553888);
 		m_ownerName = name;
 	}
 	{
-		sName24 name(g_unk0x553888);
+		String24 name(g_unk0x553888);
 		m_name = name;
 	}
 	m_pan = m_volume = m_pitch = 1.0f;

@@ -4,7 +4,7 @@
 #include "stubs.h"
 
 // Set of up to 256 bits. The name is a guess.
-class cBitSet {
+class cLayerMask {
 public:
 	int IsLayerOn(unsigned char p_bit);
 	void FlipLayer(unsigned char p_bit);
@@ -18,8 +18,8 @@ struct sObjectDesc {
 	void FUN_004a3150();
 
 	unsigned int m_flags;       // 0x00
-	sName24 m_name;             // 0x04
-	sName24 m_parentName;       // 0x1c
+	String24 m_name;             // 0x04
+	String24 m_parentName;       // 0x1c
 	sPlacementDesc m_placement; // 0x34
 	char m_unk0x5c[4];          // 0x5c
 };
@@ -29,14 +29,14 @@ struct sObjectDesc {
 // built from one of these on the stack plus their own fields rather than from a full
 // sObjectDesc. The name is a guess.
 struct sObjectDescHeader {
-	sObjectDescHeader(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+	sObjectDescHeader(unsigned int p_flags, const String24& p_name, const String24& p_parentName)
 		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
 	{
 	}
 
 	unsigned int m_flags;  // 0x00
-	sName24 m_name;        // 0x04
-	sName24 m_parentName;  // 0x1c
+	String24 m_name;        // 0x04
+	String24 m_parentName;  // 0x1c
 };
 
 // Base game object, 0x58 bytes. The name cObject is a guess.
@@ -74,7 +74,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x38() { return 0; }
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
-	virtual void VTable0x3c(const sName24* p_event, void* p_data) {} // event notification (0x4038e0): data is the sender or a value
+	virtual void VTable0x3c(const String24* p_event, void* p_data) {} // event notification (0x4038e0): data is the sender or a value
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x40() { return 0; }
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
@@ -95,8 +95,8 @@ public:
 	cTypeId m_type;            // 0x04
 	unsigned int m_flags;      // 0x08
 	unsigned int m_savedFlags; // 0x0c
-	sName24 m_name;            // 0x10
-	sName24 m_parentName;      // 0x28
+	String24 m_name;            // 0x10
+	String24 m_parentName;      // 0x28
 	cObject* m_parent;         // 0x40
 	sObjectDesc* m_desc;       // 0x44
 	cRenderObject* m_unk0x48;       // 0x48
@@ -125,10 +125,10 @@ public:
 	void ReInitialiseAllObjects();
 	void FUN_004a36c0(float p_time);
 	void FUN_004a3710();
-	cObject* FUN_004a3780(const sName24* p_name, int p_unused, cBitSet* p_mask);
+	cObject* FUN_004a3780(const String24* p_name, int p_unused, cLayerMask* p_mask);
 
 	void MoveAllObjects(float p_time);
-	int RespondToCollisions(class cContactBuffer** p_out); // collect the contacts and resolve them; returns their number
+	int RespondToCollisions(class scCollisionManager** p_out); // collect the contacts and resolve them; returns their number
 	void FUN_004e6a00();
 	void FUN_004e6aa0(); // update the collision bodies of the collidable objects
 	void FUN_004e7ae0(int*); // match-only: parameter name left out to keep 0x4297d0's file-context tie (G10) after FUN_004e6aa0 was added
@@ -141,13 +141,13 @@ public:
 	int m_unk0x04; // 0x04
 };
 
-cObject* FUN_004a37f0(const sName24* p_name, int p_unused, cBitSet* p_mask);
+cObject* FUN_004a37f0(const String24* p_name, int p_unused, cLayerMask* p_mask);
 
 // Frame timer (static instance at 0x6ff520). The name is a guess.
-class cFrameTimer {
+class cGameLoopTimeController {
 public:
-	cFrameTimer() { ResetTimer(0); }
-	~cFrameTimer() {}
+	cGameLoopTimeController() { ResetTimer(0); }
+	~cGameLoopTimeController() {}
 
 	void ResetTimer(int p_a);
 	int UpdateNewFrame(float* p_dt);
@@ -161,15 +161,15 @@ public:
 
 // The frame timer: a function-local static (0x6ff520, guard 0x6ff500) shared by cObjectList's
 // frame function, the pause mode and the movement update, so it lives in an inline accessor.
-inline cFrameTimer* FUN_inline_GetFrameTimer()
+inline cGameLoopTimeController* FUN_inline_GetFrameTimer()
 {
 	// The guard of s_frameTimer.
 	// GLOBAL: LEGORACERS2 0x6ff500
-	// ??_B?1??FUN_inline_GetFrameTimer@@YAPAVcFrameTimer@@XZ@51
+	// ??_B?1??FUN_inline_GetFrameTimer@@YAPAVcGameLoopTimeController@@XZ@51
 
 	// GLOBAL: LEGORACERS2 0x6ff520
-	// ?s_frameTimer@?1??FUN_inline_GetFrameTimer@@YAPAVcFrameTimer@@XZ@4V2@A
-	static cFrameTimer s_frameTimer;
+	// ?s_frameTimer@?1??FUN_inline_GetFrameTimer@@YAPAVcGameLoopTimeController@@XZ@4V2@A
+	static cGameLoopTimeController s_frameTimer;
 	return &s_frameTimer;
 }
 

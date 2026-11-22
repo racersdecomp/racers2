@@ -68,7 +68,7 @@ struct sCutsceneZero4 {
 struct sCutsceneSlot {
 	sCutsceneSlot() : m_unk0xa0(0) {}
 
-	sName24 m_name;               // 0x00
+	String24 m_name;               // 0x00
 	sFileName m_file;             // 0x18
 	int m_unk0x98;                // 0x98
 	int m_unk0x9c;                // 0x9c
@@ -265,7 +265,7 @@ public:
 	sCutsceneZero4 m_unk0xa2c;        // 0xa2c
 	int m_unk0xa3c;                   // 0xa3c
 	sFileName m_name;                 // 0xa40
-	sName24 m_unk0xac0;               // 0xac0
+	String24 m_unk0xac0;               // 0xac0
 	int m_unk0xad8;                   // 0xad8
 	int m_unk0xadc;                   // 0xadc
 };

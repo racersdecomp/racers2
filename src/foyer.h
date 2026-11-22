@@ -77,10 +77,10 @@ struct sFoyerVec3Zero : public sVec3 {
 // copy the linker kept; 0x40ed50 is this class's size getter. The name is a guess.
 // SIZE 0x78
 // VTABLE: LEGORACERS2 0x530e00
-class cPosRotObject : public cPosObject {
+class cPosRotObject : public cPositionalObj {
 public:
 	cPosRotObject(sObjectDesc* p_desc)
-		: cPosObject(p_desc), m_rot(p_desc->m_placement.m_rot)
+		: cPositionalObj(p_desc), m_rot(p_desc->m_placement.m_rot)
 	{
 		m_slot = *(int*) &p_desc->m_placement.m_unk0x1c;
 	}
@@ -104,9 +104,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x530d9c
-class cFoyerStartPosFactory : public cObjectFactory {
+class cRegisterFoyerStartPos : public cObjectFactory {
 public:
-	cFoyerStartPosFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterFoyerStartPos(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

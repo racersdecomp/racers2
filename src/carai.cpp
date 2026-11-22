@@ -28,7 +28,7 @@ extern float g_unk0x5790d4; // frame time (camera.h)
 // are the dynamic initialisers of the globals below.
 
 // GLOBAL: LEGORACERS2 0x56f800
-static sName24 g_unk0x56f800 = sName24("noname");
+static String24 g_unk0x56f800 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x54358c
 static float g_unk0x54358c = 0.5f;
@@ -176,14 +176,14 @@ static inline float FUN_inline_RandFloatB(cRandom* p_random)
 }
 
 // VTABLE: LEGORACERS2 0x532170
-class cCarAIObjectFactory : public cObjectFactory {
+class cRegisterCarAIObject : public cObjectFactory {
 public:
-	cCarAIObjectFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterCarAIObject(const char* p_name) : cObjectFactory(p_name) {}
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x56f7e0
-cCarAIObjectFactory g_carAIObjectFactory = cCarAIObjectFactory("cCarAIObject");
+cRegisterCarAIObject g_carAIObjectFactory = cRegisterCarAIObject("cCarAIObject");
 
 // GLOBAL: LEGORACERS2 0x543590
 cObjectFactory* g_unk0x543590 = &g_carAIObjectFactory;
@@ -192,7 +192,7 @@ cObjectFactory* g_unk0x543590 = &g_carAIObjectFactory;
 int cCarAIObject::s_count = 0;
 
 // FUNCTION: LEGORACERS2 0x455c70
-cObject* cCarAIObjectFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterCarAIObject::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cCarAIObject(p_desc);
 }

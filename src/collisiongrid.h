@@ -12,23 +12,23 @@
 // SIZE 0x04
 struct sGridCell {
 	sGridCell();                                          // 0x5084b0
-	void Add(scPartitionerInfo* p_entry, cListPool* p_pool);    // 0x5084c0
-	void Remove(scPartitionerInfo* p_entry, cListPool* p_pool); // 0x5084e0
+	void Add(scPartitionerInfo* p_entry, scNodeBuffer* p_pool);    // 0x5084c0
+	void Remove(scPartitionerInfo* p_entry, scNodeBuffer* p_pool); // 0x5084e0
 
-	sListNode* m_head; // 0x00
+	scNodePtr* m_head; // 0x00
 };
 
 // Square grid of m_cells x m_cells cells over the x/z plane.
 // SIZE 0x24
-class cCollisionGrid {
+class scPartitionerStatic {
 public:
-	cCollisionGrid(int p_cells, const sVec3* p_center, float p_halfSize, int p_unused, cListPool* p_pool); // 0x508690
+	scPartitionerStatic(int p_cells, const sVec3* p_center, float p_halfSize, int p_unused, scNodeBuffer* p_pool); // 0x508690
 	sGridCell* GetCell(int p_x, int p_z);                 // 0x508500
 	void FUN_00508520(scPartitionerInfo* p_entry);          // contacts with the entries in its cells
 	void Add(scPartitionerInfo* p_entry);                   // 0x508740
 	void Remove(scPartitionerInfo* p_entry);                // 0x508840
 	void Move(scPartitionerInfo* p_entry);                  // 0x508890
-	void FUN_005088b0(cBroadPhase* p_broadPhase);         // FUN_00508520 for every entry on the x list
+	void FUN_005088b0(scPartitionerMobile* p_broadPhase);         // FUN_00508520 for every entry on the x list
 	int FUN_005088f0(scPartitionerInfo* p_unused, sVec3* p_from, sVec3* p_to, void* p_c);
 
 	sVec3 m_origin;        // 0x00 minimum corner (y unused)
@@ -36,7 +36,7 @@ public:
 	float m_invCellSize;   // 0x10 cells per unit
 	int m_cells;           // 0x14 cells per side
 	int m_shift;           // 0x18 log2 of m_cells (FUN_004f90e0)
-	cListPool* m_pool;     // 0x1c
+	scNodeBuffer* m_pool;     // 0x1c
 	sGridCell* m_cellArr;  // 0x20
 };
 
@@ -59,9 +59,9 @@ struct sContact {
 };
 
 // Contact buffer (0x4c70 bytes); the instance is at *pCollisionManager, created by 0x4b95e0.
-class cContactBuffer {
+class scCollisionManager {
 public:
-	cContactBuffer()
+	scCollisionManager()
 	{
 		m_count = 0;
 		m_a = 0;
@@ -80,7 +80,7 @@ public:
 	int m_unk0x4c6c;           // 0x4c6c
 };
 
-extern cContactBuffer* pCollisionManager;
+extern scCollisionManager* pCollisionManager;
 int FUN_004f90e0(int p_n);
 void FUN_004f8da0(
 	float p_x0,

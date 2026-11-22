@@ -89,14 +89,14 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x530edc
-class cGoldenBrickFactory : public cObjectFactory {
+class cRegisterGoldenBrick : public cObjectFactory {
 public:
-	cGoldenBrickFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterGoldenBrick(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x43b4b0
 };
 
-extern cGoldenBrickFactory g_goldenBrickFactory; // 0x56cbd0
+extern cRegisterGoldenBrick g_goldenBrickFactory; // 0x56cbd0
 
 // The save game (g_unk0x554484) is gameprogress.h cStoryManager; it sees the brick as a cSaveTracked.
 class cUnk0x554484;

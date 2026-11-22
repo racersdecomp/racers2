@@ -542,7 +542,7 @@ void cControllerConfig::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x415ae0
-int cControllerConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
+int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 {
 	sCtlInput* input = (sCtlInput*) p_input;
 	int device = 0;

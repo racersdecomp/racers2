@@ -44,7 +44,7 @@ struct sActorEntry {
 	cObject* m_obj;        // 0x00
 	int m_id;              // 0x04
 	int m_unk0x08;         // 0x08
-	sName24 m_anim;        // 0x0c
+	String24 m_anim;        // 0x0c
 	int m_unk0x24;         // 0x24
 	char m_unk0x28[0x6c];  // 0x28
 };
@@ -52,7 +52,7 @@ struct sActorEntry {
 // One sound of the script, 0xa8 bytes.
 // SIZE 0xa8
 struct sSoundEntry {
-	sName24 m_name;     // 0x00
+	String24 m_name;     // 0x00
 	sFileName m_file;   // 0x18
 	void* m_obj;        // 0x98
 	int m_hasObj;       // 0x9c
@@ -67,7 +67,7 @@ struct sSoundEntry {
 struct sDesc0x480400 : sEventDescHead {
 	int m_index; // 0x08
 };
-typedef cEvent0x53334c cEvent0x480400; // ctor 0x480400 (event.h)
+typedef cSoundEvent cEvent0x480400; // ctor 0x480400 (event.h)
 
 struct sDesc0x480440 : sEventDescHead {
 	// 0x480440 (sEventDesc::FUN_00480440) fills in the defaults.
@@ -87,14 +87,14 @@ typedef cCinematicEvent cEvent0x480480; // ctor 0x480480 (event.h)
 
 struct sDesc0x480880 : sEventDescHead {
 	int m_unk0x08;     // 0x08
-	sName24 m_name;    // 0x0c
+	String24 m_name;    // 0x0c
 	float m_unk0x24;   // 0x24
 };
 typedef cTextBoxEvent cEvent0x480880; // ctor 0x480880 (event.h)
 
 struct sDesc0x4809e0 : sEventDescHead {
 	sActorEntry* m_actor; // 0x08
-	sName24 m_anim;       // 0x0c
+	String24 m_anim;       // 0x0c
 	float m_unk0x24;      // 0x24
 	float m_unk0x28;      // 0x28
 };
@@ -111,16 +111,16 @@ struct sDesc0x480ae0 : sEventDescHead {
 	sActorEntry* m_actor; // 0x08
 	cObject* m_obj;       // 0x0c
 };
-typedef cEvent0x5333ac cEvent0x480ae0; // ctor 0x480ae0 (event.h)
+typedef cActorPositionEvent cEvent0x480ae0; // ctor 0x480ae0 (event.h)
 
-typedef cEvent0x5333bc cEvent0x480b50; // ctor 0x480b50 (event.h)
+typedef cActorMotionEvent cEvent0x480b50; // ctor 0x480b50 (event.h)
 
 struct sDesc0x480ba0 : sEventDescHead {
 	sActorEntry* m_actor; // 0x08
 	sVec3* m_pos;         // 0x0c
 	sVec3 m_unk0x10;      // 0x10
 };
-typedef cEvent0x5333cc cEvent0x480ba0; // ctor 0x480ba0 (event.h)
+typedef cActorLinkEvent cEvent0x480ba0; // ctor 0x480ba0 (event.h)
 
 struct sDesc0x480c10 : sEventDescHead {};
 typedef cEvent0x5333dc cEvent0x480c10; // ctor 0x480c10 (event.h)
@@ -128,9 +128,9 @@ typedef cEvent0x5333dc cEvent0x480c10; // ctor 0x480c10 (event.h)
 struct sDesc0x480c50 : sEventDescHead {
 	int m_unk0x08; // 0x08
 };
-typedef cEvent0x5333ec cEvent0x480c50; // ctor 0x480c50 (event.h)
+typedef cScreenFadeEvent cEvent0x480c50; // ctor 0x480c50 (event.h)
 
-typedef cEvent0x5333fc cEvent0x480ca0; // ctor 0x480ca0 (event.h)
+typedef cCameraShakeEvent cEvent0x480ca0; // ctor 0x480ca0 (event.h)
 
 struct sDesc0x480cf0 : sEventDescHead {
 	cObject* m_obj;  // 0x08
@@ -145,26 +145,26 @@ struct sDesc0x480d40 : sEventDescHead {
 	int m_unk0x14;     // 0x14
 	float m_unk0x18;   // 0x18
 };
-typedef cEvent0x53341c cEvent0x480d40; // ctor 0x480d40 (event.h)
+typedef cMobileMotionEvent cEvent0x480d40; // ctor 0x480d40 (event.h)
 
 struct sDesc0x480dc0 : sEventDescHead {
 	cObject* m_obj;  // 0x08
 	cObject* m_obj2; // 0x0c
 };
-typedef cEvent0x53342c cEvent0x480dc0; // ctor 0x480dc0 (event.h)
+typedef cMobilePositionEvent cEvent0x480dc0; // ctor 0x480dc0 (event.h)
 
 struct sDesc0x480e50 : sEventDescHead {
 	int m_unk0x08; // 0x08
 };
-typedef cEvent0x53343c cEvent0x480e50; // ctor 0x480e50 (event.h)
+typedef cJibberEvent cEvent0x480e50; // ctor 0x480e50 (event.h)
 
 struct sDesc0x480e90 : sEventDescHead {
 	cObject* m_obj;  // 0x08
 	int m_unk0x0c;   // 0x0c
 };
-typedef cEvent0x53344c cEvent0x480e90; // ctor 0x480e90 (event.h)
+typedef cRenderSleepEvent cEvent0x480e90; // ctor 0x480e90 (event.h)
 
-typedef cEvent0x53345c cEvent0x480f40; // ctor 0x480f40 (event.h)
+typedef cSmokeEvent cEvent0x480f40; // ctor 0x480f40 (event.h)
 
 typedef cEvent0x53346c cEvent0x480f90; // ctor 0x480f90 (event.h)
 
@@ -172,7 +172,7 @@ struct sDesc0x480fd0 : sEventDescHead {
 	cObject* m_obj;  // 0x08
 	int m_unk0x0c;   // 0x0c
 };
-typedef cEvent0x53347c cEvent0x480fd0; // ctor 0x480fd0 (event.h)
+typedef cMobileFadeEvent cEvent0x480fd0; // ctor 0x480fd0 (event.h)
 
 // The sound manager interface used by KeywordSetSound (see cUnk0x4af2f0 in stubs.h).
 
@@ -236,7 +236,7 @@ public:
 	int m_unk0x9f0;            // 0x9f0
 	char m_unk0x9f4[0xa40 - 0x9f4]; // 0x9f4
 	sFileName m_file;          // 0xa40
-	sName24 m_unk0xac0;        // 0xac0
+	String24 m_unk0xac0;        // 0xac0
 	int m_unk0xad8;            // 0xad8
 	int m_unk0xadc;            // 0xadc
 };

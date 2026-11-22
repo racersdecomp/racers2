@@ -138,7 +138,7 @@ public:
 	virtual void VTable0x04(cFont* p_font);                                   // 0x4157f0 slot 1
 	virtual void VTable0x08();                                          // 0x4158b0 slot 2
 	virtual void VTable0x0c();                                          // 0x415a60 slot 3
-	virtual int VTable0x10(int* p_out, sInputDeviceRecord* p_input);                    // 0x415ae0 slot 4
+	virtual int VTable0x10(int* p_out, sEdgeControlData* p_input);                    // 0x415ae0 slot 4
 	virtual void VTable0x14(const sVec2* p_a, const sVec2* p_b);                    // 0x416090 slot 5
 
 	void Begin(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config, sCtlConfig* p_other,

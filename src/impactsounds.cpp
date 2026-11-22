@@ -39,11 +39,11 @@ void cCollisionSFXManager::FUN_004a2f10()
 			sprintf(path, "Game Data\\Sounds\\impacts\\%s.vag", name);
 
 			sFileName file(path);
-			sName24 sample(name);
+			String24 sample(name);
 			sSoundDesc desc(sample, file, m_name);
 			sound->VTable0x34(&desc, this, 0);
 
-			sName24 voiceName(name);
+			String24 voiceName(name);
 			m_voices[i] = sound->VTable0x44(this, &voiceName);
 			m_voices[i]->VTable0x18(0.9f, 0.9f);
 			m_voices[i]->VTable0x1c(1.0f);

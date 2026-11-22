@@ -9,7 +9,7 @@
 // pairs (0x445bf0 ... 0x445cd0) initialise the globals below, 0x445cd0 / 0x445ce0 the description of the body.
 
 // GLOBAL: LEGORACERS2 0x56e900
-static sName24 g_unk0x56e900 = sName24("noname");
+static String24 g_unk0x56e900 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x542aec
 static const float k_unk0x542aec = 0.5f;
@@ -53,7 +53,7 @@ static float g_unk0x56e298 = 1.0f / k_unk0x5316a4;
 // The description of the body: sMiniFigBodyDesc (skn, bsb, md2) with the object's name.
 // GLOBAL: LEGORACERS2 0x56e2a0
 sBodyDescInit g_unk0x56e2a0 = sBodyDescInit(
-	sMobileDescInit(sObjectDescHeader(0, sName24("BIG STOMPY MECH RACER"), sName24(g_unk0x553888)),
+	sMobileDescInit(sObjectDescHeader(0, String24("BIG STOMPY MECH RACER"), String24(g_unk0x553888)),
 		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 			0.5f, 0.2f, 0.0f), 2000.0f, sDescVec3(0.005f, 0.005f, 0.005f)),
 		sDescFileName("game data\\animation\\bluemech\\bluemech.md2"), 1),
@@ -336,7 +336,7 @@ int cMechBody::VTable0x44(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4466c0
-void cMechBody::VTable0x3c(const sName24* p_name, void* p_data)
+void cMechBody::VTable0x3c(const String24* p_name, void* p_data)
 {
 	cLegoRacer* driver = m_unk0x2a4;
 	if (driver && driver->m_unk0x64 == 2) {
@@ -361,7 +361,7 @@ void cLegoMechRacer::SetupFootsteps()
 	sSkelFootsteps* steps = &m_unk0x1f4->m_footsteps;
 	steps->m_on = 1;
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	sName24* owner = &m_unk0x1f4->m_name;
+	String24* owner = &m_unk0x1f4->m_name;
 	static sSoundDesc BlueSound1("Thud", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
 	static sSoundDesc BlueSound2("Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
 	static sSoundDesc BlueSound3("Swivel", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
@@ -374,12 +374,12 @@ void cLegoMechRacer::SetupFootsteps()
 	sound->VTable0x34(&BlueSound4, m_unk0x1f4, 0);
 	sound->VTable0x34(&BlueSound5, m_unk0x1f4, 0);
 	sound->VTable0x34(&BlueSound6, m_unk0x1f4, 0);
-	steps->m_voices[0] = sound->VTable0x44(m_unk0x1f4, &sName24("Thud"));
-	steps->m_voices[1] = sound->VTable0x44(m_unk0x1f4, &sName24("Piston"));
-	steps->m_voices[2] = sound->VTable0x44(m_unk0x1f4, &sName24("Swivel"));
-	steps->m_voices[3] = sound->VTable0x44(m_unk0x1f4, &sName24("Thud2"));
-	steps->m_voices[4] = sound->VTable0x44(m_unk0x1f4, &sName24("Piston2"));
-	steps->m_voices[5] = sound->VTable0x44(m_unk0x1f4, &sName24("Swivel2"));
+	steps->m_voices[0] = sound->VTable0x44(m_unk0x1f4, &String24("Thud"));
+	steps->m_voices[1] = sound->VTable0x44(m_unk0x1f4, &String24("Piston"));
+	steps->m_voices[2] = sound->VTable0x44(m_unk0x1f4, &String24("Swivel"));
+	steps->m_voices[3] = sound->VTable0x44(m_unk0x1f4, &String24("Thud2"));
+	steps->m_voices[4] = sound->VTable0x44(m_unk0x1f4, &String24("Piston2"));
+	steps->m_voices[5] = sound->VTable0x44(m_unk0x1f4, &String24("Swivel2"));
 	steps->m_numVoices = 6;
 	for (int i = 0; i < 6; i++) {
 		steps->m_voices[i]->VTable0x18(0.5f, 0.5f);

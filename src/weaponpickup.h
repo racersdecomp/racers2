@@ -66,9 +66,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x533a8c
-class cWeaponPickupFactory : public cObjectFactory {
+class cRegisterWeaponPickup : public cObjectFactory {
 public:
-	cWeaponPickupFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterWeaponPickup(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

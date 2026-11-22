@@ -60,7 +60,7 @@ void InitCollisionSystem()
 	}
 
 	if (!pCollisionManager) {
-		pCollisionManager = new cContactBuffer;
+		pCollisionManager = new scCollisionManager;
 	}
 }
 

@@ -16,7 +16,7 @@ inline void cHudSprite::ChangeMiniFigMode(int p_a) { ((cLegoMiniFig*) this)->Cha
 extern float g_unk0x53fa10; // 0.5, stubs.cpp
 
 // GLOBAL: LEGORACERS2 0x56ba88
-sName24 g_unk0x56ba88 = sName24("noname");
+String24 g_unk0x56ba88 = String24("noname");
 // GLOBAL: LEGORACERS2 0x56ba20
 const float g_unk0x56ba20 = 1.0f / g_unk0x53fa10;
 // GLOBAL: LEGORACERS2 0x530668
@@ -129,7 +129,7 @@ void cMiniFigSelect::FUN_0042c6b0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x42c6d0
-int cMiniFigSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
+int cMiniFigSelect::VTable0x10(int* p_out, sEdgeControlData* p_a)
 {
 	*p_out = -1;
 	if (!m_unk0x48) {

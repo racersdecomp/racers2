@@ -21,13 +21,13 @@ static const float g_unkQuarter2 = 0.25f;
 static float g_unkInvQuarter2 = 1.0f / g_unkQuarter2;
 
 // GLOBAL: LEGORACERS2 0x56bb08
-cMapMarkerFactory g_mapMarkerFactory = cMapMarkerFactory("cMapMarker");
+cRegisterMapMarker g_mapMarkerFactory = cRegisterMapMarker("cMapMarker");
 
 // GLOBAL: LEGORACERS2 0x53fb90
 cObjectFactory* g_unk0x53fb90 = &g_mapMarkerFactory;
 
 // FUNCTION: LEGORACERS2 0x42d1e0
-cObject* cMapMarkerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterMapMarker::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -74,7 +74,7 @@ void cHUDManager::CalcMapParameters()
 		char name[24] = "cMapMarker";
 		n++;
 		sprintf(name, "cMapMarker%d", n);
-		cMapMarker* marker = (cMapMarker*) FUN_004a37f0(&sName24(name), 0, 0);
+		cMapMarker* marker = (cMapMarker*) FUN_004a37f0(&String24(name), 0, 0);
 		if (marker && marker->m_unk0x64 == gpRaceData->m_unk0x10) {
 			markers[marker->m_index - 1] = marker;
 		}
@@ -206,7 +206,7 @@ void cHUD::UpdateMap()
 			else {
 				dot->SetVisibility(1);
 				if (i >= 0 && i < supervisor->m_racerCount && &supervisor->m_racers[i] != 0) {
-					sRacerProgress* racer = &supervisor->m_racers[i];
+					cCheckPointObjectInfo* racer = &supervisor->m_racers[i];
 					sVec3 pos = *racer->m_racer->GetPos();
 					sVec2 screen;
 					m_manager->FUN_0042d5f0(&pos, &screen);

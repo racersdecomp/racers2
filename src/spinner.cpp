@@ -13,7 +13,7 @@ static const float c_pi = 3.1415927f;
 // Compilation unit 0x4d73d0 - 0x4d7890: cSpinner and its factory. Not annotated
 // (compiler-generated): 0x4d73d0 (jmp thunk) / 0x4d73e0, the maths.h 2 pi initialiser (copy at
 // 0x67bb5c, pi at 0x536b20), and 0x4d7830 (jmp thunk) / 0x4d7840, the construction of
-// g_unk0x67bb40 (cSpinnerFactory has no destructor, so there is no atexit).
+// g_unk0x67bb40 (cRegisterSpinner has no destructor, so there is no atexit).
 
 // g_unk0x5790d0 (stubs.h, declared int) is the frame time as a float.
 #define FRAME_TIME (*(float*) &g_unk0x5790d0)
@@ -137,13 +137,13 @@ int cSpinner::VTable0x18(float p_dt)
 }
 
 // GLOBAL: LEGORACERS2 0x67bb40
-cSpinnerFactory g_unk0x67bb40;
+cRegisterSpinner g_unk0x67bb40;
 
 // GLOBAL: LEGORACERS2 0x54accc
 cObjectFactory* g_unk0x54accc = &g_unk0x67bb40;
 
 // FUNCTION: LEGORACERS2 0x4d7860
-cObject* cSpinnerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSpinner::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSpinner(p_desc);
 }

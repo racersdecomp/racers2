@@ -43,7 +43,7 @@ struct sPickupRacer {
 	char m_unk0x00[0x68];
 	int m_unk0x68;                 // 0x68
 	char m_unk0x6c[0x120 - 0x6c];
-	struct sRacerProgress* m_progress; // 0x120
+	struct cCheckPointObjectInfo* m_progress; // 0x120
 };
 
 // The "pickup band" / "pickup shell" glow: five slots (init, update, queue, draw, shut down).
@@ -134,7 +134,7 @@ public:
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time);
 	void ShutDownObject();
-	void VTable0x3c(const sName24* p_name, void* p_data); // event handler
+	void VTable0x3c(const String24* p_name, void* p_data); // event handler
 	virtual int VTable0x50(); // 0x48fe60
 
 	void FUN_004900a0(int p_a);

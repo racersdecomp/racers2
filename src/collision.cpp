@@ -11,9 +11,9 @@
 // FUNCTION: LEGORACERS2 0x4f4c50
 void ciCollisionSystem::VTable0x18()
 {
-	sListNode* node = pPartitioner->m_unk0x08->m_head;
+	scNodePtr* node = pPartitioner->m_unk0x08->m_head;
 	while (node) {
-		sListNode* next = node->m_next;
+		scNodePtr* next = node->m_next;
 		((sUnk0x4f4c50*) node->m_data)->m_body->Disable();
 		node = next;
 	}
@@ -108,7 +108,7 @@ int ciCollisionSystem::FUN_004f4e10(cUnk0x4fa8f0** p_buffer)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e40
-int ciCollisionSystem::VTable0x04(cContactBuffer** p_out)
+int ciCollisionSystem::VTable0x04(scCollisionManager** p_out)
 {
 	pPartitioner->Intersect();
 	*p_out = pCollisionManager;

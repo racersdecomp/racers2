@@ -74,6 +74,6 @@ cObject* cObjectFactoryList::ObjectFactory(const char* p_name, int p_a, sObjectD
 // FUNCTION: LEGORACERS2 0x4bd200
 cObjectFactory::cObjectFactory(const char* p_name)
 {
-	m_name = sName24(p_name);
+	m_name = String24(p_name);
 	g_objectFactoryList.FUN_004bd0d0(this);
 }

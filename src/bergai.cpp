@@ -30,7 +30,7 @@ static float g_invQuarter2 = 1.0f / g_unk0x53130c; // 0x56cfa8
 
 // GLOBAL: LEGORACERS2 0x56cdb8
 sBodyDescInit BergInitSkel = sBodyDescInit(
-	sMobileDescInit(sObjectDescHeader(0, sName24("BIG BERG RACER"), sName24(g_unk0x553888)),
+	sMobileDescInit(sObjectDescHeader(0, String24("BIG BERG RACER"), String24(g_unk0x553888)),
 		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 			0.8f, 0.1f, 0.0f), 1000.0f, sDescVec3(0.005f, 0.005f, 0.005f)),
 		sDescFileName("game data\\animation\\theberg\\theberg.md2"), 1),
@@ -81,7 +81,7 @@ void cLegoBergRacer::FUN_004a2f10()
 	*flags = (*flags & 0xffe0dfff) | 0xc000;
 	FUN_004b9850(m_body->cMobileBody::m_unk0x08);
 	{
-		sName24 name(g_unk0x542298);
+		String24 name(g_unk0x542298);
 		m_unk0x90 = name;
 	}
 	m_anim = (cAnimMaster*) m_body->m_unk0x1e4;
@@ -257,11 +257,11 @@ void cLegoBergRacer::SetupFootsteps()
 	sBergVoice* voice = body->FUN_inline_Voice();
 	voice->m_unk0x00 = 1;
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	sName24* owner = &m_body->m_name;
+	String24* owner = &m_body->m_name;
 	// static local at 0x56cfd8 (not a reccmp GLOBAL: D8)
 	static sSoundDesc BergSound1("Thud", "game data\\sounds\\footstep\\grass07.vag", *owner);
 	sound->VTable0x34(&BergSound1, m_body, 0);
-	voice->m_voice = sound->VTable0x44(m_body, &sName24("Thud"));
+	voice->m_voice = sound->VTable0x44(m_body, &String24("Thud"));
 	voice->m_unk0x04 = 1;
 	voice->m_voice->VTable0x18(0.5f, 0.5f);
 	voice->m_voice->VTable0x1c(1.0f);

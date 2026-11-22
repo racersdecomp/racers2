@@ -38,7 +38,7 @@ char* g_unk0x54a50c[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA",
 char* g_unk0x54a524[6] = {"_RT.", "_LF.", "_DN.", "_UP.", "_BK.", "_FR."};
 
 // FUNCTION: LEGORACERS2 0x4bf920
-int cTextureItem::FUN_004bf920(char* p_name, sTgaImage* p_image)
+int cTextureItem::FUN_004bf920(char* p_name, cTGABitmap* p_image)
 {
 	char name[0x88];
 	int len = strlen(p_name);
@@ -59,7 +59,7 @@ int cTextureItem::FUN_004bf920(char* p_name, sTgaImage* p_image)
 }
 
 // FUNCTION: LEGORACERS2 0x4bfa60
-int cTextureItem::FUN_004bfa60(char* p_name, sTgaImage* p_image)
+int cTextureItem::FUN_004bfa60(char* p_name, cTGABitmap* p_image)
 {
 	char name[0x84];
 	int len = strlen(p_name);
@@ -85,7 +85,7 @@ cTextureObject* cRenderer::CreateTGATexture(char* p_name, int p_type, int p_inde
 	int i;
 	cTextureItem* item;
 	int hash = FUN_004bffb0(p_name);
-	sTgaImage image;
+	cTGABitmap image;
 	if (*p_name == 0) {
 		p_mode = 0;
 	}
@@ -147,7 +147,7 @@ int cTextureItem::FUN_004bfd70()
 	m_unk0x06 &= 0xfffd;
 	if (m_name[0] != 0) {
 		int len = strlen(m_name);
-		sTgaImage image;
+		cTGABitmap image;
 		if (m_unk0x8c == 9) {
 			int i;
 			for (i = len; i >= 0 && m_name[i] != '\\'; i--) {

@@ -186,9 +186,9 @@ void cWeaponThunderBall::FUN_004a2f10()
 		((cTBRenderer*) gpRenderer)->VTable0x48(m_mesh);
 
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
-		sName24 fireName("Fire");
-		sName24 dropName("Drop");
-		sName24 chargeName("Charge");
+		String24 fireName("Fire");
+		String24 dropName("Drop");
+		String24 chargeName("Charge");
 		static sFileName fireFile("Game Data\\sounds\\weapons\\tbfire.vag");
 		static sFileName dropFile("Game Data\\sounds\\weapons\\tbdrop.vag");
 		static sFileName chargeFile("Game Data\\sounds\\weapons\\loops\\tbcharge.vag");

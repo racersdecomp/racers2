@@ -29,12 +29,12 @@ cReverbArea::cReverbArea(sObjectDesc* p_desc)
 // cReverbArea::`scalar deleting destructor'
 
 // GLOBAL: LEGORACERS2 0x56cd58
-cReverbAreaFactory g_reverbAreaFactory = cReverbAreaFactory("cReverbArea");
+cRegisterReverbArea g_reverbAreaFactory = cRegisterReverbArea("cReverbArea");
 // GLOBAL: LEGORACERS2 0x542260
 cObjectFactory* g_unk0x542260 = &g_reverbAreaFactory;
 
 // FUNCTION: LEGORACERS2 0x43ced0
-cObject* cReverbAreaFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterReverbArea::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -44,12 +44,12 @@ cObject* cReverbAreaFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 }
 
 // GLOBAL: LEGORACERS2 0x56cd38
-cReverbGatewayFactory g_reverbGatewayFactory = cReverbGatewayFactory("cReverbGateway");
+cRegisterReverbGateway g_reverbGatewayFactory = cRegisterReverbGateway("cReverbGateway");
 // GLOBAL: LEGORACERS2 0x542264
 cObjectFactory* g_unk0x542264 = &g_reverbGatewayFactory;
 
 // FUNCTION: LEGORACERS2 0x43cf40
-cObject* cReverbGatewayFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterReverbGateway::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -368,12 +368,12 @@ int FUN_0043dcd0()
 }
 
 // GLOBAL: LEGORACERS2 0x56cd98
-cReverbInitFactory g_reverbInitFactory = cReverbInitFactory("cReverbInit");
+cRegisterReverbInit g_reverbInitFactory = cRegisterReverbInit("cReverbInit");
 // GLOBAL: LEGORACERS2 0x542268
 cObjectFactory* g_unk0x542268 = &g_reverbInitFactory;
 
 // FUNCTION: LEGORACERS2 0x43dd20
-cObject* cReverbInitFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterReverbInit::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cReverbInit(p_desc);
 }

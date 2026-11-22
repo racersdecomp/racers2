@@ -12,7 +12,7 @@ static float g_aisupInvQuarter = 1.0f / g_aisupQuarter;
 
 #include "aisupervisor.h"
 #include "inputstate.h"
-inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sInputDeviceRecord*) this)->CalculateEdgeValues((const sRawInput*) p_state); }
+inline void sAIAnalog::CalculateEdgeValues(const sAIInput* p_state) { ((sEdgeControlData*) this)->CalculateEdgeValues((const sRawInput*) p_state); }
 #include "bergai.h"
 
 #include <math.h>
@@ -45,7 +45,7 @@ typedef cLegoNormalRacer cAIObject0x4472c0;
 #define AF(T, off) AT(T, this, off)
 
 // Unit 0x4483b0 - 0x44b0d0. 0x4483b0 / 0x4483c0 are the maths.h initialiser; 0x4483d0 .. 0x448490
-// are the dynamic initialisers of the globals below (a sName24, three divisions and 0.8 * 3 - 0.8),
+// are the dynamic initialisers of the globals below (a String24, three divisions and 0.8 * 3 - 0.8),
 // not reproduced here.
 
 // GLOBAL: LEGORACERS2 0x531950
@@ -197,9 +197,9 @@ void cLegoRacer::FUN_0044a1b0(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x44a280
-void cLegoRacer::VTable0x3c(const sName24* p_name, void* p_data)
+void cLegoRacer::VTable0x3c(const String24* p_name, void* p_data)
 {
-	const sName24* name = p_name;
+	const String24* name = p_name;
 	if (name->FUN_inline_Equals(&g_hitAPickup)) {
 		if (m_unk0x11c == 0 || m_unk0x11c->m_unk0x46530 != 2) {
 			sAIMessage message;
@@ -629,7 +629,7 @@ cLegoRacer* FUN_004487b0(int p_player)
 		player = FUN_inline_AIPlayers()[AT(int, slot, 0x10)];
 	}
 	sAIObjectDesc* desc = (sAIObjectDesc*) g_unk0x554508[AT(int, slot, 0)];
-	sName24 objName(name);
+	String24 objName(name);
 	((sObjectDesc*) desc)->m_name = objName;
 	desc->m_unk0x48 = player;
 	desc->m_unk0x40 = AT(int, slot, 0xc);
@@ -738,15 +738,15 @@ void cLegoRacer::FUN_004a2f10()
 			m_unk0x88 = FUN_inline_AIMode()->m_unk0x68;
 		}
 		else if (g_unk0x554450 == 5) {
-			m_unk0x88 = (cAIManager*) FUN_004a37f0(&sName24("AI Supervisor Battle"), 1, 0);
+			m_unk0x88 = (cAIManager*) FUN_004a37f0(&String24("AI Supervisor Battle"), 1, 0);
 		}
 		else if (g_unk0x554450 == 6) {
-			m_unk0x88 = (cAIManager*) FUN_004a37f0(&sName24("AI Supervisor Bonus"), 1, 0);
+			m_unk0x88 = (cAIManager*) FUN_004a37f0(&String24("AI Supervisor Bonus"), 1, 0);
 		}
 		else if (g_unk0x554450 == 3) {
-			m_unk0x88 = (cAIManager*) FUN_004a37f0(&sName24("AI Supervisor Explore"), 0, 0);
+			m_unk0x88 = (cAIManager*) FUN_004a37f0(&String24("AI Supervisor Explore"), 0, 0);
 			if (m_unk0x88 == 0) {
-				m_unk0x88 = (cAIManager*) FUN_004a37f0(&sName24("AI Supervisor Foyer"), 1, 0);
+				m_unk0x88 = (cAIManager*) FUN_004a37f0(&String24("AI Supervisor Foyer"), 1, 0);
 			}
 		}
 		((cAIRegistry*) &g_unk0x5543f8)->FUN_00409fc0(this);
@@ -838,7 +838,7 @@ void cLegoRacer::FUN_004a2f10()
 		if (FUN_004b4a60("/startpos") != 0) {
 			FUN_004b4a80("/startpos", name, 0x17);
 		}
-		cObject* start = FUN_004a37f0(&sName24(name), 1, 0);
+		cObject* start = FUN_004a37f0(&String24(name), 1, 0);
 		sVec3 position = *(sVec3*) ((char*) start + 0x58);
 		if (m_unk0x64 == 2) {
 			position.m_y = position.m_y + 10.0f;
@@ -1290,9 +1290,9 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 // FUNCTION: LEGORACERS2 0x44a920
 void cLegoRacer::LoadSounds()
 {
-	static sName24 s_names[6] = {
-		sName24("RacerSoundCheckPoint"), sName24("RacerSoundFinalLap"),    sName24("RacerSoundWin"),
-		sName24("RacerSoundLose"),       sName24("RacerSoundGoldenBrick"), sName24("RacerSoundCarBonus"),
+	static String24 s_names[6] = {
+		String24("RacerSoundCheckPoint"), String24("RacerSoundFinalLap"),    String24("RacerSoundWin"),
+		String24("RacerSoundLose"),       String24("RacerSoundGoldenBrick"), String24("RacerSoundCarBonus"),
 	};
 	static const char* const s_files[6] = {
 		"Game Data\\sounds\\common\\Checkpt.vag",

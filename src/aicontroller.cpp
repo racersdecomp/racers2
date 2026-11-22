@@ -85,7 +85,7 @@ const float g_unk5 = 5.0f;
 const int g_unk0x531f18[2] = {5, 0};
 
 // GLOBAL: LEGORACERS2 0x56f768
-sName24 g_unk0x56f768 = sName24("noname");
+String24 g_unk0x56f768 = String24("noname");
 
 // Divided at start-up from this unit's half (.data) / quarter (.rdata), so the inverse lives in .bss
 // (the gamestatics.h pattern, D15).
@@ -105,13 +105,13 @@ float g_unk0x56f738 = g_unk0x0800 * 3.0f - g_unk0x0800;
 float g_unk0x56f730 = 1.0f / g_unk0x0251;
 
 // GLOBAL: LEGORACERS2 0x56f748
-cAIControllerFactory g_aiControllerFactory = cAIControllerFactory("cBergAIObject");
+cRegisterBergAIObject g_aiControllerFactory = cRegisterBergAIObject("cBergAIObject");
 
 // GLOBAL: LEGORACERS2 0x543560
 cObjectFactory* g_unk0x543560 = &g_aiControllerFactory;
 
 // FUNCTION: LEGORACERS2 0x453450
-cObject* cAIControllerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterBergAIObject::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cAIController(p_desc);
 }
@@ -762,7 +762,7 @@ void cAIController::FUN_00454990(float p_time)
 		return;
 	}
 
-	sRacerProgress* progress = race->FUN_inline_Find(m_car);
+	cCheckPointObjectInfo* progress = race->FUN_inline_Find(m_car);
 	if (progress == 0) {
 		return;
 	}
@@ -813,7 +813,7 @@ void cAIController::FUN_00454b00()
 	if (g_unk0x554450 == 4) {
 		cCheckPointSupervisor* race = ((sAIRaceView*) g_unk0x554474)->m_checkPoints;
 		if (race != 0) {
-			sRacerProgress* progress = race->FUN_inline_Find(m_car);
+			cCheckPointObjectInfo* progress = race->FUN_inline_Find(m_car);
 			if (progress != 0 && progress->m_lap > progress->m_laps) {
 				return;
 			}

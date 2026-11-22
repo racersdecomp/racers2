@@ -44,13 +44,13 @@ const float g_fwMaxRise = 1.545f;
 // match-only name (original unknown): its bare name enters the .bss hash walk and puts it between
 // SFXLaunch and SFXSqueal, as in the original (rules D10/D17; tools/staticorder.py names; b213).
 // GLOBAL: LEGORACERS2 0x572180
-cFireWorkFactory fireWorkFactory = cFireWorkFactory("cFireWork");
+cRegisterFireWork fireWorkFactory = cRegisterFireWork("cFireWork");
 
 // GLOBAL: LEGORACERS2 0x5475d0
 cObjectFactory* g_unk0x5475d0 = &fireWorkFactory;
 
 // FUNCTION: LEGORACERS2 0x474300
-cObject* cFireWorkFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterFireWork::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	char* desc = (char*) p_desc;
 	g_unk0x55449c->m_unk0x80->FUN_00475b40((sVec3*) (desc + 0x34), *(float*) (desc + 0x40));
@@ -66,21 +66,21 @@ cFireWork::cFireWork()
 void cFireWork::Initialise()
 {
 	cPS2SoundInterface* sm = FUN_004af2f0(1);
-	sName24 launchName("Launch");
-	sName24 squealName("Squeal");
-	sName24 explode1Name("Explode1");
-	sName24 explode2Name("Explode2");
-	sName24 crackleName("Crackle");
+	String24 launchName("Launch");
+	String24 squealName("Squeal");
+	String24 explode1Name("Explode1");
+	String24 explode2Name("Explode2");
+	String24 crackleName("Crackle");
 	static sFileName SFXFile1("Game Data\\sounds\\Firework\\launch01.vag");
 	static sFileName SFXFile2("Game Data\\sounds\\Firework\\squeal01.vag");
 	static sFileName SFXFile3("Game Data\\sounds\\Firework\\bang04.vag");
 	static sFileName SFXFile4("Game Data\\sounds\\Firework\\bang03.vag");
 	static sFileName SFXFile5("Game Data\\sounds\\Firework\\bang02.vag");
-	static sInitSoundEffect SFXLaunch(sName24("NON C OBJECT"), launchName, SFXFile1);
-	static sInitSoundEffect SFXSqueal(sName24("NON C OBJECT"), squealName, SFXFile2);
-	static sInitSoundEffect SFXExplode1(sName24("NON C OBJECT"), explode1Name, SFXFile3);
-	static sInitSoundEffect SFXExplode2(sName24("NON C OBJECT"), explode2Name, SFXFile4);
-	static sInitSoundEffect SFXCrackle(sName24("NON C OBJECT"), crackleName, SFXFile5);
+	static sInitSoundEffect SFXLaunch(String24("NON C OBJECT"), launchName, SFXFile1);
+	static sInitSoundEffect SFXSqueal(String24("NON C OBJECT"), squealName, SFXFile2);
+	static sInitSoundEffect SFXExplode1(String24("NON C OBJECT"), explode1Name, SFXFile3);
+	static sInitSoundEffect SFXExplode2(String24("NON C OBJECT"), explode2Name, SFXFile4);
+	static sInitSoundEffect SFXCrackle(String24("NON C OBJECT"), crackleName, SFXFile5);
 
 	sm->VTable0x34((sSoundDesc*) &SFXLaunch, (cObject*) this, 0);
 	sm->VTable0x34((sSoundDesc*) &SFXSqueal, (cObject*) this, 0);
@@ -582,7 +582,7 @@ void cFireWork::FUN_004759a0(sVec3* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x475a50
-cUnk0x475a50::cUnk0x475a50()
+cFireWorkManager::cFireWorkManager()
 {
 	for (int i = 0; i < 4; i++) {
 		m_fireworks[i] = new cFireWork;
@@ -590,7 +590,7 @@ cUnk0x475a50::cUnk0x475a50()
 }
 
 // FUNCTION: LEGORACERS2 0x475a90
-cUnk0x475a50::~cUnk0x475a50()
+cFireWorkManager::~cFireWorkManager()
 {
 	for (int i = 3; i >= 0; i--) {
 		delete m_fireworks[i];
@@ -598,7 +598,7 @@ cUnk0x475a50::~cUnk0x475a50()
 }
 
 // FUNCTION: LEGORACERS2 0x475ab0
-void cUnk0x475a50::FUN_00475ab0()
+void cFireWorkManager::FUN_00475ab0()
 {
 	cFireWork** p = m_fireworks;
 	m_enabled = 0;
@@ -608,7 +608,7 @@ void cUnk0x475a50::FUN_00475ab0()
 }
 
 // FUNCTION: LEGORACERS2 0x475ad0
-void cUnk0x475a50::FUN_00475ad0()
+void cFireWorkManager::FUN_00475ad0()
 {
 	for (int i = 0; i < 4; i++) {
 		m_fireworks[i]->VTable0x10();
@@ -616,7 +616,7 @@ void cUnk0x475a50::FUN_00475ad0()
 }
 
 // FUNCTION: LEGORACERS2 0x475af0
-int cUnk0x475a50::FUN_00475af0()
+int cFireWorkManager::FUN_00475af0()
 {
 	if (m_enabled == 0) {
 		return 1;
@@ -630,7 +630,7 @@ int cUnk0x475a50::FUN_00475af0()
 }
 
 // FUNCTION: LEGORACERS2 0x475b20
-void cUnk0x475a50::FUN_00475b20()
+void cFireWorkManager::FUN_00475b20()
 {
 	if (m_enabled != 0) {
 		for (int i = 0; i < 4; i++) {
@@ -640,7 +640,7 @@ void cUnk0x475a50::FUN_00475b20()
 }
 
 // FUNCTION: LEGORACERS2 0x475b40
-void cUnk0x475a50::FUN_00475b40(sVec3* p_pos, float p_delay)
+void cFireWorkManager::FUN_00475b40(sVec3* p_pos, float p_delay)
 {
 	cFireWork** p = m_fireworks;
 	for (int i = 0; i < 4; i++, p++) {
@@ -653,7 +653,7 @@ void cUnk0x475a50::FUN_00475b40(sVec3* p_pos, float p_delay)
 }
 
 // FUNCTION: LEGORACERS2 0x475b80
-void cUnk0x475a50::FUN_00475b80(int p_enable)
+void cFireWorkManager::FUN_00475b80(int p_enable)
 {
 	cFireWork** p = m_fireworks;
 	m_enabled = p_enable;

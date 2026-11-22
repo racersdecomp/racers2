@@ -159,7 +159,7 @@ struct sLightningMaterial {
 
 // Description of a lightning object, 0x70 bytes; the object keeps a copy at +0x2038.
 struct sLightningDesc {
-	sLightningDesc() : m_head(0, sName24("NoName"), sName24(g_unk0x553888)) {}
+	sLightningDesc() : m_head(0, String24("NoName"), String24(g_unk0x553888)) {}
 
 	sObjectDescHeader m_head; // 0x00
 	sVec3 m_start;            // 0x34
@@ -233,9 +233,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x537294
-class cLightningFactory : public cObjectFactory {
+class cRegisterLightning : public cObjectFactory {
 public:
-	cLightningFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterLightning(const char* p_name) : cObjectFactory(p_name) {}
 
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x4fdce0
 };

@@ -43,11 +43,11 @@ struct sObjectDescModel : public sObjectDesc {
 };
 
 struct sObjectDescHeadCB {
-	sObjectDescHeadCB(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName);
+	sObjectDescHeadCB(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName);
 
 	sObjectFlags m_flags;   // 0x00
-	sName24 m_name;         // 0x04
-	sName24 m_parentName;   // 0x1c
+	String24 m_name;         // 0x04
+	String24 m_parentName;   // 0x1c
 };
 
 // Same layout as sObjectDesc.

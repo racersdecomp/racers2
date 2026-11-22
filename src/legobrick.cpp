@@ -183,7 +183,7 @@ void cCarBrickManager::FUN_004a2f10()
 	gDetachedBricksManager.FUN_0043eac0();
 
 	static sBrickDesc s_desc(
-		sBrickDescHead(sObjectDescHeader(0, sName24("LegoBrick"), sName24(g_unk0x553888)), sBrickDescBody(sBrickPlacementC(sBrickVec3C(0.0f, 0.0f, 0.0f), sBrickQuatC(sBrickVec3C(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0.0f), 10.0f, sBrickVec3C(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
+		sBrickDescHead(sObjectDescHeader(0, String24("LegoBrick"), String24(g_unk0x553888)), sBrickDescBody(sBrickPlacementC(sBrickVec3C(0.0f, 0.0f, 0.0f), sBrickQuatC(sBrickVec3C(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0.0f), 10.0f, sBrickVec3C(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
 		this);
 
 	if ((m_flags & 0x800000) == 0) {

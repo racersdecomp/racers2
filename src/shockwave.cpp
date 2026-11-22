@@ -26,7 +26,7 @@ static const float c_pi = 3.1415927f;
 // stubs_u24.cpp until its owner is decompiled.
 
 // GLOBAL: LEGORACERS2 0x575e30
-sName24 g_unk0x575e30 = sName24("noname");
+String24 g_unk0x575e30 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x548b98
 float g_unk0x548b98 = 0.5f;
@@ -89,9 +89,9 @@ void cWeaponShockwave::FUN_004a2f10()
 		tex = g_renderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 		m_sparks.m_tex = tex;
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
-		static sName24 chargeName("SWCharge");
-		static sName24 fireName("SWFire");
-		static sName24 rumbleName("SWRumble");
+		static String24 chargeName("SWCharge");
+		static String24 fireName("SWFire");
+		static String24 rumbleName("SWRumble");
 		static sFileName chargeFile("Game Data\\sounds\\weapons\\swcharge.vag");
 		static sFileName fireFile("Game Data\\sounds\\weapons\\swfire.vag");
 		static sFileName rumbleFile("Game Data\\sounds\\weapons\\swrumble.vag");

@@ -52,7 +52,7 @@ static float g_unk0x578048 = k_unk0x5342ac * 3.0f - k_unk0x5342ac;
 static float g_unk0x578040 = 1.0f / k_unk0x5342b0;
 
 // GLOBAL: LEGORACERS2 0x578058
-static sName24 g_unk0x578058 = sName24("noname");
+static String24 g_unk0x578058 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x578044
 static float g_unk0x578044 = 1.0f / k_unk0x5491a8;
@@ -155,7 +155,7 @@ void cNetworkControl::FUN_00493760(int p_id, int p_frames)
 int cNetworkControl::StartServer()
 {
 	gpNetworkManager->VTable0x3c(0);
-	m_gameName = sName24("xxx's Game");
+	m_gameName = String24("xxx's Game");
 	m_gameName.m_name[0] = ((char*) FUN_inline_NetProfile()->m_name.m_name)[0];
 	m_gameName.m_name[1] = ((char*) FUN_inline_NetProfile()->m_name.m_name)[2];
 	m_gameName.m_name[2] = ((char*) FUN_inline_NetProfile()->m_name.m_name)[4];

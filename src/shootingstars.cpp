@@ -74,7 +74,7 @@ inline void FUN_inline_StarAddLayer(sModelMeshLayers* p_layers, int p_id, int p_
 
 // Defined further down, where the original has its initialiser 0x479b50: its name string follows the
 // strings of the functions before it (D14).
-extern cShootingStarsFactory g_shootingStarsFactory;
+extern cRegisterShootingStars g_shootingStarsFactory;
 
 // GLOBAL: LEGORACERS2 0x5478f8
 cObjectFactory* g_unk0x5478f8 = &g_shootingStarsFactory;
@@ -341,10 +341,10 @@ void cShootingStars::VTable0x34(int p_unused)
 }
 
 // GLOBAL: LEGORACERS2 0x572710
-cShootingStarsFactory g_shootingStarsFactory = cShootingStarsFactory("cShootingStars");
+cRegisterShootingStars g_shootingStarsFactory = cRegisterShootingStars("cShootingStars");
 
 // FUNCTION: LEGORACERS2 0x479b70
-cObject* cShootingStarsFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterShootingStars::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cShootingStars(p_desc);
 }

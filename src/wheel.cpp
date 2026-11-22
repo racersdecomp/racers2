@@ -426,13 +426,13 @@ void cWheel::VTable0x4c()
 }
 
 // GLOBAL: LEGORACERS2 0x67b690
-cWheelFactory g_wheelFactory = cWheelFactory("cWheel");
+cRegisterWheel g_wheelFactory = cRegisterWheel("cWheel");
 
 // GLOBAL: LEGORACERS2 0x54aa94
 cObjectFactory* g_unk0x54aa94 = &g_wheelFactory;
 
 // FUNCTION: LEGORACERS2 0x4cd750
-cObject* cWheelFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterWheel::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWheel((sWheelDesc*) p_desc);
 }

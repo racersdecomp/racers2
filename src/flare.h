@@ -50,17 +50,17 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x531044
-class cFlareFactory : public cObjectFactory {
+class cRegisterFlare : public cObjectFactory {
 public:
-	cFlareFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterFlare(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // VTABLE: LEGORACERS2 0x5310a4
-class cFlareCircleFactory : public cObjectFactory {
+class cRegisterFlareCircle : public cObjectFactory {
 public:
-	cFlareCircleFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterFlareCircle(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

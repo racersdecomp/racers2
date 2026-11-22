@@ -11,9 +11,9 @@ class cModel;
 // type (3 is what cSpline uses) is a cardinal spline with the tension m_param. The second matrix
 // is the derivative (used for the tangent).
 // SIZE 0x88
-class cSplineBasis {
+class cCubicSpline {
 public:
-	cSplineBasis(int p_type, float p_param); // 0x4d15e0
+	cCubicSpline(int p_type, float p_param); // 0x4d15e0
 
 	void FUN_004d1610(); // fill m_m / m_d from m_type and m_param
 	void FUN_004d17d0(); // fill m_d from m_m
@@ -76,14 +76,14 @@ public:
 	int m_unk0x70;          // 0x70 number of valid cached samples, -1 = none
 	sVec3 m_cache[16];      // 0x74 points sampled along m_unk0x6c in steps of 1/16
 	float m_cacheLen[16];   // 0x134 distance from the previous sample
-	cSplineBasis* m_basis;  // 0x174
+	cCubicSpline* m_basis;  // 0x174
 	cModel* m_model;        // 0x178 model drawn in the editor
 };
 
 // VTABLE: LEGORACERS2 0x5369d8
-class cSplineFactory : public cObjectFactory {
+class cRegisterSpline : public cObjectFactory {
 public:
-	cSplineFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterSpline(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

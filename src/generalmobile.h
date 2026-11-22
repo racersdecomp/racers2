@@ -99,9 +99,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x536304
-class cGeneralMobileFactory : public cObjectFactory {
+class cRegisterGenMobile : public cObjectFactory {
 public:
-	cGeneralMobileFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterGenMobile(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

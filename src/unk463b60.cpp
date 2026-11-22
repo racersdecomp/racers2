@@ -11,7 +11,7 @@
 // below.
 
 // GLOBAL: LEGORACERS2 0x570d68
-static sName24 g_unk0x570d68 = sName24("noname");
+static String24 g_unk0x570d68 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x545b3c
 static const float k_unk0x545b3c = 0.5f;
@@ -242,7 +242,7 @@ void cCharacterBuilderManager::Initialise(int p_font)
 int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 {
 	int result = 0;
-	sInputDeviceRecord input;
+	sEdgeControlData input;
 	input.m_stickPressed = 0;
 	input.m_stick = 0;
 	input.m_pressed = 0;

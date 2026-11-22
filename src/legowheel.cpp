@@ -48,7 +48,7 @@ extern const float g_unk0x531ae8 = -0.001f;
 float g_unk0x542ef4 = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x56eca0
-sName24 g_unk0x56eca0 = sName24("noname");
+String24 g_unk0x56eca0 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x56ec90
 float g_unk0x56ec90 = 1.0f / g_unk0x542ef4;
@@ -429,14 +429,14 @@ int cLegoWheel::VTable0x24()
 
 // Event notification: forwards the pickup / hit events to the car's parameter object.
 // FUNCTION: LEGORACERS2 0x44c100
-void cLegoWheel::VTable0x3c(const sName24* p_name, void* p_data)
+void cLegoWheel::VTable0x3c(const String24* p_name, void* p_data)
 {
 	cLegoCar* car = (cLegoCar*) m_parent;
 	if (!car) {
 		return;
 	}
 	int p_value = (int) p_data;
-	sName24* name = (sName24*) p_name;
+	String24* name = (String24*) p_name;
 	if (name->FUN_inline_Equals(&g_hitAPickup)) {
 		car->m_unk0x1bc->VTable0x3c(&g_hitAPickup, p_value);
 		return;

@@ -17,9 +17,9 @@ struct sRawInput {
 };
 
 // SIZE 0x10. The methods are in the engine (0x4b92b0, 0x4b9370), not decompiled.
-struct sInputDeviceRecord {
+struct sEdgeControlData {
 	void CalculateEdgeValues(const sRawInput* p_raw);       // update from the raw input
-	void MergeControlData(const sInputDeviceRecord* p_other); // or the other record in
+	void MergeControlData(const sEdgeControlData* p_other); // or the other record in
 
 	unsigned int m_buttons;      // 0x00
 	unsigned int m_pressed;      // 0x04 newly pressed buttons
@@ -34,7 +34,7 @@ public:
 	// one more declaration in this header flips a symbol tie in 0x446790 (G10; same code in 0x4270a0).
 	cSecondaryControls() : m_enabled(0)
 	{
-		sInputDeviceRecord* r = m_devices;
+		sEdgeControlData* r = m_devices;
 		for (int i = 4; i != 0; i--, r++) {
 			r->m_stickPressed = 0;
 			r->m_stick = 0;
@@ -48,14 +48,14 @@ public:
 	cSecondaryControls& FUN_0042b1e0(int p_device);    // enable a device
 	int IsControllerActive(int p_device);             // is a device enabled
 	void ReadSecondaryControllerData(int p_mask);              // poll the devices in the mask
-	sInputDeviceRecord* GetEdgeControlData(int p_device);
+	sEdgeControlData* GetEdgeControlData(int p_device);
 	int FUN_0042b2c0();                         // any input from an enabled device
 	int FUN_0042b300();                         // bit 6 of device 2's pressed buttons after polling
 	unsigned int ReadButtons();                // buttons of the devices 0 - 2 ored
 	int FUN_0042b370(int p_set);         // a count from one of two key tables
 
 	unsigned int m_enabled; // 0x00 bit mask of enabled devices
-	sInputDeviceRecord m_devices[4]; // 0x04
+	sEdgeControlData m_devices[4]; // 0x04
 	sRawInput MouseControlData;                // 0x44 raw input of device 3 (the mouse)
 };
 

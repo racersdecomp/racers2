@@ -222,61 +222,61 @@ scPartitionerInfo* scList32::GetEntry(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x507be0
-scXSpanList::scXSpanList(scInfoList* p_owner, cListPool* p_pool) : cAxisList(p_pool)
+scXSpanList::scXSpanList(scInfoList* p_owner, scNodeBuffer* p_pool) : cAxisList(p_pool)
 {
 	m_owner = p_owner;
 }
 
 // FUNCTION: LEGORACERS2 0x507c10
-float scXSpanList::GetMin(sListNode* p_node)
+float scXSpanList::GetMin(scNodePtr* p_node)
 {
 	return ENTRY(p_node)->m_minX;
 }
 
 // FUNCTION: LEGORACERS2 0x507c20
-int cAxisList::FUN_00507c20(sListNode* p_a, sListNode* p_b)
+int cAxisList::FUN_00507c20(scNodePtr* p_a, scNodePtr* p_b)
 {
 	return FUN_inline_CanCollide(ENTRY(p_a)->m_type, ENTRY(p_b)->m_type);
 }
 
 // FUNCTION: LEGORACERS2 0x507c90
-float scXSpanList::GetMax(sListNode* p_node)
+float scXSpanList::GetMax(scNodePtr* p_node)
 {
 	return ENTRY(p_node)->m_maxX;
 }
 
 // FUNCTION: LEGORACERS2 0x507ca0
-int cAxisList::RemoveEntry(sListNode* p_node)
+int cAxisList::RemoveEntry(scNodePtr* p_node)
 {
 	return RemoveNode(p_node);
 }
 
 // FUNCTION: LEGORACERS2 0x507cb0
-scZSpanList::scZSpanList(scInfoList* p_owner, cListPool* p_pool) : cAxisList(p_pool)
+scZSpanList::scZSpanList(scInfoList* p_owner, scNodeBuffer* p_pool) : cAxisList(p_pool)
 {
 	m_owner = p_owner;
 }
 
 // FUNCTION: LEGORACERS2 0x507ce0
-float scZSpanList::GetMin(sListNode* p_node)
+float scZSpanList::GetMin(scNodePtr* p_node)
 {
 	return ENTRY(p_node)->m_minZ;
 }
 
 // FUNCTION: LEGORACERS2 0x507cf0
-float scZSpanList::GetMax(sListNode* p_node)
+float scZSpanList::GetMax(scNodePtr* p_node)
 {
 	return ENTRY(p_node)->m_maxZ;
 }
 
 // FUNCTION: LEGORACERS2 0x507d00
-int cAxisList::GetIndex(sListNode* p_node)
+int cAxisList::GetIndex(scNodePtr* p_node)
 {
 	return ENTRY(p_node)->m_index;
 }
 
 // FUNCTION: LEGORACERS2 0x507d10
-cBroadPhase::cBroadPhase(int p_capacity, cListPool* p_pool, scInfoList* p_list)
+scPartitionerMobile::scPartitionerMobile(int p_capacity, scNodeBuffer* p_pool, scInfoList* p_list)
 	: m_x(p_list, p_pool), m_z(p_list, p_pool), m_pairsX(p_capacity, p_list), m_pairsZ(p_capacity, p_list)
 {
 	m_list = p_list;
@@ -284,7 +284,7 @@ cBroadPhase::cBroadPhase(int p_capacity, cListPool* p_pool, scInfoList* p_list)
 }
 
 // FUNCTION: LEGORACERS2 0x507d60
-void cBroadPhase::Update()
+void scPartitionerMobile::Update()
 {
 	m_x.FUN_00507ef0(&m_pairsX);
 	m_z.FUN_00507f80(&m_pairsZ);
@@ -324,7 +324,7 @@ int FUN_00507dc0(
 }
 
 // FUNCTION: LEGORACERS2 0x507e10
-int cBroadPhase::Query(scPartitionerInfo* p_box, sCollisionShape** p_buf)
+int scPartitionerMobile::Query(scPartitionerInfo* p_box, sCollisionShape** p_buf)
 {
 	int max = (int) *p_buf;
 	int countX = m_x.Query(p_box, p_buf, max);
@@ -334,7 +334,7 @@ int cBroadPhase::Query(scPartitionerInfo* p_box, sCollisionShape** p_buf)
 }
 
 // FUNCTION: LEGORACERS2 0x507e60
-int cBroadPhase::FUN_00507e60(scPartitionerInfo* p_box, void* p_a, void* p_b, void* p_c)
+int scPartitionerMobile::FUN_00507e60(scPartitionerInfo* p_box, void* p_a, void* p_b, void* p_c)
 {
 	int result;
 	int count;
@@ -360,10 +360,10 @@ void scXSpanList::FUN_00507ef0(scList32* p_pairs)
 {
 	p_pairs->Clear();
 
-	for (sListNode* a = m_head; a; a = a->m_next) {
+	for (scNodePtr* a = m_head; a; a = a->m_next) {
 		float max = GetMax(a);
 
-		for (sListNode* b = a->m_next; b && GetMin(b) <= max; b = b->m_next) {
+		for (scNodePtr* b = a->m_next; b && GetMin(b) <= max; b = b->m_next) {
 			if (FUN_00507c20(a, b)) {
 				if (!p_pairs->Add(GetIndex(a), GetIndex(b))) {
 					return;
@@ -378,10 +378,10 @@ void scZSpanList::FUN_00507f80(scList32* p_pairs)
 {
 	p_pairs->Clear();
 
-	for (sListNode* a = m_head; a; a = a->m_next) {
+	for (scNodePtr* a = m_head; a; a = a->m_next) {
 		float max = GetMax(a);
 
-		for (sListNode* b = a->m_next; b && GetMin(b) <= max; b = b->m_next) {
+		for (scNodePtr* b = a->m_next; b && GetMin(b) <= max; b = b->m_next) {
 			if (FUN_00507c20(a, b)) {
 				if (!p_pairs->Add(GetIndex(a), GetIndex(b))) {
 					return;
@@ -392,9 +392,9 @@ void scZSpanList::FUN_00507f80(scList32* p_pairs)
 }
 
 // FUNCTION: LEGORACERS2 0x508010
-void scXSpanList::Resort(sListNode* p_node)
+void scXSpanList::Resort(scNodePtr* p_node)
 {
-	sListNode* next = p_node->m_next;
+	scNodePtr* next = p_node->m_next;
 	if (next && ENTRY(p_node)->m_minX > ENTRY(next)->m_minX) {
 		do {
 			FUN_inline_XorSwap(p_node->m_data, next->m_data);
@@ -405,7 +405,7 @@ void scXSpanList::Resort(sListNode* p_node)
 		return;
 	}
 
-	sListNode* prev = p_node->m_prev;
+	scNodePtr* prev = p_node->m_prev;
 	if (prev && ENTRY(prev)->m_minX > ENTRY(p_node)->m_minX) {
 		do {
 			FUN_inline_XorSwap(prev->m_data, p_node->m_data);
@@ -420,9 +420,9 @@ void scXSpanList::Resort(sListNode* p_node)
 }
 
 // FUNCTION: LEGORACERS2 0x508100
-void scZSpanList::Resort(sListNode* p_node)
+void scZSpanList::Resort(scNodePtr* p_node)
 {
-	sListNode* next = p_node->m_next;
+	scNodePtr* next = p_node->m_next;
 	if (next && ENTRY(p_node)->m_minZ > ENTRY(next)->m_minZ) {
 		do {
 			FUN_inline_XorSwap(p_node->m_data, next->m_data);
@@ -433,7 +433,7 @@ void scZSpanList::Resort(sListNode* p_node)
 		return;
 	}
 
-	sListNode* prev = p_node->m_prev;
+	scNodePtr* prev = p_node->m_prev;
 	if (prev && ENTRY(prev)->m_minZ > ENTRY(p_node)->m_minZ) {
 		do {
 			FUN_inline_XorSwap(prev->m_data, p_node->m_data);
@@ -453,7 +453,7 @@ int scZSpanList::Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_
 	sCollisionShape** out = p_out;
 	sCollisionShape** end = p_out + p_max;
 
-	for (sListNode* node = m_head; node; node = node->m_next) {
+	for (scNodePtr* node = m_head; node; node = node->m_next) {
 		float min = GetMin(node);
 		float max = GetMax(node);
 
@@ -479,7 +479,7 @@ int scXSpanList::Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_
 	sCollisionShape** out = p_out;
 	sCollisionShape** end = p_out + p_max;
 
-	for (sListNode* node = m_head; node; node = node->m_next) {
+	for (scNodePtr* node = m_head; node; node = node->m_next) {
 		float min = GetMin(node);
 		float max = GetMax(node);
 
@@ -500,9 +500,9 @@ int scXSpanList::Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_
 }
 
 // FUNCTION: LEGORACERS2 0x508330
-sListNode* scXSpanList::Add(scPartitionerInfo* p_entry)
+scNodePtr* scXSpanList::Add(scPartitionerInfo* p_entry)
 {
-	sListNode* node;
+	scNodePtr* node;
 	if (!m_head) {
 		node = m_head = p_entry->m_nodeX = m_pool->AllocBefore((int) p_entry, m_head);
 	} else {
@@ -510,7 +510,7 @@ sListNode* scXSpanList::Add(scPartitionerInfo* p_entry)
 		p_entry->m_nodeX = m_head;
 
 		node = m_head;
-		sListNode* next = node->m_next;
+		scNodePtr* next = node->m_next;
 		if (ENTRY(next)->m_minX <= ENTRY(node)->m_minX) {
 			do {
 				FUN_inline_XorSwap(next->m_data, node->m_data);
@@ -529,9 +529,9 @@ sListNode* scXSpanList::Add(scPartitionerInfo* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x5083e0
-sListNode* scZSpanList::Add(scPartitionerInfo* p_entry)
+scNodePtr* scZSpanList::Add(scPartitionerInfo* p_entry)
 {
-	sListNode* node;
+	scNodePtr* node;
 	if (!m_head) {
 		node = m_head = p_entry->m_nodeZ = m_pool->AllocBefore((int) p_entry, m_head);
 	} else {
@@ -539,7 +539,7 @@ sListNode* scZSpanList::Add(scPartitionerInfo* p_entry)
 		p_entry->m_nodeZ = m_head;
 
 		node = m_head;
-		sListNode* next = node->m_next;
+		scNodePtr* next = node->m_next;
 		if (ENTRY(next)->m_minZ <= ENTRY(node)->m_minZ) {
 			do {
 				FUN_inline_XorSwap(next->m_data, node->m_data);

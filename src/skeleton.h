@@ -46,13 +46,13 @@ class cSkeleton;
 
 // A bone (0x48 bytes). The constructor is empty and out of line (0x460680, shared with other
 // classes by the linker).
-struct sSkelBone {
-	sSkelBone();
+struct cBone {
+	cBone();
 	void FUN_004f60f0(const short* p_entry, cSkeleton* p_owner); // init from a file entry
 	void CalcBonePos();                                          // compute the world rotation / position
 
 	cSkeleton* m_owner;   // 0x00
-	sSkelBone* m_parent;  // 0x04
+	cBone* m_parent;  // 0x04
 	int m_index;          // 0x08
 	int m_parentIndex;    // 0x0c -1 = the root of the skeleton
 	sVec3 m_offset;       // 0x10 offset from the parent
@@ -106,7 +106,7 @@ public:
 
 	unsigned int m_unk0x18c;     // 0x18c flags
 	int m_unk0x190;              // 0x190 number of bones
-	sSkelBone* m_unk0x194;       // 0x194 bones (array of 0x48 byte entries)
+	cBone* m_unk0x194;       // 0x194 bones (array of 0x48 byte entries)
 	int m_unk0x198;              // 0x198 index of the controlled bone, -1 = none
 	sVec3 m_unk0x19c;            // 0x19c target point
 	sVec3 m_unk0x1a8;            // 0x1a8 up vector for the look-at
@@ -128,11 +128,11 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x5365a4
-class cSkeletonFactory : public cObjectFactory {
+class cRegisterSkeleton : public cObjectFactory {
 public:
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x08() { return 1; }
-	cSkeletonFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterSkeleton(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 	int VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV);

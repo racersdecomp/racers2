@@ -86,7 +86,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	float t = p_time; // match-only: the original copies the time step through the FPU (fld / fstp)
 	g_unk0x5790d4 = t;
 	FUN_004e6aa0();
-	int count = RespondToCollisions((cContactBuffer**) &p_time);
+	int count = RespondToCollisions((scCollisionManager**) &p_time);
 	g_forceList.FUN_004fbe50();
 	g_forceList.FUN_004fbe60((sContact*) *(int*) &p_time, count);
 
@@ -164,7 +164,7 @@ inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, sVec3* p_lin, sVec3* p_
 }
 
 // FUNCTION: LEGORACERS2 0x4e6ad0
-int cObjectList::RespondToCollisions(cContactBuffer** p_out)
+int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 {
 	if (!pCollisionSystem) {
 		return 0;

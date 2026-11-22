@@ -50,7 +50,7 @@ public:
 	int m_unk0x00;     // 0x00
 	int m_unk0x04;     // 0x04
 	int m_unk0x08;     // 0x08
-	sName24 m_name;    // 0x0c
+	String24 m_name;    // 0x0c
 	cObject* m_unk0x24; // 0x24 the object the listener follows
 	float m_unk0x28;   // 0x28
 	float m_unk0x2c;   // 0x2c
@@ -119,8 +119,8 @@ public:
 	int m_unk0x40;               // 0x40
 	cObject* m_owner;            // 0x44
 	int m_unk0x48;               // 0x48 0 for "NON C OBJECT"
-	sName24 m_ownerName;         // 0x4c
-	sName24 m_name;              // 0x64
+	String24 m_ownerName;         // 0x4c
+	String24 m_name;              // 0x64
 	float m_pitch;               // 0x7c
 	float m_volume;              // 0x80
 	float m_pan;                 // 0x84
@@ -153,7 +153,7 @@ struct sSoundDesc {
 	// p_unk0xd8: 1 everywhere except the start-light sounds (0x40f7e0), which the original builds with 0.
 	// Argument order (name, file, owner) as the PS2 build's sInitSoundEffect constructor; the original's callers
 	// build their temporaries right to left: owner, file, name (0x496860).
-	sSoundDesc(const sName24& p_name, const sFileName& p_file, const sName24& p_ownerName, int p_unk0xd8 = 1)
+	sSoundDesc(const String24& p_name, const sFileName& p_file, const String24& p_ownerName, int p_unk0xd8 = 1)
 		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
 		  m_unk0xd4(0), m_unk0xd8(p_unk0xd8), m_unk0xdc(1), m_priority(5), m_unk0xe4(30.0f), m_unk0xe8(150.0f), m_unk0xec(0),
 		  m_unk0xf0(0), m_unk0xf4(0), m_unk0xf8(0)
@@ -165,13 +165,13 @@ struct sSoundDesc {
 		m_unk0xfc[4] = 0;
 		m_unk0xfc[5] = 0;
 		m_unk0x114 = 0;
-		m_unk0xb0 = sName24("Empty");
+		m_unk0xb0 = String24("Empty");
 	}
 
-	sName24 m_ownerName;     // 0x00
-	sName24 m_name;          // 0x18
+	String24 m_ownerName;     // 0x00
+	String24 m_name;          // 0x18
 	sFileName m_file;        // 0x30
-	sName24 m_unk0xb0;       // 0xb0
+	String24 m_unk0xb0;       // 0xb0
 	float m_volume;          // 0xc8
 	float m_pan;             // 0xcc
 	float m_pitch;           // 0xd0
@@ -226,7 +226,7 @@ public:
 	virtual void VTable0x38() = 0;
 	virtual void VTable0x3c(cSoundVoice* p_voice) = 0;
 	virtual void VTable0x40(cObject* p_owner) = 0;
-	virtual cSoundVoice* VTable0x44(cObject* p_owner, const sName24* p_name) = 0;
+	virtual cSoundVoice* VTable0x44(cObject* p_owner, const String24* p_name) = 0;
 	virtual int VTable0x48(int p_index) = 0;
 	virtual void VTable0x4c(int, int, int) = 0;
 	virtual void VTable0x50(int) = 0;
@@ -237,7 +237,7 @@ public:
 	virtual void VTable0x64(int p_pause) = 0;
 	virtual void VTable0x68(float p_left, float p_right) = 0;
 	virtual void VTable0x6c(float* p_left, float* p_right) = 0;
-	virtual void VTable0x70(sName24* p_name, cObject* p_owner) = 0; // registers a camera as listener
+	virtual void VTable0x70(String24* p_name, cObject* p_owner) = 0; // registers a camera as listener
 	virtual void VTable0x74(cObject* p_object) = 0; // takes the camera that was registered
 	virtual void VTable0x78(cObject* p_object, int p_value) = 0;
 	virtual void VTable0x7c(cObject* p_object, int p_value) = 0;
@@ -283,7 +283,7 @@ public:
 	void VTable0x38() {}                                                  // vtable+0x38
 	void VTable0x3c(cSoundVoice* p_voice);                                // vtable+0x3c
 	void VTable0x40(cObject* p_owner);                                    // vtable+0x40
-	cSoundVoice* VTable0x44(cObject* p_owner, const sName24* p_name);     // vtable+0x44
+	cSoundVoice* VTable0x44(cObject* p_owner, const String24* p_name);     // vtable+0x44
 	int VTable0x48(int p_index);                                          // vtable+0x48
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
 	void VTable0x4c(int, int, int) {}                                     // vtable+0x4c
@@ -297,7 +297,7 @@ public:
 	void VTable0x64(int p_pause);                                         // vtable+0x64 pause / resume CD
 	void VTable0x68(float p_left, float p_right);                         // vtable+0x68 set CD volume
 	void VTable0x6c(float* p_left, float* p_right);                       // vtable+0x6c get CD volume
-	void VTable0x70(sName24* p_name, cObject* p_owner);                   // vtable+0x70 0x4b0c20 add a listener
+	void VTable0x70(String24* p_name, cObject* p_owner);                   // vtable+0x70 0x4b0c20 add a listener
 	void VTable0x74(cObject* p_object);                                   // vtable+0x74 0x4b0c60 remove it
 	void VTable0x78(cObject* p_object, int p_value);                      // vtable+0x78 0x4b0ca0
 	void VTable0x7c(cObject* p_object, int p_value);                      // vtable+0x7c 0x4b0cc0

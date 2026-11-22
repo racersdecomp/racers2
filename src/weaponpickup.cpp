@@ -41,10 +41,10 @@ inline void FUN_inline_SetHidden(unsigned int* p_flags)
 
 // Defined further down, where the original has its initialiser 0x4899b0: its name string follows the
 // strings of the functions before it (D14).
-extern cWeaponPickupFactory g_weaponPickupFactory;
+extern cRegisterWeaponPickup g_weaponPickupFactory;
 
 // GLOBAL: LEGORACERS2 0x575920
-sMobileDescBitsInit MyInitSpinBrickGM = sMobileDescBitsInit(sObjectDescHeader(2, sName24("PowerupBrick"), sName24(g_unk0x553888)),
+sMobileDescBitsInit MyInitSpinBrickGM = sMobileDescBitsInit(sObjectDescHeader(2, String24("PowerupBrick"), String24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\common\\models\\pickups\\yellow_brick.md2"), 0);
@@ -84,7 +84,7 @@ void cWeaponPickup::FUN_004a2f10()
 		m_child = new cGeneralMobile(8, (sGeneralMobileDesc*) &MyInitSpinBrickGM);
 		m_child->m_flags |= 0x400000;
 		cPS2SoundInterface* sound = FUN_004af2f0(1);
-		static sName24 s_name = sName24("Rev");
+		static String24 s_name = String24("Rev");
 		static sFileName s_file = sFileName("Game Data\\sounds\\common\\weppick.vag");
 		sSoundDesc desc(s_name, s_file, m_name);
 		sound->VTable0x34(&desc, this, zero);
@@ -290,10 +290,10 @@ void cWeaponPickup::Render()
 }
 
 // GLOBAL: LEGORACERS2 0x575900
-cWeaponPickupFactory g_weaponPickupFactory = cWeaponPickupFactory("cWeaponPickup");
+cRegisterWeaponPickup g_weaponPickupFactory = cRegisterWeaponPickup("cWeaponPickup");
 
 // FUNCTION: LEGORACERS2 0x4899d0
-cObject* cWeaponPickupFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterWeaponPickup::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWeaponPickup(p_desc);
 }

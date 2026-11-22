@@ -15,7 +15,7 @@
 // below. The next unit's initialiser pair starts at 0x4483b0.
 
 // GLOBAL: LEGORACERS2 0x56eb68
-static sName24 g_unk0x56eb68 = sName24("noname");
+static String24 g_unk0x56eb68 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x542c54
 static const float k_unk0x542c54 = 0.5f;
@@ -106,10 +106,10 @@ void cLegoNormalRacer::FUN_004a2f10()
 	m_unk0x1fc = 0;
 	m_unk0x200 = 0;
 	if (m_unk0x64 == 1 || m_unk0x64 == 5 || m_unk0x64 == 6) {
-		sName24 name(g_unk0x542c58);
+		String24 name(g_unk0x542c58);
 		m_unk0x90 = name;
 	} else if (m_unk0x64 == 3) {
-		sName24 name(g_unk0x542c68);
+		String24 name(g_unk0x542c68);
 		m_unk0x90 = name;
 	}
 	cLegoRacer::FUN_004a2f10();

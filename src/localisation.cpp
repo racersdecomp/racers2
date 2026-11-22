@@ -22,7 +22,7 @@ cLocalisationStringsManager::cLocalisationStringsManager()
 	m_strings = NULL;
 	m_lookup = NULL;
 
-	sName24 notAString("Not A String");
+	String24 notAString("Not A String");
 	char* src = notAString.m_name;
 	wchar_t* dst = m_NotAString;
 	char c;

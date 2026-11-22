@@ -37,7 +37,7 @@ struct sSpecialString {
 	wchar_t m_text[16]; // 0x20 the replacement
 };
 
-class cUnk0x679b74 {
+class cSpecialCharManager {
 public:
 	void Initialise();                                               // fill from the tables at 0x53fcf0 / 0x53fe10 (glyphtable.cpp)
 	void FUN_00433640();                                               // reset and free

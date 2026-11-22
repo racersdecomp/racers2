@@ -39,7 +39,7 @@ const float g_unk0x531594 = 8.0f;
 const float g_unk0x531598 = 0.3f;
 
 // GLOBAL: LEGORACERS2 0x56d980
-static sName24 g_lcNoname = sName24("noname");
+static String24 g_lcNoname = String24("noname");
 
 // Derived values: the inverses and the blend factor are computed at start-up from the constants above.
 // GLOBAL: LEGORACERS2 0x5424b4
@@ -71,10 +71,10 @@ sFileName g_wheelModels[14] = {
 	sFileName("Game Data\\Arctic\\Cars\\Models\\buggy_wheel.MD2")};
 
 // GLOBAL: LEGORACERS2 0x56d6b8
-cLegoCarFactory g_legoCarFactory = cLegoCarFactory("cLegoCar");
+cRegisterLegoCar g_legoCarFactory = cRegisterLegoCar("cLegoCar");
 
 // FUNCTION: LEGORACERS2 0x440830
-cObject* cLegoCarFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterLegoCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	sLegoCarDesc* desc = (sLegoCarDesc*) p_desc;
 	*(sVec3*) &((sGeneralMobileDesc*) desc)->m_unk0x60 = FUN_inline_Vec3(0.44036695f, 0.35294116f, 1.0666666f);
@@ -215,14 +215,14 @@ struct sLcWheelDesc {
 
 // The head of a description with the flag word as sObjectFlags (waterfall.h's sEffectDescHead).
 struct sLcDescHead {
-	sLcDescHead(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName)
+	sLcDescHead(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName)
 		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
 	{
 	}
 
 	sObjectFlags m_flags; // 0x00
-	sName24 m_name;       // 0x04
-	sName24 m_parentName; // 0x1c
+	String24 m_name;       // 0x04
+	String24 m_parentName; // 0x1c
 };
 
 // Description of the car's brick sub-object (cCarBrickManager, legobrick.cpp), 0x3c bytes. The original passes a
@@ -230,7 +230,7 @@ struct sLcDescHead {
 // SIZE 0x3c
 struct sLcBricksDesc {
 	sLcBricksDesc(const sObjectDescHeader& p_unused, int p_layout, cLegoCar* p_car)
-		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888)), m_layout(p_layout),
+		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888)), m_layout(p_layout),
 		  m_car(p_car)
 	{
 	}
@@ -283,7 +283,7 @@ void cLegoCar::FUN_004a2f10()
 {
 	int created = 0;
 	static sLcWheelDesc s_desc(sLcWheelHead(
-		sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
+		sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
 		sLcWheelBody(sPlacementDescC(sLcVec3C(0.0f, 0.0f, 0.0f), sLcQuatC(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.1f, 0.0f), 10.0f,
 					 sLcVec3C(1.0f, 1.0f, 1.0f)),
 		g_wheelModels[0]
@@ -324,7 +324,7 @@ void cLegoCar::FUN_004a2f10()
 			s_desc.m_unk0x11c = 4000.0f;
 			s_desc.m_unk0x120 = 0.6f;
 			s_desc.m_unk0x114 = 0.45f;
-			s_desc.m_head.m_head.m_name = sName24("Car x Wheel x");
+			s_desc.m_head.m_head.m_name = String24("Car x Wheel x");
 			s_desc.m_head.m_head.m_name.m_name[0xc] = (char) i + '0';
 			s_desc.m_head.m_head.m_name.m_name[4] = (char) FUN_inline_At<int>(m_unk0x1bc, 0x58) + '0';
 			s_desc.m_head.m_model = g_wheelModels[*FUN_inline_At<int*>(gpRaceData, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c)];
@@ -366,20 +366,20 @@ void cLegoCar::FUN_004a2f10()
 			}
 		}
 		// the brick sub-object (m_unk0x298)
-		sLcBricksDesc bricksDesc(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)), m_unk0x294, this);
+		sLcBricksDesc bricksDesc(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)), m_unk0x294, this);
 		m_unk0x298 = new cCarBrickManager((sObjectDesc*) &bricksDesc);
 		m_unk0x298->m_flags |= 0x400000;
 		// sounds
 		cPS2SoundInterface* snd = FUN_004af2f0(1);
-		sName24 nameRev("Rev");
-		sName24 nameIdle("Idle");
-		sName24 nameSkid("Skid");
-		sName24 nameWhoosh("Whoosh");
-		sName24 nameBoom("Boom");
-		sName24 namePitHum("PitHum");
-		sName24 namePitAdd("PitAddBrick");
-		sName24 nameLost("BrickLost");
-		sName24 nameBroken("ChassisBroken");
+		String24 nameRev("Rev");
+		String24 nameIdle("Idle");
+		String24 nameSkid("Skid");
+		String24 nameWhoosh("Whoosh");
+		String24 nameBoom("Boom");
+		String24 namePitHum("PitHum");
+		String24 namePitAdd("PitAddBrick");
+		String24 nameLost("BrickLost");
+		String24 nameBroken("ChassisBroken");
 		static sLcFileName s_fileRev;
 		static sLcFileName s_fileIdle;
 		switch (m_unk0x228) {
@@ -1046,7 +1046,7 @@ struct sLcCarBody : public sLcWheelBody {
 
 // The default header of a description: no flags, "NoName", the default parent name.
 struct sLcDefaultHeader : public sObjectDescHeader {
-	sLcDefaultHeader() : sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)) {}
+	sLcDefaultHeader() : sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)) {}
 };
 
 // SIZE 0x104
@@ -1110,12 +1110,12 @@ cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos
 	static sLcCarExtra s_extra(2.4f, 2.4f, 0.7f);
 	static sLcCarFullDesc s_full(s_desc, p_params, 0, &s_extra);
 	void* entry = (char*) gpRaceData + FUN_inline_At<int>(p_params, 0x58) * 0x344 + 0x6c;
-	s_desc.m_head.m_head.m_name = sName24(p_name);
-	s_full.m_desc.m_head.m_head.m_name = sName24(p_name);
+	s_desc.m_head.m_head.m_name = String24(p_name);
+	s_full.m_desc.m_head.m_head.m_name = String24(p_name);
 	s_desc.m_unk0xf0 = 10000.0f;
 	s_full.m_entry = entry;
 	s_full.m_params = p_params;
-	return g_objectFactoryList.ObjectFactory((const char*) &sName24("cLegoCar"), 0x110, (sObjectDesc*) &s_full, 1);
+	return g_objectFactoryList.ObjectFactory((const char*) &String24("cLegoCar"), 0x110, (sObjectDesc*) &s_full, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4436e0
@@ -1184,10 +1184,10 @@ void cLegoCar::CalcWheeliePosOffset(sVec3* p_out, sQuat* p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x4439f0
-void cLegoCar::VTable0x3c(const sName24* p_name, void* p_data)
+void cLegoCar::VTable0x3c(const String24* p_name, void* p_data)
 {
 	int p_value = (int) p_data;
-	sName24* name = (sName24*) p_name;
+	String24* name = (String24*) p_name;
 	if (name->FUN_inline_Equals(&g_hitAPickup)) {
 		m_unk0x1bc->VTable0x3c(&g_hitAPickup, p_value);
 		return;

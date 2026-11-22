@@ -106,9 +106,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x5368bc
-class cWheelFactory : public cObjectFactory {
+class cRegisterWheel : public cObjectFactory {
 public:
-	cWheelFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterWheel(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

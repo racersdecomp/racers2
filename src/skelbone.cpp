@@ -1,6 +1,6 @@
 #include "skeleton.h"
 
-// The skeleton bone (sSkelBone, skeleton.h): initialisation from a file entry and the world
+// The skeleton bone (cBone, skeleton.h): initialisation from a file entry and the world
 // transform. Unit 0x4f60d0 - 0x4f6300; its constructor (0x460680) is shared and out of line.
 
 // Constant temporaries: a vector, and a quaternion from a vector part and w (file-local; the
@@ -22,7 +22,7 @@ struct sSkelQuat : public sQuat {
 };
 
 // FUNCTION: LEGORACERS2 0x4f60f0
-void sSkelBone::FUN_004f60f0(const short* p_entry, cSkeleton* p_owner)
+void cBone::FUN_004f60f0(const short* p_entry, cSkeleton* p_owner)
 {
 	m_owner = p_owner;
 	m_index = p_entry[0];
@@ -42,7 +42,7 @@ void sSkelBone::FUN_004f60f0(const short* p_entry, cSkeleton* p_owner)
 // rotated by the parent (or, for the root, offset by the owner's position and rotated by its
 // body rotation) plus the parent's position.
 // FUNCTION: LEGORACERS2 0x4f61a0
-void sSkelBone::CalcBonePos()
+void cBone::CalcBonePos()
 {
 	if (m_parentIndex >= 0) {
 		m_worldRot = m_parent->m_worldRot;

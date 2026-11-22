@@ -625,7 +625,7 @@ static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int
 
 // Creates Direct3D and the device. Parses the command-line switches through 0x4b4a60 (switch
 // present) / 0x4b4b30 (integer value): "/width", "/height", "/bpp", "/hz", "/device",
-// "/wireframe" (m_fillMode = D3DFILL_WIREFRAME), "/windowed", "/options" (cApp slot 0x90).
+// "/wireframe" (m_fillMode = D3DFILL_WIREFRAME), "/windowed", "/options" (cApplication slot 0x90).
 // Allocates gpDisplayChars, Direct3DCreate8(D3D_SDK_VERSION), EnumAdapters, picks the first
 // adapter with hardware T&L (or "/device"), FindMode, CreateDevice, CheckNVidia, ResetStates, a
 // 4x4 white texture, the vertex buffer of 12000 vertices and the two quad index buffers.

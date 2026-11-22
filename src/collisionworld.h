@@ -23,7 +23,7 @@ struct sUnk0x4f53e0 {
 // SIZE 0x10
 class scInfoList : public scListPtr {
 public:
-	scInfoList(cListPool* p_pool);
+	scInfoList(scNodeBuffer* p_pool);
 
 	int FUN_004f5160(scPartitionerInfo* p_item);    // add, returns the handle (-1 on failure?)
 	int FUN_004f5180(scPartitionerInfo* p_item);    // remove, returns -1
@@ -47,10 +47,10 @@ public:
 	int GetClosestMobiles(sVec3* p_centre, float p_radius, int p_a);
 	int RayIntersect(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result);
 
-	cCollisionGrid* m_unk0x00; // 0x00
-	cBroadPhase* m_unk0x04;    // 0x04
+	scPartitionerStatic* m_unk0x00; // 0x00
+	scPartitionerMobile* m_unk0x04;    // 0x04
 	scInfoList* m_unk0x08; // 0x08
-	cListPool* m_unk0x0c;      // 0x0c
+	scNodeBuffer* m_unk0x0c;      // 0x0c
 };
 
 extern scPartitioner* pPartitioner;

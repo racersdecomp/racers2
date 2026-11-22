@@ -121,10 +121,10 @@ void cWeaponNemesis::FUN_004a2f10()
 			m_unk0x457c[i] = g_renderer->LoadTexture(whisp, 0, -1, 1, 1);
 		}
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
-		static sName24 growName("Grow");
-		static sName24 loopName("Loop");
-		static sName24 fadeName("Fade");
-		static sName24 dropName("Drop");
+		static String24 growName("Grow");
+		static String24 loopName("Loop");
+		static String24 fadeName("Fade");
+		static String24 dropName("Drop");
 		static sFileName growFile("Game Data\\sounds\\weapons\\ncharge.vag");
 		static sFileName loopFile("Game Data\\sounds\\common\\looped\\cavewind.vag");
 		static sFileName fadeFile("Game Data\\sounds\\weapons\\ndissap.vag");

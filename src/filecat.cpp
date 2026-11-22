@@ -149,7 +149,7 @@ void sFileName::FUN_004a23e0(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4a2420
-void sFileName::FUN_004a2420(sName24* p_out)
+void sFileName::FUN_004a2420(String24* p_out)
 {
 	char* name = strrchr(m_name, '\\');
 	if (!name) {

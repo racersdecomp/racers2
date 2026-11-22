@@ -15,10 +15,10 @@ class cFoyerHotSpot;
 // the hot spot index.
 // SIZE 0x6c
 // VTABLE: LEGORACERS2 0x530fc4
-class cFoyerHotSpot : public cPosObject {
+class cFoyerHotSpot : public cPositionalObj {
 public:
 	cFoyerHotSpot(sObjectDesc* p_desc)
-		: cPosObject(p_desc), m_radiusSq(FUN_inline_Square(p_desc->m_placement.m_rot.m_x)),
+		: cPositionalObj(p_desc), m_radiusSq(FUN_inline_Square(p_desc->m_placement.m_rot.m_x)),
 		  m_index(*(int*) &p_desc->m_placement.m_rot.m_y)
 	{
 	}
@@ -39,9 +39,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x530fb4
-class cFoyerHotSpotFactory : public cObjectFactory {
+class cRegisterFoyerHotSpot : public cObjectFactory {
 public:
-	cFoyerHotSpotFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterFoyerHotSpot(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

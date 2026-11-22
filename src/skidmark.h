@@ -88,8 +88,8 @@ class cEffectSkidmarks;
 
 // One segment of a ribbon.
 // SIZE 0x50
-struct sSkidSegment {
-	sSkidSegment(); // 0x479e80
+struct cWheelTrack {
+	cWheelTrack(); // 0x479e80
 
 	void FUN_0047a200();
 	int CalculateDirections(const sVec3* p_pos, const sVec3* p_dir, sVec3* p_side, sVec3* p_delta);
@@ -158,7 +158,7 @@ public:
 	float FUN_0047a990();
 	int FUN_0047a9b0();
 
-	sSkidSegment* WheelTracks; // 0x04
+	cWheelTrack* WheelTracks; // 0x04
 	int m_used;           // 0x08
 	int m_counter;        // 0x0c
 	int m_maxQuads;       // 0x10

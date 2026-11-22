@@ -79,7 +79,7 @@ const float g_unk5 = 5.0f;
 const int g_unk0x532254[2] = {5, 0};
 
 // GLOBAL: LEGORACERS2 0x56f850
-sName24 g_unk0x56f850 = sName24("noname");
+String24 g_unk0x56f850 = String24("noname");
 
 // Divided at start-up from this unit's half (.data) / quarter (.rdata), so the inverse lives in .bss
 // (the gamestatics.h pattern, D15).
@@ -99,13 +99,13 @@ float g_unk0x56f844 = g_unk0x0800 * 3.0f - g_unk0x0800;
 float g_unk0x56f820 = 1.0f / g_unk0x0251;
 
 // GLOBAL: LEGORACERS2 0x56f828
-cMechAIObjectFactory g_mechAIObjectFactory = cMechAIObjectFactory("cMechAIObject");
+cRegisterMechAIObject g_mechAIObjectFactory = cRegisterMechAIObject("cMechAIObject");
 
 // GLOBAL: LEGORACERS2 0x5435a8
 cObjectFactory* g_unk0x5435a8 = &g_mechAIObjectFactory;
 
 // FUNCTION: LEGORACERS2 0x4598e0
-cObject* cMechAIObjectFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterMechAIObject::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	// The original object is 0x2e0 bytes (no weapon timer / threshold at 0x2e0 / 0x2e4).
 	void* mem = operator new(0x2e0);
@@ -765,7 +765,7 @@ void cMechAIObject::FUN_0045b060(float p_time)
 		return;
 	}
 
-	sRacerProgress* progress = race->FUN_inline_Find(m_car);
+	cCheckPointObjectInfo* progress = race->FUN_inline_Find(m_car);
 	if (progress == 0) {
 		return;
 	}

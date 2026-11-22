@@ -34,13 +34,13 @@ inline void cCutsceneTarget::FUN_0044a4c0() { ((cLegoRacer*) this)->FUN_0044a4c0
 inline void cCutsceneTarget::FUN_0044a4e0() { ((cLegoRacer*) this)->FUN_0044a4e0(); }
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x47ee30/0x47ee40, 0x572f24), a "noname"
-// sName24 global (0x47ee50/0x47ee60), four float globals computed at start-up (0x47ee70 -
+// String24 global (0x47ee50/0x47ee60), four float globals computed at start-up (0x47ee70 -
 // 0x47ef10) and the static description below (0x47ef30/0x47ef40).
 
 // Description the object is constructed with. (A macro only so that reccmp's GLOBAL parser sees
 // the variable name last on the line.)
 // GLOBAL: LEGORACERS2 0x572de0
-sObjectDescHeader g_unk0x572de0 = sObjectDescHeader(10, sName24("NoName"), sName24(g_unk0x553888));
+sObjectDescHeader g_unk0x572de0 = sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888));
 
 // GLOBAL: LEGORACERS2 0x5332d8
 extern const float g_unk0x5332d8 = 0.5f;
@@ -85,7 +85,7 @@ cCutscene::~cCutscene()
 // the placement are by-value parameters (each temporary is copied into the parameter, then into the static).
 // SIZE 0x84
 struct sCutsceneOverlayDesc {
-	sCutsceneOverlayDesc(const sObjectDescHeader& p_head, sName24 p_unk0x34, sName24 p_unk0x4c)
+	sCutsceneOverlayDesc(const sObjectDescHeader& p_head, String24 p_unk0x34, String24 p_unk0x4c)
 		: m_head(p_head), m_unk0x34(p_unk0x34), m_unk0x4c(p_unk0x4c), m_unk0x64(0.0f), m_unk0x68(1), m_unk0x6c(0.0f),
 		  m_unk0x70(0.0f), m_unk0x74(0.0f), m_unk0x78(0.0f), m_unk0x7c(0.0f), m_unk0x80(0)
 	{
@@ -93,8 +93,8 @@ struct sCutsceneOverlayDesc {
 	~sCutsceneOverlayDesc() {}
 
 	sObjectDescHeader m_head; // 0x00
-	sName24 m_unk0x34;        // 0x34
-	sName24 m_unk0x4c;        // 0x4c (covers sSplineLinkerDesc's 0x5c and 0x60)
+	String24 m_unk0x34;        // 0x34
+	String24 m_unk0x4c;        // 0x4c (covers sSplineLinkerDesc's 0x5c and 0x60)
 	float m_unk0x64;          // 0x64
 	int m_unk0x68;            // 0x68
 	float m_unk0x6c;          // 0x6c
@@ -119,8 +119,8 @@ void cCutscene::FUN_004a2f10()
 
 		// static local at 0x572d58 (not a reccmp GLOBAL: D8)
 		// ?s_desc@?4??FUN_004a2f10@cCutscene@@UAEXXZ@4UsCutsceneOverlayDesc@@A
-		static sCutsceneOverlayDesc s_desc(sObjectDescHeader(10, sName24("NoName"), sName24(g_unk0x553888)),
-										   sName24(g_unk0x553888), sName24(g_unk0x553888));
+		static sCutsceneOverlayDesc s_desc(sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888)),
+										   String24(g_unk0x553888), String24(g_unk0x553888));
 
 		int i;
 		for (i = 0; i < 2; i++) {

@@ -59,7 +59,7 @@ struct sWaterColour : public sMaterialColourValue {
 
 // FUNCTION: LEGORACERS2 0x500290
 sWaterCourseDesc::sWaterCourseDesc()
-	: m_head(0, sName24("NoName"), sName24(g_unk0x553888)), m_origin(0.0f, 0.0f, 0.0f)
+	: m_head(0, String24("NoName"), String24(g_unk0x553888)), m_origin(0.0f, 0.0f, 0.0f)
 {
 	m_numPoints = 8;
 
@@ -106,33 +106,33 @@ cWaterCourse::cWaterCourse(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 }
 
 // Segment set-up accessors (inline members of the segment in the original, by the float argument temporaries).
-static inline void FUN_inline_SetHeights(sWaterSegment* p_seg, float* p_heights)
+static inline void FUN_inline_SetHeights(cWaterCourseGrid* p_seg, float* p_heights)
 {
 	p_seg->m_heights = p_heights;
 }
 
-static inline void FUN_inline_SetVertices(sWaterSegment* p_seg, cWaterVertexBuffer* p_vertices)
+static inline void FUN_inline_SetVertices(cWaterCourseGrid* p_seg, cWaterVertexBuffer* p_vertices)
 {
 	p_seg->m_vertices = p_vertices;
 }
 
-static inline void FUN_inline_SetOrigin(sWaterSegment* p_seg, const sVec2& p_uv)
+static inline void FUN_inline_SetOrigin(cWaterCourseGrid* p_seg, const sVec2& p_uv)
 {
 	*(sVec2*) &p_seg->m_u1 = p_uv;
 	*(sVec2*) &p_seg->m_u0 = p_uv;
 }
 
-static inline void FUN_inline_SetExtent(sWaterSegment* p_seg, const sVec2& p_extent)
+static inline void FUN_inline_SetExtent(cWaterCourseGrid* p_seg, const sVec2& p_extent)
 {
 	*(sVec2*) &p_seg->m_extentU = p_extent;
 }
 
-static inline const sVec2& FUN_inline_GetExtent(const sWaterSegment* p_seg)
+static inline const sVec2& FUN_inline_GetExtent(const cWaterCourseGrid* p_seg)
 {
 	return *(const sVec2*) &p_seg->m_extentU;
 }
 
-static inline void FUN_inline_SetGrid(sWaterSegment* p_seg, int p_grid)
+static inline void FUN_inline_SetGrid(cWaterCourseGrid* p_seg, int p_grid)
 {
 	p_seg->m_grid = p_grid;
 	p_seg->m_built = 0;
@@ -149,7 +149,7 @@ void cWaterCourse::FUN_004a2f10()
 	m_texture0 = -1;
 	m_frame = 0;
 
-	m_segments = new sWaterSegment[count];
+	m_segments = new cWaterCourseGrid[count];
 	m_material = ((cRenderer*) gpRenderer)->FUN_004c0770(&m_desc.m_material, 1);
 	if (m_desc.m_texture0.m_name[0]) {
 		m_texture0 = g_renderer->LoadTexture(m_desc.m_texture0.m_name, 0, -1, 1, 1);
@@ -235,7 +235,7 @@ void cWaterCourse::FUN_004a2f10()
 	sVec2 uv(0.0f, 0.0f);
 	float prevT = 0.0f;
 	for (i = 0; i < m_desc.m_numPoints; i++) {
-		sWaterSegment* seg = &m_segments[i];
+		cWaterCourseGrid* seg = &m_segments[i];
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		FUN_inline_SetHeights(seg, (float*) mm->GetMemory(m_grid * 4, "Water course grid heights"));
 		cWaterVertexBuffer* vb = g_waterRenderer->VTable0x44(0xb, vertexCount, 2, 1);
@@ -280,7 +280,7 @@ void cWaterCourse::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x500d20
-sWaterSegment::sWaterSegment()
+cWaterCourseGrid::cWaterCourseGrid()
 {
 	m_vertices = 0;
 	m_heights = 0;
@@ -338,7 +338,7 @@ int cWaterCourse::VTable0x18(float p_time)
 {
 	m_frame++;
 	for (int i = 0; i < m_desc.m_numPoints; i++) {
-		sWaterSegment* seg = (sWaterSegment*) ((char*) m_segments + i * 0x3c);
+		cWaterCourseGrid* seg = (cWaterCourseGrid*) ((char*) m_segments + i * 0x3c);
 		float a = m_desc.m_scrollSpeed0 * 0.001f;
 		if (m_desc.m_reverse == 0) {
 			seg->m_v0 = a + seg->m_v0;
@@ -364,7 +364,7 @@ int cWaterCourse::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x500f30
-void sWaterSegment::UpdateUVCoords(int p_mode, int p_index, int p_frame, float p_amplitude)
+void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, float p_amplitude)
 {
 	if (p_mode == 1) {
 		// Texture coordinates of both layers, with a ripple in u.
@@ -463,7 +463,7 @@ void cWaterCourse::VTable0x34(int p_unused)
 	cOcclusionDeterminer* map = g_unk0x67bafc;
 	float amplitude = m_desc.m_rippleScale * 0.1f;
 	int i;
-	sWaterSegment* seg;
+	cWaterCourseGrid* seg;
 	if (map && m_segments[0].m_cell == -1) {
 		for (i = 0, seg = m_segments; i < m_desc.m_numPoints; i++, seg++) {
 			((cUnk0x4d40a0*) map)->GetOcclusionLink(&seg->m_centre, seg->m_radius, (unsigned char*) &seg->m_cell);
@@ -471,7 +471,7 @@ void cWaterCourse::VTable0x34(int p_unused)
 	}
 
 	seg = m_segments;
-	sWaterSegment* base = seg; // match-only: second induction pointer for the fields
+	cWaterCourseGrid* base = seg; // match-only: second induction pointer for the fields
 	for (i = 0; i < m_desc.m_numPoints; i++, seg++) {
 		if (!FUN_inline_SphereVisible(&base[i].m_centre, base[i].m_radius)) {
 			continue;
@@ -606,7 +606,7 @@ inline float FUN_inline_WaterLen3(float p_x, double p_y, double p_z)
 
 // Centres the grid's vertices on their bounding box, keeps the heights and the bounding sphere.
 // FUNCTION: LEGORACERS2 0x501880
-void sWaterSegment::CentreGeometry(const sVec3* p_offset)
+void cWaterCourseGrid::CentreGeometry(const sVec3* p_offset)
 {
 	sVec3 min;
 	sVec3 max;
@@ -677,13 +677,13 @@ void sWaterSegment::CentreGeometry(const sVec3* p_offset)
 }
 
 // GLOBAL: LEGORACERS2 0x6f9ba8
-cWaterCourseFactory g_waterCourseFactory = cWaterCourseFactory("cWaterCourse");
+cRegisterWaterCourse g_waterCourseFactory = cRegisterWaterCourse("cWaterCourse");
 
 // GLOBAL: LEGORACERS2 0x54ba5c
 cObjectFactory* g_unk0x54ba5c = &g_waterCourseFactory;
 
 // FUNCTION: LEGORACERS2 0x501af0
-cObject* cWaterCourseFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterWaterCourse::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWaterCourse(p_desc);
 }

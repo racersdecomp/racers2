@@ -13,10 +13,10 @@ struct sMapMarkerParams {
 // corners of the map).
 // SIZE 0x6c
 // VTABLE: LEGORACERS2 0x5306c4
-class cMapMarker : public cPosObject {
+class cMapMarker : public cPositionalObj {
 public:
 	cMapMarker(sObjectDesc* p_desc)
-		: cPosObject(p_desc), m_unk0x64(((sMapMarkerParams*) &p_desc->m_placement.m_rot)->m_unk0x40),
+		: cPositionalObj(p_desc), m_unk0x64(((sMapMarkerParams*) &p_desc->m_placement.m_rot)->m_unk0x40),
 		  m_index(((sMapMarkerParams*) &p_desc->m_placement.m_rot)->m_index)
 	{
 	}
@@ -29,9 +29,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x5306b4
-class cMapMarkerFactory : public cObjectFactory {
+class cRegisterMapMarker : public cObjectFactory {
 public:
-	cMapMarkerFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterMapMarker(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

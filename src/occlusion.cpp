@@ -134,7 +134,7 @@ public:
 	virtual float* S54(int p_index) = 0;
 };
 
-typedef void (__cdecl* tAppPrint)(cApp* p_app, const char* p_format, ...);
+typedef void (__cdecl* tAppPrint)(cApplication* p_app, const char* p_format, ...);
 #define APP_PRINT(app) ((tAppPrint) (*(void***) (app))[0x10 / 4])
 
 // GLOBAL: LEGORACERS2 0x67bafc
@@ -408,7 +408,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		m_unk0xb0 = m_unk0xb4;
 		m_log2Width = FUN_004a5df0(width);
 		for (i = 0; i < m_numLevels; i++) {
-			m_grid[i] = (sOcclusionCell*) cMemorySystem::GetMemorySys()->GetMemory(height * width * 0x20, "Occlusion grid info");
+			m_grid[i] = (cOcclusionGridInfo*) cMemorySystem::GetMemorySys()->GetMemory(height * width * 0x20, "Occlusion grid info");
 			width = width >> 1;
 			height = height >> 1;
 		}
@@ -485,7 +485,7 @@ inline void FUN_inline_Max3(sVec3& p_a, const sVec3& p_b)
 // FUNCTION: LEGORACERS2 0x4d3590
 void cOcclusionDeterminer::FUN_004d3590(cTerrain2* p_terrain)
 {
-	sOcclusionCell* cell = m_grid[0];
+	cOcclusionGridInfo* cell = m_grid[0];
 	int y;
 	int x;
 	int ty;
@@ -529,7 +529,7 @@ void cOcclusionDeterminer::FUN_004d3590(cTerrain2* p_terrain)
 
 	int level;
 	for (level = 1; level < m_numLevels; level++) {
-		sOcclusionCell* dst = m_grid[level];
+		cOcclusionGridInfo* dst = m_grid[level];
 		for (y = 0; y < (m_height >> level); y++) {
 			for (x = 0; x < (m_width >> level); x++, dst++) {
 				dst->m_centre.m_x = 2.1474836e+09f;
@@ -540,7 +540,7 @@ void cOcclusionDeterminer::FUN_004d3590(cTerrain2* p_terrain)
 				dst->m_half.m_z = -2.1474836e+09f;
 				for (ty = 0; ty < 2; ty++) {
 					for (tx = 0; tx < 2; tx++) {
-						sOcclusionCell* src =
+						cOcclusionGridInfo* src =
 							FUN_inline_Cell(level - 1, x * 2 + tx, ty + y * 2);
 						FUN_inline_Min3(dst->m_centre, src->m_centre);
 						FUN_inline_Max3(dst->m_half, src->m_half);
@@ -552,7 +552,7 @@ void cOcclusionDeterminer::FUN_004d3590(cTerrain2* p_terrain)
 
 	// The boxes hold min / max so far: turn them into centre / half size / radius.
 	for (level = 0; level < m_numLevels; level++) {
-		sOcclusionCell* box = m_grid[level];
+		cOcclusionGridInfo* box = m_grid[level];
 		for (y = 0; y < (m_height >> level); y++) {
 			for (x = 0; x < (m_width >> level); x++, box++) {
 				sVec3 half = box->m_half;
@@ -605,7 +605,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 	int cellZ = FUN_inline_FloatToInt(pos.m_z * m_invSizeZ - 0.5f);
 
 	if (cellX >= 0 && cellZ >= 0 && cellX < m_width && cellZ < m_height) {
-		sOcclusionCell* cell = &m_grid[0][(cellZ << m_log2Width) + cellX];
+		cOcclusionGridInfo* cell = &m_grid[0][(cellZ << m_log2Width) + cellX];
 		if ((m_unk0xc8 + cell->m_centre.m_y) + cell->m_half.m_y >= pos.m_y) {
 			pos.m_x = pos.m_x + m_offset.m_x;
 			pos.m_z = pos.m_z + m_offset.m_z;
@@ -678,7 +678,7 @@ int __cdecl FUN_004d3e60(int p_x, int p_y)
 	cTerrain2* terrain = g_unk0x67b854->m_terrain;
 	sTerrainTile* tile = terrain->GetGridInfo(p_x << shift, p_y << shift);
 	if ((TILE_TYPE(tile) & 0xfe) == 0xe) {
-		sOcclusionCell* cell = &g_unk0x67b854->m_grid[0][(p_y << g_unk0x67b854->m_log2Width) + p_x];
+		cOcclusionGridInfo* cell = &g_unk0x67b854->m_grid[0][(p_y << g_unk0x67b854->m_log2Width) + p_x];
 		float top = cell->m_half.m_y + cell->m_centre.m_y;
 		if (g_unk0x67ba70 < top) {
 			g_unk0x67ba70 = top;
@@ -707,7 +707,7 @@ void cOcclusionDeterminer::SetupVisibleGridList(sVec3* p_pos)
 	for (int i = 0; i < m_invisibleCount; i++, entry++) {
 		int gx = entry->m_x;
 		int gy = entry->m_y;
-		sOcclusionCell* cell = FUN_inline_Cell(0, gx, gy);
+		cOcclusionGridInfo* cell = FUN_inline_Cell(0, gx, gy);
 		float top = cell->m_half.m_y + cell->m_centre.m_y;
 		if ((FUN_004d42e0(gx, gy) & 4) == 0) {
 			g_unk0x67b85c = FUN_004d3e10(gx, gy);
@@ -759,7 +759,7 @@ int cOcclusionDeterminer::GetOcclusionLink(sVec3* p_pos, float p_radius, unsigne
 			float maxZ = pos.m_z + p_radius;
 			float top = pos.m_y + p_radius;
 			for (level = 0; level < m_numLevels; level++, cellX = cellX >> 1, cellZ = cellZ >> 1) {
-				sOcclusionCell* cell = (sOcclusionCell*) ((char*) m_grid[level] + ((cellZ << (m_log2Width - level)) + cellX) * 0x20);
+				cOcclusionGridInfo* cell = (cOcclusionGridInfo*) ((char*) m_grid[level] + ((cellZ << (m_log2Width - level)) + cellX) * 0x20);
 				sVec3& centre = cell->m_centre;
 				sVec3 min;
 				min.m_x = centre.m_x - cell->m_half.m_x;
@@ -870,7 +870,7 @@ int cOcclusionDeterminer::FUN_004d4520(float* p_box)
 	static float* s_end = &s_corners.m_corner[7].m_x;
 	g_unk0x67bae8 = 0;
 	g_unk0x67b850 = -1;
-	((sOcclusionCell*) p_box)->FUN_004d5cd0((float*) s_corners.m_corner);
+	((cOcclusionGridInfo*) p_box)->FUN_004d5cd0((float*) s_corners.m_corner);
 	for (s_cursor = (float*) s_corners.m_corner; s_cursor <= s_end; s_cursor += 3) {
 		for (i = 0; i < f->m_count; i++) {
 			float d = DIST(f->m_normals[i], f->m_points[i], s_cursor);
@@ -906,7 +906,7 @@ int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 	int below = level - 1;
 	int width = m_width >> level;
 	int height = m_height >> level;
-	sOcclusionCell* cell = FUN_inline_Cell(level, 0, 0);
+	cOcclusionGridInfo* cell = FUN_inline_Cell(level, 0, 0);
 	sVec3 pos = p_camera->m_pos;
 	sMatrix33 camera;
 	camera.FUN_004a4d30(&p_camera->m_rot);
@@ -952,7 +952,7 @@ void cOcclusionDeterminer::FUN_004d48e0(int p_level, int p_x, int p_y)
 	int next = p_level - 1;
 	int x1 = x + 1;
 	int y1 = y + 1;
-	sOcclusionCell* cell = FUN_inline_Cell(p_level, x, y);
+	cOcclusionGridInfo* cell = FUN_inline_Cell(p_level, x, y);
 	if (next >= 0) {
 		cell->m_state = FUN_004d4520((float*) cell);
 		if (cell->m_state == 8) {
@@ -1007,7 +1007,7 @@ inline void FUN_inline_SetVisibility(sOcclusionRow* p_row, int p_x, int p_y, int
 // FUNCTION: LEGORACERS2 0x4d4a50
 void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 {
-	cApp* app = GetApp();
+	cApplication* app = GetApp();
 	APP_PRINT(app)(app, "Generating occlusion information, please wait ...");
 	float start = (float) (int) gpTimer()->VTable0x08();
 
@@ -1028,17 +1028,17 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 				}
 			}
 
-			cTimer* timer = gpTimer();
+			cMDTimer* timer = gpTimer();
 			float progress = (float) done / total;
 			float minutes = ((float) (int) timer->VTable0x08() - start) * 1.6666667e-05f;
 			if (minutes > 5.0f && progress > 0.0f) {
 				minutes = (1.0f / progress) * minutes;
-				cApp* printer = GetApp();
+				cApplication* printer = GetApp();
 				APP_PRINT(printer)(printer, "Generating occlusion information, %0.1f%% complete, %0.0f minutes left",
 					progress * 100.0f, minutes - minutes * progress);
 			}
 			else {
-				cApp* printer = GetApp();
+				cApplication* printer = GetApp();
 				APP_PRINT(printer)(printer, "Generating occlusion information, %0.1f%% complete", progress * 100.0f);
 			}
 		}
@@ -1150,13 +1150,13 @@ void cOcclusionDeterminer::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1
 			}
 
 			if (groups > 0) {
-				sOcclusionCell* cell = &m_grid[0][(p_y2 << m_log2Width) + p_x2];
+				cOcclusionGridInfo* cell = &m_grid[0][(p_y2 << m_log2Width) + p_x2];
 				for (i = 0; i < g_unk0x67ba6c; i++) {
 					int gx = g_unk0x67b868[i].m_x >> m_unk0xf4;
 					int gy = g_unk0x67b868[i].m_y >> m_unk0xf4;
 					float boxB[24];
 					float boxG[24];
-					sOcclusionCell* other = &m_grid[0][(gy << m_log2Width) + gx];
+					cOcclusionGridInfo* other = &m_grid[0][(gy << m_log2Width) + gx];
 					cell->SetupCornersWithIncrement(boxB, m_unk0xc8);
 					other->SetupCornersWithIncrement(boxG, 0.0f);
 					int outer;
@@ -1201,7 +1201,7 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x
 {
 	float boxB[24];
 	float boxA[24];
-	sOcclusionCell* cellA = &m_grid[0][(p_y1 << m_log2Width) + p_x1];
+	cOcclusionGridInfo* cellA = &m_grid[0][(p_y1 << m_log2Width) + p_x1];
 	m_grid[0][(p_y2 << m_log2Width) + p_x2].SetupCornersWithIncrement(boxB, m_unk0xc8);
 	cellA->SetupCornersWithIncrement(boxA, m_unk0xcc);
 
@@ -1404,7 +1404,7 @@ int cOcclusionDeterminer::GetWorldGridCoordinates(int p_x, int p_y, float* p_out
 }
 
 // FUNCTION: LEGORACERS2 0x4d5cd0
-void sOcclusionCell::FUN_004d5cd0(float* p_out)
+void cOcclusionGridInfo::FUN_004d5cd0(float* p_out)
 {
 	sVec3 lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
 	sVec3 hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
@@ -1419,7 +1419,7 @@ void sOcclusionCell::FUN_004d5cd0(float* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4d5da0
-void sOcclusionCell::SetupCornersWithIncrement(float* p_out, float p_extraHeight)
+void cOcclusionGridInfo::SetupCornersWithIncrement(float* p_out, float p_extraHeight)
 {
 	sVec3 lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
 	sVec3 hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);

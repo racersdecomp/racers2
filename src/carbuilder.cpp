@@ -29,7 +29,7 @@ const float g_unk0x53df20 = 0.5f;
 
 // 0x401050 / 0x401060: dynamic initialiser of g_unk0x553870.
 // GLOBAL: LEGORACERS2 0x553870
-sName24 g_unk0x553870 = sName24("noname");
+String24 g_unk0x553870 = String24("noname");
 
 // 0x401070 / 0x401080
 // GLOBAL: LEGORACERS2 0x553138
@@ -181,7 +181,7 @@ void cBrickManager::FUN_004a2f10()
 		m_numBricks++;
 	} while (n != 0);
 
-	sSlWheelDesc desc(sObjectDescHeader(0xe, sName24("NoName"), sName24(g_unk0x553888)),
+	sSlWheelDesc desc(sObjectDescHeader(0xe, String24("NoName"), String24(g_unk0x553888)),
 		sPlacementDescC(sVec3C(0.0f, 0.0f, 0.0f), sSlQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f));
 	for (int w = 0; w < 9; w++) {
 		*(sFileName*) desc.m_model = g_wheelModels[w];

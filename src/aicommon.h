@@ -26,7 +26,7 @@ public:
 	virtual void VTable0x30();
 	virtual void VTable0x34();
 	virtual void VTable0x38();
-	virtual void VTable0x3c(const sName24* p_name, void* p_data);
+	virtual void VTable0x3c(const String24* p_name, void* p_data);
 
 	char m_unk0x04[0x180 - 4];
 	int m_unk0x180; // 0x180
@@ -54,7 +54,7 @@ public:
 	virtual void VTable0x30();
 	virtual void VTable0x34();
 	virtual void VTable0x38();
-	virtual void VTable0x3c(const sName24* p_name, void* p_data);
+	virtual void VTable0x3c(const String24* p_name, void* p_data);
 
 	cAIEntity* DoesRacerHaveAWeapon(void* p_key); // 0x490130 (bonuspickup.h cUnk0x5544a4): find the entity (by key) in the table at +0x19c
 };

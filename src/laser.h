@@ -46,7 +46,7 @@ struct sLaserVert {
 };
 
 // One drawable quad, as the laser code sees it. The storage is sCloudMesh (clouds.h): the original uses one quad type
-// for both units, so the quads of sLaserBolt are built by sCloudMesh::sCloudMesh (0x46ae60), which sets m_type to 2.
+// for both units, so the quads of cQuadRing are built by sCloudMesh::sCloudMesh (0x46ae60), which sets m_type to 2.
 // SIZE 0x70
 struct sLaserQuad {
 	int m_type;            // 0x00
@@ -58,8 +58,8 @@ struct sLaserQuad {
 
 // The 8 quads that wrap one segment of the beam, plus one spare dword.
 // SIZE 0x384
-struct sLaserBolt {
-	sLaserBolt() {}
+struct cQuadRing {
+	cQuadRing() {}
 
 	void FUN_004787b0(unsigned char p_alpha);
 	void FUN_00478890(const sVec3* p_ringA, const sVec3* p_ringB, const sLaserColor* p_color);
@@ -122,7 +122,7 @@ public:
 	float m_unk0xb4;          // 0xb4
 	float m_unk0xb8;          // 0xb8
 	float m_unk0xbc;          // 0xbc
-	sLaserBolt* m_bolts;      // 0xc0
+	cQuadRing* m_bolts;      // 0xc0
 	float m_time;             // 0xc4
 };
 

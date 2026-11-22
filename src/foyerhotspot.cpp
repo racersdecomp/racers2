@@ -3,10 +3,10 @@
 // Static initialisers: 0x43c230/0x43c240 (2 pi, from maths.h), 0x43c250/0x43c260 (the factory).
 
 // GLOBAL: LEGORACERS2 0x56cc08
-cFoyerHotSpotFactory g_foyerHotSpotFactory = cFoyerHotSpotFactory("cFoyerHotSpot");
+cRegisterFoyerHotSpot g_foyerHotSpotFactory = cRegisterFoyerHotSpot("cFoyerHotSpot");
 
 // FUNCTION: LEGORACERS2 0x43c280
-cObject* cFoyerHotSpotFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterFoyerHotSpot::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cFoyerHotSpot(p_desc);
 }

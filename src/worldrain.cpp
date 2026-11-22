@@ -65,7 +65,7 @@ cWorldRain::cWorldRain(sWorldRainDesc* p_desc, cObject* p_owner)
 // the original, built on first use in three groups).
 struct sThunderNames {
 	sThunderNames() : m_a("Thunder1"), m_b("Thunder2"), m_c("Thunder3") {}
-	sName24 m_a, m_b, m_c;
+	String24 m_a, m_b, m_c;
 };
 
 struct sThunderFiles {
@@ -387,7 +387,7 @@ void cWorldRain::Initialise()
 
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sSoundDesc* descs = &thunderDescs.m_a;
-	sName24* names = &s_nameTable.m_a;
+	String24* names = &s_nameTable.m_a;
 	for (i = 0; i < 3; i++) {
 		sound->VTable0x34(&descs[i], (cObject*) (void*) this, 0);
 		cSoundVoice* voice = sound->VTable0x44((cObject*) (void*) this, &names[i]);
@@ -942,13 +942,13 @@ void cWorldRainManager::Render()
 
 // 0x46d770 / 0x46d780: compiler-generated static initialiser of the factory below.
 // GLOBAL: LEGORACERS2 0x5719f0
-cWorldRainFactory g_worldRainFactory = cWorldRainFactory("cWorldRain");
+cRegisterWorldRain g_worldRainFactory = cRegisterWorldRain("cWorldRain");
 
 // GLOBAL: LEGORACERS2 0x546fc4
 cObjectFactory* g_unk0x546fc4 = &g_worldRainFactory;
 
 // FUNCTION: LEGORACERS2 0x46d7a0
-cObject* cWorldRainFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterWorldRain::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWorldRainManager(p_desc);
 }

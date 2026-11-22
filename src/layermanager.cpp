@@ -20,16 +20,16 @@ static const float c_pi = 3.1415927f;
 
 // Defined further down, where the original has its initialiser 0x4e64f0: its name string follows the
 // strings of the functions before it (D14).
-extern cLayerManagerFactory g_layerManagerFactory;
+extern cRegisterLayerManager g_layerManagerFactory;
 
 // GLOBAL: LEGORACERS2 0x54af24
 cObjectFactory* g_unk0x54af24 = &g_layerManagerFactory;
 
 // GLOBAL: LEGORACERS2 0x67dd20
-cLayerManagerFactory g_layerManagerFactory;
+cRegisterLayerManager g_layerManagerFactory;
 
 // FUNCTION: LEGORACERS2 0x4e6510
-cObject* cLayerManagerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterLayerManager::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cLayerManager(p_desc);
 }
@@ -51,7 +51,7 @@ int cLayerManager::FUN_004e6600()
 }
 
 // FUNCTION: LEGORACERS2 0x4e6610
-int cLayerManager::GetLayerMask(const char* p_name, cBitSet* p_mask)
+int cLayerManager::GetLayerMask(const char* p_name, cLayerMask* p_mask)
 {
 	for (int i = 0; i < 10; i++) {
 		if (!strcmp(m_layerNames[i].m_name, p_name)) {

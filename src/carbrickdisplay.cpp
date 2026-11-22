@@ -12,7 +12,7 @@ static const float c_carBrickPi = 3.1415927f;
 #include "camera.h"
 
 // Static initialisers (not reproduced): 0x46a240/0x46a250 (2 pi, from maths.h), 0x46a260/0x46a270
-// (a "noname" sName24 global at 0x571628), 0x46a280 - 0x46a2c0 (float globals computed at start-up,
+// (a "noname" String24 global at 0x571628), 0x46a280 - 0x46a2c0 (float globals computed at start-up,
 // e.g. 0x571618 = 1.0 / the constant at 0x546f84).
 
 extern sFileName g_wheelModels[]; // legocar.cpp
@@ -20,7 +20,7 @@ extern sFileName g_wheelModels[]; // legocar.cpp
 // The statics of a shared game header (the same as gamestatics.h, with this unit's addresses): a "noname" name,
 // 0.5 in .data, 0.25 in .rdata and their inverses.
 // GLOBAL: LEGORACERS2 0x571628
-static sName24 g_cbdNoname = sName24("noname");
+static String24 g_cbdNoname = String24("noname");
 // GLOBAL: LEGORACERS2 0x546f84
 static float g_cbdHalf = 0.5f;
 // GLOBAL: LEGORACERS2 0x53299c
@@ -66,7 +66,7 @@ void cCarDisplay::Initialise()
 		m_bricks[i] = (cObject*) CreateALegoBrick();
 	}
 
-	sCbdWheelDesc desc(sObjectDescHeader(0xe, sName24("NoName"), sName24(g_unk0x553888)),
+	sCbdWheelDesc desc(sObjectDescHeader(0xe, String24("NoName"), String24(g_unk0x553888)),
 		sPlacementDescC(sVec3C(0.0f, 0.0f, 0.0f), sCbdQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f));
 	for (int w = 0; w < 9; w++) {
 		*(sFileName*) desc.m_model = g_wheelModels[w];

@@ -191,10 +191,10 @@ int cContactForceController::VTable0x20()
 }
 
 // GLOBAL: LEGORACERS2 0x6f99b0
-cForceSpringFactory g_forceSpringFactory = cForceSpringFactory("cForceSpring");
+cRegisterForceSpring g_forceSpringFactory = cRegisterForceSpring("cForceSpring");
 
 // GLOBAL: LEGORACERS2 0x6f9990
-cForceUniJointFactory g_forceUniJointFactory = cForceUniJointFactory("cForceUniJoint");
+cRegisterForceUniJoint g_forceUniJointFactory = cRegisterForceUniJoint("cForceUniJoint");
 
 // SYNTHETIC: LEGORACERS2 0x4e6740
 // cContactForceController::`scalar deleting destructor'

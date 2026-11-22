@@ -20,7 +20,7 @@ static const float k_pi = 3.1415927f;
 // (g_noName), 0x498580/0x498590 and 0x4985b0/0x4985c0 are further dynamic initialisers.
 
 // GLOBAL: LEGORACERS2 0x578600
-static sName24 g_noName = sName24("noname");
+static String24 g_noName = String24("noname");
 
 
 // GLOBAL: LEGORACERS2 0x549618
@@ -348,12 +348,12 @@ void cSandyBonusGame::VTable0x8c()
 		cObject* o;
 
 		sprintf(name, "pickup%i", m_unk0xd8);
-		o = FUN_004a37f0(&(const sName24&) sName24(name), 0, 0);
+		o = FUN_004a37f0(&(const String24&) String24(name), 0, 0);
 
 		if (o) {
 			m_people[m_unk0xd8] = (cBonusPerson*) o;
 			sprintf(name, "target%i", m_unk0xd8);
-			o = FUN_004a37f0(&(const sName24&) sName24(name), 0, 0);
+			o = FUN_004a37f0(&(const String24&) String24(name), 0, 0);
 			m_unk0x15c[m_unk0xd8] = (cBonusPerson*) o;
 			m_unk0x1b8[m_unk0xd8] = 0;
 			m_unk0xd8++;

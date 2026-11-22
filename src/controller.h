@@ -75,7 +75,7 @@ public:
 };
 
 class cController;
-struct sName24;
+struct String24;
 
 // The object gpNetworkManager points at, as this unit uses it (network / replay?).
 class cControllerSync {
@@ -90,7 +90,7 @@ public:
 	virtual void VTable0x1c();                                                   // network: join
 	virtual void VTable0x20();
 	virtual void VTable0x24(void* p_sessions, int* p_count);                     // list sessions
-	virtual int VTable0x28(sName24* p_name);                                     // create session
+	virtual int VTable0x28(String24* p_name);                                     // create session
 	virtual void VTable0x2c(int p_index);                                        // join session
 	virtual void VTable0x30();
 	virtual void VTable0x34();

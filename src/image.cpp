@@ -20,7 +20,7 @@
 #endif
 
 // FUNCTION: LEGORACERS2 0x4f54a0
-int sTgaImage::LoadFile(const char* p_name, int p_unused)
+int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 {
 	sTgaHeader header;
 	int remaining;
@@ -137,7 +137,7 @@ int sTgaImage::LoadFile(const char* p_name, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4f59c0
-void sTgaImage::FUN_004f59c0()
+void cTGABitmap::FUN_004f59c0()
 {
 	// The pixel pointer goes through the mip-level accessor (orig: its dead `cmp al, 1`).
 
@@ -154,13 +154,13 @@ void sTgaImage::FUN_004f59c0()
 }
 
 // FUNCTION: LEGORACERS2 0x4f5a00
-sTgaImage::~sTgaImage()
+cTGABitmap::~cTGABitmap()
 {
 	FUN_004f59c0();
 }
 
 // FUNCTION: LEGORACERS2 0x4f5a10
-int sTgaImage::FUN_004f5a10(const char* p_name)
+int cTGABitmap::FUN_004f5a10(const char* p_name)
 {
 	sTgaHeader header;
 	int result;
@@ -224,7 +224,7 @@ int sTgaImage::FUN_004f5a10(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5c40
-unsigned int sTgaImage::GetPixelColor(int p_x, int p_y)
+unsigned int cTGABitmap::GetPixelColor(int p_x, int p_y)
 {
 	unsigned char* data = FUN_inline_Level(0);
 	int bytes = m_unk0x0c >> 3;
@@ -246,7 +246,7 @@ unsigned int sTgaImage::GetPixelColor(int p_x, int p_y)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5cc0
-sTgaRgba sTgaImage::FUN_004f5cc0(int p_x, int p_y)
+sTgaRgba cTGABitmap::FUN_004f5cc0(int p_x, int p_y)
 {
 	int bytes = m_unk0x0c >> 3;
 	if (bytes != 1) {

@@ -79,26 +79,26 @@ const float g_aiTurnDegrees = 45.0f;
 
 // Defined further down, where the original has its initialiser 0x4b6dd0: its name string follows the
 // strings of the functions before it (D14).
-extern cKillSphereFactory g_killSphereFactory;
+extern cRegisterKillSphere g_killSphereFactory;
 
 // Defined further down, where the original has its initialiser 0x4b6e80: its name string follows the
 // strings of the functions before it (D14).
-extern cKillBoxFactory g_killBoxFactory;
+extern cRegisterKillBox g_killBoxFactory;
 
 // Defined further down, where the original has its initialiser 0x4b6f50: its name string follows the
 // strings of the functions before it (D14).
-extern cKillSphereSupervisorFactory g_killSphereSupervisorFactory;
+extern cRegisterKillSphereSupervisor g_killSphereSupervisorFactory;
 
 // Defined further down, where the original has its initialiser 0x4b6d00: its name string follows the
 // strings of the functions before it (D14).
-extern cAISectionFactory g_aiSectionFactory;
+extern cRegisterAISection g_aiSectionFactory;
 
 // Defined further down, where the original has its initialiser 0x4b6c60: its name string follows the
 // strings of the functions before it (D14).
-extern cAISupervisorFactory g_aiSupervisorFactory;
+extern cRegisterAISupervisor g_aiSupervisorFactory;
 
 // The development-build sphere / box volumes register with this by name.
-#define FIND_KILL_SUPERVISOR() ((cKillSphereSupervisor*) FUN_004a37f0(&sName24("KillSphereSupervisor"), 0, 0))
+#define FIND_KILL_SUPERVISOR() ((cKillSphereSupervisor*) FUN_004a37f0(&String24("KillSphereSupervisor"), 0, 0))
 
 // ---------------------------------------------------------------------------
 // cKillSphere
@@ -400,7 +400,7 @@ void cAISection::FUN_004a2f10()
 
 	if (!GetApp()->VTable0x14()) {
 		unsigned char group = (unsigned char) (desc->m_flags >> 5);
-		cBitSet mask;
+		cLayerMask mask;
 		unsigned int fill = 0;
 		if (group == 0xfc) {
 			fill = 0xffffffff;
@@ -720,9 +720,9 @@ void cAISupervisor::FUN_004b60c0(cAISection* p_section)
 }
 
 // FUNCTION: LEGORACERS2 0x4b60d0
-cObject* cAISupervisor::RegisterObject(int p_car, sName24 p_className, int p_extra)
+cObject* cAISupervisor::RegisterObject(int p_car, String24 p_className, int p_extra)
 {
-	sObjectDescHeader desc(0, sName24("NoName"), sName24(g_unk0x553888));
+	sObjectDescHeader desc(0, String24("NoName"), String24(g_unk0x553888));
 	desc.m_name = p_className;
 	cObject* object = g_objectFactoryList.ObjectFactory((const char*) &p_className, 0x34, (sObjectDesc*) &desc, 1);
 	m_agents[m_agentCount] = (sAIAgent*) object;
@@ -1197,16 +1197,16 @@ int cAISupervisor::RecurseIPIFBackward(cAISection* p_from, cAISection* p_to, int
 // ---------------------------------------------------------------------------
 
 // GLOBAL: LEGORACERS2 0x679c28
-cAISupervisorFactory g_aiSupervisorFactory = cAISupervisorFactory("cAISupervisor");
+cRegisterAISupervisor g_aiSupervisorFactory = cRegisterAISupervisor("cAISupervisor");
 
 // FUNCTION: LEGORACERS2 0x4b6c80
-cObject* cAISupervisorFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterAISupervisor::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cAISupervisor(p_desc);
 }
 
 // FUNCTION: LEGORACERS2 0x4b6cb0
-int cAISupervisorFactory::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
+int cRegisterAISupervisor::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
 {
 	if (p_c < 2) {
 		sObjectDesc* desc = (sObjectDesc*) p_buffer;
@@ -1218,10 +1218,10 @@ int cAISupervisorFactory::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsig
 }
 
 // GLOBAL: LEGORACERS2 0x679c08
-cAISectionFactory g_aiSectionFactory = cAISectionFactory("cAISection");
+cRegisterAISection g_aiSectionFactory = cRegisterAISection("cAISection");
 
 // FUNCTION: LEGORACERS2 0x4b6d20
-cObject* cAISectionFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterAISection::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -1231,19 +1231,19 @@ cObject* cAISectionFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 }
 
 // GLOBAL: LEGORACERS2 0x679ba8
-cAIQuadFactory g_aiQuadFactory = cAIQuadFactory("cAIQuad");
+cRegisterAIQuad g_aiQuadFactory = cRegisterAIQuad("cAIQuad");
 
 // FUNCTION: LEGORACERS2 0x4b6d90
-cObject* cAIQuadFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterAIQuad::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cAIQuad(p_desc);
 }
 
 // GLOBAL: LEGORACERS2 0x679bc8
-cKillSphereFactory g_killSphereFactory = cKillSphereFactory("cKillSphere");
+cRegisterKillSphere g_killSphereFactory = cRegisterKillSphere("cKillSphere");
 
 // FUNCTION: LEGORACERS2 0x4b6df0
-cObject* cKillSphereFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterKillSphere::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -1253,10 +1253,10 @@ cObject* cKillSphereFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 }
 
 // GLOBAL: LEGORACERS2 0x679b88
-cKillBoxFactory g_killBoxFactory = cKillBoxFactory("cKillBox");
+cRegisterKillBox g_killBoxFactory = cRegisterKillBox("cKillBox");
 
 // FUNCTION: LEGORACERS2 0x4b6ea0
-cObject* cKillBoxFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterKillBox::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -1266,10 +1266,10 @@ cObject* cKillBoxFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 }
 
 // GLOBAL: LEGORACERS2 0x679be8
-cKillSphereSupervisorFactory g_killSphereSupervisorFactory = cKillSphereSupervisorFactory("cKillSphereSupervisor");
+cRegisterKillSphereSupervisor g_killSphereSupervisorFactory = cRegisterKillSphereSupervisor("cKillSphereSupervisor");
 
 // FUNCTION: LEGORACERS2 0x4b6f70
-cObject* cKillSphereSupervisorFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterKillSphereSupervisor::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cKillSphereSupervisor(p_desc);
 }

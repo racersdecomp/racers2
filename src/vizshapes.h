@@ -80,7 +80,7 @@ public:
 	int m_count;    // 0x0c
 };
 
-class cVizVertexBatch : public cVizBatch {
+class vzVertexPack : public cVizBatch {
 public:
 	void FUN_005028f0(int p_a, sVizColour p_colour, vzPhysics* p_transform, vzPhysics* p_transform2);
 	int FUN_00502c90(int p_count);
@@ -88,7 +88,7 @@ public:
 	cVizVertexBuffer* FUN_inline_Buffer() { return (cVizVertexBuffer*) m_buffer; }
 };
 
-class cVizIndexBatch : public cVizBatch {
+class vzTrianglePack : public cVizBatch {
 public:
 	void FUN_00502a20(int p_a, int p_count, int p_flip);
 	int FUN_00502cc0(int p_count);

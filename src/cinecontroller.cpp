@@ -28,7 +28,7 @@ float g_unk0x56f998 = g_unk0x53247c * 3.0f - g_unk0x53247c;
 float g_unk0x56f990 = 1.0f / g_unk0x532480;
 
 // GLOBAL: LEGORACERS2 0x56f9a8
-sName24 g_unk0x56f9a8 = sName24("noname");
+String24 g_unk0x56f9a8 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x56f994
 float g_unk0x56f994 = 1.0f / g_unk0x543634;

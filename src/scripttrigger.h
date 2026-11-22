@@ -109,9 +109,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x5332b0
-class cScriptTriggerFactory : public cObjectFactory {
+class cRegisterScriptTrigger : public cObjectFactory {
 public:
-	cScriptTriggerFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterScriptTrigger(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

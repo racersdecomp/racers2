@@ -66,11 +66,11 @@ static float g_unkInvC0x25 = 1.0f / g_unkC0x25;
 
 // The names of the front end sounds (0x561a40 - 0x561b2f): "SecSoundSelect" ...
 // GLOBAL: LEGORACERS2 0x561a40
-static sName24 g_secSounds[10] = {
-	sName24("SecSoundSelect"), sName24("SecSoundCancel"), sName24("SecSoundInvalid"),
-	sName24("SecSoundLeftRight"), sName24("SecSoundCheatActivated"), sName24("SecSoundUpDown"),
-	sName24("SecSoundRotate"), sName24("SecSoundNewBrick"), sName24("SecSoundDelete"),
-	sName24("SecSoundCycle")
+static String24 g_secSounds[10] = {
+	String24("SecSoundSelect"), String24("SecSoundCancel"), String24("SecSoundInvalid"),
+	String24("SecSoundLeftRight"), String24("SecSoundCheatActivated"), String24("SecSoundUpDown"),
+	String24("SecSoundRotate"), String24("SecSoundNewBrick"), String24("SecSoundDelete"),
+	String24("SecSoundCycle")
 };
 
 struct sGfHalves {
@@ -176,7 +176,7 @@ void cSecondaryManager::FUN_004a2f10()
 	m_unk0x7c = new cGfObj7c;
 	FUN_inline_Empty(m_unk0x7c);
 
-	sObjectDescHeader camHead(0, sName24("NoName"), sName24(g_unk0x553888));
+	sObjectDescHeader camHead(0, String24("NoName"), String24(g_unk0x553888));
 	sGfCameraDesc desc(camHead, sViewport(0, 0, 0, 0),
 		sDescQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
 	desc.SetCamera(0);
@@ -204,7 +204,7 @@ void cSecondaryManager::FUN_004a2f10()
 
 	// match-only: the original's `new cGfMenuB` calls a constructor folded with sName24's; a
 	// new-expression whose value is that constructor's return gives the same null-checked result.
-	m_unk0x84 = (cMenuBoxManager*) new (operator new(0x28)) sName24;
+	m_unk0x84 = (cMenuBoxManager*) new (operator new(0x28)) String24;
 	m_unk0x84->FUN_00419410();
 
 	m_unk0x88 = new cCircularThing;
@@ -620,7 +620,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 	}
 
 	int idle = 0;
-	switch (((cGfMenuF*) g_unk0x5544a8)->UpdateMenu(p_time, 0, (sInputDeviceRecord*) p_a, input)) {
+	switch (((cGfMenuF*) g_unk0x5544a8)->UpdateMenu(p_time, 0, (sEdgeControlData*) p_a, input)) {
 	case 1:
 		StartTheRace(0);
 		break;
@@ -1600,14 +1600,14 @@ struct sGfLightDesc {
 // The ambient light's description (sAmbientLightDesc layout), flags from an sObjectFlags temporary
 // and a 4-byte colour built byte by byte.
 struct sGfAmbientLightDesc {
-	sGfAmbientLightDesc(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName, sColor p_colour)
+	sGfAmbientLightDesc(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName, sColor p_colour)
 		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName), m_colour(p_colour)
 	{
 	}
 
 	sObjectFlags m_flags; // 0x00
-	sName24 m_name;       // 0x04
-	sName24 m_parentName; // 0x1c
+	String24 m_name;       // 0x04
+	String24 m_parentName; // 0x1c
 	sColor m_colour;      // 0x34
 };
 
@@ -1649,7 +1649,7 @@ void cSecondaryManager::StartFrontEnd(int p_a)
 	progress->Update(1);
 	((cGfDisplayView*) gpRenderer)->VTable0x08(1);
 	m_unk0x110->SetCameraActive();
-	FUN_004af2f0(1)->VTable0x70((sName24*) ((char*) m_unk0x110 + 0x10), m_unk0x110);
+	FUN_004af2f0(1)->VTable0x70((String24*) ((char*) m_unk0x110 + 0x10), m_unk0x110);
 	FUN_004af2f0(1)->VTable0x28(0.0f, 0.0f);
 	if (g_unk0x5544bc) {
 		g_unk0x5544bc->FUN_0043d750();
@@ -1670,7 +1670,7 @@ void cSecondaryManager::StartFrontEnd(int p_a)
 	progress->Update(0);
 
 	// The three cameras.
-	sObjectDescHeader camHead(0, sName24("NoName"), sName24(g_unk0x553888));
+	sObjectDescHeader camHead(0, String24("NoName"), String24(g_unk0x553888));
 	sGfCameraDesc desc(camHead, sViewport(0, 0, 0, 0),
 		sDescQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
 	desc.SetCamera(0);
@@ -1701,7 +1701,7 @@ void cSecondaryManager::StartFrontEnd(int p_a)
 	progress->Update(0);
 
 	// The ambient light.
-	sGfAmbientLightDesc ambient(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888),
+	sGfAmbientLightDesc ambient(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888),
 		sColor(0x96, 0x96, 0x96, 0xff));
 	m_unk0x134 = new cGfAmbientLight((sObjectDesc*) &ambient);
 	m_unk0x134->FUN_004a2f10();
@@ -1743,7 +1743,7 @@ void cSecondaryManager::StartFrontEnd(int p_a)
 		}
 	}
 
-	sGfBricksDesc bricks(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)));
+	sGfBricksDesc bricks(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)));
 	*(sFileName*) bricks.m_name0x60 = UniqueBrickNamesFile;
 	*(sFileName*) bricks.m_name0xe0 = *nameC;
 	*(sFileName*) bricks.m_name0x160 = *nameD;

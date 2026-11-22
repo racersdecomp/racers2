@@ -30,7 +30,7 @@ const float g_progressUnk0x55e540 = c_progressA * 3.0f - c_progressA;
 // GLOBAL: LEGORACERS2 0x55e538
 const float g_progressUnk0x55e538 = 1.0f / c_progressB;
 // GLOBAL: LEGORACERS2 0x55e550
-sName24 g_progressNoName = sName24("noname");
+String24 g_progressNoName = String24("noname");
 // GLOBAL: LEGORACERS2 0x55e53c
 const float g_progressUnk0x55e53c = 1.0f / c_progressHalf;
 // GLOBAL: LEGORACERS2 0x55e544
@@ -38,7 +38,7 @@ const float g_progressUnk0x55e544 = 1.0f / c_progressC;
 
 // Names of the career scripts / cutscenes, indexed by the mode id.
 // GLOBAL: LEGORACERS2 0x55e568
-sName24 g_progressScriptNames[7] = {
+String24 g_progressScriptNames[7] = {
 	"intro", "intro2", "intro3", "workmanchallenge", "postmanchallenge", "firemanchallenge", "policemanchallenge"
 };
 

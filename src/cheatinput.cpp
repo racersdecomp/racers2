@@ -130,7 +130,7 @@ void cLegoCheatDetector::FUN_00417630()
 // FUNCTION: LEGORACERS2 0x417640
 void cLegoCheatDetector::Update(cSecondaryControls* p_input)
 {
-	sInputDeviceRecord rec;
+	sEdgeControlData rec;
 	rec.m_stickPressed = 0;
 	rec.m_stick = 0;
 	rec.m_pressed = 0;

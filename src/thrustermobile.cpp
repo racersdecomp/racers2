@@ -140,7 +140,7 @@ int cThrusterMobile::GetEffectPosition(sVec3* p_out, const char* p_name)
 
 		cTextureObject* texture = g_renderer->VTable0x114(id);
 		sFileName file(texture->m_name);
-		sName24 base;
+		String24 base;
 		file.FUN_004a2420(&base);
 		if (strcmp(p_name, base.m_name) == 0) {
 			cVertexBufferView* verts = mesh->m_unk0x0c;

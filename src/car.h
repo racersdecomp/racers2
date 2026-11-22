@@ -65,9 +65,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x536670
-class cCarFactory : public cObjectFactory {
+class cRegisterCar : public cObjectFactory {
 public:
-	cCarFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterCar(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

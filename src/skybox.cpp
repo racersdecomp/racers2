@@ -148,13 +148,13 @@ void cSkyBox::FUN_004e9390(int p_pos)
 }
 
 // GLOBAL: LEGORACERS2 0x6844e0
-cSkyBoxFactory g_skyBoxFactory = cSkyBoxFactory("cSkyBox");
+cRegisterSkyBox g_skyBoxFactory = cRegisterSkyBox("cSkyBox");
 
 // GLOBAL: LEGORACERS2 0x54aff4
 cObjectFactory* g_unk0x54aff4 = &g_skyBoxFactory;
 
 // FUNCTION: LEGORACERS2 0x4e93d0
-cObject* cSkyBoxFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSkyBox::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSkyBox(p_desc);
 }

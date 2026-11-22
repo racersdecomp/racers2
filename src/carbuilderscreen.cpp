@@ -382,14 +382,14 @@ extern const int g_unk0x5327d0[]; // pairs of floats (copied as raw dwords)
 // expands them here (the flag word folded to 2 = sObjectFlags(1, 0, ...), the names copied from the constructors'
 // returned `this`), while the out-of-line copies are called elsewhere.
 struct sCBScreenDHead {
-	sCBScreenDHead(unsigned int p_flags, const sName24& p_parentName, const sName24& p_name)
+	sCBScreenDHead(unsigned int p_flags, const String24& p_parentName, const String24& p_name)
 		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
 	{
 	}
 
 	unsigned int m_flags; // 0x00
-	sName24 m_name;       // 0x04
-	sName24 m_parentName; // 0x1c
+	String24 m_name;       // 0x04
+	String24 m_parentName; // 0x1c
 };
 
 struct sCBScreenDDesc {
@@ -434,7 +434,7 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_a)
 	LoadWheelModels();
 
 	sCBScreenDDesc desc(
-		sCBScreenDHead(2, sName24(g_unk0x553888), sName24("NoName")),
+		sCBScreenDHead(2, String24(g_unk0x553888), String24("NoName")),
 		m_unk0x00, *(sVec3*) &CarBuilderCarPosition, *(sBrickCell*) &g_unk0x5714a8, *(sBrickCell*) &g_unk0x571610
 	);
 
@@ -678,7 +678,7 @@ struct sCbVec3Copy : public sVec3 {
 // FUNCTION: LEGORACERS2 0x468350
 int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 {
-	sInputDeviceRecord input;
+	sEdgeControlData input;
 	input.m_stickPressed = 0;
 	input.m_stick = 0;
 	input.m_pressed = 0;

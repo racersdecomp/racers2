@@ -90,7 +90,7 @@ public:
 // Material returned by the renderer's GetMaterial. The name is a guess.
 struct sUnk0x4c06d0;
 typedef void (*tMaterialCallback)(sUnk0x4c06d0* p_material, int p_mode);
-struct sTgaImage; // image.h
+struct cTGABitmap; // image.h
 
 // Four colour bytes (passed by value inside sMaterialParams).
 struct sMaterialColour {
@@ -280,12 +280,12 @@ public:
 	virtual void VTable0xcc() = 0;
 	virtual void VTable0xd0() = 0;
 	virtual void VTable0xd4() = 0;
-	virtual void VTable0xd8(char* p_name, const char* p_ext, sTgaImage* p_image) = 0; // write the .MIP file
-	virtual void VTable0xdc(char* p_name, sTgaImage* p_image) = 0; // write the normal map
-	virtual int VTable0xe0(int p_id, sTgaImage* p_image, int p_type, char* p_name) = 0; // upload
+	virtual void VTable0xd8(char* p_name, const char* p_ext, cTGABitmap* p_image) = 0; // write the .MIP file
+	virtual void VTable0xdc(char* p_name, cTGABitmap* p_image) = 0; // write the normal map
+	virtual int VTable0xe0(int p_id, cTGABitmap* p_image, int p_type, char* p_name) = 0; // upload
 	virtual void VTable0xe4(int p_id) = 0; // release a texture slot
 	virtual int VTable0xe8() = 0; // cube maps supported
-	virtual int VTable0xec(int p_id, sTgaImage* p_image, char* p_name, int p_face) = 0; // upload a cube face
+	virtual int VTable0xec(int p_id, cTGABitmap* p_image, char* p_name, int p_face) = 0; // upload a cube face
 	virtual void VTable0xf0() = 0;
 	virtual void VTable0xf4() = 0;
 	virtual void VTable0xf8(void* p_a) = 0;

@@ -461,13 +461,13 @@ void cWaterSheet::VTable0x34(int p_a)
 }
 
 // GLOBAL: LEGORACERS2 0x6e4eb0
-cWaterSheetFactory g_waterSheetFactory = cWaterSheetFactory("cWaterSheet");
+cRegisterWaterSheet g_waterSheetFactory = cRegisterWaterSheet("cWaterSheet");
 
 // GLOBAL: LEGORACERS2 0x54b940
 cObjectFactory* g_unk0x54b940 = &g_waterSheetFactory;
 
 // FUNCTION: LEGORACERS2 0x4f8290
-cObject* cWaterSheetFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterWaterSheet::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWaterSheet(p_desc);
 }
@@ -495,7 +495,7 @@ struct sWaterSheetFile {
 };
 
 // FUNCTION: LEGORACERS2 0x4f82c0
-int cWaterSheetFactory::VTable0x0c(void* p_descV, int* p_size, int p_mode, unsigned int p_avail)
+int cRegisterWaterSheet::VTable0x0c(void* p_descV, int* p_size, int p_mode, unsigned int p_avail)
 {
 	sWaterSheetDesc* p_desc = (sWaterSheetDesc*) p_descV;
 	if (p_mode != 1 || p_avail < 0x1d4) {

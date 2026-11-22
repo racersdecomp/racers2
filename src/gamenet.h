@@ -245,7 +245,7 @@ public:
 	char m_unk0x6c[0x830];        // 0x6c
 	char m_sessions[0x2bc];       // 0x89c session list
 	int m_maxSessions;            // 0xb58
-	sName24 m_gameName;           // 0xb5c
+	String24 m_gameName;           // 0xb5c
 	cChatHandler m_chat;              // 0xb74
 	float m_countdown;            // 0xe4c
 	sNetPlayer m_players[8];      // 0xe50
@@ -254,7 +254,7 @@ public:
 	int m_unk0x27f8;              // 0x27f8
 	int m_laps;                   // 0x27fc
 	int m_numPlayers;             // 0x2800
-	cSlotPool m_pool;             // 0x2804
+	cPacketTracker m_pool;             // 0x2804
 	int m_unk0x2a84;              // 0x2a84
 	int m_unk0x2a88;              // 0x2a88
 	int m_numRecs;                // 0x2a8c

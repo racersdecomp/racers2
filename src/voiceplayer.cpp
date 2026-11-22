@@ -357,7 +357,7 @@ void cNPCTextManager::LoadNPCs(int p_speaker)
 	g_unk0x554488->LoadCharacterFaceTextures(p_speaker);
 	unsigned int mask = GetJibberMask(p_speaker);
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	sName24 sample;
+	String24 sample;
 	sFileName file;
 	for (int bit = 0; bit < 6; bit++) {
 		int count;
@@ -383,7 +383,7 @@ void cNPCTextManager::DestroyNPCs(int p_speaker)
 {
 	unsigned int mask = GetJibberMask(p_speaker);
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	sName24 name;
+	String24 name;
 	for (int i = 5; i >= 0; i--) {
 		if ((mask & (1 << i))) {
 			for (int j = g_unk0x5436e0[i].m_count - 1; j >= 0; j--) {

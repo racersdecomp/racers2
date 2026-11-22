@@ -89,7 +89,7 @@ sBhStaticColour g_unk0x5737b4 = sBhStaticColour(0xfff88328);
 
 // Description of the weapon object ("Weapon slizer": the name was copied from the slizer disk's).
 // GLOBAL: LEGORACERS2 0x573580
-sWeaponDescInit g_unk0x573580 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(10, sName24("NoName"), sName24(g_unk0x553888)),
+sWeaponDescInit g_unk0x573580 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\bloodhound\\models\\bloodhound_weapon.md2"), 0), "Weapon slizer");
@@ -149,9 +149,9 @@ void cWeaponBloodhound::FUN_004a2f10()
 			m_unk0x4b8[i] = g_renderer->LoadTexture(texture, 0, -1, 1, 1);
 		}
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
-		sName24 launchName("Launch");
-		sName24 flyName("FlyLoop");
-		sName24 explodeName("Explode");
+		String24 launchName("Launch");
+		String24 flyName("FlyLoop");
+		String24 explodeName("Explode");
 		static sFileName launchFile("Game Data\\sounds\\weapons\\csfire.vag");
 		static sFileName flyFile("Game Data\\sounds\\weapons\\loops\\bhfirelp.vag");
 		static sFileName explodeFile("Game Data\\sounds\\weapons\\bhhit.vag");

@@ -9,7 +9,7 @@
 #include "occlusion.h"
 #include "surfacemanager.h"
 
-// sTgaImage (the .tga loader, unit 0x4f5480 - 0x4f5d40): image.h.
+// cTGABitmap (the .tga loader, unit 0x4f5480 - 0x4f5d40): image.h.
 
 class cSourceVertexBuffer;
 void FUN_004e7b50(const char* p_message);
@@ -45,8 +45,8 @@ struct sTerrainEdgeFlags {
 };
 
 // One mip level of one terrain tile, 0x20 bytes (tile + 0x90 + 0x20 * level).
-struct sTerrainMip {
-	void FUN_004cb100(sTerrainMip* p_next);               // 0x4cb100
+struct sMapGrid {
+	void FUN_004cb100(sMapGrid* p_next);               // 0x4cb100
 	void SetMipEdges(const sTerrainEdgeFlags* p_flags); // 0x4cb340
 
 	sTerrainPoint* m_data;    // 0x00
@@ -64,7 +64,7 @@ struct sTerrainMip {
 	sTerrainEdgeFlags m_flags; // 0x1c
 };
 
-void FUN_004cab90(sTerrainMip* p_dst, sTerrainMip* p_src, int p_x, int p_y);
+void FUN_004cab90(sMapGrid* p_dst, sMapGrid* p_src, int p_x, int p_y);
 void FUN_004cace0(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights, int p_count, int p_centre);
 void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* p_weights, int p_count, int p_centre); // p_centre: pushed by both callers (1), never read
 
@@ -90,7 +90,7 @@ struct sTerrainTile {
 		};
 		sTerrainCorner m_corner[8]; // 0x10 the eight corners (low and high of the four cell corners)
 	};
-	sTerrainMip m_mip[4]; // 0x90
+	sMapGrid m_mip[4]; // 0x90
 	char m_unk0x110[8];
 	signed char m_layers[4]; // 0x118 texture layer ids, -1 ends the list
 	char m_unk0x11c[2];
@@ -115,13 +115,13 @@ struct sTerrainMeshSlot {
 // overridden (vtable 0x5367f0: 0x43b8a0, 0x4c8f90). The base constructor 0x4c8e90 is an out-of-line
 // copy of cRenderObject's inline constructor. The name is unknown.
 // VTABLE: LEGORACERS2 0x5367f0
-class cTerrain2Unk0x5367f0 : public cRenderObject {
+class cRenderTerrain : public cRenderObject {
 public:
 	virtual void Render(); // 0x4c8f90 draw
 
 	// The name is a string: the original evaluates the vector / rotation arguments before it builds the
 	// sFileName (the temporary is made in this constructor's base initialiser).
-	cTerrain2Unk0x5367f0(cObject* p_owner, const char* p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
+	cRenderTerrain(cObject* p_owner, const char* p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
 		: cRenderObject(p_owner, sFileName(p_name), p_pos, p_rot, p_flag)
 	{
 		m_unk0xe4 = p_owner;
@@ -142,9 +142,9 @@ struct sTerrainMaterial : public sMaterialParams {
 // Engine terrain object: a cObject part and a cUnk0x54 part at +0x58, 0x4af0 bytes. Only what the
 // functions here use is declared. The name comes from the factory string "cTerrain2".
 // VTABLE: LEGORACERS2 0x536734
-class cTerrain2Factory : public cObjectFactory {
+class cRegisterTerrain2 : public cObjectFactory {
 public:
-	cTerrain2Factory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterTerrain2(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x4c81b0
 };
@@ -176,7 +176,7 @@ public:
 	sTerrainPoint* GetHeightmapPoint(int p_x, int p_y);
 	sTerrainTile* GetHeightMapGrid(int p_x, int p_y);
 	void FUN_004cb780(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSurface* p_out);
-	void FUN_004cbaa0(sTgaImage* p_image, int p_index, unsigned char p_value);
+	void FUN_004cbaa0(cTGABitmap* p_image, int p_index, unsigned char p_value);
 	void ApplyOffsetHeights();
 	void GetTerrainHoles();
 	void FUN_004cbaa0_();

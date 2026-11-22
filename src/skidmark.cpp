@@ -38,7 +38,7 @@ int sSkidQuad::FUN_00479bc0(sSkidMesh* p_mesh)
 }
 
 // FUNCTION: LEGORACERS2 0x479ca0
-int sSkidSegment::CalculateDirections(const sVec3* p_pos, const sVec3* p_dir, sVec3* p_side, sVec3* p_delta)
+int cWheelTrack::CalculateDirections(const sVec3* p_pos, const sVec3* p_dir, sVec3* p_side, sVec3* p_delta)
 {
 	*p_delta = *p_pos;
 	*p_delta -= m_last;
@@ -76,7 +76,7 @@ int sSkidSegment::CalculateDirections(const sVec3* p_pos, const sVec3* p_dir, sV
 }
 
 // FUNCTION: LEGORACERS2 0x479e80
-sSkidSegment::sSkidSegment()
+cWheelTrack::cWheelTrack()
 {
 	m_width = 0.0f;
 	m_a = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -91,7 +91,7 @@ sSkidSegment::sSkidSegment()
 }
 
 // FUNCTION: LEGORACERS2 0x479f30
-void sSkidSegment::FUN_00479f30(float p_width, const sVec3* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid)
+void cWheelTrack::FUN_00479f30(float p_width, const sVec3* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid)
 {
 	m_width = p_width;
 	m_a = *p_pos;
@@ -105,7 +105,7 @@ void sSkidSegment::FUN_00479f30(float p_width, const sVec3* p_pos, int p_unused,
 }
 
 // FUNCTION: LEGORACERS2 0x47a200
-void sSkidSegment::FUN_0047a200()
+void cWheelTrack::FUN_0047a200()
 {
 	m_width = 0.0f;
 	m_a = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -260,7 +260,7 @@ void cEffectSkidmarks::Initialise()
 		Fatal("Skidmark Effects already initialised.");
 	}
 
-	WheelTracks = new sSkidSegment[m_capacity];
+	WheelTracks = new cWheelTrack[m_capacity];
 	m_counter = 0;
 	m_used = 0;
 
@@ -396,7 +396,7 @@ struct sSkidUVC : public sSkidUV {
 };
 
 // FUNCTION: LEGORACERS2 0x47a000
-int sSkidSegment::GenerateStrip(sSkidQuad* p_quad, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid)
+int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid)
 {
 	sVec3 delta;
 	sVec3 side;

@@ -97,13 +97,13 @@ struct sBonusColour {
 
 // The constructor arguments are a macro because reccmp takes the last identifier followed by a
 // parenthesis in a GLOBAL declaration as the variable's name.
-#define BONUS_DESC_ARGS 2, sName24("NoName"), sName24(g_unk0x553888)
+#define BONUS_DESC_ARGS 2, String24("NoName"), String24(g_unk0x553888)
 
 // Statics with dynamic initialisers, in the order of their initialiser functions (jmp thunk +
 // 0x496500, 0x496520, 0x496550, 0x496580, 0x4965b0, 0x4965e0, 0x496610, 0x496640, 0x496670 and
 // 0x4966a0; the thunks and initialisers are compiler-generated).
 // GLOBAL: LEGORACERS2 0x5784b8
-sName24 g_unk0x5784b8 = sName24("noname");
+String24 g_unk0x5784b8 = String24("noname");
 // GLOBAL: LEGORACERS2 0x578250
 float g_unk0x578250 = 1.0f / g_unk0x549348;
 // GLOBAL: LEGORACERS2 0x5784a0
@@ -190,9 +190,9 @@ void cBonusGameManager::FUN_004a2f10()
 		sound->VTable0x34(&s_scoreDesc, this, 0);
 		sound->VTable0x34(&s_guardDesc, this, 0);
 		sound->VTable0x34(&s_timerDesc, this, 0);
-		m_unk0xe4 = sound->VTable0x44(this, &sName24("BONUS_SCORE"));
-		m_unk0xe8 = sound->VTable0x44(this, &sName24("BONUS_GUARD"));
-		m_unk0xec = sound->VTable0x44(this, &sName24("TIMER_WARN"));
+		m_unk0xe4 = sound->VTable0x44(this, &String24("BONUS_SCORE"));
+		m_unk0xe8 = sound->VTable0x44(this, &String24("BONUS_GUARD"));
+		m_unk0xec = sound->VTable0x44(this, &String24("TIMER_WARN"));
 	}
 
 	cObject::FUN_004a2f10();
@@ -826,7 +826,7 @@ void cBonusGameManager::VTable0x8c()
 	while (1) {
 		char name[16];
 		sprintf(name, "pickup%i", m_unk0xd8);
-		cBonusPickup* pickup = (cBonusPickup*) FUN_004a37f0(&sName24(name), 0, 0);
+		cBonusPickup* pickup = (cBonusPickup*) FUN_004a37f0(&String24(name), 0, 0);
 		if (pickup == 0) {
 			break;
 		}
@@ -835,7 +835,7 @@ void cBonusGameManager::VTable0x8c()
 		m_unk0xd8++;
 	}
 
-	cBonusPickup* target = (cBonusPickup*) FUN_004a37f0(&sName24("target"), 1, 0);
+	cBonusPickup* target = (cBonusPickup*) FUN_004a37f0(&String24("target"), 1, 0);
 	m_unk0x88 = *target->GetPos();
 }
 

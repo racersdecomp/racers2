@@ -16,7 +16,7 @@ inline float FUN_inline_AbsBits(float p_x)
 }
 
 // The input handed to a menu's update is the device record (inputstate.h).
-typedef sInputDeviceRecord sMenuInput;
+typedef sEdgeControlData sMenuInput;
 
 // The base of the front-end menus (vtable 0x530200, ctor 0x4196f0) is w/g21's cMenuItem.
 typedef cMenuItem cMenuBase;

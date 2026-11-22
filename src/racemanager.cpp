@@ -41,7 +41,7 @@ const float g_k0x52f728 = 0.25f;
 const float g_unk0x55e188 = 1.0f / g_k0x52f728;
 
 // GLOBAL: LEGORACERS2 0x55e1a0
-sName24 g_unk0x55e1a0 = sName24("noname");
+String24 g_unk0x55e1a0 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x52f72c
 const float g_k0x52f72c = 5.0f;
@@ -119,7 +119,7 @@ sUnk0x554474::~sUnk0x554474()
 void sUnk0x554474::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
-	sStartLightsManagerDesc desc(sObjectDescHeader(2, sName24("Start of Race Manager"), sName24(g_unk0x553888)));
+	sStartLightsManagerDesc desc(sObjectDescHeader(2, String24("Start of Race Manager"), String24(g_unk0x553888)));
 	m_unk0x6c = new cStartOfRace((sObjectDesc*) &desc);
 	m_unk0x6c->FUN_004a2f10();
 	unsigned int& flags = m_unk0x6c->m_flags;

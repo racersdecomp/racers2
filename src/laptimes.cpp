@@ -9,7 +9,7 @@
 // 0x4c1630 / 0x4c1640: maths.h initialiser thunk (not annotated).
 
 // FUNCTION: LEGORACERS2 0x4c1650
-sLapTimeString::sLapTimeString(float p_time, char p_separator)
+cTimerText::cTimerText(float p_time, char p_separator)
 {
 	m_text[5] = p_separator;
 	m_text[2] = p_separator;
@@ -18,7 +18,7 @@ sLapTimeString::sLapTimeString(float p_time, char p_separator)
 }
 
 // FUNCTION: LEGORACERS2 0x4c1680
-void sLapTimeString::FUN_004c1680(char p_c)
+void cTimerText::FUN_004c1680(char p_c)
 {
 	m_text[1] = p_c;
 	m_text[0] = p_c;
@@ -29,7 +29,7 @@ void sLapTimeString::FUN_004c1680(char p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4c16a0
-void sLapTimeString::ConvertTimeToText(float p_time)
+void cTimerText::ConvertTimeToText(float p_time)
 {
 	if (p_time < 0.0f) {
 		FUN_004c1680('-');
@@ -170,14 +170,14 @@ void cLapTimerManager::FUN_004a2f10()
 		char name[16];
 		m_pool = (float*) cMemorySystem::GetMemorySys()->GetMemory(0x1e0, "LapTimesMemStore");
 
-		sObjectDescHeader header(0xe, sName24(g_unk0x553888), m_name);
+		sObjectDescHeader header(0xe, String24(g_unk0x553888), m_name);
 		sLapTimerDesc desc(header);
 		desc.m_maxLaps = 0;
 		desc.m_maxBest = 0;
 
 		for (int i = 0; i < 8; i++) {
 			sprintf(name, "Lap Timer %d", i);
-			desc.m_header.m_name = sName24(name);
+			desc.m_header.m_name = String24(name);
 			m_timers[i] = new cLapTimer((sObjectDesc*) &desc);
 			m_timers[i]->m_flags |= 0x400000;
 		}

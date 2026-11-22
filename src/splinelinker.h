@@ -36,8 +36,8 @@ public:
 	void FUN_004d7270(cSplineObject* p_spline, cGeneralStatic* p_target, int p_flag, float p_a);
 	void FUN_004d7300();
 
-	sName24 m_name;               // 0x58
-	sName24 m_targetName;         // 0x70
+	String24 m_name;               // 0x58
+	String24 m_targetName;         // 0x70
 	cSplineObject* m_spline;      // 0x88
 	cGeneralStatic* m_target;     // 0x8c
 	float m_length;               // 0x90

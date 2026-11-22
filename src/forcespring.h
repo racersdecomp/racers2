@@ -67,17 +67,17 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x537208
-class cForceSpringFactory : public cObjectFactory {
+class cRegisterForceSpring : public cObjectFactory {
 public:
-	cForceSpringFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterForceSpring(const char* p_name) : cObjectFactory(p_name) {}
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return 0; } // 0x4038f0
 };
 
 // VTABLE: LEGORACERS2 0x537218
-class cForceUniJointFactory : public cObjectFactory {
+class cRegisterForceUniJoint : public cObjectFactory {
 public:
-	cForceUniJointFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterForceUniJoint(const char* p_name) : cObjectFactory(p_name) {}
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return 0; } // 0x4038f0
 };

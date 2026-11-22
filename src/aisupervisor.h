@@ -33,7 +33,7 @@ public:
 	// 0x4b60d0 - 0x4b61f0 are cAISupervisor's (aitrack.h, r9 cluster).
 	cAISupervisor* FUN_inline_Sup() { return (cAISupervisor*) this; }
 	cAIEntity* GetAIObject(void* p_key) { return (cAIEntity*) FUN_inline_Sup()->GetAIObject((int) p_key); }
-	cObject* RegisterObject(void* p_key, sName24 p_name, int p_flag)
+	cObject* RegisterObject(void* p_key, String24 p_name, int p_flag)
 	{
 		return FUN_inline_Sup()->RegisterObject((int) p_key, p_name, p_flag);
 	}
@@ -349,7 +349,7 @@ public:
 	virtual void FUN_004a2f10();                   // 0x448980 (not done)
 	virtual int VTable0x18(float p_time);          // 0x448fc0 (not done)
 	virtual void ShutDownObject();                   // 0x448f40
-	virtual void VTable0x3c(const sName24* p_name, void* p_data); // 0x44a280 (cObject slot 15): handle a message
+	virtual void VTable0x3c(const String24* p_name, void* p_data); // 0x44a280 (cObject slot 15): handle a message
 	virtual int VTable0x50();                      // 0x4487a0: size
 	// position
 	// FUNCTION: LEGORACERS2 0x445f10
@@ -410,7 +410,7 @@ public:
 	int m_unk0x84;                     // 0x84
 	cAIManager* m_unk0x88;             // 0x88
 	cObject* m_unk0x8c;                // 0x8c
-	sName24 m_unk0x90;                 // 0x90
+	String24 m_unk0x90;                 // 0x90
 	cObject* m_unk0xa8;                // 0xa8
 	int m_unk0xac;                     // 0xac
 	sAIInputRec m_unk0xb0;             // 0xb0

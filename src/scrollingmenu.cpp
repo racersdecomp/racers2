@@ -111,7 +111,7 @@ const float c_unk0x5326f8 = 0.49999f;
 
 // 0x4604e0 / 0x4604f0: initialiser of g_unk0x570ca8.
 // GLOBAL: LEGORACERS2 0x570ca8
-sName24 g_unk0x570ca8 = sName24("noname");
+String24 g_unk0x570ca8 = String24("noname");
 
 // .data of this unit.
 // GLOBAL: LEGORACERS2 0x543e44
@@ -1304,14 +1304,14 @@ struct sMenuDPlacement : public sPlacementDesc {
 struct sMenuDHead {
 	// The parent name comes before the name: the arguments are evaluated right to left, and the original
 	// constructs the "NoName" temporary first.
-	sMenuDHead(unsigned int p_flags, const sName24& p_parentName, const sName24& p_name)
+	sMenuDHead(unsigned int p_flags, const String24& p_parentName, const String24& p_name)
 		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
 	{
 	}
 
 	unsigned int m_flags;  // 0x00
-	sName24 m_name;        // 0x04
-	sName24 m_parentName;  // 0x1c
+	String24 m_name;        // 0x04
+	String24 m_parentName;  // 0x1c
 };
 
 // SIZE 0xdc
@@ -1331,7 +1331,7 @@ void cScrollingMenu::InitIconObjects()
 {
 	if (m_hasObjects) {
 		sMenuDPlacement placement(sMenuDVec3(0.0f, 0.0f, 0.0f), sMenuDQuat(sMenuDVec3(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f);
-		sMenuDHead head(0xe, sName24(g_unk0x553888), sName24("NoName"));
+		sMenuDHead head(0xe, String24(g_unk0x553888), String24("NoName"));
 		sMenuDDesc desc(head, placement, sFileName("Game Data\\Objects\\bricks\\square\\1X1 red.MD2"));
 
 		cObject** object = m_objects;
@@ -1536,7 +1536,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				}
 				cTextString* text = m_texts[m_numTexts];
 				m_numTexts++;
-				sName24 name;
+				String24 name;
 				sprintf((char*) &name, "%d", p_item->m_values[dir]);
 				text->SetScale(0.7f);
 				sMenuPairRaw tpos;

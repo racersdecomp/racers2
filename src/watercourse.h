@@ -172,8 +172,8 @@ struct sWaterCourseDesc {
 
 // One grid of the ribbon, 0x3c bytes (the object allocates one per curve segment).
 // SIZE 0x3c
-struct sWaterSegment {
-	sWaterSegment();                                                        // 0x500d20 (out of line: new[] calls it in a loop)
+struct cWaterCourseGrid {
+	cWaterCourseGrid();                                                        // 0x500d20 (out of line: new[] calls it in a loop)
 	void UpdateUVCoords(int p_mode, int p_index, int p_frame, float p_amplitude); // mode 1: texture coordinates, else heights and scroll
 	void CentreGeometry(const sVec3* p_offset);                         // centre the grid on its bounds
 
@@ -214,7 +214,7 @@ public:
 	sWaterCourseDesc m_desc;    // 0x058
 	cRenderGroup* m_pathMesh;     // 0x490 the curve itself, drawn in the development build
 	cRenderGroup* m_gridMesh;     // 0x494 mesh the segments are drawn through (its vertex buffer is swapped per segment)
-	sWaterSegment* m_segments;  // 0x498
+	cWaterCourseGrid* m_segments;  // 0x498
 	int m_grid;                 // 0x49c vertices per side of a segment's grid
 	int m_frame;                // 0x4a0
 	int m_material;             // 0x4a4
@@ -223,9 +223,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x53748c
-class cWaterCourseFactory : public cObjectFactory {
+class cRegisterWaterCourse : public cObjectFactory {
 public:
-	cWaterCourseFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterWaterCourse(const char* p_name) : cObjectFactory(p_name) {}
 
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x501af0
 };

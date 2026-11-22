@@ -30,20 +30,20 @@ int cSurfaceManager::GetSize()
 }
 
 // VTABLE: LEGORACERS2 0x536cf8
-class cSurfaceManagerFactory : public cObjectFactory {
+class cRegisterSurfaceManager : public cObjectFactory {
 public:
-	cSurfaceManagerFactory() : cObjectFactory("cSurfaceManager") {}
+	cRegisterSurfaceManager() : cObjectFactory("cSurfaceManager") {}
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x6843c0
-cSurfaceManagerFactory g_surfaceManagerFactory;
+cRegisterSurfaceManager g_surfaceManagerFactory;
 
 // GLOBAL: LEGORACERS2 0x54af40
 cObjectFactory* g_unk0x54af40 = &g_surfaceManagerFactory;
 
 // FUNCTION: LEGORACERS2 0x4e7e20
-cObject* cSurfaceManagerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSurfaceManager::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSurfaceManager(9, (sSurfaceManagerDesc*) p_desc);
 }

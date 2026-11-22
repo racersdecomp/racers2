@@ -11,7 +11,7 @@
 // subclasses, each built from overlay sprites and texts and driven by the input record of a
 // device. All class names are guesses from behaviour; the vtable addresses are the evidence.
 
-// sInputDeviceRecord: inputstate.h. sPoint2, sSpriteTexEntry, the sprite table sUnk0x554488 and
+// sEdgeControlData: inputstate.h. sPoint2, sSpriteTexEntry, the sprite table sUnk0x554488 and
 // cMouseControl: mousecursor.h. The globals 0x554470 (cHudResources, hudwidget.h), 0x554488 and
 // 0x5544a8 (cUnk0x5544a8, gameview.h) are Game Manager members: gmglobals.h.
 // Colours of the front-end unit (frontend.cpp statics; sFeColour, frontend.h): 0x561714 selected, 0x561238.
@@ -110,7 +110,7 @@ public:
 	void FUN_00419740();                                                                   // begin init
 	void SetUpArrowOverlays(const sVec2* p_pos, float p_width, int p_layer, float p_scale);     // create the brackets
 	void RemoveArrowOverlays();                                                                   // free the brackets
-	int UpdateArrows(sInputDeviceRecord* p_input, int p_axis);                             // -1 / 0 / 1 from input
+	int UpdateArrows(sEdgeControlData* p_input, int p_axis);                             // -1 / 0 / 1 from input
 
 	virtual void VTable0x00();                                              // 0x419a30: bounds
 	virtual void VTable0x04(cFont* p_font);                                 // 0x419720
@@ -118,7 +118,7 @@ public:
 	virtual void VTable0x08() {}                                            // 0x4038d0
 	virtual void VTable0x0c();                                              // 0x419760: shut down
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input) { return 0; } // 0x4038f0
+	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input) { return 0; } // 0x4038f0
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);       // 0x419a00: clip
 
 	cOverlay* m_brackets[2]; // 0x04
@@ -150,7 +150,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x419fa0
-	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input); // 0x419ff0
+	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input); // 0x419ff0
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41a120
 
 	float m_value;               // 0x48
@@ -181,7 +181,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41a760
-	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input); // 0x41a810
+	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input); // 0x41a810
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41aa50
 
 	sVec2 m_pos;                  // 0x48
@@ -210,7 +210,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41ae40
-	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input); // 0x41ae70
+	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input); // 0x41ae70
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41afd0
 
 	int m_state;          // 0x48
@@ -234,7 +234,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41b510
-	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input); // 0x41b550
+	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input); // 0x41b550
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41b740
 
 	int m_selected;               // 0x48
@@ -257,7 +257,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41ba00
-	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input); // 0x41ba30
+	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input); // 0x41ba30
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41bab0
 
 	int m_min;            // 0x48
@@ -283,7 +283,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41be00
-	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input); // 0x41be30
+	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input); // 0x41be30
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41bec0
 
 	int m_labels[10];     // 0x48
