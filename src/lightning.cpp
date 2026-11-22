@@ -2,6 +2,11 @@
 // GLOBAL: LEGORACERS2 0x537238
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
+// This unit's copy of maths.h's 2 pi (named so its .bss slot follows UpdateBezier's ControlPoints, as in the
+// original: rule D10).
+// GLOBAL: LEGORACERS2 0x6f9a50
+static const float c_twoPi = c_pi * 2.0f;
+#define LR2_UNIT_TWOPI c_twoPi
 
 #include "maths.h"
 #include "lightning.h"
@@ -13,7 +18,7 @@ static const float c_pi = 3.1415927f;
 
 
 // One compilation unit (0x4fc750 - 0x4fdd10): cLightning. It opens with the maths.h initialiser
-// (0x4fc750 jmp -> 0x4fc760, copy of g_twoPi at 0x6f9a50), not annotated. 0x4fce50 is the
+// (0x4fc750 jmp -> 0x4fc760, copy of g_twoPi at 0x6f9a50, c_twoPi above). 0x4fce50 is the
 // compiler-generated destructor of the static control-point array in UpdateBezier (an empty
 // function), and 0x4fdcb0 (jmp) / 0x4fdcc0 is the static initialiser of g_lightningFactory.
 
