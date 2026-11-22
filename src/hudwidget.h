@@ -125,9 +125,9 @@ class cHudCamera {
 public:
 	void SetDimensions(sHudRect p_rect) { ((cCamera*) this)->SetDimensions(*(sViewport*) &p_rect); } // set the viewport rectangle
 	void SetCameraActive() { ((cCamera*) this)->SetCameraActive(); }
-	void PointAtThereFromHere(sHudVec3* p_eye, sHudVec3* p_target, sHudVec3* p_up)
+	void PointAtThereFromHere(const sHudVec3& p_eye, const sHudVec3& p_target, const sHudVec3& p_up)
 	{
-		((cCamera*) this)->PointAtThereFromHere((const Vector*) p_eye, (const Vector*) p_target, (const Vector*) p_up);
+		((cCamera*) this)->PointAtThereFromHere((const Vector&) p_eye, (const Vector&) p_target, (const Vector&) p_up);
 	}
 
 	char m_unk0x00[0x1a4];

@@ -324,7 +324,7 @@ void cCarSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
 				up.m_x = 0.0f;
 				up.m_y = 1.0f;
 				up.m_z = 0.0f;
-				m_camera->PointAtThereFromHere(&eye, &target, &up);
+				m_camera->PointAtThereFromHere(eye, target, up);
 			}
 		}
 		else {

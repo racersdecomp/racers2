@@ -329,7 +329,7 @@ int cCinematicOperator::UpdateShotFixedStatic(float p_dt)
 	up.m_x = 0;
 	up.m_y = 1.0f;
 	up.m_z = 0;
-	m_unk0x04->PointAtThereFromHere(&m_entry.m_unk0x50->m_unk0x58, &m_entry.m_unk0x50->m_unk0x70, &up);
+	m_unk0x04->PointAtThereFromHere(m_entry.m_unk0x50->m_unk0x58, m_entry.m_unk0x50->m_unk0x70, up);
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 	return TimeCondition(p_dt);
 }
@@ -343,7 +343,7 @@ int cCinematicOperator::UpdateShotFixedObject(float p_dt)
 	v.m_x = 0;
 	v.m_y = 1.0f;
 	v.m_z = 0;
-	m_unk0x04->PointAtThereFromHere(camPos, &m_unk0xac, &v);
+	m_unk0x04->PointAtThereFromHere(*camPos, m_unk0xac, v);
 	v = m_unk0xac;
 	float dx = v.m_x - camPos->m_x;
 	float dy = v.m_y - camPos->m_y;
@@ -366,7 +366,7 @@ int cCinematicOperator::UpdateShotFixedPath(float p_dt)
 	to.m_z = p->m_z;
 	up.m_y = 1.0f;
 	up.m_z = 0;
-	m_unk0x04->PointAtThereFromHere(&from, &to, &up);
+	m_unk0x04->PointAtThereFromHere(from, to, up);
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 	return TimeCondition(p_dt);
 }
@@ -392,7 +392,7 @@ int cCinematicOperator::UpdateShotObjectStatic(float p_dt)
 			v.m_x = 0;
 			v.m_y = 1.0f;
 			v.m_z = 0;
-			m_unk0x04->PointAtThereFromHere(&pos, &m_unk0xac, &v);
+			m_unk0x04->PointAtThereFromHere(pos, m_unk0xac, v);
 			v = m_unk0xac;
 			float dx = v.m_x - pos.m_x;
 			float dy = v.m_y - pos.m_y;
@@ -414,7 +414,7 @@ int cCinematicOperator::UpdateShotObjectObject(float p_dt)
 	v.m_x = 0;
 	v.m_y = 1.0f;
 	v.m_z = 0;
-	m_unk0x04->PointAtThereFromHere(&pos, &m_unk0xac, &v);
+	m_unk0x04->PointAtThereFromHere(pos, m_unk0xac, v);
 	v = m_unk0xac;
 	float dx = v.m_x - pos.m_x;
 	float dy = v.m_y - pos.m_y;
@@ -437,7 +437,7 @@ int cCinematicOperator::UpdateShotObjectPath(float p_dt)
 	a.m_x = d.m_x * (f = m_unk0x18) + a.m_x;
 	a.m_y = d.m_y * f + a.m_y;
 	a.m_z = d.m_z * f + a.m_z;
-	m_unk0x04->PointAtThereFromHere(&a, &b, &sVec3C(0.0f, 1.0f, 0.0f));
+	m_unk0x04->PointAtThereFromHere(a, b, sVec3C(0.0f, 1.0f, 0.0f));
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 	return TimeCondition(p_dt);
 }
@@ -465,7 +465,7 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 		Vector* p = m_entry.m_unk0x48->GetPoint(m_unk0x80 * m_unk0x78);
 		pos = *p;
 	}
-	m_unk0x04->PointAtThereFromHere(&pos, &m_unk0xac, &sVec3C(0.0f, 1.0f, 0.0f));
+	m_unk0x04->PointAtThereFromHere(pos, m_unk0xac, sVec3C(0.0f, 1.0f, 0.0f));
 	Vector v = m_unk0xac;
 	v -= pos;
 	float distSq = v.FUN_inline_LengthSqZyx();
@@ -480,7 +480,7 @@ int cCinematicOperator::UpdateShotPathPath(float p_dt)
 	Vector from = *p;
 	p = m_entry.m_unk0x4c->GetPoint(m_unk0x78 * m_unk0x80);
 	Vector to = *p;
-	m_unk0x04->PointAtThereFromHere(&from, &to, &sVec3C(0.0f, 1.0f, 0.0f));
+	m_unk0x04->PointAtThereFromHere(from, to, sVec3C(0.0f, 1.0f, 0.0f));
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 	return TimeCondition(p_dt);
 }
@@ -635,7 +635,7 @@ void cCinematicOperator::DoFirstPersonView()
 	b.m_y = fwd.m_y * 10.0f + b.m_y;
 	b.m_z = fwd.m_z * 10.0f + b.m_z;
 	// The world up is a temporary (PS2: const Vector& parameters); its slot is the dead column's.
-	m_unk0x04->PointAtThereFromHere(&a, &b, &sVec3C(0.0f, 1.0f, 0.0f));
+	m_unk0x04->PointAtThereFromHere(a, b, sVec3C(0.0f, 1.0f, 0.0f));
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 }
 
