@@ -164,6 +164,23 @@ cSplineFactory g_splineFactory = cSplineFactory("cSpline");
 // GLOBAL: LEGORACERS2 0x54ab28
 cObjectFactory* g_unk0x54ab28 = &g_splineFactory;
 
+// GLOBAL: LEGORACERS2 0x67b798
+short g_unk0x67b798; // material of the path model
+
+// GLOBAL: LEGORACERS2 0x67b7c4
+short g_unk0x67b7c4; // arrow texture
+
+// FUNCTION: LEGORACERS2 0x4d0b90
+cObject* cSplineFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	if ((p_desc->m_flags & 4) != 4) {
+		p_desc->m_flags |= 4;
+	}
+
+	return new cSpline(p_desc);
+}
+
+// The initialisers 0x4d0be0 / 0x4d0c10 / 0x4d0c70 follow the factory function.
 // GLOBAL: LEGORACERS2 0x67b710
 cSplineBasis g_splineBasis(3, 1.2f);
 
@@ -186,22 +203,6 @@ sSplineIdentity g_splineIdentity;
 
 // GLOBAL: LEGORACERS2 0x67b7c8
 sFileName g_splineModelName = sFileName("Game Data\\Editor Only\\Control Point\\Models\\1 meter white diamond.MD2");
-
-// GLOBAL: LEGORACERS2 0x67b798
-short g_unk0x67b798; // material of the path model
-
-// GLOBAL: LEGORACERS2 0x67b7c4
-short g_unk0x67b7c4; // arrow texture
-
-// FUNCTION: LEGORACERS2 0x4d0b90
-cObject* cSplineFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
-{
-	if ((p_desc->m_flags & 4) != 4) {
-		p_desc->m_flags |= 4;
-	}
-
-	return new cSpline(p_desc);
-}
 
 // FUNCTION: LEGORACERS2 0x4d0c80
 cSpline::cSpline(sObjectDesc* p_desc)

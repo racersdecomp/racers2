@@ -25,9 +25,6 @@ struct sLaserQuadDefaults {
 	sLaserUVRect m_rect;
 };
 
-// GLOBAL: LEGORACERS2 0x5726e8
-sLaserQuadDefaults g_laserQuadDefaults = sLaserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
-
 // FUNCTION: LEGORACERS2 0x478110
 cLaser::cLaser(sLaserDesc* p_desc)
 	: cObject(9, p_desc, 0),
@@ -203,6 +200,9 @@ void sLaserBolt::FUN_004787e0()
 		((cRendererView*) g_unk0x549dfc)->m_drawer->VTable0x00(3, 0, quad, h);
 	}
 }
+
+// GLOBAL: LEGORACERS2 0x5726e8
+sLaserQuadDefaults g_laserQuadDefaults = sLaserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
 
 // FUNCTION: LEGORACERS2 0x478890
 void sLaserBolt::FUN_00478890(const sVec3* p_ringA, const sVec3* p_ringB, const sLaserColor* p_color)
