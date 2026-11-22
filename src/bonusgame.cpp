@@ -645,12 +645,12 @@ void cBonusGameManager::InitMapHUDItems()
 	*(sVec2*) &m_unk0x134 = *(sVec2*) config->GetHUDPosition(0x42);
 
 	Vector extent;
-	sUnk0x4faef0Owner* bounds;
-	bounds = (sUnk0x4faef0Owner*) gpRaceData->m_unk0x48;
-	m_unk0x13c = bounds->FUN_004c4140(&extent)->m_x;
-	m_unk0x140 = bounds->FUN_004c4140(&extent)->m_z;
-	m_unk0x144 = 1.0f / (bounds->FUN_004c41a0(&extent)->m_x - m_unk0x13c);
-	m_unk0x148 = 1.0f / (bounds->FUN_004c41a0(&extent)->m_z - m_unk0x140);
+	cTerrain2* bounds;
+	bounds = (cTerrain2*) gpRaceData->m_unk0x48;
+	m_unk0x13c = bounds->GetPmin(&extent)->m_x;
+	m_unk0x140 = bounds->GetPmin(&extent)->m_z;
+	m_unk0x144 = 1.0f / (bounds->GetPmax(&extent)->m_x - m_unk0x13c);
+	m_unk0x148 = 1.0f / (bounds->GetPmax(&extent)->m_z - m_unk0x140);
 	VTable0x8c();
 }
 

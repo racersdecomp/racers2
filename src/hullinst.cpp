@@ -1,4 +1,5 @@
 #include "hullmodel.h"
+#include "terrain2.h" // cTerrain2 (the hull's source terrain)
 
 #include "maths.h"
 
@@ -42,7 +43,7 @@ int scTerrain::Intersect(sUnk0x5069e0Obj* p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4faef0
-void scTerrain::Build(sUnk0x4faef0Owner* p_owner)
+void scTerrain::Build(cTerrain2* p_owner)
 {
 	m_mesh.FUN_004fb080(0x5a, 0x90);
 	m_mesh.m_numVerts = 0x5a;
@@ -53,14 +54,14 @@ void scTerrain::Build(sUnk0x4faef0Owner* p_owner)
 // FUNCTION: LEGORACERS2 0x4faf20
 int scTerrain::FUN_004faf20(int p_a)
 {
-	m_unk0x00->FUN_004c4140((Vector*) p_a);
+	m_unk0x00->GetPmin((Vector*) p_a);
 	return p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4faf40
 int scTerrain::FUN_004faf40(int p_a)
 {
-	m_unk0x00->FUN_004c41a0((Vector*) p_a);
+	m_unk0x00->GetPmax((Vector*) p_a);
 	return p_a;
 }
 

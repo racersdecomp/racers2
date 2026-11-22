@@ -28,9 +28,9 @@ public:
 
 // The object behind 0x5544a4 is cWeaponsManager (pickupmanager.h).
 
-// Bounds source behind the structure at 0x53e3c0 (+0x48): hullmodel.h's sUnk0x4faef0Owner
-// (FUN_004c4140 / FUN_004c41a0 fill and return the bounds corners).
-typedef sUnk0x4faef0Owner cUnk0x4c4140;
+// Bounds source behind the structure at 0x53e3c0 (+0x48): the terrain (cTerrain2, terrain2.h)
+// (GetPmin / GetPmax fill and return the bounds corners).
+typedef cTerrain2 cUnk0x4c4140;
 
 
 
