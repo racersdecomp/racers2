@@ -466,8 +466,11 @@
 // LIBRARY: LEGORACERS2 0x516ad0
 // time0_unpack
 
+// 0x516ae0 is referenced only by data pointers (0x54e0a0/b0/b4): an empty static of a Xiph function table
+// (time0: pack/free_info/free_look are empty). It is NOT _analysis_output, whose calls fold into the game
+// ret 0x479030 (annotated FOLDED in src/secondaryfxmanager.cpp).
 // LIBRARY: LEGORACERS2 0x516ae0
-// _analysis_output
+// time0_free_info
 
 // LIBRARY: LEGORACERS2 0x516af0
 // time0_forward

@@ -12,6 +12,7 @@ The member name written is a stable alias at R: a game-source symbol, the alphab
 
 --write  rewrites the block between the `BEGIN foldpins` / `END foldpins` lines of
          third_party/strmbase/library_folds.txt (committed; hand lines above the block stay).
+Addresses listed in tools/foldpins_exclude.txt are never pinned (0x48d9f0: we over-fold it).
 Run it after a full tools/cmp.sh when the list may be stale; foldsyms (run by cmp.sh) reports names it cannot find."""
 import argparse
 import collections
@@ -36,6 +37,8 @@ def main():
     ap.add_argument('--build', default=os.path.join(ROOT, os.environ.get('LR2_BUILD', 'build')))
     ap.add_argument('--min-members', type=int, default=5)
     ap.add_argument('--write', action='store_true')
+    ap.add_argument('--exclude', default=os.path.join(ROOT, 'tools', 'foldpins_exclude.txt'),
+                    help='addresses never pinned, one 0xADDR per line (default tools/foldpins_exclude.txt)')
     ap.add_argument('--spec', default=os.path.join(ROOT, 'third_party', 'strmbase', 'library_folds.txt'))
     a = ap.parse_args()
     bd = a.build
@@ -72,9 +75,18 @@ def main():
         R, n = rc.most_common(1)[0]
         if A not in cand and len(grp.get(R, ())) >= a.min_members and r2a[R].most_common(1)[0][0] == A:
             cand[A] = (R, 'vtable x%d' % n)
+    excl = set()
+    if os.path.exists(a.exclude):
+        for l in open(a.exclude, encoding='utf-8'):
+            l = l.split('#', 1)[0].strip()
+            if l:
+                excl.add(int(l.split()[0], 16))
     out = []
     for A in sorted(cand):
         R, how = cand[A]
+        if A in excl:
+            print('  0x%x -> 0x%x: excluded (%s)' % (A, R, os.path.basename(a.exclude)))
+            continue
         top = r2a[R].most_common(1)[0][0] if r2a.get(R) else A
         if top != A and r2a.get(R):
             print('  0x%x -> 0x%x (%d members): R mostly serves 0x%x, skipped (we over-fold)' % (A, R, len(grp[R]), top))

@@ -85,17 +85,21 @@ def main():
             lines += ['// SYNTHETIC: LEGORACERS2 0x%x FOLDED' % addr, '// ' + sym, '']   # SYNTHETIC: by name, not flagged library
         else:
             lines += ['// LIBRARY: LEGORACERS2 0x%x SYMBOL' % addr, '// ' + sym, '']
-    tmp = a.out + '.tmp'
-    with open(tmp, 'w', newline='\r\n') as f:
-        f.write('\n'.join(lines))
-    try:
-        same = open(tmp, 'rb').read() == open(a.out, 'rb').read()
-    except OSError:
-        same = False
-    if same:
-        os.remove(tmp)   # perfB: unchanged -> keep the mtime (it is a reccmp input: tools/reccmp_fresh.py)
-    else:
-        os.replace(tmp, a.out)
+    # The per-build copy is what tools/autostub.py reads (a header shared between build dirs of one tree made every
+    # other build's autostub see a foreign fold set and rewrite stubs_auto.cpp); the --out copy is what reccmp scans.
+    for out in (os.path.join(a.build, 'foldsyms', 'library_folds_auto.h'), a.out):
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        tmp = out + '.tmp'
+        with open(tmp, 'w', newline='\r\n') as f:
+            f.write('\n'.join(lines))
+        try:
+            same = open(tmp, 'rb').read() == open(out, 'rb').read()
+        except OSError:
+            same = False
+        if same:
+            os.remove(tmp)   # perfB: unchanged -> keep the mtime (it is a reccmp input: tools/reccmp_fresh.py)
+        else:
+            os.replace(tmp, out)
     return 1 if missing else 0
 
 
