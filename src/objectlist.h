@@ -92,6 +92,8 @@ public:
 	int IsVisible();  // objectrender.cpp: visibility test, also sets the fade
 	void FUN_00439b50(int p_param); // bonusvortex.cpp: 0 sets the render/active flag bits 1-3, non-zero clears them
 
+	static int ObjectsNeedOccluding; // 0x5499b8 (PS2 cObject::ObjectsNeedOccluding): tell the objects about the occlusion map
+
 	cTypeId m_type;            // 0x04
 	unsigned int m_flags;      // 0x08
 	unsigned int m_savedFlags; // 0x0c

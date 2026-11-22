@@ -30,14 +30,6 @@ inline int* cBonusConfig::GetHUDPosition(int p_id)
 #include <math.h>
 #include <stdio.h>
 
-// match-only: one class-static data member DECLARATION ahead of the functions = +1 on the unit-wide
-// $S/$E counter (rule D35), which gives the init guards the original numbers and so the original .bss
-// order of this unit (tools/staticorder.py solve). Missing habit: the original headers declare class
-// statics (cMobilePhysics::DeltaTime and friends) that ours model as plain globals. No storage, no code.
-struct sBonusGameGuardCount {
-	static int s_counter;
-};
-
 // 0x4964d0 / 0x4964e0: the maths.h 2 pi initialiser of this unit (g_twoPi copy at 0x5784b0).
 
 // GLOBAL: LEGORACERS2 0x534544
