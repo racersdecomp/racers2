@@ -499,10 +499,12 @@ int FUN_00499500(const char* p_file, int p_skippable)
 		if (CoCreateInstance(CLSID_MPEG1Splitter, NULL, CLSCTX_INPROC_SERVER, IID_IBaseFilter, (void**) &splitter) == 0) {
 			if (CoCreateInstance(CLSID_DSoundRender, NULL, CLSCTX_INPROC_SERVER, IID_IBaseFilter, (void**) &audioRenderer) == 0) {
 				if (graph->AddFilter(splitter, L"MPEGSPLITTER") == 0) {
+					// STRING: LEGORACERS2 0x54972c
 					if (graph->AddFilter(audioRenderer, L"ATDAUDIORENDERER") == 0) {
 						cMovieRenderer* renderer = new cMovieRenderer(NULL, &hr);
 						IBaseFilter* rendererFilter = renderer;
 
+						// STRING: LEGORACERS2 0x549704
 						if (graph->AddFilter(rendererFilter, L"ATDTEXTURERENDERER") == 0) {
 							if (graph->AddSourceFilter(wideName, L"SOURCE", &source) == 0) {
 								// the audio renderer's input pin, found by its name
@@ -521,6 +523,7 @@ int FUN_00499500(const char* p_file, int p_skippable)
 								hr = audioRenderer->FindPin(pinInfo.achName, &audioIn);
 								hr = source->FindPin(L"Output", &sourceOut);
 								hr = graph->Connect(sourceOut, splitterIn);
+								// STRING: LEGORACERS2 0x5496c4
 								hr = splitter->FindPin(L"Audio", &splitterAudio);
 								hr = splitter->FindPin(L"Video", &splitterVideo);
 								hr = graph->Connect(splitterAudio, audioIn);

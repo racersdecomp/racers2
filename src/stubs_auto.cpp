@@ -123,48 +123,6 @@ void cAIManager::FUN_00489970(void*, int)
 {
 }
 
-// autostub: ??1CBaseDispatch@@QAE@XZ
-// ctlutil.cpp
-// STUB: LEGORACERS2 0x4a0c50
-CBaseDispatch::~CBaseDispatch()
-{
-}
-
-// autostub: ?NonDelegatingQueryInterface@CMediaPosition@@UAGJABU_GUID@@PAPAX@Z
-// STUB: LEGORACERS2 0x4a0e10
-long __stdcall CMediaPosition::NonDelegatingQueryInterface(const _GUID&, void**)
-{
-	return 0;
-}
-
-// autostub: ?GetTypeInfoCount@CMediaPosition@@UAGJPAI@Z
-// STUB: LEGORACERS2 0x4a0e60
-long __stdcall CMediaPosition::GetTypeInfoCount(unsigned int*)
-{
-	return 0;
-}
-
-// autostub: ?GetTypeInfo@CMediaPosition@@UAGJIKPAPAUITypeInfo@@@Z
-// STUB: LEGORACERS2 0x4a0e80
-long __stdcall CMediaPosition::GetTypeInfo(unsigned int, unsigned long, ITypeInfo**)
-{
-	return 0;
-}
-
-// autostub: ?GetIDsOfNames@CMediaPosition@@UAGJABU_GUID@@PAPAGIKPAJ@Z
-// STUB: LEGORACERS2 0x4a0eb0
-long __stdcall CMediaPosition::GetIDsOfNames(const _GUID&, unsigned short**, unsigned int, unsigned long, long*)
-{
-	return 0;
-}
-
-// autostub: ?Invoke@CMediaPosition@@UAGJJABU_GUID@@KGPAUtagDISPPARAMS@@PAUtagVARIANT@@PAUtagEXCEPINFO@@PAI@Z
-// STUB: LEGORACERS2 0x4a0ee0
-long __stdcall CMediaPosition::Invoke(long, const _GUID&, unsigned long, unsigned short, tagDISPPARAMS*, tagVARIANT*, tagEXCEPINFO*, unsigned int*)
-{
-	return 0;
-}
-
 // autostub: ?RemoveHeadI@CBaseList@@IAEPAXXZ
 void* CBaseList::RemoveHeadI()
 {

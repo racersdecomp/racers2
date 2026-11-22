@@ -634,3 +634,88 @@ extern "C" const GUID IID_IDirectPlay8Address;
 
 // GLOBAL: LEGORACERS2 0x538368
 extern "C" const GUID CLSID_DirectPlay8Address;
+
+// The head of ctlutil.cpp (CBaseDispatch, CMediaPosition, the CPosPassThru constructor) is compiled from the SDK
+// file cut at CPosPassThru::NonDelegatingQueryInterface (tools/sdkpatch.py, cmake/lr2_libs.cmake). b225.
+// LIBRARY: LEGORACERS2 0x4a0c50
+// CBaseDispatch::~CBaseDispatch
+
+// LIBRARY: LEGORACERS2 0x4a0de0
+// CMediaPosition::CMediaPosition
+
+// LIBRARY: LEGORACERS2 0x4a0e10
+// CMediaPosition::NonDelegatingQueryInterface
+
+// LIBRARY: LEGORACERS2 0x4a0e60
+// CMediaPosition::GetTypeInfoCount
+
+// LIBRARY: LEGORACERS2 0x4a0e80
+// CMediaPosition::GetTypeInfo
+
+// LIBRARY: LEGORACERS2 0x4a0eb0
+// CMediaPosition::GetIDsOfNames
+
+// LIBRARY: LEGORACERS2 0x4a0ee0
+// CMediaPosition::Invoke
+
+// LIBRARY: LEGORACERS2 0x4a0f60
+// CPosPassThru::CPosPassThru
+
+// Run-time helpers linked from the CRT (llMulDiv calls them).
+// LIBRARY: LEGORACERS2 0x51a920
+// __allshl
+
+// LIBRARY: LEGORACERS2 0x51a940
+// __aullrem
+
+// LIBRARY: LEGORACERS2 0x51a9c0
+// __aulldiv
+
+// Data of combase.cpp: the object counter and the lazily loaded OleAut32 module.
+// GLOBAL: LEGORACERS2 0x57877c
+long CBaseObject::m_cObjects;
+
+// GLOBAL: LEGORACERS2 0x578778
+static HINSTANCE hlibOLEAut32;
+
+// GLOBAL: LEGORACERS2 0x535078
+extern const char szOle32Aut[13];
+
+// Vtables of the base classes whose constructors / destructors are compared (their pointers are stored as immediates).
+// VTABLE: LEGORACERS2 0x534d58 CUnknown
+// VTABLE: LEGORACERS2 0x534d1c IBaseFilter
+// VTABLE: LEGORACERS2 0x534d08 IAMovieSetup
+// class CBaseRenderer
+
+// VTABLE: LEGORACERS2 0x534e8c CUnknown
+// VTABLE: LEGORACERS2 0x534e44 IPin
+// VTABLE: LEGORACERS2 0x534e30 IQualityControl
+// VTABLE: LEGORACERS2 0x534e0c
+// class CRendererInputPin
+
+// VTABLE: LEGORACERS2 0x534f50 CUnknown
+// VTABLE: LEGORACERS2 0x534f14 IBaseFilter
+// VTABLE: LEGORACERS2 0x534f00 IAMovieSetup
+// VTABLE: LEGORACERS2 0x534edc IQualProp
+// VTABLE: LEGORACERS2 0x534ec8 IQualityControl
+// class CBaseVideoRenderer
+
+// VTABLE: LEGORACERS2 0x535014
+// class IQualProp
+
+// VTABLE: LEGORACERS2 0x535038
+// class CEnumPins
+
+// VTABLE: LEGORACERS2 0x535058
+// class CEnumMediaTypes
+
+// VTABLE: LEGORACERS2 0x535088
+// class INonDelegatingUnknown
+
+// GLOBAL: LEGORACERS2 0x534c58
+extern "C" const GUID LIBID_QuartzTypeLib;
+
+// VTABLE: LEGORACERS2 0x535120
+// VTABLE: LEGORACERS2 0x5350d8 IMediaPosition
+// VTABLE: LEGORACERS2 0x5350c8 CUnknown
+// class CPosPassThru
