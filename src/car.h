@@ -8,7 +8,7 @@
 // Unit 0x4c77b0 - 0x4c8160: cCar (factory name "cCar"; the create function loads
 // "Game Data\Objects\Cars\Rob's Mini\Mini Wheel.md2"), its factory (g_carFactory, 0x67b648) and a few
 // helpers. The class is a cUnk0x5308d0 (cGeneralMobile subclass); the +0x58 body vtable is 0x536680,
-// whose slot 19 (0x4c80d0, zeroes four vectors of the body) is not reproduced here.
+// whose slot 19 is cCar::VTable0x4c (0x4c80d0, zeroes four vectors of the body).
 
 // Description of a cCar: sGeneralMobileDesc plus five floats at 0xf0.
 // sGeneralMobileDesc 0xf0-0xfc read as floats by cCar.
@@ -35,7 +35,7 @@ class cCar : public cUnk0x5308d0 {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int Body0x08() { return 0; }
-	virtual void VTable0x4c(); // cMobileBody slot 0x4c: zero the body (0x4c80d0, cLegoCarBody::FUN_004c80d0)
+	virtual void VTable0x4c(); // cMobileBody slot 0x4c: zero the body (0x4c80d0)
 	cCar(sCarDesc* p_desc); // 0x4c7c60, out of line
 
 	void InitialiseObject();

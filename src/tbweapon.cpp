@@ -78,9 +78,9 @@ struct sTBColour : public sMaterialColourValue {
 };
 
 struct sTBQuat : public sQuat {
-	sTBQuat(const sVec3& p_v, float p_w)
+	sTBQuat(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
@@ -288,7 +288,7 @@ void cWeaponThunderBall::VTable0x5c()
 	m_state = 2;
 	m_phase = 2;
 	m_charge->VTable0x34();
-	sVec3* pos = ((cCarAICar*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8)->m_body.VTable0x14();
+	Vector* pos = ((cCarAICar*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8)->m_body.VTable0x14();
 	m_pos = *pos;
 	m_radiusSpeed = 1.2f;
 	m_fade = 0.0f;
@@ -377,7 +377,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 		FUN_0048f710(m_state, FUN_inline_Round(m_fade * 255.0f));
 		return r;
 	case 2: {
-		sVec3 vel;
+		Vector vel;
 		if (m_phase != 1) {
 			// The cMobileBody part at +0x58 (no null check in the original).
 			cCarAICar* car = (cCarAICar*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8;
@@ -453,7 +453,7 @@ int cWeaponThunderBall::FUN_0048f710(int p_state, int p_value)
 	for (int i = 0; i < count; i++) {
 		cLegoRacer* other = (cLegoRacer*) gpRaceData->m_players[i];
 		if (other && other != (cLegoRacer*) m_unk0x190) {
-			sVec3 d = m_pos;
+			Vector d = m_pos;
 			d -= *((cCarAICar*) other->m_unk0x1e8)->m_body.VTable0x14();
 			float len = (float) sqrt(d.FUN_inline_LengthSqZyx());
 			if (!(len > m_radius) && m_hit[i] == 0) {
@@ -505,7 +505,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 			float fi = (float) i;
 			int j = 0;
 			do {
-				sVec3 pos;
+				Vector pos;
 				pos.m_x = (float) sin((float) j * g_unk0x576f20) * ring;
 				pos.m_y = -((float) cos(g_unk0x576a48 * fi) * p_radius);
 				pos.m_z = -((float) cos((float) j * g_unk0x576f20) * ring);
@@ -555,8 +555,8 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				if (k >= 8) {
 					k = 0x10 - k;
 				}
-				sVec3* normal = vb->VTable0x60();
-				sVec3 pos = *normal;
+				Vector* normal = vb->VTable0x60();
+				Vector pos = *normal;
 				float scale;
 				if (p_mode == 2) {
 					scale = p_radius;
@@ -602,7 +602,7 @@ void cWeaponThunderBall::VTable0x34(int p_a)
 {
 	sMatrix33 rot;
 	rot.RotAnglesToMatrix(m_angle);
-	sVec3 pos;
+	Vector pos;
 	if (m_phase == 1 || m_state >= 3) {
 		pos = m_pos;
 	} else {

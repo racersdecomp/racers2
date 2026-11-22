@@ -350,8 +350,8 @@ void cWaterSheet::UpdateVertexBuffer()
 		colour.m_b = FUN_inline_FloatToInt(
 			(m_desc.m_material.m_ambient.m_b > 1.0f ? 1.0f : m_desc.m_material.m_ambient.m_b) * 255.0f
 		);
-		sVec3 pos;
-		sVec3 normal;
+		Vector pos;
+		Vector normal;
 		pos.m_z = m_unk0x5c * -0.5f;
 		float v = 0.0f;
 		int cur = 0;
@@ -371,8 +371,8 @@ void cWaterSheet::UpdateVertexBuffer()
 				normal.m_y = inv;
 				normal.m_z = inv * normal.m_z;
 				colour.m_a = m_unk0x2a8[FUN_inline_FloatToInt(inv * 255.0f)];
-				*(sVec3*) vertex = pos;
-				*(sVec3*) (vertex + normalOff) = normal;
+				*(Vector*) vertex = pos;
+				*(Vector*) (vertex + normalOff) = normal;
 				*(sWaterSheetColour*) (vertex + colourOff) = colour;
 				float du = normal.m_x * -0.05f;
 				*(float*) (vertex + uvOff) = du + u;
@@ -397,7 +397,7 @@ void cWaterSheet::UpdateVertexBuffer()
 	}
 }
 
-static inline int FUN_inline_WsVisible(cCamera* p_camera, const sVec3* p_pos, float p_radius)
+static inline int FUN_inline_WsVisible(cCamera* p_camera, const Vector* p_pos, float p_radius)
 {
 	return p_camera->m_unk0x270[0].IsSphereInside(p_pos, p_radius);
 }
@@ -407,9 +407,9 @@ void cWaterSheet::Render()
 {
 	if (FUN_inline_WsVisible(gpCurrentCamera, &m_desc.m_pos, m_unk0x68) == 1) {
 		m_unk0xb4 = 1;
-		sVec3 pos = m_desc.m_pos;
+		Vector pos = m_desc.m_pos;
 		float thr = 2.0f;
-		sVec3* cam = gpCurrentCamera->GetPos();
+		Vector* cam = gpCurrentCamera->GetPos();
 		pos -= *cam;
 		float len = sqrt(pos.FUN_inline_LengthSq());
 		float dist = len / m_unk0x68;
@@ -479,7 +479,7 @@ struct sWaterSheetFile {
 	char m_head[0x34];        // 0x00
 	sFileName m_unk0x34;      // 0x34
 	sFileName m_unk0xb4;      // 0xb4
-	sVec3 m_pos;              // 0x134
+	Vector m_pos;              // 0x134
 	int m_unk0x140;           // 0x140
 	float m_unk0x144;         // 0x144
 	float m_unk0x148;         // 0x148

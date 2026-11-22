@@ -29,7 +29,7 @@ cThrusterMobile::~cThrusterMobile()
 // Creates the two thruster steam points (first time only), puts the object into the "always
 // update" state, and on the first call adds the thruster flares at THRUSTERPOS01/02 and the
 // engine flare at FLAREPOS01 (positions come from the model's meshes of those names).
-struct sThrVec3 : public sVec3 {
+struct sThrVec3 : public Vector {
 	sThrVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -38,9 +38,9 @@ struct sThrVec3 : public sVec3 {
 	}
 };
 struct sThrQuat : public sQuat {
-	sThrQuat(const sVec3& p_v, float p_w)
+	sThrQuat(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
@@ -81,7 +81,7 @@ void cThrusterMobile::InitialiseObject()
 		flare.m_texture = 0;
 		flare.m_attach = this;
 		flare.m_size = 1.25f;
-		sVec3 pos;
+		Vector pos;
 		GetEffectPosition(&pos, "THRUSTERPOS01");
 		flare.m_pos = pos;
 		g_unk0x55449c->m_unk0x84->StartFlare(&flare);
@@ -117,9 +117,9 @@ void cThrusterMobile::ShutDownObject()
 // Finds the mesh of the model whose material texture has the base name p_name and returns the
 // average of its vertices in p_out (0 when there is no such mesh).
 // FUNCTION: LEGORACERS2 0x452110
-int cThrusterMobile::GetEffectPosition(sVec3* p_out, const char* p_name)
+int cThrusterMobile::GetEffectPosition(Vector* p_out, const char* p_name)
 {
-	sVec3 zero;
+	Vector zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
@@ -150,7 +150,7 @@ int cThrusterMobile::GetEffectPosition(sVec3* p_out, const char* p_name)
 			int left = n;
 			if (n > 0) {
 				do {
-					sVec3* v = verts->VTable0x58();
+					Vector* v = verts->VTable0x58();
 					p_out->m_x = p_out->m_x + v->m_x;
 					p_out->m_y = v->m_y + p_out->m_y;
 					p_out->m_z = v->m_z + p_out->m_z;

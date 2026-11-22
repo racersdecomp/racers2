@@ -16,7 +16,7 @@ struct sUnk0x50b380; // hullquery.h
 struct sSatAxis;     // hullhits.h
 
 // Vector that zeroes itself; the vertex constructor copies two of these.
-struct sVec3Zero : public sVec3 {
+struct sVec3Zero : public Vector {
 	sVec3Zero()
 	{
 		m_x = 0.0f;
@@ -36,8 +36,8 @@ struct sHullVertex {
 	}
 	int FUN_0050c9b0(sHullVertex* p_a, sHullVertex* p_b, float p_t); // this = a * (1 - t) + b * t
 
-	sVec3 m_unk0x00; // 0x00
-	sVec3 m_unk0x0c; // 0x0c
+	Vector m_unk0x00; // 0x00
+	Vector m_unk0x0c; // 0x0c
 };
 
 // A triangle: pointers to three vertices and the plane through them (n . p - d = 0). SIZE 0x1c
@@ -46,13 +46,13 @@ struct scTriangle {
 	void FUN_004fa9e0(sHullVertex* p_new, sHullVertex* p_old);
 	int FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg);
 	int FUN_0050c410(void* p_a, int p_arg);
-	int RayIntersect(const sVec3& p_origin, const sVec3& p_dir, sContact& p_out);
+	int RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out);
 	sHullVertex* FUN_0050c390(float* p_dir);                                 // the corner with the smallest dot product
 	int FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth, int* p_index); // least penetration axis
 	int FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out);                  // the 13 axis box vs triangle test
 
 	sHullVertex* m_verts[3]; // 0x00
-	sVec3 m_normal;          // 0x0c
+	Vector m_normal;          // 0x0c
 	float m_d;               // 0x18
 };
 
@@ -81,7 +81,7 @@ void FUN_0050a300(unsigned short* p_items, sTriCell* p_cell); // as sTriCell::FU
 struct sNodeEntry {
 	unsigned short m_node;  // 0x00
 	unsigned short m_scale; // 0x02
-	sVec3 m_pos;            // 0x04
+	Vector m_pos;            // 0x04
 };
 
 // Ring queue of 256 entries (0x1014 bytes); the search keeps three of them: one axis (0x701580),
@@ -110,9 +110,9 @@ struct sUnk0x4faea0Arg {
 // Callee classes (not decompiled).
 struct sUnk0x4faef0Owner {
 	void BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int p_b);
-	sVec3* FUN_004c4140(sVec3* p_out); // bounds minimum (bonus pickup: gpRaceData->m_unk0x48)
-	sVec3* FUN_004c41a0(sVec3* p_out); // bounds maximum
-	int GetSupportPoint(const sVec3* p_pos, sVec3* p_a, sVec3* p_b); // the terrain surface under a point (terrainquery.cpp; terrain.h cUnk0x4c4200 is a view)
+	Vector* FUN_004c4140(Vector* p_out); // bounds minimum (bonus pickup: gpRaceData->m_unk0x48)
+	Vector* FUN_004c41a0(Vector* p_out); // bounds maximum
+	int GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b); // the terrain surface under a point (terrainquery.cpp; terrain.h cUnk0x4c4200 is a view)
 	int RayOccluded(float* p_a, float* p_end, float* p_t, float* p_out1, float* p_out2);
 };
 
@@ -122,8 +122,8 @@ struct sUnk0x5069e0Obj {
 
 // Result of a ray cast; only the fields used here are known.
 struct sRayHit {
-	sVec3 m_unk0x00;  // 0x00
-	sVec3 m_unk0x0c;  // 0x0c
+	Vector m_unk0x00;  // 0x00
+	Vector m_unk0x0c;  // 0x0c
 	float m_unk0x18;
 	float m_unk0x1c;
 	float m_unk0x20;
@@ -190,9 +190,9 @@ struct scAABBtree {
 	unsigned short* m_unk0x00; // 0x00
 	int m_unk0x04;             // 0x04
 	scMesh m_mesh;       // 0x08
-	sVec3 m_unk0x18;           // 0x18 box centre
-	sVec3 m_unk0x24;           // 0x24 box half extents
-	sVec3 m_unk0x30[8];        // 0x30 corners (the first four for a flat box)
+	Vector m_unk0x18;           // 0x18 box centre
+	Vector m_unk0x24;           // 0x24 box half extents
+	Vector m_unk0x30[8];        // 0x30 corners (the first four for a flat box)
 	int m_unk0x90;             // 0x90 number of corners (8, or 4 for a flat box)
 	// 0x94 - 0xb4 is cleared by FUN_00508e50 and built by FUN_00508ee0
 	union {
@@ -200,8 +200,8 @@ struct scAABBtree {
 		struct {
 			unsigned int m_unk0x94_mask; // 4 = x, 2 = y, 1 = z is a long axis
 			int m_unk0x98;               // number of long axes
-			sVec3 m_unk0x9c;             // box minimum
-			sVec3 m_unk0xa8;             // box maximum
+			Vector m_unk0x9c;             // box minimum
+			Vector m_unk0xa8;             // box maximum
 		};
 	};
 	float m_unk0xb4[4][2];     // 0xb4 corners of a flat box in its plane

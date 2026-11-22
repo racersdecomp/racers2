@@ -33,7 +33,7 @@ int FUN_0043dcd0();
 // FUN_inline_FloatToInt (rounds with the FPU mode): maths.h.
 
 // FUNCTION: LEGORACERS2 0x4af2b0
-float sVec3::FUN_004af2b0() const
+float Vector::FUN_004af2b0() const
 {
 	return sqrt(m_x * m_x + m_y * m_y + m_z * m_z);
 }
@@ -421,7 +421,7 @@ void cPS2SoundInterface::FUN_004af980()
 		}
 
 		if (voice->m_flags & 0x80) {
-			sVec3 pos;
+			Vector pos;
 			if (!voice->m_unk0x48) {
 				pos = voice->m_pos;
 			}
@@ -432,7 +432,7 @@ void cPS2SoundInterface::FUN_004af980()
 				pos = voice->m_unk0x10;
 			}
 
-			sVec3 listener;
+			Vector listener;
 			FUN_004b0df0(&pos, &listener);
 			pos.m_x -= listener.m_x;
 			pos.m_y -= listener.m_y;

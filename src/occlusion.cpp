@@ -91,7 +91,7 @@ public:
 	virtual void Sf0() = 0;
 	virtual void Sf4() = 0;
 	virtual void Sf8() = 0;
-	virtual void SFC(cTerrain2* p_terrain, void* p_out, sVec3* p_pos, int p_a, cRenderGroup* p_mesh, int p_b) = 0;
+	virtual void SFC(cTerrain2* p_terrain, void* p_out, Vector* p_pos, int p_a, cRenderGroup* p_mesh, int p_b) = 0;
 	virtual void* S100(int p_a, int p_b) = 0;
 };
 
@@ -103,7 +103,7 @@ public:
 	virtual void S08() = 0;
 	virtual void S0c() = 0;
 	virtual void S10() = 0;
-	virtual sVec3* S14() = 0;
+	virtual Vector* S14() = 0;
 	virtual sMatrix33* S18() = 0;
 };
 
@@ -156,7 +156,7 @@ float g_unk0x67ba70;
 // GLOBAL: LEGORACERS2 0x67bae0
 float* g_unk0x67bae0;
 // GLOBAL: LEGORACERS2 0x67baf0
-sVec3 g_unk0x67baf0;
+Vector g_unk0x67baf0;
 // GLOBAL: LEGORACERS2 0x67b864
 float* g_unk0x67b864;
 // GLOBAL: LEGORACERS2 0x67b84c
@@ -171,16 +171,16 @@ sOcclusionGrid g_unk0x67b868[0x20];
 struct sOcclusionCorners {
 	~sOcclusionCorners() {}
 
-	sVec3 m_corner[8];
+	Vector m_corner[8];
 };
 
 // Cross product helper (0x4d5be0, inline, defined after FUN_004d5720). Its out-of-line copy (called by
 // contactresponse.cpp and hulltriangle.cpp) exists only because FUN_004d5720's fourth test is budget-cut into a call.
-struct sVec3Cross : public sVec3 {
-	inline sVec3Cross* FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
+struct sVec3Cross : public Vector {
+	inline sVec3Cross* FUN_004d5be0(const Vector* p_a, const Vector* p_b);
 	// match-only: inline twin of the dot 0x431ef0 (out of line in hud.cpp; the original's header had it inline,
 	// which cannot be reproduced without changing its other callers - an inline redefinition here is LNK2005).
-	float FUN_inline_Dot(const sVec3& p_other) const
+	float FUN_inline_Dot(const Vector& p_other) const
 	{
 		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
 	}
@@ -249,7 +249,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 	m_unk0xc8 = 5.0f;
 
 	// The terrain's position and rotation (slots 5 and 6 of its cUnk0x54 part).
-	sVec3* pos = TERRAIN_PART(p_terrain)->S14();
+	Vector* pos = TERRAIN_PART(p_terrain)->S14();
 	m_origin = *pos;
 	m_rot.FUN_004a55f0(*TERRAIN_PART(p_terrain)->S18());
 
@@ -451,7 +451,7 @@ cOcclusionDeterminer::~cOcclusionDeterminer()
 	g_unk0x67bafc = 0;
 }
 
-inline void FUN_inline_Min3(sVec3& p_a, const sVec3& p_b)
+inline void FUN_inline_Min3(Vector& p_a, const Vector& p_b)
 {
 	if (p_a.m_x > p_b.m_x) {
 		p_a.m_x = p_b.m_x;
@@ -464,7 +464,7 @@ inline void FUN_inline_Min3(sVec3& p_a, const sVec3& p_b)
 	}
 }
 
-inline void FUN_inline_Max3(sVec3& p_a, const sVec3& p_b)
+inline void FUN_inline_Max3(Vector& p_a, const Vector& p_b)
 {
 	if (p_a.m_x < p_b.m_x) {
 		p_a.m_x = p_b.m_x;
@@ -551,10 +551,10 @@ void cOcclusionDeterminer::SetupGridInformation(cTerrain2* p_terrain)
 		cOcclusionGridInfo* box = m_grid[level];
 		for (y = 0; y < (m_height >> level); y++) {
 			for (x = 0; x < (m_width >> level); x++, box++) {
-				sVec3 half = box->m_half;
+				Vector half = box->m_half;
 				half -= box->m_centre;
 				half *= 0.5f;
-				sVec3 centre = box->m_centre;
+				Vector centre = box->m_centre;
 				centre += half;
 				box->m_centre = centre;
 				box->m_half = half;
@@ -565,14 +565,14 @@ void cOcclusionDeterminer::SetupGridInformation(cTerrain2* p_terrain)
 }
 
 // Cross product stored z, x, y (inline twin of 0x4d5be0) and the dot 0x431ef0.
-struct sOccVec : public sVec3 {
-	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b)
+struct sOccVec : public Vector {
+	void FUN_inline_Cross(const Vector& p_a, const Vector& p_b)
 	{
 		m_z = p_b.m_y * p_a.m_x - p_a.m_y * p_b.m_x;
 		m_x = p_b.m_z * p_a.m_y - p_b.m_y * p_a.m_z;
 		m_y = p_a.m_z * p_b.m_x - p_b.m_z * p_a.m_x;
 	}
-	float FUN_inline_Dot(const sVec3& p_other) const
+	float FUN_inline_Dot(const Vector& p_other) const
 	{
 		return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
 	}
@@ -591,7 +591,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 		return 0;
 	}
 
-	sVec3 pos = p_camera->m_pos;
+	Vector pos = p_camera->m_pos;
 	if (m_rotated == 1) {
 		pos -= m_origin;
 		pos.FUN_004a4e00(m_matrix);
@@ -618,13 +618,13 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 				if ((unsigned short) m_mesh->m_unk0x00 > 1) {
 					unsigned short* index = (unsigned short*) indices->m_unk0x10;
 					for (int i = 0; i < (unsigned short) m_mesh->m_unk0x00; i++, index += 3) {
-						sVec3 d = pos;
-						d -= *(sVec3*) vertices->S54(index[0]);
-						sVec3 a = *(sVec3*) vertices->S54(index[1]);
-						a -= *(sVec3*) vertices->S54(index[0]);
-						sVec3 b = *(sVec3*) vertices->S54(index[2]);
-						b -= *(sVec3*) vertices->S54(index[0]);
-						sVec3 n;
+						Vector d = pos;
+						d -= *(Vector*) vertices->S54(index[0]);
+						Vector a = *(Vector*) vertices->S54(index[1]);
+						a -= *(Vector*) vertices->S54(index[0]);
+						Vector b = *(Vector*) vertices->S54(index[2]);
+						b -= *(Vector*) vertices->S54(index[0]);
+						Vector n;
 						n.FUN_inline_Cross(a, b);
 						if (d.FUN_inline_Dot(n) <= 0.0f) {
 							m_hidden = 1;
@@ -692,7 +692,7 @@ int __cdecl FUN_004d3e60(int p_x, int p_y)
 
 // Lists the rows of the invisible grids that can be seen from p_pos.
 // FUNCTION: LEGORACERS2 0x4d3f00
-void cOcclusionDeterminer::SetupVisibleGridList(sVec3* p_pos)
+void cOcclusionDeterminer::SetupVisibleGridList(Vector* p_pos)
 {
 	float px = m_invSizeX * p_pos->m_x;
 	float pz = m_invSizeZ * p_pos->m_z;
@@ -728,7 +728,7 @@ void cOcclusionDeterminer::SetupVisibleGridList(sVec3* p_pos)
 // Finds the level and the 2-bit cell that hold p_pos (within p_radius). Writes a 4-byte
 // reference (the object's m_unk0x4c..) to p_out; returns 1 if the position is in the map.
 // FUNCTION: LEGORACERS2 0x4d40a0
-int cOcclusionDeterminer::GetOcclusionLink(sVec3* p_pos, float p_radius, unsigned char* p_out)
+int cOcclusionDeterminer::GetOcclusionLink(Vector* p_pos, float p_radius, unsigned char* p_out)
 {
 	int level = 0;
 	int cellX;
@@ -737,7 +737,7 @@ int cOcclusionDeterminer::GetOcclusionLink(sVec3* p_pos, float p_radius, unsigne
 	p_out[1] = 0;
 	*(short*) (p_out + 2) = 0;
 	if (m_ready == 1) {
-		sVec3 pos = *p_pos;
+		Vector pos = *p_pos;
 		if (m_rotated == 1) {
 			pos -= m_origin;
 			pos.FUN_004a4e00(m_matrix);
@@ -756,12 +756,12 @@ int cOcclusionDeterminer::GetOcclusionLink(sVec3* p_pos, float p_radius, unsigne
 			float top = pos.m_y + p_radius;
 			for (level = 0; level < m_numLevels; level++, cellX = cellX >> 1, cellZ = cellZ >> 1) {
 				cOcclusionGridInfo* cell = (cOcclusionGridInfo*) ((char*) m_grid[level] + ((cellZ << (m_log2Width - level)) + cellX) * 0x20);
-				sVec3& centre = cell->m_centre;
-				sVec3 min;
+				Vector& centre = cell->m_centre;
+				Vector min;
 				min.m_x = centre.m_x - cell->m_half.m_x;
 				min.m_y = centre.m_y - cell->m_half.m_y;
 				min.m_z = centre.m_z - cell->m_half.m_z;
-				sVec3 max;
+				Vector max;
 				max.m_x = centre.m_x + cell->m_half.m_x;
 				max.m_y = centre.m_y + cell->m_half.m_y;
 				max.m_z = centre.m_z + cell->m_half.m_z;
@@ -852,9 +852,9 @@ int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 	sOcclusionFrustum* f = &m_frustum;
 	float r = -p_info->m_radius;
 	int i;
-	sVec3* n;
+	Vector* n;
 	for (n = f->m_normals; n < f->m_normalsEnd; n++) {
-		sVec3* pt = n + 6;
+		Vector* pt = n + 6;
 		if ((p_info->m_centre.m_z - pt->m_z) * n->m_z + ((p_info->m_centre.m_x - pt->m_x) * n->m_x + (p_info->m_centre.m_y - pt->m_y) * n->m_y) <= r) {
 			return 4;
 		}
@@ -906,7 +906,7 @@ int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 	int width = m_width >> level;
 	int height = m_height >> level;
 	cOcclusionGridInfo* cell = FUN_inline_Cell(level, 0, 0);
-	sVec3 pos = p_camera->m_pos;
+	Vector pos = p_camera->m_pos;
 	sMatrix33 camera;
 	camera.FUN_004a4d30(&p_camera->m_rot);
 	pos -= m_origin;
@@ -918,8 +918,8 @@ int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 	FUN_inline_SetFrustumCount(&m_frustum, 5);
 	sOcclusionFrustum* src = (sOcclusionFrustum*) &p_camera->m_unk0x1d8[0];
 	for (int i = 0; i < dst->m_count; i++) {
-		sVec3 normal = src->m_normals[i];
-		sVec3 point = src->m_points[i];
+		Vector normal = src->m_normals[i];
+		Vector point = src->m_points[i];
 		normal.FUN_004a4e00(product);
 		point.FUN_004a4e00(product);
 		point += pos;
@@ -1109,7 +1109,7 @@ void cOcclusionDeterminer::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1
 	}
 	else {
 		gpTerrain = p_terrain;
-		sVec3 dir;
+		Vector dir;
 		dir.m_y = 0.0f;
 		int result = CreateStaticInformation2(p_terrain, p_x1, p_y1, p_x2, p_y2);
 		if (result != 0) {
@@ -1118,7 +1118,7 @@ void cOcclusionDeterminer::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1
 			int a;
 			for (a = 0; a < 4; a++) {
 				for (int b = 0; b < 4; b++) {
-					sVec3 start;
+					Vector start;
 					start.m_x = (float) ((p_x2 + (a & 1)) << m_unk0xf4);
 					start.m_y = 0.0f;
 					start.m_z = (float) ((p_y2 + (b & 1)) << m_unk0xf4);
@@ -1163,8 +1163,8 @@ void cOcclusionDeterminer::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1
 						int inner;
 						for (inner = 4; inner < 8; inner++) {
 							float t = 1.0f;
-							sVec3 out1;
-							sVec3 out2;
+							Vector out1;
+							Vector out2;
 							if (((sUnk0x4faef0Owner*) p_terrain)
 									->RayOccluded(&boxB[outer * 3], &boxG[inner * 3], &t, &out1.m_x, &out2.m_x) == 0) {
 								break;
@@ -1208,8 +1208,8 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x
 	int j;
 	int count;
 	float t;
-	sVec3 out1;
-	sVec3 out2;
+	Vector out1;
+	Vector out2;
 	for (i = 4; i < 8; i++) {
 		for (j = 4; j < 8; j++) {
 			t = 1.0f;
@@ -1246,14 +1246,14 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x
 }
 
 // Position of vertex p_index / of the vertex at the cursor, and the cursor's step.
-inline sVec3* FUN_inline_VbAt(cSourceVertexBuffer* p_vb, int p_index)
+inline Vector* FUN_inline_VbAt(cSourceVertexBuffer* p_vb, int p_index)
 {
-	return (sVec3*) (p_index * p_vb->m_stride + p_vb->m_data + p_vb->m_posOffset);
+	return (Vector*) (p_index * p_vb->m_stride + p_vb->m_data + p_vb->m_posOffset);
 }
 
-inline sVec3* FUN_inline_VbCur(cSourceVertexBuffer* p_vb)
+inline Vector* FUN_inline_VbCur(cSourceVertexBuffer* p_vb)
 {
-	return (sVec3*) (p_vb->m_cursor + p_vb->m_posOffset);
+	return (Vector*) (p_vb->m_cursor + p_vb->m_posOffset);
 }
 
 inline void FUN_inline_VbNext(cSourceVertexBuffer* p_vb)
@@ -1317,12 +1317,12 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	sOccVec* v2 = FUN_inline_VertexPos(m_vbB, index);
 	index++;
 	sOccVec* v3 = FUN_inline_VertexPos(m_vbB, index);
-	sVec3* point = (sVec3*) p_point;
+	Vector* point = (Vector*) p_point;
 
-	sVec3 origin;
-	sVec3 a;
-	sVec3 b;
-	sVec3 d;
+	Vector origin;
+	Vector a;
+	Vector b;
+	Vector d;
 	sVec3Cross n;
 
 	origin = *v0;
@@ -1374,7 +1374,7 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 }
 
 // FUNCTION: LEGORACERS2 0x4d5be0
-inline sVec3Cross* sVec3Cross::FUN_004d5be0(const sVec3* p_a, const sVec3* p_b)
+inline sVec3Cross* sVec3Cross::FUN_004d5be0(const Vector* p_a, const Vector* p_b)
 {
 	float x = p_b->m_z * p_a->m_y - p_b->m_y * p_a->m_z;
 	float y = p_b->m_x * p_a->m_z - p_a->m_x * p_b->m_z;
@@ -1394,7 +1394,7 @@ int cOcclusionDeterminer::GetWorldGridCoordinates(int p_x, int p_y, float* p_out
 	for (i = 0; i < 8; i++) {
 		sMatrix33 matrix;
 		matrix.FUN_004a4d30(&m_rot);
-		((sVec3*) (p_out + i * 3))->FUN_004a4e00(matrix);
+		((Vector*) (p_out + i * 3))->FUN_004a4e00(matrix);
 		p_out[i * 3] = p_out[i * 3] + m_origin.m_x;
 		p_out[i * 3 + 1] = p_out[i * 3 + 1] + m_origin.m_y;
 		p_out[i * 3 + 2] = p_out[i * 3 + 2] + m_origin.m_z;
@@ -1405,10 +1405,10 @@ int cOcclusionDeterminer::GetWorldGridCoordinates(int p_x, int p_y, float* p_out
 // FUNCTION: LEGORACERS2 0x4d5cd0
 void cOcclusionGridInfo::FUN_004d5cd0(float* p_out)
 {
-	sVec3 lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
-	sVec3 hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
-	((sVec3*) p_out)[2] = lo;
-	((sVec3*) p_out)[5] = hi;
+	Vector lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
+	Vector hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
+	((Vector*) p_out)[2] = lo;
+	((Vector*) p_out)[5] = hi;
 	p_out[0] = p_out[12] = p_out[18] = lo.m_x;
 	p_out[3] = p_out[9] = p_out[21] = hi.m_x;
 	p_out[13] = p_out[19] = p_out[22] = hi.m_y;
@@ -1420,8 +1420,8 @@ void cOcclusionGridInfo::FUN_004d5cd0(float* p_out)
 // FUNCTION: LEGORACERS2 0x4d5da0
 void cOcclusionGridInfo::SetupCornersWithIncrement(float* p_out, float p_extraHeight)
 {
-	sVec3 lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
-	sVec3 hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
+	Vector lo = FUN_inline_Vec3(m_centre.m_x - m_half.m_x, m_centre.m_y - m_half.m_y, m_centre.m_z - m_half.m_z);
+	Vector hi = FUN_inline_Vec3(m_centre.m_x + m_half.m_x, m_centre.m_y + m_half.m_y, m_centre.m_z + m_half.m_z);
 	p_out[0] = p_out[6] = p_out[12] = p_out[18] = lo.m_x;
 	p_out[3] = p_out[9] = p_out[15] = p_out[21] = hi.m_x;
 	p_out[1] = p_out[4] = p_out[7] = p_out[10] = lo.m_y;
@@ -1495,7 +1495,7 @@ int __cdecl ProcessTerrainCell(int p_x, int p_y)
 	if (gpTerrain->GetCornerPoints(p_x, p_y, quad)) {
 		if (FUN_004d6050(quad, g_unk0x67bae0, &g_unk0x67baf0.m_x, g_unk0x67b864, g_unk0x67b84c, g_unk0x67b848)) {
 			g_unk0x67ba68 = 1;
-			((sVec3*) g_unk0x67b848)->FUN_004a4c80();
+			((Vector*) g_unk0x67b848)->FUN_004a4c80();
 			return 0;
 		}
 	}

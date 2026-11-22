@@ -34,9 +34,9 @@ static float g_cbdInvQuarter = 1.0f / g_cbdQuarter;
 
 // The description of a wheel peg, built in one expression (the same shape as cBrickManager's, carbuilder.cpp).
 struct sCbdQuat : public sQuat {
-	sCbdQuat(const sVec3& p_v, float p_w)
+	sCbdQuat(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
@@ -106,11 +106,11 @@ void cCarDisplay::ShutDown()
 // moved to the entry's position (rotated by p_rot, offset so that the car's bounding box is
 // centred on p_pos), then the four pegs under the chassis are shown at the chassis' wheel places.
 // FUNCTION: LEGORACERS2 0x46a500
-void cCarDisplay::BuildCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d)
+void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, sQuat* p_rot, int p_d)
 {
-	sVec3 off = *p_pos;
+	Vector off = *p_pos;
 	if (p_d != 0) {
-		sVec3 c = p_data->m_min;
+		Vector c = p_data->m_min;
 		c.m_x += p_data->m_max.m_x;
 		c.m_z += p_data->m_max.m_z;
 		c.m_x *= 0.5f;
@@ -121,7 +121,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, in
 	}
 	else {
 		sCarBrickEntry* last = &p_data->m_entries[p_data->m_count - 1];
-		sVec3 c = *(sVec3*) (m_unk0x04 + last->m_brick * 0x13c + last->m_rot * 0x28 + 0x2a4);
+		Vector c = *(Vector*) (m_unk0x04 + last->m_brick * 0x13c + last->m_rot * 0x28 + 0x2a4);
 		off.m_x = c.m_x + off.m_x;
 		off.m_y = c.m_y + off.m_y;
 		off.m_z = c.m_z + off.m_z;
@@ -133,7 +133,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, in
 	for (i = 0; i < m_count; i++, entry++) {
 		cCarBrick* brick = (cCarBrick*) m_bricks[i];
 		brick->ChangeBrickModel(entry->m_brick, entry->m_rot, ((cLegoUniqueBlocks*) m_unk0x04)->GetUniqueModel(entry->m_brick, entry->m_rot));
-		sVec3 v = entry->m_pos;
+		Vector v = entry->m_pos;
 		sMatrix33 m;
 		m.FUN_004a4d30(p_rot);
 		v.FUN_004a4e00(m);
@@ -160,9 +160,9 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, in
 
 	if (info->m_type <= 8) {
 		sQuat flipped;
-		sVec3 v;
+		Vector v;
 		v.FUN_inline_Set(0.0f, 1.0f, 0.0f);
-		*(sVec3*) &flipped = v;
+		*(Vector*) &flipped = v;
 		flipped.m_w = 0.0f;
 		flipped.FUN_004a5500(*p_rot);
 		for (int j = 0; j < 4; j++) {
@@ -249,7 +249,7 @@ void cCarDisplay::DestroyCar()
 }
 
 // FUNCTION: LEGORACERS2 0x46a8e0
-void cCarDisplay::SetNewCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d)
+void cCarDisplay::SetNewCar(sCarBrickData* p_data, Vector* p_pos, sQuat* p_rot, int p_d)
 {
 	if (m_count > 0) {
 		DestroyCar();

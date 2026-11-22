@@ -9,16 +9,16 @@ struct sSpinnerDesc {
 	unsigned int m_flags;   // 0x00
 	String24 m_name;         // 0x04
 	String24 m_parentName;   // 0x1c
-	sVec3 m_axis;           // 0x34 spin axis
+	Vector m_axis;           // 0x34 spin axis
 	float m_speed;          // 0x40 spin speed (revolutions per second at 60 frames per second?)
-	sVec3 m_direction;      // 0x44 direction of the back-and-forth movement
+	Vector m_direction;      // 0x44 direction of the back-and-forth movement
 	float m_range;          // 0x50 movement range (offsets are kept in 0 .. m_range)
 	float m_moveSpeed;      // 0x54 movement speed
 	float m_start;          // 0x58 starting offset
 };
 
 // p_out += p_v * p_s
-inline void FUN_inline_AddScaled(sVec3& p_out, const sVec3& p_v, float p_s)
+inline void FUN_inline_AddScaled(Vector& p_out, const Vector& p_v, float p_s)
 {
 	p_out.m_x += p_s * p_v.m_x;
 	p_out.m_y += p_s * p_v.m_y;
@@ -34,18 +34,18 @@ public:
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual sVec3* VTable0x14(); // position
+	virtual Vector* VTable0x14(); // position
 	virtual void VTable0x18();
 	virtual sQuat* VTable0x1c(); // rotation
-	virtual void VTable0x20(const sVec3* p_pos);
+	virtual void VTable0x20(const Vector* p_pos);
 	virtual void VTable0x24(const sQuat* p_rot);
 
 	cObject* m_owner;        // 0x04
 	int m_unk0x08;           // 0x08
 	sUnk0x54Flags m_unk0x0c; // 0x0c
 	char m_unk0x10[0xb0];    // 0x10
-	sVec3 m_unk0xc0;         // 0xc0 linear velocity?
-	sVec3 m_unk0xcc;         // 0xcc angular velocity?
+	Vector m_unk0xc0;         // 0xc0 linear velocity?
+	Vector m_unk0xcc;         // 0xcc angular velocity?
 };
 
 // Object that spins its parent about an axis and moves it back and forth, 0x90 bytes. The name is
@@ -63,7 +63,7 @@ public:
 	sSpinnerDesc* FUN_inline_Desc() { return (sSpinnerDesc*) m_desc; }
 	cSpinnerBodyView* FUN_inline_Body() { return (cSpinnerBodyView*) m_parent->m_unk0x54; }
 
-	sVec3 m_axis;      // 0x58
+	Vector m_axis;      // 0x58
 	float m_speed;     // 0x64
 	float m_angle;     // 0x68 rotation per frame
 	sQuat m_rot;       // 0x6c rotation per frame

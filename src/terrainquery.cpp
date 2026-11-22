@@ -177,7 +177,7 @@ int cTerrain2::BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int
 			vert->m_unk0x00.m_x = (fx - m_unk0x164) * scaleX;
 			vert->m_unk0x00.m_y = (float) pt->m_height * scaleY;
 			vert->m_unk0x00.m_z = ((float) z - m_unk0x168) * scaleZ;
-			sVec3* normal = &vert->m_unk0x0c;
+			Vector* normal = &vert->m_unk0x0c;
 			normal->m_x = (float) pt->m_unk0x02 * 0.007874016f;
 			normal->m_y = (float) pt->m_unk0x03 * 0.007874016f;
 			normal->m_z = (float) pt->m_unk0x04 * 0.007874016f;
@@ -318,9 +318,9 @@ void cTerrain2::BuildCollisionMesh(scTerrain* p_hull, int p_x0, int p_z0, int p_
 // The grid range (in cells, clamped to the terrain) covered by a circle around a point; false if it
 // does not touch the terrain.
 // FUNCTION: LEGORACERS2 0x4c4d30
-int cTerrain2::GetTerrainCoverage(const sVec3* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax)
+int cTerrain2::GetTerrainCoverage(const Vector* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax)
 {
-	sVec3 pos = *p_pos;
+	Vector pos = *p_pos;
 	float cx = (pos.m_x * m_unk0x144) + m_unk0x164;
 	float cz = pos.m_z * m_unk0x14c + m_unk0x168;
 	float rx = p_radius * m_unk0x144;
@@ -366,7 +366,7 @@ int cTerrain2::GetTerrainCoverage(const sVec3* p_pos, float p_radius, int* p_xMi
 
 // The terrain's lowest corner (the placeholder owner class is really cTerrain2).
 // FUNCTION: LEGORACERS2 0x4c4140
-sVec3* sUnk0x4faef0Owner::FUN_004c4140(sVec3* p_out)
+Vector* sUnk0x4faef0Owner::FUN_004c4140(Vector* p_out)
 {
 	cTerrain2* terrain = (cTerrain2*) this;
 	float z = (float) -((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
@@ -380,7 +380,7 @@ sVec3* sUnk0x4faef0Owner::FUN_004c4140(sVec3* p_out)
 
 // The terrain's highest corner.
 // FUNCTION: LEGORACERS2 0x4c41a0
-sVec3* sUnk0x4faef0Owner::FUN_004c41a0(sVec3* p_out)
+Vector* sUnk0x4faef0Owner::FUN_004c41a0(Vector* p_out)
 {
 	cTerrain2* terrain = (cTerrain2*) this;
 	float z = (float) ((terrain->m_height + 1) / 2) * terrain->m_scaleZ;
@@ -397,7 +397,7 @@ sVec3* sUnk0x4faef0Owner::FUN_004c41a0(sVec3* p_out)
 void sUnk0x4faef0Owner::BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int p_b)
 {
 	cTerrain2* terrain = (cTerrain2*) this;
-	const sVec3* pos = (const sVec3*) p_a;
+	const Vector* pos = (const Vector*) p_a;
 	float radius = *(float*) &p_b;
 	int xMin;
 	int zMin;
@@ -418,7 +418,7 @@ void sUnk0x4faef0Owner::BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int 
 // normal (both in world space); returns 1, or 0 (p_a the point itself, p_b up) off the terrain or
 // over a hole.
 // Back from the terrain's local frame: rotate the point and the normal, move the point.
-static inline void FUN_inline_ToWorld(cTerrain2* terrain, sVec3* p_a, sVec3* p_b)
+static inline void FUN_inline_ToWorld(cTerrain2* terrain, Vector* p_a, Vector* p_b)
 {
 	p_a->FUN_004a4e00(*terrain->cObject::m_unk0x54->GetMatrix());
 	*p_a += *terrain->cObject::m_unk0x54->GetPos();
@@ -426,10 +426,10 @@ static inline void FUN_inline_ToWorld(cTerrain2* terrain, sVec3* p_a, sVec3* p_b
 }
 
 // FUNCTION: LEGORACERS2 0x4c4200
-int sUnk0x4faef0Owner::GetSupportPoint(const sVec3* p_pos, sVec3* p_a, sVec3* p_b)
+int sUnk0x4faef0Owner::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 {
 	cTerrain2* terrain = (cTerrain2*) this;
-	sVec3 pos = *p_pos;
+	Vector pos = *p_pos;
 	pos -= *terrain->cObject::m_unk0x54->GetPos();
 	pos.TransposedMatMul(*terrain->cObject::m_unk0x54->GetMatrix());
 
@@ -446,9 +446,9 @@ int sUnk0x4faef0Owner::GetSupportPoint(const sVec3* p_pos, sVec3* p_a, sVec3* p_
 	}
 
 	sTerrainPoint* points[4];
-	sVec3 verts[4];
+	Vector verts[4];
 	sTerrainPoint** pp = points;
-	sVec3* v = verts;
+	Vector* v = verts;
 
 	for (int x = xMin; x <= xMin + 1; x++) {
 		for (int z = zMin; z <= zMin + 1; z++) {
@@ -478,11 +478,11 @@ int sUnk0x4faef0Owner::GetSupportPoint(const sVec3* p_pos, sVec3* p_a, sVec3* p_
 		verts[2] = verts[3];
 	}
 
-	sVec3 a = verts[1];
+	Vector a = verts[1];
 	a -= verts[0];
-	sVec3 b = verts[2];
+	Vector b = verts[2];
 	b -= verts[1];
-	sVec3 n;
+	Vector n;
 	n.FUN_inline_Cross(a, b);
 
 	double ny = n.m_y;

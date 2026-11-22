@@ -17,7 +17,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x40ed40
 	virtual int VTable0x50() { return sizeof(*this); }
 
-	sVec3 m_pos; // 0x58
+	Vector m_pos; // 0x58
 };
 
 #endif // POSOBJECT_H

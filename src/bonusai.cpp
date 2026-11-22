@@ -28,7 +28,7 @@ inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject:
 // 0x4534b0 is cAIObject::VTable0x68 (the vtable at 0x531fd4 shares it).
 inline void cBonusAIObject::VTable0x68() { ((cAIObject*) this)->cAIObject::VTable0x68(); }
 inline void cBonusAIObject::PerceiveEnvironment() { ((sAIAgent*) this)->PerceiveEnvironment(); }
-inline int cBonusAIObject::FindQuadrant(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((sAIAgent*) this)->FindQuadrant(p_a, p_b, p_c); }
+inline int cBonusAIObject::FindQuadrant(Vector* p_a, Vector* p_b, Vector* p_c) { return ((sAIAgent*) this)->FindQuadrant(p_a, p_b, p_c); }
 // m_unk0x60 is the cAISupervisor (aitrack.h): its path calls are made on it directly, as the original's argument
 // order shows (the pushes come before the GetPos call; an inline forwarding wrapper evaluated GetPos first).
 
@@ -128,7 +128,7 @@ int cBonusAIObject::VTable0x18(float p_time)
 
 		if (m_unk0x1f8 & 1) {
 			sMatrix33* m = m_unk0x58->m_body.VTable0x18();
-			sVec3 dir;
+			Vector dir;
 			float fx = m->m_m[0][2];
 			dir.m_x = fx;
 			float fy = m->m_m[1][2];
@@ -139,7 +139,7 @@ int cBonusAIObject::VTable0x18(float p_time)
 													   (float*) m_unk0x58->m_body.VTable0x14(), (float*) &dir, 1, 0, 0);
 		}
 		else {
-			sVec3 v = m_unk0x58->m_unk0x118;
+			Vector v = m_unk0x58->m_unk0x118;
 			if (v.FUN_inline_LengthSq() < 0.001f) {
 				m_unk0x264 = 0;
 			}
@@ -191,17 +191,17 @@ int cBonusAIObject::VTable0x18(float p_time)
 extern const float g_unk0x531938;
 
 // Dot and horizontal length as the original evaluates them (z first).
-inline float FUN_inline_BonusDot(const sVec3& p_a, const sVec3& p_b)
+inline float FUN_inline_BonusDot(const Vector& p_a, const Vector& p_b)
 {
 	return p_a.m_z * p_b.m_z + p_a.m_x * p_b.m_x + p_a.m_y * p_b.m_y;
 }
 
-inline float FUN_inline_BonusLenXZ(const sVec3& p_v)
+inline float FUN_inline_BonusLenXZ(const Vector& p_v)
 {
 	return p_v.m_z * p_v.m_z + p_v.m_x * p_v.m_x;
 }
 
-inline void FUN_inline_BonusPerp(sVec3& p_out, sVec3 p_dir, float p_k)
+inline void FUN_inline_BonusPerp(Vector& p_out, Vector p_dir, float p_k)
 {
 	p_out.m_y = 0.0f;
 	p_out.m_z = p_k - p_dir.m_x;
@@ -212,9 +212,9 @@ inline void FUN_inline_BonusPerp(sVec3& p_out, sVec3 p_dir, float p_k)
 void cBonusAIObject::DecideWhereToGo(float p_time)
 {
 	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
-	sVec3 target;
+	Vector target;
 	sMatrix33* m;
-	sVec3 heading;
+	Vector heading;
 	if (m_unk0x260 == 1) {
 		m = m_unk0x58->m_body.VTable0x18();
 		((cAISupervisor*) m_unk0x60)->GetAverageCurve((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), 1, (float*) &target, 0, FUN_inline_Vec3(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]));
@@ -259,7 +259,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 		heading = node->m_pos;
 		heading -= *m_unk0x58->m_body.VTable0x14();
 		heading.m_y = 0.0f;
-		sVec3 side;
+		Vector side;
 		FUN_inline_BonusPerp(side, node->m_dir, g_unk0x52f2f0);
 		side.FUN_004a4c80();
 		float lateral = FUN_inline_BonusDot(side, heading);
@@ -329,7 +329,7 @@ void cBonusAIObject::Recovering()
 void cBonusAIObject::Following(float p_time)
 {
 	sMatrix33* m = m_unk0x58->m_body.VTable0x18();
-	sVec3 fwd;
+	Vector fwd;
 	float fx = m->m_m[0][2];
 	fwd.m_x = fx;
 	float fy = m->m_m[1][2];
@@ -348,7 +348,7 @@ void cBonusAIObject::Following(float p_time)
 	m_unk0x25c = len;
 	int r;
 	{
-		sVec3 up;
+		Vector up;
 		up.m_x = 0.0f;
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
@@ -369,9 +369,9 @@ void cBonusAIObject::Following(float p_time)
 
 // The first point is copied into a local inside the helper (the original loads its three words before
 // storing them; a by-value parameter interleaves the loads and stores).
-static inline float FUN_inline_DistSq(const sVec3* p_a, sVec3* p_b)
+static inline float FUN_inline_DistSq(const Vector* p_a, Vector* p_b)
 {
-	sVec3 a = *p_a;
+	Vector a = *p_a;
 	float dx = a.m_x - p_b->m_x;
 	float dy = a.m_y - p_b->m_y;
 	float dz = a.m_z - p_b->m_z;
@@ -383,11 +383,11 @@ void cBonusAIObject::ChaseStuff()
 {
 	if (g_unk0x572f94 == 0 && m_unk0x2b0 <= 0.0f) {
 		m_unk0x284 = (cBonusAIBody*) ((sBonusAIPlayer*) gpRaceData->m_players[0])->m_unk0x1e8->m_unk0x54;
-		sVec3* target = m_unk0x284->VTable0x14();
-		sVec3 d;
+		Vector* target = m_unk0x284->VTable0x14();
+		Vector d;
 		if (FUN_inline_DistSq(m_unk0x58->m_body.VTable0x14(), target) <= m_unk0x70) {
 			sMatrix33* m = m_unk0x58->m_body.VTable0x18();
-			sVec3 fwd;
+			Vector fwd;
 			float fx = m->m_m[0][2];
 			fwd.m_x = fx;
 			float fy = m->m_m[1][2];
@@ -407,17 +407,17 @@ void cBonusAIObject::ChaseStuff()
 // FUNCTION: LEGORACERS2 0x455900
 void cBonusAIObject::VTable0x60()
 {
-	sVec3 pos;
+	Vector pos;
 	pos.m_x = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
 	sQuat rot;
-	*(sVec3*) &rot = pos;
+	*(Vector*) &rot = pos;
 	rot.m_w = 1.0f;
 	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
 	m_unk0x1fc = node->m_pos;
 	m_unk0x1fc.m_y += 2.0f;
-	sVec3 dir = node->m_dir;
+	Vector dir = node->m_dir;
 	m_unk0x208.CreateLineOfSightOri(dir, sVec3C(0.0f, 0.0f, 0.0f), sVec3C(0.0f, 1.0f, 0.0f), 0);
 	pos = m_unk0x1fc;
 	rot = m_unk0x208;
@@ -429,7 +429,7 @@ void cBonusAIObject::VTable0x60()
 	}
 	else {
 		car->m_unk0x1bc->VTable0x5c(&pos, 0);
-		car->m_unk0x1bc->VTable0x60((sVec3*) &rot, 0);
+		car->m_unk0x1bc->VTable0x60((Vector*) &rot, 0);
 		car->m_body.VTable0x20(&pos);
 		car->m_body.VTable0x24(&rot);
 		car->VTable0x54(g_unk0x5790d0 * 4.0f);

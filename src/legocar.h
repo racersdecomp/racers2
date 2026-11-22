@@ -58,7 +58,7 @@ public:
 	virtual void VTable0x48();
 	virtual void VTable0x4c();
 	virtual void VTable0x50();
-	virtual sVec3* VTable0x54();
+	virtual Vector* VTable0x54();
 	virtual sQuat* VTable0x58();
 
 	// The block is the driver, a cLegoRacer (aisupervisor.h); 0x447c60 is cLegoNormalRacer's (unk447190.h, inline in legocar.cpp).
@@ -76,7 +76,7 @@ public:
 	char m_unk0x5c[0x110 - 0x5c];
 	float m_unk0x110;      // 0x110
 	char m_unk0x114[0x130 - 0x114];
-	sVec3 m_unk0x130;      // 0x130
+	Vector m_unk0x130;      // 0x130
 	sQuat m_unk0x13c;      // 0x13c
 	// The tail of the driver object (cLegoRacer is 0x1f4 bytes; typeaudit BEYOND row, ta2). legocar.cpp
 	// still reads these two through FUN_inline_At.
@@ -90,11 +90,11 @@ public:
 // Contact record passed to the body's slot 13 (0x34): the two bodies involved.
 struct sLegoCarContact {
 	char m_unk0x00[0x0c];  // 0x00
-	sVec3 m_normal;        // 0x0c
+	Vector m_normal;        // 0x0c
 	char m_unk0x18[0x28 - 0x18]; // 0x18
 	cMobileBody* m_a;      // 0x28
 	cMobileBody* m_b;      // 0x2c
-	sVec3 m_unk0x30;       // 0x30 relative velocity
+	Vector m_unk0x30;       // 0x30 relative velocity
 };
 
 // Field at a byte offset (the layouts of the parameter blocks are not worked out).
@@ -180,17 +180,6 @@ extern unsigned int g_unk0x549bb8; // frame counter
 
 // Name strings in the table at 0x576f50: eventnames.h.
 
-// The cMobileBody part of a cLegoCar (at +0x58). The original vtable (0x5315b4) has overrides of
-// slots 4, 13, 15 and 19 that use this - 0x58 as the car (no adjustor thunks).
-class cLegoCarBody : public cMobileBody {
-public:
-	void FUN_004c80d0();        // cCar's slot 19 body (0x4c80d0, in car.cpp's unit; not decompiled)
-	void FUN_00445990(int p_a); // slot 4 (0x10): contact response, not matched (STUB)
-	void VTable0x4c();          // 0x4449a0
-	void CollisionCallBack(sLegoCarContact* p_contact, void* p_impact); // slot 15 (0x3c)
-	int VTable0x34(int p_a);    // 0x444d30
-};
-
 class cLegoCar;
 
 // A brick object handed to the shell manager: a cLegoCarBrick (legobrick.h).
@@ -220,13 +209,13 @@ public:
 	int m_unk0x0c;         // 0x0c
 	int m_unk0x10;         // 0x10
 	cUnk0x4fa8f0* m_unk0x14; // 0x14
-	sVec3 m_unk0x18;       // 0x18
-	sVec3 m_unk0x24;       // 0x24
+	Vector m_unk0x18;       // 0x18
+	Vector m_unk0x24;       // 0x24
 	float m_unk0x30;       // 0x30
 };
 
 // 0x443360 (816 bytes, static-initialiser heavy like 0x4409a0; its calling convention is not known).
-cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos);
+cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, Vector* p_pos);
 
 // SIZE 0x2d0
 // VTABLE: LEGORACERS2 0x531604 cObject
@@ -241,11 +230,11 @@ public:
 	void SendThatCarToTheFudgeFactory();  // STUB, 1456 bytes
 	void ProcessSounds();  // STUB, 943 bytes
 	void SetFeedback(float p_a); // 0x445640
-	// cMobileBody slots, forwarders to the body view cLegoCarBody (the original points at those functions).
-	virtual void VTable0x10(int p_a);
-	virtual int VTable0x34(sContact* p_contact);
-	virtual void Body0x3c(int p_a, int p_b);
-	virtual void VTable0x4c();
+	// cMobileBody-only slots (vtable 0x5315b4): `this` is the body at +0x58, adjusted inside.
+	virtual void VTable0x10(int p_a);            // slot 4: 0x445990, contact response
+	virtual int VTable0x34(sContact* p_contact); // slot 13: 0x444d30
+	virtual void Body0x3c(int p_a, int p_b);     // slot 15: 0x444a00, collision callback
+	virtual void VTable0x4c();                   // slot 19: 0x4449a0
 	void VTable0x54(float p_value);   // 0x4449e0
 	int VTable0x50(); // 0x440950
 
@@ -257,9 +246,9 @@ public:
 	void FUN_004447d0(); // slot 0x34 of the object at 0x284 (original 0x4447d0)
 	void FUN_004447e0(); // slot 0x34 of the object at 0x288 (original 0x4447e0)
 	void SpeedBoost(float p_a);
-	void FUN_00443830(sVec3* p_out);
-	void FUN_004438b0(sVec3* p_out);
-	void CalcWheeliePosOffset(sVec3* p_out, sQuat* p_rot);
+	void FUN_00443830(Vector* p_out);
+	void FUN_004438b0(Vector* p_out);
+	void CalcWheeliePosOffset(Vector* p_out, sQuat* p_rot);
 	int VTable0x44(int p_a, int p_b); // slot 17: 0x443c00
 	void DisableCar();
 	void EnableCar();
@@ -275,8 +264,6 @@ public:
 	void DamageCar(float p_a);
 	void PinkEffectRepair();
 
-	cLegoCarBody& Body() { return (cLegoCarBody&) *(cMobileBody*) this; }
-
 	char m_unk0x1b8[4];       // 0x1b8
 	sLegoCarParams* m_unk0x1bc; // 0x1bc parameter block from the description
 	cLegoWheel* m_wheels[4];  // 0x1c0
@@ -286,7 +273,7 @@ public:
 	float m_unk0x1f4;         // 0x1f4 (0x447bb0 adds to it and clamps at 1)
 	char m_unk0x1f8[0x204 - 0x1f8];
 	int m_unk0x204;           // 0x204
-	sVec3 m_unk0x208;         // 0x208
+	Vector m_unk0x208;         // 0x208
 	unsigned int m_unk0x214;  // 0x214
 	int m_unk0x218;           // 0x218
 	float m_unk0x21c;         // 0x21c

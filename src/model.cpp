@@ -20,7 +20,7 @@ float g_unk0x549bd8 = 0.2f;
 // GLOBAL: LEGORACERS2 0x58a170
 int g_unk0x58a170;
 
-inline int FUN_inline_IsVisible(float p_radius, const sVec3* p_pos)
+inline int FUN_inline_IsVisible(float p_radius, const Vector* p_pos)
 {
 	return gpCurrentCamera->m_unk0x270[0].IsSphereClipped(p_pos, p_radius);
 }
@@ -30,9 +30,9 @@ inline int FUN_inline_Light(float p_value)
 	return FUN_inline_Renderer()->FUN_004bdf30(p_value);
 }
 
-inline sVec3 FUN_inline_Add(const sVec3* p_a, const sVec3* p_b)
+inline Vector FUN_inline_Add(const Vector* p_a, const Vector* p_b)
 {
-	sVec3 result;
+	Vector result;
 	result.m_x = p_a->m_x + p_b->m_x;
 	result.m_y = p_b->m_y + p_a->m_y;
 	result.m_z = p_b->m_z + p_a->m_z;
@@ -89,11 +89,11 @@ void cModel::Render(cRenderObject* p_inst)
 
 		cRenderGroup* mesh = group->m_meshes;
 		cRenderGroup* end = mesh + group->m_numMeshes;
-		sVec3* offset = group->m_unk0x0c;
+		Vector* offset = group->m_unk0x0c;
 
 		if (offset) {
 			for (; mesh < end; mesh++, offset++) {
-				sVec3 pos = inst->FUN_inline_Offset(offset);
+				Vector pos = inst->FUN_inline_Offset(offset);
 				int light = ((cRenderer*) gpRenderer)->FUN_004bdf30(gpCurrentCamera->GetZOrder(&pos));
 				((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(0, p_inst, mesh, light);
 			}
@@ -125,10 +125,10 @@ void cModel::Render(cRenderObject* p_inst)
 }
 
 // FUNCTION: LEGORACERS2 0x4a74b0
-int sCameraFrustum::IsSphereClipped(const sVec3* p_pos, float p_radius)
+int sCameraFrustum::IsSphereClipped(const Vector* p_pos, float p_radius)
 {
-	for (sVec3* normal = m_normals; normal < m_normalsEnd; normal++) {
-		sVec3* point = normal + 6;
+	for (Vector* normal = m_normals; normal < m_normalsEnd; normal++) {
+		Vector* point = normal + 6;
 		float dist = (p_pos->m_x - point->m_x) * normal->m_x;
 		dist += (p_pos->m_y - point->m_y) * normal->m_y;
 		dist += (p_pos->m_z - point->m_z) * normal->m_z;
@@ -467,9 +467,9 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 			model->m_unk0x18 = new cRenderSkin(model, &file);
 
 			if (model->m_bounds) {
-				sVec3* corners = model->m_bounds->m_corners;
-				sVec3 min;
-				sVec3 max;
+				Vector* corners = model->m_bounds->m_corners;
+				Vector min;
+				Vector max;
 				min.m_x = 2147483648.0f;
 				min.m_y = 2147483648.0f;
 				min.m_z = 2147483648.0f;
@@ -499,7 +499,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 					}
 				}
 
-				sVec3 centre = max;
+				Vector centre = max;
 				centre.m_x -= min.m_x;
 				centre.m_y -= min.m_y;
 				centre.m_z -= min.m_z;
@@ -599,9 +599,9 @@ struct sModelBitmap {
 	int m_shared;       // 0x104 index of the bitmap this one shares with (itself: none)
 };
 
-// sVec3 with the (x, y, z) constructor inline (camera.h's sVec3C; 0x404100 is its out-of-line copy, which
+// Vector with the (x, y, z) constructor inline (camera.h's sVec3C; 0x404100 is its out-of-line copy, which
 // the bounds code below calls as sVec3InitCB).
-struct sVec3Inl : public sVec3 {
+struct sVec3Inl : public Vector {
 	sVec3Inl() {}
 	sVec3Inl(float p_x, float p_y, float p_z)
 	{
@@ -623,18 +623,18 @@ struct sMaterialParamsRead : public sMaterialParams {
 // the rotation about y.
 struct sModelBoundsRecord {
 	float m_box[6];      // 0x00 x0, y0, z0, x1, y1, z1
-	sVec3 m_translation; // 0x18
+	Vector m_translation; // 0x18
 };
 
 // Builds the eight corners, the centre and the radius from the file's record. The original has this
 // code inside the loader with every vector helper after the first CALLED: an inline member (nested
 // inline share, I2).
 struct sModelBoundsLoad : public sModelBounds {
-	void FUN_inline_Set(const sVec3& p_first, const sModelBoundsRecord& p_box, const sMatrix33& p_matrix);
+	void FUN_inline_Set(const Vector& p_first, const sModelBoundsRecord& p_box, const sMatrix33& p_matrix);
 };
 
 #pragma inline_depth(0) // match-only: the original calls every vector helper in this body (I4 device for I7)
-inline void sModelBoundsLoad::FUN_inline_Set(const sVec3& p_first, const sModelBoundsRecord& p_box, const sMatrix33& p_matrix)
+inline void sModelBoundsLoad::FUN_inline_Set(const Vector& p_first, const sModelBoundsRecord& p_box, const sMatrix33& p_matrix)
 {
 	m_corners[0] = p_first;
 	m_corners[1] = sVec3InitCB(p_box.m_box[0], p_box.m_box[1], p_box.m_box[2]);
@@ -1015,8 +1015,8 @@ void sModelBounds::CalculateCircular()
 {
 	m_unk0x60 = 1;
 
-	sVec3 min;
-	sVec3 max;
+	Vector min;
+	Vector max;
 	min.m_x = 2147483648.0f;
 	min.m_y = 2147483648.0f;
 	min.m_z = 2147483648.0f;
@@ -1140,7 +1140,7 @@ static inline void FUN_inline_AppendIndices(cIndexBufferView* p_ib, short* p_src
 }
 
 // FUNCTION: LEGORACERS2 0x4a9300
-cRenderGroup& cRenderGroup::FUN_004a9300(const cRenderGroup& p_other, const sVec3& p_offset)
+cRenderGroup& cRenderGroup::FUN_004a9300(const cRenderGroup& p_other, const Vector& p_offset)
 {
 	FUN_inline_Memcpy(this, &p_other, 0x3c);
 
@@ -1158,7 +1158,7 @@ cRenderGroup& cRenderGroup::FUN_004a9300(const cRenderGroup& p_other, const sVec
 			if (m_unk0x0c->VTable0x04(0, m_unk0x0c->VTable0x30(), 0, 0) == 1) {
 				m_unk0x0c->VTable0x4c(0);
 				for (int i = 0; i < m_unk0x0c->VTable0x30(); i++) {
-					sVec3* v = m_unk0x0c->VTable0x58();
+					Vector* v = m_unk0x0c->VTable0x58();
 					v->m_x += p_offset.m_x;
 					v->m_y += p_offset.m_y;
 					v->m_z += p_offset.m_z;
@@ -1190,7 +1190,7 @@ cRenderGroup& cRenderGroup::FUN_004a9300(const cRenderGroup& p_other, const sVec
 // FUNCTION: LEGORACERS2 0x4a9580
 cRenderGroup& cRenderGroup::operator=(const cRenderGroup& p_other)
 {
-	sVec3 offset;
+	Vector offset;
 	offset.m_x = 0.0f;
 	offset.m_y = 0.0f;
 	offset.m_z = 0.0f;

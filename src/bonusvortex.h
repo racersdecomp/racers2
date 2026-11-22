@@ -35,7 +35,7 @@ public:
 	int m_unk0xb4;           // 0xb4 save game record (description +0xdc)
 	int m_unk0xb8;           // 0xb8 result of FUN_004112b0 (-2 .. 1)
 	int m_active;            // 0xbc
-	sVec3 m_pos;             // 0xc0 where the vortex stands (3.5 below the placement)
+	Vector m_pos;             // 0xc0 where the vortex stands (3.5 below the placement)
 	float m_scale;           // 0xcc 1.0
 	float m_phase;           // 0xd0 0 - 1, advances 60 per second
 	int m_frame;             // 0xd4 texture frame 0 - 15

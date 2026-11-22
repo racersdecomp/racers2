@@ -297,12 +297,12 @@ void cLegoMechRacer::VTable0x7c(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x446640
-void cLegoMechRacer::VTable0x5c(sVec3* p_pos, int p_flag)
+void cLegoMechRacer::VTable0x5c(Vector* p_pos, int p_flag)
 {
 	m_unk0x1f4->FUN_inline_Body()->VTable0x20(p_pos);
 	if (p_flag) {
-		sVec3* dst = &m_unk0x14c;
-		sVec3* pos = m_unk0x1f4->FUN_inline_Body()->VTable0x14();
+		Vector* dst = &m_unk0x14c;
+		Vector* pos = m_unk0x1f4->FUN_inline_Body()->VTable0x14();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;

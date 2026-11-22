@@ -79,11 +79,11 @@ cObjectFactory* g_unk0x541b78 = &g_bonusVortexFactory;
 // 0x43a0a0, each a bare ret). PS2 calls the element class Vector (Vector::Vector() in the symbols); the
 // three arrays are Vector[6], Vector[6][16] and Vector[35][2] (840 bytes, as on PS2). With class Vector
 // and these dimensions the keys put the statics and $S40 in the original .bss order at counter shift 0;
-// [5][7][2] and struct Vector do not. Unit-local stand-in for the engine Vector (our sVec3) until the
-// header lane gives sVec3 its PS2 name.
-class Vector : public sVec3 {
+// [5][7][2] and struct Vector do not. Unit-local stand-in: the engine type is now Vector (maths.h) but has no
+// destructor (it is a union member, terrain2.h), so the element type stays distinct (hdr2).
+class cVortexVector : public Vector {
 public:
-	~Vector() {}
+	~cVortexVector() {}
 };
 
 // FUNCTION: LEGORACERS2 0x439580
@@ -215,7 +215,7 @@ void cBonusVortex::InitialiseObject()
 		}
 	}
 
-	sVec3* pos = ((cUnk0x54*) ((char*) this + 0x58))->GetPos();
+	Vector* pos = ((cUnk0x54*) ((char*) this + 0x58))->GetPos();
 	m_pos = *pos;
 	m_pos.m_y = m_pos.m_y - 3.5f;
 	m_scale = c_unk0x530b98;
@@ -348,11 +348,11 @@ static inline float VortexCos(float p_x)
 void cBonusVortex::Render()
 {
 	if (m_active && (m_unk0x48 == 0 || IsVisible())) {
-		sVec3 centre = m_pos;
+		Vector centre = m_pos;
 
-		static Vector WhorlCentreLevels[6];
-		static Vector WhorlPoints[6][16];
-		static Vector CirclePoints[5 * 7][2];
+		static cVortexVector WhorlCentreLevels[6];
+		static cVortexVector WhorlPoints[6][16];
+		static cVortexVector CirclePoints[5 * 7][2];
 
 		// The centre line: a spiral of six points rising with the scale.
 		int i;
@@ -369,7 +369,7 @@ void cBonusVortex::Render()
 		// Around each point a ring of 16 points; around the first five also a cone.
 		float scale = m_scale;
 		for (i = 0; i < 6; i++) {
-			sVec3* c = &WhorlCentreLevels[i];
+			Vector* c = &WhorlCentreLevels[i];
 			float radius = scale * 1.5f;
 			scale = scale * 1.2f;
 			float aB = m_angleB;

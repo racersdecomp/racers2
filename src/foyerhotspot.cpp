@@ -29,9 +29,9 @@ void cFoyerHotSpot::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x43c330
-int cFoyerHotSpot::FUN_0043c330(const sVec3* p_pos)
+int cFoyerHotSpot::FUN_0043c330(const Vector* p_pos)
 {
-	sVec3 d = *p_pos;
+	Vector d = *p_pos;
 	d -= m_pos;
 
 	float distSq = d.FUN_inline_LengthSqZyx();

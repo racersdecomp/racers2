@@ -17,7 +17,7 @@ public:
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual sVec3* VTable0x14();     // position
+	virtual Vector* VTable0x14();     // position
 	virtual sMatrix33* VTable0x18(); // rotation matrix
 	virtual sQuat* VTable0x1c();     // rotation
 	virtual void VTable0x20(void* p_a);
@@ -60,8 +60,8 @@ public:
 	virtual void VTable0x50();
 	virtual void VTable0x54();
 	virtual void VTable0x58();
-	virtual void VTable0x5c(sVec3* p_a, int p_b);
-	virtual void VTable0x60(sVec3* p_a, int p_b);
+	virtual void VTable0x5c(Vector* p_a, int p_b);
+	virtual void VTable0x60(Vector* p_a, int p_b);
 };
 
 // The car, a cObject with a body at +0x58. Only the virtuals used here are named.
@@ -72,7 +72,7 @@ public:
 
 	cBonusAIBody m_body;           // 0x58
 	char m_unk0x5c[0x118 - 0x5c];  // 0x5c
-	sVec3 m_unk0x118;              // 0x118
+	Vector m_unk0x118;              // 0x118
 	char m_unk0x124[0x1bc - 0x124]; // 0x124
 	cBonusAIAux* m_unk0x1bc;       // 0x1bc
 	char m_unk0x1c0[0x1d8 - 0x1c0]; // 0x1c0
@@ -81,8 +81,8 @@ public:
 
 // One node of a path, 0x24 bytes.
 struct sBonusAINode {
-	sVec3 m_pos;     // 0x00
-	sVec3 m_dir;     // 0x0c
+	Vector m_pos;     // 0x00
+	Vector m_dir;     // 0x0c
 	float m_unk0x18; // 0x18
 	float m_unk0x1c; // 0x1c
 	float m_unk0x20; // 0x20
@@ -189,7 +189,7 @@ public:
 	void Following(float p_time);
 	void ChaseStuff();
 	void PerceiveEnvironment();
-	int FindQuadrant(sVec3* p_a, sVec3* p_b, sVec3* p_c);
+	int FindQuadrant(Vector* p_a, Vector* p_b, Vector* p_c);
 
 	cBonusAICar* m_unk0x58;          // 0x58
 	sBonusAIInput m_unk0x5c;         // 0x5c
@@ -200,7 +200,7 @@ public:
 	float m_unk0x70;                 // 0x70
 	char m_unk0x74[0x1f8 - 0x74];    // 0x74
 	int m_unk0x1f8;                  // 0x1f8
-	sVec3 m_unk0x1fc;                // 0x1fc
+	Vector m_unk0x1fc;                // 0x1fc
 	sQuat m_unk0x208;                // 0x208
 	char m_unk0x218[0x254 - 0x218];  // 0x218
 	float m_unk0x254;                // 0x254
@@ -211,7 +211,7 @@ public:
 	float m_unk0x268;                 // 0x268
 	int m_unk0x26c;                  // 0x26c
 	char m_unk0x270[0x278 - 0x270];  // 0x270
-	sVec3 m_unk0x278;                // 0x278
+	Vector m_unk0x278;                // 0x278
 	cBonusAIBody* m_unk0x284;        // 0x284
 	char m_unk0x288[0x2a8 - 0x288];  // 0x288
 	int m_unk0x2a8;                  // 0x2a8

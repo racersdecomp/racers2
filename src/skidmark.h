@@ -37,7 +37,7 @@ struct sSkidQuad {
 	int FUN_00479bc0(struct sSkidMesh* p_mesh);
 
 	int m_id;               // 0x00 first vertex index
-	sVec3 m_pos[4];         // 0x04
+	Vector m_pos[4];         // 0x04
 	unsigned int m_color[4]; // 0x34
 	sSkidUV m_uv[4];        // 0x44
 };
@@ -75,7 +75,7 @@ public:
 	virtual void VTable0x6c();
 	virtual void VTable0x70();
 	virtual void VTable0x74();
-	virtual void VTable0x78(const sVec3* p_pos); // 0x78
+	virtual void VTable0x78(const Vector* p_pos); // 0x78
 	virtual void VTable0x7c();
 	virtual void VTable0x80();
 	virtual void VTable0x84();
@@ -92,17 +92,17 @@ struct cWheelTrack {
 	cWheelTrack(); // 0x479e80
 
 	void FUN_0047a200();
-	int CalculateDirections(const sVec3* p_pos, const sVec3* p_dir, sVec3* p_side, sVec3* p_delta);
-	void FUN_00479f30(float p_width, const sVec3* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid);
-	int GenerateStrip(sSkidQuad* p_quad, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid);
+	int CalculateDirections(const Vector* p_pos, const Vector* p_dir, Vector* p_side, Vector* p_delta);
+	void FUN_00479f30(float p_width, const Vector* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid);
+	int GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid);
 
 	float m_width;      // 0x00
-	sVec3 m_a;          // 0x04 left edge of the last quad
-	sVec3 m_b;          // 0x10 right edge of the last quad
+	Vector m_a;          // 0x04 left edge of the last quad
+	Vector m_b;          // 0x10 right edge of the last quad
 	sSkidColor m_color; // 0x1c
-	sVec3 m_last;       // 0x20 last position
-	sVec3 Side;       // 0x2c
-	sVec3 Dir;      // 0x38
+	Vector m_last;       // 0x20 last position
+	Vector Side;       // 0x2c
+	Vector Dir;      // 0x38
 	int m_active;       // 0x44
 	int m_index;        // 0x48
 	float m_age;        // 0x4c
@@ -153,7 +153,7 @@ public:
 	int FUN_0047a770();
 	int FUN_0047a780(int p_a, int p_b, int p_c, int p_d);
 	int FUN_0047a810();
-	void AddSkidmark(int p_index, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color);
+	void AddSkidmark(int p_index, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color);
 	void CloseSkidmark(int* p_index);
 	float FUN_0047a990();
 	int IsInitialised();

@@ -22,7 +22,7 @@ static const float c_pi = 3.1415927f;
 struct sLightningControlPoints {
 	~sLightningControlPoints() {}
 
-	sVec3 m_points[8];
+	Vector m_points[8];
 };
 
 struct sLightningTexture {
@@ -45,7 +45,7 @@ inline float FUN_inline_BoltLength(float p_x, float p_y, float p_z)
 
 // The same of a vector passed by reference: the original reloads the components through the pointer (the
 // reference is a pointer the optimiser cannot see through, so nothing is forwarded from earlier stores).
-inline float FUN_inline_BoltLengthV(const sVec3& p_v)
+inline float FUN_inline_BoltLengthV(const Vector& p_v)
 {
 	return FUN_inline_BoltLength(p_v.m_x, p_v.m_y, p_v.m_z);
 }
@@ -57,7 +57,7 @@ inline void FUN_inline_BoltSet(float& p_out, float p_v)
 }
 
 // A matrix column from a vector passed by reference.
-inline void FUN_inline_BoltColumn(sMatrix33& p_m, int p_col, const sVec3& p_v)
+inline void FUN_inline_BoltColumn(sMatrix33& p_m, int p_col, const Vector& p_v)
 {
 	FUN_inline_BoltSet(p_m.m_m[0][p_col], p_v.m_x);
 	FUN_inline_BoltSet(p_m.m_m[1][p_col], p_v.m_y);
@@ -66,7 +66,7 @@ inline void FUN_inline_BoltColumn(sMatrix33& p_m, int p_col, const sVec3& p_v)
 
 // The wave's offset of one bolt point: (base + in) * wave. The base is a vector (x, 0, 0) whose constant
 // components fold away; the float argument stays on the FPU stack over the three products.
-inline void FUN_inline_BoltOffset(sVec3& p_out, const sVec3& p_in, const sVec3& p_base, float p_wave)
+inline void FUN_inline_BoltOffset(Vector& p_out, const Vector& p_in, const Vector& p_base, float p_wave)
 {
 	p_out.m_x = (p_base.m_x + p_in.m_x) * p_wave;
 	p_out.m_y = (p_base.m_y + p_in.m_y) * p_wave;
@@ -192,8 +192,8 @@ void cLightningThread::UpdateBezier(int p_init)
 		}
 
 		m_unk0x608 ^= 1;
-		sVec3* newer = (sVec3*) ((char*) this + m_unk0x608 * 0x180);
-		sVec3* older = (sVec3*) ((char*) this + (m_unk0x608 ^ 1) * 0x180);
+		Vector* newer = (Vector*) ((char*) this + m_unk0x608 * 0x180);
+		Vector* older = (Vector*) ((char*) this + (m_unk0x608 ^ 1) * 0x180);
 		if (p_init == 1) {
 			int i = 0;
 			if (0 < m_desc->m_numPoints) {
@@ -205,13 +205,13 @@ void cLightningThread::UpdateBezier(int p_init)
 				} while (i < m_desc->m_numPoints);
 			}
 
-			older = (sVec3*) ((char*) this + (m_unk0x608 ^ 1) * 0x180);
+			older = (Vector*) ((char*) this + (m_unk0x608 ^ 1) * 0x180);
 			t = 0.0f;
 		}
 
 		for (int i = 0; i < m_desc->m_numPoints; i++, newer++, older++) {
 			FUN_0050d890(ControlPoints.m_points, 8, t, newer);
-			*(sVec3*) &m_unk0x300[i] = *older;
+			*(Vector*) &m_unk0x300[i] = *older;
 			m_unk0x480[i].m_x = (newer->m_x - older->m_x) * invPeriod;
 			m_unk0x480[i].m_y = 0.0f;
 			m_unk0x480[i].m_z = (newer->m_z - older->m_z) * invPeriod;
@@ -236,16 +236,16 @@ int cLightningThread::Update()
 	UpdateBezier(0);
 
 	sLightningDesc* desc = m_desc;
-	sVec3 step = desc->m_end;
+	Vector step = desc->m_end;
 	step -= desc->m_start;
-	sVec3 dir = step;
+	Vector dir = step;
 	step *= 1.0f / (float) desc->m_numPoints;
 	dir.FUN_004a4c80();
 
 	desc = m_desc;
-	sVec3 pos = desc->m_start;
-	*(sVec3*) &m_unk0x610[0] = desc->m_start;
-	*(sVec3*) &m_unk0x610[desc->m_numPoints - 1] = desc->m_end;
+	Vector pos = desc->m_start;
+	*(Vector*) &m_unk0x610[0] = desc->m_start;
+	*(Vector*) &m_unk0x610[desc->m_numPoints - 1] = desc->m_end;
 
 	int i = 1;
 	if (1 < m_desc->m_numPoints - 1) {
@@ -271,7 +271,7 @@ int cLightningThread::Update()
 	}
 
 	// A vector that is not (nearly) parallel to the direction, to build the side vector from.
-	sVec3 ref = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+	Vector ref = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	if (FUN_inline_Abs(dir.m_z) > 0.9f) {
 		ref = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
 	}
@@ -285,12 +285,12 @@ int cLightningThread::Update()
 	FUN_inline_BoltColumn(m_unk0x7d4, 1, dir);
 	FUN_inline_BoltColumn(m_unk0x7d4, 2, m_unk0x79c);
 
-	sVec3 offset;
+	Vector offset;
 	int phaseIndex = 0;
 	int n = m_desc->m_numPoints;
 	int phaseStep = 0x800000 / (n - 1);
 	float phase = m_unk0x7b8;
-	sVec3 base;
+	Vector base;
 	base.m_x = m_desc->m_unk0x58;
 	base.m_y = 0.0f;
 	base.m_z = 0.0f;
@@ -314,7 +314,7 @@ int cLightningThread::Update()
 
 	desc = m_desc;
 	m_unk0x7b8 = m_unk0x7bc + m_unk0x7b8;
-	sVec3* centre = &m_unk0x7a8;
+	Vector* centre = &m_unk0x7a8;
 	*centre = desc->m_end;
 	*centre -= desc->m_start;
 	*centre *= 0.5f;
@@ -339,7 +339,7 @@ void cLightningThread::FUN_004fd400()
 			char* out = (char*) vertices->VTable0x38(0) + vertices->VTable0x3c();
 			int stride = vertices->VTable0x2c();
 			int n = m_desc->m_numPoints;
-			sVec3* point = m_unk0x610;
+			Vector* point = m_unk0x610;
 			if (0 < n) {
 				do {
 					*(float*) out = point->m_x + m_unk0x790.m_x;
@@ -429,7 +429,7 @@ void cLightning::InitialiseObject()
 	m_unk0x20b0 = ((cLightningRenderer*) gpRenderer)
 					  ->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
 
-	sVec3 delta = m_desc.m_end;
+	Vector delta = m_desc.m_end;
 	delta.m_x -= m_desc.m_start.m_x;
 	delta.m_y -= m_desc.m_start.m_y;
 	delta.m_z -= m_desc.m_start.m_z;
@@ -441,7 +441,7 @@ void cLightning::InitialiseObject()
 	for (; i < 2; i++) {
 		m_unk0x20b8[i] = g_unk0x67a318.GetParticle();
 		if (m_unk0x20b8[i]) {
-			sVec3* pos = &m_unk0x20b8[i]->m_unk0x10;
+			Vector* pos = &m_unk0x20b8[i]->m_unk0x10;
 			*pos = i == 0 ? m_desc.m_start : m_desc.m_end;
 			m_unk0x20b8[i]->m_unk0x20 = sUnk0x67a318Tex(m_unk0x20b0, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 			m_unk0x20b8[i]->FUN_inline_SetSize(m_desc.m_unk0x6c, m_desc.m_unk0x6c);

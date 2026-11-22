@@ -70,7 +70,7 @@ void FUN_004cae70(unsigned short* p_out, const unsigned short* p_in, const int* 
 
 // A tile of the terrain, 0x120 bytes. Only the parts the functions here use are named.
 struct sTerrainCorner {
-	sVec3 m_pos;
+	Vector m_pos;
 	float m_unk0x0c;
 };
 
@@ -78,14 +78,14 @@ struct sTerrainTile {
 	// The original's `new sTerrainTile[n]` keeps the (dead) count of an emptied constructor loop.
 	sTerrainTile() {}
 
-	sVec3 m_centre;       // 0x00
+	Vector m_centre;       // 0x00
 	short m_originX;      // 0x0c
 	short m_originY;      // 0x0e
 	union {
 		struct {
-			sVec3 m_min;          // 0x10
+			Vector m_min;          // 0x10
 			char m_unk0x1c[0x64];
-			sVec3 m_max;          // 0x80
+			Vector m_max;          // 0x80
 			char m_unk0x8c[4];
 		};
 		sTerrainCorner m_corner[8]; // 0x10 the eight corners (low and high of the four cell corners)
@@ -121,7 +121,7 @@ public:
 
 	// The name is a string: the original evaluates the vector / rotation arguments before it builds the
 	// sFileName (the temporary is made in this constructor's base initialiser).
-	cRenderTerrain(cObject* p_owner, const char* p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
+	cRenderTerrain(cObject* p_owner, const char* p_name, const Vector& p_pos, const sQuat& p_rot, int p_flag)
 		: cRenderObject(p_owner, sFileName(p_name), p_pos, p_rot, p_flag)
 	{
 		m_unk0xe4 = p_owner;
@@ -164,10 +164,10 @@ public:
 	int BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
 	void FUN_004c4970(scTerrain* p_hull, int p_nx, int p_nz, float p_unused);
 	void BuildCollisionMesh(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
-	int GetTerrainCoverage(const sVec3* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax);
-	void CalcSurfaceNormal(sVec3* p_out, unsigned int p_x, int p_y);   // normal at a cell
+	int GetTerrainCoverage(const Vector* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax);
+	void CalcSurfaceNormal(Vector* p_out, unsigned int p_x, int p_y);   // normal at a cell
 	void CreateLayerAlphaTempInf(unsigned char** p_out);                      // 0x4c9370
-	void GetVertexPos(int p_x, int p_y, unsigned short p_h, sVec3* p_out);
+	void GetVertexPos(int p_x, int p_y, unsigned short p_h, Vector* p_out);
 	void CreateMipLevels();
 	sTerrainTile* GetGridInfo(int p_x, int p_y);
 	void CreateMipEdges();
@@ -209,8 +209,8 @@ public:
 	int m_unk0x16c;                   // 0x16c lowest height (bounds)
 	int m_unk0x170;                   // 0x170 highest height (bounds)
 	int m_rotated;                    // 0x174 the terrain is rotated in the world
-	sVec3 m_origin;                   // 0x178 corner of the map in the world
-	sVec3 m_offset;                   // 0x184 half the map size
+	Vector m_origin;                   // 0x178 corner of the map in the world
+	Vector m_offset;                   // 0x184 half the map size
 	sMatrix33 m_matrix;               // 0x190 inverse rotation
 	float m_unk0x1b4;                 // 0x1b4 1 / tile width
 	float m_unk0x1b8;                 // 0x1b8 1 / tile height

@@ -60,7 +60,7 @@ struct sSavedCarBrick {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sSavedCarBrick() {}
 
-	sVec3 m_pos;    // 0x00 position relative to the first brick
+	Vector m_pos;    // 0x00 position relative to the first brick
 	int m_brick;    // 0x0c brick id
 	int m_rot;      // 0x10 rotation, 0-3
 };
@@ -70,8 +70,8 @@ struct sSavedCar {
 	int m_count;                // 0x00 number of bricks
 	int m_version;              // 0x04 0x13
 	int m_chassis;              // 0x08 result of GetChassisIndexFromChassisName on the first brick's model
-	sVec3 m_min;                // 0x0c bounding box
-	sVec3 m_max;                // 0x18
+	Vector m_min;                // 0x0c bounding box
+	Vector m_max;                // 0x18
 	sSavedCarBrick m_bricks[0x24]; // 0x24
 };
 
@@ -80,9 +80,9 @@ struct sSavedCar {
 // SIZE 0x28
 struct sUniqueBrickRot {
 	sUnk0x48Inner* m_model; // 0x00
-	sVec3 m_min;            // 0x04
-	sVec3 m_max;            // 0x10
-	sVec3 m_offset;         // 0x1c
+	Vector m_min;            // 0x04
+	Vector m_max;            // 0x10
+	Vector m_offset;         // 0x1c
 };
 
 // Controller state passed to Update.
@@ -106,14 +106,14 @@ typedef cUnk0x554470 sCarBuilderGame;
 // then the world mask, the origin and two cell sizes.
 // SIZE 0x4c
 struct sCarBuilderDesc {
-	sCarBuilderDesc(const sObjectDescHeadCB& p_head, unsigned int p_worlds, const sVec3& p_origin, const sBrickCell& p_dims, const sBrickCell& p_cell)
+	sCarBuilderDesc(const sObjectDescHeadCB& p_head, unsigned int p_worlds, const Vector& p_origin, const sBrickCell& p_dims, const sBrickCell& p_cell)
 		: m_head(p_head), m_worlds(p_worlds), m_origin(p_origin), m_dims(p_dims), m_cell(p_cell)
 	{
 	}
 
 	sObjectDescHeadCB m_head; // 0x00
 	unsigned int m_worlds;    // 0x34
-	sVec3 m_origin;           // 0x38
+	Vector m_origin;           // 0x38
 	sBrickCell m_dims;        // 0x44 size of the voxel grid
 	sBrickCell m_cell;        // 0x48 size of the origin cell
 };
@@ -153,23 +153,23 @@ public:
 	void DeselectCurrentBrick();
 	int DeactivateCurrentBrick();
 	void CycleThruActiveBricks(int p_step);
-	void FUN_00401db0(const sVec3* p_pos, int p_offset);
+	void FUN_00401db0(const Vector* p_pos, int p_offset);
 	void MoveSelectedBrick(int p_dx, int p_dy, int p_dz);
 	void RotateSelectedBrick(int p_step);
 	void ClearBrickManager();
-	int GetCurrentChassisSeatPos(sVec3* p_out, int p_absolute);
+	int GetCurrentChassisSeatPos(Vector* p_out, int p_absolute);
 	int FUN_00402050();
 	void InitialiseGrid();
 	void ClearGrid();
 	void ShutDownGrid();
 	int PlaceCurrentBrick();
 	void RemoveCurrentBrick();
-	void PositionCurrentBrickInBestPos(const sVec3* p_pos, int p_flag);
+	void PositionCurrentBrickInBestPos(const Vector* p_pos, int p_flag);
 	void FlagCoveredBricks(int p_brick, int p_rot, sBrickCell* p_cell, int p_add);
 	int BricksCoincideInXZ(int p_brickA, int p_rotA, sBrickCell* p_cellA, int p_brickB, int p_rotB, sBrickCell* p_cellB);
 	void GetBrickBounds(int p_brick, int p_rot, sBrickCell* p_cell, int* p_out);
-	void FUN_00402770(const sVec3* p_pos, sBrickCell* p_cell);
-	void GetWorldPosFromGridPos(sVec3* p_pos, sBrickCell* p_cell);
+	void FUN_00402770(const Vector* p_pos, sBrickCell* p_cell);
+	void GetWorldPosFromGridPos(Vector* p_pos, sBrickCell* p_cell);
 	void AddBrickToGrid(int p_brick, int p_rot, sBrickCell* p_cell);
 	void RemoveBrickFromGrid(int p_brick, int p_rot, sBrickCell* p_cell);
 	int CheckBrickCollision(int p_brick, int p_rot, sBrickCell* p_cell);
@@ -198,7 +198,7 @@ public:
 	int m_hasCar;                              // 0x49c
 	int m_carCount;                            // 0x4a0
 	cLegoBrickObject* m_car[0x24];             // 0x4a4
-	sVec3 m_origin;                            // 0x534
+	Vector m_origin;                            // 0x534
 	sCarBuilderCell m_originCell;              // 0x540
 	sCarBuilderCell m_dims;                    // 0x544 size of the voxel grid
 	int m_voxelCount;                          // 0x548

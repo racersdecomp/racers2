@@ -20,10 +20,10 @@ public:
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual sVec3* VTable0x14(); // position
+	virtual Vector* VTable0x14(); // position
 	virtual sMatrix33* VTable0x18(); // rotation matrix
 	virtual sQuat* VTable0x1c();     // rotation
-	virtual void VTable0x20(sVec3* p_pos);  // set the position
+	virtual void VTable0x20(Vector* p_pos);  // set the position
 	virtual void VTable0x24(sQuat* p_rot);  // set the rotation
 	virtual void VTable0x28();
 	virtual void VTable0x2c();
@@ -46,15 +46,15 @@ public:
 
 	cCarAIBody m_body;              // 0x58
 	char m_unk0x5c[0x118 - 0x5c];   // 0x5c
-	sVec3 m_unk0x118;               // 0x118 velocity
+	Vector m_unk0x118;               // 0x118 velocity
 	char m_unk0x124[0x1bc - 0x124]; // 0x124
 	cAIEntity* m_unk0x1bc;          // 0x1bc
 };
 
 // One node of a path, 0x24 bytes.
 struct sCarAINode {
-	sVec3 m_pos;     // 0x00
-	sVec3 m_dir;     // 0x0c
+	Vector m_pos;     // 0x00
+	Vector m_dir;     // 0x0c
 	float m_unk0x18; // 0x18
 	float m_unk0x1c; // 0x1c
 	float m_unk0x20; // 0x20
@@ -90,7 +90,7 @@ public:
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual sVec3* VTable0x14(); // position
+	virtual Vector* VTable0x14(); // position
 	virtual sMatrix33* VTable0x18(); // rotation matrix
 
 	cObject* m_unk0x04; // 0x04
@@ -117,7 +117,7 @@ public:
 	virtual void VTable0x58();                   // 0x458cf0
 	virtual void VTable0x5c();                   // 0x456010
 	virtual void VTable0x60();                   // 0x4586b0 (puts the car back on the track)
-	virtual void VTable0x64(sVec3* p_a, sVec3* p_b); // 0x4594f0
+	virtual void VTable0x64(Vector* p_a, Vector* p_b); // 0x4594f0
 	virtual void VTable0x68();                   // 0x455cf0
 	virtual int VTable0x6c();                    // 0x455d10
 
@@ -149,8 +149,8 @@ public:
 	// but not beyond (0x2a8 is an id here), and its members 0x58 - 0x2a4 have their own names / view types: rebasing
 	// it onto a common 0x2a8 base (split out of cAIObject) means renaming them in carai.cpp. Until then: forwarders.
 	void PerceiveEnvironment() { ((sAIAgent*) this)->PerceiveEnvironment(); }
-	float ApproxCollisionPredict(sVec3* p_pos, float p_radius) { return ((sAIAgent*) this)->ApproxCollisionPredict(p_pos, p_radius); }
-	int FindQuadrant(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((sAIAgent*) this)->FindQuadrant(p_a, p_b, p_c); }
+	float ApproxCollisionPredict(Vector* p_pos, float p_radius) { return ((sAIAgent*) this)->ApproxCollisionPredict(p_pos, p_radius); }
+	int FindQuadrant(Vector* p_a, Vector* p_b, Vector* p_c) { return ((sAIAgent*) this)->FindQuadrant(p_a, p_b, p_c); }
 	void Following(float p_time);
 	void FUN_00459460();
 
@@ -164,7 +164,7 @@ public:
 	sCarAINear m_unk0x74[32];       // 0x74 .. 0x1f4
 	int m_unk0x1f4;                  // 0x1f4
 	char m_unk0x1f8[4];              // 0x1f8
-	sVec3 m_unk0x1fc;                // 0x1fc
+	Vector m_unk0x1fc;                // 0x1fc
 	sQuat m_unk0x208;                // 0x208
 	char m_unk0x218[0x240 - 0x218];  // 0x218
 	float m_unk0x240;                // 0x240
@@ -177,10 +177,10 @@ public:
 	int m_unk0x26c;                  // 0x26c
 	int m_unk0x270;                  // 0x270
 	int m_unk0x274;                  // 0x274
-	sVec3 m_unk0x278;                // 0x278
+	Vector m_unk0x278;                // 0x278
 	cCarAIOther* m_unk0x284;         // 0x284
-	sVec3 m_unk0x288;                // 0x288
-	sVec3 m_unk0x294;                // 0x294
+	Vector m_unk0x288;                // 0x288
+	Vector m_unk0x294;                // 0x294
 	int m_unk0x2a0;                  // 0x2a0
 	int m_unk0x2a4;                  // 0x2a4
 	int m_unk0x2a8;                  // 0x2a8
@@ -198,8 +198,8 @@ public:
 	float m_unk0x2e0;                // 0x2e0
 	float m_unk0x2e4;                // 0x2e4
 	char m_unk0x2e8[4];              // 0x2e8
-	sVec3 m_unk0x2ec;                // 0x2ec
-	sVec3 m_unk0x2f8;                // 0x2f8
+	Vector m_unk0x2ec;                // 0x2ec
+	Vector m_unk0x2f8;                // 0x2f8
 	int m_unk0x304;                  // 0x304
 	int m_unk0x308;                  // 0x308
 	float m_unk0x30c;                // 0x30c

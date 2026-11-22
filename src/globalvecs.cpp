@@ -21,7 +21,7 @@ static const float c_gvTau = c_pi * 2.0f;
 // and the up vector?). g_unk0x6e4e30 is not referenced by any code.
 
 // Vector with a constructor, so that the globals get dynamic initialisers.
-struct sVec3Init : public sVec3 {
+struct sVec3Init : public Vector {
 	sVec3Init(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -32,7 +32,7 @@ struct sVec3Init : public sVec3 {
 
 // SIZE 0x20
 struct sUnk0x6e4e30 {
-	sUnk0x6e4e30(const sVec3& p_a, const sVec3& p_b)
+	sUnk0x6e4e30(const Vector& p_a, const Vector& p_b)
 	{
 		m_unk0x00 = p_a;
 		m_unk0x0c = p_b;
@@ -45,8 +45,8 @@ struct sUnk0x6e4e30 {
 		unsigned int m_rest : 31;
 	};
 
-	sVec3 m_unk0x00;  // 0x00
-	sVec3 m_unk0x0c;  // 0x0c
+	Vector m_unk0x00;  // 0x00
+	Vector m_unk0x0c;  // 0x0c
 	float m_unk0x18;  // 0x18 not initialised
 	sFlags m_unk0x1c; // 0x1c
 };

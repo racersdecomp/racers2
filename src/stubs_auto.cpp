@@ -68,13 +68,13 @@ ciCollisionSystem* pCollisionSystem;
 // GLOBAL: LEGORACERS2 0x679e38
 scPartitioner* pPartitioner;
 
-// autostub: ?g_unk0x6ff034@@3PAUsVec3@@A
+// autostub: ?g_unk0x6ff034@@3PAVVector@@A
 // GLOBAL: LEGORACERS2 0x6ff034
-sVec3* g_unk0x6ff034;
+Vector* g_unk0x6ff034;
 
-// autostub: ?g_unk0x6ff038@@3PAUsVec3@@A
+// autostub: ?g_unk0x6ff038@@3PAVVector@@A
 // GLOBAL: LEGORACERS2 0x6ff038
-sVec3* g_unk0x6ff038;
+Vector* g_unk0x6ff038;
 
 // autostub: ?g_unk0x6ff03c@@3PAVcCollisionObject@@A
 // GLOBAL: LEGORACERS2 0x6ff03c

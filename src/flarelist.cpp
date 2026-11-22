@@ -70,7 +70,7 @@ void cEffectFlares::VTable0x08()
 					PositionFlareAtParent(entry);
 				}
 
-				sVec3 screen;
+				Vector screen;
 				FUN_inline_EffectView()->VTable0x60(&node->m_unk0x10, &screen);
 				float angle = (screen.m_x + screen.m_y) * g_pi * 0.5f;
 				node->m_unk0x40 = FUN_inline_FloatToInt(angle * (256.0f / (g_pi * 2.0f))) & 0xff;
@@ -140,7 +140,7 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 	node->m_unk0x34 = 1.0f;
 	node->m_unk0x20 = sUnk0x67a318Tex(m_textures[p_desc->m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 
-	sVec3 zero = {0.0f, 0.0f, 0.0f};
+	Vector zero = {0.0f, 0.0f, 0.0f};
 	node->m_unk0x00 = zero;
 
 	if (p_desc->m_attach) {
@@ -178,7 +178,7 @@ void cEffectFlares::SetBrightness(int p_handle, float p_alpha)
 // FUNCTION: LEGORACERS2 0x477440
 void cEffectFlares::PositionFlareAtParent(sFlareEntry* p_entry)
 {
-	sVec3 pos = p_entry->m_offset;
+	Vector pos = p_entry->m_offset;
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(&((sUnk0x48Placement*) p_entry->m_attach->m_unk0x48)->m_rot);
 	pos.FUN_004a4e00(matrix);

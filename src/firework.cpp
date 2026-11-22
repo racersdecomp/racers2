@@ -53,7 +53,7 @@ cObjectFactory* g_unk0x5475d0 = &fireWorkFactory;
 cObject* cRegisterFireWork::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	char* desc = (char*) p_desc;
-	g_unk0x55449c->m_unk0x80->FUN_00475b40((sVec3*) (desc + 0x34), *(float*) (desc + 0x40));
+	g_unk0x55449c->m_unk0x80->FUN_00475b40((Vector*) (desc + 0x34), *(float*) (desc + 0x40));
 	return (cObject*) 1;
 }
 
@@ -121,7 +121,7 @@ void cFireWork::Initialise()
 	m_texture = g_renderer->LoadTexture("game data\\common\\textures\\Firework_ember.tga", 0, -1, 1, 1);
 	sUnk0x67a318Tex tex(m_texture, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	*(sUnk0x67a318Tex*) &m_tex = tex;
-	sVec3 zero;
+	Vector zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
@@ -154,7 +154,7 @@ void cFireWork::VTable0x10()
 
 // Spawns one spark of the rocket's trail from the ring of 256 particles.
 // FUNCTION: LEGORACERS2 0x474db0
-void cFireWork::SetNextTrailParticle(sVec3 p_pos)
+void cFireWork::SetNextTrailParticle(Vector p_pos)
 {
 	sFireWorkNode* node = m_particles[m_next];
 	m_next++;
@@ -205,8 +205,8 @@ int cFireWork::VTable0x04()
 	// One vector for the old rocket position / the particle velocity (the original's slot at esp+0x2c);
 	// the launch velocity, the spark direction and the two positions are separate locals that share the
 	// slot at esp+0x38 (c2 packs them into one group; as one variable it took the lower slot).
-	sVec3 w;
-	sVec3 vel;
+	Vector w;
+	Vector vel;
 	float r1 = GetRandomWrapper()->m_float1.FUN_inline_Next();
 	float r2 = GetRandomWrapper()->m_float1.FUN_inline_Next();
 	vel.m_x = (r1 - 1.0f) * 0.3f - 0.15f;
@@ -301,7 +301,7 @@ int cFireWork::VTable0x04()
 					if (((j ^ i) & 1) == 0) {
 						float r = GetRandomWrapper()->m_float1.FUN_inline_Next();
 						float angle2 = j * step2;
-						sVec3 dir;
+						Vector dir;
 						dir.m_x = (float) sin(angle2) * s1;
 						dir.m_y = -(float) cos(angle1);
 						dir.m_z = -((float) cos(angle2) * s1);
@@ -338,10 +338,10 @@ int cFireWork::VTable0x04()
 
 	if (m_state != 0 && m_state < 4) {
 		m_rocketVel.m_y -= g_fwGravity;
-		sVec3* rp = &m_rocketPos;
+		Vector* rp = &m_rocketPos;
 		w = *rp;
 		*rp += m_rocketVel;
-		sVec3 v = *rp;
+		Vector v = *rp;
 		float r = GetRandomWrapper()->m_float1.FUN_inline_Next();
 		float size = (r - 1.0f) * 0.3f + 0.2f;
 		g_unk0x55449c->m_unk0x78->MakeDustParticle(&v, (unsigned int*) &sColour(0x80, 0x80, 0x80, 0x80), 0.1f, size);
@@ -385,7 +385,7 @@ int cFireWork::VTable0x04()
 		int red = p->m_red;
 		int green = p->m_green;
 		int blue = p->m_blue;
-		sVec3 v = p->m_pos;
+		Vector v = p->m_pos;
 		w = p->m_vel;
 		v += w;
 		int count;
@@ -553,7 +553,7 @@ void cFireWork::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4759a0
-void cFireWork::FUN_004759a0(sVec3* p_pos)
+void cFireWork::FUN_004759a0(Vector* p_pos)
 {
 	m_state = 0;
 	m_pos = *p_pos;
@@ -640,7 +640,7 @@ void cFireWorkManager::FUN_00475b20()
 }
 
 // FUNCTION: LEGORACERS2 0x475b40
-void cFireWorkManager::FUN_00475b40(sVec3* p_pos, float p_delay)
+void cFireWorkManager::FUN_00475b40(Vector* p_pos, float p_delay)
 {
 	cFireWork** p = m_FireWorkSubManagers;
 	for (int i = 0; i < 4; i++, p++) {

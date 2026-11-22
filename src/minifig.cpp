@@ -22,7 +22,7 @@ static float g_unkInvQuarter = 1.0f / g_mfQuarter;
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbuilderscreen.h"
-inline void cUnk0x46a100::GetDriverPos(sVec3* p_out) { ((cCarBuilderManager*) this)->GetDriverPos(p_out); }
+inline void cUnk0x46a100::GetDriverPos(Vector* p_out) { ((cCarBuilderManager*) this)->GetDriverPos(p_out); }
 
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
 // 0x44e3d0 and 0x44e400 below, 0x44e4c0 / 0x44e6b0 / 0x44e850 / 0x44ea40 (model description
@@ -476,9 +476,9 @@ void cLegoMiniFig::ChangeMiniFigMode(int p_state)
 }
 
 // FUNCTION: LEGORACERS2 0x44f7c0
-void cLegoMiniFig::ForceMinifigPosition(const sVec3* p_pos)
+void cLegoMiniFig::ForceMinifigPosition(const Vector* p_pos)
 {
-	sVec3 pos = *p_pos;
+	Vector pos = *p_pos;
 	if (m_state == 1) {
 		DoSeatPositionThing(&pos);
 		PositionFigHead();
@@ -490,11 +490,11 @@ void cLegoMiniFig::ForceMinifigPosition(const sVec3* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x44f820
-void cLegoMiniFig::DoSeatPositionThing(const sVec3* p_pos)
+void cLegoMiniFig::DoSeatPositionThing(const Vector* p_pos)
 {
 	sQuat rot = *m_unk0x5c->VTable0x58();
 	sUnk0x53e3c0Entry* entry = &FUN_inline_MiniFigTable()->m_entries[m_unk0x5c->m_unk0x58];
-	sVec3 pos = entry->m_unk0x00;
+	Vector pos = entry->m_unk0x00;
 	pos.m_y += 0.2f;
 	pos.m_z -= 0.1f;
 	sMatrix33 matrix;
@@ -514,7 +514,7 @@ void cLegoMiniFig::DoSeatPositionThing(const sVec3* p_pos)
 // FUNCTION: LEGORACERS2 0x44f920
 void cLegoMiniFig::PositionFigHead()
 {
-	sVec3 pos;
+	Vector pos;
 	sQuat rot;
 	m_unk0x64->GetHeadPosAndOrient(&pos, &rot);
 	m_unk0x68->FUN_inline_Body()->SetPos(&pos);
@@ -674,9 +674,9 @@ void cLegoMiniFig::ModeDriving(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x44fe60
-void cLegoMiniFig::FUN_0044fe60(const sVec3* p_vec)
+void cLegoMiniFig::FUN_0044fe60(const Vector* p_vec)
 {
-	sVec3 v = *p_vec;
+	Vector v = *p_vec;
 	if (v.m_z > 0.0f) {
 		m_unk0x108 = 0.2f;
 		m_unk0x10c = 0.2f;
@@ -697,7 +697,7 @@ void cLegoMiniFig::ModeInitBuilder()
 	anim->SetManualParameters(0, 1.0f, 0.0f, 0);
 	anim->SetManualParameters(1, 1.0f, 1.0f, 0);
 	anim->SetManualBlend(0.0f);
-	sVec3 v;
+	Vector v;
 	v.m_x = 0.0f;
 	v.m_y = 0.0f;
 	v.m_z = 0.0f;
@@ -777,7 +777,7 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 		m_unk0x164 = 0;
 		float a = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
 		float b = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
-		sVec3 v;
+		Vector v;
 		v.m_x = (b - 1.0f) * 0.5f - 0.25f;
 		m_unk0x64->m_unk0x1cc = 1.0f;
 		v.m_y = (a - 1.0f) * 0.3f - 0.25f;
@@ -826,7 +826,7 @@ void cLegoMiniFig::ModeInitCarBuilder()
 	anim->SetManualParameters(1, 1.0f, 0.0f, 0);
 	anim->SetManualParameters(2, 1.0f, 0.0f, 0);
 	anim->SetManualParameters(3, 1.0f, 0.0f, 0);
-	sVec3 pos;
+	Vector pos;
 	pos.m_x = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
@@ -844,7 +844,7 @@ const float g_unk0x531c38 = 0.16f;
 // FUNCTION: LEGORACERS2 0x4504a0
 void cLegoMiniFig::ModeCarBuilder(float p_time)
 {
-	sVec3 v;
+	Vector v;
 	FUN_inline_MiniFigWorld()->m_unk0x6c->GetDriverPos(&v);
 	v += sVec3C(0.0f, 0.16f, 0.0f);
 	v.m_z -= 0.1f;
@@ -866,13 +866,13 @@ void cLegoMiniFig::ModeInitOnFoot()
 	m_unk0x11c = 1;
 	m_unk0x120 = 0;
 	m_unk0x128 = 0;
-	sVec3 pos = *m_unk0x5c->VTable0x54();
+	Vector pos = *m_unk0x5c->VTable0x54();
 	pos.m_y += 1.0f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
 	sQuat rot = *m_unk0x5c->VTable0x58();
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(&rot);
-	sVec3 dir;
+	Vector dir;
 	dir.FUN_inline_Set(matrix.m_m[0][2], 0.0f, matrix.m_m[2][2]);
 	if (dir.m_x == 0.0f && dir.m_z == 0.0f) {
 		dir.m_z = 1.0f;
@@ -881,7 +881,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	dir.FUN_004a4c80();
 	m_unk0x64->m_unk0x2b8 = dir;
 	m_unk0x64->m_unk0x18c |= 0x60000;
-	sVec3 up;
+	Vector up;
 	up.m_x = 0.0f;
 	up.m_y = 20000.0f;
 	up.m_z = 0.0f;
@@ -980,10 +980,10 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 
 			sMatrix33 matrix;
 			matrix.FUN_004a4d30(&m_unk0x64->m_unk0x48->m_rot);
-			sVec3 dir;
+			Vector dir;
 			dir.FUN_inline_Set(matrix.m_m[0][1], matrix.m_m[1][1], matrix.m_m[2][1]);
 			if (dir.m_y > 0.25f) {
-				sVec3 pos = m_unk0x18c;
+				Vector pos = m_unk0x18c;
 				pos.m_y += 0.2f;
 				((sUnk0x55449cView*) g_unk0x55449c)->m_unk0x88->DropTrail(&pos, &dir, m_unk0x54, 1);
 			}
@@ -1077,7 +1077,7 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 {
 	m_unk0x64->HeadOverride(0);
 	if (g_unk0x554450 == 3) {
-		sVec3 v;
+		Vector v;
 		if (g_unk0x55447c->GetTargetPos(&v)) {
 			cLegoSkeleton* part = m_unk0x64;
 			part->m_unk0x19c = v;
@@ -1094,8 +1094,8 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 				index = tracks->m_unk0x64->m_unk0x134;
 			}
 
-			sVec3* p = &tracks->m_unk0x64->m_unk0x68[index]->m_unk0x168;
-			sVec3 v = *p;
+			Vector* p = &tracks->m_unk0x64->m_unk0x68[index]->m_unk0x168;
+			Vector v = *p;
 			m_unk0x64->HeadOverride(1);
 			cLegoSkeleton* part = m_unk0x64;
 			part->m_unk0x19c = v;
@@ -1342,13 +1342,13 @@ void cLegoSkeleton::VTable0x10(int p_contact_arg)
 			other = contact->m_unk0x28;
 		}
 
-		sVec3 point = contact->m_unk0x00;
-		sVec3* pos = mine->GetPos();
+		Vector point = contact->m_unk0x00;
+		Vector* pos = mine->GetPos();
 		point.m_x = point.m_x + pos->m_x;
 		point.m_y = point.m_y + pos->m_y;
 		point.m_z = point.m_z + pos->m_z;
 		((cMobileBodySurfaceView*) other)->VTable0x0c((int) &params, (int) &point, 0x3f800000);
-		sVec3* normal = &contact->m_unk0x30;
+		Vector* normal = &contact->m_unk0x30;
 		g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) normal)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
 		if (m_unk0x39c) {
 			if (other->VTable0x00(0)
@@ -1358,9 +1358,9 @@ void cLegoSkeleton::VTable0x10(int p_contact_arg)
 			}
 
 			if (contact->m_unk0x00.m_y < g_unk0x531c8c) {
-				sVec3* hit = contact->m_unk0x28->GetPos();
+				Vector* hit = contact->m_unk0x28->GetPos();
 				cLegoMiniFig* owner = m_unk0x39c;
-				sVec3 v = *hit;
+				Vector v = *hit;
 				v.m_x += contact->m_unk0x00.m_x;
 				v.m_y += contact->m_unk0x00.m_y;
 				v.m_z += contact->m_unk0x00.m_z;
@@ -1413,7 +1413,7 @@ int cLegoSkeleton::VTable0x20()
 			car->m_unk0xe4 = 1.0f;
 			car = m_unk0x39c->m_unk0x5c;
 			if (car) {
-				sVec3* velocity = &car->m_unk0x1e8->m_unk0x118;
+				Vector* velocity = &car->m_unk0x1e8->m_unk0x118;
 				float speed = (float) sqrt(velocity->FUN_inline_LengthSq());
 				FUN_00451800(speed * g_unk0x531b1c);
 			}

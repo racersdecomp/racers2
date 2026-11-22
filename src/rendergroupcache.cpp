@@ -362,7 +362,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 
 // Lighting value of a world position: the squared distance falloff of its camera depth.
 // FUNCTION: LEGORACERS2 0x4bdf00
-int cRenderer::FUN_004bdf00(sVec3* p_pos)
+int cRenderer::FUN_004bdf00(Vector* p_pos)
 {
 	return FUN_004bdf30(gpCurrentCamera->GetZOrder(p_pos));
 }

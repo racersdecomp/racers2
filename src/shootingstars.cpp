@@ -199,7 +199,7 @@ int cShootingStars::VTable0x18(float p_time)
 			// match-only: the sign bit of the time tested as an integer (orig `not; test 0x80000000`)
 			if (~*(unsigned int*) &star->m_time & 0x80000000) {
 				star->m_time = g_unk0x579114 + star->m_time;
-				sVec3 dir = m_dir;
+				Vector dir = m_dir;
 				if (star->m_time < 250.0f) {
 					star->m_end.m_x = dir.m_x * star->m_speed + star->m_end.m_x;
 					star->m_end.m_y = dir.m_y * star->m_speed + star->m_end.m_y;
@@ -211,11 +211,11 @@ int cShootingStars::VTable0x18(float p_time)
 				else {
 					((unsigned char*) &m_color)[3] = (unsigned char) FUN_inline_FloatToInt((star->m_time < 250.0f ? 0.5f : (1250.0f - star->m_time) * 0.0005f) * 255.0f);
 
-					sVec3 out = star->m_pos;
+					Vector out = star->m_pos;
 					out *= -1.0f;
-					sVec3 p = star->m_end;
+					Vector p = star->m_end;
 					p -= star->m_pos;
-					sVec3 side;
+					Vector side;
 					side.FUN_inline_Cross(p, out);
 					side.FUN_004a4c80();
 					side *= 5.0f;
@@ -314,7 +314,7 @@ void cShootingStars::Render()
 	queue->VTable0x00(5, 0, this, (queue->m_unk0x1c - 1) << queue->m_unk0x14);
 }
 
-inline sQuat FUN_inline_Quat(const sVec3& p_v, float p_w)
+inline sQuat FUN_inline_Quat(const Vector& p_v, float p_w)
 {
 	sQuat q;
 	q.m_z = p_v.m_z;
@@ -328,12 +328,12 @@ inline sQuat FUN_inline_Quat(const sVec3& p_v, float p_w)
 void cShootingStars::VTable0x34(int p_unused)
 {
 	if ((unsigned short) m_mesh->m_unk0x00 > 0) {
-		sVec3 pos;
+		Vector pos;
 		pos.m_z = 0.0f;
 		pos.m_y = 0.0f;
 		pos.m_x = 0.0f;
 		sQuat rot;
-		*(sVec3*) &rot = pos;
+		*(Vector*) &rot = pos;
 		rot.m_w = 1.0f;
 		((cV4Renderer*) gpRenderer)->VTable0x2c(&rot, &gpCurrentCamera->m_pos);
 		((cV4Renderer*) gpRenderer)->VTable0x4c(m_mesh);

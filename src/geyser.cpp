@@ -32,7 +32,7 @@ int g_geyserTick;
 cObject* cRegisterGeyser::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	char* desc = (char*) p_desc;
-	g_unk0x55449c->m_unk0x7c->FUN_004780b0((const sVec3*) (desc + 0x34), (const int*) (desc + 0x44), *(float*) (desc + 0x40));
+	g_unk0x55449c->m_unk0x7c->FUN_004780b0((const Vector*) (desc + 0x34), (const int*) (desc + 0x44), *(float*) (desc + 0x40));
 	return (cObject*) 1;
 }
 
@@ -93,7 +93,7 @@ int cGeyserObject::VTable0x04()
 	cParticle** part = pParticles;
 	float gust = GetRandomWrapper()->FUN_inline_Scaled(0.3f) + 0.7f;
 	int rnd = GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f;
-	sVec3 up;
+	Vector up;
 	up.m_x = 0.0f;
 	up.m_z = 0.0f;
 	up.m_y = m_ramp * m_strength;
@@ -162,9 +162,9 @@ int cGeyserObject::VTable0x04()
 				}
 				p->m_color = c;
 
-				sVec3 oldPos = p->m_pos;
-				sVec3& pos = p->m_pos += *(sVec3*) p->m_vel;
-				sVec3 delta = pos;
+				Vector oldPos = p->m_pos;
+				Vector& pos = p->m_pos += *(Vector*) p->m_vel;
+				Vector delta = pos;
 				delta -= oldPos;
 				p->m_pos = pos;
 				float lenSq = delta.FUN_00431ef0(delta);
@@ -173,9 +173,9 @@ int cGeyserObject::VTable0x04()
 
 				// The wind pushes the velocity.
 				cEffectWind* wind = g_unk0x55449c->m_unk0x5c;
-				sVec3 oldWind = wind->m_OldWindVel;
+				Vector oldWind = wind->m_OldWindVel;
 				oldWind *= 30.0f;
-				sVec3 newWind = wind->m_pos;
+				Vector newWind = wind->m_pos;
 				newWind *= 30.0f;
 				p->m_vel[0] = (p->m_vel[0] - oldWind.m_x) + newWind.m_x;
 				p->m_vel[1] = (p->m_vel[1] - oldWind.m_y) + newWind.m_y;
@@ -203,7 +203,7 @@ int cGeyserObject::VTable0x04()
 			}
 		}
 		else if (!spawned && m_state != 0) {
-			sVec3 pos = m_pos;
+			Vector pos = m_pos;
 			pos.m_y = pos.m_y - p->m_sideZ;
 			p->m_pos = pos;
 
@@ -216,7 +216,7 @@ int cGeyserObject::VTable0x04()
 				g_unk0x55449c->m_unk0x78->MakeDustParticle(&pos, (unsigned int*) &sGeyserColor(0x40, 0x40, 0x40, 0), size + 2.0f, size);
 			}
 
-			*(sVec3*) p->m_vel = up;
+			*(Vector*) p->m_vel = up;
 			p->m_tex = m_tex[g_geyserTick & 3];
 			p->m_age = 0.0f;
 			p->m_life = 0.1f;
@@ -231,7 +231,7 @@ int cGeyserObject::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x477e70
-void cGeyserObject::GetParticles(const sVec3* p_pos, sGeyserColor p_color, float p_strength)
+void cGeyserObject::GetParticles(const Vector* p_pos, sGeyserColor p_color, float p_strength)
 {
 	int i;
 
@@ -347,7 +347,7 @@ void cUnk0x477fd0::FUN_00478090()
 }
 
 // FUNCTION: LEGORACERS2 0x4780b0
-void cUnk0x477fd0::FUN_004780b0(const sVec3* p_pos, const int* p_color, float p_strength)
+void cUnk0x477fd0::FUN_004780b0(const Vector* p_pos, const int* p_color, float p_strength)
 {
 	cGeyserObject* geyser;
 

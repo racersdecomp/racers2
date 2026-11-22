@@ -23,7 +23,7 @@ void ciCollisionSystem::VTable0x18()
 void ciCollisionSystem::VTable0x14(cCollisionObject* p_body, int p_a, int p_b, int p_c)
 {
 	if (p_body) {
-		p_body->FUN_004d8300(p_a, (const sVec3*) p_b, p_c);
+		p_body->FUN_004d8300(p_a, (const Vector*) p_b, p_c);
 	}
 }
 
@@ -31,7 +31,7 @@ void ciCollisionSystem::VTable0x14(cCollisionObject* p_body, int p_a, int p_b, i
 void ciCollisionSystem::VTable0x10(cCollisionObject* p_body, int p_a, int p_b, int p_c)
 {
 	if (p_body) {
-		p_body->FUN_004d7ff0((const sVec3*) p_a, (const sMatrix33*) p_b, &p_c);
+		p_body->FUN_004d7ff0((const Vector*) p_a, (const sMatrix33*) p_b, &p_c);
 	}
 }
 
@@ -116,19 +116,19 @@ int ciCollisionSystem::VTable0x04(scCollisionManager** p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e70
-int ciCollisionSystem::VTable0x08(sVec3* p_centre, float p_radius, int p_a)
+int ciCollisionSystem::VTable0x08(Vector* p_centre, float p_radius, int p_a)
 {
 	return pPartitioner->GetClosestMobiles(p_centre, p_radius, p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e90
-int ciCollisionSystem::VTable0x0c(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result)
+int ciCollisionSystem::VTable0x0c(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result)
 {
 	return pPartitioner->RayIntersect(p_start, p_end, p_result);
 }
 
 // p_v += p_dir * p_scale
-inline void FUN_inline_AddScaled(sVec3* p_v, const sVec3* p_dir, float p_scale)
+inline void FUN_inline_AddScaled(Vector* p_v, const Vector* p_dir, float p_scale)
 {
 	p_v->m_x += p_scale * p_dir->m_x;
 	p_v->m_y += p_scale * p_dir->m_y;
@@ -138,7 +138,7 @@ inline void FUN_inline_AddScaled(sVec3* p_v, const sVec3* p_dir, float p_scale)
 // Moves p_object back along p_dir in halving steps (starting at 0.1) and returns the distance.
 // The position is restored before returning.
 // FUNCTION: LEGORACERS2 0x4f4eb0
-float ciCollisionSystem::VTable0x1c(sUnk0x4f4eb0* p_object, sVec3* p_dir, float p_epsilon)
+float ciCollisionSystem::VTable0x1c(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon)
 {
 	if (!p_object) {
 		return 0.0f;
@@ -148,10 +148,10 @@ float ciCollisionSystem::VTable0x1c(sUnk0x4f4eb0* p_object, sVec3* p_dir, float 
 		p_epsilon = 0.0001f;
 	}
 
-	sVec3* pos = &p_object->m_pos;
+	Vector* pos = &p_object->m_pos;
 	float distance = 0.0f;
 	float step = 0.1f;
-	sVec3 saved = *pos;
+	Vector saved = *pos;
 
 	while (step >= p_epsilon) {
 		if (!FUN_004047a0(p_object)) {

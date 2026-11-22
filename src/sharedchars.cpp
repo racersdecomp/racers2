@@ -3,7 +3,7 @@
 #include "descinit.h"
 #include "minifig.h"
 
-struct sVec3SC : public sVec3 {
+struct sVec3SC : public Vector {
 	sVec3SC(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -13,16 +13,16 @@ struct sVec3SC : public sVec3 {
 };
 
 struct sQuatSC : public sQuat {
-	sQuatSC(const sVec3& p_v, float p_w)
+	sQuatSC(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
 
-inline void FUN_inline_Place(cCharacter* p_c, const sVec3& p_pos, const sQuat& p_rot)
+inline void FUN_inline_Place(cCharacter* p_c, const Vector& p_pos, const sQuat& p_rot)
 {
-	*(sVec3*) &p_c->m_unk0xbc = p_pos;
+	*(Vector*) &p_c->m_unk0xbc = p_pos;
 	*(sQuat*) &p_c->m_unk0xc8 = p_rot;
 }
 

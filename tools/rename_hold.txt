@@ -6,7 +6,6 @@ sQuat              # -> Quaternion: name only in comments; light.h's ctor-bearin
 sMatrix33          # -> Matrix: name only in comments
 cUnk0x531adc       # -> cPassiveForceObject: name only in its own comment (same type)
 cUnk0x5368e0       # -> cReactiveForceObject: name only in its own comment (same type)
-cLegoCarBody       # -> cLegoCar (CLASH): our cMobileBody sub-object of cLegoCar; merge into cLegoCar
 cCutscene          # -> cEventList (CLASH): eventlist.h cEventList has the same size 0xae0; merge (UNVERIFIED)
 cCinematicTarget   # -> cCinematicCamera (CLASH, tier C, 1 vote): ours is right (factory string), the pair is wrong
 sWeaponPickupHook  # -> cWeaponPickup (CLASH, tier C): placeholder callee; its method belongs in cWeaponPickup

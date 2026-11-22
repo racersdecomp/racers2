@@ -106,7 +106,7 @@ public:
 	virtual void VTable0x148(cParticle* p_a); // 0x148
 
 	// Non-virtual renderer methods (declared on model.h's cRenderer).
-	int FUN_004bdf00(void* p_vert) { return ((cRenderer*) this)->FUN_004bdf00((sVec3*) p_vert); }
+	int FUN_004bdf00(void* p_vert) { return ((cRenderer*) this)->FUN_004bdf00((Vector*) p_vert); }
 	void* GetMaterial(int p_handle) { return ((cRenderer*) this)->GetMaterial(p_handle); }
 	void UnloadTexture(int p_handle, int p_a) { ((cRenderer*) this)->UnloadTexture(p_handle, p_a); }
 	void UnloadMaterial(int p_handle) { ((cRenderer*) this)->UnloadMaterial(p_handle); }

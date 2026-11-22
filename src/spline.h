@@ -27,8 +27,8 @@ public:
 // One control point of a spline (0x20 bytes, also the layout in the object description).
 // SIZE 0x20
 struct sSplinePoint {
-	sVec3 m_pos;            // 0x00
-	sVec3 m_up;             // 0x0c second curve interpolated like the position (an up vector)
+	Vector m_pos;            // 0x00
+	Vector m_up;             // 0x0c second curve interpolated like the position (an up vector)
 	float m_length;         // 0x18 length of the segment starting here
 	unsigned int m_flags;   // 0x1c bit 0: the segment is a straight line
 };
@@ -55,16 +55,16 @@ public:
 	virtual ~cSpline();           // 0x4d0e70 (scalar deleting) / 0x4d0ee0
 	virtual void InitialiseObject();  // 0x4d0e90
 
-	void GetPoint(sVec3* p_out, int p_index, float p_t);              // position on a segment
-	void GetDirection(sVec3* p_out, int p_index, float p_t);              // tangent
-	void GetNormal(sVec3* p_out, int p_index, float p_t);              // the up vector
+	void GetPoint(Vector* p_out, int p_index, float p_t);              // position on a segment
+	void GetDirection(Vector* p_out, int p_index, float p_t);              // tangent
+	void GetNormal(Vector* p_out, int p_index, float p_t);              // the up vector
 	void MakeSectionVertices(int* p_cursor, int p_index);                        // add the model samples of a segment
 	float CalculateSplineLength();                                                 // m_length from the real segment lengths
 	float FUN_004d1a70();                                                 // m_length from the stored lengths
 	float CalculateCurveLength(int p_index, float p_t, float p_t0, int p_store);  // length of a segment up to t
-	float GetPointAtDistance(sVec3* p_out, float p_distance, int* p_index);     // point at a distance along the spline
+	float GetPointAtDistance(Vector* p_out, float p_distance, int* p_index);     // point at a distance along the spline
 	void FUN_004d1f70(int* p_cursor);                                     // the start cap of the model
-	void AddVerticesForCrossSection(int* p_cursor, sVec3* p_pos, sVec3* p_tangent, sVec3* p_up); // 8 model vertices
+	void AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p_tangent, Vector* p_up); // 8 model vertices
 	void FUN_004d2670(cModel* p_model);                                   // build the model of the path
 
 	sSplinePoint* m_points; // 0x58
@@ -74,7 +74,7 @@ public:
 	float m_length;         // 0x68
 	int m_unk0x6c;          // 0x6c segment of the cached samples, -1 = none
 	int m_unk0x70;          // 0x70 number of valid cached samples, -1 = none
-	sVec3 m_cache[16];      // 0x74 points sampled along m_unk0x6c in steps of 1/16
+	Vector m_cache[16];      // 0x74 points sampled along m_unk0x6c in steps of 1/16
 	float m_cacheLen[16];   // 0x134 distance from the previous sample
 	cCubicSpline* m_basis;  // 0x174
 	cModel* m_model;        // 0x178 model drawn in the editor
@@ -88,7 +88,7 @@ public:
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
-void FUN_004d1800(sVec3* p_tangent, sVec3* p_up); // makes p_up perpendicular to p_tangent (keeps it if degenerate), normalised
+void FUN_004d1800(Vector* p_tangent, Vector* p_up); // makes p_up perpendicular to p_tangent (keeps it if degenerate), normalised
 void FUN_004d18c0(short* p_material, short* p_texture);
 
 #endif // SPLINE_H

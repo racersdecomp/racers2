@@ -38,7 +38,7 @@ public:
 class cCineSlotObject : public cObject {
 public:
 	void FUN_004ba9f0() { ((cCamera*) this)->FUN_004ba9f0(); }
-	void PointAtThereFromHere(const sVec3* p_from, const sVec3* p_to, const sVec3* p_up) // look at
+	void PointAtThereFromHere(const Vector* p_from, const Vector* p_to, const Vector* p_up) // look at
 	{
 		((cCamera*) this)->PointAtThereFromHere(p_from, p_to, p_up);
 	}
@@ -69,11 +69,11 @@ struct sCineEntry {
 	int m_unk0x10;               // 0x10
 	cCineTarget* m_unk0x14;      // 0x14 look at target
 	int m_unk0x18;               // 0x18 state
-	sVec3 m_unk0x1c;             // 0x1c
-	sVec3 m_unk0x28;             // 0x28
+	Vector m_unk0x1c;             // 0x1c
+	Vector m_unk0x28;             // 0x28
 	cCineTarget* m_unk0x34;      // 0x34 followed object
 	float m_unk0x38;             // 0x38
-	sVec3 m_unk0x3c;             // 0x3c offset
+	Vector m_unk0x3c;             // 0x3c offset
 	cCinematicSpline* m_unk0x48;     // 0x48 spline path
 	cCinematicSpline* m_unk0x4c;     // 0x4c second spline path
 	cCinematicCamera* m_unk0x50; // 0x50
@@ -118,9 +118,9 @@ struct cCinematicOperator {
 	float FUN_0045d460(cCineTarget* p_target);
 	void UpdateCamTargetPosition(float p_dt);
 	void FUN_0045d5c0();
-	void GetObjectBoundCameraPosition(sVec3* p_out, float p_dt);
+	void GetObjectBoundCameraPosition(Vector* p_out, float p_dt);
 	void DoFirstPersonView();
-	int FUN_0045da90(const sVec3* p_pos);
+	int FUN_0045da90(const Vector* p_pos);
 	void FUN_00479030(); // shared empty function (not annotated)
 
 	int m_unk0x00;                // 0x00 mode
@@ -138,16 +138,16 @@ struct cCinematicOperator {
 	float m_unk0x88;              // 0x88
 	float m_unk0x8c;              // 0x8c
 	int m_unk0x90;                // 0x90
-	sVec3 m_unk0x94;              // 0x94
-	sVec3 m_unk0xa0;              // 0xa0
-	sVec3 m_unk0xac;              // 0xac
+	Vector m_unk0x94;              // 0x94
+	Vector m_unk0xa0;              // 0xa0
+	Vector m_unk0xac;              // 0xac
 	float m_unk0xb8;              // 0xb8
 	int m_unk0xbc;                // 0xbc
-	sVec3 m_unk0xc0;              // 0xc0
-	sVec3 m_unk0xcc;              // 0xcc
+	Vector m_unk0xc0;              // 0xc0
+	Vector m_unk0xcc;              // 0xcc
 	float m_unk0xd8;              // 0xd8
-	sVec3 m_unk0xdc;              // 0xdc
-	sVec3 m_unk0xe8;              // 0xe8
+	Vector m_unk0xdc;              // 0xdc
+	Vector m_unk0xe8;              // 0xe8
 	float m_unk0xf4;              // 0xf4
 	float m_unk0xf8;              // 0xf8
 	float m_unk0xfc;              // 0xfc

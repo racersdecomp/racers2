@@ -51,7 +51,7 @@ public:
 
 	void StateActive(float p_time);
 	void StateInAir(float p_time);
-	void SetState(int p_mode, sVec3* p_a, sVec3* p_b);
+	void SetState(int p_mode, Vector* p_a, Vector* p_b);
 	int IgnoreRacerCollision();
 
 	int m_unk0x180;       // 0x180: state, 0..4
@@ -59,10 +59,10 @@ public:
 	float m_unk0x188;     // 0x188
 	float m_unk0x18c;     // 0x18c
 	float m_unk0x190;     // 0x190
-	sVec3 m_unk0x194;     // 0x194
-	sVec3 m_unk0x1a0;     // 0x1a0
-	sVec3 m_unk0x1ac;     // 0x1ac
-	sVec3 m_unk0x1b8;     // 0x1b8
+	Vector m_unk0x194;     // 0x194
+	Vector m_unk0x1a0;     // 0x1a0
+	Vector m_unk0x1ac;     // 0x1ac
+	Vector m_unk0x1b8;     // 0x1b8
 };
 
 #endif // BONUSPICKUP_H

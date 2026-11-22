@@ -14,7 +14,7 @@
 cCollisionObject* g_unk0x6fd5bc46[0x80];
 
 // GLOBAL: LEGORACERS2 0x6fd7bc
-sVec3* g_unk0x6fd7bcnz;
+Vector* g_unk0x6fd7bcnz;
 
 // GLOBAL: LEGORACERS2 0x6fd7c0
 int g_unk0x6fd7c00a;
@@ -24,7 +24,7 @@ int g_unk0x6fd7c00a;
 int g_unk0x6fd7c40w[0x200];
 
 // GLOBAL: LEGORACERS2 0x6fdfc4
-sVec3* g_unk0x6fdfc49y;
+Vector* g_unk0x6fdfc49y;
 
 // GLOBAL: LEGORACERS2 0x6fdfcc
 void* g_unk0x6fdfcc0;
@@ -39,8 +39,8 @@ cCollisionObject** g_unk0x54c100 = g_unk0x6fd5bc46;
 cCollisionObject** g_unk0x54c104 = g_unk0x6fd5bc46 + 0x80;
 
 // Set around the FUN_004f96a0 call in scCollisionManager::Intersect; defined elsewhere.
-extern sVec3* g_unk0x6ff034;
-extern sVec3* g_unk0x6ff038;
+extern Vector* g_unk0x6ff034;
+extern Vector* g_unk0x6ff038;
 extern cCollisionObject* g_unk0x6ff03c;
 extern cCollisionObject* g_unk0x6ff040;
 
@@ -139,7 +139,7 @@ void scPartitionerStatic::FUN_00508520(scPartitionerInfo* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x508690
-scPartitionerStatic::scPartitionerStatic(int p_cells, const sVec3* p_center, float p_halfSize, int p_unused, scNodeBuffer* p_pool)
+scPartitionerStatic::scPartitionerStatic(int p_cells, const Vector* p_center, float p_halfSize, int p_unused, scNodeBuffer* p_pool)
 {
 	m_cells = p_cells;
 	m_size = p_halfSize + p_halfSize;
@@ -219,7 +219,7 @@ void scPartitionerStatic::FUN_005088b0(scPartitionerMobile* p_broadPhase)
 }
 
 // FUNCTION: LEGORACERS2 0x5088f0
-int scPartitionerStatic::FUN_005088f0(scPartitionerInfo* p_unused, sVec3* p_from, sVec3* p_to, void* p_c)
+int scPartitionerStatic::FUN_005088f0(scPartitionerInfo* p_unused, Vector* p_from, Vector* p_to, void* p_c)
 {
 	g_unk0x6fdfd00v = this;
 	g_unk0x6fdfc49y = p_from;
@@ -274,7 +274,7 @@ int FUN_00508970(int p_x, int p_z)
 		*g_unk0x54c100 = body;
 		g_unk0x54c100++;
 
-		if (body->RayIntersect((const sVec3*) g_unk0x6fdfc49y, (const sVec3*) g_unk0x6fd7bcnz, (sUnk0x4d81b0*) g_unk0x6fdfcc0)) {
+		if (body->RayIntersect((const Vector*) g_unk0x6fdfc49y, (const Vector*) g_unk0x6fd7bcnz, (sUnk0x4d81b0*) g_unk0x6fdfcc0)) {
 			g_unk0x6fd7c00a = 1;
 		}
 	}
@@ -291,7 +291,7 @@ int scCollisionManager::Intersect(cCollisionObject* p_a, cCollisionObject* p_b)
 
 	if (p_a->m_unk0x3c.m_type == -3 || p_b->m_unk0x3c.m_type == -3) {
 		sContact* contact = &m_contacts[m_count];
-		sVec3 v;
+		Vector v;
 
 		v.m_x = 0.0f;
 		v.m_y = 1.0f;

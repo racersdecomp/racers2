@@ -15,7 +15,7 @@ class cCarBrickManager;
 // One brick of a car layout.
 // SIZE 0x14
 struct sBrickEntry {
-	sVec3 m_pos;    // 0x00 position on the car
+	Vector m_pos;    // 0x00 position on the car
 	int m_brickId;  // 0x0c index in the unique brick list (cLegoUniqueBlocks)
 	int m_rot;      // 0x10 rotation index 0 - 3 (quarter turns about y)
 };
@@ -81,8 +81,8 @@ public:
 
 	cCarBrickManager* m_unk0x18c;     // 0x18c the manager (from the description, +0xf0)
 	sBrickEntry* m_unk0x190;      // 0x190 the layout entry (from the description, +0xf4)
-	sVec3 m_unk0x194;             // 0x194 pending force
-	sVec3 m_unk0x1a0;             // 0x1a0 pending velocity
+	Vector m_unk0x194;             // 0x194 pending force
+	Vector m_unk0x1a0;             // 0x1a0 pending velocity
 	unsigned int m_unk0x1ac;      // 0x1ac pending: bit 0 force, bit 1 velocity
 	unsigned int m_unk0x1b0;      // 0x1b0 state
 	float m_unk0x1b4;             // 0x1b4 time since it came loose

@@ -118,7 +118,7 @@ public:
 	void InitScoreHUDItems();
 	void FUN_00497d20();
 	void FUN_00498100();
-	void GetMapDotPosition(sVec2* p_out, sVec3* p_pos);
+	void GetMapDotPosition(sVec2* p_out, Vector* p_pos);
 
 	int m_unk0x58;                  // 0x58: pickups needed
 	int m_unk0x5c;                  // 0x5c: won
@@ -132,7 +132,7 @@ public:
 	int m_unk0x7c;                  // 0x7c
 	int m_unk0x80;                  // 0x80: texture
 	int m_unk0x84;                  // 0x84: texture
-	sVec3 m_unk0x88;                // 0x88: target position
+	Vector m_unk0x88;                // 0x88: target position
 	int m_unk0x94;                  // 0x94
 	union {
 		cBonusPickup* m_unk0x98[16]; // 0x98

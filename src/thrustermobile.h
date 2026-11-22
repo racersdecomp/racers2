@@ -21,7 +21,7 @@ public:
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();
 
-	int GetEffectPosition(sVec3* p_out, const char* p_name);
+	int GetEffectPosition(Vector* p_out, const char* p_name);
 
 	int m_unk0x180;          // 0x180 set once the flares exist
 	cObject* m_unk0x184;     // 0x184 second thruster flare

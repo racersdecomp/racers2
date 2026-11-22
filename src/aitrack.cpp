@@ -233,7 +233,7 @@ int cKillBox::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x4b53a0
 int cKillBox::FUN_004b53a0(float* p_pos)
 {
-	sVec3 d = *(sVec3*) p_pos;
+	Vector d = *(Vector*) p_pos;
 	d.m_x -= m_pos.m_x;
 	d.m_y -= m_pos.m_y;
 	d.m_z -= m_pos.m_z;
@@ -349,7 +349,7 @@ int cKillSphereSupervisor::TestPosition(float* p_pos)
 	for (i = 0; i < 0x40 && !found; i++) {
 		cKillSphere* s = m_spheres[i];
 		if (s) {
-			sVec3 d = *(sVec3*) p_pos;
+			Vector d = *(Vector*) p_pos;
 			d.m_x = d.m_x - s->m_pos.m_x;
 			d.m_y = d.m_y - s->m_pos.m_y;
 			d.m_z = d.m_z - s->m_pos.m_z;
@@ -454,7 +454,7 @@ void cAIQuad::InitialiseObject()
 	if (GetApp()->VTable0x14()) {
 		sAIQuadDesc* desc = (sAIQuadDesc*) m_desc;
 		for (int i = 0; i < 4; i++) {
-			(sVec3&) m_corners[i] = desc->m_corners[i];
+			(Vector&) m_corners[i] = desc->m_corners[i];
 		}
 
 		m_unk0x8c = desc->m_unk0x64;
@@ -469,7 +469,7 @@ void cAIQuad::InitialiseObject()
 
 	sAIQuadDesc* desc = (sAIQuadDesc*) m_desc;
 	for (int i = 0; i < 4; i++) {
-		(sVec3&) m_corners[i] = desc->m_corners[i];
+		(Vector&) m_corners[i] = desc->m_corners[i];
 	}
 
 	m_unk0x8c = desc->m_unk0x64;
@@ -524,14 +524,14 @@ static inline void FUN_inline_SetNumGroups(cModel* p_model, int p_count)
 }
 
 // Vertex writers of the source buffer.
-static inline void FUN_inline_SetPos(sVertexSource& p_vb, int p_i, const sVec3& p_v)
+static inline void FUN_inline_SetPos(sVertexSource& p_vb, int p_i, const Vector& p_v)
 {
-	*(sVec3*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_positionOffset) = p_v;
+	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_positionOffset) = p_v;
 }
 
-static inline void FUN_inline_SetNormal(sVertexSource& p_vb, int p_i, const sVec3& p_v)
+static inline void FUN_inline_SetNormal(sVertexSource& p_vb, int p_i, const Vector& p_v)
 {
-	*(sVec3*) (p_vb.m_normalOffset + p_vb.m_stride * p_i + p_vb.m_data) = p_v;
+	*(Vector*) (p_vb.m_normalOffset + p_vb.m_stride * p_i + p_vb.m_data) = p_v;
 }
 
 static inline void FUN_inline_SetUV(sVertexSource& p_vb, int p_i, const sVec2& p_uv)
@@ -603,7 +603,7 @@ void cAIQuad::MakeModel()
 	sVertexSource source;
 	FUN_inline_InitSource(source, 0xb, 4, 1, 4);
 
-	sVec3 up;
+	Vector up;
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
@@ -768,14 +768,14 @@ sAIAgent* cAISupervisor::GetAIObject(int p_car)
 }
 
 // Squared length with the original's grouping (z*z + y*y) + x*x.
-inline float FUN_inline_AILenSq(const sVec3& p_v)
+inline float FUN_inline_AILenSq(const Vector& p_v)
 {
 	return (p_v.m_z * p_v.m_z + p_v.m_y * p_v.m_y) + p_v.m_x * p_v.m_x;
 }
 
-static inline sVec3 FUN_inline_AIDiff(const sVec3& p_a, const sVec3& p_b)
+static inline Vector FUN_inline_AIDiff(const Vector& p_a, const Vector& p_b)
 {
-	sVec3 r = p_a;
+	Vector r = p_a;
 	r -= p_b;
 	return r;
 }
@@ -815,17 +815,17 @@ void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, float* p_
 			width = rec->m_width1;
 		}
 
-		sVec3 d = FUN_inline_AIDiff(*(sVec3*) p_pos, rec->m_pos);
+		Vector d = FUN_inline_AIDiff(*(Vector*) p_pos, rec->m_pos);
 		float distSq = FUN_inline_AILenSq(d);
 		if (distSq > width * width + 40.0f) {
 			// past the quad's reach: stop stepping once the next quad is no nearer
-			sVec3 e = FUN_inline_AIDiff(*(sVec3*) p_pos, section->m_quads[quad].m_pos);
+			Vector e = FUN_inline_AIDiff(*(Vector*) p_pos, section->m_quads[quad].m_pos);
 			if (FUN_inline_AILenSq(e) < distSq) {
 				continue;
 			}
 		}
 
-		sVec3 t = rec->m_dir;
+		Vector t = rec->m_dir;
 		if (!p_forward) {
 			t *= -1.0f;
 		}
@@ -884,8 +884,8 @@ void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* 
 		for (i = 0; i < 8; i++) {
 			if (list[i] != 0) {
 				cAISection* candidate = m_sections[list[i] - 1];
-				((sVec3*) p_dir)->FUN_004a4c80();
-				sVec3 dir;
+				((Vector*) p_dir)->FUN_004a4c80();
+				Vector dir;
 				float x;
 				float z;
 				if (p_forward != 0) {
@@ -1007,11 +1007,11 @@ int cAISupervisor::RecurseDistToSection(cAISection* p_from, cAISection* p_to, in
 }
 
 // FUNCTION: LEGORACERS2 0x4b67f0
-void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, float* p_pos, int p_forward, float* p_out, int p_a6, sVec3 p_dir)
+void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, float* p_pos, int p_forward, float* p_out, int p_a6, Vector p_dir)
 {
 	cAISection* section = *p_section;
 	int quad = *p_quad;
-	sVec3 sum = section->m_quads[quad].m_dir;
+	Vector sum = section->m_quads[quad].m_dir;
 	for (int i = 4; i != 0; i--) {
 		if (p_forward != 0) {
 			if (quad == 7) {
@@ -1032,7 +1032,7 @@ void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, float* 
 			}
 		}
 
-		sVec3 dir = section->m_quads[quad].m_dir;
+		Vector dir = section->m_quads[quad].m_dir;
 		sum += dir;
 	}
 
@@ -1042,7 +1042,7 @@ void cAISupervisor::GetAverageCurve(cAISection** p_section, int* p_quad, float* 
 		sum.m_z = -sum.m_z;
 	}
 
-	*(sVec3*) p_out = sum;
+	*(Vector*) p_out = sum;
 }
 
 // Squared length with the three components kept on the FPU stack (double parameters).
@@ -1051,7 +1051,7 @@ inline float FUN_inline_AITrackLenSq(float p_z, float p_y, float p_x)
 	return (p_z * p_z + p_y * p_y) + p_x * p_x;
 }
 
-inline float FUN_inline_AITrackDistSq(sVec3 p_a, const sVec3& p_b)
+inline float FUN_inline_AITrackDistSq(Vector p_a, const Vector& p_b)
 {
 	p_a -= p_b;
 	return FUN_inline_AITrackLenSq(p_a.m_z, p_a.m_y, p_a.m_x);
@@ -1062,11 +1062,11 @@ void cAISupervisor::FindWhereIAm(cAISection** p_section, int* p_quad, float* p_p
 {
 	cAISection* section = *p_section;
 	int quad = *p_quad;
-	float bestDistSq = FUN_inline_AITrackDistSq(*(sVec3*) p_pos, section->m_quads[quad].m_pos);
+	float bestDistSq = FUN_inline_AITrackDistSq(*(Vector*) p_pos, section->m_quads[quad].m_pos);
 	for (int i = 0; i < m_count; i++) {
 		cAISection* candidate = m_sections[i];
 		for (int j = 0; j < 8; j++) {
-			float distSq = FUN_inline_AITrackDistSq(*(sVec3*) p_pos, candidate->m_quads[j].m_pos);
+			float distSq = FUN_inline_AITrackDistSq(*(Vector*) p_pos, candidate->m_quads[j].m_pos);
 			if (distSq < bestDistSq) {
 				bestDistSq = distSq;
 				quad = j;
@@ -1281,7 +1281,7 @@ cObject* cRegisterKillSphereSupervisor::MakeGameObj(int p_unused, sObjectDesc* p
 // FUNCTION: LEGORACERS2 0x4b6fa0
 void cAIObject::PerceiveEnvironment()
 {
-	sVec3 carPos = *m_car->GetPos();
+	Vector carPos = *m_car->GetPos();
 	cUnk0x54* carBody = m_car->cObject::m_unk0x54;
 
 	sAINear* entry = m_near;
@@ -1300,7 +1300,7 @@ void cAIObject::PerceiveEnvironment()
 		cUnk0x54* body = object->m_unk0x54;
 		if (body && (unsigned char) (object->m_flags >> 13) != 1 && object->m_unk0x48 && body != carBody &&
 			(cUnk0x54*) body->VTable0x28() != carBody) {
-			sVec3 d = *body->GetPos();
+			Vector d = *body->GetPos();
 			d -= carPos;
 			float distSq = d.FUN_inline_LengthSqZyx();
 			if (distSq <= m_radiusSq) {
@@ -1315,7 +1315,7 @@ void cAIObject::PerceiveEnvironment()
 	}
 
 	sMatrix33* matrix = m_car->GetMatrix();
-	sVec3 forward;
+	Vector forward;
 	forward.m_x = matrix->FUN_inline_Get(2);
 	forward.m_y = matrix->FUN_inline_Get(5);
 	forward.m_z = matrix->FUN_inline_Get(8);
@@ -1330,7 +1330,7 @@ void cAIObject::PerceiveEnvironment()
 	if (count > 0) {
 		sAINear* e = m_near;
 		do {
-			sVec3 d = *e->m_body->GetPos();
+			Vector d = *e->m_body->GetPos();
 			d -= carPos;
 			if (d.m_x == 0.0f && d.m_z == 0.0f) {
 				e->m_dot = 0.0f;
@@ -1356,13 +1356,13 @@ void cAIObject::PerceiveEnvironment()
 }
 
 // FUNCTION: LEGORACERS2 0x4b7250
-float cAIObject::ApproxCollisionPredict(sVec3* p_target, float p_radius)
+float cAIObject::ApproxCollisionPredict(Vector* p_target, float p_radius)
 {
 	float rhalf = p_radius * 0.5f;
 	float chalf = m_car->cObject::m_unk0x50 * 0.5f;
 	float radius = rhalf + chalf;
-	sVec3 d = *p_target;
-	sVec3* pos = m_car->GetPos();
+	Vector d = *p_target;
+	Vector* pos = m_car->GetPos();
 	d.m_x = d.m_x - pos->m_x;
 	d.m_y = d.m_y - pos->m_y;
 	d.m_z = d.m_z - pos->m_z;
@@ -1370,7 +1370,7 @@ float cAIObject::ApproxCollisionPredict(sVec3* p_target, float p_radius)
 		return 255.0f;
 	}
 
-	sVec3 velocity = m_car->m_unk0xc0;
+	Vector velocity = m_car->m_unk0xc0;
 	if ((velocity.m_x == 0.0f && velocity.m_z == 0.0f) || velocity.FUN_004a4c80() < 1.0f) {
 		return 255.0f;
 	}
@@ -1390,14 +1390,14 @@ float cAIObject::ApproxCollisionPredict(sVec3* p_target, float p_radius)
 }
 
 // FUNCTION: LEGORACERS2 0x4b73d0
-int cAIObject::FindQuadrant(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
+int cAIObject::FindQuadrant(Vector* p_pos, Vector* p_dir, Vector* p_axis)
 {
 	float angle = c_pi * g_unk0x530c58;
 	angle *= g_aiTurnDegrees;
-	sVec3 v = *p_pos;
+	Vector v = *p_pos;
 	v.FUN_004a4c80();
-	sVec3 left;
-	sVec3 right;
+	Vector left;
+	Vector right;
 	right = v;
 	left = v;
 	RotVectorAroundAnAxis(&left, p_axis, angle, 0);

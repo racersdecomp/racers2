@@ -58,8 +58,8 @@ float g_unk0x56ec94 = 1.0f / g_unk0x531a30;
 
 // The contact record the body's slot 0x10 gets.
 struct sWheelContact {
-	sVec3 m_pos;                 // 0x00
-	sVec3 m_normal;              // 0x0c
+	Vector m_pos;                 // 0x00
+	Vector m_normal;              // 0x0c
 	char m_unk0x18[0x24 - 0x18]; // 0x18
 	float m_depth;               // 0x24
 	cMobileBody* m_a;            // 0x28
@@ -68,9 +68,9 @@ struct sWheelContact {
 
 // A difference returned by value: its components stay on the FPU stack, and the vectors' fields are only
 // referenced inside inline helpers (which is what orders the x87 operands like the original, X16).
-inline sVec3 FUN_inline_WheelSub(const sVec3& p_a, const sVec3& p_b)
+inline Vector FUN_inline_WheelSub(const Vector& p_a, const Vector& p_b)
 {
-	sVec3 r;
+	Vector r;
 	r.m_x = p_a.m_x - p_b.m_x;
 	r.m_y = p_a.m_y - p_b.m_y;
 	r.m_z = p_a.m_z - p_b.m_z;
@@ -78,7 +78,7 @@ inline sVec3 FUN_inline_WheelSub(const sVec3& p_a, const sVec3& p_b)
 }
 
 // The original's grouping: (x + z) + y.
-inline float FUN_inline_WheelDot(const sVec3& p_a, const sVec3& p_b)
+inline float FUN_inline_WheelDot(const Vector& p_a, const Vector& p_b)
 {
 	return ((p_a.m_x * p_b.m_x) + (p_a.m_z * p_b.m_z)) + (p_a.m_y * p_b.m_y);
 }
@@ -124,15 +124,15 @@ int cLegoWheel::VTable0x20()
 		return 1;
 	}
 
-	sVec3 force;
+	Vector force;
 	force.m_x = 0.0f;
 	force.m_y = 0.0f;
 	force.m_z = 0.0f;
 	cMobileBody* body = (cMobileBody*) m_parent->m_unk0x54;
 	sMatrix33* bodyMatrix = body->GetMatrix();
-	sVec3 axis = m_unk0x204;
+	Vector axis = m_unk0x204;
 	axis.FUN_004a4e00(*bodyMatrix);
-	sVec3 carPos = *((cMobileBody*) ((char*) car + 0x58))->GetPos();
+	Vector carPos = *((cMobileBody*) ((char*) car + 0x58))->GetPos();
 	unsigned int other = 0;
 	if (FUN_inline_Link()->m_ends[0].m_body == (cUnk0x54RigidView*) body) {
 		other = 1;
@@ -165,13 +165,13 @@ int cLegoWheel::VTable0x20()
 		}
 	}
 
-	sVec3 groundPoint;
+	Vector groundPoint;
 	ground->GetWorldPos(&groundPoint);
-	sVec3 p = m_unk0x268;
+	Vector p = m_unk0x268;
 	p.FUN_004a4e00(*bodyMatrix);
 
 	// The original's grouping: (x + z) + y.
-	sVec3 v = p;
+	Vector v = p;
 	v += carPos;
 	float compression = FUN_inline_WheelDot(FUN_inline_WheelSub(v, groundPoint), axis);
 	if (compression < 0.0f) {
@@ -187,10 +187,10 @@ int cLegoWheel::VTable0x20()
 	// The velocity of the wheel's point: w x p plus the body's velocity (taken as a copy).
 	v.FUN_inline_Cross(body->m_unk0xcc, p);
 	{
-		sVec3 vel = body->m_unk0xc0;
+		Vector vel = body->m_unk0xc0;
 		v += vel;
 	}
-	sVec3 groundVel;
+	Vector groundVel;
 	ground->GetWorldVel(&groundVel);
 
 	float f = ((compression - m_unk0x228) * m_unk0x220) + FUN_inline_WheelDot(FUN_inline_WheelSub(v, groundVel), axis) * m_unk0x224;
@@ -202,7 +202,7 @@ int cLegoWheel::VTable0x20()
 		force.m_y = axis.m_y * f;
 		force.m_z = axis.m_z * f;
 	}
-	sVec3* normal = &m_unk0x240;
+	Vector* normal = &m_unk0x240;
 	if (((force.m_z * normal->m_z) + (force.m_y * normal->m_y)) + (force.m_x * normal->m_x) <= 0.0f) {
 		force = sVec3Init(0, 0, 0);
 		compression = m_unk0x228;
@@ -220,11 +220,11 @@ int cLegoWheel::VTable0x20()
 	sMatrix33 m;
 	m.FUN_004a4d30(&q);
 
-	sVec3 rel;
+	Vector rel;
 	FUN_inline_Link()->GetWorldVelocityDiff(&rel);
 	rel *= -1.0f;
 
-	sVec3 spinAxis;
+	Vector spinAxis;
 	spinAxis.FUN_inline_Cross(m_unk0x210, m_unk0x204);
 	spinAxis.FUN_004a4e00(m);
 	float spin = m_unk0x260 * m_unk0x21c;
@@ -238,7 +238,7 @@ int cLegoWheel::VTable0x20()
 	rel.m_z = normalPart * normal->m_z + rel.m_z;
 
 	m_unk0x284 = (float) sqrt(rel.FUN_00431ef0(rel));
-	sVec3& sideForce = v; // the original keeps the side force in v's slot
+	Vector& sideForce = v; // the original keeps the side force in v's slot
 	v.m_x = 0.0f;
 	v.m_y = 0.0f;
 	v.m_z = 0.0f;
@@ -259,7 +259,7 @@ int cLegoWheel::VTable0x20()
 	}
 
 	{
-		sVec3 local = own->m_local;
+		Vector local = own->m_local;
 		local.m_y = local.m_y * m_unk0x234;
 		own->m_local = local;
 	}
@@ -297,7 +297,7 @@ int cLegoWheel::VTable0x20()
 			moving = 1;
 		}
 		if (FUN_inline_At<float>(car, 0x218) != 0.0f
-			&& (float) sqrt(((sVec3*) ((char*) FUN_inline_At<cObject*>(params, 0x1e8) + 0x118))->FUN_inline_LengthSq())
+			&& (float) sqrt(((Vector*) ((char*) FUN_inline_At<cObject*>(params, 0x1e8) + 0x118))->FUN_inline_LengthSq())
 					* g_unk0x531a28
 				> 50.0f) {
 			fast = 1;
@@ -306,7 +306,7 @@ int cLegoWheel::VTable0x20()
 			cObject* driver = FUN_inline_At<cObject*>(params, 0x1e8);
 			sMatrix33 mat;
 			mat.FUN_004a4d30(&driver->m_unk0x48->m_rot);
-			sVec3 dir;
+			Vector dir;
 			dir.FUN_inline_Set(mat.m_m[0][0], mat.m_m[1][0], mat.m_m[2][0]);
 			if (dir.m_y > 0.25f) {
 				((cEffectFlameTrails*) g_unk0x55449c->m_unk0x88)->DropTrail(&groundPoint, &dir, (cUnk0x54*) (cMobileBody*) this, fast);
@@ -344,7 +344,7 @@ void cLegoWheel::StoreSubFrameState(int p_pos, int p_rot)
 		return;
 	}
 
-	sVec3 pos = *(sVec3*) p_pos;
+	Vector pos = *(Vector*) p_pos;
 	sQuat rot = *(sQuat*) p_rot;
 	cRenderObject* model = m_parent->m_unk0x48;
 	cLegoCar* car = (cLegoCar*) FUN_004cca50();
@@ -379,7 +379,7 @@ void cLegoWheel::VTable0x38(int p_contact)
 			}
 		}
 		else {
-			sVec3 up = FUN_inline_At<sVec3>(car->m_unk0x1bc, 0x104);
+			Vector up = FUN_inline_At<Vector>(car->m_unk0x1bc, 0x104);
 			if ((up.m_z * contact->m_unk0x0c.m_z + up.m_y * contact->m_unk0x0c.m_y) + up.m_x * contact->m_unk0x0c.m_x
 				< 0.7f) {
 				return;
@@ -525,7 +525,7 @@ struct sWheelFxColour {
 };
 
 // FUNCTION: LEGORACERS2 0x44c340
-void cLegoTyreMarks::AddSkidding(sVec3* p_pos, sVec3* p_dir, unsigned char* p_colour, float p_speed)
+void cLegoTyreMarks::AddSkidding(Vector* p_pos, Vector* p_dir, unsigned char* p_colour, float p_speed)
 {
 	float fade = FUN_0044c300(p_speed);
 	if (fade <= 0.0f) {
@@ -533,7 +533,7 @@ void cLegoTyreMarks::AddSkidding(sVec3* p_pos, sVec3* p_dir, unsigned char* p_co
 		return;
 	}
 
-	sVec3 pos = *p_pos;
+	Vector pos = *p_pos;
 	sWheelFxColourIn base(p_colour[2], p_colour[1], p_colour[0], p_colour[3]);
 	float scaled = fade * 255.0f;
 	unsigned int alpha = FUN_inline_FloatToInt(scaled);
@@ -578,7 +578,7 @@ void cLegoTyreMarks::StopIceCracks()
 
 // The dust trail: a random flicker of the colour and of the lifetime.
 // FUNCTION: LEGORACERS2 0x44c4f0
-void cLegoTyreMarks::AddIceCracks(sVec3* p_pos, sVec3* p_dir)
+void cLegoTyreMarks::AddIceCracks(Vector* p_pos, Vector* p_dir)
 {
 	unsigned char colour[4] = { 0x14, 0x14, 0x32, 0xff };
 
@@ -609,12 +609,12 @@ void cLegoTyreMarks::AddIceCracks(sVec3* p_pos, sVec3* p_dir)
 // FUNCTION: LEGORACERS2 0x44c630
 void cLegoWheel::VTable0x10(int p_contact_arg)
 {
-	sVec3 vel;
+	Vector vel;
 	if (m_unk0x238 == 0x40 || m_unk0x238 == 0x80) {
 		sWheelContact* contact = (sWheelContact*) p_contact_arg;
 		cMobileBody* a = contact->m_a;
-		sVec3 p = contact->m_pos;
-		sVec3* pos = a->GetPos();
+		Vector p = contact->m_pos;
+		Vector* pos = a->GetPos();
 		p.m_x = p.m_x + pos->m_x;
 		p.m_y = p.m_y + pos->m_y;
 		p.m_z = p.m_z + pos->m_z;
@@ -647,7 +647,7 @@ static inline float FUN_inline_WheelAbs(float p_f)
 }
 
 // A vector built from three floats (file-local inline constructor; 0x44c750's spin axis).
-struct sWheelVec3 : public sVec3 {
+struct sWheelVec3 : public Vector {
 	sWheelVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -707,7 +707,7 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 
 	m_unk0x264 = (p_compression - m_unk0x264) * 0.125f + m_unk0x264;
 	float offset = -(m_unk0x264 - m_unk0x21c);
-	sVec3 v = m_unk0x204;
+	Vector v = m_unk0x204;
 	v *= offset;
 	v += m_unk0x268;
 	m_unk0x7c = v;
@@ -715,7 +715,7 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
 	v.FUN_inline_Set((float) sin(angle * 0.5f), 0.0f, 0.0f);
 	sQuat spinQuat;
-	*(sVec3*) &spinQuat = v;
+	*(Vector*) &spinQuat = v;
 	spinQuat.m_w = (float) cos(angle * 0.5f);
 
 	sQuat q;

@@ -642,53 +642,55 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 			slot -= 2;
 		}
 
-		sCtlPair replacement;
-		replacement.m_kind = kind;
-		replacement.m_value = pressed;
-		sCtlPair old = base[slot];
-		const wchar_t* name = GetUnicodeStringFromMapping(type, &replacement);
-		if (name == 0 || *name == 0) {
-			return 0;
-		}
+		{
+			sCtlPair replacement;
+			replacement.m_kind = kind;
+			replacement.m_value = pressed;
+			sCtlPair old = base[slot];
+			const wchar_t* name = GetUnicodeStringFromMapping(type, &replacement);
+			if (name == 0 || *name == 0) {
+				return 0;
+			}
 
-		for (; row < 0xb; row++) {
-			if (row != m_editing) {
-				sCtlPair* other;
-				int other_slot = row;
-				if (type == 1 && row < 2) {
-					other = m_config.m_pairs0;
-				}
-				else {
-					other_slot = row - 2;
-					if (type == 1) {
-						other = m_config.m_pairs1;
+			for (; row < 0xb; row++) {
+				if (row != m_editing) {
+					sCtlPair* other;
+					int other_slot = row;
+					if (type == 1 && row < 2) {
+						other = m_config.m_pairs0;
 					}
 					else {
-						other = m_config.m_pairs2;
-					}
-				}
-
-				if (other[other_slot].m_value == replacement.m_value && other[other_slot].m_kind == replacement.m_kind) {
-					other[other_slot] = old;
-					const wchar_t* oldName = GetUnicodeStringFromMapping(type, &old);
-					if (oldName != 0) {
-						m_binds[row]->FUN_004b3980(oldName, 0xd, 0);
+						other_slot = row - 2;
+						if (type == 1) {
+							other = m_config.m_pairs1;
+						}
+						else {
+							other = m_config.m_pairs2;
+						}
 					}
 
-					break;
+					if (other[other_slot].m_value == replacement.m_value && other[other_slot].m_kind == replacement.m_kind) {
+						other[other_slot] = old;
+						const wchar_t* oldName = GetUnicodeStringFromMapping(type, &old);
+						if (oldName != 0) {
+							m_binds[row]->FUN_004b3980(oldName, 0xd, 0);
+						}
+
+						break;
+					}
 				}
 			}
-		}
 
-		base[slot] = replacement;
-		const wchar_t* newName = GetUnicodeStringFromMapping(type, &replacement);
-		if (newName != 0) {
-			m_binds[m_editing]->FUN_004b3980(newName, 0xd, 0);
-		}
+			base[slot] = replacement;
+			const wchar_t* newName = GetUnicodeStringFromMapping(type, &replacement);
+			if (newName != 0) {
+				m_binds[m_editing]->FUN_004b3980(newName, 0xd, 0);
+			}
 
-		m_editing = -1;
-		*p_out = 0;
-		return 0;
+			m_editing = -1;
+			*p_out = 0;
+			return 0;
+		}
 	}
 
 	if (m_selected == 0) {

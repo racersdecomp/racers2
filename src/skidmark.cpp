@@ -21,7 +21,7 @@ int sSkidQuad::FUN_00479bc0(sSkidMesh* p_mesh)
 	}
 	vb->VTable0x4c(bytes);
 
-	const sVec3* pos = m_pos;
+	const Vector* pos = m_pos;
 	const sSkidUV* uv = m_uv;
 	const unsigned int* color = m_color;
 	for (int i = 4; i != 0; i--) {
@@ -38,7 +38,7 @@ int sSkidQuad::FUN_00479bc0(sSkidMesh* p_mesh)
 }
 
 // FUNCTION: LEGORACERS2 0x479ca0
-int cWheelTrack::CalculateDirections(const sVec3* p_pos, const sVec3* p_dir, sVec3* p_side, sVec3* p_delta)
+int cWheelTrack::CalculateDirections(const Vector* p_pos, const Vector* p_dir, Vector* p_side, Vector* p_delta)
 {
 	*p_delta = *p_pos;
 	*p_delta -= m_last;
@@ -91,7 +91,7 @@ cWheelTrack::cWheelTrack()
 }
 
 // FUNCTION: LEGORACERS2 0x479f30
-void cWheelTrack::FUN_00479f30(float p_width, const sVec3* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid)
+void cWheelTrack::FUN_00479f30(float p_width, const Vector* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid)
 {
 	m_width = p_width;
 	m_a = *p_pos;
@@ -158,7 +158,7 @@ void cEffectSkidmarks::Reset()
 	if (vb->VTable0x04(0, count, 1, 0) == 1) {
 		vb->VTable0x4c(0);
 		for (int i = count; i > 0; i--) {
-			sVec3 pos;
+			Vector pos;
 			pos.m_x = 0;
 			pos.m_y = 0;
 			pos.m_z = 0;
@@ -328,14 +328,14 @@ int cEffectSkidmarks::FUN_0047a780(int p_a, int p_b, int p_c, int p_d)
 	int i;
 	for (i = 0; i < used; i++) {
 		if (WheelTracks[i].m_active == 0) {
-			WheelTracks[i].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
+			WheelTracks[i].FUN_00479f30(*(float*) &p_a, (const Vector*) p_b, p_c, (const sSkidColor*) p_d, this);
 			return i;
 		}
 	}
 	if (used >= m_capacity) {
 		return -1;
 	}
-	WheelTracks[used].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
+	WheelTracks[used].FUN_00479f30(*(float*) &p_a, (const Vector*) p_b, p_c, (const sSkidColor*) p_d, this);
 	m_used++;
 	return used;
 }
@@ -396,10 +396,10 @@ struct sSkidUVC : public sSkidUV {
 };
 
 // FUNCTION: LEGORACERS2 0x47a000
-int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid)
+int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid)
 {
-	sVec3 delta;
-	sVec3 side;
+	Vector delta;
+	Vector side;
 	p_quad->m_id = m_index;
 	if (!CalculateDirections(p_pos, p_dir, &side, &delta)) {
 		return 0;
@@ -461,7 +461,7 @@ void cEffectSkidmarks::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x47a820
-void cEffectSkidmarks::AddSkidmark(int p_index, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color)
+void cEffectSkidmarks::AddSkidmark(int p_index, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color)
 {
 	sSkidQuad quad;
 	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 5 && p_index >= 0) {

@@ -325,7 +325,7 @@ float cCinematicOperator::FUN_0045cdb0(float p_unused)
 // FUNCTION: LEGORACERS2 0x45cdc0
 int cCinematicOperator::UpdateShotFixedStatic(float p_dt)
 {
-	sVec3 up;
+	Vector up;
 	up.m_x = 0;
 	up.m_y = 1.0f;
 	up.m_z = 0;
@@ -337,9 +337,9 @@ int cCinematicOperator::UpdateShotFixedStatic(float p_dt)
 // FUNCTION: LEGORACERS2 0x45ce20
 int cCinematicOperator::UpdateShotFixedObject(float p_dt)
 {
-	sVec3* camPos = &m_entry.m_unk0x50->m_unk0x58;
+	Vector* camPos = &m_entry.m_unk0x50->m_unk0x58;
 	UpdateCamTargetPosition(p_dt);
-	sVec3 v;
+	Vector v;
 	v.m_x = 0;
 	v.m_y = 1.0f;
 	v.m_z = 0;
@@ -356,11 +356,11 @@ int cCinematicOperator::UpdateShotFixedObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x45ced0
 int cCinematicOperator::UpdateShotFixedPath(float p_dt)
 {
-	sVec3 from = m_entry.m_unk0x50->m_unk0x58;
-	sVec3* p = m_entry.m_unk0x4c->GetPoint(m_unk0x80 * m_unk0x78);
-	sVec3 to;
+	Vector from = m_entry.m_unk0x50->m_unk0x58;
+	Vector* p = m_entry.m_unk0x4c->GetPoint(m_unk0x80 * m_unk0x78);
+	Vector to;
 	to.m_x = p->m_x;
-	sVec3 up;
+	Vector up;
 	up.m_x = 0;
 	to.m_y = p->m_y;
 	to.m_z = p->m_z;
@@ -379,7 +379,7 @@ int cCinematicOperator::UpdateShotObjectStatic(float p_dt)
 	}
 	else {
 		UpdateCamTargetPosition(p_dt);
-		sVec3 pos;
+		Vector pos;
 		GetObjectBoundCameraPosition(&pos, p_dt);
 		if (cCinematicDirector::Instance()->GetViewportState(0) == 1 && FUN_0045da90(&pos)) {
 			m_entry.m_unk0x58 = m_entry.m_unk0x58 + 2.0f;
@@ -388,7 +388,7 @@ int cCinematicOperator::UpdateShotObjectStatic(float p_dt)
 			DoFirstPersonView();
 		}
 		else {
-			sVec3 v;
+			Vector v;
 			v.m_x = 0;
 			v.m_y = 1.0f;
 			v.m_z = 0;
@@ -408,9 +408,9 @@ int cCinematicOperator::UpdateShotObjectStatic(float p_dt)
 int cCinematicOperator::UpdateShotObjectObject(float p_dt)
 {
 	UpdateCamTargetPosition(p_dt);
-	sVec3 pos;
+	Vector pos;
 	GetObjectBoundCameraPosition(&pos, p_dt);
-	sVec3 v;
+	Vector v;
 	v.m_x = 0;
 	v.m_y = 1.0f;
 	v.m_z = 0;
@@ -427,9 +427,9 @@ int cCinematicOperator::UpdateShotObjectObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x45d160
 int cCinematicOperator::UpdateShotObjectPath(float p_dt)
 {
-	sVec3 a = *m_entry.m_unk0x14->VTable0x14();
-	sVec3 b = *m_entry.m_unk0x4c->GetPoint(m_unk0x80 * m_unk0x78);
-	sVec3 d = b;
+	Vector a = *m_entry.m_unk0x14->VTable0x14();
+	Vector b = *m_entry.m_unk0x4c->GetPoint(m_unk0x80 * m_unk0x78);
+	Vector d = b;
 	d -= a;
 	d.FUN_004a4c80();
 	// match-only: f is first referenced after d.m_x, so the x product loads f first and y / z load d first (X16).
@@ -452,7 +452,7 @@ int cCinematicOperator::FUN_0045d270(float p_dt)
 int cCinematicOperator::UpdateShotPathObject(float p_dt)
 {
 	UpdateCamTargetPosition(p_dt);
-	sVec3 pos;
+	Vector pos;
 	if (m_entry.m_unk0x50->VTable0x54() != 0) {
 		m_unk0xf4 = m_entry.m_unk0x50->FUN_0045b660(&m_unk0x94) * m_unk0xfc;
 		float t = (m_unk0xf4 - m_unk0xf8) * p_dt;
@@ -462,11 +462,11 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 		m_entry.m_unk0x48->FUN_0045dc70(&pos, t, &unused);
 	}
 	else {
-		sVec3* p = m_entry.m_unk0x48->GetPoint(m_unk0x80 * m_unk0x78);
+		Vector* p = m_entry.m_unk0x48->GetPoint(m_unk0x80 * m_unk0x78);
 		pos = *p;
 	}
 	m_unk0x04->PointAtThereFromHere(&pos, &m_unk0xac, &sVec3C(0.0f, 1.0f, 0.0f));
-	sVec3 v = m_unk0xac;
+	Vector v = m_unk0xac;
 	v -= pos;
 	float distSq = v.FUN_inline_LengthSqZyx();
 	FUN_0045cb70(sqrt(distSq));
@@ -476,10 +476,10 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x45d3b0
 int cCinematicOperator::UpdateShotPathPath(float p_dt)
 {
-	sVec3* p = m_entry.m_unk0x48->GetPoint(m_unk0x78 * m_unk0x80);
-	sVec3 from = *p;
+	Vector* p = m_entry.m_unk0x48->GetPoint(m_unk0x78 * m_unk0x80);
+	Vector from = *p;
 	p = m_entry.m_unk0x4c->GetPoint(m_unk0x78 * m_unk0x80);
-	sVec3 to = *p;
+	Vector to = *p;
 	m_unk0x04->PointAtThereFromHere(&from, &to, &sVec3C(0.0f, 1.0f, 0.0f));
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 	return TimeCondition(p_dt);
@@ -498,10 +498,10 @@ float cCinematicOperator::FUN_0045d460(cCineTarget* p_target)
 void cCinematicOperator::UpdateCamTargetPosition(float p_dt)
 {
 	cCineTarget* target = m_entry.m_unk0x34;
-	sVec3* p = target->VTable0x14();
+	Vector* p = target->VTable0x14();
 	m_unk0x94 = *p;
-	sVec3* smooth = &m_unk0xa0;
-	sVec3 v = *p;
+	Vector* smooth = &m_unk0xa0;
+	Vector v = *p;
 	v -= *smooth;
 	float rate = m_unk0xb8;
 	v *= rate;
@@ -509,7 +509,7 @@ void cCinematicOperator::UpdateCamTargetPosition(float p_dt)
 	smooth->m_y = v.m_y * p_dt + smooth->m_y;
 	smooth->m_z = v.m_z * p_dt + smooth->m_z;
 	if (m_unk0xbc != 0) {
-		sVec3 offset = m_entry.m_unk0x3c;
+		Vector offset = m_entry.m_unk0x3c;
 		offset.FUN_004a4e00(*target->VTable0x18());
 		m_unk0xac = *smooth;
 		m_unk0xac += offset;
@@ -527,7 +527,7 @@ inline float FUN_inline_CineAbs(float p_x)
 }
 
 // Nonzero when the offset is not (near) zero.
-static inline int FUN_inline_CineMoving(const sVec3& p_v)
+static inline int FUN_inline_CineMoving(const Vector& p_v)
 {
 	if (FUN_inline_CineAbs(-p_v.m_x) <= 0.0001f) {
 		if (FUN_inline_CineAbs(-p_v.m_y) <= 0.0001f) {
@@ -550,7 +550,7 @@ void cCinematicOperator::FUN_0045d5c0()
 }
 
 // out = fwd * z + up * y + side * x, accumulated in that order (the original's x87 grouping).
-static inline void FUN_inline_CineBasis(sVec3& p_out, const sVec3& p_side, const sVec3& p_up, const sVec3& p_fwd, float p_x, float p_y, float p_z)
+static inline void FUN_inline_CineBasis(Vector& p_out, const Vector& p_side, const Vector& p_up, const Vector& p_fwd, float p_x, float p_y, float p_z)
 {
 	p_out.m_x = p_z * p_fwd.m_x;
 	p_out.m_y = p_z * p_fwd.m_y;
@@ -564,7 +564,7 @@ static inline void FUN_inline_CineBasis(sVec3& p_out, const sVec3& p_side, const
 }
 
 // FUNCTION: LEGORACERS2 0x45d690
-void cCinematicOperator::GetObjectBoundCameraPosition(sVec3* p_out, float p_dt)
+void cCinematicOperator::GetObjectBoundCameraPosition(Vector* p_out, float p_dt)
 {
 	*p_out = *m_entry.m_unk0x14->VTable0x14();
 	sMatrix33* m = m_entry.m_unk0x14->VTable0x18();
@@ -576,7 +576,7 @@ void cCinematicOperator::GetObjectBoundCameraPosition(sVec3* p_out, float p_dt)
 		m_unk0xdc = fwd;
 		m_unk0xe8 = fwd;
 	}
-	sVec3* v = &m_unk0xdc;
+	Vector* v = &m_unk0xdc;
 	v->m_x = (m_unk0xe8.m_x - m_unk0xdc.m_x) * c_cineTwo * p_dt + v->m_x;
 	m_unk0xdc.m_y = (m_unk0xe8.m_y - m_unk0xdc.m_y) * c_cineTwo * p_dt + m_unk0xdc.m_y;
 	m_unk0xdc.m_z = (m_unk0xe8.m_z - m_unk0xdc.m_z) * c_cineTwo * p_dt + m_unk0xdc.m_z;
@@ -585,7 +585,7 @@ void cCinematicOperator::GetObjectBoundCameraPosition(sVec3* p_out, float p_dt)
 	m_unk0xc0.m_y = p_dt * ((m_unk0xcc.m_y - m_unk0xc0.m_y) * m_unk0xd8) + m_unk0xc0.m_y;
 	m_unk0xc0.m_z = p_dt * ((m_unk0xcc.m_z - m_unk0xc0.m_z) * m_unk0xd8) + m_unk0xc0.m_z;
 	if (g_unk0x554450 != 6) {
-		sVec3 t;
+		Vector t;
 		sVec3C side(m_unk0xdc.m_z, 0.0f, -v->m_x);
 		t.m_x = m_unk0xc0.m_z * v->m_x;
 		t.m_y = m_unk0xc0.m_y;
@@ -597,7 +597,7 @@ void cCinematicOperator::GetObjectBoundCameraPosition(sVec3* p_out, float p_dt)
 		p_out->m_z = t.m_z + p_out->m_z;
 	}
 	else {
-		sVec3 t;
+		Vector t;
 		sVec3C side(m->m_m[0][0], m->m_m[1][0], m->m_m[2][0]);
 		sVec3C up(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
 		FUN_inline_CineBasis(t, side, up, *v, m_unk0xc0.m_x, m_unk0xc0.m_y, m_unk0xc0.m_z);
@@ -619,7 +619,7 @@ void cCinematicOperator::DoFirstPersonView()
 	else {
 		len = 2.0f;
 	}
-	sVec3 a = *target->VTable0x14();
+	Vector a = *target->VTable0x14();
 	sMatrix33* m = m_entry.m_unk0x14->VTable0x18();
 	sVec3C fwd(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]);
 	sVec3C up(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
@@ -630,7 +630,7 @@ void cCinematicOperator::DoFirstPersonView()
 	a.m_x = fwd.m_x * len + a.m_x;
 	a.m_y = fwd.m_y * len + a.m_y;
 	a.m_z = fwd.m_z * len + a.m_z;
-	sVec3 b = a;
+	Vector b = a;
 	b.m_x = fwd.m_x * 10.0f + b.m_x;
 	b.m_y = fwd.m_y * 10.0f + b.m_y;
 	b.m_z = fwd.m_z * 10.0f + b.m_z;
@@ -647,12 +647,12 @@ struct sCineHit {
 };
 
 // FUNCTION: LEGORACERS2 0x45da90
-int cCinematicOperator::FUN_0045da90(const sVec3* p_pos)
+int cCinematicOperator::FUN_0045da90(const Vector* p_pos)
 {
-	sVec3 end = *m_entry.m_unk0x34->VTable0x14();
+	Vector end = *m_entry.m_unk0x34->VTable0x14();
 	sCineHit hit;
 	ciCollisionSystem* collision = pCollisionSystem;
-	if (collision->VTable0x0c(const_cast<sVec3*>(p_pos), &end, reinterpret_cast<sUnk0x4f53e0*>(&hit)) != 0) {
+	if (collision->VTable0x0c(const_cast<Vector*>(p_pos), &end, reinterpret_cast<sUnk0x4f53e0*>(&hit)) != 0) {
 		return hit.m_unk0x28 != m_entry.m_unk0x34;
 	}
 	return 0;

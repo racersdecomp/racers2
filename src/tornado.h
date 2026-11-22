@@ -53,7 +53,7 @@ struct sTornadoQuad : public sTornadoQuadHead {
 class cTorKart : public cObject {
 public:
 	virtual int VTable0x50();
-	virtual sVec3* VTable0x54();
+	virtual Vector* VTable0x54();
 	virtual sQuat* VTable0x58();
 	virtual void VTable0x5c();
 	virtual void VTable0x60();
@@ -70,7 +70,7 @@ public:
 // g_unk0x55449c->m_unk0x58 (cEffectCarSmoke, smokeparticles.h): spawns a particle.
 class cTorParticles {
 public:
-	void FUN_004706d0(sVec3* p_pos, float p_size, unsigned int p_colour) { ((cEffectCarSmoke*) this)->FUN_004706d0(p_pos, p_size, p_colour); }
+	void FUN_004706d0(Vector* p_pos, float p_size, unsigned int p_colour) { ((cEffectCarSmoke*) this)->FUN_004706d0(p_pos, p_size, p_colour); }
 };
 
 // The tornado weapon, 0x45a8 bytes. State (m_unk0x184, the pickup base's state) 5 = fired; its
@@ -95,7 +95,7 @@ public:
 	void VTable0x60();
 
 	float m_unk0x194;                // 0x194 time in the sub-state
-	sVec3 m_unk0x198;                // 0x198 position
+	Vector m_unk0x198;                // 0x198 position
 	float m_unk0x1a4;                // 0x1a4 size
 	float m_unk0x1a8;                // 0x1a8 growth rate
 	float m_unk0x1ac;                // 0x1ac frame accumulator

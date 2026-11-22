@@ -23,7 +23,7 @@ cUnk0x5370a4* GetPlatformSpecificAccelerator()
 int cPS2PlatformSpecificAccelerator::VTable0x04(cRenderSkin* p_skin)
 {
 	sMatrix33 rots[64];
-	sVec3 trans[64];
+	Vector trans[64];
 	float scale = 0.00390625f;
 	float dummy;
 
@@ -32,12 +32,12 @@ int cPS2PlatformSpecificAccelerator::VTable0x04(cRenderSkin* p_skin)
 	}
 	sMatrix33* rotp = rots;
 	p_skin->m_unk0x14 = 0;
-	sVec3* transp = trans;
+	Vector* transp = trans;
 
 	sSkinBone* bone = p_skin->m_unk0x00->m_bones;
 	int numBones = p_skin->m_unk0x00->m_numBones;
 	sMatrix33* rw = rots;
-	sVec3* tw = trans;
+	Vector* tw = trans;
 	for (int b = numBones; b > 0; b--, bone++, rw++, tw++) {
 		rw->FUN_004a4d30(&bone->m_rot);
 		*tw = bone->m_pos;
@@ -47,7 +47,7 @@ int cPS2PlatformSpecificAccelerator::VTable0x04(cRenderSkin* p_skin)
 	for (int i = p_skin->m_unk0x0c; i > 0; i--, vertex++) {
 		sSkinInfluence* inf = &vertex->m_inf[0];
 		sMatrix33* r = &rots[inf->m_bone];
-		sVec3* t = &trans[inf->m_bone];
+		Vector* t = &trans[inf->m_bone];
 		// skins one vertex: position = sum over its influences of (rot * local + trans) * weight / 256;
 		// a single influence is stored unweighted (original hand-written asm)
 		__asm {

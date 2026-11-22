@@ -49,11 +49,11 @@ struct sShotStateData {
 	int m_unk0x10;   // 0x10
 	void* m_unk0x14; // 0x14 pointer to a position (an object's +0x58)
 	int m_unk0x18;   // 0x18
-	sVec3 m_unk0x1c; // 0x1c
-	sVec3 m_unk0x28; // 0x28
+	Vector m_unk0x1c; // 0x1c
+	Vector m_unk0x28; // 0x28
 	void* m_unk0x34; // 0x34
 	float m_unk0x38; // 0x38
-	sVec3 m_unk0x3c; // 0x3c
+	Vector m_unk0x3c; // 0x3c
 	void* m_unk0x48; // 0x48
 	void* m_unk0x4c; // 0x4c
 	void* m_unk0x50; // 0x50
@@ -85,7 +85,7 @@ struct sShotState : public sShotStateData {
 class cEventObject : public cObject {
 public:
 	virtual int VTable0x50() { return 0; }
-	sVec3 m_pos; // 0x58
+	Vector m_pos; // 0x58
 };
 
 // Body of an object that has a cMobileBody at +0x58.

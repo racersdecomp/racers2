@@ -137,8 +137,8 @@ int cArcticBonusGame::VTable0x7c(float p_time)
 	}
 
 	if (m_unk0x78 != 0) {
-		sVec3 pos = m_unk0x88;
-		const sVec3* target = m_unk0xe0->VTable0x54();
+		Vector pos = m_unk0x88;
+		const Vector* target = m_unk0xe0->VTable0x54();
 
 		pos -= *target;
 		float distSq = pos.FUN_inline_LengthSq();

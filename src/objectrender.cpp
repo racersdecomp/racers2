@@ -32,7 +32,7 @@ public:
 	virtual void VTable0x08() = 0;
 	virtual void VTable0x0c() = 0;
 	virtual void VTable0x10() = 0;
-	virtual sVec3* VTable0x14() = 0; // position
+	virtual Vector* VTable0x14() = 0; // position
 	virtual void VTable0x18() = 0;
 	virtual sQuat* VTable0x1c() = 0; // rotation
 	virtual void VTable0x20() = 0;
@@ -44,7 +44,7 @@ public:
 	virtual void VTable0x38() = 0;
 	virtual void VTable0x3c() = 0;
 	virtual void VTable0x40() = 0;
-	virtual void VTable0x44(sVec3* p_pos, sQuat* p_rot) = 0; // previous position and rotation
+	virtual void VTable0x44(Vector* p_pos, sQuat* p_rot) = 0; // previous position and rotation
 };
 
 // cOcclusionDeterminer, g_unk0x67bafc: camera.h.
@@ -58,7 +58,7 @@ struct sUnk0x1cc {
 // FUNCTION: LEGORACERS2 0x4aa410
 void cObject::CreateRenderObject(char* p_a, float* p_b, float* p_c, int p_d)
 {
-	m_unk0x48 = new cRenderObject(this, *(sFileName*) p_a, *(sVec3*) p_b, *(sQuat*) p_c, p_d);
+	m_unk0x48 = new cRenderObject(this, *(sFileName*) p_a, *(Vector*) p_b, *(sQuat*) p_c, p_d);
 }
 
 // FUNCTION: LEGORACERS2 0x4aa530
@@ -74,7 +74,7 @@ static inline float FUN_inline_Radius(const cObject* p_object)
 	return p_object->m_unk0x50;
 }
 
-static inline int FUN_inline_InFrustum(cCamera* p_camera, const sVec3* p_pos, float p_radius)
+static inline int FUN_inline_InFrustum(cCamera* p_camera, const Vector* p_pos, float p_radius)
 {
 	return p_camera->m_unk0x270[0].IsSphereInside(p_pos, p_radius);
 }
@@ -115,7 +115,7 @@ int cObject::IsVisible()
 
 		if (!bounds->m_unk0x60) {
 			int outside = -1;
-			for (sVec3* corner = bounds->m_corners; corner != (sVec3*) &bounds->m_unk0x60; corner++) {
+			for (Vector* corner = bounds->m_corners; corner != (Vector*) &bounds->m_unk0x60; corner++) {
 				outside &= gpCurrentCamera->m_unk0x270[0].FUN_inline_Outcode(corner);
 			}
 
@@ -136,11 +136,11 @@ int cObject::IsVisible()
 }
 
 // FUNCTION: LEGORACERS2 0x4aa730
-int sCameraFrustum::IsSphereInside(const sVec3* p_pos, float p_radius)
+int sCameraFrustum::IsSphereInside(const Vector* p_pos, float p_radius)
 {
 	p_radius = -p_radius;
-	for (sVec3* normal = m_normals; normal < m_normalsEnd; normal++) {
-		sVec3* point = normal + 6;
+	for (Vector* normal = m_normals; normal < m_normalsEnd; normal++) {
+		Vector* point = normal + 6;
 		float nx = normal->m_x;
 		if ((p_pos->m_z - point->m_z) * normal->m_z +
 				((p_pos->m_y - point->m_y) * normal->m_y + (p_pos->m_x - point->m_x) * nx) <=
@@ -163,8 +163,8 @@ void cObject::Render()
 // FUNCTION: LEGORACERS2 0x4aa7b0
 void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 {
-	sVec3 pos;
-	sVec3 lerpPos;
+	Vector pos;
+	Vector lerpPos;
 	sQuat rot;
 	sQuat lerpRot;
 	int still = 0;

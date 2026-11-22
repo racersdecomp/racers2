@@ -14,7 +14,7 @@ public:
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual sVec3* VTable0x14();              // position
+	virtual Vector* VTable0x14();              // position
 	virtual sMatrix33* VTable0x18();          // orientation
 	virtual sQuat* VTable0x1c();             // rotation
 	virtual void VTable0x20();
@@ -32,20 +32,20 @@ public:
 	char m_unk0x08[0x98];      // 0x08
 	unsigned char m_unk0xa0;   // 0xa0 set to 1 to wake the body?
 	char m_unk0xa1[0x13];      // 0xa1
-	sVec3 m_unk0xb4;           // 0xb4 angular momentum?
-	sVec3 m_unk0xc0;           // 0xc0 linear velocity
-	sVec3 m_unk0xcc;           // 0xcc angular velocity
+	Vector m_unk0xb4;           // 0xb4 angular momentum?
+	Vector m_unk0xc0;           // 0xc0 linear velocity
+	Vector m_unk0xcc;           // 0xcc angular velocity
 	sMatrix33 m_unk0xd8;       // 0xd8 world inverse inertia tensor
-	sVec3 m_unk0xfc;           // 0xfc accumulated force (impulse)
-	sVec3 m_unk0x108;          // 0x108 accumulated torque
+	Vector m_unk0xfc;           // 0xfc accumulated force (impulse)
+	Vector m_unk0x108;          // 0x108 accumulated torque
 	char m_unk0x114[0x10];     // 0x114
 	float m_unk0x124;          // 0x124 inverse mass
 };
 
 // a x b by value
-inline sVec3 FUN_inline_CrossV(const sVec3& p_a, const sVec3& p_b)
+inline Vector FUN_inline_CrossV(const Vector& p_a, const Vector& p_b)
 {
-	sVec3 v;
+	Vector v;
 	v.FUN_inline_Cross(p_a, p_b);
 	return v;
 }
@@ -68,7 +68,7 @@ inline void FUN_inline_SetDiagonal(sMatrix33* p_m, float p_d)
 // A body and a point on it, as passed to cMaterialPoint::FUN_004cdd70.
 struct sUnk0x4cdd70Attach {
 	cUnk0x54RigidView* m_body; // 0x00
-	sVec3 m_point;             // 0x04
+	Vector m_point;             // 0x04
 };
 
 // One end of a two-body constraint, 0x2c bytes (functions 0x4cdd70 - 0x4ce3a0). The name is
@@ -78,27 +78,27 @@ struct cMaterialPoint {
 
 	void FUN_004cdd70(const sUnk0x4cdd70Attach* p_attach, int p_static); // set
 	void Initialise(const sUnk0x4cdd70Attach* p_attach);               // set, world point if static
-	void GetWorldPos(sVec3* p_out);                                     // world position of the point
+	void GetWorldPos(Vector* p_out);                                     // world position of the point
 	void CacheWorldRelPos();                                                 // update m_unk0x1c
-	void GetWorldVel(sVec3* p_out);                                     // velocity of the point
+	void GetWorldVel(Vector* p_out);                                     // velocity of the point
 	void CacheAccelVec();                                                 // update m_unk0x10
-	void GetWorldAcceleration(sVec3* p_out);                                     // acceleration of the point
+	void GetWorldAcceleration(Vector* p_out);                                     // acceleration of the point
 	void GetEffectiveInvMassMatrix(sMatrix33* p_out);                                 // inverse effective mass
 
 	cUnk0x54RigidView* m_body; // 0x00
 	sVec3Init m_local;         // 0x04 point in body space (world space when m_static)
-	sVec3 m_unk0x10;           // 0x10 velocity-dependent acceleration of the point
-	sVec3 m_unk0x1c;           // 0x1c point relative to the body, in world orientation
+	Vector m_unk0x10;           // 0x10 velocity-dependent acceleration of the point
+	Vector m_unk0x1c;           // 0x1c point relative to the body, in world orientation
 	int m_static;              // 0x28 the body does not move
 };
 
 // Description handed to cUnk0x531adc::SetupContactPoints: two points and the bodies they are on.
 struct sUnk0x4cdb00Desc {
-	sVec3 m_point0;                // 0x00
+	Vector m_point0;                // 0x00
 	char m_unk0x0c[0x1c];          // 0x0c
 	cUnk0x54RigidView* m_body[2];  // 0x28
 	char m_unk0x30[0x0c];          // 0x30
-	sVec3 m_point1;                // 0x3c
+	Vector m_point1;                // 0x3c
 };
 
 // A constraint between two bodies (functions 0x4cd7c0 - 0x4cdbff; PS2 cPassiveForceObject), 0x68
@@ -112,8 +112,8 @@ public:
 	virtual ~cUnk0x531adc() {}
 
 	int ForceObjectIsSleeping();                   // both ends fixed or frozen
-	void GetWorldPositionDiff(sVec3* p_out);      // separation of the two points
-	void GetWorldVelocityDiff(sVec3* p_out);      // relative velocity
+	void GetWorldPositionDiff(Vector* p_out);      // separation of the two points
+	void GetWorldVelocityDiff(Vector* p_out);      // relative velocity
 	void ApplyForce(int p_reverse);     // apply m_unk0x5c as an impulse
 	void SetupContactPoints(const sUnk0x4cdb00Desc* p_desc);
 
@@ -131,8 +131,8 @@ class cUnk0x5368e0 : public cUnk0x531adc {
 public:
 	cUnk0x5368e0() : m_unk0xbc(0) {}
 
-	void GetWorldAccelDiff(sVec3* p_out);      // relative acceleration
-	void GetWorldForceToProduceAccelerationInDirection(sVec3* p_out, const sVec3* p_target, const sVec3* p_dir);
+	void GetWorldAccelDiff(Vector* p_out);      // relative acceleration
+	void GetWorldForceToProduceAccelerationInDirection(Vector* p_out, const Vector* p_target, const Vector* p_dir);
 	void CacheMassMatrix(int p_invert);      // build the effective mass matrix
 
 	sMatrix33 m_unk0x68;  // 0x68
