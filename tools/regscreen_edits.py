@@ -357,6 +357,46 @@ class Fn:
                 out.append(Edit('name', '%s%s x%d (%s) as %s' % (flag, txt[:50], len(occ), what, ty), reps))
         return out
 
+    def k_name1(self):
+        """ONE occurrence of an expression gets a name, declared immediately before the statement that uses it
+        (definition-to-use distance 0). Same node filter and legality screen as `name`."""
+        S, t = self.S, self.t
+        out, seen = [], set()
+        for root, _st in self.ctx.all_exprs():
+            for n, par in root.walk():
+                if n.kind not in ('member', 'cast', 'bin'):
+                    continue
+                if par is None:
+                    continue                                # the whole expression of a statement
+                if par.kind == 'call' and par.kids and par.kids[0] is n:
+                    continue
+                if par.kind == 'member' and par.kids and par.kids[0] is not n:
+                    continue
+                if par.kind == 'bin' and par.op in S.ASSIGN_OPS and par.kids and par.kids[0] is n:
+                    continue                                # the target of an assignment
+                if S.has_side_effects(t, n) or (n.lo, n.hi) in seen:
+                    continue
+                if self.is_write(n.hi - 1) or (n.lo > 0 and t[n.lo - 1].text == '&'):
+                    continue
+                ty = self.type_of(n)
+                if not ty:
+                    continue
+                sb = self.stmt_in_block(n.lo)
+                if sb is None:
+                    continue
+                at = sb[0]
+                if at.kind in ('case', 'default', 'label'):
+                    continue
+                seen.add((n.lo, n.hi))
+                flag = 'U ' if self.unsafe(n, at.lo, n.hi) or self.in_loop_after(at.lo, [n.lo]) else ''
+                if flag and not self.allow_unsafe:
+                    continue
+                nm = self.fresh()
+                decl = self.T(ty + ' ' + nm + ' =') + self.copy(n.lo, n.hi) + self.T(';')
+                out.append(Edit('name1', '%s%s as %s' % (flag, self.txt(n.lo, n.hi)[:60], ty),
+                                [(at.lo, at.lo, decl), (n.lo, n.hi, self.T(nm))]))
+        return out
+
     # ---------------------------------------------------------------- dist
     def k_dist(self):
         t = self.t
