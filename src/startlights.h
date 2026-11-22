@@ -74,7 +74,7 @@ public:
 
 	void SetupLights();         // not virtual: place the six lights around the car
 
-	sUnk0x67a318Node* m_nodes[6]; // 0x04
+	cParticle* m_nodes[6]; // 0x04
 	int m_count;                  // 0x1c
 	int m_unk0x20;                // 0x20
 	int m_flag;                   // 0x24

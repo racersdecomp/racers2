@@ -63,7 +63,7 @@ void FUN_0047e3b0()
 }
 
 // Sets the two floats at 0x38 of a pool node through one pointer.
-inline void FUN_inline_FlashNodeSize(sUnk0x67a318Node* p_node, float p_w, float p_h)
+inline void FUN_inline_FlashNodeSize(cParticle* p_node, float p_w, float p_h)
 {
 	p_node->m_unk0x38 = p_w;
 	p_node->m_unk0x3c = p_h;

@@ -88,7 +88,7 @@ int cExplosionFireball::VTable0x04()
 {
 	sFxTex tex;
 	tex.m_tex = 0;
-	sUnk0x67a318Node* node = m_node;
+	cParticle* node = m_node;
 	if (node == 0) {
 		return 0;
 	}
@@ -173,7 +173,7 @@ void cExplosionFireball::Initiate(sVec3* p_pos, float p_speed, int p_frames, int
 // FUNCTION: LEGORACERS2 0x471450
 void cExplosionHotFragments::VTable0x00()
 {
-	sUnk0x67a318Node** node = m_nodes;
+	cParticle** node = m_nodes;
 	for (int i = 0; i < m_count; i++, node++) {
 		*node = 0;
 	}
@@ -184,7 +184,7 @@ void cExplosionHotFragments::VTable0x00()
 // FUNCTION: LEGORACERS2 0x471480
 void cExplosionHotFragments::VTable0x14()
 {
-	sUnk0x67a318Node** node = m_nodes;
+	cParticle** node = m_nodes;
 	for (int i = 0; i < m_count; i++, node++) {
 		g_unk0x67a318.FreeParticle(*node);
 		*node = 0;
@@ -207,7 +207,7 @@ int cExplosionHotFragments::VTable0x04()
 {
 	m_time = m_time + 1.0f;
 	if (m_time >= m_duration) {
-		sUnk0x67a318Node** freeNode = m_nodes;
+		cParticle** freeNode = m_nodes;
 		for (int j = 0; j < m_count; j++, freeNode++) {
 			g_unk0x67a318.FreeParticle(*freeNode);
 			*freeNode = 0;
@@ -217,7 +217,7 @@ int cExplosionHotFragments::VTable0x04()
 		return 0;
 	}
 
-	sUnk0x67a318Node** p = m_nodes;
+	cParticle** p = m_nodes;
 	for (int i = 0; i < m_count; i++, p++) {
 		(*p)->m_unk0x10 += (*p)->m_unk0x00;
 		(*p)->m_unk0x00 *= 0.99f;
@@ -240,7 +240,7 @@ void cExplosionHotFragments::VTable0x08()
 	if (m_count > 0) {
 		const sVec3& pos = m_pos;
 		sVec3 delta = pos;
-		sUnk0x67a318Node* node = m_nodes[0];
+		cParticle* node = m_nodes[0];
 		delta -= node->m_unk0x10;
 		float size = __max(node->m_unk0x38, node->m_unk0x3c);
 		float radius = -(FUN_inline_FxLen3(delta.m_x, delta.m_z, delta.m_y) + size);
@@ -317,7 +317,7 @@ void cExplosionHotFragments::VTable0x0c(int p_a)
 	}
 
 	((cRenderer*) gpRenderer)->VTable0x124(5);
-	sUnk0x67a318Node** node = m_nodes;
+	cParticle** node = m_nodes;
 	float sb = (*node)->m_unk0x38;
 	float sc = (*node)->m_unk0x34;
 	((cRenderer*) gpRenderer)->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, sb, sc);
@@ -657,7 +657,7 @@ int cExplosionSmokingDebris::VTable0x04()
 	float age = m_unk0x1c0 + 1.0f;
 	m_unk0x1c0 = age;
 	if (age >= m_unk0x1c4) {
-		sUnk0x67a318Node** freeNode = m_nodes;
+		cParticle** freeNode = m_nodes;
 		for (int k = 110; k != 0; k--, freeNode++) {
 			if (*freeNode != 0) {
 				g_unk0x67a318.FreeParticle(*freeNode);
@@ -674,9 +674,9 @@ int cExplosionSmokingDebris::VTable0x04()
 		*(float*) &m_host->m_unk0x184 = (age - fadeStart) * 0.016666668f;
 	}
 
-	sUnk0x67a318Node** np = m_nodes;
+	cParticle** np = m_nodes;
 	for (int n = 110; n != 0; n--, np++) {
-		sUnk0x67a318Node* node = *np;
+		cParticle* node = *np;
 		if (node != 0) {
 			node->m_unk0x4c++;
 			if (node->m_unk0x4c >= 0x1e) {
@@ -731,10 +731,10 @@ void cExplosionSmokingDebris::VTable0x0c(int p_a)
 {
 	((cRenderer*) gpRenderer)->VTable0x124(5);
 	int i = 0;
-	sUnk0x67a318Node** node = m_nodes;
+	cParticle** node = m_nodes;
 	while (i < 110) {
 		if (*node != 0) {
-			sUnk0x67a318Node* first = *node;
+			cParticle* first = *node;
 			float b = first->m_unk0x38;
 			float c = first->m_unk0x34;
 			((cRenderer*) gpRenderer)->VTable0x144(m_unk0x1e4, first->m_unk0x48, b, c);
@@ -894,7 +894,7 @@ void cExplosionSmokingDebris::Initiate(sVec3* p_pos, cModel* p_model, float p_b,
 }
 
 // FUNCTION: LEGORACERS2 0x472900
-sUnk0x67a318Node* cExplosionSmokingDebris::GetNewParticle()
+cParticle* cExplosionSmokingDebris::GetNewParticle()
 {
 	int i;
 	for (i = 0; i < 110; i++) {
@@ -907,7 +907,7 @@ sUnk0x67a318Node* cExplosionSmokingDebris::GetNewParticle()
 		return 0;
 	}
 
-	sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
+	cParticle* node = g_unk0x67a318.GetParticle();
 	if (node == 0) {
 		return 0;
 	}
@@ -944,7 +944,7 @@ sUnk0x67a318Node* cExplosionSmokingDebris::GetNewParticle()
 }
 
 // FUNCTION: LEGORACERS2 0x472b70
-void cExplosionSmokingDebris::SetupParticleTexture(sUnk0x67a318Node* p_node)
+void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 {
 	sFxTex tex;
 	if (m_unk0x1dc != 0) {

@@ -110,9 +110,9 @@ public:
 	sWaterFallDesc m_desc;                // 0x058
 	cObject* m_target;                    // 0x0d4 object found by m_desc.m_source
 	cObject* m_target2;                   // 0x0d8 object found by m_desc.m_second
-	sUnk0x67a318Node* m_spray[0x20];      // 0x0dc
-	sUnk0x67a318Node* m_drops[0x20];      // 0x15c
-	sUnk0x67a318Node* m_splash[0x40];     // 0x1dc
+	cParticle* m_spray[0x20];      // 0x0dc
+	cParticle* m_drops[0x20];      // 0x15c
+	cParticle* m_splash[0x40];     // 0x1dc
 	sWaterFallPoint m_points[16];         // 0x2dc
 	int m_numPoints;                      // 0x49c
 	int m_texDrop;                        // 0x4a0 water droplet texture
@@ -174,7 +174,7 @@ public:
 	void UpdatePosAndOri();
 
 	sSteamPointDesc m_desc;               // 0x058
-	sUnk0x67a318Node** m_particles;       // 0x0f8
+	cParticle** m_particles;       // 0x0f8
 	int m_numParticles;                   // 0x0fc
 	int m_texture;                        // 0x100
 	sColorBGRA m_color;                   // 0x104

@@ -83,7 +83,7 @@ public:
 	float m_spawnInterval;       // 0x110 20.0f
 	int m_head;                  // 0x114 next slot of m_nodes
 	int m_count;                 // 0x118 0x55
-	sUnk0x67a318Node** m_nodes;  // 0x11c
+	cParticle** m_nodes;  // 0x11c
 	int m_texture;               // 0x120 "snowflake2.tga"
 	int m_counter;               // 0x124 updates since the last re-normalisation of m_rot
 };

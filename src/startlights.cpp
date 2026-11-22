@@ -178,7 +178,7 @@ void cStartLights::Render()
 // FUNCTION: LEGORACERS2 0x40f010
 void cStartLights::RenderDirectly(int p_unused)
 {
-	sUnk0x67a318Node** p = m_nodes;
+	cParticle** p = m_nodes;
 
 	if (*p) {
 		((cRenderer*) gpRenderer)->VTable0x124(5);
@@ -199,7 +199,7 @@ void cStartLights::RenderDirectly(int p_unused)
 // FUNCTION: LEGORACERS2 0x40f0a0
 void cStartLights::Shutdown()
 {
-	sUnk0x67a318Node** p = m_nodes;
+	cParticle** p = m_nodes;
 
 	for (int i = 0; i < m_count; i++, p++) {
 		g_unk0x67a318.FreeParticle(*p);
@@ -215,7 +215,7 @@ struct sSlColor {
 };
 
 // Both sizes of a light node (one node pointer for the two stores).
-static inline void FUN_inline_SlSize(sUnk0x67a318Node* p_node, float p_size)
+static inline void FUN_inline_SlSize(cParticle* p_node, float p_size)
 {
 	p_node->m_unk0x38 = p_size;
 	p_node->m_unk0x3c = p_size;

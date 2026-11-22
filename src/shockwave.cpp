@@ -640,7 +640,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x48b0c0
-void sUnk0x67a318Node::FUN_0048b0c0(sColorBGRA p_color)
+void cParticle::FUN_0048b0c0(sColorBGRA p_color)
 {
 	m_unk0x1c = *(unsigned int*) &p_color;
 }

@@ -45,7 +45,7 @@ cGeyserObject::cGeyserObject() : m_ParticleLife(4.0f)
 void cGeyserObject::Initialise()
 {
 	int tex;
-	sUnk0x67a318Node** part = pParticles;
+	cParticle** part = pParticles;
 
 	m_strength = 0.0f;
 	m_ramp = 0.0f;
@@ -90,7 +90,7 @@ void cGeyserObject::VTable0x10()
 // FUNCTION: LEGORACERS2 0x477830
 int cGeyserObject::VTable0x04()
 {
-	sUnk0x67a318Node** part = pParticles;
+	cParticle** part = pParticles;
 	float gust = GetRandomWrapper()->FUN_inline_Scaled(0.3f) + 0.7f;
 	int rnd = GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f;
 	sVec3 up;
@@ -248,7 +248,7 @@ void cGeyserObject::GetParticles(const sVec3* p_pos, sGeyserColor p_color, float
 		if (node == 0) {
 			Fatal("Not enough Particals to generate the Geyser effect\r\n");
 		}
-		pParticles[i] = (sUnk0x67a318Node*) node;
+		pParticles[i] = (cParticle*) node;
 		node->m_age = 0.0f;
 		node->m_life = 0.0f;
 		node->m_sideX = 0.0f;
@@ -280,7 +280,7 @@ void cGeyserObject::VTable0x0c(int p_a)
 	if (pParticles[0] != 0) {
 		FUN_inline_EffectView()->VTable0x124(5);
 		for (int i = 0; i < 0x80; i++) {
-			sUnk0x67a318Node* node = pParticles[i];
+			cParticle* node = pParticles[i];
 			if (node != 0 && ((sGeyserParticle*) node)->m_life > 0.0f) {
 				if (!first) {
 					FUN_inline_EffectView()->VTable0x14c(node);

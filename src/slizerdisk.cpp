@@ -447,10 +447,10 @@ int cWeaponSlizer::VTable0x18(float p_time)
 void cWeaponSlizer::Render()
 {
 	cObject::Render();
-	sUnk0x67a318Node** slot = m_unk0x1e0;
+	cParticle** slot = m_unk0x1e0;
 	int i;
 	for (i = 0x30; i != 0; i--, slot++) {
-		sUnk0x67a318Node* node = *slot;
+		cParticle* node = *slot;
 		if (node && *(int*) ((char*) node + 0x58)) {
 			int key = g_renderer->FUN_004bdf00(&node->m_unk0x10);
 			g_renderer->m_unk0x7c->VTable0x00(2, 0, (cRenderGroup*) node, key);
@@ -604,7 +604,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 	m_unk0x2ca4 = (m_unk0x2ca4 + 1) % 0x40;
 	sSlizerTrail* trail = &m_unk0x2a4[m_unk0x2ca4];
 	m_unk0x2a0++;
-	sUnk0x67a318Node* node = m_unk0x1e0[m_unk0x2a0 % 0x30];
+	cParticle* node = m_unk0x1e0[m_unk0x2a0 % 0x30];
 	sMatrix33 mat;
 	mat.FUN_004a4d30(&m_rot);
 	sVec3 up;
@@ -744,9 +744,9 @@ struct sSlizerTex {
 void cWeaponSlizer::InitTrailParticles()
 {
 	sSlizerTex tex(g_unk0x548c80, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-	sUnk0x67a318Node** slot = m_unk0x1e0;
+	cParticle** slot = m_unk0x1e0;
 	for (int i = 0x30; i != 0; i--) {
-		sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
+		cParticle* node = g_unk0x67a318.GetParticle();
 		if (node) {
 			node->m_unk0x0c = g_unk0x576220;
 			node->m_unk0x48 = 2;

@@ -473,10 +473,10 @@ int cLightning::VTable0x18(float p_time)
 		} while (i < m_desc.m_numBolts);
 	}
 
-	sUnk0x67a318Node** node = m_unk0x20b8;
+	cParticle** node = m_unk0x20b8;
 	int n = 2;
 	do {
-		sUnk0x67a318Node* nd = *node;
+		cParticle* nd = *node;
 		if (nd) {
 			nd->FUN_inline_SetSize(scale, scale);
 		}

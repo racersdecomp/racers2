@@ -229,7 +229,7 @@ public:
 	int m_unk0x20ac;                // 0x20ac bolt texture
 	int m_unk0x20b0;                // 0x20b0 flare texture
 	int m_unk0x20b4;                // 0x20b4 visible this frame
-	sUnk0x67a318Node* m_unk0x20b8[2]; // 0x20b8 flares at the two ends
+	cParticle* m_unk0x20b8[2]; // 0x20b8 flares at the two ends
 };
 
 // VTABLE: LEGORACERS2 0x537294

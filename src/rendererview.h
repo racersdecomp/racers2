@@ -103,7 +103,7 @@ public:
 	virtual void VTable0x13c();
 	virtual void VTable0x140();
 	virtual void VTable0x144(int p_a, int p_b, float p_c, float p_d); // 0x144
-	virtual void VTable0x148(sUnk0x67a318Node* p_a); // 0x148
+	virtual void VTable0x148(cParticle* p_a); // 0x148
 
 	// Non-virtual renderer methods (declared on model.h's cRenderer).
 	int FUN_004bdf00(void* p_vert) { return ((cRenderer*) this)->FUN_004bdf00((sVec3*) p_vert); }

@@ -13,7 +13,7 @@ static const float c_smokePi = 3.1415927f;
 // Static initialisers: 0x4700f0/0x470100 (2 pi, from maths.h).
 
 
-// State of a particle, overlaying sUnk0x67a318Node::m_unk0x4c.
+// State of a particle, overlaying cParticle::m_unk0x4c.
 struct sSmokeNodeState {
 	float m_time;     // 0x4c time left in the current phase
 	float m_duration; // 0x50
@@ -55,7 +55,7 @@ void cEffectCarSmoke::Initialise()
 // FUNCTION: LEGORACERS2 0x470140
 void cEffectCarSmoke::VTable0x10()
 {
-	sUnk0x67a318Node** slot = m_particles;
+	cParticle** slot = m_particles;
 	for (int i = m_count; i > 0; i--) {
 		g_unk0x67a318.FreeParticle(*slot);
 		*slot = 0;
@@ -73,9 +73,9 @@ int cEffectCarSmoke::VTable0x04()
 	sVec3 oldPos = camera->m_OldWindVel;
 	sVec3 newPos = camera->m_pos;
 
-	sUnk0x67a318Node** slot = m_particles;
+	cParticle** slot = m_particles;
 	for (int i = 0; i < m_count; i++) {
-		sUnk0x67a318Node* node = *slot;
+		cParticle* node = *slot;
 		sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;
 
 		sVec3 d = node->m_unk0x00;
@@ -143,10 +143,10 @@ void cEffectCarSmoke::VTable0x08()
 // FUNCTION: LEGORACERS2 0x4703b0
 void cEffectCarSmoke::VTable0x0c(int p_a)
 {
-	sUnk0x67a318Node** slot = m_particles;
+	cParticle** slot = m_particles;
 
 	((cUnk0x549dfcEffectView*) gpRenderer)->VTable0x124(5);
-	sUnk0x67a318Node* first = *slot;
+	cParticle* first = *slot;
 	FUN_inline_SetTexture(first->m_unk0x20.m_unk0x00, first->m_unk0x48, first->m_unk0x38, first->m_unk0x34);
 
 	for (int i = 0; i < m_count; i++, slot++) {
@@ -163,7 +163,7 @@ int cEffectCarSmoke::StartSmokeParticle(sVec3* p_pos, float p_life, unsigned int
 		return 0;
 	}
 
-	sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
+	cParticle* node = g_unk0x67a318.GetParticle();
 	if (node == 0) {
 		return 0;
 	}

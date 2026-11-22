@@ -72,7 +72,7 @@ public:
 
 	void StartSparkle(const sVec3* p_pos); // spawn a star
 
-	sUnk0x67a318Node* m_nodes[500]; // 0x04
+	cParticle* m_nodes[500]; // 0x04
 	int m_count;                    // 0x7d4
 	int m_tex;                      // 0x7d8
 };

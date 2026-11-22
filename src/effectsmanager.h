@@ -105,8 +105,8 @@ public:
 	virtual void VTable0x13c() = 0;
 	virtual void VTable0x140() = 0;
 	virtual void VTable0x144(int p_tex, int p_a, float p_b, float p_c) = 0;
-	virtual void VTable0x148(sUnk0x67a318Node* p_node) = 0;
-	virtual void VTable0x14c(sUnk0x67a318Node* p_node) = 0; // first particle of a batch
+	virtual void VTable0x148(cParticle* p_node) = 0;
+	virtual void VTable0x14c(cParticle* p_node) = 0; // first particle of a batch
 
 	// The original pushes the floats through stack slots, as for a float parameter of an inline.
 	void FUN_inline_SetSprite(int p_tex, int p_a, float p_b, float p_c) { VTable0x144(p_tex, p_a, p_b, p_c); }

@@ -44,8 +44,8 @@ struct sGeyserParticle {
 	float m_sideX;            // 0x54 sideways speed of this particle
 	float m_sideZ;            // 0x58
 	float m_ramp;              // 0x5c the geyser's ramp when the particle spawned
-	sUnk0x67a318Node* m_prev;  // 0x60
-	sUnk0x67a318Node* m_next;  // 0x64
+	cParticle* m_prev;  // 0x60
+	cParticle* m_next;  // 0x64
 };
 
 // SIZE 0x298
@@ -71,7 +71,7 @@ public:
 	float m_ramp;                   // 0x02c 0 - 1
 	float m_timer;                  // 0x030 time in the full state
 	float WaitingTime;                 // 0x034 time in the idle state
-	sUnk0x67a318Node* pParticles[0x80]; // 0x038
+	cParticle* pParticles[0x80]; // 0x038
 	sUnk0x67a318Tex m_tex[4];       // 0x238
 	int m_texture[4];               // 0x288
 };

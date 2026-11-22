@@ -66,7 +66,7 @@ int cEffectDustPuffs::VTable0x04()
 {
 	unsigned int end = FUN_inline_End();
 	for (unsigned int i = m_head; i < end; i++) {
-		sUnk0x67a318Node* node = m_nodes[i & 0x1ff];
+		cParticle* node = m_nodes[i & 0x1ff];
 		if (!UpdateParticle(node)) {
 			FreeParticle(i & 0x1ff);
 		}
@@ -83,7 +83,7 @@ inline float FUN_inline_Recip(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x4708c0
-int cEffectDustPuffs::UpdateParticle(sUnk0x67a318Node* p_node)
+int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 {
 	if (!ParticleIsValid(p_node)) {
 		return 0;
@@ -136,7 +136,7 @@ void cEffectDustPuffs::VTable0x0c(int p_a)
 	unsigned int i = m_head;
 
 	for (; i < end; i++) {
-		sUnk0x67a318Node* node = m_nodes[i & 0x1ff];
+		cParticle* node = m_nodes[i & 0x1ff];
 		if (ParticleIsValid(node)) {
 			FUN_inline_EffectView()->FUN_inline_SetSprite(node->m_unk0x20.m_unk0x00, node->m_unk0x48, node->m_unk0x38, node->m_unk0x34);
 			break;
@@ -144,7 +144,7 @@ void cEffectDustPuffs::VTable0x0c(int p_a)
 	}
 
 	for (i = m_head; i < end; i++) {
-		sUnk0x67a318Node* node = m_nodes[i & 0x1ff];
+		cParticle* node = m_nodes[i & 0x1ff];
 		if (ParticleIsValid(node)) {
 			FUN_inline_EffectView()->VTable0x148(node);
 		}
@@ -157,7 +157,7 @@ void cEffectDustPuffs::VTable0x0c(int p_a)
 void cEffectDustPuffs::MakeDustParticle(const sVec3* p_pos, const unsigned int* p_color, float p_size, float p_unused)
 {
 	if (FUN_inline_EffectView()->m_unk0x4d0 > 3) {
-		sUnk0x67a318Node* node = GetFreeParticle();
+		cParticle* node = GetFreeParticle();
 		if (node) {
 			node->m_unk0x1c = *p_color;
 			node->m_unk0x0c = *p_color;
@@ -173,7 +173,7 @@ void cEffectDustPuffs::MakeDustParticle(const sVec3* p_pos, const unsigned int* 
 }
 
 // FUNCTION: LEGORACERS2 0x470ba0
-int cEffectDustPuffs::ParticleIsValid(sUnk0x67a318Node* p_node)
+int cEffectDustPuffs::ParticleIsValid(cParticle* p_node)
 {
 	return p_node != 0;
 }
@@ -192,9 +192,9 @@ int cEffectDustPuffs::FreeParticle(unsigned int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x470c00
-sUnk0x67a318Node* cEffectDustPuffs::GetFreeParticle()
+cParticle* cEffectDustPuffs::GetFreeParticle()
 {
-	sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
+	cParticle* node = g_unk0x67a318.GetParticle();
 	if (!node) {
 		return 0;
 	}

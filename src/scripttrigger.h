@@ -49,7 +49,7 @@ typedef cUnk0x554470 sUnk0x554470;
 // The renderer object at gpRenderer + 0x80; slot 0 draws a light.
 class cLightRenderer {
 public:
-	virtual void VTable0x00(int p_a, int p_b, sUnk0x67a318Node* p_node, int p_c);
+	virtual void VTable0x00(int p_a, int p_b, cParticle* p_node, int p_c);
 };
 
 // gpRenderer seen as the class that owns the light renderer.

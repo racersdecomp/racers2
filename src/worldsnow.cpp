@@ -219,12 +219,12 @@ void cWorldSnow::Initialise()
 	m_tex2 = FUN_inline_EffectView()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_flakes = (sUnk0x67a318Node**) mm->GetMemory(m_numFlakes * 4, "Snow particles");
+	m_flakes = (cParticle**) mm->GetMemory(m_numFlakes * 4, "Snow particles");
 
 	// Take the flakes from the pool; an odd number is trimmed so that both halves are equal.
 	int got;
 	for (got = 0; got < m_numFlakes; got++) {
-		sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
+		cParticle* node = g_unk0x67a318.GetParticle();
 		if (node == 0) {
 			break;
 		}
@@ -329,9 +329,9 @@ int cWorldSnow::VTable0x04()
 
 	// Keep the flakes in the box around the camera and move them.
 	if (m_intensity > 0.0f) {
-		sUnk0x67a318Node** flake = m_flakes;
+		cParticle** flake = m_flakes;
 		for (i = 0; i < m_numFlakes; i++, flake++) {
-			sUnk0x67a318Node* node = *flake;
+			cParticle* node = *flake;
 			if (node->m_unk0x10.m_x > hi.m_x) {
 				node->m_unk0x10.m_x = node->m_unk0x10.m_x - 50.0f;
 			}
@@ -468,7 +468,7 @@ void cWorldSnow::VTable0x0c(int p_a)
 			identity.m_w = 1.0f;
 			g_renderer->VTable0x2c(&identity, &sSnowVec3C(0.0f, 0.0f, 0.0f));
 
-			sUnk0x67a318Node** flake = m_flakes;
+			cParticle** flake = m_flakes;
 			FUN_inline_EffectView()->VTable0x124(5);
 			for (i = 0; i < 2; i++) {
 				int tex;
@@ -478,8 +478,8 @@ void cWorldSnow::VTable0x0c(int p_a)
 				else {
 					tex = m_tex2;
 				}
-				sUnk0x67a318Node** end = flake + (m_numFlakes >> 1);
-				sUnk0x67a318Node* first = *m_flakes;
+				cParticle** end = flake + (m_numFlakes >> 1);
+				cParticle* first = *m_flakes;
 				FUN_inline_EffectView()->FUN_inline_SetSprite(tex, first->m_unk0x48, first->m_unk0x38, first->m_unk0x34);
 				for (; flake < end; flake++) {
 					FUN_inline_EffectView()->VTable0x148(*flake);
@@ -498,7 +498,7 @@ void cWorldSnow::VTable0x10()
 		m_slots[i].m_sprite->Free();
 	}
 
-	sUnk0x67a318Node** flake = m_flakes;
+	cParticle** flake = m_flakes;
 	for (i = 0; i < m_numFlakes; i++, flake++) {
 		g_unk0x67a318.FreeParticle(*flake);
 	}
@@ -541,7 +541,7 @@ void cWorldSnow::SetupParticles()
 	}
 	m_intensity = m_outside == 0 ? 0.0f : 1.0f;
 
-	sUnk0x67a318Node** flake = m_flakes;
+	cParticle** flake = m_flakes;
 	for (pass = 0; pass < 2; pass++) {
 		int tex;
 		if (pass == 0) {
@@ -553,7 +553,7 @@ void cWorldSnow::SetupParticles()
 		int i = 0;
 		if ((m_numFlakes & ~1) > 0) {
 			do {
-				sUnk0x67a318Node* node = *flake;
+				cParticle* node = *flake;
 				FUN_0046e650(&node->m_unk0x00);
 				(*flake)->m_unk0x1c = color;
 				(*flake)->m_unk0x48 = 2;
