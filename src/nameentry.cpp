@@ -139,8 +139,8 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 				count = perRow;
 				acc += remainder;
 				if (acc >= m_rows) {
-					acc -= m_rows;
 					count = perRow + 1;
+					acc -= m_rows;
 					pos.m_x = pos.m_x - g_unk0x5619e8.m_x * 0.5f;
 				}
 			}
