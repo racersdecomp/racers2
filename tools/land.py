@@ -1,7 +1,10 @@
 #!/usr/bin/env python
 """Integrator helper: land a worker branch on `integration` when it merges cleanly and does not regress.
 
-  tools/land.sh <branch|commit> [--wt DIR] [--no-build] [--name LABEL]
+  tools/land.sh <branch|commit> [--wt DIR] [--no-build] [--name LABEL] [--expect-drops FILE]
+
+--expect-drops FILE (hdr1): FILE is committed on the branch (tools/expected_drops.py has the format); check e drops of the
+listed addresses become INFO, unlisted drops still fail; accepted drops go to tools/repair_ledger.tsv in the land commit.
 
 Works in the integrator worktree (default ../lr2-wt/integrator, branch integration; --wt or LR2_INTEGRATOR
 selects another worktree, e.g. a scratch worktree for testing). Steps:
@@ -312,7 +315,9 @@ def main():
     if '--wt' in a:
         wt = a[a.index('--wt') + 1]
     name = a[a.index('--name') + 1] if '--name' in a else None
-    args = [x for i, x in enumerate(a) if not x.startswith('--') and (i == 0 or a[i - 1] not in ('--wt', '--name'))]
+    if '--expect-drops' in a:
+        EXPECT['path'] = a[a.index('--expect-drops') + 1]
+    args = [x for i, x in enumerate(a) if not x.startswith('--') and (i == 0 or a[i - 1] not in ('--wt', '--name', '--expect-drops'))]
     if not os.environ.get('LR2_LAND_LOCKED'):
         # one land per integrator worktree at a time (queue runner, hand-run land.sh, ...): slot pool land-<dir>
         pool = 'land-' + re.sub(r'\W', '_', os.path.basename(os.path.abspath(wt)))
@@ -375,6 +380,54 @@ def detail(**kw):
     print('LAND-DETAIL: ' + json.dumps(kw))
 
 
+# hdr1 (2026-11-22): correct-over-percent lands. `--expect-drops FILE` (path inside the branch, read from the branch's
+# commit, see tools/expected_drops.py) turns the listed check-e drops into INFO; unlisted drops still fail the land.
+# A queue runner started before mergequeue.py knew the flag does not pass it: then the RUNNING queue entry of this
+# commit is asked for its `expect_drops`.
+EXPECT = {'path': None}
+
+
+def expect_path(commit):
+    if EXPECT['path']:
+        return EXPECT['path']
+    d = os.path.join(landq_dir(), 'e')
+    try:
+        for n in os.listdir(d):
+            if n.endswith('.json'):
+                try:
+                    e = json.load(open(os.path.join(d, n)))
+                except Exception:
+                    continue
+                if e.get('status') == 'RUNNING' and e.get('commit') == commit and e.get('expect_drops'):
+                    return e['expect_drops']
+    except OSError:
+        pass
+    return None
+
+
+def load_expected(wt, branch):
+    """-> (path or None, rows {addr: row}, error or None); rows come from the branch's own committed file"""
+    sys.path.insert(0, os.path.join(ROOT, 'tools'))
+    import expected_drops
+    sha = git(wt, 'rev-parse', branch + '^{commit}')
+    path = expect_path(sha)
+    if not path:
+        return None, {}, None
+    if os.path.isabs(path):
+        # an absolute path in the submitter's worktree: keep the part below the worktree root (tools/...)
+        path = path.replace(chr(92), '/')
+        i = path.find('/tools/')
+        path = path[i + 1:] if i >= 0 else os.path.basename(path)
+    path = re.sub(r'^(\./)+', '', path.replace(chr(92), '/'))
+    p = sh(['git', 'show', '%s:%s' % (sha, path)], wt)
+    if p.returncode:
+        return path, {}, 'expected-drops file %s is not committed on %s' % (path, branch)
+    rows, errs = expected_drops.parse_text(p.stdout)
+    if errs:
+        return path, rows, 'expected-drops file %s: %s' % (path, '; '.join(errs)[:300])
+    return path, rows, None
+
+
 def land_steps(wt, branch, name, nobuild, orig, before, target):
     """merge + checks + commit; target = the branch to fast-forward on success (None: merging in place, no gating)"""
     with PH('merge'):
@@ -412,6 +465,12 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
     problems = []
     full = {'precheck': {}, 'regressions': []}
     fold_files = []
+    exp_path, expected, exp_err = load_expected(wt, branch)
+    exp_lines = []
+    if exp_err:
+        problems.append(exp_err)
+    elif exp_path:
+        print('  expected drops: %d listed in %s' % (len(expected), exp_path), flush=True)
     if not nobuild:
         # ICF fold-annotation sync: which copy of a folded inline / compiler-generated function the linker keeps depends on
         # the objects and link order, so after ANY merge the FOLDED annotations (and the names of SYNTHETIC folded bodies)
@@ -451,8 +510,14 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
         if e is None:
             problems.append('precheck produced no build check:\n' + out[-800:])
         elif e[0] == 'FAIL':
-            full['regressions'] = sorted(e[1])
-            problems.append('build/regression: ' + '; '.join(sorted(e[1]))[:1500] if e[1] else 'build/regression check failed:\n' + out[-800:])
+            import expected_drops
+            exp_lines, unexp = expected_drops.split(sorted(e[1]), expected) if expected else ([], sorted(e[1]))
+            if exp_lines:
+                print('[INFO] expected drops (%s, correct-over-percent): %d\n%s' % (
+                    exp_path, len(exp_lines), '\n'.join('       ' + x for x in exp_lines)), flush=True)
+            if unexp or not e[1]:
+                full['regressions'] = unexp
+                problems.append('build/regression: ' + '; '.join(unexp)[:1500] if unexp else 'build/regression check failed:\n' + out[-800:])
         lines = out.splitlines()
         for i, line in enumerate(lines):
             if line.startswith('[PASS] e') or line.startswith('[FAIL] e'):
@@ -489,6 +554,14 @@ def land_steps(wt, branch, name, nobuild, orig, before, target):
         print('LAND-RESULT: REGRESSION ' + ' | '.join(problems)[:300].replace(chr(10), ' '))
         detail(kind='REGRESSION', problems=problems, **full)
         return 1
+    if exp_lines:
+        # accepted drops -> the cumulative repair list, committed with the land
+        import expected_drops
+        landing = '%s@%s %s' % (name or branch, git(wt, 'rev-parse', '--short', branch + '^{commit}'), time.strftime('%Y-%m-%d'))
+        expected_drops.append_ledger(wt, expected_drops.ledger_rows(exp_lines, expected, landing))
+        fold_files = fold_files + [expected_drops.LEDGER.replace(chr(92), '/')]
+        sh(['git', 'add', fold_files[-1]], wt)
+        delta = 'expected drops %d (tools/repair_ledger.tsv); %s' % (len(exp_lines), delta)
     # regenerated stubs
     dirty = git(wt, 'status', '--porcelain', '--untracked-files=no').splitlines()
     if dirty:

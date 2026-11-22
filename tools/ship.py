@@ -243,6 +243,13 @@ def main():
     with open(os.path.join(NOTES, 'reccmp_thunks.txt'), 'wb') as d:
         if os.path.exists(tf):
             d.write(open(tf, 'rb').read())
+    try:    # cache counts.py's output for `handback.py status` (notes/headline_cache.txt); never fails the ship
+        cp = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'counts.py'), os.path.join(NOTES, 'reccmp.json')],
+                            capture_output=True, text=True, timeout=120)
+        if cp.returncode == 0 and 'HEADLINE' in cp.stdout:
+            open(os.path.join(NOTES, 'headline_cache.txt'), 'w').write(cp.stdout)
+    except Exception:
+        pass
     lap('reccmp')
     doc, cur = funcs(cache)
     implemented = sum(1 for x in doc['data'] if x.get('type') == 1 and not x.get('stub'))

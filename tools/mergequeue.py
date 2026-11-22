@@ -1,7 +1,9 @@
 #!/usr/bin/env python
 """Merge queue: agents submit finished branches, the coordinator (or a background loop) lands them.
 
-  tools/queue.sh submit <branch> [--note "..."]    any agent, any worktree; records commit, time, note
+  tools/queue.sh submit <branch> [--note "..."] [--expect-drops FILE]   any agent, any worktree; records commit, time, note
+                 --expect-drops: FILE committed on the branch lists correct-over-percent drops (tools/expected_drops.py);
+                 check e reports those as INFO, fails on unlisted ones; accepted drops go to tools/repair_ledger.tsv
   tools/queue.sh status [--all|--failed]           pending / running / recent results (default: open + last 15)
   tools/queue.sh run [--once] [--push] [--ship-every N] [--loop SEC] [--no-ship] [--no-build]
   tools/queue.sh retry <id|branch>                 put a FAILED entry back in the queue (a new submit also works)
@@ -142,6 +144,11 @@ def cmd_submit(a):
         i = a.index('--note')
         note = a[i + 1]
         a = a[:i] + a[i + 2:]
+    xd = None
+    if '--expect-drops' in a:
+        i = a.index('--expect-drops')
+        xd = a[i + 1]
+        a = a[:i] + a[i + 2:]
     if len(a) != 1:
         print(__doc__)
         return 2
@@ -150,6 +157,26 @@ def cmd_submit(a):
     if rc:
         print('queue: unknown branch %s' % branch)
         return 2
+    if xd:
+        # repo-relative path of a file committed on the branch (tools/expected_drops.py format)
+        x = xd.replace('\\', '/')
+        if os.path.isabs(xd) or re.match(r'^/?[A-Za-z]:?/', x):
+            top = git('rev-parse', '--show-toplevel', cwd=os.getcwd())[1].replace('\\', '/')
+            ax = os.path.abspath(xd).replace('\\', '/')
+            x = os.path.relpath(ax, top).replace('\\', '/') if top else x
+        x = re.sub(r'^(\./)+', '', x)
+        rc2, txt, _ = git('show', '%s:%s' % (sha, x))
+        if rc2:
+            print('queue: --expect-drops %s is not committed on %s @ %s (commit it first)' % (x, branch, sha[:7]))
+            return 2
+        sys.path.insert(0, os.path.join(ROOT, 'tools'))
+        import expected_drops
+        rows, errs = expected_drops.parse_text(txt)
+        if errs or not rows:
+            print('queue: --expect-drops %s: %s' % (x, '; '.join(errs) or 'no rows'))
+            return 2
+        xd = x
+        print('queue: %d expected drop(s) listed in %s' % (len(rows), x))
     # warn about uncommitted work in the worktree that has this branch checked out
     rc, wl, _ = git('worktree', 'list', '--porcelain')
     cur = None
@@ -176,6 +203,8 @@ def cmd_submit(a):
     seq = time.time_ns()
     e = {'id': '%d' % (seq // 1000), 'seq': seq, 'branch': branch, 'commit': sha, 'time': now(), 'note': note,
          'status': 'PENDING', 'reason': '', 'from': os.path.basename(ROOT)}
+    if xd:
+        e['expect_drops'] = xd
     save(e)
     pos = len([x for x in es if x['status'] == 'PENDING' and x['branch'] != branch]) + 1
     print('queue: submitted %s @ %s (id %s, position %d). Check: tools/queue.sh status' % (branch, sha[:7], e['id'][-6:], pos))
@@ -398,6 +427,8 @@ def land_one(e, integ, nobuild):
     cmd = [sys.executable, os.path.join(ROOT, 'tools', 'land.py'), e['commit'], '--wt', integ, '--name', e['branch']]
     if nobuild:
         cmd.append('--no-build')
+    if e.get('expect_drops'):
+        cmd += ['--expect-drops', e['expect_drops']]
     t0 = time.time()
     rc = run_cmd(cmd, log)
     text = open(log, errors='replace').read()
