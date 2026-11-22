@@ -20,7 +20,8 @@ each one lever, each variant one site:
   L6 temporaries      remove a single-use temp (inline `((T)(expr))` into the next statement); introduce a temp for a member
                       operand (type from the class declaration); `c / sqrt(e)` -> root local; `x = c / x` -> separate
                       reciprocal local (+ reuse of the root for a repeated sqrt) (b258 rule 2); stores through a pointer
-                      local (b258 rule 3)
+                      local (b258 rule 3); name a float product sub-expression `a * 0.7f` (+ / - next to it) as a float
+                      local before the statement (tie5: the fp-pseudo entry it adds re-times the x87 chain)
   L7 pairs            the best non-overlapping single-lever wins together, then L1 on top of the best variant
 Safety: every variant (a) keeps the unit's line count, (b) passes a token guard: the masked (comments / strings blanked)
 token multiset of the variant equals base - removed + inserted (an insertion that fell into a comment or a span that cut a
@@ -911,6 +912,35 @@ def gen_L6(fn, types):
                             if sites:
                                 ed2 = list(ed) + [(T[a].s, T[b].e, x) for a, b in sites]
                                 out.append(Var('L6', 'reciprocal local `%s` + reuse root `%s`' % (inv, x), ed2))
+        # (e) (tie5) name a float product that is a strict sub-expression: `f(a * 0.7f + b)` -> `float fs_prod = a * 0.7f;
+        #     f(fs_prod + b)`. The named float adds an fp-pseudo scheduler entry, which delays the rest of the x87 chain
+        #     (vc6_scheduling.md 9: 0x408bf0, 0x500580 -> 100). Only `atom * float-literal` either way round (the literal
+        #     makes the type certain), owned by the `*` and next to a binary `+` / `-`.
+        if not incdec and blockstart:
+            q = st.toks
+            n_prod = 0
+            for k in range(1, len(q) - 1):
+                if q[k].t != '*' or n_prod >= 3:
+                    continue
+                a0, b1 = atom_back(q, k - 1), atom_fwd(q, k + 1)
+                if a0 is None or b1 is None:
+                    continue
+                lit = [x for x in (q[k - 1], q[k + 1]) if x.kind == 'num' and re.match(r'^\d*\.\d*f$', x.t)]
+                if len(lit) != 1 or (q[k - 1].kind == 'num') == (q[k + 1].kind == 'num'):
+                    continue
+                prv = q[a0 - 1].t if a0 > 0 else ''
+                nxt = q[b1 + 1].t if b1 + 1 < len(q) else ';'
+                if prv in ('*', '/', '%', '.', '->', '::', '&', '-', '!', '~') and not (prv == '-' and a0 > 1 and (
+                        q[a0 - 2].kind in ('id', 'num') or q[a0 - 2].t in (')', ']'))):
+                    continue
+                if nxt in ('*', '/', '%', '(', '[', '.', '->', '++', '--') or nxt in ASSIGN:
+                    continue
+                if prv not in ('+', '-') and nxt not in ('+', '-'):
+                    continue
+                expr = fn.text[q[a0].s:q[b1].e]
+                out.append(Var('L6', 'float local for product `%s`' % short(expr),
+                               [(st.s, st.s, 'float fs_prod = %s; ' % expr), (q[a0].s, q[b1].e, 'fs_prod')]))
+                n_prod += 1
         # (b) introduce a temp for a member operand
         if calls or nassign > 1 or incdec or not blockstart:
             continue
@@ -1435,6 +1465,11 @@ def selftest(a):
     check('L6 call initialiser not inlined', not has(vs, '((int)(f(a)))'))
     fn, vs = variants(fx('\tfloat k = 1.0f / (float)sqrt(a * a + b);\n\treturn k;\n'), 'L6')
     check('L6 root local for c / sqrt', has(vs, 'float fs_root = (float)sqrt(a * a + b); float k = 1.0f / fs_root;'))
+    fn, vs = variants(fx('\tg(b, a * 0.7f + b);\n\tb = a * 2.0f;\n\tb = a * 0.5f * b + 1;\n\treturn b;\n'), 'L6')
+    check('L6 float local for a product sub-expression (tie5)',
+          has(vs, 'float fs_prod = a * 0.7f; g(b, fs_prod + b);'))
+    check('L6 product: whole right side / chained product not named',
+          not has(vs, 'fs_prod = a * 2.0f') and not has(vs, 'fs_prod = a * 0.5f;') and not has(vs, 'fs_prod = 0.5f * b'))
     # comment trap: the guard rejects an insertion that lands in a comment
     fn = Fn(fx('\tb = a; // note\n\treturn b;\n'), 0x401000)
     bad = Var('L1', 'bad', [(fn.text.index('note'), fn.text.index('note'), 'int z = 0;')])
