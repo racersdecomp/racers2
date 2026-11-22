@@ -109,9 +109,7 @@ class cNPCTextManager : public cObject {
 public:
 	cNPCTextManager(sObjectDesc* p_desc);                 // 0x45f9e0, out of line
 	~cNPCTextManager();                                   // 0x45fa50 (deleting destructor 0x45fa30)
-	// GetObjectSize on the PS2 (multidef there: an in-class definition); a virtual slot 20.
-	// FUNCTION: LEGORACERS2 0x45fa20
-	virtual int VTable0x50() { return sizeof(*this); } // shared (aitrack.h)
+	int VTable0x50();                                  // 0x45fa20
 	void InitialiseObject();                               // slot 4 (0x45fa60)
 	int VTable0x18(float p_time);                      // slot 6 (0x45fa80)
 
