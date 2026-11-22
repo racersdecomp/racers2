@@ -244,7 +244,8 @@ void cWaterCourse::InitialiseObject()
 		FUN_inline_SetExtent(seg, sVec2(0.0f, m_desc.m_points[i].m_length));
 
 		float t = prevT;
-		float step = ((1.0f / (float) m_desc.m_numPoints) * (float) (i + 1) - prevT) / (float) (m_grid - 1);
+		float nextT = (1.0f / (float) m_desc.m_numPoints) * (float) (i + 1);
+		float step = (nextT - prevT) / (float) (m_grid - 1);
 		if (vb->VTable0x04(0, 0, 1, 0) == 1) {
 			vb->VTable0x4c(0);
 			for (int row = 0; row < m_grid; row++) {
