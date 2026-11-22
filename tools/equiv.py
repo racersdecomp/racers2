@@ -395,6 +395,28 @@ class Model:
         self.imp_r2o = {k: by_imp[v] for k, v in self.ours.imports.items() if v in by_imp}
         self.retn_cache = {}
         self.annotated = self._annotations()
+        # tools19: static symbols (function-local and file statics) named by our object files' relocations, and
+        # the original addresses of annotated function-local statics (tools/localstatics.py)
+        import localstatics
+        self.statics = localstatics.Statics(self.bdir, self.map_syms)
+
+        def _sites_of(fo):
+            ra = self.o2r.get(fo)
+            return self.statics.sites(ra, self.rsize.get(ra, 0)) if ra is not None else {}
+        self.static_orig, self.static_problems = localstatics.resolve_annotations(
+            localstatics.local_annotations(self.root), _sites_of, lambda fo: self.our_fname.get(self.o2r.get(fo)))
+        # original extents of the paired objects (orig lo, orig hi, our lo, our hi, name): near-miss check
+        self.orng = sorted((o, o + (hi - lo), lo, hi, n) for lo, hi, o, n in self.ranges)
+        self.orng_starts = [r[0] for r in self.orng]
+
+    def orig_cover(self, t):
+        """the paired object (orig lo, orig hi, our lo, our hi, name) whose original extent holds t, or None."""
+        i = bisect.bisect_right(self.orng_starts, t) - 1
+        while i >= 0 and t - self.orng[i][0] < 0x10000:
+            if self.orng[i][0] <= t < self.orng[i][1]:
+                return self.orng[i]
+            i -= 1
+        return None
 
     GM_OBJECT = (0x5543F8, 0x9BE0)     # cGameManager (src/gmglobals.h): members and the two pointers into it
 
@@ -714,7 +736,9 @@ class Ins:
         for o in self.ops:
             if o.type == cx.X86_OP_MEM and o.mem.segment == 0 and self.disp_size == 4:
                 d = u32(o.mem.disp)
-                if d > 0x10000 and (o.mem.base == 0 or o.mem.index == 0):
+                # base + index*s + disp: a disp from 0x400000 is an image address too (tools19: 0x402470
+                # `mov byte [ecx+edx*2+0x553640], 1` stayed unpaired, so ours stored into its own copy)
+                if d > 0x10000 and (o.mem.base == 0 or o.mem.index == 0) or d >= 0x400000 and d < 0x80000000:
                     self.absv.append((d, "[abs]" if o.mem.base == 0 and o.mem.index == 0 else "[r+abs]", self.disp_offset))
             elif o.type == cx.X86_OP_IMM and self.imm_size == 4 and self.kind not in ("call", "jmp", "jcc"):
                 v = u32(o.imm)
@@ -810,6 +834,8 @@ class Side:
         self.tables = sorted({v for i in self.ins.values() for v, k, _ in i.absv
                               if k != "imm" and self.img.in_text(v) and not self.lo <= v < self.hi})
         self.unpaired = []
+        self.pair_conflicts = []
+        self.static_bases = {}
         self.aligned_code = {}
         self.win = {}
         self.ecx_cmp = {}
@@ -979,12 +1005,14 @@ def pair_operands(model, ours, orig):
     sm = difflib.SequenceMatcher(None, [i.shape() for i in seq_r], [i.shape() for i in seq_o], autojunk=False)
     guess = defaultdict(Counter)
     ext_map = {}                           # our operand -> original: inside / past the end of a paired table
+    site_al = {}                           # tools19: our operand site -> the aligned original operand
     for blk in sm.get_matching_blocks():
         for k in range(blk.size):
             ri, oi = seq_r[blk.a + k], seq_o[blk.b + k]
-            for (rv, rk, _), (ov, ok, _) in zip(ri.absv, oi.absv):
+            for (rv, rk, roff), (ov, ok, _) in zip(ri.absv, oi.absv):
                 if rk != ok:
                     continue
+                site_al[ri.addr + roff] = ov
                 if m.ours.data_lo <= rv < m.ours.data_hi and m.orig.in_data(ov) and m.tr(rv) != ov:
                     # whole-symbol pairing: the aligned original operand lies in / one past the end of the
                     # original table that the nearest paired symbol below ours pairs to (same offset): a
@@ -1039,16 +1067,69 @@ def pair_operands(model, ours, orig):
         if lo and len(lo) == len(lo_):
             aligned.update(zip(lo, lo_))
     ours.aligned_code = {rv: ov for rv, ov in aligned.items() if m.ours.in_text(rv)}
+    # tools19: whole-object pairing of static symbols. Our relocation names the symbol and the bias of every
+    # operand (WhorlPoints + 4, CirclePoints + 0x360: localstatics.py), so such an operand is translated as
+    # orig base + addend, whatever object its VALUE happens to fall in (our function-local statics are contiguous,
+    # the original's are not: one of our addresses can be one array's end and the next one's start). The orig
+    # base: a // GLOBAL: annotation of the static; else the paired entity that starts at our symbol; else the aligned
+    # original operands, when every one of them implies the same base (if they disagree the pairing is
+    # inconsistent: the function is not tested, see ours.pair_conflicts).
+    ssites = dict(m.statics.sites(ours.addr, ours.size))
+    cand = defaultdict(Counter)
+    ent_base = {}
+    for a in ours.order:
+        for v, k, off in ours.ins[a].absv:
+            s = ssites.get(a + off)
+            if s is None:
+                continue
+            sym, add = s
+            sa = (v - add) & 0xFFFFFFFF
+            if not m.ours.secs[".data"][0] <= sa < m.ours.data_hi:
+                ssites.pop(a + off)     # read-only statics (a unit's c_pi) keep the old by-value treatment
+                continue
+            if sym not in ent_base:
+                # only an entity that STARTS at our symbol names it: one that merely covers sa is another static
+                # (0x4b8250: our NullData inside reccmp's s_679d2e, 4 bytes before its original 0x679d34)
+                i_ = bisect.bisect_right(m.rstarts, sa) - 1
+                ent_base[sym] = m.ranges[i_][2] if i_ >= 0 and m.ranges[i_][0] == sa else None
+            ov = site_al.get(a + off)
+            if ov is not None:
+                cand[sym][(ov - add) & 0xFFFFFFFF] += 1
+    sbase = {}
+    conflicts = []
+    for sym in sorted({s for s, _ in ssites.values()}):
+        if sym in m.static_orig:
+            sbase[sym] = m.static_orig[sym]
+        elif ent_base.get(sym) is not None:
+            sbase[sym] = ent_base[sym]
+        elif len(cand.get(sym, ())) == 1:
+            sbase[sym] = next(iter(cand[sym]))
+        elif cand.get(sym):
+            conflicts.append(f"static {localstatics_name(sym)}: aligned operands imply bases "
+                             + ", ".join(f"{b:#x}" for b, _ in cand[sym].most_common(4))
+                             + " (annotate it: // GLOBAL: above its declaration)")
+    ours.static_bases = sbase
     unpaired = []
     wlo = m.ours.secs[".data"][0]
+    final = []                              # (our value, orig value, how, instruction) of writable data
     for a in ours.order:
         i = ours.ins[a]
         for v, k, off in i.absv:
+            s = ssites.get(a + off)
+            if s is not None and s[0] in sbase:
+                t = (sbase[s[0]] + s[1]) & 0xFFFFFFFF
+                p = a - ours.addr + off
+                if 0 <= p and p + 4 <= len(ours.code):
+                    ours.code[p:p + 4] = struct.pack("<I", t)
+                continue
             t = m.tr(v)
+            how = "entity"
             if v in ext_map:
-                t = ext_map[v]
+                t, how = ext_map[v], "ext"
             if t is None:
-                t = aligned.get(v)
+                t, how = aligned.get(v), "aligned"
+            if t is not None and wlo <= v < m.ours.data_hi:
+                final.append((v, t, how, i))
             if t is None:
                 if m.ours.data_lo <= v < m.ours.data_hi:
                     if wlo <= v:
@@ -1060,6 +1141,24 @@ def pair_operands(model, ours, orig):
             p = a - ours.addr + off
             if 0 <= p and p + 4 <= len(ours.code):
                 ours.code[p:p + 4] = struct.pack("<I", t)
+    # tools19 (bug3's hook_gen rules): the remaining per-value pairings of writable data must be injective (two of
+    # our addresses onto one original address: a misaligned operand) and must not land just outside our copy of a
+    # paired object (a near miss: a cursor biased differently, paired with the object's start). Loop bounds
+    # (`cmp reg, end`) legitimately equal the next object's start and are left out; pairs that are both reccmp
+    # entities are reccmp's (not this function's) business.
+    seen_t = {}
+    for v, t, how, i in final:
+        if i.mn == "cmp":
+            continue
+        if t in seen_t and seen_t[t][0] != v and (how, seen_t[t][1]) != ("entity", "entity"):
+            conflicts.append(f"{seen_t[t][0]:#x} and {v:#x} both paired with {t:#x}")
+        seen_t.setdefault(t, (v, how))
+        if how == "aligned":
+            pc = m.orig_cover(t)
+            if pc is not None and not pc[2] <= v < pc[3] and pc[2] - 0x40 <= v < pc[3] + 0x40:
+                conflicts.append(f"{v:#x} paired with {t:#x} inside {pc[4]} but outside our copy "
+                                 f"({pc[2]:#x}-{pc[3]:#x})")
+    ours.pair_conflicts = sorted(set(conflicts))
     # re-decode the patched code so that call sites read the rewritten operands
     for a in ours.order:
         ins = decode_at(m.ours, a, ours.code, ours.addr)
@@ -1067,6 +1166,11 @@ def pair_operands(model, ours, orig):
             ours.ins[a] = ins
     ours.sites = {a: ours.ins[a] for a in ours.sites}
     return sorted(set(unpaired))
+
+
+def localstatics_name(sym):
+    import localstatics
+    return localstatics.var_name(sym)
 
 
 def site_desc(model, side, a, ins):
@@ -2573,6 +2677,10 @@ def check_function1(model, oaddr, opts, keep=None):
     orig = Side(model, "orig", oaddr, osize)
     ours = Side(model, "ours", raddr, rsize)
     unpaired = pair_operands(model, ours, orig)
+    if ours.pair_conflicts:
+        # tools19: a misaligned operand pairing makes every trial compare the wrong memory: not tested
+        return dict(res, verdict="SKIPPED", reason="inconsistent operand pairing: " + "; ".join(ours.pair_conflicts[:4]),
+                    pair_conflicts=ours.pair_conflicts)
     pair_sites(model, orig, ours)
     proto = model.protos.get(oaddr) or Proto()
     harness = None
@@ -2768,7 +2876,9 @@ def _tool_sha():
     if _TOOL_SHA is None:
         import hashlib
         # line endings normalised: worktrees check this file out CRLF or LF, the cache is shared by all of them
-        _TOOL_SHA = hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+        h = hashlib.sha256(Path(__file__).read_bytes().replace(b"\r\n", b"\n"))
+        h.update((Path(__file__).parent / "localstatics.py").read_bytes().replace(b"\r\n", b"\n"))
+        _TOOL_SHA = h.hexdigest()
     return _TOOL_SHA
 
 
@@ -2884,7 +2994,8 @@ def verdict_key(model, oaddr, opts, bss, debug=None):
     h = hashlib.sha256()
     parts = (_tool_sha(), json.dumps(sorted((k, repr(v)) for k, v in opts.__dict__.items())), bss, hfile,
              repr(proto and (proto.ret, proto.conv, tuple(proto.params), proto.known)), oaddr, osize, rsize,
-             model.dshift, model.retn("ours", raddr), bytes(code).hex(), repr(toks), _lib_sha(model))
+             model.dshift, model.retn("ours", raddr), bytes(code).hex(), repr(toks), _lib_sha(model),
+             repr(ours.pair_conflicts), repr(sorted(ours.static_bases.items())))
     if debug is not None:
         debug.extend(parts)
     for part in parts:
