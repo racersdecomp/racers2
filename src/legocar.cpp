@@ -17,13 +17,16 @@ inline float FUN_inline_WheelSlip(cLegoWheel* p_wheel)
 
 inline void sLegoCarParams::FUN_00447c60(float p_time) { ((cUnk0x53180c*) this)->FUN_00447c60(p_time); }
 
-// Static initialisers: 0x440610/0x440620 (2 pi, from maths.h), 0x440630 (g_noname), 0x440650,
+// Static initialisers: 0x440610/0x440620 (2 pi, from maths.h), 0x440630 (g_lcNoname), 0x440650,
 // 0x440680, 0x4406b0, 0x4406e0 (float constants), 0x440710 (wheel model names), 0x440800 (factory).
 
+// GLOBAL: LEGORACERS2 0x53157c
 const float g_unk0x53157c = 0.25f;
 // GLOBAL: LEGORACERS2 0x531580
 const float g_unk0x531580 = 0.1f;
+// GLOBAL: LEGORACERS2 0x531588
 const float g_unk0x531588 = 0.8f;
+// GLOBAL: LEGORACERS2 0x53158c
 const float g_unk0x53158c = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x531584
@@ -36,7 +39,19 @@ const float g_unk0x531594 = 8.0f;
 const float g_unk0x531598 = 0.3f;
 
 // GLOBAL: LEGORACERS2 0x56d980
-static sName24 g_noname = sName24("noname");
+static sName24 g_lcNoname = sName24("noname");
+
+// Derived values: the inverses and the blend factor are computed at start-up from the constants above.
+// GLOBAL: LEGORACERS2 0x5424b4
+static float g_lcHalf = 0.5f;
+// GLOBAL: LEGORACERS2 0x56d524
+static float g_lcInvHalf = 1.0f / g_lcHalf;
+// GLOBAL: LEGORACERS2 0x56d874
+static float g_lcInvQuarter = 1.0f / g_unk0x53157c;
+// GLOBAL: LEGORACERS2 0x56d6b0
+static float g_lcBlend = g_unk0x531588 * 3.0f - g_unk0x531588;
+// GLOBAL: LEGORACERS2 0x56d520
+static float g_lcInvQuarter2 = 1.0f / g_unk0x53158c;
 
 // GLOBAL: LEGORACERS2 0x56d998
 sFileName g_wheelModels[14] = {

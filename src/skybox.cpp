@@ -2,12 +2,6 @@
 
 #include "modelinstance.h"
 
-// GLOBAL: LEGORACERS2 0x6844e0
-cSkyBoxFactory g_skyBoxFactory = cSkyBoxFactory("cSkyBox");
-
-// GLOBAL: LEGORACERS2 0x54aff4
-cObjectFactory* g_unk0x54aff4 = &g_skyBoxFactory;
-
 // Vector with a component constructor and a quaternion built from a vector part and w (the original
 // builds the identity placement from zero-vector temporaries).
 struct sSkyVec3 : public sVec3 {
@@ -152,6 +146,12 @@ void cSkyBox::FUN_004e9390(int p_pos)
 {
 	m_unk0x48->FUN_004a9d90(p_pos);
 }
+
+// GLOBAL: LEGORACERS2 0x6844e0
+cSkyBoxFactory g_skyBoxFactory = cSkyBoxFactory("cSkyBox");
+
+// GLOBAL: LEGORACERS2 0x54aff4
+cObjectFactory* g_unk0x54aff4 = &g_skyBoxFactory;
 
 // FUNCTION: LEGORACERS2 0x4e93d0
 cObject* cSkyBoxFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

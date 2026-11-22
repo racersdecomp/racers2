@@ -33,16 +33,6 @@ public:
 	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
 };
 
-// FUNCTION: LEGORACERS2 0x4a3e60
-cObject* cGeneralStaticFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
-{
-	if ((p_desc->m_flags & 4) != 4) {
-		p_desc->m_flags |= 4;
-	}
-
-	return new cGeneralStatic(9, p_desc);
-}
-
 // GLOBAL: LEGORACERS2 0x578c18
 cGeneralStaticFactory g_generalStaticFactory = cGeneralStaticFactory("cGeneralStatic");
 
@@ -57,8 +47,19 @@ public:
 // GLOBAL: LEGORACERS2 0x578c38
 cMergedGeneralStaticFactory g_mergedGeneralStaticFactory = cMergedGeneralStaticFactory("cMergedGeneralStatic");
 
+// The factory initialisers (0x4a3e10, 0x4a3e40) precede the create function: the globals are defined first.
 // GLOBAL: LEGORACERS2 0x549a74
 cObjectFactory* g_unk0x549a74 = &g_generalStaticFactory;
 
 // GLOBAL: LEGORACERS2 0x549a78
 cObjectFactory* g_unk0x549a78 = &g_mergedGeneralStaticFactory;
+
+// FUNCTION: LEGORACERS2 0x4a3e60
+cObject* cGeneralStaticFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+{
+	if ((p_desc->m_flags & 4) != 4) {
+		p_desc->m_flags |= 4;
+	}
+
+	return new cGeneralStatic(9, p_desc);
+}
