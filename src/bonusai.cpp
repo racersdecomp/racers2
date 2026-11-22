@@ -268,7 +268,8 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 			steer = (t - k_unk0x531fb8 * t) + steer;
 		}
 		else {
-			float t = -lateral / node->m_unk0x1c;
+			lateral = -lateral; // negated before the divide (fchs precedes fdiv in the original)
+			float t = lateral / node->m_unk0x1c;
 			steer = steer - (t - k_unk0x531fb8 * t);
 		}
 		m_unk0x5c.SetBit1(0);
