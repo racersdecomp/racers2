@@ -15,6 +15,12 @@ Usage (via tools/rt.sh, from any worktree; everything is non-interactive and tim
   rt.sh scenario boot|menu|race|list [--zero]
                                        canned runs (args, scripted keys, timeout) with coverage numbers.
   rt.sh addr 0xADDR ...                owner of a game or DLL address (function, unit, offset).
+  rt.sh coverage [--top N] [--fns K] [--unit u.cpp,...] [--only s1,s2]
+                                       (tools16) union coverage over the stored scenario hit sets
+                                       ($LR2_SHARED/build-hook/rtcov/) and the never-hit functions by unit.
+  rt.sh scenario NAME --deny 0xADDR    (tools16) also leave these functions unhooked (look past a known crash);
+                                       LR2_RT_DENY=0xADDR,... does the same for any command (bisect too).
+  rt.sh bisect --scenario NAME         (tools16) bisect a scenario's crash / unreached probe (its keys, env, probe).
 
 Exit codes: 0 pass, 1 fail (crash, early exit, culprit found), 2 harness error (build, lock, setup).
 Details of every launch go to build-hook/rt/ (the paths are printed): result, mapped crash, log, list.
@@ -216,6 +222,9 @@ def read_known_bad():
             item = t[0].strip()
             if item:
                 out.append((item, t[1].strip() if len(t) > 1 else ""))
+    # (tools16) LR2_RT_DENY=0xADDR[,unit.cpp,...]: extra known-bad items for this invocation only (scenario --deny,
+    # or a bisect that must look past a crash already found)
+    out += [(x.strip(), "LR2_RT_DENY") for x in os.environ.get("LR2_RT_DENY", "").split(",") if x.strip()]
     return out
 
 
@@ -1292,6 +1301,11 @@ def cmd_bisect(a):
     syms = Syms()
     if a.reset:
         shutil.rmtree(CACHE_DIR, ignore_errors=True)
+    if getattr(a, "scenario", None) and not getattr(a, "state", None):
+        # (tools16) a crash/probe bisect of a scenario: its keys, args, env (save fixture, actions), clock and probe
+        t = scenario_env(a.scenario)
+        if a.timeout == DEFAULT_TIMEOUT:
+            a.timeout = t
     items = resolve_set(syms, a.frm)
     b = Bisector(syms, a.timeout, a.max, True, a.repeat)
     if getattr(a, "state", None):
@@ -1448,11 +1462,13 @@ _TO_RACE = ("6:ENTER/D,8:DOWN/D,10:ENTER/D,13:ENTER/D,16:ENTER/D,19:ENTER/D,22:E
 _ADV_CONTINUE = "6:ENTER/D,9:ENTER/D,12:DOWN/D,14:ENTER/D,17:LEFT/D,19:ENTER/D"
 
 
-def _yes_pairs(start, end, step):
-    """LEFT then ENTER one second later, every step s: advances dialogs and answers a YES/NO question YES."""
+def _yes_pairs(start, end, step, double=False):
+    """LEFT then ENTER one second later, every step s: advances dialogs and answers a YES/NO question YES.
+    double (tools16): a second LEFT 0.6 s later and ENTER at 1.1 s, for a YES/NO box that opens between the first LEFT
+    and the ENTER (the Dino jump question, at 5.75 s of its script, was answered NO that way)."""
     out, t = [], start
     while t <= end:
-        out.append(f"{t:g}:LEFT/D,{t + 1:g}:ENTER/D")
+        out.append(f"{t:g}:LEFT/D,{t + 0.6:g}:LEFT/D,{t + 1.1:g}:ENTER/D" if double else f"{t:g}:LEFT/D,{t + 1:g}:ENTER/D")
         t += step
     return ",".join(out)
 
@@ -1512,6 +1528,13 @@ SCENARIOS = {
                    True),
     "bonus": ("/windowed", _ADV_CONTINUE + "," + _yes_pairs(34, 100, 3) + ",104:UP/D:30000", 150,
               "adventure save: the Sandy Bay bonus game (through the bonus vortex)", True),
+    # (tools16) the other two bosses, same route as bossmars (teleports: tools/steer/boss{dino,cc}_act.txt; gate
+    # positions and indices from DINO.WRL / CARCRAZE.WRL: build/scratch-tools16/hs.py).
+    "bossdino": ("/windowed", _ADV_CONTINUE + ",34:0x04/D," + _yes_pairs(38, 71, 3, True) + "," + _yes_pairs(93, 99, 3)
+                 + ",102:UP/D:50000", 170, "adventure save: jump to Dino Island, its boss challenge race (Sanister)",
+                 True),
+    "bosscc": ("/windowed", _ADV_CONTINUE + ",34:0x04/D,45.5:0x04/D,48.5:0x04/D," + _yes_pairs(38, 71, 3, True) + "," + _yes_pairs(93, 99, 3)
+               + ",102:UP/D:50000", 170, "adventure save: jump to Xalax, its boss challenge race (Rocket Racer)", True),
 }
 # (perfA) frame budgets of fixed-step runs (frames at 33333 us = 30 per game second), where the scenario's timeout
 # (wall seconds, tuned for the real clock) would be too short as game time: the race's statediff window must reach
@@ -1525,8 +1548,12 @@ _SCENARIO_ENV = {
     # (rt10) save-game adventure scenarios: the save fixture, the scripted teleports, the extra trace fields
     **{name: {"LR2_SAVES": "continue1",
               "LR2HOOK_ACTIONS": str(Path(__file__).resolve().parent / "steer" / f"{name}_act.txt"),
-              "LR2_TRACE_EXTRA": str(Path(__file__).resolve().parent / "steer" / "adventure2_trace.txt")}
-       for name in ("bossmars", "bossarctic", "bonus")},
+              "LR2_TRACE_EXTRA": str(Path(__file__).resolve().parent / "steer" / "adventure2_trace.txt"),
+              # (tools16) the fixed-step clock: on the wall clock ~half of all-hook runs (and some zero-hook runs) crash
+              # at ~21 s in cScriptTrigger::VTable0x18 -> cObject::IsVisible with gpCurrentCamera not yet set while the
+              # saved world loads; fixed-step runs never did (20+ runs) and finish the 170 s budget in ~6 s headless
+              "LR2HOOK_FIXEDSTEP": "33333"}
+       for name in ("bossmars", "bossarctic", "bonus", "bossdino", "bosscc")},
 }
 # Scenarios whose "reached" is checked by a memory probe at the timeout (mode 4 = race; race state 2 / 3 = demo).
 _PROBES = {
@@ -1542,6 +1569,11 @@ _PROBES = {
     "bossarctic": ("0x554450;0x554474>0x58;0x53e3c0>0x8;0x53e3c0>0xc",
                    ["0x554450=4", "0x554474>0x58=2", "0x53e3c0>0x8=6", "0x53e3c0>0xc=1"]),
     "bonus": ("0x554450;0x53e3c0>0xc", ["0x554450=6", "0x53e3c0>0xc=0"]),  # game mode 6: bonus game, Sandy Bay
+    # (tools16) world 2 = Dino Island, 4 = Xalax (cc); +0x1e04 of the story manager = the track unlock bits (shown)
+    "bossdino": ("0x554450;0x554474>0x58;0x53e3c0>0x8;0x53e3c0>0xc;0x554484>0x1e04",
+                 ["0x554450=4", "0x554474>0x58=2", "0x53e3c0>0x8=6", "0x53e3c0>0xc=2"]),
+    "bosscc": ("0x554450;0x554474>0x58;0x53e3c0>0x8;0x53e3c0>0xc;0x554484>0x1e04",
+               ["0x554450=4", "0x554474>0x58=2", "0x53e3c0>0x8=6", "0x53e3c0>0xc=4"]),
 }
 
 
@@ -1636,6 +1668,9 @@ def cmd_scenario(a):
         os.environ.pop("LR2HOOK_KEYS", None)
     _scenario_frames(a.name)
     syms = Syms()
+    deny = [f"{int(x, 16):#x}" for d in (a.deny or []) for x in d.split(",") if x]
+    if deny:
+        os.environ["LR2_RT_DENY"] = ",".join([x for x in os.environ.get("LR2_RT_DENY", "").split(",") if x] + deny)
     text = list_text("allow" if not a.zero else "deny", (), (), not a.zero)
     t0 = datetime.datetime.now()
     r = launch(syms, text, a.timeout or timeout, tag=f"sc-{a.name}", use_cache=not a.fresh, close=CLOSE_WAIT, exe=a.exe)
@@ -1654,6 +1689,8 @@ def cmd_scenario(a):
     out = RTDIR / f"scenario-{a.name}.units.txt"
     out.write_text("".join(f"{u} {n}/{len(units.get(u, []))}\n" for u, n in sorted(per.items(), key=lambda kv: -kv[1])))
     print(f"per-unit coverage: {out}")
+    if not a.zero and a.exe != "ours" and r["hits"]:
+        cov_store(a.name, r, deny)
     if not a.zero and not r.get("cached"):
         secs = r.get("elapsed_ms", 0) / 1000
         if r["verdict"] == "pass":
@@ -1677,6 +1714,102 @@ def cmd_scenario(a):
 CLOSE_WAIT = 60  # scenarios end with a normal close (WM_CLOSE) and wait this long before the kill
 
 
+# (tools16) Union runtime coverage. Every hooked scenario run (all hooks, original exe) stores the functions that ran
+# (original addresses -> call counts) machine-wide in COV_DIR/<scenario>.json, so `rt.sh coverage` can print the
+# union over all scenarios from any worktree. The newest run of each scenario replaces the previous one.
+COV_DIR = SHARED / "build-hook" / "rtcov"
+
+
+def cov_store(name, r, deny=()):
+    COV_DIR.mkdir(parents=True, exist_ok=True)
+    rec = {"scenario": name, "verdict": r["verdict"], "outcome": r["outcome"], "hooks": r.get("hooks", 0),
+           "deny": list(deny),
+           "time": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "worktree": ROOT.name, "hits": {f"{k:#x}": v for k, v in sorted(r["hits"].items())}}
+    f = COV_DIR / f"{name}.json"
+    if r["verdict"] != "pass" and f.exists():
+        try:
+            if json.loads(f.read_text()).get("verdict") == "pass":
+                return  # a failed run (flaky early crash, target not reached) never replaces a passing record
+        except ValueError:
+            pass
+    f.write_text(json.dumps(rec, indent=0) + "\n")
+
+
+def cov_load():
+    out = {}
+    for f in sorted(COV_DIR.glob("*.json")) if COV_DIR.exists() else []:
+        try:
+            rec = json.loads(f.read_text())
+        except ValueError:
+            continue
+        rec["hits"] = {int(k, 16): v for k, v in rec.get("hits", {}).items()}
+        out[rec.get("scenario", f.stem)] = rec
+    return out
+
+
+def cov_tables(syms, recs, only=None):
+    """(hookable functions, union hit set, per-scenario rows, per-unit never-hit rows). Sizes = the original's bytes
+    (ghidra functions.csv), so a unit's never-hit weight is what the byte match alone has to vouch for."""
+    osize = dict(zip(syms.ostarts, syms.osizes))
+    units = syms.units()
+    hookable = {o: u for u, fs in units.items() for o in fs}
+    union, rows = set(), []
+    for name, rec in sorted(recs.items(), key=lambda kv: RUNTIME_ROWS.get(kv[0], (999,))[0]):
+        if only and name not in only:
+            continue
+        h = {o for o in rec["hits"] if o in hookable}
+        new = h - union
+        union |= h
+        rows.append((name, rec["verdict"], len(h), len(new), rec.get("time", "?")))
+    per = {}
+    for o, u in hookable.items():
+        e = per.setdefault(u, [0, 0, 0, []])  # functions, never hit, never-hit bytes, never-hit (bytes, orig, name)
+        e[0] += 1
+        if o not in union:
+            e[1] += 1
+            b = osize.get(o, syms.fn[o][3])
+            e[2] += b
+            e[3].append((b, o, syms.fn[o][5]))
+    return hookable, union, rows, per
+
+
+def cmd_coverage(a):
+    syms = Syms()
+    recs = cov_load()
+    if not recs:
+        print(f"rt: no stored scenario results in {COV_DIR}: run `tools/rt.sh scenario <name>` (all hooks) first")
+        return 2
+    only = set(a.only.split(",")) if a.only else None
+    hookable, union, rows, per = cov_tables(syms, recs, only)
+    osize = dict(zip(syms.ostarts, syms.osizes))
+    tot_b = sum(osize.get(o, syms.fn[o][3]) for o in hookable)
+    hit_b = sum(osize.get(o, syms.fn[o][3]) for o in union)
+    print(f"union coverage: {len(union)}/{len(hookable)} hookable functions ({100 * len(union) / len(hookable):.1f}%), "
+          f"{hit_b}/{tot_b} original bytes ({100 * hit_b / max(tot_b, 1):.1f}%), over {len(rows)} scenarios")
+    print("scenario        verdict  hit   new-in-union  stored")
+    for name, v, n, new, t in rows:
+        print(f"  {name:<13} {v:<7} {n:5d} {new:6d}        {t}")
+    nev = sorted(((u, e) for u, e in per.items() if e[1]), key=lambda kv: -kv[1][2])
+    print(f"never hit: {sum(e[1] for _, e in nev)} functions in {len(nev)} units ({len([1 for _, e in nev if e[1] == e[0]])} units "
+          f"with no function hit); by never-hit bytes:")
+    print("  unit                         never/fns  bytes  largest never-hit functions")
+    for u, (n, k, b, fl) in nev[:a.top]:
+        fl.sort(reverse=True)
+        big = ", ".join(f"{nm}" for _, _, nm in fl[:a.fns])
+        print(f"  {u:<28} {k:4d}/{n:<4d} {b:6d}  {big}")
+    if a.unit:
+        for u in a.unit.split(","):
+            e = per.get(u)
+            if not e:
+                print(f"{u}: no hookable functions")
+                continue
+            print(f"{u}: {e[1]}/{e[0]} never hit")
+            for b, o, nm in sorted(e[3], reverse=True):
+                print(f"  {o:#x} {b:6d} {nm}")
+    return 0
+
+
 # Dashboard rows (PUBLIC page: "our code runs as far as the <reached>"): unique order, short title, `reached` = plain
 # noun phrase of the furthest point (no status words), result in `outcome`.
 RUNTIME_ROWS = {  # scenario: (order, title, reached when the scenario passes)
@@ -1694,6 +1827,8 @@ RUNTIME_ROWS = {  # scenario: (order, title, reached when the scenario passes)
     "bossmars": (13, "Mars boss race", "a saved adventure: the jump to Mars and the Mars boss challenge race"),
     "bossarctic": (14, "Arctic boss race", "a saved adventure: the jump to the Arctic and the Arctic boss challenge race"),
     "bonus": (15, "Bonus game", "a saved adventure: the Sandy Bay bonus game"),
+    "bossdino": (16, "Dino Island boss race", "a saved adventure: the jump to Dino Island and its boss challenge race"),
+    "bosscc": (17, "Xalax boss race", "a saved adventure: the jump to Xalax and its boss challenge race"),
 }
 
 
@@ -1850,7 +1985,8 @@ def main():
                         "the zero-hook spread; coarse: player position/velocity beyond 3 m or 3 m/s; speed: the player's top speed "
                         "> 1.3 x the reference's + 10 mph; field:NAME[,NAME]: these trace columns differ, e.g. field:r0.place); "
                         "use with --scenario race")
-    p.add_argument("--scenario", default=None, help="take keys / args / clock / timeout from this scenario (race)")
+    p.add_argument("--scenario", default=None, help="take keys / args / env / clock / timeout / probe from this scenario (--state: default race; "
+                   "without --state (tools16): bisect that scenario's crash or unreached probe)")
     p.add_argument("--ref-runs", dest="ref_runs", type=int, default=2, help="zero-hook reference runs (--state)")
     p = sub.add_parser("unit")
     clock_args(p)
@@ -1875,6 +2011,8 @@ def main():
     p.add_argument("name", help="boot | intro | menu | race | list")
     p.add_argument("--timeout", type=int, default=0)
     p.add_argument("--zero", action="store_true", help="zero hooks (original code) for comparison")
+    p.add_argument("--deny", action="append", default=[], help="(tools16) also run these original addresses "
+                   "unhooked, e.g. --deny 0x439bd0 (comma list or repeated): look past a known crash")
     p.add_argument("--shots", default=None, help='back-buffer screenshots: "5,12.5,30" (seconds) or "every:N"')
     p.add_argument("--keys", default=None, help="extra scripted keys appended to the scenario's own")
     p.add_argument("--fresh", action="store_true")
@@ -1904,6 +2042,11 @@ def main():
     p.add_argument("--json", default=None, help="write verdict / exit / first divergence to this file (rtgate)")
     p.add_argument("--verify-ref", dest="verify_ref", action="store_true",
                    help="one more fresh zero-hook launch must be identical to the (cached) reference")
+    p = sub.add_parser("coverage", help="(tools16) union coverage over the stored scenario runs + never-hit table")
+    p.add_argument("--top", type=int, default=60, help="units in the never-hit table")
+    p.add_argument("--fns", type=int, default=4, help="never-hit functions named per unit")
+    p.add_argument("--unit", default=None, help="list every never-hit function of these units (comma-separated)")
+    p.add_argument("--only", default=None, help="union over these scenarios only (comma-separated)")
     p = sub.add_parser("addr")
     p.add_argument("addresses", nargs="+")
     p = sub.add_parser("status")
@@ -1917,7 +2060,7 @@ def main():
     if getattr(a, "keys", None):
         os.environ["LR2HOOK_KEYS"] = a.keys  # read by lr2hook.dll; part of the result-cache key
     set_clock(getattr(a, "speed", None), getattr(a, "fixed_step", None), getattr(a, "fast", None))
-    if a.cmd not in ("d3dcapture", "build", "status", "addr", "show"):  # (nd1) these launch nothing
+    if a.cmd not in ("d3dcapture", "build", "status", "addr", "show", "coverage"):  # (nd1) these launch nothing
         set_headless(getattr(a, "headless", None))
     global PROBE, EXPECT
     if getattr(a, "keyclock", None):
@@ -1937,7 +2080,7 @@ def main():
     rtvisual.rt = sys.modules[__name__]
     if a.cmd == "bisect" and a.visual:
         return rtvisual.cmd_bisect_visual(a)
-    return {"visual": rtvisual.cmd_visual, "build": cmd_build, "d3dcapture": cmd_d3dcapture, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "ramp": cmd_ramp, "show": cmd_show, "scenario": cmd_scenario, "statediff": cmd_statediff, "play": cmd_play, "interactive": cmd_play}[a.cmd](a)
+    return {"visual": rtvisual.cmd_visual, "build": cmd_build, "d3dcapture": cmd_d3dcapture, "run": cmd_run, "bisect": cmd_bisect, "unit": cmd_unit, "status": cmd_status, "addr": cmd_addr, "coverage": cmd_coverage, "ramp": cmd_ramp, "show": cmd_show, "scenario": cmd_scenario, "statediff": cmd_statediff, "play": cmd_play, "interactive": cmd_play}[a.cmd](a)
 
 
 # ---------------------------------------------------------------- state traces (rt4; tools/rtstate.py)

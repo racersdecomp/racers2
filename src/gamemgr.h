@@ -116,22 +116,12 @@ class cGmPlayer;
 
 // The "Bodypart Manager" (0x49c bytes, vtable 0x52f584; its constructor is inline in 0x407250 and
 // copies eight file names). It is the character database chardb.h cBodypartManager (loader in slot 4,
-// size getter 0x407f30 in slot 20); this subclass only adds the inline constructor.
+// size getter 0x407f30 in slot 20); this subclass only adds the inline constructor (and the vptr store).
 // SIZE 0x49c
 // VTABLE: LEGORACERS2 0x52f584
 class cGmObj0x9c : public cBodypartManager {
 public:
-	cGmObj0x9c(sObjectDescHeader* p_desc, const sFileName* p_files) : cBodypartManager((sObjectDesc*) p_desc)
-	{
-		*(sFileName*) &m_names[0] = p_files[0];
-		*(sFileName*) &m_names[1] = p_files[1];
-		*(sFileName*) &m_names[2] = p_files[2];
-		*(sFileName*) &m_names[3] = p_files[3];
-		*(sFileName*) &m_names[4] = p_files[4];
-		*(sFileName*) &m_names[5] = p_files[5];
-		*(sFileName*) &m_names[6] = p_files[6];
-		*(sFileName*) &m_names[7] = p_files[7];
-	}
+	cGmObj0x9c(sObjectDescHeader* p_desc, const sFileName* p_files) : cBodypartManager((sObjectDesc*) p_desc, p_files) {}
 };
 
 // The "Menu Manager" (0x2b4 bytes, ctor 0x41c310) is frontend.h cMenuManager.

@@ -151,14 +151,14 @@ sControllerBinding* cController::FUN_004b7e30(int p_index)
 sControllerState* cController::FUN_004b7e40(unsigned int p_frame)
 {
 	if (p_frame > m_lastFrame) {
-		static sControllerState s_none;
-		return &s_none;
+		static sControllerState NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
+		return &NullData;
 	}
 
 	return &m_history[p_frame & 0x3fff];
 }
 
-// 0x4b7ea0: compiler-generated destructor thunk for s_none, registered with atexit.
+// 0x4b7ea0: compiler-generated destructor thunk for NullData, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4b7eb0
 sControllerState* cController::FUN_004b7eb0()
@@ -167,15 +167,15 @@ sControllerState* cController::FUN_004b7eb0()
 		return &m_state;
 	}
 
-	static sControllerState s_none;
+	static sControllerState NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
 	if (m_lastFrame == -1) {
-		return &s_none;
+		return &NullData;
 	}
 
 	return FUN_004b7e40(m_lastFrame);
 }
 
-// 0x4b7f10: compiler-generated destructor thunk for s_none, registered with atexit.
+// 0x4b7f10: compiler-generated destructor thunk for NullData, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4b7f20
 void cController::FUN_004b7f20(const sControllerState* p_state, unsigned int p_from, unsigned int p_to)

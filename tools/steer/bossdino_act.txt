@@ -1,0 +1,6 @@
+# tools16: scripted teleports for the bossdino scenario (format: tools/steer/bossmars_act.txt).
+# Sandy Bay (world 0): into the Dino Island jump point's script trigger (rt10, SANDY.WRL).
+teleport 30000 6900 5860 -49670 0
+# Dino Island (world 2): into the foyer's fifth gate (cFoyerHotSpot5, index 4, radius 10 m, DINO.WRL) = the boss
+# challenge (Sam Sanister).
+teleport 90000 -23140 15120 10280 2
