@@ -196,3 +196,4 @@
 0x464aa0 class=write-arena; write arena 0x3f34d760: orig 0xffffffff(nan) / ours 0x1   [b229 2026-11-21: E5 (loop end &g_unk0x570d88[2].m_direction paired to our neighbour global g_unk0x571488; orig bound 0x570e30; hook redirects it to 0x570e30; every store is inside the loop)]
 0x464aa0 class=call-ours-only 0x4292a0; call #1: ours only: call 0x4292a0   [b229 2026-11-21: same E5 loop-bound pairing as 0x469920]
 0x4c9fa0 class=write-arena; write arena 0x3f064210: orig 0x6350299d / ours 0x3f32bbc4   [b229 2026-11-21: diff.sh hunks are frame slots, register choice and push interleaving only (vtable calls 0x04 then 0x4c in the same order, zero-extend via xor vs and); 1 hard of 200 = E1 frame-dependent stack fill; eqt2 saw the same]
+0x439bd0 end: orig ret  / ours timeout stopped at +0x10c after 320000 instructions   [b250 2026-11-22: E5 (the arrays are now function-local statics; ours loops to a raw end-of-array address 0x56ba50 that the harness does not map)]
