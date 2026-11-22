@@ -147,7 +147,7 @@ cFoyerManager::cFoyerManager(sObjectDesc* p_desc)
 		m_startPos[i] = 0;
 	}
 
-	cCutscene** jump = &m_jumps[0][0];
+	cEventList** jump = &m_jumps[0][0];
 	for (i = 0; i < 25; i++) {
 		jump[i] = 0;
 	}
@@ -231,13 +231,13 @@ int cFoyerManager::VTable0x18(float p_time)
 		m_unk0x154 = scene;
 		if (scene != -1) {
 			if (scene == 0xc) {
-				m_unk0x150 = (cCutscene*) FUN_0047f990("foyer_intro");
+				m_unk0x150 = (cEventList*) FUN_0047f990("foyer_intro");
 			}
 			else if (scene == 0xd) {
-				m_unk0x150 = (cCutscene*) FUN_0047f990("world_completed");
+				m_unk0x150 = (cEventList*) FUN_0047f990("world_completed");
 			}
 			else {
-				m_unk0x150 = (cCutscene*) FUN_0047f990(g_progressScriptNames[scene].m_name);
+				m_unk0x150 = (cEventList*) FUN_0047f990(g_progressScriptNames[scene].m_name);
 			}
 			if (m_unk0x150) {
 				m_unk0x150->Activate((cCutsceneTarget*) m_unk0x64, 1);
@@ -296,7 +296,7 @@ int cFoyerManager::VTable0x18(float p_time)
 				break;
 			case 8: {
 				int index = g_unk0x554484->FUN_00411cb0(0);
-				cCutscene* scene = m_jumps[0][index - 7]; // FUN_00411cb0 returns 7 - 11
+				cEventList* scene = m_jumps[0][index - 7]; // FUN_00411cb0 returns 7 - 11
 				if (scene) {
 					scene->Activate((cCutsceneTarget*) m_unk0x64, 1);
 					m_unk0x154 = index;
@@ -319,7 +319,7 @@ int cFoyerManager::VTable0x18(float p_time)
 			break;
 		}
 
-		cCutscene* scene = m_unk0x150;
+		cEventList* scene = m_unk0x150;
 		m_unk0x150 = 0;
 		switch (m_unk0x154) {
 		case 3:
@@ -610,7 +610,7 @@ void cFoyerManager::GetJumpPointScriptFileName(sFileName* p_out, int p_a, int p_
 void cFoyerManager::NotifyScriptHasStarted(int p_i)
 {
 	if (p_i != -1) {
-		m_unk0x150 = (cCutscene*) FUN_0047f990(g_progressScriptNames[p_i].m_name);
+		m_unk0x150 = (cEventList*) FUN_0047f990(g_progressScriptNames[p_i].m_name);
 		if (m_unk0x150) {
 			m_unk0x154 = p_i;
 			m_state = 2;
@@ -623,7 +623,7 @@ void cFoyerManager::NotifyScriptHasStarted(int p_i)
 void cFoyerManager::ActivateJumpPointScript(int p_i)
 {
 	int j = g_unk0x554484->FUN_00411cb0(p_i);
-	cCutscene* cutscene = m_jumps[p_i][j - 7]; // FUN_00411cb0 returns 7 - 11
+	cEventList* cutscene = m_jumps[p_i][j - 7]; // FUN_00411cb0 returns 7 - 11
 	if (cutscene) {
 		if (!cutscene->IsRunning()) {
 			cutscene->Activate((cCutsceneTarget*) m_unk0x64, 1);
@@ -724,7 +724,7 @@ void cFoyerManager::SetChallengePositions(int p_a)
 
 	if (p_a == 1) {
 		if (g_unk0x554484->m_raceBits.HasWorldBeenVisited(0)) {
-			cCutscene* scene = (cCutscene*) FUN_0047f990("intro");
+			cEventList* scene = (cEventList*) FUN_0047f990("intro");
 			cFoyerNode* node = (cFoyerNode*) scene->GetActorSkeleton(1);
 			cPosRotObject* spot = (cPosRotObject*) FUN_004a37f0(&String24("intro2_sparkypos"), 1, 0);
 			node->m_inner.VTable0x20(&spot->m_pos);

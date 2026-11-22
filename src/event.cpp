@@ -77,7 +77,7 @@ void cCinematicEvent::VTable0x00()
 void cCinematicEvent::VTable0x04()
 {
 	if (m_shot.m_unk0x58 == 0.0f) {
-		m_shot.m_unk0x58 = ((cEventList*) m_list)->GetNextEventTime(m_time, 1) - m_time;
+		m_shot.m_unk0x58 = m_list->GetNextEventTime(m_time, 1) - m_time;
 	}
 
 	m_shot.m_unk0x54 = m_shot.m_unk0x58;
@@ -220,7 +220,7 @@ cTextBoxEvent::cTextBoxEvent(sEventDesc* p_desc)
 void cTextBoxEvent::VTable0x04()
 {
 	if (m_unk0x2c < 0.0f) {
-		m_unk0x2c = ((cEventList*) m_list)->GetNextEventTime(m_time, 2) - m_unk0x2c;
+		m_unk0x2c = m_list->GetNextEventTime(m_time, 2) - m_unk0x2c;
 	}
 
 	cLocalisationStringsManager* table = g_unk0x679b70;

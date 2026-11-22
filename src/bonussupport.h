@@ -27,8 +27,8 @@ typedef cAnimMaster cBonusLoops; // animmaster.h
 typedef cWalkerSkeleton cBonusPerson;
 
 // Sound or speech playing object returned by FUN_0047f990.
-class cCutscene;
-typedef cCutscene cBonusSound; // (scripttrigger.h; g13's cutscene.h)
+class cEventList;
+typedef cEventList cBonusSound; // (scripttrigger.h; g13's cutscene.h)
 
 // Sink behind the 0x80 member of gpRenderer (renderer / sound?).
 class cBonusSink {

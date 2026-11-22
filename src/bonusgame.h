@@ -46,7 +46,7 @@ class cCutsceneTarget; // cutscene.h
 
 // g_unk0x554470: cUnk0x554470 (cutscene.h). g_unk0x554484: cUnk0x554484 (startlights.h).
 // g_unk0x5544a0: cSecondaryEffectsManager (its m_unk0x58 is the cEffectScreenFades). FUN_0047f990 returns the
-// cCutscene (cBonusSound, bonussupport.h).
+// cEventList (cBonusSound, bonussupport.h).
 
 struct sUnk0x5544c4 {
 	char m_unk0x00[0x0c]; // 0x00

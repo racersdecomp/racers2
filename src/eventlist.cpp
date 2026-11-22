@@ -41,14 +41,14 @@ float g_unk0x572f90;
 // FUNCTION: LEGORACERS2 0x47ccd0
 void cEventList::FUN_0047ccd0(cEvent* p_event)
 {
-	m_events[m_eventCount] = p_event;
-	m_eventCount++;
+	m_events[m_numEvents] = p_event;
+	m_numEvents++;
 }
 
 // FUNCTION: LEGORACERS2 0x47cd00
 void cEventList::Build()
 {
-	cFile file(m_file.m_name, 0, 0);
+	cFile file(m_name.m_name, 0, 0);
 	int size = file.FUN_004a22c0();
 	g_unk0x572f84 = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size, "cEventList::Build - temp mem buffer");
 	file.FUN_004a2290(g_unk0x572f84, size, 1);
@@ -180,7 +180,7 @@ int cEventList::FUN_0047d070()
 float cEventList::GetNextEventTime(float p_time, int p_a)
 {
 	int i = 0;
-	int count = m_eventCount;
+	int count = m_numEvents;
 	int* ev;
 
 	if (0 < count) {
@@ -193,7 +193,7 @@ float cEventList::GetNextEventTime(float p_time, int p_a)
 		}
 	}
 
-	return m_unk0x9c0;
+	return m_endTime;
 
 found:
 	return *(float*) &ev[2];
@@ -361,13 +361,13 @@ void cEventList::KeywordGlobal()
 			m_unk0xac0 = String24(g_unk0x572f28);
 			break;
 		case 8:
-			m_unk0x9c0 = FUN_0047cfa0();
+			m_endTime = FUN_0047cfa0();
 			break;
 		case 9: {
 			m_unk0x9e8 = 1;
-			m_unk0x9d4 = FUN_0047cf50(1);
+			m_unk0x9d4 = (sCutscenePlaced*) FUN_0047cf50(1);
 			sMatrix33 m;
-			m.FUN_004a4d30((sQuat*) ((char*) m_unk0x9d4 + 0x64));
+			m.FUN_004a4d30(&m_unk0x9d4->m_rot);
 			float x = m.m_m[0][2];
 			m_unk0x9d8.m_x = x;
 			float y = m.m_m[1][2];
@@ -378,7 +378,7 @@ void cEventList::KeywordGlobal()
 		}
 		case 10:
 			m_unk0x9ec = 1;
-			m_unk0x9e4 = FUN_0047cf50(1);
+			m_unk0x9e4 = (sCutscenePlaced*) FUN_0047cf50(1);
 			break;
 		case 0x11: {
 			cObject* obj = FUN_0047cf50(0);
@@ -411,9 +411,9 @@ void cEventList::KeywordGlobal()
 			m_unk0x9c8 = 0;
 			break;
 		case 0xe:
-			m_unk0x68 = FUN_0047cf50(0);
+			m_unk0x68 = (int) FUN_0047cf50(0);
 			if (!m_unk0x68) {
-				m_unk0x68 = (cObject*) FUN_0047d070();
+				m_unk0x68 = FUN_0047d070();
 			}
 			break;
 		case 0x2a:

@@ -125,8 +125,8 @@ struct sEventPlayerRec {
 };
 
 // The event list the parser fills ("cEventList" in the script source): the cutscene (cutscene.h).
-class cCutscene;
-// cEventList (eventlist.h) is the same object; the events use it as the cCutscene.
+class cEventList;
+// cEventList (eventlist.h) is the same object; the events use it as the cEventList.
 
 
 

@@ -1110,7 +1110,7 @@ void cRaceManager::QuitRaceToBonus(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x40e9c0
-cCutscene* cRaceManager::GetEndOfRaceScript(int p_won)
+cEventList* cRaceManager::GetEndOfRaceScript(int p_won)
 {
 	if (gpRaceData->m_unk0x08 == 6) {
 		if (gpRaceData->m_unk0x0c == 0 || gpRaceData->m_unk0x10 == 5) {

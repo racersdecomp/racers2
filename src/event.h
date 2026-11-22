@@ -7,15 +7,16 @@
 // Unit 0x480360 - 0x481020: the event classes of the cinematic / animation script ("$shot", "$sound",
 // "$trigger" ... in the script files under GAME DATA\SCRIPTS). The script parser (0x47c000 - 0x480360)
 // fills in an sEventDesc on the stack and constructs one of these (each constructor is out of line and
-// returns this); the base class is called cEvent after the script source's cEventList / cEvent. The
-// subclass names are the vtable addresses because what each type is has not been established.
+// returns this); the base class is called cEvent after the script source's cEventList / cEvent (the
+// list, cutscene.h). The subclass names are the vtable addresses because what each type is has not
+// been established.
 
 // Description of an event as built by the parser: the owning list, the time, then fields that
 // depend on the type. SIZE 0x4c
 struct sEventDesc {
 	sEventDesc* FUN_00480440(); // reset to the defaults of a shot event
 
-	cCutscene* m_list;  // 0x00 (the cEventList, eventlist.h)
+	cEventList* m_list; // 0x00 (cutscene.h)
 	float m_time;       // 0x04
 	int m_unk0x08;      // 0x08
 	int m_unk0x0c;      // 0x0c
@@ -47,7 +48,7 @@ public:
 
 	int m_type;        // 0x04
 	float m_time;      // 0x08
-	cCutscene* m_list; // 0x0c
+	cEventList* m_list; // 0x0c
 };
 
 // Type 0.

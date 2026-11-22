@@ -10,7 +10,7 @@
 // m_name2) and shows the singleton's marker light above the cutscene's actor. Names of the members
 // are guesses.
 
-// The cutscene unit 0x47ee30 - 0x480360 (cCutscene, FUN_0047f820, FUN_0047f910).
+// The cutscene unit 0x47ee30 - 0x480360 (cEventList, FUN_0047f820, FUN_0047f910).
 #include "cutscene.h"
 
 // Something with a vtable whose slot 5 returns a position (the body at +0x58 of the player's
@@ -97,10 +97,10 @@ public:
 	Vector m_pos;              // 0x58
 	float m_radiusSq;         // 0x64
 	sFileName m_name1;        // 0x68
-	cCutscene* m_cutscene1;   // 0xe8
+	cEventList* m_cutscene1;   // 0xe8
 	sFileName m_name2;        // 0xec
-	cCutscene* m_cutscene2;   // 0x16c
-	cCutscene* m_active;      // 0x170
+	cEventList* m_cutscene2;   // 0x16c
+	cEventList* m_active;      // 0x170
 	int m_state;              // 0x174 0 = waiting, 1 = running, 2 = cooling down
 	int m_unk0x178;           // 0x178
 	int m_unk0x17c;           // 0x17c
