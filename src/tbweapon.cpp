@@ -162,8 +162,8 @@ void cTBWeapon::FUN_004a2f10()
 
 		cIndexBufferView* ib = m_mesh->FUN_inline_GetIndices();
 		if (ib->VTable0x04(0, 0x600, 1) == 1) {
-			short* idx = (short*) cMemManager::GetInstance()->FUN_004a40d0(0xc00, "Temp indices");
 			int n = 0;
+			short* idx = (short*) cMemManager::GetInstance()->FUN_004a40d0(0xc00, "Temp indices");
 			int base = 0;
 			do {
 				int col = 0;

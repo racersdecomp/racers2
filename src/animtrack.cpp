@@ -171,9 +171,9 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 					p.m_y = w2 * b->m_y + p.m_y;
 					p.m_z = w2 * b->m_z + p.m_z;
 					a++;
-					b++;
 					m_pose.m_pos = p;
 					m_pose.m_unk0x10 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+					b++;
 				}
 
 				if (p_flag) {

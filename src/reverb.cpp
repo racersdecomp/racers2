@@ -119,8 +119,8 @@ int cReverbGateway::FUN_0043d2d0(const sVec3* p_start, const sVec3* p_dir, const
 				}
 
 				if (crossing) {
-					sVec3* prev = &m_corners[3];
 					sVec3* cur = &m_corners[0];
+					sVec3* prev = &m_corners[3];
 					for (int i = 0; i < 4; prev = cur, i++, cur++) {
 						sVec3 a = *prev;
 						a -= q;

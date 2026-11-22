@@ -772,10 +772,10 @@ int cUnk0x67bafc::FUN_004d40a0(sVec3* p_pos, float p_radius, unsigned char* p_ou
 				if (minX >= min.m_x && maxX <= max.m_x && minZ >= min.m_z && maxZ <= max.m_z && top >= min.m_y &&
 					max.m_y + m_unk0xcc >= top) {
 					unsigned char log2 = *((unsigned char*) m_rowsBase + 5 + level * 8);
-					p_out[0] = (unsigned char) level;
 					int index = (cellZ << log2) + cellX;
 					p_out[1] = (unsigned char) ((index & 3) << 1);
 					*(short*) (p_out + 2) = (short) (index >> 2);
+					p_out[0] = (unsigned char) level;
 					return 1;
 				}
 			}

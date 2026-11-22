@@ -425,8 +425,8 @@ int sSkidSegment::FUN_0047a000(sSkidQuad* p_quad, const sVec3* p_pos, const sVec
 	if ((p_skid->m_flags & 3) == 0) {
 		m_b = p_quad->m_pos[3];
 		m_a = p_quad->m_pos[2];
-		m_age = t;
 		*(unsigned int*) &m_color = p_quad->m_color[2];
+		m_age = t;
 		m_index = p_skid->FUN_0047a770();
 		return 1;
 	}

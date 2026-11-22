@@ -435,8 +435,8 @@ void cBloodhound::FUN_004827c0(int p_direction)
 	int remaining = state->m_count;
 	int steps = remaining;
 	do {
-		int count = state->m_count;
 		index += p_direction;
+		int count = state->m_count;
 		if (index < 1) {
 			index = count;
 		} else if (index > count) {
