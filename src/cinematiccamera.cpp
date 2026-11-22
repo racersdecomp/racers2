@@ -21,7 +21,7 @@ const float g_unk0x5322ec = 40.0f;
 class cCinematicCameraFactory : public cObjectFactory {
 public:
 	cCinematicCameraFactory() : cObjectFactory("cCinematicCamera") {}
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x56f868
@@ -31,7 +31,7 @@ cCinematicCameraFactory g_cinematicCameraFactory;
 cObjectFactory* g_unk0x5435bc = &g_cinematicCameraFactory;
 
 // FUNCTION: LEGORACERS2 0x45b220
-cObject* cCinematicCameraFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cCinematicCameraFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cCinematicCamera(p_desc);
 }
@@ -40,7 +40,7 @@ cObject* cCinematicCameraFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc
 class cCinematicTargetFactory : public cObjectFactory {
 public:
 	cCinematicTargetFactory() : cObjectFactory("cCinematicTarget") {}
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x56f930
@@ -50,7 +50,7 @@ cCinematicTargetFactory g_cinematicTargetFactory;
 cObjectFactory* g_unk0x5435c0 = &g_cinematicTargetFactory;
 
 // FUNCTION: LEGORACERS2 0x45b280
-cObject* cCinematicTargetFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cCinematicTargetFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cCinematicTarget(p_desc);
 }
@@ -117,9 +117,9 @@ void cCinematicCamera::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x45b4a0
-void cCinematicCamera::FUN_004a2fe0()
+void cCinematicCamera::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	delete m_unk0x7c;
 }
 

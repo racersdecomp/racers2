@@ -133,7 +133,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time);
-	void FUN_004a2fe0();
+	void ShutDownObject();
 	void VTable0x3c(const sName24* p_name, void* p_data); // event handler
 	virtual int VTable0x50(); // 0x48fe60
 

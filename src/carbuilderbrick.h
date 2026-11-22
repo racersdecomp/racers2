@@ -18,8 +18,8 @@ public:
 
 	void FUN_004a2f10();                          // vtable+0x10
 	int VTable0x18(float p_time);                   // vtable+0x18 (p_time is a float)
-	void FUN_004a2fe0();                          // vtable+0x1c
-	void FUN_004aa790();                          // vtable+0x30
+	void ShutDownObject();                          // vtable+0x1c
+	void Render();                          // vtable+0x30
 	// FUNCTION: LEGORACERS2 0x403970
 	virtual int VTable0x50() { return sizeof(*this); } // vtable+0x50 (0x403970)
 
@@ -76,7 +76,7 @@ public:
 	int m_unk0xcc;                 // 0xcc
 	int m_unk0xd0;                 // 0xd0
 	cModel* m_model;        // 0xd4 model to show
-	cModel* m_origModel;    // 0xd8 model restored by FUN_004a2fe0
+	cModel* m_origModel;    // 0xd8 model restored by ShutDownObject
 	int m_unk0xdc;                 // 0xdc
 	sVec3 m_target;                // 0xe0
 	float m_destY;                 // 0xec

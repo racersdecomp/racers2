@@ -293,7 +293,7 @@ int cShootingStars::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4794d0
-void cShootingStars::FUN_004a2fe0()
+void cShootingStars::ShutDownObject()
 {
 	if (m_mesh) {
 		delete m_mesh;
@@ -304,11 +304,11 @@ void cShootingStars::FUN_004a2fe0()
 		delete m_stars;
 		m_stars = 0;
 	}
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x479a90
-void cShootingStars::FUN_004aa790()
+void cShootingStars::Render()
 {
 	cStarQueue* queue = (cStarQueue*) FUN_inline_EffectView()->m_unk0x7c;
 	queue->VTable0x00(5, 0, this, (queue->m_unk0x1c - 1) << queue->m_unk0x14);
@@ -344,7 +344,7 @@ void cShootingStars::VTable0x34(int p_unused)
 cShootingStarsFactory g_shootingStarsFactory = cShootingStarsFactory("cShootingStars");
 
 // FUNCTION: LEGORACERS2 0x479b70
-cObject* cShootingStarsFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cShootingStarsFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cShootingStars(p_desc);
 }

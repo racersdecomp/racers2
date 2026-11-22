@@ -94,8 +94,8 @@ public:
 
 	void FUN_004a2f10();           // slot 4 (0x4ce500): create the textures, find the model, build the path
 	int VTable0x18(float p_time);  // slot 6 (0x4ce6c0): update
-	void FUN_004a2fe0();           // slot 7 (0x4ce5f0): release the particles and textures
-	void FUN_004aa790();           // slot 12 (0x4cfc00): queue for drawing
+	void ShutDownObject();           // slot 7 (0x4ce5f0): release the particles and textures
+	void Render();           // slot 12 (0x4cfc00): queue for drawing
 	void VTable0x34(int p_a);      // slot 13 (0x4cfcf0): draw the particles
 
 	void FreeParticles();
@@ -166,8 +166,8 @@ public:
 
 	void FUN_004a2f10();           // slot 4 (0x4d02e0)
 	int VTable0x18(float p_time);  // slot 6 (0x4d0480): update
-	void FUN_004a2fe0();           // slot 7 (0x4d0400)
-	void FUN_004aa790();           // slot 12 (0x4d0890): queue for drawing
+	void ShutDownObject();           // slot 7 (0x4d0400)
+	void Render();           // slot 12 (0x4d0890): queue for drawing
 	void VTable0x34(int p_a);      // slot 13 (0x4d0940): draw the particles
 
 	void FUN_004d09d0(cUnk0x54* p_object, const sVec3* p_offset); // attach to the physics part of an object

@@ -75,8 +75,8 @@ public:
 
 	virtual void FUN_004a2f10();                  // 0x4f71f0 
 	virtual int VTable0x18(float p_time);         // 0x4f78b0 
-	virtual void FUN_004a2fe0();                  // 0x4f75c0
-	virtual void FUN_004aa790();                 // 0x4f8050
+	virtual void ShutDownObject();                  // 0x4f75c0
+	virtual void Render();                 // 0x4f8050
 	virtual void VTable0x34(int p_a);             // 0x4f81d0
 
 	void Drop();                                                       // stub
@@ -142,7 +142,7 @@ class cWaterSheetFactory : public cObjectFactory {
 public:
 	cWaterSheetFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // 0x4f8290
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x4f8290
 	virtual int VTable0x08() { return 2; }                            // 0x49a730
 	virtual int VTable0x0c(void* p_descV, int* p_size, int p_mode, unsigned int p_avail); // 0x4f82c0 (slot 3): convert an editor record
 };

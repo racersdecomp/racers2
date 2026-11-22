@@ -145,7 +145,7 @@ public:
 	cGmObj0xb4() : m_unk0x54(0), m_unk0x98(0), m_unk0x9c(0), m_unk0xa0(0) {}
 
 	// The real class is specialglyphs.h cUnk0x679b74 (its m_unk0x00 is this vtable pointer).
-	virtual void VTable0x00() { ((cUnk0x679b74*) this)->FUN_004334c0(); } // 0x4334c0 init
+	virtual void VTable0x00() { ((cUnk0x679b74*) this)->Initialise(); } // 0x4334c0 init
 	virtual void VTable0x04() { ((cUnk0x679b74*) this)->FUN_00433640(); } // 0x433640 shut down
 	void LoadTextures() { ((cUnk0x679b74*) this)->LoadTextures(); }
 	void UnloadTextures() { ((cUnk0x679b74*) this)->UnloadTextures(); }
@@ -360,7 +360,7 @@ public:
 	cLegoWorld(const char* p_name); // 0x49ae10: p_name points to a 0x80-byte file name
 
 	void FUN_004a2f10(); // vtable+0x10, 0x49ae80: load the world file
-	void FUN_004a2fe0(); // vtable+0x1c, 0x49b120: shut down
+	void ShutDownObject(); // vtable+0x1c, 0x49b120: shut down
 
 	void LoadLayerMask(const sName24& p_name, int p_a); // push a frame: create the objects of a layer
 	void FUN_0049b2e0(const sName24& p_name);         // pop a frame: delete its objects
@@ -376,14 +376,14 @@ public:
 	};
 
 	// m_fileName (0x58, from the base): the world file name
-	sGmWorldRecord* m_recordBuffer;  // 0xd8 the kept records, copied together
+	sGmWorldRecord* pWorldFile;  // 0xd8 the kept records, copied together
 	int m_numRecords;                // 0xdc
-	sGmWorldRecord* m_records[0xc80]; // 0xe0 pointers into m_recordBuffer
-	cLayerManager* m_layerManager;   // 0x32e0 created from the record named "ceLayerManager"
+	sGmWorldRecord* m_records[0xc80]; // 0xe0 pointers into pWorldFile
+	cLayerManager* pLayerManager;   // 0x32e0 created from the record named "ceLayerManager"
 	int m_numObjects;                // 0x32e4
 	cObject** m_objects;             // 0x32e8 objects in creation order
-	cObject** m_sortedObjects;       // 0x32ec the same, stably sorted by type category
-	int m_numFrames;                 // 0x32f0
+	cObject** ppSortedObjects;       // 0x32ec the same, stably sorted by type category
+	int NumLayerMasksLoaded;                 // 0x32f0
 	sFrame m_frames[10];             // 0x32f4
 };
 

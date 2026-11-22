@@ -207,7 +207,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x473ab0
 	cFxHost(cTypeId p_type, sGeneralMobileDesc* p_desc) : cGeneralMobile(p_type, p_desc) {}
 
-	void FUN_004aa790();       // 0x472d60 (slot 0x30): fade, then queue for drawing
+	void Render();       // 0x472d60 (slot 0x30): fade, then queue for drawing
 	void VTable0x34(int p_a);  // 0x472e20: release the model instance
 	void Body0x3c(int p_a, int p_b); // 0x473ae0 (body slot 0x3c): a contact with something that refuses
 

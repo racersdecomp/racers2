@@ -221,9 +221,9 @@ void cWeaponThunderBall::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x48efc0
-void cWeaponThunderBall::FUN_004a2fe0()
+void cWeaponThunderBall::ShutDownObject()
 {
-	cWeapon::FUN_004a2fe0();
+	cWeapon::ShutDownObject();
 	cUnk0x4af2f0* sm = FUN_004af2f0(1);
 	sm->VTable0x3c(m_fire);
 	sm->VTable0x3c(m_drop);
@@ -586,7 +586,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x48fbf0
-void cWeaponThunderBall::FUN_004aa790()
+void cWeaponThunderBall::Render()
 {
 	if (gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&m_pos, m_radius)) {
 		int n = ((cRendererView*) gpRenderer)->FUN_004bdf00(&m_pos) - 10;

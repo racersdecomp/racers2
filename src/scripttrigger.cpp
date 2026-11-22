@@ -103,9 +103,9 @@ void cScriptTrigger::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x47ea80
-void cScriptTrigger::FUN_004a2fe0()
+void cScriptTrigger::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	FUN_0047f910((const char*) &m_name2);
 	FUN_0047f910((const char*) &m_name1);
 }
@@ -208,7 +208,7 @@ void cScriptTrigger::Activate()
 }
 
 // FUNCTION: LEGORACERS2 0x47ed20
-void cScriptTrigger::FUN_004aa790()
+void cScriptTrigger::Render()
 {
 	if (m_unk0x17c != 0) {
 		cTriggerManager* marker = FUN_0047e360();
@@ -234,7 +234,7 @@ cScriptTriggerFactory g_scriptTriggerFactory = cScriptTriggerFactory("cScriptTri
 cObjectFactory* g_unk0x54868c = &g_scriptTriggerFactory;
 
 // FUNCTION: LEGORACERS2 0x47ee00
-cObject* cScriptTriggerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cScriptTriggerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cScriptTrigger((sScriptTriggerDesc*) p_desc);
 }

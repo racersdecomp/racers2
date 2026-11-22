@@ -241,17 +241,17 @@ void cLegoMiniFig::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x44f0d0
-void cLegoMiniFig::FUN_004a2fe0()
+void cLegoMiniFig::ShutDownObject()
 {
 	if (m_unk0x6c) {
 		m_unk0x68->m_unk0x48->m_unk0x08 = m_unk0x6c;
 	}
 
-	m_unk0x68->FUN_004a2fe0();
+	m_unk0x68->ShutDownObject();
 	ShutdownShield();
 	m_unk0x64->m_unk0x48->SetShadowable(0, 0, 1);
-	m_unk0x64->FUN_004a2fe0();
-	cObject::FUN_004a2fe0();
+	m_unk0x64->ShutDownObject();
+	cObject::ShutDownObject();
 	FUN_00451210();
 	if (m_unk0x80 <= 0 || m_unk0x80 > 2) {
 		g_renderer->UnloadTexture(m_unk0xe0, 1);

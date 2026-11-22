@@ -211,7 +211,7 @@ int cMultiFrameTexture::FUN_004c0070(char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4c00c0
-int cMultiFrameTexture::FUN_004c00c0()
+int cMultiFrameTexture::Load()
 {
 	char path[0x80];
 	char digits[0xc];
@@ -233,7 +233,7 @@ int cMultiFrameTexture::FUN_004c00c0()
 	m_unk0x06 &= 0xfffd;
 	name = path;
 	m_pos = 0;
-	m_frameCount = 0;
+	NumFrames = 0;
 	file.FUN_004a2290(buf, file.FUN_004a22c0(), 1);
 	file.Size();
 	strcpy(path, m_name);
@@ -258,7 +258,7 @@ int cMultiFrameTexture::FUN_004c00c0()
 				if (ext != 0) {
 					ext[4] = 0;
 					strcpy(name, line);
-					m_frames[m_frameCount] = g_renderer->LoadTexture(path, 0, -1, 1, 1);
+					m_frames[NumFrames] = g_renderer->LoadTexture(path, 0, -1, 1, 1);
 					char* d = digits;
 					for (p = ext + 5; p < lineEnd; p++) {
 						if (*p >= '0' && *p <= '9') {
@@ -269,8 +269,8 @@ int cMultiFrameTexture::FUN_004c00c0()
 						}
 					}
 					*d = 0;
-					m_times[m_frameCount] = strlen(digits) != 0 ? atoi(digits) : 1;
-					m_frameCount++;
+					Intervals[NumFrames] = strlen(digits) != 0 ? atoi(digits) : 1;
+					NumFrames++;
 				}
 			}
 			while (*p < ' ') {
@@ -283,17 +283,17 @@ int cMultiFrameTexture::FUN_004c00c0()
 	}
 done:
 	cMemorySystem::GetMemorySys()->Free(buf);
-	if (m_frameCount > 0) {
+	if (NumFrames > 0) {
 		scale = (float) (int) g_unk0x579140 * (1.0f / 30.0f);
 		scale *= g_unk0x579114;
 		g_renderer->VTable0x11c(m_id, m_frames[0]);
-		for (i = 1; i < m_frameCount; i++) {
-			m_times[i] += m_times[i - 1];
+		for (i = 1; i < NumFrames; i++) {
+			Intervals[i] += Intervals[i - 1];
 		}
-		for (i = 0; i < m_frameCount; i++) {
-			m_times[i] = FUN_inline_Round((float) m_times[i] * scale);
+		for (i = 0; i < NumFrames; i++) {
+			Intervals[i] = FUN_inline_Round((float) Intervals[i] * scale);
 		}
-		m_length = m_times[m_frameCount - 1];
+		m_length = Intervals[NumFrames - 1];
 		return 1;
 	}
 
@@ -305,12 +305,12 @@ void cMultiFrameTexture::FUN_004c03c0()
 {
 	int i;
 	unsigned int time;
-	if (0 < m_frameCount) {
+	if (0 < NumFrames) {
 		time = m_pos % m_length;
 		m_pos += FUN_inline_StepToInt();
 		i = 0;
-		if (0 < m_frameCount) {
-			short* end = m_times;
+		if (0 < NumFrames) {
+			short* end = Intervals;
 			do {
 				if (!((short) time < *end)) {
 					i++;
@@ -319,7 +319,7 @@ void cMultiFrameTexture::FUN_004c03c0()
 					g_renderer->VTable0x11c(m_id, m_frames[i]);
 					return;
 				}
-			} while (i < m_frameCount);
+			} while (i < NumFrames);
 		}
 	}
 }
@@ -331,20 +331,20 @@ void cMultiFrameTexture::FUN_004c0450()
 	short* frame;
 	g_renderer->UnloadTexture(m_id, 0);
 	i = 0;
-	if (0 < m_frameCount) {
+	if (0 < NumFrames) {
 		frame = m_frames;
 		do {
 			g_renderer->UnloadTexture(*frame, 1);
 			i++;
 			frame++;
-		} while (i < m_frameCount);
+		} while (i < NumFrames);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4c04a0
 void cMultiFrameTexture::FUN_004c04a0(unsigned int p_pos)
 {
-	g_renderer->VTable0x11c(m_id, m_frames[(m_frameCount * (int) (p_pos & 0xffff)) >> 16]);
+	g_renderer->VTable0x11c(m_id, m_frames[(NumFrames * (int) (p_pos & 0xffff)) >> 16]);
 }
 
 // FUNCTION: LEGORACERS2 0x4c04e0
@@ -875,7 +875,7 @@ void cRenderer::FUN_004c1540(cModelResources* p_resources, int p_value)
 {
 	for (int k = 0; k < 6; k++) {
 		int i;
-		for (i = 0; i < p_resources->m_count0; i++) {
+		for (i = 0; i < p_resources->NumTextureIndices; i++) {
 			cTextureObject* texture = VTable0x114(p_resources->GetTexture(i));
 			if (texture != 0) {
 				char* end = texture->m_name;
@@ -895,7 +895,7 @@ void cRenderer::FUN_004c1540(cModelResources* p_resources, int p_value)
 				}
 			}
 		}
-		if (i == p_resources->m_count0) {
+		if (i == p_resources->NumTextureIndices) {
 			m_unk0x4dc = 0;
 			return;
 		}

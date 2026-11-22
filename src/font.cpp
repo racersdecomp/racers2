@@ -221,40 +221,40 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		}
 	}
 
-	m_numIds = 0;
+	NumTextures = 0;
 	int tex = g_renderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
 	cursorY = 0;
 	cursorX = 0;
-	m_ids[m_numIds] = tex;
-	m_numIds++;
+	m_ids[NumTextures] = tex;
+	NumTextures++;
 
 	((sTgaImage*) &image)->LoadFile(p_file, 1);
 
 	float w = image.m_width;
 	float root = (float) sqrt(w * image.m_height);
-	m_texSize = FUN_inline_FloatToInt(root);
-	int pow2 = FUN_004a5dc0(m_texSize);
-	if (m_texSize < (pow2 >> 3) + (pow2 >> 1)) {
-		m_texSize = pow2 >> 1;
+	TextureSize = FUN_inline_FloatToInt(root);
+	int pow2 = FUN_004a5dc0(TextureSize);
+	if (TextureSize < (pow2 >> 3) + (pow2 >> 1)) {
+		TextureSize = pow2 >> 1;
 	}
 	else {
-		m_texSize = pow2;
+		TextureSize = pow2;
 	}
 
-	m_texSize = m_texSize < (int) FONT_DISPLAY->GetMaxTextureSize() ? m_texSize : (int) FONT_DISPLAY->GetMaxTextureSize();
+	TextureSize = TextureSize < (int) FONT_DISPLAY->GetMaxTextureSize() ? TextureSize : (int) FONT_DISPLAY->GetMaxTextureSize();
 
 	int bytes = (image.m_bpp & 0xff) >> 3;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	unsigned char* bitmap = (unsigned char*) mm->GetMemoryHigh(m_texSize * m_texSize * bytes, "Temp Font Bitmap");
-	FUN_inline_FontMemSet(bitmap, 0, m_texSize * m_texSize * bytes);
+	unsigned char* bitmap = (unsigned char*) mm->GetMemoryHigh(TextureSize * TextureSize * bytes, "Temp Font Bitmap");
+	FUN_inline_FontMemSet(bitmap, 0, TextureSize * TextureSize * bytes);
 
 	surf.m_palette = image.m_palette;
 	surf.m_kind = image.m_kind;
 	surf.m_flags.m_unk0 = image.m_flags.m_unk0;
 	surf.m_bpp = image.m_bpp;
 	surf.m_data = bitmap;
-	surf.m_width = (short) m_texSize;
-	surf.m_height = (short) m_texSize;
+	surf.m_width = (short) TextureSize;
+	surf.m_height = (short) TextureSize;
 	m_numGlyphs = image.m_width / p_cellWidth;
 	surf.m_levels = 1;
 
@@ -279,29 +279,29 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		if (maxCell < cellW) {
 			maxCell = cellW;
 		}
-		if (cellW + cursorX > m_texSize) {
+		if (cellW + cursorX > TextureSize) {
 			cursorY += cellH;
 			cursorX = 0;
 		}
-		if (cellH + cursorY > m_texSize) {
+		if (cellH + cursorY > TextureSize) {
 			ok = FONT_DISPLAY->VTable0x0d4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
 			if (!ok) {
 				((sTgaImage*) &image)->~sTgaImage();
 				return 0;
 			}
 			FONT_DISPLAY->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
-			FUN_inline_FontMemSet(bitmap, 0, m_texSize * m_texSize * bytes);
+			FUN_inline_FontMemSet(bitmap, 0, TextureSize * TextureSize * bytes);
 			tex = g_renderer->LoadTexture(g_unk0x553888, 0, 0, 0, 1);
 			cursorY = 0;
 			cursorX = 0;
-			m_ids[m_numIds] = tex;
-			m_numIds++;
+			m_ids[NumTextures] = tex;
+			NumTextures++;
 		}
 
 		int h2 = cellH - 2;
 		for (int k = 0; k < h2; k++) {
 			unsigned char* from = src + (image.m_width * (lastRow - k) + first) * bytes;
-			unsigned char* to = bitmap + (((cursorY + 1 + k) * m_texSize + cursorX + 1) * bytes);
+			unsigned char* to = bitmap + (((cursorY + 1 + k) * TextureSize + cursorX + 1) * bytes);
 			MemCopy(to, from, (cellW - 2) * bytes);
 		}
 
@@ -336,16 +336,16 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 
 	glyph = m_glyphs;
 	for (n = numGlyphs; n > 0; n--) {
-		glyph->m_u = 0.49f / (float) m_texSize + (1.0f / (float) m_texSize) * glyph->m_u;
-		glyph->m_du = (glyph->m_w - 1.0f) * (1.0f / (float) m_texSize);
+		glyph->m_u = 0.49f / (float) TextureSize + (1.0f / (float) TextureSize) * glyph->m_u;
+		glyph->m_du = (glyph->m_w - 1.0f) * (1.0f / (float) TextureSize);
 		if (glyph->m_texture == tex) {
 			float height = (float) surf.m_height;
 			glyph->m_v = 0.49f / height + glyph->m_v / height;
 			glyph->m_dv = (1.0f / height) * (glyph->m_h - 1.0f);
 		}
 		else {
-			glyph->m_v = 0.49f / (float) m_texSize + (1.0f / (float) m_texSize) * glyph->m_v;
-			glyph->m_dv = (glyph->m_h - 1.0f) * (1.0f / (float) m_texSize);
+			glyph->m_v = 0.49f / (float) TextureSize + (1.0f / (float) TextureSize) * glyph->m_v;
+			glyph->m_dv = (glyph->m_h - 1.0f) * (1.0f / (float) TextureSize);
 		}
 		glyph++;
 	}
@@ -373,7 +373,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		digit++;
 	}
 
-	MemCopy(m_charmap, charmap, 0x100);
+	MemCopy(CharacterLookup, charmap, 0x100);
 	((sTgaImage*) &image)->~sTgaImage();
 	return 1;
 }
@@ -398,7 +398,7 @@ sFontTga::sFontTga()
 // FUNCTION: LEGORACERS2 0x4c3db0
 int cFont::FUN_004c3db0(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_width)
 {
-	sFontGlyph* glyph = &m_glyphs[m_charmap[p_char]];
+	sFontGlyph* glyph = &m_glyphs[CharacterLookup[p_char]];
 
 	p_quad->m_mat.m_texture = glyph->m_texture;
 	p_quad->m_uv[0].m_x = glyph->m_u;
@@ -429,7 +429,7 @@ int cFont::GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_widt
 		}
 	}
 
-	*p_width = (m_glyphs[m_charmap[*p_text]].m_w + m_unk0x2c) * m_unk0x14;
+	*p_width = (m_glyphs[CharacterLookup[*p_text]].m_w + m_unk0x2c) * m_unk0x14;
 	return 1;
 }
 
@@ -440,7 +440,7 @@ void cFont::FUN_004c3ed0(int p_id, cFont* p_parent)
 	*this = *p_parent;
 	m_id = p_id;
 
-	for (int i = 0; i < m_numIds; i++) {
+	for (int i = 0; i < NumTextures; i++) {
 		g_renderer->FUN_004c0ec0(m_ids[i]);
 	}
 }

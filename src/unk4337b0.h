@@ -56,7 +56,7 @@ public:
 	int m_unk0x04;           // 0x04 -1 or an id
 	float m_unk0x08;         // 0x08
 	float m_time;            // 0x0c
-	float m_lastTime;        // 0x10
+	float m_TimeOfLastRender;        // 0x10
 	float m_target[5];       // 0x14
 	float m_level[5];        // 0x28
 	float m_rate[5];         // 0x3c

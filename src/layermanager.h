@@ -42,7 +42,7 @@ class cLayerManagerFactory : public cObjectFactory {
 public:
 	cLayerManagerFactory() : cObjectFactory("cLayerManager") {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // vtable+0x04, 0x4e6510 here
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // vtable+0x04, 0x4e6510 here
 };
 
 // Base of the world object (vtable 0x534ac8, constructor inlined at 0x49ae00): an object that loads

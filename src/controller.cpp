@@ -17,7 +17,7 @@
 
 // FUNCTION: LEGORACERS2 0x4b7b80
 cController::cController(int p_record)
-	: m_valid(1), m_owner(NULL), m_device(0), m_history(NULL), m_numBindings(0)
+	: m_valid(1), m_owner(NULL), m_device(0), m_history(NULL), NumMappings(0)
 {
 	m_unk0x168 = NULL;
 	m_lastFrame = -1;
@@ -73,7 +73,7 @@ int cControlInterface::FUN_004b7c70(int p_keep)
 			m_records[i]->m_record = 1;
 		}
 
-		((cSecondaryEffectsManager*) m_records[i])->cSecondaryEffectsManager::FUN_004aa790();
+		((cSecondaryEffectsManager*) m_records[i])->cSecondaryEffectsManager::Render();
 		m_records[i]->m_valid = 1;
 	}
 
@@ -113,14 +113,14 @@ void cController::FUN_004b7d80(void* p_owner, int p_device, int p_unused)
 // FUNCTION: LEGORACERS2 0x4b7da0
 void cController::FUN_004b7da0(const sControllerBinding* p_binding)
 {
-	m_bindings[m_numBindings] = *p_binding;
-	m_numBindings++;
+	ControlMappings[NumMappings] = *p_binding;
+	NumMappings++;
 }
 
 // FUNCTION: LEGORACERS2 0x4b7dd0
 cControllerInputDevice* cController::GetRealDevice()
 {
-	if (m_numBindings == 0) {
+	if (NumMappings == 0) {
 		return NULL;
 	}
 
@@ -144,7 +144,7 @@ cControllerInputDevice* cController::GetRealDevice()
 // FUNCTION: LEGORACERS2 0x4b7e30
 sControllerBinding* cController::FUN_004b7e30(int p_index)
 {
-	return &m_bindings[p_index];
+	return &ControlMappings[p_index];
 }
 
 // FUNCTION: LEGORACERS2 0x4b7e40
@@ -576,7 +576,7 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 		snap = 1;
 	}
 
-	for (unsigned int n = 0; n < (unsigned int) p_record->m_numBindings; n++) {
+	for (unsigned int n = 0; n < (unsigned int) p_record->NumMappings; n++) {
 		sControllerBinding* binding = p_record->FUN_004b7e30(n);
 		cControllerInputDevice* device = p_record->m_unk0x168;
 		if (!device) {

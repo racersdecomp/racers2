@@ -63,7 +63,7 @@ const float g_unk0x55e264 = 1.0f / g_k0x52f7dc;
 cRaceStartPosFactory g_raceStartPosFactory = cRaceStartPosFactory("cRaceStartPos");
 
 // FUNCTION: LEGORACERS2 0x40ecb0
-cObject* cRaceStartPosFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cRaceStartPosFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -73,7 +73,7 @@ cObject* cRaceStartPosFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x40ed60
-void cStartLights::FUN_0040ed60()
+void cStartLights::Initialise()
 {
 	int i;
 
@@ -148,7 +148,7 @@ int cStartLights::FUN_0040edb0()
 }
 
 // FUNCTION: LEGORACERS2 0x40ef50
-void cStartLights::FUN_0040ef50()
+void cStartLights::Render()
 {
 	if (m_flag == 1 && m_nodes[0]) {
 		int dist = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_nodes[0]->m_unk0x10);
@@ -197,7 +197,7 @@ void cStartLights::FUN_0040f010(int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x40f0a0
-void cStartLights::FUN_0040f0a0()
+void cStartLights::Shutdown()
 {
 	sUnk0x67a318Node** p = m_nodes;
 
@@ -361,12 +361,12 @@ void cPointLight::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x40f790
-void cStartLightsManager::FUN_004a2fe0()
+void cStartLightsManager::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 
 	if (m_unk0xac) {
-		m_unk0xac->FUN_004a2fe0();
+		m_unk0xac->ShutDownObject();
 		if (m_unk0xac) {
 			delete m_unk0xac;
 		}
@@ -458,7 +458,7 @@ void cStartLightsManager::Begin(int p_a)
 
 			m_unk0x98 = 0;
 			m_unk0x9c = g_k0x52f7c0;
-			m_lights.FUN_0040ed60();
+			m_lights.Initialise();
 			m_lights.SetupLights();
 	}
 }
@@ -567,7 +567,7 @@ void cStartLightsManager::FUN_00410040()
 	FUN_00410090(0, 0);
 	FUN_00410090(1, 0);
 	FUN_00410090(2, 0);
-	m_lights.FUN_0040f0a0();
+	m_lights.Shutdown();
 	m_unk0xa0->VTable0x38();
 	m_unk0xa4->VTable0x38();
 }
@@ -646,9 +646,9 @@ float cStartLightsManager::FUN_00410280()
 }
 
 // FUNCTION: LEGORACERS2 0x410330
-void cStartLightsManager::FUN_004aa790()
+void cStartLightsManager::Render()
 {
-	m_lights.FUN_0040ef50();
+	m_lights.Render();
 }
 
 
@@ -687,14 +687,14 @@ void cStartOfRace::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x410470
-void cStartOfRace::FUN_004a2fe0()
+void cStartOfRace::ShutDownObject()
 {
-	m_lights->FUN_004a2fe0();
+	m_lights->ShutDownObject();
 	if (m_lights) {
 		delete m_lights;
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x4104a0

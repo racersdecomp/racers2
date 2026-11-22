@@ -72,10 +72,10 @@ cMenuBox::cMenuBox()
 {
 	m_type = 6;
 	for (int i = 0; i < 9; i++) {
-		m_main[i] = 0;
+		m_pOverlays[i] = 0;
 		m_shadow[i] = 0;
 		m_extra[i] = 0;
-		m_extraShadow[i] = 0;
+		m_pTabShadowOverlays[i] = 0;
 	}
 }
 
@@ -89,19 +89,19 @@ void cMenuBox::FUN_00417d40()
 	m_timer = 0.0f;
 	m_unk0x64 = -1;
 	m_style = -1;
-	m_newStyle = -1;
+	m_NextMenuBoxType = -1;
 	m_pos = sVec2(0.0f, 0.0f);
-	m_newPos = sVec2(0.0f, 0.0f);
+	m_NextMenuBoxPos = sVec2(0.0f, 0.0f);
 	m_size = sVec2(0.0f, 0.0f);
-	m_newSize = sVec2(0.0f, 0.0f);
-	m_dim = 0;
-	m_newDim = 0;
-	m_hasExtra = 0;
-	m_newHasExtra = 0;
-	m_extraPos = sVec2(0.0f, 0.0f);
-	m_newExtraPos = sVec2(0.0f, 0.0f);
+	m_NextMenuBoxSize = sVec2(0.0f, 0.0f);
+	m_CurrMenuTrans = 0;
+	m_NextMenuTrans = 0;
+	m_CurrTabActive = 0;
+	m_NextTabActive = 0;
+	m_CurrTabPos = sVec2(0.0f, 0.0f);
+	m_NextTabPos = sVec2(0.0f, 0.0f);
 	m_extraSize = sVec2(0.0f, 0.0f);
-	m_newExtraSize = sVec2(0.0f, 0.0f);
+	m_NextTabSize = sVec2(0.0f, 0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x417e30
@@ -123,33 +123,33 @@ void cMenuBox::Begin(int p_kind, void* p_source)
 		int flag = item->m_unk0x24;
 		cUnk0x5544a8* mgr = g_unk0x5544a8;
 		if (flag == 0) {
-			m_newStyle = 3;
+			m_NextMenuBoxType = 3;
 		}
 		else if ((~mgr->m_unk0x218 & 1) == 0) {
-			m_newStyle = 0;
+			m_NextMenuBoxType = 0;
 		}
 		else {
-			m_newStyle = 1;
+			m_NextMenuBoxType = 1;
 		}
-		m_newHasExtra = item->m_unk0x20;
+		m_NextTabActive = item->m_unk0x20;
 		int type = 6;
 		if (flag == 0) {
 			type = 7;
 		}
 		m_type = type;
-		GetMenuBoxPosAndSize(m_newStyle, &m_newPos, &m_newSize, &m_newExtraPos, &m_newExtraSize, &m_newDim);
+		GetMenuBoxPosAndSize(m_NextMenuBoxType, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans);
 		m_timer = g_tipGrowStart;
 		m_phase = 3;
 		FUN_00418a10(3);
 		main = 1;
-		extra = m_newHasExtra;
+		extra = m_NextTabActive;
 		break;
 	}
 	case 2:
-		m_newStyle = 0;
-		m_newHasExtra = 0;
+		m_NextMenuBoxType = 0;
+		m_NextTabActive = 0;
 		m_type = 10;
-		GetMenuBoxPosAndSize(0, &m_newPos, &m_newSize, &m_newExtraPos, &m_newExtraSize, &m_newDim);
+		GetMenuBoxPosAndSize(0, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans);
 		m_timer = g_tipGrowStart;
 		m_phase = 3;
 		FUN_00418a10(3);
@@ -157,9 +157,9 @@ void cMenuBox::Begin(int p_kind, void* p_source)
 		extra = 0;
 		break;
 	case 3:
-		m_newStyle = 0;
-		m_newHasExtra = 0;
-		GetMenuBoxPosAndSize(0, &m_newPos, &m_newSize, &m_newExtraPos, &m_newExtraSize, &m_newDim);
+		m_NextMenuBoxType = 0;
+		m_NextTabActive = 0;
+		GetMenuBoxPosAndSize(0, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans);
 		m_timer = g_tipGrowStart;
 		m_phase = 3;
 		FUN_00418a10(3);
@@ -180,10 +180,10 @@ void cMenuBox::GrabOverlays(int p_main, int p_extra)
 		*(sColor*) &desc.m_color = sColor(0xff, 0xff, 0xff, 0xc8);
 		if (p_main) {
 			for (int i = 0; i < 9; i++) {
-				if (!m_main[i]) {
-					m_main[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
-					m_main[i]->SetVisibility(0);
-					m_main[i]->SetLayer(m_type);
+				if (!m_pOverlays[i]) {
+					m_pOverlays[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+					m_pOverlays[i]->SetVisibility(0);
+					m_pOverlays[i]->SetLayer(m_type);
 				}
 				if (!m_shadow[i]) {
 					m_shadow[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
@@ -200,11 +200,11 @@ void cMenuBox::GrabOverlays(int p_main, int p_extra)
 					m_extra[i]->SetVisibility(0);
 					m_extra[i]->SetLayer(7);
 				}
-				if (!m_extraShadow[i]) {
-					m_extraShadow[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
-					m_extraShadow[i]->SetVisibility(0);
-					m_extraShadow[i]->SetLayer(5);
-					m_extraShadow[i]->SetColour((unsigned int*) &sColor(0, 0, 0, 0x80));
+				if (!m_pTabShadowOverlays[i]) {
+					m_pTabShadowOverlays[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+					m_pTabShadowOverlays[i]->SetVisibility(0);
+					m_pTabShadowOverlays[i]->SetLayer(5);
+					m_pTabShadowOverlays[i]->SetColour((unsigned int*) &sColor(0, 0, 0, 0x80));
 				}
 			}
 		}
@@ -228,7 +228,7 @@ void cMenuBox::ReturnOverlays()
 		p--;
 		i--;
 	} while (i);
-	p = &m_main[8];
+	p = &m_pOverlays[8];
 	i = 9;
 	do {
 		if (p[9]) {
@@ -281,7 +281,7 @@ void cMenuBox::Update(float p_time)
 		return;
 	}
 	if (kind == 0) {
-		page = FUN_00418fd0(&m_newStyle, &m_newHasExtra);
+		page = FUN_00418fd0(&m_NextMenuBoxType, &m_NextTabActive);
 		if (page != m_unk0x64 && g_unk0x5544a8->m_unk0x1a4 != 0) {
 			m_unk0x64 = page;
 			m_phase = 1;
@@ -290,22 +290,22 @@ void cMenuBox::Update(float p_time)
 		}
 	}
 	else if ((kind == 3 || kind == 2) && *(int*) m_source != 0) {
-		GetMenuBoxPosAndSize(m_newStyle, &pos, &size, &m_newExtraPos, &m_newExtraSize, &m_newDim);
+		GetMenuBoxPosAndSize(m_NextMenuBoxType, &pos, &size, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans);
 		if (m_phase == 0) {
 			curPos = m_pos;
 			curSize = m_size;
 		}
 		else {
-			curPos = m_newPos;
-			curSize = m_newSize;
+			curPos = m_NextMenuBoxPos;
+			curSize = m_NextMenuBoxSize;
 		}
 		if (FUN_inline_AbsBits(curPos.m_x - pos.m_x) <= 0.0001f && FUN_inline_AbsBits(curPos.m_y - pos.m_y) <= 0.0001f
 			&& FUN_inline_AbsBits(curSize.m_x - size.m_x) <= 0.0001f
 			&& FUN_inline_AbsBits(curSize.m_y - size.m_y) <= 0.0001f) {
 		}
 		else {
-			m_newPos = pos;
-			m_newSize = size;
+			m_NextMenuBoxPos = pos;
+			m_NextMenuBoxSize = size;
 			m_timer = g_tipGrowStart;
 			m_phase = 3;
 			FUN_00418a10(3);
@@ -319,7 +319,7 @@ void cMenuBox::Update(float p_time)
 		if (dt < g_tipMainStart) {
 			step = (dt - g_tipMainStart) + p_time;
 		}
-		if (m_hasExtra) {
+		if (m_CurrTabActive) {
 			sPoint2 v = m_velocity;
 			v *= step;
 			m_extraSize += v;
@@ -329,7 +329,7 @@ void cMenuBox::Update(float p_time)
 			if (m_extraSize.m_y < 0.0f) {
 				m_extraSize.m_y = 0.0f;
 			}
-			SetUpMenuBoxOverlays(m_style, &m_extraPos, &m_extraSize, 1);
+			SetUpMenuBoxOverlays(m_style, &m_CurrTabPos, &m_extraSize, 1);
 		}
 		p_time = p_time - step;
 		if (m_timer <= g_tipMainStart) {
@@ -357,11 +357,11 @@ void cMenuBox::Update(float p_time)
 		p_time = p_time - step;
 		if (m_timer <= g_tipGrowStart) {
 			if (m_kind == 0) {
-				if (GetMenuBoxPosAndSize(m_newStyle, &m_newPos, &m_newSize, &m_newExtraPos, &m_newExtraSize, &m_newDim)) {
+				if (GetMenuBoxPosAndSize(m_NextMenuBoxType, &m_NextMenuBoxPos, &m_NextMenuBoxSize, &m_NextTabPos, &m_NextTabSize, &m_NextMenuTrans)) {
 					m_phase = 3;
 					FUN_00418a10(3);
 					ReturnOverlays();
-					GrabOverlays(m_newStyle != -1, m_newHasExtra);
+					GrabOverlays(m_NextMenuBoxType != -1, m_NextTabActive);
 				}
 			}
 			else {
@@ -391,11 +391,11 @@ void cMenuBox::Update(float p_time)
 		if (m_timer < 0.0f) {
 			step = p_time + m_timer;
 		}
-		if (m_hasExtra) {
+		if (m_CurrTabActive) {
 			sPoint2 v = m_velocity;
 			v *= step;
 			m_extraSize += v;
-			SetUpMenuBoxOverlays(m_style, &m_extraPos, &m_extraSize, 1);
+			SetUpMenuBoxOverlays(m_style, &m_CurrTabPos, &m_extraSize, 1);
 		}
 		if (m_timer <= 0.0f) {
 			m_phase = 0;
@@ -432,8 +432,8 @@ void cMenuBox::SetClipWindow()
 	case 0: {
 		cUnk0x5544a8* mgr = (cUnk0x5544a8*) m_source;
 		mgr->FUN_004236a0(&min, &max);
-		if (m_hasExtra) {
-			sVec2 extraMin = m_extraPos;
+		if (m_CurrTabActive) {
+			sVec2 extraMin = m_CurrTabPos;
 			sVec2 extraMax = extraMin;
 			extraMax += m_extraSize;
 			mgr->SetTabClipWindow(&extraMin, &extraMax);
@@ -457,7 +457,7 @@ void cMenuBox::FUN_004189a0()
 	m_unk0x64 = -1;
 	m_style = -1;
 	m_size = sVec2(0.0f, 0.0f);
-	m_hasExtra = 0;
+	m_CurrTabActive = 0;
 	m_extraSize = sVec2(0.0f, 0.0f);
 }
 
@@ -480,22 +480,22 @@ void cMenuBox::FUN_00418a10(int p_phase)
 		break;
 	case 3:
 		if (m_size.m_y < 0.01f) {
-			m_size.m_x = m_newSize.m_x;
+			m_size.m_x = m_NextMenuBoxSize.m_x;
 		}
-		target = m_newSize;
+		target = m_NextMenuBoxSize;
 		cur = m_size;
 		inv = 1.0f / g_tipMainTime;
-		m_style = m_newStyle;
-		m_pos = m_newPos;
-		m_dim = m_newDim;
-		m_hasExtra = m_newHasExtra;
-		m_extraPos = m_newExtraPos;
+		m_style = m_NextMenuBoxType;
+		m_pos = m_NextMenuBoxPos;
+		m_CurrMenuTrans = m_NextMenuTrans;
+		m_CurrTabActive = m_NextTabActive;
+		m_CurrTabPos = m_NextTabPos;
 		break;
 	case 4:
 		if (m_extraSize.m_x < 0.01f) {
-			m_extraSize.m_y = m_newExtraSize.m_y;
+			m_extraSize.m_y = m_NextTabSize.m_y;
 		}
-		target = m_newExtraSize;
+		target = m_NextTabSize;
 		cur = m_extraSize;
 		inv = 1.0f / g_tipExtraTime;
 		break;
@@ -520,7 +520,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 	if (p_second != 0) {
 		corner = g_tipExtraCorner;
 		mainp = &m_extra[0];
-		shadowp = &m_extraShadow[0];
+		shadowp = &m_pTabShadowOverlays[0];
 		origin = *p_pos;
 		base = p_style == 1 ? 0xe0 : 0xd7;
 	}
@@ -536,7 +536,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 			corner = g_tipShadowDefault;
 			break;
 		}
-		mainp = &m_main[0];
+		mainp = &m_pOverlays[0];
 		shadowp = &m_shadow[0];
 		origin = *p_size;
 		origin *= -0.5f;
@@ -622,7 +622,7 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 		(*mainp)->SetSize(&size);
 		*(sSpriteTexEntry*) ((char*) *mainp + 0x30) = *entry;
 		(*mainp)->SetVisibility(1);
-		if (m_dim != 0) {
+		if (m_CurrMenuTrans != 0) {
 			(*mainp)->SetAlpha(200);
 		}
 		else {
@@ -771,9 +771,9 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size,
 // FUNCTION: LEGORACERS2 0x419410
 void cMenuBoxManager::FUN_00419410()
 {
-	m_lastPage = -1;
-	m_lastState = -1;
-	m_hud = 0;
+	m_CurrMenuType = -1;
+	m_NextMenuType = -1;
+	m_Mode = 0;
 	cMenuBox** box = m_boxes;
 	for (int i = 6; i; i--) {
 		if (*box == 0) {
@@ -789,8 +789,8 @@ void cMenuBoxManager::FUN_00419410()
 // FUNCTION: LEGORACERS2 0x419470
 void cMenuBoxManager::ShutDown()
 {
-	if (m_hud) {
-		g_unk0x554488->RemoveMenuBoxTextures(m_hud);
+	if (m_Mode) {
+		g_unk0x554488->RemoveMenuBoxTextures(m_Mode);
 	}
 	cMenuBox** box = &m_boxes[5];
 	for (int i = 6; i; i--) {
@@ -808,8 +808,8 @@ void cMenuBoxManager::ShutDown()
 // FUNCTION: LEGORACERS2 0x4194c0
 void cMenuBoxManager::Begin(int p_hud)
 {
-	if (m_hud == 0 && p_hud != 0) {
-		m_hud = p_hud;
+	if (m_Mode == 0 && p_hud != 0) {
+		m_Mode = p_hud;
 		g_unk0x554488->LoadMenuBoxTextures(p_hud);
 		SwitchOnOff(1);
 	}
@@ -818,23 +818,23 @@ void cMenuBoxManager::Begin(int p_hud)
 // FUNCTION: LEGORACERS2 0x4194f0
 void cMenuBoxManager::End()
 {
-	if (m_hud) {
-		g_unk0x554488->RemoveMenuBoxTextures(m_hud);
+	if (m_Mode) {
+		g_unk0x554488->RemoveMenuBoxTextures(m_Mode);
 		SwitchOnOff(0);
-		m_hud = 0;
+		m_Mode = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x419520
 void cMenuBoxManager::Update(float p_time)
 {
-	if (m_enabled && m_hud) {
+	if (m_enabled && m_Mode) {
 		cUnk0x5544a8* menu = g_unk0x5544a8;
-		if (menu->m_screen != m_lastPage) {
-			m_lastPage = menu->m_screen;
+		if (menu->m_screen != m_CurrMenuType) {
+			m_CurrMenuType = menu->m_screen;
 			int count = 3;
 			cMenuBox** box = &m_boxes[3];
-			cMenuItem** item = menu->m_pages;
+			cMenuItem** item = menu->pMenuItems;
 			for (int i = 18; i; i--) {
 				cMenuItem* it = *item;
 				if (it && it->m_active && it->m_unk0x1c) {
@@ -847,8 +847,8 @@ void cMenuBoxManager::Update(float p_time)
 				m_boxes[count]->FUN_00418260();
 			}
 		}
-		if (menu->m_target != m_lastState) {
-			m_lastState = menu->m_target;
+		if (menu->m_target != m_NextMenuType) {
+			m_NextMenuType = menu->m_target;
 			cMenuBox** box = &m_boxes[3];
 			for (int n = 3; n; n--) {
 				(*box)->FUN_00418230();
@@ -890,7 +890,7 @@ void cMenuBoxManager::Update(float p_time)
 void cMenuBoxManager::SwitchOnOff(int p_enable)
 {
 	// 0x4196a8 is the tail of this function (the hide loop), not a function of its own.
-	if (m_hud != 0 || p_enable != 0) {
+	if (m_Mode != 0 || p_enable != 0) {
 		m_enabled = p_enable;
 		if (p_enable != 0) {
 			m_boxes[0]->Begin(0, g_unk0x5544a8);

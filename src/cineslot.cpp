@@ -103,9 +103,9 @@ const tCineInit g_cineInitTable[10] = { &cCinematicOperator::FUN_00479030, &cCin
 	&cCinematicOperator::FUN_00479030, &cCinematicOperator::FUN_0045c920, &cCinematicOperator::FUN_0045c990, &cCinematicOperator::FUN_00479030,
 	&cCinematicOperator::FUN_00479030, &cCinematicOperator::FUN_0045c9e0, &cCinematicOperator::FUN_00479030 };
 // GLOBAL: LEGORACERS2 0x532508
-const tCineUpdate g_cineUpdateTable[10] = { &cCinematicOperator::FUN_0045d270, &cCinematicOperator::FUN_0045cdc0, &cCinematicOperator::FUN_0045ce20,
-	&cCinematicOperator::FUN_0045ced0, &cCinematicOperator::FUN_0045cf70, &cCinematicOperator::FUN_0045d0a0, &cCinematicOperator::FUN_0045d160,
-	&cCinematicOperator::FUN_0045d270, &cCinematicOperator::FUN_0045d280, &cCinematicOperator::FUN_0045d3b0 };
+const tCineUpdate g_cineUpdateTable[10] = { &cCinematicOperator::FUN_0045d270, &cCinematicOperator::FUN_0045cdc0, &cCinematicOperator::UpdateShotFixedObject,
+	&cCinematicOperator::UpdateShotFixedPath, &cCinematicOperator::UpdateShotObjectStatic, &cCinematicOperator::UpdateShotObjectObject, &cCinematicOperator::UpdateShotObjectPath,
+	&cCinematicOperator::FUN_0045d270, &cCinematicOperator::UpdateShotPathObject, &cCinematicOperator::UpdateShotPathPath };
 // GLOBAL: LEGORACERS2 0x532530
 const tCineFov g_cineFovTable[9] = { &cCinematicOperator::FUN_0045cbe0, &cCinematicOperator::FUN_0045cbf0, &cCinematicOperator::FUN_0045cc00,
 	&cCinematicOperator::FUN_0045cc50, &cCinematicOperator::FUN_0045cca0, &cCinematicOperator::FUN_0045cd10, &cCinematicOperator::FUN_0045cdb0,
@@ -335,7 +335,7 @@ int cCinematicOperator::FUN_0045cdc0(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45ce20
-int cCinematicOperator::FUN_0045ce20(float p_dt)
+int cCinematicOperator::UpdateShotFixedObject(float p_dt)
 {
 	sVec3* camPos = &m_entry.m_unk0x50->m_unk0x58;
 	UpdateCamTargetPosition(p_dt);
@@ -354,7 +354,7 @@ int cCinematicOperator::FUN_0045ce20(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45ced0
-int cCinematicOperator::FUN_0045ced0(float p_dt)
+int cCinematicOperator::UpdateShotFixedPath(float p_dt)
 {
 	sVec3 from = m_entry.m_unk0x50->m_unk0x58;
 	sVec3* p = m_entry.m_unk0x4c->GetPoint(m_unk0x80 * m_unk0x78);
@@ -372,7 +372,7 @@ int cCinematicOperator::FUN_0045ced0(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45cf70
-int cCinematicOperator::FUN_0045cf70(float p_dt)
+int cCinematicOperator::UpdateShotObjectStatic(float p_dt)
 {
 	if (m_entry.m_unk0x18 == 8) {
 		DoFirstPersonView();
@@ -405,7 +405,7 @@ int cCinematicOperator::FUN_0045cf70(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45d0a0
-int cCinematicOperator::FUN_0045d0a0(float p_dt)
+int cCinematicOperator::UpdateShotObjectObject(float p_dt)
 {
 	UpdateCamTargetPosition(p_dt);
 	sVec3 pos;
@@ -425,7 +425,7 @@ int cCinematicOperator::FUN_0045d0a0(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45d160
-int cCinematicOperator::FUN_0045d160(float p_dt)
+int cCinematicOperator::UpdateShotObjectPath(float p_dt)
 {
 	sVec3 a = *m_entry.m_unk0x14->VTable0x14();
 	sVec3 b = *m_entry.m_unk0x4c->GetPoint(m_unk0x80 * m_unk0x78);
@@ -449,7 +449,7 @@ int cCinematicOperator::FUN_0045d270(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45d280
-int cCinematicOperator::FUN_0045d280(float p_dt)
+int cCinematicOperator::UpdateShotPathObject(float p_dt)
 {
 	UpdateCamTargetPosition(p_dt);
 	sVec3 pos;
@@ -474,7 +474,7 @@ int cCinematicOperator::FUN_0045d280(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45d3b0
-int cCinematicOperator::FUN_0045d3b0(float p_dt)
+int cCinematicOperator::UpdateShotPathPath(float p_dt)
 {
 	sVec3* p = m_entry.m_unk0x48->GetPoint(m_unk0x78 * m_unk0x80);
 	sVec3 from = *p;

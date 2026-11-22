@@ -198,10 +198,10 @@ void cSkeleton::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4c2280
-void cSkeleton::FUN_004a2fe0()
+void cSkeleton::ShutDownObject()
 {
-	cGeneralMobile::FUN_004a2fe0();
-	m_unk0x1e4->FUN_004a2fe0();
+	cGeneralMobile::ShutDownObject();
+	m_unk0x1e4->ShutDownObject();
 	delete m_unk0x1e4;
 	delete m_unk0x194;
 }
@@ -458,7 +458,7 @@ void cSkeleton::GetHeadPosAndOrient(sVec3* p_pos, sQuat* p_rot)
 cSkeletonFactory g_skeletonFactory = cSkeletonFactory("cSkeleton");
 
 // FUNCTION: LEGORACERS2 0x4c2d90
-cObject* cSkeletonFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cSkeletonFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSkeleton((sSkeletonDesc*) p_desc);
 }

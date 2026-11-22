@@ -87,7 +87,7 @@ public:
 	int VTable0x14() { return 1; } // 0x403920
 	int VTable0x18(float p_time);
 	void FUN_004a2f10();
-	void FUN_004a2fe0();
+	void ShutDownObject();
 	int VTable0x20();
 	int VTable0x24();
 	void VTable0x2c();
@@ -134,7 +134,7 @@ public:
 	int VTable0x08() { return 1; }
 	cSkeletonFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 	int VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV);
 };
 

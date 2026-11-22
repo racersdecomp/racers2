@@ -19,7 +19,7 @@ static const float c_pi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x548c74
 float g_unk0x548c74 = 0.5f;
 
-// The two particle textures, loaded by FUN_004a2f10 and released by FUN_004a2fe0.
+// The two particle textures, loaded by FUN_004a2f10 and released by ShutDownObject.
 // The texture paths (0x548c78, 0x548c7c) are pointers to strings at 0x547a74 and 0x548c88.
 // GLOBAL: LEGORACERS2 0x548c78
 const char* g_unk0x548c78 = "game data\\common\\effects\\common\\textures\\star.tga";
@@ -179,9 +179,9 @@ void cWeaponSlizer::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x48ba20
-void cWeaponSlizer::FUN_004a2fe0()
+void cWeaponSlizer::ShutDownObject()
 {
-	m_unk0x1dc->FUN_004a2fe0();
+	m_unk0x1dc->ShutDownObject();
 	FUN_0048d3e0();
 	FreeTrailParticles();
 	if (g_unk0x548c80 != -1) {
@@ -192,7 +192,7 @@ void cWeaponSlizer::FUN_004a2fe0()
 		g_renderer->UnloadTexture(g_unk0x548c84, 1);
 		g_unk0x548c84 = -1;
 	}
-	cWeapon::FUN_004a2fe0();
+	cWeapon::ShutDownObject();
 	if (m_unk0x1dc) {
 		delete m_unk0x1dc;
 	}
@@ -444,9 +444,9 @@ int cWeaponSlizer::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x48c340
-void cWeaponSlizer::FUN_004aa790()
+void cWeaponSlizer::Render()
 {
-	cObject::FUN_004aa790();
+	cObject::Render();
 	sUnk0x67a318Node** slot = m_unk0x1e0;
 	int i;
 	for (i = 0x30; i != 0; i--, slot++) {

@@ -34,11 +34,11 @@ void cSecondaryEffectsManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x478fe0
-void cSecondaryEffectsManager::FUN_004a2fe0()
+void cSecondaryEffectsManager::ShutDownObject()
 {
 	m_unk0x58->FUN_00478be0();
 	delete m_unk0x58;
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x479010
@@ -51,6 +51,6 @@ int cSecondaryEffectsManager::VTable0x18(float p_time)
 // Empty; the original link folded many identical empty functions into this one (35 callers,
 // e.g. cEffectsManager's calls to cUnk0x684's init and shut-down).
 // FUNCTION: LEGORACERS2 0x479030
-void cSecondaryEffectsManager::FUN_004aa790()
+void cSecondaryEffectsManager::Render()
 {
 }

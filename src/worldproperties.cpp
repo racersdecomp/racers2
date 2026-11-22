@@ -12,7 +12,7 @@ class cWorldPropertiesFactory : public cObjectFactory {
 public:
 	cWorldPropertiesFactory() : cObjectFactory("cWorldProperties") {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // Built by compiler-generated static initialisers at 0x4a71d0 / 0x4a71e0.
@@ -23,7 +23,7 @@ cWorldPropertiesFactory g_worldPropertiesFactory;
 cObjectFactory* g_unk0x549bc0 = &g_worldPropertiesFactory;
 
 // FUNCTION: LEGORACERS2 0x4a7200
-cObject* cWorldPropertiesFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cWorldPropertiesFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWorldProperties(p_desc);
 }

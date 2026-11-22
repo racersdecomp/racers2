@@ -55,9 +55,9 @@ void cThePits::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x451be0
-void cThePits::FUN_004a2fe0()
+void cThePits::ShutDownObject()
 {
-	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
+	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 }
 
 // FUNCTION: LEGORACERS2 0x451bf0
@@ -77,7 +77,7 @@ int cThePits::VTable0x34(sContact* p_contact)
 class cThePitsFactory : public cObjectFactory {
 public:
 	cThePitsFactory() : cObjectFactory("cThePits") {}
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x56f698
@@ -87,7 +87,7 @@ cThePitsFactory g_thePitsFactory;
 cObjectFactory* g_unk0x543508 = &g_thePitsFactory;
 
 // FUNCTION: LEGORACERS2 0x451c60
-cObject* cThePitsFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cThePitsFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;

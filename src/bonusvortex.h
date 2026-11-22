@@ -25,8 +25,8 @@ public:
 
 	void FUN_004a2f10();            // slot 4: 0x439680 load the textures, build the quads
 	int VTable0x18(float p_time);   // slot 6: 0x439a20 animate
-	void FUN_004a2fe0();            // slot 7: 0x4399d0 release the textures
-	void FUN_004aa790();            // slot 12: 0x439bd0 compute the geometry and draw it
+	void ShutDownObject();            // slot 7: 0x4399d0 release the textures
+	void Render();            // slot 12: 0x439bd0 compute the geometry and draw it
 	virtual int VTable0x50(); // slot 20: 0x439670
 
 	// cUnk0x54 slot 13 (0x439b10): collision response. While active it notifies the other body.
@@ -54,7 +54,7 @@ class cBonusVortexFactory : public cObjectFactory {
 public:
 	cBonusVortexFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // 0x439580
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x439580
 };
 
 #endif // BONUSVORTEX_H

@@ -71,7 +71,7 @@ public:
 	sFlareEntry m_entries[0x100]; // 0x0004
 	int m_count;                  // 0x1804
 	int m_textures[3];            // 0x1808
-	int m_unk0x1814;              // 0x1814
+	int m_Checking;              // 0x1814
 };
 
 #endif // FLARELIST_H

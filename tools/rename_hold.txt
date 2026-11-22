@@ -17,3 +17,5 @@ sUnk0x4faef0Owner  # -> cTerrain2 (CLASH): placeholder callee; its method belong
 g_unk0x6e4e58nx    # -> DummyFilename (B): a (0,1,0) sVec3Init is no file name; nm1's match-only bucket name, the rename broke 0x4f26b0
 # functions (names3 stage c): renames whose local-static key move has no measured re-solve
 FUN_004d4520       # -> CompareGridToFrustum (A): key of its local statics s_corners/s_mask/s_cursor moves (D37); the counter +4 re-solve fixes the guard order but datacheck LAYOUT 0x4d4520 stays (s_mask->s_corners +0x24 vs +0x8, globals interleave): REPAIR
+# virtual families (names3 stage d)
+FUN_004a2f10       # -> InitialiseObject (A): shockwave's override 0x489b60 keys its sound statics (D37); names2: names do not fit, counter not solvable (best +48: 27/55); an override cannot be held alone: REPAIR

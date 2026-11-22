@@ -70,7 +70,7 @@ void cEffectCarSmoke::VTable0x10()
 int cEffectCarSmoke::VTable0x04()
 {
 	cEffectWind* camera = g_unk0x55449c->m_unk0x5c;
-	sVec3 oldPos = camera->m_oldPos;
+	sVec3 oldPos = camera->m_OldWindVel;
 	sVec3 newPos = camera->m_pos;
 
 	sUnk0x67a318Node** slot = m_particles;

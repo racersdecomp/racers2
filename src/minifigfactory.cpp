@@ -75,7 +75,7 @@ const char* g_unk0x541f10[] = {
 sMiniFigDesc g_unk0x56cc30(0, 6, 0, 0, 0, g_noname);
 
 // FUNCTION: LEGORACERS2 0x43c470
-cObject* cRegisterMiniFig::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterMiniFig::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	int result;
 	cBodypartManager* db = g_unk0x554494;

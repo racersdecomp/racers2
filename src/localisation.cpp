@@ -13,9 +13,9 @@
 
 // FUNCTION: LEGORACERS2 0x4b7550
 cLocalisationStringsManager::cLocalisationStringsManager()
-	: m_extensions(NULL), m_numLanguages(0)
+	: m_extensions(NULL), m_NumFiles(0)
 {
-	m_maxFileSize = 0;
+	m_MaxFileSize = 0;
 	m_data = NULL;
 	m_numStrings = 0;
 	m_records = NULL;
@@ -24,7 +24,7 @@ cLocalisationStringsManager::cLocalisationStringsManager()
 
 	sName24 notAString("Not A String");
 	char* src = notAString.m_name;
-	wchar_t* dst = m_notAString;
+	wchar_t* dst = m_NotAString;
 	char c;
 	do {
 		c = *src;
@@ -36,7 +36,7 @@ cLocalisationStringsManager::cLocalisationStringsManager()
 // FUNCTION: LEGORACERS2 0x4b75c0
 void cLocalisationStringsManager::Initialise(sFileName* p_name, char (*p_extensions)[4], int p_numLanguages)
 {
-	m_numLanguages = p_numLanguages;
+	m_NumFiles = p_numLanguages;
 	m_fileName = *p_name;
 	char(*extensions)[4] = (char(*)[4]) cMemorySystem::GetMemorySys()->GetMemory(
 		p_numLanguages * 4,
@@ -51,18 +51,18 @@ void cLocalisationStringsManager::Initialise(sFileName* p_name, char (*p_extensi
 		src += 4;
 	}
 
-	m_maxFileSize = 0;
+	m_MaxFileSize = 0;
 	for (i = 0; i < p_numLanguages; i++) {
 		SetFileExtension(i);
 		cFile file(m_fileName.m_name, 0, NULL);
 		int size = file.FUN_004a22c0();
-		if (size > m_maxFileSize) {
-			m_maxFileSize = size;
+		if (size > m_MaxFileSize) {
+			m_MaxFileSize = size;
 		}
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_data = (int*) mm->GetMemory(m_maxFileSize, "Localisation strings buffer");
+	m_data = (int*) mm->GetMemory(m_MaxFileSize, "Localisation strings buffer");
 
 	SetFileExtension(0);
 	cFile file(m_fileName.m_name, 0, NULL);
@@ -100,19 +100,19 @@ void cLocalisationStringsManager::Destroy()
 		m_extensions = NULL;
 	}
 
-	m_numLanguages = 0;
+	m_NumFiles = 0;
 	m_numStrings = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4b77b0
 void cLocalisationStringsManager::LoadLocalisationFile(int p_language, int* p_data, int p_recordSize)
 {
-	m_recordSize = p_recordSize;
+	m_StringLookupEntrySize = p_recordSize;
 
 	if (p_data) {
 		int* dst = m_data;
 		int i = 0;
-		while (i < (m_maxFileSize + 3) >> 2) {
+		while (i < (m_MaxFileSize + 3) >> 2) {
 			i++;
 			*dst++ = *p_data++;
 		}
@@ -131,9 +131,9 @@ void cLocalisationStringsManager::LoadLocalisationFile(int p_language, int* p_da
 	m_records = (char*) p;
 
 	for (int i = 0; i < m_numStrings; i++) {
-		p = (int*) ((char*) p + m_recordSize - 4);
-		*p -= (m_numStrings - i) * m_recordSize;
-		*p = (*p + m_recordSize - 4) >> 1;
+		p = (int*) ((char*) p + m_StringLookupEntrySize - 4);
+		*p -= (m_numStrings - i) * m_StringLookupEntrySize;
+		*p = (*p + m_StringLookupEntrySize - 4) >> 1;
 		p++;
 	}
 
@@ -145,11 +145,11 @@ void cLocalisationStringsManager::LoadLocalisationFile(int p_language, int* p_da
 int cLocalisationStringsManager::GetString(int p_index, wchar_t** p_string)
 {
 	if (p_index >= 0 && p_index < m_numStrings) {
-		*p_string = m_strings + *(int*) (m_records + m_recordSize * (p_index + 1) - 4);
+		*p_string = m_strings + *(int*) (m_records + m_StringLookupEntrySize * (p_index + 1) - 4);
 		return 1;
 	}
 
-	*p_string = m_notAString;
+	*p_string = m_NotAString;
 	return 1;
 }
 
@@ -200,7 +200,7 @@ void cLocalisationStringsManager::SetFileExtension(int p_language)
 void cLocalisationStringsManager::FUN_004b7a60()
 {
 	char* key = m_records;
-	for (int i = 0; i < m_numStrings; i++, key += m_recordSize) {
+	for (int i = 0; i < m_numStrings; i++, key += m_StringLookupEntrySize) {
 		int lo = 0;
 		int hi = i;
 		while (lo < hi) {

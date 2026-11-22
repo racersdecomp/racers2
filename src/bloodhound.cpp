@@ -223,10 +223,10 @@ void cWeaponBloodhound::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x482100
-void cWeaponBloodhound::FUN_004a2fe0()
+void cWeaponBloodhound::ShutDownObject()
 {
 	m_unk0x48->SetShadowable(0, 0, 1);
-	cWeapon::FUN_004a2fe0();
+	cWeapon::ShutDownObject();
 	cUnk0x4af2f0* sm = FUN_004af2f0(1);
 	sm->VTable0x3c(m_unk0x4ec);
 	sm->VTable0x3c(m_unk0x4e8);
@@ -502,10 +502,10 @@ int cWeaponBloodhound::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x482b00
-void cWeaponBloodhound::FUN_004aa790()
+void cWeaponBloodhound::Render()
 {
 	if (m_unk0x184 >= 4 && m_unk0x188 > 1) {
-		cObject::FUN_004aa790();
+		cObject::Render();
 		sUnk0x48Placement* placement = (sUnk0x48Placement*) m_unk0x48;
 		sVec3 pos = placement->m_pos;
 		float fade = m_unk0x1f0;

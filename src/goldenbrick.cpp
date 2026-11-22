@@ -82,7 +82,7 @@ inline float* FUN_inline_SineTable()
 // destructor. They come out of the cRenderObject constructor expanded in FUN_004a2f10 below.
 
 // FUNCTION: LEGORACERS2 0x43b4b0
-cObject* cGoldenBrickFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cGoldenBrickFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cGoldenBrick(p_desc);
 }
@@ -162,9 +162,9 @@ void cGoldenBrick::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x43b8c0
-void cGoldenBrick::FUN_004a2fe0()
+void cGoldenBrick::ShutDownObject()
 {
-	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
+	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 	FUN_inline_EffectView()->UnloadTexture(m_texture, 1);
 
 	int i;
@@ -302,7 +302,7 @@ int cGoldenBrick::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43bce0
-void cGoldenBrick::FUN_004aa790()
+void cGoldenBrick::Render()
 {
 	if (m_state && m_unk0x48) {
 		if (IsVisible()) {
@@ -310,7 +310,7 @@ void cGoldenBrick::FUN_004aa790()
 				FUN_inline_SetFade(m_unk0x48, m_fade);
 			}
 
-			m_unk0x48->FUN_004a9bd0();
+			m_unk0x48->Render();
 
 			cUnk0x54* body = (cUnk0x54*) ((char*) this + 0x58);
 			sVec3 base = *body->GetPos();

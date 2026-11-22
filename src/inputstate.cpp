@@ -157,7 +157,7 @@ void cSecondaryControls::ReadSecondaryControllerData(int p_mask)
 			gpControlInterface->ReadController(game, (sControllerState*) &raw, i, i != 3);
 			m_devices[i].CalculateEdgeValues(&raw);
 			if (i == 3) {
-				m_raw3 = raw;
+				MouseControlData = raw;
 			}
 		}
 	}

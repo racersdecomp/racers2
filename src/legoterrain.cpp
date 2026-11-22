@@ -35,9 +35,9 @@ void cLegoTerrain::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x44b1d0
-void cLegoTerrain::FUN_004a2fe0()
+void cLegoTerrain::ShutDownObject()
 {
-	cTerrain::FUN_004a2fe0();
+	cTerrain::ShutDownObject();
 	gpRaceData->m_unk0x48 = 0;
 }
 
@@ -45,7 +45,7 @@ void cLegoTerrain::FUN_004a2fe0()
 class cLegoTerrainFactory : public cObjectFactory {
 public:
 	cLegoTerrainFactory() : cObjectFactory("cLegoTerrain") {}
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x56ec50
@@ -55,7 +55,7 @@ cLegoTerrainFactory g_legoTerrainFactory;
 cObjectFactory* g_unk0x542ee0 = &g_legoTerrainFactory;
 
 // FUNCTION: LEGORACERS2 0x44b220
-cObject* cLegoTerrainFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cLegoTerrainFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cLegoTerrain(p_desc);
 }

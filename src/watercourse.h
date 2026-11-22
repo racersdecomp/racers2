@@ -204,8 +204,8 @@ public:
 
 	virtual void FUN_004a2f10();           // 0x500580: build the meshes
 	virtual int VTable0x18(float p_time);  // 0x500e60: scroll the textures
-	virtual void FUN_004a2fe0();           // 0x500d40: release everything
-	virtual void FUN_004aa790();           // 0x501230: draw (slot 0x30)
+	virtual void ShutDownObject();           // 0x500d40: release everything
+	virtual void Render();           // 0x501230: draw (slot 0x30)
 	virtual void VTable0x34(int p_unused); // 0x501270: draw the segments
 
 	void FUN_00501460(sWaterCourseDesc* p_desc, sVec3* p_pos, float* p_width, float p_t); // point on the curve
@@ -227,7 +227,7 @@ class cWaterCourseFactory : public cObjectFactory {
 public:
 	cWaterCourseFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // 0x501af0
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x501af0
 };
 
 #endif // WATERCOURSE_H

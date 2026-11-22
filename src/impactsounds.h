@@ -19,7 +19,7 @@ public:
 	int VTable0x14() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	int VTable0x18(float p_time) { return 0; } // 0x4047a0 in the original: xor eax, eax; ret 4
-	void FUN_004a2fe0();
+	void ShutDownObject();
 	virtual int VTable0x50();
 
 	void StartCollSFX(int p_index, const sVec3* p_pos, float p_speed);

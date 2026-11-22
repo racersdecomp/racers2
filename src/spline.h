@@ -85,7 +85,7 @@ class cSplineFactory : public cObjectFactory {
 public:
 	cSplineFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 void FUN_004d1800(sVec3* p_tangent, sVec3* p_up); // makes p_up perpendicular to p_tangent (keeps it if degenerate), normalised

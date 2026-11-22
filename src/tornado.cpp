@@ -253,9 +253,9 @@ void cWeaponNemesis::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x487690
-void cWeaponNemesis::FUN_004a2fe0()
+void cWeaponNemesis::ShutDownObject()
 {
-	cWeapon::FUN_004a2fe0();
+	cWeapon::ShutDownObject();
 	cUnk0x4af2f0* sm = FUN_004af2f0(1);
 	sm->VTable0x3c(m_unk0x4598);
 	sm->VTable0x3c(m_unk0x459c);
@@ -560,7 +560,7 @@ int cWeaponNemesis::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x4882e0
-void cWeaponNemesis::FUN_004aa790()
+void cWeaponNemesis::Render()
 {
 	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
 		sVec3 pos;
@@ -582,9 +582,9 @@ void cWeaponNemesis::FUN_004aa790()
 		else {
 			pos = *GetPos();
 		}
-		static sTorCentres centres;
-		static sTorRings rings;
-		static sTorWhisps whisps;
+		static sTorCentres WhorlCentreLevels;
+		static sTorRings WhorlPoints;
+		static sTorWhisps CirclePoints;
 		float ratio = m_unk0x1a4 / g_unk0x533844;
 		if (ratio > 1.0f) {
 			ratio = 1.0f;
@@ -594,23 +594,23 @@ void cWeaponNemesis::FUN_004aa790()
 			float kf = (float) k;
 			float scale = (float) (k + 1) * ratio * 0.2f;
 			float ang = kf * 0.6f + m_unk0x1b4;
-			centres.m_p[k].m_x = (float) cos(ang) * scale;
-			centres.m_p[k].m_z = (float) sin(ang) * scale;
-			centres.m_p[k].m_y = kf * m_unk0x1a4 * 0.8f;
-			centres.m_p[k] += pos;
+			WhorlCentreLevels.m_p[k].m_x = (float) cos(ang) * scale;
+			WhorlCentreLevels.m_p[k].m_z = (float) sin(ang) * scale;
+			WhorlCentreLevels.m_p[k].m_y = kf * m_unk0x1a4 * 0.8f;
+			WhorlCentreLevels.m_p[k] += pos;
 		}
 		float size = m_unk0x1a4;
 		int j;
 		for (k = 0; k < 8; k++) {
-			sVec3* c = &centres.m_p[k];
+			sVec3* c = &WhorlCentreLevels.m_p[k];
 			float radius = size * 0.3f;
 			size = size * 1.5f;
 			float a1 = m_unk0x1b8;
 			float a2 = m_unk0x1bc;
 			for (j = 0; j < 16; j++) {
-				rings.m_p[k][j].m_x = (float) cos(a1) * radius + c->m_x;
-				rings.m_p[k][j].m_y = (float) cos(a2) * radius * 0.1f + c->m_y;
-				rings.m_p[k][j].m_z = (float) sin(a1) * radius + c->m_z;
+				WhorlPoints.m_p[k][j].m_x = (float) cos(a1) * radius + c->m_x;
+				WhorlPoints.m_p[k][j].m_y = (float) cos(a2) * radius * 0.1f + c->m_y;
+				WhorlPoints.m_p[k][j].m_z = (float) sin(a1) * radius + c->m_z;
 				a1 = g_unk0x575260 + a1;
 				a2 = a2 + g_unk0x575260;
 			}
@@ -623,13 +623,13 @@ void cWeaponNemesis::FUN_004aa790()
 				step = step * 15.0f;
 				int n = 0;
 				for (j = 0; j < 7; j++) {
-					sVec3& v = whisps.m_p[k][n];
+					sVec3& v = CirclePoints.m_p[k][n];
 					v.m_x = (float) cos(b1) * rad * 1.1f + c->m_x;
 					v.m_y = (float) cos(b2) * rad * 0.1f + c->m_y;
 					v.m_z = (float) sin(b1) * rad * 1.1f + c->m_z;
 					n++;
-					sVec3& u = whisps.m_p[k][n];
-					u = whisps.m_p[k][n - 1];
+					sVec3& u = CirclePoints.m_p[k][n];
+					u = CirclePoints.m_p[k][n - 1];
 					u.m_y = lift + u.m_y;
 					n++;
 					b1 = step + b1;
@@ -647,10 +647,10 @@ void cWeaponNemesis::FUN_004aa790()
 				if (next >= 16) {
 					next = 0;
 				}
-				*(sVec3*) &q->m_v[0] = rings.m_p[k][j];
-				*(sVec3*) &q->m_v[2] = rings.m_p[k + 1][j];
-				*(sVec3*) &q->m_v[1] = rings.m_p[k][next];
-				*(sVec3*) &q->m_v[3] = rings.m_p[k + 1][next];
+				*(sVec3*) &q->m_v[0] = WhorlPoints.m_p[k][j];
+				*(sVec3*) &q->m_v[2] = WhorlPoints.m_p[k + 1][j];
+				*(sVec3*) &q->m_v[1] = WhorlPoints.m_p[k][next];
+				*(sVec3*) &q->m_v[3] = WhorlPoints.m_p[k + 1][next];
 				q->m_texture = m_unk0x32dc[(m_unk0x1b0 + j) % 16];
 				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, quad, 100);
 				quad++;
@@ -658,7 +658,7 @@ void cWeaponNemesis::FUN_004aa790()
 		}
 		for (k = 0; k < 7; k++) {
 			sTornadoQuad* quad = &m_unk0x331c[k * 6];
-			sVec3* b = whisps.m_p[k];
+			sVec3* b = CirclePoints.m_p[k];
 			sVec3* c = b + 1;
 			for (j = 0; j < 6; j++) {
 				sTornadoQuad* q = &m_unk0x331c[k * 6 + j];

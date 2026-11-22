@@ -69,7 +69,7 @@ class cCarFactory : public cObjectFactory {
 public:
 	cCarFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 #endif // CAR_H

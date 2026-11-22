@@ -67,7 +67,7 @@ public:
 	virtual int VTable0x50() { return sizeof(*this); } // 0x45fa20 (shared)
 
 	void FUN_004a2f10();      // register with the supervisor
-	void FUN_004a2fe0();      // unregister
+	void ShutDownObject();      // unregister
 	int VTable0x18(float p_time); // development builds: draw the sphere
 
 	sVec3 m_pos;            // 0x58
@@ -93,7 +93,7 @@ public:
 	virtual int VTable0x50() { return sizeof(*this); }
 
 	void FUN_004a2f10();      // register with the supervisor, or build the corner mesh
-	void FUN_004a2fe0();      // unregister / free the mesh
+	void ShutDownObject();      // unregister / free the mesh
 	int VTable0x18(float p_time); // development builds: draw the box
 
 	int FUN_004b53a0(float* p_pos); // 1 if the point is inside the box
@@ -117,7 +117,7 @@ public:
 	virtual int VTable0x50() { return sizeof(*this); } // 0x48e510 (shared)
 
 	void FUN_004a2f10();      // clear the lists
-	void FUN_004a2fe0();      // shut down every volume
+	void ShutDownObject();      // shut down every volume
 
 	void FUN_004b5510(cKillSphere* p_sphere);  // add
 	void FUN_004b5540(cKillBox* p_box);        // add
@@ -134,7 +134,7 @@ class cKillSphereFactory : public cObjectFactory {
 public:
 	cKillSphereFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // VTABLE: LEGORACERS2 0x535efc
@@ -142,7 +142,7 @@ class cKillBoxFactory : public cObjectFactory {
 public:
 	cKillBoxFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // VTABLE: LEGORACERS2 0x535f60
@@ -150,7 +150,7 @@ class cKillSphereSupervisorFactory : public cObjectFactory {
 public:
 	cKillSphereSupervisorFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // ---------------------------------------------------------------------------
@@ -232,7 +232,7 @@ public:
 	virtual int VTable0x50() { return sizeof(*this); }
 
 	void FUN_004a2f10();      // development builds: build the model
-	void FUN_004a2fe0();      // development builds: release it
+	void ShutDownObject();      // development builds: release it
 	void MakeModel();      // build the quad model (cModel with one mesh of 4 vertices, 4 triangles)
 
 	cModel* m_model;          // 0x58
@@ -315,7 +315,7 @@ class cAISupervisorFactory : public cObjectFactory {
 public:
 	cAISupervisorFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 	int VTable0x08() { return 3; } // 0x4ba110 (shared)
 	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize); // "AI Supervisor Layer %i"
 };
@@ -325,7 +325,7 @@ class cAISectionFactory : public cObjectFactory {
 public:
 	cAISectionFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // VTABLE: LEGORACERS2 0x535e88
@@ -333,7 +333,7 @@ class cAIQuadFactory : public cObjectFactory {
 public:
 	cAIQuadFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 #endif // AITRACK_H

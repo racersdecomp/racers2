@@ -153,10 +153,10 @@ int sCameraFrustum::IsSphereInside(const sVec3* p_pos, float p_radius)
 }
 
 // FUNCTION: LEGORACERS2 0x4aa790
-void cObject::FUN_004aa790()
+void cObject::Render()
 {
 	if (m_unk0x48 && IsVisible()) {
-		m_unk0x48->FUN_004a9bd0();
+		m_unk0x48->Render();
 	}
 }
 
@@ -186,16 +186,16 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 			if (object->m_flags & 0x2000000) {
 				FUN_inline_ClearFlag(&object->m_flags, 0x2000000);
 
-				object->FUN_004a3010((int) phys->VTable0x14(), (int) phys->VTable0x1c());
+				object->StoreSubFrameState((int) phys->VTable0x14(), (int) phys->VTable0x1c());
 				phys->VTable0x40();
 			}
 			else if (still) {
-				object->FUN_004a3010((int) phys->VTable0x14(), (int) phys->VTable0x1c());
+				object->StoreSubFrameState((int) phys->VTable0x14(), (int) phys->VTable0x1c());
 			}
 			else {
 				lerpPos.LinearInterpolation(pos, *phys->VTable0x14(), p_dt);
 				lerpRot.LinearInterpolatation(rot, *phys->VTable0x1c(), p_dt);
-				object->FUN_004a3010((int) &lerpPos, (int) &lerpRot);
+				object->StoreSubFrameState((int) &lerpPos, (int) &lerpRot);
 			}
 		}
 	}
@@ -365,7 +365,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 					RENDER_DISPLAY->VTable0x088(1);
 					RENDER_DISPLAY->VTable0x090(7);
 					RENDER_DISPLAY->VTable0x094(2, 1, 0);
-					firstObject->FUN_004aa790();
+					firstObject->Render();
 					FUN_inline_FlushCache(1);
 					RENDER_DISPLAY->VTable0x088(0);
 					RENDER_DISPLAY->VTable0x098(1);
@@ -384,7 +384,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 				do {
 					cObject* drawable = *list;
 					if (!(((drawable->m_flags >> 1) & 8) | (drawable->m_flags & 8))) {
-						drawable->FUN_004aa790();
+						drawable->Render();
 					}
 
 					list++;

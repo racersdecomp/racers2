@@ -583,7 +583,7 @@ public:
 
 	// 0x486a70 in the original (folded with cWeaponIcespikes::VTable0x20, annotated there)
 	virtual int VTable0x04() { return 1; }
-	// 0x479030 in the original (folded with cSecondaryEffectsManager::FUN_004aa790, annotated there)
+	// 0x479030 in the original (folded with cSecondaryEffectsManager::Render, annotated there)
 	virtual void VTable0x08() {}
 	virtual void VTable0x0c(); // 0x4ea440 (d3dbuffer.cpp)
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED

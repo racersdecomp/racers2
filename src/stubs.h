@@ -181,7 +181,7 @@ public:
 	cObjectFactory(const char* p_name); // 0x4bd200
 	// FUNCTION: LEGORACERS2 0x40ec90 FOLDED
 	virtual const char* GetName() { return m_name.m_name; }
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc) = 0;        // create
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) = 0;        // create
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x08() { return 0; }                                      // 0x403910
 	// FUNCTION: LEGORACERS2 0x40eca0

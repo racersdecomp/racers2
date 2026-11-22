@@ -118,8 +118,8 @@ public:
 
 	void FUN_004a2f10();                 // vtable+0x10
 	int VTable0x18(float p_time);        // vtable+0x18
-	void FUN_004a2fe0();                 // vtable+0x1c
-	void FUN_004aa790();                  // vtable+0x30
+	void ShutDownObject();                 // vtable+0x1c
+	void Render();                  // vtable+0x30
 	virtual int VTable0x50();            // vtable+0x50
 
 	void FUN_004bd480(cUnk0x67a318Client* p_client);

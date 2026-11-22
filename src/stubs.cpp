@@ -127,10 +127,10 @@ int cLegoRacer2Application::VTable0x7c()
 }
 
 // Slot 7 of cGeneralStatic's cObject vtable. The original linker folded it with the identical
-// cGeneralMobile::FUN_004a2fe0 (0x4bcef0, generalmobile.cpp), so it is not annotated here.
-void cGeneralStatic::FUN_004a2fe0()
+// cGeneralMobile::ShutDownObject (0x4bcef0, generalmobile.cpp), so it is not annotated here.
+void cGeneralStatic::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	m_unk0x48->ShutDown();
 }
 

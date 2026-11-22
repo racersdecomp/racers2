@@ -45,7 +45,7 @@ public:
 
 	// Slots 4 and 6 return 1 and 0 (shared stubs 0x403920 / 0x403910 in the original).
 	virtual int VTable0x00(char* p_name) { return FUN_004c0070(p_name); }
-	virtual int VTable0x04() { return FUN_004c00c0(); }
+	virtual int VTable0x04() { return Load(); }
 	virtual void VTable0x08() { FUN_004c03c0(); }
 	virtual void VTable0x0c() { FUN_004c0450(); }
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
@@ -55,14 +55,14 @@ public:
 	virtual int VTable0x18() { return 0; }
 
 	int FUN_004c0070(char* p_name); // init (vtable slot 0)
-	int FUN_004c00c0(); // load the .IFL file (vtable slot 1)
+	int Load(); // load the .IFL file (vtable slot 1)
 	void FUN_004c03c0();
 	void FUN_004c0450();
 	void FUN_004c04a0(unsigned int p_pos);
 
 	short m_frames[0x40];    // 0x88
-	short m_times[0x40];     // 0x108 frame end times
-	int m_frameCount;        // 0x188
+	short Intervals[0x40];     // 0x108 frame end times
+	int NumFrames;        // 0x188
 	unsigned int m_pos;      // 0x18c
 	unsigned int m_length;   // 0x190
 };
@@ -71,7 +71,7 @@ public:
 // body is expanded in 0x4be0a0; the base constructor is inline because the display constructor expands it (no
 // natural nested-share cut found).
 #pragma inline_depth(0)
-inline cMultiFrameTexture::cMultiFrameTexture() : cTextureObject(1), m_frameCount(0), m_pos(0), m_length(0)
+inline cMultiFrameTexture::cMultiFrameTexture() : cTextureObject(1), NumFrames(0), m_pos(0), m_length(0)
 {
 }
 #pragma inline_depth()

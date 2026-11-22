@@ -70,7 +70,7 @@ public:
 
 	void FUN_004a2f10();
 	int VTable0x18(float p_time);
-	void FUN_004a2fe0();
+	void ShutDownObject();
 	int VTable0x50();
 
 	int m_type;               // 0x2a4 1 BLUE, 2 HOPPER, 3 BEAST, 4 TREX, 5 STEG, 0 unknown
@@ -87,7 +87,7 @@ class cLegoStomperMechFactory : public cObjectFactory {
 public:
 	cLegoStomperMechFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 #endif // LEGOSTOMPER_H

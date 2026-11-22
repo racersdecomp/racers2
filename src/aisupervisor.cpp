@@ -88,13 +88,13 @@ int cLegoRacer::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x448f40
-void cLegoRacer::FUN_004a2fe0()
+void cLegoRacer::ShutDownObject()
 {
 	if (m_unk0x8c) {
-		m_unk0x8c->FUN_004a2fe0();
+		m_unk0x8c->ShutDownObject();
 	}
 	ShutdownShield();
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	FUN_0044ab90();
 	cController* record = gpControlInterface->GetController(this, 0, 0, 1);
 	if (record) {

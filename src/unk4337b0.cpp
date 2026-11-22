@@ -115,12 +115,12 @@ void cLoadingScreensManager::Update(int p_paused)
 			dt = 0;
 		}
 		else {
-			dt = now - m_lastTime;
+			dt = now - m_TimeOfLastRender;
 			if (dt <= 0.033333335f) {
 				return;
 			}
 		}
-		m_lastTime = now;
+		m_TimeOfLastRender = now;
 		m_time = dt + m_time;
 		UpdateBricks(dt);
 		SetOverlayPositions();

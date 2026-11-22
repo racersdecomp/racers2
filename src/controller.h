@@ -139,8 +139,8 @@ public:
 	int m_device;                        // 0x08
 	sControllerState* m_history;         // 0x0c 0x4000 frames, "Controller Data"
 	sControllerState m_state;            // 0x10 state sampled this frame
-	int m_numBindings;                   // 0x14
-	sControllerBinding m_bindings[14];   // 0x18
+	int NumMappings;                   // 0x14
+	sControllerBinding ControlMappings[14];   // 0x18
 	cControllerInputDevice* m_unk0x168;  // 0x168 overrides the bindings' devices
 	unsigned int m_lastFrame;            // 0x16c last recorded frame, -1 for none
 	int m_record;                        // 0x170

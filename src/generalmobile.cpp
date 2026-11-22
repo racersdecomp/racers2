@@ -46,9 +46,9 @@ void cGeneralMobile::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4bcef0
-void cGeneralMobile::FUN_004a2fe0()
+void cGeneralMobile::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	m_unk0x48->ShutDown();
 }
 
@@ -71,7 +71,7 @@ void cGeneralMobile::VTable0x4c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4bcf60
-void cUnk0x5308d0::FUN_004aa790()
+void cUnk0x5308d0::Render()
 {
 	if (m_unk0x48 && (m_unk0x184 || gpCurrentCamera == m_unk0x188)) {
 		if (IsVisible() == 1) {
@@ -80,7 +80,7 @@ void cUnk0x5308d0::FUN_004aa790()
 			}
 
 			if (m_unk0x180 < 1.0f) {
-				m_unk0x48->FUN_004a9bd0();
+				m_unk0x48->Render();
 			}
 		}
 		else {
@@ -102,7 +102,7 @@ cGeneralMobileFactory g_generalMobileFactory = cGeneralMobileFactory("cGeneralMo
 cObjectFactory* g_unk0x54a430 = &g_generalMobileFactory;
 
 // FUNCTION: LEGORACERS2 0x4bd040
-cObject* cGeneralMobileFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cGeneralMobileFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;

@@ -40,8 +40,8 @@ public:
 
 	void FUN_004a2f10();           // 0x479100 init: material, mesh with count * 4 vertices
 	int VTable0x18(float p_time);  // 0x479540 update: move the stars, rebuild the vertices, spawn
-	void FUN_004a2fe0();           // 0x4794d0 shut down
-	void FUN_004aa790();           // 0x479a90 queue for drawing
+	void ShutDownObject();           // 0x4794d0 shut down
+	void Render();           // 0x479a90 queue for drawing
 	void VTable0x34(int p_unused); // 0x479ac0 draw
 
 	sShootingStarsDesc m_params;   // 0x58
@@ -58,7 +58,7 @@ class cShootingStarsFactory : public cObjectFactory {
 public:
 	cShootingStarsFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 #endif // SHOOTINGSTARS_H

@@ -37,7 +37,7 @@ static inline float FUN_inline_SinTable(int p_index)
 	return g_sineTable[p_index];
 }
 
-// Render queue object at gpRenderer + 0x7c, as far as FUN_004aa790 reads it.
+// Render queue object at gpRenderer + 0x7c, as far as Render reads it.
 struct sWaterCourseRenderSub {
 	int m_unk0x00;
 	char m_unk0x04[0x10];
@@ -292,7 +292,7 @@ sWaterSegment::sWaterSegment()
 }
 
 // FUNCTION: LEGORACERS2 0x500d40
-void cWaterCourse::FUN_004a2fe0()
+void cWaterCourse::ShutDownObject()
 {
 	if (m_segments) {
 		for (int i = m_desc.m_numPoints - 1; i >= 0; i--) {
@@ -330,7 +330,7 @@ void cWaterCourse::FUN_004a2fe0()
 		m_segments = 0;
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x500e60
@@ -432,7 +432,7 @@ void sWaterSegment::UpdateUVCoords(int p_mode, int p_index, int p_frame, float p
 }
 
 // FUNCTION: LEGORACERS2 0x501230
-void cWaterCourse::FUN_004aa790()
+void cWaterCourse::Render()
 {
 	if (m_desc.m_material.m_unk0x48 == 0) {
 		VTable0x34(0);
@@ -683,7 +683,7 @@ cWaterCourseFactory g_waterCourseFactory = cWaterCourseFactory("cWaterCourse");
 cObjectFactory* g_unk0x54ba5c = &g_waterCourseFactory;
 
 // FUNCTION: LEGORACERS2 0x501af0
-cObject* cWaterCourseFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cWaterCourseFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWaterCourse(p_desc);
 }

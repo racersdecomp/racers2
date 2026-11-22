@@ -13,7 +13,7 @@ class cPatchFactory : public cObjectFactory {
 public:
 	cPatchFactory() : cObjectFactory("cPatch") {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 extern sObjectDescHeader g_unk0x67a418;

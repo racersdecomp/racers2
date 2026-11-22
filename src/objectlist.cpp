@@ -134,7 +134,7 @@ void cObject::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4a2fe0
-void cObject::FUN_004a2fe0()
+void cObject::ShutDownObject()
 {
 	if (m_unk0x48 && m_unk0x54 && m_unk0x48->m_unk0x08) {
 		int handle = m_unk0x54->m_unk0x08;
@@ -145,7 +145,7 @@ void cObject::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x4a3010
-void cObject::FUN_004a3010(int p_a, int p_b)
+void cObject::StoreSubFrameState(int p_a, int p_b)
 {
 	m_unk0x48->SetPosition(p_a);
 	m_unk0x48->SetOrientation(p_b);
@@ -451,7 +451,7 @@ void cObjectList::FUN_004a3710()
 		unsigned int count = g_objectCount;
 
 		if (!(object->m_flags & 0x400000)) {
-			object->FUN_004a2fe0();
+			object->ShutDownObject();
 		}
 
 		if (count != g_objectCount) {

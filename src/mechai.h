@@ -34,7 +34,7 @@ class cMechAIObjectFactory : public cObjectFactory {
 public:
 	cMechAIObjectFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // 0x4598e0
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x4598e0
 };
 
 #endif // MECHAI_H

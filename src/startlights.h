@@ -31,7 +31,7 @@ class cRaceStartPosFactory : public cObjectFactory {
 public:
 	cRaceStartPosFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 class cStartLightsManager;
@@ -66,11 +66,11 @@ public:
 		}
 	}
 
-	virtual void FUN_0040ed60(); // 0x00: take the six nodes from the pool
+	virtual void Initialise(); // 0x00: take the six nodes from the pool
 	virtual int FUN_0040edb0();  // 0x04: set the colour from m_unk0x28 and the owner's state
-	virtual void FUN_0040ef50(); // 0x08: draw the first node if it is in view
+	virtual void Render(); // 0x08: draw the first node if it is in view
 	virtual void FUN_0040f010(int p_unused); // 0x0c: draw the nodes
-	virtual void FUN_0040f0a0(); // 0x10: give the nodes back
+	virtual void Shutdown(); // 0x10: give the nodes back
 
 	void SetupLights();         // not virtual: place the six lights around the car
 
@@ -95,8 +95,8 @@ public:
 
 	void FUN_004a2f10();        // 0x40f3d0
 	int VTable0x18(float p_time); // 0x40fdd0
-	void FUN_004a2fe0();        // 0x40f790
-	void FUN_004aa790();        // vtable+0x30 (0x410330)
+	void ShutDownObject();        // 0x40f790
+	void Render();        // vtable+0x30 (0x410330)
 	// FUNCTION: LEGORACERS2 0x40f390
 	virtual int VTable0x50() { return sizeof(*this); }
 
@@ -144,7 +144,7 @@ public:
 	void FUN_004a2f10();           // 0x4103c0
 	int VTable0x18(float p_time);  // 0x4104a0
 	int GetStartOfRaceScript();            // starts the "/script" cutscene (ignores this)
-	void FUN_004a2fe0();           // 0x410470
+	void ShutDownObject();           // 0x410470
 	// FUNCTION: LEGORACERS2 0x410380
 	virtual int VTable0x50() { return sizeof(*this); }
 

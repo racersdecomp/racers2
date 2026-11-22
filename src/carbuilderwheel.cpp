@@ -70,6 +70,6 @@ sObjectDescInit::sObjectDescInit(const sObjectDescHeadCB& p_head, const sPlaceme
 // FUNCTION: LEGORACERS2 0x4042a0
 void FUN_004042a0(cObject* p_object)
 {
-	p_object->FUN_004a2fe0();
+	p_object->ShutDownObject();
 	delete p_object;
 }

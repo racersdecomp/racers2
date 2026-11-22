@@ -563,7 +563,7 @@ void cSandyBonusGame::VTable0x6c()
 }
 
 // FUNCTION: LEGORACERS2 0x499450
-void cSandyBonusGame::FUN_004aa790()
+void cSandyBonusGame::Render()
 {
 	if (m_unk0x204 != -1) {
 		sVec3 v = *m_people[m_unk0x204]->cObject::m_unk0x54->GetPos();
