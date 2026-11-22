@@ -687,6 +687,13 @@ void cLegoMiniFig::FUN_0044fe60(const Vector* p_vec)
 	}
 }
 
+// The head's look-at target point, blended in from the start (cSkeleton member in the original, probably).
+static inline void FUN_inline_SetHeadTarget(cLegoSkeleton* p_part, const Vector& p_target)
+{
+	p_part->m_unk0x19c = p_target;
+	p_part->m_unk0x1cc = 1.0f;
+}
+
 // FUNCTION: LEGORACERS2 0x44fec0
 void cLegoMiniFig::ModeInitBuilder()
 {
@@ -719,10 +726,9 @@ void cLegoMiniFig::ModeInitBuilder()
 	float b = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
 
 	v.m_x = (b - 1.0f) * 0.5f - 0.25f;
-	m_unk0x64->m_unk0x1cc = 1.0f;
 	v.m_y = (a - 1.0f) * 0.3f - 0.25f;
 	v.m_z = 1.0f;
-	m_unk0x64->m_unk0x19c = v;
+	FUN_inline_SetHeadTarget(m_unk0x64, v);
 	FUN_004b9830((cCollisionObject*) m_unk0x64->m_unk0x08);
 }
 
@@ -731,7 +737,7 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 {
 	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	m_unk0x138 = p_time + m_unk0x138;
-	if (m_unk0x138 <= 0.25f) {
+	if (m_unk0x138 <= g_mfQuarter) {
 		float blend = m_unk0x138 * g_unkInvQuarter;
 		float weight; // match-only: the weight passes through a stack slot
 		if (m_unk0x144 == 1) {
@@ -779,10 +785,9 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 		float b = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
 		Vector v;
 		v.m_x = (b - 1.0f) * 0.5f - 0.25f;
-		m_unk0x64->m_unk0x1cc = 1.0f;
 		v.m_y = (a - 1.0f) * 0.3f - 0.25f;
 		v.m_z = 1.0f;
-		m_unk0x64->m_unk0x19c = v;
+		FUN_inline_SetHeadTarget(m_unk0x64, v);
 		m_unk0x168 = (FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 1.5f + 0.5f;
 	}
 
@@ -1079,9 +1084,7 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 	if (g_unk0x554450 == 3) {
 		Vector v;
 		if (g_unk0x55447c->GetTargetPos(&v)) {
-			cLegoSkeleton* part = m_unk0x64;
-			part->m_unk0x19c = v;
-			part->m_unk0x1cc = 1.0f;
+			FUN_inline_SetHeadTarget(m_unk0x64, v);
 			m_unk0x64->HeadOverride(1);
 		}
 	}
@@ -1097,9 +1100,7 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 			Vector* p = &tracks->m_unk0x64->m_unk0x68[index]->m_unk0x168;
 			Vector v = *p;
 			m_unk0x64->HeadOverride(1);
-			cLegoSkeleton* part = m_unk0x64;
-			part->m_unk0x19c = v;
-			part->m_unk0x1cc = 1.0f;
+			FUN_inline_SetHeadTarget(m_unk0x64, v);
 		}
 	}
 }
