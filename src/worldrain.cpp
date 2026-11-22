@@ -376,18 +376,18 @@ void cWorldRain::Initialise()
 	m_flash = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 	m_flash->FUN_004b2e20(0);
 
-	// match-only name: the statics are laid out by the hash of their decorated names (matching_rules
+	// match-only names: the statics are laid out by the hash of their decorated names (matching_rules
 	// D10); these names put the names right after the descriptions, as in the original, so that the
 	// loop's end address (the end of the descriptions) is the same symbol on both sides. The key holds
-	// the function's name (Initialise@cWorldRain), so renaming the function means re-choosing these
-	// (tools/staticorder.py names; b213).
-	static sThunderNames nameTable;
+	// the function's name (Initialise@cWorldRain), so renaming the function or the class means re-choosing
+	// these (tools/staticorder.py names; b213; re-chosen for cRain -> cWorldRain, naming pass stage b).
+	static sThunderNames s_nameTable;
 	static sThunderFiles fileTable;
-	static sThunderDescs thunderDescs(nameTable, fileTable);
+	static sThunderDescs thunderDescs(s_nameTable, fileTable);
 
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sSoundDesc* descs = &thunderDescs.m_a;
-	sName24* names = &nameTable.m_a;
+	sName24* names = &s_nameTable.m_a;
 	for (i = 0; i < 3; i++) {
 		sound->VTable0x34(&descs[i], (cObject*) (void*) this, 0);
 		cSoundVoice* voice = sound->VTable0x44((cObject*) (void*) this, &names[i]);
