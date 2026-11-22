@@ -83,4 +83,4 @@ int cCinematicGameInterfaceLR2::VTable0x14(int p_slot, int p_count, void* p_entr
 }
 
 // SYNTHETIC: LEGORACERS2 0x45c340
-// cCinematicGameInterfaceLR2::`scalar deleting destructor'
+// cCinematicGameInterface::`scalar deleting destructor'
