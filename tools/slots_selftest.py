@@ -37,17 +37,25 @@ def run():
             if os.path.isfile(os.path.join(tmp, sub)):
                 os.remove(os.path.join(tmp, sub))
 
-    def mk(pool, mx, w, cpu, cls, kind='w', label=''):
+    def mk(pool, mx, w, cpu, cls, kind='w', label='', age=500):
         """A fake waiter ('w') or holder ('h') with a live pid (this process) and a fresh heartbeat."""
         _seq[0] += 1
         ident = '%d-%s%d' % (os.getpid(), label, _seq[0])
-        me = {'id': ident, 'pid': os.getpid(), 'weight': w, 'cmd': 'fake ' + label, 'cwd': 'x', 'since': time.time() - 500,
+        me = {'id': ident, 'pid': os.getpid(), 'weight': w, 'cmd': 'fake ' + label, 'cwd': 'x', 'since': time.time() - age,
               'seq': 1000 + _seq[0], 'cpu': cpu, 'cls': cls, 'rank': slots.RANKS[cls], 'pool': pool, 'max': mx}
         dirs = ([slots.pool_dir(pool)] if pool != '-' else []) + ([slots.pool_dir(slots.CPU_POOL)] if cpu else [])
         for d in dirs:
             with open(os.path.join(d, '%s-%s.json' % (kind, ident)), 'w') as f:
                 json.dump(me, f)
         return me, 'w-%s.json' % ident
+
+    def retime(me, age):
+        """Rewrite a fake waiter's `since` on disk (the scheduler reads the ticket files)."""
+        me['since'] = time.time() - age
+        for sub in os.listdir(tmp):
+            fp = os.path.join(tmp, sub, 'w-%s.json' % me['id'])
+            if os.path.isfile(fp):
+                json.dump(me, open(fp, 'w'))
 
     def release(paths):
         for p in paths or []:
@@ -125,7 +133,9 @@ def run():
     v, tv = mk('build', 8, 4, 4, 'verify', label='V')
     d = slots.pool_dir('build')
     stamp(5)
+    hq, _ = mk('build', 8, 1, 0, 'build', kind='h', label='Q')   # a live holder: the pool is making progress
     check('watchdog: quiet while grants are recent', slots.break_stall(d, 8, 4, v, tv, 500) is None)
+    os.remove(os.path.join(d, 'h-' + hq['id'] + '.json'))
     stamp(1000)
     check('watchdog: quiet before we have waited long enough', slots.break_stall(d, 8, 4, v, tv, 10) is None)
     check('watchdog: lower class does not jump ahead of the verify waiter', slots.break_stall(d, 8, 1, a, ta, 500) is None)
@@ -209,6 +219,48 @@ def run():
     check('verify hold: watchdog still rescues a game waiter older than the guard', p is not None)
     release(p)
     os.environ.pop('LR2_SLOTS_STALL_S', None)
+
+    # b232: an older waiter whose cpu request cannot fit must not block younger ones that can (head-of-line), with an
+    # aging bound; dead waiters/holders are reaped; the watchdog works per pool (grants elsewhere do not reset its clock)
+    reset()
+    os.environ['LR2_SLOTS_FAIR_S'] = '300'
+    mk('-', 0, 0, 17, 'game', kind='h', label='G')             # 3 of 20 threads free
+    x, tx = mk('build', 8, 4, 18, 'build', label='X', age=10)  # older, weight 4 fits the pool, 18 cpu does not
+    y, ty = mk('build', 8, 1, 2, 'build', label='Y', age=5)    # younger, fits
+    check('b232: a younger waiter that fits is not blocked by an older one whose cpu does not fit', granted(y, ty))
+    retime(x, 1000)
+    check('b232 fairness: once the older waiter has aged, the younger one waits behind it', not granted(y, ty))
+    os.environ['LR2_SLOTS_FAIR_S'] = '0'                        # the old behaviour: always blocks
+    retime(x, 10)
+    check('b232 repro (aging 0 = old rule): the younger waiter was blocked', not granted(y, ty))
+    os.environ['LR2_SLOTS_FAIR_S'] = '300'
+    # a dead older waiter and a dead holder are reaped
+    reset()
+    dead = 2 ** 22 + 12345
+    x, tx = mk('build', 8, 4, 2, 'build', label='X')
+    z, tz = mk('build', 8, 8, 0, 'build', kind='h', label='Z')   # holder filling the pool
+    y, ty = mk('build', 8, 1, 2, 'build', label='Y')
+    check('reap: pool full by a live holder -> not granted', not granted(y, ty))
+    for sub in ('build', slots.CPU_POOL):
+        for fn in os.listdir(slots.pool_dir(sub)):
+            if fn.endswith('.json') and ('-Z' in fn or '-X' in fn or 'Z' in fn.split('-', 1)[1][:2] or 'X' in fn.split('-', 1)[1][:2]):
+                fp = os.path.join(slots.pool_dir(sub), fn)
+                j = json.load(open(fp))
+                j['pid'] = dead
+                json.dump(j, open(fp, 'w'))
+    check('reap: dead holder and dead older waiter no longer block', granted(y, ty))
+    # watchdog: grants in OTHER pools keep the machine-wide clock fresh, a pool without a live holder still recovers
+    reset()
+    os.environ['LR2_SLOTS_STALL_S'] = '120'
+    stamp(5)
+    x, tx = mk('build', 8, 1, 2, 'build', label='X')
+    d = slots.pool_dir('build')
+    check('watchdog per pool: idle pool, recent grants elsewhere, short wait -> quiet', slots.break_stall(d, 8, 1, x, tx, 30) is None)
+    p = slots.break_stall(d, 8, 1, x, tx, 130)
+    check('watchdog per pool: idle pool, recent grants elsewhere, waited past the threshold -> granted', p is not None)
+    release(p)
+    os.environ.pop('LR2_SLOTS_STALL_S', None)
+    os.environ.pop('LR2_SLOTS_FAIR_S', None)
 
     shutil.rmtree(tmp, ignore_errors=True)
     print('slots selftest: %d checks, %d failed' % (n[0], len(fails)))

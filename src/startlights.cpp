@@ -47,7 +47,7 @@ const float g_k0x52f7cc = 2.0f;
 const float g_k0x52f7e0 = 5.0f;
 
 // GLOBAL: LEGORACERS2 0x55e408
-sName24 g_noname = sName24("noname");
+sName24 g_slNoname = sName24("noname");
 
 // GLOBAL: LEGORACERS2 0x53e9f4
 const float g_k0x53e9f4 = 0.5f;

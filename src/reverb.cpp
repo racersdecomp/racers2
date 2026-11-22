@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x531178
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "reverb.h"
 #include "checkpoint.h"
 
