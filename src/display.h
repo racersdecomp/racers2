@@ -753,7 +753,6 @@ public:
 	virtual int FUN_004e1f20(int p_value);                              // 0x06c: 0x4e1f20
 	virtual int FUN_004e1f50(int p_value);                              // 0x070: 0x4e1f50
 	virtual int FUN_004e1f80(int p_value);                              // 0x074: 0x4e1f80
-	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 	virtual int VTable0x078(int p_a);                                   // 0x078: 0x406cd0 (out of line, folds with cDemoManager's `return 1`, ret 4)
 	virtual int GetUnk0x24570();                                        // 0x07c: 0x4ac030
 	virtual void FUN_004e24f0(sMaterialDesc* p_desc);                   // 0x080: 0x4e24f0 (apply the mesh's layers)
