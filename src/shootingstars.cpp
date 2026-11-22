@@ -311,7 +311,7 @@ void cShootingStars::FUN_004a2fe0()
 void cShootingStars::FUN_004aa790()
 {
 	cStarQueue* queue = (cStarQueue*) FUN_inline_EffectView()->m_unk0x7c;
-	queue->VTable0x00(5, 0, this, (queue->m_unk0x1c - 1) << (queue->m_unk0x14 & 0x1f));
+	queue->VTable0x00(5, 0, this, (queue->m_unk0x1c - 1) << queue->m_unk0x14);
 }
 
 inline sQuat FUN_inline_Quat(const sVec3& p_v, float p_w)
