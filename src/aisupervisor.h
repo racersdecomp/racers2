@@ -431,7 +431,7 @@ public:
 	struct sAIState* m_unk0x120;       // 0x120
 	int m_unk0x124;                    // 0x124
 	float m_unk0x128;                  // 0x128
-	char m_unk0x12c[0x130 - 0x12c];    // 0x12c
+	float m_unk0x12c;                  // 0x12c (90.0 at init, 0x448980)
 	sAIVec3 m_unk0x130;                // 0x130
 	sAIQuat m_unk0x13c;                // 0x13c
 	sAIVec3 m_unk0x14c;                // 0x14c
