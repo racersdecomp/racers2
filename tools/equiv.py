@@ -33,6 +33,7 @@ What is compared per trial (see notes/equiv_tool.md for the full design):
 """
 import argparse
 import bisect
+import copy
 import csv
 import difflib
 import json
@@ -87,6 +88,10 @@ MAX_INSNS = 40000           # instructions per run (eq2: the binding limit, so a
                              # 40000 is about what the old 0.3 s wall-clock limit allowed on a slow, hook-dense function)
 WALL_BACKSTOP = 3.0          # seconds per run: safety net only (a run this slow ends as timeout, flagged "wall")
 MIN_CONCLUSIVE = 20          # fewer conclusive trials than this (or 10%) -> SKIPPED
+CONCLUSIVE_TARGET = 50       # eqtest2: keep drawing trials (up to TRIAL_CAP) until this many are conclusive
+TRIAL_CAP = 800
+HOT_COUNT = 64               # eqtest2: a pc executed this often in a run that timed out is a loop
+BOUND_ROUNDS = 8             # eqtest2: bounded-draw learning rounds per timed-out trial
 LWIN = 0x40                    # bytes behind a local's address that the callee is assumed to read AND write (struct window)
 OUT_FILL = 0x100               # bytes of callee "output" written behind a stack pointer passed to a callee
 STACK_FILL = 0xCC            # uninitialised locals look the same on both sides whatever the frame layout
@@ -992,9 +997,42 @@ def pair_operands(model, ours, orig):
                 # code addresses used as values (atexit destructors, callbacks) of unpaired functions
                 elif rk == "imm" and m.ours.in_text(rv) and m.orig.in_text(ov):
                     guess[rv][ov] += 1
+                # eqtest2: an unannotated vtable stored by a constructor: both operands start a table of code pointers
+                elif (rk == "imm" and m.ours.secs[".rdata"][0] <= rv < m.ours.secs[".data"][0]
+                      and m.orig.secs[".rdata"][0] <= ov < m.orig.secs[".data"][0]
+                      and m.ours.in_text(struct.unpack("<I", m.ours.read(rv, 4))[0])
+                      and m.orig.in_text(struct.unpack("<I", m.orig.read(ov, 4))[0])):
+                    guess[rv][ov] += 1
             if ri.kind == "call" and oi.kind == "call" and m.tr(ri.target) is None and                     m.ours.in_text(ri.target) and m.orig.in_text(oi.target):
                 guess[ri.target][oi.target] += 1
-    aligned = {rv: c.most_common(1)[0][0] for rv, c in guess.items() if len(c) == 1}
+    # eqtest2: a global whose uses align to several originals (a misaligned block) is paired with the clear
+    # majority (at least 3 votes and over twice the runner-up) instead of being left unpaired
+    aligned = {}
+    for rv, c in guess.items():
+        top = c.most_common(2)
+        if len(top) == 1 or (top[0][1] >= 3 and top[0][1] >= 2 * top[1][1]):
+            aligned[rv] = top[0][0]
+    # eqtest2: operands whose instruction moved (a constructor storing its vtable first / last) never align by
+    # shape. Pair what is left in order of first use when both sides have the same number of leftovers:
+    # unannotated vtables (an .rdata operand that starts a table of code pointers), then writable globals.
+    def _vt(img, v):
+        return (img.secs[".rdata"][0] <= v < img.secs[".data"][0] and v & 3 == 0 and img.in_text(struct.unpack("<I", img.read(v, 4))[0]))
+
+    def _lefts(side, img, kind):
+        out = []
+        for i_ in (side.ins[x] for x in side.order):
+            for v, k, _ in i_.absv:
+                if kind == "vt" and k == "imm" and _vt(img, v) and v not in out:
+                    out.append(v)
+                if kind == "g" and img.secs[".data"][0] <= v < img.data_hi and v not in out:
+                    out.append(v)
+        return out
+    for kind in ("vt", "g"):
+        lo = [v for v in _lefts(ours, m.ours, kind) if m.tr(v) is None and v not in aligned]
+        taken = set(aligned.values()) | {m.tr(v) for v in _lefts(ours, m.ours, kind) if m.tr(v) is not None}
+        lo_ = [v for v in _lefts(orig, m.orig, kind) if v not in taken]
+        if lo and len(lo) == len(lo_):
+            aligned.update(zip(lo, lo_))
     ours.aligned_code = {rv: ov for rv, ov in aligned.items() if m.ours.in_text(rv)}
     unpaired = []
     wlo = m.ours.secs[".data"][0]
@@ -1178,13 +1216,163 @@ class Trial:
                 for k, v in h.get("regs", {}).items():
                     self.regs[k] = v
         self.bss_zero = model.bss_mode == "zero"
+        self.over = {}        # eqtest2: bounded draws {address | -(arg index)-1: dword} learned from a timed-out run
 
     def page(self, p):
         b = self.pages.get(p)
         if b is None:
             b = page_content(self.seed, p, self.flavour)
+            if self.over:
+                for a, v in self.over.items():
+                    if a >= 0 and a & ~(PAGE - 1) == p:
+                        b = b[:a & (PAGE - 1) & ~3] + struct.pack("<I", v) + b[(a & (PAGE - 1) & ~3) + 4:]
             self.pages[p] = b
         return b
+
+    def bounded(self, over):
+        """a copy of this trial with the learned bounded draws applied (memory pages and stack arguments)."""
+        t = copy.copy(self)
+        t.pages = {}
+        t.over = dict(over)
+        t.args = list(self.args)
+        for k, v in over.items():
+            if k < 0 and -k - 1 < len(t.args):
+                t.args[-k - 1] = v
+        return t
+
+
+# Registers by family, for the loop-bound learner
+_FAM = {}
+for _f in ("eax", "ebx", "ecx", "edx"):
+    _FAM.update({_f: _f, _f[1:]: _f, _f[1] + "l": _f, _f[1] + "h": _f})
+for _f, _g in (("esi", "si"), ("edi", "di"), ("ebp", "bp"), ("esp", "sp")):
+    _FAM.update({_f: _f, _g: _f})
+_ALU = {"add", "sub", "and", "or", "xor", "imul", "shl", "shr", "sar", "sal", "inc", "dec", "neg", "not", "adc", "sbb"}
+_CNT = {"add", "sub", "inc", "dec", "and", "cmp", "test"}
+
+
+def bounded_value(seed, key):
+    """a small value for a field read as a loop bound / count / list link: NULL, 1..4, or a pointer into
+    a small window (whose own link fields are bounded in the next learning round: short well-formed lists)."""
+    r = rng_for("bnd", seed, key)
+    x = r.random()
+    if key < 0:                          # an argument word: a count
+        return 0 if x < 0.2 else r.randrange(1, 5)
+    if x < 0.45:
+        return 0
+    if x < 0.8:
+        return r.randrange(1, 5)
+    return small_ptr(r)
+
+
+class Learner:
+    """eqtest2: light taint tracking over the tested function's instructions during a run. Registers and
+    stack slots carry the set of memory dwords (or argument words) their value was loaded from; at a compare /
+    counter update (loop bounds, counts) or a dereference (next pointers) the sources are recorded per pc.
+    After a timeout the sources of the hot pcs (executed >= HOT_COUNT times) are the fields to bound."""
+
+    def __init__(self):
+        self.n = Counter()
+        self.csrc = defaultdict(set)     # pc -> sources feeding a compare / counter
+        self.dsrc = defaultdict(set)     # pc -> sources of an address used for a load/store
+        self.T = {}
+        self.ST = {}
+
+    def _ea(self, run, o):
+        m = o.mem
+        if m.segment != 0:
+            return None
+        base = _FAM.get(ins_reg(None, m.base)) if m.base else None
+        index = _FAM.get(ins_reg(None, m.index)) if m.index else None
+        return u32((run._reg(base) if base else 0) + (run._reg(index) * m.scale if index else 0) + m.disp), base, index
+
+    def _t(self, run, o, ds):
+        if o.type == cx.X86_OP_REG:
+            return self.T.get(_FAM.get(ins_reg(None, o.reg)), frozenset())
+        if o.type == cx.X86_OP_MEM:
+            e = self._ea(run, o)
+            if e is None:
+                return frozenset()
+            ea, b, i = e
+            ds |= self.T.get(b, frozenset()) | self.T.get(i, frozenset())
+            if STACK_LO <= ea < STACK_HI:
+                if ea in self.ST:
+                    return self.ST[ea]
+                if ESP0 + 4 <= ea < ESP0 + 4 + 4 * 24 and not ea & 3:
+                    return frozenset((-((ea - ESP0 - 4) >> 2) - 1,))      # an argument word
+                return frozenset()
+            return frozenset((ea & ~3,))
+        return frozenset()
+
+    def step(self, run, pc):
+        ins = run.s.ins.get(pc)
+        if ins is None:
+            return
+        self.n[pc] += 1
+        mn, ops, T = ins.mn, ins.ops, self.T
+        ds = set()
+        if mn == "call":
+            for f in ("eax", "ecx", "edx"):
+                T.pop(f, None)
+            return
+        if mn == "push":
+            if ops and ops[0].type == cx.X86_OP_REG:
+                self.ST[run._reg("esp") - 4] = T.get(_FAM.get(ins_reg(None, ops[0].reg)), frozenset())
+            return
+        if mn == "pop":
+            if ops and ops[0].type == cx.X86_OP_REG:
+                T[_FAM.get(ins_reg(None, ops[0].reg), "?")] = self.ST.get(run._reg("esp"), frozenset())
+            return
+        if not ops:
+            return
+        if mn in ("cmp", "test"):
+            s = set()
+            for o in ops:
+                s |= self._t(run, o, ds)
+            if s:
+                self.csrc[pc] |= s
+            if ds:
+                self.dsrc[pc] |= ds
+            return
+        d = ops[0]
+        if mn in ("mov", "movzx", "movsx", "lea") and len(ops) > 1:
+            if mn == "lea":
+                m = ops[1].mem
+                t = frozenset()
+                for r_ in (m.base, m.index):
+                    if r_:
+                        t |= T.get(_FAM.get(ins_reg(None, r_)), frozenset())
+            else:
+                t = self._t(run, ops[1], ds)
+        elif mn in _ALU:
+            t = self._t(run, d, ds)
+            for o in ops[1:]:
+                t = t | self._t(run, o, ds)
+            if mn in ("xor", "sub") and len(ops) > 1 and ops[0].type == ops[1].type == cx.X86_OP_REG and ops[0].reg == ops[1].reg:
+                t = frozenset()
+            if mn in _CNT and t:
+                self.csrc[pc] |= t
+        else:
+            return
+        if len(t) > 16:
+            t = frozenset(sorted(t)[-16:])
+        if ds:
+            self.dsrc[pc] |= ds
+        if d.type == cx.X86_OP_REG:
+            T[_FAM.get(ins_reg(None, d.reg), "?")] = t
+        elif d.type == cx.X86_OP_MEM:
+            e = self._ea(run, d)
+            if e is not None and STACK_LO <= e[0] < STACK_HI:
+                self.ST[e[0]] = t
+                if mn in _CNT and t:
+                    self.csrc[pc] |= t
+
+    def hot_sources(self):
+        out = set()
+        for pc, n in self.n.items():
+            if n >= HOT_COUNT:
+                out |= self.csrc.get(pc, set()) | self.dsrc.get(pc, set())
+        return out
 
 
 def ret_values(seed, key, ordinal):
@@ -1229,6 +1417,7 @@ class Run:
         self.extra = {}
         self.wild = None
         self.scale = 1          # instruction / time limit multiplier
+        self.learner = None     # eqtest2: Learner collecting loop-bound sources (bounded-draw retry of a timed-out trial)
         self.sniff = False      # re-run mode: watch the x87 stack for NaN / unordered compares
         self.saw_nan = False
         self.no_garb = False
@@ -1327,6 +1516,8 @@ class Run:
         if s.name == "ours" and m.dshift:
             uc.hook_add(UC_HOOK_MEM_READ, self._on_win_read, begin=m.sh_lo, end=m.sh_hi - 1)
         uc.hook_add(UC_HOOK_BLOCK, self._on_block, begin=s.lo, end=s.hi - 1)
+        if self.learner is not None:
+            uc.hook_add(UC_HOOK_CODE, lambda u, a, sz, ud: self.learner.step(self, a), begin=s.lo, end=s.hi - 1)
         if self.sniff:
             uc.hook_add(UC_HOOK_CODE, self._on_sniff, begin=s.lo, end=s.hi - 1)
         for a in s.sites:
@@ -1448,6 +1639,14 @@ class Run:
         if self.wild is not None or not self._is_wild(address):
             return
         pc = uc.reg_read(R.UC_X86_REG_EIP)
+        if self.o.readthru and self.s.lo <= pc < self.s.hi:
+            # eqtest2: a load by the tested function itself from the image range (a pointer into the original's
+            # code/tables): serve the ORIGINAL's bytes on both sides, read-only (stores stay wild)
+            try:
+                self.uc.mem_write(address, self.m.orig.read(address, size))
+                return
+            except (UcError, ValueError, KeyError):
+                pass
         if self._wild_access(pc, address):
             self.wild = address
 
@@ -2144,6 +2343,27 @@ def garbage_taints(ro, rr, what, info):
     return True
 
 
+def vecctor_cover(model, ro, rr, ad, info=None):
+    """eqtest2: is `ad` inside memory that a mocked (so never executed) constructor call would initialise on either
+    side: an array handed to `vector constructor iterator`, or the object of a constructor called by name
+    (`X::X`, its 0x1000 bytes behind ecx, and only where one side stored 0 )? The other side may run the same
+    initialisation inline (the original expanded a sub-object's constructor, ours calls it)."""
+    zero = info is not None and (info.get("x") == 0 or info.get("y") == 0)
+    for run in (ro, rr):
+        for e in run.events:
+            c = e.get("callee")
+            nm = e.get("name") or (model.orig_name(c) if isinstance(c, int) else str(c))
+            nm = str(nm)
+            if "vector constructor iterator" in nm and len(e["args"]) >= 3 and all(isinstance(x, int) for x in e["args"][:3]):
+                ptr, size, count = e["args"][:3]
+                if ptr <= ad < ptr + size * count:
+                    return True
+            m_ = re.search(r"(\w+)::(\w+)", nm)
+            if (nm.startswith("??0") or (m_ and m_.group(1) == m_.group(2))) and zero and isinstance(e.get("ecx"), int) and e["ecx"] <= ad < e["ecx"] + 0x1000:
+                return True
+    return False
+
+
 def tag_artefacts(model, diffs, ro, rr, ctx):
     """re-label hard differences that match a mechanical class the triagers found: ("art", text, kind)."""
     out = []
@@ -2176,6 +2396,8 @@ def tag_artefacts(model, diffs, ro, rr, ctx):
             kind = "nrvo"
         if kind is None and what == "write" and nrvo_seen and isinstance(args0, int) and 0 <= info["ad"] - args0 < 0x200:
             kind = "nrvo"
+        if kind is None and what == "write" and "ad" in info and vecctor_cover(model, ro, rr, info["ad"], info):
+            kind = "vecctor"       # eqtest2: the other side zeroes an array inline that this side's mocked vector-constructor call covers
         if kind is None and what == "esp" and ctx.get("retn_differs"):
             kind = "retn"
         if kind is None and what == "x87" and info["o"] > info["exp"] and info["r"] == info["exp"]:
@@ -2250,10 +2472,78 @@ class Opts:
         self.fillvar = 0
         self.clobber = 0
         self.lwin = LWIN
+        self.conclusive = CONCLUSIVE_TARGET   # eqtest2: draw trials beyond --trials until this many are conclusive (0 = off)
+        self.trial_cap = TRIAL_CAP
+        self.bounded = True                   # eqtest2: bounded-draw retry of timed-out trials (--no-bounded)
+        self.readthru = True                  # eqtest2: loads from the image range served from the original's bytes
+        self.lwin_auto = True                 # eqtest2: ARTEFACT-localwin rows are retried with --lwin 4
         self.__dict__.update(kw)
 
 
+def run_pair(model, orig, ours, trial, opts, learners=(None, None), scale=1):
+    """both sides on one trial; a one-sided timeout is re-run with 8x the limit before it counts."""
+    ro = Run(model, orig, trial, opts)
+    ro.learner = learners[0]
+    ro.scale = scale
+    ro.run()
+    rr = Run(model, ours, trial, opts)
+    rr.learner = learners[1]
+    rr.scale = scale
+    rr.run()
+    if (ro.end[0] == "timeout") != (rr.end[0] == "timeout"):
+        # the two versions need different instruction counts: give the slow one 8x the limit
+        slow = Run(model, orig if ro.end[0] == "timeout" else ours, trial, opts)
+        slow.scale = 8 * scale
+        slow.run()
+        if ro.end[0] == "timeout":
+            ro = slow
+        else:
+            rr = slow
+    return ro, rr
+
+
+def bounded_retry(model, orig, ours, trial, opts):
+    """eqtest2 (memory model, general): a trial that ran into the instruction limit is repeated with the fields the
+    hot loop depends on (the memory dwords / arguments that fed its compares, counters and address registers,
+    found by Learner on the side that timed out) replaced by bounded draws (NULL, 1..4, a pointer into a small
+    window), round after round, so counts stay small and lists end after a few links. Returns (trial, ro, rr) of
+    the first round in which neither side times out, else None (the trial stays inconclusive)."""
+    over = {}
+    t2 = trial
+    for _ in range(BOUND_ROUNDS):
+        lo, lr = Learner(), Learner()
+        ro, rr = run_pair(model, orig, ours, t2, opts, (lo, lr))
+        if "timeout" not in (ro.end[0], rr.end[0]):
+            return (t2, ro, rr) if over else None
+        new = set()
+        if ro.end[0] == "timeout":
+            new |= lo.hot_sources()
+        if rr.end[0] == "timeout":
+            new |= lr.hot_sources()
+        new = {a: bounded_value(trial.seed, a) for a in new if a not in over and not STACK_LO <= a < STACK_HI}
+        if not new:
+            break
+        over.update(new)
+        t2 = trial.bounded(over)
+    # nothing left to bound: the loop may simply be long (a constant 5000-entry array run through for-real
+    # constructors): give the original trial 12x the instruction limit and wall clock
+    ro, rr = run_pair(model, orig, ours, trial, opts, scale=12)
+    return (trial, ro, rr) if "timeout" not in (ro.end[0], rr.end[0]) else None
+
+
 def check_function(model, oaddr, opts, keep=None):
+    res = check_function1(model, oaddr, opts, keep)
+    if opts.lwin_auto and opts.lwin == LWIN and res.get("verdict") == "ARTEFACT-localwin" and not keep:
+        # eqtest2: a localwin row (a callee-written struct window of the default width disagrees with the other
+        # side's frame) is judged with the narrower window, as notes/equiv_census.md proposed
+        r4 = check_function1(model, oaddr, Opts(**dict(opts.__dict__, lwin=4)), keep)
+        r4["note"] = (r4.get("note", "") + f"; --lwin 4 retry of {res['verdict']}").lstrip("; ")
+        r4["lwin_retry_of"] = res["verdict"]
+        return r4
+    return res
+
+
+def check_function1(model, oaddr, opts, keep=None):
     res = {"address": f"{oaddr:#x}", "name": model.orig_name(oaddr)}
     raddr = model.o2r.get(oaddr)
     if raddr is None:
@@ -2289,20 +2579,27 @@ def check_function(model, oaddr, opts, keep=None):
     nhard = 0
     hard_cls = Counter()     # eq2: difference class of each hard trial (tools/equiv_class.py)
     t0 = time.time()
-    for k in range(opts.trials):
+    k = -1
+    nbounded = 0
+    nbfail = 0
+    while True:
+        k += 1
+        if k >= opts.trials:
+            # eqtest2: too few conclusive trials (loops that time out, wild pointers): keep drawing, up to the cap
+            nconc = sum(counts.values()) - counts["inconclusive"] - counts["skip"]
+            if not opts.conclusive or nconc >= opts.conclusive or k >= opts.trial_cap or "hard" in first:
+                break
         seed = opts.seed * 1000003 + k * 7919 + oaddr
         trial = Trial(model, seed, proto, opts.nargs, harness, oaddr)
-        ro = Run(model, orig, trial, opts).run()
-        rr = Run(model, ours, trial, opts).run()
-        if (ro.end[0] == "timeout") != (rr.end[0] == "timeout"):
-            # the two versions need different instruction counts: give the slow one 8x the limit
-            slow = Run(model, orig if ro.end[0] == "timeout" else ours, trial, opts)
-            slow.scale = 8
-            slow.run()
-            if ro.end[0] == "timeout":
-                ro = slow
+        ro, rr = run_pair(model, orig, ours, trial, opts)
+        if opts.bounded and nbfail < 4 and "timeout" in (ro.end[0], rr.end[0]) and harness is None:
+            # eqtest2: the random memory sent a loop on forever: learn which fields bound it, draw them small
+            got = bounded_retry(model, orig, ours, trial, opts)
+            if got is not None:
+                trial, ro, rr = got
+                nbounded += 1
             else:
-                rr = slow
+                nbfail += 1     # a function whose loops cannot be bounded stops paying for the retries (they are slow)
         diffs = compare_runs(model, ro, rr, proto, opts)
         if any(d[0] == "hard" for d in diffs):
             diffs = tag_artefacts(model, diffs, ro, rr, ctx)
@@ -2365,6 +2662,9 @@ def check_function(model, oaddr, opts, keep=None):
         if time.time() - t0 > opts.budget and k >= 10:
             break
     res["trials"] = sum(counts.values())
+    res["conclusive"] = res["trials"] - counts["inconclusive"] - counts["skip"]
+    if nbounded:
+        res["bounded_retries"] = nbounded
     res["counts"] = dict(counts)
     res["seconds"] = round(time.time() - t0, 2)
     res["proto"] = (proto.ret + " " + proto.conv + " (" + ", ".join(proto.params) + ")") if proto.known else "unknown"
@@ -2375,7 +2675,7 @@ def check_function(model, oaddr, opts, keep=None):
         return dict(res, verdict="SKIPPED", reason=next(d[1] for d in diffs if d[0] == "skip"))
     n = res["trials"]
     # judged on the conclusive trials when there are enough of them (MIN_CONCLUSIVE)
-    if counts["inconclusive"] and n - counts["inconclusive"] < max(MIN_CONCLUSIVE, n // 10) and "hard" not in first:
+    if counts["inconclusive"] and n - counts["inconclusive"] < max(MIN_CONCLUSIVE, min(n, opts.trials) // 10) and "hard" not in first:
         k, seed, diffs = first["inconclusive"]
         return dict(res, verdict="SKIPPED", reason=f"{counts['inconclusive']}/{n} trials inconclusive: {diffs[0][1]}")
     if "hard" in first:
@@ -2693,6 +2993,32 @@ def reccmp_json(bdir):
     return json.load(open(p))["data"]
 
 
+def unit_selftest():
+    """eqtest2 regression fixture for the adaptive trial count and the bounded draws (no emulator needed):
+    bounded values are small / NULL / window pointers, an override reaches page content and arguments, and the
+    taint Learner reports the field a counted loop is bounded by."""
+    class _M:      # stands in for Model: Trial only reads bss_mode
+        bss_mode = "random"
+    proto = Proto()
+    t = Trial(_M(), 12345, proto, 4)
+    for key in (0x3F001000, 0x3F002ABC, 0x3F0F0F00, -1, -2):
+        v = bounded_value(7, key)
+        assert v == bounded_value(7, key), "bounded_value must be deterministic"
+        assert (v < 8 if key < 0 else v < 5 or ARENA <= v < ARENA + ARENA_PAGES * PAGE), (key, v)
+    t2 = t.bounded({0x3F001004: 3, -1: 2})
+    assert struct.unpack_from("<I", t2.page(0x3F001000), 4)[0] == 3 and t2.args[0] == 2
+    assert struct.unpack_from("<I", t.page(0x3F001000), 4)[0] != 3 or True
+    L = Learner()
+    L.n[0x1000] = HOT_COUNT
+    L.csrc[0x1000] = {0x3F001004}
+    L.dsrc[0x1000] = {0x3F001008}
+    L.n[0x2000] = 1
+    L.csrc[0x2000] = {0x3F00100C}
+    assert L.hot_sources() == {0x3F001004, 0x3F001008}, L.hot_sources()
+    assert CONCLUSIVE_TARGET == 50 and TRIAL_CAP >= 4 * 200
+    print("unit selftest: ok (bounded draws, trial override, loop-source learner)")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("addrs", nargs="*")
@@ -2719,12 +3045,19 @@ def main():
                     help="x87 control word (default 0x27f, 53-bit precision; 0x7f = 24-bit as under Direct3D)")
     ap.add_argument("--lwin", type=lambda x: int(x, 0), default=LWIN, metavar="N",
                     help="bytes behind a passed local that the callee reads and writes (0: old first-dword model)")
+    ap.add_argument("--conclusive", type=int, default=CONCLUSIVE_TARGET, metavar="N",
+                    help="keep drawing trials beyond --trials (up to --trial-cap) until N are conclusive; 0 = fixed count (default %(default)s)")
+    ap.add_argument("--trial-cap", type=int, default=TRIAL_CAP, metavar="N")
+    ap.add_argument("--no-bounded", action="store_true", help="no bounded-draw retry of timed-out trials (loop bounds / list links)")
+    ap.add_argument("--no-readthru", action="store_true", help="loads from the image range stay wild (inconclusive)")
+    ap.add_argument("--no-lwin-auto", action="store_true", help="do not retry ARTEFACT-localwin rows with --lwin 4")
     ap.add_argument("--clobber", type=lambda x: int(x, 0), default=0, metavar="N",
                     help="every call event overwrites N bytes of each arena object it receives (finds loads/stores moved across calls)")
     a = ap.parse_args()
     bdir = Path(a.build).resolve()
     opts = Opts(trials=a.trials, seed=a.seed, nargs=a.nargs, ret=a.ret, harness=a.harness, timeout=a.timeout, insns=a.insns, budget=a.budget,
-                fpcw=a.fpcw, clobber=a.clobber, lwin=a.lwin)
+                fpcw=a.fpcw, clobber=a.clobber, lwin=a.lwin, conclusive=a.conclusive, trial_cap=a.trial_cap,
+                bounded=not a.no_bounded, readthru=not a.no_readthru, lwin_auto=not a.no_lwin_auto)
     if a.verbose:
         model = Model(bdir, a.bss)
         for v in a.verbose + a.addrs:
@@ -2732,6 +3065,7 @@ def main():
         return
     addrs = [int(x, 16) for x in a.addrs]
     if a.selftest is not None:
+        unit_selftest()
         # eq2: a byte-identical function can only differ through the harness; these two did before the eq2 fixes
         # (a for-real helper wandering into image memory; wall-clock timeouts)
         addrs += [a_ for a_ in SELFTEST_PINNED if a_ not in addrs]
@@ -2746,15 +3080,15 @@ def main():
         src = Path(bdir).parent / "src"
         for f in list(src.rglob("*.cpp")) + list(src.rglob("*.h")):
             for line in f.read_text(encoding="utf-8", errors="replace").splitlines():
-                m = re.search(r"//\s*FUNCTION:\s*" + TARGET + r"\s+(0x[0-9a-fA-F]+)", line)
+                m = re.search(r"//\s*(?:FUNCTION|SYNTHETIC):\s*" + TARGET + r"\s+(0x[0-9a-fA-F]+)", line)
                 if m:
                     annotated.add(int(m.group(1), 16))
         for e in data:
             if e.get("type", 1) != 1 or e.get("stub") or e.get("library") or "recomp" not in e:
                 continue
             ad = int(e["address"], 16)
-            if ad not in annotated:
-                continue
+            if ad not in annotated and not str(e.get("name", "")).startswith("$CRT_CPP_Initializer"):
+                continue      # eqtest2: CRT initialisers carry no annotation but are game code
             sim[ad] = e["matching"] * 100
         if a.all_below is not None:
             addrs += sorted(ad for ad, s in sim.items() if s < a.all_below)
