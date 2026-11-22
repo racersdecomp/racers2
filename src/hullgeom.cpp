@@ -7,6 +7,9 @@
 
 #include <new>
 
+// LIBRARY: LEGORACERS2 0x51a060
+// __chkstk
+
 // Compilation unit 0x4f90c0 - 0x4fa5c0: the collision geometry of a model (cUnk0x4f9100): a list
 // of spheres, a list of boxes, an optional convex hull (cUnk0x4fa9a0) and an optional "owner" hull
 // instance (cUnk0x4faef0). It opens with the maths.h initialiser of this unit's g_twoPi (0x6f9964,

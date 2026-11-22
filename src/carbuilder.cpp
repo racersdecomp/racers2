@@ -45,11 +45,11 @@ sFileName g_uniqueBricksGeneric = sFileName("game data\\objects\\bricks\\UniqueB
 
 // 0x4010f0 / 0x401100
 // GLOBAL: LEGORACERS2 0x553140
-sBrickFileList g_brickFiles;
+sBrickFileList UniqueBrickNamesWorldSpecific;
 
 // 0x401150 / 0x401160
 // GLOBAL: LEGORACERS2 0x5533c0
-sSpecialBrickFileList g_specialBrickFiles;
+sSpecialBrickFileList UniqueBrickNamesWorldSpecificSpecial;
 
 // Shows a brick (cCarBuilderBrick::FUN_inline_Show) through a reference to its flags.
 inline void FUN_inline_ShowBrick(cCarBuilderBrick* p_brick)
@@ -162,7 +162,7 @@ void cCarBuilder::FUN_004a2f10()
 	m_uniqueBricks = *(cUniqueBricks**) ((char*) FUN_inline_Unk554470() + 0x74);
 	for (int i = 0; i < 5; i++) {
 		if (m_worlds & (1 << i)) {
-			m_uniqueBricks->FUN_00404f90(i, &g_uniqueBricksGeneric, &(&g_brickFiles.m_sandy)[i], &sFileName(g_unk0x553888));
+			m_uniqueBricks->FUN_00404f90(i, &g_uniqueBricksGeneric, &(&UniqueBrickNamesWorldSpecific.m_sandy)[i], &sFileName(g_unk0x553888));
 		}
 	}
 

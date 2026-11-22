@@ -28,7 +28,7 @@ const int g_unk0x52facc[4] = {0xe5, 0xe4, 0xe6, 0xe7};
 // Names of the sixteen pad buttons / the 256 keys: the string id of the key name when the id is
 // not -1, otherwise the text. Entries 0 - 15 of the first table all use the same string id.
 // GLOBAL: LEGORACERS2 0x55e658
-sMenuString g_unk0x55e658[16] = {
+sMenuString JoypadLookupTable[16] = {
 	sMenuString(0, 0x23c),
 	sMenuString(0, 0x23c),
 	sMenuString(0, 0x23c),
@@ -309,7 +309,7 @@ sMenuString g_unk0x55ed50[256] = {
 
 // The characters that the keys 2 - 0x56 produce in the nine languages.
 // GLOBAL: LEGORACERS2 0x55e8e8
-sKeyMap g_unk0x55e8e8[28] = {
+sKeyMap g_keyMapsTable[28] = {
 	sKeyMap(2, 49, 49, 49, 49, 38, 49, 49, 49, 49),
 	sKeyMap(3, 50, 50, 50, 50, 233, 50, 50, 50, 50),
 	sKeyMap(4, 51, 51, 51, 51, 34, 51, 51, 51, 51),
@@ -341,13 +341,13 @@ sKeyMap g_unk0x55e8e8[28] = {
 };
 
 // GLOBAL: LEGORACERS2 0x55e8a0
-sMenuString g_unk0x55e8a0[2] = {
+sMenuString g_axisLookupNames[2] = {
 	sMenuString("~~DOWNDIR", -1),
 	sMenuString("~~UPDIR", -1)
 };
 
 // GLOBAL: LEGORACERS2 0x55e898
-float g_unk0x55e898 = g_unk0x52fa80 * 0.05f;
+float g_ccLineGap = g_unk0x52fa80 * 0.05f;
 
 // The arrays of sKeyChar above are built through the compiler's default constructor closure (the
 // one constructor has a default argument), a void function: hence no `mov eax, ecx`.
@@ -405,7 +405,7 @@ static inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int
 // FUNCTION: LEGORACERS2 0x4155b0
 const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding)
 {
-	sMenuString* table = g_unk0x55e658;
+	sMenuString* table = JoypadLookupTable;
 	if (p_type != 3) {
 		table = g_unk0x55ed50;
 	}
@@ -414,7 +414,7 @@ const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding)
 	int kind = p_binding->m_kind;
 	const wchar_t* result = 0;
 	if (kind != 0) {
-		result = FUN_inline_KeyName(&g_unk0x55e8a0[kind - 1], kind - 1, 0);
+		result = FUN_inline_KeyName(&g_axisLookupNames[kind - 1], kind - 1, 0);
 	}
 	else if (table != 0) {
 		result = FUN_inline_KeyName(&table[index], index, p_type);
@@ -425,10 +425,10 @@ const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding)
 	}
 
 	int language = ((sCtlResources*) g_unk0x554470)->m_language;
-	sKeyMap* map = g_unk0x55e8e8;
-	for (int i = 0; (int) map < (int) &g_unk0x55e8e8[28]; i++, map++) {
+	sKeyMap* map = g_keyMapsTable;
+	for (int i = 0; (int) map < (int) &g_keyMapsTable[28]; i++, map++) {
 		if (map->m_key == index) {
-			return (const wchar_t*) &g_unk0x55e8e8[i].m_chars[language];
+			return (const wchar_t*) &g_keyMapsTable[i].m_chars[language];
 		}
 	}
 
@@ -566,7 +566,7 @@ int cControlConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 		else {
 			device = m_config.m_device;
 			count = 0x10;
-			table = g_unk0x55e658;
+			table = JoypadLookupTable;
 		}
 
 		if (table == 0) {
@@ -861,7 +861,7 @@ void cControlConfig::VTable0x00()
 	m_extentR = height * 0.5f + margin + diff;
 	m_boundsMin.m_x = m_boundsMin.m_x - ((margin + width) - diff);
 	m_boundsMax.m_x = ((margin + diff) + height) + m_boundsMax.m_x;
-	m_boundsMax.m_y = g_unk0x55e898 * 15.0f + m_boundsMax.m_y;
+	m_boundsMax.m_y = g_ccLineGap * 15.0f + m_boundsMax.m_y;
 	m_boundsMax.m_y = m_boundsMax.m_y + g_unk0x52fa84;
 }
 
@@ -884,7 +884,7 @@ void cControlConfig::FUN_00416210()
 	number[1] = 0;
 	cOverlayText* title = m_texts[0];
 	sHudVec2 pos(left, m_posY);
-	pos.m_y = (g_unk0x52fa84 + pos.m_y) + g_unk0x55e898;
+	pos.m_y = (g_unk0x52fa84 + pos.m_y) + g_ccLineGap;
 	title->FUN_004b3b10(0xa9, 0xd, 0);
 	title->FUN_004b3bb0(number, 1);
 	title->FUN_004b3d40((sVec2*) &pos, -1);
@@ -943,7 +943,7 @@ void cControlConfig::FUN_00416210()
 	int row;
 	if (type == 3) {
 		cOverlayText* text = m_texts[1];
-		pos.m_y = g_unk0x55e898 + pos.m_y;
+		pos.m_y = g_ccLineGap + pos.m_y;
 		pos.m_x = left;
 		text->FUN_004b3b10(0x33d, 9, 0);
 		text->FUN_004b3d40((sVec2*) &pos, -1);
@@ -971,7 +971,7 @@ void cControlConfig::FUN_00416210()
 
 			cOverlayText* text = m_texts[textIndex];
 			text->FUN_004b3b10(label, 9, 0);
-			pos.m_y = g_unk0x55e898 + pos.m_y;
+			pos.m_y = g_ccLineGap + pos.m_y;
 			pos.m_x = left;
 			text->FUN_004b3d40((sVec2*) &pos, -1);
 			const wchar_t* name = FUN_004155b0(1, &m_config.m_pairs0[row]);
@@ -1027,7 +1027,7 @@ rows:
 
 		cOverlayText* text = m_texts[row + 4];
 		text->FUN_004b3b10(label, 9, 0);
-		pos.m_y = g_unk0x55e898 + pos.m_y;
+		pos.m_y = g_ccLineGap + pos.m_y;
 		pos.m_x = left;
 		text->FUN_004b3d40((sVec2*) &pos, -1);
 		const wchar_t* name = FUN_004155b0(type, pair);
@@ -1042,12 +1042,12 @@ rows:
 
 	cOverlayText* text = m_texts[13];
 	text->FUN_004b3b10(0x39c, 9, 0);
-	pos.m_y = g_unk0x55e898 + pos.m_y;
+	pos.m_y = g_ccLineGap + pos.m_y;
 	pos.m_x = left;
 	text->FUN_004b3d40((sVec2*) &pos, -1);
 	text = m_texts[14];
 	text->FUN_004b3b10(6, 9, 0);
-	pos.m_y = g_unk0x55e898 + pos.m_y;
+	pos.m_y = g_ccLineGap + pos.m_y;
 	pos.m_x = left;
 	text->FUN_004b3d40((sVec2*) &pos, -1);
 
@@ -1120,7 +1120,7 @@ float cControlConfig::FUN_004167e0()
 	float widest = 0.0f;
 	int i;
 	for (i = 0; i < 16; i++) {
-		wchar_t* text = FUN_inline_KeyName(&g_unk0x55e658[i], i, m_config.m_mode);
+		wchar_t* text = FUN_inline_KeyName(&JoypadLookupTable[i], i, m_config.m_mode);
 		if (*text != 0) {
 			measure->FUN_004b3980(text, 0xc, 0);
 			float w = measure->m_width;
@@ -1145,7 +1145,7 @@ float cControlConfig::FUN_004167e0()
 	}
 
 	for (i = 0; i < 2; i++) {
-		wchar_t* text = FUN_inline_KeyName(&g_unk0x55e8a0[i], i, 0);
+		wchar_t* text = FUN_inline_KeyName(&g_axisLookupNames[i], i, 0);
 		if (*text != 0) {
 			measure->FUN_004b3980(text, 0xc, 0);
 			float w = measure->m_width;
