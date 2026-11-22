@@ -258,8 +258,8 @@ void cTBWeapon::VTable0x58(int p_a)
 {
 	cWeapon::VTable0x58(p_a);
 	m_radius = 2.0f;
-	m_blastColor0 = *(unsigned int*) &sTbColor(0xff, 0x80, 0x80, 0x80);
-	m_blastColor1 = *(unsigned int*) &sTbColor(0xff, 0x10, 0x10, 0x80);
+	*(unsigned int*) &m_blastColor0 = *(unsigned int*) &sTbColor(0xff, 0x80, 0x80, 0x80);
+	*(unsigned int*) &m_blastColor1 = *(unsigned int*) &sTbColor(0xff, 0x10, 0x10, 0x80);
 	m_wavePhase = 0;
 	m_state = 0;
 }

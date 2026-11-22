@@ -209,9 +209,9 @@ public:
 	void FUN_00473f80(sVec3* p_pos, float p_scale);
 	void FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d);
 	void FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model); // spawn rock particles (boulderspitter.cpp)
-	void FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, unsigned int p_colour1, unsigned int p_colour2, int p_e); // (corkscrew.cpp)
+	void FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e); // (corkscrew.cpp)
 	void FUN_00474070(sVec3* p_pos, float p_a, int p_count, cModel* p_model); // spawn p_count rocks
-	void FUN_00474120(unsigned int p_colour, sVec3* p_pos, float p_speed, float p_range); // spawn a sprite
+	void FUN_00474120(sColour p_colour, sVec3* p_pos, float p_speed, float p_range); // spawn a sprite
 	void FUN_004741d0(sVec3* p_pos, float p_scale, int p_type); // spawn effects by type bits (corkscrew.cpp, bloodhound.cpp)
 
 	sFxActive* m_unk0x00;   // 0x00 active list (0x69 entries)

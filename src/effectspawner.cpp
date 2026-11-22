@@ -439,11 +439,11 @@ void cUnk0x4731f0::FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sCo
 }
 
 // FUNCTION: LEGORACERS2 0x474010
-void cUnk0x4731f0::FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, unsigned int p_colour1, unsigned int p_colour2, int p_e)
+void cUnk0x4731f0::FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e)
 {
 	cFxTrail* trail = (cFxTrail*) FUN_00473f00(&m_unk0x2c);
 	if (trail != 0) {
-		trail->FUN_00471f40(p_pos, p_a * 50.0f, p_b, (float) (int) g_unk0x579140 * p_c, p_d, 60.0f, 0x10, (int) m_unk0x7c, p_colour1, p_colour2, (sVec3*) p_e);
+		trail->FUN_00471f40(p_pos, p_a * 50.0f, p_b, (float) (int) g_unk0x579140 * p_c, p_d, 60.0f, 0x10, (int) m_unk0x7c, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (sVec3*) p_e);
 	}
 }
 
@@ -481,14 +481,14 @@ void cUnk0x4731f0::FUN_00474070(sVec3* p_pos, float p_a, int p_count, cModel* p_
 }
 
 // FUNCTION: LEGORACERS2 0x474120
-void cUnk0x4731f0::FUN_00474120(unsigned int p_colour, sVec3* p_pos, float p_speed, float p_range)
+void cUnk0x4731f0::FUN_00474120(sColour p_colour, sVec3* p_pos, float p_speed, float p_range)
 {
 	sFxPool* pool = &m_unk0x5c;
 	cFxSprite* sprite = (cFxSprite*) FUN_00473f00(pool);
 	if (sprite == 0) {
 		sprite = (cFxSprite*) (pool->m_count <= 0 ? 0 : pool->m_data);
 	}
-	sprite->FUN_004730e0(p_colour, 1.0f, 1.0f / ((float) (int) g_unk0x579140 * p_speed), p_pos, p_range);
+	sprite->FUN_004730e0(*(unsigned int*) &p_colour, 1.0f, 1.0f / ((float) (int) g_unk0x579140 * p_speed), p_pos, p_range);
 }
 
 // FUNCTION: LEGORACERS2 0x474170
@@ -524,7 +524,9 @@ void cUnk0x4731f0::FUN_004741d0(sVec3* p_pos, float p_scale, int p_type)
 		FUN_00474070(p_pos, p_scale, 5, 0);
 	}
 	if (type & 0x20) {
-		FUN_00474120(0xffff8000, 0, 1.0f, 1.0f);
+		sColour colour;
+		*(unsigned int*) &colour = 0xffff8000;
+		FUN_00474120(colour, 0, 1.0f, 1.0f);
 	}
 }
 
