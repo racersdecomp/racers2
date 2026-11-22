@@ -89,12 +89,15 @@ int cEffectDustPuffs::FUN_004708c0(sUnk0x67a318Node* p_node)
 		return 0;
 	}
 
-	// static local at 0x571c8c (not a reccmp GLOBAL: D8)
-	// ?$S5@?4??FUN_004708c0@cEffectDustPuffs@@QAEHPAUsUnk0x67a318Node@@@Z@4EA
+	// static locals in the original: s_fadeOut 0x571c90, g_twoPi 0x571c94, s_fadeIn 0x571c98, guard $S5
+	// 0x571c8c (not reccmp GLOBALs: D8). Match-only names: their buckets (D10/D37, key
+	// ?s_...@?4??FUN_004708c0@cEffectDustPuffs@@...) put the guard between the two floats so that s_fadeIn
+	// is +0x8 from s_fadeOut as in the original (tools/staticorder.py names); renaming the function or the
+	// class means re-choosing them.
 
-	static float s_fadeIn = FUN_inline_Recip(5.0f);
+	static float s_fadeInFactor = FUN_inline_Recip(5.0f);
 
-	static float s_fadeOut = FUN_inline_Recip(10.0f);
+	static float s_fadeOutFactor = FUN_inline_Recip(10.0f);
 
 	int age = p_node->m_unk0x4c;
 	if (age >= 15) {
@@ -103,10 +106,10 @@ int cEffectDustPuffs::FUN_004708c0(sUnk0x67a318Node* p_node)
 
 	float fade;
 	if (age < 5) {
-		fade = age * s_fadeIn;
+		fade = age * s_fadeInFactor;
 	}
 	else {
-		fade = 1.0f - (age - 5) * s_fadeOut;
+		fade = 1.0f - (age - 5) * s_fadeOutFactor;
 	}
 
 	fade *= 255.0f;
