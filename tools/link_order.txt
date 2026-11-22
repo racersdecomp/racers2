@@ -215,6 +215,7 @@ collisionbody.cpp
 displaytexture.cpp
 displayrender.cpp
 renderstate.cpp
+unk4e6390.cpp
 layermanager.cpp
 collisionupdate.cpp
 enginefactoryrefs.cpp

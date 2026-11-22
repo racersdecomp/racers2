@@ -1,10 +1,15 @@
-// cLayerManager, and the object-file loader of the world base class.
+// cLayerManager.
 //
-// Compilation unit 0x4e6390 - 0x4e6680: it starts with the compiler-generated dynamic initialiser
-// of maths.h's g_twoPi (0x4e6390 jmp -> 0x4e63a0, this unit's copy at 0x67dd14, pi at 0x536bd0);
-// the next unit's initialiser pair is at 0x4e6690. The other compiler-generated functions are
-// 0x4e64c0 / 0x4e64d0 (a second g_twoPi initialiser, copy at 0x67dd3c, pi at 0x536bdc: a second
-// header with the same constant?) and 0x4e64e0 / 0x4e64f0 (construction of g_layerManagerFactory).
+// Compilation unit 0x4e64c0 - 0x4e6680 (the object-file loader before it is unk4e6390.cpp). It starts
+// with the compiler-generated dynamic initialiser of maths.h's g_twoPi (0x4e64c0 jmp -> 0x4e64d0, this
+// unit's copy at 0x67dd3c), then 0x4e64e0 / 0x4e64f0 (construction of g_layerManagerFactory); the next
+// unit's initialiser pair is at 0x4e6690.
+
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x536bdc
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "layermanager.h"
 
 #include "file.h"
@@ -19,37 +24,6 @@ extern cLayerManagerFactory g_layerManagerFactory;
 
 // GLOBAL: LEGORACERS2 0x54af24
 cObjectFactory* g_unk0x54af24 = &g_layerManagerFactory;
-
-// FUNCTION: LEGORACERS2 0x4e63b0
-void cUnk0x534b18::FUN_004a2f10()
-{
-	int size;
-	int unk1;
-	int unk2;
-
-	cObject::FUN_004a2f10();
-
-	cFile file(m_fileName.m_name, 0, 0);
-
-	file.FUN_004a2290(&unk1, 4, 1);
-	file.FUN_004a2290(&unk2, 4, 1);
-
-	sObjectRecordHeader header;
-	while (file.FUN_004a2290(&header, 0x20, 0)) {
-		file.FUN_004a2290(&size, 4, 1);
-
-		static sObjectDesc* s_buffer = (sObjectDesc*) cMemManager::GetInstance()->Alloc(
-			0x20000,
-			"Load Temp Buffer this memory can be reclaimed with double ended memory system"
-		);
-
-		file.FUN_004a2290(s_buffer, size, 1);
-
-		if ((unsigned char) (s_buffer->m_flags >> 5) != 0xff) {
-			g_objectFactoryList.FUN_004bd1b0(header.m_name.m_name, size, s_buffer, 1);
-		}
-	}
-}
 
 // GLOBAL: LEGORACERS2 0x67dd20
 cLayerManagerFactory g_layerManagerFactory;
