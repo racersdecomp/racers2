@@ -313,7 +313,7 @@ int cCutscene::ProcessStateSparkyMenu(float p_time)
 void cCutscene::FUN_0047f6e0()
 {
 	while (m_nextEvent < m_numEvents) {
-		cCutsceneEvent* event = m_events[m_nextEvent];
+		cEvent* event = m_events[m_nextEvent];
 		if (event->m_type == 5) {
 			event->VTable0x00();
 		}
@@ -333,7 +333,7 @@ void cCutscene::ExecutePendingEvents()
 {
 	if (m_time <= m_endTime) {
 		while (m_nextEvent < m_numEvents) {
-			cCutsceneEvent* event = m_events[m_nextEvent];
+			cEvent* event = m_events[m_nextEvent];
 			if (event->m_time > m_time) {
 				break;
 			}
@@ -367,7 +367,7 @@ void cCutscene::ExecutePendingEvents()
 	}
 	else {
 		while (m_nextEvent < m_numEvents) {
-			cCutsceneEvent* event = m_events[m_nextEvent];
+			cEvent* event = m_events[m_nextEvent];
 			m_nextEvent++;
 			event->VTable0x00();
 		}
@@ -764,9 +764,9 @@ void cCutscene::PushEvents(float p_after, float p_delta)
 	if (i != -1) {
 		int j = i;
 		if (i < m_numEvents) {
-			cCutsceneEvent** event = &m_events[i];
+			cEvent** event = &m_events[i];
 			do {
-				cCutsceneEvent* e = *event;
+				cEvent* e = *event;
 				j++;
 				event++;
 				float t = e->m_time;
@@ -783,8 +783,8 @@ void cCutscene::StretchEvents(float p_from, float p_to, float p_new)
 {
 	int i = FindEventWithTime(p_from);
 	if (i != -1) {
-		cCutsceneEvent* event = m_events[i];
-		cCutsceneEvent** slot = &m_events[i];
+		cEvent* event = m_events[i];
+		cEvent** slot = &m_events[i];
 		float scale = (p_new - p_from) / (p_to - p_from);
 		float t = event->m_time;
 		while (t < p_to) {
