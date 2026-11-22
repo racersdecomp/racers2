@@ -4,6 +4,7 @@
   handback.py done TAG --summary "text"       worker finished: copy its match-only inventory rows, print its proposed
                                               rules (with next free ids), append the DONE line to queue.md, drop TAG
                                               from the pool state
+  handback.py rules TAG [--list]              print TAG's proposed rules with the next free id per family (no change)
   handback.py rules TAG --accept Q16,X29      insert TAG's proposed rules (in the order printed by `done`) into the end
                                               of the right family section of matching_rules.md; [--entries 1,3] picks
                                               which proposals (1-based, default: all, in order)
@@ -241,7 +242,46 @@ def cmd_done(ctx, a):
 
 
 # ---------------------------------------------------------------- rules
+def guess_family(first, fams):
+    """family letter(s) a proposal's first line names (Q-new-1, XE, K2: leading letters; free text: None)"""
+    tok = re.match(r'[A-Za-z]+', first.strip())
+    if not tok:
+        return None
+    t = tok.group(0)
+    for k in (2, 1):
+        if len(t) >= k and t[:k] in fams and (len(t) == k or not t[k:].isalpha() or t[k:] in ('E',)):
+            return t[:k]
+    return None
+
+
+def list_rules(ctx, a):
+    """--list: every proposed rule with the next free id of its family (a guess from the leading letters; `?` = pick one
+    from the family table below), and the accept line to paste"""
+    wt = ctx.read(os.path.join('workers', a.tag + '.md'))
+    props = proposals(wt)
+    if not props:
+        print('no proposed rules in notes/workers/%s.md' % a.tag)
+        return
+    nxt = free_ids(ctx)
+    used = dict(nxt)
+    ids = []
+    for i, e in enumerate(props, 1):
+        f = guess_family(e[0], nxt)
+        rid = '%s%d' % (f, used[f]) if f else '?'
+        if f:
+            used[f] += 1
+        ids.append(rid)
+        print('  [%d] %-5s %s' % (i, rid, e[0][:140]))
+    print('next free id per family: ' + ' '.join('%s%d' % (f, n) for f, n in sorted(nxt.items())))
+    if '?' not in ids:
+        print('accept all: handback.py rules %s --accept %s' % (a.tag, ','.join(ids)))
+    else:
+        print('rows marked ? have no family letter: choose their ids from the table above and use --entries N,M for a subset')
+
+
 def cmd_rules(ctx, a):
+    if a.list or not a.accept:
+        return list_rules(ctx, a)
     wt = ctx.read(os.path.join('workers', a.tag + '.md'))
     props = proposals(wt)
     ids = [x.strip() for x in a.accept.split(',') if x.strip()]
@@ -355,6 +395,9 @@ def selftest():
         assert r('match_only_inventory.md').count('| keep | 1 |') == 1 and '| new row | 2 |' in r('match_only_inventory.md')
         assert '- DONE t1 (' in r('queue.md') and '@ abcdef1, q 123456): did it' in r('queue.md')
         assert 't1' not in json.load(open(os.path.join(n, 'pool_state.json')))['running']
+        lst = run('rules', 't1', '--list')
+        assert 'Q16' in lst and 'X29' in lst and 'next free id per family' in lst, lst
+        assert 'Q16' not in r('matching_rules.md'), '--list must not edit'
         run('rules', 't1', '--accept', 'Q16,X29')
         rules = r('matching_rules.md')
         assert rules.index('- Q16 (t1) "alpha"') < rules.index('## FL.') and rules.index('- Q16') > rules.index('- Q15')
@@ -396,7 +439,8 @@ def main():
     ap.add_argument('--selftest', action='store_true')
     sub = ap.add_subparsers(dest='cmd')
     p = sub.add_parser('done'); p.add_argument('tag'); p.add_argument('--summary', required=True)
-    p = sub.add_parser('rules'); p.add_argument('tag'); p.add_argument('--accept', required=True); p.add_argument('--entries')
+    p = sub.add_parser('rules'); p.add_argument('tag'); p.add_argument('--accept'); p.add_argument('--entries')
+    p.add_argument('--list', action='store_true', help='print the proposed rules with the next free id per family (no change); also the default without --accept')
     p = sub.add_parser('next'); p.add_argument('--tag')
     p = sub.add_parser('launch'); p.add_argument('tag'); p.add_argument('--model', required=True)
     p.add_argument('--brief', required=True, choices=['core', 'full']); p.add_argument('--what', required=True)
