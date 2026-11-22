@@ -253,6 +253,7 @@ skelbone.cpp
 unk4f6300.cpp
 anmcache.cpp
 animtrack.cpp
+unk4f6dd0.cpp
 watersheet.cpp
 gridtrace.cpp
 physglobals.cpp
