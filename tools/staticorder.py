@@ -197,7 +197,7 @@ def report_layout(build, pairs_file):
         if len(paired) < 2:
             continue
         by_orig = sorted(paired, key=lambda r: r[1])
-        if [r[0] for r in by_orig] == sorted(r[0] for r in by_orig):
+        if [r[0] for r in by_orig] == sorted(r[0] for r in by_orig) and not every:
             continue
         nunits += 1
         print('== %s: %d paired statics, original order differs' % (obj, len(paired)))
@@ -313,6 +313,8 @@ def rekey(key, subs, shift=0):
     stand as a whole name (`old@` after `?`, `@` or a type-code letter/digit). Returns (key, warning)."""
     warn = ''
     for old, new in subs.items():
+        if old + '@' not in key:   # fast path: whole name files (tools/ps2/nametable.py names_*) hold ~1000 renames
+            continue
         key2 = re.sub(r'(?<![a-z_])(?<![a-z_0-9][0-9])%s@' % re.escape(old), lambda m: new + '@', key)
         if key2 != key and re.search(r'(?<![A-Za-z_0-9])%s@' % re.escape(new), key):
             warn = 'back-reference: %s already in the key' % new
@@ -431,7 +433,8 @@ def solve_unit(build, pairs_file, unit, names=None, rng=None, verbose=False, lay
     return res
 
 
-def solve_all(build, pairs_file, namesdir=None, rng=None):
+def solve_all(build, pairs_file, namesdir=None, rng=None, every=False):
+    """every=True also checks units already in the original order (a rename can push them out: rule D37)"""
     lay = layout(build, pairs_file)
     out = []
     for unit in sorted(lay):
@@ -439,14 +442,14 @@ def solve_all(build, pairs_file, namesdir=None, rng=None):
         if len(rows) < 2:
             continue
         by_orig = sorted(rows, key=lambda r: r[1])
-        if [r[0] for r in by_orig] == sorted(r[0] for r in by_orig):
+        if [r[0] for r in by_orig] == sorted(r[0] for r in by_orig) and not every:
             continue
         nf = os.path.join(namesdir, unit.split('.')[0] + '.names') if namesdir else None
         r = solve_unit(build, pairs_file, unit, nf, rng, verbose=None, lay=lay)
         r['nsubs'] = len(load_names(nf))
         out.append(r)
     print('%-18s %5s %6s %9s %9s %9s  %s' % ('unit', 'named', 'guards', 'now', 'named-now', 'named-new', 'counter states that give the original order'))
-    full = 0
+    full = at0 = 0
     for r in out:
         nn = r['named_new']
         if nn[0] != nn[1]:
@@ -461,9 +464,12 @@ def solve_all(build, pairs_file, namesdir=None, rng=None):
             verdict = 'NO counter state in range'
         if nn[0] == nn[1] and (not r['guards'] or r['uniform'] or r['step']):
             full += 1
+        if nn[0] == nn[1] and (not r['guards'] or 0 in r['uniform']):
+            verdict = 'IN ORDER as is (+0); ' + verdict
+            at0 += 1
         print('%-18s %5d %6d %4d/%-4d %4d/%-4d %4d/%-4d  %s' % (
             r['unit'].split('.')[0], r['named'], r['guards'], r['cur'][0], r['cur'][1], r['named_cur'][0], r['named_cur'][1], nn[0], nn[1], verdict))
-    print('%d units out of order; %d reproducible with the given names and a counter state' % (len(out), full))
+    print('%d units %s; %d reproducible with the given names and a counter state; %d in the original order with no counter change' % (len(out), 'checked' if every else 'out of order', full, at0))
     return out
 
 
@@ -503,7 +509,7 @@ def main(argv):
             rng = (int(a), int(b))
         if mode == 'solveall':
             nd = argv[argv.index('--namesdir') + 1] if '--namesdir' in argv else None
-            solve_all(argv[1], argv[2], nd, rng)
+            solve_all(argv[1], argv[2], nd, rng, every='--every' in argv)
         else:
             nf = argv[argv.index('--names') + 1] if '--names' in argv else None
             solve_unit(argv[1], argv[2], argv[3], nf, rng, verbose='-v' in argv)
