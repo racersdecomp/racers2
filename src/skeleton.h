@@ -100,6 +100,13 @@ public:
 	void HeadOverride(int p_a);
 	void GetHeadPosAndOrient(Vector* p_pos, sQuat* p_rot);
 	void CalculateHeadPoint(float p_time);
+	// The head's look-at target point, blended in from the start (inline in the original: always expanded,
+	// so the PS2 map has no name for it; used by the minifig's builder and look-around code).
+	void FUN_inline_SetHeadTarget(const Vector& p_target)
+	{
+		m_unk0x19c = p_target;
+		m_unk0x1cc = 1.0f;
+	}
 
 	// Slot 20 (0x4c1f40): size getter
 	virtual int VTable0x50();

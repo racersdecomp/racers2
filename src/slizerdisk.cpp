@@ -548,30 +548,29 @@ int cWeaponSlizer::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x48c880
-void cSlizerDiskBody::FUN_0048c880(sContact* p_contact, int p_unused)
+void cWeaponSlizer::Body0x3c(int p_a, int p_b)
 {
-#define DISK ((cWeaponSlizer*) ((char*) this - 0x58))
-	if (m_unk0x12c == 4) {
-		cObject* other = p_contact->m_shapeA->m_owner;
-		if (other == DISK) {
-			other = p_contact->m_shapeB->m_owner;
+	sContact* contact = (sContact*) p_a;
+	if (m_unk0x184 == 4) {
+		cObject* other = contact->m_shapeA->m_owner;
+		if (other == this) {
+			other = contact->m_shapeB->m_owner;
 		}
-		other->VTable0x3c(&g_hitBySlizer, DISK);
-		if (m_unk0x12c == 4) {
-			if (++m_unk0x180 == 0x32) {
-				DISK->VTable0x60();
+		other->VTable0x3c(&g_hitBySlizer, this);
+		if (m_unk0x184 == 4) {
+			if (++m_unk0x1d8 == 0x32) {
+				VTable0x60();
 			} else {
-				m_unk0x2c58->VTable0x34();
+				m_unk0x2cb0->VTable0x34();
 			}
 		}
 	}
-#undef DISK
 }
 
 // FUNCTION: LEGORACERS2 0x48c8f0
-int cSlizerDiskBody::FUN_0048c8f0(int p_unused)
+int cWeaponSlizer::VTable0x34(sContact* p_contact)
 {
-	return m_unk0x12c != 4;
+	return m_unk0x184 != 4;
 }
 
 // FUNCTION: LEGORACERS2 0x48c9f0
@@ -914,12 +913,3 @@ int cWeaponSensor::VTable0x34(sContact* p_contact)
 	return ((cDiskSensorBody*) FUN_inline_MobileBody())->PreventCollisionImpulse(p_contact);
 }
 
-int cWeaponSlizer::VTable0x34(sContact* p_contact)
-{
-	return ((cSlizerDiskBody*) FUN_inline_MobileBody())->FUN_0048c8f0((int) p_contact);
-}
-
-void cWeaponSlizer::Body0x3c(int p_a, int p_b)
-{
-	((cSlizerDiskBody*) FUN_inline_MobileBody())->FUN_0048c880((sContact*) p_a, p_b);
-}
