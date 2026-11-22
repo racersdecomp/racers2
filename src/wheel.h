@@ -9,7 +9,7 @@
 
 // Unit 0x4cc800 - 0x4cd7a0: cWheel (factory name "cWheel", g_wheelFactory at 0x67b690). A wheel of a
 // cCar: a cUnk0x5308d0 whose parent object (m_parent, +0x40) is the car. It is held to the ground
-// by a two-body constraint (the 0x68-byte cUnk0x531adc second base at +0x18c, vtable
+// by a two-body constraint (the 0x68-byte cPassiveForceObject second base at +0x18c, vtable
 // 0x536810) and applies the suspension / friction impulses itself.
 
 // Placement new (the runtime has no <new>); no longer used by the wheel (the constraint is a base).
@@ -49,7 +49,7 @@ struct sWheelDesc : public sGeneralMobileDesc {
 // VTABLE: LEGORACERS2 0x536864 cObject
 // VTABLE: LEGORACERS2 0x536814 cMobileBody
 // VTABLE: LEGORACERS2 0x536810
-class cWheel : public cUnk0x5308d0, public cUnk0x531adc {
+class cWheel : public cUnk0x5308d0, public cPassiveForceObject {
 public:
 	cWheel(sWheelDesc* p_desc); // 0x4cc820, out of line
 
@@ -73,7 +73,7 @@ public:
 	void MoveTheWheel(float p_compression, float p_torque);
 
 	// The constraint part at 0x18c (the second base, 0x68 bytes: vtable, two ends, the impulse m_unk0x5c).
-	cUnk0x531adc* FUN_inline_Link() { return (cUnk0x531adc*) ((char*) this + 0x18c); } // no null check, as in the original
+	cPassiveForceObject* FUN_inline_Link() { return (cPassiveForceObject*) ((char*) this + 0x18c); } // no null check, as in the original
 
 	cObject* m_unk0x1f4;        // 0x1f4 the object the wheel is attached to
 	float m_unk0x1f8;           // 0x1f8

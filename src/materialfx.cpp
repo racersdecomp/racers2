@@ -414,7 +414,7 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 					float len = (float) sqrt(len2);
 					float inv = 1.0f / len;
 					v *= inv;
-					speed = (axis.m_x * v.m_x + (v.m_y * axis.m_y + v.m_z * axis.m_z)) * len * 0.02f;
+					speed = (v.m_x * axis.m_x + (axis.m_y * v.m_y + axis.m_z * v.m_z)) * len * 0.02f;
 					if (speed > 0.6f) {
 						speed = 0.6f;
 					}

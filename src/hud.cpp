@@ -1795,7 +1795,8 @@ void cHUD::UpdateRageGauge(float p_time)
 				rect.m_uv[1].m_x += rect.m_uv[0].m_x;
 				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_mat.m_texture = rect;
 				sVec2 rest = pos;
-				rest.m_x = f * size.m_x + pos.m_x;
+				float w = f * size.m_x;
+				rest.m_x = w + pos.m_x;
 				m_sprites[8]->SetPosition(&rest);
 				sVec2 restSize = size;
 				restSize.m_x = size.m_x - part.m_x;
