@@ -348,6 +348,80 @@ void cSecondaryManager::ShutDownObject()
 	cObject::ShutDownObject();
 }
 
+// FUNCTION: LEGORACERS2 0x4276e0
+void cSecondaryManager::LoadSounds(int p_a)
+{
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	for (int i = 0; i < 10; i++) {
+		if (p_a == 0 && i >= 5 && i <= 9) {
+			m_unk0x154[i] = 0;
+		}
+		else {
+			sFileName file(g_unk0x53ed54[i]);
+			sGfSoundDesc desc(m_name, g_secSounds[i], file);
+			desc.m_unk0x114 = 1;
+			sound->VTable0x34((sSoundDesc*) &desc, this, 0);
+			m_unk0x154[i] = sound->VTable0x44(this, &g_secSounds[i]);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4278d0
+void cSecondaryManager::RemoveSounds()
+{
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	for (int i = 9; i >= 0; i--) {
+		if (m_unk0x154[i]) {
+			sound->VTable0x3c(m_unk0x154[i]);
+			m_unk0x154[i] = 0;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x427910
+void cSecondaryManager::SetSoundSettings()
+{
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	float volume = ((sGfSettings*) gpGameData)->m_unk0x9c;
+	sound->VTable0x20(volume, volume);
+
+	sound = FUN_004af2f0(1);
+	float cdVolume = ((sGfSettings*) gpGameData)->m_unk0x98;
+	sound->VTable0x68(cdVolume, cdVolume);
+}
+
+// FUNCTION: LEGORACERS2 0x427970
+void cSecondaryManager::SetSoundQuality()
+{
+	int mode = ((sGfSettings*) gpGameData)->m_unk0xa0;
+	if (FUN_004b4a60("/nosfx")) {
+		mode = 3;
+	}
+
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
+	sound->VTable0x14(mode);
+}
+
+// FUNCTION: LEGORACERS2 0x4279b0
+void cSecondaryManager::Begin()
+{
+	if (g_unk0x554460 == 0) {
+		if (DoCDCheck(0)) {
+			GfSave()->PlayBootVideos();
+		}
+		else {
+			m_unk0x58 = 1;
+			LoadStuffNeededForCDCheck();
+			return;
+		}
+	}
+
+	m_unk0x58 = 0;
+	if (m_unk0x60 == -1) {
+		m_unk0x60 = 0;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x427a00
 int cSecondaryManager::VTable0x18(float p_time)
 {
@@ -487,80 +561,6 @@ int cSecondaryManager::VTable0x18(float p_time)
 
 	m_unk0x80->Update(p_time);
 	return result;
-}
-
-// FUNCTION: LEGORACERS2 0x4276e0
-void cSecondaryManager::LoadSounds(int p_a)
-{
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	for (int i = 0; i < 10; i++) {
-		if (p_a == 0 && i >= 5 && i <= 9) {
-			m_unk0x154[i] = 0;
-		}
-		else {
-			sFileName file(g_unk0x53ed54[i]);
-			sGfSoundDesc desc(m_name, g_secSounds[i], file);
-			desc.m_unk0x114 = 1;
-			sound->VTable0x34((sSoundDesc*) &desc, this, 0);
-			m_unk0x154[i] = sound->VTable0x44(this, &g_secSounds[i]);
-		}
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x4278d0
-void cSecondaryManager::RemoveSounds()
-{
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	for (int i = 9; i >= 0; i--) {
-		if (m_unk0x154[i]) {
-			sound->VTable0x3c(m_unk0x154[i]);
-			m_unk0x154[i] = 0;
-		}
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x427910
-void cSecondaryManager::SetSoundSettings()
-{
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	float volume = ((sGfSettings*) gpGameData)->m_unk0x9c;
-	sound->VTable0x20(volume, volume);
-
-	sound = FUN_004af2f0(1);
-	float cdVolume = ((sGfSettings*) gpGameData)->m_unk0x98;
-	sound->VTable0x68(cdVolume, cdVolume);
-}
-
-// FUNCTION: LEGORACERS2 0x427970
-void cSecondaryManager::SetSoundQuality()
-{
-	int mode = ((sGfSettings*) gpGameData)->m_unk0xa0;
-	if (FUN_004b4a60("/nosfx")) {
-		mode = 3;
-	}
-
-	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	sound->VTable0x14(mode);
-}
-
-// FUNCTION: LEGORACERS2 0x4279b0
-void cSecondaryManager::Begin()
-{
-	if (g_unk0x554460 == 0) {
-		if (DoCDCheck(0)) {
-			GfSave()->PlayBootVideos();
-		}
-		else {
-			m_unk0x58 = 1;
-			LoadStuffNeededForCDCheck();
-			return;
-		}
-	}
-
-	m_unk0x58 = 0;
-	if (m_unk0x60 == -1) {
-		m_unk0x60 = 0;
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x427d90
@@ -856,19 +856,6 @@ void cSecondaryManager::FUN_00428540()
 	g_unk0x56b94c = FUN_00428620((unsigned char*) &g_unk0x569b1c, 0x1e30);
 }
 
-// FUNCTION: LEGORACERS2 0x428620
-int cSecondaryManager::FUN_00428620(unsigned char* p_data, int p_size)
-{
-	int sum = 0;
-	unsigned char* p = p_data;
-	for (int i = p_size - 1; i > 0; i--) {
-		sum += p[0] * p[1];
-		p++;
-	}
-
-	return sum;
-}
-
 // FUNCTION: LEGORACERS2 0x4285a0
 int cSecondaryManager::FUN_004285a0()
 {
@@ -886,6 +873,19 @@ int cSecondaryManager::FUN_004285a0()
 	}
 
 	return g_unk0x554484->FUN_00411700((const sSaveData*) &g_unk0x569b1c);
+}
+
+// FUNCTION: LEGORACERS2 0x428620
+int cSecondaryManager::FUN_00428620(unsigned char* p_data, int p_size)
+{
+	int sum = 0;
+	unsigned char* p = p_data;
+	for (int i = p_size - 1; i > 0; i--) {
+		sum += p[0] * p[1];
+		p++;
+	}
+
+	return sum;
 }
 
 // FUNCTION: LEGORACERS2 0x428650

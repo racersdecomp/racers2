@@ -128,21 +128,6 @@ void cAIObject::VTable0x68()
 	m_unk0x26c = 0;
 }
 
-// The deleting destructor (0x4534e0) is compiler generated and shared with the siblings.
-
-// Slot 4 of the vtable; the original's copy was folded into 0x459950 (cMechAIObject's unit).
-// FUNCTION: LEGORACERS2 0x459950
-void cAIObject::InitialiseObject()
-{
-	cObject::InitialiseObject();
-	m_unk0x240 = *(float*) &gpRaceData->m_unk0x20;
-	m_unk0x24c = *(float*) &gpRaceData->m_unk0x20;
-	m_unk0x244 = 0.3f;
-	m_unk0x250 = 1.0f;
-	m_unk0x248 = 1.0f;
-	VTable0x50();
-}
-
 // FUNCTION: LEGORACERS2 0x453500
 void cAIController::VTable0x50()
 {
@@ -830,4 +815,19 @@ void cAIController::FUN_00454b00()
 	if (m_unk0x2e4 < 1.0f) {
 		m_unk0x2e4 = 1.0f;
 	}
+}
+
+// The deleting destructor (0x4534e0) is compiler generated and shared with the siblings.
+
+// Slot 4 of the vtable; the original's copy was folded into 0x459950 (cMechAIObject's unit).
+// FUNCTION: LEGORACERS2 0x459950
+void cAIObject::InitialiseObject()
+{
+	cObject::InitialiseObject();
+	m_unk0x240 = *(float*) &gpRaceData->m_unk0x20;
+	m_unk0x24c = *(float*) &gpRaceData->m_unk0x20;
+	m_unk0x244 = 0.3f;
+	m_unk0x250 = 1.0f;
+	m_unk0x248 = 1.0f;
+	VTable0x50();
 }
