@@ -1,3 +1,14 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x537068
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+// match-only name: its .bss bucket (rule D10) puts the 2 pi copy after g_unk0x6e4e30 and before
+// g_unk0x6e4e58nx, as in the original (0x6e4e50); with maths.h's g_twoPi it came first, and the
+// one-past-the-end compare in commentaryplayer's 0x4f26b0 (async table + 0x610 = 0x6e4e20) named it.
+// GLOBAL: LEGORACERS2 0x6e4e50
+static const float c_gvTau = c_pi * 2.0f;
+#define LR2_UNIT_TWOPI c_gvTau
+
 #include "maths.h"
 
 // Compilation unit 0x4f4910 - 0x4f4a00. It holds no functions, only compiler-generated dynamic

@@ -38,7 +38,7 @@ sHudVec4 g_unk0x56b980(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b970
 sHudVec4 g_unk0x56b970(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9e0
-sHudVec3 g_unk0x56b9e0(0.0f, -0.70710677f, -0.70710677f);
+sHudVec3 g_unk0x56b9e0(0.0f, -0.707f, -0.707f);
 // GLOBAL: LEGORACERS2 0x56b958
 sHudVec4 g_unk0x56b958(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9f0
@@ -46,7 +46,7 @@ sHudVec4 g_unk0x56b9f0(1.0f, 1.0f, 1.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56b9a8
 sHudVec4 g_unk0x56b9a8(0.5f, 0.5f, 0.5f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56ba00
-sHudVec3 g_unk0x56ba00 = sHudVec3(-0.70710677f, 0.0f, -0.70710677f);
+sHudVec3 g_unk0x56ba00 = sHudVec3(-0.707f, 0.0f, -0.707f);
 
 // FUNCTION: LEGORACERS2 0x42b690
 cHudModelSelect::cHudModelSelect()

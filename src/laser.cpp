@@ -7,9 +7,9 @@ struct sLaserUVRect {
 	sLaserUVRect(float p_a, float p_b, float p_c, float p_d)
 	{
 		m_a = p_a;
-		m_c = p_b;
-		m_d = p_c;
-		m_b = p_d;
+		m_c = p_c;
+		m_d = p_d;
+		m_b = p_b;
 	}
 
 	float m_a;

@@ -8,6 +8,7 @@ static const float c_cinePi = 3.1415927f;
 #include "maths.h"
 #include "collision.h"
 #include "descinit.h"
+#include "vec3init.h"
 
 #include <math.h>
 
@@ -48,11 +49,11 @@ const float g_unk0x56fa84 = c_cineB * 3.0f - c_cineB;
 // GLOBAL: LEGORACERS2 0x56fa20
 const float g_unk0x56fa20 = 1.0f / c_cineC;
 // GLOBAL: LEGORACERS2 0x56fb18
-sVec3 g_unk0x56fb18 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+sVec3Init g_unk0x56fb18 = sVec3Init(0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56fa90
-sVec3 g_unk0x56fa90 = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);
+sVec3Init g_unk0x56fa90 = sVec3Init(1.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56fb28
-sVec3 g_unk0x56fb28 = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
+sVec3Init g_unk0x56fb28 = sVec3Init(0.0f, 1.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56fa28
 sCineEntry g_unk0x56fa28;
 // GLOBAL: LEGORACERS2 0x56fa88

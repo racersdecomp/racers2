@@ -241,8 +241,8 @@ sounddevice.cpp
 objectaccess.cpp
 wavstream.cpp
 commentaryplayer.cpp
-globalvecs.cpp
 network.cpp
+globalvecs.cpp
 mmtimer.cpp
 collision.cpp
 placement.cpp
