@@ -337,11 +337,11 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		if (m_unk0x27b0 > 5.0f || (input.m_pressed & 1)) {
 			result = 1;
 			sGfPlayer* player = GfPlayer(m_unk0x04);
-			sGfColor* choice = (sGfColor*) &m_unk0x2798;
+			sCharacterInfo* choice = (sCharacterInfo*) &m_unk0x2798;
 			player->m_color = *choice;
 			*(int*) &player->m_unk0x334[0] = m_unk0x27a8;
 			int who = m_unk0x04;
-			*((sGfColor*) ((char*) gpGameData + 0x7f6c) + who) = *choice;
+			*((sCharacterInfo*) ((char*) gpGameData + 0x7f6c) + who) = *choice;
 			*(int*) ((char*) gpGameData + m_unk0x04 * 4 + 0x7f8c) = who + 8;
 		}
 	}
