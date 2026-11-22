@@ -60,10 +60,12 @@ cCinematicCamera::cCinematicCamera(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_unk0x7c(0), m_unk0x80(0), m_unk0xa0(*(int*) &p_desc->m_placement.m_unk0x1c)
 {
 	sMatrix33 matrix;
-	matrix.FUN_004a4d30(&p_desc->m_placement.m_rot);
+	const sQuat& rot = p_desc->m_placement.m_rot;
+	matrix.FUN_004a4d30(&rot);
 	m_unk0x64.FUN_inline_Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
-	m_unk0x58 = p_desc->m_placement.m_pos;
-	m_unk0x70 = p_desc->m_placement.m_pos;
+	const Vector& pos = p_desc->m_placement.m_pos;
+	m_unk0x58 = pos;
+	m_unk0x70 = pos;
 	m_unk0x70 += m_unk0x64;
 	m_unk0x64.m_y = 0;
 	m_unk0x64.FUN_004a4c80();
