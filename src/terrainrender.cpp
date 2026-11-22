@@ -799,9 +799,9 @@ void cDisplay::FUN_004eb530(char** p_cursor, sTerrainMip* p_mip, int p_level, in
 
 				cell++;
 				base++;
+				prev = 1;
 				next++;
 				rowsLeft--;
-				prev = 1;
 			} while (rowsLeft != 0);
 		}
 

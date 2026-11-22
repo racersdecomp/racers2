@@ -375,8 +375,8 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 		}
 	}
 	else {
-		int right = p_cell->m_colour[1] << 16;
 		int left = p_cell->m_colour[0] << 16;
+		int right = p_cell->m_colour[1] << 16;
 		int dLeft = FUN_inline_FloatToInt((float) ((p_cell->m_colour[2] - p_cell->m_colour[0]) << 16) * grid->m_stepY);
 		int dRight = FUN_inline_FloatToInt((float) ((p_cell->m_colour[3] - p_cell->m_colour[1]) << 16) * grid->m_stepY);
 		for (int row = grid->m_rows; row > 0; row--) {
