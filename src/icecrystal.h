@@ -15,8 +15,8 @@
 struct sIceVecPair {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sIceVecPair() {}
-	sVec3 m_unk0x00;
-	sVec3 m_unk0x0c;
+	Vector m_unk0x00;
+	Vector m_unk0x0c;
 };
 
 // First 0x10 bytes of a shard; the constructor at 0x485d00 takes the first field.
@@ -34,7 +34,7 @@ struct sIceShardHead {
 // A vertex of a shard's triangle (0x18 bytes): position, colour, texture coordinates. Overlays
 // sIceShard::m_unk0x10 (whose constructor-iterator type is sIceVecPair).
 struct sIceVertex {
-	sVec3 m_pos;
+	Vector m_pos;
 	unsigned int m_color;
 	float m_u;
 	float m_v;
@@ -47,9 +47,9 @@ struct sIceShard {
 
 	sIceShardHead m_unk0x00;  // 0x00
 	sIceVecPair m_unk0x10[3]; // 0x10
-	sVec3 m_unk0x58;          // 0x58 centre
+	Vector m_unk0x58;          // 0x58 centre
 	char m_unk0x64[0x0c];     // 0x64
-	sVec3 m_unk0x70;          // 0x70 velocity
+	Vector m_unk0x70;          // 0x70 velocity
 	float m_unk0x7c;          // 0x7c sin of the spin step
 	float m_unk0x80;          // 0x80 cos of the spin step
 
@@ -97,8 +97,8 @@ public:
 	int m_unk0x194;            // 0x194 texture handle
 	sIceShard m_unk0x198[16];  // 0x198
 	float m_unk0x9d8;          // 0x9d8
-	sVec3 m_unk0x9dc;          // 0x9dc
-	sVec3 m_unk0x9e8;          // 0x9e8
+	Vector m_unk0x9dc;          // 0x9dc
+	Vector m_unk0x9e8;          // 0x9e8
 	int m_unk0x9f4;            // 0x9f4
 };
 

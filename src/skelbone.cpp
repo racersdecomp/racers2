@@ -5,7 +5,7 @@
 
 // Constant temporaries: a vector, and a quaternion from a vector part and w (file-local; the
 // original builds the identity as a vector temporary copied into the quaternion).
-struct sSkelVec3 : public sVec3 {
+struct sSkelVec3 : public Vector {
 	sSkelVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -14,9 +14,9 @@ struct sSkelVec3 : public sVec3 {
 	}
 };
 struct sSkelQuat : public sQuat {
-	sSkelQuat(const sVec3& p_v, float p_w)
+	sSkelQuat(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
@@ -33,7 +33,7 @@ void cBone::FUN_004f60f0(const short* p_entry, cSkeleton* p_owner)
 	else {
 		m_parent = 0;
 	}
-	m_offset = *(sVec3*) (p_entry + 10);
+	m_offset = *(Vector*) (p_entry + 10);
 	m_rot = *(sQuat*) (p_entry + 2);
 	m_worldRot = sSkelQuat(sSkelVec3(0.0f, 0.0f, 0.0f), 1.0f);
 }
@@ -52,7 +52,7 @@ void cBone::CalcBonePos()
 	}
 	m_worldRot.FUN_004a5500(m_rot);
 
-	sVec3 pos = m_offset;
+	Vector pos = m_offset;
 	sMatrix33 matrix;
 	if (m_parentIndex >= 0) {
 		matrix.FUN_004a4d30(&m_parent->m_worldRot);

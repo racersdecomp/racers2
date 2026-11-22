@@ -21,9 +21,9 @@ cLegoBrickObject* CreateALegoBrick()
 }
 
 // FUNCTION: LEGORACERS2 0x404120
-sQuatInit::sQuatInit(const sVec3& p_v, float p_w)
+sQuatInit::sQuatInit(const Vector& p_v, float p_w)
 {
-	*(sVec3*) this = p_v;
+	*(Vector*) this = p_v;
 	m_w = p_w;
 }
 
@@ -52,7 +52,7 @@ sObjectDescHeadCB::sObjectDescHeadCB(const sObjectFlags& p_flags, const String24
 }
 
 // FUNCTION: LEGORACERS2 0x404210
-sPlacementDescInit::sPlacementDescInit(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+sPlacementDescInit::sPlacementDescInit(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
 {
 	m_pos = p_pos;
 	m_rot = p_rot;

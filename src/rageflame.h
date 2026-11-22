@@ -19,9 +19,9 @@ struct sRageFlamePoint {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sRageFlamePoint() {}
 
-	sVec3 m_pos;  // 0x00
+	Vector m_pos;  // 0x00
 	float m_dist; // 0x0c distance from the previous point
-	sVec3 m_dir;  // 0x10
+	Vector m_dir;  // 0x10
 	float m_life; // 0x1c counts down to 0
 };
 
@@ -87,7 +87,7 @@ public:
 	virtual void VTable0x6c() = 0;
 	virtual void VTable0x70() = 0;
 	virtual void VTable0x74() = 0;
-	virtual void VTable0x78(const sVec3* p_pos) = 0; // set the position of the current vertex
+	virtual void VTable0x78(const Vector* p_pos) = 0; // set the position of the current vertex
 	virtual void VTable0x7c() = 0;
 	virtual void VTable0x80() = 0;
 	virtual void VTable0x84() = 0;
@@ -115,7 +115,7 @@ public:
 	virtual void VTable0x30() = 0;
 	virtual void VTable0x34() = 0;
 	virtual void VTable0x38() = 0;
-	virtual void VTable0x3c(sVec3* p_a, int p_b, int p_c, int* p_d) = 0;
+	virtual void VTable0x3c(Vector* p_a, int p_b, int p_c, int* p_d) = 0;
 	virtual void VTable0x40() = 0;
 	virtual cRageVertexBuffer* VTable0x44(int p_a, int p_size, int p_b, int p_c) = 0; // create a vertex buffer
 	virtual void VTable0x48(cRenderGroup* p_mesh) = 0; // register a mesh
@@ -180,11 +180,11 @@ public:
 	void VTable0x10();        // shut down
 
 	void Reset();
-	int IsFlameVertical(sVec3 p_dir);                           // direction is too steep
-	void DropTrail(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag);  // add a point to the owner's trail
-	void StartANewTrail(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag, sRageFlameTrail* p_prev); // start a trail
-	void ExtendTrail(sVec3* p_pos, sVec3* p_dir, int p_flag, sRageFlameTrail* p_trail); // extend a trail
-	void UpdateFlamePoint(sVec3* p_dir, sRageFlameTrail* p_trail); // the sideways vector of the last point
+	int IsFlameVertical(Vector p_dir);                           // direction is too steep
+	void DropTrail(Vector* p_pos, Vector* p_dir, cUnk0x54* p_owner, int p_flag);  // add a point to the owner's trail
+	void StartANewTrail(Vector* p_pos, Vector* p_dir, cUnk0x54* p_owner, int p_flag, sRageFlameTrail* p_prev); // start a trail
+	void ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, sRageFlameTrail* p_trail); // extend a trail
+	void UpdateFlamePoint(Vector* p_dir, sRageFlameTrail* p_trail); // the sideways vector of the last point
 
 	int m_count;                 // 0x0004
 	sRageFlameTrail m_Trails[32]; // 0x0008

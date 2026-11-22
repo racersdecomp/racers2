@@ -85,7 +85,7 @@ void cLegoNormalRacer::InitialiseObject()
 		char name[24];
 		strcpy(name, m_name.m_name);
 		strcat(name, " Car");
-		sVec3 pos;
+		Vector pos;
 		pos.m_x = 0.0f;
 		pos.m_y = 0.0f;
 		pos.m_z = 7.0f;
@@ -142,8 +142,8 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 	switch (m_unk0xdc) { // `sub eax,2; je`: a switch (LS9); the default body is laid out first
 	case 2: {
 		mover = (cUnk0x1f8Obj*) m_unk0x1f4->m_unk0x64;
-		sVec3* dst = &m_unk0x14c;
-		sVec3* pos = mover->FUN_inline_Body()->VTable0x14();
+		Vector* dst = &m_unk0x14c;
+		Vector* pos = mover->FUN_inline_Body()->VTable0x14();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;
@@ -152,8 +152,8 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 		break;
 	}
 	default: {
-		sVec3* dst = &m_unk0x14c;
-		sVec3* pos = m_unk0x1f8->FUN_inline_Body()->VTable0x14();
+		Vector* dst = &m_unk0x14c;
+		Vector* pos = m_unk0x1f8->FUN_inline_Body()->VTable0x14();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;
@@ -171,7 +171,7 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 			cAIDriver* driver = (cAIDriver*) m_unk0x88->GetAIObject(m_unk0x1e8);
 			cAIWorld* world = g_unk0x5544b8;
 			if (world) {
-				sVec3* pos = ((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14();
+				Vector* pos = ((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14();
 				if (world->TestPosition(pos)) {
 					driver->VTable0x60();
 				}
@@ -192,7 +192,7 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 			if (state <= 3 || state > 5) {
 				p_time = FUN_inline_At<float>(m_unk0x1f8, 0x230);
 				if (p_time != 0.0f) {
-					sVec3 dir;
+					Vector dir;
 					m_unk0x1f4->FUN_inline_Fig()->FUN_0044fe60(&dir);
 					FUN_inline_At<float>(m_unk0x1f8, 0x230) = 0.0f;
 					m_unk0x1f8->FUN_inline_Car()->DamageCar(p_time);
@@ -224,18 +224,18 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 		if (m_unk0x204) {
 			sMatrix33 m;
 			m.FUN_004a4d30(VTable0x58());
-			sVec3 aim;
+			Vector aim;
 			aim.m_x = 0.0f;
 			aim.m_y = -0.39f;
 			aim.m_z = 0.91f;
-			sVec3 pos;
+			Vector pos;
 			pos.m_x = 0.0f;
 			pos.m_y = 0.0f;
 			pos.m_z = 3.0f;
 			aim.FUN_004a4e00(m);
 			((cSpotLight*) m_unk0x204)->SetDirection(&aim);
 			pos.FUN_004a4e00(m);
-			sVec3* base = VTable0x54();
+			Vector* base = VTable0x54();
 			pos.m_x = pos.m_x + base->m_x;
 			pos.m_y = pos.m_y + base->m_y;
 			pos.m_z = pos.m_z + base->m_z;
@@ -287,13 +287,13 @@ void cLegoNormalRacer::SetModeStanding()
 }
 
 // FUNCTION: LEGORACERS2 0x447a40
-void cLegoNormalRacer::VTable0x5c(sVec3* p_a, int p_b)
+void cLegoNormalRacer::VTable0x5c(Vector* p_a, int p_b)
 {
 	m_unk0x1f8->FUN_inline_Body()->VTable0x20(p_a);
 	m_unk0x1f4->ForceMinifigPosition(p_a);
 	if (p_b) {
-		sVec3* dst = &m_unk0x14c;
-		sVec3* pos = m_unk0x1f8->FUN_inline_Body()->VTable0x14();
+		Vector* dst = &m_unk0x14c;
+		Vector* pos = m_unk0x1f8->FUN_inline_Body()->VTable0x14();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;
@@ -380,7 +380,7 @@ void cLegoNormalRacer::FUN_00447c60(float p_a)
 
 // Constant temporaries (file-local): an identity rotation is a vector temporary copied into the
 // quaternion, then w (see skelbone.cpp).
-struct sBotVec3 : public sVec3 {
+struct sBotVec3 : public Vector {
 	sBotVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -389,9 +389,9 @@ struct sBotVec3 : public sVec3 {
 	}
 };
 struct sBotQuat : public sQuat {
-	sBotQuat(const sVec3& p_v, float p_w)
+	sBotQuat(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
@@ -400,9 +400,9 @@ struct sBotQuat : public sQuat {
 void cLegoNormalRacer::UpdateWheelie(float p_a)
 {
 	cUnk0x1f8Obj* car = m_unk0x1f8;
-	sVec3 v = car->m_unk0x208;
+	Vector v = car->m_unk0x208;
 	v.FUN_004a4e00(*car->FUN_inline_Body()->VTable0x18());
-	(sVec3&) m_unk0x130 = v;
+	(Vector&) m_unk0x130 = v;
 	if (m_unk0x200 != 0.0f || m_unk0x1fc != 0.0f) {
 		float f = g_unk0x56eb50 * p_a;
 		if (m_unk0x1fc > 0.0f) {
@@ -454,7 +454,7 @@ public:
 };
 
 // Sets the momentum of the body from a velocity (momentum = velocity * mass), then derives the velocities.
-static inline void FUN_inline_SetVelocity(cMobileBody* p_body, const sVec3& p_vel)
+static inline void FUN_inline_SetVelocity(cMobileBody* p_body, const Vector& p_vel)
 {
 	p_body->m_unk0xa8 = p_vel;
 	p_body->m_unk0xa8 *= p_body->m_unk0x120;
@@ -473,15 +473,15 @@ void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 			if (m_unk0x1e8 == car) {
 				switch (p_c[0]) {
 				default: {
-					sVec3 vel = FUN_inline_At<sVec3>(car, 0x118);
-					sVec3 dir = *(sVec3*) (p_c + 2);
+					Vector vel = FUN_inline_At<Vector>(car, 0x118);
+					Vector dir = *(Vector*) (p_c + 2);
 					dir *= ((float*) p_c)[1];
 					vel += dir;
 					FUN_inline_SetVelocity((cMobileBody*) ((char*) car + 0x58), vel);
 					return;
 				}
 				case 1: {
-					sVec3 vel = FUN_inline_At<sVec3>(car, 0x118);
+					Vector vel = FUN_inline_At<Vector>(car, 0x118);
 					vel *= 0.5f;
 					vel.m_y += 20.0f;
 					FUN_inline_SetVelocity((cMobileBody*) ((char*) car + 0x58), vel);
@@ -502,7 +502,7 @@ void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 			if (m_unk0x1e8 == m_unk0x1f8) {
 				cUnk0x1f8Obj* car = m_unk0x1f8;
 				p_b = p_b * 0.029297162f;
-				sVec3 vel = FUN_inline_At<sVec3>(car, 0x118);
+				Vector vel = FUN_inline_At<Vector>(car, 0x118);
 				car->FUN_inline_Car()->DamageCar(p_b);
 				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;
@@ -517,7 +517,7 @@ void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 		case 9:
 			if (m_unk0x1e8 == m_unk0x1f8) {
 				cUnk0x1f8Obj* car = m_unk0x1f8;
-				sVec3 vel = FUN_inline_At<sVec3>(car, 0x118);
+				Vector vel = FUN_inline_At<Vector>(car, 0x118);
 				p_b = p_b * 0.029297162f;
 				car->FUN_inline_Car()->DamageCar(p_b * 0.1f);
 				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
@@ -533,7 +533,7 @@ void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 		case 5:
 			if (m_unk0x1e8 == m_unk0x1f8) {
 				cUnk0x1f8Obj* car = m_unk0x1f8;
-				sVec3 vel = FUN_inline_At<sVec3>(car, 0x118);
+				Vector vel = FUN_inline_At<Vector>(car, 0x118);
 				car->FUN_inline_Car()->DamageCar(k_unk0x5317f8);
 				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;

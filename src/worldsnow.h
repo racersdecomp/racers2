@@ -56,7 +56,7 @@ public:
 	void VTable0x0c(int p_a); // 0x46e3a0 draw
 	void VTable0x10();        // 0x46e5c0 shut down
 
-	void FUN_0046e650(sVec3* p_out); // random flake velocity
+	void FUN_0046e650(Vector* p_out); // random flake velocity
 	void SetupParticles();             // scatter all flakes around the camera
 	float FUN_0046d9e0();            // random flake offset
 
@@ -65,10 +65,10 @@ public:
 	int m_numFlakes;             // 0x00c always even
 	int m_tex1;                  // 0x010 "snowflake1.tga", first half of the flakes
 	int m_tex2;                  // 0x014 "snowflake2.tga", second half
-	sVec3 m_pos;                 // 0x018 centre of the box (25 units ahead of the camera)
-	sVec3 m_prevPos;             // 0x024 camera position at the last update
-	sVec3 m_vel;                 // 0x030 wind
-	sVec3 m_gust;                // 0x03c change of m_vel per update while a gust lasts
+	Vector m_pos;                 // 0x018 centre of the box (25 units ahead of the camera)
+	Vector m_prevPos;             // 0x024 camera position at the last update
+	Vector m_vel;                 // 0x030 wind
+	Vector m_gust;                // 0x03c change of m_vel per update while a gust lasts
 	int m_gustTimer;             // 0x048 -300 = idle, counts down from 200
 	int m_mode;                  // 0x04c 1 = heavier snow (gusts are stronger, flakes fall straight)
 	int m_outside;               // 0x050 not in a covered area

@@ -219,15 +219,15 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			return;
 		}
 
-		sVec3 max;
-		sVec3 dir;
-		sVec3 min;
+		Vector max;
+		Vector dir;
+		Vector min;
 		int bestIndex = 0;
 		cWaterFallVertices* vertices = (cWaterFallVertices*) model->m_groups->m_meshes->m_unk0x0c;
 		sMatrix33 matrix;
 		matrix.FUN_004a4d30(&m_target->m_unk0x48->m_rot);
 		float bestLength = 0.0f;
-		sVec3 offset = m_target->m_unk0x48->m_pos;
+		Vector offset = m_target->m_unk0x48->m_pos;
 		int count = vertices->VTable0x30();
 		m_numPoints = 0;
 		m_minY = 2147483648.0f;
@@ -269,8 +269,8 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 						}
 
 						if (j == m_numPoints) {
-							points[m_numPoints].m_pos = *(sVec3*) vertices->VTable0x54(i);
-							dir = *(sVec3*) vertices->VTable0x5c(i);
+							points[m_numPoints].m_pos = *(Vector*) vertices->VTable0x54(i);
+							dir = *(Vector*) vertices->VTable0x5c(i);
 							dir.m_y = 0.0f;
 							if (dir.m_z * dir.m_z + dir.m_x * dir.m_x > 0.01f) {
 								dir.FUN_004a4c80();
@@ -304,7 +304,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 				bestIndex = 0;
 				bestLength = 2147483648.0f;
 				for (int j = i + 1; j < m_numPoints; j++) {
-					sVec3 prev = points[i].m_pos;
+					Vector prev = points[i].m_pos;
 					prev -= points[j].m_pos;
 					float d = FUN_inline_WfLenSqXyz(prev.m_x, prev.m_y, prev.m_z);
 					if (bestLength > d) {
@@ -334,7 +334,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 				point->m_pos.m_z = offset.m_z + point->m_pos.m_z;
 				point->m_dist = 0.0f;
 				if (0 < i) {
-					sVec3 p = point->m_pos;
+					Vector p = point->m_pos;
 					p -= point[-1].m_pos;
 					float len = sqrt(FUN_inline_WfLenSqZyx(p.m_x, p.m_y, p.m_z));
 					point->m_dist = len;
@@ -364,7 +364,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			m_length = m_length * 0.999f;
 			max -= min;
 			max *= 0.5f;
-			sVec3 ext = max;
+			Vector ext = max;
 			float hx = ext.m_x + 2.0f;
 			float hy = ext.m_y + 4.0f;
 			ext.m_z += 2.0f;
@@ -506,7 +506,7 @@ void cWaterFall::CreateWaterSplashes()
 	float position;
 	float step;
 	cParticle* node;
-	sVec3 pos;
+	Vector pos;
 
 	position = 0.0f;
 	i = 0;
@@ -669,11 +669,11 @@ void cWaterFall::CreateWaterDrops()
 					int segment = FUN_inline_FloatToInt(f);
 					rnd = GetRandomWrapper();
 					float r = rnd->m_float1.rand();
-					sVec3 pos = m_points[segment + 1].m_pos;
+					Vector pos = m_points[segment + 1].m_pos;
 					pos -= m_points[segment].m_pos;
 					pos *= r;
 					pos += m_points[segment].m_pos;
-					sVec3 vel;
+					Vector vel;
 					rnd = GetRandomWrapper();
 					r = rnd->m_float1.rand();
 					vel.m_x = (r * 0.05f - g_fwGravity) + m_points[segment].m_dir.m_x * 0.15f;
@@ -838,7 +838,7 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_velocity2 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	float half = m_desc.m_unk0x64 * 0.5f;
 	m_centre = m_desc.m_pos;
-	sVec3 edge = m_desc.m_pos;
+	Vector edge = m_desc.m_pos;
 	m_centre.m_y = half + m_centre.m_y;
 	edge.m_x = (m_desc.m_unk0x58 * m_rate + ((edge.m_x + m_desc.m_unk0x60) + m_desc.m_unk0x5c)) * 1.25f;
 	edge -= m_centre;
@@ -964,7 +964,7 @@ int cSteamPoint::VTable0x18(float p_time)
 				cParticle* node = g_unk0x67a318.GetParticle();
 				*current = node;
 				if (node) {
-					sVec3 pos = m_desc.m_pos;
+					Vector pos = m_desc.m_pos;
 					cRandom* random = GetRandomWrapper();
 					float twoPi = c_pi + c_pi;
 					float angle = random->m_float1.rand() * twoPi;
@@ -1074,7 +1074,7 @@ void cSteamPoint::VTable0x34(int p_a)
 
 // Attaches the point to the physics part of another object, at an offset.
 // FUNCTION: LEGORACERS2 0x4d09d0
-void cSteamPoint::FUN_004d09d0(cUnk0x54* p_object, const sVec3* p_offset)
+void cSteamPoint::FUN_004d09d0(cUnk0x54* p_object, const Vector* p_offset)
 {
 	m_attached = p_object;
 	m_desc.m_offset = *p_offset;
@@ -1084,18 +1084,18 @@ void cSteamPoint::FUN_004d09d0(cUnk0x54* p_object, const sVec3* p_offset)
 // FUNCTION: LEGORACERS2 0x4d0a00
 void cSteamPoint::UpdatePosAndOri()
 {
-	sVec3* pos = &m_desc.m_pos;
+	Vector* pos = &m_desc.m_pos;
 	sQuat* rot = m_attached->GetRot();
 	*pos = m_desc.m_offset;
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(rot);
 	pos->FUN_004a4e00(matrix);
-	sVec3* attachedPos = m_attached->GetPos();
+	Vector* attachedPos = m_attached->GetPos();
 	pos->m_x = attachedPos->m_x + pos->m_x;
 	pos->m_y = attachedPos->m_y + pos->m_y;
 	pos->m_z = attachedPos->m_z + pos->m_z;
 	m_centre = *pos;
-	sVec3* velocity = &m_velocity;
+	Vector* velocity = &m_velocity;
 	*velocity = m_velocity2;
 	matrix.FUN_004a4d30(rot);
 	velocity->FUN_004a4e00(matrix);

@@ -18,7 +18,7 @@ struct sDescFileName : public sFileName {
 	sDescFileName(const char* p_name) : sFileName(p_name) {}
 };
 
-struct sDescVec3 : public sVec3 {
+struct sDescVec3 : public Vector {
 	sDescVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -28,15 +28,15 @@ struct sDescVec3 : public sVec3 {
 };
 
 struct sDescQuat : public sQuat {
-	sDescQuat(const sVec3& p_v, float p_w)
+	sDescQuat(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
 
 struct sDescPlacement : public sPlacementDesc {
-	sDescPlacement(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	sDescPlacement(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -50,14 +50,14 @@ struct sDescPlacement : public sPlacementDesc {
 // the scale vector at 0x60.
 // SIZE 0x38
 struct sMobilePlaceInit {
-	sMobilePlaceInit(const sPlacementDesc& p_placement, float p_unk0x28, const sVec3& p_scale)
+	sMobilePlaceInit(const sPlacementDesc& p_placement, float p_unk0x28, const Vector& p_scale)
 		: m_placement(p_placement), m_unk0x28(p_unk0x28), m_scale(p_scale)
 	{
 	}
 
 	sPlacementDesc m_placement; // 0x00
 	float m_unk0x28;            // 0x28
-	sVec3 m_scale;              // 0x2c
+	Vector m_scale;              // 0x2c
 };
 
 // SIZE 0xf0 (the layout of sGeneralMobileDesc up to m_mobileFlags)

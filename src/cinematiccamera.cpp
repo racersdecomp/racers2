@@ -124,9 +124,9 @@ void cCinematicCamera::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x45b4c0
-int cCinematicCamera::VTable0x50(const sVec3* p_pos)
+int cCinematicCamera::VTable0x50(const Vector* p_pos)
 {
-	sVec3 delta = *p_pos;
+	Vector delta = *p_pos;
 	delta -= m_unk0x58;
 	float lengthSq = delta.FUN_inline_LengthSq();
 	if (lengthSq <= g_unk0x5322e8 && lengthSq >= g_unk0x5322ec) {
@@ -164,9 +164,9 @@ void cCinematicCamera::FUN_0045b5d0(cUnk0x45b5d0Obj* p_target)
 }
 
 // FUNCTION: LEGORACERS2 0x45b660
-float cCinematicCamera::FUN_0045b660(const sVec3* p_pos)
+float cCinematicCamera::FUN_0045b660(const Vector* p_pos)
 {
-	sVec3 delta = *p_pos;
+	Vector delta = *p_pos;
 	delta -= m_unk0x84;
 	float t = delta.FUN_inline_Dot(m_unk0x90) * m_unk0x9c;
 	if (t < 0) {
@@ -200,7 +200,7 @@ cCinematicTarget::cCinematicTarget(sObjectDesc* p_desc)
 
 extern char g_unk0x553888[]; // empty name
 
-struct sCinNullVec3 : public sVec3 {
+struct sCinNullVec3 : public Vector {
 	sCinNullVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -223,7 +223,7 @@ struct sCinematicNullDesc {
 		m_pos.m_x = 0;
 		m_pos.m_y = 0;
 		m_pos.m_z = 0;
-		*(sVec3*) &m_rot = sCinNullVec3(0.0f, 0.0f, 0.0f);
+		*(Vector*) &m_rot = sCinNullVec3(0.0f, 0.0f, 0.0f);
 		m_rot.m_w = 1.0f;
 		m_unk0x50 = 1;
 	}
@@ -233,7 +233,7 @@ struct sCinematicNullDesc {
 	unsigned int m_flags;       // 0x00
 	char m_name[0x18];          // 0x04
 	char m_parentName[0x18];    // 0x1c
-	sVec3 m_pos;                // 0x34
+	Vector m_pos;                // 0x34
 	sQuat m_rot;                // 0x40
 	int m_unk0x50;              // 0x50
 };

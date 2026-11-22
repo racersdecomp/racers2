@@ -8,7 +8,7 @@
 // from maths.h. Not annotated.
 
 // A vector built by an inline constructor (the original keeps the temporary's stores).
-struct sAnimVec3 : public sVec3 {
+struct sAnimVec3 : public Vector {
 	sAnimVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -52,7 +52,7 @@ void cAnimPlayer::Activate(sAnmEntry* p_anim, float p_speed, float p_weight)
 // new frame: the position, the root motion velocity (when the animation stores velocities rather
 // than positions) and, when p_flag is set, the bone rotations, blended between the two frames
 // around the current time.
-static inline void FUN_inline_AnimAccum(sVec3& p_io, const float* p_v, float p_s)
+static inline void FUN_inline_AnimAccum(Vector& p_io, const float* p_v, float p_s)
 {
 	p_io.m_x = p_s * p_v[0] + p_io.m_x;
 	p_io.m_y = p_s * p_v[1] + p_io.m_y;
@@ -96,7 +96,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 			char* base = (char*) entry->m_data;
 			int stride = entry->m_unk0x134;
 			if (next == frame) {
-				sVec3* a = (sVec3*) (base + stride * frame);
+				Vector* a = (Vector*) (base + stride * frame);
 				if (entry->m_unk0x124 & 1) {
 					m_pose.m_pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 					a++;
@@ -120,8 +120,8 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 				}
 			}
 			else {
-				sVec3* a = (sVec3*) (base + stride * frame);
-				sVec3* b = (sVec3*) (base + stride * next);
+				Vector* a = (Vector*) (base + stride * frame);
+				Vector* b = (Vector*) (base + stride * next);
 				if (entry->m_unk0x124 & 1) {
 					float end = pos + step;
 					m_pose.m_pos = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -162,7 +162,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 					m_pose.m_unk0x10 = sum;
 				}
 				else {
-					sVec3 p;
+					Vector p;
 					p.m_x = w * a->m_x;
 					p.m_y = w * a->m_y;
 					p.m_z = w * a->m_z;

@@ -43,7 +43,7 @@ typedef cSoundVoice cStartLightsVoice;
 class cStartLightsCar : public cObject {
 public:
 	char m_unk0x58[0x168 - 0x58]; // 0x58
-	sVec3 m_unk0x168;             // 0x168
+	Vector m_unk0x168;             // 0x168
 };
 
 // The race manager's cars (0x554474 +0x64): the one the camera follows is m_cars[m_index].

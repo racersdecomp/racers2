@@ -45,12 +45,12 @@ public:
 	int VTable0x18(float) { return 1; }
 
 	void FUN_inline_InitQuad(sObjectDesc* p_desc);
-	int FUN_0043d2d0(const sVec3* p_start, const sVec3* p_dir, const sVec3* p_end, float* p_t);
-	int FUN_0043d5d0(const sVec3* p_pos);
+	int FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t);
+	int FUN_0043d5d0(const Vector* p_pos);
 
-	sVec3 m_pos;         // 0x58 centre
-	sVec3 m_corners[4];  // 0x64
-	sVec3 m_normal;      // 0x94
+	Vector m_pos;         // 0x58 centre
+	Vector m_corners[4];  // 0x64
+	Vector m_normal;      // 0x94
 	int m_unk0xa0;       // 0xa0 1 = never crossed, 2 = always inside
 	float m_radiusSq;    // 0xa4 squared radius around the centre outside of which the quad is not tested
 };
@@ -69,8 +69,8 @@ public:
 		m_gateways[m_numGateways] = p_gateway;
 		m_numGateways++;
 	}
-	int FUN_0043d660(const sVec3* p_pos, int p_flag);
-	int FUN_0043d6c0(const sVec3* p_start, const sVec3* p_dir, const sVec3* p_end, float* p_t);
+	int FUN_0043d660(const Vector* p_pos, int p_flag);
+	int FUN_0043d6c0(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t);
 
 	float m_unk0x58;                 // 0x58
 	float m_unk0x5c;                 // 0x5c
@@ -88,7 +88,7 @@ public:
 	virtual void VTable0x08() = 0;
 	virtual void VTable0x0c() = 0;
 	virtual void VTable0x10() = 0;
-	virtual const sVec3* VTable0x14() = 0;
+	virtual const Vector* VTable0x14() = 0;
 };
 
 // Keeps track of the reverb areas and which one each listener is in (the object at 0x5544bc).
@@ -102,15 +102,15 @@ public:
 	void FUN_0043d750();
 	void SetDefaultsAndInitialise(int p_effect, float p_a, float p_b);
 	int IsOutsideAllAreas(cObject* p_listener);
-	int FUN_0043d870(int p_index, sVec3 p_pos);
+	int FUN_0043d870(int p_index, Vector p_pos);
 	int VTable0x18(float p_time);
 	void EnterArea(int p_index, cReverbArea* p_area);
 	void LeaveArea(int p_index, int p_flag);
 	void EnterPauseMode();
 	void FUN_0043dbc0();
-	void FUN_0043dbf0(int p_index, const sVec3* p_pos);
+	void FUN_0043dbf0(int p_index, const Vector* p_pos);
 	void FUN_0043dc30();
-	cReverbArea* GetReverbArea(const sVec3* p_pos);
+	cReverbArea* GetReverbArea(const Vector* p_pos);
 
 	int m_numAreas;               // 0x58
 	cReverbArea* m_areas[8];      // 0x5c
@@ -119,7 +119,7 @@ public:
 	int m_defaultEffect;          // 0x84
 	int m_currentEffect;          // 0x88
 	cReverbArea* m_current[2];    // 0x8c area each listener is in
-	sVec3 m_lastPos[2];           // 0x94
+	Vector m_lastPos[2];           // 0x94
 	cObject* m_listeners[2];      // 0xac
 	int m_unk0xb4;                // 0xb4
 	int m_unk0xb8;                // 0xb8
@@ -147,7 +147,7 @@ inline cReverbGateway::~cReverbGateway()
 	g_unk0x5544bc->FUN_0043d750();
 }
 
-// The body is split into two inline members (match-only shapes, cmp8): the original calls the sVec3 operators
+// The body is split into two inline members (match-only shapes, cmp8): the original calls the Vector operators
 // from the normal's `*=` on - a nested-share cut (I2): the quad set-up gets half of the ctor's budget because one
 // more candidate site (the area's AddGateway) follows it. Ours still calls the normal's Set as well: its share
 // is ~40-45 IL short there (inlprobe: < 48 before the Set; the original inlines Set and calls `*=`). Writing c1
@@ -191,7 +191,7 @@ inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 	m_corners[2] += c0;
 	m_corners[3] -= c0;
 
-	sVec3 t = m_corners[0];
+	Vector t = m_corners[0];
 	t -= m_pos;
 	t *= 1.5f;
 	m_radiusSq = t.FUN_00431ef0(t) + 5.0f;

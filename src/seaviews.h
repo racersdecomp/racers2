@@ -86,7 +86,7 @@ public:
 	virtual void VTable0x24() = 0;
 	virtual void VTable0x28() = 0;
 	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30(sMatrix33* p_matrix, sVec3* p_pos) = 0; // set the world transform
+	virtual void VTable0x30(sMatrix33* p_matrix, Vector* p_pos) = 0; // set the world transform
 	virtual void VTable0x34() = 0;
 	virtual void VTable0x38() = 0;
 	virtual void VTable0x3c() = 0;

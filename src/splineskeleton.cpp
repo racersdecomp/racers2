@@ -51,11 +51,11 @@ void cSplineSkeleton::InitialiseObject()
 			if (((cSplineTarget*) m_target)->m_unk0x1e4) {
 				ResetAnimParams();
 			}
-			sVec3 zero;
+			Vector zero;
 			zero.m_x = 0;
 			zero.m_y = 0;
 			zero.m_z = 0;
-			*(sVec3*) &m_unk0xa0 = zero;
+			*(Vector*) &m_unk0xa0 = zero;
 			return;
 		}
 	}
@@ -101,16 +101,16 @@ void cSplineSkeleton::FUN_004d65a0()
 
 // A rotation that turns p_from towards p_to (inline constructor: identity, then the look-at helper).
 struct sQuatLook : public sQuat {
-	sQuatLook(const sVec3& p_from, const sVec3& p_to, const sVec3& p_up)
+	sQuatLook(const Vector& p_from, const Vector& p_to, const Vector& p_up)
 	{
-		*(sVec3*) this = sVec3Init(0.0f, 0.0f, 0.0f);
+		*(Vector*) this = sVec3Init(0.0f, 0.0f, 0.0f);
 		m_w = 1.0f;
 		CreateLineOfSightOri(p_from, p_to, p_up, 0);
 	}
 };
 
 // p_out = p_in * p_s (the scale stays on the FPU stack).
-inline void FUN_inline_SkelScale(sVec3& p_out, const sVec3& p_in, float p_s)
+inline void FUN_inline_SkelScale(Vector& p_out, const Vector& p_in, float p_s)
 {
 	p_out.m_x = p_s * p_in.m_x;
 	p_out.m_y = p_s * p_in.m_y;
@@ -129,7 +129,7 @@ int cSplineSkeleton::VTable0x18(float p_time)
 	}
 
 	// x, y: sideways drift speeds; z: speed along the spline
-	sVec3 drift = AT(sVec3, m_target, 0x1f8);
+	Vector drift = AT(Vector, m_target, 0x1f8);
 	*(float*) &m_unk0x94 = drift.m_z;
 	*(float*) &m_unk0xa0 = drift.m_x * p_time + *(float*) &m_unk0xa0;
 	*(float*) &m_unk0xa4 = drift.m_y * p_time + *(float*) &m_unk0xa4;
@@ -152,7 +152,7 @@ int cSplineSkeleton::VTable0x18(float p_time)
 		}
 	}
 
-	sVec3 point;
+	Vector point;
 	int segment;
 	float fraction = m_spline->GetPointAtDistance(&point, t, &segment);
 	m_unk0x98 = t;
@@ -162,12 +162,12 @@ int cSplineSkeleton::VTable0x18(float p_time)
 		m_spline->GetNormal(&up, segment, fraction);
 	}
 
-	sVec3 tangent;
+	Vector tangent;
 	m_spline->GetDirection(&tangent, segment, fraction);
 
 	sQuatLook rot(tangent, sVec3Init(0.0f, 0.0f, 0.0f), up);
 
-	sVec3 offset = *(sVec3*) &m_unk0xa0;
+	Vector offset = *(Vector*) &m_unk0xa0;
 	offset.m_x = offset.m_x + *(float*) &m_unk0xac;
 	offset.m_y = offset.m_y + *(float*) &m_unk0xb0;
 	sMatrix33 matrix;
@@ -177,14 +177,14 @@ int cSplineSkeleton::VTable0x18(float p_time)
 
 	if (SKEL_BODY(m_target)->VTable0x00(0)) {
 		// The body is simulated: give it the velocity that reaches the point in this step.
-		sVec3 delta = point;
+		Vector delta = point;
 		delta -= *SKEL_BODY(m_target)->GetPos();
-		sVec3& velocity = AT(sVec3, m_target, 0x118);
+		Vector& velocity = AT(Vector, m_target, 0x118);
 		delta *= 1.0f / p_time;
 		velocity = delta;
-		AT(sVec3, m_target, 0x124) = sVec3Init(0.0f, 0.0f, 0.0f);
-		FUN_inline_SkelScale(AT(sVec3, m_target, 0x10c), AT(sVec3, m_target, 0x118), AT(float, m_target, 0x178));
-		AT(sVec3, m_target, 0x100) = sVec3Init(0.0f, 0.0f, 0.0f);
+		AT(Vector, m_target, 0x124) = sVec3Init(0.0f, 0.0f, 0.0f);
+		FUN_inline_SkelScale(AT(Vector, m_target, 0x10c), AT(Vector, m_target, 0x118), AT(float, m_target, 0x178));
+		AT(Vector, m_target, 0x100) = sVec3Init(0.0f, 0.0f, 0.0f);
 	}
 
 	SKEL_BODY(m_target)->SetPos(&point);

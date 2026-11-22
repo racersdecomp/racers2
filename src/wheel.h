@@ -28,8 +28,8 @@ struct sWheelParams {
 	float m_unk0xf0;           // 0xf0 -> 0x1f8
 	float m_unk0xf4;           // 0xf4 -> 0x1fc
 	float m_unk0xf8;           // 0xf8 -> 0x200
-	sVec3 m_unk0xfc;           // 0xfc -> 0x204 axis in the car's frame
-	sVec3 m_unk0x108;          // 0x108 -> 0x210
+	Vector m_unk0xfc;           // 0xfc -> 0x204 axis in the car's frame
+	Vector m_unk0x108;          // 0x108 -> 0x210
 	float m_unk0x114;          // 0x114 -> 0x21c
 	float m_unk0x118;          // 0x118 -> 0x220 (negated)
 	float m_unk0x11c;          // 0x11c -> 0x224 (negated)
@@ -79,8 +79,8 @@ public:
 	float m_unk0x1f8;           // 0x1f8
 	float m_unk0x1fc;           // 0x1fc
 	float m_unk0x200;           // 0x200
-	sVec3 m_unk0x204;           // 0x204 axis (car frame)
-	sVec3 m_unk0x210;           // 0x210
+	Vector m_unk0x204;           // 0x204 axis (car frame)
+	Vector m_unk0x210;           // 0x210
 	float m_unk0x21c;           // 0x21c
 	float m_unk0x220;           // 0x220 spring (negated desc value)
 	float m_unk0x224;           // 0x224 damper (negated desc value)
@@ -90,19 +90,19 @@ public:
 	float m_unk0x234;           // 0x234
 	unsigned int m_unk0x238;    // 0x238 flags (a car bit set in cCar::m_unk0x1b4 while touching)
 	unsigned int m_unk0x23c;    // 0x23c frame of the last contact
-	sVec3 m_unk0x240;           // 0x240 contact normal
+	Vector m_unk0x240;           // 0x240 contact normal
 	char m_unk0x24c[0x258 - 0x24c]; // 0x24c
 	float m_unk0x258;           // 0x258 (contact + 0x24)
 	float m_unk0x25c;           // 0x25c rotation angle
 	float m_unk0x260;           // 0x260 rotation speed
 	float m_unk0x264;           // 0x264 smoothed compression
-	sVec3 m_unk0x268;           // 0x268 attachment point
+	Vector m_unk0x268;           // 0x268 attachment point
 	int m_unk0x274;             // 0x274 in contact
 	int m_unk0x278;             // 0x278 frames in this state
 	cWheel* m_unk0x27c;         // 0x27c
 	cObject* m_unk0x280;        // 0x280 object touched
 	float m_unk0x284;           // 0x284 slip speed
-	sVec3 m_unk0x288;           // 0x288
+	Vector m_unk0x288;           // 0x288
 };
 
 // VTABLE: LEGORACERS2 0x5368bc

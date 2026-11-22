@@ -23,7 +23,7 @@ public:
 	virtual void VTable0x20() = 0;
 	virtual void VTable0x24() = 0;
 	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c(sQuat* p_rot, sVec3* p_pos) = 0;
+	virtual void VTable0x2c(sQuat* p_rot, Vector* p_pos) = 0;
 	virtual void VTable0x30() = 0;
 	virtual void VTable0x34() = 0; // begin the screen pass
 	virtual void VTable0x38() = 0;
@@ -36,7 +36,7 @@ public:
 	virtual void VTable0x54() = 0;
 	virtual void VTable0x58() = 0;
 	virtual void VTable0x5c() = 0;
-	virtual float VTable0x60(sVec3* p_world, float* p_screen) = 0; // project, returns the depth
+	virtual float VTable0x60(Vector* p_world, float* p_screen) = 0; // project, returns the depth
 	virtual void VTable0x64() = 0;
 	virtual void VTable0x68() = 0; // set up the camera transform
 	virtual void VTable0x6c() = 0;
@@ -116,7 +116,7 @@ public:
 	virtual void VTable0x6c() = 0;
 	virtual void VTable0x70() = 0;
 	virtual void VTable0x74() = 0;
-	virtual void VTable0x78(sVec3* p_pos) = 0; // position of the current vertex
+	virtual void VTable0x78(Vector* p_pos) = 0; // position of the current vertex
 	virtual void VTable0x7c() = 0;
 	virtual void VTable0x80() = 0;
 	virtual void VTable0x84() = 0;

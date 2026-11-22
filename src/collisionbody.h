@@ -24,17 +24,17 @@ public:
 	void FUN_00505370(float* p_dir, float* p_out);        // support point: centre + sign-selected half-axes
 	void FUN_005054d0(float* p_dir, float* p_out);        // the opposite corner
 	int FUN_00505630(float* p_sphere, int p_flag);        // box vs sphere (x, y, z, radius, radius^2): adds a contact
-	int FUN_00505ae0(scOBox* p_other, sVec3* p_rel, sVec3* p_axes, float* p_depths); // box vs box SAT, 15 axes
+	int FUN_00505ae0(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_depths); // box vs box SAT, 15 axes
 	int FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, float* p_depth, int* p_index);
 	int Intersect(scOBox* p_other);              // box vs box: adds a contact
-	sVec3* FUN_00506a30(sVec3* p_out);                   // minimum corner of the axis-aligned bounds
-	sVec3* FUN_00506b90(sVec3* p_out);                   // maximum corner
+	Vector* FUN_00506a30(Vector* p_out);                   // minimum corner of the axis-aligned bounds
+	Vector* FUN_00506b90(Vector* p_out);                   // maximum corner
 	float FindCollisionDepth(float* p_origin, float* p_dir);    // ray distance to the box faces
 	void BuildBoundingBox(int p_a, int p_b, int p_c, int p_d); // bounds of a list of bodies (list, count, min, max)
 
-	sVec3 m_centre;  // 0x00
-	sVec3 m_axis[3]; // 0x0c
-	sVec3 m_half;    // 0x30
+	Vector m_centre;  // 0x00
+	Vector m_axis[3]; // 0x0c
+	Vector m_half;    // 0x30
 };
 
 // Position and orientation (constructor at 0x4f50e0).
@@ -43,7 +43,7 @@ class cUnk0x4f50e0 {
 public:
 	cUnk0x4f50e0(); // 0x4f50e0
 
-	void FUN_inline_Set(const sVec3& p_pos, const sMatrix33& p_rot)
+	void FUN_inline_Set(const Vector& p_pos, const sMatrix33& p_rot)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -58,7 +58,7 @@ public:
 		m_pos *= -1.0f;
 	}
 
-	void FUN_inline_Transform(sVec3& p_v) const
+	void FUN_inline_Transform(Vector& p_v) const
 	{
 		p_v.FUN_004a4e00(m_rot);
 		p_v += m_pos;
@@ -73,14 +73,14 @@ public:
 		m_pos += p_parent.m_pos;
 	}
 
-	sVec3 m_pos;     // 0x00
+	Vector m_pos;     // 0x00
 	sMatrix33 m_rot; // 0x0c
 };
 
 // Result of a ray test (RayIntersect).
 struct sUnk0x4d81b0 {
-	sVec3 m_pos;            // 0x00
-	sVec3 m_normal;         // 0x0c
+	Vector m_pos;            // 0x00
+	Vector m_normal;         // 0x0c
 	int m_unk0x18[4];       // 0x18
 	cUnk0x54* m_unk0x28;    // 0x28
 	cUnk0x54* m_unk0x2c;    // 0x2c
@@ -88,7 +88,7 @@ struct sUnk0x4d81b0 {
 
 // A model vertex? (0x14 bytes, position first).
 struct sUnk0x14 {
-	sVec3 m_pos;      // 0x00
+	Vector m_pos;      // 0x00
 	int m_unk0x0c;    // 0x0c
 	int m_unk0x10;    // 0x10
 };
@@ -105,13 +105,13 @@ public:
 	~scShape();              // 0x4f9640
 
 	void Reset();
-	sVec3* FUN_004f91f0(sVec3* p_out); // minimum corner
-	sVec3* FUN_004f9340(sVec3* p_out); // maximum corner
+	Vector* FUN_004f91f0(Vector* p_out); // minimum corner
+	Vector* FUN_004f9340(Vector* p_out); // maximum corner
 	void FUN_004f9490(int p_a, int p_b, int p_c, int p_d);
 	int FUN_004f96a0(scShape* p_other);                          // contacts with another model
 	int FUN_004f97f0(scSphere* p_sphere);                              // contacts with a sphere (in this model's frame)
 	int FUN_004f9d50(scOBox* p_box);                            // contacts with a box
-	int RayIntersect(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out); // ray test
+	int RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out); // ray test
 	int FUN_004fa930(int p_base);                                    // unpack (hullnode.cpp)
 	int FUN_004fab80(int p_dst, int* p_size, int p_arg);             // pack (hullpack.cpp)
 	int ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out);           // contacts with a box
@@ -149,8 +149,8 @@ public:
 // Bounding sphere radius and box corners of a model.
 struct sUnk0x1c {
 	float m_radius; // 0x00
-	sVec3 m_min;    // 0x04
-	sVec3 m_max;    // 0x10
+	Vector m_min;    // 0x04
+	Vector m_max;    // 0x10
 };
 
 struct sUnk0x4d7bc0Bounds : public sUnk0x1c {
@@ -172,19 +172,19 @@ public:
 	void ResetBoundingBox(scOBox* p_box); // set the box and recompute the bounds
 	void FUN_inline_UpdateBounds()
 	{
-		sVec3 tmp1;
-		sVec3 tmp2;
-		const sVec3& max = *m_unk0x04.FUN_004f9340(&tmp1);
-		const sVec3& min = *m_unk0x04.FUN_004f91f0(&tmp2);
+		Vector tmp1;
+		Vector tmp2;
+		const Vector& max = *m_unk0x04.FUN_004f9340(&tmp1);
+		const Vector& min = *m_unk0x04.FUN_004f91f0(&tmp2);
 		sUnk0x1c b;
 		b.m_max = max;
 		b.m_min = min;
 
-		sVec3 centre = max;
+		Vector centre = max;
 		centre += b.m_min;
 		centre *= 0.5f;
 
-		sVec3 half = max;
+		Vector half = max;
 		half -= b.m_min;
 		half *= 0.5f;
 
@@ -200,7 +200,7 @@ public:
 			{1.0f, 1.0f, 1.0f},
 		};
 		for (int i = 0; i < 8; i++) {
-			sVec3 c = centre;
+			Vector c = centre;
 			c.m_x += half.m_x * corners[i][0];
 			c.m_y += half.m_y * corners[i][1];
 			c.m_z += half.m_z * corners[i][2];
@@ -215,7 +215,7 @@ public:
 	}
 	int Read(int p_base);                         // unpack in place (hullnode.cpp)
 	int Write(int p_dst, int* p_size, int p_arg);  // pack (hullpack.cpp)
-	int FUN_004d8190(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out);
+	int FUN_004d8190(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out);
 
 	int m_unk0x00;                // 0x00
 	scShape m_unk0x04;       // 0x04
@@ -232,7 +232,7 @@ struct sUnk0x70 {
 	{
 	}
 
-	sVec3 m_unk0x00; // 0x00
+	Vector m_unk0x00; // 0x00
 	int m_unk0x0c;   // 0x0c
 	int m_unk0x10;   // 0x10
 };
@@ -244,14 +244,14 @@ public:
 	cCollisionObject(cCollisionShell* p_model, cUnk0x54* p_owner); // 0x4d7eb0
 	~cCollisionObject();                                        // 0x4d7fa0
 
-	void FUN_004d7ff0(const sVec3* p_pos, const sMatrix33* p_rot, int* p_c);
+	void FUN_004d7ff0(const Vector* p_pos, const sMatrix33* p_rot, int* p_c);
 	void FUN_004d8090(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, int* p_c);
 	void Disable();
 	void FUN_004d8150();
-	int RayIntersect(const sVec3* p_start, const sVec3* p_dir, sUnk0x4d81b0* p_out);
-	void FUN_004d8300(int p_index, const sVec3* p_pos, int p_unused);
+	int RayIntersect(const Vector* p_start, const Vector* p_dir, sUnk0x4d81b0* p_out);
+	void FUN_004d8300(int p_index, const Vector* p_pos, int p_unused);
 	void GetOBox(scOBox* p_box); // world-space bounding box
-	void SetupAsRay(const sVec3* p_pos, const sVec3* p_axis, float p_scale);
+	void SetupAsRay(const Vector* p_pos, const Vector* p_axis, float p_scale);
 
 	sCollisionShape* FUN_inline_GetShape() { return (sCollisionShape*) m_owner; }
 

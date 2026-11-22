@@ -28,7 +28,7 @@ static const float c_pi = 3.1415927f;
 inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
 inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
 inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
-inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a); }
+inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
 
 // 0x4604c0 / 0x4604d0: compiler-generated dynamic initialiser (pi + pi, from maths.h).
 
@@ -414,11 +414,11 @@ void cScrollingMenu::AddItem(sItemDesc* p_desc, int p_mask)
 		}
 
 		float y = p_desc->m_offsetY;
-		sVec3 offset;
+		Vector offset;
 		offset.m_x = 0.0f;
 		offset.m_y = y;
 		offset.m_z = 0.0f;
-		*(sVec3*) item->m_offset = offset;
+		*(Vector*) item->m_offset = offset;
 		m_hasUnk0x1e60 = 1;
 	}
 	else {
@@ -571,8 +571,8 @@ void cScrollingMenu::SetUpCamera()
 	m_camera->m_fov = fov;
 	m_camera->SetCameraActive();
 
-	sVec3 target = g_unk0x570cc8;
-	sVec3 position = g_unk0x570cc8;
+	Vector target = g_unk0x570cc8;
+	Vector position = g_unk0x570cc8;
 
 	target.m_x = g_unk0x570cd8.m_x + g_unk0x570cc8.m_x;
 	target.m_y = g_unk0x570cd8.m_y + target.m_y;
@@ -1273,7 +1273,7 @@ void cScrollingMenu::InitIconOverlays()
 // match-only (I10): inline twins of the description constructors of carbuilderwheel.h (0x404100 - 0x404260).
 // The original expands them inline in 0x4624c0 (vector temporaries stored and reloaded, the flag word folded
 // to 0xe) and calls the out-of-line copies elsewhere; the shared declarations are not inline in our tree.
-struct sMenuDVec3 : public sVec3 {
+struct sMenuDVec3 : public Vector {
 	sMenuDVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -1283,15 +1283,15 @@ struct sMenuDVec3 : public sVec3 {
 };
 
 struct sMenuDQuat : public sQuat {
-	sMenuDQuat(const sVec3& p_v, float p_w)
+	sMenuDQuat(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
 
 struct sMenuDPlacement : public sPlacementDesc {
-	sMenuDPlacement(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	sMenuDPlacement(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -1399,13 +1399,13 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				float fx = x - 0.5f;
 				m_numObjects++;
 				((int*) obj->m_unk0x48)[2] = (int) p_item->m_model;
-				sVec3 pos = g_unk0x570cc8;
+				Vector pos = g_unk0x570cc8;
 				pos.m_z = g_unk0x570cc8.m_z - fx * c_unk0x532698;
 				pos.m_y -= c_unk0x532698 * p_y;
-				sVec3 v = pos;
+				Vector v = pos;
 				cCamera* camera = m_camera;
-				v -= *(sVec3*) ((cUnk0x54*) ((char*) camera + 0x58))->GetPos();
-				sVec3 w = v;
+				v -= *(Vector*) ((cUnk0x54*) ((char*) camera + 0x58))->GetPos();
+				Vector w = v;
 				float s = (1.0f - (size - c_unk0x5326a4) * (1.0f - 1.0f / c_unk0x53269c) * g_unk0x570cc0) * p_item->m_scale - 1.0f;
 				w.m_x = w.m_x * s;
 				w.m_y = w.m_y * s;
@@ -1429,14 +1429,14 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 					int wheel = g_unk0x554470->m_unk0x6c->FUN_00467ea0(entry->m_type);
 					if (wheel != 0) {
 						sQuat flip;
-						*(sVec3*) &flip = sVec3C(0.0f, 1.0f, 0.0f);
+						*(Vector*) &flip = sVec3C(0.0f, 1.0f, 0.0f);
 						flip.m_w = 0.0f;
 						flip.FUN_004a5500(quat);
 						for (int i = 0; i < 4; i++) {
 							obj = m_objects[m_numObjects];
 							m_numObjects++;
 							((int*) obj->m_unk0x48)[2] = wheel;
-							sVec3 wv;
+							Vector wv;
 							if (entry->m_type >= 2 && entry->m_type <= 8) {
 								switch (i) {
 								case 0:
@@ -1500,15 +1500,15 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				cMenuEffect* effect = m_unk0x1e60[m_numUnk0x1e60];
 				float fx = x - 0.5f;
 				m_numUnk0x1e60++;
-				sVec3 pos = g_unk0x570cc8;
+				Vector pos = g_unk0x570cc8;
 				pos.m_z = g_unk0x570cc8.m_z - fx * c_unk0x532698;
 				pos.m_y -= c_unk0x532698 * p_y;
-				sVec3 v = pos;
+				Vector v = pos;
 				cCamera* camera = m_camera;
-				v -= *(sVec3*) ((cUnk0x54*) ((char*) camera + 0x58))->GetPos();
-				sVec3 center;
+				v -= *(Vector*) ((cUnk0x54*) ((char*) camera + 0x58))->GetPos();
+				Vector center;
 				FUN_00463550((sMenuBox*) p_item->m_unk0x30, &center);
-				sVec3 w = v;
+				Vector w = v;
 				float s = ((1.0f - (size - c_unk0x5326a4) * (1.0f - 1.0f / c_unk0x53269c) * g_unk0x570cc0) * 8.0f) * p_item->m_scale - 1.0f;
 				w.m_x = w.m_x * s;
 				w.m_y = w.m_y * s;
@@ -1739,13 +1739,13 @@ void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItem* p_item)
 	else {
 		p_item->m_scale = 1.0f;
 	}
-	*(sVec3*) p_item->m_offset = *(sVec3*) min;
-	*(sVec3*) p_item->m_offset += *(sVec3*) max;
-	*(sVec3*) p_item->m_offset *= -0.5f;
+	*(Vector*) p_item->m_offset = *(Vector*) min;
+	*(Vector*) p_item->m_offset += *(Vector*) max;
+	*(Vector*) p_item->m_offset *= -0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x463550
-void cScrollingMenu::FUN_00463550(sMenuBox* p_box, sVec3* p_out)
+void cScrollingMenu::FUN_00463550(sMenuBox* p_box, Vector* p_out)
 {
 	*p_out = p_box->m_a;
 	p_out->m_x = p_box->m_b.m_x + p_out->m_x;
@@ -1857,7 +1857,7 @@ void cScrollingMenu::FUN_004637f0(float* p_out, int p_degrees)
 	turns = turns * c_unk0x5326f4;
 	float angle = turns * (c_pi + c_pi) * 0.5f;
 	sQuat q;
-	(sVec3&) q = sMenuDVec3(0.0f, (float) sin(angle), 0.0f);
+	(Vector&) q = sMenuDVec3(0.0f, (float) sin(angle), 0.0f);
 	q.m_w = (float) cos(angle);
 	*(sQuat*) p_out = q;
 }

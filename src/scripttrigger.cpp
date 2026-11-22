@@ -127,8 +127,8 @@ int cScriptTrigger::VTable0x18(float p_dt)
 		}
 
 		cTriggerPlayerObj* object = player->m_unk0x1e8;
-		sVec3 mine = m_pos;
-		sVec3* pos = object->m_unk0x58.VTable0x14();
+		Vector mine = m_pos;
+		Vector* pos = object->m_unk0x58.VTable0x14();
 		float dx = mine.m_x - pos->m_x;
 		float dy = mine.m_y - pos->m_y;
 		float dz = mine.m_z - pos->m_z;
@@ -215,7 +215,7 @@ void cScriptTrigger::Render()
 		sFlagBits* flags = (sFlagBits*) &marker->m_flags;
 		if ((flags->m_bit3 | flags->m_bit4) == 0) {
 			cObject* object = (cObject*) m_cutscene1->FUN_004801e0();
-			sVec3 pos = *object->m_unk0x54->GetPos();
+			Vector pos = *object->m_unk0x54->GetPos();
 			pos.m_y = g_unk0x53325c + pos.m_y;
 			cParticle* node = FUN_0047e360()->m_node;
 			node->m_unk0x10 = pos;

@@ -113,7 +113,7 @@ inline void FUN_inline_ClearBit2(unsigned int* p_flags)
 // FUNCTION: LEGORACERS2 0x495d30
 void cBonusPickup::InitialiseObject()
 {
-	sVec3 tmp;
+	Vector tmp;
 	if (!(m_flags & 0x800000)) {
 		sFileName name(g_unk0x5544b4->m_unk0xdc);
 		myGenMobInit.m_model = name;
@@ -185,7 +185,7 @@ void cBonusPickup::StateActive(float p_time)
 		m_unk0x18c -= k_unk0x534480;
 	}
 
-	sVec3 pos = m_pos;
+	Vector pos = m_pos;
 	pos.m_y = (float) sin(((g_unk0x5781f0 * g_pi) * m_unk0x18c) * 2.0f) * k_unk0x534484 + pos.m_y;
 	m_unk0x184->SetPos(&pos);
 }
@@ -202,8 +202,8 @@ void cBonusPickup::StateInAir(float p_time)
 	}
 
 	float t = m_unk0x188 * g_unk0x5780d0;
-	sVec3 pos = m_unk0x194;
-	sVec3 vel = m_unk0x1a0;
+	Vector pos = m_unk0x194;
+	Vector vel = m_unk0x1a0;
 	vel.m_x = vel.m_x * t;
 	vel.m_y = vel.m_y * t;
 	vel.m_z = vel.m_z * t;
@@ -281,7 +281,7 @@ int cBonusPickup::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x496250
-void cBonusPickup::SetState(int p_mode, sVec3* p_a, sVec3* p_b)
+void cBonusPickup::SetState(int p_mode, Vector* p_a, Vector* p_b)
 {
 	switch (p_mode) {
 	case 0:

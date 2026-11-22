@@ -30,7 +30,7 @@ public:
 	int FUN_004707b0(); // is initialised
 	void FreeAllParticles(); // remove all puffs
 	int UpdateParticle(cParticle* p_node); // update one puff, 0 when it has expired
-	void MakeDustParticle(const sVec3* p_pos, const unsigned int* p_color, float p_size, float p_unused); // add a puff (the last float is not read)
+	void MakeDustParticle(const Vector* p_pos, const unsigned int* p_color, float p_size, float p_unused); // add a puff (the last float is not read)
 	int ParticleIsValid(cParticle* p_node); // node is valid
 	int FreeParticle(unsigned int p_index); // release one slot
 	cParticle* GetFreeParticle(); // allocate a slot

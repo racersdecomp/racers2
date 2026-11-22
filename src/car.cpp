@@ -19,21 +19,21 @@ cRegisterCar g_carFactory = cRegisterCar("cCar");
 // Placement block of a mobile object description (description + 0x34): the placement, a float
 // and the scale, 0x38 bytes.
 struct sCarWheelPlacement {
-	sCarWheelPlacement(const sPlacementDesc& p_placement, float p_unk0x28, const sVec3& p_scale)
+	sCarWheelPlacement(const sPlacementDesc& p_placement, float p_unk0x28, const Vector& p_scale)
 		: m_placement(p_placement), m_unk0x28(p_unk0x28), m_scale(p_scale)
 	{
 	}
 
 	sPlacementDesc m_placement; // 0x00
 	float m_unk0x28;            // 0x28
-	sVec3 m_scale;              // 0x2c
+	Vector m_scale;              // 0x2c
 };
 
 // The placement temporary of the wheel description. Its last field is stored as an INTEGER zero in the
 // original (the cached zero register, not an immediate), so the constructor takes an int and writes it
 // through a cast (sPlacementDesc::m_unk0x24 is declared float). match-only (notes/match_only_inventory.md)
 struct sCarPlacementDesc : public sPlacementDesc {
-	sCarPlacementDesc(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, int p_c)
+	sCarPlacementDesc(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, int p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -73,16 +73,16 @@ struct sCarWheelBase {
 // The description a cWheel is built from (see sWheelParams), 0x134 bytes.
 struct sCarWheelDesc {
 	sCarWheelDesc(const sCarWheelBase& p_base) : m_base(p_base) {}
-	void FUN_inline_SetAxes(const sVec3& p_a, const sVec3& p_b)
+	void FUN_inline_SetAxes(const Vector& p_a, const Vector& p_b)
 	{
 		m_unk0xfc = p_a;
 		m_unk0x108 = p_b;
 	}
 
 	sCarWheelBase m_base;    // 0x00
-	sVec3 m_unk0xf0;         // 0xf0
-	sVec3 m_unk0xfc;         // 0xfc
-	sVec3 m_unk0x108;        // 0x108
+	Vector m_unk0xf0;         // 0xf0
+	Vector m_unk0xfc;         // 0xfc
+	Vector m_unk0x108;        // 0x108
 	float m_unk0x114;        // 0x114
 	float m_unk0x118;        // 0x118
 	float m_unk0x11c;        // 0x11c
@@ -105,7 +105,7 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 	}
 
 	// Wheel offsets in the car's frame.
-	sVec3 offsets[4] = {{0.7f, -0.28f, 1.07f}, {-0.7f, -0.28f, 1.07f}, {0.7f, -0.28f, -1.07f}, {-0.7f, -0.28f, -1.07f}};
+	Vector offsets[4] = {{0.7f, -0.28f, 1.07f}, {-0.7f, -0.28f, 1.07f}, {0.7f, -0.28f, -1.07f}, {-0.7f, -0.28f, -1.07f}};
 	for (unsigned int i = 0; i < 4; i++) {
 		sCarWheelPlacement place(
 			sCarPlacementDesc(sVec3C(2.0f, 1.5f, 11.0f), sDescQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.5f, 0.5f, 0), 20.0f,

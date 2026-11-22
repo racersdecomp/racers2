@@ -61,7 +61,7 @@ void cObject::UpdateCollObjectPosition()
 		handle = unk->VTable0x04();
 	}
 
-	unk->m_body->FUN_004d7ff0((const sVec3*) unk->VTable0x14(), (const sMatrix33*) unk->VTable0x18(), &handle);
+	unk->m_body->FUN_004d7ff0((const Vector*) unk->VTable0x14(), (const sMatrix33*) unk->VTable0x18(), &handle);
 }
 
 // FUNCTION: LEGORACERS2 0x4e6aa0
@@ -154,7 +154,7 @@ void cObjectList::MoveAllObjects(float p_time)
 }
 
 // Fills a body record for the impulse solver.
-inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, sVec3* p_lin, sVec3* p_ang, float p_invMass, sMatrix33* p_inertia, float p_k)
+inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, Vector* p_lin, Vector* p_ang, float p_invMass, sMatrix33* p_inertia, float p_k)
 {
 	p_r->m_unk0x00 = (int) p_lin;
 	p_r->m_unk0x04 = (int) p_ang;
@@ -186,7 +186,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 				a = (cMobileBody*) c->m_shapeA;
 			}
 			c->m_unk0x3c = *a->GetPos();
-			sVec3* pos = b->GetPos();
+			Vector* pos = b->GetPos();
 			// rt6: three separate stages as in the original (the plain statements were forwarded into one
 			// regrouped sum: race culprit, 1-ulp player rotation at race frame 30)
 			c->m_unk0x3c -= *pos;
@@ -215,7 +215,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 			c->m_unk0x30.FUN_inline_Cross(a->m_unk0xcc, c->m_unk0x00);
 			c->m_unk0x30 += a->m_unk0xc0;
 			if (b->VTable0x00(0)) {
-				sVec3 vb;
+				Vector vb;
 				vb.FUN_inline_Cross(b->m_unk0xcc, c->m_unk0x3c);
 				vb.m_x = vb.m_x + b->m_unk0xc0.m_x;
 				vb.m_y = vb.m_y + b->m_unk0xc0.m_y;

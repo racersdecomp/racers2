@@ -7,10 +7,10 @@
 
 class cObject;
 
-// sVec3 helper that is not in maths.h yet. 0x43f200 is outside this unit.
-struct sVec3Ext : public sVec3 {
-	void FUN_0043f1c0(const sVec3& p_other); // componentwise minimum
-	void FUN_0043f200(const sVec3& p_other); // componentwise maximum
+// Vector helper that is not in maths.h yet. 0x43f200 is outside this unit.
+struct sVec3Ext : public Vector {
+	void FUN_0043f1c0(const Vector& p_other); // componentwise minimum
+	void FUN_0043f200(const Vector& p_other); // componentwise maximum
 };
 
 // The original's constructor of a placed model (0x4aa410 expanded, 0x4c8e90 out of line) stores the vtable
@@ -24,7 +24,7 @@ struct sVec3Ext : public sVec3 {
 // SIZE 0xa4 (0x04 - 0xa7 in cRenderObject)
 class cUnk0x48Place {
 public:
-	cUnk0x48Place(cObject* p_owner, const sFileName& p_name, const sVec3& p_pos, const sQuat& p_rot)
+	cUnk0x48Place(cObject* p_owner, const sFileName& p_name, const Vector& p_pos, const sQuat& p_rot)
 		: m_owner(p_owner), m_unk0x08(0), m_name(p_name), m_rot(p_rot), m_pos(p_pos)
 	{
 	}
@@ -32,7 +32,7 @@ public:
 	cUnk0x48Place(cObject* p_owner, const char* p_name)
 		: m_owner(p_owner), m_unk0x08(0), m_name(p_name)
 	{
-		sVec3 axis;
+		Vector axis;
 		axis.m_x = 0.0f;
 		axis.m_y = 0.0f;
 		axis.m_z = 0.0f;
@@ -49,7 +49,7 @@ public:
 	cModel* m_unk0x08; // 0x08 model
 	sFileName m_name;  // 0x0c
 	sQuat m_rot;       // 0x8c
-	sVec3 m_pos;       // 0x9c
+	Vector m_pos;       // 0x9c
 };
 
 // SIZE 0x2c (0xa8 - 0xd3 in cRenderObject)
@@ -124,9 +124,9 @@ public:
 	// LR2_UNK0X48_CTOR_OUTOFLINE before its includes. match-only: one definition seen two ways (I9, as
 	// LR2_DTOR_5308D0_OUTOFLINE); the original's own reason (a charged > 40 IL constructor) is not known.
 #ifdef LR2_UNK0X48_CTOR_OUTOFLINE
-	cRenderObject(cObject* p_owner, const sFileName& p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag);
+	cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector& p_pos, const sQuat& p_rot, int p_flag);
 #else
-	cRenderObject(cObject* p_owner, const sFileName& p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
+	cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector& p_pos, const sQuat& p_rot, int p_flag)
 		: cUnk0x48Place(p_owner, p_name, p_pos, p_rot), cUnk0x48Draw(p_flag)
 	{
 	}
@@ -143,8 +143,8 @@ public:
 	void Initialise();          // load the model
 	void ShutDown();          // release the model
 	void RenderShadow();
-	sVec3* GetCentreOffset();        // centre
-	void SetPosition(int p_pos); // set position, p_pos is a const sVec3*
+	Vector* GetCentreOffset();        // centre
+	void SetPosition(int p_pos); // set position, p_pos is a const Vector*
 	void SetOrientation(int p_rot); // set rotation, p_rot is a const sQuat*
 	void SetShadowable(int p_a, int p_b, int p_c);
 	void SetForcedTexture(const sUnk0x08* p_state);

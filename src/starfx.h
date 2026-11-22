@@ -70,7 +70,7 @@ public:
 	void VTable0x0c(int p_a); // 0x47abc0 draw (sprites)
 	void VTable0x10();        // 0x47aa10 shut down
 
-	void StartSparkle(const sVec3* p_pos); // spawn a star
+	void StartSparkle(const Vector* p_pos); // spawn a star
 
 	cParticle* m_nodes[500]; // 0x04
 	int m_count;                    // 0x7d4

@@ -13,7 +13,7 @@
 #include "factoryrefs.h"
 #include "aitrack.h"
 
-inline int cAIWorld::TestPosition(sVec3* p_pos)
+inline int cAIWorld::TestPosition(Vector* p_pos)
 {
 	return ((cKillSphereSupervisor*) this)->TestPosition((float*) p_pos);
 }
@@ -162,7 +162,7 @@ struct sAIReplayTarget {
 // One recorded frame: a position and a packed rotation.
 // SIZE 0x10
 struct sAIReplayEntry {
-	sVec3 m_pos;       // 0x00
+	Vector m_pos;       // 0x00
 	sPackedQuat m_rot; // 0x0c
 };
 
@@ -183,7 +183,7 @@ public:
 	unsigned int m_unk0x0c;           // 0x0c entries used
 	unsigned int m_unk0x10;           // 0x10
 	sAIReplayEntry m_unk0x14[18000];  // 0x14
-	sVec3 m_unk0x46514;               // 0x46514
+	Vector m_unk0x46514;               // 0x46514
 	sQuat m_unk0x46520;               // 0x46520
 	int m_unk0x46530;                 // 0x46530
 	int m_unk0x46534;                 // 0x46534
@@ -212,7 +212,7 @@ public:
 	float m_unk0x00;
 	float m_unk0x04;
 	cLegoRacer* m_unk0x08; // the owner
-	sVec3 m_unk0x0c;
+	Vector m_unk0x0c;
 };
 
 // The object at 0x554498 (0x405cf0 is another unit).
@@ -221,7 +221,7 @@ public:
 	// 0x405cf0 is cLegoUniqueBlocks' (uniquebricks.h).
 	void FindSeatPosition(int p_a, int p_b, void* p_c, int p_d)
 	{
-		((cLegoUniqueBlocks*) this)->FindSeatPosition(p_a, p_b, (sVec3*) p_c, p_d);
+		((cLegoUniqueBlocks*) this)->FindSeatPosition(p_a, p_b, (Vector*) p_c, p_d);
 	}
 };
 
@@ -322,10 +322,10 @@ struct sAIVoiceTail {
 	unsigned char m_unk0x02; // 0x02
 	unsigned char m_unk0x03; // 0x03
 };
-// The vectors at +0x130 / +0x14c and the quaternions: assign them through an sVec3& / sQuat& cast (a user
+// The vectors at +0x130 / +0x14c and the quaternions: assign them through an Vector& / sQuat& cast (a user
 // operator= changes the copy, 0x43e710).
 // A vector cleared component-wise in an init list.
-struct sAIVec3 : public sVec3 {
+struct sAIVec3 : public Vector {
 	sAIVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -335,9 +335,9 @@ struct sAIVec3 : public sVec3 {
 };
 // A quaternion built from a vector part (copied whole from a temporary) and w (b49 (a)).
 struct sAIQuat : public sQuat {
-	sAIQuat(const sVec3& p_v, float p_w)
+	sAIQuat(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
@@ -353,11 +353,11 @@ public:
 	virtual int VTable0x50();                      // 0x4487a0: size
 	// position
 	// FUNCTION: LEGORACERS2 0x445f10
-	virtual sVec3* VTable0x54() { return &m_unk0x14c; }
+	virtual Vector* VTable0x54() { return &m_unk0x14c; }
 	// rotation
 	// FUNCTION: LEGORACERS2 0x445f20
 	virtual sQuat* VTable0x58() { return &m_unk0x158; }
-	virtual void VTable0x5c(sVec3* p_pos, int p_flag) = 0;
+	virtual void VTable0x5c(Vector* p_pos, int p_flag) = 0;
 	virtual void VTable0x60(sQuat* p_rot, int p_flag) = 0;
 	virtual void VTable0x64() = 0;
 	virtual void VTable0x68(float p_a) = 0; // (0x447c10 in cLegoNormalRacer: passed on to cLegoCar::NotifyPitFix)
@@ -489,7 +489,7 @@ public:
 	virtual int VTable0x18(float p_time);          // 0x4461e0
 	virtual void ShutDownObject();                   // 0x446180
 	virtual int VTable0x50();                      // 0x445f30
-	virtual void VTable0x5c(sVec3* p_pos, int p_flag); // 0x446640
+	virtual void VTable0x5c(Vector* p_pos, int p_flag); // 0x446640
 	virtual void VTable0x60(sQuat* p_rot, int p_flag); // 0x43e710 (folded with the 0x43e0e0 class's)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x64() {}
@@ -520,7 +520,7 @@ public:
 	int m_unk0x200;                  // 0x200
 	int m_unk0x204;                  // 0x204 SUPERRUN_LOOP animation
 	char m_unk0x208[0x214 - 0x208];  // 0x208
-	sVec3 m_unk0x214;                // 0x214
+	Vector m_unk0x214;                // 0x214
 	float m_unk0x220;                // 0x220
 	float m_unk0x224;                // 0x224
 };

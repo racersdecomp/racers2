@@ -134,7 +134,7 @@ void cCinematicEvent::VTable0x04()
 
 // One-expression placement description (b45 / b49 a): the rotation's vector part is a zero vector
 // temporary copied in by struct copy (orig: three zero stores into a frame temporary never read back).
-struct sEvVec3 : public sVec3 {
+struct sEvVec3 : public Vector {
 	sEvVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -144,15 +144,15 @@ struct sEvVec3 : public sVec3 {
 };
 
 struct sEvQuatV : public sQuat {
-	sEvQuatV(const sVec3& p_v, float p_w)
+	sEvQuatV(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
 
 struct sEvDesc : public sPlacementDesc {
-	sEvDesc(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	sEvDesc(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -291,7 +291,7 @@ cActorPositionEvent::cActorPositionEvent(sEventDesc* p_desc) : cEvent(5, p_desc)
 // FUNCTION: LEGORACERS2 0x480b20
 void cActorPositionEvent::VTable0x00()
 {
-	m_unk0x10->FUN_0047c940((const sVec3*) ((char*) m_unk0x14 + 0x58));
+	m_unk0x10->FUN_0047c940((const Vector*) ((char*) m_unk0x14 + 0x58));
 	m_unk0x10->SetOrientation((const sQuat*) ((char*) m_unk0x14 + 0x64));
 }
 
@@ -307,7 +307,7 @@ void cActorMotionEvent::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x480ba0
-cActorLinkEvent::cActorLinkEvent(sEventDesc* p_desc) : cEvent(7, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c), m_unk0x18(*(sVec3*) &p_desc->m_unk0x10)
+cActorLinkEvent::cActorLinkEvent(sEventDesc* p_desc) : cEvent(7, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c), m_unk0x18(*(Vector*) &p_desc->m_unk0x10)
 {
 }
 

@@ -4,7 +4,7 @@
 
 // Vector with a component constructor and a quaternion built from a vector part and w (the original
 // builds the identity placement from zero-vector temporaries).
-struct sSkyVec3 : public sVec3 {
+struct sSkyVec3 : public Vector {
 	sSkyVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -14,9 +14,9 @@ struct sSkyVec3 : public sVec3 {
 };
 
 struct sSkyQuat : public sQuat {
-	sSkyQuat(const sVec3& p_v, float p_w)
+	sSkyQuat(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
@@ -70,7 +70,7 @@ void cSkyBox::InitialiseObject()
 	if (buffer->VTable0x04(0, 0, 0, 0) == 1) {
 		buffer->VTable0x4c(0);
 		for (int i = 0; i < buffer->VTable0x30(); i++) {
-			sVec3* v = buffer->VTable0x58();
+			Vector* v = buffer->VTable0x58();
 			if (x < v->m_x) {
 				x = v->m_x;
 			}
@@ -96,7 +96,7 @@ void cSkyBox::InitialiseObject()
 		if (buffer->VTable0x04(0, 0, 0, 0) == 1) {
 			buffer->VTable0x4c(0);
 			for (int i = 0; i < buffer->VTable0x30(); i++) {
-				sVec3* v = buffer->VTable0x58();
+				Vector* v = buffer->VTable0x58();
 				v->m_x = scale * v->m_x;
 				v->m_y = scale * v->m_y;
 				v->m_z = scale * v->m_z;

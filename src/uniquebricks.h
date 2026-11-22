@@ -47,9 +47,9 @@ struct cRenderGroup;
 // SIZE 0x28
 struct sUniqueBrickVariant {
 	cModel* m_model;   // 0x00 (rotation 0 comes from the model cache, the others are copies)
-	sVec3 m_min;       // 0x04
-	sVec3 m_max;       // 0x10
-	sVec3 m_offset;    // 0x1c
+	Vector m_min;       // 0x04
+	Vector m_max;       // 0x10
+	Vector m_offset;    // 0x1c
 };
 
 // What the brick list's constructor copies in (w/g38).
@@ -114,7 +114,7 @@ public:
 	void InitialiseUniqueModelBlocks(int p_a); // next unit
 	void ShutDownUniqueModelBlocks();        // next unit
 	cModel* GetUniqueModel(int p_brick, int p_rot); // next unit: the model of a brick in a rotation (carbuilder.cpp)
-	int FindSeatPosition(int p_brick, int p_rot, sVec3* p_out, int p_flag); // next unit (carbuilder.cpp)
+	int FindSeatPosition(int p_brick, int p_rot, Vector* p_out, int p_flag); // next unit (carbuilder.cpp)
 
 	float m_unk0x58;                     // 0x58 0.4
 	float m_unk0x5c;                     // 0x5c 0.16

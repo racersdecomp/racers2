@@ -125,19 +125,19 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 				return;
 			}
 
-			sVec3* pos = &e->m_pos;
+			Vector* pos = &e->m_pos;
 			int scale = e->m_scale << 1;
 			unsigned int mask = m_unk0x00[e->m_node];
 			unsigned short* child = &m_unk0x00[e->m_node + 1];
-			sVec3* corner = m_unk0x30;
-			sVec3 half;
+			Vector* corner = m_unk0x30;
+			Vector half;
 			float step = 1.0f / (float) scale;
 			((sUnk0x50b380*) this)->FUN_0050b380(step, &half);
 			sNodeEntry* out = g_unk0x6fe000.m_next;
 			unsigned int bit = 1;
 			for (int c = m_unk0x90; c > 0; c--) {
 				if (bit & mask) {
-					sVec3* o = &out->m_pos;
+					Vector* o = &out->m_pos;
 					*o = *pos;
 					o->m_x = step * corner->m_x + o->m_x;
 					o->m_y = step * corner->m_y + o->m_y;
@@ -161,9 +161,9 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x50b380
-void sUnk0x50b380::FUN_0050b380(float p_scale, sVec3* p_out)
+void sUnk0x50b380::FUN_0050b380(float p_scale, Vector* p_out)
 {
-	sVec3* v = &m_unk0x24;
+	Vector* v = &m_unk0x24;
 	switch (m_unk0x94) {
 	case 0:
 		*p_out = *v;

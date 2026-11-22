@@ -33,7 +33,7 @@ struct sGamePlayerSlot {
 	int m_unk0x1c;                // 0x1c
 	sFileName m_unk0x20;          // 0x20
 	char m_unk0xa0[0x314 - 0xa0];
-	sVec3 m_unk0x314;             // 0x314
+	Vector m_unk0x314;             // 0x314
 	void* m_unk0x320;             // 0x320
 	sInt4 m_unk0x324;             // 0x324
 	int m_unk0x334;               // 0x334
@@ -47,7 +47,7 @@ struct sGamePlayerSlot {
 // sg7 (sUnk0x53e3c0) and g16 (start lights) use the same global; g16 reads 0x00 - 0x10.
 // Per-player record in sGameState as bonuspeople.cpp uses it (= sGamePlayerSlot from 0x314).
 struct sBonusPlayerSlot {
-	sVec3 m_unk0x00;              // 0x00
+	Vector m_unk0x00;              // 0x00
 	char m_unk0x0c[0x344 - 0x0c]; // 0x0c
 };
 
@@ -88,9 +88,9 @@ typedef sGameState sUnk0x53e3c0;
 // the ground below a point (legocar.cpp, oilslick.cpp; not decompiled).
 class cUnk0x4c4200 {
 public:
-	int GetSupportPoint(sVec3* p_pos, void* p_out, sVec3* p_normal)
+	int GetSupportPoint(Vector* p_pos, void* p_out, Vector* p_normal)
 	{
-		return ((sUnk0x4faef0Owner*) this)->GetSupportPoint(p_pos, (sVec3*) p_out, p_normal); // terrainquery.cpp
+		return ((sUnk0x4faef0Owner*) this)->GetSupportPoint(p_pos, (Vector*) p_out, p_normal); // terrainquery.cpp
 	}
 };
 

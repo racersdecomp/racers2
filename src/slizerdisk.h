@@ -22,7 +22,7 @@ struct sSlizerVecPair {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sSlizerVecPair() {}
 
-	sVec3 m_unk0x00;
+	Vector m_unk0x00;
 	unsigned int m_unk0x0c; // colour
 	float m_unk0x10;        // u
 	float m_unk0x14;        // v
@@ -66,12 +66,12 @@ public:
 	void InitialiseObject();
 	void FUN_0048d830();           // reset the result
 	int GetSensorInfo(sContact* p_out); // copy the result out, 0 if there is none
-	void SetSensorPosition(const sVec3* p_pos, const sVec3* p_dir, const sVec3* p_vel);
+	void SetSensorPosition(const Vector* p_pos, const Vector* p_dir, const Vector* p_vel);
 
 	int m_unk0x180;    // 0x180 hit count
-	sVec3 m_unk0x184;  // 0x184 hit normal
+	Vector m_unk0x184;  // 0x184 hit normal
 	float m_unk0x190;  // 0x190 smallest distance
-	sVec3 m_unk0x194;  // 0x194 sweep direction
+	Vector m_unk0x194;  // 0x194 sweep direction
 };
 
 // Body-side view of a cWeaponSensor: 0x48d6c0 is slot 13 of the cMobileBody vtable 0x533ca4 and is
@@ -82,9 +82,9 @@ public:
 	int PreventCollisionImpulse(sContact* p_contact); // collision callback
 
 	int m_unk0x128;     // 0x128 (object + 0x180) hit count
-	sVec3 m_unk0x12c;   // 0x12c (object + 0x184) hit normal
+	Vector m_unk0x12c;   // 0x12c (object + 0x184) hit normal
 	float m_unk0x138;   // 0x138 (object + 0x190) smallest distance
-	sVec3 m_unk0x13c;   // 0x13c (object + 0x194) sweep direction
+	Vector m_unk0x13c;   // 0x13c (object + 0x194) sweep direction
 };
 
 class cWeaponSlizer;
@@ -108,10 +108,10 @@ public:
 
 // One of the 0x40 recorded positions of the disk's trail (0x38 bytes).
 struct sSlizerTrail {
-	sVec3 m_unk0x00;  // 0x00 position
-	sVec3 m_unk0x0c;  // 0x0c left edge of the ribbon
-	sVec3 m_unk0x18;  // 0x18 right edge of the ribbon
-	sVec3 m_unk0x24;  // 0x24 sideways direction
+	Vector m_unk0x00;  // 0x00 position
+	Vector m_unk0x0c;  // 0x0c left edge of the ribbon
+	Vector m_unk0x18;  // 0x18 right edge of the ribbon
+	Vector m_unk0x24;  // 0x24 sideways direction
 	float m_unk0x30;  // 0x30 half width (grows)
 	float m_unk0x34;  // 0x34 age, 0 when unused
 };
@@ -162,11 +162,11 @@ public:
 		float m_unk0x19cf;          // (spin phase)
 	};
 	int m_unk0x1a0;                 // 0x1a0
-	sVec3 m_unk0x1a4;               // 0x1a4 launch direction
-	sVec3 m_unk0x1b0;              // 0x1b0
+	Vector m_unk0x1a4;               // 0x1a4 launch direction
+	Vector m_unk0x1b0;              // 0x1b0
 	float m_unk0x1bc;              // 0x1bc
-	sVec3 m_unk0x1c0;              // 0x1c0 target velocity
-	sVec3 m_unk0x1cc;              // 0x1cc
+	Vector m_unk0x1c0;              // 0x1c0 target velocity
+	Vector m_unk0x1cc;              // 0x1cc
 	int m_unk0x1d8;                // 0x1d8 bounce count
 	cWeaponSensor* m_unk0x1dc;       // 0x1dc
 	cParticle* m_unk0x1e0[0x30]; // 0x1e0 particles from the pool at 0x67a318

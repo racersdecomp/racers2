@@ -202,8 +202,8 @@ inline void FUN_inline_ShowObject(cObject* p_object)
 	}
 }
 
-// A vector global with a constructor (the original's sVec3 has one).
-struct sMenuVec3 : public sVec3 {
+// A vector global with a constructor (the original's Vector has one).
+struct sMenuVec3 : public Vector {
 	sMenuVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -234,8 +234,8 @@ struct sRowDesc {
 // Corners of a box: the centre is half their sum, with y negated.
 struct sMenuBox {
 	char m_unk0x00[0xc]; // 0x00
-	sVec3 m_a;           // 0x0c
-	sVec3 m_b;           // 0x18
+	Vector m_a;           // 0x0c
+	Vector m_b;           // 0x18
 };
 
 
@@ -249,7 +249,7 @@ public:
 	void AddItem(sItemDesc* p_desc, int p_mask); // add an item
 	void SetFont(cFont* p_font);
 	void FindModelParams(cModel* p_model, sMenuItem* p_item); // measure a model (does not use this)
-	void FUN_00463550(sMenuBox* p_box, sVec3* p_out);
+	void FUN_00463550(sMenuBox* p_box, Vector* p_out);
 	void FUN_004637f0(float* p_out, int p_degrees);
 	void EndBuild();
 	void Show(int p_a, int p_b);

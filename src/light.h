@@ -22,10 +22,10 @@ struct sLightDesc {
 	sVec4 m_ambient;        // 0x34 (D3DLIGHT8 Ambient, see FUN_004beef0)
 	sVec4 m_diffuse;        // 0x44
 	sVec4 m_specular;       // 0x54
-	sVec3 m_unk0x64;        // 0x64
+	Vector m_unk0x64;        // 0x64
 	sVec4 m_unk0x70;        // 0x70
-	sVec3 m_unk0x80;        // 0x80
-	sVec3 m_unk0x8c;        // 0x8c
+	Vector m_unk0x80;        // 0x80
+	Vector m_unk0x8c;        // 0x8c
 	char m_model[4];        // 0x98
 };
 
@@ -72,7 +72,7 @@ public:
 
 	void FUN_004bef60();
 
-	sVec3 m_direction;  // 0x94
+	Vector m_direction;  // 0x94
 };
 
 // What the front end copies into its directional lights (w/g38): the three colours in the order of
@@ -81,7 +81,7 @@ struct sLightInit {
 	sVec4 m_ambient;   // -> cLightData 0x00
 	sVec4 m_diffuse;   // -> 0x10
 	sVec4 m_specular;  // -> 0x20
-	sVec3 m_direction; // -> cDirectionalLight 0x94
+	Vector m_direction; // -> cDirectionalLight 0x94
 };
 
 inline cLightData::cLightData(const sLightInit* p_init)
@@ -109,7 +109,7 @@ public:
 	void InitialiseObject(); // vtable+0x10: 0x40f740 (startlights.cpp, g16's cStartLightSource)
 	void FUN_004bee30();
 
-	sVec3 m_position;   // 0x94
+	Vector m_position;   // 0x94
 	sVec4 m_unk0xa0;    // 0xa0
 };
 
@@ -138,19 +138,19 @@ public:
 		FUN_004bed30(!((m_flags & 8) | ((m_flags >> 1) & 8)));
 	}
 
-	virtual void SetDirection(const sVec3* p_direction); // vtable+0x50
+	virtual void SetDirection(const Vector* p_direction); // vtable+0x50
 
-	sVec3 m_position;   // 0x94
-	sVec3 m_direction;  // 0xa0
+	Vector m_position;   // 0x94
+	Vector m_direction;  // 0xa0
 	sVec4 m_unk0xac;    // 0xac
-	sVec3 m_unk0xbc;    // 0xbc
+	Vector m_unk0xbc;    // 0xbc
 };
 
 // Quaternion with an inline (vector, w) constructor (maths.h's sQuat has none).
 struct sLightQuat : public sQuat {
-	sLightQuat(const sVec3& p_vector, float p_w)
+	sLightQuat(const Vector& p_vector, float p_w)
 	{
-		*(sVec3*) this = p_vector;
+		*(Vector*) this = p_vector;
 		m_w = p_w;
 	}
 };
@@ -167,10 +167,10 @@ public:
 
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();
-	virtual void SetDirection(const sVec3* p_direction);
+	virtual void SetDirection(const Vector* p_direction);
 
 	sLightQuat m_rotation; // 0xc8
-	sVec3 m_up;       // 0xd8
+	Vector m_up;       // 0xd8
 };
 
 // 0x38 bytes.

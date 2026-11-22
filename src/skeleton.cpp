@@ -27,7 +27,7 @@ inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
 
 // A rotation from a vector part and w (file-local; 0x4c1f50 builds the identity with it: the vector
 // temporary's x, y, z are copied through, w goes through the quaternion temporary).
-inline sQuat FUN_inline_QuatVW(const sVec3& p_v, float p_w)
+inline sQuat FUN_inline_QuatVW(const Vector& p_v, float p_w)
 {
 	sQuat q;
 	q.m_x = p_v.m_x;
@@ -37,7 +37,7 @@ inline sQuat FUN_inline_QuatVW(const sVec3& p_v, float p_w)
 	return q;
 }
 
-struct sVec3F : public sVec3 {
+struct sVec3F : public Vector {
 	sVec3F(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -210,12 +210,12 @@ void cSkeleton::ShutDownObject()
 void cSkeleton::RefreshSkeletonForNewFrame()
 {
 	cBone* bones = m_unk0x194;
-	sVec3 offset = bones[0].m_offset;
+	Vector offset = bones[0].m_offset;
 	sQuat rot = bones[0].m_rot;
 	offset += m_unk0x1ec;
 	bones[0].m_worldRot = rot;
 	bones[0].m_worldPos = offset;
-	sVec3 pos = offset;
+	Vector pos = offset;
 
 	int i = 1;
 	if (m_unk0x190 > i) {
@@ -242,16 +242,16 @@ void cSkeleton::RefreshSkeletonForNewFrame()
 }
 
 // FUNCTION: LEGORACERS2 0x4c24b0
-void cSkeleton::SetExternalForce(const sVec3* p_vec)
+void cSkeleton::SetExternalForce(const Vector* p_vec)
 {
 	m_unk0x288 = *p_vec;
 	m_unk0x18c |= 0x20000;
 }
 
 // The sum of two vectors as a new vector (Vector operator+).
-static inline sVec3 FUN_inline_Sum(const sVec3& p_a, const sVec3& p_b)
+static inline Vector FUN_inline_Sum(const Vector& p_a, const Vector& p_b)
 {
-	sVec3 sum = p_a;
+	Vector sum = p_a;
 	sum += p_b;
 	return sum;
 }
@@ -275,14 +275,14 @@ int cSkeleton::VTable0x20()
 
 	if (!(m_unk0x18c & 0x10000)) {
 		m_unk0x18c |= 0x10000;
-		sVec3* p = cObject::m_unk0x54->GetPos();
+		Vector* p = cObject::m_unk0x54->GetPos();
 		m_unk0x298 = *p;
 		m_unk0x294 = 0;
 	}
 
 	cMobileBody* body = FUN_inline_MobileBody();
-	sVec3 pos = *body->GetPos();
-	sVec3 vel = m_unk0x1f8;
+	Vector pos = *body->GetPos();
+	Vector vel = m_unk0x1f8;
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(body->GetRot());
 	vel.FUN_004a4e00(matrix);
@@ -301,7 +301,7 @@ void cSkeleton::HeadOverride(int p_a)
 	if (m_unk0x198 >= 0) {
 		if (p_a) {
 			sQuat q;
-			(sVec3&) q = sVec3F(0.0f, 0.0f, 0.0f);
+			(Vector&) q = sVec3F(0.0f, 0.0f, 0.0f);
 			q.m_w = 1.0f;
 			m_unk0x1bc = q;
 			m_unk0x1b4 = 1;
@@ -339,7 +339,7 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	cBone* parent = &m_unk0x194[root->m_parentIndex];
 	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
 
-	sVec3 target = m_unk0x19c;
+	Vector target = m_unk0x19c;
 	target -= *body->GetPos();
 
 	sQuat inv = *body->GetRot();
@@ -351,7 +351,7 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	target.FUN_004a4e00(matrix);
 
 	sQuat result;
-	*(sVec3*) &result = FUN_inline_Vec3(0, 0, 0);
+	*(Vector*) &result = FUN_inline_Vec3(0, 0, 0);
 	result.m_w = 1.0f;
 
 	sQuat parentInv = parent->m_worldRot;
@@ -404,7 +404,7 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 
 // A matrix column as a vector, and back (file-local: the original copies the columns through vector temporaries).
 // A vector built from three floats.
-struct sSkelVec3 : public sVec3 {
+struct sSkelVec3 : public Vector {
 	sSkelVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -413,13 +413,13 @@ struct sSkelVec3 : public sVec3 {
 	}
 };
 
-static inline void FUN_inline_SkelSetColumn(sMatrix33& p_m, int p_c, const sVec3& p_v)
+static inline void FUN_inline_SkelSetColumn(sMatrix33& p_m, int p_c, const Vector& p_v)
 {
 	p_m.FUN_inline_SetColumn(p_c, p_v.m_x, p_v.m_y, p_v.m_z);
 }
 
 // FUNCTION: LEGORACERS2 0x4c2b60
-void cSkeleton::GetHeadPosAndOrient(sVec3* p_pos, sQuat* p_rot)
+void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, sQuat* p_rot)
 {
 	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
 
@@ -429,11 +429,11 @@ void cSkeleton::GetHeadPosAndOrient(sVec3* p_pos, sQuat* p_rot)
 	sQuat combined = bodyRot;
 	combined.FUN_004a5500(boneRot);
 
-	sVec3 offset = root->m_worldPos;
+	Vector offset = root->m_worldPos;
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(&bodyRot);
 	offset.FUN_004a4e00(matrix);
-	sVec3* pos = body->GetPos();
+	Vector* pos = body->GetPos();
 	offset.m_x += pos->m_x;
 	offset.m_y += pos->m_y;
 	offset.m_z += pos->m_z;

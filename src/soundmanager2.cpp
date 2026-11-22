@@ -297,14 +297,14 @@ cSoundUnk0x34* cPS2SoundInterface::FUN_004b0dc0(cObject* p_object)
 // The position of the listener nearest to a position. As in the original, the result is an
 // uninitialised vector when there is no listener (same frame, so the same stack contents).
 // FUNCTION: LEGORACERS2 0x4b0df0
-void cPS2SoundInterface::FUN_004b0df0(const sVec3* p_pos, sVec3* p_out)
+void cPS2SoundInterface::FUN_004b0df0(const Vector* p_pos, Vector* p_out)
 {
 	float nearest = 900001000.0f;
-	sVec3 best; // original: returns an uninitialised vector when no listener qualifies
+	Vector best; // original: returns an uninitialised vector when no listener qualifies
 	for (int i = 0; i < 8; i++) {
-		sVec3 pos = *p_pos;
+		Vector pos = *p_pos;
 		if (m_unk0x249fc[i].m_unk0x00 != 0 && m_unk0x249fc[i].m_unk0x04 == 0 && m_unk0x249fc[i].m_unk0x24 != 0) {
-			sVec3 listener;
+			Vector listener;
 			FUN_004f11e0(m_unk0x249fc[i].m_unk0x24, &listener);
 			float dx = pos.m_x - listener.m_x;
 			float dy = pos.m_y - listener.m_y;
@@ -322,13 +322,13 @@ void cPS2SoundInterface::FUN_004b0df0(const sVec3* p_pos, sVec3* p_out)
 
 // The listener nearest to a position.
 // FUNCTION: LEGORACERS2 0x4b0ed0
-void cPS2SoundInterface::FUN_004b0ed0(const sVec3* p_pos, sSoundListener** p_out)
+void cPS2SoundInterface::FUN_004b0ed0(const Vector* p_pos, sSoundListener** p_out)
 {
 	float nearest = 1000000000.0f;
 	for (int i = 0; i < 8; i++) {
-		sVec3 pos = *p_pos;
+		Vector pos = *p_pos;
 		if (m_unk0x249fc[i].m_unk0x00 != 0 && m_unk0x249fc[i].m_unk0x04 == 0 && m_unk0x249fc[i].m_unk0x24 != 0) {
-			sVec3 listener;
+			Vector listener;
 			FUN_004f11e0(m_unk0x249fc[i].m_unk0x24, &listener);
 			float dx = pos.m_x - listener.m_x;
 			float dy = pos.m_y - listener.m_y;

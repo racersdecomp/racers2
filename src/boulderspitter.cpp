@@ -11,7 +11,7 @@ static const float c_boulderPi = 3.1415927f;
 // Parameters in the description (overlaying sPlacementDesc::m_rot onwards).
 struct sBoulderSpitterParams {
 	float m_unk0x00;  // 0x98 (unused)
-	sVec3 m_center;   // 0x9c
+	Vector m_center;   // 0x9c
 	float m_radius;   // 0xa8
 	int m_unk0x14;    // 0xac
 	int m_unk0x18;    // 0xb0
@@ -108,7 +108,7 @@ int cBoulderSpitter::VTable0x18(float p_time)
 				radius = FUN_inline_RandomFloat2(&r->m_float0) * radiusParam;
 			}
 
-			sVec3 pos = params->m_center;
+			Vector pos = params->m_center;
 			pos.m_x = sin(angle) * radius + pos.m_x;
 			pos.m_z = cos(angle) * radius + pos.m_z;
 			g_unk0x55449c->m_unk0x64->InitiateVolanicBoulder(&pos, params->m_unk0x14, params->m_unk0x18, m_model);

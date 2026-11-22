@@ -35,14 +35,14 @@ inline cMobileBody* FUN_inline_SnowBody(cCamera* p_camera)
 }
 
 // Vector sum with the first operand copied by value (the original copies it into a temporary first).
-inline sVec3 FUN_inline_SnowAdd(sVec3 p_a, const sVec3& p_b)
+inline Vector FUN_inline_SnowAdd(Vector p_a, const Vector& p_b)
 {
 	p_a += p_b;
 	return p_a;
 }
 
 // A vector built in place (argument temporary).
-struct sSnowVec3C : public sVec3 {
+struct sSnowVec3C : public Vector {
 	sSnowVec3C(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -264,9 +264,9 @@ int cWorldSnow::VTable0x04()
 {
 	int i;
 	int spawn = 0;
-	sVec3 hi = m_pos;
-	sVec3 lo = m_pos;
-	sVec3 oldVel = m_vel;
+	Vector hi = m_pos;
+	Vector lo = m_pos;
+	Vector oldVel = m_vel;
 
 	if (g_unk0x67bafc != 0) {
 		m_outside = ((int*) g_unk0x67bafc)[3] != 1;
@@ -364,7 +364,7 @@ int cWorldSnow::VTable0x04()
 	}
 
 	if (m_owner != 0) {
-		sVec3 delta = *FUN_inline_SnowBody(m_owner)->GetPos();
+		Vector delta = *FUN_inline_SnowBody(m_owner)->GetPos();
 		delta -= m_prevPos;
 		m_prevPos = *FUN_inline_SnowBody(m_owner)->GetPos();
 		float speed = FUN_inline_SnowLength(delta.m_x, delta.m_y, delta.m_z);
@@ -454,8 +454,8 @@ void cWorldSnow::VTable0x0c(int p_a)
 		sMatrix33* matrix = FUN_inline_SnowBody(m_owner)->GetMatrix();
 		sSnowVec3C ahead(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		ahead *= 25.0f;
-		sVec3 center = FUN_inline_SnowAdd(*FUN_inline_SnowBody(m_owner)->GetPos(), ahead);
-		sVec3 moved = m_pos;
+		Vector center = FUN_inline_SnowAdd(*FUN_inline_SnowBody(m_owner)->GetPos(), ahead);
+		Vector moved = m_pos;
 		m_pos = center;
 		moved -= center;
 		if ((float) sqrt(moved.FUN_00431ef0(moved)) > 12.5f) {
@@ -464,7 +464,7 @@ void cWorldSnow::VTable0x0c(int p_a)
 
 		if (m_intensity > 0.0f) {
 			sQuat identity;
-			(sVec3&) identity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			(Vector&) identity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
 			g_renderer->VTable0x2c(&identity, &sSnowVec3C(0.0f, 0.0f, 0.0f));
 
@@ -515,7 +515,7 @@ void cWorldSnow::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x46e650
-void cWorldSnow::FUN_0046e650(sVec3* p_out)
+void cWorldSnow::FUN_0046e650(Vector* p_out)
 {
 	if (m_mode == 1) {
 		*p_out = sVec3C(0.0f, -0.1f, 0.0f);

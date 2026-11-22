@@ -68,8 +68,8 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 	cUnk0x54::SetRot(&p_desc->m_placement.m_rot);
 
 	// scale and its reciprocal are vectors in the original (a struct copy, then a vector temporary)
-	*(sVec3*) &m_scaleX = *(sVec3*) desc->m_scale;
-	*(sVec3*) &m_unk0x144 = sVec3C(1.0f / m_scaleX, 1.0f / m_scaleY, 1.0f / m_scaleZ);
+	*(Vector*) &m_scaleX = *(Vector*) desc->m_scale;
+	*(Vector*) &m_unk0x144 = sVec3C(1.0f / m_scaleX, 1.0f / m_scaleY, 1.0f / m_scaleZ);
 	m_tilesX = desc->m_tilesX;
 	m_tilesY = desc->m_tilesY;
 	m_tileCount = m_tilesY * m_tilesX;
@@ -87,7 +87,7 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 // A rotation from its vector part and w (the original builds the identity from a zero vector temporary,
 // as legobrick.cpp, hud.cpp and legocar.cpp do).
 struct sTerrainQuatC : public sQuat {
-	sTerrainQuatC(const sVec3& p_v, float p_w)
+	sTerrainQuatC(const Vector& p_v, float p_w)
 	{
 		m_x = p_v.m_x;
 		m_y = p_v.m_y;
@@ -149,7 +149,7 @@ static inline void FUN_inline_Raise(int& p_max, int p_v)
 	}
 }
 
-static inline void FUN_inline_VecCopy(sVec3& p_dst, const sVec3& p_src)
+static inline void FUN_inline_VecCopy(Vector& p_dst, const Vector& p_src)
 {
 	p_dst = p_src;
 }
@@ -270,7 +270,7 @@ void cTerrain2::InitialiseObject()
 			}
 
 			float scaleY = g_terrain2HeightScale * m_scaleY;
-			FUN_inline_VecCopy(*(sVec3*) &m_unk0x150, *(sVec3*) &m_scaleX);
+			FUN_inline_VecCopy(*(Vector*) &m_unk0x150, *(Vector*) &m_scaleX);
 			m_scaleY = scaleY;
 			m_unk0x148 = 1.0f / scaleY;
 			ApplyOffsetHeights();
@@ -278,7 +278,7 @@ void cTerrain2::InitialiseObject()
 			for (x = 0; x < m_width; x++) {
 				int y;
 				for (y = 0; y < m_height; y++) {
-					sVec3 normal;
+					Vector normal;
 					CalcSurfaceNormal(&normal, x, y);
 					normal *= 127.0f;
 					sTerrainPoint* point = FUN_inline_Point(this, x, y);
@@ -351,7 +351,7 @@ void cTerrain2::InitialiseObject()
 			FUN_inline_VecCopy(m_origin, m_offset);
 			g_renderer->FUN_004be5b0(this);
 		} else {
-			sVec3* pos = cObject::m_unk0x54->GetPos();
+			Vector* pos = cObject::m_unk0x54->GetPos();
 			FUN_inline_VecCopy(m_origin, *pos);
 			m_origin -= m_offset;
 			g_renderer->FUN_004be5b0(this);
@@ -375,7 +375,7 @@ void cTerrain2::InitialiseObject()
 
 // The out-of-line copy of cRenderObject's constructor (expanded in every other unit; modelinstance.h).
 // FUNCTION: LEGORACERS2 0x4c8e90
-cRenderObject::cRenderObject(cObject* p_owner, const sFileName& p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
+cRenderObject::cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector& p_pos, const sQuat& p_rot, int p_flag)
 	: cUnk0x48Place(p_owner, p_name, p_pos, p_rot), cUnk0x48Draw(p_flag)
 {
 }
@@ -502,7 +502,7 @@ cTerrain2::~cTerrain2()
 }
 
 // FUNCTION: LEGORACERS2 0x4c9260
-void cTerrain2::CalcSurfaceNormal(sVec3* p_out, unsigned int p_x, int p_y)
+void cTerrain2::CalcSurfaceNormal(Vector* p_out, unsigned int p_x, int p_y)
 {
 	int x = p_x;
 	sTerrainPoint* p = m_points + (m_width * p_y + p_x);
@@ -1003,10 +1003,10 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					sTerrainPoint* point = tile->m_mip[3].m_data + tile->m_mip[3].m_width * zi + xi;
 					int x = tile->m_originX + xi * 8;
 					int z = tile->m_originY + zi * 8;
-					sVec3 pos;
+					Vector pos;
 					GetVertexPos(x, z, point->m_height, &pos);
 					vb->VTable0x78(&pos);
-					sVec3 normal;
+					Vector normal;
 					normal.m_x = (float) point->m_unk0x02 * 127.0f;
 					normal.m_y = (float) point->m_unk0x03 * 127.0f;
 					normal.m_z = (float) point->m_unk0x04 * 127.0f;
@@ -1017,8 +1017,8 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					uv[1] = (float) z / m_height;
 					vb->VTable0x90(0, uv);
 				} else {
-					sVec3 pos;
-					sVec3 normal;
+					Vector pos;
+					Vector normal;
 					float uv[2];
 					void* dst = &pos;
 					COPY_VARS(dst, cursor, 0xc, copyPos);
@@ -1050,7 +1050,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 }
 
 // FUNCTION: LEGORACERS2 0x4ca630
-void cTerrain2::GetVertexPos(int p_x, int p_y, unsigned short p_h, sVec3* p_out)
+void cTerrain2::GetVertexPos(int p_x, int p_y, unsigned short p_h, Vector* p_out)
 {
 	p_out->m_x = (float) (p_x - (m_width >> 1));
 	p_out->m_z = (float) (p_y - (m_height >> 1));
@@ -1122,24 +1122,24 @@ void cTerrain2::FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, i
 	*p_height = mip->m_height;
 	p_out->m_cursor = p_out->m_data;
 	if (p_level == -1) {
-		*(sVec3*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init((float) originX * m_scaleX, (float) *(unsigned short*) mip->m_data * m_scaleY, (float) originZ * m_scaleZ);
+		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init((float) originX * m_scaleX, (float) *(unsigned short*) mip->m_data * m_scaleY, (float) originZ * m_scaleZ);
 		p_out->m_cursor += p_out->m_stride;
 
-		*(sVec3*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init(
+		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init(
 			(float) (originX - 1 + *p_width) * m_scaleX,
 			(float) *(unsigned short*) ((char*) mip->m_data - 8 + *p_width * 8) * m_scaleY,
 			(float) originZ * m_scaleZ
 		);
 		p_out->m_cursor += p_out->m_stride;
 
-		*(sVec3*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init(
+		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init(
 			(float) originX * m_scaleX,
 			(float) *(unsigned short*) ((char*) mip->m_data + (*p_height - 1) * *p_width * 8) * m_scaleY,
 			(float) (*p_height - 1 + originZ) * m_scaleZ
 		);
 		p_out->m_cursor += p_out->m_stride;
 
-		*(sVec3*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init(
+		*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init(
 			(float) (*p_width - 1 + originX) * m_scaleX,
 			(float) *(unsigned short*) ((char*) mip->m_data - 8 + *p_height * *p_width * 8) * m_scaleY,
 			(float) (*p_height - 1 + originZ) * m_scaleZ
@@ -1150,7 +1150,7 @@ void cTerrain2::FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, i
 	for (int z = 0; z < *p_height; z++) {
 		for (int x = 0; x < *p_width; x++, points += 4) {
 			unsigned short height = *points;
-			*(sVec3*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init((float) ((x << level) + originX) * m_scaleX, (float) height * m_scaleY, (float) ((z << level) + originZ) * m_scaleZ);
+			*(Vector*) (p_out->m_posOffset + (int) p_out->m_cursor) = sVec3Init((float) ((x << level) + originX) * m_scaleX, (float) height * m_scaleY, (float) ((z << level) + originZ) * m_scaleZ);
 			p_out->m_cursor += p_out->m_stride;
 		}
 	}
@@ -1538,8 +1538,8 @@ sTerrainTile* cTerrain2::GetHeightMapGrid(int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4cb6d0
 void cTerrain2::VTable0x0c(sSurface* p_out, int p_pos, int p_radius)
 {
-	sVec3 local = *(sVec3*) p_pos;
-	sVec3* origin = cObject::m_unk0x54->GetPos();
+	Vector local = *(Vector*) p_pos;
+	Vector* origin = cObject::m_unk0x54->GetPos();
 	local.m_x = local.m_x - origin->m_x;
 	local.m_y = local.m_y - origin->m_y;
 	local.m_z = local.m_z - origin->m_z;
@@ -1954,7 +1954,7 @@ void cTerrain2::ReadTerrainData()
 	m_tileH = (m_height - 1) / m_tilesY + 1;
 	float ratio;
 	file.FUN_004a2290(&ratio, 4, 1);
-	*(sVec3*) &m_unk0x150 = *(sVec3*) &m_scaleX;
+	*(Vector*) &m_unk0x150 = *(Vector*) &m_scaleX;
 	m_scaleY = ratio * m_scaleY;
 	m_unk0x148 = 1.0f / m_scaleY;
 	file.FUN_004a2290(&m_unk0x4aec, 4, 1);

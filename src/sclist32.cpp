@@ -346,7 +346,7 @@ int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, void* p_a, void*
 
 	if (count > 0) {
 		for (int i = 0; i < count; i++) {
-			if (buf[i]->m_unk0x08->RayIntersect((const sVec3*) p_a, (const sVec3*) p_b, (sUnk0x4d81b0*) p_c)) {
+			if (buf[i]->m_unk0x08->RayIntersect((const Vector*) p_a, (const Vector*) p_b, (sUnk0x4d81b0*) p_c)) {
 				result = 1;
 			}
 		}

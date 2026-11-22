@@ -70,15 +70,15 @@ void cEffectCarSmoke::VTable0x10()
 int cEffectCarSmoke::VTable0x04()
 {
 	cEffectWind* camera = g_unk0x55449c->m_unk0x5c;
-	sVec3 oldPos = camera->m_OldWindVel;
-	sVec3 newPos = camera->m_pos;
+	Vector oldPos = camera->m_OldWindVel;
+	Vector newPos = camera->m_pos;
 
 	cParticle** slot = m_particles;
 	for (int i = 0; i < m_count; i++) {
 		cParticle* node = *slot;
 		sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;
 
-		sVec3 d = node->m_unk0x00;
+		Vector d = node->m_unk0x00;
 		node->m_unk0x38 = node->m_unk0x38 + 0.005f;
 		node->m_unk0x3c = node->m_unk0x3c + 0.005f;
 		d -= oldPos;
@@ -157,7 +157,7 @@ void cEffectCarSmoke::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x470430
-int cEffectCarSmoke::StartSmokeParticle(sVec3* p_pos, float p_life, unsigned int p_color)
+int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned int p_color)
 {
 	if (m_count == 0x100) {
 		return 0;
@@ -190,10 +190,10 @@ int cEffectCarSmoke::StartSmokeParticle(sVec3* p_pos, float p_life, unsigned int
 	tex.m_uv[1] = uv1;
 	*(sSmokeTex*) &node->m_unk0x20 = tex;
 
-	sVec3* offset = g_unk0x55449c->m_unk0x5c->GetGust(3.0f);
-	sVec3 v = *offset;
+	Vector* offset = g_unk0x55449c->m_unk0x5c->GetGust(3.0f);
+	Vector v = *offset;
 	v.m_y = v.m_y + 0.01f;
-	sVec3* dst = &node->m_unk0x00; // match-only
+	Vector* dst = &node->m_unk0x00; // match-only
 	*dst = v;
 
 	sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;
@@ -214,12 +214,12 @@ int cEffectCarSmoke::StartSmokeParticle(sVec3* p_pos, float p_life, unsigned int
 }
 
 // FUNCTION: LEGORACERS2 0x470630
-void cEffectCarSmoke::MakeSmokeCloud(sVec3* p_center)
+void cEffectCarSmoke::MakeSmokeCloud(Vector* p_center)
 {
 	float angle = 0.0f;
 	float step = (c_smokePi + c_smokePi) * 0.015625f;
 	for (int i = 0x40; i != 0; i--) {
-		sVec3 pos = *p_center;
+		Vector pos = *p_center;
 		pos.m_x = (float) sin(angle) * 3.0f + pos.m_x;
 		pos.m_z = (float) cos(angle) * 3.0f + pos.m_z;
 		StartSmokeParticle(&pos, 0.0f, 0x7f7f7f7f);
@@ -228,7 +228,7 @@ void cEffectCarSmoke::MakeSmokeCloud(sVec3* p_center)
 }
 
 // FUNCTION: LEGORACERS2 0x4706d0
-int cEffectCarSmoke::FUN_004706d0(sVec3* p_pos, float p_life, unsigned int p_color)
+int cEffectCarSmoke::FUN_004706d0(Vector* p_pos, float p_life, unsigned int p_color)
 {
 	return StartSmokeParticle(p_pos, p_life, p_color);
 }

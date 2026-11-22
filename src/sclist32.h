@@ -24,8 +24,8 @@ struct sCollisionShape {
 // SIZE 0x34
 struct scPartitionerInfo {
 	scPartitionerInfo(cCollisionObject* p_owner);                 // 0x4fb4f0
-	scPartitionerInfo(const sVec3* p_a, const sVec3* p_b);     // 0x4fb550 (box from two corners?)
-	scPartitionerInfo(const sVec3* p_centre, float p_radius);  // 0x4fb610 (sphere)
+	scPartitionerInfo(const Vector* p_a, const Vector* p_b);     // 0x4fb550 (box from two corners?)
+	scPartitionerInfo(const Vector* p_centre, float p_radius);  // 0x4fb610 (sphere)
 	~scPartitionerInfo();                                      // 0x4fb680 (jmp to 0x4fb690)
 
 	void FUN_004fb690(); // remove

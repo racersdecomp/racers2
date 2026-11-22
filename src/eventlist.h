@@ -78,9 +78,9 @@ struct sDesc0x480440 : sEventDescHead {
 	int m_unk0x18;        // 0x18
 	float m_unk0x1c;      // 0x1c
 	int m_unk0x20;        // 0x20
-	sVec3 m_unk0x24;      // 0x24
-	sVec3 m_unk0x30;      // 0x30
-	sVec3 m_unk0x3c;      // 0x3c
+	Vector m_unk0x24;      // 0x24
+	Vector m_unk0x30;      // 0x30
+	Vector m_unk0x3c;      // 0x3c
 	float m_unk0x48;      // 0x48
 };
 typedef cCinematicEvent cEvent0x480480; // ctor 0x480480 (event.h)
@@ -117,8 +117,8 @@ typedef cActorMotionEvent cEvent0x480b50; // ctor 0x480b50 (event.h)
 
 struct sDesc0x480ba0 : sEventDescHead {
 	sActorEntry* m_actor; // 0x08
-	sVec3* m_pos;         // 0x0c
-	sVec3 m_unk0x10;      // 0x10
+	Vector* m_pos;         // 0x0c
+	Vector m_unk0x10;      // 0x10
 };
 typedef cActorLinkEvent cEvent0x480ba0; // ctor 0x480ba0 (event.h)
 
@@ -229,7 +229,7 @@ public:
 	int m_unk0x9cc;            // 0x9cc
 	int m_unk0x9d0;            // 0x9d0
 	cObject* m_unk0x9d4;       // 0x9d4
-	sVec3 m_unk0x9d8;          // 0x9d8
+	Vector m_unk0x9d8;          // 0x9d8
 	cObject* m_unk0x9e4;       // 0x9e4
 	int m_unk0x9e8;            // 0x9e8
 	int m_unk0x9ec;            // 0x9ec

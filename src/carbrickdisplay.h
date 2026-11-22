@@ -20,7 +20,7 @@ typedef cLegoBrickObject cCarBrick;
 // 0x2f4-byte record of a built car (0x6c / 0x94c into the player's slot). The names are guesses.
 // SIZE 0x24 (header)
 struct sCarBrickEntry {
-	sVec3 m_pos;  // 0x00
+	Vector m_pos;  // 0x00
 	int m_brick;  // 0x0c
 	int m_rot;    // 0x10
 };
@@ -29,8 +29,8 @@ struct sCarBrickData {
 	int m_count;        // 0x00 number of entries
 	int m_numA;         // 0x04 (below 3: chassis 0)
 	int m_chassis;      // 0x08 chassis index into the table at 0x570e08
-	sVec3 m_min;        // 0x0c bounding box of the car
-	sVec3 m_max;        // 0x18
+	Vector m_min;        // 0x0c bounding box of the car
+	Vector m_max;        // 0x18
 	sCarBrickEntry m_entries[1]; // 0x24 (m_count of them)
 };
 
@@ -39,9 +39,9 @@ class cCarDisplay {
 public:
 	void Initialise();
 	void ShutDown();
-	void BuildCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d);
+	void BuildCar(sCarBrickData* p_data, Vector* p_pos, sQuat* p_rot, int p_d);
 	void DestroyCar();
-	void SetNewCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, int p_d);
+	void SetNewCar(sCarBrickData* p_data, Vector* p_pos, sQuat* p_rot, int p_d);
 
 	cObject** m_bricks; // 0x00 heap block of 36 pointers
 	char* m_unk0x04;    // 0x04 the unique-brick table (brick * 0x13c + rot * 0x28 + 0x2a4 is a position)

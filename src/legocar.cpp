@@ -77,7 +77,7 @@ cRegisterLegoCar g_legoCarFactory = cRegisterLegoCar("cLegoCar");
 cObject* cRegisterLegoCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	sLegoCarDesc* desc = (sLegoCarDesc*) p_desc;
-	*(sVec3*) &((sGeneralMobileDesc*) desc)->m_unk0x60 = FUN_inline_Vec3(0.44036695f, 0.35294116f, 1.0666666f);
+	*(Vector*) &((sGeneralMobileDesc*) desc)->m_unk0x60 = FUN_inline_Vec3(0.44036695f, 0.35294116f, 1.0666666f);
 	desc->m_unk0xf0.m_unk0xf8 = 0.5f;
 	return new cLegoCar(desc);
 }
@@ -135,7 +135,7 @@ inline float FUN_inline_AbsBits(float p_value)
 // builds it from temporaries like legobrick.cpp's sBrickDesc (0x43eb90): placement + mass + scale, then the two
 // names and the head, copied into one 0xf0-byte head with the model; the rest is the constructor body. Its
 // (empty) destructor is registered with atexit (0x442590).
-struct sLcVec3C : public sVec3 {
+struct sLcVec3C : public Vector {
 	sLcVec3C(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -145,16 +145,16 @@ struct sLcVec3C : public sVec3 {
 };
 
 struct sLcQuatC : public sQuat {
-	sLcQuatC(const sVec3& p_v, float p_w)
+	sLcQuatC(const Vector& p_v, float p_w)
 	{
-		sVec3::operator=(p_v);
+		Vector::operator=(p_v);
 		m_w = p_w;
 	}
 };
 
 // SIZE 0x38
 struct sLcWheelBody {
-	sLcWheelBody(const sPlacementDesc& p_placement, float p_mass, const sVec3& p_scale)
+	sLcWheelBody(const sPlacementDesc& p_placement, float p_mass, const Vector& p_scale)
 	{
 		m_placement = p_placement;
 		m_mass = p_mass;
@@ -163,7 +163,7 @@ struct sLcWheelBody {
 
 	sPlacementDesc m_placement; // 0x00 (0x34 in the description)
 	float m_mass;               // 0x28 (0x5c)
-	sVec3 m_scale;              // 0x2c (0x60)
+	Vector m_scale;              // 0x2c (0x60)
 };
 
 // SIZE 0xf0
@@ -181,7 +181,7 @@ struct sLcWheelHead {
 
 // SIZE 0x134
 struct sLcWheelDesc {
-	sLcWheelDesc(const sLcWheelHead& p_head, const sVec3& p_unk0xfc, const sVec3& p_unk0x108) : m_head(p_head)
+	sLcWheelDesc(const sLcWheelHead& p_head, const Vector& p_unk0xfc, const Vector& p_unk0x108) : m_head(p_head)
 	{
 		m_unk0xf0.m_x = 0.0f;
 		m_unk0xf0.m_y = 0.0f;
@@ -200,9 +200,9 @@ struct sLcWheelDesc {
 	~sLcWheelDesc() {}
 
 	sLcWheelHead m_head;     // 0x00
-	sVec3 m_unk0xf0;         // 0xf0
-	sVec3 m_unk0xfc;         // 0xfc
-	sVec3 m_unk0x108;        // 0x108
+	Vector m_unk0xf0;         // 0xf0
+	Vector m_unk0xfc;         // 0xfc
+	Vector m_unk0x108;        // 0x108
 	float m_unk0x114;        // 0x114
 	float m_unk0x118;        // 0x118
 	float m_unk0x11c;        // 0x11c
@@ -261,12 +261,12 @@ struct sLcLayout {
 	float m_halfWidth;   // 0x10
 	float m_unk0x14;     // 0x14
 	float m_halfLength;  // 0x18
-	sVec3 m_unk0x1c;     // 0x1c
+	Vector m_unk0x1c;     // 0x1c
 };
 
 // What a wheel's +0x60 points at (a model instance?), as far as 0x4409a0 uses it.
 struct sLcWheelSpin {
-	sVec3 m_pos;  // 0x00
+	Vector m_pos;  // 0x00
 	float m_a;    // 0x0c
 	float m_b;    // 0x10
 };
@@ -498,7 +498,7 @@ void cLegoCar::InitialiseObject()
 	FUN_inline_At<float>(this, 0x224) = 0.3f;
 	m_unk0x1d0 = t;
 	m_unk0x208 = ((sLcLayout*) t)->m_unk0x1c;
-	sVec3 pos;
+	Vector pos;
 	for (unsigned int i = 0; i < 4; i++) {
 		cLegoWheel* w = m_wheels[i];
 		sLcLayout* layout = (sLcLayout*) m_unk0x1d0;
@@ -543,7 +543,7 @@ void cLegoCar::InitialiseObject()
 			}
 		}
 		pos.m_y = layout->m_y;
-		sVec3 dir;
+		Vector dir;
 		switch (i) {
 		case 1:
 			dir = sLcVec3C(0.8f, 0.0f, 1.5f);
@@ -793,7 +793,7 @@ int cLegoCar::VTable0x18(float p_time)
 		return changed;
 	}
 	sLegoCarInput input = *(sLegoCarInput*) m_unk0x1bc->GetControlData(0);
-	float speed = (float) sqrt(((sVec3*) ((char*) this + 0x118))->FUN_inline_LengthSq());
+	float speed = (float) sqrt(((Vector*) ((char*) this + 0x118))->FUN_inline_LengthSq());
 	float s = 0.0f;
 	if (speed < 28.0f) {
 		s = (28.0f - speed) * 0.035714287f;
@@ -938,13 +938,13 @@ int cLegoCar::VTable0x24()
 	sLegoCarParams* params = m_unk0x1bc;
 	FUN_inline_At<sLegoCarScale>(params, 0xe4).FUN_inline_Reset();
 	params = m_unk0x1bc;
-	sVec3* velocity = (sVec3*) ((char*) this + 0x100);
-	sVec3* angular = (sVec3*) ((char*) this + 0x10c);
-	sVec3* force = (sVec3*) ((char*) this + 0x154);
-	sVec3* torque = (sVec3*) ((char*) this + 0x160);
+	Vector* velocity = (Vector*) ((char*) this + 0x100);
+	Vector* angular = (Vector*) ((char*) this + 0x10c);
+	Vector* force = (Vector*) ((char*) this + 0x154);
+	Vector* torque = (Vector*) ((char*) this + 0x160);
 	if (FUN_inline_At<unsigned char>(params, 0xd8) & 4) {
 		float k = FUN_inline_At<float>(params, 0xfc);
-		sVec3 sum;
+		Vector sum;
 		cLegoWheel** wheel = m_wheels;
 		sum.m_x = 0.0f;
 		sum.m_y = 1.0f;
@@ -963,13 +963,13 @@ int cLegoCar::VTable0x24()
 			n--;
 		} while (n != 0);
 		if (touching == 0) {
-			sum = FUN_inline_At<sVec3>(params, 0x104);
+			sum = FUN_inline_At<Vector>(params, 0x104);
 		}
 		else if (touching > 1) {
 			sum.FUN_004a4c80();
 		}
 		params = m_unk0x1bc;
-		FUN_inline_At<sVec3>(params, 0x104) = sum;
+		FUN_inline_At<Vector>(params, 0x104) = sum;
 		float g = g_unk0x579118;
 		torque->m_x = g * angular->m_x;
 		torque->m_y = g * angular->m_y;
@@ -1006,14 +1006,14 @@ int cLegoCar::VTable0x20()
 	unsigned int& flags = m_unk0x1ac;
 	float v = m_unk0x18c;
 	flags &= ~8;
-	sVec3* vel = (sVec3*) ((char*) this + 0x118);
+	Vector* vel = (Vector*) ((char*) this + 0x118);
 	if (v == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && vel->FUN_inline_LengthSq() < 0.15f) {
 		*vel = FUN_inline_Vec3(0, 0, 0);
-		*(sVec3*) ((char*) this + 0x100) = FUN_inline_Vec3(0, 0, 0);
-		*(sVec3*) ((char*) this + 0x154) = FUN_inline_Vec3(0, 0, 0);
-		*(sVec3*) ((char*) this + 0x160) = FUN_inline_Vec3(0, 0, 0);
-		*(sVec3*) ((char*) this + 0x10c) = FUN_inline_Vec3(0, 0, 0);
-		*(sVec3*) ((char*) this + 0x124) = FUN_inline_Vec3(0, 0, 0);
+		*(Vector*) ((char*) this + 0x100) = FUN_inline_Vec3(0, 0, 0);
+		*(Vector*) ((char*) this + 0x154) = FUN_inline_Vec3(0, 0, 0);
+		*(Vector*) ((char*) this + 0x160) = FUN_inline_Vec3(0, 0, 0);
+		*(Vector*) ((char*) this + 0x10c) = FUN_inline_Vec3(0, 0, 0);
+		*(Vector*) ((char*) this + 0x124) = FUN_inline_Vec3(0, 0, 0);
 		flags |= 8;
 	}
 	return cGeneralMobile::VTable0x20();
@@ -1024,7 +1024,7 @@ int cLegoCar::VTable0x20()
 // match-only: the original's types are unknown; derived types with empty destructors give the registrations.
 // SIZE 0x28
 struct sLcCarPlacement : public sPlacementDesc {
-	sLcCarPlacement(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, int p_c)
+	sLcCarPlacement(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, int p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -1037,7 +1037,7 @@ struct sLcCarPlacement : public sPlacementDesc {
 
 // SIZE 0x38
 struct sLcCarBody : public sLcWheelBody {
-	sLcCarBody(const sPlacementDesc& p_placement, float p_mass, const sVec3& p_scale)
+	sLcCarBody(const sPlacementDesc& p_placement, float p_mass, const Vector& p_scale)
 		: sLcWheelBody(p_placement, p_mass, p_scale)
 	{
 	}
@@ -1070,7 +1070,7 @@ struct sLcCarDesc {
 };
 
 // SIZE 0x0c
-struct sLcCarExtra : public sVec3 {
+struct sLcCarExtra : public Vector {
 	sLcCarExtra(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -1099,7 +1099,7 @@ struct sLcCarFullDesc {
 // p_name. The description lives in function-local statics (initialised once, guard bits at
 // 0x56e290): the position of the FIRST call stays in them.
 // FUNCTION: LEGORACERS2 0x443360
-cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos)
+cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, Vector* p_pos)
 {
 	static sLcCarPlacement s_placement(*p_pos, sLcQuatC(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.05f, 0.0f, 0);
 	static sLcCarBody s_body(s_placement, 1000.0f, sLcVec3C(0.001f, 0.001f, 0.001f));
@@ -1121,9 +1121,9 @@ cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos
 // FUNCTION: LEGORACERS2 0x4436e0
 void cLegoCar::StoreSubFrameState(int p_pos, int p_rot)
 {
-	sVec3 pos = *(sVec3*) p_pos;
+	Vector pos = *(Vector*) p_pos;
 	sLegoCarParams* params = m_unk0x1bc;
-	sVec3 offset = params->m_unk0x130;
+	Vector offset = params->m_unk0x130;
 	pos += offset;
 	sQuat rot = *(sQuat*) p_rot;
 	rot.FUN_004a5500(params->m_unk0x13c);
@@ -1135,19 +1135,19 @@ void cLegoCar::SpeedBoost(float p_a)
 {
 	p_a = (g_unk0x531584 * p_a) * *(float*) ((char*) this + 0x178);
 	sMatrix33 m = *FUN_inline_BodyOf(this)->GetMatrix();
-	sVec3 dir;
+	Vector dir;
 	dir.m_x = m.FUN_inline_Get(2);
 	dir.m_y = m.FUN_inline_Get(5);
 	dir.m_z = m.FUN_inline_Get(8);
 	dir *= p_a;
-	*(sVec3*) ((char*) this + 0x100) += dir;
+	*(Vector*) ((char*) this + 0x100) += dir;
 }
 
 // FUNCTION: LEGORACERS2 0x443830
-void cLegoCar::FUN_00443830(sVec3* p_out)
+void cLegoCar::FUN_00443830(Vector* p_out)
 {
 	*p_out = *FUN_inline_BodyOf(m_wheels[2])->GetPos();
-	sVec3* b = FUN_inline_BodyOf(m_wheels[3])->GetPos();
+	Vector* b = FUN_inline_BodyOf(m_wheels[3])->GetPos();
 	p_out->m_x = b->m_x + p_out->m_x;
 	p_out->m_y = b->m_y + p_out->m_y;
 	p_out->m_z = b->m_z + p_out->m_z;
@@ -1157,19 +1157,19 @@ void cLegoCar::FUN_00443830(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4438b0
-void cLegoCar::FUN_004438b0(sVec3* p_out)
+void cLegoCar::FUN_004438b0(Vector* p_out)
 {
 	*p_out = m_wheels[2]->FUN_inline_Vec0xd4();
-	sVec3 v = m_wheels[3]->FUN_inline_Vec0xd4();
+	Vector v = m_wheels[3]->FUN_inline_Vec0xd4();
 	*p_out += v;
 	*p_out *= 0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x443930
-void cLegoCar::CalcWheeliePosOffset(sVec3* p_out, sQuat* p_rot)
+void cLegoCar::CalcWheeliePosOffset(Vector* p_out, sQuat* p_rot)
 {
-	sVec3 mid;
-	sVec3 offset;
+	Vector mid;
+	Vector offset;
 	sMatrix33 m1;
 	sMatrix33 m2;
 	FUN_004438b0(&offset);
@@ -1365,14 +1365,14 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		return;
 	}
 	int count = 0;
-	sVec3 sum;
+	Vector sum;
 	sum.m_x = 0.0f;
 	sum.m_y = 0.0f;
 	sum.m_z = 0.0f;
 	for (int i = 0; i < 4; i++) {
 		if (FUN_inline_At<int>(m_wheels[i], 0x280) != 0) {
 			count++;
-			sVec3 contact = FUN_inline_At<sVec3>(m_wheels[i], 0x240);
+			Vector contact = FUN_inline_At<Vector>(m_wheels[i], 0x240);
 			sum += contact;
 		}
 	}
@@ -1380,23 +1380,23 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	FUN_inline_At<int>(this, 0x1d8) = count;
 	sMatrix33* m = body->GetMatrix();
 	sQuat target;
-	sVec3 fwd;
+	Vector fwd;
 	float fx = m->m_m[0][2]; // float locals: fld / fstp copies as in the original (S28)
 	fwd.m_x = fx;
 	float fy = m->m_m[1][2];
 	fwd.m_y = fy;
 	float fz = m->m_m[2][2];
 	fwd.m_z = fz;
-	*(sVec3*) &target = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	*(Vector*) &target = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	target.m_w = 1.0f;
 	sQuat rot = *body->GetRot();
 	int backwards = 0;
-	sVec3 from = fwd;
-	sVec3 vel = FUN_inline_At<sVec3>(this, 0x118);
+	Vector from = fwd;
+	Vector vel = FUN_inline_At<Vector>(this, 0x118);
 	if ((vel.m_z * fwd.m_z + vel.m_y * fwd.m_y) + vel.m_x * fwd.m_x < 0.0f) {
 		backwards = 1;
 	}
-	sVec3 up;
+	Vector up;
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
@@ -1409,9 +1409,9 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		FUN_inline_At<int>(this, 0x1e0) = 0;
 		return;
 	}
-	FUN_inline_At<sVec3>(this, 0x10c) *= 0.8f;
-	FUN_inline_At<sVec3>(this, 0x124) *= 0.8f;
-	FUN_inline_At<sVec3>(this, 0x160) *= 0.8f;
+	FUN_inline_At<Vector>(this, 0x10c) *= 0.8f;
+	FUN_inline_At<Vector>(this, 0x124) *= 0.8f;
+	FUN_inline_At<Vector>(this, 0x160) *= 0.8f;
 	int state = FUN_inline_At<int>(this, 0x1dc);
 	if (count < 2) {
 		if (state == -1) {
@@ -1419,13 +1419,13 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		}
 		if (state == 0) {
 			(*(int*) ((char*) this + 0x1e0))++;
-			from = FUN_inline_At<sVec3>(this, 0x1f8);
+			from = FUN_inline_At<Vector>(this, 0x1f8);
 		}
 		else {
 			FUN_inline_At<int>(this, 0x1dc) = 0;
 			FUN_inline_At<int>(this, 0x1e0) = 0;
 			FUN_inline_At<sQuat>(this, 0x1e4) = rot;
-			from = FUN_inline_At<sVec3>(this, 0x118);
+			from = FUN_inline_At<Vector>(this, 0x118);
 			from.m_y = 0.0f;
 			if (from.m_x == 0.0f && from.m_z == 0.0f) {
 				from = fwd;
@@ -1436,19 +1436,19 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 				from.m_y = 0.0f;
 				from.m_z = from.m_z * -1.0f;
 			}
-			FUN_inline_At<sVec3>(this, 0x1f8) = from;
+			FUN_inline_At<Vector>(this, 0x1f8) = from;
 		}
 		sLegoCarParams* params = m_unk0x1bc;
 		if (FUN_inline_At<unsigned char>(params, 0xd8) & 4) {
-			up = FUN_inline_At<sVec3>(params, 0x104);
+			up = FUN_inline_At<Vector>(params, 0x104);
 		}
 		else if (FUN_inline_At<void*>(gpRaceData, 0x48) != 0) {
-			sVec3 pos = *body->GetPos();
-			sVec3 hit;
+			Vector pos = *body->GetPos();
+			Vector hit;
 			char scratch[12];
 			// called on the real class: the inline forwarder cUnk0x4c4200::GetSupportPoint loads the object
 			// before the arguments (scratch rotation, G4)
-			if (((sUnk0x4faef0Owner*) FUN_inline_At<void*>(gpRaceData, 0x48))->GetSupportPoint(&pos, (sVec3*) scratch, &hit) != 0) {
+			if (((sUnk0x4faef0Owner*) FUN_inline_At<void*>(gpRaceData, 0x48))->GetSupportPoint(&pos, (Vector*) scratch, &hit) != 0) {
 				up = hit;
 			}
 		}
@@ -1469,7 +1469,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			FUN_inline_At<int>(this, 0x1dc) = 1;
 			FUN_inline_At<int>(this, 0x1e0) = 0;
 		}
-		sVec3* v = (sVec3*) ((char*) this + 0x118);
+		Vector* v = (Vector*) ((char*) this + 0x118);
 		if ((fwd.m_z * v->m_z + fwd.m_y * v->m_y) + fwd.m_x * v->m_x < 0.3f) {
 			return;
 		}
@@ -1723,8 +1723,8 @@ void cLegoCarBody::CollisionCallBack(sLegoCarContact* p_contact, void* p_impact)
 	p_contact->m_a->GetPos();
 	((cUnk0x54*) other)->GetSurfaceProps(); // mobilebody.cpp
 	if ((g_unk0x554450 == 6 || speed >= g_unk0x5315a0) && g_unk0x554450 != 3 && FUN_inline_At<float>(this, 0x1d4) == 0.0f) {
-		sVec3 normal = p_contact->m_normal;
-		sVec3 vel = FUN_inline_At<sVec3>(this, 0xc0);
+		Vector normal = p_contact->m_normal;
+		Vector vel = FUN_inline_At<Vector>(this, 0xc0);
 		float len = FUN_inline_CarLen3Yzx(vel.m_x, vel.m_y, vel.m_z);
 		if (len >= 0.001f) {
 			normal.FUN_004a4c80();
@@ -1763,7 +1763,7 @@ void cLegoCarBody::CollisionCallBack(sLegoCarContact* p_contact, void* p_impact)
 				}
 				FUN_inline_At<float>(this, 0x1d8) = f;
 				FUN_inline_At<float>(this, 0x1d4) = 0.2f;
-				FUN_inline_At<sVec3>(this, 0x1dc) = p_contact->m_normal;
+				FUN_inline_At<Vector>(this, 0x1dc) = p_contact->m_normal;
 			}
 		}
 	}
@@ -2011,10 +2011,10 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 void cCarShellManager::SetShellSize()
 {
 	float* box = *(float**) ((char*) m_unk0x14 + 0x10);
-	sVec3 ext = *(sVec3*) (box + 12);
-	sVec3 lo = *(sVec3*) box;
+	Vector ext = *(Vector*) (box + 12);
+	Vector lo = *(Vector*) box;
 	lo -= ext;
-	sVec3 hi = *(sVec3*) box;
+	Vector hi = *(Vector*) box;
 	hi += ext;
 	float a = lo.FUN_inline_LengthSq();
 	float b = hi.FUN_inline_LengthSq();
@@ -2118,7 +2118,7 @@ void cLegoCar::SetFeedback(float p_a)
 				unsigned int last = FUN_inline_At<unsigned int>(this, 0x290);
 				if (g_unk0x549bb8 - last > 3) {
 					float size = FUN_inline_At<float>(this, 0x2c8);
-					g_unk0x5544c8->StartCollSFX(FUN_inline_At<int>(this, 0x2cc), (sVec3*) ((char*) this + 0x78), size);
+					g_unk0x5544c8->StartCollSFX(FUN_inline_At<int>(this, 0x2cc), (Vector*) ((char*) this + 0x78), size);
 					last = g_unk0x549bb8;
 				}
 				FUN_inline_At<unsigned int>(this, 0x290) = last;

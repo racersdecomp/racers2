@@ -270,7 +270,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 	// One pointer for the nearest listener and the manager's first listener (orig: one stack slot,
 	// cleared before the branch).
 	cSoundUnk0x34* listener = 0;
-	sVec3 pos;
+	Vector pos;
 
 	if (p_sound->m_flags & 0x80) {
 		if (!buf3d) {
@@ -291,7 +291,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 
 		if (listener) {
 			if (!listener->m_unk0x08) {
-				sVec3 listenerPos;
+				Vector listenerPos;
 				buf3d->SetPosition(pos.m_x, pos.m_y, pos.m_z, DS3D_DEFERRED);
 				FUN_004f11e0(listener->m_unk0x24, &listenerPos);
 				pos.m_x = pos.m_x - listenerPos.m_x;
@@ -309,8 +309,8 @@ void cSound3D::Update(cSoundInstance* p_sound)
 				p_sound->m_unk0xb4 = (1.0f - ratio) * p_sound->m_unk0xb4;
 			}
 			else {
-				sVec3 mainPos;
-				sVec3 listenerPos;
+				Vector mainPos;
+				Vector listenerPos;
 				FUN_004f11e0(s_updateManager->m_unk0x249fc[0].m_unk0x24, &mainPos);
 				FUN_004f11e0(listener->m_unk0x24, &listenerPos);
 				pos.m_x = pos.m_x - listenerPos.m_x;
@@ -363,7 +363,7 @@ void cSound3D::Update(cSoundInstance* p_sound)
 
 		listener = &s_updateManager->m_unk0x249fc[0];
 		if (listener && listener->m_unk0x00) {
-			sVec3 mainPos;
+			Vector mainPos;
 			FUN_004f11e0(listener->m_unk0x24, &mainPos);
 			buf3d->SetPosition(mainPos.m_x, mainPos.m_y, mainPos.m_z, DS3D_DEFERRED);
 			FUN_004f1240(listener->m_unk0x24, &mainPos);
@@ -403,9 +403,9 @@ void cSound3D::VTable0x1c()
 
 	if (s_soundManager->FUN_004b0f90()) {
 		cObject** object = (cObject**) &s_soundManager->m_unk0x249fc[0].m_unk0x24;
-		sVec3 front;
-		sVec3 top;
-		sVec3 side;
+		Vector front;
+		Vector top;
+		Vector side;
 
 		FUN_004f11e0(*object, &front);
 		LPDIRECTSOUND3DLISTENER listener = m_listener;

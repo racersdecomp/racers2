@@ -211,7 +211,7 @@ void cWeaponSlizer::VTable0x58(int p_a)
 // p_v += p_d * p_s (file-local inline; 0x48c740, 0x48bb00's first trail point). The scale is the FIRST
 // parameter and callers pass it as an expression (no named local): measured, that gives it a symbol id between
 // diff.x and diff.y in 0x48c740, which is the original's x87 operand order (notes/vc6_x87.md 7).
-inline void FUN_inline_SdAddScaled(float p_s, sVec3& p_v, const sVec3& p_d)
+inline void FUN_inline_SdAddScaled(float p_s, Vector& p_v, const Vector& p_d)
 {
 	p_v.m_x = p_s * p_d.m_x + p_v.m_x;
 	p_v.m_y = p_s * p_d.m_y + p_v.m_y;
@@ -219,7 +219,7 @@ inline void FUN_inline_SdAddScaled(float p_s, sVec3& p_v, const sVec3& p_d)
 }
 
 // Column p_c of a matrix (file-local inline; 0x48bb00).
-inline void FUN_inline_SdColumn(sVec3& p_out, const sMatrix33* p_m, int p_c)
+inline void FUN_inline_SdColumn(Vector& p_out, const sMatrix33* p_m, int p_c)
 {
 	p_out.m_x = p_m->FUN_inline_Get(p_c);
 	p_out.m_y = p_m->FUN_inline_Get(p_c + 3);
@@ -227,7 +227,7 @@ inline void FUN_inline_SdColumn(sVec3& p_out, const sMatrix33* p_m, int p_c)
 }
 
 // p_v = p_d + p_v (file-local inline; 0x48bb00).
-inline void FUN_inline_SdAdd(sVec3& p_v, const sVec3& p_d)
+inline void FUN_inline_SdAdd(Vector& p_v, const Vector& p_d)
 {
 	p_v.m_x = p_d.m_x + p_v.m_x;
 	p_v.m_y = p_d.m_y + p_v.m_y;
@@ -252,14 +252,14 @@ void cWeaponSlizer::Launch()
 		RotVectorAroundAnAxis(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
 	}
 	m_unk0x1a4 *= g_unk0x576210 * g_unk0x5790d4;
-	sVec3* kartVel = &m_unk0x190->m_unk0x1e8->m_unk0x118;
+	Vector* kartVel = &m_unk0x190->m_unk0x1e8->m_unk0x118;
 	*kartVel *= m_unk0x120;
 	m_unk0xa8 = *kartVel;
 	FUN_inline_SdAdd(m_unk0xa8, m_unk0x1a4);
 	m_unk0xc0 = m_unk0xa8;
 	m_unk0x1c0 = m_unk0xa8;
 	m_pos = *m_unk0x190->VTable0x54();
-	sVec3 offset = SLIZER_CARRIED_OFFSET;
+	Vector offset = SLIZER_CARRIED_OFFSET;
 	sMatrix33 ownerMat;
 	ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
 	offset.FUN_004a4e00(ownerMat);
@@ -286,7 +286,7 @@ void cWeaponSlizer::Launch()
 	FUN_004b9850(m_unk0x1dc->cMobileBody::m_unk0x08);
 	m_unk0x9c = m_unk0x190->m_unk0x60;
 	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;
-	sVec3 next = m_pos;
+	Vector next = m_pos;
 	FUN_inline_SdAddScaled(g_unk0x5790d4, next, m_unk0xc0);
 	m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &m_unk0xc0);
 	m_unk0x1d8 = 0;
@@ -338,13 +338,13 @@ float cWeaponSlizer::GetLaunchRotation()
 // FUNCTION: LEGORACERS2 0x48bf10
 void cWeaponSlizer::VTable0x60()
 {
-	sVec3* ownerPos = m_unk0x190->VTable0x54();
-	sVec3* pos = GetPos();
+	Vector* ownerPos = m_unk0x190->VTable0x54();
+	Vector* pos = GetPos();
 	{ // match-only scope (lastmile: F1 frame layout)
-	sVec3 d = *pos;
+	Vector d = *pos;
 	d -= *ownerPos;
 	if (d.FUN_00431ef0(d) < 1000000.0f) {
-		sVec3* at = &m_pos;
+		Vector* at = &m_pos;
 		g_unk0x55449c->m_unk0x64->InitiateFireball(at, 1.0f);
 		sColour colour;
 		colour.m_r = 0x40;
@@ -376,9 +376,9 @@ void cWeaponSlizer::VTable0x60()
 }
 
 // a x b by value; z is computed first.
-inline sVec3 FUN_inline_SdCross(const sVec3& p_a, const sVec3& p_b)
+inline Vector FUN_inline_SdCross(const Vector& p_a, const Vector& p_b)
 {
-	sVec3 r;
+	Vector r;
 	r.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
 	r.m_x = p_a.m_y * p_b.m_z - p_a.m_z * p_b.m_y;
 	r.m_y = p_a.m_z * p_b.m_x - p_a.m_x * p_b.m_z;
@@ -402,20 +402,20 @@ int cWeaponSlizer::VTable0x18(float p_time)
 			m_unk0x19cf = m_unk0x19cf - g_unk0x533bb0;
 		}
 		m_unk0x198f = (g_unk0x576218 * c_pi * m_unk0x19cf) * 2.0f;
-		sVec3* dir = &m_unk0x1b0;
+		Vector* dir = &m_unk0x1b0;
 		m_unk0x1b0.m_x = (m_unk0x1cc.m_x - m_unk0x1b0.m_x) * p_time * 1e+01f + m_unk0x1b0.m_x;
 		m_unk0x1b0.m_y = (m_unk0x1cc.m_y - m_unk0x1b0.m_y) * p_time * 1e+01f + m_unk0x1b0.m_y;
 		m_unk0x1b0.m_z = (m_unk0x1cc.m_z - m_unk0x1b0.m_z) * p_time * 1e+01f + m_unk0x1b0.m_z;
 		dir->FUN_004a4c80();
 		float s = (float) sin(m_unk0x198f);
 		float c = (float) cos(m_unk0x198f);
-		sVec3 w;
+		Vector w;
 		w.m_z = -(s * dir->m_y);
 		w.m_x = c * dir->m_y;
 		w.m_y = s * dir->m_z - c * dir->m_x;
 		w.FUN_004a4c80();
 		sMatrix33 mat;
-		sVec3 up = FUN_inline_SdCross(w, *dir);
+		Vector up = FUN_inline_SdCross(w, *dir);
 		mat.FUN_inline_SetColumn(0, w.m_x, w.m_y, w.m_z);
 		mat.FUN_inline_SetColumn(1, dir->m_x, dir->m_y, dir->m_z);
 		mat.FUN_inline_SetColumn(2, up.m_x, up.m_y, up.m_z);
@@ -429,9 +429,9 @@ int cWeaponSlizer::VTable0x18(float p_time)
 			VTable0x60();
 		}
 		cObject* kart = (cObject*) m_unk0x190->m_unk0x1e8;
-		sVec3* kartPos = ((cMobileBody*) ((char*) kart + 0x58))->GetPos();
-		sVec3* pos = body->GetPos();
-		sVec3 d = *pos;
+		Vector* kartPos = ((cMobileBody*) ((char*) kart + 0x58))->GetPos();
+		Vector* pos = body->GetPos();
+		Vector d = *pos;
 		d -= *kartPos;
 		if (d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z > 1000000.0f) {
 			VTable0x60();
@@ -509,9 +509,9 @@ int cWeaponSlizer::VTable0x24()
 		if (m_unk0x1dc->GetSensorInfo(&contact)) {
 			m_unk0x1cc = contact.m_unk0x0c;
 			float d = contact.m_unk0x24 - g_unk0x533bcc;
-			sVec3 t = *((cMobileBody*) ((char*) m_unk0x1dc + 0x58))->GetPos();
+			Vector t = *((cMobileBody*) ((char*) m_unk0x1dc + 0x58))->GetPos();
 			float k = -d;
-			sVec3* axis = &m_unk0x1dc->m_unk0x194;
+			Vector* axis = &m_unk0x1dc->m_unk0x194;
 			t.m_x = k * axis->m_x + t.m_x;
 			t.m_y = k * axis->m_y + t.m_y;
 			t.m_z = k * axis->m_z + t.m_z;
@@ -534,12 +534,12 @@ int cWeaponSlizer::VTable0x24()
 int cWeaponSlizer::VTable0x20()
 {
 	if (m_unk0x184 == 4) {
-		sVec3 diff = m_unk0x1c0;
+		Vector diff = m_unk0x1c0;
 		diff -= m_unk0xc0;
 		FUN_inline_SdAddScaled(g_unk0x5790d4 * 10.0f, m_unk0xc0, diff);
 		FUN_inline_SdAddScaled(g_unk0x5790d4, m_pos, m_unk0xc0);
 		m_unk0xa8 = m_unk0xc0;
-		sVec3 next = m_pos;
+		Vector next = m_pos;
 		FUN_inline_SdAddScaled(g_unk0x5790d4, next, m_unk0xc0);
 		m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &m_unk0xc0);
 		return 1;
@@ -607,12 +607,12 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 	cParticle* node = m_unk0x1e0[m_unk0x2a0 % 0x30];
 	sMatrix33 mat;
 	mat.FUN_004a4d30(&m_rot);
-	sVec3 up;
+	Vector up;
 	up.FUN_inline_Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
 	if (node) {
-		sVec3 fwd;
+		Vector fwd;
 		fwd.FUN_inline_Set(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
-		sVec3 pos = m_pos;
+		Vector pos = m_pos;
 		*(int*) ((char*) node + 0x58) = 1;
 		pos.m_y -= 0.5f;
 		pos += fwd;
@@ -622,7 +622,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 		node->m_unk0x4cf = g_unk0x533bb4;
 		node->m_unk0x50 = 1.0f;
 	}
-	sVec3 side;
+	Vector side;
 	side.m_z = up.m_x * m_unk0xc0.m_y - up.m_y * m_unk0xc0.m_x;
 	side.m_x = up.m_y * m_unk0xc0.m_z - up.m_z * m_unk0xc0.m_y;
 	side.m_y = up.m_z * m_unk0xc0.m_x - up.m_x * m_unk0xc0.m_z;
@@ -659,7 +659,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			node->m_unk0x38 = size;
 			*(int*) &node->m_unk0x3c = *(int*) &size;
 			float step = p_time * 4.0f;
-			sVec3 move = node->m_unk0x00;
+			Vector move = node->m_unk0x00;
 			move *= step;
 			node->m_unk0x10.m_x = move.m_x + node->m_unk0x10.m_x;
 			node->m_unk0x10.m_y = move.m_y + node->m_unk0x10.m_y;
@@ -677,7 +677,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 			if (t->m_unk0x30 < 0.0f) {
 				t->m_unk0x30 = 0.0f;
 			}
-			sVec3 offset = t->m_unk0x24;
+			Vector offset = t->m_unk0x24;
 			float width = t->m_unk0x30;
 			offset *= width;
 			t->m_unk0x0c = t->m_unk0x00;
@@ -825,9 +825,9 @@ void cWeaponSensor::InitialiseObject()
 }
 
 // v * s by value (orig 0x48d8d0: x and y to stack temporaries, z kept on the FPU for the -=).
-static inline sVec3 FUN_inline_DiskScaled(const sVec3& p_v, float p_s)
+static inline Vector FUN_inline_DiskScaled(const Vector& p_v, float p_s)
 {
-	sVec3 r;
+	Vector r;
 	r.m_x = p_v.m_x * p_s;
 	r.m_y = p_v.m_y * p_s;
 	r.m_z = p_v.m_z * p_s;
@@ -838,7 +838,7 @@ static inline sVec3 FUN_inline_DiskScaled(const sVec3& p_v, float p_s)
 // match-only: the float locals emit no code; each one before the scheduler's 81-entry window cut takes a slot, and
 // with one or two more slots than the plain form the cut falls where the original's does (measured, cx13). Which
 // form the original had (local, accessor, pass-through helper) is not known.
-static inline void FUN_inline_DiskAddScaled(sVec3& p_d, const sVec3& p_v, float p_s)
+static inline void FUN_inline_DiskAddScaled(Vector& p_d, const Vector& p_v, float p_s)
 {
 	float x = p_v.m_x;
 	p_d.m_x += x * p_s;
@@ -849,10 +849,10 @@ static inline void FUN_inline_DiskAddScaled(sVec3& p_d, const sVec3& p_v, float 
 }
 
 // FUNCTION: LEGORACERS2 0x48d8d0
-void cWeaponSensor::SetSensorPosition(const sVec3* p_pos, const sVec3* p_dir, const sVec3* p_vel)
+void cWeaponSensor::SetSensorPosition(const Vector* p_pos, const Vector* p_dir, const Vector* p_vel)
 {
 	sVec3C up(0.0f, 1.0f, 0.0f);
-	sVec3 w;
+	Vector w;
 	w.FUN_inline_Cross(*p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
 	w.FUN_004a4c80();
 	float d = w.FUN_inline_Dot(*p_dir);
@@ -888,7 +888,7 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 		if (!other->m_unk0x54->VTable0x00(0)) {
 			if (((cMobileBody*) ((char*) other + 0x58))->VTable0x34(p_contact) != 1) {
 				m_unk0x128++;
-				sVec3 v = *(sVec3*) p_contact;
+				Vector v = *(Vector*) p_contact;
 				sQuat q;
 				FUN_inline_Conjugate(&q, m_rot);
 				sMatrix33 m;
@@ -897,7 +897,7 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 				float dist = FUN_inline_Fabs(v.m_y);
 				if (m_unk0x138 > dist) {
 					m_unk0x138 = dist;
-					sVec3* n = &m_unk0x12c;
+					Vector* n = &m_unk0x12c;
 					*n = p_contact->m_unk0x0c;
 					if ((m_unk0x13c.m_z * n->m_z) + (m_unk0x13c.m_y * n->m_y) + (m_unk0x13c.m_x * n->m_x) < 0.0f) {
 						*n *= (-1.0f);

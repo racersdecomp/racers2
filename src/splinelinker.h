@@ -49,7 +49,7 @@ public:
 	float m_unk0xa8;              // 0xa8
 	float m_unk0xac;              // 0xac
 	float m_unk0xb0;              // 0xb0
-	sVec3 m_unk0xb4;              // 0xb4
+	Vector m_unk0xb4;              // 0xb4
 };
 
 // VTABLE: LEGORACERS2 0x536b10

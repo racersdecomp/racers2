@@ -23,19 +23,20 @@ struct sMatrix33;
 struct sPackedQuat;
 
 // SIZE 0x0c
-struct sVec3 {
-	float FUN_00431ef0(const sVec3& p_other) const;                   // dot product, not in this unit
+class Vector {
+public:
+	float FUN_00431ef0(const Vector& p_other) const;                   // dot product, not in this unit
 	float FUN_004a4c80();                                             // normalise, returns the old length
 	float FUN_004af2b0() const;                                       // length, in the sound manager unit
-	void LinearInterpolation(const sVec3& p_a, const sVec3& p_b, float p_t); // this = a * t + b * (1 - t)
-	sVec3& FUN_004a4e00(const sMatrix33& p_m);                        // this = m * this
-	sVec3& TransposedMatMul(const sMatrix33& p_m);                        // this = transpose(m) * this
+	void LinearInterpolation(const Vector& p_a, const Vector& p_b, float p_t); // this = a * t + b * (1 - t)
+	Vector& FUN_004a4e00(const sMatrix33& p_m);                        // this = m * this
+	Vector& TransposedMatMul(const sMatrix33& p_m);                        // this = transpose(m) * this
 
 	// Inline helpers. Their exact shapes are what reproduces the original's FPU code (an inlined
 	// call keeps its by-value float parameters on the FPU stack, and the cross product stores z
 	// before x and y).
 	// FUNCTION: LEGORACERS2 0x43d200
-	sVec3& operator+=(const sVec3& p_other)
+	Vector& operator+=(const Vector& p_other)
 	{
 		m_x += p_other.m_x;
 		m_y += p_other.m_y;
@@ -43,7 +44,7 @@ struct sVec3 {
 		return *this;
 	}
 	// FUNCTION: LEGORACERS2 0x43d230
-	sVec3& operator-=(const sVec3& p_other)
+	Vector& operator-=(const Vector& p_other)
 	{
 		m_x -= p_other.m_x;
 		m_y -= p_other.m_y;
@@ -51,14 +52,14 @@ struct sVec3 {
 		return *this;
 	}
 	// FUNCTION: LEGORACERS2 0x43d1d0
-	sVec3& operator*=(float p_s)
+	Vector& operator*=(float p_s)
 	{
 		m_x *= p_s;
 		m_y *= p_s;
 		m_z *= p_s;
 		return *this;
 	}
-	float FUN_inline_Dot(const sVec3& p_other) const
+	float FUN_inline_Dot(const Vector& p_other) const
 	{
 		return (m_x * p_other.m_x) + (m_y * p_other.m_y) + (m_z * p_other.m_z);
 	}
@@ -74,7 +75,7 @@ struct sVec3 {
 	// it likes (differently in different functions); where the original's grouping is known, this pins it.
 	float FUN_inline_LengthSqXyz() const { return ((m_x * m_x) + (m_y * m_y)) + (m_z * m_z); }
 	float FUN_inline_LengthSqXzy() const { return ((m_x * m_x) + (m_z * m_z)) + (m_y * m_y); }
-	void FUN_inline_Cross(const sVec3& p_a, const sVec3& p_b) // this = a x b
+	void FUN_inline_Cross(const Vector& p_a, const Vector& p_b) // this = a x b
 	{
 		float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
 		float y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
@@ -88,20 +89,20 @@ struct sVec3 {
 	float m_z; // 0x08
 };
 
-// The original probably had an sVec3(x, y, z) constructor; a function keeps sVec3 an aggregate.
-inline sVec3 FUN_inline_Vec3(float p_x, float p_y, float p_z)
+// The original probably had an Vector(x, y, z) constructor; a function keeps Vector an aggregate.
+inline Vector FUN_inline_Vec3(float p_x, float p_y, float p_z)
 {
-	sVec3 v;
+	Vector v;
 	v.m_x = p_x;
 	v.m_y = p_y;
 	v.m_z = p_z;
 	return v;
 }
 
-// The vector part is an sVec3: LinearInterpolatation calls sVec3::LinearInterpolation on this and on its
+// The vector part is an Vector: LinearInterpolatation calls Vector::LinearInterpolation on this and on its
 // arguments, and FUN_004a5500 copies the xyz parts as a unit.
 // SIZE 0x10
-struct sQuat : public sVec3 {
+struct sQuat : public Vector {
 	// Component-wise sum (inline; cMobileBody::StandardUpdatePhysics adds its two rotation increments with it).
 	sQuat& FUN_inline_Add(const sQuat& p_other)
 	{
@@ -116,9 +117,9 @@ struct sQuat : public sVec3 {
 	sQuat& FUN_004a5500(const sQuat& p_other);                              // multiply
 	sQuat& FUN_004a55f0(const sMatrix33& p_m);                              // from rotation matrix
 	void LinearInterpolatation(const sQuat& p_a, const sQuat& p_b, float p_t);       // normalised lerp
-	void CreateLineOfSightOri(const sVec3& p_from, const sVec3& p_to, const sVec3& p_up, int p_flag);
-	void CreateDirectionOri(const sVec3& p_dir, sVec3& p_up, int p_flag);
-	void CreateReorientationQuat(const sVec3& p_a, const sVec3& p_b);                  // rotation from a to b
+	void CreateLineOfSightOri(const Vector& p_from, const Vector& p_to, const Vector& p_up, int p_flag);
+	void CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_flag);
+	void CreateReorientationQuat(const Vector& p_a, const Vector& p_b);                  // rotation from a to b
 
 	float m_w; // 0x0c
 };
@@ -140,14 +141,14 @@ struct sMatrix33 {
 	sMatrix33& FUN_004a4d30(const sQuat* p_rot);                            // from quaternion
 	sMatrix33& GetMatMul(const sMatrix33& p_a, const sMatrix33& p_b);  // this = a * b
 	sMatrix33& FUN_004a4f00(const sMatrix33& p_a, const sMatrix33& p_b);  // this = transpose(a) * b
-	sMatrix33& RotAnglesToMatrix(const sVec3& p_angles);                         // from Euler angles (x, y, z)
+	sMatrix33& RotAnglesToMatrix(const Vector& p_angles);                         // from Euler angles (x, y, z)
 	sMatrix33& Transpose(const sMatrix33& p_m);                          // this = transpose(m)
-	sMatrix33& FUN_004a5080(const sVec3& p_v);                              // -[v]x^2 (point inertia)
+	sMatrix33& FUN_004a5080(const Vector& p_v);                              // -[v]x^2 (point inertia)
 	sMatrix33& FUN_004a5110(const sMatrix33& p_m);                          // this += m
 	sMatrix33& Invert(const sMatrix33& p_m);                          // this = inverse(m)
 	float FUN_004a5250() const;                                             // determinant
-	void CreateReorientationMatrix(const sVec3& p_a, const sVec3& p_b);                  // rotation from a to b
-	sMatrix33& FUN_004a52c0(const sVec3& p_v, const sMatrix33& p_m);       // diag(v) * transpose(m)
+	void CreateReorientationMatrix(const Vector& p_a, const Vector& p_b);                  // rotation from a to b
+	sMatrix33& FUN_004a52c0(const Vector& p_v, const sMatrix33& p_m);       // diag(v) * transpose(m)
 
 	float FUN_inline_Get(int p_index) const { return (&m_m[0][0])[p_index]; }
 
@@ -161,7 +162,7 @@ struct sMatrix33 {
 	float m_m[3][3]; // 0x00
 };
 
-void RotVectorAroundAnAxis(sVec3* p_v, const sVec3* p_axis, float p_angle, int p_normalise);
+void RotVectorAroundAnAxis(Vector* p_v, const Vector* p_axis, float p_angle, int p_normalise);
 int FUN_004a5dc0(int p_n);
 int FUN_004a5df0(int p_n);
 void InitSineTable(float* p_table, int p_count);

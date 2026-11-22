@@ -100,18 +100,18 @@ void FUN_004f91b0(float* p_max, float* p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x4f91f0
-sVec3* scShape::FUN_004f91f0(sVec3* p_out)
+Vector* scShape::FUN_004f91f0(Vector* p_out)
 {
-	sVec3 min;
+	Vector min;
 	min.m_x = 1e8f;
 	min.m_y = 1e8f;
 	min.m_z = 1e8f;
-	sVec3 corner;
+	Vector corner;
 	int i;
 
 	for (i = 0; i < m_unk0x10; i++) {
 		float* s = (float*) ((char*) m_unk0x08 + i * 0x14);
-		sVec3 v;
+		Vector v;
 		v.FUN_inline_Set(s[0] - s[3], s[1] - s[3], s[2] - s[3]);
 		FUN_004f9170((float*) &min, (float*) &v);
 	}
@@ -120,7 +120,7 @@ sVec3* scShape::FUN_004f91f0(sVec3* p_out)
 	}
 	scAABBtree* hull = m_unk0x00;
 	if (hull) {
-		sVec3 v = hull->m_unk0x18;
+		Vector v = hull->m_unk0x18;
 		v -= hull->m_unk0x24;
 		corner = v;
 		FUN_004f9170((float*) &min, (float*) &corner);
@@ -133,19 +133,19 @@ sVec3* scShape::FUN_004f91f0(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4f9340
-sVec3* scShape::FUN_004f9340(sVec3* p_out)
+Vector* scShape::FUN_004f9340(Vector* p_out)
 {
-	sVec3 max;
+	Vector max;
 	max.m_x = -1e8f;
 	max.m_y = -1e8f;
 	max.m_z = -1e8f;
-	sVec3 corner;
+	Vector corner;
 	int i;
 
 	for (i = 0; i < m_unk0x10; i++) {
 		sUnk0x14* sph = &m_unk0x08[i]; // match-only: numbering device for operand order
 		float* s = (float*) sph;
-		sVec3 v;
+		Vector v;
 		v.FUN_inline_Set(s[0] + s[3], s[1] + s[3], s[2] + s[3]);
 		FUN_004f91b0((float*) &max, (float*) &v);
 	}
@@ -154,7 +154,7 @@ sVec3* scShape::FUN_004f9340(sVec3* p_out)
 	}
 	scAABBtree* hull = m_unk0x00;
 	if (hull) {
-		sVec3 v = hull->m_unk0x18;
+		Vector v = hull->m_unk0x18;
 		v += hull->m_unk0x24;
 		corner = v;
 		FUN_004f91b0((float*) &max, (float*) &corner);
@@ -321,7 +321,7 @@ struct sContactSide {
 
 // Copies one hit contact into the contact buffer and marks on which side of the contact's plane the
 // tested point is. The buffer slot is re-indexed after the copy (the original reloads the count).
-static inline float FUN_inline_ContactDot(const sVec3& p_a, const sVec3& p_b)
+static inline float FUN_inline_ContactDot(const Vector& p_a, const Vector& p_b)
 {
 	return (p_a.m_z * p_b.m_z + p_a.m_y * p_b.m_y) + p_a.m_x * p_b.m_x;
 }
@@ -330,7 +330,7 @@ static inline void FUN_inline_StoreContact(scCollisionManager* p_buf, const sCon
 	p_buf->m_contacts[p_buf->m_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_buf->m_count];
 	((sContactSide*) &c->m_unk0x4a)->Side =
-		FUN_inline_ContactDot(*(const sVec3*) p_pos, c->m_unk0x0c) > FUN_inline_ContactDot(c->m_unk0x00, c->m_unk0x0c);
+		FUN_inline_ContactDot(*(const Vector*) p_pos, c->m_unk0x0c) > FUN_inline_ContactDot(c->m_unk0x00, c->m_unk0x0c);
 }
 
 // The same for the edge contacts, where the original's inline budget has run out and the contact's own
@@ -339,7 +339,7 @@ static inline void FUN_inline_StoreContactCall(scCollisionManager* p_buf, const 
 {
 	p_buf->m_contacts[p_buf->m_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_buf->m_count];
-	float d = FUN_inline_ContactDot(*(const sVec3*) p_pos, c->m_unk0x0c);
+	float d = FUN_inline_ContactDot(*(const Vector*) p_pos, c->m_unk0x0c);
 	((sContactSide*) &p_buf->m_contacts[p_buf->m_count].m_unk0x4a)->Side = d > c->m_unk0x00.FUN_00431ef0(c->m_unk0x0c);
 }
 
@@ -453,7 +453,7 @@ done:
 
 // Removes the contacts that start on the "in front" side (bit 0 set) and have another contact
 // behind them whose normal opposes theirs.
-static inline float FUN_inline_NormalDot(const sVec3& p_a, const sVec3& p_b)
+static inline float FUN_inline_NormalDot(const Vector& p_a, const Vector& p_b)
 {
 	return (p_a.m_z * p_b.m_z + p_b.m_x * p_a.m_x) + p_a.m_y * p_b.m_y;
 }
@@ -464,7 +464,7 @@ void __stdcall FUN_004f9cb0(sContact* p_contacts, int* p_count)
 	int i = 0;
 	while (i < *p_count) {
 		if (p_contacts[i].m_unk0x4a & 1) {
-			const sVec3& a = p_contacts[i].m_unk0x0c;
+			const Vector& a = p_contacts[i].m_unk0x0c;
 			int n = *p_count;
 			for (int j = 0; j < n; j++) {
 				if (!(p_contacts[j].m_unk0x4a & 1)) {
@@ -594,7 +594,7 @@ done:
 
 // Ray test against the spheres and the hull.
 // FUNCTION: LEGORACERS2 0x4fa210
-int scShape::RayIntersect(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
+int scShape::RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out)
 {
 	int hit = 0;
 	int i = 0;
@@ -630,7 +630,7 @@ static inline float FUN_inline_AbsCopy(float p_value)
 }
 
 // The sphere around a segment that starts at p_start and runs p_length along p_dir.
-static inline void FUN_inline_SweepSphere(scSphere* p_sphere, const sVec3* p_start, const sVec3* p_dir, const scOBox* p_box)
+static inline void FUN_inline_SweepSphere(scSphere* p_sphere, const Vector* p_start, const Vector* p_dir, const scOBox* p_box)
 {
 	p_sphere->m_centre = *p_start;
 	p_sphere->m_radius = p_box->m_half.m_x * 0.5f;
@@ -648,8 +648,8 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 	int hit = 0;
 	float* box = (float*) p_box;
 	float len = p_box->m_half.m_x;
-	sVec3* dir = &p_box->m_axis[0];
-	sVec3 sweep = *dir;
+	Vector* dir = &p_box->m_axis[0];
+	Vector sweep = *dir;
 	p_out->m_unk0x24 = 1.0f;
 	sweep *= len;
 
@@ -685,8 +685,8 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 		float az = FUN_inline_AbsCopy(dir->m_z);
 		float bz = FUN_inline_AbsCopy(p_box->m_axis[1].m_z);
 		float ez = (az * p_box->m_half.m_x + FUN_inline_AbsCopy(p_box->m_axis[2].m_z) * p_box->m_half.m_z) + bz * p_box->m_half.m_y;
-		sVec3 hi = p_box->m_centre;
-		sVec3 lo = p_box->m_centre;
+		Vector hi = p_box->m_centre;
+		Vector lo = p_box->m_centre;
 		lo.m_x -= ex;
 		lo.m_y -= ey;
 		lo.m_z -= ez;

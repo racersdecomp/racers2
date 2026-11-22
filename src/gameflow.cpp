@@ -139,7 +139,7 @@ cSecondaryManager::~cSecondaryManager()
 // The cameras' description built in one expression (the original keeps the header, rotation and
 // position temporaries alive together: separate slots).
 struct sGfCameraDesc : public sGmCameraDesc {
-	sGfCameraDesc(const sObjectDescHeader& p_head, const sViewport& p_view, const sQuat& p_rot, const sVec3& p_pos)
+	sGfCameraDesc(const sObjectDescHeader& p_head, const sViewport& p_view, const sQuat& p_rot, const Vector& p_pos)
 	{
 		*(sObjectDescHeader*) m_head = p_head;
 		*(sViewport*) m_viewport = p_view;
@@ -1585,7 +1585,7 @@ struct sGfVec4C : public sVec4 {
 // cDirectionalLight read at 0x34 / 0x64 (sLightDesc layout; 0x70 bytes on the stack).
 struct sGfLightDesc {
 	sGfLightDesc(const sObjectDescHeader& p_head, const sVec4& p_ambient, const sVec4& p_diffuse, const sVec4& p_specular,
-		const sVec3& p_direction)
+		const Vector& p_direction)
 		: m_head(p_head), m_ambient(p_ambient), m_diffuse(p_diffuse), m_specular(p_specular), m_direction(p_direction)
 	{
 	}
@@ -1594,7 +1594,7 @@ struct sGfLightDesc {
 	sVec4 m_ambient;          // 0x34
 	sVec4 m_diffuse;          // 0x44
 	sVec4 m_specular;         // 0x54
-	sVec3 m_direction;        // 0x64
+	Vector m_direction;        // 0x64
 };
 
 // The ambient light's description (sAmbientLightDesc layout), flags from an sObjectFlags temporary

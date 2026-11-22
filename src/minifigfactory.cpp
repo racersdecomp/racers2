@@ -8,7 +8,7 @@
 // Parameters of a cLegoMiniFig in its object description (overlaying sPlacementDesc).
 struct sMiniFigParams {
 	int m_character; // 0x34 index into g_unk0x541f10
-	sVec3 m_unk0x38; // 0x38
+	Vector m_unk0x38; // 0x38
 	sQuat m_unk0x44; // 0x44
 };
 
@@ -96,7 +96,7 @@ cObject* cRegisterMiniFig::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 
 	cLegoMiniFig* fig = new cLegoMiniFig(&g_unk0x56cc30);
 	sMiniFigParams* params = (sMiniFigParams*) &p_desc->m_placement;
-	(sVec3&) fig->m_unk0xbc = params->m_unk0x38;
+	(Vector&) fig->m_unk0xbc = params->m_unk0x38;
 	(sQuat&) fig->m_unk0xc8 = params->m_unk0x44;
 	return fig;
 }

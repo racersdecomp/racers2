@@ -74,7 +74,7 @@ typedef cHudView cCarBuilderSub24;
 // The object at cCarBuilderObject::m_unk0x1a0. Provisional.
 class cCarBuilderPart {
 public:
-	int FindSeatPosition(int p_a, int p_b, sVec3* p_out, int p_flag);
+	int FindSeatPosition(int p_a, int p_b, Vector* p_out, int p_flag);
 };
 
 // The object at cCarBuilderManager::m_object (a cObject; the class is not known). Provisional.
@@ -83,7 +83,7 @@ public:
 	void ClearBrickManager();
 	void DeselectCurrentBrick();
 
-	int GetCurrentChassisSeatPos(sVec3* p_out, int p_flag);
+	int GetCurrentChassisSeatPos(Vector* p_out, int p_flag);
 
 	char m_unk0x58[0x10];          // 0x58
 	int m_unk0x68;                 // 0x68
@@ -116,7 +116,7 @@ public:
 	void ReturnMiniFig();
 	void ReturnLights();
 	void ReturnCameras();
-	void GetDriverPos(sVec3* p_out);
+	void GetDriverPos(Vector* p_out);
 	// Helpers that fill a menu item description (members: the callers load ecx = this; they do not use it).
 	void MakeTickMenuItem(int p_a, sCarBuilderItemDesc* p_desc);
 	void FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc);

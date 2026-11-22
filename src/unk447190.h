@@ -33,10 +33,10 @@ public:
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual sVec3* VTable0x14();      // position
+	virtual Vector* VTable0x14();      // position
 	virtual sMatrix33* VTable0x18();  // rotation matrix
 	virtual sQuat* VTable0x1c();      // rotation
-	virtual void VTable0x20(sVec3* p_a);
+	virtual void VTable0x20(Vector* p_a);
 	virtual void VTable0x24(sQuat* p_a);
 };
 
@@ -50,7 +50,7 @@ public:
 
 	cLegoCar* FUN_inline_Car() { return (cLegoCar*) this; }
 	void SpeedBoost(float p_a) { FUN_inline_Car()->SpeedBoost(p_a); }
-	void CalcWheeliePosOffset(sVec3* p_a, sQuat* p_b) { FUN_inline_Car()->CalcWheeliePosOffset(p_a, p_b); }
+	void CalcWheeliePosOffset(Vector* p_a, sQuat* p_b) { FUN_inline_Car()->CalcWheeliePosOffset(p_a, p_b); }
 	void DisableCar() { FUN_inline_Car()->DisableCar(); }
 	void EnableCar() { FUN_inline_Car()->EnableCar(); }
 	void FUN_00444580(float p_a) { FUN_inline_Car()->FUN_00444580(p_a); }
@@ -62,7 +62,7 @@ public:
 	char m_unk0x1b0[0x1f4 - 0x1b0]; // 0x1b0
 	float m_unk0x1f4;             // 0x1f4
 	char m_unk0x1f8[0x208 - 0x1f8]; // 0x1f8
-	sVec3 m_unk0x208;             // 0x208
+	Vector m_unk0x208;             // 0x208
 };
 
 // The object at +0x1f4: a cLegoMiniFig (minifig.h) viewed; the methods forward to it.
@@ -76,7 +76,7 @@ public:
 	void PickFace(int p_a) { FUN_inline_Fig()->PickFace(p_a); }
 	void SetNextBuilderAnim(const char* p_name, float p_a, int p_b) { FUN_inline_Fig()->SetNextBuilderAnim(p_name, p_a, p_b); }
 	void ChangeMiniFigMode(int p_a) { FUN_inline_Fig()->ChangeMiniFigMode(p_a); }
-	void ForceMinifigPosition(sVec3* p_a) { FUN_inline_Fig()->ForceMinifigPosition(p_a); }
+	void ForceMinifigPosition(Vector* p_a) { FUN_inline_Fig()->ForceMinifigPosition(p_a); }
 
 	char m_unk0x58[0x64 - 0x58]; // 0x58
 	void* m_unk0x64;             // 0x64
@@ -116,7 +116,7 @@ public:
 	virtual int VTable0x50();
 	virtual void ShutDownObject();
 	virtual int VTable0x18(float p_time);
-	virtual void VTable0x5c(sVec3* p_a, int p_b);  // 0x447a40
+	virtual void VTable0x5c(Vector* p_a, int p_b);  // 0x447a40
 	virtual void VTable0x60(sQuat* p_a, int p_b);  // 0x447ac0
 	virtual void VTable0x64();                     // 0x447b90
 	virtual void VTable0x68(float p_a);            // 0x447c10

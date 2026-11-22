@@ -21,7 +21,7 @@ struct sUnk0x4f4c50 {
 // Object whose position (at 0x04) is moved by ciCollisionSystem::VTable0x1c.
 struct sUnk0x4f4eb0 {
 	int m_unk0x00; // 0x00
-	sVec3 m_pos;   // 0x04
+	Vector m_pos;   // 0x04
 };
 
 // ---------------------------------------------------------------------------
@@ -36,12 +36,12 @@ class cUnk0x535fc0 {
 public:
 	virtual ~cUnk0x535fc0() {} // 0x4b96d0 (scalar deleting destructor)
 	virtual int VTable0x04(scCollisionManager** p_out) = 0;
-	virtual int VTable0x08(sVec3* p_centre, float p_radius, int p_a) = 0;
-	virtual int VTable0x0c(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result) = 0;
+	virtual int VTable0x08(Vector* p_centre, float p_radius, int p_a) = 0;
+	virtual int VTable0x0c(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result) = 0;
 	virtual void VTable0x10(cCollisionObject* p_body, int p_a, int p_b, int p_c) = 0;
 	virtual void VTable0x14(cCollisionObject* p_body, int p_a, int p_b, int p_c) = 0;
 	virtual void VTable0x18() = 0;
-	virtual float VTable0x1c(sUnk0x4f4eb0* p_object, sVec3* p_dir, float p_epsilon) = 0;
+	virtual float VTable0x1c(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon) = 0;
 
 	int m_unk0x04; // 0x04
 };
@@ -61,9 +61,9 @@ public:
 	void FUN_004f4e00(cCollisionObject* p_body);
 	int FreeMemoryInternal(cUnk0x4fa8f0** p_buffer);                // free
 	int VTable0x04(scCollisionManager** p_out);
-	int VTable0x08(sVec3* p_centre, float p_radius, int p_a);
-	int VTable0x0c(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result);
-	float VTable0x1c(sUnk0x4f4eb0* p_object, sVec3* p_dir, float p_epsilon);
+	int VTable0x08(Vector* p_centre, float p_radius, int p_a);
+	int VTable0x0c(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result);
+	float VTable0x1c(sUnk0x4f4eb0* p_object, Vector* p_dir, float p_epsilon);
 	void GenerateBoundingBoxInternal(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d); // "Creating a new Bounding box shell."
 
 	int* FUN_004b9900(int* p_out, int p_value); // 0x4b9900 (unk679e34.cpp); ignores this

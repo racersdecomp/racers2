@@ -108,9 +108,9 @@ public:
 	void FUN_004b04e0(); // release and reset
 	void FUN_004b0500(); // release
 
-	sVec3 m_pos;                 // 0x04
-	sVec3 m_unk0x10;             // 0x10
-	sVec3 m_unk0x1c;             // 0x1c
+	Vector m_pos;                 // 0x04
+	Vector m_unk0x10;             // 0x10
+	Vector m_unk0x1c;             // 0x1c
 	int m_index;                 // 0x28
 	int m_active;                // 0x2c
 	int m_unk0x30;               // 0x30
@@ -330,8 +330,8 @@ public:
 	cSoundUnk0x34* FUN_004b0da0();                  // a free listener slot
 	cSoundUnk0x34* FUN_004b0dc0(cObject* p_object); // the listener slot of an object
 	void FUN_004b0d80();
-	void FUN_004b0df0(const sVec3* p_pos, sVec3* p_out);
-	void FUN_004b0ed0(const sVec3* p_pos, struct sSoundListener** p_out); // nearest listener to a position?
+	void FUN_004b0df0(const Vector* p_pos, Vector* p_out);
+	void FUN_004b0ed0(const Vector* p_pos, struct sSoundListener** p_out); // nearest listener to a position?
 	int FUN_004b0f90();                 // true while m_unk0x24b9c is positive (listener count?)
 	int FUN_004ee880(int p_b, int p_a); // queue a commentary sample
 	int FUN_004ee900();                 // play the next queued sample

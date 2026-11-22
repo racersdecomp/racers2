@@ -185,7 +185,7 @@ int cWeaponShockwave::VTable0x18(float p_time)
 	int r = cWeapon::VTable0x18(p_time);
 	if (m_unk0x184 >= 5) {
 		char* body = *(char**) (*(char**) ((char*) m_unk0x190 + 0x1e8) + 0x48);
-		sVec3 pos = *(sVec3*) (body + 0x9c);
+		Vector pos = *(Vector*) (body + 0x9c);
 		int i;
 
 		switch (m_unk0x188) {
@@ -228,14 +228,14 @@ int cWeaponShockwave::VTable0x18(float p_time)
 				*(unsigned int*) &orange = 0xffff4000;
 				sColour yellow;
 				*(unsigned int*) &yellow = 0xffffff00;
-				sVec3 up;
+				Vector up;
 				up.m_x = 0;
 				up.m_y = 1.0f;
 				up.m_z = 0;
-				((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateBlastRing((sVec3*) &up, 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, (int) (body2 + 0x9c));
+				((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateBlastRing((Vector*) &up, 2.5f, 15.0f, 3.0f, 0.01f, yellow, orange, (int) (body2 + 0x9c));
 				sColour spark;
 				*(unsigned int*) &spark = 0xffffff00;
-				((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateScreenFlash(spark, (sVec3*) &pos, 2.0f, 500.0f);
+				((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateScreenFlash(spark, (Vector*) &pos, 2.0f, 500.0f);
 				m_sparks.VTable0x10();
 				m_unk0x6b4->VTable0x34();
 				break;
@@ -283,9 +283,9 @@ void cWeaponShockwave::Render()
 {
 	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
 		char* body = *(char**) (*(char**) ((char*) m_unk0x190 + 0x1e8) + 0x48);
-		sVec3* owner = (sVec3*) (body + 0x9c);
-		sVec3 raw = *owner;
-		sVec3 top = raw;
+		Vector* owner = (Vector*) (body + 0x9c);
+		Vector raw = *owner;
+		Vector top = raw;
 		top.m_y = raw.m_y + 1.0f;
 
 		for (int i = 0; i < 6; i++) {
@@ -422,9 +422,9 @@ int cShockwaveRing::VTable0x04()
 
 // Rotation from a vector part and w (0x48aa10 copies the vector temporary as a whole).
 struct sShockQuat : sQuat {
-	sShockQuat(const sVec3& p_v, float p_w)
+	sShockQuat(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
@@ -494,7 +494,7 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, 
 		float uv[2];
 		uv[0] = 0.0f;
 		for (int i = 0x21; i != 0; i--) {
-			sVec3 pos;
+			Vector pos;
 			if (!g_sineTableReady) {
 				InitSineTable(g_sineTable, 0x100);
 				g_sineTableReady = 1;
@@ -536,7 +536,7 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, 
 }
 
 // FUNCTION: LEGORACERS2 0x48ad00
-void cShockwaveRing::Render(float p_a, float p_b, float p_c, unsigned int p_d, const sVec3* p_pos)
+void cShockwaveRing::Render(float p_a, float p_b, float p_c, unsigned int p_d, const Vector* p_pos)
 {
 	float size = p_c * 0.5f;
 	sShockRingEntry* entry = &m_entries[m_count];
@@ -549,7 +549,7 @@ void cShockwaveRing::Render(float p_a, float p_b, float p_c, unsigned int p_d, c
 	entry->m_unk0x0c = p_d;
 	entry->m_unk0x00 = *p_pos;
 	entry->m_unk0x18 = p_b;
-	int z = g_renderer->FUN_004bdf00((sVec3*) p_pos);
+	int z = g_renderer->FUN_004bdf00((Vector*) p_pos);
 	((cRendererView*) gpRenderer)->m_drawer->VTable0x00(4, (int) entry, this, z);
 	m_count++;
 }
@@ -589,7 +589,7 @@ static inline float ShockCos(float p_x)
 }
 
 // p_v *= p_s with the scale read through a reference (reloaded after every store).
-static inline void ShockScale(sVec3& p_v, const float& p_s)
+static inline void ShockScale(Vector& p_v, const float& p_s)
 {
 	p_v.m_x *= p_s;
 	p_v.m_y *= p_s;
@@ -620,7 +620,7 @@ void cShockwaveParticles::FUN_0048ae20(float p_a, float p_b)
 		v.m_x = ShockSin(a) * ShockSin(b) * speed;
 		v.m_y = -(ShockCos(b) * speed);
 		v.m_z = ShockCos(a) * ShockSin(b) * speed;
-		*(sVec3*) &node->m_unk0x4c = v;
+		*(Vector*) &node->m_unk0x4c = v;
 		node->FUN_0048b0c0(0xffff8000);
 		node->FUN_inline_SetSize(0.25f, 0.25f);
 		node->m_unk0x48 = 4;
@@ -675,14 +675,14 @@ int cShockwaveParticles::Update(float p_t, float p_total)
 		m_unk0x418 = m_unk0x418 + 0.0025f;
 		sMatrix33 m;
 		m.RotAnglesToMatrix(m_unk0x3f4);
-		sVec3 a;
+		Vector a;
 		a.FUN_inline_Set(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
-		sVec3 b;
+		Vector b;
 		b.FUN_inline_Set(m.m_m[0][2], m.m_m[1][2], m.m_m[2][2]);
 
 		for (int i = 0; i < m_count; i++) {
 			sShockNode* node = m_nodes[i];
-			sVec3* v = (sVec3*) &node->m_unk0x4c;
+			Vector* v = (Vector*) &node->m_unk0x4c;
 			*v -= node->m_unk0x00;
 			node->m_unk0x10.m_x = a.m_y * v->m_y + (a.m_x * v->m_x + v->m_z * a.m_z);
 			node->m_unk0x10.m_y = v->m_y;
@@ -697,7 +697,7 @@ int cShockwaveParticles::Update(float p_t, float p_total)
 }
 
 // FUNCTION: LEGORACERS2 0x48b2e0
-void cShockwaveParticles::Render(const sVec3* p_pos)
+void cShockwaveParticles::Render(const Vector* p_pos)
 {
 	m_unk0x400 = *p_pos;
 	int z = g_renderer->FUN_004bdf00(&m_unk0x400);
@@ -712,7 +712,7 @@ static inline float FUN_inline_SparkArg(float p_value)
 	return p_value;
 }
 
-static inline void FUN_inline_SparkMove(sVec3* p_v, const sVec3& p_d)
+static inline void FUN_inline_SparkMove(Vector* p_v, const Vector& p_d)
 {
 	p_v->m_x = p_d.m_x + p_v->m_x;
 	p_v->m_y = p_d.m_y + p_v->m_y;
@@ -722,7 +722,7 @@ static inline void FUN_inline_SparkMove(sVec3* p_v, const sVec3& p_d)
 // FUNCTION: LEGORACERS2 0x48b330
 void cShockwaveParticles::VTable0x0c(int p_a)
 {
-	sVec3 d = m_unk0x400;
+	Vector d = m_unk0x400;
 	sShockNode** node = m_nodes;
 	d -= m_unk0x40c;
 	if (m_count > 0) {

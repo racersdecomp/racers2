@@ -130,7 +130,7 @@ const char* g_unk0x53fc4c = "Game Data\\HUD\\Bonus Games\\map.tga";
 // The placement temporary: its last field is stored as an integer zero in the original (the cached zero
 // register, not an immediate), as in car.cpp's sCarPlacementDesc. match-only (notes/match_only_inventory.md)
 struct sHudPlacementC : public sPlacementDesc {
-	sHudPlacementC(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, int p_c)
+	sHudPlacementC(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, int p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -141,16 +141,16 @@ struct sHudPlacementC : public sPlacementDesc {
 };
 
 struct sHudQuatC : public sQuat {
-	sHudQuatC(const sVec3& p_v, float p_w)
+	sHudQuatC(const Vector& p_v, float p_w)
 	{
-		sVec3::operator=(p_v);
+		Vector::operator=(p_v);
 		m_w = p_w;
 	}
 };
 
 // SIZE 0x38
 struct sHudArrowBody {
-	sHudArrowBody(const sPlacementDesc& p_placement, float p_mass, const sVec3& p_scale)
+	sHudArrowBody(const sPlacementDesc& p_placement, float p_mass, const Vector& p_scale)
 	{
 		m_placement = p_placement;
 		m_mass = p_mass;
@@ -159,7 +159,7 @@ struct sHudArrowBody {
 
 	sPlacementDesc m_placement; // 0x00 (0x34 in the description)
 	float m_mass;               // 0x28 (0x5c)
-	sVec3 m_scale;              // 0x2c (0x60)
+	Vector m_scale;              // 0x2c (0x60)
 };
 
 // SIZE 0xf0
@@ -526,7 +526,7 @@ cGreenHudArrowThing::cGreenHudArrowThing(cTypeId p_type, sGeneralMobileDesc* p_d
 // 0x42f3a0: scalar deleting destructor of cUnk0x5308d0 (the inline destructor is part of it).
 
 // FUNCTION: LEGORACERS2 0x42f1d0
-int cMobileBody::VTable0x44(sVec3* p_pos, sQuat* p_rot)
+int cMobileBody::VTable0x44(Vector* p_pos, sQuat* p_rot)
 {
 	*p_pos = m_unk0x5c;
 	*p_rot = m_unk0x68;
@@ -551,7 +551,7 @@ int cMobileBody::VTable0x04()
 // FUNCTION: LEGORACERS2 0x42f240
 void cMobileBody::VTable0x4c()
 {
-	sVec3 zero;
+	Vector zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
@@ -1383,7 +1383,7 @@ void cHUD::UpdateRacePosition()
 // FUNCTION: LEGORACERS2 0x430f60
 void cHUD::UpdateSpeedo()
 {
-	sVec3* velocity = m_unk0x64->m_unk0x1e8->FUN_inline_Velocity();
+	Vector* velocity = m_unk0x64->m_unk0x1e8->FUN_inline_Velocity();
 	float speed = (float) sqrt(velocity->FUN_inline_LengthSq()) * g_unk0x530730;
 	if (speed < m_unk0x1f4) {
 		m_unk0x1f8 = g_unk0x5790d4 + m_unk0x1f8;
@@ -1430,7 +1430,7 @@ const float g_unk0x530750 = 0.2f;
 
 
 // The chase offset of the arrow in front of the camera for the three camera settings.
-static inline void FUN_inline_ChaseOffset(sVec3* p_offset, int p_setting)
+static inline void FUN_inline_ChaseOffset(Vector* p_offset, int p_setting)
 {
 	switch (p_setting) {
 	case 2:
@@ -1452,7 +1452,7 @@ static inline cMobileBody* FUN_inline_Mobile(void* p_object)
 }
 
 // Sets column p_c of a matrix from a vector (the copies go through float locals, i.e. the FPU).
-static inline void FUN_inline_SetColumn(sMatrix33& p_m, int p_c, const sVec3& p_v)
+static inline void FUN_inline_SetColumn(sMatrix33& p_m, int p_c, const Vector& p_v)
 {
 	float x = p_v.m_x;
 	float y = p_v.m_y;
@@ -1473,8 +1473,8 @@ inline float FUN_inline_HudLen3(float p_x, double p_y, double p_z)
 void cHUD::UpdateCPArrow(float p_time)
 {
 	sMatrix33 camMatrix;
-	sVec3* pos;
-	sVec3 camPos;
+	Vector* pos;
+	Vector camPos;
 	if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
 		camMatrix = *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetMatrix();
 		camPos = *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
@@ -1485,8 +1485,8 @@ void cHUD::UpdateCPArrow(float p_time)
 	}
 
 	// What the arrow points at: delta is the vector to it, targetPos / targetMatrix its placement.
-	sVec3 delta;
-	sVec3 targetPos;
+	Vector delta;
+	Vector targetPos;
 	sMatrix33 targetMatrix;
 	float dist;
 	int targetIndex;
@@ -1511,7 +1511,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		cHudCar* target = g_unk0x554478->FUN_004067e0(m_unk0x64);
 		delta = *FUN_inline_Mobile(target->m_unk0x1e8)->GetPos();
 		delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
-		sVec3 direction = delta;
+		Vector direction = delta;
 		dist = direction.FUN_004a4c80();
 		targetIndex = 1;
 		targetPos = *FUN_inline_Mobile(target->m_unk0x1e8)->GetPos();
@@ -1532,7 +1532,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	}
 
 	// Which state the arrow should be in: 2 if it is to hang at the target, 0 if next to the car.
-	sVec3 view;
+	Vector view;
 	int changed = 0;
 	int wanted;
 	if (g_unk0x554450 == 4 && g_unk0x554474->m_state != 2) {
@@ -1586,10 +1586,10 @@ void cHUD::UpdateCPArrow(float p_time)
 	}
 
 	// The new position of the arrow in arrowPos, its axes in right / up / forward.
-	sVec3 arrowPos;
-	sVec3 right;
-	sVec3 up;
-	sVec3 forward;
+	Vector arrowPos;
+	Vector right;
+	Vector up;
+	Vector forward;
 	int bob = 1;
 	float bobSize = 0.0f;
 	int state = m_unk0x1a8;
@@ -1623,7 +1623,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			up.FUN_inline_Set(camMatrix.m_m[0][1], camMatrix.m_m[1][1], camMatrix.m_m[2][1]);
 		}
 		float along = (delta.m_z * up.m_z + delta.m_y * up.m_y) + delta.m_x * up.m_x;
-		sVec3 offset = up;
+		Vector offset = up;
 		forward = delta;
 		offset *= along;
 		forward -= offset;
@@ -1661,7 +1661,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	}
 	else {
 		bob = 0;
-		sVec3 goal = targetPos;
+		Vector goal = targetPos;
 		if (state == 1) {
 			if (g_unk0x554450 == 4) {
 				view = g_unk0x56bd18;
@@ -1681,7 +1681,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		arrowPos = *FUN_inline_Mobile(pCPArrow)->GetPos();
 		if (changed) {
-			sVec3 flight = view;
+			Vector flight = view;
 			flight -= arrowPos;
 			float length = FUN_inline_HudLen3(flight.m_x, flight.m_z, flight.m_y);
 			if (length > 0.001f) {
@@ -1694,7 +1694,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			m_unk0x1ac *= g_unk0x530744;
 			m_unk0x1a4 = length * g_unk0x56bc70;
 		}
-		sVec3 step = m_unk0x1ac;
+		Vector step = m_unk0x1ac;
 		step *= p_time;
 		arrowPos += step;
 		m_unk0x1a4 = m_unk0x1a4 - p_time;
@@ -1724,7 +1724,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	sQuat current = *FUN_inline_Mobile(pCPArrow)->GetRot();
 	rotation.LinearInterpolatation(current, rotation, 0.9f);
 	if (bob) {
-		sVec3 offset;
+		Vector offset;
 		offset.m_x = 0.0f;
 		offset.m_y = 0.0f;
 		m_unk0x1a4 = g_unk0x530748 * p_time + m_unk0x1a4;
@@ -1742,7 +1742,7 @@ void cHUD::UpdateCPArrow(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x431ef0
-float sVec3::FUN_00431ef0(const sVec3& p_other) const
+float Vector::FUN_00431ef0(const Vector& p_other) const
 {
 	return (p_other.m_x * m_x) + (p_other.m_y * m_y) + (p_other.m_z * m_z);
 }
@@ -2191,18 +2191,18 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_dis
 {
 	m_unk0x6c->Use();
 	if (p_object->IsVisible() != 0 && p_object->m_unk0x54 != 0) {
-		sVec3* objPos = FUN_inline_GetPos(*p_object->m_unk0x54);
-		sVec3 delta;
+		Vector* objPos = FUN_inline_GetPos(*p_object->m_unk0x54);
+		Vector delta;
 		delta.m_x = objPos->m_x;
 		delta.m_y = objPos->m_y;
 		delta.m_z = objPos->m_z;
-		sVec3* camPos = (*m_unk0x6c).GetPos();
+		Vector* camPos = (*m_unk0x6c).GetPos();
 		delta.m_x = delta.m_x - camPos->m_x;
 		delta.m_y = delta.m_y - camPos->m_y;
 		delta.m_z = delta.m_z - camPos->m_z;
 		sMatrix33 transposed;
 		transposed.Transpose(*(*m_unk0x6c).GetMatrix());
-		sVec3 local = delta;
+		Vector local = delta;
 		local.FUN_004a4e00(transposed);
 		if (fabs(local.m_z) >= g_unk0x530938) {
 			float inverse = 1.0f / local.m_z;
@@ -2399,12 +2399,12 @@ void cGreenHudArrowThing::Render()
 		if (IsVisible() == 1) {
 			if (m_unk0x190 == 1) {
 				FUN_00433400(0);
-				sVec3* centre = &m_unk0x48->m_bounds->m_centre;
-				sVec3 saved = *centre;
+				Vector* centre = &m_unk0x48->m_bounds->m_centre;
+				Vector saved = *centre;
 				sMatrix33 matrix;
 				matrix.FUN_004a4d30(&gpCurrentCamera->m_rot);
-				sVec3 dir = sVec3C(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
-				sVec3 pos = gpCurrentCamera->m_pos;
+				Vector dir = sVec3C(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
+				Vector pos = gpCurrentCamera->m_pos;
 				pos += dir;
 				m_unk0x48->m_bounds->m_centre = pos;
 				m_unk0x48->Render();

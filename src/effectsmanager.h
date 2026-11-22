@@ -47,7 +47,7 @@ public:
 	virtual void VTable0x54() = 0;
 	virtual void VTable0x58() = 0;
 	virtual void VTable0x5c() = 0;
-	virtual float VTable0x60(const sVec3* p_pos, sVec3* p_out) = 0; // project to the screen?
+	virtual float VTable0x60(const Vector* p_pos, Vector* p_out) = 0; // project to the screen?
 	virtual void VTable0x64() = 0;
 	virtual void VTable0x68() = 0;
 	virtual void VTable0x6c() = 0;
@@ -112,7 +112,7 @@ public:
 	void FUN_inline_SetSprite(int p_tex, int p_a, float p_b, float p_c) { VTable0x144(p_tex, p_a, p_b, p_c); }
 
 	// Non-virtual renderer methods (declared on model.h's cRenderer).
-	int FUN_004bdf00(const sVec3* p_pos) { return ((cRenderer*) this)->FUN_004bdf00((sVec3*) p_pos); }
+	int FUN_004bdf00(const Vector* p_pos) { return ((cRenderer*) this)->FUN_004bdf00((Vector*) p_pos); }
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d) // load a texture
 	{
 		return ((cRenderer*) this)->LoadTexture(p_name, p_a, p_b, p_c, p_d);
@@ -145,12 +145,12 @@ class cEffectWind {
 public:
 	cEffectWind();
 	void Update(); // update
-	sVec3* GetGust(float p_scale); // a random offset vector scaled by p_scale (smokeparticles.cpp)
+	Vector* GetGust(float p_scale); // a random offset vector scaled by p_scale (smokeparticles.cpp)
 
-	sVec3 m_pos;          // 0x00 (smokeparticles.cpp: the particles move by m_pos - m_OldWindVel)
-	sVec3 m_OldWindVel;       // 0x0c
-	sVec3 m_gust;         // 0x18 velocity of the wind, new random value each interval
-	sVec3 m_offset;       // 0x24 the random vector GetGust returns
+	Vector m_pos;          // 0x00 (smokeparticles.cpp: the particles move by m_pos - m_OldWindVel)
+	Vector m_OldWindVel;       // 0x0c
+	Vector m_gust;         // 0x18 velocity of the wind, new random value each interval
+	Vector m_offset;       // 0x24 the random vector GetGust returns
 	float m_strength;     // 0x30 5.0
 	float m_interval;     // 0x34 0.5
 	float m_timer;        // 0x38 time to the next gust
@@ -206,13 +206,13 @@ public:
 	void FUN_00473c60(); // draw
 	void Shutdown(); // shut down
 	cFxClient* FUN_00473f00(sFxPool* p_pool); // take a free item from the pool and make it active, or 0
-	void InitiateFireball(sVec3* p_pos, float p_scale);
-	void InitiateHotFragments(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d);
-	void InitiateVolanicBoulder(sVec3* p_pos, int p_a, int p_b, cModel* p_model); // spawn rock particles (boulderspitter.cpp)
-	void InitiateBlastRing(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e); // (corkscrew.cpp)
-	void InitiateSmokingDebris(sVec3* p_pos, float p_a, int p_count, cModel* p_model); // spawn p_count rocks
-	void InitiateScreenFlash(sColour p_colour, sVec3* p_pos, float p_speed, float p_range); // spawn a sprite
-	void Initiate(sVec3* p_pos, float p_scale, int p_type); // spawn effects by type bits (corkscrew.cpp, bloodhound.cpp)
+	void InitiateFireball(Vector* p_pos, float p_scale);
+	void InitiateHotFragments(Vector* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d);
+	void InitiateVolanicBoulder(Vector* p_pos, int p_a, int p_b, cModel* p_model); // spawn rock particles (boulderspitter.cpp)
+	void InitiateBlastRing(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e); // (corkscrew.cpp)
+	void InitiateSmokingDebris(Vector* p_pos, float p_a, int p_count, cModel* p_model); // spawn p_count rocks
+	void InitiateScreenFlash(sColour p_colour, Vector* p_pos, float p_speed, float p_range); // spawn a sprite
+	void Initiate(Vector* p_pos, float p_scale, int p_type); // spawn effects by type bits (corkscrew.cpp, bloodhound.cpp)
 
 	sFxActive* m_unk0x00;   // 0x00 active list (0x69 entries)
 	int m_unk0x04;          // 0x04 capacity
@@ -262,7 +262,7 @@ public:
 	void FUN_00478050(); // shut down
 	int FUN_00478070();  // update
 	void FUN_00478090(); // draw
-	void FUN_004780b0(const sVec3* p_pos, const int* p_color, float p_strength); // start a geyser
+	void FUN_004780b0(const Vector* p_pos, const int* p_color, float p_strength); // start a geyser
 
 	int m_count;           // 0x00 geysers started so far
 	cGeyserObject* m_geyser[8];  // 0x04

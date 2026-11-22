@@ -122,7 +122,7 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 		}
 
 		if (p_sound->m_flags & 0x80) {
-			sVec3 pos;
+			Vector pos;
 
 			if (!p_sound->m_unk0x48) {
 				pos = p_sound->m_unk0x10;
@@ -137,7 +137,7 @@ void cSoundMono::Update(cSoundInstance* p_sound)
 			sSoundListener* listener = 0;
 			s_sound->FUN_004b0ed0(&pos, &listener);
 
-			sVec3 listenerPos;
+			Vector listenerPos;
 			if (listener) {
 				FUN_004f11e0(listener->m_object, &listenerPos);
 			}

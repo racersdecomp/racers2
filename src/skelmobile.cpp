@@ -35,14 +35,14 @@ public:
 	virtual void VTable0x00();
 	virtual void VTable0x04();
 	virtual void VTable0x08();
-	virtual void VTable0x0c(void* p_a, sVec3* p_b, float p_c);
+	virtual void VTable0x0c(void* p_a, Vector* p_b, float p_c);
 };
 
 // The object the global at 0x53e3c0+0x48 points to (a cObject with a body at +0x58).
 class cSkelPlayer : public cObject {
 public:
 	// 0x4c4200 (hullmodel.h sUnk0x4faef0Owner)
-	void GetSupportPoint(sVec3* p_a, sVec3* p_b, sVec3* p_c) { ((sUnk0x4faef0Owner*) this)->GetSupportPoint(p_a, p_b, p_c); }
+	void GetSupportPoint(Vector* p_a, Vector* p_b, Vector* p_c) { ((sUnk0x4faef0Owner*) this)->GetSupportPoint(p_a, p_b, p_c); }
 
 	cSkelPlayerBody m_body; // 0x58
 };
@@ -96,7 +96,7 @@ static inline int FloatToInt(float p_f)
 	return i;
 }
 
-static inline sVec3 Add(sVec3 p_a, const sVec3& p_b)
+static inline Vector Add(Vector p_a, const Vector& p_b)
 {
 	p_a.m_x = p_a.m_x + p_b.m_x;
 	p_a.m_y = p_a.m_y + p_b.m_y;
@@ -105,12 +105,12 @@ static inline sVec3 Add(sVec3 p_a, const sVec3& p_b)
 }
 
 // Adds through the vector's address (the store through the pointer makes the caller reload its members).
-static inline void AddTo(sVec3* p_v, const sVec3& p_o)
+static inline void AddTo(Vector* p_v, const Vector& p_o)
 {
 	*p_v = Add(*p_v, p_o);
 }
 
-static inline void Scale(sVec3* p_dest, float p_s, const sVec3& p_v)
+static inline void Scale(Vector* p_dest, float p_s, const Vector& p_v)
 {
 	p_dest->m_x = p_s * p_v.m_x;
 	p_dest->m_y = p_s * p_v.m_y;
@@ -159,7 +159,7 @@ void cWalkerSkeleton::InitialiseWalkingValues(cLegoRacer* p_owner, int p_a)
 // FUNCTION: LEGORACERS2 0x4525b0
 void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 {
-	sVec3 v = m_unk0x1f8;
+	Vector v = m_unk0x1f8;
 	sMatrix33 mat;
 	mat.FUN_004a4d30(GetRot());
 	v.FUN_004a4e00(mat);
@@ -170,17 +170,17 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 
 	v *= p_time;
 	v *= m_unk0x2f4;
-	sVec3 d = v;
+	Vector d = v;
 	d -= m_unk0xc0;
 	float dot = d.FUN_inline_Dot(m_unk0x2ac);
-	sVec3 e = d;
+	Vector e = d;
 	if (dot != 0.0f && (float) sqrt(e.FUN_00431ef0(e)) != 0.0f) {
 		e.FUN_004a4c80();
 		e *= dot;
 		d -= e;
 	}
 
-	sVec3 w = d;
+	Vector w = d;
 	w *= 1.0f / g_unk0x5790d4;
 	w *= m_unk0x120 * 0.4f;
 	if (p_a == 0) {
@@ -194,14 +194,14 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	SetExternalForce(&w);
 	m_unk0x2a8 |= 0x10;
 	{
-	sVec3 a = m_unk0x2b8;
-	sVec3 b = m_unk0x2c4;
-	sVec3 c;
+	Vector a = m_unk0x2b8;
+	Vector b = m_unk0x2c4;
+	Vector c;
 	c.FUN_inline_Cross(b, a);
 	float len = (float) sqrt(c.FUN_00431ef0(c));
 	if (len != 0.0f) {
 		c *= -1.0f / len;
-		sVec3 n;
+		Vector n;
 		n.FUN_inline_Cross(b, c);
 		float nlen = (float) sqrt((n.m_y * n.m_y + n.m_z * n.m_z) + n.m_x * n.m_x);
 		if (nlen != 0.0f) {
@@ -212,7 +212,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 	}
 
 	if (m_unk0x2e8 != 0) {
-		sVec3 zero;
+		Vector zero;
 		zero.m_x = 0.0f;
 		zero.m_y = 0.0f;
 		zero.m_z = 0.0f;
@@ -246,10 +246,10 @@ void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 	// the unit's own pi (maths.h) times the pooled 1 / 180 literal: orig fld [pi]; fmul [1/180]
 	p_time = (((g_pi * 0.0055555557f) * p_time) * g_unk0x5790d4) * 0.5f;
 	float c = (float) cos(p_time);
-	sVec3 v = m_unk0x2c4;
+	Vector v = m_unk0x2c4;
 	v *= (float) sin(p_time);
 	sQuat q;
-	(sVec3&) q = v;
+	(Vector&) q = v;
 	q.m_w = c;
 	sMatrix33 m;
 	m.FUN_004a4d30(&q);
@@ -257,7 +257,7 @@ void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 }
 
 // A constant vector temporary with an inline constructor (file-local).
-struct sSkelVec3 : public sVec3 {
+struct sSkelVec3 : public Vector {
 	sSkelVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -283,10 +283,10 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 		int* record = (int*) &m_unk0x2a4->m_unk0xe4;
 		g_unk0x55dfd4->PrintSpec(0, g_unk0x553888);
 		if (other == gpRaceData->m_unk0x48) {
-			sVec3 pos = *GetPos();
-			sVec3 out;
+			Vector pos = *GetPos();
+			Vector out;
 			char scratch[12];
-			((cSkelPlayer*) gpRaceData->m_unk0x48)->GetSupportPoint(&pos, (sVec3*) scratch, &out);
+			((cSkelPlayer*) gpRaceData->m_unk0x48)->GetSupportPoint(&pos, (Vector*) scratch, &out);
 			m_unk0x2ac = out;
 			m_unk0x2a8 |= 2;
 			if (m_unk0x2ec) {
@@ -311,7 +311,7 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 		}
 	}
 	m_unk0x2dc = *GetPos();
-	sVec3 up;
+	Vector up;
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
@@ -351,7 +351,7 @@ int cWalkerSkeleton::VTable0x24()
 	Scale(&m_unk0x108, g_unk0x579118, m_unk0xb4);
 	Scale(&m_unk0xfc, g_unk0x579118, m_unk0xa8);
 	float s = g_unk0x5790cc * m_unk0x120;
-	sVec3 t = m_unk0x2c4;
+	Vector t = m_unk0x2c4;
 	t *= s * mass;
 	m_unk0xfc += t;
 	m_unk0xfc.m_y = (1.0f - mass) * s + m_unk0xfc.m_y;
@@ -371,7 +371,7 @@ int cWalkerSkeleton::VTable0x20()
 	}
 	if ((m_unk0x2a8 & 8) && m_unk0xc0.FUN_inline_LengthSq() < 0.1f) {
 		m_unk0xc0 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		sVec3& momentum = m_unk0xa8;
+		Vector& momentum = m_unk0xa8;
 		momentum = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	}
 	m_unk0x2a8 &= ~4;

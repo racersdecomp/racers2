@@ -124,7 +124,7 @@ class cReverbAreaManager;
 // The track object at 0x5544b8 (0x4b55c0 tests whether a point is blocked).
 class cAIWorld {
 public:
-	inline int TestPosition(struct sVec3* p_pos); // 0x4b55c0 = cKillSphereSupervisor's (aitrack.h; defined in aisupervisor.h)
+	inline int TestPosition(class Vector* p_pos); // 0x4b55c0 = cKillSphereSupervisor's (aitrack.h; defined in aisupervisor.h)
 };
 
 extern int g_unk0x572f94;

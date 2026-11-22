@@ -420,8 +420,8 @@ int cBonusGameManager::VTable0x7c(float p_time)
 	}
 
 	if (m_unk0x78 != 0) {
-		sVec3 target = m_unk0x88;
-		sVec3* pos = m_unk0xe0->VTable0x54();
+		Vector target = m_unk0x88;
+		Vector* pos = m_unk0xe0->VTable0x54();
 		target -= *pos;
 		float distSq = target.FUN_inline_LengthSq();
 		if (distSq < c_unk0x534568) {
@@ -452,8 +452,8 @@ void cBonusGameManager::VTable0x78()
 
 found:
 	m_unk0xe4->VTable0x34();
-	sVec3 from = *m_unk0xe0->VTable0x54();
-	sVec3 to = m_unk0x88;
+	Vector from = *m_unk0xe0->VTable0x54();
+	Vector to = m_unk0x88;
 	from.m_y = from.m_y + 2.0f;
 	to.m_y = to.m_y + 6.0f;
 	pickup->SetState(3, &from, &to);
@@ -482,9 +482,9 @@ void cBonusGameManager::VTable0x6c()
 		do {
 			cBonusPickup* pickup = *pickups;
 			if (pickup->m_unk0x180 == 2) {
-				sVec3* pos = m_unk0xe0->VTable0x54();
-				sVec3 spawn;
-				sVec3 up;
+				Vector* pos = m_unk0xe0->VTable0x54();
+				Vector spawn;
+				Vector up;
 				spawn.m_x = pos->m_x;
 				spawn.m_y = pos->m_y;
 				spawn.m_z = pos->m_z;
@@ -502,12 +502,12 @@ void cBonusGameManager::VTable0x6c()
 				spawn.m_z = sz + up.m_z;
 				pickup->SetPos(&spawn);
 
-				sVec3 velocity;
+				Vector velocity;
 				float vy = c_unk0x534570;
 				velocity.m_y = vy;
 				velocity.m_x = ((FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1) - 1.0f) - 0.5f) * c_unk0x534570 * 2.0f;
 				velocity.m_z = ((FUN_inline_BonusRandom(&GetRandomWrapper()->m_float1) - 1.0f) - 0.5f) * c_unk0x534570 * 2.0f;
-				*(sVec3*) ((char*) pickup + 0x100) = velocity;
+				*(Vector*) ((char*) pickup + 0x100) = velocity;
 				pickup->m_unk0xc0 = velocity;
 				m_unk0x78--;
 				pickup->SetState(4, 0, 0);
@@ -652,7 +652,7 @@ void cBonusGameManager::InitMapHUDItems()
 	*(sVec2*) &m_unk0x12c = *(sVec2*) config->GetHUDPosition(0x41);
 	*(sVec2*) &m_unk0x134 = *(sVec2*) config->GetHUDPosition(0x42);
 
-	sVec3 extent;
+	Vector extent;
 	sUnk0x4faef0Owner* bounds;
 	bounds = (sUnk0x4faef0Owner*) gpRaceData->m_unk0x48;
 	m_unk0x13c = bounds->FUN_004c4140(&extent)->m_x;
@@ -840,7 +840,7 @@ void cBonusGameManager::VTable0x8c()
 }
 
 // FUNCTION: LEGORACERS2 0x4981d0
-void cBonusGameManager::GetMapDotPosition(sVec2* p_out, sVec3* p_pos)
+void cBonusGameManager::GetMapDotPosition(sVec2* p_out, Vector* p_pos)
 {
 	float z = (1.0f - (p_pos->m_z - m_unk0x140) * m_unk0x148) - 0.5f;
 	z = -z;

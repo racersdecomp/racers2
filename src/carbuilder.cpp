@@ -82,7 +82,7 @@ inline char FUN_inline_ToCell(float p_v, float p_inv)
 	return (char) FUN_inline_FloatToInt(p_v * p_inv);
 }
 
-inline void FUN_inline_Negate(sVec3* p_v)
+inline void FUN_inline_Negate(Vector* p_v)
 {
 	p_v->m_x *= -1.0f;
 	p_v->m_y *= -1.0f;
@@ -142,9 +142,9 @@ struct sSlWheelDesc {
 
 // A rotation from a vector part and w.
 struct sSlQuat : public sQuat {
-	sSlQuat(const sVec3& p_v, float p_w)
+	sSlQuat(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
@@ -292,7 +292,7 @@ void cBrickManager::Update(int p_unused, sBrickInput* p_input)
 		if ((rot | dz | dx) != 0) {
 			sBrickCell placed = cand;
 			int placedFit = FindBestGridPos(m_currentBrick->m_unk0xcc, m_currentBrick->m_unk0xd0, &placed, 1);
-			sVec3 pos;
+			Vector pos;
 			GetWorldPosFromGridPos(&pos, &placed);
 			m_currentBrick->FUN_00403ea0(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->GetPos(), &pos, placedFit == 4);
 		}
@@ -330,11 +330,11 @@ int cBrickManager::ChangeBrickToNewUniqueBlock(int p_brick, int p_rot)
 	}
 
 	brick->ChangeBrickModel(p_brick, p_rot, model);
-	sVec3* offset = &brick->m_offset;
-	sVec3 v = *offset;
+	Vector* offset = &brick->m_offset;
+	Vector v = *offset;
 	FUN_inline_Negate(&v);
 	brick->MoveThisBrick(&v);
-	v = *(sVec3*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
+	v = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
 	brick->MoveThisBrick(&v);
 	*offset = v;
 	return 1;
@@ -370,7 +370,7 @@ found:
 		sFileName name = *m_uniqueBricks->GetName(p_brick, &category);
 		int chassis = FUN_inline_Unk554470()->m_unk0x6c->GetChassisIndexFromChassisName(&name);
 		sChassisInfo* info = (sChassisInfo*) g_unk0x570e08 + chassis;
-		sVec3 base = *(sVec3*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
+		Vector base = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
 
 		for (int row = 0; row < 9; row++) {
 			for (int k = 0; k < 4; k++) {
@@ -380,13 +380,13 @@ found:
 
 		if (info->m_row <= 8) {
 			sQuat flipped;
-			*(sVec3*) &flipped = sVec3C(0.0f, 1.0f, 0.0f);
+			*(Vector*) &flipped = sVec3C(0.0f, 1.0f, 0.0f);
 			flipped.m_w = 0.0f;
 			sQuat identity;
-			*(sVec3*) &identity = sVec3C(0.0f, 0.0f, 0.0f);
+			*(Vector*) &identity = sVec3C(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
 			for (int j = 0; j < 4; j++) {
-				sVec3 pos;
+				Vector pos;
 				if (info->m_row >= 2 && info->m_row <= 8) {
 					switch (j) {
 					case 0:
@@ -552,13 +552,13 @@ void cBrickManager::CycleThruActiveBricks(int p_step)
 		return;
 	}
 
-	sVec3 pos = *m_currentBrick->FUN_inline_Pos();
+	Vector pos = *m_currentBrick->FUN_inline_Pos();
 	m_currentBrick->StartFadingWireframeEffect(&pos, &pos, 1);
 	m_currentBrick->FUN_00403da0();
 }
 
 // FUNCTION: LEGORACERS2 0x401db0
-void cBrickManager::FUN_00401db0(const sVec3* p_pos, int p_offset)
+void cBrickManager::FUN_00401db0(const Vector* p_pos, int p_offset)
 {
 	if (m_current >= 0) {
 		m_currentBrick->FUN_00403850(p_pos);
@@ -574,7 +574,7 @@ void cBrickManager::FUN_00401db0(const sVec3* p_pos, int p_offset)
 void cBrickManager::MoveSelectedBrick(int p_dx, int p_dy, int p_dz)
 {
 	if (m_current >= 0 && m_current != m_held) {
-		sVec3 delta;
+		Vector delta;
 		delta.m_x = p_dx * m_cellSize;
 		delta.m_y = p_dy * m_cellHeight;
 		delta.m_z = p_dz * m_cellSize;
@@ -633,7 +633,7 @@ void cBrickManager::ClearBrickManager()
 }
 
 // FUNCTION: LEGORACERS2 0x401f80
-int cBrickManager::GetCurrentChassisSeatPos(sVec3* p_out, int p_absolute)
+int cBrickManager::GetCurrentChassisSeatPos(Vector* p_out, int p_absolute)
 {
 	cLegoBrickObject* brick;
 	if (m_hasCar != 0) {
@@ -650,8 +650,8 @@ int cBrickManager::GetCurrentChassisSeatPos(sVec3* p_out, int p_absolute)
 	int rot = brick->m_unk0xd0;
 	int result = m_uniqueBricks->FindSeatPosition(id, rot, p_out, 0);
 	if (p_absolute != 0 && result != 0) {
-		sVec3* offset = (sVec3*) ((char*) &m_uniqueBricks->m_bricks[id].m_unk0x8c[rot] + 0x1c);
-		sVec3 v = *offset;
+		Vector* offset = (Vector*) ((char*) &m_uniqueBricks->m_bricks[id].m_unk0x8c[rot] + 0x1c);
+		Vector v = *offset;
 		*p_out += v;
 	}
 
@@ -709,7 +709,7 @@ int cBrickManager::PlaceCurrentBrick()
 		}
 
 		m_cells[m_current] = cell;
-		sVec3 pos;
+		Vector pos;
 		GetWorldPosFromGridPos(&pos, &cell);
 		PositionCurrentBrickInBestPos(&pos, 1);
 		m_currentBrick->EndFadingWireframeEffect();
@@ -733,10 +733,10 @@ void cBrickManager::RemoveCurrentBrick()
 }
 
 // FUNCTION: LEGORACERS2 0x402220
-void cBrickManager::PositionCurrentBrickInBestPos(const sVec3* p_pos, int p_flag)
+void cBrickManager::PositionCurrentBrickInBestPos(const Vector* p_pos, int p_flag)
 {
 	if (m_current >= 0) {
-		sVec3 pos;
+		Vector pos;
 		if (m_current == m_held) {
 			pos = *p_pos;
 		} else {
@@ -753,7 +753,7 @@ void cBrickManager::PositionCurrentBrickInBestPos(const sVec3* p_pos, int p_flag
 			int rot = m_currentBrick->m_unk0xd0;
 			int brick = m_currentBrick->m_unk0xcc;
 			int result = FindBestGridPos(brick, rot, &cell, 1);
-			sVec3 target;
+			Vector target;
 			GetWorldPosFromGridPos(&target, &cell);
 			m_currentBrick->StartFadingWireframeEffect(((cUnk0x54*) ((char*) m_currentBrick + 0x58))->GetPos(), &target, result == 4);
 		}
@@ -853,9 +853,9 @@ void cBrickManager::GetBrickBounds(int p_brick, int p_rot, sBrickCell* p_cell, i
 }
 
 // FUNCTION: LEGORACERS2 0x402770
-void cBrickManager::FUN_00402770(const sVec3* p_pos, sBrickCell* p_cell)
+void cBrickManager::FUN_00402770(const Vector* p_pos, sBrickCell* p_cell)
 {
-	sVec3 d = *p_pos;
+	Vector d = *p_pos;
 	d -= m_origin;
 	float invx = 1.0f / m_cellSize;
 	float invy = 1.0f / m_cellHeight;
@@ -868,7 +868,7 @@ void cBrickManager::FUN_00402770(const sVec3* p_pos, sBrickCell* p_cell)
 }
 
 // FUNCTION: LEGORACERS2 0x402820
-void cBrickManager::GetWorldPosFromGridPos(sVec3* p_pos, sBrickCell* p_cell)
+void cBrickManager::GetWorldPosFromGridPos(Vector* p_pos, sBrickCell* p_cell)
 {
 	int dx = p_cell->m_x - m_originCell.m_x;
 	int dy = p_cell->m_y - m_originCell.m_y;
@@ -1149,7 +1149,7 @@ static inline sSavedCarBrick* FUN_inline_LastBrick(sSavedCar* p_car)
 void cBrickManager::StoreOutCarCreationData(int p_save)
 {
 	cLegoBrickObject* last = m_car[m_carCount - 1];
-	sVec3 first = *last->GetPos();
+	Vector first = *last->GetPos();
 	m_saved.m_version = 0x13;
 	m_saved.m_count = m_carCount;
 	sSavedCarBrick* saved = m_saved.m_bricks;
@@ -1176,8 +1176,8 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 // FUNCTION: LEGORACERS2 0x4031e0
 void cBrickManager::FUN_004031e0(sSavedCar* p_car)
 {
-	sVec3 lo;
-	sVec3 hi;
+	Vector lo;
+	Vector hi;
 	lo.m_x = 3.4028235e+38f;
 	lo.m_y = 3.4028235e+38f;
 	int n = p_car->m_count;
@@ -1188,9 +1188,9 @@ void cBrickManager::FUN_004031e0(sSavedCar* p_car)
 	for (int i = 0; i < n; i++) {
 		sSavedCarBrick& b = p_car->m_bricks[i];
 		char* base = (char*) m_uniqueBricks + b.m_brick * 0x13c + b.m_rot * 0x28;
-		sVec3 mn = *(sVec3*) (base + 0x28c);
+		Vector mn = *(Vector*) (base + 0x28c);
 		mn += b.m_pos;
-		sVec3 mx = *(sVec3*) (base + 0x298);
+		Vector mx = *(Vector*) (base + 0x298);
 		mx += b.m_pos;
 		if (mn.m_x < lo.m_x) {
 			lo.m_x = mn.m_x;

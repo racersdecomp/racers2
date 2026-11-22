@@ -65,8 +65,8 @@ inline int FUN_inline_BhStealthed(cBhRacer* p_racer) { return IsStealthy((cLegoR
 
 // A node of a car AI track (0x24 bytes at 0xa8 + index * 0x24): a position and a direction.
 struct sBhTrackNode {
-	sVec3 m_pos; // 0x00
-	sVec3 m_dir; // 0x0c
+	Vector m_pos; // 0x00
+	Vector m_dir; // 0x0c
 	char m_unk0x18[0x24 - 0x18];
 };
 struct sBhTrack {
@@ -82,7 +82,7 @@ struct sBhAIEntity {
 class cBhAIManager {
 public:
 	sBhAIEntity* GetAIObject(cObject* p_key) { return (sBhAIEntity*) ((cAIManager*) this)->GetAIObject(p_key); }
-	void FindNextPoint(sBhTrack** p_track, int* p_index, sVec3* p_pos, sVec3* p_dir, int p_a, int p_b, cObject* p_c)
+	void FindNextPoint(sBhTrack** p_track, int* p_index, Vector* p_pos, Vector* p_dir, int p_a, int p_b, cObject* p_c)
 	{
 		((cAISupervisor*) this)->FindNextPoint((cAISection**) p_track, p_index, (float*) p_pos, (float*) p_dir, p_a, p_b, (int) p_c);
 	}
@@ -90,7 +90,7 @@ public:
 // g_unk0x55449c->m_unk0x64 (cExplosionManager): spawns an effect.
 class cBhEffects {
 public:
-	void Initiate(sVec3* p_pos, float p_scale, int p_type) { ((cExplosionManager*) this)->Initiate(p_pos, p_scale, p_type); }
+	void Initiate(Vector* p_pos, float p_scale, int p_type) { ((cExplosionManager*) this)->Initiate(p_pos, p_scale, p_type); }
 };
 // The shadow object at model + 0x28.
 class cBhShadow {
@@ -127,13 +127,13 @@ public:
 	void CheckForTargettingChange(int p_direction);
 	int TrackTarget();
 	int AttackTarget();
-	void FlyTowardsPoint(sVec3* p_target, int p_mode);
+	void FlyTowardsPoint(Vector* p_target, int p_mode);
 
 	float m_unk0x194[8];             // 0x194 cos table
 	float m_unk0x1b4[8];             // 0x1b4 the same
 	float m_unk0x1d4;                // 0x1d4 time in the state
 	float m_unk0x1d8;                // 0x1d8 launch boost
-	sVec3 m_unk0x1dc;                // 0x1dc direction
+	Vector m_unk0x1dc;                // 0x1dc direction
 	int m_unk0x1e8;                  // 0x1e8 flare handle
 	float m_unk0x1ec;                // 0x1ec exhaust level
 	float m_unk0x1f0;                // 0x1f0 exhaust alpha
@@ -143,7 +143,7 @@ public:
 	sBhTrack* m_unk0x4c4;            // 0x4c4
 	int m_unk0x4c8;                  // 0x4c8
 	cObject* m_unk0x4cc;             // 0x4cc target racer
-	sVec3 m_unk0x4d0;                // 0x4d0 aim point
+	Vector m_unk0x4d0;                // 0x4d0 aim point
 	float m_unk0x4dc;                // 0x4dc speed
 	int m_unk0x4e0;                  // 0x4e0
 	cSoundVoice* m_unk0x4e4;         // 0x4e4 "Launch"

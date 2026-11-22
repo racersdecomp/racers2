@@ -185,7 +185,7 @@ inline short* FUN_inline_RainIndices(cIndexBufferView* p_ib)
 // the member stores around it keep their source order, as in the original.
 // match-only: the snow's init (worldsnow.cpp) matches with plain assignments, so this steers the
 // scheduling here rather than reconstructing a known helper.
-inline sVec3& FUN_inline_RainCopy(sVec3& p_dst, const sVec3& p_src)
+inline Vector& FUN_inline_RainCopy(Vector& p_dst, const Vector& p_src)
 {
 	p_dst = p_src;
 	return p_dst;
@@ -234,7 +234,7 @@ void cWorldRain::Initialise()
 	m_detail = g_renderer->m_unk0x4d0 > 6;
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_drops = (sVec3*) mm->GetMemory(m_numDrops * 0xc, "Rain drops");
+	m_drops = (Vector*) mm->GetMemory(m_numDrops * 0xc, "Rain drops");
 	SetupRainDrops();
 
 	sRainMaterialParams materialDesc;
@@ -413,9 +413,9 @@ static inline sVec3C FUN_inline_Column2(const sMatrix33& p_m)
 int cWorldRain::VTable0x04()
 {
 	int spawn = 0;
-	sVec3 delta;
-	sVec3 hi = m_pos;
-	sVec3 lo = m_pos;
+	Vector delta;
+	Vector hi = m_pos;
+	Vector lo = m_pos;
 
 	if (g_unk0x67bafc != 0) {
 		m_outside = ((int*) g_unk0x67bafc)[3] != 1;
@@ -461,7 +461,7 @@ int cWorldRain::VTable0x04()
 
 	// Keep the drops in the box around the camera and move them.
 	int i;
-	sVec3* drop = m_drops;
+	Vector* drop = m_drops;
 	for (i = 0; i < m_numDrops; i++, drop++) {
 		if (drop->m_x > hi.m_x) {
 			drop->m_x = drop->m_x - 20.0f;
@@ -648,17 +648,17 @@ inline void FUN_inline_RainAdd(float& p_v, float p_d)
 void cWorldRain::VTable0x0c(int p_a)
 {
 	sMatrix33* matrix = FUN_inline_RainBody(m_owner)->GetMatrix();
-	sVec3 dir;
+	Vector dir;
 	dir.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	dir *= 10.0f;
 
-	sVec3* camPos = FUN_inline_RainBody(m_owner)->GetPos();
-	sVec3 cpos = *camPos;
-	sVec3 side = *camPos;
+	Vector* camPos = FUN_inline_RainBody(m_owner)->GetPos();
+	Vector cpos = *camPos;
+	Vector side = *camPos;
 	side += dir;
 
-	sVec3* pos = &m_pos;
-	sVec3 d = *pos;
+	Vector* pos = &m_pos;
+	Vector d = *pos;
 	*pos = side;
 	d -= side;
 	if ((float) sqrt(d.FUN_00431ef0(d)) > 5.0f) {
@@ -679,9 +679,9 @@ void cWorldRain::VTable0x0c(int p_a)
 	color.m_b = 1.0f;
 	color.m_a = 1.0f;
 	sQuat identity;
-	*(sVec3*) &identity = sVec3C(0.0f, 0.0f, 0.0f);
+	*(Vector*) &identity = sVec3C(0.0f, 0.0f, 0.0f);
 	identity.m_w = 1.0f;
-	sVec3 zero;
+	Vector zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
@@ -717,47 +717,47 @@ void cWorldRain::VTable0x0c(int p_a)
 	if (vb->VTable0x04(0, 0, 1, 1) == 1) {
 		char* out = vb->VTable0x38(0) + vb->VTable0x3c();
 		int stride = vb->VTable0x2c();
-		sVec3* drop = m_drops;
+		Vector* drop = m_drops;
 		for (int i = 0; i < m_numDrops; i++, drop++) {
 			d.m_x = drop->m_x - cpos.m_x;
 			d.m_z = drop->m_z - cpos.m_z;
 			if (d.m_y * d.m_y + (d.m_x * d.m_x + d.m_z * d.m_z) >= 2.25f) {
-				sVec3* v = (sVec3*) out;
+				Vector* v = (Vector*) out;
 				*v = *drop;
 				out += stride;
 
-				v = (sVec3*) out;
+				v = (Vector*) out;
 				v->m_x = side.m_x + drop->m_x;
 				v->m_y = side.m_y + drop->m_y;
 				v->m_z = side.m_z + drop->m_z;
 				out += stride;
 
 				if (m_detail) {
-					sVec3 p;
+					Vector p;
 					p.m_y = dir.m_y + drop->m_y;
 					float x = dir.m_x + drop->m_x;
 					p.m_x = x;
 					float z = dir.m_z + drop->m_z;
 					p.m_z = z;
-					sVec3 q = p;
+					Vector q = p;
 
 					p.m_z = z - 0.015f;
-					v = (sVec3*) out;
+					v = (Vector*) out;
 					*v = p;
 					out += stride;
 
 					q.m_x = x - 0.015f;
-					v = (sVec3*) out;
+					v = (Vector*) out;
 					*v = q;
 					out += stride;
 
 					FUN_inline_RainAdd(p.m_z, 0.03f);
-					v = (sVec3*) out;
+					v = (Vector*) out;
 					*v = p;
 					out += stride;
 
 					FUN_inline_RainAdd(q.m_x, 0.03f);
-					v = (sVec3*) out;
+					v = (Vector*) out;
 					*v = q;
 					out += stride;
 				}
@@ -844,8 +844,8 @@ void cWorldRain::VTable0x10()
 	}
 }
 
-// A vector built in place (sVec3 is an aggregate).
-struct sRainVec3C : public sVec3 {
+// A vector built in place (Vector is an aggregate).
+struct sRainVec3C : public Vector {
 	sRainVec3C(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -867,7 +867,7 @@ void cWorldRain::SetupRainDrops()
 
 	m_intensity = (m_outside == 0) ? 0.0f : 1.0f;
 
-	sVec3* drop = m_drops;
+	Vector* drop = m_drops;
 	for (i = 0; i < m_numDrops; i++, drop++) {
 		sRainVec3C offset((FUN_inline_Rand() - 1.0f - 0.5f) * 20.0f, (FUN_inline_Rand() - 1.0f - 0.5f) * 20.0f,
 			(FUN_inline_Rand() - 1.0f - 0.5f) * 20.0f);

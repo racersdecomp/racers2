@@ -50,7 +50,7 @@ void sUnk0x44cb90::FUN_0044cb90()
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = 0;
-	sVec3 v;
+	Vector v;
 	v.m_x = 0;
 	v.m_y = 1.0f;
 	v.m_z = 0;

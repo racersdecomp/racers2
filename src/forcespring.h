@@ -23,7 +23,7 @@ public:
 	virtual int PreparePhysics();            // slot 2: set up (returns 0)
 	virtual int UpdatePhysics();            // slot 3: solve
 
-	sVec3 m_unk0xc0;      // 0xc0
+	Vector m_unk0xc0;      // 0xc0
 };
 
 // What a contact's shapes are (a cUnk0x54, stubs.h) with the one virtual this unit calls: slot 0x38,
