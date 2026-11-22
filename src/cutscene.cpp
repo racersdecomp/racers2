@@ -173,7 +173,7 @@ public:
 	virtual void VTable0x30();
 	virtual void VTable0x34();
 	virtual void VTable0x38();
-	virtual void VTable0x3c(cUnk0x47fe40Sound* p_sound);
+	virtual void VTable0x3c(cSoundVoice* p_sound);
 };
 
 // FUNCTION: LEGORACERS2 0x47f330
