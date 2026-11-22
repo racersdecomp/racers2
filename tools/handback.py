@@ -433,6 +433,19 @@ def queue_counts(reason):
     return tuple(int(x) for x in m.groups()) if m else None
 
 
+def role_of(ctx, tag):
+    """matcher / research / tool: pool_state role if the tag is still listed, else a b<N> tag is a matcher, else a
+    tag with a LAUNCH line in queue.md is a non-matcher (research); None when unknown"""
+    r = load_state(ctx)['running'].get(tag, {}).get('role')
+    if r:
+        return r
+    if re.match(r'^b\d+$', tag):
+        return 'matcher'
+    if re.search(r'^- LAUNCH %s \(' % re.escape(tag), ctx.read('queue.md'), re.M):
+        return 'research'
+    return None
+
+
 def verification(ctx, tag, wt):
     """compact VERIFICATION lines (a list of str) for the coordinator"""
     L = []
@@ -444,8 +457,11 @@ def verification(ctx, tag, wt):
                  (e.get('landed_head') or '-')[:7], (e.get('reason') or '')[:150]))
     blob = wt + '\n' + (e.get('reason', '') + '\n' + e.get('note', '') if e else '')
     src = touches_src(e) if e else None
+    role = role_of(ctx, tag)
     if src is False:
         L.append('gates: tools/notes-only landing (no src/ change): fp/rt/data gates n/a')
+    elif role in ('research', 'tool') and src is not True:
+        L.append('gates: n/a (role %s, no src/ change recorded): %s' % (role, ' '.join('%s=n/a' % n for n, _ in GATES)))
     else:
         miss = [n for n, rx in GATES if not (re.search(rx, blob, re.I) or (n == 'precheck' and e and e['status'] == 'LANDED'))]
         L.append('gates%s: %s' % (' (src change unknown)' if src is None else '',
@@ -585,7 +601,16 @@ def cmd_status(ctx, a):
     ids = free_ids(ctx)
     print('NEXT free tag b%d; next free rule ids: %s' % (next_free_number(ctx), ' '.join('%s%d' % kv for kv in sorted(ids.items()))))
     hl = re.findall(r'headline\D{0,12}(\d{3,5})(?:\s*(?:->|→|to)\s*(\d{3,5}))?', ctx.read('queue.md'), re.I)
+    cached = None      # counts.py HEADLINE line cached by the last landing (notes/headline_cache.txt, written by land.py/ship.py or by hand)
+    cp = ctx.p('headline_cache.txt')
+    if os.path.exists(cp):
+        m = re.search(r'HEADLINE[^:]*:\s*(\d+) of (\d+)', open(cp, encoding='utf-8').read())
+        cached = m.groups() if m else None
     qc = [queue_counts(e.get('reason')) for e in es if e['status'] == 'LANDED' and queue_counts(e.get('reason'))]
+    if cached:
+        print('HEADLINE: %s of %s (counts.py, cached by the last landing)%s' % (cached[0], cached[1],
+              '; last regression-gated landing %d at 100%%' % qc[-1][2] if qc else ''))
+        return
     print('HEADLINE: %s%s' % (('%s (last DONE line in queue.md)' % (hl[-1][1] or hl[-1][0])) if hl else 'n/a',
                               '; last regression-gated landing %d at 100%%' % qc[-1][2] if qc else ''))
 
@@ -678,6 +703,15 @@ def selftest():
         out = run('--dry-run', 'finish', 't3', '--summary', 'S3', '--accept-all')
         assert 'n/a' in out and 'fporder=MISSING' not in out and 'Q17 <- entry' in out, out
         del os.environ['HANDBACK_SRC_CHANGED']
+        # role research / tool, src change unknown (no git data for the fake entry): gates print n/a, not MISSING
+        ent(900003, 'w/res1', 'LANDED', 'OK notes only')
+        w('workers/res1.md', '# res1\nresearch note\n')
+        w('queue.md', r('queue.md') + '- LAUNCH res1 (2026-11-22, Sonnet, core_brief): research. Pool: res1. Next free tag b191.\n')
+        out = run('finish', 'res1', '--summary', 'S', '--accept-none')
+        assert 'gates: n/a (role research' in out and 'MISSING' not in out, out
+        w('headline_cache.txt', 'HEADLINE game functions at 100%: 4999 of 5506 (incl. 3 atexit thunks); 100%* 7\n')
+        assert '4999 of 5506 (counts.py, cached' in run('status')
+        os.remove(os.path.join(n, 'headline_cache.txt'))
         out = run('status')
         assert 'POOL' in out and 'QUEUE: 0 pending' in out and 'landed' in out and 'NEXT free tag b191' in out and 'HEADLINE' in out, out
         out = run('--dry-run', 'start', 'zz9', '--model', 'Sonnet', '--role', 'matcher', '--what', 'try zz9')

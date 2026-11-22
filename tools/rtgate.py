@@ -20,7 +20,7 @@ also compares screenshot pixels - that needs the display awake. Without $LR2_SHA
                   racing at the end, clean exit) and the behaviour check: the race-aligned first divergence from the
                   zero-hook reference must not be earlier than baseline race_first_frame (10**9 = none allowed)
    (iii) builder: `scenario builder --fresh` (adventure character builder; bld1) PASS + clean exit
-   the STANDALONE exe (build/LEGORacers2.exe, `--exe ours`; sb2), unless --skip ours:
+   the STANDALONE exe ($LR2_BUILD or build/, LEGORacers2.exe, `--exe ours`; sb2), unless --skip ours:
    (iv)  ours-menu: `visual menu --exe ours --close --json` vs baseline ours_menu_visual, rules as (i)
    (v)   ours-race: `statediff race --exe ours --close --json` vs baseline ours_race_first_frame, rules as (ii)
          (the standalone exe reads our own data: the 3-row AI tuning table bug of rt7 showed only here)
@@ -178,8 +178,11 @@ def race_check(base, key, extra, ship=False):
 
 def ours_ready():
     """Standalone exe present and the tap DLL / symbols rebuilt for it -> None, else the reason."""
-    if not os.path.exists(os.path.join(ROOT, "build", "LEGORacers2.exe")):
-        return "no build/LEGORacers2.exe (run tools/cmp.sh)"
+    sys.path.insert(0, os.path.join(ROOT, "tools"))
+    import builddir  # $LR2_BUILD (a name under the worktree root) or build/, like cmp.sh and sb.py
+    bn = builddir.name()
+    if not os.path.exists(os.path.join(builddir.default(), "LEGORacers2.exe")):
+        return "no %s/LEGORacers2.exe (run tools/cmp.sh)" % bn
     p = subprocess.run([sys.executable, os.path.join(ROOT, "tools", "sb.py"), "build"], cwd=ROOT, capture_output=True,
                        text=True, errors="replace", timeout=600)
     return None if p.returncode == 0 else "sb.py build failed: " + (p.stdout + p.stderr).strip()[-300:]
