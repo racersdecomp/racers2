@@ -816,6 +816,12 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int* p_last)
 	return sound->VTable0x44(owner, &name);
 }
 
+// FUNCTION: LEGORACERS2 0x438e50
+cTextBoxManager::cTextBoxManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+{
+	m_boxes[0] = 0;
+}
+
 // FUNCTION: LEGORACERS2 0x438e80
 int cTextBoxManager::VTable0x50()
 {
