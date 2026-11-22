@@ -978,9 +978,9 @@ int cSteamPoint::VTable0x18(float p_time)
 					node->m_unk0x00 = m_velocity;
 					node->FUN_0048b0c0(sColorBGRA(0, 0, 0, 0));
 					float rate = (1000.0f / g_unk0x579114) * 0.001f;
-					node->m_unk0x4c = 0;
 					cRandomFloat* rng2 = &FUN_004b99b0()->m_float1;
 					*(float*) &node->m_unk0x50 = (((rng2->FUN_inline_Next() - 1.0f) * rate) * 0.25f) + rate;
+					node->m_unk0x4c = 0;
 					rng2 = &FUN_004b99b0()->m_float1;
 					float half = m_rate * 0.5f;
 					float r2 = rng2->FUN_inline_Next() - 1.0f;
