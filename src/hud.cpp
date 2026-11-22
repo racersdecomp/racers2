@@ -910,7 +910,7 @@ void cHud::FUN_00430090()
 				key = 0;
 				break;
 			}
-			char buffer[12];
+			char buffer[16];
 			sprintf(buffer, "%d", count.FUN_00410f50(key));
 			m_texts[index]->FUN_004b3b70(buffer, 4, 0);
 		}
