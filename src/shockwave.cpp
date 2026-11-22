@@ -89,21 +89,21 @@ void cWeaponShockwave::InitialiseObject()
 		tex = g_renderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 		m_sparks.m_tex = tex;
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
-		static String24 chargeSfxName("SWCharge"); // match-only names x3 (names4, D37): keep the .bss order; re-choose on key change
-		static String24 fireSfxName("SWFire");
-		static String24 rumbleSfxName("SWRumble");
-		static sFileName chargeFile("Game Data\\sounds\\weapons\\swcharge.vag");
-		static sFileName fireFile("Game Data\\sounds\\weapons\\swfire.vag");
-		static sFileName rumbleFile("Game Data\\sounds\\weapons\\swrumble.vag");
-		static sInitSoundEffect chargeDesc(m_name, chargeSfxName, chargeFile);
-		static sInitSoundEffect fireDesc(m_name, fireSfxName, fireFile);
-		static sInitSoundEffect rumbleDesc(m_name, rumbleSfxName, rumbleFile);
-		sm->VTable0x34((sSoundDesc*) &chargeDesc, this, 0);
-		sm->VTable0x34((sSoundDesc*) &fireDesc, this, 0);
-		sm->VTable0x34((sSoundDesc*) &rumbleDesc, this, 0);
-		m_unk0x6b0 = sm->VTable0x44(this, &chargeSfxName);
-		m_unk0x6b4 = sm->VTable0x44(this, &fireSfxName);
-		m_unk0x6b8 = sm->VTable0x44(this, &rumbleSfxName);
+		static String24 SFXName1("SWCharge"); // PS2 names (the .bss order is a hash walk over them, D37)
+		static String24 SFXName2("SWFire");
+		static String24 SFXName3("SWRumble");
+		static sFileName SFXFile1("Game Data\\sounds\\weapons\\swcharge.vag");
+		static sFileName SFXFile2("Game Data\\sounds\\weapons\\swfire.vag");
+		static sFileName SFXFile3("Game Data\\sounds\\weapons\\swrumble.vag");
+		static sInitSoundEffect SFXCharge(m_name, SFXName1, SFXFile1);
+		static sInitSoundEffect SFXFire(m_name, SFXName2, SFXFile2);
+		static sInitSoundEffect SFXRumble(m_name, SFXName3, SFXFile3);
+		sm->VTable0x34((sSoundDesc*) &SFXCharge, this, 0);
+		sm->VTable0x34((sSoundDesc*) &SFXFire, this, 0);
+		sm->VTable0x34((sSoundDesc*) &SFXRumble, this, 0);
+		m_unk0x6b0 = sm->VTable0x44(this, &SFXName1);
+		m_unk0x6b4 = sm->VTable0x44(this, &SFXName2);
+		m_unk0x6b8 = sm->VTable0x44(this, &SFXName3);
 		m_unk0x6b0->VTable0x18(1.0f, 1.0f);
 		m_unk0x6b0->VTable0x1c(1.0f);
 		m_unk0x6b0->VTable0x08(0x140);

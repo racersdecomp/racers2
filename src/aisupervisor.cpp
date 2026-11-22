@@ -781,14 +781,15 @@ void cLegoRacer::InitialiseObject()
 	if (m_unk0xa8 != 0) {
 		AT(int, m_unk0xa8, 0x180) = (int) m_unk0x1e8;
 	}
+	int idx = m_unk0x58;
 	AF(int, 0xd8) = 0;
 	AF(int, 0x12c) = 0x42b40000;
 	m_unk0x124 = 0;
-	sAIPlayerSetup* setup = &((sAIPlayerSetup*) ((char*) FUN_inline_AIGame() + 0x4c))[m_unk0x58];
+	sAIPlayerSetup* setup = &((sAIPlayerSetup*) ((char*) FUN_inline_AIGame() + 0x4c))[idx];
 	m_unk0x64 = setup->m_unk0x08;
 	SetRacerControl(setup->m_unk0x0c);
-	m_unk0x6c = setup->m_unk0x0c;
 	AF(float, 0xe4) = 1.0f;
+	m_unk0x6c = setup->m_unk0x0c;
 	AF(int, 0xe8) = 0;
 	AF(int, 0xec) = 0;
 	unsigned char zero = (unsigned char) FUN_inline_FloatToInt(0.0f);
@@ -1121,7 +1122,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 				p_distance = 32.0f;
 			}
 			target.m_y = target.m_y + p_distance;
-			p_camera->PointAtThereFromHere(&target, &position, &dir);
+			p_camera->PointAtThereFromHere(target, position, dir);
 			sMatrix33* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
 			Vector right;
 			right.FUN_inline_Set(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
@@ -1251,7 +1252,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		offset = current;
 	}
 	want = offset;
-	p_camera->PointAtThereFromHere(&want, &pos, &lift);
+	p_camera->PointAtThereFromHere(want, pos, lift);
 	*prev = *((cMobileBody*) ((char*) p_camera + 0x58))->GetPos();
 	if ((m_unk0xd8 & 0x100) != 0) {
 		// the original overwrites want with the eye and pos with the look-at point, and the final
@@ -1264,7 +1265,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		pos.m_x = pos.m_x - forward.m_x * 10.0f;
 		pos.m_y = pos.m_y - forward.m_y * 10.0f;
 		pos.m_z = pos.m_z - forward.m_z * 10.0f;
-		p_camera->PointAtThereFromHere(&want, &pos, &lift);
+		p_camera->PointAtThereFromHere(want, pos, lift);
 	}
 	unsigned int cameraFlags = FUN_inline_AIView()->m_unk0x17c->m_unk0x178;
 	if ((cameraFlags & 0x1000) != 0 && (cameraFlags & 0x400) == 0) {

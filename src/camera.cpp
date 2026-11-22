@@ -538,11 +538,11 @@ int cCamera::PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target)
 }
 
 // FUNCTION: LEGORACERS2 0x4bb120
-int cCamera::PointAtThereFromHere(const Vector* p_a, const Vector* p_b, const Vector* p_c)
+int cCamera::PointAtThereFromHere(const Vector& p_a, const Vector& p_b, const Vector& p_c)
 {
-	SetPos(p_a);
+	SetPos(&p_a);
 	sQuat rot = *GetRot();
-	rot.CreateLineOfSightOri(*p_b, *p_a, *p_c, 0);
+	rot.CreateLineOfSightOri(p_b, p_a, p_c, 0);
 	SetRot(&rot);
 	return 1;
 }

@@ -662,10 +662,11 @@ int cWeaponPickupBandRenderer::VTable0x04()
 	euler->m_z = m_unk0x24.m_z + euler->m_z;
 	m_unk0x30.RotAnglesToMatrix(*euler);
 	unsigned char* c = g_renderer->FUN_004be460(buffer, m_unk0x10 >> 16, 0x3ff, 0x3ff);
-	m_unk0x5c.m_r = c[2] * (1.0f / 255.0f);
-	m_unk0x5c.m_g = c[1] * (1.0f / 255.0f);
-	m_unk0x5c.m_b = c[0] * (1.0f / 255.0f);
-	m_unk0x5c.m_a = c[3] * (1.0f / 255.0f);
+	sMaterialColourValue* colour = &m_unk0x5c;
+	colour->m_r = c[2] * (1.0f / 255.0f);
+	colour->m_g = c[1] * (1.0f / 255.0f);
+	colour->m_b = c[0] * (1.0f / 255.0f);
+	colour->m_a = c[3] * (1.0f / 255.0f);
 	sMaterialColourValue* emissive = &m_unk0x58->m_emissive;
 	emissive->m_r = m_unk0x5c.m_r;
 	emissive->m_g = m_unk0x5c.m_g;

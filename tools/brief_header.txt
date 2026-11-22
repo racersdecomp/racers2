@@ -9,8 +9,10 @@ Read {core} and follow it; do NOT read notes/worktree_brief.md or notes/big_brie
 Standing rules:
 - Python only as `python path/to/script.py` (Write the script into build/scratch-{tag}/) or `python -c "..."`; NEVER `python -`
   with stdin or a heredoc, never a bare `python`.
-- NEVER `git stash`; never kill processes by name; leave no child processes running; do not poll or sleep-loop (long jobs
-  with run_in_background and wait for the notification).
+- NEVER `git stash`; never kill processes by name; leave no child processes running; do not poll or sleep-loop. Run long jobs
+  in the FOREGROUND with a long timeout (up to 600000 ms); only a job that can exceed 10 minutes goes to run_in_background,
+  and then you block on it with one foreground wait command (repeat if it times out). Do NOT end your turn while your own
+  job is still running: every such stop pings the coordinator with nothing to act on.
 - Work only in your worktree; the only file you may write outside it is notes/workers/{tag}.md. No web fetches.
 - Commit early and often (git add specific files); before reporting `git merge integration`, rebuild, re-run the gates.
 - Notes: {notes} (keep current at every commit; one `FN 0xADDR old->new class: verdict` line per function).

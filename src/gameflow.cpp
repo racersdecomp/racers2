@@ -1135,7 +1135,7 @@ int cSecondaryManager::FUN_00428bf0()
 // FUNCTION: LEGORACERS2 0x428c50
 void cSecondaryManager::ChooseCars()
 {
-	sGfColor colors[8];
+	sCharacterInfo colors[8];
 	int models[8];
 	int i;
 	for (i = 0; i < 8; i++) {
@@ -1146,7 +1146,7 @@ void cSecondaryManager::ChooseCars()
 		c[3] = 0;
 	}
 
-	int forced = ChooseAIPlayers(colors[0].m_c, models);
+	int forced = ChooseAIPlayers(colors, models);
 	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
 		sGfPlayer* player = GfPlayer(i);
 		int type = player->m_type;
@@ -1158,7 +1158,7 @@ void cSecondaryManager::ChooseCars()
 			else {
 				if (((sGfRace*) gpRaceData)->m_unk0x04) {
 					cStoryManager* save = g_unk0x554484;
-					player->m_color = *(sGfColor*) save->FUN_00410c10(i != 0, (int*) player->m_unk0x334);
+					player->m_color = *(sCharacterInfo*) save->FUN_00410c10(i != 0, (int*) player->m_unk0x334);
 					if (((sGfRace*) gpRaceData)->m_unk0x08 == 4 && ((sGfRace*) gpRaceData)->m_unk0x0c == 0) {
 						player->m_car = *(sGfCarData*) m_unk0x180[0x2d];
 					}
@@ -1181,7 +1181,7 @@ void cSecondaryManager::ChooseCars()
 }
 
 // FUNCTION: LEGORACERS2 0x428e40
-int cSecondaryManager::ChooseAIPlayers(int* p_colors, int* p_models)
+int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_models)
 {
 	cGfG554494* characters = (cGfG554494*) g_unk0x554494;
 	sGfRace* race = ((sGfRace*) gpRaceData);
@@ -1236,7 +1236,7 @@ int cSecondaryManager::ChooseAIPlayers(int* p_colors, int* p_models)
 				break;
 			}
 
-			characters->GetCharacterInfo(g_unk0x543734[index].m_name, p_colors + i * 4);
+			characters->GetCharacterInfo(g_unk0x543734[index].m_name, &p_characters[i]);
 			int model = g_unk0x543734[index].m_model;
 			*pm = model;
 			if (model == -2) {
@@ -1251,7 +1251,7 @@ int cSecondaryManager::ChooseAIPlayers(int* p_colors, int* p_models)
 		return 0;
 	}
 
-	sGfColor color;
+	sCharacterInfo color;
 	color.m_c[0] = 0;
 	color.m_c[1] = 0;
 	color.m_c[2] = 0;
@@ -1259,7 +1259,7 @@ int cSecondaryManager::ChooseAIPlayers(int* p_colors, int* p_models)
 	characters->GetCharacterInfo(g_unk0x543734[5].m_name, &color);
 	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
 		if (GfPlayer(i)->m_type == 1) {
-			*(sGfColor*) (p_colors + i * 4) = color;
+			p_characters[i] = color;
 			p_models[i] = 0x1a;
 		}
 	}
