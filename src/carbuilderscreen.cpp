@@ -1218,12 +1218,11 @@ void cCarBuilderScreen::FUN_00468f40()
 								else {
 									rowEnd |= 1;
 								}
-								int a = acc[k] + rem[k];
-								acc[k] = a;
 								left[k] = quot[k];
-								if (a >= cols[k]) {
+								acc[k] += rem[k];
+								if (acc[k] >= cols[k]) {
 									left[k] = quot[k] + 1;
-									acc[k] = a - cols[k];
+									acc[k] -= cols[k];
 								}
 							}
 						}

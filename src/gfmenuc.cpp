@@ -311,8 +311,8 @@ void cGfMenuC::FUN_00412770(float p_time)
 		if (m_fading) {
 			m_fadeTimer = m_fadeTimer - p_time;
 			if (m_fadeTimer <= 0.0f) {
-				int show = 0;
 				m_fading = 0;
+				int show = 0;
 				if (m_mode == 0) {
 					show = 1;
 				}

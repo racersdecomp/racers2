@@ -1080,8 +1080,8 @@ int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
 		second[1] = 2;
 		second[2] = 2;
 		first[0] = 0;
-		first[1] = 0;
 		second[0] = 1;
+		first[1] = 0;
 		first[2] = 1;
 		kind -= 4;
 		int axisIdx = kind / 3;

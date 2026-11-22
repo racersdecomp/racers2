@@ -955,8 +955,8 @@ int cSteamPoint::VTable0x18(float p_time)
 		FUN_004d0a00();
 	}
 
-	sUnk0x67a318Node** slot = m_particles;
 	int i = 0;
+	sUnk0x67a318Node** slot = m_particles;
 	if (0 < m_numParticles) {
 		do {
 			sUnk0x67a318Node** current = slot;

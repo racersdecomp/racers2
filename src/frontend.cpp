@@ -2028,9 +2028,9 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 	float helpScale = g_unk0x5302a8;
 	sVec2 helpPos = *(sVec2*) &g_unk0x561728;
 	int rec[4];
-	m_unk0x228 = -1;
 	m_unk0x1dc = 0;
 	m_unk0x1e8 = 1;
+	m_unk0x228 = -1;
 	m_unk0x1ec = 0;
 	m_unk0x1e0 = 0;
 	for (i = 0; i < 5; i++) {

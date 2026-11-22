@@ -117,8 +117,8 @@ int cTerrain2::FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, 
 	sTerrainTile* tile;
 	sTerrainTile* prevTile;
 	sTerrainMip* prevMip;
-	int* flag = g_unk0x67a51c;
 	float maxY = -2147483648.0f;
+	int* flag = g_unk0x67a51c;
 	int open;
 	sHullVertex* vert;
 	int x;

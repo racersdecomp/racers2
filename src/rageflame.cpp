@@ -304,8 +304,8 @@ void cRageFlame::VTable0x0c(int p_a)
 	uvB[1] = 0.9f;
 	int i;
 	if (m_unk0x443c == 1) {
-		m_unk0x443c = 0;
 		sRageFlameTrail* trail = m_trails;
+		m_unk0x443c = 0;
 		for (i = 0; i < m_count; i++, trail++) {
 			if (trail->m_next == 0) {
 				float total = 0.0f;

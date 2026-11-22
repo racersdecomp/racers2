@@ -690,8 +690,8 @@ void cModel::FUN_004a8140(const char* p_name, cFile* p_file, int p_unique, int p
 {
 	cFile* file = p_file;
 	int streamed = 0;
-	int local84 = 0; // running vertex total (never read)
 	int totalMeshes = 0;
+	int local84 = 0; // running vertex total (never read)
 	int numBitmaps;
 	int numMaterials;
 	int geoTag;

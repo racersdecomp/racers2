@@ -448,8 +448,8 @@ void cSea::FUN_004fed90()
 	float low = m_desc.m_level - m_desc.m_depth;
 	m_unk0x1d4 = 0;
 	m_unk0x1d0 = 0;
-	m_unk0x1cc = 0;
 	float top = m_desc.m_depth + m_desc.m_level;
+	m_unk0x1cc = 0;
 	m_unk0x1c8 = 0;
 	if (m_desc.m_terrainName.m_name[0]) {
 		m_unk0x248 = (cTerrain2*) FUN_004a37f0(&m_desc.m_terrainName, 1, 0);

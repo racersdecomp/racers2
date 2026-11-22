@@ -365,8 +365,8 @@ int cTornado::VTable0x18(float p_time)
 			base.m_z = base.m_z + off.m_z;
 			m_unk0x198 = base;
 		}
-		float* w = &m_unk0x1c0[6];
 		int n = 6;
+		float* w = &m_unk0x1c0[6];
 		do {
 			int v = n + 6;
 			n--;
