@@ -626,9 +626,6 @@ void cCinematicOperator::DoFirstPersonView()
 	a.m_x = up.m_x * 3.0f + a.m_x;
 	a.m_y = up.m_y * 3.0f + a.m_y;
 	a.m_z = up.m_z * 3.0f + a.m_z;
-	up.m_x = 0;
-	up.m_y = 1.0f;
-	up.m_z = 0;
 	len = len * 1.25f;
 	a.m_x = fwd.m_x * len + a.m_x;
 	a.m_y = fwd.m_y * len + a.m_y;
@@ -637,7 +634,8 @@ void cCinematicOperator::DoFirstPersonView()
 	b.m_x = fwd.m_x * 10.0f + b.m_x;
 	b.m_y = fwd.m_y * 10.0f + b.m_y;
 	b.m_z = fwd.m_z * 10.0f + b.m_z;
-	m_unk0x04->PointAtThereFromHere(&a, &b, &up);
+	// The world up is a temporary (PS2: const Vector& parameters); its slot is the dead column's.
+	m_unk0x04->PointAtThereFromHere(&a, &b, &sVec3C(0.0f, 1.0f, 0.0f));
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 }
 

@@ -33,7 +33,7 @@ struct sFlareDesc {
 // One flare.
 // SIZE 0x18
 struct sFlareEntry {
-	sUnk0x67a318Node* m_node; // 0x00
+	cParticle* m_node; // 0x00
 	cObject* m_attach;        // 0x04
 	sVec3 m_offset;           // 0x08
 	unsigned int m_color;     // 0x14

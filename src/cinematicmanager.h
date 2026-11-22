@@ -186,7 +186,7 @@ public:
 	int VTable0x14() { return 0; }
 	cCinematicDirector();
 	~cCinematicDirector();
-	virtual void FUN_004a2f10();
+	virtual void InitialiseObject();
 	virtual void ShutDownObject();
 
 	static cCinematicDirector* Instance();

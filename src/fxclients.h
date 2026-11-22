@@ -64,7 +64,7 @@ public:
 	// frames p_speed times a second.
 	void Initiate(sVec3* p_pos, float p_speed, int p_frames, int p_tex);
 
-	sUnk0x67a318Node* m_node; // 0x08
+	cParticle* m_node; // 0x08
 	sVec3 m_pos;              // 0x0c
 	int m_age;                // 0x18
 	int m_life;               // 0x1c
@@ -89,7 +89,7 @@ public:
 	// STUB, 675 bytes: starts the burst (called from 0x474xxx with a position, a size, a count...).
 	void Initiate(sVec3* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f);
 
-	sUnk0x67a318Node* m_nodes[1000]; // 0x008
+	cParticle* m_nodes[1000]; // 0x008
 	int m_count;                     // 0xfa8
 	sVec3 m_pos;                     // 0xfac
 	float m_time;                    // 0xfb8
@@ -231,12 +231,12 @@ public:
 	// STUBs: 0x4725d0 (812 bytes) binds the effect to a host object, 0x472900 (622 bytes) allocates
 	// and fills one more node.
 	void Initiate(sVec3* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e);
-	sUnk0x67a318Node* GetNewParticle();
+	cParticle* GetNewParticle();
 
-	void SetupParticleTexture(sUnk0x67a318Node* p_node);
+	void SetupParticleTexture(cParticle* p_node);
 	void ToggleDebrisObject(int p_a);
 
-	sUnk0x67a318Node* m_nodes[110]; // 0x008
+	cParticle* m_nodes[110]; // 0x008
 	float m_unk0x1c0;               // 0x1c0 age
 	float m_unk0x1c4;               // 0x1c4 life
 	float m_unk0x1c8;               // 0x1c8 time of the next spawn (mode 0)

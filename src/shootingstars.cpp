@@ -108,12 +108,12 @@ inline void FUN_inline_StarAdvance(cIndexBufferView* p_ib, int p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x479100
-void cShootingStars::FUN_004a2f10()
+void cShootingStars::InitialiseObject()
 {
 	sMaterialInfo material;
 	int i;
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	m_stars = new sShootingStar[m_params.m_count];
 

@@ -8,17 +8,17 @@
 cParticleManager g_unk0x67a318;
 
 // FUNCTION: LEGORACERS2 0x4bd2e0
-void cParticleManager::FUN_004a2f10()
+void cParticleManager::InitialiseObject()
 {
-	sUnk0x67a318Node* prev = 0;
+	cParticle* prev = 0;
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
-	m_pool = new sUnk0x67a318Node[4000];
+	m_pool = new cParticle[4000];
 	m_used = 0;
 	m_free = m_pool;
 
-	sUnk0x67a318Node* node = m_pool;
+	cParticle* node = m_pool;
 	for (int i = 0; i < 4000; i++) {
 		node->m_prev = prev;
 		prev = node;
@@ -102,9 +102,9 @@ void cParticleManager::UnregisterRenderer(cUnk0x67a318Client* p_client)
 }
 
 // FUNCTION: LEGORACERS2 0x4bd4f0
-sUnk0x67a318Node* cParticleManager::GetParticle()
+cParticle* cParticleManager::GetParticle()
 {
-	sUnk0x67a318Node* node = m_free;
+	cParticle* node = m_free;
 	if (node == 0) {
 		return 0;
 	}
@@ -131,11 +131,11 @@ sUnk0x67a318Node* cParticleManager::GetParticle()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd590
-void cParticleManager::FreeParticle(sUnk0x67a318Node* p_node)
+void cParticleManager::FreeParticle(cParticle* p_node)
 {
 	if (p_node) {
-		sUnk0x67a318Node* next = p_node->m_next;
-		sUnk0x67a318Node* prev = p_node->m_prev;
+		cParticle* next = p_node->m_next;
+		cParticle* prev = p_node->m_prev;
 		if (next) {
 			next->m_prev = prev;
 		}

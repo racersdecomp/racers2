@@ -23,7 +23,7 @@
 //
 // m_state (0xb4):  0 = visible and idle, 1 = fully faded out / collected (collision still reports),
 //                  2 = fading out (m_fade 1 -> 0), 3 = fading in (m_fade 0 -> 1).
-//                  A brick that is already in the save game never gets a model (see FUN_004a2f10).
+//                  A brick that is already in the save game never gets a model (see InitialiseObject).
 //
 // External callers (other units, 18 of them through the sUnk0x08 constructor 0x43b860 plus the save game
 // code through cSaveTracked::GoldenBrickCollected in gameprogress.h) only need FUN_0043c140 / GoldenBrickCollected
@@ -38,8 +38,8 @@ public:
 
 	// Slot 4 of the cObject vtable (0x43b550): clears the render flags (FUN_00439b50) or, when the
 	// brick is still in the world, builds the model instance, the shard models, the rotations and
-	// the particle slots. Ends with cGeneralStatic::FUN_004a2f10.
-	void FUN_004a2f10();
+	// the particle slots. Ends with cGeneralStatic::InitialiseObject.
+	void InitialiseObject();
 	// Slot 6 (0x43b980): per-frame update. Spins the rotation, spawns dust sprites into the ring buffer
 	// m_nodes (one every m_spawnInterval ticks), ages the live ones and runs the fade. Returns 0.
 	int VTable0x18(float p_time);
@@ -83,7 +83,7 @@ public:
 	float m_spawnInterval;       // 0x110 20.0f
 	int m_head;                  // 0x114 next slot of m_nodes
 	int m_count;                 // 0x118 0x55
-	sUnk0x67a318Node** m_nodes;  // 0x11c
+	cParticle** m_nodes;  // 0x11c
 	int m_texture;               // 0x120 "snowflake2.tga"
 	int m_counter;               // 0x124 updates since the last re-normalisation of m_rot
 };

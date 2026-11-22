@@ -123,7 +123,7 @@ public:
 	cTriggerManager();
 	virtual ~cTriggerManager();
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	int VTable0x18(float p_dt);
 	void ShutDownObject();
 
@@ -137,7 +137,7 @@ public:
 	float m_phase;                  // 0x68
 	cOverlay* m_sprites[3];   // 0x6c
 	cSoundVoice* m_voice;           // 0x78
-	sUnk0x67a318Node* m_node;       // 0x7c
+	cParticle* m_node;       // 0x7c
 	int m_texture;                  // 0x80
 };
 

@@ -39,9 +39,9 @@ static inline int FUN_inline_IsNamed(const String24* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4d6c00
-void cSplineLinker::FUN_004a2f10()
+void cSplineLinker::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_name = *(String24*) &m_desc->m_placement;
 	m_targetName = *(String24*) ((char*) m_desc + 0x4c);
 	{

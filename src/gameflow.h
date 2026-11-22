@@ -633,7 +633,7 @@ public:
 	struct sGfRaceCar* InformRaceHasFinished(); // ignores this
 	~cSecondaryManager();
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	int VTable0x18(float p_time); // slot 6: the per frame update
 	void ShutDownObject();
 	virtual int VTable0x50();

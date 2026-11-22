@@ -43,9 +43,9 @@ cThePits::~cThePits()
 }
 
 // FUNCTION: LEGORACERS2 0x451bb0
-void cThePits::FUN_004a2f10()
+void cThePits::InitialiseObject()
 {
-	cGeneralStatic::FUN_004a2f10();
+	cGeneralStatic::InitialiseObject();
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
 		if (!(m_flags & 8)) {

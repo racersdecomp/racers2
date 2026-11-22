@@ -9,7 +9,7 @@
 class cLegoTerrain : public cTerrain {
 public:
 	cLegoTerrain(sObjectDesc* p_desc);
-	virtual void FUN_004a2f10();
+	virtual void InitialiseObject();
 	virtual void ShutDownObject();
 };
 

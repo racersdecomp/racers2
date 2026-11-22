@@ -80,7 +80,7 @@ public:
 	cWeaponIcespikes(sGeneralMobileDesc* p_desc); // 0x485c90
 	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34: forwarder to cIceCrystalBody::FUN_00486a20
 
-	void FUN_004a2f10();           // slot 4: 0x485d40
+	void InitialiseObject();           // slot 4: 0x485d40
 	int VTable0x18(float p_time);  // slot 6: 0x486080
 	void ShutDownObject();           // slot 7: 0x485f90
 	int VTable0x20();              // slot 8: 0x486a70

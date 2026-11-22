@@ -12,7 +12,7 @@ void cEffectSparkles::Initialise()
 // FUNCTION: LEGORACERS2 0x47aa10
 void cEffectSparkles::VTable0x10()
 {
-	sUnk0x67a318Node** p = m_nodes;
+	cParticle** p = m_nodes;
 	for (int i = m_count; i > 0; i--, p++) {
 		g_unk0x67a318.FreeParticle(*p);
 	}
@@ -24,10 +24,10 @@ void cEffectSparkles::VTable0x10()
 int cEffectSparkles::VTable0x04()
 {
 	int i = 0;
-	sUnk0x67a318Node** p = m_nodes;
+	cParticle** p = m_nodes;
 	if (m_count > 0) {
 		do {
-			sUnk0x67a318Node* n = *p;
+			cParticle* n = *p;
 			float t = *(float*) &g_unk0x5790d0 + *(float*) &n->m_unk0x4c;
 			*(float*) &n->m_unk0x4c = t;
 			if (t > 0.5f) {
@@ -80,9 +80,9 @@ void cEffectSparkles::VTable0x08()
 // FUNCTION: LEGORACERS2 0x47abc0
 void cEffectSparkles::VTable0x0c(int)
 {
-	sUnk0x67a318Node** p = m_nodes;
+	cParticle** p = m_nodes;
 	((cRendererView*) gpRenderer)->VTable0x124(5);
-	sUnk0x67a318Node* n = *p;
+	cParticle* n = *p;
 	FUN_inline_SetSpriteState(n->m_unk0x20.m_unk0x00, n->m_unk0x48, n->m_unk0x38, n->m_unk0x34);
 	for (int i = m_count; i > 0; i--, p++) {
 		((cRendererView*) gpRenderer)->VTable0x148(*p);
@@ -94,7 +94,7 @@ void cEffectSparkles::VTable0x0c(int)
 void cEffectSparkles::StartSparkle(const sVec3* p_pos)
 {
 	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 3 && m_count != 500) {
-		sUnk0x67a318Node* n = g_unk0x67a318.GetParticle();
+		cParticle* n = g_unk0x67a318.GetParticle();
 		if (n) {
 			m_nodes[m_count] = n;
 			m_count++;

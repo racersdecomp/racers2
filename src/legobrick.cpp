@@ -177,7 +177,7 @@ cCarBrickManager::cCarBrickManager(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x43eb90
-void cCarBrickManager::FUN_004a2f10()
+void cCarBrickManager::InitialiseObject()
 {
 	gDetachedBricksManager.FUN_0043eac0();
 
@@ -280,7 +280,7 @@ void cCarBrickManager::FUN_004a2f10()
 		m_unk0x58->m_unk0x29c->FUN_004452f0(m_unk0x58);
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_unk0x70 = 0;
 	cLegoCarBrick** brick = m_unk0x64;
 	int count = m_unk0x5c->m_count;
@@ -289,7 +289,7 @@ void cCarBrickManager::FUN_004a2f10()
 		for (int i = 0; i < count; i++, offset += 0x14, brick++) {
 			if ((sBrickEntry*) ((char*) m_unk0x5c + offset + 0x24) != &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
 				cLegoCarBrick* b = *brick;
-				b->FUN_004a2f10();
+				b->InitialiseObject();
 				b->m_unk0x1b0 = 0;
 				AttatchBrickToCar(i, 0.0f);
 			}
@@ -546,9 +546,9 @@ static inline void FUN_inline_Flags(unsigned int* p_flags, unsigned int p_clear,
 }
 
 // FUNCTION: LEGORACERS2 0x43f920
-void cLegoCarBrick::FUN_004a2f10()
+void cLegoCarBrick::InitialiseObject()
 {
-	cGeneralMobile::FUN_004a2f10();
+	cGeneralMobile::InitialiseObject();
 	FUN_inline_Flags(&m_flags, 0xffe03fff, 0x2000);
 	if ((m_flags & 0x800000) == 0) {
 		if (m_unk0x18c->m_unk0x58->m_unk0x1bc->CanHaveShield() == 1) {

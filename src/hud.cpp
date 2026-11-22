@@ -287,9 +287,9 @@ static inline sVec2* FUN_inline_HudPos(cHUDManager* p_manager, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x42e070
-void cHUD::FUN_004a2f10()
+void cHUD::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	int owner = (int) m_manager->HUDMode;
 	if (owner == 0 || owner == 2) {
 		char name[0x20]; // orig: the String24 temporary sits 0x20 above this buffer
@@ -301,7 +301,7 @@ void cHUD::FUN_004a2f10()
 			model);
 		desc.m_head.m_flags = 0x200e;
 		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
-		pCPArrow->FUN_004a2f10();
+		pCPArrow->InitialiseObject();
 		unsigned int& flags = pCPArrow->m_flags;
 		flags |= 0x400000;
 	}
@@ -506,11 +506,11 @@ void cHUD::FUN_004a2f10()
 	String24 sample("Power spin");
 
 	// static local at 0x56bc98 (not a reccmp GLOBAL: D8)
-	// ?s_file@?1??FUN_004a2f10@cHUD@@QAEXXZ@4VsFileName@@A
+	// ?s_file@?1??InitialiseObject@cHUD@@QAEXXZ@4VsFileName@@A
 	static sFileName s_file("Game Data\\sounds\\front end\\Powrspin.vag");
 
 	// static local at 0x56bd38 (not a reccmp GLOBAL: D8)
-	// ?s_desc@?1??FUN_004a2f10@cHUD@@QAEXXZ@4VsSoundDesc@@A
+	// ?s_desc@?1??InitialiseObject@cHUD@@QAEXXZ@4VsSoundDesc@@A
 	static sHudSoundDesc s_desc(m_name, sample, s_file);
 
 	sound->VTable0x34((sSoundDesc*) &s_desc, this, 0);
@@ -2273,9 +2273,9 @@ cHUDManager::~cHUDManager()
 }
 
 // FUNCTION: LEGORACERS2 0x432ec0
-void cHUDManager::FUN_004a2f10()
+void cHUDManager::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_positions.InitialiseHUDPositions();
 	g_unk0x554488->LoadHUDTextures(HUDMode);
 	if (HUDMode == 0) {
@@ -2297,7 +2297,7 @@ void cHUDManager::FUN_004a2f10()
 		*(String24*) desc.m_head.m_name = String24(name);
 		cHUD* hud = new cHUD((sObjectDesc*) &desc);
 		pHUDs[i] = hud;
-		hud->FUN_004a2f10();
+		hud->InitialiseObject();
 		unsigned int& flags = pHUDs[i]->m_flags;
 		flags |= 0x400000;
 	}
@@ -2371,10 +2371,10 @@ struct sHudMatColour : public sMaterialColourValue {
 };
 
 // FUNCTION: LEGORACERS2 0x433160
-void cGreenHudArrowThing::FUN_004a2f10()
+void cGreenHudArrowThing::InitialiseObject()
 {
 	sMaterialInfo material;
-	cGeneralMobile::FUN_004a2f10();
+	cGeneralMobile::InitialiseObject();
 	material.m_diffuse = sHudMatColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sHudMatColour(2.0f, 2.0f, 2.0f, 2.0f);
 	material.m_specular = sHudMatColour(0.5f, 0.5f, 0.5f, 0.5f);

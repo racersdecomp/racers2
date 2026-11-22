@@ -77,7 +77,7 @@ int cLegoMechRacer::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x445f40
-void cLegoMechRacer::FUN_004a2f10()
+void cLegoMechRacer::InitialiseObject()
 {
 	int created = 0;
 	if (!(m_flags & 0x800000)) {
@@ -88,7 +88,7 @@ void cLegoMechRacer::FUN_004a2f10()
 		SetupFootsteps();
 	}
 
-	m_unk0x1f4->FUN_004a2f10();
+	m_unk0x1f4->InitialiseObject();
 	m_unk0x1e8 = m_unk0x1f4;
 	if (created == 1) {
 		cModel* model = m_unk0x1f4->m_unk0x48->m_unk0x08;
@@ -113,7 +113,7 @@ void cLegoMechRacer::FUN_004a2f10()
 	m_unk0x224 = 0.0f;
 	m_unk0x214 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_unk0x1f4->InitialiseWalkingValues(this, 1);
-	cLegoRacer::FUN_004a2f10();
+	cLegoRacer::InitialiseObject();
 	if (CanHaveShield() == 1) {
 		g_unk0x5543f8.AddToShieldAnimator(m_unk0x1f4->m_unk0x48, 0);
 	}

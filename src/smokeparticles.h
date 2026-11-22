@@ -38,7 +38,7 @@ public:
 	void MakeSmokeCloud(sVec3* p_center);                                 // ring of 64 particles
 	int FUN_004706d0(sVec3* p_pos, float p_life, unsigned int p_color);
 
-	sUnk0x67a318Node* m_particles[0x100]; // 0x004
+	cParticle* m_particles[0x100]; // 0x004
 	int m_count;                          // 0x404
 	int m_texture;                        // 0x408
 };

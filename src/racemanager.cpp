@@ -116,12 +116,12 @@ cRaceManager::~cRaceManager()
 }
 
 // FUNCTION: LEGORACERS2 0x40ba40
-void cRaceManager::FUN_004a2f10()
+void cRaceManager::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	sStartLightsManagerDesc desc(sObjectDescHeader(2, String24("Start of Race Manager"), String24(g_unk0x553888)));
 	m_unk0x6c = new cStartOfRace((sObjectDesc*) &desc);
-	m_unk0x6c->FUN_004a2f10();
+	m_unk0x6c->InitialiseObject();
 	unsigned int& flags = m_unk0x6c->m_flags;
 	flags |= 0x400000;
 }
@@ -1038,7 +1038,7 @@ void cRaceManager::EndRace(int p_flag)
 
 	m_state = 10;
 	g_unk0x5544a4->DeActivateAllWeapons();
-	g_unk0x55449c->FUN_004a2f10();
+	g_unk0x55449c->InitialiseObject();
 	if (p_flag != 0) {
 		g_unk0x5543f8.DestroyTrack();
 	}

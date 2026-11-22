@@ -60,9 +60,9 @@ cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 }
 
 // FUNCTION: LEGORACERS2 0x4ce500
-void cWaterFall::FUN_004a2f10()
+void cWaterFall::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_texSmoke = FUN_inline_EffectView()->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
 	m_texDrop = FUN_inline_EffectView()->LoadTexture(
 		"game data\\common\\effects\\common\\textures\\waterfall_effects\\water_droplet.tga", 0, -1, 1, 1
@@ -115,7 +115,7 @@ void cWaterFall::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x4ce640
 void cWaterFall::FreeParticles()
 {
-	sUnk0x67a318Node** p = m_spray;
+	cParticle** p = m_spray;
 	int n = 0x20;
 	do {
 		g_unk0x67a318.FreeParticle(*p);
@@ -502,10 +502,10 @@ void cWaterFall::CreateWaterSplashes()
 	int segment;
 	float fraction;
 	int i;
-	sUnk0x67a318Node** slot;
+	cParticle** slot;
 	float position;
 	float step;
-	sUnk0x67a318Node* node;
+	cParticle* node;
 	sVec3 pos;
 
 	position = 0.0f;
@@ -555,7 +555,7 @@ void cWaterFall::CreateWaterSplashes()
 	step = m_length / (float) m_numDrops;
 	for (; i < m_numDrops; i++, slot++) {
 		if (*slot == 0) {
-			sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
+			cParticle* node = g_unk0x67a318.GetParticle();
 			*slot = node;
 			if (node) {
 				FUN_004cf1f0(position, &segment, &fraction);
@@ -588,9 +588,9 @@ void cWaterFall::UpdateWaterSplashes()
 {
 	sColorBGRA color;
 	int i;
-	sUnk0x67a318Node** slot;
+	cParticle** slot;
 	for (i = 0, slot = m_spray; i < m_numSpray; i++, slot++) {
-		sUnk0x67a318Node* node = *slot;
+		cParticle* node = *slot;
 		if (node) {
 			node->m_unk0x4c += *(int*) &node->m_unk0x50;
 			int age = node->m_unk0x4c;
@@ -625,7 +625,7 @@ void cWaterFall::UpdateWaterSplashes()
 	}
 
 	for (i = 0, slot = m_drops; i < m_numDrops; i++, slot++) {
-		sUnk0x67a318Node* node = *slot;
+		cParticle* node = *slot;
 		if (node) {
 			node->m_unk0x4c += *(int*) &node->m_unk0x50;
 			// the phase shares the colour's slot in the original (one function-scope variable)
@@ -657,11 +657,11 @@ void cWaterFall::CreateWaterDrops()
 	int i = 0;
 	float segments = (float) (m_numPoints - 2);
 	float scale = (m_desc.m_scale * 0.5f) + 0.5f;
-	sUnk0x67a318Node** slot = m_splash;
+	cParticle** slot = m_splash;
 	if (0 < m_numSplash) {
 		do {
 			if (*slot == 0) {
-				sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
+				cParticle* node = g_unk0x67a318.GetParticle();
 				*slot = node;
 				if (node) {
 					cRandom* rnd = GetRandomWrapper();
@@ -706,10 +706,10 @@ void cWaterFall::CreateWaterDrops()
 void cWaterFall::UpdateWaterDrops()
 {
 	int i = 0;
-	sUnk0x67a318Node** slot = m_splash;
+	cParticle** slot = m_splash;
 	if (0 < m_numSplash) {
 		do {
-			sUnk0x67a318Node* node = *slot;
+			cParticle* node = *slot;
 			if (node) {
 				if (node->m_unk0x10.m_y < *(float*) &node->m_unk0x58[0]) {
 					g_unk0x67a318.FreeParticle(node);
@@ -769,7 +769,7 @@ void cWaterFall::VTable0x34(int p_a)
 	g_renderer->VTable0x144(m_texSmoke, 2, 1.0f, 1.0f);
 
 	int i;
-	sUnk0x67a318Node** p = m_drops;
+	cParticle** p = m_drops;
 	for (i = 0; i < m_numDrops; i++, p++) {
 		if (*p) {
 			g_renderer->VTable0x148(*p);
@@ -875,14 +875,14 @@ struct sSteamPointFlags {
 };
 
 // FUNCTION: LEGORACERS2 0x4d02e0
-void cSteamPoint::FUN_004a2f10()
+void cSteamPoint::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_texture = FUN_inline_EffectView()->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_particles = (sUnk0x67a318Node**) mm->GetMemory(m_numParticles << 2, "Steam point particles");
+	m_particles = (cParticle**) mm->GetMemory(m_numParticles << 2, "Steam point particles");
 	int i = 0;
-	sUnk0x67a318Node** p = m_particles;
+	cParticle** p = m_particles;
 	for (; i < m_numParticles; i++, p++) {
 		*p = 0;
 	}
@@ -912,7 +912,7 @@ void cSteamPoint::FUN_004a2f10()
 void cSteamPoint::ShutDownObject()
 {
 	int i = 0;
-	sUnk0x67a318Node** p = m_particles;
+	cParticle** p = m_particles;
 	if (0 < m_numParticles) {
 		do {
 			g_unk0x67a318.FreeParticle(*p);
@@ -956,12 +956,12 @@ int cSteamPoint::VTable0x18(float p_time)
 	}
 
 	int i = 0;
-	sUnk0x67a318Node** slot = m_particles;
+	cParticle** slot = m_particles;
 	if (0 < m_numParticles) {
 		do {
-			sUnk0x67a318Node** current = slot;
+			cParticle** current = slot;
 			if (*slot == 0) {
-				sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
+				cParticle* node = g_unk0x67a318.GetParticle();
 				*current = node;
 				if (node) {
 					sVec3 pos = m_desc.m_pos;
@@ -990,7 +990,7 @@ int cSteamPoint::VTable0x18(float p_time)
 				}
 			}
 
-			sUnk0x67a318Node* node = *slot;
+			cParticle* node = *slot;
 			if (node) {
 				float age = *(float*) &node->m_unk0x50 + *(float*) &node->m_unk0x4c;
 				*(float*) &node->m_unk0x4c = age;
@@ -1056,7 +1056,7 @@ void cSteamPoint::VTable0x34(int p_a)
 {
 	g_renderer->VTable0x124(5);
 	g_renderer->VTable0x144(m_texture, 2, 1.0f, 1.0f);
-	sUnk0x67a318Node** p = m_particles;
+	cParticle** p = m_particles;
 	int i = 0;
 	if (0 < m_numParticles) {
 		do {

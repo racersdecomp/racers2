@@ -166,9 +166,9 @@ void cCar::VTable0x54(float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4c7cb0
-void cCar::FUN_004a2f10()
+void cCar::InitialiseObject()
 {
-	cGeneralMobile::FUN_004a2f10();
+	cGeneralMobile::InitialiseObject();
 	sCarDesc* desc = (sCarDesc*) m_desc;
 	m_unk0x198 = desc->FUN_inline_Floats()->m_unk0xf8;
 	m_unk0x19c = desc->FUN_inline_Floats()->m_unk0xfc;

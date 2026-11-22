@@ -439,7 +439,7 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_a)
 	);
 
 	m_object = (cCarBuilderObject*) new cBrickManager((sObjectDesc*) &desc);
-	m_object->FUN_004a2f10();
+	m_object->InitialiseObject();
 
 	m_unk0x24 = (cCarBuilderSub24*) new sCBScreenView(m_object->m_unk0x1a0);
 	m_unk0x24->Initialise();

@@ -119,7 +119,7 @@ cLegoSkeleton::cLegoSkeleton(sSkeletonDesc* p_desc) : cWalkerSkeleton(p_desc), m
 }
 
 // FUNCTION: LEGORACERS2 0x44ec50
-void cLegoMiniFig::FUN_004a2f10()
+void cLegoMiniFig::InitialiseObject()
 {
 	cBodypartManager* db = g_unk0x554494;
 	int created = 0;
@@ -188,12 +188,12 @@ void cLegoMiniFig::FUN_004a2f10()
 		SetupLegodudeFootsteps();
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	unsigned int& flags = m_flags;
 	flags = flags & 0xffe0dfff | 0xc000;
 	m_unk0x94 = 0;
 	m_unk0x6c = 0;
-	m_unk0x64->FUN_004a2f10();
+	m_unk0x64->InitialiseObject();
 	if (created == 1) {
 		cModel* model = m_unk0x64->m_unk0x48->m_unk0x08;
 		m_unk0x64->m_unk0x48->SetShadowable(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
@@ -209,7 +209,7 @@ void cLegoMiniFig::FUN_004a2f10()
 	m_unk0x64->FUN_inline_Body()->SetPos(&m_unk0xbc);
 	m_unk0x64->FUN_inline_Body()->SetRot(&m_unk0xc8);
 	m_unk0x64->InitialiseWalkingValues((cLegoRacer*) m_unk0x5c, 0); // (cMiniFigCar is a view of the AI object)
-	m_unk0x68->FUN_004a2f10();
+	m_unk0x68->InitialiseObject();
 	m_unk0x68->FUN_inline_Flags()->FUN_inline_SetHead();
 	if (m_unk0x80 == 0) {
 		m_unk0x98 = m_unk0xd8;

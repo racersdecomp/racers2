@@ -74,7 +74,7 @@ public:
 	int VTable0x14() { return 0; }
 	cWeaponOilslick(sGeneralMobileDesc* p_desc); // 0x488970
 
-	void FUN_004a2f10();                 // slot 4: 0x4889f0
+	void InitialiseObject();                 // slot 4: 0x4889f0
 	void ShutDownObject();                 // slot 7: 0x485f90 (shared with cWeaponIcespikes)
 	int VTable0x18(float p_dt);          // slot 6: 0x488bb0
 	virtual int VTable0x50();            // 0x4889e0

@@ -35,9 +35,9 @@ int cLegoWeapon::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x481410
-void cLegoWeapon::FUN_004a2f10()
+void cLegoWeapon::InitialiseObject()
 {
-	cGeneralMobile::FUN_004a2f10();
+	cGeneralMobile::InitialiseObject();
 	m_state = 0;
 	m_unk0x190 = 0;
 	if ((m_flags & 4) != 4) {

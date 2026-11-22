@@ -230,7 +230,7 @@ void cExplosionManager::Initialise()
 			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(i);
 			sprintf(ExplosionObjectGM.m_head.m_name.m_name, "Explosion Boulder %d", i);
 			item->m_host = new cBoulderObject(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
-			item->m_host->FUN_004a2f10();
+			item->m_host->InitialiseObject();
 			item->m_host->m_flags |= 0x400000;
 			item->ToggleDebrisObject(0);
 

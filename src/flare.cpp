@@ -41,7 +41,7 @@ cObject* cRegisterFlare::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x43c650
-void cFlare::FUN_004a2f10()
+void cFlare::InitialiseObject()
 {
 	if (m_handle == -1) {
 		sFlareDesc flare;
@@ -58,7 +58,7 @@ void cFlare::FUN_004a2f10()
 		m_handle = list->StartFlare(&flare);
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x43c6e0
@@ -89,7 +89,7 @@ cObject* cRegisterFlareCircle::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x43c7a0
-void cFlareCircle::FUN_004a2f10()
+void cFlareCircle::InitialiseObject()
 {
 	if (m_handles[0] == -1) {
 		sObjectDesc* desc = m_desc;
@@ -119,7 +119,7 @@ void cFlareCircle::FUN_004a2f10()
 		}
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x43c8d0

@@ -29,7 +29,7 @@ class cDemoManager : public cObject {
 public:
 	cDemoManager();
 	virtual ~cDemoManager();
-	void FUN_004a2f10() { cObject::FUN_004a2f10(); }  // slot 4, 0x43a3c0 (shared jmp thunk)
+	void InitialiseObject() { cObject::InitialiseObject(); }  // slot 4, 0x43a3c0 (shared jmp thunk)
 	virtual int VTable0x18(float p_dt);               // slot 6, 0x406b30
 	void ShutDownObject() { cObject::ShutDownObject(); }  // slot 7, 0x4ba270 (shared jmp thunk)
 

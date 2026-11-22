@@ -105,7 +105,7 @@ extern cRegisterAISupervisor g_aiSupervisorFactory;
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5020
-void cKillSphere::FUN_004a2f10()
+void cKillSphere::InitialiseObject()
 {
 	if ((m_flags & 0x800000) == 0) {
 		if (!GetApp()->VTable0x14()) {
@@ -115,7 +115,7 @@ void cKillSphere::FUN_004a2f10()
 
 			cKillSphereSupervisor* sup = FIND_KILL_SUPERVISOR();
 			sup->FUN_004b5510(this);
-			cObject::FUN_004a2f10();
+			cObject::InitialiseObject();
 			return;
 		}
 
@@ -124,7 +124,7 @@ void cKillSphere::FUN_004a2f10()
 		}
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x4b50a0
@@ -159,7 +159,7 @@ int cKillSphere::VTable0x18(float p_time)
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b5150
-void cKillBox::FUN_004a2f10()
+void cKillBox::InitialiseObject()
 {
 	if ((m_flags & 0x800000) == 0) {
 		if (GetApp()->VTable0x14()) {
@@ -193,7 +193,7 @@ void cKillBox::FUN_004a2f10()
 		}
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_halfSize = m_size;
 	m_halfSize *= 0.5f;
 }
@@ -266,7 +266,7 @@ cKillSphereSupervisor::cKillSphereSupervisor(sObjectDesc* p_desc) : cObject(8, p
 }
 
 // FUNCTION: LEGORACERS2 0x4b5490
-void cKillSphereSupervisor::FUN_004a2f10()
+void cKillSphereSupervisor::InitialiseObject()
 {
 	int i;
 	for (i = 0; i < 0x40; i++) {
@@ -277,7 +277,7 @@ void cKillSphereSupervisor::FUN_004a2f10()
 		m_boxes[i] = 0;
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x4b54c0
@@ -379,9 +379,9 @@ cAISection::cAISection(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_index(((s
 }
 
 // FUNCTION: LEGORACERS2 0x4b56e0
-void cAISection::FUN_004a2f10()
+void cAISection::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	sAISectionDesc* desc = (sAISectionDesc*) m_desc;
 	m_index = desc->m_index;
 	m_unk0xa0 = desc->m_unk0x78;
@@ -449,7 +449,7 @@ cAIQuad::~cAIQuad()
 }
 
 // FUNCTION: LEGORACERS2 0x4b5880
-void cAIQuad::FUN_004a2f10()
+void cAIQuad::InitialiseObject()
 {
 	if (GetApp()->VTable0x14()) {
 		sAIQuadDesc* desc = (sAIQuadDesc*) m_desc;
@@ -465,7 +465,7 @@ void cAIQuad::FUN_004a2f10()
 		m_unk0x48->m_unk0x08 = m_model;
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	sAIQuadDesc* desc = (sAIQuadDesc*) m_desc;
 	for (int i = 0; i < 4; i++) {
@@ -693,9 +693,9 @@ cAISupervisor::cAISupervisor(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4b6060
-void cAISupervisor::FUN_004a2f10()
+void cAISupervisor::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	char* desc = (char*) m_desc;
 	m_count = *(int*) (desc + 0x40);
 	m_unk0x45c = *(int*) (desc + 0x3c);

@@ -29,13 +29,13 @@ public:
 
 	int FUN_004707b0(); // is initialised
 	void FreeAllParticles(); // remove all puffs
-	int UpdateParticle(sUnk0x67a318Node* p_node); // update one puff, 0 when it has expired
+	int UpdateParticle(cParticle* p_node); // update one puff, 0 when it has expired
 	void MakeDustParticle(const sVec3* p_pos, const unsigned int* p_color, float p_size, float p_unused); // add a puff (the last float is not read)
-	int ParticleIsValid(sUnk0x67a318Node* p_node); // node is valid
+	int ParticleIsValid(cParticle* p_node); // node is valid
 	int FreeParticle(unsigned int p_index); // release one slot
-	sUnk0x67a318Node* GetFreeParticle(); // allocate a slot
+	cParticle* GetFreeParticle(); // allocate a slot
 
-	sUnk0x67a318Node* m_nodes[0x200]; // 0x004
+	cParticle* m_nodes[0x200]; // 0x004
 	unsigned int m_head;              // 0x804 oldest slot (free running, masked with 0x1ff)
 	unsigned int m_tail;              // 0x808 next slot
 	int m_texture;                    // 0x80c

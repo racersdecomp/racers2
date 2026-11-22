@@ -9,7 +9,7 @@
 // picks the model kind: BLUE / BEAST / HOPPER / TREX / STEG) that plays footstep sounds and kicks up
 // dust at set animation times. Derives cSkeleton and overrides slots 4, 6, 7 and 0x50.
 
-// The static sound descriptions in cLegoStomperMech::FUN_004a2f10 are destroyed at exit through an empty
+// The static sound descriptions in cLegoStomperMech::InitialiseObject are destroyed at exit through an empty
 // destructor (the original registers 14 trivial atexit handlers, 0x493160 - 0x493230).
 // Layout and values = sInitSoundEffect (sounddesc.h); only the TYPES of five always-zero fields differ.
 // match-only: m_unk0xec / f0 / f4 / f8 / 114 are declared float here. With all twelve zero fields int (as in
@@ -68,7 +68,7 @@ class cLegoStomperMech : public cSkeleton {
 public:
 	cLegoStomperMech(sSkeletonDesc* p_desc); // 0x491a60, out of line
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	int VTable0x18(float p_time);
 	void ShutDownObject();
 	int VTable0x50();

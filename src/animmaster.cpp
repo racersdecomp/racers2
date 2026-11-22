@@ -33,9 +33,9 @@ cAnimMaster::~cAnimMaster()
 }
 
 // FUNCTION: LEGORACERS2 0x4c5230
-void cAnimMaster::FUN_004a2f10()
+void cAnimMaster::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_numBones = m_owner->m_numBones;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_pose.m_rots = (sQuat*) mm->GetMemory(m_numBones << 4, "QSpace for anim master");

@@ -79,7 +79,7 @@ inline float* FUN_inline_SineTable()
 
 // 0x43b860 (sUnk0x08::sUnk0x08) and 0x43b880 (the tail of cRenderObject's constructor) are out-of-line
 // copies of inline constructors, shared with 18 other units; 0x43b8a0 is cRenderObject's scalar deleting
-// destructor. They come out of the cRenderObject constructor expanded in FUN_004a2f10 below.
+// destructor. They come out of the cRenderObject constructor expanded in InitialiseObject below.
 
 // FUNCTION: LEGORACERS2 0x43b4b0
 cObject* cRegisterGoldenBrick::MakeGameObj(int p_unused, sObjectDesc* p_desc)
@@ -103,7 +103,7 @@ int cGoldenBrick::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x43b550
-void cGoldenBrick::FUN_004a2f10()
+void cGoldenBrick::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		if (((cStoryManager*) g_unk0x554484)->FUN_004111b0((cSaveTracked*) this)) {
@@ -149,7 +149,7 @@ void cGoldenBrick::FUN_004a2f10()
 		m_head = 0;
 		m_count = 0x55;
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		m_nodes = (sUnk0x67a318Node**) mm->GetMemory(m_count * 4, "Golden brick dust particles");
+		m_nodes = (cParticle**) mm->GetMemory(m_count * 4, "Golden brick dust particles");
 		int j;
 		for (j = 0; j < m_count; j++) {
 			m_nodes[j] = 0;
@@ -158,7 +158,7 @@ void cGoldenBrick::FUN_004a2f10()
 		m_texture = FUN_inline_EffectView()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 	}
 
-	cGeneralStatic::FUN_004a2f10();
+	cGeneralStatic::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x43b8c0
@@ -228,7 +228,7 @@ int cGoldenBrick::VTable0x18(float p_time)
 		m_spawnTimer = g_unk0x579114 + m_spawnTimer;
 		while (m_spawnTimer > m_spawnInterval) {
 			m_spawnTimer -= m_spawnInterval;
-			sUnk0x67a318Node** slot = &m_nodes[m_head];
+			cParticle** slot = &m_nodes[m_head];
 			m_head++;
 			if (m_head == m_count) {
 				m_head = 0;
@@ -238,7 +238,7 @@ int cGoldenBrick::VTable0x18(float p_time)
 				*slot = g_unk0x67a318.GetParticle();
 			}
 
-			sUnk0x67a318Node* node = *slot;
+			cParticle* node = *slot;
 			if (node) {
 				// the original computes 2 pi before the Rand call and keeps it in a stack float (X6)
 				cRandom* random = GetRandomWrapper();
@@ -270,9 +270,9 @@ int cGoldenBrick::VTable0x18(float p_time)
 			}
 		}
 
-		sUnk0x67a318Node** p = m_nodes;
+		cParticle** p = m_nodes;
 		for (int i = 0; i < m_count; i++, p++) {
-			sUnk0x67a318Node* node = *p;
+			cParticle* node = *p;
 			if (node) {
 				node->m_unk0x4c -= *(int*) &node->m_unk0x50;
 			}
@@ -356,7 +356,7 @@ void cGoldenBrick::VTable0x34(int p_a)
 {
 	FUN_inline_EffectView()->VTable0x124(5);
 
-	sUnk0x67a318Node** p = m_nodes;
+	cParticle** p = m_nodes;
 	int i = 0;
 	for (; i < m_count; i++, p++) {
 		if (*p) {

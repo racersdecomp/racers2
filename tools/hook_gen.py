@@ -770,7 +770,7 @@ def main() -> int:  # pylint: disable=too-many-locals,too-many-branches,too-many
                     n_past_end += 1
                     # (L4d) not a loop bound and `val` is the exact start of an operand-paired object B: as in
                     # the range case above, B's start wins when the original of this function uses it too.
-                    # Without this, cTBWeapon::FUN_004a2f10's `push &fireDesc` (our static right after the
+                    # Without this, cTBWeapon::InitialiseObject's `push &fireDesc` (our static right after the
                     # drop desc, whose last field is a 4-byte reccmp pair) went to the drop desc's end inside
                     # the original's statics: the sound manager registered garbage, VTable0x44("Fire")
                     # returned NULL -> hooked race crash at load (ship 85bbb13).

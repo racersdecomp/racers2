@@ -162,7 +162,7 @@ cBonusGameManager* FUN_00496760(int p_type)
 		game = new cCarCrazeBonusGame;
 	}
 
-	game->FUN_004a2f10();
+	game->InitialiseObject();
 	return game;
 }
 
@@ -170,7 +170,7 @@ cBonusGameManager* FUN_00496760(int p_type)
 // checkpt.vag, "BONUS_GUARD" ststeal.vag, "TIMER_WARN" timeout.vag), the sounds played by the game
 // (voices m_unk0xe4 / e8 / ec); 0x496de0 - 0x496e00 are the atexit destructors of those statics.
 // FUNCTION: LEGORACERS2 0x496860
-void cBonusGameManager::FUN_004a2f10()
+void cBonusGameManager::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		sOverlayTextDesc textDesc;
@@ -195,7 +195,7 @@ void cBonusGameManager::FUN_004a2f10()
 		m_unk0xec = sound->VTable0x44(this, &String24("TIMER_WARN"));
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_unk0xf8 = 8;
 }
 

@@ -61,7 +61,7 @@ int cLegoStomperMech::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x491ab0
-void cLegoStomperMech::FUN_004a2f10()
+void cLegoStomperMech::InitialiseObject()
 {
 	int created = 0;
 	if (!(m_flags & 0x800000)) {
@@ -207,7 +207,7 @@ void cLegoStomperMech::FUN_004a2f10()
 		}
 	}
 
-	cSkeleton::FUN_004a2f10();
+	cSkeleton::InitialiseObject();
 	if (created == 1) {
 		cRenderObject* inst = m_unk0x48;
 		cModel* model = inst->m_unk0x08;

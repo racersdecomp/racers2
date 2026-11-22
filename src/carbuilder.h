@@ -144,7 +144,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x467da0
 	virtual int VTable0x50() { return sizeof(*this); }
 
-	void FUN_004a2f10();                  // 0x4011b0 slot 4: create the bricks
+	void InitialiseObject();                  // 0x4011b0 slot 4: create the bricks
 	void ShutDownObject();                  // 0x401420 slot 7: destroy the bricks
 
 	void Update(int p_unused, sBrickInput* p_input);

@@ -14,7 +14,7 @@ public:
 	int VTable0x14() { return 0; }
 	cSkyBox(sObjectDesc* p_desc);
 	virtual ~cSkyBox();
-	void FUN_004a2f10();
+	void InitialiseObject();
 	void ShutDownObject();
 
 	void FUN_004e9390(int p_pos);

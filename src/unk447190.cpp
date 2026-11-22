@@ -77,7 +77,7 @@ int cLegoNormalRacer::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x447300
-void cLegoNormalRacer::FUN_004a2f10()
+void cLegoNormalRacer::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		sMiniFigDesc desc((int) this, 1, 0, 0, 0, g_unk0x56eb68);
@@ -93,10 +93,10 @@ void cLegoNormalRacer::FUN_004a2f10()
 		m_unk0x1f8 = (cUnk0x1f8Obj*) car;
 		m_unk0x1e8 = car;
 	}
-	m_unk0x1f4->FUN_004a2f10();
+	m_unk0x1f4->InitialiseObject();
 	unsigned int& flags1 = m_unk0x1f4->m_flags;
 	flags1 = flags1 | 0x400000;
-	m_unk0x1f8->FUN_004a2f10();
+	m_unk0x1f8->InitialiseObject();
 	unsigned int& flags2 = m_unk0x1f8->m_flags;
 	flags2 = flags2 | 0x400000;
 	unsigned int& flags3 = m_unk0x1f8->m_flags;
@@ -112,7 +112,7 @@ void cLegoNormalRacer::FUN_004a2f10()
 		String24 name(g_unk0x542c68);
 		m_unk0x90 = name;
 	}
-	cLegoRacer::FUN_004a2f10();
+	cLegoRacer::InitialiseObject();
 	VTable0x70();
 }
 

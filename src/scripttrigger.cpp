@@ -71,7 +71,7 @@ cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x47e9d0
-void cScriptTrigger::FUN_004a2f10()
+void cScriptTrigger::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		m_cutscene1 = FUN_0047f820((const char*) &m_name1);
@@ -82,7 +82,7 @@ void cScriptTrigger::FUN_004a2f10()
 		m_cutscene2 = FUN_0047f820((const char*) &m_name2);
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	if ((m_flags & 2) != 2) {
 		m_flags |= 2;
 	}
@@ -217,7 +217,7 @@ void cScriptTrigger::Render()
 			cObject* object = (cObject*) m_cutscene1->FUN_004801e0();
 			sVec3 pos = *object->m_unk0x54->GetPos();
 			pos.m_y = g_unk0x53325c + pos.m_y;
-			sUnk0x67a318Node* node = FUN_0047e360()->m_node;
+			cParticle* node = FUN_0047e360()->m_node;
 			node->m_unk0x10 = pos;
 			cUnk0x549dfcExt* renderer = (cUnk0x549dfcExt*) gpRenderer;
 			int light = renderer->FUN_004bdf00(&pos);

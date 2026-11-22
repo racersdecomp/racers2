@@ -90,7 +90,7 @@ cObject::~cObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4a2f10
-void cObject::FUN_004a2f10()
+void cObject::InitialiseObject()
 {
 	g_unk0x5499b8 = 1;
 
@@ -381,7 +381,7 @@ void cObjectList::FUN_004a3580()
 		cObject* object = g_objectList[i];
 		if (object->m_flags & 1) {
 			GetApp()->VTable0x10(&object->m_name);
-			object->FUN_004a2f10();
+			object->InitialiseObject();
 		}
 	}
 
@@ -423,7 +423,7 @@ void cObjectList::ReInitialiseAllObjects()
 		cObject* object = g_objectList[i];
 		if ((object->m_flags & 1) && object->VTable0x14()) {
 			GetApp()->VTable0x10(&object->m_name);
-			object->FUN_004a2f10();
+			object->InitialiseObject();
 		}
 	}
 }

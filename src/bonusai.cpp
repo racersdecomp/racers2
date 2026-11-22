@@ -21,7 +21,7 @@ static const float c_pi = 3.1415927f;
 #include "carai.h"
 #include "aitrack.h"
 // 0x455d60 / 0x455d10 are carai.cpp's cCarAIObject slots (the vtable at 0x531fd4 shares them).
-inline void cBonusAIObject::FUN_004a2f10() { ((cCarAIObject*) this)->cCarAIObject::FUN_004a2f10(); }
+inline void cBonusAIObject::InitialiseObject() { ((cCarAIObject*) this)->cCarAIObject::InitialiseObject(); }
 inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject::VTable0x6c(); }
 #include "aicontroller.h"
 
@@ -268,7 +268,8 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 			steer = (t - k_unk0x531fb8 * t) + steer;
 		}
 		else {
-			float t = -lateral / node->m_unk0x1c;
+			lateral = -lateral; // negated before the divide (fchs precedes fdiv in the original)
+			float t = lateral / node->m_unk0x1c;
 			steer = steer - (t - k_unk0x531fb8 * t);
 		}
 		m_unk0x5c.SetBit1(0);

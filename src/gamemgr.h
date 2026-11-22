@@ -351,7 +351,7 @@ public:
 	int VTable0x14() { return 0; }
 	cLegoWorld(const char* p_name); // 0x49ae10: p_name points to a 0x80-byte file name
 
-	void FUN_004a2f10(); // vtable+0x10, 0x49ae80: load the world file
+	void InitialiseObject(); // vtable+0x10, 0x49ae80: load the world file
 	void ShutDownObject(); // vtable+0x1c, 0x49b120: shut down
 
 	void LoadLayerMask(const String24& p_name, int p_a); // push a frame: create the objects of a layer

@@ -134,7 +134,7 @@ class cSea : public cObject {
 public:
 	cSea(sObjectDesc* p_desc); // 0x4fdd30, out of line
 
-	virtual void FUN_004a2f10();           // 0x4fde10 initialise
+	virtual void InitialiseObject();           // 0x4fde10 initialise
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x14() { return 0; } // 0x403910 (cObject returns 1)
 	virtual int VTable0x18(float p_time);  // 0x4fe3b0 update the waves

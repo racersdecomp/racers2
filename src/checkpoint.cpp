@@ -88,9 +88,9 @@ static inline void FUN_inline_Flags(unsigned int* p_flags, unsigned int p_clear,
 }
 
 // FUNCTION: LEGORACERS2 0x4bbb10
-void cCheckPoint::FUN_004a2f10()
+void cCheckPoint::InitialiseObject()
 {
-	cGeneralStatic::FUN_004a2f10();
+	cGeneralStatic::InitialiseObject();
 	FUN_inline_Flags(&m_flags, 0xffe0bfff, 0xa000);
 	cModel* model = m_unk0x48->m_unk0x08;
 	// match-only: the two model stores go through a pointer so the m_unk0x60 load stays after them (Q6).
@@ -236,7 +236,7 @@ cCheckPointSupervisor::~cCheckPointSupervisor()
 }
 
 // FUNCTION: LEGORACERS2 0x4bc050
-void cCheckPointSupervisor::FUN_004a2f10()
+void cCheckPointSupervisor::InitialiseObject()
 {
 	if (!(m_flags & 0x800000) && !GetApp()->VTable0x14()) {
 		sObjectDescHeader desc(0, String24("Lap Timer Manager"), String24(g_unk0x553888));
@@ -244,10 +244,10 @@ void cCheckPointSupervisor::FUN_004a2f10()
 		m_lapTimer->m_flags |= 0x400000;
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	if (!GetApp()->VTable0x14()) {
-		m_lapTimer->FUN_004a2f10();
+		m_lapTimer->InitialiseObject();
 	}
 }
 

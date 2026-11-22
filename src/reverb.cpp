@@ -379,9 +379,9 @@ cObject* cRegisterReverbInit::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x43dd60
-void cReverbInit::FUN_004a2f10()
+void cReverbInit::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	sReverbInitParams* params = (sReverbInitParams*) m_desc;
 	g_unk0x5544bc->SetDefaultsAndInitialise(params->m_effect, params->m_unk0x50, params->m_unk0x54);
 	g_unk0x5544bc->LeaveArea(0, 1);

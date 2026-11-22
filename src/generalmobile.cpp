@@ -38,11 +38,11 @@ cGeneralMobile::~cGeneralMobile()
 }
 
 // FUNCTION: LEGORACERS2 0x4bced0
-void cGeneralMobile::FUN_004a2f10()
+void cGeneralMobile::InitialiseObject()
 {
 	m_unk0x48->Initialise();
 	InitMobilePhysics(this);
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x4bcef0

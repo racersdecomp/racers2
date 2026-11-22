@@ -64,7 +64,7 @@ void cEffectFlares::VTable0x08()
 		FUN_inline_EffectView()->VTable0x68();
 
 		for (int i = 0; i != m_count; entry++) {
-			sUnk0x67a318Node* node = entry->m_node;
+			cParticle* node = entry->m_node;
 			if (node) {
 				if (entry->m_attach) {
 					PositionFlareAtParent(entry);
@@ -119,7 +119,7 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 		return -1;
 	}
 
-	sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
+	cParticle* node = g_unk0x67a318.GetParticle();
 	if (!node) {
 		return -1;
 	}
@@ -183,7 +183,7 @@ void cEffectFlares::PositionFlareAtParent(sFlareEntry* p_entry)
 	matrix.FUN_004a4d30(&((sUnk0x48Placement*) p_entry->m_attach->m_unk0x48)->m_rot);
 	pos.FUN_004a4e00(matrix);
 
-	sUnk0x67a318Node* node = p_entry->m_node;
+	cParticle* node = p_entry->m_node;
 	sUnk0x48Placement* placement = (sUnk0x48Placement*) p_entry->m_attach->m_unk0x48;
 	pos += placement->m_pos;
 	node->m_unk0x10 = pos;

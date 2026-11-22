@@ -12,9 +12,9 @@ cObject* cRegisterFoyerHotSpot::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x43c2f0
-void cFoyerHotSpot::FUN_004a2f10()
+void cFoyerHotSpot::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	g_unk0x55447c->FUN_0043a410(this);
 }
 

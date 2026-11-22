@@ -408,12 +408,12 @@ struct sLightningColour : public sMaterialColourValue {
 };
 
 // FUNCTION: LEGORACERS2 0x4fd730
-void cLightning::FUN_004a2f10()
+void cLightning::InitialiseObject()
 {
 	int i = 0;
 	sMaterialInfo material;
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	material.m_diffuse = sLightningColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sLightningColour(0.0f, 0.0f, 0.0f, 0.0f);
@@ -473,10 +473,10 @@ int cLightning::VTable0x18(float p_time)
 		} while (i < m_desc.m_numBolts);
 	}
 
-	sUnk0x67a318Node** node = m_unk0x20b8;
+	cParticle** node = m_unk0x20b8;
 	int n = 2;
 	do {
-		sUnk0x67a318Node* nd = *node;
+		cParticle* nd = *node;
 		if (nd) {
 			nd->FUN_inline_SetSize(scale, scale);
 		}

@@ -61,7 +61,7 @@ public:
 	float FUN_0046d9e0();            // random flake offset
 
 	cCamera* m_owner;            // 0x004 the camera this snow is drawn for
-	sUnk0x67a318Node** m_flakes; // 0x008 array of m_numFlakes pool nodes
+	cParticle** m_flakes; // 0x008 array of m_numFlakes pool nodes
 	int m_numFlakes;             // 0x00c always even
 	int m_tex1;                  // 0x010 "snowflake1.tga", first half of the flakes
 	int m_tex2;                  // 0x014 "snowflake2.tga", second half
@@ -85,7 +85,7 @@ public:
 	int VTable0x14() { return 0; }
 	cWorldSnowManager(sObjectDesc* p_desc);
 
-	void FUN_004a2f10();          // slot 4 (0x46e9b0): create the cSnows
+	void InitialiseObject();          // slot 4 (0x46e9b0): create the cSnows
 	int VTable0x18(float p_time); // slot 6 (0x46d6f0 in the rain unit, same code): update them
 	void ShutDownObject();          // slot 7 (0x46eb00): destroy them
 	void Render();          // slot 12 (0x46ead0, shared with the rain): queue them for drawing

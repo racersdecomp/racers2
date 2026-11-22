@@ -43,7 +43,7 @@ cTriggerManager* FUN_0047e360()
 {
 	if (g_unk0x572d08 == 0) {
 		g_unk0x572d08 = new cTriggerManager();
-		g_unk0x572d08->FUN_004a2f10();
+		g_unk0x572d08->InitialiseObject();
 	}
 
 	return g_unk0x572d08;
@@ -63,7 +63,7 @@ void FUN_0047e3b0()
 }
 
 // Sets the two floats at 0x38 of a pool node through one pointer.
-inline void FUN_inline_FlashNodeSize(sUnk0x67a318Node* p_node, float p_w, float p_h)
+inline void FUN_inline_FlashNodeSize(cParticle* p_node, float p_w, float p_h)
 {
 	p_node->m_unk0x38 = p_w;
 	p_node->m_unk0x3c = p_h;
@@ -110,7 +110,7 @@ struct sFlashSpriteDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x47e3e0
-void cTriggerManager::FUN_004a2f10()
+void cTriggerManager::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		int i;
@@ -154,7 +154,7 @@ void cTriggerManager::FUN_004a2f10()
 		m_node->m_unk0x20 = tex;
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x47e620

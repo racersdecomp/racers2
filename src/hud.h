@@ -203,7 +203,7 @@ class cGreenHudArrowThing : public cUnk0x5308d0 {
 public:
 	cGreenHudArrowThing(cTypeId p_type, sGeneralMobileDesc* p_desc); // 0x42f140
 
-	void FUN_004a2f10();  // 0x433160
+	void InitialiseObject();  // 0x433160
 	void ShutDownObject();  // 0x4332b0
 	void Render();   // 0x4332d0
 	void FUN_00433400(int p_a);
@@ -226,7 +226,7 @@ public:
 	cHUD(sObjectDesc* p_desc); // 0x42dfa0
 	~cHUD();                   // 0x42e060, deleting destructor 0x42e040
 
-	void FUN_004a2f10();          // 0x42e070: build the HUD (4289 bytes)
+	void InitialiseObject();          // 0x42e070: build the HUD (4289 bytes)
 	int VTable0x18(float p_time); // 0x430300: update (1145 bytes)
 	void ShutDownObject();          // 0x42f3f0: shut down
 	virtual int VTable0x50() { return sizeof(*this); } // 0x4472f0 (shared with another class of size 0x208)
@@ -324,7 +324,7 @@ public:
 	cHUDManager(sObjectDesc* p_desc); // 0x432e40 (the int at +0x34 of the description goes to 0x3d0)
 	~cHUDManager();                   // 0x432eb0, deleting destructor 0x432e90
 
-	void FUN_004a2f10(); // 0x432ec0: create the HUDs
+	void InitialiseObject(); // 0x432ec0: create the HUDs
 	void ShutDownObject(); // 0x433000
 	// FUNCTION: LEGORACERS2 0x432e80
 	virtual int VTable0x50() { return sizeof(*this); }

@@ -47,13 +47,13 @@ int cWeaponOilslick::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x4889f0
-void cWeaponOilslick::FUN_004a2f10()
+void cWeaponOilslick::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		m_unk0x194 = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\oilslick.tga", 0, -1, 1, 1);
 	}
 
-	cLegoWeapon::FUN_004a2f10();
+	cLegoWeapon::InitialiseObject();
 	sOilColour col;
 	col.m_r = col.m_g = col.m_b = col.m_a = FUN_inline_FloatToInt(255.0f);
 	m_quad.m_unk0x0c = m_unk0x194;

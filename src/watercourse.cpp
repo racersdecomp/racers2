@@ -139,9 +139,9 @@ static inline void FUN_inline_SetGrid(cWaterCourseGrid* p_seg, int p_grid)
 }
 
 // FUNCTION: LEGORACERS2 0x500580
-void cWaterCourse::FUN_004a2f10()
+void cWaterCourse::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	int count = m_desc.m_numPoints;
 	int i;

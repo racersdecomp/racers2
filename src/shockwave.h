@@ -157,11 +157,11 @@ struct sShockMaterial {
 
 // The effect spawner at g_unk0x55449c->m_unk0x64 is effectsmanager.h cExplosionManager (effectspawner.cpp).
 
-// The spark nodes of the particle pool (sUnk0x67a318Node), with the colour setter 0x48b0c0.
-class sShockNode : public sUnk0x67a318Node {
+// The spark nodes of the particle pool (cParticle), with the colour setter 0x48b0c0.
+class sShockNode : public cParticle {
 public:
 	// set the colour: the pool node's 0x48b0c0 (particlepool.h; defined in shockwave.cpp)
-	void FUN_0048b0c0(unsigned int p_color) { sUnk0x67a318Node::FUN_0048b0c0(*(sColorBGRA*) &p_color); }
+	void FUN_0048b0c0(unsigned int p_color) { cParticle::FUN_0048b0c0(*(sColorBGRA*) &p_color); }
 };
 
 // The expanding rings. Slots: init, update, (queue: empty), draw, shut down.
@@ -227,7 +227,7 @@ public:
 	int VTable0x14() { return 0; }
 	cWeaponShockwave(sGeneralMobileDesc* p_desc); // 0x489ae0
 
-	void FUN_004a2f10();           // slot 4: 0x489b60
+	void InitialiseObject();           // slot 4: 0x489b60
 	int VTable0x18(float p_time);  // slot 6: 0x48a2f0
 	void ShutDownObject();           // slot 7: 0x48a1e0
 	void Render();           // slot 12: 0x48a650

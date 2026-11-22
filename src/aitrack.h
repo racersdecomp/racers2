@@ -66,7 +66,7 @@ public:
 
 	virtual int VTable0x50() { return sizeof(*this); } // 0x45fa20 (shared)
 
-	void FUN_004a2f10();      // register with the supervisor
+	void InitialiseObject();      // register with the supervisor
 	void ShutDownObject();      // unregister
 	int VTable0x18(float p_time); // development builds: draw the sphere
 
@@ -92,7 +92,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6f30
 	virtual int VTable0x50() { return sizeof(*this); }
 
-	void FUN_004a2f10();      // register with the supervisor, or build the corner mesh
+	void InitialiseObject();      // register with the supervisor, or build the corner mesh
 	void ShutDownObject();      // unregister / free the mesh
 	int VTable0x18(float p_time); // development builds: draw the box
 
@@ -100,7 +100,7 @@ public:
 
 	sVec3 m_pos;            // 0x58 centre
 	sVec3 m_size;           // 0x64 full extents
-	sVec3 m_halfSize;       // 0x70 half extents (set by FUN_004a2f10)
+	sVec3 m_halfSize;       // 0x70 half extents (set by InitialiseObject)
 	unsigned char m_group;  // 0x7c
 	float* m_verts;         // 0x80 8 corners (24 floats), development builds only
 };
@@ -116,7 +116,7 @@ public:
 	int VTable0x14() { return 0; } // 0x403910
 	virtual int VTable0x50() { return sizeof(*this); } // 0x48e510 (shared)
 
-	void FUN_004a2f10();      // clear the lists
+	void InitialiseObject();      // clear the lists
 	void ShutDownObject();      // shut down every volume
 
 	void FUN_004b5510(cKillSphere* p_sphere);  // add
@@ -188,7 +188,7 @@ struct sAIQuadDesc {
 	sVec3 m_corners[4];   // 0x34
 	sVec3 m_unk0x64;      // 0x64
 	char m_unk0x70[0x96 - 0x70]; // 0x70
-	short m_unk0x96;      // 0x96 changed from 1 to 100 by cAIQuad::FUN_004a2f10
+	short m_unk0x96;      // 0x96 changed from 1 to 100 by cAIQuad::InitialiseObject
 };
 
 // A stretch of the AI track. Registers with the supervisor (the parent) in release builds.
@@ -201,7 +201,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b56d0
 	virtual int VTable0x50() { return sizeof(*this); }
 
-	void FUN_004a2f10();      // copy the description, register with the supervisor
+	void InitialiseObject();      // copy the description, register with the supervisor
 
 	cAISupervisor* m_supervisor; // 0x58
 	int m_index;                 // 0x5c 1-based
@@ -231,7 +231,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b5850
 	virtual int VTable0x50() { return sizeof(*this); }
 
-	void FUN_004a2f10();      // development builds: build the model
+	void InitialiseObject();      // development builds: build the model
 	void ShutDownObject();      // development builds: release it
 	void MakeModel();      // build the quad model (cModel with one mesh of 4 vertices, 4 triangles)
 
@@ -274,7 +274,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4b6050
 	virtual int VTable0x50() { return sizeof(*this); }
 
-	void FUN_004a2f10();                                       // 0x4b6060: copy the description, clear the tables
+	void InitialiseObject();                                       // 0x4b6060: copy the description, clear the tables
 	void FUN_004b60c0(cAISection* p_section);                  // register a section
 	cObject* RegisterObject(int p_car, String24 p_className, int p_extra); // create an AI agent for a car
 	void ChangeRegisteredObject(int p_car, int p_newCar);                // retarget an agent and clear its list

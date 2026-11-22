@@ -26,9 +26,11 @@ struct sUnk0x67a318Tex {
 
 struct sColorBGRA;
 
+// PS2 name cParticle (Particles.cpp; the pool is cParticleManager)
 // SIZE 0x68
-struct sUnk0x67a318Node {
-	sUnk0x67a318Node() : m_prev(0), m_next(0) {}
+class cParticle {
+public:
+	cParticle() : m_prev(0), m_next(0) {}
 
 	void FUN_0048b0c0(sColorBGRA p_color); // sets the colour at 0x1c
 
@@ -56,8 +58,8 @@ struct sUnk0x67a318Node {
 	float m_unk0x50;           // 0x50
 	int m_unk0x54;             // 0x54
 	char m_unk0x58[0x08];      // 0x58
-	sUnk0x67a318Node* m_prev;  // 0x60
-	sUnk0x67a318Node* m_next;  // 0x64
+	cParticle* m_prev;  // 0x60
+	cParticle* m_next;  // 0x64
 };
 
 // A registered client. The effects share this five-slot interface (vtables 0x532c68, 0x532cd8, ...):
@@ -116,7 +118,7 @@ public:
 	int VTable0x14() { return 0; }
 	cParticleManager() : cObject(7, 0, 0), m_count(0), m_pool(0) {}
 
-	void FUN_004a2f10();                 // vtable+0x10
+	void InitialiseObject();                 // vtable+0x10
 	int VTable0x18(float p_time);        // vtable+0x18
 	void ShutDownObject();                 // vtable+0x1c
 	void Render();                  // vtable+0x30
@@ -124,14 +126,14 @@ public:
 
 	void RegisterRenderer(cUnk0x67a318Client* p_client);
 	void UnregisterRenderer(cUnk0x67a318Client* p_client);
-	sUnk0x67a318Node* GetParticle();
-	void FreeParticle(sUnk0x67a318Node* p_node);
+	cParticle* GetParticle();
+	void FreeParticle(cParticle* p_node);
 
 	int m_count;                         // 0x58
 	cUnk0x67a318Client* m_clients[16];   // 0x5c
-	sUnk0x67a318Node* m_pool;            // 0x9c
-	sUnk0x67a318Node* m_used;            // 0xa0
-	sUnk0x67a318Node* m_free;            // 0xa4
+	cParticle* m_pool;            // 0x9c
+	cParticle* m_used;            // 0xa0
+	cParticle* m_free;            // 0xa4
 };
 
 extern cParticleManager g_unk0x67a318;

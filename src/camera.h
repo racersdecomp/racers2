@@ -242,7 +242,7 @@ public:
 	~cCamera();
 
 	void StoreSubFrameState(int p_pos, int p_rot); // vtable+0x04: set position and rotation
-	void FUN_004a2f10();                     // vtable+0x10
+	void InitialiseObject();                     // vtable+0x10
 	void ShutDownObject();                     // vtable+0x1c
 	int VTable0x20();                        // vtable+0x20 (also slot 0x2c of the body)
 	int VTable0x40();                        // vtable+0x40

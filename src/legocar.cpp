@@ -279,7 +279,7 @@ struct sLcWheelModel {
 };
 
 // FUNCTION: LEGORACERS2 0x4409a0
-void cLegoCar::FUN_004a2f10()
+void cLegoCar::InitialiseObject()
 {
 	int created = 0;
 	static sLcWheelDesc s_desc(sLcWheelHead(
@@ -481,11 +481,11 @@ void cLegoCar::FUN_004a2f10()
 		m_voices[8]->VTable0x08(0x180);
 		m_voices[8]->VTable0x38();
 	}
-	cCar::FUN_004a2f10();
+	cCar::InitialiseObject();
 	if (created == 1 && m_unk0x1bc->CanHaveShield() == 1) {
 		g_unk0x5543f8.AddToShieldAnimator(m_unk0x48, 0);
 	}
-	m_unk0x298->FUN_004a2f10();
+	m_unk0x298->InitialiseObject();
 	cMobileBody* body = FUN_inline_BodyOf(this);
 	// A NAMED local, not an argument temporary: an address-taken named aggregate interferes with every other
 	// stack object, so c2 gives it its own 12-byte slot group = the original's 0x1300 frame (temporary: 0x12f4).
@@ -561,7 +561,7 @@ void cLegoCar::FUN_004a2f10()
 		w->m_unk0x2a0 = dir;
 		w->m_unk0x294 = pos;
 		s_desc.m_head.m_body.m_placement.m_pos = dir;
-		w->FUN_004a2f10();
+		w->InitialiseObject();
 		w->LinkToParent(this, 0);
 		if (m_unk0x248 != 0) {
 			sLcWheelModel* model = *FUN_inline_At<sLcWheelModel**>(w, 0x60);

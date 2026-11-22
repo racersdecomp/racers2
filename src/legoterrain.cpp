@@ -28,9 +28,9 @@ cLegoTerrain::cLegoTerrain(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x44b1b0
-void cLegoTerrain::FUN_004a2f10()
+void cLegoTerrain::InitialiseObject()
 {
-	cTerrain::FUN_004a2f10();
+	cTerrain::InitialiseObject();
 	gpRaceData->m_unk0x48 = this;
 }
 

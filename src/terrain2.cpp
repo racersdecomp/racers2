@@ -155,7 +155,7 @@ static inline void FUN_inline_VecCopy(sVec3& p_dst, const sVec3& p_src)
 }
 
 // FUNCTION: LEGORACERS2 0x4c84c0
-void cTerrain2::FUN_004a2f10()
+void cTerrain2::InitialiseObject()
 {
 	if ((m_flags & 0x800000) == 0) {
 		sFileName path;
@@ -358,7 +358,7 @@ void cTerrain2::FUN_004a2f10()
 		}
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	FUN_004b9850(cUnk0x54::m_unk0x08);
 	m_unk0x16c = 10000000;
 	m_unk0x170 = 0xff676980;

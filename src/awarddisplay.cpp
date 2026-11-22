@@ -33,14 +33,14 @@ int cAwardDisplay::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x4391e0
-void cAwardDisplay::FUN_004a2f10()
+void cAwardDisplay::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		m_model1 = cModel::FUN_004a7d40((const char*) &m_name1, 1, 0, 0);
 		m_model2 = cModel::FUN_004a7d40((const char*) &m_name2, 1, 0, 0);
 	}
 
-	cGeneralStatic::FUN_004a2f10();
+	cGeneralStatic::InitialiseObject();
 
 	if (IsAwardOn()) {
 		m_unk0x1c0 = 1;

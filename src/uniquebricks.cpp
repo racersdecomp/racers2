@@ -22,9 +22,9 @@ sFileName UniqueBrickNamesFile = sFileName("game data\\objects\\bricks\\UniqueBr
 char g_brickDirectory[0x100];
 
 // FUNCTION: LEGORACERS2 0x404300
-void cLegoUniqueBlocks::FUN_004a2f10()
+void cLegoUniqueBlocks::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_count = 0;
 
 	cFile file(m_fileName.m_name, 0, 0);

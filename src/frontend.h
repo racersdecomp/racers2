@@ -228,7 +228,7 @@ public:
 	int VTable0x14() { return 0; }
 	cMenuManager(sObjectDesc* p_desc);
 	virtual ~cMenuManager();
-	void FUN_004a2f10();
+	void InitialiseObject();
 	void ShutDownObject();
 	virtual int VTable0x50();
 

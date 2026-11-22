@@ -2,3 +2,4 @@
 0x4297d0	cSecondaryManager::StartFrontEnd	100	99.85%	w/hdr1-a@e11e0833 2026-11-22	G10 symbol count (specialglyphs.h +4: vtable, ctor, 2 virtuals); 100 -> 100*	original 0x407250 stores vtable 0x52f57c whose slots are 0x4334c0/0x433640 (Initialise/ShutDown); PS2 cLegoSpecialCharManager has a polymorphic base
 0x446790	cLegoMechRacer::SetupFootsteps	100	99.05%	w/hdr1-a@e11e0833 2026-11-22	G10 symbol count (specialglyphs.h +4); 100 -> 100*	same as 0x4297d0 (item a, b250 glyph.patch)
 0x450e70	cLegoMiniFig::SetupLegodudeFootsteps	100	99.54%	w/hdr1-a@e11e0833 2026-11-22	G10 symbol count (specialglyphs.h +4); 100 -> 100*	same as 0x4297d0 (item a, b250 glyph.patch)
+0x4297d0	cSecondaryManager::StartFrontEnd	100	99.85%	w/hdr2-c@4e4a5944 2026-11-22	G10 symbol count in gameflow.cpp (duplicate cDirectionalLight::InitialiseObject removed)	vtable 0x530584 slot 4 = 0x42a360: one function, cAmbientLight; PS2 cObject::InitialiseObject (HIGH); EQUIVALENT

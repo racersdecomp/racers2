@@ -155,9 +155,9 @@ struct sGfCameraDesc : public sGmCameraDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x4270a0
-void cSecondaryManager::FUN_004a2f10()
+void cSecondaryManager::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	FUN_0042ab00();
 	FUN_0042a870();
 
@@ -186,7 +186,7 @@ void cSecondaryManager::FUN_004a2f10()
 	desc.SetB7(1);
 	desc.m_unk0x64 = 0.01f;
 	m_unk0x110 = new cCamera((sCameraDesc*) &desc);
-	m_unk0x110->FUN_004a2f10();
+	m_unk0x110->InitialiseObject();
 	unsigned int* flags = &m_unk0x110->m_flags;
 	*flags |= 0x400000;
 	m_unk0x110->m_unk0x1cc = 0;
@@ -1681,7 +1681,7 @@ void cSecondaryManager::StartFrontEnd(int p_a)
 	desc.m_unk0x64 = 0.01f;
 	for (i = 0; i < 3; i++) {
 		m_unk0x114[i] = new cCamera((sCameraDesc*) &desc);
-		m_unk0x114[i]->FUN_004a2f10();
+		m_unk0x114[i]->InitialiseObject();
 		unsigned int& flags = m_unk0x114[i]->m_flags;
 		flags |= 0x400000;
 		m_unk0x114[i]->m_unk0x1c8 = -1;
@@ -1696,7 +1696,7 @@ void cSecondaryManager::StartFrontEnd(int p_a)
 	// The character.
 	sMiniFigDesc figure(0, 5, 0, 0, 0, g_noname);
 	m_unk0x12c = (cGfObj12c*) new cLegoMiniFig(&figure);
-	m_unk0x12c->FUN_004a2f10();
+	m_unk0x12c->InitialiseObject();
 	progress->FUN_00502a10(0.33f);
 	progress->Update(0);
 
@@ -1704,7 +1704,7 @@ void cSecondaryManager::StartFrontEnd(int p_a)
 	sGfAmbientLightDesc ambient(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888),
 		sColor(0x96, 0x96, 0x96, 0xff));
 	m_unk0x134 = new cGfAmbientLight((sObjectDesc*) &ambient);
-	m_unk0x134->FUN_004a2f10();
+	m_unk0x134->InitialiseObject();
 
 	// The three directional lights. REAL BUG fixed (L1b): the colours were given in the order of the
 	// two-argument constructor (sLightInit), which swapped cLightData's 0x10 and 0x20 colours against the
@@ -1714,7 +1714,7 @@ void cSecondaryManager::StartFrontEnd(int p_a)
 		sGfVec4C(0.5f, 0.5f, 0.5f, 1.0f), sVec3C(0.0f, -1.0f, 0.0f));
 	for (i = 0; i < 3; i++) {
 		m_unk0x13c[i] = new cGfObj13c((sObjectDesc*) &lightDesc);
-		m_unk0x13c[i]->FUN_004a2f10();
+		m_unk0x13c[i]->InitialiseObject();
 		m_unk0x13c[i]->FUN_004bed30(0);
 	}
 
@@ -1756,7 +1756,7 @@ void cSecondaryManager::StartFrontEnd(int p_a)
 	bricks.m_unk0x279fc = 0.34f;
 	bricks.m_unk0x27a00 = 0.7f;
 	m_unk0x74 = new cGfUniqueBricks((sObjectDesc*) &bricks, (sGfBricksInit*) bricks.m_name0x60);
-	m_unk0x74->FUN_004a2f10();
+	m_unk0x74->InitialiseObject();
 
 	m_unk0x6c->Initialise(g_unk0x5544c4->m_font, p_a);
 	progress->FUN_00502a10(0.8f);
@@ -1790,13 +1790,13 @@ void cSecondaryManager::StartFrontEnd(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x42a2e0
-void cDirectionalLight::FUN_004a2f10()
+void cDirectionalLight::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		FUN_004bece0();
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	((cHudLight*) this)->FUN_004bef60();
 	FUN_004bed30(!((m_flags >> 1 & 8) | (m_flags & 8)));
 }
@@ -1804,18 +1804,9 @@ void cDirectionalLight::FUN_004a2f10()
 // 0x42a330 is cGfObj13c's scalar deleting destructor (compiler-generated).
 
 // FUNCTION: LEGORACERS2 0x42a360
-void cDirectionalLight::InitialiseObject()
+void cAmbientLight::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
-	if (((sObjectDesc*) &m_flags)->GetEditorSleepAll() == 0) {
-		((cHudScene*) this)->FUN_004bedb0();
-	}
-}
-
-// Same code as above: the original's cAmbientLight vtable points at 0x42a360.
-void cAmbientLight::FUN_004a2f10()
-{
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	if (((sObjectDesc*) &m_flags)->GetEditorSleepAll() == 0) {
 		((cHudScene*) this)->FUN_004bedb0();
 	}

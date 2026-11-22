@@ -112,7 +112,7 @@ cWeaponCorkScrew::~cWeaponCorkScrew()
 }
 
 // FUNCTION: LEGORACERS2 0x483b20
-void cWeaponCorkScrew::FUN_004a2f10()
+void cWeaponCorkScrew::InitialiseObject()
 {
 	// The drill and the spinner are named after the weapon.
 	strcpy(g_unk0x573eb8.m_head.m_parentName.m_name, m_name.m_name);
@@ -184,8 +184,8 @@ void cWeaponCorkScrew::FUN_004a2f10()
 		m_unk0x208->m_flags |= 0x400000;
 	}
 
-	cWeapon::FUN_004a2f10();
-	m_unk0x208->FUN_004a2f10();
+	cWeapon::InitialiseObject();
+	m_unk0x208->InitialiseObject();
 
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -207,8 +207,8 @@ void cWeaponCorkScrew::FUN_004a2f10()
 	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobileBody::m_unk0x08);
 	unsigned int& flags = m_flags;
 	flags = (flags & 0xffe09fff) | 0x8000;
-	m_unk0x1f4->FUN_004a2f10();
-	m_unk0x1f8->FUN_004a2f10();
+	m_unk0x1f4->InitialiseObject();
+	m_unk0x1f8->InitialiseObject();
 
 	{
 		unsigned int& flags = m_unk0x1f4->m_flags;

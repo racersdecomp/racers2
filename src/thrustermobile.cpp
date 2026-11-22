@@ -46,7 +46,7 @@ struct sThrQuat : public sQuat {
 };
 
 // FUNCTION: LEGORACERS2 0x451d80
-void cThrusterMobile::FUN_004a2f10()
+void cThrusterMobile::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		sSteamPointDesc desc;
@@ -62,12 +62,12 @@ void cThrusterMobile::FUN_004a2f10()
 		desc.m_unk0x70 = 0.5f;
 		desc.m_rot = sThrQuat(sThrVec3(0.0f, 0.0f, 0.0f), 1.0f);
 		m_unk0x184 = new cSteamPoint((sObjectDesc*) &desc);
-		m_unk0x184->FUN_004a2f10();
+		m_unk0x184->InitialiseObject();
 		m_unk0x188 = new cSteamPoint((sObjectDesc*) &desc);
-		m_unk0x188->FUN_004a2f10();
+		m_unk0x188->InitialiseObject();
 	}
 
-	cGeneralMobile::FUN_004a2f10();
+	cGeneralMobile::InitialiseObject();
 	m_flags = (m_flags & 0xffe03fff) | 0x2000;
 	if (m_unk0x180 == 0) {
 		m_unk0x180 = 1;

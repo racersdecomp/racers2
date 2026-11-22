@@ -308,7 +308,7 @@ public:
 	virtual void VTable0x13c() = 0;
 	virtual void VTable0x140(void* p_a) = 0;
 	virtual void VTable0x144(int p_a, int p_b, float p_c, float p_d) = 0;
-	virtual void VTable0x148(struct sUnk0x67a318Node* p_node) = 0;
+	virtual void VTable0x148(class cParticle* p_node) = 0;
 	virtual void VTable0x14c(void* p_a) = 0;
 	virtual void VTable0x150(int p_count) = 0; // draw the vertex buffer of VTable0x158
 	virtual void VTable0x154() = 0;

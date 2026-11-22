@@ -81,7 +81,7 @@ public:
 	void Render() {}
 	cBoulderSpitter(sObjectDesc* p_desc); // 0x46f740
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	int VTable0x18(float p_time);
 	void ShutDownObject();
 

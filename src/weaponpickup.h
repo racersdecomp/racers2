@@ -45,7 +45,7 @@ public:
 	cWeaponPickup(sObjectDesc* p_desc);
 	~cWeaponPickup();
 
-	void FUN_004a2f10();        // slot 4 (0x4892a0): initialise
+	void InitialiseObject();        // slot 4 (0x4892a0): initialise
 	int VTable0x18(float p_time); // slot 6 (0x489600): state machine
 	void ShutDownObject();        // slot 7 (0x4895b0): shut down
 	void Render();        // slot 12 (0x489980; cObject slot 0x30)

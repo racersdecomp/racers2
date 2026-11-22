@@ -95,7 +95,7 @@ public:
 	int VTable0x14() { return 0; }
 	cWorldRainManager(sObjectDesc* p_desc);
 
-	void FUN_004a2f10();             // slot 4 (0x46d5d0): create the cRains
+	void InitialiseObject();             // slot 4 (0x46d5d0): create the cRains
 	int VTable0x18(float p_time);    // slot 6 (0x46d6f0): update them
 	void ShutDownObject();             // slot 7 (0x46d730): destroy them
 	void Render();             // slot 12 (0x46ead0, shared with the snow): queue them for drawing

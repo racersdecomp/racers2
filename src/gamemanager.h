@@ -277,7 +277,7 @@ class cGameManager : public cObject {
 public:
 	cGameManager(sObjectDescHeader* p_desc); // 0x406fa0
 	virtual ~cGameManager();                 // 0x4071d0 (deleting), 0x407240
-	virtual void FUN_004a2f10();             // slot 4: 0x407250
+	virtual void InitialiseObject();             // slot 4: 0x407250
 	virtual int VTable0x18(float p_time);    // slot 6: 0x4082a0
 	virtual void ShutDownObject();             // slot 7: 0x407f40
 	// FUNCTION: LEGORACERS2 0x4071c0

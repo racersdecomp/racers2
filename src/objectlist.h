@@ -50,7 +50,7 @@ public:
 	virtual void VTable0x08() {}                 // vtable+0x08: 0x4038d0 (folded ret)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x0c() {}                 // vtable+0x0c: 0x4038d0 (folded ret)
-	virtual void FUN_004a2f10();                 // vtable+0x10
+	virtual void InitialiseObject();                 // vtable+0x10
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x14() { return 1; }      // vtable+0x14: 0x403920 (folded return 1)
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED

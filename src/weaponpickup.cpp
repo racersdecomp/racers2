@@ -77,7 +77,7 @@ cWeaponPickup::~cWeaponPickup()
 // the first time, registers the pickup with the pickup manager, and starts in state 2 (hidden,
 // waiting) - or state 0 in the "race" game state.
 // FUNCTION: LEGORACERS2 0x4892a0
-void cWeaponPickup::FUN_004a2f10()
+void cWeaponPickup::InitialiseObject()
 {
 	int zero = 0;
 	if (!(m_flags & 0x800000)) {
@@ -102,11 +102,11 @@ void cWeaponPickup::FUN_004a2f10()
 		((cUnk0x54*) ((char*) this + 0x58))->SetPos(&pos);
 	}
 
-	cGeneralStatic::FUN_004a2f10();
+	cGeneralStatic::InitialiseObject();
 	cObject::m_unk0x50 = 1.0f;
 	g_unk0x5544a4->FUN_004900a0((int) this);
 	m_flags = (m_flags & 0xffe05fff) | 0x4000;
-	m_child->FUN_004a2f10();
+	m_child->InitialiseObject();
 	FUN_004b9830((cCollisionObject*) *(int*) ((char*) m_child + 0x60));
 	m_unk0xbc = zero;
 	m_unk0xc4 = (float) zero;

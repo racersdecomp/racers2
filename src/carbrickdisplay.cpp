@@ -73,7 +73,7 @@ void cCarDisplay::Initialise()
 		for (int k = 0; k < 4; k++) {
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			m_objs[w][k] = object;
-			object->FUN_004a2f10();
+			object->InitialiseObject();
 			FUN_inline_CbdOrFlags(&m_objs[w][k]->m_flags, 0x400000);
 		}
 	}

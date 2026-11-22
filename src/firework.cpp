@@ -144,7 +144,7 @@ void cFireWork::VTable0x10()
 	sm->VTable0x3c(m_voices[1]);
 	sm->VTable0x3c(m_voices[0]);
 	for (int i = 0x100; i != 0; i--) {
-		g_unk0x67a318.FreeParticle((sUnk0x67a318Node*) *slot);
+		g_unk0x67a318.FreeParticle((cParticle*) *slot);
 		*slot = 0;
 		slot++;
 	}
@@ -542,7 +542,7 @@ void cFireWork::VTable0x0c(int p_a)
 			FUN_inline_EffectView()->FUN_inline_SetSprite(first->m_tex.m_unk0x00, first->m_unk0x48, first->m_width, first->m_unk0x34);
 			for (; i < 0x100; i++, slot++) {
 				if (*slot && (*slot)->m_state != 0) {
-					FUN_inline_EffectView()->VTable0x148((sUnk0x67a318Node*) *slot);
+					FUN_inline_EffectView()->VTable0x148((cParticle*) *slot);
 				}
 			}
 			break;

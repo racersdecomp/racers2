@@ -217,7 +217,7 @@ public:
 	int VTable0x14() { return 0; }
 	cLightning(sObjectDesc* p_desc); // 0x4fd630, out of line
 
-	virtual void FUN_004a2f10();           // 0x4fd730
+	virtual void InitialiseObject();           // 0x4fd730
 	virtual int VTable0x18(float p_time);  // 0x4fda30
 	virtual void ShutDownObject();           // 0x4fdc10
 	virtual void Render();           // 0x4fdb20
@@ -229,7 +229,7 @@ public:
 	int m_unk0x20ac;                // 0x20ac bolt texture
 	int m_unk0x20b0;                // 0x20b0 flare texture
 	int m_unk0x20b4;                // 0x20b4 visible this frame
-	sUnk0x67a318Node* m_unk0x20b8[2]; // 0x20b8 flares at the two ends
+	cParticle* m_unk0x20b8[2]; // 0x20b8 flares at the two ends
 };
 
 // VTABLE: LEGORACERS2 0x537294

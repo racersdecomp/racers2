@@ -113,7 +113,7 @@ void cScriptActor::Initialise()
 
 	cSplineSkeleton* camera = new cSplineSkeleton((sSplineSkeletonDesc*) &desc);
 	m_camera = (cUnk0x4d62b0*) camera;
-	camera->FUN_004a2f10();
+	camera->InitialiseObject();
 	camera->m_flags |= 0x400000;
 	((cUnk0x4d62b0*) camera)->m_unk0x9c &= ~2;
 	if ((camera->m_flags & 4) != 4) {

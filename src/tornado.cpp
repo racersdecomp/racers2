@@ -104,7 +104,7 @@ float cWeaponNemesis::VTable0x54()
 }
 
 // FUNCTION: LEGORACERS2 0x486c60
-void cWeaponNemesis::FUN_004a2f10()
+void cWeaponNemesis::InitialiseObject()
 {
 	int i;
 	if (!(m_flags & 0x800000)) {
@@ -158,7 +158,7 @@ void cWeaponNemesis::FUN_004a2f10()
 		m_unk0x45a4->VTable0x08(0x1c0);
 		m_unk0x45a4->VTable0x38();
 	}
-	cWeapon::FUN_004a2f10();
+	cWeapon::InitialiseObject();
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
 		if (!(m_flags & 8)) {

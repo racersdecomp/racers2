@@ -52,13 +52,13 @@ char* g_unk0x54afdc[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA",
 // Load the model, normalise its first mesh group so the largest coordinate is 3932.16, and load the
 // face texture ("<name>.TGA") found by the suffix of the model's textures.
 // FUNCTION: LEGORACERS2 0x4e8fc0
-void cSkyBox::FUN_004a2f10()
+void cSkyBox::InitialiseObject()
 {
 	float x = 0;
 	float y = 0;
 	float z = 0;
 	m_unk0x48->Initialise();
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	cModel* model = m_unk0x48->m_unk0x08;
 	sModelGroup* group = model->FUN_inline_FindGroup(1);

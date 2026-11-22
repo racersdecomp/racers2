@@ -60,7 +60,7 @@ cLaserEffect::~cLaserEffect()
 }
 
 // FUNCTION: LEGORACERS2 0x4782a0
-void cLaserEffect::FUN_004a2f10()
+void cLaserEffect::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		m_bolts = new cQuadRing[m_count];
@@ -114,7 +114,7 @@ void cLaserEffect::FUN_004a2f10()
 		}
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_time = 0.0f;
 }
 

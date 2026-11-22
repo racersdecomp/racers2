@@ -57,7 +57,7 @@ cCinematicDirector* cCinematicDirector::Instance()
 {
 	if (!g_unk0x56f988) {
 		g_unk0x56f988 = new cCinematicDirector;
-		g_unk0x56f988->FUN_004a2f10();
+		g_unk0x56f988->InitialiseObject();
 		g_unk0x56f988->m_flags |= 0x400000;
 	}
 
@@ -75,7 +75,7 @@ void cCinematicDirector::FUN_0045ba70()
 }
 
 // FUNCTION: LEGORACERS2 0x45baa0
-void cCinematicDirector::FUN_004a2f10()
+void cCinematicDirector::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		m_unk0x58->m_unk0x000 = new cCinematicGameInterfaceLR2;
@@ -83,7 +83,7 @@ void cCinematicDirector::FUN_004a2f10()
 		g_unk0x56fb34 = m_unk0x58->m_unk0x000;
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_unk0x58->FUN_0045bb90();
 	for (int i = 0; i < 16; i++) {
 		m_unk0x58->m_sorted[i] = &m_unk0x58->m_entries[i];

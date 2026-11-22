@@ -23,7 +23,7 @@ class cBonusVortex : public cGeneralStatic {
 public:
 	cBonusVortex(sObjectDesc* p_desc); // 0x4395b0, out of line (called from the factory)
 
-	void FUN_004a2f10();            // slot 4: 0x439680 load the textures, build the quads
+	void InitialiseObject();            // slot 4: 0x439680 load the textures, build the quads
 	int VTable0x18(float p_time);   // slot 6: 0x439a20 animate
 	void ShutDownObject();            // slot 7: 0x4399d0 release the textures
 	void Render();            // slot 12: 0x439bd0 compute the geometry and draw it

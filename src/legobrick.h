@@ -66,7 +66,7 @@ public:
 	int VTable0x14() { return 0; }
 	cLegoCarBrick(sGeneralMobileDesc* p_desc); // 0x43f870, out of line
 
-	void FUN_004a2f10();               // slot 4: 0x43f920
+	void InitialiseObject();               // slot 4: 0x43f920
 	int VTable0x18(float p_time);      // slot 6: 0x43f9b0
 	void ShutDownObject();               // slot 7: 0x43f970
 	int VTable0x20();                  // slot 8: 0x4401e0 (also cMobileBody's slot 0x2c)
@@ -110,7 +110,7 @@ class cCarBrickManager : public cObject {
 public:
 	cCarBrickManager(sObjectDesc* p_desc); // 0x43eb40, out of line
 
-	void FUN_004a2f10();               // slot 4: 0x43eb90, build the bricks
+	void InitialiseObject();               // slot 4: 0x43eb90, build the bricks
 	int VTable0x18(float p_time);      // slot 6: 0x43f430, count down the returning bricks
 	void ShutDownObject();               // slot 7: 0x43f250, release them
 

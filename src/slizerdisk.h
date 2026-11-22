@@ -63,7 +63,7 @@ public:
 	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34: forwarder to cDiskSensorBody::PreventCollisionImpulse
 	~cWeaponSensor();
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	void FUN_0048d830();           // reset the result
 	int GetSensorInfo(sContact* p_out); // copy the result out, 0 if there is none
 	void SetSensorPosition(const sVec3* p_pos, const sVec3* p_dir, const sVec3* p_vel);
@@ -129,7 +129,7 @@ public:
 	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34: forwarder to cSlizerDiskBody::FUN_0048c8f0
 	virtual void Body0x3c(int p_a, int p_b);     // cMobileBody slot 0x3c: forwarder to cSlizerDiskBody::FUN_0048c880
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	int VTable0x18(float p_time);
 	void ShutDownObject();
 	int VTable0x20();
@@ -169,7 +169,7 @@ public:
 	sVec3 m_unk0x1cc;              // 0x1cc
 	int m_unk0x1d8;                // 0x1d8 bounce count
 	cWeaponSensor* m_unk0x1dc;       // 0x1dc
-	sUnk0x67a318Node* m_unk0x1e0[0x30]; // 0x1e0 particles from the pool at 0x67a318
+	cParticle* m_unk0x1e0[0x30]; // 0x1e0 particles from the pool at 0x67a318
 	int m_unk0x2a0;                // 0x2a0
 	sSlizerTrail m_unk0x2a4[0x40]; // 0x2a4
 	sSlizerVertex m_unk0x10a4[0x40]; // 0x10a4

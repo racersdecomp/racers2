@@ -129,7 +129,7 @@ public:
 	cWeaponsManager(sObjectDesc* p_desc);
 	virtual ~cWeaponsManager();
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time);

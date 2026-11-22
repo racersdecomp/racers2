@@ -25,7 +25,7 @@ int cCollisionSFXManager::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x43ca10
-void cCollisionSFXManager::FUN_004a2f10()
+void cCollisionSFXManager::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		m_count = 14;
@@ -51,7 +51,7 @@ void cCollisionSFXManager::FUN_004a2f10()
 		}
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x43cc80
