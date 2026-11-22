@@ -63,7 +63,7 @@ const float g_k0x52f738 = 3.0f;
 // GLOBAL: LEGORACERS2 0x52f73c
 const float g_k0x52f73c = 1.0f;
 
-// The vtable of sUnk0x554474 (0x52f740) comes between these two groups of constants.
+// The vtable of cRaceManager (0x52f740) comes between these two groups of constants.
 
 const float g_k0x52f794 = 60.0f;
 // GLOBAL: LEGORACERS2 0x52f798
@@ -102,21 +102,21 @@ struct sStartLightsManagerDesc : public sObjectDescHeader {
 };
 
 // FUNCTION: LEGORACERS2 0x40b9c0
-sUnk0x554474::sUnk0x554474(sObjectDescHeader* p_desc)
+cRaceManager::cRaceManager(sObjectDescHeader* p_desc)
 	: cObject(9, (sObjectDesc*) p_desc, 0), m_time(0), m_unk0x60(0), m_unk0x64(0), m_unk0x6c(0), m_state(10)
 {
 }
 
 // SYNTHETIC: LEGORACERS2 0x40ba10
-// sUnk0x554474::`scalar deleting destructor'
+// cRaceManager::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x40ba30
-sUnk0x554474::~sUnk0x554474()
+cRaceManager::~cRaceManager()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x40ba40
-void sUnk0x554474::FUN_004a2f10()
+void cRaceManager::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 	sStartLightsManagerDesc desc(sObjectDescHeader(2, String24("Start of Race Manager"), String24(g_unk0x553888)));
@@ -127,7 +127,7 @@ void sUnk0x554474::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x40baf0
-void sUnk0x554474::ShutDownObject()
+void cRaceManager::ShutDownObject()
 {
 	if (m_unk0x6c) {
 		m_unk0x6c->ShutDownObject();
@@ -147,7 +147,7 @@ struct sRmName20 {
 };
 
 // FUNCTION: LEGORACERS2 0x40bb20
-int sUnk0x554474::VTable0x18(float p_time)
+int cRaceManager::VTable0x18(float p_time)
 {
 	int i;
 	int count;
@@ -898,7 +898,7 @@ inline void sGmTextSlot::FitToScreenWidth()
 }
 
 // FUNCTION: LEGORACERS2 0x40e490
-void sUnk0x554474::AdjustDynamicDifficulty()
+void cRaceManager::AdjustDynamicDifficulty()
 {
 	float lowSum = 0.0f;
 	float highSum = 0.0f;
@@ -965,7 +965,7 @@ void sUnk0x554474::AdjustDynamicDifficulty()
 }
 
 // FUNCTION: LEGORACERS2 0x40e640
-void sUnk0x554474::AdjustDynamicCatchup()
+void cRaceManager::AdjustDynamicCatchup()
 {
 	if (gpRaceData->m_unk0x24 != 0) {
 		int count = gpRaceData->m_numPlayers;
@@ -1006,7 +1006,7 @@ void sUnk0x554474::AdjustDynamicCatchup()
 }
 
 // FUNCTION: LEGORACERS2 0x40e730
-void sUnk0x554474::EndRace(int p_flag)
+void cRaceManager::EndRace(int p_flag)
 {
 	int i;
 
@@ -1047,7 +1047,7 @@ void sUnk0x554474::EndRace(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x40e830
-void sUnk0x554474::RestartRace(int p_a)
+void cRaceManager::RestartRace(int p_a)
 {
 	m_unk0x60 = p_a;
 	EndRace(0);
@@ -1056,7 +1056,7 @@ void sUnk0x554474::RestartRace(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x40e870
-void sUnk0x554474::NextRace(int p_a, int p_b, int p_c)
+void cRaceManager::NextRace(int p_a, int p_b, int p_c)
 {
 	if (p_c != -1) {
 		gpRaceData->m_unk0x14 = p_c;
@@ -1076,7 +1076,7 @@ void sUnk0x554474::NextRace(int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x40e8e0
-void sUnk0x554474::QuitRace(int p_a)
+void cRaceManager::QuitRace(int p_a)
 {
 	int eight = m_state == 8;
 	EndRace(1);
@@ -1098,7 +1098,7 @@ void sUnk0x554474::QuitRace(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x40e970
-void sUnk0x554474::QuitRaceToBonus(int p_a)
+void cRaceManager::QuitRaceToBonus(int p_a)
 {
 	EndRace(1);
 	gpRaceData->m_unk0x10 = p_a + 1;
@@ -1110,7 +1110,7 @@ void sUnk0x554474::QuitRaceToBonus(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x40e9c0
-cCutscene* sUnk0x554474::GetEndOfRaceScript(int p_won)
+cCutscene* cRaceManager::GetEndOfRaceScript(int p_won)
 {
 	if (gpRaceData->m_unk0x08 == 6) {
 		if (gpRaceData->m_unk0x0c == 0 || gpRaceData->m_unk0x10 == 5) {
@@ -1127,7 +1127,7 @@ cCutscene* sUnk0x554474::GetEndOfRaceScript(int p_won)
 }
 
 // FUNCTION: LEGORACERS2 0x40ea20
-int sUnk0x554474::PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts()
+int cRaceManager::PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts()
 {
 	sGameState* gs = gpRaceData;
 	cStoryManager* save = g_unk0x554484;
@@ -1157,7 +1157,7 @@ struct sVec3Temp : public sVec3 {
 };
 
 // FUNCTION: LEGORACERS2 0x40ea80
-void sUnk0x554474::StopRacersAndWeapons()
+void cRaceManager::StopRacersAndWeapons()
 {
 	g_unk0x5544a4->DeActivateAllWeapons();
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
@@ -1169,7 +1169,7 @@ void sUnk0x554474::StopRacersAndWeapons()
 }
 
 // FUNCTION: LEGORACERS2 0x40eb00
-void sUnk0x554474::SetCinematicsEnabled(int p_a)
+void cRaceManager::SetCinematicsEnabled(int p_a)
 {
 	int on = p_a != 0;
 	cCinematicDirector* cine = cCinematicDirector::Instance();
@@ -1180,13 +1180,13 @@ void sUnk0x554474::SetCinematicsEnabled(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x40eb40
-void sUnk0x554474::FUN_0040eb40()
+void cRaceManager::FUN_0040eb40()
 {
 	m_unk0x6c->m_lights->LoadStartSounds();
 }
 
 // FUNCTION: LEGORACERS2 0x40eb50
-void sUnk0x554474::FUN_0040eb50()
+void cRaceManager::FUN_0040eb50()
 {
 	m_unk0x6c->m_lights->FUN_0040fb70();
 }

@@ -20,7 +20,7 @@ extern cGameManager g_unk0x5543f8;
 class cLocalisationStringsManager;     // 0x74 the localisation object
 class cSecondaryManager;         // 0x78 the front-end / game flow manager (ctor 0x426f20; gameflow.h)
 typedef cSecondaryManager cHudResources;
-struct sUnk0x554474;     // 0x7c "Race Manager" (ctor 0x40b9c0)
+struct cRaceManager;     // 0x7c "Race Manager" (ctor 0x40b9c0)
 class cBattleManager;    // 0x80 "Battle Manager" (ctor 0x406040; battlemanager.h)
 typedef cBattleManager cUnk0x554478;
 class cFoyerManager;      // 0x84 "Foyer Manager" (ctor 0x43a2f0; foyer.h)
@@ -60,7 +60,7 @@ class cScreenPrint;    // 0x9bdc "ScreenPrinter" (ctor 0x45f770; screenprinter.h
 
 #define g_unk0x55446c LR2_GM_MEMBER(cLocalisationStringsManager*, 0x74)
 #define g_unk0x554470 LR2_GM_MEMBER(cSecondaryManager*, 0x78)
-#define g_unk0x554474 LR2_GM_MEMBER(sUnk0x554474*, 0x7c)
+#define g_unk0x554474 LR2_GM_MEMBER(cRaceManager*, 0x7c)
 #define g_unk0x554478 LR2_GM_MEMBER(cUnk0x554478*, 0x80)
 #define g_unk0x55447c LR2_GM_MEMBER(cFoyerManager*, 0x84)
 #define g_unk0x554484 LR2_GM_MEMBER(cStoryManager*, 0x8c)
