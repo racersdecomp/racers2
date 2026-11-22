@@ -202,13 +202,10 @@ void cGameFlow::FUN_004a2f10()
 	m_unk0x80 = new cGfMenuA;
 	m_unk0x80->FUN_004267e0();
 
-	cGfMenuB* menuB = (cGfMenuB*) operator new(0x28);
-	if (menuB) {
-		new (menuB) sName24;
-	}
-
-	m_unk0x84 = menuB;
-	menuB->FUN_00419410();
+	// match-only: the original's `new cGfMenuB` calls a constructor folded with sName24's; a
+	// new-expression whose value is that constructor's return gives the same null-checked result.
+	m_unk0x84 = (cGfMenuB*) new (operator new(0x28)) sName24;
+	m_unk0x84->FUN_00419410();
 
 	m_unk0x88 = new cGfMenuC;
 	m_unk0x88->FUN_00412300();

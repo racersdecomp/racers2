@@ -163,9 +163,11 @@ void cGmWorld::FUN_0049b190(const sName24& p_name, int p_a)
 	for (int i = 0; i < m_numRecords; i++) {
 		sObjectDesc* desc = &m_records[i]->m_desc;
 
-		if (mask.FUN_004a3a20(desc->m_flags >> 5)) {
+		unsigned char layer = desc->m_flags >> 5;
+		if (mask.FUN_004a3a20(layer)) {
+			const char* name = m_records[i]->m_header.m_name.m_name;
 			m_objects[m_numObjects] = g_objectFactoryList.FUN_004bd1b0(
-				m_records[i]->m_header.m_name.m_name,
+				name,
 				m_records[i]->m_descSize,
 				desc,
 				1
