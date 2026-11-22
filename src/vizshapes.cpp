@@ -209,6 +209,7 @@ int FUN_00502180(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 	}
 
 	for (ring = 0; ring < 8; ring++) {
+		short base = (short) (ring << 4);
 		short nextRing = (short) ((ring + 1) * 16);
 		for (segment = 0; segment < 16; segment++) {
 			int next = (segment + 1) % 16;
@@ -216,7 +217,6 @@ int FUN_00502180(sVizVertex* p_vertices, int* p_vertexCount, unsigned short* p_i
 				FUN_004ab2a0("Too Many Indices in VizSphere.");
 			}
 
-			short base = (short) (ring << 4);
 			short a = base + (short) segment;
 			p_indices[(*p_indexCount)++] = a;
 			short b = nextRing + (short) next;
