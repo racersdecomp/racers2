@@ -2,7 +2,6 @@
 #include "gmglobals.h"
 #include "pickup.h"
 
-#include "gamestatics.h"
 #include "weapondesc.h"
 
 // Static initialisers: 0x481030 (2 pi, maths.h), 0x481050 and 0x481210 (the descriptions below).

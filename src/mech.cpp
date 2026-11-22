@@ -2,7 +2,6 @@
 #include "descinit.h"
 
 #include "eventnames.h"
-#include "gamestatics.h"
 #include "maths.h"
 
 // Unit 0x445bd0 - 0x447190. 0x445bd0 / 0x445be0 are the maths.h initialiser; the following 5-byte-thunk + initialiser
