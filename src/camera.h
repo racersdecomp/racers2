@@ -178,14 +178,15 @@ struct sCameraFrustum {
 	int IsSphereClipped(const Vector* p_pos, float p_radius); // model.cpp
 	int IsSphereInside(const Vector* p_pos, float p_radius); // objectrender.cpp
 
-	// Inline copy of IsSphereInside as written in the real function (x, y, z evaluation order; used by cWaterFall::Render).
+	// Inline copy of IsSphereInside = the real 0x4aa730 body (nx local: x, y, then z evaluation order; used by cWaterFall::Render).
 	int FUN_inline_IsVisibleXYZ(const Vector* p_pos, float p_radius)
 	{
 		p_radius = -p_radius;
 		for (Vector* normal = m_normals; normal < m_normalsEnd; normal++) {
 			Vector* point = normal + 6;
+			float nx = normal->m_x;
 			if ((p_pos->m_z - point->m_z) * normal->m_z +
-					((p_pos->m_y - point->m_y) * normal->m_y + (p_pos->m_x - point->m_x) * normal->m_x) <=
+					((p_pos->m_y - point->m_y) * normal->m_y + (p_pos->m_x - point->m_x) * nx) <=
 				p_radius) {
 				return 0;
 			}
