@@ -100,7 +100,7 @@ public:
 	void SetupVisibleGridList(sVec3* p_pos);
 	int GetOcclusionLink(sVec3* p_pos, float p_radius, unsigned char* p_out);
 	unsigned int GetTerrainGridVisibility(int p_x, int p_y);
-	int FUN_004d4520(float* p_box);
+	int CompareGridToFrustum(cOcclusionGridInfo* p_info);
 	int FUN_004d46a0(cCamera* p_camera);
 	void FUN_004d48e0(int p_level, int p_x, int p_y);
 	void FUN_004d4a50(cTerrain2* p_terrain);

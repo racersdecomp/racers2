@@ -170,7 +170,7 @@ int g_unk0x67bae8;
 // GLOBAL: LEGORACERS2 0x67b868
 sOcclusionGrid g_unk0x67b868[0x20];
 
-// 8 corners of a box, the function-local static of FUN_004d4520 (its empty destructor is
+// 8 corners of a box, the function-local static of CompareGridToFrustum (its empty destructor is
 // registered with atexit: 0x4d4690).
 struct sOcclusionCorners {
 	~sOcclusionCorners() {}
@@ -850,16 +850,16 @@ done:
 // Tests a box against the five planes. Returns 4 if it is outside, 0 if completely inside, 8 if
 // it needs the next level (8 = intersects).
 // FUNCTION: LEGORACERS2 0x4d4520
-int cOcclusionDeterminer::FUN_004d4520(float* p_box)
+int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 {
 #define DIST(n, pt, p) (((p)[0] - (pt).m_x) * (n).m_x + ((p)[1] - (pt).m_y) * (n).m_y + ((p)[2] - (pt).m_z) * (n).m_z)
 	sOcclusionFrustum* f = &m_frustum;
-	float r = -p_box[3];
+	float r = -p_info->m_radius;
 	int i;
 	sVec3* n;
 	for (n = f->m_normals; n < f->m_normalsEnd; n++) {
 		sVec3* pt = n + 6;
-		if ((p_box[2] - pt->m_z) * n->m_z + ((p_box[0] - pt->m_x) * n->m_x + (p_box[1] - pt->m_y) * n->m_y) <= r) {
+		if ((p_info->m_centre.m_z - pt->m_z) * n->m_z + ((p_info->m_centre.m_x - pt->m_x) * n->m_x + (p_info->m_centre.m_y - pt->m_y) * n->m_y) <= r) {
 			return 4;
 		}
 	}
@@ -870,7 +870,7 @@ int cOcclusionDeterminer::FUN_004d4520(float* p_box)
 	static float* s_end = &s_corners.m_corner[7].m_x;
 	g_unk0x67bae8 = 0;
 	g_unk0x67b850 = -1;
-	((cOcclusionGridInfo*) p_box)->FUN_004d5cd0((float*) s_corners.m_corner);
+	p_info->FUN_004d5cd0((float*) s_corners.m_corner);
 	for (s_cursor = (float*) s_corners.m_corner; s_cursor <= s_end; s_cursor += 3) {
 		for (i = 0; i < f->m_count; i++) {
 			float d = DIST(f->m_normals[i], f->m_points[i], s_cursor);
@@ -932,7 +932,7 @@ int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 	for (y = 0; y < height; y++) {
 		int x;
 		for (x = 0; x < width; x++) {
-			int state = FUN_004d4520((float*) cell);
+			int state = CompareGridToFrustum(cell);
 			if (state == 8 && below >= 0) {
 				FUN_004d48e0(below, x, y);
 			}
@@ -954,34 +954,34 @@ void cOcclusionDeterminer::FUN_004d48e0(int p_level, int p_x, int p_y)
 	int y1 = y + 1;
 	cOcclusionGridInfo* cell = FUN_inline_Cell(p_level, x, y);
 	if (next >= 0) {
-		cell->m_state = FUN_004d4520((float*) cell);
+		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == 8) {
 			FUN_004d48e0(next, x, y);
 		}
 		cell++;
-		cell->m_state = FUN_004d4520((float*) cell);
+		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == 8) {
 			FUN_004d48e0(next, x1, y);
 		}
 		cell += (m_width >> p_level) - 1;
-		cell->m_state = FUN_004d4520((float*) cell);
+		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == 8) {
 			FUN_004d48e0(next, x, y1);
 		}
 		cell++;
-		cell->m_state = FUN_004d4520((float*) cell);
+		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == 8) {
 			FUN_004d48e0(next, x1, y1);
 		}
 	}
 	else {
-		cell->m_state = FUN_004d4520((float*) cell);
+		cell->m_state = CompareGridToFrustum(cell);
 		cell++;
-		cell->m_state = FUN_004d4520((float*) cell);
+		cell->m_state = CompareGridToFrustum(cell);
 		cell += (m_width >> p_level) - 1;
-		cell->m_state = FUN_004d4520((float*) cell);
+		cell->m_state = CompareGridToFrustum(cell);
 		cell++;
-		cell->m_state = FUN_004d4520((float*) cell);
+		cell->m_state = CompareGridToFrustum(cell);
 	}
 }
 
