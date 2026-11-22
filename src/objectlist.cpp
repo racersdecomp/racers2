@@ -538,7 +538,7 @@ int cFrameTimer::FUN_004a3840(float* p_dt)
 	}
 	// match-only: the original has two sequential ifs (two stores of 1); `else` keeps usec in memory for
 	// this compare as the original does (0x4a3840 82.8 -> 93.8). Same behaviour.
-	else if (m_sec == sec && m_usec < usec) {
+	else if (sec == m_sec && m_usec < usec) {
 		behind = 1;
 	}
 
