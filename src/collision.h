@@ -50,14 +50,9 @@ public:
 // SIZE 0x08
 class cUnk0x535fa0 : public cUnk0x535fc0 {
 public:
-	int VTable0x04(cContactBuffer** p_out);
-	int VTable0x08(sVec3* p_centre, float p_radius, int p_a);
-	int VTable0x0c(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result);
-	void VTable0x10(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c);
-	void VTable0x14(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c);
 	void VTable0x18();
-	float VTable0x1c(sUnk0x4f4eb0* p_object, sVec3* p_dir, float p_epsilon);
-
+	void VTable0x14(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c);
+	void VTable0x10(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c);
 	cUnk0x4fa8f0* FUN_004f4cc0(cUnk0x4fa8f0* p_buffer);
 	cUnk0x4d7eb0* FUN_004f4cf0(int p_model, cUnk0x54* p_owner);
 	cUnk0x4fa8f0* FUN_004f4d30(int p_source);                // "Creating a new terrain."
@@ -65,6 +60,10 @@ public:
 	void FUN_004f4df0(cUnk0x4d7eb0* p_body);
 	void FUN_004f4e00(cUnk0x4d7eb0* p_body);
 	int FUN_004f4e10(cUnk0x4fa8f0** p_buffer);                // free
+	int VTable0x04(cContactBuffer** p_out);
+	int VTable0x08(sVec3* p_centre, float p_radius, int p_a);
+	int VTable0x0c(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result);
+	float VTable0x1c(sUnk0x4f4eb0* p_object, sVec3* p_dir, float p_epsilon);
 	void FUN_004f4ff0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d); // "Creating a new Bounding box shell."
 
 	int* FUN_004b9900(int* p_out, int p_value); // 0x4b9900 (unk679e34.cpp); ignores this
