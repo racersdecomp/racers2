@@ -955,7 +955,8 @@ void cExplosionSmokingDebris::SetupParticleTexture(cParticle* p_node)
 		tex.m_u1 = tex.m_u0 + 0.25f;
 		tex.m_v1 = tex.m_v0 - 0.5f;
 		*(sFxTex*) &p_node->m_unk0x20 = tex;
-		float size = 1.5f - (float) *(int*) &p_node->m_unk0x4c * c_fxSixtieth;
+		float age = (float) *(int*) &p_node->m_unk0x4c * c_fxSixtieth;
+		float size = 1.5f - age;
 		p_node->m_unk0x38 = size;
 		p_node->m_unk0x3c = size;
 	} else {
