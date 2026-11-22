@@ -6,6 +6,7 @@
 #include "factoryrefs.h"
 #include "soundmanager.h"
 #include "model.h"
+#include "cutscene.h"
 
 // Units 0x47ca60 - 0x47cc30 (the keyword lookup ValueForKey) and 0x47cc30 - 0x47e130 (the rest):
 // a reader for the cut-scene / cinematic script format ("$end", "$animation", "$actor", ...) that
@@ -37,16 +38,7 @@ struct sEventDescHead {
 // An actor of the script is a cScriptActor (camerarig.h, 0x94 bytes).
 class cScriptActor;
 
-// One sound of the script, 0xa8 bytes.
-// SIZE 0xa8
-struct sSoundEntry {
-	String24 m_name;     // 0x00
-	sFileName m_file;   // 0x18
-	void* m_obj;        // 0x98
-	int m_hasObj;       // 0x9c
-	int m_looped;       // 0xa0
-	int m_handle;       // 0xa4
-};
+// One sound of the script: sCutsceneSlot (cutscene.h).
 
 // The description handed to the sound manager (slot 0x34) by KeywordSetSound is sSoundDesc (soundmanager.h).
 
@@ -206,7 +198,7 @@ public:
 	cObject* m_unk0x68;        // 0x68
 	cScriptActor* m_actors;     // 0x6c
 	int m_actorCount;          // 0x70
-	sSoundEntry m_sounds[8];   // 0x74
+	sCutsceneSlot m_sounds[8]; // 0x74
 	int m_soundCount;          // 0x5b4
 	cEvent* m_events[0x100];   // 0x5b8
 	int m_eventCount;          // 0x9b8

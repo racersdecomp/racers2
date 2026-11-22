@@ -22,25 +22,6 @@
 
 class cCutsceneTarget;
 
-// Sound handle object of a slot (g_unk0x4af2f0 side); slot 0x34 is called by FUN_0047fe40.
-class cUnk0x47fe40Sound {
-public:
-	virtual void VTable0x00();
-	virtual void VTable0x04();
-	virtual void VTable0x08();
-	virtual void VTable0x0c();
-	virtual void VTable0x10();
-	virtual void VTable0x14();
-	virtual void VTable0x18();
-	virtual void VTable0x1c(float p_a);
-	virtual void VTable0x20();
-	virtual void VTable0x24();
-	virtual void VTable0x28();
-	virtual void VTable0x2c();
-	virtual void VTable0x30();
-	virtual void VTable0x34();
-};
-
 // Four ints cleared from the last to the first (0xa2c - 0xa38 of cCutscene).
 struct sCutsceneZero4 {
 	sCutsceneZero4() { FUN_inline_Clear(); }
@@ -58,16 +39,17 @@ struct sCutsceneZero4 {
 	int m_i[4];
 };
 
+// One named sound of the script, 0xa8 bytes (eventlist.cpp KeywordSetSound fills it in).
 // SIZE 0xa8
 struct sCutsceneSlot {
-	sCutsceneSlot() : m_unk0xa0(0) {}
+	sCutsceneSlot() : m_looped(0) {}
 
-	String24 m_name;               // 0x00
-	sFileName m_file;             // 0x18
-	int m_unk0x98;                // 0x98
-	int m_unk0x9c;                // 0x9c
-	int m_unk0xa0;                // 0xa0
-	cUnk0x47fe40Sound* m_sound;   // 0xa4
+	String24 m_name;     // 0x00
+	sFileName m_file;   // 0x18
+	cObject* m_obj;     // 0x98 the object the sound is attached to (the event list itself if none)
+	int m_hasObj;       // 0x9c
+	int m_looped;       // 0xa0
+	cSoundVoice* m_sound; // 0xa4 from the sound manager's slot 0x44
 };
 
 // The state object at 0x554470: cUnk0x554470 (unk554470.h).

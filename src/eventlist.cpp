@@ -433,7 +433,7 @@ void cEventList::KeywordGlobal()
 // FUNCTION: LEGORACERS2 0x47d8e0
 void cEventList::KeywordSetSound()
 {
-	sSoundEntry* entry = &m_sounds[m_soundCount++];
+	sCutsceneSlot* entry = &m_sounds[m_soundCount++];
 	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 	entry->m_name = String24(g_unk0x572f28);
 
@@ -462,8 +462,8 @@ void cEventList::KeywordSetSound()
 	sSoundDesc desc(entry->m_name, entry->m_file, String24(g_unk0x553888));
 	desc.m_unk0xd8 = entry->m_hasObj;
 	desc.m_unk0xf0 = entry->m_looped;
-	sound->VTable0x34(&desc, (cObject*) entry->m_obj, 0);
-	entry->m_handle = (int) sound->VTable0x44((cObject*) entry->m_obj, &entry->m_name);
+	sound->VTable0x34(&desc, entry->m_obj, 0);
+	entry->m_sound = sound->VTable0x44(entry->m_obj, &entry->m_name);
 }
 
 // FUNCTION: LEGORACERS2 0x47db60
@@ -474,7 +474,7 @@ void cEventList::KeywordJibber()
 	String24 name(g_unk0x572f28);
 
 	int i = 0;
-	sSoundEntry* entry = m_sounds;
+	sCutsceneSlot* entry = m_sounds;
 
 	if (0 < m_soundCount) {
 		do {
