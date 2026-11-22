@@ -15,6 +15,11 @@ usage: python tools/rename_apply.py TABLE --stages abcde [--tier A|AB|ABC] [--dr
   --tier   confidence: A (default), AB, ABC
   --dry-run  print the diffstat, every collision and the header declaration check; write nothing
   --diff   also write a unified diff of the change to FILE
+  --applied tools/rename_applied.tsv [--record LABEL]   INCREMENTAL mode on an already renamed tree (names4): rows
+           already recorded are skipped; a row whose old name is the new name of a recorded rename (chain: cAIAgent ->
+           cAIObject -> cLegoRacer) or whose new name is a retired old name is refused (CHAIN / REVIVE); --record
+           appends this run's tokens and scoped statics under LABEL (e.g. B:a). Cumulative --stages are then safe.
+  --selftest  (alone) runs the chain-case self test on a temporary tree
 
 Replacement is token-aware: whole identifiers only, never inside string or character literals (factory class
 names and file names in strings are game data), comments included (a comment naming the old identifier follows
@@ -96,13 +101,48 @@ def func_region(text, addr):
     return m.start(), (m.end() + nxt.start()) if nxt else len(text)
 
 
-def plan(rows, stages, tier, held=None):
-    """held: {token: reason} left alone (still pending, so local-static keys containing them are not whole)"""
+def load_applied(path):
+    """the committed record of renames already in src (tools/rename_applied.tsv): {old: new} for tokens and
+    {unit:0xaddr:old: new} for function-scoped statics. Lines: `label<TAB>old<TAB>new`, `#` comments."""
+    tok, scoped = {}, {}
+    if path and os.path.exists(path):
+        for ln in open(path, encoding='utf-8'):
+            ln = ln.rstrip('\n')
+            if not ln or ln.startswith('#'):
+                continue
+            f = ln.split('\t')
+            if len(f) != 3:
+                continue
+            (scoped if ':0x' in f[1] else tok)[f[1]] = f[2]
+    return tok, scoped
+
+
+def plan(rows, stages, tier, held=None, applied=None, applied_scoped=None):
+    """held: {token: reason} left alone (still pending, so local-static keys containing them are not whole).
+    applied: {old: new} already in the tree (incremental mode): those rows are skipped, and a row whose OLD name is
+    the NEW name of an applied rename (a chain, cAIAgent -> cAIObject -> cLegoRacer) or whose NEW name is an applied
+    OLD name (it would revive a retired identifier) is refused: on the renamed tree that token is not the entity the
+    table means."""
     kinds = {STAGE_KIND[s] for s in stages}
     token_map, coll = {}, []
     held = held or {}
+    applied = applied or {}
+    applied_scoped = applied_scoped or {}
+    applied_new = set(applied.values())
     for r in rows:
         if r['kind'] in kinds and r.get('decided') and r.get('dtier') in tier and r['old'] != r['decided']:
+            if applied.get(r['old']) == r['decided']:
+                continue
+            if r['old'] in applied:
+                coll.append('APPLIED %s -> %s already applied as -> %s (row ignored)' % (r['old'], r['decided'], applied[r['old']]))
+                continue
+            if r['old'] in applied_new:
+                coll.append('CHAIN %s -> %s refused: %s is the new name of an applied rename (%s)' % (
+                    r['old'], r['decided'], r['old'], ', '.join(sorted(o for o, n in applied.items() if n == r['old']))))
+                continue
+            if r['decided'] in applied and r['decided'] not in applied_new:
+                coll.append('REVIVE %s -> %s refused: %s is a retired (applied old) name' % (r['old'], r['decided'], r['decided']))
+                continue
             if r['old'] in held:
                 if not any(c.startswith('HOLD %s ' % r['old']) for c in coll):
                     coll.append('HOLD %s -> %s: %s' % (r['old'], r['decided'], held[r['old']] or 'held'))
@@ -121,6 +161,8 @@ def plan(rows, stages, tier, held=None):
     def part_ok(tok):
         if not tok:
             return True
+        if tok in applied:
+            return not PH.match(applied[tok])
         if tok in token_map:
             return not PH.match(token_map[tok])
         return tok not in pending and not PH.match(tok)
@@ -140,6 +182,9 @@ def plan(rows, stages, tier, held=None):
         qual = f['our_qualified'].split('(')[0]
         cls = qual.rpartition('::')[0].split('::')[-1]
         fn_ok, cls_ok = part_ok(f['old']), part_ok(cls)
+        skey = '%s:0x%x:%s' % (r['unit'], int(r['pc_addr'], 16), r['old'])
+        if skey in applied_scoped:
+            continue
         if fn_ok and cls_ok:
             scoped.append((r['unit'], int(r['pc_addr'], 16), r['old'], r['decided']))
         else:
@@ -160,6 +205,10 @@ def main(argv):
     ap.add_argument('--no-twin', action='store_true', help='do not demote twin-reference globals')
     ap.add_argument('--keep-overloads', action='store_true',
                     help='keep same-class merges whose declarations all differ in parameter count (no defaults)')
+    ap.add_argument('--applied', help='incremental mode: record of renames already in src (tools/rename_applied.tsv); '
+                    'applied rows are skipped, chains refused')
+    ap.add_argument('--record', metavar='LABEL',
+                    help='with --applied and not --dry-run: append this run\'s renames to the record under LABEL')
     a = ap.parse_args(argv)
     rows = load(a.table)
     held = {}
@@ -168,7 +217,8 @@ def main(argv):
             t = ln.split('#')[0].strip()
             if t:
                 held[t] = ln.partition('#')[2].strip()
-    token_map, scoped, coll, skipped = plan(rows, a.stages, a.tier, held)
+    applied, applied_scoped = load_applied(a.applied)
+    token_map, scoped, coll, skipped = plan(rows, a.stages, a.tier, held, applied, applied_scoped)
     files = sorted(f for f in os.listdir(a.src) if f.endswith(('.cpp', '.h', '.inl')) and f != 'stubs_auto.cpp')
     paths = [os.path.join(a.src, f) for f in files] + [os.path.join(ROOT, 'tools', 'stub_addresses.txt')]
     texts = {p: open(p, encoding='latin-1', newline='').read() for p in paths}
@@ -205,7 +255,8 @@ def main(argv):
     tok_classes, tok_kind = collections.defaultdict(set), {}
     for r in rows:
         if r['kind'] in ('func', 'vfunc'):
-            tok_classes[r['old']].add(r['our_qualified'].split('(')[0].rpartition('::')[0].split('::')[-1])
+            c0 = r['our_qualified'].split('(')[0].rpartition('::')[0].split('::')[-1]
+            tok_classes[r['old']].add(applied.get(c0, c0))   # the class as it is spelled in the (renamed) tree
             if tok_kind.get(r['old']) != 'vfunc':
                 tok_kind[r['old']] = r['kind']
     for o in list(token_map):
@@ -311,7 +362,7 @@ def main(argv):
     # tokens dropped after planning: local statics whose key contains them are no longer whole
     gone = {o: 'dropped' for o in planned if o not in token_map}
     if gone:
-        _, scoped, _, skipped = plan(rows, a.stages, a.tier, dict(held, **gone))
+        _, scoped, _, skipped = plan(rows, a.stages, a.tier, dict(held, **gone), applied, applied_scoped)
     olds = set(token_map)
     by_new = collections.defaultdict(list)
     exists_drop = []
@@ -327,7 +378,8 @@ def main(argv):
         token_map.pop(o, None)
         by_new[o and planned[o]].remove(o)
     if exists_drop:
-        _, scoped, _, skipped = plan(rows, a.stages, a.tier, dict(held, **{o: 'dropped' for o in planned if o not in token_map}))
+        _, scoped, _, skipped = plan(rows, a.stages, a.tier, dict(held, **{o: 'dropped' for o in planned if o not in token_map}),
+                                    applied, applied_scoped)
     for n, os_ in by_new.items():
         if len(os_) > 1 and any(kind_of.get(o) in ('class', 'global') for o in os_):
             coll.append('MERGE %s <- %s' % (n, ', '.join(sorted(os_))))
@@ -383,8 +435,65 @@ def main(argv):
         for p in changed:
             with open(p, 'w', encoding='latin-1', newline='') as fo:
                 fo.write(new_texts[p])
+        if a.applied and a.record:
+            with open(a.applied, 'a', encoding='utf-8', newline='\n') as fo:
+                for o in sorted(token_map):
+                    fo.write('%s\t%s\t%s\n' % (a.record, o, token_map[o]))
+                for unit, addr, old, new in scoped:
+                    fo.write('%s\t%s:0x%x:%s\t%s\n' % (a.record, unit, addr, old, new))
     return 0
 
 
+def selftest():
+    """chain case: cAIAgent -> cAIObject and cAIObject -> cLegoRacer applied at tier A; a cumulative re-run at AB
+    must leave the tree alone (no re-rename of the former cAIAgent), apply only the new tier-B token, and refuse a row
+    whose old name is an applied new name"""
+    import shutil
+    import tempfile
+    d = tempfile.mkdtemp(prefix='rename_selftest_')
+    try:
+        src = os.path.join(d, 'src')
+        os.mkdir(src)
+        cols = ['kind', 'pc_addr', 'unit', 'our_qualified', 'old', 'new', 'ps2_full', 'tier', 'evidence',
+                'placeholder', 'scope', 'decided', 'dtier']
+        rows = [('class', 'cAIAgent', 'cAIObject', 'A'), ('class', 'cAIObject', 'cLegoRacer', 'A'),
+                ('class', 'cUnkFoo', 'cFoo', 'B'), ('class', 'cLegoRacer', 'cRacer', 'B'),
+                ('class', 'cUnkBar', 'cAIAgent', 'B')]
+        table = os.path.join(d, 't.tsv')
+        with open(table, 'w', encoding='utf-8', newline='\n') as fo:
+            fo.write('\t'.join(cols) + '\n')
+            for k, o, n, t in rows:
+                r = dict.fromkeys(cols, '')
+                r.update(kind=k, our_qualified=o, old=o, new=n, tier=t, decided=n, dtier=t, scope='token')
+                fo.write('\t'.join(r[c] for c in cols) + '\n')
+        h = os.path.join(src, 'x.h')
+        with open(h, 'w', encoding='latin-1', newline='') as fo:
+            fo.write('class cAIAgent {};\nclass cAIObject {};\nclass cUnkFoo {};\nclass cUnkBar {};\n')
+        applied = os.path.join(d, 'applied.tsv')
+        open(applied, 'w').close()
+        sa = os.path.join(ROOT, 'tools', 'stub_addresses.txt')
+        keep = open(sa, encoding='latin-1', newline='').read()
+        try:
+            rc = main([table, '--stages', 'b', '--tier', 'A', '--src', src, '--applied', applied, '--record', 'A:b'])
+            t1 = open(h, encoding='latin-1').read()
+            rc |= main([table, '--stages', 'b', '--tier', 'AB', '--src', src, '--applied', applied, '--record', 'B:b'])
+            t2 = open(h, encoding='latin-1').read()
+        finally:
+            with open(sa, 'w', encoding='latin-1', newline='') as fo:
+                fo.write(keep)
+        rec = open(applied, encoding='utf-8').read()
+        ok = (rc == 0 and t1 == 'class cAIObject {};\nclass cLegoRacer {};\nclass cUnkFoo {};\nclass cUnkBar {};\n'
+              and t2 == 'class cAIObject {};\nclass cLegoRacer {};\nclass cFoo {};\nclass cUnkBar {};\n'
+              and 'B:b\tcUnkFoo\tcFoo' in rec and rec.count('\n') == 3)
+        print('selftest %s' % ('PASS' if ok else 'FAIL'))
+        if not ok:
+            print(repr(t1), repr(t2), repr(rec))
+        return 0 if ok else 1
+    finally:
+        shutil.rmtree(d, ignore_errors=True)
+
+
 if __name__ == '__main__':
+    if sys.argv[1:] == ['--selftest']:
+        sys.exit(selftest())
     sys.exit(main(sys.argv[1:]))
