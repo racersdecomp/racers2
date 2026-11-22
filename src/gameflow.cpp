@@ -1733,7 +1733,7 @@ void cGameFlow::FUN_004297d0(int p_a)
 	}
 	else {
 		nameC = &g_uniqueBricksGeneric;
-		nameD = &((sFileName*) &g_brickFiles)[p_a];
+		nameD = &((sFileName*) &UniqueBrickNamesWorldSpecific)[p_a];
 	}
 
 	void* list[40];

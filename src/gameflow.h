@@ -171,10 +171,10 @@ extern int g_unk0x53ee34[5];
 extern int g_unk0x53ee48[5];
 extern int g_unk0x53ee64[25];
 #define g_unk0x5538c8 g_uniqueBricksFile // uniquebricks.cpp
-// 0x5537e8 / 0x553140 are carbuilder.cpp g_uniqueBricksGeneric / g_brickFiles (read as file names).
+// 0x5537e8 / 0x553140 are carbuilder.cpp g_uniqueBricksGeneric / UniqueBrickNamesWorldSpecific (read as file names).
 extern sFileName g_uniqueBricksGeneric;
 struct sBrickFileList;
-extern sBrickFileList g_brickFiles;
+extern sBrickFileList UniqueBrickNamesWorldSpecific;
 // g_unk0x5544e8: gmglobals.h.
 // 0x570e08 is declared as char[] in gamemanager.h.
 #define g_gfTable570e08 ((sGfTable570e08*) g_unk0x570e08)
