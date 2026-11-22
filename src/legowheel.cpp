@@ -549,9 +549,9 @@ void sWheelEffect::FUN_0044c340(sVec3* p_pos, sVec3* p_dir, unsigned char* p_col
 	pos.m_z = p_dir->m_z * 0.1f + pos.m_z;
 
 	unsigned int a = (base.m_a * alpha) >> 8;
+	unsigned int r = (base.m_r * alpha) >> 8;
 	unsigned int g = (base.m_g * alpha) >> 8;
 	unsigned int b = (base.m_b * alpha) >> 8;
-	unsigned int r = (base.m_r * alpha) >> 8;
 	cSkidmark* trails = (cSkidmark*) g_unk0x55449c->m_unk0x6c;
 	if (m_unk0x00 == -1) {
 		m_unk0x00 = trails->FUN_0047a780(*(int*) &m_unk0x0c, (int) &pos, (int) p_dir, (int) &sWheelFxColour(r, g, b, a));
