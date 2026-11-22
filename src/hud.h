@@ -162,7 +162,7 @@ public:
 	sHudBody* m_unk0x1e8;        // 0x1e8
 };
 
-// The mode record at +0x6c of the Race Manager (sUnk0x554474, startlights.h).
+// The mode record at +0x6c of the Race Manager (cRaceManager, startlights.h).
 struct sHudRaceMode {
 	char m_unk0x00[0x58]; // 0x00
 	int m_unk0x58;        // 0x58

@@ -6,6 +6,7 @@
 // through cRenderer (model.h); the functions at 0x4bfb50 and 0x4c06d0 - 0x4c1540 that use its
 // fields are its methods. Class names below are guesses.
 
+#include "display.h"
 #include "image.h"
 #include "model.h"
 
@@ -13,26 +14,7 @@ extern float g_unk0x579114; // frame time step
 
 int FUN_004bffb0(char* p_str); // name hash (byte sum)
 
-// Texture slot (the renderer's 800 slots; cTexture in display.h is the same class): vtable
-// 0x5358e4, flags at +6 (bit 0 in use, bit 1 load pending, bits 6-13 name hash), name at +8
-// (0x4bf920 - 0x4c0050).
-// SIZE 0xa0
-class cTextureItem : public cTextureObject {
-public:
-	int FUN_004bf920(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed
-	int LoadMIPFile(char* p_name, cTGABitmap* p_image); // load "<name>.MIP", making it if needed
-	void Initialise(char* p_name, short p_a, unsigned char p_flag);
-	int FUN_004bfd70();                                 // load (vtable slot 1)
-	int FUN_004bffd0(char* p_name, unsigned int p_hash, int p_b);
-	void FUN_004c0050();
-
-	short m_width;             // 0x88
-	short m_height;            // 0x8a
-	short m_unk0x8c;           // 0x8c type (3: normal map, 9: sky box)
-	short m_unk0x8e;           // 0x8e
-	unsigned short m_unk0x90;  // 0x90 bit 0: shared, bit 1: the default sky box
-	char m_unk0x92[0xa0 - 0x92];
-};
+// The renderer's texture slots are cTexture (display.h).
 
 // Animated texture / IFL sequence (vtable 0x536394): frame ids at +0x88, frame count at +0x188.
 // VTABLE: LEGORACERS2 0x536394

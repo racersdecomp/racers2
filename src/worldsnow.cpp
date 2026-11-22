@@ -253,6 +253,12 @@ void cWorldSnow::Initialise()
 	}
 }
 
+// Third column of a matrix (the body's forward axis) by value.
+static inline sVec3C FUN_inline_Column2(const sMatrix33& p_m)
+{
+	return sVec3C(p_m.m_m[0][2], p_m.m_m[1][2], p_m.m_m[2][2]);
+}
+
 // FUNCTION: LEGORACERS2 0x46dcd0
 int cWorldSnow::VTable0x04()
 {
@@ -363,16 +369,17 @@ int cWorldSnow::VTable0x04()
 		m_prevPos = *FUN_inline_SnowBody(m_owner)->GetPos();
 		float speed = FUN_inline_SnowLength(delta.m_x, delta.m_y, delta.m_z);
 		sMatrix33 m = *FUN_inline_SnowBody(m_owner)->GetMatrix();
+		sVec3C fwd = FUN_inline_Column2(m);
 
 		if (speed > 0.005f) {
-			if ((delta.m_y * m.m_m[1][2] + delta.m_z * m.m_m[2][2]) + delta.m_x * m.m_m[0][2] > 0.0f) {
+			if ((delta.m_y * fwd.m_y + delta.m_z * fwd.m_z) + delta.m_x * fwd.m_x > 0.0f) {
 				float r = FUN_inline_Rand() - 1.0f;
 				if (r > 1.0f - (speed < 1.0f ? speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
-		else if ((m.m_m[1][2] * m_vel.m_y + m.m_m[2][2] * m_vel.m_z) + m.m_m[0][2] * m_vel.m_x < 0.0f) {
+		else if ((fwd.m_z * m_vel.m_z + fwd.m_y * m_vel.m_y) + fwd.m_x * m_vel.m_x < 0.0f) {
 			if (FUN_inline_Rand() - 1.0f > 0.95f) {
 				spawn = 1;
 			}

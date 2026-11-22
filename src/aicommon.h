@@ -78,7 +78,7 @@ struct sAIGame {
 };
 
 // These objects are declared by their own units with their own types (terrain.h sGameState, startlights.h
-// sUnk0x554474, gamenet.h cNetScreenA, unk554470.h cUnk0x554470, chatbox.h sUnk0x5544b0, bonuspickup.h
+// cRaceManager, gamenet.h cNetScreenA, unk554470.h cUnk0x554470, chatbox.h sUnk0x5544b0, bonuspickup.h
 // cUnk0x5544a4): the AI code views them through these casts.
 struct sGameState;
 extern sGameState* gpRaceData;
@@ -93,7 +93,7 @@ struct sAIMode {
 	cAIManager* m_unk0x68;                  // 0x68
 };
 
-struct sUnk0x554474;
+struct cRaceManager;
 class cNetScreenA;
 inline sAIMode* FUN_inline_AIMode() { return (sAIMode*) g_unk0x554474; }
 inline sAIMode* FUN_inline_AIBattle() { return (sAIMode*) g_unk0x554478; } // the battle mode object (+0x58 is read)

@@ -6,7 +6,7 @@
 1. regenerates every dashboard dataset in notes/progress with LR2_SHARED set: progress_data.py (summary, regions,
    ...), progress_history.py (history, verification), progress_forecast.py (forecast.json: projected finish
    dates), progress_plan.py (roadmap, similarity), progress_treemap.py
-   (treemap); the scripts read the newest notes/equiv_full<N>.json
+   (treemap), progress_extra.py (exe_score, causes, checks, names, endgame); the scripts read the newest notes/equiv_full<N>.json
 2. --pushed: rewrites the "- origin/main = ..." line under "## Verified state" in notes/HANDOFF.md (sha, date, exact
    and tested-equivalent counts, runtime %, the equiv file used); the previous text moves behind "[older:]"
    (the oldest segments are trimmed so the line stays readable)
@@ -29,7 +29,7 @@ NOTES = os.path.join(SHARED, 'notes')
 OUT = os.path.join(NOTES, 'progress')
 HANDOFF = os.path.join(NOTES, 'HANDOFF.md')
 STALE = os.path.join(OUT, 'DASHBOARD_STALE')
-SCRIPTS = ['progress_data.py', 'progress_history.py', 'progress_forecast.py', 'progress_plan.py', 'progress_treemap.py', 'fnindex.py']
+SCRIPTS = ['progress_data.py', 'progress_history.py', 'progress_forecast.py', 'progress_plan.py', 'progress_treemap.py', 'progress_extra.py', 'fnindex.py']
 KEEP_OLDER = 6      # [older:] segments kept on the HANDOFF verified line
 
 

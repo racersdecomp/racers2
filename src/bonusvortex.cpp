@@ -76,16 +76,14 @@ cObjectFactory* g_unk0x541b78 = &g_bonusVortexFactory;
 // CirclePoints, each with its own init guard): the six points of the centre line, the six rings of
 // 16 points around them, and the five cones of 7 (point, point raised) pairs. Their element types have
 // empty destructors: the original registers one atexit destructor per array (0x43a0c0, 0x43a0b0,
-// 0x43a0a0, each a bare ret).
-struct sVortexPoint : sVec3 {
-	~sVortexPoint() {}
-};
-
-struct sVortexCone {
-	~sVortexCone() {}
-
-	sVec3 m_a;
-	sVec3 m_b;
+// 0x43a0a0, each a bare ret). PS2 calls the element class Vector (Vector::Vector() in the symbols); the
+// three arrays are Vector[6], Vector[6][16] and Vector[35][2] (840 bytes, as on PS2). With class Vector
+// and these dimensions the keys put the statics and $S40 in the original .bss order at counter shift 0;
+// [5][7][2] and struct Vector do not. Unit-local stand-in for the engine Vector (our sVec3) until the
+// header lane gives sVec3 its PS2 name.
+class Vector : public sVec3 {
+public:
+	~Vector() {}
 };
 
 // FUNCTION: LEGORACERS2 0x439580
@@ -352,9 +350,9 @@ void cBonusVortex::Render()
 	if (m_active && (m_unk0x48 == 0 || IsVisible())) {
 		sVec3 centre = m_pos;
 
-		static sVortexPoint WhorlCentreLevels[6];
-		static sVortexPoint WhorlPoints[6][16];
-		static sVortexCone CirclePoints[5][7];
+		static Vector WhorlCentreLevels[6];
+		static Vector WhorlPoints[6][16];
+		static Vector CirclePoints[5 * 7][2];
 
 		// The centre line: a spiral of six points rising with the scale.
 		int i;
@@ -392,11 +390,11 @@ void cBonusVortex::Render()
 				float lift = r2 * 0.2f;
 				float step = (c_pi * (1.0f / 180.0f)) * 15.0f;
 				for (n = 0; n < 7; n++) {
-					CirclePoints[i][n].m_a.m_x = VortexCos(aW) * r2 * 1.1f + c->m_x;
-					CirclePoints[i][n].m_a.m_y = VortexCos(aY) * r2 * 0.1f + c->m_y;
-					CirclePoints[i][n].m_a.m_z = VortexSin(aW) * r2 * 1.1f + c->m_z;
-					CirclePoints[i][n].m_b = CirclePoints[i][n].m_a;
-					CirclePoints[i][n].m_b.m_y = lift + CirclePoints[i][n].m_b.m_y;
+					CirclePoints[i * 7 + n][0].m_x = VortexCos(aW) * r2 * 1.1f + c->m_x;
+					CirclePoints[i * 7 + n][0].m_y = VortexCos(aY) * r2 * 0.1f + c->m_y;
+					CirclePoints[i * 7 + n][0].m_z = VortexSin(aW) * r2 * 1.1f + c->m_z;
+					CirclePoints[i * 7 + n][1] = CirclePoints[i * 7 + n][0];
+					CirclePoints[i * 7 + n][1].m_y = lift + CirclePoints[i * 7 + n][1].m_y;
 					aW = step + aW;
 					aY = step + aY;
 				}
@@ -423,10 +421,10 @@ void cBonusVortex::Render()
 		// The whisps: five cones of six quads.
 		for (r = 0; r < 5; r++) {
 			for (int j = 0; j < 6; j++) {
-				m_cone[r * 6 + j].m_v[0].m_pos = CirclePoints[r][j].m_a;
-				m_cone[r * 6 + j].m_v[1].m_pos = CirclePoints[r][j + 1].m_a;
-				m_cone[r * 6 + j].m_v[2].m_pos = CirclePoints[r][j].m_b;
-				m_cone[r * 6 + j].m_v[3].m_pos = CirclePoints[r][j + 1].m_b;
+				m_cone[r * 6 + j].m_v[0].m_pos = CirclePoints[r * 7 + j][0];
+				m_cone[r * 6 + j].m_v[1].m_pos = CirclePoints[r * 7 + j + 1][0];
+				m_cone[r * 6 + j].m_v[2].m_pos = CirclePoints[r * 7 + j][1];
+				m_cone[r * 6 + j].m_v[3].m_pos = CirclePoints[r * 7 + j + 1][1];
 				g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) &m_cone[r * 6 + j], 100);
 			}
 		}

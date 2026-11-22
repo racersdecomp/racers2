@@ -242,7 +242,7 @@ public:
 };
 
 // The objects at 0x554470 (unk554470.h cUnk0x554470), 0x5544b4 (bonusgame.h cBonusGameManager), 0x554474
-// (startlights.h sUnk0x554474) and 0x53e3c0 (terrain.h sGameState) seen from the character code.
+// (startlights.h cRaceManager) and 0x53e3c0 (terrain.h sGameState) seen from the character code.
 class cMiniFigWorld {
 public:
 	char m_unk0x00[0x6c];     // 0x00

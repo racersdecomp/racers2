@@ -402,6 +402,13 @@ inline cMobileBody* FUN_inline_RainBody(cCamera* p_camera)
 	return (cMobileBody*) ((char*) p_camera + 0x58);
 }
 
+// Third column of a matrix (the body's forward axis) by value: the original keeps the three
+// components on the FPU across both direction tests, which a by-value return does.
+static inline sVec3C FUN_inline_Column2(const sMatrix33& p_m)
+{
+	return sVec3C(p_m.m_m[0][2], p_m.m_m[1][2], p_m.m_m[2][2]);
+}
+
 // FUNCTION: LEGORACERS2 0x46c360
 int cWorldRain::VTable0x04()
 {
@@ -485,19 +492,17 @@ int cWorldRain::VTable0x04()
 		m_prevPos = *FUN_inline_RainBody(m_owner)->GetPos();
 		m_speed = (float) sqrt(delta.FUN_00431ef0(delta));
 		sMatrix33 m = *FUN_inline_RainBody(m_owner)->GetMatrix();
-		float cx = m.m_m[0][2];
-		float cy = m.m_m[1][2];
-		float cz = m.m_m[2][2];
+		sVec3C fwd = FUN_inline_Column2(m);
 
 		if (m_speed > 0.005f) {
-			if ((delta.m_y * cy + delta.m_z * cz) + delta.m_x * cx > 0.0f) {
+			if ((delta.m_y * fwd.m_y + delta.m_z * fwd.m_z) + delta.m_x * fwd.m_x > 0.0f) {
 				float r = FUN_inline_Rand() - 1.0f;
 				if (r > 1.0f - (m_speed < 1.0f ? m_speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
-		else if ((cy * m_vel.m_y + cz * m_vel.m_z) + cx * m_vel.m_x < 0.0f &&
+		else if ((fwd.m_z * m_vel.m_z + fwd.m_y * m_vel.m_y) + fwd.m_x * m_vel.m_x < 0.0f &&
 				 FUN_inline_Rand() - 1.0f > 0.95f) {
 			spawn = 1;
 		}
@@ -518,7 +523,10 @@ int cWorldRain::VTable0x04()
 			}
 
 			sVec2 pos = s->m_a->m_desc.m_rect[0];
-			sVec2 move((pos.m_x - 0.5f) * (m_speed * 0.012f), (pos.m_y + 1.0f) * (m_speed * 0.005f) + (float) s->m_cur * 0.000125f);
+			sVec2 move;
+			move.m_y = (float) s->m_cur * 0.000125f;
+			move.m_x = (pos.m_x - 0.5f) * (m_speed * 0.012f);
+			move.m_y += (pos.m_y + 1.0f) * (m_speed * 0.005f);
 			s->m_a->MovePosition(&move);
 			s->m_b->MovePosition(&move);
 

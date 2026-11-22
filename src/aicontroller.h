@@ -28,7 +28,7 @@
 class cAISupervisor;
 class cAISection;
 class cUnk0x5544a4;
-struct sUnk0x554474;
+struct cRaceManager;
 
 // One object near an AI car, see cAIController::PerceiveEnvironment.
 struct sAINear {

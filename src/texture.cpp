@@ -38,7 +38,7 @@ char* g_unk0x54a50c[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA",
 char* g_unk0x54a524[6] = {"_RT.", "_LF.", "_DN.", "_UP.", "_BK.", "_FR."};
 
 // FUNCTION: LEGORACERS2 0x4bf920
-int cTextureItem::FUN_004bf920(char* p_name, cTGABitmap* p_image)
+int cTexture::FUN_004bf920(char* p_name, cTGABitmap* p_image)
 {
 	char name[0x88];
 	int len = strlen(p_name);
@@ -59,7 +59,7 @@ int cTextureItem::FUN_004bf920(char* p_name, cTGABitmap* p_image)
 }
 
 // FUNCTION: LEGORACERS2 0x4bfa60
-int cTextureItem::LoadMIPFile(char* p_name, cTGABitmap* p_image)
+int cTexture::LoadMIPFile(char* p_name, cTGABitmap* p_image)
 {
 	char name[0x84];
 	int len = strlen(p_name);
@@ -83,25 +83,25 @@ int cTextureItem::LoadMIPFile(char* p_name, cTGABitmap* p_image)
 cTextureObject* cRenderer::CreateTGATexture(char* p_name, int p_type, int p_index, int p_mode, int p_flags, int p_load)
 {
 	int i;
-	cTextureItem* item;
+	cTexture* item;
 	int hash = FUN_004bffb0(p_name);
 	cTGABitmap image;
 	if (*p_name == 0) {
 		p_mode = 0;
 	}
 	else if (p_mode == 1) {
-		if (m_unk0xb4[hash] != 0 && ((cTextureItem*) m_unk0xb4[hash])->FUN_004bffd0(p_name, hash, p_type) != 0) {
+		if (m_unk0xb4[hash] != 0 && ((cTexture*) m_unk0xb4[hash])->FUN_004bffd0(p_name, hash, p_type) != 0) {
 			return m_unk0xb4[hash];
 		}
 		for (i = 0; i < 800; i++) {
-			if (((cTextureItem*) VTable0x114(i))->FUN_004bffd0(p_name, hash, p_type) != 0) {
+			if (((cTexture*) VTable0x114(i))->FUN_004bffd0(p_name, hash, p_type) != 0) {
 				return VTable0x114(i);
 			}
 		}
 	}
 	for (i = 0; i < 800; i++) {
 		if ((VTable0x114(i)->m_flags & 1) == 0) {
-			item = (cTextureItem*) VTable0x114(i);
+			item = (cTexture*) VTable0x114(i);
 			item->m_unk0x06 |= 3;
 			item->Initialise(p_name, p_type, p_mode);
 			item->m_id = i;
@@ -129,7 +129,7 @@ int FUN_004bffb0(char* p_str)
 }
 
 // FUNCTION: LEGORACERS2 0x4bfce0
-void cTextureItem::Initialise(char* p_name, short p_a, unsigned char p_flag)
+void cTexture::Initialise(char* p_name, short p_a, unsigned char p_flag)
 {
 	unsigned char hash;
 	m_unk0x90 = (short) (char) (p_flag & 1) | (m_unk0x90 & 0xfffe);
@@ -142,7 +142,7 @@ void cTextureItem::Initialise(char* p_name, short p_a, unsigned char p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4bfd70
-int cTextureItem::FUN_004bfd70()
+int cTexture::VTable0x04()
 {
 	m_unk0x06 &= 0xfffd;
 	if (m_name[0] != 0) {
@@ -186,7 +186,7 @@ int cTextureItem::FUN_004bfd70()
 }
 
 // FUNCTION: LEGORACERS2 0x4bffd0
-int cTextureItem::FUN_004bffd0(char* p_name, unsigned int p_hash, int p_b)
+int cTexture::FUN_004bffd0(char* p_name, unsigned int p_hash, int p_b)
 {
 	if ((m_unk0x06 & 1) != 0 && (m_unk0x90 & 1) != 0 && ((m_unk0x06 & 0x3fc0) >> 6) == p_hash) {
 		if (strcmp(m_name, p_name) == 0 && m_unk0x8c == p_b) {
@@ -197,7 +197,7 @@ int cTextureItem::FUN_004bffd0(char* p_name, unsigned int p_hash, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4c0050
-void cTextureItem::FUN_004c0050()
+void cTexture::VTable0x0c()
 {
 	g_renderer->VTable0xe4(m_id);
 }
@@ -629,7 +629,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_
 	if (*ext == 0 || strcmp(ext, ".TGA") == 0) {
 		if (VTable0x6c(p_a) == 1) {
 			if (p_b != -1) {
-				cTextureItem* item = (cTextureItem*) VTable0x114(p_b);
+				cTexture* item = (cTexture*) VTable0x114(p_b);
 				item->m_unk0x8e = p_a;
 				return FUN_004c0a60(item, p_d);
 			}
