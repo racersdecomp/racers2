@@ -101,7 +101,7 @@ struct sControllerConfig {
 	int m_unk0x64[9][2];     // 0x64 nine pairs, used otherwise
 };
 
-// One 0x18 byte entry of the table that g_unk0x53e3c0->m_unk0x0c points to.
+// One 0x18 byte entry of the table that gpRaceData->m_unk0x0c points to.
 // SIZE 0x18
 struct sTableEntry {
 	int m_unk0x00[6];
@@ -449,7 +449,7 @@ struct sGameSettings {
 	sEntryTable* FUN_inline_Records() { return (sEntryTable*) m_unk0x244; }
 };
 
-extern sGameSettings* g_unk0x53e3bc;
+extern sGameSettings* gpGameData;
 
 // A view of the glyph / name table g_unk0x679b74 (cUnk0x679b74, specialglyphs.h) as far as the player
 // names use it.

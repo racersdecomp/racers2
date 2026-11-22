@@ -20,8 +20,8 @@
 // default order, which uses the table at 0x54a69c for the punctuation) gives each character its
 // glyph index. With p_caseMode 1 the upper and lower case variants share a glyph.
 
-// The display of g_unk0x549dfc.
-#define FONT_DISPLAY ((cDisplay*) g_unk0x549dfc)
+// The display of gpRenderer.
+#define FONT_DISPLAY ((cDisplay*) gpRenderer)
 
 // Layout of sTgaImage (image.h). The image the font is loaded into has an out-of-line constructor
 // (0x4c3d70) and the sTgaImage destructor; the surface description passed to the texture upload is

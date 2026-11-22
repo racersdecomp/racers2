@@ -30,7 +30,7 @@ typedef cSkelMobile cBonusPerson;
 class cCutscene;
 typedef cCutscene cBonusSound; // (scripttrigger.h; g13's cutscene.h)
 
-// Sink behind the 0x80 member of g_unk0x549dfc (renderer / sound?).
+// Sink behind the 0x80 member of gpRenderer (renderer / sound?).
 class cBonusSink {
 public:
 	virtual int VTable0x00(int p_a, int p_b, void* p_c, int p_d);
@@ -93,7 +93,7 @@ public:
 	virtual void VTable0x74(int p_a);
 
 	char m_unk0x04[0x58 - 0x04];    // 0x04
-	int m_unk0x58;                  // 0x58: player index (into g_unk0x53e3c0->m_unk0x360)
+	int m_unk0x58;                  // 0x58: player index (into gpRaceData->m_unk0x360)
 	char m_unk0x5c[0xa8 - 0x5c];    // 0x5c
 	cCamera* m_unk0xa8;             // 0xa8
 	char m_unk0xac[0xdc - 0xac];    // 0xac
@@ -106,7 +106,7 @@ public:
 	cBonusPerson* m_unk0x1f8;       // 0x1f8: the driver
 };
 
-// g_unk0x53e3c0: sGameState (terrain.h; m_count, m_karts, m_unk0x360).
+// gpRaceData: sGameState (terrain.h; m_count, m_karts, m_unk0x360).
 
 
 #endif // BONUSSUPPORT_H

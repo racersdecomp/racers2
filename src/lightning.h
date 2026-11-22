@@ -14,7 +14,7 @@ extern char g_unk0x553888[]; // ""
 // camera-facing ribbon of quads whose points wander along a Bezier curve (FUN_0050d890) and are
 // displaced by a sine wave. All names are guesses from behaviour.
 
-// The renderer g_unk0x549dfc (the sound/graphics device wrapper) as this unit uses it: its
+// The renderer gpRenderer (the sound/graphics device wrapper) as this unit uses it: its
 // vertex buffer objects.
 class cLightningVertexBuffer {
 public:

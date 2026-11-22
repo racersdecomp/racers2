@@ -6,7 +6,7 @@
 
 // Controller input recording / playback (0x4b7b60 - 0x4b93b0). One cControllerRecord per input
 // owner (a racer, the camera, ...) samples its bindings once per game frame into a 0x4000-frame
-// history ("Controller Data"); the manager (g_unk0x54a330) owns up to 12 records and the game
+// history ("Controller Data"); the manager (gpControlInterface) owns up to 12 records and the game
 // clock. The class names are guesses; the manager's vtable (0x535f84) and its virtual functions
 // are in the next unit ("ATDControlInterfacePollMutex").
 
@@ -49,7 +49,7 @@ struct sControllerBinding {
 	int m_inputIndex;  // 0x14
 };
 
-// Input device returned by the input manager (g_unk0x549e80).
+// Input device returned by the input manager (gpInputSystem).
 class cControllerInputDevice {
 public:
 	virtual void VTable0x00();
@@ -64,7 +64,7 @@ public:
 	virtual int VTable0x24();              // has force feedback
 };
 
-// The input manager g_unk0x549e80 points at (0x653080), as this unit uses it.
+// The input manager gpInputSystem points at (0x653080), as this unit uses it.
 class cControllerInputManager {
 public:
 	virtual void VTable0x00(int p_a);                                            // 1: input enabled (pause mode)
@@ -77,7 +77,7 @@ public:
 class cControllerRecord;
 struct sName24;
 
-// The object g_unk0x549fbc points at, as this unit uses it (network / replay?).
+// The object gpNetworkManager points at, as this unit uses it (network / replay?).
 class cControllerSync {
 public:
 	virtual void VTable0x00();
@@ -116,8 +116,8 @@ public:
 	virtual void VTable0x84(int p_a);                                            // 1: network race running (racemanager.cpp)
 };
 
-extern cControllerInputManager* g_unk0x549e80;
-extern cControllerSync* g_unk0x549fbc;
+extern cControllerInputManager* gpInputSystem;
+extern cControllerSync* gpNetworkManager;
 
 // SIZE 0x17c
 class cControllerRecord {
@@ -244,7 +244,7 @@ struct sUnk0x54a330Data {
 	int m_unk0xdc;                       // 0xdc
 };
 
-// The controller manager g_unk0x54a330 points at (0x679d48).
+// The controller manager gpControlInterface points at (0x679d48).
 // VTABLE: LEGORACERS2 0x535f84
 class cUnk0x54a330 : public sUnk0x54a330Data {
 public:
@@ -274,6 +274,6 @@ public:
 	void FUN_004b90b0(int p_a, const char* p_name); // save it
 };
 
-extern cUnk0x54a330* g_unk0x54a330;
+extern cUnk0x54a330* gpControlInterface;
 
 #endif // CONTROLLER_H

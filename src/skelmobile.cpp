@@ -282,11 +282,11 @@ int cSkelMobile::VTable0x34(sContact* p_contact)
 	if (m_unk0x2a4) {
 		int* record = (int*) &m_unk0x2a4->m_unk0xe4;
 		g_unk0x55dfd4->FUN_0045f950(0, g_unk0x553888);
-		if (other == g_unk0x53e3c0->m_unk0x48) {
+		if (other == gpRaceData->m_unk0x48) {
 			sVec3 pos = *GetPos();
 			sVec3 out;
 			char scratch[12];
-			((cSkelPlayer*) g_unk0x53e3c0->m_unk0x48)->FUN_004c4200(&pos, (sVec3*) scratch, &out);
+			((cSkelPlayer*) gpRaceData->m_unk0x48)->FUN_004c4200(&pos, (sVec3*) scratch, &out);
 			m_unk0x2ac = out;
 			m_unk0x2a8 |= 2;
 			if (m_unk0x2ec) {
@@ -296,7 +296,7 @@ int cSkelMobile::VTable0x34(sContact* p_contact)
 				m_unk0x2c4 = sSkelVec3(0.0f, 1.0f, 0.0f);
 			}
 			// rt8: the original passes the body position (lea edx, [ebx+0x20]), not +0x2dc (set only further down)
-			((cSkelPlayer*) g_unk0x53e3c0->m_unk0x48)->m_body.VTable0x0c(record, &m_pos, 2.0f);
+			((cSkelPlayer*) gpRaceData->m_unk0x48)->m_body.VTable0x0c(record, &m_pos, 2.0f);
 		}
 		else if (other->m_unk0x54) {
 			sSkelRecord* rec = ((cSkelUnk54*) other->m_unk0x54)->FUN_004a6440();

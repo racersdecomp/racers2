@@ -50,7 +50,7 @@ cNetwork g_network;
 
 // The pointer the controller code uses to reach the network object.
 // GLOBAL: LEGORACERS2 0x549fbc
-cControllerSync* g_unk0x549fbc = (cControllerSync*) &g_network;
+cControllerSync* gpNetworkManager = (cControllerSync*) &g_network;
 
 // Address components DirectPlay needs for each service provider (function statics of FUN_004b19f0).
 struct sNetParamsTcp {

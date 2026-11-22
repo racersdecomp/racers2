@@ -104,10 +104,10 @@ int cAttractMode::FUN_00406cd0(int p_a)
 void cAttractMode::FUN_00406ce0()
 {
 	sIdleDemo* demo = &g_unk0x53e390[m_demoIndex];
-	g_unk0x53e3c0->m_unk0x0c = demo->m_unk0x00;
-	g_unk0x53e3c0->m_unk0x10 = demo->m_unk0x04;
-	g_unk0x53e3c0->m_unk0x08 = 8;
-	g_unk0x53e3c0->m_unk0x00 = 0;
+	gpRaceData->m_unk0x0c = demo->m_unk0x00;
+	gpRaceData->m_unk0x10 = demo->m_unk0x04;
+	gpRaceData->m_unk0x08 = 8;
+	gpRaceData->m_unk0x00 = 0;
 	g_unk0x554470->FUN_0042a770(1);
 	g_unk0x5544a8->FUN_0041de70(1);
 	m_state = 2;

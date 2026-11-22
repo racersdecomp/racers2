@@ -595,7 +595,7 @@ int sD3DVertexBuffer::FUN_004ea080(int p_flags, int p_count, int p_texCount, int
 	m_flags.m_dynamic = p_dynamic & 1;
 	m_stride = stride;
 
-	int minimum = (g_unk0x65307c->m_largeVBs == 1) ? 0x40000 : 0x10000;
+	int minimum = (gpDisplayChars->m_largeVBs == 1) ? 0x40000 : 0x10000;
 	int size = stride * p_count;
 	if (size <= minimum) {
 		size = minimum;

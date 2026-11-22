@@ -62,7 +62,7 @@ void cUnk0x4338c0::FUN_004338f0(int p_a)
 		m_unk0x04 = -1;
 	}
 	else {
-		m_unk0x04 = g_unk0x53e3c0->m_unk0x0c;
+		m_unk0x04 = gpRaceData->m_unk0x0c;
 	}
 	((cUnk0x478bc0*) g_unk0x5544a0->m_unk0x58)->FUN_00478dd0(0, 0);
 	m_unk0x08 = 0;
@@ -124,12 +124,12 @@ void cUnk0x4338c0::FUN_004339e0(int p_paused)
 		m_time = dt + m_time;
 		FUN_00433aa0(dt);
 		FUN_00433fc0();
-		if (((cUnk0x549dfcBarsView*) g_unk0x549dfc)->VTable0x0c() == 1) {
+		if (((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x0c() == 1) {
 			g_unk0x554470->m_unk0x110->FUN_004ba280();
 			g_overlayManager.FUN_004b3540(0);
-			((cUnk0x549dfcBarsView*) g_unk0x549dfc)->VTable0x10();
-			((cUnk0x549dfcBarsView*) g_unk0x549dfc)->VTable0x24();
-			((cUnk0x549dfcBarsView*) g_unk0x549dfc)->VTable0x20(7);
+			((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x10();
+			((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x24();
+			((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x20(7);
 		}
 	}
 }

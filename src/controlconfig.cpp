@@ -574,7 +574,7 @@ int cControlConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 			return 0;
 		}
 
-		cControllerInputDevice* pad = g_unk0x549e80->VTable0x10(device, type);
+		cControllerInputDevice* pad = gpInputSystem->VTable0x10(device, type);
 		if (pad == 0) {
 			m_editing = -1;
 			return 0;
@@ -797,7 +797,7 @@ int cControlConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 					dev = m_config.m_device;
 				}
 
-				if (g_unk0x549e80->VTable0x10(dev, m_config.m_mode)) {
+				if (gpInputSystem->VTable0x10(dev, m_config.m_mode)) {
 					m_editing = m_selected - 2;
 					m_binds[m_editing]->FUN_004b3b10(-1, 0, 0);
 					m_waiting = 1;
@@ -1077,10 +1077,10 @@ void cControlConfig::FUN_00416700(int p_index, int p_on)
 	unsigned int colour;
 	if (p_on != 0) {
 		if ((~((sCtlPlayerState*) g_unk0x5544a8)->m_flags & 1) == 0) {
-			colour = *(unsigned int*) &g_unk0x561714;
+			colour = *(unsigned int*) &NiceRedColour;
 		}
 		else {
-			colour = *(unsigned int*) &g_unk0x561238;
+			colour = *(unsigned int*) &NiceBlueColour;
 		}
 
 		text->FUN_004b3df0(&colour);

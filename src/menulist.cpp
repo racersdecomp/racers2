@@ -127,7 +127,7 @@ int cMenuList::VTable0x10(int* p_out, sMenuInput* p_input)
 	}
 	int sel = m_selected;
 	if (active != 0) {
-		int rows = g_unk0x53e3c0->m_unk0x1a6c;
+		int rows = gpRaceData->m_unk0x1a6c;
 		if (p_input->m_stickPressed & 4) {
 			sel = sel - 1;
 		}
@@ -223,7 +223,7 @@ inline const char* FUN_inline_FormatNumber(char* p_text, int p_number)
 // FUNCTION: LEGORACERS2 0x417010
 void cMenuList::FUN_00417010()
 {
-	int rows = g_unk0x53e3c0->m_unk0x1a6c;
+	int rows = gpRaceData->m_unk0x1a6c;
 	float halfName = m_unk0xb4 * 0.5f;
 	sPoint2 left = m_pos;
 	left.m_x = left.m_x - halfName;
@@ -241,8 +241,8 @@ void cMenuList::FUN_00417010()
 			value->FUN_004b3b10(-1, 0, 0);
 		}
 		else {
-			int id = g_unk0x53e3c0->m_item[i] - 1;
-			switch (g_unk0x53e3c0->m_kind[i]) {
+			int id = gpRaceData->m_item[i] - 1;
+			switch (gpRaceData->m_kind[i]) {
 			case 0:
 				id += 0x92;
 				break;
@@ -263,7 +263,7 @@ void cMenuList::FUN_00417010()
 			}
 			label->FUN_004b3b10(id, 1, 0);
 			char text[4];
-			int number = g_unk0x53e3c0->m_value[i];
+			int number = gpRaceData->m_value[i];
 			value->FUN_004b3b70(FUN_inline_FormatNumber(text, number), 4, 0);
 		}
 		label->FUN_004b3e50(g_menuTextScale);
@@ -284,10 +284,10 @@ void cMenuList::FUN_00417230(int p_row, int p_selected)
 	sMenuColor color;
 	int pulse = 0;
 	if (p_selected) {
-		color.m_all = *(unsigned int*) &g_unk0x561714;
+		color.m_all = *(unsigned int*) &NiceRedColour;
 		pulse = 1;
 	}
-	else if (p_row >= g_unk0x53e3c0->m_unk0x1a6c) {
+	else if (p_row >= gpRaceData->m_unk0x1a6c) {
 		sMenuColor grey;
 		grey.m_b = 0xff;
 		grey.m_a = 0xc8;

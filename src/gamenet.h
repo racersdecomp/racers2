@@ -14,7 +14,7 @@
 
 // Game-side network session / lobby object (unit 0x493450 - 0x494ea0). The object is created
 // elsewhere (its constructor has no caller in the code) and the global at 0x5544b0 points at it.
-// It talks to the engine's network layer through g_unk0x549fbc (cControllerSync in controller.h,
+// It talks to the engine's network layer through gpNetworkManager (cControllerSync in controller.h,
 // slots 0x04 - 0x68 typed there). The name cNetSession is a guess from the strings ("TEST SERVER",
 // "xxx's Game", "TESTNAME", "Server thinks there are %d laps").
 
@@ -178,9 +178,9 @@ typedef cUnk0x5544a8 cNetScreenC; // (unk5544a8.h)
 
 // 0x53e3c0 (sGameState, terrain.h) and 0x53e3bc (sGameSettings, gamemanager.h) as this unit sees them.
 struct sGameSettings; // gamesettings.h
-extern sGameSettings* g_unk0x53e3bc;
-inline sNetSettings* FUN_inline_NetSettings() { return (sNetSettings*) g_unk0x53e3c0; }
-inline sNetProfile* FUN_inline_NetProfile() { return (sNetProfile*) g_unk0x53e3bc; }
+extern sGameSettings* gpGameData;
+inline sNetSettings* FUN_inline_NetSettings() { return (sNetSettings*) gpRaceData; }
+inline sNetProfile* FUN_inline_NetProfile() { return (sNetProfile*) gpGameData; }
 
 // VTABLE: LEGORACERS2 0x5342bc
 // SIZE 0x2b0c

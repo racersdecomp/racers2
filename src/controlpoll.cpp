@@ -12,7 +12,7 @@
 cUnk0x54a330 g_unk0x679d48;
 
 // GLOBAL: LEGORACERS2 0x54a330
-cUnk0x54a330* g_unk0x54a330 = &g_unk0x679d48;
+cUnk0x54a330* gpControlInterface = &g_unk0x679d48;
 
 // FUNCTION: LEGORACERS2 0x4b94c0
 HANDLE cUnk0x54a330::VTable0x08()

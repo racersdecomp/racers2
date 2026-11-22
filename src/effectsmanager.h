@@ -13,7 +13,7 @@
 #include "firework.h"
 
 // ---------------------------------------------------------------------------
-// The renderer g_unk0x549dfc as the effects use it.
+// The renderer gpRenderer as the effects use it.
 // ---------------------------------------------------------------------------
 
 class cUnk0x549dfcQueue {
@@ -127,7 +127,7 @@ public:
 
 inline cUnk0x549dfcEffectView* FUN_inline_EffectView()
 {
-	return (cUnk0x549dfcEffectView*) g_unk0x549dfc;
+	return (cUnk0x549dfcEffectView*) gpRenderer;
 }
 
 // ---------------------------------------------------------------------------

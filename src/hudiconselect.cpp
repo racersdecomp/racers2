@@ -228,8 +228,8 @@ void cHudIconSelect::VTable0x00()
 	sHudVec2 min;
 	sHudVec2 max;
 	cMenuItem::VTable0x00();
-	min.m_x = (float) g_unk0x65307c->m_width;
-	max.m_x = (float) g_unk0x65307c->m_height;
+	min.m_x = (float) gpDisplayChars->m_width;
+	max.m_x = (float) gpDisplayChars->m_height;
 	if (min.m_x >= 0.001f && max.m_x >= 0.001f) {
 		float invW = 1.0f / min.m_x;
 		max.m_x = 1.0f / max.m_x;
@@ -319,8 +319,8 @@ void cHudIconSelect::FUN_0042cca0(sHudVec2* p_pos, sHudVec2* p_size)
 				sHudVec2 v = *p_size;
 				v *= -0.5f;
 				v += *p_pos;
-				float w = (float) g_unk0x65307c->m_width;
-				float h = (float) g_unk0x65307c->m_height;
+				float w = (float) gpDisplayChars->m_width;
+				float h = (float) gpDisplayChars->m_height;
 				m_camera->FUN_004ba810(sHudRect(FUN_inline_FloatToInt(v.m_x * w), FUN_inline_FloatToInt(v.m_y * h),
 					FUN_inline_FloatToInt(w * p_size->m_x), FUN_inline_FloatToInt(h * p_size->m_y)));
 			}

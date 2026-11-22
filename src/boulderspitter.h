@@ -44,7 +44,7 @@ inline float FUN_inline_RandomFloat(cRandomFloat* p_r)
 	return *(float*) &bits - 1.0f;
 }
 
-// Model cache: cModel, cModelCache, g_modelCache (model.h).
+// Model cache: cModel, cModelCache, ModelTracker (model.h).
 
 inline unsigned int FUN_inline_RandomInt(cRandomInt* p_r)
 {
@@ -61,7 +61,7 @@ inline float FUN_inline_RandomFloat2(cRandomFloat* p_r)
 	return *(float*) &bits - 1.0f;
 }
 
-// The renderer g_unk0x549dfc as this unit uses it.
+// The renderer gpRenderer as this unit uses it.
 class cUnk0x549dfcSpitterView {
 public:
 	char m_unk0x00[0x4d0];

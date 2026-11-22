@@ -127,7 +127,7 @@ void cMechAIObject::VTable0x50()
 	}
 
 	float f = g_unk45 * 0.5f;
-	float scaled = f * *(float*) &g_unk0x53e3c0->m_unk0x20;
+	float scaled = f * *(float*) &gpRaceData->m_unk0x20;
 	m_state = 0;
 	m_unk0x2a8 = 10000.0f;
 	m_dir = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);

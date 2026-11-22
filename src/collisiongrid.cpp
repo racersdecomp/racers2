@@ -131,7 +131,7 @@ void cCollisionGrid::FUN_00508520(sCollisionEntry* p_entry)
 						return;
 					}
 
-					g_unk0x679e30->FUN_00508a10(body, other->m_body);
+					pCollisionManager->FUN_00508a10(body, other->m_body);
 				}
 			}
 		}
@@ -375,7 +375,7 @@ int cContactBuffer::FUN_00508ca0(cUnk0x4f9100* p_shape, cUnk0x505300* p_template
 	}
 
 	sContact* out = &m_contacts[m_count];
-	cContactBuffer* buffer = g_unk0x679e30;
+	cContactBuffer* buffer = pCollisionManager;
 	cUnk0x505300 t = *p_template;
 	cUnk0x4f50e0* xf = &buffer->m_rel;
 

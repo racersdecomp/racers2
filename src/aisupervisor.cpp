@@ -96,7 +96,7 @@ void cAIObject::FUN_004a2fe0()
 	FUN_0044ae80();
 	cObject::FUN_004a2fe0();
 	FUN_0044ab90();
-	cControllerRecord* record = g_unk0x54a330->FUN_004b7f60(this, 0, 0, 1);
+	cControllerRecord* record = gpControlInterface->FUN_004b7f60(this, 0, 0, 1);
 	if (record) {
 		cAIDevice* device = (cAIDevice*) record->FUN_004b7dd0();
 		if (device) {
@@ -205,10 +205,10 @@ void cAIObject::VTable0x3c(const sName24* p_name, void* p_data)
 			sAIMessage message;
 			message.m_unk0x00 = this;
 			message.m_unk0x04 = (void*) p_data;
-			FUN_inline_AIEvents()->VTable0x3c(&g_playerWantsWeapon, &message);
+			FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerWantsWeapon, &message);
 		}
 	}
-	if (name->FUN_inline_Equals(&g_hitARacer)) {
+	if (name->FUN_inline_Equals(&LRMSG_HitRacer)) {
 		if (g_unk0x554450 == 6) {
 			FUN_inline_AIOverlay()->VTable0x6c();
 			return;
@@ -217,7 +217,7 @@ void cAIObject::VTable0x3c(const sName24* p_name, void* p_data)
 		if (entity == 0) {
 			return;
 		}
-		entity->VTable0x3c(&g_hitARacer, (void*) p_data);
+		entity->VTable0x3c(&LRMSG_HitRacer, (void*) p_data);
 		return;
 	}
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
@@ -238,7 +238,7 @@ void cAIObject::VTable0x3c(const sName24* p_name, void* p_data)
 		VTable0x80(5, 0.0f, 0);
 		((cAIDriver*) p_data)->VTable0x60();
 	}
-	if (name->FUN_inline_Equals(&g_hitByBloodhound)) {
+	if (name->FUN_inline_Equals(&LRMSG_HitByBloodhound)) {
 		VTable0x80(3, 170.0f, 0);
 	}
 	if (name->FUN_inline_Equals(&g_hitAnIceSpike)) {
@@ -750,7 +750,7 @@ void cAIObject::FUN_004a2f10()
 			}
 		}
 		((cAIRegistry*) &g_unk0x5543f8)->FUN_00409fc0(this);
-		cControllerRecord* record = g_unk0x54a330->FUN_004b7f60(this, 0, 0, 1);
+		cControllerRecord* record = gpControlInterface->FUN_004b7f60(this, 0, 0, 1);
 		if (record) {
 			cAIDevice* device = (cAIDevice*) record->FUN_004b7dd0();
 			if (device) {
@@ -758,7 +758,7 @@ void cAIObject::FUN_004a2f10()
 			}
 		}
 		if (FUN_inline_AIModeHolder()->m_unk0x5c != 3) {
-			g_unk0x549fbc->VTable0x6c(m_unk0x5c, g_unk0x54a330->FUN_004b7f60(this, 0, 0, 1));
+			gpNetworkManager->VTable0x6c(m_unk0x5c, gpControlInterface->FUN_004b7f60(this, 0, 0, 1));
 		}
 		if (m_unk0x88 != 0) {
 			m_unk0x8c = m_unk0x88->FUN_004b60d0(m_unk0x1e8, m_unk0x90, 1);
@@ -872,7 +872,7 @@ void cAIObject::FUN_004a2f10()
 		AF(int, 0x1f0) = 0;
 		return;
 	}
-	cControllerRecord* record = g_unk0x54a330->FUN_004b7f60(this, 0, 0, 1);
+	cControllerRecord* record = gpControlInterface->FUN_004b7f60(this, 0, 0, 1);
 	if (record == 0) {
 		AF(int, 0x1f0) = 0;
 		return;
@@ -897,7 +897,7 @@ int cAIObject::VTable0x18(float p_time)
 	if (m_unk0x68 != 1 && m_unk0x68 != 3) {
 		if (m_unk0x6c == 1) {
 			sAIInputRec state;
-			g_unk0x54a330->FUN_004b8250(this, (sControllerState*) &state, 0, 1);
+			gpControlInterface->FUN_004b8250(this, (sControllerState*) &state, 0, 1);
 			AF(sAIAnalog, 0xb4).FUN_004b92b0((sAIInput*) &state);
 			AF(int, 0xb0) = *(int*) &state;
 		}
@@ -912,7 +912,7 @@ int cAIObject::VTable0x18(float p_time)
 	}
 	else {
 		sAIInputRec state;
-		g_unk0x54a330->FUN_004b8250(this, (sControllerState*) &state, 0, 0);
+		gpControlInterface->FUN_004b8250(this, (sControllerState*) &state, 0, 0);
 		AF(sAIAnalog, 0xb4).FUN_004b92b0((sAIInput*) &state);
 		AF(int, 0xb0) = *(int*) &state;
 	}
@@ -1348,8 +1348,8 @@ void cAIObject::FUN_0044ad40()
 		desc.m_unk0x44 = 0.5f;
 		desc.m_unk0x48 = 1;
 		desc.FUN_004c04e0("MSHIELD");
-		m_unk0x1b8 = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770(&desc, 1);
-		int texture = ((cAIRenderer*) g_unk0x549dfc)->FUN_004c0b70("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
+		m_unk0x1b8 = ((cUnk0x549dfcView*) gpRenderer)->FUN_004c0770(&desc, 1);
+		int texture = ((cAIRenderer*) gpRenderer)->FUN_004c0b70("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 		m_unk0x1a8 = 0.0f;
 		m_unk0x1ac = 0.0f;
 		m_unk0x1b4 = texture;

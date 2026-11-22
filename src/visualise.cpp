@@ -40,10 +40,10 @@ sIdentityTransform g_unk0x684400;
 
 // Definition order is the original's initialiser order, not address order.
 // GLOBAL: LEGORACERS2 0x6844c4
-sColour g_unk0x6844c4(0x80, 0x80, 0x80, 0xff);
+sColour vizColour(0x80, 0x80, 0x80, 0xff);
 
 // GLOBAL: LEGORACERS2 0x684480
-sVec3 g_unk0x684480;
+sVec3 vizCameraPos;
 
 // GLOBAL: LEGORACERS2 0x6843e8
 int g_unk0x6843e8 = FUN_0049a760()->VTable0x5c();
@@ -139,7 +139,7 @@ void FUN_004e8720(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, int p_unused)
 			return;
 		}
 
-		g_unk0x684490.FUN_005028f0(vertexCount, *(sVizColour*) &g_unk0x6844c4, &g_unk0x684400, &transform);
+		g_unk0x684490.FUN_005028f0(vertexCount, *(sVizColour*) &vizColour, &g_unk0x684400, &transform);
 		g_unk0x6844b0.FUN_00502a20(vertexCount, triangleCount, 0);
 		int addedVertices = g_unk0x684490.m_count;
 		int addedTriangles = g_unk0x6844b0.m_count;
@@ -182,7 +182,7 @@ void FUN_004e8890(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, void* p_vertic
 void FUN_004e8b40(sColour* p_colour)
 {
 	if (FUN_004e86b0()) {
-		g_unk0x6844c4 = *p_colour;
+		vizColour = *p_colour;
 	}
 }
 
@@ -200,10 +200,10 @@ void FUN_004e8b80(int p_flag)
 	if (FUN_004e86b0()) {
 		g_unk0x684400 = g_unk0x684440;
 		g_unk0x6844c8 = g_unk0x6844d8;
-		g_unk0x6844c4 = g_unk0x6844a4;
+		vizColour = g_unk0x6844a4;
 
 		if (p_flag) {
-			g_unk0x684480 = g_unk0x6843f0;
+			vizCameraPos = g_unk0x6843f0;
 			g_unk0x6844c8.m_unk0x04 = 1;
 		}
 	}
@@ -223,7 +223,7 @@ int FUN_004e8c00(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
 		rotMatrix.FUN_004a4d30(&rot);
 		g_unk0x684400.FUN_00502b80(&pos, &rotMatrix);
 
-		sVec3 local = g_unk0x684480;
+		sVec3 local = vizCameraPos;
 		sVec3 scale;
 		scale.m_x = p_a;
 		scale.m_y = p_b;
@@ -246,7 +246,7 @@ int FUN_004e8d60(sVec3* p_pos, float p_radius)
 		sVec3 pos = *p_pos;
 		g_unk0x684400.FUN_00502c40(&pos);
 
-		sVec3 local = g_unk0x684480;
+		sVec3 local = vizCameraPos;
 		sVec3 scale;
 		scale.m_x = p_radius;
 		scale.m_y = p_radius;

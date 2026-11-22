@@ -43,9 +43,9 @@ int FUN_004b46c0(WNDPROC p_wndProc)
 		1,
 		x,
 		y,
-		g_unk0x65307c->m_width,
-		g_unk0x65307c->m_height,
-		g_unk0x65307c->m_fullscreen
+		gpDisplayChars->m_width,
+		gpDisplayChars->m_height,
+		gpDisplayChars->m_fullscreen
 	);
 }
 

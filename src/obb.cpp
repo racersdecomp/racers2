@@ -14,7 +14,7 @@ static const float c_pi = 3.1415927f;
 
 // Compilation unit 0x5052f0 - 0x507300: the oriented box (cUnk0x505300: centre, three axes, three
 // half extents; 15 floats) and its tests. Starts with the maths.h initialiser pair (0x5052e0 /
-// 0x5052f0). Contacts are appended to the contact buffer *g_unk0x679e30 (at most 256).
+// 0x5052f0). Contacts are appended to the contact buffer *pCollisionManager (at most 256).
 //
 // The geometry is written over the raw float layout as in the original:
 //   f[0..2] centre, f[3..5] axis 0, f[6..8] axis 1, f[9..11] axis 2, f[12..14] half extents.
@@ -181,7 +181,7 @@ int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
 		mask |= a < half[i] ? 0 : 1 << i;
 	}
 
-	sContact* c = &g_unk0x679e30->m_contacts[g_unk0x679e30->m_count];
+	sContact* c = &pCollisionManager->m_contacts[pCollisionManager->m_count];
 	switch (mask) {
 	case 0: {
 		// inside the box: push out along the axis of least penetration
@@ -298,8 +298,8 @@ int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
 		return 0;
 	}
 
-	if (g_unk0x679e30->m_count < 0xff) {
-		g_unk0x679e30->m_count++;
+	if (pCollisionManager->m_count < 0xff) {
+		pCollisionManager->m_count++;
 	}
 	return 1;
 }
@@ -524,7 +524,7 @@ int cUnk0x505300::FUN_005066f0(cUnk0x505300* p_other)
 		return 0;
 	}
 
-	sContact* c = &g_unk0x679e30->m_contacts[g_unk0x679e30->m_count];
+	sContact* c = &pCollisionManager->m_contacts[pCollisionManager->m_count];
 	switch (index) {
 	case 0:
 	case 1:
@@ -587,16 +587,16 @@ int cUnk0x505300::FUN_005066f0(cUnk0x505300* p_other)
 		c->m_unk0x00.m_x = t * eb->m_x + c->m_unk0x00.m_x;
 		c->m_unk0x00.m_y = t * eb->m_y + c->m_unk0x00.m_y;
 		c->m_unk0x00.m_z = t * eb->m_z + c->m_unk0x00.m_z;
-		if (g_unk0x679e30->m_count < 0xff) {
-			g_unk0x679e30->m_count++;
+		if (pCollisionManager->m_count < 0xff) {
+			pCollisionManager->m_count++;
 		}
 		return 1;
 	}
 	default:
 		return 1;
 	}
-	if (g_unk0x679e30->m_count < 0xff) {
-		g_unk0x679e30->m_count++;
+	if (pCollisionManager->m_count < 0xff) {
+		pCollisionManager->m_count++;
 	}
 	return 1;
 }

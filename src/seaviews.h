@@ -4,9 +4,9 @@
 #include "model.h"
 
 // Views of the renderer objects the sea uses, only reached through their vtables (unnamed slots
-// are not used by the sea). Vertex buffer, index buffer and the renderer g_unk0x549dfc.
+// are not used by the sea). Vertex buffer, index buffer and the renderer gpRenderer.
 
-// The mesh renderer g_unk0x549dfc->m_unk0x7c as the sea queues itself for drawing.
+// The mesh renderer gpRenderer->m_unk0x7c as the sea queues itself for drawing.
 class cSeaMeshRenderer {
 public:
 	virtual void VTable0x00(int p_mode, int p_b, cObject* p_object, int p_size) = 0;

@@ -37,7 +37,7 @@ static inline float FUN_inline_SinTable(int p_index)
 	return g_sineTable[p_index];
 }
 
-// Render queue object at g_unk0x549dfc + 0x7c, as far as FUN_004aa790 reads it.
+// Render queue object at gpRenderer + 0x7c, as far as FUN_004aa790 reads it.
 struct sWaterCourseRenderSub {
 	int m_unk0x00;
 	char m_unk0x04[0x10];
@@ -150,7 +150,7 @@ void cWaterCourse::FUN_004a2f10()
 	m_frame = 0;
 
 	m_segments = new sWaterSegment[count];
-	m_material = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770(&m_desc.m_material, 1);
+	m_material = ((cUnk0x549dfcView*) gpRenderer)->FUN_004c0770(&m_desc.m_material, 1);
 	if (m_desc.m_texture0.m_name[0]) {
 		m_texture0 = g_renderer->FUN_004c0b70(m_desc.m_texture0.m_name, 0, -1, 1, 1);
 	}
@@ -454,7 +454,7 @@ struct sQuatV : public sQuat {
 
 inline int FUN_inline_SphereVisible(const sVec3* p_centre, float p_radius)
 {
-	return g_unk0x679ef0->m_unk0x270[0].FUN_004aa730(p_centre, p_radius);
+	return gpCurrentCamera->m_unk0x270[0].FUN_004aa730(p_centre, p_radius);
 }
 
 // FUNCTION: LEGORACERS2 0x501270

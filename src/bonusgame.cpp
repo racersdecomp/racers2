@@ -253,12 +253,12 @@ void cBonusGame::VTable0x54(int p_flag)
 	m_unk0x7c = p_flag;
 	m_unk0x60 = 0;
 	m_unk0xf0 = 0;
-	m_unk0xe0 = g_unk0x53e3c0->m_karts[0];
+	m_unk0xe0 = gpRaceData->m_karts[0];
 	g_unk0x554480->FUN_00433050((cHudCar*) m_unk0xe0);
 	m_unk0xe0->m_unk0xa8->FUN_004ba3b0();
 	m_unk0xe0->FUN_004496a0(1);
 
-	if (g_unk0x53e3c0->m_unk0x04 != 0) {
+	if (gpRaceData->m_unk0x04 != 0) {
 		const char* name = "bonus_intro_2";
 		if (p_flag == 0) {
 			name = "bonus_intro_1";
@@ -302,7 +302,7 @@ void cBonusGame::VTable0x58()
 	m_unk0x78 = 0;
 	m_unk0x60 = 0;
 	m_unk0xf0 = 0;
-	m_unk0xe0 = g_unk0x53e3c0->m_karts[0];
+	m_unk0xe0 = gpRaceData->m_karts[0];
 	g_unk0x554480->FUN_00433050((cHudCar*) m_unk0xe0);
 	m_unk0xe0->m_unk0xa8->FUN_004ba3b0();
 	m_unk0xe0->FUN_004496a0(1);
@@ -325,16 +325,16 @@ void cBonusGame::VTable0x5c(int p_a)
 	g_unk0x554480->FUN_00433090();
 	g_unk0x5543f8.FUN_00409e50();
 
-	if (g_unk0x53e3c0->m_unk0x04 == 0 || (p_a != 0 && m_unk0xf8 == 7)) {
+	if (gpRaceData->m_unk0x04 == 0 || (p_a != 0 && m_unk0xf8 == 7)) {
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
 		m_unk0xf8 = 8;
 		return;
 	}
 
-	g_unk0x53e3c0->m_unk0x08 = 7;
+	gpRaceData->m_unk0x08 = 7;
 	FUN_inline_Unk554470()->FUN_00428650();
-	int pending = g_unk0x53e3c0->m_unk0x0c;
+	int pending = gpRaceData->m_unk0x0c;
 	g_unk0x554450 = 2;
 	g_unk0x554454 = 0;
 	g_unk0x554458 = pending;
@@ -379,7 +379,7 @@ inline sButtonBits FUN_inline_ButtonBits(sControllerState* p_state)
 int cBonusGame::FUN_00497300(float p_time)
 {
 	sControllerState state;
-	g_unk0x54a330->FUN_004b8250(m_unk0xe0, &state, 0, 1);
+	gpControlInterface->FUN_004b8250(m_unk0xe0, &state, 0, 1);
 
 	if (FUN_inline_ButtonBits(&state).m_bits == 0) {
 		if (m_unk0x158 == 0) {
@@ -389,7 +389,7 @@ int cBonusGame::FUN_00497300(float p_time)
 	}
 	else if (m_unk0x158 != 0) {
 		((cGameManager*) &g_unk0x5543f8)->FUN_0040a290(3, 1);
-		g_unk0x549e80->VTable0x00(1);
+		gpInputSystem->VTable0x00(1);
 		m_unk0xf8 = 2;
 		m_unk0xe0->FUN_004496a0(0);
 		g_unk0x554490->FUN_00460070();
@@ -522,7 +522,7 @@ void cBonusGame::VTable0x6c()
 int cBonusGame::FUN_00497780()
 {
 	int result = 0;
-	sBonusRecord* record = (sBonusRecord*) g_unk0x53e3bc->FUN_inline_Records()->FUN_0040afe0(g_unk0x53e3c0->m_unk0x0c, m_unk0x7c);
+	sBonusRecord* record = (sBonusRecord*) gpGameData->FUN_inline_Records()->FUN_0040afe0(gpRaceData->m_unk0x0c, m_unk0x7c);
 	int bits = *(int*) &record->m_unk0x14;
 	float time = *(float*) &bits;
 	float limit = m_unk0x68 - m_unk0x64;
@@ -530,9 +530,9 @@ int cBonusGame::FUN_00497780()
 	if (time < 0.0f || limit < time) {
 		sBonusRecord copy;
 		result = 1;
-		copy.m_name = g_unk0x53e3bc->m_controls.m_names[0];
+		copy.m_name = gpGameData->m_controls.m_names[0];
 		copy.m_unk0x14 = limit;
-		g_unk0x53e3bc->FUN_inline_Records()->FUN_0040af90(g_unk0x53e3c0->m_unk0x0c, m_unk0x7c, (const sTableEntry*) &copy);
+		gpGameData->FUN_inline_Records()->FUN_0040af90(gpRaceData->m_unk0x0c, m_unk0x7c, (const sTableEntry*) &copy);
 	}
 	return result;
 }
@@ -551,7 +551,7 @@ void cBonusGame::FUN_00497820(int p_a)
 	m_unk0xfc = 0;
 	m_unk0xe0->FUN_0044a550(1);
 	m_unk0xe0->VTable0x74(1);
-	g_unk0x549e80->VTable0x00(0);
+	gpInputSystem->VTable0x00(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4978b0
@@ -566,7 +566,7 @@ int cBonusGame::FUN_004978b0(float p_time)
 	}
 
 	m_unk0xf4 = 0;
-	if (g_unk0x53e3c0->m_unk0x04 != 0) {
+	if (gpRaceData->m_unk0x04 != 0) {
 		if (m_unk0x5c != 0) {
 			m_unk0x60 = g_unk0x554484->FUN_004114a0();
 			if (m_unk0x60 != 0) {
@@ -654,7 +654,7 @@ void cBonusGame::FUN_00497b10()
 
 	sVec3 extent;
 	sUnk0x4faef0Owner* bounds;
-	bounds = (sUnk0x4faef0Owner*) g_unk0x53e3c0->m_unk0x48;
+	bounds = (sUnk0x4faef0Owner*) gpRaceData->m_unk0x48;
 	m_unk0x13c = bounds->FUN_004c4140(&extent)->m_x;
 	m_unk0x140 = bounds->FUN_004c4140(&extent)->m_z;
 	m_unk0x144 = 1.0f / (bounds->FUN_004c41a0(&extent)->m_x - m_unk0x13c);

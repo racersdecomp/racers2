@@ -5,7 +5,7 @@
 #include "overlay.h"
 #include "model.h"
 
-// The renderer g_unk0x549dfc as the sun flare, shooting stars and geyser units use it: the slots
+// The renderer gpRenderer as the sun flare, shooting stars and geyser units use it: the slots
 // they call are typed, the rest are placeholders. (model.h's cUnk0x549dfcView and the other
 // per-unit views declare different subsets.)
 typedef cIndexBufferView cV4IndexBuffer;

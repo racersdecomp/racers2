@@ -956,7 +956,7 @@ void cNetwork::FUN_004f4190(cControllerRecord* p_record, sControllerState* p_sta
 					}
 				} while (c-- != 0);
 
-				unsigned int frameOffset = g_unk0x54a330->m_frameOffset;
+				unsigned int frameOffset = gpControlInterface->m_frameOffset;
 				if (latest > frameOffset && got < latest - frameOffset) {
 					FUN_004f4710(player->m_record, got + 1);
 				}
@@ -1106,12 +1106,12 @@ void cNetwork::FUN_004f4710(cControllerRecord* p_record, unsigned int p_frame)
 	}
 
 	if (m_waitPlayer) {
-		g_unk0x54a330->FUN_004b8f40(1);
-		g_unk0x54a330->FUN_004b9030();
+		gpControlInterface->FUN_004b8f40(1);
+		gpControlInterface->FUN_004b9030();
 		while (!FUN_004f47c0(0)) {
 			FUN_004b2410();
 		}
-		g_unk0x54a330->FUN_004b8f40(0);
+		gpControlInterface->FUN_004b8f40(0);
 	}
 }
 
@@ -1134,10 +1134,10 @@ int cNetwork::FUN_004f47c0(int p_unused)
 
 	unsigned int seconds;
 	unsigned int micros;
-	g_unk0x54a330->FUN_004b9040(&seconds, &micros);
+	gpControlInterface->FUN_004b9040(&seconds, &micros);
 	if (seconds > 0 || micros > 90000) {
 		FUN_004f4450(m_waitRecord, m_waitFrame);
-		g_unk0x54a330->FUN_004b9030();
+		gpControlInterface->FUN_004b9030();
 	}
 	return 0;
 
@@ -1176,8 +1176,8 @@ void cNetHandleTable::FUN_004f48c0()
 {
 	for (int i = 0; i < 64; i++) {
 		if (m_used[i] == 1) {
-			if (((cNetwork*) g_unk0x549fbc)->FUN_004f37d0(m_handle[i]) > 1) {
-				((cNetwork*) g_unk0x549fbc)->FUN_004f37f0(m_handle[i]);
+			if (((cNetwork*) gpNetworkManager)->FUN_004f37d0(m_handle[i]) > 1) {
+				((cNetwork*) gpNetworkManager)->FUN_004f37f0(m_handle[i]);
 				m_used[i] = 0;
 			}
 		}

@@ -16,8 +16,8 @@
 // 0x5544a8 (cUnk0x5544a8, gameview.h) are Game Manager members: gmglobals.h.
 // Colours of the front-end unit (frontend.cpp statics; sFeColour, frontend.h): 0x561714 selected, 0x561238.
 struct sFeColour;
-extern sFeColour g_unk0x561714;
-extern sFeColour g_unk0x561238;
+extern sFeColour NiceRedColour;
+extern sFeColour NiceBlueColour;
 
 // Constants of other units, loaded from memory.
 

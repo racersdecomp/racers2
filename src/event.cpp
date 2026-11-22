@@ -59,7 +59,7 @@ cEvent0x53336c::cEvent0x53336c(sEventDesc* p_desc)
 void cEvent0x53336c::VTable0x00()
 {
 	cCinematicManager* camera = FUN_0045ba20();
-	int v = ((sEventPlayerRec*) g_unk0x53e3c0)[m_list->m_unk0x60->m_unk0x58].m_unk0x5c;
+	int v = ((sEventPlayerRec*) gpRaceData)[m_list->m_unk0x60->m_unk0x58].m_unk0x5c;
 	if (m_unk0x6c < 0xc) {
 		cEventObject* o = (cEventObject*) m_list->FUN_004801a0(m_unk0x6c);
 		m_shot.m_unk0x14 = o ? &o->m_pos : 0;

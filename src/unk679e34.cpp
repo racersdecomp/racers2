@@ -51,16 +51,16 @@ void sContact::FUN_004b96f0(const sVec3* p_offset, cMobileBody* p_a, cMobileBody
 // FUNCTION: LEGORACERS2 0x4b95e0
 void FUN_004b95e0()
 {
-	if (!g_unk0x679e34) {
-		g_unk0x679e34 = new cUnk0x535fa0;
+	if (!pCollisionSystem) {
+		pCollisionSystem = new cUnk0x535fa0;
 	}
 
 	if (!g_unk0x679e38) {
 		g_unk0x679e38 = new cUnk0x679e38(0x20, &sVec3C(0.0f, 0.0f, 0.0f), 725.0f, 15000, 0x100, 0x80);
 	}
 
-	if (!g_unk0x679e30) {
-		g_unk0x679e30 = new cContactBuffer;
+	if (!pCollisionManager) {
+		pCollisionManager = new cContactBuffer;
 	}
 }
 
@@ -68,58 +68,58 @@ void FUN_004b95e0()
 cUnk0x4fa8f0* FUN_004b97f0(cUnk0x4fa8f0* p_buffer)
 {
 	FUN_004b95e0();
-	return g_unk0x679e34->FUN_004f4cc0(p_buffer);
+	return pCollisionSystem->FUN_004f4cc0(p_buffer);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9810
 int FUN_004b9810(int p_a, cUnk0x54* p_b)
 {
 	FUN_004b95e0();
-	return (int) g_unk0x679e34->FUN_004f4cf0(p_a, p_b);
+	return (int) pCollisionSystem->FUN_004f4cf0(p_a, p_b);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9830
 void FUN_004b9830(cUnk0x4d7eb0* p_body)
 {
 	FUN_004b95e0();
-	g_unk0x679e34->FUN_004f4df0(p_body);
+	pCollisionSystem->FUN_004f4df0(p_body);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9850
 void FUN_004b9850(int p_a)
 {
-	g_unk0x679e34->FUN_004f4e00((cUnk0x4d7eb0*) p_a);
+	pCollisionSystem->FUN_004f4e00((cUnk0x4d7eb0*) p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9870
 void FUN_004b9870(int* p_a)
 {
 	FUN_004b95e0();
-	g_unk0x679e34->FUN_004f4dc0((cUnk0x4d7eb0**) p_a);
+	pCollisionSystem->FUN_004f4dc0((cUnk0x4d7eb0**) p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9890
 int FUN_004b9890(cUnk0x4fa8f0** p_buffer)
 {
 	FUN_004b95e0();
-	return g_unk0x679e34->FUN_004f4e10(p_buffer);
+	return pCollisionSystem->FUN_004f4e10(p_buffer);
 }
 
 // FUNCTION: LEGORACERS2 0x4b98b0
 cUnk0x4fa8f0* FUN_004b98b0(int p_source)
 {
 	FUN_004b95e0();
-	return g_unk0x679e34->FUN_004f4d30(p_source);
+	return pCollisionSystem->FUN_004f4d30(p_source);
 }
 
 // FUNCTION: LEGORACERS2 0x4b98d0
 void FUN_004b98d0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d)
 {
 	FUN_004b95e0();
-	g_unk0x679e34->FUN_004f4ff0(p_shell, p_a, p_b, p_c, p_d);
+	pCollisionSystem->FUN_004f4ff0(p_shell, p_a, p_b, p_c, p_d);
 }
 
-// A thiscall method of cUnk0x535fa0 that ignores this (callers load g_unk0x679e34 into ecx).
+// A thiscall method of cUnk0x535fa0 that ignores this (callers load pCollisionSystem into ecx).
 // FUNCTION: LEGORACERS2 0x4b9900
 int* cUnk0x535fa0::FUN_004b9900(int* p_out, int p_value)
 {

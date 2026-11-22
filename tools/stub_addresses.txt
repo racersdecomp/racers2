@@ -45,8 +45,8 @@ cUnk0x4f9100::~cUnk0x4f9100() 0x4f9640
 cUnk0x554494::FUN_0044e190(int, int, int) 0x44e190  # cUnk0x4d62b0 is the engine cluster's cSplineSkeleton (splineskeleton.h): drop these 3 stubs there.
 cUnk0x5544a4::FUN_00490130(int) 0x490130  # g_unk0x53156c (30.0) is defined (annotated) in legocar.cpp.
 cUnk0x67a090::~cUnk0x67a090() -  # The 0x479030 copy (empty, shared): not annotated twice.
-g_unk0x53e3bc 0x53e3bc
-g_unk0x53e3c0 0x53e3c0  # Bonus games / chat box (sg7). Provisional.
+gpGameData 0x53e3bc
+gpRaceData 0x53e3c0  # Bonus games / chat box (sg7). Provisional.
 g_unk0x541b78 0x541b78  # cBonusVortex factory
 g_unk0x54baa4 0x54baa4  # Vertex and index tables for the shapes drawn by the visualisation code (initialised data).
 g_unk0x54baa8 0x54baa8
@@ -77,8 +77,8 @@ g_unk0x5544bc 0x5544bc
 g_unk0x5544c4 0x5544c4
 g_unk0x5544c8 -  # cGameManager member (unannotated, see worktree_brief.md).
 g_unk0x5544dc 0x5544dc [16]  # Cinematics / the pits (sg5). Provisional.
-g_unk0x561238 0x561238
-g_unk0x561714 0x561714
+NiceBlueColour 0x561238
+NiceRedColour 0x561714
 g_unk0x56fa28 0x56fa28
 g_unk0x56fb34 0x56fb34
 g_unk0x570e08 0x570e08 [4]
@@ -90,8 +90,8 @@ g_unk0x653114 0x653114
 g_unk0x679b6c 0x679b6c
 g_unk0x679b70 0x679b70
 g_unk0x679b74 0x679b74
-g_unk0x679e30 0x679e30
-g_unk0x679e34 0x679e34
+pCollisionManager 0x679e30
+pCollisionSystem 0x679e34
 g_unk0x679e38 0x679e38
 g_unk0x679fe0 0x679fe0
 g_unk0x6fc160 0x6fc160

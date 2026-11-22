@@ -22,7 +22,7 @@ int g_unk0x58a170;
 
 inline int FUN_inline_IsVisible(float p_radius, const sVec3* p_pos)
 {
-	return g_unk0x679ef0->m_unk0x270[0].FUN_004a74b0(p_pos, p_radius);
+	return gpCurrentCamera->m_unk0x270[0].FUN_004a74b0(p_pos, p_radius);
 }
 
 inline int FUN_inline_Light(float p_value)
@@ -63,7 +63,7 @@ void cModel::FUN_004a7250(cUnk0x48* p_inst)
 
 	int unk;
 	if (inst->m_unk0xd0) {
-		unk = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(p_inst->FUN_004a9d20());
+		unk = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(p_inst->FUN_004a9d20());
 	}
 	else {
 		unk = FUN_inline_Light(inst->m_unk0xb8);
@@ -94,13 +94,13 @@ void cModel::FUN_004a7250(cUnk0x48* p_inst)
 		if (offset) {
 			for (; mesh < end; mesh++, offset++) {
 				sVec3 pos = inst->FUN_inline_Offset(offset);
-				int light = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf30(g_unk0x679ef0->FUN_004ba370(&pos));
-				((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(0, p_inst, mesh, light);
+				int light = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf30(gpCurrentCamera->FUN_004ba370(&pos));
+				((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(0, p_inst, mesh, light);
 			}
 		}
 		else {
 			for (; mesh < end; mesh++) {
-				((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(0, p_inst, mesh, unk);
+				((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(0, p_inst, mesh, unk);
 			}
 		}
 	}
@@ -109,8 +109,8 @@ void cModel::FUN_004a7250(cUnk0x48* p_inst)
 		sModelMesh* end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
-			if (((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c06d0(mesh->m_unk0x04)->m_unk0x48) {
-				((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(0, p_inst, mesh, unk);
+			if (((cUnk0x549dfcView*) gpRenderer)->FUN_004c06d0(mesh->m_unk0x04)->m_unk0x48) {
+				((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(0, p_inst, mesh, unk);
 			}
 			else {
 				sUnk0x08* layer = FUN_inline_FindLayerM(mesh, 0);
@@ -118,7 +118,7 @@ void cModel::FUN_004a7250(cUnk0x48* p_inst)
 				if (!layer || (texture = layer->m_unk0x04.m_unk0x00) == -1) {
 					texture = 0;
 				}
-				((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x80->VTable0x00(0, p_inst, mesh, texture);
+				((cUnk0x549dfcView*) gpRenderer)->m_unk0x80->VTable0x00(0, p_inst, mesh, texture);
 			}
 		}
 	}
@@ -143,7 +143,7 @@ int sCameraFrustum::FUN_004a74b0(const sVec3* p_pos, float p_radius)
 // The radius goes through a by-value float parameter (X6): the original copies it through a stack slot.
 inline void FUN_inline_Bounds(cUnk0x48* p_inst, float p_radius, int p_unk, int* p_result)
 {
-	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x3c(p_inst->FUN_004a9d20(), p_radius, p_unk, p_result);
+	((cUnk0x549dfcView*) gpRenderer)->VTable0x3c(p_inst->FUN_004a9d20(), p_radius, p_unk, p_result);
 }
 
 // FUNCTION: LEGORACERS2 0x4a7510
@@ -163,15 +163,15 @@ void cModel::FUN_004a7510(cUnk0x48* p_inst)
 		index = m_numGroups - 1;
 	}
 
-	((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x4cc = p_inst;
+	((cUnk0x549dfcView*) gpRenderer)->m_unk0x4cc = p_inst;
 	sModelGroup* group = &m_groups[index];
-	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x2c(&inst->m_rot, &inst->m_pos);
+	((cUnk0x549dfcView*) gpRenderer)->VTable0x2c(&inst->m_rot, &inst->m_pos);
 
 	if (inst->m_unk0xd0) {
 		FUN_inline_Bounds(p_inst, m_bounds->m_radius, m_unk0x04, &inst->m_unk0xd4);
 	}
 	else {
-		((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x3c(&inst->m_pos, inst->m_model->m_radius, m_unk0x04, &inst->m_unk0xd4);
+		((cUnk0x549dfcView*) gpRenderer)->VTable0x3c(&inst->m_pos, inst->m_model->m_radius, m_unk0x04, &inst->m_unk0xd4);
 	}
 
 	sModelMesh* mesh;
@@ -187,7 +187,7 @@ void cModel::FUN_004a7510(cUnk0x48* p_inst)
 		for (; mesh < end; mesh++) {
 			((sModelMeshFlagBits*) &mesh->m_flags)->m_hidden = !visible;
 
-			sUnk0x4c06d0* material = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c06d0(mesh->m_unk0x04);
+			sUnk0x4c06d0* material = ((cUnk0x549dfcView*) gpRenderer)->FUN_004c06d0(mesh->m_unk0x04);
 			int blended = material->m_unk0x48;
 			float opacity = material->m_unk0x44;
 			material->m_unk0x48 = 1;
@@ -198,7 +198,7 @@ void cModel::FUN_004a7510(cUnk0x48* p_inst)
 			}
 
 			material->m_unk0x44 = alpha;
-			((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x4c(mesh);
+			((cUnk0x549dfcView*) gpRenderer)->VTable0x4c(mesh);
 			material->m_unk0x44 = opacity;
 			material->m_unk0x48 = blended;
 		}
@@ -211,11 +211,11 @@ void cModel::FUN_004a7510(cUnk0x48* p_inst)
 			((sModelMeshFlagBits*) &mesh->m_flags)->m_hidden = !visible;
 
 			if (!inst->m_unk0xb4.m_unk4) {
-				((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x4c(mesh);
+				((cUnk0x549dfcView*) gpRenderer)->VTable0x4c(mesh);
 			}
 			else {
 				if ((*(unsigned int*) &inst->m_unk0xb4 & 0x20) == 0x20) {
-					((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x4c(mesh);
+					((cUnk0x549dfcView*) gpRenderer)->VTable0x4c(mesh);
 				}
 
 				sModelMeshLayers saved;
@@ -232,10 +232,10 @@ void cModel::FUN_004a7510(cUnk0x48* p_inst)
 					mesh->m_layers.m_count = 0;
 					mesh->m_layers.m_unk0x07 = 1;
 					mesh->m_layers.FUN_inline_Add(inst->m_unk0xac);
-					((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x80(mesh);
+					((cUnk0x549dfcView*) gpRenderer)->VTable0x80(mesh);
 				}
 
-				((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x4c(mesh);
+				((cUnk0x549dfcView*) gpRenderer)->VTable0x4c(mesh);
 
 				if (inst->m_unk0xac.m_unk0x00 != -1) {
 					mesh->m_layers = saved;
@@ -351,7 +351,7 @@ void cModelCache::FUN_004a7b20(cModel* p_model)
 
 // Built by the compiler-generated static initialiser at 0x4a7b60 / 0x4a7b70.
 // GLOBAL: LEGORACERS2 0x579168
-cModelCache g_modelCache;
+cModelCache ModelTracker;
 
 // FUNCTION: LEGORACERS2 0x4a7ba0
 cModel::~cModel()
@@ -439,8 +439,8 @@ inline int FUN_inline_ReadChunkHeader(cFile* p_file, int* p_tag, unsigned int* p
 cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk)
 {
 	cModel* model;
-	if (!p_unique && (model = g_modelCache.FUN_004a79e0(p_name)) != 0) {
-		g_modelCache.FUN_004a7b20(model);
+	if (!p_unique && (model = ModelTracker.FUN_004a79e0(p_name)) != 0) {
+		ModelTracker.FUN_004a7b20(model);
 		return model;
 	}
 
@@ -543,7 +543,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 	}
 
 	if (!p_unique) {
-		g_modelCache.FUN_004a7a30(model, p_name);
+		ModelTracker.FUN_004a7a30(model, p_name);
 	}
 
 	return model;
@@ -1221,7 +1221,7 @@ void cModel::FUN_004a9630(int p_a, int p_b, int p_c)
 void cModel::FUN_004a9680(cUnk0x48* p_instance)
 {
 	if (m_shadow) {
-		if (g_unk0x679ef0->m_unk0x270[0].FUN_inline_IsVisible(&p_instance->m_pos, m_radius + 50.0f)) {
+		if (gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&p_instance->m_pos, m_radius + 50.0f)) {
 			cUnk0x549dfcView* r = g_renderer;
 			r->m_unk0x84->VTable0x00(1, p_instance, 0, 0);
 		}

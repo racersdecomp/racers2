@@ -31,14 +31,14 @@ cLegoTerrain::cLegoTerrain(sObjectDesc* p_desc)
 void cLegoTerrain::FUN_004a2f10()
 {
 	cTerrain::FUN_004a2f10();
-	g_unk0x53e3c0->m_unk0x48 = this;
+	gpRaceData->m_unk0x48 = this;
 }
 
 // FUNCTION: LEGORACERS2 0x44b1d0
 void cLegoTerrain::FUN_004a2fe0()
 {
 	cTerrain::FUN_004a2fe0();
-	g_unk0x53e3c0->m_unk0x48 = 0;
+	gpRaceData->m_unk0x48 = 0;
 }
 
 // VTABLE: LEGORACERS2 0x531a14

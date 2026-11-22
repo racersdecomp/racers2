@@ -60,7 +60,7 @@ const float c_fxTimeScale = 0.001f;
 // GLOBAL: LEGORACERS2 0x532d54
 const float c_fxSixtieth = 1.0f / 60.0f;
 
-// The camera at g_unk0x679ef0 as far as the sprites need it.
+// The camera at gpCurrentCamera as far as the sprites need it.
 struct sFxCamera {
 	char m_unk0x00[0x58];
 	cFxHostPart m_part; // 0x58
@@ -118,8 +118,8 @@ int cFxFlipbook::VTable0x04()
 void cFxFlipbook::VTable0x08()
 {
 	if (m_node != 0) {
-		int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_pos);
-		((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(2, 0, (sModelMesh*) m_node, key);
+		int key = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&m_pos);
+		((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(2, 0, (sModelMesh*) m_node, key);
 	}
 }
 
@@ -244,7 +244,7 @@ void cFxBurst::VTable0x08()
 		delta -= node->m_unk0x10;
 		float size = __max(node->m_unk0x38, node->m_unk0x3c);
 		float radius = -(FUN_inline_FxLen3(delta.m_x, delta.m_z, delta.m_y) + size);
-		sCameraFrustum* frustum = &g_unk0x679ef0->m_unk0x270[0]; // world space
+		sCameraFrustum* frustum = &gpCurrentCamera->m_unk0x270[0]; // world space
 		for (sVec3* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
 			sVec3* point = normal + 6;
 			float dist = (pos.m_x - point->m_x) * normal->m_x;
@@ -255,8 +255,8 @@ void cFxBurst::VTable0x08()
 			}
 		}
 
-		int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_pos);
-		((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(4, 0, (sModelMesh*) this, key);
+		int key = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&m_pos);
+		((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(4, 0, (sModelMesh*) this, key);
 	}
 }
 
@@ -316,17 +316,17 @@ void cFxBurst::VTable0x0c(int p_a)
 		phase = (c_fxPi + c_fxPi) * 0.0625f + phase;
 	}
 
-	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(5);
+	((cUnk0x549dfcView*) gpRenderer)->VTable0x124(5);
 	sUnk0x67a318Node** node = m_nodes;
 	float sb = (*node)->m_unk0x38;
 	float sc = (*node)->m_unk0x34;
-	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, sb, sc);
+	((cUnk0x549dfcView*) gpRenderer)->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, sb, sc);
 	for (int idx = 0; idx < m_count; idx++) {
 		m_nodes[idx]->m_unk0x1c = *(unsigned int*) &colours[idx & 0xf];
-		((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x148(m_nodes[idx]);
+		((cUnk0x549dfcView*) gpRenderer)->VTable0x148(m_nodes[idx]);
 	}
 
-	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(6);
+	((cUnk0x549dfcView*) gpRenderer)->VTable0x124(6);
 }
 
 // The texture block of a pool node built as one temporary: the handle and two corners.
@@ -368,7 +368,7 @@ void cFxBurst::FUN_004718d0(sVec3* p_pos, float p_a, float p_b, int p_tex, int p
 	*(int*) &m_time = 0;
 	*(int*) &m_phase = 0;
 	m_phaseStep = (c_fxPi * 4.0f) * g_unk0x5790d0;
-	int detail = ((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x4d0;
+	int detail = ((cUnk0x549dfcView*) gpRenderer)->m_unk0x4d0;
 	if (detail < 8) {
 		p_d = FUN_inline_FxFloatToInt((1.0f - (float) (8 - detail) * 0.09f) * (float) p_d);
 	}
@@ -528,8 +528,8 @@ void cFxTrail::VTable0x08()
 			quad->m_v[j].m_colour = *(unsigned int*) ((j & 2) ? col1 : col2);
 		}
 
-		int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&quad->m_v[0].m_pos);
-		((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) quad, key);
+		int key = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&quad->m_v[0].m_pos);
+		((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) quad, key);
 	}
 }
 
@@ -722,14 +722,14 @@ int cFxHosted::VTable0x04()
 // FUNCTION: LEGORACERS2 0x472490
 void cFxHosted::VTable0x08()
 {
-	int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(m_host->FUN_inline_GetPos());
-	((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(4, 0, (sModelMesh*) this, key);
+	int key = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(m_host->FUN_inline_GetPos());
+	((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(4, 0, (sModelMesh*) this, key);
 }
 
 // FUNCTION: LEGORACERS2 0x4724d0
 void cFxHosted::VTable0x0c(int p_a)
 {
-	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(5);
+	((cUnk0x549dfcView*) gpRenderer)->VTable0x124(5);
 	int i = 0;
 	sUnk0x67a318Node** node = m_nodes;
 	while (i < 110) {
@@ -737,7 +737,7 @@ void cFxHosted::VTable0x0c(int p_a)
 			sUnk0x67a318Node* first = *node;
 			float b = first->m_unk0x38;
 			float c = first->m_unk0x34;
-			((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x144(m_unk0x1e4, first->m_unk0x48, b, c);
+			((cUnk0x549dfcView*) gpRenderer)->VTable0x144(m_unk0x1e4, first->m_unk0x48, b, c);
 			break;
 		}
 
@@ -750,7 +750,7 @@ void cFxHosted::VTable0x0c(int p_a)
 			int left = 110 - i;
 			do {
 				if (*node != 0) {
-					((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x148(*node);
+					((cUnk0x549dfcView*) gpRenderer)->VTable0x148(*node);
 				}
 
 				node++;
@@ -762,7 +762,7 @@ void cFxHosted::VTable0x0c(int p_a)
 		do {
 			if (*node != 0) {
 				FUN_00472b70(*node);
-				((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x148(*node);
+				((cUnk0x549dfcView*) gpRenderer)->VTable0x148(*node);
 			}
 
 			node++;
@@ -770,7 +770,7 @@ void cFxHosted::VTable0x0c(int p_a)
 		} while (left != 0);
 	}
 
-	((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(6);
+	((cUnk0x549dfcView*) gpRenderer)->VTable0x124(6);
 }
 
 // FUNCTION: LEGORACERS2 0x4725a0
@@ -1023,13 +1023,13 @@ void cFxHost::FUN_004aa790()
 		cUnk0x48View* view = (cUnk0x48View*) m_unk0x48;
 		float distance = view->m_unk0xb8;
 		float radius = view->m_model->m_radius;
-		view->m_unk0xbc = ((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x58(radius, distance);
+		view->m_unk0xbc = ((cUnk0x549dfcView*) gpRenderer)->VTable0x58(radius, distance);
 		((cUnk0x48View*) m_unk0x48)->m_unk0xd4 = -1;
 		if (*(float*) &m_unk0x184 == 0.0f) {
 			VTable0x34(0);
 		} else {
-			int key = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(FUN_inline_GetPos());
-			((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, key);
+			int key = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(FUN_inline_GetPos());
+			((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, key);
 		}
 	}
 }
@@ -1125,7 +1125,7 @@ int cFxSprite::VTable0x04()
 // FUNCTION: LEGORACERS2 0x472ff0
 void cFxSprite::VTable0x08()
 {
-	sFxCamera* camera = (sFxCamera*) g_unk0x679ef0;
+	sFxCamera* camera = (sFxCamera*) gpCurrentCamera;
 	if (camera->m_unk0x1cc != 0) {
 		if (m_hasPos != 1) {
 			return;

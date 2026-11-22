@@ -149,11 +149,11 @@ int cOilSlick::VTable0x18(float p_dt)
 			m_unk0x188 = 2;
 		}
 
-		int count = g_unk0x53e3c0->m_count;
+		int count = gpRaceData->m_count;
 		if (count > 0) {
 			int i;
 			for (i = 0; i < count; i++) {
-				cBonusKart* kart = g_unk0x53e3c0->m_karts[i];
+				cBonusKart* kart = gpRaceData->m_karts[i];
 				if (kart->m_unk0xdc == 1 && (int) kart != (int) m_unk0x190) {
 					sVec3 p = *kart->m_unk0x1e8->GetPos();
 					float dx = p.m_x - m_unk0x208.m_x;
@@ -197,11 +197,11 @@ int cOilSlick::FUN_00488d90()
 		return 0;
 	}
 
-	if (!g_unk0x53e3c0->m_unk0x48) {
+	if (!gpRaceData->m_unk0x48) {
 		return 0;
 	}
 
-	((cUnk0x4c4200*) g_unk0x53e3c0->m_unk0x48)->FUN_004c4200(&from, &hit, &n);
+	((cUnk0x4c4200*) gpRaceData->m_unk0x48)->FUN_004c4200(&from, &hit, &n);
 
 	sVec3* pos = &m_unk0x208;
 	*pos = n;

@@ -97,7 +97,7 @@ void cBonusAIObject::VTable0x50()
 	}
 	float f = k_unk0x531fbc * 0.5f;
 	float t = f;
-	t *= g_unk0x53e3c0->m_unk0x20;
+	t *= gpRaceData->m_unk0x20;
 	f = t + f;
 	m_unk0x254 = f;
 	m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
@@ -381,7 +381,7 @@ static inline float FUN_inline_DistSq(const sVec3* p_a, sVec3* p_b)
 void cBonusAIObject::FUN_004557a0()
 {
 	if (g_unk0x572f94 == 0 && m_unk0x2b0 <= 0.0f) {
-		m_unk0x284 = (cBonusAIBody*) ((sBonusAIPlayer*) g_unk0x53e3c0->m_players[0])->m_unk0x1e8->m_unk0x54;
+		m_unk0x284 = (cBonusAIBody*) ((sBonusAIPlayer*) gpRaceData->m_players[0])->m_unk0x1e8->m_unk0x54;
 		sVec3* target = m_unk0x284->VTable0x14();
 		sVec3 d;
 		if (FUN_inline_DistSq(m_unk0x58->m_body.VTable0x14(), target) <= m_unk0x70) {

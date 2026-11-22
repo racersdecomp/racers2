@@ -22,8 +22,8 @@
 //
 // The Game Manager members it reads: g_unk0x554470 cGameFlow (gameflow.h), g_unk0x554484 cSaveGame,
 // g_unk0x554488 sUnk0x554488 (mousecursor.h), g_unk0x5544b0 the network layer (sFeNetState view),
-// g_unk0x5544c0 cAttractMode, g_unk0x5544c4 sHudFontHolder; the settings g_unk0x53e3bc (sGameSettings,
-// manager +0x130 = 0x554528) and the game state g_unk0x53e3c0 (sGameState, manager +0x80ec = 0x55c4e4).
+// g_unk0x5544c0 cAttractMode, g_unk0x5544c4 sHudFontHolder; the settings gpGameData (sGameSettings,
+// manager +0x130 = 0x554528) and the game state gpRaceData (sGameState, manager +0x80ec = 0x55c4e4).
 
 // The two page classes of other units that are not decompiled yet (padded to the sizes the original
 // passes to operator new; stubs in stubs_ui.cpp).
@@ -213,9 +213,9 @@ struct sFeCtorPoint {
 		m_y = p_y;
 	}
 };
-extern sFeCtorPoint g_unk0x561758; // offset added to the positions of the menu texts
-extern sFeColour g_unk0x561714; // selected item colour (menuitems.cpp g_menuSelectedColor)
-extern sFeColour g_unk0x561238;
+extern sFeCtorPoint MenuTabOffset; // offset added to the positions of the menu texts
+extern sFeColour NiceRedColour; // selected item colour (menuitems.cpp g_menuSelectedColor)
+extern sFeColour NiceBlueColour;
 
 extern int g_unk0x53ee64[25];
 extern const float g_unk0x5302ac;

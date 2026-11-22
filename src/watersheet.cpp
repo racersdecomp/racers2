@@ -405,11 +405,11 @@ static inline int FUN_inline_WsVisible(cCamera* p_camera, const sVec3* p_pos, fl
 // FUNCTION: LEGORACERS2 0x4f8050
 void cWaterSheet::FUN_004aa790()
 {
-	if (FUN_inline_WsVisible(g_unk0x679ef0, &m_desc.m_pos, m_unk0x68) == 1) {
+	if (FUN_inline_WsVisible(gpCurrentCamera, &m_desc.m_pos, m_unk0x68) == 1) {
 		m_unk0xb4 = 1;
 		sVec3 pos = m_desc.m_pos;
 		float thr = 2.0f;
-		sVec3* cam = g_unk0x679ef0->GetPos();
+		sVec3* cam = gpCurrentCamera->GetPos();
 		pos -= *cam;
 		float len = sqrt(pos.FUN_inline_LengthSq());
 		float dist = len / m_unk0x68;

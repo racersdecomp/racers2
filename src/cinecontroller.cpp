@@ -44,7 +44,7 @@ cCineController::cCineController()
 // FUNCTION: LEGORACERS2 0x45c360
 int cCineController::VTable0x0c()
 {
-	return g_unk0x53e3c0->m_unk0x00 == 1 ? 2 : 1;
+	return gpRaceData->m_unk0x00 == 1 ? 2 : 1;
 }
 
 // FUNCTION: LEGORACERS2 0x45c370
@@ -60,8 +60,8 @@ int cCineController::VTable0x14(int p_slot, int p_count, void* p_entries)
 {
 	float extra = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * 3.0f;
 	sCineEntry* entry = (sCineEntry*) p_entries;
-	for (int i = 0; i < g_unk0x53e3c0->m_count; i++) {
-		cAIObject* player = (cAIObject*) g_unk0x53e3c0->m_players[i];
+	for (int i = 0; i < gpRaceData->m_count; i++) {
+		cAIObject* player = (cAIObject*) gpRaceData->m_players[i];
 		entry[i] = g_unk0x56fa28;
 		int priority = player->FUN_0044a870();
 		if (p_slot == *(int*) ((char*) player + 0x58) && priority < 8) {
@@ -79,7 +79,7 @@ int cCineController::VTable0x14(int p_slot, int p_count, void* p_entries)
 		}
 	}
 
-	return g_unk0x53e3c0->m_count;
+	return gpRaceData->m_count;
 }
 
 // SYNTHETIC: LEGORACERS2 0x45c340

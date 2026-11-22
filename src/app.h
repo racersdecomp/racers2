@@ -222,7 +222,7 @@ void FUN_0049adc0(float* p_size, int* p_unk, sFileName* p_name);
 // Rendering options, read and written by the dialog at 0x49a820 under
 // HKLM\Software\Attention To Detail\Rendering Options (sDisplayOptions, display.h).
 struct sDisplayOptions;
-extern sDisplayOptions* g_unk0x65307c;
+extern sDisplayOptions* gpDisplayChars;
 extern char g_unk0x553888[];
 extern const char g_unk0x53ef20[]; // "Saved Games"
 

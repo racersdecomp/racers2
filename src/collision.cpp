@@ -111,8 +111,8 @@ int cUnk0x535fa0::FUN_004f4e10(cUnk0x4fa8f0** p_buffer)
 int cUnk0x535fa0::VTable0x04(cContactBuffer** p_out)
 {
 	g_unk0x679e38->FUN_004f5370();
-	*p_out = g_unk0x679e30;
-	return g_unk0x679e30->m_count;
+	*p_out = pCollisionManager;
+	return pCollisionManager->m_count;
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e70

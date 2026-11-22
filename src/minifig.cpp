@@ -1376,7 +1376,7 @@ void cMiniFigPart::FUN_00451800(float p_speed)
 	if (m_unk0x39c) {
 		cMiniFigCar* car = m_unk0x39c->m_unk0x5c;
 		if (car && car->m_unk0x68 == 1) {
-			cControllerRecord* record = g_unk0x54a330->FUN_004b7f60(car, 0, 0, 1);
+			cControllerRecord* record = gpControlInterface->FUN_004b7f60(car, 0, 0, 1);
 			if (record) {
 				cMiniFigDevice* device = (cMiniFigDevice*) record->FUN_004b7dd0();
 				if (device && device->VTable0x24()) {
@@ -1432,10 +1432,10 @@ void cMiniFigPart::VTable0x3c(const sName24* p_name, void* p_value_arg)
 	}
 	else if (p_name->FUN_inline_Equals(&g_hitAPickup)) {
 	}
-	else if (p_name->FUN_inline_Equals(&g_hitARacer)) {
+	else if (p_name->FUN_inline_Equals(&LRMSG_HitRacer)) {
 		cMiniFigCar* car = m_unk0x39c->m_unk0x5c;
 		if (car) {
-			car->VTable0x3c(&g_hitARacer, p_value);
+			car->VTable0x3c(&LRMSG_HitRacer, p_value);
 		}
 	}
 	else if (p_name->FUN_inline_Equals(&g_hitAGoldenBrick)) {

@@ -72,8 +72,8 @@ void cUnk0x684::FUN_0046fb50(float p_time)
 	}
 
 	// Sum the push on each car.
-	for (int player = 0; player < g_unk0x53e3c0->m_count; player++) {
-		sUnk0x684Kart* kart = (sUnk0x684Kart*) g_unk0x53e3c0->m_players[player];
+	for (int player = 0; player < gpRaceData->m_count; player++) {
+		sUnk0x684Kart* kart = (sUnk0x684Kart*) gpRaceData->m_players[player];
 		if (kart) {
 			sUnk0x684Car* car = kart->m_unk0xa8;
 			if (car) {
@@ -112,7 +112,7 @@ void cUnk0x684::FUN_0046fb50(float p_time)
 
 					// Rumble on the first frame of an entry.
 					if (kart->m_unk0x68 == 1) {
-						cControllerRecord* record = g_unk0x54a330->FUN_004b7f60(kart, 0, 0, 1);
+						cControllerRecord* record = gpControlInterface->FUN_004b7f60(kart, 0, 0, 1);
 						if (record) {
 							cControllerInputDevice* device = record->FUN_004b7dd0();
 							if (device && device->VTable0x24()) {

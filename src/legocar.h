@@ -141,11 +141,11 @@ class cBonusGame;
 inline cUnk0x5544b4* FUN_inline_CarGame() { return (cUnk0x5544b4*) g_unk0x5544b4; }
 struct sUnk0x554474;
 extern char g_unk0x553888[];
-// g_unk0x53e3c0 (terrain.h sGameState) is read as the car type table (0x344-byte entries).
+// gpRaceData (terrain.h sGameState) is read as the car type table (0x344-byte entries).
 extern float g_unk0x579118;
 extern float g_unk0x5790cc;
 
-// Object at *(g_unk0x53e3c0 + 0x48): ground probe cUnk0x4c4200 (terrain.h).
+// Object at *(gpRaceData + 0x48): ground probe cUnk0x4c4200 (terrain.h).
 
 // Sub-object at sLegoCarParams + 0xf8 (unk44ca50.h).
 typedef sUnk0x44cb90 cUnk0x44cb90;

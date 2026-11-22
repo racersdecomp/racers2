@@ -96,7 +96,7 @@ struct sCtlConfig {
 	sCtlPair m_pairs2[9];   // 0x64 used otherwise
 };
 
-// The input state the widget is given (a few members of what g_unk0x549e80 / the controller
+// The input state the widget is given (a few members of what gpInputSystem / the controller
 // units produce).
 struct sCtlInput {
 	unsigned char m_flags0; // 0x00 bit 0: confirm still held
@@ -173,7 +173,7 @@ const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index);
 extern char g_unk0x553888[];
 extern wchar_t g_unk0x6ff400[];
 struct sFeColour; // frontend.h (front-end unit statics)
-extern sFeColour g_unk0x561714;
-extern sFeColour g_unk0x561238;
+extern sFeColour NiceRedColour;
+extern sFeColour NiceBlueColour;
 
 #endif // CONTROLCONFIG_H

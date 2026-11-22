@@ -63,7 +63,7 @@ public:
 	void FUN_004bdf80(int p_width, int p_height); // fill with the triangle strip of a grid (not decompiled)
 };
 
-// The renderer g_unk0x549dfc with the signatures this unit calls (model.h's cUnk0x549dfcView and
+// The renderer gpRenderer with the signatures this unit calls (model.h's cUnk0x549dfcView and
 // camera.h's views declare other, partial ones; slot 0x44 takes four arguments here).
 class cWaterRenderer {
 public:
@@ -134,7 +134,7 @@ public:
 	virtual cWaterIndexBuffer* VTable0x100(int p_a, int p_b) = 0; // create an index buffer
 };
 
-#define g_waterRenderer ((cWaterRenderer*) g_unk0x549dfc)
+#define g_waterRenderer ((cWaterRenderer*) gpRenderer)
 
 // One point of the curve, 0x14 bytes.
 // SIZE 0x14

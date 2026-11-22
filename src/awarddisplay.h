@@ -6,7 +6,7 @@
 #include "model.h"
 #include "startlights.h"
 
-// The model loader (cModel::FUN_004a7d40) and the model cache g_modelCache (0x579168): model.h.
+// The model loader (cModel::FUN_004a7d40) and the model cache ModelTracker (0x579168): model.h.
 
 // The global at 0x554484 (cSaveGame, unlock sets at 0x1df4 / 0x1dfc): gameprogress.h.
 

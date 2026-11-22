@@ -413,7 +413,7 @@ void cBloodhound::FUN_004827c0(int p_direction)
 {
 	if (m_unk0x4cc == 0) {
 		p_direction = 1;
-	} else if (p_direction == 0 && g_unk0x53e3c0->m_count <= 2) {
+	} else if (p_direction == 0 && gpRaceData->m_count <= 2) {
 		return;
 	}
 	unsigned int flags = ((cBhRacer*) m_unk0x190)->FUN_0044a520(0)->m_flags;
@@ -431,7 +431,7 @@ void cBloodhound::FUN_004827c0(int p_direction)
 	} else {
 		index = BhField<int>(BhField<void*>(m_unk0x190, 0x120), 0x3c);
 	}
-	sGameState* state = g_unk0x53e3c0;
+	sGameState* state = gpRaceData;
 	int remaining = state->m_count;
 	int steps = remaining;
 	do {
@@ -451,7 +451,7 @@ void cBloodhound::FUN_004827c0(int p_direction)
 						m_unk0x4cc = racer;
 						return;
 					}
-					state = g_unk0x53e3c0;
+					state = gpRaceData;
 				}
 				remaining--;
 				break;
@@ -651,7 +651,7 @@ int cBloodhound::FUN_00483030()
 	float distSq = d.FUN_inline_LengthSqZyx();
 	if (distSq < 3.0f) {
 		m_unk0x188 = 5;
-		m_unk0x4cc->VTable0x3c(&g_hitByBloodhound, this);
+		m_unk0x4cc->VTable0x3c(&LRMSG_HitByBloodhound, this);
 	}
 	return 0;
 }
@@ -725,9 +725,9 @@ void cBloodhoundBody::FUN_00483460(sContact* p_contact, int p_unused)
 	if (MISSILE == other) {
 		other = p_contact->m_shapeB->m_owner;
 	}
-	if (other == g_unk0x53e3c0->m_unk0x48 || other->m_unk0x54->VTable0x04() == 0 || other->m_unk0x54->VTable0x04() >= 0x400) {
+	if (other == gpRaceData->m_unk0x48 || other->m_unk0x54->VTable0x04() == 0 || other->m_unk0x54->VTable0x04() >= 0x400) {
 		MISSILE->m_unk0x188 = 5;
-		other->VTable0x3c(&g_hitByBloodhound, MISSILE);
+		other->VTable0x3c(&LRMSG_HitByBloodhound, MISSILE);
 	}
 #undef MISSILE
 }

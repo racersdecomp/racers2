@@ -75,7 +75,7 @@ void cHudManager::FUN_0042d270()
 		n++;
 		sprintf(name, "cMapMarker%d", n);
 		cMapMarker* marker = (cMapMarker*) FUN_004a37f0(&sName24(name), 0, 0);
-		if (marker && marker->m_unk0x64 == g_unk0x53e3c0->m_unk0x10) {
+		if (marker && marker->m_unk0x64 == gpRaceData->m_unk0x10) {
 			markers[marker->m_index - 1] = marker;
 		}
 
@@ -90,7 +90,7 @@ void cHudManager::FUN_0042d270()
 	b.m_z = 1.0f;
 	c.m_x = 2.0f;
 	c.m_z = 2.0f;
-	sUnk0x4faef0Owner* bounds = (sUnk0x4faef0Owner*) g_unk0x53e3c0->m_unk0x48;
+	sUnk0x4faef0Owner* bounds = (sUnk0x4faef0Owner*) gpRaceData->m_unk0x48;
 	if (bounds) {
 		sVec3 d;
 		a = *bounds->FUN_004c4140(&d);
@@ -134,10 +134,10 @@ void cHudManager::FUN_0042d270()
 
 	float shape = m_height / m_width;
 	float aspect = 0.75f;
-	if (g_unk0x53e3c0->m_splitMode == 1) {
+	if (gpRaceData->m_splitMode == 1) {
 		aspect = 0.375f;
 	}
-	else if (g_unk0x53e3c0->m_splitMode == 2) {
+	else if (gpRaceData->m_splitMode == 2) {
 		aspect = 1.5f;
 	}
 
@@ -197,9 +197,9 @@ void cHud::FUN_0042d6e0()
 {
 	if (g_unk0x554450 != 5) {
 		cCheckPointSupervisor* supervisor = g_unk0x554474->m_unk0x64;
-		for (int i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
+		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
 			sOverlaySprite* dot = m_sprites[0x12 + i];
-			cAIReplay* replay = ((cAIObject*) g_unk0x53e3c0->m_players[i])->m_unk0x11c;
+			cAIReplay* replay = ((cAIObject*) gpRaceData->m_players[i])->m_unk0x11c;
 			if (replay && replay->m_unk0x46530 == 2 && replay->m_unk0x00 == 0) {
 				dot->FUN_004b2e20(0);
 			}
@@ -224,14 +224,14 @@ void cHud::FUN_0042d6e0()
 		}
 	}
 	else {
-		for (int i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
-			sVec3 pos = *((cAIObject*) g_unk0x53e3c0->m_players[i])->VTable0x54();
+		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
+			sVec3 pos = *((cAIObject*) gpRaceData->m_players[i])->VTable0x54();
 			sVec2 screen;
 			m_manager->FUN_0042d5f0(&pos, &screen);
 			cHudManager* mgr = m_manager; // match-only: G9
 			screen += *mgr->m_positions.FUN_0042dd40(0x3a);
 			m_sprites[0x12 + i]->FUN_004b2e40(&screen);
-			if (m_unk0x64 == (cHudCar*) g_unk0x53e3c0->m_players[i]) {
+			if (m_unk0x64 == (cHudCar*) gpRaceData->m_players[i]) {
 				m_sprites[0x12 + i]->FUN_004b3040((unsigned int*) &sDotColour(0, 0, 0xff, 0xff));
 			}
 			else {

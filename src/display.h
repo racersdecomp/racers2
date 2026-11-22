@@ -1057,6 +1057,6 @@ extern IDirect3DSurface8* g_unk0x67bd68;
 extern sViewportRecord* g_unk0x67bd6c;
 extern HRESULT g_unk0x653078;
 extern HRESULT g_unk0x67bb6c;
-extern sDisplayOptions* g_unk0x65307c;
+extern sDisplayOptions* gpDisplayChars;
 
 #endif // DISPLAY_H

@@ -82,7 +82,7 @@ static inline int FUN_inline_InFrustum(cCamera* p_camera, const sVec3* p_pos, fl
 // FUNCTION: LEGORACERS2 0x4aa540
 int cObject::FUN_004aa540()
 {
-	float dist = g_unk0x679ef0->FUN_004ba370(&m_unk0x48->m_pos);
+	float dist = gpCurrentCamera->FUN_004ba370(&m_unk0x48->m_pos);
 	m_unk0x48->m_dist = dist;
 
 	if (FUN_inline_Radius(this) + dist <= 0.1f) {
@@ -94,7 +94,7 @@ int cObject::FUN_004aa540()
 		return 0;
 	}
 
-	if (!FUN_inline_InFrustum(g_unk0x679ef0, &m_unk0x48->m_pos, FUN_inline_Radius(this))) {
+	if (!FUN_inline_InFrustum(gpCurrentCamera, &m_unk0x48->m_pos, FUN_inline_Radius(this))) {
 		return 0;
 	}
 
@@ -109,14 +109,14 @@ int cObject::FUN_004aa540()
 
 	sModelBounds* bounds = m_unk0x48->m_bounds;
 	if (bounds) {
-		if (!FUN_inline_InFrustum(g_unk0x679ef0, &bounds->m_centre, bounds->m_radius)) {
+		if (!FUN_inline_InFrustum(gpCurrentCamera, &bounds->m_centre, bounds->m_radius)) {
 			return 0;
 		}
 
 		if (!bounds->m_unk0x60) {
 			int outside = -1;
 			for (sVec3* corner = bounds->m_corners; corner != (sVec3*) &bounds->m_unk0x60; corner++) {
-				outside &= g_unk0x679ef0->m_unk0x270[0].FUN_inline_Outcode(corner);
+				outside &= gpCurrentCamera->m_unk0x270[0].FUN_inline_Outcode(corner);
 			}
 
 			if (outside) {
@@ -201,8 +201,8 @@ void cObjectList::FUN_004aa7b0(float p_dt)
 	}
 }
 
-// The display g_unk0x549dfc.
-#define RENDER_DISPLAY ((cDisplay*) g_unk0x549dfc)
+// The display gpRenderer.
+#define RENDER_DISPLAY ((cDisplay*) gpRenderer)
 
 // Resets the draw state, flushes one of the render group caches and restores the state.
 static inline void FUN_inline_FlushCache(int p_index)

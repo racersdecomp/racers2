@@ -101,9 +101,9 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 	m_unk0x7c8->FUN_inline_SetNumPrims(m_unk0x7cc);
 	m_unk0x7c8->FUN_inline_SetNumVertices(m_unk0x7d0);
 
-	renderer = (cLightningRenderer*) g_unk0x549dfc;
+	renderer = (cLightningRenderer*) gpRenderer;
 	m_unk0x7c8->FUN_inline_SetVertices((cVertexBufferView*) renderer->VTable0x44(9, m_unk0x7d0, 1, 1));
-	renderer = (cLightningRenderer*) g_unk0x549dfc;
+	renderer = (cLightningRenderer*) gpRenderer;
 	m_unk0x7c8->FUN_inline_SetIndices(renderer->VTable0x100(0, indexCount));
 	m_unk0x7c8->FUN_inline_SetFlag(0x20);
 	m_unk0x7c8->m_layers.FUN_inline_Reset(1);
@@ -156,7 +156,7 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 		i = 0;
 	}
 
-	renderer = (cLightningRenderer*) g_unk0x549dfc;
+	renderer = (cLightningRenderer*) gpRenderer;
 	renderer->VTable0x48(m_unk0x7c8);
 	m_unk0x7c4 = i;
 	m_unk0x604 = FUN_inline_FloatToInt((float) (int) g_unk0x579140 * m_desc->m_unk0x60);
@@ -373,9 +373,9 @@ void cLightningBolt::FUN_004fd400()
 // FUNCTION: LEGORACERS2 0x4fd580
 void cLightningBolt::FUN_004fd580()
 {
-	if (g_unk0x679ef0->m_unk0x270[0].FUN_inline_IsVisible(&m_unk0x7a8, m_unk0x7b4)) {
+	if (gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&m_unk0x7a8, m_unk0x7b4)) {
 		FUN_004fd400();
-		cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
+		cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
 		renderer->VTable0x4c(m_unk0x7c8);
 	}
 }
@@ -423,10 +423,10 @@ void cLightning::FUN_004a2f10()
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 4;
 	m_unk0x20b4 = 1;
-	m_unk0x20a8 = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770(&material, 0);
-	m_unk0x20ac = ((cLightningRenderer*) g_unk0x549dfc)
+	m_unk0x20a8 = ((cUnk0x549dfcView*) gpRenderer)->FUN_004c0770(&material, 0);
+	m_unk0x20ac = ((cLightningRenderer*) gpRenderer)
 					  ->FUN_004c0b70("game data\\common\\textures\\lightning.tga", 0, -1, 1, 1);
-	m_unk0x20b0 = ((cLightningRenderer*) g_unk0x549dfc)
+	m_unk0x20b0 = ((cLightningRenderer*) gpRenderer)
 					  ->FUN_004c0b70("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
 
 	sVec3 delta = m_desc.m_end;
@@ -500,22 +500,22 @@ void cLightning::FUN_004aa790()
 {
 	if (m_unk0x20b4) {
 		if (m_unk0x20b8[0]) {
-			cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
-			int dist = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_desc.m_start);
-			renderer = (cLightningRenderer*) g_unk0x549dfc;
+			cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
+			int dist = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&m_desc.m_start);
+			renderer = (cLightningRenderer*) gpRenderer;
 			renderer->m_unk0x7c->VTable0x00(5, 0, this, dist);
 			if (m_unk0x20b8[0]) {
-				renderer = (cLightningRenderer*) g_unk0x549dfc;
-				dist = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_desc.m_start);
-				renderer = (cLightningRenderer*) g_unk0x549dfc;
+				renderer = (cLightningRenderer*) gpRenderer;
+				dist = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&m_desc.m_start);
+				renderer = (cLightningRenderer*) gpRenderer;
 				renderer->m_unk0x7c->VTable0x00(2, 0, m_unk0x20b8[0], dist);
 			}
 		}
 
 		if (m_unk0x20b8[1]) {
-			cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
-			int dist = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_desc.m_end);
-			renderer = (cLightningRenderer*) g_unk0x549dfc;
+			cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
+			int dist = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&m_desc.m_end);
+			renderer = (cLightningRenderer*) gpRenderer;
 			renderer->m_unk0x7c->VTable0x00(2, 0, m_unk0x20b8[1], dist);
 		}
 	}
@@ -524,7 +524,7 @@ void cLightning::FUN_004aa790()
 // FUNCTION: LEGORACERS2 0x4fdbd0
 void cLightning::VTable0x34(int p_a)
 {
-	cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
+	cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
 	renderer->VTable0x34();
 	int i = 0;
 	if (0 < m_desc.m_numBolts) {
@@ -550,11 +550,11 @@ void cLightning::FUN_004a2fe0()
 		g_unk0x67a318.FUN_004bd590(m_unk0x20b8[0]);
 	}
 
-	cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
+	cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
 	renderer->FUN_004c0ee0(m_unk0x20b0, 1);
-	renderer = (cLightningRenderer*) g_unk0x549dfc;
+	renderer = (cLightningRenderer*) gpRenderer;
 	renderer->FUN_004c0ee0(m_unk0x20ac, 1);
-	renderer = (cLightningRenderer*) g_unk0x549dfc;
+	renderer = (cLightningRenderer*) gpRenderer;
 	renderer->FUN_004c1050(m_unk0x20a8);
 	cObject::FUN_004a2fe0();
 }

@@ -252,8 +252,8 @@ void cRageFlame::Initialise()
 	FUN_inline_FlameResetLayers(&m_mesh->m_layers);
 	FUN_inline_FlameAddLayer(&m_mesh->m_layers, 0, m_textures[0], 0, 3);
 
-	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cRageRendererView*) g_unk0x549dfc)->VTable0x44(0xd, 0x30, 1, 1);
-	m_mesh->m_unk0x10 = ((cRageRendererView*) g_unk0x549dfc)->VTable0x100(0, 0xb4);
+	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cRageRendererView*) gpRenderer)->VTable0x44(0xd, 0x30, 1, 1);
+	m_mesh->m_unk0x10 = ((cRageRendererView*) gpRenderer)->VTable0x100(0, 0xb4);
 	if (m_mesh->m_unk0x10->VTable0x04(0, 0, 1) == 1) {
 		short* index = FUN_inline_FlameIndices(m_mesh->m_unk0x10);
 		for (i = 0; i < 15; i++) {
@@ -275,7 +275,7 @@ void cRageFlame::Initialise()
 		m_mesh->m_unk0x10->VTable0x08(1, 1);
 	}
 
-	((cRageRendererView*) g_unk0x549dfc)->VTable0x48(m_mesh);
+	((cRageRendererView*) gpRenderer)->VTable0x48(m_mesh);
 	FUN_00476040();
 }
 
@@ -320,7 +320,7 @@ void cRageFlame::VTable0x0c(int p_a)
 		}
 	}
 
-	cRageRendererView* renderer = (cRageRendererView*) g_unk0x549dfc;
+	cRageRendererView* renderer = (cRageRendererView*) gpRenderer;
 	{
 		sVec3 origin;
 		origin.m_x = 0.0f;
@@ -329,7 +329,7 @@ void cRageFlame::VTable0x0c(int p_a)
 		lights.m_mask = 0;
 		renderer->VTable0x3c(&origin, 0, 0, &lights.m_mask);
 	}
-	renderer = (cRageRendererView*) g_unk0x549dfc;
+	renderer = (cRageRendererView*) gpRenderer;
 	renderer->VTable0x34();
 	sRageFlameTrail* trail = m_trails;
 	for (i = 0; i < m_count; i++, trail++) {
@@ -394,7 +394,7 @@ void cRageFlame::VTable0x0c(int p_a)
 		vb->VTable0x08(1);
 		m_mesh->m_unk0x02 = (short) (trail->m_count * 3);
 		m_mesh->m_unk0x00 = (short) ((trail->m_count + 0x3fff) << 2);
-		renderer = (cRageRendererView*) g_unk0x549dfc;
+		renderer = (cRageRendererView*) gpRenderer;
 		renderer->VTable0x4c(m_mesh);
 	}
 }

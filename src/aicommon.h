@@ -81,8 +81,8 @@ struct sAIGame {
 // sUnk0x554474, gamenet.h cNetScreenA, unk554470.h cUnk0x554470, chatbox.h sUnk0x5544b0, bonuspickup.h
 // cUnk0x5544a4): the AI code views them through these casts.
 struct sGameState;
-extern sGameState* g_unk0x53e3c0;
-inline sAIGame* FUN_inline_AIGame() { return (sAIGame*) g_unk0x53e3c0; }
+extern sGameState* gpRaceData;
+inline sAIGame* FUN_inline_AIGame() { return (sAIGame*) gpRaceData; }
 
 // The mode-4 object at 0x554474 (only some fields are used here).
 struct sAIMode {

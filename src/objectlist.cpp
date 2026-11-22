@@ -397,7 +397,7 @@ void cObjectList::FUN_004a35f0()
 
 	FUN_004a3170(0);
 	FUN_004a33d0();
-	g_unk0x679e34->VTable0x18();
+	pCollisionSystem->VTable0x18();
 	FUN_004a6190();
 
 	for (i = 0; i < g_objectCount; i++) {
@@ -440,7 +440,7 @@ void cObjectList::FUN_004a36c0(float p_time)
 		}
 	}
 
-	g_unk0x549dfc->FUN_004c0910();
+	gpRenderer->FUN_004c0910();
 }
 
 // FUNCTION: LEGORACERS2 0x4a3710
@@ -499,7 +499,7 @@ void cFrameTimer::FUN_004a3810(int p_a)
 	m_lastUsec = 0;
 	m_lastSec = 0;
 	FUN_004b2960()->VTable0x14();
-	g_unk0x54a330->FUN_004b7c70(p_a);
+	gpControlInterface->FUN_004b7c70(p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3840
@@ -516,7 +516,7 @@ int cFrameTimer::FUN_004a3840(float* p_dt)
 		return 0;
 	}
 
-	g_unk0x54a330->FUN_004b8520(&sec, &usec, &ticks);
+	gpControlInterface->FUN_004b8520(&sec, &usec, &ticks);
 
 	if (FUN_0049a760()->VTable0x14()) {
 		g_unk0x578c10 ^= 1;

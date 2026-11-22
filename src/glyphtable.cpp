@@ -25,7 +25,7 @@ struct sStringDef {
 };
 
 // GLOBAL: LEGORACERS2 0x53fcf0
-sGlyphDef g_unk0x53fcf0[10] = {
+sGlyphDef InitSpecialCharIcons[10] = {
 	{ "~~X", "Game Data\\Frontend\\Ch Builder Bits\\enter.tga", 1.0f, 1.4f },
 	{ "~~T", "Game Data\\Frontend\\Ch Builder Bits\\escape.tga", 1.0f, 1.2f },
 	{ "~~FRENCHT", "Game Data\\Frontend\\Ch Builder Bits\\echap.tga", 1.0f, 1.2f },
@@ -39,7 +39,7 @@ sGlyphDef g_unk0x53fcf0[10] = {
 };
 
 // GLOBAL: LEGORACERS2 0x53fe08
-int g_unk0x53fe08 = 10;
+int NumInitSpecialCharIcons = 10;
 
 // GLOBAL: LEGORACERS2 0x53fe10
 sStringDef g_unk0x53fe10[10] = {
@@ -62,7 +62,7 @@ int g_unk0x53fed8 = 10;
 void cUnk0x679b74::FUN_004334c0()
 {
 	cMemManager* mm = cMemManager::GetInstance();
-	m_glyphStore = (sSpecialGlyph*) mm->Alloc(g_unk0x53fe08 * sizeof(sSpecialGlyph), "Special Char Icons");
+	m_glyphStore = (sSpecialGlyph*) mm->Alloc(NumInitSpecialCharIcons * sizeof(sSpecialGlyph), "Special Char Icons");
 	mm = cMemManager::GetInstance();
 	m_stringStore = (sSpecialString*) mm->Alloc(g_unk0x53fed8 * sizeof(sSpecialString), "Special Char Strings");
 
@@ -70,8 +70,8 @@ void cUnk0x679b74::FUN_004334c0()
 	const unsigned char* src;
 	wchar_t* dst;
 	sSpecialGlyph* glyph = m_glyphStore;
-	const sGlyphDef* gdef = g_unk0x53fcf0;
-	for (i = 0; i < g_unk0x53fe08; i++, gdef++, glyph++) {
+	const sGlyphDef* gdef = InitSpecialCharIcons;
+	for (i = 0; i < NumInitSpecialCharIcons; i++, gdef++, glyph++) {
 		src = (const unsigned char*) gdef->m_name;
 		dst = glyph->m_name;
 		do {
@@ -103,7 +103,7 @@ void cUnk0x679b74::FUN_004334c0()
 	}
 
 	for (i = 0; i < 2; i++) {
-		FUN_00433750(g_unk0x53e3bc->m_controls.m_names[i].m_chars, i);
+		FUN_00433750(gpGameData->m_controls.m_names[i].m_chars, i);
 	}
 	g_overlayManager.FUN_004b38b0((int) this);
 }
@@ -132,8 +132,8 @@ void cUnk0x679b74::FUN_00433680()
 	tex.m_v0 = 1.0f;
 	tex.m_u1 = 1.0f;
 	tex.m_v1 = 0.0f;
-	for (i = 0; i < g_unk0x53fe08; i++) {
-		tex.m_texture = g_renderer->FUN_004c0b70(g_unk0x53fcf0[i].m_file, 0, -1, 1, 1);
+	for (i = 0; i < NumInitSpecialCharIcons; i++) {
+		tex.m_texture = g_renderer->FUN_004c0b70(InitSpecialCharIcons[i].m_file, 0, -1, 1, 1);
 		FUN_004c4ed0(i, &tex);
 	}
 }
@@ -145,7 +145,7 @@ void cUnk0x679b74::FUN_00433700()
 	sGlyphTexture tex;
 
 	tex.m_texture = -1;
-	for (i = g_unk0x53fe08 - 1; i >= 0; i--) {
+	for (i = NumInitSpecialCharIcons - 1; i >= 0; i--) {
 		g_renderer->FUN_004c0ee0(FUN_004c4ef0(i), 1);
 		FUN_004c4ed0(i, &tex);
 	}

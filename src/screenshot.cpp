@@ -47,7 +47,7 @@ void FUN_004bb210()
 	int y1;
 	RECT rect;
 
-	if (!g_unk0x65307c->m_fullscreen) {
+	if (!gpDisplayChars->m_fullscreen) {
 		RECT client;
 		GetClientRect(g_unk0x67a4a0.m_view, &client);
 		unsigned short windowWidth = FUN_004b4b80(g_unk0x67a4a0.m_view);
@@ -62,8 +62,8 @@ void FUN_004bb210()
 		rect.top = (unsigned short) FUN_004b4c00(g_unk0x67a4a0.m_view) + client.top;
 	}
 	else {
-		x1 = g_unk0x65307c->m_width & 0xffff;
-		y1 = g_unk0x65307c->m_height & 0xffff;
+		x1 = gpDisplayChars->m_width & 0xffff;
+		y1 = gpDisplayChars->m_height & 0xffff;
 		y0 = 0;
 		x0 = 0;
 		rect.left = 0;

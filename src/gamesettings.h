@@ -6,6 +6,6 @@
 // header only forward-declares it, for headers that cannot include gamemanager.h.
 struct sGameSettings;
 
-extern sGameSettings* g_unk0x53e3bc;
+extern sGameSettings* gpGameData;
 
 #endif // GAMESETTINGS_H

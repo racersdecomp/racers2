@@ -47,7 +47,7 @@
 cDisplay g_display;
 
 // GLOBAL: LEGORACERS2 0x549dfc
-cUnk0x549dfc* g_unk0x549dfc = (cUnk0x549dfc*) &g_display;
+cUnk0x549dfc* gpRenderer = (cUnk0x549dfc*) &g_display;
 
 // Layout checks.
 typedef char cDisplaySizeCheck[sizeof(cDisplay) == 0xc7f2c ? 1 : -1];
@@ -509,7 +509,7 @@ void cDisplay::VTable0x068()
 HRESULT g_unk0x653078;
 
 // GLOBAL: LEGORACERS2 0x65307c
-sDisplayOptions* g_unk0x65307c;
+sDisplayOptions* gpDisplayChars;
 
 // FUNCTION: LEGORACERS2 0x4ac030
 int cDisplay::GetUnk0x24570()
@@ -626,7 +626,7 @@ static inline void FUN_inline_AddLayer(sModelMeshLayers* p_layers, int p_id, int
 // Creates Direct3D and the device. Parses the command-line switches through 0x4b4a60 (switch
 // present) / 0x4b4b30 (integer value): "/width", "/height", "/bpp", "/hz", "/device",
 // "/wireframe" (m_fillMode = D3DFILL_WIREFRAME), "/windowed", "/options" (cApp slot 0x90).
-// Allocates g_unk0x65307c, Direct3DCreate8(D3D_SDK_VERSION), EnumAdapters, picks the first
+// Allocates gpDisplayChars, Direct3DCreate8(D3D_SDK_VERSION), EnumAdapters, picks the first
 // adapter with hardware T&L (or "/device"), FindMode, CreateDevice, CheckNVidia, ResetStates, a
 // 4x4 white texture, the vertex buffer of 12000 vertices and the two quad index buffers.
 // FUNCTION: LEGORACERS2 0x4ac130
@@ -652,7 +652,7 @@ int cDisplay::Init()
 	GlobalMemoryStatus(&status);
 	m_totalPhys = status.dwTotalPhys;
 
-	g_unk0x65307c = new sDisplayOptions;
+	gpDisplayChars = new sDisplayOptions;
 
 	strcpy(g_unk0x67a4a0.m_title, FUN_0049a760()->GetName());
 
@@ -683,14 +683,14 @@ int cDisplay::Init()
 	}
 
 	fullscreen = windowed == 0;
-	FUN_inline_SetOptionsMode(g_unk0x65307c, width, height, bpp, fullscreen);
-	g_unk0x65307c->m_device = m_adapter;
+	FUN_inline_SetOptionsMode(gpDisplayChars, width, height, bpp, fullscreen);
+	gpDisplayChars->m_device = m_adapter;
 
 	if (FUN_004b4a60("/options")) {
 		FUN_0049a760()->VTable0x90();
 	}
 
-	m_vbUsage = g_unk0x65307c->m_writeOnlyVBs == 1 ? D3DUSAGE_WRITEONLY : 0;
+	m_vbUsage = gpDisplayChars->m_writeOnlyVBs == 1 ? D3DUSAGE_WRITEONLY : 0;
 
 	FUN_004b46c0(g_unk0x67a4a0.m_wndProc);
 	if (windowed == 0) {
@@ -740,7 +740,7 @@ int cDisplay::Init()
 			m_mode.Width = clientRect.right;
 			m_mode.Height = clientRect.bottom;
 			if (!FUN_0049a760()->VTable0x14()) {
-				FUN_inline_SetOptionsMode(g_unk0x65307c, clientRect.right, clientRect.bottom, bpp, 0);
+				FUN_inline_SetOptionsMode(gpDisplayChars, clientRect.right, clientRect.bottom, bpp, 0);
 			}
 			m_curAdapter->m_adapter = 0;
 		}
@@ -756,7 +756,7 @@ int cDisplay::Init()
 			}
 		}
 
-		if ((m_curAdapter->m_caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) && g_unk0x65307c->m_hardwareTnL == 1) {
+		if ((m_curAdapter->m_caps.DevCaps & D3DDEVCAPS_HWTRANSFORMANDLIGHT) && gpDisplayChars->m_hardwareTnL == 1) {
 			m_behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING;
 			if (m_curAdapter->m_caps.DevCaps & D3DDEVCAPS_PUREDEVICE) {
 				m_behaviorFlags = D3DCREATE_HARDWARE_VERTEXPROCESSING | D3DCREATE_PUREDEVICE;
@@ -793,7 +793,7 @@ int cDisplay::Init()
 			m_fullscreen = 1;
 
 			// Multisampling: the first of 2, 3 and 4 samples the adapter supports.
-			if (g_unk0x65307c->m_antiAliasing == 1) {
+			if (gpDisplayChars->m_antiAliasing == 1) {
 				if (m_d3d->CheckDeviceMultiSampleType(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, windowed,
 													  D3DMULTISAMPLE_2_SAMPLES) == 0) {
 					m_presentParams.MultiSampleType = D3DMULTISAMPLE_2_SAMPLES;
@@ -809,8 +809,8 @@ int cDisplay::Init()
 			}
 
 			m_presentParams.FullScreen_RefreshRateInHz = m_mode.RefreshRate;
-			m_presentParams.FullScreen_PresentationInterval = g_unk0x65307c->m_vsync != 0 ? 1 : D3DPRESENT_INTERVAL_IMMEDIATE;
-			if (g_unk0x65307c->m_tripleBuffer == 1 && g_unk0x65307c->m_vsync == 1) {
+			m_presentParams.FullScreen_PresentationInterval = gpDisplayChars->m_vsync != 0 ? 1 : D3DPRESENT_INTERVAL_IMMEDIATE;
+			if (gpDisplayChars->m_tripleBuffer == 1 && gpDisplayChars->m_vsync == 1) {
 				m_presentParams.BackBufferCount = 2;
 			}
 			else {
@@ -838,7 +838,7 @@ int cDisplay::Init()
 				}
 			}
 
-			FUN_inline_SetOptionsMode(g_unk0x65307c, m_mode.Width, m_mode.Height, bpp, fullscreen);
+			FUN_inline_SetOptionsMode(gpDisplayChars, m_mode.Width, m_mode.Height, bpp, fullscreen);
 		}
 
 		m_textureMem = m_device->GetAvailableTextureMem();
@@ -994,7 +994,7 @@ void cDisplay::CheckNVidia()
 		m_vbUsage = 0;
 	}
 
-	if (!g_unk0x65307c->m_nvidia) {
+	if (!gpDisplayChars->m_nvidia) {
 		m_nvidia = 0;
 	}
 }
@@ -1069,9 +1069,9 @@ void cDisplay::Shutdown()
 		ShowCursor(TRUE);
 	}
 
-	if (g_unk0x65307c) {
-		delete g_unk0x65307c;
-		g_unk0x65307c = NULL;
+	if (gpDisplayChars) {
+		delete gpDisplayChars;
+		gpDisplayChars = NULL;
 	}
 }
 
@@ -1238,7 +1238,7 @@ struct sSetModeTexEntry {
 // FUNCTION: LEGORACERS2 0x4ad640
 int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 {
-	if (g_unk0x65307c->m_fullscreen == 1) {
+	if (gpDisplayChars->m_fullscreen == 1) {
 		while (p_refresh != -1) {
 			if (FindMode(&p_width, &p_height, &p_bpp, &p_refresh) != 1) {
 				if (p_refresh == 0) {
@@ -1256,7 +1256,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			m_presentParams.BackBufferFormat = m_mode.Format;
 			FUN_004aebb0();
 
-			FUN_inline_SetOptionsMode(g_unk0x65307c, m_mode.Width, m_mode.Height, m_bpp, g_unk0x65307c->m_fullscreen);
+			FUN_inline_SetOptionsMode(gpDisplayChars, m_mode.Width, m_mode.Height, m_bpp, gpDisplayChars->m_fullscreen);
 
 			sRect rect = { 0, 0, (int) m_mode.Width, (int) m_mode.Height };
 			VTable0x0b4(m_unk0x24520, rect);
@@ -1404,7 +1404,7 @@ void cDisplay::ResetStates()
 			SetRenderState(D3DRS_DITHERENABLE, FALSE);
 		}
 		else {
-			SetRenderState(D3DRS_DITHERENABLE, g_unk0x65307c->m_dithering);
+			SetRenderState(D3DRS_DITHERENABLE, gpDisplayChars->m_dithering);
 		}
 
 		SetRenderState(D3DRS_CULLMODE, m_unk0x80c ? D3DCULL_CW : D3DCULL_CCW);

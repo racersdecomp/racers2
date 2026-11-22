@@ -151,7 +151,7 @@ extern sIdleDemo g_unk0x53e390[];
 
 // The mode-4 object at 0x554474: sUnk0x554474 (startlights.h).
 
-// The renderer g_unk0x549dfc, as far as the game-mode units use it (stubs.h has a placeholder
+// The renderer gpRenderer, as far as the game-mode units use it (stubs.h has a placeholder
 // cUnk0x549dfc without virtual functions).
 class cHudRendererView {
 public:
@@ -262,7 +262,7 @@ public:
 
 inline cHudRendererView* FUN_inline_HudRenderer()
 {
-	return (cHudRendererView*) g_unk0x549dfc;
+	return (cHudRendererView*) gpRenderer;
 }
 
 // A player (the pointers at sGameData + 0x28).

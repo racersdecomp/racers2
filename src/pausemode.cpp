@@ -50,9 +50,9 @@ void cUnk0x679f88::FUN_004bb7a0()
 		m_listener->VTable0x08(m_pauseArg);
 	}
 
-	g_unk0x54a330->FUN_004b8f40(1);
+	gpControlInterface->FUN_004b8f40(1);
 	FUN_004af2f0(1)->VTable0x2c(1);
-	g_unk0x549e80->VTable0x00(0);
+	gpInputSystem->VTable0x00(0);
 	m_paused = 1;
 }
 
@@ -65,11 +65,11 @@ void cUnk0x679f88::FUN_004bb7f0()
 		m_listener->VTable0x0c();
 	}
 
-	g_unk0x54a330->FUN_004b8f40(0);
+	gpControlInterface->FUN_004b8f40(0);
 
 	if (m_unpauseArg) {
 		FUN_004af2f0(1)->VTable0x2c(0);
-		g_unk0x549e80->VTable0x00(1);
+		gpInputSystem->VTable0x00(1);
 	}
 
 	m_paused = 0;

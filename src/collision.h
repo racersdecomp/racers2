@@ -25,8 +25,8 @@ struct sUnk0x4f4eb0 {
 };
 
 // ---------------------------------------------------------------------------
-// The collision interface. One 8-byte instance, created by 0x4b95e0 and kept in g_unk0x679e34
-// (objectlist.cpp's g_unk0x679e34->VTable0x18() is slot 6 here). The wrappers at 0x4b97f0 -
+// The collision interface. One 8-byte instance, created by 0x4b95e0 and kept in pCollisionSystem
+// (objectlist.cpp's pCollisionSystem->VTable0x18() is slot 6 here). The wrappers at 0x4b97f0 -
 // 0x4b98d0 (unk679e34.cpp) call the non-virtual methods.
 // ---------------------------------------------------------------------------
 

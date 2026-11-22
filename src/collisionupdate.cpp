@@ -166,11 +166,11 @@ inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, sVec3* p_lin, sVec3* p_
 // FUNCTION: LEGORACERS2 0x4e6ad0
 int cObjectList::FUN_004e6ad0(cContactBuffer** p_out)
 {
-	if (!g_unk0x679e34) {
+	if (!pCollisionSystem) {
 		return 0;
 	}
 
-	int count = g_unk0x679e34->VTable0x04(p_out);
+	int count = pCollisionSystem->VTable0x04(p_out);
 	sContact* contacts = (sContact*) *p_out;
 	int i;
 	sContact* c;

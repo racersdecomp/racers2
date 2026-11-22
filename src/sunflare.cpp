@@ -16,7 +16,7 @@ const float c_sunFlarePi = 3.1415927f;
 
 extern float g_unk0x579114; // frame time
 
-// The camera position object at g_unk0x679ef0 + 0x58 (slot 5 returns the position).
+// The camera position object at gpCurrentCamera + 0x58 (slot 5 returns the position).
 class cSunFlareCameraPos {
 public:
 	virtual void VTable0x00() = 0;
@@ -194,8 +194,8 @@ inline void FUN_inline_SunFlareMul(sVec3& p_a, const sVec3& p_b)
 // FUNCTION: LEGORACERS2 0x46f130
 void cSunFlare::FUN_004aa790()
 {
-	if (((cV4Renderer*) g_unk0x549dfc)->m_detail >= 5 && ((cV4Renderer*) g_unk0x549dfc)->m_detail2 >= 4 && m_time == 1) {
-		float aspect = (float) g_unk0x679ef0->m_viewport.m_height / (float) g_unk0x679ef0->m_viewport.m_width;
+	if (((cV4Renderer*) gpRenderer)->m_detail >= 5 && ((cV4Renderer*) gpRenderer)->m_detail2 >= 4 && m_time == 1) {
+		float aspect = (float) gpCurrentCamera->m_viewport.m_height / (float) gpCurrentCamera->m_viewport.m_width;
 		sVec3 dir;
 		dir.m_x = 0.0f;
 		dir.m_y = 0.0f;
@@ -212,8 +212,8 @@ void cSunFlare::FUN_004aa790()
 			m_sprite[i]->FUN_004b2e20(0);
 		}
 
-		((cV4Renderer*) g_unk0x549dfc)->VTable0x34();
-		((cV4Renderer*) g_unk0x549dfc)->VTable0x68();
+		((cV4Renderer*) gpRenderer)->VTable0x34();
+		((cV4Renderer*) gpRenderer)->VTable0x68();
 		{
 			// The matrix lives in its own block: the original's frame has it below every other local.
 			sMatrix33 matrix;
@@ -222,13 +222,13 @@ void cSunFlare::FUN_004aa790()
 		}
 		m_visible = 0;
 
-		if (((cV4Renderer*) g_unk0x549dfc)->VTable0x60(&dir, screen) > 0.0f) {
+		if (((cV4Renderer*) gpRenderer)->VTable0x60(&dir, screen) > 0.0f) {
 			// windows.h max(): the original evaluates each abs twice (compare, then the chosen side).
 			float edge = 1.0f - max(FUN_inline_SunFlareAbs(screen[0]), FUN_inline_SunFlareAbs(screen[1])) * 0.5f;
 			if (edge > 0.0f) {
-				if (((cV4Renderer*) g_unk0x549dfc)->VTable0xac(screen[0], screen[1], &m_visible) == 0) {
-					sVec3* camPos = g_unk0x679ef0->GetPos();
-					m_visible = g_unk0x679e34->VTable0x0c(camPos, &dir, &hit) != 1;
+				if (((cV4Renderer*) gpRenderer)->VTable0xac(screen[0], screen[1], &m_visible) == 0) {
+					sVec3* camPos = gpCurrentCamera->GetPos();
+					m_visible = pCollisionSystem->VTable0x0c(camPos, &dir, &hit) != 1;
 				}
 				if (occlusion && occlusion->m_hidden == 1) {
 					m_visible = 0;

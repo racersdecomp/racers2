@@ -268,7 +268,7 @@ void cReverbManager::FUN_0043dad0(int p_index, cReverbArea* p_area)
 	if (m_current[p_index] != p_area) {
 		m_current[p_index] = p_area;
 
-		if (p_index == 0 && g_unk0x53e3c0->m_unk0x00 != 1) {
+		if (p_index == 0 && gpRaceData->m_unk0x00 != 1) {
 			m_currentEffect = p_area->m_effect;
 			FUN_004af2f0(1)->VTable0x28(m_current[0]->m_unk0x58, m_current[0]->m_unk0x5c);
 		}
@@ -281,7 +281,7 @@ void cReverbManager::FUN_0043db30(int p_index, int p_flag)
 	if (p_flag != 0 || m_current[p_index] != 0) {
 		m_current[p_index] = 0;
 
-		if (p_flag != 0 || (p_index == 0 && g_unk0x53e3c0->m_unk0x00 != 1)) {
+		if (p_flag != 0 || (p_index == 0 && gpRaceData->m_unk0x00 != 1)) {
 			m_currentEffect = m_defaultEffect;
 			FUN_004af2f0(1)->VTable0x28(m_unk0x7c, m_unk0x80);
 		}
@@ -330,7 +330,7 @@ void cReverbManager::FUN_0043dc30()
 cReverbArea* cReverbManager::FUN_0043dc40(const sVec3* p_pos)
 {
 	int flag;
-	cUnk0x4c4140* unk = (cUnk0x4c4140*) g_unk0x53e3c0->m_unk0x48;
+	cUnk0x4c4140* unk = (cUnk0x4c4140*) gpRaceData->m_unk0x48;
 	if (unk) {
 		sVec3 a;
 		sVec3 b;

@@ -2087,7 +2087,7 @@ int cDisplay::VTable0x18c()
 	case 5:
 		m_unk0x7ec = 6;
 	case 6:
-		if (g_unk0x65307c->m_fullscreen == 1) {
+		if (gpDisplayChars->m_fullscreen == 1) {
 			int bpp = m_bpp;
 			int refresh = m_mode.RefreshRate;
 			int width = m_mode.Width - 1;
@@ -2100,7 +2100,7 @@ int cDisplay::VTable0x18c()
 							m_presentParams.BackBufferHeight = m_mode.Height;
 							m_presentParams.BackBufferFormat = m_mode.Format;
 							FUN_004aebb0();
-							FUN_inline_SetOptionsMode(g_unk0x65307c, m_mode.Width, m_mode.Height, m_bpp, g_unk0x65307c->m_fullscreen);
+							FUN_inline_SetOptionsMode(gpDisplayChars, m_mode.Width, m_mode.Height, m_bpp, gpDisplayChars->m_fullscreen);
 							sRect rect;
 							rect.m_left = 0;
 							rect.m_top = 0;

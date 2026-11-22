@@ -142,7 +142,7 @@ public:
 	virtual void VTable0x04() = 0;
 };
 
-// The renderer g_unk0x549dfc, as far as this unit uses it (stubs.h has a placeholder
+// The renderer gpRenderer, as far as this unit uses it (stubs.h has a placeholder
 // cUnk0x549dfc without virtual functions).
 class cUnk0x549dfcParticleView {
 public:

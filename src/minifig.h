@@ -280,7 +280,7 @@ public:
 inline cMiniFigTracks* FUN_inline_MiniFigTracks() { return (cMiniFigTracks*) g_unk0x554474; }
 extern float g_unk0x579128;
 
-// Per-character table entry of the table g_unk0x53e3c0 points at (entries 0x344 bytes apart,
+// Per-character table entry of the table gpRaceData points at (entries 0x344 bytes apart,
 // starting at 0x360). Provisional.
 struct sUnk0x53e3c0Entry {
 	sVec3 m_unk0x00;      // 0x00 (0x360 in the table object)
@@ -299,7 +299,7 @@ public:
 	char m_unk0x10[0x360 - 0x10];         // 0x10
 	sUnk0x53e3c0Entry m_entries[1];       // 0x360
 };
-inline cMiniFigTable* FUN_inline_MiniFigTable() { return (cMiniFigTable*) g_unk0x53e3c0; }
+inline cMiniFigTable* FUN_inline_MiniFigTable() { return (cMiniFigTable*) gpRaceData; }
 
 // Provisional: object the car links to (m_unk0x14 is an index into g_unk0x554474's table).
 struct sCarLink {
@@ -358,7 +358,7 @@ public:
 	}
 	unsigned int* FUN_0044a4f0(int p_a) { return (unsigned int*) ((cAIObject*) this)->FUN_0044a4f0(p_a); }
 
-	int m_unk0x58;                 // 0x58 index into g_unk0x53e3c0's table
+	int m_unk0x58;                 // 0x58 index into gpRaceData's table
 	char m_unk0x5c[0x60 - 0x5c];   // 0x5c
 	int m_unk0x60;                 // 0x60
 	char m_unk0x64[0x68 - 0x64];   // 0x64

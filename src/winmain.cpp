@@ -157,10 +157,10 @@ LRESULT CALLBACK FUN_004c32c0(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p
 // FUNCTION: LEGORACERS2 0x4c33b0
 int FUN_004c33b0(HWND p_hwnd, MINMAXINFO* p_info)
 {
-	p_info->ptMinTrackSize.x = g_unk0x65307c->m_width;
-	p_info->ptMinTrackSize.y = g_unk0x65307c->m_height;
-	p_info->ptMaxTrackSize.x = g_unk0x65307c->m_width;
-	p_info->ptMaxTrackSize.y = g_unk0x65307c->m_height;
+	p_info->ptMinTrackSize.x = gpDisplayChars->m_width;
+	p_info->ptMinTrackSize.y = gpDisplayChars->m_height;
+	p_info->ptMaxTrackSize.x = gpDisplayChars->m_width;
+	p_info->ptMaxTrackSize.y = gpDisplayChars->m_height;
 	return 0;
 }
 

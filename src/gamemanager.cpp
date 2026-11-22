@@ -130,7 +130,7 @@ void cGameManager::FUN_0040abc0()
 void cGameManager::FUN_0040ac30()
 {
 	for (int i = 0; i < 8; i++) {
-		sGamePlayerSlot* slot = &g_unk0x53e3c0->m_slots[i];
+		sGamePlayerSlot* slot = &gpRaceData->m_slots[i];
 		slot->m_unk0x00 = i;
 		slot->m_unk0x04 = -1;
 		slot->m_unk0x08 = 1;
@@ -155,8 +155,8 @@ void cGameManager::FUN_0040ac30()
 		}
 	}
 
-	g_unk0x53e3c0->m_slots[0].m_unk0x0c = 1;
-	g_unk0x53e3c0->m_slots[0].m_unk0x10 = 0;
+	gpRaceData->m_slots[0].m_unk0x0c = 1;
+	gpRaceData->m_slots[0].m_unk0x10 = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40ad30

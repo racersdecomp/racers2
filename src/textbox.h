@@ -57,7 +57,7 @@ struct sTextBoxVoiceSet {
 extern sTextBoxSpeaker g_textBoxSpeakers[];
 extern sTextBoxVoiceSet g_textBoxVoices[];
 struct sFeColour; // frontend.h
-extern sFeColour g_unk0x561714; // text colour
+extern sFeColour NiceRedColour; // text colour
 
 // Speaker ids 0x3d / 0x3e are the two players ("~~1UP" / "~~2UP"); their icon and voice come from
 // the player slot.

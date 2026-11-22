@@ -151,10 +151,10 @@ int cStartLightSet::FUN_0040edb0()
 void cStartLightSet::FUN_0040ef50()
 {
 	if (m_flag == 1 && m_nodes[0]) {
-		int dist = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_nodes[0]->m_unk0x10);
+		int dist = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&m_nodes[0]->m_unk0x10);
 
 		if (m_count == 6 && (float) dist + 10.0f > 0.1f) {
-			sCameraFrustum* frustum = &g_unk0x679ef0->m_unk0x270[0];
+			sCameraFrustum* frustum = &gpCurrentCamera->m_unk0x270[0];
 			sVec3* pos = &m_nodes[0]->m_unk0x10;
 			sVec3* normal = frustum->m_normals;
 			sVec3* end = frustum->m_normalsEnd;
@@ -169,7 +169,7 @@ void cStartLightSet::FUN_0040ef50()
 				}
 			}
 
-			cUnk0x549dfcView* renderer = (cUnk0x549dfcView*) g_unk0x549dfc;
+			cUnk0x549dfcView* renderer = (cUnk0x549dfcView*) gpRenderer;
 			renderer->m_unk0x7c->VTable0x00(4, 0, (sModelMesh*) this, dist);
 		}
 	}
@@ -181,18 +181,18 @@ void cStartLightSet::FUN_0040f010(int p_unused)
 	sUnk0x67a318Node** p = m_nodes;
 
 	if (*p) {
-		((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(5);
+		((cUnk0x549dfcView*) gpRenderer)->VTable0x124(5);
 		float size = (*p)->m_unk0x38;
 		float unk = (*p)->m_unk0x34;
-		((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x144((*p)->m_unk0x20.m_unk0x00, (*p)->m_unk0x48, size, unk);
+		((cUnk0x549dfcView*) gpRenderer)->VTable0x144((*p)->m_unk0x20.m_unk0x00, (*p)->m_unk0x48, size, unk);
 
 		for (int i = 0; i < m_count; i++, p++) {
 			if (*p) {
-				((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x148(*p);
+				((cUnk0x549dfcView*) gpRenderer)->VTable0x148(*p);
 			}
 		}
 
-		((cUnk0x549dfcView*) g_unk0x549dfc)->VTable0x124(6);
+		((cUnk0x549dfcView*) gpRenderer)->VTable0x124(6);
 	}
 }
 
@@ -230,7 +230,7 @@ void cStartLightSet::FUN_0040f0e0()
 	ofs.m_z = -2.6f;
 
 	int tex = m_owner->m_unk0xb0;
-	sUnk0x53e3c0* game = g_unk0x53e3c0;
+	sUnk0x53e3c0* game = gpRaceData;
 	if (game->m_unk0x0c == 3 && game->m_unk0x10 == 5) {
 		ofs = sVec3C(0.0f, 2.4f, -1.3f);
 	}
@@ -373,7 +373,7 @@ void cStartLights::FUN_004a2fe0()
 		m_unk0xac = 0;
 	}
 
-	((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0ee0(m_unk0xb0, 1);
+	((cUnk0x549dfcView*) gpRenderer)->FUN_004c0ee0(m_unk0xb0, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x40f7e0
@@ -705,8 +705,8 @@ int cStartLightsManager::VTable0x18(float p_time)
 
 	switch (m_state) {
 	case 0:
-		for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
-			cAIObject* player = (cAIObject*) g_unk0x53e3c0->m_players[i];
+		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+			cAIObject* player = (cAIObject*) gpRaceData->m_players[i];
 			player->VTable0x7c(0);
 			player->VTable0x74(1);
 		}
@@ -727,7 +727,7 @@ int cStartLightsManager::VTable0x18(float p_time)
 			else {
 				m_unk0x64 = (void*) FUN_00410810();
 				if (m_unk0x64 != 0) {
-					((cCutscene*) m_unk0x64)->FUN_0047fa00((cCutsceneTarget*) g_unk0x53e3c0->m_players[0], 1);
+					((cCutscene*) m_unk0x64)->FUN_0047fa00((cCutsceneTarget*) gpRaceData->m_players[0], 1);
 					m_state = 2;
 				}
 				else {
@@ -741,8 +741,8 @@ int cStartLightsManager::VTable0x18(float p_time)
 		break;
 	case 2:
 		if (((cCutscene*) m_unk0x64)->FUN_004801c0() == 0) {
-			for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
-				cAIObject* player = (cAIObject*) g_unk0x53e3c0->m_players[i];
+			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+				cAIObject* player = (cAIObject*) gpRaceData->m_players[i];
 				if (player->m_unk0xa8) {
 					player->m_unk0xac = 1;
 				}
@@ -759,16 +759,16 @@ int cStartLightsManager::VTable0x18(float p_time)
 			m_lights->FUN_0040fbc0(1);
 			m_state = 4;
 			m_time = 0.0f;
-			for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
-				((cAIObject*) g_unk0x53e3c0->m_players[i])->FUN_00449730();
+			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+				((cAIObject*) gpRaceData->m_players[i])->FUN_00449730();
 			}
 
 			break;
 		}
 		break;
 	case 4:
-		for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
-			cAIObject* player = (cAIObject*) g_unk0x53e3c0->m_players[i];
+		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+			cAIObject* player = (cAIObject*) gpRaceData->m_players[i];
 			float* t = (float*) ((char*) player + 0x124);
 			if (*t == 0.0f) {
 				if (player->FUN_0044a4f0(0)->m_flags & 1) {
@@ -783,9 +783,9 @@ int cStartLightsManager::VTable0x18(float p_time)
 		}
 
 		if (m_lights->m_unk0x98 >= 4) {
-			for (i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
-				((cAIObject*) g_unk0x53e3c0->m_players[i])->FUN_004496a0(0);
-				cAIObject* player = (cAIObject*) g_unk0x53e3c0->m_players[i];
+			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+				((cAIObject*) gpRaceData->m_players[i])->FUN_004496a0(0);
+				cAIObject* player = (cAIObject*) gpRaceData->m_players[i];
 				float t = *(float*) ((char*) player + 0x124);
 				if (t > 0.0f) {
 					player->VTable0x6c(t);
@@ -836,13 +836,13 @@ int cStartLightsManager::FUN_00410810()
 		return (int) FUN_0047f990(buf);
 	}
 
-	switch (g_unk0x53e3c0->m_unk0x08) {
+	switch (gpRaceData->m_unk0x08) {
 	case 6:
-		if (g_unk0x53e3c0->m_unk0x10 == 5) {
+		if (gpRaceData->m_unk0x10 == 5) {
 			// The save game is fetched before the argument is evaluated (a pointer value, as an accessor
 			// returns one): the game pointer is then live across the ecx load and cannot share it.
 			cSaveGame* save = g_unk0x554484;
-			if (save->FUN_00411c80(g_unk0x53e3c0->m_unk0x0c) == 0) {
+			if (save->FUN_00411c80(gpRaceData->m_unk0x0c) == 0) {
 				return (int) FUN_0047f990("boss_intro");
 			}
 		}

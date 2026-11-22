@@ -445,17 +445,17 @@ void cSkidmark::VTable0x10()
 	m_mesh = 0;
 	switch (m_type) {
 	case 0:
-		((cRendererView*) g_unk0x549dfc)->FUN_004c0ee0(m_tex1, 1);
+		((cRendererView*) gpRenderer)->FUN_004c0ee0(m_tex1, 1);
 		break;
 	case 1:
-		((cRendererView*) g_unk0x549dfc)->FUN_004c0ee0(m_tex2, 1);
-		((cRendererView*) g_unk0x549dfc)->FUN_004c0ee0(m_tex1, 1);
+		((cRendererView*) gpRenderer)->FUN_004c0ee0(m_tex2, 1);
+		((cRendererView*) gpRenderer)->FUN_004c0ee0(m_tex1, 1);
 		break;
 	case 2:
-		((cRendererView*) g_unk0x549dfc)->FUN_004c0ee0(m_tex1, 1);
+		((cRendererView*) gpRenderer)->FUN_004c0ee0(m_tex1, 1);
 		break;
 	}
-	((cRendererView*) g_unk0x549dfc)->FUN_004c1050(m_tex);
+	((cRendererView*) gpRenderer)->FUN_004c1050(m_tex);
 	delete m_segs;
 	m_segs = 0;
 }
@@ -464,7 +464,7 @@ void cSkidmark::VTable0x10()
 void cSkidmark::FUN_0047a820(int p_index, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color)
 {
 	sSkidQuad quad;
-	if (((cRendererView*) g_unk0x549dfc)->m_unk0x4d0 > 5 && p_index >= 0) {
+	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 5 && p_index >= 0) {
 		if (m_segs[p_index].FUN_0047a000(&quad, p_pos, p_dir, p_color, this)) {
 			if (quad.FUN_00479bc0(m_mesh)) {
 				int n = FUN_0047a810();
@@ -479,7 +479,7 @@ void cSkidmark::FUN_0047a820(int p_index, const sVec3* p_pos, const sVec3* p_dir
 void cSkidmark::VTable0x08()
 {
 	if (m_mesh->m_count > 0) {
-		cRendererDrawer* d = ((cRendererView*) g_unk0x549dfc)->m_drawer;
+		cRendererDrawer* d = ((cRendererView*) gpRenderer)->m_drawer;
 		cRendererDrawer* e = d;
 		int n = e->m_unk0x1c - 1;
 		int sh = d->m_unk0x14;
@@ -490,13 +490,13 @@ void cSkidmark::VTable0x08()
 // FUNCTION: LEGORACERS2 0x47a920
 void cSkidmark::VTable0x0c(int)
 {
-	((cRendererView*) g_unk0x549dfc)->VTable0x34();
-	((cRendererView*) g_unk0x549dfc)->VTable0x4c(m_mesh);
+	((cRendererView*) gpRenderer)->VTable0x34();
+	((cRendererView*) gpRenderer)->VTable0x4c(m_mesh);
 	if (m_type == 1) {
-		int* r = (int*) ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c06d0(m_mesh->m_unk0x04);
+		int* r = (int*) ((cUnk0x549dfcView*) gpRenderer)->FUN_004c06d0(m_mesh->m_unk0x04);
 		r[0x12] = 2;
 		FUN_inline_SetStageTex(&m_mesh->m_layers.m_layers[0], m_tex2);
-		((cRendererView*) g_unk0x549dfc)->VTable0x4c(m_mesh);
+		((cRendererView*) gpRenderer)->VTable0x4c(m_mesh);
 		r[0x12] = 6;
 		FUN_inline_SetStageTex(&m_mesh->m_layers.m_layers[0], m_tex1);
 	}

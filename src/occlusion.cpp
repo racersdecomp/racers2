@@ -25,7 +25,7 @@
 #define TERRAIN_PART(p_terrain) (*(cOcclusionPart**) ((char*) (p_terrain) + 0x54))
 #define TILE_TYPE(p_tile) (((unsigned char*) (p_tile))[0x11e])
 
-// The renderer g_unk0x549dfc, as far as this unit uses it (slots 0x44, 0xfc and 0x100).
+// The renderer gpRenderer, as far as this unit uses it (slots 0x44, 0xfc and 0x100).
 class cOcclusionRenderer {
 public:
 	virtual void S00() = 0;
@@ -144,7 +144,7 @@ cUnk0x67bafc* g_unk0x67bafc;
 // GLOBAL: LEGORACERS2 0x67b854
 cUnk0x67bafc* g_unk0x67b854;
 // GLOBAL: LEGORACERS2 0x67b858
-cTerrain2* g_unk0x67b858;
+cTerrain2* gpTerrain;
 // GLOBAL: LEGORACERS2 0x67b85c
 int g_unk0x67b85c;
 // GLOBAL: LEGORACERS2 0x67ba6c
@@ -428,8 +428,8 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		}
 
 		m_mesh = new sModelMesh;
-		m_mesh->m_unk0x0c = (cVertexBufferView*) ((cOcclusionRenderer*) g_unk0x549dfc)->S44(1, 0x10, 0, 1);
-		m_mesh->m_unk0x10 = (cIndexBufferView*) ((cOcclusionRenderer*) g_unk0x549dfc)->S100(0, 0x60);
+		m_mesh->m_unk0x0c = (cVertexBufferView*) ((cOcclusionRenderer*) gpRenderer)->S44(1, 0x10, 0, 1);
+		m_mesh->m_unk0x10 = (cIndexBufferView*) ((cOcclusionRenderer*) gpRenderer)->S100(0, 0x60);
 	}
 }
 
@@ -618,7 +618,7 @@ int cUnk0x67bafc::FUN_004d3a60(cCamera* p_camera)
 				((cVertexBufferView*) vertices)->VTable0x04(0, 0, 1, 0);
 				indices->VTable0x04(0, 0, 1);
 				char ray[12];
-				((cOcclusionRenderer*) g_unk0x549dfc)->SFC(m_terrain, ray, &p_camera->m_pos, 1, m_mesh, 1);
+				((cOcclusionRenderer*) gpRenderer)->SFC(m_terrain, ray, &p_camera->m_pos, 1, m_mesh, 1);
 				if ((unsigned short) m_mesh->m_unk0x00 > 1) {
 					unsigned short* index = (unsigned short*) indices->m_unk0x10;
 					for (int i = 0; i < (unsigned short) m_mesh->m_unk0x00; i++, index += 3) {
@@ -700,7 +700,7 @@ void cUnk0x67bafc::FUN_004d3f00(sVec3* p_pos)
 {
 	float px = m_invSizeX * p_pos->m_x;
 	float pz = m_invSizeZ * p_pos->m_z;
-	g_unk0x67b858 = m_terrain;
+	gpTerrain = m_terrain;
 	g_unk0x67b854 = this;
 	m_visibleCount = 0;
 	sOcclusionGrid* entry = m_invisible;
@@ -1082,7 +1082,7 @@ void cUnk0x67bafc::FUN_004d4a50(cTerrain2* p_terrain)
 // FUNCTION: LEGORACERS2 0x4d4ec0
 int __cdecl FUN_004d4ec0(int p_x, int p_y)
 {
-	sTerrainTile* tile = g_unk0x67b858->FUN_004ca850(p_x, p_y);
+	sTerrainTile* tile = gpTerrain->FUN_004ca850(p_x, p_y);
 	if ((TILE_TYPE(tile) & 0xfe) != 0xe && g_unk0x67ba6c < 0x20) {
 		int i;
 		for (i = 0; i < g_unk0x67ba6c; i++) {
@@ -1109,7 +1109,7 @@ void cUnk0x67bafc::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1, int p_
 		FUN_inline_SetVisibility(row, p_x1, p_y1, 0);
 	}
 	else {
-		g_unk0x67b858 = p_terrain;
+		gpTerrain = p_terrain;
 		sVec3 dir;
 		dir.m_y = 0.0f;
 		int result = FUN_004d5310(p_terrain, p_x1, p_y1, p_x2, p_y2);
@@ -1493,7 +1493,7 @@ int __cdecl FUN_004d6050(float* p_quad, float* p_start, float* p_dir, float* p_t
 int __cdecl FUN_004d60e0(int p_x, int p_y)
 {
 	float quad[12];
-	if (g_unk0x67b858->FUN_004c3f40(p_x, p_y, quad)) {
+	if (gpTerrain->FUN_004c3f40(p_x, p_y, quad)) {
 		if (FUN_004d6050(quad, g_unk0x67bae0, &g_unk0x67baf0.m_x, g_unk0x67b864, g_unk0x67b84c, g_unk0x67b848)) {
 			g_unk0x67ba68 = 1;
 			((sVec3*) g_unk0x67b848)->FUN_004a4c80();
@@ -1519,7 +1519,7 @@ int sUnk0x4faef0Owner::FUN_004d6160(float* p_a, float* p_end, float* p_t, float*
 	g_unk0x67b864 = p_t;
 	g_unk0x67b848 = p_out2;
 	g_unk0x67b84c = p_out1;
-	g_unk0x67b858 = (cTerrain2*) this;
+	gpTerrain = (cTerrain2*) this;
 	if (g_unk0x67baf0.m_x * g_unk0x67baf0.m_x + g_unk0x67baf0.m_z * g_unk0x67baf0.m_z +
 			g_unk0x67baf0.m_y * g_unk0x67baf0.m_y < 0.00001f) {
 		return 0;

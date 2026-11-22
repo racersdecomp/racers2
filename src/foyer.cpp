@@ -213,7 +213,7 @@ int cUnk0x55447c::VTable0x18(float p_time)
 	case 0: {
 		m_unk0x60 = -1;
 		int slot;
-		if (g_unk0x53e3c0->m_unk0x04 != 0 && m_unk0xe4 == 0) {
+		if (gpRaceData->m_unk0x04 != 0 && m_unk0xe4 == 0) {
 			slot = g_unk0x554484->m_unk0x1df0;
 		}
 		else {
@@ -227,7 +227,7 @@ int cUnk0x55447c::VTable0x18(float p_time)
 		FUN_0043ac30(1);
 		m_unk0x150 = 0;
 		cSaveGame* save = g_unk0x554484;
-		int scene = save->FUN_00411a30(g_unk0x53e3c0->m_unk0x0c);
+		int scene = save->FUN_00411a30(gpRaceData->m_unk0x0c);
 		m_unk0x154 = scene;
 		if (scene != -1) {
 			if (scene == 0xc) {
@@ -255,9 +255,9 @@ int cUnk0x55447c::VTable0x18(float p_time)
 
 		FUN_004af2f0(1)->VTable0x2c(0);
 		g_unk0x5543f8.FUN_0040a290(2, 1);
-		g_unk0x549e80->VTable0x00(1);
+		gpInputSystem->VTable0x00(1);
 		FUN_0043b070();
-		if (g_unk0x53e3c0->m_unk0x0c == 0) {
+		if (gpRaceData->m_unk0x0c == 0) {
 			FUN_0043b1f0(g_unk0x554484->m_unk0x1de4);
 		}
 
@@ -283,7 +283,7 @@ int cUnk0x55447c::VTable0x18(float p_time)
 			case 3:
 			case 4: {
 				sRaceBits bits = g_unk0x554484->m_raceBits;
-				if (bits.FUN_0040b0f0(g_unk0x53e3c0->m_unk0x0c, spot + 1) || g_unk0x53e3c0->m_unk0x04 == 0) {
+				if (bits.FUN_0040b0f0(gpRaceData->m_unk0x0c, spot + 1) || gpRaceData->m_unk0x04 == 0) {
 					FUN_0043aaf0(spot + 1);
 				}
 				break;
@@ -353,7 +353,7 @@ int cUnk0x55447c::VTable0x18(float p_time)
 		default:
 			m_state = 1;
 			FUN_0043ac30(1);
-			if (g_unk0x53e3c0->m_unk0x0c == 0) {
+			if (gpRaceData->m_unk0x0c == 0) {
 				FUN_0043b1f0(m_unk0x154 + 1);
 			}
 		}
@@ -373,9 +373,9 @@ int cUnk0x55447c::VTable0x18(float p_time)
 		break;
 	case 4: {
 		FUN_0043aa60();
-		g_unk0x53e3c0->m_unk0x08 = 6;
+		gpRaceData->m_unk0x08 = 6;
 		FUN_inline_Unk554470()->FUN_00428650();
-		int next = g_unk0x53e3c0->m_unk0x0c;
+		int next = gpRaceData->m_unk0x0c;
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
 		g_unk0x554458 = next;
@@ -388,9 +388,9 @@ int cUnk0x55447c::VTable0x18(float p_time)
 		return 1;
 	case 6: {
 		FUN_0043aa60();
-		g_unk0x53e3c0->m_unk0x08 = 4;
+		gpRaceData->m_unk0x08 = 4;
 		FUN_inline_Unk554470()->FUN_00428650();
-		int next = g_unk0x53e3c0->m_unk0x0c;
+		int next = gpRaceData->m_unk0x0c;
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
 		g_unk0x554458 = next;
@@ -414,7 +414,7 @@ int cUnk0x55447c::VTable0x18(float p_time)
 			return 1;
 		}
 
-		int next = g_unk0x53e3c0->m_unk0x0c;
+		int next = gpRaceData->m_unk0x0c;
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
 		g_unk0x554458 = next;
@@ -427,7 +427,7 @@ int cUnk0x55447c::VTable0x18(float p_time)
 void cUnk0x55447c::FUN_0043aa60()
 {
 	g_unk0x5543f8.FUN_0040a3b0();
-	g_unk0x549e80->VTable0x00(0);
+	gpInputSystem->VTable0x00(0);
 	m_unk0x64->FUN_004496a0(1);
 	g_unk0x554480->FUN_00433090();
 	g_unk0x5543f8.FUN_00409880();
@@ -445,14 +445,14 @@ void cUnk0x55447c::FUN_0043aac0(int p_a)
 {
 	m_state = 5;
 	m_unk0xe0 = p_a;
-	g_unk0x554484->m_unk0x1df0 = g_unk0x53e3c0->m_unk0x0c + 8;
+	g_unk0x554484->m_unk0x1df0 = gpRaceData->m_unk0x0c + 8;
 }
 
 // FUNCTION: LEGORACERS2 0x43aaf0
 void cUnk0x55447c::FUN_0043aaf0(int p_a)
 {
-	g_unk0x53e3c0->m_unk0x10 = p_a;
-	if (g_unk0x53e3c0->m_unk0x0c) {
+	gpRaceData->m_unk0x10 = p_a;
+	if (gpRaceData->m_unk0x0c) {
 		FUN_0043ab70(4);
 		g_unk0x554484->m_unk0x1df0 = p_a - 1;
 	} else {
@@ -464,7 +464,7 @@ void cUnk0x55447c::FUN_0043aaf0(int p_a)
 // FUNCTION: LEGORACERS2 0x43ab40
 void cUnk0x55447c::FUN_0043ab40(int p_a, int p_b)
 {
-	g_unk0x53e3c0->m_unk0x10 = p_a + 1;
+	gpRaceData->m_unk0x10 = p_a + 1;
 	FUN_0043ab70(6);
 	g_unk0x554484->m_unk0x1df0 = p_b + 5;
 }
@@ -480,7 +480,7 @@ void cUnk0x55447c::FUN_0043ab70(int p_a)
 // FUNCTION: LEGORACERS2 0x43aba0
 void cUnk0x55447c::FUN_0043aba0(int p_a)
 {
-	for (int i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
+	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
 		m_unk0x64->FUN_004496a0(p_a);
 	}
 
@@ -502,7 +502,7 @@ int cUnk0x55447c::FUN_0043abf0(sVec3* p_out)
 void cUnk0x55447c::FUN_0043ac30(int p_a)
 {
 	int other;
-	if (g_unk0x53e3c0->m_unk0x04 != 0 && m_unk0xe4 == 0) {
+	if (gpRaceData->m_unk0x04 != 0 && m_unk0xe4 == 0) {
 		if (p_a != 0) {
 			m_hasPos = 1;
 			g_unk0x554484->FUN_00411d40(&p_a, &other);
@@ -665,11 +665,11 @@ static inline void FUN_inline_Hide(cObject* p_object)
 // FUNCTION: LEGORACERS2 0x43b070
 void cUnk0x55447c::FUN_0043b070()
 {
-	if (g_unk0x53e3c0->m_unk0x0c != 0 && m_unk0xe4 == 0) {
+	if (gpRaceData->m_unk0x0c != 0 && m_unk0xe4 == 0) {
 		cSaveGame* save = g_unk0x554484;
 		cObject* barrier = FUN_004a37f0(&sName24("boss_barrier"), 0, 0);
 		cObject* barrier2 = FUN_004a37f0(&sName24("boss_barrier2"), 0, 0);
-		if (save->m_raceBits.FUN_0040b0f0(g_unk0x53e3c0->m_unk0x0c, 5)) {
+		if (save->m_raceBits.FUN_0040b0f0(gpRaceData->m_unk0x0c, 5)) {
 			if (barrier) {
 				FUN_inline_Show(barrier);
 				FUN_004b9830((cUnk0x4d7eb0*) barrier->m_unk0x54->m_unk0x08);

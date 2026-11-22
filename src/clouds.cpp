@@ -19,7 +19,7 @@ cClouds::cClouds(sObjectDesc* p_desc)
 {
 	float scale = 1.0f;
 	m_desc = *(sCloudsDesc*) p_desc;
-	int detail = ((sRendererDetail*) g_unk0x549dfc)->m_detail;
+	int detail = ((sRendererDetail*) gpRenderer)->m_detail;
 	if (detail < 8) {
 		scale = 1.0f - (float) (8 - detail) * 0.1f;
 	}

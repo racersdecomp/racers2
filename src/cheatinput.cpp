@@ -250,27 +250,27 @@ void cCheatInput::FUN_00417790()
 // FUNCTION: LEGORACERS2 0x4178a0
 void cCheatInput::FUN_004178a0(int p_cheat)
 {
-	if (g_unk0x53e3c0->m_unk0x04 != 0 && g_unk0x554484->FUN_00411eb0(p_cheat) != 0) {
+	if (gpRaceData->m_unk0x04 != 0 && g_unk0x554484->FUN_00411eb0(p_cheat) != 0) {
 		goto notify;
 	}
 	switch (p_cheat) {
 	case 0:
 	case 1:
-		((sSlotOrder*) &g_unk0x53e3bc->m_unlocks)->FUN_0040b020();
+		((sSlotOrder*) &gpGameData->m_unlocks)->FUN_0040b020();
 		if (p_cheat == 0) {
-			g_unk0x53e3bc->m_trackFlags.FUN_0040b350();
+			gpGameData->m_trackFlags.FUN_0040b350();
 		}
 		m_active |= 1 << p_cheat;
 		break;
 	case 2:
-		g_unk0x53e3bc->m_unlocks.FUN_0040b040();
+		gpGameData->m_unlocks.FUN_0040b040();
 		m_active |= 4;
 		break;
 	case 5:
 	case 6:
 	case 7:
 	case 8: {
-		sUnlockSet* manager = &g_unk0x53e3bc->m_unlocks;
+		sUnlockSet* manager = &gpGameData->m_unlocks;
 		int device = p_cheat - 4;
 		if (manager->FUN_0042b200(device)) {
 			return;

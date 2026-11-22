@@ -109,7 +109,7 @@ struct sCameraDesc {
 
 // sUnk0x535398Desc and the body class cMobileBody (vtable 0x535398): mobilebody.h.
 
-// The renderer g_unk0x549dfc, as far as this unit uses it (stubs.h has a placeholder cUnk0x549dfc
+// The renderer gpRenderer, as far as this unit uses it (stubs.h has a placeholder cUnk0x549dfc
 // without virtual functions; display.h has the class as cDisplay, with other signatures for 0x28
 // and 0x38).
 class cUnk0x549dfcCameraView {
@@ -166,7 +166,7 @@ public:
 
 inline cUnk0x549dfcCameraView* FUN_inline_CameraDisplay()
 {
-	return (cUnk0x549dfcCameraView*) g_unk0x549dfc;
+	return (cUnk0x549dfcCameraView*) gpRenderer;
 }
 
 // Six planes (normal, point) plus a pointer and a count. The camera keeps one in camera space
@@ -308,7 +308,7 @@ public:
 	int VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p_dV);
 };
 
-extern cCamera* g_unk0x679ef0;
+extern cCamera* gpCurrentCamera;
 
 // Free-fly input (FUN_004bade0); same layout as sControllerState (controller.h), whose inline
 // constructor does not match the code here. FUN_00448750 sets an axis from a float.

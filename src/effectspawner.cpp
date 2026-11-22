@@ -456,7 +456,7 @@ void cUnk0x4731f0::FUN_00474070(sVec3* p_pos, float p_a, int p_count, cModel* p_
 
 	if (FUN_004b99b0()->m_unk0x48 != 0) {
 		if (m_unk0xcc == 0) {
-			cObject* terrain = g_unk0x53e3c0->m_unk0x48;
+			cObject* terrain = gpRaceData->m_unk0x48;
 			m_unk0xcc = 1;
 			if (terrain != 0) {
 				int id = *(int*) ((char*) terrain + 0x4a58);

@@ -53,10 +53,10 @@ void cSaveGame::FUN_00410a30()
 {
 	m_valid = 1;
 	m_magic = 0xb00bface;
-	m_numPlayers = g_unk0x53e3c0->m_unk0x00 == 1 ? 2 : 1;
+	m_numPlayers = gpRaceData->m_unk0x00 == 1 ? 2 : 1;
 	int i;
 	for (i = 0; i < m_numPlayers; i++) {
-		FUN_00410b60(&g_unk0x53e3bc->m_controls.m_names[i], i);
+		FUN_00410b60(&gpGameData->m_controls.m_names[i], i);
 	}
 	for (i = 0; i < m_numPlayers; i++) {
 		sSaveVec4 c; // by-value temporary per iteration: gives the original's three zero registers (V1)
@@ -344,28 +344,28 @@ void cSaveGame::FUN_004110e0()
 // FUNCTION: LEGORACERS2 0x411110
 void cSaveGame::FUN_00411110()
 {
-	int n = m_raceBits.FUN_0040b070(g_unk0x53e3c0->m_unk0x0c);
+	int n = m_raceBits.FUN_0040b070(gpRaceData->m_unk0x0c);
 	float f = n * 0.14f + 0.3f;
-	if (n == 0 && g_unk0x53e3c0->m_unk0x10 == 1) {
+	if (n == 0 && gpRaceData->m_unk0x10 == 1) {
 		f = 0.15f;
 	}
 	f += m_unk0x1e28;
-	if (g_unk0x53e3c0->m_unk0x0c == 2 && g_unk0x53e3c0->m_unk0x10 == 5) {
+	if (gpRaceData->m_unk0x0c == 2 && gpRaceData->m_unk0x10 == 5) {
 		f -= 0.2f;
 	}
 	if (f > 1.0f) {
-		g_unk0x53e3c0->m_unk0x20 = 1.0f;
+		gpRaceData->m_unk0x20 = 1.0f;
 	} else if (f < 0.03f) {
-		g_unk0x53e3c0->m_unk0x20 = 0.03f;
+		gpRaceData->m_unk0x20 = 0.03f;
 	} else {
-		g_unk0x53e3c0->m_unk0x20 = f;
+		gpRaceData->m_unk0x20 = f;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4111b0
 int cSaveGame::FUN_004111b0(cSaveTracked* p_obj)
 {
-	if (!g_unk0x53e3c0->m_unk0x04) {
+	if (!gpRaceData->m_unk0x04) {
 		return 0;
 	}
 	const char* e = p_obj->m_name;
@@ -382,7 +382,7 @@ int cSaveGame::FUN_004111b0(cSaveTracked* p_obj)
 	if (i < 0) {
 		return 0;
 	}
-	int r = m_unlocks.FUN_00410dc0(g_unk0x53e3c0->m_unk0x0c, i);
+	int r = m_unlocks.FUN_00410dc0(gpRaceData->m_unk0x0c, i);
 	if (!r) {
 		m_tracked[i] = p_obj;
 	}
@@ -410,7 +410,7 @@ void cSaveGame::FUN_00411260(cSaveTracked* p_obj)
 		}
 	}
 	if (i < 3) {
-		m_unlocks.FUN_00410d90(g_unk0x53e3c0->m_unk0x0c, i);
+		m_unlocks.FUN_00410d90(gpRaceData->m_unk0x0c, i);
 		p_obj->FUN_0043c190();
 	}
 }
@@ -418,23 +418,23 @@ void cSaveGame::FUN_00411260(cSaveTracked* p_obj)
 // FUNCTION: LEGORACERS2 0x4112b0
 int cSaveGame::FUN_004112b0(cSaveTracked* p_obj)
 {
-	if (!g_unk0x53e3c0->m_unk0x04) {
+	if (!gpRaceData->m_unk0x04) {
 		return -2;
 	}
 	int obj = p_obj->m_unk0xb4;
 	sRaceBits bits = m_raceBits;
 	int r = -1;
-	int a = bits.FUN_0040b1b0(g_unk0x53e3c0->m_unk0x0c, 0);
-	int b = bits.FUN_0040b1b0(g_unk0x53e3c0->m_unk0x0c, 1);
+	int a = bits.FUN_0040b1b0(gpRaceData->m_unk0x0c, 0);
+	int b = bits.FUN_0040b1b0(gpRaceData->m_unk0x0c, 1);
 	if (a || b) {
-		r = bits.FUN_0040b1e0(g_unk0x53e3c0->m_unk0x0c);
+		r = bits.FUN_0040b1e0(gpRaceData->m_unk0x0c);
 	}
 	int found = 0;
 	p_obj = 0;
-	if (g_unk0x53e3c0->m_unk0x08 == 6) {
+	if (gpRaceData->m_unk0x08 == 6) {
 		found = 1;
-	} else if (g_unk0x53e3c0->m_unk0x08 == 7) {
-		int c = g_unk0x53e3c0->m_unk0x0c;
+	} else if (gpRaceData->m_unk0x08 == 7) {
+		int c = gpRaceData->m_unk0x0c;
 		if (!c) {
 			found = 1;
 		}
@@ -470,12 +470,12 @@ int cSaveGame::FUN_004112b0(cSaveTracked* p_obj)
 void cSaveGame::FUN_004113e0(cSaveTracked* p_obj)
 {
 	int flag = p_obj->m_unk0xb8 == 1;
-	if (!m_raceBits.FUN_0040b1b0(g_unk0x53e3c0->m_unk0x0c, flag)) {
-		m_raceBits.FUN_0040b160(g_unk0x53e3c0->m_unk0x0c, flag, p_obj->m_unk0xb4);
-		g_unk0x53e3bc->m_unlocks.FUN_0040b250(&m_raceBits);
-		g_unk0x53e3bc->m_unlocks.FUN_0040b2c0(1, 0);
+	if (!m_raceBits.FUN_0040b1b0(gpRaceData->m_unk0x0c, flag)) {
+		m_raceBits.FUN_0040b160(gpRaceData->m_unk0x0c, flag, p_obj->m_unk0xb4);
+		gpGameData->m_unlocks.FUN_0040b250(&m_raceBits);
+		gpGameData->m_unlocks.FUN_0040b2c0(1, 0);
 	}
-	int mode = g_unk0x53e3c0->m_unk0x08;
+	int mode = gpRaceData->m_unk0x08;
 	if (mode == 7) {
 		if (g_unk0x55447c->m_state == 1) {
 			g_unk0x55447c->FUN_0043ab40(flag, p_obj->m_unk0xb4);
@@ -488,7 +488,7 @@ void cSaveGame::FUN_004113e0(cSaveTracked* p_obj)
 // FUNCTION: LEGORACERS2 0x4114a0
 int cSaveGame::FUN_004114a0()
 {
-	sGameState* g = g_unk0x53e3c0;
+	sGameState* g = gpRaceData;
 	if (!g->m_unk0x04) {
 		return 0;
 	}
@@ -496,7 +496,7 @@ int cSaveGame::FUN_004114a0()
 	if (m_raceBits.FUN_0040b220(g->m_unk0x0c, bit)) {
 		return 0;
 	}
-	m_raceBits.FUN_0040b200(g_unk0x53e3c0->m_unk0x0c, bit);
+	m_raceBits.FUN_0040b200(gpRaceData->m_unk0x0c, bit);
 	return 1;
 }
 
@@ -512,7 +512,7 @@ void cSaveGame::FUN_004114f0(int p_i)
 // FUNCTION: LEGORACERS2 0x411520
 void cSaveGame::FUN_00411520()
 {
-	if (!g_unk0x53e3c0->m_unk0x04) {
+	if (!gpRaceData->m_unk0x04) {
 		return;
 	}
 	sUnlocks* u = &m_unlocks;
@@ -552,15 +552,15 @@ void cSaveGame::FUN_00411520()
 			m_raceBits.FUN_0040b0d0(i, j);
 		}
 	}
-	g_unk0x53e3bc->m_unlocks.FUN_0040b250(&m_raceBits);
-	g_unk0x53e3bc->m_unlocks.FUN_0040b2c0(1, 0);
+	gpGameData->m_unlocks.FUN_0040b250(&m_raceBits);
+	gpGameData->m_unlocks.FUN_0040b2c0(1, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x411670
 void cSaveGame::FUN_00411670()
 {
 	FUN_004110e0();
-	g_unk0x53e3c0->m_unk0x0c = 0;
+	gpRaceData->m_unk0x0c = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x411690
@@ -568,10 +568,10 @@ void cSaveGame::FUN_00411690()
 {
 	*(sSaveData*) this = (sSaveData&) m_backup;
 	for (int i = 0; i < m_numPlayers; i++) {
-		g_unk0x53e3bc->m_controls.FUN_0040ad30(&m_names[i], i);
+		gpGameData->m_controls.FUN_0040ad30(&m_names[i], i);
 	}
-	g_unk0x53e3c0->m_unk0x0c = m_unk0x1de0;
-	g_unk0x53e3c0->m_unk0x08 = 7;
+	gpRaceData->m_unk0x0c = m_unk0x1de0;
+	gpRaceData->m_unk0x08 = 7;
 	m_unk0x1de8 = 0;
 }
 
@@ -597,10 +597,10 @@ void cSaveGame::FUN_00411740()
 // FUNCTION: LEGORACERS2 0x411760
 int cSaveGame::FUN_00411760()
 {
-	if (!g_unk0x53e3c0->m_unk0x04) {
+	if (!gpRaceData->m_unk0x04) {
 		return 0;
 	}
-	if (g_unk0x53e3c0->m_unk0x0c) {
+	if (gpRaceData->m_unk0x0c) {
 		return 0;
 	}
 	if (!m_unk0x1e00) {
@@ -612,13 +612,13 @@ int cSaveGame::FUN_00411760()
 // FUNCTION: LEGORACERS2 0x4117a0
 int cSaveGame::FUN_004117a0()
 {
-	if (!g_unk0x53e3c0->m_unk0x04) {
+	if (!gpRaceData->m_unk0x04) {
 		return 0;
 	}
-	if (g_unk0x53e3c0->m_unk0x0c != 4) {
+	if (gpRaceData->m_unk0x0c != 4) {
 		return 0;
 	}
-	if (g_unk0x53e3c0->m_unk0x10 != 5) {
+	if (gpRaceData->m_unk0x10 != 5) {
 		return 0;
 	}
 	if (g_unk0x554450 != 4) {
@@ -637,32 +637,32 @@ void cSaveGame::FUN_004117f0()
 	switch (m_unk0x1de8) {
 	case 0:
 		m_unk0x1de8 = -1;
-		g_unk0x53e3c0->m_unk0x08 = 7;
+		gpRaceData->m_unk0x08 = 7;
 		g_unk0x554450 = 1;
 		g_unk0x554454 = 0;
 		break;
 	case 1: {
 		for (int i = 0; i < m_numPlayers; i++) {
-			if (g_unk0x53e3c0->m_unk0x0c == 0) {
-				FUN_00410b60(&g_unk0x53e3bc->m_controls.m_names[i], i);
-				FUN_00410b80((const sSaveVec4*) &g_unk0x53e3c0->m_slots[i].m_unk0x324, g_unk0x53e3c0->m_slots[i].m_unk0x334, i);
+			if (gpRaceData->m_unk0x0c == 0) {
+				FUN_00410b60(&gpGameData->m_controls.m_names[i], i);
+				FUN_00410b80((const sSaveVec4*) &gpRaceData->m_slots[i].m_unk0x324, gpRaceData->m_slots[i].m_unk0x334, i);
 			}
-			FUN_00410bc0((const sSaveRecord*) &g_unk0x53e3c0->m_slots[i].m_unk0x20, i, g_unk0x53e3c0->m_unk0x0c);
+			FUN_00410bc0((const sSaveRecord*) &gpRaceData->m_slots[i].m_unk0x20, i, gpRaceData->m_unk0x0c);
 		}
 		m_unk0x1de8 = -1;
-		g_unk0x53e3c0->m_unk0x08 = 7;
+		gpRaceData->m_unk0x08 = 7;
 		g_unk0x554450 = 1;
 		g_unk0x554454 = 0;
 		break;
 	}
 	case 2:
 		m_unk0x1de8 = -1;
-		g_unk0x53e3c0->m_unk0x08 = 7;
+		gpRaceData->m_unk0x08 = 7;
 		g_unk0x554450 = 1;
 		g_unk0x554454 = 0;
 		break;
 	case 3:
-		if (m_unk0x1de4 > 6 && g_unk0x53e3c0->m_unk0x0c == 0) {
+		if (m_unk0x1de4 > 6 && gpRaceData->m_unk0x0c == 0) {
 			m_unk0x1de8 = 4;
 			g_unk0x554470->FUN_00427d90(0x2f);
 			g_unk0x554490->FUN_0045ffb0(0, 0x14f, -1.0f, 0);
@@ -683,7 +683,7 @@ void cSaveGame::FUN_004117f0()
 // FUNCTION: LEGORACERS2 0x4119b0
 int cSaveGame::FUN_004119b0(int p_i)
 {
-	if (!g_unk0x53e3c0->m_unk0x04) {
+	if (!gpRaceData->m_unk0x04) {
 		return 0;
 	}
 	int r = 0;
@@ -714,7 +714,7 @@ int cSaveGame::FUN_004119b0(int p_i)
 // FUNCTION: LEGORACERS2 0x411a30
 int cSaveGame::FUN_00411a30(int p_i)
 {
-	if (!g_unk0x53e3c0->m_unk0x04) {
+	if (!gpRaceData->m_unk0x04) {
 		return -1;
 	}
 	if (g_unk0x55447c->m_unk0xe4) {
@@ -745,12 +745,12 @@ int cSaveGame::FUN_00411a30(int p_i)
 void cSaveGame::FUN_00411b10(sProgressUnk70* p_obj)
 {
 	if (p_obj->m_unk0x6c == 1) {
-		if (g_unk0x53e3c0->m_unk0x10 == 5) {
-			if (g_unk0x53e3c0->m_unk0x0c == 4) {
+		if (gpRaceData->m_unk0x10 == 5) {
+			if (gpRaceData->m_unk0x0c == 4) {
 				m_unk0x1e00 = 1;
 			} else {
-				if (!m_medals.FUN_00410eb0(g_unk0x53e3c0->m_unk0x0c)) {
-					m_medals.FUN_00410e90(g_unk0x53e3c0->m_unk0x0c);
+				if (!m_medals.FUN_00410eb0(gpRaceData->m_unk0x0c)) {
+					m_medals.FUN_00410e90(gpRaceData->m_unk0x0c);
 					int best = 999999;
 					int bestIdx = -1;
 					for (int j = 1; j < 5; j++) {
@@ -764,27 +764,27 @@ void cSaveGame::FUN_00411b10(sProgressUnk70* p_obj)
 					}
 				}
 				int v;
-				if (g_unk0x53e3c0->m_unk0x0c == 2) {
+				if (gpRaceData->m_unk0x0c == 2) {
 					v = 0xf;
-				} else if (g_unk0x53e3c0->m_unk0x0c == 4) {
+				} else if (gpRaceData->m_unk0x0c == 4) {
 					v = 0x25;
 				} else {
 					goto done;
 				}
 				m_unk0x1e24.FUN_0040b360(v);
-				g_unk0x53e3bc->m_trackFlags.FUN_0040b3d0(&m_unk0x1e24.m_flags);
+				gpGameData->m_trackFlags.FUN_0040b3d0(&m_unk0x1e24.m_flags);
 			}
 		} else {
-			if (!m_unlocks.FUN_00410d70(g_unk0x53e3c0->m_unk0x0c, g_unk0x53e3c0->m_unk0x10)) {
-				m_unlocks.FUN_00410d40(g_unk0x53e3c0->m_unk0x0c, g_unk0x53e3c0->m_unk0x10);
+			if (!m_unlocks.FUN_00410d70(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10)) {
+				m_unlocks.FUN_00410d40(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10);
 			}
 		}
 	done:
-		if (g_unk0x53e3c0->m_unk0x0c == 0) {
+		if (gpRaceData->m_unk0x0c == 0) {
 			int s = m_unk0x1de4;
-			if (s >= 3 && s <= 6 && g_unk0x53e3c0->m_unk0x10 == s - 2) {
+			if (s >= 3 && s <= 6 && gpRaceData->m_unk0x10 == s - 2) {
 				m_unk0x1de4 = s + 1;
-				if (g_unk0x53e3c0->m_unk0x10 == 4) {
+				if (gpRaceData->m_unk0x10 == 4) {
 					m_unk0x1dec = 10;
 				}
 			}
@@ -823,7 +823,7 @@ int cSaveGame::FUN_00411cb0(int p_i)
 // FUNCTION: LEGORACERS2 0x411d40
 void cSaveGame::FUN_00411d40(int* p_a, int* p_b)
 {
-	if (g_unk0x53e3c0->m_unk0x0c == 0) {
+	if (gpRaceData->m_unk0x0c == 0) {
 		int v = m_unk0x1de4;
 		if (v >= 1 && v <= 6) {
 			*p_a = v;
@@ -840,7 +840,7 @@ void cSaveGame::FUN_00411d40(int* p_a, int* p_b)
 // FUNCTION: LEGORACERS2 0x411db0
 void cSaveGame::FUN_00411db0(int p_i)
 {
-	g_unk0x53e3c0->m_unk0x0c = p_i;
+	gpRaceData->m_unk0x0c = p_i;
 	m_unk0x1de0 = p_i;
 	if (p_i != 0) {
 		const char* movie = g_progressMovies[p_i];
@@ -854,7 +854,7 @@ void cSaveGame::FUN_00411db0(int p_i)
 		}
 	} else {
 		m_unk0x1de8 = -1;
-		g_unk0x53e3c0->m_unk0x08 = 7;
+		gpRaceData->m_unk0x08 = 7;
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
 		g_unk0x554458 = 0;
@@ -942,7 +942,7 @@ int cSaveGame::FUN_00411eb0(int p_i)
 	}
 	if (bRace) {
 		m_raceBits.FUN_0040b040();
-		g_unk0x53e3bc->m_unlocks.FUN_0040b250(&m_raceBits);
+		gpGameData->m_unlocks.FUN_0040b250(&m_raceBits);
 	}
 	if (bFlags) {
 		m_unk0x1e24.FUN_0040b350();

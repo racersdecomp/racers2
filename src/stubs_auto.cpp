@@ -56,13 +56,13 @@ float g_unk0x572b58;
 // GLOBAL: LEGORACERS2 0x572f94
 int g_unk0x572f94;
 
-// autostub: ?g_unk0x679e30@@3PAVcContactBuffer@@A
+// autostub: ?pCollisionManager@@3PAVcContactBuffer@@A
 // GLOBAL: LEGORACERS2 0x679e30
-cContactBuffer* g_unk0x679e30;
+cContactBuffer* pCollisionManager;
 
-// autostub: ?g_unk0x679e34@@3PAVcUnk0x535fa0@@A
+// autostub: ?pCollisionSystem@@3PAVcUnk0x535fa0@@A
 // GLOBAL: LEGORACERS2 0x679e34
-cUnk0x535fa0* g_unk0x679e34;
+cUnk0x535fa0* pCollisionSystem;
 
 // autostub: ?g_unk0x679e38@@3PAVcUnk0x679e38@@A
 // GLOBAL: LEGORACERS2 0x679e38

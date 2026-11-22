@@ -142,7 +142,7 @@ int cLegoWheel::VTable0x20()
 	m_unk0x280 = FUN_inline_Link()->m_ends[other].m_body->m_owner;
 
 	if (surface) {
-		cObject* terrain = (cObject*) g_unk0x53e3c0->m_unk0x48;
+		cObject* terrain = (cObject*) gpRaceData->m_unk0x48;
 		sWheelImpulse impulse;
 		if (terrain && m_unk0x280 == terrain && !(car->m_unk0x214 & 1)) {
 			car->m_unk0x214 |= 1;
@@ -441,8 +441,8 @@ void cLegoWheel::VTable0x3c(const sName24* p_name, void* p_data)
 		car->m_unk0x1bc->VTable0x3c(&g_hitAPickup, p_value);
 		return;
 	}
-	if (name->FUN_inline_Equals(&g_hitARacer)) {
-		car->m_unk0x1bc->VTable0x3c(&g_hitARacer, p_value);
+	if (name->FUN_inline_Equals(&LRMSG_HitRacer)) {
+		car->m_unk0x1bc->VTable0x3c(&LRMSG_HitRacer, p_value);
 		return;
 	}
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
@@ -459,8 +459,8 @@ void cLegoWheel::VTable0x3c(const sName24* p_name, void* p_data)
 	if (name->FUN_inline_Equals(&g_hitBySlizer)) {
 		car->m_unk0x1bc->VTable0x3c(&g_hitBySlizer, p_value);
 	}
-	if (name->FUN_inline_Equals(&g_hitByBloodhound)) {
-		car->m_unk0x1bc->VTable0x3c(&g_hitByBloodhound, p_value);
+	if (name->FUN_inline_Equals(&LRMSG_HitByBloodhound)) {
+		car->m_unk0x1bc->VTable0x3c(&LRMSG_HitByBloodhound, p_value);
 	}
 	if (name->FUN_inline_Equals(&g_hitAnIceSpike)) {
 		car->m_unk0x1bc->VTable0x3c(&g_hitAnIceSpike, p_value);

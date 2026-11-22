@@ -41,13 +41,13 @@ void cHudPositions::FUN_0042da00(sFileName* p_name)
 	g_unk0x56bb58[0] = 0;
 	g_unk0x56bb68[0] = 0;
 
-	switch (g_unk0x53e3c0->m_splitMode) {
+	switch (gpRaceData->m_splitMode) {
 	case 1:
 		strcpy(g_unk0x56bb58, " SplitH");
 		break;
 	}
 
-	switch (g_unk0x53e3bc->m_language) {
+	switch (gpGameData->m_language) {
 	case 0:
 		strcpy(g_unk0x56bb68, " Danish");
 		break;

@@ -40,7 +40,7 @@ struct sRageFlameTrail {
 	sRageFlameTrail* m_next;      // 0x21c
 };
 
-// The mesh renderer g_unk0x549dfc->m_unk0x7c as this unit uses it.
+// The mesh renderer gpRenderer->m_unk0x7c as this unit uses it.
 class cRageRenderer {
 public:
 	virtual void VTable0x00(int p_a, int p_b, void* p_object, int p_c) = 0;
@@ -97,7 +97,7 @@ public:
 	virtual void VTable0x94() = 0;
 };
 
-// The renderer g_unk0x549dfc as the flame uses it (see lightning.h for the same slots).
+// The renderer gpRenderer as the flame uses it (see lightning.h for the same slots).
 class cRageRendererView {
 public:
 	virtual void VTable0x00() = 0;

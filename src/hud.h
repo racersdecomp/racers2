@@ -24,7 +24,7 @@
 
 // In-race heads-up display (0x42dd50 - 0x4334a0): the HUD object (strings "HUD %d", "%d/%d"), the
 // HUD manager that creates one HUD per player ("HUD 0", "HUD 1") and the 3D arrow object. All class
-// names are guesses. The Game Manager members the HUD reads (g_unk0x53e3c0 sGameState, g_unk0x53e3bc
+// names are guesses. The Game Manager members the HUD reads (gpRaceData sGameState, gpGameData
 // sGameSettings, 0x554474 Race Manager, 0x554484 cSaveGame, 0x554488 sprite table, 0x5544a4
 // cPickupManager, 0x5544b0 chat box, 0x5544b4 cBonusGame, 0x5544c4 font holder): gmglobals.h.
 

@@ -22,7 +22,7 @@ struct sCloudVertex {
 	sVec2 m_uv[1];     // 0x10
 };
 
-// The quad handed to the renderer (g_unk0x549dfc->m_unk0x7c, slot 0). The constructor is out of
+// The quad handed to the renderer (gpRenderer->m_unk0x7c, slot 0). The constructor is out of
 // line (0x46ae60).
 // SIZE 0x70
 struct sCloudMesh {
@@ -35,7 +35,7 @@ struct sCloudMesh {
 	sCloudVertex m_verts[4]; // 0x10
 };
 
-// The camera position object embedded in the camera at g_unk0x679ef0 + 0x58, as far as this unit
+// The camera position object embedded in the camera at gpCurrentCamera + 0x58, as far as this unit
 // uses it. Slot 5 returns the camera position.
 class cCameraPosView {
 public:
@@ -51,18 +51,18 @@ public:
 // call and the vtable load follows the `this` adjustment, as in the original).
 inline sVec3* FUN_inline_CameraPos()
 {
-	cCamera* camera = g_unk0x679ef0;
+	cCamera* camera = gpCurrentCamera;
 	return ((cCameraPosView*) ((char*) camera + 0x58))->VTable0x14();
 }
 
-// The mesh renderer g_unk0x549dfc->m_unk0x7c as this unit calls it (model.h declares the slot for
+// The mesh renderer gpRenderer->m_unk0x7c as this unit calls it (model.h declares the slot for
 // model meshes).
 class cCloudRenderer {
 public:
 	virtual void VTable0x00(int p_a, int p_b, sCloudMesh* p_mesh, int p_light) = 0;
 };
 
-// g_unk0x549dfc as far as the constructor uses it: the detail level (cFlareCircle's
+// gpRenderer as far as the constructor uses it: the detail level (cFlareCircle's
 // m_unk0x4d0 reads the neighbouring field).
 struct sRendererDetail {
 	char m_unk0x00[0x4d4];

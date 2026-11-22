@@ -44,7 +44,7 @@ inline void cGmObj0xb8::FUN_00494a50() { ((cNetSession*) this)->FUN_00494a50(); 
 // The per-player blocks of the game data are 0x344 bytes apart; their layout is not decoded yet.
 static __forceinline int& GmPlayerInt(int p_index, int p_offset)
 {
-	return *(int*) ((char*) g_unk0x53e3c0 + p_index * 0x344 + p_offset);
+	return *(int*) ((char*) gpRaceData + p_index * 0x344 + p_offset);
 }
 
 
@@ -68,10 +68,10 @@ float g_unk0x53e3b8 = 0.5f;
 
 // Initialised pointers into the manager (+0x130 settings, +0x80ec game state).
 // GLOBAL: LEGORACERS2 0x53e3bc
-sGameSettings* g_unk0x53e3bc = (sGameSettings*) ((char*) &g_unk0x5543f8 + 0x130);
+sGameSettings* gpGameData = (sGameSettings*) ((char*) &g_unk0x5543f8 + 0x130);
 
 // GLOBAL: LEGORACERS2 0x53e3c0
-sGameState* g_unk0x53e3c0 = (sGameState*) ((char*) &g_unk0x5543f8 + 0x80ec);
+sGameState* gpRaceData = (sGameState*) ((char*) &g_unk0x5543f8 + 0x80ec);
 
 // The unit's initialised data is laid out in declaration order (notes/vc6_data_order.md): the language file
 // extensions follow the two pointers, and the registry key / value names follow them as char arrays (two keys
@@ -233,8 +233,8 @@ void cGameManager::FUN_004a2f10()
 		FUN_0040a760();
 		FUN_004b95e0();
 		for (int i = 0; i < 8; i++) {
-			g_unk0x54a330->FUN_004b8040(this, i, 1, 0);
-			m_unk0xf0[i] = (cGmCar*) g_unk0x54a330->FUN_004b7f60(this, i, 0, 1);
+			gpControlInterface->FUN_004b8040(this, i, 1, 0);
+			m_unk0xf0[i] = (cGmCar*) gpControlInterface->FUN_004b7f60(this, i, 0, 1);
 		}
 
 		FUN_0040a970();
@@ -242,7 +242,7 @@ void cGameManager::FUN_004a2f10()
 		FUN_0040ac30();
 		m_unk0x74 = new cLocalisation;
 		m_unk0x74->FUN_004b75c0(&g_unk0x55dfe0, g_unk0x53e3c4, 9);
-		m_unk0x74->FUN_004b77b0(g_unk0x53e3bc->m_language, 0, 0x10);
+		m_unk0x74->FUN_004b77b0(gpGameData->m_language, 0, 0x10);
 		g_overlayManager.FUN_004b3880((int) m_unk0x74);
 		FUN_0040a3d0();
 		m_unk0xcc = (cGmObj0xcc*) new cFontSet;
@@ -335,7 +335,7 @@ void cGameManager::FUN_004a2f10()
 		sGmPlayerRec** slot = m_unk0x110;
 		for (int offset = 0; offset < 0x1a20; offset += 0x344) {
 			*slot = new sGmPlayerRec(sObjectDescHeader(2, sName24("EMPTY"), sName24(g_unk0x553888)),
-				(const int*) ((char*) g_unk0x53e3c0 + offset + 0x4c));
+				(const int*) ((char*) gpRaceData + offset + 0x4c));
 			slot++;
 		}
 
@@ -574,8 +574,8 @@ int cGameManager::VTable0x18(float p_time)
 		m_unk0x5c = 0;
 		FUN_00408710();
 		unsigned int option = (m_unk0x78->m_unk0x17c->m_active >> 11) & 1;
-		((cGmRenderer*) g_unk0x549dfc)->VTable0x17c(option);
-		g_unk0x54a330->m_unk0x68 = option;
+		((cGmRenderer*) gpRenderer)->VTable0x17c(option);
+		gpControlInterface->m_unk0x68 = option;
 		break;
 	}
 	case 2: {
@@ -594,8 +594,8 @@ int cGameManager::VTable0x18(float p_time)
 		else {
 			m_unk0x58 = 0;
 			m_unk0x5c = 0;
-			((cGmRenderer*) g_unk0x549dfc)->VTable0x17c(0);
-			g_unk0x54a330->m_unk0x68 = 0;
+			((cGmRenderer*) gpRenderer)->VTable0x17c(0);
+			gpControlInterface->m_unk0x68 = 0;
 		}
 
 		break;
@@ -715,16 +715,16 @@ void cGameManager::FUN_004086e0()
 // FUNCTION: LEGORACERS2 0x408710
 void cGameManager::FUN_00408710()
 {
-	((cGmRenderer*) g_unk0x549dfc)->VTable0x188(g_unk0x53e3bc->m_unk0x218);
-	((cGmRenderer*) g_unk0x549dfc)->VTable0x08(0);
+	((cGmRenderer*) gpRenderer)->VTable0x188(gpGameData->m_unk0x218);
+	((cGmRenderer*) gpRenderer)->VTable0x08(0);
 	cUnk0x4338c0* progress = g_unk0x5544cc;
 	progress->FUN_004338f0(0);
-	if (!((cGmRenderer*) g_unk0x549dfc)->VTable0x08(2)) {
+	if (!((cGmRenderer*) gpRenderer)->VTable0x08(2)) {
 		FUN_0042a860();
 	}
 
 	progress->FUN_004339e0(1);
-	((cGmRenderer*) g_unk0x549dfc)->VTable0x08(1);
+	((cGmRenderer*) gpRenderer)->VTable0x08(1);
 	FUN_0040a170(0);
 	progress->FUN_00502a10(0.05f);
 	progress->FUN_004339e0(0);
@@ -759,9 +759,9 @@ void cGameManager::FUN_00408850()
 	FUN_00409550();
 	FUN_0040a1d0(0);
 	m_unk0xe0 = -1;
-	g_unk0x549e80->VTable0x00(0);
+	gpInputSystem->VTable0x00(0);
 	sControllerState state;
-	g_unk0x54a330->FUN_004b8250(this, &state, 0, 1);
+	gpControlInterface->FUN_004b8250(this, &state, 0, 1);
 	FUN_004af2f0(1)->VTable0x1c(-1);
 	FUN_004af2f0(1)->VTable0x50(0);
 }
@@ -866,12 +866,12 @@ void cGameManager::FUN_00408bf0(float p_a, float p_b)
 	// unique-bricks unit reads +0x1e0 back, so the dangling pointer is never used.
 	int* players[8];
 	for (int i = 0; i < 8; i++) {
-		players[i] = (int*) ((char*) g_unk0x53e3c0 + 0x6c + i * 0x344);
+		players[i] = (int*) ((char*) gpRaceData + 0x6c + i * 0x344);
 	}
 
 	sObjectDescHeader noNameDesc(2, sName24("NoName"), sName24(g_unk0x553888));
 	sGmBricksDesc bricks(noNameDesc, (void**) players, g_gmData->m_unk0x18, second, span * 0.7f + p_a,
-		g_uniqueBricksFile, sFileName(g_unk0x553888), sFileName(g_unk0x553888));
+		UniqueBrickNamesFile, sFileName(g_unk0x553888), sFileName(g_unk0x553888));
 	m_unk0xa0 = new cUniqueBricks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_name0x60);
 	m_unk0xa0->FUN_004a2f10();
 	m_unk0x98->FUN_00460190(g_gmData->m_unk0x0c);
@@ -881,7 +881,7 @@ void cGameManager::FUN_00408bf0(float p_a, float p_b)
 	sUnk0x554488* list = g_unk0x554488;
 	for (int j = 0; j < g_gmData->m_unk0x18; j++) {
 		if (GmPlayerInt(j, 0x58) == 1) {
-			list->FUN_00435b40((char*) g_unk0x53e3c0 + j * 0x344 + 0x370);
+			list->FUN_00435b40((char*) gpRaceData + j * 0x344 + 0x370);
 		}
 	}
 
@@ -1006,28 +1006,28 @@ void cGameManager::FUN_004092d0()
 {
 	switch (g_gmData->m_unk0x1c) {
 	case 0: {
-		int fullHeight = g_unk0x65307c->m_height;
-		int fullWidth = g_unk0x65307c->m_width;
+		int fullHeight = gpDisplayChars->m_height;
+		int fullWidth = gpDisplayChars->m_width;
 		FUN_00408a10(0, sViewport(0, 0, fullWidth, fullHeight), 0, 1);
 		break;
 	}
 	case 1: {
-		int width = g_unk0x65307c->m_width;
-		int half = (unsigned int) g_unk0x65307c->m_height >> 1;
+		int width = gpDisplayChars->m_width;
+		int half = (unsigned int) gpDisplayChars->m_height >> 1;
 		FUN_00408a10(0, sViewport(0, 0, width, half), 1, 1);
 		FUN_00408a10(1, sViewport(0, half, width, half), 2, 1);
-		int fullHeight = g_unk0x65307c->m_height;
-		int fullWidth = g_unk0x65307c->m_width;
+		int fullHeight = gpDisplayChars->m_height;
+		int fullWidth = gpDisplayChars->m_width;
 		FUN_00408a10(2, sViewport(0, 0, fullWidth, fullHeight), 0, 0);
 		break;
 	}
 	case 2: {
-		int half = (unsigned int) g_unk0x65307c->m_width >> 1;
-		int height = g_unk0x65307c->m_height;
+		int half = (unsigned int) gpDisplayChars->m_width >> 1;
+		int height = gpDisplayChars->m_height;
 		FUN_00408a10(0, sViewport(0, 0, half, height), 1, 1);
 		FUN_00408a10(1, sViewport(half, 0, half, height), 2, 1);
-		int fullHeight = g_unk0x65307c->m_height;
-		int fullWidth = g_unk0x65307c->m_width;
+		int fullHeight = gpDisplayChars->m_height;
+		int fullWidth = gpDisplayChars->m_width;
 		FUN_00408a10(2, sViewport(0, 0, fullWidth, fullHeight), 0, 0);
 		break;
 	}
@@ -1039,28 +1039,28 @@ void cGameManager::FUN_00409440()
 {
 	switch (g_gmData->m_unk0x1c) {
 	case 0: {
-		int fullHeight = g_unk0x65307c->m_height;
-		int fullWidth = g_unk0x65307c->m_width;
+		int fullHeight = gpDisplayChars->m_height;
+		int fullWidth = gpDisplayChars->m_width;
 		m_unk0xe4[0]->FUN_004ba810(sViewport(0, 0, fullWidth, fullHeight));
 		break;
 	}
 	case 1: {
-		int width = g_unk0x65307c->m_width;
-		int half = (unsigned int) g_unk0x65307c->m_height >> 1;
+		int width = gpDisplayChars->m_width;
+		int half = (unsigned int) gpDisplayChars->m_height >> 1;
 		m_unk0xe4[0]->FUN_004ba810(sViewport(0, 0, width, half));
 		m_unk0xe4[1]->FUN_004ba810(sViewport(0, half, width, half));
-		int fullHeight = g_unk0x65307c->m_height;
-		int fullWidth = g_unk0x65307c->m_width;
+		int fullHeight = gpDisplayChars->m_height;
+		int fullWidth = gpDisplayChars->m_width;
 		m_unk0xe4[2]->FUN_004ba810(sViewport(0, 0, fullWidth, fullHeight));
 		break;
 	}
 	case 2: {
-		int half = (unsigned int) g_unk0x65307c->m_width >> 1;
-		int height = g_unk0x65307c->m_height;
+		int half = (unsigned int) gpDisplayChars->m_width >> 1;
+		int height = gpDisplayChars->m_height;
 		m_unk0xe4[0]->FUN_004ba810(sViewport(0, 0, half, height));
 		m_unk0xe4[1]->FUN_004ba810(sViewport(half, 0, half, height));
-		int fullHeight = g_unk0x65307c->m_height;
-		int fullWidth = g_unk0x65307c->m_width;
+		int fullHeight = gpDisplayChars->m_height;
+		int fullWidth = gpDisplayChars->m_width;
 		m_unk0xe4[2]->FUN_004ba810(sViewport(0, 0, fullWidth, fullHeight));
 		break;
 	}
@@ -1144,12 +1144,12 @@ void cGameManager::FUN_004095e0()
 	m_unk0xd4->FUN_00502a10(1.0f);
 	m_unk0xd4->FUN_004339e0(0);
 	g_unk0x5544cc->FUN_004339a0();
-	if (!((cGmRenderer*) g_unk0x549dfc)->VTable0x08(2)) {
+	if (!((cGmRenderer*) gpRenderer)->VTable0x08(2)) {
 		FUN_0042a860();
 	}
 
 	FUN_00409440();
-	g_unk0x53e3bc->m_unk0x218 = ((cGmRenderer*) g_unk0x549dfc)->VTable0x184();
+	gpGameData->m_unk0x218 = ((cGmRenderer*) gpRenderer)->VTable0x184();
 	FUN_004af2f0(1)->VTable0x38();
 	cMemManager::GetInstance()->FUN_004a4530();
 }
@@ -1286,12 +1286,12 @@ void cGameManager::FUN_00409950()
 	m_unk0xd4->FUN_00502a10(1.0f);
 	m_unk0xd4->FUN_004339e0(0);
 	g_unk0x5544cc->FUN_004339a0();
-	if (!((cGmRenderer*) g_unk0x549dfc)->VTable0x08(2)) {
+	if (!((cGmRenderer*) gpRenderer)->VTable0x08(2)) {
 		FUN_0042a860();
 	}
 
 	FUN_00409440();
-	g_unk0x53e3bc->m_unk0x218 = ((cGmRenderer*) g_unk0x549dfc)->VTable0x184();
+	gpGameData->m_unk0x218 = ((cGmRenderer*) gpRenderer)->VTable0x184();
 	if (m_unk0x58 == 4) {
 		m_unk0x7c->FUN_0040eb40();
 	}
@@ -1374,7 +1374,7 @@ void cGameManager::FUN_00409e50()
 void cGameManager::FUN_00409fc0(cGmPlayerObj* p_obj)
 {
 	if (p_obj->m_unk0x58 < 8) {
-		g_unk0x54a330->FUN_004b8010(this, p_obj, p_obj->m_unk0x58, 0);
+		gpControlInterface->FUN_004b8010(this, p_obj, p_obj->m_unk0x58, 0);
 	}
 }
 
@@ -1382,7 +1382,7 @@ void cGameManager::FUN_00409fc0(cGmPlayerObj* p_obj)
 void cGameManager::FUN_00409fe0(cGmPlayerObj* p_obj)
 {
 	if (p_obj->m_unk0x58 < 8) {
-		g_unk0x54a330->FUN_004b8010(p_obj, this, 0, p_obj->m_unk0x58);
+		gpControlInterface->FUN_004b8010(p_obj, this, 0, p_obj->m_unk0x58);
 	}
 }
 
@@ -1533,7 +1533,7 @@ void cGameManager::FUN_0040a290(int p_a, int p_b)
 			sound->VTable0x5c(p_b);
 		}
 
-		float volume = g_unk0x53e3bc->m_musicVolume;
+		float volume = gpGameData->m_musicVolume;
 		sound->VTable0x68(volume, volume);
 	}
 }

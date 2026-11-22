@@ -69,7 +69,7 @@ void cGmWorld::FUN_004a2f10()
 		next += descSize;
 
 		int drop = !strcmp(header->m_name.m_name, "cAIQuad") ||
-			((((sObjectDesc*) dst)->m_flags & 0xc000000) && g_unk0x549dfc->m_unk0x4d0 <= 1);
+			((((sObjectDesc*) dst)->m_flags & 0xc000000) && gpRenderer->m_unk0x4d0 <= 1);
 		if (drop) {
 			((sObjectDesc*) dst)->m_flags |= 0x1000000;
 		}

@@ -166,8 +166,8 @@ void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, 
 		cGfScreen6c* screen = g_unk0x554470->m_unk0x6c;
 		switch (screen->FUN_0046a000((int*) &p_flags)) {
 		case 0:
-			if (g_unk0x53e3c0->m_unk0x04 != 0) {
-				switch (g_unk0x53e3c0->m_unk0x0c) {
+			if (gpRaceData->m_unk0x04 != 0) {
+				switch (gpRaceData->m_unk0x0c) {
 				case 1:
 					textId = 0x214;
 					break;

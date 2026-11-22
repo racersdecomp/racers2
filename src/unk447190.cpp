@@ -176,7 +176,7 @@ int cUnk0x53180c::VTable0x18(float p_time)
 					driver->VTable0x60();
 				}
 			}
-			cTerrain2* terrain = (cTerrain2*) g_unk0x53e3c0->m_unk0x48;
+			cTerrain2* terrain = (cTerrain2*) gpRaceData->m_unk0x48;
 			if (terrain) {
 				int xMin;
 				int zMin;
@@ -200,7 +200,7 @@ int cUnk0x53180c::VTable0x18(float p_time)
 					FUN_0044a160(0.2f);
 				}
 				if (FUN_0044a520(0)->m_unk0x04 & 8) {
-					FUN_inline_AIEvents()->VTable0x3c(&g_playerFiresWeapon, this);
+					FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerFiresWeapon, this);
 					FUN_00448330();
 				}
 				if (FUN_0044a4f0(0)->m_flags & 0x10) {

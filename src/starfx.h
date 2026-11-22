@@ -53,7 +53,7 @@ struct sStarColor {
 // fstp before the call.
 inline void FUN_inline_SetSpriteState(int p_tex, int p_mode, float p_a, float p_b)
 {
-	((cRendererView*) g_unk0x549dfc)->VTable0x144(p_tex, p_mode, p_a, p_b);
+	((cRendererView*) gpRenderer)->VTable0x144(p_tex, p_mode, p_a, p_b);
 }
 
 // Unit 0x47a9c0 - 0x47ad60: a small effect that spawns star particles ("star.tga") from the

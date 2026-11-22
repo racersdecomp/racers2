@@ -458,8 +458,8 @@ int cTornado::VTable0x24()
 	g_unk0x575698[0] = 0x80;
 	float range2 = range * range;
 	int i;
-	for (i = 0; i < g_unk0x53e3c0->m_count; i++) {
-		cTorKart* racer = (cTorKart*) g_unk0x53e3c0->m_players[i];
+	for (i = 0; i < gpRaceData->m_count; i++) {
+		cTorKart* racer = (cTorKart*) gpRaceData->m_players[i];
 		if (racer != (cTorKart*) m_unk0x190) {
 			cGeneralMobile* kart = TorField<cGeneralMobile*>(racer, 0x1e8);
 			sVec3 d = *kart->GetPos();
@@ -488,7 +488,7 @@ int cTornado::VTable0x24()
 		}
 	}
 	sVec3* centre = &m_unk0x198;
-	int count = g_unk0x679e34->VTable0x08(centre, g_unk0x533830, (int) g_unk0x575698);
+	int count = pCollisionSystem->VTable0x08(centre, g_unk0x533830, (int) g_unk0x575698);
 	int* entry = g_unk0x575698;
 	if (count > 0) {
 		int left = count;

@@ -5,7 +5,7 @@
 #include "stubs.h"
 
 // Unit 0x4b9920 - 0x4b9a10: linear congruential random number generators (multiplier 0x19660d,
-// increment 0x3c6ef35f), seeded from g_unk0x54a330->FUN_004b8570(). The names are guesses from
+// increment 0x3c6ef35f), seeded from gpControlInterface->FUN_004b8570(). The names are guesses from
 // behaviour.
 
 // SIZE 0x14

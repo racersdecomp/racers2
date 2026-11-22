@@ -6,7 +6,7 @@
 
 // Render group caches (named after the allocation tags "Render group cache order table" /
 // "Render group cache lookup table"): fixed-size pools of 16-byte entries that collect draw
-// requests and hand them to the renderer (g_unk0x549dfc, 0x4bda20) when flushed. The unit starts
+// requests and hand them to the renderer (gpRenderer, 0x4bda20) when flushed. The unit starts
 // at 0x4bd5d0 and runs past 0x4bd900 (cRenderGroupCacheC::VTable0x04 at 0x4bd900 and the renderer
 // method 0x4bda20 are in it); this file holds the whole unit (0x4bd5d0 - 0x4becc0): the caches, the renderer's
 // per-entry draw (0x4bda20) and the renderer's init / shutdown / shadow quad methods.

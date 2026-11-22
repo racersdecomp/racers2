@@ -301,10 +301,10 @@ void cShockwave::FUN_004aa790()
 // FUNCTION: LEGORACERS2 0x48a730
 void cShockwave::FUN_0048a730()
 {
-	int count = g_unk0x53e3c0->m_count;
+	int count = gpRaceData->m_count;
 	if (count > 0) {
 		for (int i = 0; i < count; i++) {
-			cAIObject* kart = (cAIObject*) g_unk0x53e3c0->m_karts[i];
+			cAIObject* kart = (cAIObject*) gpRaceData->m_karts[i];
 			if ((cWeaponOwner*) kart != m_unk0x190) {
 				kart->VTable0x80(m_unk0x180, 0.0f, 0);
 			}
@@ -387,8 +387,8 @@ void cShockRing::Initialise()
 	FUN_inline_ShockResetLayers(&m_mesh->m_layers);
 	FUN_inline_ShockAddLayer(&m_mesh->m_layers, 0, m_tex, 0, 3);
 
-	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cShockRenderer*) g_unk0x549dfc)->VTable0x44(9, 0x63, 1, 1);
-	m_mesh->m_unk0x10 = ((cShockRenderer*) g_unk0x549dfc)->VTable0x100(0, 0x180);
+	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cShockRenderer*) gpRenderer)->VTable0x44(9, 0x63, 1, 1);
+	m_mesh->m_unk0x10 = ((cShockRenderer*) gpRenderer)->VTable0x100(0, 0x180);
 	FUN_0048ab80((cShockVB*) m_mesh->m_unk0x0c, 1.0f, 1.0f, 0, 0);
 	if (m_mesh->m_unk0x10->VTable0x04(0, 0, 1) == 1) {
 		int base = 0;
@@ -410,7 +410,7 @@ void cShockRing::Initialise()
 		m_mesh->m_unk0x10->VTable0x08(1, 1);
 	}
 
-	((cShockRenderer*) g_unk0x549dfc)->VTable0x48(m_mesh);
+	((cShockRenderer*) gpRenderer)->VTable0x48(m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x48aa00
@@ -550,7 +550,7 @@ void cShockRing::FUN_0048ad00(float p_a, float p_b, float p_c, unsigned int p_d,
 	entry->m_unk0x00 = *p_pos;
 	entry->m_unk0x18 = p_b;
 	int z = g_renderer->FUN_004bdf00((sVec3*) p_pos);
-	((cRendererView*) g_unk0x549dfc)->m_drawer->VTable0x00(4, (int) entry, this, z);
+	((cRendererView*) gpRenderer)->m_drawer->VTable0x00(4, (int) entry, this, z);
 	m_count++;
 }
 
@@ -701,7 +701,7 @@ void cShockSparks::FUN_0048b2e0(const sVec3* p_pos)
 {
 	m_unk0x400 = *p_pos;
 	int z = g_renderer->FUN_004bdf00(&m_unk0x400);
-	cRendererView* r = (cRendererView*) g_unk0x549dfc;
+	cRendererView* r = (cRendererView*) gpRenderer;
 	r->m_drawer->VTable0x00(4, 0, this, z);
 }
 

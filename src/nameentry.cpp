@@ -328,10 +328,10 @@ void cNameEntry::FUN_00424c80(int p_on)
 	unsigned int colour = 0xffffffff;
 	if (p_on != 0) {
 		if ((~g_unk0x5544a8->m_unk0x218 & 1) == 0) {
-			colour = *(unsigned int*) &g_unk0x561714;
+			colour = *(unsigned int*) &NiceRedColour;
 		}
 		else {
-			colour = *(unsigned int*) &g_unk0x561238;
+			colour = *(unsigned int*) &NiceBlueColour;
 		}
 	}
 
@@ -353,10 +353,10 @@ void cNameEntry::FUN_00424d10(int p_on)
 	unsigned int colour = 0xffffffff;
 	if (p_on != 0) {
 		if ((~g_unk0x5544a8->m_unk0x218 & 1) == 0) {
-			colour = *(unsigned int*) &g_unk0x561714;
+			colour = *(unsigned int*) &NiceRedColour;
 		}
 		else {
-			colour = *(unsigned int*) &g_unk0x561238;
+			colour = *(unsigned int*) &NiceBlueColour;
 		}
 	}
 
@@ -551,7 +551,7 @@ int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 // FUNCTION: LEGORACERS2 0x4251e0
 void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 {
-	cControllerInputDevice* pad = g_unk0x549e80->VTable0x10(0, 1);
+	cControllerInputDevice* pad = gpInputSystem->VTable0x10(0, 1);
 	if (pad == 0) {
 		return;
 	}

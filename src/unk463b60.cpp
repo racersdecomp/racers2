@@ -193,7 +193,7 @@ static inline sOverlaySprite* CbSprite(sOverlaySprite* p_sprite)
 
 static inline cUnk0x549dfcB* CbTextures()
 {
-	return (cUnk0x549dfcB*) g_unk0x549dfc;
+	return (cUnk0x549dfcB*) gpRenderer;
 }
 
 // Sets the screen up: the sprite list, the scrolling menu, five texts, two sprites for the side bars and
@@ -341,8 +341,8 @@ int cCharBuilder::FUN_00464240(float p_time, cInputState* p_input)
 			player->m_color = *choice;
 			*(int*) &player->m_unk0x334[0] = m_unk0x27a8;
 			int who = m_unk0x04;
-			*((sGfColor*) ((char*) g_unk0x53e3bc + 0x7f6c) + who) = *choice;
-			*(int*) ((char*) g_unk0x53e3bc + m_unk0x04 * 4 + 0x7f8c) = who + 8;
+			*((sGfColor*) ((char*) gpGameData + 0x7f6c) + who) = *choice;
+			*(int*) ((char*) gpGameData + m_unk0x04 * 4 + 0x7f8c) = who + 8;
 		}
 	}
 
@@ -412,7 +412,7 @@ void cCharBuilder::FUN_004644d0(int p_player)
 	pos.m_x = k_unk0x532738 + k_unk0x532730;
 	pos.m_y = k_unk0x53272c + k_unk0x532738;
 	m_unk0x2780->FUN_004b3d40(&pos, -1);
-	m_unk0x2784->FUN_004b3980((const wchar_t*) ((char*) g_unk0x53e3bc + m_unk0x04 * 0x14 + 4), 9, 0);
+	m_unk0x2784->FUN_004b3980((const wchar_t*) ((char*) gpGameData + m_unk0x04 * 0x14 + 4), 9, 0);
 	m_unk0x27ac = 1;
 }
 
@@ -599,7 +599,7 @@ void cCharBuilder::FUN_004647c0()
 	m_unk0x410.FUN_004612a0();
 	m_unk0x275c->FUN_004b2e00();
 	m_unk0x2760->FUN_004b2e00();
-	((cUnk0x549dfcB*) g_unk0x549dfc)->FUN_004c0ee0(m_unk0x276c, 1);
+	((cUnk0x549dfcB*) gpRenderer)->FUN_004c0ee0(m_unk0x276c, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x464840
@@ -639,7 +639,7 @@ void cCharBuilder::FUN_004648c0()
 	m_unk0x278c = db->m_unk0x468 - 8;
 	m_unk0x2790 = db->m_unk0x458 - 8;
 	m_unk0x2794 = db->m_unk0x470 - 8;
-	sUnk0x53e3bcEntry* sel = (sUnk0x53e3bcEntry*) ((char*) g_unk0x53e3bc + 0x7f6c) + m_unk0x04;
+	sUnk0x53e3bcEntry* sel = (sUnk0x53e3bcEntry*) ((char*) gpGameData + 0x7f6c) + m_unk0x04;
 	sUnk0x53e3bcEntry e = *sel;
 	int a = e.m_unk0x00 - m_unk0x2790;
 	int b = e.m_unk0x04 - m_unk0x2794;
@@ -743,7 +743,7 @@ static inline int FUN_inline_Round(float p_f)
 void cCharBuilder::FUN_00464c20()
 {
 	m_unk0x2728 = FUN_inline_Unk554470()->FUN_004290b0(&m_unk0x2724);
-	sDisplayOptions* d = g_unk0x65307c;
+	sDisplayOptions* d = gpDisplayChars;
 	float fw = (float) d->m_width;
 	float fh;
 	int h = FUN_inline_Round((fh = (float) d->m_height) * k_unk0x532748);

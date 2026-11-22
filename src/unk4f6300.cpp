@@ -13,15 +13,15 @@ void FUN_004af360(); // sound manager shutdown (soundmanager.cpp)
 // FUNCTION: LEGORACERS2 0x4f6310
 int FUN_004f6310()
 {
-	if (!((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004be0a0()) {
+	if (!((cUnk0x549dfcView*) gpRenderer)->FUN_004be0a0()) {
 		return 0;
 	}
 
-	if (!g_unk0x549e80->VTable0x04()) {
+	if (!gpInputSystem->VTable0x04()) {
 		return 0;
 	}
 
-	g_unk0x54a330->FUN_004b7c50(g_unk0x579140, FUN_0049a760()->VTable0x74());
+	gpControlInterface->FUN_004b7c50(g_unk0x579140, FUN_0049a760()->VTable0x74());
 	return 1;
 }
 
@@ -32,7 +32,7 @@ void FUN_004f6360()
 	cMemManager::GetInstance()->FUN_004a4040();
 	FUN_004a3ca0();
 	FUN_004af360();
-	g_unk0x54a330->FUN_004b7d40();
-	g_unk0x549e80->VTable0x08();
+	gpControlInterface->FUN_004b7d40();
+	gpInputSystem->VTable0x08();
 	g_renderer->FUN_004be330();
 }

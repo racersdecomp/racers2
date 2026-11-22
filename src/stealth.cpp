@@ -255,7 +255,7 @@ void cStealth::VTable0x3c(const sName24* p_event, void* p_data)
 {
 	if (m_unk0x184 == 5) {
 		const char* p = p_event->m_name;
-		const char* q = g_hitARacer.m_name;
+		const char* q = LRMSG_HitRacer.m_name;
 		int i = 0;
 		do {
 			if (q[i] == p[i]) {

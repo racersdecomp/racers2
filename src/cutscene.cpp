@@ -129,7 +129,7 @@ void cCutscene::FUN_004a2f10()
 			FUN_inline_SetFlag(&m_overlays[i]->m_flags, 4);
 		}
 
-		if (g_unk0x53e3c0->m_unk0x04 != 0 || g_unk0x554450 == 6) {
+		if (gpRaceData->m_unk0x04 != 0 || g_unk0x554450 == 6) {
 			((cEventList*) this)->FUN_0047cd00();
 		}
 

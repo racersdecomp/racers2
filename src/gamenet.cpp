@@ -143,29 +143,29 @@ void FUN_00493740(int p_id, int p_frames)
 void cNetSession::FUN_00493760(int p_id, int p_frames)
 {
 	int index = FUN_inline_FindPlayer(p_id);
-	m_players[index].m_unk0x2c = g_unk0x54a330->m_frameOffset + p_frames;
+	m_players[index].m_unk0x2c = gpControlInterface->m_frameOffset + p_frames;
 	sNetMessage19 msg;
 	msg.m_type = 0x19;
-	msg.m_frame = g_unk0x54a330->m_frameOffset + p_frames;
+	msg.m_frame = gpControlInterface->m_frameOffset + p_frames;
 	msg.m_id = p_id;
-	g_unk0x549fbc->VTable0x48(&msg, 0xc, 0x4b, 0, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 0xc, 0x4b, 0, m_pool.FUN_00495360());
 }
 
 // FUNCTION: LEGORACERS2 0x4937f0
 int cNetSession::FUN_004937f0()
 {
-	g_unk0x549fbc->VTable0x3c(0);
+	gpNetworkManager->VTable0x3c(0);
 	m_gameName = sName24("xxx's Game");
 	m_gameName.m_name[0] = ((char*) FUN_inline_NetProfile()->m_name.m_name)[0];
 	m_gameName.m_name[1] = ((char*) FUN_inline_NetProfile()->m_name.m_name)[2];
 	m_gameName.m_name[2] = ((char*) FUN_inline_NetProfile()->m_name.m_name)[4];
-	int result = g_unk0x549fbc->VTable0x28(&m_gameName);
+	int result = gpNetworkManager->VTable0x28(&m_gameName);
 	if (result != 0) {
 		m_serverState = 1;
-		g_unk0x549fbc->VTable0x58("TESTNAME");
+		gpNetworkManager->VTable0x58("TESTNAME");
 		m_chat.FUN_00495080();
 		m_chat.FUN_00495060();
-		g_unk0x549fbc->VTable0x04(FUN_00493740);
+		gpNetworkManager->VTable0x04(FUN_00493740);
 	}
 
 	return result;
@@ -174,21 +174,21 @@ int cNetSession::FUN_004937f0()
 // FUNCTION: LEGORACERS2 0x4938b0
 void cNetSession::FUN_004938b0()
 {
-	g_unk0x549fbc->VTable0x38();
-	g_unk0x549fbc->VTable0x04(0);
+	gpNetworkManager->VTable0x38();
+	gpNetworkManager->VTable0x04(0);
 	FUN_004936d0();
 	m_serverState = 0;
-	g_unk0x549fbc->VTable0x3c(0);
+	gpNetworkManager->VTable0x3c(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4938f0
 int cNetSession::FUN_004938f0()
 {
-	g_unk0x549fbc->VTable0x1c();
+	gpNetworkManager->VTable0x1c();
 	m_clientState = 1;
 	m_countdown = 5.0f;
 	FUN_00493990();
-	g_unk0x549fbc->VTable0x04(0);
+	gpNetworkManager->VTable0x04(0);
 	return 1;
 }
 
@@ -196,11 +196,11 @@ int cNetSession::FUN_004938f0()
 void cNetSession::FUN_00493930()
 {
 	if (m_clientState == 1) {
-		g_unk0x549fbc->VTable0x20();
+		gpNetworkManager->VTable0x20();
 	}
 
-	g_unk0x549fbc->VTable0x04(0);
-	g_unk0x549fbc->VTable0x34();
+	gpNetworkManager->VTable0x04(0);
+	gpNetworkManager->VTable0x34();
 	FUN_004936d0();
 	m_clientState = 0;
 }
@@ -216,7 +216,7 @@ void cNetSession::FUN_00493970()
 void cNetSession::FUN_00493990()
 {
 	m_maxSessions = 5;
-	g_unk0x549fbc->VTable0x24(m_sessions, &m_maxSessions);
+	gpNetworkManager->VTable0x24(m_sessions, &m_maxSessions);
 }
 
 // FUNCTION: LEGORACERS2 0x4939c0
@@ -226,8 +226,8 @@ int cNetSession::FUN_004939c0(int p_index)
 		return 0;
 	}
 
-	g_unk0x549fbc->VTable0x20();
-	g_unk0x549fbc->VTable0x2c(p_index);
+	gpNetworkManager->VTable0x20();
+	gpNetworkManager->VTable0x2c(p_index);
 	m_clientState = 2;
 	sVec2 pos(0.5f, 0.5f);
 	FUN_inline_Unk554470()->m_unk0x8c->FUN_00423a30(0x10e, &pos, 0.8f);
@@ -240,7 +240,7 @@ int cNetSession::VTable0x18(float p_time)
 {
 	g_unk0x578070 += p_time;
 	if (m_state == 7 && (m_mode == 1 || m_mode == 2)) {
-		g_unk0x549fbc->VTable0x54();
+		gpNetworkManager->VTable0x54();
 		m_pool.FUN_00495390();
 	}
 
@@ -256,8 +256,8 @@ int cNetSession::VTable0x18(float p_time)
 			int id = FUN_inline_NetSettings()->m_racers[i]->m_playerId;
 			int index = FUN_inline_FindPlayer(id);
 			if (m_players[index].m_unk0x2c != -1) {
-				unsigned int offset = g_unk0x54a330->m_frameOffset;
-				if (m_players[index].m_unk0x2c <= g_unk0x54a330->FUN_004b8570() - offset) {
+				unsigned int offset = gpControlInterface->m_frameOffset;
+				if (m_players[index].m_unk0x2c <= gpControlInterface->FUN_004b8570() - offset) {
 					FUN_inline_NetSettings()->m_racers[i]->FUN_00449640(2);
 					FILL_MEMORY(&m_players[index], 0, 0x334, fill);
 					m_players[index].m_unk0x2c = -1;
@@ -296,13 +296,13 @@ void cNetSession::FUN_00493c40(float p_time)
 
 	switch (m_serverState) {
 	case 1: {
-		int id = g_unk0x549fbc->VTable0x60();
+		int id = gpNetworkManager->VTable0x60();
 		int index = FUN_inline_FindPlayer(id);
 		if (index != -1) {
 			FUN_00494b20();
-			g_unk0x549fbc->VTable0x3c(1);
+			gpNetworkManager->VTable0x3c(1);
 			m_serverState = 2;
-			m_chat.m_playerId = g_unk0x549fbc->VTable0x60();
+			m_chat.m_playerId = gpNetworkManager->VTable0x60();
 			return;
 		}
 
@@ -362,14 +362,14 @@ void cNetSession::FUN_00493dd0(float p_time)
 	case 1:
 		m_countdown = m_countdown - p_time;
 		if (m_countdown < 0.0f) {
-			g_unk0x549fbc->VTable0x1c();
+			gpNetworkManager->VTable0x1c();
 			m_countdown = 5.0f;
 		}
 
 		FUN_00493990();
 		return;
 	case 2: {
-		state = g_unk0x549fbc->VTable0x44();
+		state = gpNetworkManager->VTable0x44();
 		if (state == 2) {
 			m_clientState = 3;
 			m_countdown = 0.0f;
@@ -396,7 +396,7 @@ void cNetSession::FUN_00493dd0(float p_time)
 	case 3:
 		m_countdown = p_time + m_countdown;
 		if (m_countdown > 3.0f) {
-			int id = g_unk0x549fbc->VTable0x60();
+			int id = gpNetworkManager->VTable0x60();
 			int index = FUN_inline_FindPlayer(id);
 			if (index != -1) {
 				m_countdown = 0.0f;
@@ -406,7 +406,7 @@ void cNetSession::FUN_00493dd0(float p_time)
 				FUN_00494220(-1);
 				m_clientState = 4;
 				m_timer = 0.0f;
-				m_chat.m_playerId = g_unk0x549fbc->VTable0x60();
+				m_chat.m_playerId = gpNetworkManager->VTable0x60();
 				return;
 			}
 		}
@@ -445,7 +445,7 @@ void cNetSession::FUN_00493dd0(float p_time)
 		if ((FUN_inline_NetSettings()->m_unk0x08 == 3 && count == m_numPlayers - 1) || count == m_numPlayers) {
 			msg.m_type = 0xe;
 			msg.m_value = 0;
-			g_unk0x549fbc->VTable0x48(&msg, 8, 0x13, 0, m_pool.FUN_00495360());
+			gpNetworkManager->VTable0x48(&msg, 8, 0x13, 0, m_pool.FUN_00495360());
 			m_clientState = 0xb;
 			for (int i = 0; i < 8; i++) {
 				m_players[i].m_unk0x1c = 0;
@@ -458,11 +458,11 @@ void cNetSession::FUN_00493dd0(float p_time)
 void cNetSession::FUN_004940c0(int p_to)
 {
 	sNetMessage4 msg;
-	int id = g_unk0x549fbc->VTable0x60();
+	int id = gpNetworkManager->VTable0x60();
 	int index = FUN_inline_FindPlayer(id);
 	msg.m_name = m_players[index].m_name;
 	msg.m_flag = p_to != -1;
-	g_unk0x549fbc->VTable0x48(&msg, 0x1c, (p_to != -1) ? 3 : 0x4b, p_to, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 0x1c, (p_to != -1) ? 3 : 0x4b, p_to, m_pool.FUN_00495360());
 }
 
 // FUNCTION: LEGORACERS2 0x494170
@@ -470,22 +470,22 @@ void cNetSession::FUN_00494170(int p_to)
 {
 	sNetMessage2 msg;
 	msg.m_type = 2;
-	int id = g_unk0x549fbc->VTable0x60();
+	int id = gpNetworkManager->VTable0x60();
 	int index = FUN_inline_FindPlayer(id);
 	msg.m_flag = p_to != -1;
 	msg.m_blob = *(sNetBlob*) &m_players[index].m_unk0x40;
-	g_unk0x549fbc->VTable0x48(&msg, 0x2fc, (p_to != -1) ? 3 : 0x4b, p_to, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 0x2fc, (p_to != -1) ? 3 : 0x4b, p_to, m_pool.FUN_00495360());
 }
 
 // FUNCTION: LEGORACERS2 0x494220
 void cNetSession::FUN_00494220(int p_to)
 {
 	sNetMessage3 msg;
-	int id = g_unk0x549fbc->VTable0x60();
+	int id = gpNetworkManager->VTable0x60();
 	int index = FUN_inline_FindPlayer(id);
 	msg.m_flag = p_to != -1;
 	msg.m_vec = m_players[index].m_unk0x30;
-	g_unk0x549fbc->VTable0x48(&msg, 0x18, (p_to != -1) ? 3 : 0x4b, p_to, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 0x18, (p_to != -1) ? 3 : 0x4b, p_to, m_pool.FUN_00495360());
 }
 
 // FUNCTION: LEGORACERS2 0x4942f0
@@ -494,7 +494,7 @@ void cNetSession::FUN_004942f0(int p_to)
 	sNetMessage29 msg;
 	msg.m_type = 0x29;
 	msg.m_value = 1;
-	g_unk0x549fbc->VTable0x48(&msg, 8, 2, p_to, &p_to);
+	gpNetworkManager->VTable0x48(&msg, 8, 2, p_to, &p_to);
 }
 
 // FUNCTION: LEGORACERS2 0x494330
@@ -503,7 +503,7 @@ void cNetSession::FUN_00494330(int p_to)
 	sNetMessage29 msg;
 	msg.m_type = 0x29;
 	msg.m_value = 2;
-	g_unk0x549fbc->VTable0x48(&msg, 8, 2, p_to, &p_to);
+	gpNetworkManager->VTable0x48(&msg, 8, 2, p_to, &p_to);
 }
 
 // FUNCTION: LEGORACERS2 0x494370
@@ -512,7 +512,7 @@ void cNetSession::FUN_00494370(int p_to)
 	sNetMessage29 msg;
 	msg.m_type = 0x29;
 	msg.m_value = 4;
-	g_unk0x549fbc->VTable0x48(&msg, 8, 2, p_to, &p_to);
+	gpNetworkManager->VTable0x48(&msg, 8, 2, p_to, &p_to);
 }
 
 // FUNCTION: LEGORACERS2 0x4943b0
@@ -522,7 +522,7 @@ void cNetSession::FUN_004943b0()
 		sNetMessage29 msg;
 		msg.m_type = 0x15;
 		msg.m_value = 0;
-		g_unk0x549fbc->VTable0x48(&msg, 8, 0xb, 0, m_pool.FUN_00495360());
+		gpNetworkManager->VTable0x48(&msg, 8, 0xb, 0, m_pool.FUN_00495360());
 		for (int i = 0; i < 8; i++) {
 			m_players[i].m_unk0x28 = 1;
 			m_players[i].m_unk0x24 = 0;
@@ -542,7 +542,7 @@ int cNetSession::FUN_004949a0(float p_time)
 			sNetPlayer* player = &m_players[i];
 			int id = player->m_id;
 			if (id != -1) {
-				if (id != g_unk0x549fbc->VTable0x60()) {
+				if (id != gpNetworkManager->VTable0x60()) {
 					if ((player->m_flags & 1) == 0) {
 						FUN_004942f0(id);
 						result = 0;
@@ -576,7 +576,7 @@ void cNetSession::FUN_00494a50()
 	int seed = m_unk0x2b08;
 	random->m_unk0x40 = seed;
 	random->m_unk0x44 = seed;
-	g_unk0x549fbc->VTable0x48(&msg, 8, 0x13, 0, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 8, 0x13, 0, m_pool.FUN_00495360());
 	if (m_mode == 1) {
 		m_serverState = 6;
 		m_countdown = 5.0f;
@@ -593,13 +593,13 @@ void cNetSession::FUN_00494ae0()
 	sNetMessage29 msg;
 	msg.m_type = 0x17;
 	msg.m_value = 0;
-	g_unk0x549fbc->VTable0x48(&msg, 8, 0x4b, 0, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 8, 0x4b, 0, m_pool.FUN_00495360());
 }
 
 // FUNCTION: LEGORACERS2 0x494b20
 void cNetSession::FUN_00494b20()
 {
-	int index = FUN_inline_FindPlayer(g_unk0x549fbc->VTable0x60());
+	int index = FUN_inline_FindPlayer(gpNetworkManager->VTable0x60());
 	m_players[index].m_unk0x30 = FUN_inline_NetSettings()->m_unk0x370;
 	*(sNetBlob*) &m_players[index].m_unk0x40 = FUN_inline_NetSettings()->m_blob;
 	m_players[index].m_name = FUN_inline_NetProfile()->m_name;
@@ -642,7 +642,7 @@ void cNetSession::FUN_00494d10(int p_id)
 		m_players[index].m_unk0x1c = 1;
 	}
 
-	if (p_id == g_unk0x549fbc->VTable0x60()) {
+	if (p_id == gpNetworkManager->VTable0x60()) {
 		if (m_mode == 1) {
 			m_serverState = 8;
 			return;
@@ -680,7 +680,7 @@ void cNetSession::FUN_00494de0()
 	sNetMessage29 msg;
 	msg.m_type = 0x1b;
 	msg.m_value = 0;
-	g_unk0x549fbc->VTable0x48(&msg, 8, 0xb, 0, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 8, 0xb, 0, m_pool.FUN_00495360());
 }
 
 // FUNCTION: LEGORACERS2 0x494e20
@@ -689,7 +689,7 @@ void cNetSession::FUN_00494e20()
 	sNetMessage29 msg;
 	msg.m_type = 0x1c;
 	msg.m_value = 1;
-	g_unk0x549fbc->VTable0x48(&msg, 8, 0xb, 0, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 8, 0xb, 0, m_pool.FUN_00495360());
 }
 
 // FUNCTION: LEGORACERS2 0x494e60
@@ -698,7 +698,7 @@ void cNetSession::FUN_00494e60()
 	sNetMessage29 msg;
 	msg.m_type = 0x1e;
 	msg.m_value = 1;
-	g_unk0x549fbc->VTable0x48(&msg, 8, 0xb, 0, m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 8, 0xb, 0, m_pool.FUN_00495360());
 }
 
 // FUNCTION: LEGORACERS2 0x494420
@@ -707,7 +707,7 @@ void cNetSession::FUN_00494420()
 	int count;
 	int ids[8];
 	sNetMessage16 msg;
-	g_unk0x549fbc->VTable0x68(ids, &count);
+	gpNetworkManager->VTable0x68(ids, &count);
 	cRandomFloat* rf = &FUN_004b99b0()->m_float1;
 	int n = FUN_inline_FloatToInt((FUN_inline_NextFloat(rf) - 1.0f) * 10.0f);
 	int i;
@@ -738,7 +738,7 @@ void cNetSession::FUN_00494420()
 	}
 
 	msg.m_type = 0x16;
-	maxTime = maxTime / (float) (int) (g_unk0x54a330->m_ticksPerFrame * 1000 / g_unk0x54a330->m_rate - 5);
+	maxTime = maxTime / (float) (int) (gpControlInterface->m_ticksPerFrame * 1000 / gpControlInterface->m_rate - 5);
 	int frames = FUN_inline_FloatToInt(maxTime);
 	msg.m_frames = frames + 5;
 	msg.m_unk0x0c = m_unk0x27f8;
@@ -762,7 +762,7 @@ void cNetSession::FUN_00494420()
 	}
 
 	msg.m_timer = timer;
-	g_unk0x549fbc->VTable0x48(&msg, 0xbc, 0xb, ids[0], m_pool.FUN_00495360());
+	gpNetworkManager->VTable0x48(&msg, 0xbc, 0xb, ids[0], m_pool.FUN_00495360());
 }
 
 // Drops the players that have been missing from the controller sync's list for more than two seconds
@@ -776,7 +776,7 @@ void cNetSession::FUN_00494670(float p_time)
 
 	int ids[8];
 	int i;
-	g_unk0x549fbc->VTable0x68(ids, &m_numPlayers);
+	gpNetworkManager->VTable0x68(ids, &m_numPlayers);
 
 	if (m_clientState >= 4 || m_serverState >= 2) {
 		for (int slot = 0; slot < 8; slot++) {
@@ -795,7 +795,7 @@ void cNetSession::FUN_00494670(float p_time)
 
 			if (!found) {
 				if ((*(float*) &player->m_unk0x18 = p_time + *(float*) &player->m_unk0x18) > k_unk0x5342b8) {
-					if (id == g_unk0x549fbc->VTable0x64() && m_mode == 2) {
+					if (id == gpNetworkManager->VTable0x64() && m_mode == 2) {
 						if (m_clientState == 4) {
 							FUN_00493930();
 							g_unk0x5544a8->FUN_0041dcc0(1, 1);

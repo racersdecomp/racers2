@@ -21,7 +21,7 @@ int g_unk0x6843b0;
 void cObjectList::FUN_004e7ae0(int* p_frame)
 {
 	if (!FUN_0049a760()->VTable0x14()) {
-		g_unk0x54a330->m_unk0x18 = *p_frame;
+		gpControlInterface->m_unk0x18 = *p_frame;
 	}
 }
 

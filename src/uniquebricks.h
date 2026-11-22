@@ -136,7 +136,7 @@ public:
 	int m_unk0x27a0c;                    // 0x27a0c
 };
 
-extern sFileName g_uniqueBricksFile;
+extern sFileName UniqueBrickNamesFile;
 
 int FUN_004059a0(const char* p_needle, const char* p_haystack); // substring test
 

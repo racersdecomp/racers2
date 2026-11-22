@@ -3,7 +3,7 @@
 
 #include "gmglobals.h"
 
-#include "controller.h" // g_unk0x549fbc (cControllerSync): VTable0x48 sends a message
+#include "controller.h" // gpNetworkManager (cControllerSync): VTable0x48 sends a message
 #include "stubs.h"
 
 // One player slot (0x334 bytes) of the structure behind g_unk0x5544b0.

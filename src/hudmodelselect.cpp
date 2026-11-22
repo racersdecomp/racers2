@@ -24,7 +24,7 @@ const float g_unk0x53063c = 25.0f;
 // GLOBAL: LEGORACERS2 0x56b990
 sHudVec2 g_unk0x56b990(0.4f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56b9d0
-sHudVec3 g_unk0x56b9d0(100.0f, 0.0f, 0.0f);
+sHudVec3 CarSelectPos(100.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56b9c0
 sHudVec3 g_unk0x56b9c0(116.0f, 8.4f, 10.0f);
 // GLOBAL: LEGORACERS2 0x56ba10
@@ -127,7 +127,7 @@ void cHudModelSelect::FUN_0042b920(int p_index)
 	sQuat rot;
 	(sVec3&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	rot.m_w = 1.0f;
-	m_view->FUN_0046a8e0(m_models[m_current], &g_unk0x56b9d0, &rot, 1);
+	m_view->FUN_0046a8e0(m_models[m_current], &CarSelectPos, &rot, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x42b990
@@ -165,7 +165,7 @@ int cHudModelSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
 				sQuat rot;
 				(sVec3&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 				rot.m_w = 1.0f;
-				m_view->FUN_0046a8e0(m_models[m_current], &g_unk0x56b9d0, &rot, 1);
+				m_view->FUN_0046a8e0(m_models[m_current], &CarSelectPos, &rot, 1);
 				*p_out = 3;
 			}
 		}
@@ -217,8 +217,8 @@ void cHudModelSelect::VTable0x00()
 	sHudVec2 min;
 	sHudVec2 max;
 	cMenuItem::VTable0x00();
-	min.m_x = (float) g_unk0x65307c->m_width;
-	max.m_x = (float) g_unk0x65307c->m_height;
+	min.m_x = (float) gpDisplayChars->m_width;
+	max.m_x = (float) gpDisplayChars->m_height;
 	if (min.m_x >= 0.001f && max.m_x >= 0.001f) {
 		float invW = 1.0f / min.m_x;
 		max.m_x = 1.0f / max.m_x;
@@ -308,8 +308,8 @@ void cHudModelSelect::FUN_0042bf00(sHudVec2* p_pos, sHudVec2* p_size)
 				sHudVec2 v = *p_size;
 				v *= -0.5f;
 				v += *p_pos;
-				float w = (float) g_unk0x65307c->m_width;
-				float h = (float) g_unk0x65307c->m_height;
+				float w = (float) gpDisplayChars->m_width;
+				float h = (float) gpDisplayChars->m_height;
 				m_camera->FUN_004ba810(sHudRect(FUN_inline_FloatToInt(v.m_x * w), FUN_inline_FloatToInt(v.m_y * h),
 					FUN_inline_FloatToInt(w * p_size->m_x), FUN_inline_FloatToInt(h * p_size->m_y)));
 			}

@@ -38,7 +38,7 @@ int sSphere::FUN_00509600(const sSphere* p_other)
 	}
 
 	float len = (float)sqrt(distSq);
-	cContactBuffer* buffer = g_unk0x679e30;
+	cContactBuffer* buffer = pCollisionManager;
 	sContact* contact = &buffer->m_contacts[buffer->m_count];
 	contact->m_unk0x4a &= 0xfffd;
 	contact->m_unk0x0c = m_centre;
@@ -50,7 +50,7 @@ int sSphere::FUN_00509600(const sSphere* p_other)
 	contact->m_unk0x00 = m_centre;
 	FUN_inline_SphereAddScaled(contact->m_unk0x00, contact->m_unk0x18, -m_radius);
 
-	cContactBuffer* b = g_unk0x679e30;
+	cContactBuffer* b = pCollisionManager;
 	if (b->m_count < 0xff) {
 		b->m_count++;
 	}

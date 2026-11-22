@@ -18,9 +18,9 @@
 
 // The SecondaryFX manager (g_unk0x5544a0, gameview.h view; its m_unk0x58 is secondaryfxmanager.h's
 // cUnk0x478bc0), the sprite table g_unk0x554488 (mousecursor.h sUnk0x554488) and the game state
-// g_unk0x53e3c0 (terrain.h sGameState) are Game Manager members (gmglobals.h).
+// gpRaceData (terrain.h sGameState) are Game Manager members (gmglobals.h).
 
-// The renderer g_unk0x549dfc, as far as this unit uses it.
+// The renderer gpRenderer, as far as this unit uses it.
 class cUnk0x549dfcBarsView {
 public:
 	virtual void VTable0x00() = 0;

@@ -126,8 +126,8 @@ struct sGfRace {
 	int m_unk0x1ac8[10];      // 0x1ac8
 };
 
-// g_unk0x53e3bc: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); sGfSettings is a view.
-// g_unk0x53e3c0: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); sGfRace is a view.
+// gpGameData: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); sGfSettings is a view.
+// gpRaceData: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); sGfRace is a view.
 
 // One player record of the race set-up: 0x344 bytes, from 0x4c in sGfRace (= sGamePlayerSlot, terrain.h).
 struct sGfCarData {
@@ -155,7 +155,7 @@ struct sGfPlayer {
 };
 inline sGfPlayer* GfPlayer(int p_index)
 {
-	return (sGfPlayer*) ((char*) ((sGfRace*) g_unk0x53e3c0) + 0x4c + p_index * sizeof(sGfPlayer));
+	return (sGfPlayer*) ((char*) ((sGfRace*) gpRaceData) + 0x4c + p_index * sizeof(sGfPlayer));
 }
 
 // The character table at 0x543734 (name, model, ...) and the model choice tables.
@@ -170,7 +170,7 @@ extern int g_unk0x53eef4[8];
 extern int g_unk0x53ee34[5];
 extern int g_unk0x53ee48[5];
 extern int g_unk0x53ee64[25];
-#define g_unk0x5538c8 g_uniqueBricksFile // uniquebricks.cpp
+#define g_unk0x5538c8 UniqueBrickNamesFile // uniquebricks.cpp
 // 0x5537e8 / 0x553140 are carbuilder.cpp g_uniqueBricksGeneric / UniqueBrickNamesWorldSpecific (read as file names).
 extern sFileName g_uniqueBricksGeneric;
 struct sBrickFileList;
@@ -453,7 +453,7 @@ typedef cFrontEnd cGfMenuF;
 typedef cGameManager cGfSaveSystem;
 // g_unk0x5544a8: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfMenuF is a view.
 
-// The renderer g_unk0x549dfc (cDisplay in display.h, which has other signatures for some of the
+// The renderer gpRenderer (cDisplay in display.h, which has other signatures for some of the
 // slots used here).
 class cGfDisplayView {
 public:

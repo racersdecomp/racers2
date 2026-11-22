@@ -131,8 +131,8 @@ void cShootingStars::FUN_004a2f10()
 	FUN_inline_StarSetShort(&m_mesh->m_unk0x00, 0);
 	FUN_inline_StarSetShort(&m_mesh->m_unk0x02, 0);
 	int numIndices = count * 6;
-	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cV4Renderer*) g_unk0x549dfc)->VTable0x44(0xd, count * 4, 1, 1);
-	m_mesh->m_unk0x10 = ((cV4Renderer*) g_unk0x549dfc)->VTable0x100(0, numIndices);
+	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cV4Renderer*) gpRenderer)->VTable0x44(0xd, count * 4, 1, 1);
+	m_mesh->m_unk0x10 = ((cV4Renderer*) gpRenderer)->VTable0x100(0, numIndices);
 
 	// One layer: id 0, no texture.
 	FUN_inline_StarResetLayers(&m_mesh->m_layers);
@@ -163,7 +163,7 @@ void cShootingStars::FUN_004a2f10()
 	m_color = *(unsigned int*) &sColor(0, 0xb0, 0xff, 0);
 	m_dir = sVec3C(1.0f, 0.0f, 0.0f);
 	m_threshold = 1.0f - m_params.m_rate / ((float) (int) g_unk0x579140 * 0.25f);
-	((cV4Renderer*) g_unk0x549dfc)->VTable0x48(m_mesh);
+	((cV4Renderer*) gpRenderer)->VTable0x48(m_mesh);
 }
 
 // The drop of the sky dome at a distance (k * d^2).
@@ -335,8 +335,8 @@ void cShootingStars::VTable0x34(int p_unused)
 		sQuat rot;
 		*(sVec3*) &rot = pos;
 		rot.m_w = 1.0f;
-		((cV4Renderer*) g_unk0x549dfc)->VTable0x2c(&rot, &g_unk0x679ef0->m_pos);
-		((cV4Renderer*) g_unk0x549dfc)->VTable0x4c(m_mesh);
+		((cV4Renderer*) gpRenderer)->VTable0x2c(&rot, &gpCurrentCamera->m_pos);
+		((cV4Renderer*) gpRenderer)->VTable0x4c(m_mesh);
 	}
 }
 

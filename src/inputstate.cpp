@@ -38,24 +38,24 @@ void cInputState::FUN_0042af70()
 	cHudResources* game = g_unk0x554470;
 	int device;
 
-	if (g_unk0x549e80->VTable0x10(0, 3)) {
+	if (gpInputSystem->VTable0x10(0, 3)) {
 		FUN_0042b1e0(0);
 	}
-	if (g_unk0x549e80->VTable0x10(1, 3)) {
+	if (gpInputSystem->VTable0x10(1, 3)) {
 		FUN_0042b1e0(1);
 	}
-	if (g_unk0x549e80->VTable0x10(0, 1)) {
+	if (gpInputSystem->VTable0x10(0, 1)) {
 		FUN_0042b1e0(2);
 	}
 
 	for (device = 0; device < 4; device++) {
 		if (FUN_0042b200(device)) {
 			if (device != 3) {
-				g_unk0x54a330->FUN_004b8040(game, device, 0, 0);
-				g_unk0x54a330->FUN_004b7f60(game, device, 0, 1)->m_unk0x174 = 1;
+				gpControlInterface->FUN_004b8040(game, device, 0, 0);
+				gpControlInterface->FUN_004b7f60(game, device, 0, 1)->m_unk0x174 = 1;
 			}
 			else {
-				g_unk0x54a330->FUN_004b8040(game, 3, 1, 0);
+				gpControlInterface->FUN_004b8040(game, 3, 1, 0);
 			}
 
 			switch (device) {
@@ -77,7 +77,7 @@ void cInputState::FUN_0042af70()
 						binding.m_inputType = 6;
 						binding.m_inputIndex = g_inputKeysB[j - 2];
 					}
-					g_unk0x54a330->FUN_004b8220(game, device, &binding);
+					gpControlInterface->FUN_004b8220(game, device, &binding);
 				}
 				break;
 			}
@@ -97,12 +97,12 @@ void cInputState::FUN_0042af70()
 						binding.m_targetIndex = j - 4;
 						binding.m_inputIndex = g_inputKeysA[j];
 					}
-					g_unk0x54a330->FUN_004b8220(game, 2, &binding);
+					gpControlInterface->FUN_004b8220(game, 2, &binding);
 				}
 				binding.m_target = 3;
 				binding.m_targetIndex = 9;
 				binding.m_inputIndex = 1;
-				g_unk0x54a330->FUN_004b8220(game, 2, &binding);
+				gpControlInterface->FUN_004b8220(game, 2, &binding);
 				break;
 			}
 			case 3: {
@@ -122,7 +122,7 @@ void cInputState::FUN_0042af70()
 						binding.m_inputType = 6;
 						binding.m_inputIndex = j - 2;
 					}
-					g_unk0x54a330->FUN_004b8220(game, 3, &binding);
+					gpControlInterface->FUN_004b8220(game, 3, &binding);
 				}
 				break;
 			}
@@ -154,7 +154,7 @@ void cInputState::FUN_0042b220(int p_mask)
 			raw.m_axes = 0;
 			raw.m_buttons[0] = 0;
 			raw.m_buttons[1] = 0;
-			g_unk0x54a330->FUN_004b8250(game, (sControllerState*) &raw, i, i != 3);
+			gpControlInterface->FUN_004b8250(game, (sControllerState*) &raw, i, i != 3);
 			m_devices[i].FUN_004b92b0(&raw);
 			if (i == 3) {
 				m_raw3 = raw;

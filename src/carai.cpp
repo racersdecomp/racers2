@@ -142,7 +142,7 @@ static float g_unk0x56f7cc = 1.0f / k_unk0x532058;
 static float g_unk0x56f7c8 = k_unk0x5320ac * k_unk0x5320ac;
 
 // GLOBAL: LEGORACERS2 0x56f7dc
-static float g_unk0x56f7dc = (float) cos((float) (c_pi * 0.0055555557f) * 20.0f);
+static float PickupMaxDotP = (float) cos((float) (c_pi * 0.0055555557f) * 20.0f);
 
 // A random float in [0, 1) from the shared generator (0 when it is not enabled).
 static inline float FUN_inline_RandFloat(cRandom* p_random)
@@ -494,7 +494,7 @@ void cCarAIObject::FUN_00459460()
 		rec.m_unk0x00 = m_unk0x58->m_unk0x1bc;
 		rec.m_unk0x04 = 8;
 		FUN_inline_AIEvents()->VTable0x3c(&g_playerDemandsWeapon, &rec);
-		FUN_inline_AIEvents()->VTable0x3c(&g_playerFiresWeapon, m_unk0x58->m_unk0x1bc);
+		FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerFiresWeapon, m_unk0x58->m_unk0x1bc);
 	}
 	float f = m_unk0x320 - 0.05f;
 	m_unk0x31c = 0;
@@ -595,7 +595,7 @@ void cCarAIObject::FUN_004595c0(float p_time)
 	if (0 < m_unk0x1f4) {
 		sCarAINear* entry = m_unk0x74;
 		do {
-			if (entry->m_unk0x04 > g_unk0x56f7dc && entry->m_unk0x00 < dist) {
+			if (entry->m_unk0x04 > PickupMaxDotP && entry->m_unk0x00 < dist) {
 				m_unk0x284 = entry->m_unk0x08;
 				FUN_00457ab0();
 			}
@@ -1351,7 +1351,7 @@ void cCarAIObject::FUN_004577b0()
 					}
 					break;
 				case 2:
-					if (m_unk0x74[i].m_unk0x04 > g_unk0x56f7dc) {
+					if (m_unk0x74[i].m_unk0x04 > PickupMaxDotP) {
 						found = FUN_00458340();
 					}
 					break;
@@ -1841,7 +1841,7 @@ void cCarAIObject::FUN_00459180()
 			else if (dot < -1.0f) {
 				dot = -1.0f;
 			}
-			if (dot > g_unk0x56f7dc) {
+			if (dot > PickupMaxDotP) {
 				m_unk0x5c.m_flags = m_unk0x5c.m_flags | 8;
 				F(float, 0x2e4) = k_unk0x5320b4;
 				return;

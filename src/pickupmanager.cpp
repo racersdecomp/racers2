@@ -170,14 +170,14 @@ void cPickupManager::VTable0x3c(const sName24* p_name, void* p_data)
 {
 	sName24* name = (sName24*) p_name;
 	int* data = (int*) p_data;
-	if (name->FUN_inline_Equals(&g_playerWantsWeapon)) {
+	if (name->FUN_inline_Equals(&LRMSG_PlayerWantsWeapon)) {
 		if (FUN_004900d0((cObject*) data[0]) == 1 && data[1]) {
 			((cPickupWeaponUser*) data[1])->FUN_00489850();
 			((cPickupWeaponUser*) data[1])->FUN_004896e0(3);
 		}
 	} else if (name->FUN_inline_Equals(&g_playerDemandsWeapon)) {
 		FUN_00490100((cObject*) data[0], data[1]);
-	} else if (name->FUN_inline_Equals(&g_playerFiresWeapon)) {
+	} else if (name->FUN_inline_Equals(&LRMSG_PlayerFiresWeapon)) {
 		cPickupItem* item = FUN_00490130((cObject*) p_data);
 		if (item) {
 			if (item->m_state == 2) {
@@ -459,7 +459,7 @@ void cPickupManager::FUN_004906f0(float* p_out, sPickupRacer* p_racer)
 		*out++ = 0.0f;
 	}
 
-	switch (g_unk0x53e3c0->m_unk0x08) {
+	switch (gpRaceData->m_unk0x08) {
 	case 3:
 		p_out[0] = 20.0f;
 		p_out[1] = 0.0f;
@@ -481,9 +481,9 @@ void cPickupManager::FUN_004906f0(float* p_out, sPickupRacer* p_racer)
 	default: {
 		int place = p_racer->m_progress->m_place - 1;
 		for (i = 0; i < 7; i++) {
-			if (g_unk0x53e3c0->m_numPlayers <= 4) {
+			if (gpRaceData->m_numPlayers <= 4) {
 				p_out[i] = g_unk0x5340e0[place][i];
-			} else if (g_unk0x53e3c0->m_numPlayers <= 6) {
+			} else if (gpRaceData->m_numPlayers <= 6) {
 				p_out[i] = g_unk0x534038[place][i];
 			} else {
 				p_out[i] = g_unk0x533f58[place][i];

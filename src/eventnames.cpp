@@ -21,13 +21,13 @@ sName24 g_hitAGoldenBrick = sName24("HIT A GOLDEN BRICK");
 sName24 g_hitABonusVortex = sName24("HIT A BONUS VORTEX");
 
 // GLOBAL: LEGORACERS2 0x576f80
-sName24 g_playerWantsWeapon = sName24("PLAYER WANTS WEAPON");
+sName24 LRMSG_PlayerWantsWeapon = sName24("PLAYER WANTS WEAPON");
 
 // GLOBAL: LEGORACERS2 0x576ff8
 sName24 g_playerDemandsWeapon = sName24("PLAYER DEMANDS WEAPON");
 
 // GLOBAL: LEGORACERS2 0x577010
-sName24 g_playerFiresWeapon = sName24("PLAYER FIRES WEAPON");
+sName24 LRMSG_PlayerFiresWeapon = sName24("PLAYER FIRES WEAPON");
 
 // GLOBAL: LEGORACERS2 0x576fc8
 sName24 g_hitByCorkScrew = sName24("HIT BY CORK SCREW");
@@ -36,13 +36,13 @@ sName24 g_hitByCorkScrew = sName24("HIT BY CORK SCREW");
 sName24 g_hitBySlizer = sName24("HIT BY SLIZER");
 
 // GLOBAL: LEGORACERS2 0x576fe0
-sName24 g_hitByBloodhound = sName24("HIT BY BLOODHOUND");
+sName24 LRMSG_HitByBloodhound = sName24("HIT BY BLOODHOUND");
 
 // GLOBAL: LEGORACERS2 0x576f68
 sName24 g_hitABonusPickup = sName24("HIT A BONUS PICKUP");
 
 // GLOBAL: LEGORACERS2 0x577030
-sName24 g_hitARacer = sName24("HIT A RACER");
+sName24 LRMSG_HitRacer = sName24("HIT A RACER");
 
 // GLOBAL: LEGORACERS2 0x576f98
 sName24 g_hitAnIceSpike = sName24("HIT AN ICE SPIKE");

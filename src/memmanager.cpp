@@ -6,7 +6,7 @@
 
 // Free list, sorted by address.
 // GLOBAL: LEGORACERS2 0x578c58
-sMemBlock* g_freeHead;
+sMemBlock* gpHeaders;
 
 // GLOBAL: LEGORACERS2 0x578c5c
 sMemBlock* g_freeTail;
@@ -19,7 +19,7 @@ unsigned int g_unk0x578c68;
 
 // Next-fit search position in the free list.
 // GLOBAL: LEGORACERS2 0x578c98
-sMemBlock* g_freeRover;
+sMemBlock* gpCurr;
 
 // GLOBAL: LEGORACERS2 0x578c9c
 int cMemManager::g_unk0x578c9c;
@@ -66,7 +66,7 @@ cMemManager::cMemManager()
 	m_unk0x0c = 0;
 	m_busy = 0;
 	m_useCrt = 0;
-	g_freeRover = NULL;
+	gpCurr = NULL;
 
 	unsigned int size = FUN_0049a760()->VTable0x4c();
 
@@ -89,9 +89,9 @@ cMemManager::cMemManager()
 	InitBlock(m_heap, m_heapEnd, size);
 
 	sMemBlock* block = m_heap;
-	g_freeHead = block;
+	gpHeaders = block;
 	g_freeTail = block;
-	g_freeRover = block;
+	gpCurr = block;
 	block->m_next = NULL;
 	block->m_prev = NULL;
 	m_freeUnits = block->m_size;
@@ -193,7 +193,7 @@ void* cMemManager::AllocBlock(unsigned int p_size, int p_front)
 	sMemBlock* block;
 
 	if (p_front) {
-		block = FindNextFit(&g_freeRover, units);
+		block = FindNextFit(&gpCurr, units);
 	}
 	else {
 		block = FindFromEnd(&g_freeTail, units);
@@ -209,9 +209,9 @@ void* cMemManager::AllocBlock(unsigned int p_size, int p_front)
 	if (remain <= 1) {
 		// Use the whole block.
 		if (p_front) {
-			g_freeRover = g_freeRover->m_next;
-			if (!g_freeRover) {
-				g_freeRover = g_freeHead;
+			gpCurr = gpCurr->m_next;
+			if (!gpCurr) {
+				gpCurr = gpHeaders;
 			}
 		}
 		else {
@@ -222,7 +222,7 @@ void* cMemManager::AllocBlock(unsigned int p_size, int p_front)
 			block->m_prev->m_next = block->m_next;
 		}
 		else {
-			g_freeHead = block->m_next;
+			gpHeaders = block->m_next;
 		}
 
 		if (block->m_next) {
@@ -235,7 +235,7 @@ void* cMemManager::AllocBlock(unsigned int p_size, int p_front)
 		block->m_next = NULL;
 		block->m_prev = NULL;
 
-		if (block == g_freeRover) {
+		if (block == gpCurr) {
 			UpdateRover();
 		}
 
@@ -258,7 +258,7 @@ void* cMemManager::AllocBlock(unsigned int p_size, int p_front)
 		alloc->m_prev = NULL;
 
 		if (!block->m_prev) {
-			g_freeHead = block;
+			gpHeaders = block;
 		}
 		else {
 			block->m_prev->m_next = block;
@@ -271,10 +271,10 @@ void* cMemManager::AllocBlock(unsigned int p_size, int p_front)
 			g_freeTail = block;
 		}
 
-		g_freeRover = block;
-		g_freeRover = g_freeRover->m_next;
-		if (!g_freeRover) {
-			g_freeRover = g_freeHead;
+		gpCurr = block;
+		gpCurr = gpCurr->m_next;
+		if (!gpCurr) {
+			gpCurr = gpHeaders;
 		}
 	}
 	else {
@@ -294,9 +294,9 @@ void* cMemManager::AllocBlock(unsigned int p_size, int p_front)
 void cMemManager::FreeBlock(void* p_ptr)
 {
 	sMemBlock* block = (sMemBlock*) p_ptr - 1;
-	sMemBlock* prev = g_freeHead;
+	sMemBlock* prev = gpHeaders;
 	sMemBlock* next = prev->m_next;
-	sMemBlock** link = &g_freeHead;
+	sMemBlock** link = &gpHeaders;
 
 	m_freeUnits += block->m_size;
 
@@ -396,18 +396,18 @@ void cMemManager::FreeBlock(void* p_ptr)
 // FUNCTION: LEGORACERS2 0x4a4480
 void cMemManager::UpdateRover()
 {
-	sMemBlock* block = g_freeHead;
+	sMemBlock* block = gpHeaders;
 	sMemBlock* last;
 
 	do {
 		if (block->m_next) {
-			if (g_freeRover >= block && g_freeRover < block->m_next) {
-				g_freeRover = block;
+			if (gpCurr >= block && gpCurr < block->m_next) {
+				gpCurr = block;
 				return;
 			}
 		}
-		else if (block >= g_freeRover) {
-			g_freeRover = block;
+		else if (block >= gpCurr) {
+			gpCurr = block;
 			return;
 		}
 
@@ -415,7 +415,7 @@ void cMemManager::UpdateRover()
 		block = block->m_next;
 	} while (block);
 
-	g_freeRover = last;
+	gpCurr = last;
 }
 
 // FUNCTION: LEGORACERS2 0x4a44c0
@@ -427,7 +427,7 @@ sMemBlock* cMemManager::FindNextFit(sMemBlock** p_start, unsigned int p_units)
 		if (block->m_size < p_units) {
 			block = block->m_next;
 			if (!block) {
-				block = g_freeHead;
+				block = gpHeaders;
 			}
 		}
 		else {

@@ -238,7 +238,7 @@ sCbVec3Init g_unk0x5715f8(10000.0f, 10000.0f, 10000.0f);
 
 // 0x4674f0
 // GLOBAL: LEGORACERS2 0x571498
-sCbVec3Init g_unk0x571498(0.0f, -10.0f, 10.0f);
+sCbVec3Init CarBuilderCarPosition(0.0f, -10.0f, 10.0f);
 
 // 0x467520
 // GLOBAL: LEGORACERS2 0x5714a8
@@ -290,7 +290,7 @@ sCbVec3Init g_unk0x5715d0(0.0f, 1.0f, 0.0f);
 
 // 0x467760
 // GLOBAL: LEGORACERS2 0x5715e8
-sCbVec3Init g_unk0x5715e8(0.0f, 1000.0f, -2000.0f);
+sCbVec3Init CarDisplayCarPosition(0.0f, 1000.0f, -2000.0f);
 
 // 0x467790
 // GLOBAL: LEGORACERS2 0x5714b0
@@ -435,7 +435,7 @@ void cCarBuilderScreen::FUN_00467ba0(sFont* p_font, int p_a)
 
 	sCBScreenDDesc desc(
 		sCBScreenDHead(2, sName24(g_unk0x553888), sName24("NoName")),
-		m_unk0x00, *(sVec3*) &g_unk0x571498, *(sBrickCell*) &g_unk0x5714a8, *(sBrickCell*) &g_unk0x571610
+		m_unk0x00, *(sVec3*) &CarBuilderCarPosition, *(sBrickCell*) &g_unk0x5714a8, *(sBrickCell*) &g_unk0x571610
 	);
 
 	m_object = (cCarBuilderObject*) new cCarBuilder((sObjectDesc*) &desc);
@@ -479,7 +479,7 @@ void cCarBuilderScreen::FUN_00467e50()
 	for (int i = 13; i >= 0; i--) {
 		cModel* model = ((cModel**) m_wheelModels)[i];
 		if (model) {
-			if (g_modelCache.FUN_004a7a70(model)) {
+			if (ModelTracker.FUN_004a7a70(model)) {
 				((cModel**) m_wheelModels)[i] = 0;
 			}
 		}
@@ -512,7 +512,7 @@ void cCarBuilderScreen::FUN_00467eb0()
 			m_countA++;
 		}
 	}
-	int* entry = (int*) (m_player * 0x17a0 + (int) g_unk0x53e3bc + 0x94c);
+	int* entry = (int*) (m_player * 0x17a0 + (int) gpGameData + 0x94c);
 	for (int j = 0; j < 8; j++) {
 		if (*entry) {
 			m_list[n++] = entry;
@@ -541,7 +541,7 @@ void cCarBuilderScreen::FUN_00467f50()
 // FUNCTION: LEGORACERS2 0x467f80
 void cCarBuilderScreen::FUN_00467f80(int p_slot)
 {
-	sCarBuilderSave* dst = (sCarBuilderSave*) (m_player * 0x17a0 + (int) g_unk0x53e3bc + 0x94c);
+	sCarBuilderSave* dst = (sCarBuilderSave*) (m_player * 0x17a0 + (int) gpGameData + 0x94c);
 	if (p_slot == -1) {
 		int i = 0;
 		while (1) {
@@ -788,20 +788,20 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 						m_unk0x10 |= 8;
 						((cCarBuilder*) m_object)->FUN_004033c0();
 						((cCarBuilder*) m_object)->FUN_00403060(0);
-						*(sCarBuilderSave*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x6c) = *(sCarBuilderSave*) ((char*) m_object + 0x1a8);
-						m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x6c), (sHudVec3*) &g_unk0x571498, &sCbIdentityQuat(), 0);
+						*(sCarBuilderSave*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c) = *(sCarBuilderSave*) ((char*) m_object + 0x1a8);
+						m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c), (sHudVec3*) &CarBuilderCarPosition, &sCbIdentityQuat(), 0);
 						m_menuB.FUN_004618d0(10);
 					}
 					else {
-						*(sCarBuilderSave*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x6c) = *(sCarBuilderSave*) m_list[m_selected];
+						*(sCarBuilderSave*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c) = *(sCarBuilderSave*) m_list[m_selected];
 						m_state = 3;
 					}
 					{
-						char* rec = (char*) g_unk0x53e3c0 + m_unk0x0c * 0x344;
+						char* rec = (char*) gpRaceData + m_unk0x0c * 0x344;
 						int count = *(int*) (rec + 0x6c);
 						int* e = (int*) (rec + count * 0x14 + 0x7c);
 						((cCarBuilder*) m_object)->m_uniqueBricks->FUN_00405cf0(e[3], e[4], (sVec3*) (rec + 0x360), 0);
-						*(void**) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x36c) = &g_unk0x570e08[*(int*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x74)];
+						*(void**) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x36c) = &g_unk0x570e08[*(int*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x74)];
 					}
 				}
 				else {
@@ -820,7 +820,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 				sound = 0;
 				if (sel.m_id == 0) {
 					int n;
-					sCarBuilderSave* save = (sCarBuilderSave*) ((char*) g_unk0x53e3bc + m_player * 0x17a0 + 0x94c);
+					sCarBuilderSave* save = (sCarBuilderSave*) ((char*) gpGameData + m_player * 0x17a0 + 0x94c);
 					for (n = 0; n < 8; n++, save++) {
 						if (save->m_data[0] == 0) {
 							break;
@@ -843,7 +843,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 			else if (sel.m_row == 0xb) {
 				sound = 0;
 				FUN_00467f80(sel.m_id);
-				m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3bc + (sel.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &g_unk0x571498, &sCbIdentityQuat(), 0);
+				m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) gpGameData + (sel.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &CarBuilderCarPosition, &sCbIdentityQuat(), 0);
 				m_state = 3;
 				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
 			}
@@ -859,7 +859,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 			else {
 				sound = 7;
 				((cCarBuilder*) m_object)->FUN_00401830(sel.m_id, 0);
-				((cCarBuilder*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &g_unk0x571498), 0);
+				((cCarBuilder*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &CarBuilderCarPosition), 0);
 				m_state = 2;
 				m_menuB.FUN_004611c0();
 			}
@@ -949,17 +949,17 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 			m_menuB.FUN_00461b10(&sel2);
 			if (bSlot) {
 				m_selected = sel2.m_id;
-				m_unk0x24->FUN_0046a8e0((sHudModel*) m_list[sel2.m_id], (sHudVec3*) &g_unk0x5715e8, &sCbIdentityQuat(), 0);
+				m_unk0x24->FUN_0046a8e0((sHudModel*) m_list[sel2.m_id], (sHudVec3*) &CarDisplayCarPosition, &sCbIdentityQuat(), 0);
 			}
 			else if (bList) {
-				m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) g_unk0x53e3bc + (sel2.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &g_unk0x571498, &sCbIdentityQuat(), 0);
+				m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) gpGameData + (sel2.m_id + m_player * 8) * 0x2f4 + 0x94c), (sHudVec3*) &CarBuilderCarPosition, &sCbIdentityQuat(), 0);
 			}
 			else {
 				if (m_object->m_unk0x68 != 0) {
 					((cCarBuilder*) m_object)->FUN_00401bd0();
 				}
 				((cCarBuilder*) m_object)->FUN_00401830(sel2.m_id, 0);
-				((cCarBuilder*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &g_unk0x571498), 0);
+				((cCarBuilder*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &CarBuilderCarPosition), 0);
 			}
 		}
 		break;
@@ -976,7 +976,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 				}
 				else {
 					((cCarBuilder*) m_object)->FUN_00401830(r, 0);
-					((cCarBuilder*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &g_unk0x571498), 0);
+					((cCarBuilder*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &CarBuilderCarPosition), 0);
 					m_unk0x10 |= 0x1000;
 				}
 			}
@@ -1135,7 +1135,7 @@ void cCarBuilderScreen::FUN_00468f40()
 
 			int n = last - first + 1;
 			for (k = 0; k < 8; k++) {
-				int save = world * 0x17a0 + (int) g_unk0x53e3bc + k * 0x2f4 + 0x94c;
+				int save = world * 0x17a0 + (int) gpGameData + k * 0x2f4 + 0x94c;
 				FUN_004694b0(n, k + 0x25, save, &desc);
 				m_menuB.FUN_00460b60((sItemDesc*) &desc, mask);
 				FUN_00469530(k, save, &desc);
@@ -1458,7 +1458,7 @@ void cCarBuilderScreen::FUN_004697a0()
 	if (m_unk0x27dc == -1) {
 		m_unk0x27dc = g_unk0x554470->FUN_00429180((cObject**) &m_unk0x27d8);
 	}
-	sCbSliderRect r = *(sCbSliderRect*) ((char*) g_unk0x53e3c0 + m_unk0x0c * 0x344 + 0x370);
+	sCbSliderRect r = *(sCbSliderRect*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x370);
 	int v0 = r.m_v0;
 	int v1 = r.m_v1;
 	int v2 = r.m_v2;
@@ -1554,9 +1554,9 @@ void cCarBuilderScreen::FUN_00469aa0()
 	for (int i = 0; i < 2; i++) {
 		m_handles2[i] = g_unk0x554470->FUN_004290b0((cObject**) &m_handles2[i + 2]);
 	}
-	float width = (float) g_unk0x65307c->m_width;
+	float width = (float) gpDisplayChars->m_width;
 	cHudCamera* camera = (cHudCamera*) m_ptrs2[0];
-	float height = (float) g_unk0x65307c->m_height;
+	float height = (float) gpDisplayChars->m_height;
 	int y1 = FUN_inline_FloatToInt(g_unk0x5327bc * height);
 	int x1 = FUN_inline_FloatToInt(g_unk0x5327b8 * width);
 	int y0 = FUN_inline_FloatToInt(g_unk0x5327b4 * height);
@@ -1589,13 +1589,13 @@ void cCarBuilderScreen::FUN_00469c50(float p_dt)
 	sVec3 base;
 
 	if (m_unk0x10 & 4) {
-		off = g_unk0x571498;
+		off = CarBuilderCarPosition;
 		base = g_unk0x5715c0;
 		scale = 1.2f;
 	}
 	else {
 		base = g_unk0x571470;
-		off = g_unk0x5715e8;
+		off = CarDisplayCarPosition;
 		float* box = (float*) *(int*) ((char*) m_unk0x24 + 0xc);
 		if (box != 0) {
 			if (m_selected > -1) {
@@ -1743,9 +1743,9 @@ void cCarBuilderScreen::FUN_0046a100(sVec3* p_out)
 		else {
 			ok = m_object->FUN_00401f80(p_out, 1);
 		}
-		p_out->m_x = g_unk0x571498.m_x + p_out->m_x;
-		p_out->m_y = g_unk0x571498.m_y + p_out->m_y;
-		p_out->m_z = g_unk0x571498.m_z + p_out->m_z;
+		p_out->m_x = CarBuilderCarPosition.m_x + p_out->m_x;
+		p_out->m_y = CarBuilderCarPosition.m_y + p_out->m_y;
+		p_out->m_z = CarBuilderCarPosition.m_z + p_out->m_z;
 	}
 	else {
 		if (m_selected <= -1) {
@@ -1759,9 +1759,9 @@ void cCarBuilderScreen::FUN_0046a100(sVec3* p_out)
 		int a = rec->m_a;
 		int b = rec->m_b;
 		ok = m_object->m_unk0x1a0->FUN_00405cf0(a, b, p_out, 1);
-		p_out->m_x = g_unk0x5715e8.m_x + p_out->m_x;
-		p_out->m_y = g_unk0x5715e8.m_y + p_out->m_y;
-		p_out->m_z = g_unk0x5715e8.m_z + p_out->m_z;
+		p_out->m_x = CarDisplayCarPosition.m_x + p_out->m_x;
+		p_out->m_y = CarDisplayCarPosition.m_y + p_out->m_y;
+		p_out->m_z = CarDisplayCarPosition.m_z + p_out->m_z;
 	}
 	if (ok) {
 		return;

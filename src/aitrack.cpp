@@ -598,7 +598,7 @@ void cAIQuad::FUN_004b5a60()
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumPrims(4);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumVertices(4);
 	sModelMesh* mesh = m_model->m_groups[0].m_meshes;
-	mesh->FUN_inline_SetVertices((cVertexBufferView*) ((cDisplay*) g_unk0x549dfc)->FUN_004e94b0(0xb, (unsigned short) FUN_inline_GetNumVertices(mesh), 1, 0));
+	mesh->FUN_inline_SetVertices((cVertexBufferView*) ((cDisplay*) gpRenderer)->FUN_004e94b0(0xb, (unsigned short) FUN_inline_GetNumVertices(mesh), 1, 0));
 
 	sVertexSource source;
 	FUN_inline_InitSource(source, 0xb, 4, 1, 4);

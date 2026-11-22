@@ -111,7 +111,7 @@ void cWeaponPickup::FUN_004a2f10()
 	m_unk0xbc = zero;
 	m_unk0xc4 = (float) zero;
 	m_unk0xc8 = (float) zero;
-	if (g_unk0x53e3c0->m_unk0x08 == 5) {
+	if (gpRaceData->m_unk0x08 == 5) {
 		FUN_004896e0(zero);
 	}
 	else {

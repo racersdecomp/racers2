@@ -66,7 +66,7 @@ public:
 	virtual void VTable0x90(int p_a, const float* p_uv);  // set texture coordinates
 };
 
-// The renderer g_unk0x549dfc with the slots the ring creation needs (model.h's view has the
+// The renderer gpRenderer with the slots the ring creation needs (model.h's view has the
 // vertex buffer factory with three parameters).
 class cShockRenderer {
 public:

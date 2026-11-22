@@ -410,7 +410,7 @@ void cBonusPeople::FUN_00498fe0()
 {
 	cBonusPerson* person = m_people[m_unk0x1f8];
 	sQuat* rot = m_unk0xe0->m_unk0x1f8->GetRot();
-	sBonusPlayerSlot* slot = g_unk0x53e3c0->FUN_inline_BonusSlot(m_unk0xe0->m_unk0x58);
+	sBonusPlayerSlot* slot = gpRaceData->FUN_inline_BonusSlot(m_unk0xe0->m_unk0x58);
 	sVec3 v = slot->m_unk0x00;
 	sMatrix33 m;
 

@@ -43,7 +43,7 @@ struct sGamePlayerSlot {
 };
 
 // The "Game Manager" data (pointer at 0x53e3c0).
-// Pointed to by g_unk0x53e3c0; m_unk0x48 is set to the current terrain object. The name is unknown.
+// Pointed to by gpRaceData; m_unk0x48 is set to the current terrain object. The name is unknown.
 // sg7 (sUnk0x53e3c0) and g16 (start lights) use the same global; g16 reads 0x00 - 0x10.
 // Per-player record in sGameState as bonuspeople.cpp uses it (= sGamePlayerSlot from 0x314).
 struct sBonusPlayerSlot {
@@ -96,7 +96,7 @@ public:
 
 // The initialised pointer at 0x53e3c0 = &g_unk0x5543f8 + 0x80ec (inside the Game Manager,
 // gamemanager.h; defined in gamemgr.cpp).
-extern sGameState* g_unk0x53e3c0;
+extern sGameState* gpRaceData;
 
 // sGameSettings (the pointer at 0x53e3bc): gamemanager.h.
 

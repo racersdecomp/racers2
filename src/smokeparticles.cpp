@@ -23,7 +23,7 @@ struct sSmokeNodeState {
 // Inline wrapper: its float parameters are stored from the FPU before being pushed.
 inline void FUN_inline_SetTexture(int p_texture, int p_unk, float p_a, float p_b)
 {
-	((cUnk0x549dfcEffectView*) g_unk0x549dfc)->VTable0x144(p_texture, p_unk, p_a, p_b);
+	((cUnk0x549dfcEffectView*) gpRenderer)->VTable0x144(p_texture, p_unk, p_a, p_b);
 }
 
 // sUnk0x67a318Tex without constructors (the original builds it from plain temporaries).
@@ -48,7 +48,7 @@ inline sSmokeUv FUN_inline_Uv(float p_u, float p_v)
 // FUNCTION: LEGORACERS2 0x470110
 void cSmokeParticles::Initialise()
 {
-	m_texture = ((cUnk0x549dfcEffectView*) g_unk0x549dfc)->FUN_004c0b70("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
+	m_texture = ((cUnk0x549dfcEffectView*) gpRenderer)->FUN_004c0b70("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
 	m_count = 0;
 }
 
@@ -63,7 +63,7 @@ void cSmokeParticles::VTable0x10()
 	}
 
 	m_count = 0;
-	((cUnk0x549dfcEffectView*) g_unk0x549dfc)->FUN_004c0ee0(m_texture, 1);
+	((cUnk0x549dfcEffectView*) gpRenderer)->FUN_004c0ee0(m_texture, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x470190
@@ -136,7 +136,7 @@ int cSmokeParticles::VTable0x04()
 void cSmokeParticles::VTable0x08()
 {
 	if (m_count != 0) {
-		((cUnk0x549dfcEffectView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(4, 0, this, 0);
+		((cUnk0x549dfcEffectView*) gpRenderer)->m_unk0x7c->VTable0x00(4, 0, this, 0);
 	}
 }
 
@@ -145,15 +145,15 @@ void cSmokeParticles::VTable0x0c(int p_a)
 {
 	sUnk0x67a318Node** slot = m_particles;
 
-	((cUnk0x549dfcEffectView*) g_unk0x549dfc)->VTable0x124(5);
+	((cUnk0x549dfcEffectView*) gpRenderer)->VTable0x124(5);
 	sUnk0x67a318Node* first = *slot;
 	FUN_inline_SetTexture(first->m_unk0x20.m_unk0x00, first->m_unk0x48, first->m_unk0x38, first->m_unk0x34);
 
 	for (int i = 0; i < m_count; i++, slot++) {
-		((cUnk0x549dfcEffectView*) g_unk0x549dfc)->VTable0x148(*slot);
+		((cUnk0x549dfcEffectView*) gpRenderer)->VTable0x148(*slot);
 	}
 
-	((cUnk0x549dfcEffectView*) g_unk0x549dfc)->VTable0x124(6);
+	((cUnk0x549dfcEffectView*) gpRenderer)->VTable0x124(6);
 }
 
 // FUNCTION: LEGORACERS2 0x470430

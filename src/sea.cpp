@@ -119,7 +119,7 @@ void cSea::FUN_004a2f10()
 	material.m_power = 0.0f;
 	material.m_unk0x48 = 1;
 	cSeaRenderer* renderer;
-	m_unk0x1d8 = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c0770((sMaterialInfo*) &material, 1);
+	m_unk0x1d8 = ((cUnk0x549dfcView*) gpRenderer)->FUN_004c0770((sMaterialInfo*) &material, 1);
 	m_unk0x1e0 = -1;
 	m_unk0x1dc = -1;
 	m_unk0x1dc = g_renderer->FUN_004c0b70((const char*) &m_desc.m_texture, 0, -1, 1, 1);
@@ -131,9 +131,9 @@ void cSea::FUN_004a2f10()
 	m_unk0x1bc->FUN_inline_SetMaterial(m_unk0x1d8);
 	m_unk0x1bc->FUN_inline_SetNumPrims(0);
 	m_unk0x1bc->FUN_inline_SetNumVertices(0);
-	renderer = (cSeaRenderer*) g_unk0x549dfc;
+	renderer = (cSeaRenderer*) gpRenderer;
 	m_unk0x1bc->FUN_inline_SetVertices((cVertexBufferView*) renderer->VTable0x44(0xd, m_unk0x218, 1, 1));
-	renderer = (cSeaRenderer*) g_unk0x549dfc;
+	renderer = (cSeaRenderer*) gpRenderer;
 	m_unk0x1bc->FUN_inline_SetIndices((cIndexBufferView*) renderer->VTable0x100(1, m_unk0x220));
 	m_unk0x1bc->m_layers.FUN_inline_Reset(1);
 	m_unk0x1bc->m_layers.FUN_inline_AddLayer(0, m_unk0x1dc, 0, 3);
@@ -142,7 +142,7 @@ void cSea::FUN_004a2f10()
 	}
 
 	m_unk0x1bc->FUN_inline_SetFlag(0x40);
-	renderer = (cSeaRenderer*) g_unk0x549dfc;
+	renderer = (cSeaRenderer*) gpRenderer;
 	renderer->VTable0x48(m_unk0x1bc);
 	m_unk0x1c0 = (cSeaVertexBuffer*) m_unk0x1bc->FUN_inline_GetVertices();
 	m_unk0x1c4 = (cSeaIndexBuffer*) m_unk0x1bc->FUN_inline_GetIndices();
@@ -269,8 +269,8 @@ void cSea::FUN_004fe600()
 		m_unk0x1bc->FUN_inline_SetNumVertices(m_unk0x214);
 		m_unk0x1bc->FUN_inline_SetNumPrims(m_unk0x21c - 3);
 		sMatrix33* matrix = m_unk0x248->cObject::m_unk0x54->GetMatrix();
-		((cSeaRenderer*) g_unk0x549dfc)->VTable0x30(matrix, m_unk0x248->GetPos());
-		((cSeaRenderer*) g_unk0x549dfc)->VTable0x4c(m_unk0x1bc);
+		((cSeaRenderer*) gpRenderer)->VTable0x30(matrix, m_unk0x248->GetPos());
+		((cSeaRenderer*) gpRenderer)->VTable0x4c(m_unk0x1bc);
 		m_unk0x1c0->VTable0x04(0, 0, 1, 0);
 		m_unk0x1c4->VTable0x04(0, 0, 1);
 	}

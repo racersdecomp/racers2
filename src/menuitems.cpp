@@ -1060,10 +1060,10 @@ void cMenuChoice2::FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, in
 
 	unsigned int color;
 	if (!(~g_unk0x5544a8->m_unk0x218 & 1)) {
-		color = *(unsigned int*) &g_unk0x561714;
+		color = *(unsigned int*) &NiceRedColour;
 	}
 	else {
-		color = *(unsigned int*) &g_unk0x561238;
+		color = *(unsigned int*) &NiceBlueColour;
 	}
 	if (p_selected != 0) {
 		m_texts[0]->FUN_004b3df0(&color);
@@ -1179,10 +1179,10 @@ int cMenuChoice2::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		int index = m_selected ? 0 : 2;
 		unsigned int color;
 		if (!(~g_unk0x5544a8->m_unk0x218 & 1)) {
-			color = *(unsigned int*) &g_unk0x561714;
+			color = *(unsigned int*) &NiceRedColour;
 		}
 		else {
-			color = *(unsigned int*) &g_unk0x561238;
+			color = *(unsigned int*) &NiceBlueColour;
 		}
 		m_texts[index]->FUN_004b3df0(&color);
 		old = -1;

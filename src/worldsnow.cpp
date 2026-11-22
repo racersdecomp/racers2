@@ -425,7 +425,7 @@ slots:
 void cSnow::VTable0x08()
 {
 	int i;
-	if (m_owner != g_unk0x679ef0) {
+	if (m_owner != gpCurrentCamera) {
 		for (i = 0; i < 15; i++) {
 			m_slots[i].m_sprite->FUN_004b2e20(0);
 		}

@@ -176,10 +176,10 @@ void cBackdrop::FUN_00426bd0()
 int cBackdrop::FUN_00426c00()
 {
 	int state = g_unk0x5544a8->m_target;
-	if (g_unk0x53e3c0->m_unk0x00 == 1 && state != 1) {
+	if (gpRaceData->m_unk0x00 == 1 && state != 1) {
 		return 1;
 	}
-	if (g_unk0x53e3c0->m_unk0x04 != 0) {
+	if (gpRaceData->m_unk0x04 != 0) {
 		return 1;
 	}
 	switch (state) {
@@ -237,7 +237,7 @@ int cBackdrop::FUN_00426c00()
 	case 32:
 	case 33:
 	case 34:
-		switch (g_unk0x53e3c0->m_unk0x08) {
+		switch (gpRaceData->m_unk0x08) {
 		case 3:
 			return 3;
 		case 4:

@@ -133,9 +133,9 @@ public:
 
 // FUN_0045ba20: cCinematicManager (cinematicmanager.h). FUN_0047e360: cUnk0x5331f0 (unk5331f0.h).
 
-// Per-player data in the array at g_unk0x53e3c0 (0x344 bytes each; sEventPlayerRec, stubs_g6.h).
+// Per-player data in the array at gpRaceData (0x344 bytes each; sEventPlayerRec, stubs_g6.h).
 typedef sEventPlayerRec sUnk0x53e3c0Player;
-inline sUnk0x53e3c0Player* FUN_inline_Players() { return (sUnk0x53e3c0Player*) g_unk0x53e3c0; }
+inline sUnk0x53e3c0Player* FUN_inline_Players() { return (sUnk0x53e3c0Player*) gpRaceData; }
 
 // Flag helpers FUN_inline_SetFlag / FUN_inline_ClearFlag: objflags.h.
 

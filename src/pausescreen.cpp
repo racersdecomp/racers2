@@ -31,7 +31,7 @@ inline sPlayerInfo* sGamePlayer::FUN_0044a520(int p_a)
 // FUNCTION: LEGORACERS2 0x40b4e0
 int cPauseDetector::VTable0x18(float p_dt)
 {
-	if (g_unk0x53e3c0->m_unk0x00 == 2) {
+	if (gpRaceData->m_unk0x00 == 2) {
 		return 0;
 	}
 
@@ -49,7 +49,7 @@ int cPauseDetector::VTable0x18(float p_dt)
 	switch (g_unk0x554450) {
 	case 4:
 		if (g_unk0x554474->m_unk0x60 == 0 && g_unk0x554474->m_state >= 1 && g_unk0x554474->m_state <= 2 &&
-			g_unk0x53e3c0->m_unk0x08 != 8) {
+			gpRaceData->m_unk0x08 != 8) {
 			pause = 1;
 		}
 		break;
@@ -81,9 +81,9 @@ int cPauseDetector::VTable0x18(float p_dt)
 		int found = 0;
 		sGamePlayer* player = 0;
 		pause = 0;
-		if (g_unk0x53e3c0->m_numPlayers > 0) {
+		if (gpRaceData->m_numPlayers > 0) {
 			do {
-				sGamePlayer* candidate = g_unk0x53e3c0->m_players[i];
+				sGamePlayer* candidate = gpRaceData->m_players[i];
 				if (candidate != 0 && candidate->m_unk0x6c == 1) {
 					if ((candidate->FUN_0044a520(0)->m_flags & 0x200) != 0) {
 						found = 1;
@@ -92,7 +92,7 @@ int cPauseDetector::VTable0x18(float p_dt)
 					}
 				}
 				i++;
-			} while (i < g_unk0x53e3c0->m_numPlayers);
+			} while (i < gpRaceData->m_numPlayers);
 		}
 
 		sGamePlayer* local = (sGamePlayer*) g_unk0x554470;
@@ -203,7 +203,7 @@ void cPauseScreen::VTable0x08(int p_a)
 		m_sprite->FUN_004b3070(0);
 	}
 	g_unk0x5544bc->FUN_0043dba0();
-	g_unk0x54a330->m_unk0x68 = 0;
+	gpControlInterface->m_unk0x68 = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40b840
@@ -223,6 +223,6 @@ void cPauseScreen::VTable0x0c()
 	g_unk0x679f88.FUN_004bb8f0(0.3f);
 	unsigned int bit = (g_unk0x554470->m_unk0x17c->m_active >> 0xb) & 1;
 	FUN_inline_HudRenderer()->VTable0x17c(bit);
-	g_unk0x54a330->m_unk0x68 = bit;
+	gpControlInterface->m_unk0x68 = bit;
 	((cPtrList*) this)->Init(); // 0x5075d0 (m_unk0x04 = 0), folded with cPtrList::Init
 }

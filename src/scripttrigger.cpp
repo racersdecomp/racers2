@@ -146,7 +146,7 @@ int cScriptTrigger::VTable0x18(float p_dt)
 				*(unsigned short*) (bytes + 2) = 0;
 				bytes[0] = 0;
 				bytes[1] = 0;
-				((cUnk0x54a330Ext*) g_unk0x54a330)->FUN_004b8250(player, &p_dt, 0, 1);
+				((cUnk0x54a330Ext*) gpControlInterface)->FUN_004b8250(player, &p_dt, 0, 1);
 				if (bytes[1] & 0x20) {
 					FUN_0047ec70();
 					result = 1;
@@ -219,9 +219,9 @@ void cScriptTrigger::FUN_004aa790()
 			pos.m_y = g_unk0x53325c + pos.m_y;
 			sUnk0x67a318Node* node = FUN_0047e360()->m_node;
 			node->m_unk0x10 = pos;
-			cUnk0x549dfcExt* renderer = (cUnk0x549dfcExt*) g_unk0x549dfc;
+			cUnk0x549dfcExt* renderer = (cUnk0x549dfcExt*) gpRenderer;
 			int light = renderer->FUN_004bdf00(&pos);
-			renderer = (cUnk0x549dfcExt*) g_unk0x549dfc;
+			renderer = (cUnk0x549dfcExt*) gpRenderer;
 			renderer->m_unk0x80->VTable0x00(2, 0, node, light);
 		}
 	}

@@ -118,38 +118,38 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 
 		size = sizeof(value);
 		if (RegQueryValueExA(key, "Dithering", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			g_unk0x65307c->m_dithering = value;
+			gpDisplayChars->m_dithering = value;
 		}
 		if (RegQueryValueExA(key, "AntiAliasing", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			g_unk0x65307c->m_antiAliasing = value;
+			gpDisplayChars->m_antiAliasing = value;
 		}
 		if (RegQueryValueExA(key, "WriteOnlyVBs", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			g_unk0x65307c->m_writeOnlyVBs = value;
+			gpDisplayChars->m_writeOnlyVBs = value;
 		}
 		if (RegQueryValueExA(key, "LargeVBs", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			g_unk0x65307c->m_largeVBs = value;
+			gpDisplayChars->m_largeVBs = value;
 		}
 		if (RegQueryValueExA(key, "HardwareTransformAndLighting", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			g_unk0x65307c->m_hardwareTnL = value;
+			gpDisplayChars->m_hardwareTnL = value;
 		}
 		if (RegQueryValueExA(key, "NVidia", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			g_unk0x65307c->m_nvidia = value;
+			gpDisplayChars->m_nvidia = value;
 		}
 		if (RegQueryValueExA(key, "VSync", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			g_unk0x65307c->m_vsync = value;
+			gpDisplayChars->m_vsync = value;
 		}
 		if (RegQueryValueExA(key, "TripleBuffer", NULL, NULL, (LPBYTE) &value, &size) == ERROR_SUCCESS) {
-			g_unk0x65307c->m_tripleBuffer = value;
+			gpDisplayChars->m_tripleBuffer = value;
 		}
 
-		SendDlgItemMessageA(p_hDlg, 1000, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_dithering], 0);
-		SendDlgItemMessageA(p_hDlg, 1001, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_antiAliasing], 0);
-		SendDlgItemMessageA(p_hDlg, 1002, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_writeOnlyVBs], 0);
-		SendDlgItemMessageA(p_hDlg, 1003, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_largeVBs], 0);
-		SendDlgItemMessageA(p_hDlg, 1004, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_hardwareTnL], 0);
-		SendDlgItemMessageA(p_hDlg, 1005, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_nvidia], 0);
-		SendDlgItemMessageA(p_hDlg, 1006, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_vsync], 0);
-		SendDlgItemMessageA(p_hDlg, 1007, BM_SETCHECK, g_unk0x549780[g_unk0x65307c->m_tripleBuffer], 0);
+		SendDlgItemMessageA(p_hDlg, 1000, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_dithering], 0);
+		SendDlgItemMessageA(p_hDlg, 1001, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_antiAliasing], 0);
+		SendDlgItemMessageA(p_hDlg, 1002, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_writeOnlyVBs], 0);
+		SendDlgItemMessageA(p_hDlg, 1003, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_largeVBs], 0);
+		SendDlgItemMessageA(p_hDlg, 1004, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_hardwareTnL], 0);
+		SendDlgItemMessageA(p_hDlg, 1005, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_nvidia], 0);
+		SendDlgItemMessageA(p_hDlg, 1006, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_vsync], 0);
+		SendDlgItemMessageA(p_hDlg, 1007, BM_SETCHECK, g_unk0x549780[gpDisplayChars->m_tripleBuffer], 0);
 
 		RegCloseKey(key);
 		break;
@@ -168,30 +168,30 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 				&disposition
 			);
 
-			g_unk0x65307c->m_dithering = SendDlgItemMessageA(p_hDlg, 1000, BM_GETCHECK, 0, 0) == BST_CHECKED;
-			g_unk0x65307c->m_antiAliasing = SendDlgItemMessageA(p_hDlg, 1001, BM_GETCHECK, 0, 0) == BST_CHECKED;
-			g_unk0x65307c->m_writeOnlyVBs = SendDlgItemMessageA(p_hDlg, 1002, BM_GETCHECK, 0, 0) == BST_CHECKED;
-			g_unk0x65307c->m_largeVBs = SendDlgItemMessageA(p_hDlg, 1003, BM_GETCHECK, 0, 0) == BST_CHECKED;
-			g_unk0x65307c->m_hardwareTnL = SendDlgItemMessageA(p_hDlg, 1004, BM_GETCHECK, 0, 0) == BST_CHECKED;
-			g_unk0x65307c->m_nvidia = SendDlgItemMessageA(p_hDlg, 1005, BM_GETCHECK, 0, 0) == BST_CHECKED;
-			g_unk0x65307c->m_vsync = SendDlgItemMessageA(p_hDlg, 1006, BM_GETCHECK, 0, 0) == BST_CHECKED;
-			g_unk0x65307c->m_tripleBuffer = SendDlgItemMessageA(p_hDlg, 1007, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_dithering = SendDlgItemMessageA(p_hDlg, 1000, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_antiAliasing = SendDlgItemMessageA(p_hDlg, 1001, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_writeOnlyVBs = SendDlgItemMessageA(p_hDlg, 1002, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_largeVBs = SendDlgItemMessageA(p_hDlg, 1003, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_hardwareTnL = SendDlgItemMessageA(p_hDlg, 1004, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_nvidia = SendDlgItemMessageA(p_hDlg, 1005, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_vsync = SendDlgItemMessageA(p_hDlg, 1006, BM_GETCHECK, 0, 0) == BST_CHECKED;
+			gpDisplayChars->m_tripleBuffer = SendDlgItemMessageA(p_hDlg, 1007, BM_GETCHECK, 0, 0) == BST_CHECKED;
 
-			value = g_unk0x65307c->m_dithering;
+			value = gpDisplayChars->m_dithering;
 			RegSetValueExA(key, "Dithering", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
-			value = g_unk0x65307c->m_antiAliasing;
+			value = gpDisplayChars->m_antiAliasing;
 			RegSetValueExA(key, "AntiAliasing", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
-			value = g_unk0x65307c->m_writeOnlyVBs;
+			value = gpDisplayChars->m_writeOnlyVBs;
 			RegSetValueExA(key, "WriteOnlyVBs", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
-			value = g_unk0x65307c->m_largeVBs;
+			value = gpDisplayChars->m_largeVBs;
 			RegSetValueExA(key, "LargeVBs", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
-			value = g_unk0x65307c->m_hardwareTnL;
+			value = gpDisplayChars->m_hardwareTnL;
 			RegSetValueExA(key, "HardwareTransformAndLighting", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
-			value = g_unk0x65307c->m_nvidia;
+			value = gpDisplayChars->m_nvidia;
 			RegSetValueExA(key, "NVidia", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
-			value = g_unk0x65307c->m_vsync;
+			value = gpDisplayChars->m_vsync;
 			RegSetValueExA(key, "VSync", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
-			value = g_unk0x65307c->m_tripleBuffer;
+			value = gpDisplayChars->m_tripleBuffer;
 			RegSetValueExA(key, "TripleBuffer", 0, REG_DWORD, (const BYTE*) &value, sizeof(value));
 
 			RegCloseKey(key);

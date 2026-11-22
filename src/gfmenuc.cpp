@@ -57,7 +57,7 @@ const float c_unk0x52fa50 = 0.554f;
 // Layout of the ring on the screen (screen fractions). The names are guesses.
 // 0x4120e0 / 0x4120f0: the centre of the ring.
 // GLOBAL: LEGORACERS2 0x55e610
-sVec2 g_unk0x55e610(0.425f, c_unk0x52fa50 + c_unk0x52fa34);
+sVec2 CircularThingPos(0.425f, c_unk0x52fa50 + c_unk0x52fa34);
 
 // 0x412110 / 0x412120: size of the centre icon.
 // GLOBAL: LEGORACERS2 0x55e618
@@ -89,7 +89,7 @@ float g_unk0x55e650 = c_pi * 1.5f;
 
 // 0x4122a0 / 0x4122b0: offset of the shadows.
 // GLOBAL: LEGORACERS2 0x55e620
-sVec2 g_unk0x55e620(0.015f, 0.04f);
+sVec2 CircularThingShadowOffsetMult(0.015f, 0.04f);
 
 // Sets the five dwords of a sprite's texture and uv rectangle from a template.
 inline void FUN_inline_SetTemplate(sOverlaySprite* p_sprite, const sSpriteTexEntry* p_template)
@@ -221,17 +221,17 @@ void cGfMenuC::FUN_004123e0(int p_fade)
 		if (m_icons[6] == 0) {
 			m_icons[6] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 			m_icons[6]->FUN_004b3070(2);
-			m_icons[6]->FUN_004b2e40(&g_unk0x55e610);
+			m_icons[6]->FUN_004b2e40(&CircularThingPos);
 			m_icons[6]->FUN_004b2f30(&g_unk0x55e618);
 			FUN_inline_SetTemplate(m_icons[6], entries->FUN_inline_Entry(249));
 		}
 		if (m_shadows[6] == 0) {
 			m_shadows[6] = g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) &desc);
 			m_shadows[6]->FUN_004b3070(1);
-			sVec2 pos = g_unk0x55e610;
+			sVec2 pos = CircularThingPos;
 			sVec2 offset = g_unk0x55e618;
-			offset.m_x *= g_unk0x55e620.m_x;
-			offset.m_y *= g_unk0x55e620.m_y;
+			offset.m_x *= CircularThingShadowOffsetMult.m_x;
+			offset.m_y *= CircularThingShadowOffsetMult.m_y;
 			pos += offset;
 			m_shadows[6]->FUN_004b2e40(&pos);
 			m_shadows[6]->FUN_004b2f30(&g_unk0x55e618);
@@ -440,8 +440,8 @@ void cGfMenuC::FUN_00412770(float p_time)
 					}
 					m_icons[i]->FUN_004b3050(a);
 					sVec2 off = size;
-					off.m_x = off.m_x * g_unk0x55e620.m_x;
-					off.m_y = g_unk0x55e620.m_y * off.m_y;
+					off.m_x = off.m_x * CircularThingShadowOffsetMult.m_x;
+					off.m_y = CircularThingShadowOffsetMult.m_y * off.m_y;
 					pos += off;
 					m_shadows[i]->FUN_004b2e40(&pos);
 					m_shadows[i]->FUN_004b2f30(&size);
@@ -480,8 +480,8 @@ void cGfMenuC::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
 	float ns = -((float) sin(p_angle + g_unk0x55e63c) * c_unk0x52fa3c);
 	p_pos->m_x = (g_unk0x55e628.m_x * s1 + g_unk0x55e640.m_x * ns) * c_unk0x52fa38;
 	p_pos->m_y = (g_unk0x55e628.m_y * s1 + g_unk0x55e640.m_y * ns) * c_unk0x52fa38;
-	p_pos->m_x = g_unk0x55e610.m_x + p_pos->m_x;
-	p_pos->m_y = g_unk0x55e610.m_y + p_pos->m_y;
+	p_pos->m_x = CircularThingPos.m_x + p_pos->m_x;
+	p_pos->m_y = CircularThingPos.m_y + p_pos->m_y;
 	p_pos->m_x = g_unk0x55e630.m_x + p_pos->m_x;
 	p_pos->m_y = g_unk0x55e630.m_y + p_pos->m_y;
 	float s3 = (float) sin(c_pi * 0.5f + p_angle);
@@ -513,8 +513,8 @@ void cGfMenuC::FUN_00412dd0(int p_old)
 				FUN_inline_SetTemplate(m_fadeIcons[i], (sSpriteTexEntry*) &m_icons[i]->m_desc.m_mat.m_texture);
 				m_fadeShadows[i]->FUN_004b2f30(&size);
 				sVec2 offset = size;
-				offset.m_x *= g_unk0x55e620.m_x;
-				offset.m_y *= g_unk0x55e620.m_y;
+				offset.m_x *= CircularThingShadowOffsetMult.m_x;
+				offset.m_y *= CircularThingShadowOffsetMult.m_y;
 				pos += offset;
 				m_fadeShadows[i]->FUN_004b2e40(&pos);
 				FUN_inline_SetTemplate(m_fadeShadows[i], (sSpriteTexEntry*) &m_icons[i]->m_desc.m_mat.m_texture);

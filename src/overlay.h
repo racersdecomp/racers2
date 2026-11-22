@@ -1,7 +1,7 @@
 #ifndef OVERLAY_H
 #define OVERLAY_H
 
-#include "camera.h" // g_unk0x679ef0 (viewport)
+#include "camera.h" // gpCurrentCamera (viewport)
 #include "objectlist.h"
 
 #include <stddef.h>
@@ -311,7 +311,7 @@ extern cOverlayManager g_overlayManager;
 // Not decompiled yet; provisional declarations for this unit.
 // ---------------------------------------------------------------------------
 
-// The renderer g_unk0x549dfc, as far as this unit uses it (stubs.h has a placeholder
+// The renderer gpRenderer, as far as this unit uses it (stubs.h has a placeholder
 // cUnk0x549dfc without virtual functions).
 class cUnk0x549dfcOverlayView {
 public:
@@ -393,7 +393,7 @@ public:
 
 inline cUnk0x549dfcOverlayView* FUN_inline_OverlayRenderer()
 {
-	return (cUnk0x549dfcOverlayView*) g_unk0x549dfc;
+	return (cUnk0x549dfcOverlayView*) gpRenderer;
 }
 
 class cUnk0x679b74; // special glyph table: specialglyphs.h

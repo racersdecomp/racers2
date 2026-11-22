@@ -236,7 +236,7 @@ int FUN_0042af30();
 
 // The movie player cGmMoviePlayer / FUN_0049a390: gameflow.h.
 
-// The renderer g_unk0x549dfc through the slots this unit calls (0x08 and 0x188).
+// The renderer gpRenderer through the slots this unit calls (0x08 and 0x188).
 class cGmRenderer {
 public:
 	virtual void VTable0x00();
@@ -431,8 +431,8 @@ struct sGmGameData {
 	int m_unk0x374;              // 0x374
 };
 
-// The game state at g_unk0x53e3c0 (sGameState, terrain.h) through the fields this unit uses.
-#define g_gmData ((sGmGameData*) g_unk0x53e3c0)
+// The game state at gpRaceData (sGameState, terrain.h) through the fields this unit uses.
+#define g_gmData ((sGmGameData*) gpRaceData)
 
 // Bits of sCameraDesc::m_unk0x60 as this unit sets them.
 struct sGmCameraBits {
@@ -458,7 +458,7 @@ struct sGmCameraDesc {
 int FUN_004a4bc0(const char* p_path); // file.cpp
 
 extern char g_unk0x5542f4[0x100];
-extern sFileName g_uniqueBricksFile; // 0x5538c8 (uniquebricks.cpp)
+extern sFileName UniqueBrickNamesFile; // 0x5538c8 (uniquebricks.cpp)
 extern char g_unk0x53e3c4[9][4];
 
 #endif // GAMEMGR_H

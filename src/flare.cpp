@@ -104,8 +104,8 @@ void cFlareCircle::FUN_004a2f10()
 
 		int count = params->m_count;
 		m_count = count;
-		if (g_unk0x549dfc->m_unk0x4d0 < 7) {
-			m_count = FUN_inline_FloatToInt((float) (g_unk0x549dfc->m_unk0x4d0 + 3) * count * 0.1f);
+		if (gpRenderer->m_unk0x4d0 < 7) {
+			m_count = FUN_inline_FloatToInt((float) (gpRenderer->m_unk0x4d0 + 3) * count * 0.1f);
 		}
 
 		float step = (c_pi + c_pi) / m_count;

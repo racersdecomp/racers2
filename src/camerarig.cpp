@@ -403,7 +403,7 @@ void cCameraRig::FUN_0047c9c0(cCamTarget* p_target, const sVec3* p_offset)
 // FUNCTION: LEGORACERS2 0x47ca00
 void cCameraRig::FUN_0047ca00()
 {
-	sCamParams* params = g_unk0x53e3c0;
+	sCamParams* params = gpRaceData;
 	int want = (m_mode != 7) + 2;
 	int count = params->m_count;
 

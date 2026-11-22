@@ -17,7 +17,7 @@ public:
 	int m_unk0x1c;        // 0x1c
 };
 
-// The renderer g_unk0x549dfc as far as the effect units use it (vptr, then members). Cast the
+// The renderer gpRenderer as far as the effect units use it (vptr, then members). Cast the
 // global to this at the call site.
 class cRendererView {
 public:

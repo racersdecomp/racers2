@@ -178,9 +178,9 @@ void cGmObj0x90::FUN_004342a0(void* p_owner)
 		m_s[20].m_tex = tex;
 		m_s[20].FUN_00434b00();
 
-		if (g_unk0x53e3c0->m_unk0x08 != 3) {
+		if (gpRaceData->m_unk0x08 != 3) {
 			const char* name;
-			switch (g_unk0x53e3c0->m_unk0x0c) {
+			switch (gpRaceData->m_unk0x0c) {
 			case 1:
 				name = "arctic";
 				break;
@@ -198,7 +198,7 @@ void cGmObj0x90::FUN_004342a0(void* p_owner)
 			}
 
 			strcpy(g_unk0x56bfb0, name);
-			sprintf(g_unk0x56be90, "Game Data\\HUD\\Maps\\%s%d.tga", g_unk0x56bfb0, g_unk0x53e3c0->m_unk0x10);
+			sprintf(g_unk0x56be90, "Game Data\\HUD\\Maps\\%s%d.tga", g_unk0x56bfb0, gpRaceData->m_unk0x10);
 		}
 		else {
 			sprintf(g_unk0x56be90, "Game Data\\HUD\\Bonus Games\\Map.tga");
@@ -797,7 +797,7 @@ void cGmObj0x90::FUN_00435c40(int p_a)
 			m_s[177].m_tex = tex;
 			FUN_inline_SpriteUv(m_s, 177, 0.0f, 1.0f, 1.0f, 0.0f);
 			const char* lang;
-			switch (g_unk0x53e3bc->m_language) {
+			switch (gpGameData->m_language) {
 			case 0:
 				lang = "Danish";
 				break;
@@ -1256,7 +1256,7 @@ void cGmObj0x90::FUN_00437430(int p_world)
 		FUN_inline_SpriteUv(m_s, 276, 0.5232813f, 0.9923437f, 0.9767187f, 0.02328125f);
 
 		const char* lang;
-		switch (g_unk0x53e3bc->m_language) {
+		switch (gpGameData->m_language) {
 		case 0:
 			lang = "Danish";
 			break;

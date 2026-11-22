@@ -733,9 +733,9 @@ void cWaterFall::FUN_004cfb80()
 void cWaterFall::FUN_004aa790()
 {
 	if (m_target) {
-		float distance = g_unk0x679ef0->FUN_004ba370(&m_centre);
+		float distance = gpCurrentCamera->FUN_004ba370(&m_centre);
 		if (distance + m_radius > 0.1f) {
-			if (!g_unk0x679ef0->m_unk0x270[0].FUN_inline_IsVisibleXYZ(&m_centre, m_radius)) {
+			if (!gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisibleXYZ(&m_centre, m_radius)) {
 				return;
 			}
 
@@ -743,7 +743,7 @@ void cWaterFall::FUN_004aa790()
 			int detail = 1;
 			cUnk0x48* instance = m_target->m_unk0x48;
 			if (instance) {
-				detail = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&instance->m_pos) - 2;
+				detail = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&instance->m_pos) - 2;
 			}
 
 			if (second) {
@@ -757,7 +757,7 @@ void cWaterFall::FUN_004aa790()
 				detail = 0;
 			}
 
-			((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, detail);
+			((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, detail);
 		}
 	}
 }
@@ -1040,14 +1040,14 @@ int cSteamPoint::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x4d0890
 void cSteamPoint::FUN_004aa790()
 {
-	float distance = g_unk0x679ef0->FUN_004ba370(&m_centre);
+	float distance = gpCurrentCamera->FUN_004ba370(&m_centre);
 	if (distance + m_radius > 0.1f) {
-		if (!g_unk0x679ef0->m_unk0x270[0].FUN_inline_IsVisible(&m_centre, m_radius)) {
+		if (!gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&m_centre, m_radius)) {
 			return;
 		}
 
-		int detail = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_desc.m_pos);
-		((cUnk0x549dfcView*) g_unk0x549dfc)->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, detail);
+		int detail = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&m_desc.m_pos);
+		((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, detail);
 	}
 }
 

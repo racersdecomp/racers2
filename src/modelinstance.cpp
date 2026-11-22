@@ -142,7 +142,7 @@ void cUnk0x48::FUN_004a9b40()
 		}
 	}
 	else if (m_unk0x08) {
-		g_modelCache.FUN_004a7a70(m_unk0x08);
+		ModelTracker.FUN_004a7a70(m_unk0x08);
 		m_unk0x08 = 0;
 	}
 }

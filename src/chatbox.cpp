@@ -169,7 +169,7 @@ void cChatBox::FUN_00495150()
 			msg.m_text[i + 5] = m_lines[0].m_text[i];
 		}
 
-		g_unk0x549fbc->VTable0x48(&msg, 0x34, 0x4a, m_playerId, reply);
+		gpNetworkManager->VTable0x48(&msg, 0x34, 0x4a, m_playerId, reply);
 		FUN_00495060();
 		m_dirty = 1;
 	}
@@ -226,8 +226,8 @@ void cSlotPool::FUN_00495390()
 {
 	for (int i = 0; i < 0x80; i++) {
 		if (m_used[i]) {
-			if (g_unk0x549fbc->VTable0x4c(m_slots[i]) > 1) {
-				g_unk0x549fbc->VTable0x50(m_slots[i]);
+			if (gpNetworkManager->VTable0x4c(m_slots[i]) > 1) {
+				gpNetworkManager->VTable0x50(m_slots[i]);
 				m_used[i] = 0;
 			}
 		}

@@ -245,7 +245,7 @@ void cRain::Initialise()
 	materialDesc.m_power = 0;
 	materialDesc.m_opacity = 0;
 	materialDesc.m_blend = 2;
-	m_material = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004be050((sMaterialParams*) &materialDesc, 0);
+	m_material = ((cUnk0x549dfcView*) gpRenderer)->FUN_004be050((sMaterialParams*) &materialDesc, 0);
 	m_texScale = g_renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\rain scale.tga", 0, -1, 1, 1);
 
 	// The line mesh: one line (two vertices) per drop, in a vertex buffer with room for six
@@ -253,7 +253,7 @@ void cRain::Initialise()
 	m_lines = new sModelMesh;
 	FUN_inline_RainSetShort(&m_lines->m_unk0x00, m_numDrops);
 	FUN_inline_RainSetShort(&m_lines->m_unk0x02, m_numDrops * 2);
-	m_lines->m_unk0x0c = (cVertexBufferView*) ((cDisplay*) g_unk0x549dfc)->FUN_004e94b0(9, m_numDrops * 6, 1, 1);
+	m_lines->m_unk0x0c = (cVertexBufferView*) ((cDisplay*) gpRenderer)->FUN_004e94b0(9, m_numDrops * 6, 1, 1);
 	FUN_inline_RainSetShort(&m_lines->m_unk0x04, m_material);
 	m_lines->m_flags.m_word |= 0x20;
 	FUN_inline_RainResetLayers(&m_lines->m_layers);
@@ -570,7 +570,7 @@ int cRain::VTable0x04()
 void cRain::VTable0x08()
 {
 	int i;
-	if (m_owner != g_unk0x679ef0) {
+	if (m_owner != gpCurrentCamera) {
 		for (i = 0; i < 32; i++) {
 			m_splash[i].m_a->FUN_004b2e20(0);
 			m_splash[i].m_b->FUN_004b2e20(0);

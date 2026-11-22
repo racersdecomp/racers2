@@ -21,7 +21,7 @@
 // 0x258 bytes, four of them are made by hand (not through a factory) by the pool at 0x48e4f0's
 // caller. Names are guesses.
 
-// The renderer at g_unk0x549dfc, slots up to 0x100 with the signatures this unit needs (model.h's
+// The renderer at gpRenderer, slots up to 0x100 with the signatures this unit needs (model.h's
 // cUnk0x549dfcView declares slot 0x44 with three arguments and slot 0x30 without any).
 class cTBRenderer {
 public:

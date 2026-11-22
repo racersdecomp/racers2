@@ -8,7 +8,7 @@
 
 // The triangle array most recently walked by this unit; read by the triangle code (0x50b4a0 ...).
 // GLOBAL: LEGORACERS2 0x6ff018
-sHullTriangle* g_unk0x6ff018;
+sHullTriangle* pTrianglesArray;
 
 // FUNCTION: LEGORACERS2 0x4fb040
 void cUnk0x4fb040::FUN_004fb040()
@@ -44,7 +44,7 @@ void cUnk0x4fb040::FUN_004fb080(int p_numVerts, int p_numTris)
 // FUNCTION: LEGORACERS2 0x4fb180
 int cUnk0x4fb040::FUN_004fb180(float* p_sphere, sTriCell* p_cell, int p_arg)
 {
-	g_unk0x6ff018 = m_tris;
+	pTrianglesArray = m_tris;
 	int hit = 0;
 	unsigned short* node = (unsigned short*) (p_cell->m_pool + p_cell->m_first);
 	if (node != p_cell->m_end) {
@@ -70,7 +70,7 @@ int cUnk0x4fb040::FUN_004fb180(float* p_sphere, sTriCell* p_cell, int p_arg)
 // FUNCTION: LEGORACERS2 0x4fb240
 int cUnk0x4fb040::FUN_004fb240(void* p_a, sTriCell* p_cell, int p_arg)
 {
-	g_unk0x6ff018 = m_tris;
+	pTrianglesArray = m_tris;
 	int hit = 0;
 	unsigned short* node = (unsigned short*) (p_cell->m_pool + p_cell->m_first);
 	while (node != p_cell->m_end) {
@@ -92,7 +92,7 @@ int cUnk0x4fb040::FUN_004fb2c0(float* p_sphere, int p_arg)
 		return 0;
 	}
 
-	g_unk0x6ff018 = m_tris;
+	pTrianglesArray = m_tris;
 	sHullTriangle* tri = m_tris;
 	int hit = 0;
 	sHullTriangle* end = tri + m_numTris;
@@ -124,7 +124,7 @@ int cUnk0x4fb040::FUN_004fb380(void* p_a, int p_arg)
 		return 0;
 	}
 
-	g_unk0x6ff018 = m_tris;
+	pTrianglesArray = m_tris;
 	int hit = 0;
 	sHullTriangle* end = m_tris + m_numTris;
 	for (sHullTriangle* tri = m_tris; tri != end; tri++) {
@@ -140,7 +140,7 @@ int cUnk0x4fb040::FUN_004fb380(void* p_a, int p_arg)
 int cUnk0x4fb040::FUN_004fb3e0(void* p_a, void* p_b, void* p_c, sTriCell* p_cell)
 {
 	int hit = 0;
-	g_unk0x6ff018 = m_tris;
+	pTrianglesArray = m_tris;
 	unsigned short* node = (unsigned short*) (p_cell->m_pool + p_cell->m_first);
 	while (node != p_cell->m_end) {
 		int i = node[0];
@@ -161,7 +161,7 @@ int cUnk0x4fb040::FUN_004fb460(void* p_a, void* p_b, void* p_c)
 		return 0;
 	}
 
-	g_unk0x6ff018 = m_tris;
+	pTrianglesArray = m_tris;
 	int hit = 0;
 	sHullTriangle* end = m_tris + m_numTris;
 	for (sHullTriangle* tri = m_tris; tri != end; tri++) {

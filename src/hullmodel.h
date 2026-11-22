@@ -110,7 +110,7 @@ struct sUnk0x4faea0Arg {
 // Callee classes (not decompiled).
 struct sUnk0x4faef0Owner {
 	void FUN_004c4cb0(cUnk0x4faef0* p_hull, void* p_a, int p_b);
-	sVec3* FUN_004c4140(sVec3* p_out); // bounds minimum (bonus pickup: g_unk0x53e3c0->m_unk0x48)
+	sVec3* FUN_004c4140(sVec3* p_out); // bounds minimum (bonus pickup: gpRaceData->m_unk0x48)
 	sVec3* FUN_004c41a0(sVec3* p_out); // bounds maximum
 	int FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b); // the terrain surface under a point (terrainquery.cpp; terrain.h cUnk0x4c4200 is a view)
 	int FUN_004d6160(float* p_a, float* p_end, float* p_t, float* p_out1, float* p_out2);
@@ -130,7 +130,7 @@ struct sRayHit {
 	float m_unk0x24;  // 0x24 ray length
 };
 
-extern sHullTriangle* g_unk0x6ff018;
+extern sHullTriangle* pTrianglesArray;
 
 // SIZE 0x10
 struct cUnk0x4fb040 {

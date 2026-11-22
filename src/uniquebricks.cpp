@@ -8,14 +8,14 @@
 #include <string.h>
 
 // 0x4042c0 / 0x4042d0: the maths.h 2 pi initialiser of this unit (g_twoPi copy at 0x553a48).
-// 0x4042e0 / 0x4042f0: the dynamic initialiser of g_uniqueBricksFile (not annotated).
+// 0x4042e0 / 0x4042f0: the dynamic initialiser of UniqueBrickNamesFile (not annotated).
 
 // Brick categories: the name of the directory a model is in.
 // GLOBAL: LEGORACERS2 0x53e24c
 char g_brickCategories[6][0x18] = {"CHASSIS", "SQUARE", "SLOPED", "WEIRD", "WINDOW", "TRIM"};
 
 // GLOBAL: LEGORACERS2 0x5538c8
-sFileName g_uniqueBricksFile = sFileName("game data\\objects\\bricks\\UniqueBricks.txt");
+sFileName UniqueBrickNamesFile = sFileName("game data\\objects\\bricks\\UniqueBricks.txt");
 
 // Directory name of the model being parsed, upper-cased.
 // GLOBAL: LEGORACERS2 0x553948

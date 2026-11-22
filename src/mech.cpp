@@ -349,7 +349,7 @@ void cMechBody::VTable0x3c(const sName24* p_name, void* p_data)
 			((cPickup*) p_data)->VTable0x60();
 		}
 
-		if (p_name->FUN_inline_Equals(&g_hitByBloodhound)) {
+		if (p_name->FUN_inline_Equals(&LRMSG_HitByBloodhound)) {
 			m_unk0x2a4->VTable0x80(3, 170.0f, 0);
 		}
 	}

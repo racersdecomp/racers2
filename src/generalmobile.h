@@ -95,7 +95,7 @@ public:
 
 	float m_unk0x180; // 0x180 fade
 	int m_unk0x184;   // 0x184
-	cCamera* m_unk0x188;      // 0x188 compared with g_unk0x679ef0 (camera.h)
+	cCamera* m_unk0x188;      // 0x188 compared with gpCurrentCamera (camera.h)
 };
 
 // VTABLE: LEGORACERS2 0x536304

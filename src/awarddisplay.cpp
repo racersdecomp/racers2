@@ -53,8 +53,8 @@ void cAwardDisplay::FUN_004a2fe0()
 {
 	m_unk0x48->m_unk0x08 = (sUnk0x48Inner*) m_model1;
 	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
-	g_modelCache.FUN_004a7a70(m_model2);
-	g_modelCache.FUN_004a7a70(m_model1);
+	ModelTracker.FUN_004a7a70(m_model2);
+	ModelTracker.FUN_004a7a70(m_model1);
 }
 
 // FUNCTION: LEGORACERS2 0x439290
@@ -81,20 +81,20 @@ int cAwardDisplay::FUN_004392d0()
 	case 1:
 	case 2:
 	case 3:
-		return first.FUN_00410d70(g_unk0x53e3c0->m_unk0x0c, m_type + 1);
+		return first.FUN_00410d70(gpRaceData->m_unk0x0c, m_type + 1);
 	case 4:
 	case 5:
 	case 6:
-		return first.FUN_00410dc0(g_unk0x53e3c0->m_unk0x0c, m_type - 4);
+		return first.FUN_00410dc0(gpRaceData->m_unk0x0c, m_type - 4);
 	case 7:
 		break;
 	default:
 		return 0;
 	}
 
-	if (g_unk0x53e3c0->m_unk0x0c == 4) {
+	if (gpRaceData->m_unk0x0c == 4) {
 		return g_unk0x554484->m_unk0x1e00;
 	}
 
-	return g_unk0x554484->m_medals.FUN_00410eb0(g_unk0x53e3c0->m_unk0x0c);
+	return g_unk0x554484->m_medals.FUN_00410eb0(gpRaceData->m_unk0x0c);
 }

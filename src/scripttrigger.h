@@ -46,13 +46,13 @@ typedef cUnk0x554470 sUnk0x554470;
 
 // The object at 0x554484 (FUN_004119b0): startlights.h.
 
-// The renderer object at g_unk0x549dfc + 0x80; slot 0 draws a light.
+// The renderer object at gpRenderer + 0x80; slot 0 draws a light.
 class cLightRenderer {
 public:
 	virtual void VTable0x00(int p_a, int p_b, sUnk0x67a318Node* p_node, int p_c);
 };
 
-// g_unk0x549dfc seen as the class that owns the light renderer.
+// gpRenderer seen as the class that owns the light renderer.
 class cUnk0x549dfcExt {
 public:
 	int FUN_004bdf00(sVec3* p_pos) { return ((cUnk0x549dfcView*) this)->FUN_004bdf00(p_pos); } // (model.h)
@@ -61,7 +61,7 @@ public:
 	cLightRenderer* m_unk0x80; // 0x80
 };
 
-// g_unk0x54a330 seen with the method that reads the buttons.
+// gpControlInterface seen with the method that reads the buttons.
 class cUnk0x54a330Ext {
 public:
 	void FUN_004b8250(cTriggerPlayer* p_player, void* p_out, int p_a, int p_b) // (controller.h)

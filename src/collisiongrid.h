@@ -58,7 +58,7 @@ struct sContact {
 	unsigned short m_unk0x4a;   // 0x4a bit 1 is cleared by the sphere tests
 };
 
-// Contact buffer (0x4c70 bytes); the instance is at *g_unk0x679e30, created by 0x4b95e0.
+// Contact buffer (0x4c70 bytes); the instance is at *pCollisionManager, created by 0x4b95e0.
 class cContactBuffer {
 public:
 	cContactBuffer()
@@ -80,7 +80,7 @@ public:
 	int m_unk0x4c6c;           // 0x4c6c
 };
 
-extern cContactBuffer* g_unk0x679e30;
+extern cContactBuffer* pCollisionManager;
 int FUN_004f90e0(int p_n);
 void FUN_004f8da0(
 	float p_x0,

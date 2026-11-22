@@ -112,10 +112,10 @@ void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 	}
 	case 1:
 		m_texts[0]->FUN_004b3d40(p_pos, -1);
-		m_texts[0]->FUN_004b3df0((const unsigned int*) &g_unk0x561714);
+		m_texts[0]->FUN_004b3df0((const unsigned int*) &NiceRedColour);
 		m_texts[0]->FUN_004b3e50(k_unk0x530440);
 		m_texts[1]->FUN_004b3d40(p_pos, -1);
-		m_texts[1]->FUN_004b3df0((const unsigned int*) &g_unk0x561714);
+		m_texts[1]->FUN_004b3df0((const unsigned int*) &NiceRedColour);
 		m_texts[1]->FUN_004b3e50(k_unk0x530440);
 		VTable0x00();
 		return;
@@ -134,8 +134,8 @@ void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 		sVec2 spritePos = *p_pos;
 		spritePos.m_x = spritePos.m_x + g_unk0x561a10.m_x;
 		spritePos.m_y = spritePos.m_y + g_unk0x561a10.m_y;
-		spritePos.m_x = spritePos.m_x + g_unk0x561758.m_x;
-		spritePos.m_y = spritePos.m_y + g_unk0x561758.m_y;
+		spritePos.m_x = spritePos.m_x + MenuTabOffset.m_x;
+		spritePos.m_y = spritePos.m_y + MenuTabOffset.m_y;
 		m_sprite->FUN_004b2e40(&spritePos);
 		sVec2 spriteSize(0.125f, 0.16666667f);
 		m_sprite->FUN_004b2f30(&spriteSize);
@@ -143,8 +143,8 @@ void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 		sVec2 textPos = *p_pos;
 		textPos.m_x = textPos.m_x + g_unk0x561a20.m_x;
 		textPos.m_y = textPos.m_y + g_unk0x561a20.m_y;
-		textPos.m_x = textPos.m_x + g_unk0x561758.m_x;
-		textPos.m_y = textPos.m_y + g_unk0x561758.m_y;
+		textPos.m_x = textPos.m_x + MenuTabOffset.m_x;
+		textPos.m_y = textPos.m_y + MenuTabOffset.m_y;
 		cOverlayText** text = &m_texts[8];
 		(*text)->FUN_004b3d40(&textPos, -1);
 		(*text)->FUN_004b3e50(k_unk0x530434);
@@ -152,15 +152,15 @@ void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 		sVec2 labelPos = *p_pos;
 		labelPos.m_x = labelPos.m_x + g_unk0x561a08.m_x;
 		labelPos.m_y = labelPos.m_y + g_unk0x561a08.m_y;
-		labelPos.m_x = labelPos.m_x + g_unk0x561758.m_x;
-		labelPos.m_y = labelPos.m_y + g_unk0x561758.m_y;
+		labelPos.m_x = labelPos.m_x + MenuTabOffset.m_x;
+		labelPos.m_y = labelPos.m_y + MenuTabOffset.m_y;
 		m_texts[9]->FUN_004b3d40(&labelPos, -1);
 		m_texts[9]->FUN_004b3e50(k_unk0x530438);
 
 		VTable0x00();
 
 		sVec2 centre = m_sprite->m_desc.m_rect[0];
-		float x = (m_unk0x40.m_x - m_unk0x38.m_x) * 0.5f + m_boundsMax.m_x + g_unk0x561758.m_x;
+		float x = (m_unk0x40.m_x - m_unk0x38.m_x) * 0.5f + m_boundsMax.m_x + MenuTabOffset.m_x;
 		centre.m_x = x;
 		centre.m_y = spriteSize.m_y * 0.5f + centre.m_y;
 		m_sprite->FUN_004b2e40(&centre);

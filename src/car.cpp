@@ -212,7 +212,7 @@ int cCar::VTable0x18(float p_time)
 
 	sControllerState state;
 	if (!(m_unk0x1ac & 1)) {
-		g_unk0x54a330->FUN_004b8250(this, &state, 0, 0);
+		gpControlInterface->FUN_004b8250(this, &state, 0, 0);
 	}
 
 	unsigned char buttons = state.m_buttonsLo;
@@ -313,7 +313,7 @@ int cCar::FUN_004c8030()
 	sControllerState state;
 
 	state.Clear();
-	g_unk0x54a330->FUN_004b8250(this, &state, 0, 0);
+	gpControlInterface->FUN_004b8250(this, &state, 0, 0);
 	if (state.m_buttonsLo & 8) {
 		FUN_004af2f0(1)->VTable0x44(this, &sName24("Bill"))->VTable0x38();
 		FUN_004af2f0(1)->VTable0x44(this, &sName24("Frank"))->VTable0x38();

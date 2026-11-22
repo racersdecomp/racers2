@@ -2,7 +2,7 @@
 #define TEXTURE_H
 
 // Textures and the renderer's texture and material lists (0x4bf900 - 0x4c1630): "_NM.TGA",
-// "DEFAULT SKY BOX.TGA", "Temporary IFL file", "HighRes\". The renderer g_unk0x549dfc is seen
+// "DEFAULT SKY BOX.TGA", "Temporary IFL file", "HighRes\". The renderer gpRenderer is seen
 // through cUnk0x549dfcView (model.h); the functions at 0x4bfb50 and 0x4c06d0 - 0x4c1540 that use its
 // fields are its methods. Class names below are guesses.
 

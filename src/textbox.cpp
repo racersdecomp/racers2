@@ -345,12 +345,12 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 		m_text->FUN_004b3b10(g_textBoxSpeakers[p_speaker].m_textId, 0, 0);
 	}
 	m_text->FUN_004b3d40(&textPos, -1);
-	m_text->FUN_004b3df0((unsigned int*) &g_unk0x561714);
+	m_text->FUN_004b3df0((unsigned int*) &NiceRedColour);
 
 	// The speaker's icon.
 	int icon;
 	if (p_speaker == 0x3d || p_speaker == 0x3e) {
-		icon = ((cGmObj0x90*) res)->FUN_004359a0((int*) ((char*) g_unk0x53e3c0 + p_speaker * 0x344 - 0xc3c4));
+		icon = ((cGmObj0x90*) res)->FUN_004359a0((int*) ((char*) gpRaceData + p_speaker * 0x344 - 0xc3c4));
 	} else {
 		icon = g_textBoxSpeakers[p_speaker].m_icon;
 	}
@@ -480,7 +480,7 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 			// "XXX": the player's name.
 			saved = src + 3;
 			inMacro = 1;
-			src = g_unk0x53e3bc->m_controls.m_names[m_player].m_chars;
+			src = gpGameData->m_controls.m_names[m_player].m_chars;
 			continue;
 		}
 
@@ -673,7 +673,7 @@ int cTextBox::FUN_00438ac0(const wchar_t* p_text, const wchar_t** p_out)
 		const wchar_t* t = p_text;
 		for (;;) {
 			if (*c == 0) {
-				*p_out = FUN_00415570((sCtlConfig*) ((char*) g_unk0x53e3bc + m_player * 0xac + 0xb4), index);
+				*p_out = FUN_00415570((sCtlConfig*) ((char*) gpGameData + m_player * 0xac + 0xb4), index);
 				return length;
 			}
 			length++;
@@ -723,9 +723,9 @@ void cTextBox::FUN_00438b50(float p_speed)
 int cTextBox::FUN_00438be0()
 {
 	if (g_unk0x554450 != 0) {
-		for (int i = 0; i < g_unk0x53e3c0->m_numPlayers; i++) {
-			if (g_unk0x53e3c0->m_slots[i].m_unk0x0c == 1) {
-				unsigned char* info = (unsigned char*) ((cAIObject*) g_unk0x53e3c0->m_players[i])->FUN_0044a520(0);
+		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
+			if (gpRaceData->m_slots[i].m_unk0x0c == 1) {
+				unsigned char* info = (unsigned char*) ((cAIObject*) gpRaceData->m_players[i])->FUN_0044a520(0);
 				if ((info[8] & 8) != 0) {
 					return 1;
 				}
@@ -792,7 +792,7 @@ cSoundVoice* cTextBox::FUN_00438d60(int p_speaker, int* p_last)
 	if (m_mode == 2) {
 		set = 5;
 	} else if (p_speaker == 0x3d || p_speaker == 0x3e) {
-		set = (*(int*) ((char*) g_unk0x53e3c0 + p_speaker * 0x344 - 0xc3b4) != 0) + 1;
+		set = (*(int*) ((char*) gpRaceData + p_speaker * 0x344 - 0xc3b4) != 0) + 1;
 	} else {
 		set = g_textBoxSpeakers[p_speaker].m_voiceSet;
 	}

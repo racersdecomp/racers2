@@ -150,8 +150,8 @@ void cTBWeapon::FUN_004a2f10()
 		m_mesh->FUN_inline_SetMaterial(m_material);
 		m_mesh->FUN_inline_SetNumPrims(0x200);
 		m_mesh->FUN_inline_SetNumVertices(0x121);
-		m_mesh->FUN_inline_SetVertices(((cTBRenderer*) g_unk0x549dfc)->VTable0x44(0xb, 0x121, 1, 1));
-		m_mesh->FUN_inline_SetIndices(((cTBRenderer*) g_unk0x549dfc)->VTable0x100(0, 0x600));
+		m_mesh->FUN_inline_SetVertices(((cTBRenderer*) gpRenderer)->VTable0x44(0xb, 0x121, 1, 1));
+		m_mesh->FUN_inline_SetIndices(((cTBRenderer*) gpRenderer)->VTable0x100(0, 0x600));
 
 		m_mesh->m_layers.FUN_inline_Reset(1);
 		m_mesh->m_layers.FUN_inline_AddLayer(0, m_tex1, 0, 3);
@@ -183,7 +183,7 @@ void cTBWeapon::FUN_004a2f10()
 			cMemManager::GetInstance()->Free(idx);
 			ib->VTable0x08(1, 1);
 		}
-		((cTBRenderer*) g_unk0x549dfc)->VTable0x48(m_mesh);
+		((cTBRenderer*) gpRenderer)->VTable0x48(m_mesh);
 
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		sName24 fireName("Fire");
@@ -276,13 +276,13 @@ void cTBWeapon::VTable0x5c()
 		}
 	}
 	int i = 0;
-	if (0 < g_unk0x53e3c0->m_count) {
+	if (0 < gpRaceData->m_count) {
 		int* p = &m_hit[0];
 		do {
 			*p = 0;
 			i++;
 			p++;
-		} while (i < g_unk0x53e3c0->m_count);
+		} while (i < gpRaceData->m_count);
 	}
 	m_time = 0.0f;
 	m_state = 2;
@@ -322,7 +322,7 @@ int cTBWeapon::VTable0x18(float p_time)
 		dev = 0;
 	}
 	else {
-		cControllerRecord* rec = g_unk0x54a330->FUN_004b7f60(m_unk0x190, 0, 0, 1);
+		cControllerRecord* rec = gpControlInterface->FUN_004b7f60(m_unk0x190, 0, 0, 1);
 		if (!rec) {
 			dev = 0;
 		}
@@ -449,9 +449,9 @@ int cTBWeapon::VTable0x18(float p_time)
 int cTBWeapon::FUN_0048f710(int p_state, int p_value)
 {
 	int result = 0;
-	int count = g_unk0x53e3c0->m_count;
+	int count = gpRaceData->m_count;
 	for (int i = 0; i < count; i++) {
-		cAIObject* other = (cAIObject*) g_unk0x53e3c0->m_players[i];
+		cAIObject* other = (cAIObject*) gpRaceData->m_players[i];
 		if (other && other != (cAIObject*) m_unk0x190) {
 			sVec3 d = m_pos;
 			d -= *((cCarAICar*) other->m_unk0x1e8)->m_body.VTable0x14();
@@ -588,12 +588,12 @@ void cTBWeapon::FUN_0048f850(float p_radius, int p_mode)
 // FUNCTION: LEGORACERS2 0x48fbf0
 void cTBWeapon::FUN_004aa790()
 {
-	if (g_unk0x679ef0->m_unk0x270[0].FUN_inline_IsVisible(&m_pos, m_radius)) {
-		int n = ((cRendererView*) g_unk0x549dfc)->FUN_004bdf00(&m_pos) - 10;
+	if (gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&m_pos, m_radius)) {
+		int n = ((cRendererView*) gpRenderer)->FUN_004bdf00(&m_pos) - 10;
 		if (n < 0) {
 			n = 0;
 		}
-		((cRendererView*) g_unk0x549dfc)->m_drawer->VTable0x00(5, 0, this, n);
+		((cRendererView*) gpRenderer)->m_drawer->VTable0x00(5, 0, this, n);
 	}
 }
 
@@ -608,6 +608,6 @@ void cTBWeapon::VTable0x34(int p_a)
 	} else {
 		pos = ((cUnk0x48View*) ((cAIObject*) m_unk0x190)->m_unk0x1e8->m_unk0x48)->m_pos;
 	}
-	((cTBRenderer*) g_unk0x549dfc)->VTable0x30(&rot, &pos);
-	((cTBRenderer*) g_unk0x549dfc)->VTable0x4c(m_mesh);
+	((cTBRenderer*) gpRenderer)->VTable0x30(&rot, &pos);
+	((cTBRenderer*) gpRenderer)->VTable0x4c(m_mesh);
 }

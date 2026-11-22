@@ -22,7 +22,7 @@ cCameraFactory g_cameraFactory;
 
 // The camera last made current by FUN_004ba280.
 // GLOBAL: LEGORACERS2 0x679ef0
-cCamera* g_unk0x679ef0 = 0;
+cCamera* gpCurrentCamera = 0;
 
 // Set when the first camera has been created without the editor (FUN_0049a760()->VTable0x14()).
 // GLOBAL: LEGORACERS2 0x679ef4
@@ -150,8 +150,8 @@ cCamera::~cCamera()
 		FUN_inline_CameraDisplay()->VTable0xbc(m_unk0x1c4);
 	}
 
-	if (g_unk0x679ef0 == this) {
-		g_unk0x679ef0 = 0;
+	if (gpCurrentCamera == this) {
+		gpCurrentCamera = 0;
 	}
 }
 
@@ -162,8 +162,8 @@ void cCamera::FUN_004a2f10()
 		if (!m_viewport.m_width) {
 			m_viewport.m_y = 0;
 			m_viewport.m_x = 0;
-			m_viewport.m_width = g_unk0x65307c->m_width;
-			m_viewport.m_height = g_unk0x65307c->m_height;
+			m_viewport.m_width = gpDisplayChars->m_width;
+			m_viewport.m_height = gpDisplayChars->m_height;
 		}
 
 		m_unk0x1c4 = FUN_inline_CameraDisplay()->VTable0xb0(m_viewport);
@@ -186,7 +186,7 @@ void cCamera::FUN_004a2fe0()
 // FUNCTION: LEGORACERS2 0x4ba280
 void cCamera::FUN_004ba280()
 {
-	g_unk0x679ef0 = this;
+	gpCurrentCamera = this;
 	FUN_004ba3b0();
 
 	sMatrix33 matrix;
@@ -463,7 +463,7 @@ int cCamera::FUN_004bade0()
 
 	input.m_unk0x00 = 0;
 	input.m_buttons = 0;
-	g_unk0x54a330->FUN_004b8250(this, (sControllerState*) &input, 0, 0);
+	gpControlInterface->FUN_004b8250(this, (sControllerState*) &input, 0, 0);
 
 	float yaw = input.m_dx * 0.00012303150f;
 	float pitch = input.m_dy * 0.00012303150f;

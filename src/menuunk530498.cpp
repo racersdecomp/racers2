@@ -52,13 +52,13 @@ void cMenuPair::FUN_00426460(int p_id, sVec2* p_pos)
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
 	desc.m_layer = 9;
-	switch (g_unk0x53e3c0->m_unk0x08) {
+	switch (gpRaceData->m_unk0x08) {
 	case 2: {
 		sVec2 pos = *p_pos;
 		m_texts[0] = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
 		m_texts[0]->FUN_004b3e50(k_unk0x530494);
 		int id;
-		if (g_unk0x53e3c0->m_unk0x1a70[0] < g_unk0x53e3c0->m_unk0x1a6c) {
+		if (gpRaceData->m_unk0x1a70[0] < gpRaceData->m_unk0x1a6c) {
 			id = 0x143;
 		}
 		else {
@@ -72,7 +72,7 @@ void cMenuPair::FUN_00426460(int p_id, sVec2* p_pos)
 			pos.m_x = p_pos->m_x - k_unk0x53048c;
 			*text = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &desc, -1);
 			(*text)->FUN_004b3e50(k_unk0x530494);
-			(*text)->FUN_004b3980(g_unk0x53e3bc->m_controls.m_names[i].m_chars, 1, 0);
+			(*text)->FUN_004b3980(gpGameData->m_controls.m_names[i].m_chars, 1, 0);
 			(*text)->FUN_004b3d40(&pos, -1);
 			pos.m_x = k_unk0x530490 + p_pos->m_x;
 			text++;
@@ -80,10 +80,10 @@ void cMenuPair::FUN_00426460(int p_id, sVec2* p_pos)
 			(*text)->FUN_004b3e50(k_unk0x530494);
 			int n;
 			if (i == 0) {
-				n = g_unk0x53e3c0->m_unk0x1a70[1];
+				n = gpRaceData->m_unk0x1a70[1];
 			}
 			else {
-				n = g_unk0x53e3c0->m_unk0x1a70[0] - g_unk0x53e3c0->m_unk0x1a70[1];
+				n = gpRaceData->m_unk0x1a70[0] - gpRaceData->m_unk0x1a70[1];
 			}
 			sprintf(g_unk0x561a28, "%d", n);
 			(*text)->FUN_004b3b70(g_unk0x561a28, 4, 0);

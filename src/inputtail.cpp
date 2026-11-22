@@ -102,11 +102,11 @@ int cInputManager::VTable0x04()
 	m_mouse->m_active = 1;
 
 	int i = 0;
-	cInputDevice* pad = ((cInputManager*) g_unk0x549e80)->VTable0x10(0, 3);
+	cInputDevice* pad = ((cInputManager*) gpInputSystem)->VTable0x10(0, 3);
 	while (pad != 0) {
 		pad->m_active = 1;
 		i++;
-		pad = ((cInputManager*) g_unk0x549e80)->VTable0x10(i, 3);
+		pad = ((cInputManager*) gpInputSystem)->VTable0x10(i, 3);
 	}
 
 	FUN_004af130();
@@ -250,4 +250,4 @@ void cInputDevice::FUN_004af1e0()
 class cControllerInputManager;       // controller.h's view of the same object
 
 // GLOBAL: LEGORACERS2 0x549e80
-cControllerInputManager* g_unk0x549e80 = (cControllerInputManager*) &g_unk0x653080;
+cControllerInputManager* gpInputSystem = (cControllerInputManager*) &g_unk0x653080;

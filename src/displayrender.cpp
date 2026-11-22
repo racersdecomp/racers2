@@ -710,7 +710,7 @@ int cDisplay::FUN_004dd9f0(const float* p_in, float* p_out)
 		m->FUN_004ddad0(m[7].m_m, m[6].m_m, m[4].m_m);
 		*(int*) ((char*) m + 0x24c) = 1;
 	}
-	if (VTable0x064(p_in, p_out) > 0.0f && p_out[0] >= 0.0f && p_out[1] >= 0.0f && g_unk0x65307c->m_width > p_out[0] && g_unk0x65307c->m_height > p_out[1]) {
+	if (VTable0x064(p_in, p_out) > 0.0f && p_out[0] >= 0.0f && p_out[1] >= 0.0f && gpDisplayChars->m_width > p_out[0] && gpDisplayChars->m_height > p_out[1]) {
 		return 1;
 	}
 	return 0;
@@ -1032,14 +1032,14 @@ void cDisplay::VTable0x028(float p_scale, float p_fovX, float p_fovY, float p_ne
 		m_matrices[3].m_m[14] = -(p_near * q);
 	}
 	else {
-		float aspect = g_unk0x65307c->m_aspect;
+		float aspect = gpDisplayChars->m_aspect;
 		m_matrices[3].m_m[5] = p_scale;
 		m_matrices[3].m_m[10] = 0.0001f;
 		m_matrices[3].m_m[15] = 1.0f;
 		projection[0] = aspect * p_scale;
 	}
 	SetRenderState(D3DRS_CULLMODE, m_unk0x80c ? 2 : 3);
-	m_unk0x784 = (((float) (unsigned int) g_unk0x65307c->m_width * 0.0015625f) * g_unk0x536bc4) * projection[0];
+	m_unk0x784 = (((float) (unsigned int) gpDisplayChars->m_width * 0.0015625f) * g_unk0x536bc4) * projection[0];
 	if (m_unk0x80c == 1) {
 		projection[0] = projection[0] * -1.0f;
 	}

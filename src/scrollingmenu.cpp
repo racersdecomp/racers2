@@ -557,7 +557,7 @@ void cScrollingMenu::FUN_00460fd0()
 		m_unk0x1ec4 = g_unk0x554470->FUN_004290b0((cObject**) &m_camera);
 	}
 
-	sDisplayOptions* options = g_unk0x65307c;
+	sDisplayOptions* options = gpDisplayChars;
 	float width = (float) options->m_width;
 	float height = (float) options->m_height;
 	int y0 = FUN_inline_FloatToInt(g_unk0x570c58.m_y * height);
@@ -681,7 +681,7 @@ void cScrollingMenu::FUN_004612a0()
 
 		do {
 			if (field[1]) {
-				if (g_modelCache.FUN_004a7a70((cModel*) field[1])) {
+				if (ModelTracker.FUN_004a7a70((cModel*) field[1])) {
 					field[1] = 0;
 				}
 			}

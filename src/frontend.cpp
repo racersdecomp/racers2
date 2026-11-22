@@ -119,16 +119,16 @@ float g_unk0x56123c = -(g_unk0x530298 * 0.5f + g_unk0x530294 * 2.5f);
 sFeCtorPoint g_unk0x561728(0.5f, 0.95f);
 
 // GLOBAL: LEGORACERS2 0x561758
-sFeCtorPoint g_unk0x561758(0.04f, 0.02f);
+sFeCtorPoint MenuTabOffset(0.04f, 0.02f);
 
 // GLOBAL: LEGORACERS2 0x561714
-sFeColour g_unk0x561714(0x62, 0x6a, 0xff, 0xff);
+sFeColour NiceRedColour(0x62, 0x6a, 0xff, 0xff);
 
 // GLOBAL: LEGORACERS2 0x561238
-sFeColour g_unk0x561238(0xc8, 0x6a, 0x62, 0xff);
+sFeColour NiceBlueColour(0xc8, 0x6a, 0x62, 0xff);
 
 // GLOBAL: LEGORACERS2 0x561700
-sFeColour g_unk0x561700(0xff, 0xff, 0xff, 0x80);
+sFeColour GreyedOutColour(0xff, 0xff, 0xff, 0x80);
 
 // GLOBAL: LEGORACERS2 0x561748
 sFeColourPair g_unk0x561748;
@@ -155,7 +155,7 @@ FE_SIZE_CHECK(chkSettings, sGameSettings, 0x7fbc);
 
 // The Game Manager members this unit reads (0x554470 cGameFlow, 0x554488, 0x5544b0, 0x5544c4, 0x554484,
 // 0x5544c0) and the settings / game state blocks at 0x554528 / 0x55c4e4 (manager +0x130 / +0x80ec, reached
-// through g_unk0x53e3bc / g_unk0x53e3c0): gmglobals.h, gamemanager.h, terrain.h.
+// through gpGameData / gpRaceData): gmglobals.h, gamemanager.h, terrain.h.
 // 0x53ee34 / 0x53ee48 / 0x53ee64 (tables): stubs_ui.cpp.
 
 // GLOBAL: LEGORACERS2 0x53ee5c
@@ -491,11 +491,11 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 				break;
 			case 2:
 				if (m_unk0x210 != 0) {
-					g_unk0x53e3c0->m_unk0x1a70[0] = 0;
-					g_unk0x53e3c0->m_unk0x1a70[1] = 0;
-					g_unk0x53e3c0->m_unk0x0c = g_unk0x53e3c0->m_kind[0];
-					g_unk0x53e3c0->m_unk0x10 = g_unk0x53e3c0->m_item[0];
-					g_unk0x53e3c0->m_unk0x14 = g_unk0x53e3c0->m_value[0];
+					gpRaceData->m_unk0x1a70[0] = 0;
+					gpRaceData->m_unk0x1a70[1] = 0;
+					gpRaceData->m_unk0x0c = gpRaceData->m_kind[0];
+					gpRaceData->m_unk0x10 = gpRaceData->m_item[0];
+					gpRaceData->m_unk0x14 = gpRaceData->m_value[0];
 					FUN_0041de70(1);
 					m_unk0x1d8 = 1;
 				}
@@ -681,8 +681,8 @@ void cFrontEnd::FUN_0041d1e0(int p_flag)
 		sVec2 pos;
 		pos.m_x = m_unk0x1c0;
 		pos.m_y = m_unk0x1bc;
-		pos.m_x = g_unk0x561758.m_x + pos.m_x;
-		pos.m_y = g_unk0x561758.m_y + pos.m_y;
+		pos.m_x = MenuTabOffset.m_x + pos.m_x;
+		pos.m_y = MenuTabOffset.m_y + pos.m_y;
 		if (p_flag != 0) {
 			max.m_x = 0.0f;
 			max.m_y = 0.0f;
@@ -745,7 +745,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		at.m_x = p_size[0] * 0.5f + at.m_x;
 		count = 10;
 		cOverlayText* title = m_texts[9];
-		switch (g_unk0x53e3c0->m_unk0x08) {
+		switch (gpRaceData->m_unk0x08) {
 		case -1:
 			id = 0x69;
 			break;
@@ -765,7 +765,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		title->FUN_004b3b10(id, 9, 0);
 		title->FUN_004b3e50(g_unk0x5302ac);
 		title->FUN_004b3d40((sVec2*) &at, -1);
-		sGameState* state = g_unk0x53e3c0;
+		sGameState* state = gpRaceData;
 		int index = state->m_unk0x0c;
 		if (state->m_unk0x08 == 2) {
 			index = state->m_kind[state->m_unk0x1a70[0]];
@@ -782,8 +782,8 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 			label->FUN_004b3e50(g_unk0x5302ac);
 			label->FUN_004b3d40((sVec2*) &at, -1);
 			at.m_y = at.m_y + 0.02f;
-			name = *(sFeRecord24*) g_unk0x53e3bc->FUN_inline_Records()->FUN_0040afc0(
-				g_unk0x53e3c0->m_unk0x0c, p_c + 1);
+			name = *(sFeRecord24*) gpGameData->FUN_inline_Records()->FUN_0040afc0(
+				gpRaceData->m_unk0x0c, p_c + 1);
 			sLapTimeString timeText(*(float*) &name.m_v[5], ':');
 			cOverlayText* time = m_texts[11];
 			time->FUN_004b3b70(timeText.m_text, 5, 0);
@@ -804,7 +804,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		break;
 	}
 	case 0x1e: {
-		sGameState* state = g_unk0x53e3c0;
+		sGameState* state = gpRaceData;
 		tex = *(sFeTex5*) (table + 0x147c + state->m_unk0x0c * 0x14);
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.0f;
@@ -813,7 +813,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 			at = *(sVec2*) p_pos;
 			at.m_x = p_size[0] * 0.5f + at.m_x;
 			at.m_y = at.m_y + 0.16666667f;
-			name = *(sFeRecord24*) g_unk0x53e3bc->FUN_inline_Records()->FUN_0040afe0(g_unk0x53e3c0->m_unk0x0c, p_c);
+			name = *(sFeRecord24*) gpGameData->FUN_inline_Records()->FUN_0040afe0(gpRaceData->m_unk0x0c, p_c);
 			sLapTimeString timeText(*(float*) &name.m_v[5], ':');
 			count = 10;
 			cOverlayText* text = m_texts[9];
@@ -845,7 +845,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		at.m_x = p_size[0] * 0.5f + at.m_x;
 		count = 10;
 		cOverlayText* title = m_texts[9];
-		switch (g_unk0x53e3c0->m_unk0x08) {
+		switch (gpRaceData->m_unk0x08) {
 		case -1:
 			id = 0x69;
 			break;
@@ -871,7 +871,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		title->FUN_004b3b10(id, 9, 0);
 		title->FUN_004b3e50(g_unk0x5302ac);
 		title->FUN_004b3d40((sVec2*) &at, -1);
-		sGameState* state = g_unk0x53e3c0;
+		sGameState* state = gpRaceData;
 		tex = *(sFeTex5*) (table + 0x147c + state->m_unk0x0c * 0x14);
 		ext = sVec2(0.125f, 0.16666667f);
 		yoff = 0.02f;
@@ -905,7 +905,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 				}
 				id = base - 1 + state->m_unk0x10;
 				if (type != 5) {
-					int value = ((int*) g_unk0x53e3bc)[state->m_unk0x10 + (state->m_unk0x0c + 2) * 5];
+					int value = ((int*) gpGameData)[state->m_unk0x10 + (state->m_unk0x0c + 2) * 5];
 					digits[0] = (char) (value / 10 % 10 + '0');
 					digits[1] = (char) (value % 10 + '0');
 					digits[2] = 0;
@@ -1251,32 +1251,32 @@ void cFrontEnd::FUN_00422710()
 	case 11: {
 		const int* table = FUN_0049a760()->VTable0x7c() != 0 ? g_unk0x5302f0 : g_unk0x5302b0;
 		int value = table[FUN_00423870(0) * 2];
-		if (value != g_unk0x53e3bc->m_language) {
-			g_unk0x53e3bc->m_language = value;
+		if (value != gpGameData->m_language) {
+			gpGameData->m_language = value;
 			g_unk0x554470->FUN_0042a6b0(value);
 		}
 		break;
 	}
 	case 12:
-		g_unk0x53e3bc->m_unk0xa4 = FUN_004237e0(0);
+		gpGameData->m_unk0xa4 = FUN_004237e0(0);
 		break;
 	case 10: {
 		int a = FrontEndFloatToInt(FUN_004237a0(0) * 9.0f) + 1;
 		int b = FrontEndFloatToInt(FUN_004237a0(1) * 9.0f) + 1;
 		int c = FrontEndFloatToInt(FUN_004237a0(2) * 4.0f) + 1;
 		int changed = 0;
-		if (a != g_unk0x53e3bc->m_unk0x20c || b != g_unk0x53e3bc->m_unk0x210 || c != g_unk0x53e3bc->m_unk0x214) {
-			g_unk0x53e3bc->m_unk0x20c = a;
+		if (a != gpGameData->m_unk0x20c || b != gpGameData->m_unk0x210 || c != gpGameData->m_unk0x214) {
+			gpGameData->m_unk0x20c = a;
 			changed = 1;
-			g_unk0x53e3bc->m_unk0x210 = b;
-			g_unk0x53e3bc->m_unk0x214 = c;
-			((cDisplay*) g_unk0x549dfc)->FUN_004bec30(g_unk0x53e3bc->m_unk0x20c, g_unk0x53e3bc->m_unk0x210, g_unk0x53e3bc->m_unk0x214);
+			gpGameData->m_unk0x210 = b;
+			gpGameData->m_unk0x214 = c;
+			((cDisplay*) gpRenderer)->FUN_004bec30(gpGameData->m_unk0x20c, gpGameData->m_unk0x210, gpGameData->m_unk0x214);
 		}
 		int count = g_unk0x554470->m_unk0x4bc;
 		if (count > 1) {
 			int index = FrontEndFloatToInt(FUN_004237a0(3) * (count - 1));
 			sDisplayMode* entry = &g_unk0x554470->m_unk0x264[index];
-			sDisplayMode cur = *(sDisplayMode*) g_unk0x65307c;
+			sDisplayMode cur = *(sDisplayMode*) gpDisplayChars;
 			if (entry->m_width != cur.m_width || entry->m_height != cur.m_height || entry->m_bpp != cur.m_bpp) {
 				if (g_unk0x554470->FUN_00429620(entry) != 0) {
 					changed = 1;
@@ -1284,18 +1284,18 @@ void cFrontEnd::FUN_00422710()
 			}
 		}
 		if (changed) {
-			g_unk0x53e3bc->m_unk0x218 = 0;
-			g_unk0x53e3bc->m_unk0x21c = 0;
+			gpGameData->m_unk0x218 = 0;
+			gpGameData->m_unk0x21c = 0;
 		}
 		break;
 	}
 	case 14:
-		g_unk0x53e3bc->m_musicVolume = FUN_00423770(0);
+		gpGameData->m_musicVolume = FUN_00423770(0);
 		break;
 	case 15: {
 		int value = FUN_00423870(0);
-		if (value != g_unk0x53e3bc->m_unk0xa0) {
-			g_unk0x53e3bc->m_unk0xa0 = value;
+		if (value != gpGameData->m_unk0xa0) {
+			gpGameData->m_unk0xa0 = value;
 			g_unk0x554470->FUN_00427970();
 			g_unk0x5543f8.FUN_0040a290(0, 1);
 		}
@@ -1303,22 +1303,22 @@ void cFrontEnd::FUN_00422710()
 	}
 	case 0x12: {
 		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
-		g_unk0x53e3bc->m_unk0xa8[player] = FUN_004237e0(0);
+		gpGameData->m_unk0xa8[player] = FUN_004237e0(0);
 		break;
 	}
 	case 0x1d: {
 		int value = FUN_00423840(0);
-		if (g_unk0x53e3c0->m_unk0x08 == 2) {
-			g_unk0x53e3c0->m_value[g_unk0x53e3c0->m_unk0x1a70[0]] = value;
+		if (gpRaceData->m_unk0x08 == 2) {
+			gpRaceData->m_value[gpRaceData->m_unk0x1a70[0]] = value;
 		} else {
-			((int*) g_unk0x53e3bc)[(g_unk0x53e3c0->m_unk0x0c + 2) * 5 + g_unk0x53e3c0->m_unk0x10] = value;
+			((int*) gpGameData)[(gpRaceData->m_unk0x0c + 2) * 5 + gpRaceData->m_unk0x10] = value;
 		}
 		break;
 	}
 	case 0x20: {
 		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
-		sFePlayerRec* rec = &FE_PLAYERS(g_unk0x53e3c0)[player];
-		g_unk0x53e3bc->m_unk0x7f8c[player] = FUN_004238a0(0, (int) &rec->m_unk0x324);
+		sFePlayerRec* rec = &FE_PLAYERS(gpRaceData)[player];
+		gpGameData->m_unk0x7f8c[player] = FUN_004238a0(0, (int) &rec->m_unk0x324);
 		if (rec->m_unk0x328 < 5) {
 			rec->m_unk0x334 = 1;
 		} else {
@@ -1328,19 +1328,19 @@ void cFrontEnd::FUN_00422710()
 	}
 	case 0x21: {
 		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
-		sFePlayerRec* rec = &FE_PLAYERS(g_unk0x53e3c0)[player];
+		sFePlayerRec* rec = &FE_PLAYERS(gpRaceData)[player];
 		int value = FUN_004238e0(0, rec->m_unk0x20);
-		if (g_unk0x53e3c0->m_unk0x08 != 4 || g_unk0x53e3c0->m_unk0x0c != 0) {
-			g_unk0x53e3bc->m_unk0x7f94[player] = value;
+		if (gpRaceData->m_unk0x08 != 4 || gpRaceData->m_unk0x0c != 0) {
+			gpGameData->m_unk0x7f94[player] = value;
 		}
 		break;
 	}
 	case 0x26:
-		g_unk0x53e3bc->m_musicVolume = FUN_00423770(0);
+		gpGameData->m_musicVolume = FUN_00423770(0);
 		break;
 	case 13:
 	case 0x27:
-		g_unk0x53e3bc->m_unk0x9c = FUN_00423770(0);
+		gpGameData->m_unk0x9c = FUN_00423770(0);
 		break;
 	}
 }
@@ -1513,7 +1513,7 @@ void cFrontEnd::FUN_00422d60()
 			color = sFeColour(0xff, 0xff, 0xff, 0xff).m_value;
 		} else {
 			m_unk0x1f0[i] = 1;
-			color = g_unk0x561700.m_value;
+			color = GreyedOutColour.m_value;
 		}
 		if (!keep || sel != i) {
 			m_texts[i]->FUN_004b3980(wide.m_chars, 1, 0);
@@ -1808,9 +1808,9 @@ void cFrontEnd::FUN_004235a0(int p_index, int p_selected)
 	cOverlayText* text = m_texts[p_index];
 	if (p_selected) {
 		if ((~m_unk0x218 & 1) == 0) {
-			p_index = g_unk0x561714.m_value;
+			p_index = NiceRedColour.m_value;
 		} else {
-			p_index = g_unk0x561238.m_value;
+			p_index = NiceBlueColour.m_value;
 		}
 		text->FUN_004b3df0((unsigned int*) &p_index);
 		if (m_numTexts > 1 && (m_unk0x1e0 & 1) == 0) {
@@ -2044,9 +2044,9 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[1]->FUN_004b3b10(0x1df, 0, 0);
 		m_texts[2]->FUN_004b3b10(5, 0, 0);
 		m_texts[3]->FUN_004b3b10(0x1e0, 0, 0);
-		g_unk0x53e3c0->m_unk0x04 = 0;
-		g_unk0x53e3c0->m_unk0x00 = -1;
-		g_unk0x53e3c0->m_unk0x08 = -1;
+		gpRaceData->m_unk0x04 = 0;
+		gpRaceData->m_unk0x00 = -1;
+		gpRaceData->m_unk0x08 = -1;
 		FUN_00422fd0(3);
 		break;
 	case 1:
@@ -2060,9 +2060,9 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[4]->FUN_004b3b10(0x66, 0, 0);
 		m_texts[5]->FUN_004b3b10(0x34b, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
-		g_unk0x53e3c0->m_unk0x04 = 0;
-		g_unk0x53e3c0->m_unk0x00 = -1;
-		g_unk0x53e3c0->m_unk0x08 = -1;
+		gpRaceData->m_unk0x04 = 0;
+		gpRaceData->m_unk0x00 = -1;
+		gpRaceData->m_unk0x08 = -1;
 		FUN_00422fd0(3);
 		g_unk0x5544c0->FUN_00406d90();
 		break;
@@ -2077,9 +2077,9 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[4]->FUN_004b3b10(0x141, 0, 0);
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
-		g_unk0x53e3c0->m_unk0x04 = 0;
-		g_unk0x53e3c0->m_unk0x00 = 0;
-		g_unk0x53e3c0->m_unk0x08 = -1;
+		gpRaceData->m_unk0x04 = 0;
+		gpRaceData->m_unk0x00 = 0;
+		gpRaceData->m_unk0x08 = -1;
 		FUN_00422fd0(1);
 		break;
 	case 3:
@@ -2093,8 +2093,8 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		}
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
-		g_unk0x53e3c0->m_unk0x00 = -1;
-		g_unk0x53e3c0->m_unk0x08 = -1;
+		gpRaceData->m_unk0x00 = -1;
+		gpRaceData->m_unk0x08 = -1;
 		FUN_00422fd0(3);
 		break;
 	case 4:
@@ -2180,19 +2180,19 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		at.m_y = at.m_y + titleGap + titleOffset + 0.06f;
 		cMenuSlider* slider = (cMenuSlider*) FUN_00420c80(3);
 		if (slider != 0) {
-			slider->FUN_0041a340(0, &at, (float) (g_unk0x53e3bc->m_unk0x20c - 1) * 0.11111111f, 0.11111111f, 0, 0x398,
+			slider->FUN_0041a340(0, &at, (float) (gpGameData->m_unk0x20c - 1) * 0.11111111f, 0.11111111f, 0, 0x398,
 				0x399, 0.3f);
 		}
 		at.m_y = at.m_y + 0.12f;
 		slider = (cMenuSlider*) FUN_00420c80(3);
 		if (slider != 0) {
-			slider->FUN_0041a340(1, &at, (float) (g_unk0x53e3bc->m_unk0x210 - 1) * 0.11111111f, 0.11111111f, 0, 0x20d,
+			slider->FUN_0041a340(1, &at, (float) (gpGameData->m_unk0x210 - 1) * 0.11111111f, 0.11111111f, 0, 0x20d,
 				0x20f, 0.3f);
 		}
 		at.m_y = at.m_y + 0.12f;
 		slider = (cMenuSlider*) FUN_00420c80(3);
 		if (slider != 0) {
-			slider->FUN_0041a340(2, &at, (float) (g_unk0x53e3bc->m_unk0x214 - 1) * 0.25f, 0.25f, 0, 0x20d, 0x20f, 0.3f);
+			slider->FUN_0041a340(2, &at, (float) (gpGameData->m_unk0x214 - 1) * 0.25f, 0.25f, 0, 0x20d, 0x20f, 0.3f);
 		}
 		at.m_y = at.m_y + 0.12f;
 		slider = (cMenuSlider*) FUN_00420c80(3);
@@ -2207,7 +2207,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 						flow->m_unk0x264[k].m_height, flow->m_unk0x264[k].m_bpp);
 				}
 				int found;
-				sDisplayMode cur = *(sDisplayMode*) g_unk0x65307c;
+				sDisplayMode cur = *(sDisplayMode*) gpDisplayChars;
 				for (k = 0; k < count; k++) {
 					sDisplayMode* e = &flow->m_unk0x264[k];
 					if (e->m_width >= cur.m_width) {
@@ -2251,7 +2251,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			int k;
 			int ids[9];
 			for (sel = 0; sel < n; sel++) {
-				if (table[sel * 2] == g_unk0x53e3bc->m_language) {
+				if (table[sel * 2] == gpGameData->m_language) {
 					break;
 				}
 			}
@@ -2271,7 +2271,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
 		cMenuToggle* toggle = (cMenuToggle*) FUN_00420c80(7);
 		if (toggle != 0) {
-			toggle->FUN_0041acd0(0, &sVec2(0.5f, 0.44f), g_unk0x53e3bc->m_unk0xa4, 1, 1);
+			toggle->FUN_0041acd0(0, &sVec2(0.5f, 0.44f), gpGameData->m_unk0xa4, 1, 1);
 		}
 		break;
 	}
@@ -2284,7 +2284,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (volume != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset;
-			volume->FUN_00419cb0(0, &at, g_unk0x53e3bc->m_unk0x9c, 2, 0);
+			volume->FUN_00419cb0(0, &at, gpGameData->m_unk0x9c, 2, 0);
 		}
 		break;
 	}
@@ -2297,7 +2297,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (volume != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset;
-			volume->FUN_00419cb0(0, &at, g_unk0x53e3bc->m_musicVolume, 1, 0);
+			volume->FUN_00419cb0(0, &at, gpGameData->m_musicVolume, 1, 0);
 		}
 		break;
 	}
@@ -2311,7 +2311,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			ids[0] = 0x20d;
 			ids[1] = 0x20e;
 			ids[2] = 0x20f;
-			list->FUN_0041bc20(0, &sVec2(0.5f, 0.44f), ids, 3, g_unk0x53e3bc->m_unk0xa0, 0, 1, 1.0f, -1.0f, 1);
+			list->FUN_0041bc20(0, &sVec2(0.5f, 0.44f), ids, 3, gpGameData->m_unk0xa0, 0, 1, 1.0f, -1.0f, 1);
 		}
 		break;
 	}
@@ -2332,7 +2332,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (mode != 0) {
 			sVec2 at = m_unk0x1b0;
 			unsigned int player = ~(unsigned int) m_unk0x218 & 1;
-			sGameSettings* cfg = g_unk0x53e3bc;
+			sGameSettings* cfg = gpGameData;
 			at.m_y = at.m_y - 0.11f;
 			mode->FUN_00415930(0, &at, player, (char*) cfg + player * 0xac + 0xb4, (char*) cfg + 0x160 - player * 0xac, 1);
 		}
@@ -2344,7 +2344,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
 		cMenuToggle* toggle = (cMenuToggle*) FUN_00420c80(7);
 		if (toggle != 0) {
-			toggle->FUN_0041acd0(0, &sVec2(0.5f, 0.44f), g_unk0x53e3bc->m_unk0xa8[~(unsigned int) m_unk0x218 & 1], 1, 1);
+			toggle->FUN_0041acd0(0, &sVec2(0.5f, 0.44f), gpGameData->m_unk0xa8[~(unsigned int) m_unk0x218 & 1], 1, 1);
 		}
 		break;
 	}
@@ -2357,9 +2357,9 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[2]->FUN_004b3b10(0x79, 0, 0);
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
-		g_unk0x53e3c0->m_unk0x04 = 0;
-		g_unk0x53e3c0->m_unk0x00 = 1;
-		g_unk0x53e3c0->m_unk0x08 = -1;
+		gpRaceData->m_unk0x04 = 0;
+		gpRaceData->m_unk0x00 = 1;
+		gpRaceData->m_unk0x08 = -1;
 		FUN_00422fd0(3);
 		break;
 	case 0x14:
@@ -2370,8 +2370,8 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[1]->FUN_004b3b10(0xb3, 0, 0);
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
-		g_unk0x53e3c0->m_unk0x00 = 2;
-		g_unk0x53e3c0->m_unk0x08 = -1;
+		gpRaceData->m_unk0x00 = 2;
+		gpRaceData->m_unk0x08 = -1;
 		FUN_00422fd0(1);
 		FE_NET->FUN_00493970();
 		break;
@@ -2384,8 +2384,8 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[2]->FUN_004b3b10(0x79, 0, 0);
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
-		g_unk0x53e3c0->m_unk0x00 = 2;
-		g_unk0x53e3c0->m_unk0x08 = -1;
+		gpRaceData->m_unk0x00 = 2;
+		gpRaceData->m_unk0x08 = -1;
 		break;
 	case 0x16:
 		m_unk0x1b0 = sVec2(0.5f, 0.5f);
@@ -2469,12 +2469,12 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[4]->FUN_004b3b10(0x11c, 0, 0);
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
-		if (g_unk0x53e3c0->m_unk0x1a6c == 0) {
+		if (gpRaceData->m_unk0x1a6c == 0) {
 			m_unk0x1f0[0] = 1;
 			m_unk0x1f0[2] = 1;
 			m_unk0x1f0[3] = 1;
 			p_selected = 1;
-		} else if (g_unk0x53e3c0->m_unk0x1a6c >= 10) {
+		} else if (gpRaceData->m_unk0x1a6c >= 10) {
 			m_unk0x1f0[1] = 1;
 			m_unk0x1f0[4] = 1;
 			p_selected = 0;
@@ -2498,7 +2498,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		for (i = 0; i < 5; i++) {
-			if (g_unk0x53e3bc->m_unlocks.FUN_0042b200(i) == 0) {
+			if (gpGameData->m_unlocks.FUN_0042b200(i) == 0) {
 				int slot;
 				switch (i) {
 				case 1:
@@ -2518,7 +2518,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			}
 		}
 		unsigned int choice;
-		switch (g_unk0x53e3bc->m_unk0x7f9c) {
+		switch (gpGameData->m_unk0x7f9c) {
 		case 1:
 			choice = 3;
 			break;
@@ -2543,9 +2543,9 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 	case 0x1c: {
 		m_unk0x1b0 = sVec2(0.42f, 0.5f);
 		m_unk0x1dc = 1;
-		int car = g_unk0x53e3c0->m_unk0x0c;
-		if (g_unk0x53e3c0->m_unk0x08 == 2) {
-			car = g_unk0x53e3c0->m_kind[g_unk0x53e3c0->m_unk0x1a70[0]];
+		int car = gpRaceData->m_unk0x0c;
+		if (gpRaceData->m_unk0x08 == 2) {
+			car = gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]];
 		}
 		int count = 5;
 		int base;
@@ -2568,7 +2568,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			break;
 		}
 		int title = 0x6c;
-		if (g_unk0x53e3c0->m_unk0x08 == -1) {
+		if (gpRaceData->m_unk0x08 == -1) {
 			title = 0x69;
 		}
 		style = 0;
@@ -2579,11 +2579,11 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		for (i = 0; i < count; i++) {
-			if (g_unk0x53e3bc->m_unlocks.FUN_0040b0f0(car, i + 1) == 0) {
+			if (gpGameData->m_unlocks.FUN_0040b0f0(car, i + 1) == 0) {
 				m_unk0x1f0[i] = 1;
 			}
 		}
-		int chosen = g_unk0x53e3bc->m_unk0x7fa0[car] - 1;
+		int chosen = gpGameData->m_unk0x7fa0[car] - 1;
 		if (m_unk0x1f0[chosen] == 0) {
 			p_selected = chosen;
 		}
@@ -2597,7 +2597,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (number != 0) {
 			int car;
 			int level;
-			sGameState* state = g_unk0x53e3c0;
+			sGameState* state = gpRaceData;
 			if (state->m_unk0x08 == 2) {
 				car = state->m_kind[state->m_unk0x1a70[0]];
 				level = state->m_item[state->m_unk0x1a70[0]];
@@ -2605,7 +2605,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 				car = state->m_unk0x0c;
 				level = state->m_unk0x10;
 			}
-			number->FUN_0041b8a0(0, &sVec2(0.5f, 0.44f), ((int*) g_unk0x53e3bc)[level + (car + 2) * 5], 1, 5, 1);
+			number->FUN_0041b8a0(0, &sVec2(0.5f, 0.44f), ((int*) gpGameData)[level + (car + 2) * 5], 1, 5, 1);
 		}
 		break;
 	}
@@ -2619,8 +2619,8 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		for (i = 0; i < 2; i++) {
-			sUnlockSet* unlocks = &g_unk0x53e3bc->m_unlocks;
-			if (unlocks->FUN_0040b1b0(g_unk0x53e3c0->m_unk0x0c, i) == 0) {
+			sUnlockSet* unlocks = &gpGameData->m_unlocks;
+			if (unlocks->FUN_0040b1b0(gpRaceData->m_unk0x0c, i) == 0) {
 				m_unk0x1f0[i] = 1;
 			}
 		}
@@ -2633,7 +2633,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		sPageFlag* flag = (sPageFlag*) FUN_00420c80(0xc);
 		if (flag != 0) {
 			flag->FUN_00424430(0, &sVec2(0.5f, 0.25f),
-				(const wchar_t*) ((char*) g_unk0x53e3bc + (~(unsigned int) m_unk0x218 & 1) * 0x14 + 4), 1);
+				(const wchar_t*) ((char*) gpGameData + (~(unsigned int) m_unk0x218 & 1) * 0x14 + 4), 1);
 		}
 		break;
 	}
@@ -2658,9 +2658,9 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 				choice->FUN_0042c670((sHudIconEntry*) rec);
 			}
 			for (int off = 0; off < 0x20; off += 0x10) {
-				choice->FUN_0042c670((sHudIconEntry*) ((char*) g_unk0x53e3bc + 0x7f6c + off));
+				choice->FUN_0042c670((sHudIconEntry*) ((char*) gpGameData + 0x7f6c + off));
 			}
-			choice->FUN_0042c6b0(g_unk0x53e3bc->m_unk0x7f8c[~m_unk0x218 & 1]);
+			choice->FUN_0042c6b0(gpGameData->m_unk0x7f8c[~m_unk0x218 & 1]);
 		}
 		break;
 	}
@@ -2683,7 +2683,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			counts[2] = 0;
 			counts[3] = 0;
 			counts[4] = 0;
-			if (g_unk0x53e3c0->m_unk0x08 == 4 && g_unk0x53e3c0->m_unk0x0c == 0) {
+			if (gpRaceData->m_unk0x08 == 4 && gpRaceData->m_unk0x0c == 0) {
 				ids[0] = 0x2d;
 				counts[0] = 1;
 				withExtras = 0;
@@ -2715,13 +2715,13 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 				}
 			}
 			if (withExtras != 0) {
-				char* rec = (char*) g_unk0x53e3bc + 0x94c;
+				char* rec = (char*) gpGameData + 0x94c;
 				total += 0x28;
 				for (int n = 0x28; n != 0; n--) {
 					blob->FUN_0042b900((sHudModel*) rec);
 					rec += 0x2f4;
 				}
-				sTrackFlags* unlock = &g_unk0x53e3bc->m_trackFlags;
+				sTrackFlags* unlock = &gpGameData->m_trackFlags;
 				int* table = (int*) ((char*) g_unk0x554470 + 0x180);
 				for (i = 0; i < g_unk0x53ee64[0]; i++) {
 					int id = g_unk0x53ee5c[i];
@@ -2731,7 +2731,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 					}
 				}
 			}
-			int sel = g_unk0x53e3bc->m_unk0x7f94[~m_unk0x218 & 1];
+			int sel = gpGameData->m_unk0x7f94[~m_unk0x218 & 1];
 			if (sel >= total) {
 				sel = 0;
 			}
@@ -2741,13 +2741,13 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 	}
 	case 0x22: {
 		m_unk0x1b0 = sVec2(0.4f, 0.36f);
-		if (g_unk0x53e3c0->m_unk0x00 != 2 || FE_NET->m_unk0x5c != 2) {
+		if (gpRaceData->m_unk0x00 != 2 || FE_NET->m_unk0x5c != 2) {
 			m_unk0x1dc = 1;
 		}
 		unsigned int who = ~m_unk0x218 & 1;
-		m_texts[0]->FUN_004b3980((const wchar_t*) ((char*) g_unk0x53e3bc + who * 0x14 + 4), 0, 0);
+		m_texts[0]->FUN_004b3980((const wchar_t*) ((char*) gpGameData + who * 0x14 + 4), 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb7, 0, 0);
-		sFePlayerRec* player = &FE_PLAYERS(g_unk0x53e3c0)[who];
+		sFePlayerRec* player = &FE_PLAYERS(gpRaceData)[who];
 		cHudIconSelect* choice = (cHudIconSelect*) FUN_00420c80(10);
 		if (choice != 0) {
 			sVec2 at = m_unk0x1b0;
@@ -2784,15 +2784,15 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[1]->FUN_004b3b10(0x18, 0, 0);
 		m_texts[2]->FUN_004b3b10(8, 0, 0);
 		m_texts[3]->FUN_004b3b10(9, 0, 0);
-		if (g_unk0x53e3c0->m_unk0x04 != 0 && g_unk0x53e3c0->m_unk0x08 == 7) {
+		if (gpRaceData->m_unk0x04 != 0 && gpRaceData->m_unk0x08 == 7) {
 			m_texts[4]->FUN_004b3b10(0x19, 0, 0);
 		}
 		int id = 0x239;
-		if (g_unk0x53e3c0->m_unk0x08 == 3) {
+		if (gpRaceData->m_unk0x08 == 3) {
 			id = 0x33c;
-		} else if (g_unk0x53e3c0->m_unk0x08 == 4) {
+		} else if (gpRaceData->m_unk0x08 == 4) {
 			id = 0x33b;
-		} else if (g_unk0x53e3c0->m_unk0x08 == 2) {
+		} else if (gpRaceData->m_unk0x08 == 2) {
 			id = 0x3a3;
 		}
 		m_texts[5]->FUN_004b3b10(id, 0, 0);
@@ -2834,7 +2834,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (volume != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset;
-			volume->FUN_00419cb0(0, &at, g_unk0x53e3bc->m_musicVolume, 1, 0);
+			volume->FUN_00419cb0(0, &at, gpGameData->m_musicVolume, 1, 0);
 			sPoint2 lo = volume->m_boundsMin;
 			sPoint2 hi = volume->m_boundsMax;
 			tail = hi.m_y - lo.m_y + 0.03f;
@@ -2850,7 +2850,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (volume != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset;
-			volume->FUN_00419cb0(0, &at, g_unk0x53e3bc->m_unk0x9c, 2, 0);
+			volume->FUN_00419cb0(0, &at, gpGameData->m_unk0x9c, 2, 0);
 			sPoint2 lo = volume->m_boundsMin;
 			sPoint2 hi = volume->m_boundsMax;
 			tail = hi.m_y - lo.m_y + 0.03f;
@@ -2862,7 +2862,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		if (g_unk0x679fe0 != 0) {
 			style = 1;
 			m_texts[6]->FUN_004b3b10(0x16, 0, 0);
-			switch (g_unk0x53e3c0->m_unk0x08) {
+			switch (gpRaceData->m_unk0x08) {
 			case 7:
 				id = *(int*) ((char*) g_unk0x55447c + 0xe4) != 0 ? 0x247 : 0x23a;
 				break;
@@ -2876,7 +2876,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 				id = 0x3a3;
 				break;
 			}
-		} else if (g_unk0x53e3c0->m_unk0x04 != 0) {
+		} else if (gpRaceData->m_unk0x04 != 0) {
 			id = 0x23a;
 		}
 		m_texts[0]->FUN_004b3b10(id, 0, 0);
@@ -2941,20 +2941,20 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_unk0x1b0 = sVec2(0.5f, 0.5f);
 		style = 1;
 		int title = 99;
-		if (g_unk0x53e3c0->m_unk0x08 == 4) {
+		if (gpRaceData->m_unk0x08 == 4) {
 			title = 0x39a;
-		} else if (g_unk0x53e3c0->m_unk0x08 == 3) {
+		} else if (gpRaceData->m_unk0x08 == 3) {
 			title = 0x39b;
 		}
 		m_texts[6]->FUN_004b3b10(title, 0, 0);
-		if (g_unk0x53e3c0->m_unk0x04 != 0) {
+		if (gpRaceData->m_unk0x04 != 0) {
 			m_texts[0]->FUN_004b3b10(0x14c, 0, 0);
-			if (g_unk0x53e3c0->m_unk0x0c != 0) {
+			if (gpRaceData->m_unk0x0c != 0) {
 				m_texts[3]->FUN_004b3b10(0x23b, 0, 0);
 			}
 		}
-		if (g_unk0x53e3c0->m_unk0x08 == 2) {
-			if (g_unk0x53e3c0->m_unk0x1a70[0] < g_unk0x53e3c0->m_unk0x1a6c) {
+		if (gpRaceData->m_unk0x08 == 2) {
+			if (gpRaceData->m_unk0x1a70[0] < gpRaceData->m_unk0x1a6c) {
 				m_texts[0]->FUN_004b3b10(0x13f, 0, 0);
 			}
 			cMenuPair* page = (cMenuPair*) FUN_00420c80(2);
@@ -2967,7 +2967,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			}
 		} else {
 			// cmp 2 / jne, then a sub 3 / je / dec chain whose three arms are identical (orig 0x420643).
-			switch (g_unk0x53e3c0->m_unk0x08) {
+			switch (gpRaceData->m_unk0x08) {
 			case 3:
 				m_texts[1]->FUN_004b3b10(0x238, 0, 0);
 				break;
@@ -2979,14 +2979,14 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 				break;
 			}
 		}
-		if (g_unk0x53e3c0->m_unk0x08 != 3 && g_unk0x53e3c0->m_unk0x08 != 4 && g_unk0x53e3c0->m_unk0x00 != 2 &&
-			g_unk0x54a330->FUN_004b9280() != 0) {
+		if (gpRaceData->m_unk0x08 != 3 && gpRaceData->m_unk0x08 != 4 && gpRaceData->m_unk0x00 != 2 &&
+			gpControlInterface->FUN_004b9280() != 0) {
 			m_texts[2]->FUN_004b3b10(0x62, 0, 0);
 		}
 		int id = 7;
-		if (g_unk0x53e3c0->m_unk0x04 != 0) {
+		if (gpRaceData->m_unk0x04 != 0) {
 			id = 0x23a;
-		} else if (g_unk0x53e3c0->m_unk0x08 == 4) {
+		} else if (gpRaceData->m_unk0x08 == 4) {
 			id = 0x33b;
 		}
 		m_texts[5]->FUN_004b3b10(id, 0, 0);
@@ -3030,7 +3030,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 	FUN_00423060();
 	for (i = 0; i < 5; i++) {
 		if (m_unk0x1f0[i] != 0) {
-			m_texts[i]->FUN_004b3df0(&g_unk0x561700.m_value);
+			m_texts[i]->FUN_004b3df0(&GreyedOutColour.m_value);
 		} else {
 			unsigned int white = 0xffffffff;
 			m_texts[i]->FUN_004b3df0(&white);
@@ -3171,23 +3171,23 @@ int cFrontEnd::FUN_00420d30()
 	case 2:
 		switch (item) {
 		case 0:
-			g_unk0x53e3c0->m_unk0x04 = 1;
+			gpRaceData->m_unk0x04 = 1;
 			FUN_0041dbf0(0x19, -1, 0);
 			break;
 		case 1:
-			g_unk0x53e3c0->m_unk0x08 = 0;
+			gpRaceData->m_unk0x08 = 0;
 			FUN_0041dbf0(0x1b, -1, 0);
 			break;
 		case 2:
-			g_unk0x53e3c0->m_unk0x08 = -1;
+			gpRaceData->m_unk0x08 = -1;
 			FUN_0041dbf0(0x1b, -1, 0);
 			break;
 		case 3:
-			g_unk0x53e3c0->m_unk0x08 = 5;
+			gpRaceData->m_unk0x08 = 5;
 			FUN_0041dbf0(0x1b, -1, 0);
 			break;
 		case 4:
-			g_unk0x53e3c0->m_unk0x08 = 4;
+			gpRaceData->m_unk0x08 = 4;
 			FUN_0041dbf0(0x1b, -1, 0);
 			break;
 		case 5:
@@ -3373,7 +3373,7 @@ int cFrontEnd::FUN_00420d30()
 		break;
 	case 0x11:
 		if (item == 0
-			&& FUN_00423980(0, (int) ((char*) g_unk0x53e3bc + (~(unsigned int) m_unk0x218 & 1) * 0xac + 0xb4)) != 0) {
+			&& FUN_00423980(0, (int) ((char*) gpGameData + (~(unsigned int) m_unk0x218 & 1) * 0xac + 0xb4)) != 0) {
 			FUN_0041dcc0(1, 1);
 		} else {
 			result = 0;
@@ -3382,31 +3382,31 @@ int cFrontEnd::FUN_00420d30()
 	case 0x13:
 		switch (item) {
 		case 3:
-			g_unk0x53e3c0->m_unk0x04 = 1;
+			gpRaceData->m_unk0x04 = 1;
 			FUN_0041dbf0(0x19, -1, 0);
 			break;
 		case 0:
-			g_unk0x53e3c0->m_unk0x08 = 0;
+			gpRaceData->m_unk0x08 = 0;
 			FUN_0041dbf0(0x1b, -1, 0);
 			break;
 		case 1:
 			if (A->FUN_00406cd0(1) != 0) {
-				g_unk0x53e3c0->m_unk0x08 = 2;
+				gpRaceData->m_unk0x08 = 2;
 				m_unk0x21c = 1;
 				FUN_0041dbf0(0x1f, -1, 0);
-				g_unk0x53e3c0->m_unk0x1a6c = 0;
-				g_unk0x53e3c0->m_unk0x1a70[0] = 0;
+				gpRaceData->m_unk0x1a6c = 0;
+				gpRaceData->m_unk0x1a70[0] = 0;
 			} else {
 				result = 0;
 				FUN_00423000(2);
 			}
 			break;
 		case 4:
-			g_unk0x53e3c0->m_unk0x08 = 4;
+			gpRaceData->m_unk0x08 = 4;
 			FUN_0041dbf0(0x1b, -1, 0);
 			break;
 		case 2:
-			g_unk0x53e3c0->m_unk0x08 = 3;
+			gpRaceData->m_unk0x08 = 3;
 			FUN_0041dbf0(0x1b, -1, 0);
 			break;
 		case 5:
@@ -3442,16 +3442,16 @@ int cFrontEnd::FUN_00420d30()
 	case 0x15:
 		switch (item) {
 		case 0:
-			g_unk0x53e3c0->m_unk0x08 = 0;
+			gpRaceData->m_unk0x08 = 0;
 			FUN_0041dbf0(0x1b, -1, 0);
 			break;
 		case 1:
-			g_unk0x53e3c0->m_unk0x08 = 2;
+			gpRaceData->m_unk0x08 = 2;
 			m_unk0x21c = 1;
 			FUN_0041dbf0(0x1f, -1, 0);
 			break;
 		case 2:
-			g_unk0x53e3c0->m_unk0x08 = 3;
+			gpRaceData->m_unk0x08 = 3;
 			FUN_0041dbf0(0x1b, -1, 0);
 			break;
 		case 5:
@@ -3511,8 +3511,8 @@ int cFrontEnd::FUN_00420d30()
 			FE_NET->FUN_004943b0();
 			break;
 		case 1: {
-			int off = ((sFeObj549fbc*) g_unk0x549fbc)->VTable0x40() == 0;
-			((sFeObj549fbc*) g_unk0x549fbc)->VTable0x3c(off);
+			int off = ((sFeObj549fbc*) gpNetworkManager)->VTable0x40() == 0;
+			((sFeObj549fbc*) gpNetworkManager)->VTable0x3c(off);
 			if (off != 0) {
 				m_texts[1]->FUN_004b3b10(0xf3, 0x41, 0);
 			} else {
@@ -3567,21 +3567,21 @@ int cFrontEnd::FUN_00420d30()
 			}
 			break;
 		case 1:
-			if (g_unk0x53e3c0->m_unk0x1a6c < 10) {
-				g_unk0x53e3c0->m_unk0x1a70[0] = g_unk0x53e3c0->m_unk0x1a6c;
+			if (gpRaceData->m_unk0x1a6c < 10) {
+				gpRaceData->m_unk0x1a70[0] = gpRaceData->m_unk0x1a6c;
 				FUN_0041dbf0(0x1b, 0, 0);
 			}
 			break;
 		case 2:
-			if (g_unk0x53e3c0->m_unk0x1a6c > 0) {
+			if (gpRaceData->m_unk0x1a6c > 0) {
 				cMenuList* list = (cMenuList*) m_pages[17];
 				if ((m_unk0x1e0 & 1) != 0) {
 					int slot = list->m_selected;
-					g_unk0x53e3c0->m_unk0x1a6c = g_unk0x53e3c0->m_unk0x1a6c - 1;
-					while (slot < g_unk0x53e3c0->m_unk0x1a6c) {
-						g_unk0x53e3c0->m_kind[slot] = g_unk0x53e3c0->m_kind[slot + 1];
-						g_unk0x53e3c0->m_item[slot] = g_unk0x53e3c0->m_item[slot + 1];
-						g_unk0x53e3c0->m_value[slot] = g_unk0x53e3c0->m_value[slot + 1];
+					gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a6c - 1;
+					while (slot < gpRaceData->m_unk0x1a6c) {
+						gpRaceData->m_kind[slot] = gpRaceData->m_kind[slot + 1];
+						gpRaceData->m_item[slot] = gpRaceData->m_item[slot + 1];
+						gpRaceData->m_value[slot] = gpRaceData->m_value[slot + 1];
 						slot++;
 					}
 					int changed;
@@ -3591,16 +3591,16 @@ int cFrontEnd::FUN_00420d30()
 					FUN_00422f50(0);
 				}
 			}
-			if (g_unk0x53e3c0->m_unk0x1a6c == 0) {
+			if (gpRaceData->m_unk0x1a6c == 0) {
 				Selected(m_depth) = 1;
 				FUN_004235a0(2, 0);
 				FUN_004235a0(1, 1);
 				m_unk0x1f0[0] = 1;
-				m_texts[0]->FUN_004b3df0(&g_unk0x561700.m_value);
+				m_texts[0]->FUN_004b3df0(&GreyedOutColour.m_value);
 				m_unk0x1f0[2] = 1;
-				m_texts[2]->FUN_004b3df0(&g_unk0x561700.m_value);
+				m_texts[2]->FUN_004b3df0(&GreyedOutColour.m_value);
 				m_unk0x1f0[3] = 1;
-				m_texts[3]->FUN_004b3df0(&g_unk0x561700.m_value);
+				m_texts[3]->FUN_004b3df0(&GreyedOutColour.m_value);
 			} else {
 				m_unk0x1f0[1] = 0;
 				m_texts[1]->FUN_004b3df0((unsigned int*) &sFeColourArg(0xffffffff));
@@ -3609,10 +3609,10 @@ int cFrontEnd::FUN_00420d30()
 			}
 			break;
 		case 3:
-			if (g_unk0x53e3c0->m_unk0x1a6c > 0) {
+			if (gpRaceData->m_unk0x1a6c > 0) {
 				cMenuList* list = (cMenuList*) m_pages[17];
 				if ((m_unk0x1e0 & 1) != 0) {
-					g_unk0x53e3c0->m_unk0x1a70[0] = list->m_selected;
+					gpRaceData->m_unk0x1a70[0] = list->m_selected;
 					FUN_0041dbf0(0x1b, 0, 0);
 				} else {
 					list->FUN_00416fe0(1);
@@ -3622,7 +3622,7 @@ int cFrontEnd::FUN_00420d30()
 			}
 			// falls through (as in the original)
 		case 4:
-			if (g_unk0x53e3c0->m_unk0x1a6c < 10) {
+			if (gpRaceData->m_unk0x1a6c < 10) {
 				int roll[2] = {0, 0};
 				int devices[5] = {0, 0, 0, 0, 0};
 				int i;
@@ -3632,7 +3632,7 @@ int cFrontEnd::FUN_00420d30()
 						int found = 0;
 						int* out = devices;
 						for (n = 0; n < 5; n++) {
-							if (g_unk0x53e3bc->m_unlocks.FUN_0042b200(n) != 0) {
+							if (gpGameData->m_unlocks.FUN_0042b200(n) != 0) {
 								*out = n;
 								found++;
 								out++;
@@ -3646,22 +3646,22 @@ int cFrontEnd::FUN_00420d30()
 					rng->m_seed = rng->m_seed * rng->m_mul + rng->m_add;
 					roll[i] = ((int) ((((int) rng->m_seed >> 8) & 0xffffff) * n)) >> 24;
 				}
-				g_unk0x53e3c0->m_kind[g_unk0x53e3c0->m_unk0x1a6c] = devices[roll[0]];
-				g_unk0x53e3c0->m_item[g_unk0x53e3c0->m_unk0x1a6c] = roll[1] + 1;
-				g_unk0x53e3c0->m_value[g_unk0x53e3c0->m_unk0x1a6c] =
-					g_unk0x53ee64[g_unk0x53e3c0->m_kind[g_unk0x53e3c0->m_unk0x1a6c] * 5 + g_unk0x53e3c0->m_item[g_unk0x53e3c0->m_unk0x1a6c]];
-				g_unk0x53e3c0->m_unk0x1a6c = g_unk0x53e3c0->m_unk0x1a6c + 1;
+				gpRaceData->m_kind[gpRaceData->m_unk0x1a6c] = devices[roll[0]];
+				gpRaceData->m_item[gpRaceData->m_unk0x1a6c] = roll[1] + 1;
+				gpRaceData->m_value[gpRaceData->m_unk0x1a6c] =
+					g_unk0x53ee64[gpRaceData->m_kind[gpRaceData->m_unk0x1a6c] * 5 + gpRaceData->m_item[gpRaceData->m_unk0x1a6c]];
+				gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a6c + 1;
 				int changed2;
 				((cMenuList*) m_pages[17])->VTable0x10(&changed2, &sFeInputClear());
 			}
-			if (g_unk0x53e3c0->m_unk0x1a6c >= 10) {
+			if (gpRaceData->m_unk0x1a6c >= 10) {
 				Selected(m_depth) = 0;
 				FUN_004235a0(4, 0);
 				FUN_004235a0(0, 1);
 				m_unk0x1f0[4] = 1;
-				m_texts[4]->FUN_004b3df0(&g_unk0x561700.m_value);
+				m_texts[4]->FUN_004b3df0(&GreyedOutColour.m_value);
 				m_unk0x1f0[1] = 1;
-				m_texts[1]->FUN_004b3df0(&g_unk0x561700.m_value);
+				m_texts[1]->FUN_004b3df0(&GreyedOutColour.m_value);
 			} else {
 				m_unk0x1f0[0] = 0;
 				m_texts[0]->FUN_004b3df0((unsigned int*) &sFeColourArg(0xffffffff));
@@ -3672,7 +3672,7 @@ int cFrontEnd::FUN_00420d30()
 			}
 			break;
 		case 5:
-			if (g_unk0x53e3c0->m_unk0x00 == 2) {
+			if (gpRaceData->m_unk0x00 == 2) {
 				FUN_0041ddb0(0, 0x15);
 			} else {
 				FUN_0041ddb0(0, 0x13);
@@ -3708,13 +3708,13 @@ int cFrontEnd::FUN_00420d30()
 				v = 0;
 				break;
 			}
-			if (g_unk0x53e3c0->m_unk0x08 == 2) {
-				g_unk0x53e3c0->m_kind[g_unk0x53e3c0->m_unk0x1a70[0]] = v;
+			if (gpRaceData->m_unk0x08 == 2) {
+				gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]] = v;
 			} else {
-				g_unk0x53e3c0->m_unk0x0c = v;
+				gpRaceData->m_unk0x0c = v;
 			}
-			g_unk0x53e3bc->m_unk0x7f9c = v;
-			if (g_unk0x53e3c0->m_unk0x08 == 3) {
+			gpGameData->m_unk0x7f9c = v;
+			if (gpRaceData->m_unk0x08 == 3) {
 				if (A->FUN_00406cd0(1) != 0) {
 					m_unk0x21c = 1;
 					FUN_0041dbf0(0x1f, -1, 0);
@@ -3722,7 +3722,7 @@ int cFrontEnd::FUN_00420d30()
 					result = 0;
 					FUN_00423000(2);
 				}
-			} else if (g_unk0x53e3c0->m_unk0x08 == 4) {
+			} else if (gpRaceData->m_unk0x08 == 4) {
 				FUN_0041dbf0(0x1e, -1, 0);
 			} else if (FUN_004231d0() == 4) {
 				FUN_0041de70(0);
@@ -3748,19 +3748,19 @@ int cFrontEnd::FUN_00420d30()
 		case 3:
 		case 4: {
 			int v;
-			if (g_unk0x53e3c0->m_unk0x08 == -1) {
+			if (gpRaceData->m_unk0x08 == -1) {
 				break;
 			}
 			item = item + 1;
-			if (g_unk0x53e3c0->m_unk0x08 == 2) {
-				v = g_unk0x53e3c0->m_kind[g_unk0x53e3c0->m_unk0x1a70[0]];
-				g_unk0x53e3c0->m_item[g_unk0x53e3c0->m_unk0x1a70[0]] = item;
+			if (gpRaceData->m_unk0x08 == 2) {
+				v = gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]];
+				gpRaceData->m_item[gpRaceData->m_unk0x1a70[0]] = item;
 			} else {
-				v = g_unk0x53e3c0->m_unk0x0c;
-				g_unk0x53e3c0->m_unk0x10 = item;
+				v = gpRaceData->m_unk0x0c;
+				gpRaceData->m_unk0x10 = item;
 			}
-			g_unk0x53e3bc->m_unk0x7fa0[v] = item;
-			if (g_unk0x53e3c0->m_unk0x08 == 5) {
+			gpGameData->m_unk0x7fa0[v] = item;
+			if (gpRaceData->m_unk0x08 == 5) {
 				FUN_0041dbf0(0x1f, -1, 0);
 			} else {
 				FUN_0041dbf0(0x1d, -1, 0);
@@ -3777,11 +3777,11 @@ int cFrontEnd::FUN_00420d30()
 		break;
 	case 0x1d:
 		if (item == 0) {
-			if (g_unk0x53e3c0->m_unk0x08 == 2) {
+			if (gpRaceData->m_unk0x08 == 2) {
 				FUN_00422710();
-				g_unk0x53e3c0->m_unk0x1a70[0] = g_unk0x53e3c0->m_unk0x1a70[0] + 1;
-				if (g_unk0x53e3c0->m_unk0x1a70[0] > g_unk0x53e3c0->m_unk0x1a6c) {
-					g_unk0x53e3c0->m_unk0x1a6c = g_unk0x53e3c0->m_unk0x1a70[0];
+				gpRaceData->m_unk0x1a70[0] = gpRaceData->m_unk0x1a70[0] + 1;
+				if (gpRaceData->m_unk0x1a70[0] > gpRaceData->m_unk0x1a6c) {
+					gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a70[0];
 				}
 				FUN_0041ddb0(0, 0x1a);
 			} else if (A->FUN_00406cd0(1) != 0) {
@@ -3799,7 +3799,7 @@ int cFrontEnd::FUN_00420d30()
 		switch (item) {
 		case 0:
 		case 1:
-			g_unk0x53e3c0->m_unk0x10 = item + 1;
+			gpRaceData->m_unk0x10 = item + 1;
 			if (A->FUN_00406cd0(1) != 0) {
 				m_unk0x21c = 1;
 				FUN_0041dbf0(0x1f, -1, 0);
@@ -3821,11 +3821,11 @@ int cFrontEnd::FUN_00420d30()
 		if (item == 0) {
 			int name;
 			if (FUN_00423940(0, &name) != 0) {
-				g_unk0x53e3bc->m_controls.FUN_0040ad30(
+				gpGameData->m_controls.FUN_0040ad30(
 					buf.FUN_0040af30((const wchar_t*) name),
 					~(unsigned int) m_unk0x218 & 1
 				);
-				if (g_unk0x53e3c0->m_unk0x04 != 0) {
+				if (gpRaceData->m_unk0x04 != 0) {
 					FUN_0041de70(0);
 					m_unk0x1d8 = 2;
 				} else {
@@ -3836,8 +3836,8 @@ int cFrontEnd::FUN_00420d30()
 		break;
 	case 0x20:
 		if (item == 0) {
-			if (g_unk0x53e3c0->m_unk0x08 == 4 && g_unk0x53e3c0->m_unk0x0c == 0) {
-				*(sFeProfileCopy*) FE_PLAYERS(g_unk0x53e3c0)[~(unsigned int) m_unk0x218 & 1].m_unk0x20 =
+			if (gpRaceData->m_unk0x08 == 4 && gpRaceData->m_unk0x0c == 0) {
+				*(sFeProfileCopy*) FE_PLAYERS(gpRaceData)[~(unsigned int) m_unk0x218 & 1].m_unk0x20 =
 					*(sFeProfileCopy*) g_unk0x554470->m_unk0x180[0x2d]; // 0x234
 				FUN_0041dbf0(0x22, -1, 0);
 			} else {
@@ -3849,8 +3849,8 @@ int cFrontEnd::FUN_00420d30()
 		break;
 	case 0x21:
 		if (item == 0) {
-			if (g_unk0x53e3c0->m_unk0x08 == 2) {
-				if (g_unk0x53e3c0->m_unk0x00 == 1 && m_unk0x218 == 1) {
+			if (gpRaceData->m_unk0x08 == 2) {
+				if (gpRaceData->m_unk0x00 == 1 && m_unk0x218 == 1) {
 					if (A->FUN_00406cd0(2) != 0) {
 						m_unk0x21c = 2;
 						FUN_0041dbf0(0x1f, -1, 0);
@@ -3873,7 +3873,7 @@ int cFrontEnd::FUN_00420d30()
 		if (item == 0) {
 			if (FUN_00423810(0) != 0) {
 				int flag = 1;
-				if (g_unk0x53e3c0->m_unk0x00 == 1 && m_unk0x218 == 1) {
+				if (gpRaceData->m_unk0x00 == 1 && m_unk0x218 == 1) {
 					flag = 0;
 					if (A->FUN_00406cd0(2) != 0) {
 						m_unk0x21c = 2;
@@ -3883,7 +3883,7 @@ int cFrontEnd::FUN_00420d30()
 						FUN_00423000(2);
 					}
 				}
-				if (g_unk0x53e3c0->m_unk0x00 == 2) {
+				if (gpRaceData->m_unk0x00 == 2) {
 					if (FE_NET->m_unk0x5c == 1) {
 						if (FE_NET->FUN_004937f0() != 0) {
 							FUN_0041dbf0(0x17, -1, 0);
@@ -3901,7 +3901,7 @@ int cFrontEnd::FUN_00420d30()
 						FUN_00423000(2);
 					}
 				}
-			} else if (g_unk0x53e3c0->m_unk0x08 != 2 && (g_unk0x53e3c0->m_unk0x00 != 2 || FE_NET->m_unk0x5c != 2)) {
+			} else if (gpRaceData->m_unk0x08 != 2 && (gpRaceData->m_unk0x00 != 2 || FE_NET->m_unk0x5c != 2)) {
 				FUN_0041ddb0(0, 0x1b);
 			} else {
 				FUN_0041ddb0(0, 0x1f);
@@ -3931,7 +3931,7 @@ int cFrontEnd::FUN_00420d30()
 			FUN_0041dbf0(0x27, -1, 0);
 			break;
 		case 4:
-			if (g_unk0x53e3c0->m_unk0x04 != 0) {
+			if (gpRaceData->m_unk0x04 != 0) {
 				m_unk0x204 = 4;
 			} else {
 				m_unk0x204 = 3;
@@ -3964,7 +3964,7 @@ int cFrontEnd::FUN_00420d30()
 			FUN_0041dbf0(0x27, -1, 0);
 			break;
 		case 3:
-			if (g_unk0x53e3c0->m_unk0x04 != 0) {
+			if (gpRaceData->m_unk0x04 != 0) {
 				m_unk0x204 = 4;
 			} else {
 				m_unk0x204 = 3;
@@ -4080,7 +4080,7 @@ int cFrontEnd::FUN_00420d30()
 			m_unk0x1d8 = 10;
 			break;
 		case 5:
-			if (g_unk0x53e3c0->m_unk0x04 != 0) {
+			if (gpRaceData->m_unk0x04 != 0) {
 				FUN_0041dbf0(0x28, -1, 0);
 			} else {
 				FUN_0041de70(1);
@@ -4154,8 +4154,8 @@ int cFrontEnd::FUN_00420d30()
 	case 0x30:
 		if (item >= 0 && item <= 2) {
 			g_unk0x554484->FUN_004114f0(item);
-			if (g_unk0x53e3c0->m_players[0] != 0) {
-				g_unk0x53e3c0->m_players[0]->FUN_0044abd0(5);
+			if (gpRaceData->m_players[0] != 0) {
+				gpRaceData->m_players[0]->FUN_0044abd0(5);
 			}
 			result = 0;
 			FUN_0041de70(1);

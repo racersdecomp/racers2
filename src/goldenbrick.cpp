@@ -177,7 +177,7 @@ void cGoldenBrick::FUN_004a2fe0()
 
 	for (i = 1; i >= 0; i--) {
 		if (m_shards[i]) {
-			g_modelCache.FUN_004a7a70(m_shards[i]);
+			ModelTracker.FUN_004a7a70(m_shards[i]);
 			m_shards[i] = 0;
 		}
 	}

@@ -8,7 +8,7 @@
 // hullmesh.cpp) against a sphere, a ray or a box, and the bookkeeping of the contact features the
 // search keeps (sHullHits). It opens with the maths.h initialiser (0x50b480 jmp -> 0x50b490, copy at
 // 0x6ff01c ...). A found feature is a contact record whose bits 2.. of m_unk0x4a hold the triangle's
-// index in the mesh (g_unk0x6ff018 is the mesh's triangle array).
+// index in the mesh (pTrianglesArray is the mesh's triangle array).
 
 // A float's absolute value by masking the sign bit through an unsigned copy.
 inline float FUN_inline_Abs(float p_value)
@@ -38,7 +38,7 @@ inline void FUN_inline_ScaleCalled(sVec3& p_v, float p_s)
 #pragma inline_depth()
 
 // The flags word of a contact (m_unk0x4a) as bit fields: bit 0 the side (see hullgeom.cpp), bit 1
-// "a triangle feature", bits 2.. the triangle's index in g_unk0x6ff018. Written through a cast like
+// "a triangle feature", bits 2.. the triangle's index in pTrianglesArray. Written through a cast like
 // sContactSide: the original keeps the flag update behind the record's earlier stores (0x50ba00).
 struct sContactTri {
 	unsigned short m_side : 1;
@@ -51,7 +51,7 @@ inline void FUN_inline_SetTriangle(sContact* p_rec, sHullTriangle* p_tri)
 {
 	sContactTri* f = (sContactTri*) &p_rec->m_unk0x4a;
 	f->m_tri = 1;
-	f->m_index = p_tri - g_unk0x6ff018;
+	f->m_index = p_tri - pTrianglesArray;
 }
 
 // The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
@@ -515,7 +515,7 @@ int sHullTriangle::FUN_0050bfd0(const sVec3& p_origin, const sVec3& p_dir, sCont
 						p_out.m_unk0x00 = h;
 						// the ray hit sets the flags word directly (its update is not held behind the stores above)
 						p_out.m_unk0x4a |= 2;
-						p_out.m_unk0x4a = (unsigned short) ((this - g_unk0x6ff018) * 4) | (p_out.m_unk0x4a & 3);
+						p_out.m_unk0x4a = (unsigned short) ((this - pTrianglesArray) * 4) | (p_out.m_unk0x4a & 3);
 						p_out.m_unk0x18 = m_normal;
 						return 1;
 					}

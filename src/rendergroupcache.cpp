@@ -364,7 +364,7 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 // FUNCTION: LEGORACERS2 0x4bdf00
 int cUnk0x549dfcView::FUN_004bdf00(sVec3* p_pos)
 {
-	return FUN_004bdf30(g_unk0x679ef0->FUN_004ba370(p_pos));
+	return FUN_004bdf30(gpCurrentCamera->FUN_004ba370(p_pos));
 }
 
 

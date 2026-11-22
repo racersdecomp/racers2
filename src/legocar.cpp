@@ -252,7 +252,7 @@ struct sLcFileName : public sFileName {
 	~sLcFileName() {}
 };
 
-// Layout entry of the car (g_unk0x53e3c0 table, m_unk0x1d0), as far as 0x4409a0 reads it.
+// Layout entry of the car (gpRaceData table, m_unk0x1d0), as far as 0x4409a0 reads it.
 struct sLcLayout {
 	int m_type;          // 0x00
 	float m_x;           // 0x04
@@ -290,7 +290,7 @@ void cLegoCar::FUN_004a2f10()
 	), sLcVec3C(0.0f, 1.0f, 0.0f), sLcVec3C(1.0f, 0.0f, 0.0f));
 	if ((m_flags & 0x800000) == 0) {
 		created = 1;
-		m_unk0x1d0 = FUN_inline_At<int*>(g_unk0x53e3c0, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
+		m_unk0x1d0 = FUN_inline_At<int*>(gpRaceData, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
 		m_unk0x248 = 0;
 		for (unsigned int i = 0; i < 4; i++) {
 			switch (i) {
@@ -327,7 +327,7 @@ void cLegoCar::FUN_004a2f10()
 			s_desc.m_head.m_head.m_name = sName24("Car x Wheel x");
 			s_desc.m_head.m_head.m_name.m_name[0xc] = (char) i + '0';
 			s_desc.m_head.m_head.m_name.m_name[4] = (char) FUN_inline_At<int>(m_unk0x1bc, 0x58) + '0';
-			s_desc.m_head.m_model = g_wheelModels[*FUN_inline_At<int*>(g_unk0x53e3c0, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c)];
+			s_desc.m_head.m_model = g_wheelModels[*FUN_inline_At<int*>(gpRaceData, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c)];
 			m_wheels[i] = new cLegoWheel((sObjectDesc*) &s_desc);
 			if (*m_unk0x1d0 != 0 && *m_unk0x1d0 <= 8) {
 				m_unk0x24c[i] = operator new(0x14);
@@ -494,7 +494,7 @@ void cLegoCar::FUN_004a2f10()
 	body->SetPos(&origin);
 	body->SetRot(&rot);
 	body->m_unk0x9c = FUN_inline_At<int>(m_unk0x1bc, 0x60); // match-only: orig stores through this (+0xf4) yet reloads m_unk0x1bc
-	int* t = FUN_inline_At<int*>(g_unk0x53e3c0, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
+	int* t = FUN_inline_At<int*>(gpRaceData, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
 	FUN_inline_At<float>(this, 0x224) = 0.3f;
 	m_unk0x1d0 = t;
 	m_unk0x208 = ((sLcLayout*) t)->m_unk0x1c;
@@ -1091,7 +1091,7 @@ struct sLcCarFullDesc {
 
 	sLcCarDesc m_desc;        // 0x00
 	sLegoCarParams* m_params; // 0x104
-	void* m_entry;            // 0x108 the car's settings entry (g_unk0x53e3c0 table)
+	void* m_entry;            // 0x108 the car's settings entry (gpRaceData table)
 	sLcCarExtra* m_extra;     // 0x10c
 };
 
@@ -1109,7 +1109,7 @@ cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos
 	));
 	static sLcCarExtra s_extra(2.4f, 2.4f, 0.7f);
 	static sLcCarFullDesc s_full(s_desc, p_params, 0, &s_extra);
-	void* entry = (char*) g_unk0x53e3c0 + FUN_inline_At<int>(p_params, 0x58) * 0x344 + 0x6c;
+	void* entry = (char*) gpRaceData + FUN_inline_At<int>(p_params, 0x58) * 0x344 + 0x6c;
 	s_desc.m_head.m_head.m_name = sName24(p_name);
 	s_full.m_desc.m_head.m_head.m_name = sName24(p_name);
 	s_desc.m_unk0xf0 = 10000.0f;
@@ -1192,8 +1192,8 @@ void cLegoCar::VTable0x3c(const sName24* p_name, void* p_data)
 		m_unk0x1bc->VTable0x3c(&g_hitAPickup, p_value);
 		return;
 	}
-	if (name->FUN_inline_Equals(&g_hitARacer)) {
-		m_unk0x1bc->VTable0x3c(&g_hitARacer, p_value);
+	if (name->FUN_inline_Equals(&LRMSG_HitRacer)) {
+		m_unk0x1bc->VTable0x3c(&LRMSG_HitRacer, p_value);
 		return;
 	}
 	if (name->FUN_inline_Equals(&g_hitAGoldenBrick)) {
@@ -1210,8 +1210,8 @@ void cLegoCar::VTable0x3c(const sName24* p_name, void* p_data)
 	if (name->FUN_inline_Equals(&g_hitBySlizer)) {
 		m_unk0x1bc->VTable0x3c(&g_hitBySlizer, p_value);
 	}
-	if (name->FUN_inline_Equals(&g_hitByBloodhound)) {
-		m_unk0x1bc->VTable0x3c(&g_hitByBloodhound, p_value);
+	if (name->FUN_inline_Equals(&LRMSG_HitByBloodhound)) {
+		m_unk0x1bc->VTable0x3c(&LRMSG_HitByBloodhound, p_value);
 	}
 	if (name->FUN_inline_Equals(&g_hitABonusPickup)) {
 		m_unk0x1bc->VTable0x3c(&g_hitABonusPickup, p_value);
@@ -1442,13 +1442,13 @@ void cLegoCar::FUN_00443cd0()
 		if (FUN_inline_At<unsigned char>(params, 0xd8) & 4) {
 			up = FUN_inline_At<sVec3>(params, 0x104);
 		}
-		else if (FUN_inline_At<void*>(g_unk0x53e3c0, 0x48) != 0) {
+		else if (FUN_inline_At<void*>(gpRaceData, 0x48) != 0) {
 			sVec3 pos = *body->GetPos();
 			sVec3 hit;
 			char scratch[12];
 			// called on the real class: the inline forwarder cUnk0x4c4200::FUN_004c4200 loads the object
 			// before the arguments (scratch rotation, G4)
-			if (((sUnk0x4faef0Owner*) FUN_inline_At<void*>(g_unk0x53e3c0, 0x48))->FUN_004c4200(&pos, (sVec3*) scratch, &hit) != 0) {
+			if (((sUnk0x4faef0Owner*) FUN_inline_At<void*>(gpRaceData, 0x48))->FUN_004c4200(&pos, (sVec3*) scratch, &hit) != 0) {
 				up = hit;
 			}
 		}
@@ -1748,14 +1748,14 @@ void cLegoCarBody::FUN_00444a00(sLegoCarContact* p_contact, void* p_impact)
 			if (g_unk0x554450 == 6) {
 				if (FUN_inline_At<int>(car->m_unk0x1bc, 0x68) == 1) {
 					if (touching) {
-						other->m_owner->VTable0x3c(&g_hitARacer, 0);
+						other->m_owner->VTable0x3c(&LRMSG_HitRacer, 0);
 						return;
 					}
 					FUN_inline_CarGame()->VTable0x70(speed);
 				}
 				return;
 			}
-			int type = FUN_inline_At<int>(g_unk0x53e3c0, 8);
+			int type = FUN_inline_At<int>(gpRaceData, 8);
 			if (type != 5) {
 				float f = (1.0f / g_unk0x5315a0) * speed;
 				if (type == 6 || type == 7) {
@@ -1779,7 +1779,7 @@ int cLegoCarBody::VTable0x34(int p_a)
 	if (car == other) {
 		other = contact->m_b->m_owner;
 	}
-	other->VTable0x3c(&g_hitARacer, (void*) params);
+	other->VTable0x3c(&LRMSG_HitRacer, (void*) params);
 	return 0;
 }
 
@@ -1933,7 +1933,7 @@ void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
 		sMatrix33 m;
 		m.FUN_004a4d30(p_bricks[i]->FUN_00440070());
 		cLegoShellBrick* brick = p_bricks[i];
-		g_unk0x679e34->VTable0x10((cUnk0x4d7eb0*) *(int*) ((char*) brick + 0x60), brick->FUN_00440060(), (int) &m, 1);
+		pCollisionSystem->VTable0x10((cUnk0x4d7eb0*) *(int*) ((char*) brick + 0x60), brick->FUN_00440060(), (int) &m, 1);
 		m_items[i] = *(int*) ((char*) p_bricks[i] + 0x60);
 	}
 }
@@ -1958,7 +1958,7 @@ void cCarShellManager::FUN_004452f0(cLegoCar* p_car)
 	FUN_00445240(*(cLegoShellBrick***) ((char*) sub + 0x64), *(int*) ((char*) sub + 0x60));
 	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
 	FUN_00445560();
-	g_unk0x679e34->FUN_004b9900((int*) m_unk0x08, (int) m_unk0x14);
+	pCollisionSystem->FUN_004b9900((int*) m_unk0x08, (int) m_unk0x14);
 	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
 	FUN_004b9850(m_unk0x08);
 }
@@ -1970,7 +1970,7 @@ void cCarShellManager::FUN_004453f0()
 	FUN_004b9890(&m_unk0x14);
 	FUN_004452e0();
 	FUN_004b9870(&m_unk0x10);
-	g_unk0x679e34->FUN_004b9900((int*) m_unk0x08, m_unk0x0c);
+	pCollisionSystem->FUN_004b9900((int*) m_unk0x08, m_unk0x0c);
 	m_unk0x14 = 0;
 	m_items = 0;
 	m_count = 0;
@@ -2000,7 +2000,7 @@ void cCarShellManager::FUN_004454b0(int p_index, cLegoShellBrick* p_brick)
 	sMatrix33 m;
 	sQuat* rot = p_brick->FUN_00440070();
 	m.FUN_004a4d30(rot);
-	g_unk0x679e34->VTable0x10((cUnk0x4d7eb0*) m_items[p_index], p_brick->FUN_00440060(), (int) &m, 1);
+	pCollisionSystem->VTable0x10((cUnk0x4d7eb0*) m_items[p_index], p_brick->FUN_00440060(), (int) &m, 1);
 	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
 	FUN_00445560();
 	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);

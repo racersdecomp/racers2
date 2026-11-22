@@ -422,7 +422,7 @@ int cCorkscrew::VTable0x18(float p_time)
 	if (m_unk0x190->m_unk0x68 != 1) {
 		device = 0;
 	} else {
-		cControllerRecord* record = g_unk0x54a330->FUN_004b7f60(m_unk0x190, 0, 0, 1);
+		cControllerRecord* record = gpControlInterface->FUN_004b7f60(m_unk0x190, 0, 0, 1);
 		if (!record) {
 			device = 0;
 		} else {
@@ -557,7 +557,7 @@ int cCorkscrew::VTable0x18(float p_time)
 			((cUnk0x4731f0*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
 			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_00473f80(&m_pos, 1.0f);
 
-			if (m_unk0x1a4 && g_unk0x549dfc->m_unk0x4d0 >= 4) {
+			if (m_unk0x1a4 && gpRenderer->m_unk0x4d0 >= 4) {
 				((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_004741d0(&sVec3C(m_pos.m_x, m_pos.m_y + 1.0f, m_pos.m_z), 1.0f, 0x10);
 			}
 

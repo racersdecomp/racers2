@@ -81,7 +81,7 @@ public:
 	short* m_unk0x14;       // 0x14 end of the indices / write position
 };
 
-// Mesh renderer: g_unk0x549dfc->m_unk0x7c / m_unk0x80.
+// Mesh renderer: gpRenderer->m_unk0x7c / m_unk0x80.
 class cUnk0x549dfcSub {
 public:
 	virtual void VTable0x00(int p_a, cUnk0x48* p_inst, sModelMesh* p_mesh, int p_d) = 0;
@@ -222,7 +222,7 @@ struct sModelTextureEntry {
 	unsigned short m_flags;   // 0x06
 };
 
-// The renderer object g_unk0x549dfc, as far as this unit uses it. Its class is not decompiled
+// The renderer object gpRenderer, as far as this unit uses it. Its class is not decompiled
 // yet (stubs.h has a placeholder cUnk0x549dfc without virtual functions).
 class cUnk0x549dfcView {
 public:
@@ -391,13 +391,13 @@ public:
 	int m_unk0x4f8;             // 0x4f8
 };
 
-// g_unk0x549dfc seen through cUnk0x549dfcView (a macro, not an inline function, so that the
+// gpRenderer seen through cUnk0x549dfcView (a macro, not an inline function, so that the
 // global is read where the original reads it).
-#define g_renderer ((cUnk0x549dfcView*) g_unk0x549dfc)
+#define g_renderer ((cUnk0x549dfcView*) gpRenderer)
 
 inline cUnk0x549dfcView* FUN_inline_Renderer()
 {
-	return (cUnk0x549dfcView*) g_unk0x549dfc;
+	return (cUnk0x549dfcView*) gpRenderer;
 }
 
 // Copy with rep movsd / rep movsb (inline assembly in the original).
@@ -426,7 +426,7 @@ inline float FUN_inline_Abs(float p_value)
 	return p_value;
 }
 
-// sCameraFrustum and the camera at g_unk0x679ef0: camera.h.
+// sCameraFrustum and the camera at gpCurrentCamera: camera.h.
 
 // Texture part of sUnk0x08 (copied as one dword). The name is a guess.
 // SIZE 0x04
@@ -867,7 +867,7 @@ public:
 	sModelCacheEntry m_entries[0x200]; // 0x04
 };
 
-extern cModelCache g_modelCache;
+extern cModelCache ModelTracker;
 
 
 #endif // MODEL_H

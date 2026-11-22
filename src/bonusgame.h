@@ -53,7 +53,7 @@ struct sUnk0x5544c4 {
 	sFont* m_unk0x0c;     // 0x0c
 };
 
-// One record of the table behind g_unk0x53e3bc + 0x244: five ints and a time.
+// One record of the table behind gpGameData + 0x244: five ints and a time.
 struct sBonusRecord {
 	sWideName m_name; // 0x00 the player's name (sGameSettings::m_controls.m_names[0])
 	float m_unk0x14;  // 0x14 best time
@@ -186,7 +186,7 @@ int FUN_00498270(int p_index);
 struct sHudFontHolder; // gameview.h
 inline sUnk0x5544c4* FUN_inline_FontHolder() { return (sUnk0x5544c4*) g_unk0x5544c4; }
 struct sGameSettings; // gamesettings.h
-extern sGameSettings* g_unk0x53e3bc;
+extern sGameSettings* gpGameData;
 extern float g_unk0x54934c[]; // warning times (bonusgame.cpp)
 
 #endif // BONUSGAME_H

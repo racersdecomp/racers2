@@ -5,7 +5,7 @@
 // FUNCTION: LEGORACERS2 0x47a9e0
 void cStarFx::Initialise()
 {
-	m_tex = ((cRendererView*) g_unk0x549dfc)->FUN_004c0b70("game data\\common\\effects\\common\\textures\\star.tga", 0, -1, 1, 1);
+	m_tex = ((cRendererView*) gpRenderer)->FUN_004c0b70("game data\\common\\effects\\common\\textures\\star.tga", 0, -1, 1, 1);
 	m_count = 0;
 }
 
@@ -17,7 +17,7 @@ void cStarFx::VTable0x10()
 		g_unk0x67a318.FUN_004bd590(*p);
 	}
 	m_count = 0;
-	((cRendererView*) g_unk0x549dfc)->FUN_004c0ee0(m_tex, 1);
+	((cRendererView*) gpRenderer)->FUN_004c0ee0(m_tex, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x47aa60
@@ -73,7 +73,7 @@ int cStarFx::VTable0x04()
 void cStarFx::VTable0x08()
 {
 	if (m_count > 0) {
-		((cRendererView*) g_unk0x549dfc)->m_drawer->VTable0x00(4, 0, this, 0);
+		((cRendererView*) gpRenderer)->m_drawer->VTable0x00(4, 0, this, 0);
 	}
 }
 
@@ -81,19 +81,19 @@ void cStarFx::VTable0x08()
 void cStarFx::VTable0x0c(int)
 {
 	sUnk0x67a318Node** p = m_nodes;
-	((cRendererView*) g_unk0x549dfc)->VTable0x124(5);
+	((cRendererView*) gpRenderer)->VTable0x124(5);
 	sUnk0x67a318Node* n = *p;
 	FUN_inline_SetSpriteState(n->m_unk0x20.m_unk0x00, n->m_unk0x48, n->m_unk0x38, n->m_unk0x34);
 	for (int i = m_count; i > 0; i--, p++) {
-		((cRendererView*) g_unk0x549dfc)->VTable0x148(*p);
+		((cRendererView*) gpRenderer)->VTable0x148(*p);
 	}
-	((cRendererView*) g_unk0x549dfc)->VTable0x124(6);
+	((cRendererView*) gpRenderer)->VTable0x124(6);
 }
 
 // FUNCTION: LEGORACERS2 0x47ac40
 void cStarFx::FUN_0047ac40(const sVec3* p_pos)
 {
-	if (((cRendererView*) g_unk0x549dfc)->m_unk0x4d0 > 3 && m_count != 500) {
+	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 3 && m_count != 500) {
 		sUnk0x67a318Node* n = g_unk0x67a318.FUN_004bd4f0();
 		if (n) {
 			m_nodes[m_count] = n;

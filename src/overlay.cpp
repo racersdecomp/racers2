@@ -332,7 +332,7 @@ void cOverlayManager::FUN_004b3530(int p_count)
 static inline int FUN_inline_OnViewport(int p_viewport, int p_current)
 {
 	if (p_viewport == 3) {
-		return g_unk0x679ef0->m_unk0x1cc;
+		return gpCurrentCamera->m_unk0x1cc;
 	}
 	return p_viewport == p_current;
 }
@@ -351,7 +351,7 @@ void cOverlayManager::FUN_004b3540(int p_front)
 		last = 15;
 	}
 
-	int viewport = g_unk0x679ef0->m_unk0x1c8;
+	int viewport = gpCurrentCamera->m_unk0x1c8;
 	if (viewport == -1) {
 		return;
 	}

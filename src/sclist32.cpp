@@ -200,7 +200,7 @@ void scList32::FUN_00507a80(scList32* p_other)
 			{
 				cUnk0x4d7eb0* a = GetBody(pair.GetLo());
 				cUnk0x4d7eb0* b = GetBody(pair.GetHi());
-				g_unk0x679e30->FUN_00508a10(a, b);
+				pCollisionManager->FUN_00508a10(a, b);
 			}
 		}
 

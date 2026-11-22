@@ -60,7 +60,7 @@ int cUnk0x67a318::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x4bd3f0
 void cUnk0x67a318::FUN_004aa790()
 {
-	cUnk0x549dfcParticleView* renderer = (cUnk0x549dfcParticleView*) g_unk0x549dfc;
+	cUnk0x549dfcParticleView* renderer = (cUnk0x549dfcParticleView*) gpRenderer;
 	renderer->VTable0x124(0);
 	renderer->m_unk0x4c8 = 0;
 	renderer->m_unk0x4cc = 0;
@@ -70,14 +70,14 @@ void cUnk0x67a318::FUN_004aa790()
 		renderer->VTable0x124(0xe);
 	}
 
-	((cUnk0x549dfcParticleView*) g_unk0x549dfc)->VTable0x124(5);
+	((cUnk0x549dfcParticleView*) gpRenderer)->VTable0x124(5);
 
 	cUnk0x67a318Client** p = m_clients;
 	for (int i = 0; i < m_count; i++, p++) {
 		(*p)->VTable0x08();
 	}
 
-	((cUnk0x549dfcParticleView*) g_unk0x549dfc)->VTable0x124(6);
+	((cUnk0x549dfcParticleView*) gpRenderer)->VTable0x124(6);
 }
 
 // FUNCTION: LEGORACERS2 0x4bd480

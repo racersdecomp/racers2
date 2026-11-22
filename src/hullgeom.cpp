@@ -278,7 +278,7 @@ int cUnk0x4f9100::FUN_004f96a0(cUnk0x4f9100* p_other)
 					mov esi, s
 					rep movsd
 				}
-				local.FUN_00509a40(&g_unk0x679e30->m_rel);
+				local.FUN_00509a40(&pCollisionManager->m_rel);
 				if (FUN_004f97f0(&local)) {
 					result = 1;
 				}
@@ -293,7 +293,7 @@ int cUnk0x4f9100::FUN_004f96a0(cUnk0x4f9100* p_other)
 		cUnk0x505300* end = b + p_other->m_unk0x14;
 		if (b != end) {
 			do {
-				cUnk0x4f50e0* rel = &g_unk0x679e30->m_rel;
+				cUnk0x4f50e0* rel = &pCollisionManager->m_rel;
 				local = *b;
 				local.m_centre.FUN_004a4e00(rel->m_rot);
 				local.m_centre.m_x += rel->m_pos.m_x;
@@ -387,8 +387,8 @@ int cUnk0x4f9100::FUN_004f97f0(sSphere* p_sphere)
 		}
 		if (found) {
 			result = 1;
-			cContactBuffer* buf = g_unk0x679e30;
-			int* count = &g_unk0x679e30->m_count;
+			cContactBuffer* buf = pCollisionManager;
+			int* count = &pCollisionManager->m_count;
 			int total = hits.m_numC + hits.m_numB + hits.m_numA;
 			if (total == 0) {
 				goto done;
@@ -528,8 +528,8 @@ int cUnk0x4f9100::FUN_004f9d50(cUnk0x505300* p_box)
 		}
 		if (found) {
 			result = 1;
-			cContactBuffer* buf = g_unk0x679e30;
-			int* count = &g_unk0x679e30->m_count;
+			cContactBuffer* buf = pCollisionManager;
+			int* count = &pCollisionManager->m_count;
 			int total = hits.m_numC + hits.m_numB + hits.m_numA;
 			if (total == 0) {
 				goto done;

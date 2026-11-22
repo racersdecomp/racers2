@@ -92,7 +92,7 @@ public:
 // Character database behind 0x554494: cUnk0x554494 (minifigfactory.h).
 // Pointer at 0x53e3bc; the builder reads 4 ints at +0x7f6c + 0x10 * (character index).
 struct sGameSettings; // gamesettings.h
-extern sGameSettings* g_unk0x53e3bc;
+extern sGameSettings* gpGameData;
 struct sUnk0x53e3bcEntry {
 	int m_unk0x00;
 	int m_unk0x04;
@@ -109,7 +109,7 @@ extern sUnk0x544b98 g_unk0x544b98[];
 extern int g_unk0x5454f8;
 extern sUnk0x544bf0 g_unk0x544bf0[];
 
-// The renderer g_unk0x549dfc: cUnk0x549dfcView (model.h).
+// The renderer gpRenderer: cUnk0x549dfcView (model.h).
 typedef cUnk0x549dfcView cUnk0x549dfcB;
 
 // SIZE 0x27b0 (at least)

@@ -109,7 +109,7 @@ void cUnk0x679e38::FUN_004f5340(sCollisionEntry* p_item)
 // FUNCTION: LEGORACERS2 0x4f5370
 void cUnk0x679e38::FUN_004f5370()
 {
-	g_unk0x679e30->m_count = 0;
+	pCollisionManager->m_count = 0;
 	m_unk0x00->FUN_005088b0(m_unk0x04);
 	m_unk0x04->Update();
 }

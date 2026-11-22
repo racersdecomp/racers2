@@ -5,7 +5,7 @@
 #include "profile.h" // sUnk0x4b33b0Desc, sUnk0x4b3470Desc, sColor
 #include "model.h"
 #include "stubs.h"
-#include "display.h" // g_unk0x65307c
+#include "display.h" // gpDisplayChars
 #include "gmglobals.h"
 #include "hudwidget.h" // cHudResources, cHudView
 #include "gamemanager.h" // cGameManager::FUN_00479030

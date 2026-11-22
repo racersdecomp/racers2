@@ -131,11 +131,11 @@ cControllerInputDevice* cControllerRecord::FUN_004b7dd0()
 
 	switch (binding->m_deviceType) {
 	case 1:
-		return g_unk0x54a330->m_unk0x5c;
+		return gpControlInterface->m_unk0x5c;
 	case 2:
-		return g_unk0x54a330->m_unk0x60;
+		return gpControlInterface->m_unk0x60;
 	case 3:
-		return g_unk0x549e80->VTable0x10(binding->m_deviceId, 3);
+		return gpInputSystem->VTable0x10(binding->m_deviceId, 3);
 	}
 
 	return NULL;
@@ -228,7 +228,7 @@ void cUnk0x54a330::FUN_004b8040(void* p_owner, int p_device, int p_record, int p
 		sControllerBinding axes[2];
 		int i;
 
-		if (g_unk0x549e80->VTable0x10(p_device, 3)) {
+		if (gpInputSystem->VTable0x10(p_device, 3)) {
 			for (i = 0; i < 2; i++) {
 				axes[i].m_target = 0;
 				axes[i].m_targetIndex = i & 1;
@@ -296,9 +296,9 @@ void cUnk0x54a330::FUN_004b8250(void* p_owner, sControllerState* p_state, int p_
 	*p_state = s_none;
 
 	if (record) {
-		if (record->m_unk0x178 && frame > m_frameOffset && g_unk0x549fbc->VTable0x80() &&
-			!g_unk0x549fbc->VTable0x78(record, frame - m_frameOffset)) {
-			g_unk0x549fbc->VTable0x7c(record, frame - m_frameOffset);
+		if (record->m_unk0x178 && frame > m_frameOffset && gpNetworkManager->VTable0x80() &&
+			!gpNetworkManager->VTable0x78(record, frame - m_frameOffset)) {
+			gpNetworkManager->VTable0x7c(record, frame - m_frameOffset);
 		}
 
 		if (m_paused == 1 || record->m_unk0x174 == 1 || p_live == 1) {
@@ -317,9 +317,9 @@ void cUnk0x54a330::FUN_004b8250(void* p_owner, sControllerState* p_state, int p_
 			}
 
 			if (record->m_record == 1) {
-				if (g_unk0x549fbc->VTable0x80() && record->m_unk0x178 == 0) {
+				if (gpNetworkManager->VTable0x80() && record->m_unk0x178 == 0) {
 					sControllerState state = *record->FUN_004b7e40(frame);
-					g_unk0x549fbc->VTable0x70(record, &state, frame);
+					gpNetworkManager->VTable0x70(record, &state, frame);
 				}
 
 				if (frame < m_frameOffset) {
@@ -442,9 +442,9 @@ int cUnk0x54a330::FUN_004b85a0(int p_force)
 
 	int i;
 	if (newFrames | p_force) {
-		m_unk0x5c = g_unk0x549e80->VTable0x10(0, 1);
-		m_unk0x60 = g_unk0x549e80->VTable0x10(0, 2);
-		g_unk0x549e80->VTable0x0c();
+		m_unk0x5c = gpInputSystem->VTable0x10(0, 1);
+		m_unk0x60 = gpInputSystem->VTable0x10(0, 2);
+		gpInputSystem->VTable0x0c();
 
 		for (i = 0; i < m_numRecords; i++) {
 			cControllerRecord* record = m_records[i];
@@ -472,7 +472,7 @@ int cUnk0x54a330::FUN_004b85a0(int p_force)
 // Returns 0 if m_unk0x178 is set; otherwise starts from the latest recorded axes
 // (FUN_004b7eb0, * 1/127), uses m_unk0x20 * p_frames as the key ramp step and m_unk0x24 * p_frames
 // as the return step, snaps instead of ramping when the record is live (m_unk0x174) or
-// g_unk0x54a330->m_paused is set. For each binding it finds the device (m_unk0x168, else by
+// gpControlInterface->m_paused is set. For each binding it finds the device (m_unk0x168, else by
 // m_deviceType) and switches on m_inputType: 0 - 5 read the analogue value (device vtable +0x0c;
 // 1 / 2 are the negative / positive halves, 3 - 5 variants with abs / sign checks), 6 - 7 the
 // digital value (vtable +0x08). Target 0 writes the axis directly (clamped to -1..1), targets 1 / 2
@@ -569,7 +569,7 @@ int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
 	}
 
 	int snap;
-	if (p_record->m_unk0x174 == 0 && g_unk0x54a330->m_paused == 0) {
+	if (p_record->m_unk0x174 == 0 && gpControlInterface->m_paused == 0) {
 		snap = 0;
 	}
 	else {
@@ -588,7 +588,7 @@ int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
 				device = mgr->m_unk0x60;
 				break;
 			case 3:
-				device = g_unk0x549e80->VTable0x10(binding->m_deviceId, 3);
+				device = gpInputSystem->VTable0x10(binding->m_deviceId, 3);
 				break;
 			default:
 				continue;
