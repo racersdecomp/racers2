@@ -1190,6 +1190,7 @@ int cSecondaryManager::ChooseAIPlayers(int* p_colors, int* p_models)
 	int i;
 	for (i = 0; i < race->m_unk0x18; i++) {
 		if (GfPlayer(i)->m_type == 2) {
+			int* pm = &p_models[i];
 			int index;
 			switch (race->m_unk0x0c) {
 			case 2:
@@ -1237,9 +1238,9 @@ int cSecondaryManager::ChooseAIPlayers(int* p_colors, int* p_models)
 
 			characters->GetCharacterInfo(g_unk0x543734[index].m_name, p_colors + i * 4);
 			int model = g_unk0x543734[index].m_model;
-			p_models[i] = model;
+			*pm = model;
 			if (model == -2) {
-				p_models[i] = i % count + base;
+				*pm = i % count + base;
 			}
 
 			race = ((sGfRace*) gpRaceData);
