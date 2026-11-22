@@ -22,9 +22,6 @@
 
 class cCutsceneTarget;
 
-// An event of the time line (cEvent, event.h). Slot 0 executes it, slot 2 releases it, slot 3 seeks.
-typedef cEvent cCutsceneEvent;
-
 // One of the 12 sub-objects of the array at 0x6c: cScriptActor (camerarig.h, 0x94 bytes, ctor 0x47c060).
 typedef cScriptActor cUnk0x47c060;
 
@@ -241,7 +238,7 @@ public:
 	int m_unk0x70;                    // 0x70
 	sCutsceneSlot m_slots[8];         // 0x74
 	int m_numSlots;                   // 0x5b4
-	cCutsceneEvent* m_events[0x100];  // 0x5b8
+	cEvent* m_events[0x100];  // 0x5b8
 	int m_numEvents;                  // 0x9b8
 	int m_nextEvent;                  // 0x9bc
 	float m_endTime;                  // 0x9c0
