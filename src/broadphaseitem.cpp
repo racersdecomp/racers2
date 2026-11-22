@@ -17,7 +17,7 @@ scPartitionerInfo::scPartitionerInfo(cCollisionObject* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb550
-scPartitionerInfo::scPartitionerInfo(const sVec3* p_a, const sVec3* p_b)
+scPartitionerInfo::scPartitionerInfo(const Vector* p_a, const Vector* p_b)
 {
 	FILL_MEMORY(this, 0, 0x34, fill);
 	m_minX = p_a->m_x < p_b->m_x ? p_a->m_x : p_b->m_x;
@@ -27,7 +27,7 @@ scPartitionerInfo::scPartitionerInfo(const sVec3* p_a, const sVec3* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb610
-scPartitionerInfo::scPartitionerInfo(const sVec3* p_centre, float p_radius)
+scPartitionerInfo::scPartitionerInfo(const Vector* p_centre, float p_radius)
 {
 	FILL_MEMORY(this, 0, 0x34, fill);
 	m_minX = p_centre->m_x - p_radius;

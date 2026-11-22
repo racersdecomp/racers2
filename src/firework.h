@@ -28,9 +28,9 @@ struct sFireWorkTex {
 // guesses from behaviour (the dust puffs use the same node differently).
 // SIZE 0x68
 struct sFireWorkNode {
-	sVec3 m_vel;                // 0x00
+	Vector m_vel;                // 0x00
 	unsigned int m_unk0x0c;     // 0x0c
-	sVec3 m_pos;                // 0x10
+	Vector m_pos;                // 0x10
 	unsigned char m_blue;       // 0x1c
 	unsigned char m_green;      // 0x1d
 	unsigned char m_red;        // 0x1e
@@ -62,12 +62,12 @@ public:
 	void VTable0x0c(int p_a); // 0x475900 draw
 	void VTable0x10();        // 0x474d20 shut down
 
-	void SetNextTrailParticle(sVec3 p_pos);   // spawn a spark particle at the rocket's trail
-	void FUN_004759a0(sVec3* p_pos);  // launch from a position
+	void SetNextTrailParticle(Vector p_pos);   // spawn a spark particle at the rocket's trail
+	void FUN_004759a0(Vector* p_pos);  // launch from a position
 
-	sVec3 m_pos;                       // 0x04 launch position
-	sVec3 m_rocketPos;                 // 0x10
-	sVec3 m_rocketVel;                 // 0x1c
+	Vector m_pos;                       // 0x04 launch position
+	Vector m_rocketPos;                 // 0x10
+	Vector m_rocketVel;                 // 0x1c
 	sColour m_colour;                  // 0x28
 	int m_stage;                       // 0x2c explosion stage (0, 1 or 2)
 	int m_crackle;                     // 0x30 the explosion crackles
@@ -90,7 +90,7 @@ public:
 	void FUN_00475ad0(); // shut down
 	int FUN_00475af0();  // update
 	void FUN_00475b20(); // draw
-	void FUN_00475b40(sVec3* p_pos, float p_delay); // launch the first idle firework
+	void FUN_00475b40(Vector* p_pos, float p_delay); // launch the first idle firework
 	void SwitchFireWorks(int p_enable);                 // start (or stop) all four
 
 	cFireWork* m_FireWorkSubManagers[4]; // 0x00

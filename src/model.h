@@ -44,17 +44,17 @@ public:
 	virtual void VTable0x4c(int p_index) = 0; // seek
 	virtual void VTable0x50() = 0;           // next vertex
 	virtual float* VTable0x54(int p_index) = 0; // position of a vertex
-	virtual sVec3* VTable0x58() = 0; // current vertex position
+	virtual Vector* VTable0x58() = 0; // current vertex position
 	virtual void VTable0x5c() = 0;
-	virtual sVec3* VTable0x60() = 0; // current vertex normal
+	virtual Vector* VTable0x60() = 0; // current vertex normal
 	virtual void VTable0x64() = 0;
 	virtual void VTable0x68() = 0;
 	virtual void VTable0x6c() = 0;
 	virtual float* VTable0x70(int p_set) = 0; // texture coordinates of the current vertex
-	virtual void VTable0x74(int p_index, const sVec3* p_pos) = 0;
-	virtual void VTable0x78(const sVec3* p_pos) = 0;    // set the position of the current vertex
-	virtual void VTable0x7c(int p_index, const sVec3* p_normal) = 0;
-	virtual void VTable0x80(const sVec3* p_normal) = 0; // set the normal of the current vertex
+	virtual void VTable0x74(int p_index, const Vector* p_pos) = 0;
+	virtual void VTable0x78(const Vector* p_pos) = 0;    // set the position of the current vertex
+	virtual void VTable0x7c(int p_index, const Vector* p_normal) = 0;
+	virtual void VTable0x80(const Vector* p_normal) = 0; // set the normal of the current vertex
 	virtual void VTable0x84() = 0;
 	virtual void VTable0x88(const unsigned char* p_colour) = 0; // set the colour (4 bytes) of the current vertex
 	virtual void VTable0x8c(int p_index, int p_set, const float* p_uv) = 0;
@@ -237,11 +237,11 @@ public:
 	virtual void VTable0x20(int p_flag) = 0; // (7) clear the buffers? (0x4a3 movie player)
 	virtual void VTable0x24() = 0;
 	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c(sQuat* p_rot, sVec3* p_pos) = 0; // set the world transform
-	virtual void VTable0x30(sMatrix33* p_matrix, sVec3* p_pos) = 0; // set the world transform from a matrix
+	virtual void VTable0x2c(sQuat* p_rot, Vector* p_pos) = 0; // set the world transform
+	virtual void VTable0x30(sMatrix33* p_matrix, Vector* p_pos) = 0; // set the world transform from a matrix
 	virtual void VTable0x34() = 0;
 	virtual void VTable0x38() = 0;
-	virtual void VTable0x3c(sVec3* p_pos, float p_radius, int p_unk, int* p_result) = 0;
+	virtual void VTable0x3c(Vector* p_pos, float p_radius, int p_unk, int* p_result) = 0;
 	virtual void VTable0x40() = 0;
 	virtual cVertexBufferView* VTable0x44(int p_a, int p_b, int p_c, int p_d) = 0; // create a vertex buffer (0xb, vertex count, 1, 0)
 	virtual void VTable0x48(cRenderGroup* p_mesh) = 0;
@@ -289,7 +289,7 @@ public:
 	virtual void VTable0xf0() = 0;
 	virtual void VTable0xf4() = 0;
 	virtual void VTable0xf8(void* p_a) = 0;
-	virtual void VTable0xfc(cObject* p_object, sVec3* p_origin, sVec3* p_quad, int p_count, cRenderGroup* p_mesh, int p_flag) = 0; // clip a quad into a mesh
+	virtual void VTable0xfc(cObject* p_object, Vector* p_origin, Vector* p_quad, int p_count, cRenderGroup* p_mesh, int p_flag) = 0; // clip a quad into a mesh
 	virtual cIndexBufferView* VTable0x100(int p_a, int p_b) = 0;
 	virtual void VTable0x104() = 0;
 	virtual void VTable0x108() = 0;
@@ -316,7 +316,7 @@ public:
 	virtual int VTable0x15c(cFile* p_file, cModel* p_model, int p_tag, int p_size, int p_unique, int p_unk) = 0; // load a model chunk (P2G0) in the renderer's format
 	virtual void VTable0x160(cModel* p_model) = 0; // forget a model that is being destroyed
 	virtual int VTable0x164(int p_a, int p_group, int p_mesh) = 0;
-	virtual void VTable0x168(int p_slot, const sMatrix33* p_matrix, const sVec3* p_offset) = 0; // set a texture transform (cDisplay::VTable0x168)
+	virtual void VTable0x168(int p_slot, const sMatrix33* p_matrix, const Vector* p_offset) = 0; // set a texture transform (cDisplay::VTable0x168)
 	virtual void VTable0x16c() = 0;
 	virtual void VTable0x170() = 0;
 	virtual void VTable0x174() = 0;
@@ -330,7 +330,7 @@ public:
 
 	float FUN_inline_Size(float p_dist, float p_radius) { return VTable0x58(p_radius, p_dist); }
 
-	int FUN_004bdf00(sVec3* p_pos);
+	int FUN_004bdf00(Vector* p_pos);
 	void RenderLink(sRenderGroupEntry* p_entry); // draw one render group entry
 	int InitialiseGeneric();
 	void FUN_004be330();
@@ -543,7 +543,7 @@ struct cRenderGroup {
 	cRenderGroup() : m_unk0x00(0), m_unk0x02(0), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(0) {}
 #endif
 	~cRenderGroup();
-	cRenderGroup& FUN_004a9300(const cRenderGroup& p_other, const sVec3& p_offset);
+	cRenderGroup& FUN_004a9300(const cRenderGroup& p_other, const Vector& p_offset);
 	cRenderGroup& operator=(const cRenderGroup& p_other);
 
 	sUnk0x08* FUN_inline_FindLayer(int p_id)
@@ -589,7 +589,7 @@ struct sModelGroup {
 	int m_unk0x00;        // 0x00
 	int m_unk0x04;        // 0x04
 	int m_numMeshes;      // 0x08
-	sVec3* m_unk0x0c;     // 0x0c per-mesh offsets
+	Vector* m_unk0x0c;     // 0x0c per-mesh offsets
 	cRenderGroup* m_meshes; // 0x10
 };
 
@@ -599,9 +599,9 @@ struct sModelBounds {
 	sModelBounds() : m_unk0x60(1), m_radius(0) {}
 	void CalculateCircular();
 
-	sVec3 m_corners[8]; // 0x00
+	Vector m_corners[8]; // 0x00
 	int m_unk0x60;      // 0x60 cleared when the box is flat (x/z extents differ by more than 2x)
-	sVec3 m_centre;     // 0x64
+	Vector m_centre;     // 0x64
 	float m_radius;     // 0x70
 };
 
@@ -618,10 +618,10 @@ public:
 	sShadowInfo* FUN_004c6d60(sShadowInfo* p_other); // copy, shadow unit
 	void SetDimensions(sModelBounds* p_bounds, float p_a, float p_b); // fit the projected shadow to the bounds
 	void SetNoOffset();                                            // clear the centre
-	void FUN_004c7740(sVec3* p_out);                                // the four corners of the projected shadow
+	void FUN_004c7740(Vector* p_out);                                // the four corners of the projected shadow
 
 	char* m_unk0x00; // 0x00 edges (sShadowEdge, 0x24 bytes each), "Shadow edge info"
-	char* m_unk0x04; // 0x04 face normals (sVec3 each), "Shadow face info"
+	char* m_unk0x04; // 0x04 face normals (Vector each), "Shadow face info"
 	int m_unk0x08;   // 0x08 edge count
 	int m_unk0x0c;   // 0x0c face count
 	int m_unk0x10;   // 0x10 shadow enabled
@@ -642,7 +642,7 @@ public:
 struct sBlendVertex {
 	int m_count;              // 0x00
 	short* m_lookup;          // 0x04 "BlendVertex lookup array"
-	sVec3* m_positions;       // 0x08 "Vector positions"
+	Vector* m_positions;       // 0x08 "Vector positions"
 };
 
 // Bones of the skeleton that owns a skin (0x4e8090, 0x4f5dd0 read them).
@@ -650,7 +650,7 @@ struct sBlendVertex {
 struct sSkinBone {
 	char m_unk0x00[0x2c]; // 0x00
 	sQuat m_rot;          // 0x2c
-	sVec3 m_pos;          // 0x3c
+	Vector m_pos;          // 0x3c
 };
 
 struct sSkinOwner {
@@ -743,9 +743,9 @@ struct sUnk0x48Flags {
 
 class cUnk0x48View {
 public:
-	sVec3 FUN_inline_Offset(const sVec3* p_offset)
+	Vector FUN_inline_Offset(const Vector* p_offset)
 	{
-		sVec3 result;
+		Vector result;
 		result.m_x = m_pos.m_x + p_offset->m_x;
 		result.m_y = p_offset->m_y + m_pos.m_y;
 		result.m_z = p_offset->m_z + m_pos.m_z;
@@ -757,7 +757,7 @@ public:
 	cModel* m_model;           // 0x08
 	char m_unk0x0c[0x80];      // 0x0c
 	sQuat m_rot;               // 0x8c
-	sVec3 m_pos;               // 0x9c
+	Vector m_pos;               // 0x9c
 	int m_unk0xa8;             // 0xa8 material override, -1 = none
 	sUnk0x08 m_unk0xac;        // 0xac layer override, m_unk0x00 == -1 = none
 	sUnk0x48Flags m_unk0xb4;   // 0xb4

@@ -21,7 +21,7 @@
 unsigned int g_brickMask[0x200];
 
 // A vector built in place (0x405cf0 zeroes its output through a temporary and copies it).
-struct sSeatVec3 : public sVec3 {
+struct sSeatVec3 : public Vector {
 	sSeatVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -220,8 +220,8 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 		vb->VTable0x04(0, vb->VTable0x30(), 0, 0);
 		vb->VTable0x4c(0);
 		for (int n = vb->VTable0x30(); n > 0; n--) {
-			sVec3* pos = vb->VTable0x58();
-			sVec3* normal = vb->VTable0x60();
+			Vector* pos = vb->VTable0x58();
+			Vector* normal = vb->VTable0x60();
 			switch (p_rot) {
 			case 3: {
 				float t = pos->m_z;
@@ -287,8 +287,8 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 		}
 	}
 
-	sVec3 min = FUN_inline_Variants(p_brick)[0].m_min;
-	sVec3 max = FUN_inline_Variants(p_brick)[0].m_max;
+	Vector min = FUN_inline_Variants(p_brick)[0].m_min;
+	Vector max = FUN_inline_Variants(p_brick)[0].m_max;
 	switch (p_rot) {
 	case 3: {
 		float t = min.m_z;
@@ -316,7 +316,7 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 	}
 	}
 	// The original copies the whole upper corner before ordering the two (its y is never read).
-	sVec3 old = max;
+	Vector old = max;
 	if (min.m_x > max.m_x) {
 		max.m_x = min.m_x;
 		min.m_x = old.m_x;
@@ -335,14 +335,14 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 {
 	float invGrid = 1.0f / m_unk0x58;
-	sVec3 shift;
+	Vector shift;
 	shift.m_x = 0.0f;
 	shift.m_y = 0.0f;
 	shift.m_z = 0.0f;
 	cModel* model = FUN_inline_Variants(p_brick)[p_rot].m_model;
 	int meshCount = model->m_groups->m_numMeshes;
-	sVec3 min = FUN_inline_Variants(p_brick)[p_rot].m_min;
-	sVec3 size = FUN_inline_Variants(p_brick)[p_rot].m_max;
+	Vector min = FUN_inline_Variants(p_brick)[p_rot].m_min;
+	Vector size = FUN_inline_Variants(p_brick)[p_rot].m_max;
 	float invHeight = 1.0f / m_unk0x5c;
 	size -= min;
 
@@ -355,17 +355,17 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 		}
 	}
 
-	sVec3 centre = size;
+	Vector centre = size;
 	centre *= 0.5f;
 	centre.m_y = min.m_y;
 	centre.m_x += min.m_x;
 	centre.m_z += min.m_z;
 
 	int found = 0;
-	sVec3 base;
+	Vector base;
 	for (int m = 0; m < meshCount; m++) {
 		cRenderGroup* mesh = &model->m_groups->m_meshes[m];
-		sVec3 pos;
+		Vector pos;
 		if (UniquePinTypeTextureExists(mesh) && GetPointOnGridFromRenderGroup(mesh, &pos.m_x)) {
 			pos.m_x = pos.m_x - centre.m_x;
 			pos.m_y = pos.m_y - min.m_y;
@@ -417,7 +417,7 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 
 	// The snapped box: `lo` is the new minimum corner, `pos` (a new variable, F3) the new maximum corner.
 	float minX;
-	sVec3 lo = centre;
+	Vector lo = centre;
 	lo.m_x = minX = lo.m_x + shift.m_x;
 	lo.m_z += shift.m_z;
 	float limit = FUN_inline_Variants(p_brick)[p_rot].m_min.m_x + 0.01f;
@@ -431,7 +431,7 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 		lo.m_z -= m_unk0x58;
 	}
 	FUN_inline_Variants(p_brick)[p_rot].m_min = lo;
-	sVec3 pos = centre;
+	Vector pos = centre;
 	pos.m_x = minX;
 	pos.m_z += shift.m_z;
 	float limitMaxX = FUN_inline_Variants(p_brick)[p_rot].m_max.m_x - 0.01f;
@@ -464,8 +464,8 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 // FUNCTION: LEGORACERS2 0x405820
 void cLegoUniqueBlocks::FUN_00405820(sUniqueBrick* p_brick)
 {
-	sVec3 min;
-	sVec3 max;
+	Vector min;
+	Vector max;
 	min.m_x = 9999.9f;
 	min.m_y = 9999.9f;
 	min.m_z = 9999.9f;
@@ -483,7 +483,7 @@ void cLegoUniqueBlocks::FUN_00405820(sUniqueBrick* p_brick)
 			vb->VTable0x4c(0);
 			for (int n = vb->VTable0x30(); n > 0; n--) {
 				{
-					sVec3* p = vb->VTable0x58();
+					Vector* p = vb->VTable0x58();
 					if (p->m_x < min.m_x) {
 						min.m_x = p->m_x;
 					}
@@ -559,18 +559,18 @@ int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float
 	cVertexBufferView* vb = p_mesh->m_unk0x0c;
 	int n = vb->VTable0x30();
 	if (n != 0) {
-		sVec3 min;
+		Vector min;
 		min.m_x = 3.4028235e+38f;
 		min.m_y = 3.4028235e+38f;
 		min.m_z = 3.4028235e+38f;
-		sVec3 max;
+		Vector max;
 		max.m_x = -3.4028235e+38f;
 		max.m_y = -3.4028235e+38f;
 		max.m_z = -3.4028235e+38f;
 		vb->VTable0x04(0, n, 0, 0);
 		for (int i = 0; i < n; i++) {
 			vb->VTable0x4c(i);
-			sVec3* p = vb->VTable0x58();
+			Vector* p = vb->VTable0x58();
 			if (p->m_x < min.m_x) {
 				min.m_x = p->m_x;
 			}
@@ -592,10 +592,10 @@ int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float
 		}
 		vb->VTable0x08(0);
 
-		sVec3 centre = min;
+		Vector centre = min;
 		centre += max;
 		centre *= 0.5f;
-		sVec3 size = max;
+		Vector size = max;
 		size -= min;
 
 		float cellsX = (1.0f / m_unk0x58) * size.m_x;
@@ -632,7 +632,7 @@ int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float
 // The seat position of a brick: the average x / z of the SEAT_POS mesh's vertices, y at the lowest
 // float; p_flag adds the rotation's offset.
 // FUNCTION: LEGORACERS2 0x405cf0
-int cLegoUniqueBlocks::FindSeatPosition(int p_brick, int p_rot, sVec3* p_out, int p_flag)
+int cLegoUniqueBlocks::FindSeatPosition(int p_brick, int p_rot, Vector* p_out, int p_flag)
 {
 	*p_out = sSeatVec3(0.0f, 0.0f, 0.0f);
 	sUniqueBrick* brick = &m_bricks[p_brick];
@@ -653,7 +653,7 @@ int cLegoUniqueBlocks::FindSeatPosition(int p_brick, int p_rot, sVec3* p_out, in
 			vb->VTable0x04(0, n, 0, 0);
 			vb->VTable0x4c(0);
 			for (int i = 0; i < n; i++) {
-				sVec3* p = vb->VTable0x58();
+				Vector* p = vb->VTable0x58();
 				p_out->m_x = p_out->m_x + p->m_x;
 				p_out->m_y = p_out->m_y + p->m_y;
 				p_out->m_z = p->m_z + p_out->m_z;
@@ -672,7 +672,7 @@ int cLegoUniqueBlocks::FindSeatPosition(int p_brick, int p_rot, sVec3* p_out, in
 	}
 
 	if (p_flag && found) {
-		sVec3 offset = FUN_inline_Variants(&m_bricks[p_brick])[p_rot].m_offset;
+		Vector offset = FUN_inline_Variants(&m_bricks[p_brick])[p_rot].m_offset;
 		p_out->m_x = offset.m_x + p_out->m_x;
 		p_out->m_y = offset.m_y + p_out->m_y;
 		p_out->m_z = offset.m_z + p_out->m_z;

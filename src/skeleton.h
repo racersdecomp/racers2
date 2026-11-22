@@ -55,10 +55,10 @@ struct cBone {
 	cBone* m_parent;  // 0x04
 	int m_index;          // 0x08
 	int m_parentIndex;    // 0x0c -1 = the root of the skeleton
-	sVec3 m_offset;       // 0x10 offset from the parent
+	Vector m_offset;       // 0x10 offset from the parent
 	sQuat m_rot;          // 0x1c local rotation
 	sQuat m_worldRot;     // 0x2c
-	sVec3 m_worldPos;     // 0x3c
+	Vector m_worldPos;     // 0x3c
 };
 
 // Tail of the description (copied into the object at 0x204).
@@ -95,10 +95,10 @@ public:
 
 	void FUN_004c1e10(int p_on);
 	void RefreshSkeletonForNewFrame();
-	void SetExternalForce(const sVec3* p_vec);
+	void SetExternalForce(const Vector* p_vec);
 	void FUN_004c2770(float p_angle);
 	void HeadOverride(int p_a);
-	void GetHeadPosAndOrient(sVec3* p_pos, sQuat* p_rot);
+	void GetHeadPosAndOrient(Vector* p_pos, sQuat* p_rot);
 	void CalculateHeadPoint(float p_time);
 
 	// Slot 20 (0x4c1f40): size getter
@@ -108,8 +108,8 @@ public:
 	int m_unk0x190;              // 0x190 number of bones
 	cBone* m_unk0x194;       // 0x194 bones (array of 0x48 byte entries)
 	int m_unk0x198;              // 0x198 index of the controlled bone, -1 = none
-	sVec3 m_unk0x19c;            // 0x19c target point
-	sVec3 m_unk0x1a8;            // 0x1a8 up vector for the look-at
+	Vector m_unk0x19c;            // 0x19c target point
+	Vector m_unk0x1a8;            // 0x1a8 up vector for the look-at
 	int m_unk0x1b4;              // 0x1b4 look-at enabled
 	float m_unk0x1b8;            // 0x1b8 cos of the look-at limit angle
 	sQuat m_unk0x1bc;            // 0x1bc last orientation of the controlled bone
@@ -118,13 +118,13 @@ public:
 	sQuat m_unk0x1d4;            // 0x1d4
 	cAnimMaster* m_unk0x1e4;     // 0x1e4 the animation master (made by slot 4)
 	int m_unk0x1e8;              // 0x1e8
-	sVec3 m_unk0x1ec;            // 0x1ec position offset of the root bone
-	sVec3 m_unk0x1f8;            // 0x1f8 velocity (in the body frame)
+	Vector m_unk0x1ec;            // 0x1ec position offset of the root bone
+	Vector m_unk0x1f8;            // 0x1f8 velocity (in the body frame)
 	sSkeletonParams m_params;    // 0x204
 	cUnk0x284* m_unk0x284;       // 0x284
-	sVec3 m_unk0x288;            // 0x288
+	Vector m_unk0x288;            // 0x288
 	int m_unk0x294;              // 0x294
-	sVec3 m_unk0x298;            // 0x298
+	Vector m_unk0x298;            // 0x298
 };
 
 // VTABLE: LEGORACERS2 0x5365a4

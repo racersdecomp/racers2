@@ -70,7 +70,7 @@ cCollisionObject::~cCollisionObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4d7ff0
-void cCollisionObject::FUN_004d7ff0(const sVec3* p_pos, const sMatrix33* p_rot, int* p_c)
+void cCollisionObject::FUN_004d7ff0(const Vector* p_pos, const sMatrix33* p_rot, int* p_c)
 {
 	m_placement.FUN_inline_Set(*p_pos, *p_rot);
 	m_unk0x3c.FUN_004fb740(p_c);
@@ -117,19 +117,19 @@ void cCollisionObject::FUN_004d8150()
 }
 
 // FUNCTION: LEGORACERS2 0x4d8190
-int cCollisionShell::FUN_004d8190(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
+int cCollisionShell::FUN_004d8190(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out)
 {
 	return m_unk0x04.RayIntersect(p_start, p_dir, p_out);
 }
 
 // FUNCTION: LEGORACERS2 0x4d81b0
-int cCollisionObject::RayIntersect(const sVec3* p_start, const sVec3* p_dir, sUnk0x4d81b0* p_out)
+int cCollisionObject::RayIntersect(const Vector* p_start, const Vector* p_dir, sUnk0x4d81b0* p_out)
 {
 	cUnk0x4f50e0 inv;
 	inv.FUN_inline_Invert(m_placement);
 
-	sVec3 start = *p_start;
-	sVec3 dir = *p_dir;
+	Vector start = *p_start;
+	Vector dir = *p_dir;
 	inv.FUN_inline_Transform(start);
 	dir.FUN_004a4e00(inv.m_rot);
 
@@ -149,7 +149,7 @@ int cCollisionObject::RayIntersect(const sVec3* p_start, const sVec3* p_dir, sUn
 }
 
 // FUNCTION: LEGORACERS2 0x4d8300
-void cCollisionObject::FUN_004d8300(int p_index, const sVec3* p_pos, int p_unused)
+void cCollisionObject::FUN_004d8300(int p_index, const Vector* p_pos, int p_unused)
 {
 	if (p_index >= 0 && p_index <= m_model->m_unk0x04.m_unk0x10) {
 		m_model->m_unk0x04.m_unk0x08[p_index].m_pos = *p_pos;
@@ -163,13 +163,13 @@ void cCollisionObject::GetOBox(scOBox* p_box)
 	if (!model) {
 		return;
 	}
-	sVec3& bmin = model->m_bounds.m_min; // match-only: reference locals decide the fadd operand order (X16)
+	Vector& bmin = model->m_bounds.m_min; // match-only: reference locals decide the fadd operand order (X16)
 
 	p_box->m_centre = model->m_bounds.m_max;
 	p_box->m_centre += bmin;
 	p_box->m_centre *= 0.5f;
 
-	sVec3& half = p_box->m_half; // match-only
+	Vector& half = p_box->m_half; // match-only
 	half = model->m_bounds.m_max;
 	half -= model->m_bounds.m_min;
 	half *= 0.5f;
@@ -200,7 +200,7 @@ inline void FUN_inline_Empty()
 }
 
 // Vector with the inline (x, y, z) constructor.
-struct sBodyVec : public sVec3 {
+struct sBodyVec : public Vector {
 	sBodyVec(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -224,19 +224,19 @@ inline void FUN_inline_SetFixed(cCollisionObject* p_body)
 // vector operators after the first are calls.
 inline void FUN_inline_UpdateModelBounds(cCollisionObject* p_body)
 {
-	sVec3 tmp1;
-	sVec3 tmp2;
-	const sVec3& max = *p_body->m_model->m_unk0x04.FUN_004f9340(&tmp1);
-	const sVec3& min = *p_body->m_model->m_unk0x04.FUN_004f91f0(&tmp2);
+	Vector tmp1;
+	Vector tmp2;
+	const Vector& max = *p_body->m_model->m_unk0x04.FUN_004f9340(&tmp1);
+	const Vector& min = *p_body->m_model->m_unk0x04.FUN_004f91f0(&tmp2);
 	sUnk0x1c b;
 	b.m_max = max;
 	b.m_min = min;
 
-	sVec3 centre = b.m_max;
+	Vector centre = b.m_max;
 	centre += b.m_min;
 	centre *= 0.5f;
 
-	sVec3 half = b.m_max;
+	Vector half = b.m_max;
 	half -= b.m_min;
 	half *= 0.5f;
 
@@ -252,7 +252,7 @@ inline void FUN_inline_UpdateModelBounds(cCollisionObject* p_body)
 		sVec3InitCB(1.0f, 1.0f, 1.0f),
 	};
 	for (int i = 0; i < 8; i++) {
-		sVec3 c = centre;
+		Vector c = centre;
 		c.m_x += half.m_x * corners[i].m_x;
 		c.m_y += half.m_y * corners[i].m_y;
 		c.m_z += half.m_z * corners[i].m_z;
@@ -274,7 +274,7 @@ inline float FUN_inline_MatAt(const sMatrix33& p_m, int p_row, int p_col)
 // Place the body: the box gets the rotation that takes the x axis to p_axis, the centre p_pos and
 // half extents (p_scale, 0, 0); the model bounds are recomputed and the body re-inserted.
 // FUNCTION: LEGORACERS2 0x4d8460
-void cCollisionObject::SetupAsRay(const sVec3* p_pos, const sVec3* p_axis, float p_scale)
+void cCollisionObject::SetupAsRay(const Vector* p_pos, const Vector* p_axis, float p_scale)
 {
 	scOBox* box = m_model->m_unk0x04.m_unk0x0c;
 	sMatrix33 rot;

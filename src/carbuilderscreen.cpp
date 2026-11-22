@@ -21,10 +21,10 @@
 #include "carbuilder.h"
 #include "uniquebricks.h"
 #include "carbrickdisplay.h"
-inline int cCarBuilderObject::GetCurrentChassisSeatPos(sVec3* p_out, int p_flag) { return ((cBrickManager*) this)->GetCurrentChassisSeatPos(p_out, p_flag); }
+inline int cCarBuilderObject::GetCurrentChassisSeatPos(Vector* p_out, int p_flag) { return ((cBrickManager*) this)->GetCurrentChassisSeatPos(p_out, p_flag); }
 inline void cCarBuilderObject::DeselectCurrentBrick() { ((cBrickManager*) this)->DeselectCurrentBrick(); }
 inline void cCarBuilderObject::ClearBrickManager() { ((cBrickManager*) this)->ClearBrickManager(); }
-inline int cCarBuilderPart::FindSeatPosition(int p_a, int p_b, sVec3* p_out, int p_flag) { return ((cLegoUniqueBlocks*) this)->FindSeatPosition(p_a, p_b, p_out, p_flag); }
+inline int cCarBuilderPart::FindSeatPosition(int p_a, int p_b, Vector* p_out, int p_flag) { return ((cLegoUniqueBlocks*) this)->FindSeatPosition(p_a, p_b, p_out, p_flag); }
 #include "minifig.h"
 inline void cHudSprite::PickHead(int p_a) { ((cLegoMiniFig*) this)->PickHead(p_a); }
 inline void cHudSprite::PickTorso(int p_a, int p_b) { ((cLegoMiniFig*) this)->PickTorso(p_a, p_b); }
@@ -32,7 +32,7 @@ inline void cHudSprite::PickLegs(int p_a) { ((cLegoMiniFig*) this)->PickLegs(p_a
 inline void cHudSprite::PickExpression(int p_a) { ((cLegoMiniFig*) this)->PickExpression(p_a); }
 inline void cHudSprite::PickFace(int p_a) { ((cLegoMiniFig*) this)->PickFace(p_a); }
 inline void cHudSprite::ChangeMiniFigMode(int p_a) { ((cLegoMiniFig*) this)->ChangeMiniFigMode(p_a); }
-inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a); }
+inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
 inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
 inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
 inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
@@ -55,7 +55,7 @@ struct sCbVec2Init {
 	float m_y;
 };
 
-struct sCbVec3Init : public sVec3 {
+struct sCbVec3Init : public Vector {
 	sCbVec3Init(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -143,17 +143,17 @@ const float g_unk0x53292c = 5.0f;
 // match-only: the pointer locals below generate no code; they make the inline body big enough that the cut
 // falls where the original's does (entry 20: vectors inlined, this constructor called; I1/I5).
 // FUNCTION: LEGORACERS2 0x467380
-inline sCarBuilderEntry::sCarBuilderEntry(int p_type, const sVec3& p_a, const sVec3& p_b, const sVec3& p_c)
+inline sCarBuilderEntry::sCarBuilderEntry(int p_type, const Vector& p_a, const Vector& p_b, const Vector& p_c)
 {
-	const sVec3* a = &p_a;
-	const sVec3* b = &p_b;
-	const sVec3* c = &p_c;
+	const Vector* a = &p_a;
+	const Vector* b = &p_b;
+	const Vector* c = &p_c;
 	int type = p_type;
 	sCarBuilderEntry* self = this;
 	self->m_type = type;
-	sVec3* da = &self->m_a;
+	Vector* da = &self->m_a;
 	*da = *a;
-	sVec3* db = &self->m_b;
+	Vector* db = &self->m_b;
 	*db = *b;
 	self->m_c = *c;
 }
@@ -311,12 +311,12 @@ struct sCbVec4C : public sVec4 {
 };
 
 struct sCbLight {
-	sCbLight(const sVec4& p_a, const sVec4& p_b, const sVec4& p_c, const sVec3& p_dir)
+	sCbLight(const sVec4& p_a, const sVec4& p_b, const sVec4& p_c, const Vector& p_dir)
 	{
 		*(sVec4*) m_a = p_a;
 		*(sVec4*) m_b = p_b;
 		*(sVec4*) m_c = p_c;
-		*(sVec3*) m_dir = p_dir;
+		*(Vector*) m_dir = p_dir;
 	}
 
 	float m_a[4];   // 0x00
@@ -393,14 +393,14 @@ struct sCBScreenDHead {
 };
 
 struct sCBScreenDDesc {
-	sCBScreenDDesc(const sCBScreenDHead& p_head, unsigned int p_worlds, const sVec3& p_origin, const sBrickCell& p_dims, const sBrickCell& p_cell)
+	sCBScreenDDesc(const sCBScreenDHead& p_head, unsigned int p_worlds, const Vector& p_origin, const sBrickCell& p_dims, const sBrickCell& p_cell)
 		: m_head(p_head), m_worlds(p_worlds), m_origin(p_origin), m_dims(p_dims), m_cell(p_cell)
 	{
 	}
 
 	sCBScreenDHead m_head; // 0x00
 	unsigned int m_worlds; // 0x34
-	sVec3 m_origin;        // 0x38
+	Vector m_origin;        // 0x38
 	sBrickCell m_dims;     // 0x44
 	sBrickCell m_cell;     // 0x48
 };
@@ -435,7 +435,7 @@ void cCarBuilderManager::Initialise(cFont* p_font, int p_a)
 
 	sCBScreenDDesc desc(
 		sCBScreenDHead(2, String24(g_unk0x553888), String24("NoName")),
-		m_unk0x00, *(sVec3*) &CarBuilderCarPosition, *(sBrickCell*) &g_unk0x5714a8, *(sBrickCell*) &g_unk0x571610
+		m_unk0x00, *(Vector*) &CarBuilderCarPosition, *(sBrickCell*) &g_unk0x5714a8, *(sBrickCell*) &g_unk0x571610
 	);
 
 	m_object = (cCarBuilderObject*) new cBrickManager((sObjectDesc*) &desc);
@@ -671,8 +671,8 @@ struct sCbIdentityQuat : public sQuat {
 };
 
 // A copy of a vector as an argument temporary.
-struct sCbVec3Copy : public sVec3 {
-	sCbVec3Copy(const sVec3& p_v) { *(sVec3*) this = p_v; }
+struct sCbVec3Copy : public Vector {
+	sCbVec3Copy(const Vector& p_v) { *(Vector*) this = p_v; }
 };
 
 // FUNCTION: LEGORACERS2 0x468350
@@ -800,7 +800,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						char* rec = (char*) gpRaceData + m_unk0x0c * 0x344;
 						int count = *(int*) (rec + 0x6c);
 						int* e = (int*) (rec + count * 0x14 + 0x7c);
-						((cBrickManager*) m_object)->m_uniqueBricks->FindSeatPosition(e[3], e[4], (sVec3*) (rec + 0x360), 0);
+						((cBrickManager*) m_object)->m_uniqueBricks->FindSeatPosition(e[3], e[4], (Vector*) (rec + 0x360), 0);
 						*(void**) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x36c) = &g_unk0x570e08[*(int*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x74)];
 					}
 				}
@@ -859,7 +859,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			else {
 				sound = 7;
 				((cBrickManager*) m_object)->ActivateANewBrick(sel.m_id, 0);
-				((cBrickManager*) m_object)->PositionCurrentBrickInBestPos(&sCbVec3Copy(*(sVec3*) &CarBuilderCarPosition), 0);
+				((cBrickManager*) m_object)->PositionCurrentBrickInBestPos(&sCbVec3Copy(*(Vector*) &CarBuilderCarPosition), 0);
 				m_state = 2;
 				m_menuB.HideText();
 			}
@@ -959,7 +959,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 					((cBrickManager*) m_object)->DeactivateCurrentBrick();
 				}
 				((cBrickManager*) m_object)->ActivateANewBrick(sel2.m_id, 0);
-				((cBrickManager*) m_object)->PositionCurrentBrickInBestPos(&sCbVec3Copy(*(sVec3*) &CarBuilderCarPosition), 0);
+				((cBrickManager*) m_object)->PositionCurrentBrickInBestPos(&sCbVec3Copy(*(Vector*) &CarBuilderCarPosition), 0);
 			}
 		}
 		break;
@@ -976,7 +976,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				}
 				else {
 					((cBrickManager*) m_object)->ActivateANewBrick(r, 0);
-					((cBrickManager*) m_object)->PositionCurrentBrickInBestPos(&sCbVec3Copy(*(sVec3*) &CarBuilderCarPosition), 0);
+					((cBrickManager*) m_object)->PositionCurrentBrickInBestPos(&sCbVec3Copy(*(Vector*) &CarBuilderCarPosition), 0);
 					m_unk0x10 |= 0x1000;
 				}
 			}
@@ -1502,7 +1502,7 @@ void cCarBuilderManager::SetUpLights()
 	do {
 		if (((int*) ptr)[3] == -1) {
 			((int*) ptr)[3] = g_unk0x554470->GetDirectionalLight((cObject**) ptr);
-			((sVec3*) lt->m_dir)->FUN_004a4c80();
+			((Vector*) lt->m_dir)->FUN_004a4c80();
 			cHudLight* light = (cHudLight*) *ptr;
 			light->m_params.m_ambient = *(sHudVec4*) lt->m_a;
 			light->m_params.m_diffuse = *(sHudVec4*) lt->m_b;
@@ -1585,8 +1585,8 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	float dist = 1.0f;
 	float scale = 1.0f;
 	float zoom = 0.0f;
-	sVec3 off;
-	sVec3 base;
+	Vector off;
+	Vector base;
 
 	if (m_unk0x10 & 4) {
 		off = CarBuilderCarPosition;
@@ -1634,26 +1634,26 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 		}
 	}
 
-	sVec3 up = g_unk0x571488;
+	Vector up = g_unk0x571488;
 	up.m_x = g_unk0x571488.m_x * dist; // match-only: written out (the original reads x from the global); = up *= dist
 	up.m_y *= dist;
 	up.m_z *= dist;
-	sVec3 a = off;
+	Vector a = off;
 	a += up;
-	sVec3 t = base;
+	Vector t = base;
 	t.m_z += zoom;
-	sVec3 b = off;
+	Vector b = off;
 	a += t;
 	b += t;
 	((cHudCamera*) m_ptrs2[0])->PointAtThereFromHere((sHudVec3*) &a, (sHudVec3*) &b, (sHudVec3*) &g_unk0x5714b8);
 
-	sVec3 orbit;
+	Vector orbit;
 	orbit.FUN_inline_Set((float) cos(m_unk0x27b0) * g_unk0x532924, 0.0f, (float) sin(m_unk0x27b0) * g_unk0x532924);
 	orbit += g_unk0x5714d8;
 	orbit *= scale;
-	sVec3 eye = off;
+	Vector eye = off;
 	eye += orbit;
-	sVec3 target = off;
+	Vector target = off;
 	target += g_unk0x5714c8;
 	((cHudCamera*) m_ptrs2[1])->PointAtThereFromHere((sHudVec3*) &eye, (sHudVec3*) &target, (sHudVec3*) &g_unk0x5715d0);
 	m_unk0x27b0 = p_dt * m_unk0x27b4 + m_unk0x27b0;
@@ -1727,7 +1727,7 @@ int cCarBuilderManager::GetChooseBrickState()
 }
 
 // FUNCTION: LEGORACERS2 0x46a100
-void cCarBuilderManager::GetDriverPos(sVec3* p_out)
+void cCarBuilderManager::GetDriverPos(Vector* p_out)
 {
 	int info[7];
 	int ok;

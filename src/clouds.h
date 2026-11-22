@@ -17,7 +17,7 @@
 // a one-element array, which is why the constructor goes through the vector constructor iterator).
 // SIZE 0x18
 struct sCloudVertex {
-	sVec3 m_pos;       // 0x00
+	Vector m_pos;       // 0x00
 	unsigned int m_color; // 0x0c
 	sVec2 m_uv[1];     // 0x10
 };
@@ -44,12 +44,12 @@ public:
 	virtual void VTable0x08() = 0;
 	virtual void VTable0x0c() = 0;
 	virtual void VTable0x10() = 0;
-	virtual sVec3* VTable0x14() = 0;
+	virtual Vector* VTable0x14() = 0;
 };
 
 // The camera position (the camera pointer goes through a local: the global is reloaded at every
 // call and the vtable load follows the `this` adjustment, as in the original).
-inline sVec3* FUN_inline_CameraPos()
+inline Vector* FUN_inline_CameraPos()
 {
 	cCamera* camera = gpCurrentCamera;
 	return ((cCameraPosView*) ((char*) camera + 0x58))->VTable0x14();
@@ -69,7 +69,7 @@ struct sRendererDetail {
 	int m_detail; // 0x4d4
 };
 
-inline sQuat FUN_inline_Quat(const sVec3& p_v, float p_w)
+inline sQuat FUN_inline_Quat(const Vector& p_v, float p_w)
 {
 	sQuat q;
 	q.m_z = p_v.m_z;
@@ -85,8 +85,8 @@ struct sCloud {
 	float m_halfWidth;  // 0x00
 	float m_halfHeight; // 0x04
 	float m_alpha;      // 0x08
-	sVec3 m_pos;        // 0x0c
-	sVec3 m_vel;        // 0x18
+	Vector m_pos;        // 0x0c
+	Vector m_vel;        // 0x18
 	sCloudMesh m_mesh;  // 0x24
 };
 

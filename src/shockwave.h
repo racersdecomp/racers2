@@ -17,7 +17,7 @@
 // One of the six shockwave rings queued for drawing by the ring effect (0x1c bytes).
 // SIZE 0x1c
 struct sShockRingEntry {
-	sVec3 m_unk0x00;     // 0x00 position
+	Vector m_unk0x00;     // 0x00 position
 	unsigned int m_unk0x0c; // 0x0c noise phase
 	float m_unk0x10;     // 0x10 half size
 	float m_unk0x14;     // 0x14 radius
@@ -57,7 +57,7 @@ public:
 	virtual void VTable0x6c();
 	virtual void VTable0x70();
 	virtual void VTable0x74();
-	virtual void VTable0x78(const sVec3* p_pos);          // set position
+	virtual void VTable0x78(const Vector* p_pos);          // set position
 	virtual void VTable0x7c();
 	virtual void VTable0x80();
 	virtual void VTable0x84();
@@ -180,7 +180,7 @@ public:
 
 	// Builds the ring strip; the original passes this in ecx and does not use it.
 	void FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, int p_c, unsigned int p_d);
-	void Render(float p_a, float p_b, float p_c, unsigned int p_d, const sVec3* p_pos);
+	void Render(float p_a, float p_b, float p_c, unsigned int p_d, const Vector* p_pos);
 
 	cRenderGroup* m_mesh;             // 0x04
 	int m_tex;                      // 0x08
@@ -207,14 +207,14 @@ public:
 
 	void FUN_0048ae20(float p_a, float p_b);  // create the sparks
 	int Update(float p_t, float p_total); // update them
-	void Render(const sVec3* p_pos);
+	void Render(const Vector* p_pos);
 
 	sShockNode* m_nodes[250];  // 0x004
 	int m_count;               // 0x3ec
 	int m_tex;                 // 0x3f0
-	sVec3 m_unk0x3f4;          // 0x3f4 rotation angles
-	sVec3 m_unk0x400;          // 0x400 current position
-	sVec3 m_unk0x40c;          // 0x40c last position delta
+	Vector m_unk0x3f4;          // 0x3f4 rotation angles
+	Vector m_unk0x400;          // 0x400 current position
+	Vector m_unk0x40c;          // 0x40c last position delta
 	float m_unk0x418;          // 0x418 spin rate
 };
 

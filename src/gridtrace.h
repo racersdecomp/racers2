@@ -6,7 +6,7 @@
 
 typedef int (*tGridCellCallback)(int p_x, int p_y);
 
-// A 3-float vector as seen by FUN_004f88c0 (the class it belongs to is not known; sVec3 has no such member).
+// A 3-float vector as seen by FUN_004f88c0 (the class it belongs to is not known; Vector has no such member).
 struct sGridVec3 {
 	sGridVec3& FUN_004f88c0(float p_scale, const sGridVec3* p_other); // this += p_scale * *p_other
 

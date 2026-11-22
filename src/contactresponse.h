@@ -14,10 +14,10 @@ public:
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual sVec3* VTable0x14();
+	virtual Vector* VTable0x14();
 	virtual void VTable0x18();
 	virtual void VTable0x1c();
-	virtual void VTable0x20(sVec3* p_move);
+	virtual void VTable0x20(Vector* p_move);
 
 	float GetUnk0x120() { return m_unk0x120; }
 
@@ -27,11 +27,11 @@ public:
 
 struct sUnk0x4fc580Contact {
 	char m_unk0x00[0x0c];
-	sVec3 m_unk0x0c;      // 0x0c
-	sVec3 m_normal;       // 0x18
+	Vector m_unk0x0c;      // 0x0c
+	Vector m_normal;       // 0x18
 	float m_unk0x24;      // 0x24
 	char m_unk0x28[8];
-	sVec3 m_unk0x30;      // 0x30
+	Vector m_unk0x30;      // 0x30
 	char m_unk0x3c[0xc];
 	unsigned char m_flags; // 0x48
 };
@@ -44,16 +44,16 @@ struct sUnk0x4fc050Body {
 	float m_unk0x08;         // 0x08
 	sMatrix33* m_unk0x0c;    // 0x0c
 	float m_unk0x10;         // 0x10
-	sVec3 m_unk0x14;         // 0x14
-	sVec3 m_unk0x20;         // 0x20
+	Vector m_unk0x14;         // 0x14
+	Vector m_unk0x20;         // 0x20
 };
 
 struct sUnk0x4fc050Contact {
-	sVec3 m_unk0x00;      // 0x00
-	sVec3 m_unk0x0c;      // 0x0c
+	Vector m_unk0x00;      // 0x00
+	Vector m_unk0x0c;      // 0x0c
 	char m_unk0x18[0x18]; // 0x18
-	sVec3 m_unk0x30;      // 0x30
-	sVec3 m_unk0x3c;      // 0x3c
+	Vector m_unk0x30;      // 0x30
+	Vector m_unk0x3c;      // 0x3c
 };
 
 void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact);

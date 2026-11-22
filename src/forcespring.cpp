@@ -56,10 +56,10 @@ int cForceContact::UpdatePhysics()
 
 	m_unk0xbc = 0;
 
-	sVec3* dir;
+	Vector* dir;
 	{
 		// own scope: the original reuses this vector's stack slot for `normal` below
-		sVec3 sep;
+		Vector sep;
 		GetWorldPositionDiff(&sep);
 		dir = &m_unk0xc0;
 		// rt6: the chains below are written with the original's grouping (race culprit)
@@ -69,18 +69,18 @@ int cForceContact::UpdatePhysics()
 		return 0;
 	}
 
-	sVec3 rel;
+	Vector rel;
 	GetWorldVelocityDiff(&rel);
 
 	sVec3Init push(0.0f, 0.0f, 0.0f);
 	float v = ((rel.m_y * dir->m_y) + (rel.m_z * dir->m_z)) + (rel.m_x * dir->m_x);
-	sVec3 normal;
+	Vector normal;
 	normal = *dir;
 	normal *= v;
 	rel -= normal;
 
 	if (v < g_unk0x5368dc) {
-		sVec3 accel;
+		Vector accel;
 		GetWorldAccelDiff(&accel);
 		float along = (accel.m_y * dir->m_y + accel.m_z * dir->m_z) + accel.m_x * dir->m_x;
 		if (along < 0.0f) {
@@ -91,11 +91,11 @@ int cForceContact::UpdatePhysics()
 
 	float limit = g_unk0x5368dc;
 	float k = (g_unk0x5368d8 * 0.5f - scale) * -16.0f;
-	sVec3 spring;
+	Vector spring;
 	spring = *dir;
 	spring *= k;
 	push += spring;
-	sVec3 damp;
+	Vector damp;
 	if (v < limit) {
 		damp = normal;
 		damp *= -7.0f;
@@ -106,7 +106,7 @@ int cForceContact::UpdatePhysics()
 		damp *= v;
 	}
 	push += damp;
-	sVec3* impulse = &m_unk0x5c;
+	Vector* impulse = &m_unk0x5c;
 	GetWorldForceToProduceAccelerationInDirection(impulse, &push, dir);
 
 	float mass = ((float*) m_ends[1].m_body)[0x14];

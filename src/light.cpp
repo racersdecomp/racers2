@@ -74,7 +74,7 @@ cObject* cSpotLightFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4ffd40
-void cSpotLight::SetDirection(const sVec3* p_direction)
+void cSpotLight::SetDirection(const Vector* p_direction)
 {
 	m_direction = *p_direction;
 }
@@ -99,7 +99,7 @@ cObject* cRegisterModelAndSpotLight::MakeGameObj(int p_unused, sObjectDesc* p_de
 }
 
 // FUNCTION: LEGORACERS2 0x4fff70
-void cModelAndSpotLight::SetDirection(const sVec3* p_direction)
+void cModelAndSpotLight::SetDirection(const Vector* p_direction)
 {
 	m_direction = *p_direction;
 	m_rotation.CreateDirectionOri(m_direction, m_up, 0);

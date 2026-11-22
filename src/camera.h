@@ -10,9 +10,9 @@
 
 // 12-byte vector whose default constructor is empty but not trivial: arrays of it are built with
 // the vector constructor iterator (0x401020) and the shared empty constructor 0x409190.
-// Probably the real sVec3 has these constructors (see also the temporaries in 0x4b9d50 and
-// 0x4b9e40); maths.h's sVec3 has none yet.
-struct sVec3C : public sVec3 {
+// Probably the real Vector has these constructors (see also the temporaries in 0x4b9d50 and
+// 0x4b9e40); maths.h's Vector has none yet.
+struct sVec3C : public Vector {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sVec3C() {} // 0x409190 when emitted (folded with every empty constructor)
 	sVec3C(float p_x, float p_y, float p_z)
@@ -24,15 +24,15 @@ struct sVec3C : public sVec3 {
 };
 
 // Adds three floats; the arguments pass through stack slots (0x4bac80).
-inline void FUN_inline_AddXYZ(sVec3& p_v, float p_x, float p_y, float p_z)
+inline void FUN_inline_AddXYZ(Vector& p_v, float p_x, float p_y, float p_z)
 {
 	p_v.m_x += p_x;
 	p_v.m_y += p_y;
 	p_v.m_z += p_z;
 }
 
-// Probably an inline setter of the real sVec3: the values pass through the FPU (fld / fstp).
-inline void FUN_inline_Set(sVec3& p_v, float p_x, float p_y, float p_z)
+// Probably an inline setter of the real Vector: the values pass through the FPU (fld / fstp).
+inline void FUN_inline_Set(Vector& p_v, float p_x, float p_y, float p_z)
 {
 	p_v.m_x = p_x;
 	p_v.m_y = p_y;
@@ -40,17 +40,17 @@ inline void FUN_inline_Set(sVec3& p_v, float p_x, float p_y, float p_z)
 }
 
 // Stand-ins for the vector operators the original evidently used (temporaries returned by value).
-inline sVec3C FUN_inline_Mul(const sVec3& p_v, float p_f)
+inline sVec3C FUN_inline_Mul(const Vector& p_v, float p_f)
 {
 	return sVec3C(p_v.m_x * p_f, p_v.m_y * p_f, p_v.m_z * p_f);
 }
 
-inline sVec3C FUN_inline_Add(const sVec3& p_a, const sVec3& p_b)
+inline sVec3C FUN_inline_Add(const Vector& p_a, const Vector& p_b)
 {
 	return sVec3C(p_a.m_x + p_b.m_x, p_a.m_y + p_b.m_y, p_a.m_z + p_b.m_z);
 }
 
-inline sVec3& FUN_inline_AddTo(sVec3& p_a, const sVec3& p_b)
+inline Vector& FUN_inline_AddTo(Vector& p_a, const Vector& p_b)
 {
 	p_a.m_x += p_b.m_x;
 	p_a.m_y += p_b.m_y;
@@ -69,7 +69,7 @@ struct sQuatC : public sQuat {
 };
 
 struct sPlacementDescC : public sPlacementDesc {
-	sPlacementDescC(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	sPlacementDescC(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -102,7 +102,7 @@ struct sCameraDesc {
 	String24 m_parentName;   // 0x1c
 	sViewport m_viewport;   // 0x34
 	sQuat m_rot;            // 0x44
-	sVec3 m_pos;            // 0x54
+	Vector m_pos;            // 0x54
 	unsigned int m_unk0x60; // 0x60 bits 0-4 cleared by the factory, bit 7 -> cCamera::m_unk0x314
 	float m_unk0x64;        // 0x64
 };
@@ -128,7 +128,7 @@ public:
 	virtual void VTable0x2c() = 0;
 	virtual void VTable0x30() = 0;
 	virtual void VTable0x34() = 0;
-	virtual void VTable0x38(sMatrix33* p_rot, sVec3* p_pos) = 0; // view transform
+	virtual void VTable0x38(sMatrix33* p_rot, Vector* p_pos) = 0; // view transform
 	virtual void VTable0x3c() = 0;
 	virtual void VTable0x40() = 0;
 	virtual void VTable0x44() = 0;
@@ -175,15 +175,15 @@ inline cUnk0x549dfcCameraView* FUN_inline_CameraDisplay()
 struct sCameraFrustum {
 	sCameraFrustum() : m_normalsEnd(m_points), m_count(6) {}
 
-	int IsSphereClipped(const sVec3* p_pos, float p_radius); // model.cpp
-	int IsSphereInside(const sVec3* p_pos, float p_radius); // objectrender.cpp
+	int IsSphereClipped(const Vector* p_pos, float p_radius); // model.cpp
+	int IsSphereInside(const Vector* p_pos, float p_radius); // objectrender.cpp
 
 	// Inline copy of IsSphereInside as written in the real function (x, y, z evaluation order; used by cWaterFall::Render).
-	int FUN_inline_IsVisibleXYZ(const sVec3* p_pos, float p_radius)
+	int FUN_inline_IsVisibleXYZ(const Vector* p_pos, float p_radius)
 	{
 		p_radius = -p_radius;
-		for (sVec3* normal = m_normals; normal < m_normalsEnd; normal++) {
-			sVec3* point = normal + 6;
+		for (Vector* normal = m_normals; normal < m_normalsEnd; normal++) {
+			Vector* point = normal + 6;
 			if ((p_pos->m_z - point->m_z) * normal->m_z +
 					((p_pos->m_y - point->m_y) * normal->m_y + (p_pos->m_x - point->m_x) * normal->m_x) <=
 				p_radius) {
@@ -195,11 +195,11 @@ struct sCameraFrustum {
 	}
 
 	// Inline copy of IsSphereInside (used by cModel::RenderShadowVolume).
-	int FUN_inline_IsVisible(const sVec3* p_pos, float p_radius)
+	int FUN_inline_IsVisible(const Vector* p_pos, float p_radius)
 	{
 		p_radius = -p_radius;
-		for (sVec3* normal = m_normals; normal < m_normalsEnd; normal++) {
-			sVec3* point = normal + 6;
+		for (Vector* normal = m_normals; normal < m_normalsEnd; normal++) {
+			Vector* point = normal + 6;
 			if ((p_pos->m_z - point->m_z) * normal->m_z +
 					((p_pos->m_x - point->m_x) * normal->m_x + (p_pos->m_y - point->m_y) * normal->m_y) <=
 				p_radius) {
@@ -211,11 +211,11 @@ struct sCameraFrustum {
 	}
 
 	// Bit of the first plane p_pos is behind, 0 if it is inside.
-	int FUN_inline_Outcode(const sVec3* p_pos)
+	int FUN_inline_Outcode(const Vector* p_pos)
 	{
 		for (int i = 0; i < m_count; i++) {
-			const sVec3* normal = &m_normals[i];
-			const sVec3* point = &m_points[i];
+			const Vector* normal = &m_normals[i];
+			const Vector* point = &m_points[i];
 			float d = (p_pos->m_z - point->m_z) * normal->m_z +
 					  ((p_pos->m_x - point->m_x) * normal->m_x + (p_pos->m_y - point->m_y) * normal->m_y);
 			if (*(unsigned int*) &d & 0x80000000) {
@@ -227,9 +227,9 @@ struct sCameraFrustum {
 	}
 
 
-	sVec3 m_normals[6]; // 0x00
+	Vector m_normals[6]; // 0x00
 	sVec3C m_points[6]; // 0x48
-	sVec3* m_normalsEnd; // 0x90 end of m_normals
+	Vector* m_normalsEnd; // 0x90 end of m_normals
 	int m_count;        // 0x94
 };
 
@@ -257,7 +257,7 @@ public:
 	virtual void VTable0x68(float* p_back, float* p_up);     // 0x68: offsets for mode 1
 
 	void Use();
-	float GetZOrder(const sVec3* p_point);
+	float GetZOrder(const Vector* p_point);
 	void SetCameraActive();
 	void SetDimensions(sViewport p_viewport);
 	void FUN_004ba9f0();
@@ -266,11 +266,11 @@ public:
 	int CameraBackAbove(cMobileBody* p_target);
 	int FlyCamera();
 	int PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target);
-	int PointAtThereFromHere(const sVec3* p_a, const sVec3* p_b, const sVec3* p_c);
+	int PointAtThereFromHere(const Vector* p_a, const Vector* p_b, const Vector* p_c);
 
 	cObject* m_unk0x180;        // 0x180 controller / target
 	cObject* m_unk0x184;        // 0x184
-	sVec3 m_pos;                // 0x188
+	Vector m_pos;                // 0x188
 	sQuat m_rot;                // 0x194
 	float m_fov;                // 0x1a4 degrees
 	float m_near;               // 0x1a8
@@ -286,14 +286,14 @@ public:
 	// points (a plain member is expanded to nothing).
 	sCameraFrustum m_unk0x1d8[1]; // 0x1d8 camera space
 	sCameraFrustum m_unk0x270[1]; // 0x270 world space
-	sVec3 m_unk0x308;           // 0x308 view direction
+	Vector m_unk0x308;           // 0x308 view direction
 	int m_unk0x314;             // 0x314
 	int m_unk0x318;             // 0x318
 	float m_unk0x31c;           // 0x31c
 	float m_unk0x320;           // 0x320 free-fly speed
-	sVec3 m_unk0x324;           // 0x324 free-fly angles
-	sVec3 m_unk0x330;           // 0x330 position offset
-	sVec3 m_unk0x33c;           // 0x33c offset for mode 4
+	Vector m_unk0x324;           // 0x324 free-fly angles
+	Vector m_unk0x330;           // 0x330 position offset
+	Vector m_unk0x33c;           // 0x33c offset for mode 4
 	int m_unk0x348;             // 0x348
 	int m_unk0x34c;             // 0x34c
 };

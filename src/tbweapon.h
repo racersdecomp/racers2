@@ -37,7 +37,7 @@ public:
 	virtual void VTable0x24() = 0;
 	virtual void VTable0x28() = 0;
 	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30(sMatrix33* p_rot, sVec3* p_pos) = 0; // set the world transform
+	virtual void VTable0x30(sMatrix33* p_rot, Vector* p_pos) = 0; // set the world transform
 	virtual void VTable0x34() = 0;
 	virtual void VTable0x38() = 0;
 	virtual void VTable0x3c() = 0;
@@ -125,15 +125,15 @@ public:
 	virtual void VTable0x54() = 0;
 	virtual void VTable0x58() = 0;
 	virtual void VTable0x5c() = 0;
-	virtual sVec3* VTable0x60() = 0;          // the current vertex's normal
+	virtual Vector* VTable0x60() = 0;          // the current vertex's normal
 	virtual void VTable0x64() = 0;
 	virtual void VTable0x68() = 0;
 	virtual void VTable0x6c() = 0;
 	virtual void VTable0x70() = 0;
 	virtual void VTable0x74() = 0;
-	virtual void VTable0x78(const sVec3* p_pos) = 0;      // set the position
+	virtual void VTable0x78(const Vector* p_pos) = 0;      // set the position
 	virtual void VTable0x7c() = 0;
-	virtual void VTable0x80(const sVec3* p_normal) = 0;   // set the normal
+	virtual void VTable0x80(const Vector* p_normal) = 0;   // set the normal
 	virtual void VTable0x84() = 0;
 	virtual void VTable0x88() = 0;
 	virtual void VTable0x8c() = 0;
@@ -218,9 +218,9 @@ public:
 	float m_color1[4];            // 0x200
 	sColour m_blastColor0;        // 0x210
 	sColour m_blastColor1;        // 0x214
-	sVec3 m_pos;                  // 0x218
-	sVec3 m_angle;                // 0x224
-	sVec3 m_angleSpeed;           // 0x230
+	Vector m_pos;                  // 0x218
+	Vector m_angle;                // 0x224
+	Vector m_angleSpeed;           // 0x230
 	sQuat m_quat;                 // 0x23c
 	cSoundVoice* m_fire;          // 0x24c "Fire"
 	cSoundVoice* m_drop;          // 0x250 "Drop"

@@ -57,7 +57,7 @@ int cEffectSparkles::VTable0x04()
 				c.m_b = (unsigned char) ((c.m_b * u) >> 8);
 				c.m_a = (unsigned char) ((c.m_a * u) >> 8);
 				*(sStarColor*) &n->m_unk0x1c = c;
-				sVec3& pos = n->m_unk0x10;
+				Vector& pos = n->m_unk0x10;
 				pos.m_x = pos.m_x + n->m_unk0x00.m_x;
 				pos.m_y = n->m_unk0x00.m_y + pos.m_y;
 				pos.m_z = n->m_unk0x00.m_z + pos.m_z;
@@ -91,7 +91,7 @@ void cEffectSparkles::VTable0x0c(int)
 }
 
 // FUNCTION: LEGORACERS2 0x47ac40
-void cEffectSparkles::StartSparkle(const sVec3* p_pos)
+void cEffectSparkles::StartSparkle(const Vector* p_pos)
 {
 	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 3 && m_count != 500) {
 		cParticle* n = g_unk0x67a318.GetParticle();

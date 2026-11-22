@@ -7,7 +7,7 @@
 
 // Function statics of these types have an (empty) destructor in the original: guard bit plus an
 // atexit stub.
-class cVec3Static : public sVec3 {
+class cVec3Static : public Vector {
 public:
 	~cVec3Static() {}
 };
@@ -85,7 +85,7 @@ cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc) : cUnk0x54(
 	g_unk0x549bb4 = g_unk0x549bb4 + 1;
 	m_unk0x120 = p_desc->m_unk0x28;
 	m_unk0x124 = 1.0f / m_unk0x120;
-	m_unk0x114 = *(sVec3*) &p_desc->m_unk0x2c;
+	m_unk0x114 = *(Vector*) &p_desc->m_unk0x2c;
 	m_unk0x114 *= m_unk0x124;
 	m_unk0x78 = p_desc;
 	InitMobilePhysics(p_owner);
@@ -110,7 +110,7 @@ void FUN_004a61b0()
 
 // Constant temporaries with inline constructors (the original stores them to the stack and
 // copies them; file-local).
-struct sMbVec3 : public sVec3 {
+struct sMbVec3 : public Vector {
 	sMbVec3(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -119,9 +119,9 @@ struct sMbVec3 : public sVec3 {
 	}
 };
 struct sMbQuat : public sQuat {
-	sMbQuat(const sVec3& p_v, float p_w)
+	sMbQuat(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
@@ -162,7 +162,7 @@ void cMobileBody::InitMobilePhysics(cObject* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x4a63b0
-void cUnk0x54::SetPos(const sVec3* p_pos)
+void cUnk0x54::SetPos(const Vector* p_pos)
 {
 	m_pos = *p_pos;
 	if (m_owner->m_unk0x48) {
@@ -205,8 +205,8 @@ void cMobileBody::StoreCurrentInvI()
 void cMobileBody::UpdateVelAndw()
 {
 	float invMass = m_unk0x124;
-	sVec3& ang = m_unk0xb4;
-	sVec3& angVel = m_unk0xcc;
+	Vector& ang = m_unk0xb4;
+	Vector& angVel = m_unk0xcc;
 	m_unk0xc0.m_x = invMass * m_unk0xa8.m_x;
 	m_unk0xc0.m_y = invMass * m_unk0xa8.m_y;
 	m_unk0xc0.m_z = invMass * m_unk0xa8.m_z;
@@ -242,7 +242,7 @@ struct DIEFFECT;
 const DIEFFECT* FUN_00473140(int p_type, float p_a, float p_b, float p_c);
 
 // d = v * s (file-local inline; the scale stays on the FPU stack).
-static inline void FUN_inline_MbScaled(sVec3& p_d, const sVec3& p_v, float p_s)
+static inline void FUN_inline_MbScaled(Vector& p_d, const Vector& p_v, float p_s)
 {
 	p_d.m_x = p_s * p_v.m_x;
 	p_d.m_y = p_s * p_v.m_y;
@@ -278,7 +278,7 @@ void cMobileBody::FUN_004a6710()
 }
 
 // d += v * s (file-local inline; the scale stays on the FPU stack).
-static inline void FUN_inline_MbAddScaled(sVec3& p_d, const sVec3& p_v, float p_s)
+static inline void FUN_inline_MbAddScaled(Vector& p_d, const Vector& p_v, float p_s)
 {
 	p_d.m_x = p_s * p_v.m_x + p_d.m_x;
 	p_d.m_y = p_s * p_v.m_y + p_d.m_y;
@@ -287,9 +287,9 @@ static inline void FUN_inline_MbAddScaled(sVec3& p_d, const sVec3& p_v, float p_
 
 // A quaternion from its vector part and w, and its scaling (file-local inlines of 0x4a67b0).
 struct sMbStepQuat : public sQuat {
-	sMbStepQuat(const sVec3& p_v, float p_w)
+	sMbStepQuat(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 	sMbStepQuat& operator*=(float p_s)
@@ -330,7 +330,7 @@ int cMobileBody::StandardUpdatePhysics()
 	float halfSq = g_unk0x5790d4 * g_unk0x5790d4 * 0.5f;
 	FUN_inline_MbAddScaled(m_pos, m_unk0xfc, halfSq * m_unk0x124);
 
-	sVec3 torque = m_unk0x108;
+	Vector torque = m_unk0x108;
 	torque.FUN_004a4e00(m_unk0xd8);
 	sMbStepQuat torqueQuat(torque, 0.0f);
 	torqueQuat.FUN_004a5500(m_rot);
@@ -363,7 +363,7 @@ void cUnk0x54::TryToSleep()
 			if (spin < g_unk0x535388) {
 				self->m_unk0xb4 *= 0.7f;
 				self->m_unk0xcc *= 0.5f;
-				sVec3 zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+				Vector zero = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 				self->m_unk0x108 = zero;
 			}
 		}
@@ -400,10 +400,10 @@ void cUnk0x54::UnlinkFromParentPhysics(int p_flag)
 		self->m_unk0xfc = zero;
 		self->m_unk0x9c = self->m_unk0x98;
 
-		sVec3 velocity;
+		Vector velocity;
 		self->GetOffsetFromParentVelWS(&self->m_unk0x7c, &velocity);
 		float scale = self->m_unk0x120;
-		sVec3* a8 = &self->m_unk0xa8; // match-only: store scheduling of the scaled velocity
+		Vector* a8 = &self->m_unk0xa8; // match-only: store scheduling of the scaled velocity
 		a8->m_x = velocity.m_x * scale;
 		a8->m_y = velocity.m_y * scale;
 		a8->m_z = velocity.m_z * scale;
@@ -428,22 +428,22 @@ void cUnk0x54::UnlinkFromParentPhysics(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6e00
-sVec3* cMobileBody::FUN_004a6e00()
+Vector* cMobileBody::FUN_004a6e00()
 {
 	// Statics with a (trivial) destructor: guard bit + atexit stub (0x4a6eb0).
-	sVec3 rel = m_unk0x7c;
+	Vector rel = m_unk0x7c;
 	rel.FUN_004a4e00(*m_unk0xa4->GetMatrix());
-	sVec3* parentPos = m_unk0xa4->GetPos();
+	Vector* parentPos = m_unk0xa4->GetPos();
 	rel.m_x = rel.m_x + parentPos->m_x;
 	rel.m_y = rel.m_y + parentPos->m_y;
 	rel.m_z = rel.m_z + parentPos->m_z;
 	static cVec3Static s_zpos; // match-only name: VC6 lays out function statics by name; s_pos put it before the matrix static (orig: after)
-	(sVec3&) s_zpos = rel;
+	(Vector&) s_zpos = rel;
 	return &s_zpos;
 }
 
 // FUNCTION: LEGORACERS2 0x4a6ec0
-void cUnk0x54::GetRelativeAttachedPos(sVec3* p_out)
+void cUnk0x54::GetRelativeAttachedPos(Vector* p_out)
 {
 	cMobileBody* self = (cMobileBody*) this;
 	*p_out = self->m_unk0x7c;
@@ -451,9 +451,9 @@ void cUnk0x54::GetRelativeAttachedPos(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6f00
-void cMobileBody::GetOffsetFromParentVelWS(const sVec3* p_rel, sVec3* p_out)
+void cMobileBody::GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out)
 {
-	sVec3 r;
+	Vector r;
 	if (!m_unk0xa4->VTable0x00(0)) {
 		r.m_x = 0.0f;
 		r.m_y = 0.0f;
@@ -493,9 +493,9 @@ sQuat* cMobileBody::GetAttachedQ()
 }
 
 // FUNCTION: LEGORACERS2 0x4a70c0
-void cMobileBody::SetAttachedPos(const sVec3* p_pos)
+void cMobileBody::SetAttachedPos(const Vector* p_pos)
 {
-	sVec3* pos = &m_unk0x7c;
+	Vector* pos = &m_unk0x7c;
 	*pos = *p_pos;
 	*pos -= *m_unk0xa4->GetPos();
 	sMatrix33 parentMatrix;

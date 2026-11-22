@@ -154,7 +154,7 @@ void cEffectDustPuffs::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x470ad0
-void cEffectDustPuffs::MakeDustParticle(const sVec3* p_pos, const unsigned int* p_color, float p_size, float p_unused)
+void cEffectDustPuffs::MakeDustParticle(const Vector* p_pos, const unsigned int* p_color, float p_size, float p_unused)
 {
 	if (FUN_inline_EffectView()->m_unk0x4d0 > 3) {
 		cParticle* node = GetFreeParticle();

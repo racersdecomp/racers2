@@ -86,7 +86,7 @@ void cSceneAmbient::FUN_004bedb0()
 void cPointLight::FUN_004bee30()
 {
 	D3DLIGHT8* light;
-	sVec3 zero;
+	Vector zero;
 
 	GetDisplay()->FUN_004bf7a0(m_unk0x38, &light);
 	FUN_004beef0(light, this);
@@ -124,7 +124,7 @@ void FUN_004beef0(_D3DLIGHT8* p_light, cLightData* p_data)
 void cDirectionalLight::FUN_004bef60()
 {
 	D3DLIGHT8* light;
-	sVec3 zero;
+	Vector zero;
 
 	GetDisplay()->FUN_004bf7a0(m_unk0x38, &light);
 	FUN_004beef0(light, this);
@@ -203,7 +203,7 @@ inline float FUN_inline_LightAbs(float p_x)
 // and dropping the farthest ones. With p_computeDir == 1 the direction is the normalised sum of
 // the lights' directions, weighted by their falloff, and is stored in p_state and m_lightDir.
 // FUNCTION: LEGORACERS2 0x4bf150
-void cDisplay::VTable0x03c(const sVec3* p_pos, float p_range, int p_computeDir, unsigned int* p_state)
+void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state)
 {
 	int i;
 	sLightSlot* slot;
@@ -221,14 +221,14 @@ void cDisplay::VTable0x03c(const sVec3* p_pos, float p_range, int p_computeDir, 
 			}
 		}
 
-		m_lightDir = *(sVec3*) (p_state + 1);
+		m_lightDir = *(Vector*) (p_state + 1);
 		return;
 	}
 
-	sVec3 sum;
-	sVec3 d;
-	sVec3 dir;
-	sVec3 fallback;
+	Vector sum;
+	Vector d;
+	Vector dir;
+	Vector fallback;
 	int selected[32];
 	int count;
 	int numOn;
@@ -312,7 +312,7 @@ void cDisplay::VTable0x03c(const sVec3* p_pos, float p_range, int p_computeDir, 
 		}
 
 		sum.FUN_004a4c80();
-		sVec3* state = (sVec3*) (p_state + 1);
+		Vector* state = (Vector*) (p_state + 1);
 		*state = sum;
 		m_lightDir = sum;
 	}
@@ -322,7 +322,7 @@ void cDisplay::VTable0x03c(const sVec3* p_pos, float p_range, int p_computeDir, 
 		float best = 0.0f;
 		for (int k = 0; k < count; k++) {
 			d = *p_pos;
-			d -= *(sVec3*) &m_lights[selected[k]].m_light.Position;
+			d -= *(Vector*) &m_lights[selected[k]].m_light.Position;
 			float distSq = d.FUN_inline_LengthSqZyx();
 			if (distSq > best) {
 				best = distSq;
@@ -397,13 +397,13 @@ void cDisplay::FUN_004bf7a0(int p_id, D3DLIGHT8** p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4bf7c0
-void cDisplay::FUN_004bf7c0(int p_id, const sVec3* p_position, const sVec3* p_direction, float p_range)
+void cDisplay::FUN_004bf7c0(int p_id, const Vector* p_position, const Vector* p_direction, float p_range)
 {
 	// Addressed from the display base plus the slot offset: the original keeps 0xc6290 as a displacement.
 	char* base = (char*) this + p_id * 0x70;
 	*(float*) (base + 0xc6294) = p_range;
-	*(sVec3*) (base + 0xc62cc) = *p_position;
-	*(sVec3*) (base + 0xc62d8) = *p_direction;
+	*(Vector*) (base + 0xc62cc) = *p_position;
+	*(Vector*) (base + 0xc62d8) = *p_direction;
 	m_device->SetLight(p_id, (D3DLIGHT8*) (base + 0xc6298));
 }
 

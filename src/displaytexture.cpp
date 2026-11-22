@@ -1689,7 +1689,7 @@ int cDisplay::VTable0x0dc(const char* p_name, cTGABitmap* p_image)
 			d[0] = (h - right) * 10.0f;
 			d[1] = (h - down) * 10.0f;
 			float n = 1.0f / (float) sqrt((d[1] * d[1] + d[0] * d[0]) + 1.0f);
-			sVec3 normal;
+			Vector normal;
 			normal.m_x = -(n * d[0]);
 			normal.m_y = n * d[1];
 			normal.m_z = n;

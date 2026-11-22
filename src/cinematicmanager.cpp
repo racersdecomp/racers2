@@ -209,14 +209,14 @@ cCinematicCamera* cCinematicDirectorImp::FUN_0045bdd0(sCineEntry* p_entry)
 
 	cCinematicCamera** cam = m_cameras;
 	for (int i = 0; i < m_cameraCount; i++, cam++) {
-		sVec3* targetPos = target->VTable0x14();
+		Vector* targetPos = target->VTable0x14();
 		cCinematicCamera* camera = *cam;
-		sVec3 pos;
+		Vector pos;
 		pos.m_x = targetPos->m_x;
 		pos.m_y = targetPos->m_y;
 		pos.m_z = targetPos->m_z;
 		if (camera->VTable0x50(&pos)) {
-			sVec3 ahead;
+			Vector ahead;
 			ahead.m_x = pos.m_x;
 			ahead.m_y = pos.m_y;
 			ahead.m_z = pos.m_z;
@@ -229,7 +229,7 @@ cCinematicCamera* cCinematicDirectorImp::FUN_0045bdd0(sCineEntry* p_entry)
 				}
 			}
 
-			sVec3 c = camera->m_unk0x58;
+			Vector c = camera->m_unk0x58;
 			float dx = c.m_x - pos.m_x;
 			float dy = c.m_y - pos.m_y;
 			float dz = c.m_z - pos.m_z;

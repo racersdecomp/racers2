@@ -1146,8 +1146,8 @@ int cRaceManager::PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRa
 	return 1;
 }
 
-// An sVec3 temporary built in an argument list (the original passes &sVec3(0, 0, 0)).
-struct sVec3Temp : public sVec3 {
+// An Vector temporary built in an argument list (the original passes &Vector(0, 0, 0)).
+struct sVec3Temp : public Vector {
 	sVec3Temp(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;

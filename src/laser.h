@@ -40,7 +40,7 @@ struct sLaserColor {
 
 // SIZE 0x18
 struct sLaserVert {
-	sVec3 m_pos;        // 0x00
+	Vector m_pos;        // 0x00
 	sLaserColor m_color; // 0x0c
 	sLaserUV m_uv;      // 0x10
 };
@@ -62,7 +62,7 @@ struct cQuadRing {
 	cQuadRing() {}
 
 	void FUN_004787b0(unsigned char p_alpha);
-	void FUN_00478890(const sVec3* p_ringA, const sVec3* p_ringB, const sLaserColor* p_color);
+	void FUN_00478890(const Vector* p_ringA, const Vector* p_ringB, const sLaserColor* p_color);
 	void Render();
 
 	sCloudMesh m_quads[8]; // 0x00 (viewed as sLaserQuad)
@@ -73,12 +73,12 @@ struct cQuadRing {
 // Eight points around a circle (a ring of the tube).
 // SIZE 0x60
 struct sLaserRing {
-	void Build(const sVec3* p_centre, const sVec3* p_axis, float p_radius);
+	void Build(const Vector* p_centre, const Vector* p_axis, float p_radius);
 
-	sVec3 m_pts[8]; // 0x00
+	Vector m_pts[8]; // 0x00
 };
 
-void PerpendicularVector(sVec3* p_out, const sVec3* p_axis);
+void PerpendicularVector(Vector* p_out, const Vector* p_axis);
 
 // The animation curve object made by FUN_0047ad80 (unit 0x47ad60): cWave / sWaveDesc (wave.h).
 typedef sWaveDesc sLaserCurve;
@@ -110,9 +110,9 @@ public:
 	void Render();
 
 	char m_unk0x58[0x10];     // 0x58
-	sVec3 m_start;            // 0x68
-	sVec3 m_end;              // 0x74
-	sVec3 m_dir;              // 0x80
+	Vector m_start;            // 0x68
+	Vector m_end;              // 0x74
+	Vector m_dir;              // 0x80
 	float m_unk0x8c;          // 0x8c
 	sLaserColor m_color;      // 0x90
 	sLaserCurve m_curve;      // 0x94

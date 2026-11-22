@@ -128,15 +128,15 @@ void cGoldenBrick::InitialiseObject()
 			}
 			m_counter = 0;
 			{
-				sVec3 axis = {0.0f, 1.0f, 0.0f};
+				Vector axis = {0.0f, 1.0f, 0.0f};
 				CalculateRotationQuat(&m_spin, &axis, (c_pi + c_pi) * (1.0f / 6.0f));
 			}
 			{
-				sVec3 axis = {0.0f, -1.0f, 0.0f};
+				Vector axis = {0.0f, -1.0f, 0.0f};
 				CalculateRotationQuat(&m_step, &axis, (((c_unk0x530ec4 * c_pi) + (c_unk0x530ec4 * c_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
 			}
 			{
-				sVec3 axis = {1.0f, 0.0f, 0.0f};
+				Vector axis = {1.0f, 0.0f, 0.0f};
 				CalculateRotationQuat(&m_tilt, &axis, g_unk0x56cc00);
 			}
 		}
@@ -247,12 +247,12 @@ int cGoldenBrick::VTable0x18(float p_time)
 				float theta = (FUN_inline_RandNext1(GetRandomWrapper()) - 1.0f) * (c_pi * 2.0f);
 				float sinTheta = (float) sin(theta);
 
-				sVec3 offset;
+				Vector offset;
 				offset.m_x = (float) sin(phi) * sinTheta * 1.5f;
 				offset.m_y = (float) cos(theta) * -1.5f;
 				offset.m_z = (float) cos(phi) * sinTheta * 1.5f;
 
-				sVec3* pos = ((cUnk0x54*) ((char*) this + 0x58))->GetPos(); // no null test (S23)
+				Vector* pos = ((cUnk0x54*) ((char*) this + 0x58))->GetPos(); // no null test (S23)
 				offset.m_x = offset.m_x + pos->m_x;
 				offset.m_y = offset.m_y + pos->m_y;
 				offset.m_z = offset.m_z + pos->m_z;
@@ -313,7 +313,7 @@ void cGoldenBrick::Render()
 			m_unk0x48->Render();
 
 			cUnk0x54* body = (cUnk0x54*) ((char*) this + 0x58);
-			sVec3 base = *body->GetPos();
+			Vector base = *body->GetPos();
 			base.m_y = c_unk0x530ecc + base.m_y;
 			sVec3C offset(0.0f, 0.0f, c_unk0x530ec8);
 
@@ -326,7 +326,7 @@ void cGoldenBrick::Render()
 
 			int i = 0;
 			do {
-				sVec3 shardPos = base;
+				Vector shardPos = base;
 				shardPos += offset;
 				shardPos.m_y = (float) sin(angle) * c_unk0x530ed0 + shardPos.m_y;
 
@@ -383,7 +383,7 @@ void cGoldenBrick::VTable0x34(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43c060
-void cGoldenBrick::RenderShard(const sVec3* p_pos, const sQuat* p_rot, cModel* p_model)
+void cGoldenBrick::RenderShard(const Vector* p_pos, const sQuat* p_rot, cModel* p_model)
 {
 	cRenderObject* saved = m_unk0x48;
 	m_unk0x48 = m_inst;
@@ -438,10 +438,10 @@ void cGoldenBrick::GoldenBrickCollected()
 }
 
 // FUNCTION: LEGORACERS2 0x43c1a0
-void cGoldenBrick::CalculateRotationQuat(sQuat* p_out, const sVec3* p_axis, float p_angle)
+void cGoldenBrick::CalculateRotationQuat(sQuat* p_out, const Vector* p_axis, float p_angle)
 {
 	sQuat q;
-	*(sVec3*) &q = *p_axis;
+	*(Vector*) &q = *p_axis;
 	p_angle = p_angle * 0.5f;
 	q.FUN_004a4c80();
 	float s = (float) sin(p_angle);

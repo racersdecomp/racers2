@@ -24,7 +24,7 @@ public:
 	virtual void VTable0x08() = 0;
 	virtual void VTable0x0c() = 0;
 	virtual void VTable0x10() = 0;
-	virtual sVec3* VTable0x14() = 0;
+	virtual Vector* VTable0x14() = 0;
 };
 
 // Static initialisers: 0x46ebb0 (2 pi, from maths.h), 0x46f6d0 (the factory).
@@ -185,7 +185,7 @@ struct sSunFlareHit : public sUnk0x4f53e0 {
 	char m_unk0x28[0x4c - 0x28];
 };
 
-inline void FUN_inline_SunFlareMul(sVec3& p_a, const sVec3& p_b)
+inline void FUN_inline_SunFlareMul(Vector& p_a, const Vector& p_b)
 {
 	p_a.m_x *= p_b.m_x;
 	p_a.m_y *= p_b.m_y;
@@ -196,7 +196,7 @@ void cSunFlare::Render()
 {
 	if (((cV4Renderer*) gpRenderer)->m_detail >= 5 && ((cV4Renderer*) gpRenderer)->m_detail2 >= 4 && m_time == 1) {
 		float aspect = (float) gpCurrentCamera->m_viewport.m_height / (float) gpCurrentCamera->m_viewport.m_width;
-		sVec3 dir;
+		Vector dir;
 		dir.m_x = 0.0f;
 		dir.m_y = 0.0f;
 		dir.m_z = 8192.0f;
@@ -227,7 +227,7 @@ void cSunFlare::Render()
 			float edge = 1.0f - max(FUN_inline_SunFlareAbs(screen[0]), FUN_inline_SunFlareAbs(screen[1])) * 0.5f;
 			if (edge > 0.0f) {
 				if (((cV4Renderer*) gpRenderer)->VTable0xac(screen[0], screen[1], &m_visible) == 0) {
-					sVec3* camPos = gpCurrentCamera->GetPos();
+					Vector* camPos = gpCurrentCamera->GetPos();
 					m_visible = pCollisionSystem->VTable0x0c(camPos, &dir, &hit) != 1;
 				}
 				if (occlusion && occlusion->m_hidden == 1) {
@@ -242,7 +242,7 @@ void cSunFlare::Render()
 					scale = sSunFlareColor((unsigned char) FUN_inline_FloatToInt(edge * 255.0f));
 					sSunFlareColor scale2((unsigned char) FUN_inline_FloatToInt(v * 255.0f));
 
-					FUN_inline_SunFlareMul(*(sVec3*) screen, sVec3C(0.5f, -0.5f, 1.0f));
+					FUN_inline_SunFlareMul(*(Vector*) screen, sVec3C(0.5f, -0.5f, 1.0f));
 					sVec2 d((screen[0] * 0.0625f) + (screen[0] * 0.0625f), (screen[1] * 0.0625f) + (screen[1] * 0.0625f));
 					screen[0] = screen[0] + 0.5f;
 					screen[1] = screen[1] + 0.5f;

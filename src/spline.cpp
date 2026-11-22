@@ -187,7 +187,7 @@ cCubicSpline g_splineBasis(3, 1.2f);
 struct sSplineIdentity : public sQuat {
 	sSplineIdentity()
 	{
-		sVec3 zero;
+		Vector zero;
 		zero.m_x = 0.0f;
 		zero.m_y = 0.0f;
 		zero.m_z = 0.0f;
@@ -226,7 +226,7 @@ cSpline::cSpline(sObjectDesc* p_desc)
 			Fatal("Not enough control points");
 		}
 
-		sVec3 zero;
+		Vector zero;
 		zero.m_x = 0;
 		zero.m_y = 0;
 		zero.m_z = 0;
@@ -269,7 +269,7 @@ void cSpline::InitialiseObject()
 }
 
 // p_out += p_v * p_s, without a temporary.
-static inline void FUN_inline_AddScaled(sVec3& p_out, const sVec3& p_v, float p_s)
+static inline void FUN_inline_AddScaled(Vector& p_out, const Vector& p_v, float p_s)
 {
 	p_out.m_x = p_s * p_v.m_x + p_out.m_x;
 	p_out.m_y = p_s * p_v.m_y + p_out.m_y;
@@ -277,7 +277,7 @@ static inline void FUN_inline_AddScaled(sVec3& p_out, const sVec3& p_v, float p_
 }
 
 // FUNCTION: LEGORACERS2 0x4d0f60
-void cSpline::GetPoint(sVec3* p_out, int p_index, float p_t)
+void cSpline::GetPoint(Vector* p_out, int p_index, float p_t)
 {
 	int next = p_index + 1;
 	if (next >= m_count) {
@@ -340,7 +340,7 @@ void cSpline::GetPoint(sVec3* p_out, int p_index, float p_t)
 }
 
 // FUNCTION: LEGORACERS2 0x4d11c0
-void cSpline::GetDirection(sVec3* p_out, int p_index, float p_t)
+void cSpline::GetDirection(Vector* p_out, int p_index, float p_t)
 {
 	int next = p_index + 1;
 	if (next >= m_count) {
@@ -392,7 +392,7 @@ void cSpline::GetDirection(sVec3* p_out, int p_index, float p_t)
 }
 
 // FUNCTION: LEGORACERS2 0x4d1390
-void cSpline::GetNormal(sVec3* p_out, int p_index, float p_t)
+void cSpline::GetNormal(Vector* p_out, int p_index, float p_t)
 {
 	int next = p_index + 1;
 	if (next >= m_count) {
@@ -549,10 +549,10 @@ void cCubicSpline::FUN_004d17d0()
 }
 
 // FUNCTION: LEGORACERS2 0x4d1800
-void FUN_004d1800(sVec3* p_tangent, sVec3* p_up)
+void FUN_004d1800(Vector* p_tangent, Vector* p_up)
 {
-	sVec3 saved = *p_up;
-	sVec3 c;
+	Vector saved = *p_up;
+	Vector c;
 	c.FUN_inline_Cross(*p_tangent, *p_up);
 	p_up->FUN_inline_Cross(c, *p_tangent);
 	if (p_up->FUN_inline_LengthSqZyx() != 0.0f) {
@@ -584,9 +584,9 @@ void cSpline::MakeSectionVertices(int* p_cursor, int p_index)
 {
 	for (int i = 1; i <= 8; i++) {
 		float t = (float) i * 0.125f;
-		sVec3 pos;
-		sVec3 up;
-		sVec3 tangent;
+		Vector pos;
+		Vector up;
+		Vector tangent;
 		GetPoint(&pos, p_index, t);
 		GetNormal(&up, p_index, t);
 		GetDirection(&tangent, p_index, t);
@@ -636,7 +636,7 @@ float cSpline::FUN_004d1a70()
 // match-only: a member-wise copy through references; `other` then has several uses and is computed in the
 // flag-test block before `test [point+0x1c],1` as in the original (a plain `pos = other->m_pos` forwards it into
 // the arm). The original also copies pos through the stack before the first fld; this form still does not.
-inline void FUN_inline_CopyVec3(sVec3& p_dst, const sVec3& p_src)
+inline void FUN_inline_CopyVec3(Vector& p_dst, const Vector& p_src)
 {
 	p_dst.m_x = p_src.m_x;
 	p_dst.m_y = p_src.m_y;
@@ -660,7 +660,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 
 	m_unk0x6c = p_index;
 	sSplinePoint* point = &m_points[p_index];
-	sVec3 delta = point->m_pos;
+	Vector delta = point->m_pos;
 	int next = p_index + 1;
 	if (next >= m_count) {
 		if (m_closed != 0) {
@@ -680,7 +680,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 	}
 
 	sSplinePoint* other = &m_points[next];
-	sVec3 pos;
+	Vector pos;
 	if (point->m_flags & 1) {
 		// A straight segment.
 		FUN_inline_CopyVec3(pos, other->m_pos);
@@ -703,7 +703,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 	int i = 0;
 	int inRange = 1;
 	if (p_t0 < p_t) {
-		sVec3* cache = m_cache;
+		Vector* cache = m_cache;
 		float* cacheLen = m_cacheLen;
 		do {
 			s = step + s;
@@ -717,7 +717,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 				total = total + *cacheLen;
 			}
 			else {
-				sVec3 cur;
+				Vector cur;
 				GetPoint(&cur, p_index, s);
 				delta = cur;
 				delta -= pos;
@@ -745,7 +745,7 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 }
 
 // FUNCTION: LEGORACERS2 0x4d1d90
-float cSpline::GetPointAtDistance(sVec3* p_out, float p_distance, int* p_index)
+float cSpline::GetPointAtDistance(Vector* p_out, float p_distance, int* p_index)
 {
 	float dist = p_distance;
 	if (dist > m_length) {
@@ -834,39 +834,39 @@ float cSpline::GetPointAtDistance(sVec3* p_out, float p_distance, int* p_index)
 // FUNCTION: LEGORACERS2 0x4d1f70
 void cSpline::FUN_004d1f70(int* p_cursor)
 {
-	sVec3 pos;
-	sVec3 tangent;
+	Vector pos;
+	Vector tangent;
 	GetPoint(&pos, 0, 0.0f);
 	GetDirection(&tangent, 0, 0.0f);
 	AddVerticesForCrossSection(p_cursor, &pos, &tangent, &m_points[0].m_up);
 }
 
-// Vertex writers of the eight-vertex quad pair (AddVerticesForCrossSection); every value goes through one sVec3 there.
+// Vertex writers of the eight-vertex quad pair (AddVerticesForCrossSection); every value goes through one Vector there.
 struct sSplineUV {
 	float m_u;
 	float m_v;
 };
 
-inline void FUN_inline_SetPos(cSourceVertexBuffer& p_vb, int p_i, const sVec3& p_v)
+inline void FUN_inline_SetPos(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_v)
 {
-	*(sVec3*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_posOffset) = p_v;
+	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_posOffset) = p_v;
 }
 
-inline void FUN_inline_SetNormal(cSourceVertexBuffer& p_vb, int p_i, const sVec3& p_v)
+inline void FUN_inline_SetNormal(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_v)
 {
-	*(sVec3*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_unk0x04) = p_v;
+	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_unk0x04) = p_v;
 }
 
-inline void FUN_inline_SetUV(cSourceVertexBuffer& p_vb, int p_i, const sVec3& p_uv)
+inline void FUN_inline_SetUV(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_uv)
 {
 	*(sSplineUV*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_unk0x0c) = *(const sSplineUV*) &p_uv;
 }
 
 // FUNCTION: LEGORACERS2 0x4d1fc0
-void cSpline::AddVerticesForCrossSection(int* p_cursor, sVec3* p_pos, sVec3* p_tangent, sVec3* p_up)
+void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p_tangent, Vector* p_up)
 {
-	sVec3 t; // one scratch vector for every position, negated normal and uv pair (the original reuses one slot)
-	sVec3 side;
+	Vector t; // one scratch vector for every position, negated normal and uv pair (the original reuses one slot)
+	Vector side;
 		side.FUN_inline_Cross(*p_tangent, *p_up);
 	if (side.FUN_00431ef0(side) == 0.0f) {
 		side = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);

@@ -11,7 +11,7 @@ const float g_unk0x533b9c = 0.06666667f;
 // GLOBAL: LEGORACERS2 0x537234
 const float g_unk0x537234 = 0.39999998f; // 0x3ecccccc
 
-struct sVec3Zero : public sVec3 {
+struct sVec3Zero : public Vector {
 	sVec3Zero()
 	{
 		m_x = 0.0f;
@@ -21,19 +21,19 @@ struct sVec3Zero : public sVec3 {
 };
 
 // Cross product helper 0x4d5be0 (this = a x b), defined in occlusion.cpp.
-struct sVec3Cross : public sVec3 {
-	sVec3Cross* FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
+struct sVec3Cross : public Vector {
+	sVec3Cross* FUN_004d5be0(const Vector* p_a, const Vector* p_b);
 };
 
 // The unit's inline vector helpers. The cross product by value stores z, x, y; the dot product sums
 // ((z + y) + x); FUN_inline_Cross is the inline twin of 0x4d5be0 (which the original calls once its
 // inline budget is spent).
-struct sImpulseVec : public sVec3 {
-	float FUN_inline_Dot(const sVec3& p_other) const
+struct sImpulseVec : public Vector {
+	float FUN_inline_Dot(const Vector& p_other) const
 	{
 		return (m_z * p_other.m_z + m_y * p_other.m_y) + m_x * p_other.m_x;
 	}
-	void FUN_inline_Cross(const sVec3* p_a, const sVec3* p_b)
+	void FUN_inline_Cross(const Vector* p_a, const Vector* p_b)
 	{
 		float x = p_a->m_y * p_b->m_z - p_a->m_z * p_b->m_y;
 		float y = p_a->m_z * p_b->m_x - p_a->m_x * p_b->m_z;
@@ -43,7 +43,7 @@ struct sImpulseVec : public sVec3 {
 	}
 };
 
-static inline sImpulseVec FUN_inline_CrossZxy(const sVec3& p_a, const sVec3& p_b)
+static inline sImpulseVec FUN_inline_CrossZxy(const Vector& p_a, const Vector& p_b)
 {
 	sImpulseVec r;
 	r.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
@@ -59,9 +59,9 @@ static inline sImpulseVec FUN_inline_CrossZxy(const sVec3& p_a, const sVec3& p_b
 void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 {
 	sVec3Zero zero;
-	sVec3* lin = &p_body->m_unk0x14;
+	Vector* lin = &p_body->m_unk0x14;
 	*lin = zero;
-	sVec3* ang = &p_body->m_unk0x20;
+	Vector* ang = &p_body->m_unk0x20;
 	*ang = zero;
 	sUnk0x4fc050Contact* c = p_contact;
 	float dot = ((sImpulseVec*) &c->m_unk0x30)->FUN_inline_Dot(c->m_unk0x0c);
@@ -84,13 +84,13 @@ void FUN_004fc050(sUnk0x4fc050Body* p_body, sUnk0x4fc050Contact* p_contact)
 void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Contact* p_contact)
 {
 	sVec3Zero zero;
-	sVec3* linA = &p_a->m_unk0x14;
+	Vector* linA = &p_a->m_unk0x14;
 	*linA = zero;
-	sVec3* angA = &p_a->m_unk0x20;
+	Vector* angA = &p_a->m_unk0x20;
 	*angA = zero;
-	sVec3* linB = &p_b->m_unk0x14;
+	Vector* linB = &p_b->m_unk0x14;
 	*linB = zero;
-	sVec3* angB = &p_b->m_unk0x20;
+	Vector* angB = &p_b->m_unk0x20;
 	*angB = zero;
 	sUnk0x4fc050Contact* c = p_contact;
 	float dot = ((sImpulseVec*) &c->m_unk0x30)->FUN_inline_Dot(c->m_unk0x0c);
@@ -103,7 +103,7 @@ void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Cont
 			u.FUN_004a4e00(*p_a->m_unk0x0c);
 			termA = FUN_inline_CrossZxy(u, c->m_unk0x00).FUN_inline_Dot(c->m_unk0x0c) + p_a->m_unk0x08;
 		}
-		sVec3* rb = &c->m_unk0x3c;
+		Vector* rb = &c->m_unk0x3c;
 		float k;
 		{
 			sImpulseVec u = FUN_inline_CrossZxy(*rb, c->m_unk0x0c);
@@ -111,7 +111,7 @@ void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Cont
 			k = t / ((FUN_inline_CrossZxy(u, *rb).FUN_inline_Dot(c->m_unk0x0c) + p_b->m_unk0x08) + termA);
 		}
 
-		sVec3 j = c->m_unk0x0c;
+		Vector j = c->m_unk0x0c;
 		j *= k;
 		*linA = j;
 		((sImpulseVec*) angA)->FUN_inline_Cross(&c->m_unk0x00, &j);
@@ -159,8 +159,8 @@ void FUN_004fc580(cUnk0x4fc580Body* p_a, cUnk0x4fc580Body* p_b, sUnk0x4fc580Cont
 		float weightA;
 		float weightB;
 		FUN_004fc530(p_a->GetUnk0x120(), p_b->GetUnk0x120(), &weightA, &weightB);
-		sVec3 moveA = *p_a->VTable0x14();
-		sVec3 moveB = *p_b->VTable0x14();
+		Vector moveA = *p_a->VTable0x14();
+		Vector moveB = *p_b->VTable0x14();
 		float f = weightA * p_contact->m_unk0x24 * 0.5f;
 		moveA.m_x = f * p_contact->m_normal.m_x + moveA.m_x;
 		moveA.m_y = f * p_contact->m_normal.m_y + moveA.m_y;
@@ -176,7 +176,7 @@ void FUN_004fc580(cUnk0x4fc580Body* p_a, cUnk0x4fc580Body* p_b, sUnk0x4fc580Cont
 
 // Dot product summed z, y, x. Through a helper the products keep p_a as the loaded operand
 // (written out, VC6 orders each product's operands canonically).
-static inline float FUN_inline_DotZyx(const sVec3& p_a, const sVec3& p_b)
+static inline float FUN_inline_DotZyx(const Vector& p_a, const Vector& p_b)
 {
 	return p_a.m_z * p_b.m_z + p_a.m_y * p_b.m_y + p_a.m_x * p_b.m_x;
 }
@@ -187,7 +187,7 @@ void FUN_004fc680(cUnk0x4fc580Body* p_a, sUnk0x4fc580Contact* p_contact)
 	if (!(p_contact->m_flags & 2) && FUN_inline_DotZyx(p_contact->m_normal, p_contact->m_unk0x0c) >= 0.0f) {
 		float t = -FUN_inline_DotZyx(p_contact->m_normal, p_contact->m_unk0x30);
 		t = FUN_004fc4e0(t);
-		sVec3 move = *p_a->VTable0x14();
+		Vector move = *p_a->VTable0x14();
 		float f = t * p_contact->m_unk0x24;
 		move.m_x = f * p_contact->m_normal.m_x + move.m_x;
 		move.m_y = f * p_contact->m_normal.m_y + move.m_y;

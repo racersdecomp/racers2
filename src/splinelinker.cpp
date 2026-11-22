@@ -92,10 +92,10 @@ void cSplineLinker::InitialiseObject()
 				return;
 			}
 
-			sVec3 pos = m_target->m_desc->m_placement.m_pos;
-			sVec3 out;
+			Vector pos = m_target->m_desc->m_placement.m_pos;
+			Vector out;
 			spline->GetPoint(&out, 0, 0);
-			sVec3 d = pos;
+			Vector d = pos;
 			d -= out;
 			m_unk0xb4 = d;
 			return;
@@ -118,15 +118,15 @@ int cSplineLinker::VTable0x18(float p_time)
 
 // A rotation from a vector part and w (inline constructor).
 struct sQuatLinkVW : public sQuat {
-	sQuatLinkVW(const sVec3& p_v, float p_w)
+	sQuatLinkVW(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
 
 // p_out = p_in * p_s (the scale stays on the FPU stack).
-inline void FUN_inline_LinkScale(sVec3& p_out, const sVec3& p_in, float p_s)
+inline void FUN_inline_LinkScale(Vector& p_out, const Vector& p_in, float p_s)
 {
 	p_out.m_x = p_s * p_in.m_x;
 	p_out.m_y = p_s * p_in.m_y;
@@ -134,19 +134,19 @@ inline void FUN_inline_LinkScale(sVec3& p_out, const sVec3& p_in, float p_s)
 }
 
 // The velocity that takes the body to p_pos in p_time.
-inline void FUN_inline_LinkAim(cUnk0x54* p_body, sVec3& p_velocity, const sVec3& p_pos, float p_time)
+inline void FUN_inline_LinkAim(cUnk0x54* p_body, Vector& p_velocity, const Vector& p_pos, float p_time)
 {
-	sVec3 delta = p_pos;
+	Vector delta = p_pos;
 	delta -= *p_body->GetPos();
 	delta *= 1.0f / p_time;
 	p_velocity = delta;
 }
 
 // Linear momentum from the velocity; the angular momentum is given.
-inline void FUN_inline_LinkMomenta(cGeneralStatic* p_target, const sVec3& p_angular)
+inline void FUN_inline_LinkMomenta(cGeneralStatic* p_target, const Vector& p_angular)
 {
-	FUN_inline_LinkScale(AT(sVec3, p_target, 0x10c), AT(sVec3, p_target, 0x118), AT(float, p_target, 0x178));
-	AT(sVec3, p_target, 0x100) = p_angular;
+	FUN_inline_LinkScale(AT(Vector, p_target, 0x10c), AT(Vector, p_target, 0x118), AT(float, p_target, 0x178));
+	AT(Vector, p_target, 0x100) = p_angular;
 }
 
 // FUNCTION: LEGORACERS2 0x4d6e60
@@ -160,16 +160,16 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_targ
 		t = t + m_length;
 	}
 
-	sVec3 point;
+	Vector point;
 	int segment;
 	float fraction = p_spline->GetPointAtDistance(&point, t, &segment);
 	m_unk0x98 = t;
 
 	sQuatLinkVW rot(sVec3Init(0.0f, 0.0f, 0.0f), 1.0f);
 	if (m_unk0x9c & 4) {
-		sVec3 from;
-		sVec3 to;
-		sVec3 up;
+		Vector from;
+		Vector to;
+		Vector up;
 		if (m_unk0x9c & 8) {
 			// 'to' stays unset on this path, as in the original.
 			p_spline->GetPointAtDistance(&from, t, &segment);
@@ -199,12 +199,12 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_targ
 	cUnk0x54* body = (cUnk0x54*) ((char*) p_target + 0x58);
 	if (body->VTable0x00(0)) {
 		// The body is simulated: give it the velocity that reaches the point in this step.
-		FUN_inline_LinkAim(body, AT(sVec3, p_target, 0x118), pos, p_time);
-		AT(sVec3, p_target, 0x124) = sVec3Init(0.0f, 0.0f, 0.0f);
+		FUN_inline_LinkAim(body, AT(Vector, p_target, 0x118), pos, p_time);
+		AT(Vector, p_target, 0x124) = sVec3Init(0.0f, 0.0f, 0.0f);
 		FUN_inline_LinkMomenta(p_target, sVec3Init(0.0f, 0.0f, 0.0f));
 	}
 
-	FUN_inline_LinkAim(body, AT(sVec3, p_target, 0x118), pos, p_time);
+	FUN_inline_LinkAim(body, AT(Vector, p_target, 0x118), pos, p_time);
 
 	body->SetPos(&pos);
 	if (m_unk0x9c & 4) {

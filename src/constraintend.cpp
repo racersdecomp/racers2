@@ -38,7 +38,7 @@ void cMaterialPoint::Initialise(const sUnk0x4cdd70Attach* p_attach)
 }
 
 // FUNCTION: LEGORACERS2 0x4cde60
-void cMaterialPoint::GetWorldPos(sVec3* p_out)
+void cMaterialPoint::GetWorldPos(Vector* p_out)
 {
 	if (m_static) {
 		*p_out = m_local;
@@ -62,14 +62,14 @@ void cMaterialPoint::CacheWorldRelPos()
 }
 
 // FUNCTION: LEGORACERS2 0x4cdf10
-void cMaterialPoint::GetWorldVel(sVec3* p_out)
+void cMaterialPoint::GetWorldVel(Vector* p_out)
 {
 	if (m_static) {
 		*p_out = sVec3Init(0, 0, 0);
 		return;
 	}
 
-	sVec3 r = m_unk0x1c;
+	Vector r = m_unk0x1c;
 	cUnk0x54RigidView* body = m_body;
 	p_out->FUN_inline_Cross(body->m_unk0xcc, r);
 	*p_out += body->m_unk0xc0;
@@ -84,20 +84,20 @@ void cMaterialPoint::CacheAccelVec()
 	}
 
 	cUnk0x54RigidView* body = m_body;
-	sVec3 r = m_unk0x1c;
-	sVec3 t;
+	Vector r = m_unk0x1c;
+	Vector t;
 	t.FUN_inline_Cross(body->m_unk0xcc, r);
 	t.FUN_inline_Cross(body->m_unk0xcc, t);
 	m_unk0x10 = t;
 
-	sVec3 q;
+	Vector q;
 	q.FUN_inline_Cross(body->m_unk0xb4, body->m_unk0xcc);
 	q.FUN_004a4e00(body->m_unk0xd8);
 	m_unk0x10 += FUN_inline_CrossV(q, r);
 }
 
 // FUNCTION: LEGORACERS2 0x4ce1c0
-void cMaterialPoint::GetWorldAcceleration(sVec3* p_out)
+void cMaterialPoint::GetWorldAcceleration(Vector* p_out)
 {
 	cUnk0x54RigidView* body = m_body;
 	if (m_static || body->FUN_inline_IsFrozen()) {
@@ -109,12 +109,12 @@ void cMaterialPoint::GetWorldAcceleration(sVec3* p_out)
 	p_out->m_x = invMass * body->m_unk0xfc.m_x;
 	p_out->m_y = invMass * body->m_unk0xfc.m_y;
 	p_out->m_z = invMass * body->m_unk0xfc.m_z;
-	sVec3 r = m_unk0x1c;
+	Vector r = m_unk0x1c;
 	*p_out += m_unk0x10;
 
-	sVec3 alpha = body->m_unk0x108;
+	Vector alpha = body->m_unk0x108;
 	alpha.FUN_004a4e00(body->m_unk0xd8);
-	sVec3 a;
+	Vector a;
 	a.FUN_inline_Cross(alpha, r);
 	*p_out += a;
 }
@@ -127,7 +127,7 @@ void cMaterialPoint::GetEffectiveInvMassMatrix(sMatrix33* p_out)
 		return;
 	}
 
-	sVec3 r = m_unk0x1c;
+	Vector r = m_unk0x1c;
 	cUnk0x54RigidView* body = m_body;
 	sMatrix33 k;
 	k.FUN_004a5080(r);

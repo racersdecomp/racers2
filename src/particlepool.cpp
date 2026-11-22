@@ -122,7 +122,7 @@ cParticle* cParticleManager::GetParticle()
 	node->m_unk0x38 = 1.0f;
 	node->m_unk0x3c = 1.0f;
 	node->m_unk0x34 = 1.0f;
-	sVec3 zero = {0.0f, 0.0f, 0.0f};
+	Vector zero = {0.0f, 0.0f, 0.0f};
 	node->m_unk0x48 = 0;
 	node->m_unk0x44 = 0;
 	node->m_unk0x40 = 0;

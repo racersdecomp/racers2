@@ -134,7 +134,7 @@ void cLegoBrickObject::Render()
 			inst->SetPosition((int) &m_target);
 			model->RenderDirectly(inst);
 
-			sVec3 pos = m_target;
+			Vector pos = m_target;
 			pos.m_y = m_curY;
 
 			for (i = 0; i < model->m_numGroups; i++) {
@@ -198,7 +198,7 @@ void cLegoBrickObject::DeselectBrick()
 }
 
 // FUNCTION: LEGORACERS2 0x403e00
-void cLegoBrickObject::StartFadingWireframeEffect(const sVec3* p_target, const sVec3* p_from, int p_unk)
+void cLegoBrickObject::StartFadingWireframeEffect(const Vector* p_target, const Vector* p_from, int p_unk)
 {
 	m_state |= 0x100;
 	m_target = *p_target;
@@ -212,7 +212,7 @@ void cLegoBrickObject::StartFadingWireframeEffect(const sVec3* p_target, const s
 }
 
 // FUNCTION: LEGORACERS2 0x403ea0
-void cLegoBrickObject::FUN_00403ea0(const sVec3* p_target, const sVec3* p_from, int p_unk)
+void cLegoBrickObject::FUN_00403ea0(const Vector* p_target, const Vector* p_from, int p_unk)
 {
 	m_target = *p_target;
 	m_target.m_y = m_offset.m_y + m_target.m_y;

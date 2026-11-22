@@ -94,8 +94,8 @@ public:
 
 	// Compiled into the AI supervisor unit (aitrack.cpp).
 	void PerceiveEnvironment();                                 // collect the objects near the car
-	float ApproxCollisionPredict(sVec3* p_target, float p_radius); // lateral distance / width
-	int FindQuadrant(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis); // region 0 - 4 of p_dir about p_pos +- 45 degrees
+	float ApproxCollisionPredict(Vector* p_target, float p_radius); // lateral distance / width
+	int FindQuadrant(Vector* p_pos, Vector* p_dir, Vector* p_axis); // region 0 - 4 of p_dir about p_pos +- 45 degrees
 
 	cGeneralMobile* m_car;       // 0x58 the controlled car
 	sAIInput m_input;            // 0x5c the output: steering and buttons
@@ -107,10 +107,10 @@ public:
 	sAINear m_near[32];          // 0x74 sorted by m_dot, largest first
 	int m_nearCount;             // 0x1f4
 	int m_tick;                  // 0x1f8 frame counter 0 - 24; the work is spread over it
-	sVec3 m_savedPos;            // 0x1fc car position saved every 2 s
+	Vector m_savedPos;            // 0x1fc car position saved every 2 s
 	sQuat m_savedRot;            // 0x208 car orientation saved every 2 s
 	int m_hasSaved2;             // 0x218 nonzero: use m_savedPos2 / m_savedRot2 to respawn
-	sVec3 m_savedPos2;           // 0x21c
+	Vector m_savedPos2;           // 0x21c
 	sQuat m_savedRot2;           // 0x228
 	float m_unk0x238;            // 0x238
 	float m_unk0x23c;            // 0x23c countdown to the next save (2.0)
@@ -128,7 +128,7 @@ public:
 	int m_unk0x26c;              // 0x26c 1 while a respawn / reposition is under way
 	cAISection* m_lastSection;   // 0x270 section of the previous update
 	int m_lastQuad;              // 0x274
-	sVec3 m_dir;                 // 0x278 the direction to steer to (avoidance manoeuvre / track)
+	Vector m_dir;                 // 0x278 the direction to steer to (avoidance manoeuvre / track)
 	cUnk0x54* m_target;          // 0x284 body of the object being avoided
 	int m_unk0x288[7];           // 0x288 .. 0x2a3 unknown
 	int m_unk0x2a4;              // 0x2a4
@@ -140,7 +140,7 @@ public:
 	float m_unk0x2bc;            // 0x2bc
 	float m_unk0x2c0;            // 0x2c0 time spent in the same quad
 	int m_unk0x2c4;              // 0x2c4
-	sVec3 m_vel;                 // 0x2c8 the car's velocity, normalised
+	Vector m_vel;                 // 0x2c8 the car's velocity, normalised
 	int m_forward;               // 0x2d4 nonzero: driving along the track direction
 	float m_unk0x2d8;            // 0x2d8
 	float m_unk0x2dc;            // 0x2dc

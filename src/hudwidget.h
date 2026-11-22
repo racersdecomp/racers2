@@ -127,7 +127,7 @@ public:
 	void SetCameraActive() { ((cCamera*) this)->SetCameraActive(); }
 	void PointAtThereFromHere(sHudVec3* p_eye, sHudVec3* p_target, sHudVec3* p_up)
 	{
-		((cCamera*) this)->PointAtThereFromHere((const sVec3*) p_eye, (const sVec3*) p_target, (const sVec3*) p_up);
+		((cCamera*) this)->PointAtThereFromHere((const Vector*) p_eye, (const Vector*) p_target, (const Vector*) p_up);
 	}
 
 	char m_unk0x00[0x1a4];

@@ -32,8 +32,8 @@ int scAABBtree::FUN_00509a90(scOBox* p_box, void* p_out)
 	float ey = FUN_inline_AbsBits(p_box->m_axis[0].m_y) * p_box->m_half.m_x + FUN_inline_AbsBits(p_box->m_axis[1].m_y) * p_box->m_half.m_y + FUN_inline_AbsBits(p_box->m_axis[2].m_y) * p_box->m_half.m_z;
 	float ez = FUN_inline_AbsBits(p_box->m_axis[0].m_z) * p_box->m_half.m_x + FUN_inline_AbsBits(p_box->m_axis[1].m_z) * p_box->m_half.m_y + FUN_inline_AbsBits(p_box->m_axis[2].m_z) * p_box->m_half.m_z;
 
-	sVec3 hi = p_box->m_centre;
-	sVec3 lo = p_box->m_centre;
+	Vector hi = p_box->m_centre;
+	Vector lo = p_box->m_centre;
 	lo.m_x -= ex;
 	lo.m_y -= ey;
 	lo.m_z -= ez;
@@ -51,8 +51,8 @@ int scAABBtree::FUN_00509a90(scOBox* p_box, void* p_out)
 // FUNCTION: LEGORACERS2 0x509c40
 int scAABBtree::FUN_00509c40(float* p_sphere, void* p_out)
 {
-	sVec3 hi = *(sVec3*) p_sphere;
-	sVec3 lo = *(sVec3*) p_sphere;
+	Vector hi = *(Vector*) p_sphere;
+	Vector lo = *(Vector*) p_sphere;
 	lo.m_x -= p_sphere[3];
 	lo.m_y -= p_sphere[3];
 	lo.m_z -= p_sphere[3];
@@ -565,7 +565,7 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 				for (int k = 4; k != 0; k--) {
 					if (hit & bit) {
 						if (mask & bit) {
-							sVec3* pos = &out->m_pos;
+							Vector* pos = &out->m_pos;
 							pos->m_x = factor * off[0] + e->m_pos.m_x;
 							pos->m_y = factor * off[1] + e->m_pos.m_y;
 							out->m_scale = (unsigned short) scale;
@@ -620,7 +620,7 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 				unsigned short* child = &m_unk0x00[e8->m_node + 1];
 				sNodeEntry* out = g_unk0x6ff540.m_next;
 				int scale = e8->m_scale << 1;
-				sVec3* off = m_unk0x30;
+				Vector* off = m_unk0x30;
 				float factor = 1.0f / (float) scale;
 				for (int k = 8; k != 0; k--) {
 					if (hit & bit) {

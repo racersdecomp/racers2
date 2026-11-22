@@ -65,11 +65,11 @@ void cLaserEffect::InitialiseObject()
 	if (!(m_flags & 0x800000)) {
 		m_bolts = new cQuadRing[m_count];
 
-		sVec3 delta = m_end;
+		Vector delta = m_end;
 		delta -= m_start;
 		float step = g_twoPi * m_unk0xbc / m_count;
 
-		sVec3 perp;
+		Vector perp;
 		PerpendicularVector(&perp, &m_dir);
 
 		int i = 0;
@@ -79,18 +79,18 @@ void cLaserEffect::InitialiseObject()
 			float f1 = (float) i / (float) m_count;
 			float f2 = (float) (i + 1) / (float) m_count;
 
-			sVec3 centreA = delta;
-			sVec3 offsetA = perp;
+			Vector centreA = delta;
+			Vector offsetA = perp;
 			centreA *= f1;
 			centreA += m_start;
 			RotVectorAroundAnAxis(&offsetA, &m_dir, angle, 0);
 			offsetA *= m_unk0xb8;
 			centreA += offsetA;
 
-			sVec3 centreB = delta;
+			Vector centreB = delta;
 			centreB *= f2;
 			centreB += m_start;
-			sVec3 offsetB = perp;
+			Vector offsetB = perp;
 			nextAngle = angle + step;
 			RotVectorAroundAnAxis(&offsetB, &m_dir, nextAngle, 0);
 			offsetB *= m_unk0xb8;
@@ -205,7 +205,7 @@ void cQuadRing::Render()
 sLaserQuadDefaults g_laserQuadDefaults = sLaserQuadDefaults(sLaserUVRect(0.0f, 1.0f, 1.0f, 0.0f));
 
 // FUNCTION: LEGORACERS2 0x478890
-void cQuadRing::FUN_00478890(const sVec3* p_ringA, const sVec3* p_ringB, const sLaserColor* p_color)
+void cQuadRing::FUN_00478890(const Vector* p_ringA, const Vector* p_ringB, const sLaserColor* p_color)
 {
 	sLaserQuad* q = Quad(0);
 	for (int i = 0; i < 8; i++, q++) {
@@ -240,12 +240,12 @@ void cQuadRing::FUN_00478890(const sVec3* p_ringA, const sVec3* p_ringB, const s
 }
 
 // FUNCTION: LEGORACERS2 0x4789b0
-void sLaserRing::Build(const sVec3* p_centre, const sVec3* p_axis, float p_radius)
+void sLaserRing::Build(const Vector* p_centre, const Vector* p_axis, float p_radius)
 {
 	float step = g_twoPi * 0.125f;
-	sVec3 start;
+	Vector start;
 	PerpendicularVector(&start, p_axis);
-	sVec3* p = m_pts;
+	Vector* p = m_pts;
 	for (int i = 0; i < 8; i++, p++) {
 		float* e = &p->m_z;
 		*p = start;
@@ -269,7 +269,7 @@ static inline float LaserLenSq(float p_x, float p_y, float p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x478a70
-void PerpendicularVector(sVec3* p_out, const sVec3* p_axis)
+void PerpendicularVector(Vector* p_out, const Vector* p_axis)
 {
 	float e[3];
 	e[0] = 0.0f;
@@ -290,11 +290,11 @@ void PerpendicularVector(sVec3* p_out, const sVec3* p_axis)
 	d += e[2] * p_axis->m_z;
 	d += e[0] * p_axis->m_x;
 	float s = d * inv * inv;
-	sVec3 t;
+	Vector t;
 	t.m_x = s * p_axis->m_x;
 	t.m_y = s * p_axis->m_y;
 	t.m_z = s * p_axis->m_z;
-	*p_out = *(sVec3*) e;
+	*p_out = *(Vector*) e;
 	*p_out -= t;
 	p_out->FUN_004a4c80();
 }

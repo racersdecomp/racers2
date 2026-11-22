@@ -18,8 +18,8 @@ extern float g_unk0x5790cc;
 #include "weapondesc.h"
 #include "objflags.h"
 
-inline sVec3* cWeaponOwner::FUN_0043e9b0() { return (sVec3*) ((cLegoBergRacer*) this)->FUN_0043e9b0(); }
-inline sVec3* cWeaponOwner::FUN_0043e9c0() { return (sVec3*) ((cLegoBergRacer*) this)->FUN_0043e9c0(); }
+inline Vector* cWeaponOwner::FUN_0043e9b0() { return (Vector*) ((cLegoBergRacer*) this)->FUN_0043e9b0(); }
+inline Vector* cWeaponOwner::FUN_0043e9c0() { return (Vector*) ((cLegoBergRacer*) this)->FUN_0043e9c0(); }
 
 // Unit 0x485a10 - 0x486a90. 0x485a10 / 0x485a20 is the 2 pi initialiser pair (maths.h); the jmp
 // thunk + initialiser pairs 0x485a30 / 0x485a40, 0x485a50 / 0x485a60, 0x485a80 / 0x485a90 belong to
@@ -80,7 +80,7 @@ int g_unk0x5740a0;
 struct sIceShardDirs {
 	sIceShardDirs() {}
 
-	sVec3 m_v[4];
+	Vector m_v[4];
 };
 
 // GLOBAL: LEGORACERS2 0x5741c0
@@ -377,7 +377,7 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 			m_unk0x9f4 = *(int*) col;
 
 			sIceShard* shard = m_unk0x198;
-			sVec3* vel = &m_unk0xc0;
+			Vector* vel = &m_unk0xc0;
 			for (int i = 16; i != 0; i--) {
 				sIceVertex* v = shard->FUN_inline_Vertices();
 				*vel = shard->m_unk0x70;
@@ -385,10 +385,10 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 
 				float cosA = shard->m_unk0x80;
 				float sinA = shard->m_unk0x7c;
-				sVec3 pivot = shard->m_unk0x58;
+				Vector pivot = shard->m_unk0x58;
 
 				for (int j = 0; j < 3; j++) {
-					sVec3 d = v[j].m_pos;
+					Vector d = v[j].m_pos;
 					d -= shard->m_unk0x58;
 					float y = d.m_y;
 					d.m_y = y * cosA - d.m_z * sinA;
@@ -422,7 +422,7 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 }
 
 // A vector with a destructor, as the function-local statics of DropASpike have.
-struct sIceStaticVec : public sVec3 {
+struct sIceStaticVec : public Vector {
 	sIceStaticVec(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -441,10 +441,10 @@ int cWeaponIcespikes::DropASpike()
 		return 0;
 	}
 
-	sVec3 a = *owner->VTable0x54();
-	sVec3 b = *owner->FUN_0043e9b0();
-	sVec3 c = *owner->FUN_0043e9c0();
-	sVec3 d = a;
+	Vector a = *owner->VTable0x54();
+	Vector b = *owner->FUN_0043e9b0();
+	Vector c = *owner->FUN_0043e9c0();
+	Vector d = a;
 	d -= b;
 
 	if (d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z > 64.0f) {
@@ -480,7 +480,7 @@ void cWeaponIcespikes::ShatterSpike()
 		shard->m_unk0x58 += m_unk0x9e8;
 
 		for (int j = 0; j < 3; j++) {
-			sVec3 local;
+			Vector local;
 			switch (j) {
 			default:
 				local = dirs->m_v[0];

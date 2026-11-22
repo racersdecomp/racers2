@@ -61,10 +61,10 @@ struct sWheelImpulse {
 struct cLegoTyreMarks {
 	cLegoTyreMarks(float p_a, float p_b, float p_c, float p_d); // 0x44c2d0
 	float FUN_0044c300(float p_speed);                        // speed -> 0..1 fade
-	void AddSkidding(sVec3* p_pos, sVec3* p_dir, unsigned char* p_colour, float p_speed); // skid mark
+	void AddSkidding(Vector* p_pos, Vector* p_dir, unsigned char* p_colour, float p_speed); // skid mark
 	void StopSkidding();                                       // end the skid mark
 	void StopIceCracks();                                       // end the dust trail
-	void AddIceCracks(sVec3* p_pos, sVec3* p_dir);             // dust trail
+	void AddIceCracks(Vector* p_pos, Vector* p_dir);             // dust trail
 
 	int m_unk0x00;     // 0x00 skid mark handle
 	int m_unk0x04;     // 0x04 dust trail handle
@@ -99,10 +99,10 @@ public:
 
 	// (No accessor for m_unk0x260 here: this header's declaration count is tie-sensitive for mech.cpp 0x446790 and
 	// gameflow.cpp 0x428650, G10; m_rest above took the place of the old FUN_inline_Slip.)
-	sVec3& FUN_inline_Vec0xd4() { return *(sVec3*) ((char*) this + 0xd4); }
+	Vector& FUN_inline_Vec0xd4() { return *(Vector*) ((char*) this + 0xd4); }
 
-	sVec3 m_unk0x294;      // 0x294
-	sVec3 m_unk0x2a0;      // 0x2a0
+	Vector m_unk0x294;      // 0x294
+	Vector m_unk0x2a0;      // 0x2a0
 	int m_unk0x2ac;        // 0x2ac frames left of the "special surface" state
 	cLegoTyreMarks m_unk0x2b0; // 0x2b0
 };

@@ -22,9 +22,9 @@ struct cOcclusionGridInfo {
 	void FUN_004d5cd0(float* p_out);                      // the 8 corners, 0x4d5cd0
 	void SetupCornersWithIncrement(float* p_out, float p_extraHeight); // the 8 corners, top raised, 0x4d5da0
 
-	sVec3 m_centre;     // 0x00
+	Vector m_centre;     // 0x00
 	float m_radius;     // 0x0c
-	sVec3 m_half;       // 0x10
+	Vector m_half;       // 0x10
 	int m_state;        // 0x1c 0 = inside the view, 4 = outside, 8 = needs the next level
 };
 
@@ -53,9 +53,9 @@ struct sOcclusionGrid {
 struct sOcclusionFrustum {
 	sOcclusionFrustum() : m_normalsEnd(m_points), m_count(6) {}
 
-	sVec3 m_normals[6];  // 0x00
-	sVec3 m_points[6];   // 0x48
-	sVec3* m_normalsEnd; // 0x90
+	Vector m_normals[6];  // 0x00
+	Vector m_points[6];   // 0x48
+	Vector* m_normalsEnd; // 0x90
 	int m_count;         // 0x94
 };
 
@@ -97,8 +97,8 @@ public:
 	}
 	int SetViewpoint(cCamera* p_camera);
 	int FUN_004d3e10(int p_x, int p_y);
-	void SetupVisibleGridList(sVec3* p_pos);
-	int GetOcclusionLink(sVec3* p_pos, float p_radius, unsigned char* p_out);
+	void SetupVisibleGridList(Vector* p_pos);
+	int GetOcclusionLink(Vector* p_pos, float p_radius, unsigned char* p_out);
 	unsigned int GetTerrainGridVisibility(int p_x, int p_y);
 	int CompareGridToFrustum(cOcclusionGridInfo* p_info);
 	int FUN_004d46a0(cCamera* p_camera);
@@ -116,9 +116,9 @@ public:
 	int m_ready;                          // 0x04 the visibility data exists
 	int m_rotated;                        // 0x08 the terrain is rotated in the world
 	int m_hidden;                         // 0x0c the viewer is hidden from everything
-	sVec3 m_origin;                       // 0x10 terrain position
-	sVec3 m_offset;                       // 0x1c corner of the map, in terrain space
-	sVec3 m_half;                         // 0x28 half size of the map
+	Vector m_origin;                       // 0x10 terrain position
+	Vector m_offset;                       // 0x1c corner of the map, in terrain space
+	Vector m_half;                         // 0x28 half size of the map
 	sQuat m_rot;                          // 0x34 terrain rotation
 	sMatrix33 m_matrix;                   // 0x44 transpose of the terrain rotation
 	cOcclusionGridInfo* m_grid[8];            // 0x68 boxes, one array per level

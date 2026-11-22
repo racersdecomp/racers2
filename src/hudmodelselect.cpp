@@ -12,7 +12,7 @@ inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
 inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
 inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a)
 {
-	((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a);
+	((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a);
 }
 
 // 0x42b3a0 (jmp thunk) / 0x42b3b0: compiler-generated dynamic initialiser of this unit's copy of
@@ -125,7 +125,7 @@ void cCarSelect::SetCurrCar(int p_index)
 {
 	m_current = p_index;
 	sQuat rot;
-	(sVec3&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	(Vector&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	rot.m_w = 1.0f;
 	m_view->SetNewCar(m_models[m_current], &CarSelectPos, &rot, 1);
 }
@@ -163,7 +163,7 @@ int cCarSelect::VTable0x10(int* p_out, sEdgeControlData* p_a)
 
 			if (m_current != start) {
 				sQuat rot;
-				(sVec3&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+				(Vector&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 				rot.m_w = 1.0f;
 				m_view->SetNewCar(m_models[m_current], &CarSelectPos, &rot, 1);
 				*p_out = 3;

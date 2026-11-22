@@ -65,7 +65,7 @@ void cWheel::InitialiseObject()
 void cWheel::VTable0x08()
 {
 	m_unk0x1f4 = m_parent;
-	m_unk0x268 = *(sVec3*) &m_unk0x7c;
+	m_unk0x268 = *(Vector*) &m_unk0x7c;
 }
 
 // FUNCTION: LEGORACERS2 0x4cca40
@@ -117,7 +117,7 @@ void cWheel::VTable0x38(int p_contact)
 int cWheel::VTable0x24()
 {
 	if (m_parent != m_unk0x1f4) {
-		sVec3 saved = m_unk0x268;
+		Vector saved = m_unk0x268;
 		if (m_parent) {
 			UnlinkFromParent(1);
 		}
@@ -181,7 +181,7 @@ int cWheel::VTable0x20()
 	}
 
 	cUnk0x54RigidView* body = (cUnk0x54RigidView*) m_parent->m_unk0x54;
-	sVec3 axis = m_unk0x204;
+	Vector axis = m_unk0x204;
 	axis.FUN_004a4e00(*body->VTable0x18());
 	int other = 0;
 	if (FUN_inline_Link()->m_ends[0].m_body == body) {
@@ -189,10 +189,10 @@ int cWheel::VTable0x20()
 	}
 	m_unk0x280 = FUN_inline_Link()->m_ends[other].m_body->m_owner;
 
-	sVec3 groundPoint;
+	Vector groundPoint;
 	FUN_inline_Link()->m_ends[other].GetWorldPos(&groundPoint);
 
-	sVec3 p = m_unk0x268;
+	Vector p = m_unk0x268;
 	p.FUN_004a4e00(*body->VTable0x18());
 	p += *body->VTable0x14();
 	p -= groundPoint;
@@ -206,12 +206,12 @@ int cWheel::VTable0x20()
 		compression = 0.0f;
 	}
 
-	sVec3 groundVel;
+	Vector groundVel;
 	FUN_inline_Link()->m_ends[other].GetWorldVel(&groundVel);
-	sVec3 bodyVel;
+	Vector bodyVel;
 	FUN_inline_Body().GetOffsetFromParentVelWS(&m_unk0x268, &bodyVel);
 
-	sVec3 n = bodyVel;
+	Vector n = bodyVel;
 	n -= groundVel;
 	float force = (compression - m_unk0x228) * m_unk0x220 + n.FUN_inline_Dot(axis) * m_unk0x224;
 	if (force < 0.0f) {
@@ -237,17 +237,17 @@ int cWheel::VTable0x20()
 	sMatrix33 m;
 	m.FUN_004a4d30(&q);
 
-	sVec3 rel;
+	Vector rel;
 	FUN_inline_Link()->GetWorldVelocityDiff(&rel);
 	rel *= -1.0f;
 
-	sVec3 spinAxis;
+	Vector spinAxis;
 	spinAxis.FUN_inline_Cross(m_unk0x210, m_unk0x204);
 	spinAxis.FUN_004a4e00(m);
 	m_unk0x288 = spinAxis;
 	m_unk0x288 *= m_unk0x260 * m_unk0x21c;
 	rel += m_unk0x288;
-	sVec3 sideForce;
+	Vector sideForce;
 	sideForce.FUN_inline_Set(0.0f, 0.0f, 0.0f);
 	float torque = 0.0f;
 
@@ -269,7 +269,7 @@ int cWheel::VTable0x20()
 	}
 
 	cMaterialPoint* own = &FUN_inline_Link()->m_ends[1 - other];
-	sVec3 local = own->m_local;
+	Vector local = own->m_local;
 	local.m_y = local.m_y * m_unk0x234;
 	own->m_local = local;
 	own->CacheWorldRelPos();
@@ -313,12 +313,12 @@ void cWheel::GetWheelDirection(sQuat* p_out, int p_relative)
 			angle = angle + g_wheelPi;
 		}
 		angle = angle * 0.5f;
-		sVec3 axis;
+		Vector axis;
 		axis.m_x = 0.0f;
 		axis.m_y = (float) sin(angle);
 		axis.m_z = 0.0f;
 		sQuat q;
-		*(sVec3*) &q = axis;
+		*(Vector*) &q = axis;
 		q.m_w = (float) cos(angle);
 		*p_out = q;
 		return;
@@ -327,11 +327,11 @@ void cWheel::GetWheelDirection(sQuat* p_out, int p_relative)
 	angle = angle * 0.5f;
 	float s = (float) sin(angle);
 	sMatrix33* m = car->GetMatrix();
-	sVec3 axis;
+	Vector axis;
 	axis.FUN_inline_Set(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
 	axis *= s;
 	sQuat q;
-	*(sVec3*) &q = axis;
+	*(Vector*) &q = axis;
 	q.m_w = (float) cos(angle);
 	*p_out = q;
 }
@@ -392,7 +392,7 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 
 	m_unk0x264 = (p_compression - m_unk0x264) * 0.125f + m_unk0x264;
 	float offset = -(m_unk0x264 - m_unk0x21c);
-	sVec3 v = m_unk0x204;
+	Vector v = m_unk0x204;
 	v *= offset;
 	v += m_unk0x268;
 	m_unk0x7c = v;
@@ -400,7 +400,7 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
 	v.FUN_inline_Set((float) sin(angle * 0.5f), 0.0f, 0.0f);
 	sQuat spinQuat;
-	*(sVec3*) &spinQuat = v;
+	*(Vector*) &spinQuat = v;
 	spinQuat.m_w = (float) cos(angle * 0.5f);
 
 	sQuat q;
@@ -412,7 +412,7 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 // FUNCTION: LEGORACERS2 0x4cd6a0
 void cWheel::VTable0x4c()
 {
-	sVec3 zero;
+	Vector zero;
 	zero.m_x = 0;
 	zero.m_y = 0;
 	zero.m_z = 0;

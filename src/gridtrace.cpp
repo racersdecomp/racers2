@@ -37,11 +37,11 @@ int __cdecl RayTriangleIntersect(float* p_start, float* p_dir, float* p_v0, floa
 {
 	// The two edges: vector copies with an in-place subtract. The third edge reuses edge[1] and the last axis
 	// is written into edge[0]: the original's frame holds just these two vectors, edge[0] below edge[1].
-	sVec3 edge[2];
-	edge[0] = *(sVec3*) p_v1;
-	edge[0] -= *(sVec3*) p_v0;
-	edge[1] = *(sVec3*) p_v2;
-	edge[1] -= *(sVec3*) p_v1;
+	Vector edge[2];
+	edge[0] = *(Vector*) p_v1;
+	edge[0] -= *(Vector*) p_v0;
+	edge[1] = *(Vector*) p_v2;
+	edge[1] -= *(Vector*) p_v1;
 
 	float nz = edge[0].m_x * edge[1].m_y - edge[1].m_x * edge[0].m_y;
 	p_normal[2] = nz;
@@ -80,24 +80,24 @@ int __cdecl RayTriangleIntersect(float* p_start, float* p_dir, float* p_v0, floa
 			}
 
 			if (s >= lo && s <= hi) {
-				edge[1] = *(sVec3*) p_v0;
-				edge[1] -= *(sVec3*) p_v2;
+				edge[1] = *(Vector*) p_v0;
+				edge[1] -= *(Vector*) p_v2;
 				edge[0].m_z = edge[1].m_y * p_dir[0] - edge[1].m_x * p_dir[1];
 				edge[0].m_x = edge[1].m_z * p_dir[1] - edge[1].m_y * p_dir[2];
 				edge[0].m_y = edge[1].m_x * p_dir[2] - edge[1].m_z * p_dir[0];
 				s = (edge[0].m_y * p_start[1] + edge[0].m_z * p_start[2]) + edge[0].m_x * p_start[0];
-				lo = ((sVec3*) p_v2)->FUN_00431ef0(edge[0]);
-				hi = ((sVec3*) p_v1)->FUN_00431ef0(edge[0]);
+				lo = ((Vector*) p_v2)->FUN_00431ef0(edge[0]);
+				hi = ((Vector*) p_v1)->FUN_00431ef0(edge[0]);
 				if (lo > hi) {
 					FUN_inline_SwapBits(lo, hi);
 				}
 
 				if (s >= lo && s <= hi) {
-					float num = plane - ((sVec3*) p_start)->FUN_00431ef0(*(sVec3*) p_normal);
-					float den = ((sVec3*) p_dir)->FUN_00431ef0(*(sVec3*) p_normal);
+					float num = plane - ((Vector*) p_start)->FUN_00431ef0(*(Vector*) p_normal);
+					float den = ((Vector*) p_dir)->FUN_00431ef0(*(Vector*) p_normal);
 					if (FUN_inline_GridAbs(den) >= 0.00001f) {
 						float f = num / den;
-						*(sVec3*) p_hit = *(sVec3*) p_start;
+						*(Vector*) p_hit = *(Vector*) p_start;
 						((sGridVec3*) p_hit)->FUN_004f88c0(f, (sGridVec3*) p_dir);
 						*p_t = f / *p_t;
 						return 1;

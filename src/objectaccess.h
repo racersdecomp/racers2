@@ -7,9 +7,9 @@
 // The names are guesses.
 cObject* FUN_004f11a0(String24 p_name);                                   // find an object by name
 int FUN_004f11c0(cObject* p_object);                                     // has a cUnk0x54 part
-void FUN_004f11e0(cObject* p_object, sVec3* p_out);                      // position (zero if no part)
-void FUN_004f1240(cObject* p_object, sVec3* p_out);                      // vector at +0xc0 of the part
-void FUN_004f1270(cObject* p_object, sVec3* p_x, sVec3* p_y, sVec3* p_z); // matrix columns
+void FUN_004f11e0(cObject* p_object, Vector* p_out);                      // position (zero if no part)
+void FUN_004f1240(cObject* p_object, Vector* p_out);                      // vector at +0xc0 of the part
+void FUN_004f1270(cObject* p_object, Vector* p_x, Vector* p_y, Vector* p_z); // matrix columns
 float FUN_004f12e0();                                                    // 1.0 / cApplication::VTable0x70()
 
 #endif // OBJECTACCESS_H

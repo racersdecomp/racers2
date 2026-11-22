@@ -276,7 +276,7 @@ void cEventList::KeywordActor()
 			desc.m_actor = &m_actors[actor];
 			cObject* obj = FUN_0047cf50(1);
 			if (obj) {
-				desc.m_pos = (sVec3*) ((char*) obj + 0x58);
+				desc.m_pos = (Vector*) ((char*) obj + 0x58);
 			}
 			else {
 				desc.m_pos = 0;

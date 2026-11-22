@@ -28,7 +28,7 @@ struct sCorkVertex {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sCorkVertex() {}
 
-	sVec3 m_unk0x00;        // 0x00
+	Vector m_unk0x00;        // 0x00
 	unsigned int m_colour;  // 0x0c
 	float m_u;              // 0x10
 	float m_v;              // 0x14
@@ -57,7 +57,7 @@ struct sCorkQuad : public sCorkQuadHead {
 // Hit report of the sensor (0x48d880): the point where it touched something.
 struct sCorkHit {
 	char m_unk0x00[0x0c];
-	sVec3 m_unk0x0c;      // 0x0c
+	Vector m_unk0x0c;      // 0x0c
 	char m_unk0x18[0x0c];
 	float m_unk0x24;      // 0x24 distance
 	char m_unk0x28[0x08];
@@ -72,23 +72,23 @@ typedef cWeaponSensor cCorkscrewSensor;
 class cCorkSpawnerView {
 public:
 	cExplosionManager* FUN_inline_Real() { return (cExplosionManager*) this; }
-	void InitiateFireball(sVec3* p_pos, float p_scale) { FUN_inline_Real()->InitiateFireball(p_pos, p_scale); }
-	void InitiateBlastRing(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e)
+	void InitiateFireball(Vector* p_pos, float p_scale) { FUN_inline_Real()->InitiateFireball(p_pos, p_scale); }
+	void InitiateBlastRing(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e)
 	{
 		FUN_inline_Real()->InitiateBlastRing(p_pos, p_a, p_b, p_c, p_d, p_colour1, p_colour2, p_e);
 	}
-	void Initiate(sVec3* p_pos, float p_a, int p_b) { FUN_inline_Real()->Initiate(p_pos, p_a, p_b); }
+	void Initiate(Vector* p_pos, float p_a, int p_b) { FUN_inline_Real()->Initiate(p_pos, p_a, p_b); }
 };
 
 // cEffectSkidmarks (skidmark.h) takes its arguments as raw words.
 class cCorkTrailView {
 public:
 	cEffectSkidmarks* FUN_inline_Real() { return (cEffectSkidmarks*) this; }
-	int FUN_0047a780(float p_life, sVec3* p_pos, sVec3* p_dir, unsigned int* p_colour)
+	int FUN_0047a780(float p_life, Vector* p_pos, Vector* p_dir, unsigned int* p_colour)
 	{
 		return FUN_inline_Real()->FUN_0047a780(*(int*) &p_life, (int) p_pos, (int) p_dir, (int) p_colour);
 	}
-	void AddSkidmark(int p_handle, sVec3* p_pos, sVec3* p_dir, unsigned int* p_colour)
+	void AddSkidmark(int p_handle, Vector* p_pos, Vector* p_dir, unsigned int* p_colour)
 	{
 		FUN_inline_Real()->AddSkidmark(p_handle, p_pos, p_dir, p_colour);
 	}
@@ -100,7 +100,7 @@ public:
 
 // Helpers of the update (0x484a60): velocity = momentum * scale (the scale stays on the FPU stack), and
 // a matrix column from three by-value floats (the original copies the columns through the FPU).
-inline void FUN_inline_CorkScale(sVec3* p_out, const sVec3* p_in, float p_s)
+inline void FUN_inline_CorkScale(Vector* p_out, const Vector* p_in, float p_s)
 {
 	p_out->m_x = p_in->m_x * p_s;
 	p_out->m_y = p_in->m_y * p_s;
@@ -136,7 +136,7 @@ public:
 	virtual void VTable0x5c();       // 0x484750
 	virtual void VTable0x60();       // 0x484960
 
-	void FUN_00485160(sVec3* p_pos, int p_flag);
+	void FUN_00485160(Vector* p_pos, int p_flag);
 	void StopFurrow();
 	void FUN_00485270();
 	void UpdateEngineEffect();
@@ -147,11 +147,11 @@ public:
 	int m_unk0x1a0;                 // 0x1a0 phase (1 launch, 2 / 3 flying)
 	int m_unk0x1a4;                 // 0x1a4 hit something
 	int m_unk0x1a8;                 // 0x1a8
-	sVec3 m_unk0x1ac;               // 0x1ac heading
-	sVec3 m_unk0x1b8;               // 0x1b8 wanted heading
-	sVec3 m_unk0x1c4;               // 0x1c4 thrust
-	sVec3 m_unk0x1d0;               // 0x1d0 offset from the kart
-	sVec3 m_unk0x1dc;               // 0x1dc trail direction
+	Vector m_unk0x1ac;               // 0x1ac heading
+	Vector m_unk0x1b8;               // 0x1b8 wanted heading
+	Vector m_unk0x1c4;               // 0x1c4 thrust
+	Vector m_unk0x1d0;               // 0x1d0 offset from the kart
+	Vector m_unk0x1dc;               // 0x1dc trail direction
 	float m_unk0x1e8;               // 0x1e8
 	int m_unk0x1ec;                 // 0x1ec
 	int m_unk0x1f0;                 // 0x1f0
@@ -161,7 +161,7 @@ public:
 	sCorkColour m_unk0x200;         // 0x200 colour
 	int m_unk0x204;                 // 0x204 trail handle
 	cCorkscrewSensor* m_unk0x208;   // 0x208
-	sVec3 m_unk0x20c;               // 0x20c
+	Vector m_unk0x20c;               // 0x20c
 	int m_unk0x218[4];              // 0x218 trail textures
 	int m_unk0x228;                 // 0x228
 	sCorkQuad m_unk0x22c[8];        // 0x22c

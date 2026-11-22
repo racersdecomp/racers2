@@ -25,19 +25,19 @@ public:
 
 	void ChangeBrickModel(int p_a, int p_b, cModel* p_model); // previous unit
 	cModel* FUN_004037e0();                                // previous unit: current model
-	void MoveThisBrick(const sVec3* p_delta);                      // previous unit: move by
-	void FUN_00403850(const sVec3* p_pos);                        // previous unit: move to
+	void MoveThisBrick(const Vector* p_delta);                      // previous unit: move by
+	void FUN_00403850(const Vector* p_pos);                        // previous unit: move to
 
 	void Activate();
 	void Deactivate();
 	void FUN_00403da0();
 	void DeselectBrick();
-	void StartFadingWireframeEffect(const sVec3* p_target, const sVec3* p_from, int p_unk);
-	void FUN_00403ea0(const sVec3* p_target, const sVec3* p_from, int p_unk);
+	void StartFadingWireframeEffect(const Vector* p_target, const Vector* p_from, int p_unk);
+	void FUN_00403ea0(const Vector* p_target, const Vector* p_from, int p_unk);
 	void EndFadingWireframeEffect();
 
 	// The position (cUnk0x54 slot 5, 0x403940) without a null check on the brick (carbuilder.cpp).
-	sVec3* FUN_inline_Pos()
+	Vector* FUN_inline_Pos()
 	{
 		cUnk0x54* base = (cUnk0x54*) ((char*) this + 0x58);
 		return base->GetPos();
@@ -70,7 +70,7 @@ public:
 	float FUN_inline_GoalY() { return m_phase == 1 ? m_target.m_y : m_destY; }
 
 	unsigned int m_state;          // 0xb4 0x10 hidden, 0x20 hide locked, 0x80 shown, 0x100 animating
-	sVec3 m_offset;                // 0xb8
+	Vector m_offset;                // 0xb8
 	int m_unk0xc4;                 // 0xc4
 	int m_unk0xc8;                 // 0xc8
 	int m_unk0xcc;                 // 0xcc
@@ -78,7 +78,7 @@ public:
 	cModel* m_model;        // 0xd4 model to show
 	cModel* m_origModel;    // 0xd8 model restored by ShutDownObject
 	int m_unk0xdc;                 // 0xdc
-	sVec3 m_target;                // 0xe0
+	Vector m_target;                // 0xe0
 	float m_destY;                 // 0xec
 	float m_curY;                  // 0xf0
 	int m_unk0xf4;                 // 0xf4

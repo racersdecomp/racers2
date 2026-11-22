@@ -30,7 +30,7 @@ static inline long VolumeToDb(float p_volume)
 
 // original hand-written asm: the dot product with the sum started from s_unk0x6e47f8 (0x4f0730's three dots;
 // the pointer parameters and the result live in the caller's frame, which is why 0x4f0730 has an ebp frame).
-static inline float Dot(const sVec3* p_a, const sVec3* p_b)
+static inline float Dot(const Vector* p_a, const Vector* p_b)
 {
 	float r;
 	__asm {
@@ -166,7 +166,7 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 		}
 
 		if (p_sound->m_flags & 0x80) {
-			sVec3 pos;
+			Vector pos;
 
 			if (!p_sound->m_unk0x48) {
 				pos = p_sound->m_unk0x10;
@@ -182,18 +182,18 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 			s_sound->FUN_004b0ed0(&pos, &listener);
 
 			if (listener) {
-				sVec3 listenerPos;
+				Vector listenerPos;
 				FUN_004f11e0(listener->m_object, &listenerPos);
 
-				sVec3 delta = pos;
+				Vector delta = pos;
 				delta -= listenerPos;
 
-				sVec3 axisX;
-				sVec3 axisY;
-				sVec3 axisZ;
+				Vector axisX;
+				Vector axisY;
+				Vector axisZ;
 				FUN_004f1270(listener->m_object, &axisX, &axisY, &axisZ);
 
-				sVec3 local;
+				Vector local;
 				local.m_x = Dot(&delta, &axisX);
 				local.m_y = Dot(&delta, &axisY);
 				local.m_z = Dot(&delta, &axisZ);

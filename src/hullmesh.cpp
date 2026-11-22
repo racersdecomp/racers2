@@ -144,7 +144,7 @@ int scMesh::RayIntersect(void* p_a, void* p_b, void* p_c, sTriCell* p_cell)
 	unsigned short* node = (unsigned short*) (p_cell->m_pool + p_cell->m_first);
 	while (node != p_cell->m_end) {
 		int i = node[0];
-		if (m_tris[i].RayIntersect(*(const sVec3*) p_a, *(const sVec3*) p_b, *(sContact*) p_c)) {
+		if (m_tris[i].RayIntersect(*(const Vector*) p_a, *(const Vector*) p_b, *(sContact*) p_c)) {
 			hit = 1;
 		}
 
@@ -165,7 +165,7 @@ int scMesh::FUN_004fb460(void* p_a, void* p_b, void* p_c)
 	int hit = 0;
 	scTriangle* end = m_tris + m_numTris;
 	for (scTriangle* tri = m_tris; tri != end; tri++) {
-		if (tri->RayIntersect(*(const sVec3*) p_a, *(const sVec3*) p_b, *(sContact*) p_c)) {
+		if (tri->RayIntersect(*(const Vector*) p_a, *(const Vector*) p_b, *(sContact*) p_c)) {
 			hit = 1;
 		}
 	}

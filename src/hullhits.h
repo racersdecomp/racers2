@@ -14,9 +14,9 @@
 // Projection of the triangle and the box on one separating axis candidate. SIZE 0x18
 struct sSatAxis {
 	int FUN_0050d740();                                                                                    // 1 when the extents miss
-	int FUN_0050d770(const sVec3* p_a, const sVec3* p_b, float p_radius, const sVec3* p_p, const sVec3* p_q); // axis = a x b
+	int FUN_0050d770(const Vector* p_a, const Vector* p_b, float p_radius, const Vector* p_p, const Vector* p_q); // axis = a x b
 
-	sVec3 m_axis;    // 0x00
+	Vector m_axis;    // 0x00
 	float m_min;     // 0x0c extent of the triangle along the axis
 	float m_max;     // 0x10
 	float m_radius;  // 0x14 extent of the box
@@ -42,7 +42,7 @@ struct sHullHits {
 	int FUN_0050bef0(sHullVertex* p_a, sHullVertex* p_b);     // edge slot of the edge a - b, -1
 	void FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b);    // free the vertex slots of a and b
 	int FUN_0050ca30(sHullVertex* p_v);                       // triangle slot that has p_v as a vertex, -1
-	int FindCoplanarPlane(sVec3* p_normal);                        // triangle slot whose normal is nearly p_normal, -1
+	int FindCoplanarPlane(Vector* p_normal);                        // triangle slot whose normal is nearly p_normal, -1
 	void FUN_0050cad0(scTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
 
 	sUnk0x5071c0 m_edges[0x20]; // 0x000
@@ -58,7 +58,7 @@ struct sHullHits {
 	int m_numB;                 // 0x1a98 vertices
 };
 
-int FUN_0050ba00(scTriangle* p_tri, sVec3* p_normal, float p_radius, float* p_centre, float p_dist, sHullHits* p_hits);
+int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_centre, float p_dist, sHullHits* p_hits);
 int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, sHullHits* p_hits);
 
 #endif // HULLHITS_H

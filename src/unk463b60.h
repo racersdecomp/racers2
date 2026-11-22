@@ -59,7 +59,7 @@ struct sUnk0x570d88 {
 	sUnk0x570d88Vec4 m_diffuse;  // 0x00
 	sUnk0x570d88Vec4 m_specular; // 0x10
 	sUnk0x570d88Vec4 m_ambient;  // 0x20
-	sVec3 m_direction;           // 0x30
+	Vector m_direction;           // 0x30
 };
 
 // The light part of a light object (it starts at +0x58).
@@ -68,7 +68,7 @@ struct sUnk0x4292a0Params {
 	sUnk0x570d88Vec4 m_specular; // 0x10
 	sUnk0x570d88Vec4 m_ambient;  // 0x20
 	char m_unk0x30[0x0c];        // 0x30
-	sVec3 m_direction;           // 0x3c
+	Vector m_direction;           // 0x3c
 };
 
 // Light resource (0x4292a0).

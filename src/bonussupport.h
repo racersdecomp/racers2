@@ -38,7 +38,7 @@ public:
 
 struct sBonusListener {
 	char m_unk0x00[0x10]; // 0x00
-	sVec3 m_unk0x10;      // 0x10
+	Vector m_unk0x10;      // 0x10
 };
 
 // FUN_0047e360 (unk5331f0.h) returns the marker singleton; its m_node (0x7c) is read as an sBonusListener.
@@ -82,7 +82,7 @@ public:
 	virtual void VTable0x48();
 	virtual void VTable0x4c();
 	virtual void VTable0x50();
-	virtual sVec3* VTable0x54();
+	virtual Vector* VTable0x54();
 	virtual sQuat* VTable0x58();
 	virtual void VTable0x5c();
 	virtual void VTable0x60();

@@ -109,23 +109,23 @@ void cCheckPoint::ShutDownObject()
 
 // The engine's by-value vector helpers as this function uses them: a - b through a copy of a, and the cross
 // product stored z, x, y.
-struct sGateVec : public sVec3 {
+struct sGateVec : public Vector {
 	// (x + y) + z, the grouping of the original's expansions (0x431ef0 is the same sum out of line)
-	float FUN_inline_Dot3(const sVec3& p_other) const
+	float FUN_inline_Dot3(const Vector& p_other) const
 	{
 		return (m_x * p_other.m_x + m_y * p_other.m_y) + m_z * p_other.m_z;
 	}
 };
 
-static inline sGateVec FUN_inline_GateSub(const sVec3& p_a, const sVec3& p_b)
+static inline sGateVec FUN_inline_GateSub(const Vector& p_a, const Vector& p_b)
 {
 	sGateVec r;
-	*(sVec3*) &r = p_a;
+	*(Vector*) &r = p_a;
 	r -= p_b;
 	return r;
 }
 
-static inline sGateVec FUN_inline_GateCross(const sVec3& p_a, const sVec3& p_b)
+static inline sGateVec FUN_inline_GateCross(const Vector& p_a, const Vector& p_b)
 {
 	sGateVec r;
 	r.m_z = p_a.m_x * p_b.m_y - p_a.m_y * p_b.m_x;
@@ -139,9 +139,9 @@ static inline sGateVec FUN_inline_GateCross(const sVec3& p_a, const sVec3& p_b)
 // match-only: a body defined under inline_depth(0) is itself inlined but its own call sites are not (I4), which
 // reproduces the call of 0x43d230; no natural nesting found that makes VC6 cut it here.
 #pragma inline_depth(0)
-static inline float FUN_inline_GateDistSq(const sVec3& p_a, const sVec3& p_b)
+static inline float FUN_inline_GateDistSq(const Vector& p_a, const Vector& p_b)
 {
-	sVec3 d = p_a;
+	Vector d = p_a;
 	d -= p_b;
 	return d.FUN_00431ef0(d);
 }
@@ -160,13 +160,13 @@ int cCheckPoint::FUN_004bbb70(cCheckPointObjectInfo* p_racer, float p_time, floa
 		return 0;
 	}
 
-	sVec3 p = p_racer->m_lastPos;
-	const sVec3& pos = *FUN_inline_GetPos(*racer->cObject::m_unk0x54);
-	sVec3 cur = pos;
+	Vector p = p_racer->m_lastPos;
+	const Vector& pos = *FUN_inline_GetPos(*racer->cObject::m_unk0x54);
+	Vector cur = pos;
 	float da = FUN_inline_GateSub(m_gate.m_centre, p).FUN_inline_Dot3(m_gate.m_normal);
 	float db = FUN_inline_GateSub(m_gate.m_centre, cur).FUN_inline_Dot3(m_gate.m_normal);
 
-	sVec3 hit;
+	Vector hit;
 	if (da == 0.0f) {
 		if (db == 0.0f) {
 			hit = p;
@@ -195,11 +195,11 @@ int cCheckPoint::FUN_004bbb70(cCheckPointObjectInfo* p_racer, float p_time, floa
 	}
 
 	int count = m_gate.m_count;
-	sVec3* vert = m_gate.m_verts;
-	sVec3* prev = &vert[count - 1];
+	Vector* vert = m_gate.m_verts;
+	Vector* prev = &vert[count - 1];
 	for (int i = 0; i < count; i++, vert++) {
-		sVec3 u = FUN_inline_GateSub(*prev, hit);
-		sVec3 v = FUN_inline_GateSub(*vert, hit);
+		Vector u = FUN_inline_GateSub(*prev, hit);
+		Vector v = FUN_inline_GateSub(*vert, hit);
 		if (FUN_inline_GateCross(u, v).FUN_inline_Dot3(m_gate.m_normal) < 0.0f) {
 			return 0;
 		}
@@ -357,9 +357,9 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 
 				racer->NearestCPIndex = best;
 				racer->m_distance = (float) sqrt(bestDist);
-				sVec3& dir = racer->m_direction;
+				Vector& dir = racer->m_direction;
 				dir = m_checkPoints[best - 1]->m_gate.m_centre;
-				sVec3* pos = racer->m_racer->GetPos();
+				Vector* pos = racer->m_racer->GetPos();
 				dir.m_x -= pos->m_x;
 				dir.m_y -= pos->m_y;
 				dir.m_z -= pos->m_z;
@@ -571,16 +571,16 @@ void cCheckPointSupervisor::VisualiseCPLinks()
 
 		for (int i = 1; i <= m_count; i++) {
 			cCheckPoint* cp = m_checkPoints[i - 1];
-			sVec3 from = *((cUnk0x54Pos&) *cp->cObject::m_unk0x54).VTable0x14(); // match-only: call at the use, not FUN_inline_GetPos (block-copy chain, Q24)
+			Vector from = *((cUnk0x54Pos&) *cp->cObject::m_unk0x54).VTable0x14(); // match-only: call at the use, not FUN_inline_GetPos (block-copy chain, Q24)
 			from += sVec3C(0.0f, 3.0f, 0.0f);
 
 			int* next = cp->m_next;
 			for (int j = 4; j != 0; j--, next++) {
 				if (*next && *next <= m_count) {
-					sVec3 to = *((cUnk0x54Pos&) *m_checkPoints[*next - 1]->cObject::m_unk0x54).VTable0x14(); // match-only: as above
+					Vector to = *((cUnk0x54Pos&) *m_checkPoints[*next - 1]->cObject::m_unk0x54).VTable0x14(); // match-only: as above
 					to += sVec3C(0.0f, 3.0f, 0.0f);
 
-					sVec3 a = from;
+					Vector a = from;
 					a -= to;
 					float distSq = a.m_x * a.m_x + (a.m_y * a.m_y + a.m_z * a.m_z);
 
@@ -608,7 +608,7 @@ cCheckPointObjectInfo::cCheckPointObjectInfo(cGeneralMobile* p_racer, int p_chec
 }
 
 // FUNCTION: LEGORACERS2 0x4bca80
-sVec3* cCheckPointObjectInfo::FUN_004bca80()
+Vector* cCheckPointObjectInfo::FUN_004bca80()
 {
 	if (!NearestCPDirNormalised) {
 		if (m_distance > 0.001f) {
@@ -617,12 +617,12 @@ sVec3* cCheckPointObjectInfo::FUN_004bca80()
 			NearestCPDirNormalised = 1;
 		}
 		else {
-			sVec3 up;
+			Vector up;
 			up.m_x = 0;
 			up.m_y = 0;
 			up.m_z = 1.0f;
 			NearestCPDirNormalised = 1;
-			(sVec3&) m_direction = up;
+			(Vector&) m_direction = up;
 		}
 	}
 
@@ -636,12 +636,12 @@ void cCheckPointObjectInfo::FUN_004bcb10()
 		FUN_inline_UpdatePos();
 	}
 
-	sVec3 zero;
+	Vector zero;
 	zero.m_x = 0;
 	zero.m_y = 0;
 	zero.m_z = 0;
 	CurrentCPIndex = 0;
-	(sVec3&) m_direction = zero;
+	(Vector&) m_direction = zero;
 	m_distance = 0;
 	m_lap = 0;
 	m_progress = 0;

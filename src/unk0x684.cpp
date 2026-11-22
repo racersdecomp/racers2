@@ -77,16 +77,16 @@ void cEffectCameraShaker::Update(float p_time)
 		if (kart) {
 			sUnk0x684Car* car = kart->m_unk0xa8;
 			if (car) {
-				sVec3 sum;
+				Vector sum;
 				sum.m_x = 0.0f;
 				sum.m_y = 0.0f;
 				sum.m_z = 0.0f;
 				for (int j = 0; j < m_count; j++) {
 					sUnk0x684Item* item = &m_items[j];
-					sVec3 push;
+					Vector push;
 					if (item->m_kind >= 3 && item->m_kind <= 4) {
-						sVec3 d = item->m_pos;
-						sVec3* pos = car->m_unk0x58.VTable0x14();
+						Vector d = item->m_pos;
+						Vector* pos = car->m_unk0x58.VTable0x14();
 						d.m_x = d.m_x - pos->m_x;
 						d.m_y = d.m_y - pos->m_y;
 						d.m_z = d.m_z - pos->m_z;
@@ -153,7 +153,7 @@ void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, float p_c)
 		item->m_unk0x14 = item->m_unk0x10 = p_a;
 		item->m_unk0x20 = item->m_unk0x1c = p_b;
 		item->m_kind = 1;
-		sVec3 zero;
+		Vector zero;
 		zero.m_x = 0;
 		zero.m_y = 0;
 		zero.m_z = 0;
@@ -163,11 +163,11 @@ void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, float p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x470000
-void cEffectCameraShaker::MakeAShake(int p_kind, const sVec3* p_pos, float p_a, float p_b, float p_c, float p_d)
+void cEffectCameraShaker::MakeAShake(int p_kind, const Vector* p_pos, float p_a, float p_b, float p_c, float p_d)
 {
 	sUnk0x684Item* item = GetNextShake();
 	if (item) {
-		sVec3 zero;
+		Vector zero;
 		zero.m_x = 0;
 		zero.m_y = 0;
 		zero.m_z = 0;

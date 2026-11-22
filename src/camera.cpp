@@ -191,7 +191,7 @@ void cCamera::Use()
 
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(&m_rot);
-	sVec3 pos = m_pos;
+	Vector pos = m_pos;
 	FUN_inline_CameraDisplay()->VTable0x38(&matrix, &pos);
 
 	float fov;
@@ -221,9 +221,9 @@ void cCamera::Use()
 }
 
 // FUNCTION: LEGORACERS2 0x4ba370
-float cCamera::GetZOrder(const sVec3* p_point)
+float cCamera::GetZOrder(const Vector* p_point)
 {
-	const sVec3* pos = GetPos();
+	const Vector* pos = GetPos();
 	return (p_point->m_z - pos->m_z) * m_unk0x308.m_z + (p_point->m_y - pos->m_y) * m_unk0x308.m_y +
 		   (p_point->m_x - pos->m_x) * m_unk0x308.m_x;
 }
@@ -285,15 +285,15 @@ void cCamera::SetCameraActive()
 	matrix.FUN_004a4d30(&m_rot);
 
 	for (i = 0; i < world->m_count; i++) {
-		sVec3 normal = local->m_normals[i];
-		sVec3 point = local->m_points[i];
+		Vector normal = local->m_normals[i];
+		Vector point = local->m_points[i];
 		normal.FUN_004a4e00(matrix);
 		point.FUN_004a4e00(matrix);
 		point.m_x += m_pos.m_x;
 		point.m_y += m_pos.m_y;
 		point.m_z += m_pos.m_z;
 		world->m_normals[i] = normal;
-		(sVec3&) world->m_points[i] = point;
+		(Vector&) world->m_points[i] = point;
 	}
 }
 
@@ -308,7 +308,7 @@ void cCamera::SetDimensions(sViewport p_viewport)
 void cCamera::StoreSubFrameState(int p_pos, int p_rot)
 {
 	const sQuat* rot = (const sQuat*) p_rot;
-	sVec3 pos = *(const sVec3*) p_pos;
+	Vector pos = *(const Vector*) p_pos;
 	pos.m_x += m_unk0x330.m_x;
 	pos.m_y += m_unk0x330.m_y;
 	pos.m_z += m_unk0x330.m_z;
@@ -359,7 +359,7 @@ void cCamera::FUN_004ba9f0()
 		return;
 	}
 
-	sVec3 delta = cMobileBody::m_pos;
+	Vector delta = cMobileBody::m_pos;
 	delta -= m_unk0x5c;
 	delta *= 1.0f / g_unk0x5790d4;
 	m_unk0xc0 = delta;
@@ -404,7 +404,7 @@ int cCamera::FUN_004bab60(cMobileBody* p_target)
 
 	// Written per component like the lines below (the Mul helper's three no-code float entries moved the
 	// 81-entry scheduling window cut, Q25).
-	sVec3 pos;
+	Vector pos;
 	pos.m_x = dir.m_x * back;
 	pos.m_y = dir.m_y * back;
 	pos.m_z = dir.m_z * back;
@@ -445,7 +445,7 @@ int cCamera::CameraBackAbove(cMobileBody* p_target)
 	FUN_inline_AddTo(pos, *p_target->GetPos());
 	SetPos(&pos);
 
-	sVec3 look = *p_target->GetPos();
+	Vector look = *p_target->GetPos();
 	look.m_y += 0.8f;
 	sQuat rot = *GetRot();
 	rot.CreateLineOfSightOri(look, *GetPos(), sVec3C(0.0f, 1.0f, 0.0f), 0);
@@ -490,7 +490,7 @@ int cCamera::FlyCamera()
 
 	speed *= m_unk0x320;
 
-	sVec3 pos = *GetPos();
+	Vector pos = *GetPos();
 	pos.m_x += dir.m_x * speed;
 	pos.m_y += dir.m_y * speed;
 	pos.m_z += dir.m_z * speed;
@@ -512,11 +512,11 @@ int cCamera::FlyCamera()
 // FUNCTION: LEGORACERS2 0x4baf90
 int cCamera::PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target)
 {
-	sVec3 pos = *p_other->GetPos();
+	Vector pos = *p_other->GetPos();
 	((cMobileBody*) m_unk0x184->m_unk0x54)->GetPos();
 
 	if (p_other != (cMobileBody*) this) {
-		sVec3 offset = m_unk0x33c;
+		Vector offset = m_unk0x33c;
 		sMatrix33 matrix;
 		matrix.FUN_004a4d30(p_other->GetRot());
 		offset.FUN_004a4e00(matrix);
@@ -527,7 +527,7 @@ int cCamera::PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target)
 
 	SetPos(&pos);
 
-	sVec3 look = *p_target->GetPos();
+	Vector look = *p_target->GetPos();
 	sQuat rot = *GetRot();
 	sQuat current = *GetRot();
 	rot.CreateLineOfSightOri(look, pos, sVec3C(0.0f, 1.0f, 0.0f), 0);
@@ -538,7 +538,7 @@ int cCamera::PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target)
 }
 
 // FUNCTION: LEGORACERS2 0x4bb120
-int cCamera::PointAtThereFromHere(const sVec3* p_a, const sVec3* p_b, const sVec3* p_c)
+int cCamera::PointAtThereFromHere(const Vector* p_a, const Vector* p_b, const Vector* p_c)
 {
 	SetPos(p_a);
 	sQuat rot = *GetRot();

@@ -52,12 +52,12 @@ struct sCharLightVec4 : public sVec4 {
 };
 
 struct sCharLight : public sUnk0x570d88 {
-	sCharLight(const sVec4& p_a, const sVec4& p_b, const sVec4& p_c, const sVec3& p_dir)
+	sCharLight(const sVec4& p_a, const sVec4& p_b, const sVec4& p_c, const Vector& p_dir)
 	{
 		*(sVec4*) &m_diffuse = p_a;
 		*(sVec4*) &m_specular = p_b;
 		*(sVec4*) &m_ambient = p_c;
-		*(sVec3*) &m_direction = p_dir;
+		*(Vector*) &m_direction = p_dir;
 	}
 };
 
@@ -753,9 +753,9 @@ void cCharacterBuilderManager::SetUpCamera()
 	((cUnk0x4ba810*) m_unk0x2724)->SetDimensions(sUnk0x4ba810Rect(x, y, w, h));
 	((cUnk0x4ba810*) m_unk0x2724)->m_fov = 47.5f;
 	((cUnk0x4ba810*) m_unk0x2724)->SetCameraActive();
-	sVec3 up = { 0.0f, 1.0f, 0.0f };
-	sVec3 target = { 0.0f, 0.5f, 0.0f };
-	sVec3 eye = { -0.8f, 1.3f, 2.4f };
+	Vector up = { 0.0f, 1.0f, 0.0f };
+	Vector target = { 0.0f, 0.5f, 0.0f };
+	Vector eye = { -0.8f, 1.3f, 2.4f };
 	((cUnk0x4ba810*) m_unk0x2724)->PointAtThereFromHere(&eye, &target, &up);
 }
 

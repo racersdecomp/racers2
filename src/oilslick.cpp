@@ -155,7 +155,7 @@ int cWeaponOilslick::VTable0x18(float p_dt)
 			for (i = 0; i < count; i++) {
 				cBonusKart* kart = gpRaceData->m_karts[i];
 				if (kart->m_unk0xdc == 1 && (int) kart != (int) m_unk0x190) {
-					sVec3 p = *kart->m_unk0x1e8->GetPos();
+					Vector p = *kart->m_unk0x1e8->GetPos();
 					float dx = p.m_x - m_unk0x208.m_x;
 					float dy = p.m_y - m_unk0x208.m_y;
 					p.m_z -= m_unk0x208.m_z;
@@ -183,12 +183,12 @@ void cWeaponOilslick::Render()
 // FUNCTION: LEGORACERS2 0x488d90
 int cWeaponOilslick::FUN_00488d90()
 {
-	sVec3 n;
-	sVec3 hit;
-	sVec3 from = *((cOilOwner*) m_unk0x190)->VTable0x54();
+	Vector n;
+	Vector hit;
+	Vector from = *((cOilOwner*) m_unk0x190)->VTable0x54();
 	hit = from;
-	sVec3& u = from;
-	sVec3& w = hit;
+	Vector& u = from;
+	Vector& w = hit;
 	if (((cOilOwner*) m_unk0x190)->m_unk0x64 != 1 && ((cOilOwner*) m_unk0x190)->m_unk0x64 != 5) {
 		return 0;
 	}
@@ -203,7 +203,7 @@ int cWeaponOilslick::FUN_00488d90()
 
 	((cUnk0x4c4200*) gpRaceData->m_unk0x48)->GetSupportPoint(&from, &hit, &n);
 
-	sVec3* pos = &m_unk0x208;
+	Vector* pos = &m_unk0x208;
 	*pos = n;
 	pos->m_y = pos->m_y * 0.1f;
 	pos->m_x = pos->m_x * 0.1f;

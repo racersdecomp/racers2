@@ -71,15 +71,15 @@ struct sTorForce {
 // Point tables of the funnel (their destructors are the empty functions 0x488860 - 0x488880).
 struct sTorCentres {
 	~sTorCentres() {}
-	sVec3 m_p[8];
+	Vector m_p[8];
 };
 struct sTorRings {
 	~sTorRings() {}
-	sVec3 m_p[8][16];
+	Vector m_p[8][16];
 };
 struct sTorWhisps {
 	~sTorWhisps() {}
-	sVec3 m_p[7][14];
+	Vector m_p[7][14];
 };
 
 // FUNCTION: LEGORACERS2 0x486b90
@@ -351,8 +351,8 @@ int cWeaponNemesis::VTable0x18(float p_time)
 		}
 		if (m_unk0x4594 & 1) {
 			cGeneralMobile* kart = TorField<cGeneralMobile*>(m_unk0x190, 0x1e8);
-			sVec3 base = *kart->GetPos();
-			sVec3 off;
+			Vector base = *kart->GetPos();
+			Vector off;
 			off.m_x = 0.0f;
 			off.m_y = 0.0f;
 			off.m_z = -3.0f;
@@ -380,7 +380,7 @@ int cWeaponNemesis::VTable0x18(float p_time)
 				sTorForce force;
 				force.m_kind = 1;
 				force.m_mag = 15.0f;
-				*(sVec3*) &force.m_x = sVec3C(0.0f, 0.0f, 0.0f);
+				*(Vector*) &force.m_x = sVec3C(0.0f, 0.0f, 0.0f);
 				((cTorKart*) m_unk0x190)->VTable0x80(m_unk0x180, 0, (float*) &force);
 				m_unk0x188 = 5;
 				m_unk0x194 = 0.0f;
@@ -432,7 +432,7 @@ int cWeaponNemesis::VTable0x18(float p_time)
 		m_unk0x459c->VTable0x18(p_time, p_time);
 		float s = m_unk0x1a4 * 0.5f;
 		float lo = -s;
-		sVec3 pos = m_unk0x198;
+		Vector pos = m_unk0x198;
 		pos.m_x = FUN_inline_TorRange(GetRandomWrapper(), lo, s) + pos.m_x;
 		pos.m_y = FUN_inline_TorRange(GetRandomWrapper(), 0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
 		// match-only: -s here, lo above: the original copies lo's slot into the z call's parameter (inventory)
@@ -462,7 +462,7 @@ int cWeaponNemesis::VTable0x24()
 		cTorKart* racer = (cTorKart*) gpRaceData->m_players[i];
 		if (racer != (cTorKart*) m_unk0x190) {
 			cGeneralMobile* kart = TorField<cGeneralMobile*>(racer, 0x1e8);
-			sVec3 d = *kart->GetPos();
+			Vector d = *kart->GetPos();
 			d -= m_unk0x198;
 			float dist2 = d.FUN_inline_LengthSq();
 			if (dist2 <= range2) {
@@ -487,14 +487,14 @@ int cWeaponNemesis::VTable0x24()
 			}
 		}
 	}
-	sVec3* centre = &m_unk0x198;
+	Vector* centre = &m_unk0x198;
 	int count = pCollisionSystem->VTable0x08(centre, g_unk0x533830, (int) g_unk0x575698);
 	int* entry = g_unk0x575698;
 	if (count > 0) {
 		int left = count;
 		do {
 			cMobileBody* item = (cMobileBody*) *entry;
-			sVec3 p = *item->GetPos();
+			Vector p = *item->GetPos();
 			float dx = p.m_x - centre->m_x;
 			float dy = p.m_y - centre->m_y;
 			p.m_z = p.m_z - centre->m_z;
@@ -503,7 +503,7 @@ int cWeaponNemesis::VTable0x24()
 				int type = other->VTable0x04();
 				if ((type < 0x400 || (type & 0x7f) == 2) && type != -4) {
 					other = (cGeneralMobile*) item->m_owner;
-					sVec3 v = *other->GetPos();
+					Vector v = *other->GetPos();
 					v -= *centre;
 					float len = (float) sqrt(v.FUN_00431ef0(v));
 					float f = (g_unk0x533830 - len) * g_unk0x5753f8;
@@ -526,7 +526,7 @@ int cWeaponNemesis::VTable0x24()
 					v.m_y = 0.0f;
 					v *= 1.0f / len;
 					v *= 1.0f / g_unk0x5790d4;
-					sVec3 w = v;
+					Vector w = v;
 					v *= t;
 					v *= -10.0f;
 					float wz = w.m_z;
@@ -563,11 +563,11 @@ int cWeaponNemesis::VTable0x24()
 void cWeaponNemesis::Render()
 {
 	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
-		sVec3 pos;
+		Vector pos;
 		if (m_unk0x4594 & 1) {
 			cGeneralMobile* kart = TorField<cGeneralMobile*>(m_unk0x190, 0x1e8);
-			sVec3 base = TorField<sVec3>(kart->m_unk0x48, 0x9c);
-			sVec3 off;
+			Vector base = TorField<Vector>(kart->m_unk0x48, 0x9c);
+			Vector off;
 			off.m_x = 0.0f;
 			off.m_y = 0.0f;
 			off.m_z = -3.0f;
@@ -602,7 +602,7 @@ void cWeaponNemesis::Render()
 		float size = m_unk0x1a4;
 		int j;
 		for (k = 0; k < 8; k++) {
-			sVec3* c = &WhorlCentreLevels.m_p[k];
+			Vector* c = &WhorlCentreLevels.m_p[k];
 			float radius = size * 0.3f;
 			size = size * 1.5f;
 			float a1 = m_unk0x1b8;
@@ -623,12 +623,12 @@ void cWeaponNemesis::Render()
 				step = step * 15.0f;
 				int n = 0;
 				for (j = 0; j < 7; j++) {
-					sVec3& v = CirclePoints.m_p[k][n];
+					Vector& v = CirclePoints.m_p[k][n];
 					v.m_x = (float) cos(b1) * rad * 1.1f + c->m_x;
 					v.m_y = (float) cos(b2) * rad * 0.1f + c->m_y;
 					v.m_z = (float) sin(b1) * rad * 1.1f + c->m_z;
 					n++;
-					sVec3& u = CirclePoints.m_p[k][n];
+					Vector& u = CirclePoints.m_p[k][n];
 					u = CirclePoints.m_p[k][n - 1];
 					u.m_y = lift + u.m_y;
 					n++;
@@ -637,7 +637,7 @@ void cWeaponNemesis::Render()
 				}
 			}
 		}
-		// match-only: the vertex positions are copied as sVec3 structs (3-dword block copies).
+		// match-only: the vertex positions are copied as Vector structs (3-dword block copies).
 		for (k = 0; k < 7; k++) {
 			sTornadoQuad* row = &m_unk0x1dc[k * 16];
 			sTornadoQuad* quad = row;
@@ -647,10 +647,10 @@ void cWeaponNemesis::Render()
 				if (next >= 16) {
 					next = 0;
 				}
-				*(sVec3*) &q->m_v[0] = WhorlPoints.m_p[k][j];
-				*(sVec3*) &q->m_v[2] = WhorlPoints.m_p[k + 1][j];
-				*(sVec3*) &q->m_v[1] = WhorlPoints.m_p[k][next];
-				*(sVec3*) &q->m_v[3] = WhorlPoints.m_p[k + 1][next];
+				*(Vector*) &q->m_v[0] = WhorlPoints.m_p[k][j];
+				*(Vector*) &q->m_v[2] = WhorlPoints.m_p[k + 1][j];
+				*(Vector*) &q->m_v[1] = WhorlPoints.m_p[k][next];
+				*(Vector*) &q->m_v[3] = WhorlPoints.m_p[k + 1][next];
 				q->m_texture = m_unk0x32dc[(m_unk0x1b0 + j) % 16];
 				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, quad, 100);
 				quad++;
@@ -658,14 +658,14 @@ void cWeaponNemesis::Render()
 		}
 		for (k = 0; k < 7; k++) {
 			sTornadoQuad* quad = &m_unk0x331c[k * 6];
-			sVec3* b = CirclePoints.m_p[k];
-			sVec3* c = b + 1;
+			Vector* b = CirclePoints.m_p[k];
+			Vector* c = b + 1;
 			for (j = 0; j < 6; j++) {
 				sTornadoQuad* q = &m_unk0x331c[k * 6 + j];
-				*(sVec3*) &q->m_v[0] = b[0];
-				*(sVec3*) &q->m_v[1] = c[1];
-				*(sVec3*) &q->m_v[2] = c[0];
-				*(sVec3*) &q->m_v[3] = c[2];
+				*(Vector*) &q->m_v[0] = b[0];
+				*(Vector*) &q->m_v[1] = c[1];
+				*(Vector*) &q->m_v[2] = c[0];
+				*(Vector*) &q->m_v[3] = c[2];
 				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, quad, 100);
 				quad++;
 				b += 2;

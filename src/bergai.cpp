@@ -227,12 +227,12 @@ void cLegoBergRacer::ModeRunning(float p_time)
 	}
 }
 
-void cLegoBergRacer::VTable0x5c(sVec3* p_pos, int p_flag)
+void cLegoBergRacer::VTable0x5c(Vector* p_pos, int p_flag)
 {
 	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x20(p_pos);
 	if (p_flag) {
-		sVec3* dst = &m_unk0x14c;
-		sVec3* pos = ((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x14();
+		Vector* dst = &m_unk0x14c;
+		Vector* pos = ((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x14();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;

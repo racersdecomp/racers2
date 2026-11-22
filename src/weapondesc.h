@@ -21,7 +21,7 @@ struct sWeaponDescInit : public sMobileDescInit {
 // copied from a temporary, the two vectors from inline-built temporaries, the floats as immediates.
 // SIZE 0x60
 struct sSpinnerDescInit {
-	sSpinnerDescInit(const sObjectDescHeader& p_head, const sVec3& p_axis, float p_speed, const sVec3& p_direction,
+	sSpinnerDescInit(const sObjectDescHeader& p_head, const Vector& p_axis, float p_speed, const Vector& p_direction,
 		float p_range, float p_moveSpeed, float p_start)
 		: m_head(p_head), m_axis(p_axis), m_speed(p_speed), m_direction(p_direction), m_range(p_range),
 		  m_moveSpeed(p_moveSpeed), m_start(p_start)
@@ -29,9 +29,9 @@ struct sSpinnerDescInit {
 	}
 
 	sObjectDescHeader m_head; // 0x00
-	sVec3 m_axis;             // 0x34
+	Vector m_axis;             // 0x34
 	float m_speed;            // 0x40
-	sVec3 m_direction;        // 0x44
+	Vector m_direction;        // 0x44
 	float m_range;            // 0x50
 	float m_moveSpeed;        // 0x54
 	float m_start;            // 0x58

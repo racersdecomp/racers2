@@ -22,7 +22,7 @@ struct sUnk0x44cb90 {
 	float m_unk0x00;  // 0x00
 	float m_unk0x04;  // 0x04
 	int m_unk0x08;    // 0x08, not touched by the reset
-	sVec3 m_unk0x0c;  // 0x0c
+	Vector m_unk0x0c;  // 0x0c
 };
 
 // The object a sUnk0x44cbe0 points at: a vehicle. Only the touched fields are declared.

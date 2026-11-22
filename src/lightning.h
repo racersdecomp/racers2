@@ -137,7 +137,7 @@ public:
 	}
 	void UnloadTexture(int p_tex, int p_flag) { ((cRenderer*) this)->UnloadTexture(p_tex, p_flag); }
 	void UnloadMaterial(int p_material) { ((cRenderer*) this)->UnloadMaterial(p_material); }
-	int FUN_004bdf00(const sVec3* p_pos) { return ((cRenderer*) this)->FUN_004bdf00((sVec3*) p_pos); }
+	int FUN_004bdf00(const Vector* p_pos) { return ((cRenderer*) this)->FUN_004bdf00((Vector*) p_pos); }
 
 	char m_unk0x04[0x78];       // 0x04
 	class cLightningQueue* m_unk0x7c; // 0x7c
@@ -162,8 +162,8 @@ struct sLightningDesc {
 	sLightningDesc() : m_head(0, String24("NoName"), String24(g_unk0x553888)) {}
 
 	sObjectDescHeader m_head; // 0x00
-	sVec3 m_start;            // 0x34
-	sVec3 m_end;              // 0x40
+	Vector m_start;            // 0x34
+	Vector m_end;              // 0x40
 	int m_numBolts;           // 0x4c 1 - 4
 	int m_numPoints;          // 0x50 points per bolt, at most 0x20
 	float m_unk0x54;          // 0x54 width of the ribbon
@@ -195,9 +195,9 @@ public:
 	int m_unk0x608;                 // 0x608 which curve is the newer
 	sLightningDesc* m_desc;         // 0x60c
 	sVec3C m_unk0x610[0x20];        // 0x610 points of the bolt
-	sVec3 m_unk0x790;               // 0x790 side vector
-	sVec3 m_unk0x79c;               // 0x79c up vector
-	sVec3 m_unk0x7a8;               // 0x7a8 centre
+	Vector m_unk0x790;               // 0x790 side vector
+	Vector m_unk0x79c;               // 0x79c up vector
+	Vector m_unk0x7a8;               // 0x7a8 centre
 	float m_unk0x7b4;               // 0x7b4 bounding radius
 	float m_unk0x7b8;               // 0x7b8 wave phase
 	float m_unk0x7bc;               // 0x7bc wave phase per update

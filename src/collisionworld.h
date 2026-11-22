@@ -35,7 +35,7 @@ public:
 // SIZE 0x10
 class scPartitioner {
 public:
-	scPartitioner(int p_a, sVec3* p_b, float p_c, int p_poolSize, int p_d, int p_unused);
+	scPartitioner(int p_a, Vector* p_b, float p_c, int p_poolSize, int p_d, int p_unused);
 
 	int FUN_004f5260(scPartitionerInfo* p_item);
 	int AddMobile(scPartitionerInfo* p_item);
@@ -44,8 +44,8 @@ public:
 	void FUN_004f5330(scPartitionerInfo* p_item);
 	void FUN_004f5340(scPartitionerInfo* p_item);
 	void Intersect();
-	int GetClosestMobiles(sVec3* p_centre, float p_radius, int p_a);
-	int RayIntersect(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result);
+	int GetClosestMobiles(Vector* p_centre, float p_radius, int p_a);
+	int RayIntersect(Vector* p_start, Vector* p_end, sUnk0x4f53e0* p_result);
 
 	scPartitionerStatic* m_unk0x00; // 0x00
 	scPartitionerMobile* m_unk0x04;    // 0x04

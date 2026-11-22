@@ -843,7 +843,7 @@ static inline float TrigCos(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x4dddc0
-void FUN_004dddc0(const sVec3* p_angles, float* p_out)
+void FUN_004dddc0(const Vector* p_angles, float* p_out)
 {
 	float sx = TrigSin(p_angles->m_x);
 	float cx = TrigCos(p_angles->m_x);
@@ -920,7 +920,7 @@ void cDisplay::VTable0x02c(const float* p_quat, const float* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4de080
-void cDisplay::VTable0x030(const sMatrix33* p_rot, const sVec3* p_pos)
+void cDisplay::VTable0x030(const sMatrix33* p_rot, const Vector* p_pos)
 {
 	float* m = m_matrices[1].m_m;
 	FUN_inline_SetFloat(&m[0], p_rot->m_m[0][0]);
@@ -961,11 +961,11 @@ inline float FUN_inline_Cot(float p_angle)
 }
 
 // FUNCTION: LEGORACERS2 0x4de160
-void cDisplay::VTable0x038(const sMatrix33* p_rot, const sVec3* p_pos)
+void cDisplay::VTable0x038(const sMatrix33* p_rot, const Vector* p_pos)
 {
 	sMatrix33 transposed;
 	transposed.Transpose(*p_rot);
-	sVec3 negPos;
+	Vector negPos;
 	negPos.m_x = -p_pos->m_x;
 	negPos.m_y = -p_pos->m_y;
 	negPos.m_z = -p_pos->m_z;
@@ -989,8 +989,8 @@ void cDisplay::VTable0x038(const sMatrix33* p_rot, const sVec3* p_pos)
 	view[15] = 1.0f;
 	m_device->SetTransform(D3DTS_VIEW, (D3DMATRIX*) view);
 	float* world = m_matrices[0].m_m;
-	sVec3 zero = {0.0f, 0.0f, 0.0f};
-	sVec3 angles = {0.0f, 0.0f, 0.0f};
+	Vector zero = {0.0f, 0.0f, 0.0f};
+	Vector angles = {0.0f, 0.0f, 0.0f};
 	FUN_inline_SetFloat(&world[0], p_rot->m_m[0][0]);
 	FUN_inline_SetFloat(&world[1], p_rot->m_m[1][0]);
 	FUN_inline_SetFloat(&world[2], p_rot->m_m[2][0]);
@@ -1102,10 +1102,10 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 	p_call->m_unk0x08 = (float*) cMemorySystem::GetMemorySys()->GetMemory(FUN_inline_BumpVerts(p_call) * 0x18, "Bump map vectors");
 	float* faces = (float*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_BumpFaces(p_call) * 0x18, "FaceDirections");
 	unsigned short* index = indices->m_unk0x10;
-	sVec3 t;
-	sVec3 b;
-	sVec3* tangent = (sVec3*) faces;
-	sVec3* binormal = (sVec3*) faces + p_call->m_unk0x00;
+	Vector t;
+	Vector b;
+	Vector* tangent = (Vector*) faces;
+	Vector* binormal = (Vector*) faces + p_call->m_unk0x00;
 	unsigned int n;
 	if (source->VTable0x04(0, FUN_inline_BumpVerts(p_call), 0, 0) == 1) {
 		for (n = 0; n < p_call->m_unk0x00; n++) {
@@ -1149,15 +1149,15 @@ void cDisplay::VTable0x084(sDrawCall* p_call)
 		}
 		p_call->m_source->VTable0x08(0);
 	}
-	tangent = (sVec3*) faces;
-	binormal = (sVec3*) faces + p_call->m_unk0x00;
-	sVec3* out = (sVec3*) p_call->m_unk0x08;
+	tangent = (Vector*) faces;
+	binormal = (Vector*) faces + p_call->m_unk0x00;
+	Vector* out = (Vector*) p_call->m_unk0x08;
 	for (n = 0; n < p_call->m_unk0x02; n++) {
 		t = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		unsigned short* faceIndex = indices->m_unk0x10;
-		sVec3* fb = binormal;
-		sVec3* ft = tangent;
+		Vector* fb = binormal;
+		Vector* ft = tangent;
 		for (unsigned int f = p_call->m_unk0x00; f > 0; f--) {
 			for (int corner = 3; corner != 0; corner--) {
 				if (*faceIndex++ == n) {
@@ -1208,13 +1208,13 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		world.FUN_inline_SetColumn(0, m_matrices[1].m_m[0], m_matrices[1].m_m[1], m_matrices[1].m_m[2]);
 		world.FUN_inline_SetColumn(1, m_matrices[1].m_m[4], m_matrices[1].m_m[5], m_matrices[1].m_m[6]);
 		world.FUN_inline_SetColumn(2, m_matrices[1].m_m[8], m_matrices[1].m_m[9], m_matrices[1].m_m[10]);
-		sVec3 dir;
+		Vector dir;
 		dir.m_x = (float) sin(g_unk0x67bd60);
 		dir.m_y = 1.0f;
 		dir.m_z = (float) cos(g_unk0x67bd60);
 		dir.FUN_004a4c80();
 		g_unk0x67bd60 += 0.02f;
-		sVec3 up;
+		Vector up;
 		up.m_x = 0.0f;
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
@@ -1226,7 +1226,7 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		if (source->VTable0x04(0, count, 0, 0) == 1) {
 			source->VTable0x4c(0);
 			for (; count > 0; count--) {
-				sVec3 n = *(sVec3*) source->VTable0x60();
+				Vector n = *(Vector*) source->VTable0x60();
 				n.FUN_004a4e00(m);
 				// The colour is built in the parameter's stack slot; its top byte keeps whatever
 				// was there (the high byte of p_call).
@@ -1287,7 +1287,7 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		cTexture* texture = &m_textures[m_unk0x22cdc[index]];
 		float scaleU = 1.0f / (float) texture->m_width;
 		float scaleV = 1.0f / (float) texture->m_height;
-		sVec3 dir;
+		Vector dir;
 		dir.m_x = (float) sin(g_unk0x67bd64);
 		dir.m_y = 1.0f;
 		dir.m_z = (float) cos(g_unk0x67bd64);
@@ -2395,7 +2395,7 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 }
 
 // FUNCTION: LEGORACERS2 0x4e18a0
-void cDisplay::VTable0x168(int p_index, const sMatrix33* p_rot, const sVec3* p_pos)
+void cDisplay::VTable0x168(int p_index, const sMatrix33* p_rot, const Vector* p_pos)
 {
 	sMatrixSlot* slot = &m_unk0xc70a4[p_index];
 	FUN_inline_SetFloat(&slot->m_m[0], p_rot->m_m[0][0]);

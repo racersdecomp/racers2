@@ -204,9 +204,9 @@ void cSandyBonusGame::StateDrivingSolo(float p_time)
 		if (0 < m_unk0xd8) {
 			for (; i < m_unk0xd8; i++) {
 				if (m_unk0x1b8[i] == 0 || m_unk0x1b8[i] == 1) {
-					sVec3 pos = *m_unk0xe0->VTable0x54();
-					sVec3* q = m_people[i]->GetPos();
-					sVec3 d;
+					Vector pos = *m_unk0xe0->VTable0x54();
+					Vector* q = m_people[i]->GetPos();
+					Vector d;
 					d.m_x = pos.m_x - q->m_x;
 					d.m_y = pos.m_y - q->m_y;
 					d.m_z = pos.m_z - q->m_z;
@@ -240,9 +240,9 @@ void cSandyBonusGame::StateDrivingWithPassenger(float p_time)
 {
 	PutThePassengerInTheTaxi();
 
-	sVec3 t = *m_unk0x15c[m_unk0x1f8]->GetPos();
-	sVec3* b = m_unk0xe0->VTable0x54();
-	sVec3 d;
+	Vector t = *m_unk0x15c[m_unk0x1f8]->GetPos();
+	Vector* b = m_unk0xe0->VTable0x54();
+	Vector d;
 	d.m_x = t.m_x - b->m_x;
 	d.m_y = t.m_y - b->m_y;
 	d.m_z = t.m_z - b->m_z;
@@ -411,7 +411,7 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 	cBonusPerson* person = m_people[m_unk0x1f8];
 	sQuat* rot = m_unk0xe0->m_unk0x1f8->GetRot();
 	sBonusPlayerSlot* slot = gpRaceData->FUN_inline_BonusSlot(m_unk0xe0->m_unk0x58);
-	sVec3 v = slot->m_unk0x00;
+	Vector v = slot->m_unk0x00;
 	sMatrix33 m;
 
 	v.m_x = v.m_x + 1.2f;
@@ -420,7 +420,7 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 	m.FUN_004a4d30(rot);
 	v.FUN_004a4e00(m);
 
-	sVec3* pos = m_unk0xe0->m_unk0x1f8->GetPos();
+	Vector* pos = m_unk0xe0->m_unk0x1f8->GetPos();
 	v.m_x = v.m_x + pos->m_x;
 	v.m_y = v.m_y + pos->m_y;
 	v.m_z = v.m_z + pos->m_z;
@@ -471,7 +471,7 @@ void cSandyBonusGame::MakeThePassengerStandUpAgain()
 void cSandyBonusGame::PutThePassengerByTheStopSign()
 {
 	cBonusPerson* target = m_unk0x15c[m_unk0x1f8];
-	sVec3 v;
+	Vector v;
 	sMatrix33 m;
 
 	v.m_x = 0.5f;
@@ -480,7 +480,7 @@ void cSandyBonusGame::PutThePassengerByTheStopSign()
 	m.FUN_004a4d30(target->GetRot());
 	v.FUN_004a4e00(m);
 
-	sVec3* pos = target->GetPos();
+	Vector* pos = target->GetPos();
 	v.m_x = v.m_x + pos->m_x;
 	v.m_y = v.m_y + pos->m_y;
 	v.m_z = v.m_z + pos->m_z;
@@ -495,7 +495,7 @@ void cSandyBonusGame::PutThePassengerByTheStopSign()
 // FUNCTION: LEGORACERS2 0x499280
 void cSandyBonusGame::FUN_00499280()
 {
-	sVec3 v;
+	Vector v;
 
 	v.m_x = 0;
 	v.m_y = 0;
@@ -524,8 +524,8 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 	body->m_unk0x0c &= ~1;
 
 	sMatrix33* m = m_unk0xe0->m_unk0x1f8->GetMatrix();
-	sVec3 t;
-	sVec3 v;
+	Vector t;
+	Vector v;
 
 	float fx = m->m_m[0][1];
 	float fy = m->m_m[1][1];
@@ -542,7 +542,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 	t.m_z = t.m_z + t.m_z;
 	person->SetExternalForce(&v);
 
-	sVec3 w = *body->GetPos();
+	Vector w = *body->GetPos();
 
 	w += t;
 	body->SetPos(&w);
@@ -566,7 +566,7 @@ void cSandyBonusGame::VTable0x6c()
 void cSandyBonusGame::Render()
 {
 	if (m_unk0x204 != -1) {
-		sVec3 v = *m_people[m_unk0x204]->cObject::m_unk0x54->GetPos();
+		Vector v = *m_people[m_unk0x204]->cObject::m_unk0x54->GetPos();
 
 		v.m_y = k_unk0x53477c + v.m_y;
 

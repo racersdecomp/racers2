@@ -126,12 +126,12 @@ struct sMiniFigShieldDesc {
 
 // Contact record handed to the body's collision slot (0x451640). Provisional.
 struct sMiniFigContact {
-	sVec3 m_unk0x00;               // 0x00
-	sVec3 m_unk0x0c;               // 0x0c
+	Vector m_unk0x00;               // 0x00
+	Vector m_unk0x0c;               // 0x0c
 	char m_unk0x18[0x28 - 0x18];   // 0x18
 	cMobileBody* m_unk0x28;        // 0x28
 	cMobileBody* m_unk0x2c;        // 0x2c
-	sVec3 m_unk0x30;               // 0x30
+	Vector m_unk0x30;               // 0x30
 };
 
 // What the body's slot 3 (0x0c) takes as its first argument.
@@ -169,7 +169,7 @@ struct sMiniFigColour {
 	unsigned char m_bytes[4];
 };
 
-// Length of a vector (0x4403a0; same as sVec3 in 0x4af2b0, a separate copy).
+// Length of a vector (0x4403a0; same as Vector in 0x4af2b0, a separate copy).
 class cUnk0x4403a0 {
 public:
 	float FUN_004403a0();
@@ -178,7 +178,7 @@ public:
 // Effect trigger at the pointer 0x5430f8 (unit around 0x4403f0). Provisional.
 class cUnk0x5430f8 {
 public:
-	void FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale); // 0x4403f0 (legobrick.cpp): a spark
+	void FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale); // 0x4403f0 (legobrick.cpp): a spark
 };
 
 extern cUnk0x5430f8* g_unk0x5430f8;
@@ -238,7 +238,7 @@ public:
 // Tracked point the characters walk to (g_unk0x554470->m_unk0x6c). Provisional.
 class cUnk0x46a100 {
 public:
-	void GetDriverPos(sVec3* p_out);
+	void GetDriverPos(Vector* p_out);
 };
 
 // The objects at 0x554470 (unk554470.h cUnk0x554470), 0x5544b4 (bonusgame.h cBonusGameManager), 0x554474
@@ -262,7 +262,7 @@ inline cMiniFigGame* FUN_inline_MiniFigGame() { return (cMiniFigGame*) g_unk0x55
 // Provisional: the tracks table g_unk0x554474 points at (checkpoint positions per index).
 struct sUnk0x554474Entry {
 	char m_unk0x00[0x168]; // 0x00
-	sVec3 m_unk0x168;      // 0x168
+	Vector m_unk0x168;      // 0x168
 };
 
 struct sUnk0x554474Inner {
@@ -283,7 +283,7 @@ extern float g_unk0x579128;
 // Per-character table entry of the table gpRaceData points at (entries 0x344 bytes apart,
 // starting at 0x360). Provisional.
 struct sUnk0x53e3c0Entry {
-	sVec3 m_unk0x00;      // 0x00 (0x360 in the table object)
+	Vector m_unk0x00;      // 0x00 (0x360 in the table object)
 	int m_unk0x0c;        // 0x0c
 	int m_unk0x10;        // 0x10
 	int m_unk0x14;        // 0x14
@@ -310,7 +310,7 @@ struct sCarLink {
 // Provisional: the car's physics state, only the velocity.
 struct sCarPhysics {
 	char m_unk0x00[0x118];  // 0x00
-	sVec3 m_unk0x118;       // 0x118
+	Vector m_unk0x118;       // 0x118
 };
 
 // Force feedback device of a controller. Provisional.
@@ -344,7 +344,7 @@ public:
 class cMiniFigCar : public cObject {
 public:
 	virtual int VTable0x50() { return 0; }          // 0x50
-	virtual sVec3* VTable0x54() { return 0; }       // 0x54
+	virtual Vector* VTable0x54() { return 0; }       // 0x54
 	virtual sQuat* VTable0x58() { return 0; }       // 0x58
 	virtual void VTable0x5c() {}                    // 0x5c
 	virtual void VTable0x60() {}                    // 0x60
@@ -387,16 +387,16 @@ public:
 
 // Members of cLegoMiniFig with inline constructors (the original constructed them in the initialiser
 // list: zero vector, identity rotation).
-struct sMiniFigVec3 : public sVec3 {
+struct sMiniFigVec3 : public Vector {
 	sMiniFigVec3()
 	{
 		m_x = 0.0f;
 		m_y = 0.0f;
 		m_z = 0.0f;
 	}
-	sMiniFigVec3& operator=(const sVec3& p_v)
+	sMiniFigVec3& operator=(const Vector& p_v)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		return *this;
 	}
 };
@@ -404,8 +404,8 @@ struct sMiniFigVec3 : public sVec3 {
 struct sMiniFigQuat : public sQuat {
 	sMiniFigQuat()
 	{
-		sVec3 v = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-		*(sVec3*) this = v;
+		Vector v = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		*(Vector*) this = v;
 		m_w = 1.0f;
 	}
 	sMiniFigQuat& operator=(const sQuat& p_q)
@@ -438,8 +438,8 @@ public:
 	void PickFace(int p_a);
 	void SetNextBuilderAnim(const char* p_name, float p_a, int p_b);
 	void ChangeMiniFigMode(int p_state);
-	void ForceMinifigPosition(const sVec3* p_pos);
-	void DoSeatPositionThing(const sVec3* p_pos);
+	void ForceMinifigPosition(const Vector* p_pos);
+	void DoSeatPositionThing(const Vector* p_pos);
 	void PositionFigHead();
 	void ModeInitDriving();
 	void ModeDriving(float p_time);
@@ -449,7 +449,7 @@ public:
 	void ModeInitCarBuilder();
 	void ModeInitOnFoot();
 	void ModeInitStanding();
-	void FUN_0044fe60(const sVec3* p_vec);
+	void FUN_0044fe60(const Vector* p_vec);
 	void ModeInitNoAnimation();
 	void ModeStanding(float p_time);
 	void MakeTheMiniFigLookSomewhereInteresting();
@@ -527,7 +527,7 @@ public:
 	int m_unk0x17c;               // 0x17c
 	sUnk0x08 m_unk0x180;          // 0x180
 	int m_unk0x188;               // 0x188
-	sVec3 m_unk0x18c;             // 0x18c
+	Vector m_unk0x18c;             // 0x18c
 };
 
 #endif // MINIFIG_H
