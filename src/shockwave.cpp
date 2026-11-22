@@ -147,6 +147,7 @@ void cWeaponShockwave::ShutDownObject()
 }
 
 // Not annotated: this slot points at the stealth unit's identical forwarder 0x48e020.
+// FUNCTION: LEGORACERS2 0x48e020 FOLDED
 void cWeaponShockwave::VTable0x58(int p_a)
 {
 	cWeapon::VTable0x58(p_a);

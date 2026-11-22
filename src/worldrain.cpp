@@ -913,7 +913,7 @@ void cWorldRainManager::InitialiseObject()
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x46d6f0
+// FUNCTION: LEGORACERS2 0x46d6f0 FOLDED
 int cWorldRainManager::VTable0x18(float p_time)
 {
 	int i;
@@ -937,6 +937,7 @@ void cWorldRainManager::ShutDownObject()
 }
 
 // 0x46ead0 is shared with the snow's identical slot 12 and is not in this unit.
+// FUNCTION: LEGORACERS2 0x46ead0 FOLDED
 void cWorldRainManager::Render()
 {
 	int i;

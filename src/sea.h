@@ -187,6 +187,7 @@ public:
 	cRegisterSea(const char* p_name) : cObjectFactory(p_name) {}
 
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);                                    // 0x4ff880
+	// FUNCTION: LEGORACERS2 0x4c8150 FOLDED
 	virtual int VTable0x08() { return 2; }                                                              // 0x49a730
 	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);              // 0x4ff8b0
 };
