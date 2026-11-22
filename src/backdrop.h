@@ -30,4 +30,7 @@ public:
 	int m_TexturesLoaded;                // 0x38 sprites exist
 };
 
+// Duration of the cross-fade, in seconds (defined in backdrop.cpp).
+extern const float g_backdropFadeTime;
+
 #endif // BACKDROP_H

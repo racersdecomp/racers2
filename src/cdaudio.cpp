@@ -306,7 +306,7 @@ void cPS2SoundInterface::FUN_004ef520()
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x4ef550
+// FUNCTION: LEGORACERS2 0x4ef550 FOLDED
 void cPS2SoundInterface::FUN_004ef550(int)
 {
 }

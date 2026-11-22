@@ -336,7 +336,7 @@ void cCar::VTable0x4c()
 	m_unk0x18c = 0;
 }
 
-// FUNCTION: LEGORACERS2 0x4c8150
+// FUNCTION: LEGORACERS2 0x4c8150 FOLDED
 int cCar::VTable0x40()
 {
 	return 2;

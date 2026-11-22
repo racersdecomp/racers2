@@ -7,6 +7,7 @@
 // Unit 0x498400-0x498540. 0x498400/0x498410 are the maths.h initialiser.
 
 // Same code as cCarCrazeBonusGame::VTable0x60 (0x4983b0): the original's cMarsBonusGame vtable points at it.
+// FUNCTION: LEGORACERS2 0x4983b0 FOLDED
 void cMarsBonusGame::VTable0x60()
 {
 	cBonusGameManager::VTable0x60();

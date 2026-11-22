@@ -56,7 +56,7 @@ def compile_asm(text, unit, work):
     open(c, "w").write(text)
     asm = os.path.join(work, "p.asm")
     cmd = [os.path.join(vc, "Bin", "CL.EXE"), "/nologo", "/TP", "-I" + os.path.join(ROOT, "src"),
-           "-I" + os.path.join(shared, "tools", "dx8sdk", "include"), "/W3", "/DWIN32", "/D_WINDOWS", "/Ox", "/Gf",
+           "-I" + os.path.join(shared, "tools", "dx8sdk", "include"), "/W3", "/DWIN32", "/D_WINDOWS", "/O2",
            "/DNDEBUG", "-MT", "/FAs", "/Fa" + asm, "/Fo" + os.path.join(work, "p.obj"), "-c", c]
     r = subprocess.run(cmd, env=env, capture_output=True, text=True, cwd=work)
     if r.returncode:

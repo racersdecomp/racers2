@@ -9,8 +9,8 @@ that uses [reccmp](https://github.com/isledecomp/reccmp).
 ## Build
 
 - **Generator.** CMake writes NMake makefiles. The configuration is `RelWithDebInfo`, which the
-  top-level `CMakeLists.txt` maps to `/Ox /Gf /Z7 /DNDEBUG` (VC6's `/O2` without `/Gy`, see
-  [COMDAT folding](#comdat-folding)). The base flags are `/W3 /DWIN32 /D_WINDOWS`, the CRT is the
+  top-level `CMakeLists.txt` maps to `/O2 /Z7 /DNDEBUG` (one definition in `cmake/lr2_flags.cmake`, shared with the hook build;
+  `/O2` includes `/Gy`, see [COMDAT folding](#comdat-folding)). The base flags are `/W3 /DWIN32 /D_WINDOWS`, the CRT is the
   static multithreaded one, and the link uses `/incremental:no /debug /OPT:REF /OPT:ICF /MAP`.
   CMake's own default flags are overwritten so none of them leak in.
 - **Sources.** Every `src/*.cpp` is built, plus the vendored Xiph C files and the DirectShow base
@@ -101,30 +101,49 @@ after the split has no callers), and the CRT is linked from our libc rather than
 
 ### COMDAT folding
 
-The original was linked with identical-COMDAT folding, and only some of its functions were COMDATs.
-The evidence, from the original's bytes (identical bodies compared with call targets made absolute):
+The original was compiled with `/O2`, which includes `/Gy` (every function is a COMDAT), and linked
+with identical-COMDAT folding. Game code is built the same way (`cmake/lr2_flags.cmake`, worker lay5;
+before that it was `/Ox /Gf`, which is `/O2` minus `/Gy`). The evidence, from the original's bytes:
 
 - Inline, template and compiler-generated functions are folded across classes: `0x403910`
   (`xor eax, eax; ret`) fills 731 vtable slots, several of them in one vtable, so it cannot be one
   source function; `0x4038d0` (`ret`), `0x409190` (every empty constructor) and others are the same.
-- Out-of-line functions are never folded, not even within one unit: 24 groups of byte-identical
-  functions stay apart (`0x458fc0`/`0x459160` in `carai.cpp`, the two Xiph `_ilog` copies,
-  `0x49a730`/`0x4c8150`), and 200 identical one-byte `ret` destructor thunks of function-local statics
-  stay apart.
+- Out-of-line functions are folded too, across units: `0x43e710`/`0x446640` (mech.cpp and
+  bergai.cpp), `0x46d6f0`/`0x46ead0` (worldrain.cpp and worldsnow.cpp), `0x4983b0` (bonusmars.cpp and
+  bonusxalax.cpp), `0x485f90`, `0x48e020`, and the Xiph static `ilog2`/`ilog` copies. Xiph code calls
+  the game's `ret` at `0x479030` (17 call sites in 0x503000-0x517000).
+- The original has no unreferenced game functions (the gaps are jump tables), which `/OPT:REF` only
+  gives at function level, with `/Gy`. With `/Ox /Gf` our import table had 9 imports the original
+  lacks (code that `/OPT:REF` cannot drop without `/Gy`); with `/O2` it has none, and `.text` is
+  +6 KB instead of +34 KB.
 - The exe has no debug directory, so it was linked without `/debug`, where LINK 6.00 defaults to
   `/OPT:REF`, which implies `/OPT:ICF`.
 
-Measured with LINK 6.00.8447 on small test objects: `/OPT:REF` (or `/OPT:ICF`) folds every pair of
-identical COMDAT functions, within one object or across objects, but only within one kind: external
-`/Gy` functions fold with each other, static ones with each other, and inline (pick-any) ones with
-each other; the `$E` atexit thunks are never folded. The copy that is kept is the one from the
-**second** object, in link order, that contains the function. `/debug` turns both options off unless
-they are given. VC6's `/O2` includes `/Gy`, and cl 12.00 has no `/Gy-` (it reads it as `/Gy` plus an
-unknown option), so every function of an `/O2` object is a COMDAT. `/Ox /Gf` is `/O2` minus `/Gy`:
-out-of-line functions land in the object's one `.text` section, inline functions stay COMDATs. That
-reproduces the original's rule, and the code is the same as with `/O2`. With `/O2` and `/OPT:ICF`
-instead, our link folds out-of-line functions the original keeps apart (37 functions lost their 100%
-and 112 lost their pairing when that was tried).
+Byte-identical functions the original keeps apart are explained by the rules below:
+`0x458fc0`/`0x459160` call a static function (rule 3), the two Xiph `_ilog` copies are one extern and one
+static (rule 1), the 200 one-byte `ret` thunks of function-local statics are `$E` thunks (rule 2), and
+pairs like `0x49a730`/`0x4c8150` have one inline (pick-any) side and one out-of-line side (rule 1).
+
+Measured with LINK 6.00.8447 on small test objects: `/OPT:REF` (or `/OPT:ICF`) folds identical COMDAT
+functions, within one object or across objects (also `.lib` members, and `extern "C"` with C++), with
+three exceptions:
+
+1. Folding happens only within one kind: external `/Gy` functions fold with each other, static ones
+   with each other, and inline (pick-any) ones with each other.
+2. The `$E` atexit thunks are never folded.
+3. A function with a relocation to a static or internal symbol (a static function, a static or
+   namespace-scope `const` variable) is never folded.
+
+Folding is transitive: two callers fold once their callees have folded. `/ORDER` and `/Z7` do not
+block folding. The copy that is kept is the one from the **second** object, in link order, that
+contains the function. `/debug` turns both options off unless they are given. cl 12.00 has no `/Gy-`
+(it reads it as `/Gy` plus an unknown option). The code is the same with `/O2` and `/Ox /Gf`; only
+placement and folding differ.
+
+Switching from `/Ox /Gf` to `/O2` cost 29 functions at 100% (4983 to 4954). All of them are source
+items: functions our build leaves unreferenced (non-virtual where the original's vtable has them),
+or pairs we fold that the original keeps apart (one side should have another kind). See
+`tools/expected_drops/lay5.tsv`.
 
 reccmp pairs one original address with one recomp address. After folding, only the kept copy has
 source lines in the PDB, so an annotation on a copy that was folded away resolves to nothing, and a
