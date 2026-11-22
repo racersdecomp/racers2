@@ -528,8 +528,8 @@ void cMechAIObject::FUN_0045a740()
 			int i = 0;
 			while (i < m_nearCount) {
 				cUnk0x54* body = m_near[i].m_body;
-				m_target = body;
 				char cls = (char) (body->m_owner->m_flags >> 13);
+				m_target = body;
 				if (cls == g_unk0x532254[k]) {
 					switch (cls) {
 					case 5:

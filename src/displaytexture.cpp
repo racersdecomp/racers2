@@ -867,9 +867,9 @@ chosen:
 	}
 	p_texture->m_d3dTextures[1] = 0;
 	p_texture->m_d3dTextures[0] = 0;
-	p_texture->m_unk0x8e = 0;
 	p_texture->m_width = (short) width;
 	p_texture->m_height = (short) height;
+	p_texture->m_unk0x8e = 0;
 	p_texture->m_mip.m_unk2 = p_byte;
 	p_texture->m_mip.m_levels = levels;
 	p_texture->m_d3d.m_bit2 = p_flag1;
