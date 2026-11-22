@@ -33,6 +33,14 @@ float k_unk0x533918 = 3.5f; // external linkage: stores through pointers may ali
 // GLOBAL: LEGORACERS2 0x5758d8
 static float g_unk0x5758d8 = k_unk0x533918 * k_unk0x533918;
 
+
+// Same code as cWeaponIcespikes::ShutDownObject (0x485f90), which the original's vtable shares.
+// FUNCTION: LEGORACERS2 0x485f90 FOLDED
+void cWeaponOilslick::ShutDownObject()
+{
+	cLegoWeapon::ShutDownObject();
+	g_renderer->UnloadTexture(m_unk0x194, 1);
+}
 // FUNCTION: LEGORACERS2 0x488970
 cWeaponOilslick::cWeaponOilslick(sGeneralMobileDesc* p_desc)
 	: cLegoWeapon(p_desc)
@@ -76,14 +84,6 @@ void cWeaponOilslick::InitialiseObject()
 	FUN_inline_SetFlag(&m_flags, 4);
 
 	FUN_inline_SetFlag(&m_flags, 2);
-}
-
-// Same code as cWeaponIcespikes::ShutDownObject (0x485f90), which the original's vtable shares.
-// FUNCTION: LEGORACERS2 0x485f90 FOLDED
-void cWeaponOilslick::ShutDownObject()
-{
-	cLegoWeapon::ShutDownObject();
-	g_renderer->UnloadTexture(m_unk0x194, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x488b00 FOLDED

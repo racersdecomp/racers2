@@ -32,113 +32,6 @@ cEffectFlameTrails::cEffectFlameTrails() : m_count(0), m_mesh(0)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x475fe0
-void cEffectFlameTrails::VTable0x10()
-{
-	cRenderGroup* mesh = m_mesh;
-	if (mesh) {
-		delete mesh;
-		m_mesh = 0;
-	}
-
-	for (int i = 7; i >= 0; i--) {
-		g_renderer->UnloadTexture(m_textures[i], 1);
-	}
-
-	g_renderer->UnloadMaterial(m_material);
-}
-
-// FUNCTION: LEGORACERS2 0x476040
-void cEffectFlameTrails::Reset()
-{
-	m_count = 0;
-	m_frame = 0;
-	int step = FUN_inline_FloatToInt((g_unk0x579114 * 0.0125f) * 65536.0f);
-	TextureFrameMax = 0x80000;
-	TextureFrameDelta = step;
-	UpdateIntensities = 0;
-}
-
-// FUNCTION: LEGORACERS2 0x4761e0
-void cEffectFlameTrails::VTable0x08()
-{
-	if (m_count > 0) {
-		cRageRenderer* sub = (cRageRenderer*) g_renderer->m_unk0x7c;
-		int mask = ((sub->m_unk0x1c - 1) << sub->m_unk0x14) - 1;
-		sub->VTable0x00(4, 0, this, mask);
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x476090
-int cEffectFlameTrails::VTable0x04()
-{
-	float dt = g_unk0x5790d0;
-	m_frame += TextureFrameDelta;
-	if (m_frame >= TextureFrameMax) {
-		m_frame -= TextureFrameMax;
-	}
-
-	int tex = m_textures[m_frame >> 16];
-	m_mesh->m_layers.m_layers[0].m_unk0x04.m_unk0x00 = (short) tex;
-	int i = 0;
-	sRageFlameTrail* trail = m_Trails;
-	if (m_count > 0) {
-		do {
-			unsigned int alive = 0;
-			int n = 0;
-			for (; n < trail->m_count; n++) {
-				float* life = &trail->m_points[n].m_life;
-				*life = *life - dt;
-				if (*(unsigned int*) life & 0x80000000) {
-					*(unsigned int*) life = 0;
-				}
-
-				alive |= *(unsigned int*) life;
-			}
-
-			if (alive == 0) {
-				if (m_count > 1) {
-					int j = 0;
-					sRageFlameTrail* last = &m_Trails[m_count - 1];
-					if (m_count > 0) {
-						int* nq = (int*) this + 0x88;
-						do {
-							int* q = nq - 0x88;
-							if ((sRageFlameTrail*) (q + 2) != trail) {
-								if ((sRageFlameTrail*) nq[0] == trail) {
-									nq[0] = 0;
-								} else if ((sRageFlameTrail*) nq[0] == last) {
-									nq[0] = (int) trail;
-								}
-
-								if ((sRageFlameTrail*) nq[1] == trail) {
-									nq[1] = 0;
-								} else if ((sRageFlameTrail*) nq[1] == last) {
-									nq[1] = (int) trail;
-								}
-							}
-
-							j++;
-							nq += 0x88;
-						} while (j < m_count);
-					}
-
-					*trail = *last;
-				}
-
-				i--;
-				m_count--;
-				trail--;
-			}
-
-			i++;
-			trail++;
-		} while (i < m_count);
-	}
-
-	return 1;
-}
-
 // The unit's own constants (0x532f1c - 0x532f3c, between the two 3.0 values and the vtable).
 // GLOBAL: LEGORACERS2 0x532f1c
 const float g_flameMergeDistSq = 25.0f;
@@ -277,6 +170,113 @@ void cEffectFlameTrails::Initialise()
 
 	((cRageRendererView*) gpRenderer)->VTable0x48(m_mesh);
 	Reset();
+}
+
+// FUNCTION: LEGORACERS2 0x475fe0
+void cEffectFlameTrails::VTable0x10()
+{
+	cRenderGroup* mesh = m_mesh;
+	if (mesh) {
+		delete mesh;
+		m_mesh = 0;
+	}
+
+	for (int i = 7; i >= 0; i--) {
+		g_renderer->UnloadTexture(m_textures[i], 1);
+	}
+
+	g_renderer->UnloadMaterial(m_material);
+}
+
+// FUNCTION: LEGORACERS2 0x476040
+void cEffectFlameTrails::Reset()
+{
+	m_count = 0;
+	m_frame = 0;
+	int step = FUN_inline_FloatToInt((g_unk0x579114 * 0.0125f) * 65536.0f);
+	TextureFrameMax = 0x80000;
+	TextureFrameDelta = step;
+	UpdateIntensities = 0;
+}
+
+// FUNCTION: LEGORACERS2 0x476090
+int cEffectFlameTrails::VTable0x04()
+{
+	float dt = g_unk0x5790d0;
+	m_frame += TextureFrameDelta;
+	if (m_frame >= TextureFrameMax) {
+		m_frame -= TextureFrameMax;
+	}
+
+	int tex = m_textures[m_frame >> 16];
+	m_mesh->m_layers.m_layers[0].m_unk0x04.m_unk0x00 = (short) tex;
+	int i = 0;
+	sRageFlameTrail* trail = m_Trails;
+	if (m_count > 0) {
+		do {
+			unsigned int alive = 0;
+			int n = 0;
+			for (; n < trail->m_count; n++) {
+				float* life = &trail->m_points[n].m_life;
+				*life = *life - dt;
+				if (*(unsigned int*) life & 0x80000000) {
+					*(unsigned int*) life = 0;
+				}
+
+				alive |= *(unsigned int*) life;
+			}
+
+			if (alive == 0) {
+				if (m_count > 1) {
+					int j = 0;
+					sRageFlameTrail* last = &m_Trails[m_count - 1];
+					if (m_count > 0) {
+						int* nq = (int*) this + 0x88;
+						do {
+							int* q = nq - 0x88;
+							if ((sRageFlameTrail*) (q + 2) != trail) {
+								if ((sRageFlameTrail*) nq[0] == trail) {
+									nq[0] = 0;
+								} else if ((sRageFlameTrail*) nq[0] == last) {
+									nq[0] = (int) trail;
+								}
+
+								if ((sRageFlameTrail*) nq[1] == trail) {
+									nq[1] = 0;
+								} else if ((sRageFlameTrail*) nq[1] == last) {
+									nq[1] = (int) trail;
+								}
+							}
+
+							j++;
+							nq += 0x88;
+						} while (j < m_count);
+					}
+
+					*trail = *last;
+				}
+
+				i--;
+				m_count--;
+				trail--;
+			}
+
+			i++;
+			trail++;
+		} while (i < m_count);
+	}
+
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4761e0
+void cEffectFlameTrails::VTable0x08()
+{
+	if (m_count > 0) {
+		cRageRenderer* sub = (cRageRenderer*) g_renderer->m_unk0x7c;
+		int mask = ((sub->m_unk0x1c - 1) << sub->m_unk0x14) - 1;
+		sub->VTable0x00(4, 0, this, mask);
+	}
 }
 
 // Fills the mesh from the trails: each trail point becomes three vertices (the point and the two
@@ -593,6 +593,29 @@ void cEffectFlameTrails::ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, s
 	}
 }
 
+// A vector's length squared; the original evaluates y * y first, then z * z, then x * x.
+inline float FUN_inline_FlameLenSq(const Vector& p_v)
+{
+	return (p_v.m_z * p_v.m_z + p_v.m_y * p_v.m_y) + p_v.m_x * p_v.m_x;
+}
+
+// Whether a direction is steep: its normalised vertical part (the dot product with the up axis) is
+// above 0.75. The original keeps all three scaled components stored, as a dot product reads them.
+// FUNCTION: LEGORACERS2 0x476d40
+int cEffectFlameTrails::IsFlameVertical(Vector p_dir)
+{
+	float lenSq = FUN_inline_FlameLenSq(p_dir);
+	if (lenSq > 0.0001f) {
+		float inv = 1.0f / (float) sqrt(lenSq);
+		p_dir *= inv;
+		if (FUN_inline_AbsBits(p_dir.FUN_inline_Dot(sVec3C(0.0f, 1.0f, 0.0f))) > 0.75f) {
+			return 1;
+		}
+	}
+
+	return 0;
+}
+
 // Sets the sideways vector of a trail's last point: the direction from the previous point turned
 // a quarter turn in the ground plane and scaled by its own length times 0.4.
 // match-only: a cross product storing y, z, x with only x held in a local (the order of the stores in
@@ -629,27 +652,4 @@ void cEffectFlameTrails::UpdateFlamePoint(Vector* p_dir, sRageFlameTrail* p_trai
 		delta.m_z = 0.0f;
 		point->m_dir = delta;
 	}
-}
-
-// A vector's length squared; the original evaluates y * y first, then z * z, then x * x.
-inline float FUN_inline_FlameLenSq(const Vector& p_v)
-{
-	return (p_v.m_z * p_v.m_z + p_v.m_y * p_v.m_y) + p_v.m_x * p_v.m_x;
-}
-
-// Whether a direction is steep: its normalised vertical part (the dot product with the up axis) is
-// above 0.75. The original keeps all three scaled components stored, as a dot product reads them.
-// FUNCTION: LEGORACERS2 0x476d40
-int cEffectFlameTrails::IsFlameVertical(Vector p_dir)
-{
-	float lenSq = FUN_inline_FlameLenSq(p_dir);
-	if (lenSq > 0.0001f) {
-		float inv = 1.0f / (float) sqrt(lenSq);
-		p_dir *= inv;
-		if (FUN_inline_AbsBits(p_dir.FUN_inline_Dot(sVec3C(0.0f, 1.0f, 0.0f))) > 0.75f) {
-			return 1;
-		}
-	}
-
-	return 0;
 }
