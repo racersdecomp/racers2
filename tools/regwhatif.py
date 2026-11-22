@@ -720,14 +720,45 @@ def apply_edit(blocks, per, ed):
     return per2, extra
 
 
-FORMS = {   # source shapes that add / remove exactly one counted reference or one distinct value in a block
-    ('ref', True): 'read the value again in that block (K15: re-read the member at the test; K14: re-derive the '
-                   'pointer); a use as call argument or in arithmetic counts, a compare with 0 of a CONSTANT does not',
-    ('ref', False): 'fold one use of the value in that block into an expression that does not need it (G43), or use '
-                    'the member / parameter directly instead of the local there',
-    ('val', True): 'name a temporary used in that block (G26), or cache a member read there in a local (opposite of K15)',
-    ('val', False): 'drop a named temporary / cached local of that block (use the member or the expression directly)',
-}
+# Measured catalogue rows (cx17, tools/refprobe.py; notes/vc6_refcount_catalogue.md). Every row is [M]: the delta
+# is what the instrumented compiler logged for the probe function, per occurrence, at depth 0 (x 2^depth in loops).
+# 'neutral' = the emitted code of the probe did not change. A row with neutral False changes the code, so it is a
+# lever only where the original's code differs in the same way.
+# (edit kind, sign, range kinds it applies to, form, measured effect, neutral)
+CATALOGUE = [
+    ('ref', +1, 'k4 k5', 'one more instruction operand that reads the variable (call argument, store, arithmetic, '
+     'compare, index)', '+1 ref, +2 benefit; every spelling of the same operation counts the same', False),
+    ('ref', +1, 'k3', 'take the address / expression into a pointer local and use it for one more access '
+     '(p = &m; p->f where the code had this->m.f)', '+1 ref of the address temporary per access through it', False),
+    ('ref', +1, 'k3', 'repeat the common subexpression once more in the block (the temporary is used, not the '
+     'operands)', '+1 ref of the temporary, 0 of its operands', False),
+    ('ref', -1, 'k4 k5', 'remove one operand use: duplicated statement in two arms -> one copy after the join; '
+     't = x + 1 named or repeated (the uses move to the temporary)', '-1 ref; block structure may change', False),
+    ('ref', -1, 'k3', 'make one access go through the base (this->m) instead of the address temporary',
+     '-1 ref of the temporary, +1 of the base', False),
+    ('val', +1, 'k3 k4 k5', 'a second use of an expression in the block (CSE temporary), an address used twice '
+     '(lea temporary), a named value that is NOT a plain copy (t = x + 1; t = m used twice)',
+     'N_b +1: every range referenced there gains 2 x refs, every range living through loses 1', False),
+    ('val', -1, 'k3 k4 k5', 'use the member / expression once only in the block, or move a statement that brings '
+     'its own value to a neighbouring block', 'N_b -1', False),
+    ('none', 0, 'k3 k4 k5', 'NO EFFECT (do not try): x++ / ++x / x += 1 / x = x + 1; if (x) / if (x != 0) / '
+     'if (!x) with arms swapped; && against nested ifs; t = x copies (coalesced); int t = x at the top or at the '
+     'use; declaration order; casts between int / unsigned / pointer; tab[x] against *(tab + x); p_s->Meth(x) '
+     'against a free call; dead code, (void) x, x = x, if (0)', 'no count, priority or code change', True),
+    ('struct', 0, 'k3 k4 k5', 'if / else against a branch-free ternary (constant arms), if + if against if / else '
+     'if, early return against fall-through', 'no reference changes, but blocks appear or go: N_b and the '
+     'live-through penalty of EVERY range move (measured +-3 .. +-30)', False),
+]
+
+
+def forms_for(kind, sign, desc):
+    """Catalogue rows for an edit: kind 'ref' / 'val', sign +1 / -1, desc the range description (k3#.., k4#.., k5#..)."""
+    rk = desc[:2] if desc[:2] in ('k3', 'k4', 'k5') else 'k4'
+    rows = [c for c in CATALOGUE if (c[0] == kind and c[1] == sign and rk in c[2]) or c[0] in ('none', 'struct')]
+    out = ['%s => %s%s' % (c[3], c[4], '' if c[5] else ' [changes code]') for c in rows]
+    out.append('measured: no single-construct edit changes one count by one with the code unchanged; a count '
+               'moves only when an instruction operand does')
+    return out
 
 
 def segment_order(seg, pri):
@@ -1006,7 +1037,9 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
             txt = 'E%d: %s at %s; predicted %s; moves %d range(s): %s' % (
                 i + 1, what, where, 'ORIGINAL assignment', moved, ch[:160])
             P(txt)
-            P('     forms [assumed, confirm with --try]: ' + FORMS[(ed[0], (ed[3] if ed[0] == 'ref' else ed[2]) > 0)])
+            for f in forms_for(ed[0], 1 if (ed[3] if ed[0] == 'ref' else ed[2]) > 0 else -1,
+                               nodes[ed[1]].desc if ed[0] == 'ref' else ''):
+                P('     form [M, catalogue]: ' + f)
             res['edits'].append(dict(id='E%d' % (i + 1), ed=ed, text=txt, round=s['r'],
                                      moves=[(nodes[k].desc, pr[k] - pri0[k]) for k in s['order'] if pr[k] != pri0[k]]))
         if not good:
