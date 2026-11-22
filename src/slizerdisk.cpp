@@ -58,8 +58,6 @@ const float g_unk0x533be0 = 1.0f;
 // 0x533ca0 (0.81525f, upward drift of the spark) is a literal in FUN_0048ca50.
 // GLOBAL: LEGORACERS2 0x533bd0
 const float g_unk0x533bd0 = 10.0f;
-// GLOBAL: LEGORACERS2 0x533c9c
-const float g_unk0x533c9c = 1000000.0f;
 
 extern char g_unk0x553888[]; // 0x80 bytes, empty name
 
@@ -345,7 +343,7 @@ void cSlizerDisk::VTable0x60()
 	{ // match-only scope (lastmile: F1 frame layout)
 	sVec3 d = *pos;
 	d -= *ownerPos;
-	if (d.FUN_00431ef0(d) < g_unk0x533c9c) {
+	if (d.FUN_00431ef0(d) < 1000000.0f) {
 		sVec3* at = &m_pos;
 		g_unk0x55449c->m_unk0x64->FUN_00473f80(at, 1.0f);
 		sColour colour;
@@ -435,7 +433,7 @@ int cSlizerDisk::VTable0x18(float p_time)
 		sVec3* pos = body->GetPos();
 		sVec3 d = *pos;
 		d -= *kartPos;
-		if (d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z > g_unk0x533c9c) {
+		if (d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z > 1000000.0f) {
 			VTable0x60();
 		}
 		float t = m_unk0x194f < g_unk0x57621c ? m_unk0x194f : g_unk0x57621c;

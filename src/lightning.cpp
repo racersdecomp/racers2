@@ -84,7 +84,10 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 	m_unk0x7bc = c_pi * 0.016666668f;
 
 	random = FUN_004b99b0();
-	float r = random->m_float1.FUN_inline_Next() - 1.0f;
+	cRandomFloat& f = random->m_float1;
+	f.m_seed = f.m_seed * f.m_mul + f.m_add;
+	unsigned int bits = (f.m_seed & f.m_mask) | *(unsigned int*) &f.m_scale;
+	float r = *(float*) &bits - 1.0f;
 	m_unk0x7c0 = ((r + r + 1.0f) * c_pi) / (float) m_desc->m_numPoints;
 
 	cLightningRenderer* renderer;
@@ -498,12 +501,12 @@ void cLightning::FUN_004aa790()
 	if (m_unk0x20b4) {
 		if (m_unk0x20b8[0]) {
 			cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
-			int dist = renderer->FUN_004bdf00(&m_desc.m_start);
+			int dist = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_desc.m_start);
 			renderer = (cLightningRenderer*) g_unk0x549dfc;
 			renderer->m_unk0x7c->VTable0x00(5, 0, this, dist);
 			if (m_unk0x20b8[0]) {
 				renderer = (cLightningRenderer*) g_unk0x549dfc;
-				dist = renderer->FUN_004bdf00(&m_desc.m_start);
+				dist = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_desc.m_start);
 				renderer = (cLightningRenderer*) g_unk0x549dfc;
 				renderer->m_unk0x7c->VTable0x00(2, 0, m_unk0x20b8[0], dist);
 			}
@@ -511,7 +514,7 @@ void cLightning::FUN_004aa790()
 
 		if (m_unk0x20b8[1]) {
 			cLightningRenderer* renderer = (cLightningRenderer*) g_unk0x549dfc;
-			int dist = renderer->FUN_004bdf00(&m_desc.m_end);
+			int dist = ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004bdf00(&m_desc.m_end);
 			renderer = (cLightningRenderer*) g_unk0x549dfc;
 			renderer->m_unk0x7c->VTable0x00(2, 0, m_unk0x20b8[1], dist);
 		}
