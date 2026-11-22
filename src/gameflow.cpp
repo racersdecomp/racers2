@@ -1139,11 +1139,11 @@ void cSecondaryManager::ChooseCars()
 	int models[8];
 	int i;
 	for (i = 0; i < 8; i++) {
-		int* c = colors[i].m_c;
-		c[0] = 0;
-		c[1] = 0;
-		c[2] = 0;
-		c[3] = 0;
+		sCharacterInfo* c = &colors[i];
+		c->m_headID = 0;
+		c->m_faceID = 0;
+		c->m_torsoID = 0;
+		c->m_legsID = 0;
 	}
 
 	int forced = ChooseAIPlayers(colors, models);
@@ -1190,6 +1190,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 	int i;
 	for (i = 0; i < race->m_unk0x18; i++) {
 		if (GfPlayer(i)->m_type == 2) {
+			int* pm = &p_models[i];
 			int index;
 			switch (race->m_unk0x0c) {
 			case 2:
@@ -1235,11 +1236,11 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 				break;
 			}
 
-			characters->GetCharacterInfo(g_unk0x543734[index].m_name, &p_characters[i]);
+			characters->GetCharacterInfo(g_unk0x543734[index].m_name, p_characters[i]);
 			int model = g_unk0x543734[index].m_model;
-			p_models[i] = model;
+			*pm = model;
 			if (model == -2) {
-				p_models[i] = i % count + base;
+				*pm = i % count + base;
 			}
 
 			race = ((sGfRace*) gpRaceData);
@@ -1251,11 +1252,11 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 	}
 
 	sCharacterInfo color;
-	color.m_c[0] = 0;
-	color.m_c[1] = 0;
-	color.m_c[2] = 0;
-	color.m_c[3] = 0;
-	characters->GetCharacterInfo(g_unk0x543734[5].m_name, &color);
+	color.m_headID = 0;
+	color.m_faceID = 0;
+	color.m_torsoID = 0;
+	color.m_legsID = 0;
+	characters->GetCharacterInfo(g_unk0x543734[5].m_name, color);
 	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
 		if (GfPlayer(i)->m_type == 1) {
 			p_characters[i] = color;

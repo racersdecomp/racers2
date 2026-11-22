@@ -26,12 +26,13 @@ struct sCharTexturePart {
 	int m_texture;    // 0x80
 };
 
-// Result of GetCharacterInfo: the indices of a character's parts.
-struct sCharPartIndices {
-	int m_unk0x00; // 0x00 head index
-	int m_unk0x04; // 0x04 -1 / -2 for the alien / Rama heads
-	int m_unk0x08; // 0x08 torso index
-	int m_unk0x0c; // 0x0c legs index
+// Result of GetCharacterInfo: the indices of a character's parts (PS2 sCharacterInfo, size 0x10; also the
+// player's Character at +0x324 and the save data's StoredCharacters).
+struct sCharacterInfo {
+	int m_headID;  // 0x00
+	int m_faceID;  // 0x04 the head index; -1 / -2 for the alien / Rama heads
+	int m_torsoID; // 0x08
+	int m_legsID;  // 0x0c
 };
 
 // Base name of a part file: no directory, no extension (0x44daa0).
@@ -70,7 +71,7 @@ public:
 	int GetHeadID(const char* p_name, int* p_result);   // find a head
 	int GetTorsoID(const char* p_name, int* p_result);   // find a torso
 	int GetLegsID(const char* p_name);                  // find legs
-	void GetCharacterInfo(const char* p_name, void* p_out);      // p_out is an sCharPartIndices
+	void GetCharacterInfo(char* p_name, sCharacterInfo& p_info); // PS2 signature
 	void CacheLegs(int p_index, int p_load);            // legs texture load / release
 	void CacheTorso(int p_index, int p_kind, int p_load); // torso texture load / release
 	void CacheFace(int p_group, int p_index, int p_load); // face texture load / release
