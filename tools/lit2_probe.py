@@ -57,7 +57,7 @@ def functions(asm):
 				s = s.replace(k + '[', '(%s)[' % frame[k])
 			s = re.sub(r'\$L\d+', 'L', s)
 			s = re.sub(r'\$(SG|S|E|T)\d+', r'$\1n', s)  # counter-numbered names, not code
-			s = re.sub(r'(_\w+)\$\d+', r'\1$n', s)  # block-scope locals carry the front-end symbol number
+			s = re.sub(r'(_\w+|\$\w+)\$\d+', r'\1$n', s)  # block-scope locals and goto labels carry the symbol number
 			body.append(s.strip())
 	return out
 
