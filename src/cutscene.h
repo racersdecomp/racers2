@@ -270,7 +270,7 @@ public:
 	int m_unk0xadc;                   // 0xadc
 };
 
-extern cCutscene* g_unk0x572e1c[]; // 0x572e1c
+extern cCutscene* g_cutTable[]; // 0x572e1c
 extern int g_unk0x572f80;          // count
 
 cCutscene* FUN_0047f820(const char* p_name);
