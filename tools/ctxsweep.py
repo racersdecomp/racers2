@@ -391,6 +391,48 @@ def tsv_read(paths):
     return out
 
 
+def compact(ks):
+    """[0,1,2,5,7,8] -> '0-2,5,7-8'"""
+    out, i = [], 0
+    while i < len(ks):
+        j = i
+        while j + 1 < len(ks) and ks[j + 1] == ks[j] + 1:
+            j += 1
+        out.append(str(ks[i]) if i == j else '%d-%d' % (ks[i], ks[j]))
+        i = j + 1
+    return ','.join(out) or '-'
+
+
+def hdrsum(headers, paths, top=10):
+    """Header-level view from `top` rows: a shift at the top of H ~ the `top` shift of every unit including H (exact
+    for constants numbered after H's first line, i.e. every function-local string / static / thunk; a freed constant
+    declared in a header BEFORE H does not move: verify those with --header H --mod 64 on the sensitive units)."""
+    data = tsv_read(paths)
+    byu = {}
+    for (u, pos, h), rows in data.items():
+        if pos == 'top':
+            byu[u] = rows
+    if not headers:
+        headers = [h for h, n in header_ranking()[:top]]
+    for h in headers:
+        us = header_users(h)
+        rows = [r for u in us for r in byu.get(u, [])]
+        miss = [u for u in us if u not in byu]
+        resp = sorted(set(r['unit'] for r in rows if r['addr'] in constraint_view([r])[0]))
+        print('%s: %d including units (%d without top rows%s); responding units: %s' % (
+            h, len(us), len(miss), (': ' + ' '.join(miss[:8]) + (' ...' if len(miss) > 8 else '')) if miss else '',
+            ' '.join(resp) or '-'))
+        v, best = verdict(rows)
+        free = [e for e in per_k(rows) if e['k'] and not e['lose'] and (e['reach'] or e['up'])]
+        none_lose = [e['k'] for e in per_k(rows) if e['k'] and not e['lose']]
+        print('  verdict %s%s; k keeping every exact function: %s; FREE k: %s' % (
+            v, (' best k=%d (reach %s, leave %s, up %d, down %d, sum %+.2f)' % (
+                best['k'], ','.join('0x%x' % a for a in best['reach']) or '-',
+                ','.join('0x%x' % a for a in best['lose']) or '-', len(best['up']), len(best['down']), best['delta']))
+            if best else '', compact(none_lose), compact([e['k'] for e in free])))
+    return 0
+
+
 def summarize(paths):
     data = tsv_read(paths)
     tot = dict(FREE=0, CONFLICTED=0, NONE=0)
@@ -408,6 +450,11 @@ def summarize(paths):
                 multi += 1
         if v == 'FREE':
             reach_free += ['0x%x' % a for a in best['reach']]
+        for ad, ks in sorted(sets.items()):
+            r = [x for x in rows if x['addr'] == ad][0]
+            s = [max(x, 0) for x in r['scores'] if x is not None]
+            lines.append('  %s %s 0x%x base %.2f range %.2f..%.2f best-k %s' % (
+                u, pos, ad, r['base'], min(s), max(s), compact(sorted(ks))))
         if v != 'NONE':
             lines.append('%s %s %s: %s k=%d reach=%s leave=%s up=%d down=%d sum=%+.2f; constraints %d, common k %s' % (
                 u, pos, h, v, best['k'], ','.join('0x%x' % a for a in best['reach']) or '-',
@@ -547,6 +594,11 @@ def selftest():
     check('verdict NONE', verdict([rows[2]])[0] == 'NONE')
     check('basemismatch left out', per_k([dict(unit='u', addr=4, base=50.0, build=60.0, scores=[50.0, 90.0])]) == [])
     check('include closure finds stubs.h-like headers', len(closure('obb.cpp')) > 0)
+    t = at_body(src, 0x401000, pads(2, 'local'))
+    check('body: after the brace, same line', t is not None and t.count('\n') == src.count('\n') and
+          'void f() { int ctxpad_l0 = 0; int ctxpad_l1 = 0;\n}' in t)
+    check('compact ranges', compact([0, 1, 2, 5, 7, 8]) == '0-2,5,7-8' and compact([]) == '-')
+    check('kinds have weights', KINDS['inline'][1] == 2 and all(KINDS[k][1] == 1 for k in ('extern', 'typedef', 'tag')))
     # live: one small unit, k=0 == build for every function, k>0 compiles, src/ untouched
     bdir = os.path.join(ROOT, os.environ.get('LR2_BUILD', 'build'))
     if os.path.exists(os.path.join(bdir, 'reccmp.json')):
@@ -587,12 +639,16 @@ def main():
     ap.add_argument('--quiet', action='store_true', help='no per-function matrix lines')
     ap.add_argument('--rank-headers', action='store_true', help='list headers by number of including units')
     ap.add_argument('--summarize', nargs='+', metavar='TSV')
+    ap.add_argument('--hdrsum', metavar='H1,H2', help='with --summarize: header-level sums from the top rows '
+                    '("" = the 10 most-included headers)')
     ap.add_argument('--build')
     ap.add_argument('--selftest', action='store_true')
     a = ap.parse_args()
     a.kmax = a.mod
     if a.selftest:
         return selftest()
+    if a.summarize and a.hdrsum is not None:
+        return hdrsum([h for h in a.hdrsum.split(',') if h], a.summarize)
     if a.summarize:
         return summarize(a.summarize)
     if a.rank_headers:
