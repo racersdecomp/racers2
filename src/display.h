@@ -442,21 +442,23 @@ struct sTextureMipBits {
 	unsigned short m_levels : 7; // bits 9-15: mip level count
 };
 
-// Texture slot; cDisplay has 800 of them at 0x38d8 (constructor 0x4abe50).
+// Texture (PS2 cTexture, Textures.cpp): the renderer's 800 texture slots; cDisplay holds them at 0x38d8
+// (constructor 0x4abe50). The base cTextureObject (model.h) has the id at +4, the flags at +6 (bit 0 in use,
+// bit 1 load pending, bits 6-13 name hash) and the name at +8. The load / release / lookup methods are in
+// texture.cpp (0x4bf920 - 0x4c0050), the Direct3D side (slots 0x1c - 0x24, mip and upload code) in
+// displaytexture.cpp.
 // VTABLE: LEGORACERS2 0x5358e4
 // SIZE 0xa0
-class cTexture {
+class cTexture : public cTextureObject {
 public:
 	cTexture(); // 0x4abe50
 
-	// Same slots as cTextureObject (model.h): cTexture is the renderer's view of a cTextureItem (texture.h),
-	// whose load / release bodies fill slots 1 and 3 (forwarders in texture.cpp); 0, 2, 4, 5 are the shared
-	// folded bodies 0x49a640 (`return 1`, ret 4), 0x4038d0, 0x403910, 0x403930.
+	// Slots 0, 2, 4, 5 are the shared folded bodies 0x49a640 (`return 1`, ret 4), 0x4038d0, 0x403910, 0x403930.
 	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
 	virtual int VTable0x00(char*) { return 1; }
-	virtual int VTable0x04();        // 0x4bfd70 cTextureItem::FUN_004bfd70 (load)
+	virtual int VTable0x04();        // 0x4bfd70 load
 	virtual void VTable0x08() {}
-	virtual void VTable0x0c();       // 0x4c0050 cTextureItem::FUN_004c0050 (release)
+	virtual void VTable0x0c();       // 0x4c0050 release
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x10() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
@@ -466,17 +468,19 @@ public:
 	virtual void FUN_004da500(int p_unused);                             // 0x20
 	virtual void FUN_004da540(int p_unused);                             // 0x24
 
+	int FUN_004bf920(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed
+	int LoadMIPFile(char* p_name, cTGABitmap* p_image); // load "<name>.MIP", making it if needed
+	void Initialise(char* p_name, short p_a, unsigned char p_flag);
+	int FUN_004bffd0(char* p_name, unsigned int p_hash, int p_b);
+
 	void FUN_004d9610(); // drop the largest mip level
 	void FUN_004da020();
 	void FUN_004db920(const sTextureSource* p_source, int p_totalPhys);
 	void FUN_004dbfb0(int p_index);
 
-	unsigned short m_unk0x04;             // 0x04
-	unsigned short m_flags;               // 0x06 bit 0: in use
-	char m_unk0x08[0x88 - 0x08];          // 0x08
 	short m_width;                        // 0x88
 	short m_height;                       // 0x8a
-	char m_unk0x8c[2];                    // 0x8c
+	short m_unk0x8c;                      // 0x8c type (3: normal map, 9: sky box)
 	short m_unk0x8e;                      // 0x8e
 	union {
 		unsigned short m_unk0x90;         // 0x90

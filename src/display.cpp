@@ -452,9 +452,8 @@ sD3DIndexBuffer::sD3DIndexBuffer()
 }
 
 // FUNCTION: LEGORACERS2 0x4abe50
-cTexture::cTexture()
+cTexture::cTexture() : cTextureObject(0)
 {
-	m_flags &= 0xc000;
 	m_d3d.m_bit1 = 0;
 	m_d3d.m_bit2 = 0;
 	m_d3d.m_cube = 0;
@@ -1288,7 +1287,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			state.m_layers[0].m_unk0x04.m_unk0x03 = 0;
 			state.m_mask = 1;
 
-			if (m_unk0x810 != -1 && (m_textures[m_unk0x810].m_flags & 1)) {
+			if (m_unk0x810 != -1 && (m_textures[m_unk0x810].m_unk0x06 & 1)) {
 				FUN_004d9160(&m_textures[m_unk0x810]);
 				m_textures[m_unk0x810].FUN_004da020();
 			}
@@ -1303,7 +1302,7 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 				VTable0x024();
 			}
 
-			if (m_unk0x810 != -1 && (m_textures[m_unk0x810].m_flags & 1)) {
+			if (m_unk0x810 != -1 && (m_textures[m_unk0x810].m_unk0x06 & 1)) {
 				cTexture* texture = &m_textures[m_unk0x810];
 				IDirect3DBaseTexture8* d3dTexture = texture->m_d3dTextures[1];
 				if (d3dTexture) {
