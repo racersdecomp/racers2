@@ -94,7 +94,7 @@ int cDemoManager::StateActive(float p_dt)
 	return 1;
 }
 
-// FUNCTION: LEGORACERS2 0x406cd0
+// FUNCTION: LEGORACERS2 0x406cd0 FOLDED
 int cDemoManager::FUN_00406cd0(int p_a)
 {
 	return 1;
