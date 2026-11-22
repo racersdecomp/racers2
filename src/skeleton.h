@@ -91,8 +91,7 @@ public:
 	int VTable0x20();
 	int VTable0x24();
 	void VTable0x2c();
-	// FUNCTION: LEGORACERS2 0x4c8150 FOLDED
-	int VTable0x40() { return 2; } // 0x4c8150, shared with cCar (car.cpp)
+	int VTable0x40(); // 0x4c8150 (out of line, PS2 cSkeleton::GetCameraMode global in skeleton.cpp; folds with cCar's)
 
 	void FUN_004c1e10(int p_on);
 	void RefreshSkeletonForNewFrame();
