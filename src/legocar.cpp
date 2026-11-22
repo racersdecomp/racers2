@@ -1802,7 +1802,8 @@ void cLegoCar::ProcessSounds()
 	float t = a * 0.0125f;
 	float local10 = 0.8f - t;
 	if (mode == 1 || mode == 2) {
-		m_voices[0]->VTable0x1c(a * 0.011764706f + 0.75f);
+		float pitch = a * 0.011764706f;
+		m_voices[0]->VTable0x1c(pitch + 0.75f);
 		m_voices[1]->VTable0x1c(t + 0.6f);
 	}
 	else if (mode == 0) {
@@ -1823,7 +1824,8 @@ void cLegoCar::ProcessSounds()
 			local10 = (FUN_inline_At<float>(this, 0x224) * 0.2f) * 0.2f + a * 0.005f;
 			local14 = (FUN_inline_At<float>(this, 0x224) * 0.1f) * 0.2f + a * 0.0078125f;
 		}
-		m_voices[0]->VTable0x1c(a * 0.011764706f + 0.8f);
+		float pitch = a * 0.011764706f;
+		m_voices[0]->VTable0x1c(pitch + 0.8f);
 		m_voices[1]->VTable0x1c(t + 0.5f);
 	}
 	m_voices[0]->VTable0x18(local10, local10);
@@ -1838,7 +1840,8 @@ void cLegoCar::ProcessSounds()
 			else {
 				b = 0.6f;
 			}
-			m_voices[2]->VTable0x1c((c - 3.0f) * 0.0009765625f + 0.8f);
+			float rev = (c - 3.0f) * 0.0009765625f;
+			m_voices[2]->VTable0x1c(rev + 0.8f);
 			float volume = b + 0.4f;
 			m_voices[2]->VTable0x18(volume, volume);
 			m_voices[2]->VTable0x34();
