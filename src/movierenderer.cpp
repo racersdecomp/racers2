@@ -322,15 +322,12 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 			g_display.VTable0x098(0);
 			g_display.VTable0x0c8(0);
 
-			if (g_display.m_renderStates[D3DRS_ALPHATESTENABLE] != 0) {
-				g_display.m_renderStates[D3DRS_ALPHATESTENABLE] = 0;
-				device->SetRenderState(D3DRS_ALPHATESTENABLE, 0);
-			}
+			g_display.SetRenderState(D3DRS_ALPHATESTENABLE, 0);
 
 			g_display.m_unk0xc761c = 0;
 			if (g_display.m_unk0xc7620 != 0x1c4) {
 				g_display.m_unk0xc7620 = 0x1c4;
-				device->SetVertexShader(0x1c4);
+				g_display.m_device->SetVertexShader(0x1c4);
 			}
 
 			float scaleX = (float) (int) m_desc.Width / (float) m_width;
@@ -352,7 +349,8 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 				}
 
 				float quadHeight = (float) tileHeight * vFraction * scaleY;
-				float bottom = quadHeight + top;
+
+				int base = bottomRow * m_cols;
 
 				for (int tileCol = 0; tileCol < m_cols; tileCol++) {
 					int tileWidth = m_tileWidth;
@@ -367,6 +365,7 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 					}
 
 					float right = (float) tileWidth * uFraction * scaleX + left;
+					float bottom = quadHeight + top;
 
 					m_vertices[2].m_x = left;
 					m_vertices[0].m_x = left;
@@ -385,10 +384,10 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 					m_vertices[3].m_tu = uFraction;
 					m_vertices[1].m_tu = uFraction;
 
-					device->SetTexture(0, m_textures[bottomRow * m_cols + tileCol]);
-					device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, m_vertices, sizeof(sMovieVertex));
-
 					left = right;
+
+					device->SetTexture(0, m_textures[base + tileCol]);
+					device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, m_vertices, sizeof(sMovieVertex));
 				}
 
 				top = quadHeight + top;
