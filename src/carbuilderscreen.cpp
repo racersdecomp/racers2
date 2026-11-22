@@ -1,8 +1,8 @@
 // This unit's 0.25 constant (g_unk0x5327ac below) is gamestatics.h's g_unkQuarter copy.
 #define LR2_UNIT_QUARTER g_unk0x5327ac
 
-#include "gamestatics.h"
 #include "carbuilderscreen.h"
+#include "gamestatics.h"
 
 #include "maths.h"
 #include "memmanager.h"

@@ -3,8 +3,8 @@
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
-#include "gamestatics.h"
 #include "reverb.h"
+#include "gamestatics.h"
 #include "checkpoint.h"
 
 // Static initialisers: 0x43cd60/0x43cd70 (2 pi, from maths.h), 0x43cd80/0x43cd90, 0x43cda0/0x43cdb0
