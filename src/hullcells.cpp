@@ -691,9 +691,9 @@ void cUnk0x4fa9a0::FUN_0050abf0(float p_lo, float p_hi, sNodeEntry* p_entry, sNo
 		int scale = p_entry->m_scale << 1;
 		unsigned short* child = &tree[p_entry->m_node + 1];
 		float* off = m_unk0xd4;
+		float factor = 1.0f / (float) scale;
 		int bit = 1;
 		int k = 2;
-		float factor = 1.0f / (float) scale;
 		sNodeEntry* out = p_queue->m_next;
 		do {
 			if (hit & bit) {

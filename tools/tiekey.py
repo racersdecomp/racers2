@@ -108,7 +108,7 @@ def align2(ours, orig):
 def local_class(al):
     """what kind of difference the aligned register pairs show, from the listing alone.
     -> (class, text, first line, last line)
-    CMPSWAP    every differing instruction is a compare / test with its two registers exchanged (rule G67)
+    CMPSWAP    every differing instruction is a cmp with its two registers exchanged (rule G67)
     SWAP       the differing run ENDS: later scratch registers agree again, so both builds handed out the same
                number of temporaries (round-robin eax ecx edx, rule G4) in another ORDER -> statement order
     SHIFT      the differing run lasts to the end of the function: one build defines one temporary more -> a
@@ -116,7 +116,7 @@ def local_class(al):
     diff = [i for i, (mn, ra, rb, ln) in enumerate(al) if ra != rb]
     if not diff:
         return 'NONE', '', 0, 0
-    if all(al[i][0] in ('cmp', 'test') and len(al[i][1]) == 2 and al[i][1] == al[i][2][::-1] for i in diff):
+    if all(al[i][0] == 'cmp' and len(al[i][1]) == 2 and al[i][1] == al[i][2][::-1] for i in diff):
         return 'CMPSWAP', 'only compares with their two register operands exchanged: exchange the operands of that ' \
             '== / != in the source (rule G67)', al[diff[0]][3], al[diff[-1]][3]
     first, last = diff[0], diff[-1]
@@ -283,7 +283,7 @@ def analyse(unit, addr, tmp=None, verbose=False, srcfile=None, target_src=None):
         r2, rf = refs_of(log, s['r'], k)
         nd = [x for x in rf if x['kind'] == 'def']
         nu = [x for x in rf if x['kind'] == 'use']
-        if len(nd) == 1 and len(nu) == 1 and nd[0]['bi'] == nu[0]['bi'] and nodes[k].val is None:
+        if len(nd) == 1 and len(nu) == 1 and nd[0]['bi'] == nu[0]['bi'] and nodes[k].val is None and nd[0]['line'] != nu[0]['line']:
             fwd.append((k, base + nd[0]['line'] - 1, base + nu[0]['line'] - 1))
     if fwd and len(fwd) == len(wrong):
         res['verdict'] = 'FORWARD'
