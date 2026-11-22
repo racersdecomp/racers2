@@ -244,7 +244,8 @@ void cWaterCourse::InitialiseObject()
 		FUN_inline_SetExtent(seg, sVec2(0.0f, m_desc.m_points[i].m_length));
 
 		float t = prevT;
-		float step = ((1.0f / (float) m_desc.m_numPoints) * (float) (i + 1) - prevT) / (float) (m_grid - 1);
+		float nextT = (1.0f / (float) m_desc.m_numPoints) * (float) (i + 1);
+		float step = (nextT - prevT) / (float) (m_grid - 1);
 		if (vb->VTable0x04(0, 0, 1, 0) == 1) {
 			vb->VTable0x4c(0);
 			for (int row = 0; row < m_grid; row++) {
@@ -413,7 +414,8 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 				int phase = FUN_inline_FloatToInt(256.0f / (c_pi + c_pi) * ((float) row + base));
 				for (int col = 0; col < m_grid; col++) {
 					int index = ((g_waterOctaves[col & 3] * phase) >> 16) & 0xff;
-					*(float*) (a + 4) = FUN_inline_SinTable(index) * p_amplitude + height;
+					float wave = FUN_inline_SinTable(index) * p_amplitude;
+					*(float*) (a + 4) = wave + height;
 					*(float*) b = x;
 					*(float*) (b + 8) = z;
 					a += stride;

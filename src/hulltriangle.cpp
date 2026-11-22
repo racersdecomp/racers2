@@ -389,7 +389,8 @@ inline void FUN_inline_Lerp(sHullVertex* p_out, sHullVertex* p_a, sHullVertex* p
 	p_out->m_unk0x00.m_x = p_t * p_b->m_unk0x00.m_x + m * p_a->m_unk0x00.m_x;
 	p_out->m_unk0x00.m_y = p_t * p_b->m_unk0x00.m_y + m * p_a->m_unk0x00.m_y;
 	p_out->m_unk0x00.m_z = p_t * p_b->m_unk0x00.m_z + m * p_a->m_unk0x00.m_z;
-	p_out->m_unk0x0c.m_x = m * p_a->m_unk0x0c.m_x + p_t * p_b->m_unk0x0c.m_x;
+	float bx = p_t * p_b->m_unk0x0c.m_x;
+	p_out->m_unk0x0c.m_x = m * p_a->m_unk0x0c.m_x + bx;
 	p_out->m_unk0x0c.m_y = p_t * p_b->m_unk0x0c.m_y + m * p_a->m_unk0x0c.m_y;
 	p_out->m_unk0x0c.m_z = p_t * p_b->m_unk0x0c.m_z + m * p_a->m_unk0x0c.m_z;
 }
@@ -558,7 +559,8 @@ int sHullVertex::FUN_0050c9b0(sHullVertex* p_a, sHullVertex* p_b, float p_t)
 	m_unk0x00.m_x = p_t * p_b->m_unk0x00.m_x + m * p_a->m_unk0x00.m_x;
 	m_unk0x00.m_y = p_t * p_b->m_unk0x00.m_y + m * p_a->m_unk0x00.m_y;
 	m_unk0x00.m_z = p_t * p_b->m_unk0x00.m_z + m * p_a->m_unk0x00.m_z;
-	m_unk0x0c.m_x = m * p_a->m_unk0x0c.m_x + p_t * p_b->m_unk0x0c.m_x;
+	float bx = p_t * p_b->m_unk0x0c.m_x;
+	m_unk0x0c.m_x = m * p_a->m_unk0x0c.m_x + bx;
 	m_unk0x0c.m_y = p_t * p_b->m_unk0x0c.m_y + m * p_a->m_unk0x0c.m_y;
 	m_unk0x0c.m_z = p_t * p_b->m_unk0x0c.m_z + m * p_a->m_unk0x0c.m_z;
 	return 1;
