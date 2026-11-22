@@ -40,7 +40,7 @@ void cImpactSounds::FUN_004a2f10()
 
 			sFileName file(path);
 			sName24 sample(name);
-			sSoundDesc desc(m_name, sample, file);
+			sSoundDesc desc(sample, file, m_name);
 			sound->VTable0x34(&desc, this, 0);
 
 			sName24 voiceName(name);

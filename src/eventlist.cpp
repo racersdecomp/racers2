@@ -468,7 +468,7 @@ void cEventList::FUN_0047d8e0()
 	}
 
 	cUnk0x4af2f0* sound = FUN_004af2f0(1);
-	sSoundDesc desc(sName24(g_unk0x553888), entry->m_name, entry->m_file);
+	sSoundDesc desc(entry->m_name, entry->m_file, sName24(g_unk0x553888));
 	desc.m_unk0xd8 = entry->m_hasObj;
 	desc.m_unk0xf0 = entry->m_looped;
 	sound->VTable0x34(&desc, (cObject*) entry->m_obj, 0);

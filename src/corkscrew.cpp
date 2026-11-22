@@ -133,10 +133,10 @@ void cCorkscrew::FUN_004a2f10()
 		static sFileName s_flyFile("Game Data\\sounds\\weapons\\loops\\CSfly.vag");
 		static sFileName s_hitFile("Game Data\\sounds\\weapons\\bhhit.vag");
 		static sFileName s_drillFile("Game Data\\sounds\\weapons\\loops\\CSDrill.vag");
-		static sSoundDesc s_launchDesc(m_name, launch, s_launchFile);
-		static sSoundDesc s_flyDesc(m_name, flyLoop, s_flyFile);
-		static sSoundDesc s_hitDesc(m_name, explode, s_hitFile);
-		static sSoundDesc s_drillDesc(m_name, drill, s_drillFile);
+		static sSoundDesc s_launchDesc(launch, s_launchFile, m_name);
+		static sSoundDesc s_flyDesc(flyLoop, s_flyFile, m_name);
+		static sSoundDesc s_hitDesc(explode, s_hitFile, m_name);
+		static sSoundDesc s_drillDesc(drill, s_drillFile, m_name);
 
 		sound->VTable0x34(&s_launchDesc, this, 0);
 		sound->VTable0x34(&s_flyDesc, this, 0);

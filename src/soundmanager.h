@@ -151,7 +151,9 @@ public:
 // SIZE 0x118
 struct sSoundDesc {
 	// p_unk0xd8: 1 everywhere except the start-light sounds (0x40f7e0), which the original builds with 0.
-	sSoundDesc(const sName24& p_ownerName, const sName24& p_name, const sFileName& p_file, int p_unk0xd8 = 1)
+	// Argument order (name, file, owner) as the PS2 build's sInitSoundEffect constructor; the original's callers
+	// build their temporaries right to left: owner, file, name (0x496860).
+	sSoundDesc(const sName24& p_name, const sFileName& p_file, const sName24& p_ownerName, int p_unk0xd8 = 1)
 		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
 		  m_unk0xd4(0), m_unk0xd8(p_unk0xd8), m_unk0xdc(1), m_priority(5), m_unk0xe4(30.0f), m_unk0xe8(150.0f), m_unk0xec(0),
 		  m_unk0xf0(0), m_unk0xf4(0), m_unk0xf8(0)

@@ -171,9 +171,9 @@ void cBonusGame::FUN_004a2f10()
 		m_unk0x100->FUN_004b3d40(&pos, -1);
 		m_unk0x100->FUN_004b3e40((sFont*) g_unk0x5544c4->m_font);
 
-		static sSoundDesc s_scoreDesc("noname", "BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag");
-		static sSoundDesc s_guardDesc("noname", "BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag");
-		static sSoundDesc s_timerDesc("noname", "TIMER_WARN", "game data\\sounds\\common\\timeout.vag");
+		static sSoundDesc s_scoreDesc("BONUS_SCORE", "game data\\sounds\\common\\checkpt.vag", "noname");
+		static sSoundDesc s_guardDesc("BONUS_GUARD", "game data\\sounds\\weapons\\ststeal.vag", "noname");
+		static sSoundDesc s_timerDesc("TIMER_WARN", "game data\\sounds\\common\\timeout.vag", "noname");
 		s_scoreDesc.m_unk0xd8 = 0;
 		s_guardDesc.m_unk0xd8 = 0;
 		s_timerDesc.m_unk0xd8 = 0;

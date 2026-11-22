@@ -385,8 +385,8 @@ void cStartLights::FUN_0040f7e0()
 		sName24 nameGo("Go");
 		static sFileName s_file321 = sFileName("Game Data\\sounds\\common\\321.vag");
 		static sFileName s_fileGo = sFileName("Game Data\\sounds\\common\\Go.vag");
-		static sSoundDesc s_desc321(m_name, name321, s_file321, 0);
-		static sSoundDesc s_descGo(m_name, nameGo, s_fileGo, 0);
+		static sSoundDesc s_desc321(name321, s_file321, m_name, 0);
+		static sSoundDesc s_descGo(nameGo, s_fileGo, m_name, 0);
 		sound->VTable0x34(&s_desc321, this, 0);
 		sound->VTable0x34(&s_descGo, this, 0);
 		m_unk0xa0 = sound->VTable0x44(this, &name321);

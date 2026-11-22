@@ -86,7 +86,7 @@ void cWeaponPickup::FUN_004a2f10()
 		cSoundManager* sound = FUN_004af2f0(1);
 		static sName24 s_name = sName24("Rev");
 		static sFileName s_file = sFileName("Game Data\\sounds\\common\\weppick.vag");
-		sSoundDesc desc(m_name, s_name, s_file);
+		sSoundDesc desc(s_name, s_file, m_name);
 		sound->VTable0x34(&desc, this, zero);
 		m_sound = sound->VTable0x44(this, &s_name);
 		m_sound->VTable0x18(1.0f, 1.0f);

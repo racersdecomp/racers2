@@ -80,8 +80,8 @@ struct sThunderFiles {
 
 struct sThunderDescs {
 	sThunderDescs(sThunderNames& p_names, sThunderFiles& p_files)
-		: m_a("NON C OBJECT", p_names.m_a, p_files.m_a), m_b("NON C OBJECT", p_names.m_b, p_files.m_b),
-		  m_c("NON C OBJECT", p_names.m_c, p_files.m_c)
+		: m_a(p_names.m_a, p_files.m_a, "NON C OBJECT"), m_b(p_names.m_b, p_files.m_b, "NON C OBJECT"),
+		  m_c(p_names.m_c, p_files.m_c, "NON C OBJECT")
 	{
 	}
 	sSoundDesc m_a, m_b, m_c;

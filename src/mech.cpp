@@ -362,12 +362,12 @@ void cAIObject0x445ef0::FUN_00446790()
 	steps->m_on = 1;
 	cSoundManager* sound = FUN_004af2f0(1);
 	sName24* owner = &m_unk0x1f4->m_name;
-	static sSoundDesc thud(*owner, "Thud", "game data\\sounds\\mars\\bluemech\\foot.vag");
-	static sSoundDesc piston(*owner, "Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag");
-	static sSoundDesc swivel(*owner, "Swivel", "game data\\sounds\\mars\\bluemech\\turner.vag");
-	static sSoundDesc thud2(*owner, "Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag");
-	static sSoundDesc piston2(*owner, "Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag");
-	static sSoundDesc swivel2(*owner, "Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag");
+	static sSoundDesc thud("Thud", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
+	static sSoundDesc piston("Piston", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
+	static sSoundDesc swivel("Swivel", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
+	static sSoundDesc thud2("Thud2", "game data\\sounds\\mars\\bluemech\\foot.vag", *owner);
+	static sSoundDesc piston2("Piston2", "game data\\sounds\\mars\\bluemech\\pressure.vag", *owner);
+	static sSoundDesc swivel2("Swivel2", "game data\\sounds\\mars\\bluemech\\turner.vag", *owner);
 	sound->VTable0x34(&thud, m_unk0x1f4, 0);
 	sound->VTable0x34(&piston, m_unk0x1f4, 0);
 	sound->VTable0x34(&swivel, m_unk0x1f4, 0);

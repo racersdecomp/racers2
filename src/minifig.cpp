@@ -1118,8 +1118,8 @@ void cMiniFig::FUN_00450e70()
 	steps->m_on = 1;
 	cSoundManager* sound = FUN_004af2f0(1);
 	sName24* owner = &m_unk0x64->m_name;
-	static sSoundDesc stepA(*owner, "MFStep1", "game data\\sounds\\footstep\\grass04.vag");
-	static sSoundDesc stepB(*owner, "MFStep2", "game data\\sounds\\footstep\\grass05.vag");
+	static sSoundDesc stepA("MFStep1", "game data\\sounds\\footstep\\grass04.vag", *owner);
+	static sSoundDesc stepB("MFStep2", "game data\\sounds\\footstep\\grass05.vag", *owner);
 	sound->VTable0x34(&stepA, m_unk0x64, 0);
 	sound->VTable0x34(&stepB, m_unk0x64, 0);
 	steps->m_voices[0] = sound->VTable0x44(m_unk0x64, &sName24("MFStep1"));
