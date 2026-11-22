@@ -377,7 +377,7 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 		}
 
 		sVec3 perp;
-		FUN_inline_MechPerp(perp, qdir, g_unk0x52f2f0);
+		FUN_inline_MechPerp(perp, qdir, 0.0f);
 		perp.FUN_004a4c80();
 		float lat = FUN_inline_MechDot(perp, fwd);
 		float w0 = quad->m_width0;
