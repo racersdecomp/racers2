@@ -6,7 +6,7 @@ usage:
   python tools/refprobe.py --fam inc,test0     # some families
   python tools/refprobe.py --raw NAME          # raw reference list of one probe function (line, block, cost, IL)
   python tools/refprobe.py --list              # families and forms
-  python tools/refprobe.py --tsv F             # also write the machine-readable rows (used by regwhatif.py)
+  python tools/refprobe.py --tsv F             # also write the machine-readable rows (not read by any tool yet)
 
 One compile of a generated standalone file (build/refprobe/probe.cpp, all probe functions in it, nobody calls them)
 under the regwhatif logger (unmodified cl.exe / c2.dll + breakpoint logger). Every probe function is the same BASE

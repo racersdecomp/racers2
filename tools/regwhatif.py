@@ -754,7 +754,7 @@ CATALOGUE = [
 def forms_for(kind, sign, desc):
     """Catalogue rows for an edit: kind 'ref' / 'val', sign +1 / -1, desc the range description (k3#.., k4#.., k5#..)."""
     rk = desc[:2] if desc[:2] in ('k3', 'k4', 'k5') else 'k4'
-    rows = [c for c in CATALOGUE if c[0] == kind and c[1] == sign and rk in c[2]]
+    rows = [c for c in CATALOGUE if (c[0] == kind and c[1] == sign and rk in c[2]) or c[0] in ('none', 'struct')]
     out = ['%s => %s%s' % (c[3], c[4], '' if c[5] else ' [changes code]') for c in rows]
     out.append('measured: no single-construct edit changes one count by one with the code unchanged; a count '
                'moves only when an instruction operand does')
