@@ -313,7 +313,8 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 		m_unk0x9e8 = m_unk0x9dc;
 		m_unk0x9e8.m_y = m_unk0x9d8 + m_unk0x9e8.m_y;
 
-		switch (m_unk0x188) {
+		int state = m_unk0x188;
+		switch (state) {
 		case 2: {
 			float t = p_time + m_unk0x18c;
 			m_unk0x18c = t;
@@ -399,7 +400,8 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 				}
 
 				shard->m_unk0x58 += *vel;
-				shard->m_unk0x70.m_y = g_unk0x5790cc * p_time + shard->m_unk0x70.m_y;
+				float fall = g_unk0x5790cc * p_time;
+				shard->m_unk0x70.m_y = fall + shard->m_unk0x70.m_y;
 				int colour = m_unk0x9f4;
 				v[0].m_color = colour;
 				v[1].m_color = colour;
