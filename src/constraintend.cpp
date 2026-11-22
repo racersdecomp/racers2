@@ -2,7 +2,7 @@
 
 #include "maths.h"
 
-// Compilation unit 0x4cdd50 - 0x4ce3a0: cMaterialPoint, one end of a cUnk0x531adc. 0x4cdd50 (jmp
+// Compilation unit 0x4cdd50 - 0x4ce3a0: cMaterialPoint, one end of a cPassiveForceObject. 0x4cdd50 (jmp
 // thunk) / 0x4cdd60: the compiler-generated maths.h 2 pi initialiser (not annotated).
 
 // FUNCTION: LEGORACERS2 0x4cdd70

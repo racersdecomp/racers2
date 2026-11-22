@@ -227,16 +227,17 @@ struct sPickupRot {
 	float m_d;
 };
 
-// Slot 13 (0x34) of the cUnk0x54 vtable at 0x5339e8, called with this = the object + 0x58 and the
-// two parties of a collision: tells the other party about the pickup.
+// Slot 13 (0x34) of the cUnk0x54 vtable at 0x5339e8 (an override from the second base, so `this`
+// arrives as the object + 0x58): tells the other party of a collision about the pickup.
 // FUNCTION: LEGORACERS2 0x489860
-int sWeaponPickupHook::FUN_00489860(sHitInfo* p_hit)
+int cWeaponPickup::VTable0x34(sContact* p_contact)
 {
-	cObject* other = p_hit->m_a->m_owner;
-	if ((cObject*) ((char*) this - 0x58) == other) {
-		other = p_hit->m_b->m_owner;
+	sHitInfo* hit = (sHitInfo*) p_contact;
+	cObject* other = hit->m_a->m_owner;
+	if (this == other) {
+		other = hit->m_b->m_owner;
 	}
-	other->VTable0x3c(&g_hitAPickup, (char*) this - 0x58);
+	other->VTable0x3c(&g_hitAPickup, this);
 	return 1;
 }
 
@@ -296,9 +297,4 @@ cRegisterWeaponPickup g_weaponPickupFactory = cRegisterWeaponPickup("cWeaponPick
 cObject* cRegisterWeaponPickup::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWeaponPickup(p_desc);
-}
-
-int cWeaponPickup::VTable0x34(sContact* p_contact)
-{
-	return ((sWeaponPickupHook*) ((char*) this + 0x58))->FUN_00489860((sHitInfo*) p_contact);
 }
