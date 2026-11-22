@@ -583,13 +583,13 @@ cWorldSnowManager::cWorldSnowManager(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x46e9b0
-void cWorldSnowManager::FUN_004a2f10()
+void cWorldSnowManager::InitialiseObject()
 {
 	int i;
 	int detail = FUN_inline_EffectView()->m_unk0x4d0;
 	float scale = 1.0f;
 	cObjectList* list = cObjectList::GetpObjList();
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	m_count = list->GetNumWorldCameras();
 	if (m_count > 4) {

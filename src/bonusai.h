@@ -170,7 +170,7 @@ public:
 	cBonusAIObject(sObjectDesc* p_desc);
 	virtual ~cBonusAIObject() { s_count--; } // 0x454d40 (scalar deleting destructor, not annotated)
 
-	virtual void FUN_004a2f10(); // 0x455d60 (not in this unit)
+	virtual void InitialiseObject(); // 0x455d60 (not in this unit)
 	virtual int VTable0x18(float p_time);
 	virtual void VTable0x50();
 	virtual int VTable0x54() { return sizeof(*this); } // 0x41c3f0 (the size, shared with cMenuManager's)

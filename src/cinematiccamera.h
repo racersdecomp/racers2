@@ -48,7 +48,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cCinematicCamera(sObjectDesc* p_desc);
-	virtual void FUN_004a2f10();
+	virtual void InitialiseObject();
 	virtual void ShutDownObject();
 	virtual int VTable0x50(const sVec3* p_pos); // in range and in front of the camera
 	virtual int VTable0x54();                   // has a track target

@@ -48,7 +48,7 @@ public:
 	cLapTimer(sObjectDesc* p_desc);
 	~cLapTimer();
 
-	void FUN_004a2f10();        // vtable+0x10: reset
+	void InitialiseObject();        // vtable+0x10: reset
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; } // vtable+0x14: 0x403910
 	int VTable0x18(float p_dt); // vtable+0x18: advance both clocks unless paused
@@ -83,7 +83,7 @@ class cLapTimerManager : public cObject {
 public:
 	cLapTimerManager(sObjectDesc* p_desc);
 
-	void FUN_004a2f10();           // vtable+0x10: create the timers on first use
+	void InitialiseObject();           // vtable+0x10: create the timers on first use
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; } // vtable+0x14: 0x403910
 	void ShutDownObject();           // vtable+0x1c: destroy the timers

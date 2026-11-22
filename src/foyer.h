@@ -99,7 +99,7 @@ public:
 	cFoyerStartPos(sObjectDesc* p_desc) : cPosRotObject(p_desc) {}
 
 	int VTable0x50();
-	void FUN_004a2f10();
+	void InitialiseObject();
 	void ShutDownObject();
 };
 
@@ -120,7 +120,7 @@ public:
 	cFoyerManager(sObjectDesc* p_desc);
 	virtual ~cFoyerManager();
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time); // 0x43a480: the state machine

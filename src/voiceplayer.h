@@ -110,7 +110,7 @@ public:
 	cNPCTextManager(sObjectDesc* p_desc);                 // 0x45f9e0, out of line
 	~cNPCTextManager();                                   // 0x45fa50 (deleting destructor 0x45fa30)
 	int VTable0x50();                                  // 0x45fa20
-	void FUN_004a2f10();                               // slot 4 (0x45fa60)
+	void InitialiseObject();                               // slot 4 (0x45fa60)
 	int VTable0x18(float p_time);                      // slot 6 (0x45fa80)
 
 	void SetTimerSpeed(float p_speed);

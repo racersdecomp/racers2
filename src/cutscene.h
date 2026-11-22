@@ -203,7 +203,7 @@ public:
 	cCutscene(sFileName* p_name); // 0x47efa0
 	~cCutscene();                 // 0x47f0a0
 
-	void FUN_004a2f10();          // 0x47f0b0 slot 4: initialise
+	void InitialiseObject();          // 0x47f0b0 slot 4: initialise
 	int VTable0x18(float p_time); // 0x47f420 slot 6: update by state
 	void ShutDownObject();          // 0x47f330 slot 7: shut down
 

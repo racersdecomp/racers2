@@ -423,7 +423,7 @@ public:
 	cLegoMiniFig(sMiniFigDesc* p_desc); // 0x44f450
 	~cLegoMiniFig();                    // 0x44f560
 	int VTable0x18(float p_time);   // vtable+0x18 (0x44f250)
-	void FUN_004a2f10();            // vtable+0x10 (0x44ec50)
+	void InitialiseObject();            // vtable+0x10 (0x44ec50)
 	void ShutDownObject();            // vtable+0x1c (0x44f0d0)
 	void SetupLegodudeFootsteps();
 	void InitialiseShield();

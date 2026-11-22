@@ -109,7 +109,7 @@ sIceShardHead::sIceShardHead(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x485d40
-void cWeaponIcespikes::FUN_004a2f10()
+void cWeaponIcespikes::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		m_unk0x194 = g_renderer->LoadTexture("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
@@ -158,7 +158,7 @@ void cWeaponIcespikes::FUN_004a2f10()
 		}
 	}
 
-	cWeapon::FUN_004a2f10();
+	cWeapon::InitialiseObject();
 
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;

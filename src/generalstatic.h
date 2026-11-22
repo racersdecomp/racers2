@@ -10,7 +10,7 @@ class cGeneralStatic : public cObject, public cUnk0x54 {
 public:
 	cGeneralStatic(cTypeId p_type, sObjectDesc* p_desc);
 	~cGeneralStatic();
-	void FUN_004a2f10();
+	void InitialiseObject();
 	void ShutDownObject(); // 0x4bcef0 in the original vtable, not in this file
 };
 

@@ -75,7 +75,7 @@ public:
 
 	virtual int VTable0x50();
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	void ShutDownObject();
 
 	int FUN_004bbb70(cCheckPointObjectInfo* p_racer, float p_time, float* p_distSq);
@@ -104,7 +104,7 @@ public:
 
 	virtual int VTable0x50();
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	void ShutDownObject();
 	int VTable0x18(float p_time);
 

@@ -1338,7 +1338,7 @@ void cScrollingMenu::InitIconObjects()
 		int i;
 		for (i = 0x32; i != 0; i--) {
 			*object = new cGeneralStatic(9, (sObjectDesc*) &desc);
-			(*object)->FUN_004a2f10();
+			(*object)->InitialiseObject();
 			unsigned int& flags = (*object)->m_flags;
 			flags |= 0x400000;
 			object++;

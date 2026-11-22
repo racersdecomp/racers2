@@ -24,7 +24,7 @@ class cBattleManager : public cObject {
 public:
 	cBattleManager(sObjectDescHeader* p_desc);        // 0x406040
 	virtual ~cBattleManager();                        // 0x4060a0
-	void FUN_004a2f10() { cObject::FUN_004a2f10(); }  // slot 4, 0x43a3c0 (shared jmp thunk)
+	void InitialiseObject() { cObject::InitialiseObject(); }  // slot 4, 0x43a3c0 (shared jmp thunk)
 	virtual int VTable0x18(float p_dt);               // slot 6, 0x4060b0: the state machine
 	// FUNCTION: LEGORACERS2 0x406070
 	virtual int VTable0x50() { return sizeof(*this); }

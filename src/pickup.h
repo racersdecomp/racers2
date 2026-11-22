@@ -33,7 +33,7 @@ public:
 	cLegoWeapon(sGeneralMobileDesc* p_desc);
 	// No destructor of its own: the derived destructors call cGeneralMobile's (0x4bcea0).
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	// 0x451be0 (jmp to cGeneralMobile's), folded with cThePits' copy in the original.
 	void ShutDownObject() { ((cThePits*) this)->cThePits::ShutDownObject(); }
 	int VTable0x18(float p_dt);

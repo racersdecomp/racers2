@@ -156,7 +156,7 @@ cCamera::~cCamera()
 }
 
 // FUNCTION: LEGORACERS2 0x4ba1c0
-void cCamera::FUN_004a2f10()
+void cCamera::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		if (!m_viewport.m_width) {
@@ -169,7 +169,7 @@ void cCamera::FUN_004a2f10()
 		m_unk0x1c4 = FUN_inline_CameraDisplay()->VTable0xb0(m_viewport);
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_unk0x348 = 0;
 
 	if (m_unk0x1c0) {

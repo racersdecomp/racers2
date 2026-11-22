@@ -87,7 +87,7 @@ cWeaponStealth::~cWeaponStealth()
 }
 
 // FUNCTION: LEGORACERS2 0x48dbf0
-void cWeaponStealth::FUN_004a2f10()
+void cWeaponStealth::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
@@ -110,7 +110,7 @@ void cWeaponStealth::FUN_004a2f10()
 		m_unk0x1ac->VTable0x08(0x1c0);
 		m_unk0x1ac->VTable0x38();
 	}
-	cWeapon::FUN_004a2f10();
+	cWeapon::InitialiseObject();
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
 		if (!(m_flags & 8)) {

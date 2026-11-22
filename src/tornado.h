@@ -84,7 +84,7 @@ public:
 	int VTable0x14() { return 0; }
 	cWeaponNemesis(sGeneralMobileDesc* p_desc);
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	int VTable0x18(float p_time);
 	void ShutDownObject();
 	int VTable0x24();

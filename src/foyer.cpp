@@ -114,13 +114,13 @@ int cFoyerStartPos::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x43a2b0
-void cFoyerStartPos::FUN_004a2f10()
+void cFoyerStartPos::InitialiseObject()
 {
 	if (g_unk0x55447c) {
 		g_unk0x55447c->FUN_0043a440(this);
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x43a2d0
@@ -162,9 +162,9 @@ cFoyerManager::~cFoyerManager()
 }
 
 // FUNCTION: LEGORACERS2 0x43a3c0
-void cFoyerManager::FUN_004a2f10()
+void cFoyerManager::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x43a3d0

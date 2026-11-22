@@ -42,9 +42,9 @@ void cSpinner::CalculateRotationQuat()
 }
 
 // FUNCTION: LEGORACERS2 0x4d7510
-void cSpinner::FUN_004a2f10()
+void cSpinner::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	if (m_parent) {
 		cSpinnerBodyView* body = FUN_inline_Body();

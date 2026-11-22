@@ -199,9 +199,9 @@ cMenuManager::~cMenuManager()
 }
 
 // FUNCTION: LEGORACERS2 0x41c430
-void cMenuManager::FUN_004a2f10()
+void cMenuManager::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	sFrontEndTextDesc desc;
 	sFrontEndPoint v;

@@ -8,11 +8,11 @@
 cParticleManager g_unk0x67a318;
 
 // FUNCTION: LEGORACERS2 0x4bd2e0
-void cParticleManager::FUN_004a2f10()
+void cParticleManager::InitialiseObject()
 {
 	sUnk0x67a318Node* prev = 0;
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	m_pool = new sUnk0x67a318Node[4000];
 	m_used = 0;

@@ -90,9 +90,9 @@ cTextBox::~cTextBox()
 // cTextBox::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x437a30
-void cTextBox::FUN_004a2f10()
+void cTextBox::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_baseSpeed = g_unk0x530a04;
 }
 
@@ -831,7 +831,7 @@ cTextBoxManager::~cTextBoxManager()
 // cTextBoxManager::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x438ec0
-void cTextBoxManager::FUN_004a2f10()
+void cTextBoxManager::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		sObjectDescHeader tmp(2, String24("NoName"), String24(g_unk0x553888));
@@ -842,11 +842,11 @@ void cTextBoxManager::FUN_004a2f10()
 			desc.m_name = String24(buffer);
 		}
 		m_boxes[0] = new cTextBox((sObjectDesc*) &desc);
-		m_boxes[0]->FUN_004a2f10();
+		m_boxes[0]->InitialiseObject();
 		unsigned int* boxFlags = &m_boxes[0]->m_flags;
 		*boxFlags |= 0x400000;
 	}
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x438fa0

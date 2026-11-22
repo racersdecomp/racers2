@@ -71,7 +71,7 @@ cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x47e9d0
-void cScriptTrigger::FUN_004a2f10()
+void cScriptTrigger::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		m_cutscene1 = FUN_0047f820((const char*) &m_name1);
@@ -82,7 +82,7 @@ void cScriptTrigger::FUN_004a2f10()
 		m_cutscene2 = FUN_0047f820((const char*) &m_name2);
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	if ((m_flags & 2) != 2) {
 		m_flags |= 2;
 	}

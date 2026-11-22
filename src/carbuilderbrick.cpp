@@ -37,9 +37,9 @@ cLegoBrickObject::~cLegoBrickObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4039c0
-void cLegoBrickObject::FUN_004a2f10()
+void cLegoBrickObject::InitialiseObject()
 {
-	cGeneralStatic::FUN_004a2f10();
+	cGeneralStatic::InitialiseObject();
 	m_state = 1;
 	m_unk0xc8 = 0;
 	m_unk0xdc = 0;

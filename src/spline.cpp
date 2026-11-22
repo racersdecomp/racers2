@@ -256,9 +256,9 @@ cSpline::~cSpline()
 }
 
 // FUNCTION: LEGORACERS2 0x4d0e90
-void cSpline::FUN_004a2f10()
+void cSpline::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	for (int i = 0; i < m_count; i++) {
 		m_points[i] = ((sSplineDescView*) m_desc)->m_points[i];
 	}

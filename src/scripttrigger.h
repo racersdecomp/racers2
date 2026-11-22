@@ -87,7 +87,7 @@ class cScriptTrigger : public cObject {
 public:
 	cScriptTrigger(sScriptTriggerDesc* p_desc);
 
-	void FUN_004a2f10();      // slot 4: look the cutscenes up
+	void InitialiseObject();      // slot 4: look the cutscenes up
 	int VTable0x18(float p_dt); // slot 6: update
 	void ShutDownObject();      // slot 7: release the cutscenes
 	void Render();      // slot 12 (0x30): draw the marker light

@@ -116,7 +116,7 @@ public:
 	int VTable0x14() { return 0; }
 	cParticleManager() : cObject(7, 0, 0), m_count(0), m_pool(0) {}
 
-	void FUN_004a2f10();                 // vtable+0x10
+	void InitialiseObject();                 // vtable+0x10
 	int VTable0x18(float p_time);        // vtable+0x18
 	void ShutDownObject();                 // vtable+0x1c
 	void Render();                  // vtable+0x30

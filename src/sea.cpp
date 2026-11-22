@@ -76,11 +76,11 @@ static inline void FUN_inline_SwapRedBlue(unsigned char* p_dst, const unsigned c
 }
 
 // FUNCTION: LEGORACERS2 0x4fde10
-void cSea::FUN_004a2f10()
+void cSea::InitialiseObject()
 {
 	sSeaMaterial material;
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_unk0x22c = 0.0f;
 	m_unk0x234 = 2.0f;
 	FUN_inline_SwapRedBlue(m_unk0x240, m_desc.m_colour);

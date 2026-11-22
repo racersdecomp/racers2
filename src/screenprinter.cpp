@@ -45,9 +45,9 @@ struct sRawTextDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x45f7a0
-void cScreenPrint::FUN_004a2f10()
+void cScreenPrint::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	sRawTextDesc desc;
 	desc.m_layer = 14;

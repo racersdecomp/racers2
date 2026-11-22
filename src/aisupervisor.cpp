@@ -673,7 +673,7 @@ cLegoRacer* FUN_004487b0(int p_player)
 			}
 		}
 	}
-	object->FUN_004a2f10();
+	object->InitialiseObject();
 	return object;
 }
 
@@ -730,7 +730,7 @@ struct sAIAnalogC : sAIAnalog {
 };
 
 // FUNCTION: LEGORACERS2 0x448980
-void cLegoRacer::FUN_004a2f10()
+void cLegoRacer::InitialiseObject()
 {
 	if ((m_flags & 0x800000) == 0) {
 		m_unk0x88 = 0;
@@ -766,14 +766,14 @@ void cLegoRacer::FUN_004a2f10()
 		LoadSounds();
 		InitialiseShield();
 	}
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_unk0x1a8 = 0.0f;
 	m_unk0x1ac = 0.0f;
 	m_unk0x1b0 = 1.0f;
 	FUN_0044ad10();
 	FUN_0044ad30();
 	if (m_unk0x88 != 0) {
-		m_unk0x8c->FUN_004a2f10();
+		m_unk0x8c->InitialiseObject();
 		unsigned int& flags = m_unk0x8c->m_flags;
 		flags = flags | 0x400000;
 		m_unk0x88->FUN_00489970(m_unk0x1e8, 1);

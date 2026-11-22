@@ -110,7 +110,7 @@ public:
 	cCarAIObject(sObjectDesc* p_desc);
 	virtual ~cCarAIObject() { s_count--; } // 0x455d20 (scalar deleting destructor)
 
-	virtual void FUN_004a2f10();                 // 0x455d60
+	virtual void InitialiseObject();                 // 0x455d60
 	virtual int VTable0x18(float p_time);        // 0x4560f0
 	virtual void VTable0x50();                   // 0x455d80
 	virtual int VTable0x54();                    // 0x455ce0

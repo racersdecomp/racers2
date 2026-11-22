@@ -322,7 +322,7 @@ struct sSlLightDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x40f3d0
-void cStartLightsManager::FUN_004a2f10()
+void cStartLightsManager::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		m_unk0xb0 = g_renderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
@@ -337,10 +337,10 @@ void cStartLightsManager::FUN_004a2f10()
 			sSlVec4(30.0f, 0.0f, 1.0f, 0.0f)
 		);
 		m_unk0xac = new cPointLight((sObjectDesc*) &desc);
-		m_unk0xac->FUN_004a2f10();
+		m_unk0xac->InitialiseObject();
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_unk0xac->FUN_004bed30(0);
 	for (int i = 0; i < 3; i++) {
 		m_unk0x8c[i] = 0;
@@ -349,13 +349,13 @@ void cStartLightsManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x40f740
-void cPointLight::FUN_004a2f10()
+void cPointLight::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		FUN_004bece0();
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	FUN_004bee30();
 	FUN_004bed30(!((m_flags & 8) | ((m_flags >> 1) & 8)));
 }
@@ -672,7 +672,7 @@ inline cStartLightsManager* FUN_inline_NewStartLights(sObjectDescHeader p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4103c0
-void cStartOfRace::FUN_004a2f10()
+void cStartOfRace::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		sObjectDescHeader head(2, String24("Start Lights Manager"), String24(g_unk0x553888));
@@ -680,8 +680,8 @@ void cStartOfRace::FUN_004a2f10()
 		m_lights = new cStartLightsManager((sObjectDesc*) &desc);
 	}
 
-	cObject::FUN_004a2f10();
-	m_lights->FUN_004a2f10();
+	cObject::InitialiseObject();
+	m_lights->InitialiseObject();
 	unsigned int& flags = m_lights->m_flags;
 	flags |= 0x400000;
 }

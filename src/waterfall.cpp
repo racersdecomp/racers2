@@ -60,9 +60,9 @@ cWaterFall::cWaterFall(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 }
 
 // FUNCTION: LEGORACERS2 0x4ce500
-void cWaterFall::FUN_004a2f10()
+void cWaterFall::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_texSmoke = FUN_inline_EffectView()->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
 	m_texDrop = FUN_inline_EffectView()->LoadTexture(
 		"game data\\common\\effects\\common\\textures\\waterfall_effects\\water_droplet.tga", 0, -1, 1, 1
@@ -875,9 +875,9 @@ struct sSteamPointFlags {
 };
 
 // FUNCTION: LEGORACERS2 0x4d02e0
-void cSteamPoint::FUN_004a2f10()
+void cSteamPoint::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_texture = FUN_inline_EffectView()->LoadTexture("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_particles = (sUnk0x67a318Node**) mm->GetMemory(m_numParticles << 2, "Steam point particles");

@@ -130,7 +130,7 @@ int cSkeleton::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x4c1f50
-void cSkeleton::FUN_004a2f10()
+void cSkeleton::InitialiseObject()
 {
 	cBone* bones;
 
@@ -153,14 +153,14 @@ void cSkeleton::FUN_004a2f10()
 		}
 
 		m_unk0x1e4 = new cAnimMaster((sAnimOwner*) this, header);
-		m_unk0x1e4->FUN_004a2f10();
+		m_unk0x1e4->InitialiseObject();
 		unsigned int* flags = &m_unk0x1e4->m_flags;
 		*flags |= 0x400000;
 
 		cMemorySystem::GetMemorySys()->Free(header);
 	}
 
-	cGeneralMobile::FUN_004a2f10();
+	cGeneralMobile::InitialiseObject();
 	m_unk0x18c &= ~1;
 	m_unk0x1ec = FUN_inline_Vec3(0, 0, 0);
 	m_unk0x1f8 = FUN_inline_Vec3(0, 0, 0);

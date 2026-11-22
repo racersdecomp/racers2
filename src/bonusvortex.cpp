@@ -110,7 +110,7 @@ static inline float VortexRand(cRandom* p_rnd, float p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x439680
-void cBonusVortex::FUN_004a2f10()
+void cBonusVortex::InitialiseObject()
 {
 	int i;
 	if (!(m_flags & 0x800000)) {
@@ -129,7 +129,7 @@ void cBonusVortex::FUN_004a2f10()
 		}
 	}
 
-	cGeneralStatic::FUN_004a2f10();
+	cGeneralStatic::InitialiseObject();
 
 	int r = ((cStoryManager*) g_unk0x554484)->FUN_004112b0((cSaveTracked*) this);
 	int active = r != -2;

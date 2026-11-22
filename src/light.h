@@ -68,8 +68,7 @@ public:
 	}
 	cDirectionalLight(sObjectDesc* p_desc, const struct sLightInit* p_init);
 
-	void FUN_004a2f10(); // 0x42a2e0 (slot 4; in the game flow unit)
-	void InitialiseObject();
+	void InitialiseObject(); // 0x42a2e0 (slot 4; in the game flow unit)
 
 	void FUN_004bef60();
 
@@ -107,7 +106,7 @@ public:
 	{
 	}
 
-	void FUN_004a2f10(); // vtable+0x10: 0x40f740 (startlights.cpp, g16's cStartLightSource)
+	void InitialiseObject(); // vtable+0x10: 0x40f740 (startlights.cpp, g16's cStartLightSource)
 	void FUN_004bee30();
 
 	sVec3 m_position;   // 0x94
@@ -128,13 +127,13 @@ public:
 	void FUN_004befe0();
 
 	// FUNCTION: LEGORACERS2 0x4ffd60
-	virtual void FUN_004a2f10()
+	virtual void InitialiseObject()
 	{
 		if (!(m_flags & 0x800000)) {
 			FUN_004bece0();
 		}
 
-		cObject::FUN_004a2f10();
+		cObject::InitialiseObject();
 		FUN_004befe0();
 		FUN_004bed30(!((m_flags & 8) | ((m_flags >> 1) & 8)));
 	}
@@ -166,7 +165,7 @@ public:
 	}
 	virtual ~cModelAndSpotLight() { DeleteRenderObject(); }
 
-	virtual void FUN_004a2f10();
+	virtual void InitialiseObject();
 	virtual void ShutDownObject();
 	virtual void SetDirection(const sVec3* p_direction);
 
@@ -195,7 +194,7 @@ public:
 	{
 	}
 
-	void FUN_004a2f10(); // 0x42a360 (the original shares the function with cDirectionalLight)
+	void InitialiseObject(); // 0x42a360
 
 	sAmbientLightDesc m_desc; // 0x58
 };

@@ -328,9 +328,9 @@ sWheelColour::sWheelColour(char p_a, char p_b, char p_c, char p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x44bdc0
-void cLegoWheel::FUN_004a2f10()
+void cLegoWheel::InitialiseObject()
 {
-	cWheel::FUN_004a2f10();
+	cWheel::InitialiseObject();
 	m_unk0x2ac = 0;
 }
 

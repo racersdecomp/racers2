@@ -88,9 +88,9 @@ int cLapTimer::VTable0x18(float p_dt)
 // 0x4c18c0: cLapTimer's scalar deleting destructor (compiler-generated).
 
 // FUNCTION: LEGORACERS2 0x4c18e0
-void cLapTimer::FUN_004a2f10()
+void cLapTimer::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_paused = 1;
 	m_lastLap = 0;
 	m_unk0x70 = 0;
@@ -164,7 +164,7 @@ int cLapTimerManager::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x4c1a60
-void cLapTimerManager::FUN_004a2f10()
+void cLapTimerManager::InitialiseObject()
 {
 	if ((m_flags & 0x800000) == 0) {
 		char name[16];
@@ -183,10 +183,10 @@ void cLapTimerManager::FUN_004a2f10()
 		}
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	for (int i = 0; i < 8; i++) {
-		m_timers[i]->FUN_004a2f10();
+		m_timers[i]->InitialiseObject();
 	}
 }
 

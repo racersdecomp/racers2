@@ -17,13 +17,13 @@ static const float c_pi = 3.1415927f;
 #include <string.h>
 
 // FUNCTION: LEGORACERS2 0x4e63b0
-void cWorld::FUN_004a2f10()
+void cWorld::InitialiseObject()
 {
 	int size;
 	int unk1;
 	int unk2;
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	cFile file(m_fileName.m_name, 0, 0);
 

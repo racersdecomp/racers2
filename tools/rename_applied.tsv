@@ -1771,3 +1771,4 @@ B:abcde	m_typed	StringWidth
 B:abcde	m_unk0x4b4	ShadowMaterialIndex
 B:b	cTextureItem	cTexture
 B:b	sUnk0x554474	cRaceManager
+A:d	FUN_004a2f10	InitialiseObject

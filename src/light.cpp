@@ -107,7 +107,7 @@ void cModelAndSpotLight::SetDirection(const sVec3* p_direction)
 }
 
 // FUNCTION: LEGORACERS2 0x4fffc0
-void cModelAndSpotLight::FUN_004a2f10()
+void cModelAndSpotLight::InitialiseObject()
 {
 	if (m_direction.m_x <= 0.5f) {
 		m_up = sVec3Init(1.0f, 0.0f, 0.0f);
@@ -120,7 +120,7 @@ void cModelAndSpotLight::FUN_004a2f10()
 	m_unk0x48->SetPosition((int) &m_position);
 	m_unk0x48->SetOrientation((int) &m_rotation);
 	m_unk0x48->Initialise();
-	cSpotLight::FUN_004a2f10();
+	cSpotLight::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x5000c0

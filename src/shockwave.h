@@ -227,7 +227,7 @@ public:
 	int VTable0x14() { return 0; }
 	cWeaponShockwave(sGeneralMobileDesc* p_desc); // 0x489ae0
 
-	void FUN_004a2f10();           // slot 4: 0x489b60
+	void InitialiseObject();           // slot 4: 0x489b60
 	int VTable0x18(float p_time);  // slot 6: 0x48a2f0
 	void ShutDownObject();           // slot 7: 0x48a1e0
 	void Render();           // slot 12: 0x48a650

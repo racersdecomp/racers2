@@ -14,7 +14,7 @@ class cSpotLightLinker : public cObject {
 public:
 	cSpotLightLinker(sObjectDesc* p_desc);
 
-	virtual void FUN_004a2f10();
+	virtual void InitialiseObject();
 	virtual int VTable0x18(float p_time);
 
 	void FollowSpline(cUnk0x4d1d90* p_curve, cSpotLight* p_light, float p_time);

@@ -26,9 +26,9 @@ cSecondaryEffectsManager::~cSecondaryEffectsManager()
 }
 
 // FUNCTION: LEGORACERS2 0x478f90
-void cSecondaryEffectsManager::FUN_004a2f10()
+void cSecondaryEffectsManager::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_unk0x58 = new cUnk0x478bc0;
 	m_unk0x58->LockAll();
 }

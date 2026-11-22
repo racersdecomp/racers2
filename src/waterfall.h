@@ -92,7 +92,7 @@ public:
 	int VTable0x14() { return 0; }
 	cWaterFall(sObjectDesc* p_desc);
 
-	void FUN_004a2f10();           // slot 4 (0x4ce500): create the textures, find the model, build the path
+	void InitialiseObject();           // slot 4 (0x4ce500): create the textures, find the model, build the path
 	int VTable0x18(float p_time);  // slot 6 (0x4ce6c0): update
 	void ShutDownObject();           // slot 7 (0x4ce5f0): release the particles and textures
 	void Render();           // slot 12 (0x4cfc00): queue for drawing
@@ -164,7 +164,7 @@ public:
 	int VTable0x14() { return 0; }
 	cSteamPoint(sObjectDesc* p_desc);
 
-	void FUN_004a2f10();           // slot 4 (0x4d02e0)
+	void InitialiseObject();           // slot 4 (0x4d02e0)
 	int VTable0x18(float p_time);  // slot 6 (0x4d0480): update
 	void ShutDownObject();           // slot 7 (0x4d0400)
 	void Render();           // slot 12 (0x4d0890): queue for drawing

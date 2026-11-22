@@ -57,7 +57,7 @@ cLegoBergRacer::cLegoBergRacer(sObjectDesc* p_desc) : cLegoRacer(p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x43e100
-void cLegoBergRacer::FUN_004a2f10()
+void cLegoBergRacer::InitialiseObject()
 {
 	int created = 0;
 	if (!(m_flags & 0x800000)) {
@@ -67,7 +67,7 @@ void cLegoBergRacer::FUN_004a2f10()
 		m_body->m_ai = this;
 		SetupFootsteps();
 	}
-	m_body->FUN_004a2f10();
+	m_body->InitialiseObject();
 	m_unk0x1e8 = m_body;
 	if (created == 1) {
 		cRenderObject* instance = m_body->m_unk0x48;
@@ -96,7 +96,7 @@ void cLegoBergRacer::FUN_004a2f10()
 	m_unk0x224 = 0.0f;
 	m_unk0x214 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_body->InitialiseWalkingValues(0, 0);
-	cLegoRacer::FUN_004a2f10();
+	cLegoRacer::InitialiseObject();
 	VTable0x70();
 	m_body->m_unk0x48->SetFading(0);
 }

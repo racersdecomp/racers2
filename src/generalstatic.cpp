@@ -19,10 +19,10 @@ cGeneralStatic::~cGeneralStatic()
 }
 
 // FUNCTION: LEGORACERS2 0x4a3de0
-void cGeneralStatic::FUN_004a2f10()
+void cGeneralStatic::InitialiseObject()
 {
 	m_unk0x48->Initialise();
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // Slot 1 of both factories (the original shares this one body between the two vtables).

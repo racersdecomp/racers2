@@ -43,7 +43,7 @@ class cSplineSkeleton : public cObject {
 public:
 	cSplineSkeleton(sSplineSkeletonDesc* p_desc); // 0x4d62b0, out of line
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time); // 0x4d65d0, not decompiled

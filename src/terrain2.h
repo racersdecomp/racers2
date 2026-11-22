@@ -155,7 +155,7 @@ class cTerrain2 : public cObject, public cUnk0x54 {
 public:
 	cTerrain2(sObjectDesc* p_desc);                            // 0x4c81e0
 	virtual ~cTerrain2();                                      // 0x4c9210 (body)
-	virtual void FUN_004a2f10();                               // 0x4c84c0
+	virtual void InitialiseObject();                               // 0x4c84c0
 	virtual void ShutDownObject();                               // 0x4c8fe0
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x50() { return 0; }

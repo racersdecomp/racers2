@@ -79,7 +79,7 @@ inline float* FUN_inline_SineTable()
 
 // 0x43b860 (sUnk0x08::sUnk0x08) and 0x43b880 (the tail of cRenderObject's constructor) are out-of-line
 // copies of inline constructors, shared with 18 other units; 0x43b8a0 is cRenderObject's scalar deleting
-// destructor. They come out of the cRenderObject constructor expanded in FUN_004a2f10 below.
+// destructor. They come out of the cRenderObject constructor expanded in InitialiseObject below.
 
 // FUNCTION: LEGORACERS2 0x43b4b0
 cObject* cRegisterGoldenBrick::MakeGameObj(int p_unused, sObjectDesc* p_desc)
@@ -103,7 +103,7 @@ int cGoldenBrick::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x43b550
-void cGoldenBrick::FUN_004a2f10()
+void cGoldenBrick::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		if (((cStoryManager*) g_unk0x554484)->FUN_004111b0((cSaveTracked*) this)) {
@@ -158,7 +158,7 @@ void cGoldenBrick::FUN_004a2f10()
 		m_texture = FUN_inline_EffectView()->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 	}
 
-	cGeneralStatic::FUN_004a2f10();
+	cGeneralStatic::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x43b8c0

@@ -122,9 +122,9 @@ fill_done:
 }
 
 // FUNCTION: LEGORACERS2 0x4f71f0
-void cWaterSheet::FUN_004a2f10()
+void cWaterSheet::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	int i;
 	for (i = 0; i < 4; i++) {
 		m_unk0x84[i] = (((m_desc.m_unk0x150 >> i) * 2 + 1) * ((m_desc.m_unk0x154 - 1) >> i));

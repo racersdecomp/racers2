@@ -132,9 +132,9 @@ void cAIObject::VTable0x68()
 
 // Slot 4 of the vtable; the original's copy was folded into 0x459950 (cMechAIObject's unit).
 // FUNCTION: LEGORACERS2 0x459950
-void cAIObject::FUN_004a2f10()
+void cAIObject::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_unk0x240 = *(float*) &gpRaceData->m_unk0x20;
 	m_unk0x24c = *(float*) &gpRaceData->m_unk0x20;
 	m_unk0x244 = 0.3f;

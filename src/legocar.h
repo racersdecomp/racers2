@@ -235,7 +235,7 @@ class cLegoCar : public cCar {
 public:
 	cLegoCar(sLegoCarDesc* p_desc); // 0x4408a0, out of line
 
-	void FUN_004a2f10(); // slot 4: 0x4409a0
+	void InitialiseObject(); // slot 4: 0x4409a0
 	int VTable0x18(float p_time); // slot 6: 0x442730
 	int VTable0x24(); // slot 9: 0x442f20 (STUB, 628 bytes)
 	void SendThatCarToTheFudgeFactory();  // STUB, 1456 bytes

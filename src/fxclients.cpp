@@ -620,7 +620,7 @@ void cExplosionSmokingDebris::VTable0x14()
 		*flags = (*flags & 0xfffffffe) ^ 1;
 	}
 
-	m_host->FUN_004a2f10();
+	m_host->InitialiseObject();
 	cBoulderObject* host = m_host;
 	host->m_unk0x180 = 0;
 	host->m_unk0x184 = 0;

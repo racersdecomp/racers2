@@ -157,7 +157,7 @@ inline void FUN_inline_SlOrFlags(unsigned int* p_flags, unsigned int p_bits)
 
 // Creates the bricks and pegs of the builder.
 // FUNCTION: LEGORACERS2 0x4011b0
-void cBrickManager::FUN_004a2f10()
+void cBrickManager::InitialiseObject()
 {
 	m_uniqueBricks = *(cLegoUniqueBlocks**) ((char*) FUN_inline_Unk554470() + 0x74);
 	for (int i = 0; i < 5; i++) {
@@ -188,13 +188,13 @@ void cBrickManager::FUN_004a2f10()
 		for (int k = 0; k < 4; k++) {
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
 			m_pegs[w][k] = (cLegoBrickObject*) object;
-			object->FUN_004a2f10();
+			object->InitialiseObject();
 			FUN_inline_SlOrFlags(&m_pegs[w][k]->m_flags, 0x400000);
 		}
 	}
 
 	InitialiseGrid();
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x401420

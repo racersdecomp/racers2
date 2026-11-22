@@ -93,7 +93,7 @@ public:
 	cStartLightsManager(sObjectDesc* p_desc);
 	~cStartLightsManager();
 
-	void FUN_004a2f10();        // 0x40f3d0
+	void InitialiseObject();        // 0x40f3d0
 	int VTable0x18(float p_time); // 0x40fdd0
 	void ShutDownObject();        // 0x40f790
 	void Render();        // vtable+0x30 (0x410330)
@@ -141,7 +141,7 @@ public:
 	cStartOfRace(sObjectDesc* p_desc);
 	~cStartOfRace();
 
-	void FUN_004a2f10();           // 0x4103c0
+	void InitialiseObject();           // 0x4103c0
 	int VTable0x18(float p_time);  // 0x4104a0
 	int GetStartOfRaceScript();            // starts the "/script" cutscene (ignores this)
 	void ShutDownObject();           // 0x410470

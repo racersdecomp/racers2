@@ -18,7 +18,7 @@ class cThrusterMobile : public cGeneralMobile {
 public:
 	cThrusterMobile(sThrusterMobileDesc* p_desc);
 	~cThrusterMobile();
-	virtual void FUN_004a2f10();
+	virtual void InitialiseObject();
 	virtual void ShutDownObject();
 
 	int GetEffectPosition(sVec3* p_out, const char* p_name);

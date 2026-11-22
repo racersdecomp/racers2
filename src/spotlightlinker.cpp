@@ -8,9 +8,9 @@ cSpotLightLinker::cSpotLightLinker(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x501ba0
-void cSpotLightLinker::FUN_004a2f10()
+void cSpotLightLinker::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_unk0x58 = *(String24*) ((char*) m_desc + 0x34);
 	String24 empty(g_unk0x553888);
 	if (m_unk0x58.FUN_inline_Equals(&empty)) {

@@ -81,7 +81,7 @@ inline void FUN_inline_SetupVoice(cSoundVoice*& p_voice)
 }
 
 // FUNCTION: LEGORACERS2 0x489b60
-void cWeaponShockwave::FUN_004a2f10()
+void cWeaponShockwave::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		m_ring.Initialise();
@@ -118,7 +118,7 @@ void cWeaponShockwave::FUN_004a2f10()
 		m_unk0x6b8->VTable0x38();
 	}
 
-	cWeapon::FUN_004a2f10();
+	cWeapon::InitialiseObject();
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
 		if (!(m_flags & 8)) {

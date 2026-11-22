@@ -21,7 +21,7 @@ public:
 	cWeaponStealth(sGeneralMobileDesc* p_desc);
 	~cWeaponStealth();
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	void ShutDownObject();
 	int VTable0x18(float p_time);
 	int VTable0x50();

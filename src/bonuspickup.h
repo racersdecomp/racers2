@@ -42,7 +42,7 @@ class cBonusPickup : public cGeneralMobile {
 public:
 	cBonusPickup(sObjectDesc* p_desc);
 	virtual ~cBonusPickup();
-	virtual void FUN_004a2f10();
+	virtual void InitialiseObject();
 	virtual void ShutDownObject();
 	virtual int VTable0x18(float p_time);
 	virtual int VTable0x20();

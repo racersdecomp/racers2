@@ -202,7 +202,7 @@ public:
 	int VTable0x14() { return 0; }
 	cWaterCourse(sObjectDesc* p_desc); // 0x5004e0, out of line
 
-	virtual void FUN_004a2f10();           // 0x500580: build the meshes
+	virtual void InitialiseObject();           // 0x500580: build the meshes
 	virtual int VTable0x18(float p_time);  // 0x500e60: scroll the textures
 	virtual void ShutDownObject();           // 0x500d40: release everything
 	virtual void Render();           // 0x501230: draw (slot 0x30)

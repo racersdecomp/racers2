@@ -86,7 +86,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x14() { return 1; } // 0x403920
 	int VTable0x18(float p_time);
-	void FUN_004a2f10();
+	void InitialiseObject();
 	void ShutDownObject();
 	int VTable0x20();
 	int VTable0x24();

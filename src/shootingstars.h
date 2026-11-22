@@ -38,7 +38,7 @@ public:
 	int VTable0x14() { return 0; }
 	cShootingStars(sObjectDesc* p_desc); // 0x479060
 
-	void FUN_004a2f10();           // 0x479100 init: material, mesh with count * 4 vertices
+	void InitialiseObject();           // 0x479100 init: material, mesh with count * 4 vertices
 	int VTable0x18(float p_time);  // 0x479540 update: move the stars, rebuild the vertices, spawn
 	void ShutDownObject();           // 0x4794d0 shut down
 	void Render();           // 0x479a90 queue for drawing

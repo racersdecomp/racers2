@@ -16,7 +16,7 @@ public:
 	cLegoBrickObject(sObjectDesc* p_desc);
 	~cLegoBrickObject();
 
-	void FUN_004a2f10();                          // vtable+0x10
+	void InitialiseObject();                          // vtable+0x10
 	int VTable0x18(float p_time);                   // vtable+0x18 (p_time is a float)
 	void ShutDownObject();                          // vtable+0x1c
 	void Render();                          // vtable+0x30

@@ -25,7 +25,7 @@ public:
 
 	static float FUN_inline_Square(float p_x) { return p_x * p_x; }
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	void ShutDownObject();

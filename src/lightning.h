@@ -217,7 +217,7 @@ public:
 	int VTable0x14() { return 0; }
 	cLightning(sObjectDesc* p_desc); // 0x4fd630, out of line
 
-	virtual void FUN_004a2f10();           // 0x4fd730
+	virtual void InitialiseObject();           // 0x4fd730
 	virtual int VTable0x18(float p_time);  // 0x4fda30
 	virtual void ShutDownObject();           // 0x4fdc10
 	virtual void Render();           // 0x4fdb20

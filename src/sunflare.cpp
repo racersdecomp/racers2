@@ -58,7 +58,7 @@ cSunFlare::cSunFlare(sObjectDesc* p_desc) : cObject(0xd, p_desc, 0)
 }
 
 // FUNCTION: LEGORACERS2 0x46ec10
-void cSunFlare::FUN_004a2f10()
+void cSunFlare::InitialiseObject()
 {
 	sOverlaySpriteDesc desc;
 	int i;
@@ -75,7 +75,7 @@ void cSunFlare::FUN_004a2f10()
 		sSunFlareInitColor(0xff808020), sSunFlareInitColor(0, 0, 0, 0), sSunFlareInitColor(0xff808040),
 	};
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	m_texture[0] = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\big_flare.tga", 0, -1, 1, 1);
 	m_texture[1] = g_renderer->LoadTexture("game data\\common\\effects\\common\\textures\\flares\\sml_flare.tga", 0, -1, 1, 1);

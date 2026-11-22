@@ -82,7 +82,7 @@ public:
 class cLegoBergRacer : public cLegoRacer {
 public:
 	cLegoBergRacer(sObjectDesc* p_desc);            // 0x43e0e0
-	void FUN_004a2f10();                           // slot 4 (0x43e100): create the body
+	void InitialiseObject();                           // slot 4 (0x43e100): create the body
 	int VTable0x18(float p_time);                  // slot 6 (0x43e370)
 	void ShutDownObject();                           // slot 7 (0x43e330)
 	int VTable0x50() { return sizeof(*this); }     // 0x445f30 (shared)

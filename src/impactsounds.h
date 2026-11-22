@@ -14,7 +14,7 @@ class cCollisionSFXManager : public cObject {
 public:
 	cCollisionSFXManager(sObjectDesc* p_desc);
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED

@@ -88,7 +88,7 @@ int cCinematicCamera::VTable0x54()
 }
 
 // FUNCTION: LEGORACERS2 0x45b3d0
-void cCinematicCamera::FUN_004a2f10()
+void cCinematicCamera::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		if (m_unk0xa0 == 0) {
@@ -113,7 +113,7 @@ void cCinematicCamera::FUN_004a2f10()
 		}
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x45b4a0

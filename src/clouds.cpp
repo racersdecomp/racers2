@@ -65,7 +65,7 @@ inline float FUN_inline_CloudRand2(cRandom* p_rnd, float p_lo, float p_hi)
 }
 
 // FUNCTION: LEGORACERS2 0x46aab0
-void cClouds::FUN_004a2f10()
+void cClouds::InitialiseObject()
 {
 	cRandom* rnd = GetRandomWrapper();
 	float twoPi = c_pi * 2.0f;
@@ -74,7 +74,7 @@ void cClouds::FUN_004a2f10()
 	float h = m_desc.m_unk0x5c;
 	float minW = m_desc.m_unk0x58 - m_desc.m_unk0x58 * 0.125f;
 	float minH = m_desc.m_unk0x5c - m_desc.m_unk0x5c * 0.125f;
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	if (m_desc.m_tex[0].m_name[0]) {
 		m_tex0 = g_renderer->LoadTexture(m_desc.m_tex[0].m_name, 0, -1, 1, 1);
 	}

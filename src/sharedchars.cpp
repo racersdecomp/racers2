@@ -156,7 +156,7 @@ int cActorFactory::NewSparky()
 		m_obj1 = new cCharacter(&InitSparky);
 		m_obj1->m_flags |= 0x400000;
 		FUN_inline_Place(m_obj1, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));
-		m_obj1->FUN_004a2f10();
+		m_obj1->InitialiseObject();
 	}
 
 	m_count1++;
@@ -169,7 +169,7 @@ cStaticChar* cActorFactory::NewBossMech()
 	if (!m_obj2) {
 		m_obj2 = new cStaticChar((sSkeletonDesc*) &g_unk0x56e2a0);
 		m_obj2->m_flags |= 0x400000;
-		m_obj2->FUN_004a2f10();
+		m_obj2->InitialiseObject();
 		unsigned int& flags = m_obj2->m_flags;
 		if ((flags & 2) != 2) {
 			flags |= 2;
@@ -195,7 +195,7 @@ int cActorFactory::NewAlienQueen()
 		m_obj3 = new cCharacter(&InitAlienQueen);
 		m_obj3->m_flags |= 0x400000;
 		FUN_inline_Place(m_obj3, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));
-		m_obj3->FUN_004a2f10();
+		m_obj3->InitialiseObject();
 	}
 
 	m_count3++;
@@ -218,7 +218,7 @@ int cActorFactory::NewRocketRacer()
 		m_obj4 = new cCharacter(&InitRocketRacer);
 		m_obj4->m_flags |= 0x400000;
 		FUN_inline_Place(m_obj4, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));
-		m_obj4->FUN_004a2f10();
+		m_obj4->InitialiseObject();
 	}
 
 	m_count4++;
@@ -241,7 +241,7 @@ cStaticChar* cActorFactory::NewBerg()
 {
 	if (!m_obj5) {
 		m_obj5 = new cStaticChar((sSkeletonDesc*) &InitBerg);
-		m_obj5->FUN_004a2f10();
+		m_obj5->InitialiseObject();
 		unsigned int& flags = m_obj5->m_flags;
 		flags |= 0x400000;
 	}
@@ -266,7 +266,7 @@ int cActorFactory::NewSanister()
 		m_obj6 = new cCharacter(&InitSanister);
 		m_obj6->m_flags |= 0x400000;
 		FUN_inline_Place(m_obj6, sVec3SC(0.0f, 0.0f, 0.0f), sQuatSC(sVec3SC(0.0f, 0.0f, 0.0f), 1.0f));
-		m_obj6->FUN_004a2f10();
+		m_obj6->InitialiseObject();
 	}
 
 	m_count6++;

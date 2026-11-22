@@ -8,7 +8,7 @@
 
 // Unit 0x48e470 - 0x48fd30: the "TB" weapon (see tbweapon.h). The 2 pi initialiser is
 // 0x48e470/0x48e480; the globals below each have their own jmp thunk and initialiser. 0x48ef60 -
-// 0x48efb0 are the atexit destructors of the statics in FUN_004a2f10, 0x48fd20 is the compiler's
+// 0x48efb0 are the atexit destructors of the statics in InitialiseObject, 0x48fd20 is the compiler's
 // this-adjusting thunk for the destructor in the cMobileBody vtable.
 
 // Shared constant (0x530b9c, 1/16): not annotated, defined in stubs_u23.cpp.
@@ -121,7 +121,7 @@ static inline void FUN_inline_TbClearBits(unsigned int* p_flags, unsigned int p_
 }
 
 // FUNCTION: LEGORACERS2 0x48e570
-void cWeaponThunderBall::FUN_004a2f10()
+void cWeaponThunderBall::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		sMaterialInfo material;
@@ -216,7 +216,7 @@ void cWeaponThunderBall::FUN_004a2f10()
 	}
 	FUN_inline_SetFlagNotify((unsigned int*) &m_flags, 8);
 	FUN_inline_TbSetFlag((unsigned int*) &m_flags, 4);
-	cWeapon::FUN_004a2f10();
+	cWeapon::InitialiseObject();
 	FUN_inline_TbClearBits((unsigned int*) &m_flags, 0x1fe000);
 }
 

@@ -53,12 +53,12 @@ public:
 	// Inlined into cLegoWorld's constructor (0x49ae10): type category 1, no description.
 	cWorld(const sFileName& p_fileName) : cObject(1, 0, 0), m_fileName(p_fileName) {}
 
-	void FUN_004a2f10(); // vtable+0x10, 0x4e63b0 here
+	void InitialiseObject(); // vtable+0x10, 0x4e63b0 here
 
 	sFileName m_fileName; // 0x58
 };
 
-// Header of each object record in the file loaded by cWorld::FUN_004a2f10.
+// Header of each object record in the file loaded by cWorld::InitialiseObject.
 // SIZE 0x20
 struct sObjectRecordHeader {
 	int m_unk0x00;  // 0x00

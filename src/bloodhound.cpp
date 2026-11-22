@@ -18,7 +18,7 @@ static const float g_unk0x533554 = 3.1415927f;
 // Unit 0x4815b0 - 0x483540: the bloodhound weapon. The 2 pi initialiser is 0x4815a0/0x4815b0 (maths.h);
 // 0x4815c0/0x4815d0 and 0x4815e0 - 0x481630 are the statics of gamestatics.h (a name and two
 // divisions); every global initialiser below has its own jmp thunk. 0x4820a0 - 0x4820f0 are the
-// atexit destructors of the static sound descriptions in FUN_004a2f10. 0x483510 and 0x483520 are
+// atexit destructors of the static sound descriptions in InitialiseObject. 0x483510 and 0x483520 are
 // the compiler's this-adjusting thunks for slots 11 and 12 of the cMobileBody vtable.
 
 // Raw access to fields of other objects (offsets from the decompilation).
@@ -137,7 +137,7 @@ float cWeaponBloodhound::VTable0x54()
 }
 
 // FUNCTION: LEGORACERS2 0x4819f0
-void cWeaponBloodhound::FUN_004a2f10()
+void cWeaponBloodhound::InitialiseObject()
 {
 	int i;
 	int fresh = 0;
@@ -177,7 +177,7 @@ void cWeaponBloodhound::FUN_004a2f10()
 		m_unk0x4ec->VTable0x08(0x1c0);
 		m_unk0x4ec->VTable0x38();
 	}
-	cWeapon::FUN_004a2f10();
+	cWeapon::InitialiseObject();
 	if (fresh == 1) {
 		m_unk0x48->SetShadowable(1, 0, 0);
 		char* model = (char*) m_unk0x48->m_unk0x08;

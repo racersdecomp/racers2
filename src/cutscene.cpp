@@ -108,24 +108,24 @@ struct sCutsceneOverlayDesc {
 // Initialise: create the 12 camera rigs and the two overlays, build the event list and prepare
 // the events (events of type 2 after the others).
 // FUNCTION: LEGORACERS2 0x47f0b0
-void cCutscene::FUN_004a2f10()
+void cCutscene::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		m_unk0x6c = new cUnk0x47c060[12];
 
 		// The guard of s_desc.
 		// static local at 0x572ddc (not a reccmp GLOBAL: D8)
-		// ?$S23@?4??FUN_004a2f10@cCutscene@@UAEXXZ@4EA
+		// ?$S23@?4??InitialiseObject@cCutscene@@UAEXXZ@4EA
 
 		// static local at 0x572d58 (not a reccmp GLOBAL: D8)
-		// ?s_desc@?4??FUN_004a2f10@cCutscene@@UAEXXZ@4UsCutsceneOverlayDesc@@A
+		// ?s_desc@?4??InitialiseObject@cCutscene@@UAEXXZ@4UsCutsceneOverlayDesc@@A
 		static sCutsceneOverlayDesc s_desc(sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888)),
 										   String24(g_unk0x553888), String24(g_unk0x553888));
 
 		int i;
 		for (i = 0; i < 2; i++) {
 			m_overlays[i] = (cUnk0x4d6b00*) new cSplineLinker((sSplineLinkerDesc*) &s_desc);
-			m_overlays[i]->FUN_004a2f10();
+			m_overlays[i]->InitialiseObject();
 			FUN_inline_SetFlag(&m_overlays[i]->m_flags, 4);
 		}
 
@@ -151,7 +151,7 @@ void cCutscene::FUN_004a2f10()
 		}
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // The sound manager (FUN_004af2f0(1)); slot 0x3c releases a slot's handle.
@@ -420,7 +420,7 @@ cCutscene* FUN_0047f820(const char* p_name)
 
 	cCutscene* scene = new cCutscene((sFileName*) p_name);
 	FUN_inline_OrFlags(&scene->m_flags, 0x400000);
-	scene->FUN_004a2f10();
+	scene->InitialiseObject();
 	FUN_inline_SetFlag(&scene->m_flags, 4);
 
 	g_cutTable[g_unk0x572f80] = scene;

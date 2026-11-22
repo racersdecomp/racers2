@@ -123,7 +123,7 @@ public:
 	cTriggerManager();
 	virtual ~cTriggerManager();
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	int VTable0x18(float p_dt);
 	void ShutDownObject();
 

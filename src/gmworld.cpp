@@ -31,7 +31,7 @@ static char s_tag[MAX_PATH];
 // others into one buffer, then creates and initialises the layer manager. The other objects are
 // created later, per layer, by LoadLayerMask.
 // FUNCTION: LEGORACERS2 0x49ae80
-void cLegoWorld::FUN_004a2f10()
+void cLegoWorld::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		int size = GetApp()->VTable0x64() * sizeof(cObject*);
@@ -39,7 +39,7 @@ void cLegoWorld::FUN_004a2f10()
 		ppSortedObjects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer sorted List");
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	sObjectDesc* layerDesc = NULL;
 	sGmWorldRecord* layerRecord;
@@ -117,7 +117,7 @@ void cLegoWorld::FUN_004a2f10()
 		layerDesc,
 		1
 	);
-	pLayerManager->FUN_004a2f10();
+	pLayerManager->InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x49b120
@@ -254,7 +254,7 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 			cObject* object = *objects;
 
 			if (mask.IsLayerOn(object->m_flags >> 5)) {
-				object->FUN_004a2f10();
+				object->InitialiseObject();
 				p_from += step;
 				progress->FUN_00502a10(p_from);
 				progress->Update(0);

@@ -24,7 +24,7 @@ class cFlare : public cObject {
 public:
 	cFlare(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_handle(-1) {}
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	void ShutDownObject();
 
 	int m_handle; // 0x58
@@ -42,7 +42,7 @@ public:
 		}
 	}
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	void ShutDownObject();
 
 	int m_count;          // 0x58

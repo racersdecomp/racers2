@@ -53,7 +53,7 @@ class cSpline : public cObject {
 public:
 	cSpline(sObjectDesc* p_desc); // 0x4d0c80, out of line
 	virtual ~cSpline();           // 0x4d0e70 (scalar deleting) / 0x4d0ee0
-	virtual void FUN_004a2f10();  // 0x4d0e90
+	virtual void InitialiseObject();  // 0x4d0e90
 
 	void GetPoint(sVec3* p_out, int p_index, float p_t);              // position on a segment
 	void GetDirection(sVec3* p_out, int p_index, float p_t);              // tangent

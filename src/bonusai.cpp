@@ -21,7 +21,7 @@ static const float c_pi = 3.1415927f;
 #include "carai.h"
 #include "aitrack.h"
 // 0x455d60 / 0x455d10 are carai.cpp's cCarAIObject slots (the vtable at 0x531fd4 shares them).
-inline void cBonusAIObject::FUN_004a2f10() { ((cCarAIObject*) this)->cCarAIObject::FUN_004a2f10(); }
+inline void cBonusAIObject::InitialiseObject() { ((cCarAIObject*) this)->cCarAIObject::InitialiseObject(); }
 inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject::VTable0x6c(); }
 #include "aicontroller.h"
 

@@ -11,7 +11,7 @@
 // statics of gamestatics.h (0x44cc80 - 0x44cce0).
 
 // FUNCTION: LEGORACERS2 0x44cd00
-void cBodypartManager::FUN_004a2f10()
+void cBodypartManager::InitialiseObject()
 {
 	char path[256];
 	char word[256];
@@ -223,7 +223,7 @@ void cBodypartManager::FUN_004a2f10()
 		}
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 }
 
 // FUNCTION: LEGORACERS2 0x44d870

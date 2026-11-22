@@ -112,7 +112,7 @@ class cLegoNormalRacer : public cLegoRacer {
 public:
 	cLegoNormalRacer(sObjectDesc* p_desc);
 
-	virtual void FUN_004a2f10();
+	virtual void InitialiseObject();
 	virtual int VTable0x50();
 	virtual void ShutDownObject();
 	virtual int VTable0x18(float p_time);

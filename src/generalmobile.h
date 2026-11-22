@@ -58,7 +58,7 @@ public:
 	cGeneralMobile(cTypeId p_type, sGeneralMobileDesc* p_desc);
 	~cGeneralMobile();
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	void ShutDownObject();
 	int VTable0x20();
 	int VTable0x24();

@@ -19,7 +19,7 @@ static const float c_pi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x548c74
 float g_unk0x548c74 = 0.5f;
 
-// The two particle textures, loaded by FUN_004a2f10 and released by ShutDownObject.
+// The two particle textures, loaded by InitialiseObject and released by ShutDownObject.
 // The texture paths (0x548c78, 0x548c7c) are pointers to strings at 0x547a74 and 0x548c88.
 // GLOBAL: LEGORACERS2 0x548c78
 const char* g_unk0x548c78 = "game data\\common\\effects\\common\\textures\\star.tga";
@@ -128,7 +128,7 @@ void cWeaponSlizer::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x48b8d0
-void cWeaponSlizer::FUN_004a2f10()
+void cWeaponSlizer::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		if (g_unk0x548c80 == -1) {
@@ -142,8 +142,8 @@ void cWeaponSlizer::FUN_004a2f10()
 		m_unk0x1dc = sensor;
 		sensor->m_flags |= 0x400000;
 	}
-	cWeapon::FUN_004a2f10();
-	m_unk0x1dc->FUN_004a2f10();
+	cWeapon::InitialiseObject();
+	m_unk0x1dc->InitialiseObject();
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
 		if (!(m_flags & 8)) {
@@ -802,9 +802,9 @@ cWeaponSensor::~cWeaponSensor()
 }
 
 // FUNCTION: LEGORACERS2 0x48d600
-void cWeaponSensor::FUN_004a2f10()
+void cWeaponSensor::InitialiseObject()
 {
-	cGeneralMobile::FUN_004a2f10();
+	cGeneralMobile::InitialiseObject();
 	if ((m_flags & 2) != 2) {
 		m_flags |= 2;
 	}

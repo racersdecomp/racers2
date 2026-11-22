@@ -64,9 +64,9 @@ cNPCTextManager::~cNPCTextManager()
 }
 
 // FUNCTION: LEGORACERS2 0x45fa60
-void cNPCTextManager::FUN_004a2f10()
+void cNPCTextManager::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_manager = g_unk0x55448c;
 }
 

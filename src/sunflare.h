@@ -33,7 +33,7 @@ public:
 	int VTable0x14() { return 0; }
 	cSunFlare(sObjectDesc* p_desc); // 0x46ebc0
 
-	void FUN_004a2f10();           // 0x46ec10 init: textures, 22 sprites
+	void InitialiseObject();           // 0x46ec10 init: textures, 22 sprites
 	int VTable0x18(float p_time);  // 0x46f0a0 update: fade the flare in and out
 	void ShutDownObject();           // 0x46f670 shut down
 	void Render();           // 0x46f130 draw

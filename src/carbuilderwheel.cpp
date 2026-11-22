@@ -16,7 +16,7 @@ cLegoBrickObject* CreateALegoBrick()
 	);
 
 	cLegoBrickObject* wheel = new cLegoBrickObject(&desc);
-	wheel->FUN_004a2f10();
+	wheel->InitialiseObject();
 	return wheel;
 }
 

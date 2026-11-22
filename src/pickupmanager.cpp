@@ -121,7 +121,7 @@ cWeaponsManager::~cWeaponsManager()
 }
 
 // FUNCTION: LEGORACERS2 0x48fea0
-void cWeaponsManager::FUN_004a2f10()
+void cWeaponsManager::InitialiseObject()
 {
 	int i;
 	if (!(m_flags & 0x800000)) {
@@ -131,11 +131,11 @@ void cWeaponsManager::FUN_004a2f10()
 		CreateAllWeaponsForThisGame();
 	}
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_unk0x394 = 0;
 	m_pairCount = 0;
 	for (i = 0; i < m_count; i++) {
-		m_items[i]->FUN_004a2f10();
+		m_items[i]->InitialiseObject();
 	}
 
 	for (i = 0; i < 16; i++) {

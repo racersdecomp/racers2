@@ -74,7 +74,7 @@ class cAIObject : public cObject {
 public:
 	cAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
 
-	virtual void FUN_004a2f10();           // slot 4: copies the AI skill into 0x240 / 0x24c, then VTable0x50 (0x459950)
+	virtual void InitialiseObject();           // slot 4: copies the AI skill into 0x240 / 0x24c, then VTable0x50 (0x459950)
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x14() { return 1; } // slot 5, 0x403920 (shared, not annotated)
 	virtual int VTable0x18(float p_time) = 0; // slot 6: the per-frame update

@@ -73,7 +73,7 @@ public:
 	cWaterSheet(sObjectDesc* p_desc); // 0x4f6f70, out of line
 	~cWaterSheet();                   // 0x4f71e0 (0x4f71c0 is the scalar deleting destructor)
 
-	virtual void FUN_004a2f10();                  // 0x4f71f0 
+	virtual void InitialiseObject();                  // 0x4f71f0 
 	virtual int VTable0x18(float p_time);         // 0x4f78b0 
 	virtual void ShutDownObject();                  // 0x4f75c0
 	virtual void Render();                 // 0x4f8050

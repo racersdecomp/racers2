@@ -122,7 +122,7 @@ public:
 	cWeaponCorkScrew(sGeneralMobileDesc* p_desc); // 0x483a50
 	~cWeaponCorkScrew();                          // 0x483b00 (0x483ae0 is the deleting destructor)
 
-	void FUN_004a2f10();             // slot 4: 0x483b20
+	void InitialiseObject();             // slot 4: 0x483b20
 	int VTable0x18(float p_time);    // slot 6: 0x484a60
 	void ShutDownObject();             // slot 7: 0x4845b0
 	int VTable0x20();                // slot 8: 0x4857b0 (and the body's slot 0x2c)

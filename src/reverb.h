@@ -133,7 +133,7 @@ class cReverbInit : public cObject {
 public:
 	cReverbInit(sObjectDesc* p_desc) : cObject(10, p_desc, 0) {}
 
-	void FUN_004a2f10();
+	void InitialiseObject();
 	void ShutDownObject();
 };
 

@@ -223,9 +223,9 @@ int cCarAIObject::VTable0x6c()
 }
 
 // FUNCTION: LEGORACERS2 0x455d60
-void cCarAIObject::FUN_004a2f10()
+void cCarAIObject::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	VTable0x50();
 }
 

@@ -17,9 +17,9 @@ cSplineSkeleton::cSplineSkeleton(sSplineSkeletonDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4d6350
-void cSplineSkeleton::FUN_004a2f10()
+void cSplineSkeleton::InitialiseObject()
 {
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 	m_name = *(String24*) &m_desc->m_placement;
 	m_targetName = *(String24*) ((char*) m_desc + 0x4c);
 	m_target = 0;

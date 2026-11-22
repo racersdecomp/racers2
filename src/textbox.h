@@ -69,7 +69,7 @@ public:
 	int VTable0x14() { return 0; }
 	cTextBox(sObjectDesc* p_desc);
 	virtual ~cTextBox();
-	void FUN_004a2f10();           // slot 4: init
+	void InitialiseObject();           // slot 4: init
 	int VTable0x18(float p_dt);    // slot 6: update
 	void ShutDownObject();           // slot 7: shut down
 	virtual int VTable0x50();      // size of the object
@@ -117,7 +117,7 @@ class cTextBoxManager : public cObject {
 public:
 	cTextBoxManager(sObjectDesc* p_desc);   // 0x438e50 (another unit's)
 	virtual ~cTextBoxManager();
-	void FUN_004a2f10();                    // slot 4: create the box
+	void InitialiseObject();                    // slot 4: create the box
 	void ShutDownObject();                    // slot 7: destroy it
 	virtual int VTable0x50();               // size of the object
 

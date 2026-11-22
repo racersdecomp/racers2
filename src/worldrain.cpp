@@ -884,13 +884,13 @@ cWorldRainManager::cWorldRainManager(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x46d5d0
-void cWorldRainManager::FUN_004a2f10()
+void cWorldRainManager::InitialiseObject()
 {
 	int i;
 	int detail = g_renderer->m_unk0x4d0;
 	float scale = 1.0f;
 	cObjectList* list = cObjectList::GetpObjList();
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	m_count = list->GetNumWorldCameras();
 	if (m_count > 4) {

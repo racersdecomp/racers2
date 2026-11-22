@@ -408,12 +408,12 @@ struct sLightningColour : public sMaterialColourValue {
 };
 
 // FUNCTION: LEGORACERS2 0x4fd730
-void cLightning::FUN_004a2f10()
+void cLightning::InitialiseObject()
 {
 	int i = 0;
 	sMaterialInfo material;
 
-	cObject::FUN_004a2f10();
+	cObject::InitialiseObject();
 
 	material.m_diffuse = sLightningColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sLightningColour(0.0f, 0.0f, 0.0f, 0.0f);

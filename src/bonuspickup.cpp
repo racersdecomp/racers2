@@ -111,7 +111,7 @@ inline void FUN_inline_ClearBit2(unsigned int* p_flags)
 }
 
 // FUNCTION: LEGORACERS2 0x495d30
-void cBonusPickup::FUN_004a2f10()
+void cBonusPickup::InitialiseObject()
 {
 	sVec3 tmp;
 	if (!(m_flags & 0x800000)) {
@@ -127,13 +127,13 @@ void cBonusPickup::FUN_004a2f10()
 		SetPos(&tmp);
 	}
 
-	m_unk0x184->FUN_004a2f10();
+	m_unk0x184->InitialiseObject();
 	FUN_004b9830((cCollisionObject*) m_unk0x184->m_unk0x08);
 	m_unk0x188 = 0;
 	m_unk0x190 = 0;
 	m_unk0x18c = 0;
 	m_unk0x180 = 0;
-	cGeneralMobile::FUN_004a2f10();
+	cGeneralMobile::InitialiseObject();
 
 	cUnk0x4c4140* bounds = (cUnk0x4c4140*) gpRaceData->m_unk0x48;
 	m_unk0x1ac = *bounds->FUN_004c4140(&tmp);

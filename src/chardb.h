@@ -53,7 +53,7 @@ class cBodypartManager : public cObject {
 public:
 	cBodypartManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
 
-	void FUN_004a2f10(); // slot 4: 0x44cd00, load the eight lists
+	void InitialiseObject(); // slot 4: 0x44cd00, load the eight lists
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }          // slot 5: 0x403910
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
