@@ -820,8 +820,7 @@ float cMenuSlider::FUN_0041ab60()
 	return (mouse.m_x - left) / (right - left);
 }
 
-// GLOBAL: LEGORACERS2 0x530258
-const float c_sliderEnd = 1.001f;
+// 1.001f at 0x530258 is a linker-folded literal shared with objectlist.cpp (G92): written as a literal.
 
 // FUNCTION: LEGORACERS2 0x41abf0
 int cMenuSlider::FUN_0041abf0(float p_value, float* p_out)
@@ -840,7 +839,7 @@ int cMenuSlider::FUN_0041abf0(float p_value, float* p_out)
 		}
 		v += m_step;
 		i++;
-	} while (v <= c_sliderEnd);
+	} while (v <= 1.001f);
 	return best;
 }
 

@@ -14,6 +14,9 @@ static const float c_pi = 3.1415927f;
 #include <math.h>
 #include "objectfactory.h"
 
+// LIBRARY: LEGORACERS2 0x51a0d0
+// __CIacos
+
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carai.h"
 #include "aitrack.h"
