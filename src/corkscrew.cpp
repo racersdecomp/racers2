@@ -38,7 +38,7 @@ public:
 
 #define CS_F32(off) (*(float*) ((char*) this + (off)))
 #define CS_I32(off) (*(int*) ((char*) this + (off)))
-#define CS_V3(off) (*(sVec3*) ((char*) this + (off)))
+#define CS_V3(off) (*(Vector*) ((char*) this + (off)))
 #define CS_BODY (*(cMobileBody*) ((char*) this + 0x58)) // the cMobileBody base without the null check
 
 // GLOBAL: LEGORACERS2 0x573ea0
@@ -245,7 +245,7 @@ void cWeaponCorkScrew::InitialiseObject()
 		}
 	}
 
-	sVec3 up;
+	Vector up;
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
@@ -341,7 +341,7 @@ void cWeaponCorkScrew::VTable0x5c()
 
 	// The kart's velocity, scaled, becomes ours.
 	float scale = CS_F32(0x178);
-	sVec3* kartVel = &m_unk0x190->m_unk0x1e8->m_unk0x118;
+	Vector* kartVel = &m_unk0x190->m_unk0x1e8->m_unk0x118;
 	kartVel->m_x = scale * kartVel->m_x;
 	kartVel->m_y = scale * kartVel->m_y;
 	kartVel->m_z = scale * kartVel->m_z;
@@ -455,13 +455,13 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		*(int*) ((char*) m_unk0x208 + 0xf4) = m_unk0x190->m_unk0x60;
 		// fall through
 	case 2: {
-		sVec3* pos = &m_pos;
+		Vector* pos = &m_pos;
 		*pos = m_unk0x1d0;
 
 		ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
 		pos->FUN_004a4e00(ownerMat);
 
-		sVec3* ownerPos = m_unk0x190->VTable0x54();
+		Vector* ownerPos = m_unk0x190->VTable0x54();
 		pos->m_x = pos->m_x + ownerPos->m_x;
 		pos->m_y = ownerPos->m_y + pos->m_y;
 		pos->m_z = ownerPos->m_z + pos->m_z;
@@ -478,13 +478,13 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		CS_F32(0x100) = p_time * m_unk0x1c4.m_x + CS_F32(0x100);
 		CS_F32(0x104) = p_time * m_unk0x1c4.m_y + CS_F32(0x104);
 		CS_F32(0x108) = p_time * m_unk0x1c4.m_z + CS_F32(0x108);
-		sVec3* vel = &m_unk0xc0;
+		Vector* vel = &m_unk0xc0;
 		FUN_inline_CorkScale(vel, &CS_V3(0x100), CS_F32(0x17c));
 		m_unk0x1a0 = 3;
 		m_unk0x20c = *vel;
 		m_unk0x1a4 = 0;
 
-		sVec3 probe = m_pos;
+		Vector probe = m_pos;
 		probe.m_x = p_time * vel->m_x + probe.m_x;
 		probe.m_y = p_time * vel->m_y + probe.m_y;
 		probe.m_z = p_time * vel->m_z + probe.m_z;
@@ -498,7 +498,7 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		m_unk0x1ac.m_x = (m_unk0x1b8.m_x - m_unk0x1ac.m_x) * p_time * 10.0f + m_unk0x1ac.m_x;
 		m_unk0x1ac.m_y = (m_unk0x1b8.m_y - m_unk0x1ac.m_y) * p_time * 10.0f + m_unk0x1ac.m_y;
 		m_unk0x1ac.m_z = (m_unk0x1b8.m_z - m_unk0x1ac.m_z) * p_time * 10.0f + m_unk0x1ac.m_z;
-		sVec3* dir = &m_unk0x1ac;
+		Vector* dir = &m_unk0x1ac;
 		dir->FUN_004a4c80();
 
 		// Steer: take the heading in the body's frame without its sideways part, and rebuild the
@@ -509,15 +509,15 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		dir->FUN_004a4e00(mat);
 		dir->FUN_004a4c80();
 
-		sVec3 col;
+		Vector col;
 		col.m_x = mat.m_m[0][2];
 		col.m_y = mat.m_m[1][2];
 		col.m_z = mat.m_m[2][2];
-		sVec3 side;
+		Vector side;
 		side.FUN_inline_Cross(*dir, col);
 		side.FUN_004a4c80();
 
-		sVec3 up;
+		Vector up;
 		up.FUN_inline_Cross(side, *dir);
 		FUN_inline_CorkColumn(mat, 0, side.m_x, side.m_y, side.m_z);
 		FUN_inline_CorkColumn(mat, 1, dir->m_x, dir->m_y, dir->m_z);
@@ -531,13 +531,13 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 			if (m_unk0x19c > 0.6 && m_unk0x1a8 == 0) {
 				sQuat saved = *CS_BODY.GetRot();
 
-				sVec3 back;
+				Vector back;
 				back.m_x = 0.0f;
 				back.m_y = 0.0f;
 				back.m_z = -2.0f;
 				back.FUN_004a4e00(mat);
 
-				sVec3* pos = CS_BODY.GetPos();
+				Vector* pos = CS_BODY.GetPos();
 				back.m_x = back.m_x + pos->m_x;
 				back.m_y = back.m_y + pos->m_y;
 				back.m_z = back.m_z + pos->m_z;
@@ -603,9 +603,9 @@ struct sCorkColourT {
 };
 
 // FUNCTION: LEGORACERS2 0x485160
-void cWeaponCorkScrew::FUN_00485160(sVec3* p_pos, int p_flag)
+void cWeaponCorkScrew::FUN_00485160(Vector* p_pos, int p_flag)
 {
-	sVec3 pos = *p_pos;
+	Vector pos = *p_pos;
 	cCorkTrailView* trails = (cCorkTrailView*) g_unk0x55449c->m_unk0x70;
 
 	if (m_unk0x204 == -1) {
@@ -672,7 +672,7 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 	sCorkQuad* quad = m_unk0x22c;
 
 	for (int i = 8; i != 0; i--) {
-		sVec3 v;
+		Vector v;
 
 		quad->m_texture = m_unk0x218[m_unk0x228 >> 1];
 
@@ -724,14 +724,14 @@ void cWeaponCorkScrew::UpdateEngineEffect()
 }
 
 // p_out += p_v * p_s (the scale stays on the FPU).
-static inline void FUN_inline_CorkAddScaled(sVec3& p_out, const sVec3& p_v, float p_s)
+static inline void FUN_inline_CorkAddScaled(Vector& p_out, const Vector& p_v, float p_s)
 {
 	p_out.m_x = p_s * p_v.m_x + p_out.m_x;
 	p_out.m_y = p_s * p_v.m_y + p_out.m_y;
 	p_out.m_z = p_s * p_v.m_z + p_out.m_z;
 }
 
-static inline void FUN_inline_CorkScale(float p_s, sVec3& p_out, const sVec3& p_v)
+static inline void FUN_inline_CorkScale(float p_s, Vector& p_out, const Vector& p_v)
 {
 	p_out.m_x = p_s * p_v.m_x;
 	p_out.m_y = p_s * p_v.m_y;
@@ -752,15 +752,15 @@ int cWeaponCorkScrew::VTable0x24()
 			m_unk0x1b8 = hit.m_unk0x0c;
 			float back = hit.m_unk0x24 - 1.2f;
 
-			sVec3 target = *((cMobileBody*) ((char*) m_unk0x208 + 0x58))->GetPos();
-			FUN_inline_CorkAddScaled(target, *(sVec3*) ((char*) m_unk0x208 + 0x194), -back);
+			Vector target = *((cMobileBody*) ((char*) m_unk0x208 + 0x58))->GetPos();
+			FUN_inline_CorkAddScaled(target, *(Vector*) ((char*) m_unk0x208 + 0x194), -back);
 			target -= m_pos;
 			target.FUN_004a4c80();
 
 			FUN_inline_CorkScale(m_unk0x1e8, m_unk0x20c, target);
 
-			sVec3 trail = *((cMobileBody*) ((char*) m_unk0x208 + 0x58))->GetPos();
-			FUN_inline_CorkAddScaled(trail, *(sVec3*) ((char*) m_unk0x208 + 0x194), -hit.m_unk0x24);
+			Vector trail = *((cMobileBody*) ((char*) m_unk0x208 + 0x58))->GetPos();
+			FUN_inline_CorkAddScaled(trail, *(Vector*) ((char*) m_unk0x208 + 0x194), -hit.m_unk0x24);
 			m_unk0x1dc = m_unk0x1b8;
 			FUN_00485160(&trail, 0);
 			return 0;
@@ -786,18 +786,18 @@ int cWeaponCorkScrew::VTable0x20()
 			jitter = (random->m_float0.FUN_inline_Next() - 1.0f) * 0.5f;
 		}
 
-		sVec3 diff = m_unk0x20c;
+		Vector diff = m_unk0x20c;
 		diff -= m_unk0xc0;
 		float blend = g_unk0x5790d4 * 10.0f;
 		FUN_inline_CorkAddScaled(m_unk0xc0, diff, blend);
 		FUN_inline_CorkAddScaled(m_pos, m_unk0xc0, g_unk0x5790d4);
 		CS_V3(0x100) = m_unk0xc0;
 
-		sVec3 smoke = m_pos;
+		Vector smoke = m_pos;
 		smoke.m_y = smoke.m_y - 0.5f;
 		g_unk0x55449c->m_unk0x78->MakeDustParticle(&smoke, (unsigned int*) &sCorkColourT(0x80, 0x80, 0x80, 0x80), 0.5f, jitter + 0.5f);
 
-		sVec3 ahead = m_pos;
+		Vector ahead = m_pos;
 		FUN_inline_CorkAddScaled(ahead, m_unk0xc0, g_unk0x5790d4);
 		m_unk0x208->SetSensorPosition(&ahead, &m_unk0x1ac, &m_unk0xc0);
 		return 1;

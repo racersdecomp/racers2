@@ -20,7 +20,7 @@ struct sOilVertex {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sOilVertex() {}
 
-	sVec3 m_pos;         // 0x00
+	Vector m_pos;         // 0x00
 	sOilColour m_colour; // 0x0c
 	sVec2 m_uv[1];       // 0x10 (an array of one: built through the vector constructor iterator, 0x409190)
 };
@@ -55,7 +55,7 @@ public:
 class cOilOwner : public cObject {
 public:
 	virtual int VTable0x50();
-	virtual sVec3* VTable0x54(); // position
+	virtual Vector* VTable0x54(); // position
 
 	char m_unk0x58[0x64 - 0x58]; // 0x58
 	int m_unk0x64;               // 0x64
@@ -87,8 +87,8 @@ public:
 
 	int m_unk0x194;      // 0x194: texture handle
 	sOilQuad m_quad;     // 0x198
-	sVec3 m_unk0x208;    // 0x208: centre
-	sVec3 m_unk0x214;    // 0x214: ground normal
+	Vector m_unk0x208;    // 0x208: centre
+	Vector m_unk0x214;    // 0x214: ground normal
 };
 
 #endif // OILSLICK_H

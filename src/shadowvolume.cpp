@@ -19,7 +19,7 @@ struct sShadowFace {
 	int m_flag;       // 0x00 1 = used
 	short m_idx[3];   // 0x04 vertex indices
 	short m_pad;      // 0x0a
-	sVec3 m_normal;   // 0x0c
+	Vector m_normal;   // 0x0c
 };
 
 // An edge shared by up to 8 faces while the model is processed (the temp buffer).
@@ -35,7 +35,7 @@ struct sShadowEdge {
 // The edge as the shadow data keeps it (sShadowInfo::m_unk0x00).
 // SIZE 0x24
 struct sShadowOutEdge {
-	sVec3 m_v[2];   // 0x00 the two end points
+	Vector m_v[2];   // 0x00 the two end points
 	short m_flip[2]; // 0x18 which end point comes first for each face
 	short m_face[2]; // 0x1c the faces
 	int m_count;     // 0x20 number of faces (1 or 2)
@@ -64,7 +64,7 @@ inline float FUN_inline_AbsCopy(float p_x)
 }
 
 // Whether two points coincide (each component within 0.0001).
-inline int FUN_inline_VecNear(const sVec3& p_a, const sVec3& p_b)
+inline int FUN_inline_VecNear(const Vector& p_a, const Vector& p_b)
 {
 	return FUN_inline_AbsCopy(p_a.m_x - p_b.m_x) <= 0.0001f && FUN_inline_AbsCopy(p_a.m_y - p_b.m_y) <= 0.0001f
 		&& FUN_inline_AbsCopy(p_a.m_z - p_b.m_z) <= 0.0001f;
@@ -119,7 +119,7 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 
 		sShadowFace* faces = (sShadowFace*) cMemorySystem::GetMemorySys()->GetMemoryHigh(24000, "Temp shadow faces");
 		sShadowEdge* edges = (sShadowEdge*) cMemorySystem::GetMemorySys()->GetMemoryHigh(180000, "Temp shadow edges");
-		sVec3* vectors = (sVec3*) cMemorySystem::GetMemorySys()->GetMemoryHigh(36000, "Temp shadow vectors");
+		Vector* vectors = (Vector*) cMemorySystem::GetMemorySys()->GetMemoryHigh(36000, "Temp shadow vectors");
 
 		for (;;) {
 			numEdges = 0;
@@ -152,12 +152,12 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 								face->m_idx[0] = ib->m_unk0x10[t * 3] + vbase;
 								face->m_idx[1] = ib->m_unk0x10[t * 3 + 1] + vbase;
 								face->m_idx[2] = ib->m_unk0x10[t * 3 + 2] + vbase;
-								sVec3* v0 = &vectors[face->m_idx[0]];
-								sVec3* v1 = &vectors[face->m_idx[1]];
-								sVec3* v2 = &vectors[face->m_idx[2]];
-								sVec3 a = *v0;
+								Vector* v0 = &vectors[face->m_idx[0]];
+								Vector* v1 = &vectors[face->m_idx[1]];
+								Vector* v2 = &vectors[face->m_idx[2]];
+								Vector a = *v0;
 								a -= *v1;
-								sVec3 b = *v1;
+								Vector b = *v1;
 								b -= *v2;
 								face->m_normal.FUN_inline_Cross(a, b);
 								face->m_normal.FUN_004a4c80();
@@ -210,8 +210,8 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 							}
 
 							if (a == 3) {
-								const sVec3& ni = faces[i].m_normal;
-								const sVec3& nj = faces[j].m_normal;
+								const Vector& ni = faces[i].m_normal;
+								const Vector& nj = faces[j].m_normal;
 								if (ni.m_x * nj.m_x + ni.m_z * nj.m_z + nj.m_y * ni.m_y > 0.0f) {
 									faces[j].m_flag = 0;
 								}
@@ -332,7 +332,7 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 		}
 
 		m_shadow->m_unk0x04 = (char*) cMemorySystem::GetMemorySys()->GetMemory(kept * 12, "Shadow face info");
-		sVec3* outFace = (sVec3*) m_shadow->m_unk0x04;
+		Vector* outFace = (Vector*) m_shadow->m_unk0x04;
 		m_shadow->m_unk0x00 = (char*) cMemorySystem::GetMemorySys()->GetMemory(outEdges * 0x24, "Shadow edge info");
 		sShadowOutEdge* out = (sShadowOutEdge*) m_shadow->m_unk0x00;
 		m_shadow->m_unk0x08 = outEdges;
@@ -402,17 +402,17 @@ void cModel::BuildShadowVolume(cRenderObject* p_inst)
 	sMatrix33 matrix;
 	sQuat* rot = &p_inst->m_rot;
 	matrix.FUN_004a4d30(rot);
-	sVec3 light = *(sVec3*) &p_inst->m_unk0xd8;
+	Vector light = *(Vector*) &p_inst->m_unk0xd8;
 	if (g_renderer->VTable0x190() != 0 && (m_shadow != 0 ? m_shadow->m_unk0x04 != 0 : 0) && m_shadow->m_unk0x10 != 0) {
 		sMatrix33 transposed;
 		transposed.Transpose(matrix);
 		light.FUN_004a4e00(transposed);
-		sVec3 ext = light;
+		Vector ext = light;
 		ext *= 50.0f;
 
 		float* dots = g_unk0x67a698;
 		int n = m_shadow->m_unk0x0c;
-		sVec3* face = (sVec3*) m_shadow->m_unk0x04;
+		Vector* face = (Vector*) m_shadow->m_unk0x04;
 		for (; n > 0; n--) {
 			*dots = light.m_y * face->m_y + light.m_z * face->m_z + light.m_x * face->m_x;
 			face++;
@@ -445,23 +445,23 @@ void cModel::BuildShadowVolume(cRenderObject* p_inst)
 					continue;
 				}
 
-				sVec3* p0 = &edge->m_v[selected];
-				sVec3* p1 = &edge->m_v[1 - selected];
-				sVec3 q0;
-				sVec3 q1;
+				Vector* p0 = &edge->m_v[selected];
+				Vector* p1 = &edge->m_v[1 - selected];
+				Vector q0;
+				Vector q1;
 				q0.m_x = ext.m_x + p0->m_x;
 				q0.m_y = ext.m_y + p0->m_y;
 				q0.m_z = ext.m_z + p0->m_z;
 				q1.m_x = ext.m_x + p1->m_x;
 				q1.m_y = ext.m_y + p1->m_y;
 				q1.m_z = ext.m_z + p1->m_z;
-				*(sVec3*) dst = *p0;
+				*(Vector*) dst = *p0;
 				dst += stride;
-				*(sVec3*) dst = *p1;
+				*(Vector*) dst = *p1;
 				dst += stride;
-				*(sVec3*) dst = q0;
+				*(Vector*) dst = q0;
 				dst += stride;
-				*(sVec3*) dst = q1;
+				*(Vector*) dst = q1;
 				dst += stride;
 				count += 4;
 			}
@@ -575,11 +575,11 @@ void cModel::ReadShadowInfo(cFile* p_file, int p_tag, unsigned int p_size)
 void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 {
 	unsigned int colour = 0xa0a0a0a0;
-	sVec3 ox;
+	Vector ox;
 	unsigned int colour2;
-	sVec3 fwd;
-	sVec3 q;
-	sVec3 r;
+	Vector fwd;
+	Vector q;
+	Vector r;
 	ox.m_x = 0;
 	ox.m_y = 0;
 	ox.m_z = 0;
@@ -597,9 +597,9 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 		sMatrix33 matrix;
 		sMatrix33 objectMatrix;
 		matrix.FUN_004a4d30(&p_inst->m_rot);
-		sVec3 up;
+		Vector up;
 		up.FUN_inline_Set(matrix.FUN_inline_Get(1), matrix.FUN_inline_Get(4), matrix.FUN_inline_Get(7));
-		sVec3 pos = p_inst->m_pos;
+		Vector pos = p_inst->m_pos;
 		float upY = up.FUN_inline_Dot(sVec3C(0.0f, 1.0f, 0.0f));
 		if (upY >= 0.5f) {
 			float strength = (1.0f - p_inst->m_fade) * ((upY - 0.5f) * 2.0f);
@@ -616,14 +616,14 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 			fwd.m_y = 0;
 			fwd.m_z = matrix.FUN_inline_Get(8);
 			fwd.FUN_004a4c80();
-			sVec3 side;
+			Vector side;
 			side.FUN_inline_Cross(fwd, FUN_inline_Vec3(0.0f, 1.0f, 0.0f));
-			sVec3 corners[4];
+			Vector corners[4];
 			shadow->FUN_004c7740(corners);
 			up.m_x = 1.0f / (shadow->m_unk0x14 + shadow->m_unk0x14); // match-only: the orig reuses up's slots
 			up.m_z = 1.0f / (shadow->m_unk0x18 + shadow->m_unk0x18);
 			for (int c = 0; c < 4; c++) {
-				sVec3* corner = &corners[c];
+				Vector* corner = &corners[c];
 				// match-only: same value as (x + y) + z and same code here; this spelling makes the uv[0] sum
 				// below reload r.m_z as the original does (inventory)
 				ox.m_x = side.m_z * corner->m_z + (side.m_y * corner->m_y + side.m_x * corner->m_x);
@@ -720,7 +720,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 					}
 
 					if ((unsigned short) ShadowMaterialIndex->m_unk0x00 > 0) {
-						sVec3* objectPos = object->m_unk0x54->GetPos();
+						Vector* objectPos = object->m_unk0x54->GetPos();
 						sMatrix33* objectMat = object->m_unk0x54->GetMatrix();
 						VTable0x30(objectMat, objectPos);
 						VTable0x4c(ShadowMaterialIndex);
@@ -742,15 +742,15 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 // FUNCTION: LEGORACERS2 0x4c75d0
 void sShadowInfo::SetDimensions(sModelBounds* p_bounds, float p_a, float p_b)
 {
-	sVec3 min;
+	Vector min;
 	min.m_x = 2147483648.0f;
 	min.m_y = 2147483648.0f;
 	min.m_z = 2147483648.0f;
-	sVec3 max;
+	Vector max;
 	max.m_x = -2147483648.0f;
 	max.m_y = -2147483648.0f;
 	max.m_z = -2147483648.0f;
-	sVec3* corner = p_bounds->m_corners;
+	Vector* corner = p_bounds->m_corners;
 	for (int i = 8; i != 0; i--) {
 		if (min.m_x > corner->m_x) {
 			min.m_x = corner->m_x;
@@ -782,7 +782,7 @@ void sShadowInfo::SetDimensions(sModelBounds* p_bounds, float p_a, float p_b)
 	// Width and length hold the half extents until they are scaled (PS2 store order).
 	m_unk0x14 = (max.m_x - min.m_x) * 0.5f;
 	m_unk0x18 = (max.m_z - min.m_z) * 0.5f;
-	*(sVec3*) &m_unk0x1c = FUN_inline_Vec3(m_unk0x14 + min.m_x, 0, m_unk0x18 + min.m_z);
+	*(Vector*) &m_unk0x1c = FUN_inline_Vec3(m_unk0x14 + min.m_x, 0, m_unk0x18 + min.m_z);
 	m_unk0x14 *= p_a;
 	m_unk0x18 *= p_b;
 }
@@ -790,19 +790,19 @@ void sShadowInfo::SetDimensions(sModelBounds* p_bounds, float p_a, float p_b)
 // FUNCTION: LEGORACERS2 0x4c7700
 void sShadowInfo::SetNoOffset()
 {
-	sVec3 zero;
+	Vector zero;
 	zero.m_x = 0;
 	zero.m_y = 0;
 	zero.m_z = 0;
-	*(sVec3*) &m_unk0x1c = zero;
+	*(Vector*) &m_unk0x1c = zero;
 }
 
 // The four corners of the projected shadow quad, in a strip order, around the centre (x and z) with
 // the half extents m_unk0x14 / m_unk0x18.
 // FUNCTION: LEGORACERS2 0x4c7740
-void sShadowInfo::FUN_004c7740(sVec3* p_out)
+void sShadowInfo::FUN_004c7740(Vector* p_out)
 {
-	sVec3* p = p_out;
+	Vector* p = p_out;
 	p->m_x = *(float*) &m_unk0x1c - m_unk0x14;
 	p->m_y = 0;
 	p->m_z = m_unk0x18 + *(float*) &m_unk0x24;

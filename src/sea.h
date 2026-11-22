@@ -92,7 +92,7 @@ struct sSeaGrid {
 struct sSeaCorners {
 	~sSeaCorners() {}
 
-	sVec3 m_points[8];
+	Vector m_points[8];
 };
 
 // Description FUN_004c0770 of the renderer takes to create the water material: all zero except a

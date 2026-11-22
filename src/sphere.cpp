@@ -12,7 +12,7 @@ void scSphere::Transform(const cUnk0x4f50e0* p_placement)
 }
 
 // p_out += p_v * p_s (the original reads p_v through a pointer register)
-static inline void FUN_inline_SphereAddScaled(sVec3& p_out, const sVec3& p_v, float p_s)
+static inline void FUN_inline_SphereAddScaled(Vector& p_out, const Vector& p_v, float p_s)
 {
 	p_out.m_x += p_s * p_v.m_x;
 	p_out.m_y += p_s * p_v.m_y;
@@ -59,9 +59,9 @@ int scSphere::Intersect(const scSphere* p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x509760
-int scSphere::RayIntersect(const sVec3* p_origin, const sVec3* p_dir, sContact* p_contact)
+int scSphere::RayIntersect(const Vector* p_origin, const Vector* p_dir, sContact* p_contact)
 {
-	sVec3 d = *p_origin;
+	Vector d = *p_origin;
 	float dx = d.m_x - m_centre.m_x;
 	float dy = d.m_y - m_centre.m_y;
 	float dz = d.m_z - m_centre.m_z;
@@ -97,9 +97,9 @@ int scSphere::RayIntersect(const sVec3* p_origin, const sVec3* p_dir, sContact* 
 }
 
 // FUNCTION: LEGORACERS2 0x509920
-float scSphere::FUN_00509920(const sVec3* p_origin, const sVec3* p_dir)
+float scSphere::FUN_00509920(const Vector* p_origin, const Vector* p_dir)
 {
-	sVec3 d = m_centre;
+	Vector d = m_centre;
 	float dx = d.m_x - p_origin->m_x;
 	float dy = d.m_y - p_origin->m_y;
 	float dz = d.m_z - p_origin->m_z;

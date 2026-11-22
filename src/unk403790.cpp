@@ -31,17 +31,17 @@ cModel* cLegoBrickObject::FUN_004037e0()
 }
 
 // FUNCTION: LEGORACERS2 0x4037f0
-void cLegoBrickObject::MoveThisBrick(const sVec3* p_delta)
+void cLegoBrickObject::MoveThisBrick(const Vector* p_delta)
 {
 	cUnk0x54* base = (cUnk0x54*) ((char*) this + 0x58);
-	sVec3 target = *base->GetPos();
+	Vector target = *base->GetPos();
 	target += *p_delta;
 	base->SetPos(&target);
 }
 
 // FUNCTION: LEGORACERS2 0x403850
-void cLegoBrickObject::FUN_00403850(const sVec3* p_pos)
+void cLegoBrickObject::FUN_00403850(const Vector* p_pos)
 {
 	cUnk0x54* base = (cUnk0x54*) ((char*) this + 0x58);
-	base->SetPos((sVec3*) p_pos);
+	base->SetPos((Vector*) p_pos);
 }

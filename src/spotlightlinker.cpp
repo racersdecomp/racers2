@@ -47,7 +47,7 @@ void cSpotLightLinker::FollowSpline(cUnk0x4d1d90* p_curve, cSpotLight* p_light, 
 		t = t + m_unk0x78;
 	}
 
-	sVec3 position;
+	Vector position;
 	int unused;
 	p_curve->GetPointAtDistance(&position, t, &unused);
 	m_unk0x80 = t;

@@ -252,7 +252,7 @@ static inline float FUN_inline_BhLen3(float p_x, double p_y, double p_z)
 	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
 }
 
-static inline float FUN_inline_BhLen(const sVec3& p_v)
+static inline float FUN_inline_BhLen(const Vector& p_v)
 {
 	return FUN_inline_BhLen3(p_v.m_x, p_v.m_y, p_v.m_z);
 }
@@ -284,7 +284,7 @@ void cWeaponBloodhound::VTable0x5c()
 		cEffectFlares* list = g_unk0x55449c->m_unk0x84;
 		sFlareDesc flare;
 		flare.m_attach = this;
-		flare.m_pos = *(sVec3*) &g_unk0x5736f8;
+		flare.m_pos = *(Vector*) &g_unk0x5736f8;
 		int handle = list->StartFlare(&flare);
 		m_unk0x1e8 = handle;
 		if (handle != -1) {
@@ -331,7 +331,7 @@ int cWeaponBloodhound::VTable0x18(float p_time)
 	}
 	switch (m_unk0x188) {
 	case 1: {
-		sVec3 pos = *BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetPos();
+		Vector pos = *BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetPos();
 		sQuat rot = *BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetRot();
 		pos.m_x = pos.m_x + m_unk0x1dc.m_x;
 		pos.m_y = pos.m_y + m_unk0x1dc.m_y;
@@ -366,7 +366,7 @@ int cWeaponBloodhound::VTable0x18(float p_time)
 		m_unk0x1d4 = p_time + m_unk0x1d4;
 		if (m_unk0x1d4 > g_unk0x53356c) {
 			cWeapon::WakeWeaponCollision();
-			sVec3 zero;
+			Vector zero;
 			zero.m_x = 0;
 			zero.m_y = 0;
 			zero.m_z = 0;
@@ -464,7 +464,7 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 int cWeaponBloodhound::VTable0x24()
 {
 	if (m_unk0x188 < 3) {
-		BhField<sVec3>(this, 0x154) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+		BhField<Vector>(this, 0x154) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		return 0;
 	}
 	float k = g_unk0x579118;
@@ -486,15 +486,15 @@ int cWeaponBloodhound::VTable0x20()
 		case 2:
 			float t = m_unk0x1d8;
 			cGeneralMobile* kart = BhField<cGeneralMobile*>(m_unk0x190, 0x1e8);
-			sVec3* pos = &m_unk0xc0;
+			Vector* pos = &m_unk0xc0;
 			*pos = kart->m_unk0xc0;
 			pos->m_x += t * m_unk0x1dc.m_x;
 			pos->m_y += t * m_unk0x1dc.m_y;
 			pos->m_z += t * m_unk0x1dc.m_z;
-			BhField<sVec3>(this, 0x154) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-			BhField<sVec3>(this, 0x160) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-			BhField<sVec3>(this, 0x10c) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-			BhField<sVec3>(this, 0x124) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			BhField<Vector>(this, 0x154) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			BhField<Vector>(this, 0x160) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			BhField<Vector>(this, 0x10c) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+			BhField<Vector>(this, 0x124) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 			break;
 		}
 	}
@@ -507,7 +507,7 @@ void cWeaponBloodhound::Render()
 	if (m_unk0x184 >= 4 && m_unk0x188 > 1) {
 		cObject::Render();
 		sUnk0x48Placement* placement = (sUnk0x48Placement*) m_unk0x48;
-		sVec3 pos = placement->m_pos;
+		Vector pos = placement->m_pos;
 		float fade = m_unk0x1f0;
 		float scaled = fade * 255.0f;
 		sQuat rot = placement->m_rot;
@@ -535,12 +535,12 @@ void cWeaponBloodhound::Render()
 			sBhQuad* prev = &m_unk0x1f8[7];
 			float* table = &m_unk0x194[2];
 			for (i = 0; i < 8; i++, table++, quad++) {
-				sVec3 a;
+				Vector a;
 				a.m_y = table[0];
 				a.m_x = table[-2];
 				a.m_y = g_unk0x5736f8.m_y + a.m_y;
 				a.m_z = g_unk0x5736f8.m_z;
-				sVec3 b = a;
+				Vector b = a;
 				b.m_x = 0.0f;
 				b.m_y = g_unk0x5736f8.m_y;
 				b.m_z -= m_unk0x1f0 * 3.0f;
@@ -558,10 +558,10 @@ void cWeaponBloodhound::Render()
 				quad->m_v[0].m_col = colour;
 				quad->m_v[1].m_col = colour;
 				quad->m_v[2].m_col = colour;
-				*(sVec3*) &quad->m_v[0].m_x = a;
+				*(Vector*) &quad->m_v[0].m_x = a;
 				b += pos;
-				*(sVec3*) &quad->m_v[2].m_x = b;
-				*(sVec3*) &prev->m_v[1].m_x = a;
+				*(Vector*) &quad->m_v[2].m_x = b;
+				*(Vector*) &prev->m_v[1].m_x = a;
 				if (m_unk0x1f4 != 0) {
 					cRandom* rnd = GetRandomWrapper();
 					float r = rnd->m_float1.FUN_inline_Next();
@@ -588,7 +588,7 @@ void cWeaponBloodhound::Render()
 }
 
 // p_v += p_d + p_d, with the original's grouping ((d + d) + v).
-static inline void BhAddTwice(sVec3& p_v, const sVec3& p_d)
+static inline void BhAddTwice(Vector& p_v, const Vector& p_d)
 {
 	p_v.m_x = (p_d.m_x + p_d.m_x) + p_v.m_x;
 	p_v.m_y = (p_d.m_y + p_d.m_y) + p_v.m_y;
@@ -609,14 +609,14 @@ int cWeaponBloodhound::TrackTarget()
 		}
 	}
 
-	sVec3 pos = *GetPos();
-	sVec3 dir;
+	Vector pos = *GetPos();
+	Vector dir;
 	dir.FUN_inline_Set(BhField<float>(this, 0x8c), BhField<float>(this, 0x98), BhField<float>(this, 0xa4));
 	ai->FindNextPoint(&m_unk0x4c4, &m_unk0x4c8, &pos, &dir, 1, 0, target);
 	sBhTrackNode* node = &m_unk0x4c4->m_nodes[m_unk0x4c8];
-	sVec3 aim = node->m_pos;
+	Vector aim = node->m_pos;
 	dir = node->m_dir;
-	sVec3 cross;
+	Vector cross;
 	cross.FUN_inline_Cross(m_unk0x1dc, dir);
 	cross.FUN_004a4c80();
 	m_unk0x1dc.FUN_inline_Cross(dir, cross);
@@ -626,7 +626,7 @@ int cWeaponBloodhound::TrackTarget()
 	BhAddTwice(aim, dir);
 	FlyTowardsPoint(&aim, 0);
 	if (target != 0) {
-		sVec3 d = *((cGeneralMobile*) target)->GetPos();
+		Vector d = *((cGeneralMobile*) target)->GetPos();
 		d -= *GetPos();
 		float distSq = d.FUN_inline_LengthSqZyx();
 		if (distSq < g_unk0x533588) {
@@ -643,10 +643,10 @@ int cWeaponBloodhound::AttackTarget()
 	if (m_unk0x4cc == 0) {
 		return 1;
 	}
-	sVec3 aim = *BhField<cGeneralMobile*>(m_unk0x4cc, 0x1e8)->GetPos();
+	Vector aim = *BhField<cGeneralMobile*>(m_unk0x4cc, 0x1e8)->GetPos();
 	aim.m_y = aim.m_y + 1.5f;
 	FlyTowardsPoint(&aim, 1);
-	sVec3 d = aim;
+	Vector d = aim;
 	d -= m_pos;
 	float distSq = d.FUN_inline_LengthSqZyx();
 	if (distSq < 3.0f) {
@@ -657,14 +657,14 @@ int cWeaponBloodhound::AttackTarget()
 }
 
 // FUNCTION: LEGORACERS2 0x483110
-void cWeaponBloodhound::FlyTowardsPoint(sVec3* p_target, int p_mode)
+void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 {
 	float* matrix = (float*) GetMatrix();
-	sVec3 fwd;
+	Vector fwd;
 	fwd.FUN_inline_Set(matrix[2], matrix[5], matrix[8]);
 	m_unk0x4d0 = *p_target;
-	sVec3 d = *p_target;
-	sVec3* mine = GetPos();
+	Vector d = *p_target;
+	Vector* mine = GetPos();
 	d -= *mine;
 	d.FUN_004a4c80();
 	float dot = d.FUN_inline_Dot(fwd);
@@ -679,10 +679,10 @@ void cWeaponBloodhound::FlyTowardsPoint(sVec3* p_target, int p_mode)
 	}
 	if (dot < cosLimit) {
 		// Turn limit: rotate the heading towards the target by the limit angle only.
-		sVec3 c1;
+		Vector c1;
 		c1.FUN_inline_Cross(fwd, d);
 		c1.FUN_004a4c80();
-		sVec3 c2;
+		Vector c2;
 		c2.FUN_inline_Cross(c1, fwd);
 		c2.FUN_004a4c80();
 		fwd *= cosLimit;

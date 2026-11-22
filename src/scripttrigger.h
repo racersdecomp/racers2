@@ -22,7 +22,7 @@ public:
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual sVec3* VTable0x14();
+	virtual Vector* VTable0x14();
 };
 
 // The object the singleton's +0x5c points at.
@@ -55,7 +55,7 @@ public:
 // gpRenderer seen as the class that owns the light renderer.
 class cUnk0x549dfcExt {
 public:
-	int FUN_004bdf00(sVec3* p_pos) { return ((cRenderer*) this)->FUN_004bdf00(p_pos); } // (model.h)
+	int FUN_004bdf00(Vector* p_pos) { return ((cRenderer*) this)->FUN_004bdf00(p_pos); } // (model.h)
 
 	char m_unk0x00[0x80];
 	cLightRenderer* m_unk0x80; // 0x80
@@ -74,7 +74,7 @@ public:
 // SIZE 0x148
 struct sScriptTriggerDesc {
 	char m_head[0x34];
-	sVec3 m_pos;         // 0x34
+	Vector m_pos;         // 0x34
 	float m_radius;      // 0x40
 	sFileName m_name1;   // 0x44
 	sFileName m_name2;   // 0xc4
@@ -94,7 +94,7 @@ public:
 
 	void Activate();
 
-	sVec3 m_pos;              // 0x58
+	Vector m_pos;              // 0x58
 	float m_radiusSq;         // 0x64
 	sFileName m_name1;        // 0x68
 	cCutscene* m_cutscene1;   // 0xe8

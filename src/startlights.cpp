@@ -155,12 +155,12 @@ void cStartLights::Render()
 
 		if (m_count == 6 && (float) dist + 10.0f > 0.1f) {
 			sCameraFrustum* frustum = &gpCurrentCamera->m_unk0x270[0];
-			sVec3* pos = &m_nodes[0]->m_unk0x10;
-			sVec3* normal = frustum->m_normals;
-			sVec3* end = frustum->m_normalsEnd;
+			Vector* pos = &m_nodes[0]->m_unk0x10;
+			Vector* normal = frustum->m_normals;
+			Vector* end = frustum->m_normalsEnd;
 
 			for (; normal < end; normal++) {
-				sVec3* point = normal + 6;
+				Vector* point = normal + 6;
 				float d = (pos->m_x - point->m_x) * normal->m_x;
 				d += (pos->m_y - point->m_y) * normal->m_y;
 				d += (pos->m_z - point->m_z) * normal->m_z;
@@ -224,7 +224,7 @@ static inline void FUN_inline_SlSize(cParticle* p_node, float p_size)
 // FUNCTION: LEGORACERS2 0x40f0e0
 void cStartLights::SetupLights()
 {
-	sVec3 ofs;
+	Vector ofs;
 	ofs.m_x = 0.0f;
 	ofs.m_y = 0.3f;
 	ofs.m_z = -2.6f;
@@ -236,11 +236,11 @@ void cStartLights::SetupLights()
 	}
 
 	cStartLightsCar* car = m_owner->m_unk0x58;
-	sVec3 carPos = car->m_unk0x168;
+	Vector carPos = car->m_unk0x168;
 	sMatrix33 matrix = *car->m_unk0x54->GetMatrix();
 
 	for (int i = 0; i < m_count; i++) {
-		sVec3 v = ofs;
+		Vector v = ofs;
 		if (i & 1) {
 			v.m_y = ofs.m_y - 0.6f;
 		}
@@ -305,7 +305,7 @@ struct sSlLightDesc {
 		const sVec4& p_ambient,
 		const sVec4& p_diffuse,
 		const sVec4& p_specular,
-		const sVec3& p_unk0x64,
+		const Vector& p_unk0x64,
 		const sVec4& p_unk0x70
 	)
 		: m_head(p_head), m_ambient(p_ambient), m_diffuse(p_diffuse), m_specular(p_specular), m_unk0x64(p_unk0x64),
@@ -317,7 +317,7 @@ struct sSlLightDesc {
 	sVec4 m_ambient;          // 0x34
 	sVec4 m_diffuse;          // 0x44
 	sVec4 m_specular;         // 0x54
-	sVec3 m_unk0x64;          // 0x64
+	Vector m_unk0x64;          // 0x64
 	sVec4 m_unk0x70;          // 0x70
 };
 
@@ -443,13 +443,13 @@ void cStartLightsManager::Begin(int p_a)
 			m_unk0x58 = cars->m_cars[cars->m_index];
 
 			sMatrix33 matrix = *m_unk0x58->m_unk0x54->GetMatrix();
-			sVec3 v;
+			Vector v;
 			v.m_x = 0.0f;
 			v.m_y = 0.1f;
 			v.m_z = -2.0f;
 			v.FUN_004a4e00(matrix);
 
-			sVec3* carPos = &m_unk0x58->m_unk0x168;
+			Vector* carPos = &m_unk0x58->m_unk0x168;
 			v.m_x = v.m_x + carPos->m_x;
 			v.m_y = v.m_y + carPos->m_y;
 			v.m_z = v.m_z + carPos->m_z;

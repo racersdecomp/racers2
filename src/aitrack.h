@@ -36,7 +36,7 @@ struct sKillSphereDesc {
 	unsigned int m_flags; // 0x00
 	String24 m_name;       // 0x04
 	String24 m_parentName; // 0x1c
-	sVec3 m_pos;          // 0x34
+	Vector m_pos;          // 0x34
 	float m_radius;       // 0x40
 };
 
@@ -45,8 +45,8 @@ struct sKillBoxDesc {
 	unsigned int m_flags; // 0x00
 	String24 m_name;       // 0x04
 	String24 m_parentName; // 0x1c
-	sVec3 m_pos;          // 0x34
-	sVec3 m_size;         // 0x40 full extents
+	Vector m_pos;          // 0x34
+	Vector m_size;         // 0x40 full extents
 };
 
 // Spherical kill volume. Registers with the supervisor unless the object is flagged 0x800000.
@@ -70,7 +70,7 @@ public:
 	void ShutDownObject();      // unregister
 	int VTable0x18(float p_time); // development builds: draw the sphere
 
-	sVec3 m_pos;            // 0x58
+	Vector m_pos;            // 0x58
 	float m_radius;         // 0x64
 	float m_radiusSq;       // 0x68
 	unsigned char m_group;  // 0x6c
@@ -98,9 +98,9 @@ public:
 
 	int FUN_004b53a0(float* p_pos); // 1 if the point is inside the box
 
-	sVec3 m_pos;            // 0x58 centre
-	sVec3 m_size;           // 0x64 full extents
-	sVec3 m_halfSize;       // 0x70 half extents (set by InitialiseObject)
+	Vector m_pos;            // 0x58 centre
+	Vector m_size;           // 0x64 full extents
+	Vector m_halfSize;       // 0x70 half extents (set by InitialiseObject)
 	unsigned char m_group;  // 0x7c
 	float* m_verts;         // 0x80 8 corners (24 floats), development builds only
 };
@@ -159,8 +159,8 @@ public:
 
 // One quad of a section's centre line, 0x24 bytes (9 floats).
 struct sAIQuadRec {
-	sVec3 m_pos;       // 0x00 centre of the quad
-	sVec3 m_dir;       // 0x0c direction along the track
+	Vector m_pos;       // 0x00 centre of the quad
+	Vector m_dir;       // 0x0c direction along the track
 	float m_width0;    // 0x18
 	float m_width1;    // 0x1c
 	float m_unk0x20;   // 0x20
@@ -185,8 +185,8 @@ struct sAIQuadDesc {
 	unsigned int m_flags; // 0x00
 	String24 m_name;       // 0x04
 	String24 m_parentName; // 0x1c
-	sVec3 m_corners[4];   // 0x34
-	sVec3 m_unk0x64;      // 0x64
+	Vector m_corners[4];   // 0x34
+	Vector m_unk0x64;      // 0x64
 	char m_unk0x70[0x96 - 0x70]; // 0x70
 	short m_unk0x96;      // 0x96 changed from 1 to 100 by cAIQuad::InitialiseObject
 };
@@ -213,11 +213,11 @@ public:
 	sAIQuadRec m_quads[8];       // 0xa8
 };
 
-// A cAIQuad corner: an sVec3 whose default constructor copies the default offset g_unk0x6e4e20 (globalvecs.cpp).
+// A cAIQuad corner: an Vector whose default constructor copies the default offset g_unk0x6e4e20 (globalvecs.cpp).
 // The original builds m_corners with the member-array construction loop BEFORE the vptr store.
 extern sVec3Init g_unk0x6e4e20;
-struct sAIQuadCorner : public sVec3 {
-	sAIQuadCorner() { *(sVec3*) this = g_unk0x6e4e20; }
+struct sAIQuadCorner : public Vector {
+	sAIQuadCorner() { *(Vector*) this = g_unk0x6e4e20; }
 };
 
 // Debug quad of the AI track: four corners drawn as a double-sided textured model.
@@ -237,7 +237,7 @@ public:
 
 	cModel* m_model;          // 0x58
 	sAIQuadCorner m_corners[4]; // 0x5c each starts as g_unk0x6e4e20 (member-array construction loop)
-	sVec3 m_unk0x8c;          // 0x8c copied from the description at 0x64
+	Vector m_unk0x8c;          // 0x8c copied from the description at 0x64
 	char m_unk0x98[0x28];     // 0x98 not used by this unit
 };
 
@@ -288,7 +288,7 @@ public:
 	void AdvanceSection(cAISection** p_section, float* p_pos, float* p_dir, int p_forward, int p_flag, int p_agent);
 	int RecurseDistToSection(cAISection* p_from, cAISection* p_to, int p_dist, int p_depth); // route length in sections
 	// Average direction of the next four quads; written to p_out (x and z negated when not forward).
-	void GetAverageCurve(cAISection** p_section, int* p_quad, float* p_pos, int p_forward, float* p_out, int p_a6, sVec3 p_dir);
+	void GetAverageCurve(cAISection** p_section, int* p_quad, float* p_pos, int p_forward, float* p_out, int p_a6, Vector p_dir);
 	// Nearest quad to p_pos over all sections (starts from the current pair).
 	void FindWhereIAm(cAISection** p_section, int* p_quad, float* p_pos);
 	int IsPointInFront(cAISection* p_a, int p_quadA, cAISection* p_b, int p_quadB, int p_unused, int p_flag);

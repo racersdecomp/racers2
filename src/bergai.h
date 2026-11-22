@@ -33,10 +33,10 @@ public:
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual sVec3* VTable0x14(); // position
+	virtual Vector* VTable0x14(); // position
 	virtual void VTable0x18();
 	virtual sQuat* VTable0x1c(); // rotation
-	virtual void VTable0x20(sVec3* p_pos);
+	virtual void VTable0x20(Vector* p_pos);
 	virtual void VTable0x24(sQuat* p_rot);
 };
 
@@ -99,7 +99,7 @@ public:
 	void* FUN_0043e9b0();
 	void* FUN_0043e9c0();
 	// cLegoRacer's other slots (not decompiled for this class; empty here).
-	void VTable0x5c(sVec3* p_pos, int p_flag); // 0x446640 (the original shares cLegoMechRacer's function)
+	void VTable0x5c(Vector* p_pos, int p_flag); // 0x446640 (the original shares cLegoMechRacer's function)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x64() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
@@ -120,7 +120,7 @@ public:
 	int m_unk0x200;      // 0x200
 	int m_unk0x204;      // 0x204 RUN_LOOP handle
 	char m_unk0x208[0x214 - 0x208];
-	sVec3 m_unk0x214;    // 0x214
+	Vector m_unk0x214;    // 0x214
 	float m_unk0x220;    // 0x220
 	float m_unk0x224;    // 0x224
 };

@@ -299,8 +299,8 @@ void cAnimMaster::FUN_004c58c0(int p_flag, cAnimPlayer* p_track)
 	m_owner->m_flags |= 1;
 	sAnimBone* bones = m_owner->m_bones;
 
-	sVec3 pos;
-	sVec3 unk;
+	Vector pos;
+	Vector unk;
 	sQuat* rots;
 	if (p_track == 0) {
 		pos = m_pose.m_pos;
@@ -330,7 +330,7 @@ void cAnimMaster::BlendTwoFrames(sAnimPose* p_a, sAnimPose* p_b, float p_t, int 
 {
 	float u = 1.0f - p_t;
 
-	sVec3 pos;
+	Vector pos;
 	pos.m_x = p_t * p_a->m_pos.m_x;
 	pos.m_y = p_t * p_a->m_pos.m_y;
 	pos.m_z = p_t * p_a->m_pos.m_z;
@@ -338,7 +338,7 @@ void cAnimMaster::BlendTwoFrames(sAnimPose* p_a, sAnimPose* p_b, float p_t, int 
 	pos.m_y = (u * p_b->m_pos.m_y) + pos.m_y;
 	pos.m_z = (u * p_b->m_pos.m_z) + pos.m_z;
 
-	sVec3 unk;
+	Vector unk;
 	unk.m_x = p_t * p_a->m_unk0x10.m_x;
 	unk.m_y = p_t * p_a->m_unk0x10.m_y;
 	unk.m_z = p_t * p_a->m_unk0x10.m_z;

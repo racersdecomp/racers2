@@ -13,7 +13,7 @@ struct sSpriteQuad;
 struct cTGABitmap;
 struct cRenderGroup;
 struct sModelMeshLayers;
-struct sVec3;
+class Vector;
 class cTerrain2;
 struct sMapGrid;
 struct sUnk0x4c06d0;
@@ -497,7 +497,7 @@ public:
 // cDisplay+0x28768: 5000 cVertexBuffer (constructor 0x4abde0); +0x8b3e8: 5000 sD3DIndexBuffer
 // (constructor 0x4abe30). d3dbuffer.h.
 
-struct sVec3;
+class Vector;
 
 // One of the 32 Direct3D light slots of cDisplay (at 0xc6290). m_flags: bit 0 in use, bit 1
 // requested on, bit 2 set when uploaded, bit 3 enabled on the device.
@@ -562,7 +562,7 @@ public:
 };
 
 // The light direction kept by the display; starts pointing down.
-struct sDisplayLightDir : public sVec3 {
+struct sDisplayLightDir : public Vector {
 	sDisplayLightDir()
 	{
 		m_x = 0.0f;
@@ -570,9 +570,9 @@ struct sDisplayLightDir : public sVec3 {
 		m_z = 0.0f;
 	}
 
-	sDisplayLightDir& operator=(const sVec3& p_v)
+	sDisplayLightDir& operator=(const Vector& p_v)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		return *this;
 	}
 };
@@ -620,10 +620,10 @@ public:
 	virtual int VTable0x024() = 0; // 0x024
 	virtual void VTable0x028(float, float, float, float, float, int) = 0; // 0x028
 	virtual void VTable0x02c(const float*, const float*) = 0; // 0x02c
-	virtual void VTable0x030(const sMatrix33*, const sVec3*) = 0; // 0x030
+	virtual void VTable0x030(const sMatrix33*, const Vector*) = 0; // 0x030
 	virtual void VTable0x034() = 0; // 0x034
-	virtual void VTable0x038(const sMatrix33*, const sVec3*) = 0; // 0x038
-	virtual void VTable0x03c(const sVec3* p_pos, float p_range, int p_computeDir, unsigned int* p_state) = 0; // 0x03c
+	virtual void VTable0x038(const sMatrix33*, const Vector*) = 0; // 0x038
+	virtual void VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state) = 0; // 0x03c
 	virtual void* VTable0x040() = 0; // 0x040
 	virtual cVertexBuffer* FUN_004e94b0(int p_flags, int p_count, int p_texCount, int p_dynamic) = 0; // 0x044
 	virtual void FUN_004e9db0(sVertexBufferInfo* p_info) = 0; // 0x048
@@ -698,7 +698,7 @@ public:
 	virtual int VTable0x15c(int, int, int, int, int, int) = 0; // 0x15c
 	virtual void VTable0x160(void*) = 0; // 0x160
 	virtual int VTable0x164(int, int, int) = 0; // 0x164
-	virtual void VTable0x168(int, const sMatrix33*, const sVec3*) = 0; // 0x168
+	virtual void VTable0x168(int, const sMatrix33*, const Vector*) = 0; // 0x168
 	virtual UINT GetModeCount() = 0; // 0x16c
 	virtual void GetMode(UINT p_mode, int* p_width, int* p_height, int* p_bpp, int* p_refresh) = 0; // 0x170
 	virtual int SetMode(int p_width, int p_height, int p_bpp, int p_refresh) = 0; // 0x174
@@ -738,10 +738,10 @@ public:
 	virtual int VTable0x024();                                          // 0x024: 0x4dfb20
 	virtual void VTable0x028(float, float, float, float, float, int);                                         // 0x028: 0x4de2e0
 	virtual void VTable0x02c(const float*, const float*);                                         // 0x02c: 0x4ddf30
-	virtual void VTable0x030(const sMatrix33*, const sVec3*);                                         // 0x030: 0x4de080
+	virtual void VTable0x030(const sMatrix33*, const Vector*);                                         // 0x030: 0x4de080
 	virtual void VTable0x034();                                         // 0x034: 0x4de110
-	virtual void VTable0x038(const sMatrix33*, const sVec3*);                                         // 0x038: 0x4de160
-	virtual void VTable0x03c(const sVec3* p_pos, float p_range, int p_computeDir, unsigned int* p_state); // 0x03c: 0x4bf150 (lightdata.cpp)
+	virtual void VTable0x038(const sMatrix33*, const Vector*);                                         // 0x038: 0x4de160
+	virtual void VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state); // 0x03c: 0x4bf150 (lightdata.cpp)
 	virtual void* VTable0x040();                                        // 0x040: 0x4abef0
 	virtual cVertexBuffer* FUN_004e94b0(int p_flags, int p_count, int p_texCount, int p_dynamic); // 0x044
 	virtual void FUN_004e9db0(sVertexBufferInfo* p_info);               // 0x048
@@ -818,7 +818,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x160(void*) {}                                  // 0x160: 0x403930 (folded `ret 4`)
 	virtual int VTable0x164(int, int, int);                             // 0x164: 0x4abdd0
-	virtual void VTable0x168(int, const sMatrix33*, const sVec3*);                                         // 0x168: 0x4e18a0
+	virtual void VTable0x168(int, const sMatrix33*, const Vector*);                                         // 0x168: 0x4e18a0
 	virtual UINT GetModeCount();                                        // 0x16c: 0x4ad5a0
 	virtual void GetMode(UINT p_mode, int* p_width, int* p_height, int* p_bpp, int* p_refresh); // 0x170: 0x4ad5c0
 	virtual int SetMode(int p_width, int p_height, int p_bpp, int p_refresh); // 0x174: 0x4ad640
@@ -868,7 +868,7 @@ public:
 	int FUN_004aeb10(D3DSURFACE_DESC* p_desc, IDirect3DSurface8* p_surface);
 	void FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect);
 	void FUN_004bf7a0(int p_id, D3DLIGHT8** p_out);
-	void FUN_004bf7c0(int p_id, const sVec3* p_position, const sVec3* p_direction, float p_range);
+	void FUN_004bf7c0(int p_id, const Vector* p_position, const Vector* p_direction, float p_range);
 	sLightSlot* FUN_004bf840(int p_id);
 	float FUN_004bf860();
 	int FUN_004d9160(cTexture* p_texture);
@@ -1032,7 +1032,7 @@ inline void cDisplay::SetRenderState(D3DRENDERSTATETYPE p_state, DWORD p_value)
 // The display instance at 0x58b140 (defined in display.cpp; its constructor is 0x4ab9e0).
 extern cDisplay g_display;
 
-void FUN_004dddc0(const sVec3* p_angles, float* p_out); // 4x4 rotation matrix from Euler angles
+void FUN_004dddc0(const Vector* p_angles, float* p_out); // 4x4 rotation matrix from Euler angles
 void FUN_004ddeb0(float* p_a, const float* p_b); // a = a * b (4x4 matrices)
 
 // Out-of-line copy at 0x4ae310 (emitted after its first user, 0x4ae010).

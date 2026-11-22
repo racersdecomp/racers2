@@ -39,18 +39,18 @@ public:
 	virtual int VTable0x48() = 0; // byte offset used for the second set of floats
 	virtual void VTable0x4c(int p_index) = 0; // seek
 	virtual void VTable0x50() = 0; // next vertex
-	virtual sVec3* VTable0x54(int p_index) = 0; // vertex p_index
-	virtual sVec3* VTable0x58() = 0; // current vertex position
+	virtual Vector* VTable0x54(int p_index) = 0; // vertex p_index
+	virtual Vector* VTable0x58() = 0; // current vertex position
 	virtual void VTable0x5c() = 0;
 	virtual void VTable0x60() = 0;
 	virtual void VTable0x64() = 0;
 	virtual void VTable0x68() = 0;
 	virtual void VTable0x6c() = 0;
 	virtual void VTable0x70() = 0;
-	virtual void VTable0x74(int p_index, const sVec3* p_pos) = 0; // set the position of vertex p_index
-	virtual void VTable0x78(const sVec3* p_pos) = 0; // set the position of the current vertex
-	virtual void VTable0x7c(int p_index, const sVec3* p_normal) = 0;
-	virtual void VTable0x80(const sVec3* p_normal) = 0; // current vertex
+	virtual void VTable0x74(int p_index, const Vector* p_pos) = 0; // set the position of vertex p_index
+	virtual void VTable0x78(const Vector* p_pos) = 0; // set the position of the current vertex
+	virtual void VTable0x7c(int p_index, const Vector* p_normal) = 0;
+	virtual void VTable0x80(const Vector* p_normal) = 0; // current vertex
 	virtual void VTable0x84() = 0;
 	virtual void VTable0x88() = 0;
 	virtual void VTable0x8c(int p_index, int p_set, const float* p_uv) = 0;
@@ -78,7 +78,7 @@ public:
 	virtual void VTable0x20() = 0;
 	virtual void VTable0x24() = 0;
 	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c(sQuat* p_rot, sVec3* p_pos) = 0; // set the world transform
+	virtual void VTable0x2c(sQuat* p_rot, Vector* p_pos) = 0; // set the world transform
 	virtual void VTable0x30() = 0;
 	virtual void VTable0x34() = 0;
 	virtual void VTable0x38() = 0;
@@ -175,7 +175,7 @@ struct sWaterCourseDesc {
 struct cWaterCourseGrid {
 	cWaterCourseGrid();                                                        // 0x500d20 (out of line: new[] calls it in a loop)
 	void UpdateUVCoords(int p_mode, int p_index, int p_frame, float p_amplitude); // mode 1: texture coordinates, else heights and scroll
-	void CentreGeometry(const sVec3* p_offset);                         // centre the grid on its bounds
+	void CentreGeometry(const Vector* p_offset);                         // centre the grid on its bounds
 
 	cWaterVertexBuffer* m_vertices; // 0x00
 	float* m_heights;               // 0x04 one per row ("Water course grid heights")
@@ -189,7 +189,7 @@ struct cWaterCourseGrid {
 	float m_extentU;                // 0x1c
 	float m_extentV;                // 0x20
 	int m_grid;                     // 0x24 vertices per side
-	sVec3 m_centre;                 // 0x28 bounding sphere
+	Vector m_centre;                 // 0x28 bounding sphere
 	float m_radius;                 // 0x34
 	int m_built;                    // 0x38 heights written since the last scroll
 };
@@ -208,8 +208,8 @@ public:
 	virtual void Render();           // 0x501230: draw (slot 0x30)
 	virtual void VTable0x34(int p_unused); // 0x501270: draw the segments
 
-	void GetBezierPoint(sWaterCourseDesc* p_desc, sVec3* p_pos, float* p_width, float p_t); // point on the curve
-	void GetCurveNormal(float p_t, sVec3* p_edges);                                         // left and right edge
+	void GetBezierPoint(sWaterCourseDesc* p_desc, Vector* p_pos, float* p_width, float p_t); // point on the curve
+	void GetCurveNormal(float p_t, Vector* p_edges);                                         // left and right edge
 
 	sWaterCourseDesc m_desc;    // 0x058
 	cRenderGroup* m_pathMesh;     // 0x490 the curve itself, drawn in the development build

@@ -4,29 +4,29 @@
 
 // The unit's maths.h 2 pi initialiser is at 0x4a9850 / 0x4a9860 (compiler-generated).
 
-// sVec3 operators (inline in the original; not in maths.h yet).
-inline void FUN_inline_Add(sVec3* p_out, const sVec3* p_a, const sVec3* p_b)
+// Vector operators (inline in the original; not in maths.h yet).
+inline void FUN_inline_Add(Vector* p_out, const Vector* p_a, const Vector* p_b)
 {
 	p_out->m_x = p_a->m_x + p_b->m_x;
 	p_out->m_y = p_a->m_y + p_b->m_y;
 	p_out->m_z = p_a->m_z + p_b->m_z;
 }
 
-inline void FUN_inline_AddTo(sVec3* p_this, const sVec3* p_other)
+inline void FUN_inline_AddTo(Vector* p_this, const Vector* p_other)
 {
 	p_this->m_x += p_other->m_x;
 	p_this->m_y += p_other->m_y;
 	p_this->m_z += p_other->m_z;
 }
 
-inline void FUN_inline_Sub(sVec3* p_this, const sVec3* p_other)
+inline void FUN_inline_Sub(Vector* p_this, const Vector* p_other)
 {
 	p_this->m_x -= p_other->m_x;
 	p_this->m_y -= p_other->m_y;
 	p_this->m_z -= p_other->m_z;
 }
 
-inline void FUN_inline_Scale(sVec3* p_this, float p_scale)
+inline void FUN_inline_Scale(Vector* p_this, float p_scale)
 {
 	p_this->m_x *= p_scale;
 	p_this->m_y *= p_scale;
@@ -85,8 +85,8 @@ void cRenderObject::Initialise()
 			dx = src->m_radius; bounds->m_radius = dx;
 			bounds->m_unk0x60 = 1;
 
-			sVec3 min;
-			sVec3 max;
+			Vector min;
+			Vector max;
 			min.m_x = 2147483648.0f;
 			min.m_y = 2147483648.0f;
 			min.m_z = 2147483648.0f;
@@ -201,7 +201,7 @@ struct sZeroVec3 {
 };
 
 // FUNCTION: LEGORACERS2 0x4a9d20
-sVec3* cRenderObject::GetCentreOffset()
+Vector* cRenderObject::GetCentreOffset()
 {
 	static sZeroVec3 Centre;
 
@@ -209,7 +209,7 @@ sVec3* cRenderObject::GetCentreOffset()
 		return &m_bounds->m_centre;
 	}
 
-	return (sVec3*) &Centre;
+	return (Vector*) &Centre;
 }
 
 // Atexit destructor of the static above, 0x4a9d80 (compiler-generated).
@@ -232,8 +232,8 @@ inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const
 
 	p_bounds->m_unk0x60 = 1;
 
-	sVec3 min;
-	sVec3 max;
+	Vector min;
+	Vector max;
 	min.m_x = 2147483648.0f;
 	min.m_y = 2147483648.0f;
 	min.m_z = 2147483648.0f;
@@ -278,7 +278,7 @@ inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const
 // FUNCTION: LEGORACERS2 0x4a9d90
 void cRenderObject::SetPosition(int p_pos)
 {
-	m_pos = *(const sVec3*) p_pos;
+	m_pos = *(const Vector*) p_pos;
 	sModelBounds* bounds = m_bounds;
 
 	if (bounds) {

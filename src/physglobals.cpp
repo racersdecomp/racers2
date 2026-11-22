@@ -46,7 +46,7 @@ struct sUnk0x4f8f30 {
 sUnk0x4f8f30 g_unk0x6ef6e0;
 
 
-struct sVec3Init : public sVec3 {
+struct sVec3Init : public Vector {
 	sVec3Init(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -56,13 +56,13 @@ struct sVec3Init : public sVec3 {
 };
 
 struct sVec4Init {
-	sVec4Init(const sVec3& p_v, float p_w)
+	sVec4Init(const Vector& p_v, float p_w)
 	{
 		m_v = p_v;
 		m_w = p_w;
 	}
 
-	sVec3 m_v; // 0x00
+	Vector m_v; // 0x00
 	float m_w; // 0x0c
 };
 

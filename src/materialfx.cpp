@@ -49,7 +49,7 @@ struct sFxMatrix : public sMatrix33 {
 	~sFxMatrix() {}
 };
 
-struct sFxVec3 : public sVec3 {
+struct sFxVec3 : public Vector {
 	sFxVec3()
 	{
 		m_x = 0.0f;
@@ -59,7 +59,7 @@ struct sFxVec3 : public sVec3 {
 	~sFxVec3() {}
 };
 
-struct sFxVec3Raw : public sVec3 {
+struct sFxVec3Raw : public Vector {
 	~sFxVec3Raw() {}
 };
 
@@ -404,12 +404,12 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 			int i;
 			for (i = 0; i < g_unk0x570c2c; i++) {
 				cMobileBody* body = g_unk0x570b18[i].m_body;
-				sVec3 v = body->m_unk0xc0;
+				Vector v = body->m_unk0xc0;
 				float len2 = v.FUN_inline_LengthSq();
 				float speed;
 				if (len2 > 0.001f) {
 					sMatrix33* matrix = body->GetMatrix();
-					sVec3 axis;
+					Vector axis;
 					axis.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 					float len = (float) sqrt(len2);
 					float inv = 1.0f / len;
@@ -479,7 +479,7 @@ void cGameManager::FUN_0045ee30(int p_a)
 
 // PORTAL helpers: a vector built from three floats (copied out of a temporary) and a colour set from
 // a temporary.
-struct sFxVec3C : public sVec3 {
+struct sFxVec3C : public Vector {
 	sFxVec3C(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -523,12 +523,12 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 							mesh->m_flags.m_word |= 0x20;
 							if (vb->VTable0x04(0, 0, 0, 0) == 1) {
 								vb->VTable0x4c(0);
-								sVec3 min = sFxVec3C(2147483648.0f, 2147483648.0f, 2147483648.0f);
-								sVec3 max = sFxVec3C(-2147483648.0f, -2147483648.0f, -2147483648.0f);
+								Vector min = sFxVec3C(2147483648.0f, 2147483648.0f, 2147483648.0f);
+								Vector max = sFxVec3C(-2147483648.0f, -2147483648.0f, -2147483648.0f);
 								int n = vb->VTable0x30();
 								int k;
 								for (k = 0; k < n; k++) {
-										sVec3* p = vb->VTable0x58();
+										Vector* p = vb->VTable0x58();
 										if (min.m_x > p->m_x) {
 											min.m_x = p->m_x;
 										}

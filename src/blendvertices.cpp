@@ -27,7 +27,7 @@ cRenderSkin::cRenderSkin(cModel* p_model, cFile* p_file)
 		vertex->m_lookup = (short*) mm->GetMemory(size, "BlendVertex lookup array");
 		p_file->FUN_004a2290(vertex->m_lookup, size, 1);
 		mm = cMemorySystem::GetMemorySys();
-		vertex->m_positions = (sVec3*) mm->GetMemory(vertex->m_count * sizeof(sVec3), "Vector positions");
+		vertex->m_positions = (Vector*) mm->GetMemory(vertex->m_count * sizeof(Vector), "Vector positions");
 	}
 }
 
@@ -55,7 +55,7 @@ cRenderSkin::~cRenderSkin()
 void cRenderSkin::ProcessBlendVertices()
 {
 	sMatrix33 rots[64];
-	sVec3 trans[64];
+	Vector trans[64];
 
 	if (m_unk0x14 == 0) {
 		return;
@@ -65,7 +65,7 @@ void cRenderSkin::ProcessBlendVertices()
 	sSkinBone* bone = m_unk0x00->m_bones;
 	int numBones = m_unk0x00->m_numBones;
 	sMatrix33* rot = rots;
-	sVec3* tr = trans;
+	Vector* tr = trans;
 	for (int b = 0; b < numBones; b++, bone++, rot++, tr++) {
 		rot->FUN_004a4d30(&bone->m_rot);
 		*tr = bone->m_pos;
@@ -75,8 +75,8 @@ void cRenderSkin::ProcessBlendVertices()
 	for (int i = m_unk0x0c; i > 0; i--, vertex++) {
 		sSkinInfluence* inf = &vertex->m_inf[0];
 		sMatrix33& r = rots[inf->m_bone];
-		sVec3& t = trans[inf->m_bone];
-		sVec3 out;
+		Vector& t = trans[inf->m_bone];
+		Vector out;
 		out.m_x = ((r.m_m[0][1] * inf->m_y + r.m_m[0][2] * inf->m_z) + r.m_m[0][0] * inf->m_x) + t.m_x;
 		out.m_y = ((r.m_m[1][0] * inf->m_x + r.m_m[1][1] * inf->m_y) + r.m_m[1][2] * inf->m_z) + t.m_y;
 		out.m_z = ((r.m_m[2][0] * inf->m_x + r.m_m[2][1] * inf->m_y) + r.m_m[2][2] * inf->m_z) + t.m_z;
@@ -86,8 +86,8 @@ void cRenderSkin::ProcessBlendVertices()
 			for (int k = vertex->m_count - 1; k > 0; k--) {
 				inf++;
 				sMatrix33& cr = rots[inf->m_bone];
-				sVec3& ct = trans[inf->m_bone];
-				sVec3 v;
+				Vector& ct = trans[inf->m_bone];
+				Vector v;
 				v.m_x = ((cr.m_m[0][1] * inf->m_y + cr.m_m[0][2] * inf->m_z) + cr.m_m[0][0] * inf->m_x) + ct.m_x;
 				v.m_y = ((cr.m_m[1][1] * inf->m_y + cr.m_m[1][0] * inf->m_x) + cr.m_m[1][2] * inf->m_z) + ct.m_y;
 				v.m_z = ((cr.m_m[2][1] * inf->m_y + cr.m_m[2][0] * inf->m_x) + cr.m_m[2][2] * inf->m_z) + ct.m_z;
@@ -97,7 +97,7 @@ void cRenderSkin::ProcessBlendVertices()
 				out.m_z = v.m_z * w + out.m_z;
 			}
 		}
-		*(sVec3*) vertex->m_out = out;
+		*(Vector*) vertex->m_out = out;
 	}
 }
 
@@ -120,7 +120,7 @@ void cRenderSkin::FUN_004e82b0()
 			int stride = vb->VTable0x2c();
 
 			for (int j = count; j > 0; j--) {
-				*(sVec3*) dst = *(sVec3*) (blend + *lookup * 0x30 + 0x20);
+				*(Vector*) dst = *(Vector*) (blend + *lookup * 0x30 + 0x20);
 				dst += stride;
 				lookup++;
 			}

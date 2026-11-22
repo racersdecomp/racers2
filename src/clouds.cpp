@@ -94,7 +94,7 @@ void cClouds::InitialiseObject()
 		float cosine = (float) cos(angle);
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
 			float dist = FUN_inline_CloudRand(0.0f, m_desc.m_unk0x40[layer] * 0.25f, GetRandomWrapper()) - 0.125f + m_desc.m_unk0x40[layer];
-			sVec3 vel = FUN_inline_Vec3(dist * sine, 0.0f, dist * cosine);
+			Vector vel = FUN_inline_Vec3(dist * sine, 0.0f, dist * cosine);
 			cloud->m_halfWidth = ((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minW, w);
 			cloud->m_halfHeight = ((sCloudRandomFloat*) &GetRandomWrapper()->m_float1)->FUN_inline_Range(minH, h);
 			cloud->m_pos = FUN_inline_Vec3(FUN_inline_CloudRand2(GetRandomWrapper(), -m_desc.m_extent, m_desc.m_extent),
@@ -145,11 +145,11 @@ void cClouds::ShutDownObject()
 int cClouds::VTable0x18(float p_time)
 {
 	float twice = m_desc.m_extent + m_desc.m_extent;
-	sVec3* pos = &m_clouds->m_pos;
+	Vector* pos = &m_clouds->m_pos;
 	int i = 0;
 	if (m_total > 0) {
 		do {
-			sVec3* vel = pos + 1;
+			Vector* vel = pos + 1;
 			pos->m_x = vel->m_x + pos->m_x;
 			pos->m_y = vel->m_y + pos->m_y;
 			pos->m_z = vel->m_z + pos->m_z;
@@ -166,7 +166,7 @@ int cClouds::VTable0x18(float p_time)
 			}
 
 			i++;
-			pos = (sVec3*) ((char*) pos + sizeof(sCloud));
+			pos = (Vector*) ((char*) pos + sizeof(sCloud));
 		} while (i < m_total);
 	}
 
@@ -175,9 +175,9 @@ int cClouds::VTable0x18(float p_time)
 
 // A rotation built in place from a vector part and w (file-local: the original stores straight into the object).
 struct sCloudQuat : public sQuat {
-	sCloudQuat(const sVec3& p_v, float p_w)
+	sCloudQuat(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
@@ -188,7 +188,7 @@ void cClouds::Render()
 	float larger = max(m_desc.m_unk0x58, m_desc.m_unk0x5c);
 	float span = m_desc.m_extent - larger;
 	float rangeSq = span * span;
-	sVec3 pos;
+	Vector pos;
 	pos.m_z = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_x = 0.0f;
@@ -201,7 +201,7 @@ void cClouds::Render()
 	int i = 0;
 	sCloud* cloud = m_clouds;
 	for (; i < m_total; i++, cloud++) {
-		sVec3 d;
+		Vector d;
 		d.m_x = cloud->m_pos.m_x - FUN_inline_CameraPos()->m_x;
 		d.m_z = cloud->m_pos.m_z - FUN_inline_CameraPos()->m_z;
 		float distSq = d.m_z * d.m_z + d.m_x * d.m_x;

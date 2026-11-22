@@ -22,16 +22,16 @@ struct sGridCell {
 // SIZE 0x24
 class scPartitionerStatic {
 public:
-	scPartitionerStatic(int p_cells, const sVec3* p_center, float p_halfSize, int p_unused, scNodeBuffer* p_pool); // 0x508690
+	scPartitionerStatic(int p_cells, const Vector* p_center, float p_halfSize, int p_unused, scNodeBuffer* p_pool); // 0x508690
 	sGridCell* GetCell(int p_x, int p_z);                 // 0x508500
 	void FUN_00508520(scPartitionerInfo* p_entry);          // contacts with the entries in its cells
 	void Add(scPartitionerInfo* p_entry);                   // 0x508740
 	void Remove(scPartitionerInfo* p_entry);                // 0x508840
 	void Move(scPartitionerInfo* p_entry);                  // 0x508890
 	void FUN_005088b0(scPartitionerMobile* p_broadPhase);         // FUN_00508520 for every entry on the x list
-	int FUN_005088f0(scPartitionerInfo* p_unused, sVec3* p_from, sVec3* p_to, void* p_c);
+	int FUN_005088f0(scPartitionerInfo* p_unused, Vector* p_from, Vector* p_to, void* p_c);
 
-	sVec3 m_origin;        // 0x00 minimum corner (y unused)
+	Vector m_origin;        // 0x00 minimum corner (y unused)
 	float m_size;          // 0x0c
 	float m_invCellSize;   // 0x10 cells per unit
 	int m_cells;           // 0x14 cells per side
@@ -45,15 +45,15 @@ int FUN_00508970(int p_x, int p_z);
 // SIZE 0x4c
 class cMobileBody;
 struct sContact {
-	void FUN_004b96f0(const sVec3* p_offset, cMobileBody* p_a, cMobileBody* p_b); // reverse the contact (swap the bodies)
-	sVec3 m_unk0x00;            // 0x00
-	sVec3 m_unk0x0c;            // 0x0c
-	sVec3 m_unk0x18;            // 0x18
+	void FUN_004b96f0(const Vector* p_offset, cMobileBody* p_a, cMobileBody* p_b); // reverse the contact (swap the bodies)
+	Vector m_unk0x00;            // 0x00
+	Vector m_unk0x0c;            // 0x0c
+	Vector m_unk0x18;            // 0x18
 	float m_unk0x24;            // 0x24
 	sCollisionShape* m_shapeA;  // 0x28
 	sCollisionShape* m_shapeB;  // 0x2c
-	sVec3 m_unk0x30;            // 0x30 relative velocity of the contact points
-	sVec3 m_unk0x3c;            // 0x3c offset between the contact point on each body
+	Vector m_unk0x30;            // 0x30 relative velocity of the contact points
+	Vector m_unk0x3c;            // 0x3c offset between the contact point on each body
 	unsigned short m_unk0x48;   // 0x48 flags: 0x40 ignore, 0x20 both bodies are told, 2 solve it
 	unsigned short m_unk0x4a;   // 0x4a bit 1 is cleared by the sphere tests
 };

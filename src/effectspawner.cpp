@@ -18,7 +18,7 @@
 // sGeneralMobileDesc up to and including the mobile flags (0xf0 bytes; the static ends at 0x571e3c).
 // The original builds it from temporaries: the name block, the placement + mass + scale block and
 // the model file name are each built on the stack and copied in.
-struct sFxVec3C : public sVec3 {
+struct sFxVec3C : public Vector {
 	sFxVec3C(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -28,7 +28,7 @@ struct sFxVec3C : public sVec3 {
 };
 
 struct sFxQuatC : public sQuat {
-	sFxQuatC(const sVec3& p_v, float p_w)
+	sFxQuatC(const Vector& p_v, float p_w)
 	{
 		m_x = p_v.m_x;
 		m_y = p_v.m_y;
@@ -38,7 +38,7 @@ struct sFxQuatC : public sQuat {
 };
 
 struct sFxPlacementC : public sPlacementDesc {
-	sFxPlacementC(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	sFxPlacementC(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -62,7 +62,7 @@ struct sFxDescHead {
 
 // SIZE 0x38
 struct sFxDescBody {
-	sFxDescBody(const sPlacementDesc& p_placement, float p_mass, const sVec3& p_scale)
+	sFxDescBody(const sPlacementDesc& p_placement, float p_mass, const Vector& p_scale)
 	{
 		m_placement = p_placement;
 		m_mass = p_mass;
@@ -71,7 +71,7 @@ struct sFxDescBody {
 
 	sPlacementDesc m_placement; // 0x00 (0x34 in the description)
 	float m_mass;               // 0x28 (0x5c)
-	sVec3 m_scale;              // 0x2c (0x60)
+	Vector m_scale;              // 0x2c (0x60)
 };
 
 struct sFxMobileFlags {
@@ -179,6 +179,21 @@ static inline void FUN_inline_InitPool(sFxPool* p_pool, void* p_data, int p_stri
 	}
 }
 
+// The same fill for pools 0x3c - 0x6c, where the original calls the accessor 0x473b30 (push i; mov ecx,esi; call).
+// A real nested inline helper (a wrapper calling FUN_inline_InitPool) costs 5 points, so this uses the I4 device.
+#pragma inline_depth(0) // match-only: the accessor stays a call in this body (I4 device)
+static inline void FUN_inline_InitPoolCalled(sFxPool* p_pool, void* p_data, int p_stride, int p_count)
+{
+	p_pool->m_data = p_data;
+	p_pool->m_stride = p_stride;
+	p_pool->m_count = p_count;
+	p_pool->m_used = 0;
+	for (int i = 0; i < p_pool->m_count; i++) {
+		p_pool->FUN_00473b30(i)->VTable0x00();
+	}
+}
+#pragma inline_depth()
+
 // FUNCTION: LEGORACERS2 0x473250
 void cExplosionManager::Initialise()
 {
@@ -202,13 +217,13 @@ void cExplosionManager::Initialise()
 
 		FUN_inline_InitPool(&m_unk0x2c, new cExplosionBlastRing[8], 0xac8, 8);
 
-		FUN_inline_InitPool(&m_unk0x3c, new cFxIdleA[0x10], 8, 0x10);
+		FUN_inline_InitPoolCalled(&m_unk0x3c, new cFxIdleA[0x10], 8, 0x10);
 
-		FUN_inline_InitPool(&m_unk0x4c, new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
+		FUN_inline_InitPoolCalled(&m_unk0x4c, new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
 
-		FUN_inline_InitPool(&m_unk0x5c, new cExplosionScreenFlash, 0x28, 1);
+		FUN_inline_InitPoolCalled(&m_unk0x5c, new cExplosionScreenFlash, 0x28, 1);
 
-		FUN_inline_InitPool(&m_unk0x6c, new cFxIdleB[8], 8, 8);
+		FUN_inline_InitPoolCalled(&m_unk0x6c, new cFxIdleB[8], 8, 8);
 
 		cUnk0x549dfcEffectView* renderer = FUN_inline_EffectView();
 		m_unk0xbc = renderer->LoadTexture("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
@@ -421,7 +436,7 @@ cFxClient* cExplosionManager::FUN_00473f00(sFxPool* p_pool)
 }
 
 // FUNCTION: LEGORACERS2 0x473f80
-void cExplosionManager::InitiateFireball(sVec3* p_pos, float p_scale)
+void cExplosionManager::InitiateFireball(Vector* p_pos, float p_scale)
 {
 	cExplosionFireball* flip = (cExplosionFireball*) FUN_00473f00(&m_unk0x0c);
 	if (flip != 0) {
@@ -430,7 +445,7 @@ void cExplosionManager::InitiateFireball(sVec3* p_pos, float p_scale)
 }
 
 // FUNCTION: LEGORACERS2 0x473fb0
-void cExplosionManager::InitiateHotFragments(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d)
+void cExplosionManager::InitiateHotFragments(Vector* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d)
 {
 	cExplosionHotFragments* burst = (cExplosionHotFragments*) FUN_00473f00(&m_unk0x1c);
 	if (burst != 0) {
@@ -439,16 +454,16 @@ void cExplosionManager::InitiateHotFragments(sVec3* p_pos, float p_a, float p_b,
 }
 
 // FUNCTION: LEGORACERS2 0x474010
-void cExplosionManager::InitiateBlastRing(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e)
+void cExplosionManager::InitiateBlastRing(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e)
 {
 	cExplosionBlastRing* trail = (cExplosionBlastRing*) FUN_00473f00(&m_unk0x2c);
 	if (trail != 0) {
-		trail->Initiate(p_pos, p_a * 50.0f, p_b, (float) (int) g_unk0x579140 * p_c, p_d, 60.0f, 0x10, (int) m_unk0x7c, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (sVec3*) p_e);
+		trail->Initiate(p_pos, p_a * 50.0f, p_b, (float) (int) g_unk0x579140 * p_c, p_d, 60.0f, 0x10, (int) m_unk0x7c, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (Vector*) p_e);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x474070
-void cExplosionManager::InitiateSmokingDebris(sVec3* p_pos, float p_a, int p_count, cModel* p_model)
+void cExplosionManager::InitiateSmokingDebris(Vector* p_pos, float p_a, int p_count, cModel* p_model)
 {
 	if (p_model == 0) {
 		p_model = m_unk0xc8;
@@ -481,7 +496,7 @@ void cExplosionManager::InitiateSmokingDebris(sVec3* p_pos, float p_a, int p_cou
 }
 
 // FUNCTION: LEGORACERS2 0x474120
-void cExplosionManager::InitiateScreenFlash(sColour p_colour, sVec3* p_pos, float p_speed, float p_range)
+void cExplosionManager::InitiateScreenFlash(sColour p_colour, Vector* p_pos, float p_speed, float p_range)
 {
 	sFxPool* pool = &m_unk0x5c;
 	cExplosionScreenFlash* sprite = (cExplosionScreenFlash*) FUN_00473f00(pool);
@@ -492,7 +507,7 @@ void cExplosionManager::InitiateScreenFlash(sColour p_colour, sVec3* p_pos, floa
 }
 
 // FUNCTION: LEGORACERS2 0x474170
-void cExplosionManager::InitiateVolanicBoulder(sVec3* p_pos, int p_a, int p_b, cModel* p_model)
+void cExplosionManager::InitiateVolanicBoulder(Vector* p_pos, int p_a, int p_b, cModel* p_model)
 {
 	if (GetRandomWrapper()->m_unk0x48 != 0) {
 		cModel* model = p_model;
@@ -508,7 +523,7 @@ void cExplosionManager::InitiateVolanicBoulder(sVec3* p_pos, int p_a, int p_b, c
 }
 
 // FUNCTION: LEGORACERS2 0x4741d0
-void cExplosionManager::Initiate(sVec3* p_pos, float p_scale, int p_type)
+void cExplosionManager::Initiate(Vector* p_pos, float p_scale, int p_type)
 {
 	unsigned char type = p_type;
 	if (type & 1) {

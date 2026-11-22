@@ -49,8 +49,8 @@ struct sWaterFallDesc {
 // A vertex of the path of the fall, with the direction it faces and the distance to the previous one.
 // SIZE 0x1c
 struct sWaterFallPoint {
-	sVec3 m_pos;   // 0x00
-	sVec3 m_dir;   // 0x0c
+	Vector m_pos;   // 0x00
+	Vector m_dir;   // 0x0c
 	float m_dist;  // 0x18
 };
 
@@ -126,7 +126,7 @@ public:
 	int m_numDrops;                       // 0x4c0
 	int m_numSplash;                      // 0x4c4
 	sColorBGRA m_color;                   // 0x4c8
-	sVec3 m_centre;                       // 0x4cc
+	Vector m_centre;                       // 0x4cc
 	int m_unk0x4d8;                       // 0x4d8 result of cApplication::VTable0x14 (development build)
 };
 
@@ -139,7 +139,7 @@ struct sSteamPointDesc {
 	}
 
 	sEffectDescHead m_head;   // 0x00
-	sVec3 m_pos;              // 0x34
+	Vector m_pos;              // 0x34
 	sQuat m_rot;              // 0x40
 	unsigned char m_color[4]; // 0x50 r, g, b, a
 	float m_unk0x54;          // 0x54 size
@@ -152,7 +152,7 @@ struct sSteamPointDesc {
 	float m_unk0x70;          // 0x70
 	float m_unk0x74;          // 0x74 opacity
 	String24 m_target;         // 0x78 name of the object the point is attached to
-	sVec3 m_offset;           // 0x90 offset from that object
+	Vector m_offset;           // 0x90 offset from that object
 	int m_unk0x9c;            // 0x9c nonzero = visible
 };
 
@@ -170,7 +170,7 @@ public:
 	void Render();           // slot 12 (0x4d0890): queue for drawing
 	void VTable0x34(int p_a);      // slot 13 (0x4d0940): draw the particles
 
-	void FUN_004d09d0(cUnk0x54* p_object, const sVec3* p_offset); // attach to the physics part of an object
+	void FUN_004d09d0(cUnk0x54* p_object, const Vector* p_offset); // attach to the physics part of an object
 	void UpdatePosAndOri();
 
 	sSteamPointDesc m_desc;               // 0x058
@@ -179,9 +179,9 @@ public:
 	int m_texture;                        // 0x100
 	sColorBGRA m_color;                   // 0x104
 	sColorBGRA m_color2;                  // 0x108
-	sVec3 m_velocity;                     // 0x10c
-	sVec3 m_velocity2;                    // 0x118
-	sVec3 m_centre;                       // 0x124
+	Vector m_velocity;                     // 0x10c
+	Vector m_velocity2;                    // 0x118
+	Vector m_centre;                       // 0x124
 	float m_radius;                       // 0x130
 	float m_rate;                         // 0x134
 	int m_unk0x138;                       // 0x138

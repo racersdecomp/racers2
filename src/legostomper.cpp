@@ -241,7 +241,7 @@ int cLegoStomperMech::VTable0x18(float p_time)
 		(void) whole;
 		sStomperStep* step = &m_steps[m_stepIndex];
 		if (t >= step->m_time && !m_wrapped) {
-			sVec3 pos = *GetPos();
+			Vector pos = *GetPos();
 			m_stepIndex++;
 			if (m_stepIndex >= m_stepCount) {
 				m_stepIndex = 0;

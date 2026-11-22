@@ -12,7 +12,7 @@
 // The original builds these two (0x4e83e0 and 0x4e85a0) with an identity transform: a zero
 // position, the identity rotation (zero-filled, then the diagonal) and a unit scale, all
 // temporaries of the initialiser.
-struct sVizVec3 : public sVec3 {
+struct sVizVec3 : public Vector {
 	sVizVec3(float p_v)
 	{
 		m_x = p_v;
@@ -43,7 +43,7 @@ sIdentityTransform g_unk0x684400;
 sColour vizColour(0x80, 0x80, 0x80, 0xff);
 
 // GLOBAL: LEGORACERS2 0x684480
-sVec3 vizCameraPos;
+Vector vizCameraPos;
 
 // GLOBAL: LEGORACERS2 0x6843e8
 int g_unk0x6843e8 = GetApp()->VTable0x5c();
@@ -64,7 +64,7 @@ sIdentityTransform g_unk0x684440;
 sColour g_unk0x6844a4(0x80, 0x80, 0x80, 0xff);
 
 // GLOBAL: LEGORACERS2 0x6843f0
-sVec3 g_unk0x6843f0;
+Vector g_unk0x6843f0;
 
 // GLOBAL: LEGORACERS2 0x6844c8
 sVisFlags g_unk0x6844c8;
@@ -108,7 +108,7 @@ void FUN_004e86f0(int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8720
-void vizAddMesh(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, int p_unused)
+void vizAddMesh(Vector* p_pos, sMatrix33* p_rot, Vector* p_scale, int p_unused)
 {
 	if (FUN_004e86b0()) {
 		vzPhysics transform(*p_pos, *p_rot, *p_scale);
@@ -167,7 +167,7 @@ void FUN_004e8830()
 }
 
 // FUNCTION: LEGORACERS2 0x4e8890
-void FUN_004e8890(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused)
+void FUN_004e8890(Vector* p_pos, sMatrix33* p_rot, Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused)
 {
 	if (FUN_004e86b0()) {
 		FUN_004e86c0((int) p_vertices, p_vertexCount, 0xc);
@@ -210,12 +210,12 @@ void FUN_004e8b80(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8c00
-int vizCameraInCylinder(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
+int vizCameraInCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b)
 {
 	if (p_a >= 0.0001f && p_b >= 0.0001f) {
-		sVec3 pos = *p_pos;
+		Vector pos = *p_pos;
 		sQuat rot;
-		*(sVec3*) &rot = *p_dir;
+		*(Vector*) &rot = *p_dir;
 		rot.m_w = 1.0f;
 		rot.Normalise();
 
@@ -223,8 +223,8 @@ int vizCameraInCylinder(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
 		rotMatrix.FUN_004a4d30(&rot);
 		g_unk0x684400.FUN_00502b80(&pos, &rotMatrix);
 
-		sVec3 local = vizCameraPos;
-		sVec3 scale;
+		Vector local = vizCameraPos;
+		Vector scale;
 		scale.m_x = p_a;
 		scale.m_y = p_b;
 		scale.m_z = p_a;
@@ -240,14 +240,14 @@ int vizCameraInCylinder(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8d60
-int vizCameraInSphere(sVec3* p_pos, float p_radius)
+int vizCameraInSphere(Vector* p_pos, float p_radius)
 {
 	if (p_radius >= 0.0001f) {
-		sVec3 pos = *p_pos;
+		Vector pos = *p_pos;
 		g_unk0x684400.FUN_00502c40(&pos);
 
-		sVec3 local = vizCameraPos;
-		sVec3 scale;
+		Vector local = vizCameraPos;
+		Vector scale;
 		scale.m_x = p_radius;
 		scale.m_y = p_radius;
 		scale.m_z = p_radius;
@@ -266,13 +266,13 @@ int vizCameraInSphere(sVec3* p_pos, float p_radius)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8a80
-void vizAddSphere(sVec3* p_pos, float p_radius)
+void vizAddSphere(Vector* p_pos, float p_radius)
 {
 	if (FUN_004e86b0()) {
 		sMatrix33 identity;
 		MemSet(&identity, 0, sizeof(identity));
 		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
-		sVec3 scale;
+		Vector scale;
 		scale.m_x = p_radius;
 		scale.m_y = p_radius;
 		scale.m_z = p_radius;
@@ -282,14 +282,14 @@ void vizAddSphere(sVec3* p_pos, float p_radius)
 }
 
 // FUNCTION: LEGORACERS2 0x4e89e0
-void vizAddCylinder(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
+void vizAddCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b)
 {
 	if (FUN_004e86b0()) {
-		sVec3 scale;
+		Vector scale;
 		scale.m_x = p_a;
 		scale.m_y = p_b;
 		scale.m_z = p_a;
-		sVec3 up;
+		Vector up;
 		up.m_x = 0.0f;
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
@@ -306,11 +306,11 @@ void FUN_004e8900(int p_a, int p_b, int p_c, int p_d)
 	FUN_004e86c0(p_a, p_c, 0xc);
 	FUN_004e86f0(p_b, p_d, 6);
 
-	sVec3 scale;
+	Vector scale;
 	scale.m_x = 1.0f;
 	scale.m_y = 1.0f;
 	scale.m_z = 1.0f;
-	sVec3 pos;
+	Vector pos;
 	sMatrix33 identity;
 	MemSet(&identity, 0, sizeof(identity));
 	identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;

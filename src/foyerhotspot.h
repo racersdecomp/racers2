@@ -32,7 +32,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x42d260 FOLDED
 	int VTable0x50() { return sizeof(*this); } // 0x42d260 (shared with another 0x6c-byte class)
 
-	int FUN_0043c330(const sVec3* p_pos);
+	int FUN_0043c330(const Vector* p_pos);
 
 	float m_radiusSq; // 0x64
 	int m_index;      // 0x68

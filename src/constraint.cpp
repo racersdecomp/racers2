@@ -28,18 +28,18 @@ int cUnk0x531adc::ForceObjectIsSleeping()
 }
 
 // FUNCTION: LEGORACERS2 0x4cd870
-void cUnk0x531adc::GetWorldPositionDiff(sVec3* p_out)
+void cUnk0x531adc::GetWorldPositionDiff(Vector* p_out)
 {
-	sVec3 p;
+	Vector p;
 	m_ends[0].GetWorldPos(&p);
 	m_ends[1].GetWorldPos(p_out);
 	*p_out -= p;
 }
 
 // FUNCTION: LEGORACERS2 0x4cd8c0
-void cUnk0x531adc::GetWorldVelocityDiff(sVec3* p_out)
+void cUnk0x531adc::GetWorldVelocityDiff(Vector* p_out)
 {
-	sVec3 v;
+	Vector v;
 	m_ends[0].GetWorldVel(p_out);
 	m_ends[1].GetWorldVel(&v);
 	*p_out -= v;
@@ -58,7 +58,7 @@ void cUnk0x531adc::ApplyForce(int p_reverse)
 			cUnk0x54RigidView* body = m_ends[i].m_body;
 			if (!body->FUN_inline_IsFrozen()) {
 				applied = 1;
-				sVec3 impulse = m_unk0x5c;
+				Vector impulse = m_unk0x5c;
 				if (i == 1) {
 					impulse *= -1.0f;
 				}
@@ -67,8 +67,8 @@ void cUnk0x531adc::ApplyForce(int p_reverse)
 				}
 
 				body->m_unk0xfc += impulse;
-				sVec3 r = m_ends[i].m_unk0x1c;
-				sVec3 torque;
+				Vector r = m_ends[i].m_unk0x1c;
+				Vector torque;
 				torque.FUN_inline_Cross(r, impulse);
 				body->m_unk0x108 += torque;
 			}
@@ -98,12 +98,12 @@ void cUnk0x531adc::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
 {
 	for (int i = 0; i < 2; i++) {
 		cUnk0x54RigidView* body = p_desc->m_body[i];
-		const sVec3* src = i == 0 ? &p_desc->m_point0 : &p_desc->m_point1;
+		const Vector* src = i == 0 ? &p_desc->m_point0 : &p_desc->m_point1;
 
-		sVec3 point = *src;
+		Vector point = *src;
 		cUnk0x54RigidView* parent = body->VTable0x28();
 		while (parent) {
-			sVec3 offset;
+			Vector offset;
 			((cUnk0x54*) body)->GetRelativeAttachedPos(&offset);
 			point += offset;
 			body = parent;
@@ -125,20 +125,20 @@ void cUnk0x531adc::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4cdc10
-void cUnk0x5368e0::GetWorldAccelDiff(sVec3* p_out)
+void cUnk0x5368e0::GetWorldAccelDiff(Vector* p_out)
 {
-	sVec3 a;
+	Vector a;
 	m_ends[0].GetWorldAcceleration(p_out);
 	m_ends[1].GetWorldAcceleration(&a);
 	*p_out -= a;
 }
 
 // FUNCTION: LEGORACERS2 0x4cdc60
-void cUnk0x5368e0::GetWorldForceToProduceAccelerationInDirection(sVec3* p_out, const sVec3* p_target, const sVec3* p_dir)
+void cUnk0x5368e0::GetWorldForceToProduceAccelerationInDirection(Vector* p_out, const Vector* p_target, const Vector* p_dir)
 {
 	*p_out = *p_dir;
 	p_out->FUN_004a4e00(m_unk0x68);
-	sVec3 k = *p_out;
+	Vector k = *p_out;
 	float s = p_target->FUN_inline_Dot(*p_dir) / k.FUN_inline_Dot(*p_dir);
 	p_out->m_x = s * p_dir->m_x;
 	p_out->m_y = s * p_dir->m_y;

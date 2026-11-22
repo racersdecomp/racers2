@@ -17,12 +17,12 @@ static inline void FUN_inline_SwapShapes(sCollisionShape*& p_a, sCollisionShape*
 }
 
 // FUNCTION: LEGORACERS2 0x4b96f0
-void sContact::FUN_004b96f0(const sVec3* p_offset, cMobileBody* p_a, cMobileBody* p_b)
+void sContact::FUN_004b96f0(const Vector* p_offset, cMobileBody* p_a, cMobileBody* p_b)
 {
-	sVec3 offset;
+	Vector offset;
 	if (!p_offset) {
 		offset = *p_a->GetPos();
-		const sVec3* pb = p_b->GetPos();
+		const Vector* pb = p_b->GetPos();
 		offset.m_x = offset.m_x - pb->m_x;
 		offset.m_y = offset.m_y - pb->m_y;
 		offset.m_z = offset.m_z - pb->m_z;

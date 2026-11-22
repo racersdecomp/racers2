@@ -525,7 +525,7 @@ static inline void FUN_inline_PickupBegin(cVertexBufferView* p_vb)
 	p_vb->VTable0x4c(0);
 }
 
-static inline void FUN_inline_PickupNormal(cVertexBufferView* p_vb, sVec3* p_normal)
+static inline void FUN_inline_PickupNormal(cVertexBufferView* p_vb, Vector* p_normal)
 {
 	p_vb->VTable0x80(p_normal);
 }
@@ -584,7 +584,7 @@ void cWeaponPickupBandRenderer::VTable0x00()
 			do {
 				float c = (float) cos(angle);
 				float s = (float) sin(angle);
-				sVec3 normal = sVec3C(-c, 0.0f, s);
+				Vector normal = sVec3C(-c, 0.0f, s);
 				s *= 0.95f;
 				float x = c * -0.95f;
 				vertices->VTable0x78(&sVec3C(x, 0.15f, s));
@@ -656,7 +656,7 @@ int cWeaponPickupBandRenderer::VTable0x04()
 		m_unk0x10 -= 0x1680000;
 	}
 
-	sVec3* euler = &m_unk0x18;
+	Vector* euler = &m_unk0x18;
 	euler->m_x = m_unk0x24.m_x + euler->m_x;
 	euler->m_y = m_unk0x24.m_y + euler->m_y;
 	euler->m_z = m_unk0x24.m_z + euler->m_z;
@@ -750,7 +750,7 @@ void cWeaponsManager::RenderBonusPickup(cObject* p_object)
 // FUNCTION: LEGORACERS2 0x491220
 void cBonusPickupRenderer::VTable0x00()
 {
-	sVec3 v;
+	Vector v;
 	m_angle = 0xb40000;
 	v.m_x = 0.0f;
 	v.m_y = 0.0f;
@@ -795,7 +795,7 @@ void cBonusPickupRenderer::VTable0x00()
 		int count = vertices->VTable0x30();
 		if (count > 0) {
 			do {
-				sVec3* pos = vertices->VTable0x58();
+				Vector* pos = vertices->VTable0x58();
 				pos->m_x = pos->m_x * 1.5f;
 				pos = vertices->VTable0x58();
 				pos->m_y = pos->m_y * 0.8f;
@@ -857,13 +857,13 @@ int cBonusPickupRenderer::VTable0x04()
 		other -= 0x1680000;
 	}
 
-	sVec3* rot = &m_rot;
+	Vector* rot = &m_rot;
 	rot->m_x = m_rotSpeed.m_x + rot->m_x;
 	float sy = m_rotSpeed.m_y;
 	rot->m_y = sy + rot->m_y;
 	rot->m_z = m_rotSpeed.m_z + rot->m_z;
 	m_matrixA.RotAnglesToMatrix(*rot);
-	sVec3 flipped;
+	Vector flipped;
 	float x = rot->m_x;
 	flipped.m_x = x;
 	flipped.m_y = -m_rot.m_y;

@@ -73,7 +73,7 @@ struct sHudStats {
 // same layout.
 class sHudBody : public cGeneralMobile {
 public:
-	sVec3* FUN_inline_Velocity() { return &m_unk0xc0; }
+	Vector* FUN_inline_Velocity() { return &m_unk0xc0; }
 };
 
 // The cMobileBody part of an object. NOTE: the reference conversion still gets a null test at each
@@ -268,7 +268,7 @@ public:
 	cGreenHudArrowThing* pCPArrow;         // 0x1a0
 	float m_unk0x1a4;           // 0x1a4 timer / bob phase of the arrow
 	int m_unk0x1a8;             // 0x1a8
-	sVec3 m_unk0x1ac;           // 0x1ac velocity of the arrow
+	Vector m_unk0x1ac;           // 0x1ac velocity of the arrow
 	int m_unk0x1b8;             // 0x1b8
 	float m_unk0x1bc;           // 0x1bc
 	float m_unk0x1c0;           // 0x1c0
@@ -330,7 +330,7 @@ public:
 	virtual int VTable0x50() { return sizeof(*this); }
 
 	void CalcMapParameters();               // 0x42d270, not in this unit
-	void FUN_0042d5f0(const sVec3* p_pos, sVec2* p_out); // 0x42d5f0 (mapmarker.cpp)
+	void FUN_0042d5f0(const Vector* p_pos, sVec2* p_out); // 0x42d5f0 (mapmarker.cpp)
 	void GetHUDForRacer(cHudCar* p_car); // 0x433050: attach the first HUD of type 7 to a car
 	void ClearAllHUDs();               // 0x433090
 	void SetHUDArrowEnabled(cObject* p_car, int p_flag); // 0x4330c0

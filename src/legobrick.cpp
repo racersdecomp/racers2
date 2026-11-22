@@ -64,7 +64,7 @@ sBrickRing gDetachedBricksManager;
 // each built on the stack (in that order), copied into one 0xf0-byte sGeneralMobileDesc head, and that
 // is copied into the static; then the manager (+0xf0) and the layout entry (+0xf4) are stored. Its
 // (empty) destructor is registered with atexit.
-struct sBrickVec3C : public sVec3 {
+struct sBrickVec3C : public Vector {
 	sBrickVec3C(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -74,15 +74,15 @@ struct sBrickVec3C : public sVec3 {
 };
 
 struct sBrickQuatC : public sQuat {
-	sBrickQuatC(const sVec3& p_v, float p_w)
+	sBrickQuatC(const Vector& p_v, float p_w)
 	{
-		sVec3::operator=(p_v);
+		Vector::operator=(p_v);
 		m_w = p_w;
 	}
 };
 
 struct sBrickPlacementC : public sPlacementDesc {
-	sBrickPlacementC(const sVec3& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	sBrickPlacementC(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -94,7 +94,7 @@ struct sBrickPlacementC : public sPlacementDesc {
 
 // SIZE 0x38
 struct sBrickDescBody {
-	sBrickDescBody(const sPlacementDesc& p_placement, float p_mass, const sVec3& p_scale)
+	sBrickDescBody(const sPlacementDesc& p_placement, float p_mass, const Vector& p_scale)
 	{
 		m_placement = p_placement;
 		m_mass = p_mass;
@@ -103,7 +103,7 @@ struct sBrickDescBody {
 
 	sPlacementDesc m_placement; // 0x00 (0x34 in the description)
 	float m_mass;               // 0x28 (0x5c)
-	sVec3 m_scale;              // 0x2c (0x60)
+	Vector m_scale;              // 0x2c (0x60)
 };
 
 // SIZE 0xf0
@@ -231,7 +231,7 @@ void cCarBrickManager::InitialiseObject()
 					lo.m_x = 2147483648.0f;
 					lo.m_y = 2147483648.0f;
 					lo.m_z = 2147483648.0f;
-					sVec3* corner = model->m_bounds->m_corners;
+					Vector* corner = model->m_bounds->m_corners;
 					hi.m_x = -2147483648.0f;
 					hi.m_y = -2147483648.0f;
 					hi.m_z = -2147483648.0f;
@@ -299,7 +299,7 @@ void cCarBrickManager::InitialiseObject()
 }
 
 // FUNCTION: LEGORACERS2 0x43f1c0
-void sVec3Ext::FUN_0043f1c0(const sVec3& p_other)
+void sVec3Ext::FUN_0043f1c0(const Vector& p_other)
 {
 	if (m_x > p_other.m_x) {
 		m_x = p_other.m_x;
@@ -313,7 +313,7 @@ void sVec3Ext::FUN_0043f1c0(const sVec3& p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x43f200
-void sVec3Ext::FUN_0043f200(const sVec3& p_other)
+void sVec3Ext::FUN_0043f200(const Vector& p_other)
 {
 	if (m_x < p_other.m_x) {
 		m_x = p_other.m_x;
@@ -471,14 +471,14 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	f1b0 = (f1b0 & ~1) | 4;
 	FUN_004b9850(brick->m_unk0x08);
 	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60) + 2;
-	sVec3 v;
+	Vector v;
 	v.m_x = FUN_inline_BrickRandom() - 0.5f;
 	float y = FUN_inline_BrickRandom();
 	float z = FUN_inline_BrickRandom() - 0.5f;
 	v.m_x = v.m_x * g_unk0x5314b8;
 	v.m_y = y * g_unk0x5314b8;
 	v.m_z = z * g_unk0x5314b8;
-	brick->m_unk0x1a0 = FUN_inline_At<sVec3>(m_unk0x58, 0x118);
+	brick->m_unk0x1a0 = FUN_inline_At<Vector>(m_unk0x58, 0x118);
 	brick->m_unk0x194 = v;
 	brick->m_unk0x1ac |= 3;
 	m_unk0x58->m_unk0x29c->DetachBrick(p_index);
@@ -570,13 +570,13 @@ void cLegoCarBrick::ShutDownObject()
 struct sBrickRotations2 {
 	sBrickRotations2()
 	{
-		*(sVec3*) &m_q[0] = sVec3C(0.0f, 0.0f, 0.0f);
+		*(Vector*) &m_q[0] = sVec3C(0.0f, 0.0f, 0.0f);
 		m_q[0].m_w = 1.0f;
-		*(sVec3*) &m_q[1] = sVec3C(0.0f, 0.70711f, 0.0f);
+		*(Vector*) &m_q[1] = sVec3C(0.0f, 0.70711f, 0.0f);
 		m_q[1].m_w = 0.70711f;
-		*(sVec3*) &m_q[2] = sVec3C(0.0f, 1.0f, 0.0f);
+		*(Vector*) &m_q[2] = sVec3C(0.0f, 1.0f, 0.0f);
 		m_q[2].m_w = 0.0f;
-		*(sVec3*) &m_q[3] = sVec3C(0.0f, 0.70711f, 0.0f);
+		*(Vector*) &m_q[3] = sVec3C(0.0f, 0.70711f, 0.0f);
 		m_q[3].m_w = -0.70711f;
 	}
 	~sBrickRotations2() {}
@@ -658,7 +658,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		cLegoCar* car = m_unk0x18c->m_unk0x58;
 		sLegoCarParams* params = car->m_unk0x1bc;
 		cMobileBody* body = (cMobileBody*) ((char*) car + 0x58);
-		sVec3 base = *body->GetPos();
+		Vector base = *body->GetPos();
 		base += params->m_unk0x130;
 		sQuat rot = *body->GetRot();
 		rot.FUN_004a5500(params->m_unk0x13c);
@@ -702,7 +702,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 			}
 		}
 
-		sVec3 pos = m_unk0x190->m_pos;
+		Vector pos = m_unk0x190->m_pos;
 		sMatrix33 matrix;
 		matrix.FUN_004a4d30(&rot);
 		pos.FUN_004a4e00(matrix);
@@ -720,14 +720,14 @@ int cLegoCarBrick::VTable0x18(float p_time)
 
 		// coming back: spiral in towards the place on the car
 		float t = m_unk0x1b8;
-		sVec3 offset;
+		Vector offset;
 		offset.m_y = t * 1.5f;
 		float angle = (c_pi * g_unk0x530c58) * (t * g_unk0x531564);
 		offset.m_x = BrickCos(angle) * g_unk0x531560 * t;
 		offset.m_z = BrickSin(angle) * g_unk0x531560 * t;
 		float half = angle * t * 0.5f;
 		sQuat spin;
-		*(sVec3*) &spin = sVec3C(0.0f, BrickSin(half), 0.0f);
+		*(Vector*) &spin = sVec3C(0.0f, BrickSin(half), 0.0f);
 		spin.m_w = BrickCos(half);
 		pos.m_x = offset.m_x + pos.m_x;
 		pos.m_y = offset.m_y + pos.m_y;
@@ -798,14 +798,14 @@ int cLegoCarBrick::VTable0x20()
 	}
 	if (m_unk0x1ac != 0) {
 		if (m_unk0x1ac & 1) {
-			sVec3& dst = m_unk0xfc;
-			sVec3& src = m_unk0x194;
+			Vector& dst = m_unk0xfc;
+			Vector& src = m_unk0x194;
 			dst = src;
 		}
 		if (m_unk0x1ac & 2) {
-			sVec3& src = m_unk0x1a0;
-			sVec3& dst = m_unk0xc0;
-			sVec3 v = src;
+			Vector& src = m_unk0x1a0;
+			Vector& dst = m_unk0xc0;
+			Vector v = src;
 			dst = v;
 			v *= m_unk0x120;
 			m_unk0xa8 = v;
@@ -821,8 +821,8 @@ void cLegoCarBrick::VTable0x10(int p_contact)
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact;
 	cMobileBody* mine = contact->m_unk0x28;
 	cMobileBody* other = contact->m_unk0x2c;
-	sVec3 point = contact->m_unk0x00;
-	sVec3* pos = mine->GetPos();
+	Vector point = contact->m_unk0x00;
+	Vector* pos = mine->GetPos();
 	point.m_x = point.m_x + pos->m_x;
 	point.m_y = point.m_y + pos->m_y;
 	point.m_z = point.m_z + pos->m_z;
@@ -846,7 +846,7 @@ void cLegoCarBrick::VTable0x10(int p_contact)
 // FUNCTION: LEGORACERS2 0x4403a0
 float cUnk0x4403a0::FUN_004403a0()
 {
-	sVec3* v = (sVec3*) this;
+	Vector* v = (Vector*) this;
 	return sqrt(v->m_x * v->m_x + v->m_y * v->m_y + v->m_z * v->m_z);
 }
 
@@ -860,7 +860,7 @@ sMiniFigColour::sMiniFigColour(const unsigned char* p_bytes)
 }
 
 // FUNCTION: LEGORACERS2 0x4403f0
-void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale)
+void cUnk0x5430f8::FUN_004403f0(const Vector* p_pos, float p_strength, sMiniFigColour p_colour, float p_scale)
 {
 	if (p_strength >= 10.0f) {
 		if (p_strength > 30.0f) {
@@ -889,7 +889,7 @@ void cUnk0x5430f8::FUN_004403f0(const sVec3* p_pos, float p_strength, sMiniFigCo
 		p_colour.m_bytes[1] = (p_colour.m_bytes[1] * alpha) >> 8;
 		p_colour.m_bytes[0] = (p_colour.m_bytes[0] * alpha) >> 8;
 		p_colour.m_bytes[3] = (p_colour.m_bytes[3] * alpha) >> 8;
-		sVec3 at = *p_pos;
+		Vector at = *p_pos;
 		rnd = &GetRandomWrapper()->m_float1;
 		at.m_x = ((rnd->FUN_inline_Next() - 1.0f) * 0.5f - 0.25f) + at.m_x;
 		rnd = &GetRandomWrapper()->m_float1;

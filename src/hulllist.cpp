@@ -119,7 +119,7 @@ void scAABBtree::FUN_00508ee0()
 
 	// Each corner is assigned from a vector temporary (stack stores, then int moves). The half extents
 	// are read through a reference: the original reloads them for every component (no CSE).
-	const sVec3& h = m_unk0x24;
+	const Vector& h = m_unk0x24;
 
 	switch (m_unk0x94_mask) {
 	case 0:

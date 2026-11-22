@@ -16,11 +16,11 @@ public:
 	virtual void VTable0x08();
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
-	virtual sVec3* VTable0x14(); // position
+	virtual Vector* VTable0x14(); // position
 };
 
 // Taking a reference (not a pointer) keeps the derived-to-base conversion free of a null check.
-inline sVec3* FUN_inline_GetPos(cUnk0x54& p_body)
+inline Vector* FUN_inline_GetPos(cUnk0x54& p_body)
 {
 	return ((cUnk0x54Pos&) p_body).VTable0x14();
 }

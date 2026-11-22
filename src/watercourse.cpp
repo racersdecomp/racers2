@@ -65,7 +65,7 @@ sWaterCourseDesc::sWaterCourseDesc()
 
 	sVec3C p(-15.0f, 0.0f, 0.0f);
 	for (int i = 0; i < m_numPoints; i++) {
-		*(sVec3*) &m_points[i].m_x = p;
+		*(Vector*) &m_points[i].m_x = p;
 		m_points[i].m_length = 1.0f;
 		m_points[i].m_width = 5.0f;
 		p += sVec3C(10.0f, 0.0f, 0.0f);
@@ -175,8 +175,8 @@ void cWaterCourse::InitialiseObject()
 
 	if (pathVertices->VTable0x04(0, 0, 1, 0) == 1) {
 		for (i = 0; i < m_desc.m_numPoints; i++) {
-			pathVertices->VTable0x74(i, (const sVec3*) &m_desc.m_points[i]);
-			sVec3 normal;
+			pathVertices->VTable0x74(i, (const Vector*) &m_desc.m_points[i]);
+			Vector normal;
 			normal.FUN_inline_Set(0.0f, 0.0f, -1.0f);
 			pathVertices->VTable0x7c(i, &normal);
 			float uv[2];
@@ -248,14 +248,14 @@ void cWaterCourse::InitialiseObject()
 		if (vb->VTable0x04(0, 0, 1, 0) == 1) {
 			vb->VTable0x4c(0);
 			for (int row = 0; row < m_grid; row++) {
-				sVec3 edges[2];
+				Vector edges[2];
 				GetCurveNormal(t, edges);
-				sVec3 delta = edges[1];
+				Vector delta = edges[1];
 				delta -= edges[0];
 				delta *= 1.0f / (float) (m_grid - 1);
 				for (int col = 0; col < m_grid; col++) {
 					vb->VTable0x78(&edges[0]);
-					sVec3 normal;
+					Vector normal;
 					normal.FUN_inline_Set(0.0f, 1.0f, 0.0f);
 					vb->VTable0x80(&normal);
 					vb->VTable0x50();
@@ -445,14 +445,14 @@ void cWaterCourse::Render()
 
 // Quaternion from a vector part and w (the original builds the identity rotation from a zero vector).
 struct sQuatV : public sQuat {
-	sQuatV(const sVec3& p_v, float p_w)
+	sQuatV(const Vector& p_v, float p_w)
 	{
-		*(sVec3*) this = p_v;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
 
-inline int FUN_inline_SphereVisible(const sVec3* p_centre, float p_radius)
+inline int FUN_inline_SphereVisible(const Vector* p_centre, float p_radius)
 {
 	return gpCurrentCamera->m_unk0x270[0].IsSphereInside(p_centre, p_radius);
 }
@@ -487,7 +487,7 @@ void cWaterCourse::VTable0x34(int p_unused)
 		{
 			seg->UpdateUVCoords(0, i, m_frame, amplitude);
 			m_gridMesh->m_unk0x0c = (cVertexBufferView*) seg->m_vertices;
-			sVec3 zero;
+			Vector zero;
 			zero.m_z = 0.0f;
 			zero.m_y = 0.0f;
 			zero.m_x = 0.0f;
@@ -499,7 +499,7 @@ void cWaterCourse::VTable0x34(int p_unused)
 
 	m_gridMesh->m_unk0x0c = 0;
 	if (GetApp()->VTable0x14()) {
-		sVec3 zero;
+		Vector zero;
 		zero.m_z = 0.0f;
 		zero.m_y = 0.0f;
 		zero.m_x = 0.0f;
@@ -511,10 +511,10 @@ void cWaterCourse::VTable0x34(int p_unused)
 
 // Point on the Bezier curve at p_t (0 - 1) and the width of the ribbon there.
 // FUNCTION: LEGORACERS2 0x501460
-void cWaterCourse::GetBezierPoint(sWaterCourseDesc* p_desc, sVec3* p_pos, float* p_width, float p_t)
+void cWaterCourse::GetBezierPoint(sWaterCourseDesc* p_desc, Vector* p_pos, float* p_width, float p_t)
 {
 	int n = p_desc->m_numPoints - 1;
-	sVec3 zero;
+	Vector zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
@@ -540,17 +540,17 @@ void cWaterCourse::GetBezierPoint(sWaterCourseDesc* p_desc, sVec3* p_pos, float*
 }
 
 // Difference of two points, returned by value (the original builds it in a temporary and copies it).
-inline sVec3C FUN_inline_WaterSub(const sVec3& p_a, const sVec3& p_b)
+inline sVec3C FUN_inline_WaterSub(const Vector& p_a, const Vector& p_b)
 {
 	return sVec3C(p_a.m_x - p_b.m_x, p_a.m_y - p_b.m_y, p_a.m_z - p_b.m_z);
 }
 
 // Left and right edge of the ribbon at p_t: p_edges[0] and p_edges[1].
 // FUNCTION: LEGORACERS2 0x501580
-void cWaterCourse::GetCurveNormal(float p_t, sVec3* p_edges)
+void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 {
-	sVec3 pts[3]; // the curve at p_t, one step back / forward (one 36-byte object at the top of the frame)
-	sVec3 dir;
+	Vector pts[3]; // the curve at p_t, one step back / forward (one 36-byte object at the top of the frame)
+	Vector dir;
 	float width;
 	float unused;
 
@@ -606,10 +606,10 @@ inline float FUN_inline_WaterLen3(float p_x, double p_y, double p_z)
 
 // Centres the grid's vertices on their bounding box, keeps the heights and the bounding sphere.
 // FUNCTION: LEGORACERS2 0x501880
-void cWaterCourseGrid::CentreGeometry(const sVec3* p_offset)
+void cWaterCourseGrid::CentreGeometry(const Vector* p_offset)
 {
-	sVec3 min;
-	sVec3 max;
+	Vector min;
+	Vector max;
 	min.m_x = 2147483648.0f;
 	min.m_y = 2147483648.0f;
 	min.m_z = 2147483648.0f;
@@ -621,7 +621,7 @@ void cWaterCourseGrid::CentreGeometry(const sVec3* p_offset)
 	if (m_vertices->VTable0x04(0, 0, 0, 0) == 1) {
 		m_vertices->VTable0x4c(0);
 		for (int n = count; n > 0; n--) {
-			sVec3* p = m_vertices->VTable0x58();
+			Vector* p = m_vertices->VTable0x58();
 			if (min.m_x > p->m_x) {
 				min.m_x = p->m_x;
 			}
@@ -655,7 +655,7 @@ void cWaterCourseGrid::CentreGeometry(const sVec3* p_offset)
 
 		m_vertices->VTable0x4c(0);
 		for (int n = count; n > 0; n--) {
-			sVec3* p = m_vertices->VTable0x58();
+			Vector* p = m_vertices->VTable0x58();
 			p->m_x = p->m_x - min.m_x;
 			p->m_y = p->m_y - min.m_y;
 			p->m_z = p->m_z - min.m_z;
@@ -666,7 +666,7 @@ void cWaterCourseGrid::CentreGeometry(const sVec3* p_offset)
 			m_heights[i] = m_vertices->VTable0x54(m_grid * i)->m_y;
 		}
 
-		sVec3* centre = &m_centre;
+		Vector* centre = &m_centre;
 		*centre = min;
 		centre->m_x = centre->m_x + p_offset->m_x;
 		centre->m_y = p_offset->m_y + centre->m_y;

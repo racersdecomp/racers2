@@ -235,7 +235,7 @@ int cCutscene::ProcessStateActive(float p_time)
 		m_time = t;
 		if (t >= 0.0f) {
 			if (m_unk0x9f0 != 0) {
-				sVec3* pos = m_unk0x60->VTable0x54();
+				Vector* pos = m_unk0x60->VTable0x54();
 				m_unk0x9f4 = *pos;
 				sQuat* rot = m_unk0x60->VTable0x58();
 				m_unk0xa00 = *rot;

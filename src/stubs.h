@@ -20,7 +20,7 @@ void MyPrintf(const char* p_format, ...); // MyPrintf (debug.h)
 // Aligned allocation used for the cMemorySystem heap.
 void* FUN_004e7b90(unsigned int p_size, unsigned int p_align);
 
-// Maths (sVec3, sQuat, sMatrix33): decompiled, see maths.h
+// Maths (Vector, sQuat, sMatrix33): decompiled, see maths.h
 #include "maths.h"
 
 // ---------------------------------------------------------------------------
@@ -37,7 +37,7 @@ public:
 
 // Placement part of an object description.
 struct sPlacementDesc {
-	sVec3 m_pos;     // 0x00
+	Vector m_pos;     // 0x00
 	sQuat m_rot;     // 0x0c
 	float m_unk0x1c; // 0x1c
 	float m_unk0x20; // 0x20
@@ -89,18 +89,18 @@ public:
 	virtual int VTable0x04() { return 0; }           // 0x04: 0x403910
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int Body0x08() { return 1; }             // 0x08: 0x403920
-	// Callers (0x4402b0, 0x445990, 0x44b3d0, 0x451640) pass (out buffer, const sVec3* point, 1.0f);
+	// Callers (0x4402b0, 0x445990, 0x44b3d0, 0x451640) pass (out buffer, const Vector* point, 1.0f);
 	// the base version ignores both arguments. Hidden out pointer first, ret 0xc, eax not used.
 	virtual void VTable0x0c(sSurface* p_out, int, int); // 0x0c: 0x4a6460 (mobilebody.cpp), copy of the surface m_unk0x58
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x10(int) {}                  // 0x10: 0x403930
 	// FUNCTION: LEGORACERS2 0x403940
-	virtual sVec3* GetPos() { return &m_pos; }       // 0x14: 0x403940
+	virtual Vector* GetPos() { return &m_pos; }       // 0x14: 0x403940
 	// FUNCTION: LEGORACERS2 0x403950
 	virtual sMatrix33* GetMatrix() { return &m_matrix; } // 0x18: 0x403950
 	// FUNCTION: LEGORACERS2 0x403960
 	virtual sQuat* GetRot() { return &m_rot; }       // 0x1c: 0x403960
-	virtual void SetPos(const sVec3* p_pos);         // 0x20: 0x4a63b0
+	virtual void SetPos(const Vector* p_pos);         // 0x20: 0x4a63b0
 	virtual void SetRot(const sQuat* p_rot);         // 0x24: 0x4a63f0
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x28() { return 0; }           // 0x28: 0x403910 (cMobileBody: the parent body)
@@ -117,7 +117,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void FUN_0042f190() {}                   // 0x40: 0x4038d0 (cMobileBody: store the current state)
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	virtual int VTable0x44(sVec3*, sQuat*) { return 0; } // 0x44: 0x4038f0
+	virtual int VTable0x44(Vector*, sQuat*) { return 0; } // 0x44: 0x4038f0
 	virtual ~cUnk0x54() {}                           // 0x48: 0x451600 (scalar deleting)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x4c() {}                     // 0x4c: 0x4038d0
@@ -129,7 +129,7 @@ public:
 		sUnk0x54Flags m_unk0x0cBits;    // 0x0c the same bits as bit fields
 	};
 	sQuat m_rot;                        // 0x10
-	sVec3 m_pos;                        // 0x20
+	Vector m_pos;                        // 0x20
 	sMatrix33 m_matrix;                 // 0x2c
 	float m_unk0x50;                    // 0x50
 	float m_unk0x54;                    // 0x54
@@ -139,7 +139,7 @@ public:
 	sSurface* GetSurfaceProps();                      // mobilebody.cpp: g_surfaceManager->GetpSurface(m_unk0x58)
 	void FUN_004a6bb0(cUnk0x54* p_other, int p_flag);
 	void TryToSleep();
-	void GetRelativeAttachedPos(sVec3* p_out);
+	void GetRelativeAttachedPos(Vector* p_out);
 	void UnlinkFromParentPhysics(int p_flag);
 };
 

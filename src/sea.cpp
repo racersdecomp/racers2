@@ -45,11 +45,11 @@ struct sSeaUv {
 };
 
 // Appends one vertex at the write cursor: position, colour, texture coordinates (struct copies).
-static inline void AddVertex(cSea* p_sea, const sVec3& p_pos, const sSeaUv& p_uv)
+static inline void AddVertex(cSea* p_sea, const Vector& p_pos, const sSeaUv& p_uv)
 {
 	int* colour = (int*) p_sea->m_unk0x240; // match-only: numbers this+0x240 before this+0x25c (operand-order tie)
 	const sSeaUv* uv = &p_uv;                // match-only: same, for the uv address
-	*(sVec3*) p_sea->m_unk0x25c = p_pos;
+	*(Vector*) p_sea->m_unk0x25c = p_pos;
 	*(int*) (p_sea->m_unk0x25c + p_sea->m_unk0x250) = *colour;
 	*(sSeaUv*) (p_sea->m_unk0x25c + p_sea->m_unk0x254) = *uv;
 	p_sea->m_unk0x25c += p_sea->m_unk0x258;
@@ -298,12 +298,12 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 		FUN_004fe600();
 	}
 
-	sVec3 pos;
+	Vector pos;
 	pos.m_y = m_unk0x230 + m_desc.m_level;
 	int addVertices = grid->m_vertices;
 	int addIndices = grid->m_indices;
 	sSeaUv cellUv = *(sSeaUv*) &p_cell->m_u;
-	sVec3 step;
+	Vector step;
 	step.m_x = p_cell->m_size.m_x * grid->m_stepX;
 	pos.m_z = p_cell->m_pos.m_z;
 	int columns = grid->m_columns;

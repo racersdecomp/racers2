@@ -488,7 +488,7 @@ void cFoyerManager::FreezePlayers(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43abf0
-int cFoyerManager::GetTargetPos(sVec3* p_out)
+int cFoyerManager::GetTargetPos(Vector* p_out)
 {
 	if (!m_hasPos) {
 		return 0;

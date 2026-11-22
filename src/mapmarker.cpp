@@ -37,11 +37,11 @@ cObject* cRegisterMapMarker::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 }
 
 // Distance between two points on the ground plane; both points lose their height.
-static inline float FUN_inline_FlatDistance(sVec3& p_a, sVec3& p_b)
+static inline float FUN_inline_FlatDistance(Vector& p_a, Vector& p_b)
 {
 	p_a.m_y = 0.0f;
 	p_b.m_y = 0.0f;
-	sVec3 d = p_a;
+	Vector d = p_a;
 	d -= p_b;
 	return sqrtf(d.m_x * d.m_x + (d.m_y * d.m_y + d.m_z * d.m_z));
 }
@@ -81,9 +81,9 @@ void cHUDManager::CalcMapParameters()
 
 	} while (n < 20 && !FUN_inline_AllFound(markers));
 
-	sVec3 a;
-	sVec3 b;
-	sVec3 c;
+	Vector a;
+	Vector b;
+	Vector c;
 	a.m_x = 0.0f;
 	b.m_x = 1.0f;
 	a.m_z = 0.0f;
@@ -92,7 +92,7 @@ void cHUDManager::CalcMapParameters()
 	c.m_z = 2.0f;
 	sUnk0x4faef0Owner* bounds = (sUnk0x4faef0Owner*) gpRaceData->m_unk0x48;
 	if (bounds) {
-		sVec3 d;
+		Vector d;
 		a = *bounds->FUN_004c4140(&d);
 		c = *bounds->FUN_004c41a0(&d);
 		b.m_x = a.m_x;
@@ -153,7 +153,7 @@ void cHUDManager::CalcMapParameters()
 }
 
 // FUNCTION: LEGORACERS2 0x42d5f0
-void cHUDManager::FUN_0042d5f0(const sVec3* p_pos, sVec2* p_out)
+void cHUDManager::FUN_0042d5f0(const Vector* p_pos, sVec2* p_out)
 {
 	FUN_inline_Rotate(p_pos->m_x, p_pos->m_y, p_pos->m_z, p_out);
 	p_out->m_x = m_scaleX * p_out->m_x;
@@ -207,7 +207,7 @@ void cHUD::UpdateMap()
 				dot->SetVisibility(1);
 				if (i >= 0 && i < supervisor->m_racerCount && &supervisor->m_racers[i] != 0) {
 					cCheckPointObjectInfo* racer = &supervisor->m_racers[i];
-					sVec3 pos = *racer->m_racer->GetPos();
+					Vector pos = *racer->m_racer->GetPos();
 					sVec2 screen;
 					m_manager->FUN_0042d5f0(&pos, &screen);
 					cHUDManager* mgr = m_manager; // match-only: G9 (an inline accessor in the original?)
@@ -225,7 +225,7 @@ void cHUD::UpdateMap()
 	}
 	else {
 		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-			sVec3 pos = *((cLegoRacer*) gpRaceData->m_players[i])->VTable0x54();
+			Vector pos = *((cLegoRacer*) gpRaceData->m_players[i])->VTable0x54();
 			sVec2 screen;
 			m_manager->FUN_0042d5f0(&pos, &screen);
 			cHUDManager* mgr = m_manager; // match-only: G9

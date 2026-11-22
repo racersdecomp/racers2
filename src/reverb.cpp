@@ -58,7 +58,7 @@ cObject* cRegisterReverbGateway::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 	return new cReverbGateway(p_desc);
 }
 
-// 0x43d230 is maths.h's sVec3::operator-= (its out-of-line copy lands here after its first caller above, like
+// 0x43d230 is maths.h's Vector::operator-= (its out-of-line copy lands here after its first caller above, like
 // operator*= 0x43d1d0 and operator+= 0x43d200).
 
 // FUNCTION: LEGORACERS2 0x43d260
@@ -82,12 +82,12 @@ sBitSetInit::sBitSetInit(unsigned char p_group)
 // cReverbGateway::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x43d2d0
-int cReverbGateway::FUN_0043d2d0(const sVec3* p_start, const sVec3* p_dir, const sVec3* p_end, float* p_t)
+int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t)
 {
-	sVec3 q;
-	sVec3 d;
-	sVec3 e;
-	sVec3 e1;
+	Vector q;
+	Vector d;
+	Vector e;
+	Vector e1;
 
 	if (m_unk0xa0 != 1) {
 		d = *p_start;
@@ -119,14 +119,14 @@ int cReverbGateway::FUN_0043d2d0(const sVec3* p_start, const sVec3* p_dir, const
 				}
 
 				if (crossing) {
-					sVec3* cur = &m_corners[0];
-					sVec3* prev = &m_corners[3];
+					Vector* cur = &m_corners[0];
+					Vector* prev = &m_corners[3];
 					for (int i = 0; i < 4; prev = cur, i++, cur++) {
-						sVec3 a = *prev;
+						Vector a = *prev;
 						a -= q;
-						sVec3 b = *cur;
+						Vector b = *cur;
 						b -= q;
-						sVec3 cross;
+						Vector cross;
 						cross.FUN_inline_Cross(a, b);
 						if (cross.FUN_inline_Dot(m_normal) < 0.0f) {
 							return 0;
@@ -143,13 +143,13 @@ int cReverbGateway::FUN_0043d2d0(const sVec3* p_start, const sVec3* p_dir, const
 }
 
 // FUNCTION: LEGORACERS2 0x43d5d0
-int cReverbGateway::FUN_0043d5d0(const sVec3* p_pos)
+int cReverbGateway::FUN_0043d5d0(const Vector* p_pos)
 {
 	if (m_unk0xa0 == 2) {
 		return 1;
 	}
 
-	sVec3 d = m_pos;
+	Vector d = m_pos;
 	d -= *p_pos;
 	if (d.FUN_inline_Dot(m_normal) < 0.0f) {
 		return 1;
@@ -159,7 +159,7 @@ int cReverbGateway::FUN_0043d5d0(const sVec3* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x43d660
-int cReverbArea::FUN_0043d660(const sVec3* p_pos, int p_flag)
+int cReverbArea::FUN_0043d660(const Vector* p_pos, int p_flag)
 {
 	if (m_unk0x64 != p_flag) {
 		return 0;
@@ -179,7 +179,7 @@ int cReverbArea::FUN_0043d660(const sVec3* p_pos, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x43d6c0
-int cReverbArea::FUN_0043d6c0(const sVec3* p_start, const sVec3* p_dir, const sVec3* p_end, float* p_t)
+int cReverbArea::FUN_0043d6c0(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t)
 {
 	for (int i = 0; i < m_numGateways; i++) {
 		if (m_gateways[i]->FUN_0043d2d0(p_start, p_dir, p_end, p_t)) {
@@ -251,7 +251,7 @@ int cReverbAreaManager::IsOutsideAllAreas(cObject* p_listener)
 }
 
 // FUNCTION: LEGORACERS2 0x43d870
-int cReverbAreaManager::FUN_0043d870(int p_index, sVec3 p_pos)
+int cReverbAreaManager::FUN_0043d870(int p_index, Vector p_pos)
 {
 	p_pos -= m_lastPos[p_index];
 
@@ -309,7 +309,7 @@ void cReverbAreaManager::FUN_0043dbc0()
 }
 
 // FUNCTION: LEGORACERS2 0x43dbf0
-void cReverbAreaManager::FUN_0043dbf0(int p_index, const sVec3* p_pos)
+void cReverbAreaManager::FUN_0043dbf0(int p_index, const Vector* p_pos)
 {
 	cReverbArea* area = GetReverbArea(p_pos);
 	if (area == 0) {
@@ -327,13 +327,13 @@ void cReverbAreaManager::FUN_0043dc30()
 }
 
 // FUNCTION: LEGORACERS2 0x43dc40
-cReverbArea* cReverbAreaManager::GetReverbArea(const sVec3* p_pos)
+cReverbArea* cReverbAreaManager::GetReverbArea(const Vector* p_pos)
 {
 	int flag;
 	cUnk0x4c4140* unk = (cUnk0x4c4140*) gpRaceData->m_unk0x48;
 	if (unk) {
-		sVec3 a;
-		sVec3 b;
+		Vector a;
+		Vector b;
 		unk->GetSupportPoint(p_pos, &a, &b);
 		if (p_pos->m_y < a.m_y) {
 			flag = 1;
@@ -417,10 +417,10 @@ int cReverbAreaManager::VTable0x18(float p_time)
 	int count = cObjectList::GetpObjList()->GetNumWorldCameras();
 	for (int i = 0; i < count; i++) {
 		cObject* listener = cObjectList::GetpObjList()->GetWorldCamera(i);
-		const sVec3* src = ((sPosSource*) ((char*) listener + 0x58))->VTable0x14();
-		sVec3 pos = *src;
+		const Vector* src = ((sPosSource*) ((char*) listener + 0x58))->VTable0x14();
+		Vector pos = *src;
 		if (m_unk0xb4 == 0 && FUN_0043d870(i, *src) == 0) {
-			sVec3 d = pos;
+			Vector d = pos;
 			d -= m_lastPos[i];
 			int index = -1;
 			float t = 0.0f;

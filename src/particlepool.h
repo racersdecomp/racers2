@@ -40,9 +40,9 @@ public:
 		m_unk0x3c = p_h;
 	}
 
-	sVec3 m_unk0x00;           // 0x00
+	Vector m_unk0x00;           // 0x00
 	unsigned int m_unk0x0c;    // 0x0c base colour (the effects fade it into m_unk0x1c)
-	sVec3 m_unk0x10;           // 0x10
+	Vector m_unk0x10;           // 0x10
 	unsigned int m_unk0x1c;    // 0x1c colour
 	sUnk0x67a318Tex m_unk0x20; // 0x20
 	float m_unk0x34;           // 0x34

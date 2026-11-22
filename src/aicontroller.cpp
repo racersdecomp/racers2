@@ -221,7 +221,7 @@ int cAIController::VTable0x18(float p_time)
 	m_tick++;
 	if (m_tick & 1) {
 		sMatrix33* matrix = m_car->GetMatrix();
-		sVec3 dir;
+		Vector dir;
 		dir.m_x = matrix->FUN_inline_Get(2);
 		dir.m_y = matrix->FUN_inline_Get(5);
 		dir.m_z = matrix->FUN_inline_Get(8);
@@ -325,17 +325,17 @@ int cAIController::VTable0x18(float p_time)
 }
 
 // Dot and horizontal length as the original evaluates them (z first).
-inline float FUN_inline_AIDot(const sVec3& p_a, const sVec3& p_b)
+inline float FUN_inline_AIDot(const Vector& p_a, const Vector& p_b)
 {
 	return p_a.m_z * p_b.m_z + p_a.m_x * p_b.m_x + p_a.m_y * p_b.m_y;
 }
 
-inline float FUN_inline_AILenXZ(const sVec3& p_v)
+inline float FUN_inline_AILenXZ(const Vector& p_v)
 {
 	return p_v.m_z * p_v.m_z + p_v.m_x * p_v.m_x;
 }
 
-inline void FUN_inline_AIPerp(sVec3& p_out, sVec3 p_dir, float p_k)
+inline void FUN_inline_AIPerp(Vector& p_out, Vector p_dir, float p_k)
 {
 	p_out.m_y = 0.0f;
 	p_out.m_z = p_k - p_dir.m_x;
@@ -352,10 +352,10 @@ void cAIController::FUN_00453a60(float p_time)
 		quad = &m_section->m_quads[m_quad];
 	}
 
-	sVec3 target;
+	Vector target;
 	if (m_state == 1) {
 		sMatrix33* matrix = m_car->GetMatrix();
-		sVec3 forward = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+		Vector forward = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		if (m_supervisor->m_count > 0 && m_section != 0) {
 			m_supervisor->GetAverageCurve(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &target, 0, forward);
 		}
@@ -368,7 +368,7 @@ void cAIController::FUN_00453a60(float p_time)
 	}
 
 	sMatrix33* matrix = m_car->GetMatrix();
-	sVec3 fwd;
+	Vector fwd;
 	fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	fwd.m_y = 0.0f;
 	target.m_y = 0.0f;
@@ -408,13 +408,13 @@ void cAIController::FUN_00453a60(float p_time)
 		fwd = quad->m_pos;
 		fwd -= *m_car->GetPos();
 		fwd.m_y = 0.0f;
-		sVec3 qdir = quad->m_dir;
+		Vector qdir = quad->m_dir;
 		if (m_forward == 0) {
 			qdir.m_x = -qdir.m_x;
 			qdir.m_z = -qdir.m_z;
 		}
 
-		sVec3 perp;
+		Vector perp;
 		FUN_inline_AIPerp(perp, qdir, 0.0f);
 		perp.FUN_004a4c80();
 		float lat = FUN_inline_AIDot(perp, fwd);
@@ -574,7 +574,7 @@ int cAIController::FUN_004541f0()
 		return 0;
 	}
 
-	sVec3 tp = *m_target->GetPos();
+	Vector tp = *m_target->GetPos();
 	float radius = m_target->m_owner->m_unk0x50;
 	float d = ApproxCollisionPredict(&tp, radius);
 	if (d > 1.0f) {
@@ -583,14 +583,14 @@ int cAIController::FUN_004541f0()
 
 	float gap = 1.0f - d;
 	tp = *m_target->GetPos();
-	sVec3* carPos = m_car->GetPos();
+	Vector* carPos = m_car->GetPos();
 	tp.m_x = tp.m_x - carPos->m_x;
 	tp.m_y = tp.m_y - carPos->m_y;
 	tp.m_z = tp.m_z - carPos->m_z;
 	sMatrix33* matrix = m_car->GetMatrix();
-	sVec3 fwd;
+	Vector fwd;
 	fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
-	sVec3 dir;
+	Vector dir;
 	if (m_state == 1 && m_supervisor->m_count > 0 && m_section != 0) {
 		m_supervisor->GetAverageCurve(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &dir, 0, fwd);
 	}
@@ -598,8 +598,8 @@ int cAIController::FUN_004541f0()
 		dir = fwd;
 	}
 
-	sVec3 perp;
-	sVec3 up;
+	Vector perp;
+	Vector up;
 	up.m_x = 0.0f;
 	up.m_y = 1.0f;
 	up.m_z = 0.0f;
@@ -635,15 +635,15 @@ int cAIController::FUN_004544a0()
 {
 	int result = 0;
 	sMatrix33* matrix = m_car->GetMatrix();
-	sVec3 fwd;
+	Vector fwd;
 	fwd.m_x = FUN_inline_AIMGet(matrix, 0, 2);
 	fwd.m_y = FUN_inline_AIMGet(matrix, 1, 2);
 	fwd.m_z = FUN_inline_AIMGet(matrix, 2, 2);
-	sVec3 diff = *m_target->GetPos();
+	Vector diff = *m_target->GetPos();
 	diff -= *m_car->GetPos();
 	if (FindQuadrant(&fwd, &diff, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
 		sMatrix33* targetMatrix = m_target->GetMatrix();
-		sVec3 tf;
+		Vector tf;
 		tf.m_x = FUN_inline_AIMGet(targetMatrix, 0, 2);
 		tf.m_y = FUN_inline_AIMGet(targetMatrix, 1, 2);
 		tf.m_z = FUN_inline_AIMGet(targetMatrix, 2, 2);
@@ -653,12 +653,12 @@ int cAIController::FUN_004544a0()
 			tf.m_z = -tf.m_z;
 		}
 
-		sVec3 negDiff;
+		Vector negDiff;
 		negDiff.m_x = -diff.m_x;
 		negDiff.m_y = -diff.m_y;
 		negDiff.m_z = -diff.m_z;
 		if (FindQuadrant(&tf, &negDiff, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
-			sVec3 tp = *m_target->GetPos();
+			Vector tp = *m_target->GetPos();
 			float radius = m_target->m_owner->m_unk0x50;
 			float d = ApproxCollisionPredict(&tp, radius);
 			if (d > 1.0f) {
@@ -668,11 +668,11 @@ int cAIController::FUN_004544a0()
 				return 0;
 			}
 
-			sVec3 axis;
+			Vector axis;
 			axis.m_x = 0.0f;
 			axis.m_y = 1.0f;
 			axis.m_z = 0.0f;
-			sVec3 perp;
+			Vector perp;
 			perp.FUN_inline_Cross(axis, diff);
 			perp.FUN_004a4c80();
 			float angle = (perp.FUN_inline_Dot(fwd) >= 0.0f) ? (c_pi * (1.0f / 180.0f)) * -90.0f : (c_pi * (1.0f / 180.0f)) * 90.0f;
@@ -701,12 +701,12 @@ int cAIController::FUN_004544a0()
 // FUNCTION: LEGORACERS2 0x454790
 void cAIController::VTable0x60()
 {
-	sVec3 pos;
+	Vector pos;
 	sQuat rot;
 	sVec3C up(0.0f, 1.0f, 0.0f);
-	(sVec3&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	(Vector&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	rot.m_w = 1.0f;
-	sVec3 dir;
+	Vector dir;
 
 	if (m_hasSaved2 != 0) {
 		pos = m_savedPos2;
@@ -780,7 +780,7 @@ void cAIController::FUN_00454990(float p_time)
 	int quad = m_quad;
 	cAISection* sec = section;
 	cCheckPoint* cp = race->m_checkPoints[next - 1];
-	sVec3 pos = *((cUnk0x54*) ((char*) cp + 0x58))->GetPos();
+	Vector pos = *((cUnk0x54*) ((char*) cp + 0x58))->GetPos();
 	m_supervisor->FindWhereIAm(&sec, &quad, (float*) &pos);
 	int r = m_supervisor->IsPointInFront(m_section, m_quad, sec, quad, m_forward, 0);
 	int forward = m_forward;

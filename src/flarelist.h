@@ -15,7 +15,7 @@ struct sFlareDesc {
 		m_texture = 0;
 	}
 
-	sVec3 m_pos;            // 0x00 position, or offset from m_attach
+	Vector m_pos;            // 0x00 position, or offset from m_attach
 	cObject* m_attach;      // 0x0c object the flare follows (0: fixed position)
 	union {
 		struct {
@@ -35,7 +35,7 @@ struct sFlareDesc {
 struct sFlareEntry {
 	cParticle* m_node; // 0x00
 	cObject* m_attach;        // 0x04
-	sVec3 m_offset;           // 0x08
+	Vector m_offset;           // 0x08
 	unsigned int m_color;     // 0x14
 };
 
@@ -43,7 +43,7 @@ struct sFlareEntry {
 struct sUnk0x48Placement {
 	char m_unk0x00[0x8c]; // 0x00
 	sQuat m_rot;          // 0x8c
-	sVec3 m_pos;          // 0x9c
+	Vector m_pos;          // 0x9c
 };
 
 // Unit 0x476f10 - 0x4774d0: the list of up to 256 flares (cEffectsManager::m_unk0x84; cFlare and

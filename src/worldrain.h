@@ -65,14 +65,14 @@ public:
 	int m_texScale;            // 0x00c "rain scale.tga"
 	int m_texDrop1;            // 0x010 "raindrop1.tga"
 	int m_texDrop2;            // 0x014 "raindrop2.tga"
-	sVec3 m_pos;               // 0x018 point in front of the camera
-	sVec3 m_prevPos;           // 0x024 camera position at the last update
-	sVec3 m_vel;               // 0x030 drop velocity per update
-	sVec3 m_gust;              // 0x03c change of m_vel per update while a gust lasts
+	Vector m_pos;               // 0x018 point in front of the camera
+	Vector m_prevPos;           // 0x024 camera position at the last update
+	Vector m_vel;               // 0x030 drop velocity per update
+	Vector m_gust;              // 0x03c change of m_vel per update while a gust lasts
 	int m_gustTimer;           // 0x048 -300 = idle, counts down from 400
 	float m_speed;             // 0x04c camera speed
 	sRainSplash m_splash[32];  // 0x050
-	sVec3* m_drops;            // 0x3d0
+	Vector* m_drops;            // 0x3d0
 	int m_numDrops;            // 0x3d4
 	cOverlay* m_flash;   // 0x3d8 full-screen lightning flash
 	cRenderGroup* m_lines;       // 0x3dc

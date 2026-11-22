@@ -187,6 +187,16 @@ inline void cDisplay::FUN_inline_SetSource(int p_buffer, int p_stride, int p_sha
 	}
 }
 
+// Sets all four components to one value. The double parameter keeps the value on the FPU: the original
+// loads it once and stores it with `fst` x3 + `fstp` (a float parameter gives integer moves).
+static inline void FUN_inline_SetAll4(sFloat4* p_v, double p_value)
+{
+	p_v->m_v[0] = p_value;
+	p_v->m_v[1] = p_value;
+	p_v->m_v[2] = p_value;
+	p_v->m_v[3] = p_value;
+}
+
 // Draws the visible tiles of the terrain: chooses a level of detail for each tile, then batches the tiles
 // that share a texture layer into the vertex and index buffers and draws them once per layer.
 // FUNCTION: LEGORACERS2 0x4ea690
@@ -213,7 +223,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	colour[1] = (float) p_terrain->m_material.m_diffuse.m_g * 0.003921569f;
 	colour[2] = (float) p_terrain->m_material.m_diffuse.m_b * 0.003921569f;
 
-	sVec3* pos = p_terrain->cObject::m_unk0x54->GetPos();
+	Vector* pos = p_terrain->cObject::m_unk0x54->GetPos();
 	sMatrix33* rot = p_terrain->cObject::m_unk0x54->GetMatrix();
 	VTable0x030(rot, pos);
 	VTable0x068();
@@ -236,7 +246,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	}
 
 	cUnk0x54* camera = (cUnk0x54*) ((char*) gpCurrentCamera + 0x58);
-	sVec3* eye = camera->GetPos();
+	Vector* eye = camera->GetPos();
 	VTable0x03c(eye, 1000.0f, 0, &light.m_mask);
 
 	if (IsHardwareTnL() == 0) {
@@ -250,10 +260,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 		sUnk0x4c06d0* mat = ((cRenderer*) this)->GetMaterial(m_unk0xc7ed8);
 
 		if (intensity > 1.0f) {
-			material.m_v[0] = intensity;
-			material.m_v[1] = intensity;
-			material.m_v[2] = intensity;
-			material.m_v[3] = intensity;
+			FUN_inline_SetAll4(&material, intensity);
 		}
 
 		*(sFloat4*) ((char*) mat + 0x10) = material;
@@ -261,16 +268,19 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 	FUN_inline_SetVertexScale(p_terrain->m_scaleX, p_terrain->m_scaleY, p_terrain->m_scaleZ);
 	g_unk0x6e4524 = 0;
+	// Both tile extents are loaded before the first divide in the original.
+	int width = p_terrain->m_tileW - 1;
+	int height = p_terrain->m_tileH - 1;
+	g_unk0x6e4528 = 1.0f / (float) width;
+	g_unk0x6e452c = 1.0f / (float) height;
 	g_unk0x6e4530 = 0;
 	g_unk0x6e4534 = 0;
-	g_unk0x6e4528 = 1.0f / (float) (p_terrain->m_tileW - 1);
-	g_unk0x6e452c = 1.0f / (float) (p_terrain->m_tileH - 1);
 	g_unk0x6e4528 = (FIELD(float, p_terrain, 0x4a00) - FIELD(float, p_terrain, 0x49f8)) * g_unk0x6e4528;
+	g_unk0x6e452c = (FIELD(float, p_terrain, 0x4a04) - FIELD(float, p_terrain, 0x49fc)) * g_unk0x6e452c;
 	g_unk0x6e4538 = 0.007874016f;
 	g_unk0x6e453c = 0.007874016f;
 	g_unk0x6e4540 = 0.007874016f;
 	g_unk0x6e4544 = 0;
-	g_unk0x6e452c = (FIELD(float, p_terrain, 0x4a04) - FIELD(float, p_terrain, 0x49fc)) * g_unk0x6e452c;
 
 	int visible = 0;
 	int lodBias = 0;
@@ -869,10 +879,10 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 // match-only: the original calls the vector subtraction 0x43d230 here; a body defined under inline_depth(0)
 // is itself inlined but its own call sites are not (I4).
 #pragma inline_depth(0)
-inline void FUN_inline_TerrainLocal(cTerrain2* p_terrain, sVec3& p_v)
+inline void FUN_inline_TerrainLocal(cTerrain2* p_terrain, Vector& p_v)
 {
 	if (p_terrain->m_rotated == 1) {
-		sVec3* pos = p_terrain->cObject::m_unk0x54->GetPos();
+		Vector* pos = p_terrain->cObject::m_unk0x54->GetPos();
 
 		p_v.m_x = p_v.m_x - pos->m_x;
 		p_v.m_y = p_v.m_y - pos->m_y;
@@ -892,8 +902,8 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 	int vertexCount = 0;
 	int halfWidth = p_terrain->m_width >> 1;
 	int halfHeight = p_terrain->m_height >> 1;
-	sVec3 min;
-	sVec3 max;
+	Vector min;
+	Vector max;
 
 	min.m_x = 2147483648.0f;
 	min.m_y = 2147483648.0f;
@@ -902,7 +912,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 	max.m_y = -2147483648.0f;
 	max.m_z = -2147483648.0f;
 
-	sVec3 scale = *(sVec3*) &p_terrain->m_scaleX;
+	Vector scale = *(Vector*) &p_terrain->m_scaleX;
 	cRenderSource* source = p_call->m_source;
 	char* indexObject = (char*) p_call->m_indices;
 	int capacity = source->VTable0x30();
@@ -917,11 +927,11 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 	float invX = 1.0f / (origin->m_corner[2].m_pos.m_x - origin->m_min.m_x);
 	float invZ = 1.0f / (origin->m_corner[4].m_pos.m_z - origin->m_min.m_z);
 
-	sVec3 v;
+	Vector v;
 
 	for (int i = 0; i < p_count; i++) {
 		{
-			v = ((const sVec3*) p_points)[i];
+			v = ((const Vector*) p_points)[i];
 			FUN_inline_TerrainLocal(p_terrain, v);
 
 			if (min.m_x > v.m_x) {
@@ -998,7 +1008,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 	}
 
 	if (highInside | lowInside) {
-		sVec3 centre = min;
+		Vector centre = min;
 		sTerrainTile* tile;
 		sTerrainPoint* point;
 		int lastX;

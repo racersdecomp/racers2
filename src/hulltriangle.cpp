@@ -24,14 +24,14 @@ inline float FUN_inline_AbsBits(float p_x)
 }
 
 // Cross product helper 0x4d5be0 (this = a x b), defined in occlusion.cpp.
-struct sVec3Cross : public sVec3 {
-	sVec3Cross* FUN_004d5be0(const sVec3* p_a, const sVec3* p_b);
+struct sVec3Cross : public Vector {
+	sVec3Cross* FUN_004d5be0(const Vector* p_a, const Vector* p_b);
 };
 
 // match-only: the original CALLS the vector `*=` 0x43d1d0 at the last two scalings (I10 / I4 device: a body
 // defined under inline_depth(0) is itself inlined but its own call sites stay calls).
 #pragma inline_depth(0)
-inline void FUN_inline_ScaleCalled(sVec3& p_v, float p_s)
+inline void FUN_inline_ScaleCalled(Vector& p_v, float p_s)
 {
 	p_v *= p_s;
 }
@@ -62,7 +62,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 	sHullHits* hits = (sHullHits*) p_arg;
 	int prev = 2;
 	float rem = ((scSphere*) p_sphere)->m_radiusSq - p_dist * p_dist;
-	sVec3 rel;
+	Vector rel;
 	rel.m_x = p_sphere[0];
 	rel.m_y = p_sphere[1];
 	rel.m_z = p_sphere[2];
@@ -70,7 +70,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 	rel.m_y -= m_verts[2]->m_unk0x00.m_y;
 	rel.m_z -= m_verts[2]->m_unk0x00.m_z;
 	int i = 0;
-	sVec3 edge;
+	Vector edge;
 	float cross;
 
 	while (1) {
@@ -274,7 +274,7 @@ inline sContact* FUN_inline_AddTri(sHullHits* p_h, scTriangle* p_tri)
 }
 
 // FUNCTION: LEGORACERS2 0x50ba00
-int FUN_0050ba00(scTriangle* p_tri, sVec3* p_normal, float p_radius, float* p_centre, float p_dist, sHullHits* p_hits)
+int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_centre, float p_dist, sHullHits* p_hits)
 {
 	float depth = p_radius - p_dist;
 	sContact* rec;
@@ -307,7 +307,7 @@ int FUN_0050ba00(scTriangle* p_tri, sVec3* p_normal, float p_radius, float* p_ce
 	rec->m_unk0x0c *= -1.0f;
 	rec->m_unk0x18 = rec->m_unk0x0c;
 	rec->m_unk0x24 = depth;
-	rec->m_unk0x00 = *(sVec3*) p_centre;
+	rec->m_unk0x00 = *(Vector*) p_centre;
 	float d = -p_dist;
 	rec->m_unk0x00.m_x = d * p_normal->m_x + rec->m_unk0x00.m_x;
 	rec->m_unk0x00.m_y = d * p_normal->m_y + rec->m_unk0x00.m_y;
@@ -475,7 +475,7 @@ void sHullHits::FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b)
 // A ray against the triangle: hits when the ray starts in front of the plane, points into it, the
 // hit is nearer than the t in p_c's depth field and lies inside the three edges. Fills the record p_c.
 // FUNCTION: LEGORACERS2 0x50bfd0
-int scTriangle::RayIntersect(const sVec3& p_origin, const sVec3& p_dir, sContact& p_out)
+int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out)
 {
 	float dist = m_d - p_origin.FUN_inline_Dot(m_normal);
 	if (dist <= 0.0000001f) {
@@ -486,16 +486,16 @@ int scTriangle::RayIntersect(const sVec3& p_origin, const sVec3& p_dir, sContact
 
 		float t = dist / denom;
 		if (t <= p_out.m_unk0x24 && t >= 0.0f) {
-			sVec3 h = p_origin;
+			Vector h = p_origin;
 			h.m_x = t * p_dir.m_x + h.m_x;
 			h.m_y = t * p_dir.m_y + h.m_y;
 			h.m_z = t * p_dir.m_z + h.m_z;
 
-			sVec3 e = m_verts[1]->m_unk0x00;
-			sVec3 r = m_verts[0]->m_unk0x00;
+			Vector e = m_verts[1]->m_unk0x00;
+			Vector r = m_verts[0]->m_unk0x00;
 			e -= r;
 			r -= h;
-			sVec3 c;
+			Vector c;
 			c.FUN_inline_Cross(r, e);
 			if (m_normal.FUN_inline_Dot(c) >= -0.0000001f) {
 				e = m_verts[2]->m_unk0x00;
@@ -578,12 +578,12 @@ int sHullHits::FUN_0050ca30(sHullVertex* p_v)
 
 // The triangle slot whose normal is almost p_normal.
 // FUNCTION: LEGORACERS2 0x50ca70
-int sHullHits::FindCoplanarPlane(sVec3* p_normal)
+int sHullHits::FindCoplanarPlane(Vector* p_normal)
 {
 	scTriangle** t = m_tris;
 	int cnt = m_numA;
 	for (; cnt > 0; cnt--, t++) {
-		sVec3* n = &(*t)->m_normal;
+		Vector* n = &(*t)->m_normal;
 		if (n->m_z * p_normal->m_z + n->m_y * p_normal->m_y + n->m_x * p_normal->m_x > 0.99f) {
 			return m_numA - cnt;
 		}
@@ -619,7 +619,7 @@ int sSatAxis::FUN_0050d740()
 
 // this = the axis a x b; its extents are the projections of p_p and p_q (ordered).
 // FUNCTION: LEGORACERS2 0x50d770
-int sSatAxis::FUN_0050d770(const sVec3* p_a, const sVec3* p_b, float p_radius, const sVec3* p_p, const sVec3* p_q)
+int sSatAxis::FUN_0050d770(const Vector* p_a, const Vector* p_b, float p_radius, const Vector* p_p, const Vector* p_q)
 {
 	m_axis.FUN_inline_Cross(*p_a, *p_b);
 	m_radius = p_radius;
@@ -647,7 +647,7 @@ int sSatAxis::FUN_0050d770(const sVec3* p_a, const sVec3* p_b, float p_radius, c
 // bigger at axis 4 than that cut allows (notes/workers/b23.md), so the cut is written out by hand here.
 struct sHullSatAxis : public sSatAxis {
 	// the dot 0x431ef0 where the original inlines it (p_p first, z + y first)
-	static float FUN_inline_Dot(const sVec3& p_p, const sVec3& p_axis)
+	static float FUN_inline_Dot(const Vector& p_p, const Vector& p_axis)
 	{
 		return ((p_p.m_z * p_axis.m_z) + (p_p.m_y * p_axis.m_y)) + (p_p.m_x * p_axis.m_x);
 	}
@@ -663,7 +663,7 @@ struct sHullSatAxis : public sSatAxis {
 		}
 	}
 	// axes 1-3: one of the box's axes; p_d1 / p_d2 are the projections of the triangle's edges
-	int FUN_inline_BoxAxis(const sVec3* p_axis, float p_radius, const sVec3* p_p, float p_d1, float p_d2)
+	int FUN_inline_BoxAxis(const Vector* p_axis, float p_radius, const Vector* p_p, float p_d1, float p_d2)
 	{
 		m_axis = *p_axis;
 		m_radius = p_radius;
@@ -677,7 +677,7 @@ struct sHullSatAxis : public sSatAxis {
 		return FUN_0050d740();
 	}
 	// axes 4-6: 0x50d770 with the first dot inline
-	int FUN_inline_EdgeA(const sVec3* p_a, const sVec3* p_b, float p_radius, const sVec3* p_p, const sVec3* p_q)
+	int FUN_inline_EdgeA(const Vector* p_a, const Vector* p_b, float p_radius, const Vector* p_p, const Vector* p_q)
 	{
 		((sVec3Cross*) &m_axis)->FUN_004d5be0(p_a, p_b);
 		m_radius = p_radius;
@@ -687,7 +687,7 @@ struct sHullSatAxis : public sSatAxis {
 		return FUN_0050d740();
 	}
 	// axes 7-9: 0x50d770 with every helper called
-	int FUN_inline_EdgeB(const sVec3* p_a, const sVec3* p_b, float p_radius, const sVec3* p_p, const sVec3* p_q)
+	int FUN_inline_EdgeB(const Vector* p_a, const Vector* p_b, float p_radius, const Vector* p_p, const Vector* p_q)
 	{
 		((sVec3Cross*) &m_axis)->FUN_004d5be0(p_a, p_b);
 		m_radius = p_radius;
@@ -704,8 +704,8 @@ struct sHullSatAxis : public sSatAxis {
 // FUNCTION: LEGORACERS2 0x50cdb0
 int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 {
-	sVec3* A0 = &p_box->m_axis[0];
-	sVec3* A1 = &p_box->m_axis[1];
+	Vector* A0 = &p_box->m_axis[0];
+	Vector* A1 = &p_box->m_axis[1];
 	float d = m_d;
 	float nx = m_normal.m_x;
 	float ny = m_normal.m_y;
@@ -730,15 +730,15 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	float bx = m_verts[0]->m_unk0x00.m_x;
 	float by = m_verts[0]->m_unk0x00.m_y;
 	float bz = m_verts[0]->m_unk0x00.m_z;
-	sVec3* p1 = &m_verts[1]->m_unk0x00;
-	sVec3* p2 = &m_verts[2]->m_unk0x00;
+	Vector* p1 = &m_verts[1]->m_unk0x00;
+	Vector* p2 = &m_verts[2]->m_unk0x00;
 	float e01x = p1->m_x - bx;
 	float e01y = p1->m_y - by;
 	float e01z = p1->m_z - bz;
 	float e02x = p2->m_x - bx;
 	float e02y = p2->m_y - by;
 	float e02z = p2->m_z - bz;
-	sVec3 rel;
+	Vector rel;
 	rel.m_x = bx - p_box->m_centre.m_x;
 	rel.m_y = by - p_box->m_centre.m_y;
 	rel.m_z = bz - p_box->m_centre.m_z;
@@ -761,7 +761,7 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	p_out++;
 
 	// Axis 3: the box's axis 2.
-	sVec3* A2 = &p_box->m_axis[2];
+	Vector* A2 = &p_box->m_axis[2];
 	float e01a2 = ((e01y * A2->m_y) + (e01x * A2->m_x)) + (e01z * A2->m_z);
 	float e02a2 = ((e02y * A2->m_y) + (e02x * A2->m_x)) + (e02z * A2->m_z);
 	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A2, p_box->m_half.m_z, &rel, e01a2, e02a2)) {
@@ -774,8 +774,8 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 
 	e01a1 = FUN_inline_Abs(e01a1);
 	e01a2 = FUN_inline_Abs(e01a2);
-	sVec3 f01;
-	sVec3 f02;
+	Vector f01;
+	Vector f02;
 	f01.m_x = e01x;
 	f01.m_y = e01y;
 	f01.m_z = e01z;
@@ -794,7 +794,7 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	}
 	p_out++;
 
-	sVec3 e12 = f02;
+	Vector e12 = f02;
 	e12.m_x = e12.m_x - f01.m_x;
 	e12.m_y = e12.m_y - f01.m_y;
 	e12.m_z = e12.m_z - f01.m_z;
@@ -834,7 +834,7 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 }
 
 // The dot product in x, z, y order (file-local inline; 0x50cba0's face test).
-static inline float FUN_inline_DotXZY(const sVec3& p_a, const sVec3& p_b)
+static inline float FUN_inline_DotXZY(const Vector& p_a, const Vector& p_b)
 {
 	return (p_a.m_x * p_b.m_x + p_a.m_z * p_b.m_z) + p_a.m_y * p_b.m_y;
 }
@@ -901,7 +901,7 @@ int scTriangle::FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth,
 		}
 	}
 
-	*(sVec3*) p_axis = axes[*p_index].m_axis;
+	*(Vector*) p_axis = axes[*p_index].m_axis;
 	return 1;
 }
 
@@ -994,16 +994,16 @@ inline float FUN_inline_AbsVal(float p_x)
 	return *(float*) &bits;
 }
 
-inline float FUN_inline_SubDot(sVec3 p_a, const sVec3& p_b, const sVec3& p_n)
+inline float FUN_inline_SubDot(Vector p_a, const Vector& p_b, const Vector& p_n)
 {
-	sVec3 d;
+	Vector d;
 	d.m_x = p_a.m_x - p_b.m_x;
 	d.m_y = p_a.m_y - p_b.m_y;
 	d.m_z = p_a.m_z - p_b.m_z;
 	return d.FUN_inline_Dot(p_n);
 }
 
-inline void FUN_inline_AddScaled(sVec3& p_d, const sVec3& p_v, float p_s)
+inline void FUN_inline_AddScaled(Vector& p_d, const Vector& p_v, float p_s)
 {
 	p_d.m_x = p_v.m_x * p_s + p_d.m_x;
 	p_d.m_y = p_v.m_y * p_s + p_d.m_y;
@@ -1021,7 +1021,7 @@ int scTriangle::FUN_0050c410(void* p_a, int p_arg)
 {
 	scOBox* box = (scOBox*) p_a;
 	sHullHits* hits = (sHullHits*) p_arg;
-	sVec3 axis;
+	Vector axis;
 	float depth;
 	int kind;
 
@@ -1090,11 +1090,11 @@ int scTriangle::FUN_0050c410(void* p_a, int p_arg)
 		sHullVertex* va = m_verts[first[k]];
 		sContact* rec = FUN_inline_AddEdgeOf(hits, vb, va, this);
 		if (rec != 0) {
-			sVec3 corner;
+			Vector corner;
 			box->FUN_005054d0((float*) &axis, (float*) &corner);
 			float* A = (float*) box + axisIdx * 3 + 3;
-			sVec3 cr;
-			cr.FUN_inline_Cross(axis, *(sVec3*) A);
+			Vector cr;
+			cr.FUN_inline_Cross(axis, *(Vector*) A);
 			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by
 			// one ulp at frame 1404 (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
 			float cornerDot = corner.FUN_inline_Dot(cr);

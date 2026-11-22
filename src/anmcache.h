@@ -57,8 +57,8 @@ public:
 // SIZE 0x20
 struct sAnimPose {
 	float m_frame;   // 0x00 (the master's pose: unused) the track's current frame position
-	sVec3 m_pos;     // 0x04
-	sVec3 m_unk0x10; // 0x10
+	Vector m_pos;     // 0x04
+	Vector m_unk0x10; // 0x10
 	sQuat* m_rots;   // 0x1c one per bone
 };
 

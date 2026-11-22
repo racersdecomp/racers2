@@ -15,14 +15,14 @@ public:
 	cCinematicSpline() : m_unk0x10(0) {}
 	~cCinematicSpline() {}
 
-	sVec3* GetPoint(float p_t);
+	Vector* GetPoint(float p_t);
 	void SetLastCPPosition();
 	void SetSpline(cObject* p_spline);
 	float FUN_0045dc60();
-	void FUN_0045dc70(sVec3* p_out, float p_t, void* p_unk);
+	void FUN_0045dc70(Vector* p_out, float p_t, void* p_unk);
 
 	cUnk0x4d1d90* m_unk0x00; // 0x00
-	sVec3 m_unk0x04;         // 0x04
+	Vector m_unk0x04;         // 0x04
 	int m_unk0x10;           // 0x10
 	char m_unk0x14[0x20 - 0x14];
 	cCineTarget* m_unk0x20;  // 0x20
@@ -31,9 +31,9 @@ public:
 
 // The object a camera tracks: only the pointer at +0x58 is used, to two positions.
 struct sUnk0x45b5d0State {
-	sVec3 m_unk0x00;     // 0x00
+	Vector m_unk0x00;     // 0x00
 	char m_unk0x0c[0x14]; // 0x0c
-	sVec3 m_unk0x20;     // 0x20
+	Vector m_unk0x20;     // 0x20
 };
 
 class cUnk0x45b5d0Obj : public cObject {
@@ -50,21 +50,21 @@ public:
 	cCinematicCamera(sObjectDesc* p_desc);
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();
-	virtual int VTable0x50(const sVec3* p_pos); // in range and in front of the camera
+	virtual int VTable0x50(const Vector* p_pos); // in range and in front of the camera
 	virtual int VTable0x54();                   // has a track target
 
 	void SetSpline(cObject* p_spline);
 	cCinematicSpline* FUN_0045b5c0();
 	void FUN_0045b5d0(cUnk0x45b5d0Obj* p_target);
-	float FUN_0045b660(const sVec3* p_pos);
+	float FUN_0045b660(const Vector* p_pos);
 
-	sVec3 m_unk0x58;           // 0x58
-	sVec3 m_unk0x64;           // 0x64 horizontal direction
-	sVec3 m_unk0x70;           // 0x70
+	Vector m_unk0x58;           // 0x58
+	Vector m_unk0x64;           // 0x64 horizontal direction
+	Vector m_unk0x70;           // 0x70
 	cCinematicSpline* m_unk0x7c;   // 0x7c
 	cUnk0x45b5d0Obj* m_unk0x80; // 0x80
-	sVec3 m_unk0x84;           // 0x84
-	sVec3 m_unk0x90;           // 0x90
+	Vector m_unk0x84;           // 0x84
+	Vector m_unk0x90;           // 0x90
 	float m_unk0x9c;           // 0x9c
 	int m_unk0xa0;             // 0xa0
 };
@@ -75,7 +75,7 @@ class cCinematicTarget : public cObject {
 public:
 	cCinematicTarget(sObjectDesc* p_desc);
 
-	sVec3 m_unk0x58; // 0x58
+	Vector m_unk0x58; // 0x58
 };
 
 // Statically constructed camera without a placement (g_unk0x56f888).
@@ -84,7 +84,7 @@ class cCinematicNullCamera : public cCinematicCamera {
 public:
 	cCinematicNullCamera();
 	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
-	virtual int VTable0x50(const sVec3* p_pos) { return 1; } // 0x49a640
+	virtual int VTable0x50(const Vector* p_pos) { return 1; } // 0x49a640
 	virtual int VTable0x54() { return 0; }                    // 0x403910
 };
 

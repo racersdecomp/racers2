@@ -124,7 +124,7 @@ void cExplosionFireball::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x4712c0
-void cExplosionFireball::Initiate(sVec3* p_pos, float p_speed, int p_frames, int p_tex)
+void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, int p_tex)
 {
 	m_age = 0;
 	m_pos = *p_pos;
@@ -154,7 +154,7 @@ void cExplosionFireball::Initiate(sVec3* p_pos, float p_speed, int p_frames, int
 		col[1] = (unsigned char) c;
 		col[2] = (unsigned char) c;
 		m_node->m_unk0x1c = *(int*) col;
-		m_node->m_unk0x10 = *(sVec3*) &m_pos;
+		m_node->m_unk0x10 = *(Vector*) &m_pos;
 		sVec2 b(1.0f, 0.0f);
 		sVec2 a(0.0f, 1.0f);
 		sFxTex tex;
@@ -164,7 +164,7 @@ void cExplosionFireball::Initiate(sVec3* p_pos, float p_speed, int p_frames, int
 		*(sFxTex*) &m_node->m_unk0x20 = tex;
 		m_node->m_unk0x48 = 4;
 		sFxVec3 zero(0.0f, 0.0f, 0.0f);
-		m_node->m_unk0x00 = *(sVec3*) &zero;
+		m_node->m_unk0x00 = *(Vector*) &zero;
 		*(float*) &m_node->m_unk0x44 = -0.005f;
 		VTable0x04();
 	}
@@ -193,7 +193,7 @@ void cExplosionHotFragments::VTable0x14()
 	m_count = 0;
 }
 
-struct sFxVec : sVec3 {
+struct sFxVec : Vector {
 	sFxVec(float p_x, float p_y, float p_z)
 	{
 		m_x = p_x;
@@ -238,15 +238,15 @@ static inline float FUN_inline_FxLen3(float p_x, double p_a, double p_b)
 void cExplosionHotFragments::VTable0x08()
 {
 	if (m_count > 0) {
-		const sVec3& pos = m_pos;
-		sVec3 delta = pos;
+		const Vector& pos = m_pos;
+		Vector delta = pos;
 		cParticle* node = m_nodes[0];
 		delta -= node->m_unk0x10;
 		float size = __max(node->m_unk0x38, node->m_unk0x3c);
 		float radius = -(FUN_inline_FxLen3(delta.m_x, delta.m_z, delta.m_y) + size);
 		sCameraFrustum* frustum = &gpCurrentCamera->m_unk0x270[0]; // world space
-		for (sVec3* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
-			sVec3* point = normal + 6;
+		for (Vector* normal = frustum->m_normals; normal < frustum->m_normalsEnd; normal++) {
+			Vector* point = normal + 6;
 			float dist = (pos.m_x - point->m_x) * normal->m_x;
 			dist += (pos.m_y - point->m_y) * normal->m_y;
 			dist += (pos.m_z - point->m_z) * normal->m_z;
@@ -343,7 +343,7 @@ struct sFxNodeTex {
 	sVec2 m_uv1; // 0x0c
 };
 
-inline void FUN_inline_FxAdd(sVec3& p_v, float p_x, float p_y, float p_z)
+inline void FUN_inline_FxAdd(Vector& p_v, float p_x, float p_y, float p_z)
 {
 	p_v.m_x += p_x;
 	p_v.m_y += p_y;
@@ -357,7 +357,7 @@ inline float FUN_inline_FxRand(float p_scale, cRandom* p_rnd)
 }
 
 // FUNCTION: LEGORACERS2 0x4718d0
-void cExplosionHotFragments::Initiate(sVec3* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f)
+void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f)
 {
 	float speed = p_a * 0.2f;
 	p_f = p_f * 0.25f;
@@ -389,7 +389,7 @@ void cExplosionHotFragments::Initiate(sVec3* p_pos, float p_a, float p_b, int p_
 		float v0 = r0->m_float1.rand() * speed;
 		cRandom* r1 = GetRandomWrapper();
 		float v1 = r1->m_float1.rand() * speed;
-		sVec3 vel;
+		Vector vel;
 		vel.FUN_inline_Set(v1, v0, rnd->m_float1.rand() * speed);
 		m_nodes[i]->FUN_inline_SetSize(p_f, p_f);
 		m_nodes[i]->m_unk0x34 = 0.05f;
@@ -399,7 +399,7 @@ void cExplosionHotFragments::Initiate(sVec3* p_pos, float p_a, float p_b, int p_
 		float t1 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
 		float t2 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
 		float s2 = (float) sin(t2);
-		sVec3 dir;
+		Vector dir;
 		dir.m_x = (float) sin(t1) * s2 * p_a;
 		dir.m_y = -((float) cos(t2) * p_a);
 		dir.m_z = (float) cos(t1) * s2 * p_a;
@@ -447,15 +447,15 @@ int cExplosionBlastRing::VTable0x04()
 }
 
 // The ring centre: the 12 bytes after the 24 quads (0xa88), written by 0x471f40.
-#define FX_TRAIL_POS (*(sVec3*) ((char*) this + 0xa88))
+#define FX_TRAIL_POS (*(Vector*) ((char*) this + 0xa88))
 
 // FUNCTION: LEGORACERS2 0x471c30
 void cExplosionBlastRing::VTable0x08()
 {
-	sVec3 points[50];
+	Vector points[50];
 	float angleStep = (c_fxPi + c_fxPi) * 0.041666668f;
 	float total = m_unk0xa9c + m_unk0xa94;
-	sVec3* p = points;
+	Vector* p = points;
 	int tex = ((int*) m_unk0xab8)[m_unk0xaac >> 16];
 	float half = m_unk0xa98 * 0.5f;
 	if (m_unk0xac4 != 0) {
@@ -517,7 +517,7 @@ void cExplosionBlastRing::VTable0x08()
 	col2[0] = (unsigned char) (col2[0] * v >> 8);
 	col2[3] = (unsigned char) (col2[3] * v >> 8);
 	sFxTrailQuad* quad = (sFxTrailQuad*) ((char*) this + 8);
-	sVec3* q = points;
+	Vector* q = points;
 	for (int i = 24; i != 0; i--, q += 2, quad++) {
 		quad->m_v[0].m_pos = q[1];
 		quad->m_v[1].m_pos = q[3];
@@ -541,15 +541,15 @@ static inline unsigned int FUN_inline_FxZeroColor()
 }
 
 // FUNCTION: LEGORACERS2 0x471f40
-void cExplosionBlastRing::Initiate(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
-							unsigned int p_col1, unsigned int p_col2, sVec3* p_follow)
+void cExplosionBlastRing::Initiate(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
+							unsigned int p_col1, unsigned int p_col2, Vector* p_follow)
 {
 	m_unk0xac4 = p_follow;
 	if (p_follow == 0) {
 		p_follow = p_pos;
 	}
 
-	*(sVec3*) ((char*) this + 0xa88) = *p_follow;
+	*(Vector*) ((char*) this + 0xa88) = *p_follow;
 	m_unk0xaa4 = 0;
 	*(int*) &m_unk0xa98 = *(int*) &p_a;
 	*(int*) &m_unk0xa9c = *(int*) &p_b;
@@ -634,7 +634,7 @@ int cExplosionSmokingDebris::VTable0x04()
 {
 	if (m_host->m_unk0x180 == 0) {
 		if (m_unk0x1dc != 0) {
-			sVec3 pos = *m_host->FUN_inline_GetPos();
+			Vector pos = *m_host->FUN_inline_GetPos();
 			float dx = pos.m_x - m_unk0x1e8.m_x;
 			float dy = pos.m_y - m_unk0x1e8.m_y;
 			float dz = pos.m_z - m_unk0x1e8.m_z;
@@ -793,7 +793,7 @@ inline cMobileBody* FUN_inline_FxBody(cBoulderObject* p_host)
 // inline sites after this one would give it; inlprobe: share 83..94 IL). A body defined under inline_depth(0)
 // is itself inlined but its own call sites stay calls (I4).
 #pragma inline_depth(0)
-inline void FUN_inline_FxSetVelocity(cMobileBody* p_body, const sVec3& p_vel)
+inline void FUN_inline_FxSetVelocity(cMobileBody* p_body, const Vector& p_vel)
 {
 	p_body->m_unk0xa8 = p_vel;
 	p_body->m_unk0xa8 *= p_body->m_unk0x120;
@@ -802,7 +802,7 @@ inline void FUN_inline_FxSetVelocity(cMobileBody* p_body, const sVec3& p_vel)
 #pragma inline_depth()
 
 // Sets the body's angular momentum from an angular velocity given in world space.
-inline void FUN_inline_FxSetSpin(cMobileBody* p_body, const sVec3& p_spin)
+inline void FUN_inline_FxSetSpin(cMobileBody* p_body, const Vector& p_spin)
 {
 	p_body->m_unk0xb4 = p_spin;
 	sMatrix33 inverse;
@@ -830,7 +830,7 @@ static inline float TrigCos(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x4725d0
-void cExplosionSmokingDebris::Initiate(sVec3* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e)
+void cExplosionSmokingDebris::Initiate(Vector* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e)
 {
 	float scale = p_d * 0.2f;
 	m_unk0x1d8 = 0;
@@ -867,7 +867,7 @@ void cExplosionSmokingDebris::Initiate(sVec3* p_pos, cModel* p_model, float p_b,
 	// The original keeps TrigSin(b) on the FPU stack (extended precision, never rounded to a float) and
 	// rounds each direction component to a float before adding the random offset (rt9: storing TrigSin(b)
 	// in a float local moved a demo AI racer's collision by 1 ulp at frame 34026).
-	sVec3 dir;
+	Vector dir;
 	dir.m_x = (float) (TrigSin(a) * TrigSin(b)) * p_d;
 	dir.m_y = -(TrigCos(b) * p_d);
 	dir.m_z = (float) (TrigCos(a) * TrigSin(b)) * p_d;
@@ -913,7 +913,7 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	}
 
 	m_nodes[i] = node;
-	sVec3 off;
+	Vector off;
 	if (m_unk0x1dc != 0) {
 		off = FUN_inline_FxRandOff(GetRandomWrapper()->m_float1.rand() * 0.8f - 0.4f,
 								   GetRandomWrapper()->m_float1.rand() * 0.8f - 0.4f, GetRandomWrapper(), 0.8f, 0.4f);
@@ -1131,7 +1131,7 @@ void cExplosionScreenFlash::VTable0x08()
 			return;
 		}
 
-		sVec3 delta = *camera->pParticles.VTable0x14();
+		Vector delta = *camera->pParticles.VTable0x14();
 		delta -= m_pos;
 		float length = delta.FUN_inline_LengthSq();
 		if (length > 0.01f) {
@@ -1158,7 +1158,7 @@ void cExplosionScreenFlash::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x4730e0
-void cExplosionScreenFlash::Initiate(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range)
+void cExplosionScreenFlash::Initiate(unsigned int p_color, float p_alpha, float p_fade, Vector* p_pos, float p_range)
 {
 	m_sprite->SetColour(&p_color);
 	m_alpha = p_alpha;

@@ -17,7 +17,7 @@ class cCheckPointSupervisor;
 
 // Debug line drawing (sColour, vizSetColour set colour, vizAddCylinder draw an arrow): visualise.h.
 
-// sVec3 with the constructor cCheckPointObjectInfo's initialiser list needs (maths.h's sVec3 has none).
+// Vector with the constructor cCheckPointObjectInfo's initialiser list needs (maths.h's Vector has none).
 
 // Progress of one racer through the checkpoints, 0x44 bytes.
 struct cCheckPointObjectInfo {
@@ -26,12 +26,12 @@ struct cCheckPointObjectInfo {
 
 	void FUN_inline_UpdatePos() { m_lastPos = *m_racer->GetPos(); }
 
-	sVec3* FUN_004bca80();
+	Vector* FUN_004bca80();
 	void FUN_004bcb10();
 	void IncrementLap(int p_laps, int p_loop);
 
 	cGeneralMobile* m_racer; // 0x00
-	sVec3 m_lastPos;         // 0x04
+	Vector m_lastPos;         // 0x04
 	int CurrentCPIndex;        // 0x10 last checkpoint passed
 	int NearestCPIndex;    // 0x14 nearest next checkpoint
 	float m_distance;        // 0x18 to the next checkpoint
@@ -48,10 +48,10 @@ struct cCheckPointObjectInfo {
 // Gate polygon of a checkpoint (0x94 bytes, copied whole from the description).
 struct sCheckPointGate {
 	int m_count;          // 0x00
-	sVec3 m_verts[8];     // 0x04
-	sVec3 m_unk0x64[2];   // 0x64
-	sVec3 m_normal;       // 0x7c
-	sVec3 m_centre;       // 0x88
+	Vector m_verts[8];     // 0x04
+	Vector m_unk0x64[2];   // 0x64
+	Vector m_normal;       // 0x7c
+	Vector m_centre;       // 0x88
 };
 
 // Description of a cCheckPoint: a cGeneralStatic description (model name at 0x5c) plus these.

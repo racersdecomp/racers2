@@ -532,7 +532,7 @@ void cRacerGhostCar::OverlayGhostDataForFrame(sAIReplayTarget* p_object)
 	else {
 		unsigned int step = count >= m_unk0x04 - 1 ? m_unk0x10 : 3;
 		if (m_unk0x08 % step == 0) {
-			sVec3* position = (sVec3*) ((char*) this + count * 16 + 0x14);
+			Vector* position = (Vector*) ((char*) this + count * 16 + 0x14);
 			m_unk0x46514 = *position;
 			m_unk0x46520.FUN_004a5440(*(sPackedQuat*) ((char*) this + (count + 2) * 16));
 			m_unk0x0c = m_unk0x0c + 1;
@@ -708,7 +708,7 @@ struct sAIButtonState {
 	short m_c;
 };
 
-inline void FUN_inline_SetQuat(sQuat* p_quat, sVec3 p_v, float p_w)
+inline void FUN_inline_SetQuat(sQuat* p_quat, Vector p_v, float p_w)
 {
 	p_quat->m_x = p_v.m_x;
 	p_quat->m_y = p_v.m_y;
@@ -816,7 +816,7 @@ void cLegoRacer::InitialiseObject()
 	AF(sAIButtonState, 0xc4) = sAIButtonState(0, 0, 0);
 	AF(sAIAnalogC, 0xb4).FUN_inline_Clear();
 	AF(sAIAnalogC, 0xc8).FUN_inline_Clear();
-	AF(sVec3, 0x130) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	AF(Vector, 0x130) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	(sQuat&) m_unk0x13c = sAIQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
 	int mode = g_unk0x554450;
 	if (mode == 4) {
@@ -840,7 +840,7 @@ void cLegoRacer::InitialiseObject()
 			FUN_004b4a80("/startpos", name, 0x17);
 		}
 		cObject* start = FUN_004a37f0(&String24(name), 1, 0);
-		sVec3 position = *(sVec3*) ((char*) start + 0x58);
+		Vector position = *(Vector*) ((char*) start + 0x58);
 		if (m_unk0x64 == 2) {
 			position.m_y = position.m_y + 10.0f;
 		}
@@ -860,7 +860,7 @@ void cLegoRacer::InitialiseObject()
 	}
 	sAIPlayerSetup::sRow* row = &setup->m_rows[setup->m_unk0x20];
 	g_unk0x554498->FindSeatPosition(row->m_unk0x0c, row->m_unk0x10, setup->m_unk0x314, 0);
-	AF(sVec3, 0x180) = FUN_inline_Vec3(0.0f, 200.0f, 0.0f);
+	AF(Vector, 0x180) = FUN_inline_Vec3(0.0f, 200.0f, 0.0f);
 	m_unk0x1c0 = 0;
 	m_unk0x1bc = 1;
 	g_unk0x56ec44 = 0.0f;
@@ -887,7 +887,7 @@ void cLegoRacer::InitialiseObject()
 }
 
 // Dot of a matrix column with a vector (file-local inline of 0x448fc0).
-inline float FUN_inline_AIDot3(float p_x, float p_y, float p_z, const sVec3& p_v)
+inline float FUN_inline_AIDot3(float p_x, float p_y, float p_z, const Vector& p_v)
 {
 	return (p_z * p_v.m_z + p_y * p_v.m_y) + p_x * p_v.m_x;
 }
@@ -942,7 +942,7 @@ int cLegoRacer::VTable0x18(float p_time)
 				}
 			}
 			else {
-				sVec3* position = VTable0x54();
+				Vector* position = VTable0x54();
 				m_unk0x11c->m_unk0x46514 = *position;
 				sQuat* rotation = VTable0x58();
 				m_unk0x11c->m_unk0x46520 = *rotation;
@@ -1006,8 +1006,8 @@ int cLegoRacer::VTable0x18(float p_time)
 		cCarAIObject* ai = (cCarAIObject*) m_unk0x88->GetAIObject(m_unk0x1e8);
 		cCarAICar* car = (cCarAICar*) m_unk0x1e8;
 		sQuat* rotation = car->m_body.VTable0x1c();
-		sVec3* position = car->m_body.VTable0x14();
-		AT(sVec3, ai, 0x21c) = *position;
+		Vector* position = car->m_body.VTable0x14();
+		AT(Vector, ai, 0x21c) = *position;
 		AT(sQuat, ai, 0x228) = *rotation;
 		sCarAITrack** track = &ai->m_unk0x68;
 		if (*track != 0) {
@@ -1018,15 +1018,15 @@ int cLegoRacer::VTable0x18(float p_time)
 			int index = ai->m_unk0x6c;
 			sCarAITrack* t = *track;
 			if (FUN_inline_AIDot3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2], t->m_nodes[index].m_dir) < 0.9f) {
-				sVec3 none;
-				sVec3 up;
+				Vector none;
+				Vector up;
 				up.m_x = 0.0f;
 				up.m_y = 1.0f;
 				up.m_z = 0.0f;
 				none.m_x = 0.0f;
 				none.m_y = 0.0f;
 				none.m_z = 0.0f;
-				AT(sVec3, ai, 0x21c) = t->m_nodes[index].m_pos;
+				AT(Vector, ai, 0x21c) = t->m_nodes[index].m_pos;
 				AT(float, ai, 0x220) = AT(float, ai, 0x220) + 0.5f;
 				AT(sQuat, ai, 0x228).CreateLineOfSightOri(t->m_nodes[index].m_dir, none, up, 0);
 			}
@@ -1087,7 +1087,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	}
 	// The car (m_unk0x1e8) is re-read at every use in the original.
 	if ((FUN_inline_AIView()->m_unk0x17c->m_unk0x178 & 0x400) != 0) {
-		sVec3 position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
+		Vector position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
 		int blocked = (int) g_unk0x5544bc->GetReverbArea(&position);
 		int cond = (blocked == 0 && !(bool) (m_unk0xd8 & 4)) ? 1 : 0;
 		if (cond != m_unk0x1bc) {
@@ -1101,7 +1101,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 			m_unk0x1c0 = m_unk0x1c0 - 1;
 		}
 		if (m_unk0x1bc != 0) {
-			sVec3 dir;
+			Vector dir;
 			dir.m_x = -1.0f;
 			dir.m_y = 0.0f;
 			dir.m_z = 0.0f;
@@ -1115,8 +1115,8 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 					dir.m_z = 1.0f;
 				}
 			}
-			sVec3 target = position;
-			sVec3* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
+			Vector target = position;
+			Vector* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
 			p_distance = (((float) sqrt(vel->FUN_00431ef0(*vel)) * 2.2374146f) * 0.4f) + 24.0f;
 			if (FUN_inline_AIGame()->m_unk0x0c == 2 && p_distance > 32.0f) {
 				p_distance = 32.0f;
@@ -1124,7 +1124,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 			target.m_y = target.m_y + p_distance;
 			p_camera->PointAtThereFromHere(&target, &position, &dir);
 			sMatrix33* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
-			sVec3 right;
+			Vector right;
 			right.FUN_inline_Set(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
 			float sideways = (right.m_z * p_distance) * 0.5f;
 			right.m_x = (right.m_x * p_distance) * 0.66666f;
@@ -1145,15 +1145,15 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 			}
 			else {
 				target *= 0.1f;
-				AF(sVec3, 0x180) *= 0.9f;
-				target += AF(sVec3, 0x180);
+				AF(Vector, 0x180) *= 0.9f;
+				target += AF(Vector, 0x180);
 			}
 			cMobileBody* body = (cMobileBody*) ((char*) p_camera + 0x58);
 			body->SetPos(&target);
-			sVec3* prev = &AF(sVec3, 0x180);
+			Vector* prev = &AF(Vector, 0x180);
 			*prev = target;
 			*prev = *body->GetPos();
-			sVec3* delta = &AF(sVec3, 0x168);
+			Vector* delta = &AF(Vector, 0x168);
 			*delta = target;
 			*delta -= position;
 			*p_result = 1;
@@ -1177,13 +1177,13 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		}
 		break;
 	}
-	sVec3 pos = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
+	Vector pos = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
 	sMatrix33* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
-	sVec3 forward;
+	Vector forward;
 	forward.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
-	sVec3 up;
+	Vector up;
 	up.FUN_inline_Set(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
-	sVec3 lift;
+	Vector lift;
 	lift.m_x = 0.0f;
 	lift.m_y = 1.0f;
 	lift.m_z = 0.0f;
@@ -1205,17 +1205,17 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		forward = FUN_inline_Vec3(0.0f, 0.0f, -1.0f);
 	}
 	else {
-		AF(sVec3, 0x174) = forward;
+		AF(Vector, 0x174) = forward;
 	}
 	pos.m_x = lift.m_x * 3.0f + pos.m_x;
 	pos.m_y = lift.m_y * 3.0f + pos.m_y;
 	pos.m_z = lift.m_z * 3.0f + pos.m_z;
-	sVec3* prev = &AF(sVec3, 0x180);
+	Vector* prev = &AF(Vector, 0x180);
 	int snap = m_unk0xac;
-	sVec3 current = *prev;
+	Vector current = *prev;
 	float raise = (p_distance * p_height) * 0.5f;
 	float back = -p_distance;
-	sVec3 want;
+	Vector want;
 	want.m_x = back * forward.m_x;
 	want.m_y = forward.m_y * back;
 	want.m_z = back * forward.m_z;
@@ -1223,13 +1223,13 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	want.m_y = up.m_y * raise + want.m_y;
 	want.m_z = up.m_z * raise + want.m_z;
 	want += pos;
-	sVec3 offset = want;
+	Vector offset = want;
 	if (snap != 0) {
 		m_unk0xac = 0;
 	}
 	else {
 		offset -= current;
-		sVec3* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
+		Vector* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
 		float blend = 0.04f;
 		float along = ((forward.m_z * vel->m_z) + (forward.m_y * vel->m_y)) + (forward.m_x * vel->m_x);
 		if (along < 0.0f) {
@@ -1241,7 +1241,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		}
 		offset *= blend;
 		current += offset;
-		sVec3 rel = current;
+		Vector rel = current;
 		rel -= pos;
 		float length = FUN_inline_SquareRoot(rel.FUN_inline_LengthSq());
 		if (length > p_distance * 1.5f) {
@@ -1269,7 +1269,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	}
 	unsigned int cameraFlags = FUN_inline_AIView()->m_unk0x17c->m_unk0x178;
 	if ((cameraFlags & 0x1000) != 0 && (cameraFlags & 0x400) == 0) {
-		sVec3* v = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
+		Vector* v = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
 		float speed = (FUN_inline_AILen3d(v->m_x, v->m_y, v->m_z) * 2.2374146f) * 0.0076923077f;
 		if (1.0f < speed) {
 			speed = 1.0f;
@@ -1281,7 +1281,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	else {
 		p_camera->m_fov = 90.0f;
 	}
-	sVec3* delta = &AF(sVec3, 0x168);
+	Vector* delta = &AF(Vector, 0x168);
 	*delta = want;
 	*delta -= pos;
 	*p_result = 1;

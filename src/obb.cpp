@@ -35,16 +35,16 @@ static inline float FUN_inline_AbsBits(float p_x)
 	return *(float*) &bits;
 }
 
-void FUN_00507120(sVec3* p_dst, sVec3 p_v);
-void FUN_00507170(sVec3* p_dst, sVec3 p_v);
+void FUN_00507120(Vector* p_dst, Vector p_v);
+void FUN_00507170(Vector* p_dst, Vector p_v);
 
 // FUNCTION: LEGORACERS2 0x505300
 scOBox::scOBox()
 {
-	sVec3 zeroA;
+	Vector zeroA;
 	zeroA.FUN_inline_Set(0, 0, 0);
 	m_centre = zeroA;
-	sVec3 zeroB;
+	Vector zeroB;
 	zeroB.FUN_inline_Set(0, 0, 0);
 	m_half = zeroB;
 }
@@ -52,7 +52,7 @@ scOBox::scOBox()
 // FUNCTION: LEGORACERS2 0x505370
 void scOBox::FUN_00505370(float* p_dir, float* p_out)
 {
-	sVec3* dir = (sVec3*) p_dir;
+	Vector* dir = (Vector*) p_dir;
 	float a = dir->m_x * m_axis[0].m_x + (m_axis[0].m_z * dir->m_z + m_axis[0].m_y * dir->m_y);
 	float b = dir->m_x * m_axis[1].m_x + (m_axis[1].m_z * dir->m_z + m_axis[1].m_y * dir->m_y);
 	float c = dir->m_x * m_axis[2].m_x + (m_axis[2].m_z * dir->m_z + m_axis[2].m_y * dir->m_y);
@@ -85,7 +85,7 @@ void scOBox::FUN_00505370(float* p_dir, float* p_out)
 		c = 0.0f;
 	}
 
-	sVec3* out = (sVec3*) p_out;
+	Vector* out = (Vector*) p_out;
 	*out = m_centre;
 	out->m_x = a * m_axis[0].m_x + out->m_x;
 	out->m_y = a * m_axis[0].m_y + out->m_y;
@@ -101,7 +101,7 @@ void scOBox::FUN_00505370(float* p_dir, float* p_out)
 // FUNCTION: LEGORACERS2 0x5054d0
 void scOBox::FUN_005054d0(float* p_dir, float* p_out)
 {
-	sVec3* dir = (sVec3*) p_dir;
+	Vector* dir = (Vector*) p_dir;
 	float a = dir->m_x * m_axis[0].m_x + (m_axis[0].m_z * dir->m_z + m_axis[0].m_y * dir->m_y);
 	float b = dir->m_x * m_axis[1].m_x + (m_axis[1].m_z * dir->m_z + m_axis[1].m_y * dir->m_y);
 	float c = dir->m_x * m_axis[2].m_x + (m_axis[2].m_z * dir->m_z + m_axis[2].m_y * dir->m_y);
@@ -134,7 +134,7 @@ void scOBox::FUN_005054d0(float* p_dir, float* p_out)
 		c = 0.0f;
 	}
 
-	sVec3* out = (sVec3*) p_out;
+	Vector* out = (Vector*) p_out;
 	*out = m_centre;
 	out->m_x = a * m_axis[0].m_x + out->m_x;
 	out->m_y = a * m_axis[0].m_y + out->m_y;
@@ -158,7 +158,7 @@ int scOBox::FUN_00505630(float* p_sphere, int p_flag)
 {
 	float* f = (float*) this;
 	float radius = p_sphere[3];
-	sVec3 rel = *(sVec3*) p_sphere;
+	Vector rel = *(Vector*) p_sphere;
 	float* half = &f[12];
 	float pen[3];
 	float dist[3];
@@ -170,7 +170,7 @@ int scOBox::FUN_00505630(float* p_sphere, int p_flag)
 	rel.m_z = rel.m_z - f[2];
 
 	for (i = 0; i < 3; i++) {
-		sVec3* ax = &m_axis[i];
+		Vector* ax = &m_axis[i];
 		float d = (rel.m_z * ax->m_z + rel.m_x * ax->m_x) + rel.m_y * ax->m_y;
 		dist[i] = d;
 		float a = FUN_inline_AbsBits(d);
@@ -209,14 +209,14 @@ int scOBox::FUN_00505630(float* p_sphere, int p_flag)
 		}
 		float* depth = &pen[axis];
 		c->m_unk0x24 = *depth;
-		sVec3* n0 = &c->m_unk0x0c;
-		*n0 = *(sVec3*) &f[k + 3];
-		sVec3* n1 = &c->m_unk0x18;
+		Vector* n0 = &c->m_unk0x0c;
+		*n0 = *(Vector*) &f[k + 3];
+		Vector* n1 = &c->m_unk0x18;
 		n0->m_x = sgn * n0->m_x;
 		n0->m_y = sgn * n0->m_y;
 		n0->m_z = sgn * n0->m_z;
 		*n1 = *n0;
-		c->m_unk0x00 = *(sVec3*) p_sphere;
+		c->m_unk0x00 = *(Vector*) p_sphere;
 		c->m_unk0x4a &= 0xfffd;
 		float r = radius - *depth;
 		c->m_unk0x00.m_x = r * n0->m_x + c->m_unk0x00.m_x;
@@ -271,13 +271,13 @@ int scOBox::FUN_00505630(float* p_sphere, int p_flag)
 		rel.m_y = y * inv;
 		float z = rel.m_z;
 		rel.m_z = z * inv;
-		sVec3* n0 = &c->m_unk0x0c;
+		Vector* n0 = &c->m_unk0x0c;
 		*n0 = rel;
 		float depth = radius - len;
 		c->m_unk0x24 = depth;
-		sVec3* n1 = &c->m_unk0x18;
+		Vector* n1 = &c->m_unk0x18;
 		*n1 = rel;
-		c->m_unk0x00 = *(sVec3*) p_sphere;
+		c->m_unk0x00 = *(Vector*) p_sphere;
 		float r = radius - depth;
 		c->m_unk0x00.m_x = r * n1->m_x + c->m_unk0x00.m_x;
 		c->m_unk0x00.m_y = r * n1->m_y + c->m_unk0x00.m_y;
@@ -305,22 +305,22 @@ int scOBox::FUN_00505630(float* p_sphere, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x505ae0
-int scOBox::FUN_00505ae0(scOBox* p_other, sVec3* p_rel, sVec3* p_axes, float* p_depths)
+int scOBox::FUN_00505ae0(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* p_depths)
 {
 	*p_rel = p_other->m_centre;
 	p_rel->m_x = p_rel->m_x - m_centre.m_x;
 	p_rel->m_y = p_rel->m_y - m_centre.m_y;
 	p_rel->m_z = p_rel->m_z - m_centre.m_z;
-	sVec3* A = m_axis;
-	sVec3* B = p_other->m_axis;
+	Vector* A = m_axis;
+	Vector* B = p_other->m_axis;
 
 	// rt6: every float chain below is written with the original's grouping (read from its x87 code; it was the
 	// race culprit at frame 30: VC6 regrouped the unparenthesised chains). Dots are (z*z' + y*y') + x*x'.
 	// absolute dot products of A's axes with B's axes: cNM = |A_n . B_m|
 	float c00 = FUN_inline_AbsBits(((A[0].m_z * B[0].m_z) + (A[0].m_y * B[0].m_y)) + (B[0].m_x * A[0].m_x));
-	sVec3* b1 = &B[1];
+	Vector* b1 = &B[1];
 	float c01 = FUN_inline_AbsBits(((b1->m_z * A[0].m_z) + (b1->m_y * A[0].m_y)) + (b1->m_x * A[0].m_x));
-	sVec3* b2 = &B[2];
+	Vector* b2 = &B[2];
 	float c02 = FUN_inline_AbsBits(((b2->m_z * A[0].m_z) + (b2->m_y * A[0].m_y)) + (A[0].m_x * b2->m_x));
 	*p_axes = A[0];
 	*p_depths = ((((c02 * p_other->m_half.m_z) + (c01 * p_other->m_half.m_y)) + (c00 * p_other->m_half.m_x)) + m_half.m_x) -
@@ -331,7 +331,7 @@ int scOBox::FUN_00505ae0(scOBox* p_other, sVec3* p_rel, sVec3* p_axes, float* p_
 	p_axes++;
 	p_depths++;
 
-	sVec3* a1 = &A[1];
+	Vector* a1 = &A[1];
 	float c10 = FUN_inline_AbsBits(((a1->m_z * B[0].m_z) + (a1->m_y * B[0].m_y)) + (B[0].m_x * a1->m_x));
 	float c11 = FUN_inline_AbsBits(((a1->m_z * b1->m_z) + (a1->m_y * b1->m_y)) + (a1->m_x * b1->m_x));
 	float c12 = FUN_inline_AbsBits(((a1->m_z * b2->m_z) + (a1->m_y * b2->m_y)) + (b2->m_x * a1->m_x));
@@ -344,7 +344,7 @@ int scOBox::FUN_00505ae0(scOBox* p_other, sVec3* p_rel, sVec3* p_axes, float* p_
 	p_axes++;
 	p_depths++;
 
-	sVec3* a2 = &A[2];
+	Vector* a2 = &A[2];
 	float c20 = FUN_inline_AbsBits(((a2->m_z * B[0].m_z) + (a2->m_y * B[0].m_y)) + (B[0].m_x * a2->m_x));
 	float c21 = FUN_inline_AbsBits(((a2->m_z * b1->m_z) + (a2->m_y * b1->m_y)) + (a2->m_x * b1->m_x));
 	float c22 = FUN_inline_AbsBits(((a2->m_z * b2->m_z) + (a2->m_y * b2->m_y)) + (a2->m_x * b2->m_x));
@@ -477,7 +477,7 @@ int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, floa
 	float* d;
 	float* v;
 
-	if (FUN_00505ae0(p_other, (sVec3*) p_rel, (sVec3*) axes, depths) == 0) {
+	if (FUN_00505ae0(p_other, (Vector*) p_rel, (Vector*) axes, depths) == 0) {
 		return 0;
 	}
 
@@ -500,7 +500,7 @@ int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, floa
 	}
 	scale = 1.0f / scale;
 	i = *p_index;
-	*(sVec3*) p_axis = *(sVec3*) &axes[i * 3];
+	*(Vector*) p_axis = *(Vector*) &axes[i * 3];
 	p_axis[0] = scale * p_axis[0];
 	p_axis[1] = scale * p_axis[1];
 	p_axis[2] = scale * p_axis[2];
@@ -516,7 +516,7 @@ int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, floa
 int scOBox::Intersect(scOBox* p_other)
 {
 	float rel[3];
-	sVec3 axis;
+	Vector axis;
 	float depth;
 	int index;
 
@@ -531,7 +531,7 @@ int scOBox::Intersect(scOBox* p_other)
 	case 2: {
 		p_other->FUN_005054d0((float*) &axis, (float*) c);
 		c->m_unk0x4a &= 0xfffd;
-		sVec3* n = &c->m_unk0x0c;
+		Vector* n = &c->m_unk0x0c;
 		*n = axis;
 		c->m_unk0x18 = axis;
 		c->m_unk0x24 = depth;
@@ -562,21 +562,21 @@ int scOBox::Intersect(scOBox* p_other)
 		int k = index - 6;
 		int ia = k / 3;
 		c->m_unk0x4a &= 0xfffd;
-		sVec3* n = &c->m_unk0x0c;
-		sVec3 pA;
-		sVec3 pB;
+		Vector* n = &c->m_unk0x0c;
+		Vector pA;
+		Vector pB;
 
 		*n = axis;
 		c->m_unk0x18 = axis;
 		c->m_unk0x24 = depth;
 		FUN_00505370((float*) n, (float*) &pA);
 		p_other->FUN_005054d0((float*) n, (float*) &pB);
-		sVec3* ea = &p_other->m_axis[ia];
+		Vector* ea = &p_other->m_axis[ia];
 		float cx = ea->m_y * n->m_x - ea->m_x * n->m_y;
 		float cy = n->m_y * ea->m_z - ea->m_y * n->m_z;
 		float cz = ea->m_x * n->m_z - ea->m_z * n->m_x;
 		int ib = k - ia * 3;
-		sVec3* eb = &m_axis[ib];
+		Vector* eb = &m_axis[ib];
 		float denom = cy * eb->m_x + (cx * eb->m_z + cz * eb->m_y);
 		if (FUN_inline_AbsBits(denom) < 1e-7f) {
 			return 0;
@@ -606,7 +606,7 @@ void sUnk0x5069e0Obj::FUN_005069e0(sUnk0x4faea0Arg* p_out)
 {
 	float* f = (float*) this;
 	float* o = (float*) p_out;
-	*(sVec3*) o = *(sVec3*) f;
+	*(Vector*) o = *(Vector*) f;
 	o[3] = sqrtf(f[14] * f[14] + f[13] * f[13] + f[12] * f[12]);
 }
 
@@ -615,26 +615,26 @@ void sUnk0x5069e0Obj::FUN_005069e0(sUnk0x4faea0Arg* p_out)
 // Abs expansions in the wrong order). The grouping is behaviour: after ANY change to these two functions or to
 // FUN_inline_AbsBits run tools/fporder.py 0x506a30 0x506b90 (must report 0 only-in-orig / 0 only-in-ours).
 // FUNCTION: LEGORACERS2 0x506a30
-sVec3* scOBox::FUN_00506a30(sVec3* p_out)
+Vector* scOBox::FUN_00506a30(Vector* p_out)
 {
-	sVec3 e;
+	Vector e;
 	e.m_x = FUN_inline_AbsBits(m_axis[0].m_x) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_x) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_x) * m_half.m_z;
 	e.m_y = FUN_inline_AbsBits(m_axis[0].m_y) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_y) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_y) * m_half.m_z;
 	e.m_z = FUN_inline_AbsBits(m_axis[0].m_z) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_z) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_z) * m_half.m_z;
-	sVec3 r = m_centre;
+	Vector r = m_centre;
 	r -= e;
 	*p_out = r;
 	return p_out;
 }
 
 // FUNCTION: LEGORACERS2 0x506b90
-sVec3* scOBox::FUN_00506b90(sVec3* p_out)
+Vector* scOBox::FUN_00506b90(Vector* p_out)
 {
-	sVec3 e;
+	Vector e;
 	e.m_x = FUN_inline_AbsBits(m_axis[0].m_x) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_x) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_x) * m_half.m_z;
 	e.m_y = FUN_inline_AbsBits(m_axis[0].m_y) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_y) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_y) * m_half.m_z;
 	e.m_z = FUN_inline_AbsBits(m_axis[0].m_z) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_z) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_z) * m_half.m_z;
-	sVec3 r = m_centre;
+	Vector r = m_centre;
 	r += e;
 	*p_out = r;
 	return p_out;
@@ -643,21 +643,21 @@ sVec3* scOBox::FUN_00506b90(sVec3* p_out)
 // FUNCTION: LEGORACERS2 0x506cf0
 float scOBox::FindCollisionDepth(float* p_origin, float* p_dir)
 {
-	sVec3* origin = (sVec3*) p_origin;
-	sVec3* dir = (sVec3*) p_dir;
+	Vector* origin = (Vector*) p_origin;
+	Vector* dir = (Vector*) p_dir;
 	float* h = &m_half.m_x;
-	sVec3* axis = m_axis;
+	Vector* axis = m_axis;
 	float best = 1e7f;
 	int found = 0;
 	int i;
 
 	// rt6: every chain is written with the original's grouping
 	for (i = 3; i != 0; i--) {
-		sVec3 n = *axis;
+		Vector n = *axis;
 		if (((n.m_z * dir->m_z) + (n.m_x * dir->m_x)) + (n.m_y * dir->m_y) > 0.0f) {
 			n *= -1.0f;
 		}
-		sVec3 rel = *origin;
+		Vector rel = *origin;
 		rel -= m_centre;
 		float dn = ((n.m_z * dir->m_z) + (n.m_x * dir->m_x)) + (n.m_y * dir->m_y);
 		if (dn <= -1e-6f) {
@@ -682,10 +682,10 @@ float scOBox::FindCollisionDepth(float* p_origin, float* p_dir)
 // FUNCTION: LEGORACERS2 0x506e60
 void scOBox::BuildBoundingBox(int p_a, int p_b, int p_c, int p_d)
 {
-	sVec3* pmin = (sVec3*) p_c;
-	sVec3* pmax = (sVec3*) p_d;
-	sVec3 lo;
-	sVec3 hi;
+	Vector* pmin = (Vector*) p_c;
+	Vector* pmax = (Vector*) p_d;
+	Vector lo;
+	Vector hi;
 	lo.m_x = 1e6f;
 	lo.m_y = 1e6f;
 	lo.m_z = 1e6f;
@@ -699,8 +699,8 @@ void scOBox::BuildBoundingBox(int p_a, int p_b, int p_c, int p_d)
 		do {
 			if (*list != 0 && (*list)->m_model != 0) {
 				scOBox box;
-				sVec3 bmin;
-				sVec3 bmax;
+				Vector bmin;
+				Vector bmax;
 				(*list)->GetOBox(&box);
 				box.FUN_00506b90(&bmax);
 				box.FUN_00506a30(&bmin);
@@ -715,12 +715,12 @@ void scOBox::BuildBoundingBox(int p_a, int p_b, int p_c, int p_d)
 		}
 	}
 	{
-		sVec3 dflt;
+		Vector dflt;
 		dflt.FUN_inline_Set(-0.1f, -0.1f, -0.1f);
 		lo = dflt;
 	}
 	{
-		sVec3 dflt;
+		Vector dflt;
 		dflt.FUN_inline_Set(0.1f, 0.1f, 0.1f);
 		hi = dflt;
 	}
@@ -777,7 +777,7 @@ haveBounds:
 }
 
 // FUNCTION: LEGORACERS2 0x507120
-void FUN_00507120(sVec3* p_dst, sVec3 p_v)
+void FUN_00507120(Vector* p_dst, Vector p_v)
 {
 	if (p_v.m_x < p_dst->m_x) {
 		p_dst->m_x = p_v.m_x;
@@ -791,7 +791,7 @@ void FUN_00507120(sVec3* p_dst, sVec3 p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x507170
-void FUN_00507170(sVec3* p_dst, sVec3 p_v)
+void FUN_00507170(Vector* p_dst, Vector p_v)
 {
 	if (p_v.m_x > p_dst->m_x) {
 		p_dst->m_x = p_v.m_x;

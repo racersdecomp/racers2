@@ -11,7 +11,7 @@
 // Object at kart+0x1e8: its velocity (a cMobileBody field) is at +0x118.
 struct sWeaponKartBody {
 	char m_unk0x00[0x118];
-	sVec3 m_unk0x118; // 0x118
+	Vector m_unk0x118; // 0x118
 };
 
 // Object at kart+0x1f8: a float at 0x22c.
@@ -26,9 +26,9 @@ struct sWeaponKartExtra {
 class cWeaponOwner : public cObject {
 public:
 	virtual int VTable0x50();
-	virtual sVec3* VTable0x54(); // position
+	virtual Vector* VTable0x54(); // position
 	virtual sQuat* VTable0x58(); // rotation (corkscrew.cpp)
-	virtual void VTable0x5c(sVec3* p_pos, int p_a);
+	virtual void VTable0x5c(Vector* p_pos, int p_a);
 	virtual void VTable0x60(sQuat* p_rot, int p_a);
 
 	// Flags of a kart's body part (0x44a4f0 returns it; bit 6 of byte 1 is tested).
@@ -37,8 +37,8 @@ public:
 		unsigned char m_unk0x01;
 	};
 	sUnk0x44a4f0* GetControlData(int p_a) { return (sUnk0x44a4f0*) ((cLegoRacer*) this)->GetControlData(p_a); } // (aisupervisor.h)
-	sVec3* FUN_0043e9b0();
-	sVec3* FUN_0043e9c0();
+	Vector* FUN_0043e9b0();
+	Vector* FUN_0043e9c0();
 
 	char m_unk0x58[0x60 - 0x58];
 	int m_unk0x60;           // 0x60 collision body (corkscrew.cpp)

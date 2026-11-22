@@ -22,10 +22,10 @@ float FUN_0050d860(int p_n)
 }
 
 // FUNCTION: LEGORACERS2 0x50d890
-void FUN_0050d890(const sVec3* p_points, int p_count, float p_t, sVec3* p_out)
+void FUN_0050d890(const Vector* p_points, int p_count, float p_t, Vector* p_out)
 {
 	int degree = p_count - 1;
-	sVec3 zero;
+	Vector zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;

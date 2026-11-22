@@ -24,7 +24,7 @@ struct sFxTex {
 	float m_v1;
 };
 
-// A vector with a constructor (sVec3 is an aggregate).
+// A vector with a constructor (Vector is an aggregate).
 struct sFxVec3 {
 	sFxVec3(float p_x, float p_y, float p_z) : m_x(p_x), m_y(p_y), m_z(p_z) {}
 
@@ -62,10 +62,10 @@ public:
 
 	// Start the effect at p_pos: it lasts about p_time seconds and runs through its p_frames
 	// frames p_speed times a second.
-	void Initiate(sVec3* p_pos, float p_speed, int p_frames, int p_tex);
+	void Initiate(Vector* p_pos, float p_speed, int p_frames, int p_tex);
 
 	cParticle* m_node; // 0x08
-	sVec3 m_pos;              // 0x0c
+	Vector m_pos;              // 0x0c
 	int m_age;                // 0x18
 	int m_life;               // 0x1c
 	int m_phase;              // 0x20 frame counter, 16.16: bits 16-17 column, 18+ row
@@ -87,11 +87,11 @@ public:
 	void VTable0x14();                    // 0x471480
 
 	// STUB, 675 bytes: starts the burst (called from 0x474xxx with a position, a size, a count...).
-	void Initiate(sVec3* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f);
+	void Initiate(Vector* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f);
 
 	cParticle* m_nodes[1000]; // 0x008
 	int m_count;                     // 0xfa8
-	sVec3 m_pos;                     // 0xfac
+	Vector m_pos;                     // 0xfac
 	float m_time;                    // 0xfb8
 	float m_duration;                // 0xfbc
 	float m_phase;                   // 0xfc0
@@ -122,7 +122,7 @@ struct sFxTrailEntry {
 // A vertex of a ribbon quad.
 // SIZE 0x18
 struct sFxTrailVertex {
-	sVec3 m_pos;          // 0x00
+	Vector m_pos;          // 0x00
 	unsigned int m_colour; // 0x0c
 	float m_u;            // 0x10
 	float m_v;            // 0x14
@@ -163,8 +163,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x14() {}
 
-	void Initiate(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
-					  unsigned int p_col1, unsigned int p_col2, sVec3* p_follow);
+	void Initiate(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
+					  unsigned int p_col1, unsigned int p_col2, Vector* p_follow);
 
 	char m_unk0x08[4];                    // 0x08
 	sFxTrailEntry m_entries[24];          // 0x0c
@@ -181,7 +181,7 @@ public:
 	int m_unk0xab8;                       // 0xab8
 	unsigned int m_unk0xabc;              // 0xabc colour
 	unsigned int m_unk0xac0;              // 0xac0 colour
-	sVec3* m_unk0xac4;                    // 0xac4 position to follow
+	Vector* m_unk0xac4;                    // 0xac4 position to follow
 };
 
 // A game object (a cObject subclass) that cExplosionSmokingDebris effects hang off. The member at 0x58 has a
@@ -195,7 +195,7 @@ public:
 	virtual void VTable0x08() {}
 	virtual void VTable0x0c() {}
 	virtual void VTable0x10() {}
-	virtual sVec3* VTable0x14() { return 0; }
+	virtual Vector* VTable0x14() { return 0; }
 };
 
 // The explosion boulder / rock hosted effects hang off (vtables 0x532e48 and 0x532df8, size 0x188):
@@ -211,7 +211,7 @@ public:
 	void VTable0x34(int p_a);  // 0x472e20: release the model instance
 	void Body0x3c(int p_a, int p_b); // 0x473ae0 (body slot 0x3c): a contact with something that refuses
 
-	sVec3* FUN_inline_GetPos() { return ((cFxHostPart*) ((char*) this + 0x58))->VTable0x14(); } // the cMobileBody at 0x58
+	Vector* FUN_inline_GetPos() { return ((cFxHostPart*) ((char*) this + 0x58))->VTable0x14(); } // the cMobileBody at 0x58
 
 	int m_unk0x180;        // 0x180
 	int m_unk0x184;        // 0x184
@@ -230,7 +230,7 @@ public:
 
 	// STUBs: 0x4725d0 (812 bytes) binds the effect to a host object, 0x472900 (622 bytes) allocates
 	// and fills one more node.
-	void Initiate(sVec3* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e);
+	void Initiate(Vector* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e);
 	cParticle* GetNewParticle();
 
 	void SetupParticleTexture(cParticle* p_node);
@@ -247,7 +247,7 @@ public:
 	int m_unk0x1dc;                 // 0x1dc mode: 0 puffs at a rate, else steps through the frames
 	unsigned int m_unk0x1e0;        // 0x1e0 frame mask
 	int m_unk0x1e4;                 // 0x1e4 texture
-	sVec3 m_unk0x1e8;               // 0x1e8 position of the last spawn (mode 1)
+	Vector m_unk0x1e8;               // 0x1e8 position of the last spawn (mode 1)
 	cBoulderObject* m_host;                // 0x1f4
 	cSoundVoice* m_sound;           // 0x1f8
 };
@@ -265,12 +265,12 @@ public:
 	void VTable0x10();                    // 0x4730d0
 	void VTable0x14();                    // 0x472f70
 
-	void Initiate(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range);
+	void Initiate(unsigned int p_color, float p_alpha, float p_fade, Vector* p_pos, float p_range);
 
 	cOverlay* m_sprite; // 0x08
 	float m_alpha;            // 0x0c
 	float m_fade;             // 0x10 taken off m_alpha every update
-	sVec3 m_pos;              // 0x14
+	Vector m_pos;              // 0x14
 	int m_hasPos;             // 0x20 1: fade with the distance to m_pos
 	float m_range;            // 0x24
 };

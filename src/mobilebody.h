@@ -14,7 +14,7 @@ struct sSurface;
 // SIZE 0x38
 struct sUnk0x535398Desc {
 	sUnk0x535398Desc() {}
-	sUnk0x535398Desc(const sPlacementDesc& p_placement, float p_a, const sVec3& p_b)
+	sUnk0x535398Desc(const sPlacementDesc& p_placement, float p_a, const Vector& p_b)
 	{
 		m_placement = p_placement;
 		m_unk0x28 = p_a;
@@ -23,7 +23,7 @@ struct sUnk0x535398Desc {
 
 	sPlacementDesc m_placement; // 0x00
 	float m_unk0x28;            // 0x28
-	sVec3 m_unk0x2c;            // 0x2c
+	Vector m_unk0x2c;            // 0x2c
 };
 
 // Physical body derived from cUnk0x54 (constructor 0x4a6070, vtable 0x535398, 0x128 bytes): the
@@ -42,7 +42,7 @@ public:
 	virtual int VTable0x00(int p_a);                 // 0x00: 0x42f210
 	virtual int VTable0x04();                        // 0x04: 0x42f230
 	// FUNCTION: LEGORACERS2 0x42f2b0
-	virtual sVec3* GetPos()                          // 0x14: 0x42f2b0
+	virtual Vector* GetPos()                          // 0x14: 0x42f2b0
 	{
 		if (!m_unk0xa4) {
 			return &m_pos;
@@ -66,7 +66,7 @@ public:
 		return GetAttachedQ();
 	}
 	// FUNCTION: LEGORACERS2 0x42f310
-	virtual void SetPos(const sVec3* p_pos)          // 0x20: 0x42f310
+	virtual void SetPos(const Vector* p_pos)          // 0x20: 0x42f310
 	{
 		if (!m_unk0xa4) {
 			m_pos = *p_pos;
@@ -96,7 +96,7 @@ public:
 		m_unk0x5c = *GetPos();
 		m_unk0x68 = *GetRot();
 	}
-	virtual int VTable0x44(sVec3* p_pos, sQuat* p_rot); // 0x44: 0x42f1d0
+	virtual int VTable0x44(Vector* p_pos, sQuat* p_rot); // 0x44: 0x42f1d0
 	virtual ~cMobileBody() {}                       // 0x48
 	virtual void VTable0x4c();                       // 0x4c: 0x42f240
 
@@ -106,38 +106,38 @@ public:
 	int StandardPreparePhysics();                    // collect gravity (and clear forces when fixed); returns 0
 	void FUN_004a6710();                   // sleep test
 	int StandardUpdatePhysics();                    // integrate one step; returns 1 if the body moved
-	void GetOffsetFromParentVelWS(const sVec3* p_rel, sVec3* p_out); // velocity of the point p_rel (in this body's frame) of the parent
-	sVec3* FUN_004a6e00();                 // world position of an attached body (static result)
+	void GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out); // velocity of the point p_rel (in this body's frame) of the parent
+	Vector* FUN_004a6e00();                 // world position of an attached body (static result)
 	sMatrix33* GetAttachedMat();             // world matrix of an attached body (static result)
 	sQuat* GetAttachedQ();                 // world rotation of an attached body (static result)
-	void SetAttachedPos(const sVec3* p_pos); // set the position of an attached body
+	void SetAttachedPos(const Vector* p_pos); // set the position of an attached body
 	void FUN_004a7130(const sQuat* p_rot); // set the rotation of an attached body
 
 	// The body itself. Called on an object that derives from cMobileBody, it adjusts `this` without the null
 	// check a pointer conversion gets.
 	cMobileBody* FUN_inline_MobileBody() { return this; }
-	sVec3& FUN_inline_GetVel() { return m_unk0xfc; } // cMobilePhysics::GetVel (PS2 inline)
-	sVec3* FUN_inline_GetPos() { return !m_unk0xa4 ? &m_pos : FUN_004a6e00(); }
+	Vector& FUN_inline_GetVel() { return m_unk0xfc; } // cMobilePhysics::GetVel (PS2 inline)
+	Vector* FUN_inline_GetPos() { return !m_unk0xa4 ? &m_pos : FUN_004a6e00(); }
 	sQuat* FUN_inline_GetRot() { return !m_unk0xa4 ? &m_rot : GetAttachedQ(); }
 
-	sVec3 m_unk0x5c;                    // 0x5c position stored by VTable0x40
+	Vector m_unk0x5c;                    // 0x5c position stored by VTable0x40
 	sQuat m_unk0x68;                    // 0x68 rotation stored by VTable0x40
 	sUnk0x535398Desc* m_unk0x78;        // 0x78 the description
-	sVec3 m_unk0x7c;                    // 0x7c position relative to the parent
+	Vector m_unk0x7c;                    // 0x7c position relative to the parent
 	sQuat m_unk0x88;                    // 0x88 rotation relative to the parent
 	int m_unk0x98;                      // 0x98 previous parent id
 	int m_unk0x9c;                      // 0x9c id (object counter / parent's id)
 	unsigned char m_unk0xa0;            // 0xa0
 	unsigned char m_unk0xa1;            // 0xa1
 	cMobileBody* m_unk0xa4;             // 0xa4 parent body
-	sVec3 m_unk0xa8;                    // 0xa8 linear momentum
-	sVec3 m_unk0xb4;                    // 0xb4 angular momentum
-	sVec3 m_unk0xc0;                    // 0xc0 velocity
-	sVec3 m_unk0xcc;                    // 0xcc angular velocity
+	Vector m_unk0xa8;                    // 0xa8 linear momentum
+	Vector m_unk0xb4;                    // 0xb4 angular momentum
+	Vector m_unk0xc0;                    // 0xc0 velocity
+	Vector m_unk0xcc;                    // 0xcc angular velocity
 	sMatrix33 m_unk0xd8;                // 0xd8 world inverse inertia tensor
-	sVec3 m_unk0xfc;                    // 0xfc force
-	sVec3 m_unk0x108;                   // 0x108 torque
-	sVec3 m_unk0x114;                   // 0x114 inverse inertia (body frame diagonal)
+	Vector m_unk0xfc;                    // 0xfc force
+	Vector m_unk0x108;                   // 0x108 torque
+	Vector m_unk0x114;                   // 0x114 inverse inertia (body frame diagonal)
 	float m_unk0x120;                   // 0x120 mass
 	float m_unk0x124;                   // 0x124 1 / mass
 };

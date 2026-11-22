@@ -36,7 +36,7 @@ public:
 	virtual void VTable0x14() {}
 	virtual void VTable0x18() {}
 	virtual void VTable0x1c() {}
-	virtual void FUN_SetPos(const sVec3* p_pos) {} // 0x20
+	virtual void FUN_SetPos(const Vector* p_pos) {} // 0x20
 	virtual void FUN_SetRot(const sQuat* p_rot) {} // 0x24
 };
 
@@ -48,7 +48,7 @@ public:
 	virtual void VTable0x08() {}
 	virtual void VTable0x0c() {}
 	virtual void VTable0x10() {}
-	virtual const sVec3* FUN_GetPos() { return 0; } // 0x14
+	virtual const Vector* FUN_GetPos() { return 0; } // 0x14
 	virtual void VTable0x18() {}
 	virtual sQuat* FUN_GetRot() { return 0; }       // 0x1c
 };
@@ -140,9 +140,9 @@ public:
 	void SetNextExpression(int p_state, float p_length);
 	void StartMotion(int p_a);
 	void FUN_0047c930();
-	void FUN_0047c940(const sVec3* p_pos);
+	void FUN_0047c940(const Vector* p_pos);
 	void SetOrientation(const sQuat* p_rot);
-	void FUN_0047c9c0(cCamTarget* p_target, const sVec3* p_offset);
+	void FUN_0047c9c0(cCamTarget* p_target, const Vector* p_offset);
 	void SetupPodiumActor();
 
 	void SetSkeleton(sCamOwner* p_owner); // out of line (called by the cutscene)
@@ -170,7 +170,7 @@ public:
 	cUnk0x4d62b0* m_camera;  // 0x7c
 	int m_following;         // 0x80
 	cCamTarget* m_target;    // 0x84
-	sVec3 m_offset;          // 0x88
+	Vector m_offset;          // 0x88
 };
 
 extern float g_unk0x572b58; // written by another unit

@@ -40,7 +40,7 @@ public:
 	virtual void VTable0x14();
 	virtual void VTable0x18();
 	virtual void VTable0x1c();
-	virtual void VTable0x20(const sVec3* p_pos);
+	virtual void VTable0x20(const Vector* p_pos);
 	virtual void VTable0x24(const sQuat* p_rot);
 };
 
@@ -59,17 +59,17 @@ void FUN_0047f910(const char* p_name);
 
 class cFoyerStartPos;
 
-// sVec3 cleared by its constructor.
-struct sFoyerVec3Zero : public sVec3 {
+// Vector cleared by its constructor.
+struct sFoyerVec3Zero : public Vector {
 	sFoyerVec3Zero()
 	{
 		m_x = 0;
 		m_y = 0;
 		m_z = 0;
 	}
-	void operator=(const sVec3& p_other)
+	void operator=(const Vector& p_other)
 	{
-		*(sVec3*) this = p_other;
+		*(Vector*) this = p_other;
 	}
 };
 
@@ -142,7 +142,7 @@ public:
 	void GoToBonus(int p_a, int p_b);
 	void DoScreenFade(int p_a);
 	void FreezePlayers(int p_a);
-	int GetTargetPos(sVec3* p_out);
+	int GetTargetPos(Vector* p_out);
 	void SetTargetPos(int p_a);
 	void SetFoyerTargetTrigger(int p_i);
 	void FUN_0043ad10(int p_i);

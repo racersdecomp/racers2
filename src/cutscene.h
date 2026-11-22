@@ -81,7 +81,7 @@ struct sCutsceneSlot {
 // Something with a position (0x58) and a rotation (0x64).
 struct sCutscenePlaced {
 	char m_unk0x00[0x58];
-	sVec3 m_pos; // 0x58
+	Vector m_pos; // 0x58
 	sQuat m_rot; // 0x64
 };
 
@@ -97,7 +97,7 @@ public:
 	virtual void VTable0x14();
 	virtual void VTable0x18();
 	virtual void VTable0x1c();
-	virtual void VTable0x20(sVec3* p_pos);
+	virtual void VTable0x20(Vector* p_pos);
 	virtual void VTable0x24(sQuat* p_rot);
 };
 
@@ -164,9 +164,9 @@ public:
 class cCutsceneTarget : public cObject {
 public:
 	virtual int VTable0x50();
-	virtual sVec3* VTable0x54();                  // position
+	virtual Vector* VTable0x54();                  // position
 	virtual sQuat* VTable0x58();                  // rotation
-	virtual void VTable0x5c(sVec3* p_pos, int p_flag);
+	virtual void VTable0x5c(Vector* p_pos, int p_flag);
 	virtual void VTable0x60(sQuat* p_rot, int p_flag);
 	virtual void VTable0x64();
 	virtual void VTable0x68();
@@ -255,7 +255,7 @@ public:
 	int m_unk0x9e8;                   // 0x9e8
 	int m_unk0x9ec;                   // 0x9ec
 	int m_unk0x9f0;                   // 0x9f0
-	sVec3 m_unk0x9f4;                 // 0x9f4
+	Vector m_unk0x9f4;                 // 0x9f4
 	sQuat m_unk0xa00;                 // 0xa00
 	int m_unk0xa10;                   // 0xa10
 	float m_unk0xa14;                 // 0xa14

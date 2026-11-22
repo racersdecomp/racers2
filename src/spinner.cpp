@@ -31,11 +31,11 @@ void cSpinner::CalculateRotationQuat()
 	m_angle = ((g_pi * m_speed * 2.0f) * (1.0f / 60.0f)) * FRAME_TIME;
 	m_axis.FUN_004a4c80();
 
-	// sQuat (stubs.h) does not derive from sVec3 yet, hence the casts.
+	// sQuat (stubs.h) does not derive from Vector yet, hence the casts.
 	float half = m_angle * 0.5f;
 	sQuat rot;
-	(sVec3&) rot = m_axis;
-	(sVec3&) rot *= (float) sin(half);
+	(Vector&) rot = m_axis;
+	(Vector&) rot *= (float) sin(half);
 	rot.m_w = (float) cos(half);
 	m_rot = rot;
 	m_rot.Normalise();
@@ -76,11 +76,11 @@ void cSpinner::InitialiseObject()
 		if (m_parent) {
 			cSpinnerBodyView* body = FUN_inline_Body();
 			if (body) {
-				sVec3* pos = body->VTable0x14();
-				// match-only: the plain sVec3 copy lets the m_offset load rise above these stores (Q6)
-				*(sVec3*) &m_basePos = *pos;
-				sVec3 p = *pos;
-				sVec3& dir = FUN_inline_Desc()->m_direction;
+				Vector* pos = body->VTable0x14();
+				// match-only: the plain Vector copy lets the m_offset load rise above these stores (Q6)
+				*(Vector*) &m_basePos = *pos;
+				Vector p = *pos;
+				Vector& dir = FUN_inline_Desc()->m_direction;
 				FUN_inline_AddScaled(p, dir, m_offset);
 				body->VTable0x20(&p);
 			}
@@ -111,7 +111,7 @@ int cSpinner::VTable0x18(float p_dt)
 					m_direction = -direction;
 				}
 
-				sVec3 p = m_basePos;
+				Vector p = m_basePos;
 				float offset = m_offset;
 				p.m_x = offset * desc->m_direction.m_x + p.m_x;
 				p.m_y = offset * desc->m_direction.m_y + p.m_y;
@@ -120,8 +120,8 @@ int cSpinner::VTable0x18(float p_dt)
 			}
 
 			if (FUN_inline_Body()->VTable0x00(0)) {
-				sVec3& spin = body->m_unk0xcc;
-				sVec3& move = body->m_unk0xc0;
+				Vector& spin = body->m_unk0xcc;
+				Vector& move = body->m_unk0xc0;
 				spin = desc->m_axis;
 				spin *= ((g_pi * 2.0f) * (1.0f / 60.0f)) * desc->m_speed;
 				move = desc->m_direction;
