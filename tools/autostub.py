@@ -126,7 +126,10 @@ class Generator:
 		sdk = sdk_baseclasses(bdir)
 		self.sdk = lr2ann.HeaderIndex(sorted(glob.glob(os.path.join(sdk, '*.h')))) if sdk and os.path.isdir(sdk) else None
 		self.annotated = {}
-		for p, n, kind, addr, rest in lr2ann.scan(annotation_dirs, exclude=[outpath, os.path.join(os.path.dirname(srcdir), 'third_party', 'strmbase', 'library_folds_auto.h')]):
+		# library_folds_auto.h (tools/foldsyms.py output of the last link of ANY build dir of this tree) is NOT an
+		# annotation source: with it the stubs of pinned survivors vanish, the relink drops the pin, and the next run
+		# regenerates them (stubs_auto.cpp flipped between builds).
+		for p, n, kind, addr, rest in lr2ann.scan(annotation_dirs, exclude=[outpath] + glob.glob(os.path.join(os.path.dirname(srcdir), 'third_party', '*', 'library_folds_auto.h'))):
 			self.annotated.setdefault(addr, (os.path.relpath(p, os.path.dirname(srcdir)).replace('\\', '/'), n))
 		self.fstarts = load_function_starts()
 
@@ -450,7 +453,7 @@ def main():
 	bdir, src = os.path.abspath(args.build), os.path.abspath(args.src)
 	outpath = os.path.join(src, OUT_NAME)
 	table, keep = load_table(args.table or os.path.join(args.root, 'tools', 'stub_addresses.txt'))
-	ann_dirs = [src] + [os.path.join(os.path.dirname(src), 'third_party'), os.path.join(bdir, 'foldsyms')]
+	ann_dirs = [src] + [os.path.join(os.path.dirname(src), 'third_party')]
 	gen = Generator(src, outpath, table, bdir, ann_dirs)
 	gen.keep = keep
 	report = os.path.join(bdir, 'autostub_report.txt')
