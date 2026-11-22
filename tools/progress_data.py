@@ -39,8 +39,9 @@ MILESTONES = [
     ('Engine units and game code', 'done', 'Every hand-written game function is written: 5374 of them; the other 132 are compiler-generated, folded or split pieces that need no source of their own'),
     ('Decompile WinMain', 'done', 'The real entry point replaces the placeholder; the rebuilt exe starts on its own'),
     ('Run a build made only from our source', 'done', 'The rebuilt exe boots to the main menu and runs a scripted arcade race, compared frame by frame with the original'),
-    ('Byte-match the remaining functions', 'active', 'About 750 functions are still not byte-identical; most differ only in register choice, instruction order or stack slots. From 2026-11-21 the exact count includes 198 one-byte paired thunks, which is the step in the history chart'),
-    ('Compiler research', 'active', 'Working out the instruction scheduler of the original compiler, stack-slot and register tie-break models so the last functions can be matched from source'),
+    ('Byte-match the remaining functions', 'active', '{IDENT} of {GAME} game functions are byte-identical; {NOTYET} are not yet. A per-function census of the differences shows most are instruction order, floating-point order or a few extra instructions; register choice is a small class, and 147 functions were a single difference away. From 2026-11-21 the exact count includes 198 one-byte paired thunks, which is the step in the history chart'),
+    ('Compiler research', 'active', 'Worked out so far: the instruction scheduler, register tie-breaks, how identifier names decide the layout of uninitialised data, and the counter behind hidden static-initialisation guards. These feed the last functions and the naming pass'),
+    ('Apply original identifier names', 'active', 'Dry run in progress: placeholder names are paired with original identifiers by kind (globals, types, functions, virtuals, members) and every match that moves is measured before anything is applied. A change shown to be correct is kept even where it costs a match elsewhere, so the exact count can dip during this pass'),
 ]
 
 
@@ -151,7 +152,14 @@ def main():
         agg[k][0] += 1; agg[k][1] += size
     assets = [{'kind': k, 'files': v[0], 'bytes': v[1]} for k, v in sorted(agg.items(), key=lambda kv: -kv[1][1])]
 
-    milestones = [{'order': i + 1, 'milestone': m, 'status': s, 'detail': d} for i, (m, s, d) in enumerate(MILESTONES)]
+    # counts in milestone text are computed (tl) so they cannot go stale; the text is public: counts and wording only
+    mcounts = {'{IDENT}': str(tl['identical_functions']), '{GAME}': str(len(gfns)),
+               '{NOTYET}': str(len(gfns) - tl['identical_functions'])}
+    def mtext(t):
+        for k, v in mcounts.items():
+            t = t.replace(k, v)
+        return t
+    milestones = [{'order': i + 1, 'milestone': m, 'status': s, 'detail': mtext(d)} for i, (m, s, d) in enumerate(MILESTONES)]
 
     for name, rows in (('summary', summary), ('regions', regions), ('assets', assets), ('milestones', milestones)):
         with open(os.path.join(OUT, name + '.json'), 'w') as fh:
