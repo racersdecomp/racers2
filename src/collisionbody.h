@@ -29,7 +29,7 @@ public:
 	int Intersect(scOBox* p_other);              // box vs box: adds a contact
 	Vector* FUN_00506a30(Vector* p_out);                   // minimum corner of the axis-aligned bounds
 	Vector* FUN_00506b90(Vector* p_out);                   // maximum corner
-	float FindCollisionDepth(float* p_origin, float* p_dir);    // ray distance to the box faces
+	float FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) const; // ray distance to the box faces (PS2 signature)
 	void BuildBoundingBox(int p_a, int p_b, int p_c, int p_d); // bounds of a list of bodies (list, count, min, max)
 
 	Vector m_centre;  // 0x00

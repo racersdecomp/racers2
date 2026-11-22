@@ -224,8 +224,8 @@ int cWeaponOilslick::FUN_00488d90()
 	u.m_y = n.m_x * hit.m_z;
 	w.FUN_inline_Cross(n, u);
 	w *= k_unk0x533918;
-	m_quad.m_v[3].m_pos = w;
 	u *= k_unk0x533918;
+	m_quad.m_v[3].m_pos = w;
 	w *= -1.0f;
 	m_quad.m_v[0].m_pos = w;
 	m_quad.m_v[2].m_pos = u;
