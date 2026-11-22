@@ -2,18 +2,18 @@
 
 #include "maths.h"
 
-// Compilation unit 0x4cd7a0 - 0x4cdd50: cUnk0x531adc. 0x4cd7a0 (jmp thunk) / 0x4cd7b0: the
+// Compilation unit 0x4cd7a0 - 0x4cdd50: cPassiveForceObject. 0x4cd7a0 (jmp thunk) / 0x4cd7b0: the
 // compiler-generated maths.h 2 pi initialiser (not annotated).
 
 // FUNCTION: LEGORACERS2 0x4cd7c0
-cUnk0x531adc::cUnk0x531adc() : m_unk0x5c(0, 0, 0)
+cPassiveForceObject::cPassiveForceObject() : m_unk0x5c(0, 0, 0)
 {
 	m_ends[0].Initialise(0);
 	m_ends[1].Initialise(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4cd820
-int cUnk0x531adc::ForceObjectIsSleeping()
+int cPassiveForceObject::ForceObjectIsSleeping()
 {
 	int i;
 	cMaterialPoint* end;
@@ -28,7 +28,7 @@ int cUnk0x531adc::ForceObjectIsSleeping()
 }
 
 // FUNCTION: LEGORACERS2 0x4cd870
-void cUnk0x531adc::GetWorldPositionDiff(Vector* p_out)
+void cPassiveForceObject::GetWorldPositionDiff(Vector* p_out)
 {
 	Vector p;
 	m_ends[0].GetWorldPos(&p);
@@ -37,7 +37,7 @@ void cUnk0x531adc::GetWorldPositionDiff(Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4cd8c0
-void cUnk0x531adc::GetWorldVelocityDiff(Vector* p_out)
+void cPassiveForceObject::GetWorldVelocityDiff(Vector* p_out)
 {
 	Vector v;
 	m_ends[0].GetWorldVel(p_out);
@@ -46,7 +46,7 @@ void cUnk0x531adc::GetWorldVelocityDiff(Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4cd910
-void cUnk0x531adc::ApplyForce(int p_reverse)
+void cPassiveForceObject::ApplyForce(int p_reverse)
 {
 	if (ForceObjectIsSleeping()) {
 		return;
@@ -94,7 +94,7 @@ void cUnk0x531adc::ApplyForce(int p_reverse)
 }
 
 // FUNCTION: LEGORACERS2 0x4cdb00
-void cUnk0x531adc::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
+void cPassiveForceObject::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
 {
 	for (int i = 0; i < 2; i++) {
 		cUnk0x54RigidView* body = p_desc->m_body[i];

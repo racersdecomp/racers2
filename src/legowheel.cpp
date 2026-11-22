@@ -99,7 +99,7 @@ int cLegoWheel::VTable0x50()
 // cLegoWheel::`scalar deleting destructor'
 
 // SYNTHETIC: LEGORACERS2 0x44b3b0
-// cUnk0x531adc::`scalar deleting destructor'
+// cPassiveForceObject::`scalar deleting destructor'
 
 // The update: the cWheel one (suspension spring, tyre friction, driving the constraint) plus the road
 // surface lookup and the skid mark / dust effects.
