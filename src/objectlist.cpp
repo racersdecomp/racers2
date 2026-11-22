@@ -20,7 +20,7 @@ cObject** g_objectList = g_unk0x578b68;
 unsigned int g_objectListCapacity = 0x20;
 
 // GLOBAL: LEGORACERS2 0x5499b8
-int g_unk0x5499b8 = 1;
+int cObject::ObjectsNeedOccluding = 1;
 
 // GLOBAL: LEGORACERS2 0x5499bc
 int g_unk0x5499bc = 1;
@@ -92,7 +92,7 @@ cObject::~cObject()
 // FUNCTION: LEGORACERS2 0x4a2f10
 void cObject::InitialiseObject()
 {
-	g_unk0x5499b8 = 1;
+	ObjectsNeedOccluding = 1;
 
 	int first = 1;
 	if ((m_flags & 0x800000) == 0x800000) {
