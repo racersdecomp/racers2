@@ -163,6 +163,10 @@ float* g_unk0x67b864;
 float* g_unk0x67b84c;
 // GLOBAL: LEGORACERS2 0x67b848
 float* g_unk0x67b848;
+// GLOBAL: LEGORACERS2 0x67b850
+int g_unk0x67b850;
+// GLOBAL: LEGORACERS2 0x67bae8
+int g_unk0x67bae8;
 // GLOBAL: LEGORACERS2 0x67b868
 sOcclusionGrid g_unk0x67b868[0x20];
 
@@ -860,33 +864,30 @@ int cOcclusionDeterminer::FUN_004d4520(float* p_box)
 		}
 	}
 
-	// Names and declaration order from the PS2 symbol data; the two flag accumulators are statics as well.
-	static sOcclusionCorners Corners;
-	static float* pCorner;
-	static float* pCornerEnd = &Corners.m_corner[7].m_x;
-	static int ClipFlags;
-	static int ClipFlagsOr;
-	static int ClipFlagsAnd;
-	ClipFlagsOr = 0;
-	ClipFlagsAnd = -1;
-	((cOcclusionGridInfo*) p_box)->FUN_004d5cd0((float*) Corners.m_corner);
-	for (pCorner = (float*) Corners.m_corner; pCorner <= pCornerEnd; pCorner += 3) {
+	static sOcclusionCorners s_corners;
+	static float* s_cursor;
+	static int s_mask;
+	static float* s_end = &s_corners.m_corner[7].m_x;
+	g_unk0x67bae8 = 0;
+	g_unk0x67b850 = -1;
+	((cOcclusionGridInfo*) p_box)->FUN_004d5cd0((float*) s_corners.m_corner);
+	for (s_cursor = (float*) s_corners.m_corner; s_cursor <= s_end; s_cursor += 3) {
 		for (i = 0; i < f->m_count; i++) {
-			float d = DIST(f->m_normals[i], f->m_points[i], pCorner);
+			float d = DIST(f->m_normals[i], f->m_points[i], s_cursor);
 			if ((*(unsigned int*) &d & 0x80000000) != 0) {
-				ClipFlags = 1 << i;
+				s_mask = 1 << i;
 				goto next;
 			}
 		}
-		ClipFlags = 0;
+		s_mask = 0;
 	next:
-		ClipFlagsOr = ClipFlagsOr | ClipFlags;
-		ClipFlagsAnd = ClipFlagsAnd & ClipFlags;
+		g_unk0x67bae8 = g_unk0x67bae8 | s_mask;
+		g_unk0x67b850 = g_unk0x67b850 & s_mask;
 	}
-	if (ClipFlagsOr == 0) {
+	if (g_unk0x67bae8 == 0) {
 		return 0;
 	}
-	return ClipFlagsAnd != 0 ? 4 : 8;
+	return g_unk0x67b850 != 0 ? 4 : 8;
 }
 
 // Sets up the camera frustum in terrain space and classifies the boxes of the top level (and
