@@ -393,23 +393,22 @@ int cBodypartManager::GetLegsID(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x44df70
-void cBodypartManager::GetCharacterInfo(const char* p_name, void* p_indices)
+void cBodypartManager::GetCharacterInfo(char* p_name, sCharacterInfo& p_info)
 {
-	sCharPartIndices* p_out = (sCharPartIndices*) p_indices;
 	int kind;
 
-	p_out->m_unk0x00 = GetHeadID(p_name, &kind);
-	p_out->m_unk0x08 = GetTorsoID(p_name, &kind);
+	p_info.m_headID = GetHeadID(p_name, &kind);
+	p_info.m_torsoID = GetTorsoID(p_name, &kind);
 	if (kind == 0) {
-		p_out->m_unk0x0c = GetLegsID(p_name);
-		p_out->m_unk0x04 = p_out->m_unk0x00;
+		p_info.m_legsID = GetLegsID(p_name);
+		p_info.m_faceID = p_info.m_headID;
 		return;
 	}
 	if (kind == 1) {
-		p_out->m_unk0x04 = -1;
+		p_info.m_faceID = -1;
 		return;
 	}
-	p_out->m_unk0x04 = -2;
+	p_info.m_faceID = -2;
 }
 
 // FUNCTION: LEGORACERS2 0x44dfe0
