@@ -349,6 +349,11 @@ sMenuString g_unk0x55e8a0[2] = {
 // GLOBAL: LEGORACERS2 0x55e898
 float g_unk0x55e898 = g_unk0x52fa80 * 0.05f;
 
+// The arrays of sKeyChar above are built through the compiler's default constructor closure (the
+// one constructor has a default argument), a void function: hence no `mov eax, ecx`.
+// SYNTHETIC: LEGORACERS2 0x4154d0
+// sKeyChar::`default constructor closure'
+
 // FUNCTION: LEGORACERS2 0x415570
 const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index)
 {
