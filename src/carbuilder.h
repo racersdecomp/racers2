@@ -147,7 +147,7 @@ public:
 	void InitialiseObject();                  // 0x4011b0 slot 4: create the bricks
 	void ShutDownObject();                  // 0x401420 slot 7: destroy the bricks
 
-	void Update(int p_unused, sBrickInput* p_input);
+	void Update(float p_time, sBrickInput* p_input);
 	int ChangeBrickToNewUniqueBlock(int p_brick, int p_rot);
 	int ActivateANewBrick(int p_brick, int p_rot);
 	void DeselectCurrentBrick();
