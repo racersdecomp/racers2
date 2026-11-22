@@ -97,11 +97,7 @@ cNetworkControl::cNetworkControl(sObjectDesc* p_desc)
 	m_state = 1;
 }
 
-// FUNCTION: LEGORACERS2 0x493680
-int cNetworkControl::VTable0x50()
-{
-	return sizeof(*this);
-}
+// 0x493680 cNetworkControl::VTable0x50 is in-class (header).
 
 // FUNCTION: LEGORACERS2 0x4936d0
 void cNetworkControl::FUN_004936d0()
