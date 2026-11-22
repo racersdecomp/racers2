@@ -41,10 +41,10 @@ inline void FUN_inline_SetHidden(unsigned int* p_flags)
 
 // Defined further down, where the original has its initialiser 0x4899b0: its name string follows the
 // strings of the functions before it (D14).
-extern cWeaponPickupFactory g_weaponPickupFactory;
+extern cRegisterWeaponPickup g_weaponPickupFactory;
 
 // GLOBAL: LEGORACERS2 0x575920
-sMobileDescBitsInit MyInitSpinBrickGM = sMobileDescBitsInit(sObjectDescHeader(2, sName24("PowerupBrick"), sName24(g_unk0x553888)),
+sMobileDescBitsInit MyInitSpinBrickGM = sMobileDescBitsInit(sObjectDescHeader(2, String24("PowerupBrick"), String24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\common\\models\\pickups\\yellow_brick.md2"), 0);
@@ -84,7 +84,7 @@ void cWeaponPickup::FUN_004a2f10()
 		m_child = new cGeneralMobile(8, (sGeneralMobileDesc*) &MyInitSpinBrickGM);
 		m_child->m_flags |= 0x400000;
 		cPS2SoundInterface* sound = FUN_004af2f0(1);
-		static sName24 s_name = sName24("Rev");
+		static String24 s_name = String24("Rev");
 		static sFileName s_file = sFileName("Game Data\\sounds\\common\\weppick.vag");
 		sSoundDesc desc(s_name, s_file, m_name);
 		sound->VTable0x34(&desc, this, zero);
@@ -147,7 +147,7 @@ int cWeaponPickup::VTable0x18(float p_time)
 		}
 		break;
 	case 2:
-		FUN_004898a0(p_time);
+		UpdateFloatingBrick(p_time);
 		p_time = p_time + m_timer;
 		m_timer = p_time;
 		if (p_time > 0.05f) {
@@ -192,7 +192,7 @@ void cWeaponPickup::SetStatus(int p_state)
 		m_timer = 0.0f;
 		m_state = 2;
 		FUN_004b9850(handle);
-		FUN_004898a0(0.0f);
+		UpdateFloatingBrick(0.0f);
 		return;
 	case 1:
 		m_state = 1;
@@ -266,7 +266,7 @@ struct sPickupVec3 : public sVec3 {
 };
 
 // FUNCTION: LEGORACERS2 0x4898a0
-void cWeaponPickup::FUN_004898a0(float p_dt)
+void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 {
 	sVec3 pos = *((cUnk0x54*) ((char*) this + 0x58))->GetPos();
 	float t = p_dt + m_unk0xc8;
@@ -285,15 +285,15 @@ void cWeaponPickup::FUN_004898a0(float p_dt)
 void cWeaponPickup::Render()
 {
 	if (IsVisible() != 0) {
-		g_unk0x5544a4->FUN_004911e0(this);
+		g_unk0x5544a4->RenderPickupBand(this);
 	}
 }
 
 // GLOBAL: LEGORACERS2 0x575900
-cWeaponPickupFactory g_weaponPickupFactory = cWeaponPickupFactory("cWeaponPickup");
+cRegisterWeaponPickup g_weaponPickupFactory = cRegisterWeaponPickup("cWeaponPickup");
 
 // FUNCTION: LEGORACERS2 0x4899d0
-cObject* cWeaponPickupFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterWeaponPickup::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWeaponPickup(p_desc);
 }

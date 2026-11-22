@@ -375,7 +375,7 @@ void cObjectList::FUN_004a3580()
 {
 	ReallocList(0);
 	EnsureHeirarchyOrder();
-	FUN_004a6190();
+	ResetPhysicsValues();
 
 	for (unsigned int i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
@@ -398,7 +398,7 @@ void cObjectList::ReInitialiseAllObjects()
 	ReallocList(0);
 	EnsureHeirarchyOrder();
 	pCollisionSystem->VTable0x18();
-	FUN_004a6190();
+	ResetPhysicsValues();
 
 	for (i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
@@ -467,7 +467,7 @@ void cObjectList::FUN_004a3710()
 }
 
 // FUNCTION: LEGORACERS2 0x4a3780
-cObject* cObjectList::FUN_004a3780(const sName24* p_name, int p_unused, cBitSet* p_mask)
+cObject* cObjectList::FUN_004a3780(const String24* p_name, int p_unused, cLayerMask* p_mask)
 {
 	cObject* result = 0;
 	for (unsigned int i = 0; i < g_objectCount; i++) {
@@ -485,13 +485,13 @@ cObject* cObjectList::FUN_004a3780(const sName24* p_name, int p_unused, cBitSet*
 }
 
 // FUNCTION: LEGORACERS2 0x4a37f0
-cObject* FUN_004a37f0(const sName24* p_name, int p_unused, cBitSet* p_mask)
+cObject* FUN_004a37f0(const String24* p_name, int p_unused, cLayerMask* p_mask)
 {
 	return cObjectList::GetpObjList()->FUN_004a3780(p_name, p_unused, p_mask);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3810
-void cFrameTimer::ResetTimer(int p_a)
+void cGameLoopTimeController::ResetTimer(int p_a)
 {
 	m_ticks = 0;
 	m_usec = 0;
@@ -503,7 +503,7 @@ void cFrameTimer::ResetTimer(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4a3840
-int cFrameTimer::UpdateNewFrame(float* p_dt)
+int cGameLoopTimeController::UpdateNewFrame(float* p_dt)
 {
 	unsigned int sec;
 	unsigned int usec;
@@ -567,13 +567,13 @@ int cFrameTimer::UpdateNewFrame(float* p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x4a3a20
-int cBitSet::IsLayerOn(unsigned char p_bit)
+int cLayerMask::IsLayerOn(unsigned char p_bit)
 {
 	return (m_bits[p_bit >> 5] & (1 << (p_bit % 32))) != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3a60
-void cBitSet::FlipLayer(unsigned char p_bit)
+void cLayerMask::FlipLayer(unsigned char p_bit)
 {
 	int i = p_bit >> 5;
 	m_bits[i] ^= 1 << (p_bit % 32);
@@ -584,7 +584,7 @@ void AppMainLoop()
 {
 	float dt;
 	float time;
-	int total = TimeBar_Start(sName24("Total Time"));
+	int total = TimeBar_Start(String24("Total Time"));
 
 	if (GetApp()->VTable0x1c()) {
 		return;
@@ -598,12 +598,12 @@ void AppMainLoop()
 		list = cObjectList::GetpObjList();
 	}
 
-	cFrameTimer* frameTimer = FUN_inline_GetFrameTimer();
+	cGameLoopTimeController* frameTimer = FUN_inline_GetFrameTimer();
 
 	FUN_004e7b10();
 
 	while (frameTimer->UpdateNewFrame(&dt)) {
-		int handle = TimeBar_Start(sName24("Move All Time"));
+		int handle = TimeBar_Start(String24("Move All Time"));
 		list->FUN_004e7ae0((int*) &frameTimer->m_ticks);
 
 		if (g_objectListsValid != 1) {
@@ -614,7 +614,7 @@ void AppMainLoop()
 		list->MoveAllObjects(time);
 		TimeBar_Stop(handle);
 
-		handle = TimeBar_Start(sName24("Update All Time"));
+		handle = TimeBar_Start(String24("Update All Time"));
 		list->FUN_004a36c0(time);
 
 		if (GetApp()->VTable0x14()) {
@@ -625,7 +625,7 @@ void AppMainLoop()
 		TimeBar_Stop(handle);
 	}
 
-	int handle = TimeBar_Start(sName24("Update Sound Time"));
+	int handle = TimeBar_Start(String24("Update Sound Time"));
 	FUN_004af2f0(1)->VTable0x1c(frameTimer->m_ticks);
 	TimeBar_Stop(handle);
 	gPauseMode.UpdatePauseMode();

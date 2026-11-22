@@ -91,7 +91,7 @@ void cEffectSparkles::VTable0x0c(int)
 }
 
 // FUNCTION: LEGORACERS2 0x47ac40
-void cEffectSparkles::FUN_0047ac40(const sVec3* p_pos)
+void cEffectSparkles::StartSparkle(const sVec3* p_pos)
 {
 	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 3 && m_count != 500) {
 		sUnk0x67a318Node* n = g_unk0x67a318.GetParticle();

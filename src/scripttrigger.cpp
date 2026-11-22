@@ -23,7 +23,7 @@ const float g_unk0x53325c = 3.0f;
 float g_unk0x548688 = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x572d40
-sName24 g_unk0x572d40 = sName24("noname");
+String24 g_unk0x572d40 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x572d14
 float g_unk0x572d14
@@ -187,7 +187,7 @@ void cScriptTrigger::Activate()
 	int arg = m_cutscene1->m_unk0xad8;
 	void* player = FUN_0047e360()->m_unk0x5c;
 	if (arg != 0) {
-		if (checker->FUN_004119b0(arg) != 0) {
+		if (checker->PlayStoryContinuationScript(arg) != 0) {
 			m_cutscene1->Activate((cCutsceneTarget*) player, 1);
 			m_state = 1;
 			m_active = m_cutscene1;
@@ -228,13 +228,13 @@ void cScriptTrigger::Render()
 }
 
 // GLOBAL: LEGORACERS2 0x572d20
-cScriptTriggerFactory g_scriptTriggerFactory = cScriptTriggerFactory("cScriptTrigger");
+cRegisterScriptTrigger g_scriptTriggerFactory = cRegisterScriptTrigger("cScriptTrigger");
 
 // GLOBAL: LEGORACERS2 0x54868c
 cObjectFactory* g_unk0x54868c = &g_scriptTriggerFactory;
 
 // FUNCTION: LEGORACERS2 0x47ee00
-cObject* cScriptTriggerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterScriptTrigger::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cScriptTrigger((sScriptTriggerDesc*) p_desc);
 }

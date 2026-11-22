@@ -21,7 +21,7 @@ struct sAnmHeader {
 // SIZE 0x148
 struct sAnmEntry {
 	char m_path[0x100];  // 0x000 directory
-	sName24 m_name;      // 0x100 file name without the ".bsa"
+	String24 m_name;      // 0x100 file name without the ".bsa"
 	int m_used;          // 0x118
 	int m_refCount;      // 0x11c
 	void* m_data;        // 0x120 everything after the header
@@ -42,10 +42,10 @@ public:
 	cAnimHandler();
 	~cAnimHandler();
 
-	static cAnimHandler* FUN_004f63c0(); // acquire the shared instance
-	static void FUN_004f6410();       // release it
+	static cAnimHandler* GetHandler(); // acquire the shared instance
+	static void FreeHandler();       // release it
 
-	int FUN_004f64d0(const char* p_path, const sName24* p_name, int p_load); // find or add, returns the index or -1
+	int SetupAnimation(const char* p_path, const String24* p_name, int p_load); // find or add, returns the index or -1
 	void ActivateAnim(int p_index);   // add a reference, loading the file on the first one
 	void FreeAnim(int p_index);   // drop a reference, freeing the data on the last one
 
@@ -68,8 +68,8 @@ class cAnimPlayer {
 public:
 	cAnimPlayer(int p_numBones); // 0x4f6840
 	~cAnimPlayer();              // 0x4f68a0
-	void FUN_004f68c0(sAnmEntry* p_anim, float p_a, float p_b); // start an animation
-	void FUN_004f68f0(float p_dt, int p_flag);                   // advance
+	void Activate(sAnmEntry* p_anim, float p_a, float p_b); // start an animation
+	void UpdateAnim(float p_dt, int p_flag);                   // advance
 	void FUN_004f6dc0();
 
 	int m_anim;       // 0x00 nonzero while playing

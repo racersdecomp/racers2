@@ -107,7 +107,7 @@ void cLegoUniqueBlocks::InitialiseUniqueModelBlocks(int p_turn)
 				cModel* copy = new cModel;
 				FUN_inline_Variants(brick)[v].m_model = copy;
 				copy->FUN_004a9070(*model);
-				FUN_00404ff0(brick, v);
+				RotateUniqueModel(brick, v);
 				GridAlignUniqueModel(brick, v);
 			}
 			else {
@@ -209,7 +209,7 @@ cModel* cLegoUniqueBlocks::GetUniqueModel(int p_brick, int p_rot)
 // Turns the copy of the model by p_rot quarter turns about the vertical axis (positions, normals and
 // the texture coordinates of the pin / hole meshes) and rotates the bounding box.
 // FUNCTION: LEGORACERS2 0x404ff0
-void cLegoUniqueBlocks::FUN_00404ff0(sUniqueBrick* p_brick, int p_rot)
+void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 {
 	cModel* model = FUN_inline_Variants(p_brick)[p_rot].m_model;
 	int meshCount = model->m_groups->m_numMeshes;

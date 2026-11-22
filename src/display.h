@@ -10,12 +10,12 @@
 struct sMatrix33;
 struct sOverlaySpriteDesc;
 struct sSpriteQuad;
-struct sTgaImage;
+struct cTGABitmap;
 struct cRenderGroup;
 struct sModelMeshLayers;
 struct sVec3;
 class cTerrain2;
-struct sTerrainMip;
+struct sMapGrid;
 struct sUnk0x4c06d0;
 
 // Direct3D 8 display / renderer. One instance lives at 0x58b140 (constructed by the static
@@ -380,8 +380,8 @@ struct sRect {
 };
 
 // Source description of a texture upload (only the bytes the texture code reads are known).
-// Same layout as image.h's sTgaImage (m_palette, m_data, m_width, m_height, m_unk0x0c = bpp,
-// m_unk0x0d = levels, m_flags, m_unk0x10 = m_kind); TODO: use sTgaImage.
+// Same layout as image.h's cTGABitmap (m_palette, m_data, m_width, m_height, m_unk0x0c = bpp,
+// m_unk0x0d = levels, m_flags, m_unk0x10 = m_kind); TODO: use cTGABitmap.
 // SIZE 0x14
 struct sTextureSource {
 	void* m_palette;            // 0x00 256 x 4 bytes (b, g, r, a) for m_kind 2
@@ -658,8 +658,8 @@ public:
 	virtual void VTable0x0cc(int) = 0; // 0x0cc
 	virtual void VTable0x0d0() = 0; // 0x0d0
 	virtual int VTable0x0d4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag) = 0; // 0x0d4
-	virtual int VTable0x0d8(const char* p_name, const char* p_ext, sTgaImage* p_image) = 0; // 0x0d8
-	virtual int VTable0x0dc(const char* p_name, sTgaImage* p_image) = 0; // 0x0dc
+	virtual int VTable0x0d8(const char* p_name, const char* p_ext, cTGABitmap* p_image) = 0; // 0x0d8
+	virtual int VTable0x0dc(const char* p_name, cTGABitmap* p_image) = 0; // 0x0dc
 	virtual int VTable0x0e0(int p_id, sTextureSource* p_source, int, int) = 0; // 0x0e0
 	virtual void VTable0x0e4(int p_index) = 0; // 0x0e4
 	virtual int VTable0x0e8() = 0; // 0x0e8
@@ -777,8 +777,8 @@ public:
 	virtual void VTable0x0cc(int);                                         // 0x0cc: 0x4df230
 	virtual void VTable0x0d0();                                         // 0x0d0: 0x4df250
 	virtual int VTable0x0d4(int p_mode, int p_id, unsigned int p_width, unsigned int p_height, unsigned int p_levels, int* p_out, unsigned int p_flag); // 0x0d4: 0x4d9f20
-	virtual int VTable0x0d8(const char* p_name, const char* p_ext, sTgaImage* p_image); // 0x0d8: 0x4da5e0 build and save the mip chain
-	virtual int VTable0x0dc(const char* p_name, sTgaImage* p_image);    // 0x0dc: 0x4db650 save a normal map
+	virtual int VTable0x0d8(const char* p_name, const char* p_ext, cTGABitmap* p_image); // 0x0d8: 0x4da5e0 build and save the mip chain
+	virtual int VTable0x0dc(const char* p_name, cTGABitmap* p_image);    // 0x0dc: 0x4db650 save a normal map
 	virtual int VTable0x0e0(int p_id, sTextureSource* p_source, int, int); // 0x0e0: 0x4d9cb0
 	virtual void VTable0x0e4(int p_index);                              // 0x0e4: 0x4da1e0
 	virtual int VTable0x0e8();                                          // 0x0e8: 0x4aeb30 (device caps bit: texture format flag)
@@ -859,7 +859,7 @@ public:
 	int FUN_004aeac0(int p_rect, IDirect3DSurface8* p_surface, D3DLOCKED_RECT* p_out);
 	int FUN_004aeaf0(IDirect3DSurface8* p_surface);
 	void FUN_004d8950(const sTextureSource* p_src, sTextureSource* p_dst);
-	int FUN_004dac90(int p_level, sTgaImage* p_image); // box-filter mip level p_level
+	int FUN_004dac90(int p_level, cTGABitmap* p_image); // box-filter mip level p_level
 	unsigned char FUN_004db5c0(const unsigned char* p_palette, struct sMipColour p_colour); // nearest palette entry
 	int FUN_004aeb10(D3DSURFACE_DESC* p_desc, IDirect3DSurface8* p_surface);
 	void FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry* p_entry, D3DLOCKED_RECT* p_rect);
@@ -894,7 +894,7 @@ public:
 	int FUN_004dc000();
 	void FUN_004dc590(int p_value);
 	void FUN_004ec2c0(int p_value);
-	void FUN_004eb530(char** p_cursor, sTerrainMip* p_mip, int p_level, int* p_indexPos, int* p_vertexBase, int p_mode);
+	void FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* p_indexPos, int* p_vertexBase, int p_mode);
 
 	// Vertex / index buffer management (0x4e9400 - 0x4ea420, d3dbuffer.cpp).
 	int FUN_004e9420(int p_flags, int p_count, int p_texCount, int p_dynamic, cVertexBuffer* p_vertexBuffer);

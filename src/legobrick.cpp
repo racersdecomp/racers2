@@ -183,7 +183,7 @@ void cCarBrickManager::FUN_004a2f10()
 	gDetachedBricksManager.FUN_0043eac0();
 
 	static sBrickDesc s_desc(
-		sBrickDescHead(sObjectDescHeader(0, sName24("LegoBrick"), sName24(g_unk0x553888)), sBrickDescBody(sBrickPlacementC(sBrickVec3C(0.0f, 0.0f, 0.0f), sBrickQuatC(sBrickVec3C(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0.0f), 10.0f, sBrickVec3C(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
+		sBrickDescHead(sObjectDescHeader(0, String24("LegoBrick"), String24(g_unk0x553888)), sBrickDescBody(sBrickPlacementC(sBrickVec3C(0.0f, 0.0f, 0.0f), sBrickQuatC(sBrickVec3C(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0.0f), 10.0f, sBrickVec3C(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
 		this);
 
 	if ((m_flags & 0x800000) == 0) {
@@ -429,7 +429,7 @@ void cCarBrickManager::FUN_0043f4a0(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43f4e0
-int cCarBrickManager::FUN_0043f4e0(float p_a)
+int cCarBrickManager::DetatchNextBrick(float p_a)
 {
 	for (int i = 0; i < m_unk0x60; i++) {
 		if (((m_unk0x64[i]->m_unk0x1b0) & 1) != 0) {
@@ -737,7 +737,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		rot = spin;
 		((cMobileBody*) ((char*) this + 0x58))->SetPos(&pos);
 		((cMobileBody*) ((char*) this + 0x58))->SetRot(&rot);
-		g_unk0x55449c->m_unk0x60->FUN_0047ac40(&pos);
+		g_unk0x55449c->m_unk0x60->StartSparkle(&pos);
 		return 1;
 	}
 }

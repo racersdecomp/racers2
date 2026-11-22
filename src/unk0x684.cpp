@@ -9,10 +9,10 @@
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x46fab0/0x46fac0, g_twoPi at 0x571c68).
 
-// 0x46fad0 / 0x46fae0 is the initialiser of the sName24 "noname" at 0x571c70; 0x46faf0 / 0x46fb00
+// 0x46fad0 / 0x46fae0 is the initialiser of the String24 "noname" at 0x571c70; 0x46faf0 / 0x46fb00
 // and 0x46fb20 / 0x46fb30 initialise the floats at 0x571c60 and 0x571c64.
 // GLOBAL: LEGORACERS2 0x571c70
-sName24 g_unk0x571c70 = sName24("noname");
+String24 g_unk0x571c70 = String24("noname");
 
 // Divided at start-up from this unit's half (.data) / quarter (.rdata), so the inverse lives in .bss
 // (the gamestatics.h pattern, D15).
@@ -148,7 +148,7 @@ void cEffectCameraShaker::Update(float p_time)
 // FUNCTION: LEGORACERS2 0x46ff90
 void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, float p_c)
 {
-	sUnk0x684Item* item = FUN_00470090();
+	sUnk0x684Item* item = GetNextShake();
 	if (item) {
 		item->m_unk0x14 = item->m_unk0x10 = p_a;
 		item->m_unk0x20 = item->m_unk0x1c = p_b;
@@ -163,9 +163,9 @@ void cEffectCameraShaker::StartGlobalShake(float p_a, float p_b, float p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x470000
-void cEffectCameraShaker::FUN_00470000(int p_kind, const sVec3* p_pos, float p_a, float p_b, float p_c, float p_d)
+void cEffectCameraShaker::MakeAShake(int p_kind, const sVec3* p_pos, float p_a, float p_b, float p_c, float p_d)
 {
-	sUnk0x684Item* item = FUN_00470090();
+	sUnk0x684Item* item = GetNextShake();
 	if (item) {
 		sVec3 zero;
 		zero.m_x = 0;
@@ -184,7 +184,7 @@ void cEffectCameraShaker::FUN_00470000(int p_kind, const sVec3* p_pos, float p_a
 }
 
 // FUNCTION: LEGORACERS2 0x470090
-sUnk0x684Item* cEffectCameraShaker::FUN_00470090()
+sUnk0x684Item* cEffectCameraShaker::GetNextShake()
 {
 	if (m_count == 32) {
 		return 0;

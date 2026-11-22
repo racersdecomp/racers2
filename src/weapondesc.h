@@ -13,7 +13,7 @@
 struct sWeaponDescInit : public sMobileDescInit {
 	sWeaponDescInit(const sMobileDescInit& p_desc, const char* p_name) : sMobileDescInit(p_desc)
 	{
-		m_head.m_name = sName24(p_name);
+		m_head.m_name = String24(p_name);
 	}
 };
 

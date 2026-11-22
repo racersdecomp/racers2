@@ -112,13 +112,13 @@ public:
 	void PrepareEndState(int p_a);
 	int StateEndPause(float p_time);
 	int StateOutro(float p_time);
-	int FUN_00497a50(float p_time);
+	int StatePostAwardMenu(float p_time);
 	void SetUpHUD(sBonusHudSetup* p_setup);
 	void InitMapHUDItems();
 	void InitScoreHUDItems();
 	void FUN_00497d20();
 	void FUN_00498100();
-	void FUN_004981d0(sVec2* p_out, sVec3* p_pos);
+	void GetMapDotPosition(sVec2* p_out, sVec3* p_pos);
 
 	int m_unk0x58;                  // 0x58: pickups needed
 	int m_unk0x5c;                  // 0x5c: won

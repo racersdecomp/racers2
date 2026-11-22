@@ -38,7 +38,7 @@ char* g_unk0x54a50c[6] = {"_RT.TGA", "_LF.TGA", "_DN.TGA", "_UP.TGA", "_BK.TGA",
 char* g_unk0x54a524[6] = {"_RT.", "_LF.", "_DN.", "_UP.", "_BK.", "_FR."};
 
 // FUNCTION: LEGORACERS2 0x4bf920
-int cTextureItem::FUN_004bf920(char* p_name, sTgaImage* p_image)
+int cTextureItem::FUN_004bf920(char* p_name, cTGABitmap* p_image)
 {
 	char name[0x88];
 	int len = strlen(p_name);
@@ -53,13 +53,13 @@ int cTextureItem::FUN_004bf920(char* p_name, sTgaImage* p_image)
 		strcpy(suffix, "_NM.TGA");
 		g_renderer->VTable0xdc(name, p_image);
 		p_image->FUN_004f59c0();
-		return FUN_004bfa60(name, p_image);
+		return LoadMIPFile(name, p_image);
 	}
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4bfa60
-int cTextureItem::FUN_004bfa60(char* p_name, sTgaImage* p_image)
+int cTextureItem::LoadMIPFile(char* p_name, cTGABitmap* p_image)
 {
 	char name[0x84];
 	int len = strlen(p_name);
@@ -85,7 +85,7 @@ cTextureObject* cRenderer::CreateTGATexture(char* p_name, int p_type, int p_inde
 	int i;
 	cTextureItem* item;
 	int hash = FUN_004bffb0(p_name);
-	sTgaImage image;
+	cTGABitmap image;
 	if (*p_name == 0) {
 		p_mode = 0;
 	}
@@ -103,7 +103,7 @@ cTextureObject* cRenderer::CreateTGATexture(char* p_name, int p_type, int p_inde
 		if ((VTable0x114(i)->m_flags & 1) == 0) {
 			item = (cTextureItem*) VTable0x114(i);
 			item->m_unk0x06 |= 3;
-			item->FUN_004bfce0(p_name, p_type, p_mode);
+			item->Initialise(p_name, p_type, p_mode);
 			item->m_id = i;
 			if (p_load == 0 || item->VTable0x04() != 0) {
 				m_unk0xb4[hash] = item;
@@ -129,7 +129,7 @@ int FUN_004bffb0(char* p_str)
 }
 
 // FUNCTION: LEGORACERS2 0x4bfce0
-void cTextureItem::FUN_004bfce0(char* p_name, short p_a, unsigned char p_flag)
+void cTextureItem::Initialise(char* p_name, short p_a, unsigned char p_flag)
 {
 	unsigned char hash;
 	m_unk0x90 = (short) (char) (p_flag & 1) | (m_unk0x90 & 0xfffe);
@@ -147,7 +147,7 @@ int cTextureItem::FUN_004bfd70()
 	m_unk0x06 &= 0xfffd;
 	if (m_name[0] != 0) {
 		int len = strlen(m_name);
-		sTgaImage image;
+		cTGABitmap image;
 		if (m_unk0x8c == 9) {
 			int i;
 			for (i = len; i >= 0 && m_name[i] != '\\'; i--) {
@@ -160,7 +160,7 @@ int cTextureItem::FUN_004bfd70()
 			int face;
 			for (face = 0; face < 6; face++) {
 				strcpy(name + len - 4, g_unk0x54a50c[face]);
-				if (FUN_004bfa60(name, &image) != 1) {
+				if (LoadMIPFile(name, &image) != 1) {
 					return 0;
 				}
 				g_renderer->VTable0xec(m_id, &image, name, face);
@@ -173,7 +173,7 @@ int cTextureItem::FUN_004bfd70()
 				result = FUN_004bf920(m_name, &image);
 			}
 			else {
-				result = FUN_004bfa60(m_name, &image);
+				result = LoadMIPFile(m_name, &image);
 			}
 			if (result != 1) {
 				return 0;
@@ -871,7 +871,7 @@ void cRenderer::FUN_004c14f0(int p_flag)
 // Look up the six sky box faces ("..._RT.", "_LF.", ...) among the textures of p_resources; all six
 // found: m_unk0x4dc = 1 and m_unk0x4f8 = p_value.
 // FUNCTION: LEGORACERS2 0x4c1540
-void cRenderer::FUN_004c1540(cModelResources* p_resources, int p_value)
+void cRenderer::SetDefaultEnvironmentMap(cModelResources* p_resources, int p_value)
 {
 	for (int k = 0; k < 6; k++) {
 		int i;

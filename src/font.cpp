@@ -23,8 +23,8 @@
 // The display of gpRenderer.
 #define FONT_DISPLAY ((cDisplay*) gpRenderer)
 
-// Layout of sTgaImage (image.h). The image the font is loaded into has an out-of-line constructor
-// (0x4c3d70) and the sTgaImage destructor; the surface description passed to the texture upload is
+// Layout of cTGABitmap (image.h). The image the font is loaded into has an out-of-line constructor
+// (0x4c3d70) and the cTGABitmap destructor; the surface description passed to the texture upload is
 // the same layout with an inline constructor and no destructor.
 // sFontTga (the image with the out-of-line constructor 0x4c3d70): image.h.
 
@@ -228,7 +228,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	m_ids[NumTextures] = tex;
 	NumTextures++;
 
-	((sTgaImage*) &image)->LoadFile(p_file, 1);
+	((cTGABitmap*) &image)->LoadFile(p_file, 1);
 
 	float w = image.m_width;
 	float root = (float) sqrt(w * image.m_height);
@@ -286,7 +286,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		if (cellH + cursorY > TextureSize) {
 			ok = FONT_DISPLAY->VTable0x0d4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
 			if (!ok) {
-				((sTgaImage*) &image)->~sTgaImage();
+				((cTGABitmap*) &image)->~cTGABitmap();
 				return 0;
 			}
 			FONT_DISPLAY->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
@@ -325,14 +325,14 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		surf.m_height = (short) height;
 		ok = FONT_DISPLAY->VTable0x0d4(surf.m_kind, tex, surf.m_width, surf.m_height, 1, &outId, 0);
 		if (!ok) {
-			((sTgaImage*) &image)->~sTgaImage();
+			((cTGABitmap*) &image)->~cTGABitmap();
 			return 0;
 		}
 		FONT_DISPLAY->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
 	}
 
 	cMemorySystem::GetMemorySys()->Free(bitmap);
-	((sTgaImage*) &image)->FUN_004f59c0();
+	((cTGABitmap*) &image)->FUN_004f59c0();
 
 	glyph = m_glyphs;
 	for (n = numGlyphs; n > 0; n--) {
@@ -374,7 +374,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	}
 
 	MemCopy(CharacterLookup, charmap, 0x100);
-	((sTgaImage*) &image)->~sTgaImage();
+	((cTGABitmap*) &image)->~cTGABitmap();
 	return 1;
 }
 
@@ -421,9 +421,9 @@ int cFont::GetCharacterWidth(const wchar_t* p_text, int* p_length, float* p_widt
 		return 1;
 	}
 
-	cUnk0x679b74* glyphs = g_unk0x679b74;
+	cSpecialCharManager* glyphs = g_unk0x679b74;
 	if (glyphs) {
-		if (glyphs->FUN_004c4f70(p_text, p_length)) {
+		if (glyphs->IsCharASpecialCharIcon(p_text, p_length)) {
 			*p_width = glyphs->FUN_004c5030(p_text, p_length, this);
 			return 1;
 		}

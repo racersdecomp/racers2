@@ -29,21 +29,21 @@ class cOverlayTextureManager {
 public:
 	cOverlayTextureManager();                       // 0x434240
 	void LoadHUDTextures(void* p_owner);              // load the HUD graphics (numbers, weapon icons, map)
-	void FUN_00434b20(void* p_owner);              // release them
+	void RemoveHUDTextures(void* p_owner);              // release them
 	void LoadTextBoxTextures();                // load the text box pieces
 	void FUN_00434d90(int p_x0, int p_y0, int p_x1, int p_y1, int p_idx, float p_sx, float p_sy);
 	void FUN_00434e00(int p_idx);       // whole texture for entry p_idx
-	void FUN_00434e30();                // release the text box pieces
+	void RemoveTextBoxTextures();                // release the text box pieces
 	unsigned int FUN_00434e70(int p_set); // face groups (bit mask) of a character set
 	void LoadCharacterFaceTextures(int p_mask);      // load the text box faces for a character set
-	void FUN_00435870(int p_mask);      // release them
+	void RemoveCharacterFaceTextures(int p_mask);      // release them
 	void FUN_00435970(char* p_out, int p_idx); // faces file name for entry p_idx
 	int FUN_004359a0(int* p_pos);       // face entry for a position
 	void FUN_00435a30(unsigned int p_idx); // load one player face quarter
 	void FUN_00435b40(int* p_pos);      // load the faces (0: all, else the one for a position)
 	void RemovePlayerFaceTextures(int* p_pos);      // release them
 	void LoadMenuTextures(int p_a);         // load the pause menu graphics
-	void FUN_00436070(int p_a);         // release them
+	void RemoveMenuTextures(int p_a);         // release them
 	void LoadMenuBoxTextures(int p_mode);      // load the menu boxes
 	void RemoveMenuBoxTextures(int p_mode);      // release them
 	void LoadSecondaryBackGroundTextures();                // load the 4 frontend background sets
@@ -51,9 +51,9 @@ public:
 	void LoadSecondaryCircularThingTextures();                // load the circular menu
 	void RemoveSecondaryCircularThingTextures();                // release it
 	void LoadMouseCursorTextures();                // load the cursors
-	void FUN_00437400();                // release them
+	void RemoveMouseCursorTextures();                // release them
 	void LoadLoadingScreenTextures(int p_world);     // load the loading screen for a world
-	void FUN_00437770(int p_unused);              // release it
+	void RemoveLoadingScreenTextures(int p_unused);              // release it
 
 	unsigned int m_flags; // 0x00
 	sHudSprite TextureInfo[280];  // 0x04

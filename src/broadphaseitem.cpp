@@ -91,7 +91,7 @@ void scPartitionerInfo::FUN_004fb710()
 	if (m_index == -1) {
 		FUN_004fb6e0();
 		if (m_type) {
-			m_index = pPartitioner->FUN_004f5290(this);
+			m_index = pPartitioner->AddMobile(this);
 		} else {
 			m_index = pPartitioner->FUN_004f5260(this);
 		}

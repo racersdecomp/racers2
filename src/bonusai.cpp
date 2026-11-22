@@ -36,7 +36,7 @@ inline int cBonusAIObject::FindQuadrant(sVec3* p_a, sVec3* p_b, sVec3* p_c) { re
 // are the dynamic initialisers of the globals below.
 
 // GLOBAL: LEGORACERS2 0x56f7a8
-static sName24 g_unk0x56f7a8 = sName24("noname");
+static String24 g_unk0x56f7a8 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x543574
 static const float k_unk0x543574 = 0.5f;
@@ -60,14 +60,14 @@ static float g_unk0x56f780 = 1.0f / k_unk0x543574;
 static float g_unk0x56f784 = 1.0f / k_unk0x531fb4;
 
 // VTABLE: LEGORACERS2 0x531fc4
-class cBonusAIObjectFactory : public cObjectFactory {
+class cRegisterBonusAIObject : public cObjectFactory {
 public:
-	cBonusAIObjectFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterBonusAIObject(const char* p_name) : cObjectFactory(p_name) {}
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x56f788
-cBonusAIObjectFactory g_bonusAIObjectFactory = cBonusAIObjectFactory("cBonusAIObject");
+cRegisterBonusAIObject g_bonusAIObjectFactory = cRegisterBonusAIObject("cBonusAIObject");
 
 // GLOBAL: LEGORACERS2 0x543578
 cObjectFactory* g_unk0x543578 = &g_bonusAIObjectFactory;
@@ -76,7 +76,7 @@ cObjectFactory* g_unk0x543578 = &g_bonusAIObjectFactory;
 int cBonusAIObject::s_count = 0;
 
 // FUNCTION: LEGORACERS2 0x454cb0
-cObject* cBonusAIObjectFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterBonusAIObject::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cBonusAIObject(p_desc);
 }
@@ -147,7 +147,7 @@ int cBonusAIObject::VTable0x18(float p_time)
 				m_unk0x264 = v.FUN_004a4c80();
 			}
 			if (m_unk0x260 != 3) {
-				FUN_004557a0();
+				ChaseStuff();
 			}
 		}
 
@@ -160,7 +160,7 @@ int cBonusAIObject::VTable0x18(float p_time)
 			Following(p_time);
 			break;
 		case 7:
-			FUN_004554e0();
+			Recovering();
 			break;
 		}
 
@@ -302,7 +302,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4554e0
-void cBonusAIObject::FUN_004554e0()
+void cBonusAIObject::Recovering()
 {
 	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
 	m_unk0x278 = node->m_pos;
@@ -378,7 +378,7 @@ static inline float FUN_inline_DistSq(const sVec3* p_a, sVec3* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4557a0
-void cBonusAIObject::FUN_004557a0()
+void cBonusAIObject::ChaseStuff()
 {
 	if (g_unk0x572f94 == 0 && m_unk0x2b0 <= 0.0f) {
 		m_unk0x284 = (cBonusAIBody*) ((sBonusAIPlayer*) gpRaceData->m_players[0])->m_unk0x1e8->m_unk0x54;

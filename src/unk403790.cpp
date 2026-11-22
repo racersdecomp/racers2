@@ -14,7 +14,7 @@ static const float c_pi = 3.1415927f;
 #include "maths.h"
 
 // FUNCTION: LEGORACERS2 0x4037b0
-void cLegoBrickObject::FUN_004037b0(int p_a, int p_b, cModel* p_model)
+void cLegoBrickObject::ChangeBrickModel(int p_a, int p_b, cModel* p_model)
 {
 	if (p_model != 0) {
 		m_unk0x48->m_unk0x08 = p_model;
@@ -31,7 +31,7 @@ cModel* cLegoBrickObject::FUN_004037e0()
 }
 
 // FUNCTION: LEGORACERS2 0x4037f0
-void cLegoBrickObject::FUN_004037f0(const sVec3* p_delta)
+void cLegoBrickObject::MoveThisBrick(const sVec3* p_delta)
 {
 	cUnk0x54* base = (cUnk0x54*) ((char*) this + 0x58);
 	sVec3 target = *base->GetPos();

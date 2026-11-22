@@ -58,7 +58,7 @@ public:
 	cContactForceController() : cObject(14, 0, 0), m_count(0) {}
 	virtual int VTable0x50(); // 0x4e6730: size getter
 	void FUN_004fbe50();                                           // empty the list
-	void FUN_004fbe60(sContact* p_contacts, int p_count);   // add constraints for the contacts
+	void AddContacts(sContact* p_contacts, int p_count);   // add constraints for the contacts
 	int VTable0x20();  // 0x4fbf90: slot 3 of every constraint
 	int VTable0x24();  // 0x4fbf50: slot 2 of every constraint
 
@@ -67,17 +67,17 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x537208
-class cForceSpringFactory : public cObjectFactory {
+class cRegisterForceSpring : public cObjectFactory {
 public:
-	cForceSpringFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterForceSpring(const char* p_name) : cObjectFactory(p_name) {}
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return 0; } // 0x4038f0
 };
 
 // VTABLE: LEGORACERS2 0x537218
-class cForceUniJointFactory : public cObjectFactory {
+class cRegisterForceUniJoint : public cObjectFactory {
 public:
-	cForceUniJointFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterForceUniJoint(const char* p_name) : cObjectFactory(p_name) {}
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return 0; } // 0x4038f0
 };

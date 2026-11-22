@@ -8,14 +8,14 @@
 #include <string.h>
 
 // FUNCTION: LEGORACERS2 0x4a2130
-sName24::sName24(const char* p_name)
+String24::String24(const char* p_name)
 {
 	memset(m_name, 0, sizeof(m_name));
 	strcpy(m_name, p_name);
 }
 
 // FUNCTION: LEGORACERS2 0x4a2170
-sName24::sName24()
+String24::String24()
 {
 	memset(m_name, 0, sizeof(m_name));
 }

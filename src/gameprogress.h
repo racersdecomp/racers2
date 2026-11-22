@@ -12,9 +12,9 @@
 
 // Bit sets of the career (0x1df4). SIZE 0x08
 struct cGoldenBrickAwards {
-	cGoldenBrickAwards() { FUN_00410c30(); }
-	void FUN_00410c30();               // clear
-	void FUN_00410c40();               // set every bit of set A
+	cGoldenBrickAwards() { Reset(); }
+	void Reset();               // clear
+	void GetNumGoldenBricksRace();               // set every bit of set A
 	void FUN_00410c80();               // set every bit of set B
 	int GetNumGoldenBricksHidden();                // count of bits in set B plus set A
 	int FUN_00410cd0();                // count of bits set in set A (5 x 4 bits)
@@ -35,7 +35,7 @@ struct cCarUpgradeAwards {
 	int FUN_00410de0(int p_id);   // maps 1, 2, 3 to field 0, 2, 1; anything else gives -1
 	void FUN_00410e10();          // set every flag and bump every count ten times
 	void FUN_00410e40(int p_i);   // set flag i
-	int FUN_00410e70(int p_i);    // test flag i
+	int HasCarUpgrade(int p_i);    // test flag i
 	void FUN_00410e90(int p_id);  // set flag of FUN_00410de0(p_id)
 	int FUN_00410eb0(int p_id);   // test flag of FUN_00410de0(p_id), 0 for an unknown id
 	int FUN_00410ee0();           // number of flags set
@@ -124,7 +124,7 @@ typedef sSaveDataT<sSaveRecord> sSaveData;
 // not decompiled.
 class cSaveTracked {
 public:
-	void FUN_0043c190();
+	void GoldenBrickCollected();
 
 	char m_unk0x00[0x10];
 	char m_name[0x5c]; // 0x10 name; its last character is a digit 1-3
@@ -151,13 +151,13 @@ public:
 	void FUN_00410b60(const sSaveName* p_name, int p_i);
 	void FUN_00410b80(const sSaveVec4* p_colour, int p_value, int p_i);
 	void FUN_00410bc0(const sSaveRecord* p_record, int p_a, int p_b);
-	sSaveRecord* FUN_00410bf0(int p_a, int p_b);
+	sSaveRecord* GetCarCreationData(int p_a, int p_b);
 	sSaveVec4* FUN_00410c10(int p_i, int* p_value);
 	void FUN_004110e0();
 	void SetStoryRaceDifficulty();
 	int FUN_004111b0(cSaveTracked* p_obj);
 	void FUN_00411230(cSaveTracked* p_obj);
-	void FUN_00411260(cSaveTracked* p_obj);
+	void GoldenBrickCollected(cSaveTracked* p_obj);
 	int FUN_004112b0(cSaveTracked* p_obj);
 	void BonusVortexActivated(cSaveTracked* p_obj);
 	int NotifyBonusGameWon();
@@ -168,9 +168,9 @@ public:
 	int FUN_00411700(const sSaveData* p_data);    // load a block
 	void FUN_00411740();                          // back up
 	int ShouldFireworksBeOn();
-	int FUN_004117a0();
+	int DoINeedToPlayTheCredits();
 	void NotifySecondariesHaveFinished();
-	int FUN_004119b0(int p_i);
+	int PlayStoryContinuationScript(int p_i);
 	int FUN_00411a30(int p_i);
 	void InformRaceResult(sProgressUnk70* p_obj);
 	int HasBossBeenDefeated(int p_i);
@@ -188,6 +188,6 @@ public:
 // 0x53eb08: the five movies of the career.
 extern const char* g_progressMovies[5];
 // 0x55e568: the object names of the foyer (gameprogress.cpp; used by foyer.cpp).
-extern sName24 g_progressScriptNames[7];
+extern String24 g_progressScriptNames[7];
 
 #endif // GAMEPROGRESS_H

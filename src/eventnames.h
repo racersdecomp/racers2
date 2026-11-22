@@ -4,18 +4,18 @@
 #include "stubs.h"
 
 // Event names, defined in eventnames.cpp (unit 0x491800).
-extern sName24 g_pitSurfaceContact;
-extern sName24 g_hitAPickup;
-extern sName24 g_hitAGoldenBrick;
-extern sName24 g_hitABonusVortex;
-extern sName24 LRMSG_PlayerWantsWeapon;
-extern sName24 LRMSG_PlayerDemandsWeapon;
-extern sName24 LRMSG_PlayerFiresWeapon;
-extern sName24 g_hitByCorkScrew;
-extern sName24 g_hitBySlizer;
-extern sName24 LRMSG_HitByBloodhound;
-extern sName24 g_hitABonusPickup;
-extern sName24 LRMSG_HitRacer;
-extern sName24 g_hitAnIceSpike;
+extern String24 g_pitSurfaceContact;
+extern String24 g_hitAPickup;
+extern String24 g_hitAGoldenBrick;
+extern String24 g_hitABonusVortex;
+extern String24 LRMSG_PlayerWantsWeapon;
+extern String24 LRMSG_PlayerDemandsWeapon;
+extern String24 LRMSG_PlayerFiresWeapon;
+extern String24 g_hitByCorkScrew;
+extern String24 g_hitBySlizer;
+extern String24 LRMSG_HitByBloodhound;
+extern String24 g_hitABonusPickup;
+extern String24 LRMSG_HitRacer;
+extern String24 g_hitAnIceSpike;
 
 #endif // EVENTNAMES_H

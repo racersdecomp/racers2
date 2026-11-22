@@ -185,9 +185,9 @@ public:
 	virtual void VTable0x6c();   // 0x455d10
 
 	void DecideWhereToGo(float p_time);
-	void FUN_004554e0();
+	void Recovering();
 	void Following(float p_time);
-	void FUN_004557a0();
+	void ChaseStuff();
 	void PerceiveEnvironment();
 	int FindQuadrant(sVec3* p_a, sVec3* p_b, sVec3* p_c);
 

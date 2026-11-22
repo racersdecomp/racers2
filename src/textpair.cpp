@@ -150,7 +150,7 @@ void cMessageBox::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 }
 
 // FUNCTION: LEGORACERS2 0x423d00
-void cMessageBox::FUN_00423d00(const sVec2* p_min, const sVec2* p_max)
+void cMessageBox::SetClipWindow(const sVec2* p_min, const sVec2* p_max)
 {
 	cTextString** text = m_texts;
 	int i = 2;
@@ -164,7 +164,7 @@ void cMessageBox::FUN_00423d00(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x423d30
-void cMessageBox::FUN_00423d30(sVec2* p_min, sVec2* p_max)
+void cMessageBox::GetBounds(sVec2* p_min, sVec2* p_max)
 {
 	if (m_texts[0] == 0) {
 		*p_min = sVec2(1.0f, 1.0f);

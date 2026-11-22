@@ -15,7 +15,7 @@
 // below. The next unit's initialiser pair starts at 0x4483b0.
 
 // GLOBAL: LEGORACERS2 0x56eb68
-static sName24 g_unk0x56eb68 = sName24("noname");
+static String24 g_unk0x56eb68 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x542c54
 static const float k_unk0x542c54 = 0.5f;
@@ -106,10 +106,10 @@ void cLegoNormalRacer::FUN_004a2f10()
 	m_unk0x1fc = 0;
 	m_unk0x200 = 0;
 	if (m_unk0x64 == 1 || m_unk0x64 == 5 || m_unk0x64 == 6) {
-		sName24 name(g_unk0x542c58);
+		String24 name(g_unk0x542c58);
 		m_unk0x90 = name;
 	} else if (m_unk0x64 == 3) {
-		sName24 name(g_unk0x542c68);
+		String24 name(g_unk0x542c68);
 		m_unk0x90 = name;
 	}
 	cLegoRacer::FUN_004a2f10();
@@ -172,7 +172,7 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 			cAIWorld* world = g_unk0x5544b8;
 			if (world) {
 				sVec3* pos = ((cUnk0x1f8Obj*) m_unk0x1e8)->FUN_inline_Body()->VTable0x14();
-				if (world->FUN_004b55c0(pos)) {
+				if (world->TestPosition(pos)) {
 					driver->VTable0x60();
 				}
 			}
@@ -201,7 +201,7 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 				}
 				if (GetEdgeControlData(0)->m_unk0x04 & 8) {
 					FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerFiresWeapon, this);
-					FUN_00448330();
+					SetWeaponFiredTimer();
 				}
 				if (GetControlData(0)->m_flags & 0x10) {
 					m_unk0x198 = 1.0f;
@@ -269,7 +269,7 @@ void cLegoNormalRacer::SetModeOnFoot()
 void cLegoNormalRacer::SetModeDriving()
 {
 	m_unk0x1f8->FUN_00444580(1.0f);
-	m_unk0x1f8->FUN_00444440();
+	m_unk0x1f8->EnableCar();
 	m_unk0x1f4->ChangeMiniFigMode(1);
 	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f8);
 	m_unk0xdc = 1;
@@ -342,7 +342,7 @@ void cLegoNormalRacer::VTable0x64()
 	if (m_unk0xdc != 1) {
 		SetModeDriving();
 	}
-	m_unk0x1f8->FUN_004445a0();
+	m_unk0x1f8->RepairTheCarTotally();
 }
 
 // FUNCTION: LEGORACERS2 0x447bb0
@@ -556,7 +556,7 @@ void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x448330
-void cLegoNormalRacer::FUN_00448330()
+void cLegoNormalRacer::SetWeaponFiredTimer()
 {
 	sUnk0x490130* o = (sUnk0x490130*) g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) this);
 	if (!o) {

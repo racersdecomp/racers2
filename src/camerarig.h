@@ -136,24 +136,24 @@ public:
 	void StartScript();
 	void EndScript();
 	void Update(float p_dt);
-	void SetNextAnim(sName24* p_name, float p_a, float p_b);
+	void SetNextAnim(String24* p_name, float p_a, float p_b);
 	void SetNextExpression(int p_state, float p_length);
 	void StartMotion(int p_a);
 	void FUN_0047c930();
 	void FUN_0047c940(const sVec3* p_pos);
 	void SetOrientation(const sQuat* p_rot);
 	void FUN_0047c9c0(cCamTarget* p_target, const sVec3* p_offset);
-	void FUN_0047ca00();
+	void SetupPodiumActor();
 
-	void FUN_0047c260(sCamOwner* p_owner); // out of line (called by the cutscene)
+	void SetSkeleton(sCamOwner* p_owner); // out of line (called by the cutscene)
 	void FUN_0047c270(); // out of line (eventlist.cpp calls it through sActorEntry)
 
 	sCamOwner* m_owner;      // 0x00
 	int m_mode;              // 0x04 7 and 8 look for a human player
 	sCamSub* m_unk0x08;      // 0x08
-	sName24 m_nameA;         // 0x0c
+	String24 m_nameA;         // 0x0c
 	int m_unk0x24;           // 0x24
-	sName24 m_nameB;         // 0x28
+	String24 m_nameB;         // 0x28
 	float m_unk0x40;         // 0x40
 	float m_unk0x44;         // 0x44
 	int m_unk0x48;           // 0x48 a switch is pending

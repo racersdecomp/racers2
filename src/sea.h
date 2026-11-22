@@ -17,15 +17,15 @@
 // way the original does before the real description is copied over it.
 // SIZE 0x15c
 struct sSeaDesc {
-	sSeaDesc(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName)
+	sSeaDesc(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName)
 		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
 	{
 	}
 
 	sObjectFlags m_flags;   // 0x00
-	sName24 m_name;         // 0x04
-	sName24 m_parentName;   // 0x1c
-	sName24 m_terrainName;  // 0x34 the terrain object whose tiles the sea follows
+	String24 m_name;         // 0x04
+	String24 m_parentName;   // 0x1c
+	String24 m_terrainName;  // 0x34 the terrain object whose tiles the sea follows
 	sFileName m_texture;    // 0x4c
 	sFileName m_texture2;   // 0xcc optional second texture
 	float m_level;          // 0x14c height of the water
@@ -182,9 +182,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x537304
-class cSeaFactory : public cObjectFactory {
+class cRegisterSea : public cObjectFactory {
 public:
-	cSeaFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterSea(const char* p_name) : cObjectFactory(p_name) {}
 
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);                                    // 0x4ff880
 	virtual int VTable0x08() { return 2; }                                                              // 0x49a730

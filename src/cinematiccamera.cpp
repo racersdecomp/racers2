@@ -18,39 +18,39 @@ extern const float g_unk0x5322e8 = 12000.0f;
 const float g_unk0x5322ec = 40.0f;
 
 // VTABLE: LEGORACERS2 0x5322f0
-class cCinematicCameraFactory : public cObjectFactory {
+class cRegisterCinematicCamera : public cObjectFactory {
 public:
-	cCinematicCameraFactory() : cObjectFactory("cCinematicCamera") {}
+	cRegisterCinematicCamera() : cObjectFactory("cCinematicCamera") {}
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x56f868
-cCinematicCameraFactory g_cinematicCameraFactory;
+cRegisterCinematicCamera g_cinematicCameraFactory;
 
 // GLOBAL: LEGORACERS2 0x5435bc
 cObjectFactory* g_unk0x5435bc = &g_cinematicCameraFactory;
 
 // FUNCTION: LEGORACERS2 0x45b220
-cObject* cCinematicCameraFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterCinematicCamera::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cCinematicCamera(p_desc);
 }
 
 // VTABLE: LEGORACERS2 0x532300
-class cCinematicTargetFactory : public cObjectFactory {
+class cRegisterCinematicTarget : public cObjectFactory {
 public:
-	cCinematicTargetFactory() : cObjectFactory("cCinematicTarget") {}
+	cRegisterCinematicTarget() : cObjectFactory("cCinematicTarget") {}
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x56f930
-cCinematicTargetFactory g_cinematicTargetFactory;
+cRegisterCinematicTarget g_cinematicTargetFactory;
 
 // GLOBAL: LEGORACERS2 0x5435c0
 cObjectFactory* g_unk0x5435c0 = &g_cinematicTargetFactory;
 
 // FUNCTION: LEGORACERS2 0x45b280
-cObject* cCinematicTargetFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterCinematicTarget::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cCinematicTarget(p_desc);
 }
@@ -101,13 +101,13 @@ void cCinematicCamera::FUN_004a2f10()
 		char buffer[64];
 
 		sprintf(buffer, "cine_spline%i", index);
-		cObject* spline = FUN_004a37f0(&sName24(buffer), 0, 0);
+		cObject* spline = FUN_004a37f0(&String24(buffer), 0, 0);
 		if (spline) {
-			FUN_0045b580(spline);
+			SetSpline(spline);
 		}
 
 		sprintf(buffer, "cine_track%i", index);
-		cObject* track = FUN_004a37f0(&sName24(buffer), 0, 0);
+		cObject* track = FUN_004a37f0(&String24(buffer), 0, 0);
 		if (track) {
 			FUN_0045b5d0((cUnk0x45b5d0Obj*) track);
 		}
@@ -141,7 +141,7 @@ int cCinematicCamera::VTable0x50(const sVec3* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x45b580
-void cCinematicCamera::FUN_0045b580(cObject* p_spline)
+void cCinematicCamera::SetSpline(cObject* p_spline)
 {
 	m_unk0x7c = new cCinematicSpline;
 	m_unk0x7c->SetSpline(p_spline);
@@ -211,15 +211,15 @@ struct sCinNullVec3 : public sVec3 {
 
 // The null camera's description: name "NoName", parent "", identity placement, m_unk0x1c = 1 (an
 // int, read back as such by cCinematicCamera). Raw name arrays, so nothing is default-constructed:
-// the original fills the frame directly (two sName24 temporaries copied in). One expression: the two
+// the original fills the frame directly (two String24 temporaries copied in). One expression: the two
 // name temporaries are arguments (both slots live at once, parent built first); the rotation's
 // vector part goes through its own zero temporary (b49 a); the frame object is 0x54 bytes.
 struct sCinematicNullDesc {
-	sCinematicNullDesc(const sName24& p_name, const sName24& p_parent)
+	sCinematicNullDesc(const String24& p_name, const String24& p_parent)
 	{
 		m_flags = 0;
-		*(sName24*) m_name = p_name;
-		*(sName24*) m_parentName = p_parent;
+		*(String24*) m_name = p_name;
+		*(String24*) m_parentName = p_parent;
 		m_pos.m_x = 0;
 		m_pos.m_y = 0;
 		m_pos.m_z = 0;
@@ -240,7 +240,7 @@ struct sCinematicNullDesc {
 
 // FUNCTION: LEGORACERS2 0x45b780
 cCinematicNullCamera::cCinematicNullCamera()
-	: cCinematicCamera(sCinematicNullDesc(sName24("NoName"), sName24(g_unk0x553888)).Get())
+	: cCinematicCamera(sCinematicNullDesc(String24("NoName"), String24(g_unk0x553888)).Get())
 {
 }
 

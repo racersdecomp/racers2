@@ -30,7 +30,7 @@ sVec3* g_unk0x6fdfc49y;
 void* g_unk0x6fdfcc0;
 
 // GLOBAL: LEGORACERS2 0x6fdfd0
-cCollisionGrid* g_unk0x6fdfd00v;
+scPartitionerStatic* g_unk0x6fdfd00v;
 
 // GLOBAL: LEGORACERS2 0x54c100
 cCollisionObject** g_unk0x54c100 = g_unk0x6fd5bc46;
@@ -38,7 +38,7 @@ cCollisionObject** g_unk0x54c100 = g_unk0x6fd5bc46;
 // GLOBAL: LEGORACERS2 0x54c104
 cCollisionObject** g_unk0x54c104 = g_unk0x6fd5bc46 + 0x80;
 
-// Set around the FUN_004f96a0 call in cContactBuffer::Intersect; defined elsewhere.
+// Set around the FUN_004f96a0 call in scCollisionManager::Intersect; defined elsewhere.
 extern sVec3* g_unk0x6ff034;
 extern sVec3* g_unk0x6ff038;
 extern cCollisionObject* g_unk0x6ff03c;
@@ -61,25 +61,25 @@ sGridCell::sGridCell()
 }
 
 // FUNCTION: LEGORACERS2 0x5084c0
-void sGridCell::Add(scPartitionerInfo* p_entry, cListPool* p_pool)
+void sGridCell::Add(scPartitionerInfo* p_entry, scNodeBuffer* p_pool)
 {
-	m_head = p_pool->AllocBefore((int) p_entry, m_head);
+	m_head = p_pool->New((int) p_entry, m_head);
 }
 
 // FUNCTION: LEGORACERS2 0x5084e0
-void sGridCell::Remove(scPartitionerInfo* p_entry, cListPool* p_pool)
+void sGridCell::Remove(scPartitionerInfo* p_entry, scNodeBuffer* p_pool)
 {
 	p_pool->Remove((int) p_entry, &m_head);
 }
 
 // FUNCTION: LEGORACERS2 0x508500
-sGridCell* cCollisionGrid::GetCell(int p_x, int p_z)
+sGridCell* scPartitionerStatic::GetCell(int p_x, int p_z)
 {
 	return &m_cellArr[(p_z << m_shift) + p_x];
 }
 
 // FUNCTION: LEGORACERS2 0x508520
-void cCollisionGrid::FUN_00508520(scPartitionerInfo* p_entry)
+void scPartitionerStatic::FUN_00508520(scPartitionerInfo* p_entry)
 {
 	cCollisionObject* body = p_entry->m_body;
 	float inv = m_invCellSize;
@@ -113,7 +113,7 @@ void cCollisionGrid::FUN_00508520(scPartitionerInfo* p_entry)
 
 	for (int x = p_entry->m_cellX0; x < x1; x++) {
 		for (int z = z0; z < z1; z++) {
-			for (sListNode* node = GetCell(x, z)->m_head; node; node = node->m_next) {
+			for (scNodePtr* node = GetCell(x, z)->m_head; node; node = node->m_next) {
 				scPartitionerInfo* other = (scPartitionerInfo*) node->m_data;
 				int index = other->m_index;
 				int* p = g_unk0x6fd7c40w;
@@ -139,7 +139,7 @@ void cCollisionGrid::FUN_00508520(scPartitionerInfo* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x508690
-cCollisionGrid::cCollisionGrid(int p_cells, const sVec3* p_center, float p_halfSize, int p_unused, cListPool* p_pool)
+scPartitionerStatic::scPartitionerStatic(int p_cells, const sVec3* p_center, float p_halfSize, int p_unused, scNodeBuffer* p_pool)
 {
 	m_cells = p_cells;
 	m_size = p_halfSize + p_halfSize;
@@ -153,7 +153,7 @@ cCollisionGrid::cCollisionGrid(int p_cells, const sVec3* p_center, float p_halfS
 }
 
 // FUNCTION: LEGORACERS2 0x508740
-void cCollisionGrid::Add(scPartitionerInfo* p_entry)
+void scPartitionerStatic::Add(scPartitionerInfo* p_entry)
 {
 	int cells = m_cells;
 	float inv = m_invCellSize;
@@ -188,7 +188,7 @@ void cCollisionGrid::Add(scPartitionerInfo* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x508840
-void cCollisionGrid::Remove(scPartitionerInfo* p_entry)
+void scPartitionerStatic::Remove(scPartitionerInfo* p_entry)
 {
 	for (int x = p_entry->m_cellX0; x < p_entry->m_cellX1; x++) {
 		for (int z = p_entry->m_cellZ0; z < p_entry->m_cellZ1; z++) {
@@ -199,16 +199,16 @@ void cCollisionGrid::Remove(scPartitionerInfo* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x508890
-void cCollisionGrid::Move(scPartitionerInfo* p_entry)
+void scPartitionerStatic::Move(scPartitionerInfo* p_entry)
 {
 	Remove(p_entry);
 	Add(p_entry);
 }
 
 // FUNCTION: LEGORACERS2 0x5088b0
-void cCollisionGrid::FUN_005088b0(cBroadPhase* p_broadPhase)
+void scPartitionerStatic::FUN_005088b0(scPartitionerMobile* p_broadPhase)
 {
-	for (sListNode* node = p_broadPhase->m_x.m_head; node; node = node->m_next) {
+	for (scNodePtr* node = p_broadPhase->m_x.m_head; node; node = node->m_next) {
 		scPartitionerInfo* entry = (scPartitionerInfo*) node->m_data;
 		int type = entry->m_type;
 
@@ -219,7 +219,7 @@ void cCollisionGrid::FUN_005088b0(cBroadPhase* p_broadPhase)
 }
 
 // FUNCTION: LEGORACERS2 0x5088f0
-int cCollisionGrid::FUN_005088f0(scPartitionerInfo* p_unused, sVec3* p_from, sVec3* p_to, void* p_c)
+int scPartitionerStatic::FUN_005088f0(scPartitionerInfo* p_unused, sVec3* p_from, sVec3* p_to, void* p_c)
 {
 	g_unk0x6fdfd00v = this;
 	g_unk0x6fdfc49y = p_from;
@@ -260,7 +260,7 @@ inline cCollisionObject** FUN_inline_FindBody(cCollisionObject** p_begin, cColli
 // FUNCTION: LEGORACERS2 0x508970
 int FUN_00508970(int p_x, int p_z)
 {
-	for (sListNode* node = g_unk0x6fdfd00v->GetCell(p_x, p_z)->m_head; node; node = node->m_next) {
+	for (scNodePtr* node = g_unk0x6fdfd00v->GetCell(p_x, p_z)->m_head; node; node = node->m_next) {
 		cCollisionObject* body = ((scPartitionerInfo*) node->m_data)->m_body;
 
 		if (FUN_inline_FindBody(g_unk0x6fd5bc46, g_unk0x54c100, body)) {
@@ -283,7 +283,7 @@ int FUN_00508970(int p_x, int p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x508a10
-int cContactBuffer::Intersect(cCollisionObject* p_a, cCollisionObject* p_b)
+int scCollisionManager::Intersect(cCollisionObject* p_a, cCollisionObject* p_b)
 {
 	m_a = p_a;
 	m_b = p_b;
@@ -368,14 +368,14 @@ int cContactBuffer::Intersect(cCollisionObject* p_a, cCollisionObject* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x508ca0
-int cContactBuffer::ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_template)
+int scCollisionManager::ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_template)
 {
 	if (m_count >= 0xff) {
 		return 0;
 	}
 
 	sContact* out = &m_contacts[m_count];
-	cContactBuffer* buffer = pCollisionManager;
+	scCollisionManager* buffer = pCollisionManager;
 	scOBox t = *p_template;
 	cUnk0x4f50e0* xf = &buffer->m_rel;
 

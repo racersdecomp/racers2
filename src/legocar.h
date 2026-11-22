@@ -26,9 +26,9 @@ struct sLegoCarDesc : public sCarDesc {
 };
 
 // VTABLE: LEGORACERS2 0x5315a4
-class cLegoCarFactory : public cObjectFactory {
+class cRegisterLegoCar : public cObjectFactory {
 public:
-	cLegoCarFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterLegoCar(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
@@ -52,7 +52,7 @@ public:
 	virtual void VTable0x30();
 	virtual void VTable0x34();
 	virtual void VTable0x38();
-	virtual void VTable0x3c(sName24* p_name, int p_value);
+	virtual void VTable0x3c(String24* p_name, int p_value);
 	virtual void VTable0x40();
 	virtual void VTable0x44();
 	virtual void VTable0x48();
@@ -252,7 +252,7 @@ public:
 	void StoreSubFrameState(int p_pos, int p_rot); // slot 1: 0x4436e0
 	void ShutDownObject(); // slot 7: 0x4425a0
 	int VTable0x20(); // slot 8: 0x4431a0
-	void VTable0x3c(const sName24* p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
+	void VTable0x3c(const String24* p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
 	void ManageTextureAnimation(int p_a, cRenderObject* p_model);
 	void FUN_004447d0(); // slot 0x34 of the object at 0x284 (original 0x4447d0)
 	void FUN_004447e0(); // slot 0x34 of the object at 0x288 (original 0x4447e0)
@@ -262,13 +262,13 @@ public:
 	void CalcWheeliePosOffset(sVec3* p_out, sQuat* p_rot);
 	int VTable0x44(int p_a, int p_b); // slot 17: 0x443c00
 	void DisableCar();
-	void FUN_00444440();
+	void EnableCar();
 	void SndCalcBestWheelSpeed();
 	void FUN_00444310();
 	void FUN_00445160();
 	float GetSurfaceGrip();
 	void FUN_00444530(float p_a);
-	void FUN_004445a0();
+	void RepairTheCarTotally();
 	void NotifyPitFix(float p_a);
 	void FUN_00444580(float p_a);
 	void FixCar(float p_a);

@@ -104,7 +104,7 @@ public:
 	int GetWorldMask(int p_id);
 
 	int FUN_00404e70(const char* p_name, unsigned int* p_mask, int p_slot); // marks the bricks listed in a file
-	void FUN_00404ff0(sUniqueBrick* p_brick, int p_rot);  // turn the copy of the model, rotate its box
+	void RotateUniqueModel(sUniqueBrick* p_brick, int p_rot);  // turn the copy of the model, rotate its box
 	void GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot);  // snap the box to the grid, work out the offset
 	void FUN_00405820(sUniqueBrick* p_brick);             // bounding box of rotation 0
 	int UniquePinTypeTextureExists(cRenderGroup* p_mesh);                 // vertex count of a pin / hole mesh, else 0

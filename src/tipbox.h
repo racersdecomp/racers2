@@ -31,7 +31,7 @@ public:
 	void Update(float p_time);                  // update
 	void SetClipWindow();                              // clip the source to the box
 	void FUN_004189a0();                              // free and reset the geometry
-	void FUN_00418a10(int p_phase);                   // start a phase
+	void SetUpShrinkGrow(int p_phase);                   // start a phase
 	void SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size, int p_second); // lay out the frame
 	int FUN_00418fd0(int* p_style, int* p_extra);     // style of the menu manager's current page
 	int GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size, sPoint2* p_extraPos,
@@ -68,7 +68,7 @@ public:
 // SIZE 0x28
 class cMenuBoxManager {
 public:
-	void FUN_00419410();               // create the boxes
+	void Initialise();               // create the boxes
 	void ShutDown();               // free everything
 	void Begin(int p_hud);
 	void End();

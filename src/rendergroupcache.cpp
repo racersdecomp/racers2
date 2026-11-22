@@ -391,7 +391,7 @@ int cRenderer::FUN_004bdf30(float p_dist)
 // Triangle strip over a p_width x p_height grid of vertices, two rows per pass, with a repeated
 // index at each turn.
 // FUNCTION: LEGORACERS2 0x4bdf80
-void cWaterIndexBuffer::FUN_004bdf80(int p_width, int p_height)
+void cWaterIndexBuffer::SetRectangleStripIndices(int p_width, int p_height)
 {
 	int rows = p_height - 1;
 	short* p = m_unk0x10;
@@ -426,7 +426,7 @@ void cWaterIndexBuffer::FUN_004bdf80(int p_width, int p_height)
 }
 
 // FUNCTION: LEGORACERS2 0x4be020
-void cIndexBufferView::FUN_004be020(cFile* p_file, int p_count)
+void cIndexBufferView::AddIndicesFromFile(cFile* p_file, int p_count)
 {
 	p_file->FUN_004a2290(m_unk0x14, p_count * 2, 1);
 	m_unk0x14 += p_count;

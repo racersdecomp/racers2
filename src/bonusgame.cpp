@@ -97,13 +97,13 @@ struct sBonusColour {
 
 // The constructor arguments are a macro because reccmp takes the last identifier followed by a
 // parenthesis in a GLOBAL declaration as the variable's name.
-#define BONUS_DESC_ARGS 2, sName24("NoName"), sName24(g_unk0x553888)
+#define BONUS_DESC_ARGS 2, String24("NoName"), String24(g_unk0x553888)
 
 // Statics with dynamic initialisers, in the order of their initialiser functions (jmp thunk +
 // 0x496500, 0x496520, 0x496550, 0x496580, 0x4965b0, 0x4965e0, 0x496610, 0x496640, 0x496670 and
 // 0x4966a0; the thunks and initialisers are compiler-generated).
 // GLOBAL: LEGORACERS2 0x5784b8
-sName24 g_unk0x5784b8 = sName24("noname");
+String24 g_unk0x5784b8 = String24("noname");
 // GLOBAL: LEGORACERS2 0x578250
 float g_unk0x578250 = 1.0f / g_unk0x549348;
 // GLOBAL: LEGORACERS2 0x5784a0
@@ -190,9 +190,9 @@ void cBonusGameManager::FUN_004a2f10()
 		sound->VTable0x34(&s_scoreDesc, this, 0);
 		sound->VTable0x34(&s_guardDesc, this, 0);
 		sound->VTable0x34(&s_timerDesc, this, 0);
-		m_unk0xe4 = sound->VTable0x44(this, &sName24("BONUS_SCORE"));
-		m_unk0xe8 = sound->VTable0x44(this, &sName24("BONUS_GUARD"));
-		m_unk0xec = sound->VTable0x44(this, &sName24("TIMER_WARN"));
+		m_unk0xe4 = sound->VTable0x44(this, &String24("BONUS_SCORE"));
+		m_unk0xe8 = sound->VTable0x44(this, &String24("BONUS_GUARD"));
+		m_unk0xec = sound->VTable0x44(this, &String24("TIMER_WARN"));
 	}
 
 	cObject::FUN_004a2f10();
@@ -228,7 +228,7 @@ int cBonusGameManager::VTable0x18(float p_time)
 	case 5:
 		break;
 	case 6:
-		return FUN_00497a50(p_time);
+		return StatePostAwardMenu(p_time);
 	case 7:
 		return 0;
 	}
@@ -346,7 +346,7 @@ void cBonusGameManager::FUN_00497280()
 {
 	m_unk0xf8 = 6;
 	m_unk0xfc = 0;
-	g_unk0x554480->FUN_00433130();
+	g_unk0x554480->NotifyBonusHasBeenAwarded();
 }
 
 // FUNCTION: LEGORACERS2 0x4972a0
@@ -617,7 +617,7 @@ int cBonusGameManager::StateOutro(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x497a50
-int cBonusGameManager::FUN_00497a50(float p_time)
+int cBonusGameManager::StatePostAwardMenu(float p_time)
 {
 	p_time = p_time + m_unk0xfc;
 	m_unk0xfc = p_time;
@@ -723,7 +723,7 @@ void cBonusGameManager::VTable0x84()
 			if (m_unk0x98[i]->m_unk0x180 == 1) {
 				cOverlay* sprite = m_unk0x10c[i];
 				sprite->SetVisibility(1);
-				FUN_004981d0((sVec2*) screen, m_unk0x98[i]->GetPos());
+				GetMapDotPosition((sVec2*) screen, m_unk0x98[i]->GetPos());
 				sprite->SetPosition((sVec2*) screen);
 			}
 			else {
@@ -733,14 +733,14 @@ void cBonusGameManager::VTable0x84()
 		} while (i < m_unk0xd8);
 	}
 
-	FUN_004981d0((sVec2*) screen, m_unk0xe0->VTable0x54());
+	GetMapDotPosition((sVec2*) screen, m_unk0xe0->VTable0x54());
 	m.FUN_004a4d30(m_unk0xe0->VTable0x58());
 	m_unk0x110->SetAngle((float) atan2(m.m_m[0][2], -m.m_m[2][2]) - c_unk0x534540 * 0.5f);
 	m_unk0x110->SetPosition((sVec2*) screen);
 	m_unk0x110->SetVisibility(1);
 
 	if (m_unk0x94 != 0) {
-		FUN_004981d0((sVec2*) screen, &m_unk0x88);
+		GetMapDotPosition((sVec2*) screen, &m_unk0x88);
 		m_unk0x114->SetPosition((sVec2*) screen);
 		m_unk0x114->SetVisibility(1);
 	}
@@ -826,7 +826,7 @@ void cBonusGameManager::VTable0x8c()
 	while (1) {
 		char name[16];
 		sprintf(name, "pickup%i", m_unk0xd8);
-		cBonusPickup* pickup = (cBonusPickup*) FUN_004a37f0(&sName24(name), 0, 0);
+		cBonusPickup* pickup = (cBonusPickup*) FUN_004a37f0(&String24(name), 0, 0);
 		if (pickup == 0) {
 			break;
 		}
@@ -835,12 +835,12 @@ void cBonusGameManager::VTable0x8c()
 		m_unk0xd8++;
 	}
 
-	cBonusPickup* target = (cBonusPickup*) FUN_004a37f0(&sName24("target"), 1, 0);
+	cBonusPickup* target = (cBonusPickup*) FUN_004a37f0(&String24("target"), 1, 0);
 	m_unk0x88 = *target->GetPos();
 }
 
 // FUNCTION: LEGORACERS2 0x4981d0
-void cBonusGameManager::FUN_004981d0(sVec2* p_out, sVec3* p_pos)
+void cBonusGameManager::GetMapDotPosition(sVec2* p_out, sVec3* p_pos)
 {
 	float z = (1.0f - (p_pos->m_z - m_unk0x140) * m_unk0x148) - 0.5f;
 	z = -z;

@@ -87,7 +87,7 @@ void cBrickCollisionData::ReadBrickCollisionData()
 
 			int category;
 			sFileName name = *m_bricks->GetName(i, &category);
-			strcpy(name.FUN_004a23c0(), "BCD");
+			strcpy(name.GetFileExtension(), "BCD");
 
 			cFile file(name.m_name, 0, 0);
 			int size = file.FUN_004a22c0();

@@ -157,7 +157,7 @@ void cMenuItem::RemoveArrowOverlays()
 }
 
 // FUNCTION: LEGORACERS2 0x419940
-int cMenuItem::UpdateArrows(sInputDeviceRecord* p_input, int p_axis)
+int cMenuItem::UpdateArrows(sEdgeControlData* p_input, int p_axis)
 {
 	int i;
 
@@ -391,7 +391,7 @@ void cDial::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x419ff0
-int cDial::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
+int cDial::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
 	float old = m_value;
@@ -658,7 +658,7 @@ void cSlider::FUN_0041a7c0()
 }
 
 // FUNCTION: LEGORACERS2 0x41a810
-int cSlider::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
+int cSlider::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
 	float value = m_value;
@@ -680,7 +680,7 @@ int cSlider::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		}
 		if (m_dragging) {
 			cursor->SetCursorActive(1);
-			float pos = FUN_0041ab60();
+			float pos = FindMouseSliderVal();
 			if (cursor->m_buttons & 1) {
 				value = pos;
 			}
@@ -690,7 +690,7 @@ int cSlider::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 			}
 		}
 		else if (any && (cursor->m_pressed & 1)) {
-			float pos = FUN_0041ab60();
+			float pos = FindMouseSliderVal();
 			if (hits[3]) {
 				m_dragging = 1;
 				value = pos;
@@ -804,7 +804,7 @@ bounds:
 }
 
 // FUNCTION: LEGORACERS2 0x41ab60
-float cSlider::FUN_0041ab60()
+float cSlider::FindMouseSliderVal()
 {
 	sPoint2 mouse;
 	g_unk0x554470->m_cursor->GetCursorPosition((sVec2*) &mouse);
@@ -910,7 +910,7 @@ void cOnOff::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x41ae70
-int cOnOff::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
+int cOnOff::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
 	int dir = UpdateArrows(p_input, 1);
@@ -1139,7 +1139,7 @@ void cYesNo::VTable0x0c()
 
 
 // FUNCTION: LEGORACERS2 0x41b550
-int cYesNo::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
+int cYesNo::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
 	int old = m_selected;
@@ -1319,7 +1319,7 @@ void cNumberSelect::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x41ba30
-int cNumberSelect::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
+int cNumberSelect::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
 	int dir = UpdateArrows(p_input, 1);
@@ -1400,7 +1400,7 @@ void cStringSelect::FUN_0041bbc0(int p_index)
 	m_text->FUN_004b3b10(m_labels[p_index], 0xd, 0);
 	int number = m_numbers[p_index];
 	if (number >= 0) {
-		sName24 buf;
+		String24 buf;
 		sprintf(buf.m_name, "%d", number);
 		m_text->FUN_004b3d00(buf.m_name, 1);
 	}
@@ -1471,7 +1471,7 @@ void cStringSelect::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x41be30
-int cStringSelect::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
+int cStringSelect::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 {
 	*p_changed = -1;
 	int dir = UpdateArrows(p_input, 1);

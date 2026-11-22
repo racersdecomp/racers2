@@ -50,14 +50,14 @@ struct sFxPlacementC : public sPlacementDesc {
 
 // SIZE 0x34
 struct sFxDescHead {
-	sFxDescHead(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+	sFxDescHead(unsigned int p_flags, const String24& p_name, const String24& p_parentName)
 		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
 	{
 	}
 
 	unsigned int m_flags;   // 0x00
-	sName24 m_name;         // 0x04 (overwritten with "Explosion Boulder %d")
-	sName24 m_parentName;   // 0x1c
+	String24 m_name;         // 0x04 (overwritten with "Explosion Boulder %d")
+	String24 m_parentName;   // 0x1c
 };
 
 // SIZE 0x38
@@ -143,7 +143,7 @@ const float c_unk0x547488 = 0.5f;
 // Compiler-generated: the maths.h 2 pi initialiser pair (0x473150 thunk, 0x473160).
 
 // GLOBAL: LEGORACERS2 0x571e48
-sName24 g_unk0x571e48 = sName24("noname");
+String24 g_unk0x571e48 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x571ca8
 float g_unk0x571ca8 = 1.0f / c_unk0x547488;
@@ -187,7 +187,7 @@ void cExplosionManager::Initialise()
 
 	m_unk0xcc = 0;
 	if (m_unk0x00 == 0) {
-		static sBoulderDesc ExplosionObjectGM(sFxDescHead(2, sName24("Explosion Object"), sName24(g_unk0x553888)),
+		static sBoulderDesc ExplosionObjectGM(sFxDescHead(2, String24("Explosion Object"), String24(g_unk0x553888)),
 			sFxDescBody(sFxPlacementC(sFxVec3C(0.0f, 0.0f, 0.0f), sFxQuatC(sFxVec3C(0.0f, 0.0f, 0.0f), 1.0f), 2.0f, 0.8f, 0.0f),
 				1000.0f, sFxVec3C(1.0f, 1.0f, 1.0f)),
 			"game data\\common\\effects\\explosions\\models\\rock.md2");
@@ -222,14 +222,14 @@ void cExplosionManager::Initialise()
 			m_unk0x7c[i] = FUN_inline_EffectView()->LoadTexture(path, 0, -1, 1, 1);
 		}
 
-		static sName24 SoundName("Lava Fire");
+		static String24 SoundName("Lava Fire");
 		static sFileName SoundFileName("Game Data\\sounds\\common\\lavashot.vag");
 
 		cPS2SoundInterface* sm = FUN_004af2f0(1);
 		for (i = 0; i < 0x20; i++) {
 			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(i);
 			sprintf(ExplosionObjectGM.m_head.m_name.m_name, "Explosion Boulder %d", i);
-			item->m_host = new cFxHost(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
+			item->m_host = new cBoulderObject(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
 			item->m_host->FUN_004a2f10();
 			item->m_host->m_flags |= 0x400000;
 			item->ToggleDebrisObject(0);
@@ -272,7 +272,7 @@ void cExplosionManager::Initialise()
 	}
 }
 
-// (0x473ab0 cFxHost::cFxHost, cFxClient::cFxClient 0x473aa0, cExplosionBlastRing::cExplosionBlastRing 0x473b80 and cExplosionSmokingDebris's 0x473be0 are
+// (0x473ab0 cBoulderObject::cBoulderObject, cFxClient::cFxClient 0x473aa0, cExplosionBlastRing::cExplosionBlastRing 0x473b80 and cExplosionSmokingDebris's 0x473be0 are
 // inline constructors the compiler emits here: see fxclients.h.)
 
 // The collision shape's slot 0, as the boulder asks it.
@@ -282,7 +282,7 @@ public:
 };
 
 // FUNCTION: LEGORACERS2 0x473ae0
-void cFxHost::Body0x3c(int p_a, int p_b)
+void cBoulderObject::Body0x3c(int p_a, int p_b)
 {
 	sContact* contact = (sContact*) p_a;
 	void* self = (void*) cObject::m_unk0x54;
@@ -488,7 +488,7 @@ void cExplosionManager::InitiateScreenFlash(sColour p_colour, sVec3* p_pos, floa
 	if (sprite == 0) {
 		sprite = (cExplosionScreenFlash*) (pool->m_count <= 0 ? 0 : pool->m_data);
 	}
-	sprite->FUN_004730e0(*(unsigned int*) &p_colour, 1.0f, 1.0f / ((float) (int) g_unk0x579140 * p_speed), p_pos, p_range);
+	sprite->Initiate(*(unsigned int*) &p_colour, 1.0f, 1.0f / ((float) (int) g_unk0x579140 * p_speed), p_pos, p_range);
 }
 
 // FUNCTION: LEGORACERS2 0x474170

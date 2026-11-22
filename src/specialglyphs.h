@@ -37,7 +37,7 @@ struct sSpecialString {
 	wchar_t m_text[16]; // 0x20 the replacement
 };
 
-class cUnk0x679b74 {
+class cSpecialCharManager {
 public:
 	void Initialise();                                               // fill from the tables at 0x53fcf0 / 0x53fe10 (glyphtable.cpp)
 	void FUN_00433640();                                               // reset and free
@@ -45,18 +45,18 @@ public:
 	void UnloadTextures();                                               // release the glyph textures
 	void SetPlayerName(const wchar_t* p_text, int p_index);             // set string p_index's replacement
 	void FUN_004c4eb0(sSpecialGlyph* p_glyph);                         // add a glyph
-	void FUN_004c4ed0(int p_glyph, const sGlyphTexture* p_texture);    // set its texture
+	void SetNewSpecialCharIconTexture(int p_glyph, const sGlyphTexture* p_texture);    // set its texture
 	int FUN_004c4ef0(int p_glyph);                                     // its texture
 	void FUN_004c4f00(sSpecialString* p_string);                       // add a string
 	void FUN_004c4f20(int p_index, sSpecialString* p_string);          // replace a string
 	int FUN_004c4f30(const wchar_t* p_name, const wchar_t* p_text, int* p_length); // p_text starts with p_name
-	int FUN_004c4f70(const wchar_t* p_text, int* p_length);            // any glyph at p_text
-	void FUN_004c4fc0(int p_glyph, cTextString* p_text, sOverlaySpriteDesc* p_quad, float* p_width);
+	int IsCharASpecialCharIcon(const wchar_t* p_text, int* p_length);            // any glyph at p_text
+	void SetSpecialCharOverlayInfo(int p_glyph, cTextString* p_text, sOverlaySpriteDesc* p_quad, float* p_width);
 	float FUN_004c5030(const wchar_t* p_text, int* p_length, cFont* p_font); // width of the glyph at p_text
 	float FUN_004c5090(int p_glyph, cFont* p_font);                    // glyph width
 	int FUN_004c50b0(const wchar_t* p_text, int* p_length);            // glyph index or -1
 	sSpecialGlyph* FUN_004c5100(int p_glyph);
-	int FUN_004c5110(const wchar_t* p_text, int* p_length, wchar_t** p_out); // expand a string
+	int IsCharASpecialCharString(const wchar_t* p_text, int* p_length, wchar_t** p_out); // expand a string
 
 	float FUN_inline_GlyphWidth(sSpecialGlyph* p_glyph, cFont* p_font)
 	{

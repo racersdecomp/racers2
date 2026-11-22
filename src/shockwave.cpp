@@ -26,7 +26,7 @@ static const float c_pi = 3.1415927f;
 // stubs_u24.cpp until its owner is decompiled.
 
 // GLOBAL: LEGORACERS2 0x575e30
-sName24 g_unk0x575e30 = sName24("noname");
+String24 g_unk0x575e30 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x548b98
 float g_unk0x548b98 = 0.5f;
@@ -89,21 +89,21 @@ void cWeaponShockwave::FUN_004a2f10()
 		tex = g_renderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 		m_sparks.m_tex = tex;
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
-		static sName24 chargeName("SWCharge");
-		static sName24 fireName("SWFire");
-		static sName24 rumbleName("SWRumble");
+		static String24 chargeSfxName("SWCharge"); // match-only names x3 (names4, D37): keep the .bss order; re-choose on key change
+		static String24 fireSfxName("SWFire");
+		static String24 rumbleSfxName("SWRumble");
 		static sFileName chargeFile("Game Data\\sounds\\weapons\\swcharge.vag");
 		static sFileName fireFile("Game Data\\sounds\\weapons\\swfire.vag");
 		static sFileName rumbleFile("Game Data\\sounds\\weapons\\swrumble.vag");
-		static sInitSoundEffect chargeDesc(m_name, chargeName, chargeFile);
-		static sInitSoundEffect fireDesc(m_name, fireName, fireFile);
-		static sInitSoundEffect rumbleDesc(m_name, rumbleName, rumbleFile);
+		static sInitSoundEffect chargeDesc(m_name, chargeSfxName, chargeFile);
+		static sInitSoundEffect fireDesc(m_name, fireSfxName, fireFile);
+		static sInitSoundEffect rumbleDesc(m_name, rumbleSfxName, rumbleFile);
 		sm->VTable0x34((sSoundDesc*) &chargeDesc, this, 0);
 		sm->VTable0x34((sSoundDesc*) &fireDesc, this, 0);
 		sm->VTable0x34((sSoundDesc*) &rumbleDesc, this, 0);
-		m_unk0x6b0 = sm->VTable0x44(this, &chargeName);
-		m_unk0x6b4 = sm->VTable0x44(this, &fireName);
-		m_unk0x6b8 = sm->VTable0x44(this, &rumbleName);
+		m_unk0x6b0 = sm->VTable0x44(this, &chargeSfxName);
+		m_unk0x6b4 = sm->VTable0x44(this, &fireSfxName);
+		m_unk0x6b8 = sm->VTable0x44(this, &rumbleSfxName);
 		m_unk0x6b0->VTable0x18(1.0f, 1.0f);
 		m_unk0x6b0->VTable0x1c(1.0f);
 		m_unk0x6b0->VTable0x08(0x140);
@@ -291,10 +291,10 @@ void cWeaponShockwave::Render()
 		for (int i = 0; i < 6; i++) {
 			float t = m_unk0x670[i];
 			float scale = (((t * 0.0125f) * g_unk0x52f408) + 0.5f) * 30.0f; // match-only: the named 0.5 stops VC6 folding 0.0125 * 0.5
-			m_ring.FUN_0048ad00(m_unk0x670[i], scale, CalculateRingColour(t), m_unk0x688[i], &top);
+			m_ring.Render(m_unk0x670[i], scale, CalculateRingColour(t), m_unk0x688[i], &top);
 		}
 
-		m_sparks.FUN_0048b2e0(&raw);
+		m_sparks.Render(&raw);
 	}
 }
 
@@ -536,7 +536,7 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, 
 }
 
 // FUNCTION: LEGORACERS2 0x48ad00
-void cShockwaveRing::FUN_0048ad00(float p_a, float p_b, float p_c, unsigned int p_d, const sVec3* p_pos)
+void cShockwaveRing::Render(float p_a, float p_b, float p_c, unsigned int p_d, const sVec3* p_pos)
 {
 	float size = p_c * 0.5f;
 	sShockRingEntry* entry = &m_entries[m_count];
@@ -697,7 +697,7 @@ int cShockwaveParticles::Update(float p_t, float p_total)
 }
 
 // FUNCTION: LEGORACERS2 0x48b2e0
-void cShockwaveParticles::FUN_0048b2e0(const sVec3* p_pos)
+void cShockwaveParticles::Render(const sVec3* p_pos)
 {
 	m_unk0x400 = *p_pos;
 	int z = g_renderer->FUN_004bdf00(&m_unk0x400);

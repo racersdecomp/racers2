@@ -42,7 +42,7 @@ int scTerrain::Intersect(sUnk0x5069e0Obj* p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4faef0
-void scTerrain::FUN_004faef0(sUnk0x4faef0Owner* p_owner)
+void scTerrain::Build(sUnk0x4faef0Owner* p_owner)
 {
 	m_mesh.FUN_004fb080(0x5a, 0x90);
 	m_mesh.m_numVerts = 0x5a;
@@ -65,7 +65,7 @@ int scTerrain::FUN_004faf40(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4faf60
-int scTerrain::FUN_004faf60(float* p_a, float* p_b, sRayHit* p_c)
+int scTerrain::RayIntersect(float* p_a, float* p_b, sRayHit* p_c)
 {
 	sVec3 end = *(sVec3*) p_a;
 	float t = 1.0f;

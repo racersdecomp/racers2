@@ -17,7 +17,7 @@ extern float g_unk0x540108;
 extern const float g_unk0x5309e8;
 
 // GLOBAL: LEGORACERS2 0x56bf98
-sName24 g_unk0x56bf98 = sName24("noname");
+String24 g_unk0x56bf98 = String24("noname");
 // GLOBAL: LEGORACERS2 0x56be88
 const float g_unk0x56be88 = 1.0f / g_unk0x540108;
 // GLOBAL: LEGORACERS2 0x56be8c
@@ -220,7 +220,7 @@ void sHudSprite::FUN_00434b00()
 }
 
 // FUNCTION: LEGORACERS2 0x434b20
-void cOverlayTextureManager::FUN_00434b20(void* p_owner)
+void cOverlayTextureManager::RemoveHUDTextures(void* p_owner)
 {
 	if (m_flags & 1) {
 		m_flags &= 0xfffffffe;
@@ -289,7 +289,7 @@ void cOverlayTextureManager::FUN_00434e00(int p_idx)
 }
 
 // FUNCTION: LEGORACERS2 0x434e30
-void cOverlayTextureManager::FUN_00434e30()
+void cOverlayTextureManager::RemoveTextBoxTextures()
 {
 	if (m_flags & 2) {
 		m_flags &= 0xfffffffd;
@@ -587,7 +587,7 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 
 
 // FUNCTION: LEGORACERS2 0x435870
-void cOverlayTextureManager::FUN_00435870(int p_mask)
+void cOverlayTextureManager::RemoveCharacterFaceTextures(int p_mask)
 {
 	if (m_flags & 4) {
 		m_flags &= 0xfffffffb;
@@ -833,7 +833,7 @@ void cOverlayTextureManager::LoadMenuTextures(int p_a)
 
 
 // FUNCTION: LEGORACERS2 0x436070
-void cOverlayTextureManager::FUN_00436070(int p_a)
+void cOverlayTextureManager::RemoveMenuTextures(int p_a)
 {
 	if (m_flags & 0x10) {
 		m_flags &= 0xffffffef;
@@ -1203,7 +1203,7 @@ void cOverlayTextureManager::LoadMouseCursorTextures()
 
 
 // FUNCTION: LEGORACERS2 0x437400
-void cOverlayTextureManager::FUN_00437400()
+void cOverlayTextureManager::RemoveMouseCursorTextures()
 {
 	if (m_flags & 0x100) {
 		m_flags &= 0xfffffeff;
@@ -1295,7 +1295,7 @@ void cOverlayTextureManager::LoadLoadingScreenTextures(int p_world)
 
 
 // FUNCTION: LEGORACERS2 0x437770
-void cOverlayTextureManager::FUN_00437770(int p_unused)
+void cOverlayTextureManager::RemoveLoadingScreenTextures(int p_unused)
 {
 	if (m_flags & 0x200) {
 		m_flags &= 0xfffffdff;

@@ -9,9 +9,9 @@
 // 0x52f848 is the copy the linker kept. The name is a guess.
 // SIZE 0x64
 // VTABLE: LEGORACERS2 0x52f848
-class cPosObject : public cObject {
+class cPositionalObj : public cObject {
 public:
-	cPosObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_pos(p_desc->m_placement.m_pos) {}
+	cPositionalObj(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_pos(p_desc->m_placement.m_pos) {}
 
 	// Returns sizeof(*this); every subclass overrides it (0x40ed40 here).
 	// FUNCTION: LEGORACERS2 0x40ed40

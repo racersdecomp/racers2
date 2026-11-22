@@ -164,13 +164,13 @@ void cSecondaryControls::ReadSecondaryControllerData(int p_mask)
 }
 
 // FUNCTION: LEGORACERS2 0x42b2b0
-sInputDeviceRecord* cSecondaryControls::GetEdgeControlData(int p_device)
+sEdgeControlData* cSecondaryControls::GetEdgeControlData(int p_device)
 {
 	return &m_devices[p_device];
 }
 
 // FUNCTION: LEGORACERS2 0x42b2c0
-int cSecondaryControls::FUN_0042b2c0()
+int cSecondaryControls::AnyControllerActivity()
 {
 	for (int i = 0; i < 4; i++) {
 		if (IsControllerActive(i) && (m_devices[i].m_stickPressed != 0 || m_devices[i].m_pressed != 0)) {

@@ -542,7 +542,7 @@ void cControllerConfig::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x415ae0
-int cControllerConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
+int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 {
 	sCtlInput* input = (sCtlInput*) p_input;
 	int device = 0;
@@ -782,7 +782,7 @@ int cControllerConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 				dev = m_index;
 			}
 
-			((cGameManager*) &g_unk0x5543f8)->FUN_0040a000((sControllerConfig*) &m_config, m_config.m_mode, dev);
+			((cGameManager*) &g_unk0x5543f8)->SetDefaultControllerMappings((sControllerConfig*) &m_config, m_config.m_mode, dev);
 			SetUpOptions();
 			*p_out = 0;
 			break;
@@ -851,7 +851,7 @@ void cControllerConfig::VTable0x00()
 {
 	m_unk0x38 = sVec2(1.0f, 1.0f);
 	m_unk0x40 = sVec2(0.0f, 0.0f);
-	float width = FUN_00416780();
+	float width = GetMaxOptionStringWidth();
 	float height = GetMaxButtonStringWidth();
 	float diff = (width - height) * 0.5f;
 	float margin = g_unk0x52fa88 * 0.5f;
@@ -1094,7 +1094,7 @@ void cControllerConfig::HighlightOption(int p_index, int p_on)
 }
 
 // FUNCTION: LEGORACERS2 0x416780
-float cControllerConfig::FUN_00416780()
+float cControllerConfig::GetMaxOptionStringWidth()
 {
 	cTextString* text = m_texts[14];
 	float width = 0.0f;

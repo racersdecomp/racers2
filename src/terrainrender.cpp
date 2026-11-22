@@ -135,7 +135,7 @@ void FUN_004ea550(cTerrain2* p_terrain)
 							}
 						}
 
-						((sTerrainMip*) (tile + 0x90 + lod * 0x20))->SetMipEdges(&flags);
+						((sMapGrid*) (tile + 0x90 + lod * 0x20))->SetMipEdges(&flags);
 					}
 
 					rows = p_terrain->m_tilesY;
@@ -299,7 +299,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 						  depthBias;
 
 			if (((*(unsigned int*) &depth & 0x80000000) == 0) &&
-				(grid->FUN_004d42e0(i >> grid->m_log2Height, grid->m_unk0xec & i) & 7) == 0) {
+				(grid->GetTerrainGridVisibility(i >> grid->m_log2Height, grid->m_unk0xec & i) & 7) == 0) {
 				float distance[3];
 				int lod = maxLod;
 				float* f = thresholds;
@@ -398,7 +398,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 									g_unk0x6e4548 = (float) (FIELD(short, t, 0xc) - halfWidth);
 									g_unk0x6e454c = (float) (FIELD(short, t, 0xe) - halfHeight);
-									FUN_004eb530(&write, (sTerrainMip*) (t + TILE_LOD(t) * 0x20 + 0x90), TILE_LOD(t), &indexPos, &vertexBase,
+									FUN_004eb530(&write, (sMapGrid*) (t + TILE_LOD(t) * 0x20 + 0x90), TILE_LOD(t), &indexPos, &vertexBase,
 												 FIELD(signed char, t, 0x11e) >> 1);
 								}
 
@@ -429,7 +429,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 											write = data;
 
 											for (it = batch; it < batchEnd; it++) {
-												sTerrainMip* mip = (sTerrainMip*) (*it + TILE_LOD(*it) * 0x20 + 0x90);
+												sMapGrid* mip = (sMapGrid*) (*it + TILE_LOD(*it) * 0x20 + 0x90);
 												point = mip->m_data;
 												char* end = write + mip->m_height * mip->m_width * 0x24;
 
@@ -473,7 +473,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 											vertex = data;
 
 											for (it = batch; it < batchEnd; it++) {
-												sTerrainMip* mip = (sTerrainMip*) (*it + TILE_LOD(*it) * 0x20 + 0x90);
+												sMapGrid* mip = (sMapGrid*) (*it + TILE_LOD(*it) * 0x20 + 0x90);
 												point = mip->m_data;
 												char* end = vertex + mip->m_height * mip->m_width * 0x1c;
 
@@ -533,8 +533,8 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 				add:
 					batch[count] = cursor;
 					count++;
-					vertexCount += ((sTerrainMip*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90))->m_height *
-								   ((sTerrainMip*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90))->m_width;
+					vertexCount += ((sMapGrid*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90))->m_height *
+								   ((sMapGrid*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90))->m_width;
 
 				next:
 					i++;
@@ -668,7 +668,7 @@ inline void FUN_inline_TerrainRow(sTerrainVertex* p_v, int p_row)
 // Writes the vertices and the triangle strip indices of one terrain tile (level p_level) at the write
 // cursors; p_mode is the tile's flag byte shifted right once (7 = regular grid strip).
 // FUNCTION: LEGORACERS2 0x4eb530
-void cDisplay::FUN_004eb530(char** p_cursor, sTerrainMip* p_mip, int p_level, int* p_indexPos, int* p_vertexBase, int p_mode)
+void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* p_indexPos, int* p_vertexBase, int p_mode)
 {
 	int width = p_mip->m_width;
 	int height = p_mip->m_height;
@@ -1034,7 +1034,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 					}
 				}
 
-				sTerrainMip* mip = &tile->m_mip[level];
+				sMapGrid* mip = &tile->m_mip[level];
 				lastX = mip->m_width - 1;
 				lastZ = mip->m_height - 1;
 				cx0 = FUN_inline_FloatToInt((((min.m_x - tile->m_min.m_x) * invX) * (float) lastX) - 0.5f);

@@ -102,14 +102,14 @@ void cLoadingScreensManager::End()
 		p--;
 		i--;
 	} while (i != 0);
-	g_unk0x554488->FUN_00437770(m_unk0x04);
+	g_unk0x554488->RemoveLoadingScreenTextures(m_unk0x04);
 }
 
 // FUNCTION: LEGORACERS2 0x4339e0
 void cLoadingScreensManager::Update(int p_paused)
 {
 	if (m_active) {
-		float now = FUN_00434150();
+		float now = GetCurrentTimeInSeconds();
 		float dt;
 		if (p_paused) {
 			dt = 0;
@@ -126,7 +126,7 @@ void cLoadingScreensManager::Update(int p_paused)
 		SetOverlayPositions();
 		if (((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x0c() == 1) {
 			g_unk0x554470->m_unk0x110->Use();
-			g_overlayManager.FUN_004b3540(0);
+			g_overlayManager.RenderOverlay(0);
 			((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x10();
 			((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x24();
 			((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x20(7);
@@ -240,7 +240,7 @@ void cLoadingScreensManager::SetBrickPositionAndSize(int p_bar, float p_level)
 
 // The current time; the pause object's member (cLoadingScreensManager and cLegoCheatDetector forward to it inline).
 // FUNCTION: LEGORACERS2 0x434150
-float cPauseMode::FUN_00434150()
+float cPauseMode::GetCurrentTimeInSeconds()
 {
 	unsigned int sec;
 	unsigned int usec;

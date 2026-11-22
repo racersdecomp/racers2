@@ -22,7 +22,7 @@ static const float c_pi = 3.1415927f;
 
 // The description of the pickup's child objects (the model name is set when it is used).
 // GLOBAL: LEGORACERS2 0x5781d8
-static sName24 g_noName = sName24("noname");
+static String24 g_noName = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x549330
 static const float k_unk0x549330 = 0.5f;
@@ -71,7 +71,7 @@ cBonusPickup::~cBonusPickup()
 }
 
 // GLOBAL: LEGORACERS2 0x5780e0
-sMobileDescBitsInit myGenMobInit = sMobileDescBitsInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+sMobileDescBitsInit myGenMobInit = sMobileDescBitsInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sDescFileName(g_unk0x553888), 0);
@@ -230,7 +230,7 @@ cUnk0x496130* cUnk0x496120::FUN_00496130()
 void cBonusPickup::Render()
 {
 	if (IsVisible()) {
-		g_unk0x5544a4->FUN_004917c0(this);
+		g_unk0x5544a4->RenderBonusPickup(this);
 	}
 }
 
@@ -319,7 +319,7 @@ void cBonusPickup::SetState(int p_mode, sVec3* p_a, sVec3* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x496430
-int cBonusPickup::FUN_00496430()
+int cBonusPickup::IgnoreRacerCollision()
 {
 	return m_unk0x190 > 0.0f;
 }

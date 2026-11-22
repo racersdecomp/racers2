@@ -55,7 +55,7 @@ public:
 		if (!m_unk0xa4) {
 			return &m_matrix;
 		}
-		return FUN_004a6ff0();
+		return GetAttachedMat();
 	}
 	// FUNCTION: LEGORACERS2 0x42f2f0
 	virtual sQuat* GetRot()                          // 0x1c: 0x42f2f0
@@ -63,7 +63,7 @@ public:
 		if (!m_unk0xa4) {
 			return &m_rot;
 		}
-		return FUN_004a7040();
+		return GetAttachedQ();
 	}
 	// FUNCTION: LEGORACERS2 0x42f310
 	virtual void SetPos(const sVec3* p_pos)          // 0x20: 0x42f310
@@ -72,7 +72,7 @@ public:
 			m_pos = *p_pos;
 		}
 		else {
-			FUN_004a70c0(p_pos);
+			SetAttachedPos(p_pos);
 		}
 	}
 	// FUNCTION: LEGORACERS2 0x42f350
@@ -108,9 +108,9 @@ public:
 	int StandardUpdatePhysics();                    // integrate one step; returns 1 if the body moved
 	void GetOffsetFromParentVelWS(const sVec3* p_rel, sVec3* p_out); // velocity of the point p_rel (in this body's frame) of the parent
 	sVec3* FUN_004a6e00();                 // world position of an attached body (static result)
-	sMatrix33* FUN_004a6ff0();             // world matrix of an attached body (static result)
-	sQuat* FUN_004a7040();                 // world rotation of an attached body (static result)
-	void FUN_004a70c0(const sVec3* p_pos); // set the position of an attached body
+	sMatrix33* GetAttachedMat();             // world matrix of an attached body (static result)
+	sQuat* GetAttachedQ();                 // world rotation of an attached body (static result)
+	void SetAttachedPos(const sVec3* p_pos); // set the position of an attached body
 	void FUN_004a7130(const sQuat* p_rot); // set the rotation of an attached body
 
 	// The body itself. Called on an object that derives from cMobileBody, it adjusts `this` without the null
@@ -118,7 +118,7 @@ public:
 	cMobileBody* FUN_inline_MobileBody() { return this; }
 	sVec3& FUN_inline_GetVel() { return m_unk0xfc; } // cMobilePhysics::GetVel (PS2 inline)
 	sVec3* FUN_inline_GetPos() { return !m_unk0xa4 ? &m_pos : FUN_004a6e00(); }
-	sQuat* FUN_inline_GetRot() { return !m_unk0xa4 ? &m_rot : FUN_004a7040(); }
+	sQuat* FUN_inline_GetRot() { return !m_unk0xa4 ? &m_rot : GetAttachedQ(); }
 
 	sVec3 m_unk0x5c;                    // 0x5c position stored by VTable0x40
 	sQuat m_unk0x68;                    // 0x68 rotation stored by VTable0x40

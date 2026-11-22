@@ -11,7 +11,7 @@ class cPauseMode;
 // Unit 0x4bb640 - 0x4bb9c0: the "Global Pause Mode" object gPauseMode and the base of the
 // objects that listen to it.
 
-class cPauseListener;
+class cPauseModeController;
 
 // sObjectDescHeader (the 0x34-byte head of sObjectDesc): objectlist.h.
 
@@ -25,8 +25,8 @@ class cPauseMode : public cObject {
 public:
 	cPauseMode(const sObjectDescHeader& p_desc);
 
-	void FUN_004bb740(cPauseListener* p_listener); // set the listener
-	void FUN_004bb750(cPauseListener* p_listener); // clear the listener (argument unused)
+	void FUN_004bb740(cPauseModeController* p_listener); // set the listener
+	void FUN_004bb750(cPauseModeController* p_listener); // clear the listener (argument unused)
 	void FUN_004bb760(int p_a);                   // request pause
 	void FUN_004bb780(int p_a);                   // request unpause
 	void FUN_004bb7a0();                          // pause now
@@ -36,7 +36,7 @@ public:
 	int FUN_004bb910();                           // timer still running
 	void FUN_004bb970();                          // cancel a pause request
 
-	float FUN_00434150(); // current time in seconds; does not use this (not in this unit)
+	float GetCurrentTimeInSeconds(); // current time in seconds; does not use this (not in this unit)
 
 	int m_paused;                 // 0x58
 	int m_pauseRequested;         // 0x5c
@@ -45,14 +45,14 @@ public:
 	int m_unpauseArg;             // 0x68 nonzero: also resume sound
 	float m_time;                 // 0x6c time of the last update
 	float m_timerEnd;             // 0x70 -1 when no timer is running
-	cPauseListener* m_listener;   // 0x74
+	cPauseModeController* m_listener;   // 0x74
 };
 
 // Base of the objects that are told about pausing (vtable 0x52f5d8 is a subclass's; no vtable
 // of the base itself was kept). The name is a guess.
-class cPauseListener {
+class cPauseModeController {
 public:
-	cPauseListener() : m_unk0x04(0) {} // inline in cLegoPauseController's constructor (0x407250)
+	cPauseModeController() : m_unk0x04(0) {} // inline in cLegoPauseController's constructor (0x407250)
 
 	virtual void VTable0x00() = 0;
 	virtual void VTable0x04() = 0;
@@ -63,7 +63,7 @@ public:
 	void FUN_004bb980();           // register with gPauseMode
 	void FUN_004bb990();           // unregister
 	void FUN_004bb9a0(int p_a);
-	void FUN_004bb9b0(float p_dt); // update the 2D overlays
+	void UpdatePauseMode(float p_dt); // update the 2D overlays
 
 	int m_unk0x04; // 0x04
 };

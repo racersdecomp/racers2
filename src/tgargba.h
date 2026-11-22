@@ -1,7 +1,7 @@
 #ifndef TGARGBA_H
 #define TGARGBA_H
 
-// One RGBA pixel of a TGA image (image.h, sTgaImage::FUN_004f5cc0). Returned by value: it has
+// One RGBA pixel of a TGA image (image.h, cTGABitmap::FUN_004f5cc0). Returned by value: it has
 // constructors, so it comes back through a hidden pointer (the original's `ret 0xc` with two
 // arguments, the result stored through the pointer and the pointer returned in eax). Only the units
 // that use it include this header, so the widely included image.h keeps its symbol count (rule G10).

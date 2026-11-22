@@ -42,7 +42,7 @@ public:
 #define CS_BODY (*(cMobileBody*) ((char*) this + 0x58)) // the cMobileBody base without the null check
 
 // GLOBAL: LEGORACERS2 0x573ea0
-sName24 g_unk0x573ea0 = sName24("noname");
+String24 g_unk0x573ea0 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x548804
 float g_unk0x548804 = 0.5f;
@@ -67,19 +67,19 @@ float g_unk0x573d90 = 1.0f / g_unk0x533658;
 
 // Static description of the spinner that rides along (0x573a80).
 // GLOBAL: LEGORACERS2 0x573a80
-sSpinnerDescInit g_unk0x573a80 = sSpinnerDescInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
+sSpinnerDescInit g_unk0x573a80 = sSpinnerDescInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
 	sDescVec3(0.0f, 0.0f, 1.0f), 600.0f, sDescVec3(0.0f, 0.0f, 0.0f), 0.0f, 0.0f, 0.0f);
 
 // Static description of the drill model (0x573eb8).
 // GLOBAL: LEGORACERS2 0x573eb8
-sMobileDescBitsInit g_unk0x573eb8 = sMobileDescBitsInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
+sMobileDescBitsInit g_unk0x573eb8 = sMobileDescBitsInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 2.67f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_drill.md2"), 0);
 
 // The description the weapon pool creates the corkscrews from (0x573fb0).
 // GLOBAL: LEGORACERS2 0x573fb0
-sMobileDescInit g_unk0x573fb0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)),
+sMobileDescInit g_unk0x573fb0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 1.0f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2"), 0), "Weapon slizer");
@@ -124,10 +124,10 @@ void cWeaponCorkScrew::FUN_004a2f10()
 
 	if (!(m_flags & 0x800000)) {
 		cSoundManagerBase* sound = FUN_004af2f0(1);
-		sName24 launch("Launch");
-		sName24 flyLoop("FlyLoop");
-		sName24 explode("Explode");
-		sName24 drill("Drill");
+		String24 launch("Launch");
+		String24 flyLoop("FlyLoop");
+		String24 explode("Explode");
+		String24 drill("Drill");
 
 		static sFileName s_launchFile("Game Data\\sounds\\weapons\\csfire.vag");
 		static sFileName s_flyFile("Game Data\\sounds\\weapons\\loops\\CSfly.vag");
@@ -552,7 +552,7 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		}
 
 		if (m_unk0x19c > 5.0f || m_unk0x1a4) {
-			FUN_00485240();
+			StopFurrow();
 			VTable0x60();
 			((cExplosionManager*) g_unk0x55449c->m_unk0x64)->InitiateBlastRing(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
 			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->InitiateFireball(&m_pos, 1.0f);
@@ -622,7 +622,7 @@ void cWeaponCorkScrew::FUN_00485160(sVec3* p_pos, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x485240
-void cWeaponCorkScrew::FUN_00485240()
+void cWeaponCorkScrew::StopFurrow()
 {
 	if (m_unk0x204 != -1) {
 		((cCorkTrailView*) g_unk0x55449c->m_unk0x70)->CloseSkidmark(&m_unk0x204);
@@ -748,7 +748,7 @@ int cWeaponCorkScrew::VTable0x24()
 		CS_V3(0x154) = sVec3C(0.0f, 0.0f, 0.0f);
 
 		sContact hit;
-		if (m_unk0x208->FUN_0048d880(&hit)) {
+		if (m_unk0x208->GetSensorInfo(&hit)) {
 			m_unk0x1b8 = hit.m_unk0x0c;
 			float back = hit.m_unk0x24 - 1.2f;
 
@@ -766,7 +766,7 @@ int cWeaponCorkScrew::VTable0x24()
 			return 0;
 		}
 
-		FUN_00485240();
+		StopFurrow();
 		m_unk0x1a4 = 1;
 		m_unk0x20c = m_unk0xc0;
 	}

@@ -81,9 +81,9 @@ public:
 	void CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, int* p_consumed, int* p_copied);
 	int FUN_00438ac0(const wchar_t* p_text, const wchar_t** p_out);           // "~~ACC" etc: control text
 	void FUN_00438b50(float p_speed);
-	int FUN_00438be0();                                                       // a local human player is pressing a button
+	int CheckForDownPress();                                                       // a local human player is pressing a button
 	void StartJibber();                                                      // start the voice
-	void FUN_00438c90();                                                      // stop the voice
+	void EndJibber();                                                      // stop the voice
 	void UpdateJibber(float p_dt);                                            // keep the voice going
 	cSoundVoice* GetRandomJibber(int p_speaker, int* p_last);                    // start a random clip
 

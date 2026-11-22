@@ -32,8 +32,8 @@ cSoundUnk0x34::cSoundUnk0x34() 0x4b0fa0
 cSoundUnk0x34::~cSoundUnk0x34() 0x4b1000
 cUnk0x460680::cUnk0x460680() 0x460680
 cExplosionManager::cExplosionManager() 0x4731f0
-cUnk0x475a50::cUnk0x475a50() 0x475a50
-cUnk0x475a50::~cUnk0x475a50() 0x475a90
+cFireWorkManager::cFireWorkManager() 0x475a50
+cFireWorkManager::~cFireWorkManager() 0x475a90
 cUnk0x477fd0::cUnk0x477fd0() 0x477fd0
 cUnk0x477fd0::~cUnk0x477fd0() 0x478010
 cEffectWind::cEffectWind() 0x47b230
@@ -110,7 +110,7 @@ sColour::sColour(unsigned int) 0x474280
 sCorkVertex::sCorkVertex() -  # The shared empty constructor 0x409190 (folded; not annotated).
 sSaveCell::sSaveCell() -  # The shared empty constructor 0x409190 (folded; not annotated).
 sNetRec::sNetRec() -  # 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
-sRacerProgress::~sRacerProgress() -  # 0x479030 again (shared bare ret).
+cCheckPointObjectInfo::~cCheckPointObjectInfo() -  # 0x479030 again (shared bare ret).
 sVec2::sVec2() 0x409190
 sVec3C::sVec3C() -  # 0x409190 (the shared empty constructor) is annotated as sVec2::sVec2.
 g_unk0x554508 - [8]

@@ -19,12 +19,12 @@
 
 // Character database (g_unk0x554494, a cGameManager member, gmglobals.h): chardb.h.
 
-// A name stored without running sName24's constructor (the original copies the bytes).
+// A name stored without running String24's constructor (the original copies the bytes).
 struct sNameData {
 	char m_name[0x18];
 };
 
-inline const sNameData& FUN_inline_NameData(const sName24& p_name)
+inline const sNameData& FUN_inline_NameData(const String24& p_name)
 {
 	return *(const sNameData*) &p_name;
 }
@@ -33,7 +33,7 @@ inline const sNameData& FUN_inline_NameData(const sName24& p_name)
 // SIZE 0x64 (0x4297d0 frame: the description ends where the next stack object starts; the .bss copies are
 // 8-byte aligned, 0x68 apart; an original variable sits at 0x56cc94 = g_unk0x56cc30 + 0x64)
 struct sMiniFigDesc {
-	sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const sName24& p_name);
+	sMiniFigDesc(int p_a, int p_b, int p_c, int p_d, int p_e, const String24& p_name);
 
 	union {
 		unsigned int m_flags; // 0x00, 2 in the constructor
@@ -223,7 +223,7 @@ public:
 	sMiniFigFlags* FUN_inline_Flags() { return (sMiniFigFlags*) &m_flags; }
 
 	virtual int VTable0x20();                         // 0x4518d0 (and 0x451a80, the thunk for the body's slot)
-	virtual void VTable0x3c(const sName24* p_name, void* p_value); // 0x451960 (cObject slot 15)
+	virtual void VTable0x3c(const String24* p_name, void* p_value); // 0x451960 (cObject slot 15)
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int VTable0x50() { return sizeof(*this); } // 0x445ee0
 
@@ -440,7 +440,7 @@ public:
 	void ChangeMiniFigMode(int p_state);
 	void ForceMinifigPosition(const sVec3* p_pos);
 	void DoSeatPositionThing(const sVec3* p_pos);
-	void FUN_0044f920();
+	void PositionFigHead();
 	void ModeInitDriving();
 	void ModeDriving(float p_time);
 	void ModeBuilder(float p_time);
@@ -450,14 +450,14 @@ public:
 	void ModeInitOnFoot();
 	void ModeInitStanding();
 	void FUN_0044fe60(const sVec3* p_vec);
-	void FUN_00450c10();
-	void FUN_00450d10(float p_time);
+	void ModeInitNoAnimation();
+	void ModeStanding(float p_time);
 	void MakeTheMiniFigLookSomewhereInteresting();
 	void UpdateShield();
 	void ModeCarBuilder(float p_time);
 	void ShutdownShield();
 	void FUN_00451540(float p_a);
-	void FUN_00451210();
+	void ShutdownFootsteps();
 
 	void FUN_00451250(const sUnk0x08* p_a);
 	void FUN_00451270(int p_a);

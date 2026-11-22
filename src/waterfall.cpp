@@ -747,7 +747,7 @@ void cWaterFall::Render()
 			}
 
 			if (second) {
-				int limit = ((cWaterSheet*) second)->FUN_004f81b0();
+				int limit = ((cWaterSheet*) second)->GetZOrder();
 				if (detail > limit - 1) {
 					detail = limit - 1;
 				}
@@ -795,20 +795,20 @@ void cWaterFall::VTable0x34(int p_a)
 }
 
 // VTABLE: LEGORACERS2 0x536958
-class cWaterFallFactory : public cObjectFactory {
+class cRegisterWaterFall : public cObjectFactory {
 public:
-	cWaterFallFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterWaterFall(const char* p_name) : cObjectFactory(p_name) {}
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x67b6d8
-cWaterFallFactory g_waterFallFactory = cWaterFallFactory("cWaterFall");
+cRegisterWaterFall g_waterFallFactory = cRegisterWaterFall("cWaterFall");
 
 // GLOBAL: LEGORACERS2 0x54aaa0
 cObjectFactory* g_unk0x54aaa0 = &g_waterFallFactory;
 
 // FUNCTION: LEGORACERS2 0x4cfe30
-cObject* cWaterFallFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterWaterFall::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWaterFall(p_desc);
 }
@@ -887,7 +887,7 @@ void cSteamPoint::FUN_004a2f10()
 		*p = 0;
 	}
 
-	sName24 empty(g_unk0x553888);
+	String24 empty(g_unk0x553888);
 	if (!m_desc.m_target.FUN_inline_Equals(&empty)) {
 		cObject* object = FUN_004a37f0(&m_desc.m_target, 1, 0);
 		m_attached = object->m_unk0x54;
@@ -1103,17 +1103,17 @@ void cSteamPoint::UpdatePosAndOri()
 }
 
 // VTABLE: LEGORACERS2 0x5369bc
-class cSteamPointFactory : public cObjectFactory {
+class cRegisterSteamPoint : public cObjectFactory {
 public:
-	cSteamPointFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterSteamPoint(const char* p_name) : cObjectFactory(p_name) {}
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x67b6b8
-cSteamPointFactory g_steamPointFactory = cSteamPointFactory("cSteamPoint");
+cRegisterSteamPoint g_steamPointFactory = cRegisterSteamPoint("cSteamPoint");
 
 // FUNCTION: LEGORACERS2 0x4d0b10
-cObject* cSteamPointFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSteamPoint::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSteamPoint(p_desc);
 }

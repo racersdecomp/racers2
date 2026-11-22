@@ -20,20 +20,20 @@ cSplineSkeleton::cSplineSkeleton(sSplineSkeletonDesc* p_desc)
 void cSplineSkeleton::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
-	m_name = *(sName24*) &m_desc->m_placement;
-	m_targetName = *(sName24*) ((char*) m_desc + 0x4c);
+	m_name = *(String24*) &m_desc->m_placement;
+	m_targetName = *(String24*) ((char*) m_desc + 0x4c);
 	m_target = 0;
 	m_spline = 0;
 	int same;
 	{
-		sName24 empty(g_unk0x553888);
+		String24 empty(g_unk0x553888);
 		same = m_name.FUN_inline_Equals(&empty);
 	}
 
 	if (!same) {
 		m_spline = (cSplineObject*) FUN_004a37f0(&m_name, 1, 0);
 		{
-			sName24 empty(g_unk0x553888);
+			String24 empty(g_unk0x553888);
 			same = m_targetName.FUN_inline_Equals(&empty);
 		}
 
@@ -237,7 +237,7 @@ int cRegisterSplineSkeleton::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned
 // FUNCTION: LEGORACERS2 0x4d6aa0
 void cSplineSkeleton::ResetAnimParams()
 {
-	((cSplineTarget*) m_target)->m_unk0x1e4->FUN_004c5790();
+	((cSplineTarget*) m_target)->m_unk0x1e4->ResetAnimations();
 	float v = *(float*) &m_unk0xb8;
 	((cSplineTarget*) m_target)->m_unk0x1e4->m_runSpeed = v;
 	m_unk0xbc = 0;

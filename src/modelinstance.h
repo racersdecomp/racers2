@@ -120,7 +120,7 @@ struct sUnk0x48Tail {
 class cRenderObject : public cUnk0x48Place, public cUnk0x48Draw, public sUnk0x48Tail {
 public:
 	// Expanded at 0x4aa410; in the cTerrain2 unit the original CALLS an out-of-line copy (0x4c8e90) from the
-	// expanded cTerrain2Unk0x5367f0 constructor. terrain2.cpp reproduces that by defining
+	// expanded cRenderTerrain constructor. terrain2.cpp reproduces that by defining
 	// LR2_UNK0X48_CTOR_OUTOFLINE before its includes. match-only: one definition seen two ways (I9, as
 	// LR2_DTOR_5308D0_OUTOFLINE); the original's own reason (a charged > 40 IL constructor) is not known.
 #ifdef LR2_UNK0X48_CTOR_OUTOFLINE

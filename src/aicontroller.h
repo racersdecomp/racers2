@@ -171,9 +171,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x531f20
-class cAIControllerFactory : public cObjectFactory {
+class cRegisterBergAIObject : public cObjectFactory {
 public:
-	cAIControllerFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterBergAIObject(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x453450
 };

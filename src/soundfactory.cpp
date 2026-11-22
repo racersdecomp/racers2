@@ -10,13 +10,13 @@
 // factory object g_soundFactory. Not annotated.
 
 // GLOBAL: LEGORACERS2 0x6f9ae0
-cSoundFactory g_soundFactory = cSoundFactory("Sound");
+cRegisterSound g_soundFactory = cRegisterSound("Sound");
 
 // GLOBAL: LEGORACERS2 0x54b9cc
 cObjectFactory* g_unk0x54b9cc = &g_soundFactory;
 
 // FUNCTION: LEGORACERS2 0x4ff930
-cObject* cSoundFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSound::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	char* name = (char*) p_desc + 0x34;
 

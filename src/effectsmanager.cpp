@@ -46,7 +46,7 @@ void cEffectsManager::FUN_004a2f10()
 		m_unk0x78->Initialise();
 		m_unk0x7c = new cUnk0x477fd0;
 		m_unk0x7c->FUN_00478030();
-		m_unk0x80 = new cUnk0x475a50;
+		m_unk0x80 = new cFireWorkManager;
 		m_unk0x80->FUN_00475ab0();
 		m_unk0x84 = new cEffectFlares;
 		m_unk0x84->Initialise();
@@ -58,9 +58,9 @@ void cEffectsManager::FUN_004a2f10()
 	cObject::FUN_004a2f10();
 
 	m_unk0x64->Initialise();
-	m_unk0x6c->FUN_0047a330();
-	m_unk0x74->FUN_0047a330();
-	m_unk0x70->FUN_0047a330();
+	m_unk0x6c->Reset();
+	m_unk0x74->Reset();
+	m_unk0x70->Reset();
 	m_unk0x78->FreeAllParticles();
 }
 
@@ -99,7 +99,7 @@ void cEffectsManager::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x471080
 int cEffectsManager::VTable0x18(float p_time)
 {
-	m_unk0x5c->FUN_0047b260();
+	m_unk0x5c->Update();
 	m_unk0x58->VTable0x04();
 	m_unk0x60->VTable0x04();
 	m_unk0x64->FUN_00473bf0();

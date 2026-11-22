@@ -81,7 +81,7 @@ int cBattleManager::VTable0x18(float p_dt)
 		}
 
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			g_unk0x5543f8.FUN_0040a150((cGmPlayerObj*) gpRaceData->m_players[i], 1);
+			g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 1);
 			FUN_inline_Player(i)->FreezePlayer(1);
 			m_slots[i].m_score = 100.0f;
 			m_slots[i].m_out = 0;
@@ -135,10 +135,10 @@ int cBattleManager::VTable0x18(float p_dt)
 					m_slots[i].m_score = m_nextScore;
 					m_nextScore = m_nextScore + 100.0f;
 					FUN_inline_Player(i)->SetRacerControl(2);
-					g_unk0x5543f8.FUN_0040a150((cGmPlayerObj*) gpRaceData->m_players[i], 0);
+					g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 0);
 					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
 						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
-						FUN_inline_Session()->FUN_00494d10(FUN_inline_PlayerId(FUN_inline_Player(i)));
+						FUN_inline_Session()->NetworkRacerFinished(FUN_inline_PlayerId(FUN_inline_Player(i)));
 					}
 				}
 
@@ -154,7 +154,7 @@ int cBattleManager::VTable0x18(float p_dt)
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				if (m_slots[i].m_out == 0) {
 					FUN_inline_Player(i)->SetRacerControl(2);
-					g_unk0x5543f8.FUN_0040a150((cGmPlayerObj*) gpRaceData->m_players[i], 0);
+					g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 0);
 				}
 			}
 
@@ -173,7 +173,7 @@ int cBattleManager::VTable0x18(float p_dt)
 				}
 			}
 
-			FUN_inline_Session()->FUN_00494d10(FUN_inline_PlayerId(FUN_inline_Player(count)));
+			FUN_inline_Session()->NetworkRacerFinished(FUN_inline_PlayerId(FUN_inline_Player(count)));
 			if (m_slots[count].m_out != 0) {
 				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x211, &sVec2(0.5f, 0.5f), 0.8f);
 			}
@@ -188,7 +188,7 @@ int cBattleManager::VTable0x18(float p_dt)
 
 		break;
 	case 5:
-		if (FUN_inline_Session()->FUN_00494d80() != 0) {
+		if (FUN_inline_Session()->CanEndRace() != 0) {
 			m_time = 0.0f;
 			m_state = 4;
 			gpInputSystem->VTable0x00(0);

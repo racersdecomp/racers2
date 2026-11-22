@@ -214,7 +214,7 @@ int cEffectCarSmoke::StartSmokeParticle(sVec3* p_pos, float p_life, unsigned int
 }
 
 // FUNCTION: LEGORACERS2 0x470630
-void cEffectCarSmoke::FUN_00470630(sVec3* p_center)
+void cEffectCarSmoke::MakeSmokeCloud(sVec3* p_center)
 {
 	float angle = 0.0f;
 	float step = (c_smokePi + c_smokePi) * 0.015625f;

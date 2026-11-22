@@ -20,7 +20,7 @@ static float g_attractInvQuarter = 1.0f / g_attractQuarter;
 const float g_attractDelay = 45.0f;
 
 // GLOBAL: LEGORACERS2 0x554280
-sModeObjectDesc g_attractDesc = sModeObjectDesc(10, sName24("NoName"), sName24(g_unk0x553888));
+sModeObjectDesc g_attractDesc = sModeObjectDesc(10, String24("NoName"), String24(g_unk0x553888));
 
 // The idle demo table (see gameview.h sIdleDemo).
 // GLOBAL: LEGORACERS2 0x53e390
@@ -46,7 +46,7 @@ int cDemoManager::VTable0x18(float p_dt)
 {
 	switch (m_state) {
 	case 1:
-		return FUN_00406b80(p_dt);
+		return StateCountdown(p_dt);
 	case 3:
 		return FUN_00406cd0(*(int*) &p_dt);
 	case 2:
@@ -59,7 +59,7 @@ int cDemoManager::VTable0x18(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x406b80
-int cDemoManager::FUN_00406b80(float p_dt)
+int cDemoManager::StateCountdown(float p_dt)
 {
 	m_timer = m_timer - p_dt;
 	if (m_timer < 0.0f) {
@@ -127,7 +127,7 @@ void cDemoManager::Sleep()
 }
 
 // FUNCTION: LEGORACERS2 0x406d90
-void cDemoManager::FUN_00406d90()
+void cDemoManager::StartTimer()
 {
 	m_timer = g_attractDelay;
 	m_state = 1;

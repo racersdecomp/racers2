@@ -2,16 +2,16 @@
 #define TIMER_H
 
 // High resolution timer built on the CPU time stamp counter (0x4b2940 - 0x4b2d00). The only
-// instance is the function-local static returned by gpTimer. The name cTimer is a guess.
+// instance is the function-local static returned by gpTimer. The name cMDTimer is a guess.
 // The rdtsc reads (0x4b2b90, 0x4b2bc0, 0x4b2c00) are hand-written inline assembly.
 // The members are only 4-byte aligned in the original (m_depth at 0x04, not 0x08).
 #pragma pack(push, 4)
 
 // VTABLE: LEGORACERS2 0x535c74
 // SIZE 0x74
-class cTimer {
+class cMDTimer {
 public:
-	cTimer(); // no destructor: the atexit thunk 0x4b29a0 is an empty function
+	cMDTimer(); // no destructor: the atexit thunk 0x4b29a0 is an empty function
 
 	virtual void VTable0x00();                                       // push the current tick count
 	virtual __int64 VTable0x04();                                    // pop, returns ticks since the push
@@ -34,6 +34,6 @@ public:
 
 #pragma pack(pop)
 
-cTimer* gpTimer();
+cMDTimer* gpTimer();
 
 #endif // TIMER_H

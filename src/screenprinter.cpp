@@ -84,7 +84,7 @@ int cScreenPrint::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x45f8d0
-void cScreenPrint::FUN_0045f8d0()
+void cScreenPrint::FixUpFonts()
 {
 	cFont* font = g_unk0x5544c4->m_unk0x00;
 	for (int i = 0; i < 4; i++) {

@@ -52,10 +52,10 @@ int g_unk0x6843e8 = GetApp()->VTable0x5c();
 int g_unk0x6844a8 = GetApp()->VTable0x60();
 
 // GLOBAL: LEGORACERS2 0x684490
-cVizVertexBatch g_unk0x684490;
+vzVertexPack g_unk0x684490;
 
 // GLOBAL: LEGORACERS2 0x6844b0
-cVizIndexBatch g_unk0x6844b0;
+vzTrianglePack g_unk0x6844b0;
 
 // GLOBAL: LEGORACERS2 0x684440
 sIdentityTransform g_unk0x684440;
@@ -139,8 +139,8 @@ void vizAddMesh(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, int p_unused)
 			return;
 		}
 
-		g_unk0x684490.FUN_005028f0(vertexCount, *(sVizColour*) &vizColour, &g_unk0x684400, &transform);
-		g_unk0x6844b0.FUN_00502a20(vertexCount, triangleCount, 0);
+		g_unk0x684490.Build(vertexCount, *(sVizColour*) &vizColour, &g_unk0x684400, &transform);
+		g_unk0x6844b0.Build(vertexCount, triangleCount, 0);
 		int addedVertices = g_unk0x684490.m_count;
 		int addedTriangles = g_unk0x6844b0.m_count;
 		buffer->m_vertexCount = addedVertices + vertexCount;
@@ -187,7 +187,7 @@ void vizSetColour(sColour* p_colour)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8b60
-void FUN_004e8b60(int p_flag)
+void vizSetOutline(int p_flag)
 {
 	if (FUN_004e86b0()) {
 		g_unk0x6844c8.m_unk0x00 = p_flag;
@@ -266,7 +266,7 @@ int vizCameraInSphere(sVec3* p_pos, float p_radius)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8a80
-void FUN_004e8a80(sVec3* p_pos, float p_radius)
+void vizAddSphere(sVec3* p_pos, float p_radius)
 {
 	if (FUN_004e86b0()) {
 		sMatrix33 identity;

@@ -75,7 +75,7 @@ public:
 };
 
 class cController;
-struct sName24;
+struct String24;
 
 // The object gpNetworkManager points at, as this unit uses it (network / replay?).
 class cControllerSync {
@@ -90,7 +90,7 @@ public:
 	virtual void VTable0x1c();                                                   // network: join
 	virtual void VTable0x20();
 	virtual void VTable0x24(void* p_sessions, int* p_count);                     // list sessions
-	virtual int VTable0x28(sName24* p_name);                                     // create session
+	virtual int VTable0x28(String24* p_name);                                     // create session
 	virtual void VTable0x2c(int p_index);                                        // join session
 	virtual void VTable0x30();
 	virtual void VTable0x34();
@@ -265,7 +265,7 @@ public:
 	void FUN_004b8460(sControllerTime* p_time);
 	void FUN_004b8520(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks);
 	unsigned int FUN_004b8570();
-	int FUN_004b85a0(int p_force);
+	int PollInputDevices(int p_force);
 	void FUN_004b8f40(int p_paused); // pause / resume the game clock (not in this unit)
 	void FUN_004b9030();                                  // restart the interval timer (not in this unit)
 	void FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec); // interval timer elapsed (not in this unit)

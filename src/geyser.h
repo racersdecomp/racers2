@@ -77,9 +77,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x532f70
-class cGeyserFactory : public cObjectFactory {
+class cRegisterGeyser : public cObjectFactory {
 public:
-	cGeyserFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterGeyser(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

@@ -16,9 +16,9 @@
 // Race start position (a position and a rotation). The description's rotation is copied inline.
 // SIZE 0x74
 // VTABLE: LEGORACERS2 0x52f7f4
-class cRaceStartPos : public cPosObject {
+class cRaceStartPos : public cPositionalObj {
 public:
-	cRaceStartPos(sObjectDesc* p_desc) : cPosObject(p_desc), m_rot(p_desc->m_placement.m_rot) {}
+	cRaceStartPos(sObjectDesc* p_desc) : cPositionalObj(p_desc), m_rot(p_desc->m_placement.m_rot) {}
 
 	// FUNCTION: LEGORACERS2 0x40ed50
 	virtual int VTable0x50() { return sizeof(*this); }
@@ -27,9 +27,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x52f7e4
-class cRaceStartPosFactory : public cObjectFactory {
+class cRegisterRaceStartPos : public cObjectFactory {
 public:
-	cRaceStartPosFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterRaceStartPos(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

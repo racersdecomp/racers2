@@ -46,22 +46,22 @@ int FUN_004f90e0(int p_n)
 // FUNCTION: LEGORACERS2 0x4f9100
 scShape::scShape()
 {
-	FUN_004f9150();
+	Reset();
 }
 
 // FUNCTION: LEGORACERS2 0x4f9110
 scShape::scShape(int p_source)
 {
-	FUN_004f9150();
+	Reset();
 	FUN_004f9490(0, 0, 0, 1);
 	scTerrain* owner = m_unk0x04;
 	owner->m_mesh.Reset();
 	owner->m_unk0x00 = 0;
-	m_unk0x04->FUN_004faef0((sUnk0x4faef0Owner*) p_source);
+	m_unk0x04->Build((sUnk0x4faef0Owner*) p_source);
 }
 
 // FUNCTION: LEGORACERS2 0x4f9150
-void scShape::FUN_004f9150()
+void scShape::Reset()
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = 0;
@@ -256,7 +256,7 @@ scShape::~scShape()
 	if (m_unk0x0c) {
 		operator delete(m_unk0x0c);
 	}
-	FUN_004f9150();
+	Reset();
 }
 
 // FUNCTION: LEGORACERS2 0x4f96a0
@@ -278,7 +278,7 @@ int scShape::FUN_004f96a0(scShape* p_other)
 					mov esi, s
 					rep movsd
 				}
-				local.FUN_00509a40(&pCollisionManager->m_rel);
+				local.Transform(&pCollisionManager->m_rel);
 				if (FUN_004f97f0(&local)) {
 					result = 1;
 				}
@@ -325,7 +325,7 @@ static inline float FUN_inline_ContactDot(const sVec3& p_a, const sVec3& p_b)
 {
 	return (p_a.m_z * p_b.m_z + p_a.m_y * p_b.m_y) + p_a.m_x * p_b.m_x;
 }
-static inline void FUN_inline_StoreContact(cContactBuffer* p_buf, const sContact* p_src, const float* p_pos)
+static inline void FUN_inline_StoreContact(scCollisionManager* p_buf, const sContact* p_src, const float* p_pos)
 {
 	p_buf->m_contacts[p_buf->m_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_buf->m_count];
@@ -335,7 +335,7 @@ static inline void FUN_inline_StoreContact(cContactBuffer* p_buf, const sContact
 
 // The same for the edge contacts, where the original's inline budget has run out and the contact's own
 // plane distance is the out-of-line dot product 0x431ef0 ((x + y) + z).
-static inline void FUN_inline_StoreContactCall(cContactBuffer* p_buf, const sContact* p_src, const float* p_pos)
+static inline void FUN_inline_StoreContactCall(scCollisionManager* p_buf, const sContact* p_src, const float* p_pos)
 {
 	p_buf->m_contacts[p_buf->m_count] = *p_src;
 	sContact* c = &p_buf->m_contacts[p_buf->m_count];
@@ -387,7 +387,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 		}
 		if (found) {
 			result = 1;
-			cContactBuffer* buf = pCollisionManager;
+			scCollisionManager* buf = pCollisionManager;
 			int* count = &pCollisionManager->m_count;
 			int total = hits.m_numC + hits.m_numB + hits.m_numA;
 			if (total == 0) {
@@ -528,7 +528,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 		}
 		if (found) {
 			result = 1;
-			cContactBuffer* buf = pCollisionManager;
+			scCollisionManager* buf = pCollisionManager;
 			int* count = &pCollisionManager->m_count;
 			int total = hits.m_numC + hits.m_numB + hits.m_numA;
 			if (total == 0) {
@@ -600,7 +600,7 @@ int scShape::RayIntersect(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
 	int i = 0;
 	if (m_unk0x10 > 0) {
 		do {
-			if (((scSphere*) &m_unk0x08[i])->FUN_00509760(p_start, p_dir, (sContact*) p_out)) {
+			if (((scSphere*) &m_unk0x08[i])->RayIntersect(p_start, p_dir, (sContact*) p_out)) {
 				hit = 1;
 			}
 			i++;
@@ -613,7 +613,7 @@ int scShape::RayIntersect(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
 			r = m_unk0x00->RayIntersect(p_start, p_dir, (sUnk0x50b380*) p_out);
 		}
 		else {
-			r = m_unk0x04->FUN_004faf60((float*) p_start, (float*) p_dir, (sRayHit*) p_out);
+			r = m_unk0x04->RayIntersect((float*) p_start, (float*) p_dir, (sRayHit*) p_out);
 		}
 		if (r) {
 			return 1;
@@ -657,7 +657,7 @@ int scShape::ShapeBoxRayIntersect(scOBox* p_box, sContact* p_out)
 		scSphere* s = (scSphere*) m_unk0x08;
 		scSphere* end = s + m_unk0x10;
 		for (; s != end; s++) {
-			if (s->FUN_00509760(&p_box->m_centre, &sweep, p_out)) {
+			if (s->RayIntersect(&p_box->m_centre, &sweep, p_out)) {
 				hit = 1;
 			}
 		}

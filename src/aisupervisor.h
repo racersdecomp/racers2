@@ -13,9 +13,9 @@
 #include "factoryrefs.h"
 #include "aitrack.h"
 
-inline int cAIWorld::FUN_004b55c0(sVec3* p_pos)
+inline int cAIWorld::TestPosition(sVec3* p_pos)
 {
-	return ((cKillSphereSupervisor*) this)->FUN_004b55c0((float*) p_pos);
+	return ((cKillSphereSupervisor*) this)->TestPosition((float*) p_pos);
 }
 
 class cGeneralMobile;
@@ -33,11 +33,11 @@ public:
 	// 0x4b60d0 - 0x4b61f0 are cAISupervisor's (aitrack.h, r9 cluster).
 	cAISupervisor* FUN_inline_Sup() { return (cAISupervisor*) this; }
 	cAIEntity* GetAIObject(void* p_key) { return (cAIEntity*) FUN_inline_Sup()->GetAIObject((int) p_key); }
-	cObject* RegisterObject(void* p_key, sName24 p_name, int p_flag)
+	cObject* RegisterObject(void* p_key, String24 p_name, int p_flag)
 	{
 		return FUN_inline_Sup()->RegisterObject((int) p_key, p_name, p_flag);
 	}
-	void FUN_004b61b0(void* p_a, void* p_b) { FUN_inline_Sup()->FUN_004b61b0((int) p_a, (int) p_b); }
+	void ChangeRegisteredObject(void* p_a, void* p_b) { FUN_inline_Sup()->ChangeRegisteredObject((int) p_a, (int) p_b); }
 	void FUN_00489970(void* p_a, int p_flag);      // 0x489970
 };
 
@@ -145,8 +145,8 @@ extern class cLegoRacer* g_unk0x56ec4c;
 // method).
 class cAIRegistry {
 public:
-	void FUN_00409fc0(cObject* p_object); // 0x409fc0: add to the list
-	void FUN_00409fe0(cObject* p_object); // 0x409fe0: remove from the list
+	void AssignController(cObject* p_object); // 0x409fc0: add to the list
+	void UnassignController(cObject* p_object); // 0x409fe0: remove from the list
 	void SetShieldAnimator(cRenderObject* p_model, int p_fade) // 0x45e9b0 (factoryrefs.h): set the fade (a float as raw bits)
 	{
 		((cGameManager*) this)->SetShieldAnimator(p_model, *(float*) &p_fade);
@@ -174,8 +174,8 @@ public:
 	cRacerGhostCar(unsigned int p_flags);              // 0x44a590
 	void FUN_0044a5c0(sAIReplayTarget* p_object);  // restart
 	void OverlayGhostDataForFrame(sAIReplayTarget* p_object);          // play back one frame
-	void FUN_0044a710();                           // record one frame
-	void FUN_0044a780(int p_save);                 // finish recording
+	void GenerateGhostDataForFrame();                           // record one frame
+	void GhostLapChecker(int p_save);                 // finish recording
 
 	int m_unk0x00;                    // 0x00 state
 	int m_unk0x04;                    // 0x04
@@ -267,7 +267,7 @@ public:
 // (0x45ba20 is cCinematicDirector::Instance, the singleton accessor)
 
 cLegoRacer* FUN_004487b0(int p_player);
-int __fastcall FUN_0044b0a0(cLegoRacer* p_object);
+int __fastcall IsStealthy(cLegoRacer* p_object);
 
 // Member types of cLegoRacer with the inline constructors the original's constructor 0x4484b0 expands
 // (members in the init list, the vptr stored after them, K1).
@@ -349,7 +349,7 @@ public:
 	virtual void FUN_004a2f10();                   // 0x448980 (not done)
 	virtual int VTable0x18(float p_time);          // 0x448fc0 (not done)
 	virtual void ShutDownObject();                   // 0x448f40
-	virtual void VTable0x3c(const sName24* p_name, void* p_data); // 0x44a280 (cObject slot 15): handle a message
+	virtual void VTable0x3c(const String24* p_name, void* p_data); // 0x44a280 (cObject slot 15): handle a message
 	virtual int VTable0x50();                      // 0x4487a0: size
 	// position
 	// FUNCTION: LEGORACERS2 0x445f10
@@ -375,7 +375,7 @@ public:
 	void SetRacerControl(int p_mode);
 	void FreezePlayer(int p_flag);
 	void ChangeCurrentMobile(cGeneralMobile* p_a, cGeneralMobile* p_b);
-	void FUN_00449730();
+	void StartSequenceInitiated();
 	void FUN_0044a160(float p_time);
 	void FUN_0044a1b0(float p_time);
 	void FUN_0044a4c0();
@@ -383,8 +383,8 @@ public:
 	sAIInput* GetControlData(int p_flag);
 	sAIAnalog* GetEdgeControlData(int p_flag);
 	void SetIgnoreControllerInputs(int p_flag);
-	int FUN_0044a870();
-	void FUN_0044ab90();
+	int GetCinematicInterestRating();
+	void RemoveSounds();
 	void FUN_0044abd0(int p_index);
 	void FUN_0044ace0(sAIVoiceRecord* p_record);
 	void FUN_0044ad00(int p_value);
@@ -410,7 +410,7 @@ public:
 	int m_unk0x84;                     // 0x84
 	cAIManager* m_unk0x88;             // 0x88
 	cObject* m_unk0x8c;                // 0x8c
-	sName24 m_unk0x90;                 // 0x90
+	String24 m_unk0x90;                 // 0x90
 	cObject* m_unk0xa8;                // 0xa8
 	int m_unk0xac;                     // 0xac
 	sAIInputRec m_unk0xb0;             // 0xb0
@@ -512,7 +512,7 @@ public:
 	void ModeRunning(float p_time);
 	void FUN_00446620();
 	void SetupFootsteps();
-	void FUN_00447120();
+	void ShutdownFootsteps();
 
 	cMechBody* m_unk0x1f4;           // 0x1f4 the body (a skeleton mobile)
 	cAnimMaster* m_unk0x1f8;         // 0x1f8 the body's animation master

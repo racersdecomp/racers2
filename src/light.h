@@ -17,8 +17,8 @@ struct sVec4 {
 // the first 0x34 bytes are the common header. The names are guesses.
 struct sLightDesc {
 	unsigned int m_flags;   // 0x00
-	sName24 m_name;         // 0x04
-	sName24 m_parentName;   // 0x1c
+	String24 m_name;         // 0x04
+	String24 m_parentName;   // 0x1c
 	sVec4 m_ambient;        // 0x34 (D3DLIGHT8 Ambient, see FUN_004beef0)
 	sVec4 m_diffuse;        // 0x44
 	sVec4 m_specular;       // 0x54
@@ -176,14 +176,14 @@ public:
 
 // 0x38 bytes.
 struct sAmbientLightDesc {
-	sAmbientLightDesc(const sName24& p_name, const sName24& p_parentName, unsigned int p_unk0x34)
+	sAmbientLightDesc(const String24& p_name, const String24& p_parentName, unsigned int p_unk0x34)
 		: m_flags(0), m_name(p_name), m_parentName(p_parentName), m_unk0x34(p_unk0x34)
 	{
 	}
 
 	unsigned int m_flags; // 0x00
-	sName24 m_name;       // 0x04
-	sName24 m_parentName; // 0x1c
+	String24 m_name;       // 0x04
+	String24 m_parentName; // 0x1c
 	int m_unk0x34;        // 0x34
 };
 

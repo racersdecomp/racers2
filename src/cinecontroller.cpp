@@ -28,7 +28,7 @@ float g_unk0x56f998 = g_unk0x53247c * 3.0f - g_unk0x53247c;
 float g_unk0x56f990 = 1.0f / g_unk0x532480;
 
 // GLOBAL: LEGORACERS2 0x56f9a8
-sName24 g_unk0x56f9a8 = sName24("noname");
+String24 g_unk0x56f9a8 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x56f994
 float g_unk0x56f994 = 1.0f / g_unk0x543634;
@@ -63,7 +63,7 @@ int cCinematicGameInterfaceLR2::VTable0x14(int p_slot, int p_count, void* p_entr
 	for (int i = 0; i < gpRaceData->m_count; i++) {
 		cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
 		entry[i] = g_unk0x56fa28;
-		int priority = player->FUN_0044a870();
+		int priority = player->GetCinematicInterestRating();
 		if (p_slot == *(int*) ((char*) player + 0x58) && priority < 8) {
 			priority = 8;
 		}

@@ -62,7 +62,7 @@ const float g_unk0x533bd0 = 10.0f;
 extern char g_unk0x553888[]; // 0x80 bytes, empty name
 
 // GLOBAL: LEGORACERS2 0x576340
-sName24 g_unk0x576340 = sName24("noname");
+String24 g_unk0x576340 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x5760f0
 float g_unk0x5760f0 = 1.0f / g_unk0x548c74;
@@ -73,7 +73,7 @@ float g_unk0x576214 = 1.0f / g_unk0x533bac;
 // Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
 // 0x48b540 (descinit.h). The same shape as sPickupDesc except for the two placement floats.
 // GLOBAL: LEGORACERS2 0x576490
-sMobileDescInit g_unk0x576490 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+sMobileDescInit g_unk0x576490 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.0f, 1.0f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\slizer disk.md2"), 0), "Weapon slizer");
@@ -182,7 +182,7 @@ void cWeaponSlizer::FUN_004a2f10()
 void cWeaponSlizer::ShutDownObject()
 {
 	m_unk0x1dc->ShutDownObject();
-	FUN_0048d3e0();
+	FreeSounds();
 	FreeTrailParticles();
 	if (g_unk0x548c80 != -1) {
 		g_renderer->UnloadTexture(g_unk0x548c80, 1);
@@ -204,7 +204,7 @@ void cWeaponSlizer::VTable0x58(int p_a)
 	cWeapon::VTable0x58(p_a);
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	FUN_004b9830((cCollisionObject*) m_unk0x1dc->m_unk0x08);
-	FUN_0048c910();
+	InitTrailParticles();
 	FUN_0048c9f0();
 }
 
@@ -247,7 +247,7 @@ void cWeaponSlizer::Launch()
 	FUN_inline_SdColumn(m_unk0x1a4, kartMat, 2);
 	FUN_inline_SdColumn(m_unk0x1b0, kartMat, 1);
 	m_unk0xc0 = m_unk0x1a4;
-	float angle = FUN_0048bee0();
+	float angle = GetLaunchRotation();
 	if (angle != 0.0f) {
 		RotVectorAroundAnAxis(&m_unk0x1a4, &m_unk0x1b0, angle, 0);
 	}
@@ -327,7 +327,7 @@ struct sSlizerAngles {
 sSlizerAngles g_unk0x57669c;
 
 // FUNCTION: LEGORACERS2 0x48bee0
-float cWeaponSlizer::FUN_0048bee0()
+float cWeaponSlizer::GetLaunchRotation()
 {
 	if (m_unk0x190->GetControlData(1)->m_unk0x01 & 0x40) {
 		return -c_pi;
@@ -506,7 +506,7 @@ int cWeaponSlizer::VTable0x24()
 		m_unk0xb4 = sVec3C(0.0f, 0.0f, 0.0f);
 		m_unk0xfc = sVec3C(0.0f, 0.0f, 0.0f);
 		sContact contact;
-		if (m_unk0x1dc->FUN_0048d880(&contact)) {
+		if (m_unk0x1dc->GetSensorInfo(&contact)) {
 			m_unk0x1cc = contact.m_unk0x0c;
 			float d = contact.m_unk0x24 - g_unk0x533bcc;
 			sVec3 t = *((cMobileBody*) ((char*) m_unk0x1dc + 0x58))->GetPos();
@@ -593,7 +593,7 @@ void cWeaponSlizer::FreeTrailParticles()
 }
 
 // FUNCTION: LEGORACERS2 0x48d3e0
-void cWeaponSlizer::FUN_0048d3e0()
+void cWeaponSlizer::FreeSounds()
 {
 	FUN_004af2f0(1)->VTable0x40(this);
 }
@@ -693,7 +693,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 // The weapon sound descriptions are built from (name, file, owner): the original constructs the owner name first,
 // then the file, then the name (right-to-left argument order), and copies them in member order.
 struct sSlizerSoundDesc : public sInitSoundEffect {
-	sSlizerSoundDesc(const sName24& p_name, const sFileName& p_file, const sName24& p_owner) : sInitSoundEffect(p_owner, p_name, p_file) {}
+	sSlizerSoundDesc(const String24& p_name, const sFileName& p_file, const String24& p_owner) : sInitSoundEffect(p_owner, p_name, p_file) {}
 };
 
 // GLOBAL: LEGORACERS2 0x576228
@@ -716,10 +716,10 @@ void cWeaponSlizer::LoadSounds()
 	sm->VTable0x34((sSoundDesc*) &g_unk0x576370, this, 0);
 	sm->VTable0x34((sSoundDesc*) &g_unk0x5760f8, this, 0);
 	sm->VTable0x34((sSoundDesc*) &g_unk0x576580, this, 0);
-	m_unk0x2cac = sm->VTable0x44(this, &sName24("SL_FLY"));
-	m_unk0x2cb0 = sm->VTable0x44(this, &sName24("SL_BOUNCE"));
-	m_unk0x2ca8 = sm->VTable0x44(this, &sName24("SL_FIRE"));
-	m_unk0x2cb4 = sm->VTable0x44(this, &sName24("SL_EXPLODE"));
+	m_unk0x2cac = sm->VTable0x44(this, &String24("SL_FLY"));
+	m_unk0x2cb0 = sm->VTable0x44(this, &String24("SL_BOUNCE"));
+	m_unk0x2ca8 = sm->VTable0x44(this, &String24("SL_FIRE"));
+	m_unk0x2cb4 = sm->VTable0x44(this, &String24("SL_EXPLODE"));
 }
 
 inline void FUN_inline_Set(sVec2* p_v, float p_x, float p_y)
@@ -741,7 +741,7 @@ struct sSlizerTex {
 };
 
 // FUNCTION: LEGORACERS2 0x48c910
-void cWeaponSlizer::FUN_0048c910()
+void cWeaponSlizer::InitTrailParticles()
 {
 	sSlizerTex tex(g_unk0x548c80, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 	sUnk0x67a318Node** slot = m_unk0x1e0;
@@ -770,7 +770,7 @@ void cWeaponSensor::FUN_0048d830()
 }
 
 // FUNCTION: LEGORACERS2 0x48d880
-int cWeaponSensor::FUN_0048d880(sContact* p_out)
+int cWeaponSensor::GetSensorInfo(sContact* p_out)
 {
 	if (m_unk0x180) {
 		p_out->m_unk0x0c = m_unk0x184;
@@ -783,7 +783,7 @@ int cWeaponSensor::FUN_0048d880(sContact* p_out)
 // Description of the sensor object ("disk sensor.md2"), built by 0x48d410: a mobile description stored
 // straight into the global (descinit.h), plain sFileName model (built after the names), no name override.
 // GLOBAL: LEGORACERS2 0x576000
-sMobileDescBitsInit DefaultSensorInit = sMobileDescBitsInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+sMobileDescBitsInit DefaultSensorInit = sMobileDescBitsInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\disk sensor.md2"), 0);

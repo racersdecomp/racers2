@@ -17,7 +17,7 @@
 // (0x4b6230 - 0x4b6bc0), which take section pointers and quad indices by reference.
 //
 // Kill volumes: cKillSphere and cKillBox register with cKillSphereSupervisor (looked up by the name
-// "KillSphereSupervisor"); FUN_004b55c0 asks whether a point is inside any of them.
+// "KillSphereSupervisor"); TestPosition asks whether a point is inside any of them.
 //
 // Class names are guesses taken from the factory names (cAISupervisor, cAISection, cAIQuad,
 // cKillSphere, cKillBox, cKillSphereSupervisor).
@@ -34,8 +34,8 @@ class cKillBox;
 // Description of a cKillSphere (the common head, then the sphere at 0x34).
 struct sKillSphereDesc {
 	unsigned int m_flags; // 0x00
-	sName24 m_name;       // 0x04
-	sName24 m_parentName; // 0x1c
+	String24 m_name;       // 0x04
+	String24 m_parentName; // 0x1c
 	sVec3 m_pos;          // 0x34
 	float m_radius;       // 0x40
 };
@@ -43,8 +43,8 @@ struct sKillSphereDesc {
 // Description of a cKillBox.
 struct sKillBoxDesc {
 	unsigned int m_flags; // 0x00
-	sName24 m_name;       // 0x04
-	sName24 m_parentName; // 0x1c
+	String24 m_name;       // 0x04
+	String24 m_parentName; // 0x1c
 	sVec3 m_pos;          // 0x34
 	sVec3 m_size;         // 0x40 full extents
 };
@@ -123,32 +123,32 @@ public:
 	void FUN_004b5540(cKillBox* p_box);        // add
 	void FUN_004b5570(cKillSphere* p_sphere);  // remove
 	void FUN_004b5590(cKillBox* p_box);        // remove
-	int FUN_004b55c0(float* p_pos);            // 1 if the point is inside a sphere or a box
+	int TestPosition(float* p_pos);            // 1 if the point is inside a sphere or a box
 
 	cKillSphere* m_spheres[64]; // 0x58
 	cKillBox* m_boxes[64];      // 0x158
 };
 
 // VTABLE: LEGORACERS2 0x535e98
-class cKillSphereFactory : public cObjectFactory {
+class cRegisterKillSphere : public cObjectFactory {
 public:
-	cKillSphereFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterKillSphere(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // VTABLE: LEGORACERS2 0x535efc
-class cKillBoxFactory : public cObjectFactory {
+class cRegisterKillBox : public cObjectFactory {
 public:
-	cKillBoxFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterKillBox(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // VTABLE: LEGORACERS2 0x535f60
-class cKillSphereSupervisorFactory : public cObjectFactory {
+class cRegisterKillSphereSupervisor : public cObjectFactory {
 public:
-	cKillSphereSupervisorFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterKillSphereSupervisor(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
@@ -169,8 +169,8 @@ struct sAIQuadRec {
 // Description of a cAISection (common head, then these from 0x34).
 struct sAISectionDesc {
 	unsigned int m_flags; // 0x00
-	sName24 m_name;       // 0x04
-	sName24 m_parentName; // 0x1c
+	String24 m_name;       // 0x04
+	String24 m_parentName; // 0x1c
 	int m_index;          // 0x34 1-based index in the supervisor
 	int m_next[8];        // 0x38 successor section indices (0 = unused)
 	int m_prev[8];        // 0x58 predecessor section indices
@@ -183,8 +183,8 @@ struct sAISectionDesc {
 // Description of a cAIQuad.
 struct sAIQuadDesc {
 	unsigned int m_flags; // 0x00
-	sName24 m_name;       // 0x04
-	sName24 m_parentName; // 0x1c
+	String24 m_name;       // 0x04
+	String24 m_parentName; // 0x1c
 	sVec3 m_corners[4];   // 0x34
 	sVec3 m_unk0x64;      // 0x64
 	char m_unk0x70[0x96 - 0x70]; // 0x70
@@ -276,8 +276,8 @@ public:
 
 	void FUN_004a2f10();                                       // 0x4b6060: copy the description, clear the tables
 	void FUN_004b60c0(cAISection* p_section);                  // register a section
-	cObject* RegisterObject(int p_car, sName24 p_className, int p_extra); // create an AI agent for a car
-	void FUN_004b61b0(int p_car, int p_newCar);                // retarget an agent and clear its list
+	cObject* RegisterObject(int p_car, String24 p_className, int p_extra); // create an AI agent for a car
+	void ChangeRegisteredObject(int p_car, int p_newCar);                // retarget an agent and clear its list
 	sAIAgent* GetAIObject(int p_car);                         // find the agent of a car
 
 	// Advance the (section, quad) pair p_section / p_quad along the track (forwards when p_forward is
@@ -311,9 +311,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x535e68
-class cAISupervisorFactory : public cObjectFactory {
+class cRegisterAISupervisor : public cObjectFactory {
 public:
-	cAISupervisorFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterAISupervisor(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 	int VTable0x08() { return 3; } // 0x4ba110 (shared)
@@ -321,17 +321,17 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x535e78
-class cAISectionFactory : public cObjectFactory {
+class cRegisterAISection : public cObjectFactory {
 public:
-	cAISectionFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterAISection(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // VTABLE: LEGORACERS2 0x535e88
-class cAIQuadFactory : public cObjectFactory {
+class cRegisterAIQuad : public cObjectFactory {
 public:
-	cAIQuadFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterAIQuad(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

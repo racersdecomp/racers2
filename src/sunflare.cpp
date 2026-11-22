@@ -45,7 +45,7 @@ const int c_sunFlareTexture[21] = {0, 1, 2, 1, 3, 2, 1, 1, 2, 3, 1, 2, 1, 1, 1, 
 
 // Defined further down, where the original has its initialiser 0x46f6d0: its name string follows the
 // strings of the functions before it (D14).
-extern cSunFlareFactory g_sunFlareFactory;
+extern cRegisterSunFlare g_sunFlareFactory;
 
 // GLOBAL: LEGORACERS2 0x547248
 cObjectFactory* g_unk0x547248 = &g_sunFlareFactory;
@@ -291,10 +291,10 @@ void cSunFlare::ShutDownObject()
 }
 
 // GLOBAL: LEGORACERS2 0x571c20
-cSunFlareFactory g_sunFlareFactory = cSunFlareFactory("cSunFlare");
+cRegisterSunFlare g_sunFlareFactory = cRegisterSunFlare("cSunFlare");
 
 // FUNCTION: LEGORACERS2 0x46f6f0
-cObject* cSunFlareFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSunFlare::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSunFlare(p_desc);
 }

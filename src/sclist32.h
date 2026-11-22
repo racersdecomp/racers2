@@ -37,7 +37,7 @@ struct scPartitionerInfo {
 	cCollisionObject* m_body;   // 0x00
 	int m_type;             // 0x04 -4..1 index the pair table; -1, -2 and -3 are not put in the grid
 	int m_index;            // 0x08 index in the owning list's pool
-	int m_cellX0;           // 0x0c grid cells covered, set by cCollisionGrid
+	int m_cellX0;           // 0x0c grid cells covered, set by scPartitionerStatic
 	int m_cellX1;           // 0x10
 	int m_cellZ0;           // 0x14
 	int m_cellZ1;           // 0x18
@@ -45,8 +45,8 @@ struct scPartitionerInfo {
 	float m_minZ;           // 0x20
 	float m_maxX;           // 0x24
 	float m_maxZ;           // 0x28
-	sListNode* m_nodeX;     // 0x2c node in scXSpanList
-	sListNode* m_nodeZ;     // 0x30 node in scZSpanList
+	scNodePtr* m_nodeX;     // 0x2c node in scXSpanList
+	scNodePtr* m_nodeZ;     // 0x30 node in scZSpanList
 };
 
 // Two 16-bit indices packed into one key, the smaller one in the low half.
@@ -61,7 +61,7 @@ struct sIdPair {
 	int GetLo();                       // 0x507890
 	int GetHi();                       // 0x5078a0
 	int GetKey();                      // 0x5078b0
-	void SetKey(int p_key);            // folded into 0x47c260 (cScriptActor::FUN_0047c260), see sclist32.cpp
+	void SetKey(int p_key);            // folded into 0x47c260 (cScriptActor::SetSkeleton), see sclist32.cpp
 
 	unsigned short m_lo; // 0x00
 	unsigned short m_hi; // 0x02
@@ -149,11 +149,11 @@ public:
 // Shared part of the two sweep lists (no vtable of its own).
 class __declspec(novtable) cAxisList : public scListPtr {
 public:
-	cAxisList(cListPool* p_pool) : scListPtr(p_pool, 0) {}
+	cAxisList(scNodeBuffer* p_pool) : scListPtr(p_pool, 0) {}
 
-	int FUN_00507c20(sListNode* p_a, sListNode* p_b); // may the two entries collide
-	int RemoveEntry(sListNode* p_node);               // 0x507ca0
-	int GetIndex(sListNode* p_node);                  // 0x507d00
+	int FUN_00507c20(scNodePtr* p_a, scNodePtr* p_b); // may the two entries collide
+	int RemoveEntry(scNodePtr* p_node);               // 0x507ca0
+	int GetIndex(scNodePtr* p_node);                  // 0x507d00
 
 	scInfoList* m_owner; // 0x10
 };
@@ -163,13 +163,13 @@ public:
 // VTABLE: LEGORACERS2 0x5375cc
 class scXSpanList : public cAxisList {
 public:
-	scXSpanList(scInfoList* p_owner, cListPool* p_pool); // 0x507be0
-	float GetMin(sListNode* p_node);                     // 0x507c10
-	float GetMax(sListNode* p_node);                     // 0x507c90
+	scXSpanList(scInfoList* p_owner, scNodeBuffer* p_pool); // 0x507be0
+	float GetMin(scNodePtr* p_node);                     // 0x507c10
+	float GetMax(scNodePtr* p_node);                     // 0x507c90
 	void FUN_00507ef0(scList32* p_pairs);                // collect overlapping pairs
-	void Resort(sListNode* p_node);                      // 0x508010
+	void Resort(scNodePtr* p_node);                      // 0x508010
 	int Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_max); // 0x508290
-	sListNode* Add(scPartitionerInfo* p_entry);            // 0x508330
+	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x508330
 };
 
 // Entries sorted by m_minZ.
@@ -177,28 +177,28 @@ public:
 // VTABLE: LEGORACERS2 0x5375d4
 class scZSpanList : public cAxisList {
 public:
-	scZSpanList(scInfoList* p_owner, cListPool* p_pool); // 0x507cb0
-	float GetMin(sListNode* p_node);                     // 0x507ce0
-	float GetMax(sListNode* p_node);                     // 0x507cf0
+	scZSpanList(scInfoList* p_owner, scNodeBuffer* p_pool); // 0x507cb0
+	float GetMin(scNodePtr* p_node);                     // 0x507ce0
+	float GetMax(scNodePtr* p_node);                     // 0x507cf0
 	void FUN_00507f80(scList32* p_pairs);                // collect overlapping pairs
-	void Resort(sListNode* p_node);                      // 0x508100
+	void Resort(scNodePtr* p_node);                      // 0x508100
 	int Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_max); // 0x5081f0
-	sListNode* Add(scPartitionerInfo* p_entry);            // 0x5083e0
+	scNodePtr* Add(scPartitionerInfo* p_entry);            // 0x5083e0
 };
 
 // SIZE 0x70
-class cBroadPhase {
+class scPartitionerMobile {
 public:
-	cBroadPhase(int p_capacity, cListPool* p_pool, scInfoList* p_list); // 0x507d10
+	scPartitionerMobile(int p_capacity, scNodeBuffer* p_pool, scInfoList* p_list); // 0x507d10
 	void Update();                                                          // 0x507d60
 	int Query(scPartitionerInfo* p_box, sCollisionShape** p_buf);               // 0x507e10
-	int FUN_00507e60(scPartitionerInfo* p_box, void* p_a, void* p_b, void* p_c); // segment query
+	int RayIntersect(scPartitionerInfo* p_box, void* p_a, void* p_b, void* p_c); // segment query
 
 	scXSpanList m_x;              // 0x00
 	scZSpanList m_z;              // 0x14
 	scList32 m_pairsX;       // 0x28
 	scList32 m_pairsZ;       // 0x48
-	cListPool* m_pool;       // 0x68
+	scNodeBuffer* m_pool;       // 0x68
 	scInfoList* m_list;  // 0x6c
 };
 

@@ -44,7 +44,7 @@ public:
 // The game state object at 0x554470 (cutscene.h; +0x58 is the game mode, 9 = racing).
 typedef cUnk0x554470 sUnk0x554470;
 
-// The object at 0x554484 (FUN_004119b0): startlights.h.
+// The object at 0x554484 (PlayStoryContinuationScript): startlights.h.
 
 // The renderer object at gpRenderer + 0x80; slot 0 draws a light.
 class cLightRenderer {
@@ -109,9 +109,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x5332b0
-class cScriptTriggerFactory : public cObjectFactory {
+class cRegisterScriptTrigger : public cObjectFactory {
 public:
-	cScriptTriggerFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterScriptTrigger(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

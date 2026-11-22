@@ -185,7 +185,7 @@ void cSoundSample::FUN_004b0bd0()
 
 // Adds a listener (the camera) under an object.
 // FUNCTION: LEGORACERS2 0x4b0c20
-void cPS2SoundInterface::VTable0x70(sName24* p_name, cObject* p_owner)
+void cPS2SoundInterface::VTable0x70(String24* p_name, cObject* p_owner)
 {
 	cSoundUnk0x34* listener = FUN_004b0da0();
 	if (listener != 0) {
@@ -353,7 +353,7 @@ void cSoundUnk0x34::FUN_004b0fc0()
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = 0;
-	sName24 name(g_unk0x553888);
+	String24 name(g_unk0x553888);
 	m_unk0x24 = 0;
 	m_name = name;
 	m_unk0x30 = 0;

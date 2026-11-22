@@ -48,7 +48,7 @@ public:
 
 	float GetEngineTorque(float p_a, float p_b);
 	float FUN_004c8010(float p_a);
-	float FUN_004c8020(float p_a);
+	float GetBrakeTorqueMagnitude(float p_a);
 	int DetachWheels();
 
 	float m_unk0x18c;       // 0x18c
@@ -65,9 +65,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x536670
-class cCarFactory : public cObjectFactory {
+class cRegisterCar : public cObjectFactory {
 public:
-	cCarFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterCar(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

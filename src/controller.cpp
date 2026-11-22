@@ -302,7 +302,7 @@ void cControlInterface::ReadController(void* p_owner, sControllerState* p_state,
 		}
 
 		if (m_paused == 1 || record->m_unk0x174 == 1 || p_live == 1) {
-			FUN_004b85a0(1);
+			PollInputDevices(1);
 			*p_state = record->m_state;
 		}
 		else {
@@ -312,7 +312,7 @@ void cControlInterface::ReadController(void* p_owner, sControllerState* p_state,
 						return;
 					}
 
-					FUN_004b85a0(0);
+					PollInputDevices(0);
 				}
 			}
 
@@ -364,7 +364,7 @@ static inline void FUN_inline_TimeSub(sControllerTimeVal* p_a, const sController
 // FUNCTION: LEGORACERS2 0x4b8460
 void cControlInterface::FUN_004b8460(sControllerTime* p_time)
 {
-	cTimer* timer = gpTimer();
+	cMDTimer* timer = gpTimer();
 	timer->VTable0x0c(&p_time->m_real.m_sec, &p_time->m_real.m_usec);
 	p_time->m_ticks = p_time->m_real.m_usec * m_rate / 1000000 + p_time->m_real.m_sec * m_rate;
 
@@ -408,7 +408,7 @@ unsigned int cControlInterface::FUN_004b8570()
 }
 
 // FUNCTION: LEGORACERS2 0x4b85a0
-int cControlInterface::FUN_004b85a0(int p_force)
+int cControlInterface::PollInputDevices(int p_force)
 {
 	HANDLE token = VTable0x08();
 	if (!token) {
@@ -955,7 +955,7 @@ int cControlInterface::FUN_004b9280()
 }
 
 // FUNCTION: LEGORACERS2 0x4b92b0
-void sInputDeviceRecord::CalculateEdgeValues(const sRawInput* p_raw)
+void sEdgeControlData::CalculateEdgeValues(const sRawInput* p_raw)
 {
 	unsigned int oldButtons = m_buttons;
 	unsigned int oldStick = m_stick;
@@ -982,7 +982,7 @@ void sInputDeviceRecord::CalculateEdgeValues(const sRawInput* p_raw)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9370
-void sInputDeviceRecord::MergeControlData(const sInputDeviceRecord* p_other)
+void sEdgeControlData::MergeControlData(const sEdgeControlData* p_other)
 {
 	m_buttons |= p_other->m_buttons;
 	m_pressed |= p_other->m_pressed;

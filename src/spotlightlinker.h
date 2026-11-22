@@ -19,7 +19,7 @@ public:
 
 	void FollowSpline(cUnk0x4d1d90* p_curve, cSpotLight* p_light, float p_time);
 
-	sName24 m_unk0x58;         // 0x58
+	String24 m_unk0x58;         // 0x58
 	cUnk0x4d1d90* m_unk0x70;   // 0x70
 	cSpotLight* m_unk0x74;     // 0x74
 	float m_unk0x78;           // 0x78

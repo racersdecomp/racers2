@@ -27,7 +27,7 @@ inline sVec3* cWeaponOwner::FUN_0043e9c0() { return (sVec3*) ((cLegoBergRacer*) 
 // the static description at 0x5740a8 (compiler-generated, not annotated).
 
 // GLOBAL: LEGORACERS2 0x5741a8
-sName24 g_unk0x5741a8 = sName24("noname");
+String24 g_unk0x5741a8 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x5489bc
 float g_unk0x5489bc = 0.5f;
@@ -89,7 +89,7 @@ sIceShardDirs g_unk0x5741c0[16];
 // Description of the crystal ("Weapon slizer" is the name copied from the slizer disk), 0xf0 bytes,
 // filled by the compiler's initialiser 0x485ae0.
 // GLOBAL: LEGORACERS2 0x5740a8
-sWeaponDescInit g_unk0x5740a8 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(10, sName24("NoName"), sName24(g_unk0x553888)),
+sWeaponDescInit g_unk0x5740a8 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 10.0f, sDescVec3(0.1f, 0.1f, 0.1f)),
 	sFileName("game data\\arctic\\objects\\models\\bergs_icicle.md2"), 0), "Weapon slizer");

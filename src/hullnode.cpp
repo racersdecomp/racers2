@@ -15,7 +15,7 @@ int cUnk0x4fa8f0::Read(int p_base)
 	}
 
 	int end = m_unk0x04.FUN_004fa930(p_base + 0x50);
-	return m_unk0x38.FUN_004fa790(end);
+	return m_unk0x38.Read(end);
 }
 
 // FUNCTION: LEGORACERS2 0x4fa930

@@ -37,7 +37,7 @@ struct sSnowSlot {
 // Description of a cWorldSnowManager record: the common head followed by the number of flakes and a mode.
 // SIZE 0x3c
 struct sWorldSnowDesc : public sObjectDescHeader {
-	sWorldSnowDesc() : sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)) {}
+	sWorldSnowDesc() : sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)) {}
 
 	int m_numFlakes; // 0x34
 	int m_mode;      // 0x38 copied to cWorldSnow::m_mode
@@ -96,13 +96,13 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x532b44
-class cWorldSnowFactory : public cObjectFactory {
+class cRegisterWorldSnow : public cObjectFactory {
 public:
-	cWorldSnowFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterWorldSnow(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x46eb70
 };
 
-extern cWorldSnowFactory g_worldSnowFactory; // 0x571ba0
+extern cRegisterWorldSnow g_worldSnowFactory; // 0x571ba0
 
 #endif // WORLDSNOW_H

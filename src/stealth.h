@@ -30,7 +30,7 @@ public:
 	void VTable0x5c();
 	void VTable0x60();
 
-	void VTable0x3c(const sName24* p_event, void* p_data);
+	void VTable0x3c(const String24* p_event, void* p_data);
 	float FUN_0048e360(float p_a, float p_b, float p_t);
 
 	float m_unk0x194;             // timer 0x194

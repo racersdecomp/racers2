@@ -30,9 +30,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x53225c
-class cMechAIObjectFactory : public cObjectFactory {
+class cRegisterMechAIObject : public cObjectFactory {
 public:
-	cMechAIObjectFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterMechAIObject(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x4598e0
 };

@@ -18,7 +18,7 @@ struct cRenderGroup;
 // minimum and [4..6] the maximum; afterwards [0..2] is the centre, m_radius the half diagonal and
 // m_half the half extents.
 // SIZE 0x20
-struct sOcclusionCell {
+struct cOcclusionGridInfo {
 	void FUN_004d5cd0(float* p_out);                      // the 8 corners, 0x4d5cd0
 	void SetupCornersWithIncrement(float* p_out, float p_extraHeight); // the 8 corners, top raised, 0x4d5da0
 
@@ -89,9 +89,9 @@ public:
 	cOcclusionDeterminer(const char* p_file, cTerrain2* p_terrain, int p_maxSize, int p_generate); // 0x4d2cb0
 	~cOcclusionDeterminer();                                                                      // 0x4d34d0
 
-	void FUN_004d3590(cTerrain2* p_terrain);
-	// The box at (x, y) of a level (FUN_004d3590 reads the level below through it: `level - 1` stays a value).
-	sOcclusionCell* FUN_inline_Cell(int p_level, int p_x, int p_y)
+	void SetupGridInformation(cTerrain2* p_terrain);
+	// The box at (x, y) of a level (SetupGridInformation reads the level below through it: `level - 1` stays a value).
+	cOcclusionGridInfo* FUN_inline_Cell(int p_level, int p_x, int p_y)
 	{
 		return &m_grid[p_level][(p_y << (m_log2Width - p_level)) + p_x];
 	}
@@ -99,17 +99,17 @@ public:
 	int FUN_004d3e10(int p_x, int p_y);
 	void SetupVisibleGridList(sVec3* p_pos);
 	int GetOcclusionLink(sVec3* p_pos, float p_radius, unsigned char* p_out);
-	unsigned int FUN_004d42e0(int p_x, int p_y);
+	unsigned int GetTerrainGridVisibility(int p_x, int p_y);
 	int FUN_004d4520(float* p_box);
 	int FUN_004d46a0(cCamera* p_camera);
 	void FUN_004d48e0(int p_level, int p_x, int p_y);
 	void FUN_004d4a50(cTerrain2* p_terrain);
 	void FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
 	int CreateStaticInformation2(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2);
-	void FUN_004d54f0(cTerrain2* p_terrain, int p_x, int p_y, int* p_count);
+	void GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, int* p_count);
 	int FUN_004d5720(int p_quad, float* p_point);
 	int GetWorldGridCoordinates(int p_x, int p_y, float* p_out);
-	void FUN_004d5e50(const char* p_file);
+	void SaveInformation(const char* p_file);
 	int LoadInformation(const char* p_file);
 
 	cTerrain2* m_terrain;                 // 0x00
@@ -121,7 +121,7 @@ public:
 	sVec3 m_half;                         // 0x28 half size of the map
 	sQuat m_rot;                          // 0x34 terrain rotation
 	sMatrix33 m_matrix;                   // 0x44 transpose of the terrain rotation
-	sOcclusionCell* m_grid[8];            // 0x68 boxes, one array per level
+	cOcclusionGridInfo* m_grid[8];            // 0x68 boxes, one array per level
 	int m_levelBytes[8];                  // 0x88 bytes of visibility data per viewer cell and level
 	int m_log2Width;                      // 0xa8
 	sOcclusionRow* m_rowsBase;            // 0xac one row per level per viewer cell, plus a default

@@ -32,9 +32,9 @@ cSplineLinker::cSplineLinker(sSplineLinkerDesc* p_desc)
 }
 
 // Whether a name is set (differs from the empty name).
-static inline int FUN_inline_IsNamed(const sName24* p_name)
+static inline int FUN_inline_IsNamed(const String24* p_name)
 {
-	sName24 empty(g_unk0x553888);
+	String24 empty(g_unk0x553888);
 	return !p_name->FUN_inline_Equals(&empty);
 }
 
@@ -42,8 +42,8 @@ static inline int FUN_inline_IsNamed(const sName24* p_name)
 void cSplineLinker::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
-	m_name = *(sName24*) &m_desc->m_placement;
-	m_targetName = *(sName24*) ((char*) m_desc + 0x4c);
+	m_name = *(String24*) &m_desc->m_placement;
+	m_targetName = *(String24*) ((char*) m_desc + 0x4c);
 	{
 		if (FUN_inline_IsNamed(&m_name)) {
 			m_spline = (cSplineObject*) FUN_004a37f0(&m_name, 1, 0);
@@ -237,7 +237,7 @@ void cSplineLinker::FUN_004d7270(cSplineObject* p_spline, cGeneralStatic* p_targ
 }
 
 // FUNCTION: LEGORACERS2 0x4d7300
-void cSplineLinker::FUN_004d7300()
+void cSplineLinker::StopMotion()
 {
 	cGeneralStatic* target = m_target;
 	if (target) {

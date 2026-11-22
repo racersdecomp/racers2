@@ -47,7 +47,7 @@ const float g_k0x52f7cc = 2.0f;
 const float g_k0x52f7e0 = 5.0f;
 
 // GLOBAL: LEGORACERS2 0x55e408
-sName24 g_slNoname = sName24("noname");
+String24 g_slNoname = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x53e9f4
 const float g_k0x53e9f4 = 0.5f;
@@ -60,10 +60,10 @@ const float g_k0x52f7dc = 0.25f;
 const float g_unk0x55e264 = 1.0f / g_k0x52f7dc;
 
 // GLOBAL: LEGORACERS2 0x55e248
-cRaceStartPosFactory g_raceStartPosFactory = cRaceStartPosFactory("cRaceStartPos");
+cRegisterRaceStartPos g_raceStartPosFactory = cRegisterRaceStartPos("cRaceStartPos");
 
 // FUNCTION: LEGORACERS2 0x40ecb0
-cObject* cRaceStartPosFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterRaceStartPos::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -327,7 +327,7 @@ void cStartLightsManager::FUN_004a2f10()
 	if (!(m_flags & 0x800000)) {
 		m_unk0xb0 = g_renderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
 
-		sObjectDescHeader head(0, sName24("Start Light Source"), sName24(g_unk0x553888));
+		sObjectDescHeader head(0, String24("Start Light Source"), String24(g_unk0x553888));
 		sSlLightDesc desc(
 			head,
 			sSlVec4(0.0f, 0.0f, 0.0f, 0.0f),
@@ -381,8 +381,8 @@ void cStartLightsManager::LoadStartSounds()
 {
 	if (m_unk0xa0 == 0 && m_unk0xa4 == 0) {
 		cPS2SoundInterface* sound = FUN_004af2f0(1);
-		sName24 name321("321");
-		sName24 nameGo("Go");
+		String24 name321("321");
+		String24 nameGo("Go");
 		static sFileName Filename321 = sFileName("Game Data\\sounds\\common\\321.vag");
 		static sFileName FilenameGo = sFileName("Game Data\\sounds\\common\\Go.vag");
 		static sSoundDesc Effect321(name321, Filename321, m_name, 0);
@@ -675,7 +675,7 @@ inline cStartLightsManager* FUN_inline_NewStartLights(sObjectDescHeader p_desc)
 void cStartOfRace::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		sObjectDescHeader head(2, sName24("Start Lights Manager"), sName24(g_unk0x553888));
+		sObjectDescHeader head(2, String24("Start Lights Manager"), String24(g_unk0x553888));
 		sObjectDescHeader desc = head;
 		m_lights = new cStartLightsManager((sObjectDesc*) &desc);
 	}
@@ -760,7 +760,7 @@ int cStartOfRace::VTable0x18(float p_time)
 			m_state = 4;
 			m_time = 0.0f;
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				((cLegoRacer*) gpRaceData->m_players[i])->FUN_00449730();
+				((cLegoRacer*) gpRaceData->m_players[i])->StartSequenceInitiated();
 			}
 
 			break;

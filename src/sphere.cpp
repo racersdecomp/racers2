@@ -6,7 +6,7 @@
 #include <math.h>
 
 // FUNCTION: LEGORACERS2 0x509a40
-void scSphere::FUN_00509a40(const cUnk0x4f50e0* p_placement)
+void scSphere::Transform(const cUnk0x4f50e0* p_placement)
 {
 	p_placement->FUN_inline_Transform(m_centre);
 }
@@ -38,7 +38,7 @@ int scSphere::Intersect(const scSphere* p_other)
 	}
 
 	float len = (float)sqrt(distSq);
-	cContactBuffer* buffer = pCollisionManager;
+	scCollisionManager* buffer = pCollisionManager;
 	sContact* contact = &buffer->m_contacts[buffer->m_count];
 	contact->m_unk0x4a &= 0xfffd;
 	contact->m_unk0x0c = m_centre;
@@ -50,7 +50,7 @@ int scSphere::Intersect(const scSphere* p_other)
 	contact->m_unk0x00 = m_centre;
 	FUN_inline_SphereAddScaled(contact->m_unk0x00, contact->m_unk0x18, -m_radius);
 
-	cContactBuffer* b = pCollisionManager;
+	scCollisionManager* b = pCollisionManager;
 	if (b->m_count < 0xff) {
 		b->m_count++;
 	}
@@ -59,7 +59,7 @@ int scSphere::Intersect(const scSphere* p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x509760
-int scSphere::FUN_00509760(const sVec3* p_origin, const sVec3* p_dir, sContact* p_contact)
+int scSphere::RayIntersect(const sVec3* p_origin, const sVec3* p_dir, sContact* p_contact)
 {
 	sVec3 d = *p_origin;
 	float dx = d.m_x - m_centre.m_x;

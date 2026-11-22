@@ -257,7 +257,7 @@ int cBodypartManager::FUN_0044d920(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x44d940
-int cBodypartManager::FUN_0044d940(int p_group, int p_index)
+int cBodypartManager::GetFaceTextureID(int p_group, int p_index)
 {
 	return m_unk0x478[m_unk0x474 * p_group + p_index].m_texture;
 }

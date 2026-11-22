@@ -50,9 +50,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x530ba0
-class cBonusVortexFactory : public cObjectFactory {
+class cRegisterBonusVortex : public cObjectFactory {
 public:
-	cBonusVortexFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterBonusVortex(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x439580
 };

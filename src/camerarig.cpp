@@ -47,7 +47,7 @@ static inline void FUN_inline_SetFade(cUnk0x4c55f0* p_display, float p_value, in
 }
 
 // GLOBAL: LEGORACERS2 0x572b40
-sName24 g_unk0x572b40 = sName24("noname");
+String24 g_unk0x572b40 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x547ad4
 float g_unk0x547ad4 = 0.5f;
@@ -76,25 +76,25 @@ cScriptActor::cScriptActor() : m_owner(0), m_mode(0), m_nameA(), m_unk0x24(0), m
 // cSplineSkeleton description, then three zeroed fields and a fourth one (0x70) that the
 // constructor reads and the original leaves unset (0x74 bytes).
 struct sRigCameraHead {
-	sRigCameraHead(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName)
+	sRigCameraHead(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName)
 		: m_flags(p_flags.FUN_inline_Bits()), m_name(p_name), m_parentName(p_parentName)
 	{
 	}
 
 	unsigned int m_flags; // 0x00
-	sName24 m_name;       // 0x04
-	sName24 m_parentName; // 0x1c
+	String24 m_name;       // 0x04
+	String24 m_parentName; // 0x1c
 };
 
 struct sRigCameraDesc : public sRigCameraHead {
 	sRigCameraDesc()
-		: sRigCameraHead(sObjectFlags(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888)),
+		: sRigCameraHead(sObjectFlags(1, 1, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888)),
 		  m_splineName(g_unk0x553888), m_targetName(g_unk0x553888)
 	{
 	}
 
-	sName24 m_splineName; // 0x34
-	sName24 m_targetName; // 0x4c
+	String24 m_splineName; // 0x34
+	String24 m_targetName; // 0x4c
 	int m_unk0x64;        // 0x64
 	int m_unk0x68;        // 0x68
 	int m_unk0x6c;        // 0x6c
@@ -162,7 +162,7 @@ void cScriptActor::Shutdown()
 }
 
 // FUNCTION: LEGORACERS2 0x47c260
-void cScriptActor::FUN_0047c260(sCamOwner* p_owner)
+void cScriptActor::SetSkeleton(sCamOwner* p_owner)
 {
 	m_owner = p_owner;
 }
@@ -177,7 +177,7 @@ void cScriptActor::FUN_0047c270()
 void cScriptActor::StartScript()
 {
 	if (m_mode == 7 || m_mode == 8) {
-		FUN_0047ca00();
+		SetupPodiumActor();
 	}
 
 	m_unk0x48 = 0;
@@ -241,7 +241,7 @@ void cScriptActor::Update(float p_dt)
 	if (m_elapsed < g_unk0x5331b8) {
 		FUN_inline_SetFade(display, g_unk0x572b30 * m_elapsed, m_slot);
 	} else if (m_elapsed < m_duration) {
-		display->FUN_004c5680(m_slot);
+		display->StopAnim(m_slot);
 
 		if (m_unk0x48) {
 			m_unk0x48 = 0;
@@ -311,7 +311,7 @@ void cScriptActor::Update(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x47c780
-void cScriptActor::SetNextAnim(sName24* p_name, float p_a, float p_b)
+void cScriptActor::SetNextAnim(String24* p_name, float p_a, float p_b)
 {
 	if (m_elapsed < g_unk0x5331b8) {
 		m_nameB = *p_name;
@@ -401,7 +401,7 @@ void cScriptActor::FUN_0047c9c0(cCamTarget* p_target, const sVec3* p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x47ca00
-void cScriptActor::FUN_0047ca00()
+void cScriptActor::SetupPodiumActor()
 {
 	sCamParams* params = gpRaceData;
 	int want = (m_mode != 7) + 2;

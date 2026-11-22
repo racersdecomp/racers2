@@ -131,7 +131,7 @@ void cWaterSheet::FUN_004a2f10()
 		m_unk0x94[i] = ((((m_desc.m_unk0x154 - 1) >> i) + 1) * (m_desc.m_unk0x150 >> i));
 		m_unk0xbc[i] = (cWaterIndexBuffer*) g_renderer->VTable0x100(1, m_unk0x84[i]);
 		if (m_unk0xbc[i] && m_unk0xbc[i]->VTable0x04(0, 0, 1) == 1) {
-			((cWaterIndexBuffer*) m_unk0xbc[i])->FUN_004bdf80(m_desc.m_unk0x150 >> i, ((m_desc.m_unk0x154 - 1) >> i) + 1);
+			((cWaterIndexBuffer*) m_unk0xbc[i])->SetRectangleStripIndices(m_desc.m_unk0x150 >> i, ((m_desc.m_unk0x154 - 1) >> i) + 1);
 			m_unk0xbc[i]->VTable0x08(1, 1);
 		}
 	}
@@ -437,14 +437,14 @@ void cWaterSheet::Render()
 			VTable0x34(0);
 		}
 		else {
-			int key = FUN_004f81b0();
+			int key = GetZOrder();
 			g_renderer->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, key);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f81b0
-int cWaterSheet::FUN_004f81b0()
+int cWaterSheet::GetZOrder()
 {
 	sWaterSheetRenderSub* sub = (sWaterSheetRenderSub*) g_renderer->m_unk0x7c;
 	return (sub->m_unk0x1c - 1) << sub->m_unk0x14;
@@ -461,13 +461,13 @@ void cWaterSheet::VTable0x34(int p_a)
 }
 
 // GLOBAL: LEGORACERS2 0x6e4eb0
-cWaterSheetFactory g_waterSheetFactory = cWaterSheetFactory("cWaterSheet");
+cRegisterWaterSheet g_waterSheetFactory = cRegisterWaterSheet("cWaterSheet");
 
 // GLOBAL: LEGORACERS2 0x54b940
 cObjectFactory* g_unk0x54b940 = &g_waterSheetFactory;
 
 // FUNCTION: LEGORACERS2 0x4f8290
-cObject* cWaterSheetFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterWaterSheet::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWaterSheet(p_desc);
 }
@@ -495,7 +495,7 @@ struct sWaterSheetFile {
 };
 
 // FUNCTION: LEGORACERS2 0x4f82c0
-int cWaterSheetFactory::VTable0x0c(void* p_descV, int* p_size, int p_mode, unsigned int p_avail)
+int cRegisterWaterSheet::VTable0x0c(void* p_descV, int* p_size, int p_mode, unsigned int p_avail)
 {
 	sWaterSheetDesc* p_desc = (sWaterSheetDesc*) p_descV;
 	if (p_mode != 1 || p_avail < 0x1d4) {

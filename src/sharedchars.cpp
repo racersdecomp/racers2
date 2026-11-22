@@ -32,7 +32,7 @@ inline void FUN_inline_Place(cCharacter* p_c, const sVec3& p_pos, const sQuat& p
 // belongs to the instance in Instance.
 
 // GLOBAL: LEGORACERS2 0x572a48
-sName24 g_noName = sName24("noname");
+String24 g_noName = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x547aa8
 float g_unk0x547aa8 = 0.5f;
@@ -75,7 +75,7 @@ void* cActorFactory::NewActor(int p_which)
 {
 	switch (p_which) {
 	case 2:
-		return FUN_0047b8f0();
+		return NewBossMech();
 	case 1:
 		return (void*) NewSparky();
 	case 3:
@@ -83,7 +83,7 @@ void* cActorFactory::NewActor(int p_which)
 	case 4:
 		return (void*) NewRocketRacer();
 	case 5:
-		return FUN_0047bdf0();
+		return NewBerg();
 	case 6:
 		return (void*) NewSanister();
 	default:
@@ -164,7 +164,7 @@ int cActorFactory::NewSparky()
 }
 
 // FUNCTION: LEGORACERS2 0x47b8f0
-cStaticChar* cActorFactory::FUN_0047b8f0()
+cStaticChar* cActorFactory::NewBossMech()
 {
 	if (!m_obj2) {
 		m_obj2 = new cStaticChar((sSkeletonDesc*) &g_unk0x56e2a0);
@@ -229,7 +229,7 @@ int cActorFactory::NewRocketRacer()
 // character body description with the martian skeleton and the Berg's animation files.
 // GLOBAL: LEGORACERS2 0x572850
 sBodyDescInit InitBerg = sBodyDescInit(
-	sMobileDescInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+	sMobileDescInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
 		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 			5.0f, 0.3f, 0.0f), 100.0f, sDescVec3(0.01f, 0.01f, 0.01f)),
 		sDescFileName("game data\\animation\\theberg\\theberg.md2"), 1),
@@ -237,7 +237,7 @@ sBodyDescInit InitBerg = sBodyDescInit(
 	sDescFileName("game data\\animation\\martian\\martian.skn"));
 
 // FUNCTION: LEGORACERS2 0x47bdf0
-cStaticChar* cActorFactory::FUN_0047bdf0()
+cStaticChar* cActorFactory::NewBerg()
 {
 	if (!m_obj5) {
 		m_obj5 = new cStaticChar((sSkeletonDesc*) &InitBerg);

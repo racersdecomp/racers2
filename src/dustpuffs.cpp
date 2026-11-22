@@ -28,7 +28,7 @@ void cEffectDustPuffs::Initialise()
 	m_texture = FUN_inline_EffectView()->LoadTexture("game data\\common\\textures\\Smoke\\smoke001.tga", 0, -1, 1, 1);
 	m_head = 0;
 	m_tail = 0;
-	g_unk0x67a318.FUN_004bd480(this);
+	g_unk0x67a318.RegisterRenderer(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4707b0
@@ -56,7 +56,7 @@ void cEffectDustPuffs::FreeAllParticles()
 void cEffectDustPuffs::VTable0x10()
 {
 	FreeAllParticles();
-	g_unk0x67a318.FUN_004bd4a0(this);
+	g_unk0x67a318.UnregisterRenderer(this);
 	FUN_inline_EffectView()->UnloadTexture(m_texture, 1);
 	m_texture = -1;
 }
@@ -67,7 +67,7 @@ int cEffectDustPuffs::VTable0x04()
 	unsigned int end = FUN_inline_End();
 	for (unsigned int i = m_head; i < end; i++) {
 		sUnk0x67a318Node* node = m_nodes[i & 0x1ff];
-		if (!FUN_004708c0(node)) {
+		if (!UpdateParticle(node)) {
 			FreeParticle(i & 0x1ff);
 		}
 	}
@@ -83,7 +83,7 @@ inline float FUN_inline_Recip(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x4708c0
-int cEffectDustPuffs::FUN_004708c0(sUnk0x67a318Node* p_node)
+int cEffectDustPuffs::UpdateParticle(sUnk0x67a318Node* p_node)
 {
 	if (!ParticleIsValid(p_node)) {
 		return 0;
@@ -91,7 +91,7 @@ int cEffectDustPuffs::FUN_004708c0(sUnk0x67a318Node* p_node)
 
 	// static locals in the original: s_fadeOut 0x571c90, g_twoPi 0x571c94, s_fadeIn 0x571c98, guard $S5
 	// 0x571c8c (not reccmp GLOBALs: D8). Match-only names: their buckets (D10/D37, key
-	// ?s_...@?4??FUN_004708c0@cEffectDustPuffs@@...) put the guard between the two floats so that s_fadeIn
+	// ?s_...@?4??UpdateParticle@cEffectDustPuffs@@...) put the guard between the two floats so that s_fadeIn
 	// is +0x8 from s_fadeOut as in the original (tools/staticorder.py names); renaming the function or the
 	// class means re-choosing them.
 
@@ -157,7 +157,7 @@ void cEffectDustPuffs::VTable0x0c(int p_a)
 void cEffectDustPuffs::MakeDustParticle(const sVec3* p_pos, const unsigned int* p_color, float p_size, float p_unused)
 {
 	if (FUN_inline_EffectView()->m_unk0x4d0 > 3) {
-		sUnk0x67a318Node* node = FUN_00470c00();
+		sUnk0x67a318Node* node = GetFreeParticle();
 		if (node) {
 			node->m_unk0x1c = *p_color;
 			node->m_unk0x0c = *p_color;
@@ -192,7 +192,7 @@ int cEffectDustPuffs::FreeParticle(unsigned int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x470c00
-sUnk0x67a318Node* cEffectDustPuffs::FUN_00470c00()
+sUnk0x67a318Node* cEffectDustPuffs::GetFreeParticle()
 {
 	sUnk0x67a318Node* node = g_unk0x67a318.GetParticle();
 	if (!node) {

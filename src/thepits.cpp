@@ -14,7 +14,7 @@ const float g_unk0x543504 = 0.5f;
 const float g_unk0x531c9c = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x56f6c0
-sName24 g_unk0x56f6c0 = sName24("noname");
+String24 g_unk0x56f6c0 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x56f6b4
 float g_unk0x56f6b4 = 1.0f / g_unk0x543504;
@@ -74,20 +74,20 @@ int cThePits::VTable0x34(sContact* p_contact)
 }
 
 // VTABLE: LEGORACERS2 0x531d44
-class cThePitsFactory : public cObjectFactory {
+class cRegisterThePits : public cObjectFactory {
 public:
-	cThePitsFactory() : cObjectFactory("cThePits") {}
+	cRegisterThePits() : cObjectFactory("cThePits") {}
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x56f698
-cThePitsFactory g_thePitsFactory;
+cRegisterThePits g_thePitsFactory;
 
 // GLOBAL: LEGORACERS2 0x543508
 cObjectFactory* g_unk0x543508 = &g_thePitsFactory;
 
 // FUNCTION: LEGORACERS2 0x451c60
-cObject* cThePitsFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterThePits::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;

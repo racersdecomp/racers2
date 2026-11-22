@@ -69,7 +69,7 @@ int scChilds::FUN_004fa670(int p_dst, int* p_size, int p_arg)
 	*p_size += count;
 
 	for (int i = 0; i < m_unk0x10; i++) {
-		dst = m_unk0x0c[i]->FUN_004fab00(dst, &count, p_arg);
+		dst = m_unk0x0c[i]->Write(dst, &count, p_arg);
 		*p_size += count;
 	}
 
@@ -77,7 +77,7 @@ int scChilds::FUN_004fa670(int p_dst, int* p_size, int p_arg)
 }
 
 // FUNCTION: LEGORACERS2 0x4fa790
-int scChilds::FUN_004fa790(int p_base)
+int scChilds::Read(int p_base)
 {
 	if (!m_unk0x10) {
 		return p_base;

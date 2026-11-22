@@ -19,9 +19,9 @@ int FUN_004bffb0(char* p_str); // name hash (byte sum)
 // SIZE 0xa0
 class cTextureItem : public cTextureObject {
 public:
-	int FUN_004bf920(char* p_name, sTgaImage* p_image); // load "<name>_NM.MIP", making it if needed
-	int FUN_004bfa60(char* p_name, sTgaImage* p_image); // load "<name>.MIP", making it if needed
-	void FUN_004bfce0(char* p_name, short p_a, unsigned char p_flag);
+	int FUN_004bf920(char* p_name, cTGABitmap* p_image); // load "<name>_NM.MIP", making it if needed
+	int LoadMIPFile(char* p_name, cTGABitmap* p_image); // load "<name>.MIP", making it if needed
+	void Initialise(char* p_name, short p_a, unsigned char p_flag);
 	int FUN_004bfd70();                                 // load (vtable slot 1)
 	int FUN_004bffd0(char* p_name, unsigned int p_hash, int p_b);
 	void FUN_004c0050();

@@ -54,7 +54,7 @@ extern char g_unk0x553888[];
 // (0x452360 / 0x452370).
 
 // GLOBAL: LEGORACERS2 0x56f718
-sName24 g_unk0x56f718 = sName24("noname");
+String24 g_unk0x56f718 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x543558
 static const float k_unk0x543558 = 0.5f;

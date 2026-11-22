@@ -19,7 +19,7 @@ extern float g_unk0x5790d4; // frame time
 
 
 // GLOBAL: LEGORACERS2 0x5726a8
-cGeyserFactory g_geyserFactory = cGeyserFactory("cGeyser");
+cRegisterGeyser g_geyserFactory = cRegisterGeyser("cGeyser");
 
 // GLOBAL: LEGORACERS2 0x5477e0
 cObjectFactory* g_unk0x5477e0 = &g_geyserFactory;
@@ -29,7 +29,7 @@ cObjectFactory* g_unk0x5477e0 = &g_geyserFactory;
 int g_geyserTick;
 
 // FUNCTION: LEGORACERS2 0x477520
-cObject* cGeyserFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterGeyser::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	char* desc = (char*) p_desc;
 	g_unk0x55449c->m_unk0x7c->FUN_004780b0((const sVec3*) (desc + 0x34), (const int*) (desc + 0x44), *(float*) (desc + 0x40));
@@ -70,7 +70,7 @@ void cGeyserObject::Initialise()
 		part[i] = 0;
 	}
 	m_state = 0;
-	g_unk0x67a318.FUN_004bd480(this);
+	g_unk0x67a318.RegisterRenderer(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4777a0
@@ -84,7 +84,7 @@ void cGeyserObject::VTable0x10()
 	g_renderer->UnloadTexture(m_texture[2], 1);
 	g_renderer->UnloadTexture(m_texture[1], 1);
 	g_renderer->UnloadTexture(m_texture[0], 1);
-	g_unk0x67a318.FUN_004bd4a0(this);
+	g_unk0x67a318.UnregisterRenderer(this);
 }
 
 // FUNCTION: LEGORACERS2 0x477830

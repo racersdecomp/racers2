@@ -14,7 +14,7 @@ static const float c_pi = 3.1415927f;
 
 // FUNCTION: LEGORACERS2 0x46a940
 cClouds::cClouds(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_desc(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888)),
+	: cObject(9, p_desc, 0), m_desc(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888)),
 	  m_clouds(0), m_tex0(-1), m_tex1(-1)
 {
 	float scale = 1.0f;
@@ -250,13 +250,13 @@ void cClouds::Render()
 }
 
 // GLOBAL: LEGORACERS2 0x571640
-cCloudsFactory g_cloudsFactory = cCloudsFactory("cClouds");
+cRegisterClouds g_cloudsFactory = cRegisterClouds("cClouds");
 
 // GLOBAL: LEGORACERS2 0x546fb8
 cObjectFactory* g_unk0x546fb8 = &g_cloudsFactory;
 
 // FUNCTION: LEGORACERS2 0x46b2c0
-cObject* cCloudsFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterClouds::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cClouds(p_desc);
 }

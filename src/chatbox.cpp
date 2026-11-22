@@ -209,7 +209,7 @@ void cChatHandler::Update()
 }
 
 // FUNCTION: LEGORACERS2 0x495360
-int* cSlotPool::GetTracker()
+int* cPacketTracker::GetTracker()
 {
 	for (int i = 0; i < 0x80; i++) {
 		if (!m_used[i]) {
@@ -222,7 +222,7 @@ int* cSlotPool::GetTracker()
 }
 
 // FUNCTION: LEGORACERS2 0x495390
-void cSlotPool::FUN_00495390()
+void cPacketTracker::FUN_00495390()
 {
 	for (int i = 0; i < 0x80; i++) {
 		if (m_used[i]) {

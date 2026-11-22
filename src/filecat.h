@@ -19,12 +19,12 @@ public:
 
 	void Initialise(int p_force);
 	void RegisterFileForReading(const char* p_name, cFile* p_file);
-	int FUN_004a2a30(const char* p_name, int* p_found, cFile* p_file);
-	int FUN_004a2ba0(cFile* p_file, void* p_buf, int p_size, int p_flag);
+	int OpenReleaseFile(const char* p_name, int* p_found, cFile* p_file);
+	int ReadData(cFile* p_file, void* p_buf, int p_size, int p_flag);
 	void FUN_004a2c20(cFile* p_file);
 	int FUN_004a2c40(cFile* p_file);
 	int FileExists(const char* p_name);
-	int FUN_004a2d20(cFile* p_file, int p_delta);
+	int SeekCurrent(cFile* p_file, int p_delta);
 	void FUN_004a2d80(unsigned int p_mask, int p_set);
 
 	int m_mode;                 // 0x00

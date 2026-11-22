@@ -98,8 +98,8 @@ struct sViewport {
 // SIZE 0x68
 struct sCameraDesc {
 	unsigned int m_flags;   // 0x00
-	sName24 m_name;         // 0x04
-	sName24 m_parentName;   // 0x1c
+	String24 m_name;         // 0x04
+	String24 m_parentName;   // 0x1c
 	sViewport m_viewport;   // 0x34
 	sQuat m_rot;            // 0x44
 	sVec3 m_pos;            // 0x54
@@ -175,7 +175,7 @@ inline cUnk0x549dfcCameraView* FUN_inline_CameraDisplay()
 struct sCameraFrustum {
 	sCameraFrustum() : m_normalsEnd(m_points), m_count(6) {}
 
-	int FUN_004a74b0(const sVec3* p_pos, float p_radius); // model.cpp
+	int IsSphereClipped(const sVec3* p_pos, float p_radius); // model.cpp
 	int IsSphereInside(const sVec3* p_pos, float p_radius); // objectrender.cpp
 
 	// Inline copy of IsSphereInside as written in the real function (x, y, z evaluation order; used by cWaterFall::Render).
@@ -261,9 +261,9 @@ public:
 	void SetCameraActive();
 	void SetDimensions(sViewport p_viewport);
 	void FUN_004ba9f0();
-	int FUN_004baa90(cMobileBody* p_target);
+	int LookFromObjectCentre(cMobileBody* p_target);
 	int FUN_004bab60(cMobileBody* p_target);
-	int FUN_004bac80(cMobileBody* p_target);
+	int CameraBackAbove(cMobileBody* p_target);
 	int FlyCamera();
 	int PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target);
 	int PointAtThereFromHere(const sVec3* p_a, const sVec3* p_b, const sVec3* p_c);
@@ -300,9 +300,9 @@ public:
 
 // SIZE 0x1c
 // VTABLE: LEGORACERS2 0x535ff0
-class cCameraFactory : public cObjectFactory {
+class cRegisterCamera : public cObjectFactory {
 public:
-	cCameraFactory() : cObjectFactory("cCamera") {}
+	cRegisterCamera() : cObjectFactory("cCamera") {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 	int VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p_dV);

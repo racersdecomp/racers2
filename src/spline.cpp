@@ -159,7 +159,7 @@ struct sSplinePointNew : public sSplinePoint {
 };
 
 // GLOBAL: LEGORACERS2 0x67b7a8
-cSplineFactory g_splineFactory = cSplineFactory("cSpline");
+cRegisterSpline g_splineFactory = cRegisterSpline("cSpline");
 
 // GLOBAL: LEGORACERS2 0x54ab28
 cObjectFactory* g_unk0x54ab28 = &g_splineFactory;
@@ -171,7 +171,7 @@ short g_unk0x67b798; // material of the path model
 short g_unk0x67b7c4; // arrow texture
 
 // FUNCTION: LEGORACERS2 0x4d0b90
-cObject* cSplineFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSpline::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -182,7 +182,7 @@ cObject* cSplineFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 
 // The initialisers 0x4d0be0 / 0x4d0c10 / 0x4d0c70 follow the factory function.
 // GLOBAL: LEGORACERS2 0x67b710
-cSplineBasis g_splineBasis(3, 1.2f);
+cCubicSpline g_splineBasis(3, 1.2f);
 
 struct sSplineIdentity : public sQuat {
 	sSplineIdentity()
@@ -215,7 +215,7 @@ cSpline::cSpline(sObjectDesc* p_desc)
 	int count = m_count;
 
 	m_points = new sSplinePointNew[count];
-	m_basis = new cSplineBasis(3, m_tension);
+	m_basis = new cCubicSpline(3, m_tension);
 	for (int i = 0; i < m_count; i++) {
 		m_points[i] = desc->m_points[i];
 	}
@@ -448,14 +448,14 @@ void cSpline::GetNormal(sVec3* p_out, int p_index, float p_t)
 }
 
 // FUNCTION: LEGORACERS2 0x4d15e0
-cSplineBasis::cSplineBasis(int p_type, float p_param)
+cCubicSpline::cCubicSpline(int p_type, float p_param)
 	: m_param(p_param), m_type(p_type)
 {
-	FUN_004d1610();
+	CreateBasisMatrix();
 }
 
 // FUNCTION: LEGORACERS2 0x4d1610
-void cSplineBasis::FUN_004d1610()
+void cCubicSpline::CreateBasisMatrix()
 {
 	switch (m_type) {
 	case 1:
@@ -538,7 +538,7 @@ void cSplineBasis::FUN_004d1610()
 }
 
 // FUNCTION: LEGORACERS2 0x4d17d0
-void cSplineBasis::FUN_004d17d0()
+void cCubicSpline::FUN_004d17d0()
 {
 	for (int i = 0; i < 16; i += 4) {
 		m_d[i] = 0.0f;

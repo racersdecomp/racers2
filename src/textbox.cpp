@@ -17,7 +17,7 @@ inline sPlayerInfo* sGamePlayer::GetEdgeControlData(int p_a)
 // (0x4377d0 - 0x437950, one jmp thunk and one initialiser each).
 
 // GLOBAL: LEGORACERS2 0x56c2b8
-sName24 g_unk0x56c2b8 = sName24("noname");
+String24 g_unk0x56c2b8 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x541b18
 const float g_unk0x541b18 = 0.5f;
@@ -142,7 +142,7 @@ int cTextBox::VTable0x18(float p_dt)
 	}
 
 	m_timer = p_dt * m_speed + m_timer;
-	if (m_timer >= g_unk0x530a08 && FUN_00438be0() != 0) {
+	if (m_timer >= g_unk0x530a08 && CheckForDownPress() != 0) {
 		m_timer = 0.0f;
 		m_wait = 0.0f;
 	}
@@ -422,7 +422,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 void cTextBox::End()
 {
 	m_active = 0;
-	FUN_00438c90();
+	EndJibber();
 
 	int i;
 	for (i = 3; i >= 0; i--) {
@@ -602,7 +602,7 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 	*p_consumed = 0;
 	*p_copied = 0;
 	int inside = 0;
-	cUnk0x679b74* glyphs = g_unk0x679b74;
+	cSpecialCharManager* glyphs = g_unk0x679b74;
 	int full = 0;
 
 	for (;;) {
@@ -622,7 +622,7 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 			break;
 		}
 		if (!inside && glyphs != 0) {
-			if (glyphs->FUN_004c4f70(src, &length)) {
+			if (glyphs->IsCharASpecialCharIcon(src, &length)) {
 				remaining = length;
 				inside = 1;
 				if (!full) {
@@ -631,7 +631,7 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 			}
 			else {
 				expanded = g_unk0x56c234;
-				if (glyphs->FUN_004c5110(src, &length, &expanded)) {
+				if (glyphs->IsCharASpecialCharString(src, &length, &expanded)) {
 					*expanded = 0;
 					inside = 1;
 					saved = src + length;
@@ -720,7 +720,7 @@ void cTextBox::FUN_00438b50(float p_speed)
 }
 
 // FUNCTION: LEGORACERS2 0x438be0
-int cTextBox::FUN_00438be0()
+int cTextBox::CheckForDownPress()
 {
 	if (g_unk0x554450 != 0) {
 		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
@@ -738,7 +738,7 @@ int cTextBox::FUN_00438be0()
 // FUNCTION: LEGORACERS2 0x438c40
 void cTextBox::StartJibber()
 {
-	FUN_00438c90();
+	EndJibber();
 	if (m_mode != 1 && m_speaker > -1 && g_textBoxSpeakers[m_speaker].m_voiceSet != -1) {
 		m_voice = GetRandomJibber(m_speaker, &m_variant);
 		m_voice->VTable0x1c(m_speed);
@@ -747,7 +747,7 @@ void cTextBox::StartJibber()
 }
 
 // FUNCTION: LEGORACERS2 0x438c90
-void cTextBox::FUN_00438c90()
+void cTextBox::EndJibber()
 {
 	if (m_voice != 0) {
 		m_voice->VTable0x38();
@@ -760,7 +760,7 @@ void cTextBox::FUN_00438c90()
 void cTextBox::UpdateJibber(float p_dt)
 {
 	if (m_mode == 1 || m_speaker <= -1 || g_textBoxSpeakers[m_speaker].m_voiceSet == -1) {
-		FUN_00438c90();
+		EndJibber();
 		return;
 	}
 
@@ -774,7 +774,7 @@ void cTextBox::UpdateJibber(float p_dt)
 		if (sound->VTable0x48(id) != 0) {
 			return;
 		}
-		FUN_00438c90();
+		EndJibber();
 	}
 
 	if (m_done == 0) {
@@ -810,7 +810,7 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int* p_last)
 	}
 	*p_last = pick;
 
-	sName24 name;
+	String24 name;
 	sprintf((char*) &name, "%s%d", g_textBoxVoices[set].m_key, *p_last + 1);
 	cObject* owner = (cObject*) g_unk0x554490;
 	return sound->VTable0x44(owner, &name);
@@ -834,12 +834,12 @@ cTextBoxManager::~cTextBoxManager()
 void cTextBoxManager::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		sObjectDescHeader tmp(2, sName24("NoName"), sName24(g_unk0x553888));
+		sObjectDescHeader tmp(2, String24("NoName"), String24(g_unk0x553888));
 		sObjectDescHeader desc = tmp;
 		{
 			char buffer[0x18];
 			sprintf(buffer, "Text Box %d", 0);
-			desc.m_name = sName24(buffer);
+			desc.m_name = String24(buffer);
 		}
 		m_boxes[0] = new cTextBox((sObjectDesc*) &desc);
 		m_boxes[0]->FUN_004a2f10();

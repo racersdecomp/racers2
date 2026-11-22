@@ -6,7 +6,7 @@
 #include "ptrlist.h"
 #include "objectlist.h"
 
-// cPauseListener (the base of the objects that are told about pausing): pausemode.h.
+// cPauseModeController (the base of the objects that are told about pausing): pausemode.h.
 
 // The data of the pause screen, a non-virtual second base of cLegoPauseController (at 0x08). Evidence: the inlined
 // constructor in 0x407250 stores 0x04, then these fields, and the vtable LAST (hierscan VPTR-LAST: data stored
@@ -33,7 +33,7 @@ struct sPauseScreenData {
 // guess; there is no factory for it.
 // SIZE 0x1c
 // VTABLE: LEGORACERS2 0x52f5d8
-class cLegoPauseController : public cPauseListener, public sPauseScreenData {
+class cLegoPauseController : public cPauseModeController, public sPauseScreenData {
 public:
 	// Inline in the Game Manager's init (0x407250), which owns the only instance (m_unk0x70).
 	cLegoPauseController() {}
@@ -51,9 +51,9 @@ public:
 // A cObject subclass without members or virtual overrides (vtable 0x52f63c); its constructor
 // (0x407f00) is in the Game Manager unit (gamemgr.cpp).
 // VTABLE: LEGORACERS2 0x52f63c
-class cUnk0x52f63c : public cObject {
+class cPauseModeDetector : public cObject {
 public:
-	cUnk0x52f63c(sObjectDesc* p_desc); // 0x407f00
+	cPauseModeDetector(sObjectDesc* p_desc); // 0x407f00
 };
 
 // The Game Manager's init (0x407250) builds it inline: 0x407f00, then this vtable. (bug2: it used to be
@@ -61,9 +61,9 @@ public:
 // in a race.)
 // SIZE 0x58
 // VTABLE: LEGORACERS2 0x52f5ec
-class cPauseDetector : public cUnk0x52f63c {
+class cPauseDetector : public cPauseModeDetector {
 public:
-	cPauseDetector(sObjectDesc* p_desc) : cUnk0x52f63c(p_desc) {}
+	cPauseDetector(sObjectDesc* p_desc) : cPauseModeDetector(p_desc) {}
 
 	virtual int VTable0x18(float p_dt); // 0x40b4e0
 };

@@ -272,12 +272,12 @@ void cLeagueTracks::SetTrackStrings()
 		left.m_y = g_menuRowStep + left.m_y;
 		value->SetPosition((sVec2*) &right, -1);
 		right.m_y = left.m_y;
-		FUN_00417230(i, i == selected);
+		HighlightString(i, i == selected);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x417230
-void cLeagueTracks::FUN_00417230(int p_row, int p_selected)
+void cLeagueTracks::HighlightString(int p_row, int p_selected)
 {
 	cTextString* label = m_labels[p_row];
 	cTextString* value = m_values[p_row];

@@ -52,7 +52,7 @@ static float g_unk0x578048 = k_unk0x5342ac * 3.0f - k_unk0x5342ac;
 static float g_unk0x578040 = 1.0f / k_unk0x5342b0;
 
 // GLOBAL: LEGORACERS2 0x578058
-static sName24 g_unk0x578058 = sName24("noname");
+static String24 g_unk0x578058 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x578044
 static float g_unk0x578044 = 1.0f / k_unk0x5491a8;
@@ -135,12 +135,12 @@ void cNetworkControl::FUN_004936d0()
 void FUN_00493740(int p_id, int p_frames)
 {
 	if (FUN_inline_Session() != 0) {
-		FUN_inline_Session()->FUN_00493760(p_id, p_frames);
+		FUN_inline_Session()->DeadPlayerCallback(p_id, p_frames);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x493760
-void cNetworkControl::FUN_00493760(int p_id, int p_frames)
+void cNetworkControl::DeadPlayerCallback(int p_id, int p_frames)
 {
 	int index = FUN_inline_FindPlayer(p_id);
 	m_players[index].m_unk0x2c = gpControlInterface->m_frameOffset + p_frames;
@@ -155,7 +155,7 @@ void cNetworkControl::FUN_00493760(int p_id, int p_frames)
 int cNetworkControl::StartServer()
 {
 	gpNetworkManager->VTable0x3c(0);
-	m_gameName = sName24("xxx's Game");
+	m_gameName = String24("xxx's Game");
 	m_gameName.m_name[0] = ((char*) FUN_inline_NetProfile()->m_name.m_name)[0];
 	m_gameName.m_name[1] = ((char*) FUN_inline_NetProfile()->m_name.m_name)[2];
 	m_gameName.m_name[2] = ((char*) FUN_inline_NetProfile()->m_name.m_name)[4];
@@ -182,7 +182,7 @@ void cNetworkControl::FUN_004938b0()
 }
 
 // FUNCTION: LEGORACERS2 0x4938f0
-int cNetworkControl::FUN_004938f0()
+int cNetworkControl::StartClient()
 {
 	gpNetworkManager->VTable0x1c();
 	m_clientState = 1;
@@ -220,7 +220,7 @@ void cNetworkControl::FUN_00493990()
 }
 
 // FUNCTION: LEGORACERS2 0x4939c0
-int cNetworkControl::FUN_004939c0(int p_index)
+int cNetworkControl::ConnectToServer(int p_index)
 {
 	if (p_index >= m_maxSessions) {
 		return 0;
@@ -312,7 +312,7 @@ void cNetworkControl::ProcessServer(float p_time)
 		m_chat.Update();
 		return;
 	case 3:
-		if (FUN_004949a0(p_time) != 0) {
+		if (CheckDataIsPresent(p_time) != 0) {
 			LoadingComplete();
 			m_serverState = 4;
 			m_countdown = 0;
@@ -335,7 +335,7 @@ void cNetworkControl::ProcessServer(float p_time)
 
 		if (m_countdown < 0.0f) {
 			if (m_serverState == 6) {
-				FUN_00494ae0();
+				BroadcastSyncPulse();
 			}
 			else {
 				ServerStartingRace();
@@ -402,8 +402,8 @@ void cNetworkControl::ProcessClient(float p_time)
 				m_countdown = 0.0f;
 				GetMyDataFromGameManager();
 				BroadcastMyName(-1);
-				FUN_00494170(-1);
-				FUN_00494220(-1);
+				BroadcastMyCar(-1);
+				BroadcastMyMinifig(-1);
 				m_clientState = 4;
 				m_timer = 0.0f;
 				m_chat.m_playerId = gpNetworkManager->VTable0x60();
@@ -416,7 +416,7 @@ void cNetworkControl::ProcessClient(float p_time)
 		m_chat.Update();
 		return;
 	case 5:
-		if (FUN_004949a0(p_time) != 0) {
+		if (CheckDataIsPresent(p_time) != 0) {
 			LoadingComplete();
 			m_clientState = 6;
 			return;
@@ -466,7 +466,7 @@ void cNetworkControl::BroadcastMyName(int p_to)
 }
 
 // FUNCTION: LEGORACERS2 0x494170
-void cNetworkControl::FUN_00494170(int p_to)
+void cNetworkControl::BroadcastMyCar(int p_to)
 {
 	sNetMessage2 msg;
 	msg.m_type = 2;
@@ -478,7 +478,7 @@ void cNetworkControl::FUN_00494170(int p_to)
 }
 
 // FUNCTION: LEGORACERS2 0x494220
-void cNetworkControl::FUN_00494220(int p_to)
+void cNetworkControl::BroadcastMyMinifig(int p_to)
 {
 	sNetMessage3 msg;
 	int id = gpNetworkManager->VTable0x60();
@@ -516,7 +516,7 @@ void cNetworkControl::FUN_00494370(int p_to)
 }
 
 // FUNCTION: LEGORACERS2 0x4943b0
-void cNetworkControl::FUN_004943b0()
+void cNetworkControl::ServerStartingPreRace()
 {
 	if (m_serverState == 2) {
 		sNetMessage29 msg;
@@ -531,7 +531,7 @@ void cNetworkControl::FUN_004943b0()
 }
 
 // FUNCTION: LEGORACERS2 0x4949a0
-int cNetworkControl::FUN_004949a0(float p_time)
+int cNetworkControl::CheckDataIsPresent(float p_time)
 {
 	int result = 0;
 	m_countdown = m_countdown - p_time;
@@ -588,7 +588,7 @@ void cNetworkControl::LoadingComplete()
 }
 
 // FUNCTION: LEGORACERS2 0x494ae0
-void cNetworkControl::FUN_00494ae0()
+void cNetworkControl::BroadcastSyncPulse()
 {
 	sNetMessage29 msg;
 	msg.m_type = 0x17;
@@ -635,7 +635,7 @@ sNetName* cNetworkControl::FUN_00494cd0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x494d10
-void cNetworkControl::FUN_00494d10(int p_id)
+void cNetworkControl::NetworkRacerFinished(int p_id)
 {
 	int index = FUN_inline_FindPlayer(p_id);
 	if (m_mode == 2) {
@@ -653,7 +653,7 @@ void cNetworkControl::FUN_00494d10(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x494d80
-int cNetworkControl::FUN_00494d80()
+int cNetworkControl::CanEndRace()
 {
 	int count = 0;
 	int i;
@@ -675,7 +675,7 @@ int cNetworkControl::FUN_00494d80()
 }
 
 // FUNCTION: LEGORACERS2 0x494de0
-void cNetworkControl::FUN_00494de0()
+void cNetworkControl::ThatsItManGameOverManGameOver()
 {
 	sNetMessage29 msg;
 	msg.m_type = 0x1b;
@@ -684,7 +684,7 @@ void cNetworkControl::FUN_00494de0()
 }
 
 // FUNCTION: LEGORACERS2 0x494e20
-void cNetworkControl::FUN_00494e20()
+void cNetworkControl::LetsGoNextRaceDriverTypePeople()
 {
 	sNetMessage29 msg;
 	msg.m_type = 0x1c;
@@ -693,7 +693,7 @@ void cNetworkControl::FUN_00494e20()
 }
 
 // FUNCTION: LEGORACERS2 0x494e60
-void cNetworkControl::FUN_00494e60()
+void cNetworkControl::IQuiteEnjoyedThatSoLetsDoItAgain()
 {
 	sNetMessage29 msg;
 	msg.m_type = 0x1e;

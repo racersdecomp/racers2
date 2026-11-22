@@ -225,7 +225,7 @@ static inline void FUN_inline_SetSamplers(int p_mode, int p_value)
 	RENDER_DISPLAY->VTable0x094(0, p_mode, p_value);
 }
 
-// Debug display of the application (cApp::VTable0x34): a column of 32 bars down the left edge
+// Debug display of the application (cApplication::VTable0x34): a column of 32 bars down the left edge
 // (VTable0x094 selects the sampler states per bar) and a ring of colour bars over the view.
 // REAL BUG fixed (b131): the bars' y extents go to m_rect[0].m_y / m_rect[1].m_y (we wrote the clip x).
 static inline void FUN_DrawDebugBars()
@@ -298,10 +298,10 @@ void cObjectList::RenderAllObjects(float p_dt)
 		g_unk0x5499b8 = 0;
 	}
 
-	begin = TimeBar_Start(sName24("Begin Rendering"));
+	begin = TimeBar_Start(String24("Begin Rendering"));
 	canRender = RENDER_DISPLAY->VTable0x00c();
 	TimeBar_Stop(begin);
-	timer = TimeBar_Start(sName24("Rendering Time"));
+	timer = TimeBar_Start(String24("Rendering Time"));
 	MoveRenderObjectsToSubFrame(p_dt);
 
 	if (canRender == 1) {
@@ -407,7 +407,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 
 			RENDER_DISPLAY->VTable0x018();
 			if (camera->m_unk0x1c8 != -1) {
-				g_overlayManager.FUN_004b3540(0);
+				g_overlayManager.RenderOverlay(0);
 			}
 
 			if (GetApp()->VTable0x34()) {
@@ -425,14 +425,14 @@ void cObjectList::RenderAllObjects(float p_dt)
 			if (camera->m_unk0x1c0 != 0 && !(camera->m_flags & 1)) {
 				camera->Use();
 				if (camera->m_unk0x1c8 != -1) {
-					g_overlayManager.FUN_004b3540(1);
+					g_overlayManager.RenderOverlay(1);
 				}
 			}
 		}
 	}
 
 	TimeBar_Stop(timer);
-	finish = TimeBar_Start(sName24("Finish Rendering"));
+	finish = TimeBar_Start(String24("Finish Rendering"));
 	if (canRender == 1) {
 		RENDER_DISPLAY->VTable0x010();
 	}

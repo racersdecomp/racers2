@@ -12,7 +12,7 @@ static const float c_carBrickPi = 3.1415927f;
 #include "camera.h"
 
 // Static initialisers (not reproduced): 0x46a240/0x46a250 (2 pi, from maths.h), 0x46a260/0x46a270
-// (a "noname" sName24 global at 0x571628), 0x46a280 - 0x46a2c0 (float globals computed at start-up,
+// (a "noname" String24 global at 0x571628), 0x46a280 - 0x46a2c0 (float globals computed at start-up,
 // e.g. 0x571618 = 1.0 / the constant at 0x546f84).
 
 extern sFileName g_wheelModels[]; // legocar.cpp
@@ -20,7 +20,7 @@ extern sFileName g_wheelModels[]; // legocar.cpp
 // The statics of a shared game header (the same as gamestatics.h, with this unit's addresses): a "noname" name,
 // 0.5 in .data, 0.25 in .rdata and their inverses.
 // GLOBAL: LEGORACERS2 0x571628
-static sName24 g_cbdNoname = sName24("noname");
+static String24 g_cbdNoname = String24("noname");
 // GLOBAL: LEGORACERS2 0x546f84
 static float g_cbdHalf = 0.5f;
 // GLOBAL: LEGORACERS2 0x53299c
@@ -66,7 +66,7 @@ void cCarDisplay::Initialise()
 		m_bricks[i] = (cObject*) CreateALegoBrick();
 	}
 
-	sCbdWheelDesc desc(sObjectDescHeader(0xe, sName24("NoName"), sName24(g_unk0x553888)),
+	sCbdWheelDesc desc(sObjectDescHeader(0xe, String24("NoName"), String24(g_unk0x553888)),
 		sPlacementDescC(sVec3C(0.0f, 0.0f, 0.0f), sCbdQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f));
 	for (int w = 0; w < 9; w++) {
 		*(sFileName*) desc.m_model = g_wheelModels[w];
@@ -132,7 +132,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, in
 	sCarBrickEntry* entry = p_data->m_entries;
 	for (i = 0; i < m_count; i++, entry++) {
 		cCarBrick* brick = (cCarBrick*) m_bricks[i];
-		brick->FUN_004037b0(entry->m_brick, entry->m_rot, ((cLegoUniqueBlocks*) m_unk0x04)->GetUniqueModel(entry->m_brick, entry->m_rot));
+		brick->ChangeBrickModel(entry->m_brick, entry->m_rot, ((cLegoUniqueBlocks*) m_unk0x04)->GetUniqueModel(entry->m_brick, entry->m_rot));
 		sVec3 v = entry->m_pos;
 		sMatrix33 m;
 		m.FUN_004a4d30(p_rot);
@@ -143,7 +143,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, sVec3* p_pos, sQuat* p_rot, in
 		cUnk0x54* base = (cUnk0x54*) ((char*) brick + 0x58);
 		base->SetPos(&v);
 		base->SetRot(p_rot);
-		brick->FUN_00403d10();
+		brick->Activate();
 	}
 
 	int chassis = p_data->m_chassis;

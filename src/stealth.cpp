@@ -43,7 +43,7 @@ const float g_unk0x533d54 = 0.25f;
 float g_unk0x548dfc = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x576908
-sName24 g_unk0x576908 = sName24("noname");
+String24 g_unk0x576908 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x5766dc
 float g_unk0x5766dc = 1.0f / g_unk0x548dfc;
@@ -91,8 +91,8 @@ void cWeaponStealth::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
-		sName24 loopName("Stealth Loop");
-		sName24 stealName("Stealth Steal");
+		String24 loopName("Stealth Loop");
+		String24 stealName("Stealth Steal");
 		static sFileName loopFile("Game Data\\sounds\\weapons\\loops\\Stealth.vag");
 		static sFileName stealFile("Game Data\\sounds\\weapons\\Ststeal.vag");
 		static sInitSoundEffect loopDesc(m_name, loopName, loopFile);
@@ -192,7 +192,7 @@ int cWeaponStealth::VTable0x18(float p_time)
 				p_time = 0;
 				VTable0x60();
 				if (m_unk0x1a4) {
-					m_unk0x1a4->FUN_00481570((int) m_unk0x190);
+					m_unk0x1a4->StealWeaponFinish((int) m_unk0x190);
 				}
 			}
 			m_unk0x190->m_unk0x70 = p_time;
@@ -251,7 +251,7 @@ float cWeaponStealth::FUN_0048e360(float p_a, float p_b, float p_t)
 }
 
 // FUNCTION: LEGORACERS2 0x48e3a0
-void cWeaponStealth::VTable0x3c(const sName24* p_event, void* p_data)
+void cWeaponStealth::VTable0x3c(const String24* p_event, void* p_data)
 {
 	if (m_unk0x184 == 5) {
 		const char* p = p_event->m_name;
@@ -271,7 +271,7 @@ void cWeaponStealth::VTable0x3c(const sName24* p_event, void* p_data)
 		{
 			if (m_unk0x188 == 1 && !m_unk0x1a4) {
 				cStealthVictim* v = (cStealthVictim*) g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) p_data);
-				if (v && v->FUN_00481540()) {
+				if (v && v->StealWeapon()) {
 					m_unk0x1a4 = v;
 					m_unk0x188 = 2;
 					m_unk0x194 = 0;

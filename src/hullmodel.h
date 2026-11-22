@@ -159,10 +159,10 @@ struct scTerrain {
 	int FUN_004fae40(void* p_a);
 	int FUN_004fae70(float* p_sphere, int p_b);
 	int Intersect(sUnk0x5069e0Obj* p_a, int p_b);
-	void FUN_004faef0(sUnk0x4faef0Owner* p_owner);
+	void Build(sUnk0x4faef0Owner* p_owner);
 	int FUN_004faf20(int p_a);
 	int FUN_004faf40(int p_a);
-	int FUN_004faf60(float* p_a, float* p_b, sRayHit* p_c);
+	int RayIntersect(float* p_a, float* p_b, sRayHit* p_c);
 	int FUN_004fad30(int p_base);
 	int FUN_004fade0(int p_dst, int* p_size, int p_arg);
 

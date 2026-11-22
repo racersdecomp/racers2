@@ -69,7 +69,7 @@ void cMarsBonusGame::VTable0x58()
 void cBonusCollectGame::VTable0x68(cBonusPickup* p_pickup)
 {
 	if (m_unk0x78 < m_unk0x70 && p_pickup->m_unk0x180 == 1) {
-		if (!p_pickup->FUN_00496430()) {
+		if (!p_pickup->IgnoreRacerCollision()) {
 			m_unk0x78++;
 			p_pickup->SetState(2, 0, 0);
 			m_unk0xe4->VTable0x34();

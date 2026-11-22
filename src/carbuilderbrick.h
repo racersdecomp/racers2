@@ -6,7 +6,7 @@
 #include "modelinstance.h"
 
 // A brick (or wheel, see CreateALegoBrick) shown in the car builder. It can be hidden, highlighted and
-// animated up and down between two heights (FUN_00403e00 / FUN_00403ea0). The methods at
+// animated up and down between two heights (StartFadingWireframeEffect / FUN_00403ea0). The methods at
 // 0x4037b0 - 0x403850 are in the previous unit. The name is a guess.
 // SIZE 0x104
 // VTABLE: LEGORACERS2 0x52f368 cObject
@@ -23,16 +23,16 @@ public:
 	// FUNCTION: LEGORACERS2 0x403970
 	virtual int VTable0x50() { return sizeof(*this); } // vtable+0x50 (0x403970)
 
-	void FUN_004037b0(int p_a, int p_b, cModel* p_model); // previous unit
+	void ChangeBrickModel(int p_a, int p_b, cModel* p_model); // previous unit
 	cModel* FUN_004037e0();                                // previous unit: current model
-	void FUN_004037f0(const sVec3* p_delta);                      // previous unit: move by
+	void MoveThisBrick(const sVec3* p_delta);                      // previous unit: move by
 	void FUN_00403850(const sVec3* p_pos);                        // previous unit: move to
 
-	void FUN_00403d10();
+	void Activate();
 	void Deactivate();
 	void FUN_00403da0();
 	void DeselectBrick();
-	void FUN_00403e00(const sVec3* p_target, const sVec3* p_from, int p_unk);
+	void StartFadingWireframeEffect(const sVec3* p_target, const sVec3* p_from, int p_unk);
 	void FUN_00403ea0(const sVec3* p_target, const sVec3* p_from, int p_unk);
 	void EndFadingWireframeEffect();
 

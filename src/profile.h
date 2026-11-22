@@ -124,7 +124,7 @@ void TimeBar_UserFunc_SetParams(float* p_scale, int* p_enabled, sFileName* p_fon
 struct sProfileTimer {
 	sProfileTimer() { m_used = 0; }
 
-	sName24 m_name;        // 0x00
+	String24 m_name;        // 0x00
 	unsigned int m_sec;    // 0x18 start time
 	unsigned int m_usec;   // 0x1c
 	float m_time;          // 0x20 last time, as a fraction of the bar width
@@ -148,7 +148,7 @@ public:
 	cOverlay* m_markers[0x14]; // 0x210
 };
 
-int TimeBar_Start(const sName24& p_name); // start a timer, returns a handle
+int TimeBar_Start(const String24& p_name); // start a timer, returns a handle
 void TimeBar_Stop(int p_handle);         // stop a timer
 
 #endif // PROFILE_H

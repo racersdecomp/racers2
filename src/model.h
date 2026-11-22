@@ -72,7 +72,7 @@ public:
 	virtual void VTable0x0c() = 0;
 	virtual void VTable0x10(int p_flag) = 0;
 
-	void FUN_004be020(cFile* p_file, int p_count); // read p_count indices from the file
+	void AddIndicesFromFile(cFile* p_file, int p_count); // read p_count indices from the file
 
 	int m_unk0x04;          // 0x04
 	int m_unk0x08;          // 0x08
@@ -90,7 +90,7 @@ public:
 // Material returned by the renderer's GetMaterial. The name is a guess.
 struct sUnk0x4c06d0;
 typedef void (*tMaterialCallback)(sUnk0x4c06d0* p_material, int p_mode);
-struct sTgaImage; // image.h
+struct cTGABitmap; // image.h
 
 // Four colour bytes (passed by value inside sMaterialParams).
 struct sMaterialColour {
@@ -280,12 +280,12 @@ public:
 	virtual void VTable0xcc() = 0;
 	virtual void VTable0xd0() = 0;
 	virtual void VTable0xd4() = 0;
-	virtual void VTable0xd8(char* p_name, const char* p_ext, sTgaImage* p_image) = 0; // write the .MIP file
-	virtual void VTable0xdc(char* p_name, sTgaImage* p_image) = 0; // write the normal map
-	virtual int VTable0xe0(int p_id, sTgaImage* p_image, int p_type, char* p_name) = 0; // upload
+	virtual void VTable0xd8(char* p_name, const char* p_ext, cTGABitmap* p_image) = 0; // write the .MIP file
+	virtual void VTable0xdc(char* p_name, cTGABitmap* p_image) = 0; // write the normal map
+	virtual int VTable0xe0(int p_id, cTGABitmap* p_image, int p_type, char* p_name) = 0; // upload
 	virtual void VTable0xe4(int p_id) = 0; // release a texture slot
 	virtual int VTable0xe8() = 0; // cube maps supported
-	virtual int VTable0xec(int p_id, sTgaImage* p_image, char* p_name, int p_face) = 0; // upload a cube face
+	virtual int VTable0xec(int p_id, cTGABitmap* p_image, char* p_name, int p_face) = 0; // upload a cube face
 	virtual void VTable0xf0() = 0;
 	virtual void VTable0xf4() = 0;
 	virtual void VTable0xf8(void* p_a) = 0;
@@ -345,7 +345,7 @@ public:
 	int FUN_004c0770(sMaterialInfo* p_desc, int p_shared);      // create a material; returns its id
 	cTextureObject* FUN_004c09a0(char* p_name, int p_load);     // find or create an .IFL sequence
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
-	void FUN_004c1540(struct cModelResources* p_resources, int p_value); // find the six sky box faces
+	void SetDefaultEnvironmentMap(struct cModelResources* p_resources, int p_value); // find the six sky box faces
 	sUnk0x4c06d0* FUN_004c06f0(char* p_name);
 	unsigned char* FUN_004be460(void* p_out, int p_hue, int p_a, int p_b); // hue (0..359) to an RGBA colour (not decompiled; stubs_v2.cpp)
 	void FUN_004c10d0(char* p_name, tMaterialCallback p_callback);
@@ -706,9 +706,9 @@ struct cModelResources {
 	void Initialise(short p_count0, short p_count1);
 	void Shutdown();
 	void UnloadResources();
-	void FUN_004a97d0();
+	void Reset();
 	int GetTexture(int p_index);
-	int FUN_004a97f0(int p_index);
+	int GetMaterial(int p_index);
 	void FUN_004a9810(int p_index, int p_id);
 	void FUN_004a9830(int p_index, int p_id);
 

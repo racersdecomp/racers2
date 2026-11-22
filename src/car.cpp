@@ -14,7 +14,7 @@
 // Static initialisers: 0x4c77b0/0x4c77c0 (2 pi, from maths.h); 0x4c77d0/0x4c77e0 build the factory.
 
 // GLOBAL: LEGORACERS2 0x67b648
-cCarFactory g_carFactory = cCarFactory("cCar");
+cRegisterCar g_carFactory = cRegisterCar("cCar");
 
 // Placement block of a mobile object description (description + 0x34): the placement, a float
 // and the scale, 0x38 bytes.
@@ -95,7 +95,7 @@ struct sCarWheelDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x4c7800
-cObject* cCarFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	sCarDesc* desc = (sCarDesc*) p_desc;
 	GetApp()->VTable0x14();
@@ -120,7 +120,7 @@ cObject* cCarFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 		place.m_placement.m_pos.m_z += *(float*) ((char*) desc + 0x3c);
 
 		sFileName model("Game Data\\Objects\\Cars\\Rob's Mini\\Mini Wheel.md2");
-		sCarWheelDesc d(sCarWheelBase(sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)), place, model));
+		sCarWheelDesc d(sCarWheelBase(sObjectDescHeader(0, String24("NoName"), String24(g_unk0x553888)), place, model));
 		d.m_unk0x114 = 0.375f;
 		d.m_unk0x118 = 50000.0f;
 		d.m_unk0x11c = 7000.0f;
@@ -302,7 +302,7 @@ float cCar::FUN_004c8010(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4c8020
-float cCar::FUN_004c8020(float p_a)
+float cCar::GetBrakeTorqueMagnitude(float p_a)
 {
 	return p_a * m_unk0x194;
 }
@@ -315,8 +315,8 @@ int cCar::DetachWheels()
 	state.Clear();
 	gpControlInterface->ReadController(this, &state, 0, 0);
 	if (state.m_buttonsLo & 8) {
-		FUN_004af2f0(1)->VTable0x44(this, &sName24("Bill"))->VTable0x38();
-		FUN_004af2f0(1)->VTable0x44(this, &sName24("Frank"))->VTable0x38();
+		FUN_004af2f0(1)->VTable0x44(this, &String24("Bill"))->VTable0x38();
+		FUN_004af2f0(1)->VTable0x44(this, &String24("Frank"))->VTable0x38();
 		return 1;
 	}
 

@@ -77,10 +77,10 @@ struct sFoyerVec3Zero : public sVec3 {
 // copy the linker kept; 0x40ed50 is this class's size getter. The name is a guess.
 // SIZE 0x78
 // VTABLE: LEGORACERS2 0x530e00
-class cPosRotObject : public cPosObject {
+class cPosRotObject : public cPositionalObj {
 public:
 	cPosRotObject(sObjectDesc* p_desc)
-		: cPosObject(p_desc), m_rot(p_desc->m_placement.m_rot)
+		: cPositionalObj(p_desc), m_rot(p_desc->m_placement.m_rot)
 	{
 		m_slot = *(int*) &p_desc->m_placement.m_unk0x1c;
 	}
@@ -104,9 +104,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x530d9c
-class cFoyerStartPosFactory : public cObjectFactory {
+class cRegisterFoyerStartPos : public cObjectFactory {
 public:
-	cFoyerStartPosFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterFoyerStartPos(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
@@ -136,15 +136,15 @@ public:
 
 	void Begin();
 	void EndFoyer();
-	void FUN_0043aab0();
+	void QuitFoyer();
 	void FUN_0043aac0(int p_a);
-	void FUN_0043aaf0(int p_a);
-	void FUN_0043ab40(int p_a, int p_b);
+	void GoToRace(int p_a);
+	void GoToBonus(int p_a, int p_b);
 	void DoScreenFade(int p_a);
 	void FreezePlayers(int p_a);
-	int FUN_0043abf0(sVec3* p_out);
+	int GetTargetPos(sVec3* p_out);
 	void SetTargetPos(int p_a);
-	void FUN_0043acb0(int p_i);
+	void SetFoyerTargetTrigger(int p_i);
 	void FUN_0043ad10(int p_i);
 	void LoadJumpPointScripts(int p_a);
 	void DestroyJumpPointScripts(int p_a);

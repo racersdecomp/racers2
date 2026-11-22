@@ -46,22 +46,22 @@ public:
 	virtual int VTable0x50();   // vtable+0x50: size of the object
 
 	void SetupAllAnimsInSkeleton(); // load the animation list
-	void FUN_004c54f0(); // reference every animation
-	void FUN_004c5530(); // release every animation
+	void ActivateAllAnims(); // reference every animation
+	void FreeAllAnims(); // release every animation
 	int FindAnimationID(const char* p_name, int p_unused);    // cache index of a named animation, -1 if none
 	void InitAnimIntoSlot(const char* p_name, int p_track);    // play a named animation
 	void InitAnimIDIntoSlot(int p_anim, int p_track);            // play by cache index
-	void FUN_004c5680(int p_track);                        // stop
+	void StopAnim(int p_track);                        // stop
 	void SetManualParameters(int p_track, float p_speed, float p_weight, int p_unused);
 	void SetManualSpeed(int p_track, float p_speed);
 	void SetAnimBlend(float p_weight, int p_track);
 	float FUN_004c5700(int p_track);                       // weight
 	void SetManualBlend(float p_weight);                     // cross-fade tracks 0 and 1
-	void FUN_004c5750(float p_dt, int p_flag);             // advance the tracks
-	void FUN_004c5790();
+	void ProcessActiveAnims(float p_dt, int p_flag);             // advance the tracks
+	void ResetAnimations();
 	void BlendActiveAnims(int p_flag);                         // blend the tracks into the owner
 	void FUN_004c58c0(int p_flag, cAnimPlayer* p_track);    // apply a pose (0: the blended one)
-	void FUN_004c59b0(sAnimPose* p_a, sAnimPose* p_b, float p_t, int p_flag); // m_pose = blend
+	void BlendTwoFrames(sAnimPose* p_a, sAnimPose* p_b, float p_t, int p_flag); // m_pose = blend
 	void ProcessAutoAnimation(float p_dt);                         // start the run loop
 
 	int m_unk0x58;            // 0x58

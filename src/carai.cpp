@@ -28,7 +28,7 @@ extern float g_unk0x5790d4; // frame time (camera.h)
 // are the dynamic initialisers of the globals below.
 
 // GLOBAL: LEGORACERS2 0x56f800
-static sName24 g_unk0x56f800 = sName24("noname");
+static String24 g_unk0x56f800 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x54358c
 static float g_unk0x54358c = 0.5f;
@@ -176,14 +176,14 @@ static inline float FUN_inline_RandFloatB(cRandom* p_random)
 }
 
 // VTABLE: LEGORACERS2 0x532170
-class cCarAIObjectFactory : public cObjectFactory {
+class cRegisterCarAIObject : public cObjectFactory {
 public:
-	cCarAIObjectFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterCarAIObject(const char* p_name) : cObjectFactory(p_name) {}
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x56f7e0
-cCarAIObjectFactory g_carAIObjectFactory = cCarAIObjectFactory("cCarAIObject");
+cRegisterCarAIObject g_carAIObjectFactory = cRegisterCarAIObject("cCarAIObject");
 
 // GLOBAL: LEGORACERS2 0x543590
 cObjectFactory* g_unk0x543590 = &g_carAIObjectFactory;
@@ -192,7 +192,7 @@ cObjectFactory* g_unk0x543590 = &g_carAIObjectFactory;
 int cCarAIObject::s_count = 0;
 
 // FUNCTION: LEGORACERS2 0x455c70
-cObject* cCarAIObjectFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterCarAIObject::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cCarAIObject(p_desc);
 }
@@ -352,7 +352,7 @@ void cCarAIObject::DoWeaponUsage(cAIEntity* p_aux)
 		int big = m_unk0x24c > 0.6f;
 		switch (p_aux->m_unk0x180) {
 		case 1:
-			FUN_004590b0(big);
+			UseNemesis(big);
 			return;
 		case 2:
 			FUN_00459160(big);
@@ -364,7 +364,7 @@ void cCarAIObject::DoWeaponUsage(cAIEntity* p_aux)
 			UseCorkscrew(big);
 			return;
 		case 5:
-			FUN_00458e60(big);
+			UseSlizer(big);
 			return;
 		case 6:
 			UseThunderball(big);
@@ -376,7 +376,7 @@ void cCarAIObject::DoWeaponUsage(cAIEntity* p_aux)
 }
 
 // FUNCTION: LEGORACERS2 0x458e60
-void cCarAIObject::FUN_00458e60(int p_flag)
+void cCarAIObject::UseSlizer(int p_flag)
 {
 	StandardProjectileUsage();
 }
@@ -461,7 +461,7 @@ void cCarAIObject::FUN_00459040(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4590b0
-void cCarAIObject::FUN_004590b0(int p_flag)
+void cCarAIObject::UseNemesis(int p_flag)
 {
 	if (m_unk0x308 != 0) {
 		m_unk0x5c.SetBit3(1);
@@ -505,7 +505,7 @@ void cCarAIObject::FUN_00459460()
 }
 
 // FUNCTION: LEGORACERS2 0x457670
-void cCarAIObject::FUN_00457670(float p_time)
+void cCarAIObject::Following(float p_time)
 {
 	sVec3* target = &m_unk0x278;
 	*target = *m_unk0x284->VTable0x14();
@@ -536,7 +536,7 @@ void cCarAIObject::FUN_00457670(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x458540
-void cCarAIObject::FUN_00458540()
+void cCarAIObject::IAmStuckHelpMe()
 {
 	int mode = FUN_inline_AIMode()->m_unk0x58;
 	if (g_unk0x554450 == 4 && m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0 && mode >= 2 && mode <= 6) {
@@ -885,7 +885,7 @@ int cCarAIObject::VTable0x18(float p_time)
 		if (m_unk0x2c0 < 0.0f) {
 			F(float, 0x2d8) = k_unk0x53207c + 1.0f;
 			if (FUN_00458680() != 0) {
-				FUN_00458540();
+				IAmStuckHelpMe();
 			}
 		}
 		break;
@@ -904,14 +904,14 @@ int cCarAIObject::VTable0x18(float p_time)
 		}
 		break;
 	case 3:
-		FUN_00457670(p_time);
+		Following(p_time);
 		break;
 	case 9:
 		DoMoveToPoint(p_time);
 		break;
 	}
 	if (F(int, 0x238) >= 2) {
-		FUN_00458540();
+		IAmStuckHelpMe();
 		F(int, 0x238) = 0;
 	}
 	int state = m_unk0x2c8;
@@ -929,7 +929,7 @@ int cCarAIObject::VTable0x18(float p_time)
 	else if (F(float, 0x2d8) > k_unk0x53207c) {
 		switch (state) {
 		case 6:
-			FUN_00458540();
+			IAmStuckHelpMe();
 			break;
 		case 5:
 			m_unk0x5c.m_unk0x02 = 0;
@@ -1687,12 +1687,12 @@ void cCarAIObject::VTable0x60()
 		position += d;
 	}
 	cAIWorld* world = g_unk0x5544b8;
-	if (world != 0 && world->FUN_004b55c0(&position) != 0) {
+	if (world != 0 && world->TestPosition(&position) != 0) {
 		position = m_unk0x2f8;
 	}
 	if (F(int, 0x218) == 0) {
 		position.m_y = position.m_y + 2.0f;
-		if (world != 0 && world->FUN_004b55c0(&position) != 0) {
+		if (world != 0 && world->TestPosition(&position) != 0) {
 			position.m_y = position.m_y - 2.0f;
 		}
 	}

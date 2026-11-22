@@ -58,7 +58,7 @@ const float g_unk0x56cc00 = (g_pi * 2.0f) * c_unk0x530ed8;
 const float g_unk0x56cbf0 = g_pi * 2.0f * 2.0;
 
 // GLOBAL: LEGORACERS2 0x56cbd0
-cGoldenBrickFactory g_goldenBrickFactory = cGoldenBrickFactory("cGoldenBrick");
+cRegisterGoldenBrick g_goldenBrickFactory = cRegisterGoldenBrick("cGoldenBrick");
 
 // GLOBAL: LEGORACERS2 0x541e68
 cObjectFactory* g_unk0x541e68 = &g_goldenBrickFactory;
@@ -82,7 +82,7 @@ inline float* FUN_inline_SineTable()
 // destructor. They come out of the cRenderObject constructor expanded in FUN_004a2f10 below.
 
 // FUNCTION: LEGORACERS2 0x43b4b0
-cObject* cGoldenBrickFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterGoldenBrick::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cGoldenBrick(p_desc);
 }
@@ -129,15 +129,15 @@ void cGoldenBrick::FUN_004a2f10()
 			m_counter = 0;
 			{
 				sVec3 axis = {0.0f, 1.0f, 0.0f};
-				FUN_0043c1a0(&m_spin, &axis, (c_pi + c_pi) * (1.0f / 6.0f));
+				CalculateRotationQuat(&m_spin, &axis, (c_pi + c_pi) * (1.0f / 6.0f));
 			}
 			{
 				sVec3 axis = {0.0f, -1.0f, 0.0f};
-				FUN_0043c1a0(&m_step, &axis, (((c_unk0x530ec4 * c_pi) + (c_unk0x530ec4 * c_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
+				CalculateRotationQuat(&m_step, &axis, (((c_unk0x530ec4 * c_pi) + (c_unk0x530ec4 * c_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
 			}
 			{
 				sVec3 axis = {1.0f, 0.0f, 0.0f};
-				FUN_0043c1a0(&m_tilt, &axis, g_unk0x56cc00);
+				CalculateRotationQuat(&m_tilt, &axis, g_unk0x56cc00);
 			}
 		}
 		else {
@@ -432,13 +432,13 @@ void cGoldenBrick::FUN_0043c140(int p_collected)
 }
 
 // FUNCTION: LEGORACERS2 0x43c190
-void cGoldenBrick::FUN_0043c190()
+void cGoldenBrick::GoldenBrickCollected()
 {
 	FUN_0043c140(0);
 }
 
 // FUNCTION: LEGORACERS2 0x43c1a0
-void cGoldenBrick::FUN_0043c1a0(sQuat* p_out, const sVec3* p_axis, float p_angle)
+void cGoldenBrick::CalculateRotationQuat(sQuat* p_out, const sVec3* p_axis, float p_angle)
 {
 	sQuat q;
 	*(sVec3*) &q = *p_axis;

@@ -11,8 +11,8 @@ cSpotLightLinker::cSpotLightLinker(sObjectDesc* p_desc)
 void cSpotLightLinker::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
-	m_unk0x58 = *(sName24*) ((char*) m_desc + 0x34);
-	sName24 empty(g_unk0x553888);
+	m_unk0x58 = *(String24*) ((char*) m_desc + 0x34);
+	String24 empty(g_unk0x553888);
 	if (m_unk0x58.FUN_inline_Equals(&empty)) {
 		m_unk0x88 |= 0x80;
 	}
@@ -60,20 +60,20 @@ void cSpotLightLinker::FollowSpline(cUnk0x4d1d90* p_curve, cSpotLight* p_light, 
 }
 
 // VTABLE: LEGORACERS2 0x5374f8
-class cSpotLightLinkerFactory : public cObjectFactory {
+class cRegisterSpotLightLinker : public cObjectFactory {
 public:
-	cSpotLightLinkerFactory() : cObjectFactory("cSpotLightLinker") {}
+	cRegisterSpotLightLinker() : cObjectFactory("cSpotLightLinker") {}
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x6f9bc8
-static cSpotLightLinkerFactory g_spotLightLinkerFactory;
+static cRegisterSpotLightLinker g_spotLightLinkerFactory;
 
 // GLOBAL: LEGORACERS2 0x54ba8c
 cObjectFactory* g_unk0x54ba8c = &g_spotLightLinkerFactory;
 
 // FUNCTION: LEGORACERS2 0x501d80
-cObject* cSpotLightLinkerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSpotLightLinker::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSpotLightLinker(p_desc);
 }

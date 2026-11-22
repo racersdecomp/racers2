@@ -10,16 +10,16 @@
 // g_twoPi (0x654c1c), from maths.h. Not annotated.
 
 // FUNCTION: LEGORACERS2 0x4b2960
-cTimer* gpTimer()
+cMDTimer* gpTimer()
 {
-	static cTimer MDTimer;
+	static cMDTimer MDTimer;
 	return &MDTimer;
 }
 
 // 0x4b29a0: compiler-generated destructor thunk for MDTimer, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4b29b0
-cTimer::cTimer()
+cMDTimer::cMDTimer()
 {
 	m_depth = 0;
 	SetPriorityClass(GetCurrentProcess(), HIGH_PRIORITY_CLASS);
@@ -82,26 +82,26 @@ cTimer::cTimer()
 }
 
 // FUNCTION: LEGORACERS2 0x4b2b50
-__int64 cTimer::VTable0x18()
+__int64 cMDTimer::VTable0x18()
 {
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2b60
-int cTimer::VTable0x1c()
+int cMDTimer::VTable0x1c()
 {
 	return m_speed;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2b70
-void cTimer::VTable0x14()
+void cMDTimer::VTable0x14()
 {
 	m_last = FUN_004b2c00();
 	m_start = m_last;
 }
 
 // FUNCTION: LEGORACERS2 0x4b2b90
-void cTimer::VTable0x00()
+void cMDTimer::VTable0x00()
 {
 	__asm {
 		mov ecx, 0x10
@@ -116,7 +116,7 @@ void cTimer::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x4b2bc0
-__int64 cTimer::VTable0x04()
+__int64 cMDTimer::VTable0x04()
 {
 	__int64 ticks;
 	__asm {
@@ -135,7 +135,7 @@ __int64 cTimer::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x4b2c00
-__int64 cTimer::FUN_004b2c00()
+__int64 cMDTimer::FUN_004b2c00()
 {
 	__int64 ticks;
 	__asm {
@@ -154,13 +154,13 @@ __int64 cTimer::FUN_004b2c00()
 }
 
 // FUNCTION: LEGORACERS2 0x4b2c30
-unsigned long cTimer::VTable0x08()
+unsigned long cMDTimer::VTable0x08()
 {
 	return timeGetTime();
 }
 
 // FUNCTION: LEGORACERS2 0x4b2c40
-void cTimer::VTable0x0c(unsigned int* p_sec, unsigned int* p_usec)
+void cMDTimer::VTable0x0c(unsigned int* p_sec, unsigned int* p_usec)
 {
 	__int64 ticks = FUN_004b2c00() - m_start;
 	__int64 sec = ticks / m_ticksPerSec;
@@ -170,7 +170,7 @@ void cTimer::VTable0x0c(unsigned int* p_sec, unsigned int* p_usec)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2cc0
-__int64 cTimer::VTable0x10()
+__int64 cMDTimer::VTable0x10()
 {
 	__int64 now = FUN_004b2c00();
 	__int64 usec = (now - m_last) * 1000000 / m_ticksPerSec;

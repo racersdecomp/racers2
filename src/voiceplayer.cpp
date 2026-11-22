@@ -164,7 +164,7 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 		break;
 	case 3: {
 		cGfScreen6c* screen = g_unk0x554470->m_unk0x6c;
-		switch (screen->FUN_0046a000((int*) &p_flags)) {
+		switch (screen->GetState((int*) &p_flags)) {
 		case 0:
 			if (gpRaceData->m_unk0x04 != 0) {
 				switch (gpRaceData->m_unk0x0c) {
@@ -357,7 +357,7 @@ void cNPCTextManager::LoadNPCs(int p_speaker)
 	g_unk0x554488->LoadCharacterFaceTextures(p_speaker);
 	unsigned int mask = GetJibberMask(p_speaker);
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	sName24 sample;
+	String24 sample;
 	sFileName file;
 	for (int bit = 0; bit < 6; bit++) {
 		int count;
@@ -383,7 +383,7 @@ void cNPCTextManager::DestroyNPCs(int p_speaker)
 {
 	unsigned int mask = GetJibberMask(p_speaker);
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	sName24 name;
+	String24 name;
 	for (int i = 5; i >= 0; i--) {
 		if ((mask & (1 << i))) {
 			for (int j = g_unk0x5436e0[i].m_count - 1; j >= 0; j--) {
@@ -395,5 +395,5 @@ void cNPCTextManager::DestroyNPCs(int p_speaker)
 			}
 		}
 	}
-	g_unk0x554488->FUN_00435870(p_speaker);
+	g_unk0x554488->RemoveCharacterFaceTextures(p_speaker);
 }

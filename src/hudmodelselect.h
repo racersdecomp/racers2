@@ -15,12 +15,12 @@ public:
 	virtual void VTable0x04(cFont* p_font);                          // 0x42b710 slot 1
 	virtual void VTable0x08();                                 // 0x42b770 slot 2
 	virtual void VTable0x0c();                                 // 0x42baa0 slot 3
-	virtual int VTable0x10(int* p_out, sInputDeviceRecord* p_a);               // 0x42b990 slot 4
+	virtual int VTable0x10(int* p_out, sEdgeControlData* p_a);               // 0x42b990 slot 4
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);           // 0x42bb00 slot 5
 
 	void Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap);
 	void FUN_0042b900(sHudModel* p_model);
-	void FUN_0042b920(int p_index);
+	void SetCurrCar(int p_index);
 	int FUN_0042bc90(sHudModel** p_out);
 	void SetUpLights();
 	void RemoveLights();

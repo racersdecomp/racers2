@@ -9,7 +9,7 @@
 #include "secondaryfxmanager.h"
 #include "terrain.h"
 #include "menulist.h" // FUN_inline_AbsBits
-#include "pausemode.h" // cPauseMode::FUN_00434150
+#include "pausemode.h" // cPauseMode::GetCurrentTimeInSeconds
 #include "vizshapes.h" // cVizBatch::FUN_00502a10
 
 // Unit 0x4337b0 - 0x4341a0: a five-bar animated overlay display (bars that drift to random
@@ -46,7 +46,7 @@ public:
 	void UpdateBricks(float p_dt);   // move the bars
 	void InitialiseOverlays();     // create the sprites
 	// 0x434150: current time in seconds (does not use this; pausemode.h cPauseMode, annotated there)
-	float FUN_00434150() { return ((cPauseMode*) this)->FUN_00434150(); }
+	float GetCurrentTimeInSeconds() { return ((cPauseMode*) this)->GetCurrentTimeInSeconds(); }
 	void SetOverlayPositions();     // position the sprites
 	void SetBrickPositionAndSize(int p_bar, float p_level);
 	// 0x502a10 (store a value; folded with cVizBatch::FUN_00502a10, vizshapes.h, which is annotated).

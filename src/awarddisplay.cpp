@@ -12,13 +12,13 @@ static const float g_adQuarter = 0.25f;
 static float g_unkInvQuarter = 1.0f / g_adQuarter;
 
 // GLOBAL: LEGORACERS2 0x56c2f0
-cAwardDisplayFactory g_awardDisplayFactory = cAwardDisplayFactory("cAwardDisplay");
+cRegisterAwardDisplay g_awardDisplayFactory = cRegisterAwardDisplay("cAwardDisplay");
 
 // GLOBAL: LEGORACERS2 0x541b64
 cObjectFactory* g_unk0x541b64 = &g_awardDisplayFactory;
 
 // FUNCTION: LEGORACERS2 0x439120
-cObject* cAwardDisplayFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterAwardDisplay::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cAwardDisplay(p_desc);
 }

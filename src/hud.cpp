@@ -27,7 +27,7 @@
 typedef sSpriteTexEntry sHudTexRect;
 
 // The lap timer of a racer as the HUD reads it (sHudStats is a view of cLapTimer, laptimes.h).
-inline sHudStats* FUN_inline_Stats(sRacerProgress* p_racer)
+inline sHudStats* FUN_inline_Stats(cCheckPointObjectInfo* p_racer)
 {
 	return (sHudStats*) p_racer->m_timer;
 }
@@ -37,7 +37,7 @@ inline sHudStats* FUN_inline_Stats(sRacerProgress* p_racer)
 // the globals below in the order they are declared.
 
 // GLOBAL: LEGORACERS2 0x56bc80
-sName24 BonusMapTexture = sName24("noname");
+String24 BonusMapTexture = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x53fc48
 const float g_unk0x53fc48 = 0.5f;
@@ -243,7 +243,7 @@ struct sHudSpriteDescC {
 // constructor in the shared header moves allocator ties in other units.
 // SIZE 0x118
 struct sHudSoundDesc {
-	sHudSoundDesc(const sName24& p_ownerName, const sName24& p_name, const sFileName& p_file)
+	sHudSoundDesc(const String24& p_ownerName, const String24& p_name, const sFileName& p_file)
 		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
 		  m_unk0xd4(0), m_unk0xd8(0), m_unk0xdc(1), m_priority(5), m_unk0xe4(30.0f), m_unk0xe8(150.0f), m_unk0xec(0),
 		  m_unk0xf0(0), m_unk0xf4(0), m_unk0xf8(0)
@@ -255,13 +255,13 @@ struct sHudSoundDesc {
 		m_unk0xfc[4] = 0;
 		m_unk0xfc[5] = 0;
 		m_unk0x114 = 0;
-		m_unk0xb0 = sName24("Empty");
+		m_unk0xb0 = String24("Empty");
 	}
 
-	sName24 m_ownerName;     // 0x00
-	sName24 m_name;          // 0x18
+	String24 m_ownerName;     // 0x00
+	String24 m_name;          // 0x18
 	sFileName m_file;        // 0x30
-	sName24 m_unk0xb0;       // 0xb0
+	String24 m_unk0xb0;       // 0xb0
 	float m_volume;          // 0xc8
 	float m_pan;             // 0xcc
 	float m_pitch;           // 0xd0
@@ -292,11 +292,11 @@ void cHUD::FUN_004a2f10()
 	cObject::FUN_004a2f10();
 	int owner = (int) m_manager->HUDMode;
 	if (owner == 0 || owner == 2) {
-		char name[0x20]; // orig: the sName24 temporary sits 0x20 above this buffer
+		char name[0x20]; // orig: the String24 temporary sits 0x20 above this buffer
 		sprintf(name, "%s CPArrow", m_name.m_name);
 		sFileName model("game data\\HUD\\3D arrow\\3d arrow.md2");
 		sHudArrowDesc desc(
-			sObjectDescHeader(0xe, sName24(name), sName24(g_unk0x553888)),
+			sObjectDescHeader(0xe, String24(name), String24(g_unk0x553888)),
 			sHudArrowBody(sHudPlacementC(sVec3C(0.0f, 0.0f, 0.0f), sHudQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, sVec3C(1.0f, 1.0f, 1.0f)),
 			model);
 		desc.m_head.m_flags = 0x200e;
@@ -503,7 +503,7 @@ void cHUD::FUN_004a2f10()
 	}
 
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	sName24 sample("Power spin");
+	String24 sample("Power spin");
 
 	// static local at 0x56bc98 (not a reccmp GLOBAL: D8)
 	// ?s_file@?1??FUN_004a2f10@cHUD@@QAEXXZ@4VsFileName@@A
@@ -714,7 +714,7 @@ void cHUD::SetUpHUD()
 				scale = 1.0f;
 			}
 			sHudStats* stats = FUN_inline_Stats(m_unk0x68);
-			sLapTimeString time(stats->m_unk0x60 + stats->m_unk0x5c, 0x3a);
+			cTimerText time(stats->m_unk0x60 + stats->m_unk0x5c, 0x3a);
 			m_texts[5]->SetFont(font);
 			m_texts[5]->SetScale(scale);
 			m_texts[5]->FUN_004b3b70(time.m_text, 0xd, 0);
@@ -950,7 +950,7 @@ void cHUD::SetUpCarUpgrades()
 				key = 0;
 				break;
 			}
-			if (count.FUN_00410e70(key) == 0) {
+			if (count.HasCarUpgrade(key) == 0) {
 				rect++;
 			}
 			*(sHudTexRect*) &m_sprites[sprite]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(rect);
@@ -1192,7 +1192,7 @@ void cHUD::UpdateNetworkRaceResultsText()
 		m_texts[3 + i]->SetPosition(&namePos, -1);
 		m_texts[3 + i]->SetLayer(4);
 		namePos.m_y += 0.05f;
-		sLapTimeString time(FUN_inline_ClockSeconds(&finisher->m_timer->m_total), 0x3a);
+		cTimerText time(FUN_inline_ClockSeconds(&finisher->m_timer->m_total), 0x3a);
 		m_texts[11 + i]->SetFont(font);
 		m_texts[11 + i]->FUN_004b3b70(time.m_text, 5, 0);
 		m_texts[11 + i]->SetPosition(&timePos, -1);
@@ -1250,7 +1250,7 @@ int cHUD::UpdateLap()
 void cHUD::UpdateRaceTimes()
 {
 	sHudStats* stats = FUN_inline_Stats(m_unk0x68);
-	sLapTimeString time(0.0f, 0x3a);
+	cTimerText time(0.0f, 0x3a);
 	m_manager->m_positions.GetHUDPosition(0x1e);
 	for (int i = 0; i < 3; i++) {
 		float value;
@@ -1282,7 +1282,7 @@ void cHUD::UpdateRaceTimes()
 // FUNCTION: LEGORACERS2 0x430b80
 void cHUD::UpdateBonusTimer()
 {
-	sLapTimeString time(0.0f, 0x3a);
+	cTimerText time(0.0f, 0x3a);
 	time.ConvertTimeToText(FUN_inline_Float(g_unk0x5544b4->m_unk0x64));
 	m_texts[5]->FUN_004b3b70(time.m_text, 4, 0);
 	cHUDManager* mgr = m_manager;
@@ -1344,7 +1344,7 @@ void cHUD::SetRecordText()
 		m_texts[12]->SetScale(scale);
 		m_texts[13]->SetScale(scale);
 		sHudRecord record = *(sHudRecord*) gpGameData->FUN_inline_Records()->GetBestLapTime(gpRaceData->m_unk0x0c, gpRaceData->m_unk0x10);
-		sLapTimeString time(record.m_unk0x14, 0x3a);
+		cTimerText time(record.m_unk0x14, 0x3a);
 		m_texts[13]->FUN_004b3b70(time.m_text, 0xc, 0);
 		m_texts[12]->FUN_004b3980((const wchar_t*) &record, 8, 0);
 		float width = m_texts[12]->m_width;
@@ -1375,7 +1375,7 @@ void cHUD::UpdateRacePosition()
 		sHudTexRect* rect = g_unk0x554488->FUN_inline_Entry(30 + index);
 		*(sHudTexRect*) &m_sprites[13]->m_desc.m_mat.m_texture = *rect;
 		m_sprites[13]->SetVisibility(1);
-		int id = FUN_00432e00(index);
+		int id = GetSTNDTHTextID(index);
 		m_texts[11]->FUN_004b3b10(id, 8, 0);
 	}
 }
@@ -1495,7 +1495,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	switch (gpRaceData->m_unk0x08) {
 	case 7:
 		game = g_unk0x55447c;
-		if (game->FUN_0043abf0(&targetPos)) {
+		if (game->GetTargetPos(&targetPos)) {
 			delta = targetPos;
 			delta -= *FUN_inline_Mobile(m_unk0x64->m_unk0x1e8)->GetPos();
 			dist = (float) sqrt(delta.FUN_00431ef0(delta));
@@ -1818,7 +1818,7 @@ void cHUD::UpdateGoldenBrick()
 	if (gpRaceData->m_unk0x04) {
 		cGoldenBrickAwards pair = g_unk0x554484->m_unlocks;
 		int count = pair.GetNumGoldenBricksHidden();
-		sName24 buffer;
+		String24 buffer;
 		sprintf(buffer.m_name, "%d/%d", count, 0x23);
 		m_texts[0x10]->FUN_004b3b70(buffer.m_name, 0xc, 0);
 	}
@@ -2159,7 +2159,7 @@ void cHUD::UpdateTarget()
 			if (place >= 1 && place <= 8) {
 				char buffer[8];
 				sprintf(buffer, ": %d", place);
-				int id = FUN_00432e00(place);
+				int id = GetSTNDTHTextID(place);
 				cTextString* text = m_texts[15];
 				text->SetFont(g_unk0x5544c4->m_unk0x0c);
 				text->SetLayer(4);
@@ -2237,7 +2237,7 @@ void cHUD::ClearHUD()
 }
 
 // FUNCTION: LEGORACERS2 0x432e00
-int cHUD::FUN_00432e00(int p_a)
+int cHUD::GetSTNDTHTextID(int p_a)
 {
 	int result = -1;
 	if (p_a > 3) {
@@ -2282,7 +2282,7 @@ void cHUDManager::FUN_004a2f10()
 		CalcMapParameters();
 	}
 
-	sHudDescHead head(6, sName24("NoName"), sName24(g_unk0x553888));
+	sHudDescHead head(6, String24("NoName"), String24(g_unk0x553888));
 	sHudDesc desc(head, this);
 	if (gpRaceData->m_unk0x00 == 1) {
 		m_count = 2;
@@ -2294,7 +2294,7 @@ void cHUDManager::FUN_004a2f10()
 	for (int i = 0; i < m_count; i++) {
 		char name[0x10];
 		sprintf(name, "HUD %d", i);
-		*(sName24*) desc.m_head.m_name = sName24(name);
+		*(String24*) desc.m_head.m_name = String24(name);
 		cHUD* hud = new cHUD((sObjectDesc*) &desc);
 		pHUDs[i] = hud;
 		hud->FUN_004a2f10();
@@ -2310,7 +2310,7 @@ void cHUDManager::ShutDownObject()
 		pHUDs[i]->ShutDownObject();
 		delete pHUDs[i];
 	}
-	g_unk0x554488->FUN_00434b20(HUDMode);
+	g_unk0x554488->RemoveHUDTextures(HUDMode);
 	cObject::ShutDownObject();
 }
 
@@ -2336,7 +2336,7 @@ void cHUDManager::ClearAllHUDs()
 }
 
 // FUNCTION: LEGORACERS2 0x4330c0
-void cHUDManager::FUN_004330c0(cObject* p_car, int p_flag)
+void cHUDManager::SetHUDArrowEnabled(cObject* p_car, int p_flag)
 {
 	for (int i = 0; i < m_count; i++) {
 		if (pHUDs[i]->m_unk0x64 == p_car) {
@@ -2350,7 +2350,7 @@ void cHUDManager::FUN_004330c0(cObject* p_car, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x433130
-void cHUDManager::FUN_00433130()
+void cHUDManager::NotifyBonusHasBeenAwarded()
 {
 	for (int i = 0; i < m_count; i++) {
 		if (pHUDs[i]->m_unk0x58 != 7) {
@@ -2437,4 +2437,4 @@ void cGreenHudArrowThing::FUN_00433400(int p_a)
 // Documented stubs: the bodies are not decompiled yet (see notes/workers/g40.md).
 
 // SYNTHETIC: LEGORACERS2 0x473b10
-// cFxHost::`scalar deleting destructor'
+// cBoulderObject::`scalar deleting destructor'

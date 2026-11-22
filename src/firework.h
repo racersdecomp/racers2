@@ -62,7 +62,7 @@ public:
 	void VTable0x0c(int p_a); // 0x475900 draw
 	void VTable0x10();        // 0x474d20 shut down
 
-	void FUN_00474db0(sVec3 p_pos);   // spawn a spark particle at the rocket's trail
+	void SetNextTrailParticle(sVec3 p_pos);   // spawn a spark particle at the rocket's trail
 	void FUN_004759a0(sVec3* p_pos);  // launch from a position
 
 	sVec3 m_pos;                       // 0x04 launch position
@@ -82,16 +82,16 @@ public:
 };
 
 // SIZE 0x14
-class cUnk0x475a50 {
+class cFireWorkManager {
 public:
-	cUnk0x475a50();
-	~cUnk0x475a50();     // 0x475a90
+	cFireWorkManager();
+	~cFireWorkManager();     // 0x475a90
 	void FUN_00475ab0(); // init
 	void FUN_00475ad0(); // shut down
 	int FUN_00475af0();  // update
 	void FUN_00475b20(); // draw
 	void FUN_00475b40(sVec3* p_pos, float p_delay); // launch the first idle firework
-	void FUN_00475b80(int p_enable);                 // start (or stop) all four
+	void SwitchFireWorks(int p_enable);                 // start (or stop) all four
 
 	cFireWork* m_fireworks[4]; // 0x00
 	int m_enabled;             // 0x10
@@ -100,9 +100,9 @@ public:
 // The factory (a global at 0x572180, vtable 0x532ed4): its create slot launches a firework at the
 // placement of the description instead of making an object.
 // VTABLE: LEGORACERS2 0x532ed4
-class cFireWorkFactory : public cObjectFactory {
+class cRegisterFireWork : public cObjectFactory {
 public:
-	cFireWorkFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterFireWork(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

@@ -426,7 +426,7 @@ void cDisplay::FUN_004dd0b0(int p_index)
 int cDisplay::VTable0x00c()
 {
 	if (m_unk0xc7ed0 != 0) {
-		cApp* app = GetApp();
+		cApplication* app = GetApp();
 		if (app->VTable0x94() != 0 || (GetActiveWindow() == g_unk0x67a4a0.m_hwnd && IsIconic(g_unk0x67a4a0.m_hwnd) == 0)) {
 			HRESULT result = m_device->TestCooperativeLevel();
 			if (result != D3DERR_DEVICELOST) {

@@ -245,7 +245,7 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 		m_col = 2;
 		m_done = 0;
 		HighlightActiveChars(1);
-		FUN_00424d10(1);
+		HighlightUnderString(1);
 		cMouseControl* cursor = g_unk0x554470->m_cursor;
 		if (cursor != 0 && cursor->m_enabled != 0) {
 			cursor->GetCursorPosition(&m_mouse);
@@ -294,7 +294,7 @@ void cNameEntry::VTable0x0c()
 // FUNCTION: LEGORACERS2 0x424bb0
 void cNameEntry::FUN_00424bb0(int p_row, int p_col)
 {
-	FUN_00424d10(0);
+	HighlightUnderString(0);
 	wchar_t ch;
 	if (p_row == 5) {
 		ch = 0x20;
@@ -309,17 +309,17 @@ void cNameEntry::FUN_00424bb0(int p_row, int p_col)
 	text[1] = 0;
 	m_nameText[m_len]->FUN_004b3980(text, 9, 0);
 	m_len++;
-	FUN_00424d10(1);
+	HighlightUnderString(1);
 }
 
 // FUNCTION: LEGORACERS2 0x424c40
 void cNameEntry::FUN_00424c40()
 {
-	FUN_00424d10(0);
+	HighlightUnderString(0);
 	m_len--;
 	m_name[m_len] = 0;
 	m_nameText[m_len]->FUN_004b3b10(-1, 0, 0);
-	FUN_00424d10(1);
+	HighlightUnderString(1);
 }
 
 // FUNCTION: LEGORACERS2 0x424c80
@@ -348,7 +348,7 @@ void cNameEntry::HighlightActiveChars(int p_on)
 }
 
 // FUNCTION: LEGORACERS2 0x424d10
-void cNameEntry::FUN_00424d10(int p_on)
+void cNameEntry::HighlightUnderString(int p_on)
 {
 	unsigned int colour = 0xffffffff;
 	if (p_on != 0) {
@@ -366,7 +366,7 @@ void cNameEntry::FUN_00424d10(int p_on)
 }
 
 // FUNCTION: LEGORACERS2 0x424d70
-int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
+int cNameEntry::VTable0x10(int* p_out, sEdgeControlData* p_input)
 {
 	*p_out = -1;
 	int row = m_row;

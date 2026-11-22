@@ -398,7 +398,7 @@ slots:
 			}
 
 			sVec2 move(0.0f, (float) s->m_cur * 0.000125f);
-			s->m_sprite->FUN_004b2f00(&move);
+			s->m_sprite->MovePosition(&move);
 			FUN_inline_SetSpriteSpin(s->m_sprite,
 									 (0.00390625f * (float) s->m_cur) * s->m_spin + FUN_inline_GetSpriteSpin(s->m_sprite));
 
@@ -642,13 +642,13 @@ void cWorldSnowManager::ShutDownObject()
 
 // 0x46eb40 / 0x46eb50: compiler-generated static initialiser of the factory below.
 // GLOBAL: LEGORACERS2 0x571ba0
-cWorldSnowFactory g_worldSnowFactory = cWorldSnowFactory("cWorldSnow");
+cRegisterWorldSnow g_worldSnowFactory = cRegisterWorldSnow("cWorldSnow");
 
 // GLOBAL: LEGORACERS2 0x54714c
 cObjectFactory* g_unk0x54714c = &g_worldSnowFactory;
 
 // FUNCTION: LEGORACERS2 0x46eb70
-cObject* cWorldSnowFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterWorldSnow::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWorldSnowManager(p_desc);
 }

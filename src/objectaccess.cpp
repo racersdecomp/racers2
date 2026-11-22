@@ -6,7 +6,7 @@
 // 0x4f1180 jmp thunk and 0x4f1190 initialiser for g_twoPi (0x6e4804): see maths.h
 
 // FUNCTION: LEGORACERS2 0x4f11a0
-cObject* FUN_004f11a0(sName24 p_name)
+cObject* FUN_004f11a0(String24 p_name)
 {
 	return FUN_004a37f0(&p_name, 1, 0);
 }

@@ -1,11 +1,11 @@
 #ifndef APP_H
 #define APP_H
 
-// The application object: a generic engine base class (cApp, default title "NextGen Game") and
+// The application object: a generic engine base class (cApplication, default title "NextGen Game") and
 // the LEGO Racers 2 subclass (cLegoRacer2Application, title "LEGO Racers 2"). The only instance is the function
 // local static in GetApp. Both class names are guesses.
 //
-// cApp is header-only: its virtual functions are inline, and the ones not shared with other
+// cApplication is header-only: its virtual functions are inline, and the ones not shared with other
 // classes were emitted in app.cpp's unit (0x49a640 - 0x49a740). The rest of its slots point at
 // trivial functions the linker folded with identical ones elsewhere (0x4038d0 ret, 0x403910
 // return 0, 0x403920 return 1, 0x403930 ret 4, 0x4038e0 ret 8, 0x40ec90 return this + 4); those
@@ -13,7 +13,7 @@
 
 #include <windows.h>
 
-struct sName24;
+struct String24;
 struct sFileName;
 
 // SIZE 0x0c
@@ -23,15 +23,15 @@ struct sDisplayMode {
 	int m_bpp;    // 0x08
 };
 
-class cApp;
+class cApplication;
 
-cApp* GetApp();
+cApplication* GetApp();
 
 // VTABLE: LEGORACERS2 0x534a2c
 // SIZE 0x14
-class cApp {
+class cApplication {
 public:
-	cApp()
+	cApplication()
 	{
 		m_mode.m_width = 640;
 		m_mode.m_height = 480;
@@ -43,10 +43,10 @@ public:
 	virtual void VTable0x00() {}                       // 0x00: load settings (cLegoRacer2Application: LR2.cfg)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x04() {}                       // 0x04: save settings
-	virtual ~cApp() {}                                 // 0x08
+	virtual ~cApplication() {}                                 // 0x08
 	virtual float VTable0x0c() { return 0.0f; }        // 0x0c: 0x4038d0 (a bare ret) in the original
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void __cdecl VTable0x10(sName24* p_name) {} // 0x10
+	virtual void __cdecl VTable0x10(String24* p_name) {} // 0x10
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x14() { return 0; }             // 0x14: nonzero = development build?
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -108,7 +108,7 @@ public:
 
 // VTABLE: LEGORACERS2 0x534994
 // SIZE 0x14
-class cLegoRacer2Application : public cApp {
+class cLegoRacer2Application : public cApplication {
 public:
 	cLegoRacer2Application();
 
@@ -135,25 +135,25 @@ public:
 };
 
 // FUNCTION: LEGORACERS2 0x49a640 FOLDED
-inline int cApp::VTable0x20(MSG* p_msg)
+inline int cApplication::VTable0x20(MSG* p_msg)
 {
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x49a650
-inline int cApp::VTable0x5c()
+inline int cApplication::VTable0x5c()
 {
 	return 0xffff;
 }
 
 // FUNCTION: LEGORACERS2 0x49a660
-inline int cApp::VTable0x60()
+inline int cApplication::VTable0x60()
 {
 	return 0x8000;
 }
 
 // FUNCTION: LEGORACERS2 0x49a670
-inline float cApp::GetFrameTime()
+inline float cApplication::GetFrameTime()
 {
 	return 1.0f / GetApp()->GetFrameRate();
 }
@@ -170,51 +170,51 @@ inline int cLegoRacer2Application::VTable0x34()
 	return m_unk0x10;
 }
 
-// 0x49a6b0 is cApp's scalar deleting destructor (cLR2App's folded into it).
+// 0x49a6b0 is cApplication's scalar deleting destructor (cLR2App's folded into it).
 
 // FUNCTION: LEGORACERS2 0x49a6d0
-inline const char* cApp::GetName()
+inline const char* cApplication::GetName()
 {
 	return "NextGen Game";
 }
 
 // FUNCTION: LEGORACERS2 0x49a6e0
-inline int cApp::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
+inline int cApplication::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x49a6f0
-inline int cApp::VTable0x4c()
+inline int cApplication::VTable0x4c()
 {
 	return 0x1c00000;
 }
 
 // FUNCTION: LEGORACERS2 0x49a700
-inline int cApp::VTable0x50()
+inline int cApplication::VTable0x50()
 {
 	return 0x2000;
 }
 
 // FUNCTION: LEGORACERS2 0x49a710
-inline int cApp::VTable0x64()
+inline int cApplication::VTable0x64()
 {
 	return 0x400;
 }
 
 // FUNCTION: LEGORACERS2 0x49a720
-inline int cApp::GetFrameRate()
+inline int cApplication::GetFrameRate()
 {
 	return 60;
 }
 
 // FUNCTION: LEGORACERS2 0x49a740
-inline void cApp::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
+inline void cApplication::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
 {
 	m_mode = *p_mode;
 }
 
-int FUN_0049ada0();
+int UserFunc_GetFileSysMode();
 void TimeBar_UserFunc_SetParams(float* p_size, int* p_unk, sFileName* p_name);
 
 // Not in this unit (placeholders in stubs.cpp).

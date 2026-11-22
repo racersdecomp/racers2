@@ -122,8 +122,8 @@ public:
 	void Render();                  // vtable+0x30
 	virtual int VTable0x50();            // vtable+0x50
 
-	void FUN_004bd480(cUnk0x67a318Client* p_client);
-	void FUN_004bd4a0(cUnk0x67a318Client* p_client);
+	void RegisterRenderer(cUnk0x67a318Client* p_client);
+	void UnregisterRenderer(cUnk0x67a318Client* p_client);
 	sUnk0x67a318Node* GetParticle();
 	void FreeParticle(sUnk0x67a318Node* p_node);
 

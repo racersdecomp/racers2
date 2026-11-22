@@ -25,7 +25,7 @@ extern const float g_unk0x535d04;
 
 
 // (A macro only so that reccmp's GLOBAL parser sees the variable name last on the line.)
-#define OVERLAY_MANAGER_DESC (sObjectDesc*) &sObjectDescHeader(0xb, sName24("Global Overlay Manager"), sName24(g_unk0x553888))
+#define OVERLAY_MANAGER_DESC (sObjectDesc*) &sObjectDescHeader(0xb, String24("Global Overlay Manager"), String24(g_unk0x553888))
 
 // GLOBAL: LEGORACERS2 0x655228
 cOverlayManager g_overlayManager(OVERLAY_MANAGER_DESC);
@@ -86,7 +86,7 @@ void cOverlay::SetPosition(const sVec2* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4b2f00
-void cOverlay::FUN_004b2f00(const sVec2* p_delta)
+void cOverlay::MovePosition(const sVec2* p_delta)
 {
 	m_desc.m_rect[0] += *p_delta;
 	m_desc.m_rect[1] += *p_delta;
@@ -323,7 +323,7 @@ void cOverlayManager::UpdateTextStringLists(cTextString* p_item, int p_from, int
 }
 
 // FUNCTION: LEGORACERS2 0x4b3530
-void cOverlayManager::FUN_004b3530(int p_count)
+void cOverlayManager::SetNumLayersOnTop(int p_count)
 {
 	m_numFrontLayers = p_count;
 }
@@ -338,7 +338,7 @@ static inline int FUN_inline_OnViewport(int p_viewport, int p_current)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3540
-void cOverlayManager::FUN_004b3540(int p_front)
+void cOverlayManager::RenderOverlay(int p_front)
 {
 	int first = 0;
 	int last = 15 - m_numFrontLayers;
@@ -498,12 +498,12 @@ void cTextString::FUN_004b3980(const wchar_t* p_text, unsigned int p_flags, floa
 		m_desc.m_speed = c_pi * 2.0f / p_speed;
 	}
 
-	cUnk0x679b74* glyphs = g_unk0x679b74;
+	cSpecialCharManager* glyphs = g_unk0x679b74;
 	do {
 		int length = 1;
 
 		if (glyphs) {
-			if (glyphs->FUN_004c5110(src, &length, &dst)) {
+			if (glyphs->IsCharASpecialCharString(src, &length, &dst)) {
 				goto next;
 			}
 
@@ -583,7 +583,7 @@ void cTextString::FUN_004b3bb0(const wchar_t* p_text, int p_space)
 		next = m_markers[0];
 	}
 
-	cUnk0x679b74* glyphs = g_unk0x679b74;
+	cSpecialCharManager* glyphs = g_unk0x679b74;
 	while (*src) {
 		if (i == next) {
 			marker++;
@@ -707,7 +707,7 @@ void cTextString::SetScale(float p_scale)
 }
 
 // FUNCTION: LEGORACERS2 0x4b3ea0
-float cTextString::FUN_004b3ea0()
+float cTextString::GetScale()
 {
 	if (m_desc.m_flags & 8) {
 		return m_desc.m_scale;
@@ -720,7 +720,7 @@ float cTextString::FUN_004b3ea0()
 float cTextString::GetStringHeight()
 {
 	cFont* font = m_desc.m_font;
-	return FUN_004b3ea0() * (font->m_unk0x20 * font->m_unk0x18);
+	return GetScale() * (font->m_unk0x20 * font->m_unk0x18);
 }
 
 // FUNCTION: LEGORACERS2 0x4b3ee0
@@ -811,7 +811,7 @@ void cTextString::VTable0x08(sOverlayRenderState* p_state)
 	float scale2 = 1.0f;
 	float scale = 1.0f;
 	unsigned int color = m_desc.m_color;
-	cUnk0x679b74* glyphs = g_unk0x679b74;
+	cSpecialCharManager* glyphs = g_unk0x679b74;
 	float width;
 
 	int scaled = (m_desc.m_flags >> 3) & 1;
@@ -889,7 +889,7 @@ void cTextString::VTable0x08(sOverlayRenderState* p_state)
 			}
 
 			if (special) {
-				glyphs->FUN_004c4fc0(c - 0xd903, this, (sOverlaySpriteDesc*) &quad, &width);
+				glyphs->SetSpecialCharOverlayInfo(c - 0xd903, this, (sOverlaySpriteDesc*) &quad, &width);
 				drawn = 1;
 			}
 			else {
@@ -961,7 +961,7 @@ void cTextString::VTable0x04(float p_dt)
 float cTextString::VTable0x00()
 {
 	const wchar_t* text = m_text;
-	cUnk0x679b74* glyphs = g_unk0x679b74;
+	cSpecialCharManager* glyphs = g_unk0x679b74;
 	int next = -1;
 	int marker = 0;
 

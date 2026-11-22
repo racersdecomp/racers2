@@ -12,7 +12,7 @@ extern char g_unk0x553888[]; // 0x80 bytes, empty name
 // Description of the object: the common head, the number of stars and the spawn rate.
 // SIZE 0x3c
 struct sShootingStarsDesc {
-	sShootingStarsDesc() : m_head(0, sName24("NoName"), sName24(g_unk0x553888)) {}
+	sShootingStarsDesc() : m_head(0, String24("NoName"), String24(g_unk0x553888)) {}
 
 	sObjectDescHeader m_head; // 0x00
 	int m_count;              // 0x34 number of stars
@@ -54,9 +54,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x5330e4
-class cShootingStarsFactory : public cObjectFactory {
+class cRegisterShootingStars : public cObjectFactory {
 public:
-	cShootingStarsFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterShootingStars(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

@@ -621,7 +621,7 @@ void cExplosionSmokingDebris::VTable0x14()
 	}
 
 	m_host->FUN_004a2f10();
-	cFxHost* host = m_host;
+	cBoulderObject* host = m_host;
 	host->m_unk0x180 = 0;
 	host->m_unk0x184 = 0;
 	flags = &m_host->m_flags;
@@ -783,7 +783,7 @@ void cExplosionSmokingDebris::VTable0x10()
 }
 
 // The cMobileBody of a hosted effect's object (at +0x58; no null test in the original).
-inline cMobileBody* FUN_inline_FxBody(cFxHost* p_host)
+inline cMobileBody* FUN_inline_FxBody(cBoulderObject* p_host)
 {
 	return (cMobileBody*) ((char*) p_host + 0x58);
 }
@@ -971,7 +971,7 @@ void cExplosionSmokingDebris::SetupParticleTexture(sUnk0x67a318Node* p_node)
 // FUNCTION: LEGORACERS2 0x472c80
 void cExplosionSmokingDebris::ToggleDebrisObject(int p_a)
 {
-	cFxHost* host = m_host;
+	cBoulderObject* host = m_host;
 	int id = host->m_unk0x08;
 	unsigned int flags = host->m_flags;
 	if (p_a == 1) {
@@ -1014,7 +1014,7 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x472d60
-void cFxHost::Render()
+void cBoulderObject::Render()
 {
 	if (IsVisible() == 1) {
 		cUnk0x48View* inst = (cUnk0x48View*) m_unk0x48;
@@ -1035,7 +1035,7 @@ void cFxHost::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x472e20
-void cFxHost::VTable0x34(int p_a)
+void cBoulderObject::VTable0x34(int p_a)
 {
 	cUnk0x48View* inst = (cUnk0x48View*) m_unk0x48;
 	inst->m_model->RenderDirectly((cRenderObject*) inst);
@@ -1158,7 +1158,7 @@ void cExplosionScreenFlash::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x4730e0
-void cExplosionScreenFlash::FUN_004730e0(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range)
+void cExplosionScreenFlash::Initiate(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range)
 {
 	m_sprite->SetColour(&p_color);
 	m_alpha = p_alpha;

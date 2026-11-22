@@ -200,7 +200,7 @@ void cLobbyDetailsDisplay::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x425dc0
-int cLobbyDetailsDisplay::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
+int cLobbyDetailsDisplay::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 {
 	int i;
 	int k;

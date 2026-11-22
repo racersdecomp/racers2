@@ -18,7 +18,7 @@
 // zeros per description (m_unk0xd4 + m_unk0xfc[6]) is the most that leaves ebx to the pointer (8 flips it); the
 // float zeros reuse the zero register, so the code is the original's. The true lever is not known.
 struct sStomperSound {
-	sStomperSound(const sName24& p_ownerName, const sName24& p_name, const sFileName& p_file)
+	sStomperSound(const String24& p_ownerName, const String24& p_name, const sFileName& p_file)
 		: m_ownerName(p_ownerName), m_name(p_name), m_file(p_file), m_volume(1.0f), m_pan(1.0f), m_pitch(1.0f),
 		  m_unk0xd4(0), m_unk0xd8(1), m_unk0xdc(1), m_priority(5), m_unk0xe4(30.0f), m_unk0xe8(150.0f),
 		  m_unk0xec(0.0f), m_unk0xf0(0.0f), m_unk0xf4(0.0f), m_unk0xf8(0.0f), m_unk0x114(0.0f)
@@ -29,14 +29,14 @@ struct sStomperSound {
 		m_unk0xfc[3] = 0;
 		m_unk0xfc[4] = 0;
 		m_unk0xfc[5] = 0;
-		m_unk0xb0 = sName24("Empty");
+		m_unk0xb0 = String24("Empty");
 	}
 	~sStomperSound() {}
 
-	sName24 m_ownerName;     // 0x00
-	sName24 m_name;          // 0x18
+	String24 m_ownerName;     // 0x00
+	String24 m_name;          // 0x18
 	sFileName m_file;        // 0x30
-	sName24 m_unk0xb0;       // 0xb0
+	String24 m_unk0xb0;       // 0xb0
 	float m_volume;          // 0xc8
 	float m_pan;             // 0xcc
 	float m_pitch;           // 0xd0
@@ -83,9 +83,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x534290
-class cLegoStomperMechFactory : public cObjectFactory {
+class cRegisterLegoStomperMech : public cObjectFactory {
 public:
-	cLegoStomperMechFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterLegoStomperMech(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

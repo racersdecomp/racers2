@@ -12,12 +12,12 @@ class cSecondaryBackGroundManager {
 public:
 	cSecondaryBackGroundManager();
 	void FUN_004267e0();                   // reset
-	void FUN_00426800();                   // release the texture table
+	void ShutDown();                   // release the texture table
 	void Update(float p_dt);         // update
 	void Begin();                   // create the sprites
 	void End();                   // free the sprites
 	void SetMode(int p_mode);         // 0 off, 1 manual, 2 follow the state
-	void FUN_00426bd0();                   // hide the sprites
+	void ClearBackGround();                   // hide the sprites
 	int FUN_00426c00();                    // picture for the current state, -1 none
 
 	cOverlay* m_sprites[8]; // 0x00 tiles of the new picture at 0-3, of the old one at 4-7

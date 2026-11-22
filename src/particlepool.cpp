@@ -81,14 +81,14 @@ void cParticleManager::Render()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd480
-void cParticleManager::FUN_004bd480(cUnk0x67a318Client* p_client)
+void cParticleManager::RegisterRenderer(cUnk0x67a318Client* p_client)
 {
 	m_clients[m_count] = p_client;
 	m_count++;
 }
 
 // FUNCTION: LEGORACERS2 0x4bd4a0
-void cParticleManager::FUN_004bd4a0(cUnk0x67a318Client* p_client)
+void cParticleManager::UnregisterRenderer(cUnk0x67a318Client* p_client)
 {
 	for (int i = 0; i < m_count; i++) {
 		if (m_clients[i] == p_client) {

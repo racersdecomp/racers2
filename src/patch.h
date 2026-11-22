@@ -9,9 +9,9 @@
 // that game code copies when it creates patches.
 
 // VTABLE: LEGORACERS2 0x5365c0
-class cPatchFactory : public cObjectFactory {
+class cRegisterPatch : public cObjectFactory {
 public:
-	cPatchFactory() : cObjectFactory("cPatch") {}
+	cRegisterPatch() : cObjectFactory("cPatch") {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

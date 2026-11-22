@@ -6,7 +6,7 @@ extern char g_unk0x553888[];
 // cObject::~cObject).
 
 // GLOBAL: LEGORACERS2 0x679f88
-cPauseMode gPauseMode = cPauseMode(sObjectDescHeader(10, sName24("Global Pause Mode"), sName24(g_unk0x553888)));
+cPauseMode gPauseMode = cPauseMode(sObjectDescHeader(10, String24("Global Pause Mode"), String24(g_unk0x553888)));
 
 // FUNCTION: LEGORACERS2 0x4bb6f0
 cPauseMode::cPauseMode(const sObjectDescHeader& p_desc)
@@ -16,13 +16,13 @@ cPauseMode::cPauseMode(const sObjectDescHeader& p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4bb740
-void cPauseMode::FUN_004bb740(cPauseListener* p_listener)
+void cPauseMode::FUN_004bb740(cPauseModeController* p_listener)
 {
 	m_listener = p_listener;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb750
-void cPauseMode::FUN_004bb750(cPauseListener* p_listener)
+void cPauseMode::FUN_004bb750(cPauseModeController* p_listener)
 {
 	m_listener = 0;
 }
@@ -44,7 +44,7 @@ void cPauseMode::FUN_004bb780(int p_a)
 // FUNCTION: LEGORACERS2 0x4bb7a0
 void cPauseMode::FUN_004bb7a0()
 {
-	m_time = FUN_00434150();
+	m_time = GetCurrentTimeInSeconds();
 
 	if (m_listener) {
 		m_listener->VTable0x08(m_pauseArg);
@@ -59,7 +59,7 @@ void cPauseMode::FUN_004bb7a0()
 // FUNCTION: LEGORACERS2 0x4bb7f0
 void cPauseMode::FUN_004bb7f0()
 {
-	m_time = FUN_00434150();
+	m_time = GetCurrentTimeInSeconds();
 
 	if (m_listener) {
 		m_listener->VTable0x0c();
@@ -89,7 +89,7 @@ void cPauseMode::UpdatePauseMode()
 	}
 
 	if (m_paused) {
-		float now = FUN_00434150();
+		float now = GetCurrentTimeInSeconds();
 		float dt = now - m_time;
 		m_time = now;
 
@@ -104,7 +104,7 @@ void cPauseMode::UpdatePauseMode()
 // FUNCTION: LEGORACERS2 0x4bb8f0
 void cPauseMode::FUN_004bb8f0(float p_delay)
 {
-	m_timerEnd = FUN_00434150() + p_delay;
+	m_timerEnd = GetCurrentTimeInSeconds() + p_delay;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb910
@@ -114,7 +114,7 @@ int cPauseMode::FUN_004bb910()
 		return 0;
 	}
 
-	float now = FUN_00434150();
+	float now = GetCurrentTimeInSeconds();
 
 	if (now < m_time) {
 		m_timerEnd = -1.0f;
@@ -136,25 +136,25 @@ void cPauseMode::FUN_004bb970()
 }
 
 // FUNCTION: LEGORACERS2 0x4bb980
-void cPauseListener::FUN_004bb980()
+void cPauseModeController::FUN_004bb980()
 {
 	gPauseMode.FUN_004bb740(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4bb990
-void cPauseListener::FUN_004bb990()
+void cPauseModeController::FUN_004bb990()
 {
 	gPauseMode.FUN_004bb750(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4bb9a0
-void cPauseListener::FUN_004bb9a0(int p_a)
+void cPauseModeController::FUN_004bb9a0(int p_a)
 {
 	m_unk0x04 = p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb9b0
-void cPauseListener::FUN_004bb9b0(float p_dt)
+void cPauseModeController::UpdatePauseMode(float p_dt)
 {
 	g_overlayManager.VTable0x18(p_dt);
 }

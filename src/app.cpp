@@ -36,18 +36,18 @@ cLegoRacer2Application::cLegoRacer2Application()
 }
 
 // SYNTHETIC: LEGORACERS2 0x49a6b0
-// cApp::`scalar deleting destructor'
+// cApplication::`scalar deleting destructor'
 
 // Out of line (not inline in app.h): the original keeps this `return 2` apart from the identical 0x4c8150
 // (cSkeleton/cCar), so it is not a COMDAT and the linker does not fold it.
 // FUNCTION: LEGORACERS2 0x49a730
-int cApp::VTable0x74()
+int cApplication::VTable0x74()
 {
 	return 2;
 }
 
 // FUNCTION: LEGORACERS2 0x49a760
-cApp* GetApp()
+cApplication* GetApp()
 {
 	static cLegoRacer2Application GameApp;
 	return &GameApp;
@@ -213,7 +213,7 @@ BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lP
 }
 
 // FUNCTION: LEGORACERS2 0x49ada0
-int FUN_0049ada0()
+int UserFunc_GetFileSysMode()
 {
 	return 3;
 }

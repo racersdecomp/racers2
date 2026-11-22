@@ -23,9 +23,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x536e2c
-class cSkyBoxFactory : public cObjectFactory {
+class cRegisterSkyBox : public cObjectFactory {
 public:
-	cSkyBoxFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterSkyBox(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

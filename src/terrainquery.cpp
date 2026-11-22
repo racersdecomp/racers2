@@ -15,7 +15,7 @@
 // GLOBAL: LEGORACERS2 0x67a51c
 int g_unk0x67a51c[0x5a];
 
-// Edge flags with nothing set, passed to sTerrainMip::SetMipEdges.
+// Edge flags with nothing set, passed to sMapGrid::SetMipEdges.
 // GLOBAL: LEGORACERS2 0x67a688
 sTerrainEdgeFlags g_unk0x67a688;
 
@@ -78,7 +78,7 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, float* p_out)
 		p10 = GetHeightmapPoint(p_x + 1, p_z);
 		p11 = GetHeightmapPoint(p_x + 1, p_z + 1);
 	} else {
-		sTerrainMip* mip = &tile->m_mip[0];
+		sMapGrid* mip = &tile->m_mip[0];
 		p_x = p_x - tile->m_originX;
 		p_z = p_z - tile->m_originY;
 		mip->SetMipEdges(&g_unk0x67a688);
@@ -113,10 +113,10 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, float* p_out)
 // FUNCTION: LEGORACERS2 0x4c46e0
 int cTerrain2::BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
 {
-	sTerrainMip* mip = 0;
+	sMapGrid* mip = 0;
 	sTerrainTile* tile;
 	sTerrainTile* prevTile;
-	sTerrainMip* prevMip;
+	sMapGrid* prevMip;
 	float maxY = -2147483648.0f;
 	int* flag = g_unk0x67a51c;
 	int open;
@@ -149,7 +149,7 @@ int cTerrain2::BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int
 						sTerrainTile* t = prevTile;
 						prevTile = tile;
 						tile = t;
-						sTerrainMip* m = prevMip;
+						sMapGrid* m = prevMip;
 						prevMip = mip;
 						mip = m;
 					}

@@ -12,7 +12,7 @@
 // minimal copy below only has what these units need. The integrator should replace it with
 // g21's cMenuItem (same layout, same virtual slots) and delete src/menuitem_base_stub.cpp.
 
-// cMenuItem, sPoint2, sMenuTextDesc, sInputDeviceRecord: menuitems.h / mousecursor.h / inputstate.h.
+// cMenuItem, sPoint2, sMenuTextDesc, sEdgeControlData: menuitems.h / mousecursor.h / inputstate.h.
 // The table at settings +4 (0x53e3bc) is sGameSettings::m_controls.m_names (gamemanager.h).
 
 // Two arrow texts and a number text per side (six overlay texts).
@@ -30,7 +30,7 @@ public:
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x426660: shut down
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input) { return 0; } // 0x4038f0
+	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input) { return 0; } // 0x4038f0
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max); // 0x426690
 
 	cTextString* m_texts[6]; // 0x48
@@ -53,7 +53,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x425d70: shut down
-	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input); // 0x425dc0
+	virtual int VTable0x10(int* p_changed, sEdgeControlData* p_input); // 0x425dc0
 
 	int m_state;               // 0x48
 	sPoint2 m_pos;             // 0x4c

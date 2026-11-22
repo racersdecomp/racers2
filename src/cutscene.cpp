@@ -34,13 +34,13 @@ inline void cCutsceneTarget::FUN_0044a4c0() { ((cLegoRacer*) this)->FUN_0044a4c0
 inline void cCutsceneTarget::FUN_0044a4e0() { ((cLegoRacer*) this)->FUN_0044a4e0(); }
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x47ee30/0x47ee40, 0x572f24), a "noname"
-// sName24 global (0x47ee50/0x47ee60), four float globals computed at start-up (0x47ee70 -
+// String24 global (0x47ee50/0x47ee60), four float globals computed at start-up (0x47ee70 -
 // 0x47ef10) and the static description below (0x47ef30/0x47ef40).
 
 // Description the object is constructed with. (A macro only so that reccmp's GLOBAL parser sees
 // the variable name last on the line.)
 // GLOBAL: LEGORACERS2 0x572de0
-sObjectDescHeader g_unk0x572de0 = sObjectDescHeader(10, sName24("NoName"), sName24(g_unk0x553888));
+sObjectDescHeader g_unk0x572de0 = sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888));
 
 // GLOBAL: LEGORACERS2 0x5332d8
 extern const float g_unk0x5332d8 = 0.5f;
@@ -85,7 +85,7 @@ cCutscene::~cCutscene()
 // the placement are by-value parameters (each temporary is copied into the parameter, then into the static).
 // SIZE 0x84
 struct sCutsceneOverlayDesc {
-	sCutsceneOverlayDesc(const sObjectDescHeader& p_head, sName24 p_unk0x34, sName24 p_unk0x4c)
+	sCutsceneOverlayDesc(const sObjectDescHeader& p_head, String24 p_unk0x34, String24 p_unk0x4c)
 		: m_head(p_head), m_unk0x34(p_unk0x34), m_unk0x4c(p_unk0x4c), m_unk0x64(0.0f), m_unk0x68(1), m_unk0x6c(0.0f),
 		  m_unk0x70(0.0f), m_unk0x74(0.0f), m_unk0x78(0.0f), m_unk0x7c(0.0f), m_unk0x80(0)
 	{
@@ -93,8 +93,8 @@ struct sCutsceneOverlayDesc {
 	~sCutsceneOverlayDesc() {}
 
 	sObjectDescHeader m_head; // 0x00
-	sName24 m_unk0x34;        // 0x34
-	sName24 m_unk0x4c;        // 0x4c (covers sSplineLinkerDesc's 0x5c and 0x60)
+	String24 m_unk0x34;        // 0x34
+	String24 m_unk0x4c;        // 0x4c (covers sSplineLinkerDesc's 0x5c and 0x60)
 	float m_unk0x64;          // 0x64
 	int m_unk0x68;            // 0x68
 	float m_unk0x6c;          // 0x6c
@@ -119,8 +119,8 @@ void cCutscene::FUN_004a2f10()
 
 		// static local at 0x572d58 (not a reccmp GLOBAL: D8)
 		// ?s_desc@?4??FUN_004a2f10@cCutscene@@UAEXXZ@4UsCutsceneOverlayDesc@@A
-		static sCutsceneOverlayDesc s_desc(sObjectDescHeader(10, sName24("NoName"), sName24(g_unk0x553888)),
-										   sName24(g_unk0x553888), sName24(g_unk0x553888));
+		static sCutsceneOverlayDesc s_desc(sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888)),
+										   String24(g_unk0x553888), String24(g_unk0x553888));
 
 		int i;
 		for (i = 0; i < 2; i++) {
@@ -221,7 +221,7 @@ int cCutscene::VTable0x18(float p_time)
 	case 3:
 		return ProcessStateYesNo(p_time);
 	case 4:
-		return FUN_0047f6a0(p_time);
+		return ProcessStateSparkyMenu(p_time);
 	default:
 		return 0;
 	}
@@ -297,7 +297,7 @@ static inline int FUN_inline_GetState(cUnk0x554470* p_state)
 }
 
 // FUNCTION: LEGORACERS2 0x47f6a0
-int cCutscene::FUN_0047f6a0(float p_time)
+int cCutscene::ProcessStateSparkyMenu(float p_time)
 {
 	UpdateActors(p_time);
 	cUnk0x554470* s = FUN_inline_Unk554470();
@@ -473,12 +473,12 @@ void cCutscene::Activate(cCutsceneTarget* p_target, int p_a)
 		m_unk0x9d0 = 0;
 		SetSpeed(1.0f);
 		cObject* model = p_target->m_unk0x1f4->m_unk0x64;
-		m_unk0x6c->FUN_0047c260((sCamOwner*) model);
+		m_unk0x6c->SetSkeleton((sCamOwner*) model);
 		FUN_inline_SetFlag(&model->m_flags, 2);
 		cCinematicDirector* state = cCinematicDirector::Instance();
 		m_unk0x5c = state->GetViewportState(FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c);
 		if (m_unk0x9e8 != 0) {
-			g_unk0x554480->FUN_004330c0(p_target, 0);
+			g_unk0x554480->SetHUDArrowEnabled(p_target, 0);
 			float t;
 			if (p_a != 0) {
 				t = g_unk0x533338;
@@ -514,10 +514,10 @@ void cCutscene::DeActivate()
 	int player = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
 	cCinematicDirector::Instance()->SetViewportState(player, m_unk0x5c);
 	g_unk0x554490->FUN_00460070();
-	FUN_0047fda0();
+	End();
 	cUnk0x4d6b00** overlay = m_overlays;
 	for (int i = 2; i != 0; i--, overlay++) {
-		(*overlay)->FUN_004d7300();
+		(*overlay)->StopMotion();
 	}
 
 	if (m_unk0x60->m_unk0xa8 != 0) {
@@ -550,7 +550,7 @@ void cCutscene::DeActivate()
 		}
 	}
 
-	g_unk0x554480->FUN_004330c0(m_unk0x60, 1);
+	g_unk0x554480->SetHUDArrowEnabled(m_unk0x60, 1);
 	FUN_0047e360()->SetFFEffectEnabled(0);
 	m_state = 0;
 	FUN_inline_ClearFlagNotify(&FUN_0047e360()->m_flags, 8);
@@ -580,7 +580,7 @@ void cCutscene::Start()
 }
 
 // FUNCTION: LEGORACERS2 0x47fda0
-void cCutscene::FUN_0047fda0()
+void cCutscene::End()
 {
 	int i;
 	cUnk0x47c060* actor = &m_unk0x6c[m_unk0x70 - 1];
@@ -719,12 +719,12 @@ void cCutscene::StartSplineLinker(int p_i, int p_a, int p_b, int p_c, float p_f)
 		m_overlays[p_i]->FUN_004d7270(p_b, p_a, p_c, p_f * m_unk0xa14);
 	}
 	else {
-		m_overlays[p_i]->FUN_004d7300();
+		m_overlays[p_i]->StopMotion();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4801a0
-cObject* cCutscene::FUN_004801a0(int p_i)
+cObject* cCutscene::GetActorSkeleton(int p_i)
 {
 	return (cObject*) m_unk0x6c[p_i].m_owner;
 }
@@ -757,9 +757,9 @@ int cCutscene::FUN_00480200()
 }
 
 // FUNCTION: LEGORACERS2 0x480210
-void cCutscene::FUN_00480210(float p_after, float p_delta)
+void cCutscene::PushEvents(float p_after, float p_delta)
 {
-	int i = FUN_00480300(p_after);
+	int i = FindEventWithTime(p_after);
 	if (i != -1) {
 		int j = i;
 		if (i < m_numEvents) {
@@ -778,9 +778,9 @@ void cCutscene::FUN_00480210(float p_after, float p_delta)
 }
 
 // FUNCTION: LEGORACERS2 0x480270
-void cCutscene::FUN_00480270(float p_from, float p_to, float p_new)
+void cCutscene::StretchEvents(float p_from, float p_to, float p_new)
 {
-	int i = FUN_00480300(p_from);
+	int i = FindEventWithTime(p_from);
 	if (i != -1) {
 		cCutsceneEvent* event = m_events[i];
 		cCutsceneEvent** slot = &m_events[i];
@@ -803,7 +803,7 @@ void cCutscene::FUN_00480270(float p_from, float p_to, float p_new)
 }
 
 // FUNCTION: LEGORACERS2 0x480300
-int cCutscene::FUN_00480300(float p_time)
+int cCutscene::FindEventWithTime(float p_time)
 {
 	int n = m_numEvents;
 	int i;

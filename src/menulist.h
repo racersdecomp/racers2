@@ -16,7 +16,7 @@ inline float FUN_inline_AbsBits(float p_x)
 }
 
 // The input handed to a menu's update is the device record (inputstate.h).
-typedef sInputDeviceRecord sMenuInput;
+typedef sEdgeControlData sMenuInput;
 
 // The base of the front-end menus (vtable 0x530200, ctor 0x4196f0) is w/g21's cMenuItem.
 typedef cMenuItem cMenuBase;
@@ -72,7 +72,7 @@ public:
 	void Begin(int p_a, sVec2* p_pos, int p_b);          // create the texts
 	void SetControlsActive(int p_active);
 	void SetTrackStrings();                                        // refresh the rows
-	void FUN_00417230(int p_row, int p_selected);               // row colour
+	void HighlightString(int p_row, int p_selected);               // row colour
 	void GetMouseActiveOption(int* p_row, cMouseControl* p_cursor);      // row under the pointer
 	void SetNewPosition(const sVec2* p_pos);                      // move
 

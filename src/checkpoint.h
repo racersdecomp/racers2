@@ -17,18 +17,18 @@ class cCheckPointSupervisor;
 
 // Debug line drawing (sColour, vizSetColour set colour, vizAddCylinder draw an arrow): visualise.h.
 
-// sVec3 with the constructor sRacerProgress's initialiser list needs (maths.h's sVec3 has none).
+// sVec3 with the constructor cCheckPointObjectInfo's initialiser list needs (maths.h's sVec3 has none).
 
 // Progress of one racer through the checkpoints, 0x44 bytes.
-struct sRacerProgress {
-	sRacerProgress(cGeneralMobile* p_racer = 0, int p_checkPoint = 0);
-	~sRacerProgress(); // 0x479030, the shared empty function
+struct cCheckPointObjectInfo {
+	cCheckPointObjectInfo(cGeneralMobile* p_racer = 0, int p_checkPoint = 0);
+	~cCheckPointObjectInfo(); // 0x479030, the shared empty function
 
 	void FUN_inline_UpdatePos() { m_lastPos = *m_racer->GetPos(); }
 
 	sVec3* FUN_004bca80();
 	void FUN_004bcb10();
-	void FUN_004bcba0(int p_laps, int p_loop);
+	void IncrementLap(int p_laps, int p_loop);
 
 	cGeneralMobile* m_racer; // 0x00
 	sVec3 m_lastPos;         // 0x04
@@ -78,7 +78,7 @@ public:
 	void FUN_004a2f10();
 	void ShutDownObject();
 
-	int FUN_004bbb70(sRacerProgress* p_racer, float p_time, float* p_distSq);
+	int FUN_004bbb70(cCheckPointObjectInfo* p_racer, float p_time, float* p_distSq);
 
 	cCheckPointSupervisor* m_supervisor; // 0xb4
 	int m_index;                         // 0xb8 1-based
@@ -108,7 +108,7 @@ public:
 	void ShutDownObject();
 	int VTable0x18(float p_time);
 
-	sRacerProgress* FUN_inline_Find(cGeneralMobile* p_racer)
+	cCheckPointObjectInfo* FUN_inline_Find(cGeneralMobile* p_racer)
 	{
 		for (int i = 0; i < m_racerCount; i++) {
 			if (m_racers[i].m_racer == p_racer) {
@@ -119,9 +119,9 @@ public:
 		return 0;
 	}
 
-	void FUN_004bc160();
+	void ResetCheckPointSystem();
 	void FUN_004bc580(cCheckPoint* p_checkPoint);
-	sRacerProgress* FUN_004bc5a0(cGeneralMobile* p_racer, int p_human);
+	cCheckPointObjectInfo* RegisterObject(cGeneralMobile* p_racer, int p_human);
 	void FUN_004bc690(cGeneralMobile* p_old, cGeneralMobile* p_new);
 	void FUN_004bc700();
 	void FUN_004bc760();
@@ -137,15 +137,15 @@ public:
 	int m_start;                     // 0x134
 	int m_racerCount;                // 0x138
 	int m_humanCount;                // 0x13c
-	sRacerProgress m_racers[8];      // 0x140
+	cCheckPointObjectInfo m_racers[8];      // 0x140
 	int m_finished;                  // 0x360
 	int m_unk0x364;                  // 0x364
 };
 
 // VTABLE: LEGORACERS2 0x536228
-class cCheckPointSupervisorFactory : public cObjectFactory {
+class cRegisterCheckPointSupervisor : public cObjectFactory {
 public:
-	cCheckPointSupervisorFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterCheckPointSupervisor(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 	int VTable0x08() { return 3; } // 0x4ba110 (shared)
@@ -153,16 +153,16 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x536238
-class cCheckPointFactory : public cObjectFactory {
+class cRegisterCheckPoint : public cObjectFactory {
 public:
-	cCheckPointFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterCheckPoint(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
 };
 
 #include "secondaryfxmanager.h"
-inline sRacerProgress::~sRacerProgress()
+inline cCheckPointObjectInfo::~cCheckPointObjectInfo()
 {
 	((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render();
 }

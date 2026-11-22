@@ -10,9 +10,9 @@
 #include "memmanager.h"
 #include "camerarig.h"
 
-inline void sActorEntry::FUN_0047c260(cObject* p_obj)
+inline void sActorEntry::SetSkeleton(cObject* p_obj)
 {
-	((cScriptActor*) this)->FUN_0047c260((sCamOwner*) (void*) p_obj);
+	((cScriptActor*) this)->SetSkeleton((sCamOwner*) (void*) p_obj);
 }
 
 inline void sActorEntry::FUN_0047c270()
@@ -76,7 +76,7 @@ void cEventList::Build()
 			FUN_0047dce0();
 			break;
 		case 2:
-			FUN_0047db60();
+			KeywordJibber();
 			break;
 		case 5:
 			FUN_0047d420();
@@ -109,7 +109,7 @@ void cEventList::Build()
 			FUN_0047e080();
 			break;
 		case 0x29:
-			FUN_0047e0e0();
+			KeywordSparkyMenu();
 			break;
 		}
 
@@ -131,7 +131,7 @@ int cEventList::FUN_0047cee0()
 cObject* cEventList::FUN_0047cf50(int p_flag)
 {
 	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
-	return FUN_004a37f0(&sName24(g_unk0x572f28), p_flag, 0);
+	return FUN_004a37f0(&String24(g_unk0x572f28), p_flag, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x47cfa0
@@ -187,7 +187,7 @@ int cEventList::FUN_0047d070()
 }
 
 // FUNCTION: LEGORACERS2 0x47d0b0
-float cEventList::FUN_0047d0b0(float p_time, int p_a)
+float cEventList::GetNextEventTime(float p_time, int p_a)
 {
 	int i = 0;
 	int count = m_eventCount;
@@ -223,10 +223,10 @@ void cEventList::KeywordActor()
 			desc.m_actor = &m_actors[actor];
 			FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 			if (strcmp(g_unk0x572f28, "CB_IDLE") != 0) {
-				desc.m_anim = sName24(g_unk0x572f28);
+				desc.m_anim = String24(g_unk0x572f28);
 			}
 			else {
-				desc.m_anim = sName24("IDLE_LOOP");
+				desc.m_anim = String24("IDLE_LOOP");
 			}
 
 			desc.m_unk0x24 = FUN_0047cfa0();
@@ -368,7 +368,7 @@ void cEventList::KeywordGlobal()
 		switch (ValueForKey(1)) {
 		case 0x18:
 			FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 1, 1, 1);
-			m_unk0xac0 = sName24(g_unk0x572f28);
+			m_unk0xac0 = String24(g_unk0x572f28);
 			break;
 		case 8:
 			m_unk0x9c0 = FUN_0047cfa0();
@@ -392,17 +392,17 @@ void cEventList::KeywordGlobal()
 			break;
 		case 0x11: {
 			cObject* obj = FUN_0047cf50(0);
-			m_actors[m_actorCount].FUN_0047c260(obj);
+			m_actors[m_actorCount].SetSkeleton(obj);
 			if (!obj) {
 				m_actors[m_actorCount].m_id = ValueForKey(5);
 			}
 
 			FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 			if (strcmp(g_unk0x572f28, "CB_IDLE") != 0) {
-				m_actors[m_actorCount].m_anim = sName24(g_unk0x572f28);
+				m_actors[m_actorCount].m_anim = String24(g_unk0x572f28);
 			}
 			else {
-				m_actors[m_actorCount].m_anim = sName24("IDLE_LOOP");
+				m_actors[m_actorCount].m_anim = String24("IDLE_LOOP");
 			}
 
 			m_actorCount++;
@@ -444,7 +444,7 @@ void cEventList::KeywordSetSound()
 {
 	sSoundEntry* entry = &m_sounds[m_soundCount++];
 	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
-	entry->m_name = sName24(g_unk0x572f28);
+	entry->m_name = String24(g_unk0x572f28);
 
 	while (FUN_0047cee0()) {
 		switch (ValueForKey(1)) {
@@ -468,7 +468,7 @@ void cEventList::KeywordSetSound()
 	}
 
 	cUnk0x4af2f0* sound = FUN_004af2f0(1);
-	sSoundDesc desc(entry->m_name, entry->m_file, sName24(g_unk0x553888));
+	sSoundDesc desc(entry->m_name, entry->m_file, String24(g_unk0x553888));
 	desc.m_unk0xd8 = entry->m_hasObj;
 	desc.m_unk0xf0 = entry->m_looped;
 	sound->VTable0x34(&desc, (cObject*) entry->m_obj, 0);
@@ -476,11 +476,11 @@ void cEventList::KeywordSetSound()
 }
 
 // FUNCTION: LEGORACERS2 0x47db60
-void cEventList::FUN_0047db60()
+void cEventList::KeywordJibber()
 {
 	sDesc0x480400 desc;
 	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
-	sName24 name(g_unk0x572f28);
+	String24 name(g_unk0x572f28);
 
 	int i = 0;
 	sSoundEntry* entry = m_sounds;
@@ -509,7 +509,7 @@ void cEventList::KeywordRenderSleep()
 	desc.m_list = this;
 	desc.m_unk0x08 = FUN_0047d000(0);
 	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
-	desc.m_name = sName24(g_unk0x572f28);
+	desc.m_name = String24(g_unk0x572f28);
 	desc.m_unk0x24 = FUN_0047cfa0();
 	FUN_0047ccd0(new cEvent0x480880((sEventDesc*) &desc));
 }
@@ -655,7 +655,7 @@ void cEventList::FUN_0047e080()
 }
 
 // FUNCTION: LEGORACERS2 0x47e0e0
-void cEventList::FUN_0047e0e0()
+void cEventList::KeywordSparkyMenu()
 {
 	sDesc0x480c10 desc;
 	desc.m_time = g_unk0x572f90;

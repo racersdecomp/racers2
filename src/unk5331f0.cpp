@@ -135,7 +135,7 @@ void cTriggerManager::FUN_004a2f10()
 		g_unk0x572bf0.m_unk0xd8 = 0;
 		g_unk0x572bf0.m_unk0xf0 = 1;
 		sound->VTable0x34((sSoundDesc*) &g_unk0x572bf0, this, 0);
-		m_voice = sound->VTable0x44(this, &sName24("FFSND"));
+		m_voice = sound->VTable0x44(this, &String24("FFSND"));
 		m_voice->VTable0x18(0.25f, 0.25f);
 
 		m_node = g_unk0x67a318.GetParticle();

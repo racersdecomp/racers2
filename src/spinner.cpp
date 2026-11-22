@@ -13,7 +13,7 @@ static const float c_pi = 3.1415927f;
 // Compilation unit 0x4d73d0 - 0x4d7890: cSpinner and its factory. Not annotated
 // (compiler-generated): 0x4d73d0 (jmp thunk) / 0x4d73e0, the maths.h 2 pi initialiser (copy at
 // 0x67bb5c, pi at 0x536b20), and 0x4d7830 (jmp thunk) / 0x4d7840, the construction of
-// g_unk0x67bb40 (cSpinnerFactory has no destructor, so there is no atexit).
+// g_unk0x67bb40 (cRegisterSpinner has no destructor, so there is no atexit).
 
 // g_unk0x5790d0 (stubs.h, declared int) is the frame time as a float.
 #define FRAME_TIME (*(float*) &g_unk0x5790d0)
@@ -26,7 +26,7 @@ cSpinner::cSpinner(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4d7460
-void cSpinner::FUN_004d7460()
+void cSpinner::CalculateRotationQuat()
 {
 	m_angle = ((g_pi * m_speed * 2.0f) * (1.0f / 60.0f)) * FRAME_TIME;
 	m_axis.FUN_004a4c80();
@@ -57,7 +57,7 @@ void cSpinner::FUN_004a2f10()
 
 	m_speed = FUN_inline_Desc()->m_speed;
 	m_axis = FUN_inline_Desc()->m_axis;
-	FUN_004d7460();
+	CalculateRotationQuat();
 
 	if (FUN_inline_Desc()->m_range < 1e-6f || FUN_inline_Desc()->m_moveSpeed < 1e-6f ||
 		FUN_inline_Desc()->m_direction.FUN_inline_LengthSq() < 1e-7f) {
@@ -137,13 +137,13 @@ int cSpinner::VTable0x18(float p_dt)
 }
 
 // GLOBAL: LEGORACERS2 0x67bb40
-cSpinnerFactory g_unk0x67bb40;
+cRegisterSpinner g_unk0x67bb40;
 
 // GLOBAL: LEGORACERS2 0x54accc
 cObjectFactory* g_unk0x54accc = &g_unk0x67bb40;
 
 // FUNCTION: LEGORACERS2 0x4d7860
-cObject* cSpinnerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSpinner::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSpinner(p_desc);
 }

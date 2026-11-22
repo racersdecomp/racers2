@@ -12,7 +12,7 @@
 // (g_noName), 0x495620/0x495630 and 0x495650/0x495660 are further dynamic initialisers.
 
 // GLOBAL: LEGORACERS2 0x5780b8
-static sName24 g_noName = sName24("noname");
+static String24 g_noName = String24("noname");
 
 static const float k_unk0x549278 = 0.5f;
 // GLOBAL: LEGORACERS2 0x5343d0
@@ -102,7 +102,7 @@ void cArcticBonusGame::VTable0x60()
 void cArcticBonusGame::VTable0x68(cBonusPickup* p_pickup)
 {
 	if (m_unk0x78 < m_unk0x70 && p_pickup->m_unk0x180 == 1) {
-		if (!p_pickup->FUN_00496430()) {
+		if (!p_pickup->IgnoreRacerCollision()) {
 			m_unk0x78++;
 			if (m_unk0x78 == m_unk0x70) {
 				m_unk0x160 = 0;
@@ -159,7 +159,7 @@ int cArcticBonusGame::VTable0x7c(float p_time)
 			if (m_unk0x160 > 1.0f) {
 				m_unk0x164 = 1;
 				cNPCTextManager* voice = g_unk0x554490;
-				voice->FUN_0045feb0(0, (const char*) &sName24("BONUS_ARC1"), 7.5f, 0);
+				voice->FUN_0045feb0(0, (const char*) &String24("BONUS_ARC1"), 7.5f, 0);
 				return 1;
 			}
 			break;

@@ -8,12 +8,12 @@
 // FUNCTION: LEGORACERS2 0x4cd7c0
 cUnk0x531adc::cUnk0x531adc() : m_unk0x5c(0, 0, 0)
 {
-	m_ends[0].FUN_004cde00(0);
-	m_ends[1].FUN_004cde00(0);
+	m_ends[0].Initialise(0);
+	m_ends[1].Initialise(0);
 }
 
 // FUNCTION: LEGORACERS2 0x4cd820
-int cUnk0x531adc::FUN_004cd820()
+int cUnk0x531adc::ForceObjectIsSleeping()
 {
 	int i;
 	cMaterialPoint* end;
@@ -28,7 +28,7 @@ int cUnk0x531adc::FUN_004cd820()
 }
 
 // FUNCTION: LEGORACERS2 0x4cd870
-void cUnk0x531adc::FUN_004cd870(sVec3* p_out)
+void cUnk0x531adc::GetWorldPositionDiff(sVec3* p_out)
 {
 	sVec3 p;
 	m_ends[0].GetWorldPos(&p);
@@ -48,7 +48,7 @@ void cUnk0x531adc::GetWorldVelocityDiff(sVec3* p_out)
 // FUNCTION: LEGORACERS2 0x4cd910
 void cUnk0x531adc::ApplyForce(int p_reverse)
 {
-	if (FUN_004cd820()) {
+	if (ForceObjectIsSleeping()) {
 		return;
 	}
 
@@ -104,7 +104,7 @@ void cUnk0x531adc::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
 		cUnk0x54RigidView* parent = body->VTable0x28();
 		while (parent) {
 			sVec3 offset;
-			((cUnk0x54*) body)->FUN_004a6ec0(&offset);
+			((cUnk0x54*) body)->GetRelativeAttachedPos(&offset);
 			point += offset;
 			body = parent;
 			parent = body->VTable0x28();
@@ -125,16 +125,16 @@ void cUnk0x531adc::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4cdc10
-void cUnk0x5368e0::FUN_004cdc10(sVec3* p_out)
+void cUnk0x5368e0::GetWorldAccelDiff(sVec3* p_out)
 {
 	sVec3 a;
-	m_ends[0].FUN_004ce1c0(p_out);
-	m_ends[1].FUN_004ce1c0(&a);
+	m_ends[0].GetWorldAcceleration(p_out);
+	m_ends[1].GetWorldAcceleration(&a);
 	*p_out -= a;
 }
 
 // FUNCTION: LEGORACERS2 0x4cdc60
-void cUnk0x5368e0::FUN_004cdc60(sVec3* p_out, const sVec3* p_target, const sVec3* p_dir)
+void cUnk0x5368e0::GetWorldForceToProduceAccelerationInDirection(sVec3* p_out, const sVec3* p_target, const sVec3* p_dir)
 {
 	*p_out = *p_dir;
 	p_out->FUN_004a4e00(m_unk0x68);

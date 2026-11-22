@@ -12,13 +12,13 @@ const float g_unk0x533498 = 5.0f;
 
 
 // GLOBAL: LEGORACERS2 0x572fc0
-sWeaponDescInit g_unk0x572fc0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(10, sName24("NoName"), sName24(g_unk0x553888)),
+sWeaponDescInit g_unk0x572fc0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\models\\pickups\\pickup.md2"), 0), "Weapon slizer");
 
 // GLOBAL: LEGORACERS2 0x5730b0
-sWeaponDescInit g_unk0x5730b0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+sWeaponDescInit g_unk0x5730b0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\pickups\\pickup.md2"), 1), "Weapon slizer");
@@ -111,7 +111,7 @@ void cLegoWeapon::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x481540
-int cLegoWeapon::FUN_00481540()
+int cLegoWeapon::StealWeapon()
 {
 	if (m_state != 3) {
 		return 0;
@@ -123,7 +123,7 @@ int cLegoWeapon::FUN_00481540()
 }
 
 // FUNCTION: LEGORACERS2 0x481570
-void cLegoWeapon::FUN_00481570(int p_a)
+void cLegoWeapon::StealWeaponFinish(int p_a)
 {
 	if (m_state == 1) {
 		m_state = 3;

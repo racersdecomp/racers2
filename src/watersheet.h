@@ -15,21 +15,21 @@ extern char g_unk0x553888[]; // 0x80 bytes, empty name
 // Head of the description: flags 0, name "NoName", parent "" (the constructor is inline in the
 // original: it copies the pieces).
 struct sWaterSheetDescHead {
-	sWaterSheetDescHead(const sObjectFlags& p_flags, const sName24& p_name, const sName24& p_parentName)
+	sWaterSheetDescHead(const sObjectFlags& p_flags, const String24& p_name, const String24& p_parentName)
 		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
 	{
 	}
 
 	sObjectFlags m_flags; // 0x00
-	sName24 m_name;       // 0x04
-	sName24 m_parentName; // 0x1c
+	String24 m_name;       // 0x04
+	String24 m_parentName; // 0x1c
 };
 
 // Description of a water sheet, 0x1d4 bytes; the object keeps a copy of it at +0xd4.
 // SIZE 0x1d4
 struct sWaterSheetDesc {
 	sWaterSheetDesc()
-		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888))
+		: m_head(sObjectFlags(0, 0, 0, 0, 0, 0, 0, 0, 0, 0), String24("NoName"), String24(g_unk0x553888))
 	{
 	}
 
@@ -109,7 +109,7 @@ public:
 		p_cell++;
 	}
 	void UpdateVertexBuffer();                                                       // stub
-	int FUN_004f81b0();
+	int GetZOrder();
 
 	float m_unk0x58;  // 0x58
 	float m_unk0x5c;  // 0x5c
@@ -138,9 +138,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x537148
-class cWaterSheetFactory : public cObjectFactory {
+class cRegisterWaterSheet : public cObjectFactory {
 public:
-	cWaterSheetFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterWaterSheet(const char* p_name) : cObjectFactory(p_name) {}
 
 	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x4f8290
 	virtual int VTable0x08() { return 2; }                            // 0x49a730

@@ -84,7 +84,7 @@ public:
 };
 
 // Pool of 0x80 slots with in-use flags, 0x280 bytes.
-class cSlotPool {
+class cPacketTracker {
 public:
 	int* GetTracker();
 	void FUN_00495390();

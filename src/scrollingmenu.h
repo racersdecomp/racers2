@@ -128,9 +128,9 @@ public:
 class cScrollingTextString {
 public:
 	cScrollingTextString();                     // 0x463870 (out of line)
-	void FUN_00463880();             // create the text
+	void Initialise();             // create the text
 	void FUN_00463af0(float p_dt);   // scroll
-	void FUN_00463900();             // free the text
+	void ShutDown();             // free the text
 	void FUN_00463920(const sVec2* p_pos);
 	void SetFontAndSize(cFont* p_font, float p_scale);
 	void SetText(int p_id, unsigned int p_flags, float p_speed);
@@ -223,7 +223,7 @@ struct sMenuSelection {
 	float m_scale; // 0x18
 };
 
-// Description of a row for FUN_00460b10.
+// Description of a row for AddTier.
 struct sRowDesc {
 	int m_row;      // 0x00
 	int m_parent;   // 0x04
@@ -245,7 +245,7 @@ public:
 	cScrollingMenu(int p_capacity);                 // 0x4609e0
 	~cScrollingMenu();                              // 0x460a50 (destroys m_icons)
 	void BeginBuild();                            // allocate
-	void FUN_00460b10(sRowDesc* p_desc);            // set up a row
+	void AddTier(sRowDesc* p_desc);            // set up a row
 	void AddItem(sItemDesc* p_desc, int p_mask); // add an item
 	void SetFont(cFont* p_font);
 	void FindModelParams(cModel* p_model, sMenuItem* p_item); // measure a model (does not use this)
@@ -255,10 +255,10 @@ public:
 	void Show(int p_a, int p_b);
 	void Hide();
 	void SetUpCamera();
-	void FUN_00461110();                            // release the camera
-	void FUN_00461150();
+	void ReturnCamera();                            // release the camera
+	void ShowText();
 	void HideText();
-	void FUN_00461230();
+	void HideIcons();
 	void Destroy();
 	int MoveLeft();
 	int MoveRight();
@@ -268,7 +268,7 @@ public:
 	int GetCurrentSelection(sMenuSelection* p_out);
 	void SetDefaultSelection(int p_row, int p_id, int p_dir);
 	void FUN_00461be0(int p_row, int p_dir);
-	void FUN_00461c20(int p_row, int p_id, unsigned int p_set, int p_dir);
+	void SetItemEnabled(int p_row, int p_id, unsigned int p_set, int p_dir);
 	int CheckMouseActivation(class cMouseControl* p_in);
 	int FUN_00461de0(float p_dt);
 	__forceinline void FUN_inline_HideUnused()  // hide everything not drawn this frame
@@ -306,13 +306,13 @@ public:
 	sMenuItem* FUN_00462310(int p_row, int p_id, int p_dir);
 	void InitIconOverlays();
 	void InitIconObjects();
-	void FUN_00462680();
+	void InitIconCarDisplays();
 	void SetTierIconPositions(int p_row, sMenuItem* p_item, float p_x, float p_y);
 	void DoMoveLeft();
 	void DoMoveRight();
 	void DoMoveUp();
 	void DoMoveDown();
-	void FUN_004632f0();
+	void DoFadeText();
 	void DoTextCrossFade(float p_alpha);
 	void InitArrows();
 	void ShutDownArrows();

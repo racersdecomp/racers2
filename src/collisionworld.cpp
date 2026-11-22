@@ -7,7 +7,7 @@
 // dynamic initialiser of this unit's copy of g_twoPi (0x6e4e78), from maths.h. Not annotated.
 
 // FUNCTION: LEGORACERS2 0x4f5140
-scInfoList::scInfoList(cListPool* p_pool) : scListPtr(p_pool, 0)
+scInfoList::scInfoList(scNodeBuffer* p_pool) : scListPtr(p_pool, 0)
 {
 }
 
@@ -39,10 +39,10 @@ cCollisionObject* scInfoList::FUN_004f51a0(int p_index)
 // FUNCTION: LEGORACERS2 0x4f51b0
 scPartitioner::scPartitioner(int p_a, sVec3* p_b, float p_c, int p_poolSize, int p_d, int p_unused)
 {
-	m_unk0x0c = new cListPool(p_poolSize);
+	m_unk0x0c = new scNodeBuffer(p_poolSize);
 	m_unk0x08 = new scInfoList(m_unk0x0c);
-	m_unk0x00 = new cCollisionGrid(p_a, p_b, p_c, p_d, m_unk0x0c);
-	m_unk0x04 = new cBroadPhase(0x200, m_unk0x0c, m_unk0x08);
+	m_unk0x00 = new scPartitionerStatic(p_a, p_b, p_c, p_d, m_unk0x0c);
+	m_unk0x04 = new scPartitionerMobile(0x200, m_unk0x0c, m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x4f5260
@@ -57,11 +57,11 @@ int scPartitioner::FUN_004f5260(scPartitionerInfo* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5290
-int scPartitioner::FUN_004f5290(scPartitionerInfo* p_item)
+int scPartitioner::AddMobile(scPartitionerInfo* p_item)
 {
 	int handle = m_unk0x08->FUN_004f5160(p_item);
 	if (handle != -1) {
-		cBroadPhase* other = m_unk0x04;
+		scPartitionerMobile* other = m_unk0x04;
 		other->m_x.Add(p_item);
 		other->m_z.Add(p_item);
 	}
@@ -79,7 +79,7 @@ int scPartitioner::FUN_004f52d0(scPartitionerInfo* p_item)
 // FUNCTION: LEGORACERS2 0x4f52f0
 int scPartitioner::FUN_004f52f0(scPartitionerInfo* p_item)
 {
-	cBroadPhase* other = m_unk0x04;
+	scPartitionerMobile* other = m_unk0x04;
 
 	if (p_item->m_nodeX) {
 		other->m_x.RemoveEntry(p_item->m_nodeX);
@@ -101,7 +101,7 @@ void scPartitioner::FUN_004f5330(scPartitionerInfo* p_item)
 // FUNCTION: LEGORACERS2 0x4f5340
 void scPartitioner::FUN_004f5340(scPartitionerInfo* p_item)
 {
-	cBroadPhase* other = m_unk0x04;
+	scPartitionerMobile* other = m_unk0x04;
 	other->m_x.Resort(p_item->m_nodeX);
 	other->m_z.Resort(p_item->m_nodeZ);
 }
@@ -131,7 +131,7 @@ int scPartitioner::RayIntersect(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_re
 	dir.m_y -= p_start->m_y;
 	dir.m_z -= p_start->m_z;
 	p_result->m_unk0x24 = 1.0f;
-	int a = m_unk0x04->FUN_00507e60(&volume, p_start, &dir, p_result);
+	int a = m_unk0x04->RayIntersect(&volume, p_start, &dir, p_result);
 	int b = m_unk0x00->FUN_005088f0(&volume, p_start, &dir, p_result);
 	return a | b;
 }

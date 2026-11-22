@@ -8,14 +8,14 @@
 // objects of this unit are built from a static one. (The same shape as pausemode.h's
 // sObjectDescHeader and objectlist.h's sObjectDescHeader.)
 struct sModeObjectDesc {
-	sModeObjectDesc(unsigned int p_flags, const sName24& p_name, const sName24& p_parentName)
+	sModeObjectDesc(unsigned int p_flags, const String24& p_name, const String24& p_parentName)
 		: m_flags(p_flags), m_name(p_name), m_parentName(p_parentName)
 	{
 	}
 
 	unsigned int m_flags;  // 0x00
-	sName24 m_name;        // 0x04
-	sName24 m_parentName;  // 0x1c
+	String24 m_name;        // 0x04
+	String24 m_parentName;  // 0x1c
 };
 
 // Idle / attract mode: after 45 seconds without input on the front end it starts one of five
@@ -33,12 +33,12 @@ public:
 	virtual int VTable0x18(float p_dt);               // slot 6, 0x406b30
 	void ShutDownObject() { cObject::ShutDownObject(); }  // slot 7, 0x4ba270 (shared jmp thunk)
 
-	int FUN_00406b80(float p_dt);  // state 1: count down the timer
+	int StateCountdown(float p_dt);  // state 1: count down the timer
 	int StateActive(float p_dt);  // state 2: show or hide the prompt
 	int FUN_00406cd0(int p_a);  // state 3 (a folded `return 1`; the front-end calls it with an int)
 	void StartDemoRace();           // start the next demo
 	void Sleep();           // go to state 0
-	void FUN_00406d90();           // go to state 1
+	void StartTimer();           // go to state 1
 	void FUN_00406dc0();           // restart the timer
 
 	int m_state;        // 0x58

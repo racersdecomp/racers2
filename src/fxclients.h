@@ -202,10 +202,10 @@ public:
 // a cGeneralMobile with two more fields. Its constructor 0x473ab0 is inline.
 // VTABLE: LEGORACERS2 0x532e48 cObject
 // VTABLE: LEGORACERS2 0x532df8 cMobileBody
-class cFxHost : public cGeneralMobile {
+class cBoulderObject : public cGeneralMobile {
 public:
 	// FUNCTION: LEGORACERS2 0x473ab0
-	cFxHost(cTypeId p_type, sGeneralMobileDesc* p_desc) : cGeneralMobile(p_type, p_desc) {}
+	cBoulderObject(cTypeId p_type, sGeneralMobileDesc* p_desc) : cGeneralMobile(p_type, p_desc) {}
 
 	void Render();       // 0x472d60 (slot 0x30): fade, then queue for drawing
 	void VTable0x34(int p_a);  // 0x472e20: release the model instance
@@ -248,7 +248,7 @@ public:
 	unsigned int m_unk0x1e0;        // 0x1e0 frame mask
 	int m_unk0x1e4;                 // 0x1e4 texture
 	sVec3 m_unk0x1e8;               // 0x1e8 position of the last spawn (mode 1)
-	cFxHost* m_host;                // 0x1f4
+	cBoulderObject* m_host;                // 0x1f4
 	cSoundVoice* m_sound;           // 0x1f8
 };
 
@@ -265,7 +265,7 @@ public:
 	void VTable0x10();                    // 0x4730d0
 	void VTable0x14();                    // 0x472f70
 
-	void FUN_004730e0(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range);
+	void Initiate(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range);
 
 	cOverlay* m_sprite; // 0x08
 	float m_alpha;            // 0x0c

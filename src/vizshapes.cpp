@@ -396,7 +396,7 @@ void cVizBatch::FUN_005028d0(int p_count, void* p_data, int p_stride)
 }
 
 // FUNCTION: LEGORACERS2 0x5028f0
-void cVizVertexBatch::FUN_005028f0(int p_a, sVizColour p_colour, vzPhysics* p_transform, vzPhysics* p_transform2)
+void vzVertexPack::Build(int p_a, sVizColour p_colour, vzPhysics* p_transform, vzPhysics* p_transform2)
 {
 	if (FUN_inline_Buffer()->FUN_004e9770(p_a, m_count, 1, 0) == 1) {
 		sVizColour colour;
@@ -436,7 +436,7 @@ void cVizBatch::FUN_00502a10(void* p_buffer)
 }
 
 // FUNCTION: LEGORACERS2 0x502a20
-void cVizIndexBatch::FUN_00502a20(int p_a, int p_count, int p_flip)
+void vzTrianglePack::Build(int p_a, int p_count, int p_flip)
 {
 	if (p_count + m_count <= FUN_inline_Buffer()->m_unk0x04 / 3) {
 		if (FUN_inline_Buffer()->VTable0x04(0, (p_count + m_count) * 3, 1) == 1) {
@@ -512,13 +512,13 @@ void vzPhysics::FUN_00502c40(sVec3* p_vector)
 }
 
 // FUNCTION: LEGORACERS2 0x502c90
-int cVizVertexBatch::FUN_00502c90(int p_count)
+int vzVertexPack::FUN_00502c90(int p_count)
 {
 	return m_count + p_count > FUN_inline_Buffer()->VTable0x30();
 }
 
 // FUNCTION: LEGORACERS2 0x502cc0
-int cVizIndexBatch::FUN_00502cc0(int p_count)
+int vzTrianglePack::FUN_00502cc0(int p_count)
 {
 	return m_count + p_count > FUN_inline_Buffer()->m_unk0x04 / 3;
 }

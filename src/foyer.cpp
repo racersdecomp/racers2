@@ -95,10 +95,10 @@ float g_unk0x56cbac = c_unk0x530c70 * 3.0f - c_unk0x530c70;
 float g_unk0x56cb78 = 1.0f / c_unk0x530c74;
 
 // GLOBAL: LEGORACERS2 0x56cb90
-cFoyerStartPosFactory g_foyerStartPosFactory = cFoyerStartPosFactory("cFoyerStartPos");
+cRegisterFoyerStartPos g_foyerStartPosFactory = cRegisterFoyerStartPos("cFoyerStartPos");
 
 // FUNCTION: LEGORACERS2 0x43a200
-cObject* cFoyerStartPosFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterFoyerStartPos::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -284,7 +284,7 @@ int cFoyerManager::VTable0x18(float p_time)
 			case 4: {
 				sRaceBits bits = g_unk0x554484->m_raceBits;
 				if (bits.IsTrackUnlocked(gpRaceData->m_unk0x0c, spot + 1) || gpRaceData->m_unk0x04 == 0) {
-					FUN_0043aaf0(spot + 1);
+					GoToRace(spot + 1);
 				}
 				break;
 			}
@@ -326,7 +326,7 @@ int cFoyerManager::VTable0x18(float p_time)
 		case 4:
 		case 5:
 		case 6:
-			FUN_0043aaf0(m_unk0x154 - 2);
+			GoToRace(m_unk0x154 - 2);
 			break;
 		case 7:
 		case 8: {
@@ -435,7 +435,7 @@ void cFoyerManager::EndFoyer()
 }
 
 // FUNCTION: LEGORACERS2 0x43aab0
-void cFoyerManager::FUN_0043aab0()
+void cFoyerManager::QuitFoyer()
 {
 	DoScreenFade(8);
 }
@@ -449,7 +449,7 @@ void cFoyerManager::FUN_0043aac0(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43aaf0
-void cFoyerManager::FUN_0043aaf0(int p_a)
+void cFoyerManager::GoToRace(int p_a)
 {
 	gpRaceData->m_unk0x10 = p_a;
 	if (gpRaceData->m_unk0x0c) {
@@ -462,7 +462,7 @@ void cFoyerManager::FUN_0043aaf0(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43ab40
-void cFoyerManager::FUN_0043ab40(int p_a, int p_b)
+void cFoyerManager::GoToBonus(int p_a, int p_b)
 {
 	gpRaceData->m_unk0x10 = p_a + 1;
 	DoScreenFade(6);
@@ -488,7 +488,7 @@ void cFoyerManager::FreezePlayers(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43abf0
-int cFoyerManager::FUN_0043abf0(sVec3* p_out)
+int cFoyerManager::GetTargetPos(sVec3* p_out)
 {
 	if (!m_hasPos) {
 		return 0;
@@ -507,7 +507,7 @@ void cFoyerManager::SetTargetPos(int p_a)
 			m_hasPos = 1;
 			g_unk0x554484->FUN_00411d40(&p_a, &other);
 			if (p_a != -1) {
-				FUN_0043acb0(p_a);
+				SetFoyerTargetTrigger(p_a);
 				return;
 			}
 
@@ -522,10 +522,10 @@ void cFoyerManager::SetTargetPos(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43acb0
-void cFoyerManager::FUN_0043acb0(int p_i)
+void cFoyerManager::SetFoyerTargetTrigger(int p_i)
 {
 	if (p_i >= 0 && p_i <= 6) {
-		cPosObject* object = (cPosObject*) FUN_004a37f0(&g_progressScriptNames[p_i], 1, 0);
+		cPositionalObj* object = (cPositionalObj*) FUN_004a37f0(&g_progressScriptNames[p_i], 1, 0);
 		if (object) {
 			m_pos = object->m_pos;
 			m_hasPos = 1;
@@ -667,8 +667,8 @@ void cFoyerManager::SetBossGate()
 {
 	if (gpRaceData->m_unk0x0c != 0 && m_unk0xe4 == 0) {
 		cStoryManager* save = g_unk0x554484;
-		cObject* barrier = FUN_004a37f0(&sName24("boss_barrier"), 0, 0);
-		cObject* barrier2 = FUN_004a37f0(&sName24("boss_barrier2"), 0, 0);
+		cObject* barrier = FUN_004a37f0(&String24("boss_barrier"), 0, 0);
+		cObject* barrier2 = FUN_004a37f0(&String24("boss_barrier2"), 0, 0);
 		if (save->m_raceBits.IsTrackUnlocked(gpRaceData->m_unk0x0c, 5)) {
 			if (barrier) {
 				FUN_inline_Show(barrier);
@@ -701,14 +701,14 @@ void cFoyerManager::SetChallengePositions(int p_a)
 {
 	const int* entry = g_unk0x530c9c[p_a];
 	for (int i = 0; i < 4; i++) {
-		cFoyerNode* character = (cFoyerNode*) FUN_004a37f0(&sName24(g_unk0x541c58[i]), 1, 0);
-		cObject* challenge = FUN_004a37f0(&sName24(g_unk0x541c48[i]), 1, 0);
+		cFoyerNode* character = (cFoyerNode*) FUN_004a37f0(&String24(g_unk0x541c58[i]), 1, 0);
+		cObject* challenge = FUN_004a37f0(&String24(g_unk0x541c48[i]), 1, 0);
 		if (entry[i * 2] != 0) {
 			// The name table g_unk0x530c7c starts one entry after c_unk0x530c78; the entry is never 0 here (1-based).
 			// The original addresses it as 0x530c78 + 4 * (entry + index). (rt10) Indexing through
 			// &c_unk0x530c78 only worked hooked (redirected to the original's .rdata): the standalone exe has no
 			// table after its float and crashed on a garbage name when a saved game with progress was continued.
-			sName24 name(g_unk0x530c7c[entry[i * 2] + i * 2 - 1]);
+			String24 name(g_unk0x530c7c[entry[i * 2] + i * 2 - 1]);
 			cPosRotObject* spot = (cPosRotObject*) FUN_004a37f0(&name, 1, 0);
 			character->m_inner.VTable0x20(&spot->m_pos);
 			character->m_inner.VTable0x24(&spot->m_rot);
@@ -725,8 +725,8 @@ void cFoyerManager::SetChallengePositions(int p_a)
 	if (p_a == 1) {
 		if (g_unk0x554484->m_raceBits.HasWorldBeenVisited(0)) {
 			cCutscene* scene = (cCutscene*) FUN_0047f990("intro");
-			cFoyerNode* node = (cFoyerNode*) scene->FUN_004801a0(1);
-			cPosRotObject* spot = (cPosRotObject*) FUN_004a37f0(&sName24("intro2_sparkypos"), 1, 0);
+			cFoyerNode* node = (cFoyerNode*) scene->GetActorSkeleton(1);
+			cPosRotObject* spot = (cPosRotObject*) FUN_004a37f0(&String24("intro2_sparkypos"), 1, 0);
 			node->m_inner.VTable0x20(&spot->m_pos);
 			node->m_inner.VTable0x24(&spot->m_rot);
 		}

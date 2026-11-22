@@ -1311,7 +1311,7 @@ void cTexture::FUN_004da540(int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4da5e0
-int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, sTgaImage* p_image)
+int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, cTGABitmap* p_image)
 {
 	// Builds the mip chain of an image and saves it as <name><p_ext> (e.g. .MIP), then the top
 	// level alone as <name>.NOMIP. Options in the file name are parsed by FUN_004da9f0.
@@ -1336,7 +1336,7 @@ int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, sTgaImage* p_im
 	options.m_recommend = 1;
 	options.m_maxLevel = 100;
 	FUN_004da9f0(p_name, &options);
-	*(sTgaImage*) &image = *p_image;
+	*(cTGABitmap*) &image = *p_image;
 	int size;
 	if (image.m_width < image.m_height) {
 		size = image.m_width;
@@ -1393,7 +1393,7 @@ flags:
 	for (level = 0; level < levels3; level++) {
 		bytes += (p_image->m_width >> level) * (p_image->m_height >> level) * bpp;
 	}
-	MemCopy(((sTgaImage*) &image)->FUN_inline_Level(0), p_image->m_unk0x0d > 1 ? p_image->m_data : p_image->m_data, bytes);
+	MemCopy(((cTGABitmap*) &image)->FUN_inline_Level(0), p_image->m_unk0x0d > 1 ? p_image->m_data : p_image->m_data, bytes);
 	if (image.m_flags.m_bit11 == 1 && image.m_bpp == 8) {
 		// Palette alpha = the brightest channel.
 		for (i = 0; i < 0x400; i += 4) {
@@ -1408,9 +1408,9 @@ flags:
 		}
 	}
 	for (i = 1; i < image.m_levels; i++) {
-		FUN_004dac90(i, (sTgaImage*) &image);
+		FUN_004dac90(i, (cTGABitmap*) &image);
 	}
-	((sTgaImage*) &image)->FUN_004f5a10(path);
+	((cTGABitmap*) &image)->FUN_004f5a10(path);
 	for (i = strlen(path); i > 0; i--) {
 		if (path[i] == '.') {
 			break;
@@ -1418,8 +1418,8 @@ flags:
 	}
 	strcpy(&path[i], ".NOMIP");
 	image.m_levels = 1;
-	((sTgaImage*) &image)->FUN_004f5a10(path);
-	((sTgaImage*) &image)->~sTgaImage();
+	((cTGABitmap*) &image)->FUN_004f5a10(path);
+	((cTGABitmap*) &image)->~cTGABitmap();
 	return 1;
 }
 
@@ -1512,7 +1512,7 @@ int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
 
 // Pixels of mip level p_level (0x4dac90's eight level lookups: each expansion has its own `offset`,
 // which is what gives the original's slot order; written out by hand they were one 4 x 8-reference group).
-static inline unsigned char* FUN_inline_TgaLevel(const sTgaImage* p_image, int p_level)
+static inline unsigned char* FUN_inline_TgaLevel(const cTGABitmap* p_image, int p_level)
 {
 	int bytes = p_image->m_unk0x0c >> 3;
 	if (p_image->m_unk0x0d > 1) {
@@ -1526,7 +1526,7 @@ static inline unsigned char* FUN_inline_TgaLevel(const sTgaImage* p_image, int p
 }
 
 // FUNCTION: LEGORACERS2 0x4dac90
-int cDisplay::FUN_004dac90(int p_level, sTgaImage* p_image)
+int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 {
 	// Builds mip level p_level of the image from level p_level - 1 with a 2x2 box filter
 	// (8-bit images: average of the palette colours, mapped back to the nearest palette entry).
@@ -1641,20 +1641,20 @@ unsigned char cDisplay::FUN_004db5c0(const unsigned char* p_palette, sMipColour 
 }
 
 // FUNCTION: LEGORACERS2 0x4db650
-int cDisplay::VTable0x0dc(const char* p_name, sTgaImage* p_image)
+int cDisplay::VTable0x0dc(const char* p_name, cTGABitmap* p_image)
 {
 	// Saves a 32-bit normal map (_NM) computed from the image's heights: the brightness of an
 	// 8-bit image, or the alpha channel of a 32-bit one.
 	sFontTga image;
 	if (p_image->m_unk0x0c != 8 && p_image->m_unk0x0c != 32) {
-		((sTgaImage*) &image)->~sTgaImage();
+		((cTGABitmap*) &image)->~cTGABitmap();
 		return 0;
 	}
 
 	int height = p_image->m_height;
 	int width = p_image->m_width;
 	int size = height * width * 4;
-	*(sTgaImage*) &image = *p_image;
+	*(cTGABitmap*) &image = *p_image;
 	*(unsigned short*) &image.m_flags &= 0xfe00;
 	image.m_bpp = 32;
 	image.m_palette = 0;
@@ -1701,8 +1701,8 @@ int cDisplay::VTable0x0dc(const char* p_name, sTgaImage* p_image)
 		}
 	}
 
-	((sTgaImage*) &image)->FUN_004f5a10(p_name);
-	((sTgaImage*) &image)->~sTgaImage();
+	((cTGABitmap*) &image)->FUN_004f5a10(p_name);
+	((cTGABitmap*) &image)->~cTGABitmap();
 	return 1;
 }
 

@@ -83,7 +83,7 @@ public:
 	void ClearBrickManager();
 	void DeselectCurrentBrick();
 
-	int FUN_00401f80(sVec3* p_out, int p_flag);
+	int GetCurrentChassisSeatPos(sVec3* p_out, int p_flag);
 
 	char m_unk0x58[0x10];          // 0x58
 	int m_unk0x68;                 // 0x68
@@ -113,9 +113,9 @@ public:
 	void FUN_00467f80(int p_slot);
 	void End();
 	void Destroy();
-	void FUN_004698e0();
+	void ReturnMiniFig();
 	void ReturnLights();
-	void FUN_00469c10();
+	void ReturnCameras();
 	void GetDriverPos(sVec3* p_out);
 	// Helpers that fill a menu item description (members: the callers load ecx = this; they do not use it).
 	void MakeTickMenuItem(int p_a, sCarBuilderItemDesc* p_desc);
@@ -125,8 +125,8 @@ public:
 	void GoBackToScrollingMenu();
 	void DisableMenuItems();
 	void SetBricksLeftText();
-	int FUN_0046a000(int* p_out);
-	int FUN_0046a040();
+	int GetState(int* p_out);
+	int GetChooseBrickState();
 	int GetChassisIndexFromChassisName(const char* p_name);
 
 	int m_unk0x00;                      // 0x00

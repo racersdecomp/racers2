@@ -37,7 +37,7 @@ struct sTerrainDesc {
 };
 
 // GLOBAL: LEGORACERS2 0x67b670
-cTerrain2Factory g_terrain2Factory = cTerrain2Factory("cTerrain2");
+cRegisterTerrain2 g_terrain2Factory = cRegisterTerrain2("cTerrain2");
 
 // GLOBAL: LEGORACERS2 0x5367e8
 const float g_terrain2HeightScale = 0.015564915f;
@@ -46,7 +46,7 @@ const float g_terrain2HeightScale = 0.015564915f;
 const float g_terrain2HeightSum = 7.138562f;
 
 // FUNCTION: LEGORACERS2 0x4c81b0
-cObject* cTerrain2Factory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterTerrain2::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cTerrain2(p_desc);
 }
@@ -160,7 +160,7 @@ void cTerrain2::FUN_004a2f10()
 	if ((m_flags & 0x800000) == 0) {
 		sFileName path;
 		char name[0x80];
-		m_unk0x48 = new cTerrain2Unk0x5367f0(this, g_unk0x553888, sVec3C(0.0f, 0.0f, 0.0f), sTerrainQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0);
+		m_unk0x48 = new cRenderTerrain(this, g_unk0x553888, sVec3C(0.0f, 0.0f, 0.0f), sTerrainQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0);
 
 		m_unk0x4a0c = g_renderer->FUN_004be050(&m_material, 1);
 		m_unk0x4a08 = new cRenderGroup;
@@ -227,10 +227,10 @@ void cTerrain2::FUN_004a2f10()
 			m_dir.GetFileName(&occName, "Occlusion Data");
 			cOcclusionDeterminer* occ = new cOcclusionDeterminer(occName.m_name, this, 0x20, 0);
 			m_unk0x4a84 = occ;
-			FUN_004cb470();
+			SetupMipDists();
 		}
 		else {
-			sTgaImage tga;
+			cTGABitmap tga;
 			sFileName mapName;
 			m_dir.GetFileName(&mapName, "HeightMap.tga");
 			tga.LoadFile(mapName.m_name, 1);
@@ -317,7 +317,7 @@ void cTerrain2::FUN_004a2f10()
 			mm = cMemorySystem::GetMemorySys();
 			mm->Free(m_points);
 			m_points = 0;
-			FUN_004cb470();
+			SetupMipDists();
 			CreateMipLevels();
 			CreateMipEdges();
 			CreateMip4Accels(0);
@@ -381,9 +381,9 @@ cRenderObject::cRenderObject(cObject* p_owner, const sFileName& p_name, const sV
 }
 
 // FUNCTION: LEGORACERS2 0x4c8f90
-void cTerrain2Unk0x5367f0::Render()
+void cRenderTerrain::Render()
 {
-	sName24 name(m_unk0xe4->m_name.m_name);
+	String24 name(m_unk0xe4->m_name.m_name);
 	int handle = TimeBar_Start(name);
 	g_renderer->VTable0xf8(m_unk0xe4);
 	TimeBar_Stop(handle);
@@ -433,7 +433,7 @@ void cTerrain2::ShutDownObject()
 			int offset = i * 0x20;
 			int count = i + 1;
 			do {
-				sTerrainMip* mip = (sTerrainMip*) ((char*) m_tiles + offset + 0x90);
+				sMapGrid* mip = (sMapGrid*) ((char*) m_tiles + offset + 0x90);
 				cMemorySystem* mm = cMemorySystem::GetMemorySys();
 				mm->Free(mip->m_edges);
 				offset -= 0x20;
@@ -547,7 +547,7 @@ void cTerrain2::CalcSurfaceNormal(sVec3* p_out, unsigned int p_x, int p_y)
 // FUNCTION: LEGORACERS2 0x4c9370
 void cTerrain2::CreateLayerAlphaTempInf(unsigned char** p_out)
 {
-	sTgaImage layers[16];
+	cTGABitmap layers[16];
 	int i;
 	for (i = 0; i < m_unk0x134; i++) {
 		char name[0x80];
@@ -599,7 +599,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 	int cellsZ = lastZ / m_tilesY;
 	int index = 0;
 
-	sTgaImage alpha;
+	cTGABitmap alpha;
 	char path[0x200];
 	strcpy(path, m_dir.m_name);
 	strcat(path, "\\alpha1.tga");
@@ -663,15 +663,15 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 
-		FUN_004ca630(tile->m_originX, tile->m_originY, minH, &tile->m_corner[0].m_pos);
-		FUN_004ca630(tile->m_originX, tile->m_originY, maxH, &tile->m_corner[1].m_pos);
-		FUN_004ca630(tile->m_originX + cellsX, tile->m_originY, minH, &tile->m_corner[2].m_pos);
-		FUN_004ca630(tile->m_originX + cellsX, tile->m_originY, maxH, &tile->m_corner[3].m_pos);
-		FUN_004ca630(tile->m_originX, tile->m_originY + cellsZ, minH, &tile->m_corner[4].m_pos);
-		FUN_004ca630(tile->m_originX, tile->m_originY + cellsZ, maxH, &tile->m_corner[5].m_pos);
-		FUN_004ca630(tile->m_originX + cellsX, tile->m_originY + cellsZ, minH, &tile->m_corner[6].m_pos);
-		FUN_004ca630(tile->m_originX + cellsX, tile->m_originY + cellsZ, maxH, &tile->m_corner[7].m_pos);
-		FUN_004ca630(m_tileW / 2 + tile->m_originX, m_tileH / 2 + tile->m_originY, (minH + maxH) / 2, &tile->m_centre);
+		GetVertexPos(tile->m_originX, tile->m_originY, minH, &tile->m_corner[0].m_pos);
+		GetVertexPos(tile->m_originX, tile->m_originY, maxH, &tile->m_corner[1].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, minH, &tile->m_corner[2].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY, maxH, &tile->m_corner[3].m_pos);
+		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, minH, &tile->m_corner[4].m_pos);
+		GetVertexPos(tile->m_originX, tile->m_originY + cellsZ, maxH, &tile->m_corner[5].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, minH, &tile->m_corner[6].m_pos);
+		GetVertexPos(tile->m_originX + cellsX, tile->m_originY + cellsZ, maxH, &tile->m_corner[7].m_pos);
+		GetVertexPos(m_tileW / 2 + tile->m_originX, m_tileH / 2 + tile->m_originY, (minH + maxH) / 2, &tile->m_centre);
 	}
 
 	int cells = tileH * tileW;
@@ -1004,7 +1004,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					int x = tile->m_originX + xi * 8;
 					int z = tile->m_originY + zi * 8;
 					sVec3 pos;
-					FUN_004ca630(x, z, point->m_height, &pos);
+					GetVertexPos(x, z, point->m_height, &pos);
 					vb->VTable0x78(&pos);
 					sVec3 normal;
 					normal.m_x = (float) point->m_unk0x02 * 127.0f;
@@ -1050,7 +1050,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 }
 
 // FUNCTION: LEGORACERS2 0x4ca630
-void cTerrain2::FUN_004ca630(int p_x, int p_y, unsigned short p_h, sVec3* p_out)
+void cTerrain2::GetVertexPos(int p_x, int p_y, unsigned short p_h, sVec3* p_out)
 {
 	p_out->m_x = (float) (p_x - (m_width >> 1));
 	p_out->m_z = (float) (p_y - (m_height >> 1));
@@ -1065,7 +1065,7 @@ void cTerrain2::CreateMipLevels()
 {
 	int level;
 	for (level = 1; level < 4; level++) {
-		sTerrainMip* prev = &m_tiles[0].m_mip[level - 1];
+		sMapGrid* prev = &m_tiles[0].m_mip[level - 1];
 		if ((prev->m_width - 1) * (prev->m_height - 1) <= 4) {
 			m_unk0x4aec = level;
 			return;
@@ -1081,9 +1081,9 @@ void cTerrain2::CreateMipLevels()
 		sTerrainPoint* data = (sTerrainPoint*) mm->GetMemory(h * w * m_tileCount * 8, "MipX sHMapPoint Data");
 		sTerrainTile* tiles = m_tiles;
 		for (int t = 0; t < m_tileCount; t++) {
-			sTerrainMip* mip = &tiles[t].m_mip[level];
+			sMapGrid* mip = &tiles[t].m_mip[level];
 			mip->m_data = &data[t * h * w];
-			sTerrainMip* src = &tiles[t].m_mip[level - 1];
+			sMapGrid* src = &tiles[t].m_mip[level - 1];
 			mip->m_width = (short) w;
 			mip->m_height = (short) h;
 			mip->m_edges = 0;
@@ -1093,7 +1093,7 @@ void cTerrain2::CreateMipLevels()
 			}
 			for (int x = 0; x < w; x++) {
 				for (int y = 0; y < h; y++) {
-					FUN_004cab90(mip, src, x, y);
+					CreateMipVertex(mip, src, x, y);
 				}
 			}
 		}
@@ -1114,7 +1114,7 @@ void cTerrain2::FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, i
 	// Writes the positions of one tile's height points (or, for level -1, of its four corners) into p_out.
 	sTerrainTile* tile = GetGridInfo(p_x, p_y);
 	unsigned int level = p_level & ((p_level < 0) - 1);
-	sTerrainMip* mip = &tile->m_mip[level];
+	sMapGrid* mip = &tile->m_mip[level];
 	int originX = tile->m_originX - (m_width >> 1);
 	unsigned short* points = (unsigned short*) mip->m_data;
 	int originZ = tile->m_originY - (m_height >> 1);
@@ -1157,7 +1157,7 @@ void cTerrain2::FUN_004ca880(cSourceVertexBuffer* p_out, int p_level, int p_x, i
 }
 
 // FUNCTION: LEGORACERS2 0x4cab90
-void FUN_004cab90(sTerrainMip* p_dst, sTerrainMip* p_src, int p_x, int p_y)
+void CreateMipVertex(sMapGrid* p_dst, sMapGrid* p_src, int p_x, int p_y)
 {
 	int kernel[9];
 	int weights[9];
@@ -1280,8 +1280,8 @@ void cTerrain2::CreateMipEdges()
 			for (int y = 0; y < m_tilesY; y++, tileIndex++) {
 				sTerrainTile* tile = &m_tiles[tileIndex];
 				GetGridInfo(x, y);
-				sTerrainMip* left = 0;
-				sTerrainMip* up = 0;
+				sMapGrid* left = 0;
+				sMapGrid* up = 0;
 				if (x > 0) {
 					left = &GetGridInfo(x - 1, y)->m_mip[i];
 				}
@@ -1290,7 +1290,7 @@ void cTerrain2::CreateMipEdges()
 					up = &GetGridInfo(x, y - 1)->m_mip[i];
 				}
 
-				sTerrainMip* mip = &tile->m_mip[i];
+				sMapGrid* mip = &tile->m_mip[i];
 				mip->m_unk0x12 = height;
 				mip->m_unk0x16 = -1;
 				mip->m_unk0x14 = -1;
@@ -1319,7 +1319,7 @@ void cTerrain2::CreateMipEdges()
 }
 
 // FUNCTION: LEGORACERS2 0x4cb100
-void sTerrainMip::FUN_004cb100(sTerrainMip* p_next)
+void sMapGrid::FUN_004cb100(sMapGrid* p_next)
 {
 	int i = 0;
 	m_flags.m_unk0x03 = 0;
@@ -1377,7 +1377,7 @@ void sTerrainMip::FUN_004cb100(sTerrainMip* p_next)
 }
 
 // FUNCTION: LEGORACERS2 0x4cb340
-void sTerrainMip::SetMipEdges(const sTerrainEdgeFlags* p_flags)
+void sMapGrid::SetMipEdges(const sTerrainEdgeFlags* p_flags)
 {
 	if (*(const int*) p_flags != *(const int*) &m_flags) {
 		int i;
@@ -1439,7 +1439,7 @@ void sTerrainMip::SetMipEdges(const sTerrainEdgeFlags* p_flags)
 }
 
 // FUNCTION: LEGORACERS2 0x4cb470
-void cTerrain2::FUN_004cb470()
+void cTerrain2::SetupMipDists()
 {
 	int count = m_tileCount;
 	float diagonal = 0.0f;
@@ -1519,7 +1519,7 @@ void cTerrain2::SetupDynamicMipDists()
 sTerrainPoint* cTerrain2::GetHeightmapPoint(int p_x, int p_y)
 {
 	sTerrainTile* tile = GetHeightMapGrid(p_x, p_y);
-	sTerrainMip* mip = &tile->m_mip[0];
+	sMapGrid* mip = &tile->m_mip[0];
 	int dx = p_x - tile->m_originX;
 	int dy = p_y - tile->m_originY;
 	mip->SetMipEdges(&g_terrainNoEdges);
@@ -1650,7 +1650,7 @@ void cTerrain2::FUN_004cb780(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSu
 }
 
 // FUNCTION: LEGORACERS2 0x4cbaa0
-void cTerrain2::FUN_004cbaa0(sTgaImage* p_image, int p_index, unsigned char p_value)
+void cTerrain2::FUN_004cbaa0(cTGABitmap* p_image, int p_index, unsigned char p_value)
 {
 	int tilesX = m_tilesX;
 	int width = p_image->m_width;
@@ -1766,7 +1766,7 @@ void cTerrain2::GetTerrainHoles()
 		path.MakeNameTemporary();
 	}
 
-	sTgaImage image;
+	cTGABitmap image;
 	if (image.LoadFile(path.m_name, 0) == 0) {
 		int x = 0;
 		if (m_width > 0) {
@@ -1880,7 +1880,7 @@ void cTerrain2::WriteTerrainData()
 		int data = levelData[j];
 		sTerrainTile* tiles = m_tiles;
 		for (t = 0; t < m_tileCount; t++) {
-			sTerrainMip& mip = tiles[t].m_mip[j];
+			sMapGrid& mip = tiles[t].m_mip[j];
 			*(int*) &mip.m_data -= data;
 			*(int*) &mip.m_edges -= edges;
 		}
@@ -1893,7 +1893,7 @@ void cTerrain2::WriteTerrainData()
 		int data = levelData[j];
 		sTerrainTile* tiles = m_tiles;
 		for (t = 0; t < m_tileCount; t++) {
-			sTerrainMip& mip = tiles[t].m_mip[j];
+			sMapGrid& mip = tiles[t].m_mip[j];
 			*(int*) &mip.m_data += data;
 			*(int*) &mip.m_edges += edges;
 		}
@@ -2013,7 +2013,7 @@ void cTerrain2::ReadTerrainData()
 		int data = levelData[j];
 		sTerrainTile* tile = m_tiles;
 		for (int t = 0; t < m_tileCount; t++) {
-			sTerrainMip* mip = &tile[t].m_mip[j];
+			sMapGrid* mip = &tile[t].m_mip[j];
 			*(int*) &mip->m_data += data;
 			*(int*) &mip->m_edges += edges;
 		}

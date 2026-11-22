@@ -41,7 +41,7 @@ const float g_k0x52f728 = 0.25f;
 const float g_unk0x55e188 = 1.0f / g_k0x52f728;
 
 // GLOBAL: LEGORACERS2 0x55e1a0
-sName24 g_unk0x55e1a0 = sName24("noname");
+String24 g_unk0x55e1a0 = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x52f72c
 const float g_k0x52f72c = 5.0f;
@@ -119,7 +119,7 @@ sUnk0x554474::~sUnk0x554474()
 void sUnk0x554474::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
-	sStartLightsManagerDesc desc(sObjectDescHeader(2, sName24("Start of Race Manager"), sName24(g_unk0x553888)));
+	sStartLightsManagerDesc desc(sObjectDescHeader(2, String24("Start of Race Manager"), String24(g_unk0x553888)));
 	m_unk0x6c = new cStartOfRace((sObjectDesc*) &desc);
 	m_unk0x6c->FUN_004a2f10();
 	unsigned int& flags = m_unk0x6c->m_flags;
@@ -185,7 +185,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		}
 
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			g_unk0x5543f8.FUN_0040a150((cGmPlayerObj*) gpRaceData->m_players[i], m_unk0x60 == 0);
+			g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], m_unk0x60 == 0);
 			FUN_inline_Racer(i)->SetIgnoreControllerInputs(0);
 		}
 
@@ -246,10 +246,10 @@ int sUnk0x554474::VTable0x18(float p_time)
 				if (state->m_lap > state->m_laps) {
 					if ((FUN_inline_Session()->m_serverState >= 7 && FUN_inline_Session()->m_serverState < 10) ||
 						(FUN_inline_Session()->m_clientState >= 9 && FUN_inline_Session()->m_clientState < 12)) {
-						FUN_inline_Session()->FUN_00494d10(*(int*) ((char*) racer + 0x5c));
+						FUN_inline_Session()->NetworkRacerFinished(*(int*) ((char*) racer + 0x5c));
 					}
 					else {
-						g_unk0x5543f8.FUN_0040a150((cGmPlayerObj*) racer, 0);
+						g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) racer, 0);
 						racer->SetRacerControl(2);
 					}
 				}
@@ -280,7 +280,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		SetCinematicsEnabled(1);
 		gpInputSystem->VTable0x00(0);
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			g_unk0x5543f8.FUN_0040a150((cGmPlayerObj*) gpRaceData->m_players[i], 0);
+			g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 0);
 		}
 
 		if (FUN_004b4a60("/savecontroldata")) {
@@ -295,7 +295,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		else {
 			m_time = 0;
 			m_unk0x78 = PriorToUpdatingCarUpgradeStatusDecideWhetherOrNotToPlayEndOfRaceScripts();
-			m_unk0x70 = (sUnk0x554474Sub0x70*) g_unk0x554470->FUN_0042a7e0();
+			m_unk0x70 = (sUnk0x554474Sub0x70*) g_unk0x554470->InformRaceHasFinished();
 		}
 
 		if (gpRaceData->m_unk0x00 == 2) {
@@ -349,7 +349,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 	}
 	case 5:
 		AdjustDynamicCatchup();
-		if (FUN_inline_Session()->FUN_00494d80() != 0) {
+		if (FUN_inline_Session()->CanEndRace() != 0) {
 			m_time = 0;
 			m_state = 4;
 			return 1;
@@ -409,7 +409,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 				racer->SetIgnoreControllerInputs(1);
 			}
 
-			if (g_unk0x554484->FUN_004117a0() != 0) {
+			if (g_unk0x554484->DoINeedToPlayTheCredits() != 0) {
 				RestartRace(1);
 				return 1;
 			}
@@ -892,7 +892,7 @@ inline void sGmTextSlot::FitToScreenWidth()
 	if (m_text != 0) {
 		float width = m_text->m_width;
 		if (width > 0.9f) {
-			m_text->SetScale((m_text->FUN_004b3ea0() / width) * 0.9f);
+			m_text->SetScale((m_text->GetScale() / width) * 0.9f);
 		}
 	}
 }
@@ -1024,7 +1024,7 @@ void sUnk0x554474::EndRace(int p_flag)
 
 	GetRandomWrapper()->m_unk0x48 = 0;
 	g_unk0x554480->ClearAllHUDs();
-	m_unk0x64->FUN_004bc160();
+	m_unk0x64->ResetCheckPointSystem();
 	m_unk0x6c->FUN_004107b0();
 	if (gpRaceData->m_unk0x00 == 2) {
 		gpNetworkManager->VTable0x84(0);
@@ -1052,11 +1052,11 @@ void sUnk0x554474::RestartRace(int p_a)
 	m_unk0x60 = p_a;
 	EndRace(0);
 	FUN_004af2f0(1)->VTable0x50(2);
-	m_state = g_unk0x554484->FUN_004117a0() != 0 ? 12 : 0;
+	m_state = g_unk0x554484->DoINeedToPlayTheCredits() != 0 ? 12 : 0;
 }
 
 // FUNCTION: LEGORACERS2 0x40e870
-void sUnk0x554474::FUN_0040e870(int p_a, int p_b, int p_c)
+void sUnk0x554474::NextRace(int p_a, int p_b, int p_c)
 {
 	if (p_c != -1) {
 		gpRaceData->m_unk0x14 = p_c;
@@ -1098,7 +1098,7 @@ void sUnk0x554474::QuitRace(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x40e970
-void sUnk0x554474::FUN_0040e970(int p_a)
+void sUnk0x554474::QuitRaceToBonus(int p_a)
 {
 	EndRace(1);
 	gpRaceData->m_unk0x10 = p_a + 1;

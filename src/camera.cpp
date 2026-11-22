@@ -18,7 +18,7 @@ static const float c_pi = 3.1415927f;
 
 
 // GLOBAL: LEGORACERS2 0x679e98
-cCameraFactory g_cameraFactory;
+cRegisterCamera g_cameraFactory;
 
 // The camera last made current by Use.
 // GLOBAL: LEGORACERS2 0x679ef0
@@ -30,7 +30,7 @@ int g_unk0x679ef4 = 0;
 
 
 // FUNCTION: LEGORACERS2 0x4b9a70
-cObject* cCameraFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterCamera::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	sCameraDesc* desc = (sCameraDesc*) p_desc;
 
@@ -48,7 +48,7 @@ cObject* cCameraFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9ae0
-int cCameraFactory::VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p_dV)
+int cRegisterCamera::VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p_dV)
 {
 	int p_desc = (int) p_descV;
 	int p_b = (int) p_bV;
@@ -57,25 +57,25 @@ int cCameraFactory::VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p
 		return 0;
 	}
 
-	sName24* name = &((sObjectDesc*) p_desc)->m_name;
+	String24* name = &((sObjectDesc*) p_desc)->m_name;
 
 	if (!strcmp(name->m_name, "Camera")) {
-		*name = sName24("Camera 1");
+		*name = String24("Camera 1");
 		return 1;
 	}
 
 	if (!strcmp(name->m_name, "Camera (2)")) {
-		*name = sName24("Camera 2");
+		*name = String24("Camera 2");
 		return 1;
 	}
 
 	if (!strcmp(name->m_name, "Camera (3)")) {
-		*name = sName24("Camera 3");
+		*name = String24("Camera 3");
 		return 1;
 	}
 
 	if (!strcmp(name->m_name, "Camera (4)")) {
-		*name = sName24("Camera 4");
+		*name = String24("Camera 4");
 		return 1;
 	}
 
@@ -333,13 +333,13 @@ int cCamera::VTable0x20()
 		if (target) {
 			switch (VTable0x54()) {
 			case 0:
-				return FUN_004baa90(target);
+				return LookFromObjectCentre(target);
 			case 1:
 				return FUN_004bab60(target);
 			case 3:
 				return FlyCamera();
 			case 2:
-				return FUN_004bac80(target);
+				return CameraBackAbove(target);
 			case 4: {
 				cMobileBody* other = (cMobileBody*) m_unk0x184->m_unk0x54;
 				return PointAtObjectFromHost(other, target);
@@ -366,7 +366,7 @@ void cCamera::FUN_004ba9f0()
 }
 
 // FUNCTION: LEGORACERS2 0x4baa90
-int cCamera::FUN_004baa90(cMobileBody* p_target)
+int cCamera::LookFromObjectCentre(cMobileBody* p_target)
 {
 	sQuat* other = VTable0x5c();
 	sQuat rot;
@@ -425,7 +425,7 @@ void cCamera::VTable0x64(float* p_back, float* p_up)
 }
 
 // FUNCTION: LEGORACERS2 0x4bac80
-int cCamera::FUN_004bac80(cMobileBody* p_target)
+int cCamera::CameraBackAbove(cMobileBody* p_target)
 {
 	sMatrix33* matrix = p_target->GetMatrix();
 	sVec3C dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);

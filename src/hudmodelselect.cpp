@@ -121,7 +121,7 @@ void cCarSelect::FUN_0042b900(sHudModel* p_model)
 }
 
 // FUNCTION: LEGORACERS2 0x42b920
-void cCarSelect::FUN_0042b920(int p_index)
+void cCarSelect::SetCurrCar(int p_index)
 {
 	m_current = p_index;
 	sQuat rot;
@@ -131,7 +131,7 @@ void cCarSelect::FUN_0042b920(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x42b990
-int cCarSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
+int cCarSelect::VTable0x10(int* p_out, sEdgeControlData* p_a)
 {
 	*p_out = -1;
 	if (!m_unk0x48) {

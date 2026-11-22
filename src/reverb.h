@@ -15,7 +15,7 @@ struct sReverbAreaParams {
 	float m_unk0x34;     // 0x34 reverb parameter (passed to the sound manager)
 	float m_unk0x38;     // 0x38 reverb parameter
 	int m_effect;      // 0x3c reverb effect
-	int m_unk0x40;     // 0x40 matched against the camera test (see cReverbAreaManager::FUN_0043dc40)
+	int m_unk0x40;     // 0x40 matched against the camera test (see cReverbAreaManager::GetReverbArea)
 };
 
 // Parameters of a cReverbInit in its description.
@@ -28,8 +28,8 @@ struct sReverbInitParams {
 
 // Sound manager (FUN_004af2f0(1)): slot 0x28 sets the reverb. cPS2SoundInterface, soundmanager.h.
 
-// Bit set with one bit (or all bits for 0xfc) set. Constructor 0x43d260; probably cBitSet's own.
-struct sBitSetInit : public cBitSet {
+// Bit set with one bit (or all bits for 0xfc) set. Constructor 0x43d260; probably cLayerMask's own.
+struct sBitSetInit : public cLayerMask {
 	sBitSetInit(unsigned char p_group);
 };
 
@@ -104,13 +104,13 @@ public:
 	int IsOutsideAllAreas(cObject* p_listener);
 	int FUN_0043d870(int p_index, sVec3 p_pos);
 	int VTable0x18(float p_time);
-	void FUN_0043dad0(int p_index, cReverbArea* p_area);
-	void FUN_0043db30(int p_index, int p_flag);
-	void FUN_0043dba0();
+	void EnterArea(int p_index, cReverbArea* p_area);
+	void LeaveArea(int p_index, int p_flag);
+	void EnterPauseMode();
 	void FUN_0043dbc0();
 	void FUN_0043dbf0(int p_index, const sVec3* p_pos);
 	void FUN_0043dc30();
-	cReverbArea* FUN_0043dc40(const sVec3* p_pos);
+	cReverbArea* GetReverbArea(const sVec3* p_pos);
 
 	int m_numAreas;               // 0x58
 	cReverbArea* m_areas[8];      // 0x5c
@@ -198,25 +198,25 @@ inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 }
 
 // VTABLE: LEGORACERS2 0x5311d8
-class cReverbAreaFactory : public cObjectFactory {
+class cRegisterReverbArea : public cObjectFactory {
 public:
-	cReverbAreaFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterReverbArea(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // VTABLE: LEGORACERS2 0x5311e8
-class cReverbGatewayFactory : public cObjectFactory {
+class cRegisterReverbGateway : public cObjectFactory {
 public:
-	cReverbGatewayFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterReverbGateway(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // VTABLE: LEGORACERS2 0x531298
-class cReverbInitFactory : public cObjectFactory {
+class cRegisterReverbInit : public cObjectFactory {
 public:
-	cReverbInitFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterReverbInit(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };

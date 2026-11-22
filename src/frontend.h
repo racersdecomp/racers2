@@ -103,12 +103,12 @@ struct sFrontEndTexEntry {
 	sFrontEndPoint m_uv[2];
 };
 
-// The input record the manager forwards is inputstate.h sInputDeviceRecord (m_buttons, m_pressed
+// The input record the manager forwards is inputstate.h sEdgeControlData (m_buttons, m_pressed
 // (bit 0 accept, 0x202 back, 0x42 ...), m_stick, m_stickPressed (bit 2 up, bit 3 down)); the input
 // manager is cSecondaryControls; the mouse (cSecondaryManager + 0x7c) cMouseControl.
 
 // The record used to start out zeroed (the w/g36 placeholder had a constructor storing 0 from the last field down).
-inline void FUN_inline_ClearInput(sInputDeviceRecord* p_rect)
+inline void FUN_inline_ClearInput(sEdgeControlData* p_rect)
 {
 	p_rect->m_stickPressed = 0;
 	p_rect->m_stick = 0;
@@ -147,11 +147,11 @@ struct sFeNetState {
 	int m_unk0x2a84;     // 0x2a84
 	void FUN_004938b0();
 	void FUN_00493930();
-	int FUN_004939c0(int p_a);
+	int ConnectToServer(int p_a);
 	int StartServer();
-	void FUN_004943b0();
+	void ServerStartingPreRace();
 	void FUN_00493970();
-	void FUN_004938f0();
+	void StartClient();
 };
 #define FE_NET ((sFeNetState*) g_unk0x5544b0)
 
@@ -239,18 +239,18 @@ public:
 
 	void ModeInitialise(int p_flag);
 	void ModeShutDown(int p_flag);
-	void FUN_0041c6d0();
+	void FixUpFonts();
 	void CreateMenuItems(int p_flag);
 	void DestroyMenuItems(int p_flag);
 	void CreateUbiquitousMenuItems();
 	void DestroyUbiquitousMenuItems();
 	void CreateSecondaryOnlyMenuItems();
-	void FUN_0041cab0();
-	unsigned int UpdateMenu(float p_dt, int p_item, sInputDeviceRecord* p_extra, cSecondaryControls* p_input);
+	void DestroySecondaryOnlyMenuItems();
+	unsigned int UpdateMenu(float p_dt, int p_item, sEdgeControlData* p_extra, cSecondaryControls* p_input);
 	int UpdateMenuFade(float p_dt);
 	void UpdateMenuTab(int p_flag);
 	void SetUpMenuTab(int p_a, int p_b, int p_c, float* p_pos, float* p_size);
-	void FUN_0041dbf0(int p_screen, int p_item, int p_transient);
+	void PushMenu(int p_screen, int p_item, int p_transient);
 	void PopMenu(int p_flag, int p_count);
 	void FUN_0041dd30();
 	void FUN_0041dd50(int p_screen, int p_item);
@@ -265,7 +265,7 @@ public:
 	int SelectMenuItem();
 	void NotifyLoadSaveHasFinished(int p_flag);
 	void SaveMenuData();
-	int FUN_00422b30(sInputDeviceRecord* p_rect, int* p_hit, int* p_item);
+	int UpdateLeftRightMenuItems(sEdgeControlData* p_rect, int* p_hit, int* p_item);
 	void UpdateDynamicMenuOptions(void* p_input);
 	void SetUpNetworkSessionsMenu();
 	void SetControlsActive(int p_flag);
@@ -278,14 +278,14 @@ public:
 	int FUN_00423090(float* p_pos, float* p_size);
 	void FUN_004230d0(float* p_pos, float* p_size);
 	float GetMaxTrackNameWidth(int p_group, cTextString* p_text);
-	int FUN_004231d0();
+	int GetParentMenuType();
 	int FUN_00423200();
 	int GetRootMenuType();
 	void FindMenuBounds(); // 721 bytes, not attempted (parameters unknown)
 	float FUN_00423540(float p_a, float p_b);
 	void HighlightItem(int p_index, int p_selected);
 	void StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
-	void FUN_004236a0(const sVec2* p_min, const sVec2* p_max);
+	void SetMenuClipWindow(const sVec2* p_min, const sVec2* p_max);
 	void SetTabClipWindow(const sVec2* p_min, const sVec2* p_max);
 	float FUN_00423770(int p_id);
 	float FUN_004237a0(int p_id);
@@ -293,9 +293,9 @@ public:
 	int FUN_00423810(int p_id);
 	int FUN_00423840(int p_id);
 	int FUN_00423870(int p_id);
-	int FUN_004238a0(int p_id, int p_value);
-	int FUN_004238e0(int p_id, int* p_out);
-	int FUN_00423940(int p_id, int* p_out);
+	int GetMiniFigInfo(int p_id, int p_value);
+	int GetCCData(int p_id, int* p_out);
+	int GetNameEntryString(int p_id, int* p_out);
 	int FUN_00423980(int p_id, int p_value);
 
 	sFrontEndLevel m_stack[16];   // 0x58 screen stack, see Level()
