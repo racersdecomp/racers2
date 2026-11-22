@@ -1358,9 +1358,8 @@ void cLegoSkeleton::VTable0x10(int p_contact_arg)
 			}
 
 			if (contact->m_unk0x00.m_y < g_unk0x531c8c) {
-				Vector* hit = contact->m_unk0x28->GetPos();
+				Vector v = *contact->m_unk0x28->GetPos();
 				cLegoMiniFig* owner = m_unk0x39c;
-				Vector v = *hit;
 				v.m_x += contact->m_unk0x00.m_x;
 				v.m_y += contact->m_unk0x00.m_y;
 				v.m_z += contact->m_unk0x00.m_z;
