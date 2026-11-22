@@ -2,7 +2,7 @@
 """regscreen_il.py - inverse search on the back end's INPUT: is there ANY edit of one function's IL, of a kind a
 source change could produce, that makes c2 emit the original's bytes? (cx20; builds on tools/c2replay.py)
 
-  python tools/regscreen_il.py UNIT.cpp:0xADDR [...] [--out F.tsv] [--jobs N] [--pairs] [--max N] [--set-root DIR]
+  python tools/regscreen_il.py UNIT.cpp:0xADDR [...] [--out F.tsv] [--jobs N] [--pairs] [--max N] [--kinds a,b] [--set-root DIR]
 
 For each function: the unit is captured once (c2replay capture), the function's postfix IL is decoded, and every
 edit below is applied ONE AT A TIME (`--pairs`: also every pair of commute edits when there are <= 14 sites), c2 is run
@@ -119,7 +119,7 @@ def search(spec, a, sc, outf, lock):
         C.capture(unit, out=d, quiet=True)
     u = IL.Unit(d)
     f = u.find(fn)
-    toks, _ = u.body(f)
+    toks, syms = u.body(f)
     ex = u.data['ex']
     eds, skipped = edits(toks, ex)
     jobs = [('null', 0, 'no edit', {'ex': ex})] + [(k, s, ds, {'ex': b}) for k, s, ds, b in eds]
@@ -137,14 +137,42 @@ def search(spec, a, sc, outf, lock):
                 lo, hi = sp[j]
                 b = x[3][:lo] + y[3][lo:hi] + x[3][hi:]
                 jobs.append(('commute2', i * 100 + j, x[2] + ' + ' + y[2], {'ex': b}))
+    # swapstmt: two neighbouring simple assignment statements change places. A statement = the tokens from one
+    # 0x4f/1 marker to the next; a simple one ends in an assign (0x4b), holds no block / jump / label token and no
+    # label key. Marker-only segments between the two stay where they are. (c2replay_mut's swapstmt wants the two
+    # statements byte-adjacent, which the marker in between prevents: 0 pairs on the positive control.)
+    labels = set(r.f['key'] for r in syms if r.kind == 3)
+    segs, cur = [], []
+    for t in toks:
+        if t.op == 0x4f:
+            if cur:
+                segs.append(cur)
+            cur = [t]
+        elif cur:
+            cur.append(t)
+    if cur:
+        segs.append(cur)
+
+    def simple(s):
+        return (len(s) > 1 and s[-1].op == 0x4b and getattr(s[0], 'sub', None) == 1
+                and not any(t.op in (0x53, 0x54, 0x4d, 0x4c, 0x4e) for t in s)
+                and not any(p[2] in labels for t in s for p in t.keys()))
     at = 0
-    while at < 200:
-        try:
-            F, _, desc, files = M.mutate(d, fn, 'swapstmt', 0, at)
-        except (IndexError, IL.FormatError, SystemExit, StopIteration):
-            break
-        jobs.append(('swapstmt', at, desc, files))
-        at += 1
+    i = 0
+    while i < len(segs):
+        if simple(segs[i]):
+            j = i + 1
+            while j < len(segs) and len(segs[j]) == 1:
+                j += 1
+            if j < len(segs) and simple(segs[j]):
+                a0, a1, b0, b1 = segs[i][0].off, segs[i][-1].end, segs[j][0].off, segs[j][-1].end
+                new = ex[:a0] + ex[b0:b1] + ex[a1:b0] + ex[a0:a1] + ex[b1:]
+                jobs.append(('swapstmt', at, 'statements %d and %d (tokens at %d, %d) exchanged' % (i, j, a0, b0),
+                             {'ex': new}))
+                at += 1
+        i += 1
+    if a.kinds:
+        jobs = [j for j in jobs if j[0] in a.kinds.split(',') or j[0] == 'null']
     if a.max:
         jobs = jobs[:a.max]
     name = f.f['name']
@@ -202,6 +230,7 @@ def main():
     ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--pairs', action='store_true')
     ap.add_argument('--max', type=int, default=0)
+    ap.add_argument('--kinds', default='', help='comma list of edit kinds to run (default all)')
     ap.add_argument('--set-root', default=os.path.join(ROOT, 'build', 'c2replay', 'regscreen-il'))
     a = ap.parse_args()
     os.makedirs(a.set_root, exist_ok=True)
