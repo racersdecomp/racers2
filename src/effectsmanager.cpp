@@ -36,7 +36,7 @@ void cEffectsManager::InitialiseObject()
 		m_unk0x60->Initialise();
 		m_unk0x68 = new cEffectCameraShaker;
 		m_unk0x68->FUN_00479030a();
-		m_unk0x6c = new cUnk0x47a2d0(0, 0x200, 0x20);
+		m_unk0x6c = new cUnk0x47a2d0(tTyreSkidmarks, 0x200, 0x20);
 		m_unk0x6c->Initialise();
 		m_unk0x70 = new cUnk0x532d00;
 		m_unk0x70->Initialise();

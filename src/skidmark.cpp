@@ -131,7 +131,7 @@ int FUN_0047a2b0(int p_n)
 }
 
 // FUNCTION: LEGORACERS2 0x47a2d0
-cEffectSkidmarks::cEffectSkidmarks(int p_type, int p_maxQuads, int p_capacity)
+cEffectSkidmarks::cEffectSkidmarks(eTrailType p_type, int p_maxQuads, int p_capacity)
 	: m_type(p_type)
 {
 	m_flags = 0;
@@ -275,14 +275,14 @@ void cEffectSkidmarks::Initialise()
 	m_tex = g_renderer->FUN_004be050((sMaterialParams*) &desc, 0);
 
 	switch (m_type) {
-	case 2:
+	case tIceCracks:
 		m_tex1 = g_renderer->LoadTexture("Game Data\\Common\\Textures\\Ice_Cracks\\IceCracks.tga", 0, -1, 1, 1);
 		break;
-	case 1:
+	case tCorkScrewTrail:
 		m_tex1 = g_renderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_01.tga", 0, -1, 1, 1);
 		m_tex2 = g_renderer->LoadTexture("Game Data\\Common\\Textures\\CorkScrew_Furrow_02.tga", 0, -1, 1, 1);
 		break;
-	case 0:
+	case tTyreSkidmarks:
 		m_tex1 = g_renderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\Roadmarks\\Skidmark1.tga", 0, -1, 1, 1);
 		break;
 	}
@@ -370,11 +370,11 @@ int cEffectSkidmarks::VTable0x04()
 float cEffectSkidmarks::FUN_0047a990()
 {
 	switch (m_type) {
-	case 0:
+	case tTyreSkidmarks:
 		return 4.0f;
-	case 1:
+	case tCorkScrewTrail:
 		return 4.0f;
-	case 2:
+	case tIceCracks:
 		return 1.0f;
 	}
 	return 1.0f;
@@ -444,14 +444,14 @@ void cEffectSkidmarks::VTable0x10()
 	delete mesh;
 	m_mesh = 0;
 	switch (m_type) {
-	case 0:
+	case tTyreSkidmarks:
 		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
 		break;
-	case 1:
+	case tCorkScrewTrail:
 		((cRendererView*) gpRenderer)->UnloadTexture(m_tex2, 1);
 		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
 		break;
-	case 2:
+	case tIceCracks:
 		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
 		break;
 	}
@@ -492,7 +492,7 @@ void cEffectSkidmarks::VTable0x0c(int)
 {
 	((cRendererView*) gpRenderer)->VTable0x34();
 	((cRendererView*) gpRenderer)->VTable0x4c(m_mesh);
-	if (m_type == 1) {
+	if (m_type == tCorkScrewTrail) {
 		int* r = (int*) ((cRenderer*) gpRenderer)->GetMaterial(m_mesh->m_unk0x04);
 		r[0x12] = 2;
 		FUN_inline_SetStageTex(&m_mesh->m_layers.m_layers[0], m_tex2);

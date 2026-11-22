@@ -137,10 +137,17 @@ struct sSkidMesh {
 	sModelMeshLayers m_layers; // 0x14 the model's layer list (model.h; mask, count and four stages)
 };
 
+// Kind of trail (PS2 eTrailType): picks the textures and the ribbon shape.
+enum eTrailType {
+	tTyreSkidmarks = 0,
+	tCorkScrewTrail = 1,
+	tIceCracks = 2
+};
+
 // VTABLE: LEGORACERS2 0x533100
 class cEffectSkidmarks : public cUnk0x67a318Client {
 public:
-	cEffectSkidmarks(int p_type, int p_maxQuads, int p_capacity); // 0x47a2d0
+	cEffectSkidmarks(eTrailType p_type, int p_maxQuads, int p_capacity); // 0x47a2d0
 
 	void Initialise();        // 0x47a3f0 initialise
 	int VTable0x04();         // 0x47a8d0 update: counts frames
@@ -168,7 +175,7 @@ public:
 	int m_tex;            // 0x20
 	int m_tex1;           // 0x24
 	int m_tex2;           // 0x28
-	int m_type;           // 0x2c
+	eTrailType m_type;    // 0x2c
 	int m_flags;          // 0x30
 };
 
