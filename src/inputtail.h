@@ -81,6 +81,8 @@ public:
 // VTABLE: LEGORACERS2 0x535914
 class cInputManager {
 public:
+	cInputManager() : m_directInput(0), m_numDevices(0) {}
+
 	virtual int VTable0x00(int p_time);                       // vtable+0x00 0x4af000
 	virtual int VTable0x04();                                 // vtable+0x04 0x4aed30 init
 	virtual void VTable0x08();                                // vtable+0x08 0x4af050 shut down

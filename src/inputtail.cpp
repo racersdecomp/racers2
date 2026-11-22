@@ -2,6 +2,11 @@
 // GLOBAL: LEGORACERS2 0x535910
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
+// match-only name: its .bss bucket (rule D10) puts the 2 pi copy after g_unk0x653080 and g_unk0x653114, as in
+// the original (0x653118); maths.h's g_twoPi would come first.
+// GLOBAL: LEGORACERS2 0x653118
+static const float c_inputTwoPi = c_pi * 2.0f;
+#define LR2_UNIT_TWOPI c_inputTwoPi
 
 #include "maths.h"
 
@@ -32,6 +37,13 @@ static const float c_pi = 3.1415927f;
 
 // GLOBAL: LEGORACERS2 0x53a9f4
 // c_dfDIMouse
+
+// Its initialiser is 0x4aecd0 / 0x4aece0 (the inline constructor), after this unit's 2 pi pair and before 0x4aed00.
+// GLOBAL: LEGORACERS2 0x653080
+cInputManager g_unk0x653080;
+
+// GLOBAL: LEGORACERS2 0x653114
+HRESULT g_unk0x653114;
 
 // DirectInput result check: 1 on success; on failure the original asks the device for its force
 // feedback state (the call is vtable slot 0x54, the message text p_what is unused).
@@ -235,7 +247,6 @@ void cInputDevice::FUN_004af1e0()
 	}
 }
 
-extern cInputManager g_unk0x653080; // 0x653080 (joystick.h)
 class cControllerInputManager;       // controller.h's view of the same object
 
 // GLOBAL: LEGORACERS2 0x549e80
