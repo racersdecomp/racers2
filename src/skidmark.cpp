@@ -493,7 +493,7 @@ void cSkidmark::VTable0x0c(int)
 	((cRendererView*) g_unk0x549dfc)->VTable0x34();
 	((cRendererView*) g_unk0x549dfc)->VTable0x4c(m_mesh);
 	if (m_type == 1) {
-		int* r = (int*) ((cRendererView*) g_unk0x549dfc)->FUN_004c06d0(m_mesh->m_unk0x04);
+		int* r = (int*) ((cUnk0x549dfcView*) g_unk0x549dfc)->FUN_004c06d0(m_mesh->m_unk0x04);
 		r[0x12] = 2;
 		FUN_inline_SetStageTex(&m_mesh->m_layers.m_layers[0], m_tex2);
 		((cRendererView*) g_unk0x549dfc)->VTable0x4c(m_mesh);

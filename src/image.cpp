@@ -125,8 +125,8 @@ int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
 	else {
 		m_flagBits &= 0xfe00;
 		m_unk0x10 = 1;
-		data = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(FUN_inline_DataSize(4), "BitMap Data TGA::LoadFile");
 		m_palette = 0;
+		data = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(FUN_inline_DataSize(4), "BitMap Data TGA::LoadFile");
 		m_data = data;
 		if (header.m_bpp == 0x20) {
 			m_flags.m_bit11 = 1;
