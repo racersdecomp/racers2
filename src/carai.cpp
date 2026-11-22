@@ -11,6 +11,7 @@ static const float c_pi = 3.1415927f;
 #include <math.h>
 #include "objectfactory.h"
 #include "legocar.h"
+#include "tornado.h"
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
@@ -86,9 +87,6 @@ static const float k_unk0x53209c = 25.0f;
 
 // GLOBAL: LEGORACERS2 0x5320a0
 static const float k_unk0x5320a0 = 60.0f;
-
-// 0x533838 (6.0) is the tornado unit's constant (tornado.cpp).
-extern const float g_unk0x533838;
 
 // GLOBAL: LEGORACERS2 0x5320a4
 static const float k_unk0x5320a4 = 26.0f;
@@ -475,7 +473,7 @@ void cCarAIObject::UseNemesis(int p_flag)
 		if (r->m_unk0x48 != 0) {
 			lo = (f - lo) * r->m_float0.FUN_inline_Next01() + lo;
 		}
-		m_unk0x2e4 = lo * 4.0f + (g_unk0x533838 - 1.0f);
+		m_unk0x2e4 = lo * 4.0f + (cWeaponNemesis::m_ReleaseTime - 1.0f);
 	}
 }
 
