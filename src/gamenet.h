@@ -172,7 +172,7 @@ public:
 // Screen / menu objects the session pokes (globals at 0x554478 is battlemanager.h cBattleManager,
 // 0x554474, 0x5544a8).
 
-typedef sUnk0x554474 cNetScreenB; // (startlights.h)
+typedef cRaceManager cNetScreenB; // (startlights.h)
 
 typedef cUnk0x5544a8 cNetScreenC; // (unk5544a8.h)
 
