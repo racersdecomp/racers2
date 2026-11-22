@@ -115,7 +115,7 @@ def main():
         oldmq = os.path.join(tools_old, 'tools', 'mergequeue.py')
         with open(oldmq, 'w', newline='\n') as f:
             f.write(live.stdout if live.returncode == 0 else open(os.path.join(HERE, 'mergequeue.py')).read())
-        for f in ('land.py', 'slots.py'):
+        for f in ('land.py', 'slots.py', 'stalecheck.py'):
             shutil.copy(os.path.join(HERE, f), os.path.join(tools_old, 'tools', f))
         newmq = os.path.join(HERE, 'mergequeue.py')
 
