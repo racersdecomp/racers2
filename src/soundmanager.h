@@ -46,6 +46,7 @@ public:
 	~cSoundUnk0x34(); // 0x4b1000
 
 	void FUN_004b0fc0(); // reset
+	void FUN_004b1010(); // forwards to FUN_004b0fc0 (the destructor's body)
 
 	int m_unk0x00;     // 0x00
 	int m_unk0x04;     // 0x04
