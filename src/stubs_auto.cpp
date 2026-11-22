@@ -113,7 +113,7 @@ _AMMediaType* __stdcall CreateMediaType(const _AMMediaType*)
 	return 0;
 }
 
-// autostub: ?FUN_00473140@@YAPBUDIEFFECT@@HMMM@Z - 0x473140 is annotated at third_party/strmbase/library_folds_auto.h:235
+// autostub: ?FUN_00473140@@YAPBUDIEFFECT@@HMMM@Z - 0x473140 is annotated at third_party/strmbase/library_folds.txt:95
 const DIEFFECT* FUN_00473140(int, float, float, float)
 {
 	return 0;
@@ -165,7 +165,7 @@ float cLegoWeapon::VTable0x54()
 	return 0;
 }
 
-// autostub: ?FUN_004047a0@ciCollisionSystem@@QAEHPAUsUnk0x4f4eb0@@@Z - 0x4047a0 is annotated at third_party/strmbase/library_folds_auto.h:64
+// autostub: ?FUN_004047a0@ciCollisionSystem@@QAEHPAUsUnk0x4f4eb0@@@Z - 0x4047a0 is annotated at third_party/strmbase/library_folds.txt:36
 int ciCollisionSystem::FUN_004047a0(sUnk0x4f4eb0*)
 {
 	return 0;

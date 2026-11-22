@@ -126,11 +126,17 @@ class Generator:
 		sdk = sdk_baseclasses(bdir)
 		self.sdk = lr2ann.HeaderIndex(sorted(glob.glob(os.path.join(sdk, '*.h')))) if sdk and os.path.isdir(sdk) else None
 		self.annotated = {}
-		# library_folds_auto.h (tools/foldsyms.py output of the last link of ANY build dir of this tree) is NOT an
-		# annotation source: with it the stubs of pinned survivors vanish, the relink drops the pin, and the next run
-		# regenerates them (stubs_auto.cpp flipped between builds).
+		# The pinned fold addresses are annotated by tools/foldsyms.py (library_folds_auto.h). That generated file is
+		# rewritten from the last link of ANY build dir of this tree (absent in a fresh tree), so it must not decide
+		# what is annotated: read the committed spec it is generated from instead (same addresses, same in every tree).
 		for p, n, kind, addr, rest in lr2ann.scan(annotation_dirs, exclude=[outpath] + glob.glob(os.path.join(os.path.dirname(srcdir), 'third_party', '*', 'library_folds_auto.h'))):
 			self.annotated.setdefault(addr, (os.path.relpath(p, os.path.dirname(srcdir)).replace('\\', '/'), n))
+		spec = os.path.join(os.path.dirname(srcdir), 'third_party', 'strmbase', 'library_folds.txt')
+		if os.path.exists(spec):
+			for n, line in enumerate(open(spec, encoding='utf-8'), 1):
+				m = re.match(r'(0x[0-9a-fA-F]+)\s', line)
+				if m:
+					self.annotated.setdefault(int(m.group(1), 16), ('third_party/strmbase/library_folds.txt', n))
 		self.fstarts = load_function_starts()
 
 	def include_for_class(self, name):
