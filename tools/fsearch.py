@@ -1645,7 +1645,10 @@ def fwritten(fn, k, calls=True):
     """name token k may be modified there: written() plus a store / ++ / -- through `.m` / `[i]` after it, a method
     call on it, or a bare call argument (it may bind to a non-const reference)"""
     T = fn.toks
-    if written(fn, k):
+    nx1 = T[k + 1].t if k + 1 < len(T) else ''
+    # `&p->m` takes the address of memory, not of `p`; `&v.m` with no call in range cannot store either
+    addr_of_member = k and T[k - 1].t == '&' and (nx1 == '->' or not calls and nx1 in ('.', '['))
+    if written(fn, k) and not (addr_of_member and nx1 not in ASSIGN and nx1 not in ('++', '--')):
         return True
     j = k + 1
     while j < len(T):
@@ -2743,6 +2746,11 @@ def selftest(a):
     check('F1 top of block refused past `d.m_x =`, `h(e)`, an address-taken local',
           not rhas(vs, r'\{ float fs_f\d+ = d\.m_x') and not rhas(vs, r'\{ float fs_f\d+ = e\.m_y') and
           not rhas(vs, r'\{ float fs_f\d+ = x \*') and rhas(vs, r'float (fs_f\d+) = d\.m_x \* p_a; s = \1'))
+    fn, vs = fvars('\tfloat s = 1.5f - (float) *(int*) &p_v->m_n * p_a;\n\tif (p_i) {\n\t\tp_i = 2;\n\t\tk(&p_v->m_x);\n'
+                   '\t\ts = p_v->m_x * p_b + s;\n\t}\n\tp_v->m_y = s;\n', 'F1')
+    check('F1 `&p->m` read is not a write of p (fxclients 0x472b70 form); still blocks via the call',
+          rhas(vs, r'float (fs_f\d+) = \(float\) \*\(int\*\) &p_v->m_n \* p_a; float s = 1\.5f - \1;') and
+          not rhas(vs, r'\{ float fs_f\d+ = p_v->m_x \* p_b;'))
     fn, vs = fvars('\tV d;\n\tfloat s;\n\tfloat t = d.m_x;\n\td.m_x = 1.0f;\n\ts = t;\n\tfloat u = d.m_y;\n'
                    '\tN(d);\n\ts = u + s;\n\tfloat w = p_v->m_z;\n\ts = w + h();\n\tp_v->m_x = s;\n', 'F2')
     check('F2 refused past a member store, a by-reference call, into a statement with a call',
