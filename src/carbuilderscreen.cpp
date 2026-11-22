@@ -966,7 +966,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	}
 
 	case 2:
-		((cBrickManager*) m_object)->Update(*(int*) &p_time, (sBrickInput*) &input);
+		((cBrickManager*) m_object)->Update(p_time, (sBrickInput*) &input);
 		if (input.m_pressed & 1) {
 			int r = ((cBrickManager*) m_object)->FUN_00402050();
 			if (((cBrickManager*) m_object)->PlaceCurrentBrick() != 0) {
