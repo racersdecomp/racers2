@@ -1000,7 +1000,7 @@ int cDisplay::VTable0x0e0(int p_id, sTextureSource* p_source, int, int)
 	}
 	if (!FUN_004d9050(texture, bits)) {
 		texture->VTable0x0c();
-		texture->m_flags &= 0xfffe;
+		texture->m_unk0x06 &= 0xfffe;
 		return 0;
 	}
 	if (m_unk0xc7ed4 == 1) {
@@ -1046,7 +1046,7 @@ int cDisplay::VTable0x0ec(int p_id, sTextureSource* p_source, int, int p_mode)
 		}
 		if (!FUN_004d9050(texture, bits)) {
 			texture->VTable0x0c();
-			texture->m_flags &= 0xfffe;
+			texture->m_unk0x06 &= 0xfffe;
 			return 0;
 		}
 		if (m_unk0xc7ed4 == 1) {
@@ -1089,7 +1089,7 @@ int cDisplay::VTable0x0d4(int p_mode, int p_id, unsigned int p_width, unsigned i
 	}
 	if (!FUN_004d9050(texture, 0)) {
 		texture->VTable0x0c();
-		texture->m_flags &= 0xfffe;
+		texture->m_unk0x06 &= 0xfffe;
 		return 0;
 	}
 	if (m_unk0xc7ed4 == 1) {
@@ -1745,7 +1745,7 @@ void cDisplay::FUN_004db9c0()
 {
 	int i;
 	for (i = 0; i < 800; i++) {
-		if ((m_textures[i].m_flags & 1) && m_textures[i].m_d3dTextures[1]) {
+		if ((m_textures[i].m_unk0x06 & 1) && m_textures[i].m_d3dTextures[1]) {
 			if (m_textures[i].m_d3d.m_cube == 1) {
 				m_textures[i].m_d3dTextures[1]->Release();
 			}
@@ -1858,7 +1858,7 @@ void cDisplay::FUN_004dbbe0()
 	}
 	cTexture* texture = m_textures;
 	for (int n = 800; n != 0; n--, texture++) {
-		if ((texture->m_flags & 1) == 0 || texture->VTable0x18() == 0) {
+		if ((texture->m_unk0x06 & 1) == 0 || texture->VTable0x18() == 0) {
 			continue;
 		}
 		int index;
@@ -1966,7 +1966,7 @@ int cDisplay::FUN_004dc000()
 	int b = 0;
 	int i;
 	for (i = 0; i < 800; i++) {
-		if (m_textures[i].m_flags & 1) {
+		if (m_textures[i].m_unk0x06 & 1) {
 			if (m_textures[i].m_d3d.m_bit2 == 1) {
 				if (!FUN_004d9160(&m_textures[i])) {
 					return 0;
@@ -2000,7 +2000,7 @@ int cDisplay::FUN_004dc000()
 		}
 	}
 	for (a = 0; a < 800; a++) {
-		if ((m_textures[a].m_flags & 1) && (m_textures[a].m_d3dFlags & 5) == 0) {
+		if ((m_textures[a].m_unk0x06 & 1) && (m_textures[a].m_d3dFlags & 5) == 0) {
 			if (!FUN_004d9160(&m_textures[a])) {
 				return 0;
 			}
@@ -2124,7 +2124,7 @@ int cDisplay::VTable0x18c()
 		m_unk0x7ec = 7;
 		cTexture* texture = m_textures;
 		for (int n = 800; n != 0; n--, texture++) {
-			if (texture->m_flags & 1) {
+			if (texture->m_unk0x06 & 1) {
 				texture->FUN_004d9610();
 			}
 		}
@@ -2163,16 +2163,4 @@ void cDisplay::VTable0x188(int p_value)
 		r = FUN_004da240(i, 0, entry->m_unk0x04);
 		m_unk0x824[i] = &m_entries[r];
 	}
-}
-
-// cTexture slots 1 and 3 are cTextureItem's load / release (the two classes are views of one object; the
-// original's vtable 0x5358e4 holds 0x4bfd70 and 0x4c0050 directly). Unannotated forwarders.
-int cTexture::VTable0x04()
-{
-	return ((cTextureItem*) this)->FUN_004bfd70();
-}
-
-void cTexture::VTable0x0c()
-{
-	((cTextureItem*) this)->FUN_004c0050();
 }

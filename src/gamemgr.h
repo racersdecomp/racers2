@@ -108,7 +108,7 @@ struct sGmPlayerRec {
 class cGmPlayer;
 
 
-// The "Race Manager" (0x7c bytes, ctor 0x40b9c0) is racemanager.h sUnk0x554474 (cGmObj0x7c is a typedef).
+// The "Race Manager" (0x7c bytes, ctor 0x40b9c0) is racemanager.h cRaceManager (cGmObj0x7c is a typedef).
 
 // The "Battle Manager" (0xc4 bytes, ctor 0x406040) is battlemanager.h cBattleManager.
 

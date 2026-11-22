@@ -362,21 +362,16 @@ void cSoundUnk0x34::FUN_004b0fc0()
 }
 
 // The destructor forwards to 0x4b1010, which forwards to the reset (two tail jumps).
-// match-only (G10): 0x4b1010 is most likely a member of cSoundUnk0x34; declaring one more member in
-// soundmanager.h flips gameflow.cpp 0x4297d0's file-context tie, so it is a file-local __fastcall
-// function here (same code: `this` arrives in ecx either way).
-static void __fastcall FUN_004b1010(cSoundUnk0x34* p_this);
-
 // FUNCTION: LEGORACERS2 0x4b1000
 cSoundUnk0x34::~cSoundUnk0x34()
 {
-	FUN_004b1010(this);
+	FUN_004b1010();
 }
 
 // FUNCTION: LEGORACERS2 0x4b1010
-static void __fastcall FUN_004b1010(cSoundUnk0x34* p_this)
+void cSoundUnk0x34::FUN_004b1010()
 {
-	p_this->FUN_004b0fc0();
+	FUN_004b0fc0();
 }
 
 // Shuts the driver down: releases every voice and sample buffer, reports what is still in use and

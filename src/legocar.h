@@ -139,7 +139,7 @@ public:
 };
 class cBonusGameManager;
 inline cUnk0x5544b4* FUN_inline_CarGame() { return (cUnk0x5544b4*) g_unk0x5544b4; }
-struct sUnk0x554474;
+struct cRaceManager;
 extern char g_unk0x553888[];
 // gpRaceData (terrain.h sGameState) is read as the car type table (0x344-byte entries).
 extern float g_unk0x579118;

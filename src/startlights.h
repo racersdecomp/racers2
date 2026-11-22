@@ -124,7 +124,7 @@ public:
 
 // The global at 0x53e3c0 (game / mode settings): terrain.h's sGameState (sUnk0x53e3c0).
 
-// The Race Manager at 0x554474 (sUnk0x554474) is racemanager.h.
+// The Race Manager at 0x554474 (cRaceManager) is racemanager.h.
 
 int FUN_004b4a60(const char* p_switch);
 int FUN_004b4a80(const char* p_switch, char* p_value, int p_size);

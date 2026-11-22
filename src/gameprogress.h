@@ -135,7 +135,7 @@ public:
 };
 
 // The other objects this unit uses are Game Manager members (gmglobals.h): 0x554470 cHudResources,
-// 0x554474 sUnk0x554474 (startlights.h; +0x70 -> sUnk0x554474Sub0x70), 0x55447c cFoyerManager
+// 0x554474 cRaceManager (startlights.h; +0x70 -> sUnk0x554474Sub0x70), 0x55447c cFoyerManager
 // (foyerhotspot.h), 0x554480 cHUDManager (hud.h), 0x554490 cNPCTextManager (voiceplayer.h). The game state
 // (0x53e3c0) is terrain.h sGameState: its player slots at 0x4c hold the record at +0x20, the colour
 // at +0x324 and the value at +0x334. The settings (0x53e3bc) are gamemanager.h sGameSettings.
