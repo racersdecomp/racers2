@@ -2058,10 +2058,12 @@ void cHUD::UpdateWeaponIcon(float p_time)
 	}
 
 	if (rectA != -1) {
-		*(sHudTexRect*) &m_sprites[14]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(rectA);
+		sSpriteTexEntry* entry = g_unk0x554488->FUN_inline_Entry(rectA);
+		*(sHudTexRect*) &m_sprites[14]->m_desc.m_mat.m_texture = *entry;
 	}
 	if (rectB != -1) {
-		*(sHudTexRect*) &m_sprites[15]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(rectB);
+		sSpriteTexEntry* entry = g_unk0x554488->FUN_inline_Entry(rectB);
+		*(sHudTexRect*) &m_sprites[15]->m_desc.m_mat.m_texture = *entry;
 	}
 	m_sprites[14]->SetAlpha((int) (alphaA * 255.0f));
 	m_sprites[15]->SetAlpha((int) (alphaB * 255.0f));
