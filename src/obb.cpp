@@ -230,7 +230,7 @@ int scOBox::FUN_00505630(float* p_sphere, int p_flag)
 			n0->m_x = n0->m_x * -1.0f;
 			n0->m_y = n0->m_y * -1.0f;
 			n0->m_z = n0->m_z * -1.0f;
-			*n1 = *n0;
+			c->m_unk0x18 = c->m_unk0x0c;
 		}
 		break;
 	}
@@ -290,7 +290,7 @@ int scOBox::FUN_00505630(float* p_sphere, int p_flag)
 			n0->m_x = n0->m_x * -1.0f;
 			n0->m_y = n0->m_y * -1.0f;
 			n0->m_z = n0->m_z * -1.0f;
-			*n1 = *n0;
+			c->m_unk0x18 = c->m_unk0x0c;
 		}
 		break;
 	}
