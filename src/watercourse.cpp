@@ -414,7 +414,8 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 				int phase = FUN_inline_FloatToInt(256.0f / (c_pi + c_pi) * ((float) row + base));
 				for (int col = 0; col < m_grid; col++) {
 					int index = ((g_waterOctaves[col & 3] * phase) >> 16) & 0xff;
-					*(float*) (a + 4) = FUN_inline_SinTable(index) * p_amplitude + height;
+					float wave = FUN_inline_SinTable(index) * p_amplitude;
+					*(float*) (a + 4) = wave + height;
 					*(float*) b = x;
 					*(float*) (b + 8) = z;
 					a += stride;
