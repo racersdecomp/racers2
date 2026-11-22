@@ -1103,10 +1103,13 @@ class Runner:
                 ch.append('%x:%.2f>%.2f' % (ad, 100 * r0['ratio'], 100 * r1['ratio']))
         return ch
 
-    def clean_scratch(self):
+    def clean_scratch(self, keep=None):
         w = self.comp.work
+        keep = os.path.normcase(os.path.dirname(keep)) if keep else None
         for n in os.listdir(w) if os.path.isdir(w) else []:
-            shutil.rmtree(os.path.join(w, n), ignore_errors=True)
+            p = os.path.join(w, n)
+            if os.path.normcase(p) != keep:
+                shutil.rmtree(p, ignore_errors=True)
 
     def search(self, unit, addr, text, base_obj, wbase, allf):
         t0 = time.time()
@@ -1274,7 +1277,10 @@ def run(a):
             wbase = warn_counts(blog)
             allf = fscore.unit_funcs(text)
             for ad in ads:
-                row = R.search(unit, ad, text, bobj, wbase, allf)
+                try:
+                    row = R.search(unit, ad, text, bobj, wbase, allf)
+                except Exception as ex:   # pylint: disable=broad-except   (one function must not end the sweep)
+                    row = {'addr': ad, 'unit': unit, 'note': 'error %r' % ex}
                 rows.append(row)
                 print(fmt(row), flush=True)
                 if tsv and 'base' in row:
@@ -1284,9 +1290,10 @@ def run(a):
                                [wv.lever if wv else '', wv.desc if wv else '', ' '.join(getattr(wv, 'others', [])) if wv else '',
                                 row.get('diff', ''), row['n'], '%.1f' % row['time']])
                     tsv.flush()
-                R.clean_scratch()
+                R.clean_scratch(keep=bobj)
                 if getattr(a, 'inject_error', False):
                     raise RuntimeError('injected error (selftest)')
+            R.clean_scratch()
     finally:
         if not a.keep:
             R.comp.cleanup()
