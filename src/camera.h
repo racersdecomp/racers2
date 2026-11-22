@@ -266,7 +266,7 @@ public:
 	int CameraBackAbove(cMobileBody* p_target);
 	int FlyCamera();
 	int PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target);
-	int PointAtThereFromHere(const Vector* p_a, const Vector* p_b, const Vector* p_c);
+	int PointAtThereFromHere(const Vector& p_a, const Vector& p_b, const Vector& p_c);
 
 	cObject* m_unk0x180;        // 0x180 controller / target
 	cObject* m_unk0x184;        // 0x184
