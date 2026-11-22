@@ -11,6 +11,7 @@ static const float g_pauseQuarter = 0.25f;
 static float g_pauseInvQuarter = 1.0f / g_pauseQuarter;
 
 #include "cheatinput.h"
+#include "gamestatics.h"
 #include "pausescreen.h"
 #include "battlemanager.h"
 

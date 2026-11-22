@@ -3,6 +3,7 @@
 #define LR2_UNIT_INVQUARTER g_unk0x572b94
 
 #include "maths.h"
+#include "gamestatics.h"
 #include "eventlist.h"
 
 #include "app.h"

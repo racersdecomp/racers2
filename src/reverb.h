@@ -3,7 +3,6 @@
 
 #include "gmglobals.h"
 
-#include "gamestatics.h"
 #include "hud.h"
 #include "objectlist.h"
 

@@ -17,6 +17,7 @@ static float g_bmInvQuarter = 1.0f / g_bmQuarter;
 #include "controller.h"
 #include "hudwidget.h" // cSecondaryManager, cHudView
 #include "gamemanager.h"
+#include "gamestatics.h"
 #include "gamenet.h"
 #include "hud.h"
 #include "legocar.h"
