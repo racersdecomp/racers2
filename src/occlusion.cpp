@@ -1165,7 +1165,7 @@ void cOcclusionDeterminer::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1
 							float t = 1.0f;
 							Vector out1;
 							Vector out2;
-							if (((sUnk0x4faef0Owner*) p_terrain)
+							if (p_terrain
 									->RayOccluded(&boxB[outer * 3], &boxG[inner * 3], &t, &out1.m_x, &out2.m_x) == 0) {
 								break;
 							}
@@ -1213,7 +1213,7 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x
 	for (i = 4; i < 8; i++) {
 		for (j = 4; j < 8; j++) {
 			t = 1.0f;
-			if (((sUnk0x4faef0Owner*) p_terrain)->RayOccluded(&boxB[i * 3], &boxA[j * 3], &t, &out1.m_x, &out2.m_x) == 0) {
+			if (p_terrain->RayOccluded(&boxB[i * 3], &boxA[j * 3], &t, &out1.m_x, &out2.m_x) == 0) {
 				break;
 			}
 		}
@@ -1229,7 +1229,7 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x
 	for (i = 4; i < 8; i++) {
 		for (j = 4; j < 8; j++) {
 			t = 1.0f;
-			if (((sUnk0x4faef0Owner*) p_terrain)->RayOccluded(&boxB[i * 3], &boxA[j * 3], &t, &out1.m_x, &out2.m_x) == 0) {
+			if (p_terrain->RayOccluded(&boxB[i * 3], &boxA[j * 3], &t, &out1.m_x, &out2.m_x) == 0) {
 				GetPolygons(p_terrain, p_x1, p_y1, &count);
 				for (int quad = 0; quad < count; quad++) {
 					for (int k = 0; k < 8; k++) {
@@ -1505,7 +1505,7 @@ int __cdecl ProcessTerrainCell(int p_x, int p_y)
 // Casts the segment p_a .. p_end through the terrain grid. Returns 1 if it hits a quad (hit
 // point in p_out1, the normalised direction in p_out2).
 // FUNCTION: LEGORACERS2 0x4d6160
-int sUnk0x4faef0Owner::RayOccluded(float* p_a, float* p_end, float* p_t, float* p_out1, float* p_out2)
+int cTerrain2::RayOccluded(float* p_a, float* p_end, float* p_t, float* p_out1, float* p_out2)
 {
 	g_unk0x67ba68 = 0;
 	g_unk0x67bae0 = p_a;
@@ -1518,12 +1518,12 @@ int sUnk0x4faef0Owner::RayOccluded(float* p_a, float* p_end, float* p_t, float* 
 	g_unk0x67b864 = p_t;
 	g_unk0x67b848 = p_out2;
 	g_unk0x67b84c = p_out1;
-	gpTerrain = (cTerrain2*) this;
+	gpTerrain = this;
 	if (g_unk0x67baf0.m_x * g_unk0x67baf0.m_x + g_unk0x67baf0.m_z * g_unk0x67baf0.m_z +
 			g_unk0x67baf0.m_y * g_unk0x67baf0.m_y < 0.00001f) {
 		return 0;
 	}
-	cTerrain2* terrain = (cTerrain2*) this;
+	cTerrain2* terrain = this;
 	float scaleX = 1.0f / terrain->m_scaleX;
 	float scaleZ = 1.0f / terrain->m_scaleZ;
 	float az = p_a[2];

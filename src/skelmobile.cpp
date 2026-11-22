@@ -41,8 +41,8 @@ public:
 // The object the global at 0x53e3c0+0x48 points to (a cObject with a body at +0x58).
 class cSkelPlayer : public cObject {
 public:
-	// 0x4c4200 (hullmodel.h sUnk0x4faef0Owner)
-	void GetSupportPoint(Vector* p_a, Vector* p_b, Vector* p_c) { ((sUnk0x4faef0Owner*) this)->GetSupportPoint(p_a, p_b, p_c); }
+	// 0x4c4200 (cTerrain2::GetSupportPoint, terrain2.h)
+	void GetSupportPoint(Vector* p_a, Vector* p_b, Vector* p_c) { ((cTerrain2*) this)->GetSupportPoint(p_a, p_b, p_c); }
 
 	cSkelPlayerBody m_body; // 0x58
 };
