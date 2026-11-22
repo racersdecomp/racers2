@@ -531,34 +531,31 @@ struct sCounterPair {
 	int m_unk0x04;        // 0x04
 };
 
-// Counters of the renderer (what they count is not identified).
-// SIZE 0x5b0
-struct sDisplayCounters {
-	sDisplayCounters() { m_unk0x5a8[0] = 0; m_unk0x5a8[1] = 0; }
-	// The current set also starts its first two counters at zero (the copy at m_prev does not).
-	sDisplayCounters(int p_start) : m_unk0x00(p_start), m_unk0x04(p_start)
-	{
-		m_unk0x5a8[0] = 0;
-		m_unk0x5a8[1] = 0;
-	}
+// Sub-object at cDisplay+0x245e8: counters of the renderer (what they count is not identified; the
+// arrays have one entry per D3DRENDERSTATETYPE and per texture stage, like m_renderStates and
+// m_stageTextures) at 0x000, and the copy taken at the last rate update at 0x5b0. The members are flat,
+// not two instances of one counters struct: the original constructor expands the first 0xac-entry
+// array inline, leaves the other three to the vector constructor iterator and expands the two tail
+// pairs in member order, all inside cDisplay's constructor (0x4ab9e0); a nested struct with its own
+// constructor runs out of inline budget there (its second instance becomes a call). The copy at 0x5b0
+// keeps its first two counters unset.
+// SIZE 0xb60
+class cUnk0x245e8 {
+public:
+	cUnk0x245e8() : m_unk0x00(0), m_unk0x04(0) {}
+
+	void FUN_004dd240(sDisplayStats* p_out);
 
 	int m_unk0x00;                  // 0x000
 	int m_unk0x04;                  // 0x004
 	sCounterPair m_unk0x08[0xac];   // 0x008
 	sCounterPair m_unk0x568[8];     // 0x568
-	unsigned int m_unk0x5a8[2];     // 0x5a8
-};
-
-// Sub-object at cDisplay+0x245e8: current counters and the copy taken at the last rate update.
-// SIZE 0xb60
-class cUnk0x245e8 {
-public:
-	cUnk0x245e8() : m_cur(0) {}
-
-	void FUN_004dd240(sDisplayStats* p_out);
-
-	sDisplayCounters m_cur;  // 0x000
-	sDisplayCounters m_prev; // 0x5b0
+	sCounterPair m_unk0x5a8;        // 0x5a8
+	int m_unk0x5b0;                 // 0x5b0 copy of m_unk0x00
+	int m_unk0x5b4;                 // 0x5b4 copy of m_unk0x04
+	sCounterPair m_unk0x5b8[0xac];  // 0x5b8 copy of m_unk0x08
+	sCounterPair m_unk0xb18[8];     // 0xb18 copy of m_unk0x568
+	sCounterPair m_unk0xb58;        // 0xb58 copy of m_unk0x5a8
 };
 
 // The light direction kept by the display; starts pointing down.
