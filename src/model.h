@@ -222,6 +222,21 @@ struct sModelTextureEntry {
 	unsigned short m_flags;   // 0x06
 };
 
+// Texture map type (PS2 eMapType): the effect a texture plays in a material; cTexture keeps it at +0x8c.
+enum eMapType {
+	tMapTypeUnknown = -1,
+	tMapTypeBase = 0,
+	tMapTypeSpecular = 1,
+	tMapTypeGloss = 2,
+	tMapTypeBump = 3,
+	tMapTypeAdd = 4,
+	tMapTypeModulate = 5,
+	tMapTypeAlphaMorph = 6,
+	tMapTypeMorph = 7,
+	tMapTypeSubtract = 8,
+	tMapTypeReflect = 9
+};
+
 // The renderer object gpRenderer, as far as this unit uses it. Its class is not decompiled
 // yet (stubs.h has a placeholder cUnk0x549dfc without virtual functions).
 class cRenderer {
@@ -340,7 +355,7 @@ public:
 	void RenderShadowTexture(cRenderObject* p_inst); // draw the projected shadow of an instance (shadow unit)
 	int FUN_004bdf30(float p_dist);
 	sUnk0x4c06d0* GetMaterial(int p_id);
-	cTextureObject* CreateTGATexture(char* p_name, int p_type, int p_index, int p_mode, int p_flags, int p_load);
+	cTextureObject* CreateTGATexture(const char* p_name, eMapType p_type, int p_index, int p_mode, int p_flags, int p_load);
 	int FUN_004be050(sMaterialParams* p_params, int p_shared); // create a material from sMaterialParams
 	int FUN_004c0770(sMaterialInfo* p_desc, int p_shared);      // create a material; returns its id
 	cTextureObject* FUN_004c09a0(char* p_name, int p_load);     // find or create an .IFL sequence
