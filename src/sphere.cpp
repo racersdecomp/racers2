@@ -43,10 +43,10 @@ int scSphere::Intersect(const scSphere* p_other)
 	contact->m_unk0x4a &= 0xfffd;
 	contact->m_unk0x0c = m_centre;
 	contact->m_unk0x0c -= p_other->m_centre;
-	len = 1.0f / len;
-	contact->m_unk0x0c *= len;
+	float inv = 1.0f / len;
+	contact->m_unk0x0c *= inv;
 	contact->m_unk0x18 = contact->m_unk0x0c;
-	contact->m_unk0x24 = sum - (float)sqrt(distSq);
+	contact->m_unk0x24 = sum - len;
 	contact->m_unk0x00 = m_centre;
 	FUN_inline_SphereAddScaled(contact->m_unk0x00, contact->m_unk0x18, -m_radius);
 
