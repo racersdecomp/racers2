@@ -200,8 +200,11 @@ public:
 
 // The explosion boulder / rock hosted effects hang off (vtables 0x532e48 and 0x532df8, size 0x188):
 // a cGeneralMobile with two more fields. Its constructor 0x473ab0 is inline.
+// VTABLE: LEGORACERS2 0x532e48 cObject
+// VTABLE: LEGORACERS2 0x532df8 cMobileBody
 class cFxHost : public cGeneralMobile {
 public:
+	// FUNCTION: LEGORACERS2 0x473ab0
 	cFxHost(cTypeId p_type, sGeneralMobileDesc* p_desc) : cGeneralMobile(p_type, p_desc) {}
 
 	void FUN_004aa790();       // 0x472d60 (slot 0x30): fade, then queue for drawing
