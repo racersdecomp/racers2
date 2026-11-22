@@ -380,14 +380,6 @@ void cVertexBuffer::FUN_004e9d80(int p_a)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x4e9df0
-void cVertexBuffer::FUN_004e9df0(int p_a)
-{
-	if (m_unk0x04 != 1 || p_a) {
-		m_unk0x04 = p_a;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4e9db0
 void cDisplay::FUN_004e9db0(sVertexBufferInfo* p_info)
 {
@@ -400,6 +392,14 @@ void cDisplay::FUN_004e9db0(sVertexBufferInfo* p_info)
 	}
 
 	FUN_004e24f0((sMaterialDesc*) p_info); // sVertexBufferInfo is the head of a cRenderGroup / sMaterialDesc
+}
+
+// FUNCTION: LEGORACERS2 0x4e9df0
+void cVertexBuffer::FUN_004e9df0(int p_a)
+{
+	if (m_unk0x04 != 1 || p_a) {
+		m_unk0x04 = p_a;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e9e10

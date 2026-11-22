@@ -349,20 +349,6 @@ void cExplosionManager::FUN_00473c60()
 	}
 }
 
-// Inline: the spawner's shut-down 0x473c80 expands it for six pools and calls this out-of-line copy for the
-// seventh (inline budget, rules I1/I2).
-// FUNCTION: LEGORACERS2 0x473ec0
-inline void sFxPool::FUN_00473ec0()
-{
-	if (m_data != 0) {
-		for (int i = m_count - 1; i >= 0; i--) {
-			FUN_00473b30(i)->VTable0x10();
-		}
-		operator delete(m_data);
-		m_data = 0;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x473c80
 void cExplosionManager::Shutdown()
 {
@@ -399,6 +385,20 @@ void cExplosionManager::Shutdown()
 		m_unk0x00 = 0;
 	}
 	m_unk0xcc = 0;
+}
+
+// Inline: the spawner's shut-down 0x473c80 expands it for six pools and calls this out-of-line copy for the
+// seventh (inline budget, rules I1/I2).
+// FUNCTION: LEGORACERS2 0x473ec0
+inline void sFxPool::FUN_00473ec0()
+{
+	if (m_data != 0) {
+		for (int i = m_count - 1; i >= 0; i--) {
+			FUN_00473b30(i)->VTable0x10();
+		}
+		operator delete(m_data);
+		m_data = 0;
+	}
 }
 
 // Take the first free item of a pool and mark it used, or 0.
