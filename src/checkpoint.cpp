@@ -101,10 +101,10 @@ void cCheckPoint::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4bbb50
-void cCheckPoint::FUN_004a2fe0()
+void cCheckPoint::ShutDownObject()
 {
 	m_unk0x48->m_unk0x08 = m_model;
-	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
+	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 }
 
 // The engine's by-value vector helpers as this function uses them: a - b through a copy of a, and the cross
@@ -252,13 +252,13 @@ void cCheckPointSupervisor::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4bc110
-void cCheckPointSupervisor::FUN_004a2fe0()
+void cCheckPointSupervisor::ShutDownObject()
 {
 	if (!GetApp()->VTable0x14()) {
-		m_lapTimer->FUN_004a2fe0();
+		m_lapTimer->ShutDownObject();
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 
 	if (!GetApp()->VTable0x14()) {
 		delete m_lapTimer;
@@ -681,7 +681,7 @@ void sRacerProgress::FUN_004bcba0(int p_laps, int p_loop)
 cCheckPointSupervisorFactory g_checkPointSupervisorFactory = cCheckPointSupervisorFactory("cCheckPointSupervisor");
 
 // FUNCTION: LEGORACERS2 0x4bcc40
-cObject* cCheckPointSupervisorFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cCheckPointSupervisorFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cCheckPointSupervisor(p_desc);
 }
@@ -702,7 +702,7 @@ int cCheckPointSupervisorFactory::VTable0x0c(void* p_buffer, int* p_size, int p_
 cCheckPointFactory g_checkPointFactory = cCheckPointFactory("cCheckPoint");
 
 // FUNCTION: LEGORACERS2 0x4bcce0
-cObject* cCheckPointFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cCheckPointFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cCheckPoint((sCheckPointDesc*) p_desc);
 }

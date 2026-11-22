@@ -43,10 +43,10 @@ public:
 	cBonusPickup(sObjectDesc* p_desc);
 	virtual ~cBonusPickup();
 	virtual void FUN_004a2f10();
-	virtual void FUN_004a2fe0();
+	virtual void ShutDownObject();
 	virtual int VTable0x18(float p_time);
 	virtual int VTable0x20();
-	virtual void FUN_004aa790(); // vtable+0x30
+	virtual void Render(); // vtable+0x30
 	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34
 
 	void StateActive(float p_time);

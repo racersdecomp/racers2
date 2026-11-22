@@ -127,10 +127,10 @@ void sUnk0x554474::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x40baf0
-void sUnk0x554474::FUN_004a2fe0()
+void sUnk0x554474::ShutDownObject()
 {
 	if (m_unk0x6c) {
-		m_unk0x6c->FUN_004a2fe0();
+		m_unk0x6c->ShutDownObject();
 		if (m_unk0x6c) {
 			delete m_unk0x6c;
 		}
@@ -138,7 +138,7 @@ void sUnk0x554474::FUN_004a2fe0()
 		m_unk0x6c = 0;
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // The first five dwords of a record (the name).

@@ -84,7 +84,7 @@ public:
 	cLegoBergRacer(sObjectDesc* p_desc);            // 0x43e0e0
 	void FUN_004a2f10();                           // slot 4 (0x43e100): create the body
 	int VTable0x18(float p_time);                  // slot 6 (0x43e370)
-	void FUN_004a2fe0();                           // slot 7 (0x43e330)
+	void ShutDownObject();                           // slot 7 (0x43e330)
 	int VTable0x50() { return sizeof(*this); }     // 0x445f30 (shared)
 	void VTable0x60(sQuat* p_rot, int p_update);   // slot 24 (0x43e710)
 	void VTable0x70();                             // slot 28 (0x43e4a0)

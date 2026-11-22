@@ -89,7 +89,7 @@ public:
 	}
 
 	void FUN_004a2f10();                  // 0x404300: load the list
-	void FUN_004a2fe0();                  // 0x404420
+	void ShutDownObject();                  // 0x404420
 	int VTable0x18(float p_time);           // 0x4047a0
 	virtual int VTable0x50();             // 0x409180: returns sizeof (not in this unit)
 

@@ -42,7 +42,7 @@ public:
 			r->m_buttons = 0;
 		}
 
-		m_raw3.FUN_00427470();
+		MouseControlData.FUN_00427470();
 	}
 	void Initialise();                        // 0x42af70 (608 bytes): sets up the devices; not decompiled
 	cSecondaryControls& FUN_0042b1e0(int p_device);    // enable a device
@@ -56,7 +56,7 @@ public:
 
 	unsigned int m_enabled; // 0x00 bit mask of enabled devices
 	sInputDeviceRecord m_devices[4]; // 0x04
-	sRawInput m_raw3;                // 0x44 raw input of device 3 (the mouse)
+	sRawInput MouseControlData;                // 0x44 raw input of device 3 (the mouse)
 };
 
 #endif // INPUTSTATE_H

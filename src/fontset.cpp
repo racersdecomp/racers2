@@ -71,7 +71,7 @@ void cLegoFontManager::FUN_0042ce80()
 	do {
 		font = *slot;
 		if (font != 0) {
-			last = font->m_numIds - 1;
+			last = font->NumTextures - 1;
 			if (last >= 0) {
 				id = &font->m_ids[last];
 				n = last + 1;
@@ -129,7 +129,7 @@ void cLegoFontManager::DestroyFonts(int p_mode)
 	for (int i = last; i >= first; i--) {
 		cUnk0x4c3540* font = m_fonts.m_p[i];
 		if (font != 0) {
-			for (int j = font->m_numIds - 1; j >= 0; j--) {
+			for (int j = font->NumTextures - 1; j >= 0; j--) {
 				g_renderer->UnloadTexture(font->m_ids[j], 1);
 			}
 			delete font;

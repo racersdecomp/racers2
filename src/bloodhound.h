@@ -113,10 +113,10 @@ public:
 
 	void FUN_004a2f10();
 	int VTable0x18(float p_time);
-	void FUN_004a2fe0();
+	void ShutDownObject();
 	int VTable0x20();
 	int VTable0x24();
-	void FUN_004aa790();
+	void Render();
 	int VTable0x50();
 	float VTable0x54();
 	void VTable0x58(int p_a);

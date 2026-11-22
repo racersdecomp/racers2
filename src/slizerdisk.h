@@ -58,7 +58,7 @@ public:
 	int VTable0x20() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x24() { return 0; }
-	void FUN_004aa790() {}
+	void Render() {}
 	cWeaponSensor();
 	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34: forwarder to cDiskSensorBody::FUN_0048d6c0
 	~cWeaponSensor();
@@ -131,10 +131,10 @@ public:
 
 	void FUN_004a2f10();
 	int VTable0x18(float p_time);
-	void FUN_004a2fe0();
+	void ShutDownObject();
 	int VTable0x20();
 	int VTable0x24();
-	void FUN_004aa790();
+	void Render();
 	int VTable0x50();
 	void VTable0x58(int p_a);
 	void VTable0x5c();

@@ -255,14 +255,14 @@ void cWeaponCorkScrew::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4845b0
-void cWeaponCorkScrew::FUN_004a2fe0()
+void cWeaponCorkScrew::ShutDownObject()
 {
 	FUN_004b9830((cCollisionObject*) cMobileBody::m_unk0x08);
 	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobileBody::m_unk0x08);
-	m_unk0x1f8->FUN_004a2fe0();
-	m_unk0x1f4->FUN_004a2fe0();
-	m_unk0x208->FUN_004a2fe0();
-	cWeapon::FUN_004a2fe0();
+	m_unk0x1f8->ShutDownObject();
+	m_unk0x1f4->ShutDownObject();
+	m_unk0x208->ShutDownObject();
+	cWeapon::ShutDownObject();
 	g_renderer->UnloadTexture(m_unk0x218[3], 1);
 	g_renderer->UnloadTexture(m_unk0x218[2], 1);
 	g_renderer->UnloadTexture(m_unk0x218[1], 1);
@@ -575,10 +575,10 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x485110
-void cWeaponCorkScrew::FUN_004aa790()
+void cWeaponCorkScrew::Render()
 {
 	sCorkQuad* quad = m_unk0x22c;
-	cObject::FUN_004aa790();
+	cObject::Render();
 
 	if (m_unk0x1a0 == 3) {
 

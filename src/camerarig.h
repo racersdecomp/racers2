@@ -110,7 +110,7 @@ public:
 	virtual void FUN_004d6350() {} // 0x10
 	virtual void VTable0x14() {}
 	virtual void VTable0x18() {}
-	virtual void FUN_004a2fe0() {} // 0x1c
+	virtual void ShutDownObject() {} // 0x1c
 
 	// The methods are cSplineSkeleton's (splineskeleton.h, engine cluster); this class is its view.
 	void FUN_004d64d0(int p_a, sCamOwner* p_owner)

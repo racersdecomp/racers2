@@ -71,7 +71,7 @@ public:
 	virtual ~cTextBox();
 	void FUN_004a2f10();           // slot 4: init
 	int VTable0x18(float p_dt);    // slot 6: update
-	void FUN_004a2fe0();           // slot 7: shut down
+	void ShutDownObject();           // slot 7: shut down
 	virtual int VTable0x50();      // size of the object
 
 	void Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_size, int p_speaker, int p_mode,
@@ -118,7 +118,7 @@ public:
 	cTextBoxManager(sObjectDesc* p_desc);   // 0x438e50 (another unit's)
 	virtual ~cTextBoxManager();
 	void FUN_004a2f10();                    // slot 4: create the box
-	void FUN_004a2fe0();                    // slot 7: destroy it
+	void ShutDownObject();                    // slot 7: destroy it
 	virtual int VTable0x50();               // size of the object
 
 	// The speech bubble calls of the voice player (voiceplayer.cpp; stubs in stubs_ui.cpp).

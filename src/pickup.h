@@ -35,7 +35,7 @@ public:
 
 	void FUN_004a2f10();
 	// 0x451be0 (jmp to cGeneralMobile's), folded with cThePits' copy in the original.
-	void FUN_004a2fe0() { ((cThePits*) this)->cThePits::FUN_004a2fe0(); }
+	void ShutDownObject() { ((cThePits*) this)->cThePits::ShutDownObject(); }
 	int VTable0x18(float p_dt);
 	virtual int VTable0x50();
 	virtual float VTable0x54(); // 0x4ba130 (folded: return 0.0f)

@@ -105,7 +105,7 @@ cMechAIObjectFactory g_mechAIObjectFactory = cMechAIObjectFactory("cMechAIObject
 cObjectFactory* g_unk0x5435a8 = &g_mechAIObjectFactory;
 
 // FUNCTION: LEGORACERS2 0x4598e0
-cObject* cMechAIObjectFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cMechAIObjectFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	// The original object is 0x2e0 bytes (no weapon timer / threshold at 0x2e0 / 0x2e4).
 	void* mem = operator new(0x2e0);

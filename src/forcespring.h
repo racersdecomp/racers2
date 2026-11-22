@@ -20,8 +20,8 @@ public:
 	cForceContact() {}
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x04() { return 1; } // 0x403920
-	virtual int FUN_004fba30();            // slot 2: set up (returns 0)
-	virtual int FUN_004fbab0();            // slot 3: solve
+	virtual int PreparePhysics();            // slot 2: set up (returns 0)
+	virtual int UpdatePhysics();            // slot 3: solve
 
 	sVec3 m_unk0xc0;      // 0xc0
 };
@@ -71,7 +71,7 @@ class cForceSpringFactory : public cObjectFactory {
 public:
 	cForceSpringFactory(const char* p_name) : cObjectFactory(p_name) {}
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc) { return 0; } // 0x4038f0
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return 0; } // 0x4038f0
 };
 
 // VTABLE: LEGORACERS2 0x537218
@@ -79,7 +79,7 @@ class cForceUniJointFactory : public cObjectFactory {
 public:
 	cForceUniJointFactory(const char* p_name) : cObjectFactory(p_name) {}
 	// FUNCTION: LEGORACERS2 0x4038f0 FOLDED
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc) { return 0; } // 0x4038f0
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return 0; } // 0x4038f0
 };
 
 #endif // FORCESPRING_H

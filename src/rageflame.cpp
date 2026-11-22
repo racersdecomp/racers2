@@ -54,9 +54,9 @@ void cEffectFlameTrails::Reset()
 	m_count = 0;
 	m_frame = 0;
 	int step = FUN_inline_FloatToInt((g_unk0x579114 * 0.0125f) * 65536.0f);
-	m_frameEnd = 0x80000;
-	m_frameStep = step;
-	m_unk0x443c = 0;
+	TextureFrameMax = 0x80000;
+	TextureFrameDelta = step;
+	UpdateIntensities = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4761e0
@@ -73,15 +73,15 @@ void cEffectFlameTrails::VTable0x08()
 int cEffectFlameTrails::VTable0x04()
 {
 	float dt = g_unk0x5790d0;
-	m_frame += m_frameStep;
-	if (m_frame >= m_frameEnd) {
-		m_frame -= m_frameEnd;
+	m_frame += TextureFrameDelta;
+	if (m_frame >= TextureFrameMax) {
+		m_frame -= TextureFrameMax;
 	}
 
 	int tex = m_textures[m_frame >> 16];
 	m_mesh->m_layers.m_layers[0].m_unk0x04.m_unk0x00 = (short) tex;
 	int i = 0;
-	sRageFlameTrail* trail = m_trails;
+	sRageFlameTrail* trail = m_Trails;
 	if (m_count > 0) {
 		do {
 			unsigned int alive = 0;
@@ -99,7 +99,7 @@ int cEffectFlameTrails::VTable0x04()
 			if (alive == 0) {
 				if (m_count > 1) {
 					int j = 0;
-					sRageFlameTrail* last = &m_trails[m_count - 1];
+					sRageFlameTrail* last = &m_Trails[m_count - 1];
 					if (m_count > 0) {
 						int* nq = (int*) this + 0x88;
 						do {
@@ -303,9 +303,9 @@ void cEffectFlameTrails::VTable0x0c(int p_a)
 	uvB[0] = 0.0f;
 	uvB[1] = 0.9f;
 	int i;
-	if (m_unk0x443c == 1) {
-		sRageFlameTrail* trail = m_trails;
-		m_unk0x443c = 0;
+	if (UpdateIntensities == 1) {
+		sRageFlameTrail* trail = m_Trails;
+		UpdateIntensities = 0;
 		for (i = 0; i < m_count; i++, trail++) {
 			if (trail->m_next == 0) {
 				float total = 0.0f;
@@ -331,7 +331,7 @@ void cEffectFlameTrails::VTable0x0c(int p_a)
 	}
 	renderer = (cRageRendererView*) gpRenderer;
 	renderer->VTable0x34();
-	sRageFlameTrail* trail = m_trails;
+	sRageFlameTrail* trail = m_Trails;
 	for (i = 0; i < m_count; i++, trail++) {
 		if (trail->m_count < 2) {
 			continue;
@@ -404,8 +404,8 @@ void cEffectFlameTrails::VTable0x0c(int p_a)
 void cEffectFlameTrails::DropTrail(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag)
 {
 	int i = 0;
-	m_unk0x443c = 1;
-	sRageFlameTrail* trail = m_trails;
+	UpdateIntensities = 1;
+	sRageFlameTrail* trail = m_Trails;
 	for (; i < m_count; i++, trail++) {
 		if (trail->m_state == 1 && trail->m_id == (int) p_owner) {
 			sVec3 delta = *p_pos;
@@ -472,7 +472,7 @@ void cEffectFlameTrails::StartANewTrail(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_
 		return;
 	}
 
-	sRageFlameTrail* trail = &m_trails[m_count];
+	sRageFlameTrail* trail = &m_Trails[m_count];
 	m_count++;
 	sRageFlamePoint* point = trail->m_points;
 	trail->m_state = 1;

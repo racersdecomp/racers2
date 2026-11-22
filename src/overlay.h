@@ -200,7 +200,7 @@ struct cFont {
 	int m_bits;                     // 0x04 bits per pixel of the glyph bitmaps
 	int m_numGlyphs;                // 0x08
 	int m_unk0x0c;                  // 0x0c
-	int m_texSize;                  // 0x10 width and height of each font texture
+	int TextureSize;                  // 0x10 width and height of each font texture
 	float m_unk0x14;                // 0x14 character width scale
 	float m_unk0x18;                // 0x18 character height scale
 	float m_unk0x1c;                // 0x1c widest glyph - 2
@@ -209,9 +209,9 @@ struct cFont {
 	float m_unk0x28;                // 0x28 width of a space
 	float m_unk0x2c;                // 0x2c 1.0 (gap added to every width)
 	sFontGlyph m_glyphs[0x100];     // 0x30
-	unsigned char m_charmap[0x100]; // 0x1c30 character -> glyph index (0xff: none)
+	unsigned char CharacterLookup[0x100]; // 0x1c30 character -> glyph index (0xff: none)
 	int m_ids[8];                   // 0x1d30 texture ids
-	int m_numIds;                   // 0x1d50
+	int NumTextures;                   // 0x1d50
 };
 
 // SIZE 0x254

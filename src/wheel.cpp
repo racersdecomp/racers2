@@ -432,7 +432,7 @@ cWheelFactory g_wheelFactory = cWheelFactory("cWheel");
 cObjectFactory* g_unk0x54aa94 = &g_wheelFactory;
 
 // FUNCTION: LEGORACERS2 0x4cd750
-cObject* cWheelFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cWheelFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWheel((sWheelDesc*) p_desc);
 }

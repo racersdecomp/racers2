@@ -74,7 +74,7 @@ sFileName g_wheelModels[14] = {
 cLegoCarFactory g_legoCarFactory = cLegoCarFactory("cLegoCar");
 
 // FUNCTION: LEGORACERS2 0x440830
-cObject* cLegoCarFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cLegoCarFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	sLegoCarDesc* desc = (sLegoCarDesc*) p_desc;
 	*(sVec3*) &((sGeneralMobileDesc*) desc)->m_unk0x60 = FUN_inline_Vec3(0.44036695f, 0.35294116f, 1.0666666f);
@@ -629,7 +629,7 @@ void cLegoCar::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4425a0
-void cLegoCar::FUN_004a2fe0()
+void cLegoCar::ShutDownObject()
 {
 	ManageTextureAnimation(0, m_unk0x48);
 	int i;
@@ -643,13 +643,13 @@ void cLegoCar::FUN_004a2fe0()
 				w->m_unk0x48->SetShadowable(0, 0, 1);
 			}
 		}
-		w->FUN_004a2fe0();
+		w->ShutDownObject();
 	}
-	m_unk0x298->FUN_004a2fe0();
+	m_unk0x298->ShutDownObject();
 	if (m_unk0x1bc->CanHaveShield() == 1) {
 		g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x48);
 	}
-	cGeneralMobile::FUN_004a2fe0();
+	cGeneralMobile::ShutDownObject();
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sound->VTable0x3c(m_voices[8]);
 	sound->VTable0x3c(m_voices[7]);
@@ -1119,7 +1119,7 @@ cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, sVec3* p_pos
 }
 
 // FUNCTION: LEGORACERS2 0x4436e0
-void cLegoCar::FUN_004a3010(int p_pos, int p_rot)
+void cLegoCar::StoreSubFrameState(int p_pos, int p_rot)
 {
 	sVec3 pos = *(sVec3*) p_pos;
 	sLegoCarParams* params = m_unk0x1bc;
@@ -1127,7 +1127,7 @@ void cLegoCar::FUN_004a3010(int p_pos, int p_rot)
 	pos += offset;
 	sQuat rot = *(sQuat*) p_rot;
 	rot.FUN_004a5500(params->m_unk0x13c);
-	cObject::FUN_004a3010((int) &pos, (int) &rot);
+	cObject::StoreSubFrameState((int) &pos, (int) &rot);
 }
 
 // FUNCTION: LEGORACERS2 0x443790
@@ -1687,7 +1687,7 @@ inline float FUN_inline_CarLen3Yzx(float p_x, double p_y, double p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x444a00
-void cLegoCarBody::FUN_00444a00(sLegoCarContact* p_contact, void* p_impact)
+void cLegoCarBody::CollisionCallBack(sLegoCarContact* p_contact, void* p_impact)
 {
 	int touching = 0;
 	cMobileBody* other = p_contact->m_a;
@@ -2238,7 +2238,7 @@ int cLegoCar::VTable0x34(sContact* p_contact)
 
 void cLegoCar::Body0x3c(int p_a, int p_b)
 {
-	((cLegoCarBody*) FUN_inline_MobileBody())->FUN_00444a00((sLegoCarContact*) p_a, (void*) p_b);
+	((cLegoCarBody*) FUN_inline_MobileBody())->CollisionCallBack((sLegoCarContact*) p_a, (void*) p_b);
 }
 
 void cLegoCar::VTable0x4c()

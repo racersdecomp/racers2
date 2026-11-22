@@ -204,8 +204,8 @@ public:
 	cGreenHudArrowThing(cTypeId p_type, sGeneralMobileDesc* p_desc); // 0x42f140
 
 	void FUN_004a2f10();  // 0x433160
-	void FUN_004a2fe0();  // 0x4332b0
-	void FUN_004aa790();   // 0x4332d0
+	void ShutDownObject();  // 0x4332b0
+	void Render();   // 0x4332d0
 	void FUN_00433400(int p_a);
 
 	int m_unk0x18c; // 0x18c
@@ -228,7 +228,7 @@ public:
 
 	void FUN_004a2f10();          // 0x42e070: build the HUD (4289 bytes)
 	int VTable0x18(float p_time); // 0x430300: update (1145 bytes)
-	void FUN_004a2fe0();          // 0x42f3f0: shut down
+	void ShutDownObject();          // 0x42f3f0: shut down
 	virtual int VTable0x50() { return sizeof(*this); } // 0x4472f0 (shared with another class of size 0x208)
 
 	void StartHUD(cHudCar* p_car); // 0x42f490: attach to a car
@@ -265,7 +265,7 @@ public:
 	cCamera* m_unk0x6c;         // 0x6c the camera of the car
 	cTextString* m_texts[0x11];    // 0x70
 	cOverlay* m_sprites[0x3b]; // 0xb4
-	cGreenHudArrowThing* m_arrow;         // 0x1a0
+	cGreenHudArrowThing* pCPArrow;         // 0x1a0
 	float m_unk0x1a4;           // 0x1a4 timer / bob phase of the arrow
 	int m_unk0x1a8;             // 0x1a8
 	sVec3 m_unk0x1ac;           // 0x1ac velocity of the arrow
@@ -325,7 +325,7 @@ public:
 	~cHUDManager();                   // 0x432eb0, deleting destructor 0x432e90
 
 	void FUN_004a2f10(); // 0x432ec0: create the HUDs
-	void FUN_004a2fe0(); // 0x433000
+	void ShutDownObject(); // 0x433000
 	// FUNCTION: LEGORACERS2 0x432e80
 	virtual int VTable0x50() { return sizeof(*this); }
 
@@ -346,10 +346,10 @@ public:
 		p_out->m_y = p.m_x * m_unk0x3d8 - p.m_y * m_unk0x3d4;
 	}
 
-	cHUD* m_huds[2];            // 0x58
+	cHUD* pHUDs[2];            // 0x58
 	int m_count;                // 0x60
 	cHUDPositions m_positions;  // 0x64
-	void* m_unk0x3d0;           // 0x3d0 (nonzero: front-end use, no race HUD)
+	void* HUDMode;           // 0x3d0 (nonzero: front-end use, no race HUD)
 	float m_unk0x3d4;           // 0x3d4
 	float m_unk0x3d8;           // 0x3d8
 	sVec2 m_origin;             // 0x3dc PS2 DWARF: sPoint MapOrigin

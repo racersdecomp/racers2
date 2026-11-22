@@ -126,9 +126,9 @@ void cWeaponStealth::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x48dfe0
-void cWeaponStealth::FUN_004a2fe0()
+void cWeaponStealth::ShutDownObject()
 {
-	cWeapon::FUN_004a2fe0();
+	cWeapon::ShutDownObject();
 	cUnk0x4af2f0* sm = FUN_004af2f0(1);
 	sm->VTable0x3c(m_unk0x1ac);
 	sm->VTable0x3c(m_unk0x1a8);

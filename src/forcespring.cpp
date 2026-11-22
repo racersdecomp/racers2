@@ -11,7 +11,7 @@
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
 
 // FUNCTION: LEGORACERS2 0x4fba30
-int cForceContact::FUN_004fba30()
+int cForceContact::PreparePhysics()
 {
 	if (FUN_004cd820()) {
 		return 0;
@@ -43,7 +43,7 @@ inline float FUN_inline_FsLengthSq(float p_x, float p_y, float p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x4fbab0
-int cForceContact::FUN_004fbab0()
+int cForceContact::UpdatePhysics()
 {
 	float scale;
 	if (FUN_004cd820()) {
@@ -165,7 +165,7 @@ int cContactForceController::VTable0x24()
 	if (m_count > 0) {
 		cForceContact* constraint = m_constraints;
 		do {
-			constraint->FUN_004fba30();
+			constraint->PreparePhysics();
 			i++;
 			constraint++;
 		} while (i < m_count);
@@ -181,7 +181,7 @@ int cContactForceController::VTable0x20()
 	if (m_count > 0) {
 		cForceContact* constraint = m_constraints;
 		do {
-			constraint->FUN_004fbab0();
+			constraint->UpdatePhysics();
 			i++;
 			constraint++;
 		} while (i < m_count);

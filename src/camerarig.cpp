@@ -152,7 +152,7 @@ void cScriptActor::Shutdown()
 		cActorFactory::Instance()->FUN_0047b670(m_mode);
 	}
 
-	m_camera->FUN_004a2fe0();
+	m_camera->ShutDownObject();
 
 	if (m_camera) {
 		m_camera->VTable0x00(1);

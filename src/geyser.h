@@ -62,7 +62,7 @@ public:
 
 	void GetParticles(const sVec3* p_pos, sGeyserColor p_color, float p_strength); // start
 
-	float m_maxAge;                 // 0x004 particle lifetime
+	float m_ParticleLife;                 // 0x004 particle lifetime
 	int m_state;                    // 0x008 0 idle, 1 rising, 2 full, 3 dying
 	sVec3 m_pos;                    // 0x00c
 	sVec3 m_unk0x18;                // 0x018
@@ -70,8 +70,8 @@ public:
 	float m_strength;               // 0x028 upward speed at full strength
 	float m_ramp;                   // 0x02c 0 - 1
 	float m_timer;                  // 0x030 time in the full state
-	float m_timer2;                 // 0x034 time in the idle state
-	sUnk0x67a318Node* m_part[0x80]; // 0x038
+	float WaitingTime;                 // 0x034 time in the idle state
+	sUnk0x67a318Node* pParticles[0x80]; // 0x038
 	sUnk0x67a318Tex m_tex[4];       // 0x238
 	int m_texture[4];               // 0x288
 };
@@ -81,7 +81,7 @@ class cGeyserFactory : public cObjectFactory {
 public:
 	cGeyserFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 #endif // GEYSER_H

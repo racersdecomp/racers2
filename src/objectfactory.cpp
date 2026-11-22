@@ -61,7 +61,7 @@ cObject* cObjectFactoryList::ObjectFactory(const char* p_name, int p_a, sObjectD
 {
 	cObjectFactory* factory = g_objectFactoryList.FUN_004bd150(p_name);
 	if (factory) {
-		return factory->FUN_004a3e60(p_a, p_desc);
+		return factory->MakeGameObj(p_a, p_desc);
 	}
 
 	if (p_fatal) {

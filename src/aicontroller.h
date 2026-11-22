@@ -175,7 +175,7 @@ class cAIControllerFactory : public cObjectFactory {
 public:
 	cAIControllerFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // 0x453450
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x453450
 };
 
 #endif // AICONTROLLER_H

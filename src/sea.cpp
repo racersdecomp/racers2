@@ -167,7 +167,7 @@ void cSea::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4fe320
-void cSea::FUN_004a2fe0()
+void cSea::ShutDownObject()
 {
 	cRenderGroup* mesh = m_unk0x1bc;
 	if (mesh) {
@@ -183,7 +183,7 @@ void cSea::FUN_004a2fe0()
 		m_unk0x1b4 = 0;
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // GLOBAL: LEGORACERS2 0x537300
@@ -206,7 +206,7 @@ int cSea::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4fe440
-void cSea::FUN_004aa790()
+void cSea::Render()
 {
 	if (m_unk0x248) {
 		cSeaMeshRenderer* sub = (cSeaMeshRenderer*) g_renderer->m_unk0x7c;
@@ -770,7 +770,7 @@ cSeaFactory g_seaFactory = cSeaFactory("cSea");
 cObjectFactory* g_unk0x54b9ac = &g_seaFactory;
 
 // FUNCTION: LEGORACERS2 0x4ff880
-cObject* cSeaFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cSeaFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSea(p_desc);
 }

@@ -118,16 +118,16 @@ void cLegoNormalRacer::FUN_004a2f10()
 
 
 // FUNCTION: LEGORACERS2 0x4474d0
-void cLegoNormalRacer::FUN_004a2fe0()
+void cLegoNormalRacer::ShutDownObject()
 {
-	cLegoRacer::FUN_004a2fe0();
+	cLegoRacer::ShutDownObject();
 	if (m_unk0x204) {
 		m_unk0x204->FUN_inline_Sub()->FUN_004bed30(0);
 		delete m_unk0x204;
 		m_unk0x204 = 0;
 	}
-	m_unk0x1f8->FUN_004a2fe0();
-	m_unk0x1f4->FUN_004a2fe0();
+	m_unk0x1f8->ShutDownObject();
+	m_unk0x1f4->ShutDownObject();
 	delete m_unk0x1f8;
 	delete m_unk0x1f4;
 }

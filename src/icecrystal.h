@@ -82,9 +82,9 @@ public:
 
 	void FUN_004a2f10();           // slot 4: 0x485d40
 	int VTable0x18(float p_time);  // slot 6: 0x486080
-	void FUN_004a2fe0();           // slot 7: 0x485f90
+	void ShutDownObject();           // slot 7: 0x485f90
 	int VTable0x20();              // slot 8: 0x486a70
-	void FUN_004aa790();             // slot 12: 0x4864c0
+	void Render();             // slot 12: 0x4864c0
 	virtual int VTable0x50();      // 0x485d20
 	virtual float VTable0x54();    // 0x485d30
 	virtual void VTable0x58(int p_a); // 0x488b00 (not in this unit)

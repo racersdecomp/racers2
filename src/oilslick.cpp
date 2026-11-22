@@ -78,10 +78,10 @@ void cWeaponOilslick::FUN_004a2f10()
 	FUN_inline_SetFlag(&m_flags, 2);
 }
 
-// Same code as cWeaponIcespikes::FUN_004a2fe0 (0x485f90), which the original's vtable shares.
-void cWeaponOilslick::FUN_004a2fe0()
+// Same code as cWeaponIcespikes::ShutDownObject (0x485f90), which the original's vtable shares.
+void cWeaponOilslick::ShutDownObject()
 {
-	cLegoWeapon::FUN_004a2fe0();
+	cLegoWeapon::ShutDownObject();
 	g_renderer->UnloadTexture(m_unk0x194, 1);
 }
 
@@ -173,7 +173,7 @@ int cWeaponOilslick::VTable0x18(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x488d60
-void cWeaponOilslick::FUN_004aa790()
+void cWeaponOilslick::Render()
 {
 	if (m_state == 4 && m_unk0x188 != 1) {
 		g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) &m_quad, 100);

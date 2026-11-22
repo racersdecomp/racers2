@@ -102,7 +102,7 @@ const float g_unk0x53076c = 0.3f;
 // FUNCTION: LEGORACERS2 0x42dfa0
 cHUD::cHUD(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_unk0x58(7), m_unk0x5c(0), m_manager(*(cHUDManager**) &p_desc->m_placement),
-	  m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0), m_arrow(0), m_unk0x1a4(0), m_unk0x1a8(0), m_unk0x1b8(0),
+	  m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0), pCPArrow(0), m_unk0x1a4(0), m_unk0x1a8(0), m_unk0x1b8(0),
 	  m_unk0x1bc(0), m_unk0x1c8(0), m_unk0x1cc(0), m_unk0x1e4(0), m_unk0x1fc(0), m_unk0x1d0(-1)
 {
 	int i;
@@ -290,7 +290,7 @@ static inline sVec2* FUN_inline_HudPos(cHUDManager* p_manager, int p_index)
 void cHUD::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
-	int owner = (int) m_manager->m_unk0x3d0;
+	int owner = (int) m_manager->HUDMode;
 	if (owner == 0 || owner == 2) {
 		char name[0x20]; // orig: the sName24 temporary sits 0x20 above this buffer
 		sprintf(name, "%s CPArrow", m_name.m_name);
@@ -300,9 +300,9 @@ void cHUD::FUN_004a2f10()
 			sHudArrowBody(sHudPlacementC(sVec3C(0.0f, 0.0f, 0.0f), sHudQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, sVec3C(1.0f, 1.0f, 1.0f)),
 			model);
 		desc.m_head.m_flags = 0x200e;
-		m_arrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
-		m_arrow->FUN_004a2f10();
-		unsigned int& flags = m_arrow->m_flags;
+		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
+		pCPArrow->FUN_004a2f10();
+		unsigned int& flags = pCPArrow->m_flags;
 		flags |= 0x400000;
 	}
 
@@ -398,7 +398,7 @@ void cHUD::FUN_004a2f10()
 		m_sprites[9]->SetLayer(2);
 	}
 
-	if (m_manager->m_unk0x3d0 == 0) {
+	if (m_manager->HUDMode == 0) {
 		int position = gpRaceData->m_unk0x08 != 3 ? 0x14 : 0x3b;
 		desc.m_rect[1] = desc.m_rect[0] = *FUN_inline_HudPos(m_manager, position);
 		desc.m_rect[1] += *FUN_inline_HudPos(m_manager, 0x15);
@@ -468,7 +468,7 @@ void cHUD::FUN_004a2f10()
 		}
 	}
 
-	if (m_manager->m_unk0x3d0 == (void*) 1) {
+	if (m_manager->HUDMode == (void*) 1) {
 		sOverlaySpriteDesc map;
 		sHudBonusMap bonus;
 		map.m_rect[1] = map.m_rect[0] = *FUN_inline_HudPos(m_manager, 0x41);
@@ -559,7 +559,7 @@ void cMobileBody::VTable0x4c()
 }
 
 // FUNCTION: LEGORACERS2 0x42f3f0
-void cHUD::FUN_004a2fe0()
+void cHUD::ShutDownObject()
 {
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	if (m_unk0x1fc) {
@@ -584,13 +584,13 @@ void cHUD::FUN_004a2fe0()
 		text--;
 		i--;
 	} while (i != 0);
-	if (m_arrow) {
-		m_arrow->FUN_004a2fe0();
-		if (m_arrow) {
-			delete m_arrow;
+	if (pCPArrow) {
+		pCPArrow->ShutDownObject();
+		if (pCPArrow) {
+			delete pCPArrow;
 		}
 	}
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x42f490
@@ -604,7 +604,7 @@ void cHUD::StartHUD(cHudCar* p_car)
 	float height;
 	int count;
 	sHudBody* key;
-	if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
+	if (m_manager->HUDMode == 0 && g_unk0x554450 == 4) {
 		table = g_unk0x554474->m_unk0x64;
 		if (!table) {
 			return;
@@ -624,7 +624,7 @@ void cHUD::StartHUD(cHudCar* p_car)
 	camera = p_car->m_unk0xa8;
 	m_unk0x6c = camera;
 	FUN_004302c0(camera->m_unk0x1c8);
-	arrow = m_arrow;
+	arrow = pCPArrow;
 	if (arrow) {
 		FUN_inline_SetArrowCamera(arrow, 0, m_unk0x6c);
 	}
@@ -665,7 +665,7 @@ void cHUD::SetUpHUD()
 	float scale;
 	switch (m_unk0x58) {
 	case 4: {
-		if (m_manager->m_unk0x3d0 != 0 || g_unk0x554450 != 4 || g_unk0x554474->m_unk0x60 != 0) {
+		if (m_manager->HUDMode != 0 || g_unk0x554450 != 4 || g_unk0x554474->m_unk0x60 != 0) {
 			return;
 		}
 		cFont* font = g_unk0x5544c4->m_unk0x0c;
@@ -760,7 +760,7 @@ void cHUD::SetUpHUD()
 			m_texts[2]->SetScale(scale);
 			m_texts[3]->SetScale(scale);
 			SetUpCarUpgrades();
-			if (m_manager->m_unk0x3d0 != (void*) 1 && gpRaceData->m_unk0x08 != 5) {
+			if (m_manager->HUDMode != (void*) 1 && gpRaceData->m_unk0x08 != 5) {
 				for (i = 0; i < 5; i++) {
 					m_sprites[3 + i]->SetVisibility(1);
 				}
@@ -776,7 +776,7 @@ void cHUD::SetUpHUD()
 				m_texts[16]->SetScale(FUN_inline_HudPos(m_manager, 0x2e)->m_x);
 				UpdateGoldenBrick();
 			}
-			if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
+			if (m_manager->HUDMode == 0 && g_unk0x554450 == 4) {
 				m_texts[4]->SetFont(font);
 				m_texts[5]->SetFont(font);
 				m_texts[6]->SetFont(font);
@@ -1008,7 +1008,7 @@ int cHUD::VTable0x18(float p_time)
 		m_unk0x5c = p_time + m_unk0x5c;
 		p_time = m_unk0x5c * g_unk0x56bc78;
 		if (p_time >= 1.0f) {
-			cGreenHudArrowThing* arrow = m_arrow;
+			cGreenHudArrowThing* arrow = pCPArrow;
 			p_time = 1.0f;
 			m_unk0x5c = 0;
 			m_unk0x58 = 2;
@@ -1034,7 +1034,7 @@ int cHUD::VTable0x18(float p_time)
 		goto finish;
 	case 2:
 		m_unk0x5c = p_time + m_unk0x5c;
-		if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
+		if (m_manager->HUDMode == 0 && g_unk0x554450 == 4) {
 			int state = g_unk0x554474->m_unk0x6c->m_state;
 			if (state > 2 && state < 5) {
 				UpdateCPArrow(p_time);
@@ -1051,7 +1051,7 @@ int cHUD::VTable0x18(float p_time)
 		break;
 	case 3:
 		m_unk0x5c = p_time + m_unk0x5c;
-		if (m_manager->m_unk0x3d0 == 0 && g_unk0x554450 == 4) {
+		if (m_manager->HUDMode == 0 && g_unk0x554450 == 4) {
 			int place = UpdateLap();
 			if (place <= gpRaceData->m_unk0x14) {
 				UpdateRaceTimes();
@@ -1103,7 +1103,7 @@ int cHUD::VTable0x18(float p_time)
 		}
 		break;
 	case 6:
-		if (m_manager->m_unk0x3d0 != 0) {
+		if (m_manager->HUDMode != 0) {
 			goto finish;
 		}
 		if (m_unk0x68->m_lap <= gpRaceData->m_unk0x14) {
@@ -1121,7 +1121,7 @@ int cHUD::VTable0x18(float p_time)
 		break;
 	case 4:
 		m_unk0x5c = p_time + m_unk0x5c;
-		if (m_manager->m_unk0x3d0 == 0) {
+		if (m_manager->HUDMode == 0) {
 			int done;
 			if (gpRaceData->m_unk0x00 == 2 && g_unk0x554450 == 4) {
 				UpdateNetworkRaceResultsText();
@@ -1502,10 +1502,10 @@ void cHUD::UpdateCPArrow(float p_time)
 			targetIndex = 1;
 			targetMatrix = *m_unk0x64->m_unk0x1e8->cObject::m_unk0x54->GetMatrix();
 			threshold = 0.0f;
-			FUN_inline_SetHidden(m_arrow, 1);
+			FUN_inline_SetHidden(pCPArrow, 1);
 			break;
 		}
-		FUN_inline_SetHidden(m_arrow, 0);
+		FUN_inline_SetHidden(pCPArrow, 0);
 		return;
 	case 3: {
 		cHudCar* target = g_unk0x554478->FUN_004067e0(m_unk0x64);
@@ -1640,7 +1640,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	else if (state == 2) {
 		bobSize = g_unk0x530750;
 		if (g_unk0x554450 == 4) {
-			arrowPos = *FUN_inline_Mobile(m_arrow)->GetPos();
+			arrowPos = *FUN_inline_Mobile(pCPArrow)->GetPos();
 		}
 		else {
 			arrowPos = g_unk0x56bbc0;
@@ -1679,7 +1679,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			view.m_y = camPos.m_y + view.m_y;
 			view.m_z = camPos.m_z + view.m_z;
 		}
-		arrowPos = *FUN_inline_Mobile(m_arrow)->GetPos();
+		arrowPos = *FUN_inline_Mobile(pCPArrow)->GetPos();
 		if (changed) {
 			sVec3 flight = view;
 			flight -= arrowPos;
@@ -1704,7 +1704,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		up = sVec3C(0.0f, 1.0f, 0.0f);
 		forward = goal;
-		forward -= *FUN_inline_Mobile(m_arrow)->GetPos();
+		forward -= *FUN_inline_Mobile(pCPArrow)->GetPos();
 		forward.m_y = 0.0f;
 		if (forward.m_z * forward.m_z + forward.m_x * forward.m_x > 0.001f) {
 			forward.FUN_004a4c80();
@@ -1721,7 +1721,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	FUN_inline_SetColumn(orientation, 2, forward);
 	sQuat rotation;
 	rotation.FUN_004a55f0(orientation);
-	sQuat current = *FUN_inline_Mobile(m_arrow)->GetRot();
+	sQuat current = *FUN_inline_Mobile(pCPArrow)->GetRot();
 	rotation.LinearInterpolatation(current, rotation, 0.9f);
 	if (bob) {
 		sVec3 offset;
@@ -1736,9 +1736,9 @@ void cHUD::UpdateCPArrow(float p_time)
 		arrowPos.m_y = offset.m_y + arrowPos.m_y;
 		arrowPos.m_z = offset.m_z + arrowPos.m_z;
 	}
-	FUN_inline_Mobile(m_arrow)->SetPos(&arrowPos);
-	FUN_inline_Mobile(m_arrow)->SetRot(&rotation);
-	m_arrow->m_unk0x190 = m_unk0x1a8 == 0;
+	FUN_inline_Mobile(pCPArrow)->SetPos(&arrowPos);
+	FUN_inline_Mobile(pCPArrow)->SetRot(&rotation);
+	pCPArrow->m_unk0x190 = m_unk0x1a8 == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x431ef0
@@ -2231,8 +2231,8 @@ void cHUD::ClearHUD()
 			m_sprites[i]->SetVisibility(0);
 		}
 	}
-	if (m_arrow) {
-		FUN_inline_SetHidden(m_arrow, 0);
+	if (pCPArrow) {
+		FUN_inline_SetHidden(pCPArrow, 0);
 	}
 }
 
@@ -2257,10 +2257,10 @@ int cHUD::FUN_00432e00(int p_a)
 
 // FUNCTION: LEGORACERS2 0x432e40
 cHUDManager::cHUDManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_unk0x3d0(*(void**) &p_desc->m_placement)
+	: cObject(9, p_desc, 0), HUDMode(*(void**) &p_desc->m_placement)
 {
 	for (int i = 0; i < 2; i++) {
-		m_huds[i] = 0;
+		pHUDs[i] = 0;
 	}
 }
 
@@ -2277,8 +2277,8 @@ void cHUDManager::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 	m_positions.InitialiseHUDPositions();
-	g_unk0x554488->LoadHUDTextures(m_unk0x3d0);
-	if (m_unk0x3d0 == 0) {
+	g_unk0x554488->LoadHUDTextures(HUDMode);
+	if (HUDMode == 0) {
 		CalcMapParameters();
 	}
 
@@ -2296,30 +2296,30 @@ void cHUDManager::FUN_004a2f10()
 		sprintf(name, "HUD %d", i);
 		*(sName24*) desc.m_head.m_name = sName24(name);
 		cHUD* hud = new cHUD((sObjectDesc*) &desc);
-		m_huds[i] = hud;
+		pHUDs[i] = hud;
 		hud->FUN_004a2f10();
-		unsigned int& flags = m_huds[i]->m_flags;
+		unsigned int& flags = pHUDs[i]->m_flags;
 		flags |= 0x400000;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x433000
-void cHUDManager::FUN_004a2fe0()
+void cHUDManager::ShutDownObject()
 {
 	for (int i = m_count - 1; i >= 0; i--) {
-		m_huds[i]->FUN_004a2fe0();
-		delete m_huds[i];
+		pHUDs[i]->ShutDownObject();
+		delete pHUDs[i];
 	}
-	g_unk0x554488->FUN_00434b20(m_unk0x3d0);
-	cObject::FUN_004a2fe0();
+	g_unk0x554488->FUN_00434b20(HUDMode);
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x433050
 void cHUDManager::GetHUDForRacer(cHudCar* p_car)
 {
 	for (int i = 0; i < m_count; i++) {
-		if (m_huds[i]->m_unk0x58 == 7) {
-			m_huds[i]->StartHUD(p_car);
+		if (pHUDs[i]->m_unk0x58 == 7) {
+			pHUDs[i]->StartHUD(p_car);
 			return;
 		}
 	}
@@ -2329,8 +2329,8 @@ void cHUDManager::GetHUDForRacer(cHudCar* p_car)
 void cHUDManager::ClearAllHUDs()
 {
 	for (int i = 0; i < m_count; i++) {
-		if (m_huds[i]->m_unk0x58 != 7) {
-			m_huds[i]->FUN_0042f600();
+		if (pHUDs[i]->m_unk0x58 != 7) {
+			pHUDs[i]->FUN_0042f600();
 		}
 	}
 }
@@ -2339,8 +2339,8 @@ void cHUDManager::ClearAllHUDs()
 void cHUDManager::FUN_004330c0(cObject* p_car, int p_flag)
 {
 	for (int i = 0; i < m_count; i++) {
-		if (m_huds[i]->m_unk0x64 == p_car) {
-			cGreenHudArrowThing* arrow = m_huds[i]->m_arrow;
+		if (pHUDs[i]->m_unk0x64 == p_car) {
+			cGreenHudArrowThing* arrow = pHUDs[i]->pCPArrow;
 			if (arrow) {
 				FUN_inline_SetHidden(arrow, p_flag);
 			}
@@ -2353,8 +2353,8 @@ void cHUDManager::FUN_004330c0(cObject* p_car, int p_flag)
 void cHUDManager::FUN_00433130()
 {
 	for (int i = 0; i < m_count; i++) {
-		if (m_huds[i]->m_unk0x58 != 7) {
-			m_huds[i]->SetUpCarUpgrades();
+		if (pHUDs[i]->m_unk0x58 != 7) {
+			pHUDs[i]->SetUpCarUpgrades();
 		}
 	}
 }
@@ -2386,14 +2386,14 @@ void cGreenHudArrowThing::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4332b0
-void cGreenHudArrowThing::FUN_004a2fe0()
+void cGreenHudArrowThing::ShutDownObject()
 {
 	g_renderer->UnloadMaterial(m_unk0x18c);
-	cGeneralMobile::FUN_004a2fe0();
+	cGeneralMobile::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x4332d0
-void cGreenHudArrowThing::FUN_004aa790()
+void cGreenHudArrowThing::Render()
 {
 	if (m_unk0x184 || gpCurrentCamera == m_unk0x188) {
 		if (IsVisible() == 1) {
@@ -2407,13 +2407,13 @@ void cGreenHudArrowThing::FUN_004aa790()
 				sVec3 pos = gpCurrentCamera->m_pos;
 				pos += dir;
 				m_unk0x48->m_bounds->m_centre = pos;
-				m_unk0x48->FUN_004a9bd0();
+				m_unk0x48->Render();
 				centre = &m_unk0x48->m_bounds->m_centre;
 				*centre = saved;
 				return;
 			}
 			FUN_00433400(1);
-			m_unk0x48->FUN_004a9bd0();
+			m_unk0x48->Render();
 		}
 	}
 }

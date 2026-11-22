@@ -635,7 +635,7 @@ public:
 
 	void FUN_004a2f10();
 	int VTable0x18(float p_time); // slot 6: the per frame update
-	void FUN_004a2fe0();
+	void ShutDownObject();
 	virtual int VTable0x50();
 
 	void LoadSounds(int p_a);

@@ -919,7 +919,7 @@ int cWorldRainManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x46d730
-void cWorldRainManager::FUN_004a2fe0()
+void cWorldRainManager::ShutDownObject()
 {
 	int i;
 	for (i = m_count - 1; i >= 0; i--) {
@@ -928,11 +928,11 @@ void cWorldRainManager::FUN_004a2fe0()
 			delete m_rain[i];
 		}
 	}
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // 0x46ead0 is shared with the snow's identical slot 12 and is not in this unit.
-void cWorldRainManager::FUN_004aa790()
+void cWorldRainManager::Render()
 {
 	int i;
 	for (i = 0; i < m_count; i++) {
@@ -948,7 +948,7 @@ cWorldRainFactory g_worldRainFactory = cWorldRainFactory("cWorldRain");
 cObjectFactory* g_unk0x546fc4 = &g_worldRainFactory;
 
 // FUNCTION: LEGORACERS2 0x46d7a0
-cObject* cWorldRainFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cWorldRainFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWorldRainManager(p_desc);
 }

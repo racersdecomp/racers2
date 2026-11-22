@@ -22,7 +22,7 @@ public:
 	~cWeaponStealth();
 
 	void FUN_004a2f10();
-	void FUN_004a2fe0();
+	void ShutDownObject();
 	int VTable0x18(float p_time);
 	int VTable0x50();
 	float VTable0x54();

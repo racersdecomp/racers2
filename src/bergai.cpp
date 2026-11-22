@@ -102,11 +102,11 @@ void cLegoBergRacer::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x43e330
-void cLegoBergRacer::FUN_004a2fe0()
+void cLegoBergRacer::ShutDownObject()
 {
-	cLegoRacer::FUN_004a2fe0();
+	cLegoRacer::ShutDownObject();
 	((cBergBody*) m_unk0x1e8)->m_unk0x48->SetShadowable(0, 0, 1);
-	m_body->FUN_004a2fe0();
+	m_body->ShutDownObject();
 	FUN_0043e980();
 	if (m_body) {
 		delete m_body;

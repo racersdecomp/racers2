@@ -119,9 +119,9 @@ void cLaserEffect::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x478620
-void cLaserEffect::FUN_004a2fe0()
+void cLaserEffect::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	if (m_curveObj) {
 		delete m_curveObj; // the virtual deleting destructor (slot 0)
 	}
@@ -171,7 +171,7 @@ int cLaserEffect::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x478770
-void cLaserEffect::FUN_004aa790()
+void cLaserEffect::Render()
 {
 	sLaserBolt* bolt = m_bolts;
 	for (int i = 0; i < m_count; i++, bolt++) {
@@ -300,7 +300,7 @@ void PerpendicularVector(sVec3* p_out, const sVec3* p_axis)
 }
 
 // FUNCTION: LEGORACERS2 0x478b60
-cObject* cRegisterLaser::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterLaser::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cLaserEffect((sLaserDesc*) p_desc);
 }

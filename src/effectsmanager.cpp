@@ -65,7 +65,7 @@ void cEffectsManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x470f50
-void cEffectsManager::FUN_004a2fe0()
+void cEffectsManager::ShutDownObject()
 {
 	m_unk0x64->Shutdown();
 	delete m_unk0x64;
@@ -93,7 +93,7 @@ void cEffectsManager::FUN_004a2fe0()
 	delete m_unk0x58;
 	delete m_unk0x5c;
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x471080
@@ -115,7 +115,7 @@ int cEffectsManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x471100
-void cEffectsManager::FUN_004aa790()
+void cEffectsManager::Render()
 {
 	m_unk0x58->VTable0x08();
 	m_unk0x60->VTable0x08();

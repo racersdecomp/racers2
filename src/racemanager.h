@@ -62,7 +62,7 @@ struct sUnk0x554474 : public cObject {
 
 	void FUN_004a2f10();           // 0x40ba40: create the start lights manager
 	int VTable0x18(float p_time);  // 0x40bb20: the race state machine
-	void FUN_004a2fe0();           // 0x40baf0: destroy the start lights manager
+	void ShutDownObject();           // 0x40baf0: destroy the start lights manager
 	// FUNCTION: LEGORACERS2 0x40ba00
 	virtual int VTable0x50() { return sizeof(*this); }
 

@@ -192,7 +192,7 @@ inline void FUN_inline_SunFlareMul(sVec3& p_a, const sVec3& p_b)
 	p_a.m_z *= p_b.m_z;
 }
 // FUNCTION: LEGORACERS2 0x46f130
-void cSunFlare::FUN_004aa790()
+void cSunFlare::Render()
 {
 	if (((cV4Renderer*) gpRenderer)->m_detail >= 5 && ((cV4Renderer*) gpRenderer)->m_detail2 >= 4 && m_time == 1) {
 		float aspect = (float) gpCurrentCamera->m_viewport.m_height / (float) gpCurrentCamera->m_viewport.m_width;
@@ -277,7 +277,7 @@ void cSunFlare::FUN_004aa790()
 }
 
 // FUNCTION: LEGORACERS2 0x46f670
-void cSunFlare::FUN_004a2fe0()
+void cSunFlare::ShutDownObject()
 {
 	int i;
 
@@ -287,14 +287,14 @@ void cSunFlare::FUN_004a2fe0()
 	for (i = 3; i >= 0; i--) {
 		g_renderer->UnloadTexture(m_texture[i], 1);
 	}
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // GLOBAL: LEGORACERS2 0x571c20
 cSunFlareFactory g_sunFlareFactory = cSunFlareFactory("cSunFlare");
 
 // FUNCTION: LEGORACERS2 0x46f6f0
-cObject* cSunFlareFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cSunFlareFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSunFlare(p_desc);
 }

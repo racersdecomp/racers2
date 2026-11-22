@@ -138,8 +138,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x14() { return 0; } // 0x403910 (cObject returns 1)
 	virtual int VTable0x18(float p_time);  // 0x4fe3b0 update the waves
-	virtual void FUN_004a2fe0();           // 0x4fe320 shut down
-	virtual void FUN_004aa790();           // 0x4fe440 queue for drawing
+	virtual void ShutDownObject();           // 0x4fe320 shut down
+	virtual void Render();           // 0x4fe440 queue for drawing
 	virtual void VTable0x34(int p_a);      // 0x4fe480 draw
 
 	void FUN_004fe600();                   // flush the batch
@@ -186,7 +186,7 @@ class cSeaFactory : public cObjectFactory {
 public:
 	cSeaFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);                                    // 0x4ff880
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);                                    // 0x4ff880
 	virtual int VTable0x08() { return 2; }                                                              // 0x49a730
 	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);              // 0x4ff8b0
 };

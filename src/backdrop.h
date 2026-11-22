@@ -27,7 +27,7 @@ public:
 	int m_mode;                   // 0x2c
 	int m_fading;                 // 0x30
 	float m_timer;                // 0x34 time left of the fade
-	int m_created;                // 0x38 sprites exist
+	int m_TexturesLoaded;                // 0x38 sprites exist
 };
 
 #endif // BACKDROP_H

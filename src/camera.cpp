@@ -30,7 +30,7 @@ int g_unk0x679ef4 = 0;
 
 
 // FUNCTION: LEGORACERS2 0x4b9a70
-cObject* cCameraFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cCameraFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	sCameraDesc* desc = (sCameraDesc*) p_desc;
 
@@ -178,9 +178,9 @@ void cCamera::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4ba270
-void cCamera::FUN_004a2fe0()
+void cCamera::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x4ba280
@@ -305,7 +305,7 @@ void cCamera::SetDimensions(sViewport p_viewport)
 }
 
 // FUNCTION: LEGORACERS2 0x4ba870
-void cCamera::FUN_004a3010(int p_pos, int p_rot)
+void cCamera::StoreSubFrameState(int p_pos, int p_rot)
 {
 	const sQuat* rot = (const sQuat*) p_rot;
 	sVec3 pos = *(const sVec3*) p_pos;

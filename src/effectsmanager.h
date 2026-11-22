@@ -147,8 +147,8 @@ public:
 	void FUN_0047b260(); // update
 	sVec3* GetGust(float p_scale); // a random offset vector scaled by p_scale (smokeparticles.cpp)
 
-	sVec3 m_pos;          // 0x00 (smokeparticles.cpp: the particles move by m_pos - m_oldPos)
-	sVec3 m_oldPos;       // 0x0c
+	sVec3 m_pos;          // 0x00 (smokeparticles.cpp: the particles move by m_pos - m_OldWindVel)
+	sVec3 m_OldWindVel;       // 0x0c
 	sVec3 m_gust;         // 0x18 velocity of the wind, new random value each interval
 	sVec3 m_offset;       // 0x24 the random vector GetGust returns
 	float m_strength;     // 0x30 5.0
@@ -291,8 +291,8 @@ public:
 
 	void FUN_004a2f10();         // vtable+0x10
 	int VTable0x18(float p_time);  // vtable+0x18
-	void FUN_004a2fe0();         // vtable+0x1c
-	void FUN_004aa790();         // vtable+0x30
+	void ShutDownObject();         // vtable+0x1c
+	void Render();         // vtable+0x30
 
 	cUnk0x532d28* m_unk0x58;  // 0x58
 	cEffectWind* m_unk0x5c;  // 0x5c

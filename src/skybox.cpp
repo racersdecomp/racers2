@@ -106,7 +106,7 @@ void cSkyBox::FUN_004a2f10()
 		}
 	}
 
-	for (int t = 0; t < model->m_resources.m_count0; t++) {
+	for (int t = 0; t < model->m_resources.NumTextureIndices; t++) {
 		cTextureObject* texture = g_renderer->VTable0x114(model->m_resources.GetTexture(t));
 		if (texture != 0) {
 			char* name = texture->m_name;
@@ -134,10 +134,10 @@ void cSkyBox::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4e9360
-void cSkyBox::FUN_004a2fe0()
+void cSkyBox::ShutDownObject()
 {
 	g_renderer->UnloadTexture(m_unk0x58, 1);
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	m_unk0x48->ShutDown();
 }
 
@@ -154,7 +154,7 @@ cSkyBoxFactory g_skyBoxFactory = cSkyBoxFactory("cSkyBox");
 cObjectFactory* g_unk0x54aff4 = &g_skyBoxFactory;
 
 // FUNCTION: LEGORACERS2 0x4e93d0
-cObject* cSkyBoxFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cSkyBoxFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSkyBox(p_desc);
 }

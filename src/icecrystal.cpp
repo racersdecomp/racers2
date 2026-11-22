@@ -190,9 +190,9 @@ float cWeaponIcespikes::VTable0x54()
 }
 
 // FUNCTION: LEGORACERS2 0x485f90
-void cWeaponIcespikes::FUN_004a2fe0()
+void cWeaponIcespikes::ShutDownObject()
 {
-	cWeapon::FUN_004a2fe0();
+	cWeapon::ShutDownObject();
 	g_renderer->UnloadTexture(m_unk0x194, 1);
 }
 
@@ -254,7 +254,7 @@ void cWeaponIcespikes::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x4864c0
-void cWeaponIcespikes::FUN_004aa790()
+void cWeaponIcespikes::Render()
 {
 	if (m_unk0x184 == 4 && m_unk0x188 > 1) {
 		if (m_unk0x188 >= 5) {
@@ -266,7 +266,7 @@ void cWeaponIcespikes::FUN_004aa790()
 				shard++;
 			}
 		} else {
-			cObject::FUN_004aa790();
+			cObject::Render();
 		}
 	}
 }

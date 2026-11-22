@@ -120,11 +120,11 @@ void cWeaponPickup::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4895b0
-void cWeaponPickup::FUN_004a2fe0()
+void cWeaponPickup::ShutDownObject()
 {
 	FUN_004b9830((cCollisionObject*) m_unk0x08);
-	m_child->FUN_004a2fe0();
-	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
+	m_child->ShutDownObject();
+	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 	FUN_004af2f0(1)->VTable0x3c(m_sound);
 	if (m_child) {
 		delete m_child;
@@ -282,7 +282,7 @@ void cWeaponPickup::FUN_004898a0(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x489980
-void cWeaponPickup::FUN_004aa790()
+void cWeaponPickup::Render()
 {
 	if (IsVisible() != 0) {
 		g_unk0x5544a4->FUN_004911e0(this);
@@ -293,7 +293,7 @@ void cWeaponPickup::FUN_004aa790()
 cWeaponPickupFactory g_weaponPickupFactory = cWeaponPickupFactory("cWeaponPickup");
 
 // FUNCTION: LEGORACERS2 0x4899d0
-cObject* cWeaponPickupFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cWeaponPickupFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWeaponPickup(p_desc);
 }

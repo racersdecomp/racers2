@@ -39,7 +39,7 @@ struct sSpecialString {
 
 class cUnk0x679b74 {
 public:
-	void FUN_004334c0();                                               // fill from the tables at 0x53fcf0 / 0x53fe10 (glyphtable.cpp)
+	void Initialise();                                               // fill from the tables at 0x53fcf0 / 0x53fe10 (glyphtable.cpp)
 	void FUN_00433640();                                               // reset and free
 	void LoadTextures();                                               // load the glyph textures
 	void UnloadTextures();                                               // release the glyph textures
@@ -68,7 +68,7 @@ public:
 	int m_numGlyphs;                // 0x54
 	sSpecialString* m_strings[16];  // 0x58
 	int m_numStrings;               // 0x98
-	sSpecialGlyph* m_glyphStore;    // 0x9c storage allocated by FUN_004334c0
+	sSpecialGlyph* m_glyphStore;    // 0x9c storage allocated by Initialise
 	sSpecialString* m_stringStore;  // 0xa0
 };
 

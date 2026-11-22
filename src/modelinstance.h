@@ -138,7 +138,7 @@ public:
 	}
 
 	virtual ~cRenderObject();          // vtable+0x00 (0x4a9870)
-	virtual void FUN_004a9bd0();  // vtable+0x04, draw
+	virtual void Render();  // vtable+0x04, draw
 
 	void Initialise();          // load the model
 	void ShutDown();          // release the model

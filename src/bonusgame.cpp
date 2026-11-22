@@ -200,9 +200,9 @@ void cBonusGameManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x496e10
-void cBonusGameManager::FUN_004a2fe0()
+void cBonusGameManager::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sound->VTable0x3c(m_unk0xec);
 	sound->VTable0x3c(m_unk0xe8);

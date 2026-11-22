@@ -158,7 +158,7 @@ public:
 	float FUN_0047a990();
 	int FUN_0047a9b0();
 
-	sSkidSegment* m_segs; // 0x04
+	sSkidSegment* WheelTracks; // 0x04
 	int m_used;           // 0x08
 	int m_counter;        // 0x0c
 	int m_maxQuads;       // 0x10

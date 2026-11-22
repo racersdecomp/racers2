@@ -141,10 +141,10 @@ void cBonusPickup::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x495e80
-void cBonusPickup::FUN_004a2fe0()
+void cBonusPickup::ShutDownObject()
 {
-	cGeneralMobile::FUN_004a2fe0();
-	m_unk0x184->FUN_004a2fe0();
+	cGeneralMobile::ShutDownObject();
+	m_unk0x184->ShutDownObject();
 	delete m_unk0x184;
 }
 
@@ -227,7 +227,7 @@ cUnk0x496130* cUnk0x496120::FUN_00496130()
 }
 
 // FUNCTION: LEGORACERS2 0x496140
-void cBonusPickup::FUN_004aa790()
+void cBonusPickup::Render()
 {
 	if (IsVisible()) {
 		g_unk0x5544a4->FUN_004917c0(this);
@@ -330,11 +330,11 @@ int cBonusPickup::FUN_00496430()
 class cRegisterBonusPickup : public cObjectFactory {
 public:
 	cRegisterBonusPickup() : cObjectFactory("cBonusPickup") {}
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // FUNCTION: LEGORACERS2 0x496450
-cObject* cRegisterBonusPickup::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterBonusPickup::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cBonusPickup(p_desc);
 }

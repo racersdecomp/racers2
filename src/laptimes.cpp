@@ -191,14 +191,14 @@ void cLapTimerManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4c1b80
-void cLapTimerManager::FUN_004a2fe0()
+void cLapTimerManager::ShutDownObject()
 {
 	int i;
 	for (i = 7; i >= 0; i--) {
-		m_timers[i]->FUN_004a2fe0();
+		m_timers[i]->ShutDownObject();
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 
 	for (i = 7; i >= 0; i--) {
 		delete m_timers[i];

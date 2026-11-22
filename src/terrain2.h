@@ -117,7 +117,7 @@ struct sTerrainMeshSlot {
 // VTABLE: LEGORACERS2 0x5367f0
 class cTerrain2Unk0x5367f0 : public cRenderObject {
 public:
-	virtual void FUN_004a9bd0(); // 0x4c8f90 draw
+	virtual void Render(); // 0x4c8f90 draw
 
 	// The name is a string: the original evaluates the vector / rotation arguments before it builds the
 	// sFileName (the temporary is made in this constructor's base initialiser).
@@ -146,7 +146,7 @@ class cTerrain2Factory : public cObjectFactory {
 public:
 	cTerrain2Factory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // 0x4c81b0
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x4c81b0
 };
 
 // VTABLE: LEGORACERS2 0x536794 cObject
@@ -156,7 +156,7 @@ public:
 	cTerrain2(sObjectDesc* p_desc);                            // 0x4c81e0
 	virtual ~cTerrain2();                                      // 0x4c9210 (body)
 	virtual void FUN_004a2f10();                               // 0x4c84c0
-	virtual void FUN_004a2fe0();                               // 0x4c8fe0
+	virtual void ShutDownObject();                               // 0x4c8fe0
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x50() { return 0; }
 

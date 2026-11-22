@@ -140,7 +140,7 @@ cEffectSkidmarks::cEffectSkidmarks(int p_type, int p_maxQuads, int p_capacity)
 	m_counter = 0;
 	m_maxQuads = p_maxQuads;
 	m_mask = p_maxQuads - 1;
-	m_segs = 0;
+	WheelTracks = 0;
 	m_mesh = 0;
 	if (!FUN_0047a2b0(p_maxQuads)) {
 		Fatal("MaxQuads in Skidmark should be power of 2.");
@@ -260,7 +260,7 @@ void cEffectSkidmarks::Initialise()
 		Fatal("Skidmark Effects already initialised.");
 	}
 
-	m_segs = new sSkidSegment[m_capacity];
+	WheelTracks = new sSkidSegment[m_capacity];
 	m_counter = 0;
 	m_used = 0;
 
@@ -327,15 +327,15 @@ int cEffectSkidmarks::FUN_0047a780(int p_a, int p_b, int p_c, int p_d)
 	int used = m_used;
 	int i;
 	for (i = 0; i < used; i++) {
-		if (m_segs[i].m_active == 0) {
-			m_segs[i].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
+		if (WheelTracks[i].m_active == 0) {
+			WheelTracks[i].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
 			return i;
 		}
 	}
 	if (used >= m_capacity) {
 		return -1;
 	}
-	m_segs[used].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
+	WheelTracks[used].FUN_00479f30(*(float*) &p_a, (const sVec3*) p_b, p_c, (const sSkidColor*) p_d, this);
 	m_used++;
 	return used;
 }
@@ -354,7 +354,7 @@ int cEffectSkidmarks::FUN_0047a810()
 void cEffectSkidmarks::CloseSkidmark(int* p_index)
 {
 	if (*p_index >= 0) {
-		m_segs[*p_index].FUN_0047a200();
+		WheelTracks[*p_index].FUN_0047a200();
 		*p_index = -1;
 	}
 }
@@ -383,7 +383,7 @@ float cEffectSkidmarks::FUN_0047a990()
 // FUNCTION: LEGORACERS2 0x47a9b0
 int cEffectSkidmarks::FUN_0047a9b0()
 {
-	return m_segs != 0;
+	return WheelTracks != 0;
 }
 
 // A texture coordinate pair built in place (the original builds each one in a stack temporary).
@@ -456,8 +456,8 @@ void cEffectSkidmarks::VTable0x10()
 		break;
 	}
 	((cRendererView*) gpRenderer)->UnloadMaterial(m_tex);
-	delete m_segs;
-	m_segs = 0;
+	delete WheelTracks;
+	WheelTracks = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x47a820
@@ -465,7 +465,7 @@ void cEffectSkidmarks::AddSkidmark(int p_index, const sVec3* p_pos, const sVec3*
 {
 	sSkidQuad quad;
 	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 5 && p_index >= 0) {
-		if (m_segs[p_index].GenerateStrip(&quad, p_pos, p_dir, p_color, this)) {
+		if (WheelTracks[p_index].GenerateStrip(&quad, p_pos, p_dir, p_color, this)) {
 			if (quad.FUN_00479bc0(m_mesh)) {
 				int n = FUN_0047a810();
 				m_mesh->m_count = (unsigned short) (n * 2);

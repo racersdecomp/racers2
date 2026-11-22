@@ -53,7 +53,7 @@ void cAnimMaster::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4c52e0
-void cAnimMaster::FUN_004a2fe0()
+void cAnimMaster::ShutDownObject()
 {
 	FUN_004c5530();
 	cAnimHandler::FUN_004f6410();
@@ -64,7 +64,7 @@ void cAnimMaster::FUN_004a2fe0()
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_pose.m_rots);
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // Flag bits cleared through the word's address (a method of a flags word, as sMiniFigFlags has): the

@@ -6,7 +6,7 @@
 cFoyerHotSpotFactory g_foyerHotSpotFactory = cFoyerHotSpotFactory("cFoyerHotSpot");
 
 // FUNCTION: LEGORACERS2 0x43c280
-cObject* cFoyerHotSpotFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cFoyerHotSpotFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cFoyerHotSpot(p_desc);
 }
@@ -19,13 +19,13 @@ void cFoyerHotSpot::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x43c310
-void cFoyerHotSpot::FUN_004a2fe0()
+void cFoyerHotSpot::ShutDownObject()
 {
 	if (g_unk0x55447c) {
 		g_unk0x55447c->FUN_0043a420(this);
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x43c330

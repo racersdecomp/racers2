@@ -218,10 +218,10 @@ void cLegoStomperMech::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x493240
-void cLegoStomperMech::FUN_004a2fe0()
+void cLegoStomperMech::ShutDownObject()
 {
 	m_unk0x48->SetShadowable(0, 0, 1);
-	cSkeleton::FUN_004a2fe0();
+	cSkeleton::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x493260
@@ -269,7 +269,7 @@ int cLegoStomperMech::VTable0x18(float p_time)
 cLegoStomperMechFactory g_legoStomperMechFactory = cLegoStomperMechFactory("cLegoStomperMech");
 
 // FUNCTION: LEGORACERS2 0x4933f0
-cObject* cLegoStomperMechFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cLegoStomperMechFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cLegoStomperMech((sSkeletonDesc*) p_desc);
 }

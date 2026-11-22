@@ -171,7 +171,7 @@ short g_unk0x67b798; // material of the path model
 short g_unk0x67b7c4; // arrow texture
 
 // FUNCTION: LEGORACERS2 0x4d0b90
-cObject* cSplineFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cSplineFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;

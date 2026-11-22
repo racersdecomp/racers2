@@ -31,7 +31,7 @@ static inline float FUN_inline_WindSym(float p_r, float p_scale)
 // FUNCTION: LEGORACERS2 0x47b260
 void cEffectWind::FUN_0047b260()
 {
-	m_oldPos = m_pos;
+	m_OldWindVel = m_pos;
 	m_timer = m_timer - g_unk0x5790d0;
 	if (m_timer <= 0.0f) {
 		float range = (0.01f * m_strength) * g_unk0x5790d0;

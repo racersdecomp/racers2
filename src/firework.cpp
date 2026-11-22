@@ -50,7 +50,7 @@ cFireWorkFactory fireWorkFactory = cFireWorkFactory("cFireWork");
 cObjectFactory* g_unk0x5475d0 = &fireWorkFactory;
 
 // FUNCTION: LEGORACERS2 0x474300
-cObject* cFireWorkFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cFireWorkFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	char* desc = (char*) p_desc;
 	g_unk0x55449c->m_unk0x80->FUN_00475b40((sVec3*) (desc + 0x34), *(float*) (desc + 0x40));

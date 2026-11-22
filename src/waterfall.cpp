@@ -100,7 +100,7 @@ void cWaterFall::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4ce5f0
-void cWaterFall::FUN_004a2fe0()
+void cWaterFall::ShutDownObject()
 {
 	FreeParticles();
 	m_numSplash = 0;
@@ -108,7 +108,7 @@ void cWaterFall::FUN_004a2fe0()
 	m_numSpray = 0;
 	FUN_inline_EffectView()->UnloadTexture(m_texDrop, 1);
 	FUN_inline_EffectView()->UnloadTexture(m_texSmoke, 1);
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // Frees every particle.
@@ -730,7 +730,7 @@ void cWaterFall::UpdateWaterDrops()
 }
 
 // FUNCTION: LEGORACERS2 0x4cfc00
-void cWaterFall::FUN_004aa790()
+void cWaterFall::Render()
 {
 	if (m_target) {
 		float distance = gpCurrentCamera->GetZOrder(&m_centre);
@@ -798,7 +798,7 @@ void cWaterFall::VTable0x34(int p_a)
 class cWaterFallFactory : public cObjectFactory {
 public:
 	cWaterFallFactory(const char* p_name) : cObjectFactory(p_name) {}
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x67b6d8
@@ -808,7 +808,7 @@ cWaterFallFactory g_waterFallFactory = cWaterFallFactory("cWaterFall");
 cObjectFactory* g_unk0x54aaa0 = &g_waterFallFactory;
 
 // FUNCTION: LEGORACERS2 0x4cfe30
-cObject* cWaterFallFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cWaterFallFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWaterFall(p_desc);
 }
@@ -909,7 +909,7 @@ void cSteamPoint::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4d0400
-void cSteamPoint::FUN_004a2fe0()
+void cSteamPoint::ShutDownObject()
 {
 	int i = 0;
 	sUnk0x67a318Node** p = m_particles;
@@ -927,7 +927,7 @@ void cSteamPoint::FUN_004a2fe0()
 	mm->Free(m_particles);
 	m_particles = 0;
 	FUN_inline_EffectView()->UnloadTexture(m_texture, 1);
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // Float sine / cosine: the original multiplies the fresh fsin / fcos result in place (matching_rules X19).
@@ -1038,7 +1038,7 @@ int cSteamPoint::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4d0890
-void cSteamPoint::FUN_004aa790()
+void cSteamPoint::Render()
 {
 	float distance = gpCurrentCamera->GetZOrder(&m_centre);
 	if (distance + m_radius > 0.1f) {
@@ -1106,14 +1106,14 @@ void cSteamPoint::UpdatePosAndOri()
 class cSteamPointFactory : public cObjectFactory {
 public:
 	cSteamPointFactory(const char* p_name) : cObjectFactory(p_name) {}
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x67b6b8
 cSteamPointFactory g_steamPointFactory = cSteamPointFactory("cSteamPoint");
 
 // FUNCTION: LEGORACERS2 0x4d0b10
-cObject* cSteamPointFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cSteamPointFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSteamPoint(p_desc);
 }

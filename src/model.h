@@ -701,7 +701,7 @@ public:
 // Two lists of resource ids sharing one allocation ("Model resources").
 // SIZE 0x08
 struct cModelResources {
-	cModelResources() : m_ids(0), m_count0(0), m_count1(0) {}
+	cModelResources() : m_ids(0), NumTextureIndices(0), m_count1(0) {}
 
 	void Initialise(short p_count0, short p_count1);
 	void Shutdown();
@@ -713,7 +713,7 @@ struct cModelResources {
 	void FUN_004a9830(int p_index, int p_id);
 
 	short* m_ids;   // 0x00
-	short m_count0; // 0x04
+	short NumTextureIndices; // 0x04
 	short m_count1; // 0x06
 };
 

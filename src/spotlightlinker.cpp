@@ -63,7 +63,7 @@ void cSpotLightLinker::FollowSpline(cUnk0x4d1d90* p_curve, cSpotLight* p_light, 
 class cSpotLightLinkerFactory : public cObjectFactory {
 public:
 	cSpotLightLinkerFactory() : cObjectFactory("cSpotLightLinker") {}
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x6f9bc8
@@ -73,7 +73,7 @@ static cSpotLightLinkerFactory g_spotLightLinkerFactory;
 cObjectFactory* g_unk0x54ba8c = &g_spotLightLinkerFactory;
 
 // FUNCTION: LEGORACERS2 0x501d80
-cObject* cSpotLightLinkerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cSpotLightLinkerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSpotLightLinker(p_desc);
 }

@@ -44,7 +44,7 @@ public:
 	sInputHistoryEntry m_history[20]; // 0x00
 	int m_head;                       // 0xf0
 	int m_tail;                       // 0xf4
-	sComboPattern m_patterns[16];     // 0xf8
+	sComboPattern m_LegoCheats[16];     // 0xf8
 	unsigned int m_active;            // 0x178 bit mask of active cheats
 };
 

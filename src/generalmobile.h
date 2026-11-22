@@ -59,7 +59,7 @@ public:
 	~cGeneralMobile();
 
 	void FUN_004a2f10();
-	void FUN_004a2fe0();
+	void ShutDownObject();
 	int VTable0x20();
 	int VTable0x24();
 	void VTable0x4c(int p_a);
@@ -91,7 +91,7 @@ public:
 #else
 	~cUnk0x5308d0() {}
 #endif
-	void FUN_004aa790();
+	void Render();
 
 	float m_unk0x180; // 0x180 fade
 	int m_unk0x184;   // 0x184
@@ -103,7 +103,7 @@ class cGeneralMobileFactory : public cObjectFactory {
 public:
 	cGeneralMobileFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // Static object at 0x67a090 (used by cObjectList's frame functions through FUN_00489970). The

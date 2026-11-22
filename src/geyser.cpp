@@ -29,7 +29,7 @@ cObjectFactory* g_unk0x5477e0 = &g_geyserFactory;
 int g_geyserTick;
 
 // FUNCTION: LEGORACERS2 0x477520
-cObject* cGeyserFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cGeyserFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	char* desc = (char*) p_desc;
 	g_unk0x55449c->m_unk0x7c->FUN_004780b0((const sVec3*) (desc + 0x34), (const int*) (desc + 0x44), *(float*) (desc + 0x40));
@@ -37,7 +37,7 @@ cObject* cGeyserFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x477550
-cGeyserObject::cGeyserObject() : m_maxAge(4.0f)
+cGeyserObject::cGeyserObject() : m_ParticleLife(4.0f)
 {
 }
 
@@ -45,7 +45,7 @@ cGeyserObject::cGeyserObject() : m_maxAge(4.0f)
 void cGeyserObject::Initialise()
 {
 	int tex;
-	sUnk0x67a318Node** part = m_part;
+	sUnk0x67a318Node** part = pParticles;
 
 	m_strength = 0.0f;
 	m_ramp = 0.0f;
@@ -77,8 +77,8 @@ void cGeyserObject::Initialise()
 void cGeyserObject::VTable0x10()
 {
 	for (int i = 0; i < 0x80; i++) {
-		g_unk0x67a318.FreeParticle(m_part[i]);
-		m_part[i] = 0;
+		g_unk0x67a318.FreeParticle(pParticles[i]);
+		pParticles[i] = 0;
 	}
 	g_renderer->UnloadTexture(m_texture[3], 1);
 	g_renderer->UnloadTexture(m_texture[2], 1);
@@ -90,7 +90,7 @@ void cGeyserObject::VTable0x10()
 // FUNCTION: LEGORACERS2 0x477830
 int cGeyserObject::VTable0x04()
 {
-	sUnk0x67a318Node** part = m_part;
+	sUnk0x67a318Node** part = pParticles;
 	float gust = GetRandomWrapper()->FUN_inline_Scaled(0.3f) + 0.7f;
 	int rnd = GetRandomWrapper()->m_int1.FUN_inline_Next() & 0x7f;
 	sVec3 up;
@@ -123,7 +123,7 @@ int cGeyserObject::VTable0x04()
 		}
 		if (m_timer <= 0.0f) {
 			m_timer = 30.0f;
-			m_timer2 = 10.0f;
+			WaitingTime = 10.0f;
 			m_state = 3;
 			break;
 		}
@@ -137,8 +137,8 @@ int cGeyserObject::VTable0x04()
 		}
 		break;
 	default:
-		m_timer2 -= g_unk0x5790d4;
-		if (m_timer2 <= 0.0f) {
+		WaitingTime -= g_unk0x5790d4;
+		if (WaitingTime <= 0.0f) {
 			m_state = 1;
 		}
 		break;
@@ -149,7 +149,7 @@ int cGeyserObject::VTable0x04()
 
 		if (p->m_life > 0.0f) {
 			p->m_age = g_unk0x5790d4 + p->m_age;
-			if (p->m_age < m_maxAge) {
+			if (p->m_age < m_ParticleLife) {
 				sGeyserColor c = p->m_color;
 				if (c.m_r > 0) {
 					c.m_r--;
@@ -173,7 +173,7 @@ int cGeyserObject::VTable0x04()
 
 				// The wind pushes the velocity.
 				cEffectWind* wind = g_unk0x55449c->m_unk0x5c;
-				sVec3 oldWind = wind->m_oldPos;
+				sVec3 oldWind = wind->m_OldWindVel;
 				oldWind *= 30.0f;
 				sVec3 newWind = wind->m_pos;
 				newWind *= 30.0f;
@@ -241,14 +241,14 @@ void cGeyserObject::GetParticles(const sVec3* p_pos, sGeyserColor p_color, float
 	m_state = 1;
 	m_ramp = 0.0f;
 	m_timer = 30.0f;
-	m_timer2 = 10.0f;
+	WaitingTime = 10.0f;
 
 	for (i = 0; i < 0x80; i++) {
 		sGeyserParticle* node = (sGeyserParticle*) g_unk0x67a318.GetParticle();
 		if (node == 0) {
 			Fatal("Not enough Particals to generate the Geyser effect\r\n");
 		}
-		m_part[i] = (sUnk0x67a318Node*) node;
+		pParticles[i] = (sUnk0x67a318Node*) node;
 		node->m_age = 0.0f;
 		node->m_life = 0.0f;
 		node->m_sideX = 0.0f;
@@ -266,7 +266,7 @@ void cGeyserObject::GetParticles(const sVec3* p_pos, sGeyserColor p_color, float
 // FUNCTION: LEGORACERS2 0x477f20
 void cGeyserObject::VTable0x08()
 {
-	if (m_part[0] != 0) {
+	if (pParticles[0] != 0) {
 		int distance = g_renderer->FUN_004bdf00(&m_pos);
 		FUN_inline_EffectView()->m_unk0x7c->VTable0x00(4, 0, this, distance);
 	}
@@ -277,10 +277,10 @@ void cGeyserObject::VTable0x0c(int p_a)
 {
 	int first = 0;
 
-	if (m_part[0] != 0) {
+	if (pParticles[0] != 0) {
 		FUN_inline_EffectView()->VTable0x124(5);
 		for (int i = 0; i < 0x80; i++) {
-			sUnk0x67a318Node* node = m_part[i];
+			sUnk0x67a318Node* node = pParticles[i];
 			if (node != 0 && ((sGeyserParticle*) node)->m_life > 0.0f) {
 				if (!first) {
 					FUN_inline_EffectView()->VTable0x14c(node);

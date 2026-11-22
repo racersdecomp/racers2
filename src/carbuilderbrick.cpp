@@ -49,13 +49,13 @@ void cLegoBrickObject::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x403a30
-void cLegoBrickObject::FUN_004a2fe0()
+void cLegoBrickObject::ShutDownObject()
 {
 	if (m_origModel) {
 		m_unk0x48->m_unk0x08 = m_origModel;
 	}
 
-	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
+	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 }
 
 // FUNCTION: LEGORACERS2 0x403a50
@@ -112,7 +112,7 @@ int cLegoBrickObject::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x403bf0
-void cLegoBrickObject::FUN_004aa790()
+void cLegoBrickObject::Render()
 {
 	if (m_unk0x48 && IsVisible()) {
 		cRenderObject* inst = m_unk0x48;
@@ -148,11 +148,11 @@ void cLegoBrickObject::FUN_004aa790()
 
 			inst->m_fade = 0.5f;
 			inst->SetPosition((int) &pos);
-			inst->FUN_004a9bd0();
+			inst->Render();
 		}
 		else {
 			inst->m_fade = 0.0f;
-			inst->FUN_004a9bd0();
+			inst->Render();
 		}
 	}
 }

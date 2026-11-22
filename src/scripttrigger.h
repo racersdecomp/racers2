@@ -89,8 +89,8 @@ public:
 
 	void FUN_004a2f10();      // slot 4: look the cutscenes up
 	int VTable0x18(float p_dt); // slot 6: update
-	void FUN_004a2fe0();      // slot 7: release the cutscenes
-	void FUN_004aa790();      // slot 12 (0x30): draw the marker light
+	void ShutDownObject();      // slot 7: release the cutscenes
+	void Render();      // slot 12 (0x30): draw the marker light
 
 	void Activate();
 
@@ -113,7 +113,7 @@ class cScriptTriggerFactory : public cObjectFactory {
 public:
 	cScriptTriggerFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 #endif // SCRIPTTRIGGER_H

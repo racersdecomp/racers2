@@ -255,7 +255,7 @@ cRegisterSplineLinker g_splineLinkerFactory = cRegisterSplineLinker("cSplineLink
 cObjectFactory* g_unk0x54acb8 = &g_splineLinkerFactory;
 
 // FUNCTION: LEGORACERS2 0x4d7360
-cObject* cRegisterSplineLinker::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSplineLinker::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSplineLinker((sSplineLinkerDesc*) p_desc);
 }

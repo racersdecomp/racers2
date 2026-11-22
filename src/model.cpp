@@ -1231,10 +1231,10 @@ void cModel::RenderShadowVolume(cRenderObject* p_instance)
 // FUNCTION: LEGORACERS2 0x4a9710
 void cModelResources::Initialise(short p_count0, short p_count1)
 {
-	m_count0 = p_count0;
+	NumTextureIndices = p_count0;
 	m_count1 = p_count1;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_ids = (short*) mm->GetMemory((m_count1 + m_count0) * sizeof(short), "Model resources");
+	m_ids = (short*) mm->GetMemory((m_count1 + NumTextureIndices) * sizeof(short), "Model resources");
 }
 
 // FUNCTION: LEGORACERS2 0x4a9750
@@ -1257,12 +1257,12 @@ void cModelResources::UnloadResources()
 			g_renderer->UnloadMaterial(FUN_004a97f0(i));
 		}
 
-		for (i = m_count0 - 1; i >= 0; i--) {
+		for (i = NumTextureIndices - 1; i >= 0; i--) {
 			g_renderer->UnloadTexture(GetTexture(i), 1);
 		}
 
 		m_count1 = 0;
-		m_count0 = 0;
+		NumTextureIndices = 0;
 	}
 }
 
@@ -1271,7 +1271,7 @@ void cModelResources::FUN_004a97d0()
 {
 	m_ids = 0;
 	m_count1 = 0;
-	m_count0 = 0;
+	NumTextureIndices = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a97e0
@@ -1283,7 +1283,7 @@ int cModelResources::GetTexture(int p_index)
 // FUNCTION: LEGORACERS2 0x4a97f0
 int cModelResources::FUN_004a97f0(int p_index)
 {
-	return m_ids[m_count0 + p_index];
+	return m_ids[NumTextureIndices + p_index];
 }
 
 // FUNCTION: LEGORACERS2 0x4a9810
@@ -1295,5 +1295,5 @@ void cModelResources::FUN_004a9810(int p_index, int p_id)
 // FUNCTION: LEGORACERS2 0x4a9830
 void cModelResources::FUN_004a9830(int p_index, int p_id)
 {
-	m_ids[m_count0 + p_index] = (short) p_id;
+	m_ids[NumTextureIndices + p_index] = (short) p_id;
 }

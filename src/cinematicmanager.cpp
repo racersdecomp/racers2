@@ -5,10 +5,10 @@
 
 #include "secondaryfxmanager.h"
 
-// The empty destructor is the shared bare ret 0x479030 (cSecondaryEffectsManager::FUN_004aa790 carries the annotation).
+// The empty destructor is the shared bare ret 0x479030 (cSecondaryEffectsManager::Render carries the annotation).
 inline cCinematicOperator::~cCinematicOperator()
 {
-	((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::FUN_004aa790();
+	((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render();
 }
 
 // Unit 0x45b890 - 0x45c230. Static initialisers: 2 pi (0x45b890/0x45b8a0) and g_unk0x56f950
@@ -68,7 +68,7 @@ cCinematicDirector* cCinematicDirector::Instance()
 void cCinematicDirector::FUN_0045ba70()
 {
 	if (g_unk0x56f988) {
-		g_unk0x56f988->FUN_004a2fe0();
+		g_unk0x56f988->ShutDownObject();
 		delete g_unk0x56f988;
 		g_unk0x56f988 = 0;
 	}
@@ -91,9 +91,9 @@ void cCinematicDirector::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x45bb20
-void cCinematicDirector::FUN_004a2fe0()
+void cCinematicDirector::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	m_unk0x58->m_unk0x000->VTable0x08();
 	delete m_unk0x58->m_unk0x000;
 	m_unk0x58->m_unk0x000 = 0;
@@ -160,7 +160,7 @@ void cCinematicDirector::FUN_0045bcc0(int p_slot, sCineEntry* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x45bcf0
-int cCinematicDirector::FUN_0045bcf0(int p_arg)
+int cCinematicDirector::UpdateObject(int p_arg)
 {
 	int i;
 	int result = 0;

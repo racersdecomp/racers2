@@ -38,7 +38,7 @@ public:
 		sPoint2* p_extraSize, int* p_dim);            // geometry of the source
 
 	int m_type;                       // 0x00 layer of the frame sprites (6, 7 or 10)
-	cOverlay* m_main[9];        // 0x04
+	cOverlay* m_pOverlays[9];        // 0x04
 	cOverlay* m_shadow[9];      // 0x28
 	int m_kind;                       // 0x4c -1 none, 0 menu manager, 1 / 2 menu item, 3 text pair
 	void* m_source;                   // 0x50
@@ -47,21 +47,21 @@ public:
 	float m_timer;                    // 0x60
 	int m_unk0x64;                    // 0x64
 	int m_style;                      // 0x68 frame style (corner size / sprites)
-	int m_newStyle;                   // 0x6c
+	int m_NextMenuBoxType;                   // 0x6c
 	sPoint2 m_pos;                    // 0x70 centre
-	sPoint2 m_newPos;                 // 0x78
+	sPoint2 m_NextMenuBoxPos;                 // 0x78
 	sPoint2 m_size;                   // 0x80
-	sPoint2 m_newSize;                // 0x88
-	int m_dim;                        // 0x90
-	int m_newDim;                     // 0x94
+	sPoint2 m_NextMenuBoxSize;                // 0x88
+	int m_CurrMenuTrans;                        // 0x90
+	int m_NextMenuTrans;                     // 0x94
 	cOverlay* m_extra[9];       // 0x98
-	cOverlay* m_extraShadow[9]; // 0xbc
-	int m_hasExtra;                   // 0xe0
-	int m_newHasExtra;                // 0xe4
-	sPoint2 m_extraPos;               // 0xe8
-	sPoint2 m_newExtraPos;            // 0xf0
+	cOverlay* m_pTabShadowOverlays[9]; // 0xbc
+	int m_CurrTabActive;                   // 0xe0
+	int m_NextTabActive;                // 0xe4
+	sPoint2 m_CurrTabPos;               // 0xe8
+	sPoint2 m_NextTabPos;            // 0xf0
 	sPoint2 m_extraSize;              // 0xf8
-	sPoint2 m_newExtraSize;           // 0x100
+	sPoint2 m_NextTabSize;           // 0x100
 };
 
 // The Game Flow's m_unk0x84.
@@ -77,9 +77,9 @@ public:
 
 	cMenuBox* m_boxes[6]; // 0x00
 	int m_enabled;         // 0x18
-	int m_hud;             // 0x1c
-	int m_lastPage;        // 0x20
-	int m_lastState;       // 0x24
+	int m_Mode;             // 0x1c
+	int m_CurrMenuType;        // 0x20
+	int m_NextMenuType;       // 0x24
 };
 
 #endif // TIPBOX_H

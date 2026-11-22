@@ -30,14 +30,14 @@ void cParticleManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd380
-void cParticleManager::FUN_004a2fe0()
+void cParticleManager::ShutDownObject()
 {
 	if (m_pool) {
 		delete[] m_pool;
 		m_pool = 0;
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x4bd3b0
@@ -58,7 +58,7 @@ int cParticleManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4bd3f0
-void cParticleManager::FUN_004aa790()
+void cParticleManager::Render()
 {
 	cUnk0x549dfcParticleView* renderer = (cUnk0x549dfcParticleView*) gpRenderer;
 	renderer->VTable0x124(0);

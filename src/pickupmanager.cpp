@@ -145,13 +145,13 @@ void cWeaponsManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x48ff30
-void cWeaponsManager::FUN_004a2fe0()
+void cWeaponsManager::ShutDownObject()
 {
 	for (int i = m_count - 1; i >= 0; i--) {
-		m_items[i]->FUN_004a2fe0();
+		m_items[i]->ShutDownObject();
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	FUN_00490570();
 	m_fxB.VTable0x10();
 	m_fxA.VTable0x10();

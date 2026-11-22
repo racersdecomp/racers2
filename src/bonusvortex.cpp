@@ -89,7 +89,7 @@ struct sVortexCone {
 };
 
 // FUNCTION: LEGORACERS2 0x439580
-cObject* cBonusVortexFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cBonusVortexFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cBonusVortex(p_desc);
 }
@@ -242,9 +242,9 @@ void cBonusVortex::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4399d0
-void cBonusVortex::FUN_004a2fe0()
+void cBonusVortex::ShutDownObject()
 {
-	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
+	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 
 	int* tex = &m_coneTex[5];
 	int i = 6;
@@ -347,7 +347,7 @@ static inline float VortexCos(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x439bd0
-void cBonusVortex::FUN_004aa790()
+void cBonusVortex::Render()
 {
 	if (m_active && (m_unk0x48 == 0 || IsVisible())) {
 		sVec3 centre = m_pos;

@@ -35,7 +35,7 @@ struct sFlareCircleParams {
 cFlareFactory g_flareFactory = cFlareFactory("cFlare");
 
 // FUNCTION: LEGORACERS2 0x43c600
-cObject* cFlareFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cFlareFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cFlare(p_desc);
 }
@@ -62,9 +62,9 @@ void cFlare::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x43c6e0
-void cFlare::FUN_004a2fe0()
+void cFlare::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 
 	if (m_handle != -1) {
 		cUnk0x55449c* owner = g_unk0x55449c;
@@ -83,7 +83,7 @@ void cFlare::FUN_004a2fe0()
 cFlareCircleFactory g_flareCircleFactory = cFlareCircleFactory("cFlareCircle");
 
 // FUNCTION: LEGORACERS2 0x43c750
-cObject* cFlareCircleFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cFlareCircleFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cFlareCircle(p_desc);
 }
@@ -123,9 +123,9 @@ void cFlareCircle::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x43c8d0
-void cFlareCircle::FUN_004a2fe0()
+void cFlareCircle::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 
 	if (m_handles[0] != -1 && g_unk0x55449c && g_unk0x55449c->m_unk0x84) {
 		for (int i = 0; i < m_count; i++) {

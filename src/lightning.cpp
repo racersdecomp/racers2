@@ -496,7 +496,7 @@ int cLightning::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4fdb20
-void cLightning::FUN_004aa790()
+void cLightning::Render()
 {
 	if (m_unk0x20b4) {
 		if (m_unk0x20b8[0]) {
@@ -536,7 +536,7 @@ void cLightning::VTable0x34(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4fdc10
-void cLightning::FUN_004a2fe0()
+void cLightning::ShutDownObject()
 {
 	for (int i = m_desc.m_numBolts - 1; i >= 0; i--) {
 		m_unk0x058[i].FUN_004fd600();
@@ -556,7 +556,7 @@ void cLightning::FUN_004a2fe0()
 	renderer->UnloadTexture(m_unk0x20ac, 1);
 	renderer = (cLightningRenderer*) gpRenderer;
 	renderer->UnloadMaterial(m_unk0x20a8);
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // GLOBAL: LEGORACERS2 0x6f99d0
@@ -566,7 +566,7 @@ cLightningFactory g_lightningFactory = cLightningFactory("cLightning");
 cObjectFactory* g_unk0x54b974 = &g_lightningFactory;
 
 // FUNCTION: LEGORACERS2 0x4fdce0
-cObject* cLightningFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cLightningFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cLightning(p_desc);
 }

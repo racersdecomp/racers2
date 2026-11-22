@@ -114,7 +114,7 @@ public:
 
 	virtual void FUN_004a2f10();
 	virtual int VTable0x50();
-	virtual void FUN_004a2fe0();
+	virtual void ShutDownObject();
 	virtual int VTable0x18(float p_time);
 	virtual void VTable0x5c(sVec3* p_a, int p_b);  // 0x447a40
 	virtual void VTable0x60(sQuat* p_a, int p_b);  // 0x447ac0

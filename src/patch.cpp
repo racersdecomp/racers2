@@ -20,7 +20,7 @@ sObjectDescHeader g_unk0x67a418 = sObjectDescHeader(2, sName24("NoName"), sName2
 cPatchFactory g_patchFactory;
 
 // FUNCTION: LEGORACERS2 0x4c2f80
-cObject* cPatchFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cPatchFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cGeneralStatic(9, p_desc);
 }

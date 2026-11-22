@@ -53,7 +53,7 @@ cTriggerManager* FUN_0047e360()
 void FUN_0047e3b0()
 {
 	if (g_unk0x572d08 != 0) {
-		g_unk0x572d08->FUN_004a2fe0();
+		g_unk0x572d08->ShutDownObject();
 		if (g_unk0x572d08 != 0) {
 			delete g_unk0x572d08;
 		}
@@ -158,9 +158,9 @@ void cTriggerManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x47e620
-void cTriggerManager::FUN_004a2fe0()
+void cTriggerManager::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	cOverlay** sprite = m_sprites;
 	for (int i = 3; i != 0; i--) {
 		(*sprite)->Free();

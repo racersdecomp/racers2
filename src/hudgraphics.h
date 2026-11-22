@@ -56,7 +56,7 @@ public:
 	void FUN_00437770(int p_unused);              // release it
 
 	unsigned int m_flags; // 0x00
-	sHudSprite m_s[280];  // 0x04
+	sHudSprite TextureInfo[280];  // 0x04
 	int m_slot[2];        // 0x15e4
 };
 

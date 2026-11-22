@@ -143,7 +143,7 @@ cSpinnerFactory g_unk0x67bb40;
 cObjectFactory* g_unk0x54accc = &g_unk0x67bb40;
 
 // FUNCTION: LEGORACERS2 0x4d7860
-cObject* cSpinnerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cSpinnerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSpinner(p_desc);
 }

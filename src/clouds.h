@@ -126,8 +126,8 @@ public:
 	~cClouds();
 	void FUN_004a2f10();
 	int VTable0x18(float p_time);
-	void FUN_004a2fe0();
-	void FUN_004aa790();
+	void ShutDownObject();
+	void Render();
 
 	sCloudsDesc m_desc; // 0x58
 	sCloud* m_clouds;   // 0x1d8
@@ -141,7 +141,7 @@ class cCloudsFactory : public cObjectFactory {
 public:
 	cCloudsFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 #endif // CLOUDS_H

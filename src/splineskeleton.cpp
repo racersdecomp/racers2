@@ -199,7 +199,7 @@ cRegisterSplineSkeleton g_splineSkeletonFactory = cRegisterSplineSkeleton("cSpli
 cObjectFactory* g_unk0x54aca4 = &g_splineSkeletonFactory;
 
 // FUNCTION: LEGORACERS2 0x4d6a00
-cObject* cRegisterSplineSkeleton::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSplineSkeleton::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSplineSkeleton((sSplineSkeletonDesc*) p_desc);
 }

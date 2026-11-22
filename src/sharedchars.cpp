@@ -97,42 +97,42 @@ void cActorFactory::FUN_0047b670(int p_which)
 	switch (p_which) {
 	case 1:
 		if (--m_count1 == 0) {
-			m_obj1->FUN_004a2fe0();
+			m_obj1->ShutDownObject();
 			delete m_obj1;
 			m_obj1 = 0;
 		}
 		break;
 	case 4:
 		if (--m_count4 == 0) {
-			m_obj4->FUN_004a2fe0();
+			m_obj4->ShutDownObject();
 			delete m_obj4;
 			m_obj4 = 0;
 		}
 		break;
 	case 3:
 		if (--m_count3 == 0) {
-			m_obj3->FUN_004a2fe0();
+			m_obj3->ShutDownObject();
 			delete m_obj3;
 			m_obj3 = 0;
 		}
 		break;
 	case 2:
 		if (--m_count2 == 0) {
-			m_obj2->FUN_004a2fe0();
+			m_obj2->ShutDownObject();
 			delete m_obj2;
 			m_obj2 = 0;
 		}
 		break;
 	case 5:
 		if (--m_count5 == 0) {
-			m_obj5->FUN_004a2fe0();
+			m_obj5->ShutDownObject();
 			delete m_obj5;
 			m_obj5 = 0;
 		}
 		break;
 	case 6:
 		if (--m_count6 == 0) {
-			m_obj6->FUN_004a2fe0();
+			m_obj6->ShutDownObject();
 			delete m_obj6;
 			m_obj6 = 0;
 		}

@@ -357,7 +357,7 @@ void cExplosionManager::Shutdown()
 		cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(i);
 		sm->VTable0x3c(item->m_sound);
 		item->m_host->m_unk0x48->m_unk0x08 = m_unk0xc8;
-		item->m_host->FUN_004a2fe0();
+		item->m_host->ShutDownObject();
 		if (item->m_host) {
 			delete item->m_host;
 		}
