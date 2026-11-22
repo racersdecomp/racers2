@@ -79,8 +79,8 @@ cObjectFactory* g_unk0x541b78 = &g_bonusVortexFactory;
 // 0x43a0a0, each a bare ret). PS2 calls the element class Vector (Vector::Vector() in the symbols); the
 // three arrays are Vector[6], Vector[6][16] and Vector[35][2] (840 bytes, as on PS2). With class Vector
 // and these dimensions the keys put the statics and $S40 in the original .bss order at counter shift 0;
-// [5][7][2] and struct Vector do not. Unit-local stand-in for the engine Vector (our Vector) until the
-// header lane gives Vector its PS2 name.
+// [5][7][2] and struct Vector do not. Unit-local stand-in: the engine type is now Vector (maths.h) but has no
+// destructor (it is a union member, terrain2.h), so the element type stays distinct (hdr2).
 class cVortexVector : public Vector {
 public:
 	~cVortexVector() {}
