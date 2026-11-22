@@ -51,7 +51,7 @@
 0x40ec90 ?GetDisplayMode@cApplication@@UAEPAUsDisplayMode@@XZ FOLDED   # 2 members
 0x40f3a0 ??_EcStartLightsManager@@UAEPAXI@Z FOLDED   # 2 members
 0x410390 ??_EcStartOfRace@@UAEPAXI@Z FOLDED   # 2 members
-0x416b80 ?VTable0x04@cDial@@UAEXPAUcFont@@@Z FOLDED   # 10 members
+0x416b80 ?VTable0x04@cLeagueTracks@@UAEXPAUcFont@@@Z FOLDED   # 2 members
 0x41c400 ??_EcMenuManager@@UAEPAXI@Z FOLDED   # 2 members
 0x427070 ??_EcSecondaryManager@@UAEPAXI@Z FOLDED   # 2 members
 0x42a330 ??_EcDirectionalLight@@UAEPAXI@Z FOLDED   # 6 members
