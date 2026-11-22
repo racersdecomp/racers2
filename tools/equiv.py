@@ -323,6 +323,10 @@ class Model:
             self.rsize[m.recomp_addr] = m.get("recomp_size") or m.size(ImageId.RECOMP) or 0
             self.rstub[m.orig_addr] = bool(m.get("stub")) or bool(m.get("library"))
             self.rname[m.orig_addr] = m.name or ""
+        # LABEL pairs (staticpairs' atexit thunks: matched but kept as labels): orig addr -> (our addr, our size)
+        self.label_pairs = {}
+        for m in db.get_matches_by_type(EntityType.LABEL):
+            self.label_pairs[m.orig_addr] = (m.recomp_addr, m.get("recomp_size") or m.size(ImageId.RECOMP) or 0)
         # data ranges (our lo, our hi, orig lo, name)
         rng = []
         for et in (EntityType.DATA, EntityType.VTABLE, EntityType.STRING, EntityType.FLOAT, EntityType.IMPORT,

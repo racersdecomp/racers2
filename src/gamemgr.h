@@ -141,21 +141,13 @@ public:
 // SIZE 0xa4
 class cGmObj0xb4 {
 public:
-	// Init list: the original stores the four fields BEFORE the vptr (hierscan VPTR-LAST).
-	cGmObj0xb4() : m_unk0x54(0), m_unk0x98(0), m_unk0x9c(0), m_unk0xa0(0) {}
-
-	// The real class is specialglyphs.h cSpecialCharManager (its m_unk0x00 is this vtable pointer).
-	virtual void VTable0x00() { ((cSpecialCharManager*) this)->Initialise(); } // 0x4334c0 init
-	virtual void VTable0x04() { ((cSpecialCharManager*) this)->ShutDown(); } // 0x433640 shut down
+	// A view: the object is a specialglyphs.h cSpecialCharManager (vtable 0x52f57c, built inline in 0x407250).
+	void VTable0x00() { ((cSpecialCharManager*) this)->Initialise(); } // 0x4334c0 init (virtual slot 0),
+	void VTable0x04() { ((cSpecialCharManager*) this)->ShutDown(); } // 0x433640 shut down (virtual slot 1),
 	void LoadTextures() { ((cSpecialCharManager*) this)->LoadTextures(); }
 	void UnloadTextures() { ((cSpecialCharManager*) this)->UnloadTextures(); }
 
-	char m_unk0x04[0x54 - 0x04];
-	int m_unk0x54;               // 0x54
-	char m_unk0x58[0x98 - 0x58];
-	int m_unk0x98;               // 0x98
-	int m_unk0x9c;               // 0x9c
-	int m_unk0xa0;               // 0xa0
+	char m_unk0x00[0xa4];
 };
 
 // The "Network App Layer" (0x2b0c bytes, ctor 0x4935b0).

@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """devscan.py - find match-only devices in src/ and classify their REACH (what else moves if one is removed).
 
-usage: python tools/devscan.py [--src DIR] [--notes DIR] [--out FILE.tsv] [--summary]
+usage: python tools/devscan.py [--src DIR] [--notes DIR] [--out FILE.tsv] [--summary] [--verify]
+  --verify human check list: every `compensating` row and every counted HEADER-WIDE row, the current source line
+           (one line of context) beside the inventory row(s) naming the file; flags a cited file:line whose
+           backticked tokens are gone (stale after a rename / line shift). `compensating` is keyword-matched on
+           the comment text: this listing is how a person confirms it. Goes to stderr when --out is given.
   --src    source dir (default: <repo>/src)
   --notes  notes dir holding reccmp.json, match_only_inventory.md (default $LR2_SHARED/notes)
   --out    TSV path (default stdout)
@@ -27,11 +31,13 @@ ROOT = os.path.dirname(HERE)
 
 def args():
     a = {'src': os.path.join(ROOT, 'src'), 'notes': os.path.join(os.environ.get('LR2_SHARED', ROOT), 'notes'),
-         'out': None, 'summary': False, 'invrows': False}
+         'out': None, 'summary': False, 'invrows': False, 'verify': False}
     it = iter(sys.argv[1:])
     for x in it:
         if x == '--summary':
             a['summary'] = True
+        elif x == '--verify':
+            a['verify'] = True
         elif x == '--invrows':
             a['invrows'] = True
         elif x in ('--src', '--notes', '--out'):
@@ -138,6 +144,43 @@ def load(srcdir):
             with open(os.path.join(srcdir, fn), encoding='latin-1') as f:
                 files[fn] = f.read().split('\n')
     return files
+
+
+def verify(A, rows, files, inv_files):
+    """--verify listing (stderr when --out is set, else stdout after the TSV): compensating + counted header-wide rows"""
+    out = sys.stderr if A['out'] else sys.stdout
+    sel = [r for r in rows if r[10] == 'Y' or (r[6] == 'HEADER-WIDE' and r[15] == 'Y')]
+    sel.sort(key=lambda r: (r[10] != 'Y', r[0], r[1]))
+    stale = 0
+    print('\n=== VERIFY: %d rows (%d compensating, %d counted header-wide) ===' % (
+        len(sel), sum(1 for r in sel if r[10] == 'Y'), sum(1 for r in sel if r[10] != 'Y')), file=out)
+    for r in sel:
+        fn, line = r[0], r[1]
+        ls = files[fn]
+        print('\n[%s] src/%s:%d  %s  reach=%s kind=%s  inv=%s' % (
+            'COMPENSATING' if r[10] == 'Y' else 'header-wide', fn, line, r[3] or '(file scope)', r[6], r[4], r[12]), file=out)
+        for k in range(max(0, line - 2), min(len(ls), line + 1)):
+            print('  %s %4d| %s' % ('>' if k == line - 1 else ' ', k + 1, ls[k].rstrip()[:150]), file=out)
+        rowsn = inv_files.get(fn, [])
+        if r[12].startswith('Y:'):
+            want = int(r[12][2:])
+            rowsn = [x for x in rowsn if x[0] == want] or rowsn
+        for no, ln in rowsn[:2]:
+            print('  INV %4d| %s' % (no, ln.strip()[:190]), file=out)
+            for m in re.finditer(re.escape(fn) + r':(\d+)(?:-(\d+))?', ln):
+                lo = int(m.group(1))
+                shown = ls[lo - 1].strip()[:90] if 0 < lo <= len(ls) else '(past end of file)'
+                near = ' '.join(ls[max(0, lo - 16):lo + 15])
+                toks = [t for t in re.findall(r'`([^`]{4,})`', ln) if ' '.join(t.split())]
+                bad = bool(toks) and not any(' '.join(t.split()) in ' '.join(near.split()) for t in toks)
+                if not toks:   # generated rows quote the source line itself: it must still be at that line
+                    head = ' '.join(ls[lo - 1].split())[:40] if 0 < lo <= len(ls) else ''
+                    bad = bool(head) and head not in ' '.join(ln.split()) and head not in ' '.join(near.split()) and 'devscan' in ln
+                stale += bad
+                print('       cites %s:%d -> %s%s' % (fn, lo, shown, '   ** STALE: its quoted text is not at that line **' if bad else ''), file=out)
+        if not rowsn:
+            print('  INV (no inventory row names %s)' % fn, file=out)
+    print('\nstale inventory citations: %d' % stale, file=out)
 
 
 def main():
@@ -412,6 +455,8 @@ def main():
         out.write('\t'.join(str(x) for x in r) + '\n')
     if A['out']:
         out.close()
+    if A['verify']:
+        verify(A, rows, files, inv_files)
     if A['invrows']:
         grp = collections.OrderedDict()
         for r in sorted(rows, key=lambda r: (r[0], r[4], r[1])):

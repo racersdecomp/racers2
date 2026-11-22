@@ -717,6 +717,7 @@ def vtable_highwater():
 
 
 FOLD_HINT = 'fold group survivor changed: run tools/icffold.py --members --apply (then rebuild, tools/cmp.sh)'
+EXPECTED = {}   # --expect-drops FILE: {address: row} (tools/expected_drops.py)
 
 
 def check_e(base_sha, cur_json, scope=None, hdr_full=False):
@@ -772,8 +773,20 @@ def check_e(base_sha, cur_json, scope=None, hdr_full=False):
 				a, nm, sha, 'not compared' if a not in vc else '%.2f%%' % (vc[a][1] * 100)))
 	if missing:
 		drops.append(FOLD_HINT + ' (when the entries above are shared bodies of classes without their own destructors / inline functions)')
-	report('e', 'FAIL' if drops else 'PASS', 'regressions vs base %s%s: %d dropped from 100%% (%d -> %d at 100%%, +%d new)' % (
-		base_sha[:10], '' if scope is None else ' [quick: %d functions of the changed units + presence of all]' % len(scope), len(drops) - bool(missing), len(full_b), len(full_c), len(full_c - full_b)), drops)
+	if EXPECTED:
+		# --expect-drops FILE (hdr1): the same split land.py makes; listed drops are printed, not counted
+		import expected_drops
+		exp, unexp = expected_drops.split(drops, EXPECTED)
+		if exp:
+			print('[INFO] expected drops (--expect-drops, correct-over-percent): %d' % len(exp))
+			for d in exp:
+				print('       ' + d)
+		unlisted = sorted(set(EXPECTED) - {expected_drops.drop_addr(d) for d in exp})
+		if unlisted:
+			print('[INFO] listed in --expect-drops but did not drop: %s' % ', '.join('0x%x' % a for a in unlisted))
+		drops = unexp
+	report('e', 'FAIL' if drops else 'PASS','regressions vs base %s%s: %d dropped from 100%% (%d -> %d at 100%%, +%d new)' % (
+		base_sha[:10], '' if scope is None else ' [quick: %d functions of the changed units + presence of all]' % len(scope), sum(not d.startswith(FOLD_HINT) for d in drops), len(full_b), len(full_c), len(full_c - full_b)), drops)
 
 
 def check_s(bdir, cur_json, scope=None):
@@ -1011,7 +1024,15 @@ def main():
 	                '(already part of the full precheck; this flag also forces it with --quick)')
 	ap.add_argument('--no-equiv', action='store_true', help='skip the equiv check of the full precheck')
 	ap.add_argument('--all-low', action='store_true', help='f: consider every function, not only this branch')
+	ap.add_argument('--expect-drops', metavar='FILE', help='e: drops of the addresses listed in FILE are INFO, not FAIL (tools/expected_drops.py; '
+	                'the same split land.py makes for `queue.sh submit --expect-drops FILE`)')
 	args = ap.parse_args()
+	if args.expect_drops:
+		import expected_drops
+		rows, errs = expected_drops.load(args.expect_drops)
+		if errs:
+			sys.exit('precheck: --expect-drops %s: %s' % (args.expect_drops, '; '.join(errs)))
+		EXPECTED.update(rows)
 	if not os.path.exists(os.path.join(ROOT, 'tools', 'cmp.sh')):
 		sys.exit('run from a worktree root')
 	t_all = time.time()

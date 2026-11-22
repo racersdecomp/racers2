@@ -115,7 +115,7 @@ def main():
         oldmq = os.path.join(tools_old, 'tools', 'mergequeue.py')
         with open(oldmq, 'w', newline='\n') as f:
             f.write(live.stdout if live.returncode == 0 else open(os.path.join(HERE, 'mergequeue.py')).read())
-        for f in ('land.py', 'slots.py', 'stalecheck.py'):
+        for f in ('land.py', 'slots.py', 'stalecheck.py', 'expected_drops.py'):
             shutil.copy(os.path.join(HERE, f), os.path.join(tools_old, 'tools', f))
         newmq = os.path.join(HERE, 'mergequeue.py')
 
@@ -354,6 +354,42 @@ def main():
                                                 'equiv_file': 'equiv_full5.json'}, '2026-11-15 23:05')
         t = open(hf, newline='').read()
         check(t.count('0123456') == 1 and '3044' in t, 're-run for the same sha replaces, does not stack')
+
+        print('expected drops (submit --expect-drops FILE, land.py check e split, tools/repair_ledger.tsv):')
+        xf = 'tools/expected_drops/t.tsv'
+        rowb = '0x402000\t100\tG10 symbol count\tPS2 header declares it\n'
+        s_x2 = branch(repo, 'w/xd2', {'src/b.cpp': FILES['src/b.cpp'] + '// xd2\n', xf: rowb,
+                                      'FAILCHECK': '0x402000 B::f: 100% -> 90.00%\n0x401000 A::f: 100% -> 80.00%\n'})
+        r = queue(newmq, 'submit', 'w/xd2', '--expect-drops', xf)
+        check('1 expected drop' in r.stdout and entries()['w/xd2'].get('expect_drops') == xf, 'submit records the file (%s)' % r.stdout.strip()[:60])
+        queue(newmq, 'run', '--once', '--no-ship')
+        e = entries()['w/xd2']
+        check(e['status'] == 'FAILED' and '0x401000' in e['reason'] and '0x402000' not in e['reason'],
+              'unlisted drop still FAILS; the listed one is not in the reason (%s)' % e['reason'][:70])
+        s_x0 = branch(repo, 'w/xd0', {'src/b.cpp': FILES['src/b.cpp'] + '// xd0\n'})
+        r = queue(newmq, 'submit', 'w/xd0', '--expect-drops', xf)
+        check(r.returncode == 2 and 'not committed' in r.stdout and 'w/xd0' not in entries(), 'submit refuses a file not committed on the branch')
+        s_x1 = branch(repo, 'w/xd1', {'src/b.cpp': FILES['src/b.cpp'] + '// xd1\n', xf: rowb,
+                                      'FAILCHECK': '0x402000 B::f: 100% -> 90.00%\nfold group survivor changed: run tools/icffold.py\n'})
+        queue(newmq, 'submit', 'w/xd1', '--expect-drops', xf)
+        queue(newmq, 'run', '--once', '--no-ship')
+        e = entries()['w/xd1']
+        led_p = os.path.join(integ, 'tools', 'repair_ledger.tsv')
+        led_t = open(led_p).read() if os.path.exists(led_p) else ''
+        check(e['status'] == 'LANDED' and 'expected drops 1' in e['reason'], 'all drops listed: LANDED, count in the landing line (%s)' % e['reason'][:60])
+        check('0x402000\tB::f\t100\t90.00%\tw/xd1@' in led_t and 'G10 symbol count' in led_t, 'accepted drop appended to tools/repair_ledger.tsv')
+        check(g(integ, 'status', '--porcelain', '--untracked-files=no') == '' and
+              'tools/repair_ledger.tsv' in g(integ, 'show', '--name-only', '--format=', 'integration'), 'ledger committed with the land')
+        check('expected drops 1' in open(os.path.join(landq, 'ledger.md')).read(), 'queue ledger line carries the count')
+        # a runner started before mergequeue.py knew the flag: land.py reads expect_drops from the RUNNING entry
+        s_x3 = branch(repo, 'w/xd3', {'src/a.cpp': FILES['src/a.cpp'] + '// xd3\n', xf: '0x401000  100  inline budget  original listing\n',
+                                      'FAILCHECK': '0x401000 A::f: 100% -> 70.00%\n'})
+        queue(newmq, 'submit', 'w/xd3', '--expect-drops', xf)
+        queue(oldmq, 'run', '--once', '--no-ship')
+        e = entries()['w/xd3']
+        led_t = open(led_p).read()
+        check(e['status'] == 'LANDED' and led_t.count('\n') == 3 and 'inline budget' in led_t,
+              'old runner code: land.py finds the file through the queue entry (%s)' % e['reason'][:50])
     finally:
         if not keep:
             shutil.rmtree(tmp, ignore_errors=True)

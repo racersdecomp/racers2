@@ -319,7 +319,7 @@ void cGameManager::FUN_004a2f10()
 		m_unk0xb0->m_flags |= 0x400000;
 		m_unk0xb0->FUN_004a2f10();
 
-		m_unk0xb4 = new cGmObj0xb4;
+		m_unk0xb4 = (cGmObj0xb4*) new cSpecialCharManager;
 		m_unk0xb4->VTable0x00();
 
 		sGmHeadDesc networkDesc(sObjectDescHeader(2, String24("Network App Layer"), String24(g_unk0x553888)));
