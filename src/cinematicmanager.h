@@ -4,10 +4,24 @@
 #include "cinematiccamera.h"
 #include "camera.h"
 
-// Interface the manager uses to ask the game about the cinematic slots (unit 0x45c230, see
-// cinecontroller.cpp). The name is unknown; slots 1 and 2 are empty (shared 0x479030).
+// Abstract interface the manager uses to ask the game about the cinematic slots (PS2:
+// cCinematicGameInterface, destructor in CinematicDirector.cpp). Slots 1 to 5 are pure (_purecall).
+// VTABLE: LEGORACERS2 0x5324a0
+class cCinematicGameInterface {
+public:
+	cCinematicGameInterface() {}
+	virtual ~cCinematicGameInterface() {}
+	virtual void VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+	virtual int VTable0x0c() = 0;
+	virtual int VTable0x10(int p_slot) = 0;
+	virtual int VTable0x14(int p_slot, int p_count, void* p_entries) = 0;
+};
+
+// The game's implementation (unit 0x45c230, see cinecontroller.cpp; PS2 cCinematicGameInterfaceLR2).
+// Slots 1 and 2 are empty (shared 0x479030).
 // VTABLE: LEGORACERS2 0x532488
-class cCinematicGameInterfaceLR2 {
+class cCinematicGameInterfaceLR2 : public cCinematicGameInterface {
 public:
 	cCinematicGameInterfaceLR2(); // 0x45c330
 	virtual ~cCinematicGameInterfaceLR2() {}
