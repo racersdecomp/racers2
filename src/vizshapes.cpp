@@ -200,7 +200,7 @@ int VizSphereGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned short*
 		float ringCos = (float) cos(ringAngle);
 		for (segment = 0; segment < 16; segment++) {
 			float angle = (float) segment * segmentStep;
-			p_vertices[*p_vertexCount] = sVizVertex((float) sin(angle) * ringSin, -ringCos, -(float) cos(angle) * ringSin);
+			p_vertices[*p_vertexCount] = sVizVertex((float) sin(angle) * ringSin, -ringCos, (-(float) cos(angle)) * ringSin);
 			(*p_vertexCount)++;
 			if (*p_vertexCount > 0x90) {
 				Fatal("Wrong Number Of Vertices.");
@@ -209,9 +209,10 @@ int VizSphereGeneric(sVizVertex* p_vertices, int* p_vertexCount, unsigned short*
 	}
 
 	for (ring = 0; ring < 8; ring++) {
+		segment = 0;
 		short base = (short) (ring << 4);
 		short nextRing = (short) ((ring + 1) * 16);
-		for (segment = 0; segment < 16; segment++) {
+		for (; segment < 16; segment++) {
 			int next = (segment + 1) % 16;
 			if (*p_indexCount + 6 > 0xc00) {
 				Fatal("Too Many Indices in VizSphere.");

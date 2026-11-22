@@ -220,7 +220,7 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 		int index = 0;
 
 		for (int row = 0; row < m_rows; row++) {
-			for (int col = 0; col < m_cols; col++) {
+			for (int col = 0; col < m_cols; col++, index++) {
 				if (m_sysTextures[index]->LockRect(0, &locked, NULL, 0) != 0) {
 					return E_FAIL;
 				}
@@ -313,8 +313,6 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 				if (m_sysTextures[index]->UnlockRect(0) != 0) {
 					return E_FAIL;
 				}
-
-				index++;
 			}
 		}
 
@@ -373,21 +371,21 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 					m_vertices[3].m_y = bottom;
 					m_vertices[0].m_y = top;
 					m_vertices[2].m_y = bottom;
-					m_vertices[0].m_tu = 0.0f;
 					m_vertices[2].m_tu = 0.0f;
-					m_vertices[2].m_tv = 0.0f;
+					m_vertices[0].m_tu = 0.0f;
+					m_vertices[1].m_tv = vFraction;
 					m_vertices[3].m_x = right;
 					m_vertices[1].m_x = right;
-					m_vertices[3].m_tv = 0.0f;
 					m_vertices[0].m_tv = vFraction;
-					m_vertices[1].m_tv = vFraction;
+					m_vertices[3].m_tv = 0.0f;
 					m_vertices[3].m_tu = uFraction;
 					m_vertices[1].m_tu = uFraction;
-
-					left = right;
+					m_vertices[2].m_tv = 0.0f;
 
 					device->SetTexture(0, m_textures[base + tileCol]);
 					device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, m_vertices, sizeof(sMovieVertex));
+
+					left = right;
 				}
 
 				top = quadHeight + top;
