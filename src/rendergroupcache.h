@@ -125,6 +125,6 @@ struct sSimpleList {
 };
 
 // Builds the mesh of a shadow-blob sphere (0x4be8d0), stdcall.
-void __stdcall MakeSphere(cRenderGroup** p_out, short p_material, short p_texture, unsigned int p_count, float p_radius, float p_vscale);
+void __stdcall MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, unsigned int p_count, float p_radius, float p_vscale);
 
 #endif // RENDERGROUPCACHE_H
