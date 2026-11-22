@@ -133,7 +133,7 @@ struct sGfRace {
 struct sGfCarData {
 	unsigned int m_d[0xbd];
 };
-struct sGfColor {
+struct sCharacterInfo {
 	int m_c[4];
 };
 struct sGfTable570e08 {
@@ -150,7 +150,7 @@ struct sGfPlayer {
 	sGfCarData m_car;       // 0x20
 	int m_unk0x314[3];
 	sGfTable570e08* m_unk0x320; // 0x320
-	sGfColor m_color;       // 0x324
+	sCharacterInfo m_color;       // 0x324
 	float m_unk0x334[4];    // 0x334
 };
 inline sGfPlayer* GfPlayer(int p_index)
@@ -674,7 +674,7 @@ public:
 	void UpdateLoadSave(float p_time);
 	void SetRaceData();
 	void ChooseCars();
-	int ChooseAIPlayers(int* p_a, int* p_b);
+	int ChooseAIPlayers(sCharacterInfo* p_characters, int* p_models);
 	void StartFrontEnd(int p_a);
 	void FinishFrontEnd(int p_a);
 	void LoadLanguageStrings();
