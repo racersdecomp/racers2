@@ -254,7 +254,7 @@ inline cOverlay* FUN_inline_Sprite(cOverlay** p_sprites, int p_index)
 
 // FUNCTION: LEGORACERS2 0x437dc0
 void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_size, int p_speaker,
-							int p_mode, int p_maxLines, int p_player)
+							eTextBoxJibberFlags p_mode, int p_maxLines, int p_player)
 {
 	sVec2 size = *p_size;
 	cTextBoxResources* res = (cTextBoxResources*) g_unk0x554488;
@@ -739,7 +739,7 @@ int cTextBox::CheckForDownPress()
 void cTextBox::StartJibber()
 {
 	EndJibber();
-	if (m_mode != 1 && m_speaker > -1 && g_textBoxSpeakers[m_speaker].m_voiceSet != -1) {
+	if (m_mode != tTextBoxJibberFlagNoJibber && m_speaker > -1 && g_textBoxSpeakers[m_speaker].m_voiceSet != -1) {
 		m_voice = GetRandomJibber(m_speaker, &m_variant);
 		m_voice->VTable0x1c(m_speed);
 		m_voice->VTable0x34();
@@ -759,7 +759,7 @@ void cTextBox::EndJibber()
 // FUNCTION: LEGORACERS2 0x438cb0
 void cTextBox::UpdateJibber(float p_dt)
 {
-	if (m_mode == 1 || m_speaker <= -1 || g_textBoxSpeakers[m_speaker].m_voiceSet == -1) {
+	if (m_mode == tTextBoxJibberFlagNoJibber || m_speaker <= -1 || g_textBoxSpeakers[m_speaker].m_voiceSet == -1) {
 		EndJibber();
 		return;
 	}
@@ -789,7 +789,7 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int* p_last)
 {
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	int set;
-	if (m_mode == 2) {
+	if (m_mode == tTextBoxJibberFlagAngry) {
 		set = 5;
 	} else if (p_speaker == 0x3d || p_speaker == 0x3e) {
 		set = (*(int*) ((char*) gpRaceData + p_speaker * 0x344 - 0xc3b4) != 0) + 1;
@@ -862,7 +862,7 @@ void cTextBoxManager::ShutDownObject()
 
 // Show a text in the first free box; returns the box, or 0 when all are in use.
 // FUNCTION: LEGORACERS2 0x438fd0
-cTextBox* cTextBoxManager::StartTextBox(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, int p_unk, int p_mode, int p_arg)
+cTextBox* cTextBoxManager::StartTextBox(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg)
 {
 	for (int i = 0; i < 1; i++) {
 		if (m_boxes[i]->m_active == 0) {
