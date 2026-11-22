@@ -676,7 +676,7 @@ void cCarAIObject::VTable0x50()
 	float f = k_unk0x5320a0 * 0.5f;
 	m_unk0x320 = 10000.0f;
 	m_unk0x2e0 = 0.0f;
-	F(float, 0x2d0) = 0.0f;
+	m_unk0x2d0 = 0.0f;
 	m_unk0x2e4 = 0.0f;
 	float v = f * FUN_inline_AIGame()->m_unk0x20;
 	v += f;
@@ -695,7 +695,7 @@ void cCarAIObject::VTable0x50()
 	m_unk0x2c4 = 0.0f;
 	F(int, 0x2dc) = 0;
 	F(float, 0x2e8) = 0.0f;
-	F(float, 0x2d4) = 0.0f;
+	m_unk0x2d4 = 0.0f;
 	F(int, 0x2b8) = 0;
 	m_unk0x304 = 0;
 	F(int, 0x23c) = 0;
@@ -768,7 +768,7 @@ int cCarAIObject::VTable0x18(float p_time)
 			FUN_00459460();
 		}
 	}
-	F(float, 0x2d4) += p_time;
+	m_unk0x2d4 += p_time;
 	F(float, 0x23c) = F(float, 0x23c) - p_time;
 	if (F(float, 0x23c) < 0.0f && FUN_inline_IsCar(m_unk0x58) && AT(int, m_unk0x58, 0x1d8) == 4
 		&& (AT(unsigned int, m_unk0x58->m_unk0x1bc, 0xd8) & 4) == 0) {
@@ -849,7 +849,7 @@ int cCarAIObject::VTable0x18(float p_time)
 		if (g_unk0x554450 == 4) {
 			FUN_00458a70(m_unk0x2d4);
 		}
-		F(float, 0x2d4) = 0.0f;
+		m_unk0x2d4 = 0.0f;
 	}
 	if (F(int, 0x1f8) == 17) {
 		if (FUN_inline_IsCar(m_unk0x58) && m_unk0x26c == 0) {
