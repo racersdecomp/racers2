@@ -6,15 +6,6 @@
 // factory. 0x4bcd80 (sub ecx, 0x58; jmp 0x4391c0) before this unit is the cUnk0x54 adjustor thunk
 // of the checkpoint unit's deleting destructor.
 
-// GLOBAL: LEGORACERS2 0x67a090
-cUnk0x67a090 g_unk0x67a090;
-
-// GLOBAL: LEGORACERS2 0x67a070
-cGeneralMobileFactory g_generalMobileFactory = cGeneralMobileFactory("cGeneralMobile");
-
-// GLOBAL: LEGORACERS2 0x54a430
-cObjectFactory* g_unk0x54a430 = &g_generalMobileFactory;
-
 // FUNCTION: LEGORACERS2 0x4bcdb0
 cUnk0x67a090::cUnk0x67a090()
 {
@@ -23,6 +14,15 @@ cUnk0x67a090::cUnk0x67a090()
 	m_unk0x04 = 0;
 	m_unk0x10 = 0;
 }
+
+// Empty: the linker shares it with the other empty functions (0x479030).
+cUnk0x67a090::~cUnk0x67a090()
+{
+}
+
+// Defined after its constructor: the initialiser 0x4bcde0 follows the constructor in the original.
+// GLOBAL: LEGORACERS2 0x67a090
+cUnk0x67a090 g_unk0x67a090;
 
 // FUNCTION: LEGORACERS2 0x4bce10
 cGeneralMobile::cGeneralMobile(cTypeId p_type, sGeneralMobileDesc* p_desc)
@@ -94,6 +94,12 @@ void cUnk0x5308d0::FUN_004aa790()
 		}
 	}
 }
+
+// GLOBAL: LEGORACERS2 0x67a070
+cGeneralMobileFactory g_generalMobileFactory = cGeneralMobileFactory("cGeneralMobile");
+
+// GLOBAL: LEGORACERS2 0x54a430
+cObjectFactory* g_unk0x54a430 = &g_generalMobileFactory;
 
 // FUNCTION: LEGORACERS2 0x4bd040
 cObject* cGeneralMobileFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
