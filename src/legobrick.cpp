@@ -32,8 +32,7 @@ static const float c_pi = 3.1415927f;
 const float g_unk0x531458 = 5.0f;
 // GLOBAL: LEGORACERS2 0x53145c
 const float g_unk0x53145c = 7.0f;
-// GLOBAL: LEGORACERS2 0x5314b4
-const float g_unk0x5314b4 = 0.33333334f;
+// 0x5314b4 (1/3) is the linker-folded literal shared with joystick.cpp (0x4ed250): written as a literal in both.
 // GLOBAL: LEGORACERS2 0x5314b8
 const float g_unk0x5314b8 = 8000.0f;
 // GLOBAL: LEGORACERS2 0x531560
@@ -255,8 +254,8 @@ void cCarBrickManager::FUN_004a2f10()
 					else if (depth > 5.0f) {
 						depth = 5.0f;
 					}
-					model->m_shadow->SetDimensions(model->m_bounds, 2.0f - (width - 2.0f) * g_unk0x5314b4,
-												  1.5f - (depth - 2.0f) * g_unk0x5314b4 * 0.5f);
+					model->m_shadow->SetDimensions(model->m_bounds, 2.0f - (width - 2.0f) * 0.33333334f,
+												  1.5f - (float) ((depth - 2.0f) * 0.33333334f) * 0.5f); // D27: the cast keeps both fmuls
 				}
 				else {
 					char name[0x80];
