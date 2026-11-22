@@ -741,37 +741,3 @@ void sD3DAlloc::FUN_004ea3e0()
 		}
 	}
 }
-
-// Release (slot 3) of the display's named textures: drops the renderer's reference to the texture id.
-// FUNCTION: LEGORACERS2 0x4ea440
-void cDisplayMovieTexture::VTable0x0c()
-{
-	g_renderer->FUN_004c0ee0(m_id, 0);
-}
-
-// Find the texture of this name among the 4 slots at 0xc7a30 (0x124 bytes each), or set up a free
-// slot for it (and load it when p_load is set); 0 when all four are in use.
-// FUNCTION: LEGORACERS2 0x4ea460
-cTextureObject* cDisplay::VTable0x118(char* p_name, int p_load)
-{
-	int i;
-	for (i = 0; i < 4; i++) {
-		if ((m_unk0xc7a30[i].m_flags & 1) != 0 && strcmp(p_name, m_unk0xc7a30[i].m_name) == 0) {
-			return &m_unk0xc7a30[i];
-		}
-	}
-
-	for (i = 0; i < 4; i++) {
-		if ((m_unk0xc7a30[i].m_flags & 1) == 0) {
-			cTextureSequence* sequence = (cTextureSequence*) &m_unk0xc7a30[i];
-			sequence->m_unk0x06 |= 3;
-			sequence->FUN_004c0070(p_name);
-			if (p_load != 0) {
-				sequence->VTable0x04();
-			}
-			return sequence;
-		}
-	}
-
-	return 0;
-}

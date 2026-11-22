@@ -2,6 +2,7 @@
 carbuilder.cpp
 unk403430.cpp
 carbuildercollision.cpp
+unk403790.cpp
 carbuilderbrick.cpp
 carbuilderwheel.cpp
 uniquebricks.cpp
@@ -225,6 +226,7 @@ blendvertices.cpp
 visualise.cpp
 skybox.cpp
 d3dbuffer.cpp
+unk4ea420.cpp
 terrainrender.cpp
 mouse.cpp
 keyboard.cpp
