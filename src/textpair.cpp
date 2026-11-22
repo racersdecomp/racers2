@@ -28,7 +28,7 @@ static inline void SetPointXY(sPoint2* p_p, float p_x, float p_y)
 }
 
 // FUNCTION: LEGORACERS2 0x4239f0
-cTextPair::cTextPair()
+cMessageBox::cMessageBox()
 {
 	for (int i = 0; i < 2; i++) {
 		m_texts[i] = 0;
@@ -36,9 +36,9 @@ cTextPair::cTextPair()
 }
 
 // FUNCTION: LEGORACERS2 0x423a00
-void cTextPair::FUN_00423a00()
+void cMessageBox::FUN_00423a00()
 {
-	cOverlayText** text = &m_texts[1];
+	cTextString** text = &m_texts[1];
 	int i = 2;
 	do {
 		if (*text) {
@@ -70,9 +70,9 @@ static inline void FUN_inline_InitDesc(sMenuTextDesc* p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x423a30
-void cTextPair::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
+void cMessageBox::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 {
-	cOverlayText** text = m_texts;
+	cTextString** text = m_texts;
 	int i = 2;
 	sMenuTextDesc desc;
 	sPoint2 pos;
@@ -150,9 +150,9 @@ void cTextPair::FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth)
 }
 
 // FUNCTION: LEGORACERS2 0x423d00
-void cTextPair::FUN_00423d00(const sVec2* p_min, const sVec2* p_max)
+void cMessageBox::FUN_00423d00(const sVec2* p_min, const sVec2* p_max)
 {
-	cOverlayText** text = m_texts;
+	cTextString** text = m_texts;
 	int i = 2;
 	do {
 		if (*text) {
@@ -164,7 +164,7 @@ void cTextPair::FUN_00423d00(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x423d30
-void cTextPair::FUN_00423d30(sVec2* p_min, sVec2* p_max)
+void cMessageBox::FUN_00423d30(sVec2* p_min, sVec2* p_max)
 {
 	if (m_texts[0] == 0) {
 		*p_min = sVec2(1.0f, 1.0f);
@@ -172,7 +172,7 @@ void cTextPair::FUN_00423d30(sVec2* p_min, sVec2* p_max)
 		return;
 	}
 
-	cOverlayText** text = m_texts;
+	cTextString** text = m_texts;
 	int i = 2;
 	do {
 		if (*text && (*text)->m_text[0]) {

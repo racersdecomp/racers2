@@ -26,7 +26,7 @@ struct sLaserQuadDefaults {
 };
 
 // FUNCTION: LEGORACERS2 0x478110
-cLaser::cLaser(sLaserDesc* p_desc)
+cLaserEffect::cLaserEffect(sLaserDesc* p_desc)
 	: cObject(9, p_desc, 0),
 	  m_start(p_desc->m_placement.m_pos),
 	  m_end(p_desc->m_placement.m_rot),
@@ -52,15 +52,15 @@ cLaser::cLaser(sLaserDesc* p_desc)
 }
 
 // SYNTHETIC: LEGORACERS2 0x478270
-// cLaser::`scalar deleting destructor'
+// cLaserEffect::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x478290
-cLaser::~cLaser()
+cLaserEffect::~cLaserEffect()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4782a0
-void cLaser::FUN_004a2f10()
+void cLaserEffect::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		m_bolts = new sLaserBolt[m_count];
@@ -119,7 +119,7 @@ void cLaser::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x478620
-void cLaser::FUN_004a2fe0()
+void cLaserEffect::FUN_004a2fe0()
 {
 	cObject::FUN_004a2fe0();
 	if (m_curveObj) {
@@ -129,7 +129,7 @@ void cLaser::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x478650
-int cLaser::VTable0x18(float p_time)
+int cLaserEffect::VTable0x18(float p_time)
 {
 	p_time = p_time + m_time;
 	m_time = p_time;
@@ -171,7 +171,7 @@ int cLaser::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x478770
-void cLaser::FUN_004aa790()
+void cLaserEffect::FUN_004aa790()
 {
 	sLaserBolt* bolt = m_bolts;
 	for (int i = 0; i < m_count; i++, bolt++) {
@@ -300,13 +300,13 @@ void FUN_00478a70(sVec3* p_out, const sVec3* p_axis)
 }
 
 // FUNCTION: LEGORACERS2 0x478b60
-cObject* cLaserFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterLaser::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
-	return new cLaser((sLaserDesc*) p_desc);
+	return new cLaserEffect((sLaserDesc*) p_desc);
 }
 
 // GLOBAL: LEGORACERS2 0x5726c8
-cLaserFactory g_laserFactory = cLaserFactory("cLaser");
+cRegisterLaser g_laserFactory = cRegisterLaser("cLaser");
 
 // GLOBAL: LEGORACERS2 0x5478ec
 cObjectFactory* g_unk0x5478ec = &g_laserFactory;

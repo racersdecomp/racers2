@@ -84,7 +84,7 @@ public:
 	virtual void VTable0x90(int p_a, const sSkidUV* p_uv); // 0x90
 };
 
-class cSkidmark;
+class cEffectSkidmarks;
 
 // One segment of a ribbon.
 // SIZE 0x50
@@ -93,8 +93,8 @@ struct sSkidSegment {
 
 	void FUN_0047a200();
 	int FUN_00479ca0(const sVec3* p_pos, const sVec3* p_dir, sVec3* p_side, sVec3* p_delta);
-	void FUN_00479f30(float p_width, const sVec3* p_pos, int p_unused, const sSkidColor* p_color, cSkidmark* p_skid);
-	int FUN_0047a000(sSkidQuad* p_quad, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color, cSkidmark* p_skid);
+	void FUN_00479f30(float p_width, const sVec3* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid);
+	int FUN_0047a000(sSkidQuad* p_quad, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid);
 
 	float m_width;      // 0x00
 	sVec3 m_a;          // 0x04 left edge of the last quad
@@ -121,7 +121,7 @@ struct sSkidMesh;
 
 // Mesh description (0x3c bytes) handed to the renderer.
 struct sSkidMesh {
-	// Initialiser list, like sModelMesh (model.h): the original clears these BEFORE the layer array's
+	// Initialiser list, like cRenderGroup (model.h): the original clears these BEFORE the layer array's
 	// vector constructor call; body assignments land after it. The flag word clears itself (its own
 	// constructor): that orders the call's argument pushes among these stores as the original has them.
 	sSkidMesh() : m_count(0), m_unk0x02(0), m_unk0x04(0), m_unk0x08(0), m_vb(0), m_unk0x10(0) {}
@@ -138,9 +138,9 @@ struct sSkidMesh {
 };
 
 // VTABLE: LEGORACERS2 0x533100
-class cSkidmark : public cUnk0x67a318Client {
+class cEffectSkidmarks : public cUnk0x67a318Client {
 public:
-	cSkidmark(int p_type, int p_maxQuads, int p_capacity); // 0x47a2d0
+	cEffectSkidmarks(int p_type, int p_maxQuads, int p_capacity); // 0x47a2d0
 
 	void Initialise();        // 0x47a3f0 initialise
 	int VTable0x04();         // 0x47a8d0 update: counts frames

@@ -11,13 +11,13 @@ const float c_fadeDefaultTime = 0.75f;
 // The out-of-line copy (a jmp) the SecondaryFX manager calls: release the fade sprite. Was a stub,
 // so the standalone exe never released it.
 // FUNCTION: LEGORACERS2 0x478be0
-void cScreenFade::FUN_00478be0()
+void cEffectScreenFades::FUN_00478be0()
 {
 	FUN_00478d00();
 }
 
 // FUNCTION: LEGORACERS2 0x478bf0
-void cScreenFade::FUN_00478bf0()
+void cEffectScreenFades::FUN_00478bf0()
 {
 	if (!m_sprite) {
 		sFadeSpriteDesc desc;
@@ -37,7 +37,7 @@ void cScreenFade::FUN_00478bf0()
 }
 
 // FUNCTION: LEGORACERS2 0x478d00
-void cScreenFade::FUN_00478d00()
+void cEffectScreenFades::FUN_00478d00()
 {
 	if (m_sprite) {
 		m_sprite->FUN_004b2e00();
@@ -46,7 +46,7 @@ void cScreenFade::FUN_00478d00()
 }
 
 // FUNCTION: LEGORACERS2 0x478d20
-void cScreenFade::FUN_00478d20(float p_dt)
+void cEffectScreenFades::FUN_00478d20(float p_dt)
 {
 	float step = p_dt * m_speed;
 
@@ -73,7 +73,7 @@ void cScreenFade::FUN_00478d20(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x478dd0
-void cScreenFade::FUN_00478dd0(int p_mode, float p_time)
+void cEffectScreenFades::FUN_00478dd0(int p_mode, float p_time)
 {
 	switch (p_mode) {
 	case 0:

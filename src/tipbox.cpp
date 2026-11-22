@@ -68,7 +68,7 @@ sVec2 g_tipExtraOffset = sVec2(-0.01f, 0.0f);
 sVec2 g_tipShadowScale(0.015f, 0.015f);
 
 // FUNCTION: LEGORACERS2 0x417d10
-cGfTipBox::cGfTipBox()
+cMenuBox::cMenuBox()
 {
 	m_type = 6;
 	for (int i = 0; i < 9; i++) {
@@ -80,7 +80,7 @@ cGfTipBox::cGfTipBox()
 }
 
 // FUNCTION: LEGORACERS2 0x417d40
-void cGfTipBox::FUN_00417d40()
+void cMenuBox::FUN_00417d40()
 {
 	m_kind = -1;
 	m_source = 0;
@@ -105,13 +105,13 @@ void cGfTipBox::FUN_00417d40()
 }
 
 // FUNCTION: LEGORACERS2 0x417e30
-void cGfTipBox::FUN_00417e30()
+void cMenuBox::FUN_00417e30()
 {
 	FUN_004181c0();
 }
 
 // FUNCTION: LEGORACERS2 0x417e40
-void cGfTipBox::FUN_00417e40(int p_kind, void* p_source)
+void cMenuBox::FUN_00417e40(int p_kind, void* p_source)
 {
 	m_kind = p_kind;
 	int main = 0;
@@ -172,7 +172,7 @@ void cGfTipBox::FUN_00417e40(int p_kind, void* p_source)
 }
 
 // FUNCTION: LEGORACERS2 0x417fd0
-void cGfTipBox::FUN_00417fd0(int p_main, int p_extra)
+void cMenuBox::FUN_00417fd0(int p_main, int p_extra)
 {
 	if (p_main || p_extra) {
 		sSpriteDescPod desc;
@@ -212,9 +212,9 @@ void cGfTipBox::FUN_00417fd0(int p_main, int p_extra)
 }
 
 // FUNCTION: LEGORACERS2 0x4181c0
-void cGfTipBox::FUN_004181c0()
+void cMenuBox::FUN_004181c0()
 {
-	sOverlaySprite** p = &m_extra[8];
+	cOverlay** p = &m_extra[8];
 	int i = 9;
 	do {
 		if (p[9]) {
@@ -245,7 +245,7 @@ void cGfTipBox::FUN_004181c0()
 }
 
 // FUNCTION: LEGORACERS2 0x418230
-void cGfTipBox::FUN_00418230()
+void cMenuBox::FUN_00418230()
 {
 	if (m_kind != -1) {
 		m_phase = 1;
@@ -258,7 +258,7 @@ void cGfTipBox::FUN_00418230()
 }
 
 // FUNCTION: LEGORACERS2 0x418260
-void cGfTipBox::FUN_00418260()
+void cMenuBox::FUN_00418260()
 {
 	m_kind = -1;
 	m_phase = 0;
@@ -266,7 +266,7 @@ void cGfTipBox::FUN_00418260()
 }
 
 // FUNCTION: LEGORACERS2 0x418280
-void cGfTipBox::FUN_00418280(float p_time)
+void cMenuBox::FUN_00418280(float p_time)
 {
 	int kind = m_kind;
 	int phase;
@@ -407,7 +407,7 @@ void cGfTipBox::FUN_00418280(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4187f0
-void cGfTipBox::FUN_004187f0()
+void cMenuBox::FUN_004187f0()
 {
 	sVec2 min = m_size;
 	min *= -0.5f;
@@ -445,13 +445,13 @@ void cGfTipBox::FUN_004187f0()
 		((cMenuItem*) m_source)->VTable0x14(&min, &max);
 		break;
 	case 3:
-		((cTextPair*) m_source)->FUN_00423d00(&min, &max);
+		((cMessageBox*) m_source)->FUN_00423d00(&min, &max);
 		break;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4189a0
-void cGfTipBox::FUN_004189a0()
+void cMenuBox::FUN_004189a0()
 {
 	FUN_004181c0();
 	m_unk0x64 = -1;
@@ -462,7 +462,7 @@ void cGfTipBox::FUN_004189a0()
 }
 
 // FUNCTION: LEGORACERS2 0x418a10
-void cGfTipBox::FUN_00418a10(int p_phase)
+void cMenuBox::FUN_00418a10(int p_phase)
 {
 	sVec2 target;
 	sVec2 cur;
@@ -508,12 +508,12 @@ void cGfTipBox::FUN_00418a10(int p_phase)
 }
 
 // FUNCTION: LEGORACERS2 0x418ba0
-void cGfTipBox::FUN_00418ba0(int p_style, sPoint2* p_pos, sPoint2* p_size, int p_second)
+void cMenuBox::FUN_00418ba0(int p_style, sPoint2* p_pos, sPoint2* p_size, int p_second)
 {
 	sVec2 corner;
 	sVec2 origin;
-	sOverlaySprite** mainp;
-	sOverlaySprite** shadowp;
+	cOverlay** mainp;
+	cOverlay** shadowp;
 	int base;
 	int j;
 	sSpriteTexEntry* entry;
@@ -641,7 +641,7 @@ void cGfTipBox::FUN_00418ba0(int p_style, sPoint2* p_pos, sPoint2* p_size, int p
 }
 
 // FUNCTION: LEGORACERS2 0x418fd0
-int cGfTipBox::FUN_00418fd0(int* p_style, int* p_extra)
+int cMenuBox::FUN_00418fd0(int* p_style, int* p_extra)
 {
 	cUnk0x5544a8* menu = (cUnk0x5544a8*) m_source;
 	int page = menu->m_target;
@@ -667,7 +667,7 @@ int cGfTipBox::FUN_00418fd0(int* p_style, int* p_extra)
 }
 
 // FUNCTION: LEGORACERS2 0x419090
-int cGfTipBox::FUN_00419090(int p_style, sPoint2* p_pos, sPoint2* p_size, sPoint2* p_extraPos,
+int cMenuBox::FUN_00419090(int p_style, sPoint2* p_pos, sPoint2* p_size, sPoint2* p_extraPos,
 	sPoint2* p_extraSize, int* p_dim)
 {
 	sPoint2 corner;
@@ -724,7 +724,7 @@ int cGfTipBox::FUN_00419090(int p_style, sPoint2* p_pos, sPoint2* p_size, sPoint
 			break;
 		}
 		case 3:
-			((cTextPair*) m_source)->FUN_00423d30((sVec2*) &min, (sVec2*) &max);
+			((cMessageBox*) m_source)->FUN_00423d30((sVec2*) &min, (sVec2*) &max);
 			*p_dim = 0;
 			break;
 		}
@@ -769,15 +769,15 @@ int cGfTipBox::FUN_00419090(int p_style, sPoint2* p_pos, sPoint2* p_size, sPoint
 }
 
 // FUNCTION: LEGORACERS2 0x419410
-void cGfMenuB::FUN_00419410()
+void cMenuBoxManager::FUN_00419410()
 {
 	m_lastPage = -1;
 	m_lastState = -1;
 	m_hud = 0;
-	cGfTipBox** box = m_boxes;
+	cMenuBox** box = m_boxes;
 	for (int i = 6; i; i--) {
 		if (*box == 0) {
-			cGfTipBox* tip = new cGfTipBox;
+			cMenuBox* tip = new cMenuBox;
 			*box = tip;
 			tip->FUN_00417d40();
 		}
@@ -787,12 +787,12 @@ void cGfMenuB::FUN_00419410()
 }
 
 // FUNCTION: LEGORACERS2 0x419470
-void cGfMenuB::FUN_00419470()
+void cMenuBoxManager::FUN_00419470()
 {
 	if (m_hud) {
 		g_unk0x554488->FUN_00436af0(m_hud);
 	}
-	cGfTipBox** box = &m_boxes[5];
+	cMenuBox** box = &m_boxes[5];
 	for (int i = 6; i; i--) {
 		if (*box) {
 			(*box)->FUN_00417e30();
@@ -806,7 +806,7 @@ void cGfMenuB::FUN_00419470()
 }
 
 // FUNCTION: LEGORACERS2 0x4194c0
-void cGfMenuB::FUN_004194c0(int p_hud)
+void cMenuBoxManager::FUN_004194c0(int p_hud)
 {
 	if (m_hud == 0 && p_hud != 0) {
 		m_hud = p_hud;
@@ -816,7 +816,7 @@ void cGfMenuB::FUN_004194c0(int p_hud)
 }
 
 // FUNCTION: LEGORACERS2 0x4194f0
-void cGfMenuB::FUN_004194f0()
+void cMenuBoxManager::FUN_004194f0()
 {
 	if (m_hud) {
 		g_unk0x554488->FUN_00436af0(m_hud);
@@ -826,14 +826,14 @@ void cGfMenuB::FUN_004194f0()
 }
 
 // FUNCTION: LEGORACERS2 0x419520
-void cGfMenuB::FUN_00419520(float p_time)
+void cMenuBoxManager::FUN_00419520(float p_time)
 {
 	if (m_enabled && m_hud) {
 		cUnk0x5544a8* menu = g_unk0x5544a8;
 		if (menu->m_screen != m_lastPage) {
 			m_lastPage = menu->m_screen;
 			int count = 3;
-			cGfTipBox** box = &m_boxes[3];
+			cMenuBox** box = &m_boxes[3];
 			cMenuItem** item = menu->m_pages;
 			for (int i = 18; i; i--) {
 				cMenuItem* it = *item;
@@ -849,7 +849,7 @@ void cGfMenuB::FUN_00419520(float p_time)
 		}
 		if (menu->m_target != m_lastState) {
 			m_lastState = menu->m_target;
-			cGfTipBox** box = &m_boxes[3];
+			cMenuBox** box = &m_boxes[3];
 			for (int n = 3; n; n--) {
 				(*box)->FUN_00418230();
 				box++;
@@ -864,8 +864,8 @@ void cGfMenuB::FUN_00419520(float p_time)
 		else if (kind != -1) {
 			m_boxes[2]->FUN_00418260();
 		}
-		cTextPair* pair = g_unk0x554470->m_unk0x8c;
-		cGfTipBox* box1 = m_boxes[1];
+		cMessageBox* pair = g_unk0x554470->m_unk0x8c;
+		cMenuBox* box1 = m_boxes[1];
 		kind = box1->m_kind;
 		if (pair->m_texts[0] != 0) {
 			if (kind == -1) {
@@ -878,7 +878,7 @@ void cGfMenuB::FUN_00419520(float p_time)
 				box1->FUN_00418230();
 			}
 		}
-		cGfTipBox** box = m_boxes;
+		cMenuBox** box = m_boxes;
 		for (int n = 6; n; n--) {
 			(*box)->FUN_00418280(p_time);
 			box++;
@@ -887,7 +887,7 @@ void cGfMenuB::FUN_00419520(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x419680
-void cGfMenuB::FUN_00419680(int p_enable)
+void cMenuBoxManager::FUN_00419680(int p_enable)
 {
 	// 0x4196a8 is the tail of this function (the hide loop), not a function of its own.
 	if (m_hud != 0 || p_enable != 0) {
@@ -896,7 +896,7 @@ void cGfMenuB::FUN_00419680(int p_enable)
 			m_boxes[0]->FUN_00417e40(0, g_unk0x5544a8);
 			return;
 		}
-		cGfTipBox** box = m_boxes;
+		cMenuBox** box = m_boxes;
 		for (int i = 6; i; i--) {
 			(*box)->FUN_00418260();
 			box++;

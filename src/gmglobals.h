@@ -17,36 +17,36 @@ extern cGameManager g_unk0x5543f8;
 
 #define LR2_GM_MEMBER(type, offset) (*(type*) ((char*) &g_unk0x5543f8 + (offset)))
 
-class cLocalisation;     // 0x74 the localisation object
-class cGameFlow;         // 0x78 the front-end / game flow manager (ctor 0x426f20; gameflow.h)
-typedef cGameFlow cHudResources;
+class cLocalisationStringsManager;     // 0x74 the localisation object
+class cSecondaryManager;         // 0x78 the front-end / game flow manager (ctor 0x426f20; gameflow.h)
+typedef cSecondaryManager cHudResources;
 struct sUnk0x554474;     // 0x7c "Race Manager" (ctor 0x40b9c0)
 class cBattleManager;    // 0x80 "Battle Manager" (ctor 0x406040; battlemanager.h)
 typedef cBattleManager cUnk0x554478;
-class cUnk0x55447c;      // 0x84 "Foyer Manager" (ctor 0x43a2f0; foyer.h)
-class cSaveGame;         // 0x8c game progress / save data (ctor 0x410fc0; gameprogress.h)
-class cHudManager;       // 0x88 "HUD Manager" (ctor 0x432e40; hud.h)
+class cFoyerManager;      // 0x84 "Foyer Manager" (ctor 0x43a2f0; foyer.h)
+class cStoryManager;         // 0x8c game progress / save data (ctor 0x410fc0; gameprogress.h)
+class cHUDManager;       // 0x88 "HUD Manager" (ctor 0x432e40; hud.h)
 class sUnk0x554488;      // 0x90 sprite / texture table (ctor 0x434240; mousecursor.h)
-class cVoicePlayer;      // 0x98 "NPC Text Manager" (ctor 0x45f9e0; voiceplayer.h)
+class cNPCTextManager;      // 0x98 "NPC Text Manager" (ctor 0x45f9e0; voiceplayer.h)
 class cTextBoxManager;   // 0x94 "Text Box Manager" (ctor 0x438e50; textbox.h)
 typedef cTextBoxManager cUnk0x55448c;
-class cUnk0x554494;      // 0x9c "Bodypart Manager"
+class cBodypartManager;      // 0x9c "Bodypart Manager"
 class cEffectsManager;   // 0xa4 "Effects Manager" (ctor 0x470c80)
-class cSecondaryFXManager; // 0xa8 "SecondaryFX Manager" (ctor 0x478f30; secondaryfxmanager.h)
-class cPickupManager;    // 0xac "Weapons Manager" (ctor 0x48fdd0; pickupmanager.h)
-class cFrontEnd;         // 0xb0 "Menu Manager" (ctor 0x41c310; frontend.h)
+class cSecondaryEffectsManager; // 0xa8 "SecondaryFX Manager" (ctor 0x478f30; secondaryfxmanager.h)
+class cWeaponsManager;    // 0xac "Weapons Manager" (ctor 0x48fdd0; pickupmanager.h)
+class cMenuManager;         // 0xb0 "Menu Manager" (ctor 0x41c310; frontend.h)
 struct sUnk0x5544b0;     // 0xb8 "Network App Layer" (ctor 0x4935b0)
-class cBonusGame;        // 0xbc the current bonus game
+class cBonusGameManager;        // 0xbc the current bonus game
 class cGmObj0xb4;        // 0xb4 (gamemgr.h placeholder)
-class cAttractMode;      // 0xc8 the attract mode (attractmode.h)
-class cReverbManager;    // 0xc4 "ReverbManager" (ctor 0x43d720)
+class cDemoManager;      // 0xc8 the attract mode (attractmode.h)
+class cReverbAreaManager;    // 0xc4 "ReverbManager" (ctor 0x43d720)
 struct sHudFontHolder;   // 0xcc (ctor 0x42ce60)
-class cUnk0x4338c0;      // 0xd4 loading progress display (ctor 0x4338c0; unk4337b0.h)
+class cLoadingScreensManager;      // 0xd4 loading progress display (ctor 0x4338c0; unk4337b0.h)
 class cAIGlobal;         // 0xa0 (aisupervisor.h view)
 class cAIWorld;          // 0xc0 (aicommon.h view)
-class cImpactSounds;     // 0xd0 (legocar.h)
+class cCollisionSFXManager;     // 0xd0 (legocar.h)
 struct sObjectDesc;
-class cScreenPrinter;    // 0x9bdc "ScreenPrinter" (ctor 0x45f770; screenprinter.h)
+class cScreenPrint;    // 0x9bdc "ScreenPrinter" (ctor 0x45f770; screenprinter.h)
 
 // Plain fields read as globals: 0x554450 = +0x58 (the game mode), 0x5544dc = +0xe4 (cameras then
 // cars, read as an int array).
@@ -56,34 +56,34 @@ class cScreenPrinter;    // 0x9bdc "ScreenPrinter" (ctor 0x45f770; screenprinter
 #define g_unk0x554458 LR2_GM_MEMBER(int, 0x60)
 #define g_unk0x5544dc ((int*) ((char*) &g_unk0x5543f8 + 0xe4))
 // 0x55dfd4 = +0x9bdc, the "ScreenPrinter" (ctor 0x45f770; read as a plain pointer).
-#define g_unk0x55dfd4 LR2_GM_MEMBER(cScreenPrinter*, 0x9bdc)
+#define g_unk0x55dfd4 LR2_GM_MEMBER(cScreenPrint*, 0x9bdc)
 
-#define g_unk0x55446c LR2_GM_MEMBER(cLocalisation*, 0x74)
-#define g_unk0x554470 LR2_GM_MEMBER(cGameFlow*, 0x78)
+#define g_unk0x55446c LR2_GM_MEMBER(cLocalisationStringsManager*, 0x74)
+#define g_unk0x554470 LR2_GM_MEMBER(cSecondaryManager*, 0x78)
 #define g_unk0x554474 LR2_GM_MEMBER(sUnk0x554474*, 0x7c)
 #define g_unk0x554478 LR2_GM_MEMBER(cUnk0x554478*, 0x80)
-#define g_unk0x55447c LR2_GM_MEMBER(cUnk0x55447c*, 0x84)
-#define g_unk0x554484 LR2_GM_MEMBER(cSaveGame*, 0x8c)
+#define g_unk0x55447c LR2_GM_MEMBER(cFoyerManager*, 0x84)
+#define g_unk0x554484 LR2_GM_MEMBER(cStoryManager*, 0x8c)
 #define g_unk0x554488 LR2_GM_MEMBER(sUnk0x554488*, 0x90)
-#define g_unk0x554480 LR2_GM_MEMBER(cHudManager*, 0x88)
+#define g_unk0x554480 LR2_GM_MEMBER(cHUDManager*, 0x88)
 #define g_unk0x55448c LR2_GM_MEMBER(cUnk0x55448c*, 0x94)
-#define g_unk0x554490 LR2_GM_MEMBER(cVoicePlayer*, 0x98)
-#define g_unk0x554494 LR2_GM_MEMBER(cUnk0x554494*, 0x9c)
+#define g_unk0x554490 LR2_GM_MEMBER(cNPCTextManager*, 0x98)
+#define g_unk0x554494 LR2_GM_MEMBER(cBodypartManager*, 0x9c)
 #define g_unk0x55449c LR2_GM_MEMBER(cEffectsManager*, 0xa4)
-#define g_unk0x5544a0 LR2_GM_MEMBER(cSecondaryFXManager*, 0xa8)
-#define g_unk0x5544a4 LR2_GM_MEMBER(cPickupManager*, 0xac)
-#define g_unk0x5544a8 LR2_GM_MEMBER(cFrontEnd*, 0xb0)
+#define g_unk0x5544a0 LR2_GM_MEMBER(cSecondaryEffectsManager*, 0xa8)
+#define g_unk0x5544a4 LR2_GM_MEMBER(cWeaponsManager*, 0xac)
+#define g_unk0x5544a8 LR2_GM_MEMBER(cMenuManager*, 0xb0)
 #define g_unk0x5544b0 LR2_GM_MEMBER(sUnk0x5544b0*, 0xb8)
-#define g_unk0x5544b4 LR2_GM_MEMBER(cBonusGame*, 0xbc)
-#define g_unk0x5544bc LR2_GM_MEMBER(cReverbManager*, 0xc4)
+#define g_unk0x5544b4 LR2_GM_MEMBER(cBonusGameManager*, 0xbc)
+#define g_unk0x5544bc LR2_GM_MEMBER(cReverbAreaManager*, 0xc4)
 #define g_unk0x5544c4 LR2_GM_MEMBER(sHudFontHolder*, 0xcc)
 #define g_unk0x5544e8 ((int*) ((char*) &g_unk0x5543f8 + 0xf0))
 #define g_unk0x5544ac LR2_GM_MEMBER(cGmObj0xb4*, 0xb4)
-#define g_unk0x5544c0 LR2_GM_MEMBER(cAttractMode*, 0xc8)
-#define g_unk0x5544cc LR2_GM_MEMBER(cUnk0x4338c0*, 0xd4)
+#define g_unk0x5544c0 LR2_GM_MEMBER(cDemoManager*, 0xc8)
+#define g_unk0x5544cc LR2_GM_MEMBER(cLoadingScreensManager*, 0xd4)
 #define g_unk0x554498 LR2_GM_MEMBER(cAIGlobal*, 0xa0)
 #define g_unk0x5544b8 LR2_GM_MEMBER(cAIWorld*, 0xc0)
-#define g_unk0x5544c8 LR2_GM_MEMBER(cImpactSounds*, 0xd0)
+#define g_unk0x5544c8 LR2_GM_MEMBER(cCollisionSFXManager*, 0xd0)
 #define g_unk0x554508 ((sObjectDesc**) ((char*) &g_unk0x5543f8 + 0x110))
 
 #endif // GMGLOBALS_H

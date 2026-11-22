@@ -281,7 +281,7 @@ public:
 struct sUnk0x554474;
 typedef sUnk0x554474 cGfG554474; // the Race Manager (racemanager.h)
 // The battle manager (0x554478) is battlemanager.h cBattleManager.
-// The foyer controller (0x55447c) is foyer.h cUnk0x55447c.
+// The foyer controller (0x55447c) is foyer.h cFoyerManager.
 class cGfG5544b0 {
 public:
 	char m_unk0x00[0x5c];
@@ -317,7 +317,7 @@ public:
 };
 // g_unk0x554474: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554474 is a view.
 // g_unk0x554478: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554478 is a view.
-inline cUnk0x55447c* GfFoyer()
+inline cFoyerManager* GfFoyer()
 {
 	return g_unk0x55447c;
 }
@@ -345,7 +345,7 @@ cGmMoviePlayer* FUN_0049a390();
 
 // FUN_00403380 (load a file into a buffer): gamemanager.h.
 int FUN_004b4b30(const char* p_switch);
-// 0x427e90 / 0x427ea0: cGameFlow methods (they ignore this; callers pass the flow object).
+// 0x427e90 / 0x427ea0: cSecondaryManager methods (they ignore this; callers pass the flow object).
 void FUN_0042a860();
 int FUN_0042af30();
 
@@ -354,8 +354,8 @@ int FUN_0042af30();
 typedef sRawInput sGfInput44;
 
 
-// The input set (0x78; 0x48 bytes) is inputstate.h cInputState.
-typedef cInputState cGfInput;
+// The input set (0x78; 0x48 bytes) is inputstate.h cSecondaryControls.
+typedef cSecondaryControls cGfInput;
 
 class cGfSub64 {
 public:
@@ -393,17 +393,17 @@ typedef cAmbientLight cGfAmbientLight;
 // The brick list and its init block: uniquebricks.h.
 typedef sUniqueBricksInit sGfBricksInit;
 
-typedef cUniqueBricks cGfUniqueBricks;
+typedef cLegoUniqueBlocks cGfUniqueBricks;
 
-// The pointer at 0x7c is mousecursor.h cMouseCursor.
-class cMouseCursor;
-typedef cMouseCursor cGfObj7c;
+// The pointer at 0x7c is mousecursor.h cMouseControl.
+class cMouseControl;
+typedef cMouseControl cGfObj7c;
 class cGfG554490 { // the object at 0x554490
 public:
 	void FUN_00460190(int p_a);
 	void FUN_004603e0(int p_a);
 };
-typedef cUnk0x554494 cGfG554494; // the object at 0x554494 (chardb.h)
+typedef cBodypartManager cGfG554494; // the object at 0x554494 (chardb.h)
 class cGfG5544c0 { // the object at 0x5544c0
 public:
 	void FUN_00406d60();
@@ -412,21 +412,21 @@ public:
 // g_unk0x554490: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554490 is a view.
 // g_unk0x5544c0: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG5544c0 is a view.
 
-// 0x80 is backdrop.h cBackdrop.
-class cBackdrop;
-typedef cBackdrop cGfMenuA;
-// 0x84 is tipbox.h cGfMenuB.
-// 0x88 is gfmenuc.h cGfMenuC (0xac bytes).
-// 0x8c is textpair.h cTextPair.
-class cTextPair;
-typedef cTextPair cGfMenuD;
-// 0x6c is carbuilderscreen.h cCarBuilderScreen (0x27e4 bytes).
-class cCarBuilderScreen;
-typedef cCarBuilderScreen cGfScreen6c;
+// 0x80 is backdrop.h cSecondaryBackGroundManager.
+class cSecondaryBackGroundManager;
+typedef cSecondaryBackGroundManager cGfMenuA;
+// 0x84 is tipbox.h cMenuBoxManager.
+// 0x88 is gfmenuc.h cCircularThing (0xac bytes).
+// 0x8c is textpair.h cMessageBox.
+class cMessageBox;
+typedef cMessageBox cGfMenuD;
+// 0x6c is carbuilderscreen.h cCarBuilderManager (0x27e4 bytes).
+class cCarBuilderManager;
+typedef cCarBuilderManager cGfScreen6c;
 class cGfScreen70 { // 0x70
 public:
 	char m_size[0x27b4]; // allocation size of the real class
-	void FUN_00463f40(sFont* p_font);
+	void FUN_00463f40(cFont* p_font);
 	int FUN_00464240(float p_time, cGfInput* p_input);
 	void FUN_00464700();
 	cGfScreen70(); // 0x463ec0
@@ -443,12 +443,12 @@ public:
 	virtual void VTable0x0c(int p_handle);
 };
 // FUN_004c1d30 returns the disc object (unk53648c.h cUnk0x5364c0); cGfDisc is a view of it.
-// 0x17c is cheatinput.h cCheatInput.
-class cCheatInput;
-typedef cCheatInput cGfMenuE;
-// 0x5544a8 is frontend.h cFrontEnd (the Menu Manager, 0x2b4 bytes).
-class cFrontEnd;
-typedef cFrontEnd cGfMenuF;
+// 0x17c is cheatinput.h cLegoCheatDetector.
+class cLegoCheatDetector;
+typedef cLegoCheatDetector cGfMenuE;
+// 0x5544a8 is frontend.h cMenuManager (the Menu Manager, 0x2b4 bytes).
+class cMenuManager;
+typedef cMenuManager cGfMenuF;
 // The object at 0x5543f8 is the Game Manager (gamemanager.h).
 typedef cGameManager cGfSaveSystem;
 // g_unk0x5544a8: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfMenuF is a view.
@@ -586,7 +586,7 @@ public:
 class cGfG5544c4 { // the object at 0x5544c4
 public:
 	int m_unk0x00;
-	sFont* m_unk0x04; // 0x04 the font of the front end texts
+	cFont* m_unk0x04; // 0x04 the font of the front end texts
 	void FUN_0042cef0(int p_a);
 	void FUN_0042d020(int p_a);
 };
@@ -622,16 +622,16 @@ inline unsigned int FUN_inline_NextRandom()
 // call it cHudResources (typedef in gmglobals.h).
 // SIZE 0x4f8
 // VTABLE: LEGORACERS2 0x5304e0
-class cGameFlow : public cObject {
+class cSecondaryManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cGameFlow(sObjectDesc* p_desc);
+	cSecondaryManager(sObjectDesc* p_desc);
 	int FUN_00427e90();
 	int FUN_00427ea0();
 	int FUN_00428bf0();                // ignores this
 	struct sGfRaceCar* FUN_0042a7e0(); // ignores this
-	~cGameFlow();
+	~cSecondaryManager();
 
 	void FUN_004a2f10();
 	int VTable0x18(float p_time); // slot 6: the per frame update
@@ -702,15 +702,15 @@ public:
 	cObject* m_unk0x74;               // 0x74
 	union {
 		cGfInput* m_unk0x78;          // 0x78
-		cInputState* m_input;
+		cSecondaryControls* m_input;
 	};
 	union {
 		cGfObj7c* m_unk0x7c;          // 0x7c
-		cMouseCursor* m_cursor;
+		cMouseControl* m_cursor;
 	};
 	cGfMenuA* m_unk0x80;              // 0x80
-	cGfMenuB* m_unk0x84;              // 0x84
-	cGfMenuC* m_unk0x88;              // 0x88
+	cMenuBoxManager* m_unk0x84;              // 0x84
+	cCircularThing* m_unk0x88;              // 0x88
 	cGfMenuD* m_unk0x8c;              // 0x8c
 	sFileName m_unk0x90;              // 0x90
 	cCamera* m_unk0x110;              // 0x110

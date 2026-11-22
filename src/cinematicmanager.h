@@ -7,10 +7,10 @@
 // Interface the manager uses to ask the game about the cinematic slots (unit 0x45c230, see
 // cinecontroller.cpp). The name is unknown; slots 1 and 2 are empty (shared 0x479030).
 // VTABLE: LEGORACERS2 0x532488
-class cCineController {
+class cCinematicGameInterfaceLR2 {
 public:
-	cCineController(); // 0x45c330
-	virtual ~cCineController() {}
+	cCinematicGameInterfaceLR2(); // 0x45c330
+	virtual ~cCinematicGameInterfaceLR2() {}
 	virtual void VTable0x04();
 	virtual void VTable0x08();
 	virtual int VTable0x0c();
@@ -60,8 +60,8 @@ struct sCineEntry {
 	cCineTarget* m_unk0x34;      // 0x34 followed object
 	float m_unk0x38;             // 0x38
 	sVec3 m_unk0x3c;             // 0x3c offset
-	cUnk0x45dc40* m_unk0x48;     // 0x48 spline path
-	cUnk0x45dc40* m_unk0x4c;     // 0x4c second spline path
+	cCinematicSpline* m_unk0x48;     // 0x48 spline path
+	cCinematicSpline* m_unk0x4c;     // 0x4c second spline path
 	cCinematicCamera* m_unk0x50; // 0x50
 	float m_unk0x54;             // 0x54 duration
 	float m_unk0x58;             // 0x58 end time
@@ -70,9 +70,9 @@ struct sCineEntry {
 extern sCineEntry g_unk0x56fa28;
 
 // One of the four cinematic slots, 0x100 bytes (methods: w/g15 cineslot.cpp).
-struct sCineSlot {
-	sCineSlot();  // 0x45c6b0
-	~sCineSlot(); // 0x479030
+struct cCinematicOperator {
+	cCinematicOperator();  // 0x45c6b0
+	~cCinematicOperator(); // 0x479030
 
 	void FUN_0045c920();
 	void FUN_0045c990();
@@ -140,7 +140,7 @@ struct sCineSlot {
 };
 
 // State of the manager (0xc20 bytes).
-struct sCineState {
+struct cCinematicDirectorImp {
 	void FUN_0045bb90();
 	void FUN_0045bfb0();
 	void FUN_0045c010(int p_slot);
@@ -150,8 +150,8 @@ struct sCineState {
 	void FUN_0045c160(sCineEntry* p_entry);
 	int FUN_0045c1d0(float p_value);
 
-	cCineController* m_unk0x000;       // 0x000
-	sCineSlot m_slots[4];              // 0x004
+	cCinematicGameInterfaceLR2* m_unk0x000;       // 0x000
+	cCinematicOperator m_slots[4];              // 0x004
 	int m_slotCount;                   // 0x404
 	cCinematicCamera* m_cameras[0x40]; // 0x408
 	int m_cameraCount;                 // 0x508
@@ -166,16 +166,16 @@ struct sCineState {
 
 // Manager of the race cinematics, 0x5c bytes.
 // VTABLE: LEGORACERS2 0x53241c
-class cCinematicManager : public cObject {
+class cCinematicDirector : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cCinematicManager();
-	~cCinematicManager();
+	cCinematicDirector();
+	~cCinematicDirector();
 	virtual void FUN_004a2f10();
 	virtual void FUN_004a2fe0();
 
-	static cCinematicManager* FUN_0045ba20();
+	static cCinematicDirector* FUN_0045ba20();
 	static void FUN_0045ba70();
 	void FUN_0045bb60(cCinematicCamera* p_camera);
 	void FUN_0045bc10(int p_slot, int p_mode);
@@ -185,11 +185,11 @@ public:
 	virtual int VTable0x18(float p_time) { return FUN_0045bcf0(*(int*) &p_time); } // 0x45bcf0
 	int FUN_0045c210(int p_slot);
 
-	sCineState* m_unk0x58; // 0x58
+	cCinematicDirectorImp* m_unk0x58; // 0x58
 };
 
 extern const float g_unk0x5322e8;
-extern cCineController* g_unk0x56fb34;
+extern cCinematicGameInterfaceLR2* g_unk0x56fb34;
 #include "gmglobals.h" // g_unk0x5544dc
 
 #endif // CINEMATICMANAGER_H

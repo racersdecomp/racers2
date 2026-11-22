@@ -83,19 +83,19 @@ struct sTorWhisps {
 };
 
 // FUNCTION: LEGORACERS2 0x486b90
-cTornado::cTornado(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+cWeaponNemesis::cWeaponNemesis(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x486c30
-int cTornado::VTable0x50()
+int cWeaponNemesis::VTable0x50()
 {
-	return sizeof(cTornado);
+	return sizeof(cWeaponNemesis);
 }
 
 // FUNCTION: LEGORACERS2 0x486c40
-float cTornado::VTable0x54()
+float cWeaponNemesis::VTable0x54()
 {
 	float total = g_unk0x53383c;
 	total += g_unk0x533838;
@@ -104,7 +104,7 @@ float cTornado::VTable0x54()
 }
 
 // FUNCTION: LEGORACERS2 0x486c60
-void cTornado::FUN_004a2f10()
+void cWeaponNemesis::FUN_004a2f10()
 {
 	int i;
 	if (!(m_flags & 0x800000)) {
@@ -253,7 +253,7 @@ void cTornado::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x487690
-void cTornado::FUN_004a2fe0()
+void cWeaponNemesis::FUN_004a2fe0()
 {
 	cWeapon::FUN_004a2fe0();
 	cUnk0x4af2f0* sm = FUN_004af2f0(1);
@@ -270,7 +270,7 @@ void cTornado::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x487730
-void cTornado::VTable0x5c()
+void cWeaponNemesis::VTable0x5c()
 {
 	m_unk0x184 = 5;
 	FUN_inline_ClearFlagNotify(&m_flags, 8);
@@ -308,7 +308,7 @@ void cTornado::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x487860
-void cTornado::VTable0x60()
+void cWeaponNemesis::VTable0x60()
 {
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -334,7 +334,7 @@ inline float FUN_inline_TorRange(cRandom* p_r, float p_min, float p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x4878b0
-int cTornado::VTable0x18(float p_time)
+int cWeaponNemesis::VTable0x18(float p_time)
 {
 	int result = cWeapon::VTable0x18(p_time);
 	if (m_unk0x184 >= 5) {
@@ -449,7 +449,7 @@ int cTornado::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x487e20
-int cTornado::VTable0x24()
+int cWeaponNemesis::VTable0x24()
 {
 	if (m_unk0x184 < 5) {
 		return FUN_004a6620();
@@ -560,7 +560,7 @@ int cTornado::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x4882e0
-void cTornado::FUN_004aa790()
+void cWeaponNemesis::FUN_004aa790()
 {
 	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
 		sVec3 pos;

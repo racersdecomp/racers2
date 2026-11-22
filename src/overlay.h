@@ -10,7 +10,7 @@
 // object, named "Global Overlay Manager", owns fixed pools of 300 sprites and 200 texts, each kept
 // in 16 layers. All names except cOverlayManager's object name are guesses.
 
-class cLocalisation;
+class cLocalisationStringsManager;
 
 // 2D vector. The default constructor is out of line (0x409190, not in this unit): arrays of
 // sVec2 are built with the compiler's vector constructor iterator (0x401020).
@@ -76,7 +76,7 @@ struct sOverlayRenderState {
 struct sOverlaySpriteMat {
 	sOverlaySpriteMat() : m_color(0xffffffff), m_texture(0) {}
 
-	// Used by sOverlaySprite::FUN_004b3050. Rule G10: this struct (+11 front-end symbols), this setter (+5) and
+	// Used by cOverlay::FUN_004b3050. Rule G10: this struct (+11 front-end symbols), this setter (+5) and
 	// the removed duplicate sObjectDescHead (-16) leave the symbol count after overlay.h unchanged; 0x4e2850,
 	// 0x434ed0, 0x4360d0, 0x446790 and 0x4297d0 move when it changes (tools/g10predict.py before editing).
 	void SetAlpha(unsigned char p_alpha) { ((unsigned char*) &m_color)[3] = p_alpha; }
@@ -114,8 +114,8 @@ struct sOverlaySpriteDesc {
 };
 
 // SIZE 0x58
-struct sOverlaySprite {
-	sOverlaySprite() : m_flags(0) {}
+struct cOverlay {
+	cOverlay() : m_flags(0) {}
 
 	void FUN_004b2de0(const sOverlaySpriteDesc* p_desc);                  // init
 	void FUN_004b2e00();                                                  // free
@@ -151,7 +151,7 @@ struct sOverlayTextDesc {
 		m_clip[1] = sVec2(1.0f, 1.0f);
 	}
 
-	struct sFont* m_font;  // 0x00
+	struct cFont* m_font;  // 0x00
 	unsigned int m_color;  // 0x04 ARGB, alpha at 0x07
 	float m_x;             // 0x08
 	float m_y;             // 0x0c
@@ -177,21 +177,21 @@ struct sFontGlyph {
 	float m_dv;    // 0x18
 };
 
-// Font used by cOverlayText and the on-screen fonts (unit 0x4c3450, font.cpp). Built from a .tga
+// Font used by cTextString and the on-screen fonts (unit 0x4c3450, font.cpp). Built from a .tga
 // strip of glyph cells that is repacked into one or more power-of-two textures.
 // SIZE 0x1d54
-struct sFont {
+struct cFont {
 	// The original's constructors are inline and call out-of-line initialisers: 0x4c3540 returns
 	// 1 / 0 (ignored by every caller) and 0x4c3ed0 returns nothing, so neither is a real
 	// constructor (a constructor would return this in eax; the callers keep the new result in ebx).
-	sFont(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
+	cFont(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
 	{
 		FUN_004c3540(p_id, p_file, p_charset, p_cellWidth, p_caseMode);
 	}
-	sFont(int p_id, sFont* p_parent) { FUN_004c3ed0(p_id, p_parent); }
+	cFont(int p_id, cFont* p_parent) { FUN_004c3ed0(p_id, p_parent); }
 
 	int FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode);
-	void FUN_004c3ed0(int p_id, sFont* p_parent); // derived font
+	void FUN_004c3ed0(int p_id, cFont* p_parent); // derived font
 
 	int FUN_004c3db0(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_width);
 	int FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width);
@@ -216,13 +216,13 @@ struct sFont {
 
 // SIZE 0x254
 // VTABLE: LEGORACERS2 0x535ca0
-class cOverlayText {
+class cTextString {
 public:
-	cOverlayText() : m_flags(0), m_width(0)
+	cTextString() : m_flags(0), m_width(0)
 	{
 		m_text[0] = 0;
 	}
-	~cOverlayText() {}
+	~cTextString() {}
 
 	virtual float VTable0x00();                                 // 0x4b44e0: width
 	virtual void VTable0x04(float p_dt);                        // 0x4b43d0: update
@@ -242,7 +242,7 @@ public:
 	void FUN_004b3df0(const unsigned int* p_color);
 	void FUN_004b3e00(unsigned char p_alpha);
 	void FUN_004b3e10(int p_layer);
-	void FUN_004b3e40(sFont* p_font);
+	void FUN_004b3e40(cFont* p_font);
 	void FUN_004b3e50(float p_scale);
 	float FUN_004b3ea0();                                        // scale
 	float FUN_004b3ec0();                                        // height
@@ -262,13 +262,13 @@ public:
 
 // SIZE 0x08
 struct sOverlaySpriteNode {
-	sOverlaySprite* m_item;     // 0x00
+	cOverlay* m_item;     // 0x00
 	sOverlaySpriteNode* m_next; // 0x04
 };
 
 // SIZE 0x08
 struct sOverlayTextNode {
-	cOverlayText* m_item;     // 0x00
+	cTextString* m_item;     // 0x00
 	sOverlayTextNode* m_next; // 0x04
 };
 
@@ -281,21 +281,21 @@ public:
 	int VTable0x18(float p_time); // update the texts
 	virtual int VTable0x50(); // size of the object
 
-	sOverlaySprite* FUN_004b33b0(const sOverlaySpriteDesc* p_desc);     // allocate
-	void FUN_004b33f0(sOverlaySprite* p_item, int p_from, int p_to);    // move between layers, -1 = free list
-	cOverlayText* FUN_004b3470(const sOverlayTextDesc* p_desc, int p_id);
-	void FUN_004b34b0(cOverlayText* p_item, int p_from, int p_to);
+	cOverlay* FUN_004b33b0(const sOverlaySpriteDesc* p_desc);     // allocate
+	void FUN_004b33f0(cOverlay* p_item, int p_from, int p_to);    // move between layers, -1 = free list
+	cTextString* FUN_004b3470(const sOverlayTextDesc* p_desc, int p_id);
+	void FUN_004b34b0(cTextString* p_item, int p_from, int p_to);
 	void FUN_004b3530(int p_count);
 	void FUN_004b3540(int p_front);                                     // draw
 	void FUN_004b3880(int p_unk);
 	void FUN_004b3890(int p_unk);
 	void FUN_004b38b0(int p_unk);
 
-	sOverlaySprite m_sprites[300];          // 0x00058
+	cOverlay m_sprites[300];          // 0x00058
 	sOverlaySpriteNode m_spriteNodes[300];  // 0x06778
 	sOverlaySpriteNode* m_spriteFree;       // 0x070d8
 	sOverlaySpriteNode* m_spriteLayers[16]; // 0x070dc
-	cOverlayText m_texts[200];              // 0x0711c
+	cTextString m_texts[200];              // 0x0711c
 	sOverlayTextNode m_textNodes[200];      // 0x242bc
 	sOverlayTextNode* m_textFree;           // 0x248fc
 	sOverlayTextNode* m_textLayers[16];     // 0x24900
@@ -402,7 +402,7 @@ class cUnk0x679b74; // special glyph table: specialglyphs.h
 // 0x2494c), read by absolute address all over the game; separate globals were never set (the overlay
 // manager's setters write its members): null localisation in the standalone build (notes/workers/sb1.md).
 #define g_unk0x679b6c (g_overlayManager.m_unk0x24944)
-#define g_unk0x679b70 ((cLocalisation*) g_overlayManager.m_unk0x24948)
+#define g_unk0x679b70 ((cLocalisationStringsManager*) g_overlayManager.m_unk0x24948)
 #define g_unk0x679b74 ((cUnk0x679b74*) g_overlayManager.m_unk0x2494c)
 
 #endif // OVERLAY_H

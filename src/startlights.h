@@ -34,7 +34,7 @@ public:
 	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
 };
 
-class cStartLights;
+class cStartLightsManager;
 
 // A sound voice (soundmanager.h).
 typedef cSoundVoice cStartLightsVoice;
@@ -53,13 +53,13 @@ struct sStartLightsCars {
 	int m_index;                 // 0x134
 };
 
-// The six particle nodes that make up the lights of a cStartLights; embedded at 0x5c in it and
+// The six particle nodes that make up the lights of a cStartLightsManager; embedded at 0x5c in it and
 // built inline by its constructor. The name is a guess.
 // SIZE 0x30
 // VTABLE: LEGORACERS2 0x52f900
-class cStartLightSet {
+class cStartLights {
 public:
-	cStartLightSet(cStartLights* p_owner) : m_count(0), m_unk0x20(0), m_flag(0), m_owner(p_owner)
+	cStartLights(cStartLightsManager* p_owner) : m_count(0), m_unk0x20(0), m_flag(0), m_owner(p_owner)
 	{
 		for (int i = 0; i < 6; i++) {
 			m_nodes[i] = 0;
@@ -79,7 +79,7 @@ public:
 	int m_unk0x20;                // 0x20
 	int m_flag;                   // 0x24
 	float m_unk0x28;              // 0x28
-	cStartLights* m_owner;        // 0x2c
+	cStartLightsManager* m_owner;        // 0x2c
 };
 
 // The light source the start lights create (0xb0 bytes, vtable 0x52f914) is a cPointLight (light.h).
@@ -88,10 +88,10 @@ typedef cPointLight cStartLightSource;
 // The countdown lights of the race start.
 // SIZE 0xb8
 // VTABLE: LEGORACERS2 0x52f8ac
-class cStartLights : public cObject {
+class cStartLightsManager : public cObject {
 public:
-	cStartLights(sObjectDesc* p_desc);
-	~cStartLights();
+	cStartLightsManager(sObjectDesc* p_desc);
+	~cStartLightsManager();
 
 	void FUN_004a2f10();        // 0x40f3d0
 	int VTable0x18(float p_time); // 0x40fdd0
@@ -108,7 +108,7 @@ public:
 	void FUN_0040f7e0();          // creates the two sounds ("321" and "Go")
 
 	cStartLightsCar* m_unk0x58;     // 0x58 the car
-	cStartLightSet m_lights;        // 0x5c
+	cStartLights m_lights;        // 0x5c
 	sUnk0x4c06d0* m_unk0x8c[3];     // 0x8c the materials "LIGHT1" - "LIGHT3"
 	int m_unk0x98;                  // 0x98 state, -1 = none
 	float m_unk0x9c;                // 0x9c
@@ -130,16 +130,16 @@ int FUN_004b4a60(const char* p_switch);
 int FUN_004b4a80(const char* p_switch, char* p_value, int p_size);
 class cCutscene;
 cCutscene* FUN_0047f990(const char* p_name); // (cutscene.h)
-// The global at 0x554484 is the saved game cSaveGame (gameprogress.h; awarddisplay.cpp reads its
+// The global at 0x554484 is the saved game cStoryManager (gameprogress.h; awarddisplay.cpp reads its
 // unlock sets at +0x1df4 / +0x1dfc).
 
-// Runs the countdown of the race start ("Start Lights Manager"); owns the cStartLights.
+// Runs the countdown of the race start ("Start Lights Manager"); owns the cStartLightsManager.
 // SIZE 0x68
 // VTABLE: LEGORACERS2 0x52f964
-class cStartLightsManager : public cObject {
+class cStartOfRace : public cObject {
 public:
-	cStartLightsManager(sObjectDesc* p_desc);
-	~cStartLightsManager();
+	cStartOfRace(sObjectDesc* p_desc);
+	~cStartOfRace();
 
 	void FUN_004a2f10();           // 0x4103c0
 	int VTable0x18(float p_time);  // 0x4104a0
@@ -153,7 +153,7 @@ public:
 
 	int m_state;           // 0x58
 	float m_time;          // 0x5c
-	cStartLights* m_lights; // 0x60
+	cStartLightsManager* m_lights; // 0x60
 	void* m_unk0x64;        // 0x64 script started by FUN_00410810
 };
 

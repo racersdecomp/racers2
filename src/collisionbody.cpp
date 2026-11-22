@@ -7,7 +7,7 @@
 // The unit starts with the maths.h initialiser (0x4d7890 thunk, 0x4d78a0).
 
 // FUNCTION: LEGORACERS2 0x4d78b0
-cUnk0x4d7bc0::cUnk0x4d7bc0(cUnk0x505300* p_box)
+cCollisionShell::cCollisionShell(scOBox* p_box)
 	: m_unk0x00(0x82), m_unk0x4c(0)
 {
 	m_unk0x04.FUN_004f9150();
@@ -16,7 +16,7 @@ cUnk0x4d7bc0::cUnk0x4d7bc0(cUnk0x505300* p_box)
 }
 
 // FUNCTION: LEGORACERS2 0x4d7910
-void cUnk0x4d7bc0::FUN_004d7910(cUnk0x505300* p_box)
+void cCollisionShell::FUN_004d7910(scOBox* p_box)
 {
 	m_unk0x04.m_unk0x14 = 1;
 	*m_unk0x04.m_unk0x0c = *p_box;
@@ -24,12 +24,12 @@ void cUnk0x4d7bc0::FUN_004d7910(cUnk0x505300* p_box)
 }
 
 // FUNCTION: LEGORACERS2 0x4d7bc0
-cUnk0x4d7bc0::~cUnk0x4d7bc0()
+cCollisionShell::~cCollisionShell()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4d7be0
-cUnk0x4d7bc0::cUnk0x4d7bc0(int p_source)
+cCollisionShell::cCollisionShell(int p_source)
 	: m_unk0x00(0x82), m_unk0x04(p_source), m_unk0x4c(0)
 {
 	FUN_inline_UpdateBounds();
@@ -43,7 +43,7 @@ struct sBodyBits {
 };
 
 // FUNCTION: LEGORACERS2 0x4d7eb0
-cUnk0x4d7eb0::cUnk0x4d7eb0(cUnk0x4d7bc0* p_model, cUnk0x54* p_owner)
+cCollisionObject::cCollisionObject(cCollisionShell* p_model, cUnk0x54* p_owner)
 	: m_model(p_model), m_unk0x38(0), m_unk0x3c(this)
 {
 	m_owner = p_owner;
@@ -57,7 +57,7 @@ cUnk0x4d7eb0::cUnk0x4d7eb0(cUnk0x4d7bc0* p_model, cUnk0x54* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x4d7fa0
-cUnk0x4d7eb0::~cUnk0x4d7eb0()
+cCollisionObject::~cCollisionObject()
 {
 	if (m_children) {
 		for (int i = m_numChildren - 1; i >= 0; i--) {
@@ -70,7 +70,7 @@ cUnk0x4d7eb0::~cUnk0x4d7eb0()
 }
 
 // FUNCTION: LEGORACERS2 0x4d7ff0
-void cUnk0x4d7eb0::FUN_004d7ff0(const sVec3* p_pos, const sMatrix33* p_rot, int* p_c)
+void cCollisionObject::FUN_004d7ff0(const sVec3* p_pos, const sMatrix33* p_rot, int* p_c)
 {
 	m_placement.FUN_inline_Set(*p_pos, *p_rot);
 	m_unk0x3c.FUN_004fb740(p_c);
@@ -87,7 +87,7 @@ void cUnk0x4d7eb0::FUN_004d7ff0(const sVec3* p_pos, const sMatrix33* p_rot, int*
 }
 
 // FUNCTION: LEGORACERS2 0x4d8090
-void cUnk0x4d7eb0::FUN_004d8090(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, int* p_c)
+void cCollisionObject::FUN_004d8090(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, int* p_c)
 {
 	m_placement.FUN_inline_Combine(*p_parent, *p_local);
 	m_unk0x3c.FUN_004fb740(p_c);
@@ -95,7 +95,7 @@ void cUnk0x4d7eb0::FUN_004d8090(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0
 }
 
 // FUNCTION: LEGORACERS2 0x4d8110
-void cUnk0x4d7eb0::FUN_004d8110()
+void cCollisionObject::FUN_004d8110()
 {
 	m_unk0x3c.FUN_004fb690();
 	if (m_numChildren) {
@@ -106,7 +106,7 @@ void cUnk0x4d7eb0::FUN_004d8110()
 }
 
 // FUNCTION: LEGORACERS2 0x4d8150
-void cUnk0x4d7eb0::FUN_004d8150()
+void cCollisionObject::FUN_004d8150()
 {
 	m_unk0x3c.FUN_004fb710();
 	if (m_numChildren) {
@@ -117,13 +117,13 @@ void cUnk0x4d7eb0::FUN_004d8150()
 }
 
 // FUNCTION: LEGORACERS2 0x4d8190
-int cUnk0x4d7bc0::FUN_004d8190(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
+int cCollisionShell::FUN_004d8190(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
 {
 	return m_unk0x04.FUN_004fa210(p_start, p_dir, p_out);
 }
 
 // FUNCTION: LEGORACERS2 0x4d81b0
-int cUnk0x4d7eb0::FUN_004d81b0(const sVec3* p_start, const sVec3* p_dir, sUnk0x4d81b0* p_out)
+int cCollisionObject::FUN_004d81b0(const sVec3* p_start, const sVec3* p_dir, sUnk0x4d81b0* p_out)
 {
 	cUnk0x4f50e0 inv;
 	inv.FUN_inline_Invert(m_placement);
@@ -149,7 +149,7 @@ int cUnk0x4d7eb0::FUN_004d81b0(const sVec3* p_start, const sVec3* p_dir, sUnk0x4
 }
 
 // FUNCTION: LEGORACERS2 0x4d8300
-void cUnk0x4d7eb0::FUN_004d8300(int p_index, const sVec3* p_pos, int p_unused)
+void cCollisionObject::FUN_004d8300(int p_index, const sVec3* p_pos, int p_unused)
 {
 	if (p_index >= 0 && p_index <= m_model->m_unk0x04.m_unk0x10) {
 		m_model->m_unk0x04.m_unk0x08[p_index].m_pos = *p_pos;
@@ -157,9 +157,9 @@ void cUnk0x4d7eb0::FUN_004d8300(int p_index, const sVec3* p_pos, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4d8330
-void cUnk0x4d7eb0::FUN_004d8330(cUnk0x505300* p_box)
+void cCollisionObject::FUN_004d8330(scOBox* p_box)
 {
-	cUnk0x4d7bc0* model = m_model;
+	cCollisionShell* model = m_model;
 	if (!model) {
 		return;
 	}
@@ -209,20 +209,20 @@ struct sBodyVec : public sVec3 {
 	}
 };
 
-inline int FUN_inline_IsLinked(const cUnk0x4d7eb0* p_body)
+inline int FUN_inline_IsLinked(const cCollisionObject* p_body)
 {
 	return p_body->m_unk0x3c.m_index != -1;
 }
 
-inline void FUN_inline_SetFixed(cUnk0x4d7eb0* p_body)
+inline void FUN_inline_SetFixed(cCollisionObject* p_body)
 {
 	p_body->m_unk0x88 |= 0x80000000;
 }
 
-// The model's bounds again (cUnk0x4d7bc0::FUN_inline_UpdateBounds), as the original has them in 0x4d8460: the
+// The model's bounds again (cCollisionShell::FUN_inline_UpdateBounds), as the original has them in 0x4d8460: the
 // model pointer is read from the body at each use, the corner vectors are built by calls of 0x404100 and the
 // vector operators after the first are calls.
-inline void FUN_inline_UpdateModelBounds(cUnk0x4d7eb0* p_body)
+inline void FUN_inline_UpdateModelBounds(cCollisionObject* p_body)
 {
 	sVec3 tmp1;
 	sVec3 tmp2;
@@ -274,9 +274,9 @@ inline float FUN_inline_MatAt(const sMatrix33& p_m, int p_row, int p_col)
 // Place the body: the box gets the rotation that takes the x axis to p_axis, the centre p_pos and
 // half extents (p_scale, 0, 0); the model bounds are recomputed and the body re-inserted.
 // FUNCTION: LEGORACERS2 0x4d8460
-void cUnk0x4d7eb0::FUN_004d8460(const sVec3* p_pos, const sVec3* p_axis, float p_scale)
+void cCollisionObject::FUN_004d8460(const sVec3* p_pos, const sVec3* p_axis, float p_scale)
 {
-	cUnk0x505300* box = m_model->m_unk0x04.m_unk0x0c;
+	scOBox* box = m_model->m_unk0x04.m_unk0x0c;
 	sMatrix33 rot;
 	rot.FUN_004a5290(sBodyVec(1.0f, 0.0f, 0.0f), *p_axis);
 

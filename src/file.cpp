@@ -123,10 +123,10 @@ cCompressedChunkCache::cCompressedChunkCache()
 	if (FUN_0049ada0() >= 2) {
 		cFile file(g_compressInfName, 0, 0);
 		m_numChunks = file.FUN_004a22c0() / sizeof(sCompressedChunkInfo);
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		m_chunks = (sCompressedChunkInfo*) mm->Alloc(file.FUN_004a22c0(), "sCompressedChunkInfo array");
 		file.FUN_004a2290(m_chunks, file.FUN_004a22c0(), 1);
-		m_buffer = (unsigned char*) cMemManager::GetInstance()->Alloc(0x20080, "Compressed data buffer");
+		m_buffer = (unsigned char*) cMemorySystem::GetInstance()->Alloc(0x20080, "Compressed data buffer");
 	}
 }
 
@@ -134,13 +134,13 @@ cCompressedChunkCache::cCompressedChunkCache()
 cCompressedChunkCache::~cCompressedChunkCache()
 {
 	if (m_buffer) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(m_buffer);
 		m_buffer = NULL;
 	}
 
 	if (m_chunks) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(m_chunks);
 		m_chunks = NULL;
 	}

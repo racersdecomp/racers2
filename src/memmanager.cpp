@@ -22,16 +22,16 @@ unsigned int g_unk0x578c68;
 sMemBlock* gpCurr;
 
 // GLOBAL: LEGORACERS2 0x578c9c
-int cMemManager::g_unk0x578c9c;
+int cMemorySystem::g_unk0x578c9c;
 
 // GLOBAL: LEGORACERS2 0x578ca0
-cMemManager* g_memManager;
+cMemorySystem* g_memManager;
 
 // FUNCTION: LEGORACERS2 0x4a3ed0
-cMemManager* cMemManager::GetInstance()
+cMemorySystem* cMemorySystem::GetInstance()
 {
 	if (!g_memManager) {
-		static cMemManager s_memManager;
+		static cMemorySystem s_memManager;
 		g_memManager = &s_memManager;
 	}
 
@@ -41,7 +41,7 @@ cMemManager* cMemManager::GetInstance()
 // 0x4a3f20: compiler-generated destructor thunk for s_memManager, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4a3f30
-void cMemManager::Enter()
+void cMemorySystem::Enter()
 {
 	if (m_busy == 1) {
 		FUN_004ab2a0("Thread overlap, make this wait till its ok");
@@ -51,7 +51,7 @@ void cMemManager::Enter()
 }
 
 // FUNCTION: LEGORACERS2 0x4a3f60
-void cMemManager::Leave()
+void cMemorySystem::Leave()
 {
 	if (m_busy == 0) {
 		FUN_004ab2a0("Exiting function without entering???");
@@ -61,7 +61,7 @@ void cMemManager::Leave()
 }
 
 // FUNCTION: LEGORACERS2 0x4a3f80
-cMemManager::cMemManager()
+cMemorySystem::cMemorySystem()
 {
 	m_unk0x0c = 0;
 	m_busy = 0;
@@ -104,13 +104,13 @@ cMemManager::cMemManager()
 }
 
 // FUNCTION: LEGORACERS2 0x4a4040
-void cMemManager::FUN_004a4040()
+void cMemorySystem::FUN_004a4040()
 {
 	m_unk0x0c = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4a4050
-void* cMemManager::Alloc(size_t p_size, const char* p_tag)
+void* cMemorySystem::Alloc(size_t p_size, const char* p_tag)
 {
 	if (m_useCrt) {
 		return malloc(p_size);
@@ -136,7 +136,7 @@ void* cMemManager::Alloc(size_t p_size, const char* p_tag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a40d0
-void* cMemManager::FUN_004a40d0(size_t p_size, const char* p_tag)
+void* cMemorySystem::FUN_004a40d0(size_t p_size, const char* p_tag)
 {
 	if (m_useCrt) {
 		return malloc(p_size);
@@ -162,7 +162,7 @@ void* cMemManager::FUN_004a40d0(size_t p_size, const char* p_tag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4150
-void cMemManager::Free(void* p_ptr)
+void cMemorySystem::Free(void* p_ptr)
 {
 	if (m_useCrt) {
 		free(p_ptr);
@@ -177,17 +177,17 @@ void cMemManager::Free(void* p_ptr)
 // FUNCTION: LEGORACERS2 0x4a4190
 void* operator new(size_t p_size)
 {
-	return cMemManager::GetInstance()->Alloc(p_size, "Memory for New");
+	return cMemorySystem::GetInstance()->Alloc(p_size, "Memory for New");
 }
 
 // FUNCTION: LEGORACERS2 0x4a41b0
 void operator delete(void* p_ptr)
 {
-	cMemManager::GetInstance()->Free(p_ptr);
+	cMemorySystem::GetInstance()->Free(p_ptr);
 }
 
 // FUNCTION: LEGORACERS2 0x4a41d0
-void* cMemManager::AllocBlock(unsigned int p_size, int p_front)
+void* cMemorySystem::AllocBlock(unsigned int p_size, int p_front)
 {
 	unsigned int units = ((p_size + 15) >> 4) + 1;
 	sMemBlock* block;
@@ -291,7 +291,7 @@ void* cMemManager::AllocBlock(unsigned int p_size, int p_front)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4350
-void cMemManager::FreeBlock(void* p_ptr)
+void cMemorySystem::FreeBlock(void* p_ptr)
 {
 	sMemBlock* block = (sMemBlock*) p_ptr - 1;
 	sMemBlock* prev = gpHeaders;
@@ -394,7 +394,7 @@ void cMemManager::FreeBlock(void* p_ptr)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4480
-void cMemManager::UpdateRover()
+void cMemorySystem::UpdateRover()
 {
 	sMemBlock* block = gpHeaders;
 	sMemBlock* last;
@@ -419,7 +419,7 @@ void cMemManager::UpdateRover()
 }
 
 // FUNCTION: LEGORACERS2 0x4a44c0
-sMemBlock* cMemManager::FindNextFit(sMemBlock** p_start, unsigned int p_units)
+sMemBlock* cMemorySystem::FindNextFit(sMemBlock** p_start, unsigned int p_units)
 {
 	sMemBlock* block = *p_start;
 
@@ -439,7 +439,7 @@ sMemBlock* cMemManager::FindNextFit(sMemBlock** p_start, unsigned int p_units)
 }
 
 // FUNCTION: LEGORACERS2 0x4a44f0
-sMemBlock* cMemManager::FindFromEnd(sMemBlock** p_start, unsigned int p_units)
+sMemBlock* cMemorySystem::FindFromEnd(sMemBlock** p_start, unsigned int p_units)
 {
 	sMemBlock* block = *p_start;
 
@@ -456,7 +456,7 @@ sMemBlock* cMemManager::FindFromEnd(sMemBlock** p_start, unsigned int p_units)
 }
 
 // FUNCTION: LEGORACERS2 0x4a4510
-void cMemManager::InitBlock(sMemBlock* p_block, void* p_end, unsigned int p_size)
+void cMemorySystem::InitBlock(sMemBlock* p_block, void* p_end, unsigned int p_size)
 {
 	p_block->m_size = p_size >> 4;
 	p_block->m_next = NULL;
@@ -467,7 +467,7 @@ void cMemManager::InitBlock(sMemBlock* p_block, void* p_end, unsigned int p_size
 // each byte with both arms advancing the pointer: that keeps the pointer increments in the
 // counted loops (a plain p++ is folded to a closed form), and the test itself is merged away.
 // FUNCTION: LEGORACERS2 0x4a4530
-int cMemManager::FUN_004a4530()
+int cMemorySystem::FUN_004a4530()
 {
 	char* p;
 

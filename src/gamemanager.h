@@ -15,10 +15,10 @@
 // A name of up to eight wide characters ("--------" when empty; the default player names are
 // "1UP" and "2UP").
 // SIZE 0x14
-struct sWideName {
-	sWideName* FUN_0040aef0();                    // fill with eight '-'
-	sWideName* FUN_0040af10(const char* p_name);  // widen p_name into this
-	sWideName* FUN_0040af30(const wchar_t* p_name);
+struct sPlayerName {
+	sPlayerName* FUN_0040aef0();                    // fill with eight '-'
+	sPlayerName* FUN_0040af10(const char* p_name);  // widen p_name into this
+	sPlayerName* FUN_0040af30(const wchar_t* p_name);
 
 	wchar_t m_chars[10]; // 0x00
 };
@@ -33,14 +33,14 @@ struct sWideSlot {
 		m_unk0x14 = -1.0f;
 	}
 
-	sWideName m_name; // 0x00
+	sPlayerName m_name; // 0x00
 	float m_unk0x14;  // 0x14 (g46: -1.0f in the constructor)
 };
 
 // The player setup at 0x130: a float and the two player names.
 // SIZE 0x2c
 struct sControlSetup {
-	void FUN_0040ad30(const sWideName* p_name, int p_index); // store a player name
+	void FUN_0040ad30(const sPlayerName* p_name, int p_index); // store a player name
 
 	sControlSetup()
 	{
@@ -50,7 +50,7 @@ struct sControlSetup {
 	}
 
 	float m_unk0x00;        // 0x00
-	sWideName m_names[2];   // 0x04
+	sPlayerName m_names[2];   // 0x04
 };
 
 // The thing a controller configuration is applied to (the vtable-less object at 0x4b7da0).
@@ -77,10 +77,10 @@ struct sInputEvent {
 
 class cControlSink {
 public:
-	// A view of cControllerRecord (controller.h); sInputEvent is its sControllerBinding.
+	// A view of cController (controller.h); sInputEvent is its sControllerBinding.
 	void FUN_004b7da0(sInputEvent* p_event)
 	{
-		((cControllerRecord*) this)->FUN_004b7da0((const sControllerBinding*) p_event);
+		((cController*) this)->FUN_004b7da0((const sControllerBinding*) p_event);
 	}
 
 	char m_unk0x00[0x14];
@@ -110,7 +110,7 @@ struct sTableEntry {
 // A table of sTableEntry: a first block indexed [a * 5 + b - 1] (b from 1 to 5) and, from
 // entry 50 on, a second block indexed [50 + a * 2 + b]. The table object itself starts with
 // the entries (the -1 puts entry 0 at the object's address).
-class sEntryTable {
+class cBestTimes {
 public:
 	void FUN_0040af60(int p_a, int p_b, const sTableEntry* p_entry);
 	void FUN_0040af90(int p_a, int p_b, const sTableEntry* p_entry);
@@ -121,8 +121,8 @@ public:
 // Set of unlocked things, 0x20 bytes, at 0x350 of the Game Manager: two bit masks and a list of
 // up to five ids.
 // SIZE 0x20
-struct sUnlockSet {
-	sUnlockSet() { FUN_0040b000(); }
+struct cTrackLockData {
+	cTrackLockData() { FUN_0040b000(); }
 	void FUN_0040b000(); // reset
 	void FUN_0040b040();
 	int FUN_0040b070(int p_id);          // index of p_id in the list, or -1
@@ -136,10 +136,10 @@ struct sUnlockSet {
 	int FUN_0040b1e0(int p_a);
 	void FUN_0040b200(int p_a, int p_b);
 	int FUN_0040b220(int p_a, int p_b);
-	void FUN_0040b250(const sUnlockSet* p_other); // merge
+	void FUN_0040b250(const cTrackLockData* p_other); // merge
 	void FUN_0040b2c0(int p_a, int p_b);
-	// 0x42b200 is cInputState::FUN_0042b200 (inputstate.cpp): the same bit test on the first field.
-	int FUN_0042b200(int p_a) { return ((cInputState*) this)->FUN_0042b200(p_a); }
+	// 0x42b200 is cSecondaryControls::FUN_0042b200 (inputstate.cpp): the same bit test on the first field.
+	int FUN_0042b200(int p_a) { return ((cSecondaryControls*) this)->FUN_0042b200(p_a); }
 
 	unsigned int m_unk0x00; // 0x00
 	unsigned int m_unk0x04; // 0x04
@@ -159,8 +159,8 @@ struct sSlotOrder {
 
 // A set of flags of two things (ids 0x0f and 0x25).
 // SIZE 0x04
-struct sTrackFlags {
-	sTrackFlags() { FUN_0040b340(); }
+struct cCarLockData {
+	cCarLockData() { FUN_0040b340(); }
 	void FUN_0040b340(); // reset
 	void FUN_0040b350();
 	void FUN_0040b360(int p_id);
@@ -217,37 +217,37 @@ struct sGmView {
 // Pointer members typed with the names of branch w/g46's gamemgr.h (the superset of this header,
 // to be merged into it): forward declarations only.
 class cPauseDetector;
-class cPauseScreen;
+class cLegoPauseController;
 class cEffectsManager;
-class cSecondaryFXManager;
-class cAttractMode;
-class cLocalisation;
+class cSecondaryEffectsManager;
+class cDemoManager;
+class cLocalisationStringsManager;
 struct sUnk0x554474;
 typedef sUnk0x554474 cGmObj0x7c; // the Race Manager (racemanager.h)
 class cBattleManager;
-class cUnk0x55447c;
-class cPickupManager;
-class cSaveGame;
+class cFoyerManager;
+class cWeaponsManager;
+class cStoryManager;
 class sUnk0x554488;
 class cTextBoxManager; typedef cTextBoxManager cUnk0x55448c; // textbox.h
-class cVoicePlayer;
+class cNPCTextManager;
 class cGmObj0x9c;
 class cGmObj0xa4;
 class cGmObj0xa8;
-class cFrontEnd;
+class cMenuManager;
 class cGmObj0xb4;
 class cGmObj0xb8;
 class cGmObj0xbc;
 class cGmObj0xc8;
 class cGmObj0xcc;
-class cUnk0x4338c0;
+class cLoadingScreensManager;
 struct sGmTextList;
-class cGmWorld;
+class cLegoWorld;
 class cGmCar;
 struct sGmPlayerRec;
-class cScreenPrinter;
+class cScreenPrint;
 class cCamera;
-// cHudResources (0x78): gmglobals.h typedef of cGameFlow.
+// cHudResources (0x78): gmglobals.h typedef of cSecondaryManager.
 class cUnk0x496120;
 class cGmPlayerObj;
 struct sViewport;
@@ -286,7 +286,7 @@ public:
 	cUnk0x496120* FUN_00496120(); // 0x496120: returns m_unk0xa4 (bonuspickup.h)
 
 	// Empty: 0x479030, the shared bare ret the original link folded many empty functions into.
-	// It is annotated as cSecondaryFXManager::FUN_004aa790, so call that copy.
+	// It is annotated as cSecondaryEffectsManager::FUN_004aa790, so call that copy.
 	void FUN_00479030();
 
 	void FUN_0040a970();  // reset the whole manager
@@ -328,11 +328,11 @@ public:
 	void FUN_0040a3b0(); // does not use this
 	void FUN_00409e50();
 	// Unit 0x45e930 (not decompiled; the car / AI code calls them on the manager).
-	void FUN_0045e960(class cUnk0x48* p_model);
+	void FUN_0045e960(class cRenderObject* p_model);
 	void FUN_0045edf0(int p_a, class cMobileBody* p_b, int p_c);
 	void FUN_0045ee30(int p_a);
-	void FUN_0045e9b0(class cUnk0x48* p_model, float p_a);
-	void FUN_0045e930(class cUnk0x48* p_model, int p_a);
+	void FUN_0045e9b0(class cRenderObject* p_model, float p_a);
+	void FUN_0045e930(class cRenderObject* p_model, int p_a);
 
 	int m_unk0x58;               // 0x58
 	int m_unk0x5c;               // 0x5c
@@ -340,34 +340,34 @@ public:
 	int m_unk0x64;               // 0x64
 	int m_unk0x68;               // 0x68
 	cPauseDetector* m_unk0x6c;   // 0x6c
-	cPauseScreen* m_unk0x70;     // 0x70
-	cLocalisation* m_unk0x74;    // 0x74
+	cLegoPauseController* m_unk0x70;     // 0x70
+	cLocalisationStringsManager* m_unk0x74;    // 0x74
 	cHudResources* m_unk0x78;    // 0x78 (0x554470)
 	cGmObj0x7c* m_unk0x7c;       // 0x7c
 	cBattleManager* m_unk0x80;       // 0x80
-	cUnk0x55447c* m_unk0x84;       // 0x84
+	cFoyerManager* m_unk0x84;       // 0x84
 	cObject* m_unk0x88;          // 0x88
-	cSaveGame* m_unk0x8c;       // 0x8c
+	cStoryManager* m_unk0x8c;       // 0x8c
 	sUnk0x554488* m_unk0x90;     // 0x90
 	cUnk0x55448c* m_unk0x94;       // 0x94
-	cVoicePlayer* m_unk0x98;       // 0x98
+	cNPCTextManager* m_unk0x98;       // 0x98
 	cGmObj0x9c* m_unk0x9c;       // 0x9c
 	cObject* m_unk0xa0;          // 0xa0
 	cEffectsManager* m_unk0xa4;  // 0xa4
-	cSecondaryFXManager* m_unk0xa8; // 0xa8
-	cPickupManager* m_unk0xac;   // 0xac
-	cFrontEnd* m_unk0xb0;        // 0xb0 "Menu Manager" (frontend.h)
+	cSecondaryEffectsManager* m_unk0xa8; // 0xa8
+	cWeaponsManager* m_unk0xac;   // 0xac
+	cMenuManager* m_unk0xb0;        // 0xb0 "Menu Manager" (frontend.h)
 	cGmObj0xb4* m_unk0xb4;       // 0xb4
 	cGmObj0xb8* m_unk0xb8;       // 0xb8
 	cGmObj0xbc* m_unk0xbc;       // 0xbc
 	cObject* m_unk0xc0;          // 0xc0
 	cObject* m_unk0xc4;          // 0xc4
-	cAttractMode* m_unk0xc8;     // 0xc8
+	cDemoManager* m_unk0xc8;     // 0xc8
 	cGmObj0xcc* m_unk0xcc;       // 0xcc
 	cObject* m_unk0xd0;                // 0xd0
-	cUnk0x4338c0* m_unk0xd4;   // 0xd4
+	cLoadingScreensManager* m_unk0xd4;   // 0xd4
 	sGmTextList* m_unk0xd8;      // 0xd8
-	cGmWorld* m_unk0xdc;         // 0xdc
+	cLegoWorld* m_unk0xdc;         // 0xdc
 	int m_unk0xe0;               // 0xe0
 	cCamera* m_unk0xe4[3];       // 0xe4
 	cGmCar* m_unk0xf0[8];        // 0xf0
@@ -389,8 +389,8 @@ public:
 	int m_unk0x344;                         // 0x344
 	int m_unk0x348;                         // 0x348
 	int m_unk0x34c;                         // 0x34c
-	sUnlockSet m_unk0x350;                  // 0x350
-	sTrackFlags m_unk0x370;                 // 0x370
+	cTrackLockData m_unk0x350;                  // 0x350
+	cCarLockData m_unk0x370;                 // 0x370
 	sWideSlots m_unk0x374;                  // 0x374
 	sGmSlot m_unk0xa7c[0x28];               // 0xa7c
 	sGmInt4 m_unk0x809c[2];                 // 0x809c
@@ -417,7 +417,7 @@ public:
 	int m_unk0x9b58;                        // 0x9b58
 	int m_unk0x9b5c;                        // 0x9b5c
 	char m_unk0x9b60[0x9bdc - 0x9b60];
-	cScreenPrinter* m_unk0x9bdc;              // 0x9bdc
+	cScreenPrint* m_unk0x9bdc;              // 0x9bdc
 };
 
 // The settings part of the Game Manager (+0x130; the initialised pointer at 0x53e3bc, gamemgr.cpp).
@@ -437,8 +437,8 @@ struct sGameSettings {
 	int m_unk0x214;           // 0x214
 	int m_unk0x218;           // 0x218
 	int m_unk0x21c;           // 0x21c
-	sUnlockSet m_unlocks;     // 0x220 (manager 0x350; w/g11 called it the input manager)
-	sTrackFlags m_trackFlags; // 0x240 (manager 0x370)
+	cTrackLockData m_unlocks;     // 0x220 (manager 0x350; w/g11 called it the input manager)
+	cCarLockData m_trackFlags; // 0x240 (manager 0x370)
 	char m_unk0x244[0x7f8c - 0x244]; // 0x244 (manager 0x374) the record table, see FUN_inline_Records
 	int m_unk0x7f8c[2];       // 0x7f8c (per player; frontend.cpp)
 	int m_unk0x7f94[2];       // 0x7f94
@@ -446,7 +446,7 @@ struct sGameSettings {
 	int m_unk0x7fa0[7];       // 0x7fa0 (the block ends at 0x7fbc = manager 0x80ec, where sGameState starts)
 
 	// The table of 0x18-byte records at 0x244 (best times; hud.cpp, frontend.cpp).
-	sEntryTable* FUN_inline_Records() { return (sEntryTable*) m_unk0x244; }
+	cBestTimes* FUN_inline_Records() { return (cBestTimes*) m_unk0x244; }
 };
 
 extern sGameSettings* gpGameData;
@@ -455,7 +455,7 @@ extern sGameSettings* gpGameData;
 // names use it.
 class cUnk0x679b74Names {
 public:
-	void FUN_00433750(const sWideName* p_name, int p_index)
+	void FUN_00433750(const sPlayerName* p_name, int p_index)
 	{
 		((cUnk0x679b74*) this)->FUN_00433750((const wchar_t*) p_name, p_index);
 	}

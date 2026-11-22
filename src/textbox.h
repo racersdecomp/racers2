@@ -23,13 +23,13 @@ struct sTextBoxSpriteTemplate {
 	float m_uv[4];  // 0x04
 };
 
-// The object at 0x554488 = cGameManager::m_unk0x90, u15's cGmObj0x90 (hudgraphics.h); this is a view of it (its flags, then 0x14 byte templates from 0x04:
+// The object at 0x554488 = cGameManager::m_unk0x90, u15's cOverlayTextureManager (hudgraphics.h); this is a view of it (its flags, then 0x14 byte templates from 0x04:
 // the 9 frame pieces at 0x324 (index 40), the cursor at 0x3d8 (index 49), the speaker icons at
 // index 50 and up).
 class cTextBoxResources {
 public:
 	// icon template index for a player's minifig, or -1 (0x4359a0)
-	int FUN_004359a0(const void* p_player) { return ((cGmObj0x90*) this)->FUN_004359a0((int*) p_player); }
+	int FUN_004359a0(const void* p_player) { return ((cOverlayTextureManager*) this)->FUN_004359a0((int*) p_player); }
 
 	int m_unk0x00;                                // 0x00
 	sTextBoxSpriteTemplate m_templates[100];      // 0x04
@@ -96,9 +96,9 @@ public:
 	cSoundVoice* m_voice;                // 0x70
 	int m_variant;                       // 0x74 last clip number, -1 none
 	float m_voiceTime;                   // 0x78
-	sOverlaySprite* m_sprites[11];       // 0x7c 9 frame pieces, icon, cursor
-	cOverlayText* m_text;                // 0xa8 the speaker's name
-	cOverlayText* m_lineTexts[4];        // 0xac
+	cOverlay* m_sprites[11];       // 0x7c 9 frame pieces, icon, cursor
+	cTextString* m_text;                // 0xa8 the speaker's name
+	cTextString* m_lineTexts[4];        // 0xac
 	int m_last;                          // 0xbc line text used last
 	wchar_t m_lines[24][0x80];           // 0xc0 the laid out lines
 	int m_maxLines;                      // 0x18c0 lines shown at a time

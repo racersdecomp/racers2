@@ -5,7 +5,7 @@
 #include "startlights.h"
 
 // Unit 0x47e7d0 - 0x47ee30: cScriptTrigger, a game object (type 11, size 0x188) that watches the
-// player: when the player car (the object the FFSND singleton cUnk0x5331f0 points at) is inside
+// player: when the player car (the object the FFSND singleton cTriggerManager points at) is inside
 // the sphere (m_pos, radius) and presses a button, it starts the cutscene named by m_name1 (or
 // m_name2) and shows the singleton's marker light above the cutscene's actor. Names of the members
 // are guesses.
@@ -55,7 +55,7 @@ public:
 // gpRenderer seen as the class that owns the light renderer.
 class cUnk0x549dfcExt {
 public:
-	int FUN_004bdf00(sVec3* p_pos) { return ((cUnk0x549dfcView*) this)->FUN_004bdf00(p_pos); } // (model.h)
+	int FUN_004bdf00(sVec3* p_pos) { return ((cRenderer*) this)->FUN_004bdf00(p_pos); } // (model.h)
 
 	char m_unk0x00[0x80];
 	cLightRenderer* m_unk0x80; // 0x80
@@ -66,7 +66,7 @@ class cUnk0x54a330Ext {
 public:
 	void FUN_004b8250(cTriggerPlayer* p_player, void* p_out, int p_a, int p_b) // (controller.h)
 	{
-		((cUnk0x54a330*) this)->FUN_004b8250(p_player, (sControllerState*) p_out, p_a, p_b);
+		((cControlInterface*) this)->FUN_004b8250(p_player, (sControllerState*) p_out, p_a, p_b);
 	}
 };
 

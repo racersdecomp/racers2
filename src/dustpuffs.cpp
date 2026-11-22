@@ -11,12 +11,12 @@
 #define DUSTPUFFS_FILE "C:\\Dev\\Lego Racers 2\\Game Code\\Effects\\Dust Puffs.cpp"
 
 // FUNCTION: LEGORACERS2 0x470710
-cDustPuffs::cDustPuffs() : m_head(0), m_tail(0), m_texture(-1)
+cEffectDustPuffs::cEffectDustPuffs() : m_head(0), m_tail(0), m_texture(-1)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x470740
-void cDustPuffs::Initialise()
+void cEffectDustPuffs::Initialise()
 {
 	for (int i = 0; i < 0x200; i++) {
 		m_nodes[i] = 0;
@@ -32,13 +32,13 @@ void cDustPuffs::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x4707b0
-int cDustPuffs::FUN_004707b0()
+int cEffectDustPuffs::FUN_004707b0()
 {
 	return m_texture != -1;
 }
 
 // FUNCTION: LEGORACERS2 0x4707c0
-void cDustPuffs::FUN_004707c0()
+void cEffectDustPuffs::FUN_004707c0()
 {
 	for (unsigned int i = 0; i < 0x200; i++) {
 		m_head = i;
@@ -53,7 +53,7 @@ void cDustPuffs::FUN_004707c0()
 }
 
 // FUNCTION: LEGORACERS2 0x470810
-void cDustPuffs::VTable0x10()
+void cEffectDustPuffs::VTable0x10()
 {
 	FUN_004707c0();
 	g_unk0x67a318.FUN_004bd4a0(this);
@@ -62,7 +62,7 @@ void cDustPuffs::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x470850
-int cDustPuffs::VTable0x04()
+int cEffectDustPuffs::VTable0x04()
 {
 	unsigned int end = FUN_inline_End();
 	for (unsigned int i = m_head; i < end; i++) {
@@ -83,14 +83,14 @@ inline float FUN_inline_Recip(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x4708c0
-int cDustPuffs::FUN_004708c0(sUnk0x67a318Node* p_node)
+int cEffectDustPuffs::FUN_004708c0(sUnk0x67a318Node* p_node)
 {
 	if (!FUN_00470ba0(p_node)) {
 		return 0;
 	}
 
 	// static local at 0x571c8c (not a reccmp GLOBAL: D8)
-	// ?$S5@?4??FUN_004708c0@cDustPuffs@@QAEHPAUsUnk0x67a318Node@@@Z@4EA
+	// ?$S5@?4??FUN_004708c0@cEffectDustPuffs@@QAEHPAUsUnk0x67a318Node@@@Z@4EA
 
 	static float s_fadeIn = FUN_inline_Recip(5.0f);
 
@@ -119,13 +119,13 @@ int cDustPuffs::FUN_004708c0(sUnk0x67a318Node* p_node)
 }
 
 // FUNCTION: LEGORACERS2 0x4709e0
-void cDustPuffs::VTable0x08()
+void cEffectDustPuffs::VTable0x08()
 {
 	FUN_inline_EffectView()->m_unk0x7c->VTable0x00(4, 0, this, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x470a00
-void cDustPuffs::VTable0x0c(int p_a)
+void cEffectDustPuffs::VTable0x0c(int p_a)
 {
 	FUN_inline_EffectView()->VTable0x124(5);
 
@@ -151,7 +151,7 @@ void cDustPuffs::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x470ad0
-void cDustPuffs::FUN_00470ad0(const sVec3* p_pos, const unsigned int* p_color, float p_size, float p_unused)
+void cEffectDustPuffs::FUN_00470ad0(const sVec3* p_pos, const unsigned int* p_color, float p_size, float p_unused)
 {
 	if (FUN_inline_EffectView()->m_unk0x4d0 > 3) {
 		sUnk0x67a318Node* node = FUN_00470c00();
@@ -170,13 +170,13 @@ void cDustPuffs::FUN_00470ad0(const sVec3* p_pos, const unsigned int* p_color, f
 }
 
 // FUNCTION: LEGORACERS2 0x470ba0
-int cDustPuffs::FUN_00470ba0(sUnk0x67a318Node* p_node)
+int cEffectDustPuffs::FUN_00470ba0(sUnk0x67a318Node* p_node)
 {
 	return p_node != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x470bb0
-int cDustPuffs::FUN_00470bb0(unsigned int p_index)
+int cEffectDustPuffs::FUN_00470bb0(unsigned int p_index)
 {
 	if (!FUN_00470ba0(m_nodes[p_index])) {
 		return 0;
@@ -189,7 +189,7 @@ int cDustPuffs::FUN_00470bb0(unsigned int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x470c00
-sUnk0x67a318Node* cDustPuffs::FUN_00470c00()
+sUnk0x67a318Node* cEffectDustPuffs::FUN_00470c00()
 {
 	sUnk0x67a318Node* node = g_unk0x67a318.FUN_004bd4f0();
 	if (!node) {

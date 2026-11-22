@@ -7,10 +7,10 @@
 #include "objflags.h"
 #include "carbuilderwheel.h"
 
-// The player is the AI object (cUnk0x53180c, unk447190.h).
+// The player is the AI object (cLegoNormalRacer, unk447190.h).
 inline void sCamOwner::FUN_004c26e0(int p_a) { ((cSkeleton*) this)->FUN_004c26e0(p_a); }
-inline void cCamPlayer::FUN_00447a00() { ((cUnk0x53180c*) this)->FUN_00447a00(); }
-inline void sCamSub::FUN_0044f650(int p_a) { ((cMiniFig*) this)->FUN_0044f650(p_a); }
+inline void cCamPlayer::FUN_00447a00() { ((cLegoNormalRacer*) this)->FUN_00447a00(); }
+inline void sCamSub::FUN_0044f650(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f650(p_a); }
 #include "random.h"
 #include "sharedchars.h"
 
@@ -68,7 +68,7 @@ float g_unk0x572b38 = 1.0f / g_unk0x5331b4;
 float g_unk0x572b30 = 1.0f / g_unk0x5331b8;
 
 // FUNCTION: LEGORACERS2 0x47c060
-cCameraRig::cCameraRig() : m_owner(0), m_mode(0), m_nameA(), m_unk0x24(0), m_nameB()
+cScriptActor::cScriptActor() : m_owner(0), m_mode(0), m_nameA(), m_unk0x24(0), m_nameB()
 {
 }
 
@@ -104,7 +104,7 @@ struct sRigCameraDesc : public sRigCameraHead {
 // Create the camera object (a cSplineSkeleton with an empty description), mark it, get the shared
 // character for the rig's mode and load the face textures of the character's group.
 // FUNCTION: LEGORACERS2 0x47c090
-void cCameraRig::FUN_0047c090()
+void cScriptActor::FUN_0047c090()
 {
 	sRigCameraDesc desc;
 	desc.m_unk0x64 = 0;
@@ -121,13 +121,13 @@ void cCameraRig::FUN_0047c090()
 	}
 
 	if (m_mode) {
-		m_owner = (sCamOwner*) cUnk0x572748::FUN_0047b590()->FUN_0047b610(m_mode);
+		m_owner = (sCamOwner*) cActorFactory::FUN_0047b590()->FUN_0047b610(m_mode);
 	}
 
 	if (m_unk0x24) {
 		m_unk0x08 = m_owner->m_unk0x39c;
 		int group = m_unk0x08->m_unk0x84;
-		cUnk0x554494* db = g_unk0x554494;
+		cBodypartManager* db = g_unk0x554494;
 		for (int i = 0; i < 8; i++) {
 			db->FUN_0044e190(group, i, 1);
 		}
@@ -135,11 +135,11 @@ void cCameraRig::FUN_0047c090()
 }
 
 // FUNCTION: LEGORACERS2 0x47c1f0
-void cCameraRig::FUN_0047c1f0()
+void cScriptActor::FUN_0047c1f0()
 {
 	if (m_unk0x24) {
 		int v = m_unk0x08->m_unk0x84;
-		cUnk0x554494* db = g_unk0x554494;
+		cBodypartManager* db = g_unk0x554494;
 
 		if (db) {
 			for (int i = 7; i >= 0; i--) {
@@ -149,7 +149,7 @@ void cCameraRig::FUN_0047c1f0()
 	}
 
 	if (m_mode) {
-		cUnk0x572748::FUN_0047b590()->FUN_0047b670(m_mode);
+		cActorFactory::FUN_0047b590()->FUN_0047b670(m_mode);
 	}
 
 	m_camera->FUN_004a2fe0();
@@ -162,19 +162,19 @@ void cCameraRig::FUN_0047c1f0()
 }
 
 // FUNCTION: LEGORACERS2 0x47c260
-void cCameraRig::FUN_0047c260(sCamOwner* p_owner)
+void cScriptActor::FUN_0047c260(sCamOwner* p_owner)
 {
 	m_owner = p_owner;
 }
 
 // FUNCTION: LEGORACERS2 0x47c270
-void cCameraRig::FUN_0047c270()
+void cScriptActor::FUN_0047c270()
 {
 	m_unk0x24 = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x47c280
-void cCameraRig::FUN_0047c280()
+void cScriptActor::FUN_0047c280()
 {
 	if (m_mode == 7 || m_mode == 8) {
 		FUN_0047ca00();
@@ -213,7 +213,7 @@ void cCameraRig::FUN_0047c280()
 }
 
 // FUNCTION: LEGORACERS2 0x47c370
-void cCameraRig::FUN_0047c370()
+void cScriptActor::FUN_0047c370()
 {
 	FUN_0047c930();
 
@@ -231,7 +231,7 @@ void cCameraRig::FUN_0047c370()
 }
 
 // FUNCTION: LEGORACERS2 0x47c3d0
-void cCameraRig::FUN_0047c3d0(float p_dt)
+void cScriptActor::FUN_0047c3d0(float p_dt)
 {
 	cUnk0x4c55f0* display = m_owner->m_display;
 	m_owner->m_flags |= 0x4000;
@@ -311,7 +311,7 @@ void cCameraRig::FUN_0047c3d0(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x47c780
-void cCameraRig::FUN_0047c780(sName24* p_name, float p_a, float p_b)
+void cScriptActor::FUN_0047c780(sName24* p_name, float p_a, float p_b)
 {
 	if (m_elapsed < g_unk0x5331b8) {
 		m_nameB = *p_name;
@@ -338,7 +338,7 @@ void cCameraRig::FUN_0047c780(sName24* p_name, float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x47c870
-void cCameraRig::FUN_0047c870(int p_state, float p_length)
+void cScriptActor::FUN_0047c870(int p_state, float p_length)
 {
 	m_state = p_state;
 	m_stateLength = p_length;
@@ -356,7 +356,7 @@ void cCameraRig::FUN_0047c870(int p_state, float p_length)
 }
 
 // FUNCTION: LEGORACERS2 0x47c900
-void cCameraRig::FUN_0047c900(int p_a)
+void cScriptActor::FUN_0047c900(int p_a)
 {
 	m_camera->FUN_004d64d0(p_a, m_owner);
 	m_camera->FUN_004d6530();
@@ -364,13 +364,13 @@ void cCameraRig::FUN_0047c900(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x47c930
-void cCameraRig::FUN_0047c930()
+void cScriptActor::FUN_0047c930()
 {
 	m_camera->FUN_004d65a0();
 }
 
 // FUNCTION: LEGORACERS2 0x47c940
-void cCameraRig::FUN_0047c940(const sVec3* p_pos)
+void cScriptActor::FUN_0047c940(const sVec3* p_pos)
 {
 	m_following = 0;
 	FUN_0047c930();
@@ -378,7 +378,7 @@ void cCameraRig::FUN_0047c940(const sVec3* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x47c970
-void cCameraRig::FUN_0047c970(const sQuat* p_rot)
+void cScriptActor::FUN_0047c970(const sQuat* p_rot)
 {
 	m_owner->m_host.FUN_SetRot(p_rot);
 
@@ -392,7 +392,7 @@ void cCameraRig::FUN_0047c970(const sQuat* p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x47c9c0
-void cCameraRig::FUN_0047c9c0(cCamTarget* p_target, const sVec3* p_offset)
+void cScriptActor::FUN_0047c9c0(cCamTarget* p_target, const sVec3* p_offset)
 {
 	m_target = p_target;
 	m_offset = *p_offset;
@@ -401,7 +401,7 @@ void cCameraRig::FUN_0047c9c0(cCamTarget* p_target, const sVec3* p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x47ca00
-void cCameraRig::FUN_0047ca00()
+void cScriptActor::FUN_0047ca00()
 {
 	sCamParams* params = gpRaceData;
 	int want = (m_mode != 7) + 2;

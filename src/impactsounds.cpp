@@ -14,18 +14,18 @@ const float g_minImpactSpeed = 5.0f;
 const float g_maxImpactSpeed = 40.0f;
 
 // FUNCTION: LEGORACERS2 0x43c9d0
-cImpactSounds::cImpactSounds(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_count(0)
+cCollisionSFXManager::cCollisionSFXManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0), m_count(0)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x43ca00
-int cImpactSounds::VTable0x50()
+int cCollisionSFXManager::VTable0x50()
 {
 	return sizeof(*this);
 }
 
 // FUNCTION: LEGORACERS2 0x43ca10
-void cImpactSounds::FUN_004a2f10()
+void cCollisionSFXManager::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		m_count = 14;
@@ -55,7 +55,7 @@ void cImpactSounds::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x43cc80
-void cImpactSounds::FUN_004a2fe0()
+void cCollisionSFXManager::FUN_004a2fe0()
 {
 	cObject::FUN_004a2fe0();
 
@@ -66,7 +66,7 @@ void cImpactSounds::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x43ccc0
-void cImpactSounds::FUN_0043ccc0(int p_index, const sVec3* p_pos, float p_speed)
+void cCollisionSFXManager::FUN_0043ccc0(int p_index, const sVec3* p_pos, float p_speed)
 {
 	if (p_index > 0 && p_index <= m_count) {
 		float volume = FUN_0043cd30(p_speed);
@@ -81,7 +81,7 @@ void cImpactSounds::FUN_0043ccc0(int p_index, const sVec3* p_pos, float p_speed)
 }
 
 // FUNCTION: LEGORACERS2 0x43cd30
-float cImpactSounds::FUN_0043cd30(float p_speed)
+float cCollisionSFXManager::FUN_0043cd30(float p_speed)
 {
 	float t = (p_speed - g_minImpactSpeed) / (g_maxImpactSpeed - g_minImpactSpeed);
 	if (t > 1.0f) {

@@ -87,7 +87,7 @@ struct sFxColourC : public sMaterialColourValue {
 struct sFxFade {
 	sFxFade() : m_key(0), m_value(0.0f) {}
 
-	cUnk0x48* m_key; // 0x00
+	cRenderObject* m_key; // 0x00
 	float m_value;   // 0x04
 
 	float FUN_inline_Value() const { return m_value; }
@@ -98,7 +98,7 @@ struct sFxFade {
 struct sFxTrack {
 	sFxTrack() : m_key(0), m_body(0), m_param(-1) {}
 
-	cUnk0x48* m_key;     // 0x00
+	cRenderObject* m_key;     // 0x00
 	cMobileBody* m_body; // 0x04
 	int m_acc;           // 0x08 position, 16.16
 	int m_param;         // 0x0c texture id
@@ -260,8 +260,8 @@ int FUN_0045e520(sUnk0x4c06d0* p_material, int p_mode)
 	static int s_hueStep = 0x1680000 / (int) (g_unk0x579140 * 5);
 
 	if (p_mode == 0) {
-		cUnk0x549dfcView* renderer = g_renderer;
-		cUnk0x48* instance = renderer->m_unk0x4cc;
+		cRenderer* renderer = g_renderer;
+		cRenderObject* instance = renderer->m_unk0x4cc;
 		renderer->VTable0x168(1, &s_matrix, &s_offset);
 		int i;
 		sFxFade* e = g_unk0x570490;
@@ -303,8 +303,8 @@ int FUN_0045e7a0(sUnk0x4c06d0* p_material, int p_mode)
 	static sFxVec3 s_angles;
 
 	if (p_mode == 0) {
-		cUnk0x549dfcView* renderer = g_renderer;
-		cUnk0x48* instance = renderer->m_unk0x4cc;
+		cRenderer* renderer = g_renderer;
+		cRenderObject* instance = renderer->m_unk0x4cc;
 		renderer->VTable0x168(1, &s_matrix, &s_offset);
 		sFxFade* e = g_unk0x570490;
 		for (int i = 0; i < g_unk0x570c20; i++, e++) {
@@ -325,7 +325,7 @@ int FUN_0045e7a0(sUnk0x4c06d0* p_material, int p_mode)
 
 // Adds a model to the fade table (value = the opacity as raw float bits).
 // FUNCTION: LEGORACERS2 0x45e930
-void cGameManager::FUN_0045e930(cUnk0x48* p_model, int p_a)
+void cGameManager::FUN_0045e930(cRenderObject* p_model, int p_a)
 {
 	int count = g_unk0x570c20;
 	if (count != 0xbe) {
@@ -338,7 +338,7 @@ void cGameManager::FUN_0045e930(cUnk0x48* p_model, int p_a)
 
 // Removes every entry of a model (the last entry moves into the hole).
 // FUNCTION: LEGORACERS2 0x45e960
-void cGameManager::FUN_0045e960(cUnk0x48* p_model)
+void cGameManager::FUN_0045e960(cRenderObject* p_model)
 {
 	int i;
 	for (i = 0; i < g_unk0x570c20; i++) {
@@ -352,7 +352,7 @@ void cGameManager::FUN_0045e960(cUnk0x48* p_model)
 
 // Sets the opacity of a model's entries.
 // FUNCTION: LEGORACERS2 0x45e9b0
-void cGameManager::FUN_0045e9b0(cUnk0x48* p_model, float p_a)
+void cGameManager::FUN_0045e9b0(cRenderObject* p_model, float p_a)
 {
 	int i;
 	for (i = 0; i < g_unk0x570c20; i++) {
@@ -399,7 +399,7 @@ int FUN_0045e9e0(sUnk0x4c06d0* p_material, int p_mode)
 int FUN_0045ec40(sUnk0x4c06d0* p_material, int p_mode)
 {
 	if (p_mode == 0) {
-		cUnk0x48* instance = g_renderer->m_unk0x4cc;
+		cRenderObject* instance = g_renderer->m_unk0x4cc;
 		if (g_unk0x570c30 == 1) {
 			int i;
 			for (i = 0; i < g_unk0x570c2c; i++) {
@@ -456,7 +456,7 @@ void cGameManager::FUN_0045edf0(int p_a, cMobileBody* p_b, int p_c)
 	if (count != 0x10) {
 		sFxTrack* entry = &g_unk0x570b18[count];
 		g_unk0x570c2c = count + 1;
-		entry->m_key = (cUnk0x48*) p_a;
+		entry->m_key = (cRenderObject*) p_a;
 		entry->m_body = p_b;
 		entry->m_param = p_c;
 		entry->m_acc = 0;
@@ -469,7 +469,7 @@ void cGameManager::FUN_0045ee30(int p_a)
 {
 	int i;
 	for (i = 0; i < g_unk0x570c2c; i++) {
-		if (g_unk0x570b18[i].m_key == (cUnk0x48*) p_a) {
+		if (g_unk0x570b18[i].m_key == (cRenderObject*) p_a) {
 			g_unk0x570c2c--;
 			g_unk0x570b18[i] = g_unk0x570b18[g_unk0x570c2c];
 			i--;
@@ -508,13 +508,13 @@ int FUN_0045ee90(sUnk0x4c06d0* p_material, int p_mode)
 	float uv[2];
 
 	if (p_mode == 0) {
-		cUnk0x549dfcView* renderer = g_renderer;
+		cRenderer* renderer = g_renderer;
 		cModel* model = renderer->m_unk0x4cc->m_unk0x08;
 		int groups = model->m_numGroups;
 		char name[] = "PORTAL";
 		for (int i = 0; i < groups; i++) {
 			sModelGroup* g = &model->m_groups[i];
-			sModelMesh* mesh = g->m_meshes;
+			cRenderGroup* mesh = g->m_meshes;
 			int count = g->m_numMeshes;
 			for (int j = 0; j < count; j++) {
 						sUnk0x4c06d0* material = g_renderer->FUN_004c06d0(mesh->m_unk0x04);

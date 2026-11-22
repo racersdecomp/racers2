@@ -10,10 +10,10 @@
 // Unit 0x48fd30 - 0x491800: the pickup manager (category 7 object, 0x498 bytes, vtable 0x534150).
 // It creates the pickups of a race (see 0x490290), hands them out to racers (0x4905a0 picks a type
 // at random with the per-position weights of 0x4906f0) and owns two glow effects drawn around
-// them: the "pickup band"/"pickup shell" ring (cPickupFxA, 0x5341b8) and the "bonus game pickup"
-// sprite (cPickupFxB, 0x5341a4). All names are guesses from behaviour.
+// them: the "pickup band"/"pickup shell" ring (cWeaponPickupBandRenderer, 0x5341b8) and the "bonus game pickup"
+// sprite (cBonusPickupRenderer, 0x5341a4). All names are guesses from behaviour.
 
-class cPickupManager;
+class cWeaponsManager;
 
 // Weapon pickup / racer side of 0x4896e0 / 0x489850 (not decompiled).
 class cPickupWeaponUser {
@@ -49,9 +49,9 @@ struct sPickupRacer {
 // The "pickup band" / "pickup shell" glow: five slots (init, update, queue, draw, shut down).
 // SIZE 0xd8
 // VTABLE: LEGORACERS2 0x5341b8
-class cPickupFxA {
+class cWeaponPickupBandRenderer {
 public:
-	cPickupFxA() : m_unk0x08(-1), m_unk0x0c(-1), m_unk0x54(0), m_unk0x70(-1), m_unk0x74(-1), m_unk0xbc(0) {}
+	cWeaponPickupBandRenderer() : m_unk0x08(-1), m_unk0x0c(-1), m_unk0x54(0), m_unk0x70(-1), m_unk0x74(-1), m_unk0xbc(0) {}
 
 	virtual void VTable0x00();             // 0x490830: load the textures
 	virtual int VTable0x04();              // 0x490e50
@@ -71,7 +71,7 @@ public:
 	sVec3 m_unk0x18;                       // 0x18 euler angles
 	sVec3 m_unk0x24;                       // 0x24 their speed
 	sMatrix33 m_unk0x30;                   // 0x30
-	sModelMesh* m_unk0x54;                 // 0x54
+	cRenderGroup* m_unk0x54;                 // 0x54
 	sUnk0x4c06d0* m_unk0x58;               // 0x58 the band's material
 	sMaterialColourValue m_unk0x5c;        // 0x5c colour of the band
 	float m_unk0x6c;                       // 0x6c brightness of the band's colour
@@ -82,7 +82,7 @@ public:
 	sVec3 m_unk0x80;                       // 0x80 euler angles
 	sVec3 m_unk0x8c;                       // 0x8c their speed
 	sMatrix33 m_unk0x98;                   // 0x98
-	sModelMesh* m_unk0xbc;                 // 0xbc
+	cRenderGroup* m_unk0xbc;                 // 0xbc
 	sUnk0x4c06d0* m_unk0xc0;               // 0xc0 the shell's material
 	sMaterialColourValue m_unk0xc4;        // 0xc4 colour of the shell
 	float m_unk0xd4;                       // 0xd4 brightness of the shell
@@ -91,9 +91,9 @@ public:
 // The "bonus game pickup" sprite.
 // SIZE 0x9c
 // VTABLE: LEGORACERS2 0x5341a4
-class cPickupFxB {
+class cBonusPickupRenderer {
 public:
-	cPickupFxB() : m_unk0x04(-1), m_unk0x08(-1), m_unk0x74(0) {}
+	cBonusPickupRenderer() : m_unk0x04(-1), m_unk0x08(-1), m_unk0x74(0) {}
 
 	virtual void VTable0x00();             // 0x491220
 	virtual int VTable0x04();              // 0x4914b0
@@ -110,7 +110,7 @@ public:
 	sVec3 m_rotSpeed;                      // 0x20
 	sMatrix33 m_matrixA;                   // 0x2c
 	sMatrix33 m_matrixB;                   // 0x50
-	sModelMesh* m_unk0x74;                 // 0x74
+	cRenderGroup* m_unk0x74;                 // 0x74
 	sUnk0x4c06d0* m_unk0x78;               // 0x78 material
 	float m_colourA[4];                    // 0x7c
 	float m_colourB[4];                    // 0x8c
@@ -124,10 +124,10 @@ struct sPickupPair {
 
 // SIZE 0x498
 // VTABLE: LEGORACERS2 0x534150
-class cPickupManager : public cObject {
+class cWeaponsManager : public cObject {
 public:
-	cPickupManager(sObjectDesc* p_desc);
-	virtual ~cPickupManager();
+	cWeaponsManager(sObjectDesc* p_desc);
+	virtual ~cWeaponsManager();
 
 	void FUN_004a2f10();
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
@@ -158,8 +158,8 @@ public:
 	cPickupItem* m_items[80];      // 0x5c
 	int m_pairCount;               // 0x19c
 	sPickupPair m_pairs[16];       // 0x1a0
-	cPickupFxA m_fxA;              // 0x220
-	cPickupFxB m_fxB;              // 0x2f8
+	cWeaponPickupBandRenderer m_fxA;              // 0x220
+	cBonusPickupRenderer m_fxB;              // 0x2f8
 	int m_unk0x394;                // 0x394
 	int m_unk0x398[64];            // 0x398
 };

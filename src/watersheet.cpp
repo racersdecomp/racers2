@@ -140,7 +140,7 @@ void cWaterSheet::FUN_004a2f10()
 	FUN_inline_WsMemSet(m_unk0xb8, 0, m_unk0x74 << 3);
 	m_desc.m_material.m_unk0x48 = m_desc.m_material.m_unk0x44 < 0.01f ? 0 : 1;
 	m_unk0xa8 = g_renderer->FUN_004c0770(&m_desc.m_material, 1);
-	m_unk0xd0 = new sModelMesh;
+	m_unk0xd0 = new cRenderGroup;
 	m_unk0xb0 = -1;
 	m_unk0xac = -1;
 	m_unk0xcc = g_renderer->VTable0x44(0xf, m_unk0x94[0], 1, 1);
@@ -438,7 +438,7 @@ void cWaterSheet::FUN_004aa790()
 		}
 		else {
 			int key = FUN_004f81b0();
-			g_renderer->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, key);
+			g_renderer->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, key);
 		}
 	}
 }

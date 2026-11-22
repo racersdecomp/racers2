@@ -4,7 +4,7 @@
 #include <windows.h>
 #include <mmsystem.h>
 
-// Controller input recording / playback (0x4b7b60 - 0x4b93b0). One cControllerRecord per input
+// Controller input recording / playback (0x4b7b60 - 0x4b93b0). One cController per input
 // owner (a racer, the camera, ...) samples its bindings once per game frame into a 0x4000-frame
 // history ("Controller Data"); the manager (gpControlInterface) owns up to 12 records and the game
 // clock. The class names are guesses; the manager's vtable (0x535f84) and its virtual functions
@@ -74,7 +74,7 @@ public:
 	virtual cControllerInputDevice* VTable0x10(int p_id, int p_type);            // find device
 };
 
-class cControllerRecord;
+class cController;
 struct sName24;
 
 // The object gpNetworkManager points at, as this unit uses it (network / replay?).
@@ -107,11 +107,11 @@ public:
 	virtual int VTable0x60();                                                    // local player id
 	virtual int VTable0x64();
 	virtual void VTable0x68(int* p_ids, int* p_count);
-	virtual void VTable0x6c(int p_a, cControllerRecord* p_record);
-	virtual void VTable0x70(cControllerRecord* p_record, sControllerState* p_state, unsigned int p_frame);
+	virtual void VTable0x6c(int p_a, cController* p_record);
+	virtual void VTable0x70(cController* p_record, sControllerState* p_state, unsigned int p_frame);
 	virtual void VTable0x74();
-	virtual int VTable0x78(cControllerRecord* p_record, unsigned int p_frame);
-	virtual void VTable0x7c(cControllerRecord* p_record, unsigned int p_frame);
+	virtual int VTable0x78(cController* p_record, unsigned int p_frame);
+	virtual void VTable0x7c(cController* p_record, unsigned int p_frame);
 	virtual int VTable0x80();
 	virtual void VTable0x84(int p_a);                                            // 1: network race running (racemanager.cpp)
 };
@@ -120,10 +120,10 @@ extern cControllerInputManager* gpInputSystem;
 extern cControllerSync* gpNetworkManager;
 
 // SIZE 0x17c
-class cControllerRecord {
+class cController {
 public:
-	cControllerRecord(int p_record);
-	~cControllerRecord();
+	cController(int p_record);
+	~cController();
 
 	void FUN_00479030(); // empty, shared with many classes (not in this unit)
 	void FUN_004b7d80(void* p_owner, int p_device, int p_unused);    // set owner
@@ -220,7 +220,7 @@ struct sUnk0x54a330Data {
 	float m_unk0x20;                     // 0x20 0.1, analogue key ramp per frame
 	float m_unk0x24;                     // 0x24 0.1, analogue key return per frame
 	int m_unk0x28;                       // 0x28 2, key axis return mode
-	cControllerRecord* m_records[12];    // 0x2c
+	cController* m_records[12];    // 0x2c
 	cControllerInputDevice* m_unk0x5c;   // 0x5c device (0, 1)
 	cControllerInputDevice* m_unk0x60;   // 0x60 device (0, 2)
 	volatile int m_paused;               // 0x64
@@ -246,7 +246,7 @@ struct sUnk0x54a330Data {
 
 // The controller manager gpControlInterface points at (0x679d48).
 // VTABLE: LEGORACERS2 0x535f84
-class cUnk0x54a330 : public sUnk0x54a330Data {
+class cControlInterface : public sUnk0x54a330Data {
 public:
 	int FUN_004b9280(); // (w/g36 frontend.cpp)
 	virtual int VTable0x00();              // 0x4b9500 start
@@ -257,7 +257,7 @@ public:
 	void FUN_004b7c50(unsigned int p_rate, unsigned int p_ticksPerFrame);
 	int FUN_004b7c70(int p_keep);
 	void FUN_004b7d40();
-	cControllerRecord* FUN_004b7f60(void* p_owner, int p_device, int p_create, int p_record);
+	cController* FUN_004b7f60(void* p_owner, int p_device, int p_create, int p_record);
 	void FUN_004b8010(void* p_owner, void* p_newOwner, int p_device, int p_newDevice);
 	void FUN_004b8040(void* p_owner, int p_device, int p_record, int p_defaults);
 	void FUN_004b8220(void* p_owner, int p_device, const sControllerBinding* p_binding);
@@ -269,11 +269,11 @@ public:
 	void FUN_004b8f40(int p_paused); // pause / resume the game clock (not in this unit)
 	void FUN_004b9030();                                  // restart the interval timer (not in this unit)
 	void FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec); // interval timer elapsed (not in this unit)
-	int FUN_004b86f0(cControllerRecord* p_record, int p_frames);
+	int FUN_004b86f0(cController* p_record, int p_frames);
 	void FUN_004b9190(int p_a, const char* p_name); // load the control data file (racemanager.cpp)
 	void FUN_004b90b0(int p_a, const char* p_name); // save it
 };
 
-extern cUnk0x54a330* gpControlInterface;
+extern cControlInterface* gpControlInterface;
 
 #endif // CONTROLLER_H

@@ -10,7 +10,7 @@ extern float g_unk0x579114; // (defined in stubs_game.cpp until its owner is mer
 // Unit 0x475bb0 - 0x476f10: the rage flame effect (texture "rageflame_01.tga" .. "08"). A
 // registered effect of the particle pool (the five-slot interface: init, update, queue for
 // drawing, draw, shut down) that keeps up to 32 flame trails of up to 16 points each. The name
-// cRageFlame is a guess from the texture.
+// cEffectFlameTrails is a guess from the texture.
 
 // One point of a trail. The constructor is empty (the vector constructor iterator calls 0x409190,
 // the folded empty constructor).
@@ -118,8 +118,8 @@ public:
 	virtual void VTable0x3c(sVec3* p_a, int p_b, int p_c, int* p_d) = 0;
 	virtual void VTable0x40() = 0;
 	virtual cRageVertexBuffer* VTable0x44(int p_a, int p_size, int p_b, int p_c) = 0; // create a vertex buffer
-	virtual void VTable0x48(sModelMesh* p_mesh) = 0; // register a mesh
-	virtual void VTable0x4c(sModelMesh* p_mesh) = 0; // draw a mesh
+	virtual void VTable0x48(cRenderGroup* p_mesh) = 0; // register a mesh
+	virtual void VTable0x4c(cRenderGroup* p_mesh) = 0; // draw a mesh
 	virtual void VTable0x50() = 0;
 	virtual void VTable0x54() = 0;
 	virtual void VTable0x58() = 0;
@@ -169,9 +169,9 @@ public:
 
 // SIZE 0x4440
 // VTABLE: LEGORACERS2 0x532f40
-class cRageFlame : public cUnk0x67a318Client {
+class cEffectFlameTrails : public cUnk0x67a318Client {
 public:
-	cRageFlame();
+	cEffectFlameTrails();
 
 	void Initialise();        // 0x475ce0 init (not decompiled)
 	int VTable0x04();         // update
@@ -189,7 +189,7 @@ public:
 	int m_count;                 // 0x0004
 	sRageFlameTrail m_trails[32]; // 0x0008
 	int m_textures[8];           // 0x4408
-	sModelMesh* m_mesh;          // 0x4428
+	cRenderGroup* m_mesh;          // 0x4428
 	int m_material;              // 0x442c
 	int m_frame;                 // 0x4430 16.16 fixed point
 	int m_frameStep;             // 0x4434

@@ -20,7 +20,7 @@
 
 // Finds the loaded sample of a file name.
 // FUNCTION: LEGORACERS2 0x4b0800
-cSoundSample* cSoundManager::FUN_004b0800(const char* p_name)
+cSoundSample* cPS2SoundInterface::FUN_004b0800(const char* p_name)
 {
 	for (int i = 0; i < 0x100; i++) {
 		cSoundSample* p = &m_samples[i];
@@ -34,7 +34,7 @@ cSoundSample* cSoundManager::FUN_004b0800(const char* p_name)
 
 // Finds a sample slot that is not in use.
 // FUNCTION: LEGORACERS2 0x4b0870
-cSoundSample* cSoundManager::FUN_004b0870()
+cSoundSample* cPS2SoundInterface::FUN_004b0870()
 {
 	int i = 0;
 	cSoundSample* p = m_samples;
@@ -49,7 +49,7 @@ cSoundSample* cSoundManager::FUN_004b0870()
 
 // Finds or loads the sample of a sound file ("aif" in lower case) and gives the driver the data.
 // FUNCTION: LEGORACERS2 0x4b08a0
-cSoundSample* cSoundManager::FUN_004b08a0(const char* p_file)
+cSoundSample* cPS2SoundInterface::FUN_004b08a0(const char* p_file)
 {
 	if (m_disabled != 0) {
 		return 0;
@@ -81,7 +81,7 @@ cSoundSample* cSoundManager::FUN_004b08a0(const char* p_file)
 
 // Copies a file name and changes its extension to "aif", in lower case.
 // FUNCTION: LEGORACERS2 0x4b09b0
-void cSoundManager::FUN_004b09b0(char* p_dest, const char* p_src)
+void cPS2SoundInterface::FUN_004b09b0(char* p_dest, const char* p_src)
 {
 	char* extension = 0;
 	memcpy(p_dest, p_src, 0x80);
@@ -155,9 +155,9 @@ int cSoundSample::FUN_004b0ad0(sFileName p_name)
 		return 0;
 	}
 
-	cMemManager::GetInstance()->m_useCrt = 1;
+	cMemorySystem::GetInstance()->m_useCrt = 1;
 	m_unk0x8c = (int) operator new(m_unk0x88);
-	cMemManager::GetInstance()->m_useCrt = 0;
+	cMemorySystem::GetInstance()->m_useCrt = 0;
 	if (m_unk0x8c == 0) {
 		return 0;
 	}
@@ -175,9 +175,9 @@ int cSoundSample::FUN_004b0ad0(sFileName p_name)
 void cSoundSample::FUN_004b0bd0()
 {
 	if (m_unk0x8c != 0) {
-		cMemManager::GetInstance()->m_useCrt = 1;
+		cMemorySystem::GetInstance()->m_useCrt = 1;
 		operator delete((void*) m_unk0x8c);
-		cMemManager::GetInstance()->m_useCrt = 0;
+		cMemorySystem::GetInstance()->m_useCrt = 0;
 		m_unk0x8c = 0;
 		m_unk0x88 = 0;
 	}
@@ -185,7 +185,7 @@ void cSoundSample::FUN_004b0bd0()
 
 // Adds a listener (the camera) under an object.
 // FUNCTION: LEGORACERS2 0x4b0c20
-void cSoundManager::VTable0x70(sName24* p_name, cObject* p_owner)
+void cPS2SoundInterface::VTable0x70(sName24* p_name, cObject* p_owner)
 {
 	cSoundUnk0x34* listener = FUN_004b0da0();
 	if (listener != 0) {
@@ -198,7 +198,7 @@ void cSoundManager::VTable0x70(sName24* p_name, cObject* p_owner)
 
 // Removes the listener of an object.
 // FUNCTION: LEGORACERS2 0x4b0c60
-void cSoundManager::VTable0x74(cObject* p_object)
+void cPS2SoundInterface::VTable0x74(cObject* p_object)
 {
 	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
 	if (listener != 0) {
@@ -211,7 +211,7 @@ void cSoundManager::VTable0x74(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4b0ca0
-void cSoundManager::VTable0x78(cObject* p_object, int p_value)
+void cPS2SoundInterface::VTable0x78(cObject* p_object, int p_value)
 {
 	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
 	if (listener != 0) {
@@ -220,7 +220,7 @@ void cSoundManager::VTable0x78(cObject* p_object, int p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4b0cc0
-void cSoundManager::VTable0x7c(cObject* p_object, int p_value)
+void cPS2SoundInterface::VTable0x7c(cObject* p_object, int p_value)
 {
 	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
 	if (listener != 0) {
@@ -230,7 +230,7 @@ void cSoundManager::VTable0x7c(cObject* p_object, int p_value)
 
 // Sets two values of a listener, each limited to 0 - 1.
 // FUNCTION: LEGORACERS2 0x4b0ce0
-void cSoundManager::VTable0x80(cObject* p_object, float p_a, float p_b)
+void cPS2SoundInterface::VTable0x80(cObject* p_object, float p_a, float p_b)
 {
 	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
 	if (listener != 0) {
@@ -256,7 +256,7 @@ void cSoundManager::VTable0x80(cObject* p_object, float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4b0d80
-void cSoundManager::FUN_004b0d80()
+void cPS2SoundInterface::FUN_004b0d80()
 {
 	int i = 0;
 	cSoundUnk0x34* p = m_unk0x249fc;
@@ -267,7 +267,7 @@ void cSoundManager::FUN_004b0d80()
 }
 
 // FUNCTION: LEGORACERS2 0x4b0da0
-cSoundUnk0x34* cSoundManager::FUN_004b0da0()
+cSoundUnk0x34* cPS2SoundInterface::FUN_004b0da0()
 {
 	int i = 0;
 	cSoundUnk0x34* p = m_unk0x249fc;
@@ -281,7 +281,7 @@ cSoundUnk0x34* cSoundManager::FUN_004b0da0()
 }
 
 // FUNCTION: LEGORACERS2 0x4b0dc0
-cSoundUnk0x34* cSoundManager::FUN_004b0dc0(cObject* p_object)
+cSoundUnk0x34* cPS2SoundInterface::FUN_004b0dc0(cObject* p_object)
 {
 	int i = 0;
 	cSoundUnk0x34* p = m_unk0x249fc;
@@ -297,7 +297,7 @@ cSoundUnk0x34* cSoundManager::FUN_004b0dc0(cObject* p_object)
 // The position of the listener nearest to a position. As in the original, the result is an
 // uninitialised vector when there is no listener (same frame, so the same stack contents).
 // FUNCTION: LEGORACERS2 0x4b0df0
-void cSoundManager::FUN_004b0df0(const sVec3* p_pos, sVec3* p_out)
+void cPS2SoundInterface::FUN_004b0df0(const sVec3* p_pos, sVec3* p_out)
 {
 	float nearest = 900001000.0f;
 	sVec3 best; // original: returns an uninitialised vector when no listener qualifies
@@ -322,7 +322,7 @@ void cSoundManager::FUN_004b0df0(const sVec3* p_pos, sVec3* p_out)
 
 // The listener nearest to a position.
 // FUNCTION: LEGORACERS2 0x4b0ed0
-void cSoundManager::FUN_004b0ed0(const sVec3* p_pos, sSoundListener** p_out)
+void cPS2SoundInterface::FUN_004b0ed0(const sVec3* p_pos, sSoundListener** p_out)
 {
 	float nearest = 1000000000.0f;
 	for (int i = 0; i < 8; i++) {
@@ -382,7 +382,7 @@ static void __fastcall FUN_004b1010(cSoundUnk0x34* p_this)
 // Shuts the driver down: releases every voice and sample buffer, reports what is still in use and
 // deletes the driver.
 // FUNCTION: LEGORACERS2 0x4b1020
-void cSoundManager::VTable0x04()
+void cPS2SoundInterface::VTable0x04()
 {
 	if (m_unk0x08 == 0 && m_disabled == 0) {
 		if (m_unk0x24ba0 != 0 && m_unk0x24ba4 != 0) {
@@ -418,23 +418,23 @@ void cSoundManager::VTable0x04()
 			}
 		}
 
-		cMemManager::GetInstance()->m_useCrt = 1;
+		cMemorySystem::GetInstance()->m_useCrt = 1;
 		if (g_soundDriver != 0) {
 			delete g_soundDriver;
 			g_soundDriver = 0;
 		}
 
-		cMemManager::GetInstance()->m_useCrt = 0;
+		cMemorySystem::GetInstance()->m_useCrt = 0;
 		m_unk0x08 = 1;
 	}
 }
 
 // Creates the driver for the current mode again and gives it the buffers of the samples and voices.
 // FUNCTION: LEGORACERS2 0x4b1150
-void cSoundManager::VTable0x0c()
+void cPS2SoundInterface::VTable0x0c()
 {
 	int i;
-	cMemManager::GetInstance()->m_useCrt = 1;
+	cMemorySystem::GetInstance()->m_useCrt = 1;
 	switch (m_mode) {
 	case 0:
 		g_soundDriver = new cSoundMono(g_soundHwnd);
@@ -473,7 +473,7 @@ void cSoundManager::VTable0x0c()
 		break;
 	}
 
-	cMemManager::GetInstance()->m_useCrt = 0;
+	cMemorySystem::GetInstance()->m_useCrt = 0;
 	if (m_disabled == 0) {
 		for (i = 0; i < 0x100; i++) {
 			if (m_samples[i].m_unk0x84 != 0 && &m_samples[i] != 0) {

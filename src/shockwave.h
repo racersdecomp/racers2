@@ -88,7 +88,7 @@ public:
 	virtual void VTable0x3c();
 	virtual void VTable0x40();
 	virtual cShockVB* VTable0x44(int p_a, int p_b, int p_c, int p_d); // create a vertex buffer
-	virtual void VTable0x48(sModelMesh* p_mesh);
+	virtual void VTable0x48(cRenderGroup* p_mesh);
 	virtual void VTable0x4c();
 	virtual void VTable0x50();
 	virtual void VTable0x54();
@@ -155,7 +155,7 @@ struct sShockMaterial {
 	int m_unk0x5c;      // 0x5c
 };
 
-// The effect spawner at g_unk0x55449c->m_unk0x64 is effectsmanager.h cUnk0x4731f0 (effectspawner.cpp).
+// The effect spawner at g_unk0x55449c->m_unk0x64 is effectsmanager.h cExplosionManager (effectspawner.cpp).
 
 // The spark nodes of the particle pool (sUnk0x67a318Node), with the colour setter 0x48b0c0.
 class sShockNode : public sUnk0x67a318Node {
@@ -167,9 +167,9 @@ public:
 // The expanding rings. Slots: init, update, (queue: empty), draw, shut down.
 // SIZE 0xbc
 // VTABLE: LEGORACERS2 0x533b70
-class cShockRing : public cUnk0x67a318Client {
+class cShockwaveRing : public cUnk0x67a318Client {
 public:
-	cShockRing() : m_mesh(0), m_count(0) {}
+	cShockwaveRing() : m_mesh(0), m_count(0) {}
 
 	void Initialise();         // 0x48a7a0 init
 	int VTable0x04();          // 0x48aa00 update
@@ -182,7 +182,7 @@ public:
 	void FUN_0048ab80(cShockVB* p_vb, float p_a, float p_b, int p_c, unsigned int p_d);
 	void FUN_0048ad00(float p_a, float p_b, float p_c, unsigned int p_d, const sVec3* p_pos);
 
-	sModelMesh* m_mesh;             // 0x04
+	cRenderGroup* m_mesh;             // 0x04
 	int m_tex;                      // 0x08
 	int m_material;                 // 0x0c
 	int m_count;                    // 0x10 rings queued this frame
@@ -192,9 +192,9 @@ public:
 // The 250 sparks flying out from the weapon's owner.
 // SIZE 0x41c
 // VTABLE: LEGORACERS2 0x533b84
-class cShockSparks : public cUnk0x67a318Client {
+class cShockwaveParticles : public cUnk0x67a318Client {
 public:
-	cShockSparks() : m_tex(-1), m_count(0) {}
+	cShockwaveParticles() : m_tex(-1), m_count(0) {}
 
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void Initialise() {}       // init (empty)
@@ -221,11 +221,11 @@ public:
 // SIZE 0x6bc
 // VTABLE: LEGORACERS2 0x533b08 cObject
 // VTABLE: LEGORACERS2 0x533ab8 cMobileBody
-class cShockwave : public cWeapon {
+class cWeaponShockwave : public cWeapon {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cShockwave(sGeneralMobileDesc* p_desc); // 0x489ae0
+	cWeaponShockwave(sGeneralMobileDesc* p_desc); // 0x489ae0
 
 	void FUN_004a2f10();           // slot 4: 0x489b60
 	int VTable0x18(float p_time);  // slot 6: 0x48a2f0
@@ -240,9 +240,9 @@ public:
 	void FUN_0048a730();           // tell the other karts
 	float FUN_0048ada0(float p_a); // ring colour for a radius (does not use this)
 
-	cShockSparks m_sparks;      // 0x194
+	cShockwaveParticles m_sparks;      // 0x194
 	int m_unk0x5b0;             // 0x5b0 texture
-	cShockRing m_ring;          // 0x5b4
+	cShockwaveRing m_ring;          // 0x5b4
 	float m_unk0x670[6];        // 0x670 ring radii
 	int m_unk0x688[6];          // 0x688 ring noise phases
 	float m_unk0x6a0;           // 0x6a0 ring speed

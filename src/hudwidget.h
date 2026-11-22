@@ -175,7 +175,7 @@ public:
 // Resource of the unit at 0x42c0a0 (0x429180), drawn through the 0x44f5xx methods.
 class cHudSprite {
 public:
-	inline void FUN_0044f570(int p_a); // = cMiniFig (inline in hudiconselect.cpp)
+	inline void FUN_0044f570(int p_a); // = cLegoMiniFig (inline in hudiconselect.cpp)
 	inline void FUN_0044f5d0(int p_a, int p_b);
 	inline void FUN_0044f610(int p_a);
 	inline void FUN_0044f650(int p_a);
@@ -204,7 +204,7 @@ struct sHudSpriteInner {
 };
 
 // The manager at *0x554470 (the Game Manager's m_unk0x78; ctor 0x426f20, 0x4f8 bytes) is w/g38's
-// cGameFlow (gameflow.h, included at the end of this header); cHudResources is its typedef (gmglobals.h).
+// cSecondaryManager (gameflow.h, included at the end of this header); cHudResources is its typedef (gmglobals.h).
 
 struct sUnk0x554470Inner {
 	char m_unk0x00[0x178];
@@ -235,9 +235,9 @@ public:
 // Scene of 0xa0 bytes that places models (0x46a2e0 ...).
 class cHudView {
 public:
-	cHudView(); // inline, gameflow.h (needs the complete cGameFlow)
+	cHudView(); // inline, gameflow.h (needs the complete cSecondaryManager)
 
-	// = cCarBrickDisplay (carbrickdisplay.h; inline in hudmodelselect.cpp)
+	// = cCarDisplay (carbrickdisplay.h; inline in hudmodelselect.cpp)
 	inline void FUN_0046a2e0();
 	inline void FUN_0046a4a0();
 	inline void FUN_0046a880();
@@ -262,6 +262,6 @@ public:
 	sHudVec2& HudMax() { return *(sHudVec2*) &m_boundsMax; } // 0x30
 };
 
-#include "gameflow.h" // cGameFlow (cHudResources), cHudView::cHudView
+#include "gameflow.h" // cSecondaryManager (cHudResources), cHudView::cHudView
 
 #endif // HUDWIDGET_H

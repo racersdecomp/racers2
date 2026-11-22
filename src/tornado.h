@@ -12,7 +12,7 @@
 // Unit 0x486aa0 - 0x4888a0: the tornado weapon. Evidence: the textures
 // "game data\common\effects\common\textures\tornado\test01.tga" / "whisp01.tga" and the sounds
 // "ncharge.vag" (Grow), "cavewind.vag" (Loop), "ndissap.vag" (Fade), "ndrop.vag" (Drop). It derives
-// cWeapon (= cPickup, 0x4813c0) like the bloodhound. The name cTornado is a guess. The pickup
+// cWeapon (= cLegoWeapon, 0x4813c0) like the bloodhound. The name cWeaponNemesis is a guess. The pickup
 // manager creates two of them (0x490290) from the description at 0x572fc0.
 
 // One vertex of a quad (0x18 bytes). The default constructor is the shared empty function 0x409190.
@@ -67,10 +67,10 @@ public:
 	virtual void VTable0x80(int p_kind, int p_a, float* p_force);
 };
 
-// g_unk0x55449c->m_unk0x58 (cSmokeParticles, smokeparticles.h): spawns a particle.
+// g_unk0x55449c->m_unk0x58 (cEffectCarSmoke, smokeparticles.h): spawns a particle.
 class cTorParticles {
 public:
-	void FUN_004706d0(sVec3* p_pos, float p_size, unsigned int p_colour) { ((cSmokeParticles*) this)->FUN_004706d0(p_pos, p_size, p_colour); }
+	void FUN_004706d0(sVec3* p_pos, float p_size, unsigned int p_colour) { ((cEffectCarSmoke*) this)->FUN_004706d0(p_pos, p_size, p_colour); }
 };
 
 // The tornado weapon, 0x45a8 bytes. State (m_unk0x184, the pickup base's state) 5 = fired; its
@@ -78,11 +78,11 @@ public:
 // SIZE 0x45a8
 // VTABLE: LEGORACERS2 0x533898 cObject
 // VTABLE: LEGORACERS2 0x533848 cMobileBody
-class cTornado : public cWeapon {
+class cWeaponNemesis : public cWeapon {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cTornado(sGeneralMobileDesc* p_desc);
+	cWeaponNemesis(sGeneralMobileDesc* p_desc);
 
 	void FUN_004a2f10();
 	int VTable0x18(float p_time);

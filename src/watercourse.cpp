@@ -150,7 +150,7 @@ void cWaterCourse::FUN_004a2f10()
 	m_frame = 0;
 
 	m_segments = new sWaterSegment[count];
-	m_material = ((cUnk0x549dfcView*) gpRenderer)->FUN_004c0770(&m_desc.m_material, 1);
+	m_material = ((cRenderer*) gpRenderer)->FUN_004c0770(&m_desc.m_material, 1);
 	if (m_desc.m_texture0.m_name[0]) {
 		m_texture0 = g_renderer->FUN_004c0b70(m_desc.m_texture0.m_name, 0, -1, 1, 1);
 	}
@@ -160,7 +160,7 @@ void cWaterCourse::FUN_004a2f10()
 	}
 
 	// The curve itself: one vertex per control point, drawn in the development build.
-	m_pathMesh = new sModelMesh;
+	m_pathMesh = new cRenderGroup;
 	int segCount = m_desc.m_numPoints - 1;
 	int numIndices = segCount * 3;
 	cWaterVertexBuffer* pathVertices = g_waterRenderer->VTable0x44(0xb, m_desc.m_numPoints, 1, 1);
@@ -189,7 +189,7 @@ void cWaterCourse::FUN_004a2f10()
 	}
 
 	if (pathIndices->VTable0x04(0, 0, 1) == 1) {
-		short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(numIndices * 2, "Temp indices");
+		short* temp = (short*) cMemorySystem::GetInstance()->FUN_004a40d0(numIndices * 2, "Temp indices");
 		short* p = temp;
 		for (int i = 0; i < segCount; i++) {
 			*p++ = (short) i;
@@ -199,7 +199,7 @@ void cWaterCourse::FUN_004a2f10()
 
 		FUN_inline_Memcpy(pathIndices->m_unk0x14, temp, numIndices * 2);
 		pathIndices->m_unk0x14 = (short*) ((char*) pathIndices->m_unk0x14 + numIndices * 2);
-		cMemManager::GetInstance()->Free(temp);
+		cMemorySystem::GetInstance()->Free(temp);
 		pathIndices->VTable0x08(1, 1);
 	}
 
@@ -210,7 +210,7 @@ void cWaterCourse::FUN_004a2f10()
 
 	// The mesh every segment is drawn through: it shares one index buffer for the grid, the
 	// vertex buffer is replaced by the segment's at draw time.
-	m_gridMesh = new sModelMesh;
+	m_gridMesh = new cRenderGroup;
 	int grid = m_grid;
 	int indexCount = (grid * 2 + 1) * (grid - 1);
 	int vertexCount = grid * grid;
@@ -236,7 +236,7 @@ void cWaterCourse::FUN_004a2f10()
 	float prevT = 0.0f;
 	for (i = 0; i < m_desc.m_numPoints; i++) {
 		sWaterSegment* seg = &m_segments[i];
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		FUN_inline_SetHeights(seg, (float*) mm->Alloc(m_grid * 4, "Water course grid heights"));
 		cWaterVertexBuffer* vb = g_waterRenderer->VTable0x44(0xb, vertexCount, 2, 1);
 		FUN_inline_SetVertices(seg, vb);
@@ -301,7 +301,7 @@ void cWaterCourse::FUN_004a2fe0()
 			}
 
 			if (m_segments[i].m_heights) {
-				cMemManager* mm = cMemManager::GetInstance();
+				cMemorySystem* mm = cMemorySystem::GetInstance();
 				mm->Free(m_segments[i].m_heights);
 				m_segments[i].m_heights = 0;
 			}
@@ -440,7 +440,7 @@ void cWaterCourse::FUN_004aa790()
 	}
 
 	sWaterCourseRenderSub* sub = (sWaterCourseRenderSub*) g_renderer->m_unk0x7c;
-	g_renderer->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, (sub->m_unk0x1c - 2) << sub->m_unk0x14);
+	g_renderer->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, (sub->m_unk0x1c - 2) << sub->m_unk0x14);
 }
 
 // Quaternion from a vector part and w (the original builds the identity rotation from a zero vector).
@@ -460,7 +460,7 @@ inline int FUN_inline_SphereVisible(const sVec3* p_centre, float p_radius)
 // FUNCTION: LEGORACERS2 0x501270
 void cWaterCourse::VTable0x34(int p_unused)
 {
-	cUnk0x67bafc* map = g_unk0x67bafc;
+	cOcclusionDeterminer* map = g_unk0x67bafc;
 	float amplitude = m_desc.m_rippleScale * 0.1f;
 	int i;
 	sWaterSegment* seg;

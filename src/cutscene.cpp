@@ -23,15 +23,15 @@ static float g_cutInvQuart = 1.0f / g_cutQuarter;
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
 #include "gameflow.h"
-inline int cUnk0x554470::FUN_00427e90() { return ((cGameFlow*) this)->FUN_00427e90(); }
-inline int cUnk0x554470::FUN_00427ea0() { return ((cGameFlow*) this)->FUN_00427ea0(); }
-inline unsigned int cUnk0x42b330::FUN_0042b330() { return ((cInputState*) this)->FUN_0042b330(); }
+inline int cUnk0x554470::FUN_00427e90() { return ((cSecondaryManager*) this)->FUN_00427e90(); }
+inline int cUnk0x554470::FUN_00427ea0() { return ((cSecondaryManager*) this)->FUN_00427ea0(); }
+inline unsigned int cUnk0x42b330::FUN_0042b330() { return ((cSecondaryControls*) this)->FUN_0042b330(); }
 
-// The target is the AI object (cUnk0x53180c, unk447190.h).
-inline void cCutsceneTarget::FUN_00447990() { ((cUnk0x53180c*) this)->FUN_00447990(); }
-inline void cCutsceneTarget::FUN_00447a00() { ((cUnk0x53180c*) this)->FUN_00447a00(); }
-inline void cCutsceneTarget::FUN_0044a4c0() { ((cAIObject*) this)->FUN_0044a4c0(); }
-inline void cCutsceneTarget::FUN_0044a4e0() { ((cAIObject*) this)->FUN_0044a4e0(); }
+// The target is the AI object (cLegoNormalRacer, unk447190.h).
+inline void cCutsceneTarget::FUN_00447990() { ((cLegoNormalRacer*) this)->FUN_00447990(); }
+inline void cCutsceneTarget::FUN_00447a00() { ((cLegoNormalRacer*) this)->FUN_00447a00(); }
+inline void cCutsceneTarget::FUN_0044a4c0() { ((cLegoRacer*) this)->FUN_0044a4c0(); }
+inline void cCutsceneTarget::FUN_0044a4e0() { ((cLegoRacer*) this)->FUN_0044a4e0(); }
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x47ee30/0x47ee40, 0x572f24), a "noname"
 // sName24 global (0x47ee50/0x47ee60), four float globals computed at start-up (0x47ee70 -
@@ -433,7 +433,7 @@ void FUN_0047f910(const char* p_name)
 {
 	if (*p_name != '\0') {
 		cCutscene* scene = g_cutTable[g_unk0x572f80 - 1];
-		if (!FUN_inline_NameEq(p_name, scene->m_name.m_name) && cMemManager::GetInstance()->m_unk0x0c == 0) {
+		if (!FUN_inline_NameEq(p_name, scene->m_name.m_name) && cMemorySystem::GetInstance()->m_unk0x0c == 0) {
 			return;
 		}
 
@@ -475,7 +475,7 @@ void cCutscene::FUN_0047fa00(cCutsceneTarget* p_target, int p_a)
 		cObject* model = p_target->m_unk0x1f4->m_unk0x64;
 		m_unk0x6c->FUN_0047c260((sCamOwner*) model);
 		FUN_inline_SetFlag(&model->m_flags, 2);
-		cCinematicManager* state = cCinematicManager::FUN_0045ba20();
+		cCinematicDirector* state = cCinematicDirector::FUN_0045ba20();
 		m_unk0x5c = state->FUN_0045c210(FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c);
 		if (m_unk0x9e8 != 0) {
 			g_unk0x554480->FUN_004330c0(p_target, 0);
@@ -512,7 +512,7 @@ void cCutscene::FUN_0047fb70()
 {
 	FUN_0047f6e0();
 	int player = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
-	cCinematicManager::FUN_0045ba20()->FUN_0045bc10(player, m_unk0x5c);
+	cCinematicDirector::FUN_0045ba20()->FUN_0045bc10(player, m_unk0x5c);
 	g_unk0x554490->FUN_00460070();
 	FUN_0047fda0();
 	cUnk0x4d6b00** overlay = m_overlays;
@@ -570,7 +570,7 @@ void cCutscene::FUN_0047fd10()
 	}
 
 	int id = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
-	cCinematicManager::FUN_0045ba20()->FUN_0045bc10(id, 2);
+	cCinematicDirector::FUN_0045ba20()->FUN_0045bc10(id, 2);
 	for (i = 0; i < 2; i++) {
 		m_unk0xa24[i] = 0.0f;
 	}
@@ -670,7 +670,7 @@ void cCutscene::FUN_0047ff90(float p_speed)
 	int i;
 	m_unk0xa14 = p_speed;
 	int id = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
-	cCinematicManager::FUN_0045ba20()->FUN_0045bca0(id, p_speed);
+	cCinematicDirector::FUN_0045ba20()->FUN_0045bca0(id, p_speed);
 	g_unk0x572b58 = p_speed;
 	for (i = 0; i < m_numSlots; i++) {
 		m_slots[i].m_sound->VTable0x1c(p_speed);

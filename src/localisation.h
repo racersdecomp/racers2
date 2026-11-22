@@ -19,9 +19,9 @@ struct sLocalisationLookup {
 //   UTF-16 text.
 // The record offsets are converted to UTF-16 character indices into m_strings by FUN_004b77b0.
 // SIZE 0xd4
-class cLocalisation {
+class cLocalisationStringsManager {
 public:
-	cLocalisation();
+	cLocalisationStringsManager();
 	void FUN_004b75c0(sFileName* p_name, char (*p_extensions)[4], int p_numLanguages); // Init
 	void FUN_004b7740();                                                               // Release
 	void FUN_004b77b0(int p_language, int* p_data, int p_recordSize);                  // Load

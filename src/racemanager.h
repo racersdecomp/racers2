@@ -15,7 +15,7 @@
 // The earlier names sUnk0x554474 (startlights.h), cGmObj0x7c (gamemgr.h), cGfG554474 (gameflow.h)
 // and cNetScreenB (gamenet.h) are all this class.
 
-class cStartLightsManager;
+class cStartOfRace;
 class cCheckPointSupervisor;
 class cAIManager;
 class cCutscene;
@@ -41,7 +41,7 @@ struct sRaceLapRecord {
 	float* m_unk0x7c;  // 0x7c the lap times
 };
 
-// The race state of a car (cAIObject::m_unk0x120, sAIState in aisupervisor.h) as this unit reads it.
+// The race state of a car (cLegoRacer::m_unk0x120, sAIState in aisupervisor.h) as this unit reads it.
 struct sRaceCarState {
 	char m_unk0x00[0x2c];
 	int m_lap;                    // 0x2c
@@ -85,7 +85,7 @@ struct sUnk0x554474 : public cObject {
 	int m_unk0x60;                           // 0x60 non-zero: replay / second pass (no human control)
 	cCheckPointSupervisor* m_unk0x64;        // 0x64 the "CP Supervisor"
 	cAIManager* m_unk0x68;                   // 0x68 the "AI Supervisor"
-	cStartLightsManager* m_unk0x6c;          // 0x6c "Start of Race Manager"
+	cStartOfRace* m_unk0x6c;          // 0x6c "Start of Race Manager"
 	sUnk0x554474Sub0x70* m_unk0x70;          // 0x70
 	cCutscene* m_unk0x74;                    // 0x74
 	int m_unk0x78;                           // 0x78

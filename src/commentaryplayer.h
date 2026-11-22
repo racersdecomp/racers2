@@ -10,7 +10,7 @@
 #include <vorbis/codec.h>
 
 // Speech commentary player: streams an Ogg Vorbis file through a DirectSound buffer (0x42f8 bytes,
-// 0x4f2110 - 0x4f2ec0), cSoundManager::m_unk0x24ba4. Reads go through the async read table in
+// 0x4f2110 - 0x4f2ec0), cPS2SoundInterface::m_unk0x24ba4. Reads go through the async read table in
 // commentaryplayer.cpp; decoding is the stock libvorbis decoder (decoder_example.c pattern).
 // The Ogg/Vorbis state starts at 0x2028; ogg_stream_state holds 64-bit fields, so the class is
 // 8-byte aligned (0x2028 + sizeof(ogg_sync_state) 0x1c is padded to 0x2048).

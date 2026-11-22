@@ -64,18 +64,18 @@ public:
 };
 
 // The oil slick weapon: a quad lying on the ground that spins out karts driving over it. Name
-// from the texture "oilslick.tga". A cPickup subclass (states 4 = active). Vtable 0x53396c.
+// from the texture "oilslick.tga". A cLegoWeapon subclass (states 4 = active). Vtable 0x53396c.
 // SIZE 0x220
 // VTABLE: LEGORACERS2 0x53396c cObject
 // VTABLE: LEGORACERS2 0x53391c cMobileBody
-class cOilSlick : public cPickup {
+class cWeaponOilslick : public cLegoWeapon {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cOilSlick(sGeneralMobileDesc* p_desc); // 0x488970
+	cWeaponOilslick(sGeneralMobileDesc* p_desc); // 0x488970
 
 	void FUN_004a2f10();                 // slot 4: 0x4889f0
-	void FUN_004a2fe0();                 // slot 7: 0x485f90 (shared with cIceCrystal)
+	void FUN_004a2fe0();                 // slot 7: 0x485f90 (shared with cWeaponIcespikes)
 	int VTable0x18(float p_dt);          // slot 6: 0x488bb0
 	virtual int VTable0x50();            // 0x4889e0
 	virtual void VTable0x58(int p_a);    // 0x488b00

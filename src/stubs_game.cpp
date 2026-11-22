@@ -38,7 +38,7 @@ const float g_unk0x52f89c = 255.0f;
 const float g_unk0x52fb14 = -0.5f;
 extern const float g_unk0x531938 = 90.0f; // bonusai.cpp
 
-// cOverlayText::VTable0x08's pulse (alpha = sin(...) * 95 + 160) reads these through memory (fmul/fadd dword):
+// cTextString::VTable0x08's pulse (alpha = sin(...) * 95 + 160) reads these through memory (fmul/fadd dword):
 // they are overlay.cpp's own .rdata, right after cOverlayManager's vftable. Defined here (not in overlay.cpp) so
 // that VC6 does not fold them into double literals there.
 extern const float g_unk0x535d00;
@@ -73,12 +73,12 @@ const float g_unk0x535d04 = 95.0f;
 #include "clouds.h"
 
 
-// The real destructor is sModelMesh::~sModelMesh (0x4a7cc0, model.cpp).
-sSkidMesh::~sSkidMesh() { ((sModelMesh*) this)->~sModelMesh(); }
+// The real destructor is cRenderGroup::~cRenderGroup (0x4a7cc0, model.cpp).
+sSkidMesh::~sSkidMesh() { ((cRenderGroup*) this)->~cRenderGroup(); }
 
 #include "bonuspickup.h"
 // ---------------------------------------------------------------------------
-// g47 support: aisupervisor.cpp (cAIObject), carai.cpp (cCarAIObject)
+// g47 support: aisupervisor.cpp (cLegoRacer), carai.cpp (cCarAIObject)
 // ---------------------------------------------------------------------------
 #include "aiinput.h"
 #include "aisupervisor.h"
@@ -91,7 +91,7 @@ sSkidMesh::~sSkidMesh() { ((sModelMesh*) this)->~sModelMesh(); }
 #include "legocar.h"
 
 // ---------------------------------------------------------------------------
-// g42 support: minifig.cpp (cMiniFig, cMiniFigPart)
+// g42 support: minifig.cpp (cLegoMiniFig, cLegoSkeleton)
 // ---------------------------------------------------------------------------
 #include "minifig.h"
 

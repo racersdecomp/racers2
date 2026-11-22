@@ -74,7 +74,7 @@ inline void FUN_inline_BoltOffset(sVec3& p_out, const sVec3& p_in, const sVec3& 
 }
 
 // FUNCTION: LEGORACERS2 0x4fc770
-void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_texture)
+void cLightningThread::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_texture)
 {
 	m_desc = p_desc;
 
@@ -92,7 +92,7 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 
 	cLightningRenderer* renderer;
 	int i;
-	sModelMesh* mesh = new sModelMesh;
+	cRenderGroup* mesh = new cRenderGroup;
 	m_unk0x7c8 = mesh;
 	m_unk0x7d0 = m_desc->m_numPoints << 2;
 	m_unk0x7cc = m_desc->m_numPoints * 4 - 4;
@@ -113,7 +113,7 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 	cIndexBufferView* indexBuffer = m_unk0x7c8->FUN_inline_GetIndices();
 	if (indexBuffer->VTable0x04(0, 0, 1) == 1) {
 		int bytes = indexCount * 2;
-		short* indices = (short*) cMemManager::GetInstance()->FUN_004a40d0(bytes, "Temp indices");
+		short* indices = (short*) cMemorySystem::GetInstance()->FUN_004a40d0(bytes, "Temp indices");
 		short* p = indices;
 		for (i = 0; i < (m_unk0x7cc >> 2); i++) {
 			*p++ = (short) (i * 4);
@@ -132,7 +132,7 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 
 		FUN_inline_Memcpy(indexBuffer->m_unk0x14, indices, bytes);
 		indexBuffer->m_unk0x14 = (short*) ((char*) indexBuffer->m_unk0x14 + bytes);
-		cMemManager::GetInstance()->Free(indices);
+		cMemorySystem::GetInstance()->Free(indices);
 		indexBuffer->VTable0x08(1, 1);
 	}
 
@@ -171,7 +171,7 @@ void cLightningBolt::FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_
 }
 
 // FUNCTION: LEGORACERS2 0x4fcba0
-void cLightningBolt::FUN_004fcba0(int p_init)
+void cLightningThread::FUN_004fcba0(int p_init)
 {
 	if (m_unk0x600 == 0) {
 		float t = 0.0f;
@@ -230,7 +230,7 @@ void cLightningBolt::FUN_004fcba0(int p_init)
 }
 
 // FUNCTION: LEGORACERS2 0x4fce60
-int cLightningBolt::FUN_004fce60()
+int cLightningThread::FUN_004fce60()
 {
 	float half = m_desc->m_unk0x64 * 0.5f;
 	FUN_004fcba0(0);
@@ -329,7 +329,7 @@ int cLightningBolt::FUN_004fce60()
 }
 
 // FUNCTION: LEGORACERS2 0x4fd400
-void cLightningBolt::FUN_004fd400()
+void cLightningThread::FUN_004fd400()
 {
 	if (m_unk0x7c4 == 0) {
 		cLightningVertexBuffer* vertices = (cLightningVertexBuffer*) m_unk0x7c8->m_unk0x0c;
@@ -371,7 +371,7 @@ void cLightningBolt::FUN_004fd400()
 }
 
 // FUNCTION: LEGORACERS2 0x4fd580
-void cLightningBolt::FUN_004fd580()
+void cLightningThread::FUN_004fd580()
 {
 	if (gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&m_unk0x7a8, m_unk0x7b4)) {
 		FUN_004fd400();
@@ -381,9 +381,9 @@ void cLightningBolt::FUN_004fd580()
 }
 
 // FUNCTION: LEGORACERS2 0x4fd600
-void cLightningBolt::FUN_004fd600()
+void cLightningThread::FUN_004fd600()
 {
-	sModelMesh* mesh = m_unk0x7c8;
+	cRenderGroup* mesh = m_unk0x7c8;
 	if (mesh) {
 		delete mesh;
 		m_unk0x7c8 = 0;
@@ -423,7 +423,7 @@ void cLightning::FUN_004a2f10()
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 4;
 	m_unk0x20b4 = 1;
-	m_unk0x20a8 = ((cUnk0x549dfcView*) gpRenderer)->FUN_004c0770(&material, 0);
+	m_unk0x20a8 = ((cRenderer*) gpRenderer)->FUN_004c0770(&material, 0);
 	m_unk0x20ac = ((cLightningRenderer*) gpRenderer)
 					  ->FUN_004c0b70("game data\\common\\textures\\lightning.tga", 0, -1, 1, 1);
 	m_unk0x20b0 = ((cLightningRenderer*) gpRenderer)
@@ -467,7 +467,7 @@ int cLightning::VTable0x18(float p_time)
 	int i = 0;
 	if (0 < m_desc.m_numBolts) {
 		do {
-			cLightningBolt* bolt = &m_unk0x058[i];
+			cLightningThread* bolt = &m_unk0x058[i];
 			bolt->FUN_004fce60();
 			i++;
 		} while (i < m_desc.m_numBolts);
@@ -501,12 +501,12 @@ void cLightning::FUN_004aa790()
 	if (m_unk0x20b4) {
 		if (m_unk0x20b8[0]) {
 			cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
-			int dist = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&m_desc.m_start);
+			int dist = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_desc.m_start);
 			renderer = (cLightningRenderer*) gpRenderer;
 			renderer->m_unk0x7c->VTable0x00(5, 0, this, dist);
 			if (m_unk0x20b8[0]) {
 				renderer = (cLightningRenderer*) gpRenderer;
-				dist = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&m_desc.m_start);
+				dist = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_desc.m_start);
 				renderer = (cLightningRenderer*) gpRenderer;
 				renderer->m_unk0x7c->VTable0x00(2, 0, m_unk0x20b8[0], dist);
 			}
@@ -514,7 +514,7 @@ void cLightning::FUN_004aa790()
 
 		if (m_unk0x20b8[1]) {
 			cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
-			int dist = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&m_desc.m_end);
+			int dist = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_desc.m_end);
 			renderer = (cLightningRenderer*) gpRenderer;
 			renderer->m_unk0x7c->VTable0x00(2, 0, m_unk0x20b8[1], dist);
 		}

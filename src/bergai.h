@@ -11,12 +11,12 @@
 #include "aisupervisor.h"
 
 // Unit 0x43ddd0 - 0x43e9f0: "The Berg" (theberg.skn / .bsb / .md2, "BIG BERG RACER"), a character that
-// is driven by an AI object derived from cAIObject (aisupervisor.h, constructor 0x4484b0, vtable 0x5318b0, 0x1f4
-// bytes; 0x43e0e0 calls 0x4484b0, and its vtable 0x5313c4 keeps cAIObject's slots 15 and 20 - 22 like the mech
-// driver cAIObject0x445ef0's 0x53175c). The AI object (cBergAIObject: 0x43e100 names the object "cBergAIObject")
-// owns a body object (cBergBody, a cSkelMobile, 0x3a0 bytes) that it creates, plus two animation loops (IDLE_LOOP,
+// is driven by an AI object derived from cLegoRacer (aisupervisor.h, constructor 0x4484b0, vtable 0x5318b0, 0x1f4
+// bytes; 0x43e0e0 calls 0x4484b0, and its vtable 0x5313c4 keeps cLegoRacer's slots 15 and 20 - 22 like the mech
+// driver cLegoMechRacer's 0x53175c). The AI object (cLegoBergRacer: 0x43e100 names the object "cBergAIObject")
+// owns a body object (cBergBody, a cWalkerSkeleton, 0x3a0 bytes) that it creates, plus two animation loops (IDLE_LOOP,
 // RUN_LOOP) it blends between. The factory registered under the same string (0x543564) creates the racing driver
-// cAIController (aicontroller.h), a different class: which of the two the original called cBergAIObject is open.
+// cAIController (aicontroller.h), a different class: which of the two the original called cLegoBergRacer is open.
 // All other class names are guesses.
 
 
@@ -55,33 +55,33 @@ struct sBergVoice {
 	int m_unk0x4c;           // 0x4c
 };
 
-class cBergAIObject;
+class cLegoBergRacer;
 // The Berg's body description (bergai.cpp; dynamic initialiser 0x43dee0, see descinit.h).
 struct sBodyDescInit;
 extern sBodyDescInit g_unk0x56cdb8;
 
-// The Berg's body is a cSkelMobile (constructor 0x452460, skelmobile.h); 0x3a0 bytes in total.
+// The Berg's body is a cWalkerSkeleton (constructor 0x452460, skelmobile.h); 0x3a0 bytes in total.
 // SIZE 0x3a0
 // VTABLE: LEGORACERS2 0x531370 cObject
 // VTABLE: LEGORACERS2 0x531320 cMobileBody
-class cBergBody : public cSkelMobile {
+class cBergBody : public cWalkerSkeleton {
 public:
 	cBergBody(sSkeletonDesc* p_desc);                         // 0x43e0c0
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
 	virtual int VTable0x50() { return sizeof(*this); }        // 0x445ee0
 	int VTable0x44(int p_a, int p_b);                         // 0x43e450
 
-	// The footstep sound state overlays cSkelMobile's 0x304 - 0x354.
+	// The footstep sound state overlays cWalkerSkeleton's 0x304 - 0x354.
 	sBergVoice* FUN_inline_Voice() { return (sBergVoice*) &m_footsteps; }
 
-	cBergAIObject* m_ai; // 0x39c
+	cLegoBergRacer* m_ai; // 0x39c
 };
 
 // SIZE 0x228
 // VTABLE: LEGORACERS2 0x5313c4
-class cBergAIObject : public cAIObject {
+class cLegoBergRacer : public cLegoRacer {
 public:
-	cBergAIObject(sObjectDesc* p_desc);            // 0x43e0e0
+	cLegoBergRacer(sObjectDesc* p_desc);            // 0x43e0e0
 	void FUN_004a2f10();                           // slot 4 (0x43e100): create the body
 	int VTable0x18(float p_time);                  // slot 6 (0x43e370)
 	void FUN_004a2fe0();                           // slot 7 (0x43e330)
@@ -98,8 +98,8 @@ public:
 	void FUN_0043e980();
 	void* FUN_0043e9b0();
 	void* FUN_0043e9c0();
-	// cAIObject's other slots (not decompiled for this class; empty here).
-	void VTable0x5c(sVec3* p_pos, int p_flag); // 0x446640 (the original shares cAIObject0x445ef0's function)
+	// cLegoRacer's other slots (not decompiled for this class; empty here).
+	void VTable0x5c(sVec3* p_pos, int p_flag); // 0x446640 (the original shares cLegoMechRacer's function)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x64() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
@@ -110,7 +110,7 @@ public:
 	void VTable0x74(int p_flag) {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	void VTable0x78() {}
-	void VTable0x7c(int p_flag) { FUN_0044a550(p_flag); } // 0x446630 (shared with cAIObject0x445ef0)
+	void VTable0x7c(int p_flag) { FUN_0044a550(p_flag); } // 0x446630 (shared with cLegoMechRacer)
 	// FUNCTION: LEGORACERS2 0x4aefe0 FOLDED
 	void VTable0x80(int p_a, float p_b, int* p_c) {}
 

@@ -1,7 +1,7 @@
 #ifndef PROFILE_H
 #define PROFILE_H
 
-#include "overlay.h" // sVec2, sOverlaySprite, cOverlayText, g_overlayManager
+#include "overlay.h" // sVec2, cOverlay, cTextString, g_overlayManager
 #include "stubs.h"
 
 // On-screen profiler (0x4e71a0 - 0x4e7abf): named timers drawn as bars, with marker lines at
@@ -13,7 +13,7 @@
 // sOverlayTextDesc, but the constructor shapes seen in 0x4e74c0 (one vector-constructed sVec2
 // array at 0x10, a texture handle at 0x2c with the out-of-line constructor 0x40b840, and no
 // constructed sVec2 at 0x00 / 0x30); overlay.h's descriptions should adopt them, after which
-// these go. cUnk0x4c3540 is probably overlay.h's sFont.
+// these go. cUnk0x4c3540 is probably overlay.h's cFont.
 // ---------------------------------------------------------------------------
 
 // Two floats without a constructor (members that the descriptions fill from sVec2 temporaries).
@@ -54,8 +54,8 @@ public:
 	int m_unk0x00; // 0x00
 };
 
-// The font class (sFont, overlay.h; unit 0x4c3450, font.cpp).
-typedef sFont cUnk0x4c3540;
+// The font class (cFont, overlay.h; unit 0x4c3450, font.cpp).
+typedef cFont cUnk0x4c3540;
 
 // Sprite description (sOverlaySpriteDesc). Like sOverlaySpriteDesc's constructor, the two corners are
 // set by one chained assignment from a single zero temporary (read back, stored twice).
@@ -130,8 +130,8 @@ struct sProfileTimer {
 	float m_time;          // 0x20 last time, as a fraction of the bar width
 	int m_running;         // 0x24
 	int m_used;            // 0x28
-	sOverlaySprite* m_bar; // 0x2c
-	cOverlayText* m_label; // 0x30
+	cOverlay* m_bar; // 0x2c
+	cTextString* m_label; // 0x30
 };
 
 // SIZE 0x260
@@ -145,7 +145,7 @@ public:
 	sProfileTimer m_timers[10];    // 0x000
 	float m_scale;                 // 0x208 bar width in ms
 	cUnk0x4c3540* m_font;          // 0x20c
-	sOverlaySprite* m_markers[0x14]; // 0x210
+	cOverlay* m_markers[0x14]; // 0x210
 };
 
 int FUN_004e71c0(const sName24& p_name); // start a timer, returns a handle

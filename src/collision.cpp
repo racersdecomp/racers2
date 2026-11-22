@@ -9,7 +9,7 @@
 // methods, then slots 1, 2, 3 and 7.
 
 // FUNCTION: LEGORACERS2 0x4f4c50
-void cUnk0x535fa0::VTable0x18()
+void ciCollisionSystem::VTable0x18()
 {
 	sListNode* node = g_unk0x679e38->m_unk0x08->m_head;
 	while (node) {
@@ -20,7 +20,7 @@ void cUnk0x535fa0::VTable0x18()
 }
 
 // FUNCTION: LEGORACERS2 0x4f4c80
-void cUnk0x535fa0::VTable0x14(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c)
+void ciCollisionSystem::VTable0x14(cCollisionObject* p_body, int p_a, int p_b, int p_c)
 {
 	if (p_body) {
 		p_body->FUN_004d8300(p_a, (const sVec3*) p_b, p_c);
@@ -28,7 +28,7 @@ void cUnk0x535fa0::VTable0x14(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4ca0
-void cUnk0x535fa0::VTable0x10(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c)
+void ciCollisionSystem::VTable0x10(cCollisionObject* p_body, int p_a, int p_b, int p_c)
 {
 	if (p_body) {
 		p_body->FUN_004d7ff0((const sVec3*) p_a, (const sMatrix33*) p_b, &p_c);
@@ -36,7 +36,7 @@ void cUnk0x535fa0::VTable0x10(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4cc0
-cUnk0x4fa8f0* cUnk0x535fa0::FUN_004f4cc0(cUnk0x4fa8f0* p_buffer)
+cUnk0x4fa8f0* ciCollisionSystem::FUN_004f4cc0(cUnk0x4fa8f0* p_buffer)
 {
 	if (!p_buffer) {
 		return 0;
@@ -46,24 +46,24 @@ cUnk0x4fa8f0* cUnk0x535fa0::FUN_004f4cc0(cUnk0x4fa8f0* p_buffer)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4cf0
-cUnk0x4d7eb0* cUnk0x535fa0::FUN_004f4cf0(int p_model, cUnk0x54* p_owner)
+cCollisionObject* ciCollisionSystem::FUN_004f4cf0(int p_model, cUnk0x54* p_owner)
 {
 	if (p_model) {
-		return new cUnk0x4d7eb0((cUnk0x4d7bc0*) p_model, p_owner);
+		return new cCollisionObject((cCollisionShell*) p_model, p_owner);
 	}
 
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f4d30
-cUnk0x4fa8f0* cUnk0x535fa0::FUN_004f4d30(int p_source)
+cUnk0x4fa8f0* ciCollisionSystem::FUN_004f4d30(int p_source)
 {
 	if (!p_source) {
 		return 0;
 	}
 
-	cUnk0x4fa8f0* buffer = (cUnk0x4fa8f0*) cMemManager::GetInstance()->Alloc(0x1894, "Creating a new terrain.");
-	cUnk0x4d7bc0* builder = new cUnk0x4d7bc0(p_source);
+	cUnk0x4fa8f0* buffer = (cUnk0x4fa8f0*) cMemorySystem::GetInstance()->Alloc(0x1894, "Creating a new terrain.");
+	cCollisionShell* builder = new cCollisionShell(p_source);
 	int offset = 0;
 	builder->FUN_004fab00((int) buffer, &offset, 0x1894);
 	buffer->FUN_004fa8f0((int) buffer);
@@ -72,7 +72,7 @@ cUnk0x4fa8f0* cUnk0x535fa0::FUN_004f4d30(int p_source)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4dc0
-int cUnk0x535fa0::FUN_004f4dc0(cUnk0x4d7eb0** p_body)
+int ciCollisionSystem::FUN_004f4dc0(cCollisionObject** p_body)
 {
 	delete *p_body;
 	*p_body = 0;
@@ -80,7 +80,7 @@ int cUnk0x535fa0::FUN_004f4dc0(cUnk0x4d7eb0** p_body)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4df0
-void cUnk0x535fa0::FUN_004f4df0(cUnk0x4d7eb0* p_body)
+void ciCollisionSystem::FUN_004f4df0(cCollisionObject* p_body)
 {
 	if (p_body) {
 		p_body->FUN_004d8110();
@@ -88,7 +88,7 @@ void cUnk0x535fa0::FUN_004f4df0(cUnk0x4d7eb0* p_body)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e00
-void cUnk0x535fa0::FUN_004f4e00(cUnk0x4d7eb0* p_body)
+void ciCollisionSystem::FUN_004f4e00(cCollisionObject* p_body)
 {
 	if (p_body) {
 		p_body->FUN_004d8150();
@@ -96,10 +96,10 @@ void cUnk0x535fa0::FUN_004f4e00(cUnk0x4d7eb0* p_body)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e10
-int cUnk0x535fa0::FUN_004f4e10(cUnk0x4fa8f0** p_buffer)
+int ciCollisionSystem::FUN_004f4e10(cUnk0x4fa8f0** p_buffer)
 {
 	if (*p_buffer) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(*p_buffer);
 	}
 
@@ -108,7 +108,7 @@ int cUnk0x535fa0::FUN_004f4e10(cUnk0x4fa8f0** p_buffer)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e40
-int cUnk0x535fa0::VTable0x04(cContactBuffer** p_out)
+int ciCollisionSystem::VTable0x04(cContactBuffer** p_out)
 {
 	g_unk0x679e38->FUN_004f5370();
 	*p_out = pCollisionManager;
@@ -116,13 +116,13 @@ int cUnk0x535fa0::VTable0x04(cContactBuffer** p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e70
-int cUnk0x535fa0::VTable0x08(sVec3* p_centre, float p_radius, int p_a)
+int ciCollisionSystem::VTable0x08(sVec3* p_centre, float p_radius, int p_a)
 {
 	return g_unk0x679e38->FUN_004f53a0(p_centre, p_radius, p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e90
-int cUnk0x535fa0::VTable0x0c(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result)
+int ciCollisionSystem::VTable0x0c(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result)
 {
 	return g_unk0x679e38->FUN_004f53e0(p_start, p_end, p_result);
 }
@@ -138,7 +138,7 @@ inline void FUN_inline_AddScaled(sVec3* p_v, const sVec3* p_dir, float p_scale)
 // Moves p_object back along p_dir in halving steps (starting at 0.1) and returns the distance.
 // The position is restored before returning.
 // FUNCTION: LEGORACERS2 0x4f4eb0
-float cUnk0x535fa0::VTable0x1c(sUnk0x4f4eb0* p_object, sVec3* p_dir, float p_epsilon)
+float ciCollisionSystem::VTable0x1c(sUnk0x4f4eb0* p_object, sVec3* p_dir, float p_epsilon)
 {
 	if (!p_object) {
 		return 0.0f;
@@ -171,15 +171,15 @@ float cUnk0x535fa0::VTable0x1c(sUnk0x4f4eb0* p_object, sVec3* p_dir, float p_eps
 }
 
 // FUNCTION: LEGORACERS2 0x4f4ff0
-void cUnk0x535fa0::FUN_004f4ff0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d)
+void ciCollisionSystem::FUN_004f4ff0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d)
 {
-	cUnk0x505300 box;
+	scOBox box;
 	box.FUN_00506e60(p_a, p_b, p_c, p_d);
 
 	if (!*p_shell) {
 		cUnk0x4fa8f0* buffer =
-			(cUnk0x4fa8f0*) cMemManager::GetInstance()->Alloc(0x8c, "Creating a new Bounding box shell.");
-		cUnk0x4d7bc0* builder = new cUnk0x4d7bc0(&box);
+			(cUnk0x4fa8f0*) cMemorySystem::GetInstance()->Alloc(0x8c, "Creating a new Bounding box shell.");
+		cCollisionShell* builder = new cCollisionShell(&box);
 		*p_shell = builder;
 		p_d = 0;
 		builder->FUN_004fab00((int) buffer, &p_d, 0x8c);

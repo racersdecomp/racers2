@@ -126,16 +126,16 @@ struct sCtlPlayerState {
 // A widget (vtable 0x52fafc, 0xac bytes) that lets the player choose one of a few entries
 // (the controller type); it lives in the next unit and is only used through its virtual functions
 // here.
-typedef cMenuChoice cHudChoiceList; // = menuitems.h cMenuChoice (w/g21)
+typedef cStringSelect cHudChoiceList; // = menuitems.h cStringSelect (w/g21)
 
 // SIZE 0x18c
 // VTABLE: LEGORACERS2 0x52fae4
-class cControlConfig : public cHudWidget {
+class cControllerConfig : public cHudWidget {
 public:
-	cControlConfig();                                                     // 0x415760
+	cControllerConfig();                                                     // 0x415760
 
 	virtual void VTable0x00();                                          // 0x416130 slot 0
-	virtual void VTable0x04(sFont* p_font);                                   // 0x4157f0 slot 1
+	virtual void VTable0x04(cFont* p_font);                                   // 0x4157f0 slot 1
 	virtual void VTable0x08();                                          // 0x4158b0 slot 2
 	virtual void VTable0x0c();                                          // 0x415a60 slot 3
 	virtual int VTable0x10(int* p_out, sInputDeviceRecord* p_input);                    // 0x415ae0 slot 4
@@ -157,9 +157,9 @@ public:
 	sCtlConfig m_config;          // 0x58
 	sCtlConfig* m_other;          // 0x104 the other player's configuration
 	int m_index;                  // 0x108 player index
-	cOverlayText* m_texts[15];    // 0x10c
+	cTextString* m_texts[15];    // 0x10c
 	int m_selected;               // 0x148 selected row
-	cOverlayText* m_binds[11];    // 0x14c
+	cTextString* m_binds[11];    // 0x14c
 	int m_editing;                // 0x178 row being rebound, -1: none
 	cHudChoiceList* m_list1;      // 0x17c
 	cHudChoiceList* m_list2;      // 0x180

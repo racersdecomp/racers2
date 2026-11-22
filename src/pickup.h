@@ -9,10 +9,10 @@
 // descriptions of pickup objects built by the static initialisers 0x481050 and 0x481210. The class
 // name is a guess from the model strings ("game data\common\pickups\pickup.md2").
 
-// Manager the pickup tells about its state changes (pointer at 0x5544a4): cPickupManager =
+// Manager the pickup tells about its state changes (pointer at 0x5544a4): cWeaponsManager =
 // cUnk0x5544a4 (bonuspickup.h, see stubs_g6.h).
 
-class cPickupManager; // pickupmanager.h
+class cWeaponsManager; // pickupmanager.h
 
 class cWeaponOwner; // weapon.h
 
@@ -24,13 +24,13 @@ struct sPickupDesc : public sGeneralMobileDesc {
 };
 
 // States: 0 = waiting, 1 = taken, 2 = counting down, 3 = ready. Also the base of the weapons
-// (cWeapon, weapon.h: cSlizerDisk, cStealth, cIceCrystal ...) and of cOilSlick.
+// (cWeapon, weapon.h: cWeaponSlizer, cWeaponStealth, cWeaponIcespikes ...) and of cWeaponOilslick.
 // SIZE 0x194
 // VTABLE: LEGORACERS2 0x5334ec cObject
 // VTABLE: LEGORACERS2 0x53349c cMobileBody
-class cPickup : public cGeneralMobile {
+class cLegoWeapon : public cGeneralMobile {
 public:
-	cPickup(sGeneralMobileDesc* p_desc);
+	cLegoWeapon(sGeneralMobileDesc* p_desc);
 	// No destructor of its own: the derived destructors call cGeneralMobile's (0x4bcea0).
 
 	void FUN_004a2f10();

@@ -21,21 +21,21 @@
 #include "carbuilder.h"
 #include "uniquebricks.h"
 #include "carbrickdisplay.h"
-inline int cCarBuilderObject::FUN_00401f80(sVec3* p_out, int p_flag) { return ((cCarBuilder*) this)->FUN_00401f80(p_out, p_flag); }
-inline void cCarBuilderObject::FUN_00401b80() { ((cCarBuilder*) this)->FUN_00401b80(); }
-inline void cCarBuilderObject::FUN_00401ee0() { ((cCarBuilder*) this)->FUN_00401ee0(); }
-inline int cCarBuilderPart::FUN_00405cf0(int p_a, int p_b, sVec3* p_out, int p_flag) { return ((cUniqueBricks*) this)->FUN_00405cf0(p_a, p_b, p_out, p_flag); }
+inline int cCarBuilderObject::FUN_00401f80(sVec3* p_out, int p_flag) { return ((cBrickManager*) this)->FUN_00401f80(p_out, p_flag); }
+inline void cCarBuilderObject::FUN_00401b80() { ((cBrickManager*) this)->FUN_00401b80(); }
+inline void cCarBuilderObject::FUN_00401ee0() { ((cBrickManager*) this)->FUN_00401ee0(); }
+inline int cCarBuilderPart::FUN_00405cf0(int p_a, int p_b, sVec3* p_out, int p_flag) { return ((cLegoUniqueBlocks*) this)->FUN_00405cf0(p_a, p_b, p_out, p_flag); }
 #include "minifig.h"
-inline void cHudSprite::FUN_0044f570(int p_a) { ((cMiniFig*) this)->FUN_0044f570(p_a); }
-inline void cHudSprite::FUN_0044f5d0(int p_a, int p_b) { ((cMiniFig*) this)->FUN_0044f5d0(p_a, p_b); }
-inline void cHudSprite::FUN_0044f610(int p_a) { ((cMiniFig*) this)->FUN_0044f610(p_a); }
-inline void cHudSprite::FUN_0044f650(int p_a) { ((cMiniFig*) this)->FUN_0044f650(p_a); }
-inline void cHudSprite::FUN_0044f690(int p_a) { ((cMiniFig*) this)->FUN_0044f690(p_a); }
-inline void cHudSprite::FUN_0044f6e0(int p_a) { ((cMiniFig*) this)->FUN_0044f6e0(p_a); }
-inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarBrickDisplay*) this)->FUN_0046a8e0((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a); }
-inline void cHudView::FUN_0046a2e0() { ((cCarBrickDisplay*) this)->FUN_0046a2e0(); }
-inline void cHudView::FUN_0046a4a0() { ((cCarBrickDisplay*) this)->FUN_0046a4a0(); }
-inline void cHudView::FUN_0046a880() { ((cCarBrickDisplay*) this)->FUN_0046a880(); }
+inline void cHudSprite::FUN_0044f570(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f570(p_a); }
+inline void cHudSprite::FUN_0044f5d0(int p_a, int p_b) { ((cLegoMiniFig*) this)->FUN_0044f5d0(p_a, p_b); }
+inline void cHudSprite::FUN_0044f610(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f610(p_a); }
+inline void cHudSprite::FUN_0044f650(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f650(p_a); }
+inline void cHudSprite::FUN_0044f690(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f690(p_a); }
+inline void cHudSprite::FUN_0044f6e0(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f6e0(p_a); }
+inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarDisplay*) this)->FUN_0046a8e0((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a); }
+inline void cHudView::FUN_0046a2e0() { ((cCarDisplay*) this)->FUN_0046a2e0(); }
+inline void cHudView::FUN_0046a4a0() { ((cCarDisplay*) this)->FUN_0046a4a0(); }
+inline void cHudView::FUN_0046a880() { ((cCarDisplay*) this)->FUN_0046a880(); }
 
 // Compilation unit 0x4663c0 - 0x46a240: the car builder front-end screen (class name unknown;
 // "Stored wheel models for car builder", "Game Data\Frontend\Ch Builder Bits\blue_peg_tile.tga").
@@ -348,7 +348,7 @@ extern sIconDesc g_unk0x5461b8[26];
 extern int g_unk0x5468a0;
 
 // FUNCTION: LEGORACERS2 0x467af0
-cCarBuilderScreen::cCarBuilderScreen() : m_unk0x00(0), m_player(-1), m_state(-1), m_unk0x14(0), m_menuB(800)
+cCarBuilderManager::cCarBuilderManager() : m_unk0x00(0), m_player(-1), m_state(-1), m_unk0x14(0), m_menuB(800)
 {
 	m_unk0x27bc = -1;
 	m_unk0x27dc = -1;
@@ -370,7 +370,7 @@ cCarBuilderScreen::cCarBuilderScreen() : m_unk0x00(0), m_player(-1), m_state(-1)
 }
 
 // FUNCTION: LEGORACERS2 0x467b80
-cCarBuilderScreen::~cCarBuilderScreen()
+cCarBuilderManager::~cCarBuilderManager()
 {
 }
 
@@ -422,7 +422,7 @@ struct sCBScreenView {
 };
 
 // FUNCTION: LEGORACERS2 0x467ba0
-void cCarBuilderScreen::FUN_00467ba0(sFont* p_font, int p_a)
+void cCarBuilderManager::FUN_00467ba0(cFont* p_font, int p_a)
 {
 	if (p_a == -1) {
 		m_unk0x00 = p_a;
@@ -438,7 +438,7 @@ void cCarBuilderScreen::FUN_00467ba0(sFont* p_font, int p_a)
 		m_unk0x00, *(sVec3*) &CarBuilderCarPosition, *(sBrickCell*) &g_unk0x5714a8, *(sBrickCell*) &g_unk0x571610
 	);
 
-	m_object = (cCarBuilderObject*) new cCarBuilder((sObjectDesc*) &desc);
+	m_object = (cCarBuilderObject*) new cBrickManager((sObjectDesc*) &desc);
 	m_object->FUN_004a2f10();
 
 	m_unk0x24 = (cCarBuilderSub24*) new sCBScreenView(m_object->m_unk0x1a0);
@@ -449,14 +449,14 @@ void cCarBuilderScreen::FUN_00467ba0(sFont* p_font, int p_a)
 }
 
 // 0x467db0 is the scalar deleting destructor (the body is inlined into it, so it cannot be annotated).
-inline cCarBuilder::~cCarBuilder()
+inline cBrickManager::~cBrickManager()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x467de0
-void cCarBuilderScreen::FUN_00467de0()
+void cCarBuilderManager::FUN_00467de0()
 {
-	m_wheelModels = (cModel**) cMemManager::GetInstance()->Alloc(0x38, "Stored wheel models for car builder");
+	m_wheelModels = (cModel**) cMemorySystem::GetInstance()->Alloc(0x38, "Stored wheel models for car builder");
 
 	int offset = 0;
 	char* name = g_unk0x56d998[0];
@@ -474,7 +474,7 @@ void cCarBuilderScreen::FUN_00467de0()
 }
 
 // FUNCTION: LEGORACERS2 0x467e50
-void cCarBuilderScreen::FUN_00467e50()
+void cCarBuilderManager::FUN_00467e50()
 {
 	for (int i = 13; i >= 0; i--) {
 		cModel* model = ((cModel**) m_wheelModels)[i];
@@ -484,12 +484,12 @@ void cCarBuilderScreen::FUN_00467e50()
 			}
 		}
 	}
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	mm->Free(m_wheelModels);
 }
 
 // FUNCTION: LEGORACERS2 0x467ea0
-int cCarBuilderScreen::FUN_00467ea0(int p_index)
+int cCarBuilderManager::FUN_00467ea0(int p_index)
 {
 	return (int) m_wheelModels[p_index];
 }
@@ -498,7 +498,7 @@ extern int g_unk0x53ee34[];
 extern int g_unk0x53ee48[];
 
 // FUNCTION: LEGORACERS2 0x467eb0
-void cCarBuilderScreen::FUN_00467eb0()
+void cCarBuilderManager::FUN_00467eb0()
 {
 	m_countA = 0;
 	m_countB = 0;
@@ -523,7 +523,7 @@ void cCarBuilderScreen::FUN_00467eb0()
 }
 
 // FUNCTION: LEGORACERS2 0x467f50
-void cCarBuilderScreen::FUN_00467f50()
+void cCarBuilderManager::FUN_00467f50()
 {
 	int n = m_countA + m_countB;
 	if (n > 0) {
@@ -539,7 +539,7 @@ void cCarBuilderScreen::FUN_00467f50()
 }
 
 // FUNCTION: LEGORACERS2 0x467f80
-void cCarBuilderScreen::FUN_00467f80(int p_slot)
+void cCarBuilderManager::FUN_00467f80(int p_slot)
 {
 	sCarBuilderSave* dst = (sCarBuilderSave*) (m_player * 0x17a0 + (int) gpGameData + 0x94c);
 	if (p_slot == -1) {
@@ -566,7 +566,7 @@ void cCarBuilderScreen::FUN_00467f80(int p_slot)
 }
 
 // FUNCTION: LEGORACERS2 0x467ff0
-void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
+void cCarBuilderManager::FUN_00467ff0(int p_a, int p_b, int p_c)
 {
 	int mask = m_unk0x00;
 	int i;
@@ -619,7 +619,7 @@ void cCarBuilderScreen::FUN_00467ff0(int p_a, int p_b, int p_c)
 	desc.m_unk0x2c = 0.0f;
 	desc.m_unk0x30 = 0;
 
-	cOverlayText** text = m_texts;
+	cTextString** text = m_texts;
 	for (; i < 4; i++, text++) {
 		int id = 0x394;
 		if (i > 1) {
@@ -676,7 +676,7 @@ struct sCbVec3Copy : public sVec3 {
 };
 
 // FUNCTION: LEGORACERS2 0x468350
-int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
+int cCarBuilderManager::FUN_00468350(float p_time, cSecondaryControls* p_input)
 {
 	sInputDeviceRecord input;
 	input.m_stickPressed = 0;
@@ -692,7 +692,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 			i++;
 		} while (i <= 2);
 	}
-	cMouseCursor* mouse = g_unk0x554470->m_unk0x7c;
+	cMouseControl* mouse = g_unk0x554470->m_unk0x7c;
 	if (mouse) {
 		mouse->FUN_00424160(0);
 	}
@@ -786,8 +786,8 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 					sound = 0;
 					if (m_unk0x10 & 4) {
 						m_unk0x10 |= 8;
-						((cCarBuilder*) m_object)->FUN_004033c0();
-						((cCarBuilder*) m_object)->FUN_00403060(0);
+						((cBrickManager*) m_object)->FUN_004033c0();
+						((cBrickManager*) m_object)->FUN_00403060(0);
 						*(sCarBuilderSave*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c) = *(sCarBuilderSave*) ((char*) m_object + 0x1a8);
 						m_unk0x24->FUN_0046a8e0((sHudModel*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c), (sHudVec3*) &CarBuilderCarPosition, &sCbIdentityQuat(), 0);
 						m_menuB.FUN_004618d0(10);
@@ -800,7 +800,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 						char* rec = (char*) gpRaceData + m_unk0x0c * 0x344;
 						int count = *(int*) (rec + 0x6c);
 						int* e = (int*) (rec + count * 0x14 + 0x7c);
-						((cCarBuilder*) m_object)->m_uniqueBricks->FUN_00405cf0(e[3], e[4], (sVec3*) (rec + 0x360), 0);
+						((cBrickManager*) m_object)->m_uniqueBricks->FUN_00405cf0(e[3], e[4], (sVec3*) (rec + 0x360), 0);
 						*(void**) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x36c) = &g_unk0x570e08[*(int*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x74)];
 					}
 				}
@@ -808,8 +808,8 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 					sound = 2;
 					m_menuB.FUN_00461740();
 					if ((m_unk0x10 & 4) && m_object->m_unk0x68 == 0x14) {
-						((cCarBuilder*) m_object)->FUN_00401cb0(-1);
-						((cCarBuilder*) m_object)->FUN_004021d0();
+						((cBrickManager*) m_object)->FUN_00401cb0(-1);
+						((cBrickManager*) m_object)->FUN_004021d0();
 						m_state = 2;
 						m_menuB.FUN_004611c0();
 					}
@@ -850,16 +850,16 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 			else {
 			if (sel.m_row == 3) {
 				sound = 5;
-				((cCarBuilder*) m_object)->FUN_00402110();
+				((cBrickManager*) m_object)->FUN_00402110();
 				FUN_004696e0();
 				m_menuB.FUN_00461740();
-				((cCarBuilder*) m_object)->FUN_00401b80();
+				((cBrickManager*) m_object)->FUN_00401b80();
 				g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
 			}
 			else {
 				sound = 7;
-				((cCarBuilder*) m_object)->FUN_00401830(sel.m_id, 0);
-				((cCarBuilder*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &CarBuilderCarPosition), 0);
+				((cBrickManager*) m_object)->FUN_00401830(sel.m_id, 0);
+				((cBrickManager*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &CarBuilderCarPosition), 0);
 				m_state = 2;
 				m_menuB.FUN_004611c0();
 			}
@@ -917,15 +917,15 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 				}
 				else {
 					if (sel.m_row == 3) {
-						((cCarBuilder*) m_object)->FUN_00401bd0();
+						((cBrickManager*) m_object)->FUN_00401bd0();
 						bBack = 0;
 						FUN_004696e0();
 					}
 					m_menuB.FUN_00461740();
 					g_unk0x554490->FUN_0045faf0(0, 3, -1.0f, m_unk0x0c);
 					if (sel.m_row == 9 && (m_unk0x10 & 4) && m_object->m_unk0x68 == 0x14) {
-						((cCarBuilder*) m_object)->FUN_00401cb0(-1);
-						((cCarBuilder*) m_object)->FUN_004021d0();
+						((cBrickManager*) m_object)->FUN_00401cb0(-1);
+						((cBrickManager*) m_object)->FUN_004021d0();
 						m_state = 2;
 						m_menuB.FUN_004611c0();
 					}
@@ -933,8 +933,8 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 			}
 			else if ((input.m_pressed & 0xc) && (m_unk0x10 & 4) && m_object->m_unk0x68 > 0 && sel.m_row != 3 && sel.m_row != 9) {
 				sound = 9;
-				((cCarBuilder*) m_object)->FUN_00401cb0(((input.m_pressed & 8) ? 1 : -1));
-				((cCarBuilder*) m_object)->FUN_004021d0();
+				((cBrickManager*) m_object)->FUN_00401cb0(((input.m_pressed & 8) ? 1 : -1));
+				((cBrickManager*) m_object)->FUN_004021d0();
 				if (m_object->m_unk0x68 == 1) {
 					m_menuB.FUN_004618d0(3);
 				}
@@ -956,27 +956,27 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 			}
 			else {
 				if (m_object->m_unk0x68 != 0) {
-					((cCarBuilder*) m_object)->FUN_00401bd0();
+					((cBrickManager*) m_object)->FUN_00401bd0();
 				}
-				((cCarBuilder*) m_object)->FUN_00401830(sel2.m_id, 0);
-				((cCarBuilder*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &CarBuilderCarPosition), 0);
+				((cBrickManager*) m_object)->FUN_00401830(sel2.m_id, 0);
+				((cBrickManager*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &CarBuilderCarPosition), 0);
 			}
 		}
 		break;
 	}
 
 	case 2:
-		((cCarBuilder*) m_object)->FUN_00401490(*(int*) &p_time, (sBrickInput*) &input);
+		((cBrickManager*) m_object)->FUN_00401490(*(int*) &p_time, (sBrickInput*) &input);
 		if (input.m_pressed & 1) {
-			int r = ((cCarBuilder*) m_object)->FUN_00402050();
-			if (((cCarBuilder*) m_object)->FUN_00402110() != 0) {
+			int r = ((cBrickManager*) m_object)->FUN_00402050();
+			if (((cBrickManager*) m_object)->FUN_00402110() != 0) {
 				sound = 7;
 				if (m_object->m_unk0x68 >= 0x14) {
 					FUN_00469630();
 				}
 				else {
-					((cCarBuilder*) m_object)->FUN_00401830(r, 0);
-					((cCarBuilder*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &CarBuilderCarPosition), 0);
+					((cBrickManager*) m_object)->FUN_00401830(r, 0);
+					((cBrickManager*) m_object)->FUN_00402220(&sCbVec3Copy(*(sVec3*) &CarBuilderCarPosition), 0);
 					m_unk0x10 |= 0x1000;
 				}
 			}
@@ -986,14 +986,14 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 		}
 		else if (input.m_pressed & 0x202) {
 			sound = 8;
-			((cCarBuilder*) m_object)->FUN_00401bd0();
+			((cBrickManager*) m_object)->FUN_00401bd0();
 			FUN_00469630();
 		}
 		else if (input.m_pressed & 0xc) {
-			if (((cCarBuilder*) m_object)->FUN_00402110() != 0) {
+			if (((cBrickManager*) m_object)->FUN_00402110() != 0) {
 				sound = 9;
-				((cCarBuilder*) m_object)->FUN_00401cb0(((input.m_pressed & 8) ? 1 : -1));
-				((cCarBuilder*) m_object)->FUN_004021d0();
+				((cBrickManager*) m_object)->FUN_00401cb0(((input.m_pressed & 8) ? 1 : -1));
+				((cBrickManager*) m_object)->FUN_004021d0();
 			}
 			else {
 				sound = 2;
@@ -1030,7 +1030,7 @@ int cCarBuilderScreen::FUN_00468350(float p_time, cInputState* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x468e30
-void cCarBuilderScreen::FUN_00468e30()
+void cCarBuilderManager::FUN_00468e30()
 {
 	m_state = -1;
 	if (g_unk0x554490->m_id == 0) {
@@ -1041,7 +1041,7 @@ void cCarBuilderScreen::FUN_00468e30()
 	m_menuA.FUN_004608d0();
 	m_menuB.FUN_00460f10();
 
-	cOverlayText** text = &m_texts[5];
+	cTextString** text = &m_texts[5];
 	int i = 2;
 	do {
 		if (*text) {
@@ -1070,7 +1070,7 @@ void cCarBuilderScreen::FUN_00468e30()
 }
 
 // FUNCTION: LEGORACERS2 0x468ee0
-void cCarBuilderScreen::FUN_00468ee0()
+void cCarBuilderManager::FUN_00468ee0()
 {
 	g_renderer->FUN_004c0ee0(m_unk0x279c, 1);
 	m_menuB.FUN_004612a0();
@@ -1085,7 +1085,7 @@ void cCarBuilderScreen::FUN_00468ee0()
 }
 
 // FUNCTION: LEGORACERS2 0x468f40
-void cCarBuilderScreen::FUN_00468f40()
+void cCarBuilderManager::FUN_00468f40()
 {
 	sCarBuilderItemDesc desc;
 	int cols[5];
@@ -1145,7 +1145,7 @@ void cCarBuilderScreen::FUN_00468f40()
 		}
 	}
 
-	cUniqueBricks* bricks = (cUniqueBricks*) m_object->m_unk0x1a0;
+	cLegoUniqueBlocks* bricks = (cLegoUniqueBlocks*) m_object->m_unk0x1a0;
 	int count = bricks->m_count;
 	sFileName name;
 	for (category = 0; category <= 5; category++) {
@@ -1258,12 +1258,12 @@ void cCarBuilderScreen::FUN_00468f40()
 		}
 	}
 
-	m_menuB.FUN_00461260((sFont*) m_font);
+	m_menuB.FUN_00461260((cFont*) m_font);
 	m_menuB.FUN_00460cd0();
 }
 
 // FUNCTION: LEGORACERS2 0x469450
-void cCarBuilderScreen::FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc)
+void cCarBuilderManager::FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc)
 {
 	p_desc->m_type = p_a;
 	p_desc->m_unk0x04 = 9;
@@ -1281,7 +1281,7 @@ void cCarBuilderScreen::FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4694b0
-void cCarBuilderScreen::FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc)
+void cCarBuilderManager::FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc)
 {
 	if (p_b > 0x25) {
 		p_b = 0x25;
@@ -1302,7 +1302,7 @@ void cCarBuilderScreen::FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemD
 }
 
 // FUNCTION: LEGORACERS2 0x469530
-void cCarBuilderScreen::FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc)
+void cCarBuilderManager::FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc)
 {
 	p_desc->m_type = 0xb;
 	p_desc->m_unk0x04 = -1;
@@ -1320,7 +1320,7 @@ void cCarBuilderScreen::FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_de
 }
 
 // FUNCTION: LEGORACERS2 0x469590
-void cCarBuilderScreen::FUN_00469590(cUniqueBricks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc* p_desc)
+void cCarBuilderManager::FUN_00469590(cLegoUniqueBlocks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc* p_desc)
 {
 	p_desc->m_type = p_flag + 3;
 	p_desc->m_unk0x04 = 9;
@@ -1345,7 +1345,7 @@ void cCarBuilderScreen::FUN_00469590(cUniqueBricks* p_bricks, const char* p_name
 }
 
 // FUNCTION: LEGORACERS2 0x469630
-void cCarBuilderScreen::FUN_00469630()
+void cCarBuilderManager::FUN_00469630()
 {
 	int info[7];
 	m_menuB.FUN_00461b10((sMenuSelection*) info);
@@ -1384,7 +1384,7 @@ done:
 }
 
 // FUNCTION: LEGORACERS2 0x4696e0
-void cCarBuilderScreen::FUN_004696e0()
+void cCarBuilderManager::FUN_004696e0()
 {
 	int level = m_object->m_unk0x68;
 	int a = 0;
@@ -1435,7 +1435,7 @@ void cCarBuilderScreen::FUN_004696e0()
 }
 
 // FUNCTION: LEGORACERS2 0x4698e0
-void cCarBuilderScreen::FUN_004698e0()
+void cCarBuilderManager::FUN_004698e0()
 {
 	if (m_unk0x27dc != -1) {
 		cHudResources* mgr = g_unk0x554470;
@@ -1453,7 +1453,7 @@ struct sCbSliderRect {
 };
 
 // FUNCTION: LEGORACERS2 0x4697a0
-void cCarBuilderScreen::FUN_004697a0()
+void cCarBuilderManager::FUN_004697a0()
 {
 	if (m_unk0x27dc == -1) {
 		m_unk0x27dc = g_unk0x554470->FUN_00429180((cObject**) &m_unk0x27d8);
@@ -1489,7 +1489,7 @@ void cCarBuilderScreen::FUN_004697a0()
 }
 
 // FUNCTION: LEGORACERS2 0x469920
-void cCarBuilderScreen::FUN_00469920()
+void cCarBuilderManager::FUN_00469920()
 {
 	if (m_unk0x27bc == -1) {
 		m_unk0x27bc = g_unk0x554470->FUN_00429220((cObject**) &m_unk0x27b8);
@@ -1517,7 +1517,7 @@ void cCarBuilderScreen::FUN_00469920()
 }
 
 // FUNCTION: LEGORACERS2 0x469a30
-void cCarBuilderScreen::FUN_00469a30()
+void cCarBuilderManager::FUN_00469a30()
 {
 	for (int i = 2; i >= 0; i--) {
 		if (m_handles3[i] != -1) {
@@ -1536,7 +1536,7 @@ void cCarBuilderScreen::FUN_00469a30()
 }
 
 // FUNCTION: LEGORACERS2 0x469c10
-void cCarBuilderScreen::FUN_00469c10()
+void cCarBuilderManager::FUN_00469c10()
 {
 	for (int i = 1; i >= 0; i--) {
 		if (m_handles2[i] != -1) {
@@ -1549,7 +1549,7 @@ void cCarBuilderScreen::FUN_00469c10()
 }
 
 // FUNCTION: LEGORACERS2 0x469aa0
-void cCarBuilderScreen::FUN_00469aa0()
+void cCarBuilderManager::FUN_00469aa0()
 {
 	for (int i = 0; i < 2; i++) {
 		m_handles2[i] = g_unk0x554470->FUN_004290b0((cObject**) &m_handles2[i + 2]);
@@ -1580,7 +1580,7 @@ void cCarBuilderScreen::FUN_00469aa0()
 }
 
 // FUNCTION: LEGORACERS2 0x469c50
-void cCarBuilderScreen::FUN_00469c50(float p_dt)
+void cCarBuilderManager::FUN_00469c50(float p_dt)
 {
 	float dist = 1.0f;
 	float scale = 1.0f;
@@ -1660,7 +1660,7 @@ void cCarBuilderScreen::FUN_00469c50(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x469fc0
-void cCarBuilderScreen::FUN_00469fc0()
+void cCarBuilderManager::FUN_00469fc0()
 {
 	char buffer[12];
 	sprintf(buffer, "x%d", 0x14 - m_object->m_unk0x68);
@@ -1668,7 +1668,7 @@ void cCarBuilderScreen::FUN_00469fc0()
 }
 
 // FUNCTION: LEGORACERS2 0x46a000
-int cCarBuilderScreen::FUN_0046a000(int* p_out)
+int cCarBuilderManager::FUN_0046a000(int* p_out)
 {
 	*p_out = m_unk0x10;
 	int state = m_state;
@@ -1689,7 +1689,7 @@ int cCarBuilderScreen::FUN_0046a000(int* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x46a040
-int cCarBuilderScreen::FUN_0046a040()
+int cCarBuilderManager::FUN_0046a040()
 {
 	int info[7];
 	int result = -1;
@@ -1727,7 +1727,7 @@ int cCarBuilderScreen::FUN_0046a040()
 }
 
 // FUNCTION: LEGORACERS2 0x46a100
-void cCarBuilderScreen::FUN_0046a100(sVec3* p_out)
+void cCarBuilderManager::FUN_0046a100(sVec3* p_out)
 {
 	int info[7];
 	int ok;
@@ -1786,7 +1786,7 @@ const char* g_unk0x546b94[41] = {
 	"ghost chassis", "lightor_chassis", "snake_chassis", "warrior_chassis", "Rocket Racer Chassis", 0};
 
 // FUNCTION: LEGORACERS2 0x46a200
-int cCarBuilderScreen::FUN_0046a200(const char* p_name)
+int cCarBuilderManager::FUN_0046a200(const char* p_name)
 {
 	int i = 0;
 	const char** entry = g_unk0x546b94;
@@ -1803,4 +1803,4 @@ int cCarBuilderScreen::FUN_0046a200(const char* p_name)
 }
 
 // SYNTHETIC: LEGORACERS2 0x467db0
-// cCarBuilder::`scalar deleting destructor'
+// cBrickManager::`scalar deleting destructor'

@@ -5,7 +5,7 @@
 // Hue (0 - 359), saturation and value (0 - 0x3ff) to a colour dword (b, g, r, a in memory order),
 // in 10 bit fixed point.
 // FUNCTION: LEGORACERS2 0x4be460
-unsigned char* cUnk0x549dfcView::FUN_004be460(void* p_out, int p_hue, int p_saturation, int p_value)
+unsigned char* cRenderer::FUN_004be460(void* p_out, int p_hue, int p_saturation, int p_value)
 {
 	int sector = (p_hue / 60) * 0x400;
 	int fraction = (p_hue * 0x400) / 60 - (p_hue / 60) * 0x400;

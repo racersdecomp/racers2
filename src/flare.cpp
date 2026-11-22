@@ -54,7 +54,7 @@ void cFlare::FUN_004a2f10()
 		flare.m_color.m_bytes.m_b = params->m_b;
 		flare.m_color.m_bytes.m_a = params->m_a;
 		flare.m_texture = params->m_unk0x48;
-		cUnk0x477170* list = g_unk0x55449c->m_unk0x84;
+		cEffectFlares* list = g_unk0x55449c->m_unk0x84;
 		m_handle = list->FUN_00477170(&flare);
 	}
 
@@ -69,7 +69,7 @@ void cFlare::FUN_004a2fe0()
 	if (m_handle != -1) {
 		cUnk0x55449c* owner = g_unk0x55449c;
 		if (owner) {
-			cUnk0x477170* list = owner->m_unk0x84;
+			cEffectFlares* list = owner->m_unk0x84;
 			if (list) {
 				list->FUN_00477350(m_handle);
 			}
@@ -114,7 +114,7 @@ void cFlareCircle::FUN_004a2f10()
 			flare.m_pos = desc->m_placement.m_pos;
 			flare.m_pos.m_x += cos(angle) * params->m_radius;
 			flare.m_pos.m_z += sin(angle) * params->m_radius;
-			cUnk0x477170* list = g_unk0x55449c->m_unk0x84;
+			cEffectFlares* list = g_unk0x55449c->m_unk0x84;
 			m_handles[i] = list->FUN_00477170(&flare);
 		}
 	}

@@ -2,7 +2,7 @@
 #define APP_H
 
 // The application object: a generic engine base class (cApp, default title "NextGen Game") and
-// the LEGO Racers 2 subclass (cLR2App, title "LEGO Racers 2"). The only instance is the function
+// the LEGO Racers 2 subclass (cLegoRacer2Application, title "LEGO Racers 2"). The only instance is the function
 // local static in FUN_0049a760. Both class names are guesses.
 //
 // cApp is header-only: its virtual functions are inline, and the ones not shared with other
@@ -40,7 +40,7 @@ public:
 	}
 
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x00() {}                       // 0x00: load settings (cLR2App: LR2.cfg)
+	virtual void VTable0x00() {}                       // 0x00: load settings (cLegoRacer2Application: LR2.cfg)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x04() {}                       // 0x04: save settings
 	virtual ~cApp() {}                                 // 0x08
@@ -72,7 +72,7 @@ public:
 	virtual void VTable0x44() {}                       // 0x44
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x48() {}                       // 0x48
-	virtual int VTable0x4c();                          // 0x4c: heap size for cMemManager
+	virtual int VTable0x4c();                          // 0x4c: heap size for cMemorySystem
 	virtual int VTable0x50();                          // 0x50
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x54() { return 1; }             // 0x54
@@ -98,7 +98,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void VTable0x8c(int, int) {}               // 0x8c
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x90() {}                       // 0x90: settings dialog (cLR2App)
+	virtual void VTable0x90() {}                       // 0x90: settings dialog (cLegoRacer2Application)
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x94() { return 1; }             // 0x94
 
@@ -108,9 +108,9 @@ public:
 
 // VTABLE: LEGORACERS2 0x534994
 // SIZE 0x14
-class cLR2App : public cApp {
+class cLegoRacer2Application : public cApp {
 public:
-	cLR2App();
+	cLegoRacer2Application();
 
 	void VTable0x00();                                                           // 0x49b5d0, not in this unit
 	void VTable0x04();                                                           // 0x49b780, not in this unit
@@ -159,13 +159,13 @@ inline float cApp::GetFrameTime()
 }
 
 // FUNCTION: LEGORACERS2 0x49a690
-inline int cLR2App::GetFrameRate()
+inline int cLegoRacer2Application::GetFrameRate()
 {
 	return 30;
 }
 
 // FUNCTION: LEGORACERS2 0x49a6a0 FOLDED
-inline int cLR2App::VTable0x34()
+inline int cLegoRacer2Application::VTable0x34()
 {
 	return m_unk0x10;
 }

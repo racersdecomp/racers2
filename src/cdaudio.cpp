@@ -15,14 +15,14 @@
 // (0x4eec10 thunk, 0x4eec20).
 
 // FUNCTION: LEGORACERS2 0x4eec30
-void cSoundManager::FUN_004eec30()
+void cPS2SoundInterface::FUN_004eec30()
 {
 	VTable0x60();
 	FUN_004ef5c0();
 }
 
 // FUNCTION: LEGORACERS2 0x4eec50
-void cSoundManager::VTable0x5c(int p_track)
+void cPS2SoundInterface::VTable0x5c(int p_track)
 {
 	if (m_disabled || m_unk0x08) {
 		return;
@@ -67,7 +67,7 @@ void cSoundManager::VTable0x5c(int p_track)
 }
 
 // FUNCTION: LEGORACERS2 0x4eed90
-void cSoundManager::VTable0x60()
+void cPS2SoundInterface::VTable0x60()
 {
 	if (m_disabled || m_unk0x08) {
 		return;
@@ -84,7 +84,7 @@ void cSoundManager::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x4eedf0
-void cSoundManager::VTable0x68(float p_left, float p_right)
+void cPS2SoundInterface::VTable0x68(float p_left, float p_right)
 {
 	if (m_disabled || m_unk0x08) {
 		return;
@@ -162,7 +162,7 @@ void cSoundManager::VTable0x68(float p_left, float p_right)
 }
 
 // FUNCTION: LEGORACERS2 0x4ef060
-void cSoundManager::VTable0x6c(float* p_left, float* p_right)
+void cPS2SoundInterface::VTable0x6c(float* p_left, float* p_right)
 {
 	if (m_disabled || m_unk0x08) {
 		return;
@@ -232,7 +232,7 @@ void cSoundManager::VTable0x6c(float* p_left, float* p_right)
 }
 
 // FUNCTION: LEGORACERS2 0x4ef2a0
-void cSoundManager::VTable0x64(int p_pause)
+void cPS2SoundInterface::VTable0x64(int p_pause)
 {
 	if (m_disabled || m_unk0x08) {
 		return;
@@ -260,7 +260,7 @@ void cSoundManager::VTable0x64(int p_pause)
 }
 
 // FUNCTION: LEGORACERS2 0x4ef360
-void cSoundManager::VTable0x58(const char* p_path, int p_unused)
+void cPS2SoundInterface::VTable0x58(const char* p_path, int p_unused)
 {
 	if (m_disabled || m_unk0x08) {
 		return;
@@ -271,7 +271,7 @@ void cSoundManager::VTable0x58(const char* p_path, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4ef3b0
-void cSoundManager::FUN_004ef3b0(int p_track)
+void cPS2SoundInterface::FUN_004ef3b0(int p_track)
 {
 	char file[0x80];
 	char number[0x20];
@@ -283,9 +283,9 @@ void cSoundManager::FUN_004ef3b0(int p_track)
 	MultiByteToWideChar(CP_ACP, 0, file, -1, m_unk0x248f4, 0xff);
 
 	if (!m_unk0x249f4) {
-		cMemManager::GetInstance()->m_useCrt = 1;
+		cMemorySystem::GetInstance()->m_useCrt = 1;
 		m_unk0x249f4 = new cWavStream(file, 1, g_soundDriver->m_ds);
-		cMemManager::GetInstance()->m_useCrt = 0;
+		cMemorySystem::GetInstance()->m_useCrt = 0;
 		m_unk0x24870 = 1;
 		FUN_004ef560(m_unk0x249f8, m_unk0x249f8);
 	}
@@ -298,7 +298,7 @@ void cSoundManager::FUN_004ef3b0(int p_track)
 }
 
 // FUNCTION: LEGORACERS2 0x4ef520
-void cSoundManager::FUN_004ef520()
+void cPS2SoundInterface::FUN_004ef520()
 {
 	if (m_unk0x24870 && m_unk0x24868) {
 		m_unk0x249f4->FUN_004f19b0();
@@ -307,12 +307,12 @@ void cSoundManager::FUN_004ef520()
 }
 
 // FUNCTION: LEGORACERS2 0x4ef550
-void cSoundManager::FUN_004ef550(int)
+void cPS2SoundInterface::FUN_004ef550(int)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4ef560
-void cSoundManager::FUN_004ef560(float p_left, float p_right)
+void cPS2SoundInterface::FUN_004ef560(float p_left, float p_right)
 {
 	m_unk0x249f8 = FUN_00503340(p_left);
 	if (m_unk0x24870 && m_unk0x249f4) {
@@ -321,26 +321,26 @@ void cSoundManager::FUN_004ef560(float p_left, float p_right)
 }
 
 // FUNCTION: LEGORACERS2 0x4ef5a0
-void cSoundManager::FUN_004ef5a0(float* p_left, float* p_right)
+void cPS2SoundInterface::FUN_004ef5a0(float* p_left, float* p_right)
 {
 	*p_left = *p_right = m_unk0x249f8;
 }
 
 // FUNCTION: LEGORACERS2 0x4ef5c0
-void cSoundManager::FUN_004ef5c0()
+void cPS2SoundInterface::FUN_004ef5c0()
 {
 	if (m_unk0x2486c && m_unk0x24870) {
 		FUN_004ef520();
-		cMemManager::GetInstance()->m_useCrt = 1;
+		cMemorySystem::GetInstance()->m_useCrt = 1;
 		delete m_unk0x249f4;
-		cMemManager::GetInstance()->m_useCrt = 0;
+		cMemorySystem::GetInstance()->m_useCrt = 0;
 		m_unk0x249f4 = 0;
 		m_unk0x24870 = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ef630
-int cSoundManager::FUN_004ef630(HRESULT p_result)
+int cPS2SoundInterface::FUN_004ef630(HRESULT p_result)
 {
 	switch (p_result) {
 	case 0x80004002:

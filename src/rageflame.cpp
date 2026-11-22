@@ -28,14 +28,14 @@ float g_unk0x572698 = 1.0f / g_unk0x532f18;
 float g_unk0x572694 = g_unk0x532f18 * g_unk0x532f18;
 
 // FUNCTION: LEGORACERS2 0x475c90
-cRageFlame::cRageFlame() : m_count(0), m_mesh(0)
+cEffectFlameTrails::cEffectFlameTrails() : m_count(0), m_mesh(0)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x475fe0
-void cRageFlame::VTable0x10()
+void cEffectFlameTrails::VTable0x10()
 {
-	sModelMesh* mesh = m_mesh;
+	cRenderGroup* mesh = m_mesh;
 	if (mesh) {
 		delete mesh;
 		m_mesh = 0;
@@ -49,7 +49,7 @@ void cRageFlame::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x476040
-void cRageFlame::FUN_00476040()
+void cEffectFlameTrails::FUN_00476040()
 {
 	m_count = 0;
 	m_frame = 0;
@@ -60,7 +60,7 @@ void cRageFlame::FUN_00476040()
 }
 
 // FUNCTION: LEGORACERS2 0x4761e0
-void cRageFlame::VTable0x08()
+void cEffectFlameTrails::VTable0x08()
 {
 	if (m_count > 0) {
 		cRageRenderer* sub = (cRageRenderer*) g_renderer->m_unk0x7c;
@@ -70,7 +70,7 @@ void cRageFlame::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x476090
-int cRageFlame::VTable0x04()
+int cEffectFlameTrails::VTable0x04()
 {
 	float dt = g_unk0x5790d0;
 	m_frame += m_frameStep;
@@ -211,7 +211,7 @@ struct sFlameMeshFlagByte {
 // share, measured: 4 more helper sites = a loop of direct constructor calls, 5 = the
 // iterator). The three count / id stores, the two flag stores and the index pointer go through
 // accessor-style helpers; which accessors the original really had is unknown.
-inline void FUN_inline_FlameSetFlag(sModelMesh* p_mesh, int p_flag)
+inline void FUN_inline_FlameSetFlag(cRenderGroup* p_mesh, int p_flag)
 {
 	((sFlameMeshFlagByte*) &p_mesh->m_flags)->m_unk0 |= p_flag;
 }
@@ -225,7 +225,7 @@ inline short* FUN_inline_FlameIndices(cIndexBufferView* p_ib)
 
 // Builds the mesh (15 triangle pairs of index data, 48 vertices), the material and the textures.
 // FUNCTION: LEGORACERS2 0x475ce0
-void cRageFlame::Initialise()
+void cEffectFlameTrails::Initialise()
 {
 	int i = 0;
 	sMaterialInfo material;
@@ -243,7 +243,7 @@ void cRageFlame::Initialise()
 		m_textures[i] = g_renderer->FUN_004c0b70(name, 0, -1, 1, 1);
 	}
 
-	m_mesh = new sModelMesh;
+	m_mesh = new cRenderGroup;
 	FUN_inline_FlameSetShort(&m_mesh->m_unk0x02, 0x30);
 	FUN_inline_FlameSetShort(&m_mesh->m_unk0x00, 0x3c);
 	FUN_inline_FlameSetShort(&m_mesh->m_unk0x04, m_material);
@@ -292,7 +292,7 @@ struct sRageLights {
 };
 
 // FUNCTION: LEGORACERS2 0x476220
-void cRageFlame::VTable0x0c(int p_a)
+void cEffectFlameTrails::VTable0x0c(int p_a)
 {
 	cRageVertexBuffer* vb = (cRageVertexBuffer*) m_mesh->m_unk0x0c;
 	sRageLights lights;
@@ -401,7 +401,7 @@ void cRageFlame::VTable0x0c(int p_a)
 
 // Adds a point to the trail of an owner (or starts one): the owner passes its pointer as an id.
 // FUNCTION: LEGORACERS2 0x4766c0
-void cRageFlame::FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag)
+void cEffectFlameTrails::FUN_004766c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag)
 {
 	int i = 0;
 	m_unk0x443c = 1;
@@ -466,7 +466,7 @@ inline float FUN_inline_AbsBits(float p_x)
 
 // Starts a new trail, continuing prev if there is one.
 // FUNCTION: LEGORACERS2 0x4767c0
-void cRageFlame::FUN_004767c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag, sRageFlameTrail* p_prev)
+void cEffectFlameTrails::FUN_004767c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int p_flag, sRageFlameTrail* p_prev)
 {
 	if (m_count == 0x20) {
 		return;
@@ -535,7 +535,7 @@ void cRageFlame::FUN_004767c0(sVec3* p_pos, sVec3* p_dir, cUnk0x54* p_owner, int
 
 // Appends a point to an existing trail, or replaces its last one when it is close.
 // FUNCTION: LEGORACERS2 0x476a90
-void cRageFlame::FUN_00476a90(sVec3* p_pos, sVec3* p_dir, int p_flag, sRageFlameTrail* p_trail)
+void cEffectFlameTrails::FUN_00476a90(sVec3* p_pos, sVec3* p_dir, int p_flag, sRageFlameTrail* p_trail)
 {
 	short count = p_trail->m_count;
 	sRageFlamePoint* second = &p_trail->m_points[count - 2];
@@ -607,7 +607,7 @@ static inline void FUN_inline_FlameCross(sVec3& p_t, const sVec3& p_a, const sVe
 	p_t.m_x = x;
 }
 // FUNCTION: LEGORACERS2 0x476dd0
-void cRageFlame::FUN_00476dd0(sVec3* p_dir, sRageFlameTrail* p_trail)
+void cEffectFlameTrails::FUN_00476dd0(sVec3* p_dir, sRageFlameTrail* p_trail)
 {
 	sRageFlamePoint* point = &p_trail->m_points[p_trail->m_count - 1];
 	sVec3 delta = point->m_pos;
@@ -640,7 +640,7 @@ inline float FUN_inline_FlameLenSq(const sVec3& p_v)
 // Whether a direction is steep: its normalised vertical part (the dot product with the up axis) is
 // above 0.75. The original keeps all three scaled components stored, as a dot product reads them.
 // FUNCTION: LEGORACERS2 0x476d40
-int cRageFlame::FUN_00476d40(sVec3 p_dir)
+int cEffectFlameTrails::FUN_00476d40(sVec3 p_dir)
 {
 	float lenSq = FUN_inline_FlameLenSq(p_dir);
 	if (lenSq > 0.0001f) {

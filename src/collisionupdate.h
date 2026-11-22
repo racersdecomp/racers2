@@ -26,7 +26,7 @@ public:
 	virtual int VTable0x18();
 
 	cObject* m_owner;           // 0x04
-	cUnk0x4d7eb0* m_body;       // 0x08
+	cCollisionObject* m_body;       // 0x08
 	sUnk0x54Flags m_unk0x0c;    // 0x0c
 };
 

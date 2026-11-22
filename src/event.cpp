@@ -40,7 +40,7 @@ sEventDesc* sEventDesc::FUN_00480440()
 }
 
 // FUNCTION: LEGORACERS2 0x480480
-cEvent0x53336c::cEvent0x53336c(sEventDesc* p_desc)
+cCinematicEvent::cCinematicEvent(sEventDesc* p_desc)
 	: cEvent(1, p_desc), m_shot(), m_unk0x6c(p_desc->m_unk0x14), m_unk0x70(p_desc->m_unk0x18),
 	  m_unk0x74(0), m_unk0x78(0)
 {
@@ -56,9 +56,9 @@ cEvent0x53336c::cEvent0x53336c(sEventDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x480540
-void cEvent0x53336c::VTable0x00()
+void cCinematicEvent::VTable0x00()
 {
-	cCinematicManager* camera = FUN_0045ba20();
+	cCinematicDirector* camera = FUN_0045ba20();
 	int v = ((sEventPlayerRec*) gpRaceData)[m_list->m_unk0x60->m_unk0x58].m_unk0x5c;
 	if (m_unk0x6c < 0xc) {
 		cEventObject* o = (cEventObject*) m_list->FUN_004801a0(m_unk0x6c);
@@ -74,7 +74,7 @@ void cEvent0x53336c::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x4805d0
-void cEvent0x53336c::VTable0x04()
+void cCinematicEvent::VTable0x04()
 {
 	if (m_shot.m_unk0x58 == 0.0f) {
 		m_shot.m_unk0x58 = ((cEventList*) m_list)->FUN_0047d0b0(m_time, 1) - m_time;
@@ -163,7 +163,7 @@ struct sEvDesc : public sPlacementDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x4806f0
-cUnk0x54* cEvent0x53336c::FUN_004806f0(cObject* p_object)
+cUnk0x54* cCinematicEvent::FUN_004806f0(cObject* p_object)
 {
 	if (p_object != 0) {
 		sEvDesc desc(((cEventObject*) p_object)->m_pos, sEvQuatV(sEvVec3(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f);
@@ -173,7 +173,7 @@ cUnk0x54* cEvent0x53336c::FUN_004806f0(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4807d0
-cEventBuffer* cEvent0x53336c::FUN_004807d0(int p_a)
+cEventBuffer* cCinematicEvent::FUN_004807d0(int p_a)
 {
 	cEventBuffer* buffer = new cEventBuffer;
 	buffer->FUN_0045dc40((cObject*) p_a);
@@ -181,7 +181,7 @@ cEventBuffer* cEvent0x53336c::FUN_004807d0(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x480800
-void cEvent0x53336c::VTable0x08()
+void cCinematicEvent::VTable0x08()
 {
 	if (m_shot.m_unk0x4c && m_unk0x78) {
 		if (m_shot.m_unk0x4c) {
@@ -203,27 +203,27 @@ void cEvent0x53336c::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x480860
-void cEvent0x53336c::VTable0x0c(float p_scale)
+void cCinematicEvent::VTable0x0c(float p_scale)
 {
 	m_shot.m_unk0x54 = p_scale * m_shot.m_unk0x54;
 	m_shot.m_unk0x58 = p_scale * m_shot.m_unk0x58;
 }
 
 // FUNCTION: LEGORACERS2 0x480880
-cEvent0x53337c::cEvent0x53337c(sEventDesc* p_desc)
+cTextBoxEvent::cTextBoxEvent(sEventDesc* p_desc)
 	: cEvent(2, p_desc), m_unk0x10(p_desc->m_unk0x08), m_name(*(sName24*) &p_desc->m_unk0x0c),
 	  m_unk0x2c(p_desc->m_unk0x24.m_x)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4808d0
-void cEvent0x53337c::VTable0x04()
+void cTextBoxEvent::VTable0x04()
 {
 	if (m_unk0x2c < 0.0f) {
 		m_unk0x2c = ((cEventList*) m_list)->FUN_0047d0b0(m_time, 2) - m_unk0x2c;
 	}
 
-	cLocalisation* table = g_unk0x679b70;
+	cLocalisationStringsManager* table = g_unk0x679b70;
 	float f = g_unk0x55448c->FUN_00439060();
 	int out;
 	table->FUN_004b7910(m_name.m_name, (wchar_t**) &out);
@@ -237,7 +237,7 @@ void cEvent0x53337c::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x4809b0
-void cEvent0x53337c::VTable0x00()
+void cTextBoxEvent::VTable0x00()
 {
 	if (m_unk0x10 == -1) {
 		m_unk0x10 = 0x3d;
@@ -247,38 +247,38 @@ void cEvent0x53337c::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x4809e0
-cEvent0x53338c::cEvent0x53338c(sEventDesc* p_desc)
+cAnimationEvent::cAnimationEvent(sEventDesc* p_desc)
 	: cEvent(3, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_name(*(sName24*) &p_desc->m_unk0x0c),
 	  m_unk0x2c(p_desc->m_unk0x24.m_x), m_unk0x30(p_desc->m_unk0x24.m_y)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480a30
-void cEvent0x53338c::VTable0x00()
+void cAnimationEvent::VTable0x00()
 {
 	m_unk0x10->FUN_0047c780(&m_name, m_unk0x30, m_unk0x2c);
 }
 
 // FUNCTION: LEGORACERS2 0x480a50
-void cEvent0x53338c::VTable0x0c(float p_scale)
+void cAnimationEvent::VTable0x0c(float p_scale)
 {
 	m_unk0x2c = p_scale * m_unk0x2c;
 	m_unk0x30 = m_unk0x30 / p_scale;
 }
 
 // FUNCTION: LEGORACERS2 0x480a70
-cEvent0x53339c::cEvent0x53339c(sEventDesc* p_desc) : cEvent(4, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c), m_unk0x18(*(float*) &p_desc->m_unk0x10)
+cExpressionEvent::cExpressionEvent(sEventDesc* p_desc) : cEvent(4, p_desc), m_unk0x10((cEventActor*) p_desc->m_unk0x08), m_unk0x14(p_desc->m_unk0x0c), m_unk0x18(*(float*) &p_desc->m_unk0x10)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x480ab0
-void cEvent0x53339c::VTable0x00()
+void cExpressionEvent::VTable0x00()
 {
 	m_unk0x10->FUN_0047c870(m_unk0x14, m_unk0x18);
 }
 
 // FUNCTION: LEGORACERS2 0x480ad0
-void cEvent0x53339c::VTable0x0c(float p_scale)
+void cExpressionEvent::VTable0x0c(float p_scale)
 {
 	m_unk0x18 = p_scale * m_unk0x18;
 }
@@ -396,7 +396,7 @@ void cEvent0x53342c::VTable0x00()
 		flags |= 2;
 	}
 
-	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x10->FUN_inline_Body()->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x10->FUN_inline_Body()->m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x480e50

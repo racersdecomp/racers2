@@ -25,10 +25,10 @@ struct sModeObjectDesc {
 // States: 0 idle off, 1 waiting for the timer, 2 demo running, 3 unused.
 // SIZE 0x6c
 // VTABLE: LEGORACERS2 0x52f4c0
-class cAttractMode : public cObject {
+class cDemoManager : public cObject {
 public:
-	cAttractMode();
-	virtual ~cAttractMode();
+	cDemoManager();
+	virtual ~cDemoManager();
 	void FUN_004a2f10() { cObject::FUN_004a2f10(); }  // slot 4, 0x43a3c0 (shared jmp thunk)
 	virtual int VTable0x18(float p_dt);               // slot 6, 0x406b30
 	void FUN_004a2fe0() { cObject::FUN_004a2fe0(); }  // slot 7, 0x4ba270 (shared jmp thunk)
@@ -44,7 +44,7 @@ public:
 	int m_state;        // 0x58
 	int m_demoIndex;    // 0x5c next entry of the demo table, 0 - 4
 	float m_timer;      // 0x60 seconds left
-	cOverlayText* m_text;   // 0x64
+	cTextString* m_text;   // 0x64
 	int m_unk0x68;          // 0x68 not used by this unit (the original allocates 0x6c bytes: 0x407250)
 };
 

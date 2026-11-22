@@ -14,7 +14,7 @@
 const float g_backdropFadeTime = 0.5f;
 
 // FUNCTION: LEGORACERS2 0x4267c0
-cBackdrop::cBackdrop()
+cSecondaryBackGroundManager::cSecondaryBackGroundManager()
 {
 	for (int i = 0; i < 8; i++) {
 		m_sprites[i] = 0;
@@ -22,7 +22,7 @@ cBackdrop::cBackdrop()
 }
 
 // FUNCTION: LEGORACERS2 0x4267e0
-void cBackdrop::FUN_004267e0()
+void cSecondaryBackGroundManager::FUN_004267e0()
 {
 	m_mode = 0;
 	m_fading = 0;
@@ -33,7 +33,7 @@ void cBackdrop::FUN_004267e0()
 }
 
 // FUNCTION: LEGORACERS2 0x426800
-void cBackdrop::FUN_00426800()
+void cSecondaryBackGroundManager::FUN_00426800()
 {
 	if (m_created) {
 		g_unk0x554488->FUN_00436f20();
@@ -42,7 +42,7 @@ void cBackdrop::FUN_00426800()
 }
 
 // FUNCTION: LEGORACERS2 0x426820
-void cBackdrop::FUN_00426820(float p_dt)
+void cSecondaryBackGroundManager::FUN_00426820(float p_dt)
 {
 	if (m_mode != 0 && m_created != 0) {
 		if (m_mode == 2) {
@@ -109,7 +109,7 @@ void cBackdrop::FUN_00426820(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x426a30
-void cBackdrop::FUN_00426a30()
+void cSecondaryBackGroundManager::FUN_00426a30()
 {
 	if (m_created == 0) {
 		m_created = 1;
@@ -137,7 +137,7 @@ void cBackdrop::FUN_00426a30()
 }
 
 // FUNCTION: LEGORACERS2 0x426b60
-void cBackdrop::FUN_00426b60()
+void cSecondaryBackGroundManager::FUN_00426b60()
 {
 	if (m_created) {
 		for (int i = 7; i >= 0; i--) {
@@ -152,7 +152,7 @@ void cBackdrop::FUN_00426b60()
 }
 
 // FUNCTION: LEGORACERS2 0x426bb0
-void cBackdrop::FUN_00426bb0(int p_mode)
+void cSecondaryBackGroundManager::FUN_00426bb0(int p_mode)
 {
 	m_mode = p_mode;
 	if (!p_mode) {
@@ -162,7 +162,7 @@ void cBackdrop::FUN_00426bb0(int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x426bd0
-void cBackdrop::FUN_00426bd0()
+void cSecondaryBackGroundManager::FUN_00426bd0()
 {
 	for (int i = 0; i < 8; i++) {
 		if (m_sprites[i]) {
@@ -173,7 +173,7 @@ void cBackdrop::FUN_00426bd0()
 }
 
 // FUNCTION: LEGORACERS2 0x426c00
-int cBackdrop::FUN_00426c00()
+int cSecondaryBackGroundManager::FUN_00426c00()
 {
 	int state = g_unk0x5544a8->m_target;
 	if (gpRaceData->m_unk0x00 == 1 && state != 1) {

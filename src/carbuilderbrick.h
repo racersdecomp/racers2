@@ -11,10 +11,10 @@
 // SIZE 0x104
 // VTABLE: LEGORACERS2 0x52f368 cObject
 // VTABLE: LEGORACERS2 0x52f318 cUnk0x54
-class cCarBuilderBrick : public cGeneralStatic {
+class cLegoBrickObject : public cGeneralStatic {
 public:
-	cCarBuilderBrick(sObjectDesc* p_desc);
-	~cCarBuilderBrick();
+	cLegoBrickObject(sObjectDesc* p_desc);
+	~cLegoBrickObject();
 
 	void FUN_004a2f10();                          // vtable+0x10
 	int VTable0x18(float p_time);                   // vtable+0x18 (p_time is a float)

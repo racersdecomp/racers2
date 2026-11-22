@@ -7,46 +7,46 @@
 // dynamic initialiser of this unit's copy of g_twoPi (0x6e4e78), from maths.h. Not annotated.
 
 // FUNCTION: LEGORACERS2 0x4f5140
-cCollisionList::cCollisionList(cListPool* p_pool) : cPtrList(p_pool, 0)
+scInfoList::scInfoList(cListPool* p_pool) : scListPtr(p_pool, 0)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4f5160
-int cCollisionList::FUN_004f5160(sCollisionEntry* p_item)
+int scInfoList::FUN_004f5160(scPartitionerInfo* p_item)
 {
-	return IndexOf(cPtrList::Insert((int) p_item));
+	return IndexOf(scListPtr::Insert((int) p_item));
 }
 
 // FUNCTION: LEGORACERS2 0x4f5180
-int cCollisionList::FUN_004f5180(sCollisionEntry* p_item)
+int scInfoList::FUN_004f5180(scPartitionerInfo* p_item)
 {
 	Remove((int) p_item);
 	return -1;
 }
 
 // FUNCTION: LEGORACERS2 0x4f5190
-sCollisionEntry* cCollisionList::FUN_004f5190(int p_index)
+scPartitionerInfo* scInfoList::FUN_004f5190(int p_index)
 {
-	return (sCollisionEntry*) GetData(p_index);
+	return (scPartitionerInfo*) GetData(p_index);
 }
 
 // FUNCTION: LEGORACERS2 0x4f51a0
-cUnk0x4d7eb0* cCollisionList::FUN_004f51a0(int p_index)
+cCollisionObject* scInfoList::FUN_004f51a0(int p_index)
 {
 	return FUN_004f5190(p_index)->m_body;
 }
 
 // FUNCTION: LEGORACERS2 0x4f51b0
-cUnk0x679e38::cUnk0x679e38(int p_a, sVec3* p_b, float p_c, int p_poolSize, int p_d, int p_unused)
+scPartitioner::scPartitioner(int p_a, sVec3* p_b, float p_c, int p_poolSize, int p_d, int p_unused)
 {
 	m_unk0x0c = new cListPool(p_poolSize);
-	m_unk0x08 = new cCollisionList(m_unk0x0c);
+	m_unk0x08 = new scInfoList(m_unk0x0c);
 	m_unk0x00 = new cCollisionGrid(p_a, p_b, p_c, p_d, m_unk0x0c);
 	m_unk0x04 = new cBroadPhase(0x200, m_unk0x0c, m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x4f5260
-int cUnk0x679e38::FUN_004f5260(sCollisionEntry* p_item)
+int scPartitioner::FUN_004f5260(scPartitionerInfo* p_item)
 {
 	int handle = m_unk0x08->FUN_004f5160(p_item);
 	if (handle != -1) {
@@ -57,7 +57,7 @@ int cUnk0x679e38::FUN_004f5260(sCollisionEntry* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5290
-int cUnk0x679e38::FUN_004f5290(sCollisionEntry* p_item)
+int scPartitioner::FUN_004f5290(scPartitionerInfo* p_item)
 {
 	int handle = m_unk0x08->FUN_004f5160(p_item);
 	if (handle != -1) {
@@ -70,14 +70,14 @@ int cUnk0x679e38::FUN_004f5290(sCollisionEntry* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4f52d0
-int cUnk0x679e38::FUN_004f52d0(sCollisionEntry* p_item)
+int scPartitioner::FUN_004f52d0(scPartitionerInfo* p_item)
 {
 	m_unk0x00->Remove(p_item);
 	return m_unk0x08->FUN_004f5180(p_item);
 }
 
 // FUNCTION: LEGORACERS2 0x4f52f0
-int cUnk0x679e38::FUN_004f52f0(sCollisionEntry* p_item)
+int scPartitioner::FUN_004f52f0(scPartitionerInfo* p_item)
 {
 	cBroadPhase* other = m_unk0x04;
 
@@ -93,13 +93,13 @@ int cUnk0x679e38::FUN_004f52f0(sCollisionEntry* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5330
-void cUnk0x679e38::FUN_004f5330(sCollisionEntry* p_item)
+void scPartitioner::FUN_004f5330(scPartitionerInfo* p_item)
 {
 	m_unk0x00->Move(p_item);
 }
 
 // FUNCTION: LEGORACERS2 0x4f5340
-void cUnk0x679e38::FUN_004f5340(sCollisionEntry* p_item)
+void scPartitioner::FUN_004f5340(scPartitionerInfo* p_item)
 {
 	cBroadPhase* other = m_unk0x04;
 	other->m_x.Resort(p_item->m_nodeX);
@@ -107,7 +107,7 @@ void cUnk0x679e38::FUN_004f5340(sCollisionEntry* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5370
-void cUnk0x679e38::FUN_004f5370()
+void scPartitioner::FUN_004f5370()
 {
 	pCollisionManager->m_count = 0;
 	m_unk0x00->FUN_005088b0(m_unk0x04);
@@ -115,17 +115,17 @@ void cUnk0x679e38::FUN_004f5370()
 }
 
 // FUNCTION: LEGORACERS2 0x4f53a0
-int cUnk0x679e38::FUN_004f53a0(sVec3* p_centre, float p_radius, int p_a)
+int scPartitioner::FUN_004f53a0(sVec3* p_centre, float p_radius, int p_a)
 {
-	sCollisionEntry volume(p_centre, p_radius);
+	scPartitionerInfo volume(p_centre, p_radius);
 	int result = m_unk0x04->Query(&volume, (sCollisionShape**) p_a);
 	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x4f53e0
-int cUnk0x679e38::FUN_004f53e0(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result)
+int scPartitioner::FUN_004f53e0(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result)
 {
-	sCollisionEntry volume(p_start, p_end);
+	scPartitionerInfo volume(p_start, p_end);
 	sVec3 dir = *p_end;
 	dir.m_x -= p_start->m_x;
 	dir.m_y -= p_start->m_y;

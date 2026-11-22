@@ -92,7 +92,7 @@ const sComboStep* g_cheatSequences[16] = {
 	g_cheatSequence15
 };
 
-// The command line switch tested by cCheatInput::FUN_004178a0. It must directly follow the sequence
+// The command line switch tested by cLegoCheatDetector::FUN_004178a0. It must directly follow the sequence
 // table: FUN_004175d0 uses its address as the table's end (defined here, after the table, so that our
 // .data has the same adjacency; standalone build, notes/workers/sb1.md).
 // GLOBAL: LEGORACERS2 0x53ecc8
@@ -100,7 +100,7 @@ char g_cheatSwitch[] = "fol";
 int FUN_004b4a60(const char* p_switch); // is a command line switch present
 
 // FUNCTION: LEGORACERS2 0x4175d0
-void cCheatInput::FUN_004175d0()
+void cLegoCheatDetector::FUN_004175d0()
 {
 	// Both bounds strength-reduce to &g_cheatSequences[16], i.e. the address of g_cheatSwitch.
 	for (int i = 0; i < 16; i++) {
@@ -121,14 +121,14 @@ void cCheatInput::FUN_004175d0()
 }
 
 // FUNCTION: LEGORACERS2 0x417630
-void cCheatInput::FUN_00417630()
+void cLegoCheatDetector::FUN_00417630()
 {
 	m_head = -1;
 	m_tail = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x417640
-void cCheatInput::FUN_00417640(cInputState* p_input)
+void cLegoCheatDetector::FUN_00417640(cSecondaryControls* p_input)
 {
 	sInputDeviceRecord rec;
 	rec.m_stickPressed = 0;
@@ -161,7 +161,7 @@ void cCheatInput::FUN_00417640(cInputState* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x417700
-void cCheatInput::FUN_00417700(int p_key, int p_stick)
+void cLegoCheatDetector::FUN_00417700(int p_key, int p_stick)
 {
 	if (m_head == -1) {
 		m_head = 0;
@@ -187,7 +187,7 @@ void cCheatInput::FUN_00417700(int p_key, int p_stick)
 }
 
 // FUNCTION: LEGORACERS2 0x417790
-void cCheatInput::FUN_00417790()
+void cLegoCheatDetector::FUN_00417790()
 {
 	if (m_tail != -1) {
 		float now = FUN_00434150();
@@ -248,7 +248,7 @@ void cCheatInput::FUN_00417790()
 }
 
 // FUNCTION: LEGORACERS2 0x4178a0
-void cCheatInput::FUN_004178a0(int p_cheat)
+void cLegoCheatDetector::FUN_004178a0(int p_cheat)
 {
 	if (gpRaceData->m_unk0x04 != 0 && g_unk0x554484->FUN_00411eb0(p_cheat) != 0) {
 		goto notify;
@@ -270,7 +270,7 @@ void cCheatInput::FUN_004178a0(int p_cheat)
 	case 6:
 	case 7:
 	case 8: {
-		sUnlockSet* manager = &gpGameData->m_unlocks;
+		cTrackLockData* manager = &gpGameData->m_unlocks;
 		int device = p_cheat - 4;
 		if (manager->FUN_0042b200(device)) {
 			return;

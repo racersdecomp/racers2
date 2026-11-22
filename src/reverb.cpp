@@ -20,7 +20,7 @@ cReverbArea::cReverbArea(sObjectDesc* p_desc)
 	  m_effect(((sReverbAreaParams*) &p_desc->m_placement)->m_effect),
 	  m_unk0x64(((sReverbAreaParams*) &p_desc->m_placement)->m_unk0x40), m_numGateways(0)
 {
-	cReverbManager* manager = g_unk0x5544bc;
+	cReverbAreaManager* manager = g_unk0x5544bc;
 	manager->m_areas[manager->m_numAreas] = this;
 	manager->m_numAreas++;
 }
@@ -191,13 +191,13 @@ int cReverbArea::FUN_0043d6c0(const sVec3* p_start, const sVec3* p_dir, const sV
 }
 
 // FUNCTION: LEGORACERS2 0x43d720
-cReverbManager::cReverbManager(sObjectDesc* p_desc) : cObject(0xd, p_desc, 0)
+cReverbAreaManager::cReverbAreaManager(sObjectDesc* p_desc) : cObject(0xd, p_desc, 0)
 {
 	FUN_0043d750();
 }
 
 // FUNCTION: LEGORACERS2 0x43d750
-void cReverbManager::FUN_0043d750()
+void cReverbAreaManager::FUN_0043d750()
 {
 	m_numAreas = 0;
 	m_unk0x7c = 0.0f;
@@ -215,7 +215,7 @@ void cReverbManager::FUN_0043d750()
 }
 
 // FUNCTION: LEGORACERS2 0x43d7b0
-void cReverbManager::FUN_0043d7b0(int p_effect, float p_a, float p_b)
+void cReverbAreaManager::FUN_0043d7b0(int p_effect, float p_a, float p_b)
 {
 	m_defaultEffect = p_effect;
 	m_unk0x7c = p_a;
@@ -235,7 +235,7 @@ void cReverbManager::FUN_0043d7b0(int p_effect, float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x43d830
-int cReverbManager::FUN_0043d830(cObject* p_listener)
+int cReverbAreaManager::FUN_0043d830(cObject* p_listener)
 {
 	for (int i = 0; i < 2; i++) {
 		if (!m_listeners[i]) {
@@ -251,7 +251,7 @@ int cReverbManager::FUN_0043d830(cObject* p_listener)
 }
 
 // FUNCTION: LEGORACERS2 0x43d870
-int cReverbManager::FUN_0043d870(int p_index, sVec3 p_pos)
+int cReverbAreaManager::FUN_0043d870(int p_index, sVec3 p_pos)
 {
 	p_pos -= m_lastPos[p_index];
 
@@ -263,7 +263,7 @@ int cReverbManager::FUN_0043d870(int p_index, sVec3 p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x43dad0
-void cReverbManager::FUN_0043dad0(int p_index, cReverbArea* p_area)
+void cReverbAreaManager::FUN_0043dad0(int p_index, cReverbArea* p_area)
 {
 	if (m_current[p_index] != p_area) {
 		m_current[p_index] = p_area;
@@ -276,7 +276,7 @@ void cReverbManager::FUN_0043dad0(int p_index, cReverbArea* p_area)
 }
 
 // FUNCTION: LEGORACERS2 0x43db30
-void cReverbManager::FUN_0043db30(int p_index, int p_flag)
+void cReverbAreaManager::FUN_0043db30(int p_index, int p_flag)
 {
 	if (p_flag != 0 || m_current[p_index] != 0) {
 		m_current[p_index] = 0;
@@ -289,14 +289,14 @@ void cReverbManager::FUN_0043db30(int p_index, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x43dba0
-void cReverbManager::FUN_0043dba0()
+void cReverbAreaManager::FUN_0043dba0()
 {
 	m_currentEffect = 1;
 	FUN_004af2f0(1)->VTable0x28(0, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x43dbc0
-void cReverbManager::FUN_0043dbc0()
+void cReverbAreaManager::FUN_0043dbc0()
 {
 	cReverbArea* area = m_current[0];
 	if (area != 0) {
@@ -309,7 +309,7 @@ void cReverbManager::FUN_0043dbc0()
 }
 
 // FUNCTION: LEGORACERS2 0x43dbf0
-void cReverbManager::FUN_0043dbf0(int p_index, const sVec3* p_pos)
+void cReverbAreaManager::FUN_0043dbf0(int p_index, const sVec3* p_pos)
 {
 	cReverbArea* area = FUN_0043dc40(p_pos);
 	if (area == 0) {
@@ -321,13 +321,13 @@ void cReverbManager::FUN_0043dbf0(int p_index, const sVec3* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x43dc30
-void cReverbManager::FUN_0043dc30()
+void cReverbAreaManager::FUN_0043dc30()
 {
 	m_unk0xb4 = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x43dc40
-cReverbArea* cReverbManager::FUN_0043dc40(const sVec3* p_pos)
+cReverbArea* cReverbAreaManager::FUN_0043dc40(const sVec3* p_pos)
 {
 	int flag;
 	cUnk0x4c4140* unk = (cUnk0x4c4140*) gpRaceData->m_unk0x48;
@@ -399,7 +399,7 @@ void cReverbInit::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x43d8d0
-int cReverbManager::VTable0x18(float p_time)
+int cReverbAreaManager::VTable0x18(float p_time)
 {
 	if (g_unk0x554450 < 3) {
 		return 0;

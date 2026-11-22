@@ -2,11 +2,11 @@
 
 #include "maths.h"
 
-// Compilation unit 0x4cdd50 - 0x4ce3a0: sUnk0x4cdd70, one end of a cUnk0x531adc. 0x4cdd50 (jmp
+// Compilation unit 0x4cdd50 - 0x4ce3a0: cMaterialPoint, one end of a cUnk0x531adc. 0x4cdd50 (jmp
 // thunk) / 0x4cdd60: the compiler-generated maths.h 2 pi initialiser (not annotated).
 
 // FUNCTION: LEGORACERS2 0x4cdd70
-void sUnk0x4cdd70::FUN_004cdd70(const sUnk0x4cdd70Attach* p_attach, int p_static)
+void cMaterialPoint::FUN_004cdd70(const sUnk0x4cdd70Attach* p_attach, int p_static)
 {
 	if (!p_attach) {
 		m_body = 0;
@@ -26,7 +26,7 @@ void sUnk0x4cdd70::FUN_004cdd70(const sUnk0x4cdd70Attach* p_attach, int p_static
 }
 
 // FUNCTION: LEGORACERS2 0x4cde00
-void sUnk0x4cdd70::FUN_004cde00(const sUnk0x4cdd70Attach* p_attach)
+void cMaterialPoint::FUN_004cde00(const sUnk0x4cdd70Attach* p_attach)
 {
 	if (p_attach) {
 		FUN_004cdd70(p_attach, 0);
@@ -38,7 +38,7 @@ void sUnk0x4cdd70::FUN_004cde00(const sUnk0x4cdd70Attach* p_attach)
 }
 
 // FUNCTION: LEGORACERS2 0x4cde60
-void sUnk0x4cdd70::FUN_004cde60(sVec3* p_out)
+void cMaterialPoint::FUN_004cde60(sVec3* p_out)
 {
 	if (m_static) {
 		*p_out = m_local;
@@ -50,7 +50,7 @@ void sUnk0x4cdd70::FUN_004cde60(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4cdec0
-void sUnk0x4cdd70::FUN_004cdec0()
+void cMaterialPoint::FUN_004cdec0()
 {
 	if (m_static) {
 		m_unk0x1c = m_local;
@@ -62,7 +62,7 @@ void sUnk0x4cdd70::FUN_004cdec0()
 }
 
 // FUNCTION: LEGORACERS2 0x4cdf10
-void sUnk0x4cdd70::FUN_004cdf10(sVec3* p_out)
+void cMaterialPoint::FUN_004cdf10(sVec3* p_out)
 {
 	if (m_static) {
 		*p_out = sVec3Init(0, 0, 0);
@@ -76,7 +76,7 @@ void sUnk0x4cdd70::FUN_004cdf10(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4cdff0
-void sUnk0x4cdd70::FUN_004cdff0()
+void cMaterialPoint::FUN_004cdff0()
 {
 	if (m_static) {
 		m_unk0x10 = sVec3Init(0, 0, 0);
@@ -97,7 +97,7 @@ void sUnk0x4cdd70::FUN_004cdff0()
 }
 
 // FUNCTION: LEGORACERS2 0x4ce1c0
-void sUnk0x4cdd70::FUN_004ce1c0(sVec3* p_out)
+void cMaterialPoint::FUN_004ce1c0(sVec3* p_out)
 {
 	cUnk0x54RigidView* body = m_body;
 	if (m_static || body->FUN_inline_IsFrozen()) {
@@ -120,7 +120,7 @@ void sUnk0x4cdd70::FUN_004ce1c0(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4ce300
-void sUnk0x4cdd70::FUN_004ce300(sMatrix33* p_out)
+void cMaterialPoint::FUN_004ce300(sMatrix33* p_out)
 {
 	if (m_static) {
 		FUN_inline_SetDiagonal(p_out, 0.0f);

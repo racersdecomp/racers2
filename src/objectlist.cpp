@@ -79,7 +79,7 @@ cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cUnk0x54* p_unk0x54)
 // FUNCTION: LEGORACERS2 0x4a2ed0
 cObject::~cObject()
 {
-	if (cMemManager::GetInstance()->m_unk0x0c == 0) {
+	if (cMemorySystem::GetInstance()->m_unk0x0c == 0) {
 		cUnk0x4af2f0* sound = FUN_004af2f0(0);
 		if (sound) {
 			sound->VTable0x40(this);
@@ -186,7 +186,7 @@ void cObject::VTable0x48(int p_a)
 		float tmp = m_unk0x48->m_unk0x08->m_radius;
 		float radius = tmp;
 		m_unk0x50 = radius;
-		((cUnk0x67bafc*) p_a)->FUN_004d40a0(&m_unk0x48->m_pos, radius, &m_unk0x4c);
+		((cOcclusionDeterminer*) p_a)->FUN_004d40a0(&m_unk0x48->m_pos, radius, &m_unk0x4c);
 	}
 }
 
@@ -224,7 +224,7 @@ void cObjectList::FUN_004a3170(unsigned int p_capacity)
 		p_capacity = FUN_0049a760()->VTable0x64();
 	}
 
-	cObject** list = (cObject**) cMemManager::GetInstance()->Alloc(p_capacity * sizeof(cObject*), "Main Object List");
+	cObject** list = (cObject**) cMemorySystem::GetInstance()->Alloc(p_capacity * sizeof(cObject*), "Main Object List");
 
 	cObject** old = g_objectList;
 	for (int i = 0; i < g_objectCount; i++) {
@@ -232,7 +232,7 @@ void cObjectList::FUN_004a3170(unsigned int p_capacity)
 	}
 
 	if (!g_objectListIsStatic) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(g_objectList);
 	}
 
@@ -241,25 +241,25 @@ void cObjectList::FUN_004a3170(unsigned int p_capacity)
 	g_objectListCapacity = p_capacity;
 
 	if (g_physicalList) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(g_physicalList);
 	}
 
 	if (g_collidableList) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(g_collidableList);
 	}
 
-	g_physicalList = (cObject**) cMemManager::GetInstance()->Alloc(p_capacity * sizeof(cObject*), "Main physical List");
+	g_physicalList = (cObject**) cMemorySystem::GetInstance()->Alloc(p_capacity * sizeof(cObject*), "Main physical List");
 	g_collidableList =
-		(cObject**) cMemManager::GetInstance()->Alloc(p_capacity * sizeof(cObject*), "Main collidable List");
+		(cObject**) cMemorySystem::GetInstance()->Alloc(p_capacity * sizeof(cObject*), "Main collidable List");
 	g_objectListsValid = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4a3290
 void cObjectList::FUN_004a3290(cObject* p_object)
 {
-	if (g_objectListIsStatic && cMemManager::GetInstance()->g_unk0x578c9c == 1) {
+	if (g_objectListIsStatic && cMemorySystem::GetInstance()->g_unk0x578c9c == 1) {
 		FUN_004a3170(0);
 	}
 

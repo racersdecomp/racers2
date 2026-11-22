@@ -6,21 +6,21 @@
 // with the compiler-generated initialiser of this unit's g_twoPi (0x6f9974) at 0x4fae00 / 0x4fae10.
 
 // FUNCTION: LEGORACERS2 0x4fae20
-void cUnk0x4faef0::FUN_004fae20()
+void scTerrain::FUN_004fae20()
 {
 	m_mesh.FUN_004fb050();
 	m_mesh.FUN_004fb050();
 }
 
 // FUNCTION: LEGORACERS2 0x4fae40
-int cUnk0x4faef0::FUN_004fae40(void* p_a)
+int scTerrain::FUN_004fae40(void* p_a)
 {
 	m_unk0x00->FUN_004c4cb0(this, p_a, ((int*) p_a)[3]);
 	return m_mesh.m_numTris > 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4fae70
-int cUnk0x4faef0::FUN_004fae70(float* p_sphere, int p_b)
+int scTerrain::FUN_004fae70(float* p_sphere, int p_b)
 {
 	if (!FUN_004fae40(p_sphere)) {
 		return 0;
@@ -30,7 +30,7 @@ int cUnk0x4faef0::FUN_004fae70(float* p_sphere, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4faea0
-int cUnk0x4faef0::FUN_004faea0(sUnk0x5069e0Obj* p_a, int p_b)
+int scTerrain::FUN_004faea0(sUnk0x5069e0Obj* p_a, int p_b)
 {
 	sUnk0x4faea0Arg local;
 	p_a->FUN_005069e0(&local);
@@ -42,7 +42,7 @@ int cUnk0x4faef0::FUN_004faea0(sUnk0x5069e0Obj* p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4faef0
-void cUnk0x4faef0::FUN_004faef0(sUnk0x4faef0Owner* p_owner)
+void scTerrain::FUN_004faef0(sUnk0x4faef0Owner* p_owner)
 {
 	m_mesh.FUN_004fb080(0x5a, 0x90);
 	m_mesh.m_numVerts = 0x5a;
@@ -51,21 +51,21 @@ void cUnk0x4faef0::FUN_004faef0(sUnk0x4faef0Owner* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x4faf20
-int cUnk0x4faef0::FUN_004faf20(int p_a)
+int scTerrain::FUN_004faf20(int p_a)
 {
 	m_unk0x00->FUN_004c4140((sVec3*) p_a);
 	return p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4faf40
-int cUnk0x4faef0::FUN_004faf40(int p_a)
+int scTerrain::FUN_004faf40(int p_a)
 {
 	m_unk0x00->FUN_004c41a0((sVec3*) p_a);
 	return p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4faf60
-int cUnk0x4faef0::FUN_004faf60(float* p_a, float* p_b, sRayHit* p_c)
+int scTerrain::FUN_004faf60(float* p_a, float* p_b, sRayHit* p_c)
 {
 	sVec3 end = *(sVec3*) p_a;
 	float t = 1.0f;

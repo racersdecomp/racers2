@@ -49,9 +49,9 @@ struct sCharDbName {
 // The object is constructed in 0x407250 as gamemgr.h cGmObj0x9c (which carries the VTABLE annotation);
 // the overrides live here so that slot 4 really is the loader (an object built with a plain cObject-derived
 // placeholder never loaded the lists, found by tools/rt.sh: torso arrays null -> crash in 0x44e060).
-class cUnk0x554494 : public cObject {
+class cBodypartManager : public cObject {
 public:
-	cUnk0x554494(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
+	cBodypartManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
 
 	void FUN_004a2f10(); // slot 4: 0x44cd00, load the eight lists
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

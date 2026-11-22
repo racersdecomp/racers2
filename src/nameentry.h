@@ -22,10 +22,10 @@ public:
 	void FUN_00424d10(int p_on);                                                        // highlight the cursor
 	void FUN_004251e0(int* p_out, int* p_row, int* p_col);                              // keyboard keys
 	wchar_t* FUN_00425460();                                                            // the name once done
-	void FUN_00425480(int* p_row, int* p_col, cMouseCursor* p_cursor);                  // key under the pointer
+	void FUN_00425480(int* p_row, int* p_col, cMouseControl* p_cursor);                  // key under the pointer
 
 	virtual void VTable0x00();                                              // 0x425610: bounds
-	virtual void VTable0x04(sFont* p_font) { m_font = p_font; }             // 0x416b80
+	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }             // 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                            // 0x479030
 	virtual void VTable0x0c();                                              // 0x424b10: shut down
@@ -33,12 +33,12 @@ public:
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);       // 0x425560: clip
 
 	wchar_t m_name[10];            // 0x48
-	cOverlayText* m_nameText[8];   // 0x5c
-	cOverlayText* m_cursorText[8]; // 0x7c
+	cTextString* m_nameText[8];   // 0x5c
+	cTextString* m_cursorText[8]; // 0x7c
 	int m_len;                     // 0x9c characters in m_name
 	wchar_t m_grid[5][10];         // 0xa0 row 5 of the display (the buttons) is not in the grid
-	cOverlayText* m_keys[5][10];   // 0x104
-	sOverlaySprite* m_sprites[3];  // 0x1cc space, backspace, ok
+	cTextString* m_keys[5][10];   // 0x104
+	cOverlay* m_sprites[3];  // 0x1cc space, backspace, ok
 	int m_rows;                    // 0x1d8 rows of letters (the digits are in the row after them)
 	int m_row;                     // 0x1dc selected row, 5: the buttons
 	int m_col;                     // 0x1e0 selected column

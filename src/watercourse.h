@@ -63,7 +63,7 @@ public:
 	void FUN_004bdf80(int p_width, int p_height); // fill with the triangle strip of a grid (not decompiled)
 };
 
-// The renderer gpRenderer with the signatures this unit calls (model.h's cUnk0x549dfcView and
+// The renderer gpRenderer with the signatures this unit calls (model.h's cRenderer and
 // camera.h's views declare other, partial ones; slot 0x44 takes four arguments here).
 class cWaterRenderer {
 public:
@@ -85,8 +85,8 @@ public:
 	virtual void VTable0x3c() = 0;
 	virtual void VTable0x40() = 0;
 	virtual cWaterVertexBuffer* VTable0x44(int p_type, int p_count, int p_a, int p_b) = 0; // create a vertex buffer
-	virtual void VTable0x48(sModelMesh* p_mesh) = 0; // register a mesh
-	virtual void VTable0x4c(sModelMesh* p_mesh) = 0; // draw a mesh
+	virtual void VTable0x48(cRenderGroup* p_mesh) = 0; // register a mesh
+	virtual void VTable0x4c(cRenderGroup* p_mesh) = 0; // draw a mesh
 	virtual void VTable0x50() = 0;
 	virtual void VTable0x54() = 0;
 	virtual void VTable0x58() = 0;
@@ -212,8 +212,8 @@ public:
 	void FUN_00501580(float p_t, sVec3* p_edges);                                         // left and right edge
 
 	sWaterCourseDesc m_desc;    // 0x058
-	sModelMesh* m_pathMesh;     // 0x490 the curve itself, drawn in the development build
-	sModelMesh* m_gridMesh;     // 0x494 mesh the segments are drawn through (its vertex buffer is swapped per segment)
+	cRenderGroup* m_pathMesh;     // 0x490 the curve itself, drawn in the development build
+	cRenderGroup* m_gridMesh;     // 0x494 mesh the segments are drawn through (its vertex buffer is swapped per segment)
 	sWaterSegment* m_segments;  // 0x498
 	int m_grid;                 // 0x49c vertices per side of a segment's grid
 	int m_frame;                // 0x4a0

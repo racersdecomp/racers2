@@ -24,18 +24,18 @@ sWeaponDescInit g_unk0x5730b0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeade
 	sFileName("game data\\common\\pickups\\pickup.md2"), 1), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x4813c0
-cPickup::cPickup(sGeneralMobileDesc* p_desc) : cGeneralMobile(11, p_desc), m_state(0)
+cLegoWeapon::cLegoWeapon(sGeneralMobileDesc* p_desc) : cGeneralMobile(11, p_desc), m_state(0)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x481400
-int cPickup::VTable0x50()
+int cLegoWeapon::VTable0x50()
 {
 	return sizeof(*this);
 }
 
 // FUNCTION: LEGORACERS2 0x481410
-void cPickup::FUN_004a2f10()
+void cLegoWeapon::FUN_004a2f10()
 {
 	cGeneralMobile::FUN_004a2f10();
 	m_state = 0;
@@ -48,15 +48,15 @@ void cPickup::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x481450
-void cPickup::FUN_00481450()
+void cLegoWeapon::FUN_00481450()
 {
 	if (m_unk0x08) {
-		FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
+		FUN_004b9830((cCollisionObject*) m_unk0x08);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x481460
-void cPickup::FUN_00481460()
+void cLegoWeapon::FUN_00481460()
 {
 	if (m_unk0x08) {
 		FUN_004b9850(m_unk0x08);
@@ -64,7 +64,7 @@ void cPickup::FUN_00481460()
 }
 
 // FUNCTION: LEGORACERS2 0x481470
-int cPickup::VTable0x18(float p_dt)
+int cLegoWeapon::VTable0x18(float p_dt)
 {
 	switch (m_state) {
 	case 2:
@@ -81,7 +81,7 @@ int cPickup::VTable0x18(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x4814b0
-void cPickup::VTable0x58(int p_a)
+void cLegoWeapon::VTable0x58(int p_a)
 {
 	m_state = 2;
 	m_timer = g_unk0x533498;
@@ -93,13 +93,13 @@ void cPickup::VTable0x58(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4814f0
-void cPickup::FUN_004814f0()
+void cLegoWeapon::FUN_004814f0()
 {
 	m_state = 3;
 }
 
 // FUNCTION: LEGORACERS2 0x481500
-void cPickup::VTable0x60()
+void cLegoWeapon::VTable0x60()
 {
 	m_state = 0;
 	g_unk0x5544a4->FUN_004901b0((cPickupItem*) this, (int) m_unk0x190);
@@ -111,7 +111,7 @@ void cPickup::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x481540
-int cPickup::FUN_00481540()
+int cLegoWeapon::FUN_00481540()
 {
 	if (m_state != 3) {
 		return 0;
@@ -123,7 +123,7 @@ int cPickup::FUN_00481540()
 }
 
 // FUNCTION: LEGORACERS2 0x481570
-void cPickup::FUN_00481570(int p_a)
+void cLegoWeapon::FUN_00481570(int p_a)
 {
 	if (m_state == 1) {
 		m_state = 3;

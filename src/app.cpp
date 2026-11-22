@@ -1,8 +1,8 @@
-// One compilation unit, 0x49a5f0 - 0x49ae00: the application object (cLR2App) and its settings
+// One compilation unit, 0x49a5f0 - 0x49ae00: the application object (cLegoRacer2Application) and its settings
 // dialog. It starts with the maths.h 2 pi initialiser (0x49a5f0/0x49a600) and its .rdata (pi at
-// 0x534984, then cLR2App's and cApp's vtables, then the 0.901 at 0x534ac4) and .data (0x549780 -
+// 0x534984, then cLegoRacer2Application's and cApp's vtables, then the 0.901 at 0x534ac4) and .data (0x549780 -
 // 0x549880) are contiguous. The next function, 0x49ae10, constructs an unrelated class (vtable
-// 0x534ac8, strings from 0x549880 on). cLR2App's slots 0, 1 and 33 (0x49b5d0, 0x49b780, 0x49b5a0)
+// 0x534ac8, strings from 0x549880 on). cLegoRacer2Application's slots 0, 1 and 33 (0x49b5d0, 0x49b780, 0x49b5a0)
 // sit after that class's code and the others it does not define here (0x479030, 0x486a70,
 // 0x493550) are further away, so they are left to the units they belong to.
 #include "app.h"
@@ -30,7 +30,7 @@ const char* g_unk0x549788 = g_unk0x53ef20;
 const char* g_unk0x54978c = "LR2.cfg";
 
 // FUNCTION: LEGORACERS2 0x49a610
-cLR2App::cLR2App()
+cLegoRacer2Application::cLegoRacer2Application()
 {
 	VTable0x00();
 }
@@ -49,38 +49,38 @@ int cApp::VTable0x74()
 // FUNCTION: LEGORACERS2 0x49a760
 cApp* FUN_0049a760()
 {
-	static cLR2App s_app;
+	static cLegoRacer2Application s_app;
 	return &s_app;
 }
 
 // 0x49a7a0: compiler-generated destructor thunk for s_app, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x49a7b0
-int cLR2App::VTable0x50()
+int cLegoRacer2Application::VTable0x50()
 {
 	return 0x6d60;
 }
 
 // FUNCTION: LEGORACERS2 0x49a7c0
-int cLR2App::VTable0x64()
+int cLegoRacer2Application::VTable0x64()
 {
 	return 1500;
 }
 
 // FUNCTION: LEGORACERS2 0x49a7d0
-const char* cLR2App::GetName()
+const char* cLegoRacer2Application::GetName()
 {
 	return "LEGO Racers 2";
 }
 
 // FUNCTION: LEGORACERS2 0x49a7e0
-int cLR2App::VTable0x4c()
+int cLegoRacer2Application::VTable0x4c()
 {
 	return 0x1900000;
 }
 
 // FUNCTION: LEGORACERS2 0x49a7f0
-int cLR2App::VTable0x3c()
+int cLegoRacer2Application::VTable0x3c()
 {
 	return 101;
 }
@@ -88,7 +88,7 @@ int cLR2App::VTable0x3c()
 BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam);
 
 // FUNCTION: LEGORACERS2 0x49a800
-void cLR2App::VTable0x90()
+void cLegoRacer2Application::VTable0x90()
 {
 	DialogBoxParamA(g_unk0x67a4a0.m_hInstance, MAKEINTRESOURCE(102), NULL, FUN_0049a820, 0);
 }
@@ -219,7 +219,7 @@ int FUN_0049ada0()
 }
 
 // FUNCTION: LEGORACERS2 0x49adb0
-float cLR2App::VTable0x0c()
+float cLegoRacer2Application::VTable0x0c()
 {
 	return 0.901f;
 }
@@ -234,7 +234,7 @@ void FUN_0049adc0(float* p_size, int* p_unk, sFileName* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x49b5a0
-void cLR2App::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
+void cLegoRacer2Application::SetDisplayMode(const sDisplayMode* p_mode, int p_save)
 {
 	m_mode = *p_mode;
 
@@ -271,7 +271,7 @@ struct sModeInit : sDisplayMode {
 // Loads the display mode from <user directory>\<g_unk0x549788>\LR2.cfg: a 16-byte record (magic,
 // width, height, bits per pixel). Defaults to 640x480x16 when the file is missing or invalid.
 // FUNCTION: LEGORACERS2 0x49b5d0
-void cLR2App::VTable0x00()
+void cLegoRacer2Application::VTable0x00()
 {
 	m_mode = sModeInit(640, 480, 16);
 
@@ -304,7 +304,7 @@ void cLR2App::VTable0x00()
 
 // Saves the display mode to LR2.cfg (creating the directory first).
 // FUNCTION: LEGORACERS2 0x49b780
-void cLR2App::VTable0x04()
+void cLegoRacer2Application::VTable0x04()
 {
 	cFileCat::FUN_004a2500()->FUN_004a2d80(1, 1);
 

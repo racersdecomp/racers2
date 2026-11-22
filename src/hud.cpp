@@ -100,8 +100,8 @@ const float g_unk0x53075c = 3.83f;
 const float g_unk0x53076c = 0.3f;
 
 // FUNCTION: LEGORACERS2 0x42dfa0
-cHud::cHud(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_unk0x58(7), m_unk0x5c(0), m_manager(*(cHudManager**) &p_desc->m_placement),
+cHUD::cHUD(sObjectDesc* p_desc)
+	: cObject(9, p_desc, 0), m_unk0x58(7), m_unk0x5c(0), m_manager(*(cHUDManager**) &p_desc->m_placement),
 	  m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0), m_arrow(0), m_unk0x1a4(0), m_unk0x1a8(0), m_unk0x1b8(0),
 	  m_unk0x1bc(0), m_unk0x1c8(0), m_unk0x1cc(0), m_unk0x1e4(0), m_unk0x1fc(0), m_unk0x1d0(-1)
 {
@@ -115,10 +115,10 @@ cHud::cHud(sObjectDesc* p_desc)
 }
 
 // SYNTHETIC: LEGORACERS2 0x42e040
-// cHud::`scalar deleting destructor'
+// cHUD::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x42e060
-cHud::~cHud()
+cHUD::~cHUD()
 {
 }
 
@@ -182,13 +182,13 @@ struct sHudArrowDesc {
 
 // Argument of sUnk0x5544b4::FUN_00497a90 (the bonus game map).
 struct sHudBonusMap {
-	sOverlaySprite** m_unk0x00; // &m_sprites[36]
-	sOverlaySprite* m_unk0x04;  // the map sprite
-	sOverlaySprite** m_unk0x08; // &m_sprites[41]
-	sOverlaySprite* m_unk0x0c;
-	sOverlaySprite* m_unk0x10;
-	sOverlaySprite* m_unk0x14;
-	cOverlayText* m_unk0x18;
+	cOverlay** m_unk0x00; // &m_sprites[36]
+	cOverlay* m_unk0x04;  // the map sprite
+	cOverlay** m_unk0x08; // &m_sprites[41]
+	cOverlay* m_unk0x0c;
+	cOverlay* m_unk0x10;
+	cOverlay* m_unk0x14;
+	cTextString* m_unk0x18;
 	int m_unk0x1c;              // the texture
 };
 
@@ -281,13 +281,13 @@ struct sHudSoundDesc {
 
 // A position / size entry of the HUD layout table (the original loads the manager, then addresses the table: an
 // inline accessor - which also gives the function the original's number of inline call sites, I2).
-static inline sVec2* FUN_inline_HudPos(cHudManager* p_manager, int p_index)
+static inline sVec2* FUN_inline_HudPos(cHUDManager* p_manager, int p_index)
 {
 	return p_manager->m_positions.FUN_0042dd40(p_index);
 }
 
 // FUNCTION: LEGORACERS2 0x42e070
-void cHud::FUN_004a2f10()
+void cHUD::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 	int owner = (int) m_manager->m_unk0x3d0;
@@ -300,7 +300,7 @@ void cHud::FUN_004a2f10()
 			sHudArrowBody(sHudPlacementC(sVec3C(0.0f, 0.0f, 0.0f), sHudQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, sVec3C(1.0f, 1.0f, 1.0f)),
 			model);
 		desc.m_head.m_flags = 0x200e;
-		m_arrow = new cHudArrow(9, (sGeneralMobileDesc*) &desc);
+		m_arrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
 		m_arrow->FUN_004a2f10();
 		unsigned int& flags = m_arrow->m_flags;
 		flags |= 0x400000;
@@ -502,15 +502,15 @@ void cHud::FUN_004a2f10()
 		g_unk0x5544b4->FUN_00497a90((sBonusHudSetup*) &bonus);
 	}
 
-	cSoundManager* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sName24 sample("Power spin");
 
 	// static local at 0x56bc98 (not a reccmp GLOBAL: D8)
-	// ?s_file@?1??FUN_004a2f10@cHud@@QAEXXZ@4VsFileName@@A
+	// ?s_file@?1??FUN_004a2f10@cHUD@@QAEXXZ@4VsFileName@@A
 	static sFileName s_file("Game Data\\sounds\\front end\\Powrspin.vag");
 
 	// static local at 0x56bd38 (not a reccmp GLOBAL: D8)
-	// ?s_desc@?1??FUN_004a2f10@cHud@@QAEXXZ@4VsSoundDesc@@A
+	// ?s_desc@?1??FUN_004a2f10@cHUD@@QAEXXZ@4VsSoundDesc@@A
 	static sHudSoundDesc s_desc(m_name, sample, s_file);
 
 	sound->VTable0x34((sSoundDesc*) &s_desc, this, 0);
@@ -518,7 +518,7 @@ void cHud::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x42f140
-cHudArrow::cHudArrow(cTypeId p_type, sGeneralMobileDesc* p_desc)
+cGreenHudArrowThing::cGreenHudArrowThing(cTypeId p_type, sGeneralMobileDesc* p_desc)
 	: cUnk0x5308d0(p_type, p_desc), m_unk0x190(0), m_unk0x18c(-1)
 {
 }
@@ -559,14 +559,14 @@ void cMobileBody::VTable0x4c()
 }
 
 // FUNCTION: LEGORACERS2 0x42f3f0
-void cHud::FUN_004a2fe0()
+void cHUD::FUN_004a2fe0()
 {
-	cSoundManager* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	if (m_unk0x1fc) {
 		sound->VTable0x3c(m_unk0x1fc);
 		m_unk0x1fc = 0;
 	}
-	sOverlaySprite** sprite = &m_sprites[0x3a];
+	cOverlay** sprite = &m_sprites[0x3a];
 	int i = 0x3b;
 	do {
 		if (*sprite) {
@@ -576,7 +576,7 @@ void cHud::FUN_004a2fe0()
 		sprite--;
 		i--;
 	} while (i != 0);
-	cOverlayText** text = &m_texts[0x10];
+	cTextString** text = &m_texts[0x10];
 	i = 0x11;
 	do {
 		(*text)->FUN_004b3920();
@@ -594,12 +594,12 @@ void cHud::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x42f490
-void cHud::FUN_0042f490(cHudCar* p_car)
+void cHUD::FUN_0042f490(cHudCar* p_car)
 {
 	int i;
 	sHudRacer* racer;
 	cCamera* camera;
-	cHudArrow* arrow;
+	cGreenHudArrowThing* arrow;
 	cCheckPointSupervisor* table;
 	float height;
 	int count;
@@ -652,14 +652,14 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x42f600
-void cHud::FUN_0042f600()
+void cHUD::FUN_0042f600()
 {
 	FUN_00432d90();
 	m_unk0x58 = 7;
 }
 
 // FUNCTION: LEGORACERS2 0x42f620
-void cHud::FUN_0042f620()
+void cHUD::FUN_0042f620()
 {
 	int i;
 	float scale;
@@ -668,7 +668,7 @@ void cHud::FUN_0042f620()
 		if (m_manager->m_unk0x3d0 != 0 || g_unk0x554450 != 4 || g_unk0x554474->m_unk0x60 != 0) {
 			return;
 		}
-		sFont* font = g_unk0x5544c4->m_unk0x0c;
+		cFont* font = g_unk0x5544c4->m_unk0x0c;
 		int place = m_unk0x68->m_place;
 		int placeText = place + 0x2b;
 		int message;
@@ -732,7 +732,7 @@ void cHud::FUN_0042f620()
 			}
 			for (i = 0; i < laps; i++) {
 				float lap = lapTimes[i];
-				cOverlayText* text = m_texts[6 + i];
+				cTextString* text = m_texts[6 + i];
 				time.FUN_004c16a0(lap);
 				text->FUN_004b3e40(font);
 				text->FUN_004b3e50(scale);
@@ -748,7 +748,7 @@ void cHud::FUN_0042f620()
 		break;
 	}
 	case 1: {
-			sFont* font = g_unk0x5544c4->m_unk0x0c;
+			cFont* font = g_unk0x5544c4->m_unk0x0c;
 			m_texts[0]->FUN_004b3e40(font);
 			m_texts[0]->FUN_004b3e10(4);
 			m_texts[0]->FUN_004b3b10(0x20, 0, 0);
@@ -808,7 +808,7 @@ void cHud::FUN_0042f620()
 				FUN_00430ad0();
 				FUN_00430d20();
 				float placeScale = FUN_inline_HudPos(m_manager, 0x20)->m_x;
-				cOverlayText* last = m_texts[6];
+				cTextString* last = m_texts[6];
 				float gap = placeScale * (font->m_unk0x28 * font->m_unk0x14);
 				sVec2 pos = *(sVec2*) &last->m_desc.m_x;
 				float w = last->m_width;
@@ -881,11 +881,11 @@ void cHud::FUN_0042f620()
 }
 
 // FUNCTION: LEGORACERS2 0x430090
-void cHud::FUN_00430090()
+void cHUD::FUN_00430090()
 {
 	if (gpRaceData->m_unk0x04) {
-		sMedals count = g_unk0x554484->m_medals;
-		sFont* font = g_unk0x5544c4->m_unk0x0c;
+		cCarUpgradeAwards count = g_unk0x554484->m_medals;
+		cFont* font = g_unk0x5544c4->m_unk0x0c;
 		m_texts[1]->FUN_004b3e40(font);
 		m_texts[2]->FUN_004b3e40(font);
 		m_texts[3]->FUN_004b3e40(font);
@@ -914,19 +914,19 @@ void cHud::FUN_00430090()
 			sprintf(buffer, "%d", count.FUN_00410f50(key));
 			m_texts[index]->FUN_004b3b70(buffer, 4, 0);
 		}
-		cHudManager* m1 = m_manager;
+		cHUDManager* m1 = m_manager;
 		sVec2 pos = *m1->m_positions.FUN_0042dd40(0);
-		cHudManager* m2 = m_manager;
+		cHUDManager* m2 = m_manager;
 		pos += *m2->m_positions.FUN_0042dd40(0x29);
 		m_texts[1]->FUN_004b3d40(&pos, -1);
-		cHudManager* m3 = m_manager;
+		cHUDManager* m3 = m_manager;
 		pos = *m3->m_positions.FUN_0042dd40(2);
-		cHudManager* m4 = m_manager;
+		cHUDManager* m4 = m_manager;
 		pos += *m4->m_positions.FUN_0042dd40(0x2a);
 		m_texts[2]->FUN_004b3d40(&pos, -1);
-		cHudManager* m5 = m_manager;
+		cHUDManager* m5 = m_manager;
 		pos = *m5->m_positions.FUN_0042dd40(4);
-		cHudManager* m6 = m_manager;
+		cHUDManager* m6 = m_manager;
 		pos += *m6->m_positions.FUN_0042dd40(0x2b);
 		m_texts[3]->FUN_004b3d40(&pos, -1);
 		for (int j = 0; j < 3; j++) {
@@ -960,7 +960,7 @@ void cHud::FUN_00430090()
 }
 
 // FUNCTION: LEGORACERS2 0x4302c0
-void cHud::FUN_004302c0(int p_value)
+void cHUD::FUN_004302c0(int p_value)
 {
 	int i;
 	for (i = 0; i < 0x3b; i++) {
@@ -977,7 +977,7 @@ void cHud::FUN_004302c0(int p_value)
 
 
 // FUNCTION: LEGORACERS2 0x430300
-int cHud::VTable0x18(float p_time)
+int cHUD::VTable0x18(float p_time)
 {
 	int result = 0;
 	int i;
@@ -1008,7 +1008,7 @@ int cHud::VTable0x18(float p_time)
 		m_unk0x5c = p_time + m_unk0x5c;
 		p_time = m_unk0x5c * g_unk0x56bc78;
 		if (p_time >= 1.0f) {
-			cHudArrow* arrow = m_arrow;
+			cGreenHudArrowThing* arrow = m_arrow;
 			p_time = 1.0f;
 			m_unk0x5c = 0;
 			m_unk0x58 = 2;
@@ -1139,9 +1139,9 @@ int cHud::VTable0x18(float p_time)
 			if (done) {
 				m_texts[2]->FUN_004b3e40(g_unk0x5544c4->m_unk0x0c);
 				m_texts[2]->FUN_004b3b10(0x2b, 1, 0);
-				cHudManager* mgr = m_manager;
+				cHUDManager* mgr = m_manager;
 				m_texts[2]->FUN_004b3e50(mgr->m_positions.FUN_0042dd40(0x39)->m_x);
-				cHudManager* mgr2 = m_manager;
+				cHUDManager* mgr2 = m_manager;
 				m_texts[2]->FUN_004b3d40(mgr2->m_positions.FUN_0042dd40(0x38), -1);
 				m_texts[2]->FUN_004b3e10(4);
 				m_unk0x58 = 5;
@@ -1166,13 +1166,13 @@ inline float FUN_inline_ClockSeconds(const sLapClock* p_clock)
 }
 
 // FUNCTION: LEGORACERS2 0x4307a0
-void cHud::FUN_004307a0()
+void cHUD::FUN_004307a0()
 {
 	int count = gpRaceData->m_numPlayers;
 	sVec2 namePos = *FUN_inline_HudPos(m_manager, 0x35);
 	sVec2 timePos = *FUN_inline_HudPos(m_manager, 0x37);
 	cCheckPointSupervisor* table = g_unk0x554474->m_unk0x64;
-	sFont* font = g_unk0x5544c4->m_unk0x0c;
+	cFont* font = g_unk0x5544c4->m_unk0x0c;
 	// The matching racer and player persist across places (the original leaves them stale when nobody
 	// finished in a given place, and never initialises them - as here).
 	sHudRacer* finisher;
@@ -1205,7 +1205,7 @@ void cHud::FUN_004307a0()
 char g_unk0x56bd24[0x10];
 
 // FUNCTION: LEGORACERS2 0x4309c0
-int cHud::FUN_004309c0()
+int cHUD::FUN_004309c0()
 {
 	int place = m_unk0x68->m_lap;
 	char* out = g_unk0x56bd24;
@@ -1247,7 +1247,7 @@ int cHud::FUN_004309c0()
 }
 
 // FUNCTION: LEGORACERS2 0x430ad0
-void cHud::FUN_00430ad0()
+void cHUD::FUN_00430ad0()
 {
 	sHudStats* stats = FUN_inline_Stats(m_unk0x68);
 	sLapTimeString time(0.0f, 0x3a);
@@ -1280,17 +1280,17 @@ void cHud::FUN_00430ad0()
 }
 
 // FUNCTION: LEGORACERS2 0x430b80
-void cHud::FUN_00430b80()
+void cHUD::FUN_00430b80()
 {
 	sLapTimeString time(0.0f, 0x3a);
 	time.FUN_004c16a0(FUN_inline_Float(g_unk0x5544b4->m_unk0x64));
 	m_texts[5]->FUN_004b3b70(time.m_text, 4, 0);
-	cHudManager* mgr = m_manager;
+	cHUDManager* mgr = m_manager;
 	m_texts[5]->FUN_004b3e50(FUN_inline_Float(mgr->m_positions.FUN_0042dd40(0x3e)->m_x));
 }
 
 // FUNCTION: LEGORACERS2 0x430bf0
-void cHud::FUN_00430bf0(float p_time)
+void cHUD::FUN_00430bf0(float p_time)
 {
 	if (gpRaceData->m_unk0x08 == 5) {
 		if (m_unk0x1c4 < 0.0f) {
@@ -1301,13 +1301,13 @@ void cHud::FUN_00430bf0(float p_time)
 				if (m_unk0x1c0 < 0.0f || best < m_unk0x1c0) {
 					m_unk0x1c0 = best;
 					m_unk0x1c4 = g_unk0x53075c;
-					cOverlayText* text = m_texts[14];
+					cTextString* text = m_texts[14];
 					text->FUN_004b3e40(g_unk0x5544c4->m_unk0x0c);
 					text->FUN_004b3e10(4);
-					cHudManager* m1 = m_manager;
+					cHUDManager* m1 = m_manager;
 					text->FUN_004b3e50(m1->m_positions.FUN_0042dd40(0x26)->m_x);
 					text->FUN_004b3b10(0x140, 0x49, 0);
-					cHudManager* m2 = m_manager;
+					cHUDManager* m2 = m_manager;
 					text->FUN_004b3d40(m2->m_positions.FUN_0042dd40(0x25), -1);
 				}
 			}
@@ -1325,21 +1325,21 @@ void cHud::FUN_00430bf0(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x430d20
-void cHud::FUN_00430d20()
+void cHUD::FUN_00430d20()
 {
 	if (gpRaceData->m_unk0x08 == 5) {
-		sFont* font = g_unk0x5544c4->m_unk0x0c;
+		cFont* font = g_unk0x5544c4->m_unk0x0c;
 		m_texts[12]->FUN_004b3e40(font);
 		m_texts[13]->FUN_004b3e40(font);
 		m_texts[12]->FUN_004b3e10(4);
 		m_texts[13]->FUN_004b3e10(4);
-		cHudManager* m1 = m_manager;
+		cHUDManager* m1 = m_manager;
 		sVec2 start = *m1->m_positions.FUN_0042dd40(0x23);
-		cHudManager* m2 = m_manager;
+		cHUDManager* m2 = m_manager;
 		sVec2 end = *m2->m_positions.FUN_0042dd40(0x24);
 		m_texts[12]->FUN_004b3d40(&start, -1);
 		m_texts[13]->FUN_004b3d40(&end, -1);
-		cHudManager* m3 = m_manager;
+		cHUDManager* m3 = m_manager;
 		float scale = m3->m_positions.FUN_0042dd40(0x1e)->m_x;
 		m_texts[12]->FUN_004b3e50(scale);
 		m_texts[13]->FUN_004b3e50(scale);
@@ -1361,7 +1361,7 @@ void cHud::FUN_00430d20()
 }
 
 // FUNCTION: LEGORACERS2 0x430ee0
-void cHud::FUN_00430ee0()
+void cHUD::FUN_00430ee0()
 {
 	if (gpRaceData->m_unk0x08 != 5) {
 		int index;
@@ -1381,7 +1381,7 @@ void cHud::FUN_00430ee0()
 }
 
 // FUNCTION: LEGORACERS2 0x430f60
-void cHud::FUN_00430f60()
+void cHUD::FUN_00430f60()
 {
 	sVec3* velocity = m_unk0x64->m_unk0x1e8->FUN_inline_Velocity();
 	float speed = (float) sqrt(velocity->FUN_inline_LengthSq()) * g_unk0x530730;
@@ -1407,7 +1407,7 @@ void cHud::FUN_00430f60()
 	}
 	sUnk0x554488* table = g_unk0x554488;
 	for (int digit = 2; digit >= 0; digit--) {
-		sOverlaySprite** sprite = &m_sprites[10 + digit];
+		cOverlay** sprite = &m_sprites[10 + digit];
 		*(sHudTexRect*) &(*sprite)->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(30 + value % 10);
 		(*sprite)->FUN_004b2e20(1);
 		if (digit <= 0) {
@@ -1470,7 +1470,7 @@ inline float FUN_inline_HudLen3(float p_x, double p_y, double p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x4310a0
-void cHud::FUN_004310a0(float p_time)
+void cHUD::FUN_004310a0(float p_time)
 {
 	sMatrix33 camMatrix;
 	sVec3* pos;
@@ -1491,7 +1491,7 @@ void cHud::FUN_004310a0(float p_time)
 	float dist;
 	int targetIndex;
 	float threshold;
-	cUnk0x55447c* game; // match-only: the object is loaded before the argument (G5)
+	cFoyerManager* game; // match-only: the object is loaded before the argument (G5)
 	switch (gpRaceData->m_unk0x08) {
 	case 7:
 		game = g_unk0x55447c;
@@ -1751,7 +1751,7 @@ float sVec3::FUN_00431ef0(const sVec3& p_other) const
 const float g_unk0x530754 = 1.0f;
 
 // FUNCTION: LEGORACERS2 0x431f10
-void cHud::FUN_00431f10(float p_time)
+void cHUD::FUN_00431f10(float p_time)
 {
 	if (gpRaceData->m_unk0x08 != 5) {
 		float target = m_unk0x64->m_unk0x190;
@@ -1770,7 +1770,7 @@ void cHud::FUN_00431f10(float p_time)
 			}
 		}
 		float fill = m_unk0x1bc;
-		cHudManager* mgr = m_manager;
+		cHUDManager* mgr = m_manager;
 		sVec2 pos = *mgr->m_positions.FUN_0042dd40(6);
 		mgr = m_manager;
 		sVec2 size = *mgr->m_positions.FUN_0042dd40(7);
@@ -1813,10 +1813,10 @@ void cHud::FUN_00431f10(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4321f0
-void cHud::FUN_004321f0()
+void cHUD::FUN_004321f0()
 {
 	if (gpRaceData->m_unk0x04) {
-		sUnlocks pair = g_unk0x554484->m_unlocks;
+		cGoldenBrickAwards pair = g_unk0x554484->m_unlocks;
 		int count = pair.FUN_00410cb0();
 		sName24 buffer;
 		sprintf(buffer.m_name, "%d/%d", count, 0x23);
@@ -1825,7 +1825,7 @@ void cHud::FUN_004321f0()
 }
 
 // FUNCTION: LEGORACERS2 0x432260
-float cHud::FUN_00432260(cHudCar* p_car)
+float cHUD::FUN_00432260(cHudCar* p_car)
 {
 	float value = 0.0f;
 	if (p_car) {
@@ -1838,7 +1838,7 @@ float cHud::FUN_00432260(cHudCar* p_car)
 }
 
 // FUNCTION: LEGORACERS2 0x4322a0
-float cHud::FUN_004322a0(cHudCar* p_car)
+float cHUD::FUN_004322a0(cHudCar* p_car)
 {
 	float twice = g_unk0x53076c + g_unk0x53076c;
 	float value = FUN_00432260(p_car);
@@ -1866,12 +1866,12 @@ const float g_unk0x530774 = 1.1f;
 
 
 // FUNCTION: LEGORACERS2 0x432310
-void cHud::FUN_00432310(float p_time)
+void cHUD::FUN_00432310(float p_time)
 {
 	if (gpRaceData->m_unk0x08 == 5) {
 		return;
 	}
-	cPickupManager* table = g_unk0x5544a4;
+	cWeaponsManager* table = g_unk0x5544a4;
 	sHudPlayer* player = (sHudPlayer*) table->FUN_00490130(m_unk0x64);
 	int icon = 0;
 	int flag;
@@ -2065,7 +2065,7 @@ void cHud::FUN_00432310(float p_time)
 	}
 	m_sprites[14]->FUN_004b3050((int) (alphaA * 255.0f));
 	m_sprites[15]->FUN_004b3050((int) (alphaB * 255.0f));
-	cHudManager* mgr = m_manager;
+	cHUDManager* mgr = m_manager;
 	sVec2 sizeA = *mgr->m_positions.FUN_0042dd40(0xd);
 	sVec2 sizeB = sizeA;
 	sizeA *= scaleA;
@@ -2087,10 +2087,10 @@ const float g_unk0x530780 = 2.0f;
 const float g_unk0x530784 = 0.1f;
 
 // FUNCTION: LEGORACERS2 0x4328d0
-void cHud::FUN_004328d0()
+void cHUD::FUN_004328d0()
 {
 	int hide = 0;
-	cPickupManager* table = g_unk0x5544a4;
+	cWeaponsManager* table = g_unk0x5544a4;
 	sHudPlayer* me = (sHudPlayer*) table->FUN_00490130(m_unk0x64);
 	if (me == 0) {
 		hide = 1;
@@ -2107,7 +2107,7 @@ void cHud::FUN_004328d0()
 		cHudCar* car = ((cHudCar**) gpRaceData->m_players)[i];
 		if (car != m_unk0x64) {
 			int show = 0;
-			sOverlaySprite* sprite = m_sprites[26 + i];
+			cOverlay* sprite = m_sprites[26 + i];
 			sHudPlayer* player;
 			sHudScreenPos pos;
 			float distance;
@@ -2124,7 +2124,7 @@ void cHud::FUN_004328d0()
 					float scale = (g_unk0x530780 * g_unk0x530778) / clamped;
 					pos.m_y = pos.m_y - g_unk0x530784 * scale;
 					sprite->FUN_004b2e40((sVec2*) &pos);
-					cHudManager* mgr = m_manager;
+					cHUDManager* mgr = m_manager;
 					sVec2 size = *mgr->m_positions.FUN_0042dd40(0xd);
 					size *= scale;
 					sprite->FUN_004b2f30(&size);
@@ -2139,10 +2139,10 @@ void cHud::FUN_004328d0()
 }
 
 // FUNCTION: LEGORACERS2 0x432ae0
-void cHud::FUN_00432ae0()
+void cHUD::FUN_00432ae0()
 {
 	int shown = 0;
-	sOverlaySprite* sprite = m_sprites[16];
+	cOverlay* sprite = m_sprites[16];
 	sHudPlayer* player = (sHudPlayer*) g_unk0x5544a4->FUN_00490130(m_unk0x64);
 	m_texts[15]->FUN_004b3b10(-1, 0, 0);
 	if (player) {
@@ -2160,10 +2160,10 @@ void cHud::FUN_00432ae0()
 				char buffer[8];
 				sprintf(buffer, ": %d", place);
 				int id = FUN_00432e00(place);
-				cOverlayText* text = m_texts[15];
+				cTextString* text = m_texts[15];
 				text->FUN_004b3e40(g_unk0x5544c4->m_unk0x0c);
 				text->FUN_004b3e10(4);
-				cHudManager* mgr = m_manager;
+				cHUDManager* mgr = m_manager;
 				text->FUN_004b3e50(mgr->m_positions.FUN_0042dd40(0x30)->m_x);
 				text->FUN_004b3b10(0x347, 8, 0);
 				text->FUN_004b3d00(buffer, 0);
@@ -2187,7 +2187,7 @@ inline float FUN_inline_HudLen3Zyx(double p_z, double p_y, float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x432c30
-int cHud::FUN_00432c30(cObject* p_object, sVec2* p_screen, float* p_distance)
+int cHUD::FUN_00432c30(cObject* p_object, sVec2* p_screen, float* p_distance)
 {
 	m_unk0x6c->FUN_004ba280();
 	if (p_object->FUN_004aa540() != 0 && p_object->m_unk0x54 != 0) {
@@ -2218,7 +2218,7 @@ int cHud::FUN_00432c30(cObject* p_object, sVec2* p_screen, float* p_distance)
 }
 
 // FUNCTION: LEGORACERS2 0x432d90
-void cHud::FUN_00432d90()
+void cHUD::FUN_00432d90()
 {
 	int i;
 	for (i = 0; i < 0x11; i++) {
@@ -2237,7 +2237,7 @@ void cHud::FUN_00432d90()
 }
 
 // FUNCTION: LEGORACERS2 0x432e00
-int cHud::FUN_00432e00(int p_a)
+int cHUD::FUN_00432e00(int p_a)
 {
 	int result = -1;
 	if (p_a > 3) {
@@ -2256,7 +2256,7 @@ int cHud::FUN_00432e00(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x432e40
-cHudManager::cHudManager(sObjectDesc* p_desc)
+cHUDManager::cHUDManager(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_unk0x3d0(*(void**) &p_desc->m_placement)
 {
 	for (int i = 0; i < 2; i++) {
@@ -2265,15 +2265,15 @@ cHudManager::cHudManager(sObjectDesc* p_desc)
 }
 
 // SYNTHETIC: LEGORACERS2 0x432e90
-// cHudManager::`scalar deleting destructor'
+// cHUDManager::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x432eb0
-cHudManager::~cHudManager()
+cHUDManager::~cHUDManager()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x432ec0
-void cHudManager::FUN_004a2f10()
+void cHUDManager::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 	m_positions.FUN_0042d9c0();
@@ -2295,7 +2295,7 @@ void cHudManager::FUN_004a2f10()
 		char name[0x10];
 		sprintf(name, "HUD %d", i);
 		*(sName24*) desc.m_head.m_name = sName24(name);
-		cHud* hud = new cHud((sObjectDesc*) &desc);
+		cHUD* hud = new cHUD((sObjectDesc*) &desc);
 		m_huds[i] = hud;
 		hud->FUN_004a2f10();
 		unsigned int& flags = m_huds[i]->m_flags;
@@ -2304,7 +2304,7 @@ void cHudManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x433000
-void cHudManager::FUN_004a2fe0()
+void cHUDManager::FUN_004a2fe0()
 {
 	for (int i = m_count - 1; i >= 0; i--) {
 		m_huds[i]->FUN_004a2fe0();
@@ -2315,7 +2315,7 @@ void cHudManager::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x433050
-void cHudManager::FUN_00433050(cHudCar* p_car)
+void cHUDManager::FUN_00433050(cHudCar* p_car)
 {
 	for (int i = 0; i < m_count; i++) {
 		if (m_huds[i]->m_unk0x58 == 7) {
@@ -2326,7 +2326,7 @@ void cHudManager::FUN_00433050(cHudCar* p_car)
 }
 
 // FUNCTION: LEGORACERS2 0x433090
-void cHudManager::FUN_00433090()
+void cHUDManager::FUN_00433090()
 {
 	for (int i = 0; i < m_count; i++) {
 		if (m_huds[i]->m_unk0x58 != 7) {
@@ -2336,11 +2336,11 @@ void cHudManager::FUN_00433090()
 }
 
 // FUNCTION: LEGORACERS2 0x4330c0
-void cHudManager::FUN_004330c0(cObject* p_car, int p_flag)
+void cHUDManager::FUN_004330c0(cObject* p_car, int p_flag)
 {
 	for (int i = 0; i < m_count; i++) {
 		if (m_huds[i]->m_unk0x64 == p_car) {
-			cHudArrow* arrow = m_huds[i]->m_arrow;
+			cGreenHudArrowThing* arrow = m_huds[i]->m_arrow;
 			if (arrow) {
 				FUN_inline_SetHidden(arrow, p_flag);
 			}
@@ -2350,7 +2350,7 @@ void cHudManager::FUN_004330c0(cObject* p_car, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x433130
-void cHudManager::FUN_00433130()
+void cHUDManager::FUN_00433130()
 {
 	for (int i = 0; i < m_count; i++) {
 		if (m_huds[i]->m_unk0x58 != 7) {
@@ -2371,7 +2371,7 @@ struct sHudMatColour : public sMaterialColourValue {
 };
 
 // FUNCTION: LEGORACERS2 0x433160
-void cHudArrow::FUN_004a2f10()
+void cGreenHudArrowThing::FUN_004a2f10()
 {
 	sMaterialInfo material;
 	cGeneralMobile::FUN_004a2f10();
@@ -2386,14 +2386,14 @@ void cHudArrow::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4332b0
-void cHudArrow::FUN_004a2fe0()
+void cGreenHudArrowThing::FUN_004a2fe0()
 {
 	g_renderer->FUN_004c1050(m_unk0x18c);
 	cGeneralMobile::FUN_004a2fe0();
 }
 
 // FUNCTION: LEGORACERS2 0x4332d0
-void cHudArrow::FUN_004aa790()
+void cGreenHudArrowThing::FUN_004aa790()
 {
 	if (m_unk0x184 || gpCurrentCamera == m_unk0x188) {
 		if (FUN_004aa540() == 1) {
@@ -2419,13 +2419,13 @@ void cHudArrow::FUN_004aa790()
 }
 
 // FUNCTION: LEGORACERS2 0x433400
-void cHudArrow::FUN_00433400(int p_a)
+void cGreenHudArrowThing::FUN_00433400(int p_a)
 {
 	cModel* model = m_unk0x48->m_unk0x08;
 	int groups = model->m_numGroups;
 	for (int i = 0; i < groups; i++) {
 		sModelGroup* group = &model->m_groups[i];
-		sModelMesh* meshes = group->m_meshes;
+		cRenderGroup* meshes = group->m_meshes;
 		int n = group->m_numMeshes;
 		for (int j = 0; j < n; j++) {
 			((sHudMeshFlags*) &meshes[j].m_flags.m_word)->m_unk3 = (p_a == 0);

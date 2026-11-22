@@ -48,14 +48,14 @@ struct sFadeSpriteDesc {
 	int m_unk0x50;         // 0x50
 };
 
-// Full-screen fade (0x478bc0 - 0x478f10, follows cLaser): one black overlay sprite whose alpha is
+// Full-screen fade (0x478bc0 - 0x478f10, follows cLaserEffect): one black overlay sprite whose alpha is
 // ramped over a duration. The class name is a guess; there is no constructor in this unit.
 // SIZE 0x18 or more
-class cScreenFade {
+class cEffectScreenFades {
 public:
-	// Constructed inline by cSecondaryFXManager (its m_unk0x58).
-	cScreenFade() : m_mode(0), m_sprite(0), m_speed(1.0f) {}
-	~cScreenFade() {}
+	// Constructed inline by cSecondaryEffectsManager (its m_unk0x58).
+	cEffectScreenFades() : m_mode(0), m_sprite(0), m_speed(1.0f) {}
+	~cEffectScreenFades() {}
 
 	void FUN_0040b340();                           // m_mode = 0 (a shared folded function)
 	void FUN_00478be0();                           // shut down
@@ -65,7 +65,7 @@ public:
 	void FUN_00478dd0(int p_mode, float p_time);   // 0 off, 1 black, 2 fade in, 3 fade out
 
 	int m_mode;            // 0x00 0 idle, 2 fading in, 3 fading out
-	sOverlaySprite* m_sprite; // 0x04
+	cOverlay* m_sprite; // 0x04
 	float m_elapsed;       // 0x08
 	float m_duration;      // 0x0c
 	float m_rate;          // 0x10 1 / m_duration

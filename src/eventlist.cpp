@@ -12,12 +12,12 @@
 
 inline void sActorEntry::FUN_0047c260(cObject* p_obj)
 {
-	((cCameraRig*) this)->FUN_0047c260((sCamOwner*) (void*) p_obj);
+	((cScriptActor*) this)->FUN_0047c260((sCamOwner*) (void*) p_obj);
 }
 
 inline void sActorEntry::FUN_0047c270()
 {
-	((cCameraRig*) this)->FUN_0047c270();
+	((cScriptActor*) this)->FUN_0047c270();
 }
 
 #include <math.h>
@@ -60,7 +60,7 @@ void cEventList::FUN_0047cd00()
 {
 	cFile file(m_file.m_name, 0, 0);
 	int size = file.FUN_004a22c0();
-	g_unk0x572f84 = (char*) cMemManager::GetInstance()->FUN_004a40d0(size, "cEventList::Build - temp mem buffer");
+	g_unk0x572f84 = (char*) cMemorySystem::GetInstance()->FUN_004a40d0(size, "cEventList::Build - temp mem buffer");
 	file.FUN_004a2290(g_unk0x572f84, size, 1);
 	g_unk0x572f8c = g_unk0x572f84 + size - 1;
 	g_unk0x572f88 = g_unk0x572f84;
@@ -116,7 +116,7 @@ void cEventList::FUN_0047cd00()
 		FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 	}
 
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	mm->Free(g_unk0x572f84);
 }
 

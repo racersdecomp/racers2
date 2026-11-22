@@ -249,19 +249,19 @@ void cSplineLinker::FUN_004d7300()
 }
 
 // GLOBAL: LEGORACERS2 0x67bb20
-cSplineLinkerFactory g_splineLinkerFactory = cSplineLinkerFactory("cSplineLinker");
+cRegisterSplineLinker g_splineLinkerFactory = cRegisterSplineLinker("cSplineLinker");
 
 // GLOBAL: LEGORACERS2 0x54acb8
 cObjectFactory* g_unk0x54acb8 = &g_splineLinkerFactory;
 
 // FUNCTION: LEGORACERS2 0x4d7360
-cObject* cSplineLinkerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSplineLinker::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSplineLinker((sSplineLinkerDesc*) p_desc);
 }
 
 // FUNCTION: LEGORACERS2 0x4d7390
-int cSplineLinkerFactory::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV)
+int cRegisterSplineLinker::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV)
 {
 	int p_a = (int) p_aV;
 	int p_b = (int) p_bV;

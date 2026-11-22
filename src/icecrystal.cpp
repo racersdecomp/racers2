@@ -18,8 +18,8 @@ extern float g_unk0x5790cc;
 #include "weapondesc.h"
 #include "objflags.h"
 
-inline sVec3* cWeaponOwner::FUN_0043e9b0() { return (sVec3*) ((cBergAIObject*) this)->FUN_0043e9b0(); }
-inline sVec3* cWeaponOwner::FUN_0043e9c0() { return (sVec3*) ((cBergAIObject*) this)->FUN_0043e9c0(); }
+inline sVec3* cWeaponOwner::FUN_0043e9b0() { return (sVec3*) ((cLegoBergRacer*) this)->FUN_0043e9b0(); }
+inline sVec3* cWeaponOwner::FUN_0043e9c0() { return (sVec3*) ((cLegoBergRacer*) this)->FUN_0043e9c0(); }
 
 // Unit 0x485a10 - 0x486a90. 0x485a10 / 0x485a20 is the 2 pi initialiser pair (maths.h); the jmp
 // thunk + initialiser pairs 0x485a30 / 0x485a40, 0x485a50 / 0x485a60, 0x485a80 / 0x485a90 belong to
@@ -95,7 +95,7 @@ sWeaponDescInit g_unk0x5740a8 = sWeaponDescInit(sMobileDescInit(sObjectDescHeade
 	sFileName("game data\\arctic\\objects\\models\\bergs_icicle.md2"), 0), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x485c90
-cIceCrystal::cIceCrystal(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+cWeaponIcespikes::cWeaponIcespikes(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = 9;
 	g_unk0x5740a0 = 0;
@@ -109,7 +109,7 @@ sIceShardHead::sIceShardHead(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x485d40
-void cIceCrystal::FUN_004a2f10()
+void cWeaponIcespikes::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		m_unk0x194 = g_renderer->FUN_004c0b70("game data\\arctic\\textures\\icecrystal.tga", 0, -1, 1, 1);
@@ -178,33 +178,33 @@ void cIceCrystal::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x485d20
-int cIceCrystal::VTable0x50()
+int cWeaponIcespikes::VTable0x50()
 {
 	return sizeof(*this);
 }
 
 // FUNCTION: LEGORACERS2 0x485d30
-float cIceCrystal::VTable0x54()
+float cWeaponIcespikes::VTable0x54()
 {
 	return 1.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x485f90
-void cIceCrystal::FUN_004a2fe0()
+void cWeaponIcespikes::FUN_004a2fe0()
 {
 	cWeapon::FUN_004a2fe0();
 	g_renderer->FUN_004c0ee0(m_unk0x194, 1);
 }
 
-// Same code as cOilSlick::VTable0x58 (0x488b00), which the original's vtable shares.
-void cIceCrystal::VTable0x58(int p_a)
+// Same code as cWeaponOilslick::VTable0x58 (0x488b00), which the original's vtable shares.
+void cWeaponIcespikes::VTable0x58(int p_a)
 {
-	cPickup::VTable0x58(p_a);
+	cLegoWeapon::VTable0x58(p_a);
 	m_state = 3;
 }
 
 // FUNCTION: LEGORACERS2 0x485fb0
-void cIceCrystal::VTable0x5c()
+void cWeaponIcespikes::VTable0x5c()
 {
 	m_unk0x184 = 4;
 
@@ -232,7 +232,7 @@ void cIceCrystal::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x486030
-void cIceCrystal::VTable0x60()
+void cWeaponIcespikes::VTable0x60()
 {
 	cWeapon::VTable0x60();
 
@@ -254,15 +254,15 @@ void cIceCrystal::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x4864c0
-void cIceCrystal::FUN_004aa790()
+void cWeaponIcespikes::FUN_004aa790()
 {
 	if (m_unk0x184 == 4 && m_unk0x188 > 1) {
 		if (m_unk0x188 >= 5) {
 			sIceShard* shard = m_unk0x198;
 
 			for (int i = 16; i != 0; i--) {
-				cUnk0x549dfcView* r = g_renderer;
-				r->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) shard, 100);
+				cRenderer* r = g_renderer;
+				r->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) shard, 100);
 				shard++;
 			}
 		} else {
@@ -305,7 +305,7 @@ static inline float FUN_inline_IceWobble()
 }
 
 // FUNCTION: LEGORACERS2 0x486080
-int cIceCrystal::VTable0x18(float p_time)
+int cWeaponIcespikes::VTable0x18(float p_time)
 {
 	int result = cWeapon::VTable0x18(p_time);
 
@@ -433,7 +433,7 @@ struct sIceStaticVec : public sVec3 {
 };
 
 // FUNCTION: LEGORACERS2 0x486510
-int cIceCrystal::FUN_00486510()
+int cWeaponIcespikes::FUN_00486510()
 {
 	cWeaponOwner* owner = m_unk0x190;
 
@@ -466,7 +466,7 @@ int cIceCrystal::FUN_00486510()
 }
 
 // FUNCTION: LEGORACERS2 0x486700
-void cIceCrystal::FUN_00486700()
+void cWeaponIcespikes::FUN_00486700()
 {
 	m_unk0x188 = 5;
 	m_unk0x18c = 0.0f;
@@ -513,7 +513,7 @@ void cIceCrystal::FUN_00486700()
 }
 
 // FUNCTION: LEGORACERS2 0x486a70
-int cIceCrystal::VTable0x20()
+int cWeaponIcespikes::VTable0x20()
 {
 	return 1;
 }
@@ -536,7 +536,7 @@ int cIceCrystalBody::FUN_00486a20(sIceContact* p_contact)
 	return 0;
 }
 
-int cIceCrystal::VTable0x34(sContact* p_contact)
+int cWeaponIcespikes::VTable0x34(sContact* p_contact)
 {
 	return ((cIceCrystalBody*) FUN_inline_MobileBody())->FUN_00486a20((sIceContact*) p_contact);
 }

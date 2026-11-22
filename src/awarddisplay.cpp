@@ -74,7 +74,7 @@ int cAwardDisplay::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x4392d0
 int cAwardDisplay::FUN_004392d0()
 {
-	sUnlocks first = g_unk0x554484->m_unlocks;
+	cGoldenBrickAwards first = g_unk0x554484->m_unlocks;
 
 	switch (m_type) {
 	case 0:

@@ -8,7 +8,7 @@
 
 inline void cGameManager::FUN_00479030()
 {
-	((cSecondaryFXManager*) this)->cSecondaryFXManager::FUN_004aa790();
+	((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::FUN_004aa790();
 }
 
 #endif // FACTORYREFS_H

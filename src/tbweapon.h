@@ -22,7 +22,7 @@
 // caller. Names are guesses.
 
 // The renderer at gpRenderer, slots up to 0x100 with the signatures this unit needs (model.h's
-// cUnk0x549dfcView declares slot 0x44 with three arguments and slot 0x30 without any).
+// cRenderer declares slot 0x44 with three arguments and slot 0x30 without any).
 class cTBRenderer {
 public:
 	virtual void VTable0x00() = 0;
@@ -43,8 +43,8 @@ public:
 	virtual void VTable0x3c() = 0;
 	virtual void VTable0x40() = 0;
 	virtual cVertexBufferView* VTable0x44(int p_a, int p_b, int p_c, int p_d) = 0; // make a vertex buffer
-	virtual void VTable0x48(sModelMesh* p_mesh) = 0;
-	virtual void VTable0x4c(sModelMesh* p_mesh) = 0; // draw a mesh
+	virtual void VTable0x48(cRenderGroup* p_mesh) = 0;
+	virtual void VTable0x4c(cRenderGroup* p_mesh) = 0; // draw a mesh
 	virtual void VTable0x50() = 0;
 	virtual void VTable0x54() = 0;
 	virtual void VTable0x58() = 0;
@@ -98,7 +98,7 @@ struct sTBUV {
 	float m_v;
 };
 
-// The vertex buffer (sModelMesh::m_unk0x0c) with the slots this unit uses (cVertexBufferView stops at 0x58).
+// The vertex buffer (cRenderGroup::m_unk0x0c) with the slots this unit uses (cVertexBufferView stops at 0x58).
 class cTBVertexBuffer {
 public:
 	virtual void VTable0x00() = 0;
@@ -172,17 +172,17 @@ public:
 	float FUN_inline_Unk0x120() { return *(float*) ((char*) this + 0x120); }
 };
 
-// The effects manager's cUnk0x4731f0 (flare.h: g_unk0x55449c->m_unk0x64) with the spawner this unit calls.
-class cTBEffects : public cUnk0x4731f0 {
+// The effects manager's cExplosionManager (flare.h: g_unk0x55449c->m_unk0x64) with the spawner this unit calls.
+class cTBEffects : public cExplosionManager {
 };
 
 // SIZE 0x258
 // VTABLE: LEGORACERS2 0x533ed8 cObject
 // VTABLE: LEGORACERS2 0x533e88 cMobileBody
-class cTBWeapon : public cWeapon {
+class cWeaponThunderBall : public cWeapon {
 public:
-	cTBWeapon(sGeneralMobileDesc* p_desc); // 0x48e4f0
-	~cTBWeapon();                          // 0x48e550 (the scalar deleting destructor 0x48e530 is generated)
+	cWeaponThunderBall(sGeneralMobileDesc* p_desc); // 0x48e4f0
+	~cWeaponThunderBall();                          // 0x48e550 (the scalar deleting destructor 0x48e530 is generated)
 
 	void FUN_004a2f10();            // slot 4: 0x48e570 build the mesh, textures and sounds
 	int VTable0x18(float p_time);   // slot 6: 0x48f1d0
@@ -209,7 +209,7 @@ public:
 	int m_phase;                  // 0x1b4 0 waiting, 1 released, 2 charging
 	int m_wavePhase;              // 0x1b8 0 - 16, rotates the wobble
 	int m_hit[8];                 // 0x1bc per racer: already hit
-	sModelMesh* m_mesh;           // 0x1dc
+	cRenderGroup* m_mesh;           // 0x1dc
 	float* m_params;              // 0x1e0 the material's colours
 	int m_material;               // 0x1e4
 	int m_tex1;                   // 0x1e8 bubble texture

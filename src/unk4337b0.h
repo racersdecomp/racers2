@@ -9,7 +9,7 @@
 #include "secondaryfxmanager.h"
 #include "terrain.h"
 #include "menulist.h" // FUN_inline_AbsBits
-#include "pausemode.h" // cUnk0x679f88::FUN_00434150
+#include "pausemode.h" // cPauseMode::FUN_00434150
 #include "vizshapes.h" // cVizBatch::FUN_00502a10
 
 // Unit 0x4337b0 - 0x4341a0: a five-bar animated overlay display (bars that drift to random
@@ -37,16 +37,16 @@ public:
 
 // The Game Manager's m_unk0xd4 (g_unk0x5544cc), a loading progress display.
 // SIZE 0x98
-class cUnk0x4338c0 {
+class cLoadingScreensManager {
 public:
-	cUnk0x4338c0();          // 0x4338c0
+	cLoadingScreensManager();          // 0x4338c0
 	void FUN_004338f0(int p_a); // start
 	void FUN_004339a0();     // stop
 	void FUN_004339e0(int p_paused); // update
 	void FUN_00433aa0(float p_dt);   // move the bars
 	void FUN_00433c50();     // create the sprites
-	// 0x434150: current time in seconds (does not use this; pausemode.h cUnk0x679f88, annotated there)
-	float FUN_00434150() { return ((cUnk0x679f88*) this)->FUN_00434150(); }
+	// 0x434150: current time in seconds (does not use this; pausemode.h cPauseMode, annotated there)
+	float FUN_00434150() { return ((cPauseMode*) this)->FUN_00434150(); }
 	void FUN_00433fc0();     // position the sprites
 	void FUN_00434060(int p_bar, float p_level);
 	// 0x502a10 (store a value; folded with cVizBatch::FUN_00502a10, vizshapes.h, which is annotated).
@@ -60,13 +60,13 @@ public:
 	float m_target[5];       // 0x14
 	float m_level[5];        // 0x28
 	float m_rate[5];         // 0x3c
-	sOverlaySprite* m_sprites[18]; // 0x50
+	cOverlay* m_sprites[18]; // 0x50
 };
 
 // The "set value" is folded with cVizBatch::FUN_00502a10 (annotated there): every caller goes
-// through this inline so that none binds to an empty generated stub of cUnk0x4338c0::FUN_00502a10.
-typedef void (cUnk0x4338c0::*tUnk0x4338c0SetFloat)(float);
-inline void cUnk0x4338c0::FUN_00502a10(float p_a)
+// through this inline so that none binds to an empty generated stub of cLoadingScreensManager::FUN_00502a10.
+typedef void (cLoadingScreensManager::*tUnk0x4338c0SetFloat)(float);
+inline void cLoadingScreensManager::FUN_00502a10(float p_a)
 {
 	void (cVizBatch::*set)(void*) = &cVizBatch::FUN_00502a10;
 	(this->*(*(tUnk0x4338c0SetFloat*) &set))(p_a);

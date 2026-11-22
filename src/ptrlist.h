@@ -69,9 +69,9 @@ typedef int (*tListCompare)(int p_a, int p_b);
 // List head; kept sorted when it has a compare function.
 // SIZE 0x10
 // VTABLE: LEGORACERS2 0x537528
-class cPtrList {
+class scListPtr {
 public:
-	cPtrList(cListPool* p_pool, tListCompare p_compare); // 0x5075a0
+	scListPtr(cListPool* p_pool, tListCompare p_compare); // 0x5075a0
 	void Init();                                         // 0x5075d0
 	virtual sListNode* Insert(int p_data);             // 0x5075e0
 	virtual void Resort(sListNode* p_node);              // 0x507670

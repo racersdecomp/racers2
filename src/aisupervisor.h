@@ -24,7 +24,7 @@ class cCamera;
 
 // Unit 0x4483b0 - 0x44b0d0: the abstract base of the AI driver objects (derived classes include
 // the cBonusAIObject of 0x447190, vtables 0x5313c4 / 0x53175c / 0x53180c; its own vtable is
-// 0x5318b0, shared slot 15 = 0x44a280). Together with the replay recorder cAIReplay. All names
+// 0x5318b0, shared slot 15 = 0x44a280). Together with the replay recorder cRacerGhostCar. All names
 // are guesses.
 
 // The manager at +0x88 of the AI object.
@@ -133,13 +133,13 @@ struct sAIMessage {
 	void* m_unk0x04; // 0x04
 };
 
-// 0x554484 is the cSaveGame (gameprogress.h, used directly); 0x5544b4 bonusgame.h's cBonusGame, viewed here.
-class cBonusGame;
+// 0x554484 is the cStoryManager (gameprogress.h, used directly); 0x5544b4 bonusgame.h's cBonusGameManager, viewed here.
+class cBonusGameManager;
 inline cAIOverlay* FUN_inline_AIOverlay() { return (cAIOverlay*) g_unk0x5544b4; }
 // 0x56ec44 / 0x56ec48 / 0x56ec4c: the strongest sound being played, its volume and the object
 extern float g_unk0x56ec44;
 extern float g_unk0x56ec48;
-extern class cAIObject* g_unk0x56ec4c;
+extern class cLegoRacer* g_unk0x56ec4c;
 
 // The object that is told when an AI object goes away (the global at 0x5543f8 viewed with this
 // method).
@@ -147,7 +147,7 @@ class cAIRegistry {
 public:
 	void FUN_00409fc0(cObject* p_object); // 0x409fc0: add to the list
 	void FUN_00409fe0(cObject* p_object); // 0x409fe0: remove from the list
-	void FUN_0045e9b0(cUnk0x48* p_model, int p_fade) // 0x45e9b0 (factoryrefs.h): set the fade (a float as raw bits)
+	void FUN_0045e9b0(cRenderObject* p_model, int p_fade) // 0x45e9b0 (factoryrefs.h): set the fade (a float as raw bits)
 	{
 		((cGameManager*) this)->FUN_0045e9b0(p_model, *(float*) &p_fade);
 	}
@@ -169,9 +169,9 @@ struct sAIReplayEntry {
 // Replay recorder: records 18000 positions, 0x10 bytes each (a position and a packed rotation)
 // and plays them back. Created by FUN_004487b0 (0x46538 bytes).
 // SIZE 0x46538
-class cAIReplay {
+class cRacerGhostCar {
 public:
-	cAIReplay(unsigned int p_flags);              // 0x44a590
+	cRacerGhostCar(unsigned int p_flags);              // 0x44a590
 	void FUN_0044a5c0(sAIReplayTarget* p_object);  // restart
 	void FUN_0044a5f0(sAIReplayTarget* p_object);          // play back one frame
 	void FUN_0044a710();                           // record one frame
@@ -201,7 +201,7 @@ struct sAIAnalog {
 };
 
 // The sub-object at +0xf8 of the AI object (0x44cb80 / 0x44cb90 / 0x44cbe0, another unit).
-class cAIObject;
+class cLegoRacer;
 class cAITilt {
 public:
 	// unk44ca50.cpp: 0x44cb80 is the sUnk0x44cb80 constructor, 0x44cb90 / 0x44cbe0 the reset / update.
@@ -211,17 +211,17 @@ public:
 
 	float m_unk0x00;
 	float m_unk0x04;
-	cAIObject* m_unk0x08; // the owner
+	cLegoRacer* m_unk0x08; // the owner
 	sVec3 m_unk0x0c;
 };
 
 // The object at 0x554498 (0x405cf0 is another unit).
 class cAIGlobal {
 public:
-	// 0x405cf0 is cUniqueBricks' (uniquebricks.h).
+	// 0x405cf0 is cLegoUniqueBlocks' (uniquebricks.h).
 	void FUN_00405cf0(int p_a, int p_b, void* p_c, int p_d)
 	{
-		((cUniqueBricks*) this)->FUN_00405cf0(p_a, p_b, (sVec3*) p_c, p_d);
+		((cLegoUniqueBlocks*) this)->FUN_00405cf0(p_a, p_b, (sVec3*) p_c, p_d);
 	}
 };
 
@@ -236,10 +236,10 @@ struct sAIShieldDesc {
 // The renderer at 0x549dfc as the shield code uses it.
 class cAIRenderer {
 public:
-	int FUN_004c0770(sAIShieldDesc* p_desc, int p_flag) { return ((cUnk0x549dfcView*) this)->FUN_004c0770(p_desc, p_flag); } // 0x4c0770: create a material (model.h)
+	int FUN_004c0770(sAIShieldDesc* p_desc, int p_flag) { return ((cRenderer*) this)->FUN_004c0770(p_desc, p_flag); } // 0x4c0770: create a material (model.h)
 	int FUN_004c0b70(const char* p_path, int p_a, int p_b, int p_c, int p_d) // 0x4c0b70: load a texture (model.h)
 	{
-		return ((cUnk0x549dfcView*) this)->FUN_004c0b70(p_path, p_a, p_b, p_c, p_d);
+		return ((cRenderer*) this)->FUN_004c0b70(p_path, p_a, p_b, p_c, p_d);
 	}
 };
 
@@ -259,17 +259,17 @@ struct sAIObjectDesc {
 };
 
 // The per-player state table (0x45ba20 is the accessor of the singleton).
-// (cinematicmanager.h cCinematicManager)
+// (cinematicmanager.h cCinematicDirector)
 class cAIPlayerStates {
 public:
-	int FUN_0045c210(int p_index) { return ((cCinematicManager*) this)->FUN_0045c210(p_index); } // 0x45c210
+	int FUN_0045c210(int p_index) { return ((cCinematicDirector*) this)->FUN_0045c210(p_index); } // 0x45c210
 };
-// (0x45ba20 is cCinematicManager::FUN_0045ba20, the singleton accessor)
+// (0x45ba20 is cCinematicDirector::FUN_0045ba20, the singleton accessor)
 
-cAIObject* FUN_004487b0(int p_player);
-int __fastcall FUN_0044b0a0(cAIObject* p_object);
+cLegoRacer* FUN_004487b0(int p_player);
+int __fastcall FUN_0044b0a0(cLegoRacer* p_object);
 
-// Member types of cAIObject with the inline constructors the original's constructor 0x4484b0 expands
+// Member types of cLegoRacer with the inline constructors the original's constructor 0x4484b0 expands
 // (members in the init list, the vptr stored after them, K1).
 // The control record at +0xb0 / +0xc4: both axes cleared through 0x448750, then the two flag bytes.
 struct sAIInputRec : public sUnk0x448750 {
@@ -293,8 +293,8 @@ struct sAIAnalogRec : public sAIAnalog {
 		m_unk0x00 = 0;
 	}
 };
-// The head of the surface record at +0xe4 (cSkelMobile 0x452b30 writes 5 dwords: this, then the
-// type short at 0xf4 and the short at 0xf6, which are cAIObject members: 0x4484b0 = 100 only that way).
+// The head of the surface record at +0xe4 (cWalkerSkeleton 0x452b30 writes 5 dwords: this, then the
+// type short at 0xf4 and the short at 0xf6, which are cLegoRacer members: 0x4484b0 = 100 only that way).
 // SIZE 0x10
 struct sAISurface {
 	sAISurface()
@@ -344,7 +344,7 @@ struct sAIQuat : public sQuat {
 
 // SIZE 0x1f4
 // VTABLE: LEGORACERS2 0x5318b0
-class cAIObject : public cObject {
+class cLegoRacer : public cObject {
 public:
 	virtual void FUN_004a2f10();                   // 0x448980 (not done)
 	virtual int VTable0x18(float p_time);          // 0x448fc0 (not done)
@@ -360,15 +360,15 @@ public:
 	virtual void VTable0x5c(sVec3* p_pos, int p_flag) = 0;
 	virtual void VTable0x60(sQuat* p_rot, int p_flag) = 0;
 	virtual void VTable0x64() = 0;
-	virtual void VTable0x68(float p_a) = 0; // (0x447c10 in cUnk0x53180c: passed on to cLegoCar::FUN_004445e0)
-	virtual void VTable0x6c(float p_a) = 0; // (0x447bb0 in cUnk0x53180c)
+	virtual void VTable0x68(float p_a) = 0; // (0x447c10 in cLegoNormalRacer: passed on to cLegoCar::FUN_004445e0)
+	virtual void VTable0x6c(float p_a) = 0; // (0x447bb0 in cLegoNormalRacer)
 	virtual void VTable0x70() = 0;
 	virtual void VTable0x74(int p_flag) = 0;
 	virtual void VTable0x78() = 0;
 	virtual void VTable0x7c(int p_flag) = 0;
 	virtual void VTable0x80(int p_a, float p_b, int* p_c) = 0;
 
-	cAIObject(sObjectDesc* p_desc);
+	cLegoRacer(sObjectDesc* p_desc);
 
 	int FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, float p_height); // follow camera
 	void FUN_0044a920();
@@ -420,14 +420,14 @@ public:
 	unsigned int m_unk0xd8;            // 0xd8
 	int m_unk0xdc;                     // 0xdc
 	int m_unk0xe0;                     // 0xe0
-	sAISurface m_unk0xe4;              // 0xe4 surface record, written by cSkelMobile 0x452b30
+	sAISurface m_unk0xe4;              // 0xe4 surface record, written by cWalkerSkeleton 0x452b30
 	short m_unk0xf4;                   // 0xf4 surface type
 	short m_unk0xf6;                   // 0xf6
-	sAITiltRec m_unk0xf8;              // 0xf8 (its +4 is read by cSkelMobile 0x452dd0)
+	sAITiltRec m_unk0xf8;              // 0xf8 (its +4 is read by cWalkerSkeleton 0x452dd0)
 	int m_unk0x110;                    // 0x110
 	int m_unk0x114;                    // 0x114
 	int m_unk0x118;                    // 0x118
-	cAIReplay* m_unk0x11c;             // 0x11c
+	cRacerGhostCar* m_unk0x11c;             // 0x11c
 	struct sAIState* m_unk0x120;       // 0x120
 	int m_unk0x124;                    // 0x124
 	float m_unk0x128;                  // 0x128
@@ -475,16 +475,16 @@ struct sAIState {
 	int m_unk0x3c; // 0x3c
 };
 
-// Concrete AI object classes made by FUN_004487b0 (0x4472c0 is unk447190.h cUnk0x53180c; the other two are
+// Concrete AI object classes made by FUN_004487b0 (0x4472c0 is unk447190.h cLegoNormalRacer; the other two are
 // cluster ci-ui's (g12 / g22) AI classes: placeholders of the right size).
 // The big stompy mech racer (unit 0x445bd0, mech.cpp / mech.h): the AI object of the "BIG STOMPY MECH RACER" (vtable 0x53175c).
 // SIZE 0x228 (0x445ef0)
 class cMechBody;
 class cAnimMaster; // animmaster.h
 // VTABLE: LEGORACERS2 0x53175c
-class cAIObject0x445ef0 : public cAIObject {
+class cLegoMechRacer : public cLegoRacer {
 public:
-	cAIObject0x445ef0(sObjectDesc* p_desc);        // 0x445ef0
+	cLegoMechRacer(sObjectDesc* p_desc);        // 0x445ef0
 	virtual void FUN_004a2f10();                   // 0x445f40
 	virtual int VTable0x18(float p_time);          // 0x4461e0
 	virtual void FUN_004a2fe0();                   // 0x446180
@@ -525,7 +525,7 @@ public:
 	float m_unk0x224;                // 0x224
 };
 
-// 0x43e0e0 is bergai.h's cBergAIObject (the Berg).
+// 0x43e0e0 is bergai.h's cLegoBergRacer (the Berg).
 
 // The preallocated descriptions and the objects of the players.
 // 0x5544dc is cinematicmanager.h's int array.

@@ -1,7 +1,7 @@
 #ifndef PAUSEMODE_H
 #define PAUSEMODE_H
 
-class cUnk0x679f88;
+class cPauseMode;
 
 #include "modelinstance.h"
 
@@ -21,9 +21,9 @@ class cPauseListener;
 // once per frame. The real class name is unknown.
 // SIZE 0x78
 // VTABLE: LEGORACERS2 0x5360d0
-class cUnk0x679f88 : public cObject {
+class cPauseMode : public cObject {
 public:
-	cUnk0x679f88(const sObjectDescHeader& p_desc);
+	cPauseMode(const sObjectDescHeader& p_desc);
 
 	void FUN_004bb740(cPauseListener* p_listener); // set the listener
 	void FUN_004bb750(cPauseListener* p_listener); // clear the listener (argument unused)
@@ -52,7 +52,7 @@ public:
 // of the base itself was kept). The name is a guess.
 class cPauseListener {
 public:
-	cPauseListener() : m_unk0x04(0) {} // inline in cPauseScreen's constructor (0x407250)
+	cPauseListener() : m_unk0x04(0) {} // inline in cLegoPauseController's constructor (0x407250)
 
 	virtual void VTable0x00() = 0;
 	virtual void VTable0x04() = 0;

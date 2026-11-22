@@ -4,14 +4,14 @@
 #include "aicontroller.h"
 
 // Unit 0x4597b0 - 0x45b1d0: the AI driver of a Mech ("cMechAIObject", 0x5435ac), 0x2e0 bytes. A sibling of
-// cAIController: both derive from cAIAgent (aicontroller.h, the evidence is there). It overrides the update (slot 6),
+// cAIController: both derive from cAIObject (aicontroller.h, the evidence is there). It overrides the update (slot 6),
 // reset (0x50), size (0x54), 0x5c and respawn (0x60) with variants of cAIController's code that use this unit's own
-// constants and do not use weapons. The state-7 handler 0x45a4e0 (cAIAgent::FUN_0045a4e0) and the base's slot 4
+// constants and do not use weapons. The state-7 handler 0x45a4e0 (cAIObject::FUN_0045a4e0) and the base's slot 4
 // (0x459950) are in this unit.
 //
 // SIZE 0x2e0
 // VTABLE: LEGORACERS2 0x53226c
-class cMechAIObject : public cAIAgent {
+class cMechAIObject : public cAIObject {
 public:
 	cMechAIObject(sObjectDesc* p_desc); // 0x459910
 

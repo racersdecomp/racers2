@@ -1,13 +1,13 @@
 #include "hudiconselect.h"
 #include "minifig.h"
 
-// cHudSprite is a cMiniFig (minifig.h).
-inline void cHudSprite::FUN_0044f570(int p_a) { ((cMiniFig*) this)->FUN_0044f570(p_a); }
-inline void cHudSprite::FUN_0044f5d0(int p_a, int p_b) { ((cMiniFig*) this)->FUN_0044f5d0(p_a, p_b); }
-inline void cHudSprite::FUN_0044f610(int p_a) { ((cMiniFig*) this)->FUN_0044f610(p_a); }
-inline void cHudSprite::FUN_0044f650(int p_a) { ((cMiniFig*) this)->FUN_0044f650(p_a); }
-inline void cHudSprite::FUN_0044f690(int p_a) { ((cMiniFig*) this)->FUN_0044f690(p_a); }
-inline void cHudSprite::FUN_0044f6e0(int p_a) { ((cMiniFig*) this)->FUN_0044f6e0(p_a); }
+// cHudSprite is a cLegoMiniFig (minifig.h).
+inline void cHudSprite::FUN_0044f570(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f570(p_a); }
+inline void cHudSprite::FUN_0044f5d0(int p_a, int p_b) { ((cLegoMiniFig*) this)->FUN_0044f5d0(p_a, p_b); }
+inline void cHudSprite::FUN_0044f610(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f610(p_a); }
+inline void cHudSprite::FUN_0044f650(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f650(p_a); }
+inline void cHudSprite::FUN_0044f690(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f690(p_a); }
+inline void cHudSprite::FUN_0044f6e0(int p_a) { ((cLegoMiniFig*) this)->FUN_0044f6e0(p_a); }
 
 // 0x42c0a0 (jmp thunk) / 0x42c0b0: compiler-generated dynamic initialiser of this unit's copy of
 // g_twoPi (0x56ba80), from maths.h. Not annotated. The thunks at 0x42c0c0 - 0x42c3e0 and the
@@ -53,7 +53,7 @@ sHudVec4 g_unk0x56ba28(0.5f, 0.5f, 0.5f, 1.0f);
 sHudVec3 g_unk0x56bad0 = sHudVec3(-0.70710677f, 0.0f, -0.70710677f);
 
 // FUNCTION: LEGORACERS2 0x42c410
-cHudIconSelect::cHudIconSelect()
+cMiniFigSelect::cMiniFigSelect()
 	: cHudWidget(-1), m_unk0x48(0), m_count(0), m_current(0), m_camera(0), m_cameraHandle(-1),
 	  m_sprite(0), m_spriteHandle(-1), m_scene(0), m_sceneHandle(-1), m_size(0.0f, 0.0f),
 	  m_pos(0.0f, 0.0f)
@@ -65,7 +65,7 @@ cHudIconSelect::cHudIconSelect()
 }
 
 // FUNCTION: LEGORACERS2 0x42c4b0
-void cHudIconSelect::VTable0x08()
+void cMiniFigSelect::VTable0x08()
 {
 	if (m_cameraHandle != -1) {
 		g_unk0x554470->FUN_00429130((cObject**) &m_camera, m_cameraHandle);
@@ -81,7 +81,7 @@ void cHudIconSelect::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x42c510
-void cHudIconSelect::FUN_0042c510(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
+void cMiniFigSelect::FUN_0042c510(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
 	FUN_00419740();
 	m_id = p_id;
@@ -115,21 +115,21 @@ void cHudIconSelect::FUN_0042c510(int p_id, sHudVec2* p_pos, float p_scale, int 
 }
 
 // FUNCTION: LEGORACERS2 0x42c670
-void cHudIconSelect::FUN_0042c670(sHudIconEntry* p_entry)
+void cMiniFigSelect::FUN_0042c670(sHudIconEntry* p_entry)
 {
 	m_entries[m_count] = *p_entry;
 	m_count = m_count + 1;
 }
 
 // FUNCTION: LEGORACERS2 0x42c6b0
-void cHudIconSelect::FUN_0042c6b0(int p_index)
+void cMiniFigSelect::FUN_0042c6b0(int p_index)
 {
 	m_current = p_index;
 	FUN_0042c810(p_index);
 }
 
 // FUNCTION: LEGORACERS2 0x42c6d0
-int cHudIconSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
+int cMiniFigSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
 {
 	*p_out = -1;
 	if (!m_unk0x48) {
@@ -172,7 +172,7 @@ int cHudIconSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x42c7a0
-void cHudIconSelect::VTable0x0c()
+void cMiniFigSelect::VTable0x0c()
 {
 	if (!m_unk0x48) {
 		FUN_00419910();
@@ -193,7 +193,7 @@ void cHudIconSelect::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x42c810
-void cHudIconSelect::FUN_0042c810(int p_index)
+void cMiniFigSelect::FUN_0042c810(int p_index)
 {
 	m_sprite->FUN_0044f570(m_entries[p_index].m_unk0x00);
 	m_sprite->FUN_0044f690(m_entries[p_index].m_unk0x04);
@@ -203,7 +203,7 @@ void cHudIconSelect::FUN_0042c810(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x42c880
-void cHudIconSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cMiniFigSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 {
 	float* p_a = (float*) p_min;
 	float* p_b = (float*) p_max;
@@ -223,7 +223,7 @@ void cHudIconSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x42c910
-void cHudIconSelect::VTable0x00()
+void cMiniFigSelect::VTable0x00()
 {
 	sHudVec2 min;
 	sHudVec2 max;
@@ -256,14 +256,14 @@ void cHudIconSelect::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x42ca10
-int cHudIconSelect::FUN_0042ca10(sHudIconEntry* p_out)
+int cMiniFigSelect::FUN_0042ca10(sHudIconEntry* p_out)
 {
 	*p_out = m_entries[m_current];
 	return m_current;
 }
 
 // FUNCTION: LEGORACERS2 0x42ca50
-void cHudIconSelect::FUN_0042ca50()
+void cMiniFigSelect::FUN_0042ca50()
 {
 	if (m_sceneHandle == -1) {
 		m_sceneHandle = g_unk0x554470->FUN_00429220((cObject**) &m_scene);
@@ -293,7 +293,7 @@ void cHudIconSelect::FUN_0042ca50()
 }
 
 // FUNCTION: LEGORACERS2 0x42cc40
-void cHudIconSelect::FUN_0042cc40()
+void cMiniFigSelect::FUN_0042cc40()
 {
 	if (m_sceneHandle != -1) {
 		g_unk0x554470->FUN_00429280((cObject**) &m_scene, m_sceneHandle);
@@ -309,7 +309,7 @@ void cHudIconSelect::FUN_0042cc40()
 }
 
 // FUNCTION: LEGORACERS2 0x42cca0
-void cHudIconSelect::FUN_0042cca0(sHudVec2* p_pos, sHudVec2* p_size)
+void cMiniFigSelect::FUN_0042cca0(sHudVec2* p_pos, sHudVec2* p_size)
 {
 	sHudVec3 target;
 	sHudVec3 eye;

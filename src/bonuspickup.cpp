@@ -128,7 +128,7 @@ void cBonusPickup::FUN_004a2f10()
 	}
 
 	m_unk0x184->FUN_004a2f10();
-	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x184->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x184->m_unk0x08);
 	m_unk0x188 = 0;
 	m_unk0x190 = 0;
 	m_unk0x18c = 0;
@@ -288,7 +288,7 @@ void cBonusPickup::FUN_00496250(int p_mode, sVec3* p_a, sVec3* p_b)
 	case 2:
 		FUN_inline_SetBit8(&m_flags);
 		FUN_inline_SetBit2(&m_flags);
-		FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
+		FUN_004b9830((cCollisionObject*) m_unk0x08);
 		FUN_inline_SetBit8(&m_unk0x184->m_flags);
 		break;
 	case 1:
@@ -303,7 +303,7 @@ void cBonusPickup::FUN_00496250(int p_mode, sVec3* p_a, sVec3* p_b)
 		m_unk0x1a0 -= m_unk0x194;
 		FUN_inline_SetBit8(&m_flags);
 		FUN_inline_SetBit2(&m_flags);
-		FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
+		FUN_004b9830((cCollisionObject*) m_unk0x08);
 		FUN_inline_ClearBit8(&m_unk0x184->m_flags);
 		break;
 	case 4:
@@ -327,20 +327,20 @@ int cBonusPickup::FUN_00496430()
 // Object factory registered under the class name; the compiler-generated dynamic initialiser
 // (0x496480 thunk, 0x496490) constructs it.
 // VTABLE: LEGORACERS2 0x534530
-class cBonusPickupFactory : public cObjectFactory {
+class cRegisterBonusPickup : public cObjectFactory {
 public:
-	cBonusPickupFactory() : cObjectFactory("cBonusPickup") {}
+	cRegisterBonusPickup() : cObjectFactory("cBonusPickup") {}
 	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
 };
 
 // FUNCTION: LEGORACERS2 0x496450
-cObject* cBonusPickupFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterBonusPickup::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	return new cBonusPickup(p_desc);
 }
 
 // GLOBAL: LEGORACERS2 0x5781f8
-static cBonusPickupFactory g_bonusPickupFactory;
+static cRegisterBonusPickup g_bonusPickupFactory;
 
 // GLOBAL: LEGORACERS2 0x549334
 cObjectFactory* g_unk0x549334 = &g_bonusPickupFactory;

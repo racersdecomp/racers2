@@ -6,7 +6,7 @@
 #include "bonuspickup.h"
 
 // The victim of a steal (returned by the global object at 0x5544a4): a pickup.
-typedef cPickup cStealthVictim;
+typedef cLegoWeapon cStealthVictim;
 
 // Object at 0x5544a4 (a pointer): bonuspickup.h.
 
@@ -14,12 +14,12 @@ typedef cPickup cStealthVictim;
 // through an object factory.
 // VTABLE: LEGORACERS2 0x533df0 cObject
 // VTABLE: LEGORACERS2 0x533da0 cMobileBody
-class cStealth : public cWeapon {
+class cWeaponStealth : public cWeapon {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cStealth(sGeneralMobileDesc* p_desc);
-	~cStealth();
+	cWeaponStealth(sGeneralMobileDesc* p_desc);
+	~cWeaponStealth();
 
 	void FUN_004a2f10();
 	void FUN_004a2fe0();

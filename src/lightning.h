@@ -77,8 +77,8 @@ public:
 	virtual void VTable0x3c() = 0;
 	virtual void VTable0x40() = 0;
 	virtual cLightningVertexBuffer* VTable0x44(int p_a, int p_size, int p_b, int p_c) = 0; // create a vertex buffer
-	virtual void VTable0x48(sModelMesh* p_mesh) = 0; // register a mesh
-	virtual void VTable0x4c(sModelMesh* p_mesh) = 0; // draw a mesh
+	virtual void VTable0x48(cRenderGroup* p_mesh) = 0; // register a mesh
+	virtual void VTable0x4c(cRenderGroup* p_mesh) = 0; // draw a mesh
 	virtual void VTable0x50() = 0;
 	virtual void VTable0x54() = 0;
 	virtual void VTable0x58() = 0;
@@ -125,19 +125,19 @@ public:
 	virtual void VTable0xfc() = 0;
 	virtual cIndexBufferView* VTable0x100(int p_a, int p_b) = 0; // create an index buffer
 
-	// Non-virtual renderer methods (declared on model.h's cUnk0x549dfcView / effectsmanager.h).
-	// create a material (0x4c0770, m1's cUnk0x549dfcView::FUN_004c0770)
+	// Non-virtual renderer methods (declared on model.h's cRenderer / effectsmanager.h).
+	// create a material (0x4c0770, m1's cRenderer::FUN_004c0770)
 	int FUN_004c0770(const struct sLightningMaterial* p_desc, int p_unk)
 	{
-		return ((cUnk0x549dfcView*) this)->FUN_004c0770((sMaterialInfo*) p_desc, p_unk);
+		return ((cRenderer*) this)->FUN_004c0770((sMaterialInfo*) p_desc, p_unk);
 	}
 	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d) // load a texture
 	{
-		return ((cUnk0x549dfcView*) this)->FUN_004c0b70(p_name, p_a, p_b, p_c, p_d);
+		return ((cRenderer*) this)->FUN_004c0b70(p_name, p_a, p_b, p_c, p_d);
 	}
-	void FUN_004c0ee0(int p_tex, int p_flag) { ((cUnk0x549dfcView*) this)->FUN_004c0ee0(p_tex, p_flag); }
-	void FUN_004c1050(int p_material) { ((cUnk0x549dfcView*) this)->FUN_004c1050(p_material); }
-	int FUN_004bdf00(const sVec3* p_pos) { return ((cUnk0x549dfcView*) this)->FUN_004bdf00((sVec3*) p_pos); }
+	void FUN_004c0ee0(int p_tex, int p_flag) { ((cRenderer*) this)->FUN_004c0ee0(p_tex, p_flag); }
+	void FUN_004c1050(int p_material) { ((cRenderer*) this)->FUN_004c1050(p_material); }
+	int FUN_004bdf00(const sVec3* p_pos) { return ((cRenderer*) this)->FUN_004bdf00((sVec3*) p_pos); }
 
 	char m_unk0x04[0x78];       // 0x04
 	class cLightningQueue* m_unk0x7c; // 0x7c
@@ -176,9 +176,9 @@ struct sLightningDesc {
 };
 
 // One bolt, 0x7f8 bytes (four per object).
-class cLightningBolt {
+class cLightningThread {
 public:
-	cLightningBolt() : m_unk0x7c8(0) {}
+	cLightningThread() : m_unk0x7c8(0) {}
 
 	void FUN_004fc770(sLightningDesc* p_desc, int p_material, int p_texture); // build the mesh
 	void FUN_004fcba0(int p_init);                                              // next set of random control points
@@ -203,7 +203,7 @@ public:
 	float m_unk0x7bc;               // 0x7bc wave phase per update
 	float m_unk0x7c0;               // 0x7c0 wave phase per point
 	int m_unk0x7c4;                 // 0x7c4 vertices are up to date
-	sModelMesh* m_unk0x7c8;         // 0x7c8
+	cRenderGroup* m_unk0x7c8;         // 0x7c8
 	int m_unk0x7cc;                 // 0x7cc 4 * points - 4
 	int m_unk0x7d0;                 // 0x7d0 4 * points
 	sMatrix33 m_unk0x7d4;           // 0x7d4 columns: side, direction, up
@@ -223,7 +223,7 @@ public:
 	virtual void FUN_004aa790();           // 0x4fdb20
 	virtual void VTable0x34(int p_a);      // 0x4fdbd0
 
-	cLightningBolt m_unk0x058[4];   // 0x058
+	cLightningThread m_unk0x058[4];   // 0x058
 	sLightningDesc m_desc;          // 0x2038
 	int m_unk0x20a8;                // 0x20a8 material
 	int m_unk0x20ac;                // 0x20ac bolt texture

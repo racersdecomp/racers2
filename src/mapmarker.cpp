@@ -1,6 +1,6 @@
 #include "mapmarker.h"
 #include "gamestatics.h"
-#include "aisupervisor.h" // cAIObject
+#include "aisupervisor.h" // cLegoRacer
 #include "racemanager.h"
 #include "checkpoint.h"
 
@@ -62,7 +62,7 @@ static inline int FUN_inline_AllFound(cMapMarker** p_markers)
 // "cMapMarker19" of the current map: marker 1 is the origin corner, marker 2 the corner along the
 // first edge, marker 3 the opposite corner.
 // FUNCTION: LEGORACERS2 0x42d270
-void cHudManager::FUN_0042d270()
+void cHUDManager::FUN_0042d270()
 {
 	cMapMarker* markers[4];
 	markers[0] = 0;
@@ -153,7 +153,7 @@ void cHudManager::FUN_0042d270()
 }
 
 // FUNCTION: LEGORACERS2 0x42d5f0
-void cHudManager::FUN_0042d5f0(const sVec3* p_pos, sVec2* p_out)
+void cHUDManager::FUN_0042d5f0(const sVec3* p_pos, sVec2* p_out)
 {
 	FUN_inline_Rotate(p_pos->m_x, p_pos->m_y, p_pos->m_z, p_out);
 	p_out->m_x = m_scaleX * p_out->m_x;
@@ -193,13 +193,13 @@ struct sDotColour {
 // The map dots of the players: one overlay sprite per player (m_sprites[18 + i]), placed at the
 // player's map position and coloured by whether it is this HUD's player.
 // FUNCTION: LEGORACERS2 0x42d6e0
-void cHud::FUN_0042d6e0()
+void cHUD::FUN_0042d6e0()
 {
 	if (g_unk0x554450 != 5) {
 		cCheckPointSupervisor* supervisor = g_unk0x554474->m_unk0x64;
 		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-			sOverlaySprite* dot = m_sprites[0x12 + i];
-			cAIReplay* replay = ((cAIObject*) gpRaceData->m_players[i])->m_unk0x11c;
+			cOverlay* dot = m_sprites[0x12 + i];
+			cRacerGhostCar* replay = ((cLegoRacer*) gpRaceData->m_players[i])->m_unk0x11c;
 			if (replay && replay->m_unk0x46530 == 2 && replay->m_unk0x00 == 0) {
 				dot->FUN_004b2e20(0);
 			}
@@ -210,7 +210,7 @@ void cHud::FUN_0042d6e0()
 					sVec3 pos = *racer->m_racer->GetPos();
 					sVec2 screen;
 					m_manager->FUN_0042d5f0(&pos, &screen);
-					cHudManager* mgr = m_manager; // match-only: G9 (an inline accessor in the original?)
+					cHUDManager* mgr = m_manager; // match-only: G9 (an inline accessor in the original?)
 					screen += *mgr->m_positions.FUN_0042dd40(0xe);
 					dot->FUN_004b2e40(&screen);
 					if (racer == m_unk0x68) {
@@ -225,10 +225,10 @@ void cHud::FUN_0042d6e0()
 	}
 	else {
 		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-			sVec3 pos = *((cAIObject*) gpRaceData->m_players[i])->VTable0x54();
+			sVec3 pos = *((cLegoRacer*) gpRaceData->m_players[i])->VTable0x54();
 			sVec2 screen;
 			m_manager->FUN_0042d5f0(&pos, &screen);
-			cHudManager* mgr = m_manager; // match-only: G9
+			cHUDManager* mgr = m_manager; // match-only: G9
 			screen += *mgr->m_positions.FUN_0042dd40(0x3a);
 			m_sprites[0x12 + i]->FUN_004b2e40(&screen);
 			if (m_unk0x64 == (cHudCar*) gpRaceData->m_players[i]) {

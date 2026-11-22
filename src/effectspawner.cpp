@@ -11,7 +11,7 @@
 
 #include <stdio.h>
 
-// Unit 0x473150 - 0x4742b0: the effect spawner cUnk0x4731f0 (effectsmanager.h) and the pool of
+// Unit 0x473150 - 0x4742b0: the effect spawner cExplosionManager (effectsmanager.h) and the pool of
 // idle clients it creates. The statics at 0x571ca8 - 0x571e60 are this unit's.
 
 // The description of the rock the explosion boulders are built from: the head of a
@@ -152,13 +152,13 @@ float g_unk0x571ca8 = 1.0f / c_unk0x547488;
 float g_unk0x571cb0 = 1.0f / c_unk0x532d64;
 
 // FUNCTION: LEGORACERS2 0x4731f0
-cUnk0x4731f0::cUnk0x4731f0()
+cExplosionManager::cExplosionManager()
 	: m_unk0x00(0)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x473210
-void cUnk0x4731f0::FUN_00473210(int p_count, sFxPool* p_pool)
+void cExplosionManager::FUN_00473210(int p_count, sFxPool* p_pool)
 {
 	for (int i = 0; i < p_count; i++) {
 		p_pool->FUN_00473b30(i)->VTable0x14();
@@ -180,7 +180,7 @@ static inline void FUN_inline_InitPool(sFxPool* p_pool, void* p_data, int p_stri
 }
 
 // FUNCTION: LEGORACERS2 0x473250
-void cUnk0x4731f0::FUN_00473250()
+void cExplosionManager::FUN_00473250()
 {
 	int i;
 	char path[0x80];
@@ -196,17 +196,17 @@ void cUnk0x4731f0::FUN_00473250()
 		m_unk0x04 = 0x69;
 		m_unk0x00 = (sFxActive*) operator new(0x348);
 
-		FUN_inline_InitPool(&m_unk0x0c, new cFxFlipbook[0x20], 0x30, 0x20);
+		FUN_inline_InitPool(&m_unk0x0c, new cExplosionFireball[0x20], 0x30, 0x20);
 
-		FUN_inline_InitPool(&m_unk0x1c, new cFxBurst[8], 0xfcc, 8);
+		FUN_inline_InitPool(&m_unk0x1c, new cExplosionHotFragments[8], 0xfcc, 8);
 
-		FUN_inline_InitPool(&m_unk0x2c, new cFxTrail[8], 0xac8, 8);
+		FUN_inline_InitPool(&m_unk0x2c, new cExplosionBlastRing[8], 0xac8, 8);
 
 		FUN_inline_InitPool(&m_unk0x3c, new cFxIdleA[0x10], 8, 0x10);
 
-		FUN_inline_InitPool(&m_unk0x4c, new cFxHosted[0x20], 0x1fc, 0x20);
+		FUN_inline_InitPool(&m_unk0x4c, new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
 
-		FUN_inline_InitPool(&m_unk0x5c, new cFxSprite, 0x28, 1);
+		FUN_inline_InitPool(&m_unk0x5c, new cExplosionScreenFlash, 0x28, 1);
 
 		FUN_inline_InitPool(&m_unk0x6c, new cFxIdleB[8], 8, 8);
 
@@ -225,9 +225,9 @@ void cUnk0x4731f0::FUN_00473250()
 		static sName24 s_lavaName("Lava Fire");
 		static sFileName s_lavaFile("Game Data\\sounds\\common\\lavashot.vag");
 
-		cSoundManager* sm = FUN_004af2f0(1);
+		cPS2SoundInterface* sm = FUN_004af2f0(1);
 		for (i = 0; i < 0x20; i++) {
-			cFxHosted* item = (cFxHosted*) m_unk0x4c.FUN_00473b30(i);
+			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(i);
 			sprintf(s_desc.m_head.m_name.m_name, "Explosion Boulder %d", i);
 			item->m_host = new cFxHost(8, (sGeneralMobileDesc*) &s_desc);
 			item->m_host->FUN_004a2f10();
@@ -241,7 +241,7 @@ void cUnk0x4731f0::FUN_00473250()
 			item->m_sound->VTable0x2c(150.0f, 250.0f);
 		}
 
-		cFxHosted* first = (cFxHosted*) m_unk0x4c.FUN_00473b30(0);
+		cExplosionSmokingDebris* first = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(0);
 		m_unk0xc8 = first->m_host->m_unk0x48->m_unk0x08;
 	}
 	else {
@@ -272,7 +272,7 @@ void cUnk0x4731f0::FUN_00473250()
 	}
 }
 
-// (0x473ab0 cFxHost::cFxHost, cFxClient::cFxClient 0x473aa0, cFxTrail::cFxTrail 0x473b80 and cFxHosted's 0x473be0 are
+// (0x473ab0 cFxHost::cFxHost, cFxClient::cFxClient 0x473aa0, cExplosionBlastRing::cExplosionBlastRing 0x473b80 and cExplosionSmokingDebris's 0x473be0 are
 // inline constructors the compiler emits here: see fxclients.h.)
 
 // The collision shape's slot 0, as the boulder asks it.
@@ -299,7 +299,7 @@ void cFxHost::Body0x3c(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x473bf0
-int cUnk0x4731f0::FUN_00473bf0()
+int cExplosionManager::FUN_00473bf0()
 {
 	sFxActive* cur = m_unk0x00;
 	sFxActive* end = cur + m_unk0x08;
@@ -325,7 +325,7 @@ int cUnk0x4731f0::FUN_00473bf0()
 }
 
 // FUNCTION: LEGORACERS2 0x473c60
-void cUnk0x4731f0::FUN_00473c60()
+void cExplosionManager::FUN_00473c60()
 {
 	sFxActive* cur = m_unk0x00;
 	sFxActive* end = cur + m_unk0x08;
@@ -349,12 +349,12 @@ inline void sFxPool::FUN_00473ec0()
 }
 
 // FUNCTION: LEGORACERS2 0x473c80
-void cUnk0x4731f0::FUN_00473c80()
+void cExplosionManager::FUN_00473c80()
 {
 	int i;
-	cSoundManager* sm = FUN_004af2f0(1);
+	cPS2SoundInterface* sm = FUN_004af2f0(1);
 	for (i = 0x1f; i >= 0; i--) {
-		cFxHosted* item = (cFxHosted*) m_unk0x4c.FUN_00473b30(i);
+		cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(i);
 		sm->VTable0x3c(item->m_sound);
 		item->m_host->m_unk0x48->m_unk0x08 = m_unk0xc8;
 		item->m_host->FUN_004a2fe0();
@@ -405,7 +405,7 @@ static inline cFxClient* TakeFree(sFxPool* p_pool)
 }
 
 // FUNCTION: LEGORACERS2 0x473f00
-cFxClient* cUnk0x4731f0::FUN_00473f00(sFxPool* p_pool)
+cFxClient* cExplosionManager::FUN_00473f00(sFxPool* p_pool)
 {
 	if (m_unk0x08 == m_unk0x04) {
 		return 0;
@@ -421,34 +421,34 @@ cFxClient* cUnk0x4731f0::FUN_00473f00(sFxPool* p_pool)
 }
 
 // FUNCTION: LEGORACERS2 0x473f80
-void cUnk0x4731f0::FUN_00473f80(sVec3* p_pos, float p_scale)
+void cExplosionManager::FUN_00473f80(sVec3* p_pos, float p_scale)
 {
-	cFxFlipbook* flip = (cFxFlipbook*) FUN_00473f00(&m_unk0x0c);
+	cExplosionFireball* flip = (cExplosionFireball*) FUN_00473f00(&m_unk0x0c);
 	if (flip != 0) {
 		flip->FUN_004712c0(p_pos, 80.0f, 0x10, m_unk0xbc);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x473fb0
-void cUnk0x4731f0::FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d)
+void cExplosionManager::FUN_00473fb0(sVec3* p_pos, float p_a, float p_b, int p_c, sColour p_colour, float p_d)
 {
-	cFxBurst* burst = (cFxBurst*) FUN_00473f00(&m_unk0x1c);
+	cExplosionHotFragments* burst = (cExplosionHotFragments*) FUN_00473f00(&m_unk0x1c);
 	if (burst != 0) {
 		burst->FUN_004718d0(p_pos, p_a * 0.15f, (float) (int) g_unk0x579140 * p_b, m_unk0xc4, p_c, *(int*) &p_colour, p_d);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x474010
-void cUnk0x4731f0::FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e)
+void cExplosionManager::FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e)
 {
-	cFxTrail* trail = (cFxTrail*) FUN_00473f00(&m_unk0x2c);
+	cExplosionBlastRing* trail = (cExplosionBlastRing*) FUN_00473f00(&m_unk0x2c);
 	if (trail != 0) {
 		trail->FUN_00471f40(p_pos, p_a * 50.0f, p_b, (float) (int) g_unk0x579140 * p_c, p_d, 60.0f, 0x10, (int) m_unk0x7c, *(unsigned int*) &p_colour1, *(unsigned int*) &p_colour2, (sVec3*) p_e);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x474070
-void cUnk0x4731f0::FUN_00474070(sVec3* p_pos, float p_a, int p_count, cModel* p_model)
+void cExplosionManager::FUN_00474070(sVec3* p_pos, float p_a, int p_count, cModel* p_model)
 {
 	if (p_model == 0) {
 		p_model = m_unk0xc8;
@@ -470,7 +470,7 @@ void cUnk0x4731f0::FUN_00474070(sVec3* p_pos, float p_a, int p_count, cModel* p_
 			sFxPool* pool = &m_unk0x4c;
 			int n = p_count;
 			do {
-				cFxHosted* item = (cFxHosted*) FUN_00473f00(pool);
+				cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) FUN_00473f00(pool);
 				if (item != 0) {
 					item->FUN_004725d0(p_pos, p_model, 0.0f, 1, m_unk0xc4, 20.0f, 1.0f);
 				}
@@ -481,18 +481,18 @@ void cUnk0x4731f0::FUN_00474070(sVec3* p_pos, float p_a, int p_count, cModel* p_
 }
 
 // FUNCTION: LEGORACERS2 0x474120
-void cUnk0x4731f0::FUN_00474120(sColour p_colour, sVec3* p_pos, float p_speed, float p_range)
+void cExplosionManager::FUN_00474120(sColour p_colour, sVec3* p_pos, float p_speed, float p_range)
 {
 	sFxPool* pool = &m_unk0x5c;
-	cFxSprite* sprite = (cFxSprite*) FUN_00473f00(pool);
+	cExplosionScreenFlash* sprite = (cExplosionScreenFlash*) FUN_00473f00(pool);
 	if (sprite == 0) {
-		sprite = (cFxSprite*) (pool->m_count <= 0 ? 0 : pool->m_data);
+		sprite = (cExplosionScreenFlash*) (pool->m_count <= 0 ? 0 : pool->m_data);
 	}
 	sprite->FUN_004730e0(*(unsigned int*) &p_colour, 1.0f, 1.0f / ((float) (int) g_unk0x579140 * p_speed), p_pos, p_range);
 }
 
 // FUNCTION: LEGORACERS2 0x474170
-void cUnk0x4731f0::FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model)
+void cExplosionManager::FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model)
 {
 	if (FUN_004b99b0()->m_unk0x48 != 0) {
 		cModel* model = p_model;
@@ -500,7 +500,7 @@ void cUnk0x4731f0::FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model)
 			model = m_unk0xc8;
 		}
 
-		cFxHosted* item = (cFxHosted*) FUN_00473f00(&m_unk0x4c);
+		cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) FUN_00473f00(&m_unk0x4c);
 		if (item != 0) {
 			item->FUN_004725d0(p_pos, model, 100.0f, 8, m_unk0xc0, *(float*) &p_a, *(float*) &p_b);
 		}
@@ -508,7 +508,7 @@ void cUnk0x4731f0::FUN_00474170(sVec3* p_pos, int p_a, int p_b, cModel* p_model)
 }
 
 // FUNCTION: LEGORACERS2 0x4741d0
-void cUnk0x4731f0::FUN_004741d0(sVec3* p_pos, float p_scale, int p_type)
+void cExplosionManager::FUN_004741d0(sVec3* p_pos, float p_scale, int p_type)
 {
 	unsigned char type = p_type;
 	if (type & 1) {

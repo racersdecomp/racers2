@@ -29,7 +29,7 @@ const float g_hullEpsilon = 1e-5f;
 sNodeQueue g_unk0x6fe000;
 
 // FUNCTION: LEGORACERS2 0x50ad20
-int cUnk0x4fa9a0::FUN_0050ad20(void* p_a, void* p_b, sUnk0x50b380* p_c)
+int scAABBtree::FUN_0050ad20(void* p_a, void* p_b, sUnk0x50b380* p_c)
 {
 	FUN_0050b090(p_a, p_b, p_c);
 	return m_mesh.FUN_004fb3e0(p_a, p_b, p_c, &g_unk0x6fdfd8);
@@ -103,7 +103,7 @@ int FUN_0050ad60(float* p_origin, float* p_dir, float* p_tmax, float* p_centre, 
 // triangle ids of the leaves the ray reaches in g_unk0x6fdfd8. This object's box centre (0x18), half
 // extents (0x24), corner offsets (0x30) and axis mask (0x94) drive the descent.
 // FUNCTION: LEGORACERS2 0x50b090
-void cUnk0x4fa9a0::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
+void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 {
 	g_unk0x6fdfd8.m_unk0x0c = 0;
 	g_unk0x6fdfd8.m_first = 0xffff;

@@ -10,10 +10,10 @@
 #include "terrain.h"
 #include "aisupervisor.h"
 
-struct sOverlaySprite;
+struct cOverlay;
 struct sVec2;
 
-// Declarations of not-yet-decompiled classes that the bonus-game units (cBonusPeople ...) call
+// Declarations of not-yet-decompiled classes that the bonus-game units (cSandyBonusGame ...) call
 // into. Names and signatures are guesses from the call sites. Placeholder bodies are in
 // stubs_g14.cpp.
 
@@ -22,9 +22,9 @@ typedef cAnimMaster cBonusLoops; // animmaster.h
 
 // A character that is picked up and dropped off (name "pickup%i"), the kart's driver (cBonusKart
 // 0x1f8) and the drop-off markers ("target%i", only their position / rotation is read): walking
-// skeleton objects, cSkelMobile (skelmobile.h; the concrete subclass is not known). bonusgame.h /
+// skeleton objects, cWalkerSkeleton (skelmobile.h; the concrete subclass is not known). bonusgame.h /
 // bonuspeople.h declare the pointers through this name.
-typedef cSkelMobile cBonusPerson;
+typedef cWalkerSkeleton cBonusPerson;
 
 // Sound or speech playing object returned by FUN_0047f990.
 class cCutscene;
@@ -46,19 +46,19 @@ struct sBonusListener {
 // FUN_0047f990 (startlights.h, returns void*) returns a cBonusSound.
 
 // Heads-up display behind g_unk0x5544a0 (+0x58).
-// The object at 0x5544a0 is the cSecondaryFXManager; its m_unk0x58 is the screen fade.
-typedef cSecondaryFXManager cUnk0x5544a0;
+// The object at 0x5544a0 is the cSecondaryEffectsManager; its m_unk0x58 is the screen fade.
+typedef cSecondaryEffectsManager cUnk0x5544a0;
 
 // Per-player slot of the structure at 0x53e3c0, 0x344 bytes.
 
-// Kart / player object (type 1 in the object list at 0x53e3c0 + 0x28; also cBonusGame::m_unk0xe0, the
-// cUnk0xe0 of bonusgame.h). It is the AI / player object (cAIObject, w/g47). Layout is mostly unknown;
+// Kart / player object (type 1 in the object list at 0x53e3c0 + 0x28; also cBonusGameManager::m_unk0xe0, the
+// cUnk0xe0 of bonusgame.h). It is the AI / player object (cLegoRacer, w/g47). Layout is mostly unknown;
 // only the virtual slots used by the bonus games are typed.
 class cCamera;
 class cBonusKart {
 public:
-	void FUN_004496a0(int p_a) { ((cAIObject*) this)->FUN_004496a0(p_a); } // (aisupervisor.h)
-	void FUN_0044a550(int p_a) { ((cAIObject*) this)->FUN_0044a550(p_a); }
+	void FUN_004496a0(int p_a) { ((cLegoRacer*) this)->FUN_004496a0(p_a); } // (aisupervisor.h)
+	void FUN_0044a550(int p_a) { ((cLegoRacer*) this)->FUN_0044a550(p_a); }
 	unsigned char* FUN_0044a4f0(int p_a); // inline in bonusgame.h (cWeaponOwner's)
 
 	virtual void VTable0x00();
@@ -101,7 +101,7 @@ public:
 	char m_unk0xe0[0x110 - 0xe0];   // 0xe0
 	float m_unk0x110;               // 0x110
 	char m_unk0x114[0x1e8 - 0x114]; // 0x114
-	cGeneralMobile* m_unk0x1e8;     // 0x1e8 the kart's body (cAIObject::m_unk0x1e8)
+	cGeneralMobile* m_unk0x1e8;     // 0x1e8 the kart's body (cLegoRacer::m_unk0x1e8)
 	char m_unk0x1ec[0x1f8 - 0x1ec]; // 0x1ec
 	cBonusPerson* m_unk0x1f8;       // 0x1f8: the driver
 };

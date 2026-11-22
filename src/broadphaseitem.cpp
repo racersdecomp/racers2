@@ -9,7 +9,7 @@
 // 0x4fb690 that three other units call (not reproduced).
 
 // FUNCTION: LEGORACERS2 0x4fb4f0
-sCollisionEntry::sCollisionEntry(cUnk0x4d7eb0* p_owner)
+scPartitionerInfo::scPartitionerInfo(cCollisionObject* p_owner)
 {
 	FILL_MEMORY(this, 0, 0x34, fill);
 	m_index = -1;
@@ -17,7 +17,7 @@ sCollisionEntry::sCollisionEntry(cUnk0x4d7eb0* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb550
-sCollisionEntry::sCollisionEntry(const sVec3* p_a, const sVec3* p_b)
+scPartitionerInfo::scPartitionerInfo(const sVec3* p_a, const sVec3* p_b)
 {
 	FILL_MEMORY(this, 0, 0x34, fill);
 	m_minX = p_a->m_x < p_b->m_x ? p_a->m_x : p_b->m_x;
@@ -27,7 +27,7 @@ sCollisionEntry::sCollisionEntry(const sVec3* p_a, const sVec3* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb610
-sCollisionEntry::sCollisionEntry(const sVec3* p_centre, float p_radius)
+scPartitionerInfo::scPartitionerInfo(const sVec3* p_centre, float p_radius)
 {
 	FILL_MEMORY(this, 0, 0x34, fill);
 	m_minX = p_centre->m_x - p_radius;
@@ -39,13 +39,13 @@ sCollisionEntry::sCollisionEntry(const sVec3* p_centre, float p_radius)
 // The destructor removes the entry from the collision world: 0x4fb680 is `jmp 0x4fb690`. It was an empty
 // generated stub, so a destroyed body stayed in the world's list (crash at the first race, rt2).
 // FUNCTION: LEGORACERS2 0x4fb680
-sCollisionEntry::~sCollisionEntry()
+scPartitionerInfo::~scPartitionerInfo()
 {
 	FUN_004fb690();
 }
 
 // FUNCTION: LEGORACERS2 0x4fb690
-void sCollisionEntry::FUN_004fb690()
+void scPartitionerInfo::FUN_004fb690()
 {
 	if (m_index != -1) {
 		int handle;
@@ -70,15 +70,15 @@ void sCollisionEntry::FUN_004fb690()
 }
 
 // match-only: an inline accessor makes the radius the first operand of the subtractions
-static inline float FUN_inline_BodyRadius(cUnk0x4d7eb0* p_body)
+static inline float FUN_inline_BodyRadius(cCollisionObject* p_body)
 {
 	return p_body->m_model->m_bounds.m_radius;
 }
 
 // FUNCTION: LEGORACERS2 0x4fb6e0
-void sCollisionEntry::FUN_004fb6e0()
+void scPartitionerInfo::FUN_004fb6e0()
 {
-	cUnk0x4d7eb0* o = m_body;
+	cCollisionObject* o = m_body;
 	m_minX = o->m_placement.m_pos.m_x - FUN_inline_BodyRadius(o);
 	m_minZ = o->m_placement.m_pos.m_z - FUN_inline_BodyRadius(o);
 	m_maxX = o->m_model->m_bounds.m_radius + o->m_placement.m_pos.m_x;
@@ -86,7 +86,7 @@ void sCollisionEntry::FUN_004fb6e0()
 }
 
 // FUNCTION: LEGORACERS2 0x4fb710
-void sCollisionEntry::FUN_004fb710()
+void scPartitionerInfo::FUN_004fb710()
 {
 	if (m_index == -1) {
 		FUN_004fb6e0();
@@ -99,7 +99,7 @@ void sCollisionEntry::FUN_004fb710()
 }
 
 // FUNCTION: LEGORACERS2 0x4fb740
-void sCollisionEntry::FUN_004fb740(int* p_flag)
+void scPartitionerInfo::FUN_004fb740(int* p_flag)
 {
 	if (m_index != -1) {
 		if ((*p_flag == 0) ^ (m_type == 0)) {
@@ -112,7 +112,7 @@ void sCollisionEntry::FUN_004fb740(int* p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb7a0
-void sCollisionEntry::FUN_004fb7a0()
+void scPartitionerInfo::FUN_004fb7a0()
 {
 	if (m_index != -1) {
 		FUN_004fb6e0();

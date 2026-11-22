@@ -13,7 +13,7 @@
 char g_unk0x6e47d8;
 
 // FUNCTION: LEGORACERS2 0x4ee700
-void cSoundManager::VTable0x84(int p_a, int p_unused1, int p_unused2)
+void cPS2SoundInterface::VTable0x84(int p_a, int p_unused1, int p_unused2)
 {
 	if (m_unk0x24ba0 == 1) {
 		FUN_004ab3b0("SSFX Commentary already running");
@@ -36,7 +36,7 @@ void cSoundManager::VTable0x84(int p_a, int p_unused1, int p_unused2)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee7a0
-void cSoundManager::VTable0x94()
+void cPS2SoundInterface::VTable0x94()
 {
 	VTable0x90(1);
 	delete m_unk0x24ba4;
@@ -44,7 +44,7 @@ void cSoundManager::VTable0x94()
 }
 
 // FUNCTION: LEGORACERS2 0x4ee7e0
-void cSoundManager::VTable0x88(int p_a)
+void cPS2SoundInterface::VTable0x88(int p_a)
 {
 	if (m_unk0x24ba0) {
 		m_unk0x24ba4->FUN_004f2560(p_a);
@@ -52,7 +52,7 @@ void cSoundManager::VTable0x88(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee800
-void cSoundManager::VTable0x8c(int p_a, int p_b)
+void cPS2SoundInterface::VTable0x8c(int p_a, int p_b)
 {
 	if (m_unk0x24ba0) {
 		FUN_004ee880(p_a, p_b);
@@ -60,7 +60,7 @@ void cSoundManager::VTable0x8c(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee820
-void cSoundManager::VTable0x90(int p_flush)
+void cPS2SoundInterface::VTable0x90(int p_flush)
 {
 	if (m_unk0x24ba0) {
 		if (p_flush) {
@@ -81,7 +81,7 @@ void cSoundManager::VTable0x90(int p_flush)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee880
-int cSoundManager::FUN_004ee880(int p_a, int p_b)
+int cPS2SoundInterface::FUN_004ee880(int p_a, int p_b)
 {
 	if (m_unk0x24bac >= 8) {
 		return 0;
@@ -104,7 +104,7 @@ int cSoundManager::FUN_004ee880(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee900
-int cSoundManager::FUN_004ee900()
+int cPS2SoundInterface::FUN_004ee900()
 {
 	if (!m_unk0x24bac) {
 		return 0;
@@ -128,7 +128,7 @@ int cSoundManager::FUN_004ee900()
 }
 
 // FUNCTION: LEGORACERS2 0x4ee9b0
-void cSoundManager::VTable0x9c(int p_format)
+void cPS2SoundInterface::VTable0x9c(int p_format)
 {
 	m_unk0x24c1c = 0x15888;
 	m_unk0x24c20 = 0;
@@ -153,7 +153,7 @@ void cSoundManager::VTable0x9c(int p_format)
 }
 
 // FUNCTION: LEGORACERS2 0x4eeaa0
-void cSoundManager::VTable0xa0()
+void cPS2SoundInterface::VTable0xa0()
 {
 	m_unk0x24c10->Stop();
 	m_unk0x24c10->Release();
@@ -162,7 +162,7 @@ void cSoundManager::VTable0xa0()
 }
 
 // FUNCTION: LEGORACERS2 0x4eead0
-void cSoundManager::VTable0xa4(const void* p_data, int p_size, int p_unused)
+void cPS2SoundInterface::VTable0xa4(const void* p_data, int p_size, int p_unused)
 {
 	if (g_unk0x6e47d8) {
 		if (m_unk0x24c20 + p_size >= 0x15888) {

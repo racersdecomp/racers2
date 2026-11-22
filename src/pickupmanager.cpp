@@ -28,7 +28,7 @@ static const float c_pickupPi = 3.1415927f;
 #include "weapondesc.h"
 #include <math.h>
 #include <string.h>
-inline void cPickupItem::FUN_004814f0() { ((cPickup*) this)->FUN_004814f0(); }
+inline void cPickupItem::FUN_004814f0() { ((cLegoWeapon*) this)->FUN_004814f0(); }
 inline void cPickupWeaponUser::FUN_004896e0(int p_a) { ((cWeaponPickup*) this)->FUN_004896e0(p_a); }
 inline void cPickupWeaponUser::FUN_00489850() { ((cWeaponPickup*) this)->FUN_00489850(); }
 
@@ -102,26 +102,26 @@ float g_unk0x576f28 = 1.0f / c_unk0x548f58;
 float g_unk0x576f2c = 1.0f / c_unk0x533f54;
 
 // FUNCTION: LEGORACERS2 0x48fdd0
-cPickupManager::cPickupManager(sObjectDesc* p_desc) : cObject(7, p_desc, 0), m_count(0), m_pairCount(0), m_unk0x394(0)
+cWeaponsManager::cWeaponsManager(sObjectDesc* p_desc) : cObject(7, p_desc, 0), m_count(0), m_pairCount(0), m_unk0x394(0)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x48fe60
-int cPickupManager::VTable0x50()
+int cWeaponsManager::VTable0x50()
 {
 	return sizeof(*this);
 }
 
 // SYNTHETIC: LEGORACERS2 0x48fe70
-// cPickupManager::`scalar deleting destructor'
+// cWeaponsManager::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x48fe90
-cPickupManager::~cPickupManager()
+cWeaponsManager::~cWeaponsManager()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x48fea0
-void cPickupManager::FUN_004a2f10()
+void cWeaponsManager::FUN_004a2f10()
 {
 	int i;
 	if (!(m_flags & 0x800000)) {
@@ -145,7 +145,7 @@ void cPickupManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x48ff30
-void cPickupManager::FUN_004a2fe0()
+void cWeaponsManager::FUN_004a2fe0()
 {
 	for (int i = m_count - 1; i >= 0; i--) {
 		m_items[i]->FUN_004a2fe0();
@@ -158,7 +158,7 @@ void cPickupManager::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x48ff80
-int cPickupManager::VTable0x18(float p_time)
+int cWeaponsManager::VTable0x18(float p_time)
 {
 	m_fxA.VTable0x04();
 	m_fxB.VTable0x04();
@@ -166,7 +166,7 @@ int cPickupManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x48ffb0
-void cPickupManager::VTable0x3c(const sName24* p_name, void* p_data)
+void cWeaponsManager::VTable0x3c(const sName24* p_name, void* p_data)
 {
 	sName24* name = (sName24*) p_name;
 	int* data = (int*) p_data;
@@ -190,7 +190,7 @@ void cPickupManager::VTable0x3c(const sName24* p_name, void* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x4900a0
-void cPickupManager::FUN_004900a0(int p_a)
+void cWeaponsManager::FUN_004900a0(int p_a)
 {
 	if (m_unk0x394 < 0x40) {
 		m_unk0x398[m_unk0x394] = p_a;
@@ -199,7 +199,7 @@ void cPickupManager::FUN_004900a0(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4900d0
-int cPickupManager::FUN_004900d0(cObject* p_racer)
+int cWeaponsManager::FUN_004900d0(cObject* p_racer)
 {
 	if (FUN_00490130(p_racer)) {
 		return 0;
@@ -209,7 +209,7 @@ int cPickupManager::FUN_004900d0(cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x490100
-int cPickupManager::FUN_00490100(cObject* p_racer, int p_type)
+int cWeaponsManager::FUN_00490100(cObject* p_racer, int p_type)
 {
 	if (FUN_00490130(p_racer)) {
 		return 0;
@@ -220,7 +220,7 @@ int cPickupManager::FUN_00490100(cObject* p_racer, int p_type)
 }
 
 // FUNCTION: LEGORACERS2 0x490130
-cPickupItem* cPickupManager::FUN_00490130(cObject* p_racer)
+cPickupItem* cWeaponsManager::FUN_00490130(cObject* p_racer)
 {
 	int count = m_pairCount;
 	int i = 0;
@@ -241,7 +241,7 @@ cPickupItem* cPickupManager::FUN_00490130(cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x490170
-void cPickupManager::FUN_00490170(cPickupItem* p_item, cObject* p_racer)
+void cWeaponsManager::FUN_00490170(cPickupItem* p_item, cObject* p_racer)
 {
 	m_pairs[m_pairCount].m_owner = p_racer;
 	m_pairs[m_pairCount].m_item = p_item;
@@ -249,7 +249,7 @@ void cPickupManager::FUN_00490170(cPickupItem* p_item, cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x4901b0
-void cPickupManager::FUN_004901b0(cPickupItem* p_item, int p_unused)
+void cWeaponsManager::FUN_004901b0(cPickupItem* p_item, int p_unused)
 {
 	int count = m_pairCount;
 	int i = 0;
@@ -271,7 +271,7 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x490210
-void cPickupManager::FUN_00490210(cPickupItem* p_item, int p_unused)
+void cWeaponsManager::FUN_00490210(cPickupItem* p_item, int p_unused)
 {
 	for (int i = 0; i < m_pairCount; i++) {
 		if (m_pairs[i].m_item == p_item) {
@@ -282,7 +282,7 @@ void cPickupManager::FUN_00490210(cPickupItem* p_item, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x490250
-void cPickupManager::FUN_00490250(cPickupItem* p_item, cObject* p_racer)
+void cWeaponsManager::FUN_00490250(cPickupItem* p_item, cObject* p_racer)
 {
 	for (int i = 0; i < m_pairCount; i++) {
 		if (m_pairs[i].m_item == p_item) {
@@ -301,26 +301,26 @@ extern sMobileDescInit g_unk0x576490;
 extern sWeaponDescInit g_unk0x5740a8;
 
 // FUNCTION: LEGORACERS2 0x490290
-void cPickupManager::FUN_00490290()
+void cWeaponsManager::FUN_00490290()
 {
 	int i;
 	cObject* object;
 	for (i = 2; i != 0; i--) {
-		object = new cTornado((sGeneralMobileDesc*) &g_unk0x572fc0);
+		object = new cWeaponNemesis((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;
 	}
 
 	for (i = 2; i != 0; i--) {
-		object = new cShockwave((sGeneralMobileDesc*) &g_unk0x572fc0);
+		object = new cWeaponShockwave((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
-		object = new cTBWeapon((sGeneralMobileDesc*) &g_unk0x572fc0);
+		object = new cWeaponThunderBall((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;
@@ -332,7 +332,7 @@ void cPickupManager::FUN_00490290()
 	do {
 		strcpy((char*) &g_unk0x573fb0.m_head.m_name, "CorkScrew");
 		strcat((char*) &g_unk0x573fb0.m_head.m_name, *suffix);
-		object = new cCorkscrew((sGeneralMobileDesc*) &g_unk0x573fb0);
+		object = new cWeaponCorkScrew((sGeneralMobileDesc*) &g_unk0x573fb0);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		n--;
@@ -341,35 +341,35 @@ void cPickupManager::FUN_00490290()
 	} while (n != 0);
 
 	for (i = 8; i != 0; i--) {
-		object = new cSlizerDisk((sGeneralMobileDesc*) &g_unk0x576490);
+		object = new cWeaponSlizer((sGeneralMobileDesc*) &g_unk0x576490);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
-		object = new cBloodhound((sGeneralMobileDesc*) &g_unk0x573580);
+		object = new cWeaponBloodhound((sGeneralMobileDesc*) &g_unk0x573580);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;
 	}
 
 	for (i = 4; i != 0; i--) {
-		object = new cStealth((sGeneralMobileDesc*) &g_unk0x572fc0);
+		object = new cWeaponStealth((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;
 	}
 
 	for (i = 8; i != 0; i--) {
-		object = new cOilSlick((sGeneralMobileDesc*) &g_unk0x572fc0);
+		object = new cWeaponOilslick((sGeneralMobileDesc*) &g_unk0x572fc0);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;
 	}
 
 	for (i = 8; i != 0; i--) {
-		object = new cIceCrystal((sGeneralMobileDesc*) &g_unk0x5740a8);
+		object = new cWeaponIcespikes((sGeneralMobileDesc*) &g_unk0x5740a8);
 		object->m_flags |= 0x400000;
 		m_items[m_count] = (cPickupItem*) object;
 		m_count++;
@@ -377,7 +377,7 @@ void cPickupManager::FUN_00490290()
 }
 
 // FUNCTION: LEGORACERS2 0x490570
-void cPickupManager::FUN_00490570()
+void cWeaponsManager::FUN_00490570()
 {
 	for (int i = m_count - 1; i >= 0; i--) {
 		if (m_items[i]) {
@@ -387,7 +387,7 @@ void cPickupManager::FUN_00490570()
 }
 
 // FUNCTION: LEGORACERS2 0x4905a0
-int cPickupManager::FUN_004905a0(cObject* p_racer)
+int cWeaponsManager::FUN_004905a0(cObject* p_racer)
 {
 	float weights[7];
 	cPickupItem* found;
@@ -437,7 +437,7 @@ int cPickupManager::FUN_004905a0(cObject* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x4906a0
-void cPickupManager::FUN_004906a0(cObject* p_racer, int p_type)
+void cWeaponsManager::FUN_004906a0(cObject* p_racer, int p_type)
 {
 	for (int i = 0; i < m_count; i++) {
 		cPickupItem* item = m_items[i];
@@ -449,7 +449,7 @@ void cPickupManager::FUN_004906a0(cObject* p_racer, int p_type)
 }
 
 // FUNCTION: LEGORACERS2 0x4906f0
-void cPickupManager::FUN_004906f0(float* p_out, sPickupRacer* p_racer)
+void cWeaponsManager::FUN_004906f0(float* p_out, sPickupRacer* p_racer)
 {
 	int i;
 	// The pointer loop has two value-numbering temps more than `p_out[i]`, which puts `p_out + 12` at
@@ -499,7 +499,7 @@ void cPickupManager::FUN_004906f0(float* p_out, sPickupRacer* p_racer)
 }
 
 // FUNCTION: LEGORACERS2 0x4907f0
-void cPickupManager::FUN_004907f0()
+void cWeaponsManager::FUN_004907f0()
 {
 	for (int i = 0; i < m_count; i++) {
 		if (m_items[i]->m_state != 0) {
@@ -517,7 +517,7 @@ static inline void FUN_inline_PickupWriteIndices(cIndexBufferView* p_ib, const v
 
 // match-only: the three helpers below are stand-ins. The original calls the mesh's layer-list constructor
 // (0x479490) out of line, which under the inliner's nested share needs 12 more inline call sites after
-// `new sModelMesh` than plain statements give (measured: 11 give the vector constructor iterator). Seven are the
+// `new cRenderGroup` than plain statements give (measured: 11 give the vector constructor iterator). Seven are the
 // renderer accessor; which other accessors the original really had is unknown (same device as shootingstars.cpp
 // and shockwave.cpp, I11).
 static inline void FUN_inline_PickupBegin(cVertexBufferView* p_vb)
@@ -536,7 +536,7 @@ static inline void FUN_inline_PickupNext(cVertexBufferView* p_vb)
 }
 
 // FUNCTION: LEGORACERS2 0x490830
-void cPickupFxA::VTable0x00()
+void cWeaponPickupBandRenderer::VTable0x00()
 {
 	m_unk0x10 = 0;
 	m_unk0x18 = sVec3C(0.0f, 0.0f, 0.0f);
@@ -561,7 +561,7 @@ void cPickupFxA::VTable0x00()
 	m_unk0x08 = g_renderer->FUN_004c0770(&material, 0);
 	m_unk0x58 = g_renderer->FUN_004c06d0(m_unk0x08);
 	m_unk0x0c = g_renderer->FUN_004c0b70("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
-	m_unk0x54 = new sModelMesh;
+	m_unk0x54 = new cRenderGroup;
 	int n = m_unk0x04;
 	m_unk0x54->FUN_inline_SetMaterial(m_unk0x08);
 	n <<= 1;
@@ -608,7 +608,7 @@ void cPickupFxA::VTable0x00()
 	if (indices->VTable0x04(0, 0, 1) == 1) {
 		
 		int bytes = n * 2;
-		short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(bytes, "Temp indices");
+		short* temp = (short*) cMemorySystem::GetInstance()->FUN_004a40d0(bytes, "Temp indices");
 		short* p = temp;
 		for (int j = 0; j < n; j++) {
 			*p = (short) j;
@@ -616,7 +616,7 @@ void cPickupFxA::VTable0x00()
 		}
 
 		FUN_inline_PickupWriteIndices(indices, temp, n * 2);
-		cMemManager::GetInstance()->Free(temp);
+		cMemorySystem::GetInstance()->Free(temp);
 		indices->VTable0x08(1, 1);
 	}
 
@@ -630,7 +630,7 @@ void cPickupFxA::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x490dc0
-void cPickupFxA::VTable0x10()
+void cWeaponPickupBandRenderer::VTable0x10()
 {
 	if (m_unk0xbc) {
 		delete m_unk0xbc;
@@ -648,7 +648,7 @@ void cPickupFxA::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x490e50
-int cPickupFxA::VTable0x04()
+int cWeaponPickupBandRenderer::VTable0x04()
 {
 	unsigned char buffer[4];
 	m_unk0x10 += m_unk0x14;
@@ -702,7 +702,7 @@ inline sMaterialColourValue FUN_inline_ScaleColour(float p_scale, sMaterialColou
 }
 
 // FUNCTION: LEGORACERS2 0x491040
-void cPickupFxA::VTable0x0c(cObject* p_object)
+void cWeaponPickupBandRenderer::VTable0x0c(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	float fade = mobile.m_unk0x48->m_fade;
@@ -718,15 +718,15 @@ void cPickupFxA::VTable0x0c(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4911e0
-void cPickupManager::FUN_004911e0(cObject* p_object)
+void cWeaponsManager::FUN_004911e0(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	int light = g_renderer->FUN_004bdf00(mobile.GetPos());
-	g_renderer->m_unk0x7c->VTable0x00(4, (cUnk0x48*) p_object, (sModelMesh*) &m_fxA, light);
+	g_renderer->m_unk0x7c->VTable0x00(4, (cRenderObject*) p_object, (cRenderGroup*) &m_fxA, light);
 }
 
 // FUNCTION: LEGORACERS2 0x491460
-void cPickupFxB::VTable0x10()
+void cBonusPickupRenderer::VTable0x10()
 {
 	if (m_unk0x74) {
 		delete m_unk0x74;
@@ -738,16 +738,16 @@ void cPickupFxB::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x4917c0
-void cPickupManager::FUN_004917c0(cObject* p_object)
+void cWeaponsManager::FUN_004917c0(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	int light = g_renderer->FUN_004bdf00(mobile.GetPos());
-	g_renderer->m_unk0x7c->VTable0x00(4, (cUnk0x48*) p_object, (sModelMesh*) &m_fxB, light);
+	g_renderer->m_unk0x7c->VTable0x00(4, (cRenderObject*) p_object, (cRenderGroup*) &m_fxB, light);
 }
 
 
 // FUNCTION: LEGORACERS2 0x491220
-void cPickupFxB::VTable0x00()
+void cBonusPickupRenderer::VTable0x00()
 {
 	sVec3 v;
 	m_angle = 0xb40000;
@@ -825,7 +825,7 @@ struct sPickupFxColour : public sMaterialColourValue {
 };
 
 // FUNCTION: LEGORACERS2 0x491650
-void cPickupFxB::VTable0x0c(cObject* p_object)
+void cBonusPickupRenderer::VTable0x0c(cObject* p_object)
 {
 	float fade = ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
 	float f = 1.0f - fade;
@@ -843,7 +843,7 @@ void cPickupFxB::VTable0x0c(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x4914b0
-int cPickupFxB::VTable0x04()
+int cBonusPickupRenderer::VTable0x04()
 {
 	unsigned char buffer[4];
 	m_angle += m_angleSpeed;

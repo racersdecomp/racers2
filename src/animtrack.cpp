@@ -3,7 +3,7 @@
 
 #include "memmanager.h"
 
-// Compilation unit 0x4f6820 - 0x4f6dd0: one track of the animation master (cAnimTrack, anmcache.h).
+// Compilation unit 0x4f6820 - 0x4f6dd0: one track of the animation master (cAnimPlayer, anmcache.h).
 // 0x4f6820 (jmp thunk) / 0x4f6830: dynamic initialiser of this unit's copy of g_twoPi (0x6e4ea0),
 // from maths.h. Not annotated.
 
@@ -18,7 +18,7 @@ struct sAnimVec3 : public sVec3 {
 };
 
 // FUNCTION: LEGORACERS2 0x4f6840
-cAnimTrack::cAnimTrack(int p_numBones)
+cAnimPlayer::cAnimPlayer(int p_numBones)
 {
 	m_anim = 0;
 	m_numBones = p_numBones;
@@ -26,20 +26,20 @@ cAnimTrack::cAnimTrack(int p_numBones)
 	m_speed = 0.0f;
 	m_pose.m_frame = 0.0f;
 	m_pose.m_unk0x10 = sAnimVec3(0.0f, 0.0f, 0.0f);
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	m_pose.m_rots = (sQuat*) mm->Alloc(m_numBones << 4, "Frame Quat space for animplayer");
 }
 
 // FUNCTION: LEGORACERS2 0x4f68a0
-cAnimTrack::~cAnimTrack()
+cAnimPlayer::~cAnimPlayer()
 {
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	mm->Free(m_pose.m_rots);
 }
 
 // Starts playing an animation at its first frame.
 // FUNCTION: LEGORACERS2 0x4f68c0
-void cAnimTrack::FUN_004f68c0(sAnmEntry* p_anim, float p_speed, float p_weight)
+void cAnimPlayer::FUN_004f68c0(sAnmEntry* p_anim, float p_speed, float p_weight)
 {
 	m_entry = p_anim;
 	m_speed = p_speed;
@@ -60,7 +60,7 @@ static inline void FUN_inline_AnimAccum(sVec3& p_io, const float* p_v, float p_s
 }
 
 // FUNCTION: LEGORACERS2 0x4f68f0
-void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
+void cAnimPlayer::FUN_004f68f0(float p_dt, int p_flag)
 {
 	float frames = m_entry->m_unk0x130;
 	float step = m_entry->m_unk0x138 * m_speed * p_dt;
@@ -210,7 +210,7 @@ void cAnimTrack::FUN_004f68f0(float p_dt, int p_flag)
 
 
 // FUNCTION: LEGORACERS2 0x4f6dc0
-void cAnimTrack::FUN_004f6dc0()
+void cAnimPlayer::FUN_004f6dc0()
 {
 	m_pose.m_frame = 0.0f;
 }

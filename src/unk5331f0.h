@@ -118,10 +118,10 @@ struct sSpriteDescG6 {
 // The singleton. Slot 4 builds the sprites, the sound and the light, slot 7 releases them.
 // SIZE 0x84
 // VTABLE: LEGORACERS2 0x5331f0
-class cUnk0x5331f0 : public cObject {
+class cTriggerManager : public cObject {
 public:
-	cUnk0x5331f0();
-	virtual ~cUnk0x5331f0();
+	cTriggerManager();
+	virtual ~cTriggerManager();
 
 	void FUN_004a2f10();
 	int VTable0x18(float p_dt);
@@ -135,13 +135,13 @@ public:
 	int m_active;                   // 0x60
 	float m_time;                   // 0x64
 	float m_phase;                  // 0x68
-	sOverlaySprite* m_sprites[3];   // 0x6c
+	cOverlay* m_sprites[3];   // 0x6c
 	cSoundVoice* m_voice;           // 0x78
 	sUnk0x67a318Node* m_node;       // 0x7c
 	int m_texture;                  // 0x80
 };
 
-cUnk0x5331f0* FUN_0047e360();
+cTriggerManager* FUN_0047e360();
 void FUN_0047e3b0();
 
 #endif // UNK5331F0_H

@@ -6,11 +6,11 @@
 // Bonus game with the "bonus_arctic.md2" model and the balloon HUD graphics. The name is a guess
 // from the model name. Vtable 0x5343dc (36 slots).
 // VTABLE: LEGORACERS2 0x5343dc
-class cBonusArctic : public cBonusGame {
+class cArcticBonusGame : public cBonusGameManager {
 public:
 	void FUN_004aa790() {}
-	cBonusArctic();          // 0x495680
-	virtual ~cBonusArctic(); // 0x4956c0 (body), 0x4956a0 (deleting)
+	cArcticBonusGame();          // 0x495680
+	virtual ~cArcticBonusGame(); // 0x4956c0 (body), 0x4956a0 (deleting)
 	virtual void VTable0x54(int p_flag);
 	virtual void VTable0x58();
 	virtual void VTable0x60();

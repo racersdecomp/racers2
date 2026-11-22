@@ -47,17 +47,17 @@ const float g_unk0x531318 = 0.05f;
 const float g_unk0x53131c = 1.2f;
 
 // FUNCTION: LEGORACERS2 0x43e0c0
-cBergBody::cBergBody(sSkeletonDesc* p_desc) : cSkelMobile(p_desc)
+cBergBody::cBergBody(sSkeletonDesc* p_desc) : cWalkerSkeleton(p_desc)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x43e0e0
-cBergAIObject::cBergAIObject(sObjectDesc* p_desc) : cAIObject(p_desc)
+cLegoBergRacer::cLegoBergRacer(sObjectDesc* p_desc) : cLegoRacer(p_desc)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x43e100
-void cBergAIObject::FUN_004a2f10()
+void cLegoBergRacer::FUN_004a2f10()
 {
 	int created = 0;
 	if (!(m_flags & 0x800000)) {
@@ -70,7 +70,7 @@ void cBergAIObject::FUN_004a2f10()
 	m_body->FUN_004a2f10();
 	m_unk0x1e8 = m_body;
 	if (created == 1) {
-		cUnk0x48* instance = m_body->m_unk0x48;
+		cRenderObject* instance = m_body->m_unk0x48;
 		cModel* model = instance->m_unk0x08;
 		instance->FUN_004aa260(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
 		model->m_shadow->FUN_004c75d0(model->m_bounds, 0.8f, 1.25f);
@@ -96,15 +96,15 @@ void cBergAIObject::FUN_004a2f10()
 	m_unk0x224 = 0.0f;
 	m_unk0x214 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_body->FUN_004524c0(0, 0);
-	cAIObject::FUN_004a2f10();
+	cLegoRacer::FUN_004a2f10();
 	VTable0x70();
 	m_body->m_unk0x48->FUN_004aa360(0);
 }
 
 // FUNCTION: LEGORACERS2 0x43e330
-void cBergAIObject::FUN_004a2fe0()
+void cLegoBergRacer::FUN_004a2fe0()
 {
-	cAIObject::FUN_004a2fe0();
+	cLegoRacer::FUN_004a2fe0();
 	((cBergBody*) m_unk0x1e8)->m_unk0x48->FUN_004aa260(0, 0, 1);
 	m_body->FUN_004a2fe0();
 	FUN_0043e980();
@@ -114,9 +114,9 @@ void cBergAIObject::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x43e370
-int cBergAIObject::VTable0x18(float p_time)
+int cLegoBergRacer::VTable0x18(float p_time)
 {
-	int result = cAIObject::VTable0x18(p_time);
+	int result = cLegoRacer::VTable0x18(p_time);
 	switch (m_unk0xdc) {
 	case 9:
 		FUN_0043e510(p_time);
@@ -147,7 +147,7 @@ int cBergBody::VTable0x44(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x43e480
-void cBergAIObject::FUN_0043e480(int p_state)
+void cLegoBergRacer::FUN_0043e480(int p_state)
 {
 	if (p_state != 10) {
 		FUN_0043e500();
@@ -157,7 +157,7 @@ void cBergAIObject::FUN_0043e480(int p_state)
 }
 
 // FUNCTION: LEGORACERS2 0x43e4a0
-void cBergAIObject::VTable0x70()
+void cLegoBergRacer::VTable0x70()
 {
 	sQuat rot = *VTable0x58();
 	m_body->FUN_00452a40(&rot);
@@ -166,13 +166,13 @@ void cBergAIObject::VTable0x70()
 }
 
 // FUNCTION: LEGORACERS2 0x43e500
-void cBergAIObject::FUN_0043e500()
+void cLegoBergRacer::FUN_0043e500()
 {
 	m_unk0xdc = 9;
 }
 
 // FUNCTION: LEGORACERS2 0x43e510
-void cBergAIObject::FUN_0043e510(float p_time)
+void cLegoBergRacer::FUN_0043e510(float p_time)
 {
 	sAIInput input = *FUN_0044a4f0(0);
 	if (input.m_flags & 1) {
@@ -189,13 +189,13 @@ void cBergAIObject::FUN_0043e510(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43e5b0
-void cBergAIObject::FUN_0043e5b0()
+void cLegoBergRacer::FUN_0043e5b0()
 {
 	m_unk0xdc = 10;
 }
 
 // FUNCTION: LEGORACERS2 0x43e5c0
-void cBergAIObject::FUN_0043e5c0(float p_time)
+void cLegoBergRacer::FUN_0043e5c0(float p_time)
 {
 	if (m_unk0x224 < 1.0f) {
 		m_unk0x224 = g_unk0x53131c * p_time + m_unk0x224;
@@ -227,7 +227,7 @@ void cBergAIObject::FUN_0043e5c0(float p_time)
 	}
 }
 
-void cBergAIObject::VTable0x5c(sVec3* p_pos, int p_flag)
+void cLegoBergRacer::VTable0x5c(sVec3* p_pos, int p_flag)
 {
 	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x20(p_pos);
 	if (p_flag) {
@@ -241,7 +241,7 @@ void cBergAIObject::VTable0x5c(sVec3* p_pos, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x43e710
-void cBergAIObject::VTable0x60(sQuat* p_rot, int p_update)
+void cLegoBergRacer::VTable0x60(sQuat* p_rot, int p_update)
 {
 	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x24(p_rot);
 	if (p_update) {
@@ -251,12 +251,12 @@ void cBergAIObject::VTable0x60(sQuat* p_rot, int p_update)
 }
 
 // FUNCTION: LEGORACERS2 0x43e770
-void cBergAIObject::FUN_0043e770()
+void cLegoBergRacer::FUN_0043e770()
 {
 	cBergBody* body = m_body;
 	sBergVoice* voice = body->FUN_inline_Voice();
 	voice->m_unk0x00 = 1;
-	cSoundManager* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sName24* owner = &m_body->m_name;
 	// static local at 0x56cfd8 (not a reccmp GLOBAL: D8)
 	static sSoundDesc s_desc("Thud", "game data\\sounds\\footstep\\grass07.vag", *owner);
@@ -277,20 +277,20 @@ void cBergAIObject::FUN_0043e770()
 }
 
 // FUNCTION: LEGORACERS2 0x43e980
-void cBergAIObject::FUN_0043e980()
+void cLegoBergRacer::FUN_0043e980()
 {
-	cSoundManager* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sound->VTable0x3c(m_body->FUN_inline_Voice()->m_voice);
 }
 
 // FUNCTION: LEGORACERS2 0x43e9b0
-void* cBergAIObject::FUN_0043e9b0()
+void* cLegoBergRacer::FUN_0043e9b0()
 {
 	return (char*) m_body + 0x2dc;
 }
 
 // FUNCTION: LEGORACERS2 0x43e9c0
-void* cBergAIObject::FUN_0043e9c0()
+void* cLegoBergRacer::FUN_0043e9c0()
 {
 	return (char*) m_body + 0x2ac;
 }

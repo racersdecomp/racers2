@@ -2,7 +2,7 @@
 #define CAMERARIG_H
 
 #include "stubs.h"
-#include "minifigfactory.h" // cUnk0x554494 (g_unk0x554494)
+#include "minifigfactory.h" // cBodypartManager (g_unk0x554494)
 #include "terrain.h"
 #include "animmaster.h"
 #include "splineskeleton.h"
@@ -20,7 +20,7 @@ struct sCamInfo {
 // The owner's animation master (*(owner + 0x1e4)): cAnimMaster (animmaster.h). The track's
 // m_unk0x04 is read as the playing animation's info.
 typedef cAnimMaster cUnk0x4c55f0;
-inline sCamInfo* FUN_inline_TrackInfo(cAnimTrack* p_track)
+inline sCamInfo* FUN_inline_TrackInfo(cAnimPlayer* p_track)
 {
 	return (sCamInfo*) p_track->m_entry;
 }
@@ -54,7 +54,7 @@ public:
 };
 
 struct sCamSub {
-	void FUN_0044f650(int p_a); // cMiniFig's (minifig.h; inline in camerarig.cpp)
+	void FUN_0044f650(int p_a); // cLegoMiniFig's (minifig.h; inline in camerarig.cpp)
 
 	char m_unk0x00[0x84];
 	int m_unk0x84; // 0x84
@@ -84,7 +84,7 @@ public:
 // Game parameters (pointer at 0x53e3c0): sGameState (terrain.h) has the list of players.
 typedef sGameState sCamParams;
 
-// The character cache 0x47b590 / 0x47b670: cUnk0x572748 (sharedchars.h).
+// The character cache 0x47b590 / 0x47b670: cActorFactory (sharedchars.h).
 
 // The owner (the first member of the director).
 struct sCamOwner {
@@ -127,10 +127,10 @@ public:
 };
 
 // SIZE 0x94 or more
-class cCameraRig {
+class cScriptActor {
 public:
-	cCameraRig();
-	~cCameraRig() {} // (the cutscene deletes an array of them)
+	cScriptActor();
+	~cScriptActor() {} // (the cutscene deletes an array of them)
 	void FUN_0047c090();
 	void FUN_0047c1f0();
 	void FUN_0047c280();

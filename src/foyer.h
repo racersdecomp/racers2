@@ -12,21 +12,21 @@
 // Unit 0x43a0d0 - 0x43b370: the foyer (the hub the player walks around in between races): its
 // start positions (cFoyerStartPos), the hot spots registered with it (cFoyerHotSpot, in
 // foyerhotspot.h) and the foyer controller object that the pointer at 0x55447c points at. The
-// controller's name is not known; it keeps its provisional name cUnk0x55447c. Names of members are
+// controller's name is not known; it keeps its provisional name cFoyerManager. Names of members are
 // guesses from behaviour. Callee classes below are minimal declarations of code in other units.
 
 class cFoyerHotSpot;
 class cCutscene;
 
 // Pieces of other units: the game state gpRaceData (terrain.h sGameState), the saved game
-// g_unk0x554484 (gameprogress.h cSaveGame), the SecondaryFX manager g_unk0x5544a0 (gameview.h view;
-// its +0x58 is secondaryfxmanager.h cUnk0x478bc0) and the HUD manager g_unk0x554480 (hud.h cHudManager)
+// g_unk0x554484 (gameprogress.h cStoryManager), the SecondaryFX manager g_unk0x5544a0 (gameview.h view;
+// its +0x58 is secondaryfxmanager.h cUnk0x478bc0) and the HUD manager g_unk0x554480 (hud.h cHUDManager)
 // are Game Manager members (gmglobals.h).
 
 // The object at +0x64 of the controller (a camera or script target; not decompiled).
 class cFoyerTarget {
 public:
-	inline void FUN_004496a0(int p_a); // = cAIObject::FUN_004496a0 (aisupervisor.cpp; inline in foyer.cpp)
+	inline void FUN_004496a0(int p_a); // = cLegoRacer::FUN_004496a0 (aisupervisor.cpp; inline in foyer.cpp)
 };
 
 // Characters' sub-object at +0x58: slot 0x20 sets the position, slot 0x24 the rotation.
@@ -115,10 +115,10 @@ public:
 // 3 waiting for the camera, 4/5 walking to a spot, 6, 9 shut down).
 // SIZE 0x15c
 // VTABLE: LEGORACERS2 0x530e54
-class cUnk0x55447c : public cObject {
+class cFoyerManager : public cObject {
 public:
-	cUnk0x55447c(sObjectDesc* p_desc);
-	virtual ~cUnk0x55447c();
+	cFoyerManager(sObjectDesc* p_desc);
+	virtual ~cFoyerManager();
 
 	void FUN_004a2f10();
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED

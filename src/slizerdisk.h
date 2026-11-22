@@ -13,7 +13,7 @@
 #include "eventnames.h"
 #include "flare.h"
 
-// g_unk0x55449c (flare.h) is the cEffectsManager; its m_unk0x64 (cUnk0x4731f0) spawns the effects.
+// g_unk0x55449c (flare.h) is the cEffectsManager; its m_unk0x64 (cExplosionManager) spawns the effects.
 // sContact: collisiongrid.h (m_shapeA/m_shapeB->m_owner = the two objects); sVec3C: camera.h.
 
 // Two vectors (0x18 bytes); arrays of them are built by the vector constructor iterator, the
@@ -52,16 +52,16 @@ struct sSlizerVertex : public sSlizerVertexHead {
 // SIZE 0x1a0
 // VTABLE: LEGORACERS2 0x533cf4 cObject
 // VTABLE: LEGORACERS2 0x533ca4 cMobileBody
-class cDiskSensor : public cGeneralMobile {
+class cWeaponSensor : public cGeneralMobile {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x20() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x24() { return 0; }
 	void FUN_004aa790() {}
-	cDiskSensor();
+	cWeaponSensor();
 	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34: forwarder to cDiskSensorBody::FUN_0048d6c0
-	~cDiskSensor();
+	~cWeaponSensor();
 
 	void FUN_004a2f10();
 	void FUN_0048d830();           // reset the result
@@ -74,7 +74,7 @@ public:
 	sVec3 m_unk0x194;  // 0x194 sweep direction
 };
 
-// Body-side view of a cDiskSensor: 0x48d6c0 is slot 13 of the cMobileBody vtable 0x533ca4 and is
+// Body-side view of a cWeaponSensor: 0x48d6c0 is slot 13 of the cMobileBody vtable 0x533ca4 and is
 // entered with this = the cMobileBody part (object + 0x58). Declared separately so that its
 // this-pointer matches; the original has it in that vtable.
 class cDiskSensorBody : public cMobileBody {
@@ -87,16 +87,16 @@ public:
 	sVec3 m_unk0x13c;   // 0x13c (object + 0x194) sweep direction
 };
 
-class cSlizerDisk;
+class cWeaponSlizer;
 
-// Body-side view of a cSlizerDisk (this = the cMobileBody part, object + 0x58): 0x48c8f0 and
+// Body-side view of a cWeaponSlizer (this = the cMobileBody part, object + 0x58): 0x48c8f0 and
 // 0x48c880 are slots 13 and 15 of the cMobileBody vtable 0x533be4.
 class cSlizerDiskBody : public cMobileBody {
 public:
 	void FUN_0048c880(sContact* p_contact, int p_unused);
 	int FUN_0048c8f0(int p_unused);
 
-	inline cSlizerDisk* FUN_inline_Disk(); // the object this body belongs to (this - 0x58)
+	inline cWeaponSlizer* FUN_inline_Disk(); // the object this body belongs to (this - 0x58)
 
 	int m_unk0x128;                    // 0x128 (object + 0x180) weapon kind
 	int m_unk0x12c;                    // 0x12c (object + 0x184) state
@@ -121,11 +121,11 @@ struct sSlizerTrail {
 // SIZE 0x2cb8
 // VTABLE: LEGORACERS2 0x533c34 cObject
 // VTABLE: LEGORACERS2 0x533be4 cMobileBody
-class cSlizerDisk : public cWeapon {
+class cWeaponSlizer : public cWeapon {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cSlizerDisk(sGeneralMobileDesc* p_desc);
+	cWeaponSlizer(sGeneralMobileDesc* p_desc);
 	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34: forwarder to cSlizerDiskBody::FUN_0048c8f0
 	virtual void Body0x3c(int p_a, int p_b);     // cMobileBody slot 0x3c: forwarder to cSlizerDiskBody::FUN_0048c880
 
@@ -168,7 +168,7 @@ public:
 	sVec3 m_unk0x1c0;              // 0x1c0 target velocity
 	sVec3 m_unk0x1cc;              // 0x1cc
 	int m_unk0x1d8;                // 0x1d8 bounce count
-	cDiskSensor* m_unk0x1dc;       // 0x1dc
+	cWeaponSensor* m_unk0x1dc;       // 0x1dc
 	sUnk0x67a318Node* m_unk0x1e0[0x30]; // 0x1e0 particles from the pool at 0x67a318
 	int m_unk0x2a0;                // 0x2a0
 	sSlizerTrail m_unk0x2a4[0x40]; // 0x2a4
@@ -180,9 +180,9 @@ public:
 	cSoundVoice* m_unk0x2cb4;      // 0x2cb4 "SL_EXPLODE"
 };
 
-inline cSlizerDisk* cSlizerDiskBody::FUN_inline_Disk()
+inline cWeaponSlizer* cSlizerDiskBody::FUN_inline_Disk()
 {
-	return (cSlizerDisk*) ((char*) this - 0x58);
+	return (cWeaponSlizer*) ((char*) this - 0x58);
 }
 
 #endif // SLIZERDISK_H

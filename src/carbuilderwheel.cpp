@@ -7,7 +7,7 @@
 
 // Creates the car builder's wheel object. The name is a guess.
 // FUNCTION: LEGORACERS2 0x403fd0
-cCarBuilderBrick* FUN_00403fd0()
+cLegoBrickObject* FUN_00403fd0()
 {
 	sObjectDescModel desc = (sObjectDescModel&) sObjectDescInit(
 		sObjectDescHeadCB(sObjectFlags(1, 0, 0, 0, 0, 0, 0, 0, 0, 0), sName24("NoName"), sName24(g_unk0x553888)),
@@ -15,7 +15,7 @@ cCarBuilderBrick* FUN_00403fd0()
 		"game data\\Arctic\\Objects\\Models\\cwheel.md2"
 	);
 
-	cCarBuilderBrick* wheel = new cCarBuilderBrick(&desc);
+	cLegoBrickObject* wheel = new cLegoBrickObject(&desc);
 	wheel->FUN_004a2f10();
 	return wheel;
 }

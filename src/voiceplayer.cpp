@@ -43,35 +43,35 @@ int g_unk0x543d34 = 16;
 int g_unk0x543d38 = 1;
 
 // FUNCTION: LEGORACERS2 0x45f9e0
-cVoicePlayer::cVoicePlayer(sObjectDesc* p_desc)
+cNPCTextManager::cNPCTextManager(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_manager(0), m_id(-1), m_unk0x6c(0)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x45fa20
-int cVoicePlayer::VTable0x50()
+int cNPCTextManager::VTable0x50()
 {
 	return sizeof(*this);
 }
 
 // The deleting destructor is at 0x45fa30.
 // SYNTHETIC: LEGORACERS2 0x45fa30
-// cVoicePlayer::`scalar deleting destructor'
+// cNPCTextManager::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x45fa50
-cVoicePlayer::~cVoicePlayer()
+cNPCTextManager::~cNPCTextManager()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x45fa60
-void cVoicePlayer::FUN_004a2f10()
+void cNPCTextManager::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 	m_manager = g_unk0x55448c;
 }
 
 // FUNCTION: LEGORACERS2 0x45fa80
-int cVoicePlayer::VTable0x18(float p_time)
+int cNPCTextManager::VTable0x18(float p_time)
 {
 	if (m_id != -1 && m_time >= 0.0f) {
 		m_time = m_time - p_time * m_speed;
@@ -84,7 +84,7 @@ int cVoicePlayer::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x45fad0
-void cVoicePlayer::FUN_0045fad0(float p_speed)
+void cNPCTextManager::FUN_0045fad0(float p_speed)
 {
 	m_speed = p_speed;
 	m_manager->FUN_00439040(p_speed);
@@ -102,7 +102,7 @@ const float g_unk0x532624 = 0.0f;
 
 // Show the bubble for a prompt: p_kind selects the text and where the bubble goes.
 // FUNCTION: LEGORACERS2 0x45faf0
-void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, int p_arg)
+void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, int p_arg)
 {
 	int textId;
 	sVec2 a;
@@ -130,7 +130,7 @@ void cVoicePlayer::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, 
 		textId = 0x8a;
 	position:
 		{
-			cHudManager* mgr = g_unk0x554480;
+			cHUDManager* mgr = g_unk0x554480;
 			a = *(sVec2*) mgr->m_positions.FUN_0042dd40(10);
 			b = *(sVec2*) mgr->m_positions.FUN_0042dd40(11);
 		}
@@ -250,9 +250,9 @@ int FUN_0045fe80(const short* p_text)
 }
 
 // FUNCTION: LEGORACERS2 0x45feb0
-void cVoicePlayer::FUN_0045feb0(int p_id, const char* p_key, float p_time, int p_arg)
+void cNPCTextManager::FUN_0045feb0(int p_id, const char* p_key, float p_time, int p_arg)
 {
-	cHudPositions* list = &g_unk0x554480->m_positions;
+	cHUDPositions* list = &g_unk0x554480->m_positions;
 	sVec2 a = *(sVec2*) list->FUN_0042dd40(10);
 	sVec2 b = *(sVec2*) list->FUN_0042dd40(11);
 	FUN_00460070();
@@ -269,9 +269,9 @@ void cVoicePlayer::FUN_0045feb0(int p_id, const char* p_key, float p_time, int p
 }
 
 // FUNCTION: LEGORACERS2 0x45ffb0
-void cVoicePlayer::FUN_0045ffb0(int p_id, int p_textId, float p_time, int p_arg)
+void cNPCTextManager::FUN_0045ffb0(int p_id, int p_textId, float p_time, int p_arg)
 {
-	cHudPositions* list = &g_unk0x554480->m_positions;
+	cHUDPositions* list = &g_unk0x554480->m_positions;
 	sVec2 a = *(sVec2*) list->FUN_0042dd40(10);
 	sVec2 b = *(sVec2*) list->FUN_0042dd40(11);
 	FUN_00460070();
@@ -283,7 +283,7 @@ void cVoicePlayer::FUN_0045ffb0(int p_id, int p_textId, float p_time, int p_arg)
 }
 
 // FUNCTION: LEGORACERS2 0x460050
-void cVoicePlayer::FUN_00460050(int p_id)
+void cNPCTextManager::FUN_00460050(int p_id)
 {
 	if (m_id == p_id) {
 		FUN_00460070();
@@ -291,7 +291,7 @@ void cVoicePlayer::FUN_00460050(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x460070
-void cVoicePlayer::FUN_00460070()
+void cNPCTextManager::FUN_00460070()
 {
 	if (m_id != -1) {
 		if (m_bubble && m_bubble->m_active) {
@@ -303,7 +303,7 @@ void cVoicePlayer::FUN_00460070()
 }
 
 // FUNCTION: LEGORACERS2 0x4600a0
-int* cVoicePlayer::FUN_004600a0(int p_speaker, int* p_count)
+int* cNPCTextManager::FUN_004600a0(int p_speaker, int* p_count)
 {
 	int* list;
 	*p_count = 0;
@@ -337,7 +337,7 @@ int* cVoicePlayer::FUN_004600a0(int p_speaker, int* p_count)
 }
 
 // FUNCTION: LEGORACERS2 0x460130
-unsigned int cVoicePlayer::FUN_00460130(int p_speaker)
+unsigned int cNPCTextManager::FUN_00460130(int p_speaker)
 {
 	int count;
 	int* list = FUN_004600a0(p_speaker, &count);
@@ -352,11 +352,11 @@ unsigned int cVoicePlayer::FUN_00460130(int p_speaker)
 }
 
 // FUNCTION: LEGORACERS2 0x460190
-void cVoicePlayer::FUN_00460190(int p_speaker)
+void cNPCTextManager::FUN_00460190(int p_speaker)
 {
 	g_unk0x554488->FUN_00434ed0(p_speaker);
 	unsigned int mask = FUN_00460130(p_speaker);
-	cSoundManager* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sName24 sample;
 	sFileName file;
 	for (int bit = 0; bit < 6; bit++) {
@@ -379,10 +379,10 @@ void cVoicePlayer::FUN_00460190(int p_speaker)
 }
 
 // FUNCTION: LEGORACERS2 0x4603e0
-void cVoicePlayer::FUN_004603e0(int p_speaker)
+void cNPCTextManager::FUN_004603e0(int p_speaker)
 {
 	unsigned int mask = FUN_00460130(p_speaker);
-	cSoundManager* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sName24 name;
 	for (int i = 5; i >= 0; i--) {
 		if ((mask & (1 << i))) {

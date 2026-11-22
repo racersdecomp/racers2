@@ -37,14 +37,14 @@ void cAnimMaster::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 	m_numBones = m_owner->m_numBones;
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	m_pose.m_rots = (sQuat*) mm->Alloc(m_numBones << 4, "QSpace for anim master");
 
 	for (int i = 0; i < 4; i++) {
-		m_tracks[i] = new cAnimTrack(m_numBones);
+		m_tracks[i] = new cAnimPlayer(m_numBones);
 	}
 
-	m_cache = cAnmCache::FUN_004f63c0();
+	m_cache = cAnimHandler::FUN_004f63c0();
 	FUN_004c53a0();
 	FUN_004c54f0();
 	m_mode = 2;
@@ -56,13 +56,13 @@ void cAnimMaster::FUN_004a2f10()
 void cAnimMaster::FUN_004a2fe0()
 {
 	FUN_004c5530();
-	cAnmCache::FUN_004f6410();
+	cAnimHandler::FUN_004f6410();
 
 	for (int i = 3; i >= 0; i--) {
 		delete m_tracks[i];
 	}
 
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	mm->Free(m_pose.m_rots);
 	cObject::FUN_004a2fe0();
 }
@@ -106,7 +106,7 @@ void cAnimMaster::FUN_004c53a0()
 	if (!m_animList) {
 		cFile file(m_owner->m_animFile, 0, 0);
 		int size = file.FUN_004a22c0();
-		list = (char*) cMemManager::GetInstance()->Alloc(size, "ANIMMASTER buffer");
+		list = (char*) cMemorySystem::GetInstance()->Alloc(size, "ANIMMASTER buffer");
 		file.FUN_004a2290(list, size, 1);
 	}
 	else {
@@ -137,7 +137,7 @@ void cAnimMaster::FUN_004c53a0()
 	}
 
 	if (!m_animList) {
-		cMemManager::GetInstance()->Free(list);
+		cMemorySystem::GetInstance()->Free(list);
 	}
 
 	m_animList = 0;
@@ -176,7 +176,7 @@ int cAnimMaster::FUN_004c5560(const char* p_name, int p_unused)
 // FUNCTION: LEGORACERS2 0x4c55f0
 void cAnimMaster::FUN_004c55f0(const char* p_name, int p_track)
 {
-	cAnimTrack* track = m_tracks[p_track];
+	cAnimPlayer* track = m_tracks[p_track];
 	int anim = FUN_004c5560(p_name, 1);
 	track->FUN_004f68c0(&m_cache->m_entries[anim], 1.0f, 1.0f);
 }
@@ -196,7 +196,7 @@ void cAnimMaster::FUN_004c5680(int p_track)
 // FUNCTION: LEGORACERS2 0x4c56a0
 void cAnimMaster::FUN_004c56a0(int p_track, float p_speed, float p_weight, int p_unused)
 {
-	cAnimTrack* track = m_tracks[p_track];
+	cAnimPlayer* track = m_tracks[p_track];
 	track->m_speed = p_speed;
 	track->m_weight = p_weight;
 }
@@ -253,12 +253,12 @@ void cAnimMaster::FUN_004c5790()
 // FUNCTION: LEGORACERS2 0x4c57d0
 void cAnimMaster::FUN_004c57d0(int p_flag)
 {
-	cAnimTrack* active[4];
+	cAnimPlayer* active[4];
 	float weights[4];
 	int count = 0;
 
 	for (int i = 0; i < 4; i++) {
-		cAnimTrack* track = m_tracks[i];
+		cAnimPlayer* track = m_tracks[i];
 		if (track->m_anim) {
 			float weight = track->m_weight;
 			if (weight > 0.0f) {
@@ -294,7 +294,7 @@ void cAnimMaster::FUN_004c57d0(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4c58c0
-void cAnimMaster::FUN_004c58c0(int p_flag, cAnimTrack* p_track)
+void cAnimMaster::FUN_004c58c0(int p_flag, cAnimPlayer* p_track)
 {
 	m_owner->m_flags |= 1;
 	sAnimBone* bones = m_owner->m_bones;

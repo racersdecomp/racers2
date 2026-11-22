@@ -117,12 +117,12 @@ cObject* cAIControllerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x453480
-cAIController::cAIController(sObjectDesc* p_desc) : cAIAgent(p_desc)
+cAIController::cAIController(sObjectDesc* p_desc) : cAIObject(p_desc)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4534b0
-void cAIAgent::VTable0x68()
+void cAIObject::VTable0x68()
 {
 	m_unk0x260 = 1;
 	m_unk0x26c = 0;
@@ -132,7 +132,7 @@ void cAIAgent::VTable0x68()
 
 // Slot 4 of the vtable; the original's copy was folded into 0x459950 (cMechAIObject's unit).
 // FUNCTION: LEGORACERS2 0x459950
-void cAIAgent::FUN_004a2f10()
+void cAIObject::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 	m_unk0x240 = *(float*) &gpRaceData->m_unk0x20;

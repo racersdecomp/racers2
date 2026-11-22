@@ -27,22 +27,22 @@ sModeObjectDesc g_attractDesc = sModeObjectDesc(10, sName24("NoName"), sName24(g
 sIdleDemo g_unk0x53e390[5] = { { 0, 1 }, { 1, 1 }, { 2, 1 }, { 3, 1 }, { 4, 1 } };
 
 // FUNCTION: LEGORACERS2 0x406ab0
-cAttractMode::cAttractMode()
+cDemoManager::cDemoManager()
 	: cObject(9, (sObjectDesc*) &g_attractDesc, 0), m_state(0), m_text(0)
 {
 	m_demoIndex = (int) FUN_004b2960()->VTable0x08() % 5;
 }
 
 // SYNTHETIC: LEGORACERS2 0x406b00
-// cAttractMode::`scalar deleting destructor'
+// cDemoManager::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x406b20
-cAttractMode::~cAttractMode()
+cDemoManager::~cDemoManager()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x406b30
-int cAttractMode::VTable0x18(float p_dt)
+int cDemoManager::VTable0x18(float p_dt)
 {
 	switch (m_state) {
 	case 1:
@@ -59,7 +59,7 @@ int cAttractMode::VTable0x18(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x406b80
-int cAttractMode::FUN_00406b80(float p_dt)
+int cDemoManager::FUN_00406b80(float p_dt)
 {
 	m_timer = m_timer - p_dt;
 	if (m_timer < 0.0f) {
@@ -69,7 +69,7 @@ int cAttractMode::FUN_00406b80(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x406bb0
-int cAttractMode::FUN_00406bb0(float p_dt)
+int cDemoManager::FUN_00406bb0(float p_dt)
 {
 	if (g_unk0x554450 != 4) {
 		return 0;
@@ -95,13 +95,13 @@ int cAttractMode::FUN_00406bb0(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x406cd0
-int cAttractMode::FUN_00406cd0(int p_a)
+int cDemoManager::FUN_00406cd0(int p_a)
 {
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x406ce0
-void cAttractMode::FUN_00406ce0()
+void cDemoManager::FUN_00406ce0()
 {
 	sIdleDemo* demo = &g_unk0x53e390[m_demoIndex];
 	gpRaceData->m_unk0x0c = demo->m_unk0x00;
@@ -116,7 +116,7 @@ void cAttractMode::FUN_00406ce0()
 }
 
 // FUNCTION: LEGORACERS2 0x406d60
-void cAttractMode::FUN_00406d60()
+void cDemoManager::FUN_00406d60()
 {
 	m_timer = g_attractDelay;
 	if (m_text != 0) {
@@ -127,7 +127,7 @@ void cAttractMode::FUN_00406d60()
 }
 
 // FUNCTION: LEGORACERS2 0x406d90
-void cAttractMode::FUN_00406d90()
+void cDemoManager::FUN_00406d90()
 {
 	m_timer = g_attractDelay;
 	m_state = 1;
@@ -138,7 +138,7 @@ void cAttractMode::FUN_00406d90()
 }
 
 // FUNCTION: LEGORACERS2 0x406dc0
-void cAttractMode::FUN_00406dc0()
+void cDemoManager::FUN_00406dc0()
 {
 	m_timer = g_attractDelay;
 }

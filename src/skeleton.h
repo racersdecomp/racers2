@@ -12,9 +12,9 @@
 // The object at cSkeleton+0x284 (provisional; 0x4e8090 and 0x4e82b0 are in the engine).
 class cUnk0x284 {
 public:
-	// = cUnk0x4e7f10 (model.h, engine)
-	void FUN_004e8090() { ((cUnk0x4e7f10*) this)->FUN_004e8090(); }
-	void FUN_004e82b0() { ((cUnk0x4e7f10*) this)->FUN_004e82b0(); }
+	// = cRenderSkin (model.h, engine)
+	void FUN_004e8090() { ((cRenderSkin*) this)->FUN_004e8090(); }
+	void FUN_004e82b0() { ((cRenderSkin*) this)->FUN_004e82b0(); }
 
 	int m_unk0x00;
 	int m_unk0x04;

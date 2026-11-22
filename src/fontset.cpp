@@ -53,12 +53,12 @@ inline void FUN_inline_Range(int p_mode, int* p_first, int* p_last)
 }
 
 // FUNCTION: LEGORACERS2 0x42ce60
-cFontSet::cFontSet()
+cLegoFontManager::cLegoFontManager()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x42ce80
-void cFontSet::FUN_0042ce80()
+void cLegoFontManager::FUN_0042ce80()
 {
 	int i;
 	int n;
@@ -96,7 +96,7 @@ static inline void FUN_inline_SetSize(cUnk0x4c3540* p_font, float p_x, float p_y
 }
 
 // FUNCTION: LEGORACERS2 0x42cef0
-void cFontSet::FUN_0042cef0(unsigned int p_mode)
+void cLegoFontManager::FUN_0042cef0(unsigned int p_mode)
 {
 	int first;
 	int last;
@@ -121,7 +121,7 @@ void cFontSet::FUN_0042cef0(unsigned int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x42d020
-void cFontSet::FUN_0042d020(int p_mode)
+void cLegoFontManager::FUN_0042d020(int p_mode)
 {
 	int first;
 	int last;

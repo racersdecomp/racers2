@@ -45,7 +45,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 	SetUnhandledExceptionFilter(FUN_004c32b0);
 	CoInitializeEx(NULL, 0);
 
-	if (!cMemManager::GetInstance()->g_unk0x578c9c) {
+	if (!cMemorySystem::GetInstance()->g_unk0x578c9c) {
 		return 0;
 	}
 

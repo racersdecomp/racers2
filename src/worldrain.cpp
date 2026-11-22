@@ -54,14 +54,14 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 }
 
 // FUNCTION: LEGORACERS2 0x46b470
-cRain::cRain(sWorldRainDesc* p_desc, cObject* p_owner)
+cWorldRain::cWorldRain(sWorldRainDesc* p_desc, cObject* p_owner)
 	: m_drops(0), m_flash(0), m_lines(0), m_quads(0)
 {
 	m_numDrops = p_desc->m_numDrops;
 	m_owner = (cCamera*) p_owner;
 }
 
-// The thunder sounds are shared by all rains (function-local statics of cRain::VTable0x00 in
+// The thunder sounds are shared by all rains (function-local statics of cWorldRain::VTable0x00 in
 // the original, built on first use in three groups).
 struct sThunderNames {
 	sThunderNames() : m_a("Thunder1"), m_b("Thunder2"), m_c("Thunder3") {}
@@ -165,7 +165,7 @@ inline void FUN_inline_RainSetShort(short* p_dst, int p_value)
 
 // Sets the texture handle of a sprite description.
 // match-only: the original has at least three more inline call sites after the second mesh than
-// plain member stores give (its second sModelMesh constructor calls the layer constructor 0x43b860
+// plain member stores give (its second cRenderGroup constructor calls the layer constructor 0x43b860
 // in a loop: a nested inline share between the iterator and the inlined loop, measured with
 // tools/inlprobe.py); the handle class probably had an inline setter like this one.
 inline void FUN_inline_RainSetTexture(cUnk0x40b840& p_handle, int p_texture)
@@ -215,7 +215,7 @@ inline void FUN_inline_RainAddLayer(sModelMeshLayers* p_layers, int p_id, int p_
 extern const float g_unk0x531560; // 1.3 (legobrick.cpp)
 
 // FUNCTION: LEGORACERS2 0x46b4d0
-void cRain::Initialise()
+void cWorldRain::Initialise()
 {
 	int i;
 	cIndexBufferView* ib;
@@ -233,7 +233,7 @@ void cRain::Initialise()
 	m_lineMode = 1;
 	m_detail = g_renderer->m_unk0x4d0 > 6;
 
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	m_drops = (sVec3*) mm->Alloc(m_numDrops * 0xc, "Rain drops");
 	FUN_0046d3c0();
 
@@ -245,12 +245,12 @@ void cRain::Initialise()
 	materialDesc.m_power = 0;
 	materialDesc.m_opacity = 0;
 	materialDesc.m_blend = 2;
-	m_material = ((cUnk0x549dfcView*) gpRenderer)->FUN_004be050((sMaterialParams*) &materialDesc, 0);
+	m_material = ((cRenderer*) gpRenderer)->FUN_004be050((sMaterialParams*) &materialDesc, 0);
 	m_texScale = g_renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\rain scale.tga", 0, -1, 1, 1);
 
 	// The line mesh: one line (two vertices) per drop, in a vertex buffer with room for six
 	// vertices per drop.
-	m_lines = new sModelMesh;
+	m_lines = new cRenderGroup;
 	FUN_inline_RainSetShort(&m_lines->m_unk0x00, m_numDrops);
 	FUN_inline_RainSetShort(&m_lines->m_unk0x02, m_numDrops * 2);
 	m_lines->m_unk0x0c = (cVertexBufferView*) ((cDisplay*) gpRenderer)->FUN_004e94b0(9, m_numDrops * 6, 1, 1);
@@ -309,7 +309,7 @@ void cRain::Initialise()
 
 	if (m_detail) {
 		// The quad mesh shares the vertex buffer: four more vertices per drop.
-		m_quads = new sModelMesh;
+		m_quads = new cRenderGroup;
 		FUN_inline_RainSetShort(&m_quads->m_unk0x00, m_numDrops * 4);
 		FUN_inline_RainSetShort(&m_quads->m_unk0x02, m_numDrops * 6);
 		m_quads->m_unk0x0c = (cVertexBufferView*) vb;
@@ -379,13 +379,13 @@ void cRain::Initialise()
 	// match-only name: the statics are laid out by the hash of their decorated names (matching_rules
 	// D10); these names put the names right after the descriptions, as in the original, so that the
 	// loop's end address (the end of the descriptions) is the same symbol on both sides. The key holds
-	// the function's name (Initialise@cRain), so renaming the function means re-choosing these
+	// the function's name (Initialise@cWorldRain), so renaming the function means re-choosing these
 	// (tools/staticorder.py names; b213).
 	static sThunderNames nameTable;
 	static sThunderFiles fileTable;
 	static sThunderDescs thunderDescs(nameTable, fileTable);
 
-	cSoundManager* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sSoundDesc* descs = &thunderDescs.m_a;
 	sName24* names = &nameTable.m_a;
 	for (i = 0; i < 3; i++) {
@@ -403,7 +403,7 @@ inline cMobileBody* FUN_inline_RainBody(cCamera* p_camera)
 }
 
 // FUNCTION: LEGORACERS2 0x46c360
-int cRain::VTable0x04()
+int cWorldRain::VTable0x04()
 {
 	int spawn = 0;
 	sVec3 delta;
@@ -567,7 +567,7 @@ int cRain::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x46cad0
-void cRain::VTable0x08()
+void cWorldRain::VTable0x08()
 {
 	int i;
 	if (m_owner != gpCurrentCamera) {
@@ -637,7 +637,7 @@ inline void FUN_inline_RainAdd(float& p_v, float p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x46cba0
-void cRain::VTable0x0c(int p_a)
+void cWorldRain::VTable0x0c(int p_a)
 {
 	sMatrix33* matrix = FUN_inline_RainBody(m_owner)->GetMatrix();
 	sVec3 dir;
@@ -799,10 +799,10 @@ void cRain::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x46d2d0
-void cRain::VTable0x10()
+void cWorldRain::VTable0x10()
 {
 	int i;
-	cSoundManager* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	sound->VTable0x40((cObject*) (void*) this);
 
 	m_flash->FUN_004b2e00();
@@ -831,7 +831,7 @@ void cRain::VTable0x10()
 	g_renderer->FUN_004c1050(m_material);
 
 	if (m_drops != 0) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(m_drops);
 	}
 }
@@ -847,7 +847,7 @@ struct sRainVec3C : public sVec3 {
 };
 
 // FUNCTION: LEGORACERS2 0x46d3c0
-void cRain::FUN_0046d3c0()
+void cWorldRain::FUN_0046d3c0()
 {
 	int i;
 	if (g_unk0x67bafc != 0) {
@@ -869,14 +869,14 @@ void cRain::FUN_0046d3c0()
 }
 
 // FUNCTION: LEGORACERS2 0x46d540
-cWorldRain::cWorldRain(sObjectDesc* p_desc)
+cWorldRainManager::cWorldRainManager(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_count(0)
 {
 	m_desc = *(sWorldRainDesc*) p_desc;
 }
 
 // FUNCTION: LEGORACERS2 0x46d5d0
-void cWorldRain::FUN_004a2f10()
+void cWorldRainManager::FUN_004a2f10()
 {
 	int i;
 	int detail = g_renderer->m_unk0x4d0;
@@ -901,7 +901,7 @@ void cWorldRain::FUN_004a2f10()
 		m_desc.m_numDrops = FUN_inline_FloatToInt((float) perCamera * scale);
 
 		for (i = 0; i < m_count; i++) {
-			cRain* rain = new cRain(&m_desc, list->FUN_004ab220(i));
+			cWorldRain* rain = new cWorldRain(&m_desc, list->FUN_004ab220(i));
 			m_rain[i] = rain;
 			rain->Initialise();
 		}
@@ -909,7 +909,7 @@ void cWorldRain::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x46d6f0
-int cWorldRain::VTable0x18(float p_time)
+int cWorldRainManager::VTable0x18(float p_time)
 {
 	int i;
 	for (i = 0; i < m_count; i++) {
@@ -919,7 +919,7 @@ int cWorldRain::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x46d730
-void cWorldRain::FUN_004a2fe0()
+void cWorldRainManager::FUN_004a2fe0()
 {
 	int i;
 	for (i = m_count - 1; i >= 0; i--) {
@@ -932,7 +932,7 @@ void cWorldRain::FUN_004a2fe0()
 }
 
 // 0x46ead0 is shared with the snow's identical slot 12 and is not in this unit.
-void cWorldRain::FUN_004aa790()
+void cWorldRainManager::FUN_004aa790()
 {
 	int i;
 	for (i = 0; i < m_count; i++) {
@@ -950,5 +950,5 @@ cObjectFactory* g_unk0x546fc4 = &g_worldRainFactory;
 // FUNCTION: LEGORACERS2 0x46d7a0
 cObject* cWorldRainFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
-	return new cWorldRain(p_desc);
+	return new cWorldRainManager(p_desc);
 }

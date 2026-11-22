@@ -67,11 +67,11 @@ int cUnk0x679b74::FUN_004c4f70(const wchar_t* p_text, int* p_length)
 }
 
 // FUNCTION: LEGORACERS2 0x4c4fc0
-void cUnk0x679b74::FUN_004c4fc0(int p_glyph, cOverlayText* p_text, sOverlaySpriteDesc* p_quad, float* p_width)
+void cUnk0x679b74::FUN_004c4fc0(int p_glyph, cTextString* p_text, sOverlaySpriteDesc* p_quad, float* p_width)
 {
 	sSpecialGlyph* glyph = m_glyphs[p_glyph];
 	float scale = p_text->FUN_004b3ea0();
-	sFont* font = p_text->m_desc.m_font;
+	cFont* font = p_text->m_desc.m_font;
 	float fontHeight = font->m_unk0x20 * font->m_unk0x18;
 	float height = fontHeight * glyph->m_size;
 	*p_width = height * glyph->m_aspect;
@@ -82,7 +82,7 @@ void cUnk0x679b74::FUN_004c4fc0(int p_glyph, cOverlayText* p_text, sOverlaySprit
 }
 
 // FUNCTION: LEGORACERS2 0x4c5030
-float cUnk0x679b74::FUN_004c5030(const wchar_t* p_text, int* p_length, sFont* p_font)
+float cUnk0x679b74::FUN_004c5030(const wchar_t* p_text, int* p_length, cFont* p_font)
 {
 	for (int i = 0; i < m_numGlyphs; i++) {
 		sSpecialGlyph* glyph = m_glyphs[i];
@@ -95,7 +95,7 @@ float cUnk0x679b74::FUN_004c5030(const wchar_t* p_text, int* p_length, sFont* p_
 }
 
 // FUNCTION: LEGORACERS2 0x4c5090
-float cUnk0x679b74::FUN_004c5090(int p_glyph, sFont* p_font)
+float cUnk0x679b74::FUN_004c5090(int p_glyph, cFont* p_font)
 {
 	return FUN_inline_GlyphWidth(m_glyphs[p_glyph], p_font);
 }

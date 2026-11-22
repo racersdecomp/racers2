@@ -3,7 +3,7 @@
 
 #include "objectlist.h"
 
-class cCarBuilderCollision;
+class cBrickCollisionData;
 
 // One line of UniqueBricks*.txt as parsed by FUN_00404450, e.g.
 // "game data\objects\bricks\sandy\Chassis\Chassis CG4x4.MD2   SCALE=1.5  ORI=225  OFFSET=0.2".
@@ -40,7 +40,7 @@ struct sUniqueBrick {
 };
 
 class cModel;
-struct sModelMesh;
+struct cRenderGroup;
 
 // One rotation of a brick (the 0x28-byte records of sUniqueBrick::m_unk0x8c): the model, its bounding
 // box and the offset of the model's origin from the brick's grid.
@@ -72,14 +72,14 @@ struct sUniqueBricksInit {
 // The name is a guess.
 // SIZE 0x27a10
 // VTABLE: LEGORACERS2 0x52f68c
-class cUniqueBricks : public cObject {
+class cLegoUniqueBlocks : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	// The inline constructor (w/g38, at 0x42a11d): every brick is default-constructed (its name and
 	// its four 0x28-byte records, the vector constructor iterator over 0x200 bricks). Everything is in the
 	// init list: the original stores m_unk0x279fc / m_unk0x27a00 after the bricks and BEFORE the vptr (hierscan).
-	cUniqueBricks(sObjectDesc* p_desc, const sUniqueBricksInit* p_init)
+	cLegoUniqueBlocks(sObjectDesc* p_desc, const sUniqueBricksInit* p_init)
 		: cObject(9, p_desc, 0), m_unk0x58(0.4f), m_unk0x5c(0.16f), m_fileName(p_init->m_name0x60),
 		  m_unk0xe0(p_init->m_name0xe0), m_unk0x160(p_init->m_name0x160), m_unk0x1e0(p_init->m_unk0x1e0),
 		  m_unk0x1e4(p_init->m_unk0x1e4), m_unk0x1e8(p_init->m_unk0x1e8), m_unk0x1ec(p_init->m_unk0x1ec),
@@ -107,9 +107,9 @@ public:
 	void FUN_00404ff0(sUniqueBrick* p_brick, int p_rot);  // turn the copy of the model, rotate its box
 	void FUN_00405330(sUniqueBrick* p_brick, int p_rot);  // snap the box to the grid, work out the offset
 	void FUN_00405820(sUniqueBrick* p_brick);             // bounding box of rotation 0
-	int FUN_00405a00(sModelMesh* p_mesh);                 // vertex count of a pin / hole mesh, else 0
-	int FUN_00405ab0(sModelMesh* p_mesh, float* p_out);   // a mesh's stud position
-	int FUN_00405ed0(sModelMesh* p_mesh);                 // vertex count of the SEAT_POS mesh, else 0
+	int FUN_00405a00(cRenderGroup* p_mesh);                 // vertex count of a pin / hole mesh, else 0
+	int FUN_00405ab0(cRenderGroup* p_mesh, float* p_out);   // a mesh's stud position
+	int FUN_00405ed0(cRenderGroup* p_mesh);                 // vertex count of the SEAT_POS mesh, else 0
 	void FUN_00404f90(int p_world, sFileName* p_generic, sFileName* p_list, sFileName* p_extra); // next unit: loads the lists of a world
 	void FUN_00404a40(int p_a); // next unit
 	void FUN_00404e00();        // next unit
@@ -131,7 +131,7 @@ public:
 	sUniqueBrick m_bricks[0x200];        // 0x1fc
 	float m_unk0x279fc;                  // 0x279fc (0.34)
 	float m_unk0x27a00;                  // 0x27a00 (0.7)
-	cCarBuilderCollision* m_collision;   // 0x27a04
+	cBrickCollisionData* m_collision;   // 0x27a04
 	int m_unk0x27a08;                    // 0x27a08
 	int m_unk0x27a0c;                    // 0x27a0c
 };

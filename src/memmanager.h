@@ -13,12 +13,12 @@ struct sMemBlock {
 };
 
 // size 0x24
-class cMemManager {
+class cMemorySystem {
 public:
-	cMemManager();
-	~cMemManager() {}
+	cMemorySystem();
+	~cMemorySystem() {}
 
-	static cMemManager* GetInstance();
+	static cMemorySystem* GetInstance();
 	void Enter();
 	void Leave();
 	void FUN_004a4040();

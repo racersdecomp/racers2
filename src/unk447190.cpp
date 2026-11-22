@@ -65,23 +65,23 @@ static float g_unk0x56eb54 = 1.0f / k_unk0x5317f4;
 static float g_unk0x56eb50 = 1.0f / k_unk0x531808;
 
 // FUNCTION: LEGORACERS2 0x4472c0
-cUnk0x53180c::cUnk0x53180c(sObjectDesc* p_desc)
-	: cAIObject(p_desc), m_unk0x1fc(0), m_unk0x200(0), m_unk0x204(0)
+cLegoNormalRacer::cLegoNormalRacer(sObjectDesc* p_desc)
+	: cLegoRacer(p_desc), m_unk0x1fc(0), m_unk0x200(0), m_unk0x204(0)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4472f0
-int cUnk0x53180c::VTable0x50()
+int cLegoNormalRacer::VTable0x50()
 {
 	return 0x208;
 }
 
 // FUNCTION: LEGORACERS2 0x447300
-void cUnk0x53180c::FUN_004a2f10()
+void cLegoNormalRacer::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		sMiniFigDesc desc((int) this, 1, 0, 0, 0, g_unk0x56eb68);
-		m_unk0x1f4 = (cUnk0x1f4Obj*) new cMiniFig(&desc);
+		m_unk0x1f4 = (cUnk0x1f4Obj*) new cLegoMiniFig(&desc);
 		char name[24];
 		strcpy(name, m_name.m_name);
 		strcat(name, " Car");
@@ -112,15 +112,15 @@ void cUnk0x53180c::FUN_004a2f10()
 		sName24 name(g_unk0x542c68);
 		m_unk0x90 = name;
 	}
-	cAIObject::FUN_004a2f10();
+	cLegoRacer::FUN_004a2f10();
 	VTable0x70();
 }
 
 
 // FUNCTION: LEGORACERS2 0x4474d0
-void cUnk0x53180c::FUN_004a2fe0()
+void cLegoNormalRacer::FUN_004a2fe0()
 {
-	cAIObject::FUN_004a2fe0();
+	cLegoRacer::FUN_004a2fe0();
 	if (m_unk0x204) {
 		m_unk0x204->FUN_inline_Sub()->FUN_004bed30(0);
 		delete m_unk0x204;
@@ -133,10 +133,10 @@ void cUnk0x53180c::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x447540
-int cUnk0x53180c::VTable0x18(float p_time)
+int cLegoNormalRacer::VTable0x18(float p_time)
 {
 	int lit = 0;
-	cAIObject::VTable0x18(p_time);
+	cLegoRacer::VTable0x18(p_time);
 	FUN_00447c80(p_time);
 	cUnk0x1f8Obj* mover;
 	switch (m_unk0xdc) { // `sub eax,2; je`: a switch (LS9); the default body is laid out first
@@ -248,13 +248,13 @@ int cUnk0x53180c::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x447920
-void cUnk0x53180c::VTable0x70()
+void cLegoNormalRacer::VTable0x70()
 {
 	FUN_00447990();
 }
 
 // FUNCTION: LEGORACERS2 0x447930
-void cUnk0x53180c::FUN_00447930()
+void cLegoNormalRacer::FUN_00447930()
 {
 	m_unk0x1f8->FUN_00444370();
 	m_unk0x1f4->FUN_0044f6e0(2);
@@ -266,7 +266,7 @@ void cUnk0x53180c::FUN_00447930()
 }
 
 // FUNCTION: LEGORACERS2 0x447990
-void cUnk0x53180c::FUN_00447990()
+void cLegoNormalRacer::FUN_00447990()
 {
 	m_unk0x1f8->FUN_00444580(1.0f);
 	m_unk0x1f8->FUN_00444440();
@@ -279,7 +279,7 @@ void cUnk0x53180c::FUN_00447990()
 }
 
 // FUNCTION: LEGORACERS2 0x447a00
-void cUnk0x53180c::FUN_00447a00()
+void cLegoNormalRacer::FUN_00447a00()
 {
 	m_unk0x1f4->FUN_0044f6e0(6);
 	m_unk0xdc = 4;
@@ -287,7 +287,7 @@ void cUnk0x53180c::FUN_00447a00()
 }
 
 // FUNCTION: LEGORACERS2 0x447a40
-void cUnk0x53180c::VTable0x5c(sVec3* p_a, int p_b)
+void cLegoNormalRacer::VTable0x5c(sVec3* p_a, int p_b)
 {
 	m_unk0x1f8->FUN_inline_Body()->VTable0x20(p_a);
 	m_unk0x1f4->FUN_0044f7c0(p_a);
@@ -302,7 +302,7 @@ void cUnk0x53180c::VTable0x5c(sVec3* p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x447ac0
-void cUnk0x53180c::VTable0x60(sQuat* p_a, int p_b)
+void cLegoNormalRacer::VTable0x60(sQuat* p_a, int p_b)
 {
 	m_unk0x1f8->FUN_inline_Body()->VTable0x24(p_a);
 	if (p_b) {
@@ -314,7 +314,7 @@ void cUnk0x53180c::VTable0x60(sQuat* p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x447b20
-void cUnk0x53180c::VTable0x74(int p_a)
+void cLegoNormalRacer::VTable0x74(int p_a)
 {
 	unsigned int flags = m_unk0x1f8->m_unk0x1ac;
 	if (p_a) {
@@ -331,13 +331,13 @@ void cUnk0x53180c::VTable0x74(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x447b70
-void cUnk0x53180c::VTable0x78()
+void cLegoNormalRacer::VTable0x78()
 {
 	m_unk0x1f8->VTable0x54(g_unk0x5790d0 * 4.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x447b90
-void cUnk0x53180c::VTable0x64()
+void cLegoNormalRacer::VTable0x64()
 {
 	if (m_unk0xdc != 1) {
 		FUN_00447990();
@@ -346,7 +346,7 @@ void cUnk0x53180c::VTable0x64()
 }
 
 // FUNCTION: LEGORACERS2 0x447bb0
-void cUnk0x53180c::VTable0x6c(float p_a)
+void cLegoNormalRacer::VTable0x6c(float p_a)
 {
 	cUnk0x1f8Obj* car = m_unk0x1f8;
 	car->m_unk0x1f4 = p_a + car->m_unk0x1f4;
@@ -358,7 +358,7 @@ void cUnk0x53180c::VTable0x6c(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x447c10
-void cUnk0x53180c::VTable0x68(float p_a)
+void cLegoNormalRacer::VTable0x68(float p_a)
 {
 	m_unk0x1f8->FUN_004445e0(p_a);
 	if (m_unk0x1a4 == 0.0f) {
@@ -367,13 +367,13 @@ void cUnk0x53180c::VTable0x68(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x447c50
-void cUnk0x53180c::FUN_00447c50(float p_a)
+void cLegoNormalRacer::FUN_00447c50(float p_a)
 {
 	m_unk0x1fc = p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x447c60
-void cUnk0x53180c::FUN_00447c60(float p_a)
+void cLegoNormalRacer::FUN_00447c60(float p_a)
 {
 	m_unk0x1fc = p_a + m_unk0x1fc;
 }
@@ -397,7 +397,7 @@ struct sBotQuat : public sQuat {
 };
 
 // FUNCTION: LEGORACERS2 0x447c80
-void cUnk0x53180c::FUN_00447c80(float p_a)
+void cLegoNormalRacer::FUN_00447c80(float p_a)
 {
 	cUnk0x1f8Obj* car = m_unk0x1f8;
 	sVec3 v = car->m_unk0x208;
@@ -464,7 +464,7 @@ static inline void FUN_inline_SetVelocity(cMobileBody* p_body, const sVec3& p_ve
 // Applies an impulse to the car (p_a is the kind of event; p_c is its data: for kind 1 the first int
 // is a mode, the floats from +4 are a scale and a direction). The momentum is velocity * mass.
 // FUNCTION: LEGORACERS2 0x447e50
-void cUnk0x53180c::VTable0x80(int p_a, float p_b, int* p_c)
+void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 {
 	if (m_unk0x19c <= 0.0f) {
 		switch (p_a) {
@@ -556,7 +556,7 @@ void cUnk0x53180c::VTable0x80(int p_a, float p_b, int* p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x448330
-void cUnk0x53180c::FUN_00448330()
+void cLegoNormalRacer::FUN_00448330()
 {
 	sUnk0x490130* o = (sUnk0x490130*) g_unk0x5544a4->FUN_00490130((cObject*) this);
 	if (!o) {

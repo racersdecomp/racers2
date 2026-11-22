@@ -83,8 +83,8 @@ int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
 	if (header.m_bpp == 8) {
 		m_unk0x10 = 2;
 		m_flagBits = (m_flagBits & 0xfe00) ^ 0x100;
-		m_palette = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(0x400, "Palette Data TGA::LoadFile");
-		m_data = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(FUN_inline_DataSize(), "BitMap Data TGA::LoadFile");
+		m_palette = (unsigned char*) cMemorySystem::GetInstance()->FUN_004a40d0(0x400, "Palette Data TGA::LoadFile");
+		m_data = (unsigned char*) cMemorySystem::GetInstance()->FUN_004a40d0(FUN_inline_DataSize(), "BitMap Data TGA::LoadFile");
 		file.FUN_004a2290(m_palette, (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3), 1);
 		remaining -= (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3);
 		switch (header.m_mapEntrySize) {
@@ -126,7 +126,7 @@ int sTgaImage::FUN_004f54a0(const char* p_name, int p_unused)
 		m_flagBits &= 0xfe00;
 		m_unk0x10 = 1;
 		m_palette = 0;
-		data = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(FUN_inline_DataSize(4), "BitMap Data TGA::LoadFile");
+		data = (unsigned char*) cMemorySystem::GetInstance()->FUN_004a40d0(FUN_inline_DataSize(4), "BitMap Data TGA::LoadFile");
 		m_data = data;
 		if (header.m_bpp == 0x20) {
 			m_flags.m_bit11 = 1;
@@ -143,12 +143,12 @@ void sTgaImage::FUN_004f59c0()
 
 	unsigned char* data = FUN_inline_Level(0);
 	if (data != 0) {
-		cMemManager::GetInstance()->Free(data);
+		cMemorySystem::GetInstance()->Free(data);
 		m_data = 0;
 	}
 	unsigned char* palette = m_palette;
 	if (palette != 0) {
-		cMemManager::GetInstance()->Free(palette);
+		cMemorySystem::GetInstance()->Free(palette);
 		m_palette = 0;
 	}
 }

@@ -72,9 +72,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x536aa4
-class cSplineSkeletonFactory : public cObjectFactory {
+class cRegisterSplineSkeleton : public cObjectFactory {
 public:
-	cSplineSkeletonFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterSplineSkeleton(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
 	int VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV);

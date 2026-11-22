@@ -51,14 +51,14 @@ public:
 	void FUN_004c4f20(int p_index, sSpecialString* p_string);          // replace a string
 	int FUN_004c4f30(const wchar_t* p_name, const wchar_t* p_text, int* p_length); // p_text starts with p_name
 	int FUN_004c4f70(const wchar_t* p_text, int* p_length);            // any glyph at p_text
-	void FUN_004c4fc0(int p_glyph, cOverlayText* p_text, sOverlaySpriteDesc* p_quad, float* p_width);
-	float FUN_004c5030(const wchar_t* p_text, int* p_length, sFont* p_font); // width of the glyph at p_text
-	float FUN_004c5090(int p_glyph, sFont* p_font);                    // glyph width
+	void FUN_004c4fc0(int p_glyph, cTextString* p_text, sOverlaySpriteDesc* p_quad, float* p_width);
+	float FUN_004c5030(const wchar_t* p_text, int* p_length, cFont* p_font); // width of the glyph at p_text
+	float FUN_004c5090(int p_glyph, cFont* p_font);                    // glyph width
 	int FUN_004c50b0(const wchar_t* p_text, int* p_length);            // glyph index or -1
 	sSpecialGlyph* FUN_004c5100(int p_glyph);
 	int FUN_004c5110(const wchar_t* p_text, int* p_length, wchar_t** p_out); // expand a string
 
-	float FUN_inline_GlyphWidth(sSpecialGlyph* p_glyph, sFont* p_font)
+	float FUN_inline_GlyphWidth(sSpecialGlyph* p_glyph, cFont* p_font)
 	{
 		return ((p_font->m_unk0x20 * p_font->m_unk0x18) * p_glyph->m_size) * p_glyph->m_aspect;
 	}
@@ -74,6 +74,6 @@ public:
 
 // The object behind the pointer at 0x53e3bc: sGameSettings (gamesettings.h).
 typedef sGameSettings sUnk0x53e3bcNames;
-class cLocalisation;
+class cLocalisationStringsManager;
 
 #endif // SPECIALGLYPHS_H

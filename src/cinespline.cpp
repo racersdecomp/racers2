@@ -7,7 +7,7 @@
 
 
 // FUNCTION: LEGORACERS2 0x45db10
-sVec3* cUnk0x45dc40::FUN_0045db10(float p_t)
+sVec3* cCinematicSpline::FUN_0045db10(float p_t)
 {
 	int unused;
 	if (m_unk0x10 != 0) {
@@ -20,7 +20,7 @@ sVec3* cUnk0x45dc40::FUN_0045db10(float p_t)
 }
 
 // FUNCTION: LEGORACERS2 0x45db50
-void cUnk0x45dc40::FUN_0045db50()
+void cCinematicSpline::FUN_0045db50()
 {
 	int n = m_unk0x00->m_count;
 	sMatrix33 m = *m_unk0x20->VTable0x18();
@@ -39,7 +39,7 @@ void cUnk0x45dc40::FUN_0045db50()
 }
 
 // FUNCTION: LEGORACERS2 0x45dc40
-void cUnk0x45dc40::FUN_0045dc40(cObject* p_spline)
+void cCinematicSpline::FUN_0045dc40(cObject* p_spline)
 {
 	sCineSpline* spline = (sCineSpline*) p_spline;
 	m_unk0x00 = spline;
@@ -47,13 +47,13 @@ void cUnk0x45dc40::FUN_0045dc40(cObject* p_spline)
 }
 
 // FUNCTION: LEGORACERS2 0x45dc60
-float cUnk0x45dc40::FUN_0045dc60()
+float cCinematicSpline::FUN_0045dc60()
 {
 	return m_unk0x00->m_length;
 }
 
 // FUNCTION: LEGORACERS2 0x45dc70
-void cUnk0x45dc40::FUN_0045dc70(sVec3* p_out, float p_t, void* p_unk)
+void cCinematicSpline::FUN_0045dc70(sVec3* p_out, float p_t, void* p_unk)
 {
 	m_unk0x00->FUN_004d1d90(p_out, p_t, (int*) p_unk);
 }

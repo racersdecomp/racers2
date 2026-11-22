@@ -80,7 +80,7 @@ int cTextureItem::FUN_004bfa60(char* p_name, sTgaImage* p_image)
 
 // p_index and p_flags are not used.
 // FUNCTION: LEGORACERS2 0x4bfb50
-cTextureObject* cUnk0x549dfcView::FUN_004bfb50(char* p_name, int p_type, int p_index, int p_mode, int p_flags, int p_load)
+cTextureObject* cRenderer::FUN_004bfb50(char* p_name, int p_type, int p_index, int p_mode, int p_flags, int p_load)
 {
 	int i;
 	cTextureItem* item;
@@ -203,7 +203,7 @@ void cTextureItem::FUN_004c0050()
 }
 
 // FUNCTION: LEGORACERS2 0x4c0070
-int cTextureSequence::FUN_004c0070(char* p_name)
+int cMultiFrameTexture::FUN_004c0070(char* p_name)
 {
 	strcpy(m_name, p_name);
 	m_id = g_renderer->FUN_004c0b70(g_unk0x553888, 0, 0, 0, 0);
@@ -211,7 +211,7 @@ int cTextureSequence::FUN_004c0070(char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4c00c0
-int cTextureSequence::FUN_004c00c0()
+int cMultiFrameTexture::FUN_004c00c0()
 {
 	char path[0x80];
 	char digits[0xc];
@@ -226,7 +226,7 @@ int cTextureSequence::FUN_004c00c0()
 	int i;
 
 	cFile file(m_name, 0, 0);
-	cMemManager* memory = cMemManager::GetInstance();
+	cMemorySystem* memory = cMemorySystem::GetInstance();
 	buf = (char*) memory->FUN_004a40d0(file.FUN_004a22c0(), "Temporary IFL file");
 	end = buf + file.FUN_004a22c0();
 	p = buf;
@@ -282,7 +282,7 @@ int cTextureSequence::FUN_004c00c0()
 		} while (p < end);
 	}
 done:
-	cMemManager::GetInstance()->Free(buf);
+	cMemorySystem::GetInstance()->Free(buf);
 	if (m_frameCount > 0) {
 		scale = (float) (int) g_unk0x579140 * (1.0f / 30.0f);
 		scale *= g_unk0x579114;
@@ -301,7 +301,7 @@ done:
 }
 
 // FUNCTION: LEGORACERS2 0x4c03c0
-void cTextureSequence::FUN_004c03c0()
+void cMultiFrameTexture::FUN_004c03c0()
 {
 	int i;
 	unsigned int time;
@@ -325,7 +325,7 @@ void cTextureSequence::FUN_004c03c0()
 }
 
 // FUNCTION: LEGORACERS2 0x4c0450
-void cTextureSequence::FUN_004c0450()
+void cMultiFrameTexture::FUN_004c0450()
 {
 	int i;
 	short* frame;
@@ -342,7 +342,7 @@ void cTextureSequence::FUN_004c0450()
 }
 
 // FUNCTION: LEGORACERS2 0x4c04a0
-void cTextureSequence::FUN_004c04a0(unsigned int p_pos)
+void cMultiFrameTexture::FUN_004c04a0(unsigned int p_pos)
 {
 	g_renderer->VTable0x11c(m_id, m_frames[(m_frameCount * (int) (p_pos & 0xffff)) >> 16]);
 }
@@ -426,7 +426,7 @@ int sUnk0x4c06d0::FUN_004c06a0(tMaterialCallback p_callback)
 }
 
 // FUNCTION: LEGORACERS2 0x4c06d0
-sUnk0x4c06d0* cUnk0x549dfcView::FUN_004c06d0(int p_id)
+sUnk0x4c06d0* cRenderer::FUN_004c06d0(int p_id)
 {
 	return m_unk0x88 + p_id;
 }
@@ -434,7 +434,7 @@ sUnk0x4c06d0* cUnk0x549dfcView::FUN_004c06d0(int p_id)
 // FUNCTION: LEGORACERS2 0x4c0910
 void cUnk0x549dfc::FUN_004c0910()
 {
-	cUnk0x549dfcView* view = (cUnk0x549dfcView*) this;
+	cRenderer* view = (cRenderer*) this;
 	int i = 0;
 	if (0 < view->m_unk0x9c) {
 		do {
@@ -465,7 +465,7 @@ void cUnk0x549dfc::FUN_004c0910()
 }
 
 // FUNCTION: LEGORACERS2 0x4c06f0
-sUnk0x4c06d0* cUnk0x549dfcView::FUN_004c06f0(char* p_name)
+sUnk0x4c06d0* cRenderer::FUN_004c06f0(char* p_name)
 {
 	int i = 0;
 	char* name = &m_unk0x88->m_unk0x4c;
@@ -490,7 +490,7 @@ static inline sUnk0x4c06d0* FUN_inline_MatAddRef(sUnk0x4c06d0* p_material)
 }
 
 // FUNCTION: LEGORACERS2 0x4c0770
-int cUnk0x549dfcView::FUN_004c0770(sMaterialInfo* p_desc, int p_shared)
+int cRenderer::FUN_004c0770(sMaterialInfo* p_desc, int p_shared)
 {
 	int i;
 	int j;
@@ -527,9 +527,9 @@ int cUnk0x549dfcView::FUN_004c0770(sMaterialInfo* p_desc, int p_shared)
 }
 
 // FUNCTION: LEGORACERS2 0x4c09a0
-cTextureObject* cUnk0x549dfcView::FUN_004c09a0(char* p_name, int p_load)
+cTextureObject* cRenderer::FUN_004c09a0(char* p_name, int p_load)
 {
-	cTextureSequence* list = (cTextureSequence*) m_unk0x94;
+	cMultiFrameTexture* list = (cMultiFrameTexture*) m_unk0x94;
 	int i;
 	for (i = 0; i < 0x20; i++) {
 		if ((list[i].m_flags & 1) != 0 && strcmp(p_name, list[i].m_name) == 0) {
@@ -538,7 +538,7 @@ cTextureObject* cUnk0x549dfcView::FUN_004c09a0(char* p_name, int p_load)
 	}
 	for (i = 0; i < 0x20; i++) {
 		if ((list[i].m_flags & 1) == 0) {
-			cTextureSequence* sequence = &list[i];
+			cMultiFrameTexture* sequence = &list[i];
 			sequence->m_unk0x06 |= 3; // 16-bit OR (VC6 narrows it to `or byte ptr`)
 			sequence->VTable0x00(p_name);
 			if (p_load != 0) {
@@ -551,7 +551,7 @@ cTextureObject* cUnk0x549dfcView::FUN_004c09a0(char* p_name, int p_load)
 }
 
 // FUNCTION: LEGORACERS2 0x4c0a60
-int cUnk0x549dfcView::FUN_004c0a60(cTextureObject* p_object, short p_flags)
+int cRenderer::FUN_004c0a60(cTextureObject* p_object, short p_flags)
 {
 	sModelTextureEntry* entry;
 	if (p_object == 0) {
@@ -574,7 +574,7 @@ int cUnk0x549dfcView::FUN_004c0a60(cTextureObject* p_object, short p_flags)
 }
 
 // FUNCTION: LEGORACERS2 0x4c0ae0
-sModelTextureEntry* cUnk0x549dfcView::FUN_004c0ae0(int p_id, unsigned int p_flags)
+sModelTextureEntry* cRenderer::FUN_004c0ae0(int p_id, unsigned int p_flags)
 {
 	int i = 0;
 	int count = m_unk0x90;
@@ -592,7 +592,7 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x4c0b30
-sModelTextureEntry* cUnk0x549dfcView::FUN_004c0b30(cTextureObject* p_object)
+sModelTextureEntry* cRenderer::FUN_004c0b30(cTextureObject* p_object)
 {
 	int i = 0;
 	int count = m_unk0x90;
@@ -615,7 +615,7 @@ found:
 // an animated sequence, .AVI names VTable0x118. With high-res textures on (VTable0x178), a
 // "HighRes\<name>.MIP" next to the file is used when it exists.
 // FUNCTION: LEGORACERS2 0x4c0b70
-int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d)
+int cRenderer::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d)
 {
 	char name[0x8c];
 	int len = strlen(p_name);
@@ -666,7 +666,7 @@ int cUnk0x549dfcView::FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c
 }
 
 // FUNCTION: LEGORACERS2 0x4c0ec0
-void cUnk0x549dfcView::FUN_004c0ec0(int p_id)
+void cRenderer::FUN_004c0ec0(int p_id)
 {
 	if (p_id != -1) {
 		sModelTextureEntry* entry = FUN_004c0ae0(p_id, 1);
@@ -678,7 +678,7 @@ void cUnk0x549dfcView::FUN_004c0ec0(int p_id)
 
 // Release one reference of a texture list entry; the last one releases the texture slot.
 // FUNCTION: LEGORACERS2 0x4c0ee0
-void cUnk0x549dfcView::FUN_004c0ee0(int p_id, int p_flag)
+void cRenderer::FUN_004c0ee0(int p_id, int p_flag)
 {
 	sModelTextureEntry* entry;
 	if (p_id != -1 && (entry = FUN_004c0ae0(p_id, p_flag)) != 0 && --entry->m_refs == 0) {
@@ -727,7 +727,7 @@ void cUnk0x549dfcView::FUN_004c0ee0(int p_id, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4c1050
-void cUnk0x549dfcView::FUN_004c1050(int p_id)
+void cRenderer::FUN_004c1050(int p_id)
 {
 	if (p_id != -1) {
 		sUnk0x4c06d0* material = &m_unk0x88[p_id];
@@ -747,7 +747,7 @@ void cUnk0x549dfcView::FUN_004c1050(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x4c10d0
-void cUnk0x549dfcView::FUN_004c10d0(char* p_name, tMaterialCallback p_callback)
+void cRenderer::FUN_004c10d0(char* p_name, tMaterialCallback p_callback)
 {
 	sUnk0x4c06d0* material;
 	m_unk0xa8[m_unk0xac].m_callback = p_callback;
@@ -760,7 +760,7 @@ void cUnk0x549dfcView::FUN_004c10d0(char* p_name, tMaterialCallback p_callback)
 }
 
 // FUNCTION: LEGORACERS2 0x4c1150
-void cUnk0x549dfcView::FUN_004c1150(tMaterialCallback p_callback)
+void cRenderer::FUN_004c1150(tMaterialCallback p_callback)
 {
 	for (int i = 0; i < m_unk0xac; i++) {
 		if (m_unk0xa8[i].m_callback == p_callback) {
@@ -853,7 +853,7 @@ void sMaterialInfo::FUN_004c11e0(sMaterialParams p_params)
 }
 
 // FUNCTION: LEGORACERS2 0x4c14f0
-void cUnk0x549dfcView::FUN_004c14f0(int p_flag)
+void cRenderer::FUN_004c14f0(int p_flag)
 {
 	int i;
 	m_unk0xb0 = p_flag;
@@ -871,7 +871,7 @@ void cUnk0x549dfcView::FUN_004c14f0(int p_flag)
 // Look up the six sky box faces ("..._RT.", "_LF.", ...) among the textures of p_resources; all six
 // found: m_unk0x4dc = 1 and m_unk0x4f8 = p_value.
 // FUNCTION: LEGORACERS2 0x4c1540
-void cUnk0x549dfcView::FUN_004c1540(sModelResources* p_resources, int p_value)
+void cRenderer::FUN_004c1540(cModelResources* p_resources, int p_value)
 {
 	for (int k = 0; k < 6; k++) {
 		int i;

@@ -118,7 +118,7 @@ static inline void Scale(sVec3* p_dest, float p_s, const sVec3& p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x452460
-cSkelMobile::cSkelMobile(sSkeletonDesc* p_desc)
+cWalkerSkeleton::cWalkerSkeleton(sSkeletonDesc* p_desc)
 	: cSkeleton(p_desc), m_unk0x2e8(1), m_unk0x2a4(0)
 {
 	m_footsteps.m_on = 0;
@@ -128,13 +128,13 @@ cSkelMobile::cSkelMobile(sSkeletonDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4524b0
-int cSkelMobile::VTable0x50()
+int cWalkerSkeleton::VTable0x50()
 {
-	return sizeof(cSkelMobile);
+	return sizeof(cWalkerSkeleton);
 }
 
 // FUNCTION: LEGORACERS2 0x4524c0
-void cSkelMobile::FUN_004524c0(cAIObject* p_owner, int p_a)
+void cWalkerSkeleton::FUN_004524c0(cLegoRacer* p_owner, int p_a)
 {
 	// Statement order measured (b138): the int zero store first gives the original's zero register,
 	// and 0x2d0 is a copy of 0x2c4 (the original builds four temporaries for five vectors).
@@ -157,7 +157,7 @@ void cSkelMobile::FUN_004524c0(cAIObject* p_owner, int p_a)
 // to the skeleton (not while 0x2f8, a timer, runs or when the "on ground" bit 4 is clear), then
 // turns the axis at 0x2b8 towards the one at 0x2c4 and the body's rotation to match.
 // FUNCTION: LEGORACERS2 0x4525b0
-void cSkelMobile::FUN_004525b0(float p_time, int p_a)
+void cWalkerSkeleton::FUN_004525b0(float p_time, int p_a)
 {
 	sVec3 v = m_unk0x1f8;
 	sMatrix33 mat;
@@ -228,7 +228,7 @@ void cSkelMobile::FUN_004525b0(float p_time, int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x452a40
-void cSkelMobile::FUN_00452a40(const sQuat* p_rot)
+void cWalkerSkeleton::FUN_00452a40(const sQuat* p_rot)
 {
 	sMatrix33 m;
 	m.FUN_004a4d30(p_rot);
@@ -241,7 +241,7 @@ void cSkelMobile::FUN_00452a40(const sQuat* p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x452a80
-void cSkelMobile::FUN_00452a80(float p_time)
+void cWalkerSkeleton::FUN_00452a80(float p_time)
 {
 	// the unit's own pi (maths.h) times the pooled 1 / 180 literal: orig fld [pi]; fmul [1/180]
 	p_time = (((g_pi * 0.0055555557f) * p_time) * g_unk0x5790d4) * 0.5f;
@@ -267,7 +267,7 @@ struct sSkelVec3 : public sVec3 {
 };
 
 // FUNCTION: LEGORACERS2 0x452b30
-int cSkelMobile::VTable0x34(sContact* p_contact)
+int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 {
 	sCollisionShape* side = p_contact->m_shapeA;
 	// rt8: the original compares the SHAPE with this object's own (0x452b3d: cmp [contact+0x28], [this+0x54]); ours
@@ -332,7 +332,7 @@ int cSkelMobile::VTable0x34(sContact* p_contact)
 }
 
 // FUNCTION: LEGORACERS2 0x452dd0
-int cSkelMobile::VTable0x24()
+int cWalkerSkeleton::VTable0x24()
 {
 	m_unk0x108 = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_unk0xcc = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -341,7 +341,7 @@ int cSkelMobile::VTable0x24()
 		m_unk0x18c |= 0x40000;
 		return 0;
 	}
-	cAIObject* owner = m_unk0x2a4;
+	cLegoRacer* owner = m_unk0x2a4;
 	if (owner == 0 || !(owner->m_unk0xd8 & 4)) {
 		FUN_004a6620();
 		return 0;
@@ -359,7 +359,7 @@ int cSkelMobile::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x452fc0
-int cSkelMobile::VTable0x20()
+int cWalkerSkeleton::VTable0x20()
 {
 	if (m_unk0x18c & 0x40000) {
 		m_unk0x18c &= ~0x40000;
@@ -400,10 +400,10 @@ int cSkelMobile::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x453210
-void cSkelMobile::FUN_00453210(int p_index)
+void cWalkerSkeleton::FUN_00453210(int p_index)
 {
 	if (m_footsteps.m_on != 0) {
-		cAnimTrack* track = m_unk0x1e4->m_tracks[p_index];
+		cAnimPlayer* track = m_unk0x1e4->m_tracks[p_index];
 		float time = track->m_pose.m_frame;
 		float rate;
 		if (track->m_entry) {

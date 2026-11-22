@@ -4,7 +4,7 @@
 #include "effectsmanager.h"
 #include "objectlist.h"
 
-// Flare description passed to cUnk0x477170::FUN_00477170 (cFlare builds it inline).
+// Flare description passed to cEffectFlares::FUN_00477170 (cFlare builds it inline).
 // SIZE 0x1c
 struct sFlareDesc {
 	sFlareDesc()
@@ -27,7 +27,7 @@ struct sFlareDesc {
 		unsigned int m_value;
 	} m_color;              // 0x10
 	float m_size;           // 0x14
-	int m_texture;          // 0x18 index into cUnk0x477170::m_textures
+	int m_texture;          // 0x18 index into cEffectFlares::m_textures
 };
 
 // One flare.
@@ -48,12 +48,12 @@ struct sUnk0x48Placement {
 
 // Unit 0x476f10 - 0x4774d0: the list of up to 256 flares (cEffectsManager::m_unk0x84; cFlare and
 // cFlareCircle objects add their flares here). Textures "bh_flare", "flares\light_flare" and
-// "flares\floaty_flare". The name keeps the main checkout's provisional cUnk0x477170.
+// "flares\floaty_flare". The name keeps the main checkout's provisional cEffectFlares.
 // SIZE 0x1818
 // VTABLE: LEGORACERS2 0x532cd8
-class cUnk0x477170 : public cUnk0x67a318Client {
+class cEffectFlares : public cUnk0x67a318Client {
 public:
-	cUnk0x477170() : m_count(0) {}
+	cEffectFlares() : m_count(0) {}
 
 	void Initialise();        // init
 	int VTable0x04();         // update

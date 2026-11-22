@@ -37,12 +37,12 @@ cObject* cGeyserFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x477550
-cGeyser::cGeyser() : m_maxAge(4.0f)
+cGeyserObject::cGeyserObject() : m_maxAge(4.0f)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4775a0
-void cGeyser::Initialise()
+void cGeyserObject::Initialise()
 {
 	int tex;
 	sUnk0x67a318Node** part = m_part;
@@ -74,7 +74,7 @@ void cGeyser::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x4777a0
-void cGeyser::VTable0x10()
+void cGeyserObject::VTable0x10()
 {
 	for (int i = 0; i < 0x80; i++) {
 		g_unk0x67a318.FUN_004bd590(m_part[i]);
@@ -88,7 +88,7 @@ void cGeyser::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x477830
-int cGeyser::VTable0x04()
+int cGeyserObject::VTable0x04()
 {
 	sUnk0x67a318Node** part = m_part;
 	float gust = FUN_004b99b0()->FUN_inline_Scaled(0.3f) + 0.7f;
@@ -172,7 +172,7 @@ int cGeyser::VTable0x04()
 				p->m_height = (float) sqrt(lenSq) * 3.0f;
 
 				// The wind pushes the velocity.
-				cUnk0x47b230* wind = g_unk0x55449c->m_unk0x5c;
+				cEffectWind* wind = g_unk0x55449c->m_unk0x5c;
 				sVec3 oldWind = wind->m_oldPos;
 				oldWind *= 30.0f;
 				sVec3 newWind = wind->m_pos;
@@ -231,7 +231,7 @@ int cGeyser::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x477e70
-void cGeyser::FUN_00477e70(const sVec3* p_pos, sGeyserColor p_color, float p_strength)
+void cGeyserObject::FUN_00477e70(const sVec3* p_pos, sGeyserColor p_color, float p_strength)
 {
 	int i;
 
@@ -264,7 +264,7 @@ void cGeyser::FUN_00477e70(const sVec3* p_pos, sGeyserColor p_color, float p_str
 }
 
 // FUNCTION: LEGORACERS2 0x477f20
-void cGeyser::VTable0x08()
+void cGeyserObject::VTable0x08()
 {
 	if (m_part[0] != 0) {
 		int distance = g_renderer->FUN_004bdf00(&m_pos);
@@ -273,7 +273,7 @@ void cGeyser::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x477f50
-void cGeyser::VTable0x0c(int p_a)
+void cGeyserObject::VTable0x0c(int p_a)
 {
 	int first = 0;
 
@@ -299,7 +299,7 @@ void cGeyser::VTable0x0c(int p_a)
 cUnk0x477fd0::cUnk0x477fd0()
 {
 	for (int i = 0; i < 8; i++) {
-		m_geyser[i] = new cGeyser;
+		m_geyser[i] = new cGeyserObject;
 	}
 }
 
@@ -314,7 +314,7 @@ cUnk0x477fd0::~cUnk0x477fd0()
 // FUNCTION: LEGORACERS2 0x478030
 void cUnk0x477fd0::FUN_00478030()
 {
-	cGeyser** g = m_geyser;
+	cGeyserObject** g = m_geyser;
 	m_count = 0;
 	for (int i = 0; i < 8; i++) {
 		g[i]->Initialise();
@@ -349,7 +349,7 @@ void cUnk0x477fd0::FUN_00478090()
 // FUNCTION: LEGORACERS2 0x4780b0
 void cUnk0x477fd0::FUN_004780b0(const sVec3* p_pos, const int* p_color, float p_strength)
 {
-	cGeyser* geyser;
+	cGeyserObject* geyser;
 
 	geyser = m_geyser[m_count++];
 	if (m_count == 8) {

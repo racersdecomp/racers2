@@ -7,12 +7,12 @@
 // scene with an ambient colour and two directional lights) and steps through them with the
 // controls. The name is a guess.
 // VTABLE: LEGORACERS2 0x530640
-class cHudModelSelect : public cHudWidget {
+class cCarSelect : public cHudWidget {
 public:
-	cHudModelSelect();                                           // 0x42b690
+	cCarSelect();                                           // 0x42b690
 
 	virtual void VTable0x00();                                 // 0x42bb90 slot 0
-	virtual void VTable0x04(sFont* p_font);                          // 0x42b710 slot 1
+	virtual void VTable0x04(cFont* p_font);                          // 0x42b710 slot 1
 	virtual void VTable0x08();                                 // 0x42b770 slot 2
 	virtual void VTable0x0c();                                 // 0x42baa0 slot 3
 	virtual int VTable0x10(int* p_out, sInputDeviceRecord* p_a);               // 0x42b990 slot 4

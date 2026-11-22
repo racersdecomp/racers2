@@ -36,7 +36,7 @@ public:
 		char m_unk0x00;
 		unsigned char m_unk0x01;
 	};
-	sUnk0x44a4f0* FUN_0044a4f0(int p_a) { return (sUnk0x44a4f0*) ((cAIObject*) this)->FUN_0044a4f0(p_a); } // (aisupervisor.h)
+	sUnk0x44a4f0* FUN_0044a4f0(int p_a) { return (sUnk0x44a4f0*) ((cLegoRacer*) this)->FUN_0044a4f0(p_a); } // (aisupervisor.h)
 	sVec3* FUN_0043e9b0();
 	sVec3* FUN_0043e9c0();
 
@@ -61,8 +61,8 @@ public:
 	sWeaponKartExtra* m_unk0x1f8;  // 0x1f8
 };
 
-// Base class of the weapon objects (cSlizerDisk, cStealth, cIceCrystal ...): the pickup base
-// cPickup (pickup.h; constructor 0x4813c0, vtables 0x5334ec / 0x53349c).
-typedef cPickup cWeapon;
+// Base class of the weapon objects (cWeaponSlizer, cWeaponStealth, cWeaponIcespikes ...): the pickup base
+// cLegoWeapon (pickup.h; constructor 0x4813c0, vtables 0x5334ec / 0x53349c).
+typedef cLegoWeapon cWeapon;
 
 #endif // WEAPON_H

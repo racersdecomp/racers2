@@ -133,7 +133,7 @@ void cBonusVortex::FUN_004a2f10()
 
 	cGeneralStatic::FUN_004a2f10();
 
-	int r = ((cSaveGame*) g_unk0x554484)->FUN_004112b0((cSaveTracked*) this);
+	int r = ((cStoryManager*) g_unk0x554484)->FUN_004112b0((cSaveTracked*) this);
 	int active = r != -2;
 	m_unk0xb8 = r;
 
@@ -416,7 +416,7 @@ void cBonusVortex::FUN_004aa790()
 				m_funnel[r * 16 + j].m_v[1].m_pos = WhorlPoints[r][next];
 				m_funnel[r * 16 + j].m_v[3].m_pos = WhorlPoints[r + 1][next];
 				m_funnel[r * 16 + j].m_unk0x0c = m_funnelTex[(m_frame + r) % 16];
-				g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) &m_funnel[r * 16 + j], 100);
+				g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) &m_funnel[r * 16 + j], 100);
 			}
 		}
 
@@ -427,7 +427,7 @@ void cBonusVortex::FUN_004aa790()
 				m_cone[r * 6 + j].m_v[1].m_pos = CirclePoints[r][j + 1].m_a;
 				m_cone[r * 6 + j].m_v[2].m_pos = CirclePoints[r][j].m_b;
 				m_cone[r * 6 + j].m_v[3].m_pos = CirclePoints[r][j + 1].m_b;
-				g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) &m_cone[r * 6 + j], 100);
+				g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) &m_cone[r * 6 + j], 100);
 			}
 		}
 	}

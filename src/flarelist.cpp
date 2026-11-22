@@ -10,7 +10,7 @@ static const float c_pi = 3.1415927f;
 // Compiler-generated: the maths.h 2 pi initialiser (0x476f10/0x476f20).
 
 // FUNCTION: LEGORACERS2 0x476f30
-void cUnk0x477170::Initialise()
+void cEffectFlares::Initialise()
 {
 	int i;
 	for (i = 0; i < 3; i++) {
@@ -28,7 +28,7 @@ void cUnk0x477170::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x476f70
-void cUnk0x477170::VTable0x10()
+void cEffectFlares::VTable0x10()
 {
 	int i;
 	for (i = 0; i < 0x100; i++) {
@@ -44,7 +44,7 @@ void cUnk0x477170::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x476fc0
-int cUnk0x477170::VTable0x04()
+int cEffectFlares::VTable0x04()
 {
 	sFlareEntry* entry = m_entries;
 	for (int i = 0; i < m_count; entry++) {
@@ -57,7 +57,7 @@ int cUnk0x477170::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x476ff0
-void cUnk0x477170::VTable0x08()
+void cEffectFlares::VTable0x08()
 {
 	if (m_count) {
 		sFlareEntry* entry = m_entries;
@@ -85,7 +85,7 @@ void cUnk0x477170::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x4770d0
-void cUnk0x477170::FUN_004770d0(int p_index, int p_load)
+void cEffectFlares::FUN_004770d0(int p_index, int p_load)
 {
 	if (p_load) {
 		switch (p_index) {
@@ -106,7 +106,7 @@ void cUnk0x477170::FUN_004770d0(int p_index, int p_load)
 }
 
 // FUNCTION: LEGORACERS2 0x477170
-int cUnk0x477170::FUN_00477170(sFlareDesc* p_desc)
+int cEffectFlares::FUN_00477170(sFlareDesc* p_desc)
 {
 	int i;
 	for (i = 0; i < 0x100; i++) {
@@ -159,7 +159,7 @@ int cUnk0x477170::FUN_00477170(sFlareDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x477350
-void cUnk0x477170::FUN_00477350(int p_handle)
+void cEffectFlares::FUN_00477350(int p_handle)
 {
 	if (p_handle >= 0 && p_handle < 0x100) {
 		g_unk0x67a318.FUN_004bd590(m_entries[p_handle].m_node);
@@ -169,7 +169,7 @@ void cUnk0x477170::FUN_00477350(int p_handle)
 }
 
 // FUNCTION: LEGORACERS2 0x4773a0
-void cUnk0x477170::FUN_004773a0(int p_handle, float p_alpha)
+void cEffectFlares::FUN_004773a0(int p_handle, float p_alpha)
 {
 	sColorBGRA color = *(sColorBGRA*) &m_entries[p_handle].m_color;
 	color.FUN_inline_Scale(FUN_inline_ClampByte(FUN_inline_FloatToInt(p_alpha * 255.0f)));
@@ -177,7 +177,7 @@ void cUnk0x477170::FUN_004773a0(int p_handle, float p_alpha)
 }
 
 // FUNCTION: LEGORACERS2 0x477440
-void cUnk0x477170::FUN_00477440(sFlareEntry* p_entry)
+void cEffectFlares::FUN_00477440(sFlareEntry* p_entry)
 {
 	sVec3 pos = p_entry->m_offset;
 	sMatrix33 matrix;

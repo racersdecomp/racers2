@@ -64,14 +64,14 @@ struct sChatLine {
 
 // Chat entry box: line 0 is the line being typed, lines 1..10 are a ring of history lines.
 // The name is a guess from the behaviour (0x4a-type network message built in FUN_00495150).
-class cChatBox {
+class cChatHandler {
 public:
-	cChatBox();                          // 0x495020
+	cChatHandler();                          // 0x495020
 	void FUN_00495060();                 // clear the input line
 	void FUN_00495080();                 // clear the history
 	void FUN_004950c0();                 // advance the history ring and clear its new line
 	sChatLine* FUN_00495100(int p_offset);
-	cChatBox* FUN_00495130(unsigned int* p_canAdd);
+	cChatHandler* FUN_00495130(unsigned int* p_canAdd);
 	void FUN_00495150();                 // enter pressed: add to history, send
 	void FUN_004952b0();                 // process queued keys
 

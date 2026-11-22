@@ -11,7 +11,7 @@
 
 #include <math.h>
 
-// Unit 0x4c3450 - 0x4c3f30: the bitmap font (sFont, overlay.h). The unit starts with maths.h's
+// Unit 0x4c3450 - 0x4c3f30: the bitmap font (cFont, overlay.h). The unit starts with maths.h's
 // g_twoPi initialiser (0x4c3450, not annotated).
 //
 // The constructor loads a .tga strip of glyph cells (one fixed width, p_cellWidth, per glyph,
@@ -134,7 +134,7 @@ fill_done:
 }
 
 // FUNCTION: LEGORACERS2 0x4c3540
-int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
+int cFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
 {
 	int maxCell = 0;
 	int numGlyphs = 0;
@@ -244,7 +244,7 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 	m_texSize = m_texSize < (int) FONT_DISPLAY->GetMaxTextureSize() ? m_texSize : (int) FONT_DISPLAY->GetMaxTextureSize();
 
 	int bytes = (image.m_bpp & 0xff) >> 3;
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	unsigned char* bitmap = (unsigned char*) mm->FUN_004a40d0(m_texSize * m_texSize * bytes, "Temp Font Bitmap");
 	FUN_inline_FontMemSet(bitmap, 0, m_texSize * m_texSize * bytes);
 
@@ -331,7 +331,7 @@ int sFont::FUN_004c3540(int p_id, const char* p_file, const char* p_charset, int
 		FONT_DISPLAY->GetTexture(tex)->FUN_004da540((int) &surf); // slot 0x24: upload the pixels
 	}
 
-	cMemManager::GetInstance()->Free(bitmap);
+	cMemorySystem::GetInstance()->Free(bitmap);
 	((sTgaImage*) &image)->FUN_004f59c0();
 
 	glyph = m_glyphs;
@@ -396,7 +396,7 @@ sFontTga::sFontTga()
 // Sets the texture, the texture coordinates and the screen rectangle of the quad p_quad (its
 // position must already be set) for character p_char and returns its width.
 // FUNCTION: LEGORACERS2 0x4c3db0
-int sFont::FUN_004c3db0(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_width)
+int cFont::FUN_004c3db0(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_width)
 {
 	sFontGlyph* glyph = &m_glyphs[m_charmap[p_char]];
 
@@ -413,7 +413,7 @@ int sFont::FUN_004c3db0(wchar_t p_char, sOverlaySpriteDesc* p_quad, float* p_wid
 
 // Width of the character (or special glyph) at p_text; the length of a glyph name goes to p_length.
 // FUNCTION: LEGORACERS2 0x4c3e30
-int sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
+int cFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
 {
 	if (*p_text == ' ') {
 		float w = m_unk0x28 * m_unk0x14;
@@ -435,7 +435,7 @@ int sFont::FUN_004c3e30(const wchar_t* p_text, int* p_length, float* p_width)
 
 // A font that shares the textures of p_parent (their use counts go up).
 // FUNCTION: LEGORACERS2 0x4c3ed0
-void sFont::FUN_004c3ed0(int p_id, sFont* p_parent)
+void cFont::FUN_004c3ed0(int p_id, cFont* p_parent)
 {
 	*this = *p_parent;
 	m_id = p_id;

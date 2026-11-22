@@ -1705,7 +1705,7 @@ void cCarAIObject::VTable0x60()
 		driver = AT(char*, AT(char*, m_unk0x58, 0x39c), 0x5c);
 	}
 	else {
-		cAIObject* ai = (cAIObject*) car->m_unk0x1bc;
+		cLegoRacer* ai = (cLegoRacer*) car->m_unk0x1bc;
 		driver = (char*) ai;
 		ai->VTable0x5c(&position, 0);
 		ai->VTable0x60(&rotation, 0);
@@ -1798,7 +1798,7 @@ void cCarAIObject::FUN_00459180()
 		sVec3 position = *car->m_body.VTable0x14();
 		int blocked = FUN_004b73d0(&forward, &position, &up);
 		int alive = 1;
-		cAIObject* player = FUN_inline_AIGame()->m_unk0x28[i];
+		cLegoRacer* player = FUN_inline_AIGame()->m_unk0x28[i];
 		int type = AT(int, player, 0x64);
 		if (type != 4 && type != 2) {
 			alive = AT(int, player, 0x80);

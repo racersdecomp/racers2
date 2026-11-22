@@ -253,9 +253,9 @@ struct sRendererMaterialDesc {
 	float m_opacity;    // 0x18
 };
 
-// The AI driver objects (cAIAgent, aicontroller.h, and its subclasses) are what the supervisor calls agents.
-class cAIAgent;
-typedef cAIAgent sAIAgent;
+// The AI driver objects (cAIObject, aicontroller.h, and its subclasses) are what the supervisor calls agents.
+class cAIObject;
+typedef cAIObject sAIAgent;
 
 // The AI track. Sections are 1-based: m_sections[i - 1] is section i; m_count is the number of
 // sections. Section / quad positions are passed around as a (cAISection*, int quad) pair, always by

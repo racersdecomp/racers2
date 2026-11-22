@@ -93,14 +93,14 @@ inline unsigned int FUN_inline_Grey(unsigned char p_value)
 	return color;
 }
 
-// sOverlaySprite::FUN_004b3060 stores one 4-byte value (here a rotation in radians).
-inline void FUN_inline_SetSpriteSpin(sOverlaySprite* p_sprite, float p_spin)
+// cOverlay::FUN_004b3060 stores one 4-byte value (here a rotation in radians).
+inline void FUN_inline_SetSpriteSpin(cOverlay* p_sprite, float p_spin)
 {
 	p_sprite->FUN_004b3060(p_spin);
 }
 
 // The spin currently stored in a sprite.
-inline float FUN_inline_GetSpriteSpin(sOverlaySprite* p_sprite)
+inline float FUN_inline_GetSpriteSpin(cOverlay* p_sprite)
 {
 	return *(float*) ((char*) p_sprite + 0x44);
 }
@@ -113,7 +113,7 @@ float sSnowSlot::FUN_0046d7f0()
 }
 
 // FUNCTION: LEGORACERS2 0x46d830
-cSnow::cSnow(sWorldSnowDesc* p_desc, cObject* p_owner) : m_flakes(0), m_numFlakes(0)
+cWorldSnow::cWorldSnow(sWorldSnowDesc* p_desc, cObject* p_owner) : m_flakes(0), m_numFlakes(0)
 {
 	m_numFlakes = p_desc->m_numFlakes & ~1;
 	m_mode = p_desc->m_mode;
@@ -140,7 +140,7 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 }
 
 // FUNCTION: LEGORACERS2 0x46d9e0
-float cSnow::FUN_0046d9e0()
+float cWorldSnow::FUN_0046d9e0()
 {
 	float r = FUN_inline_Rand() - 1.0f;
 	return (r - 0.5f) * 50.0f;
@@ -201,7 +201,7 @@ struct sSnowSpriteDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x46da20
-void cSnow::Initialise()
+void cWorldSnow::Initialise()
 {
 	int i;
 	sSnowSpriteDesc desc;
@@ -218,7 +218,7 @@ void cSnow::Initialise()
 	m_tex1 = FUN_inline_EffectView()->FUN_004c0b70("game data\\arctic\\textures\\snowflakes\\snowflake1.tga", 0, -1, 1, 1);
 	m_tex2 = FUN_inline_EffectView()->FUN_004c0b70("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	m_flakes = (sUnk0x67a318Node**) mm->Alloc(m_numFlakes * 4, "Snow particles");
 
 	// Take the flakes from the pool; an odd number is trimmed so that both halves are equal.
@@ -254,7 +254,7 @@ void cSnow::Initialise()
 }
 
 // FUNCTION: LEGORACERS2 0x46dcd0
-int cSnow::VTable0x04()
+int cWorldSnow::VTable0x04()
 {
 	int i;
 	int spawn = 0;
@@ -422,7 +422,7 @@ slots:
 }
 
 // FUNCTION: LEGORACERS2 0x46e340
-void cSnow::VTable0x08()
+void cWorldSnow::VTable0x08()
 {
 	int i;
 	if (m_owner != gpCurrentCamera) {
@@ -440,7 +440,7 @@ void cSnow::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x46e3a0
-void cSnow::VTable0x0c(int p_a)
+void cWorldSnow::VTable0x0c(int p_a)
 {
 	if (0 < m_numFlakes) {
 		int i;
@@ -484,7 +484,7 @@ void cSnow::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x46e5c0
-void cSnow::VTable0x10()
+void cWorldSnow::VTable0x10()
 {
 	int i;
 	for (i = 0; i < 15; i++) {
@@ -498,7 +498,7 @@ void cSnow::VTable0x10()
 	m_numFlakes = 0;
 
 	if (m_flakes != 0) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(m_flakes);
 	}
 	m_flakes = 0;
@@ -508,7 +508,7 @@ void cSnow::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x46e650
-void cSnow::FUN_0046e650(sVec3* p_out)
+void cWorldSnow::FUN_0046e650(sVec3* p_out)
 {
 	if (m_mode == 1) {
 		*p_out = sVec3C(0.0f, -0.1f, 0.0f);
@@ -521,7 +521,7 @@ void cSnow::FUN_0046e650(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x46e770
-void cSnow::FUN_0046e770()
+void cWorldSnow::FUN_0046e770()
 {
 	int pass;
 	unsigned int color = FUN_inline_Grey((unsigned char) FUN_inline_FloatToInt(m_intensity * 255.0f));
@@ -569,14 +569,14 @@ void cSnow::FUN_0046e770()
 }
 
 // FUNCTION: LEGORACERS2 0x46e920
-cWorldSnow::cWorldSnow(sObjectDesc* p_desc)
+cWorldSnowManager::cWorldSnowManager(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_count(0)
 {
 	m_desc = *(sWorldSnowDesc*) p_desc;
 }
 
 // FUNCTION: LEGORACERS2 0x46e9b0
-void cWorldSnow::FUN_004a2f10()
+void cWorldSnowManager::FUN_004a2f10()
 {
 	int i;
 	int detail = FUN_inline_EffectView()->m_unk0x4d0;
@@ -601,7 +601,7 @@ void cWorldSnow::FUN_004a2f10()
 		m_desc.m_numFlakes = FUN_inline_FloatToInt((float) perCamera * scale);
 
 		for (i = 0; i < m_count; i++) {
-			cSnow* snow = new cSnow(&m_desc, list->FUN_004ab220(i));
+			cWorldSnow* snow = new cWorldSnow(&m_desc, list->FUN_004ab220(i));
 			m_snow[i] = snow;
 			snow->Initialise();
 		}
@@ -609,7 +609,7 @@ void cWorldSnow::FUN_004a2f10()
 }
 
 // Slot 6 is 0x46d6f0 in the rain unit (the same code serves both classes).
-int cWorldSnow::VTable0x18(float p_time)
+int cWorldSnowManager::VTable0x18(float p_time)
 {
 	int i;
 	for (i = 0; i < m_count; i++) {
@@ -619,7 +619,7 @@ int cWorldSnow::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x46ead0
-void cWorldSnow::FUN_004aa790()
+void cWorldSnowManager::FUN_004aa790()
 {
 	int i;
 	for (i = 0; i < m_count; i++) {
@@ -628,7 +628,7 @@ void cWorldSnow::FUN_004aa790()
 }
 
 // FUNCTION: LEGORACERS2 0x46eb00
-void cWorldSnow::FUN_004a2fe0()
+void cWorldSnowManager::FUN_004a2fe0()
 {
 	int i;
 	for (i = m_count - 1; i >= 0; i--) {
@@ -650,5 +650,5 @@ cObjectFactory* g_unk0x54714c = &g_worldSnowFactory;
 // FUNCTION: LEGORACERS2 0x46eb70
 cObject* cWorldSnowFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
-	return new cWorldSnow(p_desc);
+	return new cWorldSnowManager(p_desc);
 }

@@ -114,7 +114,7 @@ void cScriptTrigger::FUN_004a2fe0()
 int cScriptTrigger::VTable0x18(float p_dt)
 {
 	volatile int result = 0;
-	cUnk0x5331f0* marker = FUN_0047e360();
+	cTriggerManager* marker = FUN_0047e360();
 	if (marker->m_unk0x58 != 0 && g_unk0x572f94 == 0 && FUN_inline_Unk554470()->m_unk0x58 == 9) {
 		cTriggerPlayer* player = (cTriggerPlayer*) marker->m_unk0x5c;
 		int inside = 1;
@@ -183,7 +183,7 @@ int cScriptTrigger::VTable0x18(float p_dt)
 // FUNCTION: LEGORACERS2 0x47ec70
 void cScriptTrigger::FUN_0047ec70()
 {
-	cSaveGame* checker = g_unk0x554484;
+	cStoryManager* checker = g_unk0x554484;
 	int arg = m_cutscene1->m_unk0xad8;
 	void* player = FUN_0047e360()->m_unk0x5c;
 	if (arg != 0) {
@@ -211,7 +211,7 @@ void cScriptTrigger::FUN_0047ec70()
 void cScriptTrigger::FUN_004aa790()
 {
 	if (m_unk0x17c != 0) {
-		cUnk0x5331f0* marker = FUN_0047e360();
+		cTriggerManager* marker = FUN_0047e360();
 		sFlagBits* flags = (sFlagBits*) &marker->m_flags;
 		if ((flags->m_bit3 | flags->m_bit4) == 0) {
 			cObject* object = (cObject*) m_cutscene1->FUN_004801e0();

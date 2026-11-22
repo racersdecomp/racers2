@@ -2,15 +2,15 @@
 #define CINESLOT_H
 
 #include "objectlist.h"
-#include "cinematicmanager.h" // cCinematicManager, cCinematicCamera, sCineEntry, sCineSlot, cCineSlotObject
+#include "cinematicmanager.h" // cCinematicDirector, cCinematicCamera, sCineEntry, cCinematicOperator, cCineSlotObject
 #include "spotlightlinker.h"  // cUnk0x4d1d90 (the spline)
-#include "gmglobals.h"        // g_unk0x554450, g_unk0x5544bc (cReverbManager)
+#include "gmglobals.h"        // g_unk0x554450, g_unk0x5544bc (cReverbAreaManager)
 #include "reverb.h"
 
 // One slot of the cinematic camera manager (0x45c490 - 0x45daf0): a camera shot that follows or
 // looks at a target, picking its behaviour from tables indexed by the entry's mode. Names are
-// guesses from behaviour. sCineSlot / sCineEntry / cCineSlotObject are declared in
-// cinematicmanager.h, cUnk0x45dc40 (spline follower) in cinematiccamera.h.
+// guesses from behaviour. cCinematicOperator / sCineEntry / cCineSlotObject are declared in
+// cinematicmanager.h, cCinematicSpline (spline follower) in cinematiccamera.h.
 
 // Followed object: slot 5 gives the position, slot 6 the rotation matrix. The name is unknown.
 struct sCineTargetWheel {

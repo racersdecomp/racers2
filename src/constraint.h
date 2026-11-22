@@ -65,7 +65,7 @@ inline void FUN_inline_SetDiagonal(sMatrix33* p_m, float p_d)
 	}
 }
 
-// A body and a point on it, as passed to sUnk0x4cdd70::FUN_004cdd70.
+// A body and a point on it, as passed to cMaterialPoint::FUN_004cdd70.
 struct sUnk0x4cdd70Attach {
 	cUnk0x54RigidView* m_body; // 0x00
 	sVec3 m_point;             // 0x04
@@ -73,8 +73,8 @@ struct sUnk0x4cdd70Attach {
 
 // One end of a two-body constraint, 0x2c bytes (functions 0x4cdd70 - 0x4ce3a0). The name is
 // unknown; it is named after its first function.
-struct sUnk0x4cdd70 {
-	sUnk0x4cdd70() : m_body(0), m_local(0, 0, 0), m_static(1) {}
+struct cMaterialPoint {
+	cMaterialPoint() : m_body(0), m_local(0, 0, 0), m_static(1) {}
 
 	void FUN_004cdd70(const sUnk0x4cdd70Attach* p_attach, int p_static); // set
 	void FUN_004cde00(const sUnk0x4cdd70Attach* p_attach);               // set, world point if static
@@ -117,13 +117,13 @@ public:
 	void FUN_004cd910(int p_reverse);     // apply m_unk0x5c as an impulse
 	void FUN_004cdb00(const sUnk0x4cdb00Desc* p_desc);
 
-	sUnk0x4cdd70 m_ends[2]; // 0x04
+	cMaterialPoint m_ends[2]; // 0x04
 	sVec3Init m_unk0x5c;    // 0x5c impulse
 };
 
 // The constraint with a cached effective mass (functions 0x4cdc10 - 0x4cdd50; PS2
 // cReactiveForceObject): the intermediate class whose vtable 0x5368e0 (only the destructor, like
-// 0x531adc) the force list's initialiser stores between the base's and cForceConstraint's. The flag
+// 0x531adc) the force list's initialiser stores between the base's and cForceContact's. The flag
 // at 0xbc is this class's: its zero store comes before this vtable store (init-list members precede
 // the vptr store in VC6 constructors).
 // VTABLE: LEGORACERS2 0x5368e0

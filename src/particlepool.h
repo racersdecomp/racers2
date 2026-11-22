@@ -110,11 +110,11 @@ inline unsigned int FUN_inline_ClampByte(unsigned int p_value)
 
 // VTABLE: LEGORACERS2 0x53632c
 // SIZE 0xa8
-class cUnk0x67a318 : public cObject {
+class cParticleManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cUnk0x67a318() : cObject(7, 0, 0), m_count(0), m_pool(0) {}
+	cParticleManager() : cObject(7, 0, 0), m_count(0), m_pool(0) {}
 
 	void FUN_004a2f10();                 // vtable+0x10
 	int VTable0x18(float p_time);        // vtable+0x18
@@ -134,7 +134,7 @@ public:
 	sUnk0x67a318Node* m_free;            // 0xa4
 };
 
-extern cUnk0x67a318 g_unk0x67a318;
+extern cParticleManager g_unk0x67a318;
 
 class cUnk0x549dfcSub0x80 {
 public:

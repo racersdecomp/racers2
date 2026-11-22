@@ -60,9 +60,9 @@ inline void FUN_inline_SetSpriteState(int p_tex, int p_mode, float p_a, float p_
 // particle pool. It has the same five-slot interface as the skidmark effect. The name is a guess.
 // SIZE 0x7dc
 // VTABLE: LEGORACERS2 0x532d14
-class cStarFx : public cUnk0x67a318Client {
+class cEffectSparkles : public cUnk0x67a318Client {
 public:
-	cStarFx() : m_count(0) {} // inline in the effects manager's init
+	cEffectSparkles() : m_count(0) {} // inline in the effects manager's init
 
 	void Initialise();        // 0x47a9e0 initialise
 	int VTable0x04();         // 0x47aa60 update

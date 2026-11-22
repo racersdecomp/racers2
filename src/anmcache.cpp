@@ -13,13 +13,13 @@
 int g_unk0x6e4e98;
 
 // GLOBAL: LEGORACERS2 0x6e4e9c
-cAnmCache* g_unk0x6e4e9c;
+cAnimHandler* g_unk0x6e4e9c;
 
 // FUNCTION: LEGORACERS2 0x4f63c0
-cAnmCache* cAnmCache::FUN_004f63c0()
+cAnimHandler* cAnimHandler::FUN_004f63c0()
 {
 	if (!g_unk0x6e4e98) {
-		g_unk0x6e4e9c = new cAnmCache();
+		g_unk0x6e4e9c = new cAnimHandler();
 		g_unk0x6e4e98++;
 		return g_unk0x6e4e9c;
 	}
@@ -29,7 +29,7 @@ cAnmCache* cAnmCache::FUN_004f63c0()
 }
 
 // FUNCTION: LEGORACERS2 0x4f6410
-void cAnmCache::FUN_004f6410()
+void cAnimHandler::FUN_004f6410()
 {
 	if (--g_unk0x6e4e98 == 0) {
 		delete g_unk0x6e4e9c;
@@ -37,7 +37,7 @@ void cAnmCache::FUN_004f6410()
 }
 
 // FUNCTION: LEGORACERS2 0x4f6440
-cAnmCache::cAnmCache()
+cAnimHandler::cAnimHandler()
 {
 	m_count = 0;
 	for (int i = 0; i < 0x80; i++) {
@@ -47,7 +47,7 @@ cAnmCache::cAnmCache()
 }
 
 // FUNCTION: LEGORACERS2 0x4f6490
-cAnmCache::~cAnmCache()
+cAnimHandler::~cAnimHandler()
 {
 	for (int i = 0x80; i > 0; i--) {
 		if (m_entries[i - 1].m_used && m_entries[i - 1].m_refCount) {
@@ -57,7 +57,7 @@ cAnmCache::~cAnmCache()
 }
 
 // FUNCTION: LEGORACERS2 0x4f64d0
-int cAnmCache::FUN_004f64d0(const char* p_path, const sName24* p_name, int p_load)
+int cAnimHandler::FUN_004f64d0(const char* p_path, const sName24* p_name, int p_load)
 {
 	int i;
 	sAnmEntry* entry = m_entries;
@@ -94,7 +94,7 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x4f6610
-void cAnmCache::FUN_004f6610(int p_index)
+void cAnimHandler::FUN_004f6610(int p_index)
 {
 	sAnmEntry* entry = &m_entries[p_index];
 	if (entry->m_refCount) {
@@ -112,8 +112,8 @@ void cAnmCache::FUN_004f6610(int p_index)
 	cFile file(fileName, 0, 0);
 	int size = file.FUN_004a22c0();
 
-	sAnmHeader* header = (sAnmHeader*) cMemManager::GetInstance()->FUN_004a40d0(0x20, "ANM Header");
-	entry->m_data = cMemManager::GetInstance()->Alloc(size - 0x20, "ANM Body");
+	sAnmHeader* header = (sAnmHeader*) cMemorySystem::GetInstance()->FUN_004a40d0(0x20, "ANM Header");
+	entry->m_data = cMemorySystem::GetInstance()->Alloc(size - 0x20, "ANM Body");
 	file.FUN_004a2290(header, 0x20, 1);
 	file.FUN_004a2290(entry->m_data, size - 0x20, 1);
 
@@ -130,15 +130,15 @@ void cAnmCache::FUN_004f6610(int p_index)
 	entry->m_unk0x13c = 1.0f / entry->m_unk0x138;
 	entry->m_unk0x144 = entry->m_unk0x13c * entry->m_unk0x130;
 
-	cMemManager::GetInstance()->Free(header);
+	cMemorySystem::GetInstance()->Free(header);
 }
 
 // FUNCTION: LEGORACERS2 0x4f67e0
-void cAnmCache::FUN_004f67e0(int p_index)
+void cAnimHandler::FUN_004f67e0(int p_index)
 {
 	sAnmEntry* entry = &m_entries[p_index];
 	if (--entry->m_refCount == 0) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(entry->m_data);
 	}
 }

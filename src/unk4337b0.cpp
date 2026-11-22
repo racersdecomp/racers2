@@ -42,7 +42,7 @@ sVec2 g_unk0x56be68(0.0625f, 0.0651041716f);
 sVec2 g_unk0x56be58(0.25f, 0.0416666679f);
 
 // FUNCTION: LEGORACERS2 0x4338c0
-cUnk0x4338c0::cUnk0x4338c0()
+cLoadingScreensManager::cLoadingScreensManager()
 {
 	int i;
 	m_active = 0;
@@ -55,7 +55,7 @@ cUnk0x4338c0::cUnk0x4338c0()
 }
 
 // FUNCTION: LEGORACERS2 0x4338f0
-void cUnk0x4338c0::FUN_004338f0(int p_a)
+void cLoadingScreensManager::FUN_004338f0(int p_a)
 {
 	m_active = 1;
 	if (p_a) {
@@ -89,10 +89,10 @@ void cUnk0x4338c0::FUN_004338f0(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4339a0
-void cUnk0x4338c0::FUN_004339a0()
+void cLoadingScreensManager::FUN_004339a0()
 {
 	m_active = 0;
-	sOverlaySprite** p = &m_sprites[17];
+	cOverlay** p = &m_sprites[17];
 	int i = 18;
 	do {
 		if (*p) {
@@ -106,7 +106,7 @@ void cUnk0x4338c0::FUN_004339a0()
 }
 
 // FUNCTION: LEGORACERS2 0x4339e0
-void cUnk0x4338c0::FUN_004339e0(int p_paused)
+void cLoadingScreensManager::FUN_004339e0(int p_paused)
 {
 	if (m_active) {
 		float now = FUN_00434150();
@@ -150,7 +150,7 @@ inline float FUN_inline_RandomRange()
 }
 
 // FUNCTION: LEGORACERS2 0x433aa0
-void cUnk0x4338c0::FUN_00433aa0(float p_dt)
+void cLoadingScreensManager::FUN_00433aa0(float p_dt)
 {
 	float* p = &m_target[0];
 	int i = 5;
@@ -203,7 +203,7 @@ have_sign:
 }
 
 // FUNCTION: LEGORACERS2 0x433fc0
-void cUnk0x4338c0::FUN_00433fc0()
+void cLoadingScreensManager::FUN_00433fc0()
 {
 	sVec2 a(g_unk0x56be80);
 	m_sprites[4]->FUN_004b2e40(&a);
@@ -219,14 +219,14 @@ void cUnk0x4338c0::FUN_00433fc0()
 }
 
 // FUNCTION: LEGORACERS2 0x434060
-void cUnk0x4338c0::FUN_00434060(int p_bar, float p_level)
+void cLoadingScreensManager::FUN_00434060(int p_bar, float p_level)
 {
 	sVec2 b(g_unk0x56be68);
 	sVec2 a(g_unk0x56be78);
 	b.m_y = (g_unk0x56be68.m_y - g_unk0x5309c0) * p_level;
 	a.m_x = (g_unk0x5309c4 + g_unk0x56be68.m_x) * p_bar + g_unk0x56be78.m_x;
 	int idx = p_bar * 2 + 9;
-	sOverlaySprite* s = m_sprites[idx];
+	cOverlay* s = m_sprites[idx];
 	a.m_y = a.m_y - b.m_y;
 	s->FUN_004b2e40(&a);
 	s->FUN_004b2f30(&b);
@@ -238,9 +238,9 @@ void cUnk0x4338c0::FUN_00434060(int p_bar, float p_level)
 	s->FUN_004b2f30(&c);
 }
 
-// The current time; the pause object's member (cUnk0x4338c0 and cCheatInput forward to it inline).
+// The current time; the pause object's member (cLoadingScreensManager and cLegoCheatDetector forward to it inline).
 // FUNCTION: LEGORACERS2 0x434150
-float cUnk0x679f88::FUN_00434150()
+float cPauseMode::FUN_00434150()
 {
 	unsigned int sec;
 	unsigned int usec;
@@ -249,11 +249,11 @@ float cUnk0x679f88::FUN_00434150()
 }
 
 // FUNCTION: LEGORACERS2 0x433c50
-void cUnk0x4338c0::FUN_00433c50()
+void cLoadingScreensManager::FUN_00433c50()
 {
 	sUnk0x554488* table = g_unk0x554488;
 	sSpriteDescN desc;
-	sOverlaySprite* sprite;
+	cOverlay* sprite;
 	sVec2 pos;
 	int i;
 

@@ -91,7 +91,7 @@ sSkidSegment::sSkidSegment()
 }
 
 // FUNCTION: LEGORACERS2 0x479f30
-void sSkidSegment::FUN_00479f30(float p_width, const sVec3* p_pos, int p_unused, const sSkidColor* p_color, cSkidmark* p_skid)
+void sSkidSegment::FUN_00479f30(float p_width, const sVec3* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid)
 {
 	m_width = p_width;
 	m_a = *p_pos;
@@ -131,7 +131,7 @@ int FUN_0047a2b0(int p_n)
 }
 
 // FUNCTION: LEGORACERS2 0x47a2d0
-cSkidmark::cSkidmark(int p_type, int p_maxQuads, int p_capacity)
+cEffectSkidmarks::cEffectSkidmarks(int p_type, int p_maxQuads, int p_capacity)
 	: m_type(p_type)
 {
 	m_flags = 0;
@@ -149,7 +149,7 @@ cSkidmark::cSkidmark(int p_type, int p_maxQuads, int p_capacity)
 
 // Clear the counters and fill the vertex buffer with zeroed vertices.
 // FUNCTION: LEGORACERS2 0x47a330
-void cSkidmark::FUN_0047a330()
+void cEffectSkidmarks::FUN_0047a330()
 {
 	m_used = 0;
 	m_counter = 0;
@@ -206,7 +206,7 @@ inline void FUN_inline_SkidSetShort(short* p_dst, int p_value)
 // inline share, measured with empty inline calls: +1..+3 = a loop of direct constructor calls, +4 =
 // the iterator). The three renderer uses and the index pointer go through accessors; which
 // accessors the original really had is unknown.
-inline cUnk0x549dfcView* FUN_inline_SkidRenderer()
+inline cRenderer* FUN_inline_SkidRenderer()
 {
 	return g_renderer;
 }
@@ -254,7 +254,7 @@ inline void FUN_inline_SkidAddStage(sModelMeshLayers* p_layers, int p_id, int p_
 // Initialise the effect: the segment pool, the material, the texture(s), and the mesh with its
 // vertex buffer (4 vertices per quad) and index buffer (6 indices per quad).
 // FUNCTION: LEGORACERS2 0x47a3f0
-void cSkidmark::Initialise()
+void cEffectSkidmarks::Initialise()
 {
 	if (FUN_0047a9b0() != 0) {
 		FUN_004ab2a0("Skidmark Effects already initialised.");
@@ -312,17 +312,17 @@ void cSkidmark::Initialise()
 	}
 
 	FUN_0047a330();
-	FUN_inline_SkidRenderer()->VTable0x48((sModelMesh*) m_mesh);
+	FUN_inline_SkidRenderer()->VTable0x48((cRenderGroup*) m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x47a770
-int cSkidmark::FUN_0047a770()
+int cEffectSkidmarks::FUN_0047a770()
 {
 	return m_mask & m_counter++;
 }
 
 // FUNCTION: LEGORACERS2 0x47a780
-int cSkidmark::FUN_0047a780(int p_a, int p_b, int p_c, int p_d)
+int cEffectSkidmarks::FUN_0047a780(int p_a, int p_b, int p_c, int p_d)
 {
 	int used = m_used;
 	int i;
@@ -341,7 +341,7 @@ int cSkidmark::FUN_0047a780(int p_a, int p_b, int p_c, int p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x47a810
-int cSkidmark::FUN_0047a810()
+int cEffectSkidmarks::FUN_0047a810()
 {
 	int n = m_counter;
 	if (n > m_maxQuads) {
@@ -351,7 +351,7 @@ int cSkidmark::FUN_0047a810()
 }
 
 // FUNCTION: LEGORACERS2 0x47a8a0
-void cSkidmark::FUN_0047a8a0(int* p_index)
+void cEffectSkidmarks::FUN_0047a8a0(int* p_index)
 {
 	if (*p_index >= 0) {
 		m_segs[*p_index].FUN_0047a200();
@@ -360,14 +360,14 @@ void cSkidmark::FUN_0047a8a0(int* p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x47a8d0
-int cSkidmark::VTable0x04()
+int cEffectSkidmarks::VTable0x04()
 {
 	m_flags++;
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x47a990
-float cSkidmark::FUN_0047a990()
+float cEffectSkidmarks::FUN_0047a990()
 {
 	switch (m_type) {
 	case 0:
@@ -381,7 +381,7 @@ float cSkidmark::FUN_0047a990()
 }
 
 // FUNCTION: LEGORACERS2 0x47a9b0
-int cSkidmark::FUN_0047a9b0()
+int cEffectSkidmarks::FUN_0047a9b0()
 {
 	return m_segs != 0;
 }
@@ -396,7 +396,7 @@ struct sSkidUVC : public sSkidUV {
 };
 
 // FUNCTION: LEGORACERS2 0x47a000
-int sSkidSegment::FUN_0047a000(sSkidQuad* p_quad, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color, cSkidmark* p_skid)
+int sSkidSegment::FUN_0047a000(sSkidQuad* p_quad, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid)
 {
 	sVec3 delta;
 	sVec3 side;
@@ -435,12 +435,12 @@ int sSkidSegment::FUN_0047a000(sSkidQuad* p_quad, const sVec3* p_pos, const sVec
 }
 
 // FUNCTION: LEGORACERS2 0x47a6d0
-void cSkidmark::VTable0x10()
+void cEffectSkidmarks::VTable0x10()
 {
 	if (!FUN_0047a9b0()) {
 		FUN_004ab2a0("Skidmark Effect already shut down.");
 	}
-	sModelMesh* mesh = (sModelMesh*) m_mesh; // the skid mesh is a model mesh (0x4a7cc0 destructor)
+	cRenderGroup* mesh = (cRenderGroup*) m_mesh; // the skid mesh is a model mesh (0x4a7cc0 destructor)
 	delete mesh;
 	m_mesh = 0;
 	switch (m_type) {
@@ -461,7 +461,7 @@ void cSkidmark::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x47a820
-void cSkidmark::FUN_0047a820(int p_index, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color)
+void cEffectSkidmarks::FUN_0047a820(int p_index, const sVec3* p_pos, const sVec3* p_dir, const unsigned int* p_color)
 {
 	sSkidQuad quad;
 	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 5 && p_index >= 0) {
@@ -476,7 +476,7 @@ void cSkidmark::FUN_0047a820(int p_index, const sVec3* p_pos, const sVec3* p_dir
 }
 
 // FUNCTION: LEGORACERS2 0x47a8e0
-void cSkidmark::VTable0x08()
+void cEffectSkidmarks::VTable0x08()
 {
 	if (m_mesh->m_count > 0) {
 		cRendererDrawer* d = ((cRendererView*) gpRenderer)->m_drawer;
@@ -488,12 +488,12 @@ void cSkidmark::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x47a920
-void cSkidmark::VTable0x0c(int)
+void cEffectSkidmarks::VTable0x0c(int)
 {
 	((cRendererView*) gpRenderer)->VTable0x34();
 	((cRendererView*) gpRenderer)->VTable0x4c(m_mesh);
 	if (m_type == 1) {
-		int* r = (int*) ((cUnk0x549dfcView*) gpRenderer)->FUN_004c06d0(m_mesh->m_unk0x04);
+		int* r = (int*) ((cRenderer*) gpRenderer)->FUN_004c06d0(m_mesh->m_unk0x04);
 		r[0x12] = 2;
 		FUN_inline_SetStageTex(&m_mesh->m_layers.m_layers[0], m_tex2);
 		((cRendererView*) gpRenderer)->VTable0x4c(m_mesh);

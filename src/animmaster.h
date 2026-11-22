@@ -6,7 +6,7 @@
 
 // Unit 0x4c5190 - 0x4c5b90: the animation master ("QSpace for anim master", "ANIMMASTER
 // buffer"). It belongs to an animated object (m_owner), loads the list of animations named in the
-// owner's animation file into the shared cAnmCache, runs up to four cAnimTrack objects and blends
+// owner's animation file into the shared cAnimHandler, runs up to four cAnimPlayer objects and blends
 // their poses into the owner's bones. The class name is a guess based on those strings.
 
 // Bone of the owner.
@@ -60,7 +60,7 @@ public:
 	void FUN_004c5750(float p_dt, int p_flag);             // advance the tracks
 	void FUN_004c5790();
 	void FUN_004c57d0(int p_flag);                         // blend the tracks into the owner
-	void FUN_004c58c0(int p_flag, cAnimTrack* p_track);    // apply a pose (0: the blended one)
+	void FUN_004c58c0(int p_flag, cAnimPlayer* p_track);    // apply a pose (0: the blended one)
 	void FUN_004c59b0(sAnimPose* p_a, sAnimPose* p_b, float p_t, int p_flag); // m_pose = blend
 	void FUN_004c5b50(float p_dt);                         // start the run loop
 
@@ -71,8 +71,8 @@ public:
 	int m_mode;               // 0x84 1 or 2; 2 starts "RUN_LOOP" on the first update
 	int m_runState;           // 0x88
 	float m_runSpeed;         // 0x8c
-	cAnimTrack* m_tracks[4];  // 0x90
-	cAnmCache* m_cache;       // 0xa0
+	cAnimPlayer* m_tracks[4];  // 0x90
+	cAnimHandler* m_cache;       // 0xa0
 	int m_numAnims;           // 0xa4
 	int m_anims[64];          // 0xa8 cache indices
 	void* m_animList;         // 0x1a8 preloaded animation list, or 0 to load it from m_owner->m_animFile

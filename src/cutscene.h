@@ -25,8 +25,8 @@ class cCutsceneTarget;
 // An event of the time line (cEvent, event.h). Slot 0 executes it, slot 2 releases it, slot 3 seeks.
 typedef cEvent cCutsceneEvent;
 
-// One of the 12 sub-objects of the array at 0x6c: cCameraRig (camerarig.h, 0x94 bytes, ctor 0x47c060).
-typedef cCameraRig cUnk0x47c060;
+// One of the 12 sub-objects of the array at 0x6c: cScriptActor (camerarig.h, 0x94 bytes, ctor 0x47c060).
+typedef cScriptActor cUnk0x47c060;
 
 // Sound handle object of a slot (g_unk0x4af2f0 side); slot 0x34 is called by FUN_0047fe40.
 class cUnk0x47fe40Sound {
@@ -106,7 +106,7 @@ public:
 	cCutsceneNodeInner m_inner; // 0x58
 };
 
-// g_unk0x554490: cUnk0x554490 (bonusgame.h). g_unk0x55447c: cUnk0x55447c (foyerhotspot.h).
+// g_unk0x554490: cUnk0x554490 (bonusgame.h). g_unk0x55447c: cFoyerManager (foyerhotspot.h).
 
 // g_unk0x572b58: camerarig.h.
 extern const float g_unk0x5332d8;
@@ -116,7 +116,7 @@ extern const float g_unk0x5332e4;
 extern const float g_unk0x533338;
 
 
-// g_unk0x5544a0: cSecondaryFXManager (sUnk0x5544a0, stubs_g6.h); its m_unk0x58 is the cScreenFade.
+// g_unk0x5544a0: cSecondaryEffectsManager (sUnk0x5544a0, stubs_g6.h); its m_unk0x58 is the cEffectScreenFades.
 
 // Overlay object (0xc0 bytes) held at 0xa1c / 0xa20; constructed from a static description.
 class cUnk0x4d6b00 : public cObject {
@@ -131,7 +131,7 @@ public:
 	void FUN_004d7300() { ((cSplineLinker*) this)->FUN_004d7300(); }
 };
 
-// FUN_0045ba20: cCinematicManager (cinematicmanager.h). FUN_0047e360: cUnk0x5331f0 (unk5331f0.h).
+// FUN_0045ba20: cCinematicDirector (cinematicmanager.h). FUN_0047e360: cTriggerManager (unk5331f0.h).
 
 // Per-player data in the array at gpRaceData (0x344 bytes each; sEventPlayerRec, stubs_g6.h).
 typedef sEventPlayerRec sUnk0x53e3c0Player;
@@ -174,11 +174,11 @@ public:
 	virtual void VTable0x70();
 	virtual void VTable0x74(int p_a);
 
-	// The AI object's methods (cAIObject 0x4483b0 - 0x44b0d0, cBonusAIObject 0x447190; not merged yet).
+	// The AI object's methods (cLegoRacer 0x4483b0 - 0x44b0d0, cBonusAIObject 0x447190; not merged yet).
 	void FUN_004496a0(int p_a) { ((cUnk0xe0*) this)->FUN_004496a0(p_a); }
 	void FUN_00447990(); // cBonusAIObject's (unk447190.h; inline in cutscene.cpp)
 	void FUN_00447a00(); // likewise
-	void FUN_0044a4c0(); // cAIObject's (aisupervisor.h; inline in cutscene.cpp)
+	void FUN_0044a4c0(); // cLegoRacer's (aisupervisor.h; inline in cutscene.cpp)
 	void FUN_0044a4e0(); // likewise
 	void FUN_0044a550(int p_a) { ((cUnk0xe0*) this)->FUN_0044a550(p_a); }
 

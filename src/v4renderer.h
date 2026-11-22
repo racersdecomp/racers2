@@ -6,7 +6,7 @@
 #include "model.h"
 
 // The renderer gpRenderer as the sun flare, shooting stars and geyser units use it: the slots
-// they call are typed, the rest are placeholders. (model.h's cUnk0x549dfcView and the other
+// they call are typed, the rest are placeholders. (model.h's cRenderer and the other
 // per-unit views declare different subsets.)
 typedef cIndexBufferView cV4IndexBuffer;
 
@@ -30,8 +30,8 @@ public:
 	virtual void VTable0x3c() = 0;
 	virtual void VTable0x40() = 0;
 	virtual void* VTable0x44(int p_a, int p_size, int p_b, int p_c) = 0; // create a vertex buffer
-	virtual void VTable0x48(sModelMesh* p_mesh) = 0; // register a mesh
-	virtual void VTable0x4c(sModelMesh* p_mesh) = 0; // draw a mesh
+	virtual void VTable0x48(cRenderGroup* p_mesh) = 0; // register a mesh
+	virtual void VTable0x4c(cRenderGroup* p_mesh) = 0; // draw a mesh
 	virtual void VTable0x50() = 0;
 	virtual void VTable0x54() = 0;
 	virtual void VTable0x58() = 0;

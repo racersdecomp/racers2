@@ -1,4 +1,4 @@
-// Out-of-line cUnk0x48 constructor in this unit only (0x4c8e90; modelinstance.h).
+// Out-of-line cRenderObject constructor in this unit only (0x4c8e90; modelinstance.h).
 #define LR2_UNK0X48_CTOR_OUTOFLINE
 #include "terrain2.h"
 #include "vec3init.h"
@@ -117,7 +117,7 @@ static inline float FUN_inline_TerrainAbs(float p_value)
 	return *(float*) &bits;
 }
 
-// match-only: the original stops expanding the nested sUnk0x08 constructor inside `new sModelMesh` (it calls
+// match-only: the original stops expanding the nested sUnk0x08 constructor inside `new cRenderGroup` (it calls
 // 0x43b860 in the four-element loop), which needs at least eight more inline call sites later in 0x4c84c0
 // (I2 nested share). These helpers are code-neutral where they are used; WHICH statements the original wrote
 // through helpers is inferred (index clamps, min / max tracking, vector copies), not known.
@@ -163,7 +163,7 @@ void cTerrain2::FUN_004a2f10()
 		m_unk0x48 = new cTerrain2Unk0x5367f0(this, g_unk0x553888, sVec3C(0.0f, 0.0f, 0.0f), sTerrainQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0);
 
 		m_unk0x4a0c = g_renderer->FUN_004be050(&m_material, 1);
-		m_unk0x4a08 = new sModelMesh;
+		m_unk0x4a08 = new cRenderGroup;
 		m_unk0x4a08->FUN_inline_SetMaterial(m_unk0x4a0c);
 
 		int load = 1;
@@ -225,7 +225,7 @@ void cTerrain2::FUN_004a2f10()
 
 			sFileName occName;
 			m_dir.FUN_004a2480(&occName, "Occlusion Data");
-			cUnk0x67bafc* occ = new cUnk0x67bafc(occName.m_name, this, 0x20, 0);
+			cOcclusionDeterminer* occ = new cOcclusionDeterminer(occName.m_name, this, 0x20, 0);
 			m_unk0x4a84 = occ;
 			FUN_004cb470();
 		}
@@ -238,7 +238,7 @@ void cTerrain2::FUN_004a2f10()
 			m_height = tga.m_height;
 			m_unk0x164 = (float) (m_width >> 1);
 			m_unk0x168 = (float) (m_height >> 1);
-			cMemManager* mm = cMemManager::GetInstance();
+			cMemorySystem* mm = cMemorySystem::GetInstance();
 			m_points = (sTerrainPoint*) mm->FUN_004a40d0(m_height * m_width * 8, "Terrain Height Data");
 
 			unsigned char* pixels = tga.m_data;
@@ -295,7 +295,7 @@ void cTerrain2::FUN_004a2f10()
 			int k = 16;
 			unsigned char** level = levels;
 			do {
-				*level = (unsigned char*) cMemManager::GetInstance()->FUN_004a40d0(size, "Temp Alpha Levels");
+				*level = (unsigned char*) cMemorySystem::GetInstance()->FUN_004a40d0(size, "Temp Alpha Levels");
 				level++;
 				k--;
 			} while (k != 0);
@@ -308,13 +308,13 @@ void cTerrain2::FUN_004a2f10()
 			level = &levels[15];
 			k = 16;
 			do {
-				mm = cMemManager::GetInstance();
+				mm = cMemorySystem::GetInstance();
 				mm->Free(*level);
 				level--;
 				k--;
 			} while (k != 0);
 
-			mm = cMemManager::GetInstance();
+			mm = cMemorySystem::GetInstance();
 			mm->Free(m_points);
 			m_points = 0;
 			FUN_004cb470();
@@ -330,7 +330,7 @@ void cTerrain2::FUN_004a2f10()
 
 			sFileName occName;
 			m_dir.FUN_004a2480(&occName, "Occlusion Data");
-			cUnk0x67bafc* occ = new cUnk0x67bafc(occName.m_name, this, 0x20, 0);
+			cOcclusionDeterminer* occ = new cOcclusionDeterminer(occName.m_name, this, 0x20, 0);
 			m_unk0x4a84 = occ;
 			FUN_004cbf30();
 		}
@@ -373,9 +373,9 @@ void cTerrain2::FUN_004a2f10()
 	}
 }
 
-// The out-of-line copy of cUnk0x48's constructor (expanded in every other unit; modelinstance.h).
+// The out-of-line copy of cRenderObject's constructor (expanded in every other unit; modelinstance.h).
 // FUNCTION: LEGORACERS2 0x4c8e90
-cUnk0x48::cUnk0x48(cObject* p_owner, const sFileName& p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
+cRenderObject::cRenderObject(cObject* p_owner, const sFileName& p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
 	: cUnk0x48Place(p_owner, p_name, p_pos, p_rot), cUnk0x48Draw(p_flag)
 {
 }
@@ -434,7 +434,7 @@ void cTerrain2::FUN_004a2fe0()
 			int count = i + 1;
 			do {
 				sTerrainMip* mip = (sTerrainMip*) ((char*) m_tiles + offset + 0x90);
-				cMemManager* mm = cMemManager::GetInstance();
+				cMemorySystem* mm = cMemorySystem::GetInstance();
 				mm->Free(mip->m_edges);
 				offset -= 0x20;
 				count--;
@@ -446,15 +446,15 @@ void cTerrain2::FUN_004a2fe0()
 			int offset = i * 0x20;
 			int count = i;
 			do {
-				cMemManager::GetInstance()->Free(*(void**) ((char*) m_tiles + offset + 0x90));
+				cMemorySystem::GetInstance()->Free(*(void**) ((char*) m_tiles + offset + 0x90));
 				offset -= 0x20;
 				count--;
 			} while (count != 0);
 		}
 
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(m_unk0x4a7c);
-		mm = cMemManager::GetInstance();
+		mm = cMemorySystem::GetInstance();
 		mm->Free(m_unk0x4ae4);
 		delete m_tiles;
 		i = m_unk0x134 - 1;
@@ -474,18 +474,18 @@ void cTerrain2::FUN_004a2fe0()
 				FUN_004f6eb0(0);
 			}
 
-			mm = cMemManager::GetInstance();
+			mm = cMemorySystem::GetInstance();
 			mm->Free(m_unk0x4a8c);
 			m_unk0x4a8c = 0;
 		}
 
 		if (m_unk0x4a88 != 0) {
-			mm = cMemManager::GetInstance();
+			mm = cMemorySystem::GetInstance();
 			mm->Free(m_unk0x4a88);
 			m_unk0x4a88 = 0;
 		}
 
-		sModelMesh* mesh = m_unk0x4a08;
+		cRenderGroup* mesh = m_unk0x4a08;
 		if (mesh != 0) {
 			delete mesh;
 		}
@@ -676,7 +676,7 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 
 	int cells = tileH * tileW;
 	tile = m_tiles;
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	sTerrainPoint* data = (sTerrainPoint*) mm->Alloc(cells * m_tileCount * 8, "Mip0 sHMapPoint Data");
 	m_unk0x4ae4 = data;
 	int total = 0;
@@ -766,7 +766,7 @@ void cTerrain2::FUN_004c95b0(unsigned char** p_levels)
 
 	// Texture order: tiles with the same layers next to each other.
 	sTerrainTile* first = m_tiles;
-	mm = cMemManager::GetInstance();
+	mm = cMemorySystem::GetInstance();
 	sTerrainTile** order = (sTerrainTile**) mm->Alloc(m_tileCount * 4, "Texture ordering for terrain");
 	m_unk0x4a7c = order;
 	order[0] = first;
@@ -862,7 +862,7 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 	sTerrainMeshSlot* slot = m_meshes;
 	int indexCount = (cols * 2 + 1) * (rows - 1) - 1;
 	cIndexBufferView* ib = g_renderer->VTable0x100(1, indexCount);
-	short* indices = (short*) cMemManager::GetInstance()->FUN_004a40d0(indexCount * 2, "Temp Mip4Accel PrimBuffer");
+	short* indices = (short*) cMemorySystem::GetInstance()->FUN_004a40d0(indexCount * 2, "Temp Mip4Accel PrimBuffer");
 
 	int rowPairs = rows >> 1;
 	int written = 0;
@@ -920,7 +920,7 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 	COPY_VARS(dest, indices, bytes, copyIndices);
 	ib->m_unk0x14 += indexCount;
 	ib->VTable0x08(1, 1);
-	cMemManager::GetInstance()->Free(indices);
+	cMemorySystem::GetInstance()->Free(indices);
 
 	sMaterialParams params;
 	params.m_blend = 0;
@@ -941,7 +941,7 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 	char* data = 0;
 	if (p_file != 0) {
 		int size = rows * cols << 13;
-		cursor = (char*) cMemManager::GetInstance()->FUN_004a40d0(size, "Temporary file Mip4 data");
+		cursor = (char*) cMemorySystem::GetInstance()->FUN_004a40d0(size, "Temporary file Mip4 data");
 		p_file->FUN_004a2290(cursor, size, 1);
 		data = cursor;
 	}
@@ -954,7 +954,7 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 		slot->m_mesh.m_unk0x00 = (short) quadCount;
 		int material = m_unk0x4a10;
 		slot->m_mesh.m_unk0x04 = material;
-		sModelMesh* mesh = &slot->m_mesh;
+		cRenderGroup* mesh = &slot->m_mesh;
 		mesh->m_unk0x0c = g_renderer->VTable0x44(0xb, (unsigned short) mesh->m_unk0x02, 1, 0);
 		mesh->m_unk0x10 = ib;
 		mesh->m_layers.m_mask = 0;
@@ -1045,7 +1045,7 @@ void cTerrain2::FUN_004c9fa0(cFile* p_file)
 	} while (n != 0);
 
 	if (p_file != 0) {
-		cMemManager::GetInstance()->Free(data);
+		cMemorySystem::GetInstance()->Free(data);
 	}
 }
 
@@ -1077,7 +1077,7 @@ void cTerrain2::FUN_004ca6a0()
 
 		int w = (prev->m_width - 1) / 2 + 1;
 		int h = (prev->m_height - 1) / 2 + 1;
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		sTerrainPoint* data = (sTerrainPoint*) mm->Alloc(h * w * m_tileCount * 8, "MipX sHMapPoint Data");
 		sTerrainTile* tiles = m_tiles;
 		for (int t = 0; t < m_tileCount; t++) {
@@ -1274,7 +1274,7 @@ void cTerrain2::FUN_004caeb0()
 		int level = width + height;
 		int perTile = level * 2;
 		unsigned short* edges =
-			(unsigned short*) cMemManager::GetInstance()->Alloc(m_tileCount * perTile * 2, "Terrain Edge Mip Data");
+			(unsigned short*) cMemorySystem::GetInstance()->Alloc(m_tileCount * perTile * 2, "Terrain Edge Mip Data");
 		int tileIndex = 0;
 		for (int x = 0; x < m_tilesX; x++) {
 			for (int y = 0; y < m_tilesY; y++, tileIndex++) {
@@ -1697,7 +1697,7 @@ void cTerrain2::FUN_004cbb80()
 	}
 
 	int size = m_width * m_height * 2;
-	m_unk0x4a88 = (unsigned short*) cMemManager::GetInstance()->Alloc(size, "Terrain Mod Data");
+	m_unk0x4a88 = (unsigned short*) cMemorySystem::GetInstance()->Alloc(size, "Terrain Mod Data");
 	int result = 1;
 	cFile file(path.m_name, 0, &result);
 	if (result != 0) {
@@ -1742,7 +1742,7 @@ void cTerrain2::FUN_004cbb80()
 	}
 
 	if (FUN_0049a760()->VTable0x14() == 0) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(m_unk0x4a88);
 		m_unk0x4a88 = 0;
 	}
@@ -1965,8 +1965,8 @@ void cTerrain2::FUN_004cc300()
 	m_tiles = new sTerrainTile[m_tileCount];
 
 	int mip0Size = ((m_height / m_tilesY) + 1) * ((m_width / m_tilesX) + 1) * m_tileCount * 8;
-	m_unk0x4ae4 = cMemManager::GetInstance()->Alloc(mip0Size, "Mip0 sHMapPoint Data - loaded");
-	cMemManager* mm = cMemManager::GetInstance();
+	m_unk0x4ae4 = cMemorySystem::GetInstance()->Alloc(mip0Size, "Mip0 sHMapPoint Data - loaded");
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	m_unk0x4a7c = mm->Alloc(m_tileCount * 4, "Texture ordering for terrain - loaded");
 
 	int w = m_width / m_tilesX + 1;
@@ -1974,7 +1974,7 @@ void cTerrain2::FUN_004cc300()
 	for (k = 1; k < m_unk0x4aec; k++) {
 		w = (w - 1) / 2 + 1;
 		h = (h - 1) / 2 + 1;
-		levelData[k] = (int) cMemManager::GetInstance()->Alloc(m_tileCount * h * w * 8, "MipX sHMapPoint Data - loaded");
+		levelData[k] = (int) cMemorySystem::GetInstance()->Alloc(m_tileCount * h * w * 8, "MipX sHMapPoint Data - loaded");
 	}
 
 	levelData[0] = (int) m_unk0x4ae4;
@@ -1998,7 +1998,7 @@ void cTerrain2::FUN_004cc300()
 		if (k + 1 >= m_unk0x1d4) {
 			break;
 		}
-		void* edges = cMemManager::GetInstance()->Alloc(size, "Terrain Edge Mip Data - loaded");
+		void* edges = cMemorySystem::GetInstance()->Alloc(size, "Terrain Edge Mip Data - loaded");
 		edgeData[k] = (int) edges;
 		file.FUN_004a2290(edges, size, 1);
 		w = (w - 1) / 2 + 1;

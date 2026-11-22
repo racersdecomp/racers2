@@ -182,19 +182,19 @@ sListNode* cListPool::AllocAfter(int p_data, sListNode* p_prev)
 }
 
 // FUNCTION: LEGORACERS2 0x5075a0
-cPtrList::cPtrList(cListPool* p_pool, tListCompare p_compare) : m_pool(p_pool), m_compare(p_compare)
+scListPtr::scListPtr(cListPool* p_pool, tListCompare p_compare) : m_pool(p_pool), m_compare(p_compare)
 {
 	Init();
 }
 
 // FUNCTION: LEGORACERS2 0x5075d0
-void cPtrList::Init()
+void scListPtr::Init()
 {
 	m_head = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x5075e0
-sListNode* cPtrList::Insert(int p_data)
+sListNode* scListPtr::Insert(int p_data)
 {
 	if (!m_compare || !m_head) {
 		m_head = m_pool->AllocBefore(p_data, m_head);
@@ -219,7 +219,7 @@ sListNode* cPtrList::Insert(int p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x507670
-void cPtrList::Resort(sListNode* p_node)
+void scListPtr::Resort(sListNode* p_node)
 {
 	if (!m_compare) {
 		return;
@@ -258,13 +258,13 @@ void cPtrList::Resort(sListNode* p_node)
 }
 
 // FUNCTION: LEGORACERS2 0x507720
-int cPtrList::Remove(int p_data)
+int scListPtr::Remove(int p_data)
 {
 	return m_pool->Remove(p_data, &m_head);
 }
 
 // FUNCTION: LEGORACERS2 0x507740
-int cPtrList::RemoveNode(sListNode* p_node)
+int scListPtr::RemoveNode(sListNode* p_node)
 {
 	if (!m_head) {
 		return 0;
@@ -278,13 +278,13 @@ int cPtrList::RemoveNode(sListNode* p_node)
 }
 
 // FUNCTION: LEGORACERS2 0x507770
-int cPtrList::IndexOf(sListNode* p_node)
+int scListPtr::IndexOf(sListNode* p_node)
 {
 	return m_pool->IndexOf(p_node);
 }
 
 // FUNCTION: LEGORACERS2 0x507780
-int cPtrList::GetData(int p_index)
+int scListPtr::GetData(int p_index)
 {
 	return m_pool->GetData(p_index);
 }

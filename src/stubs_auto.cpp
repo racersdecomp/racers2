@@ -40,9 +40,9 @@ sGfSaveBuf g_unk0x561b60;
 // GLOBAL: LEGORACERS2 0x56b950
 int g_unk0x56b950;
 
-// autostub: ?g_unk0x56fb34@@3PAVcCineController@@A
+// autostub: ?g_unk0x56fb34@@3PAVcCinematicGameInterfaceLR2@@A
 // GLOBAL: LEGORACERS2 0x56fb34
-cCineController* g_unk0x56fb34;
+cCinematicGameInterfaceLR2* g_unk0x56fb34;
 
 // autostub: ?g_unk0x570c54@@3PAHA - array size unknown: 1 element (give the size in tools/stub_addresses.txt)
 // GLOBAL: LEGORACERS2 0x570c54
@@ -60,13 +60,13 @@ int g_unk0x572f94;
 // GLOBAL: LEGORACERS2 0x679e30
 cContactBuffer* pCollisionManager;
 
-// autostub: ?pCollisionSystem@@3PAVcUnk0x535fa0@@A
+// autostub: ?pCollisionSystem@@3PAVciCollisionSystem@@A
 // GLOBAL: LEGORACERS2 0x679e34
-cUnk0x535fa0* pCollisionSystem;
+ciCollisionSystem* pCollisionSystem;
 
-// autostub: ?g_unk0x679e38@@3PAVcUnk0x679e38@@A
+// autostub: ?g_unk0x679e38@@3PAVscPartitioner@@A
 // GLOBAL: LEGORACERS2 0x679e38
-cUnk0x679e38* g_unk0x679e38;
+scPartitioner* g_unk0x679e38;
 
 // autostub: ?g_unk0x6ff034@@3PAUsVec3@@A
 // GLOBAL: LEGORACERS2 0x6ff034
@@ -76,13 +76,13 @@ sVec3* g_unk0x6ff034;
 // GLOBAL: LEGORACERS2 0x6ff038
 sVec3* g_unk0x6ff038;
 
-// autostub: ?g_unk0x6ff03c@@3PAVcUnk0x4d7eb0@@A
+// autostub: ?g_unk0x6ff03c@@3PAVcCollisionObject@@A
 // GLOBAL: LEGORACERS2 0x6ff03c
-cUnk0x4d7eb0* g_unk0x6ff03c;
+cCollisionObject* g_unk0x6ff03c;
 
-// autostub: ?g_unk0x6ff040@@3PAVcUnk0x4d7eb0@@A
+// autostub: ?g_unk0x6ff040@@3PAVcCollisionObject@@A
 // GLOBAL: LEGORACERS2 0x6ff040
-cUnk0x4d7eb0* g_unk0x6ff040;
+cCollisionObject* g_unk0x6ff040;
 
 // autostub: ?g_unk0x6ff400@@3PAGA
 // GLOBAL: LEGORACERS2 0x6ff400
@@ -93,9 +93,9 @@ extern const float g_unk0x531560 = 0;
 
 // ---- Functions ----
 
-// autostub: ?FUN_004047a0@cUnk0x535fa0@@QAEHPAUsUnk0x4f4eb0@@@Z
+// autostub: ?FUN_004047a0@ciCollisionSystem@@QAEHPAUsUnk0x4f4eb0@@@Z
 // STUB: LEGORACERS2 0x4047a0
-int cUnk0x535fa0::FUN_004047a0(sUnk0x4f4eb0*)
+int ciCollisionSystem::FUN_004047a0(sUnk0x4f4eb0*)
 {
 	return 0;
 }
@@ -130,14 +130,20 @@ _AMMediaType* __stdcall CreateMediaType(const _AMMediaType*)
 	return 0;
 }
 
-// autostub: ?VTable0x04@cCineController@@UAEXXZ - not annotated (tools/stub_addresses.txt)
-// Slots 1 and 2 of cCineController are the shared empty function 0x479030.
-void cCineController::VTable0x04()
+// autostub: ?VTable0x04@cCinematicGameInterfaceLR2@@UAEXXZ - not annotated (tools/stub_addresses.txt)
+// Slots 1 and 2 of cCinematicGameInterfaceLR2 are the shared empty function 0x479030.
+void cCinematicGameInterfaceLR2::VTable0x04()
 {
 }
 
-// autostub: ?VTable0x08@cCineController@@UAEXXZ
-void cCineController::VTable0x08()
+// autostub: ?VTable0x08@cCinematicGameInterfaceLR2@@UAEXXZ
+void cCinematicGameInterfaceLR2::VTable0x08()
+{
+}
+
+// autostub: ?FUN_00479030@cCinematicOperator@@QAEXXZ - not annotated (tools/stub_addresses.txt)
+// Shared bare ret at 0x479030 (annotated elsewhere).
+void cCinematicOperator::FUN_00479030()
 {
 }
 
@@ -147,28 +153,22 @@ int cDisplay::VTable0x164(int, int, int)
 	return 0;
 }
 
-// autostub: ?VTable0x44@cLR2App@@UAEXXZ - not annotated (tools/stub_addresses.txt)
-// Placeholder virtual functions (unannotated, see above). cLR2App slots whose functions (0x479030, 0x486a70) are shared with other classes.
-void cLR2App::VTable0x44()
+// autostub: ?VTable0x44@cLegoRacer2Application@@UAEXXZ - not annotated (tools/stub_addresses.txt)
+// Placeholder virtual functions (unannotated, see above). cLegoRacer2Application slots whose functions (0x479030, 0x486a70) are shared with other classes.
+void cLegoRacer2Application::VTable0x44()
 {
 }
 
-// autostub: ?VTable0x48@cLR2App@@UAEXXZ
-void cLR2App::VTable0x48()
+// autostub: ?VTable0x48@cLegoRacer2Application@@UAEXXZ
+void cLegoRacer2Application::VTable0x48()
 {
 }
 
-// autostub: ?VTable0x54@cPickup@@UAEMXZ - not annotated (tools/stub_addresses.txt)
+// autostub: ?VTable0x54@cLegoWeapon@@UAEMXZ - not annotated (tools/stub_addresses.txt)
 // 0x4ba130 (folded with cCamera::VTable0x58: return 0.0f).
-float cPickup::VTable0x54()
+float cLegoWeapon::VTable0x54()
 {
 	return 0;
-}
-
-// autostub: ?FUN_00479030@sCineSlot@@QAEXXZ - not annotated (tools/stub_addresses.txt)
-// Shared bare ret at 0x479030 (annotated elsewhere).
-void sCineSlot::FUN_00479030()
-{
 }
 
 // autostub: ??0sSaveCell@@QAE@XZ - not annotated (tools/stub_addresses.txt)

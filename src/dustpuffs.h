@@ -9,9 +9,9 @@
 // Owned by the effects manager (cEffectsManager::m_unk0x78) and updated by the particle pool.
 // SIZE 0x810
 // VTABLE: LEGORACERS2 0x532c68
-class cDustPuffs : public cUnk0x67a318Client {
+class cEffectDustPuffs : public cUnk0x67a318Client {
 public:
-	cDustPuffs();
+	cEffectDustPuffs();
 
 	void Initialise();        // init
 	int VTable0x04();         // update

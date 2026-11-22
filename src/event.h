@@ -63,9 +63,9 @@ public:
 // Type 1: a camera shot (the parser's "$shot"). Its state is the 0x5c bytes at +0x10.
 // SIZE 0x7c
 // VTABLE: LEGORACERS2 0x53336c
-class cEvent0x53336c : public cEvent {
+class cCinematicEvent : public cEvent {
 public:
-	cEvent0x53336c(sEventDesc* p_desc);
+	cCinematicEvent(sEventDesc* p_desc);
 	void VTable0x00();
 	void VTable0x04();
 	void VTable0x08();
@@ -83,9 +83,9 @@ public:
 
 // Type 2.
 // VTABLE: LEGORACERS2 0x53337c
-class cEvent0x53337c : public cEvent {
+class cTextBoxEvent : public cEvent {
 public:
-	cEvent0x53337c(sEventDesc* p_desc);
+	cTextBoxEvent(sEventDesc* p_desc);
 	void VTable0x00();
 	void VTable0x04();
 
@@ -96,9 +96,9 @@ public:
 
 // Type 3.
 // VTABLE: LEGORACERS2 0x53338c
-class cEvent0x53338c : public cEvent {
+class cAnimationEvent : public cEvent {
 public:
-	cEvent0x53338c(sEventDesc* p_desc);
+	cAnimationEvent(sEventDesc* p_desc);
 	void VTable0x00();
 	void VTable0x0c(float p_scale);
 
@@ -110,9 +110,9 @@ public:
 
 // Type 4.
 // VTABLE: LEGORACERS2 0x53339c
-class cEvent0x53339c : public cEvent {
+class cExpressionEvent : public cEvent {
 public:
-	cEvent0x53339c(sEventDesc* p_desc);
+	cExpressionEvent(sEventDesc* p_desc);
 	void VTable0x00();
 	void VTable0x0c(float p_scale);
 

@@ -14,10 +14,10 @@ void FUN_004b95e0(); // create the singletons
 
 cUnk0x4fa8f0* FUN_004b97f0(cUnk0x4fa8f0* p_buffer);
 // FUN_004b9810, FUN_004b9850, FUN_004b9870: declared in stubs.h (with int handles)
-void FUN_004b9830(cUnk0x4d7eb0* p_body);
+void FUN_004b9830(cCollisionObject* p_body);
 int FUN_004b9890(cUnk0x4fa8f0** p_buffer);
 cUnk0x4fa8f0* FUN_004b98b0(int p_source);
 void FUN_004b98d0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d);
-// FUN_004b9900: cUnk0x535fa0::FUN_004b9900 (collision.h)
+// FUN_004b9900: ciCollisionSystem::FUN_004b9900 (collision.h)
 
 #endif // UNK679E34_H

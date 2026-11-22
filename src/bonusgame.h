@@ -9,17 +9,17 @@
 #include "hullmodel.h"
 #include "overlay.h"
 #include "gmglobals.h"
-#include "gamemanager.h" // sWideName, sGameSettings (the record table)
+#include "gamemanager.h" // sPlayerName, sGameSettings (the record table)
 
 #include "objectlist.h"
 #include "soundmanager.h"
 #include "unk554490.h"
 #include "window.h" // FUN_004b4a60 / FUN_004b4a80 (command-line switches)
 
-class cSkelMobile; // skelmobile.h
-typedef cSkelMobile cBonusPerson; // (bonussupport.h)
+class cWalkerSkeleton; // skelmobile.h
+typedef cWalkerSkeleton cBonusPerson; // (bonussupport.h)
 #include "weapon.h"
-// The object behind g_unk0x554490 is cVoicePlayer (voiceplayer.h).
+// The object behind g_unk0x554490 is cNPCTextManager (voiceplayer.h).
 
 // Unit 0x4964d0 - 0x4982a0: the base class of the bonus games ("cBonusGame" is a guess; the name
 // of its vtable 0x534574 is unknown) and its shared HUD, state machine and pickup handling. The
@@ -37,51 +37,51 @@ extern float g_unk0x5790cc;
 // Config table of the game manager (g_unk0x554480 + 0x64): one entry per id, each a few floats.
 class cBonusConfig {
 public:
-	inline int* FUN_0042dd40(int p_id); // = cHudPositions (hud.h; inline in bonusgame.cpp)
+	inline int* FUN_0042dd40(int p_id); // = cHUDPositions (hud.h; inline in bonusgame.cpp)
 };
 
 class cCutsceneTarget; // cutscene.h
 
-// g_unk0x554480 is the HUD manager cHudManager (hud.h; its m_positions at 0x64 is cBonusConfig here).
+// g_unk0x554480 is the HUD manager cHUDManager (hud.h; its m_positions at 0x64 is cBonusConfig here).
 
 // g_unk0x554470: cUnk0x554470 (cutscene.h). g_unk0x554484: cUnk0x554484 (startlights.h).
-// g_unk0x5544a0: cSecondaryFXManager (its m_unk0x58 is the cScreenFade). FUN_0047f990 returns the
+// g_unk0x5544a0: cSecondaryEffectsManager (its m_unk0x58 is the cEffectScreenFades). FUN_0047f990 returns the
 // cCutscene (cBonusSound, bonussupport.h).
 
 struct sUnk0x5544c4 {
 	char m_unk0x00[0x0c]; // 0x00
-	sFont* m_unk0x0c;     // 0x0c
+	cFont* m_unk0x0c;     // 0x0c
 };
 
 // One record of the table behind gpGameData + 0x244: five ints and a time.
 struct sBonusRecord {
-	sWideName m_name; // 0x00 the player's name (sGameSettings::m_controls.m_names[0])
+	sPlayerName m_name; // 0x00 the player's name (sGameSettings::m_controls.m_names[0])
 	float m_unk0x14;  // 0x14 best time
 };
 
 class cBonusPickup; // bonuspickup.h
 
-// Hud sprite / text setup struct passed to cBonusGame::FUN_00497a90 by the derived games.
+// Hud sprite / text setup struct passed to cBonusGameManager::FUN_00497a90 by the derived games.
 struct sBonusHudSetup {
-	sOverlaySprite** m_unk0x00; // 0x00 -> 0x104
-	sOverlaySprite* m_unk0x04;  // 0x04 -> 0x108
-	sOverlaySprite** m_unk0x08; // 0x08 -> 0x10c
-	sOverlaySprite* m_unk0x0c;  // 0x0c -> 0x110
-	sOverlaySprite* m_unk0x10;  // 0x10 -> 0x114
-	sOverlaySprite* m_unk0x14;  // 0x14 -> 0x118
-	cOverlayText* m_unk0x18;    // 0x18 -> 0x11c
+	cOverlay** m_unk0x00; // 0x00 -> 0x104
+	cOverlay* m_unk0x04;  // 0x04 -> 0x108
+	cOverlay** m_unk0x08; // 0x08 -> 0x10c
+	cOverlay* m_unk0x0c;  // 0x0c -> 0x110
+	cOverlay* m_unk0x10;  // 0x10 -> 0x114
+	cOverlay* m_unk0x14;  // 0x14 -> 0x118
+	cTextString* m_unk0x18;    // 0x18 -> 0x11c
 	int m_unk0x1c;              // 0x1c -> 0x124
 };
 
 // Base of the bonus-game objects (vtable 0x534574, constructor 0x496700). The name is a guess.
-// Derived classes: 0x495480 (cBonusDino), 0x495680 (cBonusArctic), 0x4985e0 (cBonusPeople),
+// Derived classes: 0x495480 (cAdventurersBonusGame), 0x495680 (cArcticBonusGame), 0x4985e0 (cSandyBonusGame),
 // 0x498420 and 0x4982c0. SIZE 0x15c.
 // VTABLE: LEGORACERS2 0x534574
-class cBonusGame : public cObject {
+class cBonusGameManager : public cObject {
 public:
 	void FUN_004aa790() {}
-	cBonusGame();          // 0x496700
-	virtual ~cBonusGame(); // 0x496750 (body), 0x496730 (deleting)
+	cBonusGameManager();          // 0x496700
+	virtual ~cBonusGameManager(); // 0x496750 (body), 0x496730 (deleting)
 	virtual void FUN_004a2f10();             // 0x496860
 	virtual int VTable0x18(float p_time);    // 0x496e70: state machine step
 	virtual void FUN_004a2fe0();             // 0x496e10
@@ -136,7 +136,7 @@ public:
 	int m_unk0x94;                  // 0x94
 	union {
 		cBonusPickup* m_unk0x98[16]; // 0x98
-		cBonusPerson* m_people[16];  // 0x98 (cBonusPeople: the people to collect)
+		cBonusPerson* m_people[16];  // 0x98 (cSandyBonusGame: the people to collect)
 	};
 	int m_unk0xd8;                  // 0xd8: number of pickups
 	const char* m_unk0xdc;          // 0xdc: pickup model file name
@@ -148,14 +148,14 @@ public:
 	cBonusSound* m_unk0xf4;         // 0xf4
 	int m_unk0xf8;                  // 0xf8: state
 	float m_unk0xfc;                // 0xfc
-	cOverlayText* m_unk0x100;       // 0x100
-	sOverlaySprite** m_unk0x104;    // 0x104
-	sOverlaySprite* m_unk0x108;     // 0x108
-	sOverlaySprite** m_unk0x10c;    // 0x10c
-	sOverlaySprite* m_unk0x110;     // 0x110
-	sOverlaySprite* m_unk0x114;     // 0x114
-	sOverlaySprite* m_unk0x118;     // 0x118
-	cOverlayText* m_unk0x11c;       // 0x11c
+	cTextString* m_unk0x100;       // 0x100
+	cOverlay** m_unk0x104;    // 0x104
+	cOverlay* m_unk0x108;     // 0x108
+	cOverlay** m_unk0x10c;    // 0x10c
+	cOverlay* m_unk0x110;     // 0x110
+	cOverlay* m_unk0x114;     // 0x114
+	cOverlay* m_unk0x118;     // 0x118
+	cTextString* m_unk0x11c;       // 0x11c
 	float m_unk0x120;               // 0x120
 	int m_unk0x124;                 // 0x124
 	int m_unk0x128;                 // 0x128
@@ -173,14 +173,14 @@ public:
 	int m_unk0x158;                 // 0x158
 };
 
-// Slot 0x68 (0x4984f0, in the unit of cBonusMars) is shared by several bonus games. The original
+// Slot 0x68 (0x4984f0, in the unit of cMarsBonusGame) is shared by several bonus games. The original
 // source probably had a common class for it; the name is a guess.
-class cBonusCollectGame : public cBonusGame {
+class cBonusCollectGame : public cBonusGameManager {
 public:
 	virtual void VTable0x68(cBonusPickup* p_pickup);
 };
 
-cBonusGame* FUN_00496760(int p_type);
+cBonusGameManager* FUN_00496760(int p_type);
 int FUN_00498270(int p_index);
 
 struct sHudFontHolder; // gameview.h

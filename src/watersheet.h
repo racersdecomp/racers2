@@ -132,7 +132,7 @@ public:
 	sWaterSheetSample* m_unk0xb8;      // 0xb8
 	cIndexBufferView* m_unk0xbc[4];    // 0xbc index buffers, one per level of detail
 	cVertexBufferView* m_unk0xcc;      // 0xcc
-	sModelMesh* m_unk0xd0;        // 0xd0
+	cRenderGroup* m_unk0xd0;        // 0xd0
 	sWaterSheetDesc m_desc;            // 0xd4
 	unsigned char m_unk0x2a8[0x100];   // 0x2a8
 };

@@ -5,10 +5,10 @@
 
 #include "secondaryfxmanager.h"
 
-// The empty destructor is the shared bare ret 0x479030 (cSecondaryFXManager::FUN_004aa790 carries the annotation).
-inline sCineSlot::~sCineSlot()
+// The empty destructor is the shared bare ret 0x479030 (cSecondaryEffectsManager::FUN_004aa790 carries the annotation).
+inline cCinematicOperator::~cCinematicOperator()
 {
-	((cSecondaryFXManager*) this)->cSecondaryFXManager::FUN_004aa790();
+	((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::FUN_004aa790();
 }
 
 // Unit 0x45b890 - 0x45c230. Static initialisers: 2 pi (0x45b890/0x45b8a0) and g_unk0x56f950
@@ -32,31 +32,31 @@ struct sDescData {
 sDescData g_unk0x56f950;
 
 // GLOBAL: LEGORACERS2 0x56f988
-cCinematicManager* g_unk0x56f988;
+cCinematicDirector* g_unk0x56f988;
 
 // FUNCTION: LEGORACERS2 0x45b920
-cCinematicManager::cCinematicManager()
+cCinematicDirector::cCinematicDirector()
 	: cObject(9, (sObjectDesc*) &g_unk0x56f950, 0)
 {
-	m_unk0x58 = new sCineState;
+	m_unk0x58 = new cCinematicDirectorImp;
 	m_unk0x58->m_unk0x000 = 0;
 	m_unk0x58->m_cameraCount = 0;
 }
 
 // SYNTHETIC: LEGORACERS2 0x45b9b0
-// cCinematicManager::`scalar deleting destructor'
+// cCinematicDirector::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x45b9d0
-cCinematicManager::~cCinematicManager()
+cCinematicDirector::~cCinematicDirector()
 {
 	delete m_unk0x58;
 }
 
 // FUNCTION: LEGORACERS2 0x45ba20
-cCinematicManager* cCinematicManager::FUN_0045ba20()
+cCinematicDirector* cCinematicDirector::FUN_0045ba20()
 {
 	if (!g_unk0x56f988) {
-		g_unk0x56f988 = new cCinematicManager;
+		g_unk0x56f988 = new cCinematicDirector;
 		g_unk0x56f988->FUN_004a2f10();
 		g_unk0x56f988->m_flags |= 0x400000;
 	}
@@ -65,7 +65,7 @@ cCinematicManager* cCinematicManager::FUN_0045ba20()
 }
 
 // FUNCTION: LEGORACERS2 0x45ba70
-void cCinematicManager::FUN_0045ba70()
+void cCinematicDirector::FUN_0045ba70()
 {
 	if (g_unk0x56f988) {
 		g_unk0x56f988->FUN_004a2fe0();
@@ -75,10 +75,10 @@ void cCinematicManager::FUN_0045ba70()
 }
 
 // FUNCTION: LEGORACERS2 0x45baa0
-void cCinematicManager::FUN_004a2f10()
+void cCinematicDirector::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		m_unk0x58->m_unk0x000 = new cCineController;
+		m_unk0x58->m_unk0x000 = new cCinematicGameInterfaceLR2;
 		m_unk0x58->m_unk0x000->VTable0x04();
 		g_unk0x56fb34 = m_unk0x58->m_unk0x000;
 	}
@@ -91,7 +91,7 @@ void cCinematicManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x45bb20
-void cCinematicManager::FUN_004a2fe0()
+void cCinematicDirector::FUN_004a2fe0()
 {
 	cObject::FUN_004a2fe0();
 	m_unk0x58->m_unk0x000->VTable0x08();
@@ -100,7 +100,7 @@ void cCinematicManager::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x45bb60
-void cCinematicManager::FUN_0045bb60(cCinematicCamera* p_camera)
+void cCinematicDirector::FUN_0045bb60(cCinematicCamera* p_camera)
 {
 	if (m_unk0x58->m_cameraCount < 0x40) {
 		m_unk0x58->m_cameras[m_unk0x58->m_cameraCount] = p_camera;
@@ -109,10 +109,10 @@ void cCinematicManager::FUN_0045bb60(cCinematicCamera* p_camera)
 }
 
 // FUNCTION: LEGORACERS2 0x45bb90
-void sCineState::FUN_0045bb90()
+void cCinematicDirectorImp::FUN_0045bb90()
 {
 	m_slotCount = m_unk0x000->VTable0x0c();
-	sCineSlot* slot = m_slots;
+	cCinematicOperator* slot = m_slots;
 	for (int i = 0; i < m_slotCount; i++, slot++) {
 		slot->m_unk0x04 = (cCineSlotObject*) m_unk0x000->VTable0x10(i);
 		slot->m_entry = g_unk0x56fa28;
@@ -121,9 +121,9 @@ void sCineState::FUN_0045bb90()
 }
 
 // FUNCTION: LEGORACERS2 0x45bc10
-void cCinematicManager::FUN_0045bc10(int p_slot, int p_mode)
+void cCinematicDirector::FUN_0045bc10(int p_slot, int p_mode)
 {
-	sCineSlot* slot = &m_unk0x58->m_slots[p_slot];
+	cCinematicOperator* slot = &m_unk0x58->m_slots[p_slot];
 	if (slot->m_unk0x00 != p_mode) {
 		slot->m_unk0x00 = p_mode;
 		if (!p_mode) {
@@ -147,20 +147,20 @@ void cCinematicManager::FUN_0045bc10(int p_slot, int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x45bca0
-void cCinematicManager::FUN_0045bca0(int p_slot, float p_value)
+void cCinematicDirector::FUN_0045bca0(int p_slot, float p_value)
 {
 	m_unk0x58->m_slots[p_slot].m_unk0x8c = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x45bcc0
-void cCinematicManager::FUN_0045bcc0(int p_slot, sCineEntry* p_entry)
+void cCinematicDirector::FUN_0045bcc0(int p_slot, sCineEntry* p_entry)
 {
 	m_unk0x58->m_slots[p_slot].m_entry = *p_entry;
 	m_unk0x58->m_slots[p_slot].FUN_0045ca30();
 }
 
 // FUNCTION: LEGORACERS2 0x45bcf0
-int cCinematicManager::FUN_0045bcf0(int p_arg)
+int cCinematicDirector::FUN_0045bcf0(int p_arg)
 {
 	int i;
 	int result = 0;
@@ -187,7 +187,7 @@ int cCinematicManager::FUN_0045bcf0(int p_arg)
 }
 
 // FUNCTION: LEGORACERS2 0x45bda0
-int sCineState::FUN_0045bda0(int p_slot, sCineEntry* p_entry)
+int cCinematicDirectorImp::FUN_0045bda0(int p_slot, sCineEntry* p_entry)
 {
 	if (m_slots[p_slot].m_entry.m_unk0x50 && m_slots[p_slot].m_entry.m_unk0x50 == p_entry->m_unk0x50) {
 		return 0;
@@ -200,7 +200,7 @@ int sCineState::FUN_0045bda0(int p_slot, sCineEntry* p_entry)
 // it) and is nearest to it. Stores the quantised distances of the winner (to the object / to the
 // look-ahead point) in m_unk0xc18 / m_unk0xc1c.
 // FUNCTION: LEGORACERS2 0x45bdd0
-cCinematicCamera* sCineState::FUN_0045bdd0(sCineEntry* p_entry)
+cCinematicCamera* cCinematicDirectorImp::FUN_0045bdd0(sCineEntry* p_entry)
 {
 	float bestDist = g_unk0x5322e8;
 	float bestAhead = g_unk0x5322e8;
@@ -252,7 +252,7 @@ cCinematicCamera* sCineState::FUN_0045bdd0(sCineEntry* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x45bfb0
-void sCineState::FUN_0045bfb0()
+void cCinematicDirectorImp::FUN_0045bfb0()
 {
 	if (m_sortedCount > 1) {
 		for (int i = 1; i < m_sortedCount; i++) {
@@ -272,7 +272,7 @@ void sCineState::FUN_0045bfb0()
 }
 
 // FUNCTION: LEGORACERS2 0x45c010
-void sCineState::FUN_0045c010(int p_slot)
+void cCinematicDirectorImp::FUN_0045c010(int p_slot)
 {
 	m_sortedCount = m_unk0x000->VTable0x14(p_slot, 0x10, m_entries);
 	FUN_0045bfb0();
@@ -307,7 +307,7 @@ void sCineState::FUN_0045c010(int p_slot)
 }
 
 // FUNCTION: LEGORACERS2 0x45c100
-void sCineState::FUN_0045c100(int p_slot)
+void cCinematicDirectorImp::FUN_0045c100(int p_slot)
 {
 	sCineEntry* entry = &m_slots[p_slot].m_entry;
 	if (entry->m_unk0x00 != 4) {
@@ -322,7 +322,7 @@ void sCineState::FUN_0045c100(int p_slot)
 }
 
 // FUNCTION: LEGORACERS2 0x45c160
-void sCineState::FUN_0045c160(sCineEntry* p_entry)
+void cCinematicDirectorImp::FUN_0045c160(sCineEntry* p_entry)
 {
 	static const int s_table[3][3] = {{7, 7, 7}, {7, 7, 7}, {7, 7, 7}};
 
@@ -333,7 +333,7 @@ void sCineState::FUN_0045c160(sCineEntry* p_entry)
 		return;
 	}
 
-	cUnk0x45dc40* spline = p_entry->m_unk0x50->FUN_0045b5c0();
+	cCinematicSpline* spline = p_entry->m_unk0x50->FUN_0045b5c0();
 	if (spline) {
 		p_entry->m_unk0x48 = spline;
 		p_entry->m_unk0x00 = 8;
@@ -348,7 +348,7 @@ void sCineState::FUN_0045c160(sCineEntry* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x45c1d0
-int sCineState::FUN_0045c1d0(float p_value)
+int cCinematicDirectorImp::FUN_0045c1d0(float p_value)
 {
 	if (g_unk0x5322e8 * 0.6f > p_value) {
 		return 0;
@@ -363,7 +363,7 @@ int sCineState::FUN_0045c1d0(float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x45c210
-int cCinematicManager::FUN_0045c210(int p_slot)
+int cCinematicDirector::FUN_0045c210(int p_slot)
 {
 	return m_unk0x58->m_slots[p_slot].m_unk0x00;
 }

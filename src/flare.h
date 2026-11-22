@@ -10,7 +10,7 @@
 #include <math.h>
 #include <string.h>
 
-// sFlareDesc and the flare list cUnk0x477170: flarelist.h. The owner of the flare list (pointer at
+// sFlareDesc and the flare list cEffectFlares: flarelist.h. The owner of the flare list (pointer at
 // 0x55449c) is the effects manager (effectsmanager.h).
 typedef cEffectsManager cUnk0x55449c;
 

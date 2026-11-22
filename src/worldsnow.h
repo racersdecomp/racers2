@@ -8,9 +8,9 @@
 
 // Unit 0x46d7d0 - 0x46eba0: the snow weather effect (factory string "cWorldSnow", textures
 // "game data\arctic\textures\snowflakes\snowflake1.tga" / "snowflake2.tga", the pool block is
-// tagged "Snow particles"). cWorldSnow (vtable 0x532af4) is a game object that makes one cSnow per
-// active camera (up to four), exactly like the rain's cWorldRain (worktree u4, worldrain.h); each
-// cSnow keeps a cloud of flakes taken from the particle pool (g_unk0x67a318) in a 50 unit box
+// tagged "Snow particles"). cWorldSnowManager (vtable 0x532af4) is a game object that makes one cWorldSnow per
+// active camera (up to four), exactly like the rain's cWorldRainManager (worktree u4, worldrain.h); each
+// cWorldSnow keeps a cloud of flakes taken from the particle pool (g_unk0x67a318) in a 50 unit box
 // around the camera, drawn as pool sprites in two halves (one texture per half), plus 15
 // screen-space overlay sprites ("snow on the lens") that spin and fade. The class names are guesses.
 
@@ -25,7 +25,7 @@ struct sSnowSlot {
 	void FUN_0046d880(float p_aspect); // restart at a random position
 	float FUN_0046d7f0();              // random screen coordinate
 
-	sOverlaySprite* m_sprite; // 0x00
+	cOverlay* m_sprite; // 0x00
 	int m_age;                // 0x04 updates since the last change of m_target
 	int m_cur;                // 0x08 current sideways drift
 	int m_target;             // 0x0c
@@ -34,21 +34,21 @@ struct sSnowSlot {
 	float m_spin;             // 0x18 rotation speed factor, -1 - 1
 };
 
-// Description of a cWorldSnow record: the common head followed by the number of flakes and a mode.
+// Description of a cWorldSnowManager record: the common head followed by the number of flakes and a mode.
 // SIZE 0x3c
 struct sWorldSnowDesc : public sObjectDescHeader {
 	sWorldSnowDesc() : sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)) {}
 
 	int m_numFlakes; // 0x34
-	int m_mode;      // 0x38 copied to cSnow::m_mode
+	int m_mode;      // 0x38 copied to cWorldSnow::m_mode
 };
 
 // VTABLE: LEGORACERS2 0x532ad8
 // SIZE 0x200
-class cSnow : public cUnk0x67a318Client {
+class cWorldSnow : public cUnk0x67a318Client {
 public:
-	cSnow(sWorldSnowDesc* p_desc, cObject* p_owner);
-	~cSnow() {}
+	cWorldSnow(sWorldSnowDesc* p_desc, cObject* p_owner);
+	~cWorldSnow() {}
 
 	void Initialise();        // 0x46da20 init
 	int VTable0x04();         // 0x46dcd0 update
@@ -79,18 +79,18 @@ public:
 
 // VTABLE: LEGORACERS2 0x532af4
 // SIZE 0xa8
-class cWorldSnow : public cObject {
+class cWorldSnowManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cWorldSnow(sObjectDesc* p_desc);
+	cWorldSnowManager(sObjectDesc* p_desc);
 
 	void FUN_004a2f10();          // slot 4 (0x46e9b0): create the cSnows
 	int VTable0x18(float p_time); // slot 6 (0x46d6f0 in the rain unit, same code): update them
 	void FUN_004a2fe0();          // slot 7 (0x46eb00): destroy them
 	void FUN_004aa790();          // slot 12 (0x46ead0, shared with the rain): queue them for drawing
 
-	cSnow* m_snow[4];       // 0x58
+	cWorldSnow* m_snow[4];       // 0x58
 	int m_count;            // 0x68
 	sWorldSnowDesc m_desc;  // 0x6c
 };

@@ -4,7 +4,7 @@
 #include "effectsmanager.h"
 #include "particlepool.h"
 
-// Unit 0x4774e0 - 0x4780f0: cGeyser, a particle effect (the five-slot client interface of
+// Unit 0x4774e0 - 0x4780f0: cGeyserObject, a particle effect (the five-slot client interface of
 // particlepool.h) that throws up to 128 particles in a fountain. Eight of them are created up front
 // by cUnk0x477fd0 (effectsmanager.h, the effects manager's m_unk0x7c); the object factory "cGeyser"
 // (0x532f70) only starts the next free one from the description (0x477520).
@@ -50,9 +50,9 @@ struct sGeyserParticle {
 
 // SIZE 0x298
 // VTABLE: LEGORACERS2 0x532f80
-class cGeyser : public cUnk0x67a318Client {
+class cGeyserObject : public cUnk0x67a318Client {
 public:
-	cGeyser(); // 0x477550, out of line (the effects manager creates the eight with an array new)
+	cGeyserObject(); // 0x477550, out of line (the effects manager creates the eight with an array new)
 
 	void Initialise();        // 0x4775a0 init
 	int VTable0x04();         // 0x477830 update

@@ -85,34 +85,34 @@ sMobileDescInit g_unk0x573fb0 = sWeaponDescInit(sMobileDescInit(sObjectDescHeade
 	sFileName("game data\\common\\weapons\\corkscrew\\models\\corkscrew_rocket.md2"), 0), "Weapon slizer");
 
 // FUNCTION: LEGORACERS2 0x483a50
-cCorkscrew::cCorkscrew(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+cWeaponCorkScrew::cWeaponCorkScrew(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = 4;
 	m_unk0x218[0] = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x483ac0
-int cCorkscrew::VTable0x50()
+int cWeaponCorkScrew::VTable0x50()
 {
 	return sizeof(*this);
 }
 
 // FUNCTION: LEGORACERS2 0x483ad0
-float cCorkscrew::VTable0x54()
+float cWeaponCorkScrew::VTable0x54()
 {
 	return g_unk0x53365c + g_unk0x533660;
 }
 
 // SYNTHETIC: LEGORACERS2 0x483ae0
-// cCorkscrew::`scalar deleting destructor'
+// cWeaponCorkScrew::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x483b00
-cCorkscrew::~cCorkscrew()
+cWeaponCorkScrew::~cWeaponCorkScrew()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x483b20
-void cCorkscrew::FUN_004a2f10()
+void cWeaponCorkScrew::FUN_004a2f10()
 {
 	// The drill and the spinner are named after the weapon.
 	strcpy(g_unk0x573eb8.m_head.m_parentName.m_name, m_name.m_name);
@@ -203,8 +203,8 @@ void cCorkscrew::FUN_004a2f10()
 		m_flags |= 2;
 	}
 
-	FUN_004b9830((cUnk0x4d7eb0*) cMobileBody::m_unk0x08);
-	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x208->cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobileBody::m_unk0x08);
 	unsigned int& flags = m_flags;
 	flags = (flags & 0xffe09fff) | 0x8000;
 	m_unk0x1f4->FUN_004a2f10();
@@ -255,10 +255,10 @@ void cCorkscrew::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4845b0
-void cCorkscrew::FUN_004a2fe0()
+void cWeaponCorkScrew::FUN_004a2fe0()
 {
-	FUN_004b9830((cUnk0x4d7eb0*) cMobileBody::m_unk0x08);
-	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x208->cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobileBody::m_unk0x08);
 	m_unk0x1f8->FUN_004a2fe0();
 	m_unk0x1f4->FUN_004a2fe0();
 	m_unk0x208->FUN_004a2fe0();
@@ -288,16 +288,16 @@ void cCorkscrew::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x4846c0
-void cCorkscrew::VTable0x58(int p_owner)
+void cWeaponCorkScrew::VTable0x58(int p_owner)
 {
 	cWeapon::VTable0x58(p_owner);
 	int owner = m_unk0x190->m_unk0x60;
 	// match-only: the store goes through a pointer so the body load after it stays below it (Q6).
 	int* slot = &CS_I32(0xf4);
 	*slot = owner;
-	FUN_004b9830((cUnk0x4d7eb0*) cMobileBody::m_unk0x08);
-	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x1f4->cMobileBody::m_unk0x08);
-	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x208->cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x1f4->cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobileBody::m_unk0x08);
 	sCorkColour c;
 	c.m_r = 0xff;
 	c.m_g = 0xff;
@@ -313,7 +313,7 @@ void cCorkscrew::VTable0x58(int p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x484750
-void cCorkscrew::VTable0x5c()
+void cWeaponCorkScrew::VTable0x5c()
 {
 	m_unk0x184 = 4;
 	m_unk0x19c = 0.0f;
@@ -359,10 +359,10 @@ void cCorkscrew::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x484960
-void cCorkscrew::VTable0x60()
+void cWeaponCorkScrew::VTable0x60()
 {
-	FUN_004b9830((cUnk0x4d7eb0*) cMobileBody::m_unk0x08);
-	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x208->cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobileBody::m_unk0x08);
 
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -411,7 +411,7 @@ void cCorkscrew::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x484a60
-int cCorkscrew::VTable0x18(float p_time)
+int cWeaponCorkScrew::VTable0x18(float p_time)
 {
 	int result = cWeapon::VTable0x18(p_time);
 	cCorkInputDevice* device;
@@ -422,7 +422,7 @@ int cCorkscrew::VTable0x18(float p_time)
 	if (m_unk0x190->m_unk0x68 != 1) {
 		device = 0;
 	} else {
-		cControllerRecord* record = gpControlInterface->FUN_004b7f60(m_unk0x190, 0, 0, 1);
+		cController* record = gpControlInterface->FUN_004b7f60(m_unk0x190, 0, 0, 1);
 		if (!record) {
 			device = 0;
 		} else {
@@ -554,7 +554,7 @@ int cCorkscrew::VTable0x18(float p_time)
 		if (m_unk0x19c > 5.0f || m_unk0x1a4) {
 			FUN_00485240();
 			VTable0x60();
-			((cUnk0x4731f0*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
+			((cExplosionManager*) g_unk0x55449c->m_unk0x64)->FUN_00474010(&m_pos, 1.0f, 15.0f, 2.65f, 0.0f, m_unk0x1fc, m_unk0x200, 0);
 			((cCorkSpawnerView*) g_unk0x55449c->m_unk0x64)->FUN_00473f80(&m_pos, 1.0f);
 
 			if (m_unk0x1a4 && gpRenderer->m_unk0x4d0 >= 4) {
@@ -575,7 +575,7 @@ int cCorkscrew::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x485110
-void cCorkscrew::FUN_004aa790()
+void cWeaponCorkScrew::FUN_004aa790()
 {
 	sCorkQuad* quad = m_unk0x22c;
 	cObject::FUN_004aa790();
@@ -584,7 +584,7 @@ void cCorkscrew::FUN_004aa790()
 
 		for (int i = 8; i != 0; i--) {
 			int key = g_renderer->FUN_004bdf00(&quad->m_verts[0].m_unk0x00);
-			g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) quad, key);
+			g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) quad, key);
 			quad++;
 		}
 	}
@@ -603,7 +603,7 @@ struct sCorkColourT {
 };
 
 // FUNCTION: LEGORACERS2 0x485160
-void cCorkscrew::FUN_00485160(sVec3* p_pos, int p_flag)
+void cWeaponCorkScrew::FUN_00485160(sVec3* p_pos, int p_flag)
 {
 	sVec3 pos = *p_pos;
 	cCorkTrailView* trails = (cCorkTrailView*) g_unk0x55449c->m_unk0x70;
@@ -622,7 +622,7 @@ void cCorkscrew::FUN_00485160(sVec3* p_pos, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x485240
-void cCorkscrew::FUN_00485240()
+void cWeaponCorkScrew::FUN_00485240()
 {
 	if (m_unk0x204 != -1) {
 		((cCorkTrailView*) g_unk0x55449c->m_unk0x70)->FUN_0047a8a0(&m_unk0x204);
@@ -631,7 +631,7 @@ void cCorkscrew::FUN_00485240()
 }
 
 // FUNCTION: LEGORACERS2 0x485270
-void cCorkscrew::FUN_00485270()
+void cWeaponCorkScrew::FUN_00485270()
 {
 	int texture = m_unk0x218[0];
 	sCorkColour col;
@@ -662,7 +662,7 @@ void cCorkscrew::FUN_00485270()
 }
 
 // FUNCTION: LEGORACERS2 0x4852e0
-void cCorkscrew::FUN_004852e0()
+void cWeaponCorkScrew::FUN_004852e0()
 {
 	sMatrix33 mat = *CS_BODY.GetMatrix();
 	int r = rand();
@@ -739,7 +739,7 @@ static inline void FUN_inline_CorkScale(float p_s, sVec3& p_out, const sVec3& p_
 }
 
 // FUNCTION: LEGORACERS2 0x485520
-int cCorkscrew::VTable0x24()
+int cWeaponCorkScrew::VTable0x24()
 {
 	if (m_unk0x1a0 == 3) {
 		CS_V3(0x160) = sVec3C(0.0f, 0.0f, 0.0f);
@@ -775,7 +775,7 @@ int cCorkscrew::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x4857b0
-int cCorkscrew::VTable0x20()
+int cWeaponCorkScrew::VTable0x20()
 {
 	if (m_unk0x1a0 == 3) {
 		float jitter;
@@ -807,13 +807,13 @@ int cCorkscrew::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x485980
-void cCorkscrew::Body0x3c(int p_a, int p_b)
+void cWeaponCorkScrew::Body0x3c(int p_a, int p_b)
 {
 	m_unk0x1a4 = 1;
 }
 
 // FUNCTION: LEGORACERS2 0x485990
-int cCorkscrew::VTable0x34(sContact* p_contact)
+int cWeaponCorkScrew::VTable0x34(sContact* p_contact)
 {
 	cObject* other = p_contact->m_shapeA->m_owner;
 	if (this == other) {

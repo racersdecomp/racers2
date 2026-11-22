@@ -8,7 +8,7 @@
 extern float g_unk0x5790d0; // frame time
 
 // FUNCTION: LEGORACERS2 0x47b230
-cUnk0x47b230::cUnk0x47b230()
+cEffectWind::cEffectWind()
 {
 	m_pos.m_x = 0;
 	m_pos.m_y = 0;
@@ -29,7 +29,7 @@ static inline float FUN_inline_WindSym(float p_r, float p_scale)
 }
 
 // FUNCTION: LEGORACERS2 0x47b260
-void cUnk0x47b230::FUN_0047b260()
+void cEffectWind::FUN_0047b260()
 {
 	m_oldPos = m_pos;
 	m_timer = m_timer - g_unk0x5790d0;
@@ -55,7 +55,7 @@ void cUnk0x47b230::FUN_0047b260()
 }
 
 // FUNCTION: LEGORACERS2 0x47b400
-sVec3* cUnk0x47b230::FUN_0047b400(float p_scale)
+sVec3* cEffectWind::FUN_0047b400(float p_scale)
 {
 	float scale = p_scale * 0.003f;
 	sVec3 v;

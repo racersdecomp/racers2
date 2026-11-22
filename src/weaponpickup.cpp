@@ -83,7 +83,7 @@ void cWeaponPickup::FUN_004a2f10()
 	if (!(m_flags & 0x800000)) {
 		m_child = new cGeneralMobile(8, (sGeneralMobileDesc*) &g_unk0x575920);
 		m_child->m_flags |= 0x400000;
-		cSoundManager* sound = FUN_004af2f0(1);
+		cPS2SoundInterface* sound = FUN_004af2f0(1);
 		static sName24 s_name = sName24("Rev");
 		static sFileName s_file = sFileName("Game Data\\sounds\\common\\weppick.vag");
 		sSoundDesc desc(s_name, s_file, m_name);
@@ -107,7 +107,7 @@ void cWeaponPickup::FUN_004a2f10()
 	g_unk0x5544a4->FUN_004900a0((int) this);
 	m_flags = (m_flags & 0xffe05fff) | 0x4000;
 	m_child->FUN_004a2f10();
-	FUN_004b9830((cUnk0x4d7eb0*) *(int*) ((char*) m_child + 0x60));
+	FUN_004b9830((cCollisionObject*) *(int*) ((char*) m_child + 0x60));
 	m_unk0xbc = zero;
 	m_unk0xc4 = (float) zero;
 	m_unk0xc8 = (float) zero;
@@ -122,7 +122,7 @@ void cWeaponPickup::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x4895b0
 void cWeaponPickup::FUN_004a2fe0()
 {
-	FUN_004b9830((cUnk0x4d7eb0*) m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x08);
 	m_child->FUN_004a2fe0();
 	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
 	FUN_004af2f0(1)->VTable0x3c(m_sound);
@@ -177,14 +177,14 @@ void cWeaponPickup::FUN_004896e0(int p_state)
 		m_timer = 0.0f;
 		FUN_inline_SetShown(&m_flags);
 		FUN_inline_SetShown(&m_child->m_flags);
-		FUN_004b9830((cUnk0x4d7eb0*) handle);
+		FUN_004b9830((cCollisionObject*) handle);
 		return;
 	case 3:
 		FUN_inline_SetShown(&m_flags);
 		FUN_inline_SetShown(&m_child->m_flags);
 		m_timer = g_weaponPickupTime3;
 		m_state = 3;
-		FUN_004b9830((cUnk0x4d7eb0*) handle);
+		FUN_004b9830((cCollisionObject*) handle);
 		return;
 	case 2:
 		FUN_inline_SetHidden(&m_flags);

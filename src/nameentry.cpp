@@ -110,7 +110,7 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 	}
 
 	wchar_t* letters;
-	cLocalisation* loc = g_unk0x679b70;
+	cLocalisationStringsManager* loc = g_unk0x679b70;
 	if (loc->FUN_004b78c0(0xb5, &letters) != 0) {
 		const wchar_t* end = letters;
 		while (*end != 0) {
@@ -183,7 +183,7 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 		spriteDesc.m_mode = 1;
 		spriteDesc.m_unk0x44 = 7;
 		for (i = 0; i < 3; i++) {
-			sOverlaySprite* sprite = g_overlayManager.FUN_004b33b0(&spriteDesc);
+			cOverlay* sprite = g_overlayManager.FUN_004b33b0(&spriteDesc);
 			m_sprites[i] = sprite;
 			*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = table->m_entries[0xaf + i];
 			m_sprites[i]->FUN_004b3070(9);
@@ -246,7 +246,7 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 		m_done = 0;
 		FUN_00424c80(1);
 		FUN_00424d10(1);
-		cMouseCursor* cursor = g_unk0x554470->m_cursor;
+		cMouseControl* cursor = g_unk0x554470->m_cursor;
 		if (cursor != 0 && cursor->m_enabled != 0) {
 			cursor->FUN_00424130(&m_mouse);
 			FUN_00425480(&m_hoverRow, &m_hoverCol, cursor);
@@ -258,7 +258,7 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 // FUNCTION: LEGORACERS2 0x424b10
 void cNameEntry::VTable0x0c()
 {
-	sOverlaySprite** sprite = &m_sprites[2];
+	cOverlay** sprite = &m_sprites[2];
 	int i;
 	for (i = 0; i < 3; i++, sprite--) {
 		if (*sprite != 0) {
@@ -267,7 +267,7 @@ void cNameEntry::VTable0x0c()
 		}
 	}
 
-	cOverlayText** key = &m_keys[4][9];
+	cTextString** key = &m_keys[4][9];
 	for (i = 0; i < 5; i++) {
 		for (int j = 0; j < 10; j++, key--) {
 			if (*key != 0) {
@@ -336,7 +336,7 @@ void cNameEntry::FUN_00424c80(int p_on)
 	}
 
 	if (m_row == 5) {
-		sOverlaySprite* sprite = m_sprites[m_col];
+		cOverlay* sprite = m_sprites[m_col];
 		if (m_col == 2) {
 			sprite->FUN_004b3050((p_on != 0) ? 0xff : 0x7f);
 			return;
@@ -372,7 +372,7 @@ int cNameEntry::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 	int row = m_row;
 	int click = 0;
 	int col = m_col;
-	cMouseCursor* cursor = g_unk0x554470->m_cursor;
+	cMouseControl* cursor = g_unk0x554470->m_cursor;
 	int rightClick = 0;
 	if (cursor != 0 && cursor->m_enabled != 0) {
 		if (cursor->m_pressed & 1) {
@@ -701,14 +701,14 @@ wchar_t* cNameEntry::FUN_00425460()
 }
 
 // FUNCTION: LEGORACERS2 0x425480
-void cNameEntry::FUN_00425480(int* p_row, int* p_col, cMouseCursor* p_cursor)
+void cNameEntry::FUN_00425480(int* p_row, int* p_col, cMouseControl* p_cursor)
 {
 	*p_row = -1;
 	*p_col = -1;
 	if (m_len < 8) {
 		for (int row = 0; row < 5; row++) {
 			for (int col = 0; col < 10; col++) {
-				cOverlayText* text = m_keys[row][col];
+				cTextString* text = m_keys[row][col];
 				if (text->m_text[0] != 0 && p_cursor->FUN_004241a0(text)) {
 					*p_row = row;
 					*p_col = col;
@@ -726,7 +726,7 @@ void cNameEntry::FUN_00425480(int* p_row, int* p_col, cMouseCursor* p_cursor)
 	}
 
 	for (int i = 0; i < 3; i++) {
-		sOverlaySprite* sprite = m_sprites[i];
+		cOverlay* sprite = m_sprites[i];
 		if (sprite != 0) {
 			if (i == 0) {
 				if (m_len >= 8) {
@@ -785,7 +785,7 @@ void cNameEntry::VTable0x00()
 	sPoint2 lo;
 	sPoint2 hi;
 	for (int i = 0; i < 16; i++) {
-		cOverlayText* text;
+		cTextString* text;
 		if (i < 8) {
 			text = m_cursorText[i];
 		}

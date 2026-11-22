@@ -60,7 +60,7 @@ public:
 };
 
 // The game state object that 0x53e3c0 points at. Only the used fields are named.
-class cAIObject;
+class cLegoRacer;
 class cAIManager;
 
 struct sAIGame {
@@ -74,7 +74,7 @@ struct sAIGame {
 	char m_unk0x1c[0x20 - 0x1c];
 	float m_unk0x20;         // 0x20 difficulty scale
 	char m_unk0x24[0x28 - 0x24];
-	cAIObject* m_unk0x28[4]; // 0x28 the players
+	cLegoRacer* m_unk0x28[4]; // 0x28 the players
 };
 
 // These objects are declared by their own units with their own types (terrain.h sGameState, startlights.h
@@ -107,7 +107,7 @@ struct sAIView {
 	char m_unk0x00[0x17c];
 	sAIViewRecord* m_unk0x17c; // 0x17c
 };
-// cHudResources: gmglobals.h (cGameFlow).
+// cHudResources: gmglobals.h (cSecondaryManager).
 inline sAIView* FUN_inline_AIView() { return (sAIView*) g_unk0x554470; }
 
 // The object at 0x5544b0 (+0x5c is a mode) and the one at 0x5544bc (tests a point).
@@ -118,8 +118,8 @@ struct sAIModeHolder {
 struct sUnk0x5544b0;
 inline sAIModeHolder* FUN_inline_AIModeHolder() { return (sAIModeHolder*) g_unk0x5544b0; }
 
-// 0x5544bc is cReverbManager (reverb.h); 0x43dc40 returns its area at a point (0 = none).
-class cReverbManager;
+// 0x5544bc is cReverbAreaManager (reverb.h); 0x43dc40 returns its area at a point (0 = none).
+class cReverbAreaManager;
 
 // The track object at 0x5544b8 (0x4b55c0 tests whether a point is blocked).
 class cAIWorld {
@@ -129,14 +129,14 @@ public:
 
 extern int g_unk0x572f94;
 
-class cPickupManager;
+class cWeaponsManager;
 inline cAIEvents* FUN_inline_AIEvents() { return (cAIEvents*) g_unk0x5544a4; }
 #include "bonuspickup.h"
 #include "pickupmanager.h"
 
 inline cAIEntity* cAIEvents::FUN_00490130(void* p_key)
 {
-	return (cAIEntity*) ((cPickupManager*) this)->FUN_00490130((cObject*) p_key);
+	return (cAIEntity*) ((cWeaponsManager*) this)->FUN_00490130((cObject*) p_key);
 }
 
 // The event names (0x576f50 ...) are eventnames.h's.

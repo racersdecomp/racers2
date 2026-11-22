@@ -7,7 +7,7 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
-inline int sCtlTimer::FUN_0042b370(int p_type) { return ((cInputState*) this)->FUN_0042b370(p_type); }
+inline int sCtlTimer::FUN_0042b370(int p_type) { return ((cSecondaryControls*) this)->FUN_0042b370(p_type); }
 
 // 0x4131b0 (jmp thunk) / 0x4131c0: compiler-generated dynamic initialiser of this unit's copy of
 // g_twoPi (0x55ed48), from maths.h. Not annotated. The thunks at 0x4131d0 - 0x415730 and the
@@ -436,7 +436,7 @@ const wchar_t* FUN_004155b0(int p_type, sCtlPair* p_binding)
 }
 
 // FUNCTION: LEGORACERS2 0x415760
-cControlConfig::cControlConfig()
+cControllerConfig::cControllerConfig()
 	: cHudWidget(-1), m_index(0), m_list1(0), m_list2(0)
 {
 	for (int i = 0; i < 15; i++) {
@@ -449,7 +449,7 @@ cControlConfig::cControlConfig()
 }
 
 // FUNCTION: LEGORACERS2 0x4157f0
-void cControlConfig::VTable0x04(sFont* p_a)
+void cControllerConfig::VTable0x04(cFont* p_a)
 {
 	m_font = p_a;
 	m_list1 = new cHudChoiceList;
@@ -459,7 +459,7 @@ void cControlConfig::VTable0x04(sFont* p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4158b0
-void cControlConfig::VTable0x08()
+void cControllerConfig::VTable0x08()
 {
 	if (m_list2 != 0) {
 		m_list2->VTable0x08();
@@ -475,7 +475,7 @@ void cControlConfig::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x415930
-void cControlConfig::FUN_00415930(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config,
+void cControllerConfig::FUN_00415930(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config,
                                   sCtlConfig* p_other, int p_wrap)
 {
 	FUN_00419740();
@@ -512,7 +512,7 @@ void cControlConfig::FUN_00415930(int p_id, sHudVec2* p_pos, int p_index, sCtlCo
 }
 
 // FUNCTION: LEGORACERS2 0x415a60
-void cControlConfig::VTable0x0c()
+void cControllerConfig::VTable0x0c()
 {
 	if (m_list2 != 0) {
 		m_list2->VTable0x0c();
@@ -522,7 +522,7 @@ void cControlConfig::VTable0x0c()
 		m_list1->VTable0x0c();
 	}
 
-	cOverlayText** bind = &m_binds[10];
+	cTextString** bind = &m_binds[10];
 	for (int i = 0; i < 11; i++, bind--) {
 		if (*bind != 0) {
 			(*bind)->FUN_004b3920();
@@ -530,7 +530,7 @@ void cControlConfig::VTable0x0c()
 		}
 	}
 
-	cOverlayText** text = &m_texts[14];
+	cTextString** text = &m_texts[14];
 	for (int j = 0; j < 15; j++, text--) {
 		if (*text != 0) {
 			(*text)->FUN_004b3920();
@@ -542,7 +542,7 @@ void cControlConfig::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x415ae0
-int cControlConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
+int cControllerConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 {
 	sCtlInput* input = (sCtlInput*) p_input;
 	int device = 0;
@@ -820,17 +820,17 @@ int cControlConfig::VTable0x10(int* p_out, sInputDeviceRecord* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x416090
-void cControlConfig::VTable0x14(const sVec2* p_a, const sVec2* p_b)
+void cControllerConfig::VTable0x14(const sVec2* p_a, const sVec2* p_b)
 {
 	cMenuItem::VTable0x14(p_a, p_b);
-	cOverlayText** text = m_texts;
+	cTextString** text = m_texts;
 	for (int i = 0; i < 15; i++, text++) {
 		if (*text != 0) {
 			(*text)->FUN_004b3ee0((sVec2*) p_a, (sVec2*) p_b);
 		}
 	}
 
-	cOverlayText** bind = m_binds;
+	cTextString** bind = m_binds;
 	for (int j = 0; j < 11; j++, bind++) {
 		if (*bind != 0) {
 			(*bind)->FUN_004b3ee0((sVec2*) p_a, (sVec2*) p_b);
@@ -847,7 +847,7 @@ void cControlConfig::VTable0x14(const sVec2* p_a, const sVec2* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x416130
-void cControlConfig::VTable0x00()
+void cControllerConfig::VTable0x00()
 {
 	m_unk0x38 = sVec2(1.0f, 1.0f);
 	m_unk0x40 = sVec2(0.0f, 0.0f);
@@ -866,7 +866,7 @@ void cControlConfig::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x416210
-void cControlConfig::FUN_00416210()
+void cControllerConfig::FUN_00416210()
 {
 	int type = m_config.m_mode;
 	for (int i = 0; i < 15; i++) {
@@ -882,7 +882,7 @@ void cControlConfig::FUN_00416210()
 	wchar_t number[2];
 	number[0] = m_index + 0x31;
 	number[1] = 0;
-	cOverlayText* title = m_texts[0];
+	cTextString* title = m_texts[0];
 	sHudVec2 pos(left, m_posY);
 	pos.m_y = (g_unk0x52fa84 + pos.m_y) + g_ccLineGap;
 	title->FUN_004b3b10(0xa9, 0xd, 0);
@@ -942,7 +942,7 @@ void cControlConfig::FUN_00416210()
 	sCtlPair* pairs;
 	int row;
 	if (type == 3) {
-		cOverlayText* text = m_texts[1];
+		cTextString* text = m_texts[1];
 		pos.m_y = g_ccLineGap + pos.m_y;
 		pos.m_x = left;
 		text->FUN_004b3b10(0x33d, 9, 0);
@@ -969,13 +969,13 @@ void cControlConfig::FUN_00416210()
 				label = 0xe9;
 			}
 
-			cOverlayText* text = m_texts[textIndex];
+			cTextString* text = m_texts[textIndex];
 			text->FUN_004b3b10(label, 9, 0);
 			pos.m_y = g_ccLineGap + pos.m_y;
 			pos.m_x = left;
 			text->FUN_004b3d40((sVec2*) &pos, -1);
 			const wchar_t* name = FUN_004155b0(1, &m_config.m_pairs0[row]);
-			cOverlayText* bind = m_binds[bindIndex];
+			cTextString* bind = m_binds[bindIndex];
 			if (name != 0) {
 				bind->FUN_004b3980(name, 9, 0);
 			}
@@ -1025,13 +1025,13 @@ rows:
 			label = -1;
 		}
 
-		cOverlayText* text = m_texts[row + 4];
+		cTextString* text = m_texts[row + 4];
 		text->FUN_004b3b10(label, 9, 0);
 		pos.m_y = g_ccLineGap + pos.m_y;
 		pos.m_x = left;
 		text->FUN_004b3d40((sVec2*) &pos, -1);
 		const wchar_t* name = FUN_004155b0(type, pair);
-		cOverlayText* bind = m_binds[row + 2];
+		cTextString* bind = m_binds[row + 2];
 		if (name != 0) {
 			bind->FUN_004b3980(name, 0xd, 0);
 		}
@@ -1040,7 +1040,7 @@ rows:
 		bind->FUN_004b3d40((sVec2*) &pos, -1);
 	}
 
-	cOverlayText* text = m_texts[13];
+	cTextString* text = m_texts[13];
 	text->FUN_004b3b10(0x39c, 9, 0);
 	pos.m_y = g_ccLineGap + pos.m_y;
 	pos.m_x = left;
@@ -1071,9 +1071,9 @@ rows:
 }
 
 // FUNCTION: LEGORACERS2 0x416700
-void cControlConfig::FUN_00416700(int p_index, int p_on)
+void cControllerConfig::FUN_00416700(int p_index, int p_on)
 {
-	cOverlayText* text = m_texts[p_index];
+	cTextString* text = m_texts[p_index];
 	unsigned int colour;
 	if (p_on != 0) {
 		if ((~((sCtlPlayerState*) g_unk0x5544a8)->m_flags & 1) == 0) {
@@ -1094,9 +1094,9 @@ void cControlConfig::FUN_00416700(int p_index, int p_on)
 }
 
 // FUNCTION: LEGORACERS2 0x416780
-float cControlConfig::FUN_00416780()
+float cControllerConfig::FUN_00416780()
 {
-	cOverlayText* text = m_texts[14];
+	cTextString* text = m_texts[14];
 	float width = 0.0f;
 	for (int i = 0; i < 15; i++) {
 		text->FUN_004b3b10(g_unk0x52fa8c[i], 0xc, 0);
@@ -1114,9 +1114,9 @@ float cControlConfig::FUN_00416780()
 }
 
 // FUNCTION: LEGORACERS2 0x4167e0
-float cControlConfig::FUN_004167e0()
+float cControllerConfig::FUN_004167e0()
 {
-	cOverlayText* measure = m_binds[10];
+	cTextString* measure = m_binds[10];
 	float widest = 0.0f;
 	int i;
 	for (i = 0; i < 16; i++) {
@@ -1177,13 +1177,13 @@ float cControlConfig::FUN_004167e0()
 }
 
 // FUNCTION: LEGORACERS2 0x416a80
-void cControlConfig::FUN_00416a80(sCtlConfig* p_out)
+void cControllerConfig::FUN_00416a80(sCtlConfig* p_out)
 {
 	*p_out = m_config;
 }
 
 // FUNCTION: LEGORACERS2 0x416aa0
-int cControlConfig::FUN_00416aa0(int p_value, int p_kind, int p_type)
+int cControllerConfig::FUN_00416aa0(int p_value, int p_kind, int p_type)
 {
 	if (p_type != 3) {
 		int i;

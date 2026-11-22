@@ -79,7 +79,7 @@ void cKeyQueue::FUN_00495010()
 }
 
 // FUNCTION: LEGORACERS2 0x495020
-cChatBox::cChatBox()
+cChatHandler::cChatHandler()
 	: m_current(0), m_dirty(1)
 {
 	FUN_00495060();
@@ -87,7 +87,7 @@ cChatBox::cChatBox()
 }
 
 // FUNCTION: LEGORACERS2 0x495060
-void cChatBox::FUN_00495060()
+void cChatHandler::FUN_00495060()
 {
 	for (int i = 0; i < 0x18; i++) {
 		m_lines[0].m_text[i] = 0;
@@ -97,7 +97,7 @@ void cChatBox::FUN_00495060()
 }
 
 // FUNCTION: LEGORACERS2 0x495080
-void cChatBox::FUN_00495080()
+void cChatHandler::FUN_00495080()
 {
 	for (int i = 1; i <= 10; i++) {
 		for (int j = 0; j < 0x18; j++) {
@@ -109,7 +109,7 @@ void cChatBox::FUN_00495080()
 }
 
 // FUNCTION: LEGORACERS2 0x4950c0
-void cChatBox::FUN_004950c0()
+void cChatHandler::FUN_004950c0()
 {
 	m_current++;
 	if (m_current == 10) {
@@ -122,7 +122,7 @@ void cChatBox::FUN_004950c0()
 }
 
 // FUNCTION: LEGORACERS2 0x495100
-sChatLine* cChatBox::FUN_00495100(int p_offset)
+sChatLine* cChatHandler::FUN_00495100(int p_offset)
 {
 	int index = m_current + 1 + p_offset;
 	if (index >= 10) {
@@ -132,14 +132,14 @@ sChatLine* cChatBox::FUN_00495100(int p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x495130
-cChatBox* cChatBox::FUN_00495130(unsigned int* p_canAdd)
+cChatHandler* cChatHandler::FUN_00495130(unsigned int* p_canAdd)
 {
 	*p_canAdd = (unsigned int) (m_lines[0].m_length < 0x12);
 	return this;
 }
 
 // FUNCTION: LEGORACERS2 0x495150
-void cChatBox::FUN_00495150()
+void cChatHandler::FUN_00495150()
 {
 	struct {
 		int m_flag;
@@ -176,7 +176,7 @@ void cChatBox::FUN_00495150()
 }
 
 // FUNCTION: LEGORACERS2 0x4952b0
-void cChatBox::FUN_004952b0()
+void cChatHandler::FUN_004952b0()
 {
 	cKeyQueue* keys = &m_keys;
 

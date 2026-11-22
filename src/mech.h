@@ -7,27 +7,27 @@
 #include "pickup.h"
 
 // Unit 0x445bd0 - 0x447190: the "BIG STOMPY MECH RACER" of the Mars levels (strings "game data\animation\bluemech\bluemech.*",
-// "game data\sounds\mars\bluemech\*.vag", "cMechAIObject"). Two classes: the AI object cAIObject0x445ef0 (aisupervisor.h,
+// "game data\sounds\mars\bluemech\*.vag", "cMechAIObject"). Two classes: the AI object cLegoMechRacer (aisupervisor.h,
 // SIZE 0x228, vtable 0x53175c, made by FUN_004487b0 for kind 2) which owns a body, cMechBody (SIZE 0x3a0, vtable 0x531708 with the
 // mobile body's vtable 0x5316b8 at +0x58). All names are guesses.
 
-// The body of the mech: a cSkelMobile (skelmobile.h; its constructor 0x452460 is called by 0x445ec0) with six
-// footstep voices and steps (cSkelMobile's 0x30c / 0x33c), plus the AI object that owns it.
+// The body of the mech: a cWalkerSkeleton (skelmobile.h; its constructor 0x452460 is called by 0x445ec0) with six
+// footstep voices and steps (cWalkerSkeleton's 0x30c / 0x33c), plus the AI object that owns it.
 // SIZE 0x3a0
 // VTABLE: LEGORACERS2 0x531708 cObject
 // VTABLE: LEGORACERS2 0x5316b8 cMobileBody
-class cMechBody : public cSkelMobile {
+class cMechBody : public cWalkerSkeleton {
 public:
 	cMechBody(sSkeletonDesc* p_desc); // 0x445ec0
 
 	virtual void VTable0x3c(const sName24* p_name, void* p_data); // 0x4466c0 (cObject slot 15)
 	virtual int VTable0x44(int p_a, int p_b);                     // 0x446350
 	// FUNCTION: LEGORACERS2 0x445ee0 FOLDED
-	virtual int VTable0x50() { return sizeof(*this); }            // 0x445ee0 (folded with cMiniFigPart's)
+	virtual int VTable0x50() { return sizeof(*this); }            // 0x445ee0 (folded with cLegoSkeleton's)
 
 	cUnk0x58Body* FUN_inline_Body() { return (cUnk0x58Body*) ((char*) this + 0x58); }
 
-	cAIObject0x445ef0* m_unk0x39c;      // 0x39c
+	cLegoMechRacer* m_unk0x39c;      // 0x39c
 };
 
 #endif // MECH_H

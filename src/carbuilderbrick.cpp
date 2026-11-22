@@ -24,20 +24,20 @@ static const float c_pi = 3.1415927f;
 const float g_unk0x52f314 = 0.3f;
 
 // FUNCTION: LEGORACERS2 0x403890
-cCarBuilderBrick::cCarBuilderBrick(sObjectDesc* p_desc) : cGeneralStatic(9, p_desc), m_origModel(0)
+cLegoBrickObject::cLegoBrickObject(sObjectDesc* p_desc) : cGeneralStatic(9, p_desc), m_origModel(0)
 {
 }
 
 // SYNTHETIC: LEGORACERS2 0x403980
-// cCarBuilderBrick::`scalar deleting destructor'
+// cLegoBrickObject::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x4039a0
-cCarBuilderBrick::~cCarBuilderBrick()
+cLegoBrickObject::~cLegoBrickObject()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4039c0
-void cCarBuilderBrick::FUN_004a2f10()
+void cLegoBrickObject::FUN_004a2f10()
 {
 	cGeneralStatic::FUN_004a2f10();
 	m_state = 1;
@@ -49,7 +49,7 @@ void cCarBuilderBrick::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x403a30
-void cCarBuilderBrick::FUN_004a2fe0()
+void cLegoBrickObject::FUN_004a2fe0()
 {
 	if (m_origModel) {
 		m_unk0x48->m_unk0x08 = m_origModel;
@@ -59,7 +59,7 @@ void cCarBuilderBrick::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x403a50
-int cCarBuilderBrick::VTable0x18(float p_time)
+int cLegoBrickObject::VTable0x18(float p_time)
 {
 	if (m_state & 0x80) {
 		FUN_inline_Show();
@@ -112,10 +112,10 @@ int cCarBuilderBrick::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x403bf0
-void cCarBuilderBrick::FUN_004aa790()
+void cLegoBrickObject::FUN_004aa790()
 {
 	if (m_unk0x48 && FUN_004aa540()) {
-		cUnk0x48* inst = m_unk0x48;
+		cRenderObject* inst = m_unk0x48;
 
 		if (m_state & 0x100) {
 			cModel* model = inst->m_unk0x08;
@@ -124,7 +124,7 @@ void cCarBuilderBrick::FUN_004aa790()
 			for (i = 0; i < model->m_numGroups; i++) {
 				sModelGroup* group = &model->m_groups[i];
 				int count = group->m_numMeshes;
-				sModelMesh* mesh = group->m_meshes;
+				cRenderGroup* mesh = group->m_meshes;
 				for (j = 0; j < count; j++) {
 					(unsigned short&) mesh[j].m_flags.m_word |= 6;
 				}
@@ -140,7 +140,7 @@ void cCarBuilderBrick::FUN_004aa790()
 			for (i = 0; i < model->m_numGroups; i++) {
 				sModelGroup* group = &model->m_groups[i];
 				int count = group->m_numMeshes;
-				sModelMesh* mesh = group->m_meshes;
+				cRenderGroup* mesh = group->m_meshes;
 				for (j = 0; j < count; j++) {
 					(unsigned short&) mesh[j].m_flags.m_word &= ~6; // unsigned in the original
 				}
@@ -158,7 +158,7 @@ void cCarBuilderBrick::FUN_004aa790()
 }
 
 // FUNCTION: LEGORACERS2 0x403d10
-void cCarBuilderBrick::FUN_00403d10()
+void cLegoBrickObject::FUN_00403d10()
 {
 	m_unk0xdc = 0;
 	m_state |= 0x30;
@@ -169,7 +169,7 @@ void cCarBuilderBrick::FUN_00403d10()
 }
 
 // FUNCTION: LEGORACERS2 0x403d50
-void cCarBuilderBrick::FUN_00403d50()
+void cLegoBrickObject::FUN_00403d50()
 {
 	m_state &= ~0x10;
 	FUN_inline_Show();
@@ -180,13 +180,13 @@ void cCarBuilderBrick::FUN_00403d50()
 }
 
 // FUNCTION: LEGORACERS2 0x403da0
-void cCarBuilderBrick::FUN_00403da0()
+void cLegoBrickObject::FUN_00403da0()
 {
 	m_state |= 0x20;
 }
 
 // FUNCTION: LEGORACERS2 0x403db0
-void cCarBuilderBrick::FUN_00403db0()
+void cLegoBrickObject::FUN_00403db0()
 {
 	m_state &= ~0x20;
 	if (m_state & 0x10) {
@@ -198,7 +198,7 @@ void cCarBuilderBrick::FUN_00403db0()
 }
 
 // FUNCTION: LEGORACERS2 0x403e00
-void cCarBuilderBrick::FUN_00403e00(const sVec3* p_target, const sVec3* p_from, int p_unk)
+void cLegoBrickObject::FUN_00403e00(const sVec3* p_target, const sVec3* p_from, int p_unk)
 {
 	m_state |= 0x100;
 	m_target = *p_target;
@@ -212,7 +212,7 @@ void cCarBuilderBrick::FUN_00403e00(const sVec3* p_target, const sVec3* p_from, 
 }
 
 // FUNCTION: LEGORACERS2 0x403ea0
-void cCarBuilderBrick::FUN_00403ea0(const sVec3* p_target, const sVec3* p_from, int p_unk)
+void cLegoBrickObject::FUN_00403ea0(const sVec3* p_target, const sVec3* p_from, int p_unk)
 {
 	m_target = *p_target;
 	m_target.m_y = m_offset.m_y + m_target.m_y;
@@ -236,7 +236,7 @@ void cCarBuilderBrick::FUN_00403ea0(const sVec3* p_target, const sVec3* p_from, 
 }
 
 // FUNCTION: LEGORACERS2 0x403f90
-void cCarBuilderBrick::FUN_00403f90()
+void cLegoBrickObject::FUN_00403f90()
 {
 	m_state &= ~0x100;
 }

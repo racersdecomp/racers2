@@ -21,7 +21,7 @@ static float g_pauseInvQuarter = 1.0f / g_pauseQuarter;
 
 inline sPlayerInfo* sGamePlayer::FUN_0044a520(int p_a)
 {
-	return (sPlayerInfo*) ((cAIObject*) this)->FUN_0044a520(p_a);
+	return (sPlayerInfo*) ((cLegoRacer*) this)->FUN_0044a520(p_a);
 }
 
 // The unit starts with maths.h's g_twoPi initialiser (0x40b3e0 jmp -> 0x40b3f0, not annotated),
@@ -111,13 +111,13 @@ done:
 }
 
 // FUNCTION: LEGORACERS2 0x40b670
-void cPauseScreen::VTable0x00()
+void cLegoPauseController::VTable0x00()
 {
 	FUN_004bb980();
 }
 
 // FUNCTION: LEGORACERS2 0x40b680
-void cPauseScreen::VTable0x04()
+void cLegoPauseController::VTable0x04()
 {
 	if (m_sprite != 0) {
 		m_sprite->FUN_004b2e00();
@@ -127,7 +127,7 @@ void cPauseScreen::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x40b6a0
-void cPauseScreen::VTable0x10(float p_dt)
+void cLegoPauseController::VTable0x10(float p_dt)
 {
 	FUN_004bb9b0(p_dt);
 	if (((cUnk0x5544b0View*) g_unk0x5544b0)->m_unk0x5c != 3) {
@@ -180,7 +180,7 @@ struct sPauseSpriteDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x40b6f0
-void cPauseScreen::VTable0x08(int p_a)
+void cLegoPauseController::VTable0x08(int p_a)
 {
 	FUN_004bb9a0(p_a);
 	m_unk0x14 = 0;
@@ -213,7 +213,7 @@ cUnk0x40b840::cUnk0x40b840()
 }
 
 // FUNCTION: LEGORACERS2 0x40b850
-void cPauseScreen::VTable0x0c()
+void cLegoPauseController::VTable0x0c()
 {
 	g_unk0x5544bc->FUN_0043dbc0();
 	if (m_sprite != 0) {
@@ -224,5 +224,5 @@ void cPauseScreen::VTable0x0c()
 	unsigned int bit = (g_unk0x554470->m_unk0x17c->m_active >> 0xb) & 1;
 	FUN_inline_HudRenderer()->VTable0x17c(bit);
 	gpControlInterface->m_unk0x68 = bit;
-	((cPtrList*) this)->Init(); // 0x5075d0 (m_unk0x04 = 0), folded with cPtrList::Init
+	((scListPtr*) this)->Init(); // 0x5075d0 (m_unk0x04 = 0), folded with scListPtr::Init
 }

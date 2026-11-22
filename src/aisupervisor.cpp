@@ -38,7 +38,7 @@ inline void cAIRegistry::FUN_00409fc0(cObject* p_object) { ((cGameManager*) this
 inline void cAIRegistry::FUN_00409fe0(cObject* p_object) { ((cGameManager*) this)->FUN_00409fe0((cGmPlayerObj*) p_object); }
 
 // The concrete class made for kinds 1, 3, 5, 6 (constructor 0x4472c0).
-typedef cUnk0x53180c cAIObject0x4472c0;
+typedef cLegoNormalRacer cAIObject0x4472c0;
 
 // Raw access to the members that have no name yet.
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
@@ -67,7 +67,7 @@ float g_unk0x56ec44;
 float g_unk0x56ec48;
 
 // GLOBAL: LEGORACERS2 0x56ec4c
-cAIObject* g_unk0x56ec4c;
+cLegoRacer* g_unk0x56ec4c;
 
 // FUNCTION: LEGORACERS2 0x448750
 void sUnk0x448750::FUN_00448750(int p_index, float p_value)
@@ -82,13 +82,13 @@ void sUnk0x448750::FUN_00448750(int p_index, float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4487a0
-int cAIObject::VTable0x50()
+int cLegoRacer::VTable0x50()
 {
 	return sizeof(*this);
 }
 
 // FUNCTION: LEGORACERS2 0x448f40
-void cAIObject::FUN_004a2fe0()
+void cLegoRacer::FUN_004a2fe0()
 {
 	if (m_unk0x8c) {
 		m_unk0x8c->FUN_004a2fe0();
@@ -96,7 +96,7 @@ void cAIObject::FUN_004a2fe0()
 	FUN_0044ae80();
 	cObject::FUN_004a2fe0();
 	FUN_0044ab90();
-	cControllerRecord* record = gpControlInterface->FUN_004b7f60(this, 0, 0, 1);
+	cController* record = gpControlInterface->FUN_004b7f60(this, 0, 0, 1);
 	if (record) {
 		cAIDevice* device = (cAIDevice*) record->FUN_004b7dd0();
 		if (device) {
@@ -111,7 +111,7 @@ void cAIObject::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x449640
-void cAIObject::FUN_00449640(int p_mode)
+void cLegoRacer::FUN_00449640(int p_mode)
 {
 	if (m_unk0x68 != 2 && p_mode == 2) {
 		cAIDriver* driver = (cAIDriver*) m_unk0x88->FUN_004b61f0(m_unk0x1e8);
@@ -124,7 +124,7 @@ void cAIObject::FUN_00449640(int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x4496a0
-void cAIObject::FUN_004496a0(int p_flag)
+void cLegoRacer::FUN_004496a0(int p_flag)
 {
 	if (p_flag) {
 		VTable0x78();
@@ -134,7 +134,7 @@ void cAIObject::FUN_004496a0(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4496d0
-void cAIObject::FUN_004496d0(cGeneralMobile* p_a, cGeneralMobile* p_b)
+void cLegoRacer::FUN_004496d0(cGeneralMobile* p_a, cGeneralMobile* p_b)
 {
 	if (g_unk0x554450 != 3) {
 		m_unk0x88->FUN_004b61b0(p_a, p_b);
@@ -146,14 +146,14 @@ void cAIObject::FUN_004496d0(cGeneralMobile* p_a, cGeneralMobile* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x449730
-void cAIObject::FUN_00449730()
+void cLegoRacer::FUN_00449730()
 {
 	cAIDriver* driver = (cAIDriver*) m_unk0x88->FUN_004b61f0(m_unk0x1e8);
 	driver->VTable0x5c();
 }
 
 // FUNCTION: LEGORACERS2 0x44a160
-void cAIObject::FUN_0044a160(float p_time)
+void cLegoRacer::FUN_0044a160(float p_time)
 {
 	p_time = p_time + m_unk0x190;
 	m_unk0x190 = p_time;
@@ -167,7 +167,7 @@ void cAIObject::FUN_0044a160(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x44a1b0
-void cAIObject::FUN_0044a1b0(float p_time)
+void cLegoRacer::FUN_0044a1b0(float p_time)
 {
 	if (m_unk0x198 != 0.0f) {
 		if (m_unk0x190 != 0.0f && m_unk0x194 == 0.0f) {
@@ -197,7 +197,7 @@ void cAIObject::FUN_0044a1b0(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x44a280
-void cAIObject::VTable0x3c(const sName24* p_name, void* p_data)
+void cLegoRacer::VTable0x3c(const sName24* p_name, void* p_data)
 {
 	const sName24* name = p_name;
 	if (name->FUN_inline_Equals(&g_hitAPickup)) {
@@ -252,7 +252,7 @@ void cAIObject::VTable0x3c(const sName24* p_name, void* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x44a4c0
-void cAIObject::FUN_0044a4c0()
+void cLegoRacer::FUN_0044a4c0()
 {
 	int old = m_unk0xdc;
 	m_unk0xdc = 5;
@@ -260,13 +260,13 @@ void cAIObject::FUN_0044a4c0()
 }
 
 // FUNCTION: LEGORACERS2 0x44a4e0
-void cAIObject::FUN_0044a4e0()
+void cLegoRacer::FUN_0044a4e0()
 {
 	m_unk0xdc = m_unk0xe0;
 }
 
 // FUNCTION: LEGORACERS2 0x44a4f0
-sAIInput* cAIObject::FUN_0044a4f0(int p_flag)
+sAIInput* cLegoRacer::FUN_0044a4f0(int p_flag)
 {
 	if (p_flag || m_unk0x68 == 1 || m_unk0x68 == 3) {
 		return (sAIInput*) &m_unk0xb0;
@@ -275,7 +275,7 @@ sAIInput* cAIObject::FUN_0044a4f0(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x44a520
-sAIAnalog* cAIObject::FUN_0044a520(int p_flag)
+sAIAnalog* cLegoRacer::FUN_0044a520(int p_flag)
 {
 	if (p_flag || m_unk0x68 == 1 || m_unk0x68 == 3) {
 		return (sAIAnalog*) &m_unk0xb4;
@@ -284,7 +284,7 @@ sAIAnalog* cAIObject::FUN_0044a520(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x44a550
-void cAIObject::FUN_0044a550(int p_flag)
+void cLegoRacer::FUN_0044a550(int p_flag)
 {
 	if (p_flag != 0) {
 		m_unk0xd8 = m_unk0xd8 | 1;
@@ -298,7 +298,7 @@ void cAIObject::FUN_0044a550(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x44a590
-cAIReplay::cAIReplay(unsigned int p_flags)
+cRacerGhostCar::cRacerGhostCar(unsigned int p_flags)
 {
 	m_unk0x00 = 0;
 	m_unk0x46530 = (p_flags >> 3) & 3;
@@ -309,7 +309,7 @@ cAIReplay::cAIReplay(unsigned int p_flags)
 }
 
 // FUNCTION: LEGORACERS2 0x44a5c0
-void cAIReplay::FUN_0044a5c0(sAIReplayTarget* p_object)
+void cRacerGhostCar::FUN_0044a5c0(sAIReplayTarget* p_object)
 {
 	m_unk0x00 = 0;
 	m_unk0x08 = 0;
@@ -321,7 +321,7 @@ void cAIReplay::FUN_0044a5c0(sAIReplayTarget* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x44a870
-int cAIObject::FUN_0044a870()
+int cLegoRacer::FUN_0044a870()
 {
 	cAIEntity* entity = FUN_inline_AIEvents()->FUN_00490130(this);
 	if (entity != 0 && entity->m_unk0x180 == 7) {
@@ -346,9 +346,9 @@ int cAIObject::FUN_0044a870()
 }
 
 // FUNCTION: LEGORACERS2 0x44ab90
-void cAIObject::FUN_0044ab90()
+void cLegoRacer::FUN_0044ab90()
 {
-	cSoundManager* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	cSoundVoice** voice = &m_unk0x1d0[5];
 	int i = 6;
 	do {
@@ -362,33 +362,33 @@ void cAIObject::FUN_0044ab90()
 }
 
 // FUNCTION: LEGORACERS2 0x44ace0
-void cAIObject::FUN_0044ace0(sAIVoiceRecord* p_record)
+void cLegoRacer::FUN_0044ace0(sAIVoiceRecord* p_record)
 {
 	m_unk0x1c4 = p_record->m_unk0x00;
 	*(int*) &m_unk0x1c8 = *(int*) &p_record->m_unk0x04;
 }
 
 // FUNCTION: LEGORACERS2 0x44ad00
-void cAIObject::FUN_0044ad00(int p_value)
+void cLegoRacer::FUN_0044ad00(int p_value)
 {
 	m_unk0x1cc = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x44ad10
-void cAIObject::FUN_0044ad10()
+void cLegoRacer::FUN_0044ad10()
 {
 	m_unk0x1c4 = -1;
 	*(short*) &m_unk0x1c8 = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x44ad30
-void cAIObject::FUN_0044ad30()
+void cLegoRacer::FUN_0044ad30()
 {
 	m_unk0x1cc = -1;
 }
 
 // FUNCTION: LEGORACERS2 0x44ae80
-void cAIObject::FUN_0044ae80()
+void cLegoRacer::FUN_0044ae80()
 {
 	if (FUN_0044b060() == 1) {
 		g_renderer->FUN_004c0ee0(m_unk0x1b4, 1);
@@ -397,7 +397,7 @@ void cAIObject::FUN_0044ae80()
 }
 
 // FUNCTION: LEGORACERS2 0x44b060
-int cAIObject::FUN_0044b060()
+int cLegoRacer::FUN_0044b060()
 {
 	if (FUN_inline_AIGame()->m_unk0x04 != 0) {
 		if (m_unk0x64 == 2) {
@@ -411,7 +411,7 @@ int cAIObject::FUN_0044b060()
 }
 
 // FUNCTION: LEGORACERS2 0x44abd0
-void cAIObject::FUN_0044abd0(int p_index)
+void cLegoRacer::FUN_0044abd0(int p_index)
 {
 	cSoundVoice* voice = m_unk0x1d0[p_index];
 	if (voice != 0) {
@@ -439,7 +439,7 @@ void cAIObject::FUN_0044abd0(int p_index)
 	}
 	if (g_unk0x56ec44 == 0.0f) {
 		g_unk0x56ec44 = level;
-		cSoundManager* sound = FUN_004af2f0(1);
+		cPS2SoundInterface* sound = FUN_004af2f0(1);
 		float left;
 		sound->VTable0x6c(&left, &left);
 		float volume = 0.11f;
@@ -458,7 +458,7 @@ void cAIObject::FUN_0044abd0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x44aec0
-void cAIObject::FUN_0044aec0()
+void cLegoRacer::FUN_0044aec0()
 {
 	if (m_unk0x1b4 != -1 && m_unk0x1a8 > 0.0f) {
 		if (m_unk0x1ac - 0.2f < m_unk0x1a8) {
@@ -484,11 +484,11 @@ void cAIObject::FUN_0044aec0()
 }
 
 // FUNCTION: LEGORACERS2 0x44afb0
-void cAIObject::FUN_0044afb0(float p_unused)
+void cLegoRacer::FUN_0044afb0(float p_unused)
 {
 	if (m_unk0x1b4 != -1 && FUN_inline_AIGame()->m_unk0x04 != 0) {
 		if (m_unk0x64 != 2) {
-			cSaveGame* save = g_unk0x554484;
+			cStoryManager* save = g_unk0x554484;
 			if (save->m_medals.FUN_00410e70(1) == 0) {
 				return;
 			}
@@ -509,7 +509,7 @@ void cAIObject::FUN_0044afb0(float p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x44b0a0
-int __fastcall FUN_0044b0a0(cAIObject* p_object)
+int __fastcall FUN_0044b0a0(cLegoRacer* p_object)
 {
 	cAIEntity* entity = FUN_inline_AIEvents()->FUN_00490130(p_object);
 	if (entity == 0) {
@@ -522,7 +522,7 @@ int __fastcall FUN_0044b0a0(cAIObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x44a5f0
-void cAIReplay::FUN_0044a5f0(sAIReplayTarget* p_object)
+void cRacerGhostCar::FUN_0044a5f0(sAIReplayTarget* p_object)
 {
 	unsigned int count = m_unk0x0c;
 	if (count == m_unk0x04) {
@@ -552,7 +552,7 @@ void cAIReplay::FUN_0044a5f0(sAIReplayTarget* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x44a710
-void cAIReplay::FUN_0044a710()
+void cRacerGhostCar::FUN_0044a710()
 {
 	if (FUN_inline_AIMode()->m_unk0x58 == 2 && m_unk0x0c < 18000) {
 		if (m_unk0x08 % 3 == 0) {
@@ -566,9 +566,9 @@ void cAIReplay::FUN_0044a710()
 }
 
 // FUNCTION: LEGORACERS2 0x44a780
-void cAIReplay::FUN_0044a780(int p_save)
+void cRacerGhostCar::FUN_0044a780(int p_save)
 {
-	cAIReplay* target;
+	cRacerGhostCar* target;
 	char* copyDestination;
 	if (m_unk0x46530 == 1) {
 		m_unk0x10 = m_unk0x08 % 3;
@@ -599,7 +599,7 @@ void cAIReplay::FUN_0044a780(int p_save)
 }
 
 // FUNCTION: LEGORACERS2 0x4484b0
-cAIObject::cAIObject(sObjectDesc* p_desc)
+cLegoRacer::cLegoRacer(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_unk0x58(((sAIObjectDesc*) p_desc)->m_unk0x34), m_unk0x5c(((sAIObjectDesc*) p_desc)->m_unk0x38),
 	  m_unk0x64(((sAIObjectDesc*) p_desc)->m_unk0x3c), m_unk0x68(((sAIObjectDesc*) p_desc)->m_unk0x40),
 	  m_unk0x6c(((sAIObjectDesc*) p_desc)->m_unk0x40), m_unk0x70(0), m_unk0x74(((sAIObjectDesc*) p_desc)->m_unk0x50),
@@ -619,7 +619,7 @@ cAIObject::cAIObject(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4487b0
-cAIObject* FUN_004487b0(int p_player)
+cLegoRacer* FUN_004487b0(int p_player)
 {
 	char* slot = (char*) FUN_inline_AIGame() + p_player * 0x344 + 0x4c;
 	char name[24];
@@ -641,7 +641,7 @@ cAIObject* FUN_004487b0(int p_player)
 	*(int*) &desc->m_unk0x50 = AT(int, slot, 0x338);
 	*(int*) &desc->m_unk0x54 = AT(int, slot, 0x33c);
 	*(int*) &desc->m_unk0x58 = AT(int, slot, 0x340);
-	cAIObject* object;
+	cLegoRacer* object;
 	switch (desc->m_unk0x3c) {
 	case 1:
 	case 3:
@@ -650,10 +650,10 @@ cAIObject* FUN_004487b0(int p_player)
 		object = new cAIObject0x4472c0((sObjectDesc*) desc);
 		break;
 	case 2:
-		object = new cAIObject0x445ef0((sObjectDesc*) desc);
+		object = new cLegoMechRacer((sObjectDesc*) desc);
 		break;
 	case 4:
-		object = new cBergAIObject((sObjectDesc*) desc);
+		object = new cLegoBergRacer((sObjectDesc*) desc);
 		break;
 	default:
 		object = 0;
@@ -661,7 +661,7 @@ cAIObject* FUN_004487b0(int p_player)
 	}
 	object->m_unk0x11c = 0;
 	if (desc->m_unk0x44 != 0) {
-		cAIReplay* replay = new cAIReplay(desc->m_unk0x44);
+		cRacerGhostCar* replay = new cRacerGhostCar(desc->m_unk0x44);
 		object->m_unk0x11c = replay;
 		if (replay != 0) {
 			AT(int, object, 0x114) = replay->m_unk0x46534;
@@ -730,7 +730,7 @@ struct sAIAnalogC : sAIAnalog {
 };
 
 // FUNCTION: LEGORACERS2 0x448980
-void cAIObject::FUN_004a2f10()
+void cLegoRacer::FUN_004a2f10()
 {
 	if ((m_flags & 0x800000) == 0) {
 		m_unk0x88 = 0;
@@ -750,7 +750,7 @@ void cAIObject::FUN_004a2f10()
 			}
 		}
 		((cAIRegistry*) &g_unk0x5543f8)->FUN_00409fc0(this);
-		cControllerRecord* record = gpControlInterface->FUN_004b7f60(this, 0, 0, 1);
+		cController* record = gpControlInterface->FUN_004b7f60(this, 0, 0, 1);
 		if (record) {
 			cAIDevice* device = (cAIDevice*) record->FUN_004b7dd0();
 			if (device) {
@@ -799,7 +799,7 @@ void cAIObject::FUN_004a2f10()
 	m_unk0xf4 = 0;
 	m_unk0x110 = 0;
 	AF(cAITilt, 0xf8).FUN_0044cb90();
-	AF(cAIObject*, 0x100) = this;
+	AF(cLegoRacer*, 0x100) = this;
 	AF(int, 0x190) = 0;
 	m_unk0x128 = 1.0f;
 	AF(int, 0x194) = 0;
@@ -872,7 +872,7 @@ void cAIObject::FUN_004a2f10()
 		AF(int, 0x1f0) = 0;
 		return;
 	}
-	cControllerRecord* record = gpControlInterface->FUN_004b7f60(this, 0, 0, 1);
+	cController* record = gpControlInterface->FUN_004b7f60(this, 0, 0, 1);
 	if (record == 0) {
 		AF(int, 0x1f0) = 0;
 		return;
@@ -891,7 +891,7 @@ inline float FUN_inline_AIDot3(float p_x, float p_y, float p_z, const sVec3& p_v
 	return (p_z * p_v.m_z + p_y * p_v.m_y) + p_x * p_v.m_x;
 }
 // FUNCTION: LEGORACERS2 0x448fc0
-int cAIObject::VTable0x18(float p_time)
+int cLegoRacer::VTable0x18(float p_time)
 {
 	int i;
 	if (m_unk0x68 != 1 && m_unk0x68 != 3) {
@@ -931,7 +931,7 @@ int cAIObject::VTable0x18(float p_time)
 		AF(int, 0xc8) = 0;
 		sAIInputRec state;
 		AF(int, 0xc4) = *(int*) &state;
-		cAIReplay* replay = m_unk0x11c;
+		cRacerGhostCar* replay = m_unk0x11c;
 		if (replay != 0) {
 			if (replay->m_unk0x46530 == 2) {
 				if (replay->m_unk0x00 == 1) {
@@ -993,7 +993,7 @@ int cAIObject::VTable0x18(float p_time)
 		g_unk0x56ec44 = g_unk0x56ec44 - p_time;
 		if (g_unk0x56ec44 <= 0.0f) {
 			g_unk0x56ec44 = 0.0f;
-			cSoundManager* sound = FUN_004af2f0(1);
+			cPS2SoundInterface* sound = FUN_004af2f0(1);
 			sound->VTable0x68(g_unk0x56ec48, g_unk0x56ec48);
 			g_unk0x56ec48 = 0.0f;
 			g_unk0x56ec4c = 0;
@@ -1079,9 +1079,9 @@ inline float FUN_inline_AILen3d(double p_x, double p_y, double p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x449750
-int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, float p_height)
+int cLegoRacer::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, float p_height)
 {
-	if (cCinematicManager::FUN_0045ba20()->FUN_0045c210(m_unk0x58) == 1) {
+	if (cCinematicDirector::FUN_0045ba20()->FUN_0045c210(m_unk0x58) == 1) {
 		return 0;
 	}
 	// The car (m_unk0x1e8) is re-read at every use in the original.
@@ -1288,7 +1288,7 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 }
 
 // FUNCTION: LEGORACERS2 0x44a920
-void cAIObject::FUN_0044a920()
+void cLegoRacer::FUN_0044a920()
 {
 	static sName24 s_names[6] = {
 		sName24("RacerSoundCheckPoint"), sName24("RacerSoundFinalLap"),    sName24("RacerSoundWin"),
@@ -1302,7 +1302,7 @@ void cAIObject::FUN_0044a920()
 		"Game Data\\sounds\\fanfare\\ff_gold.vag",
 		"Game Data\\sounds\\fanfare\\ff_carbo.vag",
 	};
-	cSoundManager* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	for (int i = 0; i < 6; i++) {
 		if (m_unk0x6c != 1 || (i == 4 && FUN_inline_AIGame()->m_unk0x04 == 0)) {
 			m_unk0x1d0[i] = 0;
@@ -1336,7 +1336,7 @@ struct sAIShieldColour : public sMaterialColourValue {
 };
 
 // FUNCTION: LEGORACERS2 0x44ad40
-void cAIObject::FUN_0044ad40()
+void cLegoRacer::FUN_0044ad40()
 {
 	if (FUN_0044b060() == 1) {
 		sMaterialInfo desc;
@@ -1348,7 +1348,7 @@ void cAIObject::FUN_0044ad40()
 		desc.m_unk0x44 = 0.5f;
 		desc.m_unk0x48 = 1;
 		desc.FUN_004c04e0("MSHIELD");
-		m_unk0x1b8 = ((cUnk0x549dfcView*) gpRenderer)->FUN_004c0770(&desc, 1);
+		m_unk0x1b8 = ((cRenderer*) gpRenderer)->FUN_004c0770(&desc, 1);
 		int texture = ((cAIRenderer*) gpRenderer)->FUN_004c0b70("game data\\common\\textures\\shield\\shield.tga", 1, -1, 1, 1);
 		m_unk0x1a8 = 0.0f;
 		m_unk0x1ac = 0.0f;

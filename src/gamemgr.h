@@ -9,8 +9,8 @@
 #include "mousecursor.h"
 
 #include "objectlist.h"
-#include "chardb.h" // cUnk0x554494, the base of cGmObj0x9c (Bodypart Manager)
-#include "layermanager.h" // cUnk0x534b18, the base of cGmWorld
+#include "chardb.h" // cBodypartManager, the base of cGmObj0x9c (Bodypart Manager)
+#include "layermanager.h" // cWorld, the base of cLegoWorld
 #include "pausemode.h" // sObjectDescHeader
 #include "pausescreen.h" // cUnk0x52f63c, cPauseDetector
 #include "random.h"
@@ -18,14 +18,14 @@
 #include "localisation.h"
 #include "overlay.h"
 #include "impactsounds.h"
-#include "voiceplayer.h"   // cVoicePlayer (0x98), cUnk0x55448c (0x94)
-#include "screenprinter.h" // cScreenPrinter (0x9bdc)
-#include "unk4337b0.h"     // cUnk0x4338c0 (0xd4)
-#include "gameprogress.h"   // cSaveGame (0x8c)
-#include "foyer.h"          // cUnk0x55447c (0x84, Foyer Manager)
-#include "pickupmanager.h"  // cPickupManager (0xac, Weapons Manager)
+#include "voiceplayer.h"   // cNPCTextManager (0x98), cUnk0x55448c (0x94)
+#include "screenprinter.h" // cScreenPrint (0x9bdc)
+#include "unk4337b0.h"     // cLoadingScreensManager (0xd4)
+#include "gameprogress.h"   // cStoryManager (0x8c)
+#include "foyer.h"          // cFoyerManager (0x84, Foyer Manager)
+#include "pickupmanager.h"  // cWeaponsManager (0xac, Weapons Manager)
 #include "specialglyphs.h"  // cUnk0x679b74 (0xb4)
-#include "fontset.h"        // cFontSet (0xcc)
+#include "fontset.h"        // cLegoFontManager (0xcc)
 
 // Unit 0x406dd0 - 0x40a870: the "Game Manager" object (g_unk0x5543f8, a cObject built at 0x406fa0)
 // and the helpers that set up and tear down a race. This header holds only the parts of the
@@ -42,7 +42,7 @@ struct sGmTextSlot {
 	inline float FUN_0040e430();                                                                    // bottom edge of the text
 	inline void FUN_0040e450();                                                                     // shrink it to fit the screen
 
-	cOverlayText* m_text; // 0x00
+	cTextString* m_text; // 0x00
 };
 
 // A set of overlay texts that a screen owns (count, pointers, a scroll window, and a flag at 0x2ec).
@@ -62,7 +62,7 @@ struct sGmTextList {
 	void FUN_0040c460(); // credits: create the texts (racemanager.cpp)
 
 	int m_count;                 // 0x00
-	cOverlayText* m_items[180];  // 0x04
+	cTextString* m_items[180];  // 0x04
 	float m_unk0x2d4;            // 0x2d4 top of the first text
 	sVec2 m_unk0x2d8;            // 0x2d8 visible window, top left (texts whose bottom edge is above m_y are hidden)
 	sVec2 m_unk0x2e0;            // 0x2e0 visible window, bottom right (texts whose top edge is below m_y are hidden)
@@ -115,13 +115,13 @@ class cGmPlayer;
 
 
 // The "Bodypart Manager" (0x49c bytes, vtable 0x52f584; its constructor is inline in 0x407250 and
-// copies eight file names). It is the character database chardb.h cUnk0x554494 (loader in slot 4,
+// copies eight file names). It is the character database chardb.h cBodypartManager (loader in slot 4,
 // size getter 0x407f30 in slot 20); this subclass only adds the inline constructor.
 // SIZE 0x49c
 // VTABLE: LEGORACERS2 0x52f584
-class cGmObj0x9c : public cUnk0x554494 {
+class cGmObj0x9c : public cBodypartManager {
 public:
-	cGmObj0x9c(sObjectDescHeader* p_desc, const sFileName* p_files) : cUnk0x554494((sObjectDesc*) p_desc)
+	cGmObj0x9c(sObjectDescHeader* p_desc, const sFileName* p_files) : cBodypartManager((sObjectDesc*) p_desc)
 	{
 		*(sFileName*) &m_names[0] = p_files[0];
 		*(sFileName*) &m_names[1] = p_files[1];
@@ -134,7 +134,7 @@ public:
 	}
 };
 
-// The "Menu Manager" (0x2b4 bytes, ctor 0x41c310) is frontend.h cFrontEnd.
+// The "Menu Manager" (0x2b4 bytes, ctor 0x41c310) is frontend.h cMenuManager.
 
 // A plain object with a vtable of two slots (0x52f57c) that is not a cObject (0xa4 bytes). Its
 // constructor is inline in 0x407250.
@@ -174,15 +174,15 @@ public:
 // SIZE 0x20
 class cGmObj0xcc {
 public:
-	// The real class is fontset.h cFontSet (gamemgr.cpp allocates that one).
-	void FUN_0042ce80() { ((cFontSet*) this)->FUN_0042ce80(); }
-	void FUN_0042cef0(int p_a) { ((cFontSet*) this)->FUN_0042cef0(p_a); }
-	void FUN_0042d020(int p_a) { ((cFontSet*) this)->FUN_0042d020(p_a); }
+	// The real class is fontset.h cLegoFontManager (gamemgr.cpp allocates that one).
+	void FUN_0042ce80() { ((cLegoFontManager*) this)->FUN_0042ce80(); }
+	void FUN_0042cef0(int p_a) { ((cLegoFontManager*) this)->FUN_0042cef0(p_a); }
+	void FUN_0042d020(int p_a) { ((cLegoFontManager*) this)->FUN_0042d020(p_a); }
 
 	char m_unk0x00[0x20];
 };
 
-// The saved game (0x3c74 bytes, ctor 0x410fc0): gameprogress.h cSaveGame.
+// The saved game (0x3c74 bytes, ctor 0x410fc0): gameprogress.h cStoryManager.
 
 
 // The "Pause Detector" (cUnk0x52f63c's constructor, then its own vtable 0x52f5ec): pausescreen.h cPauseDetector.
@@ -204,7 +204,7 @@ struct sGmHudDesc {
 	int m_mode;               // 0x34
 };
 
-// The HUD Manager (0x88) is hud.h cHudManager (SIZE 0x3f4, ctor 0x432e40 takes sGmHudDesc as sObjectDesc).
+// The HUD Manager (0x88) is hud.h cHUDManager (SIZE 0x3f4, ctor 0x432e40 takes sGmHudDesc as sObjectDesc).
 
 // The "CP Supervisor" (an object found by name).
 class cGmCpSupervisor : public cObject {
@@ -229,7 +229,7 @@ public:
 	void* m_unk0x5c;             // 0x5c
 };
 
-// FUN_0047e360 is unk5331f0.h's (returns cUnk0x5331f0*, viewed as cGmObj0x47e360).
+// FUN_0047e360 is unk5331f0.h's (returns cTriggerManager*, viewed as cGmObj0x47e360).
 int FUN_0042af30();
 
 
@@ -353,11 +353,11 @@ struct sGmWorldRecord {
 // world file (slot 4, 0x49ae80) and creates and initialises its objects by layer (0x49b190, 0x49b340).
 // SIZE 0x345c
 // VTABLE: LEGORACERS2 0x534ac8
-class cGmWorld : public cUnk0x534b18 {
+class cLegoWorld : public cWorld {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cGmWorld(const char* p_name); // 0x49ae10: p_name points to a 0x80-byte file name
+	cLegoWorld(const char* p_name); // 0x49ae10: p_name points to a 0x80-byte file name
 
 	void FUN_004a2f10(); // vtable+0x10, 0x49ae80: load the world file
 	void FUN_004a2fe0(); // vtable+0x1c, 0x49b120: shut down
@@ -388,7 +388,7 @@ public:
 };
 
 void FUN_0042a860();
-// FUN_0045ba20: stubs_g6.h (inline, cCinematicManager::FUN_0045ba20).
+// FUN_0045ba20: stubs_g6.h (inline, cCinematicDirector::FUN_0045ba20).
 void FUN_0047e3b0();
 void FUN_0045ba70();
 

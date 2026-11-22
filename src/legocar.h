@@ -61,14 +61,14 @@ public:
 	virtual sVec3* VTable0x54();
 	virtual sQuat* VTable0x58();
 
-	// The block is the driver, a cAIObject (aisupervisor.h); 0x447c60 is cUnk0x53180c's (unk447190.h, inline in legocar.cpp).
+	// The block is the driver, a cLegoRacer (aisupervisor.h); 0x447c60 is cLegoNormalRacer's (unk447190.h, inline in legocar.cpp).
 	void FUN_00449750(int p_a, int p_b, float p_c, float p_d)
 	{
-		((cAIObject*) this)->FUN_00449750((cCamera*) p_a, (int*) p_b, p_c, p_d);
+		((cLegoRacer*) this)->FUN_00449750((cCamera*) p_a, (int*) p_b, p_c, p_d);
 	}
-	int FUN_0044b060() { return ((cAIObject*) this)->FUN_0044b060(); }
-	void FUN_0044afb0(float p_a) { ((cAIObject*) this)->FUN_0044afb0(p_a); }
-	unsigned int* FUN_0044a4f0(int p_a) { return (unsigned int*) ((cAIObject*) this)->FUN_0044a4f0(p_a); } // controller input
+	int FUN_0044b060() { return ((cLegoRacer*) this)->FUN_0044b060(); }
+	void FUN_0044afb0(float p_a) { ((cLegoRacer*) this)->FUN_0044afb0(p_a); }
+	unsigned int* FUN_0044a4f0(int p_a) { return (unsigned int*) ((cLegoRacer*) this)->FUN_0044a4f0(p_a); } // controller input
 	void FUN_00447c60(float p_time);
 
 	char m_unk0x04[0x58 - 0x04];
@@ -78,7 +78,7 @@ public:
 	char m_unk0x114[0x130 - 0x114];
 	sVec3 m_unk0x130;      // 0x130
 	sQuat m_unk0x13c;      // 0x13c
-	// The tail of the driver object (cAIObject is 0x1f4 bytes; typeaudit BEYOND row, ta2). legocar.cpp
+	// The tail of the driver object (cLegoRacer is 0x1f4 bytes; typeaudit BEYOND row, ta2). legocar.cpp
 	// still reads these two through FUN_inline_At.
 	char m_unk0x14c[0x1ec - 0x14c];
 	int m_unk0x1ec;                      // 0x1ec engine voice playing flag
@@ -103,7 +103,7 @@ template <class T> inline T& FUN_inline_At(void* p_base, int p_offset)
 	return *(T*) ((char*) p_base + p_offset);
 }
 
-// A virtual object at 0x5544b4 (bonusgame.h cBonusGame; slot 0x74 returns a float), viewed here.
+// A virtual object at 0x5544b4 (bonusgame.h cBonusGameManager; slot 0x74 returns a float), viewed here.
 class cUnk0x5544b4 {
 public:
 	virtual void VTable0x00();
@@ -137,7 +137,7 @@ public:
 	virtual void VTable0x70(float p_speed);
 	virtual float VTable0x74();
 };
-class cBonusGame;
+class cBonusGameManager;
 inline cUnk0x5544b4* FUN_inline_CarGame() { return (cUnk0x5544b4*) g_unk0x5544b4; }
 struct sUnk0x554474;
 extern char g_unk0x553888[];
@@ -193,8 +193,8 @@ public:
 
 class cLegoCar;
 
-// A brick object handed to the shell manager: a cLegoBrick (legobrick.h).
-typedef cLegoBrick cLegoShellBrick;
+// A brick object handed to the shell manager: a cLegoCarBrick (legobrick.h).
+typedef cLegoCarBrick cLegoShellBrick;
 
 // Collision shell of a car, built from the parts of a car (m_unk0x29c of cLegoCar, allocated
 // with 0x34 bytes by the car's slot 4). The name is the one in the assertion strings.
@@ -253,7 +253,7 @@ public:
 	void FUN_004a2fe0(); // slot 7: 0x4425a0
 	int VTable0x20(); // slot 8: 0x4431a0
 	void VTable0x3c(const sName24* p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
-	void FUN_00445a80(int p_a, cUnk0x48* p_model);
+	void FUN_00445a80(int p_a, cRenderObject* p_model);
 	void FUN_004447d0(); // slot 0x34 of the object at 0x284 (original 0x4447d0)
 	void FUN_004447e0(); // slot 0x34 of the object at 0x288 (original 0x4447e0)
 	void FUN_00443790(float p_a);
@@ -304,7 +304,7 @@ public:
 	cSoundVoice* m_voices[9]; // 0x26c
 	int m_unk0x290;           // 0x290
 	int m_unk0x294;           // 0x294
-	cUnk0x43eb40* m_unk0x298; // 0x298
+	cCarBrickManager* m_unk0x298; // 0x298
 	cCarShellManager* m_unk0x29c; // 0x29c
 	float m_unk0x2a0;         // 0x2a0
 	float m_unk0x2a4;         // 0x2a4

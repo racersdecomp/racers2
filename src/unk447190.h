@@ -65,10 +65,10 @@ public:
 	sVec3 m_unk0x208;             // 0x208
 };
 
-// The object at +0x1f4: a cMiniFig (minifig.h) viewed; the methods forward to it.
+// The object at +0x1f4: a cLegoMiniFig (minifig.h) viewed; the methods forward to it.
 class cUnk0x1f4Obj : public cObject {
 public:
-	cMiniFig* FUN_inline_Fig() { return (cMiniFig*) this; }
+	cLegoMiniFig* FUN_inline_Fig() { return (cLegoMiniFig*) this; }
 	void FUN_0044f570(int p_a) { FUN_inline_Fig()->FUN_0044f570(p_a); }
 	void FUN_0044f5d0(int p_a, int p_b) { FUN_inline_Fig()->FUN_0044f5d0(p_a, p_b); }
 	void FUN_0044f610(int p_a) { FUN_inline_Fig()->FUN_0044f610(p_a); }
@@ -88,7 +88,7 @@ struct sUnk0xa8 {
 	cObject* m_unk0x180; // 0x180
 };
 
-// The base class is cAIObject (aisupervisor.h, constructor 0x4484b0, 0x1f4 bytes).
+// The base class is cLegoRacer (aisupervisor.h, constructor 0x4484b0, 0x1f4 bytes).
 
 struct sUnk0x490130 {
 	char m_unk0x00[0x180];
@@ -108,9 +108,9 @@ public:
 
 // SIZE 0x208
 // VTABLE: LEGORACERS2 0x53180c
-class cUnk0x53180c : public cAIObject {
+class cLegoNormalRacer : public cLegoRacer {
 public:
-	cUnk0x53180c(sObjectDesc* p_desc);
+	cLegoNormalRacer(sObjectDesc* p_desc);
 
 	virtual void FUN_004a2f10();
 	virtual int VTable0x50();
@@ -124,7 +124,7 @@ public:
 	virtual void VTable0x70();                     // 0x447920
 	virtual void VTable0x74(int p_a);              // 0x447b20
 	virtual void VTable0x78();                     // 0x447b70
-	virtual void VTable0x7c(int p_flag) { FUN_0044a550(p_flag); } // 0x446630 (same code as cAIObject0x445ef0's)
+	virtual void VTable0x7c(int p_flag) { FUN_0044a550(p_flag); } // 0x446630 (same code as cLegoMechRacer's)
 	virtual void VTable0x80(int p_a, float p_b, int* p_c); // 0x447e50
 
 	void FUN_00447930();

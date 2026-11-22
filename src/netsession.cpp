@@ -134,20 +134,20 @@ void cNetwork::FUN_004b1530(int p_value)
 int cNetwork::FUN_004b1550(sNetInit* p_init, void* p_callback)
 {
 	DPNHANDLE connection = 0;
-	cMemManager* memManager;
+	cMemorySystem* memManager;
 
 	m_maxPlayers = p_init->m_maxPlayers;
 	m_maxSessions = p_init->m_maxSessions;
 	m_maxDevices = p_init->m_maxDevices;
 	m_maxProviders = p_init->m_maxProviders;
 	m_callback = p_callback;
-	memManager = cMemManager::GetInstance();
+	memManager = cMemorySystem::GetInstance();
 	m_players = (sNetPlayer*) memManager->Alloc(m_maxPlayers * sizeof(sNetPlayer), "Network players");
-	memManager = cMemManager::GetInstance();
+	memManager = cMemorySystem::GetInstance();
 	m_sessions = (sNetSession*) memManager->Alloc(m_maxSessions * sizeof(sNetSession), "Network sessions");
-	memManager = cMemManager::GetInstance();
+	memManager = cMemorySystem::GetInstance();
 	m_devices = (sNetDevice*) memManager->Alloc(m_maxDevices * sizeof(sNetDevice), "Network devices");
-	memManager = cMemManager::GetInstance();
+	memManager = cMemorySystem::GetInstance();
 	m_providers = (sNetProvider*) memManager->Alloc(m_maxProviders * sizeof(sNetProvider), "Network service providers");
 	m_pool.FUN_004f3820(p_init->m_poolA, p_init->m_poolB, p_init->m_poolC);
 	m_queue.FUN_004f3e70(p_init->m_queueSize);
@@ -176,7 +176,7 @@ int cNetwork::FUN_004b1550(sNetInit* p_init, void* p_callback)
 // FUNCTION: LEGORACERS2 0x4b1700
 void cNetwork::FUN_004b1700()
 {
-	cMemManager* memManager;
+	cMemorySystem* memManager;
 
 	if (m_lobby != 0) {
 		m_lobby->Close(0);
@@ -202,22 +202,22 @@ void cNetwork::FUN_004b1700()
 	}
 
 	if (m_providers != 0) {
-		memManager = cMemManager::GetInstance();
+		memManager = cMemorySystem::GetInstance();
 		memManager->Free(m_providers);
 		m_providers = 0;
 	}
 	if (m_players != 0) {
-		memManager = cMemManager::GetInstance();
+		memManager = cMemorySystem::GetInstance();
 		memManager->Free(m_players);
 		m_players = 0;
 	}
 	if (m_sessions != 0) {
-		memManager = cMemManager::GetInstance();
+		memManager = cMemorySystem::GetInstance();
 		memManager->Free(m_sessions);
 		m_sessions = 0;
 	}
 	if (m_devices != 0) {
-		memManager = cMemManager::GetInstance();
+		memManager = cMemorySystem::GetInstance();
 		memManager->Free(m_devices);
 		m_devices = 0;
 	}
@@ -336,12 +336,12 @@ int cNetwork::FUN_004b19f0()
 		return 0;
 	}
 
-	cMemManager* memManager = cMemManager::GetInstance();
+	cMemorySystem* memManager = cMemorySystem::GetInstance();
 	DPN_SERVICE_PROVIDER_INFO* buffer =
 		(DPN_SERVICE_PROVIDER_INFO*) memManager->FUN_004a40d0(size, "DirectPlay service providers");
 	result = m_peer->EnumServiceProviders(NULL, NULL, buffer, &size, &count, 0);
 	if (result != 0) {
-		cMemManager::GetInstance()->Free(buffer);
+		cMemorySystem::GetInstance()->Free(buffer);
 		return 0;
 	}
 
@@ -389,7 +389,7 @@ int cNetwork::FUN_004b19f0()
 		} while (i < m_numProviders);
 	}
 
-	cMemManager::GetInstance()->Free(buffer);
+	cMemorySystem::GetInstance()->Free(buffer);
 	return 1;
 }
 
@@ -405,11 +405,11 @@ int cNetwork::FUN_004b1db0(int p_provider)
 	int offset;
 	int i;
 
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	buffer = mm->FUN_004a40d0(size, "Temporary network devices");
 	if (m_peer->EnumServiceProviders(&m_providers[p_provider].m_guid, NULL, (DPN_SERVICE_PROVIDER_INFO*) buffer, &size,
 									 &count, 0) != 0) {
-		cMemManager::GetInstance()->Free(buffer);
+		cMemorySystem::GetInstance()->Free(buffer);
 		return 0;
 	}
 
@@ -429,7 +429,7 @@ int cNetwork::FUN_004b1db0(int p_provider)
 		} while (i < m_numDevices);
 	}
 
-	cMemManager::GetInstance()->Free(buffer);
+	cMemorySystem::GetInstance()->Free(buffer);
 	return 1;
 }
 
@@ -817,7 +817,7 @@ void cNetwork::FUN_004b2830(int* p_ids, int* p_count)
 
 // Attaches a controller record to the player with game id p_id; the record is remote unless it is the local player's.
 // FUNCTION: LEGORACERS2 0x4b2870
-void cNetwork::FUN_004b2870(int p_id, cControllerRecord* p_record)
+void cNetwork::FUN_004b2870(int p_id, cController* p_record)
 {
 	for (int i = 0; i < m_numPlayers; i++) {
 			if (m_players[i].m_playerId == p_id) {

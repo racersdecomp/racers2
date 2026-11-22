@@ -31,7 +31,7 @@ const float g_menuRowStep = 0.025f;
 const float g_menuTextScale = 0.4f;
 
 // FUNCTION: LEGORACERS2 0x416b20
-cMenuList::cMenuList()
+cLeagueTracks::cLeagueTracks()
 	: cMenuBase(-1), m_active(0), m_selected(-1), m_title(0), m_mouse(-1.0f, -1.0f), m_hover(-1)
 {
 	for (int i = 0; i < 10; i++) {
@@ -41,13 +41,13 @@ cMenuList::cMenuList()
 }
 
 // FUNCTION: LEGORACERS2 0x416b80
-void cMenuList::VTable0x04(sFont* p_font)
+void cLeagueTracks::VTable0x04(cFont* p_font)
 {
 	m_font = p_font;
 }
 
 // FUNCTION: LEGORACERS2 0x416b90
-void cMenuList::FUN_00416b90(int p_a, sVec2* p_pos, int p_b)
+void cLeagueTracks::FUN_00416b90(int p_a, sVec2* p_pos, int p_b)
 {
 	FUN_00419740();
 	m_id = p_a;
@@ -85,7 +85,7 @@ void cMenuList::FUN_00416b90(int p_a, sVec2* p_pos, int p_b)
 		right.m_y = left.m_y;
 	}
 	FUN_00417010();
-	cMouseCursor* cursor = g_unk0x554470->m_cursor;
+	cMouseControl* cursor = g_unk0x554470->m_cursor;
 	if (cursor && cursor->m_enabled) {
 		cursor->FUN_00424130((sVec2*) &m_mouse);
 		FUN_00417410(&m_hover, cursor);
@@ -94,7 +94,7 @@ void cMenuList::FUN_00416b90(int p_a, sVec2* p_pos, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x416da0
-void cMenuList::VTable0x0c()
+void cLeagueTracks::VTable0x0c()
 {
 	for (int i = 9; i >= 0; i--) {
 		if (m_values[i]) {
@@ -110,7 +110,7 @@ void cMenuList::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x416df0
-int cMenuList::VTable0x10(int* p_out, sMenuInput* p_input)
+int cLeagueTracks::VTable0x10(int* p_out, sMenuInput* p_input)
 {
 	*p_out = -1;
 	int active = m_active;
@@ -135,7 +135,7 @@ int cMenuList::VTable0x10(int* p_out, sMenuInput* p_input)
 			sel = sel + 1;
 		}
 		pressed = 0;
-		cMouseCursor* cursor = g_unk0x554470->m_cursor;
+		cMouseControl* cursor = g_unk0x554470->m_cursor;
 		if (cursor && cursor->m_enabled) {
 			if (*(unsigned char*) &cursor->m_pressed & 1) {
 				pressed = 1;
@@ -200,7 +200,7 @@ int cMenuList::VTable0x10(int* p_out, sMenuInput* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x416fe0
-void cMenuList::FUN_00416fe0(int p_active)
+void cLeagueTracks::FUN_00416fe0(int p_active)
 {
 	m_active = p_active;
 	if (p_active) {
@@ -221,7 +221,7 @@ inline const char* FUN_inline_FormatNumber(char* p_text, int p_number)
 }
 
 // FUNCTION: LEGORACERS2 0x417010
-void cMenuList::FUN_00417010()
+void cLeagueTracks::FUN_00417010()
 {
 	int rows = gpRaceData->m_unk0x1a6c;
 	float halfName = m_unk0xb4 * 0.5f;
@@ -234,8 +234,8 @@ void cMenuList::FUN_00417010()
 		selected = -1;
 	}
 	for (int i = 0; i < 10; i++) {
-		cOverlayText* label = m_labels[i];
-		cOverlayText* value = m_values[i];
+		cTextString* label = m_labels[i];
+		cTextString* value = m_values[i];
 		if (i >= rows) {
 			label->FUN_004b3b70("-------", 1, 0);
 			value->FUN_004b3b10(-1, 0, 0);
@@ -277,10 +277,10 @@ void cMenuList::FUN_00417010()
 }
 
 // FUNCTION: LEGORACERS2 0x417230
-void cMenuList::FUN_00417230(int p_row, int p_selected)
+void cLeagueTracks::FUN_00417230(int p_row, int p_selected)
 {
-	cOverlayText* label = m_labels[p_row];
-	cOverlayText* value = m_values[p_row];
+	cTextString* label = m_labels[p_row];
+	cTextString* value = m_values[p_row];
 	sMenuColor color;
 	int pulse = 0;
 	if (p_selected) {
@@ -310,7 +310,7 @@ void cMenuList::FUN_00417230(int p_row, int p_selected)
 }
 
 // FUNCTION: LEGORACERS2 0x417300
-void cMenuList::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cLeagueTracks::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 {
 	cMenuBase::VTable0x14(p_min, p_max);
 	for (int i = 0; i < 10; i++) {
@@ -324,7 +324,7 @@ void cMenuList::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x417350
-void cMenuList::VTable0x00()
+void cLeagueTracks::VTable0x00()
 {
 	*(sVec2*) &m_boundsMin = sVec2(1.0f, 1.0f);
 	*(sVec2*) &m_boundsMax = sVec2(0.0f, 0.0f);
@@ -347,7 +347,7 @@ void cMenuList::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x417410
-void cMenuList::FUN_00417410(int* p_row, cMouseCursor* p_cursor)
+void cLeagueTracks::FUN_00417410(int* p_row, cMouseControl* p_cursor)
 {
 	*p_row = -1;
 	for (int i = 0; i < 10; i++) {
@@ -359,7 +359,7 @@ void cMenuList::FUN_00417410(int* p_row, cMouseCursor* p_cursor)
 }
 
 // FUNCTION: LEGORACERS2 0x417450
-void cMenuList::FUN_00417450(const sVec2* p_pos)
+void cLeagueTracks::FUN_00417450(const sVec2* p_pos)
 {
 	if (FUN_inline_AbsBits(m_pos.m_x - p_pos->m_x) <= 0.0001f && FUN_inline_AbsBits(m_pos.m_y - p_pos->m_y) <= 0.0001f) {
 		return;

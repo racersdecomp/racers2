@@ -42,27 +42,27 @@ static inline int FUN_inline_Round(float p_f)
 }
 
 // FUNCTION: LEGORACERS2 0x48e4f0
-cTBWeapon::cTBWeapon(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+cWeaponThunderBall::cWeaponThunderBall(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x48e510
-int cTBWeapon::VTable0x50()
+int cWeaponThunderBall::VTable0x50()
 {
-	return sizeof(cTBWeapon);
+	return sizeof(cWeaponThunderBall);
 }
 
 // FUNCTION: LEGORACERS2 0x48e520
-float cTBWeapon::VTable0x54()
+float cWeaponThunderBall::VTable0x54()
 {
 	return g_unk0x533e64 + g_unk0x533e68;
 }
 
 // SYNTHETIC: LEGORACERS2 0x48e530
-// cTBWeapon::`scalar deleting destructor'
+// cWeaponThunderBall::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x48e550 (the scalar deleting destructor 0x48e530 is generated)
-cTBWeapon::~cTBWeapon()
+cWeaponThunderBall::~cWeaponThunderBall()
 {
 }
 
@@ -121,12 +121,12 @@ static inline void FUN_inline_TbClearBits(unsigned int* p_flags, unsigned int p_
 }
 
 // FUNCTION: LEGORACERS2 0x48e570
-void cTBWeapon::FUN_004a2f10()
+void cWeaponThunderBall::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		sMaterialInfo material;
 		m_unk0x180 = 6;
-		m_mesh = new sModelMesh;
+		m_mesh = new cRenderGroup;
 
 		m_pos = *GetPos();
 		m_quat = sTBQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
@@ -163,7 +163,7 @@ void cTBWeapon::FUN_004a2f10()
 		cIndexBufferView* ib = m_mesh->FUN_inline_GetIndices();
 		if (ib->VTable0x04(0, 0x600, 1) == 1) {
 			int n = 0;
-			short* idx = (short*) cMemManager::GetInstance()->FUN_004a40d0(0xc00, "Temp indices");
+			short* idx = (short*) cMemorySystem::GetInstance()->FUN_004a40d0(0xc00, "Temp indices");
 			int base = 0;
 			do {
 				int col = 0;
@@ -180,7 +180,7 @@ void cTBWeapon::FUN_004a2f10()
 			} while (base < 0x110);
 			FUN_inline_CopyBytes(ib->m_unk0x14, idx, 0xc00);
 			ib->m_unk0x14 = (short*) ((char*) ib->m_unk0x14 + 0xc00);
-			cMemManager::GetInstance()->Free(idx);
+			cMemorySystem::GetInstance()->Free(idx);
 			ib->VTable0x08(1, 1);
 		}
 		((cTBRenderer*) gpRenderer)->VTable0x48(m_mesh);
@@ -221,7 +221,7 @@ void cTBWeapon::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x48efc0
-void cTBWeapon::FUN_004a2fe0()
+void cWeaponThunderBall::FUN_004a2fe0()
 {
 	cWeapon::FUN_004a2fe0();
 	cUnk0x4af2f0* sm = FUN_004af2f0(1);
@@ -231,7 +231,7 @@ void cTBWeapon::FUN_004a2fe0()
 	g_renderer->FUN_004c1050(m_material);
 	g_renderer->FUN_004c0ee0(m_tex2, 1);
 	g_renderer->FUN_004c0ee0(m_tex1, 1);
-	sModelMesh* mesh = m_mesh;
+	cRenderGroup* mesh = m_mesh;
 	if (mesh) {
 		delete mesh;
 		m_mesh = 0;
@@ -254,7 +254,7 @@ struct sTbColor {
 };
 
 // FUNCTION: LEGORACERS2 0x48f060
-void cTBWeapon::VTable0x58(int p_a)
+void cWeaponThunderBall::VTable0x58(int p_a)
 {
 	cWeapon::VTable0x58(p_a);
 	m_radius = 2.0f;
@@ -265,7 +265,7 @@ void cTBWeapon::VTable0x58(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x48f0d0
-void cTBWeapon::VTable0x5c()
+void cWeaponThunderBall::VTable0x5c()
 {
 	int& state = m_unk0x184; // match-only (Q6)
 	state = 5;
@@ -288,14 +288,14 @@ void cTBWeapon::VTable0x5c()
 	m_state = 2;
 	m_phase = 2;
 	m_charge->VTable0x34();
-	sVec3* pos = ((cCarAICar*) ((cAIObject*) m_unk0x190)->m_unk0x1e8)->m_body.VTable0x14();
+	sVec3* pos = ((cCarAICar*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8)->m_body.VTable0x14();
 	m_pos = *pos;
 	m_radiusSpeed = 1.2f;
 	m_fade = 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x48f190
-void cTBWeapon::VTable0x60()
+void cWeaponThunderBall::VTable0x60()
 {
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -308,7 +308,7 @@ void cTBWeapon::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x48f1d0
-int cTBWeapon::VTable0x18(float p_time)
+int cWeaponThunderBall::VTable0x18(float p_time)
 {
 	int r = cWeapon::VTable0x18(p_time);
 	int hit = 0;
@@ -318,11 +318,11 @@ int cTBWeapon::VTable0x18(float p_time)
 
 	// The owner's input device, if it is a human player's and has force feedback.
 	cTBDevice* dev;
-	if (((cAIObject*) m_unk0x190)->m_unk0x68 != 1) {
+	if (((cLegoRacer*) m_unk0x190)->m_unk0x68 != 1) {
 		dev = 0;
 	}
 	else {
-		cControllerRecord* rec = gpControlInterface->FUN_004b7f60(m_unk0x190, 0, 0, 1);
+		cController* rec = gpControlInterface->FUN_004b7f60(m_unk0x190, 0, 0, 1);
 		if (!rec) {
 			dev = 0;
 		}
@@ -358,7 +358,7 @@ int cTBWeapon::VTable0x18(float p_time)
 		m_fire->VTable0x34();
 		m_charge->VTable0x38();
 		if (m_phase == 2) {
-			((cAIObject*) m_unk0x190)->VTable0x80(6, 255.0f, 0);
+			((cLegoRacer*) m_unk0x190)->VTable0x80(6, 255.0f, 0);
 		}
 		m_unk0x184 = 4;
 		m_state = 4;
@@ -380,7 +380,7 @@ int cTBWeapon::VTable0x18(float p_time)
 		sVec3 vel;
 		if (m_phase != 1) {
 			// The cMobileBody part at +0x58 (no null check in the original).
-			cCarAICar* car = (cCarAICar*) ((cAIObject*) m_unk0x190)->m_unk0x1e8;
+			cCarAICar* car = (cCarAICar*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8;
 			vel = car->m_unk0x118;
 			m_pos = *car->m_body.VTable0x14();
 			cTBBody* body = (cTBBody*) ((char*) this + 0x58);
@@ -446,13 +446,13 @@ int cTBWeapon::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x48f710
-int cTBWeapon::FUN_0048f710(int p_state, int p_value)
+int cWeaponThunderBall::FUN_0048f710(int p_state, int p_value)
 {
 	int result = 0;
 	int count = gpRaceData->m_count;
 	for (int i = 0; i < count; i++) {
-		cAIObject* other = (cAIObject*) gpRaceData->m_players[i];
-		if (other && other != (cAIObject*) m_unk0x190) {
+		cLegoRacer* other = (cLegoRacer*) gpRaceData->m_players[i];
+		if (other && other != (cLegoRacer*) m_unk0x190) {
 			sVec3 d = m_pos;
 			d -= *((cCarAICar*) other->m_unk0x1e8)->m_body.VTable0x14();
 			float len = (float) sqrt(d.FUN_inline_LengthSqZyx());
@@ -483,7 +483,7 @@ static inline sMaterialColourValue FUN_inline_Fade(sMaterialColourValue p_colour
 }
 
 // FUNCTION: LEGORACERS2 0x48f850
-void cTBWeapon::FUN_0048f850(float p_radius, int p_mode)
+void cWeaponThunderBall::FUN_0048f850(float p_radius, int p_mode)
 {
 	int i;
 	cTBVertexBuffer* vb = (cTBVertexBuffer*) m_mesh->m_unk0x0c;
@@ -586,7 +586,7 @@ void cTBWeapon::FUN_0048f850(float p_radius, int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x48fbf0
-void cTBWeapon::FUN_004aa790()
+void cWeaponThunderBall::FUN_004aa790()
 {
 	if (gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&m_pos, m_radius)) {
 		int n = ((cRendererView*) gpRenderer)->FUN_004bdf00(&m_pos) - 10;
@@ -598,7 +598,7 @@ void cTBWeapon::FUN_004aa790()
 }
 
 // FUNCTION: LEGORACERS2 0x48fc80
-void cTBWeapon::VTable0x34(int p_a)
+void cWeaponThunderBall::VTable0x34(int p_a)
 {
 	sMatrix33 rot;
 	rot.FUN_004a4f60(m_angle);
@@ -606,7 +606,7 @@ void cTBWeapon::VTable0x34(int p_a)
 	if (m_phase == 1 || m_state >= 3) {
 		pos = m_pos;
 	} else {
-		pos = ((cUnk0x48View*) ((cAIObject*) m_unk0x190)->m_unk0x1e8->m_unk0x48)->m_pos;
+		pos = ((cUnk0x48View*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8->m_unk0x48)->m_pos;
 	}
 	((cTBRenderer*) gpRenderer)->VTable0x30(&rot, &pos);
 	((cTBRenderer*) gpRenderer)->VTable0x4c(m_mesh);

@@ -4,7 +4,7 @@
 
 #include <math.h>
 
-// Compilation unit 0x50b480 - 0x50d840: the triangles of a collision hull (sHullTriangle, built in
+// Compilation unit 0x50b480 - 0x50d840: the triangles of a collision hull (scTriangle, built in
 // hullmesh.cpp) against a sphere, a ray or a box, and the bookkeeping of the contact features the
 // search keeps (sHullHits). It opens with the maths.h initialiser (0x50b480 jmp -> 0x50b490, copy at
 // 0x6ff01c ...). A found feature is a contact record whose bits 2.. of m_unk0x4a hold the triangle's
@@ -47,7 +47,7 @@ struct sContactTri {
 };
 
 // Marks the record as a feature of the triangle (the shape of all the places that do it).
-inline void FUN_inline_SetTriangle(sContact* p_rec, sHullTriangle* p_tri)
+inline void FUN_inline_SetTriangle(sContact* p_rec, scTriangle* p_tri)
 {
 	sContactTri* f = (sContactTri*) &p_rec->m_unk0x4a;
 	f->m_tri = 1;
@@ -57,11 +57,11 @@ inline void FUN_inline_SetTriangle(sContact* p_rec, sHullTriangle* p_tri)
 // The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
 // feature the sphere touches (the face, an edge or a corner) to the hits.
 // FUNCTION: LEGORACERS2 0x50b4a0
-int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
+int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 {
 	sHullHits* hits = (sHullHits*) p_arg;
 	int prev = 2;
-	float rem = ((sSphere*) p_sphere)->m_radiusSq - p_dist * p_dist;
+	float rem = ((scSphere*) p_sphere)->m_radiusSq - p_dist * p_dist;
 	sVec3 rel;
 	rel.m_x = p_sphere[0];
 	rel.m_y = p_sphere[1];
@@ -106,7 +106,7 @@ int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 	sHullVertex* vertex;
 	if (dot < 0.0f) {
 		float r2 = rel.m_z * rel.m_z + rel.m_y * rel.m_y + rel.m_x * rel.m_x;
-		if (r2 > ((sSphere*) p_sphere)->m_radiusSq) {
+		if (r2 > ((scSphere*) p_sphere)->m_radiusSq) {
 			return 0;
 		}
 		float len = sqrtf(r2);
@@ -130,7 +130,7 @@ int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 			rel.m_y -= edge.m_y;
 			rel.m_z -= edge.m_z;
 			float r2 = rel.FUN_00431ef0(rel);
-			if (r2 > ((sSphere*) p_sphere)->m_radiusSq) {
+			if (r2 > ((scSphere*) p_sphere)->m_radiusSq) {
 				return 0;
 			}
 			float len = sqrtf(r2);
@@ -146,7 +146,7 @@ int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 			rec->m_unk0x00 = vertex->m_unk0x00;
 		} else {
 			float r2 = rel.FUN_00431ef0(rel);
-			if (r2 - proj > ((sSphere*) p_sphere)->m_radiusSq) {
+			if (r2 - proj > ((scSphere*) p_sphere)->m_radiusSq) {
 				return 0;
 			}
 			float t = dot * inv;
@@ -161,7 +161,7 @@ int sHullTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 	rec->m_unk0x0c = vertex->m_unk0x0c;
 	FUN_inline_ScaleCalled(rec->m_unk0x0c, -1.0f);
 	rec->m_unk0x18 = rec->m_unk0x0c;
-	rec->m_unk0x24 = ((sSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
+	rec->m_unk0x24 = ((scSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
 	return 1;
 }
 
@@ -191,10 +191,10 @@ inline int FUN_inline_FindEdge(sHullHits* p_h, sHullVertex* p_v)
 
 inline int FUN_inline_FindTri(sHullHits* p_h, sHullVertex* p_v)
 {
-	sHullTriangle** t = p_h->m_tris;
+	scTriangle** t = p_h->m_tris;
 	int n = p_h->m_numA;
 	for (; n > 0; n--, t++) {
-		sHullTriangle* tri = *t;
+		scTriangle* tri = *t;
 		if (tri->m_verts[0] == p_v || tri->m_verts[1] == p_v || tri->m_verts[2] == p_v) {
 			return p_h->m_numA - n;
 		}
@@ -248,9 +248,9 @@ sContact* sHullHits::FUN_0050b910(sHullVertex* p_v)
 // The sphere is in front of the triangle's face: adds the face feature (and drops the corner and
 // edge features of its corners, which it covers). p_dist is the sphere's distance from the plane.
 // The first feature triangle facing (almost) the same way as p_tri.
-inline int FUN_inline_FindFacing(sHullHits* p_h, sHullTriangle* p_tri)
+inline int FUN_inline_FindFacing(sHullHits* p_h, scTriangle* p_tri)
 {
-	sHullTriangle** t = p_h->m_tris;
+	scTriangle** t = p_h->m_tris;
 	int n = p_h->m_numA;
 	for (; n > 0; n--, t++) {
 		if ((*t)->m_normal.FUN_00431ef0(p_tri->m_normal) > 0.99f) {
@@ -261,7 +261,7 @@ inline int FUN_inline_FindFacing(sHullHits* p_h, sHullTriangle* p_tri)
 }
 
 // Takes a triangle slot (from the free list first) for p_tri.
-inline sContact* FUN_inline_AddTri(sHullHits* p_h, sHullTriangle* p_tri)
+inline sContact* FUN_inline_AddTri(sHullHits* p_h, scTriangle* p_tri)
 {
 	int slot = p_h->m_numA;
 	if (p_h->m_unk0x2c0[2] >= 0) {
@@ -274,7 +274,7 @@ inline sContact* FUN_inline_AddTri(sHullHits* p_h, sHullTriangle* p_tri)
 }
 
 // FUNCTION: LEGORACERS2 0x50ba00
-int FUN_0050ba00(sHullTriangle* p_tri, sVec3* p_normal, float p_radius, float* p_centre, float p_dist, sHullHits* p_hits)
+int FUN_0050ba00(scTriangle* p_tri, sVec3* p_normal, float p_radius, float* p_centre, float p_dist, sHullHits* p_hits)
 {
 	float depth = p_radius - p_dist;
 	sContact* rec;
@@ -397,7 +397,7 @@ inline void FUN_inline_Lerp(sHullVertex* p_out, sHullVertex* p_a, sHullVertex* p
 // The sphere touches the edge a - b at the fraction p_t along it: adds an edge feature with the
 // interpolated normal. Returns 0 when the edge is already known or an edge of a feature triangle.
 // FUNCTION: LEGORACERS2 0x50bc70
-int FUN_0050bc70(sHullTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, sHullHits* p_hits)
+int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, sHullHits* p_hits)
 {
 	sContact* rec = FUN_inline_AddEdge(p_hits, p_a, p_b);
 	if (rec == 0) {
@@ -419,7 +419,7 @@ int FUN_0050bc70(sHullTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullV
 	float len = -sqrtf(lenSq);
 	rec->m_unk0x0c *= 1.0f / len;
 	rec->m_unk0x18 = rec->m_unk0x0c;
-	rec->m_unk0x24 = ((sSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x0c);
+	rec->m_unk0x24 = ((scSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x0c);
 	return 1;
 }
 
@@ -428,7 +428,7 @@ int FUN_0050bc70(sHullTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullV
 int sHullHits::FUN_0050bea0(sHullVertex* p_a, sHullVertex* p_b)
 {
 	int n = m_numA;
-	sHullTriangle** t = m_tris;
+	scTriangle** t = m_tris;
 	for (; n > 0; n--, t++) {
 		sHullVertex** v = (*t)->m_verts;
 		int j;
@@ -475,7 +475,7 @@ void sHullHits::FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b)
 // A ray against the triangle: hits when the ray starts in front of the plane, points into it, the
 // hit is nearer than the t in p_c's depth field and lies inside the three edges. Fills the record p_c.
 // FUNCTION: LEGORACERS2 0x50bfd0
-int sHullTriangle::FUN_0050bfd0(const sVec3& p_origin, const sVec3& p_dir, sContact& p_out)
+int scTriangle::FUN_0050bfd0(const sVec3& p_origin, const sVec3& p_dir, sContact& p_out)
 {
 	float dist = m_d - p_origin.FUN_inline_Dot(m_normal);
 	if (dist <= 0.0000001f) {
@@ -529,7 +529,7 @@ int sHullTriangle::FUN_0050bfd0(const sVec3& p_origin, const sVec3& p_dir, sCont
 
 // The corner with the smallest dot product with p_dir.
 // FUNCTION: LEGORACERS2 0x50c390
-sHullVertex* sHullTriangle::FUN_0050c390(float* p_dir)
+sHullVertex* scTriangle::FUN_0050c390(float* p_dir)
 {
 	sHullVertex* v0 = m_verts[0];
 	float d0 = v0->m_unk0x00.m_x * p_dir[0] + v0->m_unk0x00.m_y * p_dir[1] + v0->m_unk0x00.m_z * p_dir[2];
@@ -565,10 +565,10 @@ int sHullVertex::FUN_0050c9b0(sHullVertex* p_a, sHullVertex* p_b, float p_t)
 // FUNCTION: LEGORACERS2 0x50ca30
 int sHullHits::FUN_0050ca30(sHullVertex* p_v)
 {
-	sHullTriangle** t = m_tris;
+	scTriangle** t = m_tris;
 	int n = m_numA;
 	for (; n > 0; n--, t++) {
-		sHullTriangle* tri = *t;
+		scTriangle* tri = *t;
 		if (tri->m_verts[0] == p_v || tri->m_verts[1] == p_v || tri->m_verts[2] == p_v) {
 			return m_numA - n;
 		}
@@ -580,7 +580,7 @@ int sHullHits::FUN_0050ca30(sHullVertex* p_v)
 // FUNCTION: LEGORACERS2 0x50ca70
 int sHullHits::FUN_0050ca70(sVec3* p_normal)
 {
-	sHullTriangle** t = m_tris;
+	scTriangle** t = m_tris;
 	int cnt = m_numA;
 	for (; cnt > 0; cnt--, t++) {
 		sVec3* n = &(*t)->m_normal;
@@ -593,7 +593,7 @@ int sHullHits::FUN_0050ca70(sVec3* p_normal)
 
 // Drops the vertex and edge features that touch the triangle's corners.
 // FUNCTION: LEGORACERS2 0x50cad0
-void sHullHits::FUN_0050cad0(sHullTriangle* p_tri)
+void sHullHits::FUN_0050cad0(scTriangle* p_tri)
 {
 	int k;
 	for (k = 0; k < 3; k++) {
@@ -702,7 +702,7 @@ struct sHullSatAxis : public sSatAxis {
 // axes and the nine edge cross products. Fills the 13 axis records and returns 1 when no axis
 // separates them. The box is read as floats: centre (0), axes (3, 6, 9), half extents (12).
 // FUNCTION: LEGORACERS2 0x50cdb0
-int sHullTriangle::FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out)
+int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 {
 	sVec3* A0 = &p_box->m_axis[0];
 	sVec3* A1 = &p_box->m_axis[1];
@@ -842,7 +842,7 @@ static inline float FUN_inline_DotXZY(const sVec3& p_a, const sVec3& p_b)
 // The least penetration axis of the box and the triangle: returns the axis (pointing from the box
 // into the triangle), its depth and which of the 13 candidates it is (0 face, 1-3 box axes, 4-12 edges).
 // FUNCTION: LEGORACERS2 0x50cba0
-int sHullTriangle::FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_depth, int* p_index)
+int scTriangle::FUN_0050cba0(scOBox* p_box, float* p_axis, float* p_depth, int* p_index)
 {
 	float x;
 	sSatAxis axes[13];
@@ -930,7 +930,7 @@ inline sContact* FUN_inline_AddVert(sHullHits* p_h, sHullVertex* p_v)
 	return &p_h->m_recsB[slot];
 }
 
-inline sContact* FUN_inline_AddEdgeOf(sHullHits* p_h, sHullVertex* p_a, sHullVertex* p_b, sHullTriangle* p_tri)
+inline sContact* FUN_inline_AddEdgeOf(sHullHits* p_h, sHullVertex* p_a, sHullVertex* p_b, scTriangle* p_tri)
 {
 	int known = p_h->FUN_0050bef0(p_a, p_b);
 	if (p_tri == 0) {
@@ -1017,9 +1017,9 @@ inline void FUN_inline_Between(sHullVertex* p_out, sHullVertex* p_a, sHullVertex
 
 // A box against one triangle: adds the feature the box rests on (the face, a corner or an edge).
 // FUNCTION: LEGORACERS2 0x50c410
-int sHullTriangle::FUN_0050c410(void* p_a, int p_arg)
+int scTriangle::FUN_0050c410(void* p_a, int p_arg)
 {
-	cUnk0x505300* box = (cUnk0x505300*) p_a;
+	scOBox* box = (scOBox*) p_a;
 	sHullHits* hits = (sHullHits*) p_arg;
 	sVec3 axis;
 	float depth;

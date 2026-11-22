@@ -12,8 +12,8 @@
 // file names at 0x56d998) and a heap block of 36 more objects built by FUN_00403fd0. The class and
 // member names are guesses.
 
-// A brick object (0x104 bytes, constructor 0x403890): cCarBuilderBrick (carbuilderbrick.h).
-typedef cCarBuilderBrick cCarBrick;
+// A brick object (0x104 bytes, constructor 0x403890): cLegoBrickObject (carbuilderbrick.h).
+typedef cLegoBrickObject cCarBrick;
 // FUN_004042a0: carbuilderwheel.h.
 
 // What FUN_0046a500 shows: a car (chassis) with its bricks. In the game manager it is the
@@ -35,7 +35,7 @@ struct sCarBrickData {
 };
 
 // SIZE 0xa0
-class cCarBrickDisplay {
+class cCarDisplay {
 public:
 	void FUN_0046a2e0();
 	void FUN_0046a4a0();

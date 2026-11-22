@@ -12,7 +12,7 @@ static const float c_pi = 3.1415927f;
 
 #include <math.h>
 
-// Compilation unit 0x5052f0 - 0x507300: the oriented box (cUnk0x505300: centre, three axes, three
+// Compilation unit 0x5052f0 - 0x507300: the oriented box (scOBox: centre, three axes, three
 // half extents; 15 floats) and its tests. Starts with the maths.h initialiser pair (0x5052e0 /
 // 0x5052f0). Contacts are appended to the contact buffer *pCollisionManager (at most 256).
 //
@@ -39,7 +39,7 @@ void FUN_00507120(sVec3* p_dst, sVec3 p_v);
 void FUN_00507170(sVec3* p_dst, sVec3 p_v);
 
 // FUNCTION: LEGORACERS2 0x505300
-cUnk0x505300::cUnk0x505300()
+scOBox::scOBox()
 {
 	sVec3 zeroA;
 	zeroA.FUN_inline_Set(0, 0, 0);
@@ -50,7 +50,7 @@ cUnk0x505300::cUnk0x505300()
 }
 
 // FUNCTION: LEGORACERS2 0x505370
-void cUnk0x505300::FUN_00505370(float* p_dir, float* p_out)
+void scOBox::FUN_00505370(float* p_dir, float* p_out)
 {
 	sVec3* dir = (sVec3*) p_dir;
 	float a = dir->m_x * m_axis[0].m_x + (m_axis[0].m_z * dir->m_z + m_axis[0].m_y * dir->m_y);
@@ -99,7 +99,7 @@ void cUnk0x505300::FUN_00505370(float* p_dir, float* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x5054d0
-void cUnk0x505300::FUN_005054d0(float* p_dir, float* p_out)
+void scOBox::FUN_005054d0(float* p_dir, float* p_out)
 {
 	sVec3* dir = (sVec3*) p_dir;
 	float a = dir->m_x * m_axis[0].m_x + (m_axis[0].m_z * dir->m_z + m_axis[0].m_y * dir->m_y);
@@ -154,7 +154,7 @@ inline unsigned int FUN_inline_SignBit(float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x505630
-int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
+int scOBox::FUN_00505630(float* p_sphere, int p_flag)
 {
 	float* f = (float*) this;
 	float radius = p_sphere[3];
@@ -305,7 +305,7 @@ int cUnk0x505300::FUN_00505630(float* p_sphere, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x505ae0
-int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, sVec3* p_rel, sVec3* p_axes, float* p_depths)
+int scOBox::FUN_00505ae0(scOBox* p_other, sVec3* p_rel, sVec3* p_axes, float* p_depths)
 {
 	*p_rel = p_other->m_centre;
 	p_rel->m_x = p_rel->m_x - m_centre.m_x;
@@ -468,7 +468,7 @@ int cUnk0x505300::FUN_00505ae0(cUnk0x505300* p_other, sVec3* p_rel, sVec3* p_axe
 }
 
 // FUNCTION: LEGORACERS2 0x506580
-int cUnk0x505300::FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axis, float* p_depth, int* p_index)
+int scOBox::FUN_00506580(scOBox* p_other, float* p_rel, float* p_axis, float* p_depth, int* p_index)
 {
 	float axes[45];
 	float depths[15];
@@ -513,7 +513,7 @@ int cUnk0x505300::FUN_00506580(cUnk0x505300* p_other, float* p_rel, float* p_axi
 }
 
 // FUNCTION: LEGORACERS2 0x5066f0
-int cUnk0x505300::FUN_005066f0(cUnk0x505300* p_other)
+int scOBox::FUN_005066f0(scOBox* p_other)
 {
 	float rel[3];
 	sVec3 axis;
@@ -615,7 +615,7 @@ void sUnk0x5069e0Obj::FUN_005069e0(sUnk0x4faea0Arg* p_out)
 // Abs expansions in the wrong order). The grouping is behaviour: after ANY change to these two functions or to
 // FUN_inline_AbsBits run tools/fporder.py 0x506a30 0x506b90 (must report 0 only-in-orig / 0 only-in-ours).
 // FUNCTION: LEGORACERS2 0x506a30
-sVec3* cUnk0x505300::FUN_00506a30(sVec3* p_out)
+sVec3* scOBox::FUN_00506a30(sVec3* p_out)
 {
 	sVec3 e;
 	e.m_x = FUN_inline_AbsBits(m_axis[0].m_x) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_x) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_x) * m_half.m_z;
@@ -628,7 +628,7 @@ sVec3* cUnk0x505300::FUN_00506a30(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x506b90
-sVec3* cUnk0x505300::FUN_00506b90(sVec3* p_out)
+sVec3* scOBox::FUN_00506b90(sVec3* p_out)
 {
 	sVec3 e;
 	e.m_x = FUN_inline_AbsBits(m_axis[0].m_x) * m_half.m_x + FUN_inline_AbsBits(m_axis[1].m_x) * m_half.m_y + FUN_inline_AbsBits(m_axis[2].m_x) * m_half.m_z;
@@ -641,7 +641,7 @@ sVec3* cUnk0x505300::FUN_00506b90(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x506cf0
-float cUnk0x505300::FUN_00506cf0(float* p_origin, float* p_dir)
+float scOBox::FUN_00506cf0(float* p_origin, float* p_dir)
 {
 	sVec3* origin = (sVec3*) p_origin;
 	sVec3* dir = (sVec3*) p_dir;
@@ -680,7 +680,7 @@ float cUnk0x505300::FUN_00506cf0(float* p_origin, float* p_dir)
 }
 
 // FUNCTION: LEGORACERS2 0x506e60
-void cUnk0x505300::FUN_00506e60(int p_a, int p_b, int p_c, int p_d)
+void scOBox::FUN_00506e60(int p_a, int p_b, int p_c, int p_d)
 {
 	sVec3* pmin = (sVec3*) p_c;
 	sVec3* pmax = (sVec3*) p_d;
@@ -694,11 +694,11 @@ void cUnk0x505300::FUN_00506e60(int p_a, int p_b, int p_c, int p_d)
 	hi.m_z = -1e6f;
 
 	if (0 < p_b) {
-		cUnk0x4d7eb0** list = (cUnk0x4d7eb0**) p_a;
+		cCollisionObject** list = (cCollisionObject**) p_a;
 		int count = p_b;
 		do {
 			if (*list != 0 && (*list)->m_model != 0) {
-				cUnk0x505300 box;
+				scOBox box;
 				sVec3 bmin;
 				sVec3 bmax;
 				(*list)->FUN_004d8330(&box);
@@ -812,7 +812,7 @@ inline float FUN_inline_Len3(float p_x, float p_y, float p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x5071c0
-int sUnk0x5071c0::FUN_005071c0(cUnk0x505300* p_box, sContact* p_out)
+int sUnk0x5071c0::FUN_005071c0(scOBox* p_box, sContact* p_out)
 {
 	if (p_box == 0) {
 		return 0;

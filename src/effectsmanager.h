@@ -111,13 +111,13 @@ public:
 	// The original pushes the floats through stack slots, as for a float parameter of an inline.
 	void FUN_inline_SetSprite(int p_tex, int p_a, float p_b, float p_c) { VTable0x144(p_tex, p_a, p_b, p_c); }
 
-	// Non-virtual renderer methods (declared on model.h's cUnk0x549dfcView).
-	int FUN_004bdf00(const sVec3* p_pos) { return ((cUnk0x549dfcView*) this)->FUN_004bdf00((sVec3*) p_pos); }
+	// Non-virtual renderer methods (declared on model.h's cRenderer).
+	int FUN_004bdf00(const sVec3* p_pos) { return ((cRenderer*) this)->FUN_004bdf00((sVec3*) p_pos); }
 	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d) // load a texture
 	{
-		return ((cUnk0x549dfcView*) this)->FUN_004c0b70(p_name, p_a, p_b, p_c, p_d);
+		return ((cRenderer*) this)->FUN_004c0b70(p_name, p_a, p_b, p_c, p_d);
 	}
-	void FUN_004c0ee0(int p_tex, int p_flag) { ((cUnk0x549dfcView*) this)->FUN_004c0ee0(p_tex, p_flag); } // release a texture
+	void FUN_004c0ee0(int p_tex, int p_flag) { ((cRenderer*) this)->FUN_004c0ee0(p_tex, p_flag); } // release a texture
 
 	char m_unk0x04[0x78];        // 0x04
 	cUnk0x549dfcQueue* m_unk0x7c; // 0x7c
@@ -134,16 +134,16 @@ inline cUnk0x549dfcEffectView* FUN_inline_EffectView()
 // Effects owned by cEffectsManager that are not decompiled yet (named by constructor or vtable).
 // ---------------------------------------------------------------------------
 
-// Unit 0x4700f0: the smoke particles (cSmokeParticles, smokeparticles.h). Constructed inline by the
+// Unit 0x4700f0: the smoke particles (cEffectCarSmoke, smokeparticles.h). Constructed inline by the
 // effects manager.
-class cSmokeParticles;
-typedef cSmokeParticles cUnk0x532d28;
+class cEffectCarSmoke;
+typedef cEffectCarSmoke cUnk0x532d28;
 
 // Unit 0x47b210.
 // SIZE 0x3c
-class cUnk0x47b230 {
+class cEffectWind {
 public:
-	cUnk0x47b230();
+	cEffectWind();
 	void FUN_0047b260(); // update
 	sVec3* FUN_0047b400(float p_scale); // a random offset vector scaled by p_scale (smokeparticles.cpp)
 
@@ -156,8 +156,8 @@ public:
 	float m_timer;        // 0x38 time to the next gust
 };
 
-// Unit 0x47a9c0: the star effect (cStarFx, starfx.h). Constructed inline by the effects manager.
-typedef cStarFx cUnk0x532d14;
+// Unit 0x47a9c0: the star effect (cEffectSparkles, starfx.h). Constructed inline by the effects manager.
+typedef cEffectSparkles cUnk0x532d14;
 
 // A pool of equal-sized effect clients (cFxClient subclasses, fxclients.h) owned by the spawner.
 // Item +4 is the in-use flag. m_used is decremented when an item is released but never
@@ -197,9 +197,9 @@ class cModel;
 // it owns pools of flipbooks, bursts, trails, hosted effects and sprites, takes items out of them on
 // request (FUN_00473f00) and keeps the live ones in an active list that it updates and draws.
 // SIZE 0xd0
-class cUnk0x4731f0 {
+class cExplosionManager {
 public:
-	cUnk0x4731f0();                              // 0x4731f0
+	cExplosionManager();                              // 0x4731f0
 	void FUN_00473210(int p_count, sFxPool* p_pool); // shut down the first p_count items of a pool (slot 5)
 	void FUN_00473250(); // after the manager's init
 	int FUN_00473bf0();  // update
@@ -217,12 +217,12 @@ public:
 	sFxActive* m_unk0x00;   // 0x00 active list (0x69 entries)
 	int m_unk0x04;          // 0x04 capacity
 	int m_unk0x08;          // 0x08 count
-	sFxPool m_unk0x0c;      // 0x0c 32 flipbooks (cFxFlipbook)
-	sFxPool m_unk0x1c;      // 0x1c 8 bursts (cFxBurst)
-	sFxPool m_unk0x2c;      // 0x2c 8 trails (cFxTrail)
+	sFxPool m_unk0x0c;      // 0x0c 32 flipbooks (cExplosionFireball)
+	sFxPool m_unk0x1c;      // 0x1c 8 bursts (cExplosionHotFragments)
+	sFxPool m_unk0x2c;      // 0x2c 8 trails (cExplosionBlastRing)
 	sFxPool m_unk0x3c;      // 0x3c 16 idle clients (vtable 0x532d98)
-	sFxPool m_unk0x4c;      // 0x4c 32 hosted effects (cFxHosted)
-	sFxPool m_unk0x5c;      // 0x5c 1 sprite (cFxSprite)
+	sFxPool m_unk0x4c;      // 0x4c 32 hosted effects (cExplosionSmokingDebris)
+	sFxPool m_unk0x5c;      // 0x5c 1 sprite (cExplosionScreenFlash)
 	sFxPool m_unk0x6c;      // 0x6c 8 idle clients (vtable 0x532d68)
 	int m_unk0x7c[16];      // 0x7c ring textures
 	int m_unk0xbc;          // 0xbc explosion texture
@@ -232,10 +232,10 @@ public:
 	int m_unk0xcc;          // 0xcc set once the terrain's sound id has been applied
 };
 
-// No vtable: cUnk0x684 (unk0x684.h), unit 0x46fab0.
+// No vtable: cEffectCameraShaker (unk0x684.h), unit 0x46fab0.
 
-// Unit 0x479ba0: the skid marks (cSkidmark, skidmark.h; vtable set by its constructor 0x47a2d0).
-typedef cSkidmark cUnk0x47a2d0;
+// Unit 0x479ba0: the skid marks (cEffectSkidmarks, skidmark.h; vtable set by its constructor 0x47a2d0).
+typedef cEffectSkidmarks cUnk0x47a2d0;
 
 // Subclasses without overrides, constructed inline by the effects manager.
 // VTABLE: LEGORACERS2 0x532d00
@@ -250,9 +250,9 @@ public:
 	cUnk0x532cec() : cUnk0x47a2d0(2, 0x80, 0x10) {}
 };
 
-// The geysers (unit 0x4774e0): eight cGeyser objects created up front. m_unk0x7c of the effects
-// manager. geyser.h has cGeyser.
-class cGeyser;
+// The geysers (unit 0x4774e0): eight cGeyserObject objects created up front. m_unk0x7c of the effects
+// manager. geyser.h has cGeyserObject.
+class cGeyserObject;
 // SIZE 0x24
 class cUnk0x477fd0 {
 public:
@@ -265,18 +265,18 @@ public:
 	void FUN_004780b0(const sVec3* p_pos, const int* p_color, float p_strength); // start a geyser
 
 	int m_count;           // 0x00 geysers started so far
-	cGeyser* m_geyser[8];  // 0x04
+	cGeyserObject* m_geyser[8];  // 0x04
 };
 
 // Unit 0x4742b0: the fireworks (cUnk0x475a50, firework.h).
 
-// Unit 0x475bb0: the rage flame (cRageFlame, rageflame.h).
-class cRageFlame;
-typedef cRageFlame cUnk0x475c90;
+// Unit 0x475bb0: the rage flame (cEffectFlameTrails, rageflame.h).
+class cEffectFlameTrails;
+typedef cEffectFlameTrails cUnk0x475c90;
 
 
-class cDustPuffs;
-class cUnk0x477170;
+class cEffectDustPuffs;
+class cEffectFlares;
 
 // Unit 0x470c60 - 0x471160: the "Effects Manager" object (FUN_00408bf0 creates it under that
 // name). It owns the particle effects, creates
@@ -295,17 +295,17 @@ public:
 	void FUN_004aa790();         // vtable+0x30
 
 	cUnk0x532d28* m_unk0x58;  // 0x58
-	cUnk0x47b230* m_unk0x5c;  // 0x5c
+	cEffectWind* m_unk0x5c;  // 0x5c
 	cUnk0x532d14* m_unk0x60;  // 0x60
-	cUnk0x4731f0* m_unk0x64;  // 0x64
-	cUnk0x684* m_unk0x68;     // 0x68
+	cExplosionManager* m_unk0x64;  // 0x64
+	cEffectCameraShaker* m_unk0x68;     // 0x68
 	cUnk0x47a2d0* m_unk0x6c;  // 0x6c
 	cUnk0x47a2d0* m_unk0x70;  // 0x70 (a cUnk0x532d00)
 	cUnk0x47a2d0* m_unk0x74;  // 0x74 (a cUnk0x532cec)
-	cDustPuffs* m_unk0x78;    // 0x78
+	cEffectDustPuffs* m_unk0x78;    // 0x78
 	cUnk0x477fd0* m_unk0x7c;  // 0x7c
 	cUnk0x475a50* m_unk0x80;  // 0x80
-	cUnk0x477170* m_unk0x84;  // 0x84 flares
+	cEffectFlares* m_unk0x84;  // 0x84 flares
 	cUnk0x475c90* m_unk0x88;  // 0x88
 };
 

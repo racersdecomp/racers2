@@ -23,7 +23,7 @@ void cTerrain2::FUN_004f6df0()
 {
 	if (FUN_0049a760()->VTable0x14() != 0) {
 		int size = m_width * m_height * 2;
-		m_unk0x4a8c = cMemManager::GetInstance()->Alloc(size, "Pre Offset Terrain Height Data");
+		m_unk0x4a8c = cMemorySystem::GetInstance()->Alloc(size, "Pre Offset Terrain Height Data");
 		for (int x = 0; x < m_width; x++) {
 			for (int y = 0; y < m_height; y++) {
 				int index = m_width * y + x;

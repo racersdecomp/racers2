@@ -37,24 +37,24 @@ static const float k_unk0x53446c = 8.5f;
 static const float k_unk0x54927c[6] = {1.0f, 1.0f, 0.8f, 0.6f, 0.5f, -0.2f};
 
 // FUNCTION: LEGORACERS2 0x495680
-cBonusArctic::cBonusArctic()
+cArcticBonusGame::cArcticBonusGame()
 {
 	m_unk0xdc = "game data\\common\\models\\pickups\\bonus_arctic.md2";
 }
 
 // The deleting destructor 0x4956a0 is compiler-generated.
 // SYNTHETIC: LEGORACERS2 0x4956a0
-// cBonusArctic::`scalar deleting destructor'
+// cArcticBonusGame::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x4956c0
-cBonusArctic::~cBonusArctic()
+cArcticBonusGame::~cArcticBonusGame()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4956d0
-void cBonusArctic::VTable0x54(int p_flag)
+void cArcticBonusGame::VTable0x54(int p_flag)
 {
-	cBonusGame::VTable0x54(p_flag);
+	cBonusGameManager::VTable0x54(p_flag);
 
 	if (p_flag) {
 		m_unk0x68 = 300.0f;
@@ -71,9 +71,9 @@ void cBonusArctic::VTable0x54(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x495730
-void cBonusArctic::VTable0x58()
+void cArcticBonusGame::VTable0x58()
 {
-	cBonusGame::VTable0x58();
+	cBonusGameManager::VTable0x58();
 
 	if (m_unk0x7c) {
 		m_unk0x68 = 300.0f;
@@ -90,16 +90,16 @@ void cBonusArctic::VTable0x58()
 }
 
 // FUNCTION: LEGORACERS2 0x495780
-void cBonusArctic::VTable0x60()
+void cArcticBonusGame::VTable0x60()
 {
-	cBonusGame::VTable0x60();
+	cBonusGameManager::VTable0x60();
 
 	m_unk0x84 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\balloon.tga", 0, -1, 1, 1);
 	m_unk0x80 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\balloon_grey.tga", 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4957d0
-void cBonusArctic::VTable0x68(cBonusPickup* p_pickup)
+void cArcticBonusGame::VTable0x68(cBonusPickup* p_pickup)
 {
 	if (m_unk0x78 < m_unk0x70 && p_pickup->m_unk0x180 == 1) {
 		if (!p_pickup->FUN_00496430()) {
@@ -116,13 +116,13 @@ void cBonusArctic::VTable0x68(cBonusPickup* p_pickup)
 }
 
 // FUNCTION: LEGORACERS2 0x495830
-float cBonusArctic::VTable0x74()
+float cArcticBonusGame::VTable0x74()
 {
 	return k_unk0x54927c[m_unk0x78] * m_unk0x15c;
 }
 
 // FUNCTION: LEGORACERS2 0x495850
-int cBonusArctic::VTable0x7c(float p_time)
+int cArcticBonusGame::VTable0x7c(float p_time)
 {
 	m_unk0x64 -= p_time;
 	if (m_unk0x64 < 0.0f) {
@@ -158,7 +158,7 @@ int cBonusArctic::VTable0x7c(float p_time)
 		case 0:
 			if (m_unk0x160 > 1.0f) {
 				m_unk0x164 = 1;
-				cVoicePlayer* voice = g_unk0x554490;
+				cNPCTextManager* voice = g_unk0x554490;
 				voice->FUN_0045feb0(0, (const char*) &sName24("BONUS_ARC1"), 7.5f, 0);
 				return 1;
 			}

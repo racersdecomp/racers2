@@ -10,10 +10,10 @@
 class cSpline; // the spline (spline.h)
 typedef cSpline cUnk0x4d1d90;
 class cCineTarget;  // cineslot.h
-class cUnk0x45dc40 {
+class cCinematicSpline {
 public:
-	cUnk0x45dc40() : m_unk0x10(0) {}
-	~cUnk0x45dc40() {}
+	cCinematicSpline() : m_unk0x10(0) {}
+	~cCinematicSpline() {}
 
 	sVec3* FUN_0045db10(float p_t);
 	void FUN_0045db50();
@@ -54,14 +54,14 @@ public:
 	virtual int VTable0x54();                   // has a track target
 
 	void FUN_0045b580(cObject* p_spline);
-	cUnk0x45dc40* FUN_0045b5c0();
+	cCinematicSpline* FUN_0045b5c0();
 	void FUN_0045b5d0(cUnk0x45b5d0Obj* p_target);
 	float FUN_0045b660(const sVec3* p_pos);
 
 	sVec3 m_unk0x58;           // 0x58
 	sVec3 m_unk0x64;           // 0x64 horizontal direction
 	sVec3 m_unk0x70;           // 0x70
-	cUnk0x45dc40* m_unk0x7c;   // 0x7c
+	cCinematicSpline* m_unk0x7c;   // 0x7c
 	cUnk0x45b5d0Obj* m_unk0x80; // 0x80
 	sVec3 m_unk0x84;           // 0x84
 	sVec3 m_unk0x90;           // 0x90

@@ -3,7 +3,7 @@
 #include "memmanager.h"
 
 // FUNCTION: LEGORACERS2 0x4e7f10
-cUnk0x4e7f10::cUnk0x4e7f10(cModel* p_model, cFile* p_file)
+cRenderSkin::cRenderSkin(cModel* p_model, cFile* p_file)
 {
 	m_unk0x00 = 0;
 	m_model = p_model;
@@ -12,7 +12,7 @@ cUnk0x4e7f10::cUnk0x4e7f10(cModel* p_model, cFile* p_file)
 
 	int size;
 	p_file->FUN_004a2290(&size, 4, 1);
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	m_blend = mm->Alloc(size, "blend vertices");
 	p_file->FUN_004a2290(m_blend, size, 1);
 
@@ -23,28 +23,28 @@ cUnk0x4e7f10::cUnk0x4e7f10(cModel* p_model, cFile* p_file)
 	for (int i = 0; i < *count; vertex++, i++) {
 		p_file->FUN_004a2290(vertex, 4, 1);
 		p_file->FUN_004a2290(&size, 4, 1);
-		mm = cMemManager::GetInstance();
+		mm = cMemorySystem::GetInstance();
 		vertex->m_lookup = (short*) mm->Alloc(size, "BlendVertex lookup array");
 		p_file->FUN_004a2290(vertex->m_lookup, size, 1);
-		mm = cMemManager::GetInstance();
+		mm = cMemorySystem::GetInstance();
 		vertex->m_positions = (sVec3*) mm->Alloc(vertex->m_count * sizeof(sVec3), "Vector positions");
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e8030
-cUnk0x4e7f10::~cUnk0x4e7f10()
+cRenderSkin::~cRenderSkin()
 {
 	sBlendVertex* vertex = &m_vertices[m_numVertices - 1];
 
 	for (int i = m_numVertices; i > 0; i--, vertex--) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(vertex->m_positions);
-		mm = cMemManager::GetInstance();
+		mm = cMemorySystem::GetInstance();
 		mm->Free(vertex->m_lookup);
 	}
 
 	delete m_vertices;
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	mm->Free(m_blend);
 }
 
@@ -52,7 +52,7 @@ cUnk0x4e7f10::~cUnk0x4e7f10()
 // +0x2c) and a translation (+0x3c) for each bone of the skeleton, then for each skin vertex writes
 // the weighted sum of matrix[bone] * pos + translation[bone] to its output.
 // FUNCTION: LEGORACERS2 0x4e8090
-void cUnk0x4e7f10::FUN_004e8090()
+void cRenderSkin::FUN_004e8090()
 {
 	sMatrix33 rots[64];
 	sVec3 trans[64];
@@ -102,9 +102,9 @@ void cUnk0x4e7f10::FUN_004e8090()
 }
 
 // FUNCTION: LEGORACERS2 0x4e82b0
-void cUnk0x4e7f10::FUN_004e82b0()
+void cRenderSkin::FUN_004e82b0()
 {
-	sModelMesh* mesh = m_model->m_groups->m_meshes;
+	cRenderGroup* mesh = m_model->m_groups->m_meshes;
 	sBlendVertex* vertex = m_vertices;
 
 	for (int i = m_numVertices; i > 0; i--, mesh++, vertex++) {

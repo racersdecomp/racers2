@@ -4,7 +4,7 @@
 
 inline sNetName::sNetName()
 {
-	((sWideName*) this)->FUN_0040aef0();
+	((sPlayerName*) this)->FUN_0040aef0();
 }
 
 #include "factoryrefs.h"
@@ -16,10 +16,10 @@ inline sNetName::sNetName()
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "textpair.h"
-inline void cNetSound::FUN_00423a00() { ((cTextPair*) this)->FUN_00423a00(); }
-inline void cNetSound::FUN_00423a30(int p_id, sVec2* p_pos, float p_volume) { ((cTextPair*) this)->FUN_00423a30(p_id, p_pos, p_volume); }
+inline void cNetSound::FUN_00423a00() { ((cMessageBox*) this)->FUN_00423a00(); }
+inline void cNetSound::FUN_00423a30(int p_id, sVec2* p_pos, float p_volume) { ((cMessageBox*) this)->FUN_00423a30(p_id, p_pos, p_volume); }
 
-inline void cNetRacer::FUN_00449640(int p_a) { ((cAIObject*) this)->FUN_00449640(p_a); }
+inline void cNetRacer::FUN_00449640(int p_a) { ((cLegoRacer*) this)->FUN_00449640(p_a); }
 
 // Unit 0x493450 - 0x494ea0. The 0x493450 jmp thunk and 0x493460 initialiser come from maths.h; the
 // further dynamic initialisers are 0x493480 (g_unk0x578048), 0x4934b0 (g_unk0x578040), 0x4934e0
@@ -90,7 +90,7 @@ inline float FUN_inline_NextFloat2(cRandomFloat* p_rf)
 }
 
 // FUNCTION: LEGORACERS2 0x493550
-int cLR2App::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
+int cLegoRacer2Application::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam)
 {
 	if (p_msg >= 7 && p_msg > 8 && p_msg == 0x102 && FUN_inline_Session() != 0 &&
 		(FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
@@ -106,7 +106,7 @@ int cLR2App::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam, LPARAM p_lPara
 static float g_unk0x578070;
 
 // FUNCTION: LEGORACERS2 0x4935b0
-cNetSession::cNetSession(sObjectDesc* p_desc)
+cNetworkControl::cNetworkControl(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_state(0), m_mode(3), m_serverState(0xb), m_clientState(0xd),
 	  m_gameName("TEST SERVER"), m_countdown(0), m_unk0x27f0(-1), m_unk0x27f4(-1), m_unk0x27f8(-1), m_unk0x2a84(0)
 {
@@ -114,13 +114,13 @@ cNetSession::cNetSession(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x493680
-int cNetSession::VTable0x50()
+int cNetworkControl::VTable0x50()
 {
 	return sizeof(*this);
 }
 
 // FUNCTION: LEGORACERS2 0x4936d0
-void cNetSession::FUN_004936d0()
+void cNetworkControl::FUN_004936d0()
 {
 	for (int i = 0; i < 8; i++) {
 		sNetPlayer* player = &m_players[i];
@@ -140,7 +140,7 @@ void FUN_00493740(int p_id, int p_frames)
 }
 
 // FUNCTION: LEGORACERS2 0x493760
-void cNetSession::FUN_00493760(int p_id, int p_frames)
+void cNetworkControl::FUN_00493760(int p_id, int p_frames)
 {
 	int index = FUN_inline_FindPlayer(p_id);
 	m_players[index].m_unk0x2c = gpControlInterface->m_frameOffset + p_frames;
@@ -152,7 +152,7 @@ void cNetSession::FUN_00493760(int p_id, int p_frames)
 }
 
 // FUNCTION: LEGORACERS2 0x4937f0
-int cNetSession::FUN_004937f0()
+int cNetworkControl::FUN_004937f0()
 {
 	gpNetworkManager->VTable0x3c(0);
 	m_gameName = sName24("xxx's Game");
@@ -172,7 +172,7 @@ int cNetSession::FUN_004937f0()
 }
 
 // FUNCTION: LEGORACERS2 0x4938b0
-void cNetSession::FUN_004938b0()
+void cNetworkControl::FUN_004938b0()
 {
 	gpNetworkManager->VTable0x38();
 	gpNetworkManager->VTable0x04(0);
@@ -182,7 +182,7 @@ void cNetSession::FUN_004938b0()
 }
 
 // FUNCTION: LEGORACERS2 0x4938f0
-int cNetSession::FUN_004938f0()
+int cNetworkControl::FUN_004938f0()
 {
 	gpNetworkManager->VTable0x1c();
 	m_clientState = 1;
@@ -193,7 +193,7 @@ int cNetSession::FUN_004938f0()
 }
 
 // FUNCTION: LEGORACERS2 0x493930
-void cNetSession::FUN_00493930()
+void cNetworkControl::FUN_00493930()
 {
 	if (m_clientState == 1) {
 		gpNetworkManager->VTable0x20();
@@ -206,21 +206,21 @@ void cNetSession::FUN_00493930()
 }
 
 // FUNCTION: LEGORACERS2 0x493970
-void cNetSession::FUN_00493970()
+void cNetworkControl::FUN_00493970()
 {
 	m_mode = 3;
 	FUN_inline_Unk554470()->m_unk0x8c->FUN_00423a00();
 }
 
 // FUNCTION: LEGORACERS2 0x493990
-void cNetSession::FUN_00493990()
+void cNetworkControl::FUN_00493990()
 {
 	m_maxSessions = 5;
 	gpNetworkManager->VTable0x24(m_sessions, &m_maxSessions);
 }
 
 // FUNCTION: LEGORACERS2 0x4939c0
-int cNetSession::FUN_004939c0(int p_index)
+int cNetworkControl::FUN_004939c0(int p_index)
 {
 	if (p_index >= m_maxSessions) {
 		return 0;
@@ -236,7 +236,7 @@ int cNetSession::FUN_004939c0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x493a40
-int cNetSession::VTable0x18(float p_time)
+int cNetworkControl::VTable0x18(float p_time)
 {
 	g_unk0x578070 += p_time;
 	if (m_state == 7 && (m_mode == 1 || m_mode == 2)) {
@@ -282,7 +282,7 @@ int cNetSession::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x493c40
-void cNetSession::FUN_00493c40(float p_time)
+void cNetworkControl::FUN_00493c40(float p_time)
 {
 	if (m_serverState >= 0) {
 		FUN_00494670(p_time);
@@ -350,7 +350,7 @@ void cNetSession::FUN_00493c40(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x493dd0
-void cNetSession::FUN_00493dd0(float p_time)
+void cNetworkControl::FUN_00493dd0(float p_time)
 {
 	sNetMessage29 msg;
 	int state;
@@ -455,7 +455,7 @@ void cNetSession::FUN_00493dd0(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4940c0
-void cNetSession::FUN_004940c0(int p_to)
+void cNetworkControl::FUN_004940c0(int p_to)
 {
 	sNetMessage4 msg;
 	int id = gpNetworkManager->VTable0x60();
@@ -466,7 +466,7 @@ void cNetSession::FUN_004940c0(int p_to)
 }
 
 // FUNCTION: LEGORACERS2 0x494170
-void cNetSession::FUN_00494170(int p_to)
+void cNetworkControl::FUN_00494170(int p_to)
 {
 	sNetMessage2 msg;
 	msg.m_type = 2;
@@ -478,7 +478,7 @@ void cNetSession::FUN_00494170(int p_to)
 }
 
 // FUNCTION: LEGORACERS2 0x494220
-void cNetSession::FUN_00494220(int p_to)
+void cNetworkControl::FUN_00494220(int p_to)
 {
 	sNetMessage3 msg;
 	int id = gpNetworkManager->VTable0x60();
@@ -489,7 +489,7 @@ void cNetSession::FUN_00494220(int p_to)
 }
 
 // FUNCTION: LEGORACERS2 0x4942f0
-void cNetSession::FUN_004942f0(int p_to)
+void cNetworkControl::FUN_004942f0(int p_to)
 {
 	sNetMessage29 msg;
 	msg.m_type = 0x29;
@@ -498,7 +498,7 @@ void cNetSession::FUN_004942f0(int p_to)
 }
 
 // FUNCTION: LEGORACERS2 0x494330
-void cNetSession::FUN_00494330(int p_to)
+void cNetworkControl::FUN_00494330(int p_to)
 {
 	sNetMessage29 msg;
 	msg.m_type = 0x29;
@@ -507,7 +507,7 @@ void cNetSession::FUN_00494330(int p_to)
 }
 
 // FUNCTION: LEGORACERS2 0x494370
-void cNetSession::FUN_00494370(int p_to)
+void cNetworkControl::FUN_00494370(int p_to)
 {
 	sNetMessage29 msg;
 	msg.m_type = 0x29;
@@ -516,7 +516,7 @@ void cNetSession::FUN_00494370(int p_to)
 }
 
 // FUNCTION: LEGORACERS2 0x4943b0
-void cNetSession::FUN_004943b0()
+void cNetworkControl::FUN_004943b0()
 {
 	if (m_serverState == 2) {
 		sNetMessage29 msg;
@@ -531,7 +531,7 @@ void cNetSession::FUN_004943b0()
 }
 
 // FUNCTION: LEGORACERS2 0x4949a0
-int cNetSession::FUN_004949a0(float p_time)
+int cNetworkControl::FUN_004949a0(float p_time)
 {
 	int result = 0;
 	m_countdown = m_countdown - p_time;
@@ -567,7 +567,7 @@ int cNetSession::FUN_004949a0(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x494a50
-void cNetSession::FUN_00494a50()
+void cNetworkControl::FUN_00494a50()
 {
 	sNetMessage29 msg;
 	msg.m_type = 0xc;
@@ -588,7 +588,7 @@ void cNetSession::FUN_00494a50()
 }
 
 // FUNCTION: LEGORACERS2 0x494ae0
-void cNetSession::FUN_00494ae0()
+void cNetworkControl::FUN_00494ae0()
 {
 	sNetMessage29 msg;
 	msg.m_type = 0x17;
@@ -597,7 +597,7 @@ void cNetSession::FUN_00494ae0()
 }
 
 // FUNCTION: LEGORACERS2 0x494b20
-void cNetSession::FUN_00494b20()
+void cNetworkControl::FUN_00494b20()
 {
 	int index = FUN_inline_FindPlayer(gpNetworkManager->VTable0x60());
 	m_players[index].m_unk0x30 = FUN_inline_NetSettings()->m_unk0x370;
@@ -625,7 +625,7 @@ void cNetSession::FUN_00494b20()
 }
 
 // FUNCTION: LEGORACERS2 0x494cd0
-sNetName* cNetSession::FUN_00494cd0(int p_index)
+sNetName* cNetworkControl::FUN_00494cd0(int p_index)
 {
 	if ((m_players[p_index].m_flags & 1) == 0 || p_index >= m_numPlayers) {
 		return 0;
@@ -635,7 +635,7 @@ sNetName* cNetSession::FUN_00494cd0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x494d10
-void cNetSession::FUN_00494d10(int p_id)
+void cNetworkControl::FUN_00494d10(int p_id)
 {
 	int index = FUN_inline_FindPlayer(p_id);
 	if (m_mode == 2) {
@@ -653,7 +653,7 @@ void cNetSession::FUN_00494d10(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x494d80
-int cNetSession::FUN_00494d80()
+int cNetworkControl::FUN_00494d80()
 {
 	int count = 0;
 	int i;
@@ -675,7 +675,7 @@ int cNetSession::FUN_00494d80()
 }
 
 // FUNCTION: LEGORACERS2 0x494de0
-void cNetSession::FUN_00494de0()
+void cNetworkControl::FUN_00494de0()
 {
 	sNetMessage29 msg;
 	msg.m_type = 0x1b;
@@ -684,7 +684,7 @@ void cNetSession::FUN_00494de0()
 }
 
 // FUNCTION: LEGORACERS2 0x494e20
-void cNetSession::FUN_00494e20()
+void cNetworkControl::FUN_00494e20()
 {
 	sNetMessage29 msg;
 	msg.m_type = 0x1c;
@@ -693,7 +693,7 @@ void cNetSession::FUN_00494e20()
 }
 
 // FUNCTION: LEGORACERS2 0x494e60
-void cNetSession::FUN_00494e60()
+void cNetworkControl::FUN_00494e60()
 {
 	sNetMessage29 msg;
 	msg.m_type = 0x1e;
@@ -702,7 +702,7 @@ void cNetSession::FUN_00494e60()
 }
 
 // FUNCTION: LEGORACERS2 0x494420
-void cNetSession::FUN_00494420()
+void cNetworkControl::FUN_00494420()
 {
 	int count;
 	int ids[8];
@@ -768,7 +768,7 @@ void cNetSession::FUN_00494420()
 // Drops the players that have been missing from the controller sync's list for more than two seconds
 // and adds the ones that have appeared.
 // FUNCTION: LEGORACERS2 0x494670
-void cNetSession::FUN_00494670(float p_time)
+void cNetworkControl::FUN_00494670(float p_time)
 {
 	if (m_clientState == 7 || m_serverState == 5 || m_clientState == 8 || m_serverState == 6) {
 		return;
@@ -847,4 +847,4 @@ void cNetSession::FUN_00494670(float p_time)
 }
 
 // SYNTHETIC: LEGORACERS2 0x493690
-// cNetSession::`scalar deleting destructor'
+// cNetworkControl::`scalar deleting destructor'

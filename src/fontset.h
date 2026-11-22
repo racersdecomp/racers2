@@ -19,9 +19,9 @@ struct sFontPtrs {
 	cUnk0x4c3540* m_p[4];
 };
 
-class cFontSet {
+class cLegoFontManager {
 public:
-	cFontSet();                     // 0x42ce60
+	cLegoFontManager();                     // 0x42ce60
 	void FUN_0042ce80();            // release all four fonts
 	void FUN_0042cef0(unsigned int p_mode); // create the selected fonts
 	void FUN_0042d020(int p_mode);          // release the selected fonts

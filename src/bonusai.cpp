@@ -25,8 +25,8 @@ inline void cBonusAIObject::FUN_004a2f10() { ((cCarAIObject*) this)->cCarAIObjec
 inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject::VTable0x6c(); }
 #include "aicontroller.h"
 
-// 0x4534b0 is cAIAgent::VTable0x68 (the vtable at 0x531fd4 shares it).
-inline void cBonusAIObject::VTable0x68() { ((cAIAgent*) this)->cAIAgent::VTable0x68(); }
+// 0x4534b0 is cAIObject::VTable0x68 (the vtable at 0x531fd4 shares it).
+inline void cBonusAIObject::VTable0x68() { ((cAIObject*) this)->cAIObject::VTable0x68(); }
 inline void cBonusAIObject::FUN_004b6fa0() { ((sAIAgent*) this)->FUN_004b6fa0(); }
 inline int cBonusAIObject::FUN_004b73d0(sVec3* p_a, sVec3* p_b, sVec3* p_c) { return ((sAIAgent*) this)->FUN_004b73d0(p_a, p_b, p_c); }
 // m_unk0x60 is the cAISupervisor (aitrack.h): its path calls are made on it directly, as the original's argument

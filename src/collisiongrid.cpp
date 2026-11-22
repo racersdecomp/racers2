@@ -11,7 +11,7 @@
 // identifier hash buckets ascend (rule D10); the GLOBAL annotations carry the real addresses.
 // Bodies already handed to the callback by FUN_005088f0's grid walk.
 // GLOBAL: LEGORACERS2 0x6fd5bc
-cUnk0x4d7eb0* g_unk0x6fd5bc46[0x80];
+cCollisionObject* g_unk0x6fd5bc46[0x80];
 
 // GLOBAL: LEGORACERS2 0x6fd7bc
 sVec3* g_unk0x6fd7bcnz;
@@ -33,16 +33,16 @@ void* g_unk0x6fdfcc0;
 cCollisionGrid* g_unk0x6fdfd00v;
 
 // GLOBAL: LEGORACERS2 0x54c100
-cUnk0x4d7eb0** g_unk0x54c100 = g_unk0x6fd5bc46;
+cCollisionObject** g_unk0x54c100 = g_unk0x6fd5bc46;
 
 // GLOBAL: LEGORACERS2 0x54c104
-cUnk0x4d7eb0** g_unk0x54c104 = g_unk0x6fd5bc46 + 0x80;
+cCollisionObject** g_unk0x54c104 = g_unk0x6fd5bc46 + 0x80;
 
 // Set around the FUN_004f96a0 call in cContactBuffer::FUN_00508a10; defined elsewhere.
 extern sVec3* g_unk0x6ff034;
 extern sVec3* g_unk0x6ff038;
-extern cUnk0x4d7eb0* g_unk0x6ff03c;
-extern cUnk0x4d7eb0* g_unk0x6ff040;
+extern cCollisionObject* g_unk0x6ff03c;
+extern cCollisionObject* g_unk0x6ff040;
 
 // Converts with the FPU's current rounding mode (the same helper as in flare.h; hand-written
 // fistp, which is why the callers have an ebp frame).
@@ -61,13 +61,13 @@ sGridCell::sGridCell()
 }
 
 // FUNCTION: LEGORACERS2 0x5084c0
-void sGridCell::Add(sCollisionEntry* p_entry, cListPool* p_pool)
+void sGridCell::Add(scPartitionerInfo* p_entry, cListPool* p_pool)
 {
 	m_head = p_pool->AllocBefore((int) p_entry, m_head);
 }
 
 // FUNCTION: LEGORACERS2 0x5084e0
-void sGridCell::Remove(sCollisionEntry* p_entry, cListPool* p_pool)
+void sGridCell::Remove(scPartitionerInfo* p_entry, cListPool* p_pool)
 {
 	p_pool->Remove((int) p_entry, &m_head);
 }
@@ -79,9 +79,9 @@ sGridCell* cCollisionGrid::GetCell(int p_x, int p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x508520
-void cCollisionGrid::FUN_00508520(sCollisionEntry* p_entry)
+void cCollisionGrid::FUN_00508520(scPartitionerInfo* p_entry)
 {
-	cUnk0x4d7eb0* body = p_entry->m_body;
+	cCollisionObject* body = p_entry->m_body;
 	float inv = m_invCellSize;
 	int cells = m_cells;
 	int seen = 0;
@@ -114,7 +114,7 @@ void cCollisionGrid::FUN_00508520(sCollisionEntry* p_entry)
 	for (int x = p_entry->m_cellX0; x < x1; x++) {
 		for (int z = z0; z < z1; z++) {
 			for (sListNode* node = GetCell(x, z)->m_head; node; node = node->m_next) {
-				sCollisionEntry* other = (sCollisionEntry*) node->m_data;
+				scPartitionerInfo* other = (scPartitionerInfo*) node->m_data;
 				int index = other->m_index;
 				int* p = g_unk0x6fd7c40w;
 				int i = seen;
@@ -153,7 +153,7 @@ cCollisionGrid::cCollisionGrid(int p_cells, const sVec3* p_center, float p_halfS
 }
 
 // FUNCTION: LEGORACERS2 0x508740
-void cCollisionGrid::Add(sCollisionEntry* p_entry)
+void cCollisionGrid::Add(scPartitionerInfo* p_entry)
 {
 	int cells = m_cells;
 	float inv = m_invCellSize;
@@ -188,7 +188,7 @@ void cCollisionGrid::Add(sCollisionEntry* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x508840
-void cCollisionGrid::Remove(sCollisionEntry* p_entry)
+void cCollisionGrid::Remove(scPartitionerInfo* p_entry)
 {
 	for (int x = p_entry->m_cellX0; x < p_entry->m_cellX1; x++) {
 		for (int z = p_entry->m_cellZ0; z < p_entry->m_cellZ1; z++) {
@@ -199,7 +199,7 @@ void cCollisionGrid::Remove(sCollisionEntry* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x508890
-void cCollisionGrid::Move(sCollisionEntry* p_entry)
+void cCollisionGrid::Move(scPartitionerInfo* p_entry)
 {
 	Remove(p_entry);
 	Add(p_entry);
@@ -209,7 +209,7 @@ void cCollisionGrid::Move(sCollisionEntry* p_entry)
 void cCollisionGrid::FUN_005088b0(cBroadPhase* p_broadPhase)
 {
 	for (sListNode* node = p_broadPhase->m_x.m_head; node; node = node->m_next) {
-		sCollisionEntry* entry = (sCollisionEntry*) node->m_data;
+		scPartitionerInfo* entry = (scPartitionerInfo*) node->m_data;
 		int type = entry->m_type;
 
 		if (type != -1 && type != -2 && type != -3) {
@@ -219,7 +219,7 @@ void cCollisionGrid::FUN_005088b0(cBroadPhase* p_broadPhase)
 }
 
 // FUNCTION: LEGORACERS2 0x5088f0
-int cCollisionGrid::FUN_005088f0(sCollisionEntry* p_unused, sVec3* p_from, sVec3* p_to, void* p_c)
+int cCollisionGrid::FUN_005088f0(scPartitionerInfo* p_unused, sVec3* p_from, sVec3* p_to, void* p_c)
 {
 	g_unk0x6fdfd00v = this;
 	g_unk0x6fdfc49y = p_from;
@@ -246,7 +246,7 @@ int cCollisionGrid::FUN_005088f0(sCollisionEntry* p_unused, sVec3* p_from, sVec3
 	return g_unk0x6fd7c00a;
 }
 
-inline cUnk0x4d7eb0** FUN_inline_FindBody(cUnk0x4d7eb0** p_begin, cUnk0x4d7eb0** p_end, cUnk0x4d7eb0* p_body)
+inline cCollisionObject** FUN_inline_FindBody(cCollisionObject** p_begin, cCollisionObject** p_end, cCollisionObject* p_body)
 {
 	for (; p_begin != p_end; p_begin++) {
 		if (*p_begin == p_body) {
@@ -261,7 +261,7 @@ inline cUnk0x4d7eb0** FUN_inline_FindBody(cUnk0x4d7eb0** p_begin, cUnk0x4d7eb0**
 int FUN_00508970(int p_x, int p_z)
 {
 	for (sListNode* node = g_unk0x6fdfd00v->GetCell(p_x, p_z)->m_head; node; node = node->m_next) {
-		cUnk0x4d7eb0* body = ((sCollisionEntry*) node->m_data)->m_body;
+		cCollisionObject* body = ((scPartitionerInfo*) node->m_data)->m_body;
 
 		if (FUN_inline_FindBody(g_unk0x6fd5bc46, g_unk0x54c100, body)) {
 			continue;
@@ -283,7 +283,7 @@ int FUN_00508970(int p_x, int p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x508a10
-int cContactBuffer::FUN_00508a10(cUnk0x4d7eb0* p_a, cUnk0x4d7eb0* p_b)
+int cContactBuffer::FUN_00508a10(cCollisionObject* p_a, cCollisionObject* p_b)
 {
 	m_a = p_a;
 	m_b = p_b;
@@ -331,8 +331,8 @@ int cContactBuffer::FUN_00508a10(cUnk0x4d7eb0* p_a, cUnk0x4d7eb0* p_b)
 	rel->m_rot.FUN_004a4f00(a0->m_rot, b0->m_rot);
 
 	int first = m_count;
-	cUnk0x4f9100* a = &m_a->m_model->m_unk0x04;
-	cUnk0x4f9100* b = &m_b->m_model->m_unk0x04;
+	scShape* a = &m_a->m_model->m_unk0x04;
+	scShape* b = &m_b->m_model->m_unk0x04;
 
 	if (m_b->m_unk0x88 & 0x80000000) {
 		if (!FUN_00508ca0(a, b->m_unk0x0c)) {
@@ -368,7 +368,7 @@ int cContactBuffer::FUN_00508a10(cUnk0x4d7eb0* p_a, cUnk0x4d7eb0* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x508ca0
-int cContactBuffer::FUN_00508ca0(cUnk0x4f9100* p_shape, cUnk0x505300* p_template)
+int cContactBuffer::FUN_00508ca0(scShape* p_shape, scOBox* p_template)
 {
 	if (m_count >= 0xff) {
 		return 0;
@@ -376,7 +376,7 @@ int cContactBuffer::FUN_00508ca0(cUnk0x4f9100* p_shape, cUnk0x505300* p_template
 
 	sContact* out = &m_contacts[m_count];
 	cContactBuffer* buffer = pCollisionManager;
-	cUnk0x505300 t = *p_template;
+	scOBox t = *p_template;
 	cUnk0x4f50e0* xf = &buffer->m_rel;
 
 	t.m_centre.FUN_004a4e00(xf->m_rot);

@@ -396,7 +396,7 @@ void cVizBatch::FUN_005028d0(int p_count, void* p_data, int p_stride)
 }
 
 // FUNCTION: LEGORACERS2 0x5028f0
-void cVizVertexBatch::FUN_005028f0(int p_a, sVizColour p_colour, cVizTransform* p_transform, cVizTransform* p_transform2)
+void cVizVertexBatch::FUN_005028f0(int p_a, sVizColour p_colour, vzPhysics* p_transform, vzPhysics* p_transform2)
 {
 	if (FUN_inline_Buffer()->FUN_004e9770(p_a, m_count, 1, 0) == 1) {
 		sVizColour colour;
@@ -468,13 +468,13 @@ void cVizIndexBuffer::FUN_00502a90(short* p_indices, int p_count, int p_base, in
 }
 
 // FUNCTION: LEGORACERS2 0x502b30
-cVizTransform::cVizTransform(const sVec3& p_translation, const sMatrix33& p_rotation, const sVec3& p_scale)
+vzPhysics::vzPhysics(const sVec3& p_translation, const sMatrix33& p_rotation, const sVec3& p_scale)
 	: m_translation(p_translation), m_rotation(p_rotation), m_scale(p_scale)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x502b80
-void cVizTransform::FUN_00502b80(sVec3* p_vector, sMatrix33* p_matrix)
+void vzPhysics::FUN_00502b80(sVec3* p_vector, sMatrix33* p_matrix)
 {
 	p_vector->m_x = m_scale.m_x * p_vector->m_x;
 	p_vector->m_y = m_scale.m_y * p_vector->m_y;
@@ -488,7 +488,7 @@ void cVizTransform::FUN_00502b80(sVec3* p_vector, sMatrix33* p_matrix)
 }
 
 // FUNCTION: LEGORACERS2 0x502bf0
-void cVizTransform::FUN_00502bf0(sVec3* p_vector)
+void vzPhysics::FUN_00502bf0(sVec3* p_vector)
 {
 	p_vector->m_x = p_vector->m_x - m_translation.m_x;
 	p_vector->m_y = p_vector->m_y - m_translation.m_y;
@@ -500,7 +500,7 @@ void cVizTransform::FUN_00502bf0(sVec3* p_vector)
 }
 
 // FUNCTION: LEGORACERS2 0x502c40
-void cVizTransform::FUN_00502c40(sVec3* p_vector)
+void vzPhysics::FUN_00502c40(sVec3* p_vector)
 {
 	p_vector->m_x = m_scale.m_x * p_vector->m_x;
 	p_vector->m_y = m_scale.m_y * p_vector->m_y;

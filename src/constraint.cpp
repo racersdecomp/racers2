@@ -16,7 +16,7 @@ cUnk0x531adc::cUnk0x531adc() : m_unk0x5c(0, 0, 0)
 int cUnk0x531adc::FUN_004cd820()
 {
 	int i;
-	sUnk0x4cdd70* end;
+	cMaterialPoint* end;
 	for (i = 0, end = m_ends; i < 2; i++, end++) {
 		cUnk0x54RigidView* body = end->m_body;
 		if (body->VTable0x00(0) && !body->FUN_inline_IsFrozen()) {
@@ -76,7 +76,7 @@ void cUnk0x531adc::FUN_004cd910(int p_reverse)
 	}
 
 	if (applied) {
-		sUnk0x4cdd70* end = m_ends;
+		cMaterialPoint* end = m_ends;
 		for (int j = 2; j != 0; j--, end++) {
 			if (!end->m_static && end->m_body->FUN_inline_IsFrozen()) {
 				end->m_body->m_unk0xa0 = 1;

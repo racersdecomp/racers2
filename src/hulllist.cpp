@@ -22,7 +22,7 @@ sTriCell g_unk0x6fdfd8;
 inline sTriCell::sTriCell()
 {
 	m_unk0x10 = 500;
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	m_pool = (unsigned int*) mm->Alloc(m_unk0x10 * 4, "New list of UINT16s.");
 	m_end = (unsigned short*) ((char*) m_pool + 0x3fffc);
 	m_unk0x14 = 1;
@@ -36,17 +36,17 @@ inline sTriCell::~sTriCell()
 		g_unk0x6fdff4 |= 1;
 
 		if (m_pool) {
-			cMemManager* mm = cMemManager::GetInstance();
+			cMemorySystem* mm = cMemorySystem::GetInstance();
 			mm->Free(m_pool);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x508e50
-void cUnk0x4fa9a0::FUN_00508e50()
+void scAABBtree::FUN_00508e50()
 {
 	if (m_unk0x00) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(m_unk0x00);
 	}
 
@@ -65,7 +65,7 @@ void cUnk0x4fa9a0::FUN_00508e50()
 }
 
 // FUNCTION: LEGORACERS2 0x508ec0
-void cUnk0x4fa9a0::FUN_00508ec0()
+void scAABBtree::FUN_00508ec0()
 {
 	FUN_00508e50();
 	m_mesh.FUN_004fb050();
@@ -74,7 +74,7 @@ void cUnk0x4fa9a0::FUN_00508ec0()
 // A flat or solid box from a centre (0x18) and half extents (0x24): bounds, long axes (ratio < 6), corners.
 struct sHullVec2 { sHullVec2(float p_x, float p_y) : m_x(p_x), m_y(p_y) {} float m_x, m_y; }; // corner temporary
 // FUNCTION: LEGORACERS2 0x508ee0
-void cUnk0x4fa9a0::FUN_00508ee0()
+void scAABBtree::FUN_00508ee0()
 {
 	m_unk0x9c.m_x = m_unk0x18.m_x - m_unk0x24.m_x;
 	m_unk0x9c.m_y = m_unk0x18.m_y - m_unk0x24.m_y;

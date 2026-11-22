@@ -7,11 +7,11 @@
 
 // Collision geometry that is loaded from a packed, relocatable block ("pack" at 0x4fab00 writes
 // it out, the unpack at 0x4fa930 / 0x4fa790 patches the pointers in place). The names below are
-// all guesses from the code: the data are a tree of nodes (cUnk0x4fa5e0 -> cUnk0x4d7bc0 (= cUnk0x4fa8f0) ->
-// cUnk0x4f9100 + a nested cUnk0x4fa5e0), each with a convex hull of triangles.
+// all guesses from the code: the data are a tree of nodes (scChilds -> cCollisionShell (= cUnk0x4fa8f0) ->
+// scShape + a nested scChilds), each with a convex hull of triangles.
 
-struct cUnk0x4fa9a0;
-struct cUnk0x4faef0;
+struct scAABBtree;
+struct scTerrain;
 struct sUnk0x50b380; // hullquery.h
 struct sSatAxis;     // hullhits.h
 
@@ -41,15 +41,15 @@ struct sHullVertex {
 };
 
 // A triangle: pointers to three vertices and the plane through them (n . p - d = 0). SIZE 0x1c
-struct sHullTriangle {
-	sHullTriangle() {}
+struct scTriangle {
+	scTriangle() {}
 	void FUN_004fa9e0(sHullVertex* p_new, sHullVertex* p_old);
 	int FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg);
 	int FUN_0050c410(void* p_a, int p_arg);
 	int FUN_0050bfd0(const sVec3& p_origin, const sVec3& p_dir, sContact& p_out);
 	sHullVertex* FUN_0050c390(float* p_dir);                                 // the corner with the smallest dot product
-	int FUN_0050cba0(cUnk0x505300* p_box, float* p_axis, float* p_depth, int* p_index); // least penetration axis
-	int FUN_0050cdb0(cUnk0x505300* p_box, sSatAxis* p_out);                  // the 13 axis box vs triangle test
+	int FUN_0050cba0(scOBox* p_box, float* p_axis, float* p_depth, int* p_index); // least penetration axis
+	int FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out);                  // the 13 axis box vs triangle test
 
 	sHullVertex* m_verts[3]; // 0x00
 	sVec3 m_normal;          // 0x0c
@@ -109,7 +109,7 @@ struct sUnk0x4faea0Arg {
 
 // Callee classes (not decompiled).
 struct sUnk0x4faef0Owner {
-	void FUN_004c4cb0(cUnk0x4faef0* p_hull, void* p_a, int p_b);
+	void FUN_004c4cb0(scTerrain* p_hull, void* p_a, int p_b);
 	sVec3* FUN_004c4140(sVec3* p_out); // bounds minimum (bonus pickup: gpRaceData->m_unk0x48)
 	sVec3* FUN_004c41a0(sVec3* p_out); // bounds maximum
 	int FUN_004c4200(const sVec3* p_pos, sVec3* p_a, sVec3* p_b); // the terrain surface under a point (terrainquery.cpp; terrain.h cUnk0x4c4200 is a view)
@@ -130,10 +130,10 @@ struct sRayHit {
 	float m_unk0x24;  // 0x24 ray length
 };
 
-extern sHullTriangle* pTrianglesArray;
+extern scTriangle* pTrianglesArray;
 
 // SIZE 0x10
-struct cUnk0x4fb040 {
+struct scMesh {
 	void FUN_004fb040();
 	void FUN_004fb050();
 	void FUN_004fb080(int p_numVerts, int p_numTris);
@@ -147,14 +147,14 @@ struct cUnk0x4fb040 {
 	int FUN_004faa90(int p_base);
 	int FUN_004fad40(int p_dst, int* p_size, int p_arg);
 
-	sHullTriangle* m_tris; // 0x00
+	scTriangle* m_tris; // 0x00
 	sHullVertex* m_verts;  // 0x04
 	int m_numVerts;        // 0x08
 	int m_numTris;         // 0x0c
 };
 
 // SIZE 0x14
-struct cUnk0x4faef0 {
+struct scTerrain {
 	void FUN_004fae20();
 	int FUN_004fae40(void* p_a);
 	int FUN_004fae70(float* p_sphere, int p_b);
@@ -167,17 +167,17 @@ struct cUnk0x4faef0 {
 	int FUN_004fade0(int p_dst, int* p_size, int p_arg);
 
 	sUnk0x4faef0Owner* m_unk0x00; // 0x00
-	cUnk0x4fb040 m_mesh;          // 0x04
+	scMesh m_mesh;          // 0x04
 };
 
 // SIZE 0x100
-struct cUnk0x4fa9a0 {
+struct scAABBtree {
 	int FUN_004fa9a0(int p_base);
 	void FUN_00508ee0();
 	void FUN_00508e50(); // release the list and the mesh, clear the fields
 	void FUN_00508ec0(); // FUN_00508e50 + release the mesh again
 	int FUN_004facd0(int p_dst, int* p_size, int p_arg);
-	int FUN_00509a90(cUnk0x505300* p_box, void* p_out);          // box vs the hull cells (0x5095e0 unit)
+	int FUN_00509a90(scOBox* p_box, void* p_out);          // box vs the hull cells (0x5095e0 unit)
 	int FUN_00509c40(float* p_sphere, void* p_out);              // sphere vs the hull cells
 	int FUN_00509d00(float* p_min, float* p_max);                // bounds overlap test
 	int FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_max2, float p_c1, float p_c2); // two long axes
@@ -189,7 +189,7 @@ struct cUnk0x4fa9a0 {
 
 	unsigned short* m_unk0x00; // 0x00
 	int m_unk0x04;             // 0x04
-	cUnk0x4fb040 m_mesh;       // 0x08
+	scMesh m_mesh;       // 0x08
 	sVec3 m_unk0x18;           // 0x18 box centre
 	sVec3 m_unk0x24;           // 0x24 box half extents
 	sVec3 m_unk0x30[8];        // 0x30 corners (the first four for a flat box)
@@ -209,10 +209,10 @@ struct cUnk0x4fa9a0 {
 	char m_unk0xdc[0x24];      // 0xdc
 };
 
-// The model (cUnk0x4d7bc0 = cUnk0x4fa8f0), its geometry (cUnk0x4f9100, called cUnk0x4fa930 here
-// before) and node list (cUnk0x4fa5e0) are declared in collisionbody.h.
+// The model (cCollisionShell = cUnk0x4fa8f0), its geometry (scShape, called cUnk0x4fa930 here
+// before) and node list (scChilds) are declared in collisionbody.h.
 
-// Bits of cUnk0x4d7eb0::m_unk0x88 as cUnk0x4fa5e0::FUN_004fa7f0 writes them.
+// Bits of cCollisionObject::m_unk0x88 as scChilds::FUN_004fa7f0 writes them.
 struct sUnk0x88Bits {
 	unsigned int m_index : 31;
 	unsigned int m_fixed : 1;

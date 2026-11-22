@@ -227,7 +227,7 @@ void cFileCat::FUN_004a25c0(int p_force)
 	case 0:
 		return;
 	case 1: {
-		m_uniqueNames = (sFileName*) cMemManager::GetInstance()->Alloc(0x400000, "cFileCat: Unique file list");
+		m_uniqueNames = (sFileName*) cMemorySystem::GetInstance()->Alloc(0x400000, "cFileCat: Unique file list");
 
 		int exists = FUN_004a2c60(m_dataName) && FUN_004a2c60(m_listName);
 		if (!exists) {
@@ -237,7 +237,7 @@ void cFileCat::FUN_004a25c0(int p_force)
 		else {
 			cFile list(m_listName, 0, 0);
 			int size = list.FUN_004a22c0();
-			m_entries = (sFileEntry*) cMemManager::GetInstance()->Alloc(size, "cFileCat: File entry list");
+			m_entries = (sFileEntry*) cMemorySystem::GetInstance()->Alloc(size, "cFileCat: File entry list");
 			list.FUN_004a2290(m_entries, size, 1);
 			m_numEntries = size / 0x88;
 
@@ -252,7 +252,7 @@ void cFileCat::FUN_004a25c0(int p_force)
 				m_uniqueNames[i] = *entry;
 			}
 
-			cMemManager* mm = cMemManager::GetInstance();
+			cMemorySystem* mm = cMemorySystem::GetInstance();
 			mm->Free(m_entries);
 
 			cFile data(m_dataName, 0, 0);
@@ -268,7 +268,7 @@ void cFileCat::FUN_004a25c0(int p_force)
 	case 3: {
 		cFile list(m_listName, 0, 0);
 		int size = list.FUN_004a22c0();
-		m_entries = (sFileEntry*) cMemManager::GetInstance()->Alloc(size, "cFileCat: File entry list");
+		m_entries = (sFileEntry*) cMemorySystem::GetInstance()->Alloc(size, "cFileCat: File entry list");
 		list.FUN_004a2290(m_entries, size, 1);
 		m_numEntries = size / 0x88;
 
@@ -323,7 +323,7 @@ void cFileCat::FUN_004a2810(const char* p_name, cFile* p_file)
 			list.Write(&entry, sizeof(entry));
 
 			int padded = (size + 0x7ff) & ~0x7ff;
-			void* buf = cMemManager::GetInstance()->Alloc(padded, "cFileCat: File transfer buffer");
+			void* buf = cMemorySystem::GetInstance()->Alloc(padded, "cFileCat: File transfer buffer");
 			if (padded > 0) {
 				memset(buf, 0xc7, padded);
 			}
@@ -334,7 +334,7 @@ void cFileCat::FUN_004a2810(const char* p_name, cFile* p_file)
 
 			cFile data(m_dataName, 3, 0);
 			data.Write(buf, padded);
-			cMemManager::GetInstance()->Free(buf);
+			cMemorySystem::GetInstance()->Free(buf);
 			m_dataSize += padded;
 		}
 		break;

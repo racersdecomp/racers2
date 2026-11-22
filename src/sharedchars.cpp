@@ -47,14 +47,14 @@ const float g_unk0x5331a4 = 0.25f;
 float g_unk0x572a40 = 1.0f / g_unk0x5331a4;
 
 // FUNCTION: LEGORACERS2 0x47b590
-cUnk0x572748* cUnk0x572748::FUN_0047b590()
+cActorFactory* cActorFactory::FUN_0047b590()
 {
-	static cUnk0x572748 s_instance;
+	static cActorFactory s_instance;
 	return &s_instance;
 }
 
 // FUNCTION: LEGORACERS2 0x47b5e0
-cUnk0x572748::cUnk0x572748()
+cActorFactory::cActorFactory()
 {
 	m_obj1 = 0;
 	m_count1 = 0;
@@ -71,7 +71,7 @@ cUnk0x572748::cUnk0x572748()
 }
 
 // FUNCTION: LEGORACERS2 0x47b610
-void* cUnk0x572748::FUN_0047b610(int p_which)
+void* cActorFactory::FUN_0047b610(int p_which)
 {
 	switch (p_which) {
 	case 2:
@@ -92,7 +92,7 @@ void* cUnk0x572748::FUN_0047b610(int p_which)
 }
 
 // FUNCTION: LEGORACERS2 0x47b670
-void cUnk0x572748::FUN_0047b670(int p_which)
+void cActorFactory::FUN_0047b670(int p_which)
 {
 	switch (p_which) {
 	case 1:
@@ -144,10 +144,10 @@ void cUnk0x572748::FUN_0047b670(int p_which)
 sCharDesc g_unk0x572780(0, 6, 0, 0, 0, g_noName);
 
 // FUNCTION: LEGORACERS2 0x47b7d0
-int cUnk0x572748::FUN_0047b7d0()
+int cActorFactory::FUN_0047b7d0()
 {
 	if (!m_obj1) {
-		cUnk0x554494* table = g_unk0x554494;
+		cBodypartManager* table = g_unk0x554494;
 		int local;
 		g_unk0x572780.m_unk0x3c = table->FUN_0044db00("sparky", &local);
 		g_unk0x572780.m_unk0x40 = g_unk0x572780.m_unk0x3c;
@@ -164,7 +164,7 @@ int cUnk0x572748::FUN_0047b7d0()
 }
 
 // FUNCTION: LEGORACERS2 0x47b8f0
-cStaticChar* cUnk0x572748::FUN_0047b8f0()
+cStaticChar* cActorFactory::FUN_0047b8f0()
 {
 	if (!m_obj2) {
 		m_obj2 = new cStaticChar((sSkeletonDesc*) &g_unk0x56e2a0);
@@ -184,10 +184,10 @@ cStaticChar* cUnk0x572748::FUN_0047b8f0()
 sCharDesc g_unk0x572ac8(0, 6, 0, 0, 0, g_noName);
 
 // FUNCTION: LEGORACERS2 0x47b990
-int cUnk0x572748::FUN_0047b990()
+int cActorFactory::FUN_0047b990()
 {
 	if (!m_obj3) {
-		cUnk0x554494* table = g_unk0x554494;
+		cBodypartManager* table = g_unk0x554494;
 		int local;
 		g_unk0x572ac8.m_unk0x3c = table->FUN_0044db00("rigel", &local);
 		g_unk0x572ac8.m_unk0x44 = table->FUN_0044dcf0("rigel", &local);
@@ -206,10 +206,10 @@ int cUnk0x572748::FUN_0047b990()
 sCharDesc g_unk0x572a60(0, 6, 0, 0, 0, g_noName);
 
 // FUNCTION: LEGORACERS2 0x47bae0
-int cUnk0x572748::FUN_0047bae0()
+int cActorFactory::FUN_0047bae0()
 {
 	if (!m_obj4) {
-		cUnk0x554494* table = g_unk0x554494;
+		cBodypartManager* table = g_unk0x554494;
 		int local;
 		g_unk0x572a60.m_unk0x3c = table->FUN_0044db00("rocket racer", &local);
 		g_unk0x572a60.m_unk0x40 = g_unk0x572a60.m_unk0x3c;
@@ -237,7 +237,7 @@ sBodyDescInit g_unk0x572850 = sBodyDescInit(
 	sDescFileName("game data\\animation\\martian\\martian.skn"));
 
 // FUNCTION: LEGORACERS2 0x47bdf0
-cStaticChar* cUnk0x572748::FUN_0047bdf0()
+cStaticChar* cActorFactory::FUN_0047bdf0()
 {
 	if (!m_obj5) {
 		m_obj5 = new cStaticChar((sSkeletonDesc*) &g_unk0x572850);
@@ -254,10 +254,10 @@ cStaticChar* cUnk0x572748::FUN_0047bdf0()
 sCharDesc g_unk0x5727e8(0, 6, 0, 0, 0, g_noName);
 
 // FUNCTION: LEGORACERS2 0x47be70
-int cUnk0x572748::FUN_0047be70()
+int cActorFactory::FUN_0047be70()
 {
 	if (!m_obj6) {
-		cUnk0x554494* table = g_unk0x554494;
+		cBodypartManager* table = g_unk0x554494;
 		int local;
 		g_unk0x5727e8.m_unk0x3c = table->FUN_0044db00("sam sanister", &local);
 		g_unk0x5727e8.m_unk0x40 = g_unk0x5727e8.m_unk0x3c;

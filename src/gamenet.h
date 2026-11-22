@@ -15,13 +15,13 @@
 // Game-side network session / lobby object (unit 0x493450 - 0x494ea0). The object is created
 // elsewhere (its constructor has no caller in the code) and the global at 0x5544b0 points at it.
 // It talks to the engine's network layer through gpNetworkManager (cControllerSync in controller.h,
-// slots 0x04 - 0x68 typed there). The name cNetSession is a guess from the strings ("TEST SERVER",
+// slots 0x04 - 0x68 typed there). The name cNetworkControl is a guess from the strings ("TEST SERVER",
 // "xxx's Game", "TESTNAME", "Server thinks there are %d laps").
 
 // Player name, wide characters (filled with '-' by the constructor at 0x40aef0).
 // SIZE 0x14
 struct sNetName {
-	inline sNetName(); // = gamemanager.h sWideName::FUN_0040aef0 (inline in gamenet.cpp)
+	inline sNetName(); // = gamemanager.h sPlayerName::FUN_0040aef0 (inline in gamenet.cpp)
 
 	wchar_t m_name[10]; // 0x00
 };
@@ -73,7 +73,7 @@ struct sNetPlayer {
 // A racer, as far as the session uses it.
 class cNetRacer {
 public:
-	void FUN_00449640(int p_a); // cAIObject's (aisupervisor.h; inline in gamenet.cpp)
+	void FUN_00449640(int p_a); // cLegoRacer's (aisupervisor.h; inline in gamenet.cpp)
 
 	char m_unk0x00[0x5c];
 	int m_playerId; // 0x5c
@@ -184,13 +184,13 @@ inline sNetProfile* FUN_inline_NetProfile() { return (sNetProfile*) gpGameData; 
 
 // VTABLE: LEGORACERS2 0x5342bc
 // SIZE 0x2b0c
-class cNetSession : public cObject {
+class cNetworkControl : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cNetSession(sObjectDesc* p_desc);
+	cNetworkControl(sObjectDesc* p_desc);
 	// 0x493690 is the scalar deleting destructor with this inline body expanded; not annotated
-	~cNetSession() { ((cGameManager*) &m_chat.m_keys)->FUN_00479030(); }
+	~cNetworkControl() { ((cGameManager*) &m_chat.m_keys)->FUN_00479030(); }
 
 	int VTable0x18(float p_time);                  // 0x493a40
 	int VTable0x50();     // 0x493680
@@ -246,7 +246,7 @@ public:
 	char m_sessions[0x2bc];       // 0x89c session list
 	int m_maxSessions;            // 0xb58
 	sName24 m_gameName;           // 0xb5c
-	cChatBox m_chat;              // 0xb74
+	cChatHandler m_chat;              // 0xb74
 	float m_countdown;            // 0xe4c
 	sNetPlayer m_players[8];      // 0xe50
 	int m_unk0x27f0;              // 0x27f0
@@ -265,6 +265,6 @@ public:
 };
 
 // The global at 0x5544b0 (declared as chatbox.h's view sUnk0x5544b0) is this session.
-inline cNetSession* FUN_inline_Session() { return (cNetSession*) g_unk0x5544b0; }
+inline cNetworkControl* FUN_inline_Session() { return (cNetworkControl*) g_unk0x5544b0; }
 
 #endif // GAMENET_H

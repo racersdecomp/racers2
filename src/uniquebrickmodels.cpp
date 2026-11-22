@@ -11,7 +11,7 @@
 #include <math.h>
 #include <string.h>
 
-// Unit 0x404a30 - 0x405f50: the second half of cUniqueBricks (uniquebricks.cpp is the first): it loads
+// Unit 0x404a30 - 0x405f50: the second half of cLegoUniqueBlocks (uniquebricks.cpp is the first): it loads
 // the models of the bricks, makes the turned copies and works out each copy's bounding box and its
 // offset from the grid. 0x404a20 (jmp thunk) / 0x404a30 is the maths.h 2 pi initialiser (not
 // annotated; the g_twoPi copy at 0x553a4c). 0x405f40 onward are the initialisers of the next unit.
@@ -37,13 +37,13 @@ static inline sUniqueBrickVariant* FUN_inline_Variants(sUniqueBrick* p_brick)
 }
 
 // Loads the models of the bricks that are used (the mask is made from the world's lists and the
-// lists of the cUniqueBricks description), makes the turned copies of the ones that can turn and
+// lists of the cLegoUniqueBlocks description), makes the turned copies of the ones that can turn and
 // reports the progress. p_turn: make the copies.
 // FUNCTION: LEGORACERS2 0x404a40
-void cUniqueBricks::FUN_00404a40(int p_turn)
+void cLegoUniqueBlocks::FUN_00404a40(int p_turn)
 {
 	float range = m_unk0x27a00 - m_unk0x279fc;
-	cUnk0x4338c0* progress = 0;
+	cLoadingScreensManager* progress = 0;
 	if (m_unk0x279fc >= 0.0f && m_unk0x27a00 >= 0.0f) {
 		progress = g_unk0x5544cc;
 	}
@@ -132,7 +132,7 @@ void cUniqueBricks::FUN_00404a40(int p_turn)
 
 // Frees the models, last brick and last rotation first.
 // FUNCTION: LEGORACERS2 0x404e00
-void cUniqueBricks::FUN_00404e00()
+void cLegoUniqueBlocks::FUN_00404e00()
 {
 	for (int i = m_count - 1; i >= 0; i--) {
 		sUniqueBrick* brick = &m_bricks[i];
@@ -153,7 +153,7 @@ void cUniqueBricks::FUN_00404e00()
 // Reads a list of brick names and marks the bricks: all rotations in p_mask (when given) and the
 // slot's bit in the brick's m_unk0x138.
 // FUNCTION: LEGORACERS2 0x404e70
-int cUniqueBricks::FUN_00404e70(const char* p_name, unsigned int* p_mask, int p_slot)
+int cLegoUniqueBlocks::FUN_00404e70(const char* p_name, unsigned int* p_mask, int p_slot)
 {
 	if (*p_name == 0) {
 		return 0;
@@ -161,7 +161,7 @@ int cUniqueBricks::FUN_00404e70(const char* p_name, unsigned int* p_mask, int p_
 
 	cFile file(p_name, 0, 0);
 	int size = file.FUN_004a22c0();
-	char* buffer = (char*) cMemManager::GetInstance()->Alloc(size + 0x40, "temp buffer for Unique Blocks mask");
+	char* buffer = (char*) cMemorySystem::GetInstance()->Alloc(size + 0x40, "temp buffer for Unique Blocks mask");
 	file.FUN_004a2290(buffer, size, 1);
 	file.FUN_004a22b0();
 
@@ -186,13 +186,13 @@ int cUniqueBricks::FUN_00404e70(const char* p_name, unsigned int* p_mask, int p_
 		}
 	} while (!done);
 
-	cMemManager::GetInstance()->Free(buffer);
+	cMemorySystem::GetInstance()->Free(buffer);
 	return 1;
 }
 
 // Marks the bricks of the three lists of a world.
 // FUNCTION: LEGORACERS2 0x404f90
-void cUniqueBricks::FUN_00404f90(int p_world, sFileName* p_generic, sFileName* p_list, sFileName* p_extra)
+void cLegoUniqueBlocks::FUN_00404f90(int p_world, sFileName* p_generic, sFileName* p_list, sFileName* p_extra)
 {
 	FUN_00404e70(p_generic->m_name, 0, p_world);
 	FUN_00404e70(p_list->m_name, 0, p_world);
@@ -201,7 +201,7 @@ void cUniqueBricks::FUN_00404f90(int p_world, sFileName* p_generic, sFileName* p
 
 // The model of a brick in a rotation.
 // FUNCTION: LEGORACERS2 0x404fd0
-cModel* cUniqueBricks::FUN_00404fd0(int p_brick, int p_rot)
+cModel* cLegoUniqueBlocks::FUN_00404fd0(int p_brick, int p_rot)
 {
 	return FUN_inline_Variants(&m_bricks[p_brick])[p_rot].m_model;
 }
@@ -209,7 +209,7 @@ cModel* cUniqueBricks::FUN_00404fd0(int p_brick, int p_rot)
 // Turns the copy of the model by p_rot quarter turns about the vertical axis (positions, normals and
 // the texture coordinates of the pin / hole meshes) and rotates the bounding box.
 // FUNCTION: LEGORACERS2 0x404ff0
-void cUniqueBricks::FUN_00404ff0(sUniqueBrick* p_brick, int p_rot)
+void cLegoUniqueBlocks::FUN_00404ff0(sUniqueBrick* p_brick, int p_rot)
 {
 	cModel* model = FUN_inline_Variants(p_brick)[p_rot].m_model;
 	int meshCount = model->m_groups->m_numMeshes;
@@ -254,7 +254,7 @@ void cUniqueBricks::FUN_00404ff0(sUniqueBrick* p_brick, int p_rot)
 	}
 
 	for (i = 0; i < meshCount; i++) {
-		sModelMesh* mesh = &model->m_groups->m_meshes[i];
+		cRenderGroup* mesh = &model->m_groups->m_meshes[i];
 		if (FUN_00405a00(mesh)) {
 			int set = ((unsigned char*) mesh->FUN_inline_FindLayer(0))[6] & 0xf;
 			cVertexBufferView* vb = mesh->m_unk0x0c;
@@ -332,7 +332,7 @@ void cUniqueBricks::FUN_00404ff0(sUniqueBrick* p_brick, int p_rot)
 // Snaps the rotation's box to the grid (m_unk0x58 across, m_unk0x5c high) around the stud / pin
 // position and works out the offset of the model's origin from the grid.
 // FUNCTION: LEGORACERS2 0x405330
-void cUniqueBricks::FUN_00405330(sUniqueBrick* p_brick, int p_rot)
+void cLegoUniqueBlocks::FUN_00405330(sUniqueBrick* p_brick, int p_rot)
 {
 	float invGrid = 1.0f / m_unk0x58;
 	sVec3 shift;
@@ -364,7 +364,7 @@ void cUniqueBricks::FUN_00405330(sUniqueBrick* p_brick, int p_rot)
 	int found = 0;
 	sVec3 base;
 	for (int m = 0; m < meshCount; m++) {
-		sModelMesh* mesh = &model->m_groups->m_meshes[m];
+		cRenderGroup* mesh = &model->m_groups->m_meshes[m];
 		sVec3 pos;
 		if (FUN_00405a00(mesh) && FUN_00405ab0(mesh, &pos.m_x)) {
 			pos.m_x = pos.m_x - centre.m_x;
@@ -462,7 +462,7 @@ void cUniqueBricks::FUN_00405330(sUniqueBrick* p_brick, int p_rot)
 
 // The bounding box of rotation 0 over every vertex of every mesh.
 // FUNCTION: LEGORACERS2 0x405820
-void cUniqueBricks::FUN_00405820(sUniqueBrick* p_brick)
+void cLegoUniqueBlocks::FUN_00405820(sUniqueBrick* p_brick)
 {
 	sVec3 min;
 	sVec3 max;
@@ -478,7 +478,7 @@ void cUniqueBricks::FUN_00405820(sUniqueBrick* p_brick)
 	if (meshCount > 0) {
 		int offset = 0;
 		for (int m = meshCount; m != 0; m--, offset += 0x3c) {
-			cVertexBufferView* vb = ((sModelMesh*) ((char*) model->m_groups->m_meshes + offset))->m_unk0x0c;
+			cVertexBufferView* vb = ((cRenderGroup*) ((char*) model->m_groups->m_meshes + offset))->m_unk0x0c;
 			vb->VTable0x04(0, vb->VTable0x30(), 0, 0);
 			vb->VTable0x4c(0);
 			for (int n = vb->VTable0x30(); n > 0; n--) {
@@ -540,11 +540,11 @@ int FUN_004059a0(const char* p_needle, const char* p_haystack)
 // The pin / hole meshes: the ones whose layer-0 texture name has PIN (but not PINK), HOLE or UND in it.
 // Returns the vertex count of the mesh.
 // FUNCTION: LEGORACERS2 0x405a00
-int cUniqueBricks::FUN_00405a00(sModelMesh* p_mesh)
+int cLegoUniqueBlocks::FUN_00405a00(cRenderGroup* p_mesh)
 {
 	sUnk0x08* layer = p_mesh->FUN_inline_FindLayer(0);
 	int id = layer ? layer->m_unk0x04.m_unk0x00 : -1;
-	char* name = ((cUnk0x549dfcView*) gpRenderer)->VTable0x114(id)->m_name;
+	char* name = ((cRenderer*) gpRenderer)->VTable0x114(id)->m_name;
 	if ((FUN_004059a0("PIN", name) && !FUN_004059a0("PINK", name)) || FUN_004059a0("HOLE", name) || FUN_004059a0("UND", name)) {
 		return p_mesh->m_unk0x0c->VTable0x30();
 	}
@@ -554,7 +554,7 @@ int cUniqueBricks::FUN_00405a00(sModelMesh* p_mesh)
 // The centre of a pin mesh's footprint when it is a whole number of grid cells wide (or narrower
 // than one cell); writes x, the top y and z to p_out.
 // FUNCTION: LEGORACERS2 0x405ab0
-int cUniqueBricks::FUN_00405ab0(sModelMesh* p_mesh, float* p_out)
+int cLegoUniqueBlocks::FUN_00405ab0(cRenderGroup* p_mesh, float* p_out)
 {
 	cVertexBufferView* vb = p_mesh->m_unk0x0c;
 	int n = vb->VTable0x30();
@@ -632,7 +632,7 @@ int cUniqueBricks::FUN_00405ab0(sModelMesh* p_mesh, float* p_out)
 // The seat position of a brick: the average x / z of the SEAT_POS mesh's vertices, y at the lowest
 // float; p_flag adds the rotation's offset.
 // FUNCTION: LEGORACERS2 0x405cf0
-int cUniqueBricks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag)
+int cLegoUniqueBlocks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag)
 {
 	*p_out = sSeatVec3(0.0f, 0.0f, 0.0f);
 	sUniqueBrick* brick = &m_bricks[p_brick];
@@ -644,7 +644,7 @@ int cUniqueBricks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag
 	cModel* model = FUN_inline_Variants(brick)[p_rot].m_model;
 	int meshCount = model->m_groups->m_numMeshes;
 	for (int m = 0; m < meshCount; m++) {
-		sModelMesh* mesh = &model->m_groups->m_meshes[m];
+		cRenderGroup* mesh = &model->m_groups->m_meshes[m];
 		int n = FUN_00405ed0(mesh);
 		if (n) {
 			cVertexBufferView* vb = mesh->m_unk0x0c;
@@ -682,11 +682,11 @@ int cUniqueBricks::FUN_00405cf0(int p_brick, int p_rot, sVec3* p_out, int p_flag
 
 // The vertex count of the SEAT_POS mesh (the layer-0 texture is named SEAT_POS), else 0.
 // FUNCTION: LEGORACERS2 0x405ed0
-int cUniqueBricks::FUN_00405ed0(sModelMesh* p_mesh)
+int cLegoUniqueBlocks::FUN_00405ed0(cRenderGroup* p_mesh)
 {
 	sUnk0x08* layer = p_mesh->FUN_inline_FindLayer(0);
 	int id = layer ? layer->m_unk0x04.m_unk0x00 : -1;
-	char* name = ((cUnk0x549dfcView*) gpRenderer)->VTable0x114(id)->m_name;
+	char* name = ((cRenderer*) gpRenderer)->VTable0x114(id)->m_name;
 	if (FUN_004059a0("SEAT_POS", name)) {
 		return p_mesh->m_unk0x0c->VTable0x30();
 	}

@@ -21,38 +21,38 @@ struct sUnk0x4f53e0 {
 // The list of registered entries. Overrides nothing, but has its own vtable.
 // VTABLE: LEGORACERS2 0x537084
 // SIZE 0x10
-class cCollisionList : public cPtrList {
+class scInfoList : public scListPtr {
 public:
-	cCollisionList(cListPool* p_pool);
+	scInfoList(cListPool* p_pool);
 
-	int FUN_004f5160(sCollisionEntry* p_item);    // add, returns the handle (-1 on failure?)
-	int FUN_004f5180(sCollisionEntry* p_item);    // remove, returns -1
-	sCollisionEntry* FUN_004f5190(int p_index);   // GetData
-	cUnk0x4d7eb0* FUN_004f51a0(int p_index);      // GetData(p_index)->m_body
+	int FUN_004f5160(scPartitionerInfo* p_item);    // add, returns the handle (-1 on failure?)
+	int FUN_004f5180(scPartitionerInfo* p_item);    // remove, returns -1
+	scPartitionerInfo* FUN_004f5190(int p_index);   // GetData
+	cCollisionObject* FUN_004f51a0(int p_index);      // GetData(p_index)->m_body
 };
 
 // The collision world, created by 0x4b95e0 and kept in g_unk0x679e38.
 // SIZE 0x10
-class cUnk0x679e38 {
+class scPartitioner {
 public:
-	cUnk0x679e38(int p_a, sVec3* p_b, float p_c, int p_poolSize, int p_d, int p_unused);
+	scPartitioner(int p_a, sVec3* p_b, float p_c, int p_poolSize, int p_d, int p_unused);
 
-	int FUN_004f5260(sCollisionEntry* p_item);
-	int FUN_004f5290(sCollisionEntry* p_item);
-	int FUN_004f52d0(sCollisionEntry* p_item);
-	int FUN_004f52f0(sCollisionEntry* p_item);
-	void FUN_004f5330(sCollisionEntry* p_item);
-	void FUN_004f5340(sCollisionEntry* p_item);
+	int FUN_004f5260(scPartitionerInfo* p_item);
+	int FUN_004f5290(scPartitionerInfo* p_item);
+	int FUN_004f52d0(scPartitionerInfo* p_item);
+	int FUN_004f52f0(scPartitionerInfo* p_item);
+	void FUN_004f5330(scPartitionerInfo* p_item);
+	void FUN_004f5340(scPartitionerInfo* p_item);
 	void FUN_004f5370();
 	int FUN_004f53a0(sVec3* p_centre, float p_radius, int p_a);
 	int FUN_004f53e0(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result);
 
 	cCollisionGrid* m_unk0x00; // 0x00
 	cBroadPhase* m_unk0x04;    // 0x04
-	cCollisionList* m_unk0x08; // 0x08
+	scInfoList* m_unk0x08; // 0x08
 	cListPool* m_unk0x0c;      // 0x0c
 };
 
-extern cUnk0x679e38* g_unk0x679e38;
+extern scPartitioner* g_unk0x679e38;
 
 #endif // COLLISIONWORLD_H

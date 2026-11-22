@@ -3,7 +3,7 @@
 
 #include "hudwidget.h"
 
-// One entry of cHudIconSelect: four values, copied by value.
+// One entry of cMiniFigSelect: four values, copied by value.
 // SIZE 0x10
 struct sHudIconEntry {
 	sHudIconEntry() : m_unk0x00(0), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0) {}
@@ -15,14 +15,14 @@ struct sHudIconEntry {
 };
 
 // Widget (0x12c bytes) that shows one of up to 10 entries through a sprite and its own small 3D
-// view, like cHudModelSelect (hudmodelselect.h). The name is a guess.
+// view, like cCarSelect (hudmodelselect.h). The name is a guess.
 // VTABLE: LEGORACERS2 0x530670
-class cHudIconSelect : public cHudWidget {
+class cMiniFigSelect : public cHudWidget {
 public:
-	cHudIconSelect();                                            // 0x42c410
+	cMiniFigSelect();                                            // 0x42c410
 
 	virtual void VTable0x00();                                 // 0x42c910 slot 0
-	virtual void VTable0x04(sFont* p_font) { m_font = p_font; }      // 0x416b80 slot 1 (inline)
+	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }      // 0x416b80 slot 1 (inline)
 	virtual void VTable0x08();                                 // 0x42c4b0 slot 2
 	virtual void VTable0x0c();                                 // 0x42c7a0 slot 3
 	virtual int VTable0x10(int* p_out, sInputDeviceRecord* p_a);               // 0x42c6d0 slot 4

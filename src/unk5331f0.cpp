@@ -23,26 +23,26 @@ sObjectDescHeadG6 g_unk0x572bb8 = sObjectDescHeadG6(2, "NoName", g_unk0x553888);
 sSoundDescInline g_unk0x572bf0 = sSoundDescInline("FFSND", g_unk0x548620, "noname");
 
 // GLOBAL: LEGORACERS2 0x572d08
-cUnk0x5331f0* g_unk0x572d08;
+cTriggerManager* g_unk0x572d08;
 
 // FUNCTION: LEGORACERS2 0x47e2f0
-cUnk0x5331f0::cUnk0x5331f0() : cObject(9, (sObjectDesc*) &g_unk0x572bb8, 0), m_active(0), m_time(0), m_phase(0)
+cTriggerManager::cTriggerManager() : cObject(9, (sObjectDesc*) &g_unk0x572bb8, 0), m_active(0), m_time(0), m_phase(0)
 {
 }
 
 // SYNTHETIC: LEGORACERS2 0x47e330
-// cUnk0x5331f0::`scalar deleting destructor'
+// cTriggerManager::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x47e350
-cUnk0x5331f0::~cUnk0x5331f0()
+cTriggerManager::~cTriggerManager()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x47e360
-cUnk0x5331f0* FUN_0047e360()
+cTriggerManager* FUN_0047e360()
 {
 	if (g_unk0x572d08 == 0) {
-		g_unk0x572d08 = new cUnk0x5331f0();
+		g_unk0x572d08 = new cTriggerManager();
 		g_unk0x572d08->FUN_004a2f10();
 	}
 
@@ -110,7 +110,7 @@ struct sFlashSpriteDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x47e3e0
-void cUnk0x5331f0::FUN_004a2f10()
+void cTriggerManager::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		int i;
@@ -125,7 +125,7 @@ void cUnk0x5331f0::FUN_004a2f10()
 		desc.m_texture.m_unk0x00 = -1;
 
 		for (i = 0; i < 3; i++) {
-			sOverlaySprite* s = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
+			cOverlay* s = g_overlayManager.FUN_004b33b0((sOverlaySpriteDesc*) &desc);
 			s->FUN_004b2e20(0);
 			s->FUN_004b3070(0);
 			m_sprites[i] = s;
@@ -158,10 +158,10 @@ void cUnk0x5331f0::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x47e620
-void cUnk0x5331f0::FUN_004a2fe0()
+void cTriggerManager::FUN_004a2fe0()
 {
 	cObject::FUN_004a2fe0();
-	sOverlaySprite** sprite = m_sprites;
+	cOverlay** sprite = m_sprites;
 	for (int i = 3; i != 0; i--) {
 		(*sprite)->FUN_004b2e00();
 		sprite++;
@@ -181,7 +181,7 @@ static inline float FUN_inline_AbsBitsFx(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x47e680
-int cUnk0x5331f0::VTable0x18(float p_dt)
+int cTriggerManager::VTable0x18(float p_dt)
 {
 	if (m_active != 0) {
 		m_time = p_dt + m_time;
@@ -194,7 +194,7 @@ int cUnk0x5331f0::VTable0x18(float p_dt)
 		}
 
 		float t = m_phase;
-		sOverlaySprite** sprite = m_sprites;
+		cOverlay** sprite = m_sprites;
 		for (int i = 3; i != 0; i--) {
 			sPoint2 pos;
 			pos.m_x = 0.0f;
@@ -215,10 +215,10 @@ int cUnk0x5331f0::VTable0x18(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x47e770
-void cUnk0x5331f0::FUN_0047e770(int p_active)
+void cTriggerManager::FUN_0047e770(int p_active)
 {
 	m_active = p_active;
-	sOverlaySprite** sprite = m_sprites;
+	cOverlay** sprite = m_sprites;
 	for (int i = 3; i != 0; i--) {
 		(*sprite)->FUN_004b2e20(p_active);
 		sprite++;
@@ -232,7 +232,7 @@ void cUnk0x5331f0::FUN_0047e770(int p_active)
 }
 
 // FUNCTION: LEGORACERS2 0x47e7c0
-void cUnk0x5331f0::FUN_0047e7c0(float p_pitch)
+void cTriggerManager::FUN_0047e7c0(float p_pitch)
 {
 	m_voice->VTable0x1c(p_pitch);
 }

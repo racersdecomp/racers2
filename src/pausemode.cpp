@@ -6,43 +6,43 @@ extern char g_unk0x553888[];
 // cObject::~cObject).
 
 // GLOBAL: LEGORACERS2 0x679f88
-cUnk0x679f88 g_unk0x679f88 = cUnk0x679f88(sObjectDescHeader(10, sName24("Global Pause Mode"), sName24(g_unk0x553888)));
+cPauseMode g_unk0x679f88 = cPauseMode(sObjectDescHeader(10, sName24("Global Pause Mode"), sName24(g_unk0x553888)));
 
 // FUNCTION: LEGORACERS2 0x4bb6f0
-cUnk0x679f88::cUnk0x679f88(const sObjectDescHeader& p_desc)
+cPauseMode::cPauseMode(const sObjectDescHeader& p_desc)
 	: cObject(9, (sObjectDesc*) &p_desc, 0), m_paused(0), m_pauseRequested(0), m_unpauseRequested(0), m_pauseArg(0),
 	  m_unpauseArg(0), m_time(0), m_timerEnd(-1.0f), m_listener(0)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4bb740
-void cUnk0x679f88::FUN_004bb740(cPauseListener* p_listener)
+void cPauseMode::FUN_004bb740(cPauseListener* p_listener)
 {
 	m_listener = p_listener;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb750
-void cUnk0x679f88::FUN_004bb750(cPauseListener* p_listener)
+void cPauseMode::FUN_004bb750(cPauseListener* p_listener)
 {
 	m_listener = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb760
-void cUnk0x679f88::FUN_004bb760(int p_a)
+void cPauseMode::FUN_004bb760(int p_a)
 {
 	m_pauseRequested = 1;
 	m_pauseArg = p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb780
-void cUnk0x679f88::FUN_004bb780(int p_a)
+void cPauseMode::FUN_004bb780(int p_a)
 {
 	m_unpauseRequested = 1;
 	m_unpauseArg = p_a;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb7a0
-void cUnk0x679f88::FUN_004bb7a0()
+void cPauseMode::FUN_004bb7a0()
 {
 	m_time = FUN_00434150();
 
@@ -57,7 +57,7 @@ void cUnk0x679f88::FUN_004bb7a0()
 }
 
 // FUNCTION: LEGORACERS2 0x4bb7f0
-void cUnk0x679f88::FUN_004bb7f0()
+void cPauseMode::FUN_004bb7f0()
 {
 	m_time = FUN_00434150();
 
@@ -76,7 +76,7 @@ void cUnk0x679f88::FUN_004bb7f0()
 }
 
 // FUNCTION: LEGORACERS2 0x4bb850
-void cUnk0x679f88::FUN_004bb850()
+void cPauseMode::FUN_004bb850()
 {
 	if (m_pauseRequested == 1) {
 		m_pauseRequested = 0;
@@ -102,13 +102,13 @@ void cUnk0x679f88::FUN_004bb850()
 }
 
 // FUNCTION: LEGORACERS2 0x4bb8f0
-void cUnk0x679f88::FUN_004bb8f0(float p_delay)
+void cPauseMode::FUN_004bb8f0(float p_delay)
 {
 	m_timerEnd = FUN_00434150() + p_delay;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb910
-int cUnk0x679f88::FUN_004bb910()
+int cPauseMode::FUN_004bb910()
 {
 	if (m_timerEnd < 0.0f) {
 		return 0;
@@ -130,7 +130,7 @@ int cUnk0x679f88::FUN_004bb910()
 }
 
 // FUNCTION: LEGORACERS2 0x4bb970
-void cUnk0x679f88::FUN_004bb970()
+void cPauseMode::FUN_004bb970()
 {
 	m_pauseRequested = 0;
 }

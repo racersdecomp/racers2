@@ -10,19 +10,19 @@
 #include "gmglobals.h"
 #include "menuitems.h"
 #include "nameentry.h"
-#include "menuscreens.h"  // cMenuPair (0x426430), cMenuUnk530460 (0x4258d0)
-#include "menulist.h"     // cMenuList (0x416b20)
-#include "hudiconselect.h" // cHudIconSelect (0x42c410)
-#include "hudmodelselect.h" // cHudModelSelect (0x42b690)
+#include "menuscreens.h"  // cPostRaceInfo (0x426430), cLobbyDetailsDisplay (0x4258d0)
+#include "menulist.h"     // cLeagueTracks (0x416b20)
+#include "hudiconselect.h" // cMiniFigSelect (0x42c410)
+#include "hudmodelselect.h" // cCarSelect (0x42b690)
 
 // Unit 0x41c000 - 0x4239d0: the front-end menu manager (a cObject, vtable 0x5302fc, 0x2b4 bytes) = the
 // Game Manager's m_unk0xb0 "Menu Manager" (g_unk0x5544a8, gmglobals.h). It keeps a stack of screens (each
 // level a screen id and an item selection), 14 overlay texts, one overlay sprite and 18 menu pages (the
 // cMenuItem widgets of menuitems.h and others). The class name is a guess.
 //
-// The Game Manager members it reads: g_unk0x554470 cGameFlow (gameflow.h), g_unk0x554484 cSaveGame,
+// The Game Manager members it reads: g_unk0x554470 cSecondaryManager (gameflow.h), g_unk0x554484 cStoryManager,
 // g_unk0x554488 sUnk0x554488 (mousecursor.h), g_unk0x5544b0 the network layer (sFeNetState view),
-// g_unk0x5544c0 cAttractMode, g_unk0x5544c4 sHudFontHolder; the settings gpGameData (sGameSettings,
+// g_unk0x5544c0 cDemoManager, g_unk0x5544c4 sHudFontHolder; the settings gpGameData (sGameSettings,
 // manager +0x130 = 0x554528) and the game state gpRaceData (sGameState, manager +0x80ec = 0x55c4e4).
 
 // The two page classes of other units that are not decompiled yet (padded to the sizes the original
@@ -46,7 +46,7 @@ typedef sVec2 sFrontEndPoint;
 // Text description as the front-end builds it (layout of sOverlayTextDesc).
 // SIZE 0x34
 struct sFrontEndTextDesc {
-	struct sFont* m_font;    // 0x00
+	struct cFont* m_font;    // 0x00
 	unsigned int m_color;    // 0x04
 	float m_x;               // 0x08
 	float m_y;               // 0x0c
@@ -105,7 +105,7 @@ struct sFrontEndTexEntry {
 
 // The input record the manager forwards is inputstate.h sInputDeviceRecord (m_buttons, m_pressed
 // (bit 0 accept, 0x202 back, 0x42 ...), m_stick, m_stickPressed (bit 2 up, bit 3 down)); the input
-// manager is cInputState; the mouse (cGameFlow + 0x7c) cMouseCursor.
+// manager is cSecondaryControls; the mouse (cSecondaryManager + 0x7c) cMouseControl.
 
 // The record used to start out zeroed (the w/g36 placeholder had a constructor storing 0 from the last field down).
 inline void FUN_inline_ClearInput(sInputDeviceRecord* p_rect)
@@ -222,12 +222,12 @@ extern const float g_unk0x5302ac;
 
 // SIZE 0x2b4
 // VTABLE: LEGORACERS2 0x5302fc
-class cFrontEnd : public cObject {
+class cMenuManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cFrontEnd(sObjectDesc* p_desc);
-	virtual ~cFrontEnd();
+	cMenuManager(sObjectDesc* p_desc);
+	virtual ~cMenuManager();
 	void FUN_004a2f10();
 	void FUN_004a2fe0();
 	virtual int VTable0x50();
@@ -246,7 +246,7 @@ public:
 	void FUN_0041c810();
 	void FUN_0041c890();
 	void FUN_0041cab0();
-	unsigned int FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord* p_extra, cInputState* p_input);
+	unsigned int FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord* p_extra, cSecondaryControls* p_input);
 	int FUN_0041d100(float p_dt);
 	void FUN_0041d1e0(int p_flag);
 	void FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_size);
@@ -277,7 +277,7 @@ public:
 	void FUN_00423060();
 	int FUN_00423090(float* p_pos, float* p_size);
 	void FUN_004230d0(float* p_pos, float* p_size);
-	float FUN_00423100(int p_group, cOverlayText* p_text);
+	float FUN_00423100(int p_group, cTextString* p_text);
 	int FUN_004231d0();
 	int FUN_00423200();
 	int FUN_00423230();
@@ -323,7 +323,7 @@ public:
 	int m_unk0x1f0[5];            // 0x1f0
 	int m_unk0x204;               // 0x204
 	int m_unk0x208;               // 0x208
-	cMenuChoice2* m_unk0x20c;     // 0x20c
+	cYesNo* m_unk0x20c;     // 0x20c
 	int m_unk0x210;               // 0x210
 	int m_unk0x214;               // 0x214
 	int m_unk0x218;               // 0x218 flags (bit 0: the second player; menuitems.cpp)
@@ -331,8 +331,8 @@ public:
 	sVec2 m_unk0x220;             // 0x220 mouse position (PS2 DWARF: an sPoint member)
 	int m_unk0x228;               // 0x228
 	int m_numTexts;               // 0x22c number of texts that hold something
-	cOverlayText* m_texts[14];    // 0x230
-	sOverlaySprite* m_sprite;     // 0x268
+	cTextString* m_texts[14];    // 0x230
+	cOverlay* m_sprite;     // 0x268
 	cMenuItem* m_pages[18];       // 0x26c
 };
 

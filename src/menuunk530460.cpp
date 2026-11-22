@@ -53,7 +53,7 @@ static const int k_unk0x530454[3] = {104, 120, 121};
 
 
 // FUNCTION: LEGORACERS2 0x4258d0
-cMenuUnk530460::cMenuUnk530460() : cMenuItem(-1)
+cLobbyDetailsDisplay::cLobbyDetailsDisplay() : cMenuItem(-1)
 {
 	for (int i = 0; i < 12; i++) {
 		m_texts[i] = 0;
@@ -62,7 +62,7 @@ cMenuUnk530460::cMenuUnk530460() : cMenuItem(-1)
 }
 
 // FUNCTION: LEGORACERS2 0x425900
-void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
+void cLobbyDetailsDisplay::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 {
 	FUN_00419740();
 	m_id = p_id;
@@ -80,7 +80,7 @@ void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 	textDesc.m_clip[1] = sVec2(1.0f, 1.0f);
 	textDesc.m_font = m_font;
 	textDesc.m_layer = 9;
-	cOverlayText** slot = m_texts;
+	cTextString** slot = m_texts;
 	int i = 12;
 	do {
 		*slot = g_overlayManager.FUN_004b3470((sOverlayTextDesc*) &textDesc, -1);
@@ -145,7 +145,7 @@ void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 		textPos.m_y = textPos.m_y + g_unk0x561a20.m_y;
 		textPos.m_x = textPos.m_x + MenuTabOffset.m_x;
 		textPos.m_y = textPos.m_y + MenuTabOffset.m_y;
-		cOverlayText** text = &m_texts[8];
+		cTextString** text = &m_texts[8];
 		(*text)->FUN_004b3d40(&textPos, -1);
 		(*text)->FUN_004b3e50(k_unk0x530434);
 
@@ -180,13 +180,13 @@ void cMenuUnk530460::FUN_00425900(int p_id, const sVec2* p_pos, int p_state)
 }
 
 // FUNCTION: LEGORACERS2 0x425d70
-void cMenuUnk530460::VTable0x0c()
+void cLobbyDetailsDisplay::VTable0x0c()
 {
 	if (m_sprite) {
 		m_sprite->FUN_004b2e00();
 		m_sprite = 0;
 	}
-	cOverlayText** text = &m_texts[11];
+	cTextString** text = &m_texts[11];
 	int i = 12;
 	do {
 		if (*text) {
@@ -200,14 +200,14 @@ void cMenuUnk530460::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x425dc0
-int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
+int cLobbyDetailsDisplay::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 {
 	int i;
 	int k;
 	int n;
-	cOverlayText* last;
+	cTextString* last;
 	*p_changed = -1;
-	cNetSession* session = FUN_inline_Session();
+	cNetworkControl* session = FUN_inline_Session();
 	i = 0;
 	k = 0;
 	switch (m_state) {
@@ -231,7 +231,7 @@ int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 		}
 
 		if (n) {
-			cOverlayText* line = m_texts[1];
+			cTextString* line = m_texts[1];
 			sVec2 cur = *(sVec2*) &line->m_desc.m_x;
 			sVec2 pos = *(sVec2*) &m_texts[0]->m_desc.m_x;
 			float width = m_texts[0]->m_width;
@@ -316,13 +316,13 @@ int cMenuUnk530460::VTable0x10(int* p_changed, sInputDeviceRecord* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x426130
-void cMenuUnk530460::FUN_00426130(sVec2* p_min, sVec2* p_max)
+void cLobbyDetailsDisplay::FUN_00426130(sVec2* p_min, sVec2* p_max)
 {
 	*p_min = sVec2(1.0f, 1.0f);
 	*p_max = sVec2(0.0f, 0.0f);
 	m_sprite->FUN_004b2fd0(p_min, p_max);
 
-	cOverlayText* text = m_texts[8];
+	cTextString* text = m_texts[8];
 	sPoint2 tmin;
 	sPoint2 tmax;
 	const int* id = k_unk0x530454;
@@ -376,7 +376,7 @@ void cMenuUnk530460::FUN_00426130(sVec2* p_min, sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x426330
-void cMenuUnk530460::VTable0x00()
+void cLobbyDetailsDisplay::VTable0x00()
 {
 	sPoint2 p;
 	switch (m_state) {

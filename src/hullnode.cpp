@@ -19,21 +19,21 @@ int cUnk0x4fa8f0::FUN_004fa8f0(int p_base)
 }
 
 // FUNCTION: LEGORACERS2 0x4fa930
-int cUnk0x4f9100::FUN_004fa930(int p_base)
+int scShape::FUN_004fa930(int p_base)
 {
 	if (m_unk0x00) {
-		m_unk0x00 = (cUnk0x4fa9a0*) p_base;
+		m_unk0x00 = (scAABBtree*) p_base;
 		p_base += 0x100;
 	}
 
 	if (m_unk0x04) {
-		m_unk0x04 = (cUnk0x4faef0*) p_base;
+		m_unk0x04 = (scTerrain*) p_base;
 		p_base += 0x14;
 	}
 
 	m_unk0x08 = (sUnk0x14*) (m_unk0x10 ? p_base : 0);
 	int next = p_base + m_unk0x10 * 0x14;
-	m_unk0x0c = (cUnk0x505300*) (m_unk0x14 ? next : 0);
+	m_unk0x0c = (scOBox*) (m_unk0x14 ? next : 0);
 	int end = next + m_unk0x14 * 0x3c;
 	if (m_unk0x00) {
 		end = m_unk0x00->FUN_004fa9a0(end);
@@ -47,7 +47,7 @@ int cUnk0x4f9100::FUN_004fa930(int p_base)
 }
 
 // FUNCTION: LEGORACERS2 0x4fa9a0
-int cUnk0x4fa9a0::FUN_004fa9a0(int p_base)
+int scAABBtree::FUN_004fa9a0(int p_base)
 {
 	m_unk0x00 = (unsigned short*) (m_unk0x04 ? p_base : 0);
 	int end = m_mesh.FUN_004faa90(p_base + m_unk0x04 * 2);
@@ -56,7 +56,7 @@ int cUnk0x4fa9a0::FUN_004fa9a0(int p_base)
 }
 
 // FUNCTION: LEGORACERS2 0x4fa9e0
-void sHullTriangle::FUN_004fa9e0(sHullVertex* p_new, sHullVertex* p_old)
+void scTriangle::FUN_004fa9e0(sHullVertex* p_new, sHullVertex* p_old)
 {
 	m_verts[0] = p_new + (m_verts[0] - p_old);
 	m_verts[1] = p_new + (m_verts[1] - p_old);
@@ -64,7 +64,7 @@ void sHullTriangle::FUN_004fa9e0(sHullVertex* p_new, sHullVertex* p_old)
 }
 
 // FUNCTION: LEGORACERS2 0x4faa50
-void cUnk0x4fb040::FUN_004faa50(sHullVertex* p_old)
+void scMesh::FUN_004faa50(sHullVertex* p_old)
 {
 	for (int i = 0; i < m_numTris; i++) {
 		m_tris[i].FUN_004fa9e0(m_verts, p_old);
@@ -72,9 +72,9 @@ void cUnk0x4fb040::FUN_004faa50(sHullVertex* p_old)
 }
 
 // FUNCTION: LEGORACERS2 0x4faa90
-int cUnk0x4fb040::FUN_004faa90(int p_base)
+int scMesh::FUN_004faa90(int p_base)
 {
-	m_tris = (sHullTriangle*) (m_numTris ? p_base : 0);
+	m_tris = (scTriangle*) (m_numTris ? p_base : 0);
 	int next = p_base + m_numTris * 0x1c;
 	sHullVertex* old = m_verts;
 	m_verts = (sHullVertex*) (m_numVerts ? next : 0);

@@ -14,11 +14,11 @@
 
 class cObject;
 
-// Sound output back end (cSoundDevice, sounddevice.h), chosen by cSoundManager's mode: cSoundMono
+// Sound output back end (cSoundDevice, sounddevice.h), chosen by cPS2SoundInterface's mode: cSoundMono
 // (0x4f0aa0), cSoundStereo (0x4f04e0) or the 3D device cSound3D (sound3d.h).
 class cSoundDevice;
 
-// Loaded sound sample, 0x100 of them in cSoundManager (methods at 0x4b0a20 - 0x4b0bd0).
+// Loaded sound sample, 0x100 of them in cPS2SoundInterface (methods at 0x4b0a20 - 0x4b0bd0).
 // SIZE 0x98
 class cSoundSample {
 public:
@@ -79,7 +79,7 @@ public:
 	virtual void VTable0x3c(int p_flag) = 0;
 };
 
-// One of the 0x200 voices in cSoundManager.
+// One of the 0x200 voices in cPS2SoundInterface.
 // VTABLE: LEGORACERS2 0x535b4c
 // SIZE 0xd8
 class cSoundVoice : public cSoundVoiceBase {
@@ -146,8 +146,8 @@ public:
 	float m_distance;            // 0xd4
 };
 
-// Description passed to cSoundManager::VTable0x34. The inline constructor is what
-// cImpactSounds (0x43ca10) expands.
+// Description passed to cPS2SoundInterface::VTable0x34. The inline constructor is what
+// cCollisionSFXManager (0x43ca10) expands.
 // SIZE 0x118
 struct sSoundDesc {
 	// p_unk0xd8: 1 everywhere except the start-light sounds (0x40f7e0), which the original builds with 0.
@@ -192,10 +192,10 @@ struct sSoundDesc {
 class cWavStream; // streamed music player (0xb0 bytes, 0x4f13e0 - 0x4f2110): wavstream.h
 
 // Speech commentary player (Ogg Vorbis stream, 0x42f8 bytes, 0x4f2110 - 0x4f2ec0),
-// cSoundManager::m_unk0x24ba4: commentaryplayer.h.
+// cPS2SoundInterface::m_unk0x24ba4: commentaryplayer.h.
 class cUnk0x4f2110;
 
-// Entry of the table that cSoundManager::FUN_004b0ed0 searches (a listener?). Only the object is
+// Entry of the table that cPS2SoundInterface::FUN_004b0ed0 searches (a listener?). Only the object is
 // known.
 struct sSoundListener {
 	char m_unk0x00[0x24];
@@ -256,10 +256,10 @@ public:
 
 // VTABLE: LEGORACERS2 0x5359f4
 // SIZE 0x2a624
-class cSoundManager : public cSoundManagerBase {
+class cPS2SoundInterface : public cSoundManagerBase {
 public:
-	cSoundManager(int p_unused);
-	~cSoundManager();
+	cPS2SoundInterface(int p_unused);
+	~cPS2SoundInterface();
 
 	// Slots 0x04 - 0x0c, 0x70 - 0x80 and 0x98 are outside 0x4af000 - 0x4b0800 and 0x4ee700 - 0x4ef630;
 	// placeholder bodies.
@@ -387,7 +387,7 @@ public:
 	char m_unk0x24c24[0x2a624 - 0x24c24]; // 0x24c24 stream data
 };
 
-cSoundManager* FUN_004af2f0(int p_create);
+cPS2SoundInterface* FUN_004af2f0(int p_create);
 
 extern cSoundDevice* g_soundDriver; // 0x653124
 extern HWND g_soundHwnd;           // 0x653128

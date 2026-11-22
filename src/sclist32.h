@@ -8,25 +8,25 @@
 // overlapping-pair lists (scList32, named by its allocation tag "New scList32."). Other names
 // are guesses.
 
-class cUnk0x4d7eb0; // collision body (collisionbody.h)
-class cCollisionList; // collisionworld.h
+class cCollisionObject; // collision body (collisionbody.h)
+class scInfoList; // collisionworld.h
 
 // What a collision body's m_owner (0x34) points at; the queries collect these. Provisional view of
 // cUnk0x54 (whose m_unk0x08 is the body).
 struct sCollisionShape {
 	char m_unk0x00[0x04];          // 0x00
 	class cObject* m_owner;        // 0x04
-	cUnk0x4d7eb0* m_unk0x08;       // 0x08
+	cCollisionObject* m_unk0x08;       // 0x08
 };
 
 // Entry kept in the collision lists (the data of their nodes): a body's link into the collision
-// world (cUnk0x4d7eb0::m_unk0x3c), or a query volume (0x4fb4d0 - 0x4fb7d0).
+// world (cCollisionObject::m_unk0x3c), or a query volume (0x4fb4d0 - 0x4fb7d0).
 // SIZE 0x34
-struct sCollisionEntry {
-	sCollisionEntry(cUnk0x4d7eb0* p_owner);                 // 0x4fb4f0
-	sCollisionEntry(const sVec3* p_a, const sVec3* p_b);     // 0x4fb550 (box from two corners?)
-	sCollisionEntry(const sVec3* p_centre, float p_radius);  // 0x4fb610 (sphere)
-	~sCollisionEntry();                                      // 0x4fb680 (jmp to 0x4fb690)
+struct scPartitionerInfo {
+	scPartitionerInfo(cCollisionObject* p_owner);                 // 0x4fb4f0
+	scPartitionerInfo(const sVec3* p_a, const sVec3* p_b);     // 0x4fb550 (box from two corners?)
+	scPartitionerInfo(const sVec3* p_centre, float p_radius);  // 0x4fb610 (sphere)
+	~scPartitionerInfo();                                      // 0x4fb680 (jmp to 0x4fb690)
 
 	void FUN_004fb690(); // remove
 	void FUN_004fb6e0(); // bounds from the body
@@ -34,7 +34,7 @@ struct sCollisionEntry {
 	void FUN_004fb740(int* p_flag);
 	void FUN_004fb7a0();
 
-	cUnk0x4d7eb0* m_body;   // 0x00
+	cCollisionObject* m_body;   // 0x00
 	int m_type;             // 0x04 -4..1 index the pair table; -1, -2 and -3 are not put in the grid
 	int m_index;            // 0x08 index in the owning list's pool
 	int m_cellX0;           // 0x0c grid cells covered, set by cCollisionGrid
@@ -45,8 +45,8 @@ struct sCollisionEntry {
 	float m_minZ;           // 0x20
 	float m_maxX;           // 0x24
 	float m_maxZ;           // 0x28
-	sListNode* m_nodeX;     // 0x2c node in cXList
-	sListNode* m_nodeZ;     // 0x30 node in cZList
+	sListNode* m_nodeX;     // 0x2c node in scXSpanList
+	sListNode* m_nodeZ;     // 0x30 node in scZSpanList
 };
 
 // Two 16-bit indices packed into one key, the smaller one in the low half.
@@ -61,7 +61,7 @@ struct sIdPair {
 	int GetLo();                       // 0x507890
 	int GetHi();                       // 0x5078a0
 	int GetKey();                      // 0x5078b0
-	void SetKey(int p_key);            // folded into 0x47c260 (cCameraRig::FUN_0047c260), see sclist32.cpp
+	void SetKey(int p_key);            // folded into 0x47c260 (cScriptActor::FUN_0047c260), see sclist32.cpp
 
 	unsigned short m_lo; // 0x00
 	unsigned short m_hi; // 0x02
@@ -78,12 +78,12 @@ struct sScEntry {
 // SIZE 0x20
 class scList32 {
 public:
-	scList32(int p_capacity, cCollisionList* p_owner);   // 0x5078c0
+	scList32(int p_capacity, scInfoList* p_owner);   // 0x5078c0
 	int Add(int p_a, int p_b);                            // 0x507910
 	int FUN_00507a00(int p_a, int p_b);                   // may the two entries collide
 	void FUN_00507a80(scList32* p_other);                 // contacts for pairs in both lists
-	cUnk0x4d7eb0* GetBody(int p_index);                 // 0x507bc0
-	sCollisionEntry* GetEntry(int p_index);               // 0x507bd0
+	cCollisionObject* GetBody(int p_index);                 // 0x507bc0
+	scPartitionerInfo* GetEntry(int p_index);               // 0x507bd0
 
 	// Insert p_key in order; returns 0 when full (or a duplicate in a unique list).
 	int FUN_inline_Insert(int p_key)
@@ -143,63 +143,63 @@ public:
 	int m_count;               // 0x10
 	int m_capacity;            // 0x14
 	int m_unique;              // 0x18 reject duplicates
-	cCollisionList* m_owner;   // 0x1c
+	scInfoList* m_owner;   // 0x1c
 };
 
 // Shared part of the two sweep lists (no vtable of its own).
-class __declspec(novtable) cAxisList : public cPtrList {
+class __declspec(novtable) cAxisList : public scListPtr {
 public:
-	cAxisList(cListPool* p_pool) : cPtrList(p_pool, 0) {}
+	cAxisList(cListPool* p_pool) : scListPtr(p_pool, 0) {}
 
 	int FUN_00507c20(sListNode* p_a, sListNode* p_b); // may the two entries collide
 	int RemoveEntry(sListNode* p_node);               // 0x507ca0
 	int GetIndex(sListNode* p_node);                  // 0x507d00
 
-	cCollisionList* m_owner; // 0x10
+	scInfoList* m_owner; // 0x10
 };
 
 // Entries sorted by m_minX.
 // SIZE 0x14
 // VTABLE: LEGORACERS2 0x5375cc
-class cXList : public cAxisList {
+class scXSpanList : public cAxisList {
 public:
-	cXList(cCollisionList* p_owner, cListPool* p_pool); // 0x507be0
+	scXSpanList(scInfoList* p_owner, cListPool* p_pool); // 0x507be0
 	float GetMin(sListNode* p_node);                     // 0x507c10
 	float GetMax(sListNode* p_node);                     // 0x507c90
 	void FUN_00507ef0(scList32* p_pairs);                // collect overlapping pairs
 	void Resort(sListNode* p_node);                      // 0x508010
-	int Query(sCollisionEntry* p_box, sCollisionShape** p_out, int p_max); // 0x508290
-	sListNode* Add(sCollisionEntry* p_entry);            // 0x508330
+	int Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_max); // 0x508290
+	sListNode* Add(scPartitionerInfo* p_entry);            // 0x508330
 };
 
 // Entries sorted by m_minZ.
 // SIZE 0x14
 // VTABLE: LEGORACERS2 0x5375d4
-class cZList : public cAxisList {
+class scZSpanList : public cAxisList {
 public:
-	cZList(cCollisionList* p_owner, cListPool* p_pool); // 0x507cb0
+	scZSpanList(scInfoList* p_owner, cListPool* p_pool); // 0x507cb0
 	float GetMin(sListNode* p_node);                     // 0x507ce0
 	float GetMax(sListNode* p_node);                     // 0x507cf0
 	void FUN_00507f80(scList32* p_pairs);                // collect overlapping pairs
 	void Resort(sListNode* p_node);                      // 0x508100
-	int Query(sCollisionEntry* p_box, sCollisionShape** p_out, int p_max); // 0x5081f0
-	sListNode* Add(sCollisionEntry* p_entry);            // 0x5083e0
+	int Query(scPartitionerInfo* p_box, sCollisionShape** p_out, int p_max); // 0x5081f0
+	sListNode* Add(scPartitionerInfo* p_entry);            // 0x5083e0
 };
 
 // SIZE 0x70
 class cBroadPhase {
 public:
-	cBroadPhase(int p_capacity, cListPool* p_pool, cCollisionList* p_list); // 0x507d10
+	cBroadPhase(int p_capacity, cListPool* p_pool, scInfoList* p_list); // 0x507d10
 	void Update();                                                          // 0x507d60
-	int Query(sCollisionEntry* p_box, sCollisionShape** p_buf);               // 0x507e10
-	int FUN_00507e60(sCollisionEntry* p_box, void* p_a, void* p_b, void* p_c); // segment query
+	int Query(scPartitionerInfo* p_box, sCollisionShape** p_buf);               // 0x507e10
+	int FUN_00507e60(scPartitionerInfo* p_box, void* p_a, void* p_b, void* p_c); // segment query
 
-	cXList m_x;              // 0x00
-	cZList m_z;              // 0x14
+	scXSpanList m_x;              // 0x00
+	scZSpanList m_z;              // 0x14
 	scList32 m_pairsX;       // 0x28
 	scList32 m_pairsZ;       // 0x48
 	cListPool* m_pool;       // 0x68
-	cCollisionList* m_list;  // 0x6c
+	scInfoList* m_list;  // 0x6c
 };
 
 int FUN_00507d90(sCollisionShape* p_value, sCollisionShape** p_begin, sCollisionShape** p_end);

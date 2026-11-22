@@ -54,7 +54,7 @@ struct sScrollSpriteDesc {
 
 // Text description as this unit builds it (see sScrollSpriteDesc). SIZE 0x34
 struct sScrollTextDesc {
-	sFont* m_font;        // 0x00
+	cFont* m_font;        // 0x00
 	int m_unk0x04;        // 0x04 colour
 	sMenuPairRaw m_pos;      // 0x08
 	sMenuPairRaw m_clip0;    // 0x10
@@ -83,7 +83,7 @@ struct sItemDesc {
 	int m_values[5];        // 0x30
 };
 
-// One entry of the table that cIconSet::FUN_00460690 builds sprites from.
+// One entry of the table that cStaticOverlayManager::FUN_00460690 builds sprites from.
 // SIZE 0x44
 struct sIconDesc {
 	const char* m_name; // 0x00
@@ -109,34 +109,34 @@ struct sIconDesc {
 };
 
 // Named sprites (the table at 0x5447f8). SIZE 0x404
-class cIconSet {
+class cStaticOverlayManager {
 public:
-	cIconSet();                                       // 0x460680 (out of line)
-	~cIconSet() { ((cGameManager*) this)->FUN_00479030(); } // the shared empty function
+	cStaticOverlayManager();                                       // 0x460680 (out of line)
+	~cStaticOverlayManager() { ((cGameManager*) this)->FUN_00479030(); } // the shared empty function
 	void FUN_00460690(const sIconDesc* p_descs, int p_count); // build the sprites
 	void FUN_004608a0();                              // show all
 	void FUN_004608d0();                              // hide all
 	void FUN_00460900();                              // free all
-	sOverlaySprite* FUN_00460970(const char* p_name); // find by name
+	cOverlay* FUN_00460970(const char* p_name); // find by name
 
-	sOverlaySprite* m_sprites[0x80]; // 0x000
+	cOverlay* m_sprites[0x80]; // 0x000
 	const char* m_names[0x80];       // 0x200
 	int m_count;                     // 0x400
 };
 
 // A text with its width, used for the two label slots. SIZE 0x0c
-class cMenuText {
+class cScrollingTextString {
 public:
-	cMenuText();                     // 0x463870 (out of line)
+	cScrollingTextString();                     // 0x463870 (out of line)
 	void FUN_00463880();             // create the text
 	void FUN_00463af0(float p_dt);   // scroll
 	void FUN_00463900();             // free the text
 	void FUN_00463920(const sVec2* p_pos);
-	void FUN_004639a0(sFont* p_font, float p_scale);
+	void FUN_004639a0(cFont* p_font, float p_scale);
 	void FUN_004639d0(int p_id, unsigned int p_flags, float p_speed);
 	void FUN_00463a60(const wchar_t* p_text, unsigned int p_flags, float p_speed);
 
-	cOverlayText* m_text; // 0x00
+	cTextString* m_text; // 0x00
 	float m_width;        // 0x04
 	float m_scale;        // 0x08
 };
@@ -247,7 +247,7 @@ public:
 	void FUN_00460a60();                            // allocate
 	void FUN_00460b10(sRowDesc* p_desc);            // set up a row
 	void FUN_00460b60(sItemDesc* p_desc, int p_mask); // add an item
-	void FUN_00461260(sFont* p_font);
+	void FUN_00461260(cFont* p_font);
 	void FUN_00463390(cModel* p_model, sMenuItem* p_item); // measure a model (does not use this)
 	void FUN_00463550(sMenuBox* p_box, sVec3* p_out);
 	void FUN_004637f0(float* p_out, int p_degrees);
@@ -269,13 +269,13 @@ public:
 	void FUN_00461b80(int p_row, int p_id, int p_dir);
 	void FUN_00461be0(int p_row, int p_dir);
 	void FUN_00461c20(int p_row, int p_id, unsigned int p_set, int p_dir);
-	int FUN_00461cc0(class cMouseCursor* p_in);
+	int FUN_00461cc0(class cMouseControl* p_in);
 	int FUN_00461de0(float p_dt);
 	__forceinline void FUN_inline_HideUnused()  // hide everything not drawn this frame
 	{
 		int i;
 		for (i = m_numSprites; i < 0x20; i++) {
-			sOverlaySprite* s = m_sprites[i];
+			cOverlay* s = m_sprites[i];
 			s->FUN_004b2e20(0);
 		}
 
@@ -294,7 +294,7 @@ public:
 		}
 
 		for (i = m_numTexts; i < 8; i++) {
-			cOverlayText* t = m_texts[i];
+			cTextString* t = m_texts[i];
 			if (t) {
 				t->FUN_004b3920();
 				m_texts[i] = 0;
@@ -322,7 +322,7 @@ public:
 	sMenuItem* m_items;               // 0x1d00 block of m_capacity items
 	int m_numItems;                   // 0x1d04
 	int m_capacity;                   // 0x1d08
-	sOverlaySprite* m_sprites[0x20];  // 0x1d0c
+	cOverlay* m_sprites[0x20];  // 0x1d0c
 	int m_numSprites;                 // 0x1d8c
 	cObject* m_objects[0x32];         // 0x1d90
 	int m_numObjects;                 // 0x1e58
@@ -330,9 +330,9 @@ public:
 	cMenuEffect* m_unk0x1e60[8];      // 0x1e60
 	int m_numUnk0x1e60;               // 0x1e80
 	int m_hasUnk0x1e60;               // 0x1e84
-	cOverlayText* m_texts[8];         // 0x1e88
+	cTextString* m_texts[8];         // 0x1e88
 	int m_numTexts;                   // 0x1ea8
-	sOverlaySprite* m_arrows[2];      // 0x1eac
+	cOverlay* m_arrows[2];      // 0x1eac
 	int m_arrowTex0;                  // 0x1eb4
 	int m_arrowTex1;                  // 0x1eb8
 	int m_unk0x1ebc;                  // 0x1ebc
@@ -347,9 +347,9 @@ public:
 	float m_speed;                    // 0x1ee0
 	sMenuItem* m_previous;            // 0x1ee4
 	int m_previousRow;                // 0x1ee8
-	cMenuText* m_labels[2];           // 0x1eec
+	cScrollingTextString* m_labels[2];           // 0x1eec
 	unsigned int m_flip;              // 0x1ef4 index into m_labels is m_flip == 0
-	cIconSet m_icons;                 // 0x1ef8
+	cStaticOverlayManager m_icons;                 // 0x1ef8
 	int m_unk0x22fc;                  // 0x22fc
 	int m_unk0x2300;                  // 0x2300
 	int m_unk0x2304;                  // 0x2304

@@ -77,9 +77,9 @@ inline float* FUN_inline_SineTable()
 	return s_sineTable;
 }
 
-// 0x43b860 (sUnk0x08::sUnk0x08) and 0x43b880 (the tail of cUnk0x48's constructor) are out-of-line
-// copies of inline constructors, shared with 18 other units; 0x43b8a0 is cUnk0x48's scalar deleting
-// destructor. They come out of the cUnk0x48 constructor expanded in FUN_004a2f10 below.
+// 0x43b860 (sUnk0x08::sUnk0x08) and 0x43b880 (the tail of cRenderObject's constructor) are out-of-line
+// copies of inline constructors, shared with 18 other units; 0x43b8a0 is cRenderObject's scalar deleting
+// destructor. They come out of the cRenderObject constructor expanded in FUN_004a2f10 below.
 
 // FUNCTION: LEGORACERS2 0x43b4b0
 cObject* cGoldenBrickFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
@@ -106,10 +106,10 @@ int cGoldenBrick::VTable0x50()
 void cGoldenBrick::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
-		if (((cSaveGame*) g_unk0x554484)->FUN_004111b0((cSaveTracked*) this)) {
+		if (((cStoryManager*) g_unk0x554484)->FUN_004111b0((cSaveTracked*) this)) {
 			FUN_0043c140(1);
 
-			m_inst = new cUnk0x48(this, g_unk0x553888);
+			m_inst = new cRenderObject(this, g_unk0x553888);
 
 			char name[] = "game data\\common\\models\\Pickups\\gbshard_01.MD2";
 			for (int i = 0; i < 2; i++) {
@@ -148,7 +148,7 @@ void cGoldenBrick::FUN_004a2f10()
 		m_spawnInterval = 20.0f;
 		m_head = 0;
 		m_count = 0x55;
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		m_nodes = (sUnk0x67a318Node**) mm->Alloc(m_count * 4, "Golden brick dust particles");
 		int j;
 		for (j = 0; j < m_count; j++) {
@@ -172,7 +172,7 @@ void cGoldenBrick::FUN_004a2fe0()
 		g_unk0x67a318.FUN_004bd590(m_nodes[i]);
 		m_nodes[i] = 0;
 	}
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	mm->Free(m_nodes);
 
 	for (i = 1; i >= 0; i--) {
@@ -188,7 +188,7 @@ void cGoldenBrick::FUN_004a2fe0()
 	}
 
 	if (g_unk0x554484) {
-		((cSaveGame*) g_unk0x554484)->FUN_00411230((cSaveTracked*) this);
+		((cStoryManager*) g_unk0x554484)->FUN_00411230((cSaveTracked*) this);
 	}
 }
 
@@ -385,7 +385,7 @@ void cGoldenBrick::VTable0x34(int p_a)
 // FUNCTION: LEGORACERS2 0x43c060
 void cGoldenBrick::FUN_0043c060(const sVec3* p_pos, const sQuat* p_rot, cModel* p_model)
 {
-	cUnk0x48* saved = m_unk0x48;
+	cRenderObject* saved = m_unk0x48;
 	m_unk0x48 = m_inst;
 	m_unk0x48->FUN_004a9d90((int) p_pos);
 	m_unk0x48->FUN_004a9ff0((int) p_rot);

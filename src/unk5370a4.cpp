@@ -14,13 +14,13 @@ cUnk0x5370a4* FUN_004f5d60()
 	// ?$S4@?1??FUN_004f5d60@@YAPAVcUnk0x5370a4@@XZ@4EA
 
 	// static local at 0x6e4e88 (not a reccmp GLOBAL: D8)
-	// ?s_unk@?1??FUN_004f5d60@@YAPAVcUnk0x5370a4@@XZ@4VcUnk0x53709c@@A
-	static cUnk0x53709c s_unk;
+	// ?s_unk@?1??FUN_004f5d60@@YAPAVcUnk0x5370a4@@XZ@4VcPS2PlatformSpecificAccelerator@@A
+	static cPS2PlatformSpecificAccelerator s_unk;
 	return &s_unk;
 }
 
 // FUNCTION: LEGORACERS2 0x4f5dd0
-int cUnk0x53709c::VTable0x04(cUnk0x4e7f10* p_skin)
+int cPS2PlatformSpecificAccelerator::VTable0x04(cRenderSkin* p_skin)
 {
 	sMatrix33 rots[64];
 	sVec3 trans[64];
@@ -180,7 +180,7 @@ int cUnk0x53709c::VTable0x04(cUnk0x4e7f10* p_skin)
 	}
 
 	sBlendVertex* list = p_skin->m_vertices;
-	sModelMesh* mesh = p_skin->m_model->m_groups[0].m_meshes;
+	cRenderGroup* mesh = p_skin->m_model->m_groups[0].m_meshes;
 	for (int m = p_skin->m_numVertices; m > 0; m--, mesh++, list++) {
 		cVertexBufferView* buffer = mesh->m_unk0x0c;
 		int count = list->m_count;
@@ -220,4 +220,4 @@ int cUnk0x53709c::VTable0x04(cUnk0x4e7f10* p_skin)
 }
 
 // SYNTHETIC: LEGORACERS2 0x4f5da0
-// cUnk0x53709c::`scalar deleting destructor'
+// cPS2PlatformSpecificAccelerator::`scalar deleting destructor'

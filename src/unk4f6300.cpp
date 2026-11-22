@@ -13,7 +13,7 @@ void FUN_004af360(); // sound manager shutdown (soundmanager.cpp)
 // FUNCTION: LEGORACERS2 0x4f6310
 int FUN_004f6310()
 {
-	if (!((cUnk0x549dfcView*) gpRenderer)->FUN_004be0a0()) {
+	if (!((cRenderer*) gpRenderer)->FUN_004be0a0()) {
 		return 0;
 	}
 
@@ -29,7 +29,7 @@ int FUN_004f6310()
 // FUNCTION: LEGORACERS2 0x4f6360
 void FUN_004f6360()
 {
-	cMemManager::GetInstance()->FUN_004a4040();
+	cMemorySystem::GetInstance()->FUN_004a4040();
 	FUN_004a3ca0();
 	FUN_004af360();
 	gpControlInterface->FUN_004b7d40();

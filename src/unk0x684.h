@@ -4,7 +4,7 @@
 #include "stubs.h"
 #include "secondaryfxmanager.h"
 
-// One entry of cUnk0x684 (0x34 bytes). Layout from the three writers (0x46ff90, 0x470000) and the
+// One entry of cEffectCameraShaker (0x34 bytes). Layout from the three writers (0x46ff90, 0x470000) and the
 // update function 0x46fb50 (not decompiled): [0] kind (1..5), [1] position, [4] age, [5] lifetime,
 // [6] ?, [7] / [8] size, [9] velocity, [12] ?.
 // SIZE 0x34
@@ -20,7 +20,7 @@ struct sUnk0x684Item {
 	float m_unk0x30;     // 0x30
 };
 
-// The car object at cAIObject::m_unk0xa8 as this unit uses it: the object at +0x58 gives the position
+// The car object at cLegoRacer::m_unk0xa8 as this unit uses it: the object at +0x58 gives the position
 // (virtual 0x14), +0x330 receives the summed push.
 class cUnk0x684PosSource {
 public:
@@ -39,7 +39,7 @@ struct sUnk0x684Car {
 	sVec3 m_unk0x330;             // 0x330 push from the entries
 };
 
-// The rumble device at cAIObject::m_unk0x1f0 (the controller device when it has force feedback).
+// The rumble device at cLegoRacer::m_unk0x1f0 (the controller device when it has force feedback).
 class cUnk0x684Rumble {
 public:
 	virtual void VTable0x00();
@@ -61,7 +61,7 @@ public:
 	virtual void VTable0x40(float p_a, float p_b, float p_c); // rumble
 };
 
-// The racer objects in sGameState::m_players (cAIObject) as this unit uses them.
+// The racer objects in sGameState::m_players (cLegoRacer) as this unit uses them.
 struct sUnk0x684Kart {
 	char m_unk0x00[0x68];
 	int m_unk0x68;                 // 0x68 1: human player
@@ -74,9 +74,9 @@ struct sUnk0x684Kart {
 // Unit 0x46fab0 - 0x4700f0: a pool of up to 32 short-lived entries (no vtable). Its init and shut
 // down are the folded empty function 0x479030. The class name is neutral on purpose.
 // SIZE 0x684
-class cUnk0x684 {
+class cEffectCameraShaker {
 public:
-	cUnk0x684() : m_count(0) {}
+	cEffectCameraShaker() : m_count(0) {}
 
 	void FUN_0046fb50(float p_time); // update (not decompiled)
 	void FUN_0046ff90(float p_a, float p_b, float p_c);
@@ -85,9 +85,9 @@ public:
 	void FUN_004700b0(int p_index);  // remove an entry (the last one takes its place)
 
 	// Init and shut down: both 0x479030, the shared bare ret (annotated as
-	// cSecondaryFXManager::FUN_004aa790), so they call that copy (effectsmanager.cpp).
-	void FUN_00479030a() { ((cSecondaryFXManager*) this)->cSecondaryFXManager::FUN_004aa790(); }
-	void FUN_00479030b() { ((cSecondaryFXManager*) this)->cSecondaryFXManager::FUN_004aa790(); }
+	// cSecondaryEffectsManager::FUN_004aa790), so they call that copy (effectsmanager.cpp).
+	void FUN_00479030a() { ((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::FUN_004aa790(); }
+	void FUN_00479030b() { ((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::FUN_004aa790(); }
 
 	sUnk0x684Item m_items[32]; // 0x000
 	int m_count;               // 0x680

@@ -72,12 +72,12 @@ struct sIceContact {
 // SIZE 0x9f8
 // VTABLE: LEGORACERS2 0x5337b4 cObject
 // VTABLE: LEGORACERS2 0x533764 cMobileBody
-class cIceCrystal : public cWeapon {
+class cWeaponIcespikes : public cWeapon {
 public:
 	int VTable0x24() { return 0; }
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cIceCrystal(sGeneralMobileDesc* p_desc); // 0x485c90
+	cWeaponIcespikes(sGeneralMobileDesc* p_desc); // 0x485c90
 	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34: forwarder to cIceCrystalBody::FUN_00486a20
 
 	void FUN_004a2f10();           // slot 4: 0x485d40
@@ -102,13 +102,13 @@ public:
 	int m_unk0x9f4;            // 0x9f4
 };
 
-// Body-side view of a cIceCrystal (this = the cMobileBody part, object + 0x58): 0x486a20 is slot 13
+// Body-side view of a cWeaponIcespikes (this = the cMobileBody part, object + 0x58): 0x486a20 is slot 13
 // of the cMobileBody vtable 0x533764. Declared separately so that its this-pointer matches.
 class cIceCrystalBody : public cMobileBody {
 public:
 	int FUN_00486a20(sIceContact* p_contact);
 
-	inline cIceCrystal* FUN_inline_Crystal() { return (cIceCrystal*) ((char*) this - 0x58); }
+	inline cWeaponIcespikes* FUN_inline_Crystal() { return (cWeaponIcespikes*) ((char*) this - 0x58); }
 };
 
 // 0x576f98 is g_hitAnIceSpike (eventnames.h).

@@ -55,7 +55,7 @@ inline void FUN_inline_SpriteFull(sHudSprite* p_sprite)
 }
 
 // FUNCTION: LEGORACERS2 0x434240
-cGmObj0x90::cGmObj0x90() : m_flags(0)
+cOverlayTextureManager::cOverlayTextureManager() : m_flags(0)
 {
 	for (int i = 0; i < 280; i++) {
 		m_s[i].m_tex = -1;
@@ -67,7 +67,7 @@ cGmObj0x90::cGmObj0x90() : m_flags(0)
 }
 
 // FUNCTION: LEGORACERS2 0x4342a0
-void cGmObj0x90::FUN_004342a0(void* p_owner)
+void cOverlayTextureManager::FUN_004342a0(void* p_owner)
 {
 	int tex;
 
@@ -220,7 +220,7 @@ void sHudSprite::FUN_00434b00()
 }
 
 // FUNCTION: LEGORACERS2 0x434b20
-void cGmObj0x90::FUN_00434b20(void* p_owner)
+void cOverlayTextureManager::FUN_00434b20(void* p_owner)
 {
 	if (m_flags & 1) {
 		m_flags &= 0xfffffffe;
@@ -239,7 +239,7 @@ void cGmObj0x90::FUN_00434b20(void* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x434bc0
-void cGmObj0x90::FUN_00434bc0()
+void cOverlayTextureManager::FUN_00434bc0()
 {
 	int tex;
 
@@ -271,7 +271,7 @@ void cGmObj0x90::FUN_00434bc0()
 }
 
 // FUNCTION: LEGORACERS2 0x434d90
-void cGmObj0x90::FUN_00434d90(int p_x0, int p_y0, int p_x1, int p_y1, int p_idx, float p_sx, float p_sy)
+void cOverlayTextureManager::FUN_00434d90(int p_x0, int p_y0, int p_x1, int p_y1, int p_idx, float p_sx, float p_sy)
 {
 	m_s[p_idx].m_uv[0].m_x = ((float) p_x0 + 0.49f) * p_sx;
 	m_s[p_idx].m_uv[0].m_y = 1.0f - ((float) p_y0 + 0.49f) * p_sy;
@@ -280,7 +280,7 @@ void cGmObj0x90::FUN_00434d90(int p_x0, int p_y0, int p_x1, int p_y1, int p_idx,
 }
 
 // FUNCTION: LEGORACERS2 0x434e00
-void cGmObj0x90::FUN_00434e00(int p_idx)
+void cOverlayTextureManager::FUN_00434e00(int p_idx)
 {
 	m_s[p_idx].m_uv[0].m_x = 0.0f;
 	m_s[p_idx].m_uv[0].m_y = 1.0f;
@@ -289,7 +289,7 @@ void cGmObj0x90::FUN_00434e00(int p_idx)
 }
 
 // FUNCTION: LEGORACERS2 0x434e30
-void cGmObj0x90::FUN_00434e30()
+void cOverlayTextureManager::FUN_00434e30()
 {
 	if (m_flags & 2) {
 		m_flags &= 0xfffffffd;
@@ -300,7 +300,7 @@ void cGmObj0x90::FUN_00434e30()
 
 // The set of face groups used by a character set, one bit each.
 // FUNCTION: LEGORACERS2 0x434e70
-unsigned int cGmObj0x90::FUN_00434e70(int p_set)
+unsigned int cOverlayTextureManager::FUN_00434e70(int p_set)
 {
 	switch (p_set) {
 	case 0:
@@ -319,7 +319,7 @@ unsigned int cGmObj0x90::FUN_00434e70(int p_set)
 }
 
 // FUNCTION: LEGORACERS2 0x434ed0
-void cGmObj0x90::FUN_00434ed0(int p_mask)
+void cOverlayTextureManager::FUN_00434ed0(int p_mask)
 {
 	int tex;
 	unsigned int mask;
@@ -587,7 +587,7 @@ void cGmObj0x90::FUN_00434ed0(int p_mask)
 
 
 // FUNCTION: LEGORACERS2 0x435870
-void cGmObj0x90::FUN_00435870(int p_mask)
+void cOverlayTextureManager::FUN_00435870(int p_mask)
 {
 	if (m_flags & 4) {
 		m_flags &= 0xfffffffb;
@@ -646,7 +646,7 @@ void cGmObj0x90::FUN_00435870(int p_mask)
 }
 
 // FUNCTION: LEGORACERS2 0x435970
-void cGmObj0x90::FUN_00435970(char* p_out, int p_idx)
+void cOverlayTextureManager::FUN_00435970(char* p_out, int p_idx)
 {
 	// match-only: the named local is one front-end symbol, which moves 0x4360d0's G10 file-context tie
 	// (notes/vc6_g10.md) from class c 91.07 to class d 95.97; same code here.
@@ -657,11 +657,11 @@ void cGmObj0x90::FUN_00435970(char* p_out, int p_idx)
 // Which player face (entry 100 + n) goes with a position, from its offset to two fields of the character
 // database (g_unk0x554494, chardb.h; the real class, not a local placeholder).
 // FUNCTION: LEGORACERS2 0x4359a0
-int cGmObj0x90::FUN_004359a0(int* p_pos)
+int cOverlayTextureManager::FUN_004359a0(int* p_pos)
 {
 	int table[8];
 	table[0] = 7;
-	cUnk0x554494* db = g_unk0x554494;
+	cBodypartManager* db = g_unk0x554494;
 	int x = (p_pos[0] - db->m_unk0x458) + 8;
 	table[1] = 6;
 	int y = (p_pos[1] - db->m_unk0x470) + 8;
@@ -683,7 +683,7 @@ int cGmObj0x90::FUN_004359a0(int* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x435a30
-void cGmObj0x90::FUN_00435a30(unsigned int p_idx)
+void cOverlayTextureManager::FUN_00435a30(unsigned int p_idx)
 {
 	sFileName name;
 	FUN_00435970(name.m_name, p_idx);
@@ -698,7 +698,7 @@ void cGmObj0x90::FUN_00435a30(unsigned int p_idx)
 }
 
 // FUNCTION: LEGORACERS2 0x435b40
-void cGmObj0x90::FUN_00435b40(int* p_pos)
+void cOverlayTextureManager::FUN_00435b40(int* p_pos)
 {
 	if (p_pos) {
 		if (m_slot[0] == -1 || m_slot[1] == -1) {
@@ -724,7 +724,7 @@ void cGmObj0x90::FUN_00435b40(int* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x435bc0
-void cGmObj0x90::FUN_00435bc0(int* p_pos)
+void cOverlayTextureManager::FUN_00435bc0(int* p_pos)
 {
 	if (p_pos) {
 		if (m_slot[0] != -1) {
@@ -747,7 +747,7 @@ void cGmObj0x90::FUN_00435bc0(int* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x435c40
-void cGmObj0x90::FUN_00435c40(int p_a)
+void cOverlayTextureManager::FUN_00435c40(int p_a)
 {
 	int tex;
 
@@ -833,7 +833,7 @@ void cGmObj0x90::FUN_00435c40(int p_a)
 
 
 // FUNCTION: LEGORACERS2 0x436070
-void cGmObj0x90::FUN_00436070(int p_a)
+void cOverlayTextureManager::FUN_00436070(int p_a)
 {
 	if (m_flags & 0x10) {
 		m_flags &= 0xffffffef;
@@ -850,7 +850,7 @@ void cGmObj0x90::FUN_00436070(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4360d0
-void cGmObj0x90::FUN_004360d0(int p_mode)
+void cOverlayTextureManager::FUN_004360d0(int p_mode)
 {
 	int tex;
 
@@ -1021,7 +1021,7 @@ void cGmObj0x90::FUN_004360d0(int p_mode)
 
 
 // FUNCTION: LEGORACERS2 0x436af0
-void cGmObj0x90::FUN_00436af0(int p_mode)
+void cOverlayTextureManager::FUN_00436af0(int p_mode)
 {
 	if (!(m_flags & 0x20)) {
 		return;
@@ -1075,7 +1075,7 @@ void cGmObj0x90::FUN_00436af0(int p_mode)
 
 
 // FUNCTION: LEGORACERS2 0x436e10
-void cGmObj0x90::FUN_00436e10()
+void cOverlayTextureManager::FUN_00436e10()
 {
 	if (!(m_flags & 0x40)) {
 		m_flags |= 0x40;
@@ -1097,7 +1097,7 @@ void cGmObj0x90::FUN_00436e10()
 }
 
 // FUNCTION: LEGORACERS2 0x436f20
-void cGmObj0x90::FUN_00436f20()
+void cOverlayTextureManager::FUN_00436f20()
 {
 	if (m_flags & 0x40) {
 		m_flags &= 0xffffffbf;
@@ -1108,7 +1108,7 @@ void cGmObj0x90::FUN_00436f20()
 }
 
 // FUNCTION: LEGORACERS2 0x436f50
-void cGmObj0x90::FUN_00436f50()
+void cOverlayTextureManager::FUN_00436f50()
 {
 	int tex;
 
@@ -1176,7 +1176,7 @@ void cGmObj0x90::FUN_00436f50()
 
 
 // FUNCTION: LEGORACERS2 0x437350
-void cGmObj0x90::FUN_00437350()
+void cOverlayTextureManager::FUN_00437350()
 {
 	if (m_flags & 0x80) {
 		m_flags &= 0xffffff7f;
@@ -1187,7 +1187,7 @@ void cGmObj0x90::FUN_00437350()
 }
 
 // FUNCTION: LEGORACERS2 0x437380
-void cGmObj0x90::FUN_00437380()
+void cOverlayTextureManager::FUN_00437380()
 {
 	int tex;
 
@@ -1203,7 +1203,7 @@ void cGmObj0x90::FUN_00437380()
 
 
 // FUNCTION: LEGORACERS2 0x437400
-void cGmObj0x90::FUN_00437400()
+void cOverlayTextureManager::FUN_00437400()
 {
 	if (m_flags & 0x100) {
 		m_flags &= 0xfffffeff;
@@ -1212,7 +1212,7 @@ void cGmObj0x90::FUN_00437400()
 }
 
 // FUNCTION: LEGORACERS2 0x437430
-void cGmObj0x90::FUN_00437430(int p_world)
+void cOverlayTextureManager::FUN_00437430(int p_world)
 {
 	if (!(m_flags & 0x200)) {
 		m_flags |= 0x200;
@@ -1295,7 +1295,7 @@ void cGmObj0x90::FUN_00437430(int p_world)
 
 
 // FUNCTION: LEGORACERS2 0x437770
-void cGmObj0x90::FUN_00437770(int p_unused)
+void cOverlayTextureManager::FUN_00437770(int p_unused)
 {
 	if (m_flags & 0x200) {
 		m_flags &= 0xfffffdff;

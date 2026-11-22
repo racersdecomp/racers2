@@ -7,10 +7,10 @@
 // to their drop-off targets ("target%i", "dropoff%i"), with the "people full/grey" HUD graphics.
 // The name is a guess. Vtable 0x534780 (36 slots), objects are at least 0x208 bytes.
 // VTABLE: LEGORACERS2 0x534780
-class cBonusPeople : public cBonusGame {
+class cSandyBonusGame : public cBonusGameManager {
 public:
-	cBonusPeople();          // 0x4985e0
-	virtual ~cBonusPeople(); // 0x498630 (body), 0x498610 (deleting)
+	cSandyBonusGame();          // 0x4985e0
+	virtual ~cSandyBonusGame(); // 0x498630 (body), 0x498610 (deleting)
 	void FUN_004aa790();                  // 0x499450 (cObject slot 0x30)
 	virtual void VTable0x54(int p_flag);  // 0x498640
 	virtual void VTable0x58();            // 0x4986b0

@@ -27,9 +27,9 @@ inline sVec3* FUN_inline_GetPos(cUnk0x54& p_body)
 
 // The physical part of a cGeneralMobile, at +0x58: cMobileBody (mobilebody.h).
 
-// Fade setter for the model instance (cUnk0x48 is in modelinstance.h); passing the value through a
+// Fade setter for the model instance (cRenderObject is in modelinstance.h); passing the value through a
 // float parameter is what makes the original copy it with fld / fstp.
-inline void FUN_inline_SetFade(cUnk0x48* p_model, float p_fade)
+inline void FUN_inline_SetFade(cRenderObject* p_model, float p_fade)
 {
 	p_model->m_fade = p_fade;
 }
@@ -46,7 +46,7 @@ struct sGeneralMobileDesc : public sObjectDesc {
 
 // The object FUN_004bcf30 calls is the occlusion map (occlusion.h).
 #include "occlusion.h"
-typedef cUnk0x67bafc cUnk0x4d40a0;
+typedef cOcclusionDeterminer cUnk0x4d40a0;
 
 // Moving scenery object. Its cObject vtable is shared by the subclasses (0x532e48 ...), which
 // keep slots 4, 7, 8, 9 and 0x13.

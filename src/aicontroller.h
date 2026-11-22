@@ -9,20 +9,20 @@
 
 // Unit 0x453320 - 0x454be0: the racing AI controller object. The factory registers it under the
 // string "cBergAIObject" (0x543564), which is the name the game uses; it is called cAIController
-// here; the character AI of the Berg (bergai.h cBergAIObject, unit 0x43ddd0, base class cAIObject
+// here; the character AI of the Berg (bergai.h cLegoBergRacer, unit 0x43ddd0, base class cLegoRacer
 // 0x4484b0, which names its objects "cBergAIObject" too) is a different class.
 //
 // It is the AI driver of one car: every few frames it looks at the AI track (cAISupervisor, parent
 // of the cAISection / cAIQuad description), picks the other cars / objects close to its car, decides
 // whether to steer around or away from the most important one, and writes steering and button state
 // into its 4-byte input (m_input), which the car reads. It and cMechAIObject (0x4597b0) derive
-// from cAIAgent below; cBonusAIObject (0x454be0) and cCarAIObject (0x455ae0) are related (28
+// from cAIObject below; cBonusAIObject (0x454be0) and cCarAIObject (0x455ae0) are related (28
 // vtable slots, slots 26 / 27 = 0x4534b0 / 0x455d10 in the Bonus vtable, the same layout up to
 // 0x2a8) but not yet expressed (see carai.h / bonusai.h). Slot 27 (0x455d10) was folded by the linker into a
 // copy in another unit.
 //
 // cAISupervisor::FUN_004b60d0 creates one of these by class name and then fills in m_supervisor,
-// m_car and m_unk0x64. aitrack.h's sAIAgent is cAIAgent; FUN_004b6fa0, FUN_004b7250 and
+// m_car and m_unk0x64. aitrack.h's sAIAgent is cAIObject; FUN_004b6fa0, FUN_004b7250 and
 // FUN_004b73d0 are members of it that were compiled into the AI supervisor unit (aitrack.cpp).
 
 class cAISupervisor;
@@ -70,9 +70,9 @@ struct sAIEventData {
 // exists in the original (it is never constructed on its own). cCarAIObject / cBonusAIObject (carai.h /
 // bonusai.h) share this layout and slots 26 / 27 too but are still declared on cObject (see their headers).
 // SIZE 0x2e0
-class cAIAgent : public cObject {
+class cAIObject : public cObject {
 public:
-	cAIAgent(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
+	cAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0) {}
 
 	virtual void FUN_004a2f10();           // slot 4: copies the AI skill into 0x240 / 0x24c, then VTable0x50 (0x459950)
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
@@ -148,7 +148,7 @@ public:
 
 // SIZE 0x2e8
 // VTABLE: LEGORACERS2 0x531f30
-class cAIController : public cAIAgent {
+class cAIController : public cAIObject {
 public:
 	cAIController(sObjectDesc* p_desc); // 0x453480
 

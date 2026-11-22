@@ -149,7 +149,7 @@ struct sDpnPlayer {
 	char m_name[0x20];               // 0x08
 	int m_isHost;                    // 0x28 1 when the player is the host
 	char m_unk0x2c[0x18];            // 0x2c
-	cControllerRecord* m_record;     // 0x44
+	cController* m_record;     // 0x44
 	volatile unsigned int m_seqA[64]; // 0x48
 	volatile unsigned int m_seqB[64]; // 0x148
 	volatile int m_seqBIndex;        // 0x248
@@ -311,7 +311,7 @@ public:
 	int m_gameFlag;                       // 0xd8
 	int m_enabled;                        // 0xdc networked game active
 	unsigned int m_waitFrame;             // 0xe0
-	cControllerRecord* m_waitRecord;      // 0xe4
+	cController* m_waitRecord;      // 0xe4
 	sDpnPlayer* m_waitPlayer;             // 0xe8
 	int m_unk0xec;                        // 0xec
 	cNetHandleTable m_handles;            // 0xf0
@@ -349,11 +349,11 @@ public:
 	virtual int FUN_004b27d0();                          // 0x60 local game player id
 	virtual int FUN_004b27f0();                          // 0x64 host game player id
 	virtual void FUN_004b2830(int* p_ids, int* p_count); // 0x68 player ids
-	virtual void FUN_004b2870(int p_id, cControllerRecord* p_record); // 0x6c attach a controller record
-	virtual void FUN_004f4190(cControllerRecord* p_record, sControllerState* p_state, unsigned int p_frame); // 0x70 send input
-	virtual void FUN_004f4450(cControllerRecord* p_record, int p_value); // 0x74
-	virtual int FUN_004f46a0(cControllerRecord* p_record, unsigned int p_frame); // 0x78
-	virtual void FUN_004f4710(cControllerRecord* p_record, unsigned int p_frame); // 0x7c
+	virtual void FUN_004b2870(int p_id, cController* p_record); // 0x6c attach a controller record
+	virtual void FUN_004f4190(cController* p_record, sControllerState* p_state, unsigned int p_frame); // 0x70 send input
+	virtual void FUN_004f4450(cController* p_record, int p_value); // 0x74
+	virtual int FUN_004f46a0(cController* p_record, unsigned int p_frame); // 0x78
+	virtual void FUN_004f4710(cController* p_record, unsigned int p_frame); // 0x7c
 	virtual int FUN_004b1520();                          // 0x80 networked game active
 	virtual void FUN_004b1530(int p_value);              // 0x84
 

@@ -68,7 +68,7 @@ public:
 	int m_unk0x4d0; // 0x4d0 detail level
 };
 
-// Particle spawner at g_unk0x55449c->m_unk0x64: cUnk0x4731f0::FUN_00474170 (effectsmanager.h).
+// Particle spawner at g_unk0x55449c->m_unk0x64: cExplosionManager::FUN_00474170 (effectsmanager.h).
 
 
 extern float g_unk0x579114;

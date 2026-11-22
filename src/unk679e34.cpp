@@ -52,11 +52,11 @@ void sContact::FUN_004b96f0(const sVec3* p_offset, cMobileBody* p_a, cMobileBody
 void FUN_004b95e0()
 {
 	if (!pCollisionSystem) {
-		pCollisionSystem = new cUnk0x535fa0;
+		pCollisionSystem = new ciCollisionSystem;
 	}
 
 	if (!g_unk0x679e38) {
-		g_unk0x679e38 = new cUnk0x679e38(0x20, &sVec3C(0.0f, 0.0f, 0.0f), 725.0f, 15000, 0x100, 0x80);
+		g_unk0x679e38 = new scPartitioner(0x20, &sVec3C(0.0f, 0.0f, 0.0f), 725.0f, 15000, 0x100, 0x80);
 	}
 
 	if (!pCollisionManager) {
@@ -79,7 +79,7 @@ int FUN_004b9810(int p_a, cUnk0x54* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9830
-void FUN_004b9830(cUnk0x4d7eb0* p_body)
+void FUN_004b9830(cCollisionObject* p_body)
 {
 	FUN_004b95e0();
 	pCollisionSystem->FUN_004f4df0(p_body);
@@ -88,14 +88,14 @@ void FUN_004b9830(cUnk0x4d7eb0* p_body)
 // FUNCTION: LEGORACERS2 0x4b9850
 void FUN_004b9850(int p_a)
 {
-	pCollisionSystem->FUN_004f4e00((cUnk0x4d7eb0*) p_a);
+	pCollisionSystem->FUN_004f4e00((cCollisionObject*) p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9870
 void FUN_004b9870(int* p_a)
 {
 	FUN_004b95e0();
-	pCollisionSystem->FUN_004f4dc0((cUnk0x4d7eb0**) p_a);
+	pCollisionSystem->FUN_004f4dc0((cCollisionObject**) p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9890
@@ -119,9 +119,9 @@ void FUN_004b98d0(cUnk0x4fa8f0** p_shell, int p_a, int p_b, int p_c, int p_d)
 	pCollisionSystem->FUN_004f4ff0(p_shell, p_a, p_b, p_c, p_d);
 }
 
-// A thiscall method of cUnk0x535fa0 that ignores this (callers load pCollisionSystem into ecx).
+// A thiscall method of ciCollisionSystem that ignores this (callers load pCollisionSystem into ecx).
 // FUNCTION: LEGORACERS2 0x4b9900
-int* cUnk0x535fa0::FUN_004b9900(int* p_out, int p_value)
+int* ciCollisionSystem::FUN_004b9900(int* p_out, int p_value)
 {
 	// The original's early exit keeps its own `ret 8` (the `return 0` block existed when the jump optimiser ran,
 	// see notes/vc6_layout.md C): the function returns the pointer. Callers ignore the value.

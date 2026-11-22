@@ -6,34 +6,34 @@
 
 // Unit 0x498400-0x498540. 0x498400/0x498410 are the maths.h initialiser.
 
-// Same code as cBonusXalax::VTable0x60 (0x4983b0): the original's cBonusMars vtable points at it.
-void cBonusMars::VTable0x60()
+// Same code as cCarCrazeBonusGame::VTable0x60 (0x4983b0): the original's cMarsBonusGame vtable points at it.
+void cMarsBonusGame::VTable0x60()
 {
-	cBonusGame::VTable0x60();
+	cBonusGameManager::VTable0x60();
 
 	m_unk0x84 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\power crystals full.tga", 0, -1, 1, 1);
 	m_unk0x80 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\power crystals grey.tga", 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x498420
-cBonusMars::cBonusMars()
+cMarsBonusGame::cMarsBonusGame()
 {
 	m_unk0xdc = "game data\\common\\models\\pickups\\bonus_mars.md2";
 }
 
 // The deleting destructor 0x498440 is compiler-generated.
 // SYNTHETIC: LEGORACERS2 0x498440
-// cBonusMars::`scalar deleting destructor'
+// cMarsBonusGame::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x498460
-cBonusMars::~cBonusMars()
+cMarsBonusGame::~cMarsBonusGame()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x498470
-void cBonusMars::VTable0x54(int p_flag)
+void cMarsBonusGame::VTable0x54(int p_flag)
 {
-	cBonusGame::VTable0x54(p_flag);
+	cBonusGameManager::VTable0x54(p_flag);
 
 	if (p_flag) {
 		m_unk0x68 = 240.0f;
@@ -49,9 +49,9 @@ void cBonusMars::VTable0x54(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4984c0
-void cBonusMars::VTable0x58()
+void cMarsBonusGame::VTable0x58()
 {
-	cBonusGame::VTable0x58();
+	cBonusGameManager::VTable0x58();
 
 	if (m_unk0x7c) {
 		m_unk0x58 = 10;

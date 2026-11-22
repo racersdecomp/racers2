@@ -10,9 +10,9 @@
 // is a guess.
 // SIZE 0xdc
 // VTABLE: LEGORACERS2 0x531120
-class cImpactSounds : public cObject {
+class cCollisionSFXManager : public cObject {
 public:
-	cImpactSounds(sObjectDesc* p_desc);
+	cCollisionSFXManager(sObjectDesc* p_desc);
 
 	void FUN_004a2f10();
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

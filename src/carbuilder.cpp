@@ -14,7 +14,7 @@ static const float c_pi = 3.1415927f;
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbuilderscreen.h"
-inline int cCarBuilderChassis::FUN_0046a200(sFileName* p_name) { return ((cCarBuilderScreen*) this)->FUN_0046a200((const char*) p_name); }
+inline int cCarBuilderChassis::FUN_0046a200(sFileName* p_name) { return ((cCarBuilderManager*) this)->FUN_0046a200((const char*) p_name); }
 
 // 0x401000 / 0x401010: dynamic initialiser of this unit's copy of g_twoPi (maths.h).
 
@@ -51,8 +51,8 @@ sBrickFileList UniqueBrickNamesWorldSpecific;
 // GLOBAL: LEGORACERS2 0x5533c0
 sSpecialBrickFileList UniqueBrickNamesWorldSpecificSpecial;
 
-// Shows a brick (cCarBuilderBrick::FUN_inline_Show) through a reference to its flags.
-inline void FUN_inline_ShowBrick(cCarBuilderBrick* p_brick)
+// Shows a brick (cLegoBrickObject::FUN_inline_Show) through a reference to its flags.
+inline void FUN_inline_ShowBrick(cLegoBrickObject* p_brick)
 {
 	unsigned int& flags = p_brick->m_flags;
 	if ((flags & 8) != 8) {
@@ -157,9 +157,9 @@ inline void FUN_inline_SlOrFlags(unsigned int* p_flags, unsigned int p_bits)
 
 // Creates the bricks and pegs of the builder.
 // FUNCTION: LEGORACERS2 0x4011b0
-void cCarBuilder::FUN_004a2f10()
+void cBrickManager::FUN_004a2f10()
 {
-	m_uniqueBricks = *(cUniqueBricks**) ((char*) FUN_inline_Unk554470() + 0x74);
+	m_uniqueBricks = *(cLegoUniqueBlocks**) ((char*) FUN_inline_Unk554470() + 0x74);
 	for (int i = 0; i < 5; i++) {
 		if (m_worlds & (1 << i)) {
 			m_uniqueBricks->FUN_00404f90(i, &g_uniqueBricksGeneric, &(&UniqueBrickNamesWorldSpecific.m_sandy)[i], &sFileName(g_unk0x553888));
@@ -172,7 +172,7 @@ void cCarBuilder::FUN_004a2f10()
 	m_currentBrick = 0;
 	m_held = -1;
 	m_heldBrick = 0;
-	m_bricks = (cCarBuilderBrick**) cMemManager::GetInstance()->Alloc(0x90, "lego brick array in brickmanager");
+	m_bricks = (cLegoBrickObject**) cMemorySystem::GetInstance()->Alloc(0x90, "lego brick array in brickmanager");
 	m_unk0x1a4 = 0;
 	int n = 0x24;
 	do {
@@ -187,7 +187,7 @@ void cCarBuilder::FUN_004a2f10()
 		*(sFileName*) desc.m_model = g_wheelModels[w];
 		for (int k = 0; k < 4; k++) {
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
-			m_pegs[w][k] = (cCarBuilderBrick*) object;
+			m_pegs[w][k] = (cLegoBrickObject*) object;
 			object->FUN_004a2f10();
 			FUN_inline_SlOrFlags(&m_pegs[w][k]->m_flags, 0x400000);
 		}
@@ -198,7 +198,7 @@ void cCarBuilder::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x401420
-void cCarBuilder::FUN_004a2fe0()
+void cBrickManager::FUN_004a2fe0()
 {
 	cObject::FUN_004a2fe0();
 	FUN_004020f0();
@@ -211,17 +211,17 @@ void cCarBuilder::FUN_004a2fe0()
 
 	int k = 0x8c;
 	do {
-		FUN_004042a0(*(cCarBuilderBrick**) ((char*) m_bricks + k));
+		FUN_004042a0(*(cLegoBrickObject**) ((char*) m_bricks + k));
 		k -= 4;
 	} while (k >= 0);
 
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	mm->Free(m_bricks);
 }
 
 // Moves or rotates the brick being held by one step according to the controller.
 // FUNCTION: LEGORACERS2 0x401490
-void cCarBuilder::FUN_00401490(int p_unused, sBrickInput* p_input)
+void cBrickManager::FUN_00401490(int p_unused, sBrickInput* p_input)
 {
 	if (m_current < 0 || m_current == m_held) {
 		return;
@@ -309,7 +309,7 @@ void cCarBuilder::FUN_00401490(int p_unused, sBrickInput* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x4016c0
-int cCarBuilder::FUN_004016c0(int p_brick, int p_rot)
+int cBrickManager::FUN_004016c0(int p_brick, int p_rot)
 {
 	if (p_brick >= m_uniqueBricks->m_unk0x27a0c) {
 		return 0;
@@ -319,7 +319,7 @@ int cCarBuilder::FUN_004016c0(int p_brick, int p_rot)
 		return 0;
 	}
 
-	cCarBuilderBrick* brick = m_currentBrick;
+	cLegoBrickObject* brick = m_currentBrick;
 	sUnk0x48Inner* model = m_uniqueBricks->FUN_00404fd0(p_brick, p_rot);
 	if (brick == m_heldBrick) {
 		if (m_uniqueBricks->m_bricks[p_brick].m_category != 0) {
@@ -344,10 +344,10 @@ int cCarBuilder::FUN_004016c0(int p_brick, int p_rot)
 // is a chassis (category 0) the pegs under it are moved into place. Then looks for the next brick
 // that can be placed (at most 0x65 tries).
 // FUNCTION: LEGORACERS2 0x401830
-int cCarBuilder::FUN_00401830(int p_brick, int p_rot)
+int cBrickManager::FUN_00401830(int p_brick, int p_rot)
 {
 	int i = 0;
-	cCarBuilderBrick** bricks = m_bricks;
+	cLegoBrickObject** bricks = m_bricks;
 	for (; i < m_numBricks; i++, bricks++) {
 		if (!((*bricks)->m_state & 0x10)) {
 			goto found;
@@ -433,7 +433,7 @@ found:
 				pos.m_x = base.m_x + pos.m_x;
 				pos.m_y = base.m_y + pos.m_y;
 				pos.m_z = base.m_z + pos.m_z;
-				cCarBuilderBrick* peg = m_pegs[info->m_row][j];
+				cLegoBrickObject* peg = m_pegs[info->m_row][j];
 				cUnk0x54* pegBase = (cUnk0x54*) ((char*) peg + 0x58);
 				pegBase->SetPos(&pos);
 				if (j & 1) {
@@ -467,7 +467,7 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x401b80
-void cCarBuilder::FUN_00401b80()
+void cBrickManager::FUN_00401b80()
 {
 	if (m_current >= 0) {
 		if (m_current != m_held) {
@@ -481,7 +481,7 @@ void cCarBuilder::FUN_00401b80()
 }
 
 // FUNCTION: LEGORACERS2 0x401bd0
-int cCarBuilder::FUN_00401bd0()
+int cBrickManager::FUN_00401bd0()
 {
 	int cur = m_current;
 	if (cur < 0) {
@@ -515,7 +515,7 @@ int cCarBuilder::FUN_00401bd0()
 }
 
 // FUNCTION: LEGORACERS2 0x401cb0
-void cCarBuilder::FUN_00401cb0(int p_step)
+void cBrickManager::FUN_00401cb0(int p_step)
 {
 	if (m_numActive == 0) {
 		return;
@@ -529,9 +529,9 @@ void cCarBuilder::FUN_00401cb0(int p_step)
 		}
 	}
 
-	cCarBuilderBrick* brick;
+	cLegoBrickObject* brick;
 	int count = m_numBricks;
-	cCarBuilderBrick** bricks = m_bricks;
+	cLegoBrickObject** bricks = m_bricks;
 	do {
 		cur += p_step;
 		if (cur >= count) {
@@ -558,7 +558,7 @@ void cCarBuilder::FUN_00401cb0(int p_step)
 }
 
 // FUNCTION: LEGORACERS2 0x401db0
-void cCarBuilder::FUN_00401db0(const sVec3* p_pos, int p_offset)
+void cBrickManager::FUN_00401db0(const sVec3* p_pos, int p_offset)
 {
 	if (m_current >= 0) {
 		m_currentBrick->FUN_00403850(p_pos);
@@ -571,7 +571,7 @@ void cCarBuilder::FUN_00401db0(const sVec3* p_pos, int p_offset)
 }
 
 // FUNCTION: LEGORACERS2 0x401e00
-void cCarBuilder::FUN_00401e00(int p_dx, int p_dy, int p_dz)
+void cBrickManager::FUN_00401e00(int p_dx, int p_dy, int p_dz)
 {
 	if (m_current >= 0 && m_current != m_held) {
 		sVec3 delta;
@@ -588,10 +588,10 @@ void cCarBuilder::FUN_00401e00(int p_dx, int p_dy, int p_dz)
 }
 
 // FUNCTION: LEGORACERS2 0x401e90
-void cCarBuilder::FUN_00401e90(int p_step)
+void cBrickManager::FUN_00401e90(int p_step)
 {
 	if (m_current >= 0 && m_current != m_held) {
-		cCarBuilderBrick* brick = m_currentBrick;
+		cLegoBrickObject* brick = m_currentBrick;
 		int id = brick->m_unk0xcc;
 		int rot = brick->m_unk0xd0 + p_step;
 		if (rot < 0) {
@@ -607,7 +607,7 @@ void cCarBuilder::FUN_00401e90(int p_step)
 }
 
 // FUNCTION: LEGORACERS2 0x401ee0
-void cCarBuilder::FUN_00401ee0()
+void cBrickManager::FUN_00401ee0()
 {
 	int i;
 	int j;
@@ -633,9 +633,9 @@ void cCarBuilder::FUN_00401ee0()
 }
 
 // FUNCTION: LEGORACERS2 0x401f80
-int cCarBuilder::FUN_00401f80(sVec3* p_out, int p_absolute)
+int cBrickManager::FUN_00401f80(sVec3* p_out, int p_absolute)
 {
-	cCarBuilderBrick* brick;
+	cLegoBrickObject* brick;
 	if (m_hasCar != 0) {
 		brick = m_car[m_carCount - 1];
 	} else {
@@ -659,7 +659,7 @@ int cCarBuilder::FUN_00401f80(sVec3* p_out, int p_absolute)
 }
 
 // FUNCTION: LEGORACERS2 0x402050
-int cCarBuilder::FUN_00402050()
+int cBrickManager::FUN_00402050()
 {
 	if (m_current < 0) {
 		return -1;
@@ -669,16 +669,16 @@ int cCarBuilder::FUN_00402050()
 }
 
 // FUNCTION: LEGORACERS2 0x402070
-void cCarBuilder::FUN_00402070()
+void cBrickManager::FUN_00402070()
 {
 	m_voxelCount = m_dims.m_z * m_dims.m_y * m_dims.m_x;
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	m_voxels = (unsigned char*) mm->Alloc(m_voxelCount, "Voxel array for brick builder collision");
 	FUN_004020c0();
 }
 
 // FUNCTION: LEGORACERS2 0x4020c0
-void cCarBuilder::FUN_004020c0()
+void cBrickManager::FUN_004020c0()
 {
 	unsigned char* p = m_voxels;
 	for (int i = 0; i < m_voxelCount; i++, p++) {
@@ -687,14 +687,14 @@ void cCarBuilder::FUN_004020c0()
 }
 
 // FUNCTION: LEGORACERS2 0x4020f0
-void cCarBuilder::FUN_004020f0()
+void cBrickManager::FUN_004020f0()
 {
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	mm->Free(m_voxels);
 }
 
 // FUNCTION: LEGORACERS2 0x402110
-int cCarBuilder::FUN_00402110()
+int cBrickManager::FUN_00402110()
 {
 	if (m_current < 0) {
 		return 0;
@@ -721,7 +721,7 @@ int cCarBuilder::FUN_00402110()
 }
 
 // FUNCTION: LEGORACERS2 0x4021d0
-void cCarBuilder::FUN_004021d0()
+void cBrickManager::FUN_004021d0()
 {
 	if (m_current >= 0) {
 		int brick = m_currentBrick->m_unk0xcc;
@@ -733,7 +733,7 @@ void cCarBuilder::FUN_004021d0()
 }
 
 // FUNCTION: LEGORACERS2 0x402220
-void cCarBuilder::FUN_00402220(const sVec3* p_pos, int p_flag)
+void cBrickManager::FUN_00402220(const sVec3* p_pos, int p_flag)
 {
 	if (m_current >= 0) {
 		sVec3 pos;
@@ -761,18 +761,18 @@ void cCarBuilder::FUN_00402220(const sVec3* p_pos, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x402350
-void cCarBuilder::FUN_00402350(int p_brick, int p_rot, sBrickCell* p_cell, int p_add)
+void cBrickManager::FUN_00402350(int p_brick, int p_rot, sBrickCell* p_cell, int p_add)
 {
 	int step = (p_add != 0) ? 1 : -1;
 	int box[6];
 	FUN_00402680(p_brick, p_rot, p_cell, box);
-	cCarBuilderBrick** bricks = m_bricks;
+	cLegoBrickObject** bricks = m_bricks;
 	int i = 0;
 	if (i < m_numBricks) {
 		sBrickCell* cell = m_cells;
 		do {
 			if (i != m_current) {
-				cCarBuilderBrick* other = *bricks;
+				cLegoBrickObject* other = *bricks;
 				if (other->m_state & 0x10) {
 					int id;
 					id = other->m_unk0xcc;
@@ -795,9 +795,9 @@ void cCarBuilder::FUN_00402350(int p_brick, int p_rot, sBrickCell* p_cell, int p
 }
 
 // FUNCTION: LEGORACERS2 0x402470
-int cCarBuilder::FUN_00402470(int p_brickA, int p_rotA, sBrickCell* p_cellA, int p_brickB, int p_rotB, sBrickCell* p_cellB)
+int cBrickManager::FUN_00402470(int p_brickA, int p_rotA, sBrickCell* p_cellA, int p_brickB, int p_rotB, sBrickCell* p_cellB)
 {
-	cCarBuilderCollision* collision = m_uniqueBricks->m_collision;
+	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
 	for (int n = 0; n < 0x69; n++) {
 		((int*) g_unk0x553640)[n] = 0;
 	}
@@ -837,7 +837,7 @@ int cCarBuilder::FUN_00402470(int p_brickA, int p_rotA, sBrickCell* p_cellA, int
 }
 
 // FUNCTION: LEGORACERS2 0x402680
-void cCarBuilder::FUN_00402680(int p_brick, int p_rot, sBrickCell* p_cell, int* p_out)
+void cBrickManager::FUN_00402680(int p_brick, int p_rot, sBrickCell* p_cell, int* p_out)
 {
 	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
 	sBrickCell origin;
@@ -853,7 +853,7 @@ void cCarBuilder::FUN_00402680(int p_brick, int p_rot, sBrickCell* p_cell, int* 
 }
 
 // FUNCTION: LEGORACERS2 0x402770
-void cCarBuilder::FUN_00402770(const sVec3* p_pos, sBrickCell* p_cell)
+void cBrickManager::FUN_00402770(const sVec3* p_pos, sBrickCell* p_cell)
 {
 	sVec3 d = *p_pos;
 	d -= m_origin;
@@ -868,7 +868,7 @@ void cCarBuilder::FUN_00402770(const sVec3* p_pos, sBrickCell* p_cell)
 }
 
 // FUNCTION: LEGORACERS2 0x402820
-void cCarBuilder::FUN_00402820(sVec3* p_pos, sBrickCell* p_cell)
+void cBrickManager::FUN_00402820(sVec3* p_pos, sBrickCell* p_cell)
 {
 	int dx = p_cell->m_x - m_originCell.m_x;
 	int dy = p_cell->m_y - m_originCell.m_y;
@@ -880,7 +880,7 @@ void cCarBuilder::FUN_00402820(sVec3* p_pos, sBrickCell* p_cell)
 }
 
 // FUNCTION: LEGORACERS2 0x4028b0
-void cCarBuilder::FUN_004028b0(int p_brick, int p_rot, sBrickCell* p_cell)
+void cBrickManager::FUN_004028b0(int p_brick, int p_rot, sBrickCell* p_cell)
 {
 	int box[6];
 	FUN_00402680(p_brick, p_rot, p_cell, box);
@@ -888,7 +888,7 @@ void cCarBuilder::FUN_004028b0(int p_brick, int p_rot, sBrickCell* p_cell)
 	size.m_x = (char) box[3] - (char) box[0] + 1;
 	size.m_y = (char) box[4] - (char) box[1] + 1;
 	size.m_z = (char) box[5] - (char) box[2] + 1;
-	cCarBuilderCollision* collision = m_uniqueBricks->m_collision;
+	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
 	unsigned char* p = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
 	sBrickCell* cell = (sBrickCell*) &p_cell;
 	cell->m_x = 0;
@@ -920,7 +920,7 @@ void cCarBuilder::FUN_004028b0(int p_brick, int p_rot, sBrickCell* p_cell)
 }
 
 // FUNCTION: LEGORACERS2 0x402a10
-void cCarBuilder::FUN_00402a10(int p_brick, int p_rot, sBrickCell* p_cell)
+void cBrickManager::FUN_00402a10(int p_brick, int p_rot, sBrickCell* p_cell)
 {
 	int box[6];
 	FUN_00402680(p_brick, p_rot, p_cell, box);
@@ -928,7 +928,7 @@ void cCarBuilder::FUN_00402a10(int p_brick, int p_rot, sBrickCell* p_cell)
 	size.m_x = (char) box[3] - (char) box[0] + 1;
 	size.m_y = (char) box[4] - (char) box[1] + 1;
 	size.m_z = (char) box[5] - (char) box[2] + 1;
-	cCarBuilderCollision* collision = m_uniqueBricks->m_collision;
+	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
 	unsigned char* p = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
 	sBrickCell* cell = (sBrickCell*) &p_cell;
 	cell->m_x = 0;
@@ -963,7 +963,7 @@ void cCarBuilder::FUN_00402a10(int p_brick, int p_rot, sBrickCell* p_cell)
 }
 
 // FUNCTION: LEGORACERS2 0x402b70
-int cCarBuilder::FUN_00402b70(int p_brick, int p_rot, sBrickCell* p_cell)
+int cBrickManager::FUN_00402b70(int p_brick, int p_rot, sBrickCell* p_cell)
 {
 	int result = 4;
 	int box[6];
@@ -981,7 +981,7 @@ int cCarBuilder::FUN_00402b70(int p_brick, int p_rot, sBrickCell* p_cell)
 	size.m_x = (char) box[3] - (char) box[0] + 1;
 	size.m_y = (char) box[4] - (char) box[1] + 1;
 	size.m_z = (char) box[5] - (char) box[2] + 1;
-	cCarBuilderCollision* collision = m_uniqueBricks->m_collision;
+	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
 	unsigned char* p = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
 	sBrickCell cell;
 	cell.m_x = 0;
@@ -1017,7 +1017,7 @@ int cCarBuilder::FUN_00402b70(int p_brick, int p_rot, sBrickCell* p_cell)
 // fits), 2 (fits, but only at the top), 3, or 4 (fits and is supported). The cell is written back
 // when p_commit is set, or when it reached the grid height.
 // FUNCTION: LEGORACERS2 0x402d70
-int cCarBuilder::FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_commit)
+int cBrickManager::FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_commit)
 {
 	int result = 0;
 	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
@@ -1086,7 +1086,7 @@ int cCarBuilder::FUN_00402d70(int p_brick, int p_rot, sBrickCell* p_cell, int p_
 
 // Counts the supported cells under the brick; returns 1 when there is at least one.
 // FUNCTION: LEGORACERS2 0x402eb0
-int cCarBuilder::FUN_00402eb0(int p_brick, int p_rot, sBrickCell* p_cell)
+int cBrickManager::FUN_00402eb0(int p_brick, int p_rot, sBrickCell* p_cell)
 {
 	sBrickCollisionHeader* header = m_uniqueBricks->m_collision->m_headers[p_brick];
 	int box[6];
@@ -1097,7 +1097,7 @@ int cCarBuilder::FUN_00402eb0(int p_brick, int p_rot, sBrickCell* p_cell)
 			first = 1;
 		}
 		unsigned char* voxels = m_voxels;
-		cCarBuilderCollision* collision = m_uniqueBricks->m_collision;
+		cBrickCollisionData* collision = m_uniqueBricks->m_collision;
 		sBrickCell size;
 		unsigned char limit;
 		if (p_rot & 1) {
@@ -1146,15 +1146,15 @@ static inline sSavedCarBrick* FUN_inline_LastBrick(sSavedCar* p_car)
 }
 
 // FUNCTION: LEGORACERS2 0x403060
-void cCarBuilder::FUN_00403060(int p_save)
+void cBrickManager::FUN_00403060(int p_save)
 {
-	cCarBuilderBrick* last = m_car[m_carCount - 1];
+	cLegoBrickObject* last = m_car[m_carCount - 1];
 	sVec3 first = *last->GetPos();
 	m_saved.m_version = 0x13;
 	m_saved.m_count = m_carCount;
 	sSavedCarBrick* saved = m_saved.m_bricks;
 	for (int i = 0; i < m_carCount; i++, saved++) {
-		cCarBuilderBrick* brick = m_car[i];
+		cLegoBrickObject* brick = m_car[i];
 		saved->m_pos = *brick->GetPos();
 		saved->m_pos -= first;
 		saved->m_brick = brick->m_unk0xcc;
@@ -1174,7 +1174,7 @@ void cCarBuilder::FUN_00403060(int p_save)
 }
 
 // FUNCTION: LEGORACERS2 0x4031e0
-void cCarBuilder::FUN_004031e0(sSavedCar* p_car)
+void cBrickManager::FUN_004031e0(sSavedCar* p_car)
 {
 	sVec3 lo;
 	sVec3 hi;
@@ -1230,7 +1230,7 @@ void FUN_00403380(const char* p_name, void* p_buf)
 }
 
 // FUNCTION: LEGORACERS2 0x4033c0
-void cCarBuilder::FUN_004033c0()
+void cBrickManager::FUN_004033c0()
 {
 	m_carCount = m_numActive;
 	for (int i = 0; i < m_carCount; i++) {

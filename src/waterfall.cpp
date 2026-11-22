@@ -237,7 +237,7 @@ void cWaterFall::FUN_004ce7a0(int p_unused)
 		for (g = 0; g < model->m_numGroups; g++) {
 			sModelGroup* group = &model->m_groups[g];
 			for (m = 0; m < group->m_numMeshes; m++) {
-				sModelMesh* mesh = &group->m_meshes[m];
+				cRenderGroup* mesh = &group->m_meshes[m];
 				*(unsigned char*) &mesh->m_flags.m_word |= 0x20;
 			}
 		}
@@ -413,7 +413,7 @@ static inline void FUN_inline_WfWrap(float& p_total, float& p_step)
 void cWaterFall::FUN_004cef80()
 {
 	sModelGroup* group = m_target->m_unk0x48->m_unk0x08->FUN_inline_FindGroup(1);
-	sModelMesh* meshes = group ? group->m_meshes : 0;
+	cRenderGroup* meshes = group ? group->m_meshes : 0;
 	cWaterFallVertices* vertices = (cWaterFallVertices*) meshes->m_unk0x0c;
 	float u;
 	float v;
@@ -741,9 +741,9 @@ void cWaterFall::FUN_004aa790()
 
 			cObject* second = m_target2;
 			int detail = 1;
-			cUnk0x48* instance = m_target->m_unk0x48;
+			cRenderObject* instance = m_target->m_unk0x48;
 			if (instance) {
-				detail = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&instance->m_pos) - 2;
+				detail = ((cRenderer*) gpRenderer)->FUN_004bdf00(&instance->m_pos) - 2;
 			}
 
 			if (second) {
@@ -757,7 +757,7 @@ void cWaterFall::FUN_004aa790()
 				detail = 0;
 			}
 
-			((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, detail);
+			((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, detail);
 		}
 	}
 }
@@ -879,7 +879,7 @@ void cSteamPoint::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 	m_texture = FUN_inline_EffectView()->FUN_004c0b70("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	m_particles = (sUnk0x67a318Node**) mm->Alloc(m_numParticles << 2, "Steam point particles");
 	int i = 0;
 	sUnk0x67a318Node** p = m_particles;
@@ -923,7 +923,7 @@ void cSteamPoint::FUN_004a2fe0()
 	}
 
 	m_numParticles = 0;
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	mm->Free(m_particles);
 	m_particles = 0;
 	FUN_inline_EffectView()->FUN_004c0ee0(m_texture, 1);
@@ -1046,8 +1046,8 @@ void cSteamPoint::FUN_004aa790()
 			return;
 		}
 
-		int detail = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&m_desc.m_pos);
-		((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, detail);
+		int detail = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_desc.m_pos);
+		((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, detail);
 	}
 }
 

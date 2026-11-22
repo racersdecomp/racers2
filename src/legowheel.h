@@ -58,8 +58,8 @@ struct sWheelImpulse {
 // The skid-mark / dust trail state of one wheel (0x18 bytes, at +0x2b0): two handles into the effects
 // manager's trail lists (-1 = none) and the tuning values.
 // SIZE 0x18
-struct sWheelEffect {
-	sWheelEffect(float p_a, float p_b, float p_c, float p_d); // 0x44c2d0
+struct cLegoTyreMarks {
+	cLegoTyreMarks(float p_a, float p_b, float p_c, float p_d); // 0x44c2d0
 	float FUN_0044c300(float p_speed);                        // speed -> 0..1 fade
 	void FUN_0044c340(sVec3* p_pos, sVec3* p_dir, unsigned char* p_colour, float p_speed); // skid mark
 	void FUN_0044c4b0();                                       // end the skid mark
@@ -104,7 +104,7 @@ public:
 	sVec3 m_unk0x294;      // 0x294
 	sVec3 m_unk0x2a0;      // 0x2a0
 	int m_unk0x2ac;        // 0x2ac frames left of the "special surface" state
-	sWheelEffect m_unk0x2b0; // 0x2b0
+	cLegoTyreMarks m_unk0x2b0; // 0x2b0
 };
 
 #endif // LEGOWHEEL_H

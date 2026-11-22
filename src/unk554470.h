@@ -13,12 +13,12 @@ class cNetSound;          // gamenet.h
 class cUnk0x554470 {
 public:
 	int FUN_inline_GetState() { return m_unk0x58; }
-	int FUN_00427e90(); // cGameFlow methods (gameflow.h; inline in cutscene.cpp)
+	int FUN_00427e90(); // cSecondaryManager methods (gameflow.h; inline in cutscene.cpp)
 	int FUN_00427ea0();
 	void FUN_00428650() { FUN_inline_Hud()->FUN_00428650(); } // (bonusgame.cpp)
 	void FUN_00427e40(float* p_a, int p_b, int p_c, int p_d, int p_e, int p_f) { FUN_inline_Hud()->FUN_00427e40((int) p_a, p_b, p_c, p_d, p_e, p_f); }
 
-	// The object is cGameFlow (gameflow.h, = cHudResources); this view forwards to it.
+	// The object is cSecondaryManager (gameflow.h, = cHudResources); this view forwards to it.
 	cHudResources* FUN_inline_Hud() { return (cHudResources*) this; }
 	void FUN_00427d90(int p_a) { FUN_inline_Hud()->FUN_00427d90(p_a); }
 	int FUN_004290b0(void** p_ptr) { return FUN_inline_Hud()->FUN_004290b0((cObject**) p_ptr); }

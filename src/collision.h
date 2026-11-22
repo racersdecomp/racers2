@@ -10,15 +10,15 @@ class cUnk0x54;
 // Placeholders for classes decompiled elsewhere (bodies in the stubs copy)
 // ---------------------------------------------------------------------------
 
-// cUnk0x4d7eb0 (collision body), cUnk0x4d7bc0 (collision model) and cUnk0x505300 (oriented box):
+// cCollisionObject (collision body), cCollisionShell (collision model) and scOBox (oriented box):
 // collisionbody.h.
 
-// Data handed to the list walk in cUnk0x535fa0::VTable0x18.
+// Data handed to the list walk in ciCollisionSystem::VTable0x18.
 struct sUnk0x4f4c50 {
-	cUnk0x4d7eb0* m_body; // 0x00
+	cCollisionObject* m_body; // 0x00
 };
 
-// Object whose position (at 0x04) is moved by cUnk0x535fa0::VTable0x1c.
+// Object whose position (at 0x04) is moved by ciCollisionSystem::VTable0x1c.
 struct sUnk0x4f4eb0 {
 	int m_unk0x00; // 0x00
 	sVec3 m_pos;   // 0x04
@@ -38,8 +38,8 @@ public:
 	virtual int VTable0x04(cContactBuffer** p_out) = 0;
 	virtual int VTable0x08(sVec3* p_centre, float p_radius, int p_a) = 0;
 	virtual int VTable0x0c(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result) = 0;
-	virtual void VTable0x10(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c) = 0;
-	virtual void VTable0x14(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c) = 0;
+	virtual void VTable0x10(cCollisionObject* p_body, int p_a, int p_b, int p_c) = 0;
+	virtual void VTable0x14(cCollisionObject* p_body, int p_a, int p_b, int p_c) = 0;
 	virtual void VTable0x18() = 0;
 	virtual float VTable0x1c(sUnk0x4f4eb0* p_object, sVec3* p_dir, float p_epsilon) = 0;
 
@@ -48,17 +48,17 @@ public:
 
 // VTABLE: LEGORACERS2 0x535fa0
 // SIZE 0x08
-class cUnk0x535fa0 : public cUnk0x535fc0 {
+class ciCollisionSystem : public cUnk0x535fc0 {
 public:
 	void VTable0x18();
-	void VTable0x14(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c);
-	void VTable0x10(cUnk0x4d7eb0* p_body, int p_a, int p_b, int p_c);
+	void VTable0x14(cCollisionObject* p_body, int p_a, int p_b, int p_c);
+	void VTable0x10(cCollisionObject* p_body, int p_a, int p_b, int p_c);
 	cUnk0x4fa8f0* FUN_004f4cc0(cUnk0x4fa8f0* p_buffer);
-	cUnk0x4d7eb0* FUN_004f4cf0(int p_model, cUnk0x54* p_owner);
+	cCollisionObject* FUN_004f4cf0(int p_model, cUnk0x54* p_owner);
 	cUnk0x4fa8f0* FUN_004f4d30(int p_source);                // "Creating a new terrain."
-	int FUN_004f4dc0(cUnk0x4d7eb0** p_body);                  // delete
-	void FUN_004f4df0(cUnk0x4d7eb0* p_body);
-	void FUN_004f4e00(cUnk0x4d7eb0* p_body);
+	int FUN_004f4dc0(cCollisionObject** p_body);                  // delete
+	void FUN_004f4df0(cCollisionObject* p_body);
+	void FUN_004f4e00(cCollisionObject* p_body);
 	int FUN_004f4e10(cUnk0x4fa8f0** p_buffer);                // free
 	int VTable0x04(cContactBuffer** p_out);
 	int VTable0x08(sVec3* p_centre, float p_radius, int p_a);

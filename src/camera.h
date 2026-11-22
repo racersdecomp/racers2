@@ -330,7 +330,7 @@ struct sUnk0x448750 {
 
 class cCamera;
 
-// The occlusion map g_unk0x67bafc (cUnk0x67bafc): occlusion.h.
+// The occlusion map g_unk0x67bafc (cOcclusionDeterminer): occlusion.h.
 #include "occlusion.h"
 extern float g_unk0x5790d4; // frame time
 

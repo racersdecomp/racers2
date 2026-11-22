@@ -25,9 +25,9 @@ struct sHudSprite {
 // (players), 0x10 pause menu, 0x20 menu boxes, 0x40 backgrounds, 0x80 circular menu, 0x100 cursors,
 // 0x200 loading screen.
 // SIZE 0x15ec
-class cGmObj0x90 {
+class cOverlayTextureManager {
 public:
-	cGmObj0x90();                       // 0x434240
+	cOverlayTextureManager();                       // 0x434240
 	void FUN_004342a0(void* p_owner);              // load the HUD graphics (numbers, weapon icons, map)
 	void FUN_00434b20(void* p_owner);              // release them
 	void FUN_00434bc0();                // load the text box pieces

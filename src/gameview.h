@@ -59,7 +59,7 @@ struct sHudColor {
 // profile.h's cUnk0x40b840.
 typedef cUnk0x40b840 cHudTexture;
 
-typedef sFont sHudFont;
+typedef cFont sHudFont;
 
 // Text description (sOverlayTextDesc in overlay.h).
 // SIZE 0x34
@@ -118,7 +118,7 @@ struct sHudSpriteDesc {
 	int m_layer;             // 0x50
 };
 
-// The sprite and text handles and the overlay manager are overlay.h's sOverlaySprite, cOverlayText
+// The sprite and text handles and the overlay manager are overlay.h's cOverlay, cTextString
 // and g_overlayManager (0x655228); sHudSpriteDesc / sHudTextDesc are views of sOverlaySpriteDesc /
 // sOverlayTextDesc with the constructor shapes these units need (cast when passing them).
 
@@ -147,7 +147,7 @@ extern sIdleDemo g_unk0x53e390[];
 // The game objects at 0x554470 and 0x5544a8 (only the members used here).
 // The object at 0x554470 (state, timer, options): cHudResources (hudwidget.h).
 
-// The Menu Manager at 0x5544a8 is frontend.h cFrontEnd (gmglobals.h).
+// The Menu Manager at 0x5544a8 is frontend.h cMenuManager (gmglobals.h).
 
 // The mode-4 object at 0x554474: sUnk0x554474 (startlights.h).
 
@@ -272,8 +272,8 @@ struct sPlayerInfo {
 };
 
 struct sGamePlayer {
-	inline sPlayerInfo* FUN_0044a520(int p_a); // = cAIObject::FUN_0044a520 (inline in pausescreen.cpp, textbox.cpp)
-	inline void FUN_0044abd0(int p_a);         // = cAIObject::FUN_0044abd0 (inline in frontend.cpp)
+	inline sPlayerInfo* FUN_0044a520(int p_a); // = cLegoRacer::FUN_0044a520 (inline in pausescreen.cpp, textbox.cpp)
+	inline void FUN_0044abd0(int p_a);         // = cLegoRacer::FUN_0044abd0 (inline in frontend.cpp)
 
 	char m_unk0x00[0x6c];
 	int m_unk0x6c; // 0x6c
@@ -282,15 +282,15 @@ struct sGamePlayer {
 // The mode objects at 0x55447c, 0x5544a0, 0x5544b0, 0x5544b4 and 0x5544bc (only the members used
 // here); 0x554478 is battlemanager.h cBattleManager (typedef cUnk0x554478 in gmglobals.h).
 
-// cUnk0x55447c (0x55447c, state at 0x58): foyerhotspot.h.
+// cFoyerManager (0x55447c, state at 0x58): foyerhotspot.h.
 
-// 0x5544a0 is cSecondaryFXManager; this view types its 0x58 as an int*.
+// 0x5544a0 is cSecondaryEffectsManager; this view types its 0x58 as an int*.
 struct sUnk0x5544a0View {
 	char m_unk0x00[0x58];
 	int* m_unk0x58; // 0x58
 };
 
-// The object at 0x5544b4 is cBonusGame (bonusgame.h).
+// The object at 0x5544b4 is cBonusGameManager (bonusgame.h).
 
 // The chat box at 0x5544b0 (sUnk0x5544b0, chatbox.h) is a cObject; this view names its 0x5c.
 class cUnk0x5544b0View : public cObject {
@@ -299,7 +299,7 @@ public:
 	int m_unk0x5c; // 0x5c
 };
 
-// The object at 0x5544bc is cReverbManager (reverb.h).
+// The object at 0x5544bc is cReverbAreaManager (reverb.h).
 
 extern int g_unk0x572f94;
 

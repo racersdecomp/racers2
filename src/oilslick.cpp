@@ -34,26 +34,26 @@ float k_unk0x533918 = 3.5f; // external linkage: stores through pointers may ali
 static float g_unk0x5758d8 = k_unk0x533918 * k_unk0x533918;
 
 // FUNCTION: LEGORACERS2 0x488970
-cOilSlick::cOilSlick(sGeneralMobileDesc* p_desc)
-	: cPickup(p_desc)
+cWeaponOilslick::cWeaponOilslick(sGeneralMobileDesc* p_desc)
+	: cLegoWeapon(p_desc)
 {
 	m_unk0x180 = 8;
 }
 
 // FUNCTION: LEGORACERS2 0x4889e0
-int cOilSlick::VTable0x50()
+int cWeaponOilslick::VTable0x50()
 {
 	return sizeof(*this);
 }
 
 // FUNCTION: LEGORACERS2 0x4889f0
-void cOilSlick::FUN_004a2f10()
+void cWeaponOilslick::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		m_unk0x194 = g_renderer->FUN_004c0b70("game data\\common\\effects\\common\\textures\\oilslick.tga", 0, -1, 1, 1);
 	}
 
-	cPickup::FUN_004a2f10();
+	cLegoWeapon::FUN_004a2f10();
 	sOilColour col;
 	col.m_r = col.m_g = col.m_b = col.m_a = FUN_inline_FloatToInt(255.0f);
 	m_quad.m_unk0x0c = m_unk0x194;
@@ -78,22 +78,22 @@ void cOilSlick::FUN_004a2f10()
 	FUN_inline_SetFlag(&m_flags, 2);
 }
 
-// Same code as cIceCrystal::FUN_004a2fe0 (0x485f90), which the original's vtable shares.
-void cOilSlick::FUN_004a2fe0()
+// Same code as cWeaponIcespikes::FUN_004a2fe0 (0x485f90), which the original's vtable shares.
+void cWeaponOilslick::FUN_004a2fe0()
 {
-	cPickup::FUN_004a2fe0();
+	cLegoWeapon::FUN_004a2fe0();
 	g_renderer->FUN_004c0ee0(m_unk0x194, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x488b00
-void cOilSlick::VTable0x58(int p_a)
+void cWeaponOilslick::VTable0x58(int p_a)
 {
-	cPickup::VTable0x58(p_a);
+	cLegoWeapon::VTable0x58(p_a);
 	m_state = 3;
 }
 
 // FUNCTION: LEGORACERS2 0x488b20
-void cOilSlick::VTable0x5c()
+void cWeaponOilslick::VTable0x5c()
 {
 	m_state = 4;
 	m_unk0x188 = 1;
@@ -107,9 +107,9 @@ void cOilSlick::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x488b70
-void cOilSlick::VTable0x60()
+void cWeaponOilslick::VTable0x60()
 {
-	cPickup::VTable0x60();
+	cLegoWeapon::VTable0x60();
 	if ((m_flags & 4) != 4) {
 		m_flags |= 4;
 	}
@@ -123,9 +123,9 @@ void cOilSlick::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x488bb0
-int cOilSlick::VTable0x18(float p_dt)
+int cWeaponOilslick::VTable0x18(float p_dt)
 {
-	int result = cPickup::VTable0x18(p_dt);
+	int result = cLegoWeapon::VTable0x18(p_dt);
 	if (m_state >= 4) {
 		switch (m_unk0x188) {
 		case 2:
@@ -173,15 +173,15 @@ int cOilSlick::VTable0x18(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x488d60
-void cOilSlick::FUN_004aa790()
+void cWeaponOilslick::FUN_004aa790()
 {
 	if (m_state == 4 && m_unk0x188 != 1) {
-		g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) &m_quad, 100);
+		g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) &m_quad, 100);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x488d90
-int cOilSlick::FUN_00488d90()
+int cWeaponOilslick::FUN_00488d90()
 {
 	sVec3 n;
 	sVec3 hit;

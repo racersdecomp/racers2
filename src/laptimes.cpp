@@ -148,7 +148,7 @@ int cLapTimer::FUN_004c1930()
 }
 
 // FUNCTION: LEGORACERS2 0x4c1a10
-cLapTimes::cLapTimes(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cLapTimerManager::cLapTimerManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
 	m_pool = 0;
 	m_poolUsed = 0;
@@ -158,17 +158,17 @@ cLapTimes::cLapTimes(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 }
 
 // FUNCTION: LEGORACERS2 0x4c1a50
-int cLapTimes::VTable0x50()
+int cLapTimerManager::VTable0x50()
 {
-	return sizeof(cLapTimes);
+	return sizeof(cLapTimerManager);
 }
 
 // FUNCTION: LEGORACERS2 0x4c1a60
-void cLapTimes::FUN_004a2f10()
+void cLapTimerManager::FUN_004a2f10()
 {
 	if ((m_flags & 0x800000) == 0) {
 		char name[16];
-		m_pool = (float*) cMemManager::GetInstance()->Alloc(0x1e0, "LapTimesMemStore");
+		m_pool = (float*) cMemorySystem::GetInstance()->Alloc(0x1e0, "LapTimesMemStore");
 
 		sObjectDescHeader header(0xe, sName24(g_unk0x553888), m_name);
 		sLapTimerDesc desc(header);
@@ -191,7 +191,7 @@ void cLapTimes::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4c1b80
-void cLapTimes::FUN_004a2fe0()
+void cLapTimerManager::FUN_004a2fe0()
 {
 	int i;
 	for (i = 7; i >= 0; i--) {
@@ -204,12 +204,12 @@ void cLapTimes::FUN_004a2fe0()
 		delete m_timers[i];
 	}
 
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	mm->Free(m_pool);
 }
 
 // FUNCTION: LEGORACERS2 0x4c1be0
-cLapTimer* cLapTimes::FUN_004c1be0(int p_maxLaps, int p_maxBest)
+cLapTimer* cLapTimerManager::FUN_004c1be0(int p_maxLaps, int p_maxBest)
 {
 	cLapTimer** p = m_timers;
 	int i = 0;
@@ -232,7 +232,7 @@ cLapTimer* cLapTimes::FUN_004c1be0(int p_maxLaps, int p_maxBest)
 }
 
 // FUNCTION: LEGORACERS2 0x4c1c50
-void cLapTimes::FUN_004c1c50(cLapTimer* p_timer, int p_maxLaps, int p_maxBest)
+void cLapTimerManager::FUN_004c1c50(cLapTimer* p_timer, int p_maxLaps, int p_maxBest)
 {
 	if (p_maxLaps > 0) {
 		p_timer->m_laps = m_pool + m_poolUsed;

@@ -29,7 +29,7 @@ inline const sNameData& FUN_inline_NameData(const sName24& p_name)
 	return *(const sNameData*) &p_name;
 }
 
-// Description of a cMiniFig (constructor 0x44f450); laid out like sObjectDesc up to 0x34.
+// Description of a cLegoMiniFig (constructor 0x44f450); laid out like sObjectDesc up to 0x34.
 // SIZE 0x64 (0x4297d0 frame: the description ends where the next stack object starts; the .bss copies are
 // 8-byte aligned, 0x68 apart; an original variable sits at 0x56cc94 = g_unk0x56cc30 + 0x64)
 struct sMiniFigDesc {
@@ -99,7 +99,7 @@ struct sMiniFigFlags {
 	unsigned int m_flags;
 };
 
-class cMiniFig;
+class cLegoMiniFig;
 class cMiniFigCar;
 
 // Description of the shield effect of a character (passed to the renderer's FUN_004c0770).
@@ -184,8 +184,8 @@ public:
 extern cUnk0x5430f8* g_unk0x5430f8;
 
 // What g_unk0x55449c->m_unk0x88 points at (0x4766c0: spawn a spray at a position). Provisional.
-class cRageFlame;
-typedef cRageFlame cUnk0x4766c0; // rageflame.h
+class cEffectFlameTrails;
+typedef cEffectFlameTrails cUnk0x4766c0; // rageflame.h
 
 struct sUnk0x55449cView {
 	char m_unk0x00[0x88];       // 0x00
@@ -208,15 +208,15 @@ struct sMiniFigBodyDesc : public sSkeletonDesc {
 struct sMiniFigHeadDesc : public sGeneralMobileDesc {
 };
 
-// One model of a character (body, with an animated skeleton): a cSkelMobile (skelmobile.h) plus
-// the character that owns it, 0x3a0 bytes. The head is a plain cUnk0x5308d0, which cMiniFig also
-// types as cMiniFigPart (provisional).
+// One model of a character (body, with an animated skeleton): a cWalkerSkeleton (skelmobile.h) plus
+// the character that owns it, 0x3a0 bytes. The head is a plain cUnk0x5308d0, which cLegoMiniFig also
+// types as cLegoSkeleton (provisional).
 // SIZE 0x3a0
 // VTABLE: LEGORACERS2 0x531b90 cObject
 // VTABLE: LEGORACERS2 0x531b40 cMobileBody
-class cMiniFigPart : public cSkelMobile {
+class cLegoSkeleton : public cWalkerSkeleton {
 public:
-	cMiniFigPart(sSkeletonDesc* p_desc); // 0x44ec20
+	cLegoSkeleton(sSkeletonDesc* p_desc); // 0x44ec20
 
 	cUnk0x54* FUN_inline_Body() { return (cUnk0x54*) ((char*) this + 0x58); }
 
@@ -232,7 +232,7 @@ public:
 
 	void FUN_00451800(float p_speed);
 
-	cMiniFig* m_unk0x39c;              // 0x39c
+	cLegoMiniFig* m_unk0x39c;              // 0x39c
 };
 
 // Tracked point the characters walk to (g_unk0x554470->m_unk0x6c). Provisional.
@@ -241,7 +241,7 @@ public:
 	void FUN_0046a100(sVec3* p_out);
 };
 
-// The objects at 0x554470 (unk554470.h cUnk0x554470), 0x5544b4 (bonusgame.h cBonusGame), 0x554474
+// The objects at 0x554470 (unk554470.h cUnk0x554470), 0x5544b4 (bonusgame.h cBonusGameManager), 0x554474
 // (startlights.h sUnk0x554474) and 0x53e3c0 (terrain.h sGameState) seen from the character code.
 class cMiniFigWorld {
 public:
@@ -351,12 +351,12 @@ public:
 	virtual void VTable0x64() {}                    // 0x64
 	virtual void VTable0x68(int p_a) {}             // 0x68
 
-	// The driver is a cAIObject (aisupervisor.h).
+	// The driver is a cLegoRacer (aisupervisor.h).
 	void FUN_00449750(int p_a, int p_b, float p_c, float p_d)
 	{
-		((cAIObject*) this)->FUN_00449750((cCamera*) p_a, (int*) p_b, p_c, p_d);
+		((cLegoRacer*) this)->FUN_00449750((cCamera*) p_a, (int*) p_b, p_c, p_d);
 	}
-	unsigned int* FUN_0044a4f0(int p_a) { return (unsigned int*) ((cAIObject*) this)->FUN_0044a4f0(p_a); }
+	unsigned int* FUN_0044a4f0(int p_a) { return (unsigned int*) ((cLegoRacer*) this)->FUN_0044a4f0(p_a); }
 
 	int m_unk0x58;                 // 0x58 index into gpRaceData's table
 	char m_unk0x5c[0x60 - 0x5c];   // 0x5c
@@ -385,7 +385,7 @@ public:
 	cMiniFigDevice* m_unk0x1f0;    // 0x1f0
 };
 
-// Members of cMiniFig with inline constructors (the original constructed them in the initialiser
+// Members of cLegoMiniFig with inline constructors (the original constructed them in the initialiser
 // list: zero vector, identity rotation).
 struct sMiniFigVec3 : public sVec3 {
 	sMiniFigVec3()
@@ -418,10 +418,10 @@ struct sMiniFigQuat : public sQuat {
 // LEGO character (unit around 0x44f450, vtable 0x531be4). Provisional declaration.
 // SIZE 0x198
 // VTABLE: LEGORACERS2 0x531be4
-class cMiniFig : public cObject {
+class cLegoMiniFig : public cObject {
 public:
-	cMiniFig(sMiniFigDesc* p_desc); // 0x44f450
-	~cMiniFig();                    // 0x44f560
+	cLegoMiniFig(sMiniFigDesc* p_desc); // 0x44f450
+	~cLegoMiniFig();                    // 0x44f560
 	int VTable0x18(float p_time);   // vtable+0x18 (0x44f250)
 	void FUN_004a2f10();            // vtable+0x10 (0x44ec50)
 	void FUN_004a2fe0();            // vtable+0x1c (0x44f0d0)
@@ -467,8 +467,8 @@ public:
 	int m_state;                  // 0x58
 	cMiniFigCar* m_unk0x5c;       // 0x5c
 	int m_unk0x60;                // 0x60
-	cMiniFigPart* m_unk0x64;      // 0x64
-	cMiniFigPart* m_unk0x68;      // 0x68
+	cLegoSkeleton* m_unk0x64;      // 0x64
+	cLegoSkeleton* m_unk0x68;      // 0x68
 	cModel* m_unk0x6c;            // 0x6c
 	int m_unk0x70;                // 0x70
 	int m_unk0x74;                // 0x74

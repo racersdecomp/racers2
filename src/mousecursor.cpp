@@ -22,7 +22,7 @@ sVec2 g_cursorSize(25.0f / 512.0f, 1.0f / 12.0f);
 sVec2 g_cursorHotSpot(3.0f / 512.0f, 1.0f / 192.0f);
 
 // FUNCTION: LEGORACERS2 0x423ec0
-void cMouseCursor::FUN_00423ec0()
+void cMouseControl::FUN_00423ec0()
 {
 	m_enabled = g_unk0x554470->m_input->FUN_0042b200(3) != 0;
 
@@ -39,7 +39,7 @@ void cMouseCursor::FUN_00423ec0()
 }
 
 // FUNCTION: LEGORACERS2 0x423fd0
-void cMouseCursor::FUN_00423fd0()
+void cMouseControl::FUN_00423fd0()
 {
 	if (m_sprite) {
 		m_sprite->FUN_004b2e00();
@@ -54,7 +54,7 @@ const float g_cursorSpeed = 0.25f;
 
 
 // FUNCTION: LEGORACERS2 0x423ff0
-void cMouseCursor::FUN_00423ff0(const sRawInput* p_input)
+void cMouseControl::FUN_00423ff0(const sRawInput* p_input)
 {
 	if (m_enabled) {
 		sPoint2 pos;
@@ -83,7 +83,7 @@ void cMouseCursor::FUN_00423ff0(const sRawInput* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x4240e0
-void cMouseCursor::FUN_004240e0(const sVec2* p_pos)
+void cMouseControl::FUN_004240e0(const sVec2* p_pos)
 {
 	sVec2 pos = *p_pos;
 	pos -= g_cursorHotSpot;
@@ -91,14 +91,14 @@ void cMouseCursor::FUN_004240e0(const sVec2* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x424130
-void cMouseCursor::FUN_00424130(sVec2* p_pos)
+void cMouseControl::FUN_00424130(sVec2* p_pos)
 {
 	*p_pos = m_sprite->m_desc.m_rect[0];
 	*p_pos += g_cursorHotSpot;
 }
 
 // FUNCTION: LEGORACERS2 0x424160
-void cMouseCursor::FUN_00424160(int p_pressed)
+void cMouseControl::FUN_00424160(int p_pressed)
 {
 	if (m_enabled) {
 		*(sSpriteTexEntry*) &m_sprite->m_desc.m_mat.m_texture = g_unk0x554488->m_entries[p_pressed ? 0x10c : 0x10d];
@@ -106,7 +106,7 @@ void cMouseCursor::FUN_00424160(int p_pressed)
 }
 
 // FUNCTION: LEGORACERS2 0x4241a0
-int cMouseCursor::FUN_004241a0(cOverlayText* p_text)
+int cMouseControl::FUN_004241a0(cTextString* p_text)
 {
 	sPoint2 min;
 	sPoint2 max;
@@ -117,7 +117,7 @@ int cMouseCursor::FUN_004241a0(cOverlayText* p_text)
 }
 
 // FUNCTION: LEGORACERS2 0x424220
-int cMouseCursor::FUN_00424220(sOverlaySprite* p_sprite)
+int cMouseControl::FUN_00424220(cOverlay* p_sprite)
 {
 	sPoint2 min;
 	sPoint2 max;

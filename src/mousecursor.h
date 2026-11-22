@@ -3,7 +3,7 @@
 
 #include "inputstate.h"
 #include "overlay.h"
-#include "hudgraphics.h" // cGmObj0x90
+#include "hudgraphics.h" // cOverlayTextureManager
 
 // Formerly a separate plain struct (sVec2's default constructor was out of line); the original's
 // default constructor is inline and empty, so these are plain sVec2.
@@ -58,9 +58,9 @@ struct sSpriteTexEntry {
 // SIZE 0x15ec
 class sUnk0x554488 {
 public:
-	// The object is hudgraphics.h's cGmObj0x90 (w/u15; its functions are real there). This view
+	// The object is hudgraphics.h's cOverlayTextureManager (w/u15; its functions are real there). This view
 	// keeps the names the UI code uses and forwards to it.
-	cGmObj0x90* FUN_inline_Gfx() { return (cGmObj0x90*) this; }
+	cOverlayTextureManager* FUN_inline_Gfx() { return (cOverlayTextureManager*) this; }
 	void FUN_00436e10() { FUN_inline_Gfx()->FUN_00436e10(); } // acquire
 	void FUN_00436f20() { FUN_inline_Gfx()->FUN_00436f20(); } // release
 	void FUN_00434bc0() { FUN_inline_Gfx()->FUN_00434bc0(); }
@@ -90,20 +90,20 @@ public:
 // The mouse pointer sprite, 0x10 bytes (the pointer is at +0x7c of the global at 0x554470).
 // The name is a guess from the behaviour (a sprite moved by relative x / y bytes and clamped to
 // the screen).
-class cMouseCursor {
+class cMouseControl {
 public:
-	cMouseCursor() : m_enabled(0), m_sprite(0), m_buttons(0), m_pressed(0) {}
+	cMouseControl() : m_enabled(0), m_sprite(0), m_buttons(0), m_pressed(0) {}
 	void FUN_00423ec0();                       // create the sprite
 	void FUN_00423fd0();                       // free it
 	void FUN_00423ff0(const sRawInput* p_input);
 	void FUN_004240e0(const sVec2* p_pos);
 	void FUN_00424130(sVec2* p_pos);           // position of the hot spot
 	void FUN_00424160(int p_pressed);          // select the texture
-	int FUN_004241a0(cOverlayText* p_text);    // is the pointer over the text
-	int FUN_00424220(sOverlaySprite* p_sprite);
+	int FUN_004241a0(cTextString* p_text);    // is the pointer over the text
+	int FUN_00424220(cOverlay* p_sprite);
 
 	int m_enabled;               // 0x00
-	sOverlaySprite* m_sprite;    // 0x04
+	cOverlay* m_sprite;    // 0x04
 	unsigned int m_buttons;      // 0x08
 	unsigned int m_pressed;      // 0x0c newly pressed buttons
 };

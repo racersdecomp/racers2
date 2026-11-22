@@ -64,7 +64,7 @@ extern const int g_unk0x5327d0[76] = {
 };
 
 // 0x5328f8 / 0x5328fc (0.8f, -0.4f) are entries 74 / 75 of the table above (index 0x25 of the
-// clamped lookup in cCarBuilderScreen::FUN_004694b0), not separate globals.
+// clamped lookup in cCarBuilderManager::FUN_004694b0), not separate globals.
 
 // ---- w/g38 (gameflow.cpp): tables read from the original exe ----
 // GLOBAL: LEGORACERS2 0x53ed54
@@ -230,7 +230,7 @@ const char* g_unk0x53eecc = "Saved Games";
 const char* g_unk0x53eed0 = "GameSave";
 
 // FUNCTION: LEGORACERS2 0x409180
-int cUniqueBricks::VTable0x50()
+int cLegoUniqueBlocks::VTable0x50()
 {
 	return sizeof(*this);
 }

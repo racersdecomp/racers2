@@ -12,14 +12,14 @@
 #include "unk679e34.h" // FUN_004b9890 frees the collision data
 
 class cModel;
-struct sModelMesh;
+struct cRenderGroup;
 struct sRenderGroupEntry;
 struct sSimpleList;
 struct sUnk0x08;
 
 // Vertex / index buffers of a mesh (renderer objects). Slot 0 is called on both when a mesh is
 // destroyed (release?).
-// Vertex buffer as used by sModelMesh (renderer object, only reached through its vtable).
+// Vertex buffer as used by cRenderGroup (renderer object, only reached through its vtable).
 class cVertexBufferView {
 public:
 	virtual void VTable0x00() = 0;
@@ -63,7 +63,7 @@ public:
 	int m_unk0x04; // 0x04
 };
 
-// Index buffer as used by sModelMesh.
+// Index buffer as used by cRenderGroup.
 class cIndexBufferView {
 public:
 	virtual void VTable0x00() = 0;
@@ -84,7 +84,7 @@ public:
 // Mesh renderer: gpRenderer->m_unk0x7c / m_unk0x80.
 class cUnk0x549dfcSub {
 public:
-	virtual void VTable0x00(int p_a, cUnk0x48* p_inst, sModelMesh* p_mesh, int p_d) = 0;
+	virtual void VTable0x00(int p_a, cRenderObject* p_inst, cRenderGroup* p_mesh, int p_d) = 0;
 };
 
 // Material returned by the renderer's FUN_004c06d0. The name is a guess.
@@ -150,7 +150,7 @@ struct sMaterialInfo {
 	tMaterialCallback m_unk0x54;     // 0x54 callback
 };
 
-// A material slot of the renderer (0x7d of them at cUnk0x549dfcView::m_unk0x88).
+// A material slot of the renderer (0x7d of them at cRenderer::m_unk0x88).
 // SIZE 0x5c
 struct sUnk0x4c06d0 : public sMaterialInfo {
 	void FUN_004fb7f0(void* p_out); // copies the material into a D3DMATERIAL8
@@ -189,7 +189,7 @@ struct sMaterialHook {
 
 // Texture object listed by the renderer: the base of the renderer's 800 texture slots (cTexture in
 // display.h, cTextureItem in texture.h, vtable 0x5358e4) and of the 0x20 animated sequences
-// (cTextureSequence, vtable 0x536394). Its own vtable (stored by 0x4be2f0) has defaults in slots 5 and 6
+// (cMultiFrameTexture, vtable 0x536394). Its own vtable (stored by 0x4be2f0) has defaults in slots 5 and 6
 // (0x403930 `ret 4`, 0x403910 `return 0`); here they are still pure.
 // VTABLE: LEGORACERS2 0x53570c
 class cTextureObject {
@@ -224,7 +224,7 @@ struct sModelTextureEntry {
 
 // The renderer object gpRenderer, as far as this unit uses it. Its class is not decompiled
 // yet (stubs.h has a placeholder cUnk0x549dfc without virtual functions).
-class cUnk0x549dfcView {
+class cRenderer {
 public:
 	virtual int VTable0x00() = 0; // init the renderer; returns what the first slot of the implementation returns
 	virtual void VTable0x04() = 0;
@@ -244,8 +244,8 @@ public:
 	virtual void VTable0x3c(sVec3* p_pos, float p_radius, int p_unk, int* p_result) = 0;
 	virtual void VTable0x40() = 0;
 	virtual cVertexBufferView* VTable0x44(int p_a, int p_b, int p_c, int p_d) = 0; // create a vertex buffer (0xb, vertex count, 1, 0)
-	virtual void VTable0x48(sModelMesh* p_mesh) = 0;
-	virtual void VTable0x4c(sModelMesh* p_mesh) = 0; // draw a mesh
+	virtual void VTable0x48(cRenderGroup* p_mesh) = 0;
+	virtual void VTable0x4c(cRenderGroup* p_mesh) = 0; // draw a mesh
 	virtual void VTable0x50() = 0;
 	virtual void VTable0x54() = 0;
 	virtual float VTable0x58(float p_radius, float p_dist) = 0;
@@ -258,7 +258,7 @@ public:
 	virtual int VTable0x74(int p_layer) = 0; // 1: the layer needs ...
 	virtual int VTable0x78(int p_type) = 0;  // 1: this bitmap type is loaded
 	virtual void VTable0x7c() = 0;
-	virtual void VTable0x80(sModelMesh* p_mesh) = 0; // apply the mesh's layers
+	virtual void VTable0x80(cRenderGroup* p_mesh) = 0; // apply the mesh's layers
 	virtual void VTable0x84() = 0;
 	virtual void VTable0x88() = 0;
 	virtual void VTable0x8c() = 0;
@@ -289,7 +289,7 @@ public:
 	virtual void VTable0xf0() = 0;
 	virtual void VTable0xf4() = 0;
 	virtual void VTable0xf8(void* p_a) = 0;
-	virtual void VTable0xfc(cObject* p_object, sVec3* p_origin, sVec3* p_quad, int p_count, sModelMesh* p_mesh, int p_flag) = 0; // clip a quad into a mesh
+	virtual void VTable0xfc(cObject* p_object, sVec3* p_origin, sVec3* p_quad, int p_count, cRenderGroup* p_mesh, int p_flag) = 0; // clip a quad into a mesh
 	virtual cIndexBufferView* VTable0x100(int p_a, int p_b) = 0;
 	virtual void VTable0x104() = 0;
 	virtual void VTable0x108() = 0;
@@ -337,7 +337,7 @@ public:
 	void FUN_004be5b0(cObject* p_object);
 	void FUN_004be650();
 	void FUN_004be860();
-	void FUN_004c6fe0(cUnk0x48* p_inst); // draw the projected shadow of an instance (shadow unit)
+	void FUN_004c6fe0(cRenderObject* p_inst); // draw the projected shadow of an instance (shadow unit)
 	int FUN_004bdf30(float p_dist);
 	sUnk0x4c06d0* FUN_004c06d0(int p_id);
 	cTextureObject* FUN_004bfb50(char* p_name, int p_type, int p_index, int p_mode, int p_flags, int p_load);
@@ -345,7 +345,7 @@ public:
 	int FUN_004c0770(sMaterialInfo* p_desc, int p_shared);      // create a material; returns its id
 	cTextureObject* FUN_004c09a0(char* p_name, int p_load);     // find or create an .IFL sequence
 	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
-	void FUN_004c1540(struct sModelResources* p_resources, int p_value); // find the six sky box faces
+	void FUN_004c1540(struct cModelResources* p_resources, int p_value); // find the six sky box faces
 	sUnk0x4c06d0* FUN_004c06f0(char* p_name);
 	unsigned char* FUN_004be460(void* p_out, int p_hue, int p_a, int p_b); // hue (0..359) to an RGBA colour (not decompiled; stubs_v2.cpp)
 	void FUN_004c10d0(char* p_name, tMaterialCallback p_callback);
@@ -367,7 +367,7 @@ public:
 	sUnk0x4c06d0* m_unk0x88;    // 0x88 materials, 0x5c each
 	sModelTextureEntry* m_unk0x8c;   // 0x8c texture list
 	int m_unk0x90;              // 0x90 count
-	int m_unk0x94;              // 0x94 the 0x20 cTextureSequence (texture.h), 0x194 bytes each
+	int m_unk0x94;              // 0x94 the 0x20 cMultiFrameTexture (texture.h), 0x194 bytes each
 	sModelTextureEntry** m_unk0x98;  // 0x98 entries whose object has VTable0x10 nonzero
 	int m_unk0x9c;              // 0x9c count
 	sUnk0x4c06d0** m_unk0xa0;   // 0xa0
@@ -376,13 +376,13 @@ public:
 	int m_unk0xac;              // 0xac count
 	int m_unk0xb0;              // 0xb0 1: defer loading textures
 	cTextureObject* m_unk0xb4[0x100]; // 0xb4 last texture created per name hash
-	sModelMesh* m_unk0x4b4;     // 0x4b4 shadow quad mesh
+	cRenderGroup* m_unk0x4b4;     // 0x4b4 shadow quad mesh
 	int m_unk0x4b8;             // 0x4b8 its material
 	int m_unk0x4bc;             // 0x4bc its texture
 	int m_unk0x4c0;             // 0x4c0 reference count
 	sSimpleList* m_unk0x4c4;    // 0x4c4 list of objects
 	int m_unk0x4c8;             // 0x4c8 current draw mode
-	cUnk0x48* m_unk0x4cc;       // 0x4cc instance being drawn
+	cRenderObject* m_unk0x4cc;       // 0x4cc instance being drawn
 	int m_unk0x4d0;             // 0x4d0 detail level
 	int m_unk0x4d4;             // 0x4d4
 	int m_unk0x4d8;             // 0x4d8
@@ -391,13 +391,13 @@ public:
 	int m_unk0x4f8;             // 0x4f8
 };
 
-// gpRenderer seen through cUnk0x549dfcView (a macro, not an inline function, so that the
+// gpRenderer seen through cRenderer (a macro, not an inline function, so that the
 // global is read where the original reads it).
-#define g_renderer ((cUnk0x549dfcView*) gpRenderer)
+#define g_renderer ((cRenderer*) gpRenderer)
 
-inline cUnk0x549dfcView* FUN_inline_Renderer()
+inline cRenderer* FUN_inline_Renderer()
 {
-	return (cUnk0x549dfcView*) gpRenderer;
+	return (cRenderer*) gpRenderer;
 }
 
 // Copy with rep movsd / rep movsb (inline assembly in the original).
@@ -471,7 +471,7 @@ struct sUnk0x08 {
 	sUnk0x04 m_unk0x04; // 0x04
 };
 
-// The layer part of a mesh (0x14 - 0x3c of sModelMesh). The name is a guess.
+// The layer part of a mesh (0x14 - 0x3c of cRenderGroup). The name is a guess.
 // SIZE 0x28
 struct sModelMeshLayers {
 	// An inline constructor; 0x479490 is its out-of-line copy (called where the nested inline share runs out).
@@ -535,16 +535,16 @@ struct sModelMeshFlagBits {
 };
 
 // SIZE 0x3c
-struct sModelMesh {
+struct cRenderGroup {
 #ifdef LR2_MODEL_UNIT
-	sModelMesh();
+	cRenderGroup();
 #else
 	// match-only: the original inlines this constructor in every unit except model.cpp (see model.cpp)
-	sModelMesh() : m_unk0x00(0), m_unk0x02(0), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(0) {}
+	cRenderGroup() : m_unk0x00(0), m_unk0x02(0), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(0) {}
 #endif
-	~sModelMesh();
-	sModelMesh& FUN_004a9300(const sModelMesh& p_other, const sVec3& p_offset);
-	sModelMesh& operator=(const sModelMesh& p_other);
+	~cRenderGroup();
+	cRenderGroup& FUN_004a9300(const cRenderGroup& p_other, const sVec3& p_offset);
+	cRenderGroup& operator=(const cRenderGroup& p_other);
 
 	sUnk0x08* FUN_inline_FindLayer(int p_id)
 	{
@@ -590,7 +590,7 @@ struct sModelGroup {
 	int m_unk0x04;        // 0x04
 	int m_numMeshes;      // 0x08
 	sVec3* m_unk0x0c;     // 0x0c per-mesh offsets
-	sModelMesh* m_meshes; // 0x10
+	cRenderGroup* m_meshes; // 0x10
 };
 
 // Bounding box: the 8 corners, their centre and radius. The name is a guess.
@@ -607,15 +607,15 @@ struct sModelBounds {
 
 // Shadow data of a model, see 0x4c5bb0 (which builds one with the same inline constructor).
 // SIZE 0x38
-class cUnk0x38 {
+class sShadowInfo {
 public:
-	cUnk0x38()
+	sShadowInfo()
 		: m_unk0x00(0), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0), m_unk0x10(1), m_unk0x14(1.0f), m_unk0x18(1.0f),
 		  m_unk0x1c(0.0f), m_unk0x20(0.0f), m_unk0x24(0.0f), m_unk0x28(-1), m_unk0x2c(0), m_unk0x30(0), m_unk0x34(0)
 	{
 	}
 
-	cUnk0x38* FUN_004c6d60(cUnk0x38* p_other); // copy, shadow unit
+	sShadowInfo* FUN_004c6d60(sShadowInfo* p_other); // copy, shadow unit
 	void FUN_004c75d0(sModelBounds* p_bounds, float p_a, float p_b); // fit the projected shadow to the bounds
 	void FUN_004c7700();                                            // clear the centre
 	void FUN_004c7740(sVec3* p_out);                                // the four corners of the projected shadow
@@ -681,10 +681,10 @@ struct sSkinVertex {
 // Skin of a model (the "SKN0" chunk), 0x20 bytes. Unit 0x4e7ef0 (blendvertices.cpp). The name is
 // a guess.
 // SIZE 0x20
-class cUnk0x4e7f10 {
+class cRenderSkin {
 public:
-	cUnk0x4e7f10(cModel* p_model, cFile* p_file);
-	~cUnk0x4e7f10();
+	cRenderSkin(cModel* p_model, cFile* p_file);
+	~cRenderSkin();
 	void FUN_004e8090();
 	void FUN_004e82b0();
 
@@ -700,8 +700,8 @@ public:
 
 // Two lists of resource ids sharing one allocation ("Model resources").
 // SIZE 0x08
-struct sModelResources {
-	sModelResources() : m_ids(0), m_count0(0), m_count1(0) {}
+struct cModelResources {
+	cModelResources() : m_ids(0), m_count0(0), m_count1(0) {}
 
 	void FUN_004a9710(short p_count0, short p_count1);
 	void FUN_004a9750();
@@ -718,7 +718,7 @@ struct sModelResources {
 };
 
 // The instance of a model in the world (cObject::m_unk0x48), as far as this unit uses it. Its
-// class (cUnk0x48 in stubs.h) is not decompiled yet.
+// class (cRenderObject in stubs.h) is not decompiled yet.
 class cUnk0x48Sub {
 public:
 	virtual void VTable0x00() = 0;
@@ -779,8 +779,8 @@ public:
 	}
 	~cModel();
 
-	void FUN_004a7250(cUnk0x48* p_inst);
-	void FUN_004a7510(cUnk0x48* p_inst);
+	void FUN_004a7250(cRenderObject* p_inst);
+	void FUN_004a7510(cRenderObject* p_inst);
 	void FUN_004a7d00(cUnk0x4fa8f0* p_data, unsigned int p_size);
 	static cModel* FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk);
 	int FUN_004a80c0(cFile* p_file, int p_tag, unsigned int p_size);
@@ -789,7 +789,7 @@ public:
 	cModel& FUN_004a9070(const cModel& p_other);
 	void FUN_004a95b0(int p_old, int p_new);
 	void FUN_004a9630(int p_a, int p_b, int p_c);
-	void FUN_004a9680(cUnk0x48* p_instance);
+	void FUN_004a9680(cRenderObject* p_instance);
 	sModelGroup* FUN_inline_FindGroup(int p_type)
 	{
 		for (int i = 0; i < m_numGroups; i++) {
@@ -807,7 +807,7 @@ public:
 	}
 	void FUN_004c5bb0(int p_a, int p_b);                              // shadow unit
 	void FUN_004c6c90();                                              // shadow unit
-	void FUN_004c6980(cUnk0x48* p_inst);                              // draw the shadow volume, shadow unit
+	void FUN_004c6980(cRenderObject* p_inst);                              // draw the shadow volume, shadow unit
 	void FUN_004c6e80(cFile* p_file, int p_tag, unsigned int p_size); // "SHA0" chunk, shadow unit
 
 	unsigned int m_magic;                // 0x00 "MDL2"
@@ -816,12 +816,12 @@ public:
 	sModelGroup* m_groups;       // 0x0c
 	sModelGroup* m_unk0x10;      // 0x10 replaces m_groups when drawing translucent
 	sModelBounds* m_bounds;      // 0x14
-	cUnk0x4e7f10* m_unk0x18;     // 0x18
+	cRenderSkin* m_unk0x18;     // 0x18
 	int m_unk0x1c;               // 0x1c
 	int m_numGroups;             // 0x20
 	int m_unk0x24;               // 0x24
-	cUnk0x38* m_shadow;          // 0x28
-	sModelResources m_resources; // 0x2c
+	sShadowInfo* m_shadow;          // 0x28
+	cModelResources m_resources; // 0x2c
 	int m_unk0x34;               // 0x34
 	int m_unk0x38;               // 0x38
 	int m_unk0x3c;               // 0x3c

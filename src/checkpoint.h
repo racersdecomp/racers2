@@ -13,7 +13,7 @@
 
 class cCheckPointSupervisor;
 
-// Lap timers (cLapTimer, cLapTimes = "Lap Timer Manager"): laptimes.h.
+// Lap timers (cLapTimer, cLapTimerManager = "Lap Timer Manager"): laptimes.h.
 
 // Debug line drawing (sColour, FUN_004e8b40 set colour, FUN_004e89e0 draw an arrow): visualise.h.
 
@@ -128,7 +128,7 @@ public:
 	float FUN_004bc7a0(int p_from, int p_to, float p_dist, int p_crossed);
 	void FUN_004bc860();
 
-	cLapTimes* m_lapTimer;    // 0x58
+	cLapTimerManager* m_lapTimer;    // 0x58
 	int m_reset;                     // 0x5c
 	int m_laps;                      // 0x60
 	int m_loop;                      // 0x64
@@ -164,7 +164,7 @@ public:
 #include "secondaryfxmanager.h"
 inline sRacerProgress::~sRacerProgress()
 {
-	((cSecondaryFXManager*) this)->cSecondaryFXManager::FUN_004aa790();
+	((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::FUN_004aa790();
 }
 
 #endif // CHECKPOINT_H

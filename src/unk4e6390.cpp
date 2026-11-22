@@ -17,7 +17,7 @@ static const float c_pi = 3.1415927f;
 #include <string.h>
 
 // FUNCTION: LEGORACERS2 0x4e63b0
-void cUnk0x534b18::FUN_004a2f10()
+void cWorld::FUN_004a2f10()
 {
 	int size;
 	int unk1;
@@ -34,7 +34,7 @@ void cUnk0x534b18::FUN_004a2f10()
 	while (file.FUN_004a2290(&header, 0x20, 0)) {
 		file.FUN_004a2290(&size, 4, 1);
 
-		static sObjectDesc* s_buffer = (sObjectDesc*) cMemManager::GetInstance()->Alloc(
+		static sObjectDesc* s_buffer = (sObjectDesc*) cMemorySystem::GetInstance()->Alloc(
 			0x20000,
 			"Load Temp Buffer this memory can be reclaimed with double ended memory system"
 		);

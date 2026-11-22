@@ -3,7 +3,7 @@
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
-#define LR2_MODEL_UNIT // match-only: the original calls the sModelMesh constructor out of line from array new (see model.cpp)
+#define LR2_MODEL_UNIT // match-only: the original calls the cRenderGroup constructor out of line from array new (see model.cpp)
 #include "aicontroller.h"
 #include "aitrack.h"
 #include "camera.h"
@@ -163,7 +163,7 @@ void cKillBox::FUN_004a2f10()
 {
 	if ((m_flags & 0x800000) == 0) {
 		if (FUN_0049a760()->VTable0x14()) {
-			m_verts = (float*) cMemManager::GetInstance()->Alloc(0x60, "KillBox Vis Mesh vertices");
+			m_verts = (float*) cMemorySystem::GetInstance()->Alloc(0x60, "KillBox Vis Mesh vertices");
 			*(sKillBoxCorners*) m_verts = g_killBoxCorners;
 
 			for (int i = 0; i < 8; i++) {
@@ -210,7 +210,7 @@ void cKillBox::FUN_004a2fe0()
 	}
 
 	if (FUN_0049a760()->VTable0x14() && m_verts) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(m_verts);
 	}
 }
@@ -543,7 +543,7 @@ static inline void FUN_inline_SetUV(sVertexSource& p_vb, int p_i, const sVec2& p
 static inline void FUN_inline_InitSource(sVertexSource& p_vb, unsigned int p_flags, short p_count, int p_texCount, int p_align)
 {
 	p_vb.FUN_004b5f10(p_flags, p_count, p_texCount, p_align);
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	p_vb.m_data = (char*) mm->Alloc(p_vb.m_numVertices * p_vb.m_stride, "cSourceVertexBuffer");
 	p_vb.m_owned = 1;
 }
@@ -551,7 +551,7 @@ static inline void FUN_inline_InitSource(sVertexSource& p_vb, unsigned int p_fla
 static inline void FUN_inline_FreeSource(sVertexSource& p_vb)
 {
 	if (p_vb.m_owned && p_vb.m_data) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(p_vb.m_data);
 	}
 }
@@ -563,13 +563,13 @@ static inline void FUN_inline_WriteIndices(cIndexBufferView* p_ib, const void* p
 }
 
 // Vertex count of a mesh as stored (the original widens it with a mask at the call).
-static inline short FUN_inline_GetNumVertices(sModelMesh* p_mesh)
+static inline short FUN_inline_GetNumVertices(cRenderGroup* p_mesh)
 {
 	return p_mesh->m_unk0x02;
 }
 
 // Locks the index buffer of a mesh (the flag is a parameter: the original keeps the 1 in a register across the call).
-static inline int FUN_inline_LockIndices(sModelMesh* p_mesh, int p_count, int p_flag)
+static inline int FUN_inline_LockIndices(cRenderGroup* p_mesh, int p_count, int p_flag)
 {
 	return p_mesh->FUN_inline_GetIndices()->VTable0x04(0, p_count, p_flag);
 }
@@ -591,13 +591,13 @@ void cAIQuad::FUN_004b5a60()
 	m_model->m_magic = 0x314c444d; // "MDL1"
 	FUN_inline_SetNumGroups(m_model, 1);
 	m_model->m_groups[0].m_numMeshes = 1;
-	m_model->m_groups[0].m_meshes = new sModelMesh[1];
+	m_model->m_groups[0].m_meshes = new cRenderGroup[1];
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetMaterial(g_aiQuadMaterial);
 	m_model->m_groups[0].m_meshes[0].m_layers.FUN_inline_Reset(1);
 	m_model->m_groups[0].m_meshes[0].m_layers.FUN_inline_AddLayer(0, g_aiQuadTexture, 0, 0);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumPrims(4);
 	m_model->m_groups[0].m_meshes[0].FUN_inline_SetNumVertices(4);
-	sModelMesh* mesh = m_model->m_groups[0].m_meshes;
+	cRenderGroup* mesh = m_model->m_groups[0].m_meshes;
 	mesh->FUN_inline_SetVertices((cVertexBufferView*) ((cDisplay*) gpRenderer)->FUN_004e94b0(0xb, (unsigned short) FUN_inline_GetNumVertices(mesh), 1, 0));
 
 	sVertexSource source;
@@ -628,7 +628,7 @@ void cAIQuad::FUN_004b5a60()
 	float radius = g_unk0x535458; // match-only: the original loads the constant as a float (fld/fstp)
 	m_model->m_radius = radius;
 
-	sModelMesh* mesh2 = m_model->m_groups[0].m_meshes;
+	cRenderGroup* mesh2 = m_model->m_groups[0].m_meshes;
 	mesh2->FUN_inline_SetIndices(g_renderer->VTable0x100(0, (unsigned short) mesh2->FUN_inline_GetNumPrims() * 3));
 	if (FUN_inline_LockIndices(&m_model->m_groups[0].m_meshes[0], (unsigned short) m_model->m_groups[0].m_meshes[0].FUN_inline_GetNumPrims() * 3, 1) == 1) {
 		// Four triangles: both windings of the two triangles of the quad.
@@ -1279,7 +1279,7 @@ cObject* cKillSphereSupervisorFactory::FUN_004a3e60(int p_unused, sObjectDesc* p
 // ---------------------------------------------------------------------------
 
 // FUNCTION: LEGORACERS2 0x4b6fa0
-void cAIAgent::FUN_004b6fa0()
+void cAIObject::FUN_004b6fa0()
 {
 	sVec3 carPos = *m_car->GetPos();
 	cUnk0x54* carBody = m_car->cObject::m_unk0x54;
@@ -1356,7 +1356,7 @@ void cAIAgent::FUN_004b6fa0()
 }
 
 // FUNCTION: LEGORACERS2 0x4b7250
-float cAIAgent::FUN_004b7250(sVec3* p_target, float p_radius)
+float cAIObject::FUN_004b7250(sVec3* p_target, float p_radius)
 {
 	float rhalf = p_radius * 0.5f;
 	float chalf = m_car->cObject::m_unk0x50 * 0.5f;
@@ -1390,7 +1390,7 @@ float cAIAgent::FUN_004b7250(sVec3* p_target, float p_radius)
 }
 
 // FUNCTION: LEGORACERS2 0x4b73d0
-int cAIAgent::FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
+int cAIObject::FUN_004b73d0(sVec3* p_pos, sVec3* p_dir, sVec3* p_axis)
 {
 	float angle = c_pi * g_unk0x530c58;
 	angle *= g_aiTurnDegrees;

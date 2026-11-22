@@ -25,21 +25,21 @@
 // In-race heads-up display (0x42dd50 - 0x4334a0): the HUD object (strings "HUD %d", "%d/%d"), the
 // HUD manager that creates one HUD per player ("HUD 0", "HUD 1") and the 3D arrow object. All class
 // names are guesses. The Game Manager members the HUD reads (gpRaceData sGameState, gpGameData
-// sGameSettings, 0x554474 Race Manager, 0x554484 cSaveGame, 0x554488 sprite table, 0x5544a4
-// cPickupManager, 0x5544b0 chat box, 0x5544b4 cBonusGame, 0x5544c4 font holder): gmglobals.h.
+// sGameSettings, 0x554474 Race Manager, 0x554484 cStoryManager, 0x554488 sprite table, 0x5544a4
+// cWeaponsManager, 0x5544b0 chat box, 0x5544b4 cBonusGameManager, 0x5544c4 font holder): gmglobals.h.
 
-class cHudArrow;
-class cHudManager;
+class cGreenHudArrowThing;
+class cHUDManager;
 
 struct sHudPos {
 	float m_x; // 0x00
 	float m_y; // 0x04
 };
 
-// HUD element layout read from "HUD Positions<split><language>.txt". Embedded in cHudManager at 0x64.
+// HUD element layout read from "HUD Positions<split><language>.txt". Embedded in cHUDManager at 0x64.
 // The name is a guess.
 // SIZE 0x36c
-class cHudPositions {
+class cHUDPositions {
 public:
 	void FUN_0042d9c0();
 	void FUN_0042da00(sFileName* p_name);
@@ -91,7 +91,7 @@ typedef sRacerProgress sHudRacer;
 
 class cHudCar;
 
-// Per-car record of the pickup manager (cPickupManager::FUN_00490130 returns a cPickupItem): a view
+// Per-car record of the pickup manager (cWeaponsManager::FUN_00490130 returns a cPickupItem): a view
 // with the virtual at +0x64 that returns the car and the field at +0x188.
 class sHudPlayer : public cObject {
 public:
@@ -126,7 +126,7 @@ struct sHudScreenPos {
 	float m_y;
 };
 
-// A record of the table at +0x244 of the settings (sGameSettings::m_records, a sEntryTable of
+// A record of the table at +0x244 of the settings (sGameSettings::m_records, a cBestTimes of
 // 0x18-byte sTableEntry) as the HUD reads it.
 // SIZE 0x18
 struct sHudRecord {
@@ -189,7 +189,7 @@ inline void FUN_inline_SetHidden(cObject* p_object, int p_visible)
 	}
 }
 
-// Bit 3 of sModelMesh::m_unk0x06.
+// Bit 3 of cRenderGroup::m_unk0x06.
 struct sHudMeshFlags {
 	unsigned short m_unk0 : 3;
 	unsigned short m_unk3 : 1;
@@ -199,9 +199,9 @@ struct sHudMeshFlags {
 // SIZE 0x194
 // VTABLE: LEGORACERS2 0x530830 cObject
 // VTABLE: LEGORACERS2 0x5307e0 cMobileBody
-class cHudArrow : public cUnk0x5308d0 {
+class cGreenHudArrowThing : public cUnk0x5308d0 {
 public:
-	cHudArrow(cTypeId p_type, sGeneralMobileDesc* p_desc); // 0x42f140
+	cGreenHudArrowThing(cTypeId p_type, sGeneralMobileDesc* p_desc); // 0x42f140
 
 	void FUN_004a2f10();  // 0x433160
 	void FUN_004a2fe0();  // 0x4332b0
@@ -212,7 +212,7 @@ public:
 	int m_unk0x190; // 0x190
 };
 
-inline void FUN_inline_SetArrowCamera(cHudArrow* p_arrow, int p_visible, cCamera* p_camera)
+inline void FUN_inline_SetArrowCamera(cGreenHudArrowThing* p_arrow, int p_visible, cCamera* p_camera)
 {
 	p_arrow->m_unk0x184 = p_visible;
 	p_arrow->m_unk0x188 = p_camera;
@@ -221,10 +221,10 @@ inline void FUN_inline_SetArrowCamera(cHudArrow* p_arrow, int p_visible, cCamera
 
 // The HUD object, one per player. SIZE 0x208.
 // VTABLE: LEGORACERS2 0x530788
-class cHud : public cObject {
+class cHUD : public cObject {
 public:
-	cHud(sObjectDesc* p_desc); // 0x42dfa0
-	~cHud();                   // 0x42e060, deleting destructor 0x42e040
+	cHUD(sObjectDesc* p_desc); // 0x42dfa0
+	~cHUD();                   // 0x42e060, deleting destructor 0x42e040
 
 	void FUN_004a2f10();          // 0x42e070: build the HUD (4289 bytes)
 	int VTable0x18(float p_time); // 0x430300: update (1145 bytes)
@@ -259,13 +259,13 @@ public:
 
 	int m_unk0x58;              // 0x58 HUD type: 7 = hidden?
 	float m_unk0x5c;            // 0x5c time in the current state
-	class cHudManager* m_manager; // 0x60
+	class cHUDManager* m_manager; // 0x60
 	cHudCar* m_unk0x64;         // 0x64 the car this HUD follows
 	sHudRacer* m_unk0x68;       // 0x68
 	cCamera* m_unk0x6c;         // 0x6c the camera of the car
-	cOverlayText* m_texts[0x11];    // 0x70
-	sOverlaySprite* m_sprites[0x3b]; // 0xb4
-	cHudArrow* m_arrow;         // 0x1a0
+	cTextString* m_texts[0x11];    // 0x70
+	cOverlay* m_sprites[0x3b]; // 0xb4
+	cGreenHudArrowThing* m_arrow;         // 0x1a0
 	float m_unk0x1a4;           // 0x1a4 timer / bob phase of the arrow
 	int m_unk0x1a8;             // 0x1a8
 	sVec3 m_unk0x1ac;           // 0x1ac velocity of the arrow
@@ -291,7 +291,7 @@ public:
 	float m_unk0x204;           // 0x204
 };
 
-// Head of the description handed to cHud's constructor (the part cObject reads). The names are
+// Head of the description handed to cHUD's constructor (the part cObject reads). The names are
 // plain arrays here: the original assigns them without calling sName24's default constructor.
 // SIZE 0x34
 struct sHudDescHead {
@@ -309,20 +309,20 @@ struct sHudDescHead {
 
 // SIZE 0x38
 struct sHudDesc {
-	sHudDesc(const sHudDescHead& p_head, cHudManager* p_owner) : m_head(p_head), m_owner(p_owner) {}
+	sHudDesc(const sHudDescHead& p_head, cHUDManager* p_owner) : m_head(p_head), m_owner(p_owner) {}
 
 	sHudDescHead m_head;  // 0x00
-	cHudManager* m_owner; // 0x34
+	cHUDManager* m_owner; // 0x34
 };
 
 // The HUD manager (the Game Manager's m_unk0x88 "HUD Manager" = g_unk0x554480, gmglobals.h), creates
-// one cHud per player ("HUD %d"); also holds the layout table and the map projection (mapmarker.cpp).
+// one cHUD per player ("HUD %d"); also holds the layout table and the map projection (mapmarker.cpp).
 // SIZE 0x3f4
 // VTABLE: LEGORACERS2 0x530940
-class cHudManager : public cObject {
+class cHUDManager : public cObject {
 public:
-	cHudManager(sObjectDesc* p_desc); // 0x432e40 (the int at +0x34 of the description goes to 0x3d0)
-	~cHudManager();                   // 0x432eb0, deleting destructor 0x432e90
+	cHUDManager(sObjectDesc* p_desc); // 0x432e40 (the int at +0x34 of the description goes to 0x3d0)
+	~cHUDManager();                   // 0x432eb0, deleting destructor 0x432e90
 
 	void FUN_004a2f10(); // 0x432ec0: create the HUDs
 	void FUN_004a2fe0(); // 0x433000
@@ -346,9 +346,9 @@ public:
 		p_out->m_y = p.m_x * m_unk0x3d8 - p.m_y * m_unk0x3d4;
 	}
 
-	cHud* m_huds[2];            // 0x58
+	cHUD* m_huds[2];            // 0x58
 	int m_count;                // 0x60
-	cHudPositions m_positions;  // 0x64
+	cHUDPositions m_positions;  // 0x64
 	void* m_unk0x3d0;           // 0x3d0 (nonzero: front-end use, no race HUD)
 	float m_unk0x3d4;           // 0x3d4
 	float m_unk0x3d8;           // 0x3d8

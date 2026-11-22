@@ -3,14 +3,14 @@
 // Static initialiser: 0x47a9d0 (2 pi, from maths.h).
 
 // FUNCTION: LEGORACERS2 0x47a9e0
-void cStarFx::Initialise()
+void cEffectSparkles::Initialise()
 {
 	m_tex = ((cRendererView*) gpRenderer)->FUN_004c0b70("game data\\common\\effects\\common\\textures\\star.tga", 0, -1, 1, 1);
 	m_count = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x47aa10
-void cStarFx::VTable0x10()
+void cEffectSparkles::VTable0x10()
 {
 	sUnk0x67a318Node** p = m_nodes;
 	for (int i = m_count; i > 0; i--, p++) {
@@ -21,7 +21,7 @@ void cStarFx::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x47aa60
-int cStarFx::VTable0x04()
+int cEffectSparkles::VTable0x04()
 {
 	int i = 0;
 	sUnk0x67a318Node** p = m_nodes;
@@ -70,7 +70,7 @@ int cStarFx::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x47aba0
-void cStarFx::VTable0x08()
+void cEffectSparkles::VTable0x08()
 {
 	if (m_count > 0) {
 		((cRendererView*) gpRenderer)->m_drawer->VTable0x00(4, 0, this, 0);
@@ -78,7 +78,7 @@ void cStarFx::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x47abc0
-void cStarFx::VTable0x0c(int)
+void cEffectSparkles::VTable0x0c(int)
 {
 	sUnk0x67a318Node** p = m_nodes;
 	((cRendererView*) gpRenderer)->VTable0x124(5);
@@ -91,7 +91,7 @@ void cStarFx::VTable0x0c(int)
 }
 
 // FUNCTION: LEGORACERS2 0x47ac40
-void cStarFx::FUN_0047ac40(const sVec3* p_pos)
+void cEffectSparkles::FUN_0047ac40(const sVec3* p_pos)
 {
 	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 3 && m_count != 500) {
 		sUnk0x67a318Node* n = g_unk0x67a318.FUN_004bd4f0();

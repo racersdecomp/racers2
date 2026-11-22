@@ -92,8 +92,8 @@ public:
 	virtual void VTable0x3c() = 0;
 	virtual void VTable0x40() = 0;
 	virtual cSeaVertexBuffer* VTable0x44(int p_a, int p_vertices, int p_c, int p_d) = 0;
-	virtual void VTable0x48(sModelMesh* p_mesh) = 0;
-	virtual void VTable0x4c(sModelMesh* p_mesh) = 0; // draw a mesh
+	virtual void VTable0x48(cRenderGroup* p_mesh) = 0;
+	virtual void VTable0x4c(cRenderGroup* p_mesh) = 0; // draw a mesh
 	virtual void VTable0x50() = 0;
 	virtual void VTable0x54() = 0;
 	virtual void VTable0x58() = 0;

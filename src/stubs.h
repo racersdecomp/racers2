@@ -10,14 +10,14 @@ class cObject;
 // Names (sName24, sFileName) are decompiled: see name.h.
 #include "name.h"
 
-// Application object (cApp, cLR2App, FUN_0049a760, FUN_0049ada0): decompiled, see app.h.
+// Application object (cApp, cLegoRacer2Application, FUN_0049a760, FUN_0049ada0): decompiled, see app.h.
 #include "app.h"
 
 // Error / log output.
 void FUN_004ab2a0(const char* p_format, ...); // Fatal (debug.h)
 void FUN_004ab3b0(const char* p_format, ...); // MyPrintf (debug.h)
 
-// Aligned allocation used for the cMemManager heap.
+// Aligned allocation used for the cMemorySystem heap.
 void* FUN_004e7b90(unsigned int p_size, unsigned int p_align);
 
 // Maths (sVec3, sQuat, sMatrix33): decompiled, see maths.h
@@ -50,7 +50,7 @@ struct sUnk0x54Flags {
 };
 
 // The model instance (cObject::m_unk0x48): decompiled, see modelinstance.h.
-class cUnk0x48;
+class cRenderObject;
 
 struct sSurface; // surfacemanager.h
 
@@ -145,9 +145,9 @@ public:
 
 // The sound manager (FUN_004af2f0): decompiled, see soundmanager.h.
 #include "soundmanager.h"
-typedef cSoundManager cUnk0x4af2f0;
+typedef cPS2SoundInterface cUnk0x4af2f0;
 
-#include "controller.h" // cUnk0x54a330 (controller manager), decompiled in controller.cpp
+#include "controller.h" // cControlInterface (controller manager), decompiled in controller.cpp
 
 class cUnk0x549dfc {
 public:
@@ -158,7 +158,7 @@ public:
 };
 
 // The pause mode object g_unk0x679f88: decompiled, see pausemode.h.
-class cUnk0x679f88;
+class cPauseMode;
 #include "timer.h" // cTimer, FUN_004b2960 (decompiled in timer.cpp)
 int FUN_004b9810(int p_a, cUnk0x54* p_b);
 void FUN_004b9850(int p_a);
@@ -196,11 +196,11 @@ void FUN_004f6360(); // shut down the display
 
 extern float g_unk0x5790d0; // frame time
 extern float g_unk0x5790d4; // frame time step (stubs.cpp)
-extern cUnk0x54a330* gpControlInterface;
-class cUnk0x535fa0;
-extern cUnk0x535fa0* pCollisionSystem; // the collision interface (collision.h)
+extern cControlInterface* gpControlInterface;
+class ciCollisionSystem;
+extern ciCollisionSystem* pCollisionSystem; // the collision interface (collision.h)
 extern cUnk0x549dfc* gpRenderer;
-extern cUnk0x679f88 g_unk0x679f88;
+extern cPauseMode g_unk0x679f88;
 // 0x679fe0 is not a separate global: it is g_unk0x679f88's m_paused (0x58), the "game is paused" flag
 // (pausemode.h). It used to be a generated zero stub, so nothing ever saw the game paused (bug2).
 #ifndef G_UNK0x679FE0_DEFINED

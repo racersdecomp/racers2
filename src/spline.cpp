@@ -1,4 +1,4 @@
-#define LR2_MODEL_UNIT // match-only: the original calls the sModelMesh constructor out of line from array new (see model.cpp)
+#define LR2_MODEL_UNIT // match-only: the original calls the cRenderGroup constructor out of line from array new (see model.cpp)
 #include "maths.h"
 #include "spline.h"
 
@@ -574,7 +574,7 @@ void FUN_004d18c0(short* p_material, short* p_texture)
 	desc.m_power = 0.2f;
 	desc.m_opacity = 0.0f;
 	desc.m_blend = 0;
-	*p_material = ((cUnk0x549dfcView*) gpRenderer)->FUN_004be050(&desc, 1);
+	*p_material = ((cRenderer*) gpRenderer)->FUN_004be050(&desc, 1);
 	sFileName unused;
 	*p_texture = g_renderer->FUN_004c0b70("Game Data\\Editor Only\\Common\\Textures\\Arrow.tga", 0, -1, 1, 1);
 }
@@ -877,7 +877,7 @@ void cSpline::FUN_004d1fc0(int* p_cursor, sVec3* p_pos, sVec3* p_tangent, sVec3*
 	side *= 0.5f;
 
 	cSourceVertexBuffer source(0xb, 8, 2, 4);
-	cMemManager* mm0 = cMemManager::GetInstance();
+	cMemorySystem* mm0 = cMemorySystem::GetInstance();
 	source.m_data = (unsigned char*) mm0->Alloc(source.m_count * source.m_stride, "cSourceVertexBuffer");
 	source.m_owned = 1;
 
@@ -962,7 +962,7 @@ void cSpline::FUN_004d1fc0(int* p_cursor, sVec3* p_pos, sVec3* p_tangent, sVec3*
 	((cSplineVertexView*) m_model->m_groups->m_meshes[0].m_unk0x0c)->V10(&source, *p_cursor);
 	*p_cursor = *p_cursor + 8;
 	if (source.m_owned && source.m_data) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(source.m_data);
 	}
 }
@@ -977,12 +977,12 @@ static inline void FUN_inline_SetNumGroups(cModel* p_model, int p_count)
 	p_model->m_groups[0].m_unk0x00 = 1;
 }
 
-static inline short FUN_inline_GetNumVertices(sModelMesh* p_mesh)
+static inline short FUN_inline_GetNumVertices(cRenderGroup* p_mesh)
 {
 	return p_mesh->m_unk0x02;
 }
 
-static inline int FUN_inline_LockIndices(sModelMesh* p_mesh, int p_count, int p_flag)
+static inline int FUN_inline_LockIndices(cRenderGroup* p_mesh, int p_count, int p_flag)
 {
 	return p_mesh->FUN_inline_GetIndices()->VTable0x04(0, p_count, p_flag);
 }
@@ -1019,7 +1019,7 @@ static inline sModelGroup* FUN_inline_GetGroups(cModel* p_model)
 	return p_model->m_groups;
 }
 
-static inline sModelMesh* FUN_inline_GetMeshes(sModelGroup* p_group)
+static inline cRenderGroup* FUN_inline_GetMeshes(sModelGroup* p_group)
 {
 	return p_group->m_meshes;
 }
@@ -1035,7 +1035,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	p_model->m_magic = 0x314c444d;
 	FUN_inline_SetNumGroups(p_model, 1);
 	FUN_inline_GetGroups(p_model)->m_numMeshes = 2;
-	FUN_inline_GetGroups(p_model)->m_meshes = new sModelMesh[2];
+	FUN_inline_GetGroups(p_model)->m_meshes = new cRenderGroup[2];
 
 	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_SetMaterial(g_unk0x67b798);
 	FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].m_layers.FUN_inline_Reset(1);
@@ -1051,7 +1051,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 		FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].m_unk0x02 += 8;
 	}
 
-	sModelMesh* mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));
+	cRenderGroup* mesh = FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model));
 	mesh->FUN_inline_SetVertices((cVertexBufferView*) ((cSplineRenderer*) gpRenderer)->S44(0xb, (unsigned short) FUN_inline_GetNumVertices(mesh), 1, 1));
 	unsigned short k; // one counter for the three index / vertex loops (one slot in the original)
 	int cursor = 0;

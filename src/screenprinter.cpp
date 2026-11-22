@@ -8,7 +8,7 @@
 // Static initialisers of this unit: 0x45f750/0x45f760 (2 pi, from maths.h).
 
 // FUNCTION: LEGORACERS2 0x45f770
-cScreenPrinter::cScreenPrinter(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+cScreenPrint::cScreenPrint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
 }
 
@@ -32,7 +32,7 @@ struct sRawTextDesc {
 		m_pos = sVec2(p_x, p_y);
 	}
 
-	struct sFont* m_font;
+	struct cFont* m_font;
 	unsigned int m_color;
 	sVec2 m_pos;
 	sVec2 m_clipMin;
@@ -45,7 +45,7 @@ struct sRawTextDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x45f7a0
-void cScreenPrinter::FUN_004a2f10()
+void cScreenPrint::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 
@@ -60,7 +60,7 @@ void cScreenPrinter::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x45f870
-void cScreenPrinter::FUN_004a2fe0()
+void cScreenPrint::FUN_004a2fe0()
 {
 	for (int i = 3; i >= 0; i--) {
 		if (m_texts[i]) {
@@ -72,7 +72,7 @@ void cScreenPrinter::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x45f8a0
-int cScreenPrinter::VTable0x18(float p_time)
+int cScreenPrint::VTable0x18(float p_time)
 {
 	if (g_unk0x5544c4->m_unk0x00 == 0) {
 		for (int i = 0; i < 4; i++) {
@@ -84,9 +84,9 @@ int cScreenPrinter::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x45f8d0
-void cScreenPrinter::FUN_0045f8d0()
+void cScreenPrint::FUN_0045f8d0()
 {
-	sFont* font = g_unk0x5544c4->m_unk0x00;
+	cFont* font = g_unk0x5544c4->m_unk0x00;
 	for (int i = 0; i < 4; i++) {
 		if (m_texts[i]) {
 			m_texts[i]->FUN_004b3e40(font);
@@ -95,7 +95,7 @@ void cScreenPrinter::FUN_0045f8d0()
 }
 
 // FUNCTION: LEGORACERS2 0x45f900
-void cScreenPrinter::FUN_0045f900(const char* p_text, int p_slot)
+void cScreenPrint::FUN_0045f900(const char* p_text, int p_slot)
 {
 	if (g_unk0x5544c4->m_unk0x00) {
 		m_texts[p_slot]->FUN_004b3b70(p_text, 0, 0);
@@ -103,7 +103,7 @@ void cScreenPrinter::FUN_0045f900(const char* p_text, int p_slot)
 }
 
 // FUNCTION: LEGORACERS2 0x45f930
-void cScreenPrinter::FUN_0045f930(int p_slot)
+void cScreenPrint::FUN_0045f930(int p_slot)
 {
 	if (m_texts[p_slot]) {
 		m_texts[p_slot]->FUN_004b3b10(-1, 0, 0);
@@ -111,7 +111,7 @@ void cScreenPrinter::FUN_0045f930(int p_slot)
 }
 
 // FUNCTION: LEGORACERS2 0x45f950
-void cScreenPrinter::FUN_0045f950(int p_slot, const char* p_format, ...)
+void cScreenPrint::FUN_0045f950(int p_slot, const char* p_format, ...)
 {
 	char buf[512];
 	va_list args;

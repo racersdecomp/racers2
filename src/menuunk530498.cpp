@@ -29,7 +29,7 @@ static inline void SetPoint(sPoint2* p_p, sVec2 p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x426430
-cMenuPair::cMenuPair() : cMenuItem(-1)
+cPostRaceInfo::cPostRaceInfo() : cMenuItem(-1)
 {
 	for (int i = 0; i < 6; i++) {
 		m_texts[i] = 0;
@@ -37,7 +37,7 @@ cMenuPair::cMenuPair() : cMenuItem(-1)
 }
 
 // FUNCTION: LEGORACERS2 0x426460
-void cMenuPair::FUN_00426460(int p_id, sVec2* p_pos)
+void cPostRaceInfo::FUN_00426460(int p_id, sVec2* p_pos)
 {
 	FUN_00419740();
 	int i = 0;
@@ -66,7 +66,7 @@ void cMenuPair::FUN_00426460(int p_id, sVec2* p_pos)
 		}
 		m_texts[0]->FUN_004b3b10(id, 1, 0);
 		m_texts[0]->FUN_004b3d40(&pos, -1);
-		cOverlayText** text = &m_texts[1];
+		cTextString** text = &m_texts[1];
 		do {
 			pos.m_y = k_unk0x530488 + pos.m_y;
 			pos.m_x = p_pos->m_x - k_unk0x53048c;
@@ -98,9 +98,9 @@ void cMenuPair::FUN_00426460(int p_id, sVec2* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x426660
-void cMenuPair::VTable0x0c()
+void cPostRaceInfo::VTable0x0c()
 {
-	cOverlayText** text = &m_texts[5];
+	cTextString** text = &m_texts[5];
 	int i = 6;
 	do {
 		if (*text) {
@@ -114,10 +114,10 @@ void cMenuPair::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x426690
-void cMenuPair::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cPostRaceInfo::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 {
 	cMenuItem::VTable0x14(p_min, p_max);
-	cOverlayText** text = m_texts;
+	cTextString** text = m_texts;
 	int i = 6;
 	do {
 		if (*text) {
@@ -129,13 +129,13 @@ void cMenuPair::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x4266d0
-void cMenuPair::VTable0x00()
+void cPostRaceInfo::VTable0x00()
 {
 	m_boundsMin = sVec2(1.0f, 1.0f);
 	m_boundsMax = sVec2(0.0f, 0.0f);
 	sPoint2 min;
 	sPoint2 max;
-	cOverlayText** text = m_texts;
+	cTextString** text = m_texts;
 	int i = 6;
 	do {
 		if (*text && (*text)->m_text[0] != 0) {

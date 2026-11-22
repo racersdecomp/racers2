@@ -11,7 +11,7 @@
 // statics of gamestatics.h (0x44cc80 - 0x44cce0).
 
 // FUNCTION: LEGORACERS2 0x44cd00
-void cUnk0x554494::FUN_004a2f10()
+void cBodypartManager::FUN_004a2f10()
 {
 	char path[256];
 	char word[256];
@@ -24,56 +24,56 @@ void cUnk0x554494::FUN_004a2f10()
 		case 1: {
 			cFile file(m_names[1].m_name, 0, 0);
 			size = file.FUN_004a22c0();
-			buffer = (char*) cMemManager::GetInstance()->FUN_004a40d0(size + 0x40, "torso texture names");
+			buffer = (char*) cMemorySystem::GetInstance()->FUN_004a40d0(size + 0x40, "torso texture names");
 			file.FUN_004a2290(buffer, size, 1);
 			break;
 		}
 		case 2: {
 			cFile file(m_names[2].m_name, 0, 0);
 			size = file.FUN_004a22c0();
-			buffer = (char*) cMemManager::GetInstance()->FUN_004a40d0(size + 0x40, "leg texture names");
+			buffer = (char*) cMemorySystem::GetInstance()->FUN_004a40d0(size + 0x40, "leg texture names");
 			file.FUN_004a2290(buffer, size, 1);
 			break;
 		}
 		case 3: {
 			cFile file(m_names[3].m_name, 0, 0);
 			size = file.FUN_004a22c0();
-			buffer = (char*) cMemManager::GetInstance()->FUN_004a40d0(size + 0x40, "face texture names");
+			buffer = (char*) cMemorySystem::GetInstance()->FUN_004a40d0(size + 0x40, "face texture names");
 			file.FUN_004a2290(buffer, size, 1);
 			break;
 		}
 		case 4: {
 			cFile file(m_names[4].m_name, 0, 0);
 			size = file.FUN_004a22c0();
-			buffer = (char*) cMemManager::GetInstance()->FUN_004a40d0(size + 0x40, "alienhead names");
+			buffer = (char*) cMemorySystem::GetInstance()->FUN_004a40d0(size + 0x40, "alienhead names");
 			file.FUN_004a2290(buffer, size, 1);
 			break;
 		}
 		case 5: {
 			cFile file(m_names[5].m_name, 0, 0);
 			size = file.FUN_004a22c0();
-			buffer = (char*) cMemManager::GetInstance()->FUN_004a40d0(size + 0x40, "alientorso names");
+			buffer = (char*) cMemorySystem::GetInstance()->FUN_004a40d0(size + 0x40, "alientorso names");
 			file.FUN_004a2290(buffer, size, 1);
 			break;
 		}
 		case 6: {
 			cFile file(m_names[6].m_name, 0, 0);
 			size = file.FUN_004a22c0();
-			buffer = (char*) cMemManager::GetInstance()->FUN_004a40d0(size + 0x40, "Ramahead names");
+			buffer = (char*) cMemorySystem::GetInstance()->FUN_004a40d0(size + 0x40, "Ramahead names");
 			file.FUN_004a2290(buffer, size, 1);
 			break;
 		}
 		case 7: {
 			cFile file(m_names[7].m_name, 0, 0);
 			size = file.FUN_004a22c0();
-			buffer = (char*) cMemManager::GetInstance()->FUN_004a40d0(size + 0x40, "Ramatorso names");
+			buffer = (char*) cMemorySystem::GetInstance()->FUN_004a40d0(size + 0x40, "Ramatorso names");
 			file.FUN_004a2290(buffer, size, 1);
 			break;
 		}
 		default: {
 			cFile file(m_names[0].m_name, 0, 0);
 			size = file.FUN_004a22c0();
-			buffer = (char*) cMemManager::GetInstance()->FUN_004a40d0(size + 0x40, "head model names");
+			buffer = (char*) cMemorySystem::GetInstance()->FUN_004a40d0(size + 0x40, "head model names");
 			file.FUN_004a2290(buffer, size, 1);
 		}
 		}
@@ -193,7 +193,7 @@ void cUnk0x554494::FUN_004a2f10()
 			}
 		}
 
-		cMemManager::GetInstance()->Free(buffer);
+		cMemorySystem::GetInstance()->Free(buffer);
 
 		switch (list) {
 		case 1:
@@ -227,7 +227,7 @@ void cUnk0x554494::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x44d870
-const sFileName* cUnk0x554494::FUN_0044d870(int p_index, int p_kind)
+const sFileName* cBodypartManager::FUN_0044d870(int p_index, int p_kind)
 {
 	if (p_kind == 1) {
 		return &m_unk0x480[p_index].m_name;
@@ -239,7 +239,7 @@ const sFileName* cUnk0x554494::FUN_0044d870(int p_index, int p_kind)
 }
 
 // FUNCTION: LEGORACERS2 0x44d8c0
-int cUnk0x554494::FUN_0044d8c0(int p_index, int p_kind)
+int cBodypartManager::FUN_0044d8c0(int p_index, int p_kind)
 {
 	if (p_kind == 1) {
 		return m_unk0x488[p_index].m_texture;
@@ -251,19 +251,19 @@ int cUnk0x554494::FUN_0044d8c0(int p_index, int p_kind)
 }
 
 // FUNCTION: LEGORACERS2 0x44d920
-int cUnk0x554494::FUN_0044d920(int p_index)
+int cBodypartManager::FUN_0044d920(int p_index)
 {
 	return m_unk0x46c[p_index].m_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x44d940
-int cUnk0x554494::FUN_0044d940(int p_group, int p_index)
+int cBodypartManager::FUN_0044d940(int p_group, int p_index)
 {
 	return m_unk0x478[m_unk0x474 * p_group + p_index].m_texture;
 }
 
 // FUNCTION: LEGORACERS2 0x44d970
-void cUnk0x554494::FUN_0044d970()
+void cBodypartManager::FUN_0044d970()
 {
 	for (int i = 0; i < m_unk0x458; i++) {
 		if (m_unk0x45c[i].m_flags & 1) {
@@ -274,7 +274,7 @@ void cUnk0x554494::FUN_0044d970()
 }
 
 // FUNCTION: LEGORACERS2 0x44d9e0
-void cUnk0x554494::FUN_0044d9e0()
+void cBodypartManager::FUN_0044d9e0()
 {
 	for (int i = m_unk0x458 - 1; i >= 0; i--) {
 		if (m_unk0x45c[i].m_flags & 2) {
@@ -286,7 +286,7 @@ void cUnk0x554494::FUN_0044d9e0()
 }
 
 // FUNCTION: LEGORACERS2 0x44da70
-cModel* cUnk0x554494::FUN_0044da70(int p_index)
+cModel* cBodypartManager::FUN_0044da70(int p_index)
 {
 	if (m_unk0x45c[p_index].m_flags & 2) {
 		return m_unk0x45c[p_index].m_model;
@@ -312,7 +312,7 @@ void FUN_0044daa0(char* p_out, const char* p_path)
 }
 
 // FUNCTION: LEGORACERS2 0x44db00
-int cUnk0x554494::FUN_0044db00(const char* p_name, int* p_result)
+int cBodypartManager::FUN_0044db00(const char* p_name, int* p_result)
 {
 	char head[64];
 	char base[64];
@@ -344,7 +344,7 @@ int cUnk0x554494::FUN_0044db00(const char* p_name, int* p_result)
 }
 
 // FUNCTION: LEGORACERS2 0x44dcf0
-int cUnk0x554494::FUN_0044dcf0(const char* p_name, int* p_result)
+int cBodypartManager::FUN_0044dcf0(const char* p_name, int* p_result)
 {
 	char torso[64];
 	char base[64];
@@ -376,7 +376,7 @@ int cUnk0x554494::FUN_0044dcf0(const char* p_name, int* p_result)
 }
 
 // FUNCTION: LEGORACERS2 0x44dec0
-int cUnk0x554494::FUN_0044dec0(const char* p_name)
+int cBodypartManager::FUN_0044dec0(const char* p_name)
 {
 	char legs[64];
 	char base[64];
@@ -393,7 +393,7 @@ int cUnk0x554494::FUN_0044dec0(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x44df70
-void cUnk0x554494::FUN_0044df70(const char* p_name, void* p_indices)
+void cBodypartManager::FUN_0044df70(const char* p_name, void* p_indices)
 {
 	sCharPartIndices* p_out = (sCharPartIndices*) p_indices;
 	int kind;
@@ -413,7 +413,7 @@ void cUnk0x554494::FUN_0044df70(const char* p_name, void* p_indices)
 }
 
 // FUNCTION: LEGORACERS2 0x44dfe0
-void cUnk0x554494::FUN_0044dfe0(int p_index, int p_load)
+void cBodypartManager::FUN_0044dfe0(int p_index, int p_load)
 {
 	if (p_load != 0) {
 		m_unk0x46c[p_index].m_texture = g_renderer->FUN_004c0b70(m_unk0x46c[p_index].m_name.m_name, 0, -1, 1, 1);
@@ -423,7 +423,7 @@ void cUnk0x554494::FUN_0044dfe0(int p_index, int p_load)
 }
 
 // FUNCTION: LEGORACERS2 0x44e060
-void cUnk0x554494::FUN_0044e060(int p_index, int p_kind, int p_load)
+void cBodypartManager::FUN_0044e060(int p_index, int p_kind, int p_load)
 {
 	if (p_load != 0) {
 		if (p_kind == 1) {
@@ -449,7 +449,7 @@ void cUnk0x554494::FUN_0044e060(int p_index, int p_kind, int p_load)
 }
 
 // FUNCTION: LEGORACERS2 0x44e190
-void cUnk0x554494::FUN_0044e190(int p_group, int p_index, int p_load)
+void cBodypartManager::FUN_0044e190(int p_group, int p_index, int p_load)
 {
 	int idx = m_unk0x474 * p_group + p_index;
 	if (p_load != 0) {
@@ -460,7 +460,7 @@ void cUnk0x554494::FUN_0044e190(int p_group, int p_index, int p_load)
 }
 
 // FUNCTION: LEGORACERS2 0x44e210
-void cUnk0x554494::FUN_0044e210()
+void cBodypartManager::FUN_0044e210()
 {
 	int i;
 	int end;
@@ -483,7 +483,7 @@ void cUnk0x554494::FUN_0044e210()
 }
 
 // FUNCTION: LEGORACERS2 0x44e290
-void cUnk0x554494::FUN_0044e290()
+void cBodypartManager::FUN_0044e290()
 {
 	int i;
 	int end1;

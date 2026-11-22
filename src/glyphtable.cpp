@@ -61,9 +61,9 @@ int g_unk0x53fed8 = 10;
 // FUNCTION: LEGORACERS2 0x4334c0
 void cUnk0x679b74::FUN_004334c0()
 {
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	m_glyphStore = (sSpecialGlyph*) mm->Alloc(NumInitSpecialCharIcons * sizeof(sSpecialGlyph), "Special Char Icons");
-	mm = cMemManager::GetInstance();
+	mm = cMemorySystem::GetInstance();
 	m_stringStore = (sSpecialString*) mm->Alloc(g_unk0x53fed8 * sizeof(sSpecialString), "Special Char Strings");
 
 	int i;
@@ -93,7 +93,7 @@ void cUnk0x679b74::FUN_004334c0()
 		} while (*src++ != 0);
 		wchar_t* text;
 		dst = str->m_text;
-		cLocalisation* loc = g_unk0x55446c;
+		cLocalisationStringsManager* loc = g_unk0x55446c;
 		if (loc->FUN_004b78c0(sdef->m_string, &text)) {
 			do {
 				*dst++ = *text;
@@ -111,13 +111,13 @@ void cUnk0x679b74::FUN_004334c0()
 // FUNCTION: LEGORACERS2 0x433640
 void cUnk0x679b74::FUN_00433640()
 {
-	cMemManager* mm;
+	cMemorySystem* mm;
 
 	m_numStrings = 0;
 	m_numGlyphs = 0;
-	mm = cMemManager::GetInstance();
+	mm = cMemorySystem::GetInstance();
 	mm->Free(m_stringStore);
-	mm = cMemManager::GetInstance();
+	mm = cMemorySystem::GetInstance();
 	mm->Free(m_glyphStore);
 }
 

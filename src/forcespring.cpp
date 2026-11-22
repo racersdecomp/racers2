@@ -11,13 +11,13 @@
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
 
 // FUNCTION: LEGORACERS2 0x4fba30
-int cForceConstraint::FUN_004fba30()
+int cForceContact::FUN_004fba30()
 {
 	if (FUN_004cd820()) {
 		return 0;
 	}
 
-	sUnk0x4cdd70* end = m_ends;
+	cMaterialPoint* end = m_ends;
 	int n = 2;
 	do {
 		end->FUN_004cdec0();
@@ -43,7 +43,7 @@ inline float FUN_inline_FsLengthSq(float p_x, float p_y, float p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x4fbab0
-int cForceConstraint::FUN_004fbab0()
+int cForceContact::FUN_004fbab0()
 {
 	float scale;
 	if (FUN_004cd820()) {
@@ -126,13 +126,13 @@ int cForceConstraint::FUN_004fbab0()
 }
 
 // FUNCTION: LEGORACERS2 0x4fbe50
-void cForceList::FUN_004fbe50()
+void cContactForceController::FUN_004fbe50()
 {
 	m_count = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4fbe60
-void cForceList::FUN_004fbe60(sContact* p_contacts, int p_count)
+void cContactForceController::FUN_004fbe60(sContact* p_contacts, int p_count)
 {
 	int i;
 	sContact* contact;
@@ -149,7 +149,7 @@ void cForceList::FUN_004fbe60(sContact* p_contacts, int p_count)
 					return;
 				}
 
-				cForceConstraint* constraint = &m_constraints[m_count++];
+				cForceContact* constraint = &m_constraints[m_count++];
 				constraint->FUN_004cdb00((const sUnk0x4cdb00Desc*)contact);
 				constraint->m_unk0xc0 = contact->m_unk0x0c;
 				constraint->m_unk0x5c = sVec3Init(0, 0, 0);
@@ -159,11 +159,11 @@ void cForceList::FUN_004fbe60(sContact* p_contacts, int p_count)
 }
 
 // FUNCTION: LEGORACERS2 0x4fbf50
-int cForceList::VTable0x24()
+int cContactForceController::VTable0x24()
 {
 	int i = 0;
 	if (m_count > 0) {
-		cForceConstraint* constraint = m_constraints;
+		cForceContact* constraint = m_constraints;
 		do {
 			constraint->FUN_004fba30();
 			i++;
@@ -175,11 +175,11 @@ int cForceList::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x4fbf90
-int cForceList::VTable0x20()
+int cContactForceController::VTable0x20()
 {
 	int i = 0;
 	if (m_count > 0) {
-		cForceConstraint* constraint = m_constraints;
+		cForceContact* constraint = m_constraints;
 		do {
 			constraint->FUN_004fbab0();
 			i++;
@@ -197,4 +197,4 @@ cForceSpringFactory g_forceSpringFactory = cForceSpringFactory("cForceSpring");
 cForceUniJointFactory g_forceUniJointFactory = cForceUniJointFactory("cForceUniJoint");
 
 // SYNTHETIC: LEGORACERS2 0x4e6740
-// cForceList::`scalar deleting destructor'
+// cContactForceController::`scalar deleting destructor'

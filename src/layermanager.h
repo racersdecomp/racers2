@@ -48,17 +48,17 @@ public:
 // Base of the world object (vtable 0x534ac8, constructor inlined at 0x49ae00): an object that loads
 // the objects listed in a file. Only its vtable+0x10 override is in this unit. The name is unknown.
 // VTABLE: LEGORACERS2 0x534b18
-class cUnk0x534b18 : public cObject {
+class cWorld : public cObject {
 public:
-	// Inlined into cGmWorld's constructor (0x49ae10): type category 1, no description.
-	cUnk0x534b18(const sFileName& p_fileName) : cObject(1, 0, 0), m_fileName(p_fileName) {}
+	// Inlined into cLegoWorld's constructor (0x49ae10): type category 1, no description.
+	cWorld(const sFileName& p_fileName) : cObject(1, 0, 0), m_fileName(p_fileName) {}
 
 	void FUN_004a2f10(); // vtable+0x10, 0x4e63b0 here
 
 	sFileName m_fileName; // 0x58
 };
 
-// Header of each object record in the file loaded by cUnk0x534b18::FUN_004a2f10.
+// Header of each object record in the file loaded by cWorld::FUN_004a2f10.
 // SIZE 0x20
 struct sObjectRecordHeader {
 	int m_unk0x00;  // 0x00

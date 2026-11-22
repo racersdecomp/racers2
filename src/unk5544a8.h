@@ -3,7 +3,7 @@
 
 #include "frontend.h"
 
-// The screen / menu object at 0x5544a8 is the Menu Manager cFrontEnd (frontend.h, gmglobals.h).
-typedef cFrontEnd cUnk0x5544a8;
+// The screen / menu object at 0x5544a8 is the Menu Manager cMenuManager (frontend.h, gmglobals.h).
+typedef cMenuManager cUnk0x5544a8;
 
 #endif // UNK5544A8_H

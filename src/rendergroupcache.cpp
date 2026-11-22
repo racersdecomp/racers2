@@ -26,9 +26,9 @@ void cRenderGroupCache::FUN_004bd5f0(int p_tableSize, int p_capacity, int p_shif
 	m_unk0x10 = p_unk0x10;
 	m_entries = new sRenderGroupEntry[p_capacity];
 
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	m_order = (sRenderGroupEntry**) mm->Alloc((m_tableSize + 1) * 4, "Render group cache order table");
-	mm = cMemManager::GetInstance();
+	mm = cMemorySystem::GetInstance();
 	m_lookup = (sRenderGroupEntry**) mm->Alloc((m_tableSize + 1) * 4, "Render group cache lookup table");
 
 	FUN_inline_ZeroMemory(m_order, (m_tableSize + 1) * 4);
@@ -41,9 +41,9 @@ void cRenderGroupCache::FUN_004bd5f0(int p_tableSize, int p_capacity, int p_shif
 // FUNCTION: LEGORACERS2 0x4bd6d0
 void cRenderGroupCache::FUN_004bd6d0()
 {
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	mm->Free(m_lookup);
-	mm = cMemManager::GetInstance();
+	mm = cMemorySystem::GetInstance();
 	mm->Free(m_order);
 	delete m_entries;
 }
@@ -156,7 +156,7 @@ void cRenderGroupCacheC::VTable0x04()
 		if (g_renderer->VTable0x190() == 1) {
 			for (entry = *head; entry; entry = *++head) {
 				do {
-					cUnk0x48* inst = (cUnk0x48*) entry->m_unk0x0c;
+					cRenderObject* inst = (cRenderObject*) entry->m_unk0x0c;
 					if (!FUN_inline_HasShadow(inst->m_unk0x08)) {
 						g_renderer->FUN_004c6fe0(inst);
 					}
@@ -169,7 +169,7 @@ void cRenderGroupCacheC::VTable0x04()
 			head = m_order;
 			for (entry = *head; entry; entry = *++head) {
 				do {
-					cUnk0x48* inst = (cUnk0x48*) entry->m_unk0x0c;
+					cRenderObject* inst = (cRenderObject*) entry->m_unk0x0c;
 					cModel* model = inst->m_unk0x08;
 					if (FUN_inline_HasShadow(model) == 1) {
 						model->FUN_004c6980(inst);
@@ -186,7 +186,7 @@ void cRenderGroupCacheC::VTable0x04()
 
 		for (entry = *head; entry; entry = *++head) {
 			do {
-				g_renderer->FUN_004c6fe0((cUnk0x48*) entry->m_unk0x0c);
+				g_renderer->FUN_004c6fe0((cRenderObject*) entry->m_unk0x0c);
 				entry = entry->m_next;
 			} while (entry);
 		}
@@ -197,18 +197,18 @@ void cRenderGroupCacheC::VTable0x04()
 // its model instance; 1: an instance drawn as a whole; 2 / 3: renderer objects; 4 / 5: an object
 // and an argument).
 // FUNCTION: LEGORACERS2 0x4bda20
-void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
+void cRenderer::FUN_004bda20(sRenderGroupEntry* p_entry)
 {
-	cUnk0x48* inst;
-	sModelMesh* mesh;
+	cRenderObject* inst;
+	cRenderGroup* mesh;
 	sUnk0x4c06d0* material;
 	int oldBlend;
 	float oldOpacity;
 	int savedMaterial;
 
 	if (p_entry->m_unk0x00 == 0) {
-		inst = (cUnk0x48*) p_entry->m_unk0x0c;
-		mesh = (sModelMesh*) p_entry->m_unk0x08;
+		inst = (cRenderObject*) p_entry->m_unk0x0c;
+		mesh = (cRenderGroup*) p_entry->m_unk0x08;
 		((sModelMeshFlagBits*) &mesh->m_flags)->m_hidden = ~(inst->m_flags >> 3) & 1;
 		if (m_unk0x4c8 != 0) {
 			m_unk0x4c8 = 0;
@@ -295,7 +295,7 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 	else {
 		switch ((int) p_entry->m_unk0x00) {
 		case 1: {
-			inst = (cUnk0x48*) p_entry->m_unk0x0c;
+			inst = (cRenderObject*) p_entry->m_unk0x0c;
 			cModel* model = inst->m_unk0x08;
 			float dist = inst->m_dist;
 			float radius = model->m_radius;
@@ -362,7 +362,7 @@ void cUnk0x549dfcView::FUN_004bda20(sRenderGroupEntry* p_entry)
 
 // Lighting value of a world position: the squared distance falloff of its camera depth.
 // FUNCTION: LEGORACERS2 0x4bdf00
-int cUnk0x549dfcView::FUN_004bdf00(sVec3* p_pos)
+int cRenderer::FUN_004bdf00(sVec3* p_pos)
 {
 	return FUN_004bdf30(gpCurrentCamera->FUN_004ba370(p_pos));
 }
@@ -375,7 +375,7 @@ const float g_unk0x53638c = 1.8189894e-12f;
 const float g_unk0x536390 = 8192.0f;
 
 // FUNCTION: LEGORACERS2 0x4bdf30
-int cUnk0x549dfcView::FUN_004bdf30(float p_dist)
+int cRenderer::FUN_004bdf30(float p_dist)
 {
 	if (*(unsigned int*) &p_dist & 0x80000000) {
 		return 0;
@@ -434,7 +434,7 @@ void cIndexBufferView::FUN_004be020(cFile* p_file, int p_count)
 
 // Create a material from compact parameters (see sMaterialInfo::FUN_004c11e0); returns its id.
 // FUNCTION: LEGORACERS2 0x4be050
-int cUnk0x549dfcView::FUN_004be050(sMaterialParams* p_params, int p_shared)
+int cRenderer::FUN_004be050(sMaterialParams* p_params, int p_shared)
 {
 	sMaterialInfo desc;
 	desc.FUN_004c11e0(*p_params);
@@ -469,9 +469,9 @@ struct sMaterialEntryInit {
 };
 
 // FUNCTION: LEGORACERS2 0x4be0a0
-int cUnk0x549dfcView::FUN_004be0a0()
+int cRenderer::FUN_004be0a0()
 {
-	cMemManager* mm;
+	cMemorySystem* mm;
 
 	m_unk0x4d0 = 8;
 	m_unk0x4d4 = 8;
@@ -482,12 +482,12 @@ int cUnk0x549dfcView::FUN_004be0a0()
 	sModelTextureEntry* textures = new sTextureEntryInit[0x340];
 	m_unk0x8c = textures;
 
-	cTextureSequence* sequences = new cTextureSequence[0x20];
+	cMultiFrameTexture* sequences = new cMultiFrameTexture[0x20];
 	m_unk0x94 = (int) sequences;
 
-	m_unk0x98 = (sModelTextureEntry**) cMemManager::GetInstance()->Alloc(0x80, "Animated textures");
-	m_unk0xa0 = (sUnk0x4c06d0**) cMemManager::GetInstance()->Alloc(0x80, "Animated materials");
-	m_unk0xa8 = (sMaterialHook*) cMemManager::GetInstance()->Alloc(0x180, "Material animators");
+	m_unk0x98 = (sModelTextureEntry**) cMemorySystem::GetInstance()->Alloc(0x80, "Animated textures");
+	m_unk0xa0 = (sUnk0x4c06d0**) cMemorySystem::GetInstance()->Alloc(0x80, "Animated materials");
+	m_unk0xa8 = (sMaterialHook*) cMemorySystem::GetInstance()->Alloc(0x180, "Material animators");
 	m_unk0xac = 0;
 	m_unk0xa4 = 0;
 	m_unk0x9c = 0;
@@ -508,7 +508,7 @@ int cUnk0x549dfcView::FUN_004be0a0()
 	sSimpleList* list = new sSimpleList;
 	m_unk0x4c4 = list;
 	list->m_capacity = 0x10;
-	mm = cMemManager::GetInstance();
+	mm = cMemorySystem::GetInstance();
 	list->m_data = (char*) mm->Alloc(list->m_elemSize * list->m_capacity, "Elements in a cSimpleList");
 	m_unk0x4c0 = 0;
 	m_unk0x4b4 = 0;
@@ -528,9 +528,9 @@ sMaterialInfo* sMaterialInfo::FUN_004be320()
 
 // Releases every texture and material and frees the lists made by FUN_004be0a0.
 // FUNCTION: LEGORACERS2 0x4be330
-void cUnk0x549dfcView::FUN_004be330()
+void cRenderer::FUN_004be330()
 {
-	cMemManager* mm;
+	cMemorySystem* mm;
 	int i;
 
 	for (i = 0; i < 800; i++) {
@@ -557,7 +557,7 @@ void cUnk0x549dfcView::FUN_004be330()
 	sSimpleList* list = m_unk0x4c4;
 	if (list != 0) {
 		if (list->m_data != 0) {
-			mm = cMemManager::GetInstance();
+			mm = cMemorySystem::GetInstance();
 			mm->Free(list->m_data);
 			list->m_data = 0;
 		}
@@ -568,11 +568,11 @@ void cUnk0x549dfcView::FUN_004be330()
 	((cRenderGroupCache*) ((char*) this + 0x54))->FUN_004bd6d0();
 	((cRenderGroupCache*) ((char*) this + 0x2c))->FUN_004bd6d0();
 	((cRenderGroupCache*) ((char*) this + 4))->FUN_004bd6d0();
-	mm = cMemManager::GetInstance();
+	mm = cMemorySystem::GetInstance();
 	mm->Free(m_unk0xa8);
-	mm = cMemManager::GetInstance();
+	mm = cMemorySystem::GetInstance();
 	mm->Free(m_unk0xa0);
-	mm = cMemManager::GetInstance();
+	mm = cMemorySystem::GetInstance();
 	mm->Free(m_unk0x98);
 	operator delete((void*) m_unk0x94);
 	operator delete(m_unk0x8c);
@@ -581,7 +581,7 @@ void cUnk0x549dfcView::FUN_004be330()
 
 // Appends an object to the renderer's list.
 // FUNCTION: LEGORACERS2 0x4be5b0
-void cUnk0x549dfcView::FUN_004be5b0(cObject* p_object)
+void cRenderer::FUN_004be5b0(cObject* p_object)
 {
 	sSimpleList* list = m_unk0x4c4;
 	char* slot = list->m_data + list->m_elemSize * list->m_count;
@@ -591,7 +591,7 @@ void cUnk0x549dfcView::FUN_004be5b0(cObject* p_object)
 
 // Removes an object from the renderer's list, shifting the rest down.
 // FUNCTION: LEGORACERS2 0x4be5e0
-void cUnk0x549dfcView::FUN_004be5e0(cObject* p_object)
+void cRenderer::FUN_004be5e0(cObject* p_object)
 {
 	sSimpleList* list = m_unk0x4c4;
 	int index = 0;
@@ -635,7 +635,7 @@ struct sShadowColour : public sMaterialColourValue {
 // Makes the shadow quad on first use (a reference count): a translucent material, the shadow
 // texture and a one-quad mesh.
 // FUNCTION: LEGORACERS2 0x4be650
-void cUnk0x549dfcView::FUN_004be650()
+void cRenderer::FUN_004be650()
 {
 	sMaterialInfo desc;
 	if (m_unk0x4c0 == 0) {
@@ -649,7 +649,7 @@ void cUnk0x549dfcView::FUN_004be650()
 		m_unk0x4b8 = FUN_004c0770(&desc, 0);
 		m_unk0x4bc = FUN_004c0b70("game data\\common\\effects\\shadow\\shadow.tga", 0, -1, 1, 1);
 
-		m_unk0x4b4 = new sModelMesh;
+		m_unk0x4b4 = new cRenderGroup;
 		m_unk0x4b4->FUN_inline_SetVertices(VTable0x44(0xd, 0x400, 1, 1));
 		m_unk0x4b4->FUN_inline_SetIndices(VTable0x100(0, 0x1686));
 		m_unk0x4b4->FUN_inline_SetFlag(0x40); // mesh flag 0x40 (not the hidden bit)
@@ -664,10 +664,10 @@ void cUnk0x549dfcView::FUN_004be650()
 
 // Drops a reference to the shadow quad; the last one frees it.
 // FUNCTION: LEGORACERS2 0x4be860
-void cUnk0x549dfcView::FUN_004be860()
+void cRenderer::FUN_004be860()
 {
 	if (m_unk0x4c0 != 0 && --m_unk0x4c0 == 0) {
-		sModelMesh* mesh = m_unk0x4b4;
+		cRenderGroup* mesh = m_unk0x4b4;
 		if (mesh != 0) {
 			delete mesh;
 			m_unk0x4b4 = 0;
@@ -688,7 +688,7 @@ static inline void FUN_inline_WriteIndices(cIndexBufferView* p_ib, const void* p
 // Builds a sphere of p_radius with p_count * 2 segments around and p_count & ~1 rings, as one
 // indexed triangle strip: positions, normals and texture coordinates (v scaled by p_vscale).
 // FUNCTION: LEGORACERS2 0x4be8d0
-void __stdcall FUN_004be8d0(sModelMesh** p_out, short p_material, short p_texture, unsigned int p_count, float p_radius, float p_vscale)
+void __stdcall FUN_004be8d0(cRenderGroup** p_out, short p_material, short p_texture, unsigned int p_count, float p_radius, float p_vscale)
 {
 	int segments = p_count * 2;
 	int rings = p_count & 0xfffffffe;
@@ -696,7 +696,7 @@ void __stdcall FUN_004be8d0(sModelMesh** p_out, short p_material, short p_textur
 	int rowVertices = segments + 1;
 	int vertexCount = (rings + 1) * rowVertices;
 
-	*p_out = new sModelMesh;
+	*p_out = new cRenderGroup;
 	(*p_out)->FUN_inline_SetMaterial(p_material);
 	(*p_out)->FUN_inline_SetNumPrims(indexCount - 3);
 	(*p_out)->FUN_inline_SetNumVertices(vertexCount);
@@ -735,7 +735,7 @@ void __stdcall FUN_004be8d0(sModelMesh** p_out, short p_material, short p_textur
 
 		cIndexBufferView* indices = (*p_out)->FUN_inline_GetIndices();
 		if (indices->VTable0x04(0, indexCount, 1) == 1) {
-			short* temp = (short*) cMemManager::GetInstance()->FUN_004a40d0(indexCount * 2, "Temp indices");
+			short* temp = (short*) cMemorySystem::GetInstance()->FUN_004a40d0(indexCount * 2, "Temp indices");
 			short* p = temp;
 			unsigned short a = 0;
 			unsigned short b = segments + 1;
@@ -761,7 +761,7 @@ void __stdcall FUN_004be8d0(sModelMesh** p_out, short p_material, short p_textur
 			}
 
 			FUN_inline_WriteIndices(indices, temp, indexCount * 2);
-			cMemManager::GetInstance()->Free(temp);
+			cMemorySystem::GetInstance()->Free(temp);
 			vertices->VTable0x08(1);
 			indices->VTable0x08(1, 1);
 		}

@@ -99,7 +99,7 @@ public:
 	sName24 m_parentName;      // 0x28
 	cObject* m_parent;         // 0x40
 	sObjectDesc* m_desc;       // 0x44
-	cUnk0x48* m_unk0x48;       // 0x48
+	cRenderObject* m_unk0x48;       // 0x48
 	unsigned char m_unk0x4c;   // 0x4c
 	unsigned char m_unk0x4d;   // 0x4d
 	unsigned short m_unk0x4e;  // 0x4e

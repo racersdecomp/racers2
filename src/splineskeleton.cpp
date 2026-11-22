@@ -193,19 +193,19 @@ int cSplineSkeleton::VTable0x18(float p_time)
 }
 
 // GLOBAL: LEGORACERS2 0x67bb00
-cSplineSkeletonFactory g_splineSkeletonFactory = cSplineSkeletonFactory("cSplineSkeleton");
+cRegisterSplineSkeleton g_splineSkeletonFactory = cRegisterSplineSkeleton("cSplineSkeleton");
 
 // GLOBAL: LEGORACERS2 0x54aca4
 cObjectFactory* g_unk0x54aca4 = &g_splineSkeletonFactory;
 
 // FUNCTION: LEGORACERS2 0x4d6a00
-cObject* cSplineSkeletonFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterSplineSkeleton::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSplineSkeleton((sSplineSkeletonDesc*) p_desc);
 }
 
 // FUNCTION: LEGORACERS2 0x4d6a30
-int cSplineSkeletonFactory::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV)
+int cRegisterSplineSkeleton::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV)
 {
 	int p_a = (int) p_aV;
 	int p_b = (int) p_bV;

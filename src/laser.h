@@ -7,7 +7,7 @@
 #include "wave.h"
 #include "clouds.h"
 
-// Unit 0x4780f0 - 0x478bc0: cLaser, a beam drawn as a chain of 8-sided tubes ("bolts") between
+// Unit 0x4780f0 - 0x478bc0: cLaserEffect, a beam drawn as a chain of 8-sided tubes ("bolts") between
 // two points, its factory and a few helpers.
 
 // FUN_inline_FloatToInt (hand-written fistp): maths.h.
@@ -84,7 +84,7 @@ void FUN_00478a70(sVec3* p_out, const sVec3* p_axis);
 typedef sWaveDesc sLaserCurve;
 typedef cWave cLaserCurveObj;
 
-// Description of a cLaser: the common head, then the placement (start in the position, end in the
+// Description of a cLaserEffect: the common head, then the placement (start in the position, end in the
 // rotation xyz) and class-specific fields.
 struct sLaserDesc : public sObjectDesc {
 	float m_unk0x60;  // 0x60 (read as a dword)
@@ -97,10 +97,10 @@ struct sLaserDesc : public sObjectDesc {
 
 // SIZE 0xc8
 // VTABLE: LEGORACERS2 0x532fa8
-class cLaser : public cObject {
+class cLaserEffect : public cObject {
 public:
-	cLaser(sLaserDesc* p_desc);
-	~cLaser();
+	cLaserEffect(sLaserDesc* p_desc);
+	~cLaserEffect();
 
 	void FUN_004a2f10();
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
@@ -127,9 +127,9 @@ public:
 };
 
 // VTABLE: LEGORACERS2 0x532ff8
-class cLaserFactory : public cObjectFactory {
+class cRegisterLaser : public cObjectFactory {
 public:
-	cLaserFactory(const char* p_name) : cObjectFactory(p_name) {}
+	cRegisterLaser(const char* p_name) : cObjectFactory(p_name) {}
 
 	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
 };

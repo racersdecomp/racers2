@@ -10,14 +10,14 @@
 #include <stdio.h>
 #include <string.h>
 
-// The world object (cGmWorld) in the application unit 0x49ae10 - 0x49b5a0: it loads a world file
+// The world object (cLegoWorld) in the application unit 0x49ae10 - 0x49b5a0: it loads a world file
 // (.WRL) and creates, initialises, shuts down and deletes its objects layer by layer. The file
 // format and the load order are described in notes/workers/z1.md.
 
 
 // FUNCTION: LEGORACERS2 0x49ae10
-cGmWorld::cGmWorld(const char* p_name)
-	: cUnk0x534b18(*(const sFileName*) p_name), m_numRecords(0), m_layerManager(NULL), m_numObjects(0),
+cLegoWorld::cLegoWorld(const char* p_name)
+	: cWorld(*(const sFileName*) p_name), m_numRecords(0), m_layerManager(NULL), m_numObjects(0),
 	  m_numFrames(0)
 {
 }
@@ -31,12 +31,12 @@ static char s_tag[MAX_PATH];
 // others into one buffer, then creates and initialises the layer manager. The other objects are
 // created later, per layer, by FUN_0049b190.
 // FUNCTION: LEGORACERS2 0x49ae80
-void cGmWorld::FUN_004a2f10()
+void cLegoWorld::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		int size = FUN_0049a760()->VTable0x64() * sizeof(cObject*);
-		m_objects = (cObject**) cMemManager::GetInstance()->Alloc(size, "cObject Pointer List");
-		m_sortedObjects = (cObject**) cMemManager::GetInstance()->Alloc(size, "cObject Pointer sorted List");
+		m_objects = (cObject**) cMemorySystem::GetInstance()->Alloc(size, "cObject Pointer List");
+		m_sortedObjects = (cObject**) cMemorySystem::GetInstance()->Alloc(size, "cObject Pointer sorted List");
 	}
 
 	cObject::FUN_004a2f10();
@@ -50,7 +50,7 @@ void cGmWorld::FUN_004a2f10()
 
 	sprintf(s_tag, "Loading world %s", m_fileName.m_name);
 
-	char* data = (char*) cMemManager::GetInstance()->FUN_004a40d0(fileSize, s_tag);
+	char* data = (char*) cMemorySystem::GetInstance()->FUN_004a40d0(fileSize, s_tag);
 	file.FUN_004a2290(data, fileSize, 1);
 
 	char* first = data + 8; // after the file header ('RC2W', version)
@@ -79,7 +79,7 @@ void cGmWorld::FUN_004a2f10()
 		}
 	}
 
-	m_recordBuffer = (sGmWorldRecord*) cMemManager::GetInstance()->Alloc(fileSize, s_tag);
+	m_recordBuffer = (sGmWorldRecord*) cMemorySystem::GetInstance()->Alloc(fileSize, s_tag);
 	dst = (char*) m_recordBuffer;
 
 	for (next = first; next < end;) {
@@ -109,7 +109,7 @@ void cGmWorld::FUN_004a2f10()
 		m_numRecords++;
 	}
 
-	cMemManager::GetInstance()->Free(data);
+	cMemorySystem::GetInstance()->Free(data);
 
 	m_layerManager = (cLayerManager*) g_objectFactoryList.FUN_004bd1b0(
 		layerRecord->m_header.m_name.m_name,
@@ -121,7 +121,7 @@ void cGmWorld::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x49b120
-void cGmWorld::FUN_004a2fe0()
+void cLegoWorld::FUN_004a2fe0()
 {
 	if (m_layerManager != NULL) {
 		m_layerManager->FUN_004a2fe0();
@@ -131,19 +131,19 @@ void cGmWorld::FUN_004a2fe0()
 		}
 	}
 
-	cMemManager* mm = cMemManager::GetInstance();
+	cMemorySystem* mm = cMemorySystem::GetInstance();
 	mm->Free(m_recordBuffer);
 	cObject::FUN_004a2fe0();
-	mm = cMemManager::GetInstance();
+	mm = cMemorySystem::GetInstance();
 	mm->Free(m_sortedObjects);
-	mm = cMemManager::GetInstance();
+	mm = cMemorySystem::GetInstance();
 	mm->Free(m_objects);
 }
 
 // Pushes a frame for the layer p_name and creates every kept object whose layer (description
 // flags bits 5-12) is in that layer's mask. Bit 0xfd of the mask is forced to p_a.
 // FUNCTION: LEGORACERS2 0x49b190
-void cGmWorld::FUN_0049b190(const sName24& p_name, int p_a)
+void cLegoWorld::FUN_0049b190(const sName24& p_name, int p_a)
 {
 	m_frames[m_numFrames].m_name = p_name;
 	m_frames[m_numFrames].m_first = m_numObjects;
@@ -186,7 +186,7 @@ void cGmWorld::FUN_0049b190(const sName24& p_name, int p_a)
 
 // Pops the newest frame and destroys the objects it owns (the name argument is not used).
 // FUNCTION: LEGORACERS2 0x49b2e0
-void cGmWorld::FUN_0049b2e0(const sName24& p_name)
+void cLegoWorld::FUN_0049b2e0(const sName24& p_name)
 {
 	m_numFrames--;
 	int count = m_frames[m_numFrames].m_count;
@@ -207,7 +207,7 @@ void cGmWorld::FUN_0049b2e0(const sName24& p_name)
 // initialises (slot 4) every object in that frame's layer mask, advancing the loading bar from
 // p_from to p_to.
 // FUNCTION: LEGORACERS2 0x49b340
-void cGmWorld::FUN_0049b340(float p_from, float p_to)
+void cLegoWorld::FUN_0049b340(float p_from, float p_to)
 {
 	int i;
 	cObject** dst = m_sortedObjects;
@@ -234,7 +234,7 @@ void cGmWorld::FUN_0049b340(float p_from, float p_to)
 		step = step / m_numObjects;
 	}
 
-	cUnk0x4338c0* progress = g_unk0x5544cc;
+	cLoadingScreensManager* progress = g_unk0x5544cc;
 	sFrame* frame = m_frames;
 
 	for (int f = m_numFrames; f > 0; f--, frame++) {
@@ -266,7 +266,7 @@ void cGmWorld::FUN_0049b340(float p_from, float p_to)
 // For every frame, newest first, shuts down (slot 7) every object in that frame's layer mask,
 // walking the sorted list backwards.
 // FUNCTION: LEGORACERS2 0x49b4d0
-void cGmWorld::FUN_0049b4d0()
+void cLegoWorld::FUN_0049b4d0()
 {
 	sFrame* frame = &m_frames[m_numFrames - 1];
 

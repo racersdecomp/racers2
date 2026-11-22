@@ -31,8 +31,8 @@ struct sVizIdentity : public sMatrix33 {
 	}
 };
 
-struct sIdentityTransform : public cVizTransform {
-	sIdentityTransform() : cVizTransform(sVizVec3(0.0f), sVizIdentity(), sVizVec3(1.0f)) {}
+struct sIdentityTransform : public vzPhysics {
+	sIdentityTransform() : vzPhysics(sVizVec3(0.0f), sVizIdentity(), sVizVec3(1.0f)) {}
 };
 
 // GLOBAL: LEGORACERS2 0x684400
@@ -111,7 +111,7 @@ void FUN_004e86f0(int p_a, int p_b, int p_c)
 void FUN_004e8720(sVec3* p_pos, sMatrix33* p_rot, sVec3* p_scale, int p_unused)
 {
 	if (FUN_004e86b0()) {
-		cVizTransform transform(*p_pos, *p_rot, *p_scale);
+		vzPhysics transform(*p_pos, *p_rot, *p_scale);
 		sVisBuffer* buffer = g_unk0x6844d4->m_unk0x0c->m_unk0x10;
 		void* vertices = buffer->m_unk0x0c;
 		sVisIndexBuffer* indices = buffer->m_unk0x10;
@@ -228,7 +228,7 @@ int FUN_004e8c00(sVec3* p_pos, sVec3* p_dir, float p_a, float p_b)
 		scale.m_x = p_a;
 		scale.m_y = p_b;
 		scale.m_z = p_a;
-		cVizTransform transform(pos, rotMatrix, scale);
+		vzPhysics transform(pos, rotMatrix, scale);
 		transform.FUN_00502bf0(&local);
 
 		if (local.m_y >= 0.0f && local.m_y <= 1.0f && local.m_x * local.m_x + local.m_z * local.m_z <= 1.0f) {
@@ -254,7 +254,7 @@ int FUN_004e8d60(sVec3* p_pos, float p_radius)
 		sMatrix33 identity;
 		MemSet(&identity, 0, sizeof(identity));
 		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
-		cVizTransform transform(pos, identity, scale);
+		vzPhysics transform(pos, identity, scale);
 		transform.FUN_00502bf0(&local);
 
 		if (local.m_x * local.m_x + local.m_y * local.m_y + local.m_z * local.m_z <= 1.0f) {

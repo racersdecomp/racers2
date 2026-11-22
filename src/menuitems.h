@@ -12,7 +12,7 @@
 // device. All class names are guesses from behaviour; the vtable addresses are the evidence.
 
 // sInputDeviceRecord: inputstate.h. sPoint2, sSpriteTexEntry, the sprite table sUnk0x554488 and
-// cMouseCursor: mousecursor.h. The globals 0x554470 (cHudResources, hudwidget.h), 0x554488 and
+// cMouseControl: mousecursor.h. The globals 0x554470 (cHudResources, hudwidget.h), 0x554488 and
 // 0x5544a8 (cUnk0x5544a8, gameview.h) are Game Manager members: gmglobals.h.
 // Colours of the front-end unit (frontend.cpp statics; sFeColour, frontend.h): 0x561714 selected, 0x561238.
 struct sFeColour;
@@ -87,7 +87,7 @@ struct sMenuSpriteDesc {
 // Text description as the menu code builds it (layout of sOverlayTextDesc).
 // SIZE 0x34
 struct sMenuTextDesc {
-	sFont* m_font;         // 0x00
+	cFont* m_font;         // 0x00
 	unsigned int m_color;  // 0x04
 	float m_x;             // 0x08
 	float m_y;             // 0x0c
@@ -113,7 +113,7 @@ public:
 	int FUN_00419940(sInputDeviceRecord* p_input, int p_axis);                             // -1 / 0 / 1 from input
 
 	virtual void VTable0x00();                                              // 0x419a30: bounds
-	virtual void VTable0x04(sFont* p_font);                                 // 0x419720
+	virtual void VTable0x04(cFont* p_font);                                 // 0x419720
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                            // 0x4038d0
 	virtual void VTable0x0c();                                              // 0x419760: shut down
@@ -121,11 +121,11 @@ public:
 	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input) { return 0; } // 0x4038f0
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);       // 0x419a00: clip
 
-	sOverlaySprite* m_brackets[2]; // 0x04
+	cOverlay* m_brackets[2]; // 0x04
 	int m_active;                  // 0x0c
 	int m_id;                      // 0x10
 	int m_wrap;                    // 0x14
-	sFont* m_font;                 // 0x18
+	cFont* m_font;                 // 0x18
 	int m_unk0x1c;                 // 0x1c
 	int m_unk0x20;                 // 0x20
 	int m_unk0x24;                 // 0x24
@@ -138,15 +138,15 @@ public:
 // Volume slider: a text, a bar and its markers.
 // SIZE 0x70
 // VTABLE: LEGORACERS2 0x530220
-class cMenuVolume : public cMenuItem {
+class cDial : public cMenuItem {
 public:
-	cMenuVolume();
+	cDial();
 
 	void FUN_00419cb0(int p_id, const sVec2* p_pos, float p_value, int p_flags, float p_step);
 	void FUN_0041a0c0();                                        // place the knob
 
 	virtual void VTable0x00();                                   // 0x41a170
-	virtual void VTable0x04(sFont* p_font) { m_font = p_font; }  // 0x416b80
+	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x419fa0
@@ -156,18 +156,18 @@ public:
 	float m_value;               // 0x48
 	float m_step;                // 0x4c
 	int m_flags;                 // 0x50 bit 0: effects volume, bit 1: music volume
-	cOverlayText* m_text;        // 0x54
+	cTextString* m_text;        // 0x54
 	float m_x;                   // 0x58
 	float m_y;                   // 0x5c
-	sOverlaySprite* m_sprites[4]; // 0x60
+	cOverlay* m_sprites[4]; // 0x60
 };
 
 // Slider with a thumb, a label per step and a text at each end.
 // SIZE 0x88
 // VTABLE: LEGORACERS2 0x530240
-class cMenuSlider : public cMenuItem {
+class cSlider : public cMenuItem {
 public:
-	cMenuSlider();
+	cSlider();
 
 	void FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_step, const void* p_labels,
 		int p_leftText, int p_rightText, float p_width);
@@ -177,7 +177,7 @@ public:
 	void FUN_0041ac50();                      // set the label
 
 	virtual void VTable0x00();                                   // 0x41aab0
-	virtual void VTable0x04(sFont* p_font) { m_font = p_font; }  // 0x416b80
+	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41a760
@@ -192,21 +192,21 @@ public:
 	float m_speed;                // 0x60
 	int m_dragging;               // 0x64
 	const char* m_labels;         // 0x68 0x18-byte names
-	cOverlayText* m_texts[3];     // 0x6c
-	sOverlaySprite* m_sprites[4]; // 0x78
+	cTextString* m_texts[3];     // 0x6c
+	cOverlay* m_sprites[4]; // 0x78
 };
 
 // Two state switch with a text.
 // SIZE 0x50
 // VTABLE: LEGORACERS2 0x530368
-class cMenuToggle : public cMenuItem {
+class cOnOff : public cMenuItem {
 public:
-	cMenuToggle() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
+	cOnOff() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
 	void FUN_0041acd0(int p_id, const sVec2* p_pos, int p_state, int p_noCentre, int p_wrap);
 	void FUN_0041aee0(sVec2* p_min, sVec2* p_max); // bounds over both states
 
 	virtual void VTable0x00();                                   // 0x41b000
-	virtual void VTable0x04(sFont* p_font) { m_font = p_font; }  // 0x416b80
+	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41ae40
@@ -214,23 +214,23 @@ public:
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41afd0
 
 	int m_state;          // 0x48
-	cOverlayText* m_text; // 0x4c
+	cTextString* m_text; // 0x4c
 };
 
 // Choice between two options with the mouse (five texts).
 // SIZE 0x6c
 // VTABLE: LEGORACERS2 0x53025c
-class cMenuChoice2 : public cMenuItem {
+class cYesNo : public cMenuItem {
 public:
-	cMenuChoice2();
-	~cMenuChoice2();
+	cYesNo();
+	~cYesNo();
 
 	void FUN_0041b0d0(int p_id, const sVec2* p_pos, int p_selected, int p_a, int p_b, int p_textA,
 		int p_textB, float p_width, int p_d, int p_wrap);
-	void FUN_0041b6f0(int* p_out, cMouseCursor* p_cursor); // which option the pointer is over
+	void FUN_0041b6f0(int* p_out, cMouseControl* p_cursor); // which option the pointer is over
 
 	virtual void VTable0x00();                                   // 0x41b780
-	virtual void VTable0x04(sFont* p_font) { m_font = p_font; }  // 0x416b80
+	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41b510
@@ -238,7 +238,7 @@ public:
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max);     // 0x41b740
 
 	int m_selected;               // 0x48
-	cOverlayText* m_texts[5];     // 0x4c
+	cTextString* m_texts[5];     // 0x4c
 	sVec2 m_mouse;                // 0x60
 	int m_hover;                  // 0x68
 };
@@ -246,14 +246,14 @@ public:
 // Number spinner (0 - 99 / 0 - 999) with a text.
 // SIZE 0x5c (vtable 0x530350; Ghidra split it at 0x530354)
 // VTABLE: LEGORACERS2 0x530350
-class cMenuNumber : public cMenuItem {
+class cNumberSelect : public cMenuItem {
 public:
-	cMenuNumber() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
+	cNumberSelect() : cMenuItem(-1), m_text(0) {} // inline in the front-end (0x41c890)
 	void FUN_0041b840();                                  // format m_value into m_digits
 	void FUN_0041b8a0(int p_id, const sVec2* p_pos, int p_value, int p_min, int p_max, int p_wrap);
 
 	virtual void VTable0x00();                                   // 0x41bae0
-	virtual void VTable0x04(sFont* p_font) { m_font = p_font; }  // 0x416b80
+	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41ba00
@@ -264,22 +264,22 @@ public:
 	int m_max;            // 0x4c
 	int m_value;          // 0x50
 	char m_digits[4];     // 0x54
-	cOverlayText* m_text; // 0x58
+	cTextString* m_text; // 0x58
 };
 
 // Choice from a list of up to ten (label id, number) pairs.
 // SIZE 0xac
 // VTABLE: LEGORACERS2 0x52fafc
-class cMenuChoice : public cMenuItem {
+class cStringSelect : public cMenuItem {
 public:
-	cMenuChoice() : cMenuItem(-1), m_count(0), m_selected(0), m_text(0) {} // inline in the front-end (0x41c890)
-	~cMenuChoice() {}
+	cStringSelect() : cMenuItem(-1), m_count(0), m_selected(0), m_text(0) {} // inline in the front-end (0x41c890)
+	~cStringSelect() {}
 	void FUN_0041bbc0(int p_index);                      // show an entry
 	void FUN_0041bc20(int p_id, const sVec2* p_pos, int* p_labels, int p_count, int p_selected,
 		int* p_numbers, int p_noCentre, float p_scale, float p_width, int p_wrap);
 
 	virtual void VTable0x00();                                   // 0x41bef0
-	virtual void VTable0x04(sFont* p_font) { m_font = p_font; }  // 0x416b80
+	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41be00
@@ -290,7 +290,7 @@ public:
 	int m_numbers[10];    // 0x70
 	int m_count;          // 0x98
 	int m_selected;       // 0x9c
-	cOverlayText* m_text; // 0xa0
+	cTextString* m_text; // 0xa0
 	float m_scale;        // 0xa4
 	float m_width;        // 0xa8
 };

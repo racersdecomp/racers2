@@ -5,10 +5,10 @@
 // 0x4bd2c0, 0x4bd2d0).
 
 // GLOBAL: LEGORACERS2 0x67a318
-cUnk0x67a318 g_unk0x67a318;
+cParticleManager g_unk0x67a318;
 
 // FUNCTION: LEGORACERS2 0x4bd2e0
-void cUnk0x67a318::FUN_004a2f10()
+void cParticleManager::FUN_004a2f10()
 {
 	sUnk0x67a318Node* prev = 0;
 
@@ -30,7 +30,7 @@ void cUnk0x67a318::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd380
-void cUnk0x67a318::FUN_004a2fe0()
+void cParticleManager::FUN_004a2fe0()
 {
 	if (m_pool) {
 		delete[] m_pool;
@@ -41,13 +41,13 @@ void cUnk0x67a318::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd3b0
-int cUnk0x67a318::VTable0x50()
+int cParticleManager::VTable0x50()
 {
 	return 0xac;
 }
 
 // FUNCTION: LEGORACERS2 0x4bd3c0
-int cUnk0x67a318::VTable0x18(float p_time)
+int cParticleManager::VTable0x18(float p_time)
 {
 	cUnk0x67a318Client** p = m_clients;
 	for (int i = 0; i < m_count; i++, p++) {
@@ -58,7 +58,7 @@ int cUnk0x67a318::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4bd3f0
-void cUnk0x67a318::FUN_004aa790()
+void cParticleManager::FUN_004aa790()
 {
 	cUnk0x549dfcParticleView* renderer = (cUnk0x549dfcParticleView*) gpRenderer;
 	renderer->VTable0x124(0);
@@ -81,14 +81,14 @@ void cUnk0x67a318::FUN_004aa790()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd480
-void cUnk0x67a318::FUN_004bd480(cUnk0x67a318Client* p_client)
+void cParticleManager::FUN_004bd480(cUnk0x67a318Client* p_client)
 {
 	m_clients[m_count] = p_client;
 	m_count++;
 }
 
 // FUNCTION: LEGORACERS2 0x4bd4a0
-void cUnk0x67a318::FUN_004bd4a0(cUnk0x67a318Client* p_client)
+void cParticleManager::FUN_004bd4a0(cUnk0x67a318Client* p_client)
 {
 	for (int i = 0; i < m_count; i++) {
 		if (m_clients[i] == p_client) {
@@ -102,7 +102,7 @@ void cUnk0x67a318::FUN_004bd4a0(cUnk0x67a318Client* p_client)
 }
 
 // FUNCTION: LEGORACERS2 0x4bd4f0
-sUnk0x67a318Node* cUnk0x67a318::FUN_004bd4f0()
+sUnk0x67a318Node* cParticleManager::FUN_004bd4f0()
 {
 	sUnk0x67a318Node* node = m_free;
 	if (node == 0) {
@@ -131,7 +131,7 @@ sUnk0x67a318Node* cUnk0x67a318::FUN_004bd4f0()
 }
 
 // FUNCTION: LEGORACERS2 0x4bd590
-void cUnk0x67a318::FUN_004bd590(sUnk0x67a318Node* p_node)
+void cParticleManager::FUN_004bd590(sUnk0x67a318Node* p_node)
 {
 	if (p_node) {
 		sUnk0x67a318Node* next = p_node->m_next;

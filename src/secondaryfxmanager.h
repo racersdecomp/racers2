@@ -4,19 +4,19 @@
 #include "objectlist.h"
 #include "fade.h"
 
-// Unit 0x478bc0: the screen fade (fade.h), owned by cSecondaryFXManager. Constructed inline.
-typedef cScreenFade cUnk0x478bc0;
+// Unit 0x478bc0: the screen fade (fade.h), owned by cSecondaryEffectsManager. Constructed inline.
+typedef cEffectScreenFades cUnk0x478bc0;
 
 // Unit 0x478f10 - 0x479040: the "SecondaryFX Manager" object (FUN_00407250 creates it under that
 // name). The class name follows the object name.
 // SIZE 0x5c
 // VTABLE: LEGORACERS2 0x533024
-class cSecondaryFXManager : public cObject {
+class cSecondaryEffectsManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cSecondaryFXManager(sObjectDesc* p_desc);
-	~cSecondaryFXManager();
+	cSecondaryEffectsManager(sObjectDesc* p_desc);
+	~cSecondaryEffectsManager();
 
 	void FUN_004a2f10();         // vtable+0x10
 	int VTable0x18(float p_time);  // vtable+0x18

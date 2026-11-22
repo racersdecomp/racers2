@@ -119,7 +119,7 @@ void cSea::FUN_004a2f10()
 	material.m_power = 0.0f;
 	material.m_unk0x48 = 1;
 	cSeaRenderer* renderer;
-	m_unk0x1d8 = ((cUnk0x549dfcView*) gpRenderer)->FUN_004c0770((sMaterialInfo*) &material, 1);
+	m_unk0x1d8 = ((cRenderer*) gpRenderer)->FUN_004c0770((sMaterialInfo*) &material, 1);
 	m_unk0x1e0 = -1;
 	m_unk0x1dc = -1;
 	m_unk0x1dc = g_renderer->FUN_004c0b70((const char*) &m_desc.m_texture, 0, -1, 1, 1);
@@ -127,7 +127,7 @@ void cSea::FUN_004a2f10()
 		m_unk0x1e0 = g_renderer->FUN_004c0b70((const char*) &m_desc.m_texture2, 4, m_unk0x1dc, 1, 1);
 	}
 
-	m_unk0x1bc = new sModelMesh;
+	m_unk0x1bc = new cRenderGroup;
 	m_unk0x1bc->FUN_inline_SetMaterial(m_unk0x1d8);
 	m_unk0x1bc->FUN_inline_SetNumPrims(0);
 	m_unk0x1bc->FUN_inline_SetNumVertices(0);
@@ -169,7 +169,7 @@ void cSea::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x4fe320
 void cSea::FUN_004a2fe0()
 {
-	sModelMesh* mesh = m_unk0x1bc;
+	cRenderGroup* mesh = m_unk0x1bc;
 	if (mesh) {
 		delete mesh;
 		m_unk0x1bc = 0;
@@ -457,7 +457,7 @@ void cSea::FUN_004fed90()
 			int tilesX = m_unk0x248->m_tilesX >> 1;
 			int tilesY = m_unk0x248->m_tilesY >> 1;
 			unsigned int* list =
-				(unsigned int*) cMemManager::GetInstance()->FUN_004a40d0(tilesY * tilesX * 4, "Sea level testing");
+				(unsigned int*) cMemorySystem::GetInstance()->FUN_004a40d0(tilesY * tilesX * 4, "Sea level testing");
 			sTerrainFreed* shell = m_unk0x248->m_unk0x4a84;
 			cUnk0x54* body = (cUnk0x54*) ((char*) m_unk0x248 + 0x58); // the cUnk0x54 base, without the null test of a conversion
 			float seaTop = top + body->GetPos()->m_y;
@@ -544,7 +544,7 @@ void cSea::FUN_004fed90()
 				cells++;
 			}
 
-			cMemManager::GetInstance()->Free(list);
+			cMemorySystem::GetInstance()->Free(list);
 			tilesX = m_unk0x248->m_tilesX >> 1;
 			tilesY = m_unk0x248->m_tilesY >> 1;
 

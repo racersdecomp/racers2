@@ -58,7 +58,7 @@ static const float k_unk0x53477c = 3.0f;
 // Indexed by m_unk0xf0: g_unk0x54934c (bonusgame.cpp).
 
 // FUNCTION: LEGORACERS2 0x4985e0
-cBonusPeople::cBonusPeople()
+cSandyBonusGame::cSandyBonusGame()
 {
 	m_unk0xdc = 0;
 	m_unk0x204 = -1;
@@ -66,17 +66,17 @@ cBonusPeople::cBonusPeople()
 
 // The deleting destructor 0x498610 is compiler-generated.
 // SYNTHETIC: LEGORACERS2 0x498610
-// cBonusPeople::`scalar deleting destructor'
+// cSandyBonusGame::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x498630
-cBonusPeople::~cBonusPeople()
+cSandyBonusGame::~cSandyBonusGame()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x498640
-void cBonusPeople::VTable0x54(int p_flag)
+void cSandyBonusGame::VTable0x54(int p_flag)
 {
-	cBonusGame::VTable0x54(p_flag);
+	cBonusGameManager::VTable0x54(p_flag);
 
 	if (p_flag) {
 		m_unk0x68 = 240.0f;
@@ -98,9 +98,9 @@ void cBonusPeople::VTable0x54(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4986b0
-void cBonusPeople::VTable0x58()
+void cSandyBonusGame::VTable0x58()
 {
-	cBonusGame::VTable0x58();
+	cBonusGameManager::VTable0x58();
 
 	if (m_unk0x7c) {
 		m_unk0x68 = 240.0f;
@@ -122,16 +122,16 @@ void cBonusPeople::VTable0x58()
 }
 
 // FUNCTION: LEGORACERS2 0x498720
-void cBonusPeople::VTable0x60()
+void cSandyBonusGame::VTable0x60()
 {
-	cBonusGame::VTable0x60();
+	cBonusGameManager::VTable0x60();
 
 	m_unk0x84 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\people full.tga", 0, -1, 1, 1);
 	m_unk0x80 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\people grey.tga", 0, -1, 1, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x498770
-int cBonusPeople::VTable0x7c(float p_time)
+int cSandyBonusGame::VTable0x7c(float p_time)
 {
 	float t = p_time + m_unk0x1fc;
 	m_unk0x204 = -1;
@@ -183,7 +183,7 @@ int cBonusPeople::VTable0x7c(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4988d0
-void cBonusPeople::FUN_004988d0(float p_time)
+void cSandyBonusGame::FUN_004988d0(float p_time)
 {
 	int i;
 
@@ -236,7 +236,7 @@ void cBonusPeople::FUN_004988d0(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x498a70
-void cBonusPeople::FUN_00498a70(float p_time)
+void cSandyBonusGame::FUN_00498a70(float p_time)
 {
 	FUN_00498fe0();
 
@@ -262,7 +262,7 @@ void cBonusPeople::FUN_00498a70(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x498b60
-void cBonusPeople::FUN_00498b60(float p_time)
+void cSandyBonusGame::FUN_00498b60(float p_time)
 {
 	switch (m_unk0x1b4) {
 	case 1:
@@ -298,7 +298,7 @@ void cBonusPeople::FUN_00498b60(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x498c80
-void cBonusPeople::FUN_00498c80(float p_time)
+void cSandyBonusGame::FUN_00498c80(float p_time)
 {
 	switch (m_unk0x1b4) {
 	case 1:
@@ -339,7 +339,7 @@ void cBonusPeople::FUN_00498c80(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x498db0
-void cBonusPeople::VTable0x8c()
+void cSandyBonusGame::VTable0x8c()
 {
 	m_unk0xd8 = 0;
 
@@ -365,7 +365,7 @@ void cBonusPeople::VTable0x8c()
 }
 
 // FUNCTION: LEGORACERS2 0x498e70
-void cBonusPeople::VTable0x84()
+void cSandyBonusGame::VTable0x84()
 {
 	int i = 0;
 	float posBuf[2];
@@ -374,7 +374,7 @@ void cBonusPeople::VTable0x84()
 
 	if (0 < m_unk0xd8) {
 		for (; i < m_unk0xd8; i++) {
-			sOverlaySprite* marker = m_unk0x10c[i];
+			cOverlay* marker = m_unk0x10c[i];
 
 			if (m_unk0x1b8[i] == 0 || m_unk0x1b8[i] == 1) {
 				FUN_004981d0(pos, m_people[i]->GetPos());
@@ -406,7 +406,7 @@ void cBonusPeople::VTable0x84()
 }
 
 // FUNCTION: LEGORACERS2 0x498fe0
-void cBonusPeople::FUN_00498fe0()
+void cSandyBonusGame::FUN_00498fe0()
 {
 	cBonusPerson* person = m_people[m_unk0x1f8];
 	sQuat* rot = m_unk0xe0->m_unk0x1f8->GetRot();
@@ -429,11 +429,11 @@ void cBonusPeople::FUN_00498fe0()
 	person->FUN_00452a40(rot);
 	person->m_unk0x2e8 = 0;
 	cMobileBody* body = (cMobileBody*) ((char*) person + 0x58);
-	FUN_004b9830((cUnk0x4d7eb0*) body->m_unk0x08);
+	FUN_004b9830((cCollisionObject*) body->m_unk0x08);
 }
 
 // FUNCTION: LEGORACERS2 0x499100
-void cBonusPeople::FUN_00499100()
+void cSandyBonusGame::FUN_00499100()
 {
 	cBonusLoops* loops = m_people[m_unk0x1f8]->m_unk0x1e4;
 
@@ -443,7 +443,7 @@ void cBonusPeople::FUN_00499100()
 }
 
 // FUNCTION: LEGORACERS2 0x499140
-void cBonusPeople::FUN_00499140()
+void cSandyBonusGame::FUN_00499140()
 {
 	cBonusPerson* person = m_people[m_unk0x1f8];
 
@@ -468,7 +468,7 @@ void cBonusPeople::FUN_00499140()
 }
 
 // FUNCTION: LEGORACERS2 0x4991c0
-void cBonusPeople::FUN_004991c0()
+void cSandyBonusGame::FUN_004991c0()
 {
 	cBonusPerson* target = m_unk0x15c[m_unk0x1f8];
 	sVec3 v;
@@ -493,7 +493,7 @@ void cBonusPeople::FUN_004991c0()
 }
 
 // FUNCTION: LEGORACERS2 0x499280
-void cBonusPeople::FUN_00499280()
+void cSandyBonusGame::FUN_00499280()
 {
 	sVec3 v;
 
@@ -507,7 +507,7 @@ void cBonusPeople::FUN_00499280()
 }
 
 // FUNCTION: LEGORACERS2 0x4992e0
-void cBonusPeople::FUN_004992e0()
+void cSandyBonusGame::FUN_004992e0()
 {
 	cBonusPerson* person = m_people[m_unk0x1f8];
 	cBonusLoops* loops = person->m_unk0x1e4;
@@ -551,7 +551,7 @@ void cBonusPeople::FUN_004992e0()
 }
 
 // FUNCTION: LEGORACERS2 0x499410
-void cBonusPeople::VTable0x6c()
+void cSandyBonusGame::VTable0x6c()
 {
 	if (m_unk0x200 == 1) {
 		m_unk0xe8->VTable0x34();
@@ -563,7 +563,7 @@ void cBonusPeople::VTable0x6c()
 }
 
 // FUNCTION: LEGORACERS2 0x499450
-void cBonusPeople::FUN_004aa790()
+void cSandyBonusGame::FUN_004aa790()
 {
 	if (m_unk0x204 != -1) {
 		sVec3 v = *m_people[m_unk0x204]->cObject::m_unk0x54->GetPos();
@@ -575,6 +575,6 @@ void cBonusPeople::FUN_004aa790()
 		listener->m_unk0x10 = v;
 		int h = g_renderer->FUN_004bdf00(&v);
 
-		g_renderer->m_unk0x80->VTable0x00(2, 0, (sModelMesh*) listener, h);
+		g_renderer->m_unk0x80->VTable0x00(2, 0, (cRenderGroup*) listener, h);
 	}
 }

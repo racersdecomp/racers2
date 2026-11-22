@@ -209,7 +209,7 @@ void cLegoStomperMech::FUN_004a2f10()
 
 	cSkeleton::FUN_004a2f10();
 	if (created == 1) {
-		cUnk0x48* inst = m_unk0x48;
+		cRenderObject* inst = m_unk0x48;
 		cModel* model = inst->m_unk0x08;
 		inst->FUN_004aa260(1, (int) "game data\\common\\effects\\shadow\\mini_shadow.tga", 0);
 		model->m_shadow->FUN_004c75d0(model->m_bounds, 1.5f, 1.25f);

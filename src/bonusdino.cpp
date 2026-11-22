@@ -22,24 +22,24 @@ static float g_unk0x578080 = 1.0f / k_unk0x549278;
 static float g_unk0x578084 = 1.0f / k_unk0x534330;
 
 // FUNCTION: LEGORACERS2 0x495480
-cBonusDino::cBonusDino()
+cAdventurersBonusGame::cAdventurersBonusGame()
 {
 	m_unk0xdc = "game data\\common\\models\\pickups\\bonus_dino.md2";
 }
 
 // The deleting destructor 0x4954c0 is compiler-generated.
 // SYNTHETIC: LEGORACERS2 0x4954c0
-// cBonusDino::`scalar deleting destructor'
+// cAdventurersBonusGame::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x4954e0
-cBonusDino::~cBonusDino()
+cAdventurersBonusGame::~cAdventurersBonusGame()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x4954f0
-void cBonusDino::VTable0x54(int p_flag)
+void cAdventurersBonusGame::VTable0x54(int p_flag)
 {
-	cBonusGame::VTable0x54(p_flag);
+	cBonusGameManager::VTable0x54(p_flag);
 
 	if (p_flag) {
 		m_unk0x68 = 270.0f;
@@ -56,9 +56,9 @@ void cBonusDino::VTable0x54(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x495540
-void cBonusDino::VTable0x58()
+void cAdventurersBonusGame::VTable0x58()
 {
-	cBonusGame::VTable0x58();
+	cBonusGameManager::VTable0x58();
 
 	if (m_unk0x7c) {
 		m_unk0x68 = 270.0f;
@@ -75,9 +75,9 @@ void cBonusDino::VTable0x58()
 }
 
 // FUNCTION: LEGORACERS2 0x495590
-void cBonusDino::VTable0x60()
+void cAdventurersBonusGame::VTable0x60()
 {
-	cBonusGame::VTable0x60();
+	cBonusGameManager::VTable0x60();
 
 	m_unk0x84 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\barrel.tga", 0, -1, 1, 1);
 	m_unk0x80 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\barrel0.tga", 0, -1, 1, 1);

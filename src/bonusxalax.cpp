@@ -6,24 +6,24 @@
 // shared with the other bonus games and is defined in bonusmars.cpp.
 
 // FUNCTION: LEGORACERS2 0x4982c0
-cBonusXalax::cBonusXalax()
+cCarCrazeBonusGame::cCarCrazeBonusGame()
 {
 	m_unk0xdc = "game data\\common\\models\\pickups\\bonus_xalax.md2";
 }
 
 // The deleting destructor 0x4982e0 is compiler-generated.
 // SYNTHETIC: LEGORACERS2 0x4982e0
-// cBonusXalax::`scalar deleting destructor'
+// cCarCrazeBonusGame::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x498300
-cBonusXalax::~cBonusXalax()
+cCarCrazeBonusGame::~cCarCrazeBonusGame()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x498310
-void cBonusXalax::VTable0x54(int p_flag)
+void cCarCrazeBonusGame::VTable0x54(int p_flag)
 {
-	cBonusGame::VTable0x54(p_flag);
+	cBonusGameManager::VTable0x54(p_flag);
 
 	if (p_flag) {
 		m_unk0x68 = 180.0f;
@@ -40,9 +40,9 @@ void cBonusXalax::VTable0x54(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x498360
-void cBonusXalax::VTable0x58()
+void cCarCrazeBonusGame::VTable0x58()
 {
-	cBonusGame::VTable0x58();
+	cBonusGameManager::VTable0x58();
 
 	if (m_unk0x7c) {
 		m_unk0x68 = 180.0f;
@@ -59,9 +59,9 @@ void cBonusXalax::VTable0x58()
 }
 
 // FUNCTION: LEGORACERS2 0x4983b0
-void cBonusXalax::VTable0x60()
+void cCarCrazeBonusGame::VTable0x60()
 {
-	cBonusGame::VTable0x60();
+	cBonusGameManager::VTable0x60();
 
 	m_unk0x84 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\power crystals full.tga", 0, -1, 1, 1);
 	m_unk0x80 = g_renderer->FUN_004c0b70("Game Data\\HUD\\Bonus Games\\PC\\power crystals grey.tga", 0, -1, 1, 1);

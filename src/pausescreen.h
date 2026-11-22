@@ -8,7 +8,7 @@
 
 // cPauseListener (the base of the objects that are told about pausing): pausemode.h.
 
-// The data of the pause screen, a non-virtual second base of cPauseScreen (at 0x08). Evidence: the inlined
+// The data of the pause screen, a non-virtual second base of cLegoPauseController (at 0x08). Evidence: the inlined
 // constructor in 0x407250 stores 0x04, then these fields, and the vtable LAST (hierscan VPTR-LAST: data stored
 // before the vptr lives in bases; mi1 / b70 g).
 struct sPauseScreenData {
@@ -25,7 +25,7 @@ struct sPauseScreenData {
 	int m_unk0x0c;        // 0x0c
 	int m_unk0x10;        // 0x10
 	int m_unk0x14;        // 0x14
-	sOverlaySprite* m_sprite; // 0x18
+	cOverlay* m_sprite; // 0x18
 };
 
 // The listener that shows the pause screen: a half transparent white sprite (the overlay
@@ -33,10 +33,10 @@ struct sPauseScreenData {
 // guess; there is no factory for it.
 // SIZE 0x1c
 // VTABLE: LEGORACERS2 0x52f5d8
-class cPauseScreen : public cPauseListener, public sPauseScreenData {
+class cLegoPauseController : public cPauseListener, public sPauseScreenData {
 public:
 	// Inline in the Game Manager's init (0x407250), which owns the only instance (m_unk0x70).
-	cPauseScreen() {}
+	cLegoPauseController() {}
 
 	virtual void VTable0x00();         // 0x40b670
 	virtual void VTable0x04();         // 0x40b680

@@ -3,20 +3,20 @@
 
 #include "generalmobile.h"
 
-// Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. cUnk0x43eb40 is the manager owned
-// by a cLegoCar (cLegoCar::m_unk0x298); it builds one cLegoBrick per brick of the car's layout, takes
+// Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. cCarBrickManager is the manager owned
+// by a cLegoCar (cLegoCar::m_unk0x298); it builds one cLegoCarBrick per brick of the car's layout, takes
 // them off the car (FUN_0043f560), puts them back (FUN_0043f710) and keeps a ring of the most recent
 // ones (g_brickRing). The names are guesses from behaviour.
 
 class cLegoCar;
-class cLegoBrick;
-class cUnk0x43eb40;
+class cLegoCarBrick;
+class cCarBrickManager;
 
 // One brick of a car layout.
 // SIZE 0x14
 struct sBrickEntry {
 	sVec3 m_pos;    // 0x00 position on the car
-	int m_brickId;  // 0x0c index in the unique brick list (cUniqueBricks)
+	int m_brickId;  // 0x0c index in the unique brick list (cLegoUniqueBlocks)
 	int m_rot;      // 0x10 rotation index 0 - 3 (quarter turns about y)
 };
 
@@ -60,11 +60,11 @@ struct sBrickRotations {
 // SIZE 0x1c0
 // VTABLE: LEGORACERS2 0x53150c cObject
 // VTABLE: LEGORACERS2 0x5314bc cMobileBody
-class cLegoBrick : public cUnk0x5308d0 {
+class cLegoCarBrick : public cUnk0x5308d0 {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cLegoBrick(sGeneralMobileDesc* p_desc); // 0x43f870, out of line
+	cLegoCarBrick(sGeneralMobileDesc* p_desc); // 0x43f870, out of line
 
 	void FUN_004a2f10();               // slot 4: 0x43f920
 	int VTable0x18(float p_time);      // slot 6: 0x43f9b0
@@ -79,7 +79,7 @@ public:
 	int FUN_00440060();                // the layout entry
 	sQuat* FUN_00440070();             // the rotation of the entry
 
-	cUnk0x43eb40* m_unk0x18c;     // 0x18c the manager (from the description, +0xf0)
+	cCarBrickManager* m_unk0x18c;     // 0x18c the manager (from the description, +0xf0)
 	sBrickEntry* m_unk0x190;      // 0x190 the layout entry (from the description, +0xf4)
 	sVec3 m_unk0x194;             // 0x194 pending force
 	sVec3 m_unk0x1a0;             // 0x1a0 pending velocity
@@ -96,19 +96,19 @@ class sBrickRing {
 public:
 	sBrickRing();                    // 0x43eab0
 	void FUN_0043eac0();             // clear
-	void FUN_0043eae0(cLegoBrick* p_brick); // add (marks the one it replaces)
-	void FUN_0043eb10(cLegoBrick* p_brick); // remove
+	void FUN_0043eae0(cLegoCarBrick* p_brick); // add (marks the one it replaces)
+	void FUN_0043eb10(cLegoCarBrick* p_brick); // remove
 
-	cLegoBrick* m_items[16]; // 0x00
+	cLegoCarBrick* m_items[16]; // 0x00
 	unsigned int m_head;     // 0x40
 };
 
 // The brick manager of a car. Description (read by the constructor): +0x34 the layout, +0x38 the car.
 // SIZE 0x78
 // VTABLE: LEGORACERS2 0x531460
-class cUnk0x43eb40 : public cObject {
+class cCarBrickManager : public cObject {
 public:
-	cUnk0x43eb40(sObjectDesc* p_desc); // 0x43eb40, out of line
+	cCarBrickManager(sObjectDesc* p_desc); // 0x43eb40, out of line
 
 	void FUN_004a2f10();               // slot 4: 0x43eb90, build the bricks
 	int VTable0x18(float p_time);      // slot 6: 0x43f430, count down the returning bricks
@@ -123,7 +123,7 @@ public:
 	cLegoCar* m_unk0x58;        // 0x58 the car
 	sBrickList* m_unk0x5c;      // 0x5c the layout
 	int m_unk0x60;              // 0x60 number of bricks (the car body is not counted)
-	cLegoBrick** m_unk0x64;     // 0x64 the bricks (one slot per layout entry)
+	cLegoCarBrick** m_unk0x64;     // 0x64 the bricks (one slot per layout entry)
 	int m_unk0x68;              // 0x68 the car's model while the shell model is in use
 	int m_unk0x6c;              // 0x6c
 	int m_unk0x70;              // 0x70 bricks on the car

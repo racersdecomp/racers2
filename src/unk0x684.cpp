@@ -31,7 +31,7 @@ extern const float g_unk0x532c3c = 0.25f;
 float g_unk0x571c64 = 1.0f / g_unk0x532c3c;
 
 // FUNCTION: LEGORACERS2 0x46fb50
-void cUnk0x684::FUN_0046fb50(float p_time)
+void cEffectCameraShaker::FUN_0046fb50(float p_time)
 {
 	int i;
 
@@ -112,7 +112,7 @@ void cUnk0x684::FUN_0046fb50(float p_time)
 
 					// Rumble on the first frame of an entry.
 					if (kart->m_unk0x68 == 1) {
-						cControllerRecord* record = gpControlInterface->FUN_004b7f60(kart, 0, 0, 1);
+						cController* record = gpControlInterface->FUN_004b7f60(kart, 0, 0, 1);
 						if (record) {
 							cControllerInputDevice* device = record->FUN_004b7dd0();
 							if (device && device->VTable0x24()) {
@@ -146,7 +146,7 @@ void cUnk0x684::FUN_0046fb50(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x46ff90
-void cUnk0x684::FUN_0046ff90(float p_a, float p_b, float p_c)
+void cEffectCameraShaker::FUN_0046ff90(float p_a, float p_b, float p_c)
 {
 	sUnk0x684Item* item = FUN_00470090();
 	if (item) {
@@ -163,7 +163,7 @@ void cUnk0x684::FUN_0046ff90(float p_a, float p_b, float p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x470000
-void cUnk0x684::FUN_00470000(int p_kind, const sVec3* p_pos, float p_a, float p_b, float p_c, float p_d)
+void cEffectCameraShaker::FUN_00470000(int p_kind, const sVec3* p_pos, float p_a, float p_b, float p_c, float p_d)
 {
 	sUnk0x684Item* item = FUN_00470090();
 	if (item) {
@@ -184,7 +184,7 @@ void cUnk0x684::FUN_00470000(int p_kind, const sVec3* p_pos, float p_a, float p_
 }
 
 // FUNCTION: LEGORACERS2 0x470090
-sUnk0x684Item* cUnk0x684::FUN_00470090()
+sUnk0x684Item* cEffectCameraShaker::FUN_00470090()
 {
 	if (m_count == 32) {
 		return 0;
@@ -194,7 +194,7 @@ sUnk0x684Item* cUnk0x684::FUN_00470090()
 }
 
 // FUNCTION: LEGORACERS2 0x4700b0
-void cUnk0x684::FUN_004700b0(int p_index)
+void cEffectCameraShaker::FUN_004700b0(int p_index)
 {
 	m_count--;
 	m_items[p_index] = m_items[m_count];

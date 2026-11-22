@@ -35,7 +35,7 @@ int cWheel::VTable0x50()
 	return sizeof(cWheel);
 }
 
-// Layer bits of the flags word, updated through its address (as cLegoBrick does).
+// Layer bits of the flags word, updated through its address (as cLegoCarBrick does).
 static inline void FUN_inline_Flags(unsigned int* p_flags, unsigned int p_clear, unsigned int p_set)
 {
 	*p_flags = *p_flags & p_clear | p_set;
@@ -270,7 +270,7 @@ int cWheel::VTable0x20()
 		torque = -(spinAxis.FUN_inline_Dot(sideForce) * m_unk0x21c);
 	}
 
-	sUnk0x4cdd70* own = &FUN_inline_Link()->m_ends[1 - other];
+	cMaterialPoint* own = &FUN_inline_Link()->m_ends[1 - other];
 	sVec3 local = own->m_local;
 	local.m_y = local.m_y * m_unk0x234;
 	own->m_local = local;

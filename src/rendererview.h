@@ -105,14 +105,14 @@ public:
 	virtual void VTable0x144(int p_a, int p_b, float p_c, float p_d); // 0x144
 	virtual void VTable0x148(sUnk0x67a318Node* p_a); // 0x148
 
-	// Non-virtual renderer methods (declared on model.h's cUnk0x549dfcView).
-	int FUN_004bdf00(void* p_vert) { return ((cUnk0x549dfcView*) this)->FUN_004bdf00((sVec3*) p_vert); }
-	void* FUN_004c06d0(int p_handle) { return ((cUnk0x549dfcView*) this)->FUN_004c06d0(p_handle); }
-	void FUN_004c0ee0(int p_handle, int p_a) { ((cUnk0x549dfcView*) this)->FUN_004c0ee0(p_handle, p_a); }
-	void FUN_004c1050(int p_handle) { ((cUnk0x549dfcView*) this)->FUN_004c1050(p_handle); }
+	// Non-virtual renderer methods (declared on model.h's cRenderer).
+	int FUN_004bdf00(void* p_vert) { return ((cRenderer*) this)->FUN_004bdf00((sVec3*) p_vert); }
+	void* FUN_004c06d0(int p_handle) { return ((cRenderer*) this)->FUN_004c06d0(p_handle); }
+	void FUN_004c0ee0(int p_handle, int p_a) { ((cRenderer*) this)->FUN_004c0ee0(p_handle, p_a); }
+	void FUN_004c1050(int p_handle) { ((cRenderer*) this)->FUN_004c1050(p_handle); }
 	int FUN_004c0b70(const char* p_name, int p_a, int p_b, int p_c, int p_d)
 	{
-		return ((cUnk0x549dfcView*) this)->FUN_004c0b70(p_name, p_a, p_b, p_c, p_d);
+		return ((cRenderer*) this)->FUN_004c0b70(p_name, p_a, p_b, p_c, p_d);
 	}
 
 	char m_unk0x04[0x78];       // 0x04

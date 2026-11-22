@@ -9,8 +9,8 @@
 // FUNCTION: LEGORACERS2 0x4bcdb0
 cUnk0x67a090::cUnk0x67a090()
 {
-	// 0x4ef550 is the empty cSoundManager::FUN_004ef550, which the linker shared with this call.
-	((cSoundManager*) this)->FUN_004ef550(0);
+	// 0x4ef550 is the empty cPS2SoundInterface::FUN_004ef550, which the linker shared with this call.
+	((cPS2SoundInterface*) this)->FUN_004ef550(0);
 	m_unk0x04 = 0;
 	m_unk0x10 = 0;
 }

@@ -24,12 +24,12 @@ struct sSatAxis {
 
 // An edge feature: its two end vertices and the (up to two) triangles that share it. SIZE 0x10
 struct sUnk0x5071c0 {
-	int FUN_005071c0(cUnk0x505300* p_box, sContact* p_out);
+	int FUN_005071c0(scOBox* p_box, sContact* p_out);
 
 	sHullVertex* m_a;   // 0x00
 	sHullVertex* m_b;   // 0x04
-	sHullTriangle* m_c; // 0x08
-	sHullTriangle* m_d; // 0x0c
+	scTriangle* m_c; // 0x08
+	scTriangle* m_d; // 0x0c
 };
 
 // SIZE 0x1a9c
@@ -43,13 +43,13 @@ struct sHullHits {
 	void FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b);    // free the vertex slots of a and b
 	int FUN_0050ca30(sHullVertex* p_v);                       // triangle slot that has p_v as a vertex, -1
 	int FUN_0050ca70(sVec3* p_normal);                        // triangle slot whose normal is nearly p_normal, -1
-	void FUN_0050cad0(sHullTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
+	void FUN_0050cad0(scTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
 
 	sUnk0x5071c0 m_edges[0x20]; // 0x000
 	sHullVertex* m_verts[0x20]; // 0x200
-	sHullTriangle* m_tris[0x10]; // 0x280
+	scTriangle* m_tris[0x10]; // 0x280
 	int m_unk0x2c0[3];          // 0x2c0 free list heads of the edge, vertex and triangle slots (-1)
-	cUnk0x505300* m_box;        // 0x2cc the box being tested (0 for a sphere)
+	scOBox* m_box;        // 0x2cc the box being tested (0 for a sphere)
 	sContact m_recsC[0x20];     // 0x2d0 contacts of the edge slots
 	sContact m_recsA[0x10];     // 0xc50 contacts of the triangle slots
 	sContact m_recsB[0x20];     // 0x1110 contacts of the vertex slots
@@ -58,7 +58,7 @@ struct sHullHits {
 	int m_numB;                 // 0x1a98 vertices
 };
 
-int FUN_0050ba00(sHullTriangle* p_tri, sVec3* p_normal, float p_radius, float* p_centre, float p_dist, sHullHits* p_hits);
-int FUN_0050bc70(sHullTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, sHullHits* p_hits);
+int FUN_0050ba00(scTriangle* p_tri, sVec3* p_normal, float p_radius, float* p_centre, float p_dist, sHullHits* p_hits);
+int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, sHullHits* p_hits);
 
 #endif // HULLHITS_H

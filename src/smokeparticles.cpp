@@ -46,14 +46,14 @@ inline sSmokeUv FUN_inline_Uv(float p_u, float p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x470110
-void cSmokeParticles::Initialise()
+void cEffectCarSmoke::Initialise()
 {
 	m_texture = ((cUnk0x549dfcEffectView*) gpRenderer)->FUN_004c0b70("game data\\common\\effects\\common\\textures\\smoke1.tga", 0, -1, 1, 1);
 	m_count = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x470140
-void cSmokeParticles::VTable0x10()
+void cEffectCarSmoke::VTable0x10()
 {
 	sUnk0x67a318Node** slot = m_particles;
 	for (int i = m_count; i > 0; i--) {
@@ -67,9 +67,9 @@ void cSmokeParticles::VTable0x10()
 }
 
 // FUNCTION: LEGORACERS2 0x470190
-int cSmokeParticles::VTable0x04()
+int cEffectCarSmoke::VTable0x04()
 {
-	cUnk0x47b230* camera = g_unk0x55449c->m_unk0x5c;
+	cEffectWind* camera = g_unk0x55449c->m_unk0x5c;
 	sVec3 oldPos = camera->m_oldPos;
 	sVec3 newPos = camera->m_pos;
 
@@ -133,7 +133,7 @@ int cSmokeParticles::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x470390
-void cSmokeParticles::VTable0x08()
+void cEffectCarSmoke::VTable0x08()
 {
 	if (m_count != 0) {
 		((cUnk0x549dfcEffectView*) gpRenderer)->m_unk0x7c->VTable0x00(4, 0, this, 0);
@@ -141,7 +141,7 @@ void cSmokeParticles::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x4703b0
-void cSmokeParticles::VTable0x0c(int p_a)
+void cEffectCarSmoke::VTable0x0c(int p_a)
 {
 	sUnk0x67a318Node** slot = m_particles;
 
@@ -157,7 +157,7 @@ void cSmokeParticles::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x470430
-int cSmokeParticles::FUN_00470430(sVec3* p_pos, float p_life, unsigned int p_color)
+int cEffectCarSmoke::FUN_00470430(sVec3* p_pos, float p_life, unsigned int p_color)
 {
 	if (m_count == 0x100) {
 		return 0;
@@ -214,7 +214,7 @@ int cSmokeParticles::FUN_00470430(sVec3* p_pos, float p_life, unsigned int p_col
 }
 
 // FUNCTION: LEGORACERS2 0x470630
-void cSmokeParticles::FUN_00470630(sVec3* p_center)
+void cEffectCarSmoke::FUN_00470630(sVec3* p_center)
 {
 	float angle = 0.0f;
 	float step = (c_smokePi + c_smokePi) * 0.015625f;
@@ -228,7 +228,7 @@ void cSmokeParticles::FUN_00470630(sVec3* p_center)
 }
 
 // FUNCTION: LEGORACERS2 0x4706d0
-int cSmokeParticles::FUN_004706d0(sVec3* p_pos, float p_life, unsigned int p_color)
+int cEffectCarSmoke::FUN_004706d0(sVec3* p_pos, float p_life, unsigned int p_color)
 {
 	return FUN_00470430(p_pos, p_life, p_color);
 }

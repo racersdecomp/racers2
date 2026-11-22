@@ -42,7 +42,7 @@ public:
 	float m_maxFade;               // 0x68
 	float m_fade;                  // 0x6c
 	int m_texture[4];              // 0x70
-	sOverlaySprite* m_sprite[22];  // 0x80 21 flares and the glow
+	cOverlay* m_sprite[22];  // 0x80 21 flares and the glow
 	float m_size[21][2];           // 0xd8
 	unsigned int m_color[21];      // 0x180
 	int m_visible;                 // 0x1d4 the sun is not hidden

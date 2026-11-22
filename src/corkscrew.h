@@ -64,14 +64,14 @@ struct sCorkHit {
 };
 
 // The sensor that rides along (constructed by 0x48d590 from the static description 0x576000) is
-// the slizer disk's cDiskSensor (slizerdisk.h); 0x48d880 fills the 0x0c / 0x24 fields of a sCorkHit.
-typedef cDiskSensor cCorkscrewSensor;
+// the slizer disk's cWeaponSensor (slizerdisk.h); 0x48d880 fills the 0x0c / 0x24 fields of a sCorkHit.
+typedef cWeaponSensor cCorkscrewSensor;
 
-// The effects manager's spark / smoke spawner (g_unk0x55449c->m_unk0x64, class cUnk0x4731f0) and
+// The effects manager's spark / smoke spawner (g_unk0x55449c->m_unk0x64, class cExplosionManager) and
 // its trail list (m_unk0x70, class cUnk0x47a2d0): views with the functions the corkscrew calls.
 class cCorkSpawnerView {
 public:
-	cUnk0x4731f0* FUN_inline_Real() { return (cUnk0x4731f0*) this; }
+	cExplosionManager* FUN_inline_Real() { return (cExplosionManager*) this; }
 	void FUN_00473f80(sVec3* p_pos, float p_scale) { FUN_inline_Real()->FUN_00473f80(p_pos, p_scale); }
 	void FUN_00474010(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, sColour p_colour1, sColour p_colour2, int p_e)
 	{
@@ -80,10 +80,10 @@ public:
 	void FUN_004741d0(sVec3* p_pos, float p_a, int p_b) { FUN_inline_Real()->FUN_004741d0(p_pos, p_a, p_b); }
 };
 
-// cSkidmark (skidmark.h) takes its arguments as raw words.
+// cEffectSkidmarks (skidmark.h) takes its arguments as raw words.
 class cCorkTrailView {
 public:
-	cSkidmark* FUN_inline_Real() { return (cSkidmark*) this; }
+	cEffectSkidmarks* FUN_inline_Real() { return (cEffectSkidmarks*) this; }
 	int FUN_0047a780(float p_life, sVec3* p_pos, sVec3* p_dir, unsigned int* p_colour)
 	{
 		return FUN_inline_Real()->FUN_0047a780(*(int*) &p_life, (int) p_pos, (int) p_dir, (int) p_colour);
@@ -117,10 +117,10 @@ inline void FUN_inline_CorkColumn(sMatrix33& p_m, int p_c, float p_x, float p_y,
 // SIZE 0x5bc
 // VTABLE: LEGORACERS2 0x5336b4 cObject
 // VTABLE: LEGORACERS2 0x533664 cMobileBody
-class cCorkscrew : public cWeapon {
+class cWeaponCorkScrew : public cWeapon {
 public:
-	cCorkscrew(sGeneralMobileDesc* p_desc); // 0x483a50
-	~cCorkscrew();                          // 0x483b00 (0x483ae0 is the deleting destructor)
+	cWeaponCorkScrew(sGeneralMobileDesc* p_desc); // 0x483a50
+	~cWeaponCorkScrew();                          // 0x483b00 (0x483ae0 is the deleting destructor)
 
 	void FUN_004a2f10();             // slot 4: 0x483b20
 	int VTable0x18(float p_time);    // slot 6: 0x484a60

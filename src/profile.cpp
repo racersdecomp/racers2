@@ -35,17 +35,17 @@ static inline sProfileTimer& ProfTimer(sProfileTimer* p_timers, int p_index)
 	return p_timers[p_index];
 }
 
-static inline cOverlayText* ProfCreateText(sUnk0x4b3470Desc* p_desc)
+static inline cTextString* ProfCreateText(sUnk0x4b3470Desc* p_desc)
 {
 	return g_overlayManager.FUN_004b3470((const sOverlayTextDesc*) p_desc, -1);
 }
 
-static inline sOverlaySprite* ProfSprite(sOverlaySprite* p_sprite)
+static inline cOverlay* ProfSprite(cOverlay* p_sprite)
 {
 	return p_sprite;
 }
 
-static inline sOverlaySprite* ProfCreate(sUnk0x4b33b0Desc* p_desc)
+static inline cOverlay* ProfCreate(sUnk0x4b33b0Desc* p_desc)
 {
 	return g_overlayManager.FUN_004b33b0((const sOverlaySpriteDesc*) p_desc);
 }

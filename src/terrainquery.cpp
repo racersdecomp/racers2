@@ -111,7 +111,7 @@ int cTerrain2::FUN_004c3f40(int p_x, int p_z, float* p_out)
 // Builds the vertices of the patch x0..x1, z0..z1 into the hull's mesh and the hole flags into
 // g_unk0x67a51c. Fails if the patch lies entirely below p_minY or has fewer than three open vertices.
 // FUNCTION: LEGORACERS2 0x4c46e0
-int cTerrain2::FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
+int cTerrain2::FUN_004c46e0(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
 {
 	sTerrainMip* mip = 0;
 	sTerrainTile* tile;
@@ -202,11 +202,11 @@ int cTerrain2::FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, 
 // Builds the two triangles of every cell of the (p_nx x p_nz) patch FUN_004c46e0 left in the
 // hull's mesh, skipping the cells whose far corner is a hole.
 // FUNCTION: LEGORACERS2 0x4c4970
-void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_unused)
+void cTerrain2::FUN_004c4970(scTerrain* p_hull, int p_nx, int p_nz, float p_unused)
 {
 	int stride = p_nz + 2;
 	int* flag = &g_unk0x67a51c[stride];
-	sHullTriangle* tri = p_hull->m_mesh.m_tris;
+	scTriangle* tri = p_hull->m_mesh.m_tris;
 	sHullVertex* v00 = p_hull->m_mesh.m_verts;
 	sHullVertex* v01 = v00 + 1;
 	sHullVertex* v11 = v01 + stride - 1;
@@ -285,7 +285,7 @@ void cTerrain2::FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_u
 
 // Builds the triangles of the cells x0..x1, z0..z1 (at most 9 x 8 of them) into the hull's mesh.
 // FUNCTION: LEGORACERS2 0x4c4bf0
-void cTerrain2::FUN_004c4bf0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
+void cTerrain2::FUN_004c4bf0(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
 {
 	p_hull->m_mesh.m_numTris = 0;
 	p_hull->m_mesh.m_numVerts = 0;
@@ -394,7 +394,7 @@ sVec3* sUnk0x4faef0Owner::FUN_004c41a0(sVec3* p_out)
 
 // Builds the terrain triangles under a sphere (centre p_a, radius in p_b's bits) into the hull.
 // FUNCTION: LEGORACERS2 0x4c4cb0
-void sUnk0x4faef0Owner::FUN_004c4cb0(cUnk0x4faef0* p_hull, void* p_a, int p_b)
+void sUnk0x4faef0Owner::FUN_004c4cb0(scTerrain* p_hull, void* p_a, int p_b)
 {
 	cTerrain2* terrain = (cTerrain2*) this;
 	const sVec3* pos = (const sVec3*) p_a;

@@ -15,7 +15,7 @@ struct sReverbAreaParams {
 	float m_unk0x34;     // 0x34 reverb parameter (passed to the sound manager)
 	float m_unk0x38;     // 0x38 reverb parameter
 	int m_effect;      // 0x3c reverb effect
-	int m_unk0x40;     // 0x40 matched against the camera test (see cReverbManager::FUN_0043dc40)
+	int m_unk0x40;     // 0x40 matched against the camera test (see cReverbAreaManager::FUN_0043dc40)
 };
 
 // Parameters of a cReverbInit in its description.
@@ -26,7 +26,7 @@ struct sReverbInitParams {
 	float m_unk0x54;       // 0x54 default reverb parameter
 };
 
-// Sound manager (FUN_004af2f0(1)): slot 0x28 sets the reverb. cSoundManager, soundmanager.h.
+// Sound manager (FUN_004af2f0(1)): slot 0x28 sets the reverb. cPS2SoundInterface, soundmanager.h.
 
 // Bit set with one bit (or all bits for 0xfc) set. Constructor 0x43d260; probably cBitSet's own.
 struct sBitSetInit : public cBitSet {
@@ -95,9 +95,9 @@ public:
 // The name is a guess.
 // SIZE 0xbc
 // VTABLE: LEGORACERS2 0x531248
-class cReverbManager : public cObject {
+class cReverbAreaManager : public cObject {
 public:
-	cReverbManager(sObjectDesc* p_desc);
+	cReverbAreaManager(sObjectDesc* p_desc);
 
 	void FUN_0043d750();
 	void FUN_0043d7b0(int p_effect, float p_a, float p_b);

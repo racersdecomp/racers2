@@ -18,14 +18,14 @@
 // Two arrow texts and a number text per side (six overlay texts).
 // SIZE 0x60
 // VTABLE: LEGORACERS2 0x530498
-class cMenuPair : public cMenuItem {
+class cPostRaceInfo : public cMenuItem {
 public:
-	cMenuPair();
+	cPostRaceInfo();
 
 	void FUN_00426460(int p_id, sVec2* p_pos);
 
 	virtual void VTable0x00();                                   // 0x4266d0: bounds
-	virtual void VTable0x04(sFont* p_font) { m_font = p_font; }  // 0x416b80
+	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x426660: shut down
@@ -33,7 +33,7 @@ public:
 	virtual int VTable0x10(int* p_changed, sInputDeviceRecord* p_input) { return 0; } // 0x4038f0
 	virtual void VTable0x14(const sVec2* p_min, const sVec2* p_max); // 0x426690
 
-	cOverlayText* m_texts[6]; // 0x48
+	cTextString* m_texts[6]; // 0x48
 };
 
 // The object at 0x5544a8 (cUnk0x5544a8, FUN_00423100): gameview.h / gmglobals.h.
@@ -41,15 +41,15 @@ public:
 // A menu line of twelve texts and a sprite; m_state 0 - 2 picks the layout.
 // SIZE 0x88
 // VTABLE: LEGORACERS2 0x530460
-class cMenuUnk530460 : public cMenuItem {
+class cLobbyDetailsDisplay : public cMenuItem {
 public:
-	cMenuUnk530460();
+	cLobbyDetailsDisplay();
 
 	void FUN_00425900(int p_id, const sVec2* p_pos, int p_state); // init
 	void FUN_00426130(sVec2* p_min, sVec2* p_max);                // bounds of the texts
 
 	virtual void VTable0x00();                                   // 0x426330: bounds
-	virtual void VTable0x04(sFont* p_font) { m_font = p_font; }  // 0x416b80
+	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x425d70: shut down
@@ -57,8 +57,8 @@ public:
 
 	int m_state;               // 0x48
 	sPoint2 m_pos;             // 0x4c
-	cOverlayText* m_texts[12]; // 0x54
-	sOverlaySprite* m_sprite;  // 0x84
+	cTextString* m_texts[12]; // 0x54
+	cOverlay* m_sprite;  // 0x84
 };
 
 #endif // MENUSCREENS_H

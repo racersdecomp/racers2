@@ -29,12 +29,12 @@ void cEffectsManager::FUN_004a2f10()
 			g_unk0x67a318.FUN_004a2f10();
 		}
 
-		m_unk0x5c = new cUnk0x47b230;
+		m_unk0x5c = new cEffectWind;
 		m_unk0x58 = new cUnk0x532d28;
 		m_unk0x58->Initialise();
 		m_unk0x60 = new cUnk0x532d14;
 		m_unk0x60->Initialise();
-		m_unk0x68 = new cUnk0x684;
+		m_unk0x68 = new cEffectCameraShaker;
 		m_unk0x68->FUN_00479030a();
 		m_unk0x6c = new cUnk0x47a2d0(0, 0x200, 0x20);
 		m_unk0x6c->Initialise();
@@ -42,17 +42,17 @@ void cEffectsManager::FUN_004a2f10()
 		m_unk0x70->Initialise();
 		m_unk0x74 = new cUnk0x532cec;
 		m_unk0x74->Initialise();
-		m_unk0x78 = new cDustPuffs;
+		m_unk0x78 = new cEffectDustPuffs;
 		m_unk0x78->Initialise();
 		m_unk0x7c = new cUnk0x477fd0;
 		m_unk0x7c->FUN_00478030();
 		m_unk0x80 = new cUnk0x475a50;
 		m_unk0x80->FUN_00475ab0();
-		m_unk0x84 = new cUnk0x477170;
+		m_unk0x84 = new cEffectFlares;
 		m_unk0x84->Initialise();
 		m_unk0x88 = new cUnk0x475c90;
 		m_unk0x88->Initialise();
-		m_unk0x64 = new cUnk0x4731f0;
+		m_unk0x64 = new cExplosionManager;
 	}
 
 	cObject::FUN_004a2f10();

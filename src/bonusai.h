@@ -173,7 +173,7 @@ public:
 	virtual void FUN_004a2f10(); // 0x455d60 (not in this unit)
 	virtual int VTable0x18(float p_time);
 	virtual void VTable0x50();
-	virtual int VTable0x54() { return sizeof(*this); } // 0x41c3f0 (the size, shared with cFrontEnd's)
+	virtual int VTable0x54() { return sizeof(*this); } // 0x41c3f0 (the size, shared with cMenuManager's)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x58() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED

@@ -24,13 +24,13 @@ extern float g_unk0x5790d4;        // frame time step
 extern const float g_unk0x5368dc;  // 0.3 (wheel.cpp)
 
 // FUNCTION: LEGORACERS2 0x4e6730
-inline int cForceList::VTable0x50()
+inline int cContactForceController::VTable0x50()
 {
-	return sizeof(cForceList);
+	return sizeof(cContactForceController);
 }
 
 // GLOBAL: LEGORACERS2 0x67dd40
-cForceList g_forceList;
+cContactForceController g_forceList;
 
 // FUNCTION: LEGORACERS2 0x4e6a00
 void cObjectList::FUN_004e6a00()

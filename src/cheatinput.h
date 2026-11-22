@@ -29,14 +29,14 @@ struct sComboPattern {
 // Keeps a ring of the last 20 button presses and compares it with the 16 cheat sequences. The
 // name and the whole interpretation are guesses (no strings).
 // SIZE 0x17c
-class cCheatInput {
+class cLegoCheatDetector {
 public:
-	cCheatInput() { FUN_00417630(); }
-	// the current time: 0x434150, declared on cUnk0x679f88 (pausemode.h) - the same code
-	float FUN_00434150() { return ((cUnk0x679f88*) this)->FUN_00434150(); }
+	cLegoCheatDetector() { FUN_00417630(); }
+	// the current time: 0x434150, declared on cPauseMode (pausemode.h) - the same code
+	float FUN_00434150() { return ((cPauseMode*) this)->FUN_00434150(); }
 	void FUN_004175d0();                    // set up the patterns
 	void FUN_00417630();                    // clear the history
-	void FUN_00417640(cInputState* p_input);
+	void FUN_00417640(cSecondaryControls* p_input);
 	void FUN_00417700(int p_key, int p_stick); // add a press
 	void FUN_00417790();                    // look for a sequence
 	void FUN_004178a0(int p_cheat);         // apply a cheat

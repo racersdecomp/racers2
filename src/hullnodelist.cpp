@@ -8,7 +8,7 @@
 // the compiler-generated initialiser of this unit's g_twoPi (0x6f9968) at 0x4fa5c0 / 0x4fa5d0.
 
 // FUNCTION: LEGORACERS2 0x4fa5e0
-cUnk0x4fa5e0::cUnk0x4fa5e0()
+scChilds::scChilds()
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = 0;
@@ -18,7 +18,7 @@ cUnk0x4fa5e0::cUnk0x4fa5e0()
 }
 
 // FUNCTION: LEGORACERS2 0x4fa600
-cUnk0x4fa5e0::~cUnk0x4fa5e0()
+scChilds::~scChilds()
 {
 	if (m_unk0x0c) {
 		for (int i = 0; i < m_unk0x10; i++) {
@@ -40,7 +40,7 @@ cUnk0x4fa5e0::~cUnk0x4fa5e0()
 }
 
 // FUNCTION: LEGORACERS2 0x4fa670
-int cUnk0x4fa5e0::FUN_004fa670(int p_dst, int* p_size, int p_arg)
+int scChilds::FUN_004fa670(int p_dst, int* p_size, int p_arg)
 {
 	int dst = p_dst;
 
@@ -77,7 +77,7 @@ int cUnk0x4fa5e0::FUN_004fa670(int p_dst, int* p_size, int p_arg)
 }
 
 // FUNCTION: LEGORACERS2 0x4fa790
-int cUnk0x4fa5e0::FUN_004fa790(int p_base)
+int scChilds::FUN_004fa790(int p_base)
 {
 	if (!m_unk0x10) {
 		return p_base;
@@ -88,10 +88,10 @@ int cUnk0x4fa5e0::FUN_004fa790(int p_base)
 	base += m_unk0x08 * 0x30;
 	m_unk0x04 = (int*) base;
 	base += m_unk0x08 * 4;
-	m_unk0x0c = (cUnk0x4d7bc0**) base;
+	m_unk0x0c = (cCollisionShell**) base;
 	base += m_unk0x10 * 4;
 	for (int i = 0; i < m_unk0x10; i++) {
-		m_unk0x0c[i] = (cUnk0x4d7bc0*) base;
+		m_unk0x0c[i] = (cCollisionShell*) base;
 		base = m_unk0x0c[i]->FUN_004fa8f0(base);
 	}
 
@@ -99,7 +99,7 @@ int cUnk0x4fa5e0::FUN_004fa790(int p_base)
 }
 
 // FUNCTION: LEGORACERS2 0x4fa7f0
-cUnk0x4d7eb0** cUnk0x4fa5e0::FUN_004fa7f0(cUnk0x4d7eb0* p_owner, int* p_count)
+cCollisionObject** scChilds::FUN_004fa7f0(cCollisionObject* p_owner, int* p_count)
 {
 	if (!m_unk0x08) {
 		*p_count = 0;
@@ -108,10 +108,10 @@ cUnk0x4d7eb0** cUnk0x4fa5e0::FUN_004fa7f0(cUnk0x4d7eb0* p_owner, int* p_count)
 
 	int count = m_unk0x08;
 	*p_count = count;
-	cUnk0x4d7eb0** objects = (cUnk0x4d7eb0**) operator new(count * 4);
+	cCollisionObject** objects = (cCollisionObject**) operator new(count * 4);
 	for (int i = 0; i < m_unk0x08; i++) {
 		cUnk0x54* owner = p_owner->m_owner;
-		cUnk0x4d7eb0* object = (cUnk0x4d7eb0*) FUN_004b9810((int) m_unk0x0c[m_unk0x04[i]], owner);
+		cCollisionObject* object = (cCollisionObject*) FUN_004b9810((int) m_unk0x0c[m_unk0x04[i]], owner);
 		objects[i] = object;
 		object->m_parent = p_owner;
 		((sUnk0x88Bits*) &object->m_unk0x88)->m_index = i;
@@ -123,7 +123,7 @@ cUnk0x4d7eb0** cUnk0x4fa5e0::FUN_004fa7f0(cUnk0x4d7eb0* p_owner, int* p_count)
 }
 
 // FUNCTION: LEGORACERS2 0x4fa8b0
-cUnk0x4f50e0* cUnk0x4fa5e0::FUN_004fa8b0(unsigned int p_index)
+cUnk0x4f50e0* scChilds::FUN_004fa8b0(unsigned int p_index)
 {
 	return m_unk0x00 + p_index;
 }

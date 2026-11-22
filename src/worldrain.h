@@ -5,14 +5,14 @@
 #include "mobilebody.h"
 #include "overlay.h"
 
-// Unit 0x46b300 - 0x46d7d0: the rain weather effect. cWorldRain (0x532a6c, registered as
-// "cWorldRain") is a game object that makes one cRain per active camera (up to four); each cRain
+// Unit 0x46b300 - 0x46d7d0: the rain weather effect. cWorldRainManager (0x532a6c, registered as
+// "cWorldRain") is a game object that makes one cWorldRain per active camera (up to four); each cWorldRain
 // draws its own view of the rain as lines (and small quads on higher detail levels) from a ring
 // of drop positions around the camera, plus 32 screen-space splash sprite pairs and thunder
 // (a screen flash sprite and three sounds). The class names are guesses from the strings.
 
 class cCamera;
-struct sModelMesh;
+struct cRenderGroup;
 
 // Material description passed to the renderer's FUN_004be050 (7 ints, the first is 2): a view of sMaterialParams (model.h).
 // SIZE 0x1c
@@ -28,8 +28,8 @@ struct sRainSplash {
 
 	void FUN_0046b310(float p_aspect); // restart at a random position
 
-	sOverlaySprite* m_a; // 0x00
-	sOverlaySprite* m_b; // 0x04
+	cOverlay* m_a; // 0x00
+	cOverlay* m_b; // 0x04
 	int m_age;           // 0x08
 	int m_cur;           // 0x0c
 	int m_target;        // 0x10
@@ -37,7 +37,7 @@ struct sRainSplash {
 	int m_active;        // 0x18
 };
 
-// Description of a cWorldRain record: the common head followed by the number of drops.
+// Description of a cWorldRainManager record: the common head followed by the number of drops.
 // SIZE 0x38
 struct sWorldRainDesc : public sObjectDescHeader {
 	sWorldRainDesc() : sObjectDescHeader(0, sName24("NoName"), sName24(g_unk0x553888)) {}
@@ -47,10 +47,10 @@ struct sWorldRainDesc : public sObjectDescHeader {
 
 // VTABLE: LEGORACERS2 0x532a28
 // SIZE 0x40c
-class cRain : public cUnk0x67a318Client {
+class cWorldRain : public cUnk0x67a318Client {
 public:
-	cRain(sWorldRainDesc* p_desc, cObject* p_owner);
-	~cRain() {}
+	cWorldRain(sWorldRainDesc* p_desc, cObject* p_owner);
+	~cWorldRain() {}
 
 	void Initialise();        // 0x46b4d0 init
 	int VTable0x04();         // 0x46c360 update
@@ -74,9 +74,9 @@ public:
 	sRainSplash m_splash[32];  // 0x050
 	sVec3* m_drops;            // 0x3d0
 	int m_numDrops;            // 0x3d4
-	sOverlaySprite* m_flash;   // 0x3d8 full-screen lightning flash
-	sModelMesh* m_lines;       // 0x3dc
-	sModelMesh* m_quads;       // 0x3e0
+	cOverlay* m_flash;   // 0x3d8 full-screen lightning flash
+	cRenderGroup* m_lines;       // 0x3dc
+	cRenderGroup* m_quads;       // 0x3e0
 	int m_thunderTimer;        // 0x3e4 counts down; thunder sounds play at 0 and -120
 	int m_flashing;            // 0x3e8 index of the thunder sound, 1 = flash visible
 	cSoundVoice* m_sounds[3];  // 0x3ec
@@ -89,18 +89,18 @@ public:
 
 // VTABLE: LEGORACERS2 0x532a6c
 // SIZE 0xa4
-class cWorldRain : public cObject {
+class cWorldRainManager : public cObject {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
-	cWorldRain(sObjectDesc* p_desc);
+	cWorldRainManager(sObjectDesc* p_desc);
 
 	void FUN_004a2f10();             // slot 4 (0x46d5d0): create the cRains
 	int VTable0x18(float p_time);    // slot 6 (0x46d6f0): update them
 	void FUN_004a2fe0();             // slot 7 (0x46d730): destroy them
 	void FUN_004aa790();             // slot 12 (0x46ead0, shared with the snow): queue them for drawing
 
-	cRain* m_rain[4];            // 0x58
+	cWorldRain* m_rain[4];            // 0x58
 	int m_count;                 // 0x68
 	sWorldRainDesc m_desc;       // 0x6c
 };

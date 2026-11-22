@@ -84,7 +84,7 @@ sCineEntry::sCineEntry()
 }
 
 // FUNCTION: LEGORACERS2 0x45c6b0
-sCineSlot::sCineSlot() : m_unk0x04(0), m_unk0x08(0)
+cCinematicOperator::cCinematicOperator() : m_unk0x04(0), m_unk0x08(0)
 {
 	m_unk0x8c = 1.0f;
 	m_unk0xdc.FUN_inline_Set(0, 0, 1.0f);
@@ -94,22 +94,22 @@ sCineSlot::sCineSlot() : m_unk0x04(0), m_unk0x08(0)
 }
 
 // Behaviour tables indexed by the entry's mode (0x1c) and field of view mode (0x24).
-typedef void (sCineSlot::*tCineInit)();
-typedef int (sCineSlot::*tCineUpdate)(float);
-typedef float (sCineSlot::*tCineFov)(float);
+typedef void (cCinematicOperator::*tCineInit)();
+typedef int (cCinematicOperator::*tCineUpdate)(float);
+typedef float (cCinematicOperator::*tCineFov)(float);
 
 // GLOBAL: LEGORACERS2 0x5324e0
-const tCineInit g_cineInitTable[10] = { &sCineSlot::FUN_00479030, &sCineSlot::FUN_00479030, &sCineSlot::FUN_00479030,
-	&sCineSlot::FUN_00479030, &sCineSlot::FUN_0045c920, &sCineSlot::FUN_0045c990, &sCineSlot::FUN_00479030,
-	&sCineSlot::FUN_00479030, &sCineSlot::FUN_0045c9e0, &sCineSlot::FUN_00479030 };
+const tCineInit g_cineInitTable[10] = { &cCinematicOperator::FUN_00479030, &cCinematicOperator::FUN_00479030, &cCinematicOperator::FUN_00479030,
+	&cCinematicOperator::FUN_00479030, &cCinematicOperator::FUN_0045c920, &cCinematicOperator::FUN_0045c990, &cCinematicOperator::FUN_00479030,
+	&cCinematicOperator::FUN_00479030, &cCinematicOperator::FUN_0045c9e0, &cCinematicOperator::FUN_00479030 };
 // GLOBAL: LEGORACERS2 0x532508
-const tCineUpdate g_cineUpdateTable[10] = { &sCineSlot::FUN_0045d270, &sCineSlot::FUN_0045cdc0, &sCineSlot::FUN_0045ce20,
-	&sCineSlot::FUN_0045ced0, &sCineSlot::FUN_0045cf70, &sCineSlot::FUN_0045d0a0, &sCineSlot::FUN_0045d160,
-	&sCineSlot::FUN_0045d270, &sCineSlot::FUN_0045d280, &sCineSlot::FUN_0045d3b0 };
+const tCineUpdate g_cineUpdateTable[10] = { &cCinematicOperator::FUN_0045d270, &cCinematicOperator::FUN_0045cdc0, &cCinematicOperator::FUN_0045ce20,
+	&cCinematicOperator::FUN_0045ced0, &cCinematicOperator::FUN_0045cf70, &cCinematicOperator::FUN_0045d0a0, &cCinematicOperator::FUN_0045d160,
+	&cCinematicOperator::FUN_0045d270, &cCinematicOperator::FUN_0045d280, &cCinematicOperator::FUN_0045d3b0 };
 // GLOBAL: LEGORACERS2 0x532530
-const tCineFov g_cineFovTable[9] = { &sCineSlot::FUN_0045cbe0, &sCineSlot::FUN_0045cbf0, &sCineSlot::FUN_0045cc00,
-	&sCineSlot::FUN_0045cc50, &sCineSlot::FUN_0045cca0, &sCineSlot::FUN_0045cd10, &sCineSlot::FUN_0045cdb0,
-	&sCineSlot::FUN_0045cd60, &sCineSlot::FUN_0045cd90 };
+const tCineFov g_cineFovTable[9] = { &cCinematicOperator::FUN_0045cbe0, &cCinematicOperator::FUN_0045cbf0, &cCinematicOperator::FUN_0045cc00,
+	&cCinematicOperator::FUN_0045cc50, &cCinematicOperator::FUN_0045cca0, &cCinematicOperator::FUN_0045cd10, &cCinematicOperator::FUN_0045cdb0,
+	&cCinematicOperator::FUN_0045cd60, &cCinematicOperator::FUN_0045cd90 };
 
 // Eight points on a ring (x, y, z), built by the initialisers 0x45c710 / 0x45c820.
 // GLOBAL: LEGORACERS2 0x56f9c0
@@ -122,7 +122,7 @@ sDescVec3 g_unk0x56fab8[8] = { sDescVec3(0.0f, 1.7f, 5.0f), sDescVec3(-8.0f, 1.7
 	sDescVec3(-5.0f, 1.7f, 0.0f), sDescVec3(8.0f, 1.7f, 5.0f) };
 
 // FUNCTION: LEGORACERS2 0x45c920
-void sCineSlot::FUN_0045c920()
+void cCinematicOperator::FUN_0045c920()
 {
 	m_entry.m_unk0x50 = g_unk0x56fa88;
 	m_entry.m_unk0x34 = m_entry.m_unk0x14;
@@ -139,7 +139,7 @@ void sCineSlot::FUN_0045c920()
 }
 
 // FUNCTION: LEGORACERS2 0x45c990
-void sCineSlot::FUN_0045c990()
+void cCinematicOperator::FUN_0045c990()
 {
 	m_entry.m_unk0x50 = g_unk0x56fa88;
 	m_unk0xc0 = m_entry.m_unk0x1c;
@@ -148,7 +148,7 @@ void sCineSlot::FUN_0045c990()
 }
 
 // FUNCTION: LEGORACERS2 0x45c9e0
-void sCineSlot::FUN_0045c9e0()
+void cCinematicOperator::FUN_0045c9e0()
 {
 	if (m_entry.m_unk0x50->VTable0x54()) {
 		m_unk0xf8 = m_entry.m_unk0x50->FUN_0045b660(m_entry.m_unk0x34->VTable0x14());
@@ -158,7 +158,7 @@ void sCineSlot::FUN_0045c9e0()
 }
 
 // FUNCTION: LEGORACERS2 0x45ca30
-void sCineSlot::FUN_0045ca30()
+void cCinematicOperator::FUN_0045ca30()
 {
 	(this->*g_cineInitTable[m_entry.m_unk0x00])();
 	m_unk0x14 = FUN_0045d460(m_entry.m_unk0x34);
@@ -174,14 +174,14 @@ void sCineSlot::FUN_0045ca30()
 }
 
 // FUNCTION: LEGORACERS2 0x45cab0
-int sCineSlot::FUN_0045cab0(float p_dt)
+int cCinematicOperator::FUN_0045cab0(float p_dt)
 {
 	p_dt = p_dt * m_unk0x8c;
 	return (this->*g_cineUpdateTable[m_entry.m_unk0x00])(p_dt);
 }
 
 // FUNCTION: LEGORACERS2 0x45cad0
-int sCineSlot::FUN_0045cad0(float p_dt)
+int cCinematicOperator::FUN_0045cad0(float p_dt)
 {
 	if (m_unk0x90 != 0) {
 		cCineSlotObject* object = m_unk0x04;
@@ -211,7 +211,7 @@ inline void FUN_inline_SetFov(cCineSlotObject* p_object, float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x45cb70
-void sCineSlot::FUN_0045cb70(float p_dist)
+void cCinematicOperator::FUN_0045cb70(float p_dist)
 {
 	float f = (this->*g_cineFovTable[m_entry.m_unk0x08])(p_dist);
 	if (f < 20.0f) {
@@ -229,13 +229,13 @@ void sCineSlot::FUN_0045cb70(float p_dist)
 }
 
 // FUNCTION: LEGORACERS2 0x45cbe0
-float sCineSlot::FUN_0045cbe0(float p_unused)
+float cCinematicOperator::FUN_0045cbe0(float p_unused)
 {
 	return 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x45cbf0
-float sCineSlot::FUN_0045cbf0(float p_unused)
+float cCinematicOperator::FUN_0045cbf0(float p_unused)
 {
 	return m_unk0x0c;
 }
@@ -246,7 +246,7 @@ inline float FUN_inline_ToDegrees(float p_radians)
 }
 
 // FUNCTION: LEGORACERS2 0x45cc00
-float sCineSlot::FUN_0045cc00(float p_dist)
+float cCinematicOperator::FUN_0045cc00(float p_dist)
 {
 	float t;
 	if (m_unk0x78 > m_unk0x84) {
@@ -260,7 +260,7 @@ float sCineSlot::FUN_0045cc00(float p_dist)
 }
 
 // FUNCTION: LEGORACERS2 0x45cc50
-float sCineSlot::FUN_0045cc50(float p_dist)
+float cCinematicOperator::FUN_0045cc50(float p_dist)
 {
 	float t;
 	if (m_unk0x78 > m_entry.m_unk0x54) {
@@ -274,7 +274,7 @@ float sCineSlot::FUN_0045cc50(float p_dist)
 }
 
 // FUNCTION: LEGORACERS2 0x45cca0
-float sCineSlot::FUN_0045cca0(float p_dist)
+float cCinematicOperator::FUN_0045cca0(float p_dist)
 {
 	float t;
 	if (m_unk0x78 < m_unk0x84) {
@@ -291,7 +291,7 @@ float sCineSlot::FUN_0045cca0(float p_dist)
 }
 
 // FUNCTION: LEGORACERS2 0x45cd10
-float sCineSlot::FUN_0045cd10(float p_dist)
+float cCinematicOperator::FUN_0045cd10(float p_dist)
 {
 	float t;
 	if (m_unk0x78 < m_entry.m_unk0x54) {
@@ -305,25 +305,25 @@ float sCineSlot::FUN_0045cd10(float p_dist)
 }
 
 // FUNCTION: LEGORACERS2 0x45cd60
-float sCineSlot::FUN_0045cd60(float p_dist)
+float cCinematicOperator::FUN_0045cd60(float p_dist)
 {
 	return FUN_inline_ToDegrees(atan(m_unk0x14 / p_dist)) * c_cineD;
 }
 
 // FUNCTION: LEGORACERS2 0x45cd90
-float sCineSlot::FUN_0045cd90(float p_dist)
+float cCinematicOperator::FUN_0045cd90(float p_dist)
 {
 	return FUN_inline_ToDegrees(atan(m_unk0x14 / p_dist)) * m_entry.m_unk0x0c;
 }
 
 // FUNCTION: LEGORACERS2 0x45cdb0
-float sCineSlot::FUN_0045cdb0(float p_unused)
+float cCinematicOperator::FUN_0045cdb0(float p_unused)
 {
 	return m_entry.m_unk0x0c;
 }
 
 // FUNCTION: LEGORACERS2 0x45cdc0
-int sCineSlot::FUN_0045cdc0(float p_dt)
+int cCinematicOperator::FUN_0045cdc0(float p_dt)
 {
 	sVec3 up;
 	up.m_x = 0;
@@ -335,7 +335,7 @@ int sCineSlot::FUN_0045cdc0(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45ce20
-int sCineSlot::FUN_0045ce20(float p_dt)
+int cCinematicOperator::FUN_0045ce20(float p_dt)
 {
 	sVec3* camPos = &m_entry.m_unk0x50->m_unk0x58;
 	FUN_0045d480(p_dt);
@@ -354,7 +354,7 @@ int sCineSlot::FUN_0045ce20(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45ced0
-int sCineSlot::FUN_0045ced0(float p_dt)
+int cCinematicOperator::FUN_0045ced0(float p_dt)
 {
 	sVec3 from = m_entry.m_unk0x50->m_unk0x58;
 	sVec3* p = m_entry.m_unk0x4c->FUN_0045db10(m_unk0x80 * m_unk0x78);
@@ -372,7 +372,7 @@ int sCineSlot::FUN_0045ced0(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45cf70
-int sCineSlot::FUN_0045cf70(float p_dt)
+int cCinematicOperator::FUN_0045cf70(float p_dt)
 {
 	if (m_entry.m_unk0x18 == 8) {
 		FUN_0045d920();
@@ -381,7 +381,7 @@ int sCineSlot::FUN_0045cf70(float p_dt)
 		FUN_0045d480(p_dt);
 		sVec3 pos;
 		FUN_0045d690(&pos, p_dt);
-		if (cCinematicManager::FUN_0045ba20()->FUN_0045c210(0) == 1 && FUN_0045da90(&pos)) {
+		if (cCinematicDirector::FUN_0045ba20()->FUN_0045c210(0) == 1 && FUN_0045da90(&pos)) {
 			m_entry.m_unk0x58 = m_entry.m_unk0x58 + 2.0f;
 			m_entry.m_unk0x18 = 8;
 			m_unk0x90 = 1;
@@ -405,7 +405,7 @@ int sCineSlot::FUN_0045cf70(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45d0a0
-int sCineSlot::FUN_0045d0a0(float p_dt)
+int cCinematicOperator::FUN_0045d0a0(float p_dt)
 {
 	FUN_0045d480(p_dt);
 	sVec3 pos;
@@ -425,7 +425,7 @@ int sCineSlot::FUN_0045d0a0(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45d160
-int sCineSlot::FUN_0045d160(float p_dt)
+int cCinematicOperator::FUN_0045d160(float p_dt)
 {
 	sVec3 a = *m_entry.m_unk0x14->VTable0x14();
 	sVec3 b = *m_entry.m_unk0x4c->FUN_0045db10(m_unk0x80 * m_unk0x78);
@@ -443,13 +443,13 @@ int sCineSlot::FUN_0045d160(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45d270
-int sCineSlot::FUN_0045d270(float p_dt)
+int cCinematicOperator::FUN_0045d270(float p_dt)
 {
 	return 2;
 }
 
 // FUNCTION: LEGORACERS2 0x45d280
-int sCineSlot::FUN_0045d280(float p_dt)
+int cCinematicOperator::FUN_0045d280(float p_dt)
 {
 	FUN_0045d480(p_dt);
 	sVec3 pos;
@@ -474,7 +474,7 @@ int sCineSlot::FUN_0045d280(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45d3b0
-int sCineSlot::FUN_0045d3b0(float p_dt)
+int cCinematicOperator::FUN_0045d3b0(float p_dt)
 {
 	sVec3* p = m_entry.m_unk0x48->FUN_0045db10(m_unk0x78 * m_unk0x80);
 	sVec3 from = *p;
@@ -486,7 +486,7 @@ int sCineSlot::FUN_0045d3b0(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45d460
-float sCineSlot::FUN_0045d460(cCineTarget* p_target)
+float cCinematicOperator::FUN_0045d460(cCineTarget* p_target)
 {
 	if (p_target != 0) {
 		return p_target->m_unk0x04->m_unk0x50;
@@ -495,7 +495,7 @@ float sCineSlot::FUN_0045d460(cCineTarget* p_target)
 }
 
 // FUNCTION: LEGORACERS2 0x45d480
-void sCineSlot::FUN_0045d480(float p_dt)
+void cCinematicOperator::FUN_0045d480(float p_dt)
 {
 	cCineTarget* target = m_entry.m_unk0x34;
 	sVec3* p = target->VTable0x14();
@@ -540,7 +540,7 @@ static inline int FUN_inline_CineMoving(const sVec3& p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x45d5c0
-void sCineSlot::FUN_0045d5c0()
+void cCinematicOperator::FUN_0045d5c0()
 {
 	if (m_entry.m_unk0x34 != 0) {
 		m_unk0xa0 = *m_entry.m_unk0x34->VTable0x14();
@@ -564,7 +564,7 @@ static inline void FUN_inline_CineBasis(sVec3& p_out, const sVec3& p_side, const
 }
 
 // FUNCTION: LEGORACERS2 0x45d690
-void sCineSlot::FUN_0045d690(sVec3* p_out, float p_dt)
+void cCinematicOperator::FUN_0045d690(sVec3* p_out, float p_dt)
 {
 	*p_out = *m_entry.m_unk0x14->VTable0x14();
 	sMatrix33* m = m_entry.m_unk0x14->VTable0x18();
@@ -608,7 +608,7 @@ void sCineSlot::FUN_0045d690(sVec3* p_out, float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x45d920
-void sCineSlot::FUN_0045d920()
+void cCinematicOperator::FUN_0045d920()
 {
 	cCineTarget* target = m_entry.m_unk0x34;
 	sCineTargetQ* q = &(*target->m_unk0x08)->m_unk0x04;
@@ -649,11 +649,11 @@ struct sCineHit {
 };
 
 // FUNCTION: LEGORACERS2 0x45da90
-int sCineSlot::FUN_0045da90(const sVec3* p_pos)
+int cCinematicOperator::FUN_0045da90(const sVec3* p_pos)
 {
 	sVec3 end = *m_entry.m_unk0x34->VTable0x14();
 	sCineHit hit;
-	cUnk0x535fa0* collision = pCollisionSystem;
+	ciCollisionSystem* collision = pCollisionSystem;
 	if (collision->VTable0x0c(const_cast<sVec3*>(p_pos), &end, reinterpret_cast<sUnk0x4f53e0*>(&hit)) != 0) {
 		return hit.m_unk0x28 != m_entry.m_unk0x34;
 	}

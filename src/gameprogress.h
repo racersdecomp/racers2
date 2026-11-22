@@ -3,7 +3,7 @@
 
 #include "stubs.h"
 #include "gmglobals.h"
-#include "gamemanager.h" // sWideName, sUnlockSet, sTrackFlags, sGameSettings (0x53e3bc)
+#include "gamemanager.h" // sPlayerName, cTrackLockData, cCarLockData, sGameSettings (0x53e3bc)
 #include "terrain.h"     // sGameState (0x53e3c0)
 
 // Saved game progress (0x4108b0 - 0x4120c0): the object behind the pointer at 0x554484 holds the
@@ -11,8 +11,8 @@
 // 0x1e34 byte block that is restored by FUN_00411690. All names here are guesses from behaviour.
 
 // Bit sets of the career (0x1df4). SIZE 0x08
-struct sUnlocks {
-	sUnlocks() { FUN_00410c30(); }
+struct cGoldenBrickAwards {
+	cGoldenBrickAwards() { FUN_00410c30(); }
 	void FUN_00410c30();               // clear
 	void FUN_00410c40();               // set every bit of set A
 	void FUN_00410c80();               // set every bit of set B
@@ -28,10 +28,10 @@ struct sUnlocks {
 };
 
 // Three 5-bit fields (a count 0-10 in the low four bits, a flag in bit 4) at 0x1dfc. SIZE 0x04
-struct sMedals {
-	sMedals() { FUN_0040b340(); }
-	// 0x40b340: the folded clear of sTrackFlags (gamemanager.cpp).
-	void FUN_0040b340() { ((sTrackFlags*) this)->FUN_0040b340(); }
+struct cCarUpgradeAwards {
+	cCarUpgradeAwards() { FUN_0040b340(); }
+	// 0x40b340: the folded clear of cCarLockData (gamemanager.cpp).
+	void FUN_0040b340() { ((cCarLockData*) this)->FUN_0040b340(); }
 	int FUN_00410de0(int p_id);   // maps 1, 2, 3 to field 0, 2, 1; anything else gives -1
 	void FUN_00410e10();          // set every flag and bump every count ten times
 	void FUN_00410e40(int p_i);   // set flag i
@@ -46,13 +46,13 @@ struct sMedals {
 	int m_bits; // 0x00
 };
 
-// Flag dword with two special values (gamemanager.h sTrackFlags); also the dword at 0x240 of the
-// settings. Per-race flags, 0x20 bytes (gamemanager.h sUnlockSet; the settings have one at 0x220).
-typedef sTrackFlags sRaceFlags;
-typedef sUnlockSet sRaceBits;
+// Flag dword with two special values (gamemanager.h cCarLockData); also the dword at 0x240 of the
+// settings. Per-race flags, 0x20 bytes (gamemanager.h cTrackLockData; the settings have one at 0x220).
+typedef cCarLockData sRaceFlags;
+typedef cTrackLockData sRaceBits;
 
-// Player name, wide characters (filled with '-'): gamemanager.h sWideName.
-typedef sWideName sSaveName;
+// Player name, wide characters (filled with '-'): gamemanager.h sPlayerName.
+typedef sPlayerName sSaveName;
 
 // Colour or position of a player, four dwords. SIZE 0x10
 struct sSaveVec4 {
@@ -109,8 +109,8 @@ struct sSaveDataT {
 	int m_unk0x1de8;          // 0x1de8 state of FUN_004117f0
 	int m_unk0x1dec;          // 0x1dec
 	int m_unk0x1df0;          // 0x1df0
-	sUnlocks m_unlocks;       // 0x1df4
-	sMedals m_medals;         // 0x1dfc
+	cGoldenBrickAwards m_unlocks;       // 0x1df4
+	cCarUpgradeAwards m_medals;         // 0x1dfc
 	int m_unk0x1e00;          // 0x1e00
 	sRaceBits m_raceBits;     // 0x1e04
 	sRaceFlags m_unk0x1e24;   // 0x1e24
@@ -135,8 +135,8 @@ public:
 };
 
 // The other objects this unit uses are Game Manager members (gmglobals.h): 0x554470 cHudResources,
-// 0x554474 sUnk0x554474 (startlights.h; +0x70 -> sUnk0x554474Sub0x70), 0x55447c cUnk0x55447c
-// (foyerhotspot.h), 0x554480 cHudManager (hud.h), 0x554490 cVoicePlayer (voiceplayer.h). The game state
+// 0x554474 sUnk0x554474 (startlights.h; +0x70 -> sUnk0x554474Sub0x70), 0x55447c cFoyerManager
+// (foyerhotspot.h), 0x554480 cHUDManager (hud.h), 0x554490 cNPCTextManager (voiceplayer.h). The game state
 // (0x53e3c0) is terrain.h sGameState: its player slots at 0x4c hold the record at +0x20, the colour
 // at +0x324 and the value at +0x334. The settings (0x53e3bc) are gamemanager.h sGameSettings.
 struct sUnk0x554474Sub0x70;
@@ -144,9 +144,9 @@ typedef sUnk0x554474Sub0x70 sProgressUnk70;
 
 // The Game Manager's m_unk0x8c (g_unk0x554484).
 // The saved game. The block at 0x1e34 is the backup of the one at 0. SIZE 0x3c74
-class cSaveGame : public sSaveData {
+class cStoryManager : public sSaveData {
 public:
-	cSaveGame();                                  // 0x410fc0
+	cStoryManager();                                  // 0x410fc0
 	void FUN_00410a30();                          // reset to a new game
 	void FUN_00410b60(const sSaveName* p_name, int p_i);
 	void FUN_00410b80(const sSaveVec4* p_colour, int p_value, int p_i);

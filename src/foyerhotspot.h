@@ -8,7 +8,7 @@
 
 class cFoyerHotSpot;
 
-// The owner of the hot spots (g_unk0x55447c) is foyer.h's cUnk0x55447c.
+// The owner of the hot spots (g_unk0x55447c) is foyer.h's cFoyerManager.
 
 
 // Spherical trigger area in the foyer. The description's rotation fields hold the radius and

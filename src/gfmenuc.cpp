@@ -92,7 +92,7 @@ float g_unk0x55e650 = c_pi * 1.5f;
 sVec2 CircularThingShadowOffsetMult(0.015f, 0.04f);
 
 // Sets the five dwords of a sprite's texture and uv rectangle from a template.
-inline void FUN_inline_SetTemplate(sOverlaySprite* p_sprite, const sSpriteTexEntry* p_template)
+inline void FUN_inline_SetTemplate(cOverlay* p_sprite, const sSpriteTexEntry* p_template)
 {
 	*(sSpriteTexEntry*) &p_sprite->m_desc.m_mat.m_texture = *p_template;
 }
@@ -119,7 +119,7 @@ struct sGfColour {
 };
 
 // FUNCTION: LEGORACERS2 0x4122d0
-cGfMenuC::cGfMenuC()
+cCircularThing::cCircularThing()
 {
 	int i;
 	for (i = 0; i < 7; i++) {
@@ -133,7 +133,7 @@ cGfMenuC::cGfMenuC()
 }
 
 // FUNCTION: LEGORACERS2 0x412300
-void cGfMenuC::FUN_00412300()
+void cCircularThing::FUN_00412300()
 {
 	m_loaded = 0;
 	m_enabled = 0;
@@ -151,7 +151,7 @@ void cGfMenuC::FUN_00412300()
 }
 
 // FUNCTION: LEGORACERS2 0x412360
-void cGfMenuC::FUN_00412360()
+void cCircularThing::FUN_00412360()
 {
 	FUN_004126e0(1, 1, 1);
 	if (m_loaded) {
@@ -161,7 +161,7 @@ void cGfMenuC::FUN_00412360()
 }
 
 // FUNCTION: LEGORACERS2 0x412390
-void cGfMenuC::FUN_00412390()
+void cCircularThing::FUN_00412390()
 {
 	if (!m_loaded) {
 		m_loaded = 1;
@@ -170,7 +170,7 @@ void cGfMenuC::FUN_00412390()
 }
 
 // FUNCTION: LEGORACERS2 0x4123b0
-void cGfMenuC::FUN_004123b0()
+void cCircularThing::FUN_004123b0()
 {
 	FUN_004126e0(1, 1, 1);
 	if (m_loaded) {
@@ -182,7 +182,7 @@ void cGfMenuC::FUN_004123b0()
 /// Creates the sprites of the icons that have an angle. p_fade 0: the main set (and the centre icon
 // and its shadow); 1: the fading copy.
 // FUNCTION: LEGORACERS2 0x4123e0
-void cGfMenuC::FUN_004123e0(int p_fade)
+void cCircularThing::FUN_004123e0(int p_fade)
 {
 	sUnk0x554488* entries = g_unk0x554488;
 	sSpriteDescV desc;
@@ -245,7 +245,7 @@ void cGfMenuC::FUN_004123e0(int p_fade)
 // Frees the sprites: p_centre the centre icon and its shadow, p_main the main set, p_fade the
 // fading set.
 // FUNCTION: LEGORACERS2 0x4126e0
-void cGfMenuC::FUN_004126e0(int p_centre, int p_main, int p_fade)
+void cCircularThing::FUN_004126e0(int p_centre, int p_main, int p_fade)
 {
 	if (p_centre) {
 		if (m_shadows[6]) {
@@ -282,10 +282,10 @@ void cGfMenuC::FUN_004126e0(int p_centre, int p_main, int p_fade)
 }
 
 /// FUNCTION: LEGORACERS2 0x412770
-void cGfMenuC::FUN_00412770(float p_time)
+void cCircularThing::FUN_00412770(float p_time)
 {
 	if (m_enabled && m_loaded) {
-		cFrontEnd* frontEnd = g_unk0x5544a8;
+		cMenuManager* frontEnd = g_unk0x5544a8;
 		int selection = frontEnd->m_target;
 		int entry = frontEnd->m_depth;
 		int idx;
@@ -463,7 +463,7 @@ void cGfMenuC::FUN_00412770(float p_time)
 
 // Position and scale of the icon at p_angle on the ring.
 // FUNCTION: LEGORACERS2 0x412ca0
-void cGfMenuC::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
+void cCircularThing::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
 {
 	float twoPi = c_pi + c_pi;
 	if (p_angle < 0.0f) {
@@ -496,7 +496,7 @@ void cGfMenuC::FUN_00412ca0(float p_angle, sVec2* p_pos, float* p_scale)
 // Copies the sprites of the main set into the fading set (position, size and picture), so that
 // the old icons can be faded out while the new ones appear.
 // FUNCTION: LEGORACERS2 0x412dd0
-void cGfMenuC::FUN_00412dd0(int p_old)
+void cCircularThing::FUN_00412dd0(int p_old)
 {
 	if (p_old != -1) {
 		FUN_004123e0(1);
@@ -524,7 +524,7 @@ void cGfMenuC::FUN_00412dd0(int p_old)
 }
 
 // FUNCTION: LEGORACERS2 0x412f20
-void cGfMenuC::FUN_00412f20(int p_enable)
+void cCircularThing::FUN_00412f20(int p_enable)
 {
 	m_enabled = p_enable;
 	if (p_enable == 0) {
@@ -539,7 +539,7 @@ void cGfMenuC::FUN_00412f20(int p_enable)
 // Builds the main set for a mode (the frontend's selection) and returns the number of icons it
 // shows. The icons are spread evenly over the ring, an icon id of -1 leaves a gap that is skipped.
 // FUNCTION: LEGORACERS2 0x412f70
-int cGfMenuC::FUN_00412f70(int p_mode)
+int cCircularThing::FUN_00412f70(int p_mode)
 {
 	int count = 0;
 	int ids[6];

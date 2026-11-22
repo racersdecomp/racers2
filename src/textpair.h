@@ -30,7 +30,7 @@ struct sTextPairDesc {
 		p_p->m_y = p_v.m_y;
 	}
 
-	sFont* m_font;         // 0x00
+	cFont* m_font;         // 0x00
 	unsigned int m_color;  // 0x04
 	float m_x;             // 0x08
 	float m_y;             // 0x0c
@@ -45,16 +45,16 @@ struct sTextPairDesc {
 // Compilation unit 0x4239d0 - 0x423e10: two overlay texts that show one localised string, split
 // into two lines at a space near the middle when it is wider than a limit. No vtable.
 // SIZE 0x08
-class cTextPair {
+class cMessageBox {
 public:
-	cTextPair();
+	cMessageBox();
 
 	void FUN_00423a00();                                                      // free
 	void FUN_00423a30(int p_id, sVec2* p_pos, float p_maxWidth);              // show
 	void FUN_00423d00(const sVec2* p_min, const sVec2* p_max);                // clip rectangle
 	void FUN_00423d30(sVec2* p_min, sVec2* p_max);                            // bounds
 
-	cOverlayText* m_texts[2]; // 0x00
+	cTextString* m_texts[2]; // 0x00
 };
 
 #endif // TEXTPAIR_H

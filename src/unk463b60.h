@@ -26,9 +26,9 @@
 typedef sMiniFigDesc sUnk0x44e420Desc;
 
 // The sprite list (0x404 bytes, ctor 0x460680) and the scrolling menu (0x230c, ctor 0x4609e0) are
-// scrollingmenu.h's cIconSet / cScrollingMenu; the two tables the menu is filled from hold its
+// scrollingmenu.h's cStaticOverlayManager / cScrollingMenu; the two tables the menu is filled from hold its
 // sRowDesc (0x544b98, count at 0x544be8) and sItemDesc (0x544bf0, count at 0x5454f8) entries.
-typedef cIconSet cUnk0x460680;
+typedef cStaticOverlayManager cUnk0x460680;
 typedef sRowDesc sUnk0x544b98;
 typedef sItemDesc sUnk0x544bf0;
 
@@ -38,7 +38,7 @@ typedef sViewport sUnk0x4ba810Rect;
 // Camera held in the resource slot 0x2724 of the character builder: cCamera (camera.h; m_fov at 0x1a4).
 typedef cCamera cUnk0x4ba810;
 
-// Message handled by cCharBuilder::FUN_004653b0 (type 0..3; the value is at 0x08).
+// Message handled by cCharacterBuilderManager::FUN_004653b0 (type 0..3; the value is at 0x08).
 struct sUnk0x4653b0Msg {
 	int m_type;      // 0x00
 	int m_unk0x04;   // 0x04
@@ -89,7 +89,7 @@ public:
 	sColor m_ambient; // 0x8c
 };
 
-// Character database behind 0x554494: cUnk0x554494 (minifigfactory.h).
+// Character database behind 0x554494: cBodypartManager (minifigfactory.h).
 // Pointer at 0x53e3bc; the builder reads 4 ints at +0x7f6c + 0x10 * (character index).
 struct sGameSettings; // gamesettings.h
 extern sGameSettings* gpGameData;
@@ -109,20 +109,20 @@ extern sUnk0x544b98 g_unk0x544b98[];
 extern int g_unk0x5454f8;
 extern sUnk0x544bf0 g_unk0x544bf0[];
 
-// The renderer gpRenderer: cUnk0x549dfcView (model.h).
-typedef cUnk0x549dfcView cUnk0x549dfcB;
+// The renderer gpRenderer: cRenderer (model.h).
+typedef cRenderer cUnk0x549dfcB;
 
 // SIZE 0x27b0 (at least)
-class cCharBuilder {
+class cCharacterBuilderManager {
 public:
-	cCharBuilder();
-	~cCharBuilder();
+	cCharacterBuilderManager();
+	~cCharacterBuilderManager();
 
 	void FUN_00463f40(int p_font);
-	int FUN_00464240(float p_time, class cInputState* p_input);
+	int FUN_00464240(float p_time, class cSecondaryControls* p_input);
 	void FUN_004644d0(int p_player);
 	void FUN_00464d70(float p_time);
-	void FUN_00464ff0(sOverlaySprite* p_sprite);
+	void FUN_00464ff0(cOverlay* p_sprite);
 	void FUN_00464700();
 	void FUN_004647c0();
 	void FUN_00464840();
@@ -155,17 +155,17 @@ public:
 	float m_unk0x2750;              // 0x2750 duration of the slide
 	float m_unk0x2754;              // 0x2754 1 / duration
 	float m_unk0x2758;              // 0x2758
-	sOverlaySprite* m_unk0x275c;    // 0x275c
-	sOverlaySprite* m_unk0x2760;    // 0x2760
+	cOverlay* m_unk0x275c;    // 0x275c
+	cOverlay* m_unk0x2760;    // 0x2760
 	int m_unk0x2764;                // 0x2764
 	int m_unk0x2768;                // 0x2768
 	int m_unk0x276c;                // 0x276c
 	int m_unk0x2770;                // 0x2770
-	cOverlayText* m_unk0x2774;      // 0x2774
-	cOverlayText* m_unk0x2778;      // 0x2778
-	cOverlayText* m_unk0x277c;      // 0x277c
-	cOverlayText* m_unk0x2780;      // 0x2780
-	cOverlayText* m_unk0x2784;      // 0x2784
+	cTextString* m_unk0x2774;      // 0x2774
+	cTextString* m_unk0x2778;      // 0x2778
+	cTextString* m_unk0x277c;      // 0x277c
+	cTextString* m_unk0x2780;      // 0x2780
+	cTextString* m_unk0x2784;      // 0x2784
 	int m_unk0x2788;                // 0x2788
 	int m_unk0x278c;                // 0x278c
 	int m_unk0x2790;                // 0x2790

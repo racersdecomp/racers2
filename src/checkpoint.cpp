@@ -240,7 +240,7 @@ void cCheckPointSupervisor::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000) && !FUN_0049a760()->VTable0x14()) {
 		sObjectDescHeader desc(0, sName24("Lap Timer Manager"), sName24(g_unk0x553888));
-		m_lapTimer = new cLapTimes((sObjectDesc*) &desc);
+		m_lapTimer = new cLapTimerManager((sObjectDesc*) &desc);
 		m_lapTimer->m_flags |= 0x400000;
 	}
 

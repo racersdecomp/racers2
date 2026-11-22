@@ -37,7 +37,7 @@ struct sEventDescHead {
 // One actor of the script, 0x94 bytes.
 // SIZE 0x94
 struct sActorEntry {
-	// The actor entry is a cCameraRig (camerarig.h); these forward to it (inline in eventlist.cpp).
+	// The actor entry is a cScriptActor (camerarig.h); these forward to it (inline in eventlist.cpp).
 	inline void FUN_0047c260(cObject* p_obj);
 	inline void FUN_0047c270();
 
@@ -83,14 +83,14 @@ struct sDesc0x480440 : sEventDescHead {
 	sVec3 m_unk0x3c;      // 0x3c
 	float m_unk0x48;      // 0x48
 };
-typedef cEvent0x53336c cEvent0x480480; // ctor 0x480480 (event.h)
+typedef cCinematicEvent cEvent0x480480; // ctor 0x480480 (event.h)
 
 struct sDesc0x480880 : sEventDescHead {
 	int m_unk0x08;     // 0x08
 	sName24 m_name;    // 0x0c
 	float m_unk0x24;   // 0x24
 };
-typedef cEvent0x53337c cEvent0x480880; // ctor 0x480880 (event.h)
+typedef cTextBoxEvent cEvent0x480880; // ctor 0x480880 (event.h)
 
 struct sDesc0x4809e0 : sEventDescHead {
 	sActorEntry* m_actor; // 0x08
@@ -98,14 +98,14 @@ struct sDesc0x4809e0 : sEventDescHead {
 	float m_unk0x24;      // 0x24
 	float m_unk0x28;      // 0x28
 };
-typedef cEvent0x53338c cEvent0x4809e0; // ctor 0x4809e0 (event.h)
+typedef cAnimationEvent cEvent0x4809e0; // ctor 0x4809e0 (event.h)
 
 struct sDesc0x480a70 : sEventDescHead {
 	sActorEntry* m_actor; // 0x08
 	int m_unk0x0c;        // 0x0c
 	float m_unk0x10;      // 0x10
 };
-typedef cEvent0x53339c cEvent0x480a70; // ctor 0x480a70 (event.h)
+typedef cExpressionEvent cEvent0x480a70; // ctor 0x480a70 (event.h)
 
 struct sDesc0x480ae0 : sEventDescHead {
 	sActorEntry* m_actor; // 0x08

@@ -94,7 +94,7 @@ void cDisplay::FUN_004ab470()
 		indexBuffer->FUN_004e9f20();
 		indexBuffer->m_flags.m_bit0 = 0;
 		if (indexBuffer->m_type == 1 && indexBuffer->m_data) {
-			cMemManager::GetInstance()->Free(indexBuffer->m_data);
+			cMemorySystem::GetInstance()->Free(indexBuffer->m_data);
 			indexBuffer->m_data = 0;
 		}
 	} while (--i);
@@ -114,7 +114,7 @@ void cDisplay::FUN_004ab470()
 		vertexBuffer->cVertexBuffer::FUN_004e9540();
 		sVertexBufferData* data = vertexBuffer; // the base's destructor (this ? this + 8 : 0)
 		if (data->m_owned && data->m_data) {
-			cMemManager* manager = cMemManager::GetInstance();
+			cMemorySystem* manager = cMemorySystem::GetInstance();
 			manager->Free(data->m_data);
 		}
 	} while (--i);
@@ -126,7 +126,7 @@ void cDisplay::FUN_004ab470()
 void cIndexBufferBase::VTable0x00()
 {
 	if (m_type == 1 && m_data) {
-		cMemManager* manager = cMemManager::GetInstance();
+		cMemorySystem* manager = cMemorySystem::GetInstance();
 		manager->Free(m_data);
 		m_data = 0;
 	}
@@ -897,7 +897,7 @@ int cDisplay::Init()
 		flags->m_unk9 = 0;
 		flags->m_unk10 = 1;
 		source.m_kind = -1;
-		m_unk0x22cd8 = ((cUnk0x549dfcView*) this)->FUN_004c0b70(g_unk0x553888, 0, -1, 0, 1);
+		m_unk0x22cd8 = ((cRenderer*) this)->FUN_004c0b70(g_unk0x553888, 0, -1, 0, 1);
 		VTable0x0d4(1, m_unk0x22cd8, 4, 4, 1, &created, 0);
 		source.m_unk0x0e &= 0xfe00;
 		source.m_kind = 1;
@@ -946,7 +946,7 @@ int cDisplay::Init()
 		FUN_inline_AddLayer(layers, 0, -1, 0, 0);
 		FUN_inline_AddLayer(layers, 4, -1, 1, 0);
 
-		sModelMesh mesh;
+		cRenderGroup mesh;
 		FUN_inline_AddLayer(&mesh.m_layers, 0, 0, 0, 0);
 		FUN_004e24f0((sMaterialDesc*) &mesh);
 
@@ -1901,7 +1901,7 @@ void cDisplay::FUN_004bec30(int p_level, int p_b, int p_c)
 	m_unk0x4d0 = p_level;
 	m_unk0x4d4 = p_b;
 	m_unk0x4d8 = p_c;
-	cUnk0x48::FUN_004aa300(p_level);
+	cRenderObject::FUN_004aa300(p_level);
 	int level = m_unk0x4d0;
 	if (level <= 2) {
 		g_unk0x549bd8 = 2147483648.0f;

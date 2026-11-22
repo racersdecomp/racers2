@@ -10,9 +10,9 @@
 // LIBRARY: LEGORACERS2 0x51a060
 // __chkstk
 
-// Compilation unit 0x4f90c0 - 0x4fa5c0: the collision geometry of a model (cUnk0x4f9100): a list
-// of spheres, a list of boxes, an optional convex hull (cUnk0x4fa9a0) and an optional "owner" hull
-// instance (cUnk0x4faef0). It opens with the maths.h initialiser of this unit's g_twoPi (0x6f9964,
+// Compilation unit 0x4f90c0 - 0x4fa5c0: the collision geometry of a model (scShape): a list
+// of spheres, a list of boxes, an optional convex hull (scAABBtree) and an optional "owner" hull
+// instance (scTerrain). It opens with the maths.h initialiser of this unit's g_twoPi (0x6f9964,
 // 0x4f90c0 jmp -> 0x4f90d0). 0x4f97f0 / 0x4f9d50 collect the contacts of a sphere / a box with the
 // geometry into the shared contact buffer; the lists they gather from the hull queries are kept in
 // a big stack object, sHullHits below (names are guesses).
@@ -44,24 +44,24 @@ int FUN_004f90e0(int p_n)
 }
 
 // FUNCTION: LEGORACERS2 0x4f9100
-cUnk0x4f9100::cUnk0x4f9100()
+scShape::scShape()
 {
 	FUN_004f9150();
 }
 
 // FUNCTION: LEGORACERS2 0x4f9110
-cUnk0x4f9100::cUnk0x4f9100(int p_source)
+scShape::scShape(int p_source)
 {
 	FUN_004f9150();
 	FUN_004f9490(0, 0, 0, 1);
-	cUnk0x4faef0* owner = m_unk0x04;
+	scTerrain* owner = m_unk0x04;
 	owner->m_mesh.FUN_004fb040();
 	owner->m_unk0x00 = 0;
 	m_unk0x04->FUN_004faef0((sUnk0x4faef0Owner*) p_source);
 }
 
 // FUNCTION: LEGORACERS2 0x4f9150
-void cUnk0x4f9100::FUN_004f9150()
+void scShape::FUN_004f9150()
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = 0;
@@ -100,7 +100,7 @@ void FUN_004f91b0(float* p_max, float* p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x4f91f0
-sVec3* cUnk0x4f9100::FUN_004f91f0(sVec3* p_out)
+sVec3* scShape::FUN_004f91f0(sVec3* p_out)
 {
 	sVec3 min;
 	min.m_x = 1e8f;
@@ -118,7 +118,7 @@ sVec3* cUnk0x4f9100::FUN_004f91f0(sVec3* p_out)
 	for (i = 0; i < m_unk0x14; i++) {
 		FUN_004f9170((float*) &min, (float*) m_unk0x0c[i].FUN_00506a30(&corner));
 	}
-	cUnk0x4fa9a0* hull = m_unk0x00;
+	scAABBtree* hull = m_unk0x00;
 	if (hull) {
 		sVec3 v = hull->m_unk0x18;
 		v -= hull->m_unk0x24;
@@ -133,7 +133,7 @@ sVec3* cUnk0x4f9100::FUN_004f91f0(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4f9340
-sVec3* cUnk0x4f9100::FUN_004f9340(sVec3* p_out)
+sVec3* scShape::FUN_004f9340(sVec3* p_out)
 {
 	sVec3 max;
 	max.m_x = -1e8f;
@@ -152,7 +152,7 @@ sVec3* cUnk0x4f9100::FUN_004f9340(sVec3* p_out)
 	for (i = 0; i < m_unk0x14; i++) {
 		FUN_004f91b0((float*) &max, (float*) m_unk0x0c[i].FUN_00506b90(&corner));
 	}
-	cUnk0x4fa9a0* hull = m_unk0x00;
+	scAABBtree* hull = m_unk0x00;
 	if (hull) {
 		sVec3 v = hull->m_unk0x18;
 		v += hull->m_unk0x24;
@@ -173,7 +173,7 @@ struct sHullSphereNew : public sUnk0x14 {
 	sHullSphereNew() {}
 };
 
-struct sHullCellsNew : public cUnk0x4fa9a0 {
+struct sHullCellsNew : public scAABBtree {
 	sHullCellsNew()
 	{
 		m_mesh.FUN_004fb040();
@@ -194,7 +194,7 @@ struct sHullCellsNew : public cUnk0x4fa9a0 {
 	}
 };
 
-struct sHullOwnerNew : public cUnk0x4faef0 {
+struct sHullOwnerNew : public scTerrain {
 	sHullOwnerNew()
 	{
 		m_mesh.FUN_004fb040();
@@ -204,9 +204,9 @@ struct sHullOwnerNew : public cUnk0x4faef0 {
 };
 
 // FUNCTION: LEGORACERS2 0x4f9490
-void cUnk0x4f9100::FUN_004f9490(int p_a, int p_b, int p_c, int p_d)
+void scShape::FUN_004f9490(int p_a, int p_b, int p_c, int p_d)
 {
-	this->~cUnk0x4f9100();
+	this->~scShape();
 
 	if (p_a > 0) {
 		m_unk0x08 = new sHullSphereNew[p_a];
@@ -216,7 +216,7 @@ void cUnk0x4f9100::FUN_004f9490(int p_a, int p_b, int p_c, int p_d)
 	}
 
 	if (p_b > 0) {
-		m_unk0x0c = new cUnk0x505300[p_b];
+		m_unk0x0c = new scOBox[p_b];
 	}
 	else {
 		m_unk0x0c = 0;
@@ -238,14 +238,14 @@ void cUnk0x4f9100::FUN_004f9490(int p_a, int p_b, int p_c, int p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x4f9640
-cUnk0x4f9100::~cUnk0x4f9100()
+scShape::~scShape()
 {
-	cUnk0x4faef0* owner = m_unk0x04;
+	scTerrain* owner = m_unk0x04;
 	if (owner) {
 		owner->FUN_004fae20();
 		operator delete(owner);
 	}
-	cUnk0x4fa9a0* hull = m_unk0x00;
+	scAABBtree* hull = m_unk0x00;
 	if (hull) {
 		hull->FUN_00508ec0();
 		operator delete(hull);
@@ -260,7 +260,7 @@ cUnk0x4f9100::~cUnk0x4f9100()
 }
 
 // FUNCTION: LEGORACERS2 0x4f96a0
-int cUnk0x4f9100::FUN_004f96a0(cUnk0x4f9100* p_other)
+int scShape::FUN_004f96a0(scShape* p_other)
 {
 	int result = 0;
 
@@ -268,8 +268,8 @@ int cUnk0x4f9100::FUN_004f96a0(cUnk0x4f9100* p_other)
 		sUnk0x14* s = p_other->m_unk0x08;
 		sUnk0x14* end = s + p_other->m_unk0x10;
 		if (s != end) {
-			sSphere local;
-			sSphere* dst = &local;
+			scSphere local;
+			scSphere* dst = &local;
 			do {
 				// original hand-written asm: copies the 20-byte sphere
 				__asm {
@@ -288,9 +288,9 @@ int cUnk0x4f9100::FUN_004f96a0(cUnk0x4f9100* p_other)
 	}
 
 	if (p_other->m_unk0x14) {
-		cUnk0x505300 local;
-		cUnk0x505300* b = p_other->m_unk0x0c;
-		cUnk0x505300* end = b + p_other->m_unk0x14;
+		scOBox local;
+		scOBox* b = p_other->m_unk0x0c;
+		scOBox* end = b + p_other->m_unk0x14;
 		if (b != end) {
 			do {
 				cUnk0x4f50e0* rel = &pCollisionManager->m_rel;
@@ -344,15 +344,15 @@ static inline void FUN_inline_StoreContactCall(cContactBuffer* p_buf, const sCon
 }
 
 // FUNCTION: LEGORACERS2 0x4f97f0
-int cUnk0x4f9100::FUN_004f97f0(sSphere* p_sphere)
+int scShape::FUN_004f97f0(scSphere* p_sphere)
 {
 	sHullHits hits;
 	int result = 0;
 	int i;
 
 	if (m_unk0x10) {
-		sSphere* s = (sSphere*) m_unk0x08;
-		sSphere* end = s + m_unk0x10;
+		scSphere* s = (scSphere*) m_unk0x08;
+		scSphere* end = s + m_unk0x10;
 		for (; s != end; s++) {
 			if (s->FUN_00509600(p_sphere)) {
 				result = 1;
@@ -361,8 +361,8 @@ int cUnk0x4f9100::FUN_004f97f0(sSphere* p_sphere)
 	}
 
 	if (m_unk0x14) {
-		cUnk0x505300* b = m_unk0x0c;
-		cUnk0x505300* end = b + m_unk0x14;
+		scOBox* b = m_unk0x0c;
+		scOBox* end = b + m_unk0x14;
 		for (; b != end; b++) {
 			if (b->FUN_00505630((float*) p_sphere, 0)) {
 				result = 1;
@@ -485,7 +485,7 @@ void __stdcall FUN_004f9cb0(sContact* p_contacts, int* p_count)
 }
 
 // FUNCTION: LEGORACERS2 0x4f9d50
-int cUnk0x4f9100::FUN_004f9d50(cUnk0x505300* p_box)
+int scShape::FUN_004f9d50(scOBox* p_box)
 {
 	sHullHits hits;
 	int result = 0;
@@ -502,8 +502,8 @@ int cUnk0x4f9100::FUN_004f9d50(cUnk0x505300* p_box)
 	}
 
 	if (m_unk0x14) {
-		cUnk0x505300* b = m_unk0x0c;
-		cUnk0x505300* end = b + m_unk0x14;
+		scOBox* b = m_unk0x0c;
+		scOBox* end = b + m_unk0x14;
 		for (; b != end; b++) {
 			if (b->FUN_005066f0(p_box)) {
 				result = 1;
@@ -594,13 +594,13 @@ done:
 
 // Ray test against the spheres and the hull.
 // FUNCTION: LEGORACERS2 0x4fa210
-int cUnk0x4f9100::FUN_004fa210(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
+int scShape::FUN_004fa210(sVec3* p_start, sVec3* p_dir, sUnk0x4d81b0* p_out)
 {
 	int hit = 0;
 	int i = 0;
 	if (m_unk0x10 > 0) {
 		do {
-			if (((sSphere*) &m_unk0x08[i])->FUN_00509760(p_start, p_dir, (sContact*) p_out)) {
+			if (((scSphere*) &m_unk0x08[i])->FUN_00509760(p_start, p_dir, (sContact*) p_out)) {
 				hit = 1;
 			}
 			i++;
@@ -630,7 +630,7 @@ static inline float FUN_inline_AbsCopy(float p_value)
 }
 
 // The sphere around a segment that starts at p_start and runs p_length along p_dir.
-static inline void FUN_inline_SweepSphere(sSphere* p_sphere, const sVec3* p_start, const sVec3* p_dir, const cUnk0x505300* p_box)
+static inline void FUN_inline_SweepSphere(scSphere* p_sphere, const sVec3* p_start, const sVec3* p_dir, const scOBox* p_box)
 {
 	p_sphere->m_centre = *p_start;
 	p_sphere->m_radius = p_box->m_half.m_x * 0.5f;
@@ -643,7 +643,7 @@ static inline void FUN_inline_SweepSphere(sSphere* p_sphere, const sVec3* p_star
 
 // Sweeps a box along its first axis against the spheres and the hull; p_out is a contact.
 // FUNCTION: LEGORACERS2 0x4fa2b0
-int cUnk0x4f9100::FUN_004fa2b0(cUnk0x505300* p_box, sContact* p_out)
+int scShape::FUN_004fa2b0(scOBox* p_box, sContact* p_out)
 {
 	int hit = 0;
 	float* box = (float*) p_box;
@@ -654,8 +654,8 @@ int cUnk0x4f9100::FUN_004fa2b0(cUnk0x505300* p_box, sContact* p_out)
 	sweep *= len;
 
 	if (m_unk0x10) {
-		sSphere* s = (sSphere*) m_unk0x08;
-		sSphere* end = s + m_unk0x10;
+		scSphere* s = (scSphere*) m_unk0x08;
+		scSphere* end = s + m_unk0x10;
 		for (; s != end; s++) {
 			if (s->FUN_00509760(&p_box->m_centre, &sweep, p_out)) {
 				hit = 1;
@@ -665,8 +665,8 @@ int cUnk0x4f9100::FUN_004fa2b0(cUnk0x505300* p_box, sContact* p_out)
 
 	// The boxes of the model are walked without doing anything.
 	if (m_unk0x14) {
-		cUnk0x505300* b = m_unk0x0c;
-		cUnk0x505300* end = b + m_unk0x14;
+		scOBox* b = m_unk0x0c;
+		scOBox* end = b + m_unk0x14;
 		for (; b != end; b++) {
 		}
 	}
@@ -699,7 +699,7 @@ int cUnk0x4f9100::FUN_004fa2b0(cUnk0x505300* p_box, sContact* p_out)
 	}
 
 	if (m_unk0x04 != 0) {
-		sSphere probe;
+		scSphere probe;
 		FUN_inline_SweepSphere(&probe, &p_box->m_centre, dir, p_box);
 		if (m_unk0x04->FUN_004fae40(&probe) && m_unk0x04->m_mesh.FUN_004fb460(box, &sweep, p_out)) {
 			return 1;

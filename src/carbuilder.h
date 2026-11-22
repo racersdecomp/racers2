@@ -13,7 +13,7 @@ void FUN_004042a0(cObject* p_object); // free a brick (carbuilderwheel.h)
 
 // The lists of bricks that make up one world's brick set ("UniqueBricks<World>.txt"), one file name
 // per world. The static initialiser at 0x4010f0 builds the five normal lists (consecutive in
-// memory, indexed by the bits of cCarBuilder::m_worlds), the one at 0x401150 the five "Special"
+// memory, indexed by the bits of cBrickManager::m_worlds), the one at 0x401150 the five "Special"
 // lists. Each is a single global with a constructor, which is why each gets one initialiser.
 // SIZE 0x280
 struct sBrickFileList {
@@ -52,11 +52,11 @@ struct sSpecialBrickFileList {
 };
 
 // A car saved by the car builder ("Game Data\Car Builder\saved.ccd", 0x2f4 bytes) - also the
-// working copy kept in cCarBuilder::m_saved. The name is a guess.
+// working copy kept in cBrickManager::m_saved. The name is a guess.
 // SIZE 0x2f4
 struct sSavedCarBrick {
-	// The shared empty constructor (inline; the original's cCarBuilder constructor, expanded in
-	// cCarBuilderScreen::FUN_00467ba0, builds m_saved.m_bricks with the vector constructor iterator and it).
+	// The shared empty constructor (inline; the original's cBrickManager constructor, expanded in
+	// cCarBuilderManager::FUN_00467ba0, builds m_saved.m_bricks with the vector constructor iterator and it).
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sSavedCarBrick() {}
 
@@ -75,7 +75,7 @@ struct sSavedCar {
 	sSavedCarBrick m_bricks[0x24]; // 0x24
 };
 
-// One rotation of a brick in cUniqueBricks (the 0x28-byte records at sUniqueBrick::m_unk0x8c): the
+// One rotation of a brick in cLegoUniqueBlocks (the 0x28-byte records at sUniqueBrick::m_unk0x8c): the
 // model and the model's bounding box and offset (seen through the car builder only).
 // SIZE 0x28
 struct sUniqueBrickRot {
@@ -102,7 +102,7 @@ public:
 // Hot state of the game that the builder reads (the object at 0x554470): cUnk0x554470 (unk554470.h).
 typedef cUnk0x554470 sCarBuilderGame;
 
-// The description of a car builder (built by cCarBuilderScreen::FUN_00467ba0): the common head,
+// The description of a car builder (built by cCarBuilderManager::FUN_00467ba0): the common head,
 // then the world mask, the origin and two cell sizes.
 // SIZE 0x4c
 struct sCarBuilderDesc {
@@ -118,7 +118,7 @@ struct sCarBuilderDesc {
 	sBrickCell m_cell;        // 0x48 size of the origin cell
 };
 
-// match-only (I2): a grid cell copied with an inline copy constructor (the original's cCarBuilder constructor counts these two copies as
+// match-only (I2): a grid cell copied with an inline copy constructor (the original's cBrickManager constructor counts these two copies as
 // inline call sites: with them the brick records of m_saved are built through the vector constructor iterator).
 // SIZE 0x03
 struct sCarBuilderCell : public sBrickCell {
@@ -131,16 +131,16 @@ struct sCarBuilderCell : public sBrickCell {
 // the constructor (0x467cc9) and destructor (0x467db0) are in the unit at 0x467xxx.
 // SIZE 0x550
 // VTABLE: LEGORACERS2 0x532930
-class cCarBuilder : public cObject {
+class cBrickManager : public cObject {
 public:
-	// INLINE (the only construction is in cCarBuilderScreen::FUN_00467ba0)
-	cCarBuilder(sObjectDesc* p_desc)
+	// INLINE (the only construction is in cCarBuilderManager::FUN_00467ba0)
+	cBrickManager(sObjectDesc* p_desc)
 		: cObject(9, p_desc, 0), m_cellSize(0.4f), m_cellHeight(0.16f), m_worlds(((sCarBuilderDesc*) p_desc)->m_worlds),
 		  m_hasCar(0), m_origin(((sCarBuilderDesc*) p_desc)->m_origin), m_originCell(((sCarBuilderDesc*) p_desc)->m_cell),
 		  m_dims(((sCarBuilderDesc*) p_desc)->m_dims)
 	{
 	}
-	virtual ~cCarBuilder();                    // 0x467db0 (scalar deleting), carbuilderscreen.cpp
+	virtual ~cBrickManager();                    // 0x467db0 (scalar deleting), carbuilderscreen.cpp
 	// FUNCTION: LEGORACERS2 0x467da0
 	virtual int VTable0x50() { return sizeof(*this); }
 
@@ -179,25 +179,25 @@ public:
 	void FUN_004031e0(sSavedCar* p_car);
 	void FUN_004033c0();
 
-	// cCarBuilderBrick methods used by the builder are in carbuilderbrick.h.
+	// cLegoBrickObject methods used by the builder are in carbuilderbrick.h.
 	float m_cellSize;                          // 0x58 horizontal size of a cell
 	float m_cellHeight;                        // 0x5c vertical size of a cell
 	unsigned int m_worlds;                     // 0x60 bit mask of the worlds whose brick lists are loaded
 	int m_numBricks;                           // 0x64 bricks in m_bricks (0x24)
 	int m_numActive;                           // 0x68 bricks placed
-	cCarBuilderBrick** m_bricks;               // 0x6c array of 0x24 bricks
+	cLegoBrickObject** m_bricks;               // 0x6c array of 0x24 bricks
 	sBrickCell m_cells[0x24];                  // 0x70 grid position of each brick
 	int m_current;                             // 0x100 index of the brick being moved, or -1
-	cCarBuilderBrick* m_currentBrick;          // 0x104
-	cCarBuilderBrick* m_pegs[9][4];            // 0x108 the 36 "peg" bricks of the base plate
+	cLegoBrickObject* m_currentBrick;          // 0x104
+	cLegoBrickObject* m_pegs[9][4];            // 0x108 the 36 "peg" bricks of the base plate
 	int m_held;                                // 0x198 index of the brick the player holds, or -1
-	cCarBuilderBrick* m_heldBrick;             // 0x19c
-	cUniqueBricks* m_uniqueBricks;             // 0x1a0
+	cLegoBrickObject* m_heldBrick;             // 0x19c
+	cLegoUniqueBlocks* m_uniqueBricks;             // 0x1a0
 	int m_unk0x1a4;                            // 0x1a4
 	sSavedCar m_saved;                         // 0x1a8
 	int m_hasCar;                              // 0x49c
 	int m_carCount;                            // 0x4a0
-	cCarBuilderBrick* m_car[0x24];             // 0x4a4
+	cLegoBrickObject* m_car[0x24];             // 0x4a4
 	sVec3 m_origin;                            // 0x534
 	sCarBuilderCell m_originCell;              // 0x540
 	sCarBuilderCell m_dims;                    // 0x544 size of the voxel grid

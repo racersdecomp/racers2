@@ -82,9 +82,9 @@ const float g_k0x52f7a8 = 99999.9f;
 extern cUnk0x67a090 g_unk0x67a090;
 
 // The players of the race (gpRaceData + 0x28) are the AI / driver objects (aisupervisor.h).
-inline cAIObject* FUN_inline_Racer(int p_index)
+inline cLegoRacer* FUN_inline_Racer(int p_index)
 {
-	return (cAIObject*) gpRaceData->m_players[p_index];
+	return (cLegoRacer*) gpRaceData->m_players[p_index];
 }
 
 inline sRaceCarState* FUN_inline_RaceState(int p_index)
@@ -92,11 +92,11 @@ inline sRaceCarState* FUN_inline_RaceState(int p_index)
 	return (sRaceCarState*) FUN_inline_Racer(p_index)->m_unk0x120;
 }
 
-// The description cStartLightsManager is created from: the object description head and nothing
+// The description cStartOfRace is created from: the object description head and nothing
 // more, but a type of its own that is built from a head (the PS2 build names it sInitStartOfRace
 // and the constructor takes a pointer to one). Being a separate object copied from the head
 // temporary is what gives 0x40ba40 its second 0x34-byte stack slot. It belongs with
-// cStartLightsManager in startlights.h; it is kept here so that header's symbol count stays put.
+// cStartOfRace in startlights.h; it is kept here so that header's symbol count stays put.
 struct sStartLightsManagerDesc : public sObjectDescHeader {
 	sStartLightsManagerDesc(const sObjectDescHeader& p_head) : sObjectDescHeader(p_head) {}
 };
@@ -120,7 +120,7 @@ void sUnk0x554474::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 	sStartLightsManagerDesc desc(sObjectDescHeader(2, sName24("Start of Race Manager"), sName24(g_unk0x553888)));
-	m_unk0x6c = new cStartLightsManager((sObjectDesc*) &desc);
+	m_unk0x6c = new cStartOfRace((sObjectDesc*) &desc);
 	m_unk0x6c->FUN_004a2f10();
 	unsigned int& flags = m_unk0x6c->m_flags;
 	flags |= 0x400000;
@@ -165,7 +165,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		cps->m_laps = gs->m_unk0x14;
 		cps->m_loop = kind == 5;
 		m_unk0x70 = 0;
-		((cSoundManager*) &g_unk0x67a090)->FUN_004ef550((m_unk0x60 != 0) + 1);
+		((cPS2SoundInterface*) &g_unk0x67a090)->FUN_004ef550((m_unk0x60 != 0) + 1);
 		if (FUN_004b4a60("/loadcontroldata")) {
 			gpControlInterface->FUN_004b9190(0, sFileName("ControlData.dat").m_name);
 			m_unk0x60 = 1;
@@ -197,7 +197,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 
 		FUN_004af2f0(1)->VTable0x2c(0);
 		g_unk0x5543f8.FUN_0040a290(1, (gpRaceData->m_unk0x10 != 5 ? -2 : 0) + 3);
-		cStartLightsManager* lights = m_unk0x6c;
+		cStartOfRace* lights = m_unk0x6c;
 		lights->m_state = 0;
 		lights->m_time = 0;
 		m_state = 1;
@@ -240,7 +240,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 
 		count = 0;
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			cAIObject* racer = FUN_inline_Racer(i);
+			cLegoRacer* racer = FUN_inline_Racer(i);
 			if (racer->m_unk0x68 == 1 || racer->m_unk0x68 == 3) {
 				sRaceCarState* state = (sRaceCarState*) racer->m_unk0x120;
 				if (state->m_lap > state->m_laps) {
@@ -318,7 +318,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 			float bottom = list->m_unk0x2d4 + 1.0f;
 			list->m_active = 1;
 			float dy = bottom - list->m_items[0]->m_desc.m_y;
-			cOverlayText** item = list->m_items;
+			cTextString** item = list->m_items;
 			for (i = 0; i < list->m_count; item++, i++) {
 				sVec2 delta(0.0f, dy);
 				(*item)->FUN_004b3dc0(&delta);
@@ -404,7 +404,7 @@ int sUnk0x554474::VTable0x18(float p_time)
 		if (m_unk0x74->FUN_004801c0() == 0) {
 			g_unk0x554480->FUN_00433090();
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				cAIObject* racer = FUN_inline_Racer(i);
+				cLegoRacer* racer = FUN_inline_Racer(i);
 				racer->FUN_004496a0(1);
 				racer->FUN_0044a550(1);
 			}
@@ -472,7 +472,7 @@ struct sCreditsTextDesc {
 		m_viewport = 0;
 	}
 
-	struct sFont* m_font;  // 0x00
+	struct cFont* m_font;  // 0x00
 	unsigned int m_color;  // 0x04
 	sVec2 m_pos;           // 0x08
 	sVec2 m_clip[2];       // 0x10
@@ -490,7 +490,7 @@ struct sCreditsTextDesc {
 void sGmTextList::FUN_0040c460()
 {
 	sHudFontHolder* fontHolder = g_unk0x5544c4;
-	sFont* font = (sFont*) fontHolder->m_unk0x0c;
+	cFont* font = (cFont*) fontHolder->m_unk0x0c;
 
 	m_unk0x2d8 = sVec2(0.0f, 0.0f);
 	m_unk0x2e0 = sVec2(1.0f, 1.0f);
@@ -989,7 +989,7 @@ void sUnk0x554474::FUN_0040e640()
 		high = (low + high) * 0.5f;
 		if (0 < count) {
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				cAIObject* racer = FUN_inline_Racer(i);
+				cLegoRacer* racer = FUN_inline_Racer(i);
 				sRaceCarState* state = (sRaceCarState*) racer->m_unk0x120;
 				float diff = high - ((float) state->m_lap + state->m_unk0x34);
 				if (diff < g_k0x52f7a4) {
@@ -1012,7 +1012,7 @@ void sUnk0x554474::FUN_0040e730(int p_flag)
 
 	sGmTextList* list = g_unk0x5543f8.m_unk0xd8;
 	if (list != 0 && list->m_active != 0) {
-		cOverlayText** p = list->m_items;
+		cTextString** p = list->m_items;
 		int k;
 		for (k = 0; k < list->m_count; p++, k++) {
 			(*p)->FUN_004b3920();
@@ -1031,7 +1031,7 @@ void sUnk0x554474::FUN_0040e730(int p_flag)
 	}
 
 	for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-		cAIObject* racer = FUN_inline_Racer(i);
+		cLegoRacer* racer = FUN_inline_Racer(i);
 		racer->VTable0x70();
 		FUN_inline_Racer(i)->FUN_004496a0(1);
 	}
@@ -1130,7 +1130,7 @@ cCutscene* sUnk0x554474::FUN_0040e9c0(int p_won)
 int sUnk0x554474::FUN_0040ea20()
 {
 	sGameState* gs = gpRaceData;
-	cSaveGame* save = g_unk0x554484;
+	cStoryManager* save = g_unk0x554484;
 	if (gs->m_unk0x04 != 0) {
 		if (gs->m_unk0x0c == 0) {
 			return save->m_unlocks.FUN_00410d70(0, gs->m_unk0x10) == 0;
@@ -1161,7 +1161,7 @@ void sUnk0x554474::FUN_0040ea80()
 {
 	g_unk0x5544a4->FUN_004907f0();
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-		cAIObject* racer = FUN_inline_Racer(i);
+		cLegoRacer* racer = FUN_inline_Racer(i);
 		racer->VTable0x64();
 		racer->FUN_004496a0(1);
 		racer->VTable0x5c(&sVec3Temp(0, 0, 0), 1);
@@ -1172,7 +1172,7 @@ void sUnk0x554474::FUN_0040ea80()
 void sUnk0x554474::FUN_0040eb00(int p_a)
 {
 	int on = p_a != 0;
-	cCinematicManager* cine = cCinematicManager::FUN_0045ba20();
+	cCinematicDirector* cine = cCinematicDirector::FUN_0045ba20();
 	cine->FUN_0045bc10(0, on);
 	if (gpRaceData->m_unk0x00 == 1) {
 		cine->FUN_0045bc10(1, on);

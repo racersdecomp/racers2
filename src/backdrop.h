@@ -8,9 +8,9 @@
 // menu state changes. The object is 0x3c bytes and is held at +0x80 of the front-end state. The
 // name is a guess from the behaviour.
 // SIZE 0x3c
-class cBackdrop {
+class cSecondaryBackGroundManager {
 public:
-	cBackdrop();
+	cSecondaryBackGroundManager();
 	void FUN_004267e0();                   // reset
 	void FUN_00426800();                   // release the texture table
 	void FUN_00426820(float p_dt);         // update
@@ -20,7 +20,7 @@ public:
 	void FUN_00426bd0();                   // hide the sprites
 	int FUN_00426c00();                    // picture for the current state, -1 none
 
-	sOverlaySprite* m_sprites[8]; // 0x00 tiles of the new picture at 0-3, of the old one at 4-7
+	cOverlay* m_sprites[8]; // 0x00 tiles of the new picture at 0-3, of the old one at 4-7
 	int m_current;                // 0x20 picture shown, -1 = none
 	int m_target;                 // 0x24
 	int m_previous;               // 0x28 picture fading out

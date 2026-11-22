@@ -69,7 +69,7 @@ static sCharLight g_unk0x570d88[2] = {
 		sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec3Init(-1.0f, 1.0f, -1.0f))
 };
 
-// The rows and items of the character builder menu (cCharBuilder::FUN_00464840).
+// The rows and items of the character builder menu (cCharacterBuilderManager::FUN_00464840).
 // GLOBAL: LEGORACERS2 0x544b98
 sUnk0x544b98 g_unk0x544b98[5] = {
 	{ 0, -1, 83, 1 },
@@ -124,7 +124,7 @@ sUnk0x544bf0 g_unk0x544bf0[34] = {
 int g_unk0x5454f8 = 34;
 
 // FUNCTION: LEGORACERS2 0x463ec0
-cCharBuilder::cCharBuilder()
+cCharacterBuilderManager::cCharacterBuilderManager()
 	: m_unk0x00(-1), m_unk0x410(0x28)
 {
 	m_unk0x2720 = -1;
@@ -140,7 +140,7 @@ cCharBuilder::cCharBuilder()
 }
 
 // FUNCTION: LEGORACERS2 0x463f20
-cCharBuilder::~cCharBuilder()
+cCharacterBuilderManager::~cCharacterBuilderManager()
 {
 }
 
@@ -181,12 +181,12 @@ extern const float c_unk0x5326b8; // 0x5326b8 (4 / 3), defined in scrollingmenu.
 extern const float c_unk0x5326c0; // 0x5326c0 (0.3), defined in scrollingmenu.cpp
 extern const float c_unk0x5326c4; // 0x5326c4 (0.4), defined in scrollingmenu.cpp
 
-static inline sOverlaySprite* CbCreateSprite(sOverlaySpriteDesc* p_desc)
+static inline cOverlay* CbCreateSprite(sOverlaySpriteDesc* p_desc)
 {
 	return g_overlayManager.FUN_004b33b0(p_desc);
 }
 
-static inline sOverlaySprite* CbSprite(sOverlaySprite* p_sprite)
+static inline cOverlay* CbSprite(cOverlay* p_sprite)
 {
 	return p_sprite;
 }
@@ -199,14 +199,14 @@ static inline cUnk0x549dfcB* CbTextures()
 // Sets the screen up: the sprite list, the scrolling menu, five texts, two sprites for the side bars and
 // the red peg texture.
 // FUNCTION: LEGORACERS2 0x463f40
-void cCharBuilder::FUN_00463f40(int p_font)
+void cCharacterBuilderManager::FUN_00463f40(int p_font)
 {
 	m_unk0x08 = p_font;
 	m_unk0x0c.FUN_00460690(g_unk0x543f50, g_unk0x5445f4);
 	FUN_00464840();
 	m_unk0x2770 = m_unk0x08;
 	sOverlayTextDesc textDesc;
-	textDesc.m_font = (sFont*) m_unk0x08;
+	textDesc.m_font = (cFont*) m_unk0x08;
 	textDesc.m_scale = 0.71428573f;
 	m_unk0x2774 = g_overlayManager.FUN_004b3470(&textDesc, -1);
 	m_unk0x2774->FUN_004b3e10(6);
@@ -239,7 +239,7 @@ void cCharBuilder::FUN_00463f40(int p_font)
 // The per frame update of the builder screen. p_input is the input set (devices 0 - 2 are merged into one
 // record). Returns 1 when the screen is done, -1 when the player went back a page, else 0.
 // FUNCTION: LEGORACERS2 0x464240
-int cCharBuilder::FUN_00464240(float p_time, cInputState* p_input)
+int cCharacterBuilderManager::FUN_00464240(float p_time, cSecondaryControls* p_input)
 {
 	int result = 0;
 	sInputDeviceRecord input;
@@ -255,7 +255,7 @@ int cCharBuilder::FUN_00464240(float p_time, cInputState* p_input)
 		}
 	}
 
-	cMouseCursor* cursor = g_unk0x554470->m_cursor;
+	cMouseControl* cursor = g_unk0x554470->m_cursor;
 	if (cursor) {
 		cursor->FUN_00424160(0);
 	}
@@ -364,7 +364,7 @@ static const float k_unk0x532738 = 0.005f;
 // Starts the screen for player p_player: shows the sprites, builds the character, selects the first
 // item and lays the five texts out around the 3D view.
 // FUNCTION: LEGORACERS2 0x4644d0
-void cCharBuilder::FUN_004644d0(int p_player)
+void cCharacterBuilderManager::FUN_004644d0(int p_player)
 {
 	m_unk0x00 = 0;
 	m_unk0x04 = p_player;
@@ -439,7 +439,7 @@ static const float k_unk0x532760 = 0.585f;
 // direction m_unk0x2744 (1 / 2 left / right, 3 / 4 down / up) and clips them to the frame. When the
 // time is up and a change is waiting, the next item takes over.
 // FUNCTION: LEGORACERS2 0x464d70
-void cCharBuilder::FUN_00464d70(float p_time)
+void cCharacterBuilderManager::FUN_00464d70(float p_time)
 {
 	sVec2 posA;
 	posA.m_x = 0.58f;
@@ -499,7 +499,7 @@ void cCharBuilder::FUN_00464d70(float p_time)
 // Fits one preview sprite into the frame: its position is clipped against the frame's edges (the
 // texture coordinates follow) or the sprite is hidden when it is completely outside.
 // FUNCTION: LEGORACERS2 0x464ff0
-void cCharBuilder::FUN_00464ff0(sOverlaySprite* p_sprite)
+void cCharacterBuilderManager::FUN_00464ff0(cOverlay* p_sprite)
 {
 	float uv0[2];
 	float uv1[2];
@@ -565,7 +565,7 @@ void cCharBuilder::FUN_00464ff0(sOverlaySprite* p_sprite)
 }
 
 // FUNCTION: LEGORACERS2 0x464700
-void cCharBuilder::FUN_00464700()
+void cCharacterBuilderManager::FUN_00464700()
 {
 	m_unk0x00 = -1;
 	cUnk0x554490* g = g_unk0x554490;
@@ -588,7 +588,7 @@ void cCharBuilder::FUN_00464700()
 }
 
 // FUNCTION: LEGORACERS2 0x4647c0
-void cCharBuilder::FUN_004647c0()
+void cCharacterBuilderManager::FUN_004647c0()
 {
 	m_unk0x2784->FUN_004b3920();
 	m_unk0x2780->FUN_004b3920();
@@ -603,7 +603,7 @@ void cCharBuilder::FUN_004647c0()
 }
 
 // FUNCTION: LEGORACERS2 0x464840
-void cCharBuilder::FUN_00464840()
+void cCharacterBuilderManager::FUN_00464840()
 {
 	m_unk0x410.FUN_00460a60();
 	int i = 0;
@@ -624,17 +624,17 @@ void cCharBuilder::FUN_00464840()
 			b++;
 		} while (i < g_unk0x5454f8);
 	}
-	m_unk0x410.FUN_00461260((sFont*) m_unk0x08);
+	m_unk0x410.FUN_00461260((cFont*) m_unk0x08);
 	m_unk0x410.FUN_00460cd0();
 }
 
 // FUNCTION: LEGORACERS2 0x4648c0
-void cCharBuilder::FUN_004648c0()
+void cCharacterBuilderManager::FUN_004648c0()
 {
 	if (m_unk0x2720 == -1) {
 		m_unk0x2720 = FUN_inline_Unk554470()->FUN_00429180(&m_unk0x271c);
 	}
-	cUnk0x554494* db = g_unk0x554494;
+	cBodypartManager* db = g_unk0x554494;
 	m_unk0x2788 = db->m_unk0x460 - 8;
 	m_unk0x278c = db->m_unk0x468 - 8;
 	m_unk0x2790 = db->m_unk0x458 - 8;
@@ -670,7 +670,7 @@ void cCharBuilder::FUN_004648c0()
 }
 
 // FUNCTION: LEGORACERS2 0x464a60
-void cCharBuilder::FUN_00464a60()
+void cCharacterBuilderManager::FUN_00464a60()
 {
 	if (m_unk0x2720 != -1) {
 		FUN_inline_Unk554470()->FUN_004291e0(&m_unk0x271c, m_unk0x2720);
@@ -680,7 +680,7 @@ void cCharBuilder::FUN_00464a60()
 }
 
 // FUNCTION: LEGORACERS2 0x464aa0
-void cCharBuilder::FUN_00464aa0()
+void cCharacterBuilderManager::FUN_00464aa0()
 {
 	if (m_unk0x2730 == -1) {
 		m_unk0x2730 = FUN_inline_Unk554470()->FUN_00429220(&m_unk0x272c);
@@ -705,7 +705,7 @@ void cCharBuilder::FUN_00464aa0()
 }
 
 // FUNCTION: LEGORACERS2 0x464bb0
-void cCharBuilder::FUN_00464bb0()
+void cCharacterBuilderManager::FUN_00464bb0()
 {
 	for (int i = 1; i >= 0; i--) {
 		if (m_unk0x273c[i] != -1) {
@@ -740,7 +740,7 @@ static inline int FUN_inline_Round(float p_f)
 }
 
 // FUNCTION: LEGORACERS2 0x464c20
-void cCharBuilder::FUN_00464c20()
+void cCharacterBuilderManager::FUN_00464c20()
 {
 	m_unk0x2728 = FUN_inline_Unk554470()->FUN_004290b0(&m_unk0x2724);
 	sDisplayOptions* d = gpDisplayChars;
@@ -760,7 +760,7 @@ void cCharBuilder::FUN_00464c20()
 }
 
 // FUNCTION: LEGORACERS2 0x464d30
-void cCharBuilder::FUN_00464d30()
+void cCharacterBuilderManager::FUN_00464d30()
 {
 	if (m_unk0x2728 != -1) {
 		FUN_inline_Unk554470()->FUN_00429130(&m_unk0x2724, m_unk0x2728);
@@ -773,7 +773,7 @@ void cCharBuilder::FUN_00464d30()
 static const float k_unk0x532724 = 0.1f;
 
 // FUNCTION: LEGORACERS2 0x465210
-void cCharBuilder::FUN_00465210(int p_a, int p_b)
+void cCharacterBuilderManager::FUN_00465210(int p_a, int p_b)
 {
 	m_unk0x2758 = k_unk0x532724;
 	m_unk0x2748 = p_a;
@@ -782,7 +782,7 @@ void cCharBuilder::FUN_00465210(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4653b0
-void cCharBuilder::FUN_004653b0(sUnk0x4653b0Msg* p_msg)
+void cCharacterBuilderManager::FUN_004653b0(sUnk0x4653b0Msg* p_msg)
 {
 	int v;
 	switch (p_msg->m_type) {
@@ -815,7 +815,7 @@ void cCharBuilder::FUN_004653b0(sUnk0x4653b0Msg* p_msg)
 extern const float c_unk0x5326c4; // 0x5326c4 (0.4), defined in scrollingmenu.cpp
 
 // FUNCTION: LEGORACERS2 0x465240
-int cCharBuilder::FUN_00465240(sUnk0x4653b0Msg* p_msg)
+int cCharacterBuilderManager::FUN_00465240(sUnk0x4653b0Msg* p_msg)
 {
 	int result = 5;
 	switch (p_msg->m_type) {

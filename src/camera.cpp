@@ -216,7 +216,7 @@ void cCamera::FUN_004ba280()
 			fov = m_fov;
 		}
 
-		cUnk0x48::FUN_004aa3c0(fov, 90.0f);
+		cRenderObject::FUN_004aa3c0(fov, 90.0f);
 	}
 }
 

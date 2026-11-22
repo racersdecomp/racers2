@@ -18,8 +18,8 @@
 #include "gameview.h"
 #include "app.h"
 
-class cUnk0x679f88;
-extern cUnk0x679f88 g_unk0x679f88;
+class cPauseMode;
+extern cPauseMode g_unk0x679f88;
 #ifndef G_UNK0x679FE0_DEFINED
 #define G_UNK0x679FE0_DEFINED
 #define g_unk0x679fe0 (*(int*) ((char*) &g_unk0x679f88 + 0x58)) // g_unk0x679f88.m_paused (stubs.h)
@@ -31,25 +31,25 @@ extern cUnk0x679f88 g_unk0x679f88;
 #include "gamestatics.h"
 #include "aisupervisor.h"
 
-// ci-ui merge: views forward inline to the real classes (gamenet.h cNetSession, controlconfig.h cControlConfig).
+// ci-ui merge: views forward inline to the real classes (gamenet.h cNetworkControl, controlconfig.h cControllerConfig).
 #include "gamenet.h"
 #include "controlconfig.h"
-inline int sFeNetState::FUN_004937f0() { return ((cNetSession*) this)->FUN_004937f0(); }
-inline void sFeNetState::FUN_004938b0() { ((cNetSession*) this)->FUN_004938b0(); }
-inline void sFeNetState::FUN_004938f0() { ((cNetSession*) this)->FUN_004938f0(); }
-inline void sFeNetState::FUN_00493930() { ((cNetSession*) this)->FUN_00493930(); }
-inline void sFeNetState::FUN_00493970() { ((cNetSession*) this)->FUN_00493970(); }
-inline int sFeNetState::FUN_004939c0(int p_a) { return ((cNetSession*) this)->FUN_004939c0(p_a); }
-inline void sFeNetState::FUN_004943b0() { ((cNetSession*) this)->FUN_004943b0(); }
+inline int sFeNetState::FUN_004937f0() { return ((cNetworkControl*) this)->FUN_004937f0(); }
+inline void sFeNetState::FUN_004938b0() { ((cNetworkControl*) this)->FUN_004938b0(); }
+inline void sFeNetState::FUN_004938f0() { ((cNetworkControl*) this)->FUN_004938f0(); }
+inline void sFeNetState::FUN_00493930() { ((cNetworkControl*) this)->FUN_00493930(); }
+inline void sFeNetState::FUN_00493970() { ((cNetworkControl*) this)->FUN_00493970(); }
+inline int sFeNetState::FUN_004939c0(int p_a) { return ((cNetworkControl*) this)->FUN_004939c0(p_a); }
+inline void sFeNetState::FUN_004943b0() { ((cNetworkControl*) this)->FUN_004943b0(); }
 inline void sPageMode::FUN_00415930(int p_a, sVec2* p_pos, int p_player, const void* p_p1, const void* p_p2, int p_b)
 {
-	((cControlConfig*) this)->FUN_00415930(p_a, (sHudVec2*) p_pos, p_player, (sCtlConfig*) p_p1, (sCtlConfig*) p_p2, p_b);
+	((cControllerConfig*) this)->FUN_00415930(p_a, (sHudVec2*) p_pos, p_player, (sCtlConfig*) p_p1, (sCtlConfig*) p_p2, p_b);
 }
-inline void sPageMode::FUN_00416a80(int p_value) { ((cControlConfig*) this)->FUN_00416a80((sCtlConfig*) p_value); }
+inline void sPageMode::FUN_00416a80(int p_value) { ((cControllerConfig*) this)->FUN_00416a80((sCtlConfig*) p_value); }
 
 inline void sGamePlayer::FUN_0044abd0(int p_a)
 {
-	((cAIObject*) this)->FUN_0044abd0(p_a);
+	((cLegoRacer*) this)->FUN_0044abd0(p_a);
 }
 
 // sFeCtorPoint (a pair of floats with a constructor): frontend.h.
@@ -138,22 +138,22 @@ sFeCtorPoint g_unk0x561720(0.3f, 0.5f);
 
 // The page placeholders are allocated by the front-end with the sizes the original passes to operator new.
 #define FE_SIZE_CHECK(name, cls, size) typedef char name[(sizeof(cls) == (size)) ? 1 : -1]
-FE_SIZE_CHECK(chkVolume, cMenuVolume, 0x70);
-FE_SIZE_CHECK(chkChoice, cMenuChoice2, 0x6c);
-FE_SIZE_CHECK(chkUnk60, cMenuPair, 0x60);
-FE_SIZE_CHECK(chkSlider, cMenuSlider, 0x88);
-FE_SIZE_CHECK(chkToggle, cMenuToggle, 0x50);
-FE_SIZE_CHECK(chkNumber, cMenuNumber, 0x5c);
-FE_SIZE_CHECK(chkList, cMenuChoice, 0xac);
-FE_SIZE_CHECK(chkChoiceNumber, cHudIconSelect, 0x12c);
-FE_SIZE_CHECK(chkBlob, cHudModelSelect, 0x1c8);
+FE_SIZE_CHECK(chkVolume, cDial, 0x70);
+FE_SIZE_CHECK(chkChoice, cYesNo, 0x6c);
+FE_SIZE_CHECK(chkUnk60, cPostRaceInfo, 0x60);
+FE_SIZE_CHECK(chkSlider, cSlider, 0x88);
+FE_SIZE_CHECK(chkToggle, cOnOff, 0x50);
+FE_SIZE_CHECK(chkNumber, cNumberSelect, 0x5c);
+FE_SIZE_CHECK(chkList, cStringSelect, 0xac);
+FE_SIZE_CHECK(chkChoiceNumber, cMiniFigSelect, 0x12c);
+FE_SIZE_CHECK(chkBlob, cCarSelect, 0x1c8);
 FE_SIZE_CHECK(chkFlag, sPageFlag, 0x1fc);
 FE_SIZE_CHECK(chkMode, sPageMode, 0x18c);
-FE_SIZE_CHECK(chkUnk88, cMenuUnk530460, 0x88);
-FE_SIZE_CHECK(chkUnkC4, cMenuList, 0xc4);
+FE_SIZE_CHECK(chkUnk88, cLobbyDetailsDisplay, 0x88);
+FE_SIZE_CHECK(chkUnkC4, cLeagueTracks, 0xc4);
 FE_SIZE_CHECK(chkSettings, sGameSettings, 0x7fbc);
 
-// The Game Manager members this unit reads (0x554470 cGameFlow, 0x554488, 0x5544b0, 0x5544c4, 0x554484,
+// The Game Manager members this unit reads (0x554470 cSecondaryManager, 0x554488, 0x5544b0, 0x5544c4, 0x554484,
 // 0x5544c0) and the settings / game state blocks at 0x554528 / 0x55c4e4 (manager +0x130 / +0x80ec, reached
 // through gpGameData / gpRaceData): gmglobals.h, gamemanager.h, terrain.h.
 // 0x53ee34 / 0x53ee48 / 0x53ee64 (tables): stubs_ui.cpp.
@@ -169,7 +169,7 @@ extern const float g_unk0x5302ac = 0.5f;
 // 0x530384 (0.18666667) is a literal in 0x41d360 (memory operand of fadd).
 
 // FUNCTION: LEGORACERS2 0x41c310
-cFrontEnd::cFrontEnd(sObjectDesc* p_desc)
+cMenuManager::cMenuManager(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_depth(0), m_screen(-1), m_target(-1), m_unk0x1a4(0), m_state(0), m_unk0x1d8(0),
 	  m_unk0x1dc(0), m_unk0x1e0(0), m_unk0x1e8(0), m_unk0x1ec(0), m_unk0x204(0), m_unk0x208(0), m_unk0x20c(0),
 	  m_unk0x210(0), m_unk0x214(-1), m_unk0x218(3), m_unk0x21c(0), m_unk0x220(-1.0f, -1.0f),
@@ -185,21 +185,21 @@ cFrontEnd::cFrontEnd(sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x41c3f0
-int cFrontEnd::VTable0x50()
+int cMenuManager::VTable0x50()
 {
-	return sizeof(cFrontEnd);
+	return sizeof(cMenuManager);
 }
 
 // SYNTHETIC: LEGORACERS2 0x41c400
-// cFrontEnd::`scalar deleting destructor'
+// cMenuManager::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x41c420
-cFrontEnd::~cFrontEnd()
+cMenuManager::~cMenuManager()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x41c430
-void cFrontEnd::FUN_004a2f10()
+void cMenuManager::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 
@@ -224,7 +224,7 @@ void cFrontEnd::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x41c4d0
-void cFrontEnd::FUN_004a2fe0()
+void cMenuManager::FUN_004a2fe0()
 {
 	for (int i = 13; i >= 0; i--) {
 		m_texts[i]->FUN_004b3920();
@@ -246,7 +246,7 @@ struct sFrontEndTexInit {
 };
 
 // FUNCTION: LEGORACERS2 0x41c500
-void cFrontEnd::FUN_0041c500(int p_flag)
+void cMenuManager::FUN_0041c500(int p_flag)
 {
 	g_unk0x554488->FUN_00435c40(p_flag);
 	FUN_0041c710(p_flag);
@@ -261,7 +261,7 @@ void cFrontEnd::FUN_0041c500(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x41c680
-void cFrontEnd::FUN_0041c680(int p_flag)
+void cMenuManager::FUN_0041c680(int p_flag)
 {
 	if (m_sprite) {
 		m_sprite->FUN_004b2e00();
@@ -273,13 +273,13 @@ void cFrontEnd::FUN_0041c680(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x41c6d0
-void cFrontEnd::FUN_0041c6d0()
+void cMenuManager::FUN_0041c6d0()
 {
 	sHudFontHolder* fonts = g_unk0x5544c4;
-	sFont* largeFont = fonts->m_unk0x08;
-	sFont* smallFont = fonts->m_font;
+	cFont* largeFont = fonts->m_unk0x08;
+	cFont* smallFont = fonts->m_font;
 	for (int i = 0; i < 14; i++) {
-		sFont* font = (i == 6) ? smallFont : largeFont;
+		cFont* font = (i == 6) ? smallFont : largeFont;
 		if (m_texts[i]) {
 			m_texts[i]->FUN_004b3e40(font);
 		}
@@ -287,7 +287,7 @@ void cFrontEnd::FUN_0041c6d0()
 }
 
 // FUNCTION: LEGORACERS2 0x41c710
-void cFrontEnd::FUN_0041c710(int p_flag)
+void cMenuManager::FUN_0041c710(int p_flag)
 {
 	FUN_0041c750();
 	if (p_flag == 0) {
@@ -296,7 +296,7 @@ void cFrontEnd::FUN_0041c710(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x41c730
-void cFrontEnd::FUN_0041c730(int p_flag)
+void cMenuManager::FUN_0041c730(int p_flag)
 {
 	if (p_flag == 0) {
 		FUN_0041cab0();
@@ -305,29 +305,29 @@ void cFrontEnd::FUN_0041c730(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x41c750
-void cFrontEnd::FUN_0041c750()
+void cMenuManager::FUN_0041c750()
 {
-	sFont* font = g_unk0x5544c4->m_unk0x08;
+	cFont* font = g_unk0x5544c4->m_unk0x08;
 	cMenuItem* page;
 
-	page = new cMenuVolume;
+	page = new cDial;
 	m_pages[0] = page;
 	page->VTable0x04(font);
 
-	page = new cMenuChoice2;
+	page = new cYesNo;
 	m_pages[1] = page;
 	page->VTable0x04(font);
 
-	page = new cMenuPair;
+	page = new cPostRaceInfo;
 	m_pages[2] = page;
 	page->VTable0x04(font);
 
-	m_unk0x20c = new cMenuChoice2;
+	m_unk0x20c = new cYesNo;
 	m_unk0x20c->VTable0x04(font);
 }
 
 // FUNCTION: LEGORACERS2 0x41c810
-void cFrontEnd::FUN_0041c810()
+void cMenuManager::FUN_0041c810()
 {
 	if (m_unk0x20c) {
 		m_unk0x20c->VTable0x08();
@@ -345,35 +345,35 @@ void cFrontEnd::FUN_0041c810()
 }
 
 // FUNCTION: LEGORACERS2 0x41c890
-void cFrontEnd::FUN_0041c890()
+void cMenuManager::FUN_0041c890()
 {
-	sFont* font = g_unk0x5544c4->m_unk0x08;
+	cFont* font = g_unk0x5544c4->m_unk0x08;
 	cMenuItem* page;
 	int i;
 
 	for (i = 3; i < 7; i++) {
-		page = new cMenuSlider;
+		page = new cSlider;
 		m_pages[i] = page;
 		page->VTable0x04(font);
 	}
 
-	page = new cMenuToggle;
+	page = new cOnOff;
 	m_pages[7] = page;
 	page->VTable0x04(font);
 
-	page = new cMenuNumber;
+	page = new cNumberSelect;
 	m_pages[8] = page;
 	page->VTable0x04(font);
 
-	page = new cMenuChoice;
+	page = new cStringSelect;
 	m_pages[9] = page;
 	page->VTable0x04(font);
 
-	page = new cHudIconSelect;
+	page = new cMiniFigSelect;
 	m_pages[10] = page;
 	page->VTable0x04(font);
 
-	page = new cHudModelSelect;
+	page = new cCarSelect;
 	m_pages[11] = page;
 	page->VTable0x04(font);
 
@@ -381,22 +381,22 @@ void cFrontEnd::FUN_0041c890()
 	m_pages[12] = page;
 	page->VTable0x04(font);
 
-	page = (sPageMode*) new cControlConfig;
+	page = (sPageMode*) new cControllerConfig;
 	m_pages[13] = page;
 	page->VTable0x04(font);
 
 	for (i = 14; i < 17; i++) {
-		page = new cMenuUnk530460;
+		page = new cLobbyDetailsDisplay;
 		m_pages[i] = page;
 		page->VTable0x04(font);
 	}
 
-	m_pages[17] = new cMenuList;
+	m_pages[17] = new cLeagueTracks;
 	m_pages[17]->VTable0x04(font);
 }
 
 // FUNCTION: LEGORACERS2 0x41cab0
-void cFrontEnd::FUN_0041cab0()
+void cMenuManager::FUN_0041cab0()
 {
 	for (int i = 17; i >= 3; i--) {
 		if (m_pages[i]) {
@@ -411,7 +411,7 @@ void cFrontEnd::FUN_0041cab0()
 const float g_unk0x530284 = 0.5f;
 
 // FUNCTION: LEGORACERS2 0x41caf0
-unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord* p_extra, cInputState* p_input)
+unsigned int cMenuManager::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord* p_extra, cSecondaryControls* p_input)
 {
 	int depth = m_depth;
 	if (depth > 0 && p_item != Level(depth).m_item) {
@@ -441,7 +441,7 @@ unsigned int cFrontEnd::FUN_0041caf0(float p_dt, int p_item, sInputDeviceRecord*
 	if (p_extra != 0) {
 		rect.FUN_004b9370(p_extra);
 	}
-	cMouseCursor* mouse = g_unk0x554470->m_cursor;
+	cMouseControl* mouse = g_unk0x554470->m_cursor;
 	if (mouse != 0) {
 		mouse->FUN_00424160(0);
 	}
@@ -646,7 +646,7 @@ finish:
 }
 
 // FUNCTION: LEGORACERS2 0x41d100
-int cFrontEnd::FUN_0041d100(float p_dt)
+int cMenuManager::FUN_0041d100(float p_dt)
 {
 	int result = 0;
 	p_dt = p_dt + m_timer;
@@ -673,7 +673,7 @@ int cFrontEnd::FUN_0041d100(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x41d1e0
-void cFrontEnd::FUN_0041d1e0(int p_flag)
+void cMenuManager::FUN_0041d1e0(int p_flag)
 {
 	if (m_unk0x1dc != 0) {
 		sVec2 size;
@@ -720,7 +720,7 @@ struct sFeRecord24 {
 };
 
 // FUNCTION: LEGORACERS2 0x41d360
-void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_size)
+void cMenuManager::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_size)
 {
 	if (m_unk0x1dc == 0) {
 		return;
@@ -744,7 +744,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		at = *(sVec2*) p_pos;
 		at.m_x = p_size[0] * 0.5f + at.m_x;
 		count = 10;
-		cOverlayText* title = m_texts[9];
+		cTextString* title = m_texts[9];
 		switch (gpRaceData->m_unk0x08) {
 		case -1:
 			id = 0x69;
@@ -777,7 +777,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 			at = *(sVec2*) p_pos;
 			at.m_x = p_size[0] * 0.5f + at.m_x;
 			at.m_y += 0.18666667f;
-			cOverlayText* label = m_texts[10];
+			cTextString* label = m_texts[10];
 			label->FUN_004b3b10(0xa6, 5, 0);
 			label->FUN_004b3e50(g_unk0x5302ac);
 			label->FUN_004b3d40((sVec2*) &at, -1);
@@ -785,13 +785,13 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 			name = *(sFeRecord24*) gpGameData->FUN_inline_Records()->FUN_0040afc0(
 				gpRaceData->m_unk0x0c, p_c + 1);
 			sLapTimeString timeText(*(float*) &name.m_v[5], ':');
-			cOverlayText* time = m_texts[11];
+			cTextString* time = m_texts[11];
 			time->FUN_004b3b70(timeText.m_text, 5, 0);
 			time->FUN_004b3e50(g_unk0x5302ac);
 			time->FUN_004b3d40((sVec2*) &at, -1);
 			at.m_y = at.m_y + 0.03f;
 			count = 0xd;
-			cOverlayText* who = m_texts[12];
+			cTextString* who = m_texts[12];
 			who->FUN_004b3980((const wchar_t*) name.m_v, 1, 0);
 			who->FUN_004b3e50(g_unk0x5302ac);
 			who->FUN_004b3d40((sVec2*) &at, -1);
@@ -816,7 +816,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 			name = *(sFeRecord24*) gpGameData->FUN_inline_Records()->FUN_0040afe0(gpRaceData->m_unk0x0c, p_c);
 			sLapTimeString timeText(*(float*) &name.m_v[5], ':');
 			count = 10;
-			cOverlayText* text = m_texts[9];
+			cTextString* text = m_texts[9];
 			text->FUN_004b3b10(0xaf, 5, 0);
 			text->FUN_004b3d00(timeText.m_text, 1);
 			text->FUN_004b3e50(g_unk0x5302ac);
@@ -827,7 +827,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		break;
 	}
 	case 0x1a: {
-		cMenuList* page = (cMenuList*) m_pages[17];
+		cLeagueTracks* page = (cLeagueTracks*) m_pages[17];
 		sVec2 min = page->m_boundsMin;
 		*(sVec2*) p_size = page->m_boundsMax;
 		p_size[0] = p_size[0] - min.m_x;
@@ -844,7 +844,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 		at = *(sVec2*) p_pos;
 		at.m_x = p_size[0] * 0.5f + at.m_x;
 		count = 10;
-		cOverlayText* title = m_texts[9];
+		cTextString* title = m_texts[9];
 		switch (gpRaceData->m_unk0x08) {
 		case -1:
 			id = 0x69;
@@ -912,7 +912,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 				}
 			}
 			count = 0xb;
-			cOverlayText* detail = m_texts[10];
+			cTextString* detail = m_texts[10];
 			detail->FUN_004b3b10(id, 5, 0);
 			if (digits[0] != 0) {
 				detail->FUN_004b3d00(digits, 1);
@@ -954,7 +954,7 @@ void cFrontEnd::FUN_0041d360(int p_a, int p_b, int p_c, float* p_pos, float* p_s
 	}
 measure:
 	for (int i = 9; i < count; i++) {
-		cOverlayText* text = m_texts[i];
+		cTextString* text = m_texts[i];
 		if (text->m_text[0] != 0) {
 			sFrontEndPoint lo;
 			sFrontEndPoint hi;
@@ -972,7 +972,7 @@ measure:
 }
 
 // FUNCTION: LEGORACERS2 0x41dbf0
-void cFrontEnd::FUN_0041dbf0(int p_screen, int p_item, int p_transient)
+void cMenuManager::FUN_0041dbf0(int p_screen, int p_item, int p_transient)
 {
 	if (m_depth > 0) {
 		FUN_00422710();
@@ -997,7 +997,7 @@ void cFrontEnd::FUN_0041dbf0(int p_screen, int p_item, int p_transient)
 }
 
 // FUNCTION: LEGORACERS2 0x41dcc0
-void cFrontEnd::FUN_0041dcc0(int p_flag, int p_count)
+void cMenuManager::FUN_0041dcc0(int p_flag, int p_count)
 {
 	if (m_depth >= p_count) {
 		if (p_flag) {
@@ -1015,7 +1015,7 @@ void cFrontEnd::FUN_0041dcc0(int p_flag, int p_count)
 }
 
 // FUNCTION: LEGORACERS2 0x41dd30
-void cFrontEnd::FUN_0041dd30()
+void cMenuManager::FUN_0041dd30()
 {
 	do {
 		if (m_depth >= 1) {
@@ -1027,7 +1027,7 @@ void cFrontEnd::FUN_0041dd30()
 }
 
 // FUNCTION: LEGORACERS2 0x41dd50
-void cFrontEnd::FUN_0041dd50(int p_screen, int p_item)
+void cMenuManager::FUN_0041dd50(int p_screen, int p_item)
 {
 	m_screen = -1;
 	m_unk0x1a4 = 0;
@@ -1035,7 +1035,7 @@ void cFrontEnd::FUN_0041dd50(int p_screen, int p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x41dd80
-void cFrontEnd::FUN_0041dd80(int p_screen)
+void cMenuManager::FUN_0041dd80(int p_screen)
 {
 	FUN_00420be0(1);
 	FUN_0041dd30();
@@ -1043,7 +1043,7 @@ void cFrontEnd::FUN_0041dd80(int p_screen)
 }
 
 // FUNCTION: LEGORACERS2 0x41ddb0
-void cFrontEnd::FUN_0041ddb0(int p_flag, int p_screen)
+void cMenuManager::FUN_0041ddb0(int p_flag, int p_screen)
 {
 	if (p_screen != -1) {
 		int depth = m_depth;
@@ -1073,7 +1073,7 @@ void cFrontEnd::FUN_0041ddb0(int p_flag, int p_screen)
 }
 
 // FUNCTION: LEGORACERS2 0x41de40
-int cFrontEnd::FUN_0041de40()
+int cMenuManager::FUN_0041de40()
 {
 	if (m_unk0x1e8 == 0 || m_depth < 2 || Level(m_depth).m_transient != 0) {
 		return 0;
@@ -1082,7 +1082,7 @@ int cFrontEnd::FUN_0041de40()
 }
 
 // FUNCTION: LEGORACERS2 0x41de70
-void cFrontEnd::FUN_0041de70(int p_flag)
+void cMenuManager::FUN_0041de70(int p_flag)
 {
 	FUN_00420be0(1);
 	if (p_flag) {
@@ -1095,12 +1095,12 @@ void cFrontEnd::FUN_0041de70(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x420bd0
-void cFrontEnd::FUN_00420bd0()
+void cMenuManager::FUN_00420bd0()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x420be0
-void cFrontEnd::FUN_00420be0(int p_flag)
+void cMenuManager::FUN_00420be0(int p_flag)
 {
 	if (p_flag) {
 		FUN_00422710();
@@ -1129,7 +1129,7 @@ void cFrontEnd::FUN_00420be0(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x420c80
-cMenuItem* cFrontEnd::FUN_00420c80(int p_screen)
+cMenuItem* cMenuManager::FUN_00420c80(int p_screen)
 {
 	int count;
 	switch (p_screen) {
@@ -1191,7 +1191,7 @@ cMenuItem* cFrontEnd::FUN_00420c80(int p_screen)
 }
 
 // FUNCTION: LEGORACERS2 0x422620
-void cFrontEnd::FUN_00422620(int p_flag)
+void cMenuManager::FUN_00422620(int p_flag)
 {
 	switch (Level(m_depth).m_screen) {
 	case 0x2a:
@@ -1245,7 +1245,7 @@ extern const int g_unk0x5302f0[2] = {3, 574};
 
 
 // FUNCTION: LEGORACERS2 0x422710
-void cFrontEnd::FUN_00422710()
+void cMenuManager::FUN_00422710()
 {
 	switch (Level(m_depth).m_screen) {
 	case 11: {
@@ -1346,7 +1346,7 @@ void cFrontEnd::FUN_00422710()
 }
 
 // FUNCTION: LEGORACERS2 0x422b30
-int cFrontEnd::FUN_00422b30(sInputDeviceRecord* p_rect, int* p_hit, int* p_item)
+int cMenuManager::FUN_00422b30(sInputDeviceRecord* p_rect, int* p_hit, int* p_item)
 {
 	int changed;
 	int result = 0;
@@ -1395,7 +1395,7 @@ int cFrontEnd::FUN_00422b30(sInputDeviceRecord* p_rect, int* p_hit, int* p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x422c60
-void cFrontEnd::FUN_00422c60(void* p_input)
+void cMenuManager::FUN_00422c60(void* p_input)
 {
 	if (m_depth != 0 && m_state == 0) {
 		switch (m_screen) {
@@ -1435,7 +1435,7 @@ void cFrontEnd::FUN_00422c60(void* p_input)
 	}
 }
 
-// A name of up to 23 wide characters, as 0x422d60 uses it (the same inline members as gamemanager.h sWideName: the
+// A name of up to 23 wide characters, as 0x422d60 uses it (the same inline members as gamemanager.h sPlayerName: the
 // stores go through `this`, so the byte source is read again after each store).
 struct sFeWideName {
 	void FUN_inline_Clear() { m_chars[0] = 0; }
@@ -1472,7 +1472,7 @@ struct sFeWideName {
 };
 
 // FUNCTION: LEGORACERS2 0x422d60
-void cFrontEnd::FUN_00422d60()
+void cMenuManager::FUN_00422d60()
 {
 	int sel;
 	if (m_depth == 0) {
@@ -1534,7 +1534,7 @@ void cFrontEnd::FUN_00422d60()
 }
 
 // FUNCTION: LEGORACERS2 0x422f50
-void cFrontEnd::FUN_00422f50(int p_flag)
+void cMenuManager::FUN_00422f50(int p_flag)
 {
 	if (p_flag) {
 		m_unk0x1e0 = m_unk0x1e0 & ~1;
@@ -1545,7 +1545,7 @@ void cFrontEnd::FUN_00422f50(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x422fa0
-void cFrontEnd::FUN_00422fa0(int p_flag)
+void cMenuManager::FUN_00422fa0(int p_flag)
 {
 	if (p_flag) {
 		m_unk0x1e0 = m_unk0x1e0 | 2;
@@ -1556,26 +1556,26 @@ void cFrontEnd::FUN_00422fa0(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x422fd0
-void cFrontEnd::FUN_00422fd0(int p_style)
+void cMenuManager::FUN_00422fd0(int p_style)
 {
 	Level(m_depth).m_style = p_style;
 	m_unk0x218 = p_style;
 }
 
 // FUNCTION: LEGORACERS2 0x422ff0
-void cFrontEnd::FUN_00422ff0(int p_style)
+void cMenuManager::FUN_00422ff0(int p_style)
 {
 	m_unk0x21c = p_style;
 }
 
 // FUNCTION: LEGORACERS2 0x423000
-void cFrontEnd::FUN_00423000(int p_index)
+void cMenuManager::FUN_00423000(int p_index)
 {
 	g_unk0x554470->m_unk0x154[p_index]->VTable0x34();
 }
 
 // FUNCTION: LEGORACERS2 0x423020
-int cFrontEnd::FUN_00423020(int p_index)
+int cMenuManager::FUN_00423020(int p_index)
 {
 	if (p_index < 0 || p_index > 5 || m_texts[p_index]->m_text[0] == 0 || (p_index <= 4 && m_unk0x1f0[p_index] != 0)) {
 		return 0;
@@ -1584,10 +1584,10 @@ int cFrontEnd::FUN_00423020(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x423060
-void cFrontEnd::FUN_00423060()
+void cMenuManager::FUN_00423060()
 {
 	m_numTexts = 0;
-	cOverlayText** text = m_texts;
+	cTextString** text = m_texts;
 	for (int i = 6; i != 0; i--, text++) {
 		if ((*text)->m_text[0] != 0) {
 			m_numTexts++;
@@ -1596,7 +1596,7 @@ void cFrontEnd::FUN_00423060()
 }
 
 // FUNCTION: LEGORACERS2 0x423090
-int cFrontEnd::FUN_00423090(float* p_pos, float* p_size)
+int cMenuManager::FUN_00423090(float* p_pos, float* p_size)
 {
 	if (m_state == 1) {
 		return 0;
@@ -1609,7 +1609,7 @@ int cFrontEnd::FUN_00423090(float* p_pos, float* p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x4230d0
-void cFrontEnd::FUN_004230d0(float* p_pos, float* p_size)
+void cMenuManager::FUN_004230d0(float* p_pos, float* p_size)
 {
 	p_pos[0] = m_unk0x1c8;
 	p_pos[1] = m_unk0x1cc;
@@ -1618,7 +1618,7 @@ void cFrontEnd::FUN_004230d0(float* p_pos, float* p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x423100
-float cFrontEnd::FUN_00423100(int p_group, cOverlayText* p_text)
+float cMenuManager::FUN_00423100(int p_group, cTextString* p_text)
 {
 	float widest = 0;
 	for (int group = 0; group < 5; group++) {
@@ -1655,7 +1655,7 @@ float cFrontEnd::FUN_00423100(int p_group, cOverlayText* p_text)
 }
 
 // FUNCTION: LEGORACERS2 0x4231d0
-int cFrontEnd::FUN_004231d0()
+int cMenuManager::FUN_004231d0()
 {
 	int depth = m_depth;
 	if (depth < 2) {
@@ -1668,7 +1668,7 @@ int cFrontEnd::FUN_004231d0()
 }
 
 // FUNCTION: LEGORACERS2 0x423200
-int cFrontEnd::FUN_00423200()
+int cMenuManager::FUN_00423200()
 {
 	int depth = m_depth;
 	if (depth < 3) {
@@ -1681,7 +1681,7 @@ int cFrontEnd::FUN_00423200()
 }
 
 // FUNCTION: LEGORACERS2 0x423230
-int cFrontEnd::FUN_00423230()
+int cMenuManager::FUN_00423230()
 {
 	int depth = m_depth;
 	while (depth > 0) {
@@ -1696,13 +1696,13 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x423260
-void cFrontEnd::FUN_00423260()
+void cMenuManager::FUN_00423260()
 {
 	*(sVec2*) &m_unk0x1b8 = sVec2(1.0f, 1.0f);
 	*(sVec2*) &m_unk0x1c0 = sVec2(0.0f, 0.0f);
 	sVec2& mn = *(sVec2*) &m_unk0x1b8;
 	sVec2& mx = *(sVec2*) &m_unk0x1c0;
-	cOverlayText** text = m_texts;
+	cTextString** text = m_texts;
 	int i;
 	for (i = 8; i != 0; i--, text++) {
 		if ((*text)->m_text[0] != 0) {
@@ -1782,11 +1782,11 @@ void cFrontEnd::FUN_00423260()
 }
 
 // FUNCTION: LEGORACERS2 0x423540
-float cFrontEnd::FUN_00423540(float p_a, float p_b)
+float cMenuManager::FUN_00423540(float p_a, float p_b)
 {
 	float widest = 0;
 	for (int i = 0; i <= 7; i++) {
-		cOverlayText* text = m_texts[i];
+		cTextString* text = m_texts[i];
 		if (text->m_text[0] != 0) {
 			float width = text->m_width;
 			if (i == 6) {
@@ -1803,9 +1803,9 @@ float cFrontEnd::FUN_00423540(float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4235a0
-void cFrontEnd::FUN_004235a0(int p_index, int p_selected)
+void cMenuManager::FUN_004235a0(int p_index, int p_selected)
 {
-	cOverlayText* text = m_texts[p_index];
+	cTextString* text = m_texts[p_index];
 	if (p_selected) {
 		if ((~m_unk0x218 & 1) == 0) {
 			p_index = NiceRedColour.m_value;
@@ -1825,7 +1825,7 @@ void cFrontEnd::FUN_004235a0(int p_index, int p_selected)
 }
 
 // FUNCTION: LEGORACERS2 0x423640
-void cFrontEnd::FUN_00423640(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
+void cMenuManager::FUN_00423640(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
 {
 	if (m_unk0x208 == 0) {
 		m_unk0x20c->FUN_0041b0d0(-1, (const sVec2*) p_a, p_b, p_c, p_d, p_e, p_f, 0.8f, 1, 1);
@@ -1835,7 +1835,7 @@ void cFrontEnd::FUN_00423640(int p_a, int p_b, int p_c, int p_d, int p_e, int p_
 }
 
 // FUNCTION: LEGORACERS2 0x4236a0
-void cFrontEnd::FUN_004236a0(const sVec2* p_min, const sVec2* p_max)
+void cMenuManager::FUN_004236a0(const sVec2* p_min, const sVec2* p_max)
 {
 	int i;
 	for (i = 0; i < 8; i++) {
@@ -1850,7 +1850,7 @@ void cFrontEnd::FUN_004236a0(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x423710
-void cFrontEnd::FUN_00423710(const sVec2* p_min, const sVec2* p_max)
+void cMenuManager::FUN_00423710(const sVec2* p_min, const sVec2* p_max)
 {
 	int i;
 	for (i = 9; i < 14; i++) {
@@ -1864,85 +1864,85 @@ void cFrontEnd::FUN_00423710(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x423770
-float cFrontEnd::FUN_00423770(int p_id)
+float cMenuManager::FUN_00423770(int p_id)
 {
 	for (int i = 0; i < 1; i++) {
 		cMenuItem* item = m_pages[i];
 		if (item->m_id == p_id) {
-			return ((cMenuVolume*) item)->m_value;
+			return ((cDial*) item)->m_value;
 		}
 	}
 	return 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4237a0
-float cFrontEnd::FUN_004237a0(int p_id)
+float cMenuManager::FUN_004237a0(int p_id)
 {
 	for (int i = 3; i < 7; i++) {
 		cMenuItem* item = m_pages[i];
 		if (item->m_id == p_id) {
-			return ((cMenuSlider*) item)->m_value;
+			return ((cSlider*) item)->m_value;
 		}
 	}
 	return 0.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4237e0
-int cFrontEnd::FUN_004237e0(int p_id)
+int cMenuManager::FUN_004237e0(int p_id)
 {
 	for (int i = 7; i < 8; i++) {
 		cMenuItem* item = m_pages[i];
 		if (item->m_id == p_id) {
-			return ((cMenuToggle*) item)->m_state;
+			return ((cOnOff*) item)->m_state;
 		}
 	}
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x423810
-int cFrontEnd::FUN_00423810(int p_id)
+int cMenuManager::FUN_00423810(int p_id)
 {
 	for (int i = 1; i < 2; i++) {
 		cMenuItem* item = m_pages[i];
 		if (item->m_id == p_id) {
-			return ((cMenuToggle*) item)->m_state;
+			return ((cOnOff*) item)->m_state;
 		}
 	}
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x423840
-int cFrontEnd::FUN_00423840(int p_id)
+int cMenuManager::FUN_00423840(int p_id)
 {
 	for (int i = 8; i < 9; i++) {
 		cMenuItem* item = m_pages[i];
 		if (item->m_id == p_id) {
-			return ((cMenuNumber*) item)->m_value;
+			return ((cNumberSelect*) item)->m_value;
 		}
 	}
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x423870
-int cFrontEnd::FUN_00423870(int p_id)
+int cMenuManager::FUN_00423870(int p_id)
 {
 	for (int i = 9; i < 10; i++) {
 		cMenuItem* item = m_pages[i];
 		if (item->m_id == p_id) {
-			return ((cMenuChoice*) item)->m_selected;
+			return ((cStringSelect*) item)->m_selected;
 		}
 	}
 	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4238a0
-int cFrontEnd::FUN_004238a0(int p_id, int p_value)
+int cMenuManager::FUN_004238a0(int p_id, int p_value)
 {
 	int result = -1;
 	for (int i = 10; i < 11; i++) {
 		cMenuItem* item = m_pages[i];
 		if (item->m_id == p_id) {
-			result = ((cHudIconSelect*) item)->FUN_0042ca10((sHudIconEntry*) p_value);
+			result = ((cMiniFigSelect*) item)->FUN_0042ca10((sHudIconEntry*) p_value);
 			break;
 		}
 	}
@@ -1954,13 +1954,13 @@ struct sFrontEndBlob {
 };
 
 // FUNCTION: LEGORACERS2 0x4238e0
-int cFrontEnd::FUN_004238e0(int p_id, int* p_out)
+int cMenuManager::FUN_004238e0(int p_id, int* p_out)
 {
 	for (int i = 11; i < 12; i++) {
 		cMenuItem* item = m_pages[i];
 		if (item->m_id == p_id) {
 			sFrontEndBlob* blob = 0;
-			int result = ((cHudModelSelect*) item)->FUN_0042bc90((sHudModel**) &blob);
+			int result = ((cCarSelect*) item)->FUN_0042bc90((sHudModel**) &blob);
 			if (blob == 0) {
 				return result;
 			}
@@ -1972,7 +1972,7 @@ int cFrontEnd::FUN_004238e0(int p_id, int* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x423940
-int cFrontEnd::FUN_00423940(int p_id, int* p_out)
+int cMenuManager::FUN_00423940(int p_id, int* p_out)
 {
 	for (int i = 12; i < 13; i++) {
 		cMenuItem* item = m_pages[i];
@@ -1986,7 +1986,7 @@ int cFrontEnd::FUN_00423940(int p_id, int* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x423980
-int cFrontEnd::FUN_00423980(int p_id, int p_value)
+int cMenuManager::FUN_00423980(int p_id, int p_value)
 {
 	for (int i = 13; i < 14; i++) {
 		cMenuItem* item = m_pages[i];
@@ -2008,7 +2008,7 @@ int cFrontEnd::FUN_00423980(int p_id, int p_value)
 // Builds the screen p_screen: sets up the overlay texts, the menu pages and the layout, selects
 // item p_selected (moving on to the next usable one).
 // FUNCTION: LEGORACERS2 0x41dec0
-void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
+void cMenuManager::FUN_0041dec0(int p_screen, int p_selected)
 {
 	int style = -1;
 	int i;
@@ -2178,27 +2178,27 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		sVec2 at = m_unk0x1b0;
 		at.m_x = FUN_00423540(titleScale, 1.0f) * 0.5f - 0.08f + at.m_x;
 		at.m_y = at.m_y + titleGap + titleOffset + 0.06f;
-		cMenuSlider* slider = (cMenuSlider*) FUN_00420c80(3);
+		cSlider* slider = (cSlider*) FUN_00420c80(3);
 		if (slider != 0) {
 			slider->FUN_0041a340(0, &at, (float) (gpGameData->m_unk0x20c - 1) * 0.11111111f, 0.11111111f, 0, 0x398,
 				0x399, 0.3f);
 		}
 		at.m_y = at.m_y + 0.12f;
-		slider = (cMenuSlider*) FUN_00420c80(3);
+		slider = (cSlider*) FUN_00420c80(3);
 		if (slider != 0) {
 			slider->FUN_0041a340(1, &at, (float) (gpGameData->m_unk0x210 - 1) * 0.11111111f, 0.11111111f, 0, 0x20d,
 				0x20f, 0.3f);
 		}
 		at.m_y = at.m_y + 0.12f;
-		slider = (cMenuSlider*) FUN_00420c80(3);
+		slider = (cSlider*) FUN_00420c80(3);
 		if (slider != 0) {
 			slider->FUN_0041a340(2, &at, (float) (gpGameData->m_unk0x214 - 1) * 0.25f, 0.25f, 0, 0x20d, 0x20f, 0.3f);
 		}
 		at.m_y = at.m_y + 0.12f;
-		slider = (cMenuSlider*) FUN_00420c80(3);
+		slider = (cSlider*) FUN_00420c80(3);
 		if (slider != 0) {
 			static sName24 s_modeNames[50];
-			cGameFlow* flow = g_unk0x554470;
+			cSecondaryManager* flow = g_unk0x554470;
 			int count = flow->m_unk0x4bc;
 			if (count > 1) {
 				int k;
@@ -2240,7 +2240,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_unk0x1b0 = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(0x23d, 0, 0);
 		m_texts[8]->FUN_004b3b10((FUN_00423230() != 0xb) ? 0xb2 : 0xb7, 0, 0);
-		cMenuChoice* list = (cMenuChoice*) FUN_00420c80(9);
+		cStringSelect* list = (cStringSelect*) FUN_00420c80(9);
 		if (list != 0) {
 			const int* table = g_unk0x5302f0;
 			if (FUN_0049a760()->VTable0x7c() == 0) {
@@ -2269,7 +2269,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_unk0x1b0 = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(10, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
-		cMenuToggle* toggle = (cMenuToggle*) FUN_00420c80(7);
+		cOnOff* toggle = (cOnOff*) FUN_00420c80(7);
 		if (toggle != 0) {
 			toggle->FUN_0041acd0(0, &sVec2(0.5f, 0.44f), gpGameData->m_unk0xa4, 1, 1);
 		}
@@ -2280,7 +2280,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_unk0x1dc = 1;
 		m_texts[0]->FUN_004b3b10(9, 0, 0);
 		m_texts[8]->FUN_004b3b10(0x1c, 0, 0);
-		cMenuVolume* volume = (cMenuVolume*) FUN_00420c80(0);
+		cDial* volume = (cDial*) FUN_00420c80(0);
 		if (volume != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset;
@@ -2293,7 +2293,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_unk0x1dc = 1;
 		m_texts[0]->FUN_004b3b10(8, 0, 0);
 		m_texts[8]->FUN_004b3b10(0x1c, 0, 0);
-		cMenuVolume* volume = (cMenuVolume*) FUN_00420c80(0);
+		cDial* volume = (cDial*) FUN_00420c80(0);
 		if (volume != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset;
@@ -2305,7 +2305,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_unk0x1b0 = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(0x20c, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
-		cMenuChoice* list = (cMenuChoice*) FUN_00420c80(9);
+		cStringSelect* list = (cStringSelect*) FUN_00420c80(9);
 		if (list != 0) {
 			int ids[3];
 			ids[0] = 0x20d;
@@ -2342,7 +2342,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_unk0x1b0 = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(0xab, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
-		cMenuToggle* toggle = (cMenuToggle*) FUN_00420c80(7);
+		cOnOff* toggle = (cOnOff*) FUN_00420c80(7);
 		if (toggle != 0) {
 			toggle->FUN_0041acd0(0, &sVec2(0.5f, 0.44f), gpGameData->m_unk0xa8[~(unsigned int) m_unk0x218 & 1], 1, 1);
 		}
@@ -2413,20 +2413,20 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[2]->FUN_004b3b10(0xf4, 0, 0);
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
-		cMenuUnk530460* page = (cMenuUnk530460*) FUN_00420c80(0xe);
+		cLobbyDetailsDisplay* page = (cLobbyDetailsDisplay*) FUN_00420c80(0xe);
 		if (page != 0) {
 			page->FUN_00425900(-1, &sVec2(0.68f, 0.07f), 0);
 			page->m_unk0x1c = 1;
 			page->m_unk0x20 = 1;
 			page->m_unk0x24 = 1;
 		}
-		page = (cMenuUnk530460*) FUN_00420c80(0xe);
+		page = (cLobbyDetailsDisplay*) FUN_00420c80(0xe);
 		if (page != 0) {
 			page->FUN_00425900(-1, &sVec2(0.07f, 0.84f), 1);
 			page->m_unk0x1c = 1;
 			page->m_unk0x24 = 1;
 		}
-		page = (cMenuUnk530460*) FUN_00420c80(0xe);
+		page = (cLobbyDetailsDisplay*) FUN_00420c80(0xe);
 		if (page != 0) {
 			page->FUN_00425900(-1, &sVec2(0.07f, 0.22f), 2);
 			page->m_unk0x1c = 1;
@@ -2479,7 +2479,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			m_unk0x1f0[4] = 1;
 			p_selected = 0;
 		}
-		cMenuList* page = (cMenuList*) FUN_00420c80(0x11);
+		cLeagueTracks* page = (cLeagueTracks*) FUN_00420c80(0x11);
 		if (page != 0) {
 			page->FUN_00416b90(-1, &sVec2(0.73f, 0.35f), 1);
 			page->m_unk0x24 = 1;
@@ -2593,7 +2593,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_unk0x1b0 = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(0xb, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
-		cMenuNumber* number = (cMenuNumber*) FUN_00420c80(8);
+		cNumberSelect* number = (cNumberSelect*) FUN_00420c80(8);
 		if (number != 0) {
 			int car;
 			int level;
@@ -2619,7 +2619,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		for (i = 0; i < 2; i++) {
-			sUnlockSet* unlocks = &gpGameData->m_unlocks;
+			cTrackLockData* unlocks = &gpGameData->m_unlocks;
 			if (unlocks->FUN_0040b1b0(gpRaceData->m_unk0x0c, i) == 0) {
 				m_unk0x1f0[i] = 1;
 			}
@@ -2641,7 +2641,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_unk0x1b0 = sVec2(0.5f, 0.36f);
 		m_texts[0]->FUN_004b3b10(0x6e, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
-		cHudIconSelect* choice = (cHudIconSelect*) FUN_00420c80(10);
+		cMiniFigSelect* choice = (cMiniFigSelect*) FUN_00420c80(10);
 		if (choice != 0) {
 			choice->FUN_0042c510(0, (sHudVec2*) &sVec2(0.5f, 0.3f), 1.0f, 0, 1, 1);
 			choice->m_unk0x1c = 1;
@@ -2668,7 +2668,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_unk0x1b0 = sVec2(0.5f, 0.36f);
 		m_texts[0]->FUN_004b3b10(0x6d, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb2, 0, 0);
-		cHudModelSelect* blob = (cHudModelSelect*) FUN_00420c80(0xb);
+		cCarSelect* blob = (cCarSelect*) FUN_00420c80(0xb);
 		if (blob != 0) {
 			int first = 0;
 			int total = 0;
@@ -2721,7 +2721,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 					blob->FUN_0042b900((sHudModel*) rec);
 					rec += 0x2f4;
 				}
-				sTrackFlags* unlock = &gpGameData->m_trackFlags;
+				cCarLockData* unlock = &gpGameData->m_trackFlags;
 				int* table = (int*) ((char*) g_unk0x554470 + 0x180);
 				for (i = 0; i < g_unk0x53ee64[0]; i++) {
 					int id = g_unk0x53ee5c[i];
@@ -2748,7 +2748,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[0]->FUN_004b3980((const wchar_t*) ((char*) gpGameData + who * 0x14 + 4), 0, 0);
 		m_texts[8]->FUN_004b3b10(0xb7, 0, 0);
 		sFePlayerRec* player = &FE_PLAYERS(gpRaceData)[who];
-		cHudIconSelect* choice = (cHudIconSelect*) FUN_00420c80(10);
+		cMiniFigSelect* choice = (cMiniFigSelect*) FUN_00420c80(10);
 		if (choice != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_x = at.m_x + 0.125f;
@@ -2758,7 +2758,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			choice->FUN_0042c6b0(0);
 			choice->m_unk0x1c = 1;
 		}
-		cHudModelSelect* blob = (cHudModelSelect*) FUN_00420c80(0xb);
+		cCarSelect* blob = (cCarSelect*) FUN_00420c80(0xb);
 		if (blob != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_x = at.m_x - 0.1f;
@@ -2768,7 +2768,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			blob->FUN_0042b920(0);
 			blob->m_unk0x1c = 1;
 		}
-		cMenuChoice2* ch = (cMenuChoice2*) FUN_00420c80(1);
+		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
 			sVec2 at(0.5f, m_unk0x1b0.m_y + 0.44f);
 			ch->FUN_0041b0d0(0, &at, 1, -1, -1, 0xb8, -1, 0.8f, 0, 1);
@@ -2814,7 +2814,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[6]->FUN_004b3b10(0x16, 0, 0);
 		m_texts[0]->FUN_004b3b10(0x18, 0, 0);
 		m_texts[7]->FUN_004b3b10(0x1c, 0, 0);
-		cMenuChoice2* ch = (cMenuChoice2*) FUN_00420c80(1);
+		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset + 0.04f;
@@ -2830,7 +2830,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[6]->FUN_004b3b10(0x16, 0, 0);
 		m_texts[0]->FUN_004b3b10(8, 0, 0);
 		m_texts[7]->FUN_004b3b10(0x1c, 0, 0);
-		cMenuVolume* volume = (cMenuVolume*) FUN_00420c80(0);
+		cDial* volume = (cDial*) FUN_00420c80(0);
 		if (volume != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset;
@@ -2846,7 +2846,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		m_texts[6]->FUN_004b3b10(0x16, 0, 0);
 		m_texts[0]->FUN_004b3b10(9, 0, 0);
 		m_texts[7]->FUN_004b3b10(0x1c, 0, 0);
-		cMenuVolume* volume = (cMenuVolume*) FUN_00420c80(0);
+		cDial* volume = (cDial*) FUN_00420c80(0);
 		if (volume != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset;
@@ -2881,7 +2881,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		}
 		m_texts[0]->FUN_004b3b10(id, 0, 0);
 		m_texts[7]->FUN_004b3b10(0x1c, 0, 0);
-		cMenuChoice2* ch = (cMenuChoice2*) FUN_00420c80(1);
+		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset + 0.04f;
@@ -2915,7 +2915,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 		}
 		m_texts[0]->FUN_004b3b10(id, 0, 0);
 		m_texts[g_unk0x554450 != 0 ? 7 : 8]->FUN_004b3b10(0x1c, 0, 0);
-		cMenuChoice2* ch = (cMenuChoice2*) FUN_00420c80(1);
+		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset + 0.06f;
@@ -2929,7 +2929,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 	case 0x2b: {
 		m_unk0x1b0 = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(0x83, 0, 0);
-		cMenuChoice2* ch = (cMenuChoice2*) FUN_00420c80(1);
+		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + titleGap + titleOffset + 0.08f;
@@ -2957,7 +2957,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 			if (gpRaceData->m_unk0x1a70[0] < gpRaceData->m_unk0x1a6c) {
 				m_texts[0]->FUN_004b3b10(0x13f, 0, 0);
 			}
-			cMenuPair* page = (cMenuPair*) FUN_00420c80(2);
+			cPostRaceInfo* page = (cPostRaceInfo*) FUN_00420c80(2);
 			if (page != 0) {
 				sVec2 at = m_unk0x1b0;
 				at.m_y = rowGap * 3.0f + at.m_y + titleGap + titleOffset + 0.1f;
@@ -3001,7 +3001,7 @@ void cFrontEnd::FUN_0041dec0(int p_screen, int p_selected)
 	case 0x2e: {
 		m_unk0x1b0 = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(0x19, 0, 0);
-		cMenuChoice2* ch = (cMenuChoice2*) FUN_00420c80(1);
+		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + titleGap + titleOffset + 0.06f;
@@ -3104,17 +3104,17 @@ struct sFeProfileCopy {
 // The "accept" action of the front-end menus: switches on the current screen and the selected item.
 // Returns 1 when something happened (the menus then swallow the click).
 // FUNCTION: LEGORACERS2 0x420d30
-int cFrontEnd::FUN_00420d30()
+int cMenuManager::FUN_00420d30()
 {
 	if (m_depth == 0) {
 		return 0;
 	}
 	int result = 1;
-	// 0x406cd0 is the folded `return 1`; the original calls it as the attract mode's own method (cAttractMode, attractmode.cpp).
-	cAttractMode* A = (cAttractMode*) g_unk0x554470->m_unk0x78;
+	// 0x406cd0 is the folded `return 1`; the original calls it as the attract mode's own method (cDemoManager, attractmode.cpp).
+	cDemoManager* A = (cDemoManager*) g_unk0x554470->m_unk0x78;
 	int item = Selected(m_depth);
 	sFeNetState* net;
-	sWideName buf;
+	sPlayerName buf;
 	switch (Level(m_depth).m_screen) {
 	case 0:
 		switch (item) {
@@ -3574,7 +3574,7 @@ int cFrontEnd::FUN_00420d30()
 			break;
 		case 2:
 			if (gpRaceData->m_unk0x1a6c > 0) {
-				cMenuList* list = (cMenuList*) m_pages[17];
+				cLeagueTracks* list = (cLeagueTracks*) m_pages[17];
 				if ((m_unk0x1e0 & 1) != 0) {
 					int slot = list->m_selected;
 					gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a6c - 1;
@@ -3585,7 +3585,7 @@ int cFrontEnd::FUN_00420d30()
 						slot++;
 					}
 					int changed;
-					((cMenuList*) m_pages[17])->VTable0x10(&changed, &sFeInputClear());
+					((cLeagueTracks*) m_pages[17])->VTable0x10(&changed, &sFeInputClear());
 				} else {
 					list->FUN_00416fe0(1);
 					FUN_00422f50(0);
@@ -3610,7 +3610,7 @@ int cFrontEnd::FUN_00420d30()
 			break;
 		case 3:
 			if (gpRaceData->m_unk0x1a6c > 0) {
-				cMenuList* list = (cMenuList*) m_pages[17];
+				cLeagueTracks* list = (cLeagueTracks*) m_pages[17];
 				if ((m_unk0x1e0 & 1) != 0) {
 					gpRaceData->m_unk0x1a70[0] = list->m_selected;
 					FUN_0041dbf0(0x1b, 0, 0);
@@ -3652,7 +3652,7 @@ int cFrontEnd::FUN_00420d30()
 					g_unk0x53ee64[gpRaceData->m_kind[gpRaceData->m_unk0x1a6c] * 5 + gpRaceData->m_item[gpRaceData->m_unk0x1a6c]];
 				gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a6c + 1;
 				int changed2;
-				((cMenuList*) m_pages[17])->VTable0x10(&changed2, &sFeInputClear());
+				((cLeagueTracks*) m_pages[17])->VTable0x10(&changed2, &sFeInputClear());
 			}
 			if (gpRaceData->m_unk0x1a6c >= 10) {
 				Selected(m_depth) = 0;

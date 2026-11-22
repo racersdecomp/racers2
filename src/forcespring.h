@@ -15,9 +15,9 @@
 
 // VTABLE: LEGORACERS2 0x536ca4
 // SIZE 0xcc
-class cForceConstraint : public cUnk0x5368e0 {
+class cForceContact : public cUnk0x5368e0 {
 public:
-	cForceConstraint() {}
+	cForceContact() {}
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x04() { return 1; } // 0x403920
 	virtual int FUN_004fba30();            // slot 2: set up (returns 0)
@@ -50,19 +50,19 @@ public:
 // List of constraints, one global instance at 0x67dd40 (constructed at 0x4e66c9). Vtable 0x536c50.
 // The name is a guess.
 // VTABLE: LEGORACERS2 0x536c50
-class cForceList : public cObject {
+class cContactForceController : public cObject {
 public:
 	// Inline: the original has no out-of-line constructor. 0x4e66c0 is g_forceList's compiler-generated
 	// dynamic initialiser (this constructor inlined, absolute this = 0x67dd40), which the CRT calls with
 	// no this; a thiscall constructor annotated there made the hook harness construct at ecx garbage.
-	cForceList() : cObject(14, 0, 0), m_count(0) {}
+	cContactForceController() : cObject(14, 0, 0), m_count(0) {}
 	virtual int VTable0x50(); // 0x4e6730: size getter
 	void FUN_004fbe50();                                           // empty the list
 	void FUN_004fbe60(sContact* p_contacts, int p_count);   // add constraints for the contacts
 	int VTable0x20();  // 0x4fbf90: slot 3 of every constraint
 	int VTable0x24();  // 0x4fbf50: slot 2 of every constraint
 
-	cForceConstraint m_constraints[0x80]; // 0x58
+	cForceContact m_constraints[0x80]; // 0x58
 	int m_count;                           // 0x6658
 };
 

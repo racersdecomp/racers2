@@ -73,7 +73,7 @@ cObject* cRaceStartPosFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x40ed60
-void cStartLightSet::FUN_0040ed60()
+void cStartLights::FUN_0040ed60()
 {
 	int i;
 
@@ -94,7 +94,7 @@ void cStartLightSet::FUN_0040ed60()
 }
 
 // FUNCTION: LEGORACERS2 0x40edb0
-int cStartLightSet::FUN_0040edb0()
+int cStartLights::FUN_0040edb0()
 {
 	if (m_count >= 6) {
 		unsigned int red = 0xffff0000;
@@ -148,10 +148,10 @@ int cStartLightSet::FUN_0040edb0()
 }
 
 // FUNCTION: LEGORACERS2 0x40ef50
-void cStartLightSet::FUN_0040ef50()
+void cStartLights::FUN_0040ef50()
 {
 	if (m_flag == 1 && m_nodes[0]) {
-		int dist = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&m_nodes[0]->m_unk0x10);
+		int dist = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_nodes[0]->m_unk0x10);
 
 		if (m_count == 6 && (float) dist + 10.0f > 0.1f) {
 			sCameraFrustum* frustum = &gpCurrentCamera->m_unk0x270[0];
@@ -169,35 +169,35 @@ void cStartLightSet::FUN_0040ef50()
 				}
 			}
 
-			cUnk0x549dfcView* renderer = (cUnk0x549dfcView*) gpRenderer;
-			renderer->m_unk0x7c->VTable0x00(4, 0, (sModelMesh*) this, dist);
+			cRenderer* renderer = (cRenderer*) gpRenderer;
+			renderer->m_unk0x7c->VTable0x00(4, 0, (cRenderGroup*) this, dist);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x40f010
-void cStartLightSet::FUN_0040f010(int p_unused)
+void cStartLights::FUN_0040f010(int p_unused)
 {
 	sUnk0x67a318Node** p = m_nodes;
 
 	if (*p) {
-		((cUnk0x549dfcView*) gpRenderer)->VTable0x124(5);
+		((cRenderer*) gpRenderer)->VTable0x124(5);
 		float size = (*p)->m_unk0x38;
 		float unk = (*p)->m_unk0x34;
-		((cUnk0x549dfcView*) gpRenderer)->VTable0x144((*p)->m_unk0x20.m_unk0x00, (*p)->m_unk0x48, size, unk);
+		((cRenderer*) gpRenderer)->VTable0x144((*p)->m_unk0x20.m_unk0x00, (*p)->m_unk0x48, size, unk);
 
 		for (int i = 0; i < m_count; i++, p++) {
 			if (*p) {
-				((cUnk0x549dfcView*) gpRenderer)->VTable0x148(*p);
+				((cRenderer*) gpRenderer)->VTable0x148(*p);
 			}
 		}
 
-		((cUnk0x549dfcView*) gpRenderer)->VTable0x124(6);
+		((cRenderer*) gpRenderer)->VTable0x124(6);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x40f0a0
-void cStartLightSet::FUN_0040f0a0()
+void cStartLights::FUN_0040f0a0()
 {
 	sUnk0x67a318Node** p = m_nodes;
 
@@ -222,7 +222,7 @@ static inline void FUN_inline_SlSize(sUnk0x67a318Node* p_node, float p_size)
 }
 
 // FUNCTION: LEGORACERS2 0x40f0e0
-void cStartLightSet::FUN_0040f0e0()
+void cStartLights::FUN_0040f0e0()
 {
 	sVec3 ofs;
 	ofs.m_x = 0.0f;
@@ -275,17 +275,17 @@ void cStartLightSet::FUN_0040f0e0()
 }
 
 // FUNCTION: LEGORACERS2 0x40f320
-cStartLights::cStartLights(sObjectDesc* p_desc)
+cStartLightsManager::cStartLightsManager(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_unk0x58(0), m_lights(this), m_unk0x98(-1), m_unk0xa0(0), m_unk0xa4(0),
 	  m_unk0xa8(0)
 {
 }
 
 // SYNTHETIC: LEGORACERS2 0x40f3a0
-// cStartLights::`scalar deleting destructor'
+// cStartLightsManager::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x40f3c0
-cStartLights::~cStartLights()
+cStartLightsManager::~cStartLightsManager()
 {
 }
 
@@ -322,7 +322,7 @@ struct sSlLightDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x40f3d0
-void cStartLights::FUN_004a2f10()
+void cStartLightsManager::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		m_unk0xb0 = g_renderer->FUN_004c0b70("Game Data\\Common\\Effects\\Common\\Textures\\flare01.tga", 0, -1, 1, 1);
@@ -361,7 +361,7 @@ void cPointLight::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x40f790
-void cStartLights::FUN_004a2fe0()
+void cStartLightsManager::FUN_004a2fe0()
 {
 	cObject::FUN_004a2fe0();
 
@@ -373,14 +373,14 @@ void cStartLights::FUN_004a2fe0()
 		m_unk0xac = 0;
 	}
 
-	((cUnk0x549dfcView*) gpRenderer)->FUN_004c0ee0(m_unk0xb0, 1);
+	((cRenderer*) gpRenderer)->FUN_004c0ee0(m_unk0xb0, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x40f7e0
-void cStartLights::FUN_0040f7e0()
+void cStartLightsManager::FUN_0040f7e0()
 {
 	if (m_unk0xa0 == 0 && m_unk0xa4 == 0) {
-		cSoundManager* sound = FUN_004af2f0(1);
+		cPS2SoundInterface* sound = FUN_004af2f0(1);
 		sName24 name321("321");
 		sName24 nameGo("Go");
 		static sFileName s_file321 = sFileName("Game Data\\sounds\\common\\321.vag");
@@ -395,7 +395,7 @@ void cStartLights::FUN_0040f7e0()
 }
 
 // FUNCTION: LEGORACERS2 0x40fb70
-void cStartLights::FUN_0040fb70()
+void cStartLightsManager::FUN_0040fb70()
 {
 	cUnk0x4af2f0* sound = FUN_004af2f0(1);
 
@@ -421,7 +421,7 @@ struct sSlVec4B : public sVec4 {
 };
 
 // FUNCTION: LEGORACERS2 0x40fbc0
-void cStartLights::FUN_0040fbc0(int p_a)
+void cStartLightsManager::FUN_0040fbc0(int p_a)
 {
 	if (p_a == 0) {
 		m_unk0x8c[0] = g_renderer->FUN_004c06f0("LIGHT1");
@@ -475,15 +475,15 @@ struct sStartLightsColour : public sVec4 {
 };
 
 // Sets the brightness of the light set and updates its colour (virtual slot 0x04).
-inline void FUN_inline_SetLevel(cStartLights* p_this, float p_level)
+inline void FUN_inline_SetLevel(cStartLightsManager* p_this, float p_level)
 {
 	p_this->m_lights.m_unk0x28 = p_level;
-	cStartLightSet* lights = &p_this->m_lights;
+	cStartLights* lights = &p_this->m_lights;
 	lights->FUN_0040edb0();
 }
 
 // FUNCTION: LEGORACERS2 0x40fdd0
-int cStartLights::VTable0x18(float p_time)
+int cStartLightsManager::VTable0x18(float p_time)
 {
 	m_unk0xb4 = 1.0f;
 	if (m_unk0xa8 == 0) {
@@ -561,7 +561,7 @@ int cStartLights::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x410040
-void cStartLights::FUN_00410040()
+void cStartLightsManager::FUN_00410040()
 {
 	m_unk0x98 = -1;
 	FUN_00410090(0, 0);
@@ -583,7 +583,7 @@ struct sSlVec4C : public sVec4 {
 };
 
 // FUNCTION: LEGORACERS2 0x410090
-void cStartLights::FUN_00410090(int p_which, int p_mode)
+void cStartLightsManager::FUN_00410090(int p_which, int p_mode)
 {
 	sVec4 col;
 
@@ -617,7 +617,7 @@ void cStartLights::FUN_00410090(int p_which, int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x410280
-float cStartLights::FUN_00410280()
+float cStartLightsManager::FUN_00410280()
 {
 	if (m_unk0x98 == -1) {
 		return -1.0f;
@@ -646,38 +646,38 @@ float cStartLights::FUN_00410280()
 }
 
 // FUNCTION: LEGORACERS2 0x410330
-void cStartLights::FUN_004aa790()
+void cStartLightsManager::FUN_004aa790()
 {
 	m_lights.FUN_0040ef50();
 }
 
 
 // FUNCTION: LEGORACERS2 0x410340
-cStartLightsManager::cStartLightsManager(sObjectDesc* p_desc)
+cStartOfRace::cStartOfRace(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_state(6), m_time(0), m_lights(0)
 {
 }
 
 // SYNTHETIC: LEGORACERS2 0x410390
-// cStartLightsManager::`scalar deleting destructor'
+// cStartOfRace::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x4103b0
-cStartLightsManager::~cStartLightsManager()
+cStartOfRace::~cStartOfRace()
 {
 }
 
-inline cStartLights* FUN_inline_NewStartLights(sObjectDescHeader p_desc)
+inline cStartLightsManager* FUN_inline_NewStartLights(sObjectDescHeader p_desc)
 {
-	return new cStartLights((sObjectDesc*) &p_desc);
+	return new cStartLightsManager((sObjectDesc*) &p_desc);
 }
 
 // FUNCTION: LEGORACERS2 0x4103c0
-void cStartLightsManager::FUN_004a2f10()
+void cStartOfRace::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		sObjectDescHeader head(2, sName24("Start Lights Manager"), sName24(g_unk0x553888));
 		sObjectDescHeader desc = head;
-		m_lights = new cStartLights((sObjectDesc*) &desc);
+		m_lights = new cStartLightsManager((sObjectDesc*) &desc);
 	}
 
 	cObject::FUN_004a2f10();
@@ -687,7 +687,7 @@ void cStartLightsManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x410470
-void cStartLightsManager::FUN_004a2fe0()
+void cStartOfRace::FUN_004a2fe0()
 {
 	m_lights->FUN_004a2fe0();
 	if (m_lights) {
@@ -698,7 +698,7 @@ void cStartLightsManager::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x4104a0
-int cStartLightsManager::VTable0x18(float p_time)
+int cStartOfRace::VTable0x18(float p_time)
 {
 	int result = 1;
 	int i;
@@ -706,7 +706,7 @@ int cStartLightsManager::VTable0x18(float p_time)
 	switch (m_state) {
 	case 0:
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			cAIObject* player = (cAIObject*) gpRaceData->m_players[i];
+			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
 			player->VTable0x7c(0);
 			player->VTable0x74(1);
 		}
@@ -742,7 +742,7 @@ int cStartLightsManager::VTable0x18(float p_time)
 	case 2:
 		if (((cCutscene*) m_unk0x64)->FUN_004801c0() == 0) {
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				cAIObject* player = (cAIObject*) gpRaceData->m_players[i];
+				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
 				if (player->m_unk0xa8) {
 					player->m_unk0xac = 1;
 				}
@@ -760,7 +760,7 @@ int cStartLightsManager::VTable0x18(float p_time)
 			m_state = 4;
 			m_time = 0.0f;
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				((cAIObject*) gpRaceData->m_players[i])->FUN_00449730();
+				((cLegoRacer*) gpRaceData->m_players[i])->FUN_00449730();
 			}
 
 			break;
@@ -768,7 +768,7 @@ int cStartLightsManager::VTable0x18(float p_time)
 		break;
 	case 4:
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-			cAIObject* player = (cAIObject*) gpRaceData->m_players[i];
+			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
 			float* t = (float*) ((char*) player + 0x124);
 			if (*t == 0.0f) {
 				if (player->FUN_0044a4f0(0)->m_flags & 1) {
@@ -784,8 +784,8 @@ int cStartLightsManager::VTable0x18(float p_time)
 
 		if (m_lights->m_unk0x98 >= 4) {
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				((cAIObject*) gpRaceData->m_players[i])->FUN_004496a0(0);
-				cAIObject* player = (cAIObject*) gpRaceData->m_players[i];
+				((cLegoRacer*) gpRaceData->m_players[i])->FUN_004496a0(0);
+				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
 				float t = *(float*) ((char*) player + 0x124);
 				if (t > 0.0f) {
 					player->VTable0x6c(t);
@@ -812,14 +812,14 @@ int cStartLightsManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4107b0
-void cStartLightsManager::FUN_004107b0()
+void cStartOfRace::FUN_004107b0()
 {
 	m_state = 6;
 	m_lights->FUN_00410040();
 }
 
 // FUNCTION: LEGORACERS2 0x4107c0
-void cStartLightsManager::FUN_004107c0()
+void cStartOfRace::FUN_004107c0()
 {
 	g_unk0x5543f8.FUN_004086e0();
 	int v = g_unk0x554474->m_unk0x60;
@@ -827,7 +827,7 @@ void cStartLightsManager::FUN_004107c0()
 }
 
 // FUNCTION: LEGORACERS2 0x410810
-int cStartLightsManager::FUN_00410810()
+int cStartOfRace::FUN_00410810()
 {
 	char buf[16];
 
@@ -841,7 +841,7 @@ int cStartLightsManager::FUN_00410810()
 		if (gpRaceData->m_unk0x10 == 5) {
 			// The save game is fetched before the argument is evaluated (a pointer value, as an accessor
 			// returns one): the game pointer is then live across the ecx load and cannot share it.
-			cSaveGame* save = g_unk0x554484;
+			cStoryManager* save = g_unk0x554484;
 			if (save->FUN_00411c80(gpRaceData->m_unk0x0c) == 0) {
 				return (int) FUN_0047f990("boss_intro");
 			}

@@ -21,7 +21,7 @@ typedef cTextBox cUnk0x438fd0Bubble;
 // It is textbox.h's cTextBoxManager (w/u16).
 typedef cTextBoxManager cUnk0x55448c;
 
-// The HUD manager g_unk0x554480 (cHudManager, hud.h), the localisation g_unk0x55446c: gmglobals.h.
+// The HUD manager g_unk0x554480 (cHUDManager, hud.h), the localisation g_unk0x55446c: gmglobals.h.
 
 // Tables of voice sample indices per speaker (data at 0x543c14 - 0x543d38).
 extern int g_unk0x543c14[];
@@ -105,10 +105,10 @@ struct sVoiceSoundDesc {
 
 // SIZE 0x70
 // VTABLE: LEGORACERS2 0x532628
-class cVoicePlayer : public cObject {
+class cNPCTextManager : public cObject {
 public:
-	cVoicePlayer(sObjectDesc* p_desc);                 // 0x45f9e0, out of line
-	~cVoicePlayer();                                   // 0x45fa50 (deleting destructor 0x45fa30)
+	cNPCTextManager(sObjectDesc* p_desc);                 // 0x45f9e0, out of line
+	~cNPCTextManager();                                   // 0x45fa50 (deleting destructor 0x45fa30)
 	int VTable0x50();                                  // 0x45fa20
 	void FUN_004a2f10();                               // slot 4 (0x45fa60)
 	int VTable0x18(float p_time);                      // slot 6 (0x45fa80)

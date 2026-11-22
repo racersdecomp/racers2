@@ -6,7 +6,7 @@
 #include <math.h>
 
 // FUNCTION: LEGORACERS2 0x509a40
-void sSphere::FUN_00509a40(const cUnk0x4f50e0* p_placement)
+void scSphere::FUN_00509a40(const cUnk0x4f50e0* p_placement)
 {
 	p_placement->FUN_inline_Transform(m_centre);
 }
@@ -20,7 +20,7 @@ static inline void FUN_inline_SphereAddScaled(sVec3& p_out, const sVec3& p_v, fl
 }
 
 // FUNCTION: LEGORACERS2 0x509600
-int sSphere::FUN_00509600(const sSphere* p_other)
+int scSphere::FUN_00509600(const scSphere* p_other)
 {
 	float d = m_centre.m_x - p_other->m_centre.m_x;
 	float dy = m_centre.m_y - p_other->m_centre.m_y;
@@ -59,7 +59,7 @@ int sSphere::FUN_00509600(const sSphere* p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x509760
-int sSphere::FUN_00509760(const sVec3* p_origin, const sVec3* p_dir, sContact* p_contact)
+int scSphere::FUN_00509760(const sVec3* p_origin, const sVec3* p_dir, sContact* p_contact)
 {
 	sVec3 d = *p_origin;
 	float dx = d.m_x - m_centre.m_x;
@@ -97,7 +97,7 @@ int sSphere::FUN_00509760(const sVec3* p_origin, const sVec3* p_dir, sContact* p
 }
 
 // FUNCTION: LEGORACERS2 0x509920
-float sSphere::FUN_00509920(const sVec3* p_origin, const sVec3* p_dir)
+float scSphere::FUN_00509920(const sVec3* p_origin, const sVec3* p_dir)
 {
 	sVec3 d = m_centre;
 	float dx = d.m_x - p_origin->m_x;

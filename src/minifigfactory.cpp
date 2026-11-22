@@ -5,7 +5,7 @@
 // Static initialisers: 0x43c3a0/0x43c3b0 (2 pi, maths.h), 0x43c3c0/0x43c3d0, 0x43c3e0/0x43c3f0,
 // 0x43c410/0x43c420 (gamestatics.h), 0x43c440/0x43c450 (g_unk0x56cc30), 0x43c580/0x43c590 (factory).
 
-// Parameters of a cMiniFig in its object description (overlaying sPlacementDesc).
+// Parameters of a cLegoMiniFig in its object description (overlaying sPlacementDesc).
 struct sMiniFigParams {
 	int m_character; // 0x34 index into g_unk0x541f10
 	sVec3 m_unk0x38; // 0x38
@@ -75,10 +75,10 @@ const char* g_unk0x541f10[] = {
 sMiniFigDesc g_unk0x56cc30(0, 6, 0, 0, 0, g_noname);
 
 // FUNCTION: LEGORACERS2 0x43c470
-cObject* cMiniFigFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterMiniFig::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	int result;
-	cUnk0x554494* db = g_unk0x554494;
+	cBodypartManager* db = g_unk0x554494;
 	const char* name = g_unk0x541f10[((sMiniFigParams*) &p_desc->m_placement)->m_character];
 
 	g_unk0x56cc30.m_layer = (unsigned char) (p_desc->m_flags >> 5);
@@ -94,7 +94,7 @@ cObject* cMiniFigFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 		g_unk0x56cc30.m_unk0x40 = result == 1 ? -1 : -2;
 	}
 
-	cMiniFig* fig = new cMiniFig(&g_unk0x56cc30);
+	cLegoMiniFig* fig = new cLegoMiniFig(&g_unk0x56cc30);
 	sMiniFigParams* params = (sMiniFigParams*) &p_desc->m_placement;
 	(sVec3&) fig->m_unk0xbc = params->m_unk0x38;
 	(sQuat&) fig->m_unk0xc8 = params->m_unk0x44;
@@ -102,7 +102,7 @@ cObject* cMiniFigFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 }
 
 // GLOBAL: LEGORACERS2 0x56ccb0
-cMiniFigFactory g_miniFigFactory = cMiniFigFactory("cMiniFig");
+cRegisterMiniFig g_miniFigFactory = cRegisterMiniFig("cMiniFig");
 
 // GLOBAL: LEGORACERS2 0x541fec
 cObjectFactory* g_unk0x541fec = &g_miniFigFactory;

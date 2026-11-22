@@ -45,7 +45,7 @@ public:
 	void VTable0x34(int p_unused); // 0x479ac0 draw
 
 	sShootingStarsDesc m_params;   // 0x58
-	sModelMesh* m_mesh;            // 0x94
+	cRenderGroup* m_mesh;            // 0x94
 	sShootingStar* m_stars;        // 0x98
 	sVec3 m_dir;                   // 0x9c direction the streaks move in
 	int m_material;                // 0xa8

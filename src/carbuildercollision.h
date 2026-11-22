@@ -1,7 +1,7 @@
 #ifndef CARBUILDERCOLLISION_H
 #define CARBUILDERCOLLISION_H
 
-class cUniqueBricks;
+class cLegoUniqueBlocks;
 
 // Size of a brick in collision cells. Only three bytes are used, but it is copied as a dword.
 // SIZE 0x04
@@ -27,20 +27,20 @@ struct sBrickCollisionHeader {
 	sBrickCell m_size; // 0x08
 };
 
-// Collision data of every brick of a cUniqueBricks list, read from the bricks' .BCD files into one
+// Collision data of every brick of a cLegoUniqueBlocks list, read from the bricks' .BCD files into one
 // buffer ("Memory for storing car builder collision data"). The name is a guess.
 // SIZE 0x100c
-class cCarBuilderCollision {
+class cBrickCollisionData {
 public:
-	cCarBuilderCollision(cUniqueBricks* p_bricks);
-	~cCarBuilderCollision();
+	cBrickCollisionData(cLegoUniqueBlocks* p_bricks);
+	~cBrickCollisionData();
 
 	static void FUN_00403530(sBrickCell* p_size, sBrickCell* p_out, sBrickCell* p_in, int p_rot);
 	void FUN_004035d0();
 	unsigned char* FUN_004036d0(int p_brick, int p_rot, sBrickCell* p_cell);
 	unsigned char FUN_00403770(int p_brick, int p_rot, sBrickCell* p_cell);
 
-	cUniqueBricks* m_bricks;                  // 0x00
+	cLegoUniqueBlocks* m_bricks;                  // 0x00
 	char* m_buffer;                           // 0x04
 	int m_count;                              // 0x08
 	sBrickCollisionHeader* m_headers[0x200];  // 0x0c

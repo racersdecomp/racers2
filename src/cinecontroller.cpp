@@ -37,18 +37,18 @@ float g_unk0x56f994 = 1.0f / g_unk0x543634;
 float g_unk0x56f99c = 1.0f / g_unk0x532484;
 
 // FUNCTION: LEGORACERS2 0x45c330
-cCineController::cCineController()
+cCinematicGameInterfaceLR2::cCinematicGameInterfaceLR2()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x45c360
-int cCineController::VTable0x0c()
+int cCinematicGameInterfaceLR2::VTable0x0c()
 {
 	return gpRaceData->m_unk0x00 == 1 ? 2 : 1;
 }
 
 // FUNCTION: LEGORACERS2 0x45c370
-int cCineController::VTable0x10(int p_slot)
+int cCinematicGameInterfaceLR2::VTable0x10(int p_slot)
 {
 	return g_unk0x5544dc[p_slot];
 }
@@ -56,12 +56,12 @@ int cCineController::VTable0x10(int p_slot)
 // Fill p_entries with one candidate shot per player: the player's car is the followed object, the
 // priority comes from the AI object (at least 8 for the player the slot belongs to).
 // FUNCTION: LEGORACERS2 0x45c380
-int cCineController::VTable0x14(int p_slot, int p_count, void* p_entries)
+int cCinematicGameInterfaceLR2::VTable0x14(int p_slot, int p_count, void* p_entries)
 {
 	float extra = (FUN_004b99b0()->m_float1.FUN_inline_Next() - 1.0f) * 3.0f;
 	sCineEntry* entry = (sCineEntry*) p_entries;
 	for (int i = 0; i < gpRaceData->m_count; i++) {
-		cAIObject* player = (cAIObject*) gpRaceData->m_players[i];
+		cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
 		entry[i] = g_unk0x56fa28;
 		int priority = player->FUN_0044a870();
 		if (p_slot == *(int*) ((char*) player + 0x58) && priority < 8) {
@@ -83,4 +83,4 @@ int cCineController::VTable0x14(int p_slot, int p_count, void* p_entries)
 }
 
 // SYNTHETIC: LEGORACERS2 0x45c340
-// cCineController::`scalar deleting destructor'
+// cCinematicGameInterfaceLR2::`scalar deleting destructor'

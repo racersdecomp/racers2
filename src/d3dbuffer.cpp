@@ -399,7 +399,7 @@ void cDisplay::FUN_004e9db0(sVertexBufferInfo* p_info)
 		p_info->m_unk0x07 |= 2;
 	}
 
-	FUN_004e24f0((sMaterialDesc*) p_info); // sVertexBufferInfo is the head of a sModelMesh / sMaterialDesc
+	FUN_004e24f0((sMaterialDesc*) p_info); // sVertexBufferInfo is the head of a cRenderGroup / sMaterialDesc
 }
 
 // FUNCTION: LEGORACERS2 0x4e9e10
@@ -605,7 +605,7 @@ int sD3DVertexBuffer::FUN_004ea080(int p_flags, int p_count, int p_texCount, int
 	m_remaining = size;
 	m_used = 0;
 	FUN_0049a760()->VTable0x58();
-	cMemManager* memManager = cMemManager::GetInstance();
+	cMemorySystem* memManager = cMemorySystem::GetInstance();
 	m_local = memManager->Alloc(m_size, "Local copy of vertex buffer");
 	return 1;
 }
@@ -691,7 +691,7 @@ void sD3DVertexBuffer::FUN_004ea2f0()
 		if (--m_refs < 1) {
 			FUN_004ea340();
 			FUN_0049a760()->VTable0x58();
-			cMemManager* memManager = cMemManager::GetInstance();
+			cMemorySystem* memManager = cMemorySystem::GetInstance();
 			memManager->Free(m_local);
 			m_local = 0;
 			m_flags.m_used = 0;
@@ -715,7 +715,7 @@ int sD3DAlloc::FUN_004ea360(int p_size)
 	m_remaining = p_size;
 	m_total = p_size;
 	FUN_0049a760()->VTable0x58();
-	m_base = cMemManager::GetInstance()->Alloc(p_size, "D3D buffer allocation");
+	m_base = cMemorySystem::GetInstance()->Alloc(p_size, "D3D buffer allocation");
 	m_cursor = m_base;
 	return 1;
 }
@@ -735,7 +735,7 @@ void sD3DAlloc::FUN_004ea3e0()
 	if (m_base) {
 		if (--m_count < 1) {
 			FUN_0049a760()->VTable0x58();
-			cMemManager* memManager = cMemManager::GetInstance();
+			cMemorySystem* memManager = cMemorySystem::GetInstance();
 			memManager->Free(m_base);
 			m_base = 0;
 		}

@@ -37,12 +37,12 @@ struct sAnmEntry {
 };
 
 // SIZE 0xa404
-class cAnmCache {
+class cAnimHandler {
 public:
-	cAnmCache();
-	~cAnmCache();
+	cAnimHandler();
+	~cAnimHandler();
 
-	static cAnmCache* FUN_004f63c0(); // acquire the shared instance
+	static cAnimHandler* FUN_004f63c0(); // acquire the shared instance
 	static void FUN_004f6410();       // release it
 
 	int FUN_004f64d0(const char* p_path, const sName24* p_name, int p_load); // find or add, returns the index or -1
@@ -64,10 +64,10 @@ struct sAnimPose {
 
 // One animation track of the animation master (0x4f6840 - ..., not decompiled; stubs.cpp).
 // SIZE 0x34
-class cAnimTrack {
+class cAnimPlayer {
 public:
-	cAnimTrack(int p_numBones); // 0x4f6840
-	~cAnimTrack();              // 0x4f68a0
+	cAnimPlayer(int p_numBones); // 0x4f6840
+	~cAnimPlayer();              // 0x4f68a0
 	void FUN_004f68c0(sAnmEntry* p_anim, float p_a, float p_b); // start an animation
 	void FUN_004f68f0(float p_dt, int p_flag);                   // advance
 	void FUN_004f6dc0();

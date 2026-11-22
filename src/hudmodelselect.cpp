@@ -6,13 +6,13 @@ static const float c_pi = 3.1415927f;
 #include "hudmodelselect.h"
 #include "carbrickdisplay.h"
 
-// cHudView is a cCarBrickDisplay (carbrickdisplay.h).
-inline void cHudView::FUN_0046a2e0() { ((cCarBrickDisplay*) this)->FUN_0046a2e0(); }
-inline void cHudView::FUN_0046a4a0() { ((cCarBrickDisplay*) this)->FUN_0046a4a0(); }
-inline void cHudView::FUN_0046a880() { ((cCarBrickDisplay*) this)->FUN_0046a880(); }
+// cHudView is a cCarDisplay (carbrickdisplay.h).
+inline void cHudView::FUN_0046a2e0() { ((cCarDisplay*) this)->FUN_0046a2e0(); }
+inline void cHudView::FUN_0046a4a0() { ((cCarDisplay*) this)->FUN_0046a4a0(); }
+inline void cHudView::FUN_0046a880() { ((cCarDisplay*) this)->FUN_0046a880(); }
 inline void cHudView::FUN_0046a8e0(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a)
 {
-	((cCarBrickDisplay*) this)->FUN_0046a8e0((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a);
+	((cCarDisplay*) this)->FUN_0046a8e0((sCarBrickData*) p_model, (sVec3*) p_pos, p_rot, p_a);
 }
 
 // 0x42b3a0 (jmp thunk) / 0x42b3b0: compiler-generated dynamic initialiser of this unit's copy of
@@ -49,7 +49,7 @@ sHudVec4 g_unk0x56b9a8(0.5f, 0.5f, 0.5f, 1.0f);
 sHudVec3 g_unk0x56ba00 = sHudVec3(-0.707f, 0.0f, -0.707f);
 
 // FUNCTION: LEGORACERS2 0x42b690
-cHudModelSelect::cHudModelSelect()
+cCarSelect::cCarSelect()
 	: cHudWidget(-1), m_cameraHandle(-1), m_unk0x48(0), m_count(0), m_current(0), m_camera(0),
 	  m_view(0), m_scene(0), m_sceneHandle(-1), m_size(0.0f, 0.0f), m_pos(0.0f, 0.0f)
 {
@@ -60,7 +60,7 @@ cHudModelSelect::cHudModelSelect()
 }
 
 // FUNCTION: LEGORACERS2 0x42b710
-void cHudModelSelect::VTable0x04(sFont* p_font)
+void cCarSelect::VTable0x04(cFont* p_font)
 {
 	m_font = p_font;
 	cHudView* view = new cHudView;
@@ -69,7 +69,7 @@ void cHudModelSelect::VTable0x04(sFont* p_font)
 }
 
 // FUNCTION: LEGORACERS2 0x42b770
-void cHudModelSelect::VTable0x08()
+void cCarSelect::VTable0x08()
 {
 	if (m_cameraHandle != -1) {
 		g_unk0x554470->FUN_00429130((cObject**) &m_camera, m_cameraHandle);
@@ -82,7 +82,7 @@ void cHudModelSelect::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x42b7c0
-void cHudModelSelect::FUN_0042b7c0(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
+void cCarSelect::FUN_0042b7c0(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int p_build, int p_wrap)
 {
 	FUN_00419740();
 	m_id = p_id;
@@ -114,14 +114,14 @@ void cHudModelSelect::FUN_0042b7c0(int p_id, sHudVec2* p_pos, float p_scale, int
 }
 
 // FUNCTION: LEGORACERS2 0x42b900
-void cHudModelSelect::FUN_0042b900(sHudModel* p_model)
+void cCarSelect::FUN_0042b900(sHudModel* p_model)
 {
 	m_models[m_count] = p_model;
 	m_count = m_count + 1;
 }
 
 // FUNCTION: LEGORACERS2 0x42b920
-void cHudModelSelect::FUN_0042b920(int p_index)
+void cCarSelect::FUN_0042b920(int p_index)
 {
 	m_current = p_index;
 	sQuat rot;
@@ -131,7 +131,7 @@ void cHudModelSelect::FUN_0042b920(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x42b990
-int cHudModelSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
+int cCarSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
 {
 	*p_out = -1;
 	if (!m_unk0x48) {
@@ -175,7 +175,7 @@ int cHudModelSelect::VTable0x10(int* p_out, sInputDeviceRecord* p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x42baa0
-void cHudModelSelect::VTable0x0c()
+void cCarSelect::VTable0x0c()
 {
 	if (!m_unk0x48) {
 		FUN_00419910();
@@ -192,7 +192,7 @@ void cHudModelSelect::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x42bb00
-void cHudModelSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
+void cCarSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 {
 	float* p_a = (float*) p_min;
 	float* p_b = (float*) p_max;
@@ -212,7 +212,7 @@ void cHudModelSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 }
 
 // FUNCTION: LEGORACERS2 0x42bb90
-void cHudModelSelect::VTable0x00()
+void cCarSelect::VTable0x00()
 {
 	sHudVec2 min;
 	sHudVec2 max;
@@ -245,14 +245,14 @@ void cHudModelSelect::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x42bc90
-int cHudModelSelect::FUN_0042bc90(sHudModel** p_out)
+int cCarSelect::FUN_0042bc90(sHudModel** p_out)
 {
 	*p_out = m_models[m_current];
 	return m_current;
 }
 
 // FUNCTION: LEGORACERS2 0x42bcb0
-void cHudModelSelect::FUN_0042bcb0()
+void cCarSelect::FUN_0042bcb0()
 {
 	if (m_sceneHandle == -1) {
 		m_sceneHandle = g_unk0x554470->FUN_00429220((cObject**) &m_scene);
@@ -282,7 +282,7 @@ void cHudModelSelect::FUN_0042bcb0()
 }
 
 // FUNCTION: LEGORACERS2 0x42bea0
-void cHudModelSelect::FUN_0042bea0()
+void cCarSelect::FUN_0042bea0()
 {
 	if (m_sceneHandle != -1) {
 		g_unk0x554470->FUN_00429280((cObject**) &m_scene, m_sceneHandle);
@@ -298,7 +298,7 @@ void cHudModelSelect::FUN_0042bea0()
 }
 
 // FUNCTION: LEGORACERS2 0x42bf00
-void cHudModelSelect::FUN_0042bf00(sHudVec2* p_pos, sHudVec2* p_size)
+void cCarSelect::FUN_0042bf00(sHudVec2* p_pos, sHudVec2* p_size)
 {
 	sHudVec3 target;
 	sHudVec3 eye;

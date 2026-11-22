@@ -33,7 +33,7 @@ const int g_inputKeysB[9] = { 0x0, 0x4, 0x5, 0x2, 0x6, 0x7, 0x8, 0x1, 0x3 };
 // of g_inputKeysB, keyboard = the arrow keys, enter, escape and keypad keys of g_inputKeysA,
 // mouse = two axes and 12 buttons.
 // FUNCTION: LEGORACERS2 0x42af70
-void cInputState::FUN_0042af70()
+void cSecondaryControls::FUN_0042af70()
 {
 	cHudResources* game = g_unk0x554470;
 	int device;
@@ -132,20 +132,20 @@ void cInputState::FUN_0042af70()
 }
 
 // FUNCTION: LEGORACERS2 0x42b1e0
-cInputState& cInputState::FUN_0042b1e0(int p_device)
+cSecondaryControls& cSecondaryControls::FUN_0042b1e0(int p_device)
 {
 	m_enabled |= 1 << p_device;
 	return *this;
 }
 
 // FUNCTION: LEGORACERS2 0x42b200
-int cInputState::FUN_0042b200(int p_device)
+int cSecondaryControls::FUN_0042b200(int p_device)
 {
 	return (m_enabled & (1 << p_device)) != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x42b220
-void cInputState::FUN_0042b220(int p_mask)
+void cSecondaryControls::FUN_0042b220(int p_mask)
 {
 	cHudResources* game = g_unk0x554470;
 	for (int i = 0; i < 4; i++) {
@@ -164,13 +164,13 @@ void cInputState::FUN_0042b220(int p_mask)
 }
 
 // FUNCTION: LEGORACERS2 0x42b2b0
-sInputDeviceRecord* cInputState::FUN_0042b2b0(int p_device)
+sInputDeviceRecord* cSecondaryControls::FUN_0042b2b0(int p_device)
 {
 	return &m_devices[p_device];
 }
 
 // FUNCTION: LEGORACERS2 0x42b2c0
-int cInputState::FUN_0042b2c0()
+int cSecondaryControls::FUN_0042b2c0()
 {
 	for (int i = 0; i < 4; i++) {
 		if (FUN_0042b200(i) && (m_devices[i].m_stickPressed != 0 || m_devices[i].m_pressed != 0)) {
@@ -181,7 +181,7 @@ int cInputState::FUN_0042b2c0()
 }
 
 // FUNCTION: LEGORACERS2 0x42b300
-int cInputState::FUN_0042b300()
+int cSecondaryControls::FUN_0042b300()
 {
 	if (!FUN_0042b200(2)) {
 		return 0;
@@ -193,7 +193,7 @@ int cInputState::FUN_0042b300()
 }
 
 // FUNCTION: LEGORACERS2 0x42b330
-unsigned int cInputState::FUN_0042b330()
+unsigned int cSecondaryControls::FUN_0042b330()
 {
 	unsigned int buttons = 0;
 	FUN_0042b220(-1);
@@ -206,7 +206,7 @@ unsigned int cInputState::FUN_0042b330()
 }
 
 // FUNCTION: LEGORACERS2 0x42b370
-int cInputState::FUN_0042b370(int p_set)
+int cSecondaryControls::FUN_0042b370(int p_set)
 {
 	const int* table = g_inputKeysB;
 	int n = 6;

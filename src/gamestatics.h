@@ -3,8 +3,8 @@
 
 #include "name.h"
 
-// Statics of a game header included by several game units (0x43c3a0 cMiniFig factory, 0x43c930
-// cImpactSounds, 0x43cd60 cReverbArea, ...): every including unit gets its own copies and the
+// Statics of a game header included by several game units (0x43c3a0 cLegoMiniFig factory, 0x43c930
+// cCollisionSFXManager, 0x43cd60 cReverbArea, ...): every including unit gets its own copies and the
 // initialisers below (a sName24 constructor call and two divisions). The header's real name and
 // purpose are unknown; so are the names of the values.
 // A unit that has named (annotated) its copy of the 0.25 constant / of its inverse defines

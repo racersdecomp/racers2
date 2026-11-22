@@ -91,7 +91,7 @@ public:
 	virtual void Sf0() = 0;
 	virtual void Sf4() = 0;
 	virtual void Sf8() = 0;
-	virtual void SFC(cTerrain2* p_terrain, void* p_out, sVec3* p_pos, int p_a, sModelMesh* p_mesh, int p_b) = 0;
+	virtual void SFC(cTerrain2* p_terrain, void* p_out, sVec3* p_pos, int p_a, cRenderGroup* p_mesh, int p_b) = 0;
 	virtual void* S100(int p_a, int p_b) = 0;
 };
 
@@ -138,11 +138,11 @@ typedef void (__cdecl* tAppPrint)(cApp* p_app, const char* p_format, ...);
 #define APP_PRINT(app) ((tAppPrint) (*(void***) (app))[0x10 / 4])
 
 // GLOBAL: LEGORACERS2 0x67bafc
-cUnk0x67bafc* g_unk0x67bafc;
+cOcclusionDeterminer* g_unk0x67bafc;
 
 // State shared between the member functions and the grid callbacks.
 // GLOBAL: LEGORACERS2 0x67b854
-cUnk0x67bafc* g_unk0x67b854;
+cOcclusionDeterminer* g_unk0x67b854;
 // GLOBAL: LEGORACERS2 0x67b858
 cTerrain2* gpTerrain;
 // GLOBAL: LEGORACERS2 0x67b85c
@@ -202,7 +202,7 @@ class cOwnedVertexBuffer : public cSourceVertexBuffer {
 public:
 	cOwnedVertexBuffer(unsigned short p_flags, short p_count) : cSourceVertexBuffer(p_flags, p_count, 0, 4)
 	{
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		m_data = (unsigned char*) mm->Alloc(m_count * m_stride, "cSourceVertexBuffer");
 		m_owned = 1;
 	}
@@ -217,7 +217,7 @@ inline void FUN_inline_DeleteVertexBuffer(cSourceVertexBuffer* p_buffer)
 {
 	if (p_buffer) {
 		if (p_buffer->m_owned && p_buffer->m_data) {
-			{ cMemManager* mm = cMemManager::GetInstance(); mm->Free(p_buffer->m_data); }
+			{ cMemorySystem* mm = cMemorySystem::GetInstance(); mm->Free(p_buffer->m_data); }
 		}
 		delete p_buffer;
 	}
@@ -239,7 +239,7 @@ inline int FUN_inline_LevelBytes(int p_width, int p_height, char p_level)
 }
 
 // FUNCTION: LEGORACERS2 0x4d2cb0
-cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSize, int p_generate)
+cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terrain, int p_maxSize, int p_generate)
 {
 	m_mesh = 0;
 	m_vbA = 0;
@@ -286,8 +286,8 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 	}
 
 	if (m_invisibleCount > 0) {
-		{ cMemManager* mm = cMemManager::GetInstance(); m_invisible = (sOcclusionGrid*) mm->Alloc(m_invisibleCount << 4, "List of invisible terrain grids"); }
-		{ cMemManager* mm = cMemManager::GetInstance(); m_visibleList = (int**) mm->Alloc(m_invisibleCount << 2, "List of invisible terrain grids"); }
+		{ cMemorySystem* mm = cMemorySystem::GetInstance(); m_invisible = (sOcclusionGrid*) mm->Alloc(m_invisibleCount << 4, "List of invisible terrain grids"); }
+		{ cMemorySystem* mm = cMemorySystem::GetInstance(); m_visibleList = (int**) mm->Alloc(m_invisibleCount << 2, "List of invisible terrain grids"); }
 
 		int count = 0;
 		int y;
@@ -382,8 +382,8 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		}
 		m_visSize = m_visSize * m_numRows;
 
-		{ cMemManager* mm = cMemManager::GetInstance(); m_rowsBase = (sOcclusionRow*) mm->Alloc(m_numLevels * m_numRows * 8, "Occlusion quad trees"); }
-		{ cMemManager* mm = cMemManager::GetInstance(); m_visData = (unsigned char*) mm->Alloc(m_visSize, "Occlusion quad tree visibility data"); }
+		{ cMemorySystem* mm = cMemorySystem::GetInstance(); m_rowsBase = (sOcclusionRow*) mm->Alloc(m_numLevels * m_numRows * 8, "Occlusion quad trees"); }
+		{ cMemorySystem* mm = cMemorySystem::GetInstance(); m_visData = (unsigned char*) mm->Alloc(m_visSize, "Occlusion quad tree visibility data"); }
 		{
 			int visBytes = m_visSize;
 			FILL_MEMORY(m_visData, 0, visBytes, vis);
@@ -408,7 +408,7 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		m_unk0xb0 = m_unk0xb4;
 		m_log2Width = FUN_004a5df0(width);
 		for (i = 0; i < m_numLevels; i++) {
-			m_grid[i] = (sOcclusionCell*) cMemManager::GetInstance()->Alloc(height * width * 0x20, "Occlusion grid info");
+			m_grid[i] = (sOcclusionCell*) cMemorySystem::GetInstance()->Alloc(height * width * 0x20, "Occlusion grid info");
 			width = width >> 1;
 			height = height >> 1;
 		}
@@ -427,14 +427,14 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 			m_ready = 1;
 		}
 
-		m_mesh = new sModelMesh;
+		m_mesh = new cRenderGroup;
 		m_mesh->m_unk0x0c = (cVertexBufferView*) ((cOcclusionRenderer*) gpRenderer)->S44(1, 0x10, 0, 1);
 		m_mesh->m_unk0x10 = (cIndexBufferView*) ((cOcclusionRenderer*) gpRenderer)->S100(0, 0x60);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d34d0
-cUnk0x67bafc::~cUnk0x67bafc()
+cOcclusionDeterminer::~cOcclusionDeterminer()
 {
 	if (m_mesh) {
 		delete m_mesh;
@@ -442,15 +442,15 @@ cUnk0x67bafc::~cUnk0x67bafc()
 	}
 	int i;
 	for (i = m_numLevels - 1; i >= 0; i--) {
-		{ cMemManager* mm = cMemManager::GetInstance(); mm->Free(m_grid[i]); }
+		{ cMemorySystem* mm = cMemorySystem::GetInstance(); mm->Free(m_grid[i]); }
 	}
-	{ cMemManager* mm = cMemManager::GetInstance(); mm->Free(m_visData); }
-	{ cMemManager* mm = cMemManager::GetInstance(); mm->Free(m_rowsBase); }
+	{ cMemorySystem* mm = cMemorySystem::GetInstance(); mm->Free(m_visData); }
+	{ cMemorySystem* mm = cMemorySystem::GetInstance(); mm->Free(m_rowsBase); }
 	if (m_visibleList) {
-		{ cMemManager* mm = cMemManager::GetInstance(); mm->Free(m_visibleList); }
+		{ cMemorySystem* mm = cMemorySystem::GetInstance(); mm->Free(m_visibleList); }
 	}
 	if (m_invisible) {
-		{ cMemManager* mm = cMemManager::GetInstance(); mm->Free(m_invisible); }
+		{ cMemorySystem* mm = cMemorySystem::GetInstance(); mm->Free(m_invisible); }
 	}
 	g_unk0x67bafc = 0;
 }
@@ -483,7 +483,7 @@ inline void FUN_inline_Max3(sVec3& p_a, const sVec3& p_b)
 
 // Builds the boxes: the bounds of every terrain tile, then each level from the one below.
 // FUNCTION: LEGORACERS2 0x4d3590
-void cUnk0x67bafc::FUN_004d3590(cTerrain2* p_terrain)
+void cOcclusionDeterminer::FUN_004d3590(cTerrain2* p_terrain)
 {
 	sOcclusionCell* cell = m_grid[0];
 	int y;
@@ -585,7 +585,7 @@ struct sOccVec : public sVec3 {
 // Works out which boxes are hidden from the camera's position. Returns 1 if the camera is inside
 // the map and not hidden.
 // FUNCTION: LEGORACERS2 0x4d3a60
-int cUnk0x67bafc::FUN_004d3a60(cCamera* p_camera)
+int cOcclusionDeterminer::FUN_004d3a60(cCamera* p_camera)
 {
 	m_visibleCount = 0;
 	m_unk0xb0 = m_unk0xb4;
@@ -659,7 +659,7 @@ int cUnk0x67bafc::FUN_004d3a60(cCamera* p_camera)
 }
 
 // FUNCTION: LEGORACERS2 0x4d3e10
-int cUnk0x67bafc::FUN_004d3e10(int p_x, int p_y)
+int cOcclusionDeterminer::FUN_004d3e10(int p_x, int p_y)
 {
 	int i;
 	for (i = 0; i < m_invisibleCount; i++) {
@@ -696,7 +696,7 @@ int __cdecl FUN_004d3e60(int p_x, int p_y)
 
 // Lists the rows of the invisible grids that can be seen from p_pos.
 // FUNCTION: LEGORACERS2 0x4d3f00
-void cUnk0x67bafc::FUN_004d3f00(sVec3* p_pos)
+void cOcclusionDeterminer::FUN_004d3f00(sVec3* p_pos)
 {
 	float px = m_invSizeX * p_pos->m_x;
 	float pz = m_invSizeZ * p_pos->m_z;
@@ -732,7 +732,7 @@ void cUnk0x67bafc::FUN_004d3f00(sVec3* p_pos)
 // Finds the level and the 2-bit cell that hold p_pos (within p_radius). Writes a 4-byte
 // reference (the object's m_unk0x4c..) to p_out; returns 1 if the position is in the map.
 // FUNCTION: LEGORACERS2 0x4d40a0
-int cUnk0x67bafc::FUN_004d40a0(sVec3* p_pos, float p_radius, unsigned char* p_out)
+int cOcclusionDeterminer::FUN_004d40a0(sVec3* p_pos, float p_radius, unsigned char* p_out)
 {
 	int level = 0;
 	int cellX;
@@ -803,7 +803,7 @@ inline unsigned int FUN_inline_RowBits(sOcclusionRow* p_row, int p_x, int p_y, i
 // 8, with bit 0 added when the invisible grids cannot see it (0x100 list) or the viewer's row
 // says so.
 // FUNCTION: LEGORACERS2 0x4d42e0
-unsigned int cUnk0x67bafc::FUN_004d42e0(int p_x, int p_y)
+unsigned int cOcclusionDeterminer::FUN_004d42e0(int p_x, int p_y)
 {
 	int shift = m_unk0xf4;
 	p_y >>= shift;
@@ -850,7 +850,7 @@ done:
 // Tests a box against the five planes. Returns 4 if it is outside, 0 if completely inside, 8 if
 // it needs the next level (8 = intersects).
 // FUNCTION: LEGORACERS2 0x4d4520
-int cUnk0x67bafc::FUN_004d4520(float* p_box)
+int cOcclusionDeterminer::FUN_004d4520(float* p_box)
 {
 #define DIST(n, pt, p) (((p)[0] - (pt).m_x) * (n).m_x + ((p)[1] - (pt).m_y) * (n).m_y + ((p)[2] - (pt).m_z) * (n).m_z)
 	sOcclusionFrustum* f = &m_frustum;
@@ -900,7 +900,7 @@ inline void FUN_inline_SetFrustumCount(sOcclusionFrustum* p_frustum, int p_count
 }
 
 // FUNCTION: LEGORACERS2 0x4d46a0
-int cUnk0x67bafc::FUN_004d46a0(cCamera* p_camera)
+int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 {
 	int level = m_numLevels - 1;
 	int below = level - 1;
@@ -945,7 +945,7 @@ int cUnk0x67bafc::FUN_004d46a0(cCamera* p_camera)
 
 // Classifies the four boxes under one box of the level above (recursing where they straddle).
 // FUNCTION: LEGORACERS2 0x4d48e0
-void cUnk0x67bafc::FUN_004d48e0(int p_level, int p_x, int p_y)
+void cOcclusionDeterminer::FUN_004d48e0(int p_level, int p_x, int p_y)
 {
 	int x = p_x * 2;
 	int y = p_y * 2;
@@ -1005,7 +1005,7 @@ inline void FUN_inline_SetVisibility(sOcclusionRow* p_row, int p_x, int p_y, int
 // Generates the visibility data: for every viewer cell, the 2-bit visibility of every cell, then
 // the upper levels from the lower ones. Reports progress through the application.
 // FUNCTION: LEGORACERS2 0x4d4a50
-void cUnk0x67bafc::FUN_004d4a50(cTerrain2* p_terrain)
+void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 {
 	cApp* app = FUN_0049a760();
 	APP_PRINT(app)(app, "Generating occlusion information, please wait ...");
@@ -1102,7 +1102,7 @@ int __cdecl FUN_004d4ec0(int p_x, int p_y)
 // to the second is blocked by the terrain, 1 if they are only partly visible (checked against the
 // quads), 0 if visible.
 // FUNCTION: LEGORACERS2 0x4d4f40
-void cUnk0x67bafc::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2)
+void cOcclusionDeterminer::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2)
 {
 	sOcclusionRow* row = (sOcclusionRow*) ((char*) m_rowsBase + (m_width * p_y2 + p_x2) * m_numLevels * 8);
 	if (p_x2 == p_x1 && p_y2 == p_y1) {
@@ -1197,7 +1197,7 @@ void cUnk0x67bafc::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1, int p_
 }
 
 // FUNCTION: LEGORACERS2 0x4d5310
-int cUnk0x67bafc::FUN_004d5310(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2)
+int cOcclusionDeterminer::FUN_004d5310(cTerrain2* p_terrain, int p_x1, int p_y1, int p_x2, int p_y2)
 {
 	float boxB[24];
 	float boxA[24];
@@ -1264,7 +1264,7 @@ inline void FUN_inline_VbNext(cSourceVertexBuffer* p_vb)
 
 // Fills the quads vertex buffer (m_vbB) with the terrain quads of the grid at (p_x, p_y).
 // FUNCTION: LEGORACERS2 0x4d54f0
-void cUnk0x67bafc::FUN_004d54f0(cTerrain2* p_terrain, int p_x, int p_y, int* p_count)
+void cOcclusionDeterminer::FUN_004d54f0(cTerrain2* p_terrain, int p_x, int p_y, int* p_count)
 {
 	int shift = m_unk0xf4;
 	*p_count = 0;
@@ -1308,7 +1308,7 @@ inline sOccVec* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4d5720
-int cUnk0x67bafc::FUN_004d5720(int p_quad, float* p_point)
+int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 {
 	int index = p_quad * 4;
 	sOccVec* v0 = FUN_inline_VertexPos(m_vbB, index);
@@ -1387,7 +1387,7 @@ inline sVec3Cross* sVec3Cross::FUN_004d5be0(const sVec3* p_a, const sVec3* p_b)
 
 // The 8 corners of the cell (p_x, p_y)'s box, rotated into the world.
 // FUNCTION: LEGORACERS2 0x4d5c30
-int cUnk0x67bafc::FUN_004d5c30(int p_x, int p_y, float* p_out)
+int cOcclusionDeterminer::FUN_004d5c30(int p_x, int p_y, float* p_out)
 {
 	int shift = m_unk0xf4;
 	m_grid[0][((p_y >> shift) << m_log2Width) + (p_x >> shift)].FUN_004d5da0(p_out, m_unk0xcc);
@@ -1433,7 +1433,7 @@ void sOcclusionCell::FUN_004d5da0(float* p_out, float p_extraHeight)
 
 // Saves the map: version 3, the size, the visibility data and the boxes of every level.
 // FUNCTION: LEGORACERS2 0x4d5e50
-void cUnk0x67bafc::FUN_004d5e50(const char* p_file)
+void cOcclusionDeterminer::FUN_004d5e50(const char* p_file)
 {
 	int result;
 	cFile file(p_file, 1, &result);
@@ -1454,7 +1454,7 @@ void cUnk0x67bafc::FUN_004d5e50(const char* p_file)
 
 // Loads the map; returns 0 if the file is missing or does not match.
 // FUNCTION: LEGORACERS2 0x4d5f30
-int cUnk0x67bafc::FUN_004d5f30(const char* p_file)
+int cOcclusionDeterminer::FUN_004d5f30(const char* p_file)
 {
 	int result;
 	cFile file(p_file, 0, &result);

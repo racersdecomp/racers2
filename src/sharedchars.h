@@ -9,7 +9,7 @@
 // characters, "sparky", "rigel", "rocket racer" and "sam sanister", and two static ones built from
 // static descriptions). All names below are guesses.
 
-// Object lookup table at 0x554494: cUnk0x554494 (minifigfactory.h).
+// Object lookup table at 0x554494: cBodypartManager (minifigfactory.h).
 
 #ifndef FUN_INLINE_QUAT4
 #define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
@@ -24,10 +24,10 @@ inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
 }
 #endif
 
-// The animated character and its description are cMiniFig / sMiniFigDesc (minifigfactory.h,
+// The animated character and its description are cLegoMiniFig / sMiniFigDesc (minifigfactory.h,
 // constructors 0x44f450 / 0x44e420). The cache fills in the description's 0x3c - 0x48.
 typedef sMiniFigDesc sCharDesc;
-typedef cMiniFig cCharacter;
+typedef cLegoMiniFig cCharacter;
 
 // Static description used by cStaticChar (0xf0 bytes, a general mobile description).
 struct sUnk0x56e2a0 {
@@ -43,12 +43,12 @@ typedef cSkeleton cStaticChar;
 // The cache. Slot n holds the object (+0) and its reference count (+4). Static instance inside
 // FUN_0047b590.
 // SIZE 0x30
-class cUnk0x572748 {
+class cActorFactory {
 public:
-	cUnk0x572748();
-	~cUnk0x572748() {}
+	cActorFactory();
+	~cActorFactory() {}
 
-	static cUnk0x572748* FUN_0047b590(); // GetInstance
+	static cActorFactory* FUN_0047b590(); // GetInstance
 
 	void* FUN_0047b610(int p_which); // acquire
 	void FUN_0047b670(int p_which);  // release

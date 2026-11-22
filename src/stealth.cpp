@@ -58,19 +58,19 @@ float g_unk0x576920 = 1.0f / g_unk0x533d58;
 float g_unk0x5766d8 = 1.0f / g_unk0x533d60[0].m_value;
 
 // FUNCTION: LEGORACERS2 0x48db50
-cStealth::cStealth(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+cWeaponStealth::cWeaponStealth(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = 7;
 }
 
 // FUNCTION: LEGORACERS2 0x48db80
-int cStealth::VTable0x50()
+int cWeaponStealth::VTable0x50()
 {
-	return sizeof(cStealth);
+	return sizeof(cWeaponStealth);
 }
 
 // FUNCTION: LEGORACERS2 0x48db90
-float cStealth::VTable0x54()
+float cWeaponStealth::VTable0x54()
 {
 	float r = g_unk0x533d60[0].m_value;
 	r += g_unk0x533d5c;
@@ -79,15 +79,15 @@ float cStealth::VTable0x54()
 }
 
 // SYNTHETIC: LEGORACERS2 0x48dbb0
-// cStealth::`scalar deleting destructor'
+// cWeaponStealth::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x48dbd0 (the scalar deleting destructor 0x48dbb0 is generated)
-cStealth::~cStealth()
+cWeaponStealth::~cWeaponStealth()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x48dbf0
-void cStealth::FUN_004a2f10()
+void cWeaponStealth::FUN_004a2f10()
 {
 	if (!(m_flags & 0x800000)) {
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
@@ -126,7 +126,7 @@ void cStealth::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x48dfe0
-void cStealth::FUN_004a2fe0()
+void cWeaponStealth::FUN_004a2fe0()
 {
 	cWeapon::FUN_004a2fe0();
 	cUnk0x4af2f0* sm = FUN_004af2f0(1);
@@ -135,13 +135,13 @@ void cStealth::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x48e020
-void cStealth::VTable0x58(int p_a)
+void cWeaponStealth::VTable0x58(int p_a)
 {
 	cWeapon::VTable0x58(p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x48e030
-void cStealth::VTable0x5c()
+void cWeaponStealth::VTable0x5c()
 {
 	m_unk0x184 = 5;
 	m_unk0x188 = 0;
@@ -156,7 +156,7 @@ void cStealth::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x48e090
-void cStealth::VTable0x60()
+void cWeaponStealth::VTable0x60()
 {
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -178,7 +178,7 @@ void cStealth::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x48e120
-int cStealth::VTable0x18(float p_time)
+int cWeaponStealth::VTable0x18(float p_time)
 {
 	int r = cWeapon::VTable0x18(p_time);
 	if (m_unk0x184 >= 5) {
@@ -245,13 +245,13 @@ int cStealth::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x48e360
-float cStealth::FUN_0048e360(float p_a, float p_b, float p_t)
+float cWeaponStealth::FUN_0048e360(float p_a, float p_b, float p_t)
 {
 	return (float) sin((p_t - 0.5f) * g_pi) * ((p_b - p_a) * 0.5f) + (p_a + p_b) * 0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x48e3a0
-void cStealth::VTable0x3c(const sName24* p_event, void* p_data)
+void cWeaponStealth::VTable0x3c(const sName24* p_event, void* p_data)
 {
 	if (m_unk0x184 == 5) {
 		const char* p = p_event->m_name;

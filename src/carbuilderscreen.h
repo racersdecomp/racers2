@@ -66,9 +66,9 @@ struct sCarBuilderItemDesc {
 
 // Sub-objects of the screen: the icon set (m_menuA) and the scrolling menu (m_menuB) of
 // scrollingmenu.h. The resource tracker g_unk0x554470 is cHudResources (hudwidget.h), the object
-// g_unk0x554490 cVoicePlayer (voiceplayer.h): Game Manager members (gmglobals.h).
+// g_unk0x554490 cNPCTextManager (voiceplayer.h): Game Manager members (gmglobals.h).
 
-// The object at cCarBuilderScreen::m_unk0x24 (hudwidget.h cHudView).
+// The object at cCarBuilderManager::m_unk0x24 (hudwidget.h cHudView).
 typedef cHudView cCarBuilderSub24;
 
 // The object at cCarBuilderObject::m_unk0x1a0. Provisional.
@@ -77,7 +77,7 @@ public:
 	int FUN_00405cf0(int p_a, int p_b, sVec3* p_out, int p_flag);
 };
 
-// The object at cCarBuilderScreen::m_object (a cObject; the class is not known). Provisional.
+// The object at cCarBuilderManager::m_object (a cObject; the class is not known). Provisional.
 class cCarBuilderObject : public cObject {
 public:
 	void FUN_00401ee0();
@@ -92,14 +92,14 @@ public:
 };
 
 // SIZE 0x27e4
-class cCarBuilderScreen {
+class cCarBuilderManager {
 public:
-	cCarBuilderScreen();
-	~cCarBuilderScreen();
+	cCarBuilderManager();
+	~cCarBuilderManager();
 
-	void FUN_00467ba0(sFont* p_font, int p_a);                      // (w/g38)
+	void FUN_00467ba0(cFont* p_font, int p_a);                      // (w/g38)
 	void FUN_00467ff0(int p_a, int p_b, int p_c);                   // STUB
-	int FUN_00468350(float p_time, class cInputState* p_input);     // STUB: the per frame update
+	int FUN_00468350(float p_time, class cSecondaryControls* p_input);     // STUB: the per frame update
 	void FUN_00467de0();
 	void FUN_00468f40();
 	void FUN_00469aa0();
@@ -121,7 +121,7 @@ public:
 	void FUN_00469450(int p_a, sCarBuilderItemDesc* p_desc);
 	void FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc);
 	void FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc);
-	void FUN_00469590(cUniqueBricks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc* p_desc);
+	void FUN_00469590(cLegoUniqueBlocks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc* p_desc);
 	void FUN_00469630();
 	void FUN_004696e0();
 	void FUN_00469fc0();
@@ -136,15 +136,15 @@ public:
 	int m_unk0x10;                      // 0x10
 	int m_unk0x14;                      // 0x14
 	float m_unk0x18;                    // 0x18 timer
-	sFont* m_font;                      // 0x1c
+	cFont* m_font;                      // 0x1c
 	cCarBuilderObject* m_object;        // 0x20
 	cCarBuilderSub24* m_unk0x24;        // 0x24
 	int m_countA;                       // 0x28
 	int m_countB;                       // 0x2c
 	int m_selected;                     // 0x30
 	void* m_list[16];                   // 0x34
-	cOverlayText* m_texts[6];           // 0x74
-	cIconSet m_menuA;                   // 0x8c
+	cTextString* m_texts[6];           // 0x74
+	cStaticOverlayManager m_menuA;                   // 0x8c
 	cScrollingMenu m_menuB;             // 0x490
 	int m_unk0x279c;                    // 0x279c
 	int m_handles2[2];                  // 0x27a0

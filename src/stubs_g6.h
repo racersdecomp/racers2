@@ -28,18 +28,18 @@
 #include "model.h"
 
 // Real classes behind g6's provisional names.
-inline cCinematicManager* FUN_0045ba20() { return cCinematicManager::FUN_0045ba20(); }
-typedef cUnk0x45dc40 cEventBuffer;           // buffer allocated by cEvent0x53336c::FUN_004807d0 (0x30 bytes)
-typedef cCameraRig cEventActor;              // actors addressed by events
-typedef cScreenFade cUnk0x478dd0;
-typedef cSecondaryFXManager sUnk0x5544a0;    // g_unk0x5544a0 (bonussupport.h)
+inline cCinematicDirector* FUN_0045ba20() { return cCinematicDirector::FUN_0045ba20(); }
+typedef cCinematicSpline cEventBuffer;           // buffer allocated by cCinematicEvent::FUN_004807d0 (0x30 bytes)
+typedef cScriptActor cEventActor;              // actors addressed by events
+typedef cEffectScreenFades cUnk0x478dd0;
+typedef cSecondaryEffectsManager sUnk0x5544a0;    // g_unk0x5544a0 (bonussupport.h)
 
 // ---------------------------------------------------------------------------
 // Event system (0x47c000 - 0x480360, called from event.cpp)
 // ---------------------------------------------------------------------------
 
 // Camera state copied by cCinematicCamera::FUN_0045bcc0, 0x5c bytes; it is also the state of a shot
-// event (cEvent0x53336c::m_shot). The first dword is the shot kind (1 - 9 = the "$shot" tokens).
+// event (cCinematicEvent::m_shot). The first dword is the shot kind (1 - 9 = the "$shot" tokens).
 // SIZE 0x5c
 struct sShotStateData {
 	int m_kind;      // 0x00

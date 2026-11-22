@@ -5,12 +5,12 @@
 #include "cutscene.h"
 #include "startlights.h"
 #include "gameview.h" // cUnk0x5544a0
-#include "aisupervisor.h" // cAIObject
+#include "aisupervisor.h" // cLegoRacer
 #include "unk554470.h"
 #include "inputstate.h"
 #include "screenprinter.h"
 
-inline void cUnk0x55447c::FUN_inline_SetMode(int p_mode, float p_time)
+inline void cFoyerManager::FUN_inline_SetMode(int p_mode, float p_time)
 {
 	((cUnk0x478bc0*) g_unk0x5544a0->m_unk0x58)->FUN_00478dd0(p_mode, p_time);
 }
@@ -20,7 +20,7 @@ inline void cUnk0x55447c::FUN_inline_SetMode(int p_mode, float p_time)
 #include <stdio.h>
 #include <string.h>
 
-inline unsigned int cUnk0x42b330::FUN_0042b330() { return ((cInputState*) this)->FUN_0042b330(); }
+inline unsigned int cUnk0x42b330::FUN_0042b330() { return ((cSecondaryControls*) this)->FUN_0042b330(); }
 
 // The foyer target is the cutscene target (cutscene.h), which forwards to the AI object.
 inline void cFoyerTarget::FUN_004496a0(int p_a) { ((cCutsceneTarget*) this)->FUN_004496a0(p_a); }
@@ -134,7 +134,7 @@ void cFoyerStartPos::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x43a2f0
-cUnk0x55447c::cUnk0x55447c(sObjectDesc* p_desc)
+cFoyerManager::cFoyerManager(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_state(9), m_nextState(9), m_unk0x60(-1), m_unk0x64(0), m_hasPos(0),
 	  m_unk0xe0(-1), m_unk0xe4(0), m_unk0xe8(0), m_unk0x150(0), m_unk0x154(-1)
 {
@@ -154,21 +154,21 @@ cUnk0x55447c::cUnk0x55447c(sObjectDesc* p_desc)
 }
 
 // SYNTHETIC: LEGORACERS2 0x43a390
-// cUnk0x55447c::`scalar deleting destructor'
+// cFoyerManager::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x43a3b0
-cUnk0x55447c::~cUnk0x55447c()
+cFoyerManager::~cFoyerManager()
 {
 }
 
 // FUNCTION: LEGORACERS2 0x43a3c0
-void cUnk0x55447c::FUN_004a2f10()
+void cFoyerManager::FUN_004a2f10()
 {
 	cObject::FUN_004a2f10();
 }
 
 // FUNCTION: LEGORACERS2 0x43a3d0
-void cUnk0x55447c::FUN_0043a3d0()
+void cFoyerManager::FUN_0043a3d0()
 {
 	m_state = 0;
 	m_unk0xe4 = m_unk0xe8;
@@ -177,19 +177,19 @@ void cUnk0x55447c::FUN_0043a3d0()
 }
 
 // FUNCTION: LEGORACERS2 0x43a410
-void cUnk0x55447c::FUN_0043a410(cFoyerHotSpot* p_spot)
+void cFoyerManager::FUN_0043a410(cFoyerHotSpot* p_spot)
 {
 	m_hotSpots[p_spot->m_index] = p_spot;
 }
 
 // FUNCTION: LEGORACERS2 0x43a420
-void cUnk0x55447c::FUN_0043a420(cFoyerHotSpot* p_spot)
+void cFoyerManager::FUN_0043a420(cFoyerHotSpot* p_spot)
 {
 	m_hotSpots[p_spot->m_index] = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x43a440
-void cUnk0x55447c::FUN_0043a440(cFoyerStartPos* p_pos)
+void cFoyerManager::FUN_0043a440(cFoyerStartPos* p_pos)
 {
 	int slot = p_pos->m_slot;
 	if (slot >= 0 && slot < 13) {
@@ -198,7 +198,7 @@ void cUnk0x55447c::FUN_0043a440(cFoyerStartPos* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x43a460
-void cUnk0x55447c::FUN_0043a460(cFoyerStartPos* p_pos)
+void cFoyerManager::FUN_0043a460(cFoyerStartPos* p_pos)
 {
 	int slot = p_pos->m_slot;
 	if (slot >= 0 && slot < 13) {
@@ -207,7 +207,7 @@ void cUnk0x55447c::FUN_0043a460(cFoyerStartPos* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x43a480
-int cUnk0x55447c::VTable0x18(float p_time)
+int cFoyerManager::VTable0x18(float p_time)
 {
 	switch (m_state) {
 	case 0: {
@@ -221,12 +221,12 @@ int cUnk0x55447c::VTable0x18(float p_time)
 		}
 
 		cFoyerStartPos* start = m_startPos[slot];
-		((cAIObject*) m_unk0x64)->VTable0x5c(&start->m_pos, 1);
-		((cAIObject*) m_unk0x64)->VTable0x60(&start->m_rot, 1);
+		((cLegoRacer*) m_unk0x64)->VTable0x5c(&start->m_pos, 1);
+		((cLegoRacer*) m_unk0x64)->VTable0x60(&start->m_rot, 1);
 		g_unk0x554480->FUN_00433050((cHudCar*) m_unk0x64);
 		FUN_0043ac30(1);
 		m_unk0x150 = 0;
-		cSaveGame* save = g_unk0x554484;
+		cStoryManager* save = g_unk0x554484;
 		int scene = save->FUN_00411a30(gpRaceData->m_unk0x0c);
 		m_unk0x154 = scene;
 		if (scene != -1) {
@@ -268,7 +268,7 @@ int cUnk0x55447c::VTable0x18(float p_time)
 		int spot = -1;
 		for (int i = 0; i < 13; i++) {
 			if (m_hotSpots[i]) {
-				if (m_hotSpots[i]->FUN_0043c330(((cAIObject*) m_unk0x64)->VTable0x54())) {
+				if (m_hotSpots[i]->FUN_0043c330(((cLegoRacer*) m_unk0x64)->VTable0x54())) {
 					spot = m_hotSpots[i]->m_index;
 					break;
 				}
@@ -424,7 +424,7 @@ int cUnk0x55447c::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43aa60
-void cUnk0x55447c::FUN_0043aa60()
+void cFoyerManager::FUN_0043aa60()
 {
 	g_unk0x5543f8.FUN_0040a3b0();
 	gpInputSystem->VTable0x00(0);
@@ -435,13 +435,13 @@ void cUnk0x55447c::FUN_0043aa60()
 }
 
 // FUNCTION: LEGORACERS2 0x43aab0
-void cUnk0x55447c::FUN_0043aab0()
+void cFoyerManager::FUN_0043aab0()
 {
 	FUN_0043ab70(8);
 }
 
 // FUNCTION: LEGORACERS2 0x43aac0
-void cUnk0x55447c::FUN_0043aac0(int p_a)
+void cFoyerManager::FUN_0043aac0(int p_a)
 {
 	m_state = 5;
 	m_unk0xe0 = p_a;
@@ -449,7 +449,7 @@ void cUnk0x55447c::FUN_0043aac0(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43aaf0
-void cUnk0x55447c::FUN_0043aaf0(int p_a)
+void cFoyerManager::FUN_0043aaf0(int p_a)
 {
 	gpRaceData->m_unk0x10 = p_a;
 	if (gpRaceData->m_unk0x0c) {
@@ -462,7 +462,7 @@ void cUnk0x55447c::FUN_0043aaf0(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43ab40
-void cUnk0x55447c::FUN_0043ab40(int p_a, int p_b)
+void cFoyerManager::FUN_0043ab40(int p_a, int p_b)
 {
 	gpRaceData->m_unk0x10 = p_a + 1;
 	FUN_0043ab70(6);
@@ -470,7 +470,7 @@ void cUnk0x55447c::FUN_0043ab40(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x43ab70
-void cUnk0x55447c::FUN_0043ab70(int p_a)
+void cFoyerManager::FUN_0043ab70(int p_a)
 {
 	m_state = 3;
 	m_nextState = p_a;
@@ -478,7 +478,7 @@ void cUnk0x55447c::FUN_0043ab70(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43aba0
-void cUnk0x55447c::FUN_0043aba0(int p_a)
+void cFoyerManager::FUN_0043aba0(int p_a)
 {
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
 		m_unk0x64->FUN_004496a0(p_a);
@@ -488,7 +488,7 @@ void cUnk0x55447c::FUN_0043aba0(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43abf0
-int cUnk0x55447c::FUN_0043abf0(sVec3* p_out)
+int cFoyerManager::FUN_0043abf0(sVec3* p_out)
 {
 	if (!m_hasPos) {
 		return 0;
@@ -499,7 +499,7 @@ int cUnk0x55447c::FUN_0043abf0(sVec3* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x43ac30
-void cUnk0x55447c::FUN_0043ac30(int p_a)
+void cFoyerManager::FUN_0043ac30(int p_a)
 {
 	int other;
 	if (gpRaceData->m_unk0x04 != 0 && m_unk0xe4 == 0) {
@@ -522,7 +522,7 @@ void cUnk0x55447c::FUN_0043ac30(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43acb0
-void cUnk0x55447c::FUN_0043acb0(int p_i)
+void cFoyerManager::FUN_0043acb0(int p_i)
 {
 	if (p_i >= 0 && p_i <= 6) {
 		cPosObject* object = (cPosObject*) FUN_004a37f0(&g_progressScriptNames[p_i], 1, 0);
@@ -536,7 +536,7 @@ void cUnk0x55447c::FUN_0043acb0(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x43ad10
-void cUnk0x55447c::FUN_0043ad10(int p_i)
+void cFoyerManager::FUN_0043ad10(int p_i)
 {
 	cFoyerHotSpot* spot = m_hotSpots[p_i];
 	if (spot) {
@@ -548,7 +548,7 @@ void cUnk0x55447c::FUN_0043ad10(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x43ad60
-void cUnk0x55447c::FUN_0043ad60(int p_a)
+void cFoyerManager::FUN_0043ad60(int p_a)
 {
 	int count = p_a ? 1 : 5;
 	sFileName name;
@@ -571,7 +571,7 @@ void cUnk0x55447c::FUN_0043ad60(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43ae20
-void cUnk0x55447c::FUN_0043ae20(int p_a)
+void cFoyerManager::FUN_0043ae20(int p_a)
 {
 	sFileName name;
 	int n = p_a ? 1 : 5;
@@ -590,7 +590,7 @@ void cUnk0x55447c::FUN_0043ae20(int p_a)
 
 // Builds the path of the jump point script for a world, area and jump kind.
 // FUNCTION: LEGORACERS2 0x43aec0
-void cUnk0x55447c::FUN_0043aec0(sFileName* p_out, int p_a, int p_b, int p_c)
+void cFoyerManager::FUN_0043aec0(sFileName* p_out, int p_a, int p_b, int p_c)
 {
 	char levelName[0x40];
 	if (FUN_004b4a60("/levelname")) {
@@ -607,7 +607,7 @@ void cUnk0x55447c::FUN_0043aec0(sFileName* p_out, int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x43afb0
-void cUnk0x55447c::FUN_0043afb0(int p_i)
+void cFoyerManager::FUN_0043afb0(int p_i)
 {
 	if (p_i != -1) {
 		m_unk0x150 = (cCutscene*) FUN_0047f990(g_progressScriptNames[p_i].m_name);
@@ -620,7 +620,7 @@ void cUnk0x55447c::FUN_0043afb0(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x43b000
-void cUnk0x55447c::FUN_0043b000(int p_i)
+void cFoyerManager::FUN_0043b000(int p_i)
 {
 	int j = g_unk0x554484->FUN_00411cb0(p_i);
 	cCutscene* cutscene = m_jumps[p_i][j - 7]; // FUN_00411cb0 returns 7 - 11
@@ -663,16 +663,16 @@ static inline void FUN_inline_Hide(cObject* p_object)
 }
 
 // FUNCTION: LEGORACERS2 0x43b070
-void cUnk0x55447c::FUN_0043b070()
+void cFoyerManager::FUN_0043b070()
 {
 	if (gpRaceData->m_unk0x0c != 0 && m_unk0xe4 == 0) {
-		cSaveGame* save = g_unk0x554484;
+		cStoryManager* save = g_unk0x554484;
 		cObject* barrier = FUN_004a37f0(&sName24("boss_barrier"), 0, 0);
 		cObject* barrier2 = FUN_004a37f0(&sName24("boss_barrier2"), 0, 0);
 		if (save->m_raceBits.FUN_0040b0f0(gpRaceData->m_unk0x0c, 5)) {
 			if (barrier) {
 				FUN_inline_Show(barrier);
-				FUN_004b9830((cUnk0x4d7eb0*) barrier->m_unk0x54->m_unk0x08);
+				FUN_004b9830((cCollisionObject*) barrier->m_unk0x54->m_unk0x08);
 			}
 
 			if (barrier2) {
@@ -682,7 +682,7 @@ void cUnk0x55447c::FUN_0043b070()
 		} else {
 			if (barrier2) {
 				FUN_inline_Show(barrier2);
-				FUN_004b9830((cUnk0x4d7eb0*) barrier2->m_unk0x54->m_unk0x08);
+				FUN_004b9830((cCollisionObject*) barrier2->m_unk0x54->m_unk0x08);
 			}
 
 			if (barrier) {
@@ -697,7 +697,7 @@ void cUnk0x55447c::FUN_0043b070()
 sFoyerVec3Zero g_unk0x56cb80;
 
 // FUNCTION: LEGORACERS2 0x43b1f0
-void cUnk0x55447c::FUN_0043b1f0(int p_a)
+void cFoyerManager::FUN_0043b1f0(int p_a)
 {
 	const int* entry = g_unk0x530c9c[p_a];
 	for (int i = 0; i < 4; i++) {

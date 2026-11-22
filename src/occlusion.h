@@ -8,11 +8,11 @@
 // (strings "Occlusion quad trees", "Generating occlusion information, please wait ...") plus a
 // per-viewer-cell table of 2-bit visibility values for every box of every level. The camera asks
 // it which boxes are hidden from the cell it stands in. The class name is the global it is kept
-// in (0x67bafc), set by cUnk0x67bafc::cUnk0x67bafc when the application's slot 5 returns 0.
+// in (0x67bafc), set by cOcclusionDeterminer::cOcclusionDeterminer when the application's slot 5 returns 0.
 
 class cCamera;
 class cTerrain2;
-struct sModelMesh;
+struct cRenderGroup;
 
 // Box of one cell at one level of the tree (0x20 bytes). While the bounds are built, [0..2] is the
 // minimum and [4..6] the maximum; afterwards [0..2] is the centre, m_radius the half diagonal and
@@ -84,10 +84,10 @@ public:
 };
 
 // SIZE 0x1b4
-class cUnk0x67bafc {
+class cOcclusionDeterminer {
 public:
-	cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSize, int p_generate); // 0x4d2cb0
-	~cUnk0x67bafc();                                                                      // 0x4d34d0
+	cOcclusionDeterminer(const char* p_file, cTerrain2* p_terrain, int p_maxSize, int p_generate); // 0x4d2cb0
+	~cOcclusionDeterminer();                                                                      // 0x4d34d0
 
 	void FUN_004d3590(cTerrain2* p_terrain);
 	// The box at (x, y) of a level (FUN_004d3590 reads the level below through it: `level - 1` stays a value).
@@ -148,13 +148,13 @@ public:
 	int** m_visibleList;                  // 0x100 rows of the invisible grids that can be seen
 	int m_visibleCount;                   // 0x104
 	sOcclusionFrustum m_frustum;          // 0x108
-	sModelMesh* m_mesh;                   // 0x1a0
+	cRenderGroup* m_mesh;                   // 0x1a0
 	int m_unk0x1a4;                       // 0x1a4
 	int m_unk0x1a8;                       // 0x1a8
 	cSourceVertexBuffer* m_vbA;           // 0x1ac terrain grid vertices
 	cSourceVertexBuffer* m_vbB;           // 0x1b0 quads
 };
 
-extern cUnk0x67bafc* g_unk0x67bafc;
+extern cOcclusionDeterminer* g_unk0x67bafc;
 
 #endif // OCCLUSION_H

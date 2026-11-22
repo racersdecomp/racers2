@@ -71,20 +71,20 @@ struct sFxCamera {
 // Compiler-generated: the maths.h 2 pi initialiser pair (0x471160 thunk, 0x471170).
 
 // FUNCTION: LEGORACERS2 0x471180
-void cFxFlipbook::VTable0x00()
+void cExplosionFireball::VTable0x00()
 {
 	m_node = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x471190
-void cFxFlipbook::VTable0x14()
+void cExplosionFireball::VTable0x14()
 {
 	g_unk0x67a318.FUN_004bd590(m_node);
 	m_node = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4711b0
-int cFxFlipbook::VTable0x04()
+int cExplosionFireball::VTable0x04()
 {
 	sFxTex tex;
 	tex.m_tex = 0;
@@ -115,16 +115,16 @@ int cFxFlipbook::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x471280
-void cFxFlipbook::VTable0x08()
+void cExplosionFireball::VTable0x08()
 {
 	if (m_node != 0) {
-		int key = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&m_pos);
-		((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(2, 0, (sModelMesh*) m_node, key);
+		int key = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_pos);
+		((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(2, 0, (cRenderGroup*) m_node, key);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4712c0
-void cFxFlipbook::FUN_004712c0(sVec3* p_pos, float p_speed, int p_frames, int p_tex)
+void cExplosionFireball::FUN_004712c0(sVec3* p_pos, float p_speed, int p_frames, int p_tex)
 {
 	m_age = 0;
 	m_pos = *p_pos;
@@ -171,7 +171,7 @@ void cFxFlipbook::FUN_004712c0(sVec3* p_pos, float p_speed, int p_frames, int p_
 }
 
 // FUNCTION: LEGORACERS2 0x471450
-void cFxBurst::VTable0x00()
+void cExplosionHotFragments::VTable0x00()
 {
 	sUnk0x67a318Node** node = m_nodes;
 	for (int i = 0; i < m_count; i++, node++) {
@@ -182,7 +182,7 @@ void cFxBurst::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x471480
-void cFxBurst::VTable0x14()
+void cExplosionHotFragments::VTable0x14()
 {
 	sUnk0x67a318Node** node = m_nodes;
 	for (int i = 0; i < m_count; i++, node++) {
@@ -203,7 +203,7 @@ struct sFxVec : sVec3 {
 };
 
 // FUNCTION: LEGORACERS2 0x4714d0
-int cFxBurst::VTable0x04()
+int cExplosionHotFragments::VTable0x04()
 {
 	m_time = m_time + 1.0f;
 	if (m_time >= m_duration) {
@@ -235,7 +235,7 @@ static inline float FUN_inline_FxLen3(float p_x, double p_a, double p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4715d0
-void cFxBurst::VTable0x08()
+void cExplosionHotFragments::VTable0x08()
 {
 	if (m_count > 0) {
 		const sVec3& pos = m_pos;
@@ -255,8 +255,8 @@ void cFxBurst::VTable0x08()
 			}
 		}
 
-		int key = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&m_pos);
-		((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(4, 0, (sModelMesh*) this, key);
+		int key = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_pos);
+		((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(4, 0, (cRenderGroup*) this, key);
 	}
 }
 
@@ -269,7 +269,7 @@ struct sFxColour {
 };
 
 // FUNCTION: LEGORACERS2 0x4716e0
-void cFxBurst::VTable0x0c(int p_a)
+void cExplosionHotFragments::VTable0x0c(int p_a)
 {
 	sFxColour colours[16];
 	float half = m_duration * 0.25f;
@@ -316,17 +316,17 @@ void cFxBurst::VTable0x0c(int p_a)
 		phase = (c_fxPi + c_fxPi) * 0.0625f + phase;
 	}
 
-	((cUnk0x549dfcView*) gpRenderer)->VTable0x124(5);
+	((cRenderer*) gpRenderer)->VTable0x124(5);
 	sUnk0x67a318Node** node = m_nodes;
 	float sb = (*node)->m_unk0x38;
 	float sc = (*node)->m_unk0x34;
-	((cUnk0x549dfcView*) gpRenderer)->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, sb, sc);
+	((cRenderer*) gpRenderer)->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, sb, sc);
 	for (int idx = 0; idx < m_count; idx++) {
 		m_nodes[idx]->m_unk0x1c = *(unsigned int*) &colours[idx & 0xf];
-		((cUnk0x549dfcView*) gpRenderer)->VTable0x148(m_nodes[idx]);
+		((cRenderer*) gpRenderer)->VTable0x148(m_nodes[idx]);
 	}
 
-	((cUnk0x549dfcView*) gpRenderer)->VTable0x124(6);
+	((cRenderer*) gpRenderer)->VTable0x124(6);
 }
 
 // The texture block of a pool node built as one temporary: the handle and two corners.
@@ -357,7 +357,7 @@ inline float FUN_inline_FxRand(float p_scale, cRandom* p_rnd)
 }
 
 // FUNCTION: LEGORACERS2 0x4718d0
-void cFxBurst::FUN_004718d0(sVec3* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f)
+void cExplosionHotFragments::FUN_004718d0(sVec3* p_pos, float p_a, float p_b, int p_tex, int p_d, int p_e, float p_f)
 {
 	float speed = p_a * 0.2f;
 	p_f = p_f * 0.25f;
@@ -368,7 +368,7 @@ void cFxBurst::FUN_004718d0(sVec3* p_pos, float p_a, float p_b, int p_tex, int p
 	*(int*) &m_time = 0;
 	*(int*) &m_phase = 0;
 	m_phaseStep = (c_fxPi * 4.0f) * g_unk0x5790d0;
-	int detail = ((cUnk0x549dfcView*) gpRenderer)->m_unk0x4d0;
+	int detail = ((cRenderer*) gpRenderer)->m_unk0x4d0;
 	if (detail < 8) {
 		p_d = FUN_inline_FxFloatToInt((1.0f - (float) (8 - detail) * 0.09f) * (float) p_d);
 	}
@@ -412,7 +412,7 @@ void cFxBurst::FUN_004718d0(sVec3* p_pos, float p_a, float p_b, int p_tex, int p
 }
 
 // FUNCTION: LEGORACERS2 0x471b80
-void cFxTrail::VTable0x00()
+void cExplosionBlastRing::VTable0x00()
 {
 	for (int i = 0; i < 24; i++) {
 		sFxTrailEntry* entry = &m_entries[i];
@@ -430,7 +430,7 @@ void cFxTrail::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x471bc0
-int cFxTrail::VTable0x04()
+int cExplosionBlastRing::VTable0x04()
 {
 	m_unk0xa94 = m_unk0xaa0 + m_unk0xa94;
 	m_unk0xaac += m_unk0xab0;
@@ -450,7 +450,7 @@ int cFxTrail::VTable0x04()
 #define FX_TRAIL_POS (*(sVec3*) ((char*) this + 0xa88))
 
 // FUNCTION: LEGORACERS2 0x471c30
-void cFxTrail::VTable0x08()
+void cExplosionBlastRing::VTable0x08()
 {
 	sVec3 points[50];
 	float angleStep = (c_fxPi + c_fxPi) * 0.041666668f;
@@ -528,8 +528,8 @@ void cFxTrail::VTable0x08()
 			quad->m_v[j].m_colour = *(unsigned int*) ((j & 2) ? col1 : col2);
 		}
 
-		int key = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(&quad->m_v[0].m_pos);
-		((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) quad, key);
+		int key = ((cRenderer*) gpRenderer)->FUN_004bdf00(&quad->m_v[0].m_pos);
+		((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) quad, key);
 	}
 }
 
@@ -541,7 +541,7 @@ static inline unsigned int FUN_inline_FxZeroColor()
 }
 
 // FUNCTION: LEGORACERS2 0x471f40
-void cFxTrail::FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
+void cExplosionBlastRing::FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
 							unsigned int p_col1, unsigned int p_col2, sVec3* p_follow)
 {
 	m_unk0xac4 = p_follow;
@@ -600,7 +600,7 @@ void cFxTrail::FUN_00471f40(sVec3* p_pos, float p_a, float p_b, float p_c, float
 }
 
 // FUNCTION: LEGORACERS2 0x472110
-void cFxHosted::VTable0x00()
+void cExplosionSmokingDebris::VTable0x00()
 {
 	for (int i = 0; i < 110; i++) {
 		m_nodes[i] = 0;
@@ -608,7 +608,7 @@ void cFxHosted::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x472120
-void cFxHosted::VTable0x14()
+void cExplosionSmokingDebris::VTable0x14()
 {
 	for (int i = 0; i < 110; i++) {
 		g_unk0x67a318.FUN_004bd590(m_nodes[i]);
@@ -630,7 +630,7 @@ void cFxHosted::VTable0x14()
 }
 
 // FUNCTION: LEGORACERS2 0x4721b0
-int cFxHosted::VTable0x04()
+int cExplosionSmokingDebris::VTable0x04()
 {
 	if (m_host->m_unk0x180 == 0) {
 		if (m_unk0x1dc != 0) {
@@ -720,16 +720,16 @@ int cFxHosted::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x472490
-void cFxHosted::VTable0x08()
+void cExplosionSmokingDebris::VTable0x08()
 {
-	int key = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(m_host->FUN_inline_GetPos());
-	((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(4, 0, (sModelMesh*) this, key);
+	int key = ((cRenderer*) gpRenderer)->FUN_004bdf00(m_host->FUN_inline_GetPos());
+	((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(4, 0, (cRenderGroup*) this, key);
 }
 
 // FUNCTION: LEGORACERS2 0x4724d0
-void cFxHosted::VTable0x0c(int p_a)
+void cExplosionSmokingDebris::VTable0x0c(int p_a)
 {
-	((cUnk0x549dfcView*) gpRenderer)->VTable0x124(5);
+	((cRenderer*) gpRenderer)->VTable0x124(5);
 	int i = 0;
 	sUnk0x67a318Node** node = m_nodes;
 	while (i < 110) {
@@ -737,7 +737,7 @@ void cFxHosted::VTable0x0c(int p_a)
 			sUnk0x67a318Node* first = *node;
 			float b = first->m_unk0x38;
 			float c = first->m_unk0x34;
-			((cUnk0x549dfcView*) gpRenderer)->VTable0x144(m_unk0x1e4, first->m_unk0x48, b, c);
+			((cRenderer*) gpRenderer)->VTable0x144(m_unk0x1e4, first->m_unk0x48, b, c);
 			break;
 		}
 
@@ -750,7 +750,7 @@ void cFxHosted::VTable0x0c(int p_a)
 			int left = 110 - i;
 			do {
 				if (*node != 0) {
-					((cUnk0x549dfcView*) gpRenderer)->VTable0x148(*node);
+					((cRenderer*) gpRenderer)->VTable0x148(*node);
 				}
 
 				node++;
@@ -762,7 +762,7 @@ void cFxHosted::VTable0x0c(int p_a)
 		do {
 			if (*node != 0) {
 				FUN_00472b70(*node);
-				((cUnk0x549dfcView*) gpRenderer)->VTable0x148(*node);
+				((cRenderer*) gpRenderer)->VTable0x148(*node);
 			}
 
 			node++;
@@ -770,11 +770,11 @@ void cFxHosted::VTable0x0c(int p_a)
 		} while (left != 0);
 	}
 
-	((cUnk0x549dfcView*) gpRenderer)->VTable0x124(6);
+	((cRenderer*) gpRenderer)->VTable0x124(6);
 }
 
 // FUNCTION: LEGORACERS2 0x4725a0
-void cFxHosted::VTable0x10()
+void cExplosionSmokingDebris::VTable0x10()
 {
 	for (int i = 0; i < 110; i++) {
 		g_unk0x67a318.FUN_004bd590(m_nodes[i]);
@@ -830,7 +830,7 @@ static inline float TrigCos(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x4725d0
-void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e)
+void cExplosionSmokingDebris::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, int p_tex, float p_d, float p_e)
 {
 	float scale = p_d * 0.2f;
 	m_unk0x1d8 = 0;
@@ -894,7 +894,7 @@ void cFxHosted::FUN_004725d0(sVec3* p_pos, cModel* p_model, float p_b, int p_c, 
 }
 
 // FUNCTION: LEGORACERS2 0x472900
-sUnk0x67a318Node* cFxHosted::FUN_00472900()
+sUnk0x67a318Node* cExplosionSmokingDebris::FUN_00472900()
 {
 	int i;
 	for (i = 0; i < 110; i++) {
@@ -944,7 +944,7 @@ sUnk0x67a318Node* cFxHosted::FUN_00472900()
 }
 
 // FUNCTION: LEGORACERS2 0x472b70
-void cFxHosted::FUN_00472b70(sUnk0x67a318Node* p_node)
+void cExplosionSmokingDebris::FUN_00472b70(sUnk0x67a318Node* p_node)
 {
 	sFxTex tex;
 	if (m_unk0x1dc != 0) {
@@ -969,7 +969,7 @@ void cFxHosted::FUN_00472b70(sUnk0x67a318Node* p_node)
 }
 
 // FUNCTION: LEGORACERS2 0x472c80
-void cFxHosted::FUN_00472c80(int p_a)
+void cExplosionSmokingDebris::FUN_00472c80(int p_a)
 {
 	cFxHost* host = m_host;
 	int id = host->m_unk0x08;
@@ -1010,7 +1010,7 @@ void cFxHosted::FUN_00472c80(int p_a)
 		*ptr = flags | 2;
 	}
 
-	FUN_004b9830((cUnk0x4d7eb0*) id);
+	FUN_004b9830((cCollisionObject*) id);
 }
 
 // FUNCTION: LEGORACERS2 0x472d60
@@ -1023,13 +1023,13 @@ void cFxHost::FUN_004aa790()
 		cUnk0x48View* view = (cUnk0x48View*) m_unk0x48;
 		float distance = view->m_unk0xb8;
 		float radius = view->m_model->m_radius;
-		view->m_unk0xbc = ((cUnk0x549dfcView*) gpRenderer)->VTable0x58(radius, distance);
+		view->m_unk0xbc = ((cRenderer*) gpRenderer)->VTable0x58(radius, distance);
 		((cUnk0x48View*) m_unk0x48)->m_unk0xd4 = -1;
 		if (*(float*) &m_unk0x184 == 0.0f) {
 			VTable0x34(0);
 		} else {
-			int key = ((cUnk0x549dfcView*) gpRenderer)->FUN_004bdf00(FUN_inline_GetPos());
-			((cUnk0x549dfcView*) gpRenderer)->m_unk0x7c->VTable0x00(5, 0, (sModelMesh*) this, key);
+			int key = ((cRenderer*) gpRenderer)->FUN_004bdf00(FUN_inline_GetPos());
+			((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, key);
 		}
 	}
 }
@@ -1038,7 +1038,7 @@ void cFxHost::FUN_004aa790()
 void cFxHost::VTable0x34(int p_a)
 {
 	cUnk0x48View* inst = (cUnk0x48View*) m_unk0x48;
-	inst->m_model->FUN_004a7510((cUnk0x48*) inst);
+	inst->m_model->FUN_004a7510((cRenderObject*) inst);
 }
 
 // The texture part of a sprite description (0x2c - 0x40), assigned as one temporary.
@@ -1088,7 +1088,7 @@ struct sFxSpriteDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x472e30
-void cFxSprite::VTable0x00()
+void cExplosionScreenFlash::VTable0x00()
 {
 	sFxSpriteDesc desc;
 	desc.m_color = 0xffff8000;
@@ -1103,13 +1103,13 @@ void cFxSprite::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x472f70
-void cFxSprite::VTable0x14()
+void cExplosionScreenFlash::VTable0x14()
 {
 	m_sprite->FUN_004b2e20(0);
 }
 
 // FUNCTION: LEGORACERS2 0x472f80
-int cFxSprite::VTable0x04()
+int cExplosionScreenFlash::VTable0x04()
 {
 	if (m_alpha > 0.0f) {
 		m_sprite->FUN_004b3050((unsigned char) FUN_inline_FxFloatToInt(m_alpha * 255.0f));
@@ -1123,7 +1123,7 @@ int cFxSprite::VTable0x04()
 }
 
 // FUNCTION: LEGORACERS2 0x472ff0
-void cFxSprite::VTable0x08()
+void cExplosionScreenFlash::VTable0x08()
 {
 	sFxCamera* camera = (sFxCamera*) gpCurrentCamera;
 	if (camera->m_unk0x1cc != 0) {
@@ -1152,13 +1152,13 @@ void cFxSprite::VTable0x08()
 }
 
 // FUNCTION: LEGORACERS2 0x4730d0
-void cFxSprite::VTable0x10()
+void cExplosionScreenFlash::VTable0x10()
 {
 	m_sprite->FUN_004b2e00();
 }
 
 // FUNCTION: LEGORACERS2 0x4730e0
-void cFxSprite::FUN_004730e0(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range)
+void cExplosionScreenFlash::FUN_004730e0(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range)
 {
 	m_sprite->FUN_004b3040(&p_color);
 	m_alpha = p_alpha;

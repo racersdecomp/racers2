@@ -107,7 +107,7 @@ void cSkeleton::VTable0x2c()
 	unsigned int flags = (m_unk0x18c |= 0x4000);
 	if ((flags & 0x2000) && (flags & 0x1000) && (flags & 4) != 1) {
 		if (m_unk0x284) {
-			if (!FUN_004f5d60()->VTable0x04((cUnk0x4e7f10*) m_unk0x284)) {
+			if (!FUN_004f5d60()->VTable0x04((cRenderSkin*) m_unk0x284)) {
 				m_unk0x284->FUN_004e8090();
 				m_unk0x284->FUN_004e82b0();
 			}
@@ -137,7 +137,7 @@ void cSkeleton::FUN_004a2f10()
 	if ((m_flags & 0x800000) == 0) {
 		cFile file((const char*) &m_params, 0, 0);
 		int size = file.FUN_004a22c0();
-		sSkelFileHeader* header = (sSkelFileHeader*) cMemManager::GetInstance()->FUN_004a40d0(size, "skeleton buffer space");
+		sSkelFileHeader* header = (sSkelFileHeader*) cMemorySystem::GetInstance()->FUN_004a40d0(size, "skeleton buffer space");
 		file.FUN_004a2290(header, size, 1);
 
 		m_unk0x190 = header->m_numBones;
@@ -157,7 +157,7 @@ void cSkeleton::FUN_004a2f10()
 		unsigned int* flags = &m_unk0x1e4->m_flags;
 		*flags |= 0x400000;
 
-		cMemManager::GetInstance()->Free(header);
+		cMemorySystem::GetInstance()->Free(header);
 	}
 
 	cGeneralMobile::FUN_004a2f10();

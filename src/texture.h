@@ -3,7 +3,7 @@
 
 // Textures and the renderer's texture and material lists (0x4bf900 - 0x4c1630): "_NM.TGA",
 // "DEFAULT SKY BOX.TGA", "Temporary IFL file", "HighRes\". The renderer gpRenderer is seen
-// through cUnk0x549dfcView (model.h); the functions at 0x4bfb50 and 0x4c06d0 - 0x4c1540 that use its
+// through cRenderer (model.h); the functions at 0x4bfb50 and 0x4c06d0 - 0x4c1540 that use its
 // fields are its methods. Class names below are guesses.
 
 #include "image.h"
@@ -37,11 +37,11 @@ public:
 // Animated texture / IFL sequence (vtable 0x536394): frame ids at +0x88, frame count at +0x188.
 // VTABLE: LEGORACERS2 0x536394
 // SIZE 0x194
-class cTextureSequence : public cTextureObject {
+class cMultiFrameTexture : public cTextureObject {
 public:
 	// The constructor is inlined where the renderer creates its 0x20 sequences (0x4be0a0): the base
 	// constructor (0x4be2f0), then this class's vtable, then the fields.
-	cTextureSequence(); // inline, below
+	cMultiFrameTexture(); // inline, below
 
 	// Slots 4 and 6 return 1 and 0 (shared stubs 0x403920 / 0x403910 in the original).
 	virtual int VTable0x00(char* p_name) { return FUN_004c0070(p_name); }
@@ -71,7 +71,7 @@ public:
 // body is expanded in 0x4be0a0; the base constructor is inline because the display constructor expands it (no
 // natural nested-share cut found).
 #pragma inline_depth(0)
-inline cTextureSequence::cTextureSequence() : cTextureObject(1), m_frameCount(0), m_pos(0), m_length(0)
+inline cMultiFrameTexture::cMultiFrameTexture() : cTextureObject(1), m_frameCount(0), m_pos(0), m_length(0)
 {
 }
 #pragma inline_depth()

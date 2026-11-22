@@ -73,7 +73,7 @@ public:
 	int m_state;                 // 0xb4
 	float m_fade;                // 0xb8 1 = fully shown
 	cModel* m_shards[2];         // 0xbc the two shard models
-	cUnk0x48* m_inst;            // 0xc4 model instance that draws the shards
+	cRenderObject* m_inst;            // 0xc4 model instance that draws the shards
 	sQuat m_rot;                 // 0xc8 current orientation of the ring
 	sQuat m_spin;                // 0xd8 rotation applied between consecutive shards
 	sQuat m_step;                // 0xe8 per-frame rotation of m_rot
@@ -98,7 +98,7 @@ public:
 
 extern cGoldenBrickFactory g_goldenBrickFactory; // 0x56cbd0
 
-// The save game (g_unk0x554484) is gameprogress.h cSaveGame; it sees the brick as a cSaveTracked.
+// The save game (g_unk0x554484) is gameprogress.h cStoryManager; it sees the brick as a cSaveTracked.
 class cUnk0x554484;
 
 extern float g_unk0x579128; // 0x579128 (frame rate related; the dust sprite lifetime is 50 * this frames)

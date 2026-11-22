@@ -13,10 +13,10 @@
 
 class cSourceVertexBuffer;
 void FUN_004e7b50(const char* p_message);
-struct cUnk0x4faef0;
+struct scTerrain;
 
 // The 0x4a84 member's class is the occlusion map (occlusion.h), destroyed with delete.
-typedef cUnk0x67bafc sTerrainFreed;
+typedef cOcclusionDeterminer sTerrainFreed;
 
 // One cell of the height map: 8 bytes (unit 0x4c8160 - 0x4cc7f8, "cTerrain2").
 struct sTerrainPoint {
@@ -107,22 +107,22 @@ struct sTerrainTile {
 // A cell rectangle, a model mesh and 4 more bytes, 0x48.
 struct sTerrainMeshSlot {
 	short m_rect[4];  // 0x00 the cells of the terrain this mesh covers: x0, z0, x1, z1
-	sModelMesh m_mesh; // 0x08
+	cRenderGroup m_mesh; // 0x08
 	int m_unk0x44;     // 0x44
 };
 
-// The model instance the terrain draws with: a cUnk0x48 (vtable 0x530f98) whose draw slot is
+// The model instance the terrain draws with: a cRenderObject (vtable 0x530f98) whose draw slot is
 // overridden (vtable 0x5367f0: 0x43b8a0, 0x4c8f90). The base constructor 0x4c8e90 is an out-of-line
-// copy of cUnk0x48's inline constructor. The name is unknown.
+// copy of cRenderObject's inline constructor. The name is unknown.
 // VTABLE: LEGORACERS2 0x5367f0
-class cTerrain2Unk0x5367f0 : public cUnk0x48 {
+class cTerrain2Unk0x5367f0 : public cRenderObject {
 public:
 	virtual void FUN_004a9bd0(); // 0x4c8f90 draw
 
 	// The name is a string: the original evaluates the vector / rotation arguments before it builds the
 	// sFileName (the temporary is made in this constructor's base initialiser).
 	cTerrain2Unk0x5367f0(cObject* p_owner, const char* p_name, const sVec3& p_pos, const sQuat& p_rot, int p_flag)
-		: cUnk0x48(p_owner, sFileName(p_name), p_pos, p_rot, p_flag)
+		: cRenderObject(p_owner, sFileName(p_name), p_pos, p_rot, p_flag)
 	{
 		m_unk0xe4 = p_owner;
 	}
@@ -161,9 +161,9 @@ public:
 	virtual int VTable0x50() { return 0; }
 
 	int FUN_004c3f40(int p_x, int p_z, float* p_out);             // the four corners of a cell
-	int FUN_004c46e0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
-	void FUN_004c4970(cUnk0x4faef0* p_hull, int p_nx, int p_nz, float p_unused);
-	void FUN_004c4bf0(cUnk0x4faef0* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
+	int FUN_004c46e0(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
+	void FUN_004c4970(scTerrain* p_hull, int p_nx, int p_nz, float p_unused);
+	void FUN_004c4bf0(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
 	int FUN_004c4d30(const sVec3* p_pos, float p_radius, int* p_xMin, int* p_zMin, int* p_xMax, int* p_zMax);
 	void FUN_004c9260(sVec3* p_out, unsigned int p_x, int p_y);   // normal at a cell
 	void FUN_004c9370(unsigned char** p_out);                      // 0x4c9370
@@ -228,7 +228,7 @@ public:
 	float m_unk0x1f4;                 // 0x1f4
 	sTerrainMeshSlot m_meshes[0x100];     // 0x1f8
 	int m_unk0x49f8[4];               // 0x49f8 copied from the description
-	sModelMesh* m_unk0x4a08;          // 0x4a08
+	cRenderGroup* m_unk0x4a08;          // 0x4a08
 	int m_unk0x4a0c;                  // 0x4a0c renderer handle
 	int m_unk0x4a10;                  // 0x4a10 renderer handle
 	int m_unk0x4a14;                  // 0x4a14

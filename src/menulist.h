@@ -35,7 +35,7 @@ struct sTextDescPod {
 		m_viewport = 0;
 	}
 
-	sFont* m_font;         // 0x00
+	cFont* m_font;         // 0x00
 	unsigned int m_color;  // 0x04
 	float m_x;             // 0x08
 	float m_y;             // 0x0c
@@ -57,12 +57,12 @@ struct sPointInit {
 // selection (the settings menus). The name and the readings of the fields are guesses.
 // VTABLE: LEGORACERS2 0x52fb44
 // SIZE 0xc4
-class cMenuList : public cMenuBase {
+class cLeagueTracks : public cMenuBase {
 public:
-	cMenuList();
+	cLeagueTracks();
 
 	virtual void VTable0x00();                                  // 0x417350: recompute the bounds
-	virtual void VTable0x04(sFont* p_font);                     // 0x416b80
+	virtual void VTable0x04(cFont* p_font);                     // 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                // 0x479030 (a ret)
 	virtual void VTable0x0c();                                  // 0x416da0: free the texts
@@ -73,7 +73,7 @@ public:
 	void FUN_00416fe0(int p_active);
 	void FUN_00417010();                                        // refresh the rows
 	void FUN_00417230(int p_row, int p_selected);               // row colour
-	void FUN_00417410(int* p_row, cMouseCursor* p_cursor);      // row under the pointer
+	void FUN_00417410(int* p_row, cMouseControl* p_cursor);      // row under the pointer
 	void FUN_00417450(const sVec2* p_pos);                      // move
 
 	// 0x28 / 0x30: the bounds of the rows are cMenuItem::m_boundsMin / m_boundsMax.
@@ -81,9 +81,9 @@ public:
 	int m_selected;              // 0x4c
 	sPoint2 m_pos;               // 0x50
 	int m_unk0x58;               // 0x58
-	cOverlayText* m_labels[10];  // 0x5c
-	cOverlayText* m_values[10];  // 0x84
-	cOverlayText* m_title;       // 0xac
+	cTextString* m_labels[10];  // 0x5c
+	cTextString* m_values[10];  // 0x84
+	cTextString* m_title;       // 0xac
 	float m_unk0xb0;             // 0xb0 width of a value
 	float m_unk0xb4;             // 0xb4
 	sPointInit m_mouse;          // 0xb8 last pointer position

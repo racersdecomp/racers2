@@ -137,8 +137,8 @@ int cLegoWheel::VTable0x20()
 	if (FUN_inline_Link()->m_ends[0].m_body == (cUnk0x54RigidView*) body) {
 		other = 1;
 	}
-	sUnk0x4cdd70* ground = &FUN_inline_Link()->m_ends[other];
-	sUnk0x4cdd70* own = &FUN_inline_Link()->m_ends[1 - other];
+	cMaterialPoint* ground = &FUN_inline_Link()->m_ends[other];
+	cMaterialPoint* own = &FUN_inline_Link()->m_ends[1 - other];
 	m_unk0x280 = FUN_inline_Link()->m_ends[other].m_body->m_owner;
 
 	if (surface) {
@@ -309,7 +309,7 @@ int cLegoWheel::VTable0x20()
 			sVec3 dir;
 			dir.FUN_inline_Set(mat.m_m[0][0], mat.m_m[1][0], mat.m_m[2][0]);
 			if (dir.m_y > 0.25f) {
-				((cRageFlame*) g_unk0x55449c->m_unk0x88)->FUN_004766c0(&groundPoint, &dir, (cUnk0x54*) (cMobileBody*) this, fast);
+				((cEffectFlameTrails*) g_unk0x55449c->m_unk0x88)->FUN_004766c0(&groundPoint, &dir, (cUnk0x54*) (cMobileBody*) this, fast);
 			}
 		}
 	}
@@ -346,7 +346,7 @@ void cLegoWheel::FUN_004a3010(int p_pos, int p_rot)
 
 	sVec3 pos = *(sVec3*) p_pos;
 	sQuat rot = *(sQuat*) p_rot;
-	cUnk0x48* model = m_parent->m_unk0x48;
+	cRenderObject* model = m_parent->m_unk0x48;
 	cLegoCar* car = (cLegoCar*) FUN_004cca50();
 	sQuat carRot = FUN_inline_At<sQuat>(((cLegoCar*) FUN_004cca50())->m_unk0x1bc, 0x13c);
 	rot.FUN_004a5500(carRot);
@@ -468,7 +468,7 @@ void cLegoWheel::VTable0x3c(const sName24* p_name, void* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x44c2d0
-sWheelEffect::sWheelEffect(float p_a, float p_b, float p_c, float p_d)
+cLegoTyreMarks::cLegoTyreMarks(float p_a, float p_b, float p_c, float p_d)
 {
 	m_unk0x0c = p_a;
 	m_unk0x08 = p_b;
@@ -479,7 +479,7 @@ sWheelEffect::sWheelEffect(float p_a, float p_b, float p_c, float p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x44c300
-float sWheelEffect::FUN_0044c300(float p_speed)
+float cLegoTyreMarks::FUN_0044c300(float p_speed)
 {
 	float t = (p_speed - m_unk0x10) / (m_unk0x14 - m_unk0x10);
 	if (t < 0.0f) {
@@ -525,7 +525,7 @@ struct sWheelFxColour {
 };
 
 // FUNCTION: LEGORACERS2 0x44c340
-void sWheelEffect::FUN_0044c340(sVec3* p_pos, sVec3* p_dir, unsigned char* p_colour, float p_speed)
+void cLegoTyreMarks::FUN_0044c340(sVec3* p_pos, sVec3* p_dir, unsigned char* p_colour, float p_speed)
 {
 	float fade = FUN_0044c300(p_speed);
 	if (fade <= 0.0f) {
@@ -552,7 +552,7 @@ void sWheelEffect::FUN_0044c340(sVec3* p_pos, sVec3* p_dir, unsigned char* p_col
 	unsigned int r = (base.m_r * alpha) >> 8;
 	unsigned int g = (base.m_g * alpha) >> 8;
 	unsigned int b = (base.m_b * alpha) >> 8;
-	cSkidmark* trails = (cSkidmark*) g_unk0x55449c->m_unk0x6c;
+	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_unk0x6c;
 	if (m_unk0x00 == -1) {
 		m_unk0x00 = trails->FUN_0047a780(*(int*) &m_unk0x0c, (int) &pos, (int) p_dir, (int) &sWheelFxColour(r, g, b, a));
 		return;
@@ -561,24 +561,24 @@ void sWheelEffect::FUN_0044c340(sVec3* p_pos, sVec3* p_dir, unsigned char* p_col
 }
 
 // FUNCTION: LEGORACERS2 0x44c4b0
-void sWheelEffect::FUN_0044c4b0()
+void cLegoTyreMarks::FUN_0044c4b0()
 {
 	if (m_unk0x00 != -1) {
-		((cSkidmark*) g_unk0x55449c->m_unk0x6c)->FUN_0047a8a0(&m_unk0x00);
+		((cEffectSkidmarks*) g_unk0x55449c->m_unk0x6c)->FUN_0047a8a0(&m_unk0x00);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x44c4d0
-void sWheelEffect::FUN_0044c4d0()
+void cLegoTyreMarks::FUN_0044c4d0()
 {
 	if (m_unk0x04 != -1) {
-		((cSkidmark*) g_unk0x55449c->m_unk0x74)->FUN_0047a8a0(&m_unk0x04);
+		((cEffectSkidmarks*) g_unk0x55449c->m_unk0x74)->FUN_0047a8a0(&m_unk0x04);
 	}
 }
 
 // The dust trail: a random flicker of the colour and of the lifetime.
 // FUNCTION: LEGORACERS2 0x44c4f0
-void sWheelEffect::FUN_0044c4f0(sVec3* p_pos, sVec3* p_dir)
+void cLegoTyreMarks::FUN_0044c4f0(sVec3* p_pos, sVec3* p_dir)
 {
 	unsigned char colour[4] = { 0x14, 0x14, 0x32, 0xff };
 
@@ -597,7 +597,7 @@ void sWheelEffect::FUN_0044c4f0(sVec3* p_pos, sVec3* p_dir)
 
 	float flicker = FUN_004b99b0()->m_float1.FUN_inline_Next01() - 0.5f;
 	float life = m_unk0x08 - flicker * m_unk0x08 * 0.4f;
-	cSkidmark* trails = (cSkidmark*) g_unk0x55449c->m_unk0x74;
+	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_unk0x74;
 	if (m_unk0x04 == -1) {
 		m_unk0x04 = trails->FUN_0047a780(*(int*) &life, (int) p_pos, (int) p_dir, (int) colour);
 		return;

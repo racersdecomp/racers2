@@ -15,7 +15,7 @@ static float g_bmInvQuarter = 1.0f / g_bmQuarter;
 #include "aiinput.h"
 #include "aisupervisor.h"
 #include "controller.h"
-#include "hudwidget.h" // cGameFlow, cHudView
+#include "hudwidget.h" // cSecondaryManager, cHudView
 #include "gamemanager.h"
 #include "gamenet.h"
 #include "hud.h"
@@ -34,18 +34,18 @@ static float g_bmInvQuarter = 1.0f / g_bmQuarter;
 // 0x52f4xx block are written as literals.
 
 // The players of the round (gpRaceData + 0x28) are the AI / driver objects (aisupervisor.h).
-static inline cAIObject* FUN_inline_Player(int p_index)
+static inline cLegoRacer* FUN_inline_Player(int p_index)
 {
-	return (cAIObject*) gpRaceData->m_players[p_index];
+	return (cLegoRacer*) gpRaceData->m_players[p_index];
 }
 
 // The player's id in the network session (0x5c) and its mode (0x6c; 1 = local winner marker).
-static inline int FUN_inline_PlayerId(cAIObject* p_player)
+static inline int FUN_inline_PlayerId(cLegoRacer* p_player)
 {
 	return *(int*) ((char*) p_player + 0x5c);
 }
 
-static inline int FUN_inline_PlayerKind(cAIObject* p_player)
+static inline int FUN_inline_PlayerKind(cLegoRacer* p_player)
 {
 	return *(int*) ((char*) p_player + 0x6c);
 }
@@ -291,7 +291,7 @@ int cBattleManager::FUN_00406810(int p_mask)
 {
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
 		if (gpRaceData->m_slots[i].m_unk0x0c == 1) {
-			sAIInput* input = ((cAIObject*) gpRaceData->m_players[i])->FUN_0044a4f0(1);
+			sAIInput* input = ((cLegoRacer*) gpRaceData->m_players[i])->FUN_0044a4f0(1);
 			if (p_mask & ((input->m_unk0x00 << 8) | input->m_flags)) {
 				return 1;
 			}

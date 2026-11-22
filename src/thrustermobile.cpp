@@ -129,7 +129,7 @@ int cThrusterMobile::FUN_00452110(sVec3* p_out, const char* p_name)
 	int i;
 	int offset = 0;
 	for (i = 0; i < count; i++, offset += 0x3c) {
-		sModelMesh* mesh = (sModelMesh*) ((char*) model->m_groups->m_meshes + offset);
+		cRenderGroup* mesh = (cRenderGroup*) ((char*) model->m_groups->m_meshes + offset);
 		sUnk0x08* layer = mesh->FUN_inline_FindLayer(0);
 		int id;
 		if (layer) {
@@ -173,20 +173,20 @@ int cThrusterMobile::FUN_00452110(sVec3* p_out, const char* p_name)
 }
 
 // VTABLE: LEGORACERS2 0x531e00
-class cThrusterMobileFactory : public cObjectFactory {
+class cRegisterThrusterMobile : public cObjectFactory {
 public:
-	cThrusterMobileFactory() : cObjectFactory("cThrusterMobile") {}
+	cRegisterThrusterMobile() : cObjectFactory("cThrusterMobile") {}
 	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
 };
 
 // FUNCTION: LEGORACERS2 0x4522f0
-cObject* cThrusterMobileFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterThrusterMobile::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	return new cThrusterMobile((sThrusterMobileDesc*) p_desc);
 }
 
 // GLOBAL: LEGORACERS2 0x56f6e0
-cThrusterMobileFactory g_thrusterMobileFactory;
+cRegisterThrusterMobile g_thrusterMobileFactory;
 
 // GLOBAL: LEGORACERS2 0x543518
 cObjectFactory* g_unk0x543518 = &g_thrusterMobileFactory;

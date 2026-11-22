@@ -62,7 +62,7 @@ void cSkyBox::FUN_004a2f10()
 
 	cModel* model = m_unk0x48->m_unk0x08;
 	sModelGroup* group = model->FUN_inline_FindGroup(1);
-	sModelMesh* meshes = group ? group->m_meshes : 0;
+	cRenderGroup* meshes = group ? group->m_meshes : 0;
 	cVertexBufferView* buffer = meshes->m_unk0x0c;
 	group = model->FUN_inline_FindGroup(1);
 	int numMeshes = group ? group->m_numMeshes : 0;

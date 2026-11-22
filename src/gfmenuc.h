@@ -4,14 +4,14 @@
 #include "overlay.h"
 
 // The frontend's circular selection menu (a ring of up to 6 icons with a centre icon, rotated to the
-// selected entry; unit 0x4120c0 - 0x4131b0). It is the object at cGameFlow + 0x88; the name is
+// selected entry; unit 0x4120c0 - 0x4131b0). It is the object at cSecondaryManager + 0x88; the name is
 // the one the UI cluster uses. All sprites are overlay sprites (overlay.h). The icon sets are
 // duplicated: m_icons / m_shadows are the current set, m_fadeIcons / m_fadeShadows a copy that is
 // faded out while the menu switches to another mode.
 // SIZE 0xac
-class cGfMenuC {
+class cCircularThing {
 public:
-	cGfMenuC();                     // 0x4122d0
+	cCircularThing();                     // 0x4122d0
 	void FUN_00412300();            // reset the state (not the sprites)
 	void FUN_00412360();            // free the sprites and the circular menu graphics
 	void FUN_00412390();            // load the circular menu graphics
@@ -24,10 +24,10 @@ public:
 	void FUN_00412f20(int p_enable);
 	int FUN_00412f70(int p_mode);   // build the main set for a mode, returns the number of icons
 
-	sOverlaySprite* m_icons[7];       // 0x00 six icons, [6] (0x18) is the centre icon
-	sOverlaySprite* m_shadows[7];     // 0x1c their shadows, [6] (0x34) the centre's
-	sOverlaySprite* m_fadeIcons[6];   // 0x38
-	sOverlaySprite* m_fadeShadows[6]; // 0x50
+	cOverlay* m_icons[7];       // 0x00 six icons, [6] (0x18) is the centre icon
+	cOverlay* m_shadows[7];     // 0x1c their shadows, [6] (0x34) the centre's
+	cOverlay* m_fadeIcons[6];   // 0x38
+	cOverlay* m_fadeShadows[6]; // 0x50
 	float m_angles[6];                // 0x68 angle of each icon, -1.0 for none
 	int m_loaded;                     // 0x80 the circular menu graphics are loaded
 	int m_enabled;                    // 0x84

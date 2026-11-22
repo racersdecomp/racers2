@@ -47,7 +47,7 @@ public:
 	virtual void VTable0x44(sVec3* p_pos, sQuat* p_rot) = 0; // previous position and rotation
 };
 
-// cUnk0x67bafc, g_unk0x67bafc: camera.h.
+// cOcclusionDeterminer, g_unk0x67bafc: camera.h.
 
 // Category 3 objects (racers?) have this field.
 struct sUnk0x1cc {
@@ -58,7 +58,7 @@ struct sUnk0x1cc {
 // FUNCTION: LEGORACERS2 0x4aa410
 void cObject::FUN_004aa410(char* p_a, float* p_b, float* p_c, int p_d)
 {
-	m_unk0x48 = new cUnk0x48(this, *(sFileName*) p_a, *(sVec3*) p_b, *(sQuat*) p_c, p_d);
+	m_unk0x48 = new cRenderObject(this, *(sFileName*) p_a, *(sVec3*) p_b, *(sQuat*) p_c, p_d);
 }
 
 // FUNCTION: LEGORACERS2 0x4aa530
@@ -90,7 +90,7 @@ int cObject::FUN_004aa540()
 	}
 
 	float d = dist - FUN_inline_Radius(this);
-	if (!(d < cUnk0x48::g_unk0x549c7c * m_unk0x48->m_far)) {
+	if (!(d < cRenderObject::g_unk0x549c7c * m_unk0x48->m_far)) {
 		return 0;
 	}
 
@@ -98,7 +98,7 @@ int cObject::FUN_004aa540()
 		return 0;
 	}
 
-	cUnk0x67bafc* map = g_unk0x67bafc;
+	cOcclusionDeterminer* map = g_unk0x67bafc;
 	if (map) {
 		VTable0x4c((int) map);
 		int row = (char) m_unk0x4c;
@@ -125,7 +125,7 @@ int cObject::FUN_004aa540()
 		}
 	}
 
-	if (cUnk0x48::g_unk0x549c7c * m_unk0x48->m_near >= d) {
+	if (cRenderObject::g_unk0x549c7c * m_unk0x48->m_near >= d) {
 		m_unk0x48->m_fade = 0;
 	}
 	else {
@@ -288,7 +288,7 @@ void cObjectList::FUN_004aa8e0(float p_dt)
 	int finish;
 
 	if (g_unk0x5499b8 != 0) {
-		cUnk0x67bafc* map = g_unk0x67bafc;
+		cOcclusionDeterminer* map = g_unk0x67bafc;
 		if (map != 0) {
 			for (i = 0; i < g_objectCount; i++) {
 				g_objectList[i]->VTable0x48((int) map);

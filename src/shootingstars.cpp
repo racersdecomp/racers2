@@ -89,10 +89,10 @@ cShootingStars::cShootingStars(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 
 // The three helpers below (and the setter calls for the two zero counts) are match-only stand-ins:
 // the original calls the layer-list constructor of the mesh (0x479490) out of line, which under the
-// inliner's nested share needs at least 11 more inline call sites after `new sModelMesh` than plain
+// inliner's nested share needs at least 11 more inline call sites after `new cRenderGroup` than plain
 // member statements give (measured: 10 give the vector constructor iterator, 11 the call). Which
 // accessors the original really had is unknown.
-inline void FUN_inline_StarSetFlag(sModelMesh* p_mesh, int p_flag)
+inline void FUN_inline_StarSetFlag(cRenderGroup* p_mesh, int p_flag)
 {
 	p_mesh->m_flags.m_word |= p_flag;
 }
@@ -125,7 +125,7 @@ void cShootingStars::FUN_004a2f10()
 	material.m_unk0x48 = 1;
 	m_material = g_renderer->FUN_004c0770(&material, 1);
 
-	m_mesh = new sModelMesh;
+	m_mesh = new cRenderGroup;
 	FUN_inline_StarSetShort(&m_mesh->m_unk0x04, m_material);
 	int count = m_params.m_count;
 	FUN_inline_StarSetShort(&m_mesh->m_unk0x00, 0);
@@ -142,7 +142,7 @@ void cShootingStars::FUN_004a2f10()
 
 	cIndexBufferView* ib = m_mesh->m_unk0x10;
 	if (ib->VTable0x04(0, numIndices, 1) == 1) {
-		short* indices = (short*) cMemManager::GetInstance()->FUN_004a40d0(numIndices * 2, "Temp indices");
+		short* indices = (short*) cMemorySystem::GetInstance()->FUN_004a40d0(numIndices * 2, "Temp indices");
 		int base = 0;
 		short* p = indices;
 		for (i = 0; i < m_params.m_count; i++) {
@@ -156,7 +156,7 @@ void cShootingStars::FUN_004a2f10()
 		}
 		FUN_inline_Memcpy(ib->m_unk0x14, indices, numIndices * 2);
 		FUN_inline_StarAdvance(ib, numIndices * 2);
-		cMemManager::GetInstance()->Free(indices);
+		cMemorySystem::GetInstance()->Free(indices);
 		ib->VTable0x08(1, 1);
 	}
 

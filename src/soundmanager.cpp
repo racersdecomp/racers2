@@ -22,7 +22,7 @@ cSoundDevice* g_soundDriver;
 HWND g_soundHwnd;
 
 // GLOBAL: LEGORACERS2 0x65312c
-cSoundManager* g_soundManager;
+cPS2SoundInterface* g_soundManager;
 
 // GLOBAL: LEGORACERS2 0x549f50
 int g_unk0x549f50 = 1;
@@ -47,11 +47,11 @@ void FUN_004af2e0()
 }
 
 // FUNCTION: LEGORACERS2 0x4af2f0
-cSoundManager* FUN_004af2f0(int p_create)
+cPS2SoundInterface* FUN_004af2f0(int p_create)
 {
 	if (!g_soundManager && p_create == 1) {
 		g_soundHwnd = FUN_004ee6d0();
-		g_soundManager = new cSoundManager(FUN_0043dcd0());
+		g_soundManager = new cPS2SoundInterface(FUN_0043dcd0());
 
 		if (g_unk0x549f50) {
 			g_unk0x549f50 = 0;
@@ -72,7 +72,7 @@ void FUN_004af360()
 }
 
 // FUNCTION: LEGORACERS2 0x4af380
-cSoundManager::cSoundManager(int p_unused)
+cPS2SoundInterface::cPS2SoundInterface(int p_unused)
 {
 	FUN_004af4e0();
 }
@@ -81,25 +81,25 @@ cSoundManager::cSoundManager(int p_unused)
 // cSoundManagerBase::`scalar deleting destructor'
 
 // SYNTHETIC: LEGORACERS2 0x4af410
-// cSoundManager::`scalar deleting destructor'
+// cPS2SoundInterface::`scalar deleting destructor'
 
 // FUNCTION: LEGORACERS2 0x4af430
-cSoundManager::~cSoundManager()
+cPS2SoundInterface::~cPS2SoundInterface()
 {
 	FUN_004b0300();
 	FUN_004b07e0();
 	FUN_004eec30();
 
-	cMemManager::GetInstance()->m_useCrt = 1;
+	cMemorySystem::GetInstance()->m_useCrt = 1;
 	if (g_soundDriver) {
 		delete g_soundDriver;
 		g_soundDriver = NULL;
 	}
-	cMemManager::GetInstance()->m_useCrt = 0;
+	cMemorySystem::GetInstance()->m_useCrt = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4af4e0
-void cSoundManager::FUN_004af4e0()
+void cPS2SoundInterface::FUN_004af4e0()
 {
 	m_maxVoices = 12;
 	m_unk0x24ba0 = 0;
@@ -115,7 +115,7 @@ void cSoundManager::FUN_004af4e0()
 	VTable0x28(0.0f, 0.0f);
 	m_dt = FUN_004f12e0();
 
-	cMemManager::GetInstance()->m_useCrt = 1;
+	cMemorySystem::GetInstance()->m_useCrt = 1;
 
 	switch (m_mode) {
 	case 0:
@@ -155,7 +155,7 @@ void cSoundManager::FUN_004af4e0()
 		break;
 	}
 
-	cMemManager::GetInstance()->m_useCrt = 0;
+	cMemorySystem::GetInstance()->m_useCrt = 0;
 
 	FUN_004b02d0();
 	FUN_004b07c0();
@@ -167,13 +167,13 @@ void cSoundManager::FUN_004af4e0()
 }
 
 // FUNCTION: LEGORACERS2 0x4af6c0
-void cSoundManager::VTable0x10(int* p_mode)
+void cPS2SoundInterface::VTable0x10(int* p_mode)
 {
 	*p_mode = m_mode;
 }
 
 // FUNCTION: LEGORACERS2 0x4af6d0
-void cSoundManager::VTable0x14(int p_mode)
+void cPS2SoundInterface::VTable0x14(int p_mode)
 {
 	if (m_mode != p_mode) {
 		m_mode = p_mode;
@@ -185,7 +185,7 @@ void cSoundManager::VTable0x14(int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x4af710
-void cSoundManager::VTable0x20(float p_volume, float p_unk)
+void cPS2SoundInterface::VTable0x20(float p_volume, float p_unk)
 {
 	float volume = p_volume;
 	if (p_volume < 0.0f) {
@@ -211,14 +211,14 @@ void cSoundManager::VTable0x20(float p_volume, float p_unk)
 }
 
 // FUNCTION: LEGORACERS2 0x4af790
-void cSoundManager::VTable0x24(float* p_volume, float* p_unk)
+void cPS2SoundInterface::VTable0x24(float* p_volume, float* p_unk)
 {
 	*p_volume = m_volume;
 	*p_unk = m_unk0x28;
 }
 
 // FUNCTION: LEGORACERS2 0x4af7b0
-void cSoundManager::VTable0x28(float p_a, float p_b)
+void cPS2SoundInterface::VTable0x28(float p_a, float p_b)
 {
 	m_unk0x34 = 1;
 	m_unk0x2c = p_a * 4000.0f - 2000.0f;
@@ -226,7 +226,7 @@ void cSoundManager::VTable0x28(float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4af7e0
-void cSoundManager::VTable0x2c(int p_flag)
+void cPS2SoundInterface::VTable0x2c(int p_flag)
 {
 	m_unk0x38 = p_flag != 0;
 	if (m_unk0x249f4) {
@@ -235,7 +235,7 @@ void cSoundManager::VTable0x2c(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4af810
-void cSoundManager::VTable0x1c(int p_time)
+void cPS2SoundInterface::VTable0x1c(int p_time)
 {
 	if (!m_disabled && !m_unk0x08) {
 		m_dt = FUN_004f12e0();
@@ -251,7 +251,7 @@ void cSoundManager::VTable0x1c(int p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4af860
-void cSoundManager::FUN_004af860()
+void cPS2SoundInterface::FUN_004af860()
 {
 	cSoundVoice* voice = m_voices;
 	for (int i = 0; i < 0x200; i++, voice++) {
@@ -269,7 +269,7 @@ void cSoundManager::FUN_004af860()
 }
 
 // FUNCTION: LEGORACERS2 0x4af8d0
-void cSoundManager::FUN_004af8d0()
+void cPS2SoundInterface::FUN_004af8d0()
 {
 	for (cSoundVoice* voice = m_list; voice; voice = voice->m_next) {
 		unsigned int flags = voice->m_flags;
@@ -295,7 +295,7 @@ void cSoundManager::FUN_004af8d0()
 }
 
 // FUNCTION: LEGORACERS2 0x4af980
-void cSoundManager::FUN_004af980()
+void cPS2SoundInterface::FUN_004af980()
 {
 	m_list = NULL;
 
@@ -472,7 +472,7 @@ void cSoundManager::FUN_004af980()
 }
 
 // FUNCTION: LEGORACERS2 0x4aff40
-void cSoundManager::VTable0x34(sSoundDesc* p_desc, cObject* p_owner, int p_unused)
+void cPS2SoundInterface::VTable0x34(sSoundDesc* p_desc, cObject* p_owner, int p_unused)
 {
 	cSoundVoice* voice = FUN_004b0320();
 	if (!voice) {
@@ -550,7 +550,7 @@ void cSoundManager::VTable0x34(sSoundDesc* p_desc, cObject* p_owner, int p_unuse
 }
 
 // FUNCTION: LEGORACERS2 0x4b01e0
-void cSoundManager::VTable0x3c(cSoundVoice* p_voice)
+void cPS2SoundInterface::VTable0x3c(cSoundVoice* p_voice)
 {
 	if (p_voice) {
 		p_voice->FUN_004b04e0();
@@ -558,7 +558,7 @@ void cSoundManager::VTable0x3c(cSoundVoice* p_voice)
 }
 
 // FUNCTION: LEGORACERS2 0x4b01f0
-void cSoundManager::VTable0x40(cObject* p_owner)
+void cPS2SoundInterface::VTable0x40(cObject* p_owner)
 {
 	if (p_owner) {
 		for (int i = 0; i < 0x200; i++) {
@@ -570,7 +570,7 @@ void cSoundManager::VTable0x40(cObject* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x4b0220
-cSoundVoice* cSoundManager::VTable0x44(cObject* p_owner, const sName24* p_name)
+cSoundVoice* cPS2SoundInterface::VTable0x44(cObject* p_owner, const sName24* p_name)
 {
 	if (p_owner) {
 		for (int i = 0; i < 0x200; i++) {
@@ -585,7 +585,7 @@ cSoundVoice* cSoundManager::VTable0x44(cObject* p_owner, const sName24* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4b0290
-int cSoundManager::VTable0x48(int p_index)
+int cPS2SoundInterface::VTable0x48(int p_index)
 {
 	DWORD status;
 	if (m_voices[p_index].m_buffer->GetStatus(&status)) {
@@ -596,7 +596,7 @@ int cSoundManager::VTable0x48(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4b02d0
-void cSoundManager::FUN_004b02d0()
+void cPS2SoundInterface::FUN_004b02d0()
 {
 	for (int i = 0; i < 0x200; i++) {
 		cSoundVoice* voice = &m_voices[i];
@@ -606,7 +606,7 @@ void cSoundManager::FUN_004b02d0()
 }
 
 // FUNCTION: LEGORACERS2 0x4b0300
-void cSoundManager::FUN_004b0300()
+void cPS2SoundInterface::FUN_004b0300()
 {
 	for (int i = 0; i < 0x200; i++) {
 		m_voices[i].FUN_004b04e0();
@@ -614,7 +614,7 @@ void cSoundManager::FUN_004b0300()
 }
 
 // FUNCTION: LEGORACERS2 0x4b0320
-cSoundVoice* cSoundManager::FUN_004b0320()
+cSoundVoice* cPS2SoundInterface::FUN_004b0320()
 {
 	for (int i = 0; i < 0x200; i++) {
 		cSoundVoice* voice = &m_voices[i];
@@ -853,7 +853,7 @@ void cSoundVoice::VTable0x3c(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4b07c0
-void cSoundManager::FUN_004b07c0()
+void cPS2SoundInterface::FUN_004b07c0()
 {
 	for (int i = 0; i < 0x100; i++) {
 		m_samples[i].FUN_004b0a40();
@@ -861,7 +861,7 @@ void cSoundManager::FUN_004b07c0()
 }
 
 // FUNCTION: LEGORACERS2 0x4b07e0
-void cSoundManager::FUN_004b07e0()
+void cPS2SoundInterface::FUN_004b07e0()
 {
 	for (int i = 0; i < 0x100; i++) {
 		m_samples[i].FUN_004b0a90();
@@ -869,7 +869,7 @@ void cSoundManager::FUN_004b07e0()
 }
 
 // FUNCTION: LEGORACERS2 0x4b0f90
-int cSoundManager::FUN_004b0f90()
+int cPS2SoundInterface::FUN_004b0f90()
 {
 	return m_unk0x24b9c > 0;
 }

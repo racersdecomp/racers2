@@ -114,7 +114,7 @@ static inline float TrigCos(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x481910
-cBloodhound::cBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
+cWeaponBloodhound::cWeaponBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = 3;
 	float radian = g_unk0x533554 * 0.0055555557f;
@@ -125,19 +125,19 @@ cBloodhound::cBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4819d0
-int cBloodhound::VTable0x50()
+int cWeaponBloodhound::VTable0x50()
 {
-	return sizeof(cBloodhound);
+	return sizeof(cWeaponBloodhound);
 }
 
 // FUNCTION: LEGORACERS2 0x4819e0
-float cBloodhound::VTable0x54()
+float cWeaponBloodhound::VTable0x54()
 {
 	return g_unk0x53356c;
 }
 
 // FUNCTION: LEGORACERS2 0x4819f0
-void cBloodhound::FUN_004a2f10()
+void cWeaponBloodhound::FUN_004a2f10()
 {
 	int i;
 	int fresh = 0;
@@ -223,7 +223,7 @@ void cBloodhound::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x482100
-void cBloodhound::FUN_004a2fe0()
+void cWeaponBloodhound::FUN_004a2fe0()
 {
 	m_unk0x48->FUN_004aa260(0, 0, 1);
 	cWeapon::FUN_004a2fe0();
@@ -237,7 +237,7 @@ void cBloodhound::FUN_004a2fe0()
 }
 
 // FUNCTION: LEGORACERS2 0x482180
-void cBloodhound::VTable0x58(int p_a)
+void cWeaponBloodhound::VTable0x58(int p_a)
 {
 	cWeapon::VTable0x58(p_a);
 	BhField<int>(this, 0xf4) = BhField<int>(m_unk0x190, 0x60);
@@ -258,7 +258,7 @@ static inline float FUN_inline_BhLen(const sVec3& p_v)
 }
 
 // FUNCTION: LEGORACERS2 0x4821d0
-void cBloodhound::VTable0x5c()
+void cWeaponBloodhound::VTable0x5c()
 {
 	((cGameManager*) this)->FUN_00479030(); // the shared empty function (D4)
 	m_unk0x184 = 4;
@@ -281,7 +281,7 @@ void cBloodhound::VTable0x5c()
 	m_matrix.FUN_004a4d30(&m_rot);
 	SetPos(((cWeaponOwner*) m_unk0x190)->VTable0x54());
 	{
-		cUnk0x477170* list = g_unk0x55449c->m_unk0x84;
+		cEffectFlares* list = g_unk0x55449c->m_unk0x84;
 		sFlareDesc flare;
 		flare.m_attach = this;
 		flare.m_pos = *(sVec3*) &g_unk0x5736f8;
@@ -297,7 +297,7 @@ void cBloodhound::VTable0x5c()
 }
 
 // FUNCTION: LEGORACERS2 0x482380
-void cBloodhound::VTable0x60()
+void cWeaponBloodhound::VTable0x60()
 {
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -318,7 +318,7 @@ void cBloodhound::VTable0x60()
 }
 
 // FUNCTION: LEGORACERS2 0x482400
-int cBloodhound::VTable0x18(float p_time)
+int cWeaponBloodhound::VTable0x18(float p_time)
 {
 	int base = cWeapon::VTable0x18(p_time);
 	if (m_unk0x184 < 4) {
@@ -409,7 +409,7 @@ int cBloodhound::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4827c0
-void cBloodhound::FUN_004827c0(int p_direction)
+void cWeaponBloodhound::FUN_004827c0(int p_direction)
 {
 	if (m_unk0x4cc == 0) {
 		p_direction = 1;
@@ -461,7 +461,7 @@ void cBloodhound::FUN_004827c0(int p_direction)
 }
 
 // FUNCTION: LEGORACERS2 0x4828f0
-int cBloodhound::VTable0x24()
+int cWeaponBloodhound::VTable0x24()
 {
 	if (m_unk0x188 < 3) {
 		BhField<sVec3>(this, 0x154) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -479,7 +479,7 @@ int cBloodhound::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x4829a0
-int cBloodhound::VTable0x20()
+int cWeaponBloodhound::VTable0x20()
 {
 	if (m_unk0x184 >= 4) {
 		switch (m_unk0x188) {
@@ -502,7 +502,7 @@ int cBloodhound::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x482b00
-void cBloodhound::FUN_004aa790()
+void cWeaponBloodhound::FUN_004aa790()
 {
 	if (m_unk0x184 >= 4 && m_unk0x188 > 1) {
 		cObject::FUN_004aa790();
@@ -596,7 +596,7 @@ static inline void BhAddTwice(sVec3& p_v, const sVec3& p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x482de0
-int cBloodhound::FUN_00482de0()
+int cWeaponBloodhound::FUN_00482de0()
 {
 	cBhAIManager* ai = BhField<cBhAIManager*>(g_unk0x554474, 0x68);
 	cObject* target = 0;
@@ -638,7 +638,7 @@ int cBloodhound::FUN_00482de0()
 }
 
 // FUNCTION: LEGORACERS2 0x483030
-int cBloodhound::FUN_00483030()
+int cWeaponBloodhound::FUN_00483030()
 {
 	if (m_unk0x4cc == 0) {
 		return 1;
@@ -657,7 +657,7 @@ int cBloodhound::FUN_00483030()
 }
 
 // FUNCTION: LEGORACERS2 0x483110
-void cBloodhound::FUN_00483110(sVec3* p_target, int p_mode)
+void cWeaponBloodhound::FUN_00483110(sVec3* p_target, int p_mode)
 {
 	float* matrix = (float*) GetMatrix();
 	sVec3 fwd;
@@ -720,7 +720,7 @@ void cBloodhound::FUN_00483110(sVec3* p_target, int p_mode)
 // FUNCTION: LEGORACERS2 0x483460
 void cBloodhoundBody::FUN_00483460(sContact* p_contact, int p_unused)
 {
-#define MISSILE ((cBloodhound*) ((char*) this - 0x58))
+#define MISSILE ((cWeaponBloodhound*) ((char*) this - 0x58))
 	cObject* other = p_contact->m_shapeA->m_owner;
 	if (MISSILE == other) {
 		other = p_contact->m_shapeB->m_owner;
@@ -733,7 +733,7 @@ void cBloodhoundBody::FUN_00483460(sContact* p_contact, int p_unused)
 }
 
 // FUNCTION: LEGORACERS2 0x4834c0
-int cBloodhound::VTable0x64(int* p_out)
+int cWeaponBloodhound::VTable0x64(int* p_out)
 {
 	if (BhField<int>(m_unk0x190, 0xdc) != 1) {
 		return 0;
@@ -748,7 +748,7 @@ int cBloodhound::VTable0x64(int* p_out)
 	return 1;
 }
 
-void cBloodhound::Body0x3c(int p_a, int p_b)
+void cWeaponBloodhound::Body0x3c(int p_a, int p_b)
 {
 	((cBloodhoundBody*) FUN_inline_MobileBody())->FUN_00483460((sContact*) p_a, p_b);
 }

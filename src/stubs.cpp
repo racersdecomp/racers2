@@ -121,7 +121,7 @@ cTypeId::cTypeId(int p_category)
 	m_id = p_category << 8;
 }
 
-int cLR2App::VTable0x7c()
+int cLegoRacer2Application::VTable0x7c()
 {
 	return 1;
 }

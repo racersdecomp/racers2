@@ -16,7 +16,7 @@
 // 0x4b7b60 / 0x4b7b70: dynamic initialiser of this unit's copy of g_twoPi (0x679d38, maths.h).
 
 // FUNCTION: LEGORACERS2 0x4b7b80
-cControllerRecord::cControllerRecord(int p_record)
+cController::cController(int p_record)
 	: m_valid(1), m_owner(NULL), m_device(0), m_history(NULL), m_numBindings(0)
 {
 	m_unk0x168 = NULL;
@@ -26,15 +26,15 @@ cControllerRecord::cControllerRecord(int p_record)
 	m_unk0x178 = 0;
 
 	if (p_record) {
-		m_history = (sControllerState*) cMemManager::GetInstance()->Alloc(0x10000, "Controller Data");
+		m_history = (sControllerState*) cMemorySystem::GetInstance()->Alloc(0x10000, "Controller Data");
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b7c20
-cControllerRecord::~cControllerRecord()
+cController::~cController()
 {
 	if (m_history) {
-		cMemManager* mm = cMemManager::GetInstance();
+		cMemorySystem* mm = cMemorySystem::GetInstance();
 		mm->Free(m_history);
 	}
 
@@ -42,7 +42,7 @@ cControllerRecord::~cControllerRecord()
 }
 
 // FUNCTION: LEGORACERS2 0x4b7c50
-void cUnk0x54a330::FUN_004b7c50(unsigned int p_rate, unsigned int p_ticksPerFrame)
+void cControlInterface::FUN_004b7c50(unsigned int p_rate, unsigned int p_ticksPerFrame)
 {
 	m_ticksPerFrame = p_ticksPerFrame;
 	m_rate = p_rate;
@@ -51,7 +51,7 @@ void cUnk0x54a330::FUN_004b7c50(unsigned int p_rate, unsigned int p_ticksPerFram
 }
 
 // FUNCTION: LEGORACERS2 0x4b7c70
-int cUnk0x54a330::FUN_004b7c70(int p_keep)
+int cControlInterface::FUN_004b7c70(int p_keep)
 {
 	HANDLE token = VTable0x08();
 	while (!token) {
@@ -73,7 +73,7 @@ int cUnk0x54a330::FUN_004b7c70(int p_keep)
 			m_records[i]->m_record = 1;
 		}
 
-		((cSecondaryFXManager*) m_records[i])->cSecondaryFXManager::FUN_004aa790();
+		((cSecondaryEffectsManager*) m_records[i])->cSecondaryEffectsManager::FUN_004aa790();
 		m_records[i]->m_valid = 1;
 	}
 
@@ -89,12 +89,12 @@ int cUnk0x54a330::FUN_004b7c70(int p_keep)
 }
 
 // FUNCTION: LEGORACERS2 0x4b7d40
-void cUnk0x54a330::FUN_004b7d40()
+void cControlInterface::FUN_004b7d40()
 {
 	VTable0x04();
 
 	for (int i = m_numRecords - 1; i >= 0; i--) {
-		cControllerRecord* record = m_records[i];
+		cController* record = m_records[i];
 		if (record) {
 			delete record;
 		}
@@ -104,21 +104,21 @@ void cUnk0x54a330::FUN_004b7d40()
 }
 
 // FUNCTION: LEGORACERS2 0x4b7d80
-void cControllerRecord::FUN_004b7d80(void* p_owner, int p_device, int p_unused)
+void cController::FUN_004b7d80(void* p_owner, int p_device, int p_unused)
 {
 	m_owner = p_owner;
 	m_device = p_device;
 }
 
 // FUNCTION: LEGORACERS2 0x4b7da0
-void cControllerRecord::FUN_004b7da0(const sControllerBinding* p_binding)
+void cController::FUN_004b7da0(const sControllerBinding* p_binding)
 {
 	m_bindings[m_numBindings] = *p_binding;
 	m_numBindings++;
 }
 
 // FUNCTION: LEGORACERS2 0x4b7dd0
-cControllerInputDevice* cControllerRecord::FUN_004b7dd0()
+cControllerInputDevice* cController::FUN_004b7dd0()
 {
 	if (m_numBindings == 0) {
 		return NULL;
@@ -142,13 +142,13 @@ cControllerInputDevice* cControllerRecord::FUN_004b7dd0()
 }
 
 // FUNCTION: LEGORACERS2 0x4b7e30
-sControllerBinding* cControllerRecord::FUN_004b7e30(int p_index)
+sControllerBinding* cController::FUN_004b7e30(int p_index)
 {
 	return &m_bindings[p_index];
 }
 
 // FUNCTION: LEGORACERS2 0x4b7e40
-sControllerState* cControllerRecord::FUN_004b7e40(unsigned int p_frame)
+sControllerState* cController::FUN_004b7e40(unsigned int p_frame)
 {
 	if (p_frame > m_lastFrame) {
 		static sControllerState s_none;
@@ -161,7 +161,7 @@ sControllerState* cControllerRecord::FUN_004b7e40(unsigned int p_frame)
 // 0x4b7ea0: compiler-generated destructor thunk for s_none, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4b7eb0
-sControllerState* cControllerRecord::FUN_004b7eb0()
+sControllerState* cController::FUN_004b7eb0()
 {
 	if (m_history == NULL) {
 		return &m_state;
@@ -178,7 +178,7 @@ sControllerState* cControllerRecord::FUN_004b7eb0()
 // 0x4b7f10: compiler-generated destructor thunk for s_none, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4b7f20
-void cControllerRecord::FUN_004b7f20(const sControllerState* p_state, unsigned int p_from, unsigned int p_to)
+void cController::FUN_004b7f20(const sControllerState* p_state, unsigned int p_from, unsigned int p_to)
 {
 	for (; p_from <= p_to; p_from++) {
 		m_history[p_from & 0x3fff] = *p_state;
@@ -190,7 +190,7 @@ void cControllerRecord::FUN_004b7f20(const sControllerState* p_state, unsigned i
 }
 
 // FUNCTION: LEGORACERS2 0x4b7f60
-cControllerRecord* cUnk0x54a330::FUN_004b7f60(void* p_owner, int p_device, int p_create, int p_record)
+cController* cControlInterface::FUN_004b7f60(void* p_owner, int p_device, int p_create, int p_record)
 {
 	int i;
 	for (i = 0; i < m_numRecords; i++) {
@@ -207,19 +207,19 @@ cControllerRecord* cUnk0x54a330::FUN_004b7f60(void* p_owner, int p_device, int p
 		return m_records[0];
 	}
 
-	m_records[m_numRecords] = new cControllerRecord(p_record);
+	m_records[m_numRecords] = new cController(p_record);
 	m_records[m_numRecords]->FUN_004b7d80(p_owner, p_device, 0);
 	return m_records[m_numRecords++];
 }
 
 // FUNCTION: LEGORACERS2 0x4b8010
-void cUnk0x54a330::FUN_004b8010(void* p_owner, void* p_newOwner, int p_device, int p_newDevice)
+void cControlInterface::FUN_004b8010(void* p_owner, void* p_newOwner, int p_device, int p_newDevice)
 {
 	FUN_004b7f60(p_owner, p_device, 0, 1)->FUN_004b7d80(p_newOwner, p_newDevice, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4b8040
-void cUnk0x54a330::FUN_004b8040(void* p_owner, int p_device, int p_record, int p_defaults)
+void cControlInterface::FUN_004b8040(void* p_owner, int p_device, int p_record, int p_defaults)
 {
 	FUN_004b7f60(p_owner, p_device, 1, p_record)->m_unk0x168 = NULL;
 
@@ -281,18 +281,18 @@ void cUnk0x54a330::FUN_004b8040(void* p_owner, int p_device, int p_record, int p
 }
 
 // FUNCTION: LEGORACERS2 0x4b8220
-void cUnk0x54a330::FUN_004b8220(void* p_owner, int p_device, const sControllerBinding* p_binding)
+void cControlInterface::FUN_004b8220(void* p_owner, int p_device, const sControllerBinding* p_binding)
 {
 	FUN_004b7f60(p_owner, p_device, 0, 1)->FUN_004b7da0(p_binding);
 }
 
 // FUNCTION: LEGORACERS2 0x4b8250
-void cUnk0x54a330::FUN_004b8250(void* p_owner, sControllerState* p_state, int p_device, int p_live)
+void cControlInterface::FUN_004b8250(void* p_owner, sControllerState* p_state, int p_device, int p_live)
 {
 	static sControllerState s_none;
 
 	unsigned int frame = m_unk0x18 / m_ticksPerFrame;
-	cControllerRecord* record = FUN_004b7f60(p_owner, p_device, 0, 1);
+	cController* record = FUN_004b7f60(p_owner, p_device, 0, 1);
 	*p_state = s_none;
 
 	if (record) {
@@ -362,7 +362,7 @@ static inline void FUN_inline_TimeSub(sControllerTimeVal* p_a, const sController
 }
 
 // FUNCTION: LEGORACERS2 0x4b8460
-void cUnk0x54a330::FUN_004b8460(sControllerTime* p_time)
+void cControlInterface::FUN_004b8460(sControllerTime* p_time)
 {
 	cTimer* timer = FUN_004b2960();
 	timer->VTable0x0c(&p_time->m_real.m_sec, &p_time->m_real.m_usec);
@@ -382,7 +382,7 @@ void cUnk0x54a330::FUN_004b8460(sControllerTime* p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4b8520
-void cUnk0x54a330::FUN_004b8520(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks)
+void cControlInterface::FUN_004b8520(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks)
 {
 	sControllerTime time;
 	time.m_real.m_sec = 0;
@@ -398,7 +398,7 @@ void cUnk0x54a330::FUN_004b8520(unsigned int* p_sec, unsigned int* p_usec, unsig
 }
 
 // FUNCTION: LEGORACERS2 0x4b8570
-unsigned int cUnk0x54a330::FUN_004b8570()
+unsigned int cControlInterface::FUN_004b8570()
 {
 	unsigned int ticks;
 	unsigned int usec;
@@ -408,7 +408,7 @@ unsigned int cUnk0x54a330::FUN_004b8570()
 }
 
 // FUNCTION: LEGORACERS2 0x4b85a0
-int cUnk0x54a330::FUN_004b85a0(int p_force)
+int cControlInterface::FUN_004b85a0(int p_force)
 {
 	HANDLE token = VTable0x08();
 	if (!token) {
@@ -447,7 +447,7 @@ int cUnk0x54a330::FUN_004b85a0(int p_force)
 		gpInputSystem->VTable0x0c();
 
 		for (i = 0; i < m_numRecords; i++) {
-			cControllerRecord* record = m_records[i];
+			cController* record = m_records[i];
 			if (record->m_unk0x178 == 0) {
 				record->m_state.Clear();
 				FUN_004b86f0(record, count);
@@ -457,7 +457,7 @@ int cUnk0x54a330::FUN_004b85a0(int p_force)
 
 	if (newFrames == 1) {
 		for (i = 0; i < m_numRecords; i++) {
-			cControllerRecord* record = m_records[i];
+			cController* record = m_records[i];
 			if (record->m_record == 1 && record->m_unk0x174 == 0 && record->m_unk0x178 == 0) {
 				record->FUN_004b7f20(&record->m_state, first, last);
 			}
@@ -483,7 +483,7 @@ int cUnk0x54a330::FUN_004b85a0(int p_force)
 // Helpers of FUN_004b86f0 (compiler-inlined in the original). The jump-table cases are in the original's
 // layout order 3, 4, 5, 0, 1, 2, 6, 7; the dec-chain switches are in value order (VC6 lays them out reversed).
 // Button p_index on when p_value >= 0.5 (the original compares a float at every site).
-static inline void FUN_inline_SetButton(cControllerRecord* p_record, int p_index, float p_value)
+static inline void FUN_inline_SetButton(cController* p_record, int p_index, float p_value)
 {
 	if (p_index <= 7) {
 		if (p_value < 0.5f) {
@@ -503,7 +503,7 @@ static inline void FUN_inline_SetButton(cControllerRecord* p_record, int p_index
 	}
 }
 
-static inline void FUN_inline_SetAxis(cControllerRecord* p_record, int p_index, float p_value)
+static inline void FUN_inline_SetAxis(cController* p_record, int p_index, float p_value)
 {
 	if (p_value < -1.0f) {
 		p_value = -1.0f;
@@ -534,7 +534,7 @@ static inline void FUN_inline_RampDown(float* p_axis, float p_step)
 }
 
 // The manager's last sampled frame (the original loads it through the return register).
-static inline unsigned int FUN_inline_GetFrame(cUnk0x54a330* p_mgr)
+static inline unsigned int FUN_inline_GetFrame(cControlInterface* p_mgr)
 {
 	return p_mgr->m_frame;
 }
@@ -547,9 +547,9 @@ static inline float FUN_inline_ControllerAbsBits(float p_x)
 }
 
 // FUNCTION: LEGORACERS2 0x4b86f0
-int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
+int cControlInterface::FUN_004b86f0(cController* p_record, int p_frames)
 {
-	cUnk0x54a330* mgr = this;
+	cControlInterface* mgr = this;
 	sControllerState latest = *p_record->FUN_004b7eb0();
 	float frames = (float) p_frames;
 	float rampStep = frames * m_unk0x20;
@@ -816,7 +816,7 @@ int cUnk0x54a330::FUN_004b86f0(cControllerRecord* p_record, int p_frames)
 }
 
 // FUNCTION: LEGORACERS2 0x4b8f40
-void cUnk0x54a330::FUN_004b8f40(int p_paused)
+void cControlInterface::FUN_004b8f40(int p_paused)
 {
 	if (m_paused == p_paused) {
 		return;
@@ -857,13 +857,13 @@ void cUnk0x54a330::FUN_004b8f40(int p_paused)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9030
-void cUnk0x54a330::FUN_004b9030()
+void cControlInterface::FUN_004b9030()
 {
 	FUN_004b8460(&m_unk0x9c);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9040
-void cUnk0x54a330::FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec)
+void cControlInterface::FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec)
 {
 	FUN_004b2960()->VTable0x0c(&m_unk0xb4.m_sec, &m_unk0xb4.m_usec);
 	unsigned int* usec = &m_unk0xb4.m_usec;
@@ -880,7 +880,7 @@ void cUnk0x54a330::FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec)
 }
 
 // FUNCTION: LEGORACERS2 0x4b90b0
-void cUnk0x54a330::FUN_004b90b0(int p_a, const char* p_name)
+void cControlInterface::FUN_004b90b0(int p_a, const char* p_name)
 {
 	int result;
 	cFile file(p_name, 1, &result);
@@ -914,7 +914,7 @@ void cUnk0x54a330::FUN_004b90b0(int p_a, const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9190
-void cUnk0x54a330::FUN_004b9190(int p_a, const char* p_name)
+void cControlInterface::FUN_004b9190(int p_a, const char* p_name)
 {
 	int result;
 	cFile file(p_name, 0, &result);
@@ -943,7 +943,7 @@ void cUnk0x54a330::FUN_004b9190(int p_a, const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9280
-int cUnk0x54a330::FUN_004b9280()
+int cControlInterface::FUN_004b9280()
 {
 	int ok = 1;
 	for (int i = 0; i < m_numRecords; i++) {

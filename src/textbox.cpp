@@ -5,7 +5,7 @@
 
 inline sPlayerInfo* sGamePlayer::FUN_0044a520(int p_a)
 {
-	return (sPlayerInfo*) ((cAIObject*) this)->FUN_0044a520(p_a);
+	return (sPlayerInfo*) ((cLegoRacer*) this)->FUN_0044a520(p_a);
 }
 #include "random.h"
 #include "specialglyphs.h"
@@ -99,7 +99,7 @@ void cTextBox::FUN_004a2f10()
 // FUNCTION: LEGORACERS2 0x437a50
 void cTextBox::FUN_004a2fe0()
 {
-	cOverlayText** text = &m_lineTexts[3];
+	cTextString** text = &m_lineTexts[3];
 	int i = 4;
 	do {
 		if (*text != 0) {
@@ -115,7 +115,7 @@ void cTextBox::FUN_004a2fe0()
 		m_text = 0;
 	}
 
-	sOverlaySprite** sprite = &m_sprites[10];
+	cOverlay** sprite = &m_sprites[10];
 	i = 11;
 	do {
 		if (*sprite != 0) {
@@ -156,7 +156,7 @@ int cTextBox::VTable0x18(float p_dt)
 	if (!(m_timer < m_wait)) {
 		int next = (m_last + 1) % m_maxLines;
 		m_timer = m_timer - m_wait;
-		sFont* font = *(sFont**) g_unk0x5544c4;
+		cFont* font = *(cFont**) g_unk0x5544c4;
 		float lineHeight = font->m_unk0x20 * font->m_unk0x18 + g_unk0x530a00;
 
 		// Scroll the lines that are already shown.
@@ -247,7 +247,7 @@ struct sTextBoxSpriteDesc {
 // description's m_uv pair to the vector constructor iterator, i.e. its nested inline share is under 48 units, which
 // takes 23 - 33 inline candidates after the description (I2); what the original's were is not known (an array
 // class with an inline operator[] would give exactly the m_sprites[n] uses).
-inline sOverlaySprite* FUN_inline_Sprite(sOverlaySprite** p_sprites, int p_index)
+inline cOverlay* FUN_inline_Sprite(cOverlay** p_sprites, int p_index)
 {
 	return p_sprites[p_index];
 }
@@ -277,7 +277,7 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 	desc.m_rect[1] = *(const sVec2*) &g_unk0x56c028;
 	desc.m_unk0x44 = 7;
 
-	sOverlaySprite** sprite = &m_sprites[0];
+	cOverlay** sprite = &m_sprites[0];
 	const sTextBoxSpriteTemplate* tpl = &res->m_templates[40];
 	int i = 9;
 	do {
@@ -304,12 +304,12 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 
 	// The texts: the speaker's name and four lines.
 	sOverlayTextDesc textDesc;
-	textDesc.m_font = *(sFont**) g_unk0x5544c4;
+	textDesc.m_font = *(cFont**) g_unk0x5544c4;
 	textDesc.m_layer = 6;
 	if (m_text == 0) {
 		m_text = g_overlayManager.FUN_004b3470(&textDesc, -1);
 	}
-	cOverlayText** line = &m_lineTexts[0];
+	cTextString** line = &m_lineTexts[0];
 	int j = 4;
 	do {
 		if (*line == 0) {
@@ -350,7 +350,7 @@ void cTextBox::FUN_00437dc0(const wchar_t* p_text, const sVec2* p_pos, const sVe
 	// The speaker's icon.
 	int icon;
 	if (p_speaker == 0x3d || p_speaker == 0x3e) {
-		icon = ((cGmObj0x90*) res)->FUN_004359a0((int*) ((char*) gpRaceData + p_speaker * 0x344 - 0xc3c4));
+		icon = ((cOverlayTextureManager*) res)->FUN_004359a0((int*) ((char*) gpRaceData + p_speaker * 0x344 - 0xc3c4));
 	} else {
 		icon = g_textBoxSpeakers[p_speaker].m_icon;
 	}
@@ -453,7 +453,7 @@ float cTextBox::FUN_004385c0(const wchar_t* p_text, float* p_width)
 	}
 
 	float maxWidth = ((*p_width - (g_unk0x56c2d0.m_x + g_unk0x56c2d0.m_x)) - g_unk0x56c020.m_x) - g_unk0x56c2d8.m_x;
-	sFont* font = *(sFont**) g_unk0x5544c4;
+	cFont* font = *(cFont**) g_unk0x5544c4;
 	float lineHeight = font->m_unk0x20 * font->m_unk0x18 + g_unk0x530a00;
 	float spaceWidth = font->m_unk0x28 * font->m_unk0x14;
 
@@ -702,7 +702,7 @@ void cTextBox::FUN_00438b50(float p_speed)
 		m_voice->VTable0x1c(pitch);
 	}
 
-	cOverlayText** text = &m_lineTexts[0];
+	cTextString** text = &m_lineTexts[0];
 	int i = 4;
 	do {
 		if (*text != 0) {
@@ -725,7 +725,7 @@ int cTextBox::FUN_00438be0()
 	if (g_unk0x554450 != 0) {
 		for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
 			if (gpRaceData->m_slots[i].m_unk0x0c == 1) {
-				unsigned char* info = (unsigned char*) ((cAIObject*) gpRaceData->m_players[i])->FUN_0044a520(0);
+				unsigned char* info = (unsigned char*) ((cLegoRacer*) gpRaceData->m_players[i])->FUN_0044a520(0);
 				if ((info[8] & 8) != 0) {
 					return 1;
 				}
@@ -769,7 +769,7 @@ void cTextBox::FUN_00438cb0(float p_dt)
 		if (m_voiceTime < 0.05f) {
 			return;
 		}
-		cSoundManager* sound = FUN_004af2f0(1);
+		cPS2SoundInterface* sound = FUN_004af2f0(1);
 		int id = m_voice->VTable0x30();
 		if (sound->VTable0x48(id) != 0) {
 			return;
@@ -787,7 +787,7 @@ void cTextBox::FUN_00438cb0(float p_dt)
 // FUNCTION: LEGORACERS2 0x438d60
 cSoundVoice* cTextBox::FUN_00438d60(int p_speaker, int* p_last)
 {
-	cSoundManager* sound = FUN_004af2f0(1);
+	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	int set;
 	if (m_mode == 2) {
 		set = 5;

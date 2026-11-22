@@ -12,8 +12,8 @@
 // SIZE 0x04
 struct sGridCell {
 	sGridCell();                                          // 0x5084b0
-	void Add(sCollisionEntry* p_entry, cListPool* p_pool);    // 0x5084c0
-	void Remove(sCollisionEntry* p_entry, cListPool* p_pool); // 0x5084e0
+	void Add(scPartitionerInfo* p_entry, cListPool* p_pool);    // 0x5084c0
+	void Remove(scPartitionerInfo* p_entry, cListPool* p_pool); // 0x5084e0
 
 	sListNode* m_head; // 0x00
 };
@@ -24,12 +24,12 @@ class cCollisionGrid {
 public:
 	cCollisionGrid(int p_cells, const sVec3* p_center, float p_halfSize, int p_unused, cListPool* p_pool); // 0x508690
 	sGridCell* GetCell(int p_x, int p_z);                 // 0x508500
-	void FUN_00508520(sCollisionEntry* p_entry);          // contacts with the entries in its cells
-	void Add(sCollisionEntry* p_entry);                   // 0x508740
-	void Remove(sCollisionEntry* p_entry);                // 0x508840
-	void Move(sCollisionEntry* p_entry);                  // 0x508890
+	void FUN_00508520(scPartitionerInfo* p_entry);          // contacts with the entries in its cells
+	void Add(scPartitionerInfo* p_entry);                   // 0x508740
+	void Remove(scPartitionerInfo* p_entry);                // 0x508840
+	void Move(scPartitionerInfo* p_entry);                  // 0x508890
 	void FUN_005088b0(cBroadPhase* p_broadPhase);         // FUN_00508520 for every entry on the x list
-	int FUN_005088f0(sCollisionEntry* p_unused, sVec3* p_from, sVec3* p_to, void* p_c);
+	int FUN_005088f0(scPartitionerInfo* p_unused, sVec3* p_from, sVec3* p_to, void* p_c);
 
 	sVec3 m_origin;        // 0x00 minimum corner (y unused)
 	float m_size;          // 0x0c
@@ -68,13 +68,13 @@ public:
 		m_b = 0;
 	}
 
-	int FUN_00508a10(cUnk0x4d7eb0* p_a, cUnk0x4d7eb0* p_b);
-	int FUN_00508ca0(cUnk0x4f9100* p_shape, cUnk0x505300* p_template);
+	int FUN_00508a10(cCollisionObject* p_a, cCollisionObject* p_b);
+	int FUN_00508ca0(scShape* p_shape, scOBox* p_template);
 
 	sContact m_contacts[256];  // 0x0000
 	int m_count;               // 0x4c00
-	cUnk0x4d7eb0* m_a;         // 0x4c04
-	cUnk0x4d7eb0* m_b;         // 0x4c08
+	cCollisionObject* m_a;         // 0x4c04
+	cCollisionObject* m_b;         // 0x4c08
 	cUnk0x4f50e0 m_rel;        // 0x4c0c m_b relative to m_a, in m_a's frame
 	cUnk0x4f50e0 m_unk0x4c3c;     // 0x4c3c
 	int m_unk0x4c6c;           // 0x4c6c

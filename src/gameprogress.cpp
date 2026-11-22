@@ -49,7 +49,7 @@ const int g_progressRequirements[5][3] = {
 };
 
 // FUNCTION: LEGORACERS2 0x410a30
-void cSaveGame::FUN_00410a30()
+void cStoryManager::FUN_00410a30()
 {
 	m_valid = 1;
 	m_magic = 0xb00bface;
@@ -86,39 +86,39 @@ void cSaveGame::FUN_00410a30()
 }
 
 // FUNCTION: LEGORACERS2 0x410b60
-void cSaveGame::FUN_00410b60(const sSaveName* p_name, int p_i)
+void cStoryManager::FUN_00410b60(const sSaveName* p_name, int p_i)
 {
 	*(sSaveName*) &m_names[p_i] = *p_name;
 }
 
 // FUNCTION: LEGORACERS2 0x410b80
-void cSaveGame::FUN_00410b80(const sSaveVec4* p_colour, int p_value, int p_i)
+void cStoryManager::FUN_00410b80(const sSaveVec4* p_colour, int p_value, int p_i)
 {
 	m_colours[p_i] = *p_colour;
 	m_values[p_i] = p_value;
 }
 
 // FUNCTION: LEGORACERS2 0x410bc0
-void cSaveGame::FUN_00410bc0(const sSaveRecord* p_record, int p_a, int p_b)
+void cStoryManager::FUN_00410bc0(const sSaveRecord* p_record, int p_a, int p_b)
 {
 	m_records[p_a * 5 + p_b] = *p_record;
 }
 
 // FUNCTION: LEGORACERS2 0x410bf0
-sSaveRecord* cSaveGame::FUN_00410bf0(int p_a, int p_b)
+sSaveRecord* cStoryManager::FUN_00410bf0(int p_a, int p_b)
 {
 	return &m_records[p_a * 5 + p_b];
 }
 
 // FUNCTION: LEGORACERS2 0x410c10
-sSaveVec4* cSaveGame::FUN_00410c10(int p_i, int* p_value)
+sSaveVec4* cStoryManager::FUN_00410c10(int p_i, int* p_value)
 {
 	*p_value = m_values[p_i];
 	return &m_colours[p_i];
 }
 
 // FUNCTION: LEGORACERS2 0x410c30
-void sUnlocks::FUN_00410c30()
+void cGoldenBrickAwards::FUN_00410c30()
 {
 	for (int i = 0; i < 2; i++) {
 		m_sets[i] = 0;
@@ -126,7 +126,7 @@ void sUnlocks::FUN_00410c30()
 }
 
 // FUNCTION: LEGORACERS2 0x410c40
-void sUnlocks::FUN_00410c40()
+void cGoldenBrickAwards::FUN_00410c40()
 {
 	for (int i = 0; i < 5; i++) {
 		for (int k = 0; k < 4; k++) {
@@ -138,7 +138,7 @@ void sUnlocks::FUN_00410c40()
 }
 
 // FUNCTION: LEGORACERS2 0x410c80
-void sUnlocks::FUN_00410c80()
+void cGoldenBrickAwards::FUN_00410c80()
 {
 	for (int i = 0; i < 5; i++) {
 		for (int j = 0; j < 3; j++) {
@@ -150,14 +150,14 @@ void sUnlocks::FUN_00410c80()
 }
 
 // FUNCTION: LEGORACERS2 0x410cb0
-int sUnlocks::FUN_00410cb0()
+int cGoldenBrickAwards::FUN_00410cb0()
 {
 	int b = FUN_00410d10();
 	return FUN_00410cd0() + b;
 }
 
 // FUNCTION: LEGORACERS2 0x410cd0
-int sUnlocks::FUN_00410cd0()
+int cGoldenBrickAwards::FUN_00410cd0()
 {
 	int n = 0;
 	for (int i = 0; i < 5; i++) {
@@ -171,7 +171,7 @@ int sUnlocks::FUN_00410cd0()
 }
 
 // FUNCTION: LEGORACERS2 0x410d10
-int sUnlocks::FUN_00410d10()
+int cGoldenBrickAwards::FUN_00410d10()
 {
 	int n = 0;
 	for (int i = 0; i < 5; i++) {
@@ -185,14 +185,14 @@ int sUnlocks::FUN_00410d10()
 }
 
 // FUNCTION: LEGORACERS2 0x410d40
-void sUnlocks::FUN_00410d40(int p_a, int p_b)
+void cGoldenBrickAwards::FUN_00410d40(int p_a, int p_b)
 {
 	m_sets[0] |= 1 << (p_a * 4 + p_b - 1);
 	g_unk0x554484->FUN_00411520();
 }
 
 // FUNCTION: LEGORACERS2 0x410d70
-int sUnlocks::FUN_00410d70(int p_a, int p_b)
+int cGoldenBrickAwards::FUN_00410d70(int p_a, int p_b)
 {
 	char c = m_sets[0] >> (p_a * 4 + p_b - 1);
 	if (c & 1) {
@@ -202,14 +202,14 @@ int sUnlocks::FUN_00410d70(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x410d90
-void sUnlocks::FUN_00410d90(int p_a, int p_b)
+void cGoldenBrickAwards::FUN_00410d90(int p_a, int p_b)
 {
 	m_sets[1] |= 1 << (p_a * 3 + p_b);
 	g_unk0x554484->FUN_00411520();
 }
 
 // FUNCTION: LEGORACERS2 0x410dc0
-int sUnlocks::FUN_00410dc0(int p_a, int p_b)
+int cGoldenBrickAwards::FUN_00410dc0(int p_a, int p_b)
 {
 	char c = m_sets[1] >> (p_a * 3 + p_b);
 	if (c & 1) {
@@ -219,7 +219,7 @@ int sUnlocks::FUN_00410dc0(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x410de0
-int sMedals::FUN_00410de0(int p_id)
+int cCarUpgradeAwards::FUN_00410de0(int p_id)
 {
 	int r = -1;
 	switch (p_id) {
@@ -237,7 +237,7 @@ int sMedals::FUN_00410de0(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x410e10
-void sMedals::FUN_00410e10()
+void cCarUpgradeAwards::FUN_00410e10()
 {
 	for (int i = 0; i < 3; i++) {
 		FUN_00410e40(i);
@@ -248,14 +248,14 @@ void sMedals::FUN_00410e10()
 }
 
 // FUNCTION: LEGORACERS2 0x410e40
-void sMedals::FUN_00410e40(int p_i)
+void cCarUpgradeAwards::FUN_00410e40(int p_i)
 {
 	m_bits |= 1 << (p_i * 5 + 4);
 	g_unk0x554484->FUN_00411520();
 }
 
 // FUNCTION: LEGORACERS2 0x410e70
-int sMedals::FUN_00410e70(int p_i)
+int cCarUpgradeAwards::FUN_00410e70(int p_i)
 {
 	char c = m_bits >> (p_i * 5 + 4);
 	if (c & 1) {
@@ -265,13 +265,13 @@ int sMedals::FUN_00410e70(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x410e90
-void sMedals::FUN_00410e90(int p_id)
+void cCarUpgradeAwards::FUN_00410e90(int p_id)
 {
 	FUN_00410e40(FUN_00410de0(p_id));
 }
 
 // FUNCTION: LEGORACERS2 0x410eb0
-int sMedals::FUN_00410eb0(int p_id)
+int cCarUpgradeAwards::FUN_00410eb0(int p_id)
 {
 	int i = FUN_00410de0(p_id);
 	if (i == -1) {
@@ -281,7 +281,7 @@ int sMedals::FUN_00410eb0(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x410ee0
-int sMedals::FUN_00410ee0()
+int cCarUpgradeAwards::FUN_00410ee0()
 {
 	int n = 0;
 	for (int i = 0; i < 3; i++) {
@@ -293,7 +293,7 @@ int sMedals::FUN_00410ee0()
 }
 
 // FUNCTION: LEGORACERS2 0x410f10
-void sMedals::FUN_00410f10(int p_i)
+void cCarUpgradeAwards::FUN_00410f10(int p_i)
 {
 	int c = FUN_00410f50(p_i);
 	if (c < 10) {
@@ -303,7 +303,7 @@ void sMedals::FUN_00410f10(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x410f50
-int sMedals::FUN_00410f50(int p_i)
+int cCarUpgradeAwards::FUN_00410f50(int p_i)
 {
 	return (m_bits >> (p_i * 5)) & 0xf;
 }
@@ -311,7 +311,7 @@ int sMedals::FUN_00410f50(int p_i)
 // GLOBAL: LEGORACERS2 0x52fa0c
 const float c_medalCountScale = 0.08f;
 // FUNCTION: LEGORACERS2 0x410f70
-float sMedals::FUN_00410f70(int p_i)
+float cCarUpgradeAwards::FUN_00410f70(int p_i)
 {
 	float bonus = 0.0f;
 	if (FUN_00410e70(p_i)) {
@@ -324,7 +324,7 @@ float sMedals::FUN_00410f70(int p_i)
 // The empty constructors of the 0x2f4 byte records (the shared 0x409190) and the constructors of
 // the bit sets (inline, 0x40b000 / 0x40b340) are omitted or implicit: they have no effect here.
 // FUNCTION: LEGORACERS2 0x410fc0
-cSaveGame::cSaveGame()
+cStoryManager::cStoryManager()
 {
 	m_tracked[0] = 0;
 	m_tracked[1] = 0;
@@ -334,7 +334,7 @@ cSaveGame::cSaveGame()
 }
 
 // FUNCTION: LEGORACERS2 0x4110e0
-void cSaveGame::FUN_004110e0()
+void cStoryManager::FUN_004110e0()
 {
 	FUN_00410a30();
 	m_raceBits.FUN_0040b0a0(0);
@@ -342,7 +342,7 @@ void cSaveGame::FUN_004110e0()
 }
 
 // FUNCTION: LEGORACERS2 0x411110
-void cSaveGame::FUN_00411110()
+void cStoryManager::FUN_00411110()
 {
 	int n = m_raceBits.FUN_0040b070(gpRaceData->m_unk0x0c);
 	float f = n * 0.14f + 0.3f;
@@ -363,7 +363,7 @@ void cSaveGame::FUN_00411110()
 }
 
 // FUNCTION: LEGORACERS2 0x4111b0
-int cSaveGame::FUN_004111b0(cSaveTracked* p_obj)
+int cStoryManager::FUN_004111b0(cSaveTracked* p_obj)
 {
 	if (!gpRaceData->m_unk0x04) {
 		return 0;
@@ -390,7 +390,7 @@ int cSaveGame::FUN_004111b0(cSaveTracked* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x411230
-void cSaveGame::FUN_00411230(cSaveTracked* p_obj)
+void cStoryManager::FUN_00411230(cSaveTracked* p_obj)
 {
 	for (int i = 0; i < 3; i++) {
 		if (m_tracked[i] == p_obj) {
@@ -401,7 +401,7 @@ void cSaveGame::FUN_00411230(cSaveTracked* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x411260
-void cSaveGame::FUN_00411260(cSaveTracked* p_obj)
+void cStoryManager::FUN_00411260(cSaveTracked* p_obj)
 {
 	int i;
 	for (i = 0; i < 3; i++) {
@@ -416,7 +416,7 @@ void cSaveGame::FUN_00411260(cSaveTracked* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x4112b0
-int cSaveGame::FUN_004112b0(cSaveTracked* p_obj)
+int cStoryManager::FUN_004112b0(cSaveTracked* p_obj)
 {
 	if (!gpRaceData->m_unk0x04) {
 		return -2;
@@ -467,7 +467,7 @@ int cSaveGame::FUN_004112b0(cSaveTracked* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x4113e0
-void cSaveGame::FUN_004113e0(cSaveTracked* p_obj)
+void cStoryManager::FUN_004113e0(cSaveTracked* p_obj)
 {
 	int flag = p_obj->m_unk0xb8 == 1;
 	if (!m_raceBits.FUN_0040b1b0(gpRaceData->m_unk0x0c, flag)) {
@@ -486,7 +486,7 @@ void cSaveGame::FUN_004113e0(cSaveTracked* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x4114a0
-int cSaveGame::FUN_004114a0()
+int cStoryManager::FUN_004114a0()
 {
 	sGameState* g = gpRaceData;
 	if (!g->m_unk0x04) {
@@ -501,21 +501,21 @@ int cSaveGame::FUN_004114a0()
 }
 
 // FUNCTION: LEGORACERS2 0x4114f0
-void cSaveGame::FUN_004114f0(int p_i)
+void cStoryManager::FUN_004114f0(int p_i)
 {
-	sMedals* medals = &m_medals;
+	cCarUpgradeAwards* medals = &m_medals;
 	if (medals->FUN_00410f50(p_i) < 10) {
 		medals->FUN_00410f10(p_i);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x411520
-void cSaveGame::FUN_00411520()
+void cStoryManager::FUN_00411520()
 {
 	if (!gpRaceData->m_unk0x04) {
 		return;
 	}
-	sUnlocks* u = &m_unlocks;
+	cGoldenBrickAwards* u = &m_unlocks;
 	int a = u->FUN_00410cd0();
 	int b = u->FUN_00410cb0();
 	int c = m_medals.FUN_00410ee0();
@@ -557,14 +557,14 @@ void cSaveGame::FUN_00411520()
 }
 
 // FUNCTION: LEGORACERS2 0x411670
-void cSaveGame::FUN_00411670()
+void cStoryManager::FUN_00411670()
 {
 	FUN_004110e0();
 	gpRaceData->m_unk0x0c = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x411690
-void cSaveGame::FUN_00411690()
+void cStoryManager::FUN_00411690()
 {
 	*(sSaveData*) this = (sSaveData&) m_backup;
 	for (int i = 0; i < m_numPlayers; i++) {
@@ -576,7 +576,7 @@ void cSaveGame::FUN_00411690()
 }
 
 // FUNCTION: LEGORACERS2 0x411700
-int cSaveGame::FUN_00411700(const sSaveData* p_data)
+int cStoryManager::FUN_00411700(const sSaveData* p_data)
 {
 	if (p_data->m_valid == 0) {
 		return 1;
@@ -589,13 +589,13 @@ int cSaveGame::FUN_00411700(const sSaveData* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x411740
-void cSaveGame::FUN_00411740()
+void cStoryManager::FUN_00411740()
 {
 	(sSaveData&) m_backup = *(sSaveData*) this;
 }
 
 // FUNCTION: LEGORACERS2 0x411760
-int cSaveGame::FUN_00411760()
+int cStoryManager::FUN_00411760()
 {
 	if (!gpRaceData->m_unk0x04) {
 		return 0;
@@ -610,7 +610,7 @@ int cSaveGame::FUN_00411760()
 }
 
 // FUNCTION: LEGORACERS2 0x4117a0
-int cSaveGame::FUN_004117a0()
+int cStoryManager::FUN_004117a0()
 {
 	if (!gpRaceData->m_unk0x04) {
 		return 0;
@@ -632,7 +632,7 @@ int cSaveGame::FUN_004117a0()
 }
 
 // FUNCTION: LEGORACERS2 0x4117f0
-void cSaveGame::FUN_004117f0()
+void cStoryManager::FUN_004117f0()
 {
 	switch (m_unk0x1de8) {
 	case 0:
@@ -681,7 +681,7 @@ void cSaveGame::FUN_004117f0()
 }
 
 // FUNCTION: LEGORACERS2 0x4119b0
-int cSaveGame::FUN_004119b0(int p_i)
+int cStoryManager::FUN_004119b0(int p_i)
 {
 	if (!gpRaceData->m_unk0x04) {
 		return 0;
@@ -712,7 +712,7 @@ int cSaveGame::FUN_004119b0(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x411a30
-int cSaveGame::FUN_00411a30(int p_i)
+int cStoryManager::FUN_00411a30(int p_i)
 {
 	if (!gpRaceData->m_unk0x04) {
 		return -1;
@@ -742,7 +742,7 @@ int cSaveGame::FUN_00411a30(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x411b10
-void cSaveGame::FUN_00411b10(sProgressUnk70* p_obj)
+void cStoryManager::FUN_00411b10(sProgressUnk70* p_obj)
 {
 	if (p_obj->m_unk0x6c == 1) {
 		if (gpRaceData->m_unk0x10 == 5) {
@@ -793,7 +793,7 @@ void cSaveGame::FUN_00411b10(sProgressUnk70* p_obj)
 }
 
 // FUNCTION: LEGORACERS2 0x411c80
-int cSaveGame::FUN_00411c80(int p_i)
+int cStoryManager::FUN_00411c80(int p_i)
 {
 	if (p_i == 0) {
 		return p_i;
@@ -805,9 +805,9 @@ int cSaveGame::FUN_00411c80(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x411cb0
-int cSaveGame::FUN_00411cb0(int p_i)
+int cStoryManager::FUN_00411cb0(int p_i)
 {
-	sUnlocks* unlocks = &m_unlocks;
+	cGoldenBrickAwards* unlocks = &m_unlocks;
 	if (unlocks->FUN_00410cd0() < g_progressRequirements[p_i][0]) {
 		return 9;
 	}
@@ -821,7 +821,7 @@ int cSaveGame::FUN_00411cb0(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x411d40
-void cSaveGame::FUN_00411d40(int* p_a, int* p_b)
+void cStoryManager::FUN_00411d40(int* p_a, int* p_b)
 {
 	if (gpRaceData->m_unk0x0c == 0) {
 		int v = m_unk0x1de4;
@@ -838,7 +838,7 @@ void cSaveGame::FUN_00411d40(int* p_a, int* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x411db0
-void cSaveGame::FUN_00411db0(int p_i)
+void cStoryManager::FUN_00411db0(int p_i)
 {
 	gpRaceData->m_unk0x0c = p_i;
 	m_unk0x1de0 = p_i;
@@ -862,7 +862,7 @@ void cSaveGame::FUN_00411db0(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x411e50
-void cSaveGame::FUN_00411e50()
+void cStoryManager::FUN_00411e50()
 {
 	g_unk0x55447c->FUN_0043aba0(1);
 	m_unk0x1de8 = 3;
@@ -871,7 +871,7 @@ void cSaveGame::FUN_00411e50()
 }
 
 // FUNCTION: LEGORACERS2 0x411e90
-void cSaveGame::FUN_00411e90(int p_i)
+void cStoryManager::FUN_00411e90(int p_i)
 {
 	if (p_i >= 9 && p_i <= 12) {
 		m_unk0x1dec = p_i;
@@ -880,7 +880,7 @@ void cSaveGame::FUN_00411e90(int p_i)
 
 // Cheat / unlock command: 0 everything, 1 the basics, 2 race bits, 3 medals, 4 set B, 5-8 stage 1-4.
 // FUNCTION: LEGORACERS2 0x411eb0
-int cSaveGame::FUN_00411eb0(int p_i)
+int cStoryManager::FUN_00411eb0(int p_i)
 {
 	int i;
 	int bRace = 0;

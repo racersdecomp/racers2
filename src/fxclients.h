@@ -51,7 +51,7 @@ public:
 // One animated quad (vtable 0x532de0): steps through the 4 x 4 frames of its texture.
 // SIZE 0x30
 // VTABLE: LEGORACERS2 0x532de0
-class cFxFlipbook : public cFxClient {
+class cExplosionFireball : public cFxClient {
 public:
 	void VTable0x00();                    // 0x471180
 	int VTable0x04();                     // 0x4711b0
@@ -78,7 +78,7 @@ public:
 // each update, drawn with a brightness that fades in, holds and fades out.
 // SIZE 0xfcc
 // VTABLE: LEGORACERS2 0x532dc8
-class cFxBurst : public cFxClient {
+class cExplosionHotFragments : public cFxClient {
 public:
 	void VTable0x00();                    // 0x471450
 	int VTable0x04();                     // 0x4714d0
@@ -99,7 +99,7 @@ public:
 	int m_color;                     // 0xfc8
 };
 
-// One of the 24 entries of cFxTrail (0x70 bytes).
+// One of the 24 entries of cExplosionBlastRing (0x70 bytes).
 struct sFxTrailEntry {
 	int m_unk0x00;     // 0x00 4
 	int m_unk0x04;     // 0x04
@@ -142,9 +142,9 @@ struct sFxTrailQuad {
 // A ribbon of 24 entries (vtable 0x532e98); slots 4 and 5 are the empty 0x4038d0 and 0x479030.
 // SIZE 0xac8 (the entries end at 0xa8c but 0x471f40 writes a position at 0xa88)
 // VTABLE: LEGORACERS2 0x532e98
-class cFxTrail : public cFxClient {
+class cExplosionBlastRing : public cFxClient {
 public:
-	cFxTrail() // 0x473b80 where it is not inlined
+	cExplosionBlastRing() // 0x473b80 where it is not inlined
 	{
 		char* base = (char*) this;
 		for (int i = 0; i < 24; i++) {
@@ -184,7 +184,7 @@ public:
 	sVec3* m_unk0xac4;                    // 0xac4 position to follow
 };
 
-// A game object (a cObject subclass) that cFxHosted effects hang off. The member at 0x58 has a
+// A game object (a cObject subclass) that cExplosionSmokingDebris effects hang off. The member at 0x58 has a
 // vtable whose slot 5 returns the position.
 class cSoundVoice;
 
@@ -219,7 +219,7 @@ public:
 
 // An effect attached to a game object (vtable 0x532eb0): 110 pool nodes.
 // VTABLE: LEGORACERS2 0x532eb0
-class cFxHosted : public cFxClient {
+class cExplosionSmokingDebris : public cFxClient {
 public:
 	void VTable0x00();                    // 0x472110
 	int VTable0x04();                     // 0x4721b0
@@ -255,7 +255,7 @@ public:
 // A screen sprite (class 0x532d80, size 0x28) whose opacity falls off with the distance to the
 // camera. Slot 3 is the shared empty 0x403930; slot 4 frees the sprite (not the shared 0x4718c0).
 // VTABLE: LEGORACERS2 0x532d80
-class cFxSprite : public cFxClient {
+class cExplosionScreenFlash : public cFxClient {
 public:
 	void VTable0x00();                    // 0x472e30
 	int VTable0x04();                     // 0x472f80
@@ -267,7 +267,7 @@ public:
 
 	void FUN_004730e0(unsigned int p_color, float p_alpha, float p_fade, sVec3* p_pos, float p_range);
 
-	sOverlaySprite* m_sprite; // 0x08
+	cOverlay* m_sprite; // 0x08
 	float m_alpha;            // 0x0c
 	float m_fade;             // 0x10 taken off m_alpha every update
 	sVec3 m_pos;              // 0x14

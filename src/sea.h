@@ -149,7 +149,7 @@ public:
 	sSeaDesc m_desc;               // 0x58
 	sSeaCell* m_unk0x1b4;          // 0x1b4 cells
 	int m_unk0x1b8;                // 0x1b8
-	sModelMesh* m_unk0x1bc;        // 0x1bc
+	cRenderGroup* m_unk0x1bc;        // 0x1bc
 	cSeaVertexBuffer* m_unk0x1c0;  // 0x1c0
 	cSeaIndexBuffer* m_unk0x1c4;   // 0x1c4
 	int m_unk0x1c8;                // 0x1c8 number of cells

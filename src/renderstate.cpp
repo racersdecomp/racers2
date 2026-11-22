@@ -398,16 +398,16 @@ int sRenderPass::FUN_004e2160(sTexSet* p_tex)
 		else {
 			switch (node->m_state.m_type) {
 			case 2:
-				// The shared empty function 0x479030 (reccmp names it cSecondaryFXManager::FUN_004aa790), called on
+				// The shared empty function 0x479030 (reccmp names it cSecondaryEffectsManager::FUN_004aa790), called on
 				// the display before the value is fetched.
-				((cSecondaryFXManager*) &g_display)->cSecondaryFXManager::FUN_004aa790();
+				((cSecondaryEffectsManager*) &g_display)->cSecondaryEffectsManager::FUN_004aa790();
 				{
 				int state = node->m_state.m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dff90());
 				}
 				break;
 			case 3:
-				((cSecondaryFXManager*) &g_display)->cSecondaryFXManager::FUN_004aa790();
+				((cSecondaryEffectsManager*) &g_display)->cSecondaryEffectsManager::FUN_004aa790();
 				{
 				int state = node->m_state.m_state;
 				g_display.SetRenderState((D3DRENDERSTATETYPE) state, g_display.FUN_004dffa0());

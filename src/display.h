@@ -11,7 +11,7 @@ struct sMatrix33;
 struct sOverlaySpriteDesc;
 struct sSpriteQuad;
 struct sTgaImage;
-struct sModelMesh;
+struct cRenderGroup;
 struct sModelMeshLayers;
 struct sVec3;
 class cTerrain2;
@@ -581,9 +581,9 @@ class cDisplayMovieTexture : public cTextureObject {
 public:
 	cDisplayMovieTexture() : cTextureObject(2) {}
 
-	// 0x486a70 in the original (folded with cIceCrystal::VTable0x20, annotated there)
+	// 0x486a70 in the original (folded with cWeaponIcespikes::VTable0x20, annotated there)
 	virtual int VTable0x04() { return 1; }
-	// 0x479030 in the original (folded with cSecondaryFXManager::FUN_004aa790, annotated there)
+	// 0x479030 in the original (folded with cSecondaryEffectsManager::FUN_004aa790, annotated there)
 	virtual void VTable0x08() {}
 	virtual void VTable0x0c(); // 0x4ea440 (d3dbuffer.cpp)
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED

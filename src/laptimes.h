@@ -3,7 +3,7 @@
 
 #include "objectlist.h"
 
-// Unit 0x4c1630 - 0x4c1cb0: lap timers. cLapTimes owns eight cLapTimer objects ("Lap Timer %d")
+// Unit 0x4c1630 - 0x4c1cb0: lap timers. cLapTimerManager owns eight cLapTimer objects ("Lap Timer %d")
 // and a shared pool of floats ("LapTimesMemStore") from which each timer gets its lap list and
 // its sorted best-times list. The class names are guesses based on those strings.
 
@@ -79,9 +79,9 @@ public:
 
 // SIZE 0x80
 // VTABLE: LEGORACERS2 0x53642c
-class cLapTimes : public cObject {
+class cLapTimerManager : public cObject {
 public:
-	cLapTimes(sObjectDesc* p_desc);
+	cLapTimerManager(sObjectDesc* p_desc);
 
 	void FUN_004a2f10();           // vtable+0x10: create the timers on first use
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

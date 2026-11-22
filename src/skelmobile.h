@@ -4,13 +4,13 @@
 #include "skeleton.h"
 #include "soundmanager.h"
 
-// Unit 0x452360 - 0x453320: cSkelMobile, a cSkeleton (skeleton.h, constructor 0x4c1ee0, 0x2a4 bytes)
+// Unit 0x452360 - 0x453320: cWalkerSkeleton, a cSkeleton (skeleton.h, constructor 0x4c1ee0, 0x2a4 bytes)
 // that walks: it keeps itself upright on the ground it stands on, turns towards a heading and plays
 // footstep sounds at given animation frames. 0x39c bytes. The class name is a guess.
 //
 // There is no factory and no plain instance: the constructor 0x452460 is called only by the three
 // subclasses, all 0x3a0 bytes (one pointer to their owner at 0x39c):
-//   cBergBody (bergai.h, 0x43e0c0), cMechBody (mech.h, 0x445ec0), cMiniFigPart (minifig.h, 0x44ec20).
+//   cBergBody (bergai.h, 0x43e0c0), cMechBody (mech.h, 0x445ec0), cLegoSkeleton (minifig.h, 0x44ec20).
 // Their vtables (0x531370 / 0x531708 / 0x531b90 and the body vtables at +0x58) keep this class's
 // slots 8, 9 (0x452fc0 / 0x452dd0), body slots 11 - 13 (0x43e9d0 / 0x43e9e0 thunks, 0x452b30) and
 // cSkeleton's others.
@@ -18,7 +18,7 @@
 // Kept free of game headers on purpose (only skeleton.h and soundmanager.h): minifig.h,
 // bonussupport.h and mech.h derive from it.
 
-class cAIObject; // aisupervisor.h: the driver / owner at 0x2a4
+class cLegoRacer; // aisupervisor.h: the driver / owner at 0x2a4
 struct sContact; // collisiongrid.h
 
 // A footstep: when the animation reaches frame m_unk0x00 the voice m_unk0x08 (-1: none) plays.
@@ -46,11 +46,11 @@ struct sSkelFootsteps {
 // SIZE 0x39c
 // VTABLE: LEGORACERS2 0x531e78 cObject
 // VTABLE: LEGORACERS2 0x531e28 cMobileBody
-class cSkelMobile : public cSkeleton {
+class cWalkerSkeleton : public cSkeleton {
 public:
-	cSkelMobile(sSkeletonDesc* p_desc); // 0x452460, out of line
+	cWalkerSkeleton(sSkeletonDesc* p_desc); // 0x452460, out of line
 
-	void FUN_004524c0(cAIObject* p_owner, int p_a);
+	void FUN_004524c0(cLegoRacer* p_owner, int p_a);
 	void FUN_004525b0(float p_time, int p_a);
 	void FUN_00452a40(const sQuat* p_rot);
 	void FUN_00452a80(float p_time);
@@ -61,7 +61,7 @@ public:
 	int VTable0x50(); // 0x4524b0: size
 	int VTable0x34(sContact* p_contact); // 0x452b30 (the body's slot 13)
 
-	cAIObject* m_unk0x2a4;       // 0x2a4 owner (flags at +0xd8, surface record at +0xe4, 0xfc)
+	cLegoRacer* m_unk0x2a4;       // 0x2a4 owner (flags at +0xd8, surface record at +0xe4, 0xfc)
 	unsigned int m_unk0x2a8;     // 0x2a8
 	sVec3 m_unk0x2ac;            // 0x2ac
 	sVec3 m_unk0x2b8;            // 0x2b8

@@ -202,7 +202,7 @@ public:
 	virtual int VTable0x3c();                               // 0x4ab5e0: offset of the position
 	virtual int VTable0x40();                               // 0x4ab5f0: offset of the normal
 	// FUNCTION: LEGORACERS2 0x49a6a0 FOLDED
-	virtual int VTable0x44() { return m_diffuseOffset; }    // 0x49a6a0 (the same body as cLR2App::VTable0x34)
+	virtual int VTable0x44() { return m_diffuseOffset; }    // 0x49a6a0 (the same body as cLegoRacer2Application::VTable0x34)
 	virtual int VTable0x48();                               // 0x4ab600: offset of the texture coordinates
 	virtual void VTable0x4c(int p_index);                   // 0x4ab610: select the current vertex
 	virtual void VTable0x50();                              // 0x4ab630: advance the current vertex

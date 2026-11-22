@@ -18,15 +18,15 @@ union sSmokeColor {
 	unsigned char m_bytes[4];
 };
 
-// g_unk0x55449c is the effects manager (cEffectsManager, effectsmanager.h); its m_unk0x5c (cUnk0x47b230)
+// g_unk0x55449c is the effects manager (cEffectsManager, effectsmanager.h); its m_unk0x5c (cEffectWind)
 // is the camera-like object whose 0x47b400 returns a random offset vector scaled by the argument.
 // The renderer gpRenderer is used as cUnk0x549dfcEffectView (effectsmanager.h).
 
 // SIZE 0x40c
 // VTABLE: LEGORACERS2 0x532d28
-class cSmokeParticles : public cUnk0x67a318Client {
+class cEffectCarSmoke : public cUnk0x67a318Client {
 public:
-	cSmokeParticles() : m_count(0) {} // inline in the effects manager's init
+	cEffectCarSmoke() : m_count(0) {} // inline in the effects manager's init
 
 	void Initialise();        // 0x470110 slot 0: load the texture, no particles
 	int VTable0x04();         // 0x470190 slot 1: update

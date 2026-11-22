@@ -65,7 +65,7 @@ cFireWork::cFireWork()
 // FUNCTION: LEGORACERS2 0x474350
 void cFireWork::Initialise()
 {
-	cSoundManager* sm = FUN_004af2f0(1);
+	cPS2SoundInterface* sm = FUN_004af2f0(1);
 	sName24 launchName("Launch");
 	sName24 squealName("Squeal");
 	sName24 explode1Name("Explode1");
@@ -137,7 +137,7 @@ void cFireWork::Initialise()
 void cFireWork::VTable0x10()
 {
 	sFireWorkNode** slot = m_particles;
-	cSoundManager* sm = FUN_004af2f0(1);
+	cPS2SoundInterface* sm = FUN_004af2f0(1);
 	sm->VTable0x3c(m_voices[4]);
 	sm->VTable0x3c(m_voices[3]);
 	sm->VTable0x3c(m_voices[2]);
