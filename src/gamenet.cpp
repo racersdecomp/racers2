@@ -707,25 +707,21 @@ void cNetworkControl::ServerStartingRace()
 	int count;
 	int ids[8];
 	sNetMessage16 msg;
-	gpNetworkManager->VTable0x68(ids, &count);
+	cControllerSync* net = gpNetworkManager;
+	net->VTable0x68(ids, &count);
 	cRandomFloat* rf = &GetRandomWrapper()->m_float1;
 	int n = FUN_inline_FloatToInt((FUN_inline_NextFloat(rf) - 1.0f) * 10.0f);
 	int i;
-	if (n > 0) {
-		do {
-			int* p = ids;
-			for (int j = 0; j < count - 1; j++, p++) {
-				rf = &GetRandomWrapper()->m_float1;
-				if (FUN_inline_NextFloat2(rf) - 1.0f > 0.5f) {
-					int a = p[0];
-					int b = p[1];
-					p[1] = a;
-					p[0] = b;
-				}
+	for (int k = 0; k < n; k++) {
+		for (int j = 0; j < count - 1; j++) {
+			rf = &GetRandomWrapper()->m_float1;
+			if (FUN_inline_NextFloat2(rf) - 1.0f > 0.5f) {
+				int a = ids[j];
+				int b = ids[j + 1];
+				ids[j + 1] = a;
+				ids[j] = b;
 			}
-
-			n--;
-		} while (n != 0);
+		}
 	}
 
 	int timer = gpTimer()->VTable0x08();
@@ -737,8 +733,8 @@ void cNetworkControl::ServerStartingRace()
 		}
 	}
 
-	msg.m_type = 0x16;
 	maxTime = maxTime / (float) (int) (gpControlInterface->m_ticksPerFrame * 1000 / gpControlInterface->m_rate - 5);
+	msg.m_type = 0x16;
 	int frames = FUN_inline_FloatToInt(maxTime);
 	msg.m_frames = frames + 5;
 	msg.m_unk0x0c = m_unk0x27f8;
