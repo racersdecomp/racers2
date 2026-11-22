@@ -17,7 +17,6 @@
 #include "display.h"
 #include "gameflow.h"
 #include "gameprogress.h"
-#include "inputtail.h"
 #include "joystick.h"
 #include "maths.h"
 #include "pickup.h"
@@ -56,14 +55,6 @@ float g_unk0x572b58;
 // autostub: ?g_unk0x572f94@@3HA
 // GLOBAL: LEGORACERS2 0x572f94
 int g_unk0x572f94;
-
-// autostub: ?g_unk0x653080@@3VcInputManager@@A
-// GLOBAL: LEGORACERS2 0x653080
-cInputManager g_unk0x653080;
-
-// autostub: ?g_unk0x653114@@3JA
-// GLOBAL: LEGORACERS2 0x653114
-HRESULT g_unk0x653114;
 
 // autostub: ?g_unk0x679e30@@3PAVcContactBuffer@@A
 // GLOBAL: LEGORACERS2 0x679e30
