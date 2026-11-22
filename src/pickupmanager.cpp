@@ -175,7 +175,7 @@ void cWeaponsManager::VTable0x3c(const sName24* p_name, void* p_data)
 			((cPickupWeaponUser*) data[1])->FUN_00489850();
 			((cPickupWeaponUser*) data[1])->SetStatus(3);
 		}
-	} else if (name->FUN_inline_Equals(&g_playerDemandsWeapon)) {
+	} else if (name->FUN_inline_Equals(&LRMSG_PlayerDemandsWeapon)) {
 		RacerDemandsAWeapon((cObject*) data[0], data[1]);
 	} else if (name->FUN_inline_Equals(&LRMSG_PlayerFiresWeapon)) {
 		cPickupItem* item = DoesRacerHaveAWeapon((cObject*) p_data);

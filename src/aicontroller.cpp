@@ -823,7 +823,7 @@ void cAIController::FUN_00454b00()
 	sAIEventData data;
 	data.m_a = ((sAICarView*) m_car)->m_unk0x39c;
 	data.m_b = 9;
-	((cObject*) g_unk0x5544a4)->VTable0x3c(&g_playerDemandsWeapon, &data);
+	((cObject*) g_unk0x5544a4)->VTable0x3c(&LRMSG_PlayerDemandsWeapon, &data);
 	((cObject*) g_unk0x5544a4)->VTable0x3c(&LRMSG_PlayerFiresWeapon, (void*) ((sAICarView*) m_car)->m_unk0x39c);
 	m_unk0x2e0 = 0.0f;
 	m_unk0x2e4 = m_unk0x2e4 - 0.05f;

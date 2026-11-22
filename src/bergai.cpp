@@ -4,7 +4,7 @@
 
 // Static initialisers of this unit: 0x43ddd0/0x43dde0 (2 pi, from maths.h), 0x43ddf0/0x43de00
 // ("noname"), 0x43de10/0x43de20, 0x43de40/0x43de50, 0x43de70/0x43de80, 0x43dea0/0x43deb0 (the
-// derived constants below), 0x43ded0/0x43dee0 (the Berg's description g_unk0x56cdb8, descinit.h).
+// derived constants below), 0x43ded0/0x43dee0 (the Berg's description BergInitSkel, descinit.h).
 
 // g_noname: gamestatics.h.
 
@@ -29,7 +29,7 @@ const float g_unk0x53130c = 0.25f;
 static float g_invQuarter2 = 1.0f / g_unk0x53130c; // 0x56cfa8
 
 // GLOBAL: LEGORACERS2 0x56cdb8
-sBodyDescInit g_unk0x56cdb8 = sBodyDescInit(
+sBodyDescInit BergInitSkel = sBodyDescInit(
 	sMobileDescInit(sObjectDescHeader(0, sName24("BIG BERG RACER"), sName24(g_unk0x553888)),
 		sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 			0.8f, 0.1f, 0.0f), 1000.0f, sDescVec3(0.005f, 0.005f, 0.005f)),
@@ -62,7 +62,7 @@ void cLegoBergRacer::FUN_004a2f10()
 	int created = 0;
 	if (!(m_flags & 0x800000)) {
 		created = 1;
-		m_body = new cBergBody((sSkeletonDesc*) &g_unk0x56cdb8);
+		m_body = new cBergBody((sSkeletonDesc*) &BergInitSkel);
 		m_body->m_flags |= 0x400000;
 		m_body->m_ai = this;
 		SetupFootsteps();

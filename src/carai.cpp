@@ -115,7 +115,7 @@ static const int k_unk0x5320b8[6] = {2, 5, 3, 4, 6, 0};
 // rt7, REAL BUG: we had only the first 3 rows, so cars 4 - 8 read whatever followed (standalone exe only: the
 // hook harness redirects the table to the original's): the standalone race's first divergence (frame 1238).
 // GLOBAL: LEGORACERS2 0x5320d0
-static const float k_unk0x5320d0[8][5] = {
+static const float PerceptPriority[8][5] = {
 	{0.9f, 0.9f, 0.9f, 0.9f, 0.9f},
 	{0.3f, 0.8f, 0.6f, 0.9f, 0.9f},
 	{0.4f, 0.8f, 0.6f, 0.8f, 0.6f},
@@ -493,7 +493,7 @@ void cCarAIObject::FUN_00459460()
 		sCarAIEventRecord rec;
 		rec.m_unk0x00 = m_unk0x58->m_unk0x1bc;
 		rec.m_unk0x04 = 8;
-		FUN_inline_AIEvents()->VTable0x3c(&g_playerDemandsWeapon, &rec);
+		FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerDemandsWeapon, &rec);
 		FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerFiresWeapon, m_unk0x58->m_unk0x1bc);
 	}
 	float f = m_unk0x320 - 0.05f;
@@ -659,7 +659,7 @@ static inline char* FUN_inline_Driver(cCarAICar* p_car)
 // with fld / fstp (a plain `row[1]` copy is an integer move) and indexes the table from the car number each time.
 static inline float FUN_inline_AIParam(int p_car, int p_i)
 {
-	return k_unk0x5320d0[p_car - 1][p_i];
+	return PerceptPriority[p_car - 1][p_i];
 }
 
 // FUNCTION: LEGORACERS2 0x455d80

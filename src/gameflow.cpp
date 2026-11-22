@@ -162,12 +162,12 @@ void cSecondaryManager::FUN_004a2f10()
 	FUN_0042a870();
 
 	if (GetApp()->VTable0x7c()) {
-		if (g_unk0x56b950 == 0) {
-			g_unk0x56b950 = ((cGfDisc*) FUN_004c1d30())->VTable0x08("BASLUS-", "20042", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
+		if (pNVRResource == 0) {
+			pNVRResource = ((cGfDisc*) FUN_004c1d30())->VTable0x08("BASLUS-", "20042", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
 		}
 	}
-	else if (g_unk0x56b950 == 0) {
-		g_unk0x56b950 = ((cGfDisc*) FUN_004c1d30())->VTable0x08("BESLES-", "50443", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
+	else if (pNVRResource == 0) {
+		pNVRResource = ((cGfDisc*) FUN_004c1d30())->VTable0x08("BESLES-", "50443", "LEGO_RC2", 0x9df0, 0xc, "LEGO RACERS 2");
 	}
 
 	m_unk0x78 = new cGfInput;
@@ -340,9 +340,9 @@ void cSecondaryManager::ShutDownObject()
 		m_unk0x78 = 0;
 	}
 
-	if (g_unk0x56b950) {
-		((cGfDisc*) FUN_004c1d30())->VTable0x0c(g_unk0x56b950);
-		g_unk0x56b950 = 0;
+	if (pNVRResource) {
+		((cGfDisc*) FUN_004c1d30())->VTable0x0c(pNVRResource);
+		pNVRResource = 0;
 	}
 
 	cObject::ShutDownObject();
@@ -646,14 +646,14 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 		break;
 	case 7:
 		if (g_unk0x679fe0) {
-			g_unk0x679f88.FUN_004bb780(1);
+			gPauseMode.FUN_004bb780(1);
 		}
 
 		idle = 1;
 		break;
 	case 8:
 		if (g_unk0x679fe0) {
-			g_unk0x679f88.FUN_004bb780(0);
+			gPauseMode.FUN_004bb780(0);
 		}
 
 		if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c != 3) {
@@ -673,7 +673,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 		break;
 	case 9:
 		if (g_unk0x679fe0) {
-			g_unk0x679f88.FUN_004bb780(0);
+			gPauseMode.FUN_004bb780(0);
 		}
 
 		if (((sGfRace*) gpRaceData)->m_unk0x04 != 0) {
@@ -718,7 +718,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 		break;
 	case 0xc:
 		if (g_unk0x679fe0) {
-			g_unk0x679f88.FUN_004bb780(0);
+			gPauseMode.FUN_004bb780(0);
 		}
 
 		((cGfG554474*) g_unk0x554474)->RestartRace(1);
@@ -726,7 +726,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 		break;
 	case 0xd:
 		if (g_unk0x679fe0) {
-			g_unk0x679f88.FUN_004bb780(0);
+			gPauseMode.FUN_004bb780(0);
 		}
 
 		if (((cGfG5544b0*) g_unk0x5544b0)->m_unk0x5c != 3) {

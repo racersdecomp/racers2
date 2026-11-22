@@ -628,7 +628,7 @@ void AppMainLoop()
 	int handle = TimeBar_Start(sName24("Update Sound Time"));
 	FUN_004af2f0(1)->VTable0x1c(frameTimer->m_ticks);
 	TimeBar_Stop(handle);
-	g_unk0x679f88.UpdatePauseMode();
+	gPauseMode.UpdatePauseMode();
 
 	if (g_objectListsValid != 1) {
 		list->FUN_004a34a0();

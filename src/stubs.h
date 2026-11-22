@@ -157,7 +157,7 @@ public:
 	int m_unk0x4d0;        // 0x4d0 detail level? (cFlareCircle uses fewer flares below 7)
 };
 
-// The pause mode object g_unk0x679f88: decompiled, see pausemode.h.
+// The pause mode object gPauseMode: decompiled, see pausemode.h.
 class cPauseMode;
 #include "timer.h" // cTimer, gpTimer (decompiled in timer.cpp)
 int FUN_004b9810(int p_a, cUnk0x54* p_b);
@@ -200,12 +200,12 @@ extern cControlInterface* gpControlInterface;
 class ciCollisionSystem;
 extern ciCollisionSystem* pCollisionSystem; // the collision interface (collision.h)
 extern cUnk0x549dfc* gpRenderer;
-extern cPauseMode g_unk0x679f88;
-// 0x679fe0 is not a separate global: it is g_unk0x679f88's m_paused (0x58), the "game is paused" flag
+extern cPauseMode gPauseMode;
+// 0x679fe0 is not a separate global: it is gPauseMode's m_paused (0x58), the "game is paused" flag
 // (pausemode.h). It used to be a generated zero stub, so nothing ever saw the game paused (bug2).
 #ifndef G_UNK0x679FE0_DEFINED
 #define G_UNK0x679FE0_DEFINED
-#define g_unk0x679fe0 (*(int*) ((char*) &g_unk0x679f88 + 0x58))
+#define g_unk0x679fe0 (*(int*) ((char*) &gPauseMode + 0x58))
 #endif
 
 #endif // STUBS_H

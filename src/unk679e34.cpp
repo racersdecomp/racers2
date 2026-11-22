@@ -55,8 +55,8 @@ void InitCollisionSystem()
 		pCollisionSystem = new ciCollisionSystem;
 	}
 
-	if (!g_unk0x679e38) {
-		g_unk0x679e38 = new scPartitioner(0x20, &sVec3C(0.0f, 0.0f, 0.0f), 725.0f, 15000, 0x100, 0x80);
+	if (!pPartitioner) {
+		pPartitioner = new scPartitioner(0x20, &sVec3C(0.0f, 0.0f, 0.0f), 725.0f, 15000, 0x100, 0x80);
 	}
 
 	if (!pCollisionManager) {

@@ -190,7 +190,7 @@ public:
 	float GetUpgradeValue(int p_a);
 };
 // g_unk0x554460: gmglobals.h.
-extern int g_unk0x56b950;
+extern int pNVRResource;
 
 struct sGfBlockA {
 	unsigned int m_d[0x1fef];

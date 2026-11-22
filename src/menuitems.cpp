@@ -507,7 +507,7 @@ void cDial::VTable0x00()
 }
 
 // GLOBAL: LEGORACERS2 0x561208
-sVec2 g_sliderThumbSize(1.0f / 32.0f, 1.0f / 24.0f);
+sVec2 SliderSize(1.0f / 32.0f, 1.0f / 24.0f);
 
 // FUNCTION: LEGORACERS2 0x41a2f0
 cSlider::cSlider() : cMenuItem(-1), m_pos(0.0f, 0.0f), m_width(0), m_value(0), m_step(0), m_shown(0), m_dragging(0), m_labels(0)
@@ -585,7 +585,7 @@ void cSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_
 	m_width = p_width;
 	*(sPoint2*) &m_pos.m_x = *(const sPoint2*) p_pos;
 	m_pos.m_x = p_width * 0.5f + m_pos.m_x;
-	m_pos.m_y = g_sliderThumbSize.m_y * 0.5f + m_pos.m_y;
+	m_pos.m_y = SliderSize.m_y * 0.5f + m_pos.m_y;
 	m_shown = p_value;
 	m_speed = (1.0f / c_sliderSpeedDiv) * p_step;
 	m_dragging = 0;
@@ -610,12 +610,12 @@ void cSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_
 	pos.m_x = (m_width - c_sliderEndWidth) + pos.m_x;
 	SliderSprite(m_sprites, 2)->SetPosition(&pos);
 	SliderSprite(m_sprites, 3)->SetPosition(&pos);
-	sVec2 size(m_width - (c_sliderEndWidth + c_sliderEndWidth), g_sliderThumbSize.m_y);
+	sVec2 size(m_width - (c_sliderEndWidth + c_sliderEndWidth), SliderSize.m_y);
 	SliderSprite(m_sprites, 1)->SetSize(&size);
 	size.m_x = c_sliderEndWidth;
 	SliderSprite(m_sprites, 0)->SetSize(&size);
 	SliderSprite(m_sprites, 2)->SetSize(&size);
-	SliderSprite(m_sprites, 3)->SetSize(&g_sliderThumbSize);
+	SliderSprite(m_sprites, 3)->SetSize(&SliderSize);
 	FUN_0041a7c0();
 
 	sMenuTextDesc textDesc;
@@ -634,7 +634,7 @@ void cSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_
 	m_texts[0]->FUN_004b3b10(p_leftText, 0, 0);
 	m_texts[0]->SetScale(c_sliderLabelScale);
 	sVec2 textPos = m_pos;
-	textPos.m_y = textPos.m_y + (g_sliderThumbSize.m_y * 0.5f + c_sliderLabelOffset);
+	textPos.m_y = textPos.m_y + (SliderSize.m_y * 0.5f + c_sliderLabelOffset);
 	textPos.m_x = textPos.m_x - m_width * 0.5f;
 	m_texts[0]->SetPosition(&textPos, -1);
 	m_texts[1]->FUN_004b3b10(p_rightText, 2, 0);
@@ -653,7 +653,7 @@ void cSlider::FUN_0041a7c0()
 {
 	sPoint2 pos;
 	pos = *(sPoint2*) &m_pos.m_x;
-	pos.m_x += (m_shown - 0.5f) * (m_width - g_sliderThumbSize.m_x);
+	pos.m_x += (m_shown - 0.5f) * (m_width - SliderSize.m_x);
 	m_sprites[3]->SetPosition((sVec2*) &pos);
 }
 
@@ -808,7 +808,7 @@ float cSlider::FUN_0041ab60()
 {
 	sPoint2 mouse;
 	g_unk0x554470->m_cursor->GetCursorPosition((sVec2*) &mouse);
-	float width = m_width - g_sliderThumbSize.m_x;
+	float width = m_width - SliderSize.m_x;
 	float left = m_pos.m_x - 0.5f * width;
 	float right = left + width;
 	if (mouse.m_x <= left) {
@@ -854,7 +854,7 @@ void cSlider::SetMessageText()
 		m_texts[2]->SetScale(c_sliderLabelScale);
 		sPoint2 pos;
 		pos = *(sPoint2*) &m_pos.m_x;
-		pos.m_y += g_sliderThumbSize.m_y * 0.5f + c_sliderLabelOffset;
+		pos.m_y += SliderSize.m_y * 0.5f + c_sliderLabelOffset;
 		m_texts[2]->SetPosition((sVec2*) &pos, -1);
 	}
 }

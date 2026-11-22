@@ -58,7 +58,7 @@ struct sBergVoice {
 class cLegoBergRacer;
 // The Berg's body description (bergai.cpp; dynamic initialiser 0x43dee0, see descinit.h).
 struct sBodyDescInit;
-extern sBodyDescInit g_unk0x56cdb8;
+extern sBodyDescInit BergInitSkel;
 
 // The Berg's body is a cWalkerSkeleton (constructor 0x452460, skelmobile.h); 0x3a0 bytes in total.
 // SIZE 0x3a0

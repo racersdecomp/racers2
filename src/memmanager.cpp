@@ -9,7 +9,7 @@
 sMemBlock* gpHeaders;
 
 // GLOBAL: LEGORACERS2 0x578c5c
-sMemBlock* g_freeTail;
+sMemBlock* gpHighHeaders;
 
 // GLOBAL: LEGORACERS2 0x578c64
 sMemBlock* g_unk0x578c64;
@@ -90,7 +90,7 @@ cMemorySystem::cMemorySystem()
 
 	sMemBlock* block = m_heap;
 	gpHeaders = block;
-	g_freeTail = block;
+	gpHighHeaders = block;
 	gpCurr = block;
 	block->m_next = NULL;
 	block->m_prev = NULL;
@@ -196,7 +196,7 @@ void* cMemorySystem::InternalMalloc(unsigned int p_size, int p_front)
 		block = FindNextFit(&gpCurr, units);
 	}
 	else {
-		block = FindFromEnd(&g_freeTail, units);
+		block = FindFromEnd(&gpHighHeaders, units);
 	}
 
 	if (!block) {
@@ -229,7 +229,7 @@ void* cMemorySystem::InternalMalloc(unsigned int p_size, int p_front)
 			block->m_next->m_prev = block->m_prev;
 		}
 		else {
-			g_freeTail = block->m_prev;
+			gpHighHeaders = block->m_prev;
 		}
 
 		block->m_next = NULL;
@@ -268,7 +268,7 @@ void* cMemorySystem::InternalMalloc(unsigned int p_size, int p_front)
 			block->m_next->m_prev = block;
 		}
 		else {
-			g_freeTail = block;
+			gpHighHeaders = block;
 		}
 
 		gpCurr = block;
@@ -320,7 +320,7 @@ void cMemorySystem::InternalFree(void* p_ptr)
 			next->m_prev = block;
 		}
 		else {
-			g_freeTail = block;
+			gpHighHeaders = block;
 		}
 	}
 	else {
@@ -345,7 +345,7 @@ void cMemorySystem::InternalFree(void* p_ptr)
 			prev->m_size += next->m_size + block->m_size;
 			m_numFreeBlocks -= 2;
 			if (!prev->m_next) {
-				g_freeTail = prev;
+				gpHighHeaders = prev;
 				UpdateRover();
 				return;
 			}
@@ -359,7 +359,7 @@ void cMemorySystem::InternalFree(void* p_ptr)
 			prev->m_size += block->m_size;
 			m_numFreeBlocks--;
 			if (!prev->m_next) {
-				g_freeTail = prev;
+				gpHighHeaders = prev;
 				UpdateRover();
 				return;
 			}
@@ -371,7 +371,7 @@ void cMemorySystem::InternalFree(void* p_ptr)
 			next->m_next->m_prev = block;
 		}
 		else {
-			g_freeTail = block;
+			gpHighHeaders = block;
 		}
 
 		block->m_size += next->m_size;
@@ -383,7 +383,7 @@ void cMemorySystem::InternalFree(void* p_ptr)
 			prev->m_next->m_prev = block;
 		}
 		else {
-			g_freeTail = block;
+			gpHighHeaders = block;
 		}
 
 		block->m_size += prev->m_size;

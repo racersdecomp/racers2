@@ -24,7 +24,7 @@ sName24 g_hitABonusVortex = sName24("HIT A BONUS VORTEX");
 sName24 LRMSG_PlayerWantsWeapon = sName24("PLAYER WANTS WEAPON");
 
 // GLOBAL: LEGORACERS2 0x576ff8
-sName24 g_playerDemandsWeapon = sName24("PLAYER DEMANDS WEAPON");
+sName24 LRMSG_PlayerDemandsWeapon = sName24("PLAYER DEMANDS WEAPON");
 
 // GLOBAL: LEGORACERS2 0x577010
 sName24 LRMSG_PlayerFiresWeapon = sName24("PLAYER FIRES WEAPON");

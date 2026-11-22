@@ -69,7 +69,7 @@ sKillBoxCorners g_killBoxCorners;
 
 // Triangle indices of the box (12 triangles).
 // GLOBAL: LEGORACERS2 0x54a14c
-const unsigned short g_killBoxIndices[36] = {0, 1, 2, 2, 3, 0, 6, 5, 4, 7, 6, 4, 2, 6, 7, 2, 7, 3,
+const unsigned short pIndices[36] = {0, 1, 2, 2, 3, 0, 6, 5, 4, 7, 6, 4, 2, 6, 7, 2, 7, 3,
 											 4, 5, 1, 0, 4, 1, 5, 6, 2, 5, 2, 1, 4, 3, 7, 0, 3, 4};
 
 
@@ -223,7 +223,7 @@ int cKillBox::VTable0x18(float p_time)
 			FUN_004e8b60(0);
 			sColour colour(0x80, 0xc8, 0xff, 0x80);
 			vizSetColour(&colour);
-			FUN_004e8900((int) m_verts, (int) g_killBoxIndices, 8, 12);
+			FUN_004e8900((int) m_verts, (int) pIndices, 8, 12);
 		}
 	}
 

@@ -19,10 +19,10 @@
 #include "app.h"
 
 class cPauseMode;
-extern cPauseMode g_unk0x679f88;
+extern cPauseMode gPauseMode;
 #ifndef G_UNK0x679FE0_DEFINED
 #define G_UNK0x679FE0_DEFINED
-#define g_unk0x679fe0 (*(int*) ((char*) &g_unk0x679f88 + 0x58)) // g_unk0x679f88.m_paused (stubs.h)
+#define g_unk0x679fe0 (*(int*) ((char*) &gPauseMode + 0x58)) // gPauseMode.m_paused (stubs.h)
 #endif
 
 // Static initialisers of this unit. 0x41c000/10 is the 2 pi pair from maths.h; 0x41c020 - 0x41c060 are the
@@ -1091,7 +1091,7 @@ void cMenuManager::FinishMenu(int p_flag)
 	m_state = 1;
 	m_timer = 0;
 	m_target = -1;
-	g_unk0x679f88.FUN_004bb970();
+	gPauseMode.FUN_004bb970();
 }
 
 // FUNCTION: LEGORACERS2 0x420bd0

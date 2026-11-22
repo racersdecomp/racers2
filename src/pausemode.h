@@ -8,14 +8,14 @@ class cPauseMode;
 #include "objectlist.h"
 #include "overlay.h"
 
-// Unit 0x4bb640 - 0x4bb9c0: the "Global Pause Mode" object g_unk0x679f88 and the base of the
+// Unit 0x4bb640 - 0x4bb9c0: the "Global Pause Mode" object gPauseMode and the base of the
 // objects that listen to it.
 
 class cPauseListener;
 
 // sObjectDescHeader (the 0x34-byte head of sObjectDesc): objectlist.h.
 
-// Pause handling: the only instance is g_unk0x679f88, named "Global Pause Mode". Its vtable
+// Pause handling: the only instance is gPauseMode, named "Global Pause Mode". Its vtable
 // (0x5360d0) has no overrides of cObject's. Pause / unpause requests (FUN_004bb760 /
 // FUN_004bb780) are applied on the next UpdatePauseMode, which cObjectList's frame function calls
 // once per frame. The real class name is unknown.
@@ -60,7 +60,7 @@ public:
 	virtual void VTable0x0c() = 0;            // unpaused
 	virtual void VTable0x10(float p_dt) = 0;  // update while paused
 
-	void FUN_004bb980();           // register with g_unk0x679f88
+	void FUN_004bb980();           // register with gPauseMode
 	void FUN_004bb990();           // unregister
 	void FUN_004bb9a0(int p_a);
 	void FUN_004bb9b0(float p_dt); // update the 2D overlays

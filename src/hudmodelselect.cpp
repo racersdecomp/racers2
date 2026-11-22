@@ -22,7 +22,7 @@ inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_ro
 // GLOBAL: LEGORACERS2 0x53063c
 const float g_unk0x53063c = 25.0f;
 // GLOBAL: LEGORACERS2 0x56b990
-sHudVec2 g_unk0x56b990(0.4f, 0.5f);
+sHudVec2 CarSelectViewPortSize(0.4f, 0.5f);
 // GLOBAL: LEGORACERS2 0x56b9d0
 sHudVec3 CarSelectPos(100.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56b9c0
@@ -91,7 +91,7 @@ void cCarSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag, int
 	m_count = 0;
 	m_current = 0;
 	m_cameraHandle = g_unk0x554470->GetCamera3D((cObject**) &m_camera);
-	m_size = g_unk0x56b990;
+	m_size = CarSelectViewPortSize;
 	m_size *= p_scale;
 	float h = m_size.m_y * 0.5f;
 	m_pos = *p_pos;

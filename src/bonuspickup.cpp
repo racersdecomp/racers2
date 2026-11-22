@@ -18,7 +18,7 @@ static const float c_pi = 3.1415927f;
 
 // Unit 0x495a10-0x4964d0. 0x495a10/0x495a20 are the maths.h initialiser; the following
 // 5-byte-thunk + initialiser pairs (0x495a30 ... 0x495af0) are dynamic initialisers of the globals
-// below (not annotated). 0x495b90 + 0x495ba0 is the dynamic initialiser of g_unk0x5780e0.
+// below (not annotated). 0x495b90 + 0x495ba0 is the dynamic initialiser of myGenMobInit.
 
 // The description of the pickup's child objects (the model name is set when it is used).
 // GLOBAL: LEGORACERS2 0x5781d8
@@ -71,7 +71,7 @@ cBonusPickup::~cBonusPickup()
 }
 
 // GLOBAL: LEGORACERS2 0x5780e0
-sMobileDescBitsInit g_unk0x5780e0 = sMobileDescBitsInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+sMobileDescBitsInit myGenMobInit = sMobileDescBitsInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sDescFileName(g_unk0x553888), 0);
@@ -116,9 +116,9 @@ void cBonusPickup::FUN_004a2f10()
 	sVec3 tmp;
 	if (!(m_flags & 0x800000)) {
 		sFileName name(g_unk0x5544b4->m_unk0xdc);
-		g_unk0x5780e0.m_model = name;
+		myGenMobInit.m_model = name;
 
-		cGeneralMobile* child = new cGeneralMobile(8, (sGeneralMobileDesc*) &g_unk0x5780e0);
+		cGeneralMobile* child = new cGeneralMobile(8, (sGeneralMobileDesc*) &myGenMobInit);
 		m_unk0x184 = child;
 		child->m_flags |= 0x400000;
 

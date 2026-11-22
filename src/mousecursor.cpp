@@ -19,7 +19,7 @@ sVec2 g_cursorSize(25.0f / 512.0f, 1.0f / 12.0f);
 
 // Offset of the hot spot from the sprite's top left corner.
 // GLOBAL: LEGORACERS2 0x5619d0
-sVec2 g_cursorHotSpot(3.0f / 512.0f, 1.0f / 192.0f);
+sVec2 CursorActivePointOffset(3.0f / 512.0f, 1.0f / 192.0f);
 
 // FUNCTION: LEGORACERS2 0x423ec0
 void cMouseControl::Begin()
@@ -86,7 +86,7 @@ void cMouseControl::Update(const sRawInput* p_input)
 void cMouseControl::FUN_004240e0(const sVec2* p_pos)
 {
 	sVec2 pos = *p_pos;
-	pos -= g_cursorHotSpot;
+	pos -= CursorActivePointOffset;
 	m_sprite->SetPosition(&pos);
 }
 
@@ -94,7 +94,7 @@ void cMouseControl::FUN_004240e0(const sVec2* p_pos)
 void cMouseControl::GetCursorPosition(sVec2* p_pos)
 {
 	*p_pos = m_sprite->m_desc.m_rect[0];
-	*p_pos += g_cursorHotSpot;
+	*p_pos += CursorActivePointOffset;
 }
 
 // FUNCTION: LEGORACERS2 0x424160

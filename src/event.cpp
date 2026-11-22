@@ -100,7 +100,7 @@ void cCinematicEvent::VTable0x04()
 	case 9:
 		m_shot.m_unk0x48 = FUN_004807d0(m_unk0x6c);
 		m_unk0x74 = 1;
-		m_shot.m_unk0x50 = g_unk0x5435c4;
+		m_shot.m_unk0x50 = gpNULLCamera;
 		break;
 	}
 

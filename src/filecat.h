@@ -43,6 +43,6 @@ public:
 	unsigned int m_flags;       // 0x48
 };
 
-extern const char* g_compressInfName; // "Compress.Inf"
+extern const char* gCompressInfName; // "Compress.Inf"
 
 #endif // FILECAT_H

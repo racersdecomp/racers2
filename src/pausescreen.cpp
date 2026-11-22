@@ -40,7 +40,7 @@ int cPauseDetector::VTable0x18(float p_dt)
 		return 0;
 	}
 
-	if (g_unk0x679f88.FUN_004bb910() != 0) {
+	if (gPauseMode.FUN_004bb910() != 0) {
 		return 0;
 	}
 
@@ -103,7 +103,7 @@ int cPauseDetector::VTable0x18(float p_dt)
 			goto done;
 		}
 
-		g_unk0x679f88.FUN_004bb760((int) player);
+		gPauseMode.FUN_004bb760((int) player);
 		result = 1;
 	}
 done:
@@ -220,7 +220,7 @@ void cLegoPauseController::VTable0x0c()
 		m_sprite->Free();
 		m_sprite = 0;
 	}
-	g_unk0x679f88.FUN_004bb8f0(0.3f);
+	gPauseMode.FUN_004bb8f0(0.3f);
 	unsigned int bit = (g_unk0x554470->m_unk0x17c->m_active >> 0xb) & 1;
 	FUN_inline_HudRenderer()->VTable0x17c(bit);
 	gpControlInterface->m_unk0x68 = bit;

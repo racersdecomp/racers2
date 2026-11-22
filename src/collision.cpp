@@ -11,7 +11,7 @@
 // FUNCTION: LEGORACERS2 0x4f4c50
 void ciCollisionSystem::VTable0x18()
 {
-	sListNode* node = g_unk0x679e38->m_unk0x08->m_head;
+	sListNode* node = pPartitioner->m_unk0x08->m_head;
 	while (node) {
 		sListNode* next = node->m_next;
 		((sUnk0x4f4c50*) node->m_data)->m_body->Disable();
@@ -110,7 +110,7 @@ int ciCollisionSystem::FUN_004f4e10(cUnk0x4fa8f0** p_buffer)
 // FUNCTION: LEGORACERS2 0x4f4e40
 int ciCollisionSystem::VTable0x04(cContactBuffer** p_out)
 {
-	g_unk0x679e38->Intersect();
+	pPartitioner->Intersect();
 	*p_out = pCollisionManager;
 	return pCollisionManager->m_count;
 }
@@ -118,13 +118,13 @@ int ciCollisionSystem::VTable0x04(cContactBuffer** p_out)
 // FUNCTION: LEGORACERS2 0x4f4e70
 int ciCollisionSystem::VTable0x08(sVec3* p_centre, float p_radius, int p_a)
 {
-	return g_unk0x679e38->GetClosestMobiles(p_centre, p_radius, p_a);
+	return pPartitioner->GetClosestMobiles(p_centre, p_radius, p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x4f4e90
 int ciCollisionSystem::VTable0x0c(sVec3* p_start, sVec3* p_end, sUnk0x4f53e0* p_result)
 {
-	return g_unk0x679e38->RayIntersect(p_start, p_end, p_result);
+	return pPartitioner->RayIntersect(p_start, p_end, p_result);
 }
 
 // p_v += p_dir * p_scale

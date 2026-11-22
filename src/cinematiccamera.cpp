@@ -248,4 +248,4 @@ cCinematicNullCamera::cCinematicNullCamera()
 cCinematicNullCamera g_unk0x56f888;
 
 // GLOBAL: LEGORACERS2 0x5435c4
-void* g_unk0x5435c4 = &g_unk0x56f888;
+void* gpNULLCamera = &g_unk0x56f888;

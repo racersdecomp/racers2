@@ -11,7 +11,7 @@ static const float c_pi = 3.1415927f;
 // (cReverbGateway factory), 0x43dcf0/0x43dd00 (cReverbInit factory).
 
 // GLOBAL: LEGORACERS2 0x54225c
-int g_unk0x54225c = 1; // the default reverb effect
+int gDefaultReverb = 1; // the default reverb effect
 
 // FUNCTION: LEGORACERS2 0x43ce00
 cReverbArea::cReverbArea(sObjectDesc* p_desc)
@@ -202,14 +202,14 @@ void cReverbAreaManager::FUN_0043d750()
 	m_numAreas = 0;
 	m_unk0x7c = 0.0f;
 	m_unk0x80 = 0.0f;
-	m_defaultEffect = g_unk0x54225c;
+	m_defaultEffect = gDefaultReverb;
 
 	for (int i = 0; i < 2; i++) {
 		m_current[i] = 0;
 		m_listeners[i] = 0;
 	}
 
-	m_currentEffect = g_unk0x54225c;
+	m_currentEffect = gDefaultReverb;
 	m_unk0xb4 = 1;
 	m_unk0xb8 = 8;
 }
@@ -364,7 +364,7 @@ int FUN_0043dcd0()
 		return g_unk0x5544bc->m_currentEffect;
 	}
 
-	return g_unk0x54225c;
+	return gDefaultReverb;
 }
 
 // GLOBAL: LEGORACERS2 0x56cd98
@@ -392,7 +392,7 @@ void cReverbInit::ShutDownObject()
 {
 	cObject::ShutDownObject();
 	if (g_unk0x5544bc) {
-		g_unk0x5544bc->m_currentEffect = g_unk0x54225c;
+		g_unk0x5544bc->m_currentEffect = gDefaultReverb;
 	}
 
 	FUN_004af2f0(1)->VTable0x28(0, 0);

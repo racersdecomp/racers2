@@ -36,9 +36,9 @@ char g_unk0x553888[4];
 // GLOBAL: LEGORACERS2 0x561b60
 sGfSaveBuf g_unk0x561b60;
 
-// autostub: ?g_unk0x56b950@@3HA
+// autostub: ?pNVRResource@@3HA
 // GLOBAL: LEGORACERS2 0x56b950
-int g_unk0x56b950;
+int pNVRResource;
 
 // autostub: ?g_unk0x56fb34@@3PAVcCinematicGameInterfaceLR2@@A
 // GLOBAL: LEGORACERS2 0x56fb34
@@ -64,9 +64,9 @@ cContactBuffer* pCollisionManager;
 // GLOBAL: LEGORACERS2 0x679e34
 ciCollisionSystem* pCollisionSystem;
 
-// autostub: ?g_unk0x679e38@@3PAVscPartitioner@@A
+// autostub: ?pPartitioner@@3PAVscPartitioner@@A
 // GLOBAL: LEGORACERS2 0x679e38
-scPartitioner* g_unk0x679e38;
+scPartitioner* pPartitioner;
 
 // autostub: ?g_unk0x6ff034@@3PAUsVec3@@A
 // GLOBAL: LEGORACERS2 0x6ff034

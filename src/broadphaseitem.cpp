@@ -50,9 +50,9 @@ void scPartitionerInfo::FUN_004fb690()
 	if (m_index != -1) {
 		int handle;
 		if (m_type != 0) {
-			handle = g_unk0x679e38->FUN_004f52f0(this);
+			handle = pPartitioner->FUN_004f52f0(this);
 		} else {
-			handle = g_unk0x679e38->FUN_004f52d0(this);
+			handle = pPartitioner->FUN_004f52d0(this);
 		}
 
 		m_cellX0 = 0;
@@ -91,9 +91,9 @@ void scPartitionerInfo::FUN_004fb710()
 	if (m_index == -1) {
 		FUN_004fb6e0();
 		if (m_type) {
-			m_index = g_unk0x679e38->FUN_004f5290(this);
+			m_index = pPartitioner->FUN_004f5290(this);
 		} else {
-			m_index = g_unk0x679e38->FUN_004f5260(this);
+			m_index = pPartitioner->FUN_004f5260(this);
 		}
 	}
 }
@@ -117,9 +117,9 @@ void scPartitionerInfo::FUN_004fb7a0()
 	if (m_index != -1) {
 		FUN_004fb6e0();
 		if (m_type) {
-			g_unk0x679e38->FUN_004f5340(this);
+			pPartitioner->FUN_004f5340(this);
 		} else {
-			g_unk0x679e38->FUN_004f5330(this);
+			pPartitioner->FUN_004f5330(this);
 		}
 	}
 }

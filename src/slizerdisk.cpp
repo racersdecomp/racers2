@@ -82,7 +82,7 @@ sMobileDescInit g_unk0x576490 = sWeaponDescInit(sMobileDescInit(sObjectDescHeade
 float g_unk0x576218 = 1.0f / g_unk0x533bb0;
 
 // GLOBAL: LEGORACERS2 0x576360
-sVec3C g_unk0x576360(0.0f, 1.5f, 0.0f);
+sVec3C SLIZER_CARRIED_OFFSET(0.0f, 1.5f, 0.0f);
 
 // An ARGB colour packed from its channels (the original stores it at start-up, 0x48b780, so it lives in
 // .bss: built by a function call rather than a constant, D15).
@@ -259,7 +259,7 @@ void cWeaponSlizer::Launch()
 	m_unk0xc0 = m_unk0xa8;
 	m_unk0x1c0 = m_unk0xa8;
 	m_pos = *m_unk0x190->VTable0x54();
-	sVec3 offset = g_unk0x576360;
+	sVec3 offset = SLIZER_CARRIED_OFFSET;
 	sMatrix33 ownerMat;
 	ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
 	offset.FUN_004a4e00(ownerMat);
@@ -783,13 +783,13 @@ int cWeaponSensor::FUN_0048d880(sContact* p_out)
 // Description of the sensor object ("disk sensor.md2"), built by 0x48d410: a mobile description stored
 // straight into the global (descinit.h), plain sFileName model (built after the names), no name override.
 // GLOBAL: LEGORACERS2 0x576000
-sMobileDescBitsInit g_unk0x576000 = sMobileDescBitsInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
+sMobileDescBitsInit DefaultSensorInit = sMobileDescBitsInit(sObjectDescHeader(2, sName24("NoName"), sName24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sFileName("game data\\common\\weapons\\slizer disk\\disk sensor.md2"), 0);
 
 // FUNCTION: LEGORACERS2 0x48d590
-cWeaponSensor::cWeaponSensor() : cGeneralMobile(11, (sGeneralMobileDesc*) &g_unk0x576000)
+cWeaponSensor::cWeaponSensor() : cGeneralMobile(11, (sGeneralMobileDesc*) &DefaultSensorInit)
 {
 }
 

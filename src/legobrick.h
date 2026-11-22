@@ -6,7 +6,7 @@
 // Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. cCarBrickManager is the manager owned
 // by a cLegoCar (cLegoCar::m_unk0x298); it builds one cLegoCarBrick per brick of the car's layout, takes
 // them off the car (DetatchBrickFromCar), puts them back (AttatchBrickToCar) and keeps a ring of the most recent
-// ones (g_brickRing). The names are guesses from behaviour.
+// ones (gDetachedBricksManager). The names are guesses from behaviour.
 
 class cLegoCar;
 class cLegoCarBrick;

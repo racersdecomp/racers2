@@ -17,7 +17,7 @@ static const float c_cinePi = 3.1415927f;
 // initialise the globals below, in order.
 
 extern float g_unk0x543638;
-extern void* g_unk0x5435c4; // stubs_game.cpp
+extern void* gpNULLCamera; // stubs_game.cpp
 
 // GLOBAL: LEGORACERS2 0x5324c4
 const float c_cineA = 0.25f;
@@ -57,7 +57,7 @@ sVec3Init g_unk0x56fb28 = sVec3Init(0.0f, 1.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56fa28
 sCineEntry g_unk0x56fa28;
 // GLOBAL: LEGORACERS2 0x56fa88
-cCinematicCamera* g_unk0x56fa88 = (cCinematicCamera*) g_unk0x5435c4;
+cCinematicCamera* g_unk0x56fa88 = (cCinematicCamera*) gpNULLCamera;
 
 // FUNCTION: LEGORACERS2 0x45c660
 sCineEntry::sCineEntry()

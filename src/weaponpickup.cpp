@@ -6,7 +6,7 @@
 #include <math.h>
 
 // Static initialisers: 0x489070 (2 pi, from maths.h), 0x489090 (builds the brick's description
-// g_unk0x575920, descinit.h), 0x4899b0 (the factory),
+// MyInitSpinBrickGM, descinit.h), 0x4899b0 (the factory),
 // 0x489a20 (a second copy of the 2 pi initialiser).
 // 0x489590 / 0x4895a0 are the atexit destructors of the two function-local statics in 0x4892a0.
 
@@ -44,7 +44,7 @@ inline void FUN_inline_SetHidden(unsigned int* p_flags)
 extern cWeaponPickupFactory g_weaponPickupFactory;
 
 // GLOBAL: LEGORACERS2 0x575920
-sMobileDescBitsInit g_unk0x575920 = sMobileDescBitsInit(sObjectDescHeader(2, sName24("PowerupBrick"), sName24(g_unk0x553888)),
+sMobileDescBitsInit MyInitSpinBrickGM = sMobileDescBitsInit(sObjectDescHeader(2, sName24("PowerupBrick"), sName24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),
 		0.5f, 0.5f, 0.0f), 1.0f, sDescVec3(1.0f, 1.0f, 1.0f)),
 	sDescFileName("game data\\common\\models\\pickups\\yellow_brick.md2"), 0);
@@ -81,7 +81,7 @@ void cWeaponPickup::FUN_004a2f10()
 {
 	int zero = 0;
 	if (!(m_flags & 0x800000)) {
-		m_child = new cGeneralMobile(8, (sGeneralMobileDesc*) &g_unk0x575920);
+		m_child = new cGeneralMobile(8, (sGeneralMobileDesc*) &MyInitSpinBrickGM);
 		m_child->m_flags |= 0x400000;
 		cPS2SoundInterface* sound = FUN_004af2f0(1);
 		static sName24 s_name = sName24("Rev");

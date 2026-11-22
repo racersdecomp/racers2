@@ -4,7 +4,7 @@
 // initialiser of maths.h's g_twoPi (0x4a2190 jmp -> 0x4a21a0: this unit's copy at 0x578b08, pi at
 // 0x535230); the next initialiser pair (start of the next unit) is at 0x4a2db0. The data shows the
 // cFile/sFileName part and cFileCat are one file: the "~" literal used by 0x4a2380 (0x549900) sits
-// between g_compressInfName/"Compress.Inf" (0x5498ec) and "FileList.Inf", and the g_twoPi copy
+// between gCompressInfName/"Compress.Inf" (0x5498ec) and "FileList.Inf", and the g_twoPi copy
 // (0x578b08) lies between cFileCat's g_unk0x578908 and its instance (0x578b10).
 #include "maths.h"
 #include "file.h"
@@ -16,7 +16,7 @@
 #include <string.h>
 
 // GLOBAL: LEGORACERS2 0x5498ec
-const char* g_compressInfName = "Compress.Inf";
+const char* gCompressInfName = "Compress.Inf";
 
 // GLOBAL: LEGORACERS2 0x578908
 char g_unk0x578908[0x200]; // the original's object runs to its g_twoPi copy at 0x578b08; a path copy target
@@ -205,7 +205,7 @@ cFileCat::cFileCat()
 	m_mode = FUN_0049ada0();
 	m_dataName = "GameData.Dat";
 	m_listName = "FileList.Inf";
-	m_compressName = g_compressInfName;
+	m_compressName = gCompressInfName;
 }
 
 // FUNCTION: LEGORACERS2 0x4a25c0

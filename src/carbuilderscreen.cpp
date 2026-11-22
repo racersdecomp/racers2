@@ -234,7 +234,7 @@ sCbVec2Init g_unk0x571608(0.08f, 0.845f);
 
 // 0x4674c0
 // GLOBAL: LEGORACERS2 0x5715f8
-sCbVec3Init g_unk0x5715f8(10000.0f, 10000.0f, 10000.0f);
+sCbVec3Init NowhereVec(10000.0f, 10000.0f, 10000.0f);
 
 // 0x4674f0
 // GLOBAL: LEGORACERS2 0x571498
@@ -1767,9 +1767,9 @@ void cCarBuilderManager::GetDriverPos(sVec3* p_out)
 		return;
 	}
 fallback:
-	p_out->m_x = g_unk0x5715f8.m_x;
-	p_out->m_y = g_unk0x5715f8.m_y;
-	p_out->m_z = g_unk0x5715f8.m_z;
+	p_out->m_x = NowhereVec.m_x;
+	p_out->m_y = NowhereVec.m_y;
+	p_out->m_z = NowhereVec.m_z;
 }
 
 // GLOBAL: LEGORACERS2 0x546b94

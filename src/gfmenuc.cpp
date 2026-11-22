@@ -61,7 +61,7 @@ sVec2 CircularThingPos(0.425f, c_unk0x52fa50 + c_unk0x52fa34);
 
 // 0x412110 / 0x412120: size of the centre icon.
 // GLOBAL: LEGORACERS2 0x55e618
-sVec2 g_unk0x55e618(c_unk0x52fa30 * 0.684f, c_unk0x52fa30 * 0.703f);
+sVec2 CircularThingSize(c_unk0x52fa30 * 0.684f, c_unk0x52fa30 * 0.703f);
 
 // 0x412150 / 0x412160: size of an icon.
 // GLOBAL: LEGORACERS2 0x55e648
@@ -222,19 +222,19 @@ void cCircularThing::GrabOverlays(int p_fade)
 			m_icons[6] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
 			m_icons[6]->SetLayer(2);
 			m_icons[6]->SetPosition(&CircularThingPos);
-			m_icons[6]->SetSize(&g_unk0x55e618);
+			m_icons[6]->SetSize(&CircularThingSize);
 			FUN_inline_SetTemplate(m_icons[6], entries->FUN_inline_Entry(249));
 		}
 		if (m_pShadowOverlays[6] == 0) {
 			m_pShadowOverlays[6] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
 			m_pShadowOverlays[6]->SetLayer(1);
 			sVec2 pos = CircularThingPos;
-			sVec2 offset = g_unk0x55e618;
+			sVec2 offset = CircularThingSize;
 			offset.m_x *= CircularThingShadowOffsetMult.m_x;
 			offset.m_y *= CircularThingShadowOffsetMult.m_y;
 			pos += offset;
 			m_pShadowOverlays[6]->SetPosition(&pos);
-			m_pShadowOverlays[6]->SetSize(&g_unk0x55e618);
+			m_pShadowOverlays[6]->SetSize(&CircularThingSize);
 			sGfColour shadow(0, 0, 0, 0x80);
 			m_pShadowOverlays[6]->SetColour((unsigned int*) &shadow);
 			FUN_inline_SetTemplate(m_pShadowOverlays[6], entries->FUN_inline_Entry(249));

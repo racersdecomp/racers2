@@ -31,7 +31,7 @@ public:
 	cCollisionObject* FUN_004f51a0(int p_index);      // GetData(p_index)->m_body
 };
 
-// The collision world, created by 0x4b95e0 and kept in g_unk0x679e38.
+// The collision world, created by 0x4b95e0 and kept in pPartitioner.
 // SIZE 0x10
 class scPartitioner {
 public:
@@ -53,6 +53,6 @@ public:
 	cListPool* m_unk0x0c;      // 0x0c
 };
 
-extern scPartitioner* g_unk0x679e38;
+extern scPartitioner* pPartitioner;
 
 #endif // COLLISIONWORLD_H

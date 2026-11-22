@@ -39,7 +39,7 @@ sVec2 g_unk0x56be78(0.60546875f, g_unk0x5309cc + g_unk0x5309b8);
 sVec2 g_unk0x56be68(0.0625f, 0.0651041716f);
 
 // GLOBAL: LEGORACERS2 0x56be58
-sVec2 g_unk0x56be58(0.25f, 0.0416666679f);
+sVec2 LoadingWordSize(0.25f, 0.0416666679f);
 
 // FUNCTION: LEGORACERS2 0x4338c0
 cLoadingScreensManager::cLoadingScreensManager()
@@ -290,10 +290,10 @@ void cLoadingScreensManager::InitialiseOverlays()
 	pos = g_unk0x56be80;
 	pos.m_x += g_unk0x5309bc * 0.5f + g_unk0x56be60.m_x;
 	pos.m_y += g_unk0x56be60.m_y * 0.5f;
-	pos.m_x -= g_unk0x56be58.m_x * 0.5f;
-	pos.m_y -= g_unk0x56be58.m_y * 0.5f;
+	pos.m_x -= LoadingWordSize.m_x * 0.5f;
+	pos.m_y -= LoadingWordSize.m_y * 0.5f;
 	sprite->SetPosition(&pos);
-	sprite->SetSize(&g_unk0x56be58);
+	sprite->SetSize(&LoadingWordSize);
 	sprite->SetVisibility(1);
 
 	// The five bars, each a body and a cap.

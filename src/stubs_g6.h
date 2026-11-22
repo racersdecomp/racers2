@@ -61,7 +61,7 @@ struct sShotStateData {
 	float m_unk0x58; // 0x58
 };
 
-extern void* g_unk0x5435c4;
+extern void* gpNULLCamera;
 
 // The flag bits of cObject::m_flags that the events set.
 struct sFlagBits {

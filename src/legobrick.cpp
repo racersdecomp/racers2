@@ -25,7 +25,7 @@ static const float c_pi = 3.1415927f;
 
 // Unit 0x43e9f0 - 0x440610: the bricks that fly off a damaged car. Static initialisers: 2 pi
 // (0x43e9f0/0x43ea00, maths.h), the statics of gamestatics.h (0x43ea10 - 0x43ea70) and the ring
-// g_brickRing (0x43ea90/0x43eaa0).
+// gDetachedBricksManager (0x43ea90/0x43eaa0).
 
 // Engine constants of the 0x531448 pool that belong to this unit.
 // GLOBAL: LEGORACERS2 0x531458
@@ -57,7 +57,7 @@ int g_unk0x5423bc = 4;
 int g_unk0x56d2e8;
 
 // GLOBAL: LEGORACERS2 0x56d100
-sBrickRing g_brickRing;
+sBrickRing gDetachedBricksManager;
 
 // A function-local static of 0x43eb90 (0x56d148, 0xf8 bytes): the description every brick is built
 // from. The original builds it from temporaries like effectspawner.cpp's sBoulderDesc (and car.cpp's
@@ -180,7 +180,7 @@ cCarBrickManager::cCarBrickManager(sObjectDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x43eb90
 void cCarBrickManager::FUN_004a2f10()
 {
-	g_brickRing.FUN_0043eac0();
+	gDetachedBricksManager.FUN_0043eac0();
 
 	static sBrickDesc s_desc(
 		sBrickDescHead(sObjectDescHeader(0, sName24("LegoBrick"), sName24(g_unk0x553888)), sBrickDescBody(sBrickPlacementC(sBrickVec3C(0.0f, 0.0f, 0.0f), sBrickQuatC(sBrickVec3C(0.0f, 0.0f, 0.0f), 1.0f), 1.5f, 0.8f, 0.0f), 10.0f, sBrickVec3C(0.1f, 0.1f, 0.1f)), "game data\\objects\\bricks\\square\\1X1 black.MD2"),
@@ -483,7 +483,7 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	brick->m_unk0x194 = v;
 	brick->m_unk0x1ac |= 3;
 	m_unk0x58->m_unk0x29c->DetachBrick(p_index);
-	g_brickRing.FUN_0043eae0(brick);
+	gDetachedBricksManager.FUN_0043eae0(brick);
 	m_unk0x70--;
 }
 
@@ -491,7 +491,7 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 {
 	cLegoCarBrick* brick = m_unk0x64[p_index];
-	g_brickRing.FUN_0043eb10(brick);
+	gDetachedBricksManager.FUN_0043eb10(brick);
 	FUN_004b9830((cCollisionObject*) brick->m_unk0x08);
 	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60);
 	unsigned int& f1b0 = brick->m_unk0x1b0; // match-only: the m_flags load stays below this store (Q6)
