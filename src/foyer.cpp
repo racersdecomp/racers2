@@ -80,7 +80,9 @@ const int g_unk0x530c9c[8][8] = {{0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0,
 								 {2, 1, 0, 0, 0, 0, 0, 0}, {2, 1, 2, 1, 0, 0, 0, 0}, {2, 1, 2, 1, 2, 1, 0, 0},
 								 {2, 1, 2, 1, 2, 1, 2, 1}, {2, 1, 2, 1, 2, 1, 2, 1}};
 
-// 0x56cbb8: this unit's g_noname (gamestatics.h).
+// This unit's copy of the shared header's "noname" name (the PS2 header static NoName).
+// GLOBAL: LEGORACERS2 0x56cbb8
+static String24 g_noName = String24("noname");
 
 // GLOBAL: LEGORACERS2 0x56cb7c
 float g_unk0x56cb7c = 1.0f / c_unk0x541c08;

@@ -106,6 +106,8 @@ void _analysis_output_always(char *base,int i,float *v,int n,int bark,int dB){
     //  }
 }
 
+/* Empty without ANALYSIS: the original link folded it (ICF) into the game ret 0x479030, the target of the 17
+   _analysis_output call sites (block.c, floor0.c, mapping0.c, lpc/curve code). */
 void _analysis_output(char *base,int i,float *v,int n,int bark,int dB){
 #ifdef ANALYSIS
   _analysis_output_always(base,i,v,n,bark,dB);

@@ -2,6 +2,7 @@
 #define LR2_UNIT_QUARTER g_unk0x5327ac
 
 #include "carbuilderscreen.h"
+#include "gamestatics.h"
 
 #include "maths.h"
 #include "memmanager.h"

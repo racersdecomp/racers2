@@ -3159,7 +3159,8 @@ def main():
                          "no cache; fails (exit 1) if any of them has a single hard trial")
     ap.add_argument("--trials", type=int, default=200)
     ap.add_argument("--seed", type=int, default=1)
-    ap.add_argument("--jobs", type=int, default=max(1, (os.cpu_count() or 2) - 1))
+    ap.add_argument("--jobs", type=int, default=int(os.environ.get("LR2_EQUIV_JOBS", "6")),
+                    help="worker processes (default 6 = the fair share of the slot pool budget; LR2_EQUIV_JOBS overrides)")
     ap.add_argument("--json")
     ap.add_argument("--no-cache", action="store_true", help="ignore and do not fill the verdict cache (LR2_EQUIV_CACHE=0)")
     ap.add_argument("--nargs", type=int, default=4)

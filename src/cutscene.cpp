@@ -1,4 +1,5 @@
 #include "hud.h"
+#include "gamestatics.h"
 #include "cutscene.h"
 
 #include "unk447190.h"
@@ -111,7 +112,7 @@ struct sCutsceneOverlayDesc {
 void cCutscene::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
-		m_unk0x6c = new cUnk0x47c060[12];
+		m_unk0x6c = new cScriptActor[12];
 
 		// The guard of s_desc.
 		// static local at 0x572ddc (not a reccmp GLOBAL: D8)
@@ -145,7 +146,7 @@ void cCutscene::InitialiseObject()
 			}
 		}
 
-		cUnk0x47c060* rigs = m_unk0x6c; // match-only: the original loads the array pointer once before the loop
+		cScriptActor* rigs = m_unk0x6c; // match-only: the original loads the array pointer once before the loop
 		for (i = 0; i < 12; i++) {
 			rigs[i].Initialise();
 		}
@@ -172,7 +173,7 @@ public:
 	virtual void VTable0x30();
 	virtual void VTable0x34();
 	virtual void VTable0x38();
-	virtual void VTable0x3c(cUnk0x47fe40Sound* p_sound);
+	virtual void VTable0x3c(cSoundVoice* p_sound);
 };
 
 // FUNCTION: LEGORACERS2 0x47f330
@@ -312,7 +313,7 @@ int cCutscene::ProcessStateSparkyMenu(float p_time)
 void cCutscene::FUN_0047f6e0()
 {
 	while (m_nextEvent < m_numEvents) {
-		cCutsceneEvent* event = m_events[m_nextEvent];
+		cEvent* event = m_events[m_nextEvent];
 		if (event->m_type == 5) {
 			event->VTable0x00();
 		}
@@ -332,7 +333,7 @@ void cCutscene::ExecutePendingEvents()
 {
 	if (m_time <= m_endTime) {
 		while (m_nextEvent < m_numEvents) {
-			cCutsceneEvent* event = m_events[m_nextEvent];
+			cEvent* event = m_events[m_nextEvent];
 			if (event->m_time > m_time) {
 				break;
 			}
@@ -366,7 +367,7 @@ void cCutscene::ExecutePendingEvents()
 	}
 	else {
 		while (m_nextEvent < m_numEvents) {
-			cCutsceneEvent* event = m_events[m_nextEvent];
+			cEvent* event = m_events[m_nextEvent];
 			m_nextEvent++;
 			event->VTable0x00();
 		}
@@ -564,7 +565,7 @@ void cCutscene::DeActivate()
 void cCutscene::Start()
 {
 	int i;
-	cUnk0x47c060* actor = m_unk0x6c;
+	cScriptActor* actor = m_unk0x6c;
 	for (i = 0; i < m_unk0x70; i++, actor++) {
 		actor->StartScript();
 	}
@@ -583,7 +584,7 @@ void cCutscene::Start()
 void cCutscene::End()
 {
 	int i;
-	cUnk0x47c060* actor = &m_unk0x6c[m_unk0x70 - 1];
+	cScriptActor* actor = &m_unk0x6c[m_unk0x70 - 1];
 	for (i = 0; i < m_unk0x70; i++, actor--) {
 		actor->EndScript();
 	}
@@ -596,7 +597,7 @@ void cCutscene::End()
 // FUNCTION: LEGORACERS2 0x47fe00
 void cCutscene::UpdateActors(float p_time)
 {
-	cUnk0x47c060* actor = m_unk0x6c;
+	cScriptActor* actor = m_unk0x6c;
 	for (int i = 0; i < m_unk0x70; i++, actor++) {
 		actor->Update(p_time);
 	}
@@ -763,9 +764,9 @@ void cCutscene::PushEvents(float p_after, float p_delta)
 	if (i != -1) {
 		int j = i;
 		if (i < m_numEvents) {
-			cCutsceneEvent** event = &m_events[i];
+			cEvent** event = &m_events[i];
 			do {
-				cCutsceneEvent* e = *event;
+				cEvent* e = *event;
 				j++;
 				event++;
 				float t = e->m_time;
@@ -782,8 +783,8 @@ void cCutscene::StretchEvents(float p_from, float p_to, float p_new)
 {
 	int i = FindEventWithTime(p_from);
 	if (i != -1) {
-		cCutsceneEvent* event = m_events[i];
-		cCutsceneEvent** slot = &m_events[i];
+		cEvent* event = m_events[i];
+		cEvent** slot = &m_events[i];
 		float scale = (p_new - p_from) / (p_to - p_from);
 		float t = event->m_time;
 		while (t < p_to) {

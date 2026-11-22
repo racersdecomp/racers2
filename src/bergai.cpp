@@ -6,7 +6,9 @@
 // ("noname"), 0x43de10/0x43de20, 0x43de40/0x43de50, 0x43de70/0x43de80, 0x43dea0/0x43deb0 (the
 // derived constants below), 0x43ded0/0x43dee0 (the Berg's description BergInitSkel, descinit.h).
 
-// g_noname: gamestatics.h.
+// This unit's copy of the shared header's "noname" name (the PS2 header static NoName).
+// GLOBAL: LEGORACERS2 0x56cfc0
+static String24 g_noName = String24("noname");
 
 // Per-unit constants (loaded from this unit's .rdata, not folded).
 // GLOBAL: LEGORACERS2 0x542294

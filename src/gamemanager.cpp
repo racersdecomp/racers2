@@ -12,6 +12,7 @@ static float g_gmgrInvQuarter = 1.0f / g_gmgrQuarter;
 
 #include "gamemanager.h"
 
+#include "gamestatics.h"
 #include "gameview.h"
 
 // The unit starts with maths.h's g_twoPi initialiser (0x40a870 jmp -> 0x40a880, not annotated),
