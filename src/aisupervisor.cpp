@@ -704,6 +704,19 @@ inline void FUN_inline_SetQuat(sQuat* p_quat, sVec3 p_v, float p_w)
 	p_quat->m_w = p_w;
 }
 
+// The 16-byte record at +0xb4 / +0xc8 with its clear as a member: through the record's own `this` the four
+// stores schedule as the original's in 0x448980; written flat they do not. File-local (not on sAIAnalog in
+// the header) because the header form cost three unrelated 100% functions their exact match (cx19).
+struct sAIAnalogC : sAIAnalog {
+	void FUN_inline_Clear()
+	{
+		m_unk0x0c = 0;
+		m_unk0x08 = 0;
+		m_unk0x04 = 0;
+		m_unk0x00 = 0;
+	}
+};
+
 // FUNCTION: LEGORACERS2 0x448980
 void cAIObject::FUN_004a2f10()
 {
@@ -788,14 +801,8 @@ void cAIObject::FUN_004a2f10()
 	AF(int, 0x80) = 1;
 	AF(sAIButtonState, 0xb0) = sAIButtonState(0, 0, 0);
 	AF(sAIButtonState, 0xc4) = sAIButtonState(0, 0, 0);
-	AF(int, 0xc0) = 0;
-	AF(int, 0xbc) = 0;
-	AF(int, 0xb8) = 0;
-	AF(int, 0xb4) = 0;
-	AF(int, 0xd4) = 0;
-	AF(int, 0xd0) = 0;
-	AF(int, 0xcc) = 0;
-	AF(int, 0xc8) = 0;
+	AF(sAIAnalogC, 0xb4).FUN_inline_Clear();
+	AF(sAIAnalogC, 0xc8).FUN_inline_Clear();
 	AF(sVec3, 0x130) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	(sQuat&) m_unk0x13c = sAIQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
 	int mode = g_unk0x554450;
@@ -1048,9 +1055,11 @@ static inline float FUN_inline_AIAbsBits(float p_x)
 	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
 	return *(float*) &bits;
 }
-inline float FUN_inline_AILen3(float p_x, double p_y, double p_z)
+// Float square root (PS2 symbols: an inline `SquareRoot(float)` applied to `Vector::GetLengthSquared()` twice in
+// the twin of 0x449750). The by-value float parameter is the rounding point of the squared length (cx19).
+inline float FUN_inline_SquareRoot(float p_x)
 {
-	return (float) sqrt((p_x * p_x + p_y * p_y) + p_z * p_z);
+	return (float) sqrt(p_x);
 }
 inline float FUN_inline_AILen3d(double p_x, double p_y, double p_z)
 {
@@ -1221,7 +1230,7 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 		current += offset;
 		sVec3 rel = current;
 		rel -= pos;
-		float length = FUN_inline_AILen3(rel.m_x, rel.m_y, rel.m_z);
+		float length = FUN_inline_SquareRoot(rel.FUN_inline_LengthSq());
 		if (length > p_distance * 1.5f) {
 			rel *= (p_distance * 1.5f) / length;
 		}
