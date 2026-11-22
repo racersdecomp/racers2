@@ -260,14 +260,30 @@ def fits(x, cd):
     return w <= free or (not hs and w > int(x['max']))
 
 
+def fair_s():
+    return float(os.environ.get('LR2_SLOTS_FAIR_S', '300'))
+
+
+def aged(x):
+    """Fairness bound: a waiter that has waited longer than LR2_SLOTS_FAIR_S (300 s) blocks younger waiters even while its
+    cpu request does not fit yet (so the budget drains for it); before that, younger ones that fit backfill past it."""
+    try:
+        return time.time() - float(x.get('since', time.time())) > fair_s()
+    except (TypeError, ValueError):
+        return False
+
+
 def break_stall(d, mx, w, me, ticket, waited):
     """Watchdog: waiters exist, nothing was granted anywhere for stall_s() seconds and we have waited that long.
     If we are the highest-priority oldest waiter that fits (rank, then age; across this pool and the cpu budget),
     take the slot regardless of the ordering rules. Returns the holder paths or None."""
     n = stall_s()
-    if waited < n or since_grant() < n:
-        return None
     cd = pool_dir(CPU_POOL)
+    # The no-grant clock is machine-wide, so grants in other pools kept resetting it (b232: 12 min wait). A pool with
+    # no live holder cannot make progress by itself, so there the waiter's own wait is the clock.
+    pool_idle = bool(d) and not scan(d, 'h-')
+    if waited < n or (since_grant() < n and not pool_idle):
+        return None
     if held_for_verify(me, cd):
         return None   # perfB2: the watchdog does not push a game launch past a queued verify waiter
     cands = {}
@@ -306,7 +322,7 @@ def try_take(d, mx, w, me, ticket, force=False):
                 waiters = [x for x in scan(d, 'w-') if x['_file'] != ticket]
                 free = mx - used
                 for x in ([] if force else waiters):
-                    if x['seq'] < me['seq'] and int(x.get('weight', 1)) <= free and int(x.get('rank', 0)) <= int(me.get('rank', 0)):  # a lower-priority older waiter must not block (deadlocks with the cpu rule below)
+                    if x['seq'] < me['seq'] and int(x.get('weight', 1)) <= free and int(x.get('rank', 0)) <= int(me.get('rank', 0))                             and (aged(x) or fits(x, pool_dir(CPU_POOL))):  # a lower-priority older waiter must not block (deadlocks with the cpu rule below); one whose cpu does not fit now does not block either, until it has aged (b232)
                         return None  # an older waiter will take what is free
                 if not (w <= free or (not holders and w > mx)):  # an oversized job may run alone
                     return None
@@ -325,7 +341,7 @@ def try_take(d, mx, w, me, ticket, force=False):
                         continue
                     if x['rank'] < me['rank'] and pool_free(x['pool'], int(x['max'])) >= int(x['weight']):
                         return None  # a higher class is waiting and can run as soon as units free up
-                    if x['rank'] == me['rank'] and x['seq'] < me['seq'] and int(x['cpu']) <= cfree \
+                    if x['rank'] == me['rank'] and x['seq'] < me['seq'] and (int(x['cpu']) <= cfree or aged(x)) \
                             and pool_free(x['pool'], int(x['max'])) >= int(x['weight']):   # perfB: not behind one stuck on its full pool
                         return None
             paths = []
