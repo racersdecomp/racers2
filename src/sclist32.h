@@ -61,7 +61,7 @@ struct sIdPair {
 	int GetLo();                       // 0x507890
 	int GetHi();                       // 0x5078a0
 	int GetKey();                      // 0x5078b0
-	void SetKey(int p_key);            // 0x47c260 (identical body folded with a game function)
+	void SetKey(int p_key);            // folded into 0x47c260 (cCameraRig::FUN_0047c260), see sclist32.cpp
 
 	unsigned short m_lo; // 0x00
 	unsigned short m_hi; // 0x02
