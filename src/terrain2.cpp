@@ -1615,8 +1615,8 @@ void cTerrain2::FUN_004cb780(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSu
 				}
 
 				if (weight > best) {
-					bestId = surface->m_unk0x10;
 					best = weight;
+					bestId = surface->m_unk0x10;
 				}
 			}
 		}
