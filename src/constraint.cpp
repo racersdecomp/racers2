@@ -125,7 +125,7 @@ void cPassiveForceObject::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4cdc10
-void cUnk0x5368e0::GetWorldAccelDiff(Vector* p_out)
+void cReactiveForceObject::GetWorldAccelDiff(Vector* p_out)
 {
 	Vector a;
 	m_ends[0].GetWorldAcceleration(p_out);
@@ -134,7 +134,7 @@ void cUnk0x5368e0::GetWorldAccelDiff(Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4cdc60
-void cUnk0x5368e0::GetWorldForceToProduceAccelerationInDirection(Vector* p_out, const Vector* p_target, const Vector* p_dir)
+void cReactiveForceObject::GetWorldForceToProduceAccelerationInDirection(Vector* p_out, const Vector* p_target, const Vector* p_dir)
 {
 	*p_out = *p_dir;
 	p_out->FUN_004a4e00(m_unk0x68);
@@ -146,7 +146,7 @@ void cUnk0x5368e0::GetWorldForceToProduceAccelerationInDirection(Vector* p_out, 
 }
 
 // FUNCTION: LEGORACERS2 0x4cdd00
-void cUnk0x5368e0::CacheMassMatrix(int p_invert)
+void cReactiveForceObject::CacheMassMatrix(int p_invert)
 {
 	sMatrix33 k;
 	m_ends[0].GetEffectiveInvMassMatrix(&m_unk0x68);

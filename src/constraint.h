@@ -121,15 +121,15 @@ public:
 	sVec3Init m_unk0x5c;    // 0x5c impulse
 };
 
-// The constraint with a cached effective mass (functions 0x4cdc10 - 0x4cdd50; PS2
+// The constraint with a cached effective mass (functions 0x4cdc10 - 0x4cdd50; name: PS2
 // cReactiveForceObject): the intermediate class whose vtable 0x5368e0 (only the destructor, like
 // 0x531adc) the force list's initialiser stores between the base's and cForceContact's. The flag
 // at 0xbc is this class's: its zero store comes before this vtable store (init-list members precede
 // the vptr store in VC6 constructors).
 // VTABLE: LEGORACERS2 0x5368e0
-class cUnk0x5368e0 : public cPassiveForceObject {
+class cReactiveForceObject : public cPassiveForceObject {
 public:
-	cUnk0x5368e0() : m_unk0xbc(0) {}
+	cReactiveForceObject() : m_unk0xbc(0) {}
 
 	void GetWorldAccelDiff(Vector* p_out);      // relative acceleration
 	void GetWorldForceToProduceAccelerationInDirection(Vector* p_out, const Vector* p_target, const Vector* p_dir);
