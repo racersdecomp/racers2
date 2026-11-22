@@ -22,7 +22,6 @@ extern cObject** g_objectList;
 extern int g_objectCount;
 extern int g_physicalCount;
 extern cObject** g_physicalList;
-extern int g_unk0x5499b8; // set when the objects need to be told about the occlusion map
 
 // Physical part of an object (cUnk0x54 in stubs.h), with the slot types used here.
 class cUnk0x54View {
@@ -287,7 +286,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 	int timer;
 	int finish;
 
-	if (g_unk0x5499b8 != 0) {
+	if (cObject::ObjectsNeedOccluding != 0) {
 		cOcclusionDeterminer* map = g_unk0x67bafc;
 		if (map != 0) {
 			for (i = 0; i < g_objectCount; i++) {
@@ -295,7 +294,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 			}
 		}
 
-		g_unk0x5499b8 = 0;
+		cObject::ObjectsNeedOccluding = 0;
 	}
 
 	begin = TimeBar_Start(String24("Begin Rendering"));

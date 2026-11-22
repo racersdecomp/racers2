@@ -42,10 +42,7 @@ void sRainSplash::FUN_0046b310(float p_aspect)
 	}
 
 	m_b->SetPosition(&pos);
-	{
-		sVec2 size(x, x * p_aspect);
-		m_b->SetSize(&size);
-	}
+	m_b->SetSize(&sVec2(x, x * p_aspect));
 
 	m_life = FUN_inline_FloatToInt(((FUN_inline_Rand() - 1.0f) * 100.0f) + 100.0f);
 	m_cur = 0;
