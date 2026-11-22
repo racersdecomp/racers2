@@ -66,6 +66,12 @@ def lis_keep(seq):
     return keep
 
 
+def unit_position(addrs):
+    """where a unit lies in our image: the median address of its functions (robust against a few displaced ones)"""
+    s = sorted(addrs)
+    return s[len(s) // 2]
+
+
 def classify_steps(ostarts, rstarts, pair, nonexact=()):
     """ostarts / rstarts: sorted function starts of the original / ours; pair: orig -> ours (injective).
     -> list of (orig addr, step, cause, previous paired orig addr). Only non-zero steps are listed."""
@@ -253,10 +259,11 @@ def code_layout(m, bdir, shared, pairs=None):
         hi = units[i + 1] if i + 1 < len(units) else pc.GAME_END
         allu = [o for o in ostarts if u <= o < hi and o in pair]
         fs = [o for o in allu if o in keep]
+        if allu:                     # position of the unit in ours: median over ALL its paired functions (not the run)
+            firsts.append(unit_position([pair[o] for o in allu]))
         if not fs:
             rows.append((u, None, None, None, 0, 0, len(allu), '?'))
             continue
-        firsts.append(pair[fs[0]])
         rows.append((u, pair[fs[0]], pair[fs[0]] - fs[0], pair[fs[-1]] - fs[-1], ev_in[u], disp_in[u], len(allu), umaj.get(u, '?')))
     unit_order = len(lis_keep(firsts))
     inplace = [o for o in pair if pair[o] == o]
@@ -400,7 +407,7 @@ def render(R):
                                                                                     pct(c['in_original_order'], c['paired']), c['displaced']),
          '  steps by cause: ' + ', '.join('%s %d' % kv for kv in sorted(c['steps_by_cause'].items(), key=lambda kv: -kv[1])),
          '  displaced by kind: ' + '; '.join('%s %d' % kv for kv in sorted(c['displaced_by_kind'].items(), key=lambda kv: -kv[1])),
-         '  units with no step inside                %5d / %d   units in original order %d / %d' % (
+         '  units with no step inside                %5d / %d   units in original order (median position) %d / %d' % (
              c['units_without_step'], c['units'], c['units_in_order'], c['units_first_paired']),
          '  .text size original %#x ours %#x (%+d)   first step: %s' % (c['text_size_original'], c['text_size_ours'],
                                                                       c['text_size_ours'] - c['text_size_original'], c['first_step']),
@@ -427,6 +434,9 @@ def render(R):
 def selftest():
     assert lis_keep([1, 5, 2, 3, 9, 4]) == {0, 2, 3, 5}
     assert lis_keep([]) == set()
+    # three units, the second and third swapped in ours, one stray function far away: 2 of 3 in order
+    pos = [unit_position(x) for x in ([0x10, 0x20, 0x9000], [0x300, 0x310], [0x100, 0x110, 0x120])]
+    assert pos == [0x20, 0x310, 0x110] and len(lis_keep(pos)) == 2, pos
     # original: f at 0x10,0x20,0x30,0x40,0x50; ours: same, then one slot longer, then an extra function, then swapped
     o = [0x10, 0x20, 0x30, 0x40, 0x50, 0x60]
     pr = {0x10: 0x10, 0x20: 0x20, 0x30: 0x40, 0x40: 0x60, 0x50: 0x80, 0x60: 0x70}
