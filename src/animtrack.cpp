@@ -148,8 +148,7 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 								span = left;
 							}
 
-							float* v = (float*) (base + index * stride + 0xc);
-							FUN_inline_AnimAccum(sum, v, span);
+							FUN_inline_AnimAccum(sum, (float*) (base + index * stride + 0xc), span);
 							t = span + t;
 							if (t >= frames) {
 								t -= frames;

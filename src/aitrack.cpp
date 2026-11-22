@@ -1284,8 +1284,9 @@ void cAIObject::PerceiveEnvironment()
 	Vector carPos = *m_car->GetPos();
 	cUnk0x54* carBody = m_car->cObject::m_unk0x54;
 
+	sAINear* end = &m_near[32];
 	sAINear* entry = m_near;
-	for (; entry != &m_near[32]; entry++) {
+	for (; entry != end; entry++) {
 		entry->m_dist = 0.0f;
 		entry->m_dot = 0.0f;
 		entry->m_body = 0;
@@ -1306,8 +1307,9 @@ void cAIObject::PerceiveEnvironment()
 			if (distSq <= m_radiusSq) {
 				entry->m_body = body;
 				entry->m_dist = (float) sqrt(distSq);
+				m_nearCount++;
 				entry++;
-				if (++m_nearCount >= 0x20) {
+				if (m_nearCount >= 0x20) {
 					break;
 				}
 			}
@@ -1330,7 +1332,8 @@ void cAIObject::PerceiveEnvironment()
 	if (count > 0) {
 		sAINear* e = m_near;
 		do {
-			Vector d = *e->m_body->GetPos();
+			cUnk0x54* body = e->m_body;
+			Vector d = *body->GetPos();
 			d -= carPos;
 			if (d.m_x == 0.0f && d.m_z == 0.0f) {
 				e->m_dot = 0.0f;
