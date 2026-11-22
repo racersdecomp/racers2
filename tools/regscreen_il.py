@@ -13,7 +13,12 @@ Edit kinds (all keep the byte length of the function's IL, so no offset is touch
   reassoc   (A op B) op C <-> A op (B op C) for one pair of equal commutative nodes (the inner operator token moves)
   ptrint    the type byte of one node flips between 4-byte integer (65) and pointer (67)   [type of a temporary]
   swapstmt  two neighbouring assignment statements change places (c2replay mutate swapstmt)   [definition order]
+  movestmt  one plain assignment moved past up to --dist straight-line statements of its block (cx21)
+  movexblk  the same move across up to --cross control statements (label, jump, block): into / out of an if or
+            loop body, before / after a loop head; mostly illegal, kept because a 100 validates itself (cx21)
+  cmpswap   the operands of the node feeding a conditional jump exchanged (cx21; legal for == and != only)
   null      control: the files rewritten with no edit must give the reference object's function
+The HIT / GAIN lines of movestmt / movexblk name the unit's source lines as the front end numbered them.
 A subtree is found with an arity table for the opcodes whose shape is known (leaf: sym symaddr const; unary: load
 cast neg not 0x5a 0x2c; binary: the arithmetic set and 0x27); a node whose operands contain any other opcode is
 skipped and counted under `skipped`. An edit may be illegal (c2 does not check): only a 100 against the original
@@ -111,6 +116,120 @@ def edits(toks, ex):
     return out, skipped
 
 
+CTRL = {0x29, 0x38, 0x3a, 0x3b, 0x53, 0x54, 0x4d}
+
+
+def stmt_segments(toks):
+    """statements of the postfix IL: a new one at every pragma (line) token; a label / block token stands alone"""
+    segs, cur = [], []
+    for t in toks:
+        if t.op == 0x4f:
+            if cur:
+                segs.append(cur)
+            cur = [t]
+        elif t.op in (0x29, 0x53, 0x54):
+            if cur:
+                segs.append(cur)
+            segs.append([t])
+            cur = []
+        else:
+            cur.append(t)
+    if cur:
+        segs.append(cur)
+    return segs
+
+
+def seg_line(s):
+    t = s[0]
+    if t.op == 0x4f and getattr(t, 'sub', None) == 1:
+        for kind, _, v in t.prims[1:]:
+            if isinstance(v, int):
+                return v
+    return 0
+
+
+def move_edits(toks, ex, labels, dist, cross):
+    """every move of one plain assignment statement to another place: `movestmt` past up to `dist` straight-line
+    statements (assignments, calls, expression statements), `movexblk` when the way crosses up to `cross` control
+    statements (label, jump, conditional jump, block token): out of / into an if or loop body, past a loop head.
+    Nothing checks that the move keeps the meaning: only a 100 against the original says anything."""
+    segs = stmt_segments(toks)
+
+    def marker(s):
+        return len(s) == 1 and s[0].op == 0x4f
+
+    def haskey(s):
+        return any(p[2] in labels for t in s for p in t.keys())
+
+    def simple(s):
+        return (len(s) > 1 and s[-1].op == 0x4b and s[0].op == 0x4f and getattr(s[0], 'sub', None) == 1
+                and not any(t.op in CTRL or t.op in (0x4c, 0x4e) for t in s) and not haskey(s))
+
+    def control(s):
+        return any(t.op in CTRL for t in s) or haskey(s) or s[0].op != 0x4f
+
+    out = []
+    n = 0
+    cand = []
+    for i, s in enumerate(segs):
+        if not simple(s):
+            continue
+        a0, a1 = s[0].off, s[-1].end
+        for step in (1, -1):
+            d = x = 0
+            j = i + step
+            while 0 <= j < len(segs):
+                t = segs[j]
+                if marker(t):
+                    j += step
+                    continue
+                if control(t):
+                    x += 1
+                    if x > cross:
+                        break
+                d += 1
+                if d > dist:
+                    break
+                if step == 1:
+                    j1 = t[-1].end
+                    new = ex[:a0] + ex[a1:j1] + ex[a0:a1] + ex[j1:]
+                else:
+                    j0 = t[0].off
+                    new = ex[:j0] + ex[a0:a1] + ex[j0:a0] + ex[a1:]
+                kind = 'movexblk' if x else 'movestmt'
+                cand.append((d + 3 * x, kind, 'line %d moved %s %d statement(s)%s to %s line %d' % (
+                    seg_line(s), 'down' if step == 1 else 'up', d, (' across %d control' % x) if x else '',
+                    'after' if step == 1 else 'before', seg_line(t)), new))
+                j += step
+    cand.sort(key=lambda c: c[0])
+    for _, kind, desc, new in cand:
+        out.append((kind, n, desc, {'ex': new}))
+        n += 1
+    return out
+
+
+def cmp_edits(toks, ex):
+    """the two operand subtrees of the node feeding a conditional jump change places (legal for == and != only)"""
+    out = []
+    k = 0
+    for i, t in enumerate(toks):
+        if i == 0 or t.op not in (0x38, 0x3b):
+            continue
+        c = toks[i - 1]
+        if c.op in LEAF or c.op in UNARY or c.op in BINARY:
+            continue
+        rs = sub_start(toks, i - 2) if i >= 2 else None
+        ls = sub_start(toks, rs - 1) if rs else None
+        if rs is None or ls is None:
+            continue
+        a0, b0, b1 = toks[ls].off, toks[rs].off, c.off
+        if ex[a0:b0] != ex[b0:b1]:
+            out.append(('cmpswap', k, 'token %d op_%02x before a conditional jump: operands exchanged' % (i - 1, c.op),
+                        {'ex': ex[:a0] + ex[b0:b1] + ex[a0:b0] + ex[b1:]}))
+            k += 1
+    return out
+
+
 def search(spec, a, sc, outf, lock):
     unit, fn = spec.split(':')
     addr = int(fn, 16)
@@ -171,8 +290,26 @@ def search(spec, a, sc, outf, lock):
                              {'ex': new}))
                 at += 1
         i += 1
+    jobs += move_edits(toks, ex, labels, a.dist, a.cross)
+    jobs += cmp_edits(toks, ex)
     if a.kinds:
         jobs = [j for j in jobs if j[0] in a.kinds.split(',') or j[0] == 'null']
+    seen, uniq = set(), []
+    for j in jobs:                      # the same edited bytes reached twice (i after j == j before i): run once
+        h = hash(j[3]['ex'])
+        if j[0] != 'null' and (h in seen or j[3]['ex'] == ex):
+            continue
+        seen.add(h)
+        uniq.append(j)
+    jobs = uniq
+    if a.cap and len(jobs) > a.cap + 1:
+        jobs = jobs[:a.cap + 1]
+    if a.dry:
+        c = {}
+        for j in jobs:
+            c[j[0]] = c.get(j[0], 0) + 1
+        print('%s %s: %s' % (unit, fn, ' '.join('%s %d' % kv for kv in sorted(c.items()))))
+        return
     if a.max:
         jobs = jobs[:a.max]
     name = f.f['name']
@@ -194,6 +331,11 @@ def search(spec, a, sc, outf, lock):
             except Exception as e:  # pylint: disable=broad-except
                 r['desc'] += ' [score error %r]' % e
         shutil.rmtree(w, ignore_errors=True)
+        if obj and os.path.exists(obj):
+            try:
+                os.remove(obj)
+            except OSError:
+                pass
         return r
     with ThreadPoolExecutor(a.jobs) as exr:
         for r in exr.map(one, jobs):
@@ -221,6 +363,9 @@ def search(spec, a, sc, outf, lock):
     for r in ok:
         if r['score'] >= 100.0 and r['kind'] != 'null':
             print('    HIT %s %d: %s' % (r['kind'], r['site'], r['desc']))
+        elif base is not None and r['score'] >= base + 1.0 and r['kind'] != 'null':
+            print('    GAIN %.2f %s %d: %s' % (r['score'], r['kind'], r['site'], r['desc']))
+    sys.stdout.flush()
 
 
 def main():
@@ -231,6 +376,10 @@ def main():
     ap.add_argument('--pairs', action='store_true')
     ap.add_argument('--max', type=int, default=0)
     ap.add_argument('--kinds', default='', help='comma list of edit kinds to run (default all)')
+    ap.add_argument('--dist', type=int, default=8, help='movestmt / movexblk: how many statements a move may pass')
+    ap.add_argument('--cross', type=int, default=1, help='movexblk: how many control statements a move may cross')
+    ap.add_argument('--cap', type=int, default=0, help='at most this many edits per function (nearest moves first)')
+    ap.add_argument('--dry', action='store_true', help='print the number of edits per kind and stop')
     ap.add_argument('--set-root', default=os.path.join(ROOT, 'build', 'c2replay', 'regscreen-il'))
     a = ap.parse_args()
     os.makedirs(a.set_root, exist_ok=True)

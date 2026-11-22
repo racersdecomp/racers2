@@ -258,8 +258,8 @@ def parse_log(tmp, filt):
                 w = ds[1][0] if len(ds) > 1 and ds[1] else 1
                 bi = len(rnd['blocks'])
                 rnd['blocks'].append((bw & 0xffff, bw >> 16, w, nw // w if w else nw))
-                for key, cost, ln, ptr, kd in pend:
-                    rnd['refs'][key].append(dict(bi=bi, cost=cost, line=ln, ptr=ptr, kind=kd))
+                for qi, (key, cost, ln, ptr, kd) in enumerate(pend):
+                    rnd['refs'][key].append(dict(bi=bi, cost=cost, line=ln, ptr=ptr, kind=kd, q=qi))
                 pend = []
             elif rnd['blocks']:
                 key = regs.get('eax', '?').lstrip('0')
