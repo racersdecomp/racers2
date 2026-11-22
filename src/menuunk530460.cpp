@@ -159,8 +159,8 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 
 		VTable0x00();
 
-		sVec2 centre = m_sprite->m_desc.m_rect[0];
 		float x = (m_unk0x40.m_x - m_unk0x38.m_x) * 0.5f + m_boundsMax.m_x + MenuTabOffset.m_x;
+		sVec2 centre = m_sprite->m_desc.m_rect[0];
 		centre.m_x = x;
 		centre.m_y = spriteSize.m_y * 0.5f + centre.m_y;
 		m_sprite->SetPosition(&centre);

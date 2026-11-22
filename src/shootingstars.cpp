@@ -198,8 +198,8 @@ int cShootingStars::VTable0x18(float p_time)
 		for (int i = 0; i < m_params.m_count; i++, star++) {
 			// match-only: the sign bit of the time tested as an integer (orig `not; test 0x80000000`)
 			if (~*(unsigned int*) &star->m_time & 0x80000000) {
-				star->m_time = g_unk0x579114 + star->m_time;
 				Vector dir = m_dir;
+				star->m_time = g_unk0x579114 + star->m_time;
 				if (star->m_time < 250.0f) {
 					star->m_end.m_x = dir.m_x * star->m_speed + star->m_end.m_x;
 					star->m_end.m_y = dir.m_y * star->m_speed + star->m_end.m_y;
@@ -272,8 +272,8 @@ int cShootingStars::VTable0x18(float p_time)
 	vb->VTable0x1c(0);
 
 	if (GetRandomWrapper()->m_float1.FUN_inline_Next01() > m_threshold && freeStar) {
-		freeStar->m_time = 0.0f;
 		float base = ((1.0f / (float) (int) g_unk0x579140) * 1536.0f) * 4.0f;
+		freeStar->m_time = 0.0f;
 		// match-only: no named `low`; one local fewer gives the first Next01's inline `this` the original's id
 		// (vc6_numbering 10, X17).
 		freeStar->m_speed = (base - base * 0.75f) * GetRandomWrapper()->m_float1.rand() + base * 0.75f;

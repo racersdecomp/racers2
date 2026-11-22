@@ -1064,7 +1064,7 @@ int scTriangle::FUN_0050c410(void* p_a, int p_arg)
 			rec->m_unk0x0c = axis;
 			FUN_inline_SetTriangle(rec, this);
 			rec->m_unk0x18 = rec->m_unk0x0c;
-			rec->m_unk0x24 = box->FindCollisionDepth((float*) rec, (float*) &rec->m_unk0x0c);
+			rec->m_unk0x24 = box->FindCollisionDepth(rec->m_unk0x00, rec->m_unk0x0c);
 			return 1;
 		}
 		break;
