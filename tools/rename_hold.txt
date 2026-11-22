@@ -1,0 +1,15 @@
+# rename_apply.py --hold list (names2, notes/naming_pass.md section 3): class renames pending a type decision.
+# token  # reason
+cMobileBody        # -> cMobilePhysics: name only in comments; same entity (rename after the decision)
+sVec3              # -> Vector: name only in comments; vec3init.h's ctor-bearing vector is a second model of PS2 Vector
+sQuat              # -> Quaternion: name only in comments; light.h's ctor-bearing quaternion is a second model
+sMatrix33          # -> Matrix: name only in comments
+cUnk0x531adc       # -> cPassiveForceObject: name only in its own comment (same type)
+cUnk0x5368e0       # -> cReactiveForceObject: name only in its own comment (same type)
+sUnk0x554474       # -> cRaceManager: racemanager.h already has `typedef sUnk0x554474 cRaceManager` (same type: merge)
+cLegoCarBody       # -> cLegoCar (CLASH): our cMobileBody sub-object of cLegoCar; merge into cLegoCar
+cTextureItem       # -> cTexture (CLASH): display.h cTexture is the same 0xa0 slot class; merge
+cCutscene          # -> cEventList (CLASH): eventlist.h cEventList has the same size 0xae0; merge (UNVERIFIED)
+cCinematicTarget   # -> cCinematicCamera (CLASH, tier C, 1 vote): ours is right (factory string), the pair is wrong
+sWeaponPickupHook  # -> cWeaponPickup (CLASH, tier C): placeholder callee; its method belongs in cWeaponPickup
+sUnk0x4faef0Owner  # -> cTerrain2 (CLASH): placeholder callee; its method belongs in cTerrain2
