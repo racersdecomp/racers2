@@ -241,13 +241,13 @@ typedef cEffectSkidmarks cUnk0x47a2d0;
 // VTABLE: LEGORACERS2 0x532d00
 class cUnk0x532d00 : public cUnk0x47a2d0 {
 public:
-	cUnk0x532d00() : cUnk0x47a2d0(1, 0x80, 0x10) {}
+	cUnk0x532d00() : cUnk0x47a2d0(tCorkScrewTrail, 0x80, 0x10) {}
 };
 
 // VTABLE: LEGORACERS2 0x532cec
 class cUnk0x532cec : public cUnk0x47a2d0 {
 public:
-	cUnk0x532cec() : cUnk0x47a2d0(2, 0x80, 0x10) {}
+	cUnk0x532cec() : cUnk0x47a2d0(tIceCracks, 0x80, 0x10) {}
 };
 
 // The geysers (unit 0x4774e0): eight cGeyserObject objects created up front. m_unk0x7c of the effects

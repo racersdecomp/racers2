@@ -156,69 +156,11 @@ typedef cMobileFadeEvent cEvent0x480fd0; // ctor 0x480fd0 (event.h)
 
 // The sound manager interface used by KeywordSetSound (see cUnk0x4af2f0 in stubs.h).
 
-// The reader. Methods are in address order; unit 0x47ca60 only has ValueForKey.
-// SIZE 0xae0
-class cEventList {
-public:
-	int ValueForKey(int p_table); // keyword lookup in a table (unit 0x47ca60)
+// The reader is cEventList itself (cutscene.h): the parser methods (units 0x47ca60 and 0x47cc30)
+// are declared there with the object's own.
 
-	// 0x479030 is an empty function shared with cGameManager (see factoryrefs.h); it is called on
-	// this object here.
-	void FUN_00479030() { ((cGameManager*) this)->FUN_00479030(); }
-
-	void FUN_0047ccd0(cEvent* p_event); // add an event
-	void Build();                // Build
-	int FUN_0047cee0();                 // read a token, true unless it is "$end"
-	cObject* FUN_0047cf50(int p_flag);  // read a token, find the object of that name
-	float FUN_0047cfa0();               // read a float
-	int FUN_0047cfd0();                 // read an int
-	int FUN_0047d000(int p_table);      // read a token, look it up
-	void FUN_0047d040(float* p_out);    // read three floats
-	int FUN_0047d070();                 // actor index by the actor keyword table
-	float GetNextEventTime(float p_time, int p_a);
-	void KeywordActor();
-	void FUN_0047d420();
-	void KeywordGlobal();
-	void KeywordSetSound();
-	void KeywordJibber();
-	void KeywordRenderSleep();
-	void FUN_0047dce0();
-	void FUN_0047dcf0();
-	void FUN_0047dd40();
-	void FUN_0047dd70();
-	void FUN_0047ddd0();
-	void FUN_0047de20();
-	void FUN_0047de80();
-	void FUN_0047dee0();
-	void FUN_0047e020();
-	void FUN_0047e080();
-	void KeywordSparkyMenu();
-
-	char m_unk0x00[0x68];      // 0x00
-	cObject* m_unk0x68;        // 0x68
-	cScriptActor* m_actors;     // 0x6c
-	int m_actorCount;          // 0x70
-	sCutsceneSlot m_sounds[8]; // 0x74
-	int m_soundCount;          // 0x5b4
-	cEvent* m_events[0x100];   // 0x5b8
-	int m_eventCount;          // 0x9b8
-	int m_unk0x9bc;            // 0x9bc
-	float m_unk0x9c0;          // 0x9c0
-	int m_unk0x9c4;            // 0x9c4
-	int m_unk0x9c8;            // 0x9c8
-	int m_unk0x9cc;            // 0x9cc
-	int m_unk0x9d0;            // 0x9d0
-	cObject* m_unk0x9d4;       // 0x9d4
-	Vector m_unk0x9d8;          // 0x9d8
-	cObject* m_unk0x9e4;       // 0x9e4
-	int m_unk0x9e8;            // 0x9e8
-	int m_unk0x9ec;            // 0x9ec
-	int m_unk0x9f0;            // 0x9f0
-	char m_unk0x9f4[0xa40 - 0x9f4]; // 0x9f4
-	sFileName m_file;          // 0xa40
-	String24 m_unk0xac0;        // 0xac0
-	int m_unk0xad8;            // 0xad8
-	int m_unk0xadc;            // 0xadc
-};
+// 0x479030 is an empty function shared with cGameManager (see factoryrefs.h); it is called on
+// this object here.
+inline void cEventList::FUN_00479030() { ((cGameManager*) this)->FUN_00479030(); }
 
 #endif // EVENTLIST_H

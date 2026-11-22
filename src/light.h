@@ -166,7 +166,16 @@ public:
 	virtual ~cModelAndSpotLight() { DeleteRenderObject(); }
 
 	virtual void InitialiseObject();
-	virtual void ShutDownObject();
+
+	// An in-class (inline) definition: the PS2 map has it multidef in Lighting.cpp. Being an inline COMDAT,
+	// it is not folded with the identical out-of-line cGeneralMobile::ShutDownObject 0x4bcef0 (lay5 LINK rule 1).
+	// FUNCTION: LEGORACERS2 0x5000c0
+	virtual void ShutDownObject()
+	{
+		cObject::ShutDownObject();
+		m_unk0x48->ShutDown();
+	}
+
 	virtual void SetDirection(const Vector* p_direction);
 
 	sLightQuat m_rotation; // 0xc8
