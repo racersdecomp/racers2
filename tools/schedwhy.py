@@ -41,6 +41,10 @@ confirms:
                   original's cut falls elsewhere (an entry more / fewer earlier in the block). vc6_scheduling.md 8.
   X87-ORDER       the only dependences of ours that the original's order breaks are x87 stack edges: the x87
                   evaluation order differs upstream of the scheduler (operand order / fxch; notes/workers/cx10.md).
+  EDGE-ORIG       (tie5) last resort: ONE added dependence between ANY two of our nodes (any kinds, latency 0..5; then
+                  pairs) reproduces the original's order; every single edge that does is listed. It is a symptom, not
+                  always a real edge: on 0x408bf0 / 0x500580 the cause was a missing fp-pseudo entry (a named float
+                  local in the original), which delays the x87 chain the same way. vc6_scheduling.md 9.
   UNEXPLAINED     none of the single-step hypotheses reproduces the original's order (printed with the window).
   UNMAPPED        the tool could not map the cluster to scheduler nodes (peephole changes after scheduling, 81-node
                   window splits): read `python tools/schedlog.py UNIT --fn ADDR` by hand.
@@ -564,6 +568,92 @@ def dep_search(w, target, final, t, maxadd=3, budget=25.0):
     return None
 
 
+def dep_search_any(w, target, final, t, budget=60.0):
+    """Edge what-if with NO restriction on the node kinds (worker tie5): after dropping our violated non-register
+    edges, add ONE dependence y -> x between any two nodes of the window that the original issues in that order and
+    that are in that order before scheduling (so the edge is legal), then TWO such edges among the pairs ours swaps.
+    A pair ours already issues in that order still counts: the edge raises the height of y and so moves it (and what
+    hangs on it) earlier. The first (fewest, then shortest pre-schedule distance) hit wins.
+    -> (drops, adds) with adds = [(from, to, latency)], or None."""
+    import itertools
+    import time
+    nodes = w['nodes']
+    idx = {p: nodes[p]['order'] for p in final}
+    tpos = {p: k for k, p in enumerate(target)}
+    fpos = {p: k for k, p in enumerate(final)}
+    viol = [e for e in w['edges'] if e[0] in tpos and e[1] in tpos and tpos[e[1]] < tpos[e[0]]]
+    if any((e[2] & 0x80000) or (e[2] & 1) for e in viol):
+        return None
+    drops = [(e[0], e[1]) for e in viol]
+    have = set((e[0], e[1]) for e in w['edges'])
+    pairs = [(y, x) for y in final for x in final
+             if x != y and idx[y] < idx[x] and tpos[y] < tpos[x] and (y, x) not in have]
+    pairs.sort(key=lambda p: (not fpos[p[1]] < fpos[p[0]], idx[p[1]] - idx[p[0]]))
+    swapped = [p for p in pairs if fpos[p[1]] < fpos[p[0]]]
+    t0 = time.time()
+    ALTS.clear()
+    first = None
+    for (y, x) in pairs:                               # every single edge: all the hits are kept (ALTS) so the reader
+        for lat in (0, 1, 2, 3, 4, 5):                 # can pick the one with a physical meaning
+            if ss.replay(reprio(w, drop=drops, add=[(y, x, lat)]), t) == target:
+                ALTS.append((y, x, lat))
+                first = first or (drops, [(y, x, lat)])
+                break
+        if time.time() - t0 > budget:
+            break
+    if first:
+        return first
+    for combo in itertools.combinations(swapped[:60], 2):
+        for lat in (0, 1, 2):
+            adds = [(y, x, lat) for (y, x) in combo]
+            if ss.replay(reprio(w, drop=drops, add=adds), t) == target:
+                return drops, adds
+        if time.time() - t0 > 2 * budget:
+            return None
+    return None
+
+
+ALTS = []        # dep_search_any: every single added edge (from, to, latency) that reproduces the original's order
+
+
+def dep_any_text(w, res):
+    """The report for a dep_search_any result: the edge, the kinds of its two ends, and what kind of dependence could
+    carry it (the source reading stays with the reader: notes/vc6_scheduling.md, tie5 section)."""
+    nodes = w['nodes']
+    drops, adds = res
+    fpos = {p: k for k, p in enumerate(w['picks'])}
+    out = []
+    for f, to, lat in adds:
+        kf = 'memory ' + mem_role(nodes[f]) if nodes[f]['f3a'] & 3 else 'register-only'
+        kt = 'memory ' + mem_role(nodes[to]) if nodes[to]['f3a'] & 3 else 'register-only'
+        rf, wf = reg_rw(nodes[f])
+        rt, wt = reg_rw(nodes[to])
+        how = []
+        if set(wf) & set(rt):
+            how.append('true register dependence on %s (the original\'s later node reads what the earlier writes: '
+                       'another register / addressing form in the original)' % ','.join(sorted(set(wf) & set(rt))))
+        if set(wf) & set(wt) or set(rf) & set(wt):
+            how.append('register anti / output dependence on %s' % ','.join(sorted((set(wf) | set(rf)) & set(wt))))
+        if (nodes[f]['f3a'] & 3) and (nodes[to]['f3a'] & 3):
+            how.append('memory may-alias')
+        if not how:
+            how.append('no register or memory operand in common in OUR code: in the original the two must share a '
+                       'register or a memory object (different allocation / addressing)')
+        out.append('`%s` (line %d, %s) -> `%s` (line %d, %s), latency %d%s: %s' % (
+            ntext(nodes[f]), nodes[f]['line'], kf, ntext(nodes[to]), nodes[to]['line'], kt, lat,
+            '' if fpos[to] < fpos[f] else ' [ours already issues them in this order: the edge only raises the height '
+            'of the first]', '; '.join(how)))
+    s = 'adding the dependence ' + ' AND '.join(out) + ' reproduces the original\'s order'
+    if len(adds) == 1 and len(ALTS) > 1:
+        idx = {p: k for k, p in enumerate(sorted(w['picks'], key=lambda q: nodes[q]['order']))}
+        s += ' [%d single edges do (pre-schedule index from->to/latency, M = both memory): %s]' % (len(ALTS), ', '.join(
+            '%d->%d/%d%s' % (idx[f], idx[to], lat, 'M' if (nodes[f]['f3a'] & 3) and (nodes[to]['f3a'] & 3) else '')
+            for f, to, lat in ALTS[:40]))
+    if drops:
+        s += ' (after dropping %d violated dependence(s) of ours)' % len(drops)
+    return s
+
+
 def dep_text(w, res):
     """The report for a dep_search result: which store / load pair, and the source forms that create it."""
     nodes = w['nodes']
@@ -808,6 +898,9 @@ def explain_steps(w, target, cl_nodes, t, verbose=False):
         if r:
             return 'PRE-ORDER', 'several statement moves (multi-move search): ' + '; '.join(
                 'line %d %s line %d' % m for m in r) + ': replay then gives the original\'s order'
+        r = dep_search_any(w, target, final, t)
+        if r:
+            return 'EDGE-ORIG', dep_any_text(w, r)
         return 'UNEXPLAINED', 'no dependence of ours is violated, but no single move / added edge reproduces the original'
     # violated edges: try dropping them
     mem = [e for e in viol if (e[2] & 0x70) or (not (e[2] & 7) and not (e[2] & 0x80000))]
@@ -857,6 +950,10 @@ def explain_steps(w, target, cl_nodes, t, verbose=False):
         if r:
             return 'PRE-ORDER', 'several statement moves (multi-move search): ' + '; '.join(
                 'line %d %s line %d' % m for m in r) + ': replay then gives the original\'s order'
+    if not true_dep:
+        r = dep_search_any(w, target, final, t)
+        if r:
+            return 'EDGE-ORIG', dep_any_text(w, r)
     kind = 'REGISTER' if true_dep and not mem else ('ALIAS-OURS?' if mem else 'FALSE-DEP-OURS?')
     return 'UNEXPLAINED', 'the original\'s order violates %d dependence(s) of ours (%s) but dropping them does not reproduce it: %s' % (
         len(viol), kind, '; '.join(names[:3]))
@@ -1169,7 +1266,32 @@ def selftest():
         print('selftest %s: %s%s' % (name[:-2], 'predicted' if good else 'MISSED',
                                      ' (order unchanged by the move)' if same else ''))
     print('selftest: what-if statement order predicted the other build in %d/%d probe pairs (%d not comparable)' % (ok, n, skipped))
-    good = rc == 0 and n > 0 and ok == n
+    # 3. dep_search_any RECOVERY: drop one real register-anti / memory edge f -> to of a probe window whose removal
+    # changes the replayed order; from that edge-less window the any-node search must find an edge that restores it.
+    rec = tried = 0
+    for name in sorted(byfn):
+        w = byfn[name][0]
+        if ss.replay(w, t) != w['picks']:
+            continue
+        for e in w['edges']:
+            if (e[2] & 0x80001) or e[0] not in w['nodes'] or e[1] not in w['nodes']:
+                continue
+            w2 = reprio(w, drop=[(e[0], e[1])])
+            got = ss.replay(w2, t)
+            if got == w['picks'] or sorted(got) != sorted(w['picks']):
+                continue
+            w2['picks'] = got
+            tried += 1
+            r = dep_search_any(w2, w['picks'], got, t, budget=20.0)
+            fine = bool(r) and ss.replay(reprio(w2, drop=r[0], add=r[1]), t) == w['picks']
+            rec += fine
+            if not fine:
+                print('selftest edge recovery %s: MISSED %s -> %s' % (name, ntext(w['nodes'][e[0]]), ntext(w['nodes'][e[1]])))
+            break                                   # one edge per probe function
+        if tried >= 12:
+            break
+    print('selftest: dep_search_any recovered a dropped dependence in %d/%d probe windows' % (rec, tried))
+    good = rc == 0 and n > 0 and ok == n and tried > 0 and rec == tried
     print('schedwhy selftest: %s' % ('PASS' if good else 'FAIL'))
     return 0 if good else 1
 
@@ -1183,6 +1305,10 @@ LEVER = {
     'ALIAS-OURS': 'we have a may-alias the original lacks: one base pointer, no reference / helper pointer (Q6, Q10)',
     'FALSE-DEP-OURS': 'register reuse in ours (Q5)',
     'ALIAS-ORIG': 'the original has a dependence we lack: second pointer / reference / inline helper `this` (Q6, S18, Q10)',
+    'EDGE-ORIG': 'the original has ONE dependence between two nodes that ours lacks (any node kinds; the edge is named): '
+                 'when the later end is an x87 instruction of a float expression, NAME the sub-expression before it as a '
+                 'float local (`float s = a * 0.7f; f(s + b)`): the extra fp-pseudo entry is a non-load node that delays '
+                 'the rest of the chain (0x408bf0, 0x500580 -> 100); else find what the two ends share (vc6_scheduling.md 9)',
     'KNOCK-ON': 'fix the earlier difference in the window first',
     'COPY-CHAIN-ORIG': 'struct copy straight from the call expression, `x = *call();`, not through a pointer local (Q24)',
     'COPY-CHAIN-OURS': 'ours chains a struct copy the original does not (Q24 reversed); naming the pointer is NOT proven',
@@ -1194,7 +1320,7 @@ LEVER = {
 }
 
 
-ACTIONABLE = ('COPY-CHAIN-ORIG', 'COPY-CHAIN-OURS', 'PRE-ORDER', 'ALIAS-ORIG', 'ALIAS-OURS', 'REGISTER+PRE-ORDER', 'FALSE-DEP-OURS', 'REGISTER',
+ACTIONABLE = ('COPY-CHAIN-ORIG', 'COPY-CHAIN-OURS', 'PRE-ORDER', 'ALIAS-ORIG', 'ALIAS-OURS', 'EDGE-ORIG', 'REGISTER+PRE-ORDER', 'FALSE-DEP-OURS', 'REGISTER',
               'CROSS-BARRIER', 'CROSS-BARRIER?', 'X87-ORDER', 'WINDOW-SPLIT', 'KNOCK-ON', 'UNEXPLAINED', 'UNMAPPED', 'ARTEFACT')
 
 
