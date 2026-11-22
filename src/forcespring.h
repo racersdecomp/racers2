@@ -6,7 +6,7 @@
 #include "constraint.h"
 #include "objectfactory.h"
 
-// A constraint between two bodies that the force list (below) solves each step: the cUnk0x531adc
+// A constraint between two bodies that the force list (below) solves each step: the cPassiveForceObject
 // base (constraint.h) with an extra vtable at 0x536ca4 and a flag at 0xbc. Built in place, 128 at a
 // time, by the list's constructor at 0x4e66c9 (not decompiled here), which stores the intermediate
 // vtable 0x5368e0 before this one. The name is a guess.

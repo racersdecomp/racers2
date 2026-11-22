@@ -92,7 +92,7 @@ struct cMaterialPoint {
 	int m_static;              // 0x28 the body does not move
 };
 
-// Description handed to cUnk0x531adc::SetupContactPoints: two points and the bodies they are on.
+// Description handed to cPassiveForceObject::SetupContactPoints: two points and the bodies they are on.
 struct sUnk0x4cdb00Desc {
 	Vector m_point0;                // 0x00
 	char m_unk0x0c[0x1c];          // 0x0c
@@ -101,15 +101,15 @@ struct sUnk0x4cdb00Desc {
 	Vector m_point1;                // 0x3c
 };
 
-// A constraint between two bodies (functions 0x4cd7c0 - 0x4cdbff; PS2 cPassiveForceObject), 0x68
+// A constraint between two bodies (functions 0x4cd7c0 - 0x4cdbff), 0x68
 // bytes; the second base of cWheel (at +0x18c). Its vtable (0x531adc) has only the destructor
-// (0x44b3b0, in the game code). The name is unknown.
+// (0x44b3b0, in the game code). Name: PS2 cPassiveForceObject (Base Force Objects.cpp; ctor, ApplyForce, SetupContactPoints).
 // SIZE 0x68
 // VTABLE: LEGORACERS2 0x531adc
-class cUnk0x531adc {
+class cPassiveForceObject {
 public:
-	cUnk0x531adc();
-	virtual ~cUnk0x531adc() {}
+	cPassiveForceObject();
+	virtual ~cPassiveForceObject() {}
 
 	int ForceObjectIsSleeping();                   // both ends fixed or frozen
 	void GetWorldPositionDiff(Vector* p_out);      // separation of the two points
@@ -127,7 +127,7 @@ public:
 // at 0xbc is this class's: its zero store comes before this vtable store (init-list members precede
 // the vptr store in VC6 constructors).
 // VTABLE: LEGORACERS2 0x5368e0
-class cUnk0x5368e0 : public cUnk0x531adc {
+class cUnk0x5368e0 : public cPassiveForceObject {
 public:
 	cUnk0x5368e0() : m_unk0xbc(0) {}
 
