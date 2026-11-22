@@ -1072,9 +1072,10 @@ int cNetwork::FUN_004f46a0(cControllerRecord* p_record, unsigned int p_frame)
 	int result = 1;
 	for (int i = 0; i < m_numPlayers; i++) {
 		if (m_players[i].m_record == p_record) {
-			volatile unsigned int* seq = &m_players[i].m_seqA[63];
-			for (int n = 0x40; n-- != 0; seq--) {
-				if (*seq == p_frame) {
+			sNetPlayer* player = &m_players[i];
+			int n = 0x40;
+			while (n--) {
+				if (player->m_seqA[n] == p_frame) {
 					return 1;
 				}
 			}
