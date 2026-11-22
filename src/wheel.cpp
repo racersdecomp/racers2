@@ -17,12 +17,6 @@ static const float g_wheelPi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x5368b8
 const float g_wheelMaxForce = 20000.0f;
 
-// GLOBAL: LEGORACERS2 0x67b690
-cWheelFactory g_wheelFactory = cWheelFactory("cWheel");
-
-// GLOBAL: LEGORACERS2 0x54aa94
-cObjectFactory* g_unk0x54aa94 = &g_wheelFactory;
-
 // FUNCTION: LEGORACERS2 0x4cc820
 cWheel::cWheel(sWheelDesc* p_desc)
 	: cUnk0x5308d0(9, p_desc), m_unk0x1f8(p_desc->m_unk0xf0.m_unk0xf0), m_unk0x1fc(p_desc->m_unk0xf0.m_unk0xf4),
@@ -430,6 +424,12 @@ void cWheel::VTable0x4c()
 	m_unk0xa8 = zero;
 	m_unk0x260 = 0;
 }
+
+// GLOBAL: LEGORACERS2 0x67b690
+cWheelFactory g_wheelFactory = cWheelFactory("cWheel");
+
+// GLOBAL: LEGORACERS2 0x54aa94
+cObjectFactory* g_unk0x54aa94 = &g_wheelFactory;
 
 // FUNCTION: LEGORACERS2 0x4cd750
 cObject* cWheelFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

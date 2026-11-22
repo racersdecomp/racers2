@@ -9,12 +9,6 @@
 // GLOBAL: LEGORACERS2 0x67a090
 cUnk0x67a090 g_unk0x67a090;
 
-// GLOBAL: LEGORACERS2 0x67a070
-cGeneralMobileFactory g_generalMobileFactory = cGeneralMobileFactory("cGeneralMobile");
-
-// GLOBAL: LEGORACERS2 0x54a430
-cObjectFactory* g_unk0x54a430 = &g_generalMobileFactory;
-
 // FUNCTION: LEGORACERS2 0x4bcdb0
 cUnk0x67a090::cUnk0x67a090()
 {
@@ -94,6 +88,12 @@ void cUnk0x5308d0::FUN_004aa790()
 		}
 	}
 }
+
+// GLOBAL: LEGORACERS2 0x67a070
+cGeneralMobileFactory g_generalMobileFactory = cGeneralMobileFactory("cGeneralMobile");
+
+// GLOBAL: LEGORACERS2 0x54a430
+cObjectFactory* g_unk0x54a430 = &g_generalMobileFactory;
 
 // FUNCTION: LEGORACERS2 0x4bd040
 cObject* cGeneralMobileFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
