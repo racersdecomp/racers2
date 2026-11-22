@@ -117,11 +117,11 @@ void cNameEntry::FUN_00424430(int p_id, const sVec2* p_pos, const wchar_t* p_nam
 			end++;
 		}
 		int length = end - letters;
-		int row = 0;
-		int acc = 0;
 		int rows = (length + 9) / 10;
 		m_rows = rows;
 		int perRow = length / rows;
+		int acc = 0;
+		int row = 0;
 		int remainder = length - rows * perRow;
 		float startX = p_pos->m_x - k_unk0x53041c * g_unk0x5619e8.m_x;
 		pos.m_y = k_unk0x5303e0 + p_pos->m_y;

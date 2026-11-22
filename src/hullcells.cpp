@@ -616,11 +616,11 @@ int cUnk0x4fa9a0::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p
 			unsigned int hit = m_unk0x00[e8->m_node];
 			unsigned int both = hit & mask;
 			if (both != 0) {
+				int bit = 1;
 				unsigned short* child = &m_unk0x00[e8->m_node + 1];
 				sNodeEntry* out = g_unk0x6ff540.m_next;
 				int scale = e8->m_scale << 1;
 				sVec3* off = m_unk0x30;
-				int bit = 1;
 				float factor = 1.0f / (float) scale;
 				for (int k = 8; k != 0; k--) {
 					if (hit & bit) {

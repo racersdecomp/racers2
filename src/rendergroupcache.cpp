@@ -593,8 +593,8 @@ void cUnk0x549dfcView::FUN_004be5b0(cObject* p_object)
 // FUNCTION: LEGORACERS2 0x4be5e0
 void cUnk0x549dfcView::FUN_004be5e0(cObject* p_object)
 {
-	sSimpleList* list = m_unk0x4c4;
 	int index = 0;
+	sSimpleList* list = m_unk0x4c4;
 	if (list->m_count > 0) {
 		while (*(cObject**) (list->m_elemSize * index + list->m_data) != p_object) {
 			index++;
