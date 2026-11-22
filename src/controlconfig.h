@@ -44,9 +44,9 @@ struct sMenuString {
 // One character, written as a pair of shorts (the second one is the terminator).
 // SIZE 0x04
 struct sKeyChar {
-	// FUNCTION: LEGORACERS2 0x4154d0
-	sKeyChar() : m_ch(0), m_end(0) {}
-	sKeyChar(unsigned char p_ch) : m_ch(p_ch), m_end(0) {}
+	// One constructor with a default argument: arrays are built through its default constructor
+	// closure (0x4154d0, annotated in controlconfig.cpp).
+	sKeyChar(unsigned char p_ch = 0) : m_ch(p_ch), m_end(0) {}
 
 	short m_ch;  // 0x00
 	short m_end; // 0x02
