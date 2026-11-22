@@ -16,6 +16,7 @@ cUnk0x67a090::cUnk0x67a090()
 }
 
 // Empty: the linker shares it with the other empty functions (0x479030).
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
 cUnk0x67a090::~cUnk0x67a090()
 {
 }
@@ -45,7 +46,7 @@ void cGeneralMobile::InitialiseObject()
 	cObject::InitialiseObject();
 }
 
-// FUNCTION: LEGORACERS2 0x4bcef0
+// FUNCTION: LEGORACERS2 0x4bcef0 FOLDED
 void cGeneralMobile::ShutDownObject()
 {
 	cObject::ShutDownObject();

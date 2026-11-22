@@ -134,7 +134,7 @@ void cWeaponStealth::ShutDownObject()
 	sm->VTable0x3c(m_unk0x1a8);
 }
 
-// FUNCTION: LEGORACERS2 0x48e020
+// FUNCTION: LEGORACERS2 0x48e020 FOLDED
 void cWeaponStealth::VTable0x58(int p_a)
 {
 	cWeapon::VTable0x58(p_a);

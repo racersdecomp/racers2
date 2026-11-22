@@ -429,7 +429,7 @@ cDisplay::cDisplay()
 // 0x4abdb0 is cRenderGroupCache's inline constructor (rendergroupcache.h), emitted here.
 
 // The base's slot 0x0ac, inherited by cDisplay; also cDisplay's slot 0x164 (identical, folded by the linker).
-// FUNCTION: LEGORACERS2 0x4abdd0
+// FUNCTION: LEGORACERS2 0x4abdd0 FOLDED
 int cDisplayBase::VTable0x0ac(int, int, int)
 {
 	return 0;

@@ -189,7 +189,7 @@ float cWeaponIcespikes::VTable0x54()
 	return 1.0f;
 }
 
-// FUNCTION: LEGORACERS2 0x485f90
+// FUNCTION: LEGORACERS2 0x485f90 FOLDED
 void cWeaponIcespikes::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
@@ -197,6 +197,7 @@ void cWeaponIcespikes::ShutDownObject()
 }
 
 // Same code as cWeaponOilslick::VTable0x58 (0x488b00), which the original's vtable shares.
+// FUNCTION: LEGORACERS2 0x488b00 FOLDED
 void cWeaponIcespikes::VTable0x58(int p_a)
 {
 	cLegoWeapon::VTable0x58(p_a);
@@ -514,7 +515,7 @@ void cWeaponIcespikes::ShatterSpike()
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x486a70
+// FUNCTION: LEGORACERS2 0x486a70 FOLDED
 int cWeaponIcespikes::VTable0x20()
 {
 	return 1;

@@ -176,7 +176,7 @@ sIconDesc g_unk0x5447f8[3] = {
 // GLOBAL: LEGORACERS2 0x5448c4
 int g_unk0x5448c4 = 3;
 
-// FUNCTION: LEGORACERS2 0x460680
+// FUNCTION: LEGORACERS2 0x460680 FOLDED
 cStaticOverlayManager::cStaticOverlayManager()
 {
 }

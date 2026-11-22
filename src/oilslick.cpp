@@ -79,13 +79,14 @@ void cWeaponOilslick::InitialiseObject()
 }
 
 // Same code as cWeaponIcespikes::ShutDownObject (0x485f90), which the original's vtable shares.
+// FUNCTION: LEGORACERS2 0x485f90 FOLDED
 void cWeaponOilslick::ShutDownObject()
 {
 	cLegoWeapon::ShutDownObject();
 	g_renderer->UnloadTexture(m_unk0x194, 1);
 }
 
-// FUNCTION: LEGORACERS2 0x488b00
+// FUNCTION: LEGORACERS2 0x488b00 FOLDED
 void cWeaponOilslick::VTable0x58(int p_a)
 {
 	cLegoWeapon::VTable0x58(p_a);

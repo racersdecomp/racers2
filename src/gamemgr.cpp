@@ -899,6 +899,7 @@ void cGameManager::CreateInGameManagers(float p_a, float p_b)
 }
 
 // 0x409190 is the shared empty constructor, annotated as sVec2::sVec2 (stubs.cpp).
+// FUNCTION: LEGORACERS2 0x460680 FOLDED
 sGmUnk0x24::sGmUnk0x24()
 {
 }
