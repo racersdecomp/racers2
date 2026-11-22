@@ -18,7 +18,8 @@ differences go in tools/datacheck_waivers.txt: `0xORIG_DATA_ADDR  reason` (any f
 
 usage (worktree root, after tools/cmp.sh):
   python tools/datacheck.py [--build build] [--all100 | --funcs 0xA 0xB ... | --changed [--base REF]] [--json OUT] [--no-waive]
-exit 0 clean, 1 mismatches.
+Findings in functions below 100% (--changed / --funcs) are printed as INFO and do not count: their streams are
+misaligned and positional operands pair unrelated data. At 100% they are mismatches. exit 0 clean, 1 mismatches.
 """
 import argparse
 import difflib
@@ -235,6 +236,23 @@ def functions_at_100(json_path):
     return sorted(out)
 
 
+def match_pct(json_path):
+    """{function address: matching fraction} from the reccmp JSON ({} when the file is missing)"""
+    try:
+        d = json.load(open(json_path))['data']
+    except (OSError, ValueError, KeyError):
+        return {}
+    return {int(e['address'], 16): e.get('matching', 0) for e in d if e.get('type') == 1}
+
+
+def split_sub100(res, pct):
+    """(mismatches, info): findings of functions below 100% are INFO. Their instruction streams are misaligned, so
+    positional operands pair unrelated data (a false VALUE row, e.g. 0x474e70); functions at 100% keep counting.
+    A function missing from the JSON counts as a mismatch."""
+    hard = [f for f in res if pct.get(f['fn'], 1.0) >= 1.0]
+    return hard, [f for f in res if pct.get(f['fn'], 1.0) < 1.0]
+
+
 def run(bdir, addrs, json_path=None, waive=True):
     """-> (findings, nfuncs). findings are not-waived unless waive is False."""
     ck = Checker(bdir)
@@ -255,7 +273,17 @@ def describe(f):
         f['kind'], f['fn'], f['name'], f['mn'], f['orig'], f['ours'], f['width'], f['oval'], f['rval'], f['sym'])
 
 
+def selftest():
+    fs = [{'fn': 0x474e70, 'kind': 'VALUE'}, {'fn': 0x401000, 'kind': 'VALUE'}, {'fn': 0x402000, 'kind': 'SPAN'}]
+    hard, info = split_sub100(fs, {0x474e70: 0.97, 0x401000: 1.0})
+    assert [f['fn'] for f in hard] == [0x401000, 0x402000] and [f['fn'] for f in info] == [0x474e70], (hard, info)
+    assert split_sub100(fs, {})[1] == []
+    print('datacheck selftest OK')
+
+
 def main():
+    if '--selftest' in sys.argv:
+        return selftest()
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--build', default=builddir.default())
     ap.add_argument('--funcs', nargs='*')
@@ -275,9 +303,14 @@ def main():
     else:
         addrs = functions_at_100(os.path.join(bdir, 'reccmp.json'))
     res, n = run(bdir, addrs, waive=not a.no_waive)
+    info = []
+    if not a.all100:
+        res, info = split_sub100(res, match_pct(os.path.join(bdir, 'reccmp.json')))
     for f in res:
         print(describe(f))
-    print('datacheck: %d function(s) checked, %d mismatch(es)' % (n, len(res)))
+    for f in info:
+        print('INFO (function below 100%%, positional operands unreliable) ' + describe(f))
+    print('datacheck: %d function(s) checked, %d mismatch(es)%s' % (n, len(res), ', %d INFO (functions below 100%%)' % len(info) if info else ''))
     if a.json:
         json.dump(res, open(a.json, 'w'), indent=1)
     return 1 if res else 0
