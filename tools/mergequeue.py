@@ -64,6 +64,7 @@ EDIR = os.path.join(QDIR, 'e')
 LEDGER = os.path.join(QDIR, 'ledger.md')
 LOCK = os.path.join(QDIR, 'runner.lock')
 STOP = os.path.join(QDIR, 'STOP')
+STATE = os.path.join(QDIR, 'runner_state.json')   # survives the runner: last loop heartbeat + how it ended
 CONFIG = os.path.join(QDIR, 'config.json')
 MARKER = 'LR2_LAND_CANDIDATE'   # written by tools/land.py while a land runs on a detached candidate
 
@@ -191,9 +192,7 @@ def cmd_status(a):
     elif '--all' not in a:
         done = [e for e in es if e['status'] not in ('PENDING', 'RUNNING')][-15:]
         show = sorted([e for e in es if e['status'] in ('PENDING', 'RUNNING')] + done, key=lambda e: e['seq'])
-    h = lock_holder()
-    print('runner: %s%s' % ('pid %s since %s' % (h['pid'], h['since']) if h else 'not running',
-                            '  [STOP requested]' if os.path.exists(STOP) else ''))
+    print(runner_line(sum(1 for e in es if e['status'] == 'PENDING')) + ('  [STOP requested]' if os.path.exists(STOP) else ''))
     try:
         sw = json.load(open(os.path.join(QDIR, 'shipwatch.lock', 'holder.json')))
         if time.time() - os.path.getmtime(os.path.join(QDIR, 'shipwatch.lock', 'holder.json')) < STALE_S:
@@ -291,6 +290,47 @@ def acquire():
     return False
 
 
+def write_state(**kw):
+    """runner_state.json: pid, since, last_loop (written every loop pass), what it was doing, how it ended. Never fatal."""
+    try:
+        try:
+            st = json.load(open(STATE))
+        except Exception:
+            st = {}
+        if 'pid' in kw and st.get('pid') != kw['pid']:
+            st = {}
+        st.update(kw)
+        tmp = STATE + '.tmp%d' % os.getpid()
+        json.dump(st, open(tmp, 'w'))
+        os.replace(tmp, STATE)
+    except Exception:
+        pass
+
+
+def runner_line(npending):
+    """one status line: is a runner alive (lock holder + live pid + fresh heartbeat), or dead and since when"""
+    h = lock_holder()
+    try:
+        st = json.load(open(STATE))
+    except Exception:
+        st = {}
+    if h:
+        try:
+            hb = int(time.time() - os.path.getmtime(os.path.join(LOCK, 'holder.json')))
+        except OSError:
+            hb = -1
+        return 'runner: ALIVE pid %s since %s; heartbeat %ds ago; last loop pass %s%s' % (
+            h['pid'], h['since'], hb, st.get('last_loop', '?'), ('; ' + st['doing']) if st.get('doing') else '')
+    ended = st.get('ended')
+    how = ('exited (%s) at %s' % (st.get('exit', '?'), ended)) if ended else \
+        'no clean exit recorded: killed, timed out (timeout NNN) or crashed'
+    s_ = 'runner: DEAD / NOT RUNNING (last pid %s, last loop pass %s; %s)' % (st.get('pid', '?'), st.get('last_loop', 'never'), how)
+    if npending:
+        s_ += '\n        %d PENDING entr%s will not land until a runner is started: tools/queue.sh run --push --loop 180' % (
+            npending, 'y' if npending == 1 else 'ies')
+    return s_
+
+
 def release():
     try:
         os.remove(os.path.join(LOCK, 'holder.json'))
@@ -352,6 +392,7 @@ def run_cmd(cmd, log):
 
 def land_one(e, integ, nobuild):
     log = os.path.join(QDIR, 'log-%s.txt' % e['id'][-6:])
+    write_state(pid=os.getpid(), last_loop=now(), doing='landing %s (%s)' % (e['id'][-6:], e['branch']))
     e['status'], e['orig'], e['started'] = 'RUNNING', git('rev-parse', 'HEAD', cwd=integ)[1], now()
     save(e)
     cmd = [sys.executable, os.path.join(ROOT, 'tools', 'land.py'), e['commit'], '--wt', integ, '--name', e['branch']]
@@ -459,15 +500,19 @@ def cmd_run(a):
     stop = threading.Event()
     threading.Thread(target=heartbeat, args=(stop,), daemon=True).start()
     since_ship = 0
+    write_state(pid=os.getpid(), since=now(), last_loop=now(), doing='starting', ended=None, exit=None)
+    why = 'killed or crashed'
     try:
         recover(integ)
         while True:
             if stop_requested():
+                why = 'STOP file'
                 break
             cfg = config()
             ev = int(cfg.get('ship_every', every) or 0)
             ns = noship or bool(cfg.get('no_ship'))
             pend = [e for e in load_all() if e['status'] == 'PENDING']
+            write_state(pid=os.getpid(), last_loop=now(), doing='%d pending' % len(pend) if pend else 'queue empty, polling every %ds' % loop)
             if not pend:
                 if since_ship and not ns:
                     ship(integ, push)
@@ -477,6 +522,7 @@ def cmd_run(a):
                     while time.time() < t_end and not os.path.exists(STOP):
                         time.sleep(min(5, max(0.1, t_end - time.time())))
                     continue
+                why = 'queue empty'
                 break
             e = pick(pend, integ, cfg)
             if land_one(e, integ, nobuild):
@@ -485,9 +531,11 @@ def cmd_run(a):
                     ship(integ, push)
                     since_ship = 0
             if once:
+                why = '--once'
                 break
     finally:
         stop.set()
+        write_state(ended=now(), exit=why, doing='')
         release()
     return 0
 
