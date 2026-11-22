@@ -687,13 +687,6 @@ void cLegoMiniFig::FUN_0044fe60(const Vector* p_vec)
 	}
 }
 
-// The head's look-at target point, blended in from the start (cSkeleton member in the original, probably).
-static inline void FUN_inline_SetHeadTarget(cLegoSkeleton* p_part, const Vector& p_target)
-{
-	p_part->m_unk0x19c = p_target;
-	p_part->m_unk0x1cc = 1.0f;
-}
-
 // FUNCTION: LEGORACERS2 0x44fec0
 void cLegoMiniFig::ModeInitBuilder()
 {
@@ -728,7 +721,7 @@ void cLegoMiniFig::ModeInitBuilder()
 	v.m_x = (b - 1.0f) * 0.5f - 0.25f;
 	v.m_y = (a - 1.0f) * 0.3f - 0.25f;
 	v.m_z = 1.0f;
-	FUN_inline_SetHeadTarget(m_unk0x64, v);
+	m_unk0x64->FUN_inline_SetHeadTarget(v);
 	FUN_004b9830((cCollisionObject*) m_unk0x64->m_unk0x08);
 }
 
@@ -787,7 +780,7 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 		v.m_x = (b - 1.0f) * 0.5f - 0.25f;
 		v.m_y = (a - 1.0f) * 0.3f - 0.25f;
 		v.m_z = 1.0f;
-		FUN_inline_SetHeadTarget(m_unk0x64, v);
+		m_unk0x64->FUN_inline_SetHeadTarget(v);
 		m_unk0x168 = (FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 1.5f + 0.5f;
 	}
 
@@ -1084,7 +1077,7 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 	if (g_unk0x554450 == 3) {
 		Vector v;
 		if (g_unk0x55447c->GetTargetPos(&v)) {
-			FUN_inline_SetHeadTarget(m_unk0x64, v);
+			m_unk0x64->FUN_inline_SetHeadTarget(v);
 			m_unk0x64->HeadOverride(1);
 		}
 	}
@@ -1100,7 +1093,7 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 			Vector* p = &tracks->m_unk0x64->m_unk0x68[index]->m_unk0x168;
 			Vector v = *p;
 			m_unk0x64->HeadOverride(1);
-			FUN_inline_SetHeadTarget(m_unk0x64, v);
+			m_unk0x64->FUN_inline_SetHeadTarget(v);
 		}
 	}
 }
