@@ -39,6 +39,7 @@ import collections
 import csv
 import json
 import os
+import builddir
 import re
 import sys
 
@@ -693,7 +694,7 @@ def main():
     ap.add_argument('addrs', nargs='*')
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--selftest', action='store_true')
-    ap.add_argument('--json', default=os.path.join(ROOT, 'build', 'reccmp.json'))
+    ap.add_argument('--json', default=os.path.join(builddir.default(), 'reccmp.json'))
     ap.add_argument('-v', action='store_true')
     a = ap.parse_args()
     if a.selftest:

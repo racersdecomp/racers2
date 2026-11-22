@@ -5,7 +5,8 @@ edit src/unit.cpp -> fpunit.py unit.cpp -> no fporder lines left and score not l
 Needs a full build in build/ (tools/cmp.sh) for the scorer and the base objects. By default only functions that
 are not 100% in the build are shown; --all shows every one (catches a 100% function that the edit broke).
 """
-import os, re, subprocess, sys, argparse, json
+import os
+import builddir, re, subprocess, sys, argparse, json
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import fporder
@@ -38,7 +39,7 @@ def main():
     ap.add_argument('--full', action='store_true')
     a = ap.parse_args()
     fporder.FULL = a.full
-    bdir = os.path.join(ROOT, 'build')
+    bdir = builddir.default()
     out = os.path.join(bdir, 'fpunit')
     os.makedirs(out, exist_ok=True)
     obj = compile_unit(a.unit, a.src, out)

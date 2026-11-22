@@ -24,6 +24,7 @@ import argparse
 import difflib
 import json
 import os
+import builddir
 import re
 import struct
 import sys
@@ -256,7 +257,7 @@ def describe(f):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--build', default='build')
+    ap.add_argument('--build', default=builddir.default())
     ap.add_argument('--funcs', nargs='*')
     ap.add_argument('--all100', action='store_true', help='every function at 100% in the build JSON')
     ap.add_argument('--changed', action='store_true', help='functions annotated in units changed since --base (default merge-base with integration)')

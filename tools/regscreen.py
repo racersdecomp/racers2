@@ -36,6 +36,7 @@ import argparse
 import hashlib
 import json
 import os
+import builddir
 import random
 import re
 import shutil
@@ -243,7 +244,7 @@ class Gen:
     def __init__(self):
         from permuter import project as PJ, typeinfo as TI, source as S, passes as P, passes_lm, valuecheck as VC
         self.S, self.P, self.VC = S, P, VC
-        self.prj = PJ.Project(ROOT, os.path.join(ROOT, 'build'))
+        self.prj = PJ.Project(ROOT, builddir.default())
         self.ti = TI.TypeInfo([self.prj.src])
         self.gtypes = passes_lm.global_types([self.prj.src])
         self.hcache = {}
@@ -372,7 +373,7 @@ def pass_flags():
 
 
 def scores100():
-    j = json.load(open(os.path.join(ROOT, 'build', 'reccmp.json')))
+    j = json.load(open(os.path.join(builddir.default(), 'reccmp.json')))
     rows = j['data'] if isinstance(j, dict) and 'data' in j else j
     out = {}
     for r in rows:

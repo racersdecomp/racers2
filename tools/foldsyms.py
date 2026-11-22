@@ -17,6 +17,7 @@ reccmp source-root. A spec name missing from the map is reported and skipped (th
 """
 import argparse
 import os
+import builddir
 import re
 import subprocess
 import sys
@@ -37,7 +38,7 @@ def find_cvdump():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--build', default=os.path.join(ROOT, 'build'))
+    ap.add_argument('--build', default=builddir.default())
     ap.add_argument('--spec', default=os.path.join(ROOT, 'third_party', 'strmbase', 'library_folds.txt'))
     ap.add_argument('--out', default=os.path.join(ROOT, 'third_party', 'strmbase', 'library_folds_auto.h'))
     a = ap.parse_args()

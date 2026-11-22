@@ -19,6 +19,7 @@ import argparse
 import bisect
 import json
 import os
+import builddir
 import re
 import struct
 import sys
@@ -53,7 +54,7 @@ def starts_of(m):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--build", default="build")
+    ap.add_argument("--build", default=builddir.default())
     ap.add_argument("--out", default=None)
     a = ap.parse_args()
     bdir = Path(a.build).resolve()

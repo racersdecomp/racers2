@@ -22,6 +22,7 @@ import collections
 import csv
 import json
 import os
+import builddir
 import struct
 import sys
 
@@ -434,8 +435,8 @@ def context(S, ad, n=3):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument('--json', default='build/reccmp.json')
-    ap.add_argument('--exe', default='build/LEGORacers2.exe')
+    ap.add_argument('--json', default=os.path.join(builddir.default(), 'reccmp.json'))
+    ap.add_argument('--exe', default=os.path.join(builddir.default(), 'LEGORacers2.exe'))
     ap.add_argument('--orig', default=None)
     ap.add_argument('--fn', action='append')
     ap.add_argument('-v', action='store_true')

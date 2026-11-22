@@ -24,6 +24,7 @@ import csv
 import glob
 import json
 import os
+import builddir
 import re
 import sys
 
@@ -361,7 +362,7 @@ METHOD = """
 def main():
     ap = argparse.ArgumentParser()
     shared = triage.SHARED
-    ap.add_argument('--json', default=os.path.join(triage.ROOT, 'build', 'reccmp.json'))
+    ap.add_argument('--json', default=os.path.join(builddir.default(), 'reccmp.json'))
     ap.add_argument('--out-md', default=os.path.join(shared, 'notes', 'residue_tally.md'))
     ap.add_argument('--out-tsv', default=os.path.join(shared, 'notes', 'residue_tally.tsv'))
     ap.add_argument('--workers', default=os.path.join(shared, 'notes', 'workers'))

@@ -28,6 +28,7 @@ import collections
 import csv
 import json
 import os
+import builddir
 import re
 import struct
 import subprocess
@@ -362,7 +363,7 @@ def our_scores(js):
 # ---------------------------------------------------------------- analysis
 def main():
 	ap = argparse.ArgumentParser()
-	ap.add_argument('--build', default=os.path.join(ROOT, 'build'), help='build dir: LEGORacers2.exe / .map / .pdb / reccmp.json')
+	ap.add_argument('--build', default=builddir.default(), help='build dir: LEGORacers2.exe / .map / .pdb / reccmp.json')
 	ap.add_argument('--json')
 	ap.add_argument('--pdb')
 	ap.add_argument('--types', help='a saved `cvdump -t` output instead of running cvdump on --pdb')

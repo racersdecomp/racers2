@@ -394,7 +394,7 @@ def main():
     inc = includes(SRC)
     reach = reach_units(inc)
     ann = annotated(SRC)
-    regs, now = reg_only(os.path.join(ROOT, "build", "reccmp.json"))
+    regs, now = reg_only(os.path.join(builddir.default(), "reccmp.json"))
     reg_by_unit = collections.Counter(ann[x][1] for x in regs if x in ann)
     pcls, pstat = ps2_classes(db)
     vslots = {x for vt in db["vtables"].values() for x in vt["slots"] if x}

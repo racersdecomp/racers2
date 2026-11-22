@@ -36,6 +36,7 @@ duplication / cross-jumping change them; calibrate on ours, which prints both co
 """
 import argparse
 import os
+import builddir
 import re
 import shutil
 import subprocess
@@ -621,10 +622,10 @@ def print_orig(addr, f=None, m=None):
     ofin = {}
     try:                                   # our own FINAL-code counts (calibration: frame-time vs final counts)
         import json
-        rj = json.load(open(os.path.join(tp.ROOT, 'build', 'reccmp.json')))['data']
+        rj = json.load(open(os.path.join(builddir.default(), 'reccmp.json')))['data']
         e = [x for x in rj if int(x['address'], 16) == addr and x.get('recomp')]
         if e:
-            s2, ebpf2, fr2 = orig_slots(int(e[0]['recomp'], 16), os.path.join(tp.ROOT, 'build', 'LEGORacers2.exe'))
+            s2, ebpf2, fr2 = orig_slots(int(e[0]['recomp'], 16), os.path.join(builddir.default(), 'LEGORacers2.exe'))
             ofin = dict(((k + 4) if ebpf2 else k, v[0]) for k, v in s2.items())
     except Exception as ex:
         print('#   (no final-code counts for ours: %s)' % ex)

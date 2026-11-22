@@ -25,6 +25,7 @@ order as before. That catches e.g. (cy*s1 + cz*s2) + cx*s0 vs (cz*s2 + cx*s0) + 
 "offset 0" of different objects. --noleaves turns it off (old behaviour).
 """
 import sys, os, re, json, struct, argparse, functools
+import builddir
 from collections import Counter
 import capstone
 import pefile
@@ -1174,7 +1175,7 @@ def main():
     ap.add_argument('--all', action='store_true')
     ap.add_argument('--list', help='file with addresses (one per line, first token) to restrict --all to')
     ap.add_argument('--show', action='store_true')
-    ap.add_argument('--build', default=os.path.join(ROOT, 'build'))
+    ap.add_argument('--build', default=builddir.default())
     ap.add_argument('--json', help='write results as JSON')
     ap.add_argument('--labels', action='store_true', help='compare leaf labels too (old behaviour, noisy)')
     ap.add_argument('--phi', action='store_true', help='joins keep their two inputs (finds groupings over loop-carried values)')
@@ -1186,6 +1187,7 @@ def main():
     a = ap.parse_args()
     global LOOSE, FULL, PHI, SHAPE, LEAFID, GMAP
     LEAFID = not a.noleaves
+    builddir.say(a.build)
     GMAP = load_gmap(a.build)
     SHAPE = not a.labels
     LOOSE = not a.strict

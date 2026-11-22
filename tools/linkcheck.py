@@ -11,6 +11,7 @@ out of place, or a .cpp of ours that mixes several original units, e.g. stubs_*.
 import argparse
 import bisect
 import os
+import builddir
 import re
 import statistics
 import struct
@@ -46,7 +47,7 @@ def lis(seq):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--build', default='build')
+    ap.add_argument('--build', default=builddir.default())
     ap.add_argument('-v', action='store_true')
     a = ap.parse_args()
     order = [l.strip() for l in open(ROOT / 'tools' / 'link_order.txt') if l.strip() and not l.startswith('#')]

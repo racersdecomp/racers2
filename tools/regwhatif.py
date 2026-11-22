@@ -51,6 +51,7 @@ import argparse
 import difflib
 import json
 import os
+import builddir
 import re
 import shutil
 import subprocess
@@ -1116,7 +1117,7 @@ def try_variants(unit, addr, spec, base_res):
 
 # ---------------------------------------------------------------- calibration / batch ------------------------------
 def scores():
-    d = json.load(open(os.path.join(ROOT, 'build', 'reccmp.json')))
+    d = json.load(open(os.path.join(builddir.default(), 'reccmp.json')))
     return {int(x['address'], 16): x.get('matching', 0) for x in d['data']}
 
 

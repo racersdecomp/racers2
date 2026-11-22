@@ -11,6 +11,7 @@ Only symbols present in the linker map are checked (file-scope statics have no m
 """
 import argparse
 import os
+import builddir
 import re
 import struct
 from pathlib import Path
@@ -48,7 +49,7 @@ def kind(tab, a):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('--build', default='build')
+    ap.add_argument('--build', default=builddir.default())
     a = ap.parse_args()
     ko = kinds(SHARED / 'iso' / 'install' / 'LEGO Racers 2.exe')
     ku = kinds(ROOT / a.build / 'LEGORacers2.exe')

@@ -46,6 +46,7 @@ import bisect
 import csv
 import json
 import os
+import builddir
 import pickle
 import re
 import struct
@@ -1342,7 +1343,7 @@ def main():
     ap.add_argument('--report')
     ap.add_argument('--min-bytes', type=int, default=0)
     ap.add_argument('--helper')
-    ap.add_argument('--build', default=os.path.join(ROOT, 'build'))
+    ap.add_argument('--build', default=builddir.default())
     ap.add_argument('--rebuild', action='store_true')
     ap.add_argument('--jobs', type=int, default=6)
     ap.add_argument('--stats', action='store_true')

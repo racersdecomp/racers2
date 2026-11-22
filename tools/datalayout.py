@@ -11,6 +11,7 @@ Use it to see which neighbour an end-of-table / one-before address names on each
 import argparse
 
 import os
+import builddir
 import re
 import struct
 import sys
@@ -99,7 +100,7 @@ def main():
     ap.add_argument('addr')
     ap.add_argument('-n', type=int, default=10)
     ap.add_argument('--span', type=lambda v: int(v, 0), default=0x100, help='bytes shown each side in the original')
-    ap.add_argument('--build', default='build')
+    ap.add_argument('--build', default=builddir.default())
     a = ap.parse_args()
     addr = int(a.addr, 16)
     orig = Pe(SHARED / 'iso' / 'install' / 'LEGO Racers 2.exe')

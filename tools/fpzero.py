@@ -6,6 +6,7 @@ usage: python tools/fpzero.py [--build DIR] [0xADDR ...]     (default: every fun
 Counts, per function and per side, the nodes   Z0-x  = -(c(0),x)    Z-neg = neg(x)    Z+0 = +(c(0),x)   Z*0 = *(c(0),x)
 over all float events (fporder's symbolic interpreter) and lists the functions whose counts differ."""
 import os, sys, json, re, argparse
+import builddir
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import fporder as F
 
@@ -41,7 +42,7 @@ def count(events):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('addr', nargs='*')
-    ap.add_argument('--build', default=os.path.join(F.ROOT, 'build'))
+    ap.add_argument('--build', default=builddir.default())
     a = ap.parse_args()
     shared = os.environ.get('LR2_SHARED') or F.ROOT
     if not os.path.exists(os.path.join(shared, 'iso')):

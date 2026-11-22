@@ -58,6 +58,7 @@ import collections
 import csv
 import difflib
 import os
+import builddir
 import re
 import struct
 import sys
@@ -814,7 +815,7 @@ def merge_parts(records):
 	hand before this)."""
 	repo = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 	score = {}
-	rj = os.path.join(repo, 'build', 'reccmp.json')
+	rj = os.path.join(repo, os.environ.get('LR2_BUILD') or 'build', 'reccmp.json')
 	if os.path.exists(rj):
 		import json
 		for e in json.load(open(rj))['data']:

@@ -8,6 +8,7 @@ usage (from a worktree root, after tools/cmp.sh, with tools/env.sh sourced):
 Reads build/reccmp.json via `reccmp-reccmp --json`, runs `reccmp-reccmp --verbose ADDR` for every non-library
 function below 100%, and prints  addr  name  score  delta  pairs  (delta = original - ours, hex)."""
 import argparse, json, os, re, subprocess, sys, tempfile
+import builddir
 from concurrent.futures import ThreadPoolExecutor
 
 ANSI = re.compile(r'\x1b\[[0-9;]*m')
@@ -73,7 +74,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('--min', type=float, default=0.3)
     ap.add_argument('--jobs', type=int, default=6)
-    ap.add_argument('--build', default='build')
+    ap.add_argument('--build', default=builddir.default())
     ap.add_argument('--out')
     a = ap.parse_args()
     js = os.path.join(tempfile.gettempdir(), 'biasscan.json')

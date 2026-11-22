@@ -61,7 +61,7 @@ def is_run(m):
 
 def load_json(path):
     if path is None:
-        cands = [os.path.join(ROOT, "build", "reccmp.json"), os.path.join(SHARED, "notes", "reccmp.json")]
+        cands = [os.path.join(builddir.default(), "reccmp.json"), os.path.join(SHARED, "notes", "reccmp.json")]
         path = next(c for c in cands if os.path.exists(c))   # this tree's build first
     data = json.load(open(path, encoding="utf-8"))["data"]
     return [e for e in data if e.get("type") == 1], path

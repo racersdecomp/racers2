@@ -41,6 +41,7 @@ import logging
 import math
 import multiprocessing
 import os
+import builddir
 import random
 import re
 import struct
@@ -2142,28 +2143,36 @@ def fmtv(v):
     return s
 
 
+def classify_arg(m, x, y):
+    """classify_word, plus: an original constant address vs one of OUR unpaired constants
+    (string literal, vtable, float table) is equal when the contents are (our code pointers
+    inside translated); unequal or writable -> 'unpaired' (no original counterpart).
+    An identical raw value on both sides is never a difference (unshifting it would turn a random value that happens
+    to fall in our moved .data into a bogus 'ARTEFACT-garbage' arg difference)."""
+    if isinstance(x, int) and isinstance(y, int) and x == y:
+        return "eq"
+    if isinstance(y, int):
+        y = m.unshift(y)           # a pointer into our moved .data: compare by its link-time address
+    c = classify_word(x, y)
+    if c == "eq" or not (isinstance(x, int) and isinstance(y, int)):
+        return c
+    if m.orig.in_data(x) and m.ours.in_data(y) and m.tr(y) is None:
+        if m.ours.secs[".data"][0] <= y:
+            return "unpaired"
+        a = [struct.unpack_from("<I", m.orig.read(x, 32), 4 * i)[0] for i in range(8)]
+        b = [struct.unpack_from("<I", m.ours.read(y, 32), 4 * i)[0] for i in range(8)]
+        b = [m.tr(v) if m.tr(v) is not None else v for v in b]
+        return "eq" if a == b or m.orig.read(x, 16) == m.ours.read(y, 16) else "unpaired"
+    return c
+
+
 def compare_runs(model, ro, rr, proto, opts):
     """list of (class, text) differences between the orig run ro and our run rr."""
     diffs = []
     m = model
 
     def cw(x, y):
-        """classify_word, plus: an original constant address vs one of OUR unpaired constants
-        (string literal, vtable, float table) is equal when the contents are (our code pointers
-        inside translated); unequal or writable -> 'unpaired' (no original counterpart)."""
-        if isinstance(y, int):
-            y = m.unshift(y)           # a pointer into our moved .data: compare by its link-time address
-        c = classify_word(x, y)
-        if c == "eq" or not (isinstance(x, int) and isinstance(y, int)):
-            return c
-        if m.orig.in_data(x) and m.ours.in_data(y) and m.tr(y) is None:
-            if m.ours.secs[".data"][0] <= y:
-                return "unpaired"
-            a = [struct.unpack_from("<I", m.orig.read(x, 32), 4 * i)[0] for i in range(8)]
-            b = [struct.unpack_from("<I", m.ours.read(y, 32), 4 * i)[0] for i in range(8)]
-            b = [m.tr(v) if m.tr(v) is not None else v for v in b]
-            return "eq" if a == b or m.orig.read(x, 16) == m.ours.read(y, 16) else "unpaired"
-        return c
+        return classify_arg(m, x, y)
     if ro.selfmod or rr.selfmod:
         return [("skip", "self-modifying code (write into .text)")]
     if ro.wild is not None or rr.wild is not None:
@@ -3016,13 +3025,18 @@ def unit_selftest():
     L.csrc[0x2000] = {0x3F00100C}
     assert L.hot_sources() == {0x3F001004, 0x3F001008}, L.hot_sources()
     assert CONCLUSIVE_TARGET == 50 and TRIAL_CAP >= 4 * 200
-    print("unit selftest: ok (bounded draws, trial override, loop-source learner)")
+    class _M2:     # an identical raw argument is equal even when it falls in our moved .data (unshift would change it)
+        def unshift(self, v):
+            return v - 0x1000 if 0x895d000 <= v < 0x895e000 else v
+    assert classify_arg(_M2(), 0x895db80, 0x895db80) == "eq"
+    assert classify_arg(_M2(), 0x895cb80, 0x895db80) == "eq"    # the same pointer, shifted by the data move
+    print("unit selftest: ok (bounded draws, trial override, loop-source learner, identical args)")
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("addrs", nargs="*")
-    ap.add_argument("--build", default="build")
+    ap.add_argument("--build", default=builddir.default())
     ap.add_argument("--all-below", type=float)
     ap.add_argument("--sample-100", type=int)
     ap.add_argument("--selftest", type=int, nargs="?", const=40, metavar="N",
@@ -3055,6 +3069,7 @@ def main():
                     help="every call event overwrites N bytes of each arena object it receives (finds loads/stores moved across calls)")
     a = ap.parse_args()
     bdir = Path(a.build).resolve()
+    builddir.say(bdir)
     opts = Opts(trials=a.trials, seed=a.seed, nargs=a.nargs, ret=a.ret, harness=a.harness, timeout=a.timeout, insns=a.insns, budget=a.budget,
                 fpcw=a.fpcw, clobber=a.clobber, lwin=a.lwin, conclusive=a.conclusive, trial_cap=a.trial_cap,
                 bounded=not a.no_bounded, readthru=not a.no_readthru, lwin_auto=not a.no_lwin_auto)

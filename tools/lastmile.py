@@ -30,6 +30,7 @@ import difflib
 import hashlib
 import json
 import os
+import builddir
 import random
 import re
 import shutil
@@ -852,7 +853,7 @@ def cmd_apply(a):
         print('src/ has uncommitted changes; commit or restore them first:\n' + '\n'.join(dirty[:10]))
         return 1
     base_json = os.path.join(sdir(), 'apply_base_reccmp.json')
-    shutil.copy2(os.path.join(ROOT, 'build', 'reccmp.json'), base_json)
+    shutil.copy2(os.path.join(builddir.default(), 'reccmp.json'), base_json)
     before = reccmp_map(base_json)
     eq0 = equiv([w['addr'] for w in wins], 'before', logf)
 
@@ -886,7 +887,7 @@ def cmd_apply(a):
             applied = []
             sh_run('timeout 5400 tools/cmp.sh > build/lastmile/cmp.log 2>&1', logf)
             return 1
-        after = reccmp_map(os.path.join(ROOT, 'build', 'reccmp.json'))
+        after = reccmp_map(os.path.join(builddir.default(), 'reccmp.json'))
         drops = {k for k, v in before.items() if after.get(k, 0) < v - 1e-9}
         bad = []
         for st in applied:
@@ -932,7 +933,7 @@ def cmd_apply(a):
         elif st in applied:
             st['status'] = 'APPLIED'
         json.dump(st, open(os.path.join(sdir(), st['addr'] + '.json'), 'w'), indent=1)
-    after = reccmp_map(os.path.join(ROOT, 'build', 'reccmp.json'))
+    after = reccmp_map(os.path.join(builddir.default(), 'reccmp.json'))
     n0, n1 = sum(1 for v in before.values() if v == 1.0), sum(1 for v in after.values() if v == 1.0)
     print('applied %d, rejected %d; functions at 100%%: %d -> %d' % (len(applied), len(rejected), n0, n1))
     for st in applied:

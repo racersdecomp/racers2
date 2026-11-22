@@ -15,6 +15,7 @@ Other bases printed for reference:
 Needs tools/env.sh sourced only for LR2_SHARED (equiv verdicts, Ghidra csv); reads nothing else from the main checkout.
 """
 import json
+import builddir
 import os
 import sys
 
@@ -23,7 +24,7 @@ import progress_common as pc  # noqa: E402
 
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else os.path.join('build', 'reccmp.json')
+    path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(builddir.default(), 'reccmp.json')
     data = json.load(open(path))['data']
     fns = [e for e in data if e.get('type') == 1 and isinstance(e.get('matching'), (int, float)) and not e.get('stub')]
     exact = sum(1 for e in fns if e['matching'] == 1.0 and not e.get('effective'))

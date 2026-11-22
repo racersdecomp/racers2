@@ -26,6 +26,7 @@ import argparse
 import bisect
 import json
 import os
+import builddir
 import random
 import re
 import sys
@@ -213,7 +214,7 @@ def score(e):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('addrs', nargs='*')
-    ap.add_argument('--build', default=os.path.join(ROOT, 'build'))
+    ap.add_argument('--build', default=builddir.default())
     ap.add_argument('--check', type=int)
     ap.add_argument('--top', type=int, default=40)
     ap.add_argument('--callers', action='store_true')

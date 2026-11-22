@@ -32,6 +32,7 @@ Defaults: BUILD=build, PAIRS=build/staticpairs_all.txt (write it with
   LR2_RECCMP_ALWAYS=1 LR2_STATICPAIRS_DUMP=$PWD/build/staticpairs_all.txt tools/cmp.sh).
 """
 import os
+import builddir
 import re
 import sys
 from collections import defaultdict
@@ -67,9 +68,10 @@ def annotations():
     return res, uniq
 
 
-def load(build='build', pairs_file=None):
+def load(build=None, pairs_file=None):
     """{unit: [row]} row = dict(orig, our, key, name, func, kind) sorted by original address."""
     import pefile
+    build = build or builddir.default()
     pairs_file = pairs_file or os.path.join(build, 'staticpairs_all.txt')
     if not os.path.exists(pairs_file):
         sys.exit('no %s: run LR2_RECCMP_ALWAYS=1 LR2_STATICPAIRS_DUMP=$PWD/%s tools/cmp.sh first' % (pairs_file, pairs_file))
@@ -351,7 +353,7 @@ def main(argv):
     anchors = load_anchors(anchors_file)
     anchors.update(also)
     if mode == 'measure':
-        build = argv[1] if len(argv) > 1 else 'build'
+        build = argv[1] if len(argv) > 1 else builddir.default()
         units = load(build, argv[2] if len(argv) > 2 else None)
         apply_anchors(units, anchors)
         measure(units)
@@ -361,7 +363,7 @@ def main(argv):
     elif mode == 'header':
         header_report(load())
     elif mode == 'show':
-        units = load(argv[2] if len(argv) > 2 else 'build', argv[3] if len(argv) > 3 else None)
+        units = load(argv[2] if len(argv) > 2 else builddir.default(), argv[3] if len(argv) > 3 else None)
         apply_anchors(units, anchors)
         show(units, int(argv[1], 16))
     elif mode == 'check':
