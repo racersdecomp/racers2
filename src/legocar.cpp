@@ -119,12 +119,6 @@ inline cMobileBody* FUN_inline_BodyOf(cObject* p_object)
 	return (cMobileBody*) ((char*) p_object + 0x58);
 }
 
-// The car that owns this body: the body is the cMobileBody at +0x58.
-inline cLegoCar* FUN_inline_BodyCar(cLegoCarBody* p_body)
-{
-	return (cLegoCar*) ((char*) p_body - 0x58);
-}
-
 inline float FUN_inline_AbsBits(float p_value)
 {
 	int bits = *(int*) &p_value & 0x7fffffff;
@@ -1657,16 +1651,17 @@ void cLegoCar::PinkEffectRepair()
 	}
 }
 
+// The four cMobileBody-only overrides of cLegoCar (0x4449a0, 0x444a00, 0x444d30, 0x445990) get the body at
+// +0x58 as `this`; VC6 adjusts inside (no thunks), so the car's members are read at -0x58 of it.
 // FUNCTION: LEGORACERS2 0x4449a0
-void cLegoCarBody::VTable0x4c()
+void cLegoCar::VTable0x4c()
 {
-	FUN_004c80d0();
-	cLegoCar* car = FUN_inline_BodyCar(this);
-	cLegoWheel** wheel = car->m_wheels;
+	cCar::VTable0x4c();
+	cLegoWheel** wheel = m_wheels;
 	for (int i = 0; i < 4; i++, wheel++) {
 		FUN_inline_BodyOf(*wheel)->VTable0x4c();
 	}
-	car->m_unk0x1f4 = 0;
+	m_unk0x1f4 = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4449e0
@@ -1687,15 +1682,16 @@ inline float FUN_inline_CarLen3Yzx(float p_x, double p_y, double p_z)
 }
 
 // FUNCTION: LEGORACERS2 0x444a00
-void cLegoCarBody::CollisionCallBack(sLegoCarContact* p_contact, void* p_impact)
+void cLegoCar::Body0x3c(int p_a, int p_b)
 {
+	sLegoCarContact* p_contact = (sLegoCarContact*) p_a;
+	void* p_impact = (void*) p_b;
 	int touching = 0;
 	cMobileBody* other = p_contact->m_a;
-	cLegoCar* car = FUN_inline_BodyCar(this);
-	if (other == *(cMobileBody**) ((char*) this - 4)) {
+	if (other == cObject::m_unk0x54) {
 		other = p_contact->m_b;
 	}
-	float scale = car->m_unk0x29c->m_unk0x30;
+	float scale = m_unk0x29c->m_unk0x30;
 	scale = 1.0f / scale;
 	if (scale > 1.0f) {
 		scale = 1.0f;
@@ -1711,20 +1707,20 @@ void cLegoCarBody::CollisionCallBack(sLegoCarContact* p_contact, void* p_impact)
 	FUN_inline_At<float>(p_impact, 0x24) = scale * FUN_inline_At<float>(p_impact, 0x24);
 	FUN_inline_At<float>(p_impact, 0x28) = scale * FUN_inline_At<float>(p_impact, 0x28);
 	if (other->VTable0x00(0) != 0) {
-		float sum = FUN_inline_At<float>(this, 0x120) + FUN_inline_At<float>(other, 0x120);
+		float sum = m_unk0x120 + FUN_inline_At<float>(other, 0x120);
 		if (sum > 0.1f) {
 			ratio = FUN_inline_At<float>(other, 0x120) / sum;
 		}
 	}
 	float speed = (float) sqrt(p_contact->m_unk0x30.FUN_00431ef0(p_contact->m_unk0x30)) * ratio;
-	if (FUN_inline_At<int>(car->m_unk0x1bc, 0x1b4) != -1 && other->VTable0x00(0) != 0 && speed > g_unk0x5315a0) {
-		car->m_unk0x1bc->TriggerShield(5.0f);
+	if (FUN_inline_At<int>(m_unk0x1bc, 0x1b4) != -1 && other->VTable0x00(0) != 0 && speed > g_unk0x5315a0) {
+		m_unk0x1bc->TriggerShield(5.0f);
 	}
 	p_contact->m_a->GetPos();
 	((cUnk0x54*) other)->GetSurfaceProps(); // mobilebody.cpp
-	if ((g_unk0x554450 == 6 || speed >= g_unk0x5315a0) && g_unk0x554450 != 3 && FUN_inline_At<float>(this, 0x1d4) == 0.0f) {
+	if ((g_unk0x554450 == 6 || speed >= g_unk0x5315a0) && g_unk0x554450 != 3 && FUN_inline_At<float>(this, 0x22c) == 0.0f) {
 		Vector normal = p_contact->m_normal;
-		Vector vel = FUN_inline_At<Vector>(this, 0xc0);
+		Vector vel = m_unk0xc0;
 		float len = FUN_inline_CarLen3Yzx(vel.m_x, vel.m_y, vel.m_z);
 		if (len >= 0.001f) {
 			normal.FUN_004a4c80();
@@ -1746,7 +1742,7 @@ void cLegoCarBody::CollisionCallBack(sLegoCarContact* p_contact, void* p_impact)
 				touching = 1;
 			}
 			if (g_unk0x554450 == 6) {
-				if (FUN_inline_At<int>(car->m_unk0x1bc, 0x68) == 1) {
+				if (FUN_inline_At<int>(m_unk0x1bc, 0x68) == 1) {
 					if (touching) {
 						other->m_owner->VTable0x3c(&LRMSG_HitRacer, 0);
 						return;
@@ -1759,24 +1755,23 @@ void cLegoCarBody::CollisionCallBack(sLegoCarContact* p_contact, void* p_impact)
 			if (type != 5) {
 				float f = (1.0f / g_unk0x5315a0) * speed;
 				if (type == 6 || type == 7) {
-					f = (1.0f - FUN_inline_At<float>(this, 0x1c8) * 0.9f) * f;
+					f = (1.0f - FUN_inline_At<float>(this, 0x220) * 0.9f) * f;
 				}
-				FUN_inline_At<float>(this, 0x1d8) = f;
-				FUN_inline_At<float>(this, 0x1d4) = 0.2f;
-				FUN_inline_At<Vector>(this, 0x1dc) = p_contact->m_normal;
+				FUN_inline_At<float>(this, 0x230) = f;
+				FUN_inline_At<float>(this, 0x22c) = 0.2f;
+				FUN_inline_At<Vector>(this, 0x234) = p_contact->m_normal;
 			}
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x444d30
-int cLegoCarBody::VTable0x34(int p_a)
+int cLegoCar::VTable0x34(sContact* p_contact)
 {
-	int params = *(int*) ((char*) this + 0x164);
-	cLegoCar* car = FUN_inline_BodyCar(this);
-	sLegoCarContact* contact = (sLegoCarContact*) p_a;
+	int params = (int) m_unk0x1bc;
+	sLegoCarContact* contact = (sLegoCarContact*) p_contact;
 	cObject* other = contact->m_a->m_owner;
-	if (car == other) {
+	if (this == other) {
 		other = contact->m_b->m_owner;
 	}
 	other->VTable0x3c(&LRMSG_HitRacer, (void*) params);
@@ -2164,21 +2159,21 @@ struct sLegoCarImpact {
 };
 
 // FUNCTION: LEGORACERS2 0x445990
-void cLegoCarBody::FUN_00445990(int p_a)
+void cLegoCar::VTable0x10(int p_a)
 {
 	sLegoCarContact* contact = (sLegoCarContact*) p_a;
 	cMobileBody* other = contact->m_b;
-	if (other == *(cMobileBody**) ((char*) this - 4)) {
+	if (other == cObject::m_unk0x54) {
 		other = contact->m_a;
 	}
 	float impact = -contact->m_unk0x30.FUN_inline_Dot(contact->m_normal);
-	*(float*) ((char*) this + 0x270) = impact + *(float*) ((char*) this + 0x270);
+	FUN_inline_At<float>(this, 0x2c8) = impact + FUN_inline_At<float>(this, 0x2c8);
 	if (other->VTable0x00(0) != 0) {
 		float otherMass = *(float*) ((char*) other + 0x120);
-		float myMass = *(float*) ((char*) this + 0x120);
+		float myMass = m_unk0x120;
 		impact = (otherMass / (myMass + otherMass)) * impact;
 	}
-	*(float*) ((char*) this + 0x26c) = impact + *(float*) ((char*) this + 0x26c);
+	FUN_inline_At<float>(this, 0x2c4) = impact + FUN_inline_At<float>(this, 0x2c4);
 	sLegoCarImpact rec;
 	rec.m_unk0x00 = 1.0f;
 	rec.m_unk0x04 = 0.0f;
@@ -2194,9 +2189,9 @@ void cLegoCarBody::FUN_00445990(int p_a)
 	p->m_flags.m_bit0 = 0;
 	p->m_flags.m_bit1 = 1;
 	p->m_flags.m_unk2 = 0;
-	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &rec, (int) ((char*) this + 0x20), 0x3f800000);
+	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &rec, (int) &m_pos, 0x3f800000);
 	if (rec.m_amount > 0) {
-		*(int*) ((char*) this + 0x274) = rec.m_amount;
+		FUN_inline_At<int>(this, 0x2cc) = rec.m_amount;
 	}
 }
 
@@ -2226,22 +2221,3 @@ void cLegoCar::ManageTextureAnimation(int p_a, cRenderObject* p_model)
 	}
 }
 
-void cLegoCar::VTable0x10(int p_a)
-{
-	((cLegoCarBody*) FUN_inline_MobileBody())->FUN_00445990(p_a);
-}
-
-int cLegoCar::VTable0x34(sContact* p_contact)
-{
-	return ((cLegoCarBody*) FUN_inline_MobileBody())->cLegoCarBody::VTable0x34((int) p_contact);
-}
-
-void cLegoCar::Body0x3c(int p_a, int p_b)
-{
-	((cLegoCarBody*) FUN_inline_MobileBody())->CollisionCallBack((sLegoCarContact*) p_a, (void*) p_b);
-}
-
-void cLegoCar::VTable0x4c()
-{
-	((cLegoCarBody*) FUN_inline_MobileBody())->cLegoCarBody::VTable0x4c();
-}

@@ -1774,3 +1774,4 @@ B:b	sUnk0x554474	cRaceManager
 A:d	FUN_004a2f10	InitialiseObject
 B:b	sUnk0x67a318Node	cParticle
 A:d	FUN_004d4520	CompareGridToFrustum
+B:b	cLegoCarBody	cLegoCar

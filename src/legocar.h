@@ -180,17 +180,6 @@ extern unsigned int g_unk0x549bb8; // frame counter
 
 // Name strings in the table at 0x576f50: eventnames.h.
 
-// The cMobileBody part of a cLegoCar (at +0x58). The original vtable (0x5315b4) has overrides of
-// slots 4, 13, 15 and 19 that use this - 0x58 as the car (no adjustor thunks).
-class cLegoCarBody : public cMobileBody {
-public:
-	void FUN_004c80d0();        // cCar's slot 19 body (0x4c80d0, in car.cpp's unit; not decompiled)
-	void FUN_00445990(int p_a); // slot 4 (0x10): contact response, not matched (STUB)
-	void VTable0x4c();          // 0x4449a0
-	void CollisionCallBack(sLegoCarContact* p_contact, void* p_impact); // slot 15 (0x3c)
-	int VTable0x34(int p_a);    // 0x444d30
-};
-
 class cLegoCar;
 
 // A brick object handed to the shell manager: a cLegoCarBrick (legobrick.h).
@@ -241,11 +230,11 @@ public:
 	void SendThatCarToTheFudgeFactory();  // STUB, 1456 bytes
 	void ProcessSounds();  // STUB, 943 bytes
 	void SetFeedback(float p_a); // 0x445640
-	// cMobileBody slots, forwarders to the body view cLegoCarBody (the original points at those functions).
-	virtual void VTable0x10(int p_a);
-	virtual int VTable0x34(sContact* p_contact);
-	virtual void Body0x3c(int p_a, int p_b);
-	virtual void VTable0x4c();
+	// cMobileBody-only slots (vtable 0x5315b4): `this` is the body at +0x58, adjusted inside.
+	virtual void VTable0x10(int p_a);            // slot 4: 0x445990, contact response
+	virtual int VTable0x34(sContact* p_contact); // slot 13: 0x444d30
+	virtual void Body0x3c(int p_a, int p_b);     // slot 15: 0x444a00, collision callback
+	virtual void VTable0x4c();                   // slot 19: 0x4449a0
 	void VTable0x54(float p_value);   // 0x4449e0
 	int VTable0x50(); // 0x440950
 
@@ -274,8 +263,6 @@ public:
 	void FixCar(float p_a);
 	void DamageCar(float p_a);
 	void PinkEffectRepair();
-
-	cLegoCarBody& Body() { return (cLegoCarBody&) *(cMobileBody*) this; }
 
 	char m_unk0x1b8[4];       // 0x1b8
 	sLegoCarParams* m_unk0x1bc; // 0x1bc parameter block from the description

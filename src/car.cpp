@@ -323,28 +323,21 @@ int cCar::DetachWheels()
 	return 0;
 }
 
-// cCar's slot 19 of the body vtable (0x536680): stops the body (the body is the cMobileBody at +0x58,
-// so +0x134 of it is the car's +0x18c). cLegoCarBody (legocar.h) is its view.
+// cCar's slot 19 of the body vtable (0x536680): stops the body. An override of a cMobileBody-only virtual:
+// VC6 passes the cMobileBody at +0x58 as `this` and adjusts inside (the car's +0x18c is +0x134 of it).
 // FUNCTION: LEGORACERS2 0x4c80d0
-void cLegoCarBody::FUN_004c80d0()
+void cCar::VTable0x4c()
 {
 	sVec3Init zero(0, 0, 0);
 	m_unk0xcc = zero;
 	m_unk0xc0 = zero;
 	m_unk0xb4 = zero;
 	m_unk0xa8 = zero;
-	((cCar*) ((char*) this - 0x58))->m_unk0x18c = 0;
+	m_unk0x18c = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c8150
 int cCar::VTable0x40()
 {
 	return 2;
-}
-
-// The original's slot points straight at the body-side function; ours is this forwarder (the body views are
-// separate classes). Behaviour identical.
-void cCar::VTable0x4c()
-{
-	((cLegoCarBody*) FUN_inline_MobileBody())->FUN_004c80d0();
 }
