@@ -742,46 +742,85 @@ def cmd_merge(a):
 
 
 def write_md(a, fns, rows, skips):
-    def best_per_fn(cls, hit):
+    """notes/ilsweep.md: legal HITs, legal GAINs by points, needs-human, illegal raw hits, totals and coverage"""
+    def best_per_fn(cls, hit, minpts=0.0):
         best = {}
         for r in rows:
             if r['cls'] != cls:
                 continue
-            if hit and r['score'] < 99.995:
+            if hit != (r['score'] >= 99.995):
                 continue
-            if not hit and r['score'] >= 99.995:
+            if not hit and r['score'] - (r['base'] or 0) < minpts:
                 continue
             cur = best.get(r['addr'])
             if cur is None or r['score'] > cur['score']:
                 best[r['addr']] = r
         return best
 
+    def alts(addr, r):
+        """other moves of the same function with the same score and class (different statements)"""
+        n = [x for x in rows if x['addr'] == addr and x['cls'] == r['cls'] and abs(x['score'] - r['score']) < 0.005
+             and (x['frm'], x['to']) != (r['frm'], r['to'])]
+        pairs = sorted(set((x['frm'].split(':')[-1], x['to'].split(':')[-1]) for x in n))
+        return ' alt: ' + ', '.join('%s>%s' % p for p in pairs[:4]) if pairs else ''
+
     def line(r):
-        return '| %s | %s | %s | %.2f -> %.2f | %s | %s %s | %s %s | %s |' % (
-            r['addr'], r['unit'], r['size'], r['base'] or 0, r['score'], r['kind'], r['frm'], '`%s`' % r['frm_t'].replace('|', '/'),
-            r['to'], '`%s`' % r['to_t'].replace('|', '/'), r['how'] + ('; ' + r['note'] if r['note'] else ''))
-    th = '| addr | unit | size | score | kind | moved statement (file:line text) | placed relative to (file:line text) | how |\n|---|---|---|---|---|---|---|---|'
+        f, t = r['frm'].replace('\\', '/'), r['to'].replace('\\', '/')
+        pos = 'after' if r['how'].startswith('down') else 'before'
+        return '| %s | %s | %s | %.2f -> %.2f | %s | `%s` %s | %s %s `%s` | %s%s |' % (
+            r['addr'], r['unit'], r['size'], r['base'] or 0, r['score'], r['kind'], r['frm_t'].replace('|', '/'), f,
+            pos, t, r['to_t'].replace('|', '/'), r['how'] + ('; ' + r['note'] if r['note'] else ''), alts(r['addr'], r))
+    th = ('| addr | unit | size | score | kind | statement to move (text, file:line) | put it | how |\n'
+          '|---|---|---|---|---|---|---|---|')
     md = ['# ilsweep: IL statement-move search with a legality filter (tools/ilsweep.py)', '',
-          'Source: tools/ilsweep.py, raw per-function output in build/scratch-ilsweep (not committed); notes/ilsweep.tsv has every row.',
-          'A move = one IL assignment statement moved past 1..N neighbours (1 = swap). `up N` = moved to before the target line,',
-          '`down N` = moved to after it. Lines are the unit source lines as the front end numbered them. Class: legal = no',
-          'dependence or aliasing the model can see; needs-human = may alias / not decoded; illegal = a definite dependence or a',
-          'call in the way. Matchers apply and gate (score, equiv, fporder, rtgate); nothing here edited src.', '']
-    for title, cls, hit in (('Legal HITs (reach 100)', 'legal', True), ('Legal GAINs (>= +0.005, by points gained)', 'legal', False),
-                            ('Needs-human HITs', 'needs-human', True), ('Needs-human GAINs', 'needs-human', False)):
-        best = best_per_fn(cls, hit)
-        md += ['## ' + title + ' (%d functions)' % len(best), '']
+          'Raw per-function output: build/scratch-ilsweep/sweep*.tsv in the ilsweep worktree (not committed); notes/ilsweep.tsv has',
+          'every gaining move. A move = one IL assignment statement moved past 1..8 neighbouring statements (1 = swap): "put it',
+          'after line T" means the statement ends up right after the statement at line T (`down N` = it passed N statements),',
+          '"before" likewise. Lines are the unit source lines as the front end numbered them (`note` when one source line holds',
+          'several IL statements). Classes: legal = no dependence or alias the model can see; needs-human = may alias / not',
+          'decoded / crosses a call; illegal = a definite use-before-definition or write conflict (raw hit only). The tool edited',
+          'no source: matchers apply the move in source and gate it (score, firstdiff, equiv, fporder, rtgate; G71: the moved',
+          'statement\'s instructions must leave the diff). Rule G103: still read the two lines once before trusting `legal`.', '']
+    for title, cls, hit, minpts in (('Legal HITs (reach 100)', 'legal', True, 0),
+                                    ('Legal GAINs (by points gained, +0.005 or more)', 'legal', False, 0.005),
+                                    ('Needs-human HITs (reach 100; read before using)', 'needs-human', True, 0),
+                                    ('Needs-human GAINs (+1.0 or more; the rest are in the tsv)', 'needs-human', False, 1.0)):
+        best = best_per_fn(cls, hit, minpts)
+        md += ['## %s: %d functions' % (title, len(best)), '']
         if best:
             md += [th]
             for r in sorted(best.values(), key=lambda r: -(r['score'] - (r['base'] or 0))):
                 md.append(line(r))
-            # further moves of the same function
         md += ['']
     ill = best_per_fn('illegal', True)
-    illg = best_per_fn('illegal', False)
-    md += ['## Raw HITs that are illegal (%d functions) and best illegal GAINs (%d functions)' % (len(ill), len(illg)), '']
+    illg = best_per_fn('illegal', False, 1.0)
+    md += ['## Illegal raw HITs: %d functions (illegal gains of +1.0 or more: %d functions, in the tsv)' % (len(ill), len(illg)), '']
     if ill:
         md += [th] + [line(r) for r in sorted(ill.values(), key=lambda r: r['addr'])] + ['']
+    nfn = len(fns)
+
+    def tot(i):
+        return sum(int(f[i]) for f in fns.values() if len(f) > i and f[i] != '')
+    scored = set(r['addr'] for r in rows)
+    raw_hit = set(r['addr'] for r in rows if r['score'] >= 99.995)
+    legal_hit = set(r['addr'] for r in rows if r['score'] >= 99.995 and r['cls'] == 'legal')
+    raw_gain = set(r['addr'] for r in rows) - raw_hit
+    legal_gain = set(r['addr'] for r in rows if r['score'] < 99.995 and r['cls'] == 'legal') - legal_hit
+    nh_only = set(r['addr'] for r in rows if r['cls'] == 'needs-human') - legal_hit - legal_gain
+    md += ['## Totals and coverage', '',
+           '- functions searched: %d; skipped: %d' % (nfn, len(skips)),
+           '- moves enumerated %d, run through c2 %d (per-function cap; legal first, then needs-human, then illegal); '
+           'c2 failed on %d; stopped for the per-function time limit: %d' % (tot(5), tot(6), tot(7), tot(11)),
+           '- classified before the cap: legal %d, needs-human %d, illegal %d' % (tot(8), tot(9), tot(10)),
+           '- functions with a RAW hit (100): %d; with a LEGAL hit: %d' % (len(raw_hit), len(legal_hit)),
+           '- functions with a raw gain below 100: %d; with a legal gain: %d; with only needs-human gains: %d' % (
+               len(raw_gain - raw_hit), len(legal_gain), len(nh_only)),
+           '- functions with no move that raises the score: %d' % (nfn - len(scored)), '']
+    if skips:
+        md += ['### Skipped', '']
+        for k, v in sorted(skips.items()):
+            md.append('- %s: %s' % (k, v.replace('capture failed: c2replay: no such unit ?', 'no source unit (unit column is ? in diffsites: stub or unmapped function)')))
+        md.append('')
     open(a.md, 'w').write('\n'.join(md) + '\n')
 
 
