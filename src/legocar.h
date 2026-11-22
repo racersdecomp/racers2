@@ -202,7 +202,7 @@ typedef cLegoBrick cLegoShellBrick;
 class cCarShellManager {
 public:
 	cCarShellManager(); // 0x4451b0, out of line
-	~cCarShellManager() { FUN_004451e0(); } // the jmp thunk at 0x4451d0
+	~cCarShellManager(); // 0x4451d0, out of line (a tail jump to FUN_004451e0)
 
 	void FUN_004451e0();
 	void FUN_00445210();

@@ -1901,6 +1901,12 @@ cCarShellManager::cCarShellManager()
 {
 }
 
+// FUNCTION: LEGORACERS2 0x4451d0
+cCarShellManager::~cCarShellManager()
+{
+	FUN_004451e0();
+}
+
 // FUNCTION: LEGORACERS2 0x4451e0
 void cCarShellManager::FUN_004451e0()
 {
