@@ -57,7 +57,7 @@ scShape::scShape(int p_source)
 	scTerrain* owner = m_unk0x04;
 	owner->m_mesh.Reset();
 	owner->m_unk0x00 = 0;
-	m_unk0x04->Build((sUnk0x4faef0Owner*) p_source);
+	m_unk0x04->Build((cTerrain2*) p_source);
 }
 
 // FUNCTION: LEGORACERS2 0x4f9150

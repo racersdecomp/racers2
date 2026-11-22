@@ -601,14 +601,21 @@ def cmd_status(ctx, a):
     ids = free_ids(ctx)
     print('NEXT free tag b%d; next free rule ids: %s' % (next_free_number(ctx), ' '.join('%s%d' % kv for kv in sorted(ids.items()))))
     hl = re.findall(r'headline\D{0,12}(\d{3,5})(?:\s*(?:->|→|to)\s*(\d{3,5}))?', ctx.read('queue.md'), re.I)
-    cached = None      # counts.py HEADLINE line cached by the last landing (notes/headline_cache.txt, written by land.py/ship.py or by hand)
-    cp = ctx.p('headline_cache.txt')
-    if os.path.exists(cp):
-        m = re.search(r'HEADLINE[^:]*:\s*(\d+) of (\d+)', open(cp, encoding='utf-8').read())
-        cached = m.groups() if m else None
+    # live counts.py on the last landing's notes/reccmp.json (+ its reccmp_thunks.txt), the same code path as
+    # `python tools/counts.py notes/reccmp.json` (tools19: the old cached headline_cache.txt line counted 0 thunks)
+    live = None
+    rj = ctx.p('reccmp.json')
+    if os.path.exists(rj):
+        try:
+            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+            import counts
+            m = re.search(r'HEADLINE[^:]*:\s*(\d+) of (\d+) \(incl\. (\d+)', counts.lines(rj)[0])
+            live = m.groups() if m else None
+        except Exception as ex:     # status never fails on the headline
+            print('HEADLINE: counts.py on notes/reccmp.json failed: %s' % ex)
     qc = [queue_counts(e.get('reason')) for e in es if e['status'] == 'LANDED' and queue_counts(e.get('reason'))]
-    if cached:
-        print('HEADLINE: %s of %s (counts.py, cached by the last landing)%s' % (cached[0], cached[1],
+    if live:
+        print('HEADLINE: %s of %s (counts.py on notes/reccmp.json, incl. %s atexit thunks)%s' % (live[0], live[1], live[2],
               '; last regression-gated landing %d at 100%%' % qc[-1][2] if qc else ''))
         return
     print('HEADLINE: %s%s' % (('%s (last DONE line in queue.md)' % (hl[-1][1] or hl[-1][0])) if hl else 'n/a',
@@ -709,10 +716,7 @@ def selftest():
         w('queue.md', r('queue.md') + '- LAUNCH res1 (2026-11-22, Sonnet, core_brief): research. Pool: res1. Next free tag b191.\n')
         out = run('finish', 'res1', '--summary', 'S', '--accept-none')
         assert 'gates: n/a (role research' in out and 'MISSING' not in out, out
-        w('headline_cache.txt', 'HEADLINE game functions at 100%: 4999 of 5506 (incl. 3 atexit thunks); 100%* 7\n')
-        assert '4999 of 5506 (counts.py, cached' in run('status')
-        os.remove(os.path.join(n, 'headline_cache.txt'))
-        out = run('status')
+        out = run('status')     # no reccmp.json in the fake notes: falls back to the queue.md DONE line
         assert 'POOL' in out and 'QUEUE: 0 pending' in out and 'landed' in out and 'NEXT free tag b191' in out and 'HEADLINE' in out, out
         out = run('--dry-run', 'start', 'zz9', '--model', 'Sonnet', '--role', 'matcher', '--what', 'try zz9')
         assert 'CORRECT-OVER-PERCENT' in out and 'source tools/env.sh' in out and 'w/zz9' in out and 'python -' in out, out

@@ -136,8 +136,8 @@ void cBonusPickup::InitialiseObject()
 	cGeneralMobile::InitialiseObject();
 
 	cUnk0x4c4140* bounds = (cUnk0x4c4140*) gpRaceData->m_unk0x48;
-	m_unk0x1ac = *bounds->FUN_004c4140(&tmp);
-	m_unk0x1b8 = *bounds->FUN_004c41a0(&tmp);
+	m_unk0x1ac = *bounds->GetPmin(&tmp);
+	m_unk0x1b8 = *bounds->GetPmax(&tmp);
 }
 
 // FUNCTION: LEGORACERS2 0x495e80

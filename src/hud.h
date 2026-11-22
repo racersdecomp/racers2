@@ -12,7 +12,7 @@
 #include "overlay.h"
 #include "gmglobals.h"
 
-// cUnk0x4c4140 (the terrain bounds object, typedef of sUnk0x4faef0Owner): bonuspickup.h.
+// cUnk0x4c4140 (the terrain bounds object, typedef of cTerrain2): bonuspickup.h.
 
 // The global game state at 0x53e3c0 (sGameState): terrain.h.
 

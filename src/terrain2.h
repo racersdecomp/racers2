@@ -161,6 +161,11 @@ public:
 	virtual int VTable0x50() { return 0; }
 
 	int GetCornerPoints(int p_x, int p_z, float* p_out);             // the four corners of a cell
+	Vector* GetPmin(Vector* p_out);  // 0x4c4140 bounds minimum (terrainquery.cpp)
+	Vector* GetPmax(Vector* p_out);  // 0x4c41a0 bounds maximum
+	int GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b); // 0x4c4200 the terrain surface under a point
+	void BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int p_b);  // 0x4c4cb0
+	int RayOccluded(float* p_a, float* p_end, float* p_t, float* p_out1, float* p_out2); // 0x4d6160 (occlusion.cpp)
 	int BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
 	void FUN_004c4970(scTerrain* p_hull, int p_nx, int p_nz, float p_unused);
 	void BuildCollisionMesh(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY);
