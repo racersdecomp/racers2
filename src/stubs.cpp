@@ -115,12 +115,6 @@
 // GLOBAL: LEGORACERS2 0x53ef20
 extern const char g_unk0x53ef20[] = "Saved Games";
 
-// FUNCTION: LEGORACERS2 0x401410
-cTypeId::cTypeId(int p_category)
-{
-	m_id = p_category << 8;
-}
-
 // FUNCTION: LEGORACERS2 0x486a70 FOLDED
 int cLegoRacer2Application::VTable0x7c()
 {
