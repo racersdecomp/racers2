@@ -93,9 +93,6 @@ extern cKillSphereSupervisorFactory g_killSphereSupervisorFactory;
 // strings of the functions before it (D14).
 extern cAISectionFactory g_aiSectionFactory;
 
-// GLOBAL: LEGORACERS2 0x679ba8
-cAIQuadFactory g_aiQuadFactory = cAIQuadFactory("cAIQuad");
-
 // Defined further down, where the original has its initialiser 0x4b6c60: its name string follows the
 // strings of the functions before it (D14).
 extern cAISupervisorFactory g_aiSupervisorFactory;
@@ -1231,6 +1228,9 @@ cObject* cAISectionFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 
 	return new cAISection(p_desc);
 }
+
+// GLOBAL: LEGORACERS2 0x679ba8
+cAIQuadFactory g_aiQuadFactory = cAIQuadFactory("cAIQuad");
 
 // FUNCTION: LEGORACERS2 0x4b6d90
 cObject* cAIQuadFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)

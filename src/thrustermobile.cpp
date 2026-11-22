@@ -179,14 +179,14 @@ public:
 	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
 };
 
-// GLOBAL: LEGORACERS2 0x56f6e0
-cThrusterMobileFactory g_thrusterMobileFactory;
-
-// GLOBAL: LEGORACERS2 0x543518
-cObjectFactory* g_unk0x543518 = &g_thrusterMobileFactory;
-
 // FUNCTION: LEGORACERS2 0x4522f0
 cObject* cThrusterMobileFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	return new cThrusterMobile((sThrusterMobileDesc*) p_desc);
 }
+
+// GLOBAL: LEGORACERS2 0x56f6e0
+cThrusterMobileFactory g_thrusterMobileFactory;
+
+// GLOBAL: LEGORACERS2 0x543518
+cObjectFactory* g_unk0x543518 = &g_thrusterMobileFactory;

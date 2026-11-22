@@ -299,14 +299,14 @@ void FUN_00478a70(sVec3* p_out, const sVec3* p_axis)
 	p_out->FUN_004a4c80();
 }
 
-// GLOBAL: LEGORACERS2 0x5726c8
-cLaserFactory g_laserFactory = cLaserFactory("cLaser");
-
-// GLOBAL: LEGORACERS2 0x5478ec
-cObjectFactory* g_unk0x5478ec = &g_laserFactory;
-
 // FUNCTION: LEGORACERS2 0x478b60
 cObject* cLaserFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 {
 	return new cLaser((sLaserDesc*) p_desc);
 }
+
+// GLOBAL: LEGORACERS2 0x5726c8
+cLaserFactory g_laserFactory = cLaserFactory("cLaser");
+
+// GLOBAL: LEGORACERS2 0x5478ec
+cObjectFactory* g_unk0x5478ec = &g_laserFactory;
