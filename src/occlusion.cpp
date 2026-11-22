@@ -1524,10 +1524,12 @@ int sUnk0x4faef0Owner::FUN_004d6160(float* p_a, float* p_end, float* p_t, float*
 			g_unk0x67baf0.m_y * g_unk0x67baf0.m_y < 0.00001f) {
 		return 0;
 	}
-	float scaleX = 1.0f / TERRAIN_FLOAT(this, 0x138);
-	float scaleZ = 1.0f / TERRAIN_FLOAT(this, 0x140);
+	cTerrain2* terrain = (cTerrain2*) this;
+	float scaleX = 1.0f / terrain->m_scaleX;
+	float scaleZ = 1.0f / terrain->m_scaleZ;
 	float az = p_a[2];
-	FUN_004f88f0(p_a[0] * scaleX + TERRAIN_FLOAT(this, 0x164), az * scaleZ + TERRAIN_FLOAT(this, 0x168),
+	float ax = p_a[0];
+	FUN_004f88f0(ax * scaleX + TERRAIN_FLOAT(this, 0x164), az * scaleZ + TERRAIN_FLOAT(this, 0x168),
 		g_unk0x67baf0.m_x * scaleX, g_unk0x67baf0.m_z * scaleZ, TERRAIN_INT(this, 0x15c), TERRAIN_INT(this, 0x160),
 		FUN_004d60e0);
 	return g_unk0x67ba68;
