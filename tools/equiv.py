@@ -736,7 +736,9 @@ class Ins:
         for o in self.ops:
             if o.type == cx.X86_OP_MEM and o.mem.segment == 0 and self.disp_size == 4:
                 d = u32(o.mem.disp)
-                if d > 0x10000 and (o.mem.base == 0 or o.mem.index == 0):
+                # base + index*s + disp: a disp from 0x400000 is an image address too (tools19: 0x402470
+                # `mov byte [ecx+edx*2+0x553640], 1` stayed unpaired, so ours stored into its own copy)
+                if d > 0x10000 and (o.mem.base == 0 or o.mem.index == 0) or d >= 0x400000 and d < 0x80000000:
                     self.absv.append((d, "[abs]" if o.mem.base == 0 and o.mem.index == 0 else "[r+abs]", self.disp_offset))
             elif o.type == cx.X86_OP_IMM and self.imm_size == 4 and self.kind not in ("call", "jmp", "jcc"):
                 v = u32(o.imm)
@@ -1069,7 +1071,7 @@ def pair_operands(model, ours, orig):
     # operand (WhorlPoints + 4, CirclePoints + 0x360: localstatics.py), so such an operand is translated as
     # orig base + addend, whatever object its VALUE happens to fall in (our function-local statics are contiguous,
     # the original's are not: one of our addresses can be one array's end and the next one's start). The orig
-    # base: a // GLOBAL: annotation of the static; else the paired entity at our symbol's start; else the aligned
+    # base: a // GLOBAL: annotation of the static; else the paired entity that starts at our symbol; else the aligned
     # original operands, when every one of them implies the same base (if they disagree the pairing is
     # inconsistent: the function is not tested, see ours.pair_conflicts).
     ssites = dict(m.statics.sites(ours.addr, ours.size))
@@ -1086,7 +1088,10 @@ def pair_operands(model, ours, orig):
                 ssites.pop(a + off)     # read-only statics (a unit's c_pi) keep the old by-value treatment
                 continue
             if sym not in ent_base:
-                ent_base[sym] = m.tr(sa) if m.tr_data(sa) is not None else None
+                # only an entity that STARTS at our symbol names it: one that merely covers sa is another static
+                # (0x4b8250: our NullData inside reccmp's s_679d2e, 4 bytes before its original 0x679d34)
+                i_ = bisect.bisect_right(m.rstarts, sa) - 1
+                ent_base[sym] = m.ranges[i_][2] if i_ >= 0 and m.ranges[i_][0] == sa else None
             ov = site_al.get(a + off)
             if ov is not None:
                 cand[sym][(ov - add) & 0xFFFFFFFF] += 1
