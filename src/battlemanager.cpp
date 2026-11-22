@@ -4,12 +4,12 @@
 // Derived constants of this unit (loaded from this unit's .rdata, not folded). They come before the
 // "noname" / 1 / 0.5 / 1 / 0.25 initialisers of gamestatics.h, which a header below pulls in.
 // GLOBAL: LEGORACERS2 0x52f428
-static const float g_unkEight = 0.8f;
-static float g_unkBlend = g_unkEight * 3.0f - g_unkEight;
+static const float g_bmEight = 0.8f;
+static float g_bmBlend = g_bmEight * 3.0f - g_bmEight;
 // GLOBAL: LEGORACERS2 0x52f42c
-static const float g_unkQuarter0 = 0.25f;
+static const float g_bmQuarter = 0.25f;
 // GLOBAL: LEGORACERS2 0x554250
-static float g_unkInvQuarter0 = 1.0f / g_unkQuarter0;
+static float g_bmInvQuarter = 1.0f / g_bmQuarter;
 
 #include "aiinput.h"
 #include "aisupervisor.h"

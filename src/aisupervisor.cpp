@@ -1,3 +1,15 @@
+#include "maths.h"
+
+// Derived constants of this unit (loaded from its .rdata, not folded), before the statics of gamestatics.h.
+// GLOBAL: LEGORACERS2 0x5318a4
+static const float g_aisupEight = 0.8f;
+// GLOBAL: LEGORACERS2 0x56eb88
+static float g_aisupBlend = g_aisupEight * 3.0f - g_aisupEight;
+// GLOBAL: LEGORACERS2 0x5318a8
+static const float g_aisupQuarter = 0.25f;
+// GLOBAL: LEGORACERS2 0x56eb80
+static float g_aisupInvQuarter = 1.0f / g_aisupQuarter;
+
 #include "aisupervisor.h"
 #include "inputstate.h"
 inline void sAIAnalog::FUN_004b92b0(const sAIInput* p_state) { ((sInputDeviceRecord*) this)->FUN_004b92b0((const sRawInput*) p_state); }

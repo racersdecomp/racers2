@@ -15,12 +15,6 @@ static const float c_pi = 3.1415927f;
 // 0x67bb5c, pi at 0x536b20), and 0x4d7830 (jmp thunk) / 0x4d7840, the construction of
 // g_unk0x67bb40 (cSpinnerFactory has no destructor, so there is no atexit).
 
-// GLOBAL: LEGORACERS2 0x67bb40
-cSpinnerFactory g_unk0x67bb40;
-
-// GLOBAL: LEGORACERS2 0x54accc
-cObjectFactory* g_unk0x54accc = &g_unk0x67bb40;
-
 // g_unk0x5790d0 (stubs.h, declared int) is the frame time as a float.
 #define FRAME_TIME (*(float*) &g_unk0x5790d0)
 
@@ -141,6 +135,12 @@ int cSpinner::VTable0x18(float p_dt)
 
 	return 1;
 }
+
+// GLOBAL: LEGORACERS2 0x67bb40
+cSpinnerFactory g_unk0x67bb40;
+
+// GLOBAL: LEGORACERS2 0x54accc
+cObjectFactory* g_unk0x54accc = &g_unk0x67bb40;
 
 // FUNCTION: LEGORACERS2 0x4d7860
 cObject* cSpinnerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
