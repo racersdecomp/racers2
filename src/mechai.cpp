@@ -136,9 +136,9 @@ void cMechAIObject::VTable0x50()
 	m_unk0x2a4 = 1;
 	m_tick = 1;
 	m_unk0x254 = scaled + f;
-	m_speed = 0.0f;
 	m_unk0x2c0 = 0.0f;
 	m_unk0x2ac = 0;
+	m_speed = 0.0f;
 	m_unk0x2c4 = 0;
 	m_unk0x2b8 = 0.0f;
 	m_unk0x2d8 = 0.0f;
