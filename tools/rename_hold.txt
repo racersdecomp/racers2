@@ -4,7 +4,6 @@ cMobileBody        # -> cMobilePhysics: name only in comments; same entity (rena
 sVec3              # -> Vector: name only in comments; vec3init.h's ctor-bearing vector is a second model of PS2 Vector
 sQuat              # -> Quaternion: name only in comments; light.h's ctor-bearing quaternion is a second model
 sMatrix33          # -> Matrix: name only in comments
-cUnk0x5368e0       # -> cReactiveForceObject: name only in its own comment (same type)
 cCutscene          # -> cEventList (CLASH): eventlist.h cEventList has the same size 0xae0; merge (UNVERIFIED)
 cCinematicTarget   # -> cCinematicCamera (CLASH, tier C, 1 vote): ours is right (factory string), the pair is wrong
 sWeaponPickupHook  # -> cWeaponPickup (CLASH, tier C): placeholder callee; its method belongs in cWeaponPickup
