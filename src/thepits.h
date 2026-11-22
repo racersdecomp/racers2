@@ -13,7 +13,7 @@ public:
 	cThePits(sObjectDesc* p_desc);
 	~cThePits();
 	virtual void FUN_004a2f10();
-	virtual void FUN_004a2fe0();
+	virtual void ShutDownObject();
 	virtual int VTable0x50(); // size of the object
 	virtual int VTable0x34(sContact* p_contact);
 };

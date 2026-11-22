@@ -180,7 +180,7 @@ cGameManager::~cGameManager()
 // The shared empty function 0x479030; the original calls it on some freshly built objects.
 inline void FUN_inline_GmEmpty(void* p_this)
 {
-	((cSecondaryEffectsManager*) p_this)->cSecondaryEffectsManager::FUN_004aa790();
+	((cSecondaryEffectsManager*) p_this)->cSecondaryEffectsManager::Render();
 }
 
 // `delete` of an object whose (out-of-line, empty) destructor is the shared function 0x479030.
@@ -371,7 +371,7 @@ int cBodypartManager::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x407f40
-void cGameManager::FUN_004a2fe0()
+void cGameManager::ShutDownObject()
 {
 	sGmTextList* list = m_unk0xd8;
 	if (list) {
@@ -382,7 +382,7 @@ void cGameManager::FUN_004a2fe0()
 
 	FUN_0045f6c0();
 	if (m_unk0x9bdc) {
-		m_unk0x9bdc->FUN_004a2fe0();
+		m_unk0x9bdc->ShutDownObject();
 		delete m_unk0x9bdc;
 		m_unk0x9bdc = 0;
 	}
@@ -404,13 +404,13 @@ void cGameManager::FUN_004a2fe0()
 	}
 
 	if (m_unk0xc8) {
-		m_unk0xc8->FUN_004a2fe0();
+		m_unk0xc8->ShutDownObject();
 		delete m_unk0xc8;
 		m_unk0xc8 = 0;
 	}
 
 	if (m_unk0xb8) {
-		m_unk0xb8->FUN_004a2fe0();
+		m_unk0xb8->ShutDownObject();
 		delete m_unk0xb8;
 		m_unk0xb8 = 0;
 	}
@@ -422,55 +422,55 @@ void cGameManager::FUN_004a2fe0()
 	}
 
 	if (m_unk0xb0) {
-		m_unk0xb0->FUN_004a2fe0();
+		m_unk0xb0->ShutDownObject();
 		delete m_unk0xb0;
 		m_unk0xb0 = 0;
 	}
 
 	if (m_unk0xa8) {
-		m_unk0xa8->FUN_004a2fe0();
+		m_unk0xa8->ShutDownObject();
 		delete m_unk0xa8;
 		m_unk0xa8 = 0;
 	}
 
 	if (m_unk0x98) {
-		m_unk0x98->FUN_004a2fe0();
+		m_unk0x98->ShutDownObject();
 		delete m_unk0x98;
 		m_unk0x98 = 0;
 	}
 
 	if (m_unk0x94) {
-		m_unk0x94->FUN_004a2fe0();
+		m_unk0x94->ShutDownObject();
 		delete m_unk0x94;
 		m_unk0x94 = 0;
 	}
 
 	if (m_unk0x84) {
-		m_unk0x84->FUN_004a2fe0();
+		m_unk0x84->ShutDownObject();
 		delete m_unk0x84;
 		m_unk0x84 = 0;
 	}
 
 	if (m_unk0x80) {
-		m_unk0x80->FUN_004a2fe0();
+		m_unk0x80->ShutDownObject();
 		delete m_unk0x80;
 		m_unk0x80 = 0;
 	}
 
 	if (m_unk0xc4) {
-		m_unk0xc4->FUN_004a2fe0();
+		m_unk0xc4->ShutDownObject();
 		delete m_unk0xc4;
 		m_unk0xc4 = 0;
 	}
 
 	if (m_unk0xc0) {
-		m_unk0xc0->FUN_004a2fe0();
+		m_unk0xc0->ShutDownObject();
 		delete m_unk0xc0;
 		m_unk0xc0 = 0;
 	}
 
 	if (m_unk0x78) {
-		m_unk0x78->FUN_004a2fe0();
+		m_unk0x78->ShutDownObject();
 		delete m_unk0x78;
 		m_unk0x78 = 0;
 	}
@@ -487,7 +487,7 @@ void cGameManager::FUN_004a2fe0()
 	}
 
 	if (m_unk0x9c) {
-		m_unk0x9c->FUN_004a2fe0();
+		m_unk0x9c->ShutDownObject();
 		delete m_unk0x9c;
 		m_unk0x9c = 0;
 	}
@@ -498,7 +498,7 @@ void cGameManager::FUN_004a2fe0()
 	}
 
 	if (m_unk0x6c) {
-		m_unk0x6c->FUN_004a2fe0();
+		m_unk0x6c->ShutDownObject();
 		delete m_unk0x6c;
 		m_unk0x6c = 0;
 	}
@@ -515,7 +515,7 @@ void cGameManager::FUN_004a2fe0()
 		m_unk0x74 = 0;
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x4082a0
@@ -748,7 +748,7 @@ void cGameManager::DestroyWorld()
 {
 	m_unk0x94->FUN_00439030();
 	if (m_unk0xdc) {
-		m_unk0xdc->FUN_004a2fe0();
+		m_unk0xdc->ShutDownObject();
 		delete m_unk0xdc;
 		m_unk0xdc = 0;
 	}
@@ -921,13 +921,13 @@ void cGameManager::FUN_004091a0()
 void cGameManager::DestroyInGameManagers()
 {
 	if (m_unk0xd0) {
-		m_unk0xd0->FUN_004a2fe0();
+		m_unk0xd0->ShutDownObject();
 		delete m_unk0xd0;
 		m_unk0xd0 = 0;
 	}
 
 	if (m_unk0xbc) {
-		m_unk0xbc->FUN_004a2fe0();
+		m_unk0xbc->ShutDownObject();
 		delete m_unk0xbc;
 		m_unk0xbc = 0;
 	}
@@ -936,19 +936,19 @@ void cGameManager::DestroyInGameManagers()
 	m_unk0x98->DestroyNPCs(m_unk0xe0);
 
 	if (m_unk0xa0) {
-		m_unk0xa0->FUN_004a2fe0();
+		m_unk0xa0->ShutDownObject();
 		delete m_unk0xa0;
 		m_unk0xa0 = 0;
 	}
 
 	if (m_unk0xac) {
-		m_unk0xac->FUN_004a2fe0();
+		m_unk0xac->ShutDownObject();
 		delete m_unk0xac;
 		m_unk0xac = 0;
 	}
 
 	if (m_unk0xa4) {
-		m_unk0xa4->FUN_004a2fe0();
+		m_unk0xa4->ShutDownObject();
 		delete m_unk0xa4;
 		m_unk0xa4 = 0;
 	}
@@ -1081,7 +1081,7 @@ void cGameManager::FUN_00409550()
 				camera->m_unk0x34c = 0;
 			}
 
-			camera->FUN_004a2fe0();
+			camera->ShutDownObject();
 			delete camera;
 			*slot = 0;
 		}
@@ -1308,10 +1308,10 @@ void cGameManager::DestroyFoyer()
 	}
 
 	CachePlayerExpressions(0);
-	g_gmData->m_unk0x28[0]->FUN_004a2fe0();
+	g_gmData->m_unk0x28[0]->ShutDownObject();
 	delete g_gmData->m_unk0x28[0];
 	g_gmData->m_unk0x28[0] = 0;
-	m_unk0x88->FUN_004a2fe0();
+	m_unk0x88->ShutDownObject();
 	delete m_unk0x88;
 	m_unk0x88 = 0;
 	m_unk0xdc->ShutdownGameObjects();
@@ -1335,7 +1335,7 @@ void cGameManager::DestroyTrack()
 	CachePlayerExpressions(0);
 	for (int i = g_gmData->m_unk0x18 - 1; i >= 0; i--) {
 		if (g_gmData->m_unk0x28[i]) {
-			g_gmData->m_unk0x28[i]->FUN_004a2fe0();
+			g_gmData->m_unk0x28[i]->ShutDownObject();
 			if (g_gmData->m_unk0x28[i]->m_unk0x11c) {
 				operator delete(g_gmData->m_unk0x28[i]->m_unk0x11c);
 			}
@@ -1346,7 +1346,7 @@ void cGameManager::DestroyTrack()
 	}
 
 	FUN_004af2f0(1)->VTable0x1c(-1);
-	m_unk0x88->FUN_004a2fe0();
+	m_unk0x88->ShutDownObject();
 	delete m_unk0x88;
 	m_unk0x88 = 0;
 	m_unk0xdc->ShutdownGameObjects();
@@ -1364,7 +1364,7 @@ void cGameManager::DestroyTrack()
 	m_unk0xdc->FUN_0049b2e0(sName24(name));
 	m_unk0xdc->FUN_0049b2e0(sName24("Static"));
 	if (m_unk0x7c) {
-		m_unk0x7c->FUN_004a2fe0();
+		m_unk0x7c->ShutDownObject();
 		delete m_unk0x7c;
 		m_unk0x7c = 0;
 	}

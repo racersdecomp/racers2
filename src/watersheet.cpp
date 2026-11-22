@@ -179,7 +179,7 @@ void cWaterSheet::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4f75c0
-void cWaterSheet::FUN_004a2fe0()
+void cWaterSheet::ShutDownObject()
 {
 	if ((m_flags & 1) == 0) {
 		g_renderer->UnloadTexture(m_unk0xb0, 1);
@@ -202,7 +202,7 @@ void cWaterSheet::FUN_004a2fe0()
 		}
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x4f7690
@@ -403,7 +403,7 @@ static inline int FUN_inline_WsVisible(cCamera* p_camera, const sVec3* p_pos, fl
 }
 
 // FUNCTION: LEGORACERS2 0x4f8050
-void cWaterSheet::FUN_004aa790()
+void cWaterSheet::Render()
 {
 	if (FUN_inline_WsVisible(gpCurrentCamera, &m_desc.m_pos, m_unk0x68) == 1) {
 		m_unk0xb4 = 1;
@@ -467,7 +467,7 @@ cWaterSheetFactory g_waterSheetFactory = cWaterSheetFactory("cWaterSheet");
 cObjectFactory* g_unk0x54b940 = &g_waterSheetFactory;
 
 // FUNCTION: LEGORACERS2 0x4f8290
-cObject* cWaterSheetFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cWaterSheetFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWaterSheet(p_desc);
 }

@@ -59,13 +59,13 @@ void cLegoUniqueBlocks::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x404420
-void cLegoUniqueBlocks::FUN_004a2fe0()
+void cLegoUniqueBlocks::ShutDownObject()
 {
 	ShutDownUniqueModelBlocks();
 	if (m_collision) {
 		delete m_collision;
 	}
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // Parses one line of a brick list: the model file name (up to ".md2"), the category from the

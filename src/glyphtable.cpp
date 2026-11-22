@@ -59,7 +59,7 @@ sStringDef g_unk0x53fe10[10] = {
 int g_unk0x53fed8 = 10;
 
 // FUNCTION: LEGORACERS2 0x4334c0
-void cUnk0x679b74::FUN_004334c0()
+void cUnk0x679b74::Initialise()
 {
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_glyphStore = (sSpecialGlyph*) mm->GetMemory(NumInitSpecialCharIcons * sizeof(sSpecialGlyph), "Special Char Icons");

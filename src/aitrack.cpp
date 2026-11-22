@@ -128,9 +128,9 @@ void cKillSphere::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4b50a0
-void cKillSphere::FUN_004a2fe0()
+void cKillSphere::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	if (!GetApp()->VTable0x14()) {
 		cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
 		if (supervisor) {
@@ -199,9 +199,9 @@ void cKillBox::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4b52b0
-void cKillBox::FUN_004a2fe0()
+void cKillBox::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	if (!GetApp()->VTable0x14()) {
 		cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
 		if (supervisor) {
@@ -281,22 +281,22 @@ void cKillSphereSupervisor::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4b54c0
-void cKillSphereSupervisor::FUN_004a2fe0()
+void cKillSphereSupervisor::ShutDownObject()
 {
 	int i;
 	for (i = 0; i < 0x40; i++) {
 		if (m_spheres[i]) {
-			m_spheres[i]->FUN_004a2fe0();
+			m_spheres[i]->ShutDownObject();
 		}
 	}
 
 	for (i = 0; i < 0x40; i++) {
 		if (m_boxes[i]) {
-			m_boxes[i]->FUN_004a2fe0();
+			m_boxes[i]->ShutDownObject();
 		}
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x4b5510
@@ -428,7 +428,7 @@ void cAISection::FUN_004a2f10()
 // GLOBAL: LEGORACERS2 0x679c48
 sFileName g_aiQuadModelName = sFileName("Game Data\\Editor Only\\Control Point\\Models\\1 meter white diamond.MD2");
 
-// Material and texture ids of the quad (created by cAIQuad::MakeModel, freed by FUN_004a2fe0).
+// Material and texture ids of the quad (created by cAIQuad::MakeModel, freed by ShutDownObject).
 // GLOBAL: LEGORACERS2 0x679bc4
 short g_aiQuadMaterial;
 
@@ -479,7 +479,7 @@ void cAIQuad::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4b59f0
-void cAIQuad::FUN_004a2fe0()
+void cAIQuad::ShutDownObject()
 {
 	if (GetApp()->VTable0x14() && m_unk0x48) {
 		m_unk0x48->ShutDown();
@@ -488,7 +488,7 @@ void cAIQuad::FUN_004a2fe0()
 		g_renderer->UnloadTexture(g_aiQuadTexture, 1);
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // 10000.0f, the radius of the generated models (also spline.cpp); defined after its users so that
@@ -1200,7 +1200,7 @@ int cAISupervisor::RecurseIPIFBackward(cAISection* p_from, cAISection* p_to, int
 cAISupervisorFactory g_aiSupervisorFactory = cAISupervisorFactory("cAISupervisor");
 
 // FUNCTION: LEGORACERS2 0x4b6c80
-cObject* cAISupervisorFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cAISupervisorFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cAISupervisor(p_desc);
 }
@@ -1221,7 +1221,7 @@ int cAISupervisorFactory::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsig
 cAISectionFactory g_aiSectionFactory = cAISectionFactory("cAISection");
 
 // FUNCTION: LEGORACERS2 0x4b6d20
-cObject* cAISectionFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cAISectionFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -1234,7 +1234,7 @@ cObject* cAISectionFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 cAIQuadFactory g_aiQuadFactory = cAIQuadFactory("cAIQuad");
 
 // FUNCTION: LEGORACERS2 0x4b6d90
-cObject* cAIQuadFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cAIQuadFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cAIQuad(p_desc);
 }
@@ -1243,7 +1243,7 @@ cObject* cAIQuadFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 cKillSphereFactory g_killSphereFactory = cKillSphereFactory("cKillSphere");
 
 // FUNCTION: LEGORACERS2 0x4b6df0
-cObject* cKillSphereFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cKillSphereFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -1256,7 +1256,7 @@ cObject* cKillSphereFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 cKillBoxFactory g_killBoxFactory = cKillBoxFactory("cKillBox");
 
 // FUNCTION: LEGORACERS2 0x4b6ea0
-cObject* cKillBoxFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cKillBoxFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -1269,7 +1269,7 @@ cObject* cKillBoxFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
 cKillSphereSupervisorFactory g_killSphereSupervisorFactory = cKillSphereSupervisorFactory("cKillSphereSupervisor");
 
 // FUNCTION: LEGORACERS2 0x4b6f70
-cObject* cKillSphereSupervisorFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cKillSphereSupervisorFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cKillSphereSupervisor(p_desc);
 }

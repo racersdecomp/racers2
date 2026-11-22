@@ -46,7 +46,7 @@ const float g_terrain2HeightScale = 0.015564915f;
 const float g_terrain2HeightSum = 7.138562f;
 
 // FUNCTION: LEGORACERS2 0x4c81b0
-cObject* cTerrain2Factory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cTerrain2Factory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cTerrain2(p_desc);
 }
@@ -381,7 +381,7 @@ cRenderObject::cRenderObject(cObject* p_owner, const sFileName& p_name, const sV
 }
 
 // FUNCTION: LEGORACERS2 0x4c8f90
-void cTerrain2Unk0x5367f0::FUN_004a9bd0()
+void cTerrain2Unk0x5367f0::Render()
 {
 	sName24 name(m_unk0xe4->m_name.m_name);
 	int handle = TimeBar_Start(name);
@@ -390,9 +390,9 @@ void cTerrain2Unk0x5367f0::FUN_004a9bd0()
 }
 
 // FUNCTION: LEGORACERS2 0x4c8fe0
-void cTerrain2::FUN_004a2fe0()
+void cTerrain2::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	if ((m_flags & 1) == 0) {
 		g_renderer->FUN_004be5e0(this);
 		sTerrainFreed* shell = m_unk0x4a84;

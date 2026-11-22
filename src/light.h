@@ -167,7 +167,7 @@ public:
 	virtual ~cModelAndSpotLight() { DeleteRenderObject(); }
 
 	virtual void FUN_004a2f10();
-	virtual void FUN_004a2fe0();
+	virtual void ShutDownObject();
 	virtual void SetDirection(const sVec3* p_direction);
 
 	sLightQuat m_rotation; // 0xc8

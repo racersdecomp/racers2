@@ -68,7 +68,7 @@ public:
 
 	void FUN_004a2f10();               // slot 4: 0x43f920
 	int VTable0x18(float p_time);      // slot 6: 0x43f9b0
-	void FUN_004a2fe0();               // slot 7: 0x43f970
+	void ShutDownObject();               // slot 7: 0x43f970
 	int VTable0x20();                  // slot 8: 0x4401e0 (also cMobileBody's slot 0x2c)
 	int VTable0x24();                  // slot 9: 0x43ffc0 (also cMobileBody's slot 0x30)
 	int VTable0x50();                  // slot 20: 0x43f910
@@ -112,7 +112,7 @@ public:
 
 	void FUN_004a2f10();               // slot 4: 0x43eb90, build the bricks
 	int VTable0x18(float p_time);      // slot 6: 0x43f430, count down the returning bricks
-	void FUN_004a2fe0();               // slot 7: 0x43f250, release them
+	void ShutDownObject();               // slot 7: 0x43f250, release them
 
 	void FUN_0043f4a0(float p_a);      // take off every brick that is on the car
 	int FUN_0043f4e0(float p_a);       // take off the first brick on the car

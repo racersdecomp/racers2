@@ -97,7 +97,7 @@ void cTextBox::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x437a50
-void cTextBox::FUN_004a2fe0()
+void cTextBox::ShutDownObject()
 {
 	cTextString** text = &m_lineTexts[3];
 	int i = 4;
@@ -126,7 +126,7 @@ void cTextBox::FUN_004a2fe0()
 		i--;
 	} while (i != 0);
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x437ac0
@@ -850,11 +850,11 @@ void cTextBoxManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x438fa0
-void cTextBoxManager::FUN_004a2fe0()
+void cTextBoxManager::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	if (m_boxes[0] != 0) {
-		m_boxes[0]->FUN_004a2fe0();
+		m_boxes[0]->ShutDownObject();
 		delete m_boxes[0];
 		m_boxes[0] = 0;
 	}

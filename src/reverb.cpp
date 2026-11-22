@@ -34,7 +34,7 @@ cReverbAreaFactory g_reverbAreaFactory = cReverbAreaFactory("cReverbArea");
 cObjectFactory* g_unk0x542260 = &g_reverbAreaFactory;
 
 // FUNCTION: LEGORACERS2 0x43ced0
-cObject* cReverbAreaFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cReverbAreaFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -49,7 +49,7 @@ cReverbGatewayFactory g_reverbGatewayFactory = cReverbGatewayFactory("cReverbGat
 cObjectFactory* g_unk0x542264 = &g_reverbGatewayFactory;
 
 // FUNCTION: LEGORACERS2 0x43cf40
-cObject* cReverbGatewayFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cReverbGatewayFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -373,7 +373,7 @@ cReverbInitFactory g_reverbInitFactory = cReverbInitFactory("cReverbInit");
 cObjectFactory* g_unk0x542268 = &g_reverbInitFactory;
 
 // FUNCTION: LEGORACERS2 0x43dd20
-cObject* cReverbInitFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cReverbInitFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cReverbInit(p_desc);
 }
@@ -388,9 +388,9 @@ void cReverbInit::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x43dda0
-void cReverbInit::FUN_004a2fe0()
+void cReverbInit::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	if (g_unk0x5544bc) {
 		g_unk0x5544bc->m_currentEffect = g_unk0x54225c;
 	}

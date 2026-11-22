@@ -100,7 +100,7 @@ public:
 
 	int VTable0x50();
 	void FUN_004a2f10();
-	void FUN_004a2fe0();
+	void ShutDownObject();
 };
 
 // VTABLE: LEGORACERS2 0x530d9c
@@ -108,7 +108,7 @@ class cFoyerStartPosFactory : public cObjectFactory {
 public:
 	cFoyerStartPosFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // The foyer controller: the Game Manager's "Foyer Manager" (m_unk0x84, ctor 0x43a2f0; a small state machine; m_state values: 1 idle, 2 playing a jump cutscene,

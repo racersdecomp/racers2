@@ -18,13 +18,13 @@ HRESULT g_unk0x6e4634;
 
 // The (empty) destructor of cForceEffect is the shared empty function 0x479030 in the original (D4).
 // match-only: our linker does not fold it, so the destructor calls the annotated copy of that function
-// (cSecondaryEffectsManager::FUN_004aa790, secondaryfxmanager.cpp) directly. The real class is included
+// (cSecondaryEffectsManager::Render, secondaryfxmanager.cpp) directly. The real class is included
 // (a local one-slot redeclaration was an ODR conflict, 0x4 vs 0x5c bytes; typeaudit ta2).
 #include "secondaryfxmanager.h"
 
 inline cForceEffect::~cForceEffect()
 {
-	((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::FUN_004aa790();
+	((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render();
 }
 
 // GLOBAL: LEGORACERS2 0x6e47d0

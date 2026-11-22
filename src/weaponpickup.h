@@ -47,8 +47,8 @@ public:
 
 	void FUN_004a2f10();        // slot 4 (0x4892a0): initialise
 	int VTable0x18(float p_time); // slot 6 (0x489600): state machine
-	void FUN_004a2fe0();        // slot 7 (0x4895b0): shut down
-	void FUN_004aa790();        // slot 12 (0x489980; cObject slot 0x30)
+	void ShutDownObject();        // slot 7 (0x4895b0): shut down
+	void Render();        // slot 12 (0x489980; cObject slot 0x30)
 	virtual int VTable0x50();   // slot 20 (0x489250): size
 	virtual int VTable0x34(sContact* p_contact); // cUnk0x54 slot 0x34: forwarder to sWeaponPickupHook::FUN_00489860
 
@@ -70,7 +70,7 @@ class cWeaponPickupFactory : public cObjectFactory {
 public:
 	cWeaponPickupFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 #endif // WEAPONPICKUP_H

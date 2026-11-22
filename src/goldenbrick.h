@@ -44,10 +44,10 @@ public:
 	// m_nodes (one every m_spawnInterval ticks), ages the live ones and runs the fade. Returns 0.
 	int VTable0x18(float p_time);
 	// Slot 7 (0x43b8c0): releases the texture, the sprite slots, the shard models, the model instance and
-	// unregisters from the save game. Starts with cGeneralStatic::FUN_004a2fe0.
-	void FUN_004a2fe0();
+	// unregisters from the save game. Starts with cGeneralStatic::ShutDownObject.
+	void ShutDownObject();
 	// Slot 12 (0x43bce0): draws the six shards, then queues the sprites (VTable0x34) with the renderer.
-	void FUN_004aa790();
+	void Render();
 	// Slot 13 (0x43bee0): the render queue callback; draws the dust sprites (cObject::VTable0x34(int)).
 	void VTable0x34(int p_a);
 	// Slot 20 (0x43b540): returns 0x128.
@@ -93,7 +93,7 @@ class cGoldenBrickFactory : public cObjectFactory {
 public:
 	cGoldenBrickFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // 0x43b4b0
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x43b4b0
 };
 
 extern cGoldenBrickFactory g_goldenBrickFactory; // 0x56cbd0

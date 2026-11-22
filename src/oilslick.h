@@ -75,13 +75,13 @@ public:
 	cWeaponOilslick(sGeneralMobileDesc* p_desc); // 0x488970
 
 	void FUN_004a2f10();                 // slot 4: 0x4889f0
-	void FUN_004a2fe0();                 // slot 7: 0x485f90 (shared with cWeaponIcespikes)
+	void ShutDownObject();                 // slot 7: 0x485f90 (shared with cWeaponIcespikes)
 	int VTable0x18(float p_dt);          // slot 6: 0x488bb0
 	virtual int VTable0x50();            // 0x4889e0
 	virtual void VTable0x58(int p_a);    // 0x488b00
 	virtual void VTable0x5c();           // 0x488b20
 	virtual void VTable0x60();           // 0x488b70
-	void FUN_004aa790();                 // slot 12: 0x488d60
+	void Render();                 // slot 12: 0x488d60
 
 	int FUN_00488d90();
 

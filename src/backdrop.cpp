@@ -29,22 +29,22 @@ void cSecondaryBackGroundManager::FUN_004267e0()
 	m_current = -1;
 	m_target = -1;
 	m_previous = -1;
-	m_created = 0;
+	m_TexturesLoaded = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x426800
 void cSecondaryBackGroundManager::FUN_00426800()
 {
-	if (m_created) {
+	if (m_TexturesLoaded) {
 		g_unk0x554488->RemoveSecondaryBackGroundTextures();
-		m_created = 0;
+		m_TexturesLoaded = 0;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x426820
 void cSecondaryBackGroundManager::Update(float p_dt)
 {
-	if (m_mode != 0 && m_created != 0) {
+	if (m_mode != 0 && m_TexturesLoaded != 0) {
 		if (m_mode == 2) {
 			m_target = FUN_00426c00();
 		}
@@ -111,8 +111,8 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 // FUNCTION: LEGORACERS2 0x426a30
 void cSecondaryBackGroundManager::Begin()
 {
-	if (m_created == 0) {
-		m_created = 1;
+	if (m_TexturesLoaded == 0) {
+		m_TexturesLoaded = 1;
 		g_unk0x554488->LoadSecondaryBackGroundTextures();
 		sSpriteDescPod desc;
 		*(sVec2*) &desc.m_rect[0] = sVec2(0.0f, 0.0f);
@@ -139,14 +139,14 @@ void cSecondaryBackGroundManager::Begin()
 // FUNCTION: LEGORACERS2 0x426b60
 void cSecondaryBackGroundManager::End()
 {
-	if (m_created) {
+	if (m_TexturesLoaded) {
 		for (int i = 7; i >= 0; i--) {
 			if (m_sprites[i]) {
 				m_sprites[i]->Free();
 				m_sprites[i] = 0;
 			}
 		}
-		m_created = 0;
+		m_TexturesLoaded = 0;
 		g_unk0x554488->RemoveSecondaryBackGroundTextures();
 	}
 }

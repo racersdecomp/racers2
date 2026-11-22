@@ -219,8 +219,8 @@ public:
 
 	virtual void FUN_004a2f10();           // 0x4fd730
 	virtual int VTable0x18(float p_time);  // 0x4fda30
-	virtual void FUN_004a2fe0();           // 0x4fdc10
-	virtual void FUN_004aa790();           // 0x4fdb20
+	virtual void ShutDownObject();           // 0x4fdc10
+	virtual void Render();           // 0x4fdb20
 	virtual void VTable0x34(int p_a);      // 0x4fdbd0
 
 	cLightningThread m_unk0x058[4];   // 0x058
@@ -237,7 +237,7 @@ class cLightningFactory : public cObjectFactory {
 public:
 	cLightningFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // 0x4fdce0
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x4fdce0
 };
 
 #endif // LIGHTNING_H

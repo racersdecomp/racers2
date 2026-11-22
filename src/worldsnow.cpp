@@ -619,7 +619,7 @@ int cWorldSnowManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x46ead0
-void cWorldSnowManager::FUN_004aa790()
+void cWorldSnowManager::Render()
 {
 	int i;
 	for (i = 0; i < m_count; i++) {
@@ -628,7 +628,7 @@ void cWorldSnowManager::FUN_004aa790()
 }
 
 // FUNCTION: LEGORACERS2 0x46eb00
-void cWorldSnowManager::FUN_004a2fe0()
+void cWorldSnowManager::ShutDownObject()
 {
 	int i;
 	for (i = m_count - 1; i >= 0; i--) {
@@ -637,7 +637,7 @@ void cWorldSnowManager::FUN_004a2fe0()
 			delete m_snow[i];
 		}
 	}
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // 0x46eb40 / 0x46eb50: compiler-generated static initialiser of the factory below.
@@ -648,7 +648,7 @@ cWorldSnowFactory g_worldSnowFactory = cWorldSnowFactory("cWorldSnow");
 cObjectFactory* g_unk0x54714c = &g_worldSnowFactory;
 
 // FUNCTION: LEGORACERS2 0x46eb70
-cObject* cWorldSnowFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cWorldSnowFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWorldSnowManager(p_desc);
 }

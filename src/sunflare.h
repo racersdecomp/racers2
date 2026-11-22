@@ -35,8 +35,8 @@ public:
 
 	void FUN_004a2f10();           // 0x46ec10 init: textures, 22 sprites
 	int VTable0x18(float p_time);  // 0x46f0a0 update: fade the flare in and out
-	void FUN_004a2fe0();           // 0x46f670 shut down
-	void FUN_004aa790();           // 0x46f130 draw
+	void ShutDownObject();           // 0x46f670 shut down
+	void Render();           // 0x46f130 draw
 
 	sQuat m_rot;                   // 0x58 orientation of the sun
 	float m_maxFade;               // 0x68
@@ -54,7 +54,7 @@ class cSunFlareFactory : public cObjectFactory {
 public:
 	cSunFlareFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 #endif // SUNFLARE_H

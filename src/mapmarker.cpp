@@ -27,7 +27,7 @@ cMapMarkerFactory g_mapMarkerFactory = cMapMarkerFactory("cMapMarker");
 cObjectFactory* g_unk0x53fb90 = &g_mapMarkerFactory;
 
 // FUNCTION: LEGORACERS2 0x42d1e0
-cObject* cMapMarkerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cMapMarkerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;

@@ -87,8 +87,8 @@ public:
 
 	void FUN_004a2f10();          // slot 4 (0x46e9b0): create the cSnows
 	int VTable0x18(float p_time); // slot 6 (0x46d6f0 in the rain unit, same code): update them
-	void FUN_004a2fe0();          // slot 7 (0x46eb00): destroy them
-	void FUN_004aa790();          // slot 12 (0x46ead0, shared with the rain): queue them for drawing
+	void ShutDownObject();          // slot 7 (0x46eb00): destroy them
+	void Render();          // slot 12 (0x46ead0, shared with the rain): queue them for drawing
 
 	cWorldSnow* m_snow[4];       // 0x58
 	int m_count;            // 0x68
@@ -100,7 +100,7 @@ class cWorldSnowFactory : public cObjectFactory {
 public:
 	cWorldSnowFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // 0x46eb70
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x46eb70
 };
 
 extern cWorldSnowFactory g_worldSnowFactory; // 0x571ba0

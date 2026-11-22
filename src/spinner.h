@@ -78,7 +78,7 @@ class cSpinnerFactory : public cObjectFactory {
 public:
 	cSpinnerFactory() : cObjectFactory("cSpinner") {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc); // vtable+0x04
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // vtable+0x04
 };
 
 #endif // SPINNER_H

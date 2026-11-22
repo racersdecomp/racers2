@@ -30,7 +30,7 @@ void cGeneralStatic::FUN_004a2f10()
 class cGeneralStaticFactory : public cObjectFactory {
 public:
 	cGeneralStaticFactory(const char* p_name) : cObjectFactory(p_name) {}
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x578c18
@@ -55,7 +55,7 @@ cObjectFactory* g_unk0x549a74 = &g_generalStaticFactory;
 cObjectFactory* g_unk0x549a78 = &g_mergedGeneralStaticFactory;
 
 // FUNCTION: LEGORACERS2 0x4a3e60
-cObject* cGeneralStaticFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cGeneralStaticFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;

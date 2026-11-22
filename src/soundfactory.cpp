@@ -16,7 +16,7 @@ cSoundFactory g_soundFactory = cSoundFactory("Sound");
 cObjectFactory* g_unk0x54b9cc = &g_soundFactory;
 
 // FUNCTION: LEGORACERS2 0x4ff930
-cObject* cSoundFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cSoundFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	char* name = (char*) p_desc + 0x34;
 

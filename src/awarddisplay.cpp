@@ -18,7 +18,7 @@ cAwardDisplayFactory g_awardDisplayFactory = cAwardDisplayFactory("cAwardDisplay
 cObjectFactory* g_unk0x541b64 = &g_awardDisplayFactory;
 
 // FUNCTION: LEGORACERS2 0x439120
-cObject* cAwardDisplayFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cAwardDisplayFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cAwardDisplay(p_desc);
 }
@@ -49,10 +49,10 @@ void cAwardDisplay::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x439250
-void cAwardDisplay::FUN_004a2fe0()
+void cAwardDisplay::ShutDownObject()
 {
 	m_unk0x48->m_unk0x08 = (sUnk0x48Inner*) m_model1;
-	((cGeneralMobile*) this)->cGeneralMobile::FUN_004a2fe0(); // the original shares 0x4bcef0 with cGeneralMobile
+	((cGeneralMobile*) this)->cGeneralMobile::ShutDownObject(); // the original shares 0x4bcef0 with cGeneralMobile
 	ModelTracker.DeleteModel(m_model2);
 	ModelTracker.DeleteModel(m_model1);
 }

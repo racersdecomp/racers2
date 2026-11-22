@@ -178,7 +178,7 @@ struct sCameraFrustum {
 	int FUN_004a74b0(const sVec3* p_pos, float p_radius); // model.cpp
 	int IsSphereInside(const sVec3* p_pos, float p_radius); // objectrender.cpp
 
-	// Inline copy of IsSphereInside as written in the real function (x, y, z evaluation order; used by cWaterFall::FUN_004aa790).
+	// Inline copy of IsSphereInside as written in the real function (x, y, z evaluation order; used by cWaterFall::Render).
 	int FUN_inline_IsVisibleXYZ(const sVec3* p_pos, float p_radius)
 	{
 		p_radius = -p_radius;
@@ -241,9 +241,9 @@ public:
 	cCamera(sCameraDesc* p_desc);
 	~cCamera();
 
-	void FUN_004a3010(int p_pos, int p_rot); // vtable+0x04: set position and rotation
+	void StoreSubFrameState(int p_pos, int p_rot); // vtable+0x04: set position and rotation
 	void FUN_004a2f10();                     // vtable+0x10
-	void FUN_004a2fe0();                     // vtable+0x1c
+	void ShutDownObject();                     // vtable+0x1c
 	int VTable0x20();                        // vtable+0x20 (also slot 0x2c of the body)
 	int VTable0x40();                        // vtable+0x40
 
@@ -304,7 +304,7 @@ class cCameraFactory : public cObjectFactory {
 public:
 	cCameraFactory() : cObjectFactory("cCamera") {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 	int VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p_dV);
 };
 

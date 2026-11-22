@@ -85,9 +85,9 @@ public:
 	void FUN_004700b0(int p_index);  // remove an entry (the last one takes its place)
 
 	// Init and shut down: both 0x479030, the shared bare ret (annotated as
-	// cSecondaryEffectsManager::FUN_004aa790), so they call that copy (effectsmanager.cpp).
-	void FUN_00479030a() { ((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::FUN_004aa790(); }
-	void FUN_00479030b() { ((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::FUN_004aa790(); }
+	// cSecondaryEffectsManager::Render), so they call that copy (effectsmanager.cpp).
+	void FUN_00479030a() { ((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render(); }
+	void FUN_00479030b() { ((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render(); }
 
 	sUnk0x684Item m_items[32]; // 0x000
 	int m_count;               // 0x680

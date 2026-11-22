@@ -198,13 +198,13 @@ void cBrickManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x401420
-void cBrickManager::FUN_004a2fe0()
+void cBrickManager::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	ShutDownGrid();
 	for (int i = 8; i >= 0; i--) {
 		for (int j = 3; j >= 0; j--) {
-			m_pegs[i][j]->FUN_004a2fe0();
+			m_pegs[i][j]->ShutDownObject();
 			delete m_pegs[i][j];
 		}
 	}

@@ -119,9 +119,9 @@ int cBoulderSpitter::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x46fa20
-void cBoulderSpitter::FUN_004a2fe0()
+void cBoulderSpitter::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	ModelTracker.DeleteModel(m_model);
 	m_model = 0;
 }
@@ -130,7 +130,7 @@ void cBoulderSpitter::FUN_004a2fe0()
 cBoulderSpitterFactory g_boulderSpitterFactory = cBoulderSpitterFactory("cBoulderSpitter");
 
 // FUNCTION: LEGORACERS2 0x46fa80
-cObject* cBoulderSpitterFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cBoulderSpitterFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cBoulderSpitter(p_desc);
 }

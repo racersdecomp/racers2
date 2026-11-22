@@ -30,7 +30,7 @@ class cLegoCarFactory : public cObjectFactory {
 public:
 	cLegoCarFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // Parameter block of a car type, pointed to by the description (0x104): a polymorphic object
@@ -187,7 +187,7 @@ public:
 	void FUN_004c80d0();        // cCar's slot 19 body (0x4c80d0, in car.cpp's unit; not decompiled)
 	void FUN_00445990(int p_a); // slot 4 (0x10): contact response, not matched (STUB)
 	void VTable0x4c();          // 0x4449a0
-	void FUN_00444a00(sLegoCarContact* p_contact, void* p_impact); // slot 15 (0x3c)
+	void CollisionCallBack(sLegoCarContact* p_contact, void* p_impact); // slot 15 (0x3c)
 	int VTable0x34(int p_a);    // 0x444d30
 };
 
@@ -249,8 +249,8 @@ public:
 	void VTable0x54(float p_value);   // 0x4449e0
 	int VTable0x50(); // 0x440950
 
-	void FUN_004a3010(int p_pos, int p_rot); // slot 1: 0x4436e0
-	void FUN_004a2fe0(); // slot 7: 0x4425a0
+	void StoreSubFrameState(int p_pos, int p_rot); // slot 1: 0x4436e0
+	void ShutDownObject(); // slot 7: 0x4425a0
 	int VTable0x20(); // slot 8: 0x4431a0
 	void VTable0x3c(const sName24* p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
 	void ManageTextureAnimation(int p_a, cRenderObject* p_model);

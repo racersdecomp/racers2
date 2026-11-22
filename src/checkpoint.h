@@ -76,7 +76,7 @@ public:
 	virtual int VTable0x50();
 
 	void FUN_004a2f10();
-	void FUN_004a2fe0();
+	void ShutDownObject();
 
 	int FUN_004bbb70(sRacerProgress* p_racer, float p_time, float* p_distSq);
 
@@ -105,7 +105,7 @@ public:
 	virtual int VTable0x50();
 
 	void FUN_004a2f10();
-	void FUN_004a2fe0();
+	void ShutDownObject();
 	int VTable0x18(float p_time);
 
 	sRacerProgress* FUN_inline_Find(cGeneralMobile* p_racer)
@@ -147,7 +147,7 @@ class cCheckPointSupervisorFactory : public cObjectFactory {
 public:
 	cCheckPointSupervisorFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 	int VTable0x08() { return 3; } // 0x4ba110 (shared)
 	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
 };
@@ -157,14 +157,14 @@ class cCheckPointFactory : public cObjectFactory {
 public:
 	cCheckPointFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
 };
 
 #include "secondaryfxmanager.h"
 inline sRacerProgress::~sRacerProgress()
 {
-	((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::FUN_004aa790();
+	((cSecondaryEffectsManager*) this)->cSecondaryEffectsManager::Render();
 }
 
 #endif // CHECKPOINT_H

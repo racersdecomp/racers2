@@ -29,7 +29,7 @@ cObjectFactory* g_unk0x54af24 = &g_layerManagerFactory;
 cLayerManagerFactory g_layerManagerFactory;
 
 // FUNCTION: LEGORACERS2 0x4e6510
-cObject* cLayerManagerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cLayerManagerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cLayerManager(p_desc);
 }

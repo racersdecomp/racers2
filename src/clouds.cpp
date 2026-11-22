@@ -129,7 +129,7 @@ sCloudMesh::sCloudMesh() : m_unk0x00(2), m_unk0x08(0)
 }
 
 // FUNCTION: LEGORACERS2 0x46aea0
-void cClouds::FUN_004a2fe0()
+void cClouds::ShutDownObject()
 {
 	if (m_clouds) {
 		delete m_clouds;
@@ -138,7 +138,7 @@ void cClouds::FUN_004a2fe0()
 	m_clouds = 0;
 	g_renderer->UnloadTexture(m_tex1, 1);
 	g_renderer->UnloadTexture(m_tex0, 1);
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x46af00
@@ -183,7 +183,7 @@ struct sCloudQuat : public sQuat {
 };
 
 // FUNCTION: LEGORACERS2 0x46afd0
-void cClouds::FUN_004aa790()
+void cClouds::Render()
 {
 	float larger = max(m_desc.m_unk0x58, m_desc.m_unk0x5c);
 	float span = m_desc.m_extent - larger;
@@ -256,7 +256,7 @@ cCloudsFactory g_cloudsFactory = cCloudsFactory("cClouds");
 cObjectFactory* g_unk0x546fb8 = &g_cloudsFactory;
 
 // FUNCTION: LEGORACERS2 0x46b2c0
-cObject* cCloudsFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cCloudsFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cClouds(p_desc);
 }

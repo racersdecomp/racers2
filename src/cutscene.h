@@ -205,7 +205,7 @@ public:
 
 	void FUN_004a2f10();          // 0x47f0b0 slot 4: initialise
 	int VTable0x18(float p_time); // 0x47f420 slot 6: update by state
-	void FUN_004a2fe0();          // 0x47f330 slot 7: shut down
+	void ShutDownObject();          // 0x47f330 slot 7: shut down
 
 	int ProcessStateActive(float p_time);
 	int ProcessStateYesNo(float p_time);

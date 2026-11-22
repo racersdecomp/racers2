@@ -105,12 +105,12 @@ void cThrusterMobile::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x4520d0
-void cThrusterMobile::FUN_004a2fe0()
+void cThrusterMobile::ShutDownObject()
 {
-	cGeneralMobile::FUN_004a2fe0();
-	m_unk0x188->FUN_004a2fe0();
+	cGeneralMobile::ShutDownObject();
+	m_unk0x188->ShutDownObject();
 	delete m_unk0x188;
-	m_unk0x184->FUN_004a2fe0();
+	m_unk0x184->ShutDownObject();
 	delete m_unk0x184;
 }
 
@@ -176,11 +176,11 @@ int cThrusterMobile::GetEffectPosition(sVec3* p_out, const char* p_name)
 class cRegisterThrusterMobile : public cObjectFactory {
 public:
 	cRegisterThrusterMobile() : cObjectFactory("cThrusterMobile") {}
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // FUNCTION: LEGORACERS2 0x4522f0
-cObject* cRegisterThrusterMobile::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cRegisterThrusterMobile::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cThrusterMobile((sThrusterMobileDesc*) p_desc);
 }

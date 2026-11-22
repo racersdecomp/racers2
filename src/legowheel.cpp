@@ -337,10 +337,10 @@ void cLegoWheel::FUN_004a2f10()
 // Places the wheel: its position / rotation relative to the car's model, with the car parameters'
 // rotation (0x13c) applied.
 // FUNCTION: LEGORACERS2 0x44bde0
-void cLegoWheel::FUN_004a3010(int p_pos, int p_rot)
+void cLegoWheel::StoreSubFrameState(int p_pos, int p_rot)
 {
 	if (!m_parent) {
-		cObject::FUN_004a3010(p_pos, p_rot);
+		cObject::StoreSubFrameState(p_pos, p_rot);
 		return;
 	}
 
@@ -359,7 +359,7 @@ void cLegoWheel::FUN_004a3010(int p_pos, int p_rot)
 	pos.m_x = pos.m_x + model->m_pos.m_x;
 	pos.m_y = pos.m_y + model->m_pos.m_y;
 	pos.m_z = pos.m_z + model->m_pos.m_z;
-	cObject::FUN_004a3010((int) &pos, (int) &rot);
+	cObject::StoreSubFrameState((int) &pos, (int) &rot);
 }
 
 // Body slot 0x38: a contact with the ground.

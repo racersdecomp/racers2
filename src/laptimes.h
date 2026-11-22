@@ -86,7 +86,7 @@ public:
 	void FUN_004a2f10();           // vtable+0x10: create the timers on first use
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; } // vtable+0x14: 0x403910
-	void FUN_004a2fe0();           // vtable+0x1c: destroy the timers
+	void ShutDownObject();           // vtable+0x1c: destroy the timers
 	virtual int VTable0x50();      // vtable+0x50: size of the object
 
 	cLapTimer* FUN_004c1be0(int p_maxLaps, int p_maxBest); // get a free timer

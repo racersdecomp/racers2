@@ -15,7 +15,7 @@ struct sLocalisationLookup {
 // Localised string table, loaded from one file per language ("Game Data\Text\Lego Strings" with
 // the language's extension appended). File layout (all ints little endian):
 //   int numChars; int charTable[numChars]; int unk; int unk; int numStrings;
-//   records[numStrings] of m_recordSize bytes: key (m_recordSize - 4 chars) + int byte offset;
+//   records[numStrings] of m_StringLookupEntrySize bytes: key (m_StringLookupEntrySize - 4 chars) + int byte offset;
 //   UTF-16 text.
 // The record offsets are converted to UTF-16 character indices into m_strings by LoadLocalisationFile.
 // SIZE 0xd4
@@ -31,15 +31,15 @@ public:
 	void FUN_004b7a60();                                                               // build m_lookup
 
 	char (*m_extensions)[4];       // 0x00 "Localisation - File extension array space"
-	int m_numLanguages;            // 0x04
+	int m_NumFiles;            // 0x04
 	sFileName m_fileName;          // 0x08
-	int m_maxFileSize;             // 0x88 largest file over all languages
+	int m_MaxFileSize;             // 0x88 largest file over all languages
 	int* m_data;                   // 0x8c "Localisation strings buffer", the whole file
 	int m_numStrings;              // 0x90
 	char* m_records;               // 0x94
-	int m_recordSize;              // 0x98
+	int m_StringLookupEntrySize;              // 0x98
 	wchar_t* m_strings;            // 0x9c
-	wchar_t m_notAString[0x18];    // 0xa0 "Not A String", returned for bad indices
+	wchar_t m_NotAString[0x18];    // 0xa0 "Not A String", returned for bad indices
 	sLocalisationLookup* m_lookup; // 0xd0 sorted by key
 };
 

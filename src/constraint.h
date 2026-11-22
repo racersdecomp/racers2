@@ -138,7 +138,7 @@ public:
 	sMatrix33 m_unk0x68;  // 0x68
 	sMatrix33 m_unk0x8c;  // 0x8c inverse of m_unk0x68
 	char m_unk0xb0[0x0c]; // 0xb0
-	int m_unk0xbc;        // 0xbc set to 1 by FUN_004fba30
+	int m_unk0xbc;        // 0xbc set to 1 by PreparePhysics
 };
 
 #endif // CONSTRAINT_H

@@ -330,7 +330,7 @@ void sVec3Ext::FUN_0043f200(const sVec3& p_other)
 // 0x43f240 is the empty destructor registered for s_desc of 0x43eb90 (compiler-generated).
 
 // FUNCTION: LEGORACERS2 0x43f250
-void cCarBrickManager::FUN_004a2fe0()
+void cCarBrickManager::ShutDownObject()
 {
 	int count = m_unk0x5c->m_count;
 	int last = count - 1;
@@ -352,7 +352,7 @@ void cCarBrickManager::FUN_004a2fe0()
 					FUN_004b9870(&handle);
 				}
 				inst->m_unk0x08 = 0;
-				brick->FUN_004a2fe0();
+				brick->ShutDownObject();
 			}
 			offset -= 0x14;
 			slot--;
@@ -360,7 +360,7 @@ void cCarBrickManager::FUN_004a2fe0()
 		} while (remaining != 0);
 	}
 	m_unk0x58->m_unk0x48->m_unk0x08 = 0;
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 	if (m_flags & 0x800000) {
 		m_unk0x58->m_unk0x29c->FUN_004453f0();
 		cCarShellManager* shell = m_unk0x58->m_unk0x29c;
@@ -559,12 +559,12 @@ void cLegoCarBrick::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x43f970
-void cLegoCarBrick::FUN_004a2fe0()
+void cLegoCarBrick::ShutDownObject()
 {
 	if (m_unk0x18c->m_unk0x58->m_unk0x1bc->CanHaveShield() == 1) {
 		g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x48);
 	}
-	cGeneralMobile::FUN_004a2fe0();
+	cGeneralMobile::ShutDownObject();
 }
 
 // The statics of 0x43f9b0 / 0x440070: four quaternions built from constant temporaries.

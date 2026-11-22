@@ -60,7 +60,7 @@ void cScreenPrint::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x45f870
-void cScreenPrint::FUN_004a2fe0()
+void cScreenPrint::ShutDownObject()
 {
 	for (int i = 3; i >= 0; i--) {
 		if (m_texts[i]) {
@@ -68,7 +68,7 @@ void cScreenPrint::FUN_004a2fe0()
 			m_texts[i] = 0;
 		}
 	}
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x45f8a0

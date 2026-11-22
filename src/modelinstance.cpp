@@ -153,7 +153,7 @@ static inline float FUN_inline_ModelRadius(cModel* p_model)
 }
 
 // FUNCTION: LEGORACERS2 0x4a9bd0
-void cRenderObject::FUN_004a9bd0()
+void cRenderObject::Render()
 {
 	if (m_unk0x08) {
 		float d = m_dist;

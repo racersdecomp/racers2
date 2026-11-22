@@ -93,14 +93,14 @@ struct cCinematicOperator {
 	float FUN_0045cd90(float p_dist);
 	float FUN_0045cdb0(float p_unused);
 	int FUN_0045cdc0(float p_dt);
-	int FUN_0045ce20(float p_dt);
-	int FUN_0045ced0(float p_dt);
-	int FUN_0045cf70(float p_dt);
-	int FUN_0045d0a0(float p_dt);
-	int FUN_0045d160(float p_dt);
+	int UpdateShotFixedObject(float p_dt);
+	int UpdateShotFixedPath(float p_dt);
+	int UpdateShotObjectStatic(float p_dt);
+	int UpdateShotObjectObject(float p_dt);
+	int UpdateShotObjectPath(float p_dt);
 	int FUN_0045d270(float p_dt);
-	int FUN_0045d280(float p_dt);
-	int FUN_0045d3b0(float p_dt);
+	int UpdateShotPathObject(float p_dt);
+	int UpdateShotPathPath(float p_dt);
 	float FUN_0045d460(cCineTarget* p_target);
 	void UpdateCamTargetPosition(float p_dt);
 	void FUN_0045d5c0();
@@ -173,7 +173,7 @@ public:
 	cCinematicDirector();
 	~cCinematicDirector();
 	virtual void FUN_004a2f10();
-	virtual void FUN_004a2fe0();
+	virtual void ShutDownObject();
 
 	static cCinematicDirector* Instance();
 	static void FUN_0045ba70();
@@ -181,8 +181,8 @@ public:
 	void SetViewportState(int p_slot, int p_mode);
 	void FUN_0045bca0(int p_slot, float p_value);
 	void FUN_0045bcc0(int p_slot, sCineEntry* p_entry);
-	int FUN_0045bcf0(int p_arg);
-	virtual int VTable0x18(float p_time) { return FUN_0045bcf0(*(int*) &p_time); } // 0x45bcf0
+	int UpdateObject(int p_arg);
+	virtual int VTable0x18(float p_time) { return UpdateObject(*(int*) &p_time); } // 0x45bcf0
 	int GetViewportState(int p_slot);
 
 	cCinematicDirectorImp* m_unk0x58; // 0x58

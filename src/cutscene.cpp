@@ -176,11 +176,11 @@ public:
 };
 
 // FUNCTION: LEGORACERS2 0x47f330
-void cCutscene::FUN_004a2fe0()
+void cCutscene::ShutDownObject()
 {
 	int i;
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 
 	for (i = 11; i >= 0; i--) {
 		m_unk0x6c[i].Shutdown();
@@ -200,7 +200,7 @@ void cCutscene::FUN_004a2fe0()
 	}
 
 	for (i = 1; i >= 0; i--) {
-		m_overlays[i]->FUN_004a2fe0();
+		m_overlays[i]->ShutDownObject();
 		delete m_overlays[i];
 	}
 
@@ -437,7 +437,7 @@ void FUN_0047f910(const char* p_name)
 			return;
 		}
 
-		scene->FUN_004a2fe0();
+		scene->ShutDownObject();
 		delete scene;
 		g_unk0x572f80--;
 	}

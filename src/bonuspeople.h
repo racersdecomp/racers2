@@ -11,7 +11,7 @@ class cSandyBonusGame : public cBonusGameManager {
 public:
 	cSandyBonusGame();          // 0x4985e0
 	virtual ~cSandyBonusGame(); // 0x498630 (body), 0x498610 (deleting)
-	void FUN_004aa790();                  // 0x499450 (cObject slot 0x30)
+	void Render();                  // 0x499450 (cObject slot 0x30)
 	virtual void VTable0x54(int p_flag);  // 0x498640
 	virtual void VTable0x58();            // 0x4986b0
 	virtual void VTable0x60();            // 0x498720

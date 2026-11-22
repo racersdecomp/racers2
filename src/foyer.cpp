@@ -98,7 +98,7 @@ float g_unk0x56cb78 = 1.0f / c_unk0x530c74;
 cFoyerStartPosFactory g_foyerStartPosFactory = cFoyerStartPosFactory("cFoyerStartPos");
 
 // FUNCTION: LEGORACERS2 0x43a200
-cObject* cFoyerStartPosFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cFoyerStartPosFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	if ((p_desc->m_flags & 4) != 4) {
 		p_desc->m_flags |= 4;
@@ -124,13 +124,13 @@ void cFoyerStartPos::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x43a2d0
-void cFoyerStartPos::FUN_004a2fe0()
+void cFoyerStartPos::ShutDownObject()
 {
 	if (g_unk0x55447c) {
 		g_unk0x55447c->FUN_0043a460(this);
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x43a2f0

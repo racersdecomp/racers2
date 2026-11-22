@@ -15,7 +15,7 @@ sSurface* cSurfaceManager::GetSurface(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4e7ec0
-void cSurfaceManager::FUN_004e7ec0()
+void cSurfaceManager::CheatMode_RallySurfaces()
 {
 	for (int i = 0; i < 0x40; i++) {
 		float x = m_table.m_surfaces[i].m_unk0x00;
@@ -33,7 +33,7 @@ int cSurfaceManager::GetSize()
 class cSurfaceManagerFactory : public cObjectFactory {
 public:
 	cSurfaceManagerFactory() : cObjectFactory("cSurfaceManager") {}
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x6843c0
@@ -43,7 +43,7 @@ cSurfaceManagerFactory g_surfaceManagerFactory;
 cObjectFactory* g_unk0x54af40 = &g_surfaceManagerFactory;
 
 // FUNCTION: LEGORACERS2 0x4e7e20
-cObject* cSurfaceManagerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cSurfaceManagerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSurfaceManager(9, (sSurfaceManagerDesc*) p_desc);
 }

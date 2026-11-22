@@ -348,7 +348,7 @@ class cLegoRacer : public cObject {
 public:
 	virtual void FUN_004a2f10();                   // 0x448980 (not done)
 	virtual int VTable0x18(float p_time);          // 0x448fc0 (not done)
-	virtual void FUN_004a2fe0();                   // 0x448f40
+	virtual void ShutDownObject();                   // 0x448f40
 	virtual void VTable0x3c(const sName24* p_name, void* p_data); // 0x44a280 (cObject slot 15): handle a message
 	virtual int VTable0x50();                      // 0x4487a0: size
 	// position
@@ -487,7 +487,7 @@ public:
 	cLegoMechRacer(sObjectDesc* p_desc);        // 0x445ef0
 	virtual void FUN_004a2f10();                   // 0x445f40
 	virtual int VTable0x18(float p_time);          // 0x4461e0
-	virtual void FUN_004a2fe0();                   // 0x446180
+	virtual void ShutDownObject();                   // 0x446180
 	virtual int VTable0x50();                      // 0x445f30
 	virtual void VTable0x5c(sVec3* p_pos, int p_flag); // 0x446640
 	virtual void VTable0x60(sQuat* p_rot, int p_flag); // 0x43e710 (folded with the 0x43e0e0 class's)

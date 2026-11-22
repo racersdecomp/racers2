@@ -63,7 +63,7 @@ const float c_fxSixtieth = 1.0f / 60.0f;
 // The camera at gpCurrentCamera as far as the sprites need it.
 struct sFxCamera {
 	char m_unk0x00[0x58];
-	cFxHostPart m_part; // 0x58
+	cFxHostPart pParticles; // 0x58
 	char m_unk0x5c[0x1cc - 0x5c];
 	int m_unk0x1cc;     // 0x1cc
 };
@@ -1014,7 +1014,7 @@ void cExplosionSmokingDebris::ToggleDebrisObject(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x472d60
-void cFxHost::FUN_004aa790()
+void cFxHost::Render()
 {
 	if (IsVisible() == 1) {
 		cUnk0x48View* inst = (cUnk0x48View*) m_unk0x48;
@@ -1131,7 +1131,7 @@ void cExplosionScreenFlash::VTable0x08()
 			return;
 		}
 
-		sVec3 delta = *camera->m_part.VTable0x14();
+		sVec3 delta = *camera->pParticles.VTable0x14();
 		delta -= m_pos;
 		float length = delta.FUN_inline_LengthSq();
 		if (length > 0.01f) {

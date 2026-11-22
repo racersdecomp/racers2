@@ -85,7 +85,7 @@ class cLegoWheel : public cWheel {
 public:
 	cLegoWheel(sObjectDesc* p_desc); // 0x44b2f0, out of line
 
-	virtual void FUN_004a3010(int p_pos, int p_rot);  // slot 1: 0x44bde0
+	virtual void StoreSubFrameState(int p_pos, int p_rot);  // slot 1: 0x44bde0
 	virtual void FUN_004a2f10();                      // slot 4: 0x44bdc0
 	virtual int VTable0x20();                         // slot 8: 0x44b3d0 (+ thunk 0x44ca10 for cMobileBody slot 0x2c)
 	virtual int VTable0x24();                         // slot 9: 0x44c050 (+ thunk 0x44ca20 for slot 0x30)

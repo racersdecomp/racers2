@@ -17,8 +17,8 @@
 
 // FUNCTION: LEGORACERS2 0x49ae10
 cLegoWorld::cLegoWorld(const char* p_name)
-	: cWorld(*(const sFileName*) p_name), m_numRecords(0), m_layerManager(NULL), m_numObjects(0),
-	  m_numFrames(0)
+	: cWorld(*(const sFileName*) p_name), m_numRecords(0), pLayerManager(NULL), m_numObjects(0),
+	  NumLayerMasksLoaded(0)
 {
 }
 
@@ -36,7 +36,7 @@ void cLegoWorld::FUN_004a2f10()
 	if (!(m_flags & 0x800000)) {
 		int size = GetApp()->VTable0x64() * sizeof(cObject*);
 		m_objects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer List");
-		m_sortedObjects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer sorted List");
+		ppSortedObjects = (cObject**) cMemorySystem::GetMemorySys()->GetMemory(size, "cObject Pointer sorted List");
 	}
 
 	cObject::FUN_004a2f10();
@@ -79,8 +79,8 @@ void cLegoWorld::FUN_004a2f10()
 		}
 	}
 
-	m_recordBuffer = (sGmWorldRecord*) cMemorySystem::GetMemorySys()->GetMemory(fileSize, s_tag);
-	dst = (char*) m_recordBuffer;
+	pWorldFile = (sGmWorldRecord*) cMemorySystem::GetMemorySys()->GetMemory(fileSize, s_tag);
+	dst = (char*) pWorldFile;
 
 	for (next = first; next < end;) {
 		char* record = next;
@@ -111,31 +111,31 @@ void cLegoWorld::FUN_004a2f10()
 
 	cMemorySystem::GetMemorySys()->Free(data);
 
-	m_layerManager = (cLayerManager*) g_objectFactoryList.ObjectFactory(
+	pLayerManager = (cLayerManager*) g_objectFactoryList.ObjectFactory(
 		layerRecord->m_header.m_name.m_name,
 		layerDescSize,
 		layerDesc,
 		1
 	);
-	m_layerManager->FUN_004a2f10();
+	pLayerManager->FUN_004a2f10();
 }
 
 // FUNCTION: LEGORACERS2 0x49b120
-void cLegoWorld::FUN_004a2fe0()
+void cLegoWorld::ShutDownObject()
 {
-	if (m_layerManager != NULL) {
-		m_layerManager->FUN_004a2fe0();
+	if (pLayerManager != NULL) {
+		pLayerManager->ShutDownObject();
 
-		if (m_layerManager != NULL) {
-			delete m_layerManager;
+		if (pLayerManager != NULL) {
+			delete pLayerManager;
 		}
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_recordBuffer);
-	cObject::FUN_004a2fe0();
+	mm->Free(pWorldFile);
+	cObject::ShutDownObject();
 	mm = cMemorySystem::GetMemorySys();
-	mm->Free(m_sortedObjects);
+	mm->Free(ppSortedObjects);
 	mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_objects);
 }
@@ -145,16 +145,16 @@ void cLegoWorld::FUN_004a2fe0()
 // FUNCTION: LEGORACERS2 0x49b190
 void cLegoWorld::LoadLayerMask(const sName24& p_name, int p_a)
 {
-	m_frames[m_numFrames].m_name = p_name;
-	m_frames[m_numFrames].m_first = m_numObjects;
-	m_frames[m_numFrames].m_unk0x20 = p_a;
+	m_frames[NumLayerMasksLoaded].m_name = p_name;
+	m_frames[NumLayerMasksLoaded].m_first = m_numObjects;
+	m_frames[NumLayerMasksLoaded].m_unk0x20 = p_a;
 
 	cBitSet mask;
 	for (int j = 0; j < 8; j++) {
 		mask.m_bits[j] = 0;
 	}
 
-	m_layerManager->GetLayerMask(p_name.m_name, &mask);
+	pLayerManager->GetLayerMask(p_name.m_name, &mask);
 
 	if (mask.IsLayerOn(0xfd) != p_a) {
 		mask.FlipLayer(0xfd);
@@ -180,16 +180,16 @@ void cLegoWorld::LoadLayerMask(const sName24& p_name, int p_a)
 		}
 	}
 
-	m_frames[m_numFrames].m_count = m_numObjects - m_frames[m_numFrames].m_first;
-	m_numFrames++;
+	m_frames[NumLayerMasksLoaded].m_count = m_numObjects - m_frames[NumLayerMasksLoaded].m_first;
+	NumLayerMasksLoaded++;
 }
 
 // Pops the newest frame and destroys the objects it owns (the name argument is not used).
 // FUNCTION: LEGORACERS2 0x49b2e0
 void cLegoWorld::FUN_0049b2e0(const sName24& p_name)
 {
-	m_numFrames--;
-	int count = m_frames[m_numFrames].m_count;
+	NumLayerMasksLoaded--;
+	int count = m_frames[NumLayerMasksLoaded].m_count;
 
 	for (int i = 0; i < count; i++) {
 		m_numObjects--;
@@ -210,7 +210,7 @@ void cLegoWorld::FUN_0049b2e0(const sName24& p_name)
 void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 {
 	int i;
-	cObject** dst = m_sortedObjects;
+	cObject** dst = ppSortedObjects;
 	cObject** src = m_objects;
 
 	for (i = m_numObjects; i > 0; i--) {
@@ -218,7 +218,7 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 	}
 
 	for (i = 0; i < m_numObjects; i++) {
-		cObject** p = &m_sortedObjects[i];
+		cObject** p = &ppSortedObjects[i];
 		cObject* object = *p;
 		int category = (int) object->m_type.m_id >> 8;
 
@@ -237,19 +237,19 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 	cLoadingScreensManager* progress = g_unk0x5544cc;
 	sFrame* frame = m_frames;
 
-	for (int f = m_numFrames; f > 0; f--, frame++) {
+	for (int f = NumLayerMasksLoaded; f > 0; f--, frame++) {
 		cBitSet mask;
 		for (int j = 0; j < 8; j++) {
 			mask.m_bits[j] = 0;
 		}
 
-		m_layerManager->GetLayerMask(frame->m_name.m_name, &mask);
+		pLayerManager->GetLayerMask(frame->m_name.m_name, &mask);
 
 		if (mask.IsLayerOn(0xfd) != frame->m_unk0x20) {
 			mask.FlipLayer(0xfd);
 		}
 
-		cObject** objects = m_sortedObjects;
+		cObject** objects = ppSortedObjects;
 		for (int n = m_numObjects; n > 0; n--, objects++) {
 			cObject* object = *objects;
 
@@ -268,26 +268,26 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 // FUNCTION: LEGORACERS2 0x49b4d0
 void cLegoWorld::ShutdownGameObjects()
 {
-	sFrame* frame = &m_frames[m_numFrames - 1];
+	sFrame* frame = &m_frames[NumLayerMasksLoaded - 1];
 
-	for (int f = m_numFrames; f > 0; f--, frame--) {
+	for (int f = NumLayerMasksLoaded; f > 0; f--, frame--) {
 		cBitSet mask;
 		for (int j = 0; j < 8; j++) {
 			mask.m_bits[j] = 0;
 		}
 
-		m_layerManager->GetLayerMask(frame->m_name.m_name, &mask);
+		pLayerManager->GetLayerMask(frame->m_name.m_name, &mask);
 
 		if (mask.IsLayerOn(0xfd) != frame->m_unk0x20) {
 			mask.FlipLayer(0xfd);
 		}
 
-		cObject** objects = &m_sortedObjects[m_numObjects - 1];
+		cObject** objects = &ppSortedObjects[m_numObjects - 1];
 		for (int n = m_numObjects; n > 0; n--, objects--) {
 			cObject* object = *objects;
 
 			if (mask.IsLayerOn(object->m_flags >> 5)) {
-				object->FUN_004a2fe0();
+				object->ShutDownObject();
 			}
 		}
 	}

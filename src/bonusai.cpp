@@ -63,7 +63,7 @@ static float g_unk0x56f784 = 1.0f / k_unk0x531fb4;
 class cBonusAIObjectFactory : public cObjectFactory {
 public:
 	cBonusAIObjectFactory(const char* p_name) : cObjectFactory(p_name) {}
-	virtual cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // GLOBAL: LEGORACERS2 0x56f788
@@ -76,7 +76,7 @@ cObjectFactory* g_unk0x543578 = &g_bonusAIObjectFactory;
 int cBonusAIObject::s_count = 0;
 
 // FUNCTION: LEGORACERS2 0x454cb0
-cObject* cBonusAIObjectFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cBonusAIObjectFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cBonusAIObject(p_desc);
 }

@@ -123,15 +123,15 @@ void cLegoMechRacer::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x446180
-void cLegoMechRacer::FUN_004a2fe0()
+void cLegoMechRacer::ShutDownObject()
 {
 	if (CanHaveShield() == 1) {
 		g_unk0x5543f8.RemoveFromShieldAnimator(m_unk0x1f4->m_unk0x48);
 	}
 
-	cLegoRacer::FUN_004a2fe0();
+	cLegoRacer::ShutDownObject();
 	m_unk0x1e8->m_unk0x48->SetShadowable(0, 0, 1);
-	m_unk0x1f4->FUN_004a2fe0();
+	m_unk0x1f4->ShutDownObject();
 	FUN_00447120();
 	if (m_unk0x1f4) {
 		delete m_unk0x1f4;

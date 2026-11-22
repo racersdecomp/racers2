@@ -134,9 +134,9 @@ void cWeaponShockwave::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x48a1e0
-void cWeaponShockwave::FUN_004a2fe0()
+void cWeaponShockwave::ShutDownObject()
 {
-	cWeapon::FUN_004a2fe0();
+	cWeapon::ShutDownObject();
 	cUnk0x4af2f0* sm = FUN_004af2f0(1);
 	sm->VTable0x3c(m_unk0x6b8);
 	sm->VTable0x3c(m_unk0x6b4);
@@ -279,7 +279,7 @@ int cWeaponShockwave::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x48a650
-void cWeaponShockwave::FUN_004aa790()
+void cWeaponShockwave::Render()
 {
 	if (m_unk0x184 == 5 && m_unk0x188 != 1) {
 		char* body = *(char**) (*(char**) ((char*) m_unk0x190 + 0x1e8) + 0x48);

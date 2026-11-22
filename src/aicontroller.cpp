@@ -111,7 +111,7 @@ cAIControllerFactory g_aiControllerFactory = cAIControllerFactory("cBergAIObject
 cObjectFactory* g_unk0x543560 = &g_aiControllerFactory;
 
 // FUNCTION: LEGORACERS2 0x453450
-cObject* cAIControllerFactory::FUN_004a3e60(int p_unused, sObjectDesc* p_desc)
+cObject* cAIControllerFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cAIController(p_desc);
 }

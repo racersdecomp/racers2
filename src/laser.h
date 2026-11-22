@@ -106,8 +106,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	int VTable0x14() { return 1; }
 	int VTable0x18(float p_time);
-	void FUN_004a2fe0();
-	void FUN_004aa790();
+	void ShutDownObject();
+	void Render();
 
 	char m_unk0x58[0x10];     // 0x58
 	sVec3 m_start;            // 0x68
@@ -131,7 +131,7 @@ class cRegisterLaser : public cObjectFactory {
 public:
 	cRegisterLaser(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 #endif // LASER_H

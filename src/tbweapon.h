@@ -186,8 +186,8 @@ public:
 
 	void FUN_004a2f10();            // slot 4: 0x48e570 build the mesh, textures and sounds
 	int VTable0x18(float p_time);   // slot 6: 0x48f1d0
-	void FUN_004a2fe0();            // slot 7: 0x48efc0
-	void FUN_004aa790();            // slot 12: 0x48fbf0 queue for drawing
+	void ShutDownObject();            // slot 7: 0x48efc0
+	void Render();            // slot 12: 0x48fbf0 queue for drawing
 	void VTable0x34(int p_a);       // slot 13: 0x48fc80 draw
 	virtual int VTable0x50();       // 0x48e510
 	virtual float VTable0x54();     // 0x48e520

@@ -229,7 +229,7 @@ public:
 	cMenuManager(sObjectDesc* p_desc);
 	virtual ~cMenuManager();
 	void FUN_004a2f10();
-	void FUN_004a2fe0();
+	void ShutDownObject();
 	virtual int VTable0x50();
 
 	sFrontEndLevel& Level(int p_i) { return m_stack[p_i - 1]; }
@@ -333,7 +333,7 @@ public:
 	int m_numTexts;               // 0x22c number of texts that hold something
 	cTextString* m_texts[14];    // 0x230
 	cOverlay* m_sprite;     // 0x268
-	cMenuItem* m_pages[18];       // 0x26c
+	cMenuItem* pMenuItems[18];       // 0x26c
 };
 
 #endif // FRONTEND_H

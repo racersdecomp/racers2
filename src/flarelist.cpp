@@ -18,7 +18,7 @@ void cEffectFlares::Initialise()
 	}
 
 	m_count = 0;
-	m_unk0x1814 = 0;
+	m_Checking = 0;
 
 	sFlareEntry* entry;
 	for (i = 0, entry = m_entries; i < 0x100; i++, entry++) {

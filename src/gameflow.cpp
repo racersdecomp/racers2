@@ -230,39 +230,39 @@ void sRawInput::FUN_00427470()
 }
 
 // FUNCTION: LEGORACERS2 0x427480
-void cSecondaryManager::FUN_004a2fe0()
+void cSecondaryManager::ShutDownObject()
 {
 	int i;
 
 	if (m_unk0x74) {
-		m_unk0x74->FUN_004a2fe0();
+		m_unk0x74->ShutDownObject();
 		delete m_unk0x74;
 		m_unk0x74 = 0;
 	}
 
 	for (i = 2; i >= 0; i--) {
 		if (m_unk0x13c[i]) {
-			m_unk0x13c[i]->FUN_004a2fe0();
+			m_unk0x13c[i]->ShutDownObject();
 			delete m_unk0x13c[i];
 			m_unk0x13c[i] = 0;
 		}
 	}
 
 	if (m_unk0x134) {
-		m_unk0x134->FUN_004a2fe0();
+		m_unk0x134->ShutDownObject();
 		delete m_unk0x134;
 		m_unk0x134 = 0;
 	}
 
 	if (m_unk0x12c) {
-		m_unk0x12c->FUN_004a2fe0();
+		m_unk0x12c->ShutDownObject();
 		delete m_unk0x12c;
 		m_unk0x12c = 0;
 	}
 
 	for (i = 2; i >= 0; i--) {
 		if (m_unk0x114[i]) {
-			m_unk0x114[i]->FUN_004a2fe0();
+			m_unk0x114[i]->ShutDownObject();
 			delete m_unk0x114[i];
 			m_unk0x114[i] = 0;
 		}
@@ -319,7 +319,7 @@ void cSecondaryManager::FUN_004a2fe0()
 		}
 	}
 
-	m_unk0x110->FUN_004a2fe0();
+	m_unk0x110->ShutDownObject();
 	if (m_unk0x110) {
 		delete m_unk0x110;
 	}
@@ -345,7 +345,7 @@ void cSecondaryManager::FUN_004a2fe0()
 		g_unk0x56b950 = 0;
 	}
 
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 }
 
 // FUNCTION: LEGORACERS2 0x427a00
@@ -357,7 +357,7 @@ int cSecondaryManager::VTable0x18(float p_time)
 
 	int result = 1;
 	m_unk0x78->ReadSecondaryControllerData(-1);
-	m_unk0x7c->Update(&m_unk0x78->m_raw3);
+	m_unk0x7c->Update(&m_unk0x78->MouseControlData);
 	if (m_unk0x78->FUN_0042b2c0()) {
 		g_unk0x5544c0->FUN_00406dc0();
 	}
@@ -1846,34 +1846,34 @@ void cSecondaryManager::FinishFrontEnd(int p_a)
 		m_unk0x6c->Destroy();
 
 		if (m_unk0x74) {
-			m_unk0x74->FUN_004a2fe0();
+			m_unk0x74->ShutDownObject();
 			delete m_unk0x74;
 			m_unk0x74 = 0;
 		}
 
 		for (i = 2; i >= 0; i--) {
 			if (m_unk0x13c[i]) {
-				m_unk0x13c[i]->FUN_004a2fe0();
+				m_unk0x13c[i]->ShutDownObject();
 				delete m_unk0x13c[i];
 				m_unk0x13c[i] = 0;
 			}
 		}
 
 		if (m_unk0x134) {
-			m_unk0x134->FUN_004a2fe0();
+			m_unk0x134->ShutDownObject();
 			delete m_unk0x134;
 			m_unk0x134 = 0;
 		}
 
 		if (m_unk0x12c) {
-			m_unk0x12c->FUN_004a2fe0();
+			m_unk0x12c->ShutDownObject();
 			delete m_unk0x12c;
 			m_unk0x12c = 0;
 		}
 
 		for (i = 2; i >= 0; i--) {
 			if (m_unk0x114[i]) {
-				m_unk0x114[i]->FUN_004a2fe0();
+				m_unk0x114[i]->ShutDownObject();
 				delete m_unk0x114[i];
 				m_unk0x114[i] = 0;
 			}

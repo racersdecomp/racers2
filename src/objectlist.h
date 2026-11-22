@@ -45,7 +45,7 @@ class cObject {
 public:
 	cObject(cTypeId p_type, sObjectDesc* p_desc, cUnk0x54* p_unk0x54);
 	virtual ~cObject();
-	virtual void FUN_004a3010(int p_a, int p_b); // vtable+0x04
+	virtual void StoreSubFrameState(int p_a, int p_b); // vtable+0x04
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                 // vtable+0x08: 0x4038d0 (folded ret)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -55,7 +55,7 @@ public:
 	virtual int VTable0x14() { return 1; }      // vtable+0x14: 0x403920 (folded return 1)
 	// FUNCTION: LEGORACERS2 0x403900 FOLDED
 	virtual int VTable0x18(float p_time) { return 0; } // vtable+0x18: 0x403900 (folded xor eax, eax; ret 4)
-	virtual void FUN_004a2fe0();                 // vtable+0x1c
+	virtual void ShutDownObject();                 // vtable+0x1c
 	// Slots 0x20 - 0x4c of the original vtable. Placeholder bodies (inline so that no stub file
 	// needs them), except 0x30 (0x4aa790, objectrender.cpp); 0x48 is 0x4a30e0 in the original, the rest are shared
 	// trivial functions.
@@ -67,7 +67,7 @@ public:
 	virtual void VTable0x28() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x2c() {}
-	virtual void FUN_004aa790(); // vtable+0x30 (objectrender.cpp): draw the model instance; named after
+	virtual void Render(); // vtable+0x30 (objectrender.cpp): draw the model instance; named after
 	                             // its address because cUnk0x54 has an int VTable0x30
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x34(int) {}

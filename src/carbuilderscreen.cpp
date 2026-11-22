@@ -1077,7 +1077,7 @@ void cCarBuilderManager::Destroy()
 	m_menuA.Destroy();
 	m_unk0x24->ShutDown();
 	delete m_unk0x24;
-	m_object->FUN_004a2fe0();
+	m_object->ShutDownObject();
 	if (m_object) {
 		delete m_object;
 	}

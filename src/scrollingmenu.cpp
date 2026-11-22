@@ -658,7 +658,7 @@ void cScrollingMenu::Destroy()
 	for (i = 0x32; i != 0; i--, object--) {
 		if (*object) {
 			((int*) (*object)->m_unk0x48)[2] = m_unk0x1ebc;
-			(*object)->FUN_004a2fe0();
+			(*object)->ShutDownObject();
 			delete *object;
 			*object = 0;
 		}

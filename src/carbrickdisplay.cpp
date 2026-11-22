@@ -87,7 +87,7 @@ void cCarDisplay::ShutDown()
 	cObject** p = &m_objs[8][3];
 	for (i = 9; i != 0; i--) {
 		for (j = 4; j != 0; j--, p--) {
-			(*p)->FUN_004a2fe0();
+			(*p)->ShutDownObject();
 			if (*p) {
 				delete *p;
 			}

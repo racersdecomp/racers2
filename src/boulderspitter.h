@@ -78,12 +78,12 @@ extern float g_unk0x579114;
 // VTABLE: LEGORACERS2 0x532bcc
 class cBoulderSpitter : public cObject {
 public:
-	void FUN_004aa790() {}
+	void Render() {}
 	cBoulderSpitter(sObjectDesc* p_desc); // 0x46f740
 
 	void FUN_004a2f10();
 	int VTable0x18(float p_time);
-	void FUN_004a2fe0();
+	void ShutDownObject();
 
 	sObjectDescMember m_desc2; // 0x58 copy of the description (its last field is the spawn rate)
 	float m_timer;             // 0xb8
@@ -96,7 +96,7 @@ class cBoulderSpitterFactory : public cObjectFactory {
 public:
 	cBoulderSpitterFactory(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* FUN_004a3e60(int p_unused, sObjectDesc* p_desc);
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 #endif // BOULDERSPITTER_H

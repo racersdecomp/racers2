@@ -105,16 +105,16 @@ void cLegoCheatDetector::FUN_004175d0()
 	// Both bounds strength-reduce to &g_cheatSequences[16], i.e. the address of g_cheatSwitch.
 	for (int i = 0; i < 16; i++) {
 		if (i >= (int) (sizeof(g_cheatSequences) / sizeof(g_cheatSequences[0]))) {
-			m_patterns[i].m_begin = 0;
-			m_patterns[i].m_last = 0;
+			m_LegoCheats[i].m_begin = 0;
+			m_LegoCheats[i].m_last = 0;
 		}
 		else {
 			const sComboStep* step = g_cheatSequences[i];
-			m_patterns[i].m_begin = step;
+			m_LegoCheats[i].m_begin = step;
 			while (step->m_key >= 0) {
 				step++;
 			}
-			m_patterns[i].m_last = step;
+			m_LegoCheats[i].m_last = step;
 		}
 	}
 	m_active = 0;
@@ -191,7 +191,7 @@ void cLegoCheatDetector::FUN_00417790()
 {
 	if (m_tail != -1) {
 		float now = FUN_00434150();
-		const sComboStep** last = &m_patterns[0].m_last;
+		const sComboStep** last = &m_LegoCheats[0].m_last;
 		int i = 0;
 		do {
 			if (last[-1] != 0) {

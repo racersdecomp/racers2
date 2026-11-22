@@ -187,14 +187,14 @@ public:
 	void UpdateFlamePoint(sVec3* p_dir, sRageFlameTrail* p_trail); // the sideways vector of the last point
 
 	int m_count;                 // 0x0004
-	sRageFlameTrail m_trails[32]; // 0x0008
+	sRageFlameTrail m_Trails[32]; // 0x0008
 	int m_textures[8];           // 0x4408
 	cRenderGroup* m_mesh;          // 0x4428
 	int m_material;              // 0x442c
 	int m_frame;                 // 0x4430 16.16 fixed point
-	int m_frameStep;             // 0x4434
-	int m_frameEnd;              // 0x4438
-	int m_unk0x443c;             // 0x443c
+	int TextureFrameDelta;             // 0x4434
+	int TextureFrameMax;              // 0x4438
+	int UpdateIntensities;             // 0x443c
 };
 
 #endif // RAGEFLAME_H

@@ -55,9 +55,9 @@ void cCollisionSFXManager::FUN_004a2f10()
 }
 
 // FUNCTION: LEGORACERS2 0x43cc80
-void cCollisionSFXManager::FUN_004a2fe0()
+void cCollisionSFXManager::ShutDownObject()
 {
-	cObject::FUN_004a2fe0();
+	cObject::ShutDownObject();
 
 	cSoundManagerBase* sound = FUN_004af2f0(1);
 	for (int i = m_count - 1; i >= 0; i--) {
