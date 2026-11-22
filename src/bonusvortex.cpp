@@ -350,8 +350,11 @@ void cBonusVortex::Render()
 	if (m_active && (m_unk0x48 == 0 || IsVisible())) {
 		Vector centre = m_pos;
 
+		// GLOBAL: LEGORACERS2 0x56cb28
 		static cVortexVector WhorlCentreLevels[6];
+		// GLOBAL: LEGORACERS2 0x56c350
 		static cVortexVector WhorlPoints[6][16];
+		// GLOBAL: LEGORACERS2 0x56c7d8
 		static cVortexVector CirclePoints[5 * 7][2];
 
 		// The centre line: a spiral of six points rising with the scale.

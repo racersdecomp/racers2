@@ -221,7 +221,7 @@ void cBrickManager::ShutDownObject()
 
 // Moves or rotates the brick being held by one step according to the controller.
 // FUNCTION: LEGORACERS2 0x401490
-void cBrickManager::Update(int p_unused, sBrickInput* p_input)
+void cBrickManager::Update(float p_time, sBrickInput* p_input)
 {
 	if (m_current < 0 || m_current == m_held) {
 		return;

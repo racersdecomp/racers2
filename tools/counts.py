@@ -23,8 +23,19 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import progress_common as pc  # noqa: E402
 
 
-def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(builddir.default(), 'reccmp.json')
+def thunks_file(path):
+    """the paired-thunk list belonging to a reccmp JSON: staticpairs_thunks.txt in a build directory, or the copy
+    tools/ship.py puts next to notes/reccmp.json as reccmp_thunks.txt (tools19: the old code only looked for the
+    first, so `counts.py notes/reccmp.json` and the cached status HEADLINE counted 0 thunks)."""
+    d = os.path.dirname(os.path.abspath(path))
+    for n in ('staticpairs_thunks.txt', os.path.splitext(os.path.basename(path))[0] + '_thunks.txt'):
+        if os.path.exists(os.path.join(d, n)):
+            return os.path.join(d, n)
+    return os.path.join(d, 'staticpairs_thunks.txt')
+
+
+def lines(path):
+    """counts.py's three output lines for a reccmp JSON (also used by `handback.py status`)."""
     data = json.load(open(path))['data']
     fns = [e for e in data if e.get('type') == 1 and isinstance(e.get('matching'), (int, float)) and not e.get('stub')]
     exact = sum(1 for e in fns if e['matching'] == 1.0 and not e.get('effective'))
@@ -33,7 +44,7 @@ def main():
     gf = pc.game_functions()
     sc = pc.load_scores(path)
     thunks = 0
-    for a, v in pc.thunk_exact(os.path.join(os.path.dirname(path), 'staticpairs_thunks.txt')).items():
+    for a, v in pc.thunk_exact(thunks_file(path)).items():
         if a not in sc:
             sc[a] = v
             thunks += 1
@@ -41,9 +52,14 @@ def main():
     st = pc.classify(gf, sc, verdicts)
     ident = sum(1 for k in st.values() if k == 'identical')
     geff = sum(1 for e in fns if e.get('effective') and int(e['address'], 16) in gf)
-    print('HEADLINE game functions at 100%%: %d of %d (incl. %d atexit thunks); 100%%* %d' % (ident, len(gf), thunks, geff))
-    print('reccmp exact %d / 100%%* %d (all rows with source: %d)' % (exact, eff, len(fns)))
-    print('cmp.sh "100.00%% similar" lines: %d (exact + %d other 100%% rows, mostly vtables)' % (exact + vt, vt))
+    return ['HEADLINE game functions at 100%%: %d of %d (incl. %d atexit thunks); 100%%* %d' % (ident, len(gf), thunks, geff),
+            'reccmp exact %d / 100%%* %d (all rows with source: %d)' % (exact, eff, len(fns)),
+            'cmp.sh "100.00%% similar" lines: %d (exact + %d other 100%% rows, mostly vtables)' % (exact + vt, vt)]
+
+
+def main():
+    path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(builddir.default(), 'reccmp.json')
+    print('\n'.join(lines(path)))
 
 
 if __name__ == '__main__':
