@@ -234,9 +234,4 @@ int cUniqueBricks::VTable0x50()
 	return sizeof(*this);
 }
 
-// 0x406cd0 (a folded `return 1; ret 4`, annotated as cAttractMode::FUN_00406cd0) as the front-end calls it.
-int sFeObj78::FUN_00406cd0(int p_a)
-{
-	return 1;
-}
 

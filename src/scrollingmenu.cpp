@@ -1,3 +1,8 @@
+// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
+// GLOBAL: LEGORACERS2 0x532688
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "scrollingmenu.h"
 
 #include "maths.h"
@@ -20,9 +25,6 @@
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbrickdisplay.h"
 
-// This unit's pi in .rdata (maths.h g_pi as emitted here); match-only name so reccmp pairs it (rule D3).
-// GLOBAL: LEGORACERS2 0x532688
-static const float c_pi = 3.1415927f;
 inline void cHudView::FUN_0046a2e0() { ((cCarBrickDisplay*) this)->FUN_0046a2e0(); }
 inline void cHudView::FUN_0046a4a0() { ((cCarBrickDisplay*) this)->FUN_0046a4a0(); }
 inline void cHudView::FUN_0046a880() { ((cCarBrickDisplay*) this)->FUN_0046a880(); }

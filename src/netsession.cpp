@@ -18,6 +18,9 @@
 #include <stdlib.h>
 #include <string.h>
 
+// LIBRARY: LEGORACERS2 0x51ad91
+// _wcscpy
+
 #pragma comment(lib, "dxguid.lib")
 #pragma comment(lib, "ole32.lib")
 

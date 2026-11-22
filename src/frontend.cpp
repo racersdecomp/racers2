@@ -3110,7 +3110,8 @@ int cFrontEnd::FUN_00420d30()
 		return 0;
 	}
 	int result = 1;
-	sFeObj78* A = (sFeObj78*) g_unk0x554470->m_unk0x78;
+	// 0x406cd0 is the folded `return 1`; the original calls it as the attract mode's own method (cAttractMode, attractmode.cpp).
+	cAttractMode* A = (cAttractMode*) g_unk0x554470->m_unk0x78;
 	int item = Selected(m_depth);
 	sFeNetState* net;
 	sWideName buf;
