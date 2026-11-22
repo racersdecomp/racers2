@@ -12,11 +12,8 @@ endif()
 # /Z7 + /debug gives reccmp the PDB it needs without affecting code generation.
 set(CMAKE_C_FLAGS "/W3 /DWIN32 /D_WINDOWS")
 set(CMAKE_CXX_FLAGS "/W3 /DWIN32 /D_WINDOWS")
-# /Ox /Gf is VC6's /O2 without /Gy (cl 12.00 has no /Gy-): the original's out-of-line functions are not
-# COMDATs, so the linker's identical-COMDAT folding only merges inline/template/compiler-generated functions
-# (docs/toolchain/building.md "COMDAT folding"). Code generation is the same as /O2.
-set(LR2_COPT "/Ox /Gf" CACHE STRING "Optimisation flags (for experiments)")
-set(LR2_OPT "${LR2_COPT}")
+# /O2 (function-level COMDATs): cmake/lr2_flags.cmake, shared with hook/CMakeLists.txt.
+include("${CMAKE_SOURCE_DIR}/cmake/lr2_flags.cmake")
 foreach(lang C CXX)
   set(CMAKE_${lang}_FLAGS_DEBUG "/Od /Z7 /D_DEBUG")
   set(CMAKE_${lang}_FLAGS_RELEASE "${LR2_OPT} /DNDEBUG")

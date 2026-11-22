@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""lit2_probe.py TEMPLATE.cpp --sub NAME=v1,v2,... [--sub ...] [--dirlen N,N,...] [--flags "/Ox /Gf"] [--show FN]
+"""lit2_probe.py TEMPLATE.cpp --sub NAME=v1,v2,... [--sub ...] [--dirlen N,N,...] [--flags "/O2"] [--show FN]
 
 Small codegen probe for prior-art claims (notes/prior_art_3.md). The template holds markers that are filled
 from the --sub values:
@@ -86,7 +86,7 @@ def main():
 	ap.add_argument('template')
 	ap.add_argument('--sub', action='append', default=[])
 	ap.add_argument('--dirlen', default='0')
-	ap.add_argument('--flags', default='/Ox /Gf')
+	ap.add_argument('--flags', default='/O2')
 	ap.add_argument('--show', action='append', default=[])
 	ap.add_argument('-j', type=int, default=6)
 	a = ap.parse_args()

@@ -12,8 +12,9 @@ set(DX8SDK_DIR "${LR2_ROOT}/tools/dx8sdk" CACHE PATH "DirectX 8.0 SDK root")
 # Same compile flags as the matching build, so the DLL's code is the code reccmp scores.
 set(CMAKE_C_FLAGS "/W3 /DWIN32 /D_WINDOWS")
 set(CMAKE_CXX_FLAGS "/W3 /DWIN32 /D_WINDOWS")
+include("${LR2_ROOT}/cmake/lr2_flags.cmake")   # LR2_OPT: the main build's optimisation flags
 foreach(lang C CXX)
-  set(CMAKE_${lang}_FLAGS_RELWITHDEBINFO "/Ox /Gf /Z7 /DNDEBUG")  # = the main build's (/O2 minus /Gy)
+  set(CMAKE_${lang}_FLAGS_RELWITHDEBINFO "${LR2_OPT} /Z7 /DNDEBUG")
 endforeach()
 set(CMAKE_SHARED_LINKER_FLAGS "/machine:I386")
 set(CMAKE_EXE_LINKER_FLAGS "/machine:I386")

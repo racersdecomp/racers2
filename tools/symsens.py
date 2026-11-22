@@ -8,7 +8,7 @@
         whole units: every function of the unit is scored at every N; one TSV row per function whose score
         moves (unit, at, addr, base score, best score, N list of the best, one score per N).  --out appends and a
         unit / at pair already in the file is skipped (resume).
-  python tools/symsens.py --flags a.cpp [...] [--variants "NAME=-/Ox,+/O1;..."] [--out F.tsv]
+  python tools/symsens.py --flags a.cpp [...] [--variants "NAME=-/O2,+/O1;..."] [--out F.tsv]
         residue flag sweep: the unit under each option variant ("-X" drops an option of the build command line,
         "+X" adds one); one row per function whose score moves under a variant.
 
@@ -48,9 +48,10 @@ KINDS = {
 	'typedef': 'typedef int symsens_pad_%d;',
 	'fwd': 'struct symsens_pad_%d;',
 }
-DEFAULT_VARIANTS = ('O1=-/Ox,+/O1;Oxonly=;O2=-/Ox,+/O2;O2Oy-=-/Ox,+/O2,+/Oy-;O2Ob1=-/Ox,+/O2,+/Ob1;O2Ob0=-/Ox,+/O2,+/Ob0;'
-                    'O2G5=-/Ox,+/O2,+/G5;O2G6=-/Ox,+/O2,+/G6;GX=+/GX;GX-=+/GX-;GR=+/GR;Gy=+/Gy;Op=+/Op;Oa=+/Oa;Ow=+/Ow;'
-                    'noGf=-/Gf;GF=-/Gf,+/GF;Zp1=+/Zp1;Og-Oi=-/Ox,+/Og,+/Ot,+/Oy,+/Ob2;Os=-/Ox,+/O2,+/Os;'
+# Relative to the build's /O2 (cmake/lr2_flags.cmake; lay5). 'Ox' is the former build setting (/O2 minus /Gy).
+DEFAULT_VARIANTS = ('O1=-/O2,+/O1;O2=;Ox=-/O2,+/Ox,+/Gf;O2Oy-=+/Oy-;O2Ob1=+/Ob1;O2Ob0=+/Ob0;'
+                    'O2G5=+/G5;O2G6=+/G6;GX=+/GX;GX-=+/GX-;GR=+/GR;Op=+/Op;Oa=+/Oa;Ow=+/Ow;'
+                    'noGf=-/O2,+/Ox,+/Gy;GF=+/GF;Zp1=+/Zp1;Og-Oi=-/O2,+/Og,+/Ot,+/Oy,+/Ob2,+/Gf,+/Gy;Os=+/Os;'
                     # variants that change the front end's symbol stream or debug records
                     'Zi=-/Z7,+/Zi;Zd=-/Z7,+/Zd;noZ=-/Z7;Gm=-/Z7,+/Zi,+/Gm;YX=+/YX;FIwin=+/FIwindows.h')
 

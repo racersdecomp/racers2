@@ -287,7 +287,7 @@ def baseline_check(sc, unit, addrs):
     from permuter import coff
     bad = []
     if not hasattr(coff.Obj, 'proc_lengths'):
-        return ['tools/permuter next to this fscore.py is older than fscore (no /Ox /Gf support): %s' % coff.__file__]
+        return ['tools/permuter next to this fscore.py is older than fscore (no shared-.text support): %s' % coff.__file__]
     snap = sc.snap
     try:
         if os.path.getmtime(os.path.join(snap, 'reccmp.json')) < os.path.getmtime(os.path.join(snap, 'LEGORacers2.exe')) - 1:

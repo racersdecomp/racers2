@@ -69,8 +69,8 @@ ANN = re.compile(r'//\s*FUNCTION:\s*LEGORACERS2\s+0x([0-9a-fA-F]+)')
 
 # ------------------------------------------------------------------ compile under the logger
 def cl_flags():
-    fl = [f for f in tp.flags() if f not in ('/Ox', '/Gf')]
-    return ['/O2'] + fl      # /O2 = /Ox /Gf + COMDATs (same code; the scorer needs one COMDAT per function)
+    fl = [f for f in tp.flags() if f not in ('/Ox', '/Gf', '/O2')]
+    return ['/O2'] + fl      # the build's /O2 (cmake/lr2_flags.cmake), also when a build dir overrides it (/Ox /Gf)
 
 
 def compile_logged(cpp):
