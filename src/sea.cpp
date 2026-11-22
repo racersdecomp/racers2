@@ -380,8 +380,8 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 		int dLeft = FUN_inline_FloatToInt((float) ((p_cell->m_colour[2] - p_cell->m_colour[0]) << 16) * grid->m_stepY);
 		int dRight = FUN_inline_FloatToInt((float) ((p_cell->m_colour[3] - p_cell->m_colour[1]) << 16) * grid->m_stepY);
 		for (int row = grid->m_rows; row > 0; row--) {
-			uv.m_u = cellUv.m_u;
 			pos.m_x = p_cell->m_pos.m_x;
+			uv.m_u = cellUv.m_u;
 			int alpha = left;
 			int dAlpha = FUN_inline_FloatToInt((float) (right - left) * grid->m_stepX);
 			for (int column = columns; column > 0; column--) {

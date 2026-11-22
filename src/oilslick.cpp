@@ -205,8 +205,8 @@ int cOilSlick::FUN_00488d90()
 
 	sVec3* pos = &m_unk0x208;
 	*pos = n;
-	pos->m_x = pos->m_x * 0.1f;
 	pos->m_y = pos->m_y * 0.1f;
+	pos->m_x = pos->m_x * 0.1f;
 	pos->m_z = pos->m_z * 0.1f;
 	pos->m_x = hit.m_x + pos->m_x;
 	pos->m_y = hit.m_y + pos->m_y;
