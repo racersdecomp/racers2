@@ -259,7 +259,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--build', default=builddir.default())
     ap.add_argument('--funcs', nargs='*')
-    ap.add_argument('--all100', action='store_true', help='every function at 100% in the build JSON')
+    ap.add_argument('--all100', action='store_true', help='every function at 100%% in the build JSON')
     ap.add_argument('--changed', action='store_true', help='functions annotated in units changed since --base (default merge-base with integration)')
     ap.add_argument('--base')
     ap.add_argument('--json')
