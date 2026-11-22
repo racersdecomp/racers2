@@ -72,32 +72,20 @@ cBonusVortexFactory g_bonusVortexFactory = cBonusVortexFactory("cBonusVortex");
 // GLOBAL: LEGORACERS2 0x541b78
 cObjectFactory* g_unk0x541b78 = &g_bonusVortexFactory;
 
-// Scratch geometry of FUN_00439bd0 (all bss): the six points of the centre line, the six rings of
-// 16 points around them, and the five cones of 7 (point, point raised) pairs.
+// Scratch geometry of FUN_00439bd0: function-local statics there (PS2: WhorlCentreLevels, WhorlPoints,
+// CirclePoints, each with its own init guard): the six points of the centre line, the six rings of
+// 16 points around them, and the five cones of 7 (point, point raised) pairs. Their element types have
+// empty destructors: the original registers one atexit destructor per array (0x43a0c0, 0x43a0b0,
+// 0x43a0a0, each a bare ret).
+struct sVortexPoint : sVec3 {
+	~sVortexPoint() {}
+};
+
 struct sVortexCone {
+	~sVortexCone() {}
+
 	sVec3 m_a;
 	sVec3 m_b;
-};
-
-// GLOBAL: LEGORACERS2 0x56cb28
-sVec3 g_unk0x56cb28[6];
-// GLOBAL: LEGORACERS2 0x56c350
-sVec3 g_unk0x56c350[6][16];
-// GLOBAL: LEGORACERS2 0x56c7d8
-sVortexCone g_unk0x56c7d8[5][7];
-
-// Empty destructors (0x43a0c0, 0x43a0b0, 0x43a0a0) of the function-local statics of FUN_00439bd0.
-// EMPTY-OK (all three): the originals have no data either, only their atexit destructors.
-struct sVortexStaticA {
-	~sVortexStaticA() {}
-};
-// EMPTY-OK
-struct sVortexStaticB {
-	~sVortexStaticB() {}
-};
-// EMPTY-OK
-struct sVortexStaticC {
-	~sVortexStaticC() {}
 };
 
 // FUNCTION: LEGORACERS2 0x439580
@@ -364,9 +352,9 @@ void cBonusVortex::FUN_004aa790()
 	if (m_active && (m_unk0x48 == 0 || FUN_004aa540())) {
 		sVec3 centre = m_pos;
 
-		static sVortexStaticA s_a;
-		static sVortexStaticB s_b;
-		static sVortexStaticC s_c;
+		static sVortexPoint WhorlCentreLevels[6];
+		static sVortexPoint WhorlPoints[6][16];
+		static sVortexCone CirclePoints[5][7];
 
 		// The centre line: a spiral of six points rising with the scale.
 		int i;
@@ -374,25 +362,25 @@ void cBonusVortex::FUN_004aa790()
 			float fi = (float) i;
 			float r = (float) (i + 1) * 0.2f;
 			float a = fi * 0.6f + m_angleA;
-			g_unk0x56cb28[i].m_x = VortexCos(a) * r;
-			g_unk0x56cb28[i].m_z = VortexSin(a) * r;
-			g_unk0x56cb28[i].m_y = fi * m_scale * 0.8f;
-			g_unk0x56cb28[i] += centre;
+			WhorlCentreLevels[i].m_x = VortexCos(a) * r;
+			WhorlCentreLevels[i].m_z = VortexSin(a) * r;
+			WhorlCentreLevels[i].m_y = fi * m_scale * 0.8f;
+			WhorlCentreLevels[i] += centre;
 		}
 
 		// Around each point a ring of 16 points; around the first five also a cone.
 		float scale = m_scale;
 		for (i = 0; i < 6; i++) {
-			sVec3* c = &g_unk0x56cb28[i];
+			sVec3* c = &WhorlCentreLevels[i];
 			float radius = scale * 1.5f;
 			scale = scale * 1.2f;
 			float aB = m_angleB;
 			float aC = m_angleC;
 			int n;
 			for (n = 0; n < 16; n++) {
-				g_unk0x56c350[i][n].m_x = VortexCos(aB) * radius + c->m_x;
-				g_unk0x56c350[i][n].m_y = VortexCos(aC) * radius * 0.1f + c->m_y;
-				g_unk0x56c350[i][n].m_z = VortexSin(aB) * radius + c->m_z;
+				WhorlPoints[i][n].m_x = VortexCos(aB) * radius + c->m_x;
+				WhorlPoints[i][n].m_y = VortexCos(aC) * radius * 0.1f + c->m_y;
+				WhorlPoints[i][n].m_z = VortexSin(aB) * radius + c->m_z;
 				aB = g_unk0x56c340 + aB;
 				aC = aC + g_unk0x56c340;
 			}
@@ -404,11 +392,11 @@ void cBonusVortex::FUN_004aa790()
 				float lift = r2 * 0.2f;
 				float step = (c_pi * (1.0f / 180.0f)) * 15.0f;
 				for (n = 0; n < 7; n++) {
-					g_unk0x56c7d8[i][n].m_a.m_x = VortexCos(aW) * r2 * 1.1f + c->m_x;
-					g_unk0x56c7d8[i][n].m_a.m_y = VortexCos(aY) * r2 * 0.1f + c->m_y;
-					g_unk0x56c7d8[i][n].m_a.m_z = VortexSin(aW) * r2 * 1.1f + c->m_z;
-					g_unk0x56c7d8[i][n].m_b = g_unk0x56c7d8[i][n].m_a;
-					g_unk0x56c7d8[i][n].m_b.m_y = lift + g_unk0x56c7d8[i][n].m_b.m_y;
+					CirclePoints[i][n].m_a.m_x = VortexCos(aW) * r2 * 1.1f + c->m_x;
+					CirclePoints[i][n].m_a.m_y = VortexCos(aY) * r2 * 0.1f + c->m_y;
+					CirclePoints[i][n].m_a.m_z = VortexSin(aW) * r2 * 1.1f + c->m_z;
+					CirclePoints[i][n].m_b = CirclePoints[i][n].m_a;
+					CirclePoints[i][n].m_b.m_y = lift + CirclePoints[i][n].m_b.m_y;
 					aW = step + aW;
 					aY = step + aY;
 				}
@@ -423,10 +411,10 @@ void cBonusVortex::FUN_004aa790()
 				if (next >= 16) {
 					next = 0;
 				}
-				m_funnel[r * 16 + j].m_v[0].m_pos = g_unk0x56c350[r][j];
-				m_funnel[r * 16 + j].m_v[2].m_pos = g_unk0x56c350[r + 1][j];
-				m_funnel[r * 16 + j].m_v[1].m_pos = g_unk0x56c350[r][next];
-				m_funnel[r * 16 + j].m_v[3].m_pos = g_unk0x56c350[r + 1][next];
+				m_funnel[r * 16 + j].m_v[0].m_pos = WhorlPoints[r][j];
+				m_funnel[r * 16 + j].m_v[2].m_pos = WhorlPoints[r + 1][j];
+				m_funnel[r * 16 + j].m_v[1].m_pos = WhorlPoints[r][next];
+				m_funnel[r * 16 + j].m_v[3].m_pos = WhorlPoints[r + 1][next];
 				m_funnel[r * 16 + j].m_unk0x0c = m_funnelTex[(m_frame + r) % 16];
 				g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) &m_funnel[r * 16 + j], 100);
 			}
@@ -435,10 +423,10 @@ void cBonusVortex::FUN_004aa790()
 		// The whisps: five cones of six quads.
 		for (r = 0; r < 5; r++) {
 			for (int j = 0; j < 6; j++) {
-				m_cone[r * 6 + j].m_v[0].m_pos = g_unk0x56c7d8[r][j].m_a;
-				m_cone[r * 6 + j].m_v[1].m_pos = g_unk0x56c7d8[r][j + 1].m_a;
-				m_cone[r * 6 + j].m_v[2].m_pos = g_unk0x56c7d8[r][j].m_b;
-				m_cone[r * 6 + j].m_v[3].m_pos = g_unk0x56c7d8[r][j + 1].m_b;
+				m_cone[r * 6 + j].m_v[0].m_pos = CirclePoints[r][j].m_a;
+				m_cone[r * 6 + j].m_v[1].m_pos = CirclePoints[r][j + 1].m_a;
+				m_cone[r * 6 + j].m_v[2].m_pos = CirclePoints[r][j].m_b;
+				m_cone[r * 6 + j].m_v[3].m_pos = CirclePoints[r][j + 1].m_b;
 				g_renderer->m_unk0x7c->VTable0x00(3, 0, (sModelMesh*) &m_cone[r * 6 + j], 100);
 			}
 		}
