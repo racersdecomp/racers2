@@ -1645,7 +1645,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	Vector b = off;
 	a += t;
 	b += t;
-	((cHudCamera*) m_ptrs2[0])->PointAtThereFromHere((sHudVec3*) &a, (sHudVec3*) &b, (sHudVec3*) &g_unk0x5714b8);
+	((cHudCamera*) m_ptrs2[0])->PointAtThereFromHere((sHudVec3&) a, (sHudVec3&) b, (sHudVec3&) g_unk0x5714b8);
 
 	Vector orbit;
 	orbit.FUN_inline_Set((float) cos(m_unk0x27b0) * g_unk0x532924, 0.0f, (float) sin(m_unk0x27b0) * g_unk0x532924);
@@ -1655,7 +1655,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	eye += orbit;
 	Vector target = off;
 	target += g_unk0x5714c8;
-	((cHudCamera*) m_ptrs2[1])->PointAtThereFromHere((sHudVec3*) &eye, (sHudVec3*) &target, (sHudVec3*) &g_unk0x5715d0);
+	((cHudCamera*) m_ptrs2[1])->PointAtThereFromHere((sHudVec3&) eye, (sHudVec3&) target, (sHudVec3&) g_unk0x5715d0);
 	m_unk0x27b0 = p_dt * m_unk0x27b4 + m_unk0x27b0;
 }
 

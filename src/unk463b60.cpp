@@ -756,7 +756,7 @@ void cCharacterBuilderManager::SetUpCamera()
 	Vector up = { 0.0f, 1.0f, 0.0f };
 	Vector target = { 0.0f, 0.5f, 0.0f };
 	Vector eye = { -0.8f, 1.3f, 2.4f };
-	((cUnk0x4ba810*) m_unk0x2724)->PointAtThereFromHere(&eye, &target, &up);
+	((cUnk0x4ba810*) m_unk0x2724)->PointAtThereFromHere(eye, target, up);
 }
 
 // FUNCTION: LEGORACERS2 0x464d30
