@@ -758,7 +758,7 @@ void cAIObject::FUN_004a2f10()
 			}
 		}
 		if (FUN_inline_AIModeHolder()->m_unk0x5c != 3) {
-			g_unk0x549fbc->VTable0x6c(AF(int, 0x5c), g_unk0x54a330->FUN_004b7f60(this, 0, 0, 1));
+			g_unk0x549fbc->VTable0x6c(m_unk0x5c, g_unk0x54a330->FUN_004b7f60(this, 0, 0, 1));
 		}
 		if (m_unk0x88 != 0) {
 			m_unk0x8c = m_unk0x88->FUN_004b60d0(m_unk0x1e8, m_unk0x90, 1);
@@ -783,11 +783,11 @@ void cAIObject::FUN_004a2f10()
 	}
 	AF(int, 0xd8) = 0;
 	AF(int, 0x12c) = 0x42b40000;
-	AF(int, 0x124) = 0;
-	sAIPlayerSetup* setup = &((sAIPlayerSetup*) ((char*) FUN_inline_AIGame() + 0x4c))[AF(int, 0x58)];
-	AF(int, 0x64) = setup->m_unk0x08;
+	m_unk0x124 = 0;
+	sAIPlayerSetup* setup = &((sAIPlayerSetup*) ((char*) FUN_inline_AIGame() + 0x4c))[m_unk0x58];
+	m_unk0x64 = setup->m_unk0x08;
 	FUN_00449640(setup->m_unk0x0c);
-	AF(int, 0x6c) = setup->m_unk0x0c;
+	m_unk0x6c = setup->m_unk0x0c;
 	AF(float, 0xe4) = 1.0f;
 	AF(int, 0xe8) = 0;
 	AF(int, 0xec) = 0;
@@ -796,21 +796,21 @@ void cAIObject::FUN_004a2f10()
 	AF(unsigned char, 0xf1) = zero;
 	AF(unsigned char, 0xf2) = zero;
 	AF(unsigned char, 0xf3) = zero;
-	AF(short, 0xf4) = 0;
-	AF(int, 0x110) = 0;
+	m_unk0xf4 = 0;
+	m_unk0x110 = 0;
 	AF(cAITilt, 0xf8).FUN_0044cb90();
 	AF(cAIObject*, 0x100) = this;
 	AF(int, 0x190) = 0;
-	AF(float, 0x128) = 1.0f;
+	m_unk0x128 = 1.0f;
 	AF(int, 0x194) = 0;
 	AF(int, 0x198) = 0;
 	AF(int, 0x19c) = 0;
 	AF(int, 0x1a0) = 0;
 	AF(int, 0x1a4) = 0;
 	if (m_unk0x68 != 4) {
-		AF(int, 0x70) = 0;
+		m_unk0x70 = 0;
 	}
-	AF(int, 0x80) = 1;
+	m_unk0x80 = 1;
 	AF(sAIButtonState, 0xb0) = sAIButtonState(0, 0, 0);
 	AF(sAIButtonState, 0xc4) = sAIButtonState(0, 0, 0);
 	AF(sAIAnalogC, 0xb4).FUN_inline_Clear();
@@ -829,18 +829,18 @@ void cAIObject::FUN_004a2f10()
 		else if (g_unk0x554450 == 5) {
 			sprintf(name, "Battle Pos %d", setup->m_unk0x14);
 		}
-		else if (AF(int, 0x58) == 0) {
+		else if (m_unk0x58 == 0) {
 			sprintf(name, "Bonus Start");
 		}
 		else {
-			sprintf(name, "Guard Pos %i", AF(int, 0x58));
+			sprintf(name, "Guard Pos %i", m_unk0x58);
 		}
 		if (FUN_004b4a60("/startpos") != 0) {
 			FUN_004b4a80("/startpos", name, 0x17);
 		}
 		cObject* start = FUN_004a37f0(&sName24(name), 1, 0);
 		sVec3 position = *(sVec3*) ((char*) start + 0x58);
-		if (AF(int, 0x64) == 2) {
+		if (m_unk0x64 == 2) {
 			position.m_y = position.m_y + 10.0f;
 		}
 		VTable0x5c(&position, 1);
@@ -860,8 +860,8 @@ void cAIObject::FUN_004a2f10()
 	sAIPlayerSetup::sRow* row = &setup->m_rows[setup->m_unk0x20];
 	g_unk0x554498->FUN_00405cf0(row->m_unk0x0c, row->m_unk0x10, setup->m_unk0x314, 0);
 	AF(sVec3, 0x180) = FUN_inline_Vec3(0.0f, 200.0f, 0.0f);
-	AF(int, 0x1c0) = 0;
-	AF(int, 0x1bc) = 1;
+	m_unk0x1c0 = 0;
+	m_unk0x1bc = 1;
 	g_unk0x56ec44 = 0.0f;
 	g_unk0x56ec48 = 0.0f;
 	g_unk0x56ec4c = 0;
@@ -895,7 +895,7 @@ int cAIObject::VTable0x18(float p_time)
 {
 	int i;
 	if (m_unk0x68 != 1 && m_unk0x68 != 3) {
-		if (AF(int, 0x6c) == 1) {
+		if (m_unk0x6c == 1) {
 			sAIInputRec state;
 			g_unk0x54a330->FUN_004b8250(this, (sControllerState*) &state, 0, 1);
 			AF(sAIAnalog, 0xb4).FUN_004b92b0((sAIInput*) &state);
@@ -956,29 +956,29 @@ int cAIObject::VTable0x18(float p_time)
 	FUN_0044aec0();
 	AF(cAITilt, 0xf8).FUN_0044cbe0();
 	FUN_0044a1b0(p_time);
-	if (AF(float, 0x19c) > 0.0f) {
-		AF(float, 0x19c) = AF(float, 0x19c) - p_time;
-		if (AF(float, 0x19c) < 0.0f) {
+	if (m_unk0x19c > 0.0f) {
+		m_unk0x19c = m_unk0x19c - p_time;
+		if (m_unk0x19c < 0.0f) {
 			AF(int, 0x19c) = 0;
 			m_unk0xd8 = m_unk0xd8 & 0xfffffffd;
 		}
 	}
-	if (AF(float, 0x1a0) > 0.0f) {
-		AF(float, 0x1a0) = AF(float, 0x1a0) - p_time;
-		if (AF(float, 0x1a0) < 0.0f) {
+	if (m_unk0x1a0 > 0.0f) {
+		m_unk0x1a0 = m_unk0x1a0 - p_time;
+		if (m_unk0x1a0 < 0.0f) {
 			AF(int, 0x1a0) = 0;
 		}
 	}
-	if (AF(float, 0x1a4) > 0.0f) {
-		AF(float, 0x1a4) = AF(float, 0x1a4) - p_time;
-		if (AF(float, 0x1a4) < 0.0f) {
+	if (m_unk0x1a4 > 0.0f) {
+		m_unk0x1a4 = m_unk0x1a4 - p_time;
+		if (m_unk0x1a4 < 0.0f) {
 			AF(int, 0x1a4) = 0;
 		}
 	}
 	if (AF(float, 0x110) > 0.0f) {
 		AF(float, 0x110) -= p_time * 0.4f;
 		if (AF(float, 0x110) < 0.0f) {
-			AF(int, 0x110) = 0;
+			m_unk0x110 = 0;
 		}
 	}
 	unsigned int flags;
@@ -1035,7 +1035,7 @@ int cAIObject::VTable0x18(float p_time)
 		// match-only: one shared play call reached by gotos (the original copies `push kind; call` into each arm, S14).
 		int kind;
 		if (m_unk0x68 != 1) {
-			if (AF(int, 0x6c) == 1 && m_unk0x120->m_unk0x2c > m_unk0x120->m_unk0x30 && bit2 != 0) {
+			if (m_unk0x6c == 1 && m_unk0x120->m_unk0x2c > m_unk0x120->m_unk0x30 && bit2 != 0) {
 				kind = (m_unk0x120->m_unk0x3c != 1) + 2;
 				goto play;
 			}
@@ -1081,7 +1081,7 @@ inline float FUN_inline_AILen3d(double p_x, double p_y, double p_z)
 // FUNCTION: LEGORACERS2 0x449750
 int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, float p_height)
 {
-	if (cCinematicManager::FUN_0045ba20()->FUN_0045c210(AF(int, 0x58)) == 1) {
+	if (cCinematicManager::FUN_0045ba20()->FUN_0045c210(m_unk0x58) == 1) {
 		return 0;
 	}
 	// The car (m_unk0x1e8) is re-read at every use in the original.
@@ -1089,17 +1089,17 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 		sVec3 position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
 		int blocked = (int) g_unk0x5544bc->FUN_0043dc40(&position);
 		int cond = (blocked == 0 && !(bool) (m_unk0xd8 & 4)) ? 1 : 0;
-		if (cond != AF(int, 0x1bc)) {
-			if (++AF(int, 0x1c0) >= 5) {
-				AF(int, 0x1c0) = 0;
-				AF(int, 0x1bc) = AF(int, 0x1bc) == 0;
-				AF(int, 0xac) = 1;
+		if (cond != m_unk0x1bc) {
+			if (++m_unk0x1c0 >= 5) {
+				m_unk0x1c0 = 0;
+				m_unk0x1bc = m_unk0x1bc == 0;
+				m_unk0xac = 1;
 			}
 		}
-		else if (0 < AF(int, 0x1c0)) {
-			AF(int, 0x1c0) = AF(int, 0x1c0) - 1;
+		else if (0 < m_unk0x1c0) {
+			m_unk0x1c0 = m_unk0x1c0 - 1;
 		}
-		if (AF(int, 0x1bc) != 0) {
+		if (m_unk0x1bc != 0) {
 			sVec3 dir;
 			dir.m_x = -1.0f;
 			dir.m_y = 0.0f;
@@ -1139,8 +1139,8 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 				target.m_x = target.m_x + sideways;
 				target.m_z = target.m_z - right.m_x;
 			}
-			if (AF(int, 0xac) != 0) {
-				AF(int, 0xac) = 0;
+			if (m_unk0xac != 0) {
+				m_unk0xac = 0;
 			}
 			else {
 				target *= 0.1f;
@@ -1210,7 +1210,7 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 	pos.m_y = lift.m_y * 3.0f + pos.m_y;
 	pos.m_z = lift.m_z * 3.0f + pos.m_z;
 	sVec3* prev = &AF(sVec3, 0x180);
-	int snap = AF(int, 0xac);
+	int snap = m_unk0xac;
 	sVec3 current = *prev;
 	float raise = (p_distance * p_height) * 0.5f;
 	float back = -p_distance;
@@ -1224,7 +1224,7 @@ int cAIObject::FUN_00449750(cCamera* p_camera, int* p_result, float p_distance, 
 	want += pos;
 	sVec3 offset = want;
 	if (snap != 0) {
-		AF(int, 0xac) = 0;
+		m_unk0xac = 0;
 	}
 	else {
 		offset -= current;
@@ -1304,7 +1304,7 @@ void cAIObject::FUN_0044a920()
 	};
 	cSoundManager* sound = FUN_004af2f0(1);
 	for (int i = 0; i < 6; i++) {
-		if (AF(int, 0x6c) != 1 || (i == 4 && FUN_inline_AIGame()->m_unk0x04 == 0)) {
+		if (m_unk0x6c != 1 || (i == 4 && FUN_inline_AIGame()->m_unk0x04 == 0)) {
 			m_unk0x1d0[i] = 0;
 		}
 		else {

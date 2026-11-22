@@ -320,11 +320,11 @@ void cSea::FUN_004fe700(sSeaCell* p_cell)
 			int tileY = p_cell->m_tileY;
 			int halfColumns = columns >> 1;
 			int halfRows = grid->m_rows >> 1;
-			int stride = *(short*) ((char*) m_unk0x248->FUN_004ca850(0, 0) + 0xd4);
+			int stride = m_unk0x248->FUN_004ca850(0, 0)->m_mip[2].m_width;
 			for (int pass = 0; pass < 2; pass++) {
 				sSeaHeight* heights[2];
-				heights[0] = *(sSeaHeight**) ((char*) m_unk0x248->FUN_004ca850(tileX, tileY + pass) + 0xd0);
-				heights[1] = *(sSeaHeight**) ((char*) m_unk0x248->FUN_004ca850(tileX + 1, tileY + pass) + 0xd0);
+				heights[0] = (sSeaHeight*) m_unk0x248->FUN_004ca850(tileX, tileY + pass)->m_mip[2].m_data;
+				heights[1] = (sSeaHeight*) m_unk0x248->FUN_004ca850(tileX + 1, tileY + pass)->m_mip[2].m_data;
 				for (int row = 0; row < halfRows; row++) {
 					pos.m_x = p_cell->m_pos.m_x;
 					uv.m_u = cellUv.m_u;

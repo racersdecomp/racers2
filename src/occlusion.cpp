@@ -257,9 +257,9 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 	m_origin = *pos;
 	m_rot.FUN_004a55f0(*TERRAIN_PART(p_terrain)->S18());
 
-	int tilesX = TERRAIN_INT(p_terrain, 0x1bc);
+	int tilesX = p_terrain->m_tilesX;
 	m_width = tilesX;
-	int tilesY = TERRAIN_INT(p_terrain, 0x1c0);
+	int tilesY = p_terrain->m_tilesY;
 	m_height = tilesY;
 	int big = tilesY;
 	if (tilesX > tilesY) {
@@ -270,17 +270,17 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		m_width = tilesX - excess;
 		m_height = m_height - excess;
 	}
-	m_unk0xec = TERRAIN_INT(p_terrain, 0x1c0) - 1;
-	m_log2Height = FUN_004a5df0(TERRAIN_INT(p_terrain, 0x1c0));
-	m_unk0xf4 = FUN_004a5df0(TERRAIN_INT(p_terrain, 0x1bc)) - FUN_004a5df0(m_width);
+	m_unk0xec = p_terrain->m_tilesY - 1;
+	m_log2Height = FUN_004a5df0(p_terrain->m_tilesY);
+	m_unk0xf4 = FUN_004a5df0(p_terrain->m_tilesX) - FUN_004a5df0(m_width);
 
 	m_visibleList = 0;
 	m_invisible = 0;
 	m_invisibleCount = 0;
 	m_visibleCount = 0;
 	int i;
-	for (i = 0; i < TERRAIN_INT(p_terrain, 0x1c4); i++) {
-		if ((TILE_TYPE((char*) TERRAIN_INT(p_terrain, 0x1d0) + i * 0x120) & 0xfe) != 0xe) {
+	for (i = 0; i < p_terrain->m_tileCount; i++) {
+		if ((p_terrain->m_tiles[i].m_flags & 0xfe) != 0xe) {
 			m_invisibleCount++;
 		}
 	}
@@ -291,10 +291,10 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 
 		int count = 0;
 		int y;
-		for (y = 0; y < TERRAIN_INT(p_terrain, 0x1c0); y++) {
+		for (y = 0; y < p_terrain->m_tilesY; y++) {
 			int x;
-			for (x = 0; x < TERRAIN_INT(p_terrain, 0x1bc); x++) {
-				if ((TILE_TYPE(p_terrain->FUN_004ca850(x, y)) & 0xfe) != 0xe) {
+			for (x = 0; x < p_terrain->m_tilesX; x++) {
+				if ((p_terrain->FUN_004ca850(x, y)->m_flags & 0xfe) != 0xe) {
 					m_invisible[count].m_x = x >> m_unk0xf4;
 					m_invisible[count].m_y = y >> m_unk0xf4;
 					count++;
@@ -341,10 +341,10 @@ cUnk0x67bafc::cUnk0x67bafc(const char* p_file, cTerrain2* p_terrain, int p_maxSi
 		smaller = m_height;
 	}
 	if (smaller >= 2) {
-		int tiles = TERRAIN_INT(p_terrain, 0x1bc) / m_width;
+		int tiles = p_terrain->m_tilesX / m_width;
 		m_tilesPerCell = tiles;
-		m_cellSizeX = (float) ((TERRAIN_INT(p_terrain, 0x1c8) - 1) * tiles) * p_terrain->m_scaleX;
-		m_cellSizeZ = (float) ((TERRAIN_INT(p_terrain, 0x1cc) - 1) * tiles) * p_terrain->m_scaleZ;
+		m_cellSizeX = (float) ((p_terrain->m_tileW - 1) * tiles) * p_terrain->m_scaleX;
+		m_cellSizeZ = (float) ((p_terrain->m_tileH - 1) * tiles) * p_terrain->m_scaleZ;
 		m_invSizeX = 1.0f / m_cellSizeX;
 		m_invSizeZ = 1.0f / m_cellSizeZ;
 
@@ -1126,8 +1126,8 @@ void cUnk0x67bafc::FUN_004d4f40(cTerrain2* p_terrain, int p_x1, int p_y1, int p_
 					dir.m_x = (float) ((p_x1 + (a >> 1)) << m_unk0xf4);
 					dir.m_z = (float) ((p_y1 + (b >> 1)) << m_unk0xf4);
 					dir -= start;
-					FUN_004f88f0(start.m_x, start.m_z, dir.m_x, dir.m_z, TERRAIN_INT(p_terrain, 0x1bc),
-						TERRAIN_INT(p_terrain, 0x1c0), FUN_004d4ec0);
+					FUN_004f88f0(start.m_x, start.m_z, dir.m_x, dir.m_z, p_terrain->m_tilesX,
+						p_terrain->m_tilesY, FUN_004d4ec0);
 				}
 			}
 

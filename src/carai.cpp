@@ -674,36 +674,36 @@ void cCarAIObject::VTable0x50()
 		m_unk0x6c = 0;
 	}
 	float f = k_unk0x5320a0 * 0.5f;
-	F(float, 0x320) = 10000.0f;
-	F(float, 0x2e0) = 0.0f;
+	m_unk0x320 = 10000.0f;
+	m_unk0x2e0 = 0.0f;
 	F(float, 0x2d0) = 0.0f;
-	F(float, 0x2e4) = 0.0f;
+	m_unk0x2e4 = 0.0f;
 	float v = f * FUN_inline_AIGame()->m_unk0x20;
 	v += f;
-	F(float, 0x254) = v;
-	F(int, 0x2c8) = 0;
-	F(float, 0x2c0) = 10000.0f;
+	m_unk0x254 = v;
+	m_unk0x2c8 = 0;
+	m_unk0x2c0 = 10000.0f;
 	m_unk0x278.FUN_inline_Set(0.0f, 0.0f, 1.0f);
 	F(int, 0x1f8) = m_unk0x2a8;
-	F(int, 0x2b0) = 1;
+	m_unk0x2b0 = 1;
 	F(int, 0x2ac) = 0;
-	F(float, 0x2cc) = 0.0f;
+	m_unk0x2cc = 0.0f;
 	m_unk0x2ec.FUN_inline_Set(0.0f, 0.0f, 0.0f);
-	F(int, 0x26c) = 1;
-	F(int, 0x2a4) = 1;
+	m_unk0x26c = 1;
+	m_unk0x2a4 = 1;
 	F(float, 0x2d8) = 0.0f;
-	F(float, 0x2c4) = 0.0f;
+	m_unk0x2c4 = 0.0f;
 	F(int, 0x2dc) = 0;
 	F(float, 0x2e8) = 0.0f;
 	F(float, 0x2d4) = 0.0f;
 	F(int, 0x2b8) = 0;
-	F(int, 0x304) = 0;
+	m_unk0x304 = 0;
 	F(int, 0x23c) = 0;
 	F(int, 0x30c) = 0;
-	F(float, 0x310) = 10001.0f;
-	F(float, 0x314) = 0.0f;
-	F(int, 0x31c) = 0;
-	F(int, 0x318) = 0;
+	m_unk0x310 = 10001.0f;
+	m_unk0x314 = 0.0f;
+	m_unk0x31c = 0;
+	m_unk0x318 = 0;
 	F(int, 0x218) = 0;
 	F(int, 0x238) = 0;
 	m_unk0x284 = 0;
@@ -727,7 +727,7 @@ void cCarAIObject::VTable0x50()
 	m_unk0x5c.SetBit2(0);
 	sVec3* position = m_unk0x58->m_body.VTable0x14();
 	m_unk0x1fc = *position;
-	F(sVec3, 0x2f8) = *position;
+	m_unk0x2f8 = *position;
 	m_unk0x208 = *m_unk0x58->m_body.VTable0x1c();
 }
 
@@ -805,22 +805,22 @@ int cCarAIObject::VTable0x18(float p_time)
 		facing.m_y = fy;
 		float fz = matrix->m_m[2][2];
 		facing.m_z = fz;
-		sVec3& velocity = F(sVec3, 0x2ec);
+		sVec3& velocity = m_unk0x2ec;
 		velocity = m_unk0x58->m_unk0x118;
 		if (velocity.FUN_inline_LengthSq() < 0.0001f) {
-			F(float, 0x2cc) = 0.0f;
+			m_unk0x2cc = 0.0f;
 		}
 		else {
 			float speed = velocity.FUN_004a4c80();
 			facing = velocity;
-			F(float, 0x2cc) = speed;
+			m_unk0x2cc = speed;
 		}
 		if (m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0) {
-			F(int, 0x270) = (int) m_unk0x68;
-			F(int, 0x274) = m_unk0x6c;
+			m_unk0x270 = (int) m_unk0x68;
+			m_unk0x274 = m_unk0x6c;
 			((cAISupervisor*) m_unk0x60)->FUN_004b6230((cAISection**) &m_unk0x68, &m_unk0x6c,
 													 (float*) m_unk0x58->m_body.VTable0x14(), (float*) &facing,
-													 F(int, 0x2b0), F(int, 0x2ac), F(int, 0x328));
+													 m_unk0x2b0, F(int, 0x2ac), F(int, 0x328));
 		}
 	}
 	if (F(int, 0x1f8) == 25) {
@@ -829,8 +829,8 @@ int cCarAIObject::VTable0x18(float p_time)
 	if (m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0) {
 		float limit = m_unk0x68->m_unk0xa4;
 		if (m_unk0x58->m_body.VTable0x14()->m_y < limit) {
-			F(int, 0x270) = (int) m_unk0x68;
-			F(int, 0x274) = m_unk0x6c;
+			m_unk0x270 = (int) m_unk0x68;
+			m_unk0x274 = m_unk0x6c;
 			((cAISupervisor*) m_unk0x60)->FUN_004b6930((cAISection**) &m_unk0x68, &m_unk0x6c,
 													 (float*) m_unk0x58->m_body.VTable0x14());
 			limit = m_unk0x68->m_unk0xa4;
@@ -876,13 +876,13 @@ int cCarAIObject::VTable0x18(float p_time)
 			FUN_00458d70();
 		}
 	}
-	switch (F(int, 0x2c8)) {
+	switch (m_unk0x2c8) {
 	case 7:
 		FUN_00457430();
 		break;
 	case 5:
-		F(float, 0x2c0) = F(float, 0x2c0) - p_time;
-		if (F(float, 0x2c0) < 0.0f) {
+		m_unk0x2c0 = m_unk0x2c0 - p_time;
+		if (m_unk0x2c0 < 0.0f) {
 			F(float, 0x2d8) = k_unk0x53207c + 1.0f;
 			if (FUN_00458680() != 0) {
 				FUN_00458540();
@@ -891,16 +891,16 @@ int cCarAIObject::VTable0x18(float p_time)
 		break;
 	case 2:
 	case 6:
-		F(float, 0x2c0) = F(float, 0x2c0) - p_time;
-		if (F(float, 0x2c0) < 0.0f) {
-			F(int, 0x2c8) = 1;
+		m_unk0x2c0 = m_unk0x2c0 - p_time;
+		if (m_unk0x2c0 < 0.0f) {
+			m_unk0x2c8 = 1;
 			m_unk0x26c = 0;
 		}
 		break;
 	case 10:
-		F(float, 0x2c0) = F(float, 0x2c0) - p_time;
-		if (F(float, 0x2c0) < 0.0f) {
-			F(int, 0x2c8) = 9;
+		m_unk0x2c0 = m_unk0x2c0 - p_time;
+		if (m_unk0x2c0 < 0.0f) {
+			m_unk0x2c8 = 9;
 		}
 		break;
 	case 3:
@@ -914,14 +914,14 @@ int cCarAIObject::VTable0x18(float p_time)
 		FUN_00458540();
 		F(int, 0x238) = 0;
 	}
-	int state = F(int, 0x2c8);
+	int state = m_unk0x2c8;
 	if (state == 5) {
 		F(float, 0x2d8) += p_time;
 	}
-	if (F(int, 0x2c8) == 0) {
-		F(float, 0x2c0) = F(float, 0x2c0) - p_time;
-		if (F(float, 0x2c0) < 0.0f) {
-			F(int, 0x2c8) = 1;
+	if (m_unk0x2c8 == 0) {
+		m_unk0x2c0 = m_unk0x2c0 - p_time;
+		if (m_unk0x2c0 < 0.0f) {
+			m_unk0x2c8 = 1;
 			m_unk0x26c = 0;
 			FUN_00456a00(p_time);
 		}
@@ -936,9 +936,9 @@ int cCarAIObject::VTable0x18(float p_time)
 			m_unk0x5c.SetBit0(0);
 			m_unk0x5c.SetBit1(0);
 			m_unk0x5c.SetBit2(1);
-			F(int, 0x2c8) = 6;
+			m_unk0x2c8 = 6;
 			F(int, 0x238) = F(int, 0x238) + 1;
-			*(int*) &F(float, 0x2c0) = *(int*) &k_unk0x532080;
+			*(int*) &m_unk0x2c0 = *(int*) &k_unk0x532080;
 			m_unk0x26c = 1;
 			F(float, 0x2d8) = 0.0f;
 			break;
@@ -947,8 +947,8 @@ int cCarAIObject::VTable0x18(float p_time)
 			m_unk0x5c.SetBit1(1);
 			m_unk0x5c.SetBit0(0);
 			m_unk0x5c.SetBit2(1);
-			F(int, 0x2c8) = 5;
-			F(float, 0x2c0) = 1.0f;
+			m_unk0x2c8 = 5;
+			m_unk0x2c0 = 1.0f;
 			m_unk0x26c = 1;
 			F(float, 0x2d8) = 0.0f;
 			break;
@@ -957,8 +957,8 @@ int cCarAIObject::VTable0x18(float p_time)
 	else {
 		FUN_00456a00(p_time);
 	}
-	if (F(int, 0x2c8) != 0 && F(int, 0x2c8) != 7 && m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0) {
-		if (F(int, 0x270) == (int) m_unk0x68 && F(int, 0x274) == m_unk0x6c) {
+	if (m_unk0x2c8 != 0 && m_unk0x2c8 != 7 && m_unk0x60->m_unk0x58 > 0 && m_unk0x68 != 0) {
+		if (m_unk0x270 == (int) m_unk0x68 && m_unk0x274 == m_unk0x6c) {
 			F(float, 0x2d8) += p_time;
 		}
 		else {
@@ -966,7 +966,7 @@ int cCarAIObject::VTable0x18(float p_time)
 		}
 	}
 	cAIEntity* entity = FUN_inline_AIEvents()->FUN_00490130(m_unk0x58->m_unk0x1bc);
-	if (entity != 0 && F(float, 0x2e4) <= 0.0f) {
+	if (entity != 0 && m_unk0x2e4 <= 0.0f) {
 		F(float, 0x2e8) += p_time;
 	}
 	else {
@@ -974,11 +974,11 @@ int cCarAIObject::VTable0x18(float p_time)
 	}
 	if (F(float, 0x2e8) > k_unk0x532088) {
 		F(float, 0x2e8) = 0.0f;
-		*(int*) &F(float, 0x2e4) = *(int*) &k_unk0x5320b4;
+		*(int*) &m_unk0x2e4 = *(int*) &k_unk0x5320b4;
 		m_unk0x5c.SetBit3(1);
 	}
-	if (F(float, 0x2e4) > 0.0f) {
-		F(float, 0x2e4) = F(float, 0x2e4) - p_time;
+	if (m_unk0x2e4 > 0.0f) {
+		m_unk0x2e4 = m_unk0x2e4 - p_time;
 	}
 	else {
 		m_unk0x5c.SetBit3(0);
@@ -992,7 +992,7 @@ int cCarAIObject::VTable0x18(float p_time)
 		}
 	}
 	char* owner = FUN_inline_Driver(m_unk0x58);
-	if (((AT(unsigned int, owner, 0xd8) & 1) == 1 && F(int, 0x2c8) != 0) || g_unk0x572f94 != 0) {
+	if (((AT(unsigned int, owner, 0xd8) & 1) == 1 && m_unk0x2c8 != 0) || g_unk0x572f94 != 0) {
 		m_unk0x5c.m_unk0x02 = 0;
 		m_unk0x5c.m_unk0x03 = 0;
 		m_unk0x5c.m_unk0x00 = 0;
@@ -1209,17 +1209,17 @@ void cCarAIObject::FUN_00456a00(float p_time)
 void cCarAIObject::FUN_00457260()
 {
 	int found = 0;
-	if (F(float, 0x314) > k_unk0x532068) {
-		F(float, 0x314) = k_unk0x532068;
+	if (m_unk0x314 > k_unk0x532068) {
+		m_unk0x314 = k_unk0x532068;
 	}
-	else if (-k_unk0x532068 > F(float, 0x314)) {
-		F(float, 0x314) = -k_unk0x532068;
+	else if (-k_unk0x532068 > m_unk0x314) {
+		m_unk0x314 = -k_unk0x532068;
 	}
 
-	float diff = F(float, 0x314) - F(float, 0x310);
+	float diff = m_unk0x314 - m_unk0x310;
 	if (diff > 0.05f || diff < -0.05f) {
 		int left;
-		if (F(float, 0x310) > F(float, 0x314)) {
+		if (m_unk0x314 < m_unk0x310) {
 			left = 1;
 		}
 		else {
@@ -1259,7 +1259,7 @@ void cCarAIObject::FUN_00457260()
 		}
 	}
 
-	F(float, 0x310) -= (F(float, 0x310) - F(float, 0x314)) * k_unk0x53205c;
+	m_unk0x310 -= (m_unk0x310 - m_unk0x314) * k_unk0x53205c;
 }
 
 // FUNCTION: LEGORACERS2 0x457430
@@ -1277,15 +1277,15 @@ void cCarAIObject::FUN_00457430()
 		float dist = m_unk0x278.FUN_004a4c80();
 		float smaller = n[7] > n[6] ? n[6] : n[7];
 		if (dist < smaller) {
-			F(int, 0x2c8) = 1;
-			F(int, 0x2d8) = 0;
+			m_unk0x2c8 = 1;
+			m_unk0x2d8 = 0;
 		}
 		else if (smaller * 4.0f > dist) {
 			{
 				float t = (dist - smaller) / (smaller * 3.0f);
 				sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
 				sVec3 out;
-				((cAISupervisor*) m_unk0x60)->FUN_004b67f0((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), F(int, 0x2b0), (float*) &out, 0,
+				((cAISupervisor*) m_unk0x60)->FUN_004b67f0((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), m_unk0x2b0, (float*) &out, 0,
 										FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]));
 				float rest = 1.0f - t;
 				out *= rest;
@@ -1306,7 +1306,7 @@ void cCarAIObject::FUN_004577b0()
 		return;
 	}
 	if (m_unk0x1f4 > 1) {
-		F(int, 0x308) = 0;
+		m_unk0x308 = 0;
 		int swapped;
 		do {
 			swapped = 0;
@@ -1472,7 +1472,7 @@ struct sCarAIShapeRadius {
 int cCarAIObject::FUN_00457dd0()
 {
 	int result = 0;
-	float diff = F(float, 0x314) - F(float, 0x310);
+	float diff = m_unk0x314 - m_unk0x310;
 	if (diff > 0.05f || diff < -0.05f
 		|| (FUN_inline_IsCar(m_unk0x58) && AT(int, AT(char*, m_unk0x284->m_unk0x04, 0x1bc), 0x80) == 0)) {
 		return 0;
@@ -1481,7 +1481,7 @@ int cCarAIObject::FUN_00457dd0()
 	float r = ((sCarAIShapeRadius*) AT(void*, m_unk0x284->m_unk0x04->m_unk0x48, 8))->m_radius;
 	r = FUN_004b7250(&other, r);
 	sVec3* velocity = &m_unk0x58->m_unk0x118;
-	F(sVec3, 0x2ec) = *velocity;
+	m_unk0x2ec = *velocity;
 	sVec3 own = *velocity;
 	if (own.FUN_inline_LengthSq() > 0.001f) {
 		own.FUN_004a4c80();
@@ -1502,30 +1502,30 @@ int cCarAIObject::FUN_00457dd0()
 			if ((relative > k_unk0x5320a4 && dist < 20.0f) || (relative > k_unk0x5320a8 && dist < 5.0f)) {
 				result = FUN_00457ab0();
 				if (result != 0) {
-					F(int, 0x308) = 1;
+					m_unk0x308 = 1;
 				}
 			}
 			else if (relative > 0.0f && relative < k_unk0x5320a8 && dist < k_unk0x5320ac) {
-				if (F(float, 0x314) > 0.05f) {
-					*(int*) &F(float, 0x314) = *(int*) &k_unk0x532070;
+				if (m_unk0x314 > 0.05f) {
+					*(int*) &m_unk0x314 = *(int*) &k_unk0x532070;
 				}
-				else if (F(float, 0x314) < -0.05f) {
-					F(float, 0x314) = -k_unk0x532070;
+				else if (m_unk0x314 < -0.05f) {
+					m_unk0x314 = -k_unk0x532070;
 				}
 				else {
 					cRandom* r2 = FUN_004b99b0();
 					if (r2->m_unk0x48 != 0 && FUN_inline_RandFloat(r2) > 0.5f) {
-						*(int*) &F(float, 0x314) = *(int*) &k_unk0x532070;
+						*(int*) &m_unk0x314 = *(int*) &k_unk0x532070;
 					}
 					else {
-						F(float, 0x314) = -k_unk0x532070;
+						m_unk0x314 = -k_unk0x532070;
 					}
 				}
 			}
 		}
 	}
 	else {
-		F(float, 0x314) = 0.0f;
+		m_unk0x314 = 0.0f;
 	}
 	return result;
 }
@@ -1653,7 +1653,7 @@ void cCarAIObject::VTable0x60()
 {
 	sVec3 position;
 	sQuat rotation;
-	if (g_unk0x554450 == 4 && F(int, 0x318) == 0) {
+	if (g_unk0x554450 == 4 && m_unk0x318 == 0) {
 		if (F(int, 0x218) != 0) {
 			position = F(sVec3, 0x21c);
 			rotation = F(sQuat, 0x228);
@@ -1664,7 +1664,7 @@ void cCarAIObject::VTable0x60()
 		}
 	}
 	else {
-		F(int, 0x318) = 0;
+		m_unk0x318 = 0;
 		position = m_unk0x1fc;
 		rotation = m_unk0x208;
 	}
@@ -1688,7 +1688,7 @@ void cCarAIObject::VTable0x60()
 	}
 	cAIWorld* world = g_unk0x5544b8;
 	if (world != 0 && world->FUN_004b55c0(&position) != 0) {
-		position = F(sVec3, 0x2f8);
+		position = m_unk0x2f8;
 	}
 	if (F(int, 0x218) == 0) {
 		position.m_y = position.m_y + 2.0f;
@@ -1716,8 +1716,8 @@ void cCarAIObject::VTable0x60()
 	}
 	if (g_unk0x554450 == 4 && 0 < m_unk0x60->m_unk0x58) {
 		if (m_unk0x68 != 0) {
-			F(int, 0x274) = m_unk0x6c;
-			F(int, 0x270) = (int) m_unk0x68;
+			m_unk0x274 = m_unk0x6c;
+			m_unk0x270 = (int) m_unk0x68;
 			((cAISupervisor*) m_unk0x60)->FUN_004b6930((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14());
 		}
 	}

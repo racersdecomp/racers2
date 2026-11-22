@@ -209,9 +209,9 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	light.m_dir[1] = 0.0f;
 	light.m_dir[2] = 0.0f;
 	colour[3] = 1.0f;
-	colour[0] = (float) FIELD(unsigned char, p_terrain, 0x4a60) * 0.003921569f;
-	colour[1] = (float) FIELD(unsigned char, p_terrain, 0x4a61) * 0.003921569f;
-	colour[2] = (float) FIELD(unsigned char, p_terrain, 0x4a62) * 0.003921569f;
+	colour[0] = (float) p_terrain->m_material.m_diffuse.m_r * 0.003921569f;
+	colour[1] = (float) p_terrain->m_material.m_diffuse.m_g * 0.003921569f;
+	colour[2] = (float) p_terrain->m_material.m_diffuse.m_b * 0.003921569f;
 
 	sVec3* pos = p_terrain->cObject::m_unk0x54->GetPos();
 	sMatrix33* rot = p_terrain->cObject::m_unk0x54->GetMatrix();
@@ -263,8 +263,8 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	g_unk0x6e4524 = 0;
 	g_unk0x6e4530 = 0;
 	g_unk0x6e4534 = 0;
-	g_unk0x6e4528 = 1.0f / (float) (FIELD(int, p_terrain, 0x1c8) - 1);
-	g_unk0x6e452c = 1.0f / (float) (FIELD(int, p_terrain, 0x1cc) - 1);
+	g_unk0x6e4528 = 1.0f / (float) (p_terrain->m_tileW - 1);
+	g_unk0x6e452c = 1.0f / (float) (p_terrain->m_tileH - 1);
 	g_unk0x6e4528 = (FIELD(float, p_terrain, 0x4a00) - FIELD(float, p_terrain, 0x49f8)) * g_unk0x6e4528;
 	g_unk0x6e4538 = 0.007874016f;
 	g_unk0x6e453c = 0.007874016f;
@@ -914,8 +914,8 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 	unsigned short* out = FIELD(unsigned short*, indexObject, 0x10);
 	unsigned short* indices = out;
 	sTerrainTile* origin = p_terrain->FUN_004ca850(0, 0);
-	float invX = 1.0f / (FIELD(float, origin, 0x30) - origin->m_min.m_x);
-	float invZ = 1.0f / (FIELD(float, origin, 0x58) - origin->m_min.m_z);
+	float invX = 1.0f / (origin->m_corner[2].m_pos.m_x - origin->m_min.m_x);
+	float invZ = 1.0f / (origin->m_corner[4].m_pos.m_z - origin->m_min.m_z);
 
 	sVec3 v;
 

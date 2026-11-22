@@ -999,7 +999,7 @@ void sUnk0x554474::FUN_0040e640()
 					diff = 0.25f;
 				}
 
-				*(float*) ((char*) racer + 0x128) = diff * 0.8f + 1.1f;
+				racer->m_unk0x128 = diff * 0.8f + 1.1f;
 			}
 		}
 	}
