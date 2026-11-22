@@ -70,6 +70,9 @@ cMovieRenderer::cMovieRenderer(LPUNKNOWN p_unknown, HRESULT* p_result)
 	*p_result = 0;
 }
 
+// SYNTHETIC: LEGORACERS2 0x4999e0
+// cMovieRenderer::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x499a00
 cMovieRenderer::~cMovieRenderer()
 {

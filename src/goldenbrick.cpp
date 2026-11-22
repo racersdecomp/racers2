@@ -55,7 +55,7 @@ const float g_unk0x56cbf8 = 1.0f / c_unk0x530ebc;
 const float g_unk0x56cc00 = (g_pi * 2.0f) * c_unk0x530ed8;
 // Speed of the bobbing of the shards (radians per second).
 // GLOBAL: LEGORACERS2 0x56cbf0
-const float g_unk0x56cbf0 = g_pi + g_pi + g_pi + g_pi;
+const float g_unk0x56cbf0 = g_pi * 2.0f * 2.0;
 
 // GLOBAL: LEGORACERS2 0x56cbd0
 cGoldenBrickFactory g_goldenBrickFactory = cGoldenBrickFactory("cGoldenBrick");

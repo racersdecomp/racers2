@@ -142,7 +142,7 @@ static float g_unk0x56f7cc = 1.0f / k_unk0x532058;
 static float g_unk0x56f7c8 = k_unk0x5320ac * k_unk0x5320ac;
 
 // GLOBAL: LEGORACERS2 0x56f7dc
-static float g_unk0x56f7dc = (float) cos(c_pi * 0.0055555557f * 20.0f);
+static float g_unk0x56f7dc = (float) cos((float) (c_pi * 0.0055555557f) * 20.0f);
 
 // A random float in [0, 1) from the shared generator (0 when it is not enabled).
 static inline float FUN_inline_RandFloat(cRandom* p_random)

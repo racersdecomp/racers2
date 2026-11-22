@@ -78,6 +78,8 @@ int g_unk0x5740a0;
 // Per shard, four vectors computed by 0x485d40: the shard's centre offset (0, 5, 0), the two
 // outer vertices on a ring of radius 2.4 and a third vertex on the half-radius ring.
 struct sIceShardDirs {
+	sIceShardDirs() {}
+
 	sVec3 m_v[4];
 };
 
