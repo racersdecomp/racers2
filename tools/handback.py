@@ -4,6 +4,14 @@
   handback.py done TAG --summary "text"       worker finished: copy its match-only inventory rows, print its proposed
                                               rules (with next free ids), append the DONE line to queue.md, drop TAG
                                               from the pool state
+  handback.py finish TAG --summary "text" [--accept IDS | --accept-all | --accept-none]
+                                              done + rules in one command, then a short VERIFICATION block: queue entry,
+                                              gates with no evidence (MISSING), headline note vs queue, coordinator
+                                              actions the note asks for, reverted-but-faithful RE-APPLY candidates
+  handback.py start TAG --model M --role R --what "text" [--brief core]
+                                              next + launch, then prints the standard worker brief HEADER
+                                              (template: tools/brief_header.txt)
+  handback.py status                          pool, queue, next free tag / rule ids, current headline in one screen
   handback.py rules TAG [--list]              print TAG's proposed rules with the next free id per family (no change)
   handback.py rules TAG --accept Q16,X29      insert TAG's proposed rules (in the order printed by `done`) into the end
                                               of the right family section of matching_rules.md; [--entries 1,3] picks
@@ -321,7 +329,7 @@ def cmd_rules(ctx, a):
 
 
 # ---------------------------------------------------------------- next / launch
-def cmd_next(ctx, a):
+def cmd_next(ctx, a, quiet=False):
     tag = a.tag or 'b%d' % next_free_number(ctx)
     shared = shared_root()
     br = subprocess.run(['git', '-C', shared, 'branch', '--list', 'w/' + tag], capture_output=True, text=True).stdout.strip()
@@ -333,11 +341,15 @@ def cmd_next(ctx, a):
         sys.exit('worktree %s already exists' % wt)
     if a.dry_run:
         print('[dry-run] tag %s is free; would run tools/worktree.sh %s -> %s' % (tag, tag, wt))
-        return
+        return os.path.normpath(wt)
     out = subprocess.run(['bash', os.path.join(ROOT, 'tools', 'worktree.sh'), tag], capture_output=True, text=True)
     if out.returncode:
         sys.exit(out.stderr)
-    print(out.stdout.strip())
+    if quiet:
+        print('worktree ready: %s' % os.path.normpath(wt))
+    else:
+        print(out.stdout.strip())
+    return os.path.normpath(wt)
 
 
 def cmd_launch(ctx, a):
@@ -345,7 +357,8 @@ def cmd_launch(ctx, a):
     tag = a.tag
     assert tag not in st['running'], '%s already in pool_state.json' % tag
     role = a.role or ('matcher' if re.match(r'^b\d+$', tag) else 'research')
-    st['running'][tag] = {'role': role, 'model': a.model, 'what': a.what}
+    st['running'][tag] = {'role': role, 'model': a.model, 'what': a.what,
+                          'since': datetime.datetime.now().strftime('%m-%d %H:%M')}
     m = re.match(r'^b(\d+)$', tag)
     nxt = next_free_number(ctx)
     if m:
@@ -360,6 +373,221 @@ def cmd_launch(ctx, a):
     ctx.append('queue.md', [line], 'LAUNCH line')
     save_state(ctx, st, 'added %s (%s)' % (tag, role))
     rewrite_handoff(ctx, st, nxt)
+
+
+# ---------------------------------------------------------------- finish (done + rules + verification)
+GATES = [   # (name, regex over note text + queue reason/note)
+    ('cmp', r'cmp\.sh|full comparison|full cmp|regressions vs base|at 100%|reccmp'),
+    ('equiv', r'equiv(?:\.py)?\b'),
+    ('fporder', r'fporder'),
+    ('datacheck', r'datacheck'),
+    ('rt-unit', r'rt\.sh unit|rt unit|rtunit|rt\.sh run'),
+    ('rtgate', r'rtgate'),
+    ('precheck', r'precheck'),
+]
+
+
+def landq_dir(ctx):
+    return os.environ.get('LR2_LANDQ') or os.path.join(ctx.notes, 'landq')
+
+
+def queue_entries(ctx):
+    d = os.path.join(landq_dir(ctx), 'e')
+    out = []
+    if os.path.isdir(d):
+        for n in os.listdir(d):
+            if n.endswith('.json'):
+                try:
+                    out.append(json.load(open(os.path.join(d, n), encoding='utf-8')))
+                except ValueError:
+                    pass
+    return sorted(out, key=lambda e: e.get('seq', 0))
+
+
+def queue_entry(ctx, tag):
+    es = [e for e in queue_entries(ctx) if e.get('branch') == 'w/' + tag]
+    return es[-1] if es else None
+
+
+def touches_src(entry):
+    """True / False / None (unknown): does the landed change touch src/?"""
+    if os.environ.get('HANDBACK_SRC_CHANGED') in ('0', '1'):      # selftest override
+        return os.environ['HANDBACK_SRC_CHANGED'] == '1'
+    try:
+        head = entry.get('landed_head') or entry['commit']
+        out = subprocess.run(['git', '-C', shared_root(), 'diff', '--name-only', entry['orig'], head, '--', 'src'],
+                             capture_output=True, text=True)
+        return bool(out.stdout.strip()) if out.returncode == 0 else None
+    except Exception:
+        return None
+
+
+def claimed_headline(text):
+    """(old, new) from the worker's note: 'headline 4966 -> 4967' / 'HEADLINE 4963->4964'; None when absent"""
+    ms = re.findall(r'headline\D{0,12}(\d{3,5})\s*(?:->|→|to)\s*(\d{3,5})', text, re.I)
+    return (int(ms[-1][0]), int(ms[-1][1])) if ms else None
+
+
+def queue_counts(reason):
+    m = re.search(r'(\d+) dropped from 100% \((\d+) -> (\d+) at 100%, \+(\d+) new\)', reason or '')
+    return tuple(int(x) for x in m.groups()) if m else None
+
+
+def verification(ctx, tag, wt):
+    """compact VERIFICATION lines (a list of str) for the coordinator"""
+    L = []
+    e = queue_entry(ctx, tag)
+    if not e:
+        L.append('queue: NO ENTRY for w/%s (never submitted? or LR2_LANDQ differs)' % tag)
+    else:
+        L.append('queue %s %s w/%s @ %s -> %s | %s' % (e['id'][-6:], e['status'], tag, e['commit'][:7],
+                 (e.get('landed_head') or '-')[:7], (e.get('reason') or '')[:150]))
+    blob = wt + '\n' + (e.get('reason', '') + '\n' + e.get('note', '') if e else '')
+    src = touches_src(e) if e else None
+    if src is False:
+        L.append('gates: tools/notes-only landing (no src/ change): fp/rt/data gates n/a')
+    else:
+        miss = [n for n, rx in GATES if not (re.search(rx, blob, re.I) or (n == 'precheck' and e and e['status'] == 'LANDED'))]
+        L.append('gates%s: %s' % (' (src change unknown)' if src is None else '',
+                                  ' '.join('%s=%s' % (n, 'MISSING' if n in miss else 'ok') for n, _ in GATES)))
+        if miss:
+            L.append('  MISSING no evidence of: %s -> resume the worker (SendMessage) to run them' % ', '.join(miss))
+    claim = claimed_headline(wt)
+    qc = queue_counts(e.get('reason') if e else '')
+    if claim and qc:
+        d_note, d_q = claim[1] - claim[0], (qc[2] - qc[1])
+        L.append('headline: note %d -> %d (%+d); queue %d -> %d at 100%% (%+d, %d dropped)%s' % (
+            claim[0], claim[1], d_note, qc[1], qc[2], d_q, qc[0], '' if d_note == d_q else '  ** DISAGREE **'))
+    elif claim:
+        L.append('headline: note %d -> %d (%+d); queue recorded no counts (no regression line in the landing)' % (
+            claim[0], claim[1], claim[1] - claim[0]))
+    else:
+        L.append('headline: none claimed in the note' + ('; queue %d -> %d at 100%% (%d dropped)' % (qc[1], qc[2], qc[0]) if qc else ''))
+    lines = wt.split('\n')
+    asks = [l.strip() for l in lines if re.search(r'coordinator[ -](please |action|to |must )?(apply|needed)', l, re.I)]
+    asks += [l.strip() for l in (section(wt, r'## Coordinator action') or []) if l.strip()]
+    seen = set()
+    asks = [l for l in asks if not (l in seen or seen.add(l))]
+    if asks:
+        L.append('COORDINATOR ACTION asked by the note (verbatim):')
+        L += ['  ' + l[:200] for l in asks[:8]]
+        if len(asks) > 8:
+            L.append('  ... %d more in notes/workers/%s.md' % (len(asks) - 8, tag))
+    rev = [l.strip() for l in lines if re.search(r'revert', l, re.I)
+           and re.search(r'faithful|(?<!in)correct\b|reproduces the original', l, re.I)
+           and not re.search(r'unfaithful|not faithful|incorrect|not correct', l, re.I)]
+    for l in rev[:6]:
+        L.append('RE-APPLY? ' + l[:170])
+    if len(rev) > 6:
+        L.append('RE-APPLY? ... %d more in the note' % (len(rev) - 6))
+    return L
+
+
+def cmd_finish(ctx, a):
+    import contextlib, io
+    tag = a.tag
+    wp = os.path.join('workers', tag + '.md')
+    if not os.path.exists(ctx.p(wp)):
+        sys.exit('no notes/%s' % wp)
+    wt = ctx.read(wp)
+    props = proposals(wt)
+    accept = None
+    nxt = free_ids(ctx)
+    used, guess = dict(nxt), []
+    for e in props:
+        f = guess_family(e[0], nxt)
+        guess.append('%s%d' % (f, used[f]) if f else '?')
+        if f:
+            used[f] += 1
+    if a.accept_all:
+        if '?' in guess:
+            sys.exit('--accept-all: a proposal has no family letter; use --accept with explicit ids (nothing written)')
+        accept = ','.join(guess)
+    elif a.accept:
+        accept = a.accept
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        cmd_done(ctx, a)
+        if accept:
+            cmd_rules(ctx, argparse.Namespace(tag=tag, list=False, accept=accept, entries=None))
+    print('\n'.join(l for l in buf.getvalue().split('\n') if re.match(
+        r'(inventory rows|WARNING|note:|\[dry-run\]|[A-Z]{1,2}\d+ <- entry)', l)))
+    if props and not accept and not a.accept_none:
+        print('PROPOSED RULES (%d) NOT accepted; rerun with --accept IDS / --accept-all / --accept-none:' % len(props))
+        for i, e in enumerate(props, 1):
+            print('  [%d] %-5s %s' % (i, guess[i - 1], e[0][:130]))
+        if '?' not in guess:
+            print('  --accept %s' % ','.join(guess))
+    elif props and accept:
+        print('rules accepted: %s' % accept)
+    elif props:
+        print('rules: %d proposed, none accepted (--accept-none)' % len(props))
+    print('--- VERIFICATION %s ---' % tag)
+    print('\n'.join(verification(ctx, tag, wt)))
+
+
+# ---------------------------------------------------------------- start (next + launch + brief header)
+ROLE_REPORT = {'matcher': '<= 12 lines', 'research': '<= 10 lines', 'tool': '<= 10 lines, one line per item'}
+
+
+def brief_header(ctx, tag, role, model, what, wtpath, brief='core'):
+    text = open(os.path.join(HERE, 'brief_header.txt'), encoding='utf-8').read()
+    secs, cur = {}, None
+    for ln in text.split('\n'):
+        if ln.startswith('#'):
+            continue
+        m = re.match(r'=== (\w+)\s*$', ln)
+        if m:
+            cur = m.group(1)
+            secs[cur] = []
+        elif cur:
+            secs[cur].append(ln)
+    body = '\n'.join(secs['common']).rstrip('\n') + '\n' + '\n'.join(secs.get(role, [])).rstrip('\n')
+    sub = {'tag': tag, 'path': wtpath, 'branch': 'w/' + tag, 'role': role, 'model': model, 'what': what,
+           'notes': os.path.normpath(os.path.join(ctx.notes, 'workers', tag + '.md')), 'shared': os.path.normpath(shared_root()),
+           'report': ROLE_REPORT.get(role, '<= 10 lines'),
+           'submit': 'tools/queue.sh submit w/%s --note "one line: units, scores, caveats"' % tag,
+           'core': os.path.normpath(os.path.join(ctx.notes, 'core_brief.md' if brief == 'core' else 'worktree_brief.md'))}
+    for k, v in sub.items():
+        body = body.replace('{%s}' % k, v)
+    return body
+
+
+def cmd_start(ctx, a):
+    role = a.role or ('matcher' if re.match(r'^b\d+$', a.tag) else 'research')
+    wtpath = cmd_next(ctx, argparse.Namespace(tag=a.tag, dry_run=a.dry_run), quiet=True)
+    cmd_launch(ctx, argparse.Namespace(tag=a.tag, model=a.model, brief=a.brief, what=a.what, role=role))
+    print('=== BRIEF HEADER (paste, then append the task details) ===')
+    print(brief_header(ctx, a.tag, role, a.model, a.what, wtpath, a.brief))
+
+
+# ---------------------------------------------------------------- status
+def cmd_status(ctx, a):
+    st = load_state(ctx)
+    print('POOL (matchers %d of %d):' % (len(pool_summary(st)[0]), st['matcher_cap']))
+    for t, v in st['running'].items():
+        print('  %-8s %-8s %-7s since %-16s %s' % (t, v['role'], v.get('model', ''), v.get('since', '?'), v.get('what', '')[:70]))
+    if not st['running']:
+        print('  (none running)')
+    es = queue_entries(ctx)
+    cnt = lambda s: sum(1 for e in es if e['status'] == s)
+    f = os.environ.get('HANDBACK_STATUS_FILE')
+    if f:
+        head = open(f, encoding='utf-8').read().split('\n')[0]
+    else:
+        out = subprocess.run(['bash', os.path.join(ROOT, 'tools', 'queue.sh'), 'status'], capture_output=True, text=True, cwd=ROOT).stdout
+        head = out.split('\n')[0]
+    print('QUEUE: %d pending, %d running, %d failed | %s' % (cnt('PENDING'), cnt('RUNNING'), cnt('FAILED'), head[:110]))
+    for e in [e for e in es if e['status'] in ('PENDING', 'RUNNING')]:
+        print('  %-8s %s %s' % (e['status'], e['branch'], e['commit'][:7]))
+    for e in [e for e in es if e['status'] == 'LANDED'][-5:]:
+        print('  landed %s %-18s %s %s' % (e['id'][-6:], e['branch'], (e.get('finished') or e['time'])[5:16], (e.get('reason') or '')[:70]))
+    ids = free_ids(ctx)
+    print('NEXT free tag b%d; next free rule ids: %s' % (next_free_number(ctx), ' '.join('%s%d' % kv for kv in sorted(ids.items()))))
+    hl = re.findall(r'headline\D{0,12}(\d{3,5})(?:\s*(?:->|→|to)\s*(\d{3,5}))?', ctx.read('queue.md'), re.I)
+    qc = [queue_counts(e.get('reason')) for e in es if e['status'] == 'LANDED' and queue_counts(e.get('reason'))]
+    print('HEADLINE: %s%s' % (('%s (last DONE line in queue.md)' % (hl[-1][1] or hl[-1][0])) if hl else 'n/a',
+                              '; last regression-gated landing %d at 100%%' % qc[-1][2] if qc else ''))
 
 
 # ---------------------------------------------------------------- selftest
@@ -427,6 +655,34 @@ def selftest():
         assert '- K2 (t2) When a library stalls below exact, try the other back end\n  first (continuation one)\n' in rules, rules
         assert '- K3 (t2) When a library stalls below exact, name it from the vtable\n  wrapped without indent' in rules, rules
         assert rules.count('(t2) When a library stalls') == 2
+        # finish / status / start
+        os.makedirs(os.path.join(n, 'landq', 'e'))
+        ent = lambda i, br, st, reason, note='': open(os.path.join(n, 'landq', 'e', '%d.json' % i), 'w').write(json.dumps({
+            'id': '17000000000%d' % i, 'seq': i, 'branch': br, 'commit': 'c' * 40, 'orig': 'd' * 40, 'time': '2026-11-22 07:00:00',
+            'status': st, 'reason': reason, 'note': note, 'landed_head': 'e' * 40}))
+        ent(900001, 'w/t3', 'LANDED', 'OK regressions vs base abc: 0 dropped from 100% (4841 -> 4843 at 100%, +2 new)  [ordercheck 0 WARN]', 'n')
+        ent(900002, 'w/old', 'LANDED', 'OK uiv  no changed function below 100%')
+        w('workers/t3.md', '# t3\n## Coordinator action needed\nadd inventory row for 0x401234 (coordinator please apply)\n\n'
+          '## Final / gates\ncmp.sh full comparison, equiv on 3 functions, datacheck 0, precheck --quick. HEADLINE 4963->4964.\n\n'
+          '## Rows\nFN 0x477170 92.81->70.50 x87: SetSize reproduces the original exactly (faithful) but scratch regs drop; reverted.\n'
+          'FN 0x4dd460 94->92 bitfield: tried an unfaithful shape; reverted.\n\n## Proposed rules\n- Q-new-9 "gamma" rule\n  more\n')
+        os.environ['HANDBACK_SRC_CHANGED'] = '1'
+        out = run('finish', 't3', '--summary', 'S3', '--accept-none')
+        for needle in ('fporder=MISSING', 'rtgate=MISSING', 'rt-unit=MISSING', 'equiv=ok', 'datacheck=ok', 'precheck=ok',
+                       'DISAGREE', 'coordinator please apply', 'RE-APPLY? FN 0x477170'):
+            assert needle in out, (needle, out)
+        assert 'RE-APPLY? FN 0x4dd460' not in out, out
+        assert '4841 -> 4843' in out and len(out.split('\n')) < 40, out
+        assert '- DONE t3 (' in r('queue.md')
+        os.environ['HANDBACK_SRC_CHANGED'] = '0'
+        out = run('--dry-run', 'finish', 't3', '--summary', 'S3', '--accept-all')
+        assert 'n/a' in out and 'fporder=MISSING' not in out and 'Q17 <- entry' in out, out
+        del os.environ['HANDBACK_SRC_CHANGED']
+        out = run('status')
+        assert 'POOL' in out and 'QUEUE: 0 pending' in out and 'landed' in out and 'NEXT free tag b191' in out and 'HEADLINE' in out, out
+        out = run('--dry-run', 'start', 'zz9', '--model', 'Sonnet', '--role', 'matcher', '--what', 'try zz9')
+        assert 'CORRECT-OVER-PERCENT' in out and 'source tools/env.sh' in out and 'w/zz9' in out and 'python -' in out, out
+        assert 'CORRECT-OVER-PERCENT' not in run('--dry-run', 'start', 'zz9', '--model', 'Sonnet', '--role', 'tool', '--what', 'x')
         print('selftest OK')
     finally:
         shutil.rmtree(d, ignore_errors=True)
@@ -441,6 +697,15 @@ def main():
     p = sub.add_parser('done'); p.add_argument('tag'); p.add_argument('--summary', required=True)
     p = sub.add_parser('rules'); p.add_argument('tag'); p.add_argument('--accept'); p.add_argument('--entries')
     p.add_argument('--list', action='store_true', help='print the proposed rules with the next free id per family (no change); also the default without --accept')
+    p = sub.add_parser('finish'); p.add_argument('tag'); p.add_argument('--summary', required=True)
+    g = p.add_mutually_exclusive_group()
+    g.add_argument('--accept', help='rule ids for the proposals in order, e.g. Q16,X29')
+    g.add_argument('--accept-all', action='store_true', help='accept every proposal under the next free id of its guessed family')
+    g.add_argument('--accept-none', action='store_true')
+    p = sub.add_parser('start'); p.add_argument('tag'); p.add_argument('--model', required=True)
+    p.add_argument('--role', choices=['matcher', 'research', 'tool']); p.add_argument('--what', required=True)
+    p.add_argument('--brief', default='core', choices=['core', 'full'])
+    sub.add_parser('status')
     p = sub.add_parser('next'); p.add_argument('--tag')
     p = sub.add_parser('launch'); p.add_argument('tag'); p.add_argument('--model', required=True)
     p.add_argument('--brief', required=True, choices=['core', 'full']); p.add_argument('--what', required=True)
