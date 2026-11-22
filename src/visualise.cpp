@@ -38,6 +38,13 @@ struct sIdentityTransform : public cVizTransform {
 // GLOBAL: LEGORACERS2 0x684400
 sIdentityTransform g_unk0x684400;
 
+// Definition order is the original's initialiser order, not address order.
+// GLOBAL: LEGORACERS2 0x6844c4
+sColour g_unk0x6844c4(0x80, 0x80, 0x80, 0xff);
+
+// GLOBAL: LEGORACERS2 0x684480
+sVec3 g_unk0x684480;
+
 // GLOBAL: LEGORACERS2 0x6843e8
 int g_unk0x6843e8 = FUN_0049a760()->VTable0x5c();
 
@@ -55,12 +62,6 @@ sIdentityTransform g_unk0x684440;
 
 // GLOBAL: LEGORACERS2 0x6844a4
 sColour g_unk0x6844a4(0x80, 0x80, 0x80, 0xff);
-
-// GLOBAL: LEGORACERS2 0x6844c4
-sColour g_unk0x6844c4(0x80, 0x80, 0x80, 0xff);
-
-// GLOBAL: LEGORACERS2 0x684480
-sVec3 g_unk0x684480;
 
 // GLOBAL: LEGORACERS2 0x6843f0
 sVec3 g_unk0x6843f0;
