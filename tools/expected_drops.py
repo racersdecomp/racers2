@@ -17,6 +17,7 @@ accepted drop is appended to tools/repair_ledger.tsv (address, function, old, ne
 commit. precheck.py --expect-drops FILE does the same split locally.
 
   python tools/expected_drops.py FILE        validate a file (exit 1 on a bad row)
+  python tools/expected_drops.py --dedupe    dedupe tools/repair_ledger.tsv (key: address + mechanism); appends dedupe too
   python tools/expected_drops.py --selftest
 """
 import os
@@ -84,14 +85,44 @@ def ledger_rows(exp_lines, expected, landing):
     return out
 
 
+def _key(row):
+    c = row.rstrip('\n').split('\t')
+    return (c[0].lower(), c[5].strip().lower()) if len(c) > 5 and not c[0].startswith('#') else None
+
+
+def dedupe_rows(rows, seen=None):
+    """drop rows whose (address, mechanism) key was seen already (tools21: every landing re-listed the carried rows)"""
+    seen = set() if seen is None else seen
+    out = []
+    for r in rows:
+        k = _key(r)
+        if k is None or k not in seen:
+            out.append(r)
+            if k is not None:
+                seen.add(k)
+    return out
+
+
 def append_ledger(root, rows):
     p = os.path.join(root, LEDGER)
     new = not os.path.exists(p)
+    old = [] if new else open(p, errors='replace').read().splitlines(True)
+    rows = dedupe_rows(rows, {k for k in map(_key, old) if k})
     with open(p, 'a', newline='\n') as f:
         if new:
             f.write(LEDGER_HEAD)
         f.writelines(rows)
     return p
+
+
+def dedupe_file(root):
+    """rewrite the ledger without duplicate (address, mechanism) rows; -> (lines before, after)"""
+    p = os.path.join(root, LEDGER)
+    lines = open(p, errors='replace').read().splitlines(True)
+    keep = dedupe_rows(lines)
+    with open(p, 'w', newline='\n') as f:
+        f.writelines(keep)
+    return len(lines), len(keep)
 
 
 def selftest():
@@ -111,6 +142,16 @@ def selftest():
     lr = ledger_rows(e, rows, 'w/x@abc1234 2026-11-22')
     if not (lr[0].startswith('0x401000\tA::f\t100\t90.00%\tw/x@abc1234') and 'COMDAT fold' in lr[1]):
         fails.append('ledger %r' % lr)
+    r1 = ['0x1\tA\t100\t90%\tw/a@1\tG10\te\n', '0x1\tA\t100\t90%\tw/b@2\tG10\te\n', '0x1\tA\t100\t90%\tw/b@2\tD10\te\n']
+    if len(dedupe_rows(r1)) != 2:
+        fails.append('dedupe')
+    import tempfile
+    d = tempfile.mkdtemp()
+    os.makedirs(os.path.join(d, 'tools'))
+    append_ledger(d, r1[:1])
+    append_ledger(d, r1)
+    if len(open(os.path.join(d, LEDGER)).read().splitlines()) != 3:   # header + 2 distinct
+        fails.append('append dedupe')
     print('expected_drops selftest: %s' % ('ok' if not fails else 'FAIL ' + '; '.join(fails)))
     return 1 if fails else 0
 
@@ -119,6 +160,10 @@ def main():
     a = sys.argv[1:]
     if a == ['--selftest']:
         return selftest()
+    if a == ['--dedupe']:
+        b, n = dedupe_file(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+        print('repair_ledger: %d -> %d lines' % (b, n))
+        return 0
     if len(a) != 1:
         print(__doc__)
         return 2
