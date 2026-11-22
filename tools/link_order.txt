@@ -264,6 +264,7 @@ hullpack.cpp
 hullinst.cpp
 hullmesh.cpp
 broadphaseitem.cpp
+unk4fb7d0.cpp
 spriteclip.cpp
 forcespring.cpp
 contactresponse.cpp

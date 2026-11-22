@@ -1,3 +1,8 @@
+// This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
+// GLOBAL: LEGORACERS2 0x5371f4
+static const float c_pi = 3.1415927f;
+#define LR2_UNIT_PI c_pi
+
 #include "display.h"
 #include "maths.h"
 #include "spriteclip.h"

@@ -41,11 +41,11 @@ struct sUnk0x6e4e30 {
 };
 
 // GLOBAL: LEGORACERS2 0x6e4e20
-sVec3Init g_unk0x6e4e20(0.0f, 0.0f, 7.0f);
+sVec3Init g_unk0x6e4e20 = sVec3Init(0.0f, 0.0f, 7.0f);
 
 // match-only name: the suffix puts this after g_unk0x6e4e30 in .bss (rule D10), as in the original.
 // GLOBAL: LEGORACERS2 0x6e4e58
-sVec3Init g_unk0x6e4e58nx(0.0f, 1.0f, 0.0f);
+sVec3Init g_unk0x6e4e58nx = sVec3Init(0.0f, 1.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x6e4e30
-sUnk0x6e4e30 g_unk0x6e4e30(g_unk0x6e4e20, g_unk0x6e4e58nx);
+sUnk0x6e4e30 g_unk0x6e4e30 = sUnk0x6e4e30(g_unk0x6e4e20, g_unk0x6e4e58nx);
