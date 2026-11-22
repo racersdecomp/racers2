@@ -48,11 +48,7 @@ cNPCTextManager::cNPCTextManager(sObjectDesc* p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x45fa20
-int cNPCTextManager::VTable0x50()
-{
-	return sizeof(*this);
-}
+// 0x45fa20 cNPCTextManager::VTable0x50 is in-class (header).
 
 // The deleting destructor is at 0x45fa30.
 // SYNTHETIC: LEGORACERS2 0x45fa30
