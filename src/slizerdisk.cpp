@@ -71,7 +71,7 @@ float g_unk0x5760f0 = 1.0f / g_unk0x548c74;
 float g_unk0x576214 = 1.0f / g_unk0x533bac;
 
 // Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
-// 0x48b540 (descinit.h). The same shape as sPickupDesc except for the two placement floats.
+// 0x48b540 (descinit.h). The same shape as the pickup descs except for the two placement floats.
 // GLOBAL: LEGORACERS2 0x576490
 sMobileDescInit g_unk0x576490 = sWeaponDescInit(sMobileDescInit(sObjectDescHeader(2, String24("NoName"), String24(g_unk0x553888)),
 	sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f, 0.0f, 0.0f), sDescQuat(sDescVec3(0.0f, 0.0f, 0.0f), 1.0f),

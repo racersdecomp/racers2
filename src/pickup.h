@@ -16,13 +16,6 @@ class cWeaponsManager; // pickupmanager.h
 
 class cWeaponOwner; // weapon.h
 
-// Description of a pickup object as the static initialisers build it. No longer used (the globals are
-// sWeaponDescInit, weapondesc.h); kept because removing it shifts a G10 tie in mech.cpp (0x446790).
-// SIZE 0xf0
-struct sPickupDesc : public sGeneralMobileDesc {
-	sPickupDesc(unsigned int p_flags, const char* p_model, unsigned int p_mobileFlags);
-};
-
 // States: 0 = waiting, 1 = taken, 2 = counting down, 3 = ready. Also the base of the weapons
 // (cWeapon, weapon.h: cWeaponSlizer, cWeaponStealth, cWeaponIcespikes ...) and of cWeaponOilslick.
 // SIZE 0x194

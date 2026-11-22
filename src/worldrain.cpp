@@ -492,7 +492,7 @@ int cWorldRain::VTable0x04()
 		sVec3C fwd = FUN_inline_Column2(m);
 
 		if (m_speed > 0.005f) {
-			if ((delta.m_y * fwd.m_y + delta.m_z * fwd.m_z) + delta.m_x * fwd.m_x > 0.0f) {
+			if ((fwd.m_y * delta.m_y + fwd.m_z * delta.m_z) + fwd.m_x * delta.m_x > 0.0f) {
 				float r = FUN_inline_Rand() - 1.0f;
 				if (r > 1.0f - (m_speed < 1.0f ? m_speed : 1.0f) * 0.5f) {
 					spawn = 1;

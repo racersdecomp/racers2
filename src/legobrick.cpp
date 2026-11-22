@@ -36,7 +36,7 @@ const float g_unk0x53145c = 7.0f;
 // GLOBAL: LEGORACERS2 0x5314b8
 const float g_unk0x5314b8 = 8000.0f;
 // GLOBAL: LEGORACERS2 0x531560
-const float g_unk0x531560 = 1.3f;
+extern const float g_unk0x531560 = 1.3f; // also read by worldrain.cpp (0x46b4d0)
 // GLOBAL: LEGORACERS2 0x531564
 const float g_unk0x531564 = 360.0f;
 // GLOBAL: LEGORACERS2 0x531568

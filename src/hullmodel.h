@@ -107,14 +107,8 @@ struct sUnk0x4faea0Arg {
 	int m_unk0x10;
 };
 
-// Callee classes (not decompiled).
-struct sUnk0x4faef0Owner {
-	void BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int p_b);
-	Vector* FUN_004c4140(Vector* p_out); // bounds minimum (bonus pickup: gpRaceData->m_unk0x48)
-	Vector* FUN_004c41a0(Vector* p_out); // bounds maximum
-	int GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b); // the terrain surface under a point (terrainquery.cpp; terrain.h cUnk0x4c4200 is a view)
-	int RayOccluded(float* p_a, float* p_end, float* p_t, float* p_out1, float* p_out2);
-};
+// The terrain a terrain hull is built from (terrain2.h).
+class cTerrain2;
 
 struct sUnk0x5069e0Obj {
 	void FUN_005069e0(sUnk0x4faea0Arg* p_out);
@@ -159,14 +153,14 @@ struct scTerrain {
 	int FUN_004fae40(void* p_a);
 	int FUN_004fae70(float* p_sphere, int p_b);
 	int Intersect(sUnk0x5069e0Obj* p_a, int p_b);
-	void Build(sUnk0x4faef0Owner* p_owner);
+	void Build(cTerrain2* p_owner);
 	int FUN_004faf20(int p_a);
 	int FUN_004faf40(int p_a);
 	int RayIntersect(float* p_a, float* p_b, sRayHit* p_c);
 	int FUN_004fad30(int p_base);
 	int FUN_004fade0(int p_dst, int* p_size, int p_arg);
 
-	sUnk0x4faef0Owner* m_unk0x00; // 0x00
+	cTerrain2* m_unk0x00; // 0x00
 	scMesh m_mesh;          // 0x04
 };
 

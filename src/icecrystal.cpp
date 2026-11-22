@@ -344,7 +344,8 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 		case 4: {
 			float t = p_time + m_unk0x18c;
 			m_unk0x18c = t;
-			m_unk0x9d8 = (1.0f - (1.0f / g_unk0x533744) * t) * g_unk0x53374c;
+			float frac = (1.0f / g_unk0x533744) * t;
+			m_unk0x9d8 = (1.0f - frac) * g_unk0x53374c;
 
 			if (t > g_unk0x533744) {
 				VTable0x60();

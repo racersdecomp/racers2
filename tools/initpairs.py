@@ -47,6 +47,24 @@ def _ghidra_sizes():
     return out
 
 
+def _map_objs(binpath):
+    """[(address, object file)] of the function symbols in the map next to our binary (same stem), sorted; [] if none"""
+    if not binpath:
+        return []
+    p = os.path.splitext(str(binpath))[0] + '.map'
+    if not os.path.exists(p):
+        return []
+    out = []
+    for ln in open(p, errors='replace'):
+        f = ln.split()
+        if len(f) >= 4 and ':' in f[0] and len(f[2]) == 8 and f[3] == 'f':
+            try:
+                out.append((int(f[2], 16), f[-1]))
+            except ValueError:
+                pass
+    return sorted(out)
+
+
 def orig_groups(orig_bin, sizes):
     """-> {'init': set(addr), 'dtor': set(addr), 'adjustor': set(addr)} of original functions by byte pattern"""
     code = {}
@@ -118,6 +136,7 @@ def run(cmp, decode):
     # anchors: matched function pairs (orig, recomp) used to check the position of a candidate pair
     anchors = sorted((m.recomp_addr, m.orig_addr) for m in db.get_functions()
                      if m.recomp_addr and m.orig_addr and 0x401000 <= m.orig_addr < GAME_END)
+    all_anchors = list(anchors)
     # keep the longest chain that is increasing in both images: a function placed differently by the link (or a
     # wrongly paired one) must not make the window of its neighbours empty
     tails, idx, prev = [], [], [-1] * len(anchors)
@@ -268,6 +287,52 @@ def run(cmp, decode):
                 used_r.add(r)
                 pairs.append((o, r, rsz, nm))
     _log('near-miss pairs (shape ratio >= %.2f): %d' % (FUZZY_MIN, len(fuzzy)))
+    # (tools19) Unit check where our link order is not the original's. The chain above keeps only the longest run of
+    # anchors increasing in both images. In the exe (link order = the original's) that is most anchors (4187 of
+    # 4735) and a chain gap is a unit or two; the hook DLL links src/*.cpp in name order, the chain keeps 901 of 4735,
+    # a gap spans many units, and the identical-shaped per-unit maths.h initialiser `fld [pi]; fadd st,st; fstp
+    # [twopi]; ret` paired with ANOTHER unit's: physglobals.cpp's $E1 (original 0x4f8e10) with checkpoint.cpp's
+    # 0x4bcda0, so staticpairs named that copy of 2 pi after 0x67a1c8 and hook_gen redirected the DLL's physglobals
+    # initialiser into checkpoint's g_twoPi (132 of 231 DLL pairs were another unit's). So, when the chain holds
+    # under half of the anchors: take the matched function P right before our candidate and N right after it (any
+    # anchor), each only if it is in our candidate's own object file (map next to our binary, same stem); the
+    # original must lie in the original gap after P's original or before N's (up to the next matched original).
+    # Else the pair is dropped: the initialiser's statics stay DLL-local (right for the harness), where a wrong pair
+    # writes another unit's. Adjustor thunks are paired by target above and are exempt. LR2_INITPAIRS_NOUNITCHECK=1
+    # turns it off. The exe's pairing is unchanged (the check is off there).
+    strict = len(anchors) < 0.5 * len(all_anchors)
+    _log('chain %d of %d anchors: unit check %s' % (len(anchors), len(all_anchors), 'on' if strict else 'off'))
+    objs = _map_objs(getattr(cmp.recomp_bin, 'filepath', None)) if strict else []
+    if strict and objs and not os.environ.get('LR2_INITPAIRS_NOUNITCHECK'):
+        obj_starts = [a for a, _ in objs]
+
+        def obj_of(a):
+            j = bisect.bisect_right(obj_starts, a) - 1
+            return objs[j][1] if j >= 0 else None
+        aa_rec = [a for a, _ in all_anchors]
+        o_sorted = sorted(o for _, o in all_anchors)
+        kept, ndrop = [], 0
+        adjs = groups.get('adjustor', ())
+        for p in pairs:
+            o, r = p[0], p[1]
+            ob = obj_of(r)
+            i = bisect.bisect_left(aa_rec, r)
+            ok_ = o in adjs
+            if not ok_ and i > 0 and obj_of(all_anchors[i - 1][0]) == ob:
+                x = all_anchors[i - 1][1]
+                j = bisect.bisect_right(o_sorted, x)
+                ok_ = x < o < (o_sorted[j] if j < len(o_sorted) else GAME_END)
+            if not ok_ and i < len(all_anchors) and obj_of(all_anchors[i][0]) == ob:
+                x = all_anchors[i][1]
+                j = bisect.bisect_left(o_sorted, x)
+                ok_ = (o_sorted[j - 1] if j > 0 else 0x401000) < o < x
+            if ok_:
+                kept.append(p)
+            else:
+                ndrop += 1
+                _log('dropped %x = %x (%s): original not next to a matched neighbour of the same unit' % (o, r, ob))
+        pairs = kept
+        _log('dropped by the unit check: %d' % ndrop)
     off = skipped
 
     _log('aligned %d, gaps skipped (anchor inversion) %d' % (len(pairs), off))

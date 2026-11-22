@@ -367,7 +367,10 @@ int cWorldSnow::VTable0x04()
 		Vector delta = *FUN_inline_SnowBody(m_owner)->GetPos();
 		delta -= m_prevPos;
 		m_prevPos = *FUN_inline_SnowBody(m_owner)->GetPos();
-		float speed = FUN_inline_SnowLength(delta.m_x, delta.m_y, delta.m_z);
+		float dx = delta.m_x;
+		float dy = delta.m_y;
+		float dz = delta.m_z;
+		float speed = FUN_inline_SnowLength(dx, dy, dz);
 		sMatrix33 m = *FUN_inline_SnowBody(m_owner)->GetMatrix();
 		sVec3C fwd = FUN_inline_Column2(m);
 
