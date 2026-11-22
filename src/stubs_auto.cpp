@@ -93,20 +93,6 @@ extern const float g_unk0x531560 = 0;
 
 // ---- Functions ----
 
-// autostub: ?FUN_004047a0@ciCollisionSystem@@QAEHPAUsUnk0x4f4eb0@@@Z
-// STUB: LEGORACERS2 0x4047a0
-int ciCollisionSystem::FUN_004047a0(sUnk0x4f4eb0*)
-{
-	return 0;
-}
-
-// autostub: ?FUN_00473140@@YAPBUDIEFFECT@@HMMM@Z
-// STUB: LEGORACERS2 0x473140
-const DIEFFECT* FUN_00473140(int, float, float, float)
-{
-	return 0;
-}
-
 // autostub: ?FUN_00489970@cAIManager@@QAEXPAXH@Z
 // STUB: LEGORACERS2 0x489970
 void cAIManager::FUN_00489970(void*, int)
@@ -126,6 +112,12 @@ CMediaType::CMediaType(const _AMMediaType&)
 
 // autostub: ?CreateMediaType@@YGPAU_AMMediaType@@PBU1@@Z
 _AMMediaType* __stdcall CreateMediaType(const _AMMediaType*)
+{
+	return 0;
+}
+
+// autostub: ?FUN_00473140@@YAPBUDIEFFECT@@HMMM@Z - 0x473140 is annotated at third_party/strmbase/library_folds_auto.h:235
+const DIEFFECT* FUN_00473140(int, float, float, float)
 {
 	return 0;
 }
@@ -172,6 +164,12 @@ void cLegoRacer2Application::VTable0x48()
 // autostub: ?VTable0x54@cLegoWeapon@@UAEMXZ - not annotated (tools/stub_addresses.txt)
 // 0x4ba130 (folded with cCamera::VTable0x58: return 0.0f).
 float cLegoWeapon::VTable0x54()
+{
+	return 0;
+}
+
+// autostub: ?FUN_004047a0@ciCollisionSystem@@QAEHPAUsUnk0x4f4eb0@@@Z - 0x4047a0 is annotated at third_party/strmbase/library_folds_auto.h:64
+int ciCollisionSystem::FUN_004047a0(sUnk0x4f4eb0*)
 {
 	return 0;
 }
