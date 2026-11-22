@@ -15,6 +15,7 @@ Decision file: one decision a line, `SITE K VALUE` (# comments):
   cursor K I    local pass: before the K-th definition pick (call of FUN_1073c97c at 0x107385b4) the round-robin
                 cursor (0x1079d710) is set to entry I of the table at 0x107adff4; `cursor 1 I` = the cursor at entry
 K counts from 1 inside the function. R = eax ecx edx ebx ebp esi edi (c2 numbers 1 2 3 4 6 7 8).
+`--trace` with --decisions prints which LATER picks of the function changed after the forced one.
 `null` as the only line = the control: the debugger with the breakpoints and no write (object must be identical).
 
 A forced decision is NOT checked by c2: `pick` and `assign` skip the allocator's own conflict test, so the code can
@@ -76,7 +77,10 @@ def sites(C, d, refresh=False):
     d, meta = C.load(d)
     cache = os.path.join(d, 'force-sites.json')
     if os.path.exists(cache) and not refresh:
-        return json.load(open(cache))
+        try:
+            return json.load(open(cache))
+        except ValueError:
+            pass                            # a run was interrupted while writing it
     bp = os.path.join(d, 'force-bp.txt')
     log = os.path.join(d, 'force-log.txt')
     with open(bp, 'w') as f:
@@ -115,7 +119,7 @@ def read_decisions(path):
     return out
 
 
-def force(C, d, name, decisions, tag='force', keep=False, st=None):
+def force(C, d, name, decisions, tag='force', keep=False, st=None, trace=False):
     """decisions = [(site, k, value)] -> (rc, obj, writes, workdir)"""
     d, meta = C.load(d)
     st = st or sites(C, d)
@@ -134,9 +138,14 @@ def force(C, d, name, decisions, tag='force', keep=False, st=None):
             f.write('%x\n%x\n%x\n' % (PICK, ASSIGN, DEF))
         for addr, ws in lines.items():
             last = max(int(w[1:].split(':')[0]) for w in ws)
-            f.write('%x %d %s\n' % (addr, last, ' '.join(ws)))      # the breakpoint is dropped after its last write
+            if trace:                       # keep logging: every later pick of the unit is in the log
+                f.write('%x %s\n' % (addr, ' '.join(ws)))
+            else:
+                f.write('%x %d %s\n' % (addr, last, ' '.join(ws)))  # the breakpoint is dropped after its last write
     rc, obj, out, w = C.run(d, wrap=[debugger(C), bp], env_extra={'DBG_OUT': log}, tag=tag, timeout=900)
-    _, wr = parse_log(log) if os.path.exists(log) else ([], [])
+    ev, wr = parse_log(log) if os.path.exists(log) else ([], [])
+    if trace:
+        wr = (wr, ev)
     for p in (bp, log):
         if not keep and os.path.exists(p):
             os.remove(p)
@@ -226,7 +235,16 @@ def cmd_force(a):
                                                     RNAME.get(v, v) if a.search != 'cursor' else v, score))
         return 0
     dec = read_decisions(a.decisions)
-    rc, obj, wr, w = force(C, a.dir, name, dec, keep=a.keep)
+    rc, obj, wr, w = force(C, a.dir, name, dec, keep=a.keep, trace=a.trace)
+    if a.trace:
+        wr, ev = wr
+        new = {hit: regs['edi'] for addr, hit, regs, ds in ev if addr == PICK}
+        print('picks of the function, ours -> forced run (the forced one marked *):')
+        forced = set(k for site, k, v in dec if site == 'pick')
+        print('  ' + ' '.join('%d:%s%s' % (i, RNAME.get(h[1], h[1]),
+                                         '' if new.get(h[0], h[1]) == h[1] else '>%s%s' % (
+                                             RNAME.get(new[h[0]], new[h[0]]), '*' if i in forced else ''))
+                              for i, h in enumerate(mine['pick'], 1)))
     if rc or not obj:
         print('c2 FAILED rc %s with %d decisions (%d writes made)' % (rc, len(dec), len(wr)))
         return 1
@@ -252,4 +270,5 @@ def add_commands(sub, c2replay):
     p.add_argument('--all', action='store_true')
     p.add_argument('--refresh', action='store_true')
     p.add_argument('--keep', action='store_true')
+    p.add_argument('--trace', action='store_true')
     p.set_defaults(f=cmd_force)
