@@ -23,6 +23,7 @@ Positions (the pad text is k declarations of --kind, default `extern int ctxpad_
   top   before the first line of the .cpp (moves every symbol of the unit, header-declared ones too)
   inc   after the last #include of the .cpp (moves what the unit body declares: its globals, strings, statics)
   at:0xADDR  on the annotation line of that function (moves only that function and the ones after it)
+  body:0xADDR  inside that function after its opening brace (block scope, symsweep.py's place; any --kind but inline)
   --header H  after H's include guard (moves everything declared after that point in every unit including H)
 Line numbers never move: `top` / `inc` / header pads are followed by `#line N`, `at:` pads share the annotation line.
 k = 0 is the unchanged source and must reproduce the build's score for each function (functions that do not are
@@ -54,6 +55,9 @@ KINDS = {
     'tag': (lambda n: 'struct ctxpad_s%d;' % n, 1),
     'proto': (lambda n: 'int ctxpad_f%d();' % n, 1),
     'inline': (lambda n: 'inline int ctxpad_i%d() { return 0; }' % n, 2),
+    'local': (lambda n: 'int ctxpad_l%d = 0;' % n, 1),           # symsweep.py's dead local (block scope only)
+    'static': (lambda n: 'static int ctxpad_g%d;' % n, 1),
+    'ulocal': (lambda n: 'int ctxpad_u%d;' % n, 1),                # uninitialised dead local (block scope only)
 }
 
 
@@ -94,6 +98,17 @@ def at_fn(text, addr, padtext):
     return text[:s] + padtext + ' ' + text[s:]
 
 
+def at_body(text, addr, padtext):
+    """inside the function: right after its opening brace, same line (block scope; symsweep.py's position)"""
+    if not padtext:
+        return text
+    import symsweep
+    at = symsweep.body_open(text, addr)
+    if at is None or at < 0:
+        return None
+    return text[:at] + ' ' + padtext + text[at:]
+
+
 def at_header(text, padtext):
     """after the include guard (#define GUARD / #pragma once in the first 40 lines), else at the top"""
     if not padtext:
@@ -112,6 +127,8 @@ def place(text, pos, padtext):
         return at_inc(text, padtext)
     if pos.startswith('at:'):
         return at_fn(text, int(pos[3:], 16), padtext)
+    if pos.startswith('body:'):
+        return at_body(text, int(pos[5:], 16), padtext)
     raise ValueError(pos)
 
 
@@ -457,32 +474,43 @@ def run_header(sw, h, ulist, a):
 
 
 def run_kinds(sw, unit, a):
-    """Same unit, pads of each kind at `inc`; compare each kind's score vectors with extern's at the predicted count."""
+    """Same unit, pads of each kind at --pos; compare each kind's score vectors with extern's at the predicted count."""
     kmax = a.kmax
-    ext, secs, _ = sw.sweep_unit(unit, pos='inc', kmax=kmax, kind='extern')
+    pos = a.pos
+    ref = 'local' if pos.startswith('body:') else 'extern'
+    ext, secs, _ = sw.sweep_unit(unit, pos=pos, kmax=kmax, kind=ref)
     base = {r['addr']: r['scores'] for r in ext}
-    print(fmt_unit(unit, 'inc extern', ext, secs, quiet=a.quiet))
+    print(fmt_unit(unit, pos + ' ' + ref, ext, secs, quiet=a.quiet))
     ok_all = True
-    for kind in ('typedef', 'tag', 'proto', 'inline', 'enum'):
+    others = ('ulocal', 'extern', 'typedef', 'tag', 'proto', 'enum', 'static') if ref == 'local' else \
+        ('typedef', 'tag', 'proto', 'enum', 'static', 'inline')
+    for kind in others:
         w = 1 if kind == 'enum' else KINDS[kind][1]
         n = kmax // w
-        rows, secs, err = sw.sweep_unit(unit, pos='inc', kmax=n, kind=kind)
+        rows, secs, err = sw.sweep_unit(unit, pos=pos, kmax=n, kind=kind)
         agree = dis = 0
+        vecs = []
         for r in rows:
             e = base.get(r['addr'])
+            if e is None or not any(x is not None and abs(x - e[0]) >= 0.005 for x in e):
+                continue                       # only functions that respond to the reference kind
+            vecs.append('0x%x %s' % (r['addr'], ' '.join('  n/a ' if x is None else '%6.2f' % x for x in r['scores'])))
             for j in range(1, n):
                 kk = j * w
-                if e is None or kk >= kmax or r['scores'][j] is None or e[kk] is None:
+                if kk >= kmax or r['scores'][j] is None or e[kk] is None:
                     continue
                 if abs(r['scores'][j] - e[kk]) < 0.005:
                     agree += 1
                 else:
                     dis += 1
         moved = sum(1 for r in rows if any(x is not None and abs(x - r['base']) >= 0.005 for x in r['scores']))
-        print('kind %-8s (%d symbol(s) per declaration%s): %d functions moved; vs extern at the same count: '
-              '%d agree, %d differ%s' % (kind, w, ', 1 enum + j-1 enumerators = j' if kind == 'enum' else '',
-                                          moved, agree, dis, ('  ERROR ' + err) if err else ''))
+        print('kind %-8s (%d symbol(s) per declaration%s): %d functions moved; responding functions vs %s at the same '
+              'count: %d agree, %d differ%s' % (kind, w, '; k = 1 enum + k-1 enumerators' if kind == 'enum' else '', moved,
+                                                ref, agree, dis, ('  ERROR ' + err) if err else ''))
+        for v in vecs:
+            print('    ' + v)
         ok_all = ok_all and dis == 0
+    print('kinds %s: %s' % (unit, 'every kind counts as predicted' if ok_all else 'SOME KIND DIFFERS (see above)'))
     return 0
 
 
@@ -547,7 +575,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('units', nargs='*')
     ap.add_argument('--all', action='store_true')
-    ap.add_argument('--pos', default='inc', help='top | inc | at:0xADDR (default inc)')
+    ap.add_argument('--pos', default='inc', help='top | inc | at:0xADDR | body:0xADDR (default inc)')
     ap.add_argument('--header')
     ap.add_argument('--mod', type=int, default=8, help='k = 0..MOD-1 (8 or 64)')
     ap.add_argument('--kind', default='extern', choices=sorted(KINDS) + ['enum'])
