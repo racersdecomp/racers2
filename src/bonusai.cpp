@@ -98,8 +98,7 @@ void cBonusAIObject::VTable0x50()
 	float f = k_unk0x531fbc * 0.5f;
 	float t = f;
 	t *= gpRaceData->m_unk0x20;
-	f = t + f;
-	m_unk0x254 = f;
+	f = m_unk0x254 = t + f;
 	m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	m_unk0x260 = 0;
 	m_unk0x1f8 = m_unk0x2a8;
