@@ -37,10 +37,15 @@ struct sSpecialString {
 	wchar_t m_text[16]; // 0x20 the replacement
 };
 
+// VTABLE: LEGORACERS2 0x52f57c
+// SIZE 0xa4
 class cSpecialCharManager {
 public:
-	void Initialise();                                               // fill from the tables at 0x53fcf0 / 0x53fe10 (glyphtable.cpp)
-	void ShutDown();                                               // reset and free
+	// Inline in 0x407250 (the Game Manager news it): the four fields are stored before the vptr.
+	cSpecialCharManager() : m_numGlyphs(0), m_numStrings(0), m_glyphStore(0), m_stringStore(0) {}
+
+	virtual void Initialise();                                               // fill from the tables at 0x53fcf0 / 0x53fe10 (glyphtable.cpp)
+	virtual void ShutDown();                                               // reset and free
 	void LoadTextures();                                               // load the glyph textures
 	void UnloadTextures();                                               // release the glyph textures
 	void SetPlayerName(const wchar_t* p_text, int p_index);             // set string p_index's replacement
@@ -63,7 +68,7 @@ public:
 		return ((p_font->m_unk0x20 * p_font->m_unk0x18) * p_glyph->m_size) * p_glyph->m_aspect;
 	}
 
-	int m_unk0x00;                  // 0x00
+	// 0x00 vtable pointer
 	sSpecialGlyph* m_glyphs[20];    // 0x04
 	int m_numGlyphs;                // 0x54
 	sSpecialString* m_strings[16];  // 0x58
