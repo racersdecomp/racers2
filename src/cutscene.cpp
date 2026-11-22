@@ -111,7 +111,7 @@ struct sCutsceneOverlayDesc {
 void cCutscene::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
-		m_unk0x6c = new cUnk0x47c060[12];
+		m_unk0x6c = new cScriptActor[12];
 
 		// The guard of s_desc.
 		// static local at 0x572ddc (not a reccmp GLOBAL: D8)
@@ -145,7 +145,7 @@ void cCutscene::InitialiseObject()
 			}
 		}
 
-		cUnk0x47c060* rigs = m_unk0x6c; // match-only: the original loads the array pointer once before the loop
+		cScriptActor* rigs = m_unk0x6c; // match-only: the original loads the array pointer once before the loop
 		for (i = 0; i < 12; i++) {
 			rigs[i].Initialise();
 		}
@@ -564,7 +564,7 @@ void cCutscene::DeActivate()
 void cCutscene::Start()
 {
 	int i;
-	cUnk0x47c060* actor = m_unk0x6c;
+	cScriptActor* actor = m_unk0x6c;
 	for (i = 0; i < m_unk0x70; i++, actor++) {
 		actor->StartScript();
 	}
@@ -583,7 +583,7 @@ void cCutscene::Start()
 void cCutscene::End()
 {
 	int i;
-	cUnk0x47c060* actor = &m_unk0x6c[m_unk0x70 - 1];
+	cScriptActor* actor = &m_unk0x6c[m_unk0x70 - 1];
 	for (i = 0; i < m_unk0x70; i++, actor--) {
 		actor->EndScript();
 	}
@@ -596,7 +596,7 @@ void cCutscene::End()
 // FUNCTION: LEGORACERS2 0x47fe00
 void cCutscene::UpdateActors(float p_time)
 {
-	cUnk0x47c060* actor = m_unk0x6c;
+	cScriptActor* actor = m_unk0x6c;
 	for (int i = 0; i < m_unk0x70; i++, actor++) {
 		actor->Update(p_time);
 	}

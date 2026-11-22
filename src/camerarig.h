@@ -146,7 +146,7 @@ public:
 	void SetupPodiumActor();
 
 	void SetSkeleton(sCamOwner* p_owner); // out of line (called by the cutscene)
-	void FUN_0047c270(); // out of line (eventlist.cpp calls it through sActorEntry)
+	void FUN_0047c270(); // out of line (called by the event list, eventlist.cpp)
 
 	sCamOwner* m_owner;      // 0x00
 	int m_mode;              // 0x04 7 and 8 look for a human player

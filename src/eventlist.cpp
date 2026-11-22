@@ -10,16 +10,6 @@
 #include "memmanager.h"
 #include "camerarig.h"
 
-inline void sActorEntry::SetSkeleton(cObject* p_obj)
-{
-	((cScriptActor*) this)->SetSkeleton((sCamOwner*) (void*) p_obj);
-}
-
-inline void sActorEntry::FUN_0047c270()
-{
-	((cScriptActor*) this)->FUN_0047c270();
-}
-
 #include <math.h>
 #include <stdlib.h>
 #include <string.h>
@@ -171,11 +161,11 @@ int cEventList::FUN_0047d070()
 	int count = m_actorCount;
 
 	if (0 < count) {
-		int* p = &m_actors->m_id;
+		int* p = &m_actors->m_mode;
 		do {
 			if (*p != id) {
 				i++;
-				p += sizeof(sActorEntry) / 4;
+				p += sizeof(cScriptActor) / 4;
 			}
 			else {
 				return i;
@@ -392,17 +382,17 @@ void cEventList::KeywordGlobal()
 			break;
 		case 0x11: {
 			cObject* obj = FUN_0047cf50(0);
-			m_actors[m_actorCount].SetSkeleton(obj);
+			m_actors[m_actorCount].SetSkeleton((sCamOwner*) (void*) obj);
 			if (!obj) {
-				m_actors[m_actorCount].m_id = ValueForKey(5);
+				m_actors[m_actorCount].m_mode = ValueForKey(5);
 			}
 
 			FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 			if (strcmp(g_unk0x572f28, "CB_IDLE") != 0) {
-				m_actors[m_actorCount].m_anim = String24(g_unk0x572f28);
+				m_actors[m_actorCount].m_nameA = String24(g_unk0x572f28);
 			}
 			else {
-				m_actors[m_actorCount].m_anim = String24("IDLE_LOOP");
+				m_actors[m_actorCount].m_nameA = String24("IDLE_LOOP");
 			}
 
 			m_actorCount++;
