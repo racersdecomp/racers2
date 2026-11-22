@@ -870,7 +870,8 @@ void cGameManager::CreateInGameManagers(float p_a, float p_b)
 	}
 
 	sObjectDescHeader noNameDesc(2, String24("NoName"), String24(g_unk0x553888));
-	sGmBricksDesc bricks(noNameDesc, (void**) players, g_gmData->m_unk0x18, second, span * 0.7f + p_a,
+	float bricksOffset = span * 0.7f;
+	sGmBricksDesc bricks(noNameDesc, (void**) players, g_gmData->m_unk0x18, second, bricksOffset + p_a,
 		UniqueBrickNamesFile, sFileName(g_unk0x553888), sFileName(g_unk0x553888));
 	m_unk0xa0 = new cLegoUniqueBlocks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_name0x60);
 	m_unk0xa0->InitialiseObject();
