@@ -22,9 +22,6 @@
 
 class cCutsceneTarget;
 
-// One of the 12 sub-objects of the array at 0x6c: cScriptActor (camerarig.h, 0x94 bytes, ctor 0x47c060).
-typedef cScriptActor cUnk0x47c060;
-
 // Sound handle object of a slot (g_unk0x4af2f0 side); slot 0x34 is called by FUN_0047fe40.
 class cUnk0x47fe40Sound {
 public:
@@ -234,7 +231,7 @@ public:
 	cCutsceneTarget* m_unk0x60;       // 0x60
 	int m_unk0x64;                    // 0x64
 	int m_unk0x68;                    // 0x68
-	cUnk0x47c060* m_unk0x6c;          // 0x6c array of 12
+	cScriptActor* m_unk0x6c;          // 0x6c array of 12
 	int m_unk0x70;                    // 0x70
 	sCutsceneSlot m_slots[8];         // 0x74
 	int m_numSlots;                   // 0x5b4
