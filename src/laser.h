@@ -5,6 +5,7 @@
 #include "rendererview.h"
 #include "maths.h"
 #include "wave.h"
+#include "clouds.h"
 
 // Unit 0x4780f0 - 0x478bc0: cLaser, a beam drawn as a chain of 8-sided tubes ("bolts") between
 // two points, its factory and a few helpers.
@@ -44,11 +45,10 @@ struct sLaserVert {
 	sLaserUV m_uv;      // 0x10
 };
 
-// One drawable quad. The constructor (0x46ae60) is in another unit; it sets m_type to 2.
+// One drawable quad, as the laser code sees it. The storage is sCloudMesh (clouds.h): the original uses one quad type
+// for both units, so the quads of sLaserBolt are built by sCloudMesh::sCloudMesh (0x46ae60), which sets m_type to 2.
 // SIZE 0x70
 struct sLaserQuad {
-	sLaserQuad(); // 0x46ae60
-
 	int m_type;            // 0x00
 	int m_unk0x04;         // 0x04
 	short m_unk0x08;       // 0x08
@@ -65,7 +65,8 @@ struct sLaserBolt {
 	void FUN_00478890(const sVec3* p_ringA, const sVec3* p_ringB, const sLaserColor* p_color);
 	void FUN_004787e0();
 
-	sLaserQuad m_quads[8]; // 0x00
+	sCloudMesh m_quads[8]; // 0x00 (viewed as sLaserQuad)
+	sLaserQuad* Quad(int p_i) { return (sLaserQuad*) &m_quads[p_i]; }
 	unsigned char m_unk0x380; // 0x380
 };
 

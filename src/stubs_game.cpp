@@ -72,8 +72,6 @@ const float g_unk0x535d04 = 95.0f;
 #include "weaponpickup.h"
 #include "clouds.h"
 
-// The real constructor is sCloudMesh::sCloudMesh (0x46ae60, clouds.cpp); the same body.
-sLaserQuad::sLaserQuad() : m_type(2), m_unk0x08(0) {}
 
 // The real destructor is sModelMesh::~sModelMesh (0x4a7cc0, model.cpp).
 sSkidMesh::~sSkidMesh() { ((sModelMesh*) this)->~sModelMesh(); }

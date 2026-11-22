@@ -116,11 +116,6 @@ inline void FUN_inline_ClearInput(sInputDeviceRecord* p_rect)
 	p_rect->m_buttons = 0;
 }
 
-// cGameFlow's m_unk0x78 (the cInputState) as the accept handler calls it: 0x406cd0 is a folded
-// `return 1` (ret 4; cAttractMode::FUN_00406cd0 is annotated there). Unannotated stub in stubs_ui.cpp.
-struct sFeObj78 {
-	int FUN_00406cd0(int p_a);
-};
 
 // Five ints (a texture entry as copied out of the table at 0x554488 + 0x147c).
 struct sFeTex5 {
