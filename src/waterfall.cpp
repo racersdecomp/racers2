@@ -336,7 +336,10 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 				if (0 < i) {
 					Vector p = point->m_pos;
 					p -= point[-1].m_pos;
-					float len = sqrt(FUN_inline_WfLenSqZyx(p.m_x, p.m_y, p.m_z));
+					float dx = p.m_x;
+					float dy = p.m_y;
+					float dz = p.m_z;
+					float len = sqrt(FUN_inline_WfLenSqZyx(dx, dy, dz));
 					point->m_dist = len;
 					m_length = len + m_length;
 				}
