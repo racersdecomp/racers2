@@ -380,8 +380,8 @@ void cLegoWheel::VTable0x38(int p_contact)
 		}
 		else {
 			Vector up = FUN_inline_At<Vector>(car->m_unk0x1bc, 0x104);
-			if ((up.m_z * contact->m_unk0x0c.m_z + up.m_y * contact->m_unk0x0c.m_y) + up.m_x * contact->m_unk0x0c.m_x
-				< 0.7f) {
+			float dy = up.m_y * contact->m_unk0x0c.m_y;
+			if ((up.m_z * contact->m_unk0x0c.m_z + dy) + up.m_x * contact->m_unk0x0c.m_x < 0.7f) {
 				return;
 			}
 		}
