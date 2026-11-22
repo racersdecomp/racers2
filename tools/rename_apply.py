@@ -37,6 +37,7 @@ PH = re.compile(r'^(FUN_[0-9a-fA-F]{8}|VTable0x[0-9a-fA-F]+|[cs]Unk\w*|cGmObj\w*
                 r'|m_unk\w*|\w*0x[0-9a-fA-F]+\w*)$')
 # code / comment / literal scanner: literals are kept verbatim, identifiers outside them may be replaced
 SCAN = re.compile(r'"(?:\\.|[^"\\\n])*"|\'(?:\\.|[^\'\\\n])*\'|[A-Za-z_]\w*|.', re.S)
+DECOR_LINE = re.compile(r'^\s*//\s*\?\S*@\S*\s*$')
 ANNOT = re.compile(r'^\s*//\s*(FUNCTION|STUB|SYNTHETIC|LIBRARY|GLOBAL|VTABLE|TEMPLATE):\s*LEGORACERS2')
 
 
@@ -56,6 +57,20 @@ def replace_tokens(text, mapping, lo=0, hi=None):
     out, n, pos = [], 0, 0
     for m in SCAN.finditer(text, lo, hi):
         t = m.group(0)
+        if t not in mapping and t[:1].isupper():
+            # names2: a decorated name quoted in a comment (`// ?s_x@?1??f@@YAPAVcFoo@@XZ@4V2@A`, the key reccmp pairs a
+            # function-local static by) glues type codes to the class name: rename the name behind the codes
+            ls = text.rfind('\n', 0, m.start()) + 1
+            le = text.find('\n', m.start())
+            if DECOR_LINE.match(text[ls:le if le >= 0 else len(text)]):
+                for k in range(1, min(len(t), 17)):
+                    if t[k:] in mapping and re.match(r'[0-9A-Z_]+$', t[:k]):
+                        out.append(text[pos:m.start()])
+                        out.append(t[:k] + mapping[t[k:]])
+                        pos = m.end()
+                        n += 1
+                        break
+            continue
         if t in mapping:
             ls = text.rfind('\n', 0, m.start()) + 1
             le = text.find('\n', m.start())
@@ -284,10 +299,9 @@ def main(argv):
                     # (c_/k_ in .rdata) are not twins of a variable
                     why.append('%s has the same reference set (%d functions)' % (h, len(refs[o])))
             if why:
-                if 'B' in a.tier:
-                    coll.append('TWIN %s -> %s: demoted to B, kept at this tier (%s)' % (o, token_map[o], '; '.join(why[:2])))
-                else:
-                    coll.append('TWIN %s -> %s: demoted to B, dropped (%s)' % (o, token_map.pop(o), '; '.join(why[:2])))
+                # dropped at every tier: references cannot tell the twins apart, so the pair has no evidence
+                # (names2 AB run: g_keyMapsTable -> AxisLookupTable kept at AB still broke controlconfig's bucket fix)
+                coll.append('TWIN %s -> %s: ambiguous pair, dropped (%s)' % (o, token_map.pop(o), '; '.join(why[:2])))
     # names2: name-lookup check (rename_scope.py): uses that would bind elsewhere, hides, accidental overrides
     model = rename_scope.Model(texts)
     sdrop, notes = rename_scope.resolve(model, token_map)

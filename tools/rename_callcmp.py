@@ -40,7 +40,7 @@ def read_map(path):
         if cnt[s[1]] > 1:
             occ[(s[1], s[4])] += 1
             s[1] = '%s#%s#%d' % (s[1], s[4], occ[(s[1], s[4])])
-    return [tuple(s[:4]) for s in syms]
+    return [tuple(s) for s in syms]
 
 
 class Build:
@@ -60,7 +60,7 @@ class Build:
         return self.img[o:o + n]
 
     def extent(self, i):
-        a, _, sec, _ = self.syms[i]
+        a, sec = self.syms[i][0], self.syms[i][2]
         j = i + 1
         while j < len(self.syms) and self.syms[j][0] == a:
             j += 1
@@ -73,18 +73,36 @@ class Build:
             return None, 0
         return self.syms[i][1], va - self.syms[i][0]
 
+    def names_at(self, va):
+        i = bisect.bisect_left(self.addrs, va)
+        out = set()
+        while i < len(self.syms) and self.syms[i][0] == va:
+            out.add(self.syms[i][1])
+            i += 1
+        return out
+
+    def same(self, other, rev, x, y):
+        """base address x (self) and stage address y name the same entity: same offset, and some symbol at y's start
+        (folded COMDATs carry several names; the linker's choice of the first can change) maps back to one at x's"""
+        nx, ox = self.sym_at(x)
+        ny, oy = other.sym_at(y)
+        if ox != oy or nx is None or ny is None:
+            return nx == ny and ox == oy
+        bx = self.names_at(x - ox)
+        return any(rev.get(n, n) in bx for n in other.names_at(y - oy))
+
     def inimage(self, v):
         return self.base <= v < self.base + self.size
 
 
 def unrename(name, rev):
-    """undo the token rename in a decorated name: each @-piece, possibly behind 1-4 type-code chars"""
+    """apply a token map to a decorated name: each @-piece, possibly behind 1-4 type-code chars"""
     out = []
     for p in name.split('@'):
         q = rev.get(p)
         if q is None:
-            for k in range(1, 5):
-                if p[k:] in rev and len(p) > k:
+            for k in range(1, min(len(p), 17)):          # longest remainder first (type codes before a name)
+                if p[k:] in rev and re.match(r'[?$0-9A-Z_]+$', p[:k]):     # a type-code prefix only
                     q = p[:k] + rev[p[k:]]
                     break
         out.append(q if q is not None else p)
@@ -130,16 +148,34 @@ def main():
     ap.add_argument('--lost')
     ap.add_argument('-v', action='store_true')
     a = ap.parse_args()
-    rev = {}
+    # the rename is applied FORWARD to the base names (old -> new is a function; new -> old is not)
+    fwd, scoped = {}, collections.defaultdict(dict)
     with open(a.map, encoding='utf-8') as f:
         for line in f:
             p = line.rstrip('\n').split('\t')
-            if len(p) == 2 and ':' not in p[0]:
-                rev[p[1]] = p[0]
+            if len(p) != 2:
+                continue
+            if ':' in p[0]:
+                unit, _, old = p[0].split(':', 2)
+                scoped[unit][old] = p[1]
+            else:
+                fwd[p[0]] = p[1]
     B, S = Build(a.base), Build(a.stage)
-    s_by_old = {}
-    for i, s in enumerate(S.syms):
-        s_by_old.setdefault(unrename(s[1], rev), i)
+    s_idx = {s[1]: j for j, s in enumerate(S.syms)}
+    s_by_old, rev = {}, {}
+    for i, s in enumerate(B.syms):
+        unit = re.sub(r'\.obj$', '', s[4])
+        nm = s[1]
+        if unit in scoped and klass(s[1].split('#')[0]) == 'local-static':
+            nm = unrename(nm, scoped[unit])
+        nm = unrename(nm, fwd)
+        j = s_idx.get(nm)
+        if j is None:
+            j = s_idx.get(s[1])          # a library symbol that only looks like a renamed token
+        if j is not None:
+            s_by_old[s[1]] = j
+            rev[S.syms[j][1]] = s[1]
+    unrename_stage = rev.get
     cs = capstone.Cs(capstone.CS_ARCH_X86, capstone.CS_MODE_32)
     cs.detail = True
     moved = collections.Counter()
@@ -147,13 +183,14 @@ def main():
     for i, s in enumerate(B.syms):
         j = s_by_old.get(s[1])
         if j is not None and S.syms[j][0] != s[0]:
-            moved_set[s[1]] = klass(s[1])
+            moved_set[s[1]] = klass(s[1]) if klass(s[1]) != 'symbol' else {1: 'function', 2: 'rdata', 3: 'data/bss'}.get(s[2], 'symbol')
     for k in moved_set.values():
         moved[k] += 1
     unmatched = [s[1] for s in B.syms if s[1] not in s_by_old]
     n_fn = n_code = n_tgt = 0
     reports = []
     refs = {}
+    fw, bw, who = collections.defaultdict(set), collections.defaultdict(set), collections.defaultdict(set)
     for i, s in enumerate(B.syms):
         if not s[3] or s[2] != 1:
             continue
@@ -178,10 +215,16 @@ def main():
             for x, y in zip(va_, vb_):
                 nx, ox = B.sym_at(x)
                 ny, oy = S.sym_at(y)
-                ny_old = unrename(ny, rev) if ny else ny
-                if nx != ny_old or ox != oy:
-                    n_tgt += 1
-                    reports.append('target %s: %s %s+%d -> %s+%d' % (s[1], 'branch' if br else 'data', nx, ox, ny, oy))
+                if not B.same(S, rev, x, y):
+                    bx, by = B.names_at(x - ox), S.names_at(y - oy)
+                    if ox == 0 and oy == 0 or br:
+                        n_tgt += 1          # two named starts that are different entities, or a branch elsewhere
+                        reports.append('target %s: %s %s+%d -> %s+%d' % (s[1], 'branch' if br else 'data', nx, ox, ny, oy))
+                    else:
+                        # inside a block with no public symbol (file statics): must be one consistent relocation
+                        fw[x].add(y)
+                        bw[y].add(x)
+                        who[(x, y)].add('%s %s+%d' % (s[1].split('@')[0] + '@' + s[1].split('@')[1] if '@' in s[1] else s[1], nx, ox))
                 if nx in moved_set:
                     rl.add((moved_set[nx], nx))
         refs[s[1]] = rl
@@ -202,9 +245,18 @@ def main():
                 break
             nx, _ = B.sym_at(x)
             ny, _ = S.sym_at(y)
-            if nx != (unrename(ny, rev) if ny else ny):
+            if not B.same(S, rev, x, y):
                 n_vt += 1
                 reports.append('vtable %s slot %d: %s -> %s' % (s[1], k // 4, nx, ny))
+    bij = sum(len(v) > 1 for v in fw.values()) + sum(len(v) > 1 for v in bw.values())
+    for x, v in sorted(fw.items()):
+        if len(v) > 1:
+            reports.append('target data 0x%x -> %s (one base address, several stage addresses): %s' % (x, ' '.join('0x%x' % y for y in sorted(v)), '; '.join('0x%x: %s' % (y, ', '.join(sorted(who[(x, y)])[:3])) for y in sorted(v))))
+    for y, v in sorted(bw.items()):
+        if len(v) > 1:
+            reports.append('target data %s -> 0x%x (several base addresses, one stage address)' % (' '.join('0x%x' % x for x in sorted(v)), y))
+    n_tgt += bij
+    print('unnamed data addresses relocated %d (one-to-one: %s)' % (sum(1 for x, v in fw.items() if list(v)[0] != x), 'yes' if not bij else 'NO, %d violations' % bij))
     print('functions compared %d; code changed %d; target/data-entity changed %d; vtable slots changed %d; '
           'base symbols with no stage twin %d' % (n_fn, n_code, n_tgt, n_vt, len(unmatched)))
     print('moved symbols by class: ' + ', '.join('%s %d' % kv for kv in moved.most_common()))
@@ -231,7 +283,7 @@ def main():
             ra = o2n.get(orig)
             ra = int(ra, 0) if isinstance(ra, str) else ra
             nm = S.sym_at(ra)[0] if ra else None
-            old = unrename(nm, rev) if nm else None
+            old = unrename_stage(nm, nm) if nm else None
             kinds = sorted({k for k, _ in refs.get(old, ())})
             lab = '+'.join(kinds) if kinds else ('code' if old and old not in refs else 'no-moved-ref')
             mech[lab] += 1
