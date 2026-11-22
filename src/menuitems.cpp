@@ -521,33 +521,6 @@ cSlider::cSlider() : cMenuItem(-1), m_pos(0.0f, 0.0f), m_width(0), m_value(0), m
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x41a760
-void cSlider::VTable0x0c()
-{
-	RemoveArrowOverlays();
-	cTextString** text = &m_texts[2];
-	int i = 3;
-	do {
-		if (*text) {
-			(*text)->Free();
-			*text = 0;
-		}
-		text--;
-		i--;
-	} while (i);
-	cOverlay** sprite = &m_sprites[3];
-	i = 4;
-	do {
-		if (*sprite) {
-			(*sprite)->Free();
-			*sprite = 0;
-		}
-		sprite--;
-		i--;
-	} while (i);
-	cMenuItem::VTable0x0c();
-}
-
 // GLOBAL: LEGORACERS2 0x5301f0
 const float c_sliderEndWidth = 0.009765625f; // width of a track end piece
 
@@ -647,6 +620,33 @@ void cSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_
 	float half = m_width * 0.5f; // match-only (plausible): the original stores the copy before the half-width push
 	SetUpArrowOverlays(&center, half, -1, 1.0f);
 	VTable0x00();
+}
+
+// FUNCTION: LEGORACERS2 0x41a760
+void cSlider::VTable0x0c()
+{
+	RemoveArrowOverlays();
+	cTextString** text = &m_texts[2];
+	int i = 3;
+	do {
+		if (*text) {
+			(*text)->Free();
+			*text = 0;
+		}
+		text--;
+		i--;
+	} while (i);
+	cOverlay** sprite = &m_sprites[3];
+	i = 4;
+	do {
+		if (*sprite) {
+			(*sprite)->Free();
+			*sprite = 0;
+		}
+		sprite--;
+		i--;
+	} while (i);
+	cMenuItem::VTable0x0c();
 }
 
 // FUNCTION: LEGORACERS2 0x41a7c0

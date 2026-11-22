@@ -514,6 +514,149 @@ void cNetworkControl::ServerStartingPreRace()
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x494420
+void cNetworkControl::ServerStartingRace()
+{
+	int count;
+	int ids[8];
+	sNetMessage16 msg;
+	cControllerSync* net = gpNetworkManager;
+	net->VTable0x68(ids, &count);
+	int n = FUN_inline_FloatToInt((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 10.0f);
+	int i;
+	for (int k = 0; k < n; k++) {
+		for (int j = 0; j < count - 1; j++) {
+			float r = GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
+			if (r > 0.5f) {
+				int a = ids[j];
+				int b = ids[j + 1];
+				ids[j + 1] = a;
+				ids[j] = b;
+			}
+		}
+	}
+
+	cMDTimer* clock = gpTimer();
+	int timer = clock->VTable0x08();
+	float maxTime = 0.0f;
+	for (i = 0; i < count; i++) {
+		int index = FUN_inline_FindPlayer(ids[i]);
+		if (maxTime < m_players[index].m_unk0x24) {
+			maxTime = m_players[index].m_unk0x24;
+		}
+	}
+
+	int frameMs = gpControlInterface->m_ticksPerFrame * 1000 / gpControlInterface->m_rate - 5;
+	maxTime = maxTime / (float) frameMs;
+	msg.m_type = 0x16;
+	int frames = FUN_inline_FloatToInt(maxTime);
+	int delay = frames + 5;
+	msg.m_frames = delay;
+	msg.m_unk0x0c = m_unk0x27f8;
+	msg.m_unk0x04 = m_unk0x27f0;
+	msg.m_unk0x08 = m_unk0x27f4;
+	msg.m_laps = m_laps;
+	msg.m_count = count;
+	if (msg.m_unk0x04 == 2) {
+		msg.m_numRecs = m_numRecs;
+		for (i = 0; i < m_numRecs; i++) {
+			msg.m_recsA[i] = m_unk0x2a90[i];
+			msg.m_recsB[i] = m_unk0x2ab8[i];
+			msg.m_recsC[i] = m_unk0x2ae0[i];
+		}
+
+		msg.m_laps = m_unk0x2ae0[0];
+	}
+
+	for (i = 0; i < count; i++) {
+		msg.m_ids[i] = ids[i];
+	}
+
+	msg.m_timer = timer;
+	gpNetworkManager->VTable0x48(&msg, 0xbc, 0xb, ids[0], m_pool.GetTracker());
+}
+
+// Drops the players that have been missing from the controller sync's list for more than two seconds
+// and adds the ones that have appeared.
+// FUNCTION: LEGORACERS2 0x494670
+void cNetworkControl::MaintainPlayerData(float p_time)
+{
+	if (m_clientState == 7 || m_serverState == 5 || m_clientState == 8 || m_serverState == 6) {
+		return;
+	}
+
+	int ids[8];
+	int i;
+	gpNetworkManager->VTable0x68(ids, &m_numPlayers);
+
+	if (m_clientState >= 4 || m_serverState >= 2) {
+		for (int slot = 0; slot < 8; slot++) {
+			sNetPlayer* player = &m_players[slot];
+			int id = player->m_id;
+			int found = 0;
+			if (id < 0) {
+				continue;
+			}
+
+			for (i = 0; i < m_numPlayers; i++) {
+				if (ids[i] == id) {
+					found = 1;
+				}
+			}
+
+			if (!found) {
+				if ((*(float*) &player->m_unk0x18 = p_time + *(float*) &player->m_unk0x18) > k_unk0x5342b8) {
+					if (id == gpNetworkManager->VTable0x64() && m_mode == 2) {
+						if (m_clientState == 4) {
+							FUN_00493930();
+							g_unk0x5544a8->PopMenu(1, 1);
+							sVec2 pos(0.5f, 0.5f);
+							FUN_inline_Unk554470()->m_unk0x8c->FUN_00423a30(0x10c, &pos, 0.8f);
+							m_timer = 5.0f;
+						}
+						else {
+							for (i = 0; i < FUN_inline_NetSettings()->m_numRacers; i++) {
+								if (FUN_inline_NetSettings()->m_racers[i]->m_unk0x68 == 3) {
+									FUN_inline_NetSettings()->m_racers[i]->SetRacerControl(2);
+								}
+							}
+
+							m_unk0x2a88 = 1;
+							sVec2 pos(0.5f, 0.5f);
+							FUN_inline_Unk554470()->m_unk0x8c->FUN_00423a30(0x10c, &pos, 0.8f);
+							m_timer = 5.0f;
+						}
+					}
+					else if ((m_serverState < 7 || m_serverState >= 10) && (m_clientState < 9 || m_clientState >= 12)) {
+						FILL_MEMORY(player, 0, 0x334, fillA);
+						player->m_id = -1;
+						player->m_unk0x28 = 0;
+						player->m_unk0x2c = -1;
+					}
+				}
+			}
+			else {
+				*(float*) &player->m_unk0x18 = 0.0f;
+			}
+		}
+	}
+
+	for (int n = 0; n < m_numPlayers; n++) {
+		if (FUN_inline_FindPlayer(ids[n]) == -1) {
+			for (i = 0; i < 8; i++) {
+				if (m_players[i].m_id == -1) {
+					FILL_MEMORY(&m_players[i], 0, 0x334, fillB);
+					m_players[i].m_id = ids[n];
+					m_players[i].m_unk0x28 = 0;
+					// The original stores -1 into the +0x2c field of slot n, not of the new slot.
+					m_players[n].m_unk0x2c = -1;
+					i = 8;
+				}
+			}
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4949a0
 int cNetworkControl::CheckDataIsPresent(float p_time)
 {
@@ -683,149 +826,6 @@ void cNetworkControl::IQuiteEnjoyedThatSoLetsDoItAgain()
 	msg.m_type = 0x1e;
 	msg.m_value = 1;
 	gpNetworkManager->VTable0x48(&msg, 8, 0xb, 0, m_pool.GetTracker());
-}
-
-// FUNCTION: LEGORACERS2 0x494420
-void cNetworkControl::ServerStartingRace()
-{
-	int count;
-	int ids[8];
-	sNetMessage16 msg;
-	cControllerSync* net = gpNetworkManager;
-	net->VTable0x68(ids, &count);
-	int n = FUN_inline_FloatToInt((GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 10.0f);
-	int i;
-	for (int k = 0; k < n; k++) {
-		for (int j = 0; j < count - 1; j++) {
-			float r = GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f;
-			if (r > 0.5f) {
-				int a = ids[j];
-				int b = ids[j + 1];
-				ids[j + 1] = a;
-				ids[j] = b;
-			}
-		}
-	}
-
-	cMDTimer* clock = gpTimer();
-	int timer = clock->VTable0x08();
-	float maxTime = 0.0f;
-	for (i = 0; i < count; i++) {
-		int index = FUN_inline_FindPlayer(ids[i]);
-		if (maxTime < m_players[index].m_unk0x24) {
-			maxTime = m_players[index].m_unk0x24;
-		}
-	}
-
-	int frameMs = gpControlInterface->m_ticksPerFrame * 1000 / gpControlInterface->m_rate - 5;
-	maxTime = maxTime / (float) frameMs;
-	msg.m_type = 0x16;
-	int frames = FUN_inline_FloatToInt(maxTime);
-	int delay = frames + 5;
-	msg.m_frames = delay;
-	msg.m_unk0x0c = m_unk0x27f8;
-	msg.m_unk0x04 = m_unk0x27f0;
-	msg.m_unk0x08 = m_unk0x27f4;
-	msg.m_laps = m_laps;
-	msg.m_count = count;
-	if (msg.m_unk0x04 == 2) {
-		msg.m_numRecs = m_numRecs;
-		for (i = 0; i < m_numRecs; i++) {
-			msg.m_recsA[i] = m_unk0x2a90[i];
-			msg.m_recsB[i] = m_unk0x2ab8[i];
-			msg.m_recsC[i] = m_unk0x2ae0[i];
-		}
-
-		msg.m_laps = m_unk0x2ae0[0];
-	}
-
-	for (i = 0; i < count; i++) {
-		msg.m_ids[i] = ids[i];
-	}
-
-	msg.m_timer = timer;
-	gpNetworkManager->VTable0x48(&msg, 0xbc, 0xb, ids[0], m_pool.GetTracker());
-}
-
-// Drops the players that have been missing from the controller sync's list for more than two seconds
-// and adds the ones that have appeared.
-// FUNCTION: LEGORACERS2 0x494670
-void cNetworkControl::MaintainPlayerData(float p_time)
-{
-	if (m_clientState == 7 || m_serverState == 5 || m_clientState == 8 || m_serverState == 6) {
-		return;
-	}
-
-	int ids[8];
-	int i;
-	gpNetworkManager->VTable0x68(ids, &m_numPlayers);
-
-	if (m_clientState >= 4 || m_serverState >= 2) {
-		for (int slot = 0; slot < 8; slot++) {
-			sNetPlayer* player = &m_players[slot];
-			int id = player->m_id;
-			int found = 0;
-			if (id < 0) {
-				continue;
-			}
-
-			for (i = 0; i < m_numPlayers; i++) {
-				if (ids[i] == id) {
-					found = 1;
-				}
-			}
-
-			if (!found) {
-				if ((*(float*) &player->m_unk0x18 = p_time + *(float*) &player->m_unk0x18) > k_unk0x5342b8) {
-					if (id == gpNetworkManager->VTable0x64() && m_mode == 2) {
-						if (m_clientState == 4) {
-							FUN_00493930();
-							g_unk0x5544a8->PopMenu(1, 1);
-							sVec2 pos(0.5f, 0.5f);
-							FUN_inline_Unk554470()->m_unk0x8c->FUN_00423a30(0x10c, &pos, 0.8f);
-							m_timer = 5.0f;
-						}
-						else {
-							for (i = 0; i < FUN_inline_NetSettings()->m_numRacers; i++) {
-								if (FUN_inline_NetSettings()->m_racers[i]->m_unk0x68 == 3) {
-									FUN_inline_NetSettings()->m_racers[i]->SetRacerControl(2);
-								}
-							}
-
-							m_unk0x2a88 = 1;
-							sVec2 pos(0.5f, 0.5f);
-							FUN_inline_Unk554470()->m_unk0x8c->FUN_00423a30(0x10c, &pos, 0.8f);
-							m_timer = 5.0f;
-						}
-					}
-					else if ((m_serverState < 7 || m_serverState >= 10) && (m_clientState < 9 || m_clientState >= 12)) {
-						FILL_MEMORY(player, 0, 0x334, fillA);
-						player->m_id = -1;
-						player->m_unk0x28 = 0;
-						player->m_unk0x2c = -1;
-					}
-				}
-			}
-			else {
-				*(float*) &player->m_unk0x18 = 0.0f;
-			}
-		}
-	}
-
-	for (int n = 0; n < m_numPlayers; n++) {
-		if (FUN_inline_FindPlayer(ids[n]) == -1) {
-			for (i = 0; i < 8; i++) {
-				if (m_players[i].m_id == -1) {
-					FILL_MEMORY(&m_players[i], 0, 0x334, fillB);
-					m_players[i].m_id = ids[n];
-					m_players[i].m_unk0x28 = 0;
-					// The original stores -1 into the +0x2c field of slot n, not of the new slot.
-					m_players[n].m_unk0x2c = -1;
-					i = 8;
-				}
-			}
-		}
-	}
 }
 
 // SYNTHETIC: LEGORACERS2 0x493690

@@ -108,6 +108,18 @@ sIceShardHead::sIceShardHead(int p_a)
 	m_unk0x08 = 0;
 }
 
+// FUNCTION: LEGORACERS2 0x485d20
+int cWeaponIcespikes::VTable0x50()
+{
+	return sizeof(*this);
+}
+
+// FUNCTION: LEGORACERS2 0x485d30
+float cWeaponIcespikes::VTable0x54()
+{
+	return 1.0f;
+}
+
 // FUNCTION: LEGORACERS2 0x485d40
 void cWeaponIcespikes::InitialiseObject()
 {
@@ -177,31 +189,11 @@ void cWeaponIcespikes::InitialiseObject()
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x485d20
-int cWeaponIcespikes::VTable0x50()
-{
-	return sizeof(*this);
-}
-
-// FUNCTION: LEGORACERS2 0x485d30
-float cWeaponIcespikes::VTable0x54()
-{
-	return 1.0f;
-}
-
 // FUNCTION: LEGORACERS2 0x485f90 FOLDED
 void cWeaponIcespikes::ShutDownObject()
 {
 	cWeapon::ShutDownObject();
 	g_renderer->UnloadTexture(m_unk0x194, 1);
-}
-
-// Same code as cWeaponOilslick::VTable0x58 (0x488b00), which the original's vtable shares.
-// FUNCTION: LEGORACERS2 0x488b00 FOLDED
-void cWeaponIcespikes::VTable0x58(int p_a)
-{
-	cLegoWeapon::VTable0x58(p_a);
-	m_state = 3;
 }
 
 // FUNCTION: LEGORACERS2 0x485fb0
@@ -251,24 +243,6 @@ void cWeaponIcespikes::VTable0x60()
 
 	if ((m_flags & 2) != 2) {
 		m_flags |= 2;
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x4864c0
-void cWeaponIcespikes::Render()
-{
-	if (m_unk0x184 == 4 && m_unk0x188 > 1) {
-		if (m_unk0x188 >= 5) {
-			sIceShard* shard = m_unk0x198;
-
-			for (int i = 16; i != 0; i--) {
-				cRenderer* r = g_renderer;
-				r->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) shard, 100);
-				shard++;
-			}
-		} else {
-			cObject::Render();
-		}
 	}
 }
 
@@ -425,6 +399,24 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 	return result;
 }
 
+// FUNCTION: LEGORACERS2 0x4864c0
+void cWeaponIcespikes::Render()
+{
+	if (m_unk0x184 == 4 && m_unk0x188 > 1) {
+		if (m_unk0x188 >= 5) {
+			sIceShard* shard = m_unk0x198;
+
+			for (int i = 16; i != 0; i--) {
+				cRenderer* r = g_renderer;
+				r->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) shard, 100);
+				shard++;
+			}
+		} else {
+			cObject::Render();
+		}
+	}
+}
+
 // A vector with a destructor, as the function-local statics of DropASpike have.
 struct sIceStaticVec : public Vector {
 	sIceStaticVec(float p_x, float p_y, float p_z)
@@ -516,12 +508,6 @@ void cWeaponIcespikes::ShatterSpike()
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x486a70 FOLDED
-int cWeaponIcespikes::VTable0x20()
-{
-	return 1;
-}
-
 // FUNCTION: LEGORACERS2 0x486a20
 int cIceCrystalBody::FUN_00486a20(sIceContact* p_contact)
 {
@@ -538,6 +524,20 @@ int cIceCrystalBody::FUN_00486a20(sIceContact* p_contact)
 	other->VTable0x3c(&g_hitAnIceSpike, FUN_inline_Crystal());
 	FUN_inline_Crystal()->ShatterSpike();
 	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x486a70 FOLDED
+int cWeaponIcespikes::VTable0x20()
+{
+	return 1;
+}
+
+// Same code as cWeaponOilslick::VTable0x58 (0x488b00), which the original's vtable shares.
+// FUNCTION: LEGORACERS2 0x488b00 FOLDED
+void cWeaponIcespikes::VTable0x58(int p_a)
+{
+	cLegoWeapon::VTable0x58(p_a);
+	m_state = 3;
 }
 
 int cWeaponIcespikes::VTable0x34(sContact* p_contact)

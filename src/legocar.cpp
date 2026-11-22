@@ -1243,106 +1243,6 @@ int cLegoCar::VTable0x44(int p_a, int p_b)
 	return 1;
 }
 
-// Show / hide of an object (bit 3 of its flags; 0x2000000 is set whenever it is cleared).
-inline void FUN_inline_Changed(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if (!(flags & 8)) {
-		flags |= 0x2000000;
-	}
-}
-
-inline void FUN_inline_Show(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if ((flags & 8) != 8) {
-		flags |= 8;
-		FUN_inline_Changed(p_object);
-	}
-}
-
-inline void FUN_inline_Hide(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if (flags & 8) {
-		flags &= ~8;
-		FUN_inline_Changed(p_object);
-	}
-}
-
-inline void FUN_inline_SetBit2(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if ((flags & 2) != 2) {
-		flags |= 2;
-	}
-}
-
-inline void FUN_inline_SetBit4(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if ((flags & 4) != 4) {
-		flags |= 4;
-	}
-}
-
-inline void FUN_inline_ClearBit2(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if (flags & 2) {
-		flags &= ~2;
-	}
-}
-
-inline void FUN_inline_ClearBit4(cObject* p_object)
-{
-	unsigned int& flags = p_object->m_flags;
-	if (flags & 4) {
-		flags &= ~4;
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x444370
-void cLegoCar::DisableCar()
-{
-	FUN_inline_Show(this);
-	FUN_inline_SetBit2(this);
-	FUN_inline_SetBit4(this);
-	FUN_004b9830((cCollisionObject*) *(int*) ((char*) this + 0x60));
-	cLegoWheel** wheel = m_wheels;
-	for (int i = 0; i < 4; i++, wheel++) {
-		cLegoWheel* w = *wheel;
-		FUN_inline_Show(w);
-		FUN_inline_SetBit2(w);
-		FUN_inline_SetBit4(w);
-		FUN_004b9830((cCollisionObject*) *(int*) ((char*) w + 0x60));
-	}
-	FUN_00445160();
-}
-
-// FUNCTION: LEGORACERS2 0x444440
-void cLegoCar::EnableCar()
-{
-	FUN_inline_Hide(this);
-	FUN_inline_ClearBit2(this);
-	FUN_inline_ClearBit4(this);
-	FUN_004b9850(*(int*) ((char*) this + 0x60));
-	cLegoWheel** wheel = m_wheels;
-	for (int i = 0; i < 4; i++, wheel++) {
-		cLegoWheel* w = *wheel;
-		if (*m_unk0x1d0 <= 8) {
-			FUN_inline_Hide(w);
-		}
-		FUN_inline_ClearBit2(w);
-		FUN_inline_ClearBit4(w);
-		FUN_004b9850(*(int*) ((char*) w + 0x60));
-	}
-	cMobileBody* body = FUN_inline_BodyOf(this);
-	body->SetRot(m_unk0x1bc->VTable0x58());
-	body->SetPos(m_unk0x1bc->VTable0x54());
-	VTable0x54(g_unk0x5790d0 * 4.0f);
-}
-
 
 // Length from three by-value components: the original loads the last two onto the FPU as copies,
 // uses the first from memory and pops the copies after the root (b16 length idiom).
@@ -1523,6 +1423,106 @@ void cLegoCar::FUN_00444310()
 	m_unk0x260 = best;
 }
 
+// Show / hide of an object (bit 3 of its flags; 0x2000000 is set whenever it is cleared).
+inline void FUN_inline_Changed(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if (!(flags & 8)) {
+		flags |= 0x2000000;
+	}
+}
+
+inline void FUN_inline_Show(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if ((flags & 8) != 8) {
+		flags |= 8;
+		FUN_inline_Changed(p_object);
+	}
+}
+
+inline void FUN_inline_Hide(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if (flags & 8) {
+		flags &= ~8;
+		FUN_inline_Changed(p_object);
+	}
+}
+
+inline void FUN_inline_SetBit2(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if ((flags & 2) != 2) {
+		flags |= 2;
+	}
+}
+
+inline void FUN_inline_SetBit4(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if ((flags & 4) != 4) {
+		flags |= 4;
+	}
+}
+
+inline void FUN_inline_ClearBit2(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if (flags & 2) {
+		flags &= ~2;
+	}
+}
+
+inline void FUN_inline_ClearBit4(cObject* p_object)
+{
+	unsigned int& flags = p_object->m_flags;
+	if (flags & 4) {
+		flags &= ~4;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x444370
+void cLegoCar::DisableCar()
+{
+	FUN_inline_Show(this);
+	FUN_inline_SetBit2(this);
+	FUN_inline_SetBit4(this);
+	FUN_004b9830((cCollisionObject*) *(int*) ((char*) this + 0x60));
+	cLegoWheel** wheel = m_wheels;
+	for (int i = 0; i < 4; i++, wheel++) {
+		cLegoWheel* w = *wheel;
+		FUN_inline_Show(w);
+		FUN_inline_SetBit2(w);
+		FUN_inline_SetBit4(w);
+		FUN_004b9830((cCollisionObject*) *(int*) ((char*) w + 0x60));
+	}
+	FUN_00445160();
+}
+
+// FUNCTION: LEGORACERS2 0x444440
+void cLegoCar::EnableCar()
+{
+	FUN_inline_Hide(this);
+	FUN_inline_ClearBit2(this);
+	FUN_inline_ClearBit4(this);
+	FUN_004b9850(*(int*) ((char*) this + 0x60));
+	cLegoWheel** wheel = m_wheels;
+	for (int i = 0; i < 4; i++, wheel++) {
+		cLegoWheel* w = *wheel;
+		if (*m_unk0x1d0 <= 8) {
+			FUN_inline_Hide(w);
+		}
+		FUN_inline_ClearBit2(w);
+		FUN_inline_ClearBit4(w);
+		FUN_004b9850(*(int*) ((char*) w + 0x60));
+	}
+	cMobileBody* body = FUN_inline_BodyOf(this);
+	body->SetRot(m_unk0x1bc->VTable0x58());
+	body->SetPos(m_unk0x1bc->VTable0x54());
+	VTable0x54(g_unk0x5790d0 * 4.0f);
+}
+
 // FUNCTION: LEGORACERS2 0x444530
 void cLegoCar::FUN_00444530(float p_a)
 {
@@ -1532,6 +1532,12 @@ void cLegoCar::FUN_00444530(float p_a)
 		m_unk0x298->FUN_0043f4a0(5.0f);
 		m_voices[8]->VTable0x34();
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x444580
+void cLegoCar::FUN_00444580(float p_a)
+{
+	m_unk0x2bc = p_a + m_unk0x2bc;
 }
 
 // FUNCTION: LEGORACERS2 0x4445a0
@@ -1558,12 +1564,6 @@ void cLegoCar::NotifyPitFix(float p_a)
 		m_unk0x2a4 = p_a;
 		FixCar(p_a);
 	}
-}
-
-// FUNCTION: LEGORACERS2 0x444580
-void cLegoCar::FUN_00444580(float p_a)
-{
-	m_unk0x2bc = p_a + m_unk0x2bc;
 }
 
 // FUNCTION: LEGORACERS2 0x444650
