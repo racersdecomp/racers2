@@ -110,6 +110,7 @@ class Reader:
 
     def __init__(self, b, p=0):
         self.b, self.p, self.prims = b, p, []
+        self.notkey = set()
 
     def _add(self, kind, p0, v):
         self.prims.append([kind, p0, v])
@@ -149,6 +150,11 @@ class Reader:
             v = (v & 0x7fff) | (struct.unpack_from('<H', self.b, self.p)[0] << 15)
             self.p += 2
         return self._add('K', p, v)
+
+    def F(self):
+        """a flags word: same encoding as a key, but not a key"""
+        self.notkey.add(self.p)
+        return self.K()
 
     def W(self):
         p = self.p
@@ -342,7 +348,7 @@ def read_rec(r, in_gl):
         f['class'] = r.B()
         f['b3'] = r.B()
         f['size'] = r.V()
-        f['flags'] = r.K()
+        f['flags'] = r.F()
         if f['flags'] & 0x200:
             f['key2'] = r.K()
         f['tyidx'] = r.V()
@@ -362,7 +368,7 @@ def read_rec(r, in_gl):
         f['type'] = r.T()
         f['b2'] = r.B()
         f['size'] = r.V()
-        f['flags'] = r.K()
+        f['flags'] = r.F()
         if f['flags'] & 0x200:
             f['key2'] = r.K()
         f['tyidx'] = r.V()
@@ -564,7 +570,7 @@ def il_hash(u, frec):
     """-> (raw, norm). raw = the bytes c2 reads for this function (its ex tokens and sy records).
     norm = the same with (a) symbol keys replaced by the order of first appearance for the function's own symbols
     and by the NAME for unit-level symbols, (b) line-number pragmas dropped, (c) the debug type index of a symbol
-    dropped. norm is a filter only: equal norm does not by itself promise equal code (notes/c2replay.md says
+    dropped. norm is a FILTER, not an equivalence (the key of an address constant, mod 64, feeds c2's tie-breaks: notes/vc6_g10.md), so equal norm does not promise equal code (notes/c2replay.md says
     which of a-c were measured not to change the object)."""
     toks, syms = u.body(frec)
     ex, sy = u.data['ex'], u.data['sy']
@@ -587,16 +593,6 @@ def il_hash(u, frec):
             return b'G' + u.names[v].encode('latin-1')
         local[v] = len(local)
         return b'L%d' % local[v]
-    h = hashlib.sha1()
-    for rec in syms:
-        for kind, _, v in rec.prims:
-            if kind == 'K' and rec.kind in (1, 2, 3, 7):
-                h.update(kname(v) if v in local or v in u.names else b'K%d' % v)
-            else:
-                h.update(repr((kind, v)).encode())
-        if rec.kind in (1, 2):
-            h.update(b'-tyidx%d' % rec.f['tyidx'])    # marks the field so that the next line can ignore it
-    # tyidx is hashed above through its V primitive; rebuild without it
     h = hashlib.sha1()
     for rec in syms:
         ty_i = None
@@ -640,6 +636,9 @@ def check_trace(u):
     ok = True
     for s in ('gl', 'sy', 'ex'):
         only_t, only_m = seen[s] - mine[s], mine[s] - seen[s]
+        if s == 'gl':
+            # the value bytes of a constant record (kind 8) are not read through a hooked reader
+            only_m = set(x for x in only_m if x[1] != 'R')
         print('%s: c2 read %d primitives, decoder %d, only in trace %d, only in decoder %d' % (
             s, len(seen[s]), len(mine[s]), len(only_t), len(only_m)))
         for x in sorted(only_t)[:5]:
