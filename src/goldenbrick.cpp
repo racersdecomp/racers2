@@ -192,14 +192,6 @@ void cGoldenBrick::ShutDownObject()
 	}
 }
 
-// Random number in [0, 1) from a cRandomFloat. In the original this is an out-of-line member
-// (ecx = the generator) that is only called from FUN_0043b980's first use.
-// FUNCTION: LEGORACERS2 0x43bcb0
-float cRandomFloat::rand()
-{
-	return FUN_inline_Next() - 1.0f;
-}
-
 // The [1, 2) step of the generator's second float stream, written on the generator itself: the original
 // addresses the stream's fields from the generator pointer (no stream pointer is formed, unlike 0x45c380).
 static inline float FUN_inline_RandNext1(cRandom* p_rnd)
@@ -299,6 +291,14 @@ int cGoldenBrick::VTable0x18(float p_time)
 	}
 
 	return 0;
+}
+
+// Random number in [0, 1) from a cRandomFloat. In the original this is an out-of-line member
+// (ecx = the generator) that is only called from FUN_0043b980's first use.
+// FUNCTION: LEGORACERS2 0x43bcb0
+float cRandomFloat::rand()
+{
+	return FUN_inline_Next() - 1.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x43bce0
