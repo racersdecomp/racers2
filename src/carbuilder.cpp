@@ -197,6 +197,12 @@ void cBrickManager::InitialiseObject()
 	cObject::InitialiseObject();
 }
 
+// FUNCTION: LEGORACERS2 0x401410
+cTypeId::cTypeId(int p_category)
+{
+	m_id = p_category << 8;
+}
+
 // FUNCTION: LEGORACERS2 0x401420
 void cBrickManager::ShutDownObject()
 {

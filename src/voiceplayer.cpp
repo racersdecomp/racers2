@@ -44,7 +44,7 @@ int g_unk0x543d38 = 1;
 
 // FUNCTION: LEGORACERS2 0x45f9e0
 cNPCTextManager::cNPCTextManager(sObjectDesc* p_desc)
-	: cObject(9, p_desc, 0), m_manager(0), m_id(-1), m_unk0x6c(0)
+	: cObject(9, p_desc, 0), m_manager(0), m_id(-1), m_unk0x6c(tTextBoxJibberFlagNormal)
 {
 }
 
@@ -105,7 +105,7 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 	a.m_y = 0.0f;
 	b.m_x = 0.0f;
 	b.m_y = 0.0f;
-	int flag = 0;
+	eTextBoxJibberFlags flag = tTextBoxJibberFlagNormal;
 
 	if (p_flags != 0) {
 		return;
@@ -154,7 +154,7 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 		}
 		a = sVec2(0.45f, 0.8f);
 		b = sVec2(0.5f, 0.0f);
-		flag = 1;
+		flag = tTextBoxJibberFlagNoJibber;
 		break;
 	case 3: {
 		cGfScreen6c* screen = g_unk0x554470->m_unk0x6c;
@@ -218,7 +218,7 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 		}
 		a = sVec2(g_unk0x532618, g_unk0x53261c);
 		b = sVec2(g_unk0x532620, g_unk0x532624);
-		flag = 1;
+		flag = tTextBoxJibberFlagNoJibber;
 		break;
 	}
 	default:

@@ -135,7 +135,7 @@ public:
 	cUnk0x438fd0Bubble* m_bubble; // 0x60
 	float m_time;                // 0x64 time left
 	float m_speed;               // 0x68
-	int m_unk0x6c;               // 0x6c
+	eTextBoxJibberFlags m_unk0x6c; // 0x6c voice mode of the bubbles
 };
 
 int FUN_0045fe80(const short* p_text);
