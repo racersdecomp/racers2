@@ -220,4 +220,4 @@ int cPS2PlatformSpecificAccelerator::VTable0x04(cRenderSkin* p_skin)
 }
 
 // SYNTHETIC: LEGORACERS2 0x4f5da0
-// cPS2PlatformSpecificAccelerator::`scalar deleting destructor'
+// cUnk0x5370a4::`scalar deleting destructor'
