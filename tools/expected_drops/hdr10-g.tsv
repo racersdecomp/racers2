@@ -1,0 +1,2 @@
+# address	old	mechanism	evidence of correctness
+0x498410	100	reccmp pairs $CRT_CPP_Initializer entries by link position; the bergai override copies change the ICF survivor population and the bonusmars maths.h initialiser loses its positional pair (bytes unchanged; same artefact as b273.tsv)	PS2 symbol map: cLegoBergRacer::GetPosition() and GetOrientation() (Lego Berg Racer.cpp, 8 bytes each) exist, cLegoMechRacer has none, so the Berg overrides slots 0x54/0x58; layout: iii-early rows 0x445f10/0x445f20 go, in order 5825->5832

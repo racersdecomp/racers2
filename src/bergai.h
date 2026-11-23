@@ -86,6 +86,12 @@ public:
 	int VTable0x18(float p_time);                  // slot 6 (0x43e370)
 	void ShutDownObject();                           // slot 7 (0x43e330)
 	int VTable0x50() { return sizeof(*this); }     // 0x445f30 (shared)
+	// PS2 cLegoBergRacer::GetPosition / GetOrientation (Lego Berg Racer.cpp): the Berg overrides them
+	// with cLegoRacer's bodies; the copies fold into cLegoRacer's.
+	// FUNCTION: LEGORACERS2 0x445f10 FOLDED
+	Vector* VTable0x54() { return &m_unk0x14c; }
+	// FUNCTION: LEGORACERS2 0x445f20 FOLDED
+	Quaternion* VTable0x58() { return &m_unk0x158; }
 	void VTable0x60(Quaternion* p_rot, int p_update);   // slot 24 (0x43e710)
 	void VTable0x70();                             // slot 28 (0x43e4a0)
 
