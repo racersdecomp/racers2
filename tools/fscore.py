@@ -103,9 +103,9 @@ def snapshot(bdir, fresh=False):
     base = os.path.join(ROOT, 'build-fscore')
     os.makedirs(base, exist_ok=True)
 
-    def sig():
+    def sig():      # reccmp.json included: a snapshot taken between link and reccmp froze a stale one (deep3)
         return '|'.join('%s:%d:%d' % (f, os.path.getsize(os.path.join(bdir, f)), int(os.path.getmtime(os.path.join(bdir, f))))
-                        for f in SNAP_FILES[:3] if os.path.exists(os.path.join(bdir, f))) + \
+                        for f in SNAP_FILES if os.path.exists(os.path.join(bdir, f))) + \
             ('|src:%d' % int(os.path.getmtime(os.path.join(bdir, 'srcsnap'))) if os.path.isdir(os.path.join(bdir, 'srcsnap')) else '')
     # One snapshot directory per build signature (snap-<hash>), made under a lock: a concurrent fscore / c2replay
     # run never sees a snapshot being replaced under it (the old single 'snap' dir gave stale / tmp errors).
