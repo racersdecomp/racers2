@@ -100,17 +100,48 @@ def snapshot(bdir, fresh=False):
     exe = os.path.join(bdir, 'LEGORacers2.exe')
     if not os.path.exists(exe) or not os.path.exists(os.path.join(bdir, 'reccmp-build.yml')):
         sys.exit('fscore: no build in %s; run tools/cmp.sh first' % bdir)
-    snap = os.path.join(ROOT, 'build-fscore', 'snap')
-    stamp = os.path.join(snap, 'STAMP')
+    base = os.path.join(ROOT, 'build-fscore')
+    os.makedirs(base, exist_ok=True)
 
     def sig():
         return '|'.join('%s:%d:%d' % (f, os.path.getsize(os.path.join(bdir, f)), int(os.path.getmtime(os.path.join(bdir, f))))
                         for f in SNAP_FILES[:3] if os.path.exists(os.path.join(bdir, f))) + \
             ('|src:%d' % int(os.path.getmtime(os.path.join(bdir, 'srcsnap'))) if os.path.isdir(os.path.join(bdir, 'srcsnap')) else '')
+    # One snapshot directory per build signature (snap-<hash>), made under a lock: a concurrent fscore / c2replay
+    # run never sees a snapshot being replaced under it (the old single 'snap' dir gave stale / tmp errors).
+    lock = os.path.join(base, 'snap.lock')
+    t_lock = time.time()
+    while True:
+        try:
+            os.mkdir(lock)
+            break
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(lock) > 300:      # owner died
+                    os.rmdir(lock)
+                    continue
+            except OSError:
+                pass
+            if time.time() - t_lock > 600:
+                sys.exit('fscore: snapshot lock %s held for 10 minutes; remove it if no fscore is running' % lock)
+            time.sleep(0.5)
+    try:
+        return _snapshot_locked(bdir, base, sig, fresh)
+    finally:
+        try:
+            os.rmdir(lock)
+        except OSError:
+            pass
+
+
+def _snapshot_locked(bdir, base, sig, fresh):
+    import hashlib
     s0 = sig()
-    if not fresh and os.path.exists(stamp) and open(stamp).read() == s0:
-        return snap
     for attempt in range(5):
+        snap = os.path.join(base, 'snap-' + hashlib.md5(s0.encode()).hexdigest()[:10] + ('-f%d' % os.getpid() if fresh else ''))
+        stamp = os.path.join(snap, 'STAMP')
+        if not fresh and os.path.exists(stamp) and open(stamp).read() == s0:
+            return snap
         tmp = snap + '.tmp%d' % os.getpid()
         shutil.rmtree(tmp, ignore_errors=True)
         os.makedirs(os.path.join(tmp, 'CMakeFiles', 'lr2.dir', 'src'))
@@ -148,6 +179,14 @@ def snapshot(bdir, fresh=False):
         open(os.path.join(tmp, 'STAMP'), 'w').write(s0)
         shutil.rmtree(snap, ignore_errors=True)
         os.replace(tmp, snap)
+        for n in os.listdir(base):          # prune snapshots of older builds (not in use for six hours)
+            q = os.path.join(base, n)
+            if n.startswith('snap') and q != snap and os.path.isdir(q) and n != 'snap.lock':
+                try:
+                    if time.time() - os.path.getmtime(q) > 6 * 3600:
+                        shutil.rmtree(q, ignore_errors=True)
+                except OSError:
+                    pass
         return snap
     sys.exit('fscore: the build dir kept changing while it was copied; try again when tools/cmp.sh has finished')
 
