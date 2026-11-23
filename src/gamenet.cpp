@@ -336,7 +336,6 @@ void cNetworkControl::ProcessClient(float p_time)
 				m_timer = 5.0f;
 			}
 
-		done:
 			FUN_00493930();
 			g_unk0x5544a8->PopMenu(1, 1);
 			return;
@@ -383,7 +382,9 @@ void cNetworkControl::ProcessClient(float p_time)
 				g_unk0x554474->QuitRace(1);
 			}
 
-			goto done;
+			FUN_00493930();
+			g_unk0x5544a8->PopMenu(1, 1);
+			break;
 		}
 
 		int count = 0;

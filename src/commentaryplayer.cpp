@@ -406,7 +406,7 @@ inline int FUN_inline_VorbisFtoi(double p_f)
 
 // Decodes one packet of the stream into p_dest (0x4f29f0 has this twice, inlined). Returns 1 when
 // p_dest is full: the caller returns at once. p_full stays set for the rest of the call.
-inline int FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_size, int& p_done, bool& p_full, float**& pcm)
+inline void FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_size, int& p_done, bool& p_full, float**& pcm)
 {
 	if (vorbis_synthesis(&p_this->m_block, &p_this->m_packet) == 0) {
 		vorbis_synthesis_blockin(&p_this->m_dsp, &p_this->m_block);
@@ -420,7 +420,7 @@ inline int FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_siz
 	}
 	while ((samples = vorbis_synthesis_pcmout(&p_this->m_dsp, &pcm)) > 0) {
 		if (p_full) {
-			return 1;
+			return;
 		}
 		int bout = samples;
 		if (bout >= p_this->m_unk0x42f4) {
@@ -446,10 +446,6 @@ inline int FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_siz
 		p_done += bout * p_this->m_info.channels * 2;
 		vorbis_synthesis_read(&p_this->m_dsp, bout);
 	}
-	if (p_full) {
-		return 1;
-	}
-	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f29f0
@@ -470,7 +466,8 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 		if (result < 0) {
 			continue;
 		}
-		if (FUN_inline_DecodePacket(this, p_dest, p_size, done, full, pcmA)) {
+		FUN_inline_DecodePacket(this, p_dest, p_size, done, full, pcmA);
+		if (full) {
 			return done;
 		}
 	}
@@ -482,7 +479,7 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 			if (result == 0) {
 				break;
 			}
-			if (result > 0) {
+			if (result >= 0) {
 				ogg_stream_pagein(&m_stream, &m_page);
 				while (1) {
 					result = ogg_stream_packetout(&m_stream, &m_packet);
@@ -492,7 +489,8 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 					if (result < 0) {
 						continue;
 					}
-					if (FUN_inline_DecodePacket(this, p_dest, p_size, done, full, pcmB)) {
+					FUN_inline_DecodePacket(this, p_dest, p_size, done, full, pcmB);
+					if (full) {
 						return done;
 					}
 				}
@@ -525,9 +523,11 @@ int cUnk0x4f2110::FUN_004f29f0(char* p_dest, int p_size)
 	}
 
 	if (done == 0) {
-		done = -1;
+		return -1;
 	}
-	return done;
+	else {
+		return done;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f2ea0

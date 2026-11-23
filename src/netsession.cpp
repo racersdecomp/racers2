@@ -492,14 +492,15 @@ int cNetwork::FUN_004b1fa0(int p_provider, int p_count, char** p_values)
 	int i;
 	for (i = 0; i < provider->m_numParams; i++) {
 		switch (provider->m_params[i].m_type) {
-		case 2:
-			atol(p_values[i]);
-			break;
 		case 1:
 			strcpy(text, p_values[i]);
 			break;
+		case 2:
+			atol(p_values[i]);
+			break;
 		case 3:
-			if (atol(p_values[i]) >= m_numDevices) {
+			value = atol(p_values[i]);
+			if (value >= m_numDevices) {
 				return 0;
 			}
 			break;
