@@ -201,7 +201,11 @@ struct sHudMeshFlags {
 // VTABLE: LEGORACERS2 0x5307e0 cMobilePhysics
 class cGreenHudArrowThing : public cUnk0x5308d0 {
 public:
-	cGreenHudArrowThing(cTypeId p_type, sGeneralMobileDesc* p_desc); // 0x42f140
+	// FUNCTION: LEGORACERS2 0x42f140
+	cGreenHudArrowThing(cTypeId p_type, sGeneralMobileDesc* p_desc)
+		: cUnk0x5308d0(p_type, p_desc), m_unk0x190(0), m_unk0x18c(-1)
+	{
+	}
 
 	void InitialiseObject();  // 0x433160
 	void ShutDownObject();  // 0x4332b0
