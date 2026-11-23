@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "textbox.h"
 #include "controlconfig.h"
 #include "gameview.h"

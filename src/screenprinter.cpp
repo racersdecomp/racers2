@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "screenprinter.h"
 #include "maths.h"
 

@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "unk463b60.h"
 
 #include "carbuilderentry.h"

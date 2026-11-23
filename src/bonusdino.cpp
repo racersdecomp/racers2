@@ -1,5 +1,6 @@
 // The unit has its own gamestatics copies below (orig names, own layout): keep the header's out.
 #define GAMESTATICS_H
+#include "speedconv.h"
 #include "bonusdino.h"
 
 #include "maths.h"

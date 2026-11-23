@@ -3,6 +3,7 @@
 static const float c_geyserPi = 3.1415927f;
 #define LR2_UNIT_PI c_geyserPi
 
+#include "speedconv.h"
 #include "geyser.h"
 
 #include "flare.h" // g_unk0x55449c

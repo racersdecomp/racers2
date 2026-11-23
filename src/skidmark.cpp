@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "skidmark.h"
 #include <new.h>
 #include <math.h>

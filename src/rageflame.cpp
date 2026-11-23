@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "rageflame.h"
 #include "engineconsts.h"
 

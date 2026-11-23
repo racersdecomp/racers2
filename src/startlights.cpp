@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "startlights.h"
 
 // The statics of gamestatics.h (which the AI headers include) are written out below, in this unit's

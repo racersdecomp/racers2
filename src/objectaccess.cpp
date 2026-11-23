@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "objectaccess.h"
 
 #include "app.h"

@@ -2,6 +2,7 @@
 // keep the header's copies out so they are not emitted twice.
 #define GAMESTATICS_H
 
+#include "speedconv.h"
 #include "skelmobile.h"
 
 #include "maths.h"

@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "legostomper.h"
 
 #include "flare.h"

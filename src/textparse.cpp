@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "textparse.h"
 #include "maths.h"
 

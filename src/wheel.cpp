@@ -3,6 +3,7 @@
 static const float g_wheelPi = 3.1415927f;
 #define LR2_UNIT_PI g_wheelPi
 
+#include "speedconv.h"
 #include "wheel.h"
 
 #include "maths.h"

@@ -3,6 +3,7 @@
 static const float c_cinePi = 3.1415927f;
 #define LR2_UNIT_PI c_cinePi
 
+#include "speedconv.h"
 #include "cineslot.h"
 
 #include "maths.h"

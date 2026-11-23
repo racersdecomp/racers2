@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #define LR2_MODEL_UNIT // match-only: the original calls the cRenderGroup constructor out of line from array new (see model.cpp)
+#include "speedconv.h"
 #include "aicontroller.h"
 #include "aitrack.h"
 #include "camera.h"

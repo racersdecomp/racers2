@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "model.h"
 
 #include "engineconsts.h"

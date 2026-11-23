@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "secondaryfxmanager.h"
 
 #include "maths.h"

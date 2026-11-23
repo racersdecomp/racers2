@@ -1,4 +1,5 @@
 // fxclients.h before effectsmanager.h: the original flushes sFxPool::FUN_00473b30 after cBoulderObject's inlines.
+#include "speedconv.h"
 #include "fxclients.h"
 #include "effectsmanager.h"
 

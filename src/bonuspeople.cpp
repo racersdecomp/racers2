@@ -4,6 +4,7 @@
 // GLOBAL: LEGORACERS2 0x53473c
 static const float k_pi = 3.1415927f;
 #define LR2_UNIT_PI k_pi
+#include "speedconv.h"
 #include "bonuspeople.h"
 #include "scripttrigger.h"
 

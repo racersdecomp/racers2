@@ -8,6 +8,7 @@ static const float c_pi = 3.1415927f;
 static const float c_twoPi = c_pi * 2.0f;
 #define LR2_UNIT_TWOPI c_twoPi
 
+#include "speedconv.h"
 #include "maths.h"
 #include "lightning.h"
 

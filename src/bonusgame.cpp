@@ -7,6 +7,7 @@
 static const float c_unk0x534540 = 3.1415927f;
 #define LR2_UNIT_PI c_unk0x534540
 
+#include "speedconv.h"
 #include "bonusgame.h"
 
 #include "bonusarctic.h"
@@ -32,10 +33,6 @@ inline int* cBonusConfig::GetHUDPosition(int p_id)
 
 // 0x4964d0 / 0x4964e0: the maths.h 2 pi initialiser of this unit (g_twoPi copy at 0x5784b0).
 
-// GLOBAL: LEGORACERS2 0x534544
-const float c_unk0x534544 = 2.237f;
-// GLOBAL: LEGORACERS2 0x534548
-const float c_unk0x534548 = 3.6f;
 // GLOBAL: LEGORACERS2 0x53454c
 const float c_unk0x53454c = 0.25f;
 // GLOBAL: LEGORACERS2 0x534550

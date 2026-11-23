@@ -3,6 +3,7 @@
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
+#include "speedconv.h"
 #include "tornado.h"
 
 #include "flare.h"
@@ -25,11 +26,6 @@ static inline T& TorField(void* p_obj, int p_off)
 {
 	return *(T*) ((char*) p_obj + p_off);
 }
-
-// GLOBAL: LEGORACERS2 0x533824
-const float g_unk0x533824 = 2.237f;
-// GLOBAL: LEGORACERS2 0x533828
-const float g_unk0x533828 = 3.6f;
 
 #include "gamestatics.h"
 #include "objflags.h"

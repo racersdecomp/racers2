@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "patch.h"
 
 #include "maths.h"

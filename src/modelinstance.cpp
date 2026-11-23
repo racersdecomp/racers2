@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "modelinstance.h"
 
 #include "stubs.h"

@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "animmaster.h"
 
 #include "file.h"

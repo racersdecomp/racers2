@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "thepits.h"
 #include "generalmobile.h"
 

@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "maths.h"
 
 // link order: unit starts at 0x4f8e00

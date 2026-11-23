@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "surfacemanager.h"
 
 #include "maths.h"

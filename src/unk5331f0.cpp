@@ -3,6 +3,7 @@
 static const float g_unk0x5331e4 = 3.1415927f;
 #define LR2_UNIT_PI g_unk0x5331e4
 
+#include "speedconv.h"
 #include "unk5331f0.h"
 
 #include <math.h>

@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "spotlightlinker.h"
 #include "maths.h"
 

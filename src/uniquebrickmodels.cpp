@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "uniquebricks.h"
 
 #include "carbuildercollision.h"

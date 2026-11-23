@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "frontend.h"
 #include "display.h"
 #include "maths.h"

@@ -3,6 +3,7 @@
 // bytes, 0x80 0xcc-byte entries; its dynamic initialiser 0x4e66b0 / 0x4e66c0, size function
 // 0x4e6730, scalar deleting destructor 0x4e6740 and atexit destructor 0x4e6780 / 0x4e6790), the
 // per-frame movement update 0x4e67c0 and the contact resolution 0x4e6ad0.
+#include "speedconv.h"
 #include "collisionupdate.h"
 
 #include "maths.h"

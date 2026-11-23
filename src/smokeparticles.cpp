@@ -3,6 +3,7 @@
 static const float c_smokePi = 3.1415927f;
 #define LR2_UNIT_PI c_smokePi
 
+#include "speedconv.h"
 #include "smokeparticles.h"
 
 #include "boulderspitter.h"

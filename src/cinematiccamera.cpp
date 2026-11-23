@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "cinematiccamera.h"
 
 #include "cinematicmanager.h"

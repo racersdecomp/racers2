@@ -3,6 +3,7 @@
 static const float c_boulderPi = 3.1415927f;
 #define LR2_UNIT_PI c_boulderPi
 
+#include "speedconv.h"
 #include "boulderspitter.h"
 #include "flare.h" // g_unk0x55449c
 

@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "dustpuffs.h"
 
 #include "debug.h"

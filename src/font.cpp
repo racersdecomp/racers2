@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "overlay.h"
 
 #include "display.h"

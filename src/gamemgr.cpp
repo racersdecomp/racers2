@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "cheatinput.h"
 #include "gamemgr.h"
 #include "hud.h"

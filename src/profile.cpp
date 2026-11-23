@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "profile.h"
 
 #include "maths.h"

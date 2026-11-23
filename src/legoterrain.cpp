@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "legoterrain.h"
 
 #include "maths.h"

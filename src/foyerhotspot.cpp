@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "foyerhotspot.h"
 
 // Static initialisers: 0x43c230/0x43c240 (2 pi, from maths.h), 0x43c250/0x43c260 (the factory).

@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "bergai.h"
 #include "descinit.h"
 #include "maths.h"

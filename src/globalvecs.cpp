@@ -9,6 +9,7 @@ static const float c_pi = 3.1415927f;
 static const float c_gvTau = c_pi * 2.0f;
 #define LR2_UNIT_TWOPI c_gvTau
 
+#include "speedconv.h"
 #include "maths.h"
 
 // Compilation unit 0x4f4910 - 0x4f4a00. It holds no functions, only compiler-generated dynamic

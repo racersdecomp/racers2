@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "file.h"
 #include "hud.h"
 #include "memmanager.h"

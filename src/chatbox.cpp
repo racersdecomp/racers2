@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "chatbox.h"
 
 #include "maths.h"

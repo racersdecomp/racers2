@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "unk0x684.h"
 
 #include "maths.h"

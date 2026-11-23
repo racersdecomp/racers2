@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "maths.h"
 
 // Derived constants of this unit (loaded from its .rdata, not folded), before the statics of gamestatics.h.

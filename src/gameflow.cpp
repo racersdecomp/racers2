@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "display.h"
 #include "window.h"
 #include "skeleton.h"

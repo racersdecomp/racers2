@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "texture.h"
 #include "maths.h"
 

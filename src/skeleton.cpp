@@ -3,6 +3,7 @@
 static const float g_skeletonPi = 3.1415927f;
 #define LR2_UNIT_PI g_skeletonPi
 
+#include "speedconv.h"
 #include "skeleton.h"
 #include "unk5370a4.h"
 #include "animmaster.h"

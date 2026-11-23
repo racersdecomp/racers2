@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "controller.h"
 #include "model.h"
 #include "app.h"

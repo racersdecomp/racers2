@@ -1,5 +1,6 @@
 // Out-of-line ~cUnk0x5308d0 in this unit only (0x440980; generalmobile.h).
 #define LR2_DTOR_5308D0_OUTOFLINE
+#include "speedconv.h"
 #include "legocar.h"
 #include <math.h>
 #include <string.h>

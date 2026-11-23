@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "hud.h"
 #include "gamestatics.h"
 #include "cutscene.h"

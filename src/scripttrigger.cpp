@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "gameprogress.h"
 #include "scripttrigger.h"
 

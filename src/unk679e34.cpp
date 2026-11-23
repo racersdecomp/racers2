@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "unk679e34.h"
 
 #include "collisiongrid.h"

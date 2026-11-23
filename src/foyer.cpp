@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "foyer.h"
 
 #include "controller.h"
@@ -29,8 +30,8 @@ inline void cFoyerTarget::FreezePlayer(int p_a) { ((cCutsceneTarget*) this)->Fre
 // (float globals), 0x43a1e0 (the factory) and 0x43b1d0 (g_zeroVec). The matching jmp thunks
 // (0x43a0d0 ...) are compiler generated.
 
-// Unit-local constants (.rdata 0x530c60 - 0x530c78; 0x530c64 / 0x530c68 hold 2.2374 and 3.6, used
-// by the state machine 0x43a480, which is not decompiled).
+// Unit-local constants (.rdata 0x530c60 - 0x530c78; 0x530c64 / 0x530c68 hold speedconv.h's 2.2374 and 3.6, which
+// no code of the original reads: hdr12 triref).
 // GLOBAL: LEGORACERS2 0x530c6c
 const float c_unk0x530c6c = 0.25f;
 

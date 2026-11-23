@@ -3,6 +3,7 @@
 static const float c_starPi = 3.1415927f;
 #define LR2_UNIT_PI c_starPi
 
+#include "speedconv.h"
 #include "shootingstars.h"
 
 #include "camera.h"

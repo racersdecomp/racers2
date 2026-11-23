@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "menulist.h"
 #include "frontend.h"
 
