@@ -102,7 +102,8 @@ public:
 	cCheckPointSupervisor(sObjectDesc* p_desc);
 	~cCheckPointSupervisor();
 
-	virtual int VTable0x50();
+	// FUNCTION: LEGORACERS2 0x4bbff0
+	virtual int VTable0x50() { return sizeof(*this); }
 
 	void InitialiseObject();
 	void ShutDownObject();

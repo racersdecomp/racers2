@@ -19,12 +19,6 @@ cCollisionSFXManager::cCollisionSFXManager(sObjectDesc* p_desc) : cObject(9, p_d
 {
 }
 
-// FUNCTION: LEGORACERS2 0x43ca00
-int cCollisionSFXManager::VTable0x50()
-{
-	return sizeof(*this);
-}
-
 // FUNCTION: LEGORACERS2 0x43ca10
 void cCollisionSFXManager::InitialiseObject()
 {

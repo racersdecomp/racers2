@@ -43,7 +43,8 @@ public:
 	void InitialiseObject();        // vtable+0x10: allocate and load
 	int VTable0x18(float p_dt); // vtable+0x18: update
 	void ShutDownObject();        // vtable+0x1c: free
-	virtual int VTable0x50();   // vtable+0x50: size of the object
+	// FUNCTION: LEGORACERS2 0x4c51f0
+	virtual int VTable0x50() { return sizeof(cAnimMaster); }
 
 	void SetupAllAnimsInSkeleton(); // load the animation list
 	void ActivateAllAnims(); // reference every animation

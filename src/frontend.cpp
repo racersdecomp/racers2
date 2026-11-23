@@ -174,12 +174,6 @@ cMenuManager::cMenuManager(sObjectDesc* p_desc)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x41c3f0
-int cMenuManager::VTable0x50()
-{
-	return sizeof(cMenuManager);
-}
-
 // SYNTHETIC: LEGORACERS2 0x41c400
 // cMenuManager::`scalar deleting destructor'
 

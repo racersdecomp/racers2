@@ -28,7 +28,8 @@ class cLayerManager : public cObject {
 public:
 	cLayerManager(sObjectDesc* p_desc);
 
-	virtual int GetObjectSize(); // vtable+0x50, size of the object
+	// FUNCTION: LEGORACERS2 0x4e6600
+	virtual int GetObjectSize() { return sizeof(cLayerManager); }
 
 	int GetLayerMask(const char* p_name, cLayerMask* p_mask);
 

@@ -213,12 +213,6 @@ cOverlayManager::cOverlayManager(sObjectDesc* p_desc)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x4b3320
-int cOverlayManager::VTable0x50()
-{
-	return sizeof(cOverlayManager);
-}
-
 // SYNTHETIC: LEGORACERS2 0x4b3330
 // cOverlayManager::`scalar deleting destructor'
 

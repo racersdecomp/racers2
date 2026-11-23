@@ -225,12 +225,6 @@ cCheckPointSupervisor::cCheckPointSupervisor(sObjectDesc* p_desc)
 // SYNTHETIC: LEGORACERS2 0x4bc000
 // cCheckPointSupervisor::`scalar deleting destructor'
 
-// FUNCTION: LEGORACERS2 0x4bbff0
-int cCheckPointSupervisor::VTable0x50()
-{
-	return sizeof(*this);
-}
-
 // FUNCTION: LEGORACERS2 0x4bc020
 cCheckPointSupervisor::~cCheckPointSupervisor()
 {

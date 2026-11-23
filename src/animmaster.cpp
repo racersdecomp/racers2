@@ -17,12 +17,6 @@ cAnimMaster::cAnimMaster(sAnimOwner* p_owner, void* p_animList) : cObject(7, 0, 
 	m_animList = p_animList;
 }
 
-// FUNCTION: LEGORACERS2 0x4c51f0
-int cAnimMaster::VTable0x50()
-{
-	return sizeof(cAnimMaster);
-}
-
 // 0x4c5200: scalar deleting destructor (compiler-generated).
 
 // SYNTHETIC: LEGORACERS2 0x4c5200

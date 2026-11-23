@@ -52,7 +52,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; } // vtable+0x14: 0x403910
 	int VTable0x18(float p_dt); // vtable+0x18: advance both clocks unless paused
-	virtual int VTable0x50();   // vtable+0x50: size of the object
+	// FUNCTION: LEGORACERS2 0x4c1820
+	virtual int VTable0x50() { return sizeof(cLapTimer); }
 
 	int FUN_004c1930(); // end of lap: record it, returns nonzero for a new best
 
@@ -87,7 +88,8 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; } // vtable+0x14: 0x403910
 	void ShutDownObject();           // vtable+0x1c: destroy the timers
-	virtual int VTable0x50();      // vtable+0x50: size of the object
+	// FUNCTION: LEGORACERS2 0x4c1a50
+	virtual int VTable0x50() { return sizeof(cLapTimerManager); }
 
 	cLapTimer* GetLapTimer(int p_maxLaps, int p_maxBest); // get a free timer
 	void FUN_004c1c50(cLapTimer* p_timer, int p_maxLaps, int p_maxBest);

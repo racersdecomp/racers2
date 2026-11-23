@@ -57,12 +57,6 @@ cLapTimer::cLapTimer(sObjectDesc* p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x4c1820
-int cLapTimer::VTable0x50()
-{
-	return sizeof(cLapTimer);
-}
-
 // FUNCTION: LEGORACERS2 0x4c1830
 int cLapTimer::VTable0x18(float p_dt)
 {
@@ -155,12 +149,6 @@ cLapTimerManager::cLapTimerManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	for (int i = 0; i < 8; i++) {
 		m_timers[i] = 0;
 	}
-}
-
-// FUNCTION: LEGORACERS2 0x4c1a50
-int cLapTimerManager::VTable0x50()
-{
-	return sizeof(cLapTimerManager);
 }
 
 // FUNCTION: LEGORACERS2 0x4c1a60

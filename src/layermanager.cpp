@@ -44,12 +44,6 @@ cLayerManager::cLayerManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x4e6600
-int cLayerManager::GetObjectSize()
-{
-	return sizeof(cLayerManager);
-}
-
 // FUNCTION: LEGORACERS2 0x4e6610
 int cLayerManager::GetLayerMask(const char* p_name, cLayerMask* p_mask)
 {

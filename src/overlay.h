@@ -279,7 +279,8 @@ public:
 	cOverlayManager(sObjectDesc* p_desc);
 
 	int VTable0x18(float p_time); // update the texts
-	virtual int VTable0x50(); // size of the object
+	// FUNCTION: LEGORACERS2 0x4b3320
+	virtual int VTable0x50() { return sizeof(cOverlayManager); }
 
 	cOverlay* GetOverlay(const sOverlaySpriteDesc* p_desc);     // allocate
 	void UpdateOverlayLists(cOverlay* p_item, int p_from, int p_to);    // move between layers, -1 = free list

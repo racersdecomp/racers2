@@ -177,12 +177,6 @@ cCarAIObject::cCarAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_unk0x2a8 = ++s_count;
 }
 
-// FUNCTION: LEGORACERS2 0x455ce0
-int cCarAIObject::VTable0x54()
-{
-	return sizeof(*this);
-}
-
 // FUNCTION: LEGORACERS2 0x455cf0
 void cCarAIObject::VTable0x68()
 {

@@ -113,7 +113,8 @@ public:
 	virtual void InitialiseObject();                 // 0x455d60
 	virtual int VTable0x18(float p_time);        // 0x4560f0
 	virtual void VTable0x50();                   // 0x455d80
-	virtual int VTable0x54();                    // 0x455ce0
+	// FUNCTION: LEGORACERS2 0x455ce0
+	virtual int VTable0x54() { return sizeof(*this); }
 	virtual void VTable0x58();                   // 0x458cf0
 	virtual void VTable0x5c();                   // 0x456010
 	virtual void VTable0x60();                   // 0x4586b0 (puts the car back on the track)
