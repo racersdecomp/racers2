@@ -126,6 +126,12 @@ public:
 
 	void FUN_004befe0();
 
+	// FUNCTION: LEGORACERS2 0x4ffd40
+	virtual void SetDirection(const Vector* p_direction) // vtable+0x50
+	{
+		m_direction = *p_direction;
+	}
+
 	// FUNCTION: LEGORACERS2 0x4ffd60
 	virtual void InitialiseObject()
 	{
@@ -137,8 +143,6 @@ public:
 		FUN_004befe0();
 		FUN_004bed30(!((m_flags & 8) | ((m_flags >> 1) & 8)));
 	}
-
-	virtual void SetDirection(const Vector* p_direction); // vtable+0x50
 
 	Vector m_position;   // 0x94
 	Vector m_direction;  // 0xa0
@@ -165,7 +169,30 @@ public:
 	}
 	virtual ~cModelAndSpotLight() { DeleteRenderObject(); }
 
-	virtual void InitialiseObject();
+	// FUNCTION: LEGORACERS2 0x4fff70
+	virtual void SetDirection(const Vector* p_direction)
+	{
+		m_direction = *p_direction;
+		m_rotation.CreateDirectionOri(m_direction, m_up, 0);
+		m_unk0x48->SetOrientation((int) &m_rotation);
+	}
+
+	// FUNCTION: LEGORACERS2 0x4fffc0
+	virtual void InitialiseObject()
+	{
+		if (m_direction.m_x <= 0.5f) {
+			m_up = sVec3Init(1.0f, 0.0f, 0.0f);
+		}
+		else {
+			m_up = sVec3Init(0.0f, 1.0f, 0.0f);
+		}
+
+		m_rotation.CreateDirectionOri(m_direction, m_up, 0);
+		m_unk0x48->SetPosition((int) &m_position);
+		m_unk0x48->SetOrientation((int) &m_rotation);
+		m_unk0x48->Initialise();
+		cSpotLight::InitialiseObject();
+	}
 
 	// An in-class (inline) definition: the PS2 map has it multidef in Lighting.cpp. Being an inline COMDAT,
 	// it is not folded with the identical out-of-line cGeneralMobile::ShutDownObject 0x4bcef0 (lay5 LINK rule 1).
@@ -175,8 +202,6 @@ public:
 		cObject::ShutDownObject();
 		m_unk0x48->ShutDown();
 	}
-
-	virtual void SetDirection(const Vector* p_direction);
 
 	sLightQuat m_rotation; // 0xc8
 	Vector m_up;       // 0xd8

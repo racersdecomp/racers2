@@ -73,12 +73,6 @@ cObject* cSpotLightFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 	return new cSpotLight(p_desc);
 }
 
-// FUNCTION: LEGORACERS2 0x4ffd40
-void cSpotLight::SetDirection(const Vector* p_direction)
-{
-	m_direction = *p_direction;
-}
-
 // VTABLE: LEGORACERS2 0x5373b8
 class cRegisterModelAndSpotLight : public cObjectFactory {
 public:
@@ -98,32 +92,8 @@ cObject* cRegisterModelAndSpotLight::MakeGameObj(int p_unused, sObjectDesc* p_de
 	return new cModelAndSpotLight(p_desc);
 }
 
-// FUNCTION: LEGORACERS2 0x4fff70
-void cModelAndSpotLight::SetDirection(const Vector* p_direction)
-{
-	m_direction = *p_direction;
-	m_rotation.CreateDirectionOri(m_direction, m_up, 0);
-	m_unk0x48->SetOrientation((int) &m_rotation);
-}
-
-// FUNCTION: LEGORACERS2 0x4fffc0
-void cModelAndSpotLight::InitialiseObject()
-{
-	if (m_direction.m_x <= 0.5f) {
-		m_up = sVec3Init(1.0f, 0.0f, 0.0f);
-	}
-	else {
-		m_up = sVec3Init(0.0f, 1.0f, 0.0f);
-	}
-
-	m_rotation.CreateDirectionOri(m_direction, m_up, 0);
-	m_unk0x48->SetPosition((int) &m_position);
-	m_unk0x48->SetOrientation((int) &m_rotation);
-	m_unk0x48->Initialise();
-	cSpotLight::InitialiseObject();
-}
-
-// 0x5000c0 cModelAndSpotLight::ShutDownObject is in-class in light.h.
+// 0x4ffd40 / 0x4ffd60 (cSpotLight) and 0x4fff70 / 0x4fffc0 / 0x5000c0 (cModelAndSpotLight) are in-class in
+// light.h (PS2 multidefs); the original emits them in the flushes after the two MakeGameObj, in that order.
 
 // SYNTHETIC: LEGORACERS2 0x5000e0
 // cModelAndSpotLight::`scalar deleting destructor'
