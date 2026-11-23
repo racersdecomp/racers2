@@ -31,7 +31,7 @@ CATS = {
             "arm_dup", "arm_merge", "loop_inv_local", "loop_inv_call", "lm_merge_locals", "lm_hoist_decl", "lm_call_temp"},
     "imm": {"cast_variant", "add_cast", "local_type", "fp_suffix", "index_form", "elem_ptr"},
     "sched": {"stmt_move", "stmt_move_far", "ctor_init_split", "float_temp", "temp_sink_move", "reorder_stmts", "sink_decl", "hoist_multi", "hoist_temp", "unhoist", "inline_temp", "ref_temp", "move_decl",
-              "reorder_decls", "split_merge_decl", "fresh_local", "reuse_local", "fp_split_assign", "fp_merge_assign", "fp_split_any", "lm_store_perm"},
+              "reorder_decls", "split_merge_decl", "fresh_local", "reuse_local", "fp_split_assign", "fp_merge_assign", "fp_split_any", "lm_store_perm", "fp_name_call", "fp_inline_call", "fp_name_expr", "fp_name_call_any"},
     "stack": {"hoist_multi", "hoist_temp", "unhoist", "inline_temp", "ref_temp", "reuse_local", "fresh_local",
               "split_merge_decl", "elem_ptr", "inline_helper", "fold_helper", "loop_inv_local", "lm_merge_locals", "lm_dup_expr"},
     "type": {"local_type", "add_cast", "cast_variant", "cmp_sign", "fp_suffix", "fp_cast", "fp_local_type"},

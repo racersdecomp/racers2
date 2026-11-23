@@ -352,6 +352,35 @@ def _member_base_ok(ctx, n, loop):
     return None
 
 
+def _header_texts(ti):
+    got = getattr(ti, "_p6_htexts", None)
+    if got is None:
+        import os
+        got = []
+        for d in getattr(ti, "dirs", ()):
+            for fn in sorted(os.listdir(d)):
+                if fn.endswith((".h", ".hpp", ".cpp")):
+                    try:
+                        got.append(open(os.path.join(d, fn), encoding="latin-1").read())
+                    except OSError:
+                        pass
+        ti._p6_htexts = got
+    return got
+
+
+def array_names(ti):
+    """names declared in the headers as arrays (`T* m_x[4];`): typeinfo records those as plain T / T*"""
+    got = getattr(ti, "_p6_arrays", None)
+    if got is None:
+        import re
+        pat = re.compile(r"\b([A-Za-z_]\w*)\s*(?:\[[^\]\n]*\]\s*)+[;,=]")
+        got = set()
+        for txt in _header_texts(ti):
+            got.update(pat.findall(txt))
+        ti._p6_arrays = got
+    return got
+
+
 def _loop_inv(ctx, unsafe):
     t = ctx.toks
     sites = []
@@ -386,7 +415,7 @@ def _loop_inv(ctx, unsafe):
                 if k not in ("int", "fp", "ptr"):
                     continue
                 ty = ctx.ti.type_text(mname)
-                if not ty or "[" in ty or "(" in ty:
+                if not ty or "[" in ty or "(" in ty or "volatile" in ty or mname in array_names(ctx.ti):
                     continue
                 in_cond = cond_rng[0] <= n.lo < cond_rng[1] and id(n) in unc
                 key = S.text_of(t, n.lo, n.hi)
@@ -421,6 +450,221 @@ def p_loop_inv_call(ctx):
     return _loop_inv(ctx, True)
 
 
+# ------------------------------------------------------------------------------------------------ X46: named float call
+MATH_RET = {"sqrt": "double", "fabs": "double", "sqrtf": "float", "fabsf": "float"}
+PURE_NAME = ("length", "dot", "dist", "mag", "sq", "norm", "sqrt", "fabs")
+
+
+def fn_ret_fp(ti, name):
+    """'float' / 'double' when every header declaration of function `name` returns that type, else None"""
+    if name in MATH_RET:
+        return MATH_RET[name]
+    cache = getattr(ti, "_p6_ret", None)
+    if cache is None:
+        cache = ti._p6_ret = {}
+    if name not in cache:
+        import re
+        pat = re.compile(r"\b(float|double|void|int|bool|[A-Za-z_]\w*\s*[*&]?)\s+(?:[A-Za-z_]\w*::)?%s\s*\(" % re.escape(name))
+        kinds = set()
+        for txt in _header_texts(ti):
+            kinds.update(m.group(1).strip() for m in pat.finditer(txt))
+        kinds = {k for k in kinds if k not in S.KEYWORDS and k not in ("return", "else", "case", "new", "delete", "const",
+                                                                         "inline", "static", "virtual", "__inline")}
+        cache[name] = next(iter(kinds)) if len(kinds) == 1 and next(iter(kinds)) in ("float", "double") else None
+    return cache[name]
+
+
+def _callee(ctx, call):
+    f = _strip(call.kids[0])
+    return ctx.toks[f.hi - 1].text if ctx.toks[f.hi - 1].kind == "id" else None
+
+
+def _stmt_rng(st):
+    if st.kind in ("expr", "return"):
+        return st.expr
+    if st.kind == "decl" and len(st.names) == 1 and st.names[0]["init"] and st.names[0]["init"][2] == "=":
+        return st.names[0]["init"][:2]
+    if st.kind == "if":
+        return st.cond
+    return None
+
+
+def _name_call(ctx, any_name):
+    t = ctx.toks
+    sites = []
+    for blk, _ in ctx.stmts(("block",)):
+        for st in blk.body:
+            rng = _stmt_rng(st)
+            if rng is None or rng[1] <= rng[0]:
+                continue
+            root = _e(ctx, *rng)
+            if root is None:
+                continue
+            calls = [(n, p) for n, p in root.walk() if n.kind == "call"]
+            outer = [(n, p) for n, p in calls if all(n.lo <= m.lo and m.hi <= n.hi for m, _ in calls)]
+            if len(outer) != 1:
+                continue                            # one call (with its argument calls) per statement
+            c, par = outer[0]
+            if id(c) not in P2.uncond(root):
+                continue
+            nm = _callee(ctx, c)
+            ty = fn_ret_fp(ctx.ti, nm) if nm else None
+            if ty is None:
+                continue
+            node = c
+            if par is not None and par.kind == "cast":      # `(float) sqrt(x)`: name the cast value
+                ct = S.text_of(t, par.op[0] + 1, par.op[1] - 1).strip()
+                if ct in ("float", "double"):
+                    node, ty = par, ct
+            if _strip(root) is node and st.kind == "decl":
+                continue                            # already named
+            pure = all(any(k in (_callee(ctx, m) or "").lower() for k in PURE_NAME + ("inline",)) for m, _ in calls)
+            if pure == any_name:
+                continue
+            sites.append((st, node, nm, ty))
+    s = ctx.pick(sites)
+    if s is None:
+        return None
+    st, c, nm, ty = s
+    base = {"sqrt": "len", "sqrtf": "len", "fabs": "mag", "fabsf": "mag"}.get(nm, None)
+    if base is None:
+        b = nm[len("FUN_inline_"):] if nm.startswith("FUN_inline_") else nm
+        b = b[3:] if b.startswith(("Get", "get")) and len(b) > 3 else b
+        base = b[:1].lower() + b[1:]
+    v = LM._fresh(ctx, base)
+    if v is None:
+        return None
+    decl = T("%s %s =" % (ty, v)) + ctx.sub(c.lo, c.hi) + T(";")
+    decl[0].ws = t[st.lo].ws
+    out = LM._apply(t, [(c.lo, c.hi, [S.Tok("id", v, t[c.lo].ws)])])
+    nxt = S.clone(out[st.lo], t[st.lo].ws if chr(10) in t[st.lo].ws else " ")
+    return out[:st.lo] + decl + [nxt] + out[st.lo + 1:]
+
+
+def _inline_call(ctx, any_name):
+    t = ctx.toks
+    sites = []
+    esc = P2.escaped(ctx)
+    for blk, _ in ctx.stmts(("block",)):
+        body = blk.body
+        for i in range(len(body) - 1):
+            d, nx = body[i], body[i + 1]
+            if d.kind != "decl" or len(d.names) != 1 or d.static or not d.names[0]["init"] or d.names[0]["init"][2] != "=":
+                continue
+            v = d.names[0]["name"]
+            ty = local_type(ctx, v)
+            if ty not in ("float", "double") or v in esc:
+                continue
+            init = _e(ctx, d.names[0]["init"][0], d.names[0]["init"][1])
+            if init is None or _strip(init).kind != "call":
+                continue
+            c = _strip(init)
+            if any(n.kind == "call" for n, _ in c.walk() if n is not c):
+                continue
+            nm = _callee(ctx, c)
+            rt = fn_ret_fp(ctx.ti, nm) if nm else None
+            if rt is None:
+                continue
+            pure = any(k in nm.lower() for k in PURE_NAME) and rt == ty
+            if pure == any_name:
+                continue
+            uses = [q for q in range(blk.lo, blk.hi) if t[q].kind == "id" and t[q].text == v and q != d.names[0].get("tok", -1)]
+            uses = [q for q in uses if not (d.lo <= q < d.hi)]
+            if len(uses) != 1 or not (nx.lo <= uses[0] < nx.hi):
+                continue
+            if sum(1 for q in range(ctx.root.lo, ctx.root.hi) if t[q].kind == "id" and t[q].text == v) != 2:
+                continue
+            rng = _stmt_rng(nx)
+            if rng is None or not (rng[0] <= uses[0] < rng[1]):
+                continue
+            root = _e(ctx, *rng)
+            if root is None or any(n.kind == "call" for n, _ in root.walk()):
+                continue
+            node = next((n for n, _ in root.walk() if n.kind == "atom" and n.lo == uses[0]), None)
+            if node is None or id(node) not in P2.uncond(root):
+                continue
+            par = next((p for n, p in root.walk() if n is node), None)
+            if P2.is_store_target(par, node) or (par is not None and par.kind == "un" and par.op == "&"):
+                continue
+            sites.append((d, uses[0], c))
+    s = ctx.pick(sites)
+    if s is None:
+        return None
+    d, q, c = s
+    out = LM._apply(t, [(q, q + 1, ctx.sub(c.lo, c.hi)), (d.lo, d.hi, [])])
+    return out
+
+
+CMP = ("<", ">", "<=", ">=", "==", "!=")
+
+
+def _all_float(ctx, e):
+    """every operand of e is a float-typed leaf, an `f` literal or an int literal; no casts / calls"""
+    t = ctx.toks
+    for n, _ in e.walk():
+        if n.kind in ("call", "cast"):
+            return False
+        if n.kind == "atom" and t[n.lo].kind == "num":
+            x = t[n.lo].text.lower()
+            if ("." in x or "e" in x) and not x.endswith("f"):
+                return False
+        elif n.kind in ("atom", "member", "index") and ctx.kind(n) == "fp" and leaf_fp_type(ctx, n) != "float":
+            return False
+    return True
+
+
+def p_fp_name_expr(ctx):
+    """X46 for an inline length: `if (x*x + y*y < r)` -> `float distSq = x*x + y*y; if (distSq < r)` (the compared
+    float operand gets a name). Statement without calls / ++ / nested assignments; all operands float."""
+    t = ctx.toks
+    sites = []
+    for blk, _ in ctx.stmts(("block",)):
+        for st in blk.body:
+            rng = _stmt_rng(st)
+            if rng is None or rng[1] <= rng[0]:
+                continue
+            root = _e(ctx, *rng)
+            if root is None or P2.effects(ctx, rng[0], rng[1]).calls:
+                continue
+            nest = sum(1 for n, _ in root.walk() if (n.kind == "bin" and n.op in ASSIGN) or
+                       (n.kind in ("un", "post") and n.op in ("++", "--")))
+            if nest > (1 if root.kind == "bin" and root.op in ASSIGN else 0):
+                continue
+            unc = P2.uncond(root)
+            for n, par in root.walk():
+                if par is None or par.kind != "bin" or par.op not in CMP or id(n) not in unc:
+                    continue
+                x = _strip(n)
+                if x.kind != "bin" or x.op not in FP_OPS or ctx.kind(x) != "fp" or not ctx.pure(x) or not _all_float(ctx, x):
+                    continue
+                sq = x.op == "+" or (x.op == "*" and S.text_of(t, x.kids[0].lo, x.kids[0].hi) == S.text_of(t, x.kids[1].lo, x.kids[1].hi))
+                sites.append((st, n, x, "distSq" if sq and "*" in S.text_of(t, x.lo, x.hi) else "value"))
+    s = ctx.pick(sites)
+    if s is None:
+        return None
+    st, n, x, base = s
+    v = LM._fresh(ctx, base)
+    if v is None:
+        return None
+    decl = T("float %s =" % v) + ctx.sub(x.lo, x.hi) + T(";")
+    decl[0].ws = t[st.lo].ws
+    out = LM._apply(t, [(n.lo, n.hi, [S.Tok("id", v, t[n.lo].ws)])])
+    nxt = S.clone(out[st.lo], t[st.lo].ws if chr(10) in t[st.lo].ws else " ")
+    return out[:st.lo] + decl + [nxt] + out[st.lo + 1:]
+
+
+def p_fp_name_call(ctx):
+    return _name_call(ctx, False)
+
+
+def p_fp_name_call_any(ctx):
+    return _name_call(ctx, True)
+
+
+def p_fp_inline_call(ctx):
+    return _inline_call(ctx, False)
+
+
 # ------------------------------------------------------------------------------------------------ registry
 NEW = [
     P.Pass("fp_split_assign", p_fp_split_assign, True, False, 2.0),
@@ -430,6 +674,10 @@ NEW = [
     P.Pass("arm_merge", p_arm_merge, True, False, 1.5),
     P.Pass("loop_inv_local", p_loop_inv_local, True, False, 2.0),
     P.Pass("loop_inv_call", p_loop_inv_call, False, False, 1.5),
+    P.Pass("fp_name_call", p_fp_name_call, True, False, 2.0),
+    P.Pass("fp_inline_call", p_fp_inline_call, True, False, 1.5),
+    P.Pass("fp_name_call_any", p_fp_name_call_any, False, False, 1.0),
+    P.Pass("fp_name_expr", p_fp_name_expr, True, False, 1.5),
 ]
 _have = {p.name for p in P.PASSES}
 LM_REG = [p for p in LM.LM_PASSES if p.name not in ("lm_scope", "lm_param_reuse") and p.name not in _have]
