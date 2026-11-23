@@ -453,25 +453,29 @@ def p_loop_inv_call(ctx):
 # ------------------------------------------------------------------------------------------------ X46: named float call
 MATH_RET = {"sqrt": "double", "fabs": "double", "sqrtf": "float", "fabsf": "float"}
 PURE_NAME = ("length", "dot", "dist", "mag", "sq", "norm", "sqrt", "fabs")
+CRT_NAMES = {"rand", "abs", "fabs", "sqrt", "sin", "cos", "tan", "atan", "atan2", "floor", "ceil", "pow", "exp", "log", "min",
+             "max", "time", "clock", "exit", "free", "printf", "random"}
 
 
 def fn_ret_fp(ti, name):
     """'float' / 'double' when every header declaration of function `name` returns that type, else None"""
     if name in MATH_RET:
         return MATH_RET[name]
-    cache = getattr(ti, "_p6_ret", None)
-    if cache is None:
-        cache = ti._p6_ret = {}
-    if name not in cache:
+    idx = getattr(ti, "_p6_ret", None)
+    if idx is None:
+        # one scan of every source for "<type> [Class::]name(" -> {name: {types}} (a per-name scan cost ~0.4 s each)
         import re
-        pat = re.compile(r"\b(float|double|void|int|bool|[A-Za-z_]\w*\s*[*&]?)\s+(?:[A-Za-z_]\w*::)?%s\s*\(" % re.escape(name))
-        kinds = set()
+        pat = re.compile(r"\b([A-Za-z_]\w*\s*[*&]?)\s+(?:[A-Za-z_]\w*::)?([A-Za-z_]\w*)\s*\(")
+        skip = ("return", "else", "case", "new", "delete", "const", "inline", "static", "virtual", "__inline")
+        idx = {}
         for txt in _header_texts(ti):
-            kinds.update(m.group(1).strip() for m in pat.finditer(txt))
-        kinds = {k for k in kinds if k not in S.KEYWORDS and k not in ("return", "else", "case", "new", "delete", "const",
-                                                                         "inline", "static", "virtual", "__inline")}
-        cache[name] = next(iter(kinds)) if len(kinds) == 1 and next(iter(kinds)) in ("float", "double") else None
-    return cache[name]
+            for m in pat.finditer(txt):
+                k = m.group(1).strip()
+                if k not in S.KEYWORDS and k not in skip:
+                    idx.setdefault(m.group(2), set()).add(k)
+        ti._p6_ret = idx
+    kinds = idx.get(name, set())
+    return next(iter(kinds)) if len(kinds) == 1 and next(iter(kinds)) in ("float", "double") else None
 
 
 def _callee(ctx, call):
@@ -531,6 +535,9 @@ def _name_call(ctx, any_name):
         b = nm[len("FUN_inline_"):] if nm.startswith("FUN_inline_") else nm
         b = b[3:] if b.startswith(("Get", "get")) and len(b) > 3 else b
         base = b[:1].lower() + b[1:]
+        # never shadow a CRT / project function (FUN_inline_Rand -> `rand` hid ::rand); `r` is what a programmer types
+        if base in CRT_NAMES or fn_ret_fp(ctx.ti, base) is not None or base in getattr(ctx.ti, "_p6_ret", {}):
+            base = {"rand": "r"}.get(base, base + "Val")
     v = LM._fresh(ctx, base)
     if v is None:
         return None

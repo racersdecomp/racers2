@@ -28,6 +28,7 @@ POS = [
     ("fp_name_call", "{ Vector v; v -= o; if (v.FUN_inline_LengthSq() < r * r) { g(); } }",
      "float lengthSq = v.FUN_inline_LengthSq(); if (lengthSq < r * r)", None),
     ("fp_name_call", "{ float d; float len; len = (float) sqrt(d) * 2.0f; g(len); }", "float len2 = (float) sqrt(d); len = len2 * 2.0f;", None),
+    ("fp_name_call", "{ if (FUN_inline_Rand() - 1.0f > 0.995f) { g(); } }", "float r = FUN_inline_Rand(); if (r - 1.0f", None),
     ("fp_name_expr", "{ float x; float y; float r; if (x * x + y * y < r) { g(); } }", "float distSq = x * x + y * y; if (distSq < r)", None),
     ("fp_inline_call", "{ Vector v; float distSq = v.FUN_inline_LengthSq(); if (distSq < r * r) { g(); } }",
      "{ Vector v; if (v.FUN_inline_LengthSq() < r * r) { g(); } }", None),
