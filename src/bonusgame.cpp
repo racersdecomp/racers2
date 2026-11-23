@@ -155,7 +155,7 @@ void cBonusGameManager::InitialiseObject()
 		s_guardDesc.m_unk0xd8 = 0;
 		s_timerDesc.m_unk0xd8 = 0;
 
-		cSoundManagerBase* sound = FUN_004af2f0(1);
+		cSoundInterface* sound = FUN_004af2f0(1);
 		sound->VTable0x34(&s_scoreDesc, this, 0);
 		sound->VTable0x34(&s_guardDesc, this, 0);
 		sound->VTable0x34(&s_timerDesc, this, 0);

@@ -647,7 +647,7 @@ int cDisplay::Init()
 	gpDisplayChars->m_device = m_adapter;
 
 	if (FUN_004b4a60("/options")) {
-		GetApp()->VTable0x90();
+		GetApp()->RenderingOptions();
 	}
 
 	m_vbUsage = gpDisplayChars->m_writeOnlyVBs == 1 ? D3DUSAGE_WRITEONLY : 0;

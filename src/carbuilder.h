@@ -52,13 +52,13 @@ struct sSpecialBrickFileList {
 };
 
 // A car saved by the car builder ("Game Data\Car Builder\saved.ccd", 0x2f4 bytes) - also the
-// working copy kept in cBrickManager::m_saved. The name is a guess.
+// working copy kept in cBrickManager::m_saved. PS2 sBrickCreationWrapper / sBrickCreationInfo (ps2_types: same layout).
 // SIZE 0x2f4
-struct sSavedCarBrick {
+struct sBrickCreationInfo {
 	// The shared empty constructor (inline; the original's cBrickManager constructor, expanded in
 	// cCarBuilderManager::Initialise, builds m_saved.m_bricks with the vector constructor iterator and it).
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
-	sSavedCarBrick() {}
+	sBrickCreationInfo() {}
 
 	Vector m_pos;    // 0x00 position relative to the first brick
 	int m_brick;    // 0x0c brick id
@@ -66,13 +66,13 @@ struct sSavedCarBrick {
 };
 
 // SIZE 0x2f4
-struct sSavedCar {
+struct sBrickCreationWrapper {
 	int m_count;                // 0x00 number of bricks
 	int m_version;              // 0x04 0x13
 	int m_chassis;              // 0x08 result of GetChassisIndexFromChassisName on the first brick's model
 	Vector m_min;                // 0x0c bounding box
 	Vector m_max;                // 0x18
-	sSavedCarBrick m_bricks[0x24]; // 0x24
+	sBrickCreationInfo m_bricks[0x24]; // 0x24
 };
 
 // One rotation of a brick in cLegoUniqueBlocks (the 0x28-byte records at sUniqueBrick::m_unk0x8c): the
@@ -176,7 +176,7 @@ public:
 	int FindBestGridPos(int p_brick, int p_rot, sBrickCell* p_cell, int p_unk);
 	int CheckBrickPins(int p_brick, int p_rot, sBrickCell* p_cell);
 	void StoreOutCarCreationData(int p_save);
-	void FUN_004031e0(sSavedCar* p_car);
+	void FUN_004031e0(sBrickCreationWrapper* p_car);
 	void CreateEscapeList();
 
 	// cLegoBrickObject methods used by the builder are in carbuilderbrick.h.
@@ -194,7 +194,7 @@ public:
 	cLegoBrickObject* m_heldBrick;             // 0x19c
 	cLegoUniqueBlocks* m_uniqueBricks;             // 0x1a0
 	int m_unk0x1a4;                            // 0x1a4
-	sSavedCar m_saved;                         // 0x1a8
+	sBrickCreationWrapper m_saved;                         // 0x1a8
 	int m_hasCar;                              // 0x49c
 	int m_carCount;                            // 0x4a0
 	cLegoBrickObject* m_car[0x24];             // 0x4a4

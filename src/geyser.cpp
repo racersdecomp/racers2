@@ -29,14 +29,6 @@ cObjectFactory* g_unk0x5477e0 = &g_geyserFactory;
 // GLOBAL: LEGORACERS2 0x5726c4
 int g_geyserTick;
 
-// FUNCTION: LEGORACERS2 0x477520
-cObject* cRegisterGeyser::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	char* desc = (char*) p_desc;
-	g_unk0x55449c->m_unk0x7c->FUN_004780b0((const Vector*) (desc + 0x34), (const int*) (desc + 0x44), *(float*) (desc + 0x40));
-	return (cObject*) 1;
-}
-
 // FUNCTION: LEGORACERS2 0x477550
 cGeyserObject::cGeyserObject() : m_ParticleLife(4.0f)
 {
@@ -297,63 +289,63 @@ void cGeyserObject::VTable0x0c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x477fd0
-cUnk0x477fd0::cUnk0x477fd0()
+cEffectGeyser::cEffectGeyser()
 {
 	for (int i = 0; i < 8; i++) {
-		m_geyser[i] = new cGeyserObject;
+		m_Geysers[i] = new cGeyserObject;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x478010
-cUnk0x477fd0::~cUnk0x477fd0()
+cEffectGeyser::~cEffectGeyser()
 {
 	for (int i = 7; i >= 0; i--) {
-		delete m_geyser[i];
+		delete m_Geysers[i];
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x478030
-void cUnk0x477fd0::FUN_00478030()
+void cEffectGeyser::FUN_00478030()
 {
-	cGeyserObject** g = m_geyser;
-	m_count = 0;
+	cGeyserObject** g = m_Geysers;
+	m_CurrentGeyserIndex = 0;
 	for (int i = 0; i < 8; i++) {
 		g[i]->Initialise();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x478050
-void cUnk0x477fd0::FUN_00478050()
+void cEffectGeyser::FUN_00478050()
 {
 	for (int i = 7; i >= 0; i--) {
-		m_geyser[i]->VTable0x10();
+		m_Geysers[i]->VTable0x10();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x478070
-int cUnk0x477fd0::FUN_00478070()
+int cEffectGeyser::FUN_00478070()
 {
 	for (int i = 0; i < 8; i++) {
-		m_geyser[i]->VTable0x04();
+		m_Geysers[i]->VTable0x04();
 	}
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x478090
-void cUnk0x477fd0::FUN_00478090()
+void cEffectGeyser::FUN_00478090()
 {
 	for (int i = 0; i < 8; i++) {
-		m_geyser[i]->VTable0x08();
+		m_Geysers[i]->VTable0x08();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4780b0
-void cUnk0x477fd0::FUN_004780b0(const Vector* p_pos, const int* p_color, float p_strength)
+void cEffectGeyser::FUN_004780b0(const Vector* p_pos, const int* p_color, float p_strength)
 {
 	cGeyserObject* geyser;
 
-	geyser = m_geyser[m_count++];
-	if (m_count == 8) {
+	geyser = m_Geysers[m_CurrentGeyserIndex++];
+	if (m_CurrentGeyserIndex == 8) {
 		Fatal("Trying to allocate Too many Geysers\r\n");
 	}
 	geyser->GetParticles(p_pos, *(const sGeyserColor*) p_color, p_strength);

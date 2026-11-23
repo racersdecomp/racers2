@@ -203,17 +203,17 @@ struct sSoundListener {
 	cObject* m_object; // 0x24
 };
 
-// Interface of the sound manager. Slots 1-3 and 38 are trivial, the rest pure.
+// PS2 cSoundInterface (slots 1-3: Suspend / IsSuspended / Restore, PS2 names). Interface of the sound manager. Slots 1-3 and 38 are trivial, the rest pure.
 // VTABLE: LEGORACERS2 0x535a9c
-class cSoundManagerBase {
+class cSoundInterface {
 public:
-	virtual ~cSoundManagerBase() {}
+	virtual ~cSoundInterface() {}
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x04() {}
+	virtual void Suspend() {}
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int VTable0x08() { return 0; }
+	virtual int IsSuspended() { return 0; }
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x0c() {}
+	virtual void Restore() {}
 	virtual void VTable0x10(int* p_mode) = 0;
 	virtual void VTable0x14(int p_mode) = 0;
 	virtual void VTable0x18() = 0;
@@ -257,17 +257,17 @@ public:
 
 // VTABLE: LEGORACERS2 0x5359f4
 // SIZE 0x2a624
-class cPS2SoundInterface : public cSoundManagerBase {
+class cPS2SoundInterface : public cSoundInterface {
 public:
 	cPS2SoundInterface(int p_unused);
 	~cPS2SoundInterface();
 
 	// Slots 0x04 - 0x0c, 0x70 - 0x80 and 0x98 are outside 0x4af000 - 0x4b0800 and 0x4ee700 - 0x4ef630;
 	// placeholder bodies.
-	void VTable0x04();                                                    // vtable+0x04 0x4b1020 shut the driver down
+	void Suspend();                                                       // vtable+0x04 0x4b1020 shut the driver down
 	// FUNCTION: LEGORACERS2 0x4b13d0
-	int VTable0x08() { return m_unk0x08; }                                // vtable+0x08 0x4b13d0
-	void VTable0x0c();                                                    // vtable+0x0c 0x4b1150 (re)create the driver and the buffers
+	int IsSuspended() { return m_unk0x08; }                               // vtable+0x08 0x4b13d0
+	void Restore();                                                       // vtable+0x0c 0x4b1150 (re)create the driver and the buffers
 	void VTable0x10(int* p_mode);                                         // vtable+0x10
 	void VTable0x14(int p_mode);                                          // vtable+0x14
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED

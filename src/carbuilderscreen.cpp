@@ -538,11 +538,11 @@ void cCarBuilderManager::FUN_00467f50()
 // FUNCTION: LEGORACERS2 0x467f80
 void cCarBuilderManager::FUN_00467f80(int p_slot)
 {
-	sCarBuilderSave* dst = (sCarBuilderSave*) (m_player * 0x17a0 + (int) gpGameData + 0x94c);
+	sBrickCreationWrapper* dst = (sBrickCreationWrapper*) (m_player * 0x17a0 + (int) gpGameData + 0x94c);
 	if (p_slot == -1) {
 		int i = 0;
 		while (1) {
-			if (dst->m_data[0] == 0) {
+			if (dst->m_count == 0) {
 				if (i >= 8) {
 					return;
 				}
@@ -558,7 +558,7 @@ void cCarBuilderManager::FUN_00467f80(int p_slot)
 	else {
 		dst += p_slot;
 	copy:
-		*dst = *(sCarBuilderSave*) ((char*) m_object + 0x1a8);
+		*dst = *(sBrickCreationWrapper*) ((char*) m_object + 0x1a8);
 	}
 }
 
@@ -785,12 +785,12 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						m_unk0x10 |= 8;
 						((cBrickManager*) m_object)->CreateEscapeList();
 						((cBrickManager*) m_object)->StoreOutCarCreationData(0);
-						*(sCarBuilderSave*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c) = *(sCarBuilderSave*) ((char*) m_object + 0x1a8);
+						*(sBrickCreationWrapper*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c) = *(sBrickCreationWrapper*) ((char*) m_object + 0x1a8);
 						m_unk0x24->SetNewCar((sHudModel*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c), (sHudVec3*) &CarBuilderCarPosition, &sCbIdentityQuat(), 0);
 						m_menuB.MoveDown(10);
 					}
 					else {
-						*(sCarBuilderSave*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c) = *(sCarBuilderSave*) m_list[m_selected];
+						*(sBrickCreationWrapper*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x6c) = *(sBrickCreationWrapper*) m_list[m_selected];
 						m_state = 3;
 					}
 					{
@@ -817,9 +817,9 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				sound = 0;
 				if (sel.m_id == 0) {
 					int n;
-					sCarBuilderSave* save = (sCarBuilderSave*) ((char*) gpGameData + m_player * 0x17a0 + 0x94c);
+					sBrickCreationWrapper* save = (sBrickCreationWrapper*) ((char*) gpGameData + m_player * 0x17a0 + 0x94c);
 					for (n = 0; n < 8; n++, save++) {
-						if (save->m_data[0] == 0) {
+						if (save->m_count == 0) {
 							break;
 						}
 					}

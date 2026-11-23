@@ -82,7 +82,7 @@ cPS2SoundInterface::cPS2SoundInterface(int p_unused)
 }
 
 // SYNTHETIC: LEGORACERS2 0x4af3f0
-// cSoundManagerBase::`scalar deleting destructor'
+// cSoundInterface::`scalar deleting destructor'
 
 // SYNTHETIC: LEGORACERS2 0x4af410
 // cPS2SoundInterface::`scalar deleting destructor'
@@ -182,9 +182,9 @@ void cPS2SoundInterface::VTable0x14(int p_mode)
 	if (m_mode != p_mode) {
 		m_mode = p_mode;
 		if (!m_disabled && g_soundDriver->m_ok) {
-			VTable0x04();
+			Suspend();
 		}
-		VTable0x0c();
+		Restore();
 	}
 }
 
@@ -1237,7 +1237,7 @@ void cSoundUnk0x34::FUN_004b1010()
 // Shuts the driver down: releases every voice and sample buffer, reports what is still in use and
 // deletes the driver.
 // FUNCTION: LEGORACERS2 0x4b1020
-void cPS2SoundInterface::VTable0x04()
+void cPS2SoundInterface::Suspend()
 {
 	if (m_unk0x08 == 0 && m_disabled == 0) {
 		if (m_unk0x24ba0 != 0 && m_unk0x24ba4 != 0) {
@@ -1286,7 +1286,7 @@ void cPS2SoundInterface::VTable0x04()
 
 // Creates the driver for the current mode again and gives it the buffers of the samples and voices.
 // FUNCTION: LEGORACERS2 0x4b1150
-void cPS2SoundInterface::VTable0x0c()
+void cPS2SoundInterface::Restore()
 {
 	int i;
 	cMemorySystem::GetMemorySys()->m_useCrt = 1;
