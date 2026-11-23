@@ -64,6 +64,7 @@ public:
 		m_group = (unsigned char) (p_desc->m_flags >> 5);
 	}
 
+	// FUNCTION: LEGORACERS2 0x45fa20 FOLDED
 	virtual int VTable0x50() { return sizeof(*this); } // 0x45fa20 (shared)
 
 	void InitialiseObject();      // register with the supervisor
