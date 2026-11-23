@@ -12,12 +12,6 @@ cRegisterAwardDisplay g_awardDisplayFactory = cRegisterAwardDisplay("cAwardDispl
 // GLOBAL: LEGORACERS2 0x541b64
 cObjectFactory* g_unk0x541b64 = &g_awardDisplayFactory;
 
-// FUNCTION: LEGORACERS2 0x439120
-cObject* cRegisterAwardDisplay::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cAwardDisplay(p_desc);
-}
-
 // SYNTHETIC: LEGORACERS2 0x4391c0
 // cAwardDisplay::`scalar deleting destructor'
 

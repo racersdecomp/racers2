@@ -57,7 +57,8 @@ class cRegisterSplineLinker : public cObjectFactory {
 public:
 	cRegisterSplineLinker(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4d7360
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSplineLinker((sSplineLinkerDesc*) p_desc); }
 	int VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV);
 };
 

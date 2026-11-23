@@ -465,28 +465,3 @@ void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot)
 // GLOBAL: LEGORACERS2 0x67a3f8
 cRegisterSkeleton g_skeletonFactory = cRegisterSkeleton("cSkeleton");
 
-// FUNCTION: LEGORACERS2 0x4c2d90
-cObject* cRegisterSkeleton::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cSkeleton((sSkeletonDesc*) p_desc);
-}
-
-// FUNCTION: LEGORACERS2 0x4c2dc0
-int cRegisterSkeleton::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV)
-{
-	int p_a = (int) p_aV;
-	int p_b = (int) p_bV;
-	int p_d = (int) p_dV;
-	if (p_c == 0) {
-		if (*(int*) p_b == 0x1f8) {
-			*(int*) p_b = 0x1f0;
-			return 1;
-		}
-
-		if (*(int*) p_b == 0x1f0) {
-			return 1;
-		}
-	}
-
-	return 0;
-}

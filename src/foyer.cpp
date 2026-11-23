@@ -75,16 +75,6 @@ const int g_unk0x530c9c[8][8] = {{0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0,
 // GLOBAL: LEGORACERS2 0x56cb90
 cRegisterFoyerStartPos g_foyerStartPosFactory = cRegisterFoyerStartPos("cFoyerStartPos");
 
-// FUNCTION: LEGORACERS2 0x43a200
-cObject* cRegisterFoyerStartPos::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	if ((p_desc->m_flags & 4) != 4) {
-		p_desc->m_flags |= 4;
-	}
-
-	return new cFoyerStartPos(p_desc);
-}
-
 // FUNCTION: LEGORACERS2 0x43a2a0
 int cFoyerStartPos::VTable0x50()
 {

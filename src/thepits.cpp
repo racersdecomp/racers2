@@ -59,7 +59,15 @@ int cThePits::VTable0x34(sContact* p_contact)
 class cRegisterThePits : public cObjectFactory {
 public:
 	cRegisterThePits() : cObjectFactory("cThePits") {}
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x451c60
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		if ((p_desc->m_flags & 4) != 4) {
+			p_desc->m_flags |= 4;
+		}
+
+		return new cThePits(p_desc);
+	}
 };
 
 // GLOBAL: LEGORACERS2 0x56f698
@@ -68,12 +76,3 @@ cRegisterThePits g_thePitsFactory;
 // GLOBAL: LEGORACERS2 0x543508
 cObjectFactory* g_unk0x543508 = &g_thePitsFactory;
 
-// FUNCTION: LEGORACERS2 0x451c60
-cObject* cRegisterThePits::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	if ((p_desc->m_flags & 4) != 4) {
-		p_desc->m_flags |= 4;
-	}
-
-	return new cThePits(p_desc);
-}

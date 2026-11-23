@@ -205,8 +205,3 @@ cRegisterScriptTrigger g_scriptTriggerFactory = cRegisterScriptTrigger("cScriptT
 // GLOBAL: LEGORACERS2 0x54868c
 cObjectFactory* g_unk0x54868c = &g_scriptTriggerFactory;
 
-// FUNCTION: LEGORACERS2 0x47ee00
-cObject* cRegisterScriptTrigger::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cScriptTrigger((sScriptTriggerDesc*) p_desc);
-}

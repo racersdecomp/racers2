@@ -93,7 +93,8 @@ class cRegisterGoldenBrick : public cObjectFactory {
 public:
 	cRegisterGoldenBrick(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x43b4b0
+	// FUNCTION: LEGORACERS2 0x43b4b0
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cGoldenBrick(p_desc); }
 };
 
 extern cRegisterGoldenBrick g_goldenBrickFactory; // 0x56cbd0

@@ -771,20 +771,3 @@ cRegisterSea g_seaFactory = cRegisterSea("cSea");
 // GLOBAL: LEGORACERS2 0x54b9ac
 cObjectFactory* g_unk0x54b9ac = &g_seaFactory;
 
-// FUNCTION: LEGORACERS2 0x4ff880
-cObject* cRegisterSea::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cSea(p_desc);
-}
-
-// FUNCTION: LEGORACERS2 0x4ff8b0
-int cRegisterSea::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
-{
-	if (p_c < 2) {
-		sObjectDesc* desc = (sObjectDesc*) p_buffer;
-		desc->m_parentName = ((sSeaDesc*) desc)->m_terrainName;
-		return 1;
-	}
-
-	return 0;
-}

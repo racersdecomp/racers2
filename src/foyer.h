@@ -108,7 +108,15 @@ class cRegisterFoyerStartPos : public cObjectFactory {
 public:
 	cRegisterFoyerStartPos(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x43a200
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		if ((p_desc->m_flags & 4) != 4) {
+			p_desc->m_flags |= 4;
+		}
+
+		return new cFoyerStartPos(p_desc);
+	}
 };
 
 // The foyer controller: the Game Manager's "Foyer Manager" (m_unk0x84, ctor 0x43a2f0; a small state machine; m_state values: 1 idle, 2 playing a jump cutscene,

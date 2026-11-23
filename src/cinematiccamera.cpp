@@ -22,7 +22,8 @@ const float g_unk0x5322ec = 40.0f;
 class cRegisterCinematicCamera : public cObjectFactory {
 public:
 	cRegisterCinematicCamera() : cObjectFactory("cCinematicCamera") {}
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x45b220
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cCinematicCamera(p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x56f868
@@ -31,17 +32,12 @@ cRegisterCinematicCamera g_cinematicCameraFactory;
 // GLOBAL: LEGORACERS2 0x5435bc
 cObjectFactory* g_unk0x5435bc = &g_cinematicCameraFactory;
 
-// FUNCTION: LEGORACERS2 0x45b220
-cObject* cRegisterCinematicCamera::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cCinematicCamera(p_desc);
-}
-
 // VTABLE: LEGORACERS2 0x532300
 class cRegisterCinematicTarget : public cObjectFactory {
 public:
 	cRegisterCinematicTarget() : cObjectFactory("cCinematicTarget") {}
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x45b280
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cCinematicTarget(p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x56f930
@@ -49,12 +45,6 @@ cRegisterCinematicTarget g_cinematicTargetFactory;
 
 // GLOBAL: LEGORACERS2 0x5435c0
 cObjectFactory* g_unk0x5435c0 = &g_cinematicTargetFactory;
-
-// FUNCTION: LEGORACERS2 0x45b280
-cObject* cRegisterCinematicTarget::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cCinematicTarget(p_desc);
-}
 
 // FUNCTION: LEGORACERS2 0x45b2b0
 cCinematicCamera::cCinematicCamera(sObjectDesc* p_desc)

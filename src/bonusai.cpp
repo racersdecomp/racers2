@@ -46,7 +46,8 @@ static const float k_unk0x531fbc = 18.0f;
 class cRegisterBonusAIObject : public cObjectFactory {
 public:
 	cRegisterBonusAIObject(const char* p_name) : cObjectFactory(p_name) {}
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x454cb0
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cBonusAIObject(p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x56f788
@@ -57,12 +58,6 @@ cObjectFactory* g_unk0x543578 = &g_bonusAIObjectFactory;
 
 // GLOBAL: LEGORACERS2 0x56f7c0
 int cBonusAIObject::s_count = 0;
-
-// FUNCTION: LEGORACERS2 0x454cb0
-cObject* cRegisterBonusAIObject::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cBonusAIObject(p_desc);
-}
 
 // FUNCTION: LEGORACERS2 0x454ce0
 cBonusAIObject::cBonusAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0)

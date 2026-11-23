@@ -35,30 +35,10 @@ cRegisterReverbArea g_reverbAreaFactory = cRegisterReverbArea("cReverbArea");
 // GLOBAL: LEGORACERS2 0x542260
 cObjectFactory* g_unk0x542260 = &g_reverbAreaFactory;
 
-// FUNCTION: LEGORACERS2 0x43ced0
-cObject* cRegisterReverbArea::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	if ((p_desc->m_flags & 4) != 4) {
-		p_desc->m_flags |= 4;
-	}
-
-	return new cReverbArea(p_desc);
-}
-
 // GLOBAL: LEGORACERS2 0x56cd38
 cRegisterReverbGateway g_reverbGatewayFactory = cRegisterReverbGateway("cReverbGateway");
 // GLOBAL: LEGORACERS2 0x542264
 cObjectFactory* g_unk0x542264 = &g_reverbGatewayFactory;
-
-// FUNCTION: LEGORACERS2 0x43cf40
-cObject* cRegisterReverbGateway::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	if ((p_desc->m_flags & 4) != 4) {
-		p_desc->m_flags |= 4;
-	}
-
-	return new cReverbGateway(p_desc);
-}
 
 // 0x43d230 is maths.h's Vector::operator-= (its out-of-line copy lands here after its first caller above, like
 // operator*= 0x43d1d0 and operator+= 0x43d200).
@@ -431,12 +411,6 @@ int FUN_0043dcd0()
 cRegisterReverbInit g_reverbInitFactory = cRegisterReverbInit("cReverbInit");
 // GLOBAL: LEGORACERS2 0x542268
 cObjectFactory* g_unk0x542268 = &g_reverbInitFactory;
-
-// FUNCTION: LEGORACERS2 0x43dd20
-cObject* cRegisterReverbInit::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cReverbInit(p_desc);
-}
 
 // FUNCTION: LEGORACERS2 0x43dd60
 void cReverbInit::InitialiseObject()

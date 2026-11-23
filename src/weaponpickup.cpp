@@ -295,8 +295,3 @@ void cWeaponPickup::Render()
 // GLOBAL: LEGORACERS2 0x575900
 cRegisterWeaponPickup g_weaponPickupFactory = cRegisterWeaponPickup("cWeaponPickup");
 
-// FUNCTION: LEGORACERS2 0x4899d0
-cObject* cRegisterWeaponPickup::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cWeaponPickup(p_desc);
-}

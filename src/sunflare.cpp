@@ -294,8 +294,3 @@ void cSunFlare::ShutDownObject()
 // GLOBAL: LEGORACERS2 0x571c20
 cRegisterSunFlare g_sunFlareFactory = cRegisterSunFlare("cSunFlare");
 
-// FUNCTION: LEGORACERS2 0x46f6f0
-cObject* cRegisterSunFlare::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cSunFlare(p_desc);
-}

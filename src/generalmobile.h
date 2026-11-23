@@ -103,7 +103,15 @@ class cRegisterGenMobile : public cObjectFactory {
 public:
 	cRegisterGenMobile(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4bd040
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		if ((p_desc->m_flags & 4) != 4) {
+			p_desc->m_flags |= 4;
+		}
+
+		return new cGeneralMobile(9, (sGeneralMobileDesc*) p_desc);
+	}
 };
 
 // Static object at 0x67a090 (used by cObjectList's frame functions through FUN_00489970). The
