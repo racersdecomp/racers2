@@ -8,6 +8,8 @@
 #include "vec3init.h"
 #include "visualise.h"
 
+#include <stdio.h>
+
 // Unit 0x4bb9d0 - 0x4bcd88: race checkpoints (cCheckPoint) and the per-race supervisor that tracks
 // each racer's progress through them (cCheckPointSupervisor), with their factories.
 
@@ -155,7 +157,17 @@ public:
 	}
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
 	int VTable0x08() { return 3; } // 0x4ba110 (shared)
-	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
+	// FUNCTION: LEGORACERS2 0x4bcc70
+	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
+	{
+		if (p_c < 2) {
+			sObjectDesc* desc = (sObjectDesc*) p_buffer;
+			sprintf(desc->m_name.m_name, "CP Supervisor %i", (desc->m_flags >> 5) & 0xff);
+			return 1;
+		}
+
+		return 0;
+	}
 };
 
 // VTABLE: LEGORACERS2 0x536238

@@ -675,18 +675,6 @@ void cCheckPointObjectInfo::IncrementLap(int p_laps, int p_loop)
 // GLOBAL: LEGORACERS2 0x67a028
 cRegisterCheckPointSupervisor g_checkPointSupervisorFactory = cRegisterCheckPointSupervisor("cCheckPointSupervisor");
 
-// FUNCTION: LEGORACERS2 0x4bcc70
-int cRegisterCheckPointSupervisor::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
-{
-	if (p_c < 2) {
-		sObjectDesc* desc = (sObjectDesc*) p_buffer;
-		sprintf(desc->m_name.m_name, "CP Supervisor %i", (desc->m_flags >> 5) & 0xff);
-		return 1;
-	}
-
-	return 0;
-}
-
 // GLOBAL: LEGORACERS2 0x67a008
 cRegisterCheckPoint g_checkPointFactory = cRegisterCheckPoint("cCheckPoint");
 
