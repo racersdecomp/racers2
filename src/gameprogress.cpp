@@ -431,7 +431,7 @@ int cStoryManager::FUN_004112b0(cSaveTracked* p_obj)
 		r = bits.FUN_0040b1e0(gpRaceData->m_unk0x0c);
 	}
 	int found = 0;
-	p_obj = 0;
+	int unlocked = 0;
 	if (gpRaceData->m_unk0x08 == 6) {
 		found = 1;
 	} else if (gpRaceData->m_unk0x08 == 7) {
@@ -450,19 +450,19 @@ int cStoryManager::FUN_004112b0(cSaveTracked* p_obj)
 		} else if (!found) {
 			if (m_raceBits.IsBonusUnlocked(c, obj)) {
 				found = 1;
-				p_obj = (cSaveTracked*) 1;
+				unlocked = 1;
 			}
 		}
 	}
 	int result = -2;
 	if (found) {
 		if (r == -1) {
-			return r;
+			result = r;
+		} else if (unlocked) {
+			result = obj;
+		} else {
+			result = r != obj;
 		}
-		if (p_obj) {
-			return obj;
-		}
-		result = r != obj;
 	}
 	return result;
 }
