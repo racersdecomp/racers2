@@ -543,6 +543,7 @@ struct sCounterPair {
 class cUnk0x245e8 {
 public:
 	cUnk0x245e8() : m_unk0x00(0), m_unk0x04(0) {}
+	~cUnk0x245e8(); // the shared empty function 0x479030 (display.cpp)
 
 	void FUN_004dd240(sDisplayStats* p_out);
 

@@ -1893,3 +1893,8 @@ inline sVertexBufferData::~sVertexBufferData()
 	}
 }
 
+// The destructor of m_unk0x245e8: empty, the linker shares it with the other empty functions (0x479030).
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cUnk0x245e8::~cUnk0x245e8()
+{
+}
