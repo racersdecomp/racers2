@@ -32,6 +32,7 @@ include("${LR2_ROOT}/cmake/lr2_libs.cmake")
 lr2_src_options("${LR2_ROOT}/src")
 target_link_directories(lr2hook PRIVATE "${DX8SDK_DIR}/lib")
 target_link_libraries(lr2hook PRIVATE strmiids dsound d3d8 kernel32 user32)
+lr2_shfolder_import(lr2hook "${LR2_ROOT}" "${CMAKE_BINARY_DIR}")
 # Same third-party sources and options as the top-level CMakeLists.txt (Xiph and the rest of strmbase), so the
 # DLL links the same set of objects as the reccmp exe build.
 lr2_thirdparty_sources(lr2hook "${LR2_ROOT}" "${DX8SDK_DIR}" "${CMAKE_BINARY_DIR}")
