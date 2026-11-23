@@ -595,7 +595,7 @@ void cJoystick::VTable0x20()
 cJoystick::cJoystick()
 	: m_numAxes(0), m_numForceAxes(0), m_acquired(0), m_unk0x2118(0), m_forceEnabled(0)
 {
-	m_type = 3;
+	m_type = tJoystick;
 }
 
 // FUNCTION: LEGORACERS2 0x4ed940
@@ -624,7 +624,7 @@ int cJoystick::FUN_004ed9a0(const DIDEVICEINSTANCE* p_instance)
 		VTable0x20();
 	}
 
-	m_type = 3;
+	m_type = tJoystick;
 	m_unk0x2118 = 1;
 	m_unk0x211c = 0;
 	m_forceEnabled = 0;
