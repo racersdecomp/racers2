@@ -491,10 +491,9 @@ int cWeaponNemesis::VTable0x24()
 		do {
 			cMobilePhysics* item = (cMobilePhysics*) *entry;
 			Vector p = *item->GetPos();
-			float dx = p.m_x - centre->m_x;
-			float dy = p.m_y - centre->m_y;
-			p.m_z = p.m_z - centre->m_z;
-			if (p.m_z * p.m_z + dy * dy + dx * dx <= range2) {
+			p -= *centre;
+			float distSq = p.FUN_inline_LengthSqZyx();
+			if (distSq <= range2) {
 				cGeneralMobile* other = (cGeneralMobile*) item->m_owner;
 				int type = other->VTable0x04();
 				if ((type < 0x400 || (type & 0x7f) == 2) && type != -4) {
