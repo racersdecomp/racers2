@@ -352,10 +352,10 @@ public:
 	virtual void VTable0x3c(const String24* p_name, void* p_data); // 0x44a280 (cObject slot 15): handle a message
 	virtual int VTable0x50();                      // 0x4487a0: size
 	// position
-	// FUNCTION: LEGORACERS2 0x445f10
+	// FUNCTION: LEGORACERS2 0x445f10 FOLDED
 	virtual Vector* VTable0x54() { return &m_unk0x14c; }
 	// rotation
-	// FUNCTION: LEGORACERS2 0x445f20
+	// FUNCTION: LEGORACERS2 0x445f20 FOLDED
 	virtual Quaternion* VTable0x58() { return &m_unk0x158; }
 	virtual void VTable0x5c(Vector* p_pos, int p_flag) = 0;
 	virtual void VTable0x60(Quaternion* p_rot, int p_flag) = 0;
