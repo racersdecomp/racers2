@@ -827,7 +827,8 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	FUN_inline_SetColor(&m_color, m_desc.m_color);
 	m_color.m_a = 0xff;
 
-	float scaled = m_desc.m_unk0x74 * 255.0f;
+	float scaled = m_desc.m_unk0x74;
+	scaled *= 255.0f;
 	m_color2 = m_color;
 	unsigned int alpha = FUN_inline_ClampByte(FUN_inline_FloatToInt(scaled));
 	m_color2.FUN_inline_Scale(alpha);
@@ -1048,14 +1049,14 @@ int cSteamPoint::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x4d0890
 void cSteamPoint::Render()
 {
-	float distance = gpCurrentCamera->GetZOrder(&m_centre);
-	if (distance + m_radius > 0.1f) {
+	if (gpCurrentCamera->GetZOrder(&m_centre) + m_radius > 0.1f) {
 		if (!gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&m_centre, m_radius)) {
 			return;
 		}
 
 		int detail = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_desc.m_pos);
-		((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, detail);
+		cRenderer* renderer = g_renderer;
+		renderer->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, detail);
 	}
 }
 

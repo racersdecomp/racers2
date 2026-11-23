@@ -5,19 +5,24 @@ function equals a target IL (deep1-ilinv, 2026-11-23).
   python tools/ilinv.py 0xADDR [--target DIR] [--src FILE] [--budget N] [--beam B] [--steps S]
                                             [--jobs N] [--no-confirm] [--out DIR]
   python tools/ilinv.py --all [--budget N] ...        every stage-1 target (Part D)
-  python tools/ilinv.py --selftest [--jobs N]
+  python tools/ilinv.py 0xADDR --score [--steps 2] [--beam 4] [--budget N]   no IL target: the same generators with the
+          score against the original bytes as the gradient (beam, depth 2; 2 x --budget compiles)
+  python tools/ilinv.py --selftest [--selftest-all] [--jobs N]   (start = pre-fix source rebuilt from git, target =
+          a capture of src/; default 0x445a80 only, ~6 compiles, 25 s)
+Work files go to $LR2_WORK (default build/work-ilinv); captures / candidate copies are keyed by pid, so several runs
+may share one LR2_WORK; resumable over targets with --all (result.json per target).
 
 --target  a saved c2replay set whose IL for 0xADDR is the goal; default build/work-ilsolve/targets/0xADDR
           (stage 1, sibling deep1-ilb: edit.json there names the IL edits). The set is only READ.
 --src     start from this copy of the unit instead of src/<unit> (the self-test uses the pre-commit copies).
 Search: the start source is captured and compared with the target (ildiff.distance / explain). Candidate source edits
-of the function = every generator of gens.py (own / regscreen_edits / permuter passes / nbsweep / scopesweep), ordered
-by (1) the corpus prior P(source kind | IL edit kind) for the IL kinds explain() names (corpus_map.json from
-corpus.py; a hand prior until it exists), (2) closeness of the edit to the source lines the IL difference points at.
+of the function = every generator of ilgens.py (own / regscreen_edits / permuter passes / nbsweep / scopesweep), ordered
+by (1) the corpus prior P(source kind | IL edit kind) for the IL kinds explain() names (tools/ilcorpus_map.json from
+ilcorpus.py; the HAND table below is a floor), (2) closeness of the edit to the source lines the IL difference points at.
 Each candidate is ONE capture (front end + back end); its distance to the target is measured. Small beam (--beam,
 default 3) over up to --steps (3) rounds, --budget compiles in all; stops at distance 0 (canonical IL equal).
 Then fscore confirms: `tools/fscore.py 0xADDR --variant SPEC NAME --others [--src FILE]` (100 and no other function of
-the unit dropping). Output per function in --out (default tools/inv/0xADDR/): spec.py (fscore
+the unit dropping). Output per function in --out (default $LR2_WORK/inv/0xADDR/, LR2_WORK default build/work-ilinv): spec.py (fscore
 --variant format, LF text), result.json (trajectory, final distance, residual explain, fscore lines), and one line on
 stdout. A failure reports the residual explain() = IL edits with no source form found.
 """
@@ -35,7 +40,6 @@ ROOT = os.path.dirname(TOOLDIR)
 # work dir (captures, private sets, caches): never in the repo; override with LR2_WORK
 HERE = os.environ.get('LR2_WORK') or os.path.join(ROOT, 'build', 'work-ilinv')
 os.makedirs(HERE, exist_ok=True)
-ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, TOOLDIR)
 os.environ.setdefault('REGSCREEN_WORK', os.path.join(HERE, 'rs'))
@@ -48,27 +52,33 @@ ILB = os.path.join(os.environ.get('ILSOLVE_WORK') or os.path.join(ROOT, 'build',
 MAPF = os.path.join(TOOLDIR, 'ilcorpus_map.json')
 # hand prior (used until corpus_map.json exists, and as a floor afterwards): IL kind -> source kinds, most likely first
 HAND = {
-    'named-value-inserted': ['nb:callboth', 'nb:callobj', 'nb:callarg', 'pass:lm_call_temp', 're:name', 'nb:merge',
-                             'pass:hoist_temp', 'pass:fresh_local', 'nb:accessor'],
-    'named-value-removed': ['nb:unname1', 're:unname', 'pass:inline_temp', 'nb:split', 'own:reuse1'],
-    'expr-duplicated': ['own:reuse1', 're:unname', 'nb:unname1', 'pass:inline_temp', 'pass:unhoist'],
-    'expr-reused': ['own:exprreuse', 're:name', 'pass:lm_dup_expr', 'pass:hoist_temp'],
+    # deep2-inv: nameglob / rmw / callobj first (closures 0x47a8e0 0x4761e0 0x4cfc00 0x4fe440 0x501230 0x45e9e0)
+    'named-value-inserted': ['own:nameglob', 'nb:rmw', 'nb:callobj', 'nb:callboth', 'nb:nameglob', 'nb:callarg',
+                             'pass:lm_call_temp', 'name', 'nb:accessor', 'nb:merge', 'pass:hoist_temp',
+                             'pass:fresh_local'],
+    'named-value-removed': ['own:callunname', 'nb:unname1', 'unname', 'pass:inline_temp', 'nb:split', 'own:reuse1'],
+    'expr-duplicated': ['own:reuse1', 'unname', 'nb:unname1', 'pass:inline_temp', 'pass:unhoist'],
+    'expr-reused': ['own:exprreuse', 'name', 'pass:lm_dup_expr', 'pass:hoist_temp'],
     'symbol-merge': ['scope:a', 'scope:d', 'pass:reuse_local', 'pass:lm_merge_locals'],
     'symbol-split': ['scope:b', 'scope:unreuse', 'pass:fresh_local', 'pass:param_fresh', 'scope:a'],
-    'stmt-moved': ['re:dist', 'pass:temp_sink_move', 'pass:sink_decl', 'scope:c', 'pass:lm_step_perm'],
-    'stmt-swapped': ['re:dist', 'own:declswap', 'pass:lm_step_perm', 'pass:temp_sink_move'],
+    'stmt-moved': ['own:stmtswap', 'dist', 'pass:temp_sink_move', 'pass:sink_decl', 'scope:c', 'pass:lm_step_perm'],
+    'stmt-swapped': ['own:stmtswap', 'dist', 'own:declswap', 'pass:lm_step_perm', 'pass:temp_sink_move'],
     'operand-swap': ['own:commute', 'pass:swap_if_else'],
-    'reorder': ['own:commute', 'pass:lm_step_perm', 're:dist'],
-    'type-change': ['re:ltype', 're:cmpw', 'pass:cast_variant'],
+    'reorder': ['own:commute', 'pass:lm_step_perm', 'dist'],
+    'type-change': ['ltype', 'cmpw', 'pass:cast_variant'],
     'const-change': ['own:incform', 'own:compound', 'own:notzero'],
+    'op-form': ['own:opsplit', 'own:compound', 'own:incform', 'own:notzero'],
+    'opsplit': ['own:opsplit'],
+    'opsplit*': ['own:opsplit'],
+    'callunname': ['own:callunname'],
     'control-flow': ['pass:loop_form', 'pass:early_return', 'pass:lm_single_exit', 'pass:ternary', 'pass:swap_if_else',
                      'own:notzero'],
     'scope-change': ['scope:a', 'scope:b', 'scope:c', 'scope:e', 'pass:sink_decl'],
-    'symbol-attr': ['re:ltype', 'scope:a'],
+    'symbol-attr': ['ltype', 'scope:a'],
     'symbol-use': ['nb:ptrwalk', 'pass:ptr_walk', 'pass:unwalk', 'pass:elem_ptr', 'scope:d', 'own:exprreuse'],
     'other': ['nb:ptrwalk', 'pass:ptr_walk', 'pass:unwalk', 'pass:elem_ptr', 'own:incform', 'own:compound'],
-    'stmt-inserted': ['nb:callboth', 're:name', 'scope:c', 'pass:lm_call_temp'],
-    'stmt-removed': ['re:unname', 'nb:unname1', 'scope:c'],
+    'stmt-inserted': ['nb:callboth', 'name', 'scope:c', 'pass:lm_call_temp'],
+    'stmt-removed': ['unname', 'nb:unname1', 'scope:c'],
 }
 
 
@@ -140,7 +150,7 @@ SCORE = re.compile(r'^(\S+)\s+0x([0-9a-f]+)\s+([\d.]+)%')
 
 
 def fscore_confirm(addr, spec, name, src=None):
-    cmd = [sys.executable, os.path.join(ROOT, 'tools', 'fscore.py'), '0x%x' % addr, '--variant', spec, '--names', name, '--others', '--force',
+    cmd = [sys.executable, os.path.join(ROOT, 'tools', 'fscore.py'), '0x%x' % addr, '--variant', spec, '--names', name, '--others',
            '--jobs', '2']
     if src:
         cmd += ['--src', src]
@@ -184,7 +194,7 @@ def search(addr, target, src=None, budget=150, beam=3, steps=3, jobs=3, confirm=
     M.release(sd)
     ej = os.path.join(target, 'edit.json')
     if os.path.exists(ej):
-        import corpus
+        import ilcorpus as corpus
         for e in json.load(open(ej)).get('edits', []):
             ex0 = ex0 + [{'kind': corpus.S1MAP.get(e.get('kind'), e.get('kind')), 'human': 'stage 1: ' + str(e.get('human')),
                           'stage1': True}]
@@ -292,25 +302,38 @@ def search(addr, target, src=None, budget=150, beam=3, steps=3, jobs=3, confirm=
     return res
 
 
-SELF = [('worldrain', 0x46d3c0), ('legocar', 0x445a80), ('displaytexture', 0x4d8950), ('hulltriangle', 0x50bea0)]
+# (unit, addr, commit whose change to the unit is reverted to get the start source); the target is the current src/
+SELF = [('legocar', 0x445a80, 'b7d6c1d2'), ('worldrain', 0x46d3c0, 'b7d6c1d2'), ('displaytexture', 0x4d8950, 'b7d6c1d2'),
+        ('hulltriangle', 0x50bea0, 'b7d6c1d2')]
 
 
 def selftest(a):
-    ok = 0
+    """start = the unit with the fixing commit's hunks reverted (rebuilt from git: ilgens.write_prefix), target = a
+    capture of the current src/ unit; the search must reach distance 0. Default: 0x445a80 only (about 4 compiles);
+    --selftest-all: all four (0x46d3c0 0x445a80 0x4d8950 required, 0x50bea0 informative)."""
     rows = []
-    for u, ad in SELF:
+    sel = SELF if a.selftest_all else SELF[:1]
+    for u, ad, commit in sel:
         cur = os.path.join(HERE, 'sets', u + '.cur')
-        pre = os.path.join(HERE, 'pre', u + '.cpp')
-        if not os.path.exists(os.path.join(cur, 'meta.json')):
+        srcp = os.path.join(ROOT, 'src', u + '.cpp')
+        mj = os.path.join(cur, 'meta.json')
+        if not os.path.exists(mj) or os.path.getmtime(mj) < os.path.getmtime(srcp):
             subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'c2replay.py'), 'capture', u + '.cpp', '--out',
                             cur], cwd=ROOT, check=True, capture_output=True)
+        pre, ok, bad = G.write_prefix(commit, u + '.cpp', os.path.join(HERE, 'pre', '%x' % ad), near='LEGORACERS2 0x%x' % ad)
+        if not ok or bad:
+            print('SELFTEST 0x%x: reverting %s on %s.cpp applied %d hunks, %d failed' % (ad, commit, u, ok, bad))
         r = search(ad, cur, src=pre, budget=a.budget, beam=a.beam, steps=a.steps, jobs=a.jobs, confirm=not a.no_confirm,
                    out=os.path.join(HERE, 'inv', 'self_0x%x' % ad))
+        r['revert_ok'] = bool(ok) and not bad
         rows.append(r)
-        ok += r.get('distance') == 0
-    print('SELFTEST: %d of %d rediscovered at distance 0 (required: 0x46d3c0 0x445a80 0x4d8950)' % (ok, len(SELF)))
+    ok = sum(1 for r in rows if r.get('distance') == 0)
     need = {0x46d3c0, 0x445a80, 0x4d8950}
-    good = all(r.get('distance') == 0 for r in rows if int(r['addr'], 16) in need)
+    # not vacuous: the revert applied and the start was NOT already at the target
+    good = all(r.get('distance') == 0 and r['revert_ok'] and (r.get('start_distance') or 0) > 0
+               for r in rows if int(r['addr'], 16) in need)
+    print('SELFTEST: %d of %d rediscovered at distance 0 (required: %s)' % (
+        ok, len(rows), ' '.join('0x%x' % x for _, x, _ in sel if x in need)))
     print('SELFTEST', 'PASS' if good else 'FAIL')
     return 0 if good else 1
 
@@ -359,6 +382,118 @@ def run_all(a):
     return 0
 
 
+# order of the score search (and of HAND below): gain / 100 rates per family over the deep2-inv sweeps of 447 rows
+# (notes/workers/deep2-inv.md, famstats): rmw, nameglob, callobj, accessor first; scope next; re-types last.
+SCORE_PRI = ['nb:rmw', 'own:nameglob', 'nb:nameglob', 'nb:callobj', 'nb:accessor', 'nb:callboth', 'nb:callarg',
+             'own:reuse1', 'own:callunname', 'own:opsplit', 'own:stmtswap', 'nb:unname1', 'nb:split', 'nb:merge', 'nb:ptrwalk', 'scope:a', 'scope:d', 'scope:e',
+             'scope:b', 'own:exprreuse', 'unname', 'name', 'pass:', 'own:', 'dist', 'scope:c', 'ltype', 'cmpw']
+
+
+def score_prior(kind):
+    for i, p in enumerate(SCORE_PRI):
+        if kind.startswith(p) or kind_family(kind).startswith(p):
+            return i
+    return len(SCORE_PRI)
+
+
+def score_search(addr, src=None, budget=300, beam=4, steps=2, jobs=3, families=None, out=None, confirm=True,
+                 log=print):
+    """no IL target: every ilgens edit of the function scored against the ORIGINAL bytes (regscreen._measure, one
+    c2replay compile each); beam over --steps rounds (depth 2 by default), ranked by score, distinct code only.
+    The search gradient is the score; a 100 is confirmed with fscore --variant --others."""
+    import shutil
+    from concurrent.futures import ProcessPoolExecutor
+    import regscreen as RS
+    import c2replay as C
+    import c2replay_il as IL
+    t0 = time.time()
+    unit = unit_of(addr, src)
+    start_path = src or os.path.join(ROOT, 'src', unit)
+    start = open(start_path, newline='', errors='replace').read()
+    out = out or os.path.join(HERE, 'inv', 'score_0x%x' % addr)
+    os.makedirs(out, exist_ok=True)
+    os.makedirs(RS.WORK, exist_ok=True)
+    bd = C.capture(unit, src=start_path if src else None, out=os.path.join(RS.WORK, 'sbase-%d-%s' % (os.getpid(), unit)),
+                   quiet=True)
+    mangled = IL.decorated(json.load(open(os.path.join(bd, 'meta.json'))), addr)
+    shutil.rmtree(bd, ignore_errors=True)
+    one = {addr: mangled}
+    rows = []
+    with ProcessPoolExecutor(jobs, initializer=RS._winit, initargs=('orig',)) as ex:
+        b0 = ex.submit(RS._measure, unit, start, 'sb_%x' % addr, one, addr, None, None).result()
+        if b0['cf'] or b0.get('score') is None:
+            return {'addr': '0x%x' % addr, 'status': 'BASE-FAILED', 'log': b0.get('log')}
+        base = b0['score']
+        seen_code = {RS.digest(b0['fns'][addr])} if addr in b0['fns'] else set()
+        log('0x%x %s base %.2f' % (addr, unit, base))
+        frontier = [(base, start, [])]
+        best = (base, start, [])
+        used = 0
+        seen = {hash(start)}
+        for step in range(1, steps + 1):
+            cands = []
+            for sc0, ftext, fed in frontier:
+                p = os.path.join(HERE, 'w', 'scur_%x_%d' % (addr, os.getpid()), unit)
+                os.makedirs(os.path.dirname(p), exist_ok=True)
+                open(p, 'w', newline='').write(ftext)
+                errs = []
+                for v in G.all_vars(p, addr, families, file_text=ftext, errors=errs):
+                    nt = G.apply(ftext, v.hunks)
+                    if nt is None or hash(nt) in seen:
+                        continue
+                    seen.add(hash(nt))
+                    cands.append((nt, fed + [(v.kind, v.desc, v.unsafe)]))
+            # family prior (deep2-inv sweep statistics): cheapest / best-yield kinds first, type hypotheses last;
+            # step 1 may use at most 60% of the budget when a second step follows
+            cands.sort(key=lambda c: score_prior(c[1][-1][0]) + (10 if c[1][-1][2] else 0))
+            cap = budget - used if step == steps else max(1, int(budget * 0.6)) - used
+            cands = cands[:max(0, cap)]
+            futs = [(ex.submit(RS._measure, unit, nt, 's%d_%x_%d' % (step, addr, i), one, addr, None, None), nt, ed)
+                    for i, (nt, ed) in enumerate(cands)]
+            res = []
+            for fu, nt, ed in futs:
+                try:
+                    r = fu.result()
+                except Exception:  # pylint: disable=broad-except
+                    continue
+                used += 1
+                if r['cf'] or r.get('score') is None:
+                    rows.append({'step': step, 'edits': [e[1] for e in ed], 'score': None})
+                    continue
+                dg = RS.digest(r['fns'][addr]) if addr in r['fns'] else None
+                rows.append({'step': step, 'edits': [e[0] + ': ' + e[1] for e in ed], 'score': r['score'],
+                             'unsafe': sum(1 for e in ed if e[2])})
+                if dg is None or dg in seen_code:
+                    continue               # identical code to something already kept
+                seen_code.add(dg)
+                res.append((r['score'], nt, ed))
+            res.sort(key=lambda x: -x[0])
+            log('   step %d: %d compiles, best %s' % (step, len(futs), ' '.join('%.2f' % x[0] for x in res[:6])))
+            if res and res[0][0] > best[0]:
+                best = res[0]
+            frontier = [x for x in res[:beam] if x[0] > base + 0.005] or res[:1]
+            if best[0] >= 99.995 or used >= budget or not frontier:
+                break
+    sc, text, edits = best
+    r = {'addr': '0x%x' % addr, 'unit': unit, 'mode': 'score', 'base': base, 'best': sc, 'compiles': used,
+         'edits': [list(e) for e in edits], 'seconds': round(time.time() - t0)}
+    rows.sort(key=lambda x: -(x['score'] or 0))
+    r['top'] = rows[:25]
+    if edits:
+        name = 'score_%x' % addr
+        spec = os.path.join(out, 'spec.py')
+        open(spec, 'w', newline='').write(spec_text(addr, unit, name, start, text))
+        r['spec'] = os.path.relpath(spec, ROOT)
+        if confirm and sc >= 99.995:
+            b, s, oth = fscore_confirm(addr, spec, name, src)
+            r.update(fscore_base=b, fscore=s, fscore_lines=oth)
+    r['status'] = 'HIT-100' if sc >= 99.995 else ('GAIN' if sc > base + 0.005 else 'NO-GAIN')
+    json.dump(r, open(os.path.join(out, 'result.json'), 'w'), indent=1, default=str)
+    log('0x%x %s: %s %.2f -> %.2f in %d compiles; edits: %s' % (addr, unit, r['status'], base, sc, used,
+        ' + '.join('%s [%s]' % (e[0], e[1][:70]) for e in edits) or '-'))
+    return r
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('addr', nargs='?')
@@ -375,14 +510,17 @@ def main():
     ap.add_argument('--redo', action='store_true')
     ap.add_argument('--first', help='comma list of 0xADDR run first (--all)')
     ap.add_argument('--skip', help='comma list of 0xADDR not run (--all)')
-    ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--selftest', action='store_true', help='re-derive 0x445a80 from its pre-fix source (git)')
+    ap.add_argument('--selftest-all', action='store_true', help='with --selftest: all four closures')
     ap.add_argument('--strict', action='store_true')
+    ap.add_argument('--score', action='store_true', help='no IL target: score-gradient beam search over every '
+                    'ilgens edit (depth --steps, default 2 here), result in $LR2_WORK/inv/score_0xADDR/')
     a = ap.parse_args()
     global LOOSE
     LOOSE = not a.strict
     import slots
     with slots.hold(cpu=a.jobs, cls=os.environ.get('LR2_CPU_CLASS', 'build')):
-        if a.selftest:
+        if a.selftest or a.selftest_all:
             return selftest(a)
         if a.all:
             return run_all(a)
@@ -390,6 +528,11 @@ def main():
             ap.print_help()
             return 2
         addr = int(a.addr, 16)
+        if a.score:
+            r = score_search(addr, src=a.src, budget=a.budget * 2, beam=max(a.beam, 4), steps=min(a.steps, 2),
+                             jobs=a.jobs, families=a.families.split(',') if a.families else None, out=a.out,
+                             confirm=not a.no_confirm)
+            return 0 if r.get('status') == 'HIT-100' else 1
         target = a.target or os.path.join(ILB, '0x%x' % addr)
         r = search(addr, target, src=a.src, budget=a.budget, beam=a.beam, steps=a.steps, jobs=a.jobs,
                    confirm=not a.no_confirm, out=a.out, families=a.families.split(',') if a.families else None)

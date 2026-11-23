@@ -585,8 +585,8 @@ void cOverlayTextureManager::RemoveCharacterFaceTextures(int p_mask)
 		int n = 13;
 		int i;
 		do {
-			i = n - 1;
-			if (mask & (1 << i)) {
+			if (mask & (1 << (n - 1))) {
+				i = n - 1;
 				int entry;
 				switch (i) {
 				case 12:
@@ -631,7 +631,7 @@ void cOverlayTextureManager::RemoveCharacterFaceTextures(int p_mask)
 
 				g_renderer->UnloadTexture(TextureInfo[entry].m_tex, 1);
 			}
-		} while (0 < (n = i));
+		} while (0 < --n);
 	}
 }
 

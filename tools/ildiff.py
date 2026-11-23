@@ -56,8 +56,7 @@ ROOT = os.path.dirname(TOOLDIR)
 # work dir (captures, private sets, caches): never in the repo; override with LR2_WORK
 HERE = os.environ.get('LR2_WORK') or os.path.join(ROOT, 'build', 'work-ilinv')
 os.makedirs(HERE, exist_ok=True)
-ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-sys.path.insert(0, os.path.join(ROOT, 'tools'))
+sys.path.insert(0, TOOLDIR)
 import c2replay_il as IL  # noqa: E402
 
 END = {0x4b, 0x38, 0x3a, 0x3b, 0x29}
@@ -970,39 +969,47 @@ def cmd_main(a):
     return 0
 
 
-SELFTEST = [  # unit, addr, expected kind (pre = A, current = B)
-    ('worldrain', 0x46d3c0, 'named-value-inserted'),
-    ('legocar', 0x445a80, 'expr-duplicated'),
-    ('displaytexture', 0x4d8950, 'symbol-merge'),
-    ('hulltriangle', 0x50bea0, None),
+SELFTEST = [  # unit, addr, EXACT counts of the IL edit kinds explain() must name (pre = A, post = B)
+    ('worldrain', 0x46d3c0, {'named-value-inserted': 2}),             # areas, owner
+    ('legocar', 0x445a80, {'expr-duplicated': 1}),                    # count via the member chain, not `base`
+    ('displaytexture', 0x4d8950, {'symbol-merge': 3}),                # y, stepX, stepY twins
+    ('hulltriangle', 0x50bea0, None),                                 # pointer walk: no edit kind for it (distance > 0)
 ]
 
 
-def selftest():
+def capture_side(src, out):
+    """c2replay capture of one pinned source file (unit name = the file's name) -> saved set dir"""
     import subprocess
+    r = subprocess.run([sys.executable, os.path.join(TOOLDIR, 'c2replay.py'), 'capture', os.path.basename(src),
+                        '--src', src, '--out', out], cwd=ROOT, capture_output=True, text=True, errors='replace')
+    if r.returncode or not os.path.exists(os.path.join(out, 'meta.json')):
+        raise SystemExit('capture of %s failed (a pinned source that no longer compiles against the current headers '
+                         'means: re-pin needed):\n%s' % (src, (r.stdout + r.stderr)[-1200:]))
+    return out
+
+
+def selftest():
+    """pre / post sides of the fixing commit rebuilt from git (iltools_selftest.pin), captured into a fresh
+    HERE/selftest/ildiff-<pid>; explain(pre, post) must name exactly the kinds deep1 found."""
+    import iltools_selftest as S
+    rd = S.run_dir(HERE, 'ildiff')
     ok = True
     for u, ad, want in SELFTEST:
-        sets = os.path.join(HERE, 'sets')
-        cur, pre = os.path.join(sets, u + '.cur'), os.path.join(sets, u + '.pre')
-        for d, src in ((cur, None), (pre, os.path.join(HERE, 'pre', u + '.cpp'))):
-            if not os.path.exists(os.path.join(d, 'meta.json')):
-                cmd = [sys.executable, os.path.join(ROOT, 'tools', 'c2replay.py'), 'capture', u + '.cpp', '--out', d]
-                if src:
-                    if not os.path.exists(src):
-                        os.makedirs(os.path.dirname(src), exist_ok=True)
-                        open(src, 'wb').write(subprocess.run(['git', 'show', 'b7d6c1d2~1:src/%s.cpp' % u], cwd=ROOT,
-                                                             capture_output=True).stdout)
-                    cmd += ['--src', src]
-                subprocess.run(cmd, cwd=ROOT, check=True, capture_output=True)
-        A, B, d, ex = compare(pre, cur, ad)
-        A2, B2, d0, _ = compare(cur, cur, ad)
-        kinds = [e['kind'] for e in ex]
-        good = d0 == 0 and d > 0 and (want is None or want in kinds)
+        pre_src, post_src = S.pin(S.PIN_SLOT_PICK, u + '.cpp', os.path.join(rd, 'src_' + u), near='0x%x' % ad)
+        pre = capture_side(pre_src, os.path.join(rd, u + '.pre'))
+        post = capture_side(post_src, os.path.join(rd, u + '.post'))
+        A, B, d, ex = compare(pre, post, ad)
+        _, _, d0, _ = compare(post, post, ad)
+        kinds = Counter(e['kind'] for e in ex)
+        good = d0 == 0 and d > 0 and (want is None or all(kinds.get(k) == n for k, n in want.items()))
         ok = ok and good
-        print('%s 0x%x distance pre->cur %.2f (self 0) kinds %s : %s' % (u, ad, d, kinds, 'OK' if good else 'FAIL'))
+        print('%s 0x%x distance pre->post %.2f (post->post %.2f) kinds %s want %s : %s' % (
+            u, ad, d, d0, dict(kinds), want or 'distance > 0', 'OK' if good else 'FAIL'))
         for e in ex[:4]:
             print('     %s' % e['human'][:200])
-    print('SELFTEST', 'PASS' if ok else 'FAIL')
+    if ok:
+        S.done_dir(rd)
+    print('SELFTEST', 'PASS' if ok else 'FAIL (sets kept in %s)' % rd)
     return 0 if ok else 1
 
 
@@ -1020,6 +1027,10 @@ def main():
     if not (a.set_a and a.set_b and a.fn):
         ap.print_help()
         return 2
+    for d in (a.set_a, a.set_b):
+        if not os.path.exists(os.path.join(d, 'meta.json')):
+            sys.exit('ildiff: %s is not a saved c2replay set (no meta.json); make one with '
+                     'python tools/c2replay.py capture UNIT.cpp [--src FILE] --out DIR' % d)
     return cmd_main(a)
 
 

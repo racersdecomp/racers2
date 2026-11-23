@@ -1080,11 +1080,11 @@ void cTerrain2::CreateMipLevels()
 		int h = (prev->m_height - 1) / 2 + 1;
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		sTerrainPoint* data = (sTerrainPoint*) mm->GetMemory(h * w * m_tileCount * 8, "MipX sHMapPoint Data");
-		sTerrainTile* tiles = m_tiles;
-		for (int t = 0; t < m_tileCount; t++) {
-			sMapGrid* mip = &tiles[t].m_mip[level];
+		sTerrainTile* tile = m_tiles;
+		for (int t = 0; t < m_tileCount; t++, tile++) {
+			sMapGrid* mip = &tile->m_mip[level];
 			mip->m_data = &data[t * h * w];
-			sMapGrid* src = &tiles[t].m_mip[level - 1];
+			sMapGrid* src = &tile->m_mip[level - 1];
 			mip->m_width = (short) w;
 			mip->m_height = (short) h;
 			mip->m_edges = 0;

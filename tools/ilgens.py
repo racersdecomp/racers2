@@ -1,21 +1,26 @@
 #!/usr/bin/env python
-"""gens.py - every available small SOURCE edit of one function, in one representation (deep1-ilinv).
+"""ilgens.py - every available small SOURCE edit of one function, in one representation (deep1-ilinv; library
+for ilinv.py, also used by nbsweep.py for its nameglob / reuse1 kinds).
 
   python tools/ilgens.py 0xADDR [--src FILE] [--families a,b] [-v]     (list the edits)
+  python tools/ilgens.py --selftest                                    (every family non-empty on 0x501230)
+Library extras: revert_commit / write_prefix(commit, unit, dir, near) rebuild a pre-fix copy of a unit from git (the
+commit's hunks in that unit reversed on the current text) for the selftests of ilinv / nbsweep / scopesweep.
 
 A variant = Var(family, kind, desc, hunks, unsafe): hunks = [(old, new)] unique text replacements on the unit file
 (the fscore --variant format), so variants of DIFFERENT functions of one unit can be applied together (one compile).
 Families (generators reused, not copied):
   re     tools/regscreen_edits.py Fn: unname name dist ltype cmpw  (ltype / cmpw are type hypotheses: unsafe)
   pass   the permuter's meaning-preserving passes (regscreen_edits DEF_PASSES), as token edits
-  nb     tools/nbsweep.py NbFn: callobj callarg callboth unname1 accessor ptrwalk split merge
+  nb     tools/nbsweep.py NbFn: callobj callarg callboth unname1 accessor ptrwalk split merge rmw (nameglob via own)
   scope  tools/scopesweep.py variants(): hoist split/sink unreuse decltop declfirst initsplit
          forout/forin reuse scope
   own    this file: reuse1 (ONE use of an initialised local replaced by its initialiser, local kept), exprreuse (an
          occurrence of a local's initialiser replaced by the local), declswap (adjacent declarations swapped),
          commute (operands of == != + * & | ^ and < > <= >= with the operator mirrored, simple operands only),
          notzero (!x <-> x == 0, (x) <-> (x != 0) in conditions), incform (i++ / ++i / i += 1 / i = i + 1),
-         compound (a op= b <-> a = a op b)
+         compound (a op= b <-> a = a op b), nameglob (a global pointer read named in a local right before its
+         statement; `{ }` in a switch body), opsplit (`T x = A op B;` -> `T x = A; x op= B;`)
 """
 import argparse
 import os
@@ -27,7 +32,6 @@ ROOT = os.path.dirname(TOOLDIR)
 # work dir (captures, private sets, caches): never in the repo; override with LR2_WORK
 HERE = os.environ.get('LR2_WORK') or os.path.join(ROOT, 'build', 'work-ilinv')
 os.makedirs(HERE, exist_ok=True)
-ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 os.environ.setdefault('REGSCREEN_WORK', os.path.join(HERE, 'rs'))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 NB = TOOLDIR
@@ -98,6 +102,58 @@ def hunks_of(old, new, ctx_min=0):
     return out
 
 
+# ------------------------------------------------------------------------------------------ pre-fix sources (selftests)
+def revert_commit(commit, unit, text=None, near=None):
+    """current text of src/<unit> with the hunks that `commit` made to that file reversed (new -> old), each hunk
+    applied only where its new side is unique in the current text (later unrelated edits elsewhere stay). near =
+    a substring (e.g. 'FUNCTION: LEGORACERS2 0x501230'): only hunks inside the function that follows it are reverted.
+    -> (text, applied, failed). Used by the selftests: the pre-fix copy is rebuilt from git, never from old scratch."""
+    import subprocess
+    if text is None:
+        text = open(os.path.join(ROOT, 'src', unit), 'rb').read().decode('latin-1')
+    crlf = '\r\n' in text
+    t = text.replace('\r\n', '\n')
+    d = subprocess.run(['git', 'diff', '-U2', '--no-color', commit + '~1', commit, '--', 'src/' + unit], cwd=ROOT,
+                       capture_output=True).stdout.decode('latin-1').replace('\r\n', '\n')
+    hunks, cur = [], None
+    for line in d.split('\n'):
+        if line.startswith('@@'):
+            cur = ([], [])
+            hunks.append(cur)
+        elif cur is not None and line[:1] in (' ', '-', '+'):
+            if line[:1] != '+':
+                cur[0].append(line[1:])
+            if line[:1] != '-':
+                cur[1].append(line[1:])
+    lo, hi = 0, len(t)
+    if near:
+        p = t.find(near)
+        if p >= 0:
+            lo = p
+            q = t.find('// FUNCTION:', p + len(near))
+            hi = len(t) if q < 0 else q
+    ok = bad = 0
+    for old, new in hunks:
+        o, n = '\n'.join(old) + '\n', '\n'.join(new) + '\n'
+        p = t.find(n, lo, hi)
+        if p < 0 or t.count(n) != 1:
+            bad += 1 if (p >= 0 or not near) else 0
+            continue
+        t = t[:p] + o + t[p + len(n):]
+        hi += len(o) - len(n)
+        ok += 1
+    return (t.replace('\n', '\r\n') if crlf else t), ok, bad
+
+
+def write_prefix(commit, unit, dest_dir, near=None):
+    """write the reverted copy as dest_dir/<unit> (the unit name must stay: fscore / captures key on it)"""
+    os.makedirs(dest_dir, exist_ok=True)
+    t, ok, bad = revert_commit(commit, unit, near=near)
+    p = os.path.join(dest_dir, unit)
+    open(p, 'wb').write(t.encode('latin-1'))
+    return p, ok, bad
+
+
 # ------------------------------------------------------------------------------------------ shared state
 _GEN = []
 
@@ -153,7 +209,7 @@ def gen_nb(path, addr, file_text):
     F = nbsweep.NbFn(rsgen(), path, addr)
     for e in F.edits(nbsweep.KINDS, 60, (), 0, True):
         try:
-            tx = F.text(e.reps)
+            tx = F.etext([e])
         except Exception:  # pylint: disable=broad-except
             continue
         v = _from_unit_texts('nb', 'nb:' + e.kind, e.desc, F.base_text, file_text, tx,
@@ -247,7 +303,7 @@ def gen_own(path, addr, file_text):
     def var(kind, desc, reps, unsafe=False):
         # reps: [(s, e, text)] absolute offsets
         new = tx
-        for s, e, t in sorted(reps, key=lambda r: -r[0]):
+        for s, e, t in sorted(reps, key=lambda r: (-r[0], -r[1])):   # same start: the replacement before the insertion
             new = new[:s] + t + new[e:]
         v = _from_unit_texts('own', 'own:' + kind, desc, tx, tx, new, unsafe)
         if v:
@@ -387,11 +443,13 @@ def gen_own(path, addr, file_text):
     gt = global_types()
     stmts = []
 
-    def walk2(st):
+    def walk2(st, par=None):
         if st.kind in ('simple', 'decl'):
             stmts.append(st)
+            # directly in a switch body before a later case label: a declaration there is C2360 -> `{ T x = g; stmt }`
+            st._sw = par is not None and sc.switch_skip(fn, par, st.a)
         for x in getattr(st, 'items', []) + getattr(st, 'subs', []):
-            walk2(x)
+            walk2(x, st)
     walk2(fn.body)
     used_names = {t.t for t in T}
     for st in stmts:
@@ -409,6 +467,10 @@ def gen_own(path, addr, file_text):
             if ind.strip():
                 continue
             uns = calls_between(st.a, k)
+            if getattr(st, '_sw', False) and st.kind == 'decl':
+                continue                 # a declaration would leave the braces it needs
+            ob, cb = ('{ ', ' }') if getattr(st, '_sw', False) else ('', '')
+            close = [(T[st.b].e, T[st.b].e, cb)] if cb else []
             mac = global_macros().get(g)
             if mac and mac[1] in gt:
                 # `#define g ((T*) inner)`: name the inner global, keep the cast at the use
@@ -419,14 +481,123 @@ def gen_own(path, addr, file_text):
                     nm2 += '2'
                 var('nameglob', '`%s` (macro of `%s`) read at line %d: `%s` named in local `%s` before the statement%s' % (
                     g, inner, tx.count('\n', 0, T[k].s) + 1, inner, nm2, ' U' if uns else ''),
-                    [(T[st.a].s, T[st.a].s, '%s %s = %s;%s%s' % (gt[inner], nm2, inner, '\r\n' if '\r\n' in tx else '\n', ind)),
-                     (T[k].s, T[k].e, '((%s) %s)' % (cast, nm2))], uns)
+                    [(T[st.a].s, T[st.a].s, '%s%s %s = %s;%s%s' % (ob, gt[inner], nm2, inner, '\r\n' if '\r\n' in tx else '\n', ind)),
+                     (T[k].s, T[k].e, '((%s) %s)' % (cast, nm2))] + close, uns)
             if g not in gt:
                 continue
             var('nameglob', '`%s` read at line %d named in local `%s` before the statement%s' % (
                 g, tx.count('\n', 0, T[k].s) + 1, nm, ' U' if uns else ''),
-                [(T[st.a].s, T[st.a].s, '%s %s = %s;%s%s' % (gt[g], nm, g, '\r\n' if '\r\n' in tx else '\n', ind)),
-                 (T[k].s, T[k].e, nm)], uns)
+                [(T[st.a].s, T[st.a].s, '%s%s %s = %s;%s%s' % (ob, gt[g], nm, g, '\r\n' if '\r\n' in tx else '\n', ind)),
+                 (T[k].s, T[k].e, nm)] + close, uns)
+    # stmtswap: two adjacent plain stores `L1 = R1; L2 = R2;` (no calls, no ++/--, neither reads / writes the other's
+    # target, distinct targets) swapped (deep2-il movestmt 0x448980: store order inside a group of member stores)
+    for blk in blocks:
+        its = blk.items
+        for x, y in zip(its, its[1:]):
+            if x.kind != 'simple' or y.kind != 'simple':
+                continue
+
+            def store(st):
+                ts = [q.t for q in T[st.a:st.b + 1]]
+                if ts.count('=') != 1 or ts[-1] != ';' or any(q in SIDE_FREE_BAD - {'='} for q in ts) or \
+                        calls_between(st.a, st.b + 1):
+                    return None
+                k = st.a + ts.index('=')
+                return ttext(st.a, k).strip(), {q.t for q in T[st.a:k] if re.match(r'^[A-Za-z_]\w*$', q.t)}, \
+                    {q.t for q in T[k + 1:st.b] if re.match(r'^[A-Za-z_]\w*$', q.t)}
+            sx, sy = store(x), store(y)
+            if not sx or not sy or sx[0] == sy[0]:
+                continue
+            lx, ly = sx[0], sy[0]
+            # conservative: neither target's text occurs in the other statement, and pointer-ish targets
+            # (through *, [] or ->) only when both go through the same base object
+            if lx in ttext(y.a, y.b + 1) or ly in ttext(x.a, x.b + 1):
+                continue
+            if (sx[1] & sy[2]) - {'this'} and ('->' not in lx and '.' not in lx):
+                continue
+            if (sy[1] & sx[2]) - {'this'} and ('->' not in ly and '.' not in ly):
+                continue
+            ta, tb = ttext(x.a, x.b + 1), ttext(y.a, y.b + 1)
+            var('stmtswap', '`%s` / `%s` swapped (line %d)' % (ta[:40], tb[:40], tx.count('\n', 0, T[x.a].s) + 1),
+                [(T[x.a].s, T[x.b].e, tb), (T[y.a].s, T[y.b].e, ta)])
+    # callunname: `T x = call(..);` used ONCE, in the next statement -> the call written at its use, declaration removed
+    # (deep2-il 0x4d0890 `distance`); U when the using statement evaluates another call before the use
+    for d in fn.decls:
+        if not d.init or d.init[0] != '=' or d.static or len(d.uses) != 1 or d.forinit or not d.single:
+            continue
+        a, b = d.init[1], d.init[2] + 1
+        if b >= len(T) or T[b].t != ';' or not calls_between(a, b):
+            continue
+        st = d.stmt
+        if st is None or st.kind != 'decl':
+            continue
+        u = d.uses[0]
+        if any(T[q].t == ';' for q in range(b + 1, u)) or any(T[q].t in ('{', '}') for q in range(b + 1, u)):
+            continue                   # not in the statement right after the declaration
+        if T[u + 1].t in ASSIGN or T[u + 1].t in ('++', '--') or T[u - 1].t in ('++', '--', '&'):
+            continue
+        s0 = tx.rfind('\n', 0, T[st.a].s) + 1
+        if tx[s0:T[st.a].s].strip():
+            continue
+        e0 = tx.find('\n', T[b].e)
+        e0 = len(tx) if e0 < 0 else e0 + 1
+        if tx[T[b].e:e0].strip():
+            continue
+        init_text = ttext(a, b)
+        depth, simple = 0, True        # a call chain (only names, -> . :: and bracketed parts at depth 0)
+        for q in range(a, b):
+            if T[q].t in ('(', '['):
+                depth += 1
+            elif T[q].t in (')', ']'):
+                depth -= 1
+            elif depth == 0 and not (re.match(r'^[A-Za-z_]\w*$', T[q].t) or T[q].t in ('->', '.', '::')):
+                simple = False
+        uns = calls_between(b + 1, u)
+        var('callunname', '`%s = %s` written at its one use (line %d)%s' % (
+            d.name, init_text[:50], tx.count('\n', 0, T[u].s) + 1, ' U' if uns else ''),
+            [(s0, e0, ''), (T[u].s, T[u].e, init_text if simple else '(' + init_text + ')')], uns)
+    # opsplit: `T x = A op B;` (A, B simple primaries) -> `T x = A; x op= B;` (deep2-il 0x4d1390: `float t2 = p_t;
+    # t2 *= p_t;` 99.03 -> 100)
+    for d in fn.decls:
+        if not d.init or d.init[0] != '=' or d.static:
+            continue
+        a, b = d.init[1], d.init[2] + 1
+        if b >= len(T) or T[b].t != ';':
+            continue
+        # split at the LAST top-level operator when B (after it) is a simple primary and every other top-level
+        # operator binds at least as tightly (left-assoc): `A op B` == `(A) op B` (deep2-il 0x46b310:
+        # `x = (Rand() - 1.0f) * 0.01f + 0.015f` -> `x = (Rand() - 1.0f) * 0.01f; x += 0.015f;`)
+        tops, depth = [], 0
+        for q in range(a, b):
+            if T[q].t in ('(', '['):
+                depth += 1
+            elif T[q].t in (')', ']'):
+                depth -= 1
+            elif depth == 0 and T[q].t in ('+', '-', '*', '/', '|', '&', '^', '%', '<<', '>>', '?', ':', '&&', '||',
+                                           '<', '>', '<=', '>=', '==', '!=', ','):
+                tops.append(q)
+        if not tops:
+            continue
+        e = tops[-1]
+        if e == a or T[e - 1].t in ('(', ',', '=') or T[e].t not in ('+', '-', '*', '/', '|', '&', '^') or \
+                _primary_end(T, e + 1, b) != b:
+            continue
+        PREC = {'*': 2, '/': 2, '%': 2, '+': 1, '-': 1}
+        op = T[e].t
+        if op in PREC:
+            if any(T[q].t not in PREC or PREC[T[q].t] < PREC[op] for q in tops[:-1]):
+                continue
+            if any(T[q - 1].t in ('(', ',', '=', '+', '-', '*', '/') for q in tops[:-1]):
+                continue             # a unary sign somewhere: keep it simple
+        elif any(T[q].t != op for q in tops[:-1]):
+            continue
+        line0 = tx[tx.rfind('\n', 0, T[a].s) + 1:T[a].s]
+        ind = line0[:len(line0) - len(line0.lstrip(' \t'))]
+        nl = '\r\n' if '\r\n' in tx else '\n'
+        op = T[e].t
+        var('opsplit', '`%s = %s` -> `%s = %s; %s %s= %s` at line %d' % (
+            d.name, ttext(a, b), d.name, ttext(a, e), d.name, op, ttext(e + 1, b), tx.count('\n', 0, T[a].s) + 1),
+            [(T[a].s, T[b - 1].e, ttext(a, e)), (T[b].e, T[b].e, '%s%s%s %s= %s;' % (nl, ind, d.name, op, ttext(e + 1, b)))])
     # incform / compound
     for k in range(len(T) - 1):
         ln = tx.count('\n', 0, T[k].s) + 1
@@ -569,13 +740,37 @@ def all_vars(path, addr, families=None, file_text=None, errors=None):
     return out
 
 
+def selftest():
+    """every family must give at least one edit for 0x501230 (watercourse Render, current src/)"""
+    import fscore
+    from collections import Counter
+    addr = 0x501230
+    path = os.path.join(ROOT, 'src', os.path.basename(fscore.find_unit(addr, os.path.join(ROOT, 'src'))[0]))
+    errs = []
+    vs = all_vars(path, addr, errors=errs)
+    c = Counter(v.family for v in vs)
+    for fam in FAMILIES:
+        print('  %-6s %3d  %s' % (fam, c.get(fam, 0), ' '.join(sorted({v.kind for v in vs if v.family == fam}))))
+    for e in errs:
+        print('  generator error', e)
+    good = all(c.get(f) for f in FAMILIES) and not errs
+    print('SELFTEST', 'PASS' if good else 'FAIL')
+    return 0 if good else 1
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('addr')
-    ap.add_argument('--src')
-    ap.add_argument('--families')
-    ap.add_argument('-v', action='store_true')
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('addr', nargs='?')
+    ap.add_argument('--src', help='a copy of the unit (file name = unit name)')
+    ap.add_argument('--families', help='comma list of ' + ','.join(FAMILIES))
+    ap.add_argument('-v', action='store_true', help='list every edit')
+    ap.add_argument('--selftest', action='store_true', help='every family non-empty on 0x501230')
     a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    if not a.addr:
+        ap.print_help()
+        return 2
     addr = int(a.addr, 16)
     path = a.src
     if not path:

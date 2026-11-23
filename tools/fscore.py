@@ -179,6 +179,9 @@ def _snapshot_locked(bdir, base, sig, fresh):
         open(os.path.join(tmp, 'STAMP'), 'w').write(s0)
         shutil.rmtree(snap, ignore_errors=True)
         os.replace(tmp, snap)
+        if fresh:                           # a --fresh-snapshot copy is private to this run: remove it at exit
+            import atexit
+            atexit.register(shutil.rmtree, snap, True)
         for n in os.listdir(base):          # prune snapshots of older builds (not in use for six hours)
             q = os.path.join(base, n)
             if n.startswith('snap') and q != snap and os.path.isdir(q) and n != 'snap.lock':

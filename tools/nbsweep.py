@@ -7,6 +7,11 @@
   python tools/nbsweep.py spec 0xADDR KIND SITE [KIND SITE ...] --out SPEC.py [--name N] [--src FILE]
         (writes an fscore --variant spec for one edit or a combination; PAIR sites 'k.i+k.j' accepted)
   python tools/nbsweep.py stats F.tsv
+  python tools/nbsweep.py confirm F.tsv [..] --out C.tsv [--min G] [--top N] [--budget SEC]
+        (each gaining row -> spec in <dir of C.tsv>/specs/ -> fscore --variant --others: the confirm line, incl. other
+        functions of the unit that moved; resumable)
+  python tools/nbsweep.py --selftest [--jobs N]   (watercourse.cpp before 5e7c1b07 rebuilt from git: 0x501230 callobj
+        must reach 100 in the sweep and in fscore from the emitted spec; ~45 s)
 
 Global colouring pops ranges by priority = sum over blocks of refs x N_b x 2^depth (N_b = distinct values referenced in
 the block): adding / removing ONE named value in one block moves the priority of every range referenced there. The
@@ -22,7 +27,15 @@ kinds enumerated here move N_b by one at one site (deep1-pick closures 0x46d3c0,
             0x50bea0 `vptr`), a member array base named first and walked; and the reverse (walk -> index)
   split     (f) one local `T p = g;` used by calls in two+ statements of a block -> one local per call statement
   merge     (f') two+ statements of one block calling through the same global / member -> one local before the first
+  nameglob  (g) a global pointer read (or the inner global of `#define g ((T*) inner)`) named in a local right before
+            its statement (ilgens own:nameglob as a text edit; deep1 X51 closures 0x47a8e0 0x4761e0 0x4cfc00 0x4fe440)
+  rmw       (h) read-modify-write of a plain global / member: `T v = X; X = v + e;` for `X = X + e;` / `X += e;`
+            (deep1 0x45e9e0 `float phase = g_x; g_x = phase + s_step;`)
   value1    (optional, --kinds value1) any plain global / member / chain READ named at one site
+  reuse1    (optional, --kinds reuse1) one use of an initialised local replaced by its initialiser (ilgens own:reuse1)
+  callunname (optional) a call-initialised single-use local written at its use in the next statement (ilgens)
+  stmtswap  (optional) two adjacent plain stores swapped (ilgens own:stmtswap)
+  opsplit   (optional, --kinds opsplit) `T x = A op B;` -> `T x = A; x op= B;` (ilgens own:opsplit)
   callobj also emits "each of N sites of obj X": every call site of one object value with its own local.
   A local declared directly in a switch body is scoped with its statement: `{ T x = ..; stmt }` (desc ends in {}).
   spec: pass the run's --kinds (e.g. --kinds value1) so the site numbers match that run's numbering.
@@ -31,7 +44,10 @@ Legality: a value is named immediately before its statement only when the read c
 anything else is flagged U ('U ' in desc). split / merge re-read / share a value across calls: flagged S (assumes the
 pointer is not changed by the calls in between; true for singletons, not checked).
 Measurement: regscreen._measure (one compile through the c2replay shim: score vs original, byte digest, IL hash).
-REGSCREEN_WORK defaults to build/work-nbsweep/rs. TSV columns as tools/regscreen_edits.py.
+Work dir $LR2_WORK (default build/work-nbsweep); REGSCREEN_WORK defaults to $LR2_WORK/rs, compiles are keyed by
+pid there, so concurrent runs are safe as long as each has its own --out. Resume: rerun the same command; functions
+with an END row in --out are skipped, half-done ones resume per (fn, kind, site). TSV columns as
+tools/regscreen_edits.py.
 """
 import argparse
 import hashlib
@@ -48,14 +64,22 @@ ROOT = os.path.dirname(TOOLDIR)
 # work dir (captures, private sets, caches): never in the repo; override with LR2_WORK
 HERE = os.environ.get('LR2_WORK') or os.path.join(ROOT, 'build', 'work-nbsweep')
 os.makedirs(HERE, exist_ok=True)
-ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 os.environ.setdefault('REGSCREEN_WORK', os.path.join(HERE, 'rs'))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
 import regscreen_edits as RE      # noqa: E402
 
 Edit = RE.Edit
-KINDS = ['callobj', 'callarg', 'callboth', 'unname1', 'accessor', 'ptrwalk', 'split', 'merge']
+KINDS = ['callobj', 'callarg', 'callboth', 'unname1', 'accessor', 'ptrwalk', 'split', 'merge', 'nameglob', 'rmw']
+OPT_KINDS = ['value1', 'reuse1', 'opsplit', 'callunname', 'stmtswap']      # only with --kinds
+
+
+class TextEdit(Edit):
+    """an edit given as text hunks [(old, new)] on the rendered unit text (ilgens own generators)"""
+
+    def __init__(self, kind, desc, hunks):
+        Edit.__init__(self, kind, desc, [])
+        self.hunks = hunks
 
 
 _GX = None
@@ -475,6 +499,24 @@ class NbFn(RE.Fn):
                         ok = False
                         break
                     bases.add(t[k - 2].text)
+                # beside the counter: j has other uses too; every `v[j]` of ONE local pointer v (v not written in the
+                # body) read through a new walking pointer `T* p = v;` stepped with j (deep2-il 0x4ca6a0 `tiles`)
+                idx = [k for k in uses if k >= 2 and t[k - 1].text == '[' and t[k + 1].text == ']' and
+                       t[k - 2].kind == 'id']
+                vb = {t[k - 2].text for k in idx}
+                if not ok and len(vb) == 1 and idx:
+                    v = vb.pop()
+                    ty = self.local_types.get(v, '')
+                    vw = [k for k in self.uses(v, blo, bhi) if t[k + 1].text in self.S.ASSIGN_OPS or
+                          t[k + 1].text in ('++', '--') or t[k - 1].text in ('++', '--')]
+                    if '*' in ty and '[]' not in ty and not vw and ',' not in step:
+                        p = self.fresh_from(v[:-1] if v.endswith('s') and len(v) > 2 else v + 'p')
+                        reps = [(st.lo, st.lo, self.T('%s %s = %s;' % (ty.replace(' *', '*'), p, v))),
+                                (slo, shi, self.T('%s++, %s++' % (j, p)))]
+                        reps += [(k - 2, k + 2, self.T(('(*%s)' if k + 2 < len(t) and t[k + 2].text in ('.', '->', '[')
+                                                         else '*%s') % p)) for k in idx]
+                        out.append(Edit('ptrwalk', 'walk %s beside %s over %s (%d of %d uses)' % (p, j, v, len(idx),
+                                                                                         len(uses)), reps))
                 if not ok or len(bases) != 1:
                     self.skips['ptrwalk:shape'] += 1
                     continue
@@ -581,6 +623,102 @@ class NbFn(RE.Fn):
                 out.append(Edit('merge', 'S %s: one local for %d statements' % (nm, len(stm)), reps))
         return out
 
+    # ---------------------------------------------------------------- (g) read-modify-write of a global / member
+    def k_rmw(self):
+        """`X = .. X ..;` / `X op= e;` with X a plain global / member value: the read named in a local declared just
+        before the statement (`T v = X; X = v + e;`; deep1 0x45e9e0 `float phase = g_x; g_x = phase + s_step;`)"""
+        S, t = self.S, self.t
+        out = []
+        for st, par, lo, hi in self.stmt_sites():
+            if st.kind != 'expr':
+                continue
+            try:
+                root = self.ctx.expr(lo, hi)
+            except (S.ParseError, KeyError, IndexError, RecursionError):
+                continue
+            if root.kind != 'bin' or root.op not in S.ASSIGN_OPS:
+                continue
+            lhs, rhs = root.kids[0], root.kids[1]
+            if not self.plain_value(lhs):
+                continue
+            ltxt = self.txt(lhs.lo, lhs.hi)
+            ty = self.vtype(lhs)
+            if not ty:
+                self.skips['rmw:type'] += 1
+                continue
+            hascall = any(n.kind == 'call' for n, _ in rhs.walk())
+            if root.op == '=':
+                occ = [n for n, _ in rhs.walk() if n.kind != 'paren' and self.plain_value(n) and
+                       self.txt(n.lo, n.hi) == ltxt]
+                if not occ:
+                    continue
+                flag = 'U ' if (hascall or any(self.guarded(root, n) for n in occ)) else ''
+                if flag and not self.allow_unsafe:
+                    self.skips['rmw:unsafe'] += 1
+                    continue
+                nm = self.fresh_from(ltxt)
+                reps = [(st.lo, st.lo, self.decl_toks(ty, nm, lhs))] + [(n.lo, n.hi, self.T(nm)) for n in occ]
+                what = '%sread of %s named before its store: %s' % (flag, ltxt, self.txt(lo, hi)[:60])
+            else:
+                flag = 'U ' if hascall else ''
+                if flag and not self.allow_unsafe:
+                    self.skips['rmw:unsafe'] += 1
+                    continue
+                q = lhs.hi
+                if t[q].text != root.op:
+                    self.skips['rmw:shape'] += 1
+                    continue
+                nm = self.fresh_from(ltxt)
+                simple = rhs.kind == 'atom' or rhs.kind == 'paren'
+                reps = [(st.lo, st.lo, self.decl_toks(ty, nm, lhs)),
+                        (q, q + 1, self.T('= %s %s%s' % (nm, root.op[:-1], '' if simple else ' (')))]
+                if not simple:
+                    reps.append((rhs.hi, rhs.hi, self.T(')')))
+                what = '%s%s %s .. -> %s = %s %s ..' % (flag, ltxt, root.op, ltxt, nm, root.op[:-1])
+            if self.in_case_block(st):
+                reps = [(st.lo, st.lo, self.T('{') + reps[0][2])] + reps[1:] + [(st.hi, st.hi, self.T('}'))]
+                what += ' {}'
+            out.append(Edit('rmw', what, reps))
+        return out
+
+    # ---------------------------------------------------------------- ilgens own generators as text edits
+    def _own(self, kind):
+        import ilgens as G
+        vs = G.gen_own(None, self.addr, self.base_text)
+        return [TextEdit(kind, ('U ' if v.unsafe else '') + v.desc, v.hunks) for v in vs if v.kind == 'own:' + kind]
+
+    def k_nameglob(self):
+        """a global pointer (or the inner global of `#define g ((T*) inner)`) read at one statement named in a local
+        declared right before it (deep1 X51: 0x501230 0x47a8e0 0x4761e0 0x4cfc00 0x4fe440)"""
+        return self._own('nameglob')
+
+    def k_opsplit(self):
+        """(optional) `T x = A op B;` -> `T x = A; x op= B;` (ilgens own:opsplit; deep2-il 0x4d1390)"""
+        return self._own('opsplit')
+
+    def k_callunname(self):
+        """(optional) `T x = call(..);` used once in the next statement -> the call written at its use (ilgens
+        own:callunname; deep2-il 0x4d0890)"""
+        return self._own('callunname')
+
+    def k_stmtswap(self):
+        """(optional) two adjacent plain stores swapped (ilgens own:stmtswap; deep2-il 0x448980)"""
+        return self._own('stmtswap')
+
+    def k_reuse1(self):
+        """(optional) one use of an initialised local replaced by its initialiser (re-read; 0x445a80)"""
+        return self._own('reuse1')
+
+    def etext(self, es):
+        """unit text with the edits es applied (token edits first, then text hunks in order)"""
+        tx = self.text([r for e in es for r in e.reps])
+        for e in es:
+            for o, n in getattr(e, 'hunks', None) or []:
+                if tx.count(o) != 1:
+                    raise ValueError('text hunk does not apply')
+                tx = tx.replace(o, n)
+        return tx
+
     # ---------------------------------------------------------------- text
     def text(self, reps):
         pres = {}
@@ -630,7 +768,7 @@ class NbFn(RE.Fn):
         res = []
         for e in out:
             try:
-                tx = self.text(e.reps)
+                tx = self.etext([e])
             except Exception:  # pylint: disable=broad-except
                 self.skips[e.kind + ':render'] += 1
                 continue
@@ -783,7 +921,7 @@ def cmd_run(a):
                     for e in es:
                         if ('0x%x' % f, e.kind, str(e.site)) in done:
                             continue
-                        futs[submit('e_%x_%s_%d' % (f, e.kind, e.site), F.text(e.reps))] = e
+                        futs[submit('e_%x_%s_%d' % (f, e.kind, e.site), F.etext([e]))] = e
                     for fu in as_completed(futs):
                         e = futs[fu]
                         try:
@@ -812,13 +950,14 @@ def cmd_run(a):
                         for i in range(len(cands)):
                             for j in range(i + 1, len(cands)):
                                 x, y = cands[i], cands[j]
-                                if not RE.compatible(x, y):
+                                if not RE.compatible(x, y) or (getattr(x, 'hunks', None) and getattr(y, 'hunks', None)
+                                                                and set(x.hunks) & set(y.hunks)):
                                     continue
                                 site = '%s.%d+%s.%d' % (x.kind, x.site, y.kind, y.site)
                                 if ('0x%x' % f, 'PAIR', site) in done:
                                     continue
                                 try:
-                                    tx = F.text(x.reps + y.reps)
+                                    tx = F.etext([x, y])
                                 except Exception:  # pylint: disable=broad-except
                                     continue
                                 futs[submit('p_%x_%d_%d' % (f, i, j), tx)] = (site, '[%s] + [%s]' % (x.desc, y.desc))
@@ -895,20 +1034,21 @@ def cmd_spec(a):
             specs += [tuple(x.rsplit('.', 1)) for x in s.split('+')]
         else:
             specs.append((k, s))
-    reps, descs = [], []
+    chosen, descs = [], []
     for k, s in specs:
         e = idx.get((k, int(s)))
         if e is None:
             sys.exit('no edit %s %s' % (k, s))
-        reps += e.reps
+        chosen.append(e)
         descs.append('%s %s: %s' % (k, s, e.desc))
     lf = lambda s: s.replace('\r\n', '\n')          # fscore reads the unit as latin-1 with CRLF -> LF
     filetext = lf(open(path, 'rb').read().decode('latin-1'))
     base = lf(F.base_text)
-    new = lf(F.text(reps))
+    new = lf(F.etext(chosen))
     if base != filetext:
         print('WARNING: rendered base differs from the file text (macro expansion?); spec may not apply')
-    hunks = _hunks(filetext if base == filetext else base, new)
+    import ilgens as G
+    hunks = G.hunks_of(filetext if base == filetext else base, new) or _hunks(filetext if base == filetext else base, new)
     chk = filetext
     for o, n in hunks:
         if chk.count(o) != 1:
@@ -932,6 +1072,7 @@ def cmd_spec(a):
                 fo.write('        (%r,\n         %r),\n' % (o, n))
             fo.write('    ],\n')
         fo.write('}\n')
+    a.descs = descs
     print('\n'.join(descs))
     print('wrote %s variant %s (%d hunks)' % (a.out, name, len(hunks)))
     return 0
@@ -990,14 +1131,142 @@ def cmd_stats(a):
     return 0
 
 
+CONF_HDR = 'fn\tunit\tkind\tsite\tsweep\tbase\tfscore\tothers\tdesc\tspec\n'
+
+
+def _fscore_variant(addr, spec, name, src):
+    import subprocess
+    cmd = [sys.executable, os.path.join(ROOT, 'tools', 'fscore.py'), '0x%x' % addr, '--variant', spec, '--names', name,
+           '--others', '--jobs', '2']
+    if src:
+        cmd += ['--src', src]
+    try:
+        r = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, timeout=1500)
+    except subprocess.TimeoutExpired:
+        return None, None, 'timeout'
+    base = sc = None
+    oth = ''
+    for l in r.stdout.splitlines():
+        m = re.match(r'^(\S+)\s+0x[0-9a-f]+\s+([\d.]+)%', l)
+        if m and m.group(1) == 'base':
+            base = float(m.group(2))
+        elif m and m.group(1) == name:
+            sc = float(m.group(2))
+        elif 'others changed' in l:
+            oth = l.split(':', 1)[1].strip()
+        elif 'COMPILE FAILED' in l:
+            oth = 'COMPILE FAILED'
+    if base is None and sc is None:
+        oth = (r.stdout[-200:] + r.stderr[-200:]).replace('\n', ' | ').replace('\t', ' ')
+    return base, sc, oth
+
+
+def cmd_confirm(a):
+    """every gaining row of the sweep TSVs -> spec (nbsweep spec) -> fscore --variant --others -> --out TSV (resumable)"""
+    base, rows = _rows(a.files)
+    done = set()
+    if os.path.exists(a.out):
+        for l in open(a.out, errors='replace'):
+            f = l.rstrip('\n').split('\t')
+            if len(f) > 3:
+                done.add((f[0], f[2], f[3]))
+    else:
+        open(a.out, 'w').write(CONF_HDR)
+    sd = os.path.join(os.path.dirname(os.path.abspath(a.out)), 'specs')
+    os.makedirs(sd, exist_ok=True)
+    todo = []
+    for fn, rs in rows.items():
+        unit, b = base.get(fn, (None, None))
+        if b is None or (a.only and fn not in a.only.split(',')):
+            continue
+        g = [r for r in rs if r[8] and r[4] != 'CF' and float(r[8]) >= b + a.min]
+        g.sort(key=lambda r: -float(r[8]))
+        for r in g[:a.top]:
+            todo.append((fn, unit, b, r))
+    todo.sort(key=lambda x: -float(x[3][8]))
+    import time
+    t0 = time.time()
+    for fn, unit, b, r in todo:
+        if (fn, r[2], r[3]) in done:
+            continue
+        if a.budget and time.time() - t0 > a.budget:
+            print('BUDGET reached: rerun to continue')
+            break
+        kind, site = r[2], r[3]
+        items = [kind, site] if kind != 'PAIR' else ['PAIR', site]
+        kinds = sorted({x.rsplit('.', 1)[0] for x in site.split('+')}) if kind == 'PAIR' else [kind]
+        name = re.sub(r'\W', '_', '%s_%s' % (kind, site))[:60]
+        spec = os.path.join(sd, '%s_%s.py' % (fn, name))
+        if os.path.exists(spec):
+            os.remove(spec)
+        try:
+            ns = argparse.Namespace(addr=fn, items=items, out=spec, name=name, src=a.src, kinds=','.join(kinds))
+            cmd_spec(ns)
+            if kind != 'PAIR' and ns.descs[0].split(': ', 1)[-1][:60] != r[10][:60]:
+                raise SystemExit('site numbering changed since the sweep (%s)' % ns.descs[0][:80])
+            bs, sc, oth = _fscore_variant(int(fn, 16), spec, name, a.src)
+        except SystemExit as e:
+            bs, sc, oth, spec = None, None, 'spec failed: %s' % e, ''
+        line = '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' % (
+            fn, unit, kind, site, r[8], '' if bs is None else '%.2f' % bs, '' if sc is None else '%.2f' % sc, oth,
+            r[10][:200], os.path.relpath(spec, ROOT) if spec else '')
+        open(a.out, 'a').write(line)
+        print(line.rstrip('\n'), flush=True)
+    return 0
+
+
+def cmd_selftest(a):
+    """pre-fix watercourse.cpp rebuilt from git (commit 5e7c1b07 reverted inside 0x501230) -> the sweep must find
+    `cRenderer* renderer = g_renderer;` (callobj / nameglob) at 100, and fscore must confirm it from the spec."""
+    import subprocess
+    import ilgens as G
+    d = os.path.join(HERE, 'selftest_%d' % os.getpid())
+    pre, ok, bad = G.write_prefix('5e7c1b07', 'watercourse.cpp', d, near='LEGORACERS2 0x501230')
+    print('pre-fix copy %s (%d hunk reverted, %d failed)' % (pre, ok, bad))
+    out = os.path.join(d, 'nb.tsv')
+    ns = argparse.Namespace(addrs=['0x501230'], list=None, out=out, jobs=a.jobs, kinds='callobj,nameglob', cap=60,
+                            pairs=0, budget=900, src=pre, no_unsafe=False, dry=False, verbose=False)
+    cmd_run(ns)
+    hits, base = [], 100.0
+    for line in open(out):
+        f = line.rstrip('\n').split('\t')
+        if len(f) > 8 and f[2] == 'BASE' and f[8]:
+            base = float(f[8])
+        if len(f) > 10 and f[2] in ('callobj', 'nameglob') and f[8] and float(f[8]) >= 99.995:
+            hits.append((f[2], f[3], f[10]))
+    for h in hits:
+        print('  100: %s %s %s' % h)
+    # not vacuous: the revert must have applied and the start must be below 100
+    good = any(h[0] == 'callobj' for h in hits) and ok >= 1 and bad == 0 and base < 99.995
+    if not good:
+        print('  revert %d/%d, base %.2f' % (ok, bad, base))
+    if good:
+        spec = os.path.join(d, 'spec.py')
+        k, s, _ = [h for h in hits if h[0] == 'callobj'][0]
+        cmd_spec(argparse.Namespace(addr='0x501230', items=[k, s], out=spec, name='self', src=pre, kinds='callobj,nameglob'))
+        r = subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'fscore.py'), '0x501230', '--src', pre, '--variant',
+                            spec, '--names', 'self', '--others', '--jobs', '2'], cwd=ROOT, capture_output=True, text=True)
+        lines = [l for l in r.stdout.splitlines() if l.startswith(('base', 'self')) or 'others' in l]
+        print('\n'.join('  fscore: ' + l for l in lines))
+        good = any(l.startswith('self') and '100.00%' in l for l in lines)
+    print('SELFTEST', 'PASS' if good else 'FAIL')
+    if good:
+        shutil.rmtree(d, ignore_errors=True)
+    return 0 if good else 1
+
+
 def main():
-    ap = argparse.ArgumentParser()
+    if '--selftest' in sys.argv[1:]:
+        sys.argv = [sys.argv[0], 'selftest'] + [x for x in sys.argv[1:] if x != '--selftest']
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest='cmd')
-    r = sub.add_parser('run')
+    st = sub.add_parser('selftest', help='re-derive the 0x501230 closure from its pre-fix source (git)')
+    st.add_argument('--jobs', type=int, default=4)
+    r = sub.add_parser('run', help='sweep functions (resumable: rows already in --out are skipped)')
     r.add_argument('addrs', nargs='*')
     r.add_argument('--list')
     r.add_argument('--out', default=os.path.join(HERE, 'nb.tsv'))
-    r.add_argument('--jobs', type=int, default=6)
+    r.add_argument('--jobs', type=int, default=4)
     r.add_argument('--kinds')
     r.add_argument('--cap', type=int, default=60)
     r.add_argument('--pairs', type=int, default=6)
@@ -1017,17 +1286,29 @@ def main():
     s.add_argument('--name')
     s.add_argument('--src')
     s.add_argument('--kinds', help='the --kinds of the run that produced the site numbers')
+    c = sub.add_parser('confirm', help='gaining rows of sweep TSVs -> spec + fscore --variant --others (resumable)')
+    c.add_argument('files', nargs='+')
+    c.add_argument('--out', required=True)
+    c.add_argument('--min', type=float, default=0.01, help='minimum gain over the base')
+    c.add_argument('--top', type=int, default=3, help='rows per function (best first)')
+    c.add_argument('--only', help='comma list of 0xaddr')
+    c.add_argument('--src')
+    c.add_argument('--budget', type=float, default=0)
     t = sub.add_parser('stats')
     t.add_argument('files', nargs='+')
     a = ap.parse_args()
     if a.cmd == 'run':
         return cmd_run(a)
+    if a.cmd == 'selftest':
+        return cmd_selftest(a)
     if a.cmd == 'best':
         return cmd_best(a)
     if a.cmd == 'spec':
         return cmd_spec(a)
     if a.cmd == 'stats':
         return cmd_stats(a)
+    if a.cmd == 'confirm':
+        return cmd_confirm(a)
     ap.print_help()
     return 2
 

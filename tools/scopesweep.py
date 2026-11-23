@@ -3,7 +3,11 @@
 
   python tools/scopesweep.py 0xADDR [0xADDR ...] [--list FILE] [--jobs N] [--fjobs M]
                  [--out F.tsv] [--kinds a,b,c,d,e] [--skip P1,P2] [--only P1,P2] [--desc REGEX] [--max N]
-                 [--dry] [--show NAME] [--src FILE]
+                 [--dry] [--show NAME] [--src FILE] [--depth2 K]
+  python tools/scopesweep.py --selftest     (0x4d8950 before b7d6c1d2 rebuilt from git: a hoist must reach 100; ~25 s)
+  --depth2 K: per function, the K best gaining variants combined 2 and 3 at a time (rows of kind `combo`, desc names
+  the parts). Work dir $LR2_WORK (default build/work-scopesweep): specs/<out name>/0xADDR.py; fscore compiles in its
+  own pid-keyed scratch, so concurrent runs with different --out are safe.
   typical: --list targets.txt --jobs 2 --fjobs 3 --skip initsplit,decltop --out F.tsv   (initsplit is measured
   code-neutral, 152/152; decltop only matters for aggregates: --only decltop --desc '\\[(class|array)\\]')
   --skip / --only filter variant NAMES by prefix, --desc filters by description regex. Resume: addresses already
@@ -52,7 +56,7 @@ ROOT = os.path.dirname(TOOLDIR)
 # work dir (captures, private sets, caches): never in the repo; override with LR2_WORK
 HERE = os.environ.get('LR2_WORK') or os.path.join(ROOT, 'build', 'work-scopesweep')
 os.makedirs(HERE, exist_ok=True)
-WT = os.path.dirname(os.path.dirname(HERE))
+WT = ROOT
 SRC = os.path.join(WT, 'src')
 
 KEYWORDS = set('''return if else for while do switch case default break continue goto delete new throw try catch
@@ -938,6 +942,7 @@ def variants(addr, kinds='abcde', srcfile=None):
     unit, path = find_unit(addr, srcfile)
     text = open(path, encoding='latin-1').read()
     fn = Fn(text, addr)
+    fn.eds = {}                      # variant name -> Edit (per function: EDS is shared between threads)
     old = text[fn.ann:fn.e]
     out = []
     names = set()
@@ -958,6 +963,7 @@ def variants(addr, kinds='abcde', srcfile=None):
             names.add(name)
             out.append((kind, name, desc, new))
             EDS[name] = ed
+            fn.eds[name] = ed
     return unit, path, fn, old, out
 
 
@@ -1013,6 +1019,30 @@ def _run_fscore(addr, spec, names, fjobs, others=False, srcfile=None):
     return res, oth, err + (' ' + ' '.join(tm) if tm and os.environ.get('SCOPESWEEP_TIMING') else '')
 
 
+def combos(fn, vs, res, base, k):
+    """depth 2: the k best gaining variants of one function combined two (and three) at a time"""
+    import itertools
+    gain = sorted([(res[n], n) for _, n, _, _ in vs if res.get(n) is not None and res[n] > base + 1e-6], reverse=True)
+    names = [n for _, n in gain[:k]]
+    out, seen = [], {v[3] for v in vs}      # a combo equal to a single variant's text is not a new variant
+    for r in (2, 3):
+        for c in itertools.combinations(names, r):
+            ed = Edit(fn)
+            for n in c:
+                for x in fn.eds[n].reps:
+                    if x not in ed.reps:
+                        ed.reps.append(x)
+            try:
+                new = ed.apply()
+            except ValueError:
+                continue
+            if new in seen or check_variant(fn, new, fn.text):
+                continue
+            seen.add(new)
+            out.append(('combo', 'cmb%d_%d' % (r, len(out)), ' + '.join(c), new))
+    return out
+
+
 def sweep(addr, a, lock):
     try:
         unit, path, fn, old, vs = variants(addr, a.kinds, a.src)
@@ -1046,6 +1076,22 @@ def sweep(addr, a, lock):
     oth = {}
     if hits:
         _, oth, _ = run_fscore(addr, spec, hits, a.fjobs, others=True, srcfile=a.src)
+    if getattr(a, 'depth2', 0) and base is not None:
+        cv = combos(fn, vs, res, base, a.depth2)
+        if cv:
+            spec2 = spec[:-3] + '_c.py'
+            with open(spec2, 'w', encoding='latin-1') as f:
+                f.write('# scopesweep depth-2 combos of 0x%x (%s)\nVARIANTS = {\n' % (addr, unit))
+                for kind, name, desc, new in cv:
+                    f.write('    # [%s] %s\n    %r: [(%r, %r)],\n' % (kind, desc, name, old, new))
+                f.write('}\n')
+            r2, _, _ = run_fscore(addr, spec2, [], a.fjobs, srcfile=a.src)
+            h2 = [n for _, n, _, _ in cv if r2.get(n) is not None and r2[n] > base + 1e-6]
+            o2 = run_fscore(addr, spec2, h2, a.fjobs, others=True, srcfile=a.src)[1] if h2 else {}
+            res.update(r2)
+            oth.update(o2)
+            hits += h2
+            vs = vs + cv
     rows = []
     for kind, name, desc, new in vs:
         s = res.get(name)
@@ -1060,8 +1106,36 @@ def sweep(addr, a, lock):
     return rows, summ
 
 
+def selftest(a):
+    """0x4d8950 displaytexture: the pre-fix copy (b7d6c1d2 reverted, rebuilt from git) has stepX / stepY / y declared
+    in both bpp branches; the fix declares them once at function scope (deep1 LS23). Kind a + depth 2 must find 100."""
+    import shutil
+    sys.path.insert(0, TOOLDIR)
+    import ilgens as G
+    d = os.path.join(HERE, 'selftest_%d' % os.getpid())
+    pre, ok, bad = G.write_prefix('b7d6c1d2', 'displaytexture.cpp', d, near='LEGORACERS2 0x4d8950')
+    print('pre-fix copy %s (%d hunks reverted, %d failed)' % (pre, ok, bad))
+    a.src, a.kinds, a.out, a.depth2 = pre, 'a', os.path.join(d, 'self.tsv'), max(a.depth2, 3)
+    a.skip = a.only = a.desc = ''
+    a.max = 0
+    rows, summ = sweep(0x4d8950, a, None)
+    print(summ)
+    hit = []
+    for r in rows:
+        f = r.split('\t')
+        if len(f) > 5 and f[5] not in ('FAIL', '') and float(f[5]) >= 99.995:
+            hit.append(r)
+            print('  100: %s %s (%s) others %s' % (f[3], f[4], f[8], f[7] or '-'))
+    base = float(rows[0].split('\t')[2]) if rows and rows[0].split('\t')[2] else 100.0
+    good = bool(hit) and ok >= 1 and bad == 0 and base < 99.995     # not vacuous: the revert applied, base below 100
+    print('SELFTEST', 'PASS' if good else 'FAIL (revert %d/%d, base %.2f)' % (ok, bad, base))
+    if good:
+        shutil.rmtree(d, ignore_errors=True)
+    return 0 if good else 1
+
+
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('addrs', nargs='*')
     ap.add_argument('--list')
     ap.add_argument('--jobs', type=int, default=2)
@@ -1074,9 +1148,17 @@ def main():
     ap.add_argument('--desc', default='', help='regex: keep only variants whose description matches')
     ap.add_argument('--only', default='', help='comma list of variant-name prefixes to keep')
     ap.add_argument('--skip', default='', help='comma list of variant-name prefixes to drop (e.g. initsplit,decltop)')
-    ap.add_argument('--src')
+    ap.add_argument('--src', help='score this copy of the unit (its file name must be the unit name)')
+    ap.add_argument('--budget', type=float, default=0, metavar='SEC',
+                    help='start no new function after SEC seconds (in-flight ones finish; rerun to resume)')
+    ap.add_argument('--depth2', type=int, default=0, metavar='K',
+                    help='also combine the K best gaining variants of each function 2 and 3 at a time (kind combo)')
+    ap.add_argument('--selftest', action='store_true',
+                    help='rebuild 0x4d8950 before b7d6c1d2 from git; the hoists of stepX/stepY/y must reach 100')
     a = ap.parse_args()
     a.kinds = a.kinds.replace(',', '')
+    if a.selftest:
+        return selftest(a)
     addrs = [int(x, 16) for x in a.addrs]
     if a.list:
         for l in open(a.list):
@@ -1104,7 +1186,14 @@ def main():
     if fo and fo.tell() == 0:
         fo.write('addr\tunit\tbase\tkind\tvariant\tscore\tdelta\tothers\tdesc\n')
 
+    import time
+    t0 = time.time()
+    skipped = []
+
     def one(ad):
+        if a.budget and time.time() - t0 > a.budget:
+            skipped.append(ad)      # not written: a rerun of the same command continues here
+            return
         rows, summ = sweep(ad, a, lock)
         with lock:
             print(summ, flush=True)
@@ -1118,7 +1207,10 @@ def main():
         list(ex.map(one, addrs))
     if fo:
         fo.close()
+    if skipped:
+        print('BUDGET reached after %.0f s: %d functions left; rerun the same command to continue' % (
+            time.time() - t0, len(skipped)))
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

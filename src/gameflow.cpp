@@ -2197,42 +2197,42 @@ int cSecondaryManager::DoCDCheck(int p_a)
 			}
 
 			m_unk0x4c0 = 0;
-			return result;
 		}
+		else {
+			if (m_unk0x4c4[0] == 0) {
+				sOverlayTextDesc desc;
+				desc.m_font = g_unk0x5544c4->m_font;
+				desc.m_layer = 0xf;
+				m_unk0x4c4[0] = (int) g_overlayManager.GetTextString(&desc, -1);
+				m_unk0x4c4[1] = (int) g_overlayManager.GetTextString(&desc, -1);
 
-		if (m_unk0x4c4[0] == 0) {
-			sOverlayTextDesc desc;
-			desc.m_font = g_unk0x5544c4->m_font;
-			desc.m_layer = 0xf;
-			m_unk0x4c4[0] = (int) g_overlayManager.GetTextString(&desc, -1);
-			m_unk0x4c4[1] = (int) g_overlayManager.GetTextString(&desc, -1);
+				float scale = 0.5f;
+				((cTextString*) m_unk0x4c4[0])->SetScale(scale);
+				((cTextString*) m_unk0x4c4[0])->FUN_004b3b10(0x39f, 9, 0);
+				float width0 = ((cTextString*) m_unk0x4c4[0])->m_width;
+				if (width0 > 0.8f) {
+					scale = (0.8f / width0) * 0.5f;
+				}
 
-			float scale = 0.5f;
-			((cTextString*) m_unk0x4c4[0])->SetScale(scale);
-			((cTextString*) m_unk0x4c4[0])->FUN_004b3b10(0x39f, 9, 0);
-			float width0 = ((cTextString*) m_unk0x4c4[0])->m_width;
-			if (width0 > 0.8f) {
-				scale = (0.8f / width0) * 0.5f;
+				((cTextString*) m_unk0x4c4[0])->SetScale(scale);
+				((cTextString*) m_unk0x4c4[0])->SetPosition(&sVec2(0.5f, 0.45f), -1);
+				((cTextString*) m_unk0x4c4[0])->FUN_004b3b10(0x39f, 9, 0);
+
+				scale = 0.5f;
+				((cTextString*) m_unk0x4c4[1])->SetScale(scale);
+				((cTextString*) m_unk0x4c4[1])->FUN_004b3b10(0x2b, 9, 0);
+				float width1 = ((cTextString*) m_unk0x4c4[1])->m_width;
+				if (width1 > 0.8f) {
+					scale = (0.8f / width1) * 0.5f;
+				}
+
+				((cTextString*) m_unk0x4c4[1])->SetScale(scale);
+				((cTextString*) m_unk0x4c4[1])->SetPosition(&sVec2(0.5f, 0.52f), -1);
+				((cTextString*) m_unk0x4c4[1])->FUN_004b3b10(0x2b, 9, 0);
 			}
 
-			((cTextString*) m_unk0x4c4[0])->SetScale(scale);
-			((cTextString*) m_unk0x4c4[0])->SetPosition(&sVec2(0.5f, 0.45f), -1);
-			((cTextString*) m_unk0x4c4[0])->FUN_004b3b10(0x39f, 9, 0);
-
-			scale = 0.5f;
-			((cTextString*) m_unk0x4c4[1])->SetScale(scale);
-			((cTextString*) m_unk0x4c4[1])->FUN_004b3b10(0x2b, 9, 0);
-			float width1 = ((cTextString*) m_unk0x4c4[1])->m_width;
-			if (width1 > 0.8f) {
-				scale = (0.8f / width1) * 0.5f;
-			}
-
-			((cTextString*) m_unk0x4c4[1])->SetScale(scale);
-			((cTextString*) m_unk0x4c4[1])->SetPosition(&sVec2(0.5f, 0.52f), -1);
-			((cTextString*) m_unk0x4c4[1])->FUN_004b3b10(0x2b, 9, 0);
+			m_unk0x4c0 = 1;
 		}
-
-		m_unk0x4c0 = 1;
 	}
 
 	return result;
