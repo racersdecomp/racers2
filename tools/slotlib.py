@@ -1,9 +1,12 @@
-"""slotlib.py (deep1-slot): shared helpers on top of tools/slotorder.py.
+"""slotlib.py (deep1-slot): shared helpers on top of tools/slotorder.py (library of slotwhy / slotcensus /
+slotmember; `python tools/slotlib.py --selftest` checks the frame reader on the original and our exe).
 
 - compile(unit, variant=None) -> list of parsed functions (slotorder.parse), temp dir under this scratch dir
 - insn_offsets(va, exe) -> (per-instruction list [(addr, text, [entry-relative stack offsets])], ebp_frame, frame)
 - pair_lines(addr) -> aligned (orig insn, our insn) pairs from reccmp.json's diff (equal-length change blocks)
-- mapping / classification helpers used by census.py and slotwhy.py
+- mapping / classification helpers used by slotcensus.py and slotwhy.py
+Work files: build/work-slotwhy/so (LR2_WORK overrides). Needs the original exe (LR2_SHARED/iso/install) and, for
+reccmp() / pair_lines(), the build's reccmp.json.
 """
 import json
 import os
@@ -17,8 +20,8 @@ ROOT = os.path.dirname(TOOLDIR)
 # work dir (captures, private sets, caches): never in the repo; override with LR2_WORK
 HERE = os.environ.get('LR2_WORK') or os.path.join(ROOT, 'build', 'work-slotwhy')
 os.makedirs(HERE, exist_ok=True)
-WT = os.path.abspath(os.path.join(HERE, '..', '..'))
-sys.path.insert(0, os.path.join(WT, 'tools'))
+WT = ROOT
+sys.path.insert(0, TOOLDIR)
 import builddir  # noqa: E402
 import slotorder as so  # noqa: E402
 import tiepredict as tp  # noqa: E402
@@ -46,7 +49,10 @@ _RJ = None
 def reccmp():
     global _RJ
     if _RJ is None:
-        d = json.load(open(os.path.join(builddir.default(), 'reccmp.json')))['data']
+        p = os.path.join(builddir.default(), 'reccmp.json')
+        if not os.path.exists(p):
+            sys.exit('slot tools: no %s (our side comes from the full build): run tools/cmp.sh' % p)
+        d = json.load(open(p))['data']
         _RJ = dict((int(x['address'], 16), x) for x in d)
     return _RJ
 
@@ -74,6 +80,8 @@ def insn_offsets(addr, exe=None):
     import pefile
     from capstone import x86 as X
     exe = exe or ORIG_EXE
+    if not os.path.exists(exe):
+        sys.exit('slot tools: no exe %s' % exe)
     pe = pefile.PE(exe, fast_load=True)
     data = open(exe, 'rb').read()
     base = pe.OPTIONAL_HEADER.ImageBase
@@ -213,3 +221,31 @@ def pair_lines(addr):
                     pr.extend(r for r in v if r[0])
         flush()
     return pairs, uo, ur
+
+
+def selftest():
+    """the frame reader on 0x4d8950 (an FPO function, frame 0x1c in the original): the original and our exe give the
+    same frame and the same per-instruction stack offsets (the function is at 100 in the build); SKIP (exit 3) when
+    the function is not at 100 in the current reccmp.json."""
+    oi, oebp, ofr = insn_offsets(0x4d8950)
+    ok = not oebp and ofr == 0x1c and len(oi) > 100
+    print('original 0x4d8950: %d instructions, %s frame 0x%x : %s' % (len(oi), 'ebp' if oebp else 'fpo', ofr,
+                                                                        'OK' if ok else 'FAIL'))
+    rj = reccmp().get(0x4d8950)
+    if not rj or rj.get('matching') != 1.0:
+        print('SELFTEST SKIP: 0x4d8950 not at 100 in this build (%s)' % (rj or {}).get('matching'))
+        return 3
+    ri, rebp, rfr = insn_offsets(int(rj['recomp'], 16), os.path.join(builddir.default(), 'LEGORacers2.exe'))
+    same = [o for _, _, o in oi] == [o for _, _, o in ri] and rfr == ofr
+    print('ours %s: %d instructions, frame 0x%x, stack offsets equal: %s' % (rj['recomp'], len(ri), rfr,
+                                                                               'OK' if same else 'FAIL'))
+    ok = ok and same
+    print('SELFTEST', 'PASS' if ok else 'FAIL')
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    if '--selftest' in sys.argv:
+        sys.exit(selftest())
+    print(__doc__)
+    sys.exit(0 if ('-h' in sys.argv or '--help' in sys.argv) else 2)

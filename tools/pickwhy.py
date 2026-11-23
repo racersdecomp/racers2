@@ -1,5 +1,6 @@
 #!/usr/bin/env python
-"""pickwhy.py 0xADDR [--pick K --to REG] [--unit src/x.cpp] [--variant SPEC NAME] [--all] [--keep]
+"""pickwhy.py 0xADDR [--pick K --to REG [--ypick K2]] [--unit FILE.cpp] [--variant SPEC NAME] [--all] [--keep]
+pickwhy.py --selftest | --selftest-full
 
 deep1-pick (2026-11-23). Why does c2's global colouring give range X register R at pick K, where a forced
 `pick K REG` (tools/c2replay.py force) gives the original's bytes?
@@ -20,7 +21,11 @@ count c2replay_force uses. Prints:
       d       Y not found in the round / REG not available to X / other
     plus two replays of the round (regwhatif's model): Y moved directly before X (order hypothesis) and X given
     REG in our order (choice hypothesis); for each the registers of X and Y.
-Known forced picks (Stage 4): built into KNOWN; --pick/--to override.
+Known forced picks (Stage 4): built into KNOWN; --pick/--to override. The 0x46d3c0 / 0x50bea0 entries describe the
+PRE-fix sources (b7d6c1d2~1): on the current tree those functions are at 100 and pick K is another range.
+--unit FILE: compile FILE in place of the unit (keep the unit's file name; quoted includes still resolve from src/).
+Self-test: deep1-pick's two closures on both sides of b7d6c1d2 (rebuilt from git): pre = a-key (equal priority,
+the tie key decides the wrong way), post = b (the fix gives the original's range a higher priority).
 """
 import argparse
 import os
@@ -283,19 +288,62 @@ def analyse(addr, unit=None, K=None, to=None, variant=None, show_all=False, keep
     return res
 
 
+SELFTEST = [('worldrain.cpp', 0x46d3c0), ('hulltriangle.cpp', 0x50bea0)]
+
+
+def selftest(full=False):
+    import iltools_selftest as S
+    why = S.need_orig_exe()
+    if why:
+        print('SELFTEST SKIP: ' + why)
+        return 3
+    rd = S.run_dir(HERE, 'pickwhy')
+    ok = True
+    for unit, ad in (SELFTEST if full else SELFTEST[:1]):
+        pre, post = S.pin(S.PIN_SLOT_PICK, unit, rd, near='0x%x' % ad)
+        got = []
+        for src in (pre, post):
+            try:
+                r = analyse(ad, src, quiet=True)
+                got.append((r.get('cls'), getattr(r.get('X'), 'pri', None), getattr(r.get('Y'), 'pri', None)))
+            except SystemExit as e:
+                got.append(('ERROR %s' % str(e)[:200], None, None))
+        good = (got[0][0] == 'a-key' and got[0][1] == got[0][2] and got[1][0] == 'b'
+                and got[1][1] is not None and got[1][1] > got[1][2])
+        ok = ok and good
+        print('0x%x %s: pre class %s (X/Y pri %s/%s) | post class %s (X/Y pri %s/%s) : %s' % (
+            ad, unit, got[0][0], got[0][1], got[0][2], got[1][0], got[1][1], got[1][2], 'OK' if good else 'FAIL'))
+    if ok:
+        S.done_dir(rd)
+    print('SELFTEST', 'PASS' if ok else 'FAIL (kept %s)' % rd)
+    return 0 if ok else 1
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('addr')
-    ap.add_argument('--unit')
-    ap.add_argument('--pick', type=int)
-    ap.add_argument('--to')
-    ap.add_argument('--variant', nargs=2)
-    ap.add_argument('--all', action='store_true')
-    ap.add_argument('--keep', action='store_true')
-    ap.add_argument('--ypick', type=int)
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('addr', nargs='?')
+    ap.add_argument('--unit', help='compile this file in place of the unit (same file name)')
+    ap.add_argument('--pick', type=int, help='pick K (K-th hit of the pick breakpoint in the function)')
+    ap.add_argument('--to', help='register the forced pick gives (esi edi ebx ebp ...)')
+    ap.add_argument('--variant', nargs=2, metavar=('SPEC', 'NAME'), help='fscore variant spec')
+    ap.add_argument('--all', action='store_true', help='print every pick and source line')
+    ap.add_argument('--keep', action='store_true', help='keep the compile dir under the work dir')
+    ap.add_argument('--ypick', type=int, help='pick number of Y (default: the first later pick that took REG)')
+    ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--selftest-full', action='store_true')
     a = ap.parse_args()
+    if a.selftest or a.selftest_full:
+        return selftest(a.selftest_full)
+    if not a.addr:
+        ap.print_help()
+        return 2
+    if a.unit and not os.path.exists(a.unit):
+        sys.exit('pickwhy: no file %s' % a.unit)
+    if (a.pick is None) != (a.to is None):
+        sys.exit('pickwhy: --pick and --to go together')
     analyse(int(a.addr, 16), a.unit, a.pick, a.to, a.variant, a.all, a.keep, ypick=a.ypick)
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())
