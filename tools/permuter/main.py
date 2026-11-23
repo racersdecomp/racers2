@@ -475,6 +475,13 @@ def cmd_negtest(args):
     return 1 if bad or not pos else 0
 
 
+def cmd_selftest6(args):
+    """Unit cases for the tools24 tie-break passes (passes6.py / selftest6.py)."""
+    from permuter import selftest6
+    prj = setup(args)
+    return selftest6.run(prj.src)
+
+
 def cmd_selftest5(args):
     """Unit cases for the perm5 numbering passes (passes4.py / selftest5.py)."""
     from permuter import selftest5
@@ -563,6 +570,8 @@ def main():
     p.add_argument("--verbose", action="store_true")
     p = sub.add_parser("selftest5")
     common(p)
+    p = sub.add_parser("selftest6")
+    common(p)
     p = sub.add_parser("negtest")
     common(p)
     p = sub.add_parser("scoretest")
@@ -578,7 +587,7 @@ def main():
     p.add_argument("--fp", action="store_true")
     args = ap.parse_args()
     fn = {"list": cmd_list, "run": cmd_run, "batch": cmd_batch, "status": cmd_status, "verify": cmd_verify,
-          "apply": cmd_apply, "calibrate": cmd_calibrate, "scoretest": cmd_scoretest, "negtest": cmd_negtest, "selftest5": cmd_selftest5, "selftest": cmd_selftest}[args.cmd]
+          "apply": cmd_apply, "calibrate": cmd_calibrate, "scoretest": cmd_scoretest, "negtest": cmd_negtest, "selftest5": cmd_selftest5, "selftest6": cmd_selftest6, "selftest": cmd_selftest}[args.cmd]
     sys.exit(fn(args) or 0)
 
 
