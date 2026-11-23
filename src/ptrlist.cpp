@@ -288,3 +288,9 @@ int scListPtr::GetData(int p_index)
 {
 	return m_pool->GetData(p_index);
 }
+
+// UNVERIFIED owner: an unreferenced 0x1000-byte file-scope object. In the original it sits at 0x6fc5b8 right after
+// g_twoPi (0x6fc5b4) of this unit and before the next unit's g_twoPi (0x6fd5b8); nothing in .text or .data refers to
+// it and nothing writes it at runtime (lay9, notes/layout_rules.md 8). It could equally be the next unit's (hashed
+// before its g_twoPi); only the size and position are reproduced (lay11).
+char g_unk0x6fc5b8[0x1000];

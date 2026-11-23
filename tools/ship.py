@@ -28,6 +28,7 @@ POST-SHIP HOOK: after a successful ship (and push when --push) tools/postship.py
 notes/progress/DASHBOARD_STALE for the coordinator's upload. A hook failure never fails the ship.
 """
 import json
+import re
 import os
 import subprocess
 import sys
@@ -52,6 +53,30 @@ def lap(name):
     now = time.time()
     print('  [SHIP-TIME] %-28s %6.1f s' % (name, now - _LAP[0]), flush=True)
     _LAP[0] = now
+
+
+def split_accepted(lost, ledger_text, prev_time):
+    """lost: '0xADDR name: 100% -> x' lines; -> (unlisted lines, [(line, ledger reason)]). A drop is accepted when
+    tools/repair_ledger.tsv has a row for its address whose landing date (column 5 'w/tag@sha YYYY-MM-DD') is >= the
+    previous ship's date (rows carry a date only, so same-day rows count)."""
+    since = (prev_time or '')[:10]
+    rows = {}
+    for ln in ledger_text.splitlines():
+        c = ln.split('\t')
+        if ln.startswith('#') or len(c) < 6:
+            continue
+        m = re.search(r'(\d{4}-\d\d-\d\d)\s*$', c[4])
+        if m and m.group(1) >= since:
+            try:
+                rows.setdefault(int(c[0], 16), '%s: %s' % (c[4].strip(), c[5].strip()))
+            except ValueError:
+                pass
+    bad, ok = [], []
+    for l in lost:
+        m = re.match(r'(0x[0-9a-fA-F]+)', l)
+        a = int(m.group(1), 16) if m else None
+        (ok if a in rows else bad).append((l, rows[a]) if a in rows else l)
+    return bad, ok
 
 
 def run(cmd, cwd=None, check=True, **kw):
@@ -269,6 +294,11 @@ def main():
                     lost.append('0x%x %s: 100%% -> %s' % (ad, old[ad][0], 'missing' if now is None else '%.2f%%' % (now[1] * 100)))
         else:
             print('  (no saved reccmp JSON for previous ship %s: regression check skipped)' % prev['commit'])
+    if lost:   # drops the land gate already accepted (tools/repair_ledger.tsv, recorded since the previous ship) are INFO
+        led = git('show', sha + ':tools/repair_ledger.tsv', check=False) if prev else ''
+        lost, accepted = split_accepted(lost, led, prev.get('time', ''))
+        for l, why in accepted:
+            print('  INFO accepted drop (repair_ledger): %s  [%s]' % (l, why))
     if lost:
         fails.append('%d function(s) lost 100%% since ship %s' % (len(lost), prev['commit']))
     # independent full-extent test of every 100% function (reccmp compares the original only over OUR length)
