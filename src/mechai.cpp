@@ -117,6 +117,20 @@ cMechAIObject::cMechAIObject(sObjectDesc* p_desc) : cAIObject(p_desc)
 {
 }
 
+// Slot 4 of cAIObject's vtable. The original defines it in this unit (0x459950, after this ctor and the
+// inline VTable0x54 the ctor's vtable reference flushes).
+// FUNCTION: LEGORACERS2 0x459950
+void cAIObject::InitialiseObject()
+{
+	cObject::InitialiseObject();
+	m_unk0x240 = *(float*) &gpRaceData->m_unk0x20;
+	m_unk0x24c = *(float*) &gpRaceData->m_unk0x20;
+	m_unk0x244 = 0.3f;
+	m_unk0x250 = 1.0f;
+	m_unk0x248 = 1.0f;
+	VTable0x50();
+}
+
 // FUNCTION: LEGORACERS2 0x4599a0
 void cMechAIObject::VTable0x50()
 {
