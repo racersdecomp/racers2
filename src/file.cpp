@@ -5,7 +5,7 @@
 
 #include "filecat.h"
 #include "memmanager.h"
-#include "stubs.h"
+#include "app.h"
 #include "unpack.h"
 
 #include <string.h>

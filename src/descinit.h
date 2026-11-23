@@ -27,7 +27,7 @@ struct sDescVec3 : public Vector {
 	}
 };
 
-struct sDescQuat : public sQuat {
+struct sDescQuat : public Quaternion {
 	sDescQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -36,7 +36,7 @@ struct sDescQuat : public sQuat {
 };
 
 struct sDescPlacement : public sPlacementDesc {
-	sDescPlacement(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	sDescPlacement(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;

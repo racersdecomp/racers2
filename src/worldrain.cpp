@@ -393,15 +393,15 @@ void cWorldRain::Initialise()
 	}
 }
 
-// The camera's body (cMobileBody base at +0x58), without the null test of a base-class conversion.
-inline cMobileBody* FUN_inline_RainBody(cCamera* p_camera)
+// The camera's body (cMobilePhysics base at +0x58), without the null test of a base-class conversion.
+inline cMobilePhysics* FUN_inline_RainBody(cCamera* p_camera)
 {
-	return (cMobileBody*) ((char*) p_camera + 0x58);
+	return (cMobilePhysics*) ((char*) p_camera + 0x58);
 }
 
 // Third column of a matrix (the body's forward axis) by value: the original keeps the three
 // components on the FPU across both direction tests, which a by-value return does.
-static inline sVec3C FUN_inline_Column2(const sMatrix33& p_m)
+static inline sVec3C FUN_inline_Column2(const Matrix& p_m)
 {
 	return sVec3C(p_m.m_m[0][2], p_m.m_m[1][2], p_m.m_m[2][2]);
 }
@@ -488,7 +488,7 @@ int cWorldRain::VTable0x04()
 		delta -= m_prevPos;
 		m_prevPos = *FUN_inline_RainBody(m_owner)->GetPos();
 		m_speed = (float) sqrt(delta.FUN_00431ef0(delta));
-		sMatrix33 m = *FUN_inline_RainBody(m_owner)->GetMatrix();
+		Matrix m = *FUN_inline_RainBody(m_owner)->GetMatrix();
 		sVec3C fwd = FUN_inline_Column2(m);
 
 		if (m_speed > 0.005f) {
@@ -644,7 +644,7 @@ inline void FUN_inline_RainAdd(float& p_v, float p_d)
 // FUNCTION: LEGORACERS2 0x46cba0
 void cWorldRain::VTable0x0c(int p_a)
 {
-	sMatrix33* matrix = FUN_inline_RainBody(m_owner)->GetMatrix();
+	Matrix* matrix = FUN_inline_RainBody(m_owner)->GetMatrix();
 	Vector dir;
 	dir.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	dir *= 10.0f;
@@ -675,7 +675,7 @@ void cWorldRain::VTable0x0c(int p_a)
 	color.m_g = 0.75f;
 	color.m_b = 1.0f;
 	color.m_a = 1.0f;
-	sQuat identity;
+	Quaternion identity;
 	*(Vector*) &identity = sVec3C(0.0f, 0.0f, 0.0f);
 	identity.m_w = 1.0f;
 	Vector zero;
@@ -936,16 +936,6 @@ void cWorldRainManager::ShutDownObject()
 	cObject::ShutDownObject();
 }
 
-// 0x46ead0 is shared with the snow's identical slot 12 and is not in this unit.
-// FUNCTION: LEGORACERS2 0x46ead0 FOLDED
-void cWorldRainManager::Render()
-{
-	int i;
-	for (i = 0; i < m_count; i++) {
-		m_rain[i]->VTable0x08();
-	}
-}
-
 // 0x46d770 / 0x46d780: compiler-generated static initialiser of the factory below.
 // GLOBAL: LEGORACERS2 0x5719f0
 cRegisterWorldRain g_worldRainFactory = cRegisterWorldRain("cWorldRain");
@@ -957,4 +947,14 @@ cObjectFactory* g_unk0x546fc4 = &g_worldRainFactory;
 cObject* cRegisterWorldRain::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cWorldRainManager(p_desc);
+}
+
+// 0x46ead0 is shared with the snow's identical slot 12 and is not in this unit.
+// FUNCTION: LEGORACERS2 0x46ead0 FOLDED
+void cWorldRainManager::Render()
+{
+	int i;
+	for (i = 0; i < m_count; i++) {
+		m_rain[i]->VTable0x08();
+	}
 }

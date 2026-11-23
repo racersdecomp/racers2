@@ -45,14 +45,14 @@ struct sSkelFootsteps {
 
 // SIZE 0x39c
 // VTABLE: LEGORACERS2 0x531e78 cObject
-// VTABLE: LEGORACERS2 0x531e28 cMobileBody
+// VTABLE: LEGORACERS2 0x531e28 cMobilePhysics
 class cWalkerSkeleton : public cSkeleton {
 public:
 	cWalkerSkeleton(sSkeletonDesc* p_desc); // 0x452460, out of line
 
 	void InitialiseWalkingValues(cLegoRacer* p_owner, int p_a);
 	void MoveWalkerSkeleton(float p_time, int p_a);
-	void SetForwardDirFromQuat(const sQuat* p_rot);
+	void SetForwardDirFromQuat(const Quaternion* p_rot);
 	void SteerWalkerSkeletonByAngle(float p_time);
 	void ProcessFootsteps(int p_index);
 

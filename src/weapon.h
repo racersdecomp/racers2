@@ -8,7 +8,7 @@
 #include "aisupervisor.h"
 
 // The kart's body objects the corkscrew pokes at (provisional views, offsets only).
-// Object at kart+0x1e8: its velocity (a cMobileBody field) is at +0x118.
+// Object at kart+0x1e8: its velocity (a cMobilePhysics field) is at +0x118.
 struct sWeaponKartBody {
 	char m_unk0x00[0x118];
 	Vector m_unk0x118; // 0x118
@@ -27,9 +27,9 @@ class cWeaponOwner : public cObject {
 public:
 	virtual int VTable0x50();
 	virtual Vector* VTable0x54(); // position
-	virtual sQuat* VTable0x58(); // rotation (corkscrew.cpp)
+	virtual Quaternion* VTable0x58(); // rotation (corkscrew.cpp)
 	virtual void VTable0x5c(Vector* p_pos, int p_a);
-	virtual void VTable0x60(sQuat* p_rot, int p_a);
+	virtual void VTable0x60(Quaternion* p_rot, int p_a);
 
 	// Flags of a kart's body part (0x44a4f0 returns it; bit 6 of byte 1 is tested).
 	struct sUnk0x44a4f0 {

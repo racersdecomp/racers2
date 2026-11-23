@@ -129,8 +129,8 @@ struct sMiniFigContact {
 	Vector m_unk0x00;               // 0x00
 	Vector m_unk0x0c;               // 0x0c
 	char m_unk0x18[0x28 - 0x18];   // 0x18
-	cMobileBody* m_unk0x28;        // 0x28
-	cMobileBody* m_unk0x2c;        // 0x2c
+	cMobilePhysics* m_unk0x28;        // 0x28
+	cMobilePhysics* m_unk0x2c;        // 0x2c
 	Vector m_unk0x30;               // 0x30
 };
 
@@ -169,10 +169,17 @@ struct sMiniFigColour {
 	unsigned char m_bytes[4];
 };
 
-// Length of a vector (0x4403a0; same as Vector in 0x4af2b0, a separate copy).
+// Length of a vector (0x4403a0; the same bytes as Vector::FUN_004af2b0, but in-class: the original keeps the
+// two apart, and its copy sits right after the first user cLegoCarBrick::VTable0x10, called from legowheel and
+// minifig units too: an inline (pick-any) COMDAT kept from legobrick, the first object that emits it).
 class cUnk0x4403a0 {
 public:
-	float FUN_004403a0();
+	// FUNCTION: LEGORACERS2 0x4403a0
+	float FUN_004403a0()
+	{
+		Vector* v = (Vector*) this;
+		return sqrt(v->m_x * v->m_x + v->m_y * v->m_y + v->m_z * v->m_z);
+	}
 };
 
 // Effect trigger at the pointer 0x5430f8 (unit around 0x4403f0). Provisional.
@@ -213,7 +220,7 @@ struct sMiniFigHeadDesc : public sGeneralMobileDesc {
 // types as cLegoSkeleton (provisional).
 // SIZE 0x3a0
 // VTABLE: LEGORACERS2 0x531b90 cObject
-// VTABLE: LEGORACERS2 0x531b40 cMobileBody
+// VTABLE: LEGORACERS2 0x531b40 cMobilePhysics
 class cLegoSkeleton : public cWalkerSkeleton {
 public:
 	cLegoSkeleton(sSkeletonDesc* p_desc); // 0x44ec20
@@ -345,7 +352,7 @@ class cMiniFigCar : public cObject {
 public:
 	virtual int VTable0x50() { return 0; }          // 0x50
 	virtual Vector* VTable0x54() { return 0; }       // 0x54
-	virtual sQuat* VTable0x58() { return 0; }       // 0x58
+	virtual Quaternion* VTable0x58() { return 0; }       // 0x58
 	virtual void VTable0x5c() {}                    // 0x5c
 	virtual void VTable0x60() {}                    // 0x60
 	virtual void VTable0x64() {}                    // 0x64
@@ -401,16 +408,16 @@ struct sMiniFigVec3 : public Vector {
 	}
 };
 
-struct sMiniFigQuat : public sQuat {
+struct sMiniFigQuat : public Quaternion {
 	sMiniFigQuat()
 	{
 		Vector v = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		*(Vector*) this = v;
 		m_w = 1.0f;
 	}
-	sMiniFigQuat& operator=(const sQuat& p_q)
+	sMiniFigQuat& operator=(const Quaternion& p_q)
 	{
-		*(sQuat*) this = p_q;
+		*(Quaternion*) this = p_q;
 		return *this;
 	}
 };

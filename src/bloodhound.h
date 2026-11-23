@@ -103,13 +103,13 @@ public:
 // 5 = explode.
 // SIZE 0x4f0
 // VTABLE: LEGORACERS2 0x5335e0 cObject
-// VTABLE: LEGORACERS2 0x533590 cMobileBody
+// VTABLE: LEGORACERS2 0x533590 cMobilePhysics
 class cWeaponBloodhound : public cWeapon {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cWeaponBloodhound(sGeneralMobileDesc* p_desc);
-	virtual void Body0x3c(int p_a, int p_b); // cMobileBody slot 0x3c: forwarder to cBloodhoundBody::FUN_00483460
+	virtual void Body0x3c(int p_a, int p_b); // cMobilePhysics slot 0x3c: forwarder to cBloodhoundBody::FUN_00483460
 
 	void InitialiseObject();
 	int VTable0x18(float p_time);
@@ -151,9 +151,9 @@ public:
 	cSoundVoice* m_unk0x4ec;         // 0x4ec "Explode"
 };
 
-// Body-side view of a cWeaponBloodhound (this = the cMobileBody part, object + 0x58): 0x483460 is slot
-// 15 of the cMobileBody vtable 0x533590 (the vtable of this class is not wired to it).
-class cBloodhoundBody : public cMobileBody {
+// Body-side view of a cWeaponBloodhound (this = the cMobilePhysics part, object + 0x58): 0x483460 is slot
+// 15 of the cMobilePhysics vtable 0x533590 (the vtable of this class is not wired to it).
+class cBloodhoundBody : public cMobilePhysics {
 public:
 	void FUN_00483460(sContact* p_contact, int p_unused);
 };

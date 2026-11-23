@@ -162,8 +162,8 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 		break;
 	}
 	}
-	sQuat* dstRot = &m_unk0x158;
-	sQuat* rot = mover->FUN_inline_Body()->VTable0x1c();
+	Quaternion* dstRot = &m_unk0x158;
+	Quaternion* rot = mover->FUN_inline_Body()->VTable0x1c();
 	*dstRot = *rot;
 	dstRot->FUN_004a5500(m_unk0x13c);
 	if (FUN_inline_At<int>(m_unk0x1f8, 0x298) != 0) {
@@ -222,7 +222,7 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 			}
 		}
 		if (m_unk0x204) {
-			sMatrix33 m;
+			Matrix m;
 			m.FUN_004a4d30(VTable0x58());
 			Vector aim;
 			aim.m_x = 0.0f;
@@ -302,12 +302,12 @@ void cLegoNormalRacer::VTable0x5c(Vector* p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x447ac0
-void cLegoNormalRacer::VTable0x60(sQuat* p_a, int p_b)
+void cLegoNormalRacer::VTable0x60(Quaternion* p_a, int p_b)
 {
 	m_unk0x1f8->FUN_inline_Body()->VTable0x24(p_a);
 	if (p_b) {
-		sQuat* dst = &m_unk0x158;
-		sQuat* rot = m_unk0x1f8->FUN_inline_Body()->VTable0x1c();
+		Quaternion* dst = &m_unk0x158;
+		Quaternion* rot = m_unk0x1f8->FUN_inline_Body()->VTable0x1c();
 		*dst = *rot;
 		dst->FUN_004a5500(m_unk0x13c);
 	}
@@ -388,7 +388,7 @@ struct sBotVec3 : public Vector {
 		m_z = p_z;
 	}
 };
-struct sBotQuat : public sQuat {
+struct sBotQuat : public Quaternion {
 	sBotQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -420,11 +420,11 @@ void cLegoNormalRacer::UpdateWheelie(float p_a)
 			f = m_unk0x200 - f;
 			m_unk0x200 = f;
 			if (f < 0.0f) {
-				(sQuat&) m_unk0x13c = sBotQuat(sBotVec3(0.0f, 0.0f, 0.0f), 1.0f);
+				(Quaternion&) m_unk0x13c = sBotQuat(sBotVec3(0.0f, 0.0f, 0.0f), 1.0f);
 				m_unk0x200 = 0.0f;
 			}
 		}
-		sQuat* q = &m_unk0x13c;
+		Quaternion* q = &m_unk0x13c;
 		*q = FUN_inline_Quat(-(k_unk0x531800 * m_unk0x200), 0.0f, 0.0f, 0.9f);
 		q->Normalise();
 		m_unk0x1f8->CalcWheeliePosOffset(&m_unk0x130, q);
@@ -454,7 +454,7 @@ public:
 };
 
 // Sets the momentum of the body from a velocity (momentum = velocity * mass), then derives the velocities.
-static inline void FUN_inline_SetVelocity(cMobileBody* p_body, const Vector& p_vel)
+static inline void FUN_inline_SetVelocity(cMobilePhysics* p_body, const Vector& p_vel)
 {
 	p_body->m_unk0xa8 = p_vel;
 	p_body->m_unk0xa8 *= p_body->m_unk0x120;
@@ -477,14 +477,14 @@ void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 					Vector dir = *(Vector*) (p_c + 2);
 					dir *= ((float*) p_c)[1];
 					vel += dir;
-					FUN_inline_SetVelocity((cMobileBody*) ((char*) car + 0x58), vel);
+					FUN_inline_SetVelocity((cMobilePhysics*) ((char*) car + 0x58), vel);
 					return;
 				}
 				case 1: {
 					Vector vel = FUN_inline_At<Vector>(car, 0x118);
 					vel *= 0.5f;
 					vel.m_y += 20.0f;
-					FUN_inline_SetVelocity((cMobileBody*) ((char*) car + 0x58), vel);
+					FUN_inline_SetVelocity((cMobilePhysics*) ((char*) car + 0x58), vel);
 					m_unk0x19c = m_unk0x19c + 2.0f;
 					m_unk0xd8 |= 2;
 					return;
@@ -506,7 +506,7 @@ void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 				car->FUN_inline_Car()->DamageCar(p_b);
 				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;
-				cMobileBody* body = (cMobileBody*) ((char*) m_unk0x1f8 + 0x58);
+				cMobilePhysics* body = (cMobilePhysics*) ((char*) m_unk0x1f8 + 0x58);
 				vel.m_y = (p_b + p_b) + vel.m_y;
 				vel.m_z = vel.m_z * 0.5f;
 				m_unk0x19c = m_unk0x19c + 2.0f;
@@ -522,7 +522,7 @@ void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 				car->FUN_inline_Car()->DamageCar(p_b * 0.1f);
 				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;
-				cMobileBody* body = (cMobileBody*) ((char*) m_unk0x1f8 + 0x58);
+				cMobilePhysics* body = (cMobilePhysics*) ((char*) m_unk0x1f8 + 0x58);
 				vel.m_y = (p_b + p_b) + vel.m_y;
 				vel.m_z = vel.m_z * 0.5f;
 				m_unk0x19c = m_unk0x19c + 2.0f;
@@ -537,7 +537,7 @@ void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 				car->FUN_inline_Car()->DamageCar(k_unk0x5317f8);
 				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;
-				cMobileBody* body = (cMobileBody*) ((char*) m_unk0x1f8 + 0x58);
+				cMobilePhysics* body = (cMobilePhysics*) ((char*) m_unk0x1f8 + 0x58);
 				vel.m_z = vel.m_z * 0.5f;
 				vel.m_y = vel.m_y + 20.0f;
 				FUN_inline_SetVelocity(body, vel);

@@ -61,7 +61,7 @@ void cObject::UpdateCollObjectPosition()
 		handle = unk->VTable0x04();
 	}
 
-	unk->m_body->FUN_004d7ff0((const Vector*) unk->VTable0x14(), (const sMatrix33*) unk->VTable0x18(), &handle);
+	unk->m_body->FUN_004d7ff0((const Vector*) unk->VTable0x14(), (const Matrix*) unk->VTable0x18(), &handle);
 }
 
 // FUNCTION: LEGORACERS2 0x4e6aa0
@@ -94,7 +94,7 @@ void cObjectList::MoveAllObjects(float p_time)
 	for (i = 0; i < g_physicalCount; i++) {
 		cObject* object = g_physicalList[i];
 		if (!FUN_inline_ObjectFrozen(&object->m_flags)) {
-			cMobileBody* body = (cMobileBody*) object->m_unk0x54;
+			cMobilePhysics* body = (cMobilePhysics*) object->m_unk0x54;
 			if (body && body->VTable0x00(0)) {
 				if (body->m_unk0xa1) {
 					unsigned int* flags = &body->m_owner->m_flags;
@@ -154,7 +154,7 @@ void cObjectList::MoveAllObjects(float p_time)
 }
 
 // Fills a body record for the impulse solver.
-inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, Vector* p_lin, Vector* p_ang, float p_invMass, sMatrix33* p_inertia, float p_k)
+inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, Vector* p_lin, Vector* p_ang, float p_invMass, Matrix* p_inertia, float p_k)
 {
 	p_r->m_unk0x00 = (int) p_lin;
 	p_r->m_unk0x04 = (int) p_ang;
@@ -178,12 +178,12 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 	if (count > 0) {
 		for (i = count; i != 0; i--, contacts++) {
 			c = contacts;
-			cMobileBody* a = (cMobileBody*) c->m_shapeA;
-			cMobileBody* b = (cMobileBody*) c->m_shapeB;
+			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
+			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
 			if (!a->VTable0x00(1)) {
 				c->FUN_004b96f0(0, a, b);
 				b = a;
-				a = (cMobileBody*) c->m_shapeA;
+				a = (cMobilePhysics*) c->m_shapeA;
 			}
 			c->m_unk0x3c = *a->GetPos();
 			Vector* pos = b->GetPos();
@@ -208,8 +208,8 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 
 		for (i = count; i != 0; i--, contacts++) {
 			c = contacts;
-			cMobileBody* a = (cMobileBody*) c->m_shapeA;
-			cMobileBody* b = (cMobileBody*) c->m_shapeB;
+			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
+			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
 
 			// velocity of the contact point on a, minus that on b
 			c->m_unk0x30.FUN_inline_Cross(a->m_unk0xcc, c->m_unk0x00);

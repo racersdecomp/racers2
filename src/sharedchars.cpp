@@ -12,7 +12,7 @@ struct sVec3SC : public Vector {
 	}
 };
 
-struct sQuatSC : public sQuat {
+struct sQuatSC : public Quaternion {
 	sQuatSC(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -20,10 +20,10 @@ struct sQuatSC : public sQuat {
 	}
 };
 
-inline void FUN_inline_Place(cCharacter* p_c, const Vector& p_pos, const sQuat& p_rot)
+inline void FUN_inline_Place(cCharacter* p_c, const Vector& p_pos, const Quaternion& p_rot)
 {
 	*(Vector*) &p_c->m_unk0xbc = p_pos;
-	*(sQuat*) &p_c->m_unk0xc8 = p_rot;
+	*(Quaternion*) &p_c->m_unk0xc8 = p_rot;
 }
 
 // Static initialisers: 0x47b4f0/0x47b500 (2 pi, from maths.h), 0x47b510/0x47b520 (g_noName),

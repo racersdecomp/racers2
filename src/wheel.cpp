@@ -11,7 +11,7 @@ static const float g_wheelPi = 3.1415927f;
 
 // Unit 0x4cc800 - 0x4cd7a0. 0x4cc800 (jmp thunk) / 0x4cc810: the maths.h 2 pi initialiser (not
 // annotated); 0x4cd720 (jmp thunk) / 0x4cd730 construct g_wheelFactory. 0x4cd780 / 0x4cd790 are
-// the cMobileBody-slot thunks (sub ecx, 0x58; jmp) of VTable0x20 / VTable0x24.
+// the cMobilePhysics-slot thunks (sub ecx, 0x58; jmp) of VTable0x20 / VTable0x24.
 
 
 // GLOBAL: LEGORACERS2 0x5368b8
@@ -231,10 +231,10 @@ int cWheel::VTable0x20()
 	}
 
 	float friction = m_unk0x22c;
-	sQuat q;
+	Quaternion q;
 	GetWheelDirection(&q, 0);
 	q.FUN_004a5500(*body->VTable0x1c());
-	sMatrix33 m;
+	Matrix m;
 	m.FUN_004a4d30(&q);
 
 	Vector rel;
@@ -300,7 +300,7 @@ int cWheel::VTable0x20()
 }
 
 // FUNCTION: LEGORACERS2 0x4cd2d0
-void cWheel::GetWheelDirection(sQuat* p_out, int p_relative)
+void cWheel::GetWheelDirection(Quaternion* p_out, int p_relative)
 {
 	float angle = 0.0f;
 	cCar* car = FUN_004cca50();
@@ -317,7 +317,7 @@ void cWheel::GetWheelDirection(sQuat* p_out, int p_relative)
 		axis.m_x = 0.0f;
 		axis.m_y = (float) sin(angle);
 		axis.m_z = 0.0f;
-		sQuat q;
+		Quaternion q;
 		*(Vector*) &q = axis;
 		q.m_w = (float) cos(angle);
 		*p_out = q;
@@ -326,11 +326,11 @@ void cWheel::GetWheelDirection(sQuat* p_out, int p_relative)
 
 	angle = angle * 0.5f;
 	float s = (float) sin(angle);
-	sMatrix33* m = car->GetMatrix();
+	Matrix* m = car->GetMatrix();
 	Vector axis;
 	axis.FUN_inline_Set(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
 	axis *= s;
-	sQuat q;
+	Quaternion q;
 	*(Vector*) &q = axis;
 	q.m_w = (float) cos(angle);
 	*p_out = q;
@@ -399,11 +399,11 @@ void cWheel::MoveTheWheel(float p_compression, float p_torque)
 
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
 	v.FUN_inline_Set((float) sin(angle * 0.5f), 0.0f, 0.0f);
-	sQuat spinQuat;
+	Quaternion spinQuat;
 	*(Vector*) &spinQuat = v;
 	spinQuat.m_w = (float) cos(angle * 0.5f);
 
-	sQuat q;
+	Quaternion q;
 	GetWheelDirection(&q, 1);
 	q.FUN_004a5500(spinQuat);
 	m_unk0x88 = q;

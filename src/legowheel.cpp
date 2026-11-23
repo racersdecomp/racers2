@@ -21,7 +21,7 @@ static const float c_pi = 3.1415927f;
 // Unit 0x44b260 - 0x44ca50. Static initialisers in order: 2 pi (0x44b260, maths.h, not annotated),
 // g_unk0x56eca0 (0x44b280), g_unk0x56ec90 (0x44b2a0) and g_unk0x56ec94 (0x44b2d0); the jmp thunks in
 // front of each are compiler generated. 0x44ca10 / 0x44ca20 / 0x44ca30 (sub ecx, 0x58; jmp) and
-// 0x44ca40 (sub ecx, 0x18c; jmp 0x44b360) are the cMobileBody / link-part thunks of the virtuals.
+// 0x44ca40 (sub ecx, 0x18c; jmp 0x44b360) are the cMobilePhysics / link-part thunks of the virtuals.
 
 // The unit's constants (.rdata 0x531a24 is the pi of maths.h).
 // GLOBAL: LEGORACERS2 0x531a28
@@ -62,8 +62,8 @@ struct sWheelContact {
 	Vector m_normal;              // 0x0c
 	char m_unk0x18[0x24 - 0x18]; // 0x18
 	float m_depth;               // 0x24
-	cMobileBody* m_a;            // 0x28
-	cMobileBody* m_b;            // 0x2c
+	cMobilePhysics* m_a;            // 0x28
+	cMobilePhysics* m_b;            // 0x2c
 };
 
 // A difference returned by value: its components stay on the FPU stack, and the vectors' fields are only
@@ -111,7 +111,7 @@ int cLegoWheel::VTable0x20()
 	sWheelSurface* surface = (sWheelSurface*) ((char*) params + 0xe4);
 
 	if (car->m_unk0x1b0 > 0.0f) {
-		((cMobileBody*) ((char*) this + 0x58))->VTable0x4c();
+		((cMobilePhysics*) ((char*) this + 0x58))->VTable0x4c();
 	}
 	if (m_unk0x2ac > 0) {
 		m_unk0x2ac--;
@@ -128,11 +128,11 @@ int cLegoWheel::VTable0x20()
 	force.m_x = 0.0f;
 	force.m_y = 0.0f;
 	force.m_z = 0.0f;
-	cMobileBody* body = (cMobileBody*) m_parent->m_unk0x54;
-	sMatrix33* bodyMatrix = body->GetMatrix();
+	cMobilePhysics* body = (cMobilePhysics*) m_parent->m_unk0x54;
+	Matrix* bodyMatrix = body->GetMatrix();
 	Vector axis = m_unk0x204;
 	axis.FUN_004a4e00(*bodyMatrix);
-	Vector carPos = *((cMobileBody*) ((char*) car + 0x58))->GetPos();
+	Vector carPos = *((cMobilePhysics*) ((char*) car + 0x58))->GetPos();
 	unsigned int other = 0;
 	if (FUN_inline_Link()->m_ends[0].m_body == (cUnk0x54RigidView*) body) {
 		other = 1;
@@ -210,14 +210,14 @@ int cLegoWheel::VTable0x20()
 	}
 
 	float friction = m_unk0x22c;
-	sQuat q;
+	Quaternion q;
 	GetWheelDirection(&q, 0);
 	{
-		sQuat bodyRot;
+		Quaternion bodyRot;
 		bodyRot.FUN_004a55f0(*bodyMatrix);
 		q.FUN_004a5500(bodyRot);
 	}
-	sMatrix33 m;
+	Matrix m;
 	m.FUN_004a4d30(&q);
 
 	Vector rel;
@@ -304,12 +304,12 @@ int cLegoWheel::VTable0x20()
 		}
 		if (fast || moving) {
 			cObject* driver = FUN_inline_At<cObject*>(params, 0x1e8);
-			sMatrix33 mat;
+			Matrix mat;
 			mat.FUN_004a4d30(&driver->m_unk0x48->m_rot);
 			Vector dir;
 			dir.FUN_inline_Set(mat.m_m[0][0], mat.m_m[1][0], mat.m_m[2][0]);
 			if (dir.m_y > 0.25f) {
-				((cEffectFlameTrails*) g_unk0x55449c->m_unk0x88)->DropTrail(&groundPoint, &dir, (cUnk0x54*) (cMobileBody*) this, fast);
+				((cEffectFlameTrails*) g_unk0x55449c->m_unk0x88)->DropTrail(&groundPoint, &dir, (cUnk0x54*) (cMobilePhysics*) this, fast);
 			}
 		}
 	}
@@ -345,15 +345,15 @@ void cLegoWheel::StoreSubFrameState(int p_pos, int p_rot)
 	}
 
 	Vector pos = *(Vector*) p_pos;
-	sQuat rot = *(sQuat*) p_rot;
+	Quaternion rot = *(Quaternion*) p_rot;
 	cRenderObject* model = m_parent->m_unk0x48;
 	cLegoCar* car = (cLegoCar*) FUN_004cca50();
-	sQuat carRot = FUN_inline_At<sQuat>(((cLegoCar*) FUN_004cca50())->m_unk0x1bc, 0x13c);
+	Quaternion carRot = FUN_inline_At<Quaternion>(((cLegoCar*) FUN_004cca50())->m_unk0x1bc, 0x13c);
 	rot.FUN_004a5500(carRot);
 	pos = FUN_inline_Vec0xd4();
 	pos += m_unk0x294;
 	pos -= m_unk0x2a0;
-	sMatrix33 m;
+	Matrix m;
 	m.FUN_004a4d30(&model->m_rot);
 	pos.FUN_004a4e00(m);
 	pos.m_x = pos.m_x + model->m_pos.m_x;
@@ -612,7 +612,7 @@ void cLegoWheel::VTable0x10(int p_contact_arg)
 	Vector vel;
 	if (m_unk0x238 == 0x40 || m_unk0x238 == 0x80) {
 		sWheelContact* contact = (sWheelContact*) p_contact_arg;
-		cMobileBody* a = contact->m_a;
+		cMobilePhysics* a = contact->m_a;
 		Vector p = contact->m_pos;
 		Vector* pos = a->GetPos();
 		p.m_x = p.m_x + pos->m_x;
@@ -629,7 +629,7 @@ void cLegoWheel::VTable0x10(int p_contact_arg)
 		sWheelSurface* surface = (sWheelSurface*) ((char*) car->m_unk0x1bc + 0xe4);
 		if (surface->m_unk0x08 >= 0.1f) {
 			if (car) {
-				vel = ((cMobileBody*) car)->m_unk0xc0;
+				vel = ((cMobilePhysics*) car)->m_unk0xc0;
 			}
 			else {
 				vel = m_unk0xc0;
@@ -714,11 +714,11 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
 	v.FUN_inline_Set((float) sin(angle * 0.5f), 0.0f, 0.0f);
-	sQuat spinQuat;
+	Quaternion spinQuat;
 	*(Vector*) &spinQuat = v;
 	spinQuat.m_w = (float) cos(angle * 0.5f);
 
-	sQuat q;
+	Quaternion q;
 	GetWheelDirection(&q, 1);
 	q.FUN_004a5500(spinQuat);
 	m_unk0x88 = q;

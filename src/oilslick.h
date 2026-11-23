@@ -67,7 +67,7 @@ public:
 // from the texture "oilslick.tga". A cLegoWeapon subclass (states 4 = active). Vtable 0x53396c.
 // SIZE 0x220
 // VTABLE: LEGORACERS2 0x53396c cObject
-// VTABLE: LEGORACERS2 0x53391c cMobileBody
+// VTABLE: LEGORACERS2 0x53391c cMobilePhysics
 class cWeaponOilslick : public cLegoWeapon {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

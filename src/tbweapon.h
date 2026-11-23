@@ -37,7 +37,7 @@ public:
 	virtual void VTable0x24() = 0;
 	virtual void VTable0x28() = 0;
 	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30(sMatrix33* p_rot, Vector* p_pos) = 0; // set the world transform
+	virtual void VTable0x30(Matrix* p_rot, Vector* p_pos) = 0; // set the world transform
 	virtual void VTable0x34() = 0;
 	virtual void VTable0x38() = 0;
 	virtual void VTable0x3c() = 0;
@@ -164,10 +164,10 @@ public:
 	virtual void VTable0x48() = 0;                      // stop
 };
 
-// cMobileBody (the part at +0x58 of a cGeneralMobile) with the method this unit calls.
-class cTBBody : public cMobileBody {
+// cMobilePhysics (the part at +0x58 of a cGeneralMobile) with the method this unit calls.
+class cTBBody : public cMobilePhysics {
 public:
-	// UpdateVelAndw (the velocity update) is cMobileBody's (mobilebody.cpp).
+	// UpdateVelAndw (the velocity update) is cMobilePhysics's (mobilebody.cpp).
 
 	float FUN_inline_Unk0x120() { return *(float*) ((char*) this + 0x120); }
 };
@@ -178,7 +178,7 @@ class cTBEffects : public cExplosionManager {
 
 // SIZE 0x258
 // VTABLE: LEGORACERS2 0x533ed8 cObject
-// VTABLE: LEGORACERS2 0x533e88 cMobileBody
+// VTABLE: LEGORACERS2 0x533e88 cMobilePhysics
 class cWeaponThunderBall : public cWeapon {
 public:
 	cWeaponThunderBall(sGeneralMobileDesc* p_desc); // 0x48e4f0
@@ -221,7 +221,7 @@ public:
 	Vector m_pos;                  // 0x218
 	Vector m_angle;                // 0x224
 	Vector m_angleSpeed;           // 0x230
-	sQuat m_quat;                 // 0x23c
+	Quaternion m_quat;                 // 0x23c
 	cSoundVoice* m_fire;          // 0x24c "Fire"
 	cSoundVoice* m_drop;          // 0x250 "Drop"
 	cSoundVoice* m_charge;        // 0x254 "Charge"

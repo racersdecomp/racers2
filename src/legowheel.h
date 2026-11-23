@@ -7,7 +7,7 @@
 // 0x2c8 bytes each). It is a cWheel (wheel.h; constructor 0x4cc820) that overrides the update and the
 // contact handling: the update (0x44b3d0) is the cWheel one plus the road-surface lookup and the
 // skid / dust effects. The parent object (m_parent) is the cLegoCar. Vtables 0x531a88 (cObject),
-// 0x531a38 (cMobileBody) and 0x531a34 (the 0x18c constraint part, slot 0 = the shared destructor
+// 0x531a38 (cMobilePhysics) and 0x531a34 (the 0x18c constraint part, slot 0 = the shared destructor
 // thunk 0x44ca40). Its static data: 2 pi (0x56ec98, maths.h), a name (0x56eca0) and the two
 // reciprocal floats 0x56ec90 / 0x56ec94.
 
@@ -79,7 +79,7 @@ struct cLegoTyreMarks {
 
 // SIZE 0x2c8
 // VTABLE: LEGORACERS2 0x531a88 cObject
-// VTABLE: LEGORACERS2 0x531a38 cMobileBody
+// VTABLE: LEGORACERS2 0x531a38 cMobilePhysics
 // VTABLE: LEGORACERS2 0x531a34
 class cLegoWheel : public cWheel {
 public:
@@ -87,13 +87,13 @@ public:
 
 	virtual void StoreSubFrameState(int p_pos, int p_rot);  // slot 1: 0x44bde0
 	virtual void InitialiseObject();                      // slot 4: 0x44bdc0
-	virtual int VTable0x20();                         // slot 8: 0x44b3d0 (+ thunk 0x44ca10 for cMobileBody slot 0x2c)
+	virtual int VTable0x20();                         // slot 8: 0x44b3d0 (+ thunk 0x44ca10 for cMobilePhysics slot 0x2c)
 	virtual int VTable0x24();                         // slot 9: 0x44c050 (+ thunk 0x44ca20 for slot 0x30)
 	virtual void VTable0x3c(const String24* p_name, void* p_data); // slot 15: 0x44c100
 	virtual int VTable0x50();                         // slot 20: 0x44b350
-	virtual void VTable0x10(int p_contact_arg);       // cMobileBody slot 0x10: 0x44c630 (dust when a wheel hits)
-	virtual int VTable0x34(sContact* p_contact);      // cMobileBody slot 0x34: 0x44c040
-	virtual void VTable0x38(int p_contact);           // cMobileBody slot 0x38: 0x44bf50
+	virtual void VTable0x10(int p_contact_arg);       // cMobilePhysics slot 0x10: 0x44c630 (dust when a wheel hits)
+	virtual int VTable0x34(sContact* p_contact);      // cMobilePhysics slot 0x34: 0x44c040
+	virtual void VTable0x38(int p_contact);           // cMobilePhysics slot 0x38: 0x44bf50
 
 	void MoveTheWheel(float p_compression, float p_torque); // rolling / suspension position
 

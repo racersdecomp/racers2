@@ -51,7 +51,7 @@ struct sBrickRotations {
 	}
 	~sBrickRotations() {}
 
-	sQuat m_q[4];
+	Quaternion m_q[4];
 };
 
 // A flying brick. A cUnk0x5308d0 with a pending impulse and a state word.
@@ -59,7 +59,7 @@ struct sBrickRotations {
 // bit 4 = fading in.
 // SIZE 0x1c0
 // VTABLE: LEGORACERS2 0x53150c cObject
-// VTABLE: LEGORACERS2 0x5314bc cMobileBody
+// VTABLE: LEGORACERS2 0x5314bc cMobilePhysics
 class cLegoCarBrick : public cUnk0x5308d0 {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -69,17 +69,17 @@ public:
 	void InitialiseObject();               // slot 4: 0x43f920
 	int VTable0x18(float p_time);      // slot 6: 0x43f9b0
 	void ShutDownObject();               // slot 7: 0x43f970
-	int VTable0x20();                  // slot 8: 0x4401e0 (also cMobileBody's slot 0x2c)
-	int VTable0x24();                  // slot 9: 0x43ffc0 (also cMobileBody's slot 0x30)
+	int VTable0x20();                  // slot 8: 0x4401e0 (also cMobilePhysics's slot 0x2c)
+	int VTable0x24();                  // slot 9: 0x43ffc0 (also cMobilePhysics's slot 0x30)
 	// GetObjectSize on the PS2 (multidef there: an in-class definition); a virtual slot 20.
 	// FUNCTION: LEGORACERS2 0x43f910
 	virtual int VTable0x50() { return sizeof(*this); }
-	void VTable0x10(int p_contact);    // cMobileBody slot 4: 0x4402b0 (a spark where the brick hits)
+	void VTable0x10(int p_contact);    // cMobilePhysics slot 4: 0x4402b0 (a spark where the brick hits)
 
 	void FUN_0043ffe0();               // clear the pending impulse
 	void ManageTextureAnimation(int p_flag, cLegoCar* p_car); // tell the car's shell code about the model
 	int FUN_00440060();                // the layout entry
-	sQuat* FUN_00440070();             // the rotation of the entry
+	Quaternion* FUN_00440070();             // the rotation of the entry
 
 	cCarBrickManager* m_unk0x18c;     // 0x18c the manager (from the description, +0xf0)
 	sBrickEntry* m_unk0x190;      // 0x190 the layout entry (from the description, +0xf4)

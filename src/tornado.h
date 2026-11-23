@@ -53,7 +53,7 @@ class cTorKart : public cObject {
 public:
 	virtual int VTable0x50();
 	virtual Vector* VTable0x54();
-	virtual sQuat* VTable0x58();
+	virtual Quaternion* VTable0x58();
 	virtual void VTable0x5c();
 	virtual void VTable0x60();
 	virtual void VTable0x64();
@@ -76,7 +76,7 @@ public:
 // sub-state m_unk0x188: 1 = launch, 2 = grow, 3 = loop, 4 = drop?, 5 = fade.
 // SIZE 0x45a8
 // VTABLE: LEGORACERS2 0x533898 cObject
-// VTABLE: LEGORACERS2 0x533848 cMobileBody
+// VTABLE: LEGORACERS2 0x533848 cMobilePhysics
 class cWeaponNemesis : public cWeapon {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

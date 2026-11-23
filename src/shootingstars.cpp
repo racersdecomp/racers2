@@ -166,6 +166,21 @@ void cShootingStars::InitialiseObject()
 	((cV4Renderer*) gpRenderer)->VTable0x48(m_mesh);
 }
 
+// FUNCTION: LEGORACERS2 0x4794d0
+void cShootingStars::ShutDownObject()
+{
+	if (m_mesh) {
+		delete m_mesh;
+		m_mesh = 0;
+	}
+	g_renderer->UnloadMaterial(m_material);
+	if (m_stars) {
+		delete m_stars;
+		m_stars = 0;
+	}
+	cObject::ShutDownObject();
+}
+
 // The drop of the sky dome at a distance (k * d^2).
 static inline float FUN_inline_StarDrop(float p_d)
 {
@@ -292,21 +307,6 @@ int cShootingStars::VTable0x18(float p_time)
 	return 0;
 }
 
-// FUNCTION: LEGORACERS2 0x4794d0
-void cShootingStars::ShutDownObject()
-{
-	if (m_mesh) {
-		delete m_mesh;
-		m_mesh = 0;
-	}
-	g_renderer->UnloadMaterial(m_material);
-	if (m_stars) {
-		delete m_stars;
-		m_stars = 0;
-	}
-	cObject::ShutDownObject();
-}
-
 // FUNCTION: LEGORACERS2 0x479a90
 void cShootingStars::Render()
 {
@@ -314,9 +314,9 @@ void cShootingStars::Render()
 	queue->VTable0x00(5, 0, this, (queue->m_unk0x1c - 1) << queue->m_unk0x14);
 }
 
-inline sQuat FUN_inline_Quat(const Vector& p_v, float p_w)
+inline Quaternion FUN_inline_Quat(const Vector& p_v, float p_w)
 {
-	sQuat q;
+	Quaternion q;
 	q.m_z = p_v.m_z;
 	q.m_y = p_v.m_y;
 	q.m_x = p_v.m_x;
@@ -332,7 +332,7 @@ void cShootingStars::VTable0x34(int p_unused)
 		pos.m_z = 0.0f;
 		pos.m_y = 0.0f;
 		pos.m_x = 0.0f;
-		sQuat rot;
+		Quaternion rot;
 		*(Vector*) &rot = pos;
 		rot.m_w = 1.0f;
 		((cV4Renderer*) gpRenderer)->VTable0x2c(&rot, &gpCurrentCamera->m_pos);

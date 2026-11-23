@@ -726,26 +726,6 @@ void cWeaponsManager::RenderPickupBand(cObject* p_object)
 	g_renderer->m_unk0x7c->VTable0x00(4, (cRenderObject*) p_object, (cRenderGroup*) &m_fxA, light);
 }
 
-// FUNCTION: LEGORACERS2 0x491460
-void cBonusPickupRenderer::VTable0x10()
-{
-	if (m_unk0x74) {
-		delete m_unk0x74;
-		m_unk0x74 = 0;
-	}
-
-	g_renderer->UnloadTexture(m_unk0x08, 1);
-	g_renderer->UnloadMaterial(m_unk0x04);
-}
-
-// FUNCTION: LEGORACERS2 0x4917c0
-void cWeaponsManager::RenderBonusPickup(cObject* p_object)
-{
-	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
-	int light = g_renderer->FUN_004bdf00(mobile.GetPos());
-	g_renderer->m_unk0x7c->VTable0x00(4, (cRenderObject*) p_object, (cRenderGroup*) &m_fxB, light);
-}
-
 
 // FUNCTION: LEGORACERS2 0x491220
 void cBonusPickupRenderer::VTable0x00()
@@ -813,34 +793,16 @@ void cBonusPickupRenderer::VTable0x00()
 	VTable0x04();
 }
 
-// A material colour with the scaling operator the fade code uses.
-struct sPickupFxColour : public sMaterialColourValue {
-	sPickupFxColour& operator*=(float p_s)
-	{
-		m_r *= p_s;
-		m_g *= p_s;
-		m_b *= p_s;
-		m_a *= p_s;
-		return *this;
-	}
-};
-
-// FUNCTION: LEGORACERS2 0x491650
-void cBonusPickupRenderer::VTable0x0c(cObject* p_object)
+// FUNCTION: LEGORACERS2 0x491460
+void cBonusPickupRenderer::VTable0x10()
 {
-	float fade = ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
-	float f = 1.0f - fade;
-	sPickupFxColour colour = *(sPickupFxColour*) m_colourA;
-	colour *= f;
-	*(sPickupFxColour*) &m_unk0x78->m_emissive = colour;
-	cMobileBody& body = *(cMobileBody*) ((char*) p_object + 0x58);
-	g_renderer->VTable0x30(&m_matrixA, body.GetPos());
-	g_renderer->VTable0x4c(m_unk0x74);
-	colour = *(sPickupFxColour*) m_colourB;
-	colour *= f;
-	*(sPickupFxColour*) &m_unk0x78->m_emissive = colour;
-	g_renderer->VTable0x30(&m_matrixB, body.GetPos());
-	g_renderer->VTable0x4c(m_unk0x74);
+	if (m_unk0x74) {
+		delete m_unk0x74;
+		m_unk0x74 = 0;
+	}
+
+	g_renderer->UnloadTexture(m_unk0x08, 1);
+	g_renderer->UnloadMaterial(m_unk0x04);
 }
 
 // FUNCTION: LEGORACERS2 0x4914b0
@@ -881,4 +843,42 @@ int cBonusPickupRenderer::VTable0x04()
 	m_colourB[2] = c[0] * (1.0f / 255.0f);
 	m_colourB[3] = c[3] * (1.0f / 255.0f);
 	return 1;
+}
+
+// A material colour with the scaling operator the fade code uses.
+struct sPickupFxColour : public sMaterialColourValue {
+	sPickupFxColour& operator*=(float p_s)
+	{
+		m_r *= p_s;
+		m_g *= p_s;
+		m_b *= p_s;
+		m_a *= p_s;
+		return *this;
+	}
+};
+
+// FUNCTION: LEGORACERS2 0x491650
+void cBonusPickupRenderer::VTable0x0c(cObject* p_object)
+{
+	float fade = ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
+	float f = 1.0f - fade;
+	sPickupFxColour colour = *(sPickupFxColour*) m_colourA;
+	colour *= f;
+	*(sPickupFxColour*) &m_unk0x78->m_emissive = colour;
+	cMobilePhysics& body = *(cMobilePhysics*) ((char*) p_object + 0x58);
+	g_renderer->VTable0x30(&m_matrixA, body.GetPos());
+	g_renderer->VTable0x4c(m_unk0x74);
+	colour = *(sPickupFxColour*) m_colourB;
+	colour *= f;
+	*(sPickupFxColour*) &m_unk0x78->m_emissive = colour;
+	g_renderer->VTable0x30(&m_matrixB, body.GetPos());
+	g_renderer->VTable0x4c(m_unk0x74);
+}
+
+// FUNCTION: LEGORACERS2 0x4917c0
+void cWeaponsManager::RenderBonusPickup(cObject* p_object)
+{
+	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
+	int light = g_renderer->FUN_004bdf00(mobile.GetPos());
+	g_renderer->m_unk0x7c->VTable0x00(4, (cRenderObject*) p_object, (cRenderGroup*) &m_fxB, light);
 }

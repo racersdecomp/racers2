@@ -184,7 +184,7 @@ cObject* cRegisterSpline::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 // GLOBAL: LEGORACERS2 0x67b710
 cCubicSpline g_splineBasis(3, 1.2f);
 
-struct sSplineIdentity : public sQuat {
+struct sSplineIdentity : public Quaternion {
 	sSplineIdentity()
 	{
 		Vector zero;
@@ -238,6 +238,19 @@ cSpline::cSpline(sObjectDesc* p_desc)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4d0e90
+void cSpline::InitialiseObject()
+{
+	cObject::InitialiseObject();
+	for (int i = 0; i < m_count; i++) {
+		m_points[i] = ((sSplineDescView*) m_desc)->m_points[i];
+	}
+
+	CalculateSplineLength();
+	m_unk0x70 = -1;
+	m_unk0x6c = -1;
+}
+
 // SYNTHETIC: LEGORACERS2 0x4d0e70
 // cSpline::`scalar deleting destructor'
 
@@ -253,19 +266,6 @@ cSpline::~cSpline()
 
 	operator delete(m_basis);
 	operator delete(m_points);
-}
-
-// FUNCTION: LEGORACERS2 0x4d0e90
-void cSpline::InitialiseObject()
-{
-	cObject::InitialiseObject();
-	for (int i = 0; i < m_count; i++) {
-		m_points[i] = ((sSplineDescView*) m_desc)->m_points[i];
-	}
-
-	CalculateSplineLength();
-	m_unk0x70 = -1;
-	m_unk0x6c = -1;
 }
 
 // p_out += p_v * p_s, without a temporary.

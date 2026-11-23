@@ -146,8 +146,8 @@ public:
 	Vector m_unk0xbc;    // 0xbc
 };
 
-// Quaternion with an inline (vector, w) constructor (maths.h's sQuat has none).
-struct sLightQuat : public sQuat {
+// Quaternion with an inline (vector, w) constructor (maths.h's Quaternion has none).
+struct sLightQuat : public Quaternion {
 	sLightQuat(const Vector& p_vector, float p_w)
 	{
 		*(Vector*) this = p_vector;

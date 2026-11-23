@@ -59,8 +59,8 @@ cObject* cRegisterCinematicTarget::MakeGameObj(int p_unused, sObjectDesc* p_desc
 cCinematicCamera::cCinematicCamera(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_unk0x7c(0), m_unk0x80(0), m_unk0xa0(*(int*) &p_desc->m_placement.m_unk0x1c)
 {
-	sMatrix33 matrix;
-	const sQuat& rot = p_desc->m_placement.m_rot;
+	Matrix matrix;
+	const Quaternion& rot = p_desc->m_placement.m_rot;
 	matrix.FUN_004a4d30(&rot);
 	m_unk0x64.FUN_inline_Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
 	const Vector& pos = p_desc->m_placement.m_pos;
@@ -236,7 +236,7 @@ struct sCinematicNullDesc {
 	char m_name[0x18];          // 0x04
 	char m_parentName[0x18];    // 0x1c
 	Vector m_pos;                // 0x34
-	sQuat m_rot;                // 0x40
+	Quaternion m_rot;                // 0x40
 	int m_unk0x50;              // 0x50
 };
 

@@ -370,7 +370,7 @@ void cSandyBonusGame::VTable0x84()
 	int i = 0;
 	float posBuf[2];
 	sVec2* pos = (sVec2*) posBuf;
-	sMatrix33 m;
+	Matrix m;
 
 	if (0 < m_unk0xd8) {
 		for (; i < m_unk0xd8; i++) {
@@ -409,10 +409,10 @@ void cSandyBonusGame::VTable0x84()
 void cSandyBonusGame::PutThePassengerInTheTaxi()
 {
 	cBonusPerson* person = m_people[m_unk0x1f8];
-	sQuat* rot = m_unk0xe0->m_unk0x1f8->GetRot();
+	Quaternion* rot = m_unk0xe0->m_unk0x1f8->GetRot();
 	sBonusPlayerSlot* slot = gpRaceData->FUN_inline_BonusSlot(m_unk0xe0->m_unk0x58);
 	Vector v = slot->m_unk0x00;
-	sMatrix33 m;
+	Matrix m;
 
 	v.m_x = v.m_x + 1.2f;
 	v.m_y = v.m_y + 0.2f;
@@ -428,7 +428,7 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 	person->SetRot(rot);
 	person->SetForwardDirFromQuat(rot);
 	person->m_unk0x2e8 = 0;
-	cMobileBody* body = (cMobileBody*) ((char*) person + 0x58);
+	cMobilePhysics* body = (cMobilePhysics*) ((char*) person + 0x58);
 	FUN_004b9830((cCollisionObject*) body->m_unk0x08);
 }
 
@@ -447,7 +447,7 @@ void cSandyBonusGame::MakeThePassengerStandUpAgain()
 {
 	cBonusPerson* person = m_people[m_unk0x1f8];
 
-	cMobileBody* body = person->FUN_inline_MobileBody();
+	cMobilePhysics* body = person->FUN_inline_MobileBody();
 	int on;
 
 	person->m_unk0x2e8 = 1;
@@ -458,7 +458,7 @@ void cSandyBonusGame::MakeThePassengerStandUpAgain()
 	}
 
 	body->m_unk0x0cBits.m_bit0 = on;
-	FUN_004b9850(person->cMobileBody::m_unk0x08);
+	FUN_004b9850(person->cMobilePhysics::m_unk0x08);
 
 	cBonusLoops* loops = person->m_unk0x1e4;
 
@@ -472,7 +472,7 @@ void cSandyBonusGame::PutThePassengerByTheStopSign()
 {
 	cBonusPerson* target = m_unk0x15c[m_unk0x1f8];
 	Vector v;
-	sMatrix33 m;
+	Matrix m;
 
 	v.m_x = 0.5f;
 	v.m_y = -0.2f;
@@ -512,18 +512,18 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 	cBonusPerson* person = m_people[m_unk0x1f8];
 	cBonusLoops* loops = person->m_unk0x1e4;
 
-	FUN_004b9850(person->cMobileBody::m_unk0x08);
+	FUN_004b9850(person->cMobilePhysics::m_unk0x08);
 
 	if (person->m_flags & 2) {
 		person->m_flags &= ~2;
 	}
 
-	cMobileBody* body = person->FUN_inline_MobileBody();
+	cMobilePhysics* body = person->FUN_inline_MobileBody();
 
 	person->m_unk0x2e8 = 1;
 	body->m_unk0x0c &= ~1;
 
-	sMatrix33* m = m_unk0xe0->m_unk0x1f8->GetMatrix();
+	Matrix* m = m_unk0xe0->m_unk0x1f8->GetMatrix();
 	Vector t;
 	Vector v;
 

@@ -206,7 +206,7 @@ public:
 	cRenderGroup* m_unk0x7c8;         // 0x7c8
 	int m_unk0x7cc;                 // 0x7cc 4 * points - 4
 	int m_unk0x7d0;                 // 0x7d0 4 * points
-	sMatrix33 m_unk0x7d4;           // 0x7d4 columns: side, direction, up
+	Matrix m_unk0x7d4;           // 0x7d4 columns: side, direction, up
 };
 
 // SIZE 0x20c0

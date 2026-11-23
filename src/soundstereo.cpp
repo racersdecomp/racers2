@@ -124,6 +124,20 @@ void cSoundStereo::Init(HWND p_hwnd)
 	*primary = 0;
 }
 
+// FUNCTION: LEGORACERS2 0x4f0690
+void cSoundDevice::Shutdown()
+{
+	if (m_primary) {
+		m_primary->Release();
+		m_primary = 0;
+	}
+
+	if (m_ds) {
+		m_ds->Release();
+		m_ds = 0;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4f06c0
 void cSoundStereo::ReleaseSound(cSoundInstance* p_sound)
 {

@@ -73,7 +73,7 @@ struct sBrickVec3C : public Vector {
 	}
 };
 
-struct sBrickQuatC : public sQuat {
+struct sBrickQuatC : public Quaternion {
 	sBrickQuatC(const Vector& p_v, float p_w)
 	{
 		Vector::operator=(p_v);
@@ -82,7 +82,7 @@ struct sBrickQuatC : public sQuat {
 };
 
 struct sBrickPlacementC : public sPlacementDesc {
-	sBrickPlacementC(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	sBrickPlacementC(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -577,7 +577,7 @@ struct sBrickRotations2 {
 	}
 	~sBrickRotations2() {}
 
-	sQuat m_q[4];
+	Quaternion m_q[4];
 };
 
 // Float sine / cosine (X19: the original multiplies the fresh fsin / fcos results in place).
@@ -653,10 +653,10 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		static sBrickRotations2 s_rotations;
 		cLegoCar* car = m_unk0x18c->m_unk0x58;
 		sLegoCarParams* params = car->m_unk0x1bc;
-		cMobileBody* body = (cMobileBody*) ((char*) car + 0x58);
+		cMobilePhysics* body = (cMobilePhysics*) ((char*) car + 0x58);
 		Vector base = *body->GetPos();
 		base += params->m_unk0x130;
-		sQuat rot = *body->GetRot();
+		Quaternion rot = *body->GetRot();
 		rot.FUN_004a5500(params->m_unk0x13c);
 		params = m_unk0x18c->m_unk0x58->m_unk0x1bc;
 		if (m_unk0x1b0 & 1) {
@@ -699,7 +699,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		}
 
 		Vector pos = m_unk0x190->m_pos;
-		sMatrix33 matrix;
+		Matrix matrix;
 		matrix.FUN_004a4d30(&rot);
 		pos.FUN_004a4e00(matrix);
 		pos.m_x = base.m_x + pos.m_x;
@@ -709,8 +709,8 @@ int cLegoCarBrick::VTable0x18(float p_time)
 			rot.FUN_004a5500(s_rotations.m_q[m_unk0x190->m_rot]);
 		}
 		if (m_unk0x1b0 & 1) {
-			((cMobileBody*) ((char*) this + 0x58))->SetPos(&pos);
-			((cMobileBody*) ((char*) this + 0x58))->SetRot(&rot);
+			((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
+			((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);
 			return 1;
 		}
 
@@ -722,7 +722,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		offset.m_x = BrickCos(angle) * g_unk0x531560 * t;
 		offset.m_z = BrickSin(angle) * g_unk0x531560 * t;
 		float half = angle * t * 0.5f;
-		sQuat spin;
+		Quaternion spin;
 		*(Vector*) &spin = sVec3C(0.0f, BrickSin(half), 0.0f);
 		spin.m_w = BrickCos(half);
 		pos.m_x = offset.m_x + pos.m_x;
@@ -730,8 +730,8 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		pos.m_z = offset.m_z + pos.m_z;
 		spin.FUN_004a5500(rot);
 		rot = spin;
-		((cMobileBody*) ((char*) this + 0x58))->SetPos(&pos);
-		((cMobileBody*) ((char*) this + 0x58))->SetRot(&rot);
+		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
+		((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);
 		g_unk0x55449c->m_unk0x60->StartSparkle(&pos);
 		return 1;
 	}
@@ -774,7 +774,7 @@ int cLegoCarBrick::FUN_00440060()
 }
 
 // FUNCTION: LEGORACERS2 0x440070
-sQuat* cLegoCarBrick::FUN_00440070()
+Quaternion* cLegoCarBrick::FUN_00440070()
 {
 	static sBrickRotations2 s_rotations;
 	int index = m_unk0x190->m_rot;
@@ -815,14 +815,14 @@ int cLegoCarBrick::VTable0x20()
 void cLegoCarBrick::VTable0x10(int p_contact)
 {
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact;
-	cMobileBody* mine = contact->m_unk0x28;
-	cMobileBody* other = contact->m_unk0x2c;
+	cMobilePhysics* mine = contact->m_unk0x28;
+	cMobilePhysics* other = contact->m_unk0x2c;
 	Vector point = contact->m_unk0x00;
 	Vector* pos = mine->GetPos();
 	point.m_x = point.m_x + pos->m_x;
 	point.m_y = point.m_y + pos->m_y;
 	point.m_z = point.m_z + pos->m_z;
-	if (contact->m_unk0x2c == (cMobileBody*) cObject::m_unk0x54) {
+	if (contact->m_unk0x2c == (cMobilePhysics*) cObject::m_unk0x54) {
 		other = contact->m_unk0x28;
 	}
 	sMiniFigImpulse params;
@@ -837,13 +837,6 @@ void cLegoCarBrick::VTable0x10(int p_contact)
 	params.FUN_inline_SetFlags(0, 1, 0);
 	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &params, (int) &point, 0x3f800000);
 	g_unk0x5430f8->FUN_004403f0(&point, ((cUnk0x4403a0*) &contact->m_unk0x30)->FUN_004403a0(), sMiniFigColour(params.m_colour), params.m_unk0x08);
-}
-
-// FUNCTION: LEGORACERS2 0x4403a0
-float cUnk0x4403a0::FUN_004403a0()
-{
-	Vector* v = (Vector*) this;
-	return sqrt(v->m_x * v->m_x + v->m_y * v->m_y + v->m_z * v->m_z);
 }
 
 // FUNCTION: LEGORACERS2 0x4403d0

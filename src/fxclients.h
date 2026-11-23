@@ -201,7 +201,7 @@ public:
 // The explosion boulder / rock hosted effects hang off (vtables 0x532e48 and 0x532df8, size 0x188):
 // a cGeneralMobile with two more fields. Its constructor 0x473ab0 is inline.
 // VTABLE: LEGORACERS2 0x532e48 cObject
-// VTABLE: LEGORACERS2 0x532df8 cMobileBody
+// VTABLE: LEGORACERS2 0x532df8 cMobilePhysics
 class cBoulderObject : public cGeneralMobile {
 public:
 	// FUNCTION: LEGORACERS2 0x473ab0
@@ -211,7 +211,7 @@ public:
 	void VTable0x34(int p_a);  // 0x472e20: release the model instance
 	void Body0x3c(int p_a, int p_b); // 0x473ae0 (body slot 0x3c): a contact with something that refuses
 
-	Vector* FUN_inline_GetPos() { return ((cFxHostPart*) ((char*) this + 0x58))->VTable0x14(); } // the cMobileBody at 0x58
+	Vector* FUN_inline_GetPos() { return ((cFxHostPart*) ((char*) this + 0x58))->VTable0x14(); } // the cMobilePhysics at 0x58
 
 	int m_unk0x180;        // 0x180
 	int m_unk0x184;        // 0x184

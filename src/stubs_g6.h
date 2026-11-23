@@ -88,7 +88,7 @@ public:
 	Vector m_pos; // 0x58
 };
 
-// Body of an object that has a cMobileBody at +0x58.
+// Body of an object that has a cMobilePhysics at +0x58.
 class cEventBody {
 public:
 	virtual void VTable0x00() = 0;

@@ -16,8 +16,25 @@ static inline void FUN_inline_SwapShapes(sCollisionShape*& p_a, sCollisionShape*
 	p_b = t;
 }
 
+
+// Creates the three singletons the first time one of them is needed.
+// FUNCTION: LEGORACERS2 0x4b95e0
+void InitCollisionSystem()
+{
+	if (!pCollisionSystem) {
+		pCollisionSystem = new ciCollisionSystem;
+	}
+
+	if (!pPartitioner) {
+		pPartitioner = new scPartitioner(0x20, &sVec3C(0.0f, 0.0f, 0.0f), 725.0f, 15000, 0x100, 0x80);
+	}
+
+	if (!pCollisionManager) {
+		pCollisionManager = new scCollisionManager;
+	}
+}
 // FUNCTION: LEGORACERS2 0x4b96f0
-void sContact::FUN_004b96f0(const Vector* p_offset, cMobileBody* p_a, cMobileBody* p_b)
+void sContact::FUN_004b96f0(const Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b)
 {
 	Vector offset;
 	if (!p_offset) {
@@ -45,23 +62,6 @@ void sContact::FUN_004b96f0(const Vector* p_offset, cMobileBody* p_a, cMobileBod
 	m_unk0x00.m_x = offset.m_x + m_unk0x00.m_x;
 	m_unk0x00.m_y = offset.m_y + m_unk0x00.m_y;
 	m_unk0x00.m_z = offset.m_z + m_unk0x00.m_z;
-}
-
-// Creates the three singletons the first time one of them is needed.
-// FUNCTION: LEGORACERS2 0x4b95e0
-void InitCollisionSystem()
-{
-	if (!pCollisionSystem) {
-		pCollisionSystem = new ciCollisionSystem;
-	}
-
-	if (!pPartitioner) {
-		pPartitioner = new scPartitioner(0x20, &sVec3C(0.0f, 0.0f, 0.0f), 725.0f, 15000, 0x100, 0x80);
-	}
-
-	if (!pCollisionManager) {
-		pCollisionManager = new scCollisionManager;
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x4b97f0

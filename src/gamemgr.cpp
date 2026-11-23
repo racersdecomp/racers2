@@ -899,6 +899,12 @@ void cGameManager::CreateInGameManagers(float p_a, float p_b)
 	m_unk0xd4->Update(0);
 }
 
+// FUNCTION: LEGORACERS2 0x409180
+int cLegoUniqueBlocks::VTable0x50()
+{
+	return sizeof(*this);
+}
+
 // 0x409190 is the shared empty constructor, annotated as sVec2::sVec2 (stubs.cpp).
 // FUNCTION: LEGORACERS2 0x460680 FOLDED
 sGmUnk0x24::sGmUnk0x24()
@@ -959,7 +965,7 @@ void cGameManager::DestroyInGameManagers()
 // The camera description built in one expression: the rotation and position temporaries are alive
 // together (separate slots in the original) and the bits go through setters (separate and / or).
 struct sGmCameraDescC : public sGmCameraDesc {
-	sGmCameraDescC(const sObjectDescHeader& p_head, const sViewport& p_view, const sQuat& p_rot, const Vector& p_pos)
+	sGmCameraDescC(const sObjectDescHeader& p_head, const sViewport& p_view, const Quaternion& p_rot, const Vector& p_pos)
 	{
 		*(sObjectDescHeader*) m_head = p_head;
 		m_rot = p_rot;
@@ -1436,7 +1442,7 @@ void cGameManager::CachePlayerExpressions(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x40a000
-void cGameManager::SetDefaultControllerMappings(sControllerConfig* p_config, int p_mode, int p_index)
+void cGameManager::SetDefaultControllerMappings(sControllerConfig* p_config, eDeviceType p_mode, int p_index)
 {
 	p_config->m_unk0x00 = p_index;
 	p_config->m_mode = p_mode;

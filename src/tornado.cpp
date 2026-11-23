@@ -17,7 +17,7 @@ static const float c_pi = 3.1415927f;
 // initialisers (a name and two divisions), 0x486b30/0x486b40 and 0x486b60/0x486b70 are this unit's
 // own initialisers below. 0x4875d0 - 0x487680 and 0x488860 - 0x488880 are the atexit destructors
 // of the static sound descriptions / point tables of the functions below; 0x488890 is the
-// compiler's this-adjusting thunk for slot 12 of the cMobileBody vtable (to 0x487e20).
+// compiler's this-adjusting thunk for slot 12 of the cMobilePhysics vtable (to 0x487e20).
 
 // Raw access to fields of other objects (offsets from the decompilation).
 template <class T>
@@ -356,7 +356,7 @@ int cWeaponNemesis::VTable0x18(float p_time)
 			off.m_x = 0.0f;
 			off.m_y = 0.0f;
 			off.m_z = -3.0f;
-			sMatrix33 mat;
+			Matrix mat;
 			mat.FUN_004a4d30(((cTorKart*) m_unk0x190)->VTable0x58());
 			off.FUN_004a4e00(mat);
 			float ox = off.m_x; // match-only: off.x is loaded first
@@ -493,7 +493,7 @@ int cWeaponNemesis::VTable0x24()
 	if (count > 0) {
 		int left = count;
 		do {
-			cMobileBody* item = (cMobileBody*) *entry;
+			cMobilePhysics* item = (cMobilePhysics*) *entry;
 			Vector p = *item->GetPos();
 			float dx = p.m_x - centre->m_x;
 			float dy = p.m_y - centre->m_y;
@@ -571,7 +571,7 @@ void cWeaponNemesis::Render()
 			off.m_x = 0.0f;
 			off.m_y = 0.0f;
 			off.m_z = -3.0f;
-			sMatrix33 mat;
+			Matrix mat;
 			mat.FUN_004a4d30(((cTorKart*) m_unk0x190)->VTable0x58());
 			off.FUN_004a4e00(mat);
 			base.m_x = off.m_x + base.m_x;

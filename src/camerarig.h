@@ -37,7 +37,7 @@ public:
 	virtual void VTable0x18() {}
 	virtual void VTable0x1c() {}
 	virtual void FUN_SetPos(const Vector* p_pos) {} // 0x20
-	virtual void FUN_SetRot(const sQuat* p_rot) {} // 0x24
+	virtual void FUN_SetRot(const Quaternion* p_rot) {} // 0x24
 };
 
 // The thing the camera follows: slot 5 returns its position, slot 7 its rotation.
@@ -50,7 +50,7 @@ public:
 	virtual void VTable0x10() {}
 	virtual const Vector* FUN_GetPos() { return 0; } // 0x14
 	virtual void VTable0x18() {}
-	virtual sQuat* FUN_GetRot() { return 0; }       // 0x1c
+	virtual Quaternion* FUN_GetRot() { return 0; }       // 0x1c
 };
 
 struct sCamSub {
@@ -141,7 +141,7 @@ public:
 	void StartMotion(int p_a);
 	void FUN_0047c930();
 	void FUN_0047c940(const Vector* p_pos);
-	void SetOrientation(const sQuat* p_rot);
+	void SetOrientation(const Quaternion* p_rot);
 	void FUN_0047c9c0(cCamTarget* p_target, const Vector* p_offset);
 	void SetupPodiumActor();
 

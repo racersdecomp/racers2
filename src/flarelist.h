@@ -42,7 +42,7 @@ struct sFlareEntry {
 // Placement of a model instance (cObject::m_unk0x48) as the flares read it.
 struct sUnk0x48Placement {
 	char m_unk0x00[0x8c]; // 0x00
-	sQuat m_rot;          // 0x8c
+	Quaternion m_rot;          // 0x8c
 	Vector m_pos;          // 0x9c
 };
 

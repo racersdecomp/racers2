@@ -39,7 +39,7 @@ public:
 #define CS_F32(off) (*(float*) ((char*) this + (off)))
 #define CS_I32(off) (*(int*) ((char*) this + (off)))
 #define CS_V3(off) (*(Vector*) ((char*) this + (off)))
-#define CS_BODY (*(cMobileBody*) ((char*) this + 0x58)) // the cMobileBody base without the null check
+#define CS_BODY (*(cMobilePhysics*) ((char*) this + 0x58)) // the cMobilePhysics base without the null check
 
 // GLOBAL: LEGORACERS2 0x573ea0
 String24 g_unk0x573ea0 = String24("noname");
@@ -203,8 +203,8 @@ void cWeaponCorkScrew::InitialiseObject()
 		m_flags |= 2;
 	}
 
-	FUN_004b9830((cCollisionObject*) cMobileBody::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
 	unsigned int& flags = m_flags;
 	flags = (flags & 0xffe09fff) | 0x8000;
 	m_unk0x1f4->InitialiseObject();
@@ -257,8 +257,8 @@ void cWeaponCorkScrew::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4845b0
 void cWeaponCorkScrew::ShutDownObject()
 {
-	FUN_004b9830((cCollisionObject*) cMobileBody::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
 	m_unk0x1f8->ShutDownObject();
 	m_unk0x1f4->ShutDownObject();
 	m_unk0x208->ShutDownObject();
@@ -295,9 +295,9 @@ void cWeaponCorkScrew::VTable0x58(int p_owner)
 	// match-only: the store goes through a pointer so the body load after it stays below it (Q6).
 	int* slot = &CS_I32(0xf4);
 	*slot = owner;
-	FUN_004b9830((cCollisionObject*) cMobileBody::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x1f4->cMobileBody::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x1f4->cMobilePhysics::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
 	sCorkColour c;
 	c.m_r = 0xff;
 	c.m_g = 0xff;
@@ -331,7 +331,7 @@ void cWeaponCorkScrew::VTable0x5c()
 	m_unk0x1d0.m_x = 0.0f;
 	m_unk0x1d0.m_y = 2.0f;
 
-	sMatrix33 mat;
+	Matrix mat;
 	mat.FUN_004a4d30(m_unk0x190->VTable0x58());
 	// rt7, REAL BUG: the original reads columns 1 and 2 (mat + 4 / + 0x10 / + 0x1c and + 8 / + 0x14 / + 0x20);
 	// we read columns 0 and 1 (the demo's first divergence on Mars, frame 6544)
@@ -347,8 +347,8 @@ void cWeaponCorkScrew::VTable0x5c()
 	kartVel->m_z = scale * kartVel->m_z;
 	FUN_inline_MobileBody()->m_unk0xa8 = *kartVel;
 
-	FUN_004b9850(cMobileBody::m_unk0x08);
-	FUN_004b9850(m_unk0x208->cMobileBody::m_unk0x08);
+	FUN_004b9850(cMobilePhysics::m_unk0x08);
+	FUN_004b9850(m_unk0x208->cMobilePhysics::m_unk0x08);
 	m_unk0x1f0 = 0;
 	m_unk0x1b8 = m_unk0x1ac;
 	m_unk0x5ac[0]->VTable0x34();
@@ -361,8 +361,8 @@ void cWeaponCorkScrew::VTable0x5c()
 // FUNCTION: LEGORACERS2 0x484960
 void cWeaponCorkScrew::VTable0x60()
 {
-	FUN_004b9830((cCollisionObject*) cMobileBody::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
 
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -415,7 +415,7 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 {
 	int result = cWeapon::VTable0x18(p_time);
 	cCorkInputDevice* device;
-	sMatrix33 ownerMat;
+	Matrix ownerMat;
 
 	m_unk0x190->GetControlData(0);
 
@@ -503,7 +503,7 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 
 		// Steer: take the heading in the body's frame without its sideways part, and rebuild the
 		// orientation from it.
-		sMatrix33 mat = *CS_BODY.GetMatrix();
+		Matrix mat = *CS_BODY.GetMatrix();
 		dir->TransposedMatMul(mat);
 		dir->m_x = 0.0f;
 		dir->FUN_004a4e00(mat);
@@ -523,13 +523,13 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		FUN_inline_CorkColumn(mat, 1, dir->m_x, dir->m_y, dir->m_z);
 		FUN_inline_CorkColumn(mat, 2, up.m_x, up.m_y, up.m_z);
 
-		sQuat rot;
+		Quaternion rot;
 		rot.FUN_004a55f0(mat);
 		CS_BODY.SetRot(&rot);
 
 		if (keys & 8) {
 			if (m_unk0x19c > 0.6 && m_unk0x1a8 == 0) {
-				sQuat saved = *CS_BODY.GetRot();
+				Quaternion saved = *CS_BODY.GetRot();
 
 				Vector back;
 				back.m_x = 0.0f;
@@ -664,7 +664,7 @@ void cWeaponCorkScrew::FUN_00485270()
 // FUNCTION: LEGORACERS2 0x4852e0
 void cWeaponCorkScrew::UpdateEngineEffect()
 {
-	sMatrix33 mat = *CS_BODY.GetMatrix();
+	Matrix mat = *CS_BODY.GetMatrix();
 	int r = rand();
 	float half = 0.75f;
 	float depth = g_unk0x533728;
@@ -752,14 +752,14 @@ int cWeaponCorkScrew::VTable0x24()
 			m_unk0x1b8 = hit.m_unk0x0c;
 			float back = hit.m_unk0x24 - 1.2f;
 
-			Vector target = *((cMobileBody*) ((char*) m_unk0x208 + 0x58))->GetPos();
+			Vector target = *((cMobilePhysics*) ((char*) m_unk0x208 + 0x58))->GetPos();
 			FUN_inline_CorkAddScaled(target, *(Vector*) ((char*) m_unk0x208 + 0x194), -back);
 			target -= m_pos;
 			target.FUN_004a4c80();
 
 			FUN_inline_CorkScale(m_unk0x1e8, m_unk0x20c, target);
 
-			Vector trail = *((cMobileBody*) ((char*) m_unk0x208 + 0x58))->GetPos();
+			Vector trail = *((cMobilePhysics*) ((char*) m_unk0x208 + 0x58))->GetPos();
 			FUN_inline_CorkAddScaled(trail, *(Vector*) ((char*) m_unk0x208 + 0x194), -hit.m_unk0x24);
 			m_unk0x1dc = m_unk0x1b8;
 			FUN_00485160(&trail, 0);

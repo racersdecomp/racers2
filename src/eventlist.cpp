@@ -367,7 +367,7 @@ void cEventList::KeywordGlobal()
 		case 9: {
 			m_unk0x9e8 = 1;
 			m_unk0x9d4 = (sCutscenePlaced*) FUN_0047cf50(1);
-			sMatrix33 m;
+			Matrix m;
 			m.FUN_004a4d30(&m_unk0x9d4->m_rot);
 			float x = m.m_m[0][2];
 			m_unk0x9d8.m_x = x;

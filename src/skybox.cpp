@@ -13,7 +13,7 @@ struct sSkyVec3 : public Vector {
 	}
 };
 
-struct sSkyQuat : public sQuat {
+struct sSkyQuat : public Quaternion {
 	sSkyQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;

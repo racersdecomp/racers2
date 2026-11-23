@@ -107,7 +107,7 @@ inline void FUN_inline_CorkScale(Vector* p_out, const Vector* p_in, float p_s)
 	p_out->m_z = p_in->m_z * p_s;
 }
 
-inline void FUN_inline_CorkColumn(sMatrix33& p_m, int p_c, float p_x, float p_y, float p_z)
+inline void FUN_inline_CorkColumn(Matrix& p_m, int p_c, float p_x, float p_y, float p_z)
 {
 	p_m.m_m[0][p_c] = p_x;
 	p_m.m_m[1][p_c] = p_y;
@@ -116,7 +116,7 @@ inline void FUN_inline_CorkColumn(sMatrix33& p_m, int p_c, float p_x, float p_y,
 
 // SIZE 0x5bc
 // VTABLE: LEGORACERS2 0x5336b4 cObject
-// VTABLE: LEGORACERS2 0x533664 cMobileBody
+// VTABLE: LEGORACERS2 0x533664 cMobilePhysics
 class cWeaponCorkScrew : public cWeapon {
 public:
 	cWeaponCorkScrew(sGeneralMobileDesc* p_desc); // 0x483a50

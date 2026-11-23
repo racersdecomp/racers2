@@ -430,7 +430,7 @@ struct sGmCameraBits {
 struct sGmCameraDesc {
 	char m_head[0x34];     // 0x00 an sObjectDescHeader
 	int m_viewport[4];     // 0x34 x, y, width, height
-	sQuat m_rot;           // 0x44
+	Quaternion m_rot;           // 0x44
 	Vector m_pos;           // 0x54
 	sGmCameraBits m_bits;  // 0x60
 	float m_unk0x64;             // 0x64

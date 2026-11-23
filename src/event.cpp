@@ -143,7 +143,7 @@ struct sEvVec3 : public Vector {
 	}
 };
 
-struct sEvQuatV : public sQuat {
+struct sEvQuatV : public Quaternion {
 	sEvQuatV(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -152,7 +152,7 @@ struct sEvQuatV : public sQuat {
 };
 
 struct sEvDesc : public sPlacementDesc {
-	sEvDesc(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	sEvDesc(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -292,7 +292,7 @@ cActorPositionEvent::cActorPositionEvent(sEventDesc* p_desc) : cEvent(5, p_desc)
 void cActorPositionEvent::VTable0x00()
 {
 	m_unk0x10->FUN_0047c940((const Vector*) ((char*) m_unk0x14 + 0x58));
-	m_unk0x10->SetOrientation((const sQuat*) ((char*) m_unk0x14 + 0x64));
+	m_unk0x10->SetOrientation((const Quaternion*) ((char*) m_unk0x14 + 0x64));
 }
 
 // FUNCTION: LEGORACERS2 0x480b50
@@ -407,7 +407,7 @@ cJibberEvent::cJibberEvent(sEventDesc* p_desc) : cEvent(17, p_desc), m_unk0x10(p
 // FUNCTION: LEGORACERS2 0x480e80
 void cJibberEvent::VTable0x00()
 {
-	g_unk0x554490->m_unk0x6c = m_unk0x10;
+	g_unk0x554490->m_unk0x6c = (eTextBoxJibberFlags) m_unk0x10;
 }
 
 // FUNCTION: LEGORACERS2 0x480e90

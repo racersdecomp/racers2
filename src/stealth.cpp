@@ -14,7 +14,7 @@ static const float c_pi = 3.1415927f;
 // Unit 0x48da50 - 0x48e470: the stealth weapon. The 2 pi initialiser is 0x48da50/0x48da60; each
 // global initialiser below has its own jmp thunk (0x48da70, 0x48da90, ...). 0x48dfa0 - 0x48dfd0
 // are the atexit destructors of the statics in FUN_0048dbf0. 0x48e460 is the compiler's
-// this-adjusting thunk for the destructor in the cMobileBody vtable.
+// this-adjusting thunk for the destructor in the cMobilePhysics vtable.
 
 // GLOBAL: LEGORACERS2 0x533d58
 const float g_unk0x533d58 = 3.0f;

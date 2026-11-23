@@ -49,7 +49,7 @@ cRenderObject::~cRenderObject()
 void cRenderObject::Initialise()
 {
 	float dx;
-	sMatrix33 matrix;
+	Matrix matrix;
 
 	if (m_unk0x08 == 0 && m_name.m_name[0]) {
 		cModel* model = cModel::FUN_004a7d40(m_name.m_name, 1, m_flags & 1, 0);
@@ -215,7 +215,7 @@ Vector* cRenderObject::GetCentreOffset()
 // Atexit destructor of the static above, 0x4a9d80 (compiler-generated).
 
 // Rebuilds m_bounds from the model's box after a position or rotation change.
-inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src, const sMatrix33& p_matrix)
+inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src, const Matrix& p_matrix)
 {
 	for (int i = 0; i < 8; i++) {
 		p_bounds->m_corners[i] = p_src->m_corners[i];
@@ -283,7 +283,7 @@ void cRenderObject::SetPosition(int p_pos)
 
 	if (bounds) {
 		sModelBounds* src = m_unk0x08->m_bounds;
-		sMatrix33 matrix;
+		Matrix matrix;
 		matrix.FUN_004a4d30(&m_rot);
 		FUN_inline_UpdateBounds(bounds, src, matrix);
 	}
@@ -292,12 +292,12 @@ void cRenderObject::SetPosition(int p_pos)
 // FUNCTION: LEGORACERS2 0x4a9ff0
 void cRenderObject::SetOrientation(int p_rot)
 {
-	m_rot = *(const sQuat*) p_rot;
+	m_rot = *(const Quaternion*) p_rot;
 	sModelBounds* bounds = m_bounds;
 
 	if (bounds) {
 		sModelBounds* src = m_unk0x08->m_bounds;
-		sMatrix33 matrix;
+		Matrix matrix;
 		matrix.FUN_004a4d30(&m_rot);
 		FUN_inline_UpdateBounds(bounds, src, matrix);
 	}

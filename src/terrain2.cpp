@@ -86,7 +86,7 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 
 // A rotation from its vector part and w (the original builds the identity from a zero vector temporary,
 // as legobrick.cpp, hud.cpp and legocar.cpp do).
-struct sTerrainQuatC : public sQuat {
+struct sTerrainQuatC : public Quaternion {
 	sTerrainQuatC(const Vector& p_v, float p_w)
 	{
 		m_x = p_v.m_x;
@@ -342,7 +342,7 @@ void cTerrain2::InitialiseObject()
 		m_offset.m_x = (float) (m_tileW - 1) * m_tilesX * m_scaleX * 0.5f;
 		m_offset.m_z = (float) (m_tileH - 1) * m_tilesY * m_scaleZ * 0.5f;
 
-		sQuat* rot = cObject::m_unk0x54->GetRot();
+		Quaternion* rot = cObject::m_unk0x54->GetRot();
 		float w = rot->m_w;
 		int axisAligned = (w == 1.0f && FUN_inline_TerrainAbs(-rot->m_x) <= 0.0001f && FUN_inline_TerrainAbs(-rot->m_y) <= 0.0001f && FUN_inline_TerrainAbs(-rot->m_z) <= 0.0001f) ? 1 : 0;
 
@@ -375,7 +375,7 @@ void cTerrain2::InitialiseObject()
 
 // The out-of-line copy of cRenderObject's constructor (expanded in every other unit; modelinstance.h).
 // FUNCTION: LEGORACERS2 0x4c8e90
-cRenderObject::cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector& p_pos, const sQuat& p_rot, int p_flag)
+cRenderObject::cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector& p_pos, const Quaternion& p_rot, int p_flag)
 	: cUnk0x48Place(p_owner, p_name, p_pos, p_rot), cUnk0x48Draw(p_flag)
 {
 }

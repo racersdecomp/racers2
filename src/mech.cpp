@@ -98,7 +98,7 @@ void cLegoMechRacer::InitialiseObject()
 
 	unsigned int& flags = m_unk0x1f4->m_flags;
 	flags = flags & 0xffe0dfff | 0xc000;
-	FUN_004b9850(m_unk0x1f4->cMobileBody::m_unk0x08);
+	FUN_004b9850(m_unk0x1f4->cMobilePhysics::m_unk0x08);
 	m_unk0x90 = g_unk0x542af0;
 	m_unk0x1f8 = m_unk0x1f4->m_unk0x1e4;
 	m_unk0x1f8->m_mode = 1;
@@ -207,7 +207,7 @@ void cLegoMechRacer::FUN_00446380(int p_mode)
 // FUNCTION: LEGORACERS2 0x4463b0
 void cLegoMechRacer::VTable0x70()
 {
-	sQuat rot = *VTable0x58();
+	Quaternion rot = *VTable0x58();
 	m_unk0x1f4->SetForwardDirFromQuat(&rot);
 	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_unk0x1f4);
 	FUN_00446410();
@@ -311,12 +311,12 @@ void cLegoMechRacer::VTable0x5c(Vector* p_pos, int p_flag)
 
 // 0x43e710 (the code is identical to the 0x43e0e0 class's, which the linker folded: not annotated here)
 // FUNCTION: LEGORACERS2 0x43e710 FOLDED
-void cLegoMechRacer::VTable0x60(sQuat* p_rot, int p_flag)
+void cLegoMechRacer::VTable0x60(Quaternion* p_rot, int p_flag)
 {
 	m_unk0x1f4->FUN_inline_Body()->VTable0x24(p_rot);
 	if (p_flag) {
-		sQuat* dst = &m_unk0x158;
-		sQuat* rot = m_unk0x1f4->FUN_inline_Body()->VTable0x1c();
+		Quaternion* dst = &m_unk0x158;
+		Quaternion* rot = m_unk0x1f4->FUN_inline_Body()->VTable0x1c();
 		*dst = *rot;
 		dst->FUN_004a5500(m_unk0x13c);
 	}

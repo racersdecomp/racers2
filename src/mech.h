@@ -15,7 +15,7 @@
 // footstep voices and steps (cWalkerSkeleton's 0x30c / 0x33c), plus the AI object that owns it.
 // SIZE 0x3a0
 // VTABLE: LEGORACERS2 0x531708 cObject
-// VTABLE: LEGORACERS2 0x5316b8 cMobileBody
+// VTABLE: LEGORACERS2 0x5316b8 cMobilePhysics
 class cMechBody : public cWalkerSkeleton {
 public:
 	cMechBody(sSkeletonDesc* p_desc); // 0x445ec0

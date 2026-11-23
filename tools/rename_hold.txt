@@ -1,9 +1,6 @@
 # rename_apply.py --hold list (names2, notes/naming_pass.md section 3): class renames pending a type decision.
 # token  # reason
-cMobileBody        # -> cMobilePhysics: name only in comments; same entity (rename after the decision)
 sVec3              # -> Vector: name only in comments; vec3init.h's ctor-bearing vector is a second model of PS2 Vector
-sQuat              # -> Quaternion: name only in comments; light.h's ctor-bearing quaternion is a second model
-sMatrix33          # -> Matrix: name only in comments
 cCutscene          # -> cEventList (CLASH): eventlist.h cEventList has the same size 0xae0; merge (UNVERIFIED)
 cCinematicTarget   # -> cCinematicCamera (CLASH, tier C, 1 vote): ours is right (factory string), the pair is wrong
 # globals (names2 AB run): pairs with no evidence that moved a match-only .bss bucket

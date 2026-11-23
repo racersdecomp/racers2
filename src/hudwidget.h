@@ -241,7 +241,7 @@ public:
 	inline void Initialise();
 	inline void ShutDown();
 	inline void DestroyCar();
-	inline void SetNewCar(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a);
+	inline void SetNewCar(sHudModel* p_model, sHudVec3* p_pos, Quaternion* p_rot, int p_a);
 
 	int m_unk0x00;       // 0x00
 	int m_unk0x04;       // 0x04

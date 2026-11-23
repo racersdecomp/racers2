@@ -38,7 +38,7 @@ public:
 	void ShutDownObject();           // 0x46f670 shut down
 	void Render();           // 0x46f130 draw
 
-	sQuat m_rot;                   // 0x58 orientation of the sun
+	Quaternion m_rot;                   // 0x58 orientation of the sun
 	float m_maxFade;               // 0x68
 	float m_fade;                  // 0x6c
 	int m_texture[4];              // 0x70

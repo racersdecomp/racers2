@@ -392,7 +392,7 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 			break;
 		}
 
-		((cMobileBody*) ((char*) this + 0x58))->SetPos(&m_unk0x9e8);
+		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&m_unk0x9e8);
 		result = 1;
 	}
 
@@ -450,14 +450,14 @@ int cWeaponIcespikes::DropASpike()
 	m_unk0x9dc = b;
 	m_unk0x9dc.m_y = m_unk0x9dc.m_y - (g_unk0x53374c + g_unk0x533750);
 	m_unk0x9d8 = 0.0f;
-	((cMobileBody*) ((char*) this + 0x58))->SetPos(&m_unk0x9dc);
+	((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&m_unk0x9dc);
 
 	static sIceStaticVec Empty(0.0f, 0.0f, 0.0f);
 	static sIceStaticVec ForwardDir(0.0f, 0.0f, 1.0f);
 
-	sQuat rot;
+	Quaternion rot;
 	rot.CreateLineOfSightOri(ForwardDir, Empty, c, 0);
-	((cMobileBody*) ((char*) this + 0x58))->SetRot(&rot);
+	((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);
 	return 1;
 }
 

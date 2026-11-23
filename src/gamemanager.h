@@ -94,10 +94,10 @@ struct sControllerConfig {
 	void MapController(cControlSink* p_sink); // send the configuration to the sink
 
 	int m_unk0x00;           // 0x00
-	int m_mode;              // 0x04 1 or 3
+	eDeviceType m_mode;      // 0x04 chosen device: keyboard or joystick
 	int m_unk0x08;           // 0x08
 	int m_unk0x0c[2][2];     // 0x0c two pairs { kind, value }
-	int m_unk0x1c[9][2];     // 0x1c nine pairs, used when m_mode is 1
+	int m_unk0x1c[9][2];     // 0x1c nine pairs, used when m_mode is tKeyboard
 	int m_unk0x64[9][2];     // 0x64 nine pairs, used otherwise
 };
 
@@ -311,7 +311,7 @@ public:
 	void LoadWorld();
 	void DestroyWorld();
 	char* GetWorldName(int p_level);
-	void SetDefaultControllerMappings(sControllerConfig* p_config, int p_mode, int p_index);
+	void SetDefaultControllerMappings(sControllerConfig* p_config, eDeviceType p_mode, int p_index);
 	void PlayMusic(int p_a, int p_b);
 	void PlayBootVideos();
 	int FUN_0040a540(int p_set, int* p_language);
@@ -329,7 +329,7 @@ public:
 	void DestroyTrack();
 	// Unit 0x45e930 (not decompiled; the car / AI code calls them on the manager).
 	void RemoveFromShieldAnimator(class cRenderObject* p_model);
-	void FUN_0045edf0(int p_a, class cMobileBody* p_b, int p_c);
+	void FUN_0045edf0(int p_a, class cMobilePhysics* p_b, int p_c);
 	void FUN_0045ee30(int p_a);
 	void SetShieldAnimator(class cRenderObject* p_model, float p_a);
 	void AddToShieldAnimator(class cRenderObject* p_model, int p_a);

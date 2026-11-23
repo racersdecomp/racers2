@@ -28,10 +28,10 @@ inline float FUN_inline_Rand0()
 	return GetRandomWrapper()->m_float1.rand();
 }
 
-// The camera's body (cMobileBody base at +0x58), without the null test of a base-class conversion.
-inline cMobileBody* FUN_inline_SnowBody(cCamera* p_camera)
+// The camera's body (cMobilePhysics base at +0x58), without the null test of a base-class conversion.
+inline cMobilePhysics* FUN_inline_SnowBody(cCamera* p_camera)
 {
-	return (cMobileBody*) ((char*) p_camera + 0x58);
+	return (cMobilePhysics*) ((char*) p_camera + 0x58);
 }
 
 // Vector sum with the first operand copied by value (the original copies it into a temporary first).
@@ -105,6 +105,17 @@ inline float FUN_inline_GetSpriteSpin(cOverlay* p_sprite)
 	return *(float*) ((char*) p_sprite + 0x44);
 }
 
+
+// Slot 6 is 0x46d6f0 in the rain unit (the same code serves both classes).
+// FUNCTION: LEGORACERS2 0x46d6f0 FOLDED
+int cWorldSnowManager::VTable0x18(float p_time)
+{
+	int i;
+	for (i = 0; i < m_count; i++) {
+		m_snow[i]->VTable0x04();
+	}
+	return 0;
+}
 // FUNCTION: LEGORACERS2 0x46d7f0
 float sSnowSlot::FUN_0046d7f0()
 {
@@ -254,7 +265,7 @@ void cWorldSnow::Initialise()
 }
 
 // Third column of a matrix (the body's forward axis) by value.
-static inline sVec3C FUN_inline_Column2(const sMatrix33& p_m)
+static inline sVec3C FUN_inline_Column2(const Matrix& p_m)
 {
 	return sVec3C(p_m.m_m[0][2], p_m.m_m[1][2], p_m.m_m[2][2]);
 }
@@ -371,7 +382,7 @@ int cWorldSnow::VTable0x04()
 		float dy = delta.m_y;
 		float dz = delta.m_z;
 		float speed = FUN_inline_SnowLength(dx, dy, dz);
-		sMatrix33 m = *FUN_inline_SnowBody(m_owner)->GetMatrix();
+		Matrix m = *FUN_inline_SnowBody(m_owner)->GetMatrix();
 		sVec3C fwd = FUN_inline_Column2(m);
 
 		if (speed > 0.005f) {
@@ -454,7 +465,7 @@ void cWorldSnow::VTable0x0c(int p_a)
 {
 	if (0 < m_numFlakes) {
 		int i;
-		sMatrix33* matrix = FUN_inline_SnowBody(m_owner)->GetMatrix();
+		Matrix* matrix = FUN_inline_SnowBody(m_owner)->GetMatrix();
 		sSnowVec3C ahead(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		ahead *= 25.0f;
 		Vector center = FUN_inline_SnowAdd(*FUN_inline_SnowBody(m_owner)->GetPos(), ahead);
@@ -466,7 +477,7 @@ void cWorldSnow::VTable0x0c(int p_a)
 		}
 
 		if (m_intensity > 0.0f) {
-			sQuat identity;
+			Quaternion identity;
 			(Vector&) identity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
 			g_renderer->VTable0x2c(&identity, &sSnowVec3C(0.0f, 0.0f, 0.0f));
@@ -616,17 +627,6 @@ void cWorldSnowManager::InitialiseObject()
 			snow->Initialise();
 		}
 	}
-}
-
-// Slot 6 is 0x46d6f0 in the rain unit (the same code serves both classes).
-// FUNCTION: LEGORACERS2 0x46d6f0 FOLDED
-int cWorldSnowManager::VTable0x18(float p_time)
-{
-	int i;
-	for (i = 0; i < m_count; i++) {
-		m_snow[i]->VTable0x04();
-	}
-	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x46ead0 FOLDED

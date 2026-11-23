@@ -14,9 +14,9 @@ static const float g_skeletonPi = 3.1415927f;
 
 #ifndef FUN_INLINE_QUAT4
 #define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
-inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
+inline Quaternion FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
 {
-	sQuat q;
+	Quaternion q;
 	q.m_x = p_x;
 	q.m_y = p_y;
 	q.m_z = p_z;
@@ -27,9 +27,9 @@ inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
 
 // A rotation from a vector part and w (file-local; 0x4c1f50 builds the identity with it: the vector
 // temporary's x, y, z are copied through, w goes through the quaternion temporary).
-inline sQuat FUN_inline_QuatVW(const Vector& p_v, float p_w)
+inline Quaternion FUN_inline_QuatVW(const Vector& p_v, float p_w)
 {
-	sQuat q;
+	Quaternion q;
 	q.m_x = p_v.m_x;
 	q.m_y = p_v.m_y;
 	q.m_z = p_v.m_z;
@@ -129,6 +129,13 @@ int cSkeleton::VTable0x50()
 	return sizeof(cSkeleton);
 }
 
+// PS2 cSkeleton::GetCameraMode (global): out of line, so it folds with cCar's into 0x4c8150 (car unit).
+// FUNCTION: LEGORACERS2 0x4c8150 FOLDED
+int cSkeleton::VTable0x40()
+{
+	return 2;
+}
+
 // FUNCTION: LEGORACERS2 0x4c1f50
 void cSkeleton::InitialiseObject()
 {
@@ -175,15 +182,15 @@ void cSkeleton::InitialiseObject()
 
 	if (m_unk0x198 > 0) {
 		cBone* root = &m_unk0x194[m_unk0x198];
-		sMatrix33 matrix;
+		Matrix matrix;
 		matrix.FUN_004a4d30(&root->m_worldRot);
 		sVec3F axis(matrix.m_m[0][0], matrix.m_m[1][0], matrix.m_m[2][0]);
 
-		sQuat parentInv = root->m_parent->m_worldRot;
+		Quaternion parentInv = root->m_parent->m_worldRot;
 		parentInv.m_x = -parentInv.m_x;
 		parentInv.m_y = -parentInv.m_y;
 		parentInv.m_z = -parentInv.m_z;
-		sMatrix33 parentMatrix;
+		Matrix parentMatrix;
 		parentMatrix.FUN_004a4d30(&parentInv);
 		axis.FUN_004a4e00(parentMatrix);
 
@@ -211,7 +218,7 @@ void cSkeleton::RefreshSkeletonForNewFrame()
 {
 	cBone* bones = m_unk0x194;
 	Vector offset = bones[0].m_offset;
-	sQuat rot = bones[0].m_rot;
+	Quaternion rot = bones[0].m_rot;
 	offset += m_unk0x1ec;
 	bones[0].m_worldRot = rot;
 	bones[0].m_worldPos = offset;
@@ -228,7 +235,7 @@ void cSkeleton::RefreshSkeletonForNewFrame()
 				rot = parent->m_worldRot;
 				pos = parent->m_worldPos;
 			}
-			sMatrix33 matrix;
+			Matrix matrix;
 			matrix.FUN_004a4d30(&rot);
 			offset.FUN_004a4e00(matrix);
 			offset += pos;
@@ -270,7 +277,7 @@ int cSkeleton::VTable0x20()
 			m_unk0x18c &= ~0x20000;
 		}
 
-		return cMobileBody::StandardUpdatePhysics();
+		return cMobilePhysics::StandardUpdatePhysics();
 	}
 
 	if (!(m_unk0x18c & 0x10000)) {
@@ -280,10 +287,10 @@ int cSkeleton::VTable0x20()
 		m_unk0x294 = 0;
 	}
 
-	cMobileBody* body = FUN_inline_MobileBody();
+	cMobilePhysics* body = FUN_inline_MobileBody();
 	Vector pos = *body->GetPos();
 	Vector vel = m_unk0x1f8;
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(body->GetRot());
 	vel.FUN_004a4e00(matrix);
 	float s = g_unk0x5790d4;
@@ -295,12 +302,22 @@ int cSkeleton::VTable0x20()
 	return 1;
 }
 
+// FUNCTION: LEGORACERS2 0x4c26c0
+int cSkeleton::VTable0x24()
+{
+	if (!(m_unk0x18c & 0x400)) {
+		return StandardPreparePhysics();
+	}
+
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4c26e0
 void cSkeleton::HeadOverride(int p_a)
 {
 	if (m_unk0x198 >= 0) {
 		if (p_a) {
-			sQuat q;
+			Quaternion q;
 			(Vector&) q = sVec3F(0.0f, 0.0f, 0.0f);
 			q.m_w = 1.0f;
 			m_unk0x1bc = q;
@@ -310,16 +327,6 @@ void cSkeleton::HeadOverride(int p_a)
 		}
 		m_unk0x1b4 = 0;
 	}
-}
-
-// FUNCTION: LEGORACERS2 0x4c26c0
-int cSkeleton::VTable0x24()
-{
-	if (!(m_unk0x18c & 0x400)) {
-		return StandardPreparePhysics();
-	}
-
-	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c2770
@@ -337,24 +344,24 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 
 	cBone* root = &m_unk0x194[m_unk0x198];
 	cBone* parent = &m_unk0x194[root->m_parentIndex];
-	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
+	cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
 
 	Vector target = m_unk0x19c;
 	target -= *body->GetPos();
 
-	sQuat inv = *body->GetRot();
+	Quaternion inv = *body->GetRot();
 	inv.m_x = -inv.m_x;
 	inv.m_y = -inv.m_y;
 	inv.m_z = -inv.m_z;
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(&inv);
 	target.FUN_004a4e00(matrix);
 
-	sQuat result;
+	Quaternion result;
 	*(Vector*) &result = FUN_inline_Vec3(0, 0, 0);
 	result.m_w = 1.0f;
 
-	sQuat parentInv = parent->m_worldRot;
+	Quaternion parentInv = parent->m_worldRot;
 	parentInv.m_x = -parentInv.m_x;
 	parentInv.m_y = -parentInv.m_y;
 	parentInv.m_z = -parentInv.m_z;
@@ -377,8 +384,8 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 
 		float t = m_unk0x1cc;
 		if (t < 1.0f) {
-			sQuat from = root->m_rot;
-			sQuat last = m_unk0x1bc;
+			Quaternion from = root->m_rot;
+			Quaternion last = m_unk0x1bc;
 			result.LinearInterpolatation(from, last, t);
 			m_unk0x1cc = p_time + m_unk0x1cc;
 		}
@@ -391,8 +398,8 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 		if (m_unk0x1cc < 0.0f) {
 			m_unk0x1cc = 0.0f;
 		}
-		sQuat last = m_unk0x1bc;
-		sQuat current = result;
+		Quaternion last = m_unk0x1bc;
+		Quaternion current = result;
 		result.LinearInterpolatation(last, current, m_unk0x1cc);
 	}
 
@@ -413,24 +420,24 @@ struct sSkelVec3 : public Vector {
 	}
 };
 
-static inline void FUN_inline_SkelSetColumn(sMatrix33& p_m, int p_c, const Vector& p_v)
+static inline void FUN_inline_SkelSetColumn(Matrix& p_m, int p_c, const Vector& p_v)
 {
 	p_m.FUN_inline_SetColumn(p_c, p_v.m_x, p_v.m_y, p_v.m_z);
 }
 
 // FUNCTION: LEGORACERS2 0x4c2b60
-void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, sQuat* p_rot)
+void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot)
 {
-	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
+	cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
 
-	sQuat bodyRot = *body->GetRot();
+	Quaternion bodyRot = *body->GetRot();
 	cBone* root = &m_unk0x194[m_unk0x198];
-	sQuat boneRot = root->m_worldRot;
-	sQuat combined = bodyRot;
+	Quaternion boneRot = root->m_worldRot;
+	Quaternion combined = bodyRot;
 	combined.FUN_004a5500(boneRot);
 
 	Vector offset = root->m_worldPos;
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(&bodyRot);
 	offset.FUN_004a4e00(matrix);
 	Vector* pos = body->GetPos();
@@ -438,7 +445,7 @@ void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, sQuat* p_rot)
 	offset.m_y += pos->m_y;
 	offset.m_z += pos->m_z;
 
-	sMatrix33 m;
+	Matrix m;
 	m.FUN_004a4d30(&combined);
 	sSkelVec3 c0(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
 	sSkelVec3 c1(m.m_m[0][1], m.m_m[1][1], m.m_m[2][1]);
@@ -447,7 +454,7 @@ void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, sQuat* p_rot)
 	FUN_inline_SkelSetColumn(m, 0, c1);
 	FUN_inline_SkelSetColumn(m, 1, c0);
 	FUN_inline_SkelSetColumn(m, 2, c2);
-	sQuat q;
+	Quaternion q;
 	q.FUN_004a55f0(m);
 
 	*p_pos = offset;

@@ -37,7 +37,7 @@ struct sWaterSheetDesc {
 	sFileName m_unk0x34;  // 0x34 the texture (the first layer)
 	sFileName m_unk0xb4;  // 0xb4 the second texture (reflection?), empty = none
 	Vector m_pos;      // 0x134
-	sQuat m_rot;      // 0x140
+	Quaternion m_rot;      // 0x140
 	int m_unk0x150;   // 0x150 grid width (log2 + 3 after construction: then 1 << that)
 	int m_unk0x154;   // 0x154 grid height
 	float m_unk0x158; // 0x158

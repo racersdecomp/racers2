@@ -2,6 +2,7 @@
 #include "app.h"
 #include "mobilebody.h"
 #include "surfacemanager.h"
+#include "worldproperties.h"
 
 #include <math.h>
 
@@ -11,16 +12,16 @@ class cVec3Static : public Vector {
 public:
 	~cVec3Static() {}
 };
-class cMatrix33Static : public sMatrix33 {
+class cMatrix33Static : public Matrix {
 public:
 	~cMatrix33Static() {}
 };
-class cQuatStatic : public sQuat {
+class cQuatStatic : public Quaternion {
 public:
 	~cQuatStatic() {}
 };
 
-// Unit 0x4a5e60 - 0x4a7230: the rigid body class cMobileBody, the physics constants it uses
+// Unit 0x4a5e60 - 0x4a7230: the rigid body class cMobilePhysics, the physics constants it uses
 // and a few cUnk0x54 functions that work on it. cWorldProperties (0x4a7190, which sets the
 // gravity) is in worldproperties.cpp.
 //
@@ -77,7 +78,7 @@ void FUN_004a6020(float p_gravity)
 float g_unk0x5790d4 = 1.0f / (float) (int) g_unk0x579140; // frame time step
 
 // FUNCTION: LEGORACERS2 0x4a6070
-cMobileBody::cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc) : cUnk0x54(p_owner, (sPlacementDesc*) p_desc)
+cMobilePhysics::cMobilePhysics(cObject* p_owner, sUnk0x535398Desc* p_desc) : cUnk0x54(p_owner, (sPlacementDesc*) p_desc)
 {
 	m_unk0xa0 = 0;
 	m_unk0xa1 = 0;
@@ -118,7 +119,7 @@ struct sMbVec3 : public Vector {
 		m_z = p_z;
 	}
 };
-struct sMbQuat : public sQuat {
+struct sMbQuat : public Quaternion {
 	sMbQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -127,7 +128,7 @@ struct sMbQuat : public sQuat {
 };
 
 // FUNCTION: LEGORACERS2 0x4a61d0
-void cMobileBody::InitMobilePhysics(cObject* p_owner)
+void cMobilePhysics::InitMobilePhysics(cObject* p_owner)
 {
 	sMbVec3 zero(0.0f, 0.0f, 0.0f);
 	m_unk0x0c &= ~2;
@@ -171,7 +172,7 @@ void cUnk0x54::SetPos(const Vector* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4a63f0
-void cUnk0x54::SetRot(const sQuat* p_rot)
+void cUnk0x54::SetRot(const Quaternion* p_rot)
 {
 	m_rot = *p_rot;
 	m_matrix.FUN_004a4d30(&m_rot);
@@ -194,15 +195,15 @@ void cUnk0x54::VTable0x0c(sSurface* p_out, int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6480
-void cMobileBody::StoreCurrentInvI()
+void cMobilePhysics::StoreCurrentInvI()
 {
-	sMatrix33 tmp;
+	Matrix tmp;
 	tmp.FUN_004a52c0(m_unk0x114, m_matrix);
 	m_unk0xd8.GetMatMul(m_matrix, tmp);
 }
 
 // FUNCTION: LEGORACERS2 0x4a64c0
-void cMobileBody::UpdateVelAndw()
+void cMobilePhysics::UpdateVelAndw()
 {
 	float invMass = m_unk0x124;
 	Vector& ang = m_unk0xb4;
@@ -250,10 +251,10 @@ static inline void FUN_inline_MbScaled(Vector& p_d, const Vector& p_v, float p_s
 }
 
 // FUNCTION: LEGORACERS2 0x4a6620
-int cMobileBody::StandardPreparePhysics()
+int cMobilePhysics::StandardPreparePhysics()
 {
 	if (m_unk0xa4) {
-		return ((int (__fastcall*)(cMobileBody*)) FUN_00473140)(this); // match-only: thiscall-like call of the folded `return 0` body (this stays in ecx)
+		return ((int (__fastcall*)(cMobilePhysics*)) FUN_00473140)(this); // match-only: thiscall-like call of the folded `return 0` body (this stays in ecx)
 	}
 	FUN_inline_MbScaled(m_unk0x108, m_unk0xb4, g_unk0x579118);
 	FUN_inline_MbScaled(m_unk0xfc, m_unk0xa8, g_unk0x579118);
@@ -266,7 +267,7 @@ int cMobileBody::StandardPreparePhysics()
 }
 
 // FUNCTION: LEGORACERS2 0x4a6710
-void cMobileBody::FUN_004a6710()
+void cMobilePhysics::FUN_004a6710()
 {
 	if ((m_unk0x0c & 2) && m_unk0xc0.FUN_inline_LengthSqZyx() < 0.01f && m_unk0xcc.FUN_inline_LengthSqZyx() < 0.5f) {
 		unsigned int& flags = m_owner->m_flags;
@@ -286,7 +287,7 @@ static inline void FUN_inline_MbAddScaled(Vector& p_d, const Vector& p_v, float 
 }
 
 // A quaternion from its vector part and w, and its scaling (file-local inlines of 0x4a67b0).
-struct sMbStepQuat : public sQuat {
+struct sMbStepQuat : public Quaternion {
 	sMbStepQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -303,10 +304,10 @@ struct sMbStepQuat : public sQuat {
 };
 
 // FUNCTION: LEGORACERS2 0x4a67b0
-int cMobileBody::StandardUpdatePhysics()
+int cMobilePhysics::StandardUpdatePhysics()
 {
 	if (m_unk0xa4) {
-		return ((int (__fastcall*)(cMobileBody*)) FUN_00473140)(this); // match-only: thiscall-like call of the folded `return 0` body (this stays in ecx)
+		return ((int (__fastcall*)(cMobilePhysics*)) FUN_00473140)(this); // match-only: thiscall-like call of the folded `return 0` body (this stays in ecx)
 	}
 	FUN_004a6710();
 	unsigned int& ownerFlags = m_owner->m_flags;
@@ -352,7 +353,7 @@ int cMobileBody::StandardUpdatePhysics()
 // FUNCTION: LEGORACERS2 0x4a6a60
 void cUnk0x54::TryToSleep()
 {
-	cMobileBody* self = (cMobileBody*) this;
+	cMobilePhysics* self = (cMobilePhysics*) this;
 	if (self->Body0x08()) {
 		if (self->m_unk0xc0.FUN_inline_LengthSqZyx() <= g_unk0x535384) {
 			float spin = self->m_unk0xcc.FUN_inline_LengthSqZyx();
@@ -374,23 +375,23 @@ void cUnk0x54::TryToSleep()
 // FUNCTION: LEGORACERS2 0x4a6bb0
 void cUnk0x54::FUN_004a6bb0(cUnk0x54* p_other, int p_flag)
 {
-	cMobileBody* self = (cMobileBody*) this;
+	cMobilePhysics* self = (cMobilePhysics*) this;
 	if (p_flag == 0) {
 		self->m_unk0x7c = *self->GetPos();
 		self->m_unk0x88 = *self->GetRot();
 		self->m_unk0x98 = self->m_unk0x9c;
 		int id = p_other->VTable0x04();
-		self->m_unk0xa4 = (cMobileBody*) p_other;
+		self->m_unk0xa4 = (cMobilePhysics*) p_other;
 		self->m_unk0x9c = id;
 		return;
 	}
-	self->m_unk0xa4 = (cMobileBody*) p_other;
+	self->m_unk0xa4 = (cMobilePhysics*) p_other;
 }
 
 // FUNCTION: LEGORACERS2 0x4a6c30
 void cUnk0x54::UnlinkFromParentPhysics(int p_flag)
 {
-	cMobileBody* self = (cMobileBody*) this;
+	cMobilePhysics* self = (cMobilePhysics*) this;
 	if (p_flag == 0) {
 		self->m_pos = *self->GetPos();
 		self->m_rot = *self->GetRot();
@@ -410,14 +411,14 @@ void cUnk0x54::UnlinkFromParentPhysics(int p_flag)
 		self->m_unk0xb4 = sMbVec3(0.0f, 0.0f, 0.0f);
 		self->StoreCurrentInvI();
 
-		cMobileBody* source = (cMobileBody*) self->VTable0x28();
+		cMobilePhysics* source = (cMobilePhysics*) self->VTable0x28();
 		if (!source->VTable0x00(0)) {
 			self->m_unk0xcc = sMbVec3(0.0f, 0.0f, 0.0f);
 		}
 		else {
 			self->m_unk0xcc = source->m_unk0xcc;
 		}
-		sMatrix33 inverse;
+		Matrix inverse;
 		inverse.Invert(self->m_unk0xd8);
 		self->m_unk0xb4 = self->m_unk0xcc;
 		self->m_unk0xb4.FUN_004a4e00(inverse);
@@ -428,7 +429,7 @@ void cUnk0x54::UnlinkFromParentPhysics(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6e00
-Vector* cMobileBody::FUN_004a6e00()
+Vector* cMobilePhysics::FUN_004a6e00()
 {
 	// Statics with a (trivial) destructor: guard bit + atexit stub (0x4a6eb0).
 	Vector rel = m_unk0x7c;
@@ -445,13 +446,13 @@ Vector* cMobileBody::FUN_004a6e00()
 // FUNCTION: LEGORACERS2 0x4a6ec0
 void cUnk0x54::GetRelativeAttachedPos(Vector* p_out)
 {
-	cMobileBody* self = (cMobileBody*) this;
+	cMobilePhysics* self = (cMobilePhysics*) this;
 	*p_out = self->m_unk0x7c;
 	p_out->FUN_004a4e00(*self->m_unk0xa4->GetMatrix());
 }
 
 // FUNCTION: LEGORACERS2 0x4a6f00
-void cMobileBody::GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out)
+void cMobilePhysics::GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out)
 {
 	Vector r;
 	if (!m_unk0xa4->VTable0x00(0)) {
@@ -461,7 +462,7 @@ void cMobileBody::GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out)
 		*p_out = r;
 		return;
 	}
-	cMobileBody* parent = m_unk0xa4;
+	cMobilePhysics* parent = m_unk0xa4;
 	r = *p_rel;
 	r.FUN_004a4e00(*parent->GetMatrix());
 	// p_out = parent velocity + parent angular velocity x r
@@ -476,7 +477,7 @@ void cMobileBody::GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4a6ff0
-sMatrix33* cMobileBody::GetAttachedMat()
+Matrix* cMobilePhysics::GetAttachedMat()
 {
 	static cMatrix33Static s_matrix; // atexit stub 0x4a7030
 	s_matrix.FUN_004a4d30(GetAttachedQ());
@@ -484,28 +485,28 @@ sMatrix33* cMobileBody::GetAttachedMat()
 }
 
 // FUNCTION: LEGORACERS2 0x4a7040
-sQuat* cMobileBody::GetAttachedQ()
+Quaternion* cMobilePhysics::GetAttachedQ()
 {
 	static cQuatStatic s_rot; // atexit stub 0x4a70b0
-	*(sQuat*) &s_rot = *m_unk0xa4->GetRot();
+	*(Quaternion*) &s_rot = *m_unk0xa4->GetRot();
 	s_rot.FUN_004a5500(m_unk0x88);
 	return &s_rot;
 }
 
 // FUNCTION: LEGORACERS2 0x4a70c0
-void cMobileBody::SetAttachedPos(const Vector* p_pos)
+void cMobilePhysics::SetAttachedPos(const Vector* p_pos)
 {
 	Vector* pos = &m_unk0x7c;
 	*pos = *p_pos;
 	*pos -= *m_unk0xa4->GetPos();
-	sMatrix33 parentMatrix;
+	Matrix parentMatrix;
 	parentMatrix.FUN_004a4d30(m_unk0xa4->GetRot());
 	pos->TransposedMatMul(parentMatrix);
 }
 
 // Conjugate of p_in written to p_out, returning p_out. 0x4a7130 passes the same quaternion as both: the two
 // references are not known to be one object, so the copy of w onto itself stays in the code as in the original.
-static inline sQuat& FUN_inline_Conjugate(sQuat& p_out, const sQuat& p_in)
+static inline Quaternion& FUN_inline_Conjugate(Quaternion& p_out, const Quaternion& p_in)
 {
 	p_out.m_x = -p_in.m_x;
 	p_out.m_y = -p_in.m_y;
@@ -515,9 +516,38 @@ static inline sQuat& FUN_inline_Conjugate(sQuat& p_out, const sQuat& p_in)
 }
 
 // FUNCTION: LEGORACERS2 0x4a7130
-void cMobileBody::FUN_004a7130(const sQuat* p_rot)
+void cMobilePhysics::FUN_004a7130(const Quaternion* p_rot)
 {
 	m_unk0x88 = *m_unk0xa4->GetRot();
 	FUN_inline_Conjugate(m_unk0x88, m_unk0x88).FUN_004a5500(*p_rot);
 }
 
+// cWorldProperties and its factory (formerly worldproperties.cpp): the original keeps them at the end of this unit
+// (0x4a7190..0x4a7200, .data 0x549bc0 after this unit's 0x549bb4; PS2 Rigid Physics).
+// FUNCTION: LEGORACERS2 0x4a7190
+cWorldProperties::cWorldProperties(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+{
+	FUN_004a6020(((sWorldPropertiesDesc*) p_desc)->m_gravity);
+}
+
+// Factory registered under the class name; its vtable is at 0x53543c.
+// VTABLE: LEGORACERS2 0x53543c
+class cRegisterWorldProperties : public cObjectFactory {
+public:
+	cRegisterWorldProperties() : cObjectFactory("cWorldProperties") {}
+
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+};
+
+// Built by compiler-generated static initialisers at 0x4a71d0 / 0x4a71e0.
+// GLOBAL: LEGORACERS2 0x579148
+cRegisterWorldProperties g_worldPropertiesFactory;
+
+// GLOBAL: LEGORACERS2 0x549bc0
+cObjectFactory* g_unk0x549bc0 = &g_worldPropertiesFactory;
+
+// FUNCTION: LEGORACERS2 0x4a7200
+cObject* cRegisterWorldProperties::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+{
+	return new cWorldProperties(p_desc);
+}

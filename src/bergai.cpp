@@ -81,7 +81,7 @@ void cLegoBergRacer::InitialiseObject()
 	*(int*) ((char*) m_body + 0xf4) = m_unk0x60;
 	unsigned int* flags = &m_body->m_flags;
 	*flags = (*flags & 0xffe0dfff) | 0xc000;
-	FUN_004b9850(m_body->cMobileBody::m_unk0x08);
+	FUN_004b9850(m_body->cMobilePhysics::m_unk0x08);
 	{
 		String24 name(g_unk0x542298);
 		m_unk0x90 = name;
@@ -161,7 +161,7 @@ void cLegoBergRacer::FUN_0043e480(int p_state)
 // FUNCTION: LEGORACERS2 0x43e4a0
 void cLegoBergRacer::VTable0x70()
 {
-	sQuat rot = *VTable0x58();
+	Quaternion rot = *VTable0x58();
 	m_body->SetForwardDirFromQuat(&rot);
 	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_body);
 	FUN_0043e500();
@@ -230,11 +230,11 @@ void cLegoBergRacer::ModeRunning(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43e710 FOLDED
-void cLegoBergRacer::VTable0x60(sQuat* p_rot, int p_update)
+void cLegoBergRacer::VTable0x60(Quaternion* p_rot, int p_update)
 {
 	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x24(p_rot);
 	if (p_update) {
-		(sQuat&) m_unk0x158 = *((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x1c();
+		(Quaternion&) m_unk0x158 = *((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x1c();
 		m_unk0x158.FUN_004a5500(m_unk0x13c);
 	}
 }

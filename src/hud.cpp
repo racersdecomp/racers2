@@ -130,7 +130,7 @@ const char* g_unk0x53fc4c = "Game Data\\HUD\\Bonus Games\\map.tga";
 // The placement temporary: its last field is stored as an integer zero in the original (the cached zero
 // register, not an immediate), as in car.cpp's sCarPlacementDesc. match-only (notes/match_only_inventory.md)
 struct sHudPlacementC : public sPlacementDesc {
-	sHudPlacementC(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, int p_c)
+	sHudPlacementC(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, int p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -140,7 +140,7 @@ struct sHudPlacementC : public sPlacementDesc {
 	}
 };
 
-struct sHudQuatC : public sQuat {
+struct sHudQuatC : public Quaternion {
 	sHudQuatC(const Vector& p_v, float p_w)
 	{
 		Vector::operator=(p_v);
@@ -526,7 +526,7 @@ cGreenHudArrowThing::cGreenHudArrowThing(cTypeId p_type, sGeneralMobileDesc* p_d
 // 0x42f3a0: scalar deleting destructor of cUnk0x5308d0 (the inline destructor is part of it).
 
 // FUNCTION: LEGORACERS2 0x42f1d0
-int cMobileBody::VTable0x44(Vector* p_pos, sQuat* p_rot)
+int cMobilePhysics::VTable0x44(Vector* p_pos, Quaternion* p_rot)
 {
 	*p_pos = m_unk0x5c;
 	*p_rot = m_unk0x68;
@@ -534,7 +534,7 @@ int cMobileBody::VTable0x44(Vector* p_pos, sQuat* p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x42f210
-int cMobileBody::VTable0x00(int p_a)
+int cMobilePhysics::VTable0x00(int p_a)
 {
 	if (!p_a) {
 		return 1;
@@ -543,13 +543,13 @@ int cMobileBody::VTable0x00(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x42f230
-int cMobileBody::VTable0x04()
+int cMobilePhysics::VTable0x04()
 {
 	return m_unk0x9c;
 }
 
 // FUNCTION: LEGORACERS2 0x42f240
-void cMobileBody::VTable0x4c()
+void cMobilePhysics::VTable0x4c()
 {
 	Vector zero;
 	zero.m_x = 0.0f;
@@ -1445,14 +1445,14 @@ static inline void FUN_inline_ChaseOffset(Vector* p_offset, int p_setting)
 	}
 }
 
-// The cMobileBody part (+0x58) of a game object, as a byte-offset cast: the original makes no null test here.
-static inline cMobileBody* FUN_inline_Mobile(void* p_object)
+// The cMobilePhysics part (+0x58) of a game object, as a byte-offset cast: the original makes no null test here.
+static inline cMobilePhysics* FUN_inline_Mobile(void* p_object)
 {
-	return (cMobileBody*) ((char*) p_object + 0x58);
+	return (cMobilePhysics*) ((char*) p_object + 0x58);
 }
 
 // Sets column p_c of a matrix from a vector (the copies go through float locals, i.e. the FPU).
-static inline void FUN_inline_SetColumn(sMatrix33& p_m, int p_c, const Vector& p_v)
+static inline void FUN_inline_SetColumn(Matrix& p_m, int p_c, const Vector& p_v)
 {
 	float x = p_v.m_x;
 	float y = p_v.m_y;
@@ -1472,7 +1472,7 @@ inline float FUN_inline_HudLen3(float p_x, double p_y, double p_z)
 // FUNCTION: LEGORACERS2 0x4310a0
 void cHUD::UpdateCPArrow(float p_time)
 {
-	sMatrix33 camMatrix;
+	Matrix camMatrix;
 	Vector* pos;
 	Vector camPos;
 	if (g_unk0x554470->m_unk0x17c->m_active & 0x400) {
@@ -1487,7 +1487,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	// What the arrow points at: delta is the vector to it, targetPos / targetMatrix its placement.
 	Vector delta;
 	Vector targetPos;
-	sMatrix33 targetMatrix;
+	Matrix targetMatrix;
 	float dist;
 	int targetIndex;
 	float threshold;
@@ -1715,13 +1715,13 @@ void cHUD::UpdateCPArrow(float p_time)
 		right = sVec3C(forward.m_z, 0.0f, -forward.m_x);
 	}
 
-	sMatrix33 orientation;
+	Matrix orientation;
 	FUN_inline_SetColumn(orientation, 0, right);
 	FUN_inline_SetColumn(orientation, 1, up);
 	FUN_inline_SetColumn(orientation, 2, forward);
-	sQuat rotation;
+	Quaternion rotation;
 	rotation.FUN_004a55f0(orientation);
-	sQuat current = *FUN_inline_Mobile(pCPArrow)->GetRot();
+	Quaternion current = *FUN_inline_Mobile(pCPArrow)->GetRot();
 	rotation.LinearInterpolatation(current, rotation, 0.9f);
 	if (bob) {
 		Vector offset;
@@ -1729,7 +1729,7 @@ void cHUD::UpdateCPArrow(float p_time)
 		offset.m_y = 0.0f;
 		m_unk0x1a4 = g_unk0x530748 * p_time + m_unk0x1a4;
 		offset.m_z = (float) sin(m_unk0x1a4) * bobSize;
-		sMatrix33 bobMatrix;
+		Matrix bobMatrix;
 		bobMatrix.FUN_004a4d30(&rotation);
 		offset.FUN_004a4e00(bobMatrix);
 		arrowPos.m_x = offset.m_x + arrowPos.m_x;
@@ -2203,7 +2203,7 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_dis
 		delta.m_x = delta.m_x - camPos->m_x;
 		delta.m_y = delta.m_y - camPos->m_y;
 		delta.m_z = delta.m_z - camPos->m_z;
-		sMatrix33 transposed;
+		Matrix transposed;
 		transposed.Transpose(*(*m_unk0x6c).GetMatrix());
 		Vector local = delta;
 		local.FUN_004a4e00(transposed);
@@ -2404,7 +2404,7 @@ void cGreenHudArrowThing::Render()
 				FUN_00433400(0);
 				Vector* centre = &m_unk0x48->m_bounds->m_centre;
 				Vector saved = *centre;
-				sMatrix33 matrix;
+				Matrix matrix;
 				matrix.FUN_004a4d30(&gpCurrentCamera->m_rot);
 				Vector dir = sVec3C(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
 				Vector pos = gpCurrentCamera->m_pos;

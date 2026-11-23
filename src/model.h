@@ -252,8 +252,8 @@ public:
 	virtual void VTable0x20(int p_flag) = 0; // (7) clear the buffers? (0x4a3 movie player)
 	virtual void VTable0x24() = 0;
 	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c(sQuat* p_rot, Vector* p_pos) = 0; // set the world transform
-	virtual void VTable0x30(sMatrix33* p_matrix, Vector* p_pos) = 0; // set the world transform from a matrix
+	virtual void VTable0x2c(Quaternion* p_rot, Vector* p_pos) = 0; // set the world transform
+	virtual void VTable0x30(Matrix* p_matrix, Vector* p_pos) = 0; // set the world transform from a matrix
 	virtual void VTable0x34() = 0;
 	virtual void VTable0x38() = 0;
 	virtual void VTable0x3c(Vector* p_pos, float p_radius, int p_unk, int* p_result) = 0;
@@ -331,7 +331,7 @@ public:
 	virtual int VTable0x15c(cFile* p_file, cModel* p_model, int p_tag, int p_size, int p_unique, int p_unk) = 0; // load a model chunk (P2G0) in the renderer's format
 	virtual void VTable0x160(cModel* p_model) = 0; // forget a model that is being destroyed
 	virtual int VTable0x164(int p_a, int p_group, int p_mesh) = 0;
-	virtual void VTable0x168(int p_slot, const sMatrix33* p_matrix, const Vector* p_offset) = 0; // set a texture transform (cDisplay::VTable0x168)
+	virtual void VTable0x168(int p_slot, const Matrix* p_matrix, const Vector* p_offset) = 0; // set a texture transform (cDisplay::VTable0x168)
 	virtual void VTable0x16c() = 0;
 	virtual void VTable0x170() = 0;
 	virtual void VTable0x174() = 0;
@@ -664,7 +664,7 @@ struct sBlendVertex {
 // SIZE 0x48
 struct sSkinBone {
 	char m_unk0x00[0x2c]; // 0x00
-	sQuat m_rot;          // 0x2c
+	Quaternion m_rot;          // 0x2c
 	Vector m_pos;          // 0x3c
 };
 
@@ -771,7 +771,7 @@ public:
 	cUnk0x48Sub* m_unk0x04;    // 0x04
 	cModel* m_model;           // 0x08
 	char m_unk0x0c[0x80];      // 0x0c
-	sQuat m_rot;               // 0x8c
+	Quaternion m_rot;               // 0x8c
 	Vector m_pos;               // 0x9c
 	int m_unk0xa8;             // 0xa8 material override, -1 = none
 	sUnk0x08 m_unk0xac;        // 0xac layer override, m_unk0x00 == -1 = none

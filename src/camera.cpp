@@ -94,7 +94,7 @@ sMobilePlaceInit g_unk0x679eb8 = sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f,
 
 // FUNCTION: LEGORACERS2 0x4b9e40
 cCamera::cCamera(sCameraDesc* p_desc)
-	: cObject(3, (sObjectDesc*) p_desc, (cUnk0x54*) (cMobileBody*) this), cMobileBody(this, (sUnk0x535398Desc*) &g_unk0x679eb8),
+	: cObject(3, (sObjectDesc*) p_desc, (cUnk0x54*) (cMobilePhysics*) this), cMobilePhysics(this, (sUnk0x535398Desc*) &g_unk0x679eb8),
 	  m_unk0x180(0), m_pos(p_desc->m_pos), m_rot(p_desc->m_rot), m_unk0x1c8(0), m_unk0x1cc(1), m_unk0x318(1),
 	  m_unk0x34c(0)
 {
@@ -118,12 +118,6 @@ cCamera::cCamera(sCameraDesc* p_desc)
 int cCamera::VTable0x50()
 {
 	return sizeof(cCamera);
-}
-
-// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
-int cCamera::VTable0x40()
-{
-	return 3;
 }
 
 // FUNCTION: LEGORACERS2 0x4ba120
@@ -189,7 +183,7 @@ void cCamera::Use()
 	gpCurrentCamera = this;
 	SetCameraActive();
 
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(&m_rot);
 	Vector pos = m_pos;
 	FUN_inline_CameraDisplay()->VTable0x38(&matrix, &pos);
@@ -248,7 +242,7 @@ void cCamera::SetCameraActive()
 	float halfY = m_unk0x1d4 * 0.5f;
 	FUN_inline_CameraDisplay()->VTable0xb8(m_unk0x1c4);
 
-	sMatrix33 unused;
+	Matrix unused;
 	unused.FUN_004a4d30(&m_rot);
 
 	int i;
@@ -281,7 +275,7 @@ void cCamera::SetCameraActive()
 	world->m_normalsEnd = &world->m_normals[5];
 	world->m_count = 5;
 
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(&m_rot);
 
 	for (i = 0; i < world->m_count; i++) {
@@ -307,13 +301,13 @@ void cCamera::SetDimensions(sViewport p_viewport)
 // FUNCTION: LEGORACERS2 0x4ba870
 void cCamera::StoreSubFrameState(int p_pos, int p_rot)
 {
-	const sQuat* rot = (const sQuat*) p_rot;
+	const Quaternion* rot = (const Quaternion*) p_rot;
 	Vector pos = *(const Vector*) p_pos;
 	pos.m_x += m_unk0x330.m_x;
 	pos.m_y += m_unk0x330.m_y;
 	pos.m_z += m_unk0x330.m_z;
 
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(rot);
 	m_rot = *rot;
 	m_pos = pos;
@@ -329,7 +323,7 @@ int cCamera::VTable0x20()
 			return result;
 		}
 
-		cMobileBody* target = (cMobileBody*) m_unk0x180->m_unk0x54;
+		cMobilePhysics* target = (cMobilePhysics*) m_unk0x180->m_unk0x54;
 		if (target) {
 			switch (VTable0x54()) {
 			case 0:
@@ -341,7 +335,7 @@ int cCamera::VTable0x20()
 			case 2:
 				return CameraBackAbove(target);
 			case 4: {
-				cMobileBody* other = (cMobileBody*) m_unk0x184->m_unk0x54;
+				cMobilePhysics* other = (cMobilePhysics*) m_unk0x184->m_unk0x54;
 				return PointAtObjectFromHost(other, target);
 			}
 			}
@@ -359,17 +353,17 @@ void cCamera::FUN_004ba9f0()
 		return;
 	}
 
-	Vector delta = cMobileBody::m_pos;
+	Vector delta = cMobilePhysics::m_pos;
 	delta -= m_unk0x5c;
 	delta *= 1.0f / g_unk0x5790d4;
 	m_unk0xc0 = delta;
 }
 
 // FUNCTION: LEGORACERS2 0x4baa90
-int cCamera::LookFromObjectCentre(cMobileBody* p_target)
+int cCamera::LookFromObjectCentre(cMobilePhysics* p_target)
 {
-	sQuat* other = VTable0x5c();
-	sQuat rot;
+	Quaternion* other = VTable0x5c();
+	Quaternion rot;
 
 	if (other) {
 		rot = *GetRot();
@@ -392,9 +386,9 @@ void cCamera::VTable0x68(float* p_back, float* p_up)
 }
 
 // FUNCTION: LEGORACERS2 0x4bab60
-int cCamera::FUN_004bab60(cMobileBody* p_target)
+int cCamera::FUN_004bab60(cMobilePhysics* p_target)
 {
-	sMatrix33* matrix = p_target->GetMatrix();
+	Matrix* matrix = p_target->GetMatrix();
 	sVec3C dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	sVec3C up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
 
@@ -425,9 +419,9 @@ void cCamera::VTable0x64(float* p_back, float* p_up)
 }
 
 // FUNCTION: LEGORACERS2 0x4bac80
-int cCamera::CameraBackAbove(cMobileBody* p_target)
+int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 {
-	sMatrix33* matrix = p_target->GetMatrix();
+	Matrix* matrix = p_target->GetMatrix();
 	sVec3C dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 
 	float back;
@@ -447,7 +441,7 @@ int cCamera::CameraBackAbove(cMobileBody* p_target)
 
 	Vector look = *p_target->GetPos();
 	look.m_y += 0.8f;
-	sQuat rot = *GetRot();
+	Quaternion rot = *GetRot();
 	rot.CreateLineOfSightOri(look, *GetPos(), sVec3C(0.0f, 1.0f, 0.0f), 0);
 	SetRot(&rot);
 	return 1;
@@ -470,7 +464,7 @@ int cCamera::FlyCamera()
 	int forward = input.m_forward;
 	int backward = input.m_back;
 
-	sMatrix33* matrix = GetMatrix();
+	Matrix* matrix = GetMatrix();
 	sVec3C dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 
 	float speed = 0.0f;
@@ -499,25 +493,25 @@ int cCamera::FlyCamera()
 	m_unk0x324.m_y -= yaw;
 	m_unk0x324.m_x += pitch;
 
-	sMatrix33 euler;
+	Matrix euler;
 	euler.RotAnglesToMatrix(m_unk0x324);
-	sMatrix33 transposed;
+	Matrix transposed;
 	transposed.Transpose(euler);
-	sQuat rot;
+	Quaternion rot;
 	rot.FUN_004a55f0(transposed);
 	SetRot(&rot);
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4baf90
-int cCamera::PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target)
+int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_target)
 {
 	Vector pos = *p_other->GetPos();
-	((cMobileBody*) m_unk0x184->m_unk0x54)->GetPos();
+	((cMobilePhysics*) m_unk0x184->m_unk0x54)->GetPos();
 
-	if (p_other != (cMobileBody*) this) {
+	if (p_other != (cMobilePhysics*) this) {
 		Vector offset = m_unk0x33c;
-		sMatrix33 matrix;
+		Matrix matrix;
 		matrix.FUN_004a4d30(p_other->GetRot());
 		offset.FUN_004a4e00(matrix);
 		pos.m_x = pos.m_x + offset.m_x;
@@ -528,8 +522,8 @@ int cCamera::PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target)
 	SetPos(&pos);
 
 	Vector look = *p_target->GetPos();
-	sQuat rot = *GetRot();
-	sQuat current = *GetRot();
+	Quaternion rot = *GetRot();
+	Quaternion current = *GetRot();
 	rot.CreateLineOfSightOri(look, pos, sVec3C(0.0f, 1.0f, 0.0f), 0);
 	float t = VTable0x58();
 	rot.LinearInterpolatation(rot, current, t);
@@ -541,7 +535,7 @@ int cCamera::PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target)
 int cCamera::PointAtThereFromHere(const Vector& p_a, const Vector& p_b, const Vector& p_c)
 {
 	SetPos(&p_a);
-	sQuat rot = *GetRot();
+	Quaternion rot = *GetRot();
 	rot.CreateLineOfSightOri(p_b, p_a, p_c, 0);
 	SetRot(&rot);
 	return 1;

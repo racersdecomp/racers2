@@ -35,9 +35,9 @@ public:
 	virtual void VTable0x10();
 	virtual Vector* VTable0x14(); // position
 	virtual void VTable0x18();
-	virtual sQuat* VTable0x1c(); // rotation
+	virtual Quaternion* VTable0x1c(); // rotation
 	virtual void VTable0x20(Vector* p_pos);
-	virtual void VTable0x24(sQuat* p_rot);
+	virtual void VTable0x24(Quaternion* p_rot);
 };
 
 // Footstep sound state at body+0x304.
@@ -63,7 +63,7 @@ extern sBodyDescInit BergInitSkel;
 // The Berg's body is a cWalkerSkeleton (constructor 0x452460, skelmobile.h); 0x3a0 bytes in total.
 // SIZE 0x3a0
 // VTABLE: LEGORACERS2 0x531370 cObject
-// VTABLE: LEGORACERS2 0x531320 cMobileBody
+// VTABLE: LEGORACERS2 0x531320 cMobilePhysics
 class cBergBody : public cWalkerSkeleton {
 public:
 	cBergBody(sSkeletonDesc* p_desc);                         // 0x43e0c0
@@ -86,7 +86,7 @@ public:
 	int VTable0x18(float p_time);                  // slot 6 (0x43e370)
 	void ShutDownObject();                           // slot 7 (0x43e330)
 	int VTable0x50() { return sizeof(*this); }     // 0x445f30 (shared)
-	void VTable0x60(sQuat* p_rot, int p_update);   // slot 24 (0x43e710)
+	void VTable0x60(Quaternion* p_rot, int p_update);   // slot 24 (0x43e710)
 	void VTable0x70();                             // slot 28 (0x43e4a0)
 
 	void FUN_0043e480(int p_state);

@@ -108,10 +108,10 @@ public:
 	int m_nearCount;             // 0x1f4
 	int m_tick;                  // 0x1f8 frame counter 0 - 24; the work is spread over it
 	Vector m_savedPos;            // 0x1fc car position saved every 2 s
-	sQuat m_savedRot;            // 0x208 car orientation saved every 2 s
+	Quaternion m_savedRot;            // 0x208 car orientation saved every 2 s
 	int m_hasSaved2;             // 0x218 nonzero: use m_savedPos2 / m_savedRot2 to respawn
 	Vector m_savedPos2;           // 0x21c
-	sQuat m_savedRot2;           // 0x228
+	Quaternion m_savedRot2;           // 0x228
 	float m_unk0x238;            // 0x238
 	float m_unk0x23c;            // 0x23c countdown to the next save (2.0)
 	float m_unk0x240;            // 0x240 AI skill (copied from the game state)
@@ -154,8 +154,7 @@ public:
 
 	virtual int VTable0x18(float p_time);  // slot 6: the per-frame update, returns 1 (0x453640)
 	virtual void VTable0x50();             // 0x453500: reset the controller state
-	// FUNCTION: LEGORACERS2 0x4534d0
-	virtual int VTable0x54() { return sizeof(*this); }
+	virtual int VTable0x54();             // 0x4534d0 (out of line, after cAIObject::VTable0x68)
 	virtual void VTable0x5c();             // 0x453620
 	virtual void VTable0x60();             // 0x454790: put the car back on the track (respawn)
 

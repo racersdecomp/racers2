@@ -7,7 +7,7 @@
 #include "rendergroupcache.h"
 #include "renderstate.h"
 #include "visualise.h"
-struct sMatrix33;
+struct Matrix;
 struct sOverlaySpriteDesc;
 struct sSpriteQuad;
 struct cTGABitmap;
@@ -617,9 +617,9 @@ public:
 	virtual int VTable0x024() = 0; // 0x024
 	virtual void VTable0x028(float, float, float, float, float, int) = 0; // 0x028
 	virtual void VTable0x02c(const float*, const float*) = 0; // 0x02c
-	virtual void VTable0x030(const sMatrix33*, const Vector*) = 0; // 0x030
+	virtual void VTable0x030(const Matrix*, const Vector*) = 0; // 0x030
 	virtual void VTable0x034() = 0; // 0x034
-	virtual void VTable0x038(const sMatrix33*, const Vector*) = 0; // 0x038
+	virtual void VTable0x038(const Matrix*, const Vector*) = 0; // 0x038
 	virtual void VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state) = 0; // 0x03c
 	virtual void* VTable0x040() = 0; // 0x040
 	virtual cVertexBuffer* FUN_004e94b0(int p_flags, int p_count, int p_texCount, int p_dynamic) = 0; // 0x044
@@ -695,7 +695,7 @@ public:
 	virtual int VTable0x15c(int, int, int, int, int, int) = 0; // 0x15c
 	virtual void VTable0x160(void*) = 0; // 0x160
 	virtual int VTable0x164(int, int, int) = 0; // 0x164
-	virtual void VTable0x168(int, const sMatrix33*, const Vector*) = 0; // 0x168
+	virtual void VTable0x168(int, const Matrix*, const Vector*) = 0; // 0x168
 	virtual UINT GetModeCount() = 0; // 0x16c
 	virtual void GetMode(UINT p_mode, int* p_width, int* p_height, int* p_bpp, int* p_refresh) = 0; // 0x170
 	virtual int SetMode(int p_width, int p_height, int p_bpp, int p_refresh) = 0; // 0x174
@@ -735,9 +735,9 @@ public:
 	virtual int VTable0x024();                                          // 0x024: 0x4dfb20
 	virtual void VTable0x028(float, float, float, float, float, int);                                         // 0x028: 0x4de2e0
 	virtual void VTable0x02c(const float*, const float*);                                         // 0x02c: 0x4ddf30
-	virtual void VTable0x030(const sMatrix33*, const Vector*);                                         // 0x030: 0x4de080
+	virtual void VTable0x030(const Matrix*, const Vector*);                                         // 0x030: 0x4de080
 	virtual void VTable0x034();                                         // 0x034: 0x4de110
-	virtual void VTable0x038(const sMatrix33*, const Vector*);                                         // 0x038: 0x4de160
+	virtual void VTable0x038(const Matrix*, const Vector*);                                         // 0x038: 0x4de160
 	virtual void VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir, unsigned int* p_state); // 0x03c: 0x4bf150 (lightdata.cpp)
 	virtual void* VTable0x040();                                        // 0x040: 0x4abef0
 	virtual cVertexBuffer* FUN_004e94b0(int p_flags, int p_count, int p_texCount, int p_dynamic); // 0x044
@@ -753,8 +753,7 @@ public:
 	virtual int FUN_004e1f20(int p_value);                              // 0x06c: 0x4e1f20
 	virtual int FUN_004e1f50(int p_value);                              // 0x070: 0x4e1f50
 	virtual int FUN_004e1f80(int p_value);                              // 0x074: 0x4e1f80
-	// FUNCTION: LEGORACERS2 0x49a640 FOLDED
-	virtual int VTable0x078(int) { return 1; }                          // 0x078: 0x406cd0 (folded `return 1`, ret 4)
+	virtual int VTable0x078(int p_a);                                   // 0x078: 0x406cd0 (out of line, folds with cDemoManager's `return 1`, ret 4)
 	virtual int GetUnk0x24570();                                        // 0x07c: 0x4ac030
 	virtual void FUN_004e24f0(sMaterialDesc* p_desc);                   // 0x080: 0x4e24f0 (apply the mesh's layers)
 	virtual void VTable0x084(sDrawCall* p_call);                        // 0x084: 0x4de460 build bump map vectors
@@ -815,7 +814,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	virtual void VTable0x160(void*) {}                                  // 0x160: 0x403930 (folded `ret 4`)
 	virtual int VTable0x164(int, int, int);                             // 0x164: 0x4abdd0
-	virtual void VTable0x168(int, const sMatrix33*, const Vector*);                                         // 0x168: 0x4e18a0
+	virtual void VTable0x168(int, const Matrix*, const Vector*);                                         // 0x168: 0x4e18a0
 	virtual UINT GetModeCount();                                        // 0x16c: 0x4ad5a0
 	virtual void GetMode(UINT p_mode, int* p_width, int* p_height, int* p_bpp, int* p_refresh); // 0x170: 0x4ad5c0
 	virtual int SetMode(int p_width, int p_height, int p_bpp, int p_refresh); // 0x174: 0x4ad640

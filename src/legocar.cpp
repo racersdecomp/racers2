@@ -113,10 +113,10 @@ cUnk0x5308d0::~cUnk0x5308d0()
 }
 
 
-// The cMobileBody at +0x58 of an object, without the null check of a pointer conversion.
-inline cMobileBody* FUN_inline_BodyOf(cObject* p_object)
+// The cMobilePhysics at +0x58 of an object, without the null check of a pointer conversion.
+inline cMobilePhysics* FUN_inline_BodyOf(cObject* p_object)
 {
-	return (cMobileBody*) ((char*) p_object + 0x58);
+	return (cMobilePhysics*) ((char*) p_object + 0x58);
 }
 
 inline float FUN_inline_AbsBits(float p_value)
@@ -138,7 +138,7 @@ struct sLcVec3C : public Vector {
 	}
 };
 
-struct sLcQuatC : public sQuat {
+struct sLcQuatC : public Quaternion {
 	sLcQuatC(const Vector& p_v, float p_w)
 	{
 		Vector::operator=(p_v);
@@ -480,7 +480,7 @@ void cLegoCar::InitialiseObject()
 		g_unk0x5543f8.AddToShieldAnimator(m_unk0x48, 0);
 	}
 	m_unk0x298->InitialiseObject();
-	cMobileBody* body = FUN_inline_BodyOf(this);
+	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	// A NAMED local, not an argument temporary: an address-taken named aggregate interferes with every other
 	// stack object, so c2 gives it its own 12-byte slot group = the original's 0x1300 frame (temporary: 0x12f4).
 	sLcVec3C origin(0.0f, 0.0f, 0.0f);
@@ -1018,7 +1018,7 @@ int cLegoCar::VTable0x20()
 // match-only: the original's types are unknown; derived types with empty destructors give the registrations.
 // SIZE 0x28
 struct sLcCarPlacement : public sPlacementDesc {
-	sLcCarPlacement(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, int p_c)
+	sLcCarPlacement(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, int p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -1119,7 +1119,7 @@ void cLegoCar::StoreSubFrameState(int p_pos, int p_rot)
 	sLegoCarParams* params = m_unk0x1bc;
 	Vector offset = params->m_unk0x130;
 	pos += offset;
-	sQuat rot = *(sQuat*) p_rot;
+	Quaternion rot = *(Quaternion*) p_rot;
 	rot.FUN_004a5500(params->m_unk0x13c);
 	cObject::StoreSubFrameState((int) &pos, (int) &rot);
 }
@@ -1128,7 +1128,7 @@ void cLegoCar::StoreSubFrameState(int p_pos, int p_rot)
 void cLegoCar::SpeedBoost(float p_a)
 {
 	p_a = (g_unk0x531584 * p_a) * *(float*) ((char*) this + 0x178);
-	sMatrix33 m = *FUN_inline_BodyOf(this)->GetMatrix();
+	Matrix m = *FUN_inline_BodyOf(this)->GetMatrix();
 	Vector dir;
 	dir.m_x = m.FUN_inline_Get(2);
 	dir.m_y = m.FUN_inline_Get(5);
@@ -1160,12 +1160,12 @@ void cLegoCar::FUN_004438b0(Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x443930
-void cLegoCar::CalcWheeliePosOffset(Vector* p_out, sQuat* p_rot)
+void cLegoCar::CalcWheeliePosOffset(Vector* p_out, Quaternion* p_rot)
 {
 	Vector mid;
 	Vector offset;
-	sMatrix33 m1;
-	sMatrix33 m2;
+	Matrix m1;
+	Matrix m2;
 	FUN_004438b0(&offset);
 	m1.FUN_004a4d30(p_rot);
 	offset.FUN_004a4e00(m1);
@@ -1270,10 +1270,10 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 			sum += contact;
 		}
 	}
-	cMobileBody* body = FUN_inline_BodyOf(this);
+	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	FUN_inline_At<int>(this, 0x1d8) = count;
-	sMatrix33* m = body->GetMatrix();
-	sQuat target;
+	Matrix* m = body->GetMatrix();
+	Quaternion target;
 	Vector fwd;
 	float fx = m->m_m[0][2]; // float locals: fld / fstp copies as in the original (S28)
 	fwd.m_x = fx;
@@ -1283,7 +1283,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	fwd.m_z = fz;
 	*(Vector*) &target = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	target.m_w = 1.0f;
-	sQuat rot = *body->GetRot();
+	Quaternion rot = *body->GetRot();
 	int backwards = 0;
 	Vector from = fwd;
 	Vector vel = FUN_inline_At<Vector>(this, 0x118);
@@ -1318,7 +1318,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		else {
 			FUN_inline_At<int>(this, 0x1dc) = 0;
 			FUN_inline_At<int>(this, 0x1e0) = 0;
-			FUN_inline_At<sQuat>(this, 0x1e4) = rot;
+			FUN_inline_At<Quaternion>(this, 0x1e4) = rot;
 			from = FUN_inline_At<Vector>(this, 0x118);
 			from.m_y = 0.0f;
 			if (from.m_x == 0.0f && from.m_z == 0.0f) {
@@ -1517,7 +1517,7 @@ void cLegoCar::EnableCar()
 		FUN_inline_ClearBit4(w);
 		FUN_004b9850(*(int*) ((char*) w + 0x60));
 	}
-	cMobileBody* body = FUN_inline_BodyOf(this);
+	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	body->SetRot(m_unk0x1bc->VTable0x58());
 	body->SetPos(m_unk0x1bc->VTable0x54());
 	VTable0x54(g_unk0x5790d0 * 4.0f);
@@ -1605,6 +1605,18 @@ void cLegoCar::FixCar(float p_a)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4447d0
+void cLegoCar::FUN_004447d0()
+{
+	m_voices[6]->VTable0x34();
+}
+
+// FUNCTION: LEGORACERS2 0x4447e0
+void cLegoCar::FUN_004447e0()
+{
+	m_voices[7]->VTable0x34();
+}
+
 // FUNCTION: LEGORACERS2 0x4447f0
 void cLegoCar::DamageCar(float p_a)
 {
@@ -1651,7 +1663,7 @@ void cLegoCar::PinkEffectRepair()
 	}
 }
 
-// The four cMobileBody-only overrides of cLegoCar (0x4449a0, 0x444a00, 0x444d30, 0x445990) get the body at
+// The four cMobilePhysics-only overrides of cLegoCar (0x4449a0, 0x444a00, 0x444d30, 0x445990) get the body at
 // +0x58 as `this`; VC6 adjusts inside (no thunks), so the car's members are read at -0x58 of it.
 // FUNCTION: LEGORACERS2 0x4449a0
 void cLegoCar::VTable0x4c()
@@ -1687,7 +1699,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	sLegoCarContact* p_contact = (sLegoCarContact*) p_a;
 	void* p_impact = (void*) p_b;
 	int touching = 0;
-	cMobileBody* other = p_contact->m_a;
+	cMobilePhysics* other = p_contact->m_a;
 	if (other == cObject::m_unk0x54) {
 		other = p_contact->m_b;
 	}
@@ -1928,7 +1940,7 @@ void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
 	m_items = (int*) operator new(m_count * 4);
 	m_items[p_count] = m_unk0x10;
 	for (int i = 0; i < p_count; i++) {
-		sMatrix33 m;
+		Matrix m;
 		m.FUN_004a4d30(p_bricks[i]->FUN_00440070());
 		cLegoShellBrick* brick = p_bricks[i];
 		pCollisionSystem->VTable0x10((cCollisionObject*) *(int*) ((char*) brick + 0x60), brick->FUN_00440060(), (int) &m, 1);
@@ -1995,8 +2007,8 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 		Fatal("Bad Brick Index.");
 	}
 	m_items[p_index] = *(int*) ((char*) p_brick + 0x60);
-	sMatrix33 m;
-	sQuat* rot = p_brick->FUN_00440070();
+	Matrix m;
+	Quaternion* rot = p_brick->FUN_00440070();
 	m.FUN_004a4d30(rot);
 	pCollisionSystem->VTable0x10((cCollisionObject*) m_items[p_index], p_brick->FUN_00440060(), (int) &m, 1);
 	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);
@@ -2165,7 +2177,7 @@ struct sLegoCarImpact {
 void cLegoCar::VTable0x10(int p_a)
 {
 	sLegoCarContact* contact = (sLegoCarContact*) p_a;
-	cMobileBody* other = contact->m_b;
+	cMobilePhysics* other = contact->m_b;
 	if (other == cObject::m_unk0x54) {
 		other = contact->m_a;
 	}
@@ -2213,7 +2225,7 @@ void cLegoCar::ManageTextureAnimation(int p_a, cRenderObject* p_model)
 			sUnk0x4c06d0* material = g_renderer->GetMaterial(*(short*) (entry + 4));
 			if (material && !strcmp((char*) material + 0x4c, tracks)) {
 				if (p_a == 1) {
-					g_unk0x5543f8.FUN_0045edf0((int) p_model, this ? (cMobileBody*) this : 0, *(short*) (entry + 0x20));
+					g_unk0x5543f8.FUN_0045edf0((int) p_model, this ? (cMobilePhysics*) this : 0, *(short*) (entry + 0x20));
 				}
 				else {
 					g_unk0x5543f8.FUN_0045ee30((int) p_model);

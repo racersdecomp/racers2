@@ -33,7 +33,7 @@ inline void cHudSprite::PickLegs(int p_a) { ((cLegoMiniFig*) this)->PickLegs(p_a
 inline void cHudSprite::PickExpression(int p_a) { ((cLegoMiniFig*) this)->PickExpression(p_a); }
 inline void cHudSprite::PickFace(int p_a) { ((cLegoMiniFig*) this)->PickFace(p_a); }
 inline void cHudSprite::ChangeMiniFigMode(int p_a) { ((cLegoMiniFig*) this)->ChangeMiniFigMode(p_a); }
-inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
+inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, Quaternion* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
 inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
 inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
 inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
@@ -663,7 +663,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 }
 
 // The identity rotation as an argument temporary (the original builds it from a zero vector).
-struct sCbIdentityQuat : public sQuat {
+struct sCbIdentityQuat : public Quaternion {
 	sCbIdentityQuat()
 	{
 		*(sCbVec3Init*) this = sCbVec3Init(0.0f, 0.0f, 0.0f);
@@ -1128,18 +1128,18 @@ void cCarBuilderManager::BuildScrollingMenu()
 
 			int first = g_unk0x53ee48[world];
 			int last = g_unk0x53ee34[world] - 1 + first;
-			int* ids = (int*) g_unk0x554470->m_unk0x180;
+			sBrickCreationWrapper** ids = (sBrickCreationWrapper**) g_unk0x554470->m_unk0x180;
 			for (i = first; i <= last; i++) {
-				FUN_004694b0(i - first, i, ids[i], &desc);
+				MakePreBuiltCarMenuItem(i - first, i, ids[i], desc);
 				m_menuB.AddItem((sItemDesc*) &desc, mask);
 			}
 
 			int n = last - first + 1;
 			for (k = 0; k < 8; k++) {
-				int save = world * 0x17a0 + (int) gpGameData + k * 0x2f4 + 0x94c;
-				FUN_004694b0(n, k + 0x25, save, &desc);
+				sBrickCreationWrapper* save = (sBrickCreationWrapper*) (world * 0x17a0 + (int) gpGameData + k * 0x2f4 + 0x94c);
+				MakePreBuiltCarMenuItem(n, k + 0x25, save, desc);
 				m_menuB.AddItem((sItemDesc*) &desc, mask);
-				FUN_00469530(k, save, &desc);
+				MakeGarageCarMenuItem(k, save, desc);
 				m_menuB.AddItem((sItemDesc*) &desc, mask);
 				n++;
 			}
@@ -1282,42 +1282,42 @@ void cCarBuilderManager::MakeTickMenuItem(int p_a, sCarBuilderItemDesc* p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4694b0
-void cCarBuilderManager::FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc)
+void cCarBuilderManager::MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickCreationWrapper* p_bricks, sCarBuilderItemDesc& p_desc)
 {
-	if (p_b > 0x25) {
-		p_b = 0x25;
+	if (p_car > 0x25) {
+		p_car = 0x25;
 	}
-	p_desc->m_type = 1;
-	p_desc->m_unk0x04 = 9;
-	p_desc->m_id = p_a;
-	p_desc->m_unk0x1c = -1;
-	p_desc->m_unk0x0c = 0;
-	p_desc->m_unk0x10 = 0;
-	p_desc->m_unk0x14 = p_c;
-	p_desc->m_unk0x18 = 2;
-	p_desc->m_unk0x24 = g_unk0x5327d0[p_b * 2];
-	p_desc->m_unk0x28 = 0xe1;
-	p_desc->m_unk0x2c = g_unk0x5327d0[p_b * 2 + 1];
-	p_desc->m_unk0x20 = -1;
-	sCarBuilderIds::FUN_inline_Clear(&p_desc->m_unk0x30);
+	p_desc.m_type = 1;
+	p_desc.m_unk0x04 = 9;
+	p_desc.m_id = p_index;
+	p_desc.m_unk0x1c = -1;
+	p_desc.m_unk0x0c = 0;
+	p_desc.m_unk0x10 = 0;
+	p_desc.m_unk0x14 = (int) p_bricks;
+	p_desc.m_unk0x18 = 2;
+	p_desc.m_unk0x24 = g_unk0x5327d0[p_car * 2];
+	p_desc.m_unk0x28 = 0xe1;
+	p_desc.m_unk0x2c = g_unk0x5327d0[p_car * 2 + 1];
+	p_desc.m_unk0x20 = -1;
+	sCarBuilderIds::FUN_inline_Clear(&p_desc.m_unk0x30);
 }
 
 // FUNCTION: LEGORACERS2 0x469530
-void cCarBuilderManager::FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc)
+void cCarBuilderManager::MakeGarageCarMenuItem(int p_index, sBrickCreationWrapper* p_bricks, sCarBuilderItemDesc& p_desc)
 {
-	p_desc->m_type = 0xb;
-	p_desc->m_unk0x04 = -1;
-	p_desc->m_id = p_a;
-	p_desc->m_unk0x1c = -1;
-	p_desc->m_unk0x0c = 0;
-	p_desc->m_unk0x10 = 0;
-	p_desc->m_unk0x14 = p_b;
-	p_desc->m_unk0x18 = 2;
-	p_desc->m_unk0x24 = g_unk0x5327d0[74];
-	p_desc->m_unk0x28 = 0xe1;
-	p_desc->m_unk0x2c = g_unk0x5327d0[75];
-	p_desc->m_unk0x20 = -1;
-	sCarBuilderIds::FUN_inline_Clear(&p_desc->m_unk0x30);
+	p_desc.m_type = 0xb;
+	p_desc.m_unk0x04 = -1;
+	p_desc.m_id = p_index;
+	p_desc.m_unk0x1c = -1;
+	p_desc.m_unk0x0c = 0;
+	p_desc.m_unk0x10 = 0;
+	p_desc.m_unk0x14 = (int) p_bricks;
+	p_desc.m_unk0x18 = 2;
+	p_desc.m_unk0x24 = g_unk0x5327d0[74];
+	p_desc.m_unk0x28 = 0xe1;
+	p_desc.m_unk0x2c = g_unk0x5327d0[75];
+	p_desc.m_unk0x20 = -1;
+	sCarBuilderIds::FUN_inline_Clear(&p_desc.m_unk0x30);
 }
 
 // FUNCTION: LEGORACERS2 0x469590
