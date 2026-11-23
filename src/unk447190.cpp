@@ -293,18 +293,8 @@ void cLegoNormalRacer::VTable0x60(Quaternion* p_a, int p_b)
 // FUNCTION: LEGORACERS2 0x447b20
 void cLegoNormalRacer::VTable0x74(int p_a)
 {
-	unsigned int flags = m_unk0x1f8->m_unk0x1ac;
-	if (p_a) {
-		flags |= 2;
-	} else {
-		flags &= ~2;
-	}
-	m_unk0x1f8->m_unk0x1ac = flags;
-	if (p_a) {
-		m_unk0x1f8->m_unk0x1ac |= 4;
-	} else {
-		m_unk0x1f8->m_unk0x1ac &= ~4;
-	}
+	m_unk0x1f8->SetFlag(2, p_a);
+	m_unk0x1f8->SetFlag(4, p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x447b70

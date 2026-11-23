@@ -56,6 +56,16 @@ public:
 	void FUN_00444580(float p_a) { FUN_inline_Car()->FUN_00444580(p_a); }
 	void RepairTheCarTotally() { FUN_inline_Car()->RepairTheCarTotally(); }
 	void NotifyPitFix(float p_a) { FUN_inline_Car()->NotifyPitFix(p_a); }
+	// Sets or clears the m_unk0x1ac flag bits p_mask.
+	void SetFlag(unsigned int p_mask, int p_on)
+	{
+		if (p_on) {
+			m_unk0x1ac |= p_mask;
+		}
+		else {
+			m_unk0x1ac &= ~p_mask;
+		}
+	}
 
 	char m_unk0x58[0x1ac - 0x58]; // 0x58
 	unsigned int m_unk0x1ac;      // 0x1ac
