@@ -132,7 +132,11 @@ public:
 	void Body0x3c(int p_a, int p_b);      // body slot 0x3c: 0x485980 (mobilebody.h names it apart from cObject's)
 	// FUNCTION: LEGORACERS2 0x483ac0
 	virtual int VTable0x50() { return sizeof(*this); }
-	virtual float VTable0x54();      // 0x483ad0
+	// FUNCTION: LEGORACERS2 0x483ad0
+	virtual float VTable0x54() { return m_CorkBuildTime + m_CorkFireTime; }
+
+	static const float m_CorkBuildTime; // PS2 names
+	static const float m_CorkFireTime;
 	virtual void VTable0x58(int p_owner); // 0x4846c0: take the kart (a cWeaponOwner*)
 	virtual void VTable0x5c();       // 0x484750
 	virtual void VTable0x60();       // 0x484960

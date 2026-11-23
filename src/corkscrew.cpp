@@ -44,10 +44,10 @@ public:
 #define CS_BODY (*(cMobilePhysics*) ((char*) this + 0x58)) // the cMobilePhysics base without the null check
 
 // GLOBAL: LEGORACERS2 0x53365c
-extern const float g_unk0x53365c = 4.5f;
+const float cWeaponCorkScrew::m_CorkBuildTime = 4.5f;
 
 // GLOBAL: LEGORACERS2 0x533660
-extern const float g_unk0x533660 = 0.0f;
+const float cWeaponCorkScrew::m_CorkFireTime = 0.0f;
 
 // GLOBAL: LEGORACERS2 0x533728
 const float g_unk0x533728 = -2.0f;
@@ -76,12 +76,6 @@ cWeaponCorkScrew::cWeaponCorkScrew(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
 	m_unk0x180 = 4;
 	m_unk0x218[0] = -1;
-}
-
-// FUNCTION: LEGORACERS2 0x483ad0
-float cWeaponCorkScrew::VTable0x54()
-{
-	return g_unk0x53365c + g_unk0x533660;
 }
 
 // SYNTHETIC: LEGORACERS2 0x483ae0

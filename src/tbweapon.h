@@ -191,7 +191,11 @@ public:
 	void VTable0x34(int p_a);       // slot 13: 0x48fc80 draw
 	// FUNCTION: LEGORACERS2 0x48e510
 	virtual int VTable0x50() { return sizeof(cWeaponThunderBall); }
-	virtual float VTable0x54();     // 0x48e520
+	// FUNCTION: LEGORACERS2 0x48e520
+	virtual float VTable0x54() { return m_ThunderBuildTime + m_ThunderFireTime; }
+
+	static const float m_ThunderBuildTime; // PS2 names
+	static const float m_ThunderFireTime;
 	virtual void VTable0x58(int p_a);  // 0x48f060
 	virtual void VTable0x5c();      // 0x48f0d0
 	virtual void VTable0x60();      // 0x48f190

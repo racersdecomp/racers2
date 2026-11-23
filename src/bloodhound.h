@@ -119,7 +119,10 @@ public:
 	void Render();
 	// FUNCTION: LEGORACERS2 0x4819d0
 	int VTable0x50() { return sizeof(cWeaponBloodhound); }
-	float VTable0x54();
+	// FUNCTION: LEGORACERS2 0x4819e0
+	float VTable0x54() { return m_LaunchTime; }
+
+	static const float m_LaunchTime; // PS2 name
 	void VTable0x58(int p_a);
 	void VTable0x5c();
 	void VTable0x60();

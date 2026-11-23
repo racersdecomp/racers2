@@ -45,7 +45,7 @@ struct sBhStaticColour {
 };
 
 // GLOBAL: LEGORACERS2 0x53356c
-const float g_unk0x53356c = 1.2f;
+const float cWeaponBloodhound::m_LaunchTime = 1.2f; // PS2 name
 // GLOBAL: LEGORACERS2 0x533570
 const float g_unk0x533570 = 4.5f;
 // GLOBAL: LEGORACERS2 0x533574
@@ -66,10 +66,10 @@ const float g_unk0x53358c = 2.0f;
 const float g_unk0x533648 = 0.28f;
 
 // GLOBAL: LEGORACERS2 0x573228
-float g_unk0x573228 = -(g_unk0x533570 / g_unk0x53356c);
+float g_unk0x573228 = -(g_unk0x533570 / cWeaponBloodhound::m_LaunchTime);
 
 // GLOBAL: LEGORACERS2 0x573790
-float g_unk0x573790 = g_unk0x53356c - 1.0f;
+float g_unk0x573790 = cWeaponBloodhound::m_LaunchTime - 1.0f;
 
 // The exhaust's offset from the missile.
 // GLOBAL: LEGORACERS2 0x5736f8
@@ -114,12 +114,6 @@ cWeaponBloodhound::cWeaponBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_des
 	g_unk0x5737bc = (float) sqrt(1.0f - g_unk0x5737b8 * g_unk0x5737b8);
 	g_unk0x5737c0 = TrigCos(radian * 8.0f);
 	g_unk0x5737c4 = (float) sqrt(1.0f - g_unk0x5737c0 * g_unk0x5737c0);
-}
-
-// FUNCTION: LEGORACERS2 0x4819e0
-float cWeaponBloodhound::VTable0x54()
-{
-	return g_unk0x53356c;
 }
 
 // FUNCTION: LEGORACERS2 0x4819f0
@@ -350,7 +344,7 @@ int cWeaponBloodhound::VTable0x18(float p_time)
 		SetRot(BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetRot());
 		m_matrix.FUN_004a4d30(&m_rot);
 		m_unk0x1d4 = p_time + m_unk0x1d4;
-		if (m_unk0x1d4 > g_unk0x53356c) {
+		if (m_unk0x1d4 > m_LaunchTime) {
 			cWeapon::WakeWeaponCollision();
 			Vector zero;
 			zero.m_x = 0;

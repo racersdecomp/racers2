@@ -16,9 +16,9 @@
 extern const float g_u23_0x530b9c;
 
 // GLOBAL: LEGORACERS2 0x533e64
-const float g_unk0x533e64 = 4.5f;
+const float cWeaponThunderBall::m_ThunderBuildTime = 4.5f;
 // GLOBAL: LEGORACERS2 0x533e68
-const float g_unk0x533e68 = 0.0f;
+const float cWeaponThunderBall::m_ThunderFireTime = 0.0f;
 // GLOBAL: LEGORACERS2 0x533e80
 const float g_unk0x533e80 = 0.058823529f;
 // GLOBAL: LEGORACERS2 0x533e84
@@ -45,12 +45,6 @@ static inline int FUN_inline_Round(float p_f)
 // FUNCTION: LEGORACERS2 0x48e4f0
 cWeaponThunderBall::cWeaponThunderBall(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 {
-}
-
-// FUNCTION: LEGORACERS2 0x48e520
-float cWeaponThunderBall::VTable0x54()
-{
-	return g_unk0x533e64 + g_unk0x533e68;
 }
 
 // SYNTHETIC: LEGORACERS2 0x48e530
@@ -383,7 +377,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 			body->m_unk0xa8 = vel;
 			body->m_unk0xa8 *= body->FUN_inline_Unk0x120();
 			body->UpdateVelAndw();
-			float v = (m_time * 0.5f) / g_unk0x533e64;
+			float v = (m_time * 0.5f) / m_ThunderBuildTime;
 			if (dev) {
 				dev->VTable0x28(0, v < 0.2f ? 0.2f : v);
 			}
@@ -427,12 +421,12 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 			m_fade = 1.0f;
 		}
 		m_radius = m_radius + 0.005f;
-		if (m_time >= g_unk0x533e64 || hit) {
+		if (m_time >= m_ThunderBuildTime || hit) {
 			if (dev) {
 				dev->VTable0x48();
 			}
 			m_state = 3;
-			m_time = g_unk0x533e64;
+			m_time = cWeaponThunderBall::m_ThunderBuildTime;
 		}
 		return r;
 	}
