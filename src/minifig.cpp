@@ -820,9 +820,6 @@ void cLegoMiniFig::ModeInitCarBuilder()
 // GLOBAL: LEGORACERS2 0x531c8c
 const float g_unk0x531c8c = -0.4f;
 
-// match-only: unused since 0x4504a0 takes the literal; kept for the unit's symbol count (G10 tie in 0x450e70)
-const float g_unk0x531c38 = 0.16f;
-
 // FUNCTION: LEGORACERS2 0x4504a0
 void cLegoMiniFig::ModeCarBuilder(float p_time)
 {
