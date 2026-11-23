@@ -39,53 +39,12 @@ class cMobilePhysics : public cUnk0x54 {
 public:
 	cMobilePhysics(cObject* p_owner, sUnk0x535398Desc* p_desc); // 0x4a6070
 
-	virtual int VTable0x00(int p_a);                 // 0x00: 0x42f210
-	virtual int VTable0x04();                        // 0x04: 0x42f230
-	// FUNCTION: LEGORACERS2 0x42f2b0
-	virtual Vector* GetPos()                          // 0x14: 0x42f2b0
-	{
-		if (!m_unk0xa4) {
-			return &m_pos;
-		}
-		return FUN_004a6e00();
-	}
-	// FUNCTION: LEGORACERS2 0x42f2d0
-	virtual Matrix* GetMatrix()                   // 0x18: 0x42f2d0
-	{
-		if (!m_unk0xa4) {
-			return &m_matrix;
-		}
-		return GetAttachedMat();
-	}
-	// FUNCTION: LEGORACERS2 0x42f2f0
-	virtual Quaternion* GetRot()                          // 0x1c: 0x42f2f0
-	{
-		if (!m_unk0xa4) {
-			return &m_rot;
-		}
-		return GetAttachedQ();
-	}
-	// FUNCTION: LEGORACERS2 0x42f310
-	virtual void SetPos(const Vector* p_pos)          // 0x20: 0x42f310
-	{
-		if (!m_unk0xa4) {
-			m_pos = *p_pos;
-		}
-		else {
-			SetAttachedPos(p_pos);
-		}
-	}
-	// FUNCTION: LEGORACERS2 0x42f350
-	virtual void SetRot(const Quaternion* p_rot)          // 0x24: 0x42f350
-	{
-		if (!m_unk0xa4) {
-			m_rot = *p_rot;
-			m_matrix.FUN_004a4d30(&m_rot);
-		}
-		else {
-			FUN_004a7130(p_rot);
-		}
-	}
+	// 0x14 - 0x24: inline, defined after the class (0x42f2b0 - 0x42f350)
+	virtual Vector* GetPos();
+	virtual Matrix* GetMatrix();
+	virtual Quaternion* GetRot();
+	virtual void SetPos(const Vector* p_pos);
+	virtual void SetRot(const Quaternion* p_rot);
 	// Inline: the original's slot is 0x496120, the folded copy of `return m_unk0xa4` shared with
 	// cGameManager::FUN_00496120 (bonuspickup.cpp).
 	// FUNCTION: LEGORACERS2 0x496120 FOLDED
@@ -96,9 +55,36 @@ public:
 		m_unk0x5c = *GetPos();
 		m_unk0x68 = *GetRot();
 	}
-	virtual int VTable0x44(Vector* p_pos, Quaternion* p_rot); // 0x44: 0x42f1d0
+	// FUNCTION: LEGORACERS2 0x42f1d0
+	virtual int VTable0x44(Vector* p_pos, Quaternion* p_rot)
+	{
+		*p_pos = m_unk0x5c;
+		*p_rot = m_unk0x68;
+		return 1;
+	}
+	// FUNCTION: LEGORACERS2 0x42f210
+	virtual int VTable0x00(int p_a)
+	{
+		if (!p_a) {
+			return 1;
+		}
+		return ~m_unk0x0c & 1;
+	}
+	// FUNCTION: LEGORACERS2 0x42f230
+	virtual int VTable0x04()
+	{
+		return m_unk0x9c;
+	}
+	// FUNCTION: LEGORACERS2 0x42f240
+	virtual void VTable0x4c()
+	{
+		Vector zero;
+		zero.m_x = 0.0f;
+		zero.m_y = 0.0f;
+		zero.m_z = 0.0f;
+		m_unk0xa8 = m_unk0xb4 = m_unk0xc0 = m_unk0xcc = zero;
+	}
 	virtual ~cMobilePhysics() {}                       // 0x48
-	virtual void VTable0x4c();                       // 0x4c: 0x42f240
 
 	void InitMobilePhysics(cObject* p_owner);   // reset the dynamic state, take position / rotation from the description
 	void StoreCurrentInvI();                   // m_unk0xd8 = world inverse inertia from m_matrix and m_unk0x114
@@ -141,6 +127,59 @@ public:
 	float m_unk0x120;                   // 0x120 mass
 	float m_unk0x124;                   // 0x124 1 / mass
 };
+
+// The slots 0x14 - 0x24 are inline but defined after the class: the original emits them after the in-class
+// bodies (0x42f190, 0x42f1d0, 0x42f210, 0x42f230, 0x42f240) in hud's flush, and the camera constructor
+// expands them.
+// FUNCTION: LEGORACERS2 0x42f2b0
+inline Vector* cMobilePhysics::GetPos()
+{
+	if (!m_unk0xa4) {
+		return &m_pos;
+	}
+	return FUN_004a6e00();
+}
+
+// FUNCTION: LEGORACERS2 0x42f2d0
+inline Matrix* cMobilePhysics::GetMatrix()
+{
+	if (!m_unk0xa4) {
+		return &m_matrix;
+	}
+	return GetAttachedMat();
+}
+
+// FUNCTION: LEGORACERS2 0x42f2f0
+inline Quaternion* cMobilePhysics::GetRot()
+{
+	if (!m_unk0xa4) {
+		return &m_rot;
+	}
+	return GetAttachedQ();
+}
+
+// FUNCTION: LEGORACERS2 0x42f310
+inline void cMobilePhysics::SetPos(const Vector* p_pos)
+{
+	if (!m_unk0xa4) {
+		m_pos = *p_pos;
+	}
+	else {
+		SetAttachedPos(p_pos);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x42f350
+inline void cMobilePhysics::SetRot(const Quaternion* p_rot)
+{
+	if (!m_unk0xa4) {
+		m_rot = *p_rot;
+		m_matrix.FUN_004a4d30(&m_rot);
+	}
+	else {
+		FUN_004a7130(p_rot);
+	}
+}
 
 // cMobilePhysics slot 0x0c as the contact code calls it: (hidden result pointer, p_a, p_b), i.e.
 // VTable0x0c's sSurface return written to p_out.

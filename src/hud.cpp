@@ -477,46 +477,7 @@ void cHUD::InitialiseObject()
 	m_unk0x1fc = sound->VTable0x44(this, &sample);
 }
 
-// FUNCTION: LEGORACERS2 0x42f140
-cGreenHudArrowThing::cGreenHudArrowThing(cTypeId p_type, sGeneralMobileDesc* p_desc)
-	: cUnk0x5308d0(p_type, p_desc), m_unk0x190(0), m_unk0x18c(-1)
-{
-}
-
 // 0x42f3a0: scalar deleting destructor of cUnk0x5308d0 (the inline destructor is part of it).
-
-// FUNCTION: LEGORACERS2 0x42f1d0
-int cMobilePhysics::VTable0x44(Vector* p_pos, Quaternion* p_rot)
-{
-	*p_pos = m_unk0x5c;
-	*p_rot = m_unk0x68;
-	return 1;
-}
-
-// FUNCTION: LEGORACERS2 0x42f210
-int cMobilePhysics::VTable0x00(int p_a)
-{
-	if (!p_a) {
-		return 1;
-	}
-	return ~m_unk0x0c & 1;
-}
-
-// FUNCTION: LEGORACERS2 0x42f230
-int cMobilePhysics::VTable0x04()
-{
-	return m_unk0x9c;
-}
-
-// FUNCTION: LEGORACERS2 0x42f240
-void cMobilePhysics::VTable0x4c()
-{
-	Vector zero;
-	zero.m_x = 0.0f;
-	zero.m_y = 0.0f;
-	zero.m_z = 0.0f;
-	m_unk0xa8 = m_unk0xb4 = m_unk0xc0 = m_unk0xcc = zero;
-}
 
 // FUNCTION: LEGORACERS2 0x42f3f0
 void cHUD::ShutDownObject()
