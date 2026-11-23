@@ -344,8 +344,3 @@ void cShootingStars::VTable0x34(int p_unused)
 // GLOBAL: LEGORACERS2 0x572710
 cRegisterShootingStars g_shootingStarsFactory = cRegisterShootingStars("cShootingStars");
 
-// FUNCTION: LEGORACERS2 0x479b70
-cObject* cRegisterShootingStars::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cShootingStars(p_desc);
-}

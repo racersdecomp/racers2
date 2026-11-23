@@ -949,12 +949,6 @@ cRegisterWorldRain g_worldRainFactory = cRegisterWorldRain("cWorldRain");
 // GLOBAL: LEGORACERS2 0x546fc4
 cObjectFactory* g_unk0x546fc4 = &g_worldRainFactory;
 
-// FUNCTION: LEGORACERS2 0x46d7a0
-cObject* cRegisterWorldRain::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cWorldRainManager(p_desc);
-}
-
 // 0x46ead0 is shared with the snow's identical slot 12 and is not in this unit.
 // FUNCTION: LEGORACERS2 0x46ead0 FOLDED
 void cWorldRainManager::Render()

@@ -41,16 +41,6 @@ const float g_k0x52f7e0 = 5.0f;
 // GLOBAL: LEGORACERS2 0x55e248
 cRegisterRaceStartPos g_raceStartPosFactory = cRegisterRaceStartPos("cRaceStartPos");
 
-// FUNCTION: LEGORACERS2 0x40ecb0
-cObject* cRegisterRaceStartPos::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	if ((p_desc->m_flags & 4) != 4) {
-		p_desc->m_flags |= 4;
-	}
-
-	return new cRaceStartPos(p_desc);
-}
-
 // FUNCTION: LEGORACERS2 0x40ed60
 void cStartLights::Initialise()
 {

@@ -53,7 +53,8 @@ class cRegisterAwardDisplay : public cObjectFactory {
 public:
 	cRegisterAwardDisplay(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x439120
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cAwardDisplay(p_desc); }
 };
 
 #endif // AWARDDISPLAY_H

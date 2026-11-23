@@ -153,7 +153,8 @@ static inline float FUN_inline_RandFloatB(cRandom* p_random)
 class cRegisterCarAIObject : public cObjectFactory {
 public:
 	cRegisterCarAIObject(const char* p_name) : cObjectFactory(p_name) {}
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x455c70
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cCarAIObject(p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x56f7e0
@@ -164,12 +165,6 @@ cObjectFactory* g_unk0x543590 = &g_carAIObjectFactory;
 
 // GLOBAL: LEGORACERS2 0x56f818
 int cCarAIObject::s_count = 0;
-
-// FUNCTION: LEGORACERS2 0x455c70
-cObject* cRegisterCarAIObject::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cCarAIObject(p_desc);
-}
 
 // FUNCTION: LEGORACERS2 0x455ca0
 cCarAIObject::cCarAIObject(sObjectDesc* p_desc) : cObject(9, p_desc, 0)

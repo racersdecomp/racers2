@@ -54,7 +54,8 @@ class cRegisterBonusVortex : public cObjectFactory {
 public:
 	cRegisterBonusVortex(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x439580
+	// FUNCTION: LEGORACERS2 0x439580
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cBonusVortex(p_desc); }
 };
 
 #endif // BONUSVORTEX_H

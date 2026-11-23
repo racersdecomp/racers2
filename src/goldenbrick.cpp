@@ -75,12 +75,6 @@ inline float* FUN_inline_SineTable()
 // copies of inline constructors, shared with 18 other units; 0x43b8a0 is cRenderObject's scalar deleting
 // destructor. They come out of the cRenderObject constructor expanded in InitialiseObject below.
 
-// FUNCTION: LEGORACERS2 0x43b4b0
-cObject* cRegisterGoldenBrick::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cGoldenBrick(p_desc);
-}
-
 // FUNCTION: LEGORACERS2 0x43b4e0
 cGoldenBrick::cGoldenBrick(sObjectDesc* p_desc)
 	: cGeneralStatic(9, p_desc), m_state(0), m_fade(0.0f), m_inst(0), m_angle(0.0f), m_counter(0)

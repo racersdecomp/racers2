@@ -35,12 +35,6 @@ struct sFlareCircleParams {
 // GLOBAL: LEGORACERS2 0x56ccf0
 cRegisterFlare g_flareFactory = cRegisterFlare("cFlare");
 
-// FUNCTION: LEGORACERS2 0x43c600
-cObject* cRegisterFlare::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cFlare(p_desc);
-}
-
 // FUNCTION: LEGORACERS2 0x43c650
 void cFlare::InitialiseObject()
 {
@@ -82,12 +76,6 @@ void cFlare::ShutDownObject()
 
 // GLOBAL: LEGORACERS2 0x56ccd0
 cRegisterFlareCircle g_flareCircleFactory = cRegisterFlareCircle("cFlareCircle");
-
-// FUNCTION: LEGORACERS2 0x43c750
-cObject* cRegisterFlareCircle::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cFlareCircle(p_desc);
-}
 
 // FUNCTION: LEGORACERS2 0x43c7a0
 void cFlareCircle::InitialiseObject()

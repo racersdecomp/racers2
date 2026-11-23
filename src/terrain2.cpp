@@ -46,12 +46,6 @@ const float g_terrain2HeightScale = 0.015564915f;
 // GLOBAL: LEGORACERS2 0x5367ec
 const float g_terrain2HeightSum = 7.138562f;
 
-// FUNCTION: LEGORACERS2 0x4c81b0
-cObject* cRegisterTerrain2::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cTerrain2(p_desc);
-}
-
 // 16 bytes copied as one block (cTerrain2::m_unk0x49f8 from the description).
 struct sTerrainInt4 {
 	int m_v[4];

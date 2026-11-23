@@ -6,12 +6,6 @@
 // GLOBAL: LEGORACERS2 0x56cc08
 cRegisterFoyerHotSpot g_foyerHotSpotFactory = cRegisterFoyerHotSpot("cFoyerHotSpot");
 
-// FUNCTION: LEGORACERS2 0x43c280
-cObject* cRegisterFoyerHotSpot::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cFoyerHotSpot(p_desc);
-}
-
 // FUNCTION: LEGORACERS2 0x43c2f0
 void cFoyerHotSpot::InitialiseObject()
 {

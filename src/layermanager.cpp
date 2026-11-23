@@ -28,12 +28,6 @@ cObjectFactory* g_unk0x54af24 = &g_layerManagerFactory;
 // GLOBAL: LEGORACERS2 0x67dd20
 cRegisterLayerManager g_layerManagerFactory;
 
-// FUNCTION: LEGORACERS2 0x4e6510
-cObject* cRegisterLayerManager::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cLayerManager(p_desc);
-}
-
 // FUNCTION: LEGORACERS2 0x4e6540
 cLayerManager::cLayerManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {

@@ -227,7 +227,8 @@ class cRegisterWaterCourse : public cObjectFactory {
 public:
 	cRegisterWaterCourse(const char* p_name) : cObjectFactory(p_name) {}
 
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x501af0
+	// FUNCTION: LEGORACERS2 0x501af0
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cWaterCourse(p_desc); }
 };
 
 #endif // WATERCOURSE_H

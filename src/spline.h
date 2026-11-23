@@ -85,7 +85,15 @@ class cRegisterSpline : public cObjectFactory {
 public:
 	cRegisterSpline(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4d0b90
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		if ((p_desc->m_flags & 4) != 4) {
+			p_desc->m_flags |= 4;
+		}
+
+		return new cSpline(p_desc);
+	}
 };
 
 void FUN_004d1800(Vector* p_tangent, Vector* p_up); // makes p_up perpendicular to p_tangent (keeps it if degenerate), normalised

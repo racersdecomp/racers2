@@ -10,7 +10,17 @@ class cRegisterSound : public cObjectFactory {
 public:
 	cRegisterSound(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x4ff930
+	// FUNCTION: LEGORACERS2 0x4ff930
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		char* name = (char*) p_desc + 0x34;
+
+		if (strlen(name) != 0) {
+			FUN_004af2f0(1)->VTable0x34((sSoundDesc*) name, 0, 1);
+		}
+
+		return (cObject*) 1;
+	}
 };
 
 #endif // SOUNDFACTORY_H

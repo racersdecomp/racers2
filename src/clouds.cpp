@@ -256,8 +256,3 @@ cRegisterClouds g_cloudsFactory = cRegisterClouds("cClouds");
 // GLOBAL: LEGORACERS2 0x546fb8
 cObjectFactory* g_unk0x546fb8 = &g_cloudsFactory;
 
-// FUNCTION: LEGORACERS2 0x46b2c0
-cObject* cRegisterClouds::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cClouds(p_desc);
-}

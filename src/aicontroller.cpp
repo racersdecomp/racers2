@@ -79,12 +79,6 @@ cRegisterBergAIObject g_aiControllerFactory = cRegisterBergAIObject("cBergAIObje
 // GLOBAL: LEGORACERS2 0x543560
 cObjectFactory* g_unk0x543560 = &g_aiControllerFactory;
 
-// FUNCTION: LEGORACERS2 0x453450
-cObject* cRegisterBergAIObject::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cAIController(p_desc);
-}
-
 // FUNCTION: LEGORACERS2 0x453480
 cAIController::cAIController(sObjectDesc* p_desc) : cAIObject(p_desc)
 {

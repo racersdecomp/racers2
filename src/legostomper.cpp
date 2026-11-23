@@ -253,8 +253,3 @@ int cLegoStomperMech::VTable0x18(float p_time)
 // GLOBAL: LEGORACERS2 0x5773d8
 cRegisterLegoStomperMech g_legoStomperMechFactory = cRegisterLegoStomperMech("cLegoStomperMech");
 
-// FUNCTION: LEGORACERS2 0x4933f0
-cObject* cRegisterLegoStomperMech::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cLegoStomperMech((sSkeletonDesc*) p_desc);
-}

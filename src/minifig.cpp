@@ -497,7 +497,9 @@ void cLegoMiniFig::PositionFigHead()
 
 inline float FUN_inline_RandomFloat(cRandomFloat* p_random)
 {
-	p_random->m_seed = p_random->m_seed * p_random->m_mul + p_random->m_add;
+	unsigned int seed = p_random->m_seed;
+	unsigned int mul = p_random->m_mul;
+	p_random->m_seed = seed * mul + p_random->m_add;
 	unsigned int bits = (p_random->m_seed & p_random->m_mask) | (unsigned int&) p_random->m_scale;
 	return (float&) bits;
 }

@@ -20,16 +20,6 @@ cRegisterMapMarker g_mapMarkerFactory = cRegisterMapMarker("cMapMarker");
 // GLOBAL: LEGORACERS2 0x53fb90
 cObjectFactory* g_unk0x53fb90 = &g_mapMarkerFactory;
 
-// FUNCTION: LEGORACERS2 0x42d1e0
-cObject* cRegisterMapMarker::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	if ((p_desc->m_flags & 4) != 4) {
-		p_desc->m_flags |= 4;
-	}
-
-	return new cMapMarker(p_desc);
-}
-
 // Distance between two points on the ground plane; both points lose their height.
 static inline float FUN_inline_FlatDistance(Vector& p_a, Vector& p_b)
 {
