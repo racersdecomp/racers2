@@ -67,7 +67,30 @@ no op-assign, no unknown opcode).
   Structural edits rebuild every block-close value and the scope records from the new nesting (c2 reads the
   scope records in step with the block opens: a missing one = rc 2); new labels get a fresh key at the end
   (the front end numbers the label where it parses it, so its later keys are +1: key ORDER is kept, values not).
-  --kinds names: merge dupread name unname split opassign call ptrwalk tail block else loop swap move keyshift.
+      case       E16 caseswap / caseshare / casedup (switch case order); param: E17 paramcopy (deep2-il)
+ Added by deep3-d (shapes: probe5 pairs + netsession 0x4b1fa0 pre/post, notes/workers/deep3-d.md):
+  E20 into     callinto / nameinto: the value callname / name would put in a new local stored into an EXISTING plain
+               local of the same type that is dead there (`value = atol(..); if (value >= n)`, netsession)
+               [offered only when legal: the local is never read, or (callinto) only read before with no loop
+               holding both; nameinto only into a local that is never read]
+  E21 perm     stmtperm: a run of 3-4 neighbouring call-free stores in an order no single move (E5) reaches
+               (reversal, ...; X54 store order) [offered only when ilsweep.verdict says legal for every exchanged
+               pair]; movecall: a statement holding a call moved past 1-2 neighbouring statements [verdict class]
+  E22 decl     keyswap: two locals declared in the other order (only their front-end keys change; tokens and record
+               order do not, probe prDc/prDd) [legal]; declinit: two neighbouring initialised declarations swapped
+               (statements + keys, prDa/prDb) [verdict class]
+  E23 chain    chain: `b = c; a = c;` / `b = c; a = b;` -> `a = b = c;` (one statement: targets a, b, value, two
+               store conversions, one assign); unchain the reverse [legal; nh when a's address reads b or both
+               stores go through memory]
+  E24 cond     condswap: `a && b` -> `b && a`, `a || b` -> `b || a` (operand runs exchanged; for || the jumps keep
+               their targets by position with the inverse sense) [legal only when both operands read plain variables
+               / this members / constants; nh with a call, a store or a dereference]
+  E25 commute  commute+: | and ^ operands, and + * & with a call in an operand (E6 skips both) [legal; nh when
+               both operands hold a call]
+  Frontier: besides the best --beam states and --beam-same no-change states, --beam-div (default 6) further kinds (structural kinds first)
+  keep their best code-changing legal state whatever its score (an order edit can lose alone and win in a pair).
+  --kinds names: merge dupread name unname split opassign call ptrwalk tail block else loop case param into chain
+  cond decl commute swap move perm keyshift.
 
 Outputs (under --out, default this script's directory): runs/<addr>.tsv (every run), targets/<addr>/ for each solved
 function (a full saved c2replay set whose IL is the winning edit, ref.obj regenerated from it, edit.json),
@@ -804,6 +827,8 @@ def stmt_starts(fn, b, e):
             s = st.pop()[0]
         else:
             n = ID.ARITY.get(op)
+            if op == 0x28 and fn.toks[i].keys() and fn.toks[i].keys()[0][2] == 0:
+                n = 2           # `symaddr k0` = the index add of `v[j]` (base, scaled index), not a leaf (deep3-d)
             if n is None or len(st) < n:
                 return None
             s = i
@@ -1043,7 +1068,10 @@ class Builder:
         self.ctx.fresh[0] += 1
         r = next((r for r in fn.syms if r.kind == 3 and r.f.get('b1') == like_b1), None) or \
             next(r for r in fn.syms if r.kind == 3)
-        self.labels.append(M.rec_with(r, fn.sy, {KEY_I: IL.enc('K', key), 3: bytes([like_b1])}))
+        repl = {KEY_I: IL.enc('K', key), 3: bytes([like_b1])}
+        if like_b1 == 0 and r.f.get('b1') != 0:
+            repl[NAME_I] = IL.enc('Z', 'ilb%d' % key)      # a user (goto) label carries its name (probe prSg)
+        self.labels.append(M.rec_with(r, fn.sy, repl))
         return key
 
     def build(self, drop_labels=()):
@@ -1396,29 +1424,34 @@ def e13_call(ctx):
             nx = toks[i + 1].op if i + 1 < e else None
             if nx == ASSIGN or (root_def and lo == b + 1 and nx == 0x32):
                 continue            # a statement-level call / already the whole RHS of a store
-            tbytes = fn.ex[toks[o3].off + 1:toks[o3].end]
-            tpl = local_template(ctx, tbytes)
-            if tpl is None:
-                continue
-            like, tb2 = tpl
-            pre_ok = all(toks[k].op not in SIDE for k in range(b, lo))
-            # nh: an effect or a non-local read evaluated before the call in the statement, or a ternary after
-            # it (the call may sit in a conditional arm and would become unconditional)
-            if any(toks[k].op == SYM and toks[k].keys() and toks[k].keys()[0][2] not in fn.rec and k + 1 < lo and
-                   toks[k + 1].op in LOADS for k in range(b, lo)) or any(toks[k].op in (0x42, 0x43) for k in range(i, e)):
-                pre_ok = False
-            legal = 'legal' if pre_ok else 'nh'
-            level = max(fn.depth[b] - 1, 1)
-            nk, rb = new_record(ctx, like, level, tb2)
-            sym = bytes([SYM]) + IL.enc('K', nk)
-            lt = line_tok(fn, b)
-            ins = sym + nopragma(fn, lo, i + 1) + bytes([0x32]) + tb2 + bytes([ASSIGN]) + lt
-            ex = rebuild_ex(fn, {(at, at): ins, (lo, i + 1): sym + bytes([0x30]) + tb2})
-            sy = insert_rec(fn, rb, level)
-            callee = fn.expr_text(lo, lo + 1) if toks[lo].op in LEAF else 'call'
-            out.append(Edit('callname', {'line': ln, 'callee': callee},
-                            'line %d (`%s`): the result of %s(...) named in a local before the statement' % (
-                                ln, ctx.srcline(ln), callee), legal, ex, sy))
+            # the call's value, and (deep3-d, netsession 0x4b1fa0 landed `value = atol(..)`) the value with the
+            # conversion that follows it: `int v = f();` stores the converted value
+            ends = [(i, fn.ex[toks[o3].off + 1:toks[o3].end])]
+            if i + 1 < e and toks[i + 1].op == 0x2c:
+                ends.append((i + 1, fn.ex[toks[i + 1].off + 1:toks[i + 1].end]))
+            for i_, tbytes in ends:
+                tpl = local_template(ctx, tbytes)
+                if tpl is None:
+                    continue
+                like, tb2 = tpl
+                pre_ok = all(toks[k].op not in SIDE for k in range(b, lo))
+                # nh: an effect or a non-local read evaluated before the call in the statement, or a ternary after
+                # it (the call may sit in a conditional arm and would become unconditional)
+                if any(toks[k].op == SYM and toks[k].keys() and toks[k].keys()[0][2] not in fn.rec and k + 1 < lo and
+                       toks[k + 1].op in LOADS for k in range(b, lo)) or any(toks[k].op in (0x42, 0x43) for k in range(i, e)):
+                    pre_ok = False
+                legal = 'legal' if pre_ok else 'nh'
+                level = max(fn.depth[b] - 1, 1)
+                nk, rb = new_record(ctx, like, level, tb2)
+                sym = bytes([SYM]) + IL.enc('K', nk)
+                lt = line_tok(fn, b)
+                ins = sym + nopragma(fn, lo, i_ + 1) + bytes([0x32]) + tb2 + bytes([ASSIGN]) + lt
+                ex = rebuild_ex(fn, {(at, at): ins, (lo, i_ + 1): sym + bytes([0x30]) + tb2})
+                sy = insert_rec(fn, rb, level)
+                callee = fn.expr_text(lo, lo + 1) if toks[lo].op in LEAF else 'call'
+                out.append(Edit('callname', {'line': ln, 'callee': callee},
+                                'line %d (`%s`): the result of %s(...) named in a local before the statement' % (
+                                    ln, ctx.srcline(ln), callee) + (' (converted)' if i_ != i else ''), legal, ex, sy))
         if si is None:
             continue
         # callunname: `sym L; CALL; op_32 T; assign` + one read of L in the next statement
@@ -2021,9 +2054,483 @@ def e17_param(ctx):
     return out
 
 
+# ============================================================================================ deep3-d kinds E20-E25
+# Shapes from captures of minimal source pairs (deep3-d: probe5 = probe.cpp + prX* prC* prD* prE* prF*, and the
+# netsession 0x4b1fa0 pre-fix / landed pair of commit b70decee); notes/workers/deep3-d.md.
+
+def _dead_class(fn, L, site, use):
+    """reusing plain local L for a value stored at token `site` and read at `use` (indices in fn): 'legal' when L is
+    never read, or every read of L comes before the site and no loop holds the site and a read; 'nh' when a later
+    read exists but the first occurrence of L after the use is a store; None (not offered) otherwise"""
+    reads = [i for i in fn.occ.get(L, []) if fn.is_read(i)]
+    if not reads:
+        return 'legal'
+    if any(loop_holds(fn, site, r) for r in reads):
+        return 'nh' if all(r < site for r in reads) else None
+    if all(r < site for r in reads):
+        return 'legal'
+    later = [i for i in fn.occ.get(L, []) if i > use]
+    if later and not fn.is_read(later[0]):
+        return 'nh'
+    return None
+
+
+def e20_into(ctx):
+    """callinto / nameinto: the value a callname (E13) or name (E3) edit would put in a NEW local is stored into an
+    EXISTING plain local of the same type that is dead there (netsession 0x4b1fa0 landed `value = atol(..); if (value
+    >= m_numDevices)` with `value` declared at function scope and otherwise only stored: shape = callname's, the
+    destination key the existing local, no new record)"""
+    fn = ctx.fn
+    out = []
+    base = list(e13_call(ctx)) + list(e3_name(ctx))
+    loc = [k for k in fn.rec if fn.plain_local(k) and fn.rec[k].f.get('level', 0) <= 2]
+    conv = set((e.params.get('line'), e.params.get('callee')) for e in base
+               if e.kind == 'callname' and e.human.endswith('(converted)'))
+    for e in base:
+        if e.kind not in ('callname', 'name'):
+            continue
+        if e.kind == 'callname' and not e.human.endswith('(converted)') and \
+                (e.params.get('line'), e.params.get('callee')) in conv:
+            continue        # the stored value is the converted one (`v = f();` with int v, f long)
+        try:
+            fe = Fn(e.ex, e.sy, fn.tb, fn.unit)
+        except Exception:  # pylint: disable=broad-except
+            continue
+        new = [k for k in fe.rec if k not in fn.rec]
+        if len(new) != 1:
+            continue
+        nk = new[0]
+        occ = fe.occ.get(nk, [])
+        if len(occ) < 2:
+            continue
+        site, use = occ[0], occ[-1]
+        nr = fe.rec[nk]
+        for L in loc:
+            r = fn.rec[L]
+            if (r.f['type'], r.f['size']) != (nr.f['type'], nr.f['size']) or L not in fe.occ:
+                continue
+            cls = _dead_class(fe, L, site, use)
+            # offered only where it is legal (the nh reuses multiplied the edits ~10x for nothing on the order
+            # rows); a named VALUE goes only into a local that is never read (a pure dead store, netsession-like)
+            if cls != 'legal' or e.legal != 'legal':
+                continue
+            if e.kind == 'name' and any(fn.is_read(i) for i in fn.occ.get(L, [])):
+                continue
+            ex = remap_ex(fe, {nk: L})
+            kind = 'callinto' if e.kind == 'callname' else 'nameinto'
+            nreads = sum(1 for i in fn.occ.get(L, []) if fn.is_read(i))
+            out.append(Edit(kind, dict(e.params, into=fn.name(L), reads=nreads), e.human.replace(
+                'named in a new local', 'stored in the existing local %s' % fn.name(L)).replace(
+                'named in a local', 'stored in the existing local %s' % fn.name(L)), cls, ex, fn.sy))
+    return out
+
+
+def _segidx(fn):
+    """(stmts, segs, first token index of each seg) of ilsweep's statement model"""
+    vi = SW.VarInfo(fn.unit, fn.syms)
+    stmts, segs = SW.segments(fn.toks, vi)
+    pos = {id(t): i for i, t in enumerate(fn.toks)}
+    return stmts, segs, [pos[id(s[0])] for s in segs]
+
+
+def _is_callstmt(st, seg):
+    return (st.call and not st.control and seg[-1].op == ASSIGN and seg[0].op == PRAGMA
+            and getattr(seg[0], 'sub', None) == 1)
+
+
+def _perm_class(stmts, order):
+    """order: new order of statement indices; every pair whose relative order changes must be independent"""
+    cls = 'legal'
+    for x in range(len(order)):
+        for y in range(x + 1, len(order)):
+            a, b = order[x], order[y]
+            if a > b:           # b was before a, now a is before b: move a up past b
+                c, _ = SW.verdict(stmts[a], [stmts[b]])
+                if c == 'illegal':
+                    return None
+                c2, _ = SW.verdict(stmts[b], [stmts[a]])
+                if c2 == 'illegal':
+                    return None
+                if c != 'legal' or c2 != 'legal':
+                    cls = 'nh'
+    return cls
+
+
+def e21_perm(ctx, maxrun=4):
+    """stmtperm: a run of 3..4 neighbouring straight-line stores (no call, no control, ilsweep's `simple`) written in
+    an order that one statement move (E5) does not reach (reversal etc.; X54 store order over several positions),
+    every exchanged pair independent by ilsweep.verdict [legal only];
+    movecall: a statement holding a call moved up / down past 1..2 neighbouring statements (E5 moves only call-free
+    statements) [verdict class: a call against a memory access is nh]"""
+    import itertools
+    fn = ctx.fn
+    stmts, segs, first = _segidx(fn)
+    out = []
+    ex = fn.ex
+    span = lambda j: (segs[j][0].off, segs[j][-1].end)      # noqa: E731
+    # runs of simple statements (markers skipped)
+    real = [j for j in range(len(segs)) if not stmts[j].marker]
+    runs, cur = [], []
+    for j in real:
+        ok = stmts[j].simple and not any(p[2] in fn.labels for t in segs[j] for p in t.keys())
+        if ok and cur and all(stmts[q].marker for q in range(cur[-1] + 1, j)):
+            cur.append(j)
+        else:
+            if len(cur) >= 3:
+                runs.append(cur)
+            cur = [j] if ok else []
+    if len(cur) >= 3:
+        runs.append(cur)
+    seen = set()
+
+    def rebuild(slots, order):
+        lo, hi = span(slots[0])[0], span(slots[-1])[1]
+        parts, p = [], lo
+        for n, j in enumerate(slots):
+            a0, a1 = span(j)
+            parts.append(ex[p:a0])
+            b0, b1 = span(order[n])
+            parts.append(ex[b0:b1])
+            p = a1
+        parts.append(ex[p:hi])
+        return ex[:lo] + b''.join(parts) + ex[hi:]
+
+    def single_move(perm):
+        n = len(perm)
+        for i in range(n):
+            rest = [x for x in range(n) if x != i]
+            for k in range(n):
+                if list(perm) == rest[:k] + [i] + rest[k:]:
+                    return True
+        return False
+    for run in runs:
+        for w in range(3, maxrun + 1):
+            for s in range(0, len(run) - w + 1):
+                slots = run[s:s + w]
+                for perm in itertools.permutations(range(w)):
+                    if single_move(perm):
+                        continue
+                    order = [slots[q] for q in perm]
+                    cls = _perm_class(stmts, order)
+                    if cls != 'legal':
+                        continue        # legal only: the nh permutations (ilsweep-opaque stores) were ~90% of them
+                    new = rebuild(slots, order)
+                    if new in seen:
+                        continue
+                    seen.add(new)
+                    out.append(Edit('stmtperm', {'line': stmts[slots[0]].line, 'order': [stmts[q].line for q in order]},
+                                    'statements at lines %s written in the order %s' % (
+                                        ', '.join(str(stmts[q].line) for q in slots),
+                                        ', '.join(str(stmts[q].line) for q in order)), cls, new, fn.sy))
+    # movecall
+    for j in real:
+        if not _is_callstmt(stmts[j], segs[j]) or any(p[2] in fn.labels for t in segs[j] for p in t.keys()):
+            continue
+        for step in (1, -1):
+            passed, q = [], j + step
+            while 0 <= q < len(segs) and len(passed) < 2:
+                if stmts[q].marker:
+                    q += step
+                    continue
+                if stmts[q].control or not (stmts[q].simple or _is_callstmt(stmts[q], segs[q])) or \
+                        any(p[2] in fn.labels for t in segs[q] for p in t.keys()):
+                    break
+                passed.append(q)
+                c, why = SW.verdict(stmts[j], [stmts[x] for x in passed])
+                if c == 'illegal':
+                    break
+                a0, a1 = span(j)
+                if step == 1:
+                    e1 = span(q)[1]
+                    new = ex[:a0] + ex[a1:e1] + ex[a0:a1] + ex[e1:]
+                else:
+                    b0 = span(q)[0]
+                    new = ex[:b0] + ex[a0:a1] + ex[b0:a0] + ex[a1:]
+                if new not in seen:
+                    seen.add(new)
+                    out.append(Edit('movecall', {'line': stmts[j].line, 'to': stmts[q].line, 'n': len(passed)},
+                                    'call statement at line %d (`%s`) moved %s past %d statement(s) to %s line %d' % (
+                                        stmts[j].line, ctx.srcline(stmts[j].line), 'down' if step == 1 else 'up',
+                                        len(passed), 'after' if step == 1 else 'before', stmts[q].line),
+                                    'legal' if c == 'legal' else 'nh', new, fn.sy))
+                q += step
+    return out
+
+
+def _swap_keys_sy(fn, a, b):
+    ra, rb = fn.rec[a], fn.rec[b]
+    na = M.rec_with(ra, fn.sy, {KEY_I: IL.enc('K', b)})
+    nb = M.rec_with(rb, fn.sy, {KEY_I: IL.enc('K', a)})
+    parts = sorted([(ra.off, ra.end, na), (rb.off, rb.end, nb)])
+    out, p = [], 0
+    for o, e, by in parts:
+        out += [fn.sy[p:o], by]
+        p = e
+    out.append(fn.sy[p:])
+    return b''.join(out)
+
+
+def e22_decl(ctx):
+    """declaration order (probe5 prDa..prDd): the front end numbers locals in declaration order; the record order and
+    the tokens do not change, only the two keys. keyswap: two locals neighbouring in key order exchange keys (`int b;
+    int a;` for `int a; int b;`) [legal]; declinit: two neighbouring statements that are the initialised declarations
+    of two locals swapped together with the keys (`int b = Y; int a = X;`, prDa -> prDb) [ilsweep verdict class]"""
+    fn = ctx.fn
+    out = []
+    loc = sorted(k for k in fn.rec if fn.rec[k].kind == 1 and fn.rec[k].f.get('class') == 1 and k in fn.occ)
+    for x in range(len(loc) - 1):
+        a, b = loc[x], loc[x + 1]
+        if fn.rec[a].f.get('level') != fn.rec[b].f.get('level'):
+            continue
+        out.append(Edit('keyswap', {'a': fn.name(a), 'b': fn.name(b)}, 'locals %s and %s declared in the other order '
+                        '(front-end keys exchanged)' % (fn.name(a), fn.name(b)), 'legal', remap_ex(fn, {a: b, b: a}),
+                        _swap_keys_sy(fn, a, b)))
+    stmts, segs, first = _segidx(fn)
+    real = [j for j in range(len(segs)) if not stmts[j].marker]
+    for n in range(len(real) - 1):
+        i, j = real[n], real[n + 1]
+        if not (stmts[i].simple and stmts[j].simple) or not all(stmts[q].marker for q in range(i + 1, j)):
+            continue
+        ka = fn.toks[fn.body_start(first[i], first[i] + len(segs[i]))]
+        kb = fn.toks[fn.body_start(first[j], first[j] + len(segs[j]))]
+        if ka.op != SYM or kb.op != SYM or not ka.keys() or not kb.keys():
+            continue
+        a, b = ka.keys()[0][2], kb.keys()[0][2]
+        if a == b or a not in fn.rec or b not in fn.rec or not (fn.plain_local(a) and fn.plain_local(b)):
+            continue
+        ia, ib = fn.body_start(first[i], first[i] + len(segs[i])), fn.body_start(first[j], first[j] + len(segs[j]))
+        if fn.occ[a][0] != ia or fn.occ[b][0] != ib or fn.rec[a].f.get('level') != fn.rec[b].f.get('level'):
+            continue
+        c = _perm_class(stmts, [j, i])
+        if c is None:
+            continue
+        a0, a1 = segs[i][0].off, segs[i][-1].end
+        b0, b1 = segs[j][0].off, segs[j][-1].end
+        ex1 = fn.ex[:a0] + fn.ex[b0:b1] + fn.ex[a1:b0] + fn.ex[a0:a1] + fn.ex[b1:]
+        f1 = Fn(ex1, fn.sy, fn.tb, fn.unit)
+        out.append(Edit('declinit', {'line': stmts[i].line, 'a': fn.name(a), 'b': fn.name(b)},
+                        'initialised declarations of %s (line %d) and %s (line %d) written in the other order' % (
+                            fn.name(a), stmts[i].line, fn.name(b), stmts[j].line), c, remap_ex(f1, {a: b, b: a}),
+                        _swap_keys_sy(fn, a, b)))
+    return out
+
+
+def _store_parts(fn, b, e):
+    """statement b..e-1 = `TARGET VALUE op_32 T assign` -> (value start, op_32 bytes) or None"""
+    if fn.toks[e - 1].op != ASSIGN or fn.toks[e - 2].op != 0x32:
+        return None
+    ss = stmt_starts(fn, b, e)
+    if ss is None or ss.get(e - 2) != b:
+        return None
+    vs = ss.get(e - 3)
+    if vs is None or vs <= b:
+        return None
+    return vs, fn.ex[fn.toks[e - 2].off:fn.toks[e - 2].end]
+
+
+def e23_chain(ctx):
+    """chain: `b = c; a = c;` or `b = c; a = b;` (neighbouring statements, same store type) -> `a = b = c;` (probe5
+    prXa/prXb/prXc, prXd..prXh: `TARGET_a TARGET_b C op_32 T op_32 T assign`) [legal when C is pure and a's address
+    does not read b, nh when a store through memory is involved]; unchain: the reverse (`b = c; a = b;` when b is a
+    plain local, else `a = c`) [same classes]"""
+    fn = ctx.fn
+    toks = fn.toks
+    out = []
+    segs = stmts_in(fn, 0, len(toks))
+    memtgt = lambda lo, hi: not (hi - lo == 1 and toks[lo].op == SYM and fn.plain_local(toks[lo].keys()[0][2]))  # noqa
+    for n in range(len(segs) - 1):
+        (b1, e1), (b2, e2) = segs[n], segs[n + 1]
+        if any(toks[k].op != PRAGMA for k in range(e1, b2)):
+            continue
+        p1, p2 = _store_parts(fn, b1, e1), _store_parts(fn, b2, e2)
+        if not p1 or not p2 or p1[1] != p2[1]:
+            continue
+        v1, v2 = p1[0], p2[0]
+        c1 = nopragma(fn, v1, e1 - 2)
+        c2 = nopragma(fn, v2, e2 - 2)
+        t1 = nopragma(fn, b1, v1)
+        t2 = nopragma(fn, b2, v2)
+        if not fn.pure(v1, e1 - 2) or not all(toks[k].op in PURE or toks[k].op == PRAGMA for k in range(b2, v2)):
+            continue
+        same = c1 == c2
+        viab = (memtgt(b1, v1) is False and e2 - 2 - v2 == 2 and toks[v2].op == SYM and
+                toks[v2].keys()[0][2] == toks[b1].keys()[0][2] and toks[v2 + 1].op == 0x30)
+        if not (same or viab):
+            continue
+        k1 = set(p[2] for k in range(b1, v1) for p in toks[k].keys())
+        reads_b = any(p[2] in k1 for k in range(b2, v2) for p in toks[k].keys())
+        cls = 'legal'
+        if reads_b or (memtgt(b1, v1) and (memtgt(b2, v2) or any(toks[k].op in LOADS for k in range(v1, e1 - 2)))):
+            cls = 'nh'
+        new = t2 + t1 + c1 + p1[1] + p2[1] + bytes([ASSIGN])
+        ex = rebuild_ex(fn, {(b1, e2): line_tok(fn, b1) + new})
+        out.append(Edit('chain', {'line': fn.line(b1)}, 'lines %d, %d: two stores of one value written as one '
+                        'chained assignment `a = b = c`' % (fn.line(b1), fn.line(b2)), cls, ex, fn.sy))
+    for b, e in segs:
+        if e - b < 5 or toks[e - 1].op != ASSIGN or toks[e - 2].op != 0x32 or toks[e - 3].op != 0x32:
+            continue
+        ss = stmt_starts(fn, b, e)
+        if ss is None or ss.get(e - 2) != b:
+            continue
+        i1 = ss.get(e - 3)
+        vs = ss.get(e - 4)
+        if i1 is None or vs is None or not b < i1 < vs:
+            continue
+        if fn.ex[toks[e - 2].off:toks[e - 2].end] != fn.ex[toks[e - 3].off:toks[e - 3].end]:
+            continue
+        if not fn.pure(vs, e - 3) or not all(toks[k].op in PURE or toks[k].op == PRAGMA for k in range(b, vs)):
+            continue
+        op32 = fn.ex[toks[e - 2].off:toks[e - 2].end]
+        t2, t1, c = nopragma(fn, b, i1), nopragma(fn, i1, vs), nopragma(fn, vs, e - 3)
+        lt = line_tok(fn, b)
+        k1 = set(p[2] for k in range(i1, vs) for p in toks[k].keys())
+        cls = 'nh' if any(p[2] in k1 for k in range(b, i1) for p in toks[k].keys()) or \
+            (memtgt(i1, vs) and memtgt(b, i1)) else 'legal'
+        vals = [('copy of the value', c)]
+        if not memtgt(i1, vs):
+            vals.append(('read of the first target', t1 + bytes([0x30]) + op32[1:]))
+        for what, v in vals:
+            ex = rebuild_ex(fn, {(b, e): t1 + c + op32 + bytes([ASSIGN]) + lt + t2 + v + op32 + bytes([ASSIGN])})
+            out.append(Edit('unchain', {'line': fn.line(b), 'v': what}, 'line %d (`%s`): `a = b = c` written as two '
+                            'stores (the second a %s)' % (fn.line(b), ctx.srcline(fn.line(b)), what), cls, ex, fn.sy))
+    return out
+
+
+CMPOPS = set(range(0x1f, 0x25))
+
+
+def _cond_regions(fn):
+    """[(start, cj index)]: condition operands, each ending at a conditional jump, starting after the previous
+    block open / label / conditional jump / statement end (pragmas skipped)"""
+    out, cur = [], None
+    for i, t in enumerate(fn.toks):
+        if t.op == PRAGMA:
+            continue
+        if t.op in (LABEL, BOPEN, BCLOSE, 0x3a, ASSIGN, 0x41):
+            cur = None
+            continue
+        if cur is None:
+            cur = i
+        if t.op in CJ:
+            out.append((cur, i))
+            cur = None
+    return out
+
+
+def _safe_operand(fn, lo, hi):
+    """'legal' if the operand only reads plain variables / this->members / constants (no call, no store, no
+    dereference of a pointer other than this), 'nh' otherwise"""
+    toks = fn.toks
+    for k in range(lo, hi):
+        op = toks[k].op
+        if op == PRAGMA:
+            continue
+        if op not in PURE and op not in CMPOPS:
+            return 'nh'
+        if op == 0x30:
+            pv = k - 1
+            if toks[pv].op == SYM:
+                continue
+            s = fn.sub_start(k - 1)
+            if s is None or toks[s].op != SYM or fn.name(toks[s].keys()[0][2]) != 'this' or \
+                    toks[s + 1].op != 0x5a or any(toks[q].op == 0x30 for q in range(s, k)):
+                return 'nh'
+    return 'legal'
+
+
+def e24_cond(ctx):
+    """condswap: the two operands of `a && b` / `a || b` exchanged (probe5 prCa/prCb, prCc/prCd, prCe/prCf, loop
+    condition prCg/prCh). Two neighbouring condition operands X (jump jx to Lx) and Y (jump jy to Ly): same target ->
+    X and Y change places with their jumps; Lx the label right after Y's jump (`||`, or `&&` inside `||`) -> Y with
+    the inverse jump to Lx, then X with the inverse jump to Ly (Ly reached iff !jx && jy, both ways) [legal when both
+    operands only read plain variables / this members / constants; nh otherwise (a call, a store, or a dereference
+    the first operand may guard)]"""
+    fn = ctx.fn
+    toks = fn.toks
+    out = []
+    regs = _cond_regions(fn)
+    for n in range(len(regs) - 1):
+        (xa, xj), (ya, yj) = regs[n], regs[n + 1]
+        if any(toks[k].op != PRAGMA for k in range(xj + 1, ya)):
+            continue
+        tx, ty = toks[xj], toks[yj]
+        if not tx.keys() or not ty.keys():
+            continue
+        lx, ly = tx.keys()[0][2], ty.keys()[0][2]
+        cls = 'legal' if _safe_operand(fn, xa, xj) == 'legal' and _safe_operand(fn, ya, yj) == 'legal' else 'nh'
+        X, Y = nopragma(fn, xa, xj), nopragma(fn, ya, yj)
+        jx, jy = fn.ex[tx.off:tx.end], fn.ex[ty.off:ty.end]
+        if lx == ly:
+            new = Y + jy + X + jx
+        else:
+            k = yj + 1
+            while k < len(toks) and toks[k].op == PRAGMA:
+                k += 1
+            if k >= len(toks) or toks[k].op != LABEL or toks[k].keys()[0][2] != lx:
+                continue
+            flip = lambda t, key: bytes([0x39 if t.op == 0x38 else 0x38]) + IL.enc('K', key)   # noqa: E731
+            if len(jx) != 1 + len(IL.enc('K', lx)) or len(jy) != 1 + len(IL.enc('K', ly)):
+                continue
+            new = Y + flip(ty, lx) + X + flip(tx, ly)
+        ex = rebuild_ex(fn, {(xa, yj + 1): line_tok(fn, xa) + new})
+        ln = fn.line(xa)
+        out.append(Edit('condswap', {'line': ln}, 'line %d (`%s`): the two operands of the compound condition '
+                        'exchanged' % (ln, ctx.srcline(ln)), cls, ex, fn.sy))
+    return out
+
+
+COMMOPS = {0x02, 0x04, 0x0b, 0x0c, 0x0d}
+
+
+def e25_commute(ctx):
+    """commute+: commutative operand swap that E6 (regscreen_il) does not offer: `|` `^` (0x0c 0x0d, probe5
+    prFc/prFd) and + * & with an operand holding a call (prFa/prFb; E6's arity walk stops at a call) [legal when at
+    most one operand has a call / effect, nh otherwise (the calls change order)]"""
+    fn = ctx.fn
+    toks = fn.toks
+    out = []
+    runs = stmts_in(fn, 0, len(toks)) + [(a, j + 1) for a, j in _cond_regions(fn)]
+    seen = set()
+    for b, e in runs:
+        ss = stmt_starts(fn, b, e)
+        if ss is None:
+            continue
+        for i in range(b, e):
+            op = toks[i].op
+            if op not in COMMOPS:
+                continue
+            rs = ss.get(i - 1)
+            if rs is None:
+                continue
+            k = rs - 1
+            while k >= b and toks[k].op == PRAGMA:
+                k -= 1
+            ls = ss.get(k)
+            if ls is None:
+                continue
+            hasc = lambda lo, hi: any(toks[q].op in SIDE or toks[q].op == 0x3e for q in range(lo, hi))  # noqa
+            cl, cr = hasc(ls, rs), hasc(rs, i)
+            if op not in (0x0c, 0x0d) and not (cl or cr):
+                continue        # E6 commute covers it
+            A = fn.ex[toks[ls].off:toks[rs].off]
+            B = fn.ex[toks[rs].off:toks[i].off]
+            if A == B:
+                continue
+            ex = fn.ex[:toks[ls].off] + B + A + fn.ex[toks[i].off:]
+            if ex in seen:
+                continue
+            seen.add(ex)
+            ln = fn.line(i)
+            out.append(Edit('commute+', {'line': ln, 'op': op}, 'line %d (`%s`): operands of %s exchanged' % (
+                ln, ctx.srcline(ln), SRCOP.get(op, 'op%x' % op)), 'nh' if (cl and cr) else 'legal', ex, fn.sy))
+    return out
+
+
 KINDS = {'merge': e1_merge, 'split': e2_split, 'name': e3_name, 'unname': e4_unname, 'move': e5_move,
          'swap': e6_swap, 'dupread': e7_dup, 'opassign': e11_opassign, 'ptrwalk': e12_ptrwalk, 'call': e13_call,
-         'tail': e14_tail, 'block': e15_block, 'else': e15_else, 'loop': e15_loop, 'case': e16_case, 'param': e17_param}
+         'tail': e14_tail, 'block': e15_block, 'else': e15_else, 'loop': e15_loop, 'case': e16_case, 'param': e17_param,
+         'into': e20_into, 'perm': e21_perm, 'decl': e22_decl, 'chain': e23_chain, 'cond': e24_cond,
+         'commute': e25_commute}
 KIND_E = {'merge': 'E1', 'merge*': 'E1', 'split': 'E2', 'name': 'E3', 'unname': 'E4', 'movestmt': 'E5',
           'swapstmt': 'E5', 'movexblk': 'E5', 'commute': 'E6', 'reassoc': 'E6', 'cmpswap': 'E6', 'dupread': 'E7',
           'reuse': 'E7', 'keyshift': 'E9', 'ptrint': 'E10',
@@ -2031,9 +2538,14 @@ KIND_E = {'merge': 'E1', 'merge*': 'E1', 'split': 'E2', 'name': 'E3', 'unname': 
           'callname': 'E13', 'callunname': 'E13', 'copy': 'E13', 'uncopy': 'E13', 'tailonce': 'E14',
           'taildup': 'E14', 'guard': 'E15', 'unguard': 'E15', 'armswap': 'E15', 'elsewrap': 'E15',
           'elseunwrap': 'E15', 'for2while': 'E15', 'while2for': 'E15',
-          'caseswap': 'E16', 'caseshare': 'E16', 'casedup': 'E16', 'paramcopy': 'E17'}
+          'caseswap': 'E16', 'caseshare': 'E16', 'casedup': 'E16', 'paramcopy': 'E17',
+          'callinto': 'E20', 'nameinto': 'E20', 'stmtperm': 'E21', 'movecall': 'E21', 'keyswap': 'E22',
+          'declinit': 'E22', 'chain': 'E23', 'unchain': 'E23', 'condswap': 'E24', 'commute+': 'E25'}
 ORDER = ['merge', 'dupread', 'name', 'unname', 'split', 'opassign', 'call', 'ptrwalk', 'tail', 'block', 'else',
-         'loop', 'case', 'param', 'swap', 'move']
+         'loop', 'case', 'param', 'into', 'chain', 'cond', 'decl', 'commute', 'swap', 'move', 'perm']
+
+
+ADDREC = {'name', 'callname', 'split', 'copy', 'ptrwalk+', 'paramcopy'}     # edits that add a local record
 
 
 def unnatural(e):
@@ -2041,7 +2553,9 @@ def unnatural(e):
     a type edit, a move across control, a pure copy of a local"""
     if e.kind == 'merge' and len(set(e.params.get('names', []))) > 1:
         return 1
-    return {'movexblk': 1, 'reassoc': 1, 'cmpswap': 1, 'copy': 1}.get(e.kind, 0)
+    if e.kind in ('callinto', 'nameinto') and e.params.get('reads'):
+        return 1        # a variable that holds another value elsewhere reused for this one
+    return {'movexblk': 1, 'reassoc': 1, 'cmpswap': 1, 'copy': 1, 'ptrwalk+': 1, 'paramcopy': 1}.get(e.kind, 0)
 
 
 KPRI = {'merge*': 0, 'merge': 0, 'dupread': 1, 'reuse': 1, 'name': 1, 'unname': 1, 'split': 2, 'swapstmt': 3,
@@ -2049,7 +2563,9 @@ KPRI = {'merge*': 0, 'merge': 0, 'dupread': 1, 'reuse': 1, 'name': 1, 'unname': 
         'opassign': 1, 'opjoin': 1, 'opsplit': 1, 'opsplit*': 1, 'opmerge': 1, 'callname': 1, 'callunname': 1, 'copy': 2,
         'uncopy': 1, 'ptrwalk': 2, 'ptrwalk+': 2, 'tailonce': 2, 'taildup': 2, 'guard': 2, 'unguard': 2, 'armswap': 2,
         'elsewrap': 2, 'elseunwrap': 2, 'for2while': 2, 'while2for': 2,
-        'caseswap': 2, 'caseshare': 2, 'casedup': 2, 'paramcopy': 1}
+        'caseswap': 2, 'caseshare': 2, 'casedup': 2, 'paramcopy': 1,
+        'callinto': 1, 'nameinto': 1, 'stmtperm': 3, 'movecall': 3, 'keyswap': 2, 'declinit': 3, 'chain': 2,
+        'unchain': 2, 'condswap': 2, 'commute+': 4}
 
 
 # ============================================================================================ unit / runner
@@ -2291,7 +2807,7 @@ class Solver:
             if results and results[0][0] > res['best'] + 1e-9:
                 res['best'] = results[0][0]
                 res['best_path'] = results[0][1]
-            hit = [r for r in results if r[0] >= 99.995]
+            hit = [r for r in results if r[0] >= 99.995] + res.setdefault('hits_before', [])
             if hit:
                 # prefer legal edits, then fewer
                 def spread(r):
@@ -2299,8 +2815,16 @@ class Solver:
                     ls = [v for v in ls if v]
                     return max(ls) - min(ls) if ls else 0
                 rank2 = lambda r: (sum(rank.get(x[1].legal, 3) + unnatural(x[1]) for x in r[1]), len(r[1]),  # noqa: E731
-                                   spread(r))
+                                   sum(1 for x in r[1] if x[1].kind in ADDREC), spread(r))   # fewer new locals first
                 hit.sort(key=rank2)
+                # deep3-d: when every hit so far holds an unnatural form, look one level deeper for a
+                # cleaner one (worldrain 0x46d3c0: nameinto into a live pointer at level 1, two names at level 2)
+                if all(any(unnatural(x[1]) for x in h[1]) for h in hit) and level < a.depth and \
+                        not res.get('deeper'):
+                    res['deeper'] = True
+                    res['hits_before'] = hit
+                    hit = []
+            if hit:
                 res['hit'] = hit[0][1]
                 res['best'] = 100.0
                 res['best_path'] = hit[0][1]
@@ -2323,7 +2847,17 @@ class Solver:
                 for k in sorted(byk, key=lambda k: KPRI.get(k, 9)):
                     if byk[k] and len(same) < a.beam_same:
                         same.append(byk[k].pop(0))
-            frontier = [(r[0], r[1], r[2].ex, r[2].sy, r[2].fresh) for r in nxt + same]
+            # diversity (deep3-d): the best changed state of each further kind, legal, whatever its score - an order
+            # edit can lose alone and win with a second edit (netsession 0x4b1fa0: caseswap 89.44 alone, 100 with
+            # callinto)
+            div, have = [], set(id(r) for r in nxt)
+            for r in sorted(results, key=lambda r: (KPRI.get(r[2].kind, 9), -r[0])):
+                if len(div) >= a.beam_div:
+                    break
+                if r[2].files is None and r[3] and r[2].legal == 'legal' and id(r) not in have and \
+                        r[2].kind not in set(x[2].kind for x in nxt + div):
+                    div.append(r)
+            frontier = [(r[0], r[1], r[2].ex, r[2].sy, r[2].fresh) for r in nxt + div + same]
             if not frontier:
                 break
         res['secs'] = time.time() - t0
@@ -2509,7 +3043,7 @@ SELFTEST = [('displaytexture.cpp', '0x4d8950', 'b7d6c1d2', {'E1'}),
             ('hulltriangle.cpp', '0x50bea0', 'b7d6c1d2', {'E12'}),
             ('corkscrew.cpp', '0x485160', '5f107520', {'E14'}),
             ('occlusion.cpp', '0x4d3a60', '5f107520', {'E15'}),
-            # E16 has no passing row yet: ('netsession.cpp', '0x4b1fa0', 'b70decee', {'E16'}) is a MISS (deep3)
+            ('netsession.cpp', '0x4b1fa0', 'b70decee', {'E16', 'E20'}),    # caseswap + callinto (deep3-d)
             ('spline.cpp', '0x4d1390', None, {'E11'})]      # None: HEAD's source (not landed; skipped once at 100)
 SELFTEST_QUICK = [SELFTEST[1]]
 
@@ -2532,7 +3066,8 @@ def git_prefix_src(commit, unit, dst):
     d = os.path.dirname(dst)
     names = {}
     for tag, rev in (('head', 'HEAD'), ('fix', commit), ('pre', commit + '~1')):
-        names[tag] = git_src(rev, unit, os.path.join(d, 'tmp_%s_%s_%s' % (tag, commit, unit)))
+        # absolute: merge-file runs in TOOLDIR, so a relative LR2_WORK named missing files (rc 255, old-file fallback)
+        names[tag] = os.path.abspath(git_src(rev, unit, os.path.join(d, 'tmp_%s_%s_%s' % (tag, commit, unit))))
     r = C.subprocess.run(['git', 'merge-file', '-p', names['head'], names['fix'], names['pre']], cwd=TOOLDIR,
                          capture_output=True)
     if r.returncode != 0 or not r.stdout:
@@ -2611,6 +3146,9 @@ def main():
     ap.add_argument('--beam', type=int, default=6)
     ap.add_argument('--beam-same', type=int, default=8,
                     help='next level also expands this many symbol/value edits that left the code unchanged')
+    ap.add_argument('--beam-div', type=int, default=6,
+                    help='next level also expands the best code-changing legal state of this many further kinds, '
+                         'whatever its score')
     ap.add_argument('--slack', type=float, default=0.0, help='next level: states scoring >= base - slack')
     ap.add_argument('--budget', type=int, default=2500)
     ap.add_argument('--kinds', default='', help='subset of: ' + ','.join(ORDER + ['keyshift']))
