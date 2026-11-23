@@ -279,9 +279,9 @@ void cLegoRacer::InitialiseObject()
 	sAIPlayerSetup* setup = &((sAIPlayerSetup*) ((char*) FUN_inline_AIGame() + 0x4c))[idx];
 	m_unk0x64 = setup->m_unk0x08;
 	SetRacerControl(setup->m_unk0x0c);
-	m_unk0xe4.m_unk0x00 = 1.0f;
 	m_unk0x6c = setup->m_unk0x0c;
 	m_unk0xe4.m_unk0x04 = 0;
+	m_unk0xe4.m_unk0x00 = 1.0f;
 	m_unk0xe4.m_unk0x08 = 0;
 	unsigned char zero = (unsigned char) FUN_inline_FloatToInt(0.0f);
 	m_unk0xe4.m_unk0x0c = zero;

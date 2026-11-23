@@ -33,7 +33,8 @@ inline int FUN_inline_VertexBufferSlot(cVertexBuffer* p_buffer, int p_slot)
 // FUNCTION: LEGORACERS2 0x46b310
 void sRainSplash::FUN_0046b310(float p_aspect)
 {
-	float x = (FUN_inline_Rand() - 1.0f) * 0.01f + 0.015f;
+	float x = (FUN_inline_Rand() - 1.0f) * 0.01f;
+	x += 0.015f;
 	sVec2 pos(((FUN_inline_Rand() - 1.0f) - 0.1f) * 1.2f, ((FUN_inline_Rand() - 1.0f) - 0.1f) * 1.2f);
 	m_a->SetPosition(&pos);
 

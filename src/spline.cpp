@@ -434,9 +434,11 @@ void cSpline::GetNormal(Vector* p_out, int p_index, float p_t)
 		}
 	}
 
-	float t2 = p_t * p_t;
+	float t2 = p_t;
+	t2 *= p_t;
 	float* b = m_basis->m_m;
-	float t3 = t2 * p_t;
+	float t3 = t2;
+	t3 *= p_t;
 	float w0 = t3 * b[3] + t2 * b[2] + p_t * b[1] + b[0];
 	float w1 = t3 * b[7] + t2 * b[6] + p_t * b[5] + b[4];
 	float w2 = t3 * b[11] + t2 * b[10] + p_t * b[9] + b[8];
