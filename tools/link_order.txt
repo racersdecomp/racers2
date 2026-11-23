@@ -165,7 +165,6 @@ debug.cpp
 display.cpp
 inputtail.cpp
 soundmanager.cpp
-soundmanager2.cpp
 netsession.cpp
 timer.cpp
 overlay.cpp
