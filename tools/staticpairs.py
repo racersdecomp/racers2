@@ -256,6 +256,7 @@ def run(cmp):
 
     cand = defaultdict(set)   # orig addr -> {(recomp addr, kind)}
     rcand = defaultdict(set)  # recomp addr -> {orig addr}
+    owner = set()             # (orig, recomp) guard candidates seen in the function the guard's own name names
     nfunc = 0
     for m in list(db.get_functions()):
         if m.entity_type != EntityType.FUNCTION:
@@ -308,6 +309,13 @@ def run(cmp):
                         continue
                     if os.environ.get('LR2_STATICPAIRS_DEBUG') == '%x' % o:
                         _log('cand o=%x r=%x kind=%s in %x' % (o, r, kind, m.orig_addr))
+                    if kind == 'guard':
+                        # `?$S1@?1??Fn@Class@@...@4EA` names its function: a reference from that function is the
+                        # real guard test; one from any other function is usually an address that only coincides
+                        # (the one-past-the-end bound of the array laid out before the guard byte, 0x467de0).
+                        fsym = m.get('symbol') or ''
+                        if fsym.startswith('?') and ('??' + fsym[1:]) in nm:
+                            owner.add((o, r))
                     cand[o].add((r, kind))
                     rcand[r].add(o)
 
@@ -317,13 +325,16 @@ def run(cmp):
     pairs = []
     drop = 0
     best_o = {}
+
+    def pr(o, r, k):
+        return 3 if (o, r) in owner else prio[k]
     for o, rs in cand.items():
-        top = max(prio[k] for _, k in rs)
-        best_o[o] = {(r, k) for r, k in rs if prio[k] == top}
+        top = max(pr(o, r, k) for r, k in rs)
+        best_o[o] = {(r, k) for r, k in rs if pr(o, r, k) == top}
     rbest = defaultdict(set)
     for o, rs in best_o.items():
         for r, k in rs:
-            rbest[r].add((o, prio[k]))
+            rbest[r].add((o, pr(o, r, k)))
     for o, rs in best_o.items():
         if len(rs) != 1:
             drop += 1
