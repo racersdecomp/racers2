@@ -8,6 +8,8 @@
 #include "vec3init.h"
 #include "visualise.h"
 
+#include <stdio.h>
+
 // Unit 0x4b4ef0 - 0x4b7530: the AI track description and the kill volumes.
 //
 // AI track: cAISupervisor (one per track, parent of the sections), cAISection (a stretch of track
@@ -135,7 +137,15 @@ class cRegisterKillSphere : public cObjectFactory {
 public:
 	cRegisterKillSphere(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4b6df0
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		if ((p_desc->m_flags & 4) != 4) {
+			p_desc->m_flags |= 4;
+		}
+
+		return new cKillSphere((sKillSphereDesc*) p_desc);
+	}
 };
 
 // VTABLE: LEGORACERS2 0x535efc
@@ -143,7 +153,15 @@ class cRegisterKillBox : public cObjectFactory {
 public:
 	cRegisterKillBox(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4b6ea0
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		if ((p_desc->m_flags & 4) != 4) {
+			p_desc->m_flags |= 4;
+		}
+
+		return new cKillBox((sKillBoxDesc*) p_desc);
+	}
 };
 
 // VTABLE: LEGORACERS2 0x535f60
@@ -151,7 +169,11 @@ class cRegisterKillSphereSupervisor : public cObjectFactory {
 public:
 	cRegisterKillSphereSupervisor(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4b6f70
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		return new cKillSphereSupervisor(p_desc);
+	}
 };
 
 // ---------------------------------------------------------------------------
@@ -316,10 +338,24 @@ class cRegisterAISupervisor : public cObjectFactory {
 public:
 	cRegisterAISupervisor(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4b6c80
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		return new cAISupervisor(p_desc);
+	}
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
 	int VTable0x08() { return 3; } // 0x4ba110 (shared)
-	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize); // "AI Supervisor Layer %i"
+	// FUNCTION: LEGORACERS2 0x4b6cb0
+	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize) // "AI Supervisor Layer %i"
+	{
+		if (p_c < 2) {
+			sObjectDesc* desc = (sObjectDesc*) p_buffer;
+			sprintf(desc->m_name.m_name, "AI Supervisor Layer %i", (desc->m_flags >> 5) & 0xff);
+			return 1;
+		}
+
+		return 0;
+	}
 };
 
 // VTABLE: LEGORACERS2 0x535e78
@@ -327,7 +363,15 @@ class cRegisterAISection : public cObjectFactory {
 public:
 	cRegisterAISection(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4b6d20
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		if ((p_desc->m_flags & 4) != 4) {
+			p_desc->m_flags |= 4;
+		}
+
+		return new cAISection(p_desc);
+	}
 };
 
 // VTABLE: LEGORACERS2 0x535e88
@@ -335,7 +379,11 @@ class cRegisterAIQuad : public cObjectFactory {
 public:
 	cRegisterAIQuad(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4b6d90
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		return new cAIQuad(p_desc);
+	}
 };
 
 #endif // AITRACK_H
