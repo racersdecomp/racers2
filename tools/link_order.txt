@@ -158,7 +158,6 @@ memmanager.cpp
 file.cpp
 maths.cpp
 mobilebody.cpp
-worldproperties.cpp
 model.cpp
 modelinstance.cpp
 objectrender.cpp
