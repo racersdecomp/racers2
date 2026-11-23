@@ -4,7 +4,7 @@
 // link order: unit starts at 0x4f8e00
 // Compilation unit 0x4f8e00 - 0x4f90c0. It holds no functions, only compiler-generated dynamic
 // initialisers (not annotated; each is a 5-byte jmp thunk followed by the body):
-//   0x4f8e00 / 0x4f8e10  this unit's copy of TWOPI (0x6f0940), from maths.h
+//   0x4f8e00 / 0x4f8e10  this unit's copy of DOUBLE_PI (0x6f0940), from maths.h
 //   0x4f8e20 - 0x4f8f10  eight globals whose constructors do nothing (bodies are a single ret)
 //   0x4f8f20 / 0x4f8f30  g_unk0x6ef6e0e, the eight corners of a cube of half-size 1
 //   0x4f9040             g_unk0x6e66d0_1788 = (0, 0, 0)

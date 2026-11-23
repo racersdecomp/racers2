@@ -9,7 +9,7 @@ static const float c_pi = 3.1415927f;
 
 
 // 0x4a4c60 (jmp thunk) / 0x4a4c70: compiler-generated dynamic initialiser of this unit's copy of
-// TWOPI (0x578cbc), from maths.h. Not annotated.
+// DOUBLE_PI (0x578cbc), from maths.h. Not annotated.
 
 // GLOBAL: LEGORACERS2 0x578cc0
 float g_sineTable[256];

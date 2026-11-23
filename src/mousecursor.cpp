@@ -6,7 +6,7 @@
 #include "inputstate.h"
 #include "mousecursor.h"
 
-// 0x423e10 (jmp thunk) / 0x423e20: dynamic initialiser of this unit's TWOPI (0x5619d8), from
+// 0x423e10 (jmp thunk) / 0x423e20: dynamic initialiser of this unit's DOUBLE_PI (0x5619d8), from
 // maths.h. Not annotated. 0x423e30 / 0x423e60 / 0x423e90 are the thunks of the initialisers
 // (0x423e40, 0x423e70, 0x423ea0) of the three sVec2 globals below; not annotated either.
 

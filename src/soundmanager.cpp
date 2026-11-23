@@ -17,7 +17,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// 0x4af290 / 0x4af2a0: dynamic initialiser of this unit's copy of TWOPI (maths.h).
+// 0x4af290 / 0x4af2a0: dynamic initialiser of this unit's copy of DOUBLE_PI (maths.h).
 
 // GLOBAL: LEGORACERS2 0x653124
 cSoundDevice* g_soundDriver;

@@ -26,7 +26,7 @@ public:
 // and a few cUnk0x54 functions that work on it. cWorldProperties (0x4a7190, which sets the
 // gravity) is in worldproperties.cpp.
 //
-// Compiler-generated: the thunk 0x4a5e60 / initialiser 0x4a5e70 (TWOPI, 0x579120, from
+// Compiler-generated: the thunk 0x4a5e60 / initialiser 0x4a5e70 (DOUBLE_PI, 0x579120, from
 // maths.h) and a thunk + initialiser pair for each dynamically initialised global below
 // (0x4a5e80 - 0x4a6000, 0x4a6040 / 0x4a6050); not annotated.
 

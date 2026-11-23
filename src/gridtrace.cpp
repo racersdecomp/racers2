@@ -7,7 +7,7 @@
 #include <math.h>
 
 // Compilation unit 0x4f8450 - 0x4f8e00. 0x4f8450 (jmp thunk) / 0x4f8460: compiler-generated
-// dynamic initialiser of this unit's copy of TWOPI, from maths.h. Not annotated.
+// dynamic initialiser of this unit's copy of DOUBLE_PI, from maths.h. Not annotated.
 
 // The cell walkers' dead zone for a direction component (loaded and negated, not folded).
 // GLOBAL: LEGORACERS2 0x53715c

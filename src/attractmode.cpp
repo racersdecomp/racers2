@@ -4,7 +4,7 @@
 #include "maths.h"
 #include "frontend.h"
 
-// The unit starts with maths.h's TWOPI initialiser (0x4069c0 jmp -> 0x4069d0, not annotated),
+// The unit starts with maths.h's DOUBLE_PI initialiser (0x4069c0 jmp -> 0x4069d0, not annotated),
 // followed by compiler-generated initialisers of derived constants (0x4069e0 / 0x4069f0,
 // 0x406a10 / 0x406a20, not reproduced) and of g_attractDesc (0x406a40 jmp -> 0x406a50).
 

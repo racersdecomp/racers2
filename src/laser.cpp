@@ -68,7 +68,7 @@ void cLaserEffect::InitialiseObject()
 
 		Vector delta = m_end;
 		delta -= m_start;
-		float step = TWOPI * m_unk0xbc / m_count;
+		float step = DOUBLE_PI * m_unk0xbc / m_count;
 
 		Vector perp;
 		PerpendicularVector(&perp, &m_dir);
@@ -243,7 +243,7 @@ void cQuadRing::FUN_00478890(const Vector* p_ringA, const Vector* p_ringB, const
 // FUNCTION: LEGORACERS2 0x4789b0
 void sLaserRing::Build(const Vector* p_centre, const Vector* p_axis, float p_radius)
 {
-	float step = TWOPI * 0.125f;
+	float step = DOUBLE_PI * 0.125f;
 	Vector start;
 	PerpendicularVector(&start, p_axis);
 	Vector* p = m_pts;

@@ -1,5 +1,5 @@
 // One compilation unit (0x5072f0 - 0x507790): pooled pointer lists. It opens with the
-// compiler-generated dynamic initialiser of maths.h's TWOPI (0x5072f0 jmp -> 0x507300, this
+// compiler-generated dynamic initialiser of maths.h's DOUBLE_PI (0x5072f0 jmp -> 0x507300, this
 // unit's copy at 0x6fc5b4, pi at 0x537524), so the unit includes maths.h first.
 #include "maths.h"
 #include "ptrlist.h"
@@ -290,7 +290,7 @@ int scListPtr::GetData(int p_index)
 }
 
 // UNVERIFIED owner: an unreferenced 0x1000-byte file-scope object. In the original it sits at 0x6fc5b8 right after
-// TWOPI (0x6fc5b4) of this unit and before the next unit's TWOPI (0x6fd5b8); nothing in .text or .data refers to
+// DOUBLE_PI (0x6fc5b4) of this unit and before the next unit's DOUBLE_PI (0x6fd5b8); nothing in .text or .data refers to
 // it and nothing writes it at runtime (lay9, notes/layout_rules.md 8). It could equally be the next unit's (hashed
-// before its TWOPI); only the size and position are reproduced (lay11).
+// before its DOUBLE_PI); only the size and position are reproduced (lay11).
 char g_unk0x6fc5b8[0x1000];

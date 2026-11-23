@@ -4,7 +4,7 @@
 #include "maths.h"
 
 // Compilation unit 0x4fc030 - 0x4fc750 (0x4fc050 and 0x4fc1f0 are not decompiled yet). Starts with
-// the compiler-generated initialiser of this unit's TWOPI (0x6f99cc) at 0x4fc030 / 0x4fc040.
+// the compiler-generated initialiser of this unit's DOUBLE_PI (0x6f99cc) at 0x4fc030 / 0x4fc040.
 
 // GLOBAL: LEGORACERS2 0x533b9c
 const float g_unk0x533b9c = 0.06666667f;

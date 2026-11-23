@@ -27,7 +27,7 @@
 #include "vizshapes.h"
 #include <stdio.h>
 
-// 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's TWOPI (compiler-generated).
+// 0x49a5f0, 0x49a600: dynamic initialiser for maths.h's DOUBLE_PI (compiler-generated).
 
 // GLOBAL: LEGORACERS2 0x549780
 int g_unk0x549780[2] = {BST_UNCHECKED, BST_CHECKED};

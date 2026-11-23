@@ -4,7 +4,7 @@
 #include "memmanager.h"
 
 // Compilation unit 0x4f4c30 - 0x4f50c0. 0x4f4c30 (jmp thunk) / 0x4f4c40: compiler-generated
-// dynamic initialiser of this unit's copy of TWOPI (0x6e4e70), from maths.h. Not annotated.
+// dynamic initialiser of this unit's copy of DOUBLE_PI (0x6e4e70), from maths.h. Not annotated.
 // The virtual functions are not in slot order: slots 6, 5, 4 come first, then the non-virtual
 // methods, then slots 1, 2, 3 and 7.
 

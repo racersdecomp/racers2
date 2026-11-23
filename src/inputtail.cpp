@@ -3,7 +3,7 @@
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 // match-only name: its .bss bucket (rule D10) puts the 2 pi copy after g_unk0x653080 and g_unk0x653114, as in
-// the original (0x653118); maths.h's TWOPI would come first.
+// the original (0x653118); maths.h's DOUBLE_PI would come first.
 // GLOBAL: LEGORACERS2 0x653118
 static const float c_inputTwoPi = c_pi * 2.0f;
 #define LR2_UNIT_TWOPI c_inputTwoPi

@@ -1,4 +1,4 @@
-// This unit's copies of maths.h's pi and 2 pi (maths.h's g_pi / TWOPI are made aliases of them, rule D3).
+// This unit's copies of maths.h's pi and 2 pi (maths.h's g_pi / DOUBLE_PI are made aliases of them, rule D3).
 // GLOBAL: LEGORACERS2 0x533120
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
@@ -36,13 +36,13 @@ cWave* FUN_0047ad80(const sWaveDesc* p_desc)
 // FUNCTION: LEGORACERS2 0x47aef0
 float cWaveSine::VTable0x04(float p_time)
 {
-	return sin(FUN_inline_SetPhase(p_time) * TWOPI) * m_amplitude + m_offset;
+	return sin(FUN_inline_SetPhase(p_time) * DOUBLE_PI) * m_amplitude + m_offset;
 }
 
 // FUNCTION: LEGORACERS2 0x47af30
 float cWaveSine::VTable0x08(float p_offset)
 {
-	return sin((p_offset + m_current) * TWOPI) * m_amplitude + m_offset;
+	return sin((p_offset + m_current) * DOUBLE_PI) * m_amplitude + m_offset;
 }
 
 // FUNCTION: LEGORACERS2 0x47af50
@@ -104,14 +104,14 @@ float cWaveSawDown::VTable0x08(float p_offset)
 // FUNCTION: LEGORACERS2 0x47b150
 float cWaveNoisySine::VTable0x04(float p_time)
 {
-	float value = sin(FUN_inline_SetPhase(p_time) * TWOPI) * m_amplitude + m_offset;
+	float value = sin(FUN_inline_SetPhase(p_time) * DOUBLE_PI) * m_amplitude + m_offset;
 	return (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * value;
 }
 
 // FUNCTION: LEGORACERS2 0x47b1c0
 float cWaveNoisySine::VTable0x08(float p_offset)
 {
-	float value = sin((p_offset + m_current) * TWOPI) * m_amplitude + m_offset;
+	float value = sin((p_offset + m_current) * DOUBLE_PI) * m_amplitude + m_offset;
 	return (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * value;
 }
 

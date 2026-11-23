@@ -5,7 +5,7 @@
 #include "memmanager.h"
 
 // Compilation unit 0x4fa5c0 - 0x4fa8d0: the node list of the collision geometry tree. Starts with
-// the compiler-generated initialiser of this unit's TWOPI (0x6f9968) at 0x4fa5c0 / 0x4fa5d0.
+// the compiler-generated initialiser of this unit's DOUBLE_PI (0x6f9968) at 0x4fa5c0 / 0x4fa5d0.
 
 // FUNCTION: LEGORACERS2 0x4fa5e0
 scChilds::scChilds()

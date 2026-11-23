@@ -3,7 +3,7 @@
 #include "unk5370a4.h"
 
 // Compilation unit 0x4f5d40 - 0x4f60d0. 0x4f5d40 (jmp thunk) / 0x4f5d50: compiler-generated
-// dynamic initialiser of this unit's copy of TWOPI, from maths.h. Not annotated.
+// dynamic initialiser of this unit's copy of DOUBLE_PI, from maths.h. Not annotated.
 // 0x4f5da0 is the scalar deleting destructor of both classes (folded), 0x4f5dc0 the atexit
 // function of the static in GetPlatformSpecificAccelerator (not annotated).
 

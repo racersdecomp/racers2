@@ -9,7 +9,7 @@
 
 // Unit 0x4334a0 - 0x433790: the initialiser of the special glyph table (cSpecialCharManager, whose
 // lookup code is in the unit at 0x4c4e90). 0x4334a0 / 0x4334b0 are the compiler-generated
-// initialiser of this unit's copy of TWOPI (from maths.h). Not annotated.
+// initialiser of this unit's copy of DOUBLE_PI (from maths.h). Not annotated.
 
 // A glyph to register: its text, the texture file and its sizes.
 struct sGlyphDef {

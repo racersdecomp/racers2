@@ -3,7 +3,7 @@
 #include <string.h>
 
 // Unit 0x4bd090 - 0x4bd242. The 2 pi dynamic initialiser from maths.h is at 0x4bd090/0x4bd0a0
-// (TWOPI at 0x67a310); the empty one at 0x4bd0b0/0x4bd0c0 is g_objectFactoryList's.
+// (DOUBLE_PI at 0x67a310); the empty one at 0x4bd0b0/0x4bd0c0 is g_objectFactoryList's.
 
 // GLOBAL: LEGORACERS2 0x67a1cc
 cObjectFactoryList g_objectFactoryList;

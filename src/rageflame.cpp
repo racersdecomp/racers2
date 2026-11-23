@@ -7,7 +7,7 @@
 
 #include <math.h>
 
-// Compiler-generated: the maths.h 2 pi initialiser (0x475bb0/0x475bc0, TWOPI at 0x572690) and
+// Compiler-generated: the maths.h 2 pi initialiser (0x475bb0/0x475bc0, DOUBLE_PI at 0x572690) and
 // the initialisers of the four globals below (0x475bd0.., 0x475c00.., 0x475c30.., 0x475c60..).
 
 // GLOBAL: LEGORACERS2 0x532f14

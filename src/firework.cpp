@@ -15,7 +15,7 @@ static const float c_pi = 3.1415927f;
 
 #include <math.h>
 
-// Compiler-generated: the maths.h 2 pi initialiser (0x4742b0/0x4742c0, TWOPI at 0x5723d0), the
+// Compiler-generated: the maths.h 2 pi initialiser (0x4742b0/0x4742c0, DOUBLE_PI at 0x5723d0), the
 // initialiser of the factory below (0x4742d0/0x4742e0) and the atexit destructors of the
 // function-local statics of cFireWork::Initialise (0x474c80 - 0x474d10, empty). The statics carry the
 // original names (SFXFile1-5, SFXLaunch..): their .bss order is a hash walk over the names (rule D17).

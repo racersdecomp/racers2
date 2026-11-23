@@ -1,7 +1,7 @@
 // cLayerManager.
 //
 // Compilation unit 0x4e64c0 - 0x4e6680 (the object-file loader before it is unk4e6390.cpp). It starts
-// with the compiler-generated dynamic initialiser of maths.h's TWOPI (0x4e64c0 jmp -> 0x4e64d0, this
+// with the compiler-generated dynamic initialiser of maths.h's DOUBLE_PI (0x4e64c0 jmp -> 0x4e64d0, this
 // unit's copy at 0x67dd3c), then 0x4e64e0 / 0x4e64f0 (construction of g_layerManagerFactory); the next
 // unit's initialiser pair is at 0x4e6690.
 

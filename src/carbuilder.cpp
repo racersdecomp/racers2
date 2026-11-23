@@ -18,7 +18,7 @@ static const float c_pi = 3.1415927f;
 #include "gamestatics.h"
 inline int cCarBuilderChassis::GetChassisIndexFromChassisName(sFileName* p_name) { return ((cCarBuilderManager*) this)->GetChassisIndexFromChassisName((const char*) p_name); }
 
-// 0x401000 / 0x401010: dynamic initialiser of this unit's copy of TWOPI (maths.h).
+// 0x401000 / 0x401010: dynamic initialiser of this unit's copy of DOUBLE_PI (maths.h).
 
 // Unit constants (loaded, not folded, so they need to be real objects).
 

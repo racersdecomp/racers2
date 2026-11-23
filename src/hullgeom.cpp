@@ -12,7 +12,7 @@
 
 // Compilation unit 0x4f90c0 - 0x4fa5c0: the collision geometry of a model (scShape): a list
 // of spheres, a list of boxes, an optional convex hull (scAABBtree) and an optional "owner" hull
-// instance (scTerrain). It opens with the maths.h initialiser of this unit's TWOPI (0x6f9964,
+// instance (scTerrain). It opens with the maths.h initialiser of this unit's DOUBLE_PI (0x6f9964,
 // 0x4f90c0 jmp -> 0x4f90d0). 0x4f97f0 / 0x4f9d50 collect the contacts of a sphere / a box with the
 // geometry into the shared contact buffer; the lists they gather from the hull queries are kept in
 // a big stack object, sHullHits below (names are guesses).

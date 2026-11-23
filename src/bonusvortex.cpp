@@ -16,7 +16,7 @@ static const float c_pi = 3.1415927f;
 
 #include <math.h>
 
-// Unit 0x439380 - 0x43a0d0. Static initialisers (in this order): 0x439380/0x439390 (TWOPI, 0x56c348,
+// Unit 0x439380 - 0x43a0d0. Static initialisers (in this order): 0x439380/0x439390 (DOUBLE_PI, 0x56c348,
 // from maths.h), 0x4393a0/0x4393b0, 0x4393d0/0x4393e0, 0x439400 - 0x439520 (the colours),
 // 0x439520/0x439530, 0x439550/0x439560 (the factory). 0x43a0a0 / 0x43a0b0 / 0x43a0c0 are the
 // empty destructors of three function-local statics in FUN_00439bd0.

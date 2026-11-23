@@ -8,7 +8,7 @@
 #include <string.h>
 
 // Compilation unit 0x4f63a0 - 0x4f6820. 0x4f63a0 (jmp thunk) / 0x4f63b0: compiler-generated
-// dynamic initialiser of this unit's copy of TWOPI (0x6e4e94), from maths.h. Not annotated.
+// dynamic initialiser of this unit's copy of DOUBLE_PI (0x6e4e94), from maths.h. Not annotated.
 
 // GLOBAL: LEGORACERS2 0x6e4e98
 int g_unk0x6e4e98;

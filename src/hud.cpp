@@ -35,7 +35,7 @@ inline sHudStats* FUN_inline_Stats(cCheckPointObjectInfo* p_racer)
 	return (sHudStats*) p_racer->m_timer;
 }
 
-// 0x42dd50 / 0x42dd60: TWOPI initialiser from maths.h. The other compiler-generated initialiser
+// 0x42dd50 / 0x42dd60: DOUBLE_PI initialiser from maths.h. The other compiler-generated initialiser
 // thunks of this unit (0x42dd70 ... 0x42df70, each a 5-byte jmp followed by the initialiser) build
 // the globals below in the order they are declared.
 

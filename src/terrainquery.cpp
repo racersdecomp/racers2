@@ -7,12 +7,12 @@
 #include <math.h>
 
 // Compilation unit 0x4c3f20 - 0x4c4e90 (cTerrain2 collision queries): 0x4c3f20 (jmp thunk) /
-// 0x4c3f30: compiler-generated initialiser of this unit's TWOPI (from maths.h), not annotated.
+// 0x4c3f30: compiler-generated initialiser of this unit's DOUBLE_PI (from maths.h), not annotated.
 // 0x4c4140, 0x4c41a0, 0x4c4200 and 0x4c4cb0 are cTerrain2 members (PS2 Terrain Collision.cpp: GetPmin,
 // GetPmax, GetSupportPoint, BuildCollisionTerrain).
 
 // Per-vertex "hole" flags of the patch built by BuildCollisionVertices, one per vertex. At most 90: this unit's
-// TWOPI copy (maths.h) follows at 0x67a684.
+// DOUBLE_PI copy (maths.h) follows at 0x67a684.
 // GLOBAL: LEGORACERS2 0x67a51c
 int g_unk0x67a51c[0x5a];
 

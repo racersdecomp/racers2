@@ -4,7 +4,7 @@
 #include "carbuilderbrick.h"
 #include "maths.h"
 
-// 0x403fb0 / 0x403fc0: the maths.h 2 pi initialiser of this unit (TWOPI copy at 0x5538c0).
+// 0x403fb0 / 0x403fc0: the maths.h 2 pi initialiser of this unit (DOUBLE_PI copy at 0x5538c0).
 
 // Creates the car builder's wheel object. The name is a guess.
 // FUNCTION: LEGORACERS2 0x403fd0

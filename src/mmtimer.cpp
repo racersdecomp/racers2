@@ -4,7 +4,7 @@
 #pragma comment(lib, "winmm.lib")
 
 // Compilation unit 0x4f4a00 - 0x4f4c30. 0x4f4a00 (jmp thunk) / 0x4f4a10: compiler-generated
-// dynamic initialiser of this unit's copy of TWOPI (0x6e4e68), from maths.h. 0x4f4a20 / 0x4f4a30:
+// dynamic initialiser of this unit's copy of DOUBLE_PI (0x6e4e68), from maths.h. 0x4f4a20 / 0x4f4a30:
 // constructor of g_unk0x6e4e64. Not annotated.
 
 // GLOBAL: LEGORACERS2 0x6e4e64

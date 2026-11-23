@@ -8,7 +8,7 @@ static const float c_pi = 3.1415927f;
 #include "spriteclip.h"
 
 // Compilation unit 0x4fb860 - 0x4fba10. 0x4fb860 (jmp thunk) / 0x4fb870: compiler-generated
-// initialiser of this unit's TWOPI (0x6f9984), from maths.h. Not annotated.
+// initialiser of this unit's DOUBLE_PI (0x6f9984), from maths.h. Not annotated.
 
 // FUNCTION: LEGORACERS2 0x4fb880
 int cDisplay::FUN_004fb880(sSpriteQuad* p_quad)

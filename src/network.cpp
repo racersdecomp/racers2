@@ -1,7 +1,7 @@
 // DirectPlay networking, compilation unit 0x4f2fb0 - 0x4f4910 (strings "DirectPlay peer info",
 // "Asked to become the new host", "Network packets", "Network receive buffer"). The cNetwork
 // class continues in the unit at 0x4b13e0 - 0x4b2940 (netsession.cpp). 0x4f2fb0 (jmp thunk) /
-// 0x4f2fc0: compiler-generated dynamic initialiser of this unit's copy of TWOPI (0x6e4e18),
+// 0x4f2fc0: compiler-generated dynamic initialiser of this unit's copy of DOUBLE_PI (0x6e4e18),
 // from maths.h. Not annotated.
 //
 // Not decompiled yet (over the size limit): 0x4f3100 (DirectPlay message handler, 1034 bytes)

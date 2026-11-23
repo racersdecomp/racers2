@@ -17,7 +17,7 @@ inline sPlayerInfo* sGamePlayer::GetEdgeControlData(int p_a)
 	return (sPlayerInfo*) ((cLegoRacer*) this)->GetEdgeControlData(p_a);
 }
 
-// The unit starts with maths.h's TWOPI initialiser (0x40b3e0 jmp -> 0x40b3f0, not annotated),
+// The unit starts with maths.h's DOUBLE_PI initialiser (0x40b3e0 jmp -> 0x40b3f0, not annotated),
 // followed by compiler-generated initialisers of derived constants (0x40b400 - 0x40b4c0, not
 // reproduced).
 

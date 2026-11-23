@@ -7,7 +7,7 @@
 #pragma comment(lib, "winmm.lib")
 
 // 0x4b2940 (jmp thunk) / 0x4b2950: compiler-generated dynamic initialiser of this unit's copy of
-// TWOPI (0x654c1c), from maths.h. Not annotated.
+// DOUBLE_PI (0x654c1c), from maths.h. Not annotated.
 
 // FUNCTION: LEGORACERS2 0x4b2960
 cMDTimer* gpTimer()

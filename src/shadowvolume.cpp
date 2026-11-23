@@ -10,7 +10,7 @@
 #include "stubs.h"
 
 // Shadow code of the models: the unit starts at 0x4c5b90 with the maths.h 2 pi initialiser (the
-// TWOPI at 0x67b638), builds the shadow data of a model from its triangles (0x4c5bb0), draws the
+// DOUBLE_PI at 0x67b638), builds the shadow data of a model from its triangles (0x4c5bb0), draws the
 // shadow volume of an instance as extruded silhouette quads (0x4c6980) and the projected shadow
 // onto the objects around it (0x4c6fe0).
 

@@ -1,4 +1,4 @@
-// This unit's copies of maths.h's pi and 2 pi (maths.h's g_pi / TWOPI are made aliases of them, rule D3).
+// This unit's copies of maths.h's pi and 2 pi (maths.h's g_pi / DOUBLE_PI are made aliases of them, rule D3).
 // The 2 pi copy is named here because the alignment of VTable0x18's g_unk0x67a048[i - 1] store (displacement
 // 0x67a044) made its pairing ambiguous.
 // GLOBAL: LEGORACERS2 0x536120

@@ -15,7 +15,7 @@ static const float c_pi = 3.1415927f;
 #include <math.h>
 
 // Compilation unit 0x4f6f50 - 0x4f8450. 0x4f6f50 (jmp thunk) / 0x4f6f60: compiler-generated
-// dynamic initialiser of this unit's copy of TWOPI, from maths.h. Not annotated.
+// dynamic initialiser of this unit's copy of DOUBLE_PI, from maths.h. Not annotated.
 // 0x4f71c0 is cWaterSheet's scalar deleting destructor (not annotated). 0x4f8260 (jmp thunk) /
 // 0x4f8270 is the static initialiser of g_waterSheetFactory.
 

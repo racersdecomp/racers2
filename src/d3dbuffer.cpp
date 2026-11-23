@@ -742,6 +742,6 @@ void sD3DAlloc::FUN_004ea3e0()
 }
 
 // UNVERIFIED owner: an unreferenced 0x60004-byte file-scope object. In the original it sits at 0x684504 right after
-// TWOPI (0x684500) of this unit and nothing in .text or .data refers to it (lay6, notes/layout_rules.md section 3);
+// DOUBLE_PI (0x684500) of this unit and nothing in .text or .data refers to it (lay6, notes/layout_rules.md section 3);
 // the name, element type and owning unit are not known, only the size and position are reproduced.
 char g_unk0x684504[0x60004];

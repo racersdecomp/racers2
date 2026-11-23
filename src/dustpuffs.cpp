@@ -6,7 +6,7 @@
 
 #include <string.h>
 
-// Compiler-generated: the maths.h 2 pi initialiser (0x4706f0/0x470700, TWOPI at 0x571c94).
+// Compiler-generated: the maths.h 2 pi initialiser (0x4706f0/0x470700, DOUBLE_PI at 0x571c94).
 
 // The original path of this file, as its assertions embed it (see LR2_ASSERT_AT in stubs.h).
 #define DUSTPUFFS_FILE "C:\\Dev\\Lego Racers 2\\Game Code\\Effects\\Dust Puffs.cpp"
@@ -90,7 +90,7 @@ int cEffectDustPuffs::UpdateParticle(cParticle* p_node)
 		return 0;
 	}
 
-	// static locals in the original: s_fadeOut 0x571c90, TWOPI 0x571c94, s_fadeIn 0x571c98, guard $S5
+	// static locals in the original: s_fadeOut 0x571c90, DOUBLE_PI 0x571c94, s_fadeIn 0x571c98, guard $S5
 	// 0x571c8c (not reccmp GLOBALs: D8). Match-only names: their buckets (D10/D37, key
 	// ?s_...@?4??UpdateParticle@cEffectDustPuffs@@...) put the guard between the two floats so that s_fadeIn
 	// is +0x8 from s_fadeOut as in the original (tools/staticorder.py names); renaming the function or the
