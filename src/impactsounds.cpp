@@ -24,7 +24,7 @@ void cCollisionSFXManager::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		m_count = 14;
-		cSoundManagerBase* sound = FUN_004af2f0(1);
+		cSoundInterface* sound = FUN_004af2f0(1);
 
 		for (int i = 0; i < m_count; i++) {
 			char name[16] = "Colxx";
@@ -54,7 +54,7 @@ void cCollisionSFXManager::ShutDownObject()
 {
 	cObject::ShutDownObject();
 
-	cSoundManagerBase* sound = FUN_004af2f0(1);
+	cSoundInterface* sound = FUN_004af2f0(1);
 	for (int i = m_count - 1; i >= 0; i--) {
 		sound->VTable0x3c(m_voices[i]);
 	}

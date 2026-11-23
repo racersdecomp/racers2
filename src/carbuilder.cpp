@@ -1137,7 +1137,7 @@ int cBrickManager::CheckBrickPins(int p_brick, int p_rot, sBrickCell* p_cell)
 	return 0;
 }
 
-static inline sSavedCarBrick* FUN_inline_LastBrick(sSavedCar* p_car)
+static inline sBrickCreationInfo* FUN_inline_LastBrick(sBrickCreationWrapper* p_car)
 {
 	return &p_car->m_bricks[p_car->m_count - 1];
 }
@@ -1149,7 +1149,7 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 	Vector first = *last->GetPos();
 	m_saved.m_version = 0x13;
 	m_saved.m_count = m_carCount;
-	sSavedCarBrick* saved = m_saved.m_bricks;
+	sBrickCreationInfo* saved = m_saved.m_bricks;
 	for (int i = 0; i < m_carCount; i++, saved++) {
 		cLegoBrickObject* brick = m_car[i];
 		saved->m_pos = *brick->GetPos();
@@ -1159,7 +1159,7 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 	}
 
 	int category;
-	sSavedCarBrick* lastBrick = FUN_inline_LastBrick(&m_saved);
+	sBrickCreationInfo* lastBrick = FUN_inline_LastBrick(&m_saved);
 	sFileName name = *m_uniqueBricks->GetName(lastBrick->m_brick, &category);
 	m_saved.m_chassis = FUN_inline_Unk554470()->m_unk0x6c->GetChassisIndexFromChassisName(&name);
 	FUN_004031e0(&m_saved);
@@ -1171,7 +1171,7 @@ void cBrickManager::StoreOutCarCreationData(int p_save)
 }
 
 // FUNCTION: LEGORACERS2 0x4031e0
-void cBrickManager::FUN_004031e0(sSavedCar* p_car)
+void cBrickManager::FUN_004031e0(sBrickCreationWrapper* p_car)
 {
 	Vector lo;
 	Vector hi;
@@ -1183,7 +1183,7 @@ void cBrickManager::FUN_004031e0(sSavedCar* p_car)
 	hi.m_y = -3.4028235e+38f;
 	hi.m_z = -3.4028235e+38f;
 	for (int i = 0; i < n; i++) {
-		sSavedCarBrick& b = p_car->m_bricks[i];
+		sBrickCreationInfo& b = p_car->m_bricks[i];
 		char* base = (char*) m_uniqueBricks + b.m_brick * 0x13c + b.m_rot * 0x28;
 		Vector mn = *(Vector*) (base + 0x28c);
 		mn += b.m_pos;

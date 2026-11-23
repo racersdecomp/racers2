@@ -516,12 +516,12 @@ int cSecondaryManager::VTable0x18(float p_time)
 	}
 	case 8: {
 		cPS2SoundInterface* sound = FUN_004af2f0(1);
-		if (sound->VTable0x08() == 0) {
-			sound->VTable0x04();
+		if (sound->IsSuspended() == 0) {
+			sound->Suspend();
 		}
 
 		FUN_0049a390()->VTable0x00(m_unk0x90.m_name, 1);
-		sound->VTable0x0c();
+		sound->Restore();
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		if (((sGfRace*) gpRaceData)->m_unk0x04) {
 			m_unk0x90.m_name[0] = 0;

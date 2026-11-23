@@ -101,7 +101,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void VTable0x8c(int, int) {}               // 0x8c
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
-	virtual void VTable0x90() {}                       // 0x90: settings dialog (cLegoRacer2Application)
+	virtual void RenderingOptions() {}                 // 0x90: settings dialog (PS2 name) (cLegoRacer2Application)
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x94() { return 1; }             // 0x94
 
@@ -132,7 +132,7 @@ public:
 	int VTable0x74() { return 1; }                                               // 0x403920
 	int VTable0x7c();                                                            // 0x486a70, not in this unit
 	void SetDisplayMode(const sDisplayMode* p_mode, int p_save);                 // 0x49b5a0, not in this unit
-	void VTable0x90();                                                           // 0x49a800
+	void RenderingOptions();                                                     // 0x49a800
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x94() { return 0; }                                               // 0x403910
 };

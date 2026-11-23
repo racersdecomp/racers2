@@ -15,7 +15,7 @@
 // instance (scTerrain). It opens with the maths.h initialiser of this unit's DOUBLE_PI (0x6f9964,
 // 0x4f90c0 jmp -> 0x4f90d0). 0x4f97f0 / 0x4f9d50 collect the contacts of a sphere / a box with the
 // geometry into the shared contact buffer; the lists they gather from the hull queries are kept in
-// a big stack object, sHullHits below (names are guesses).
+// a big stack object, scColl below (names are guesses).
 
 // Absolute value through the sign bit.
 inline float FUN_inline_Abs(float p_value)
@@ -346,7 +346,7 @@ static inline void FUN_inline_StoreContactCall(scCollisionManager* p_buf, const 
 // FUNCTION: LEGORACERS2 0x4f97f0
 int scShape::FUN_004f97f0(scSphere* p_sphere)
 {
-	sHullHits hits;
+	scColl hits;
 	int result = 0;
 	int i;
 
@@ -487,7 +487,7 @@ void __stdcall FUN_004f9cb0(sContact* p_contacts, int* p_count)
 // FUNCTION: LEGORACERS2 0x4f9d50
 int scShape::FUN_004f9d50(scOBox* p_box)
 {
-	sHullHits hits;
+	scColl hits;
 	int result = 0;
 	int i;
 

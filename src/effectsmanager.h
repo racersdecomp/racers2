@@ -250,22 +250,22 @@ public:
 	cUnk0x532cec() : cUnk0x47a2d0(tIceCracks, 0x80, 0x10) {}
 };
 
-// The geysers (unit 0x4774e0): eight cGeyserObject objects created up front. m_unk0x7c of the effects
+// PS2 cEffectGeyser (ps2_types: size 0x24, cEffectsManager 0x7c m_pGeysers). The geysers (unit 0x4774e0): eight cGeyserObject objects created up front. m_unk0x7c of the effects
 // manager. geyser.h has cGeyserObject.
 class cGeyserObject;
 // SIZE 0x24
-class cUnk0x477fd0 {
+class cEffectGeyser {
 public:
-	cUnk0x477fd0();      // 0x477fd0
-	~cUnk0x477fd0();     // 0x478010
+	cEffectGeyser();      // 0x477fd0
+	~cEffectGeyser();     // 0x478010
 	void FUN_00478030(); // init
 	void FUN_00478050(); // shut down
 	int FUN_00478070();  // update
 	void FUN_00478090(); // draw
 	void FUN_004780b0(const Vector* p_pos, const int* p_color, float p_strength); // start a geyser
 
-	int m_count;           // 0x00 geysers started so far
-	cGeyserObject* m_geyser[8];  // 0x04
+	int m_CurrentGeyserIndex;       // 0x00 geysers started so far (PS2 member names)
+	cGeyserObject* m_Geysers[8];    // 0x04
 };
 
 // Unit 0x4742b0: the fireworks (cFireWorkManager, firework.h).
@@ -303,7 +303,7 @@ public:
 	cUnk0x47a2d0* m_unk0x70;  // 0x70 (a cUnk0x532d00)
 	cUnk0x47a2d0* m_unk0x74;  // 0x74 (a cUnk0x532cec)
 	cEffectDustPuffs* m_unk0x78;    // 0x78
-	cUnk0x477fd0* m_unk0x7c;  // 0x7c
+	cEffectGeyser* m_unk0x7c;  // 0x7c
 	cFireWorkManager* m_unk0x80;  // 0x80
 	cEffectFlares* m_unk0x84;  // 0x84 flares
 	cUnk0x475c90* m_unk0x88;  // 0x88

@@ -32,9 +32,10 @@ struct sUnk0x5071c0 {
 	scTriangle* m_d; // 0x0c
 };
 
+// PS2 scColl (scTriangle.cpp: AddPointCollision, FindCoplanarPlane).
 // SIZE 0x1a9c
-struct sHullHits {
-	sContact* FUN_0050b910(sHullVertex* p_v);                 // a new vertex feature, 0 if there is one already or no room
+struct scColl {
+	sContact* AddPointCollision(sHullVertex* p_v);                 // a new vertex feature, 0 if there is one already or no room
 	int FUN_0050bbd0(sHullVertex* p_v);                       // edge slot that has p_v as an end, -1
 	int FUN_0050bc00(sHullVertex* p_v);                       // vertex slot of p_v, -1
 	void FUN_0050bc30(int p_i);                               // free edge slot p_i
@@ -42,7 +43,7 @@ struct sHullHits {
 	int FUN_0050bef0(sHullVertex* p_a, sHullVertex* p_b);     // edge slot of the edge a - b, -1
 	void FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b);    // free the vertex slots of a and b
 	int FUN_0050ca30(sHullVertex* p_v);                       // triangle slot that has p_v as a vertex, -1
-	int FindCoplanarPlane(Vector* p_normal);                        // triangle slot whose normal is nearly p_normal, -1
+	int FindCoplanarPlane(const Vector& p_normal) const;           // triangle slot whose normal is nearly p_normal, -1
 	void FUN_0050cad0(scTriangle* p_tri);                  // drop the vertex and edge features of a triangle's corners
 
 	sUnk0x5071c0 m_edges[0x20]; // 0x000
@@ -58,7 +59,7 @@ struct sHullHits {
 	int m_numB;                 // 0x1a98 vertices
 };
 
-int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_centre, float p_dist, sHullHits* p_hits);
-int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, sHullHits* p_hits);
+int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_centre, float p_dist, scColl* p_hits);
+int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits);
 
 #endif // HULLHITS_H
