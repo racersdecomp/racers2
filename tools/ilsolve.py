@@ -1890,18 +1890,150 @@ def e15_loop(ctx):
     return out
 
 
+def e16_case(ctx):
+    """switch case bodies (probe prSa..prSh): `block{ sel; 0x3b Ksw; block{ (label Lcase; body)* }block; jump Lbrk;
+    sym Ksw; 0x3c Ldefault; (const v; 0x3d Lcase)*; label Lbrk }block` - the dispatch table names the case labels, so
+    the body order is free. caseswap: two neighbouring case bodies that both end in a jump change places (source
+    order of the cases) [legal]. caseshare: a later case whose last statements + final jump equal an earlier case's
+    ends with `goto` into the earlier copy (a backward goto is a plain `jump L`, user label record b1 0: probe prSg)
+    [nh: a goto]; casedup: the reverse (the shared tail written in the later case again) [legal]"""
+    fn = ctx.fn
+    st = Struct(fn)
+    toks = fn.toks
+    out = []
+    targets = set()
+    for t in toks:
+        if t.op in (0x3c, 0x3d) and t.keys():
+            targets.add(t.keys()[0][2])
+    for i, t in enumerate(toks):
+        if t.op != 0x3b:
+            continue
+        bo = st.nxt(i + 1)
+        if bo >= len(toks) or toks[bo].op != BOPEN:
+            continue
+        bc = st.match[bo]
+        d0 = fn.depth[bo]
+        labs = [k for k in range(bo + 1, bc) if toks[k].op == LABEL and fn.depth[k] == d0 and toks[k].keys()
+                and toks[k].keys()[0][2] in targets]
+        if len(labs) < 2:
+            continue
+        segs = []
+        for n, k in enumerate(labs):
+            end = labs[n + 1] if n + 1 < len(labs) else bc
+            last = end - 1
+            while last > k and toks[last].op == PRAGMA:
+                last -= 1
+            segs.append((k, end, last, toks[last].op == 0x3a))
+        ln = fn.line(i)
+        for n in range(len(segs) - 1):
+            a, b = segs[n], segs[n + 1]
+            if not (a[3] and b[3]):
+                continue
+            ex = rebuild_ex(fn, {(a[0], b[1]): fn.ex[toks[b[0]].off:toks[b[1] - 1].end] +
+                                 fn.ex[toks[a[0]].off:toks[a[1] - 1].end]})
+            out.append(Edit('caseswap', {'line': fn.line(a[0] + 1), 'at': n},
+                            'switch at line %d: case bodies at lines %d and %d written in the other order' % (
+                                ln, fn.line(a[0] + 1), fn.line(b[0] + 1)), 'legal', ex, fn.sy))
+        for x in range(len(segs)):
+            for y in range(x + 1, len(segs)):
+                A, B = segs[x], segs[y]
+                if not (A[3] and B[3]) or fn.ex[toks[A[2]].off:toks[A[2]].end] != fn.ex[toks[B[2]].off:toks[B[2]].end]:
+                    continue
+                sa = stmts_in(fn, A[0] + 1, A[2])
+                sb = stmts_in(fn, B[0] + 1, B[2])
+                k = 0
+                while k < len(sa) and k < len(sb) and nopragma(fn, *sa[-1 - k]) == nopragma(fn, *sb[-1 - k]):
+                    k += 1
+                if k == 0 or k == len(sb):
+                    continue
+                ta, tb = sa[-k][0], sb[-k][0]
+                if any(toks[q].op in (LABEL, BOPEN, BCLOSE) or toks[q].op in CJ
+                       for q in list(range(ta, A[2])) + list(range(tb, B[2]))):
+                    continue
+                bld = Builder(fn, ctx)
+                lk = bld.new_label(like_b1=0)
+                ex = rebuild_ex(fn, {(ta, ta): bytes([LABEL]) + IL.enc('K', lk),
+                                     (tb, B[2] + 1): bytes([0x3a]) + IL.enc('K', lk)})
+                out.append(Edit('caseshare', {'line': fn.line(B[0] + 1), 'k': k},
+                                'switch at line %d: the case at line %d ends with `goto` into the same %d statement(s) '
+                                'of the case at line %d' % (ln, fn.line(B[0] + 1), k, fn.line(A[0] + 1)), 'nh', ex,
+                                b''.join(bld.labels) + fn.sy))
+        # casedup: a case ending in `jump L`, L a plain label inside an earlier case followed by straight code + jump
+        for B in segs:
+            t = toks[B[2]]
+            if not B[3] or not t.keys() or t.keys()[0][2] in targets:
+                continue
+            L = fn.label_at.get(t.keys()[0][2])
+            if L is None or L >= B[0] or L < bo:
+                continue
+            A = next((s for s in segs if s[0] < L < s[1]), None)
+            if A is None or not A[3] or any(toks[q].op in (LABEL, BOPEN, BCLOSE) or toks[q].op in CJ
+                                            for q in range(L + 1, A[2])):
+                continue
+            repl = {(B[2], B[2] + 1): fn.ex[toks[L + 1].off:toks[A[2]].end]}
+            sy = fn.sy
+            lkey = t.keys()[0][2]
+            if st.jumps_to.get(lkey) == [B[2]]:
+                repl[(L, L + 1)] = b''             # the goto's label goes with it
+                if lkey in fn.rec:
+                    sy = drop_rec(fn, lkey)
+            ex = rebuild_ex(fn, repl)
+            out.append(Edit('casedup', {'line': fn.line(B[0] + 1)}, 'switch at line %d: the shared tail of the case at '
+                            'line %d written again in the case at line %d instead of the goto' % (
+                                ln, fn.line(A[0] + 1), fn.line(B[0] + 1)), 'legal', ex, sy))
+    return out
+
+
+def e17_param(ctx):
+    """paramcopy: a parameter read into a named local at function entry (`int bb = b;` as the first statement, probe
+    prPb vs prPa: `sym bb; sym b; load T; op_32 T; assign`), every later read of the parameter reads the local [legal]
+    (the reverse is uncopy, E13). An expression computed first vs at its use is a statement move (E5, probe prPc)."""
+    fn = ctx.fn
+    toks = fn.toks
+    out = []
+    segs = stmts_in(fn, 0, len(toks))
+    if not segs:
+        return out
+    first = segs[0][0]
+    for key, r in fn.rec.items():
+        if r.kind != 1 or r.f.get('class') != 3 or r.f.get('flags', 0) & 0x2000 or fn.name(key) == 'this':
+            continue
+        occ = [i for i in fn.occ.get(key, []) if i >= first]
+        if not occ or not all(fn.is_read(i) for i in occ):
+            continue
+        lts = set(fn.ex[toks[i + 1].off + 1:toks[i + 1].end] for i in occ)
+        if len(lts) != 1:
+            continue
+        tb = lts.pop()
+        tpl = local_template(ctx, tb)
+        if tpl is None:
+            continue
+        like, tb2 = tpl
+        nk, rb = new_record(ctx, like, 2, tb2)
+        sym = bytes([SYM]) + IL.enc('K', nk)
+        repl = {(first, first): sym + bytes([SYM]) + IL.enc('K', key) + bytes([0x30]) + tb2 + bytes([0x32]) + tb2 +
+                bytes([ASSIGN]) + line_tok(fn, first)}
+        for i in occ:
+            repl[(i, i + 1)] = sym
+        ex = rebuild_ex(fn, repl)
+        out.append(Edit('paramcopy', {'param': fn.name(key)}, 'parameter %s read into a local at function entry, the '
+                        'body uses the local' % fn.name(key), 'legal', ex, insert_rec(fn, rb, 2)))
+    return out
+
+
 KINDS = {'merge': e1_merge, 'split': e2_split, 'name': e3_name, 'unname': e4_unname, 'move': e5_move,
          'swap': e6_swap, 'dupread': e7_dup, 'opassign': e11_opassign, 'ptrwalk': e12_ptrwalk, 'call': e13_call,
-         'tail': e14_tail, 'block': e15_block, 'else': e15_else, 'loop': e15_loop}
+         'tail': e14_tail, 'block': e15_block, 'else': e15_else, 'loop': e15_loop, 'case': e16_case, 'param': e17_param}
 KIND_E = {'merge': 'E1', 'merge*': 'E1', 'split': 'E2', 'name': 'E3', 'unname': 'E4', 'movestmt': 'E5',
           'swapstmt': 'E5', 'movexblk': 'E5', 'commute': 'E6', 'reassoc': 'E6', 'cmpswap': 'E6', 'dupread': 'E7',
           'reuse': 'E7', 'keyshift': 'E9', 'ptrint': 'E10',
           'opassign': 'E11', 'opjoin': 'E11', 'opsplit': 'E11', 'opsplit*': 'E11', 'opmerge': 'E11', 'ptrwalk': 'E12', 'ptrwalk+': 'E12',
           'callname': 'E13', 'callunname': 'E13', 'copy': 'E13', 'uncopy': 'E13', 'tailonce': 'E14',
           'taildup': 'E14', 'guard': 'E15', 'unguard': 'E15', 'armswap': 'E15', 'elsewrap': 'E15',
-          'elseunwrap': 'E15', 'for2while': 'E15', 'while2for': 'E15'}
+          'elseunwrap': 'E15', 'for2while': 'E15', 'while2for': 'E15',
+          'caseswap': 'E16', 'caseshare': 'E16', 'casedup': 'E16', 'paramcopy': 'E17'}
 ORDER = ['merge', 'dupread', 'name', 'unname', 'split', 'opassign', 'call', 'ptrwalk', 'tail', 'block', 'else',
-         'loop', 'swap', 'move']
+         'loop', 'case', 'param', 'swap', 'move']
 
 
 def unnatural(e):
@@ -1916,7 +2048,8 @@ KPRI = {'merge*': 0, 'merge': 0, 'dupread': 1, 'reuse': 1, 'name': 1, 'unname': 
         'movestmt': 3, 'commute': 4, 'reassoc': 4, 'cmpswap': 4, 'movexblk': 5, 'keyshift': 6, 'ptrint': 7,
         'opassign': 1, 'opjoin': 1, 'opsplit': 1, 'opsplit*': 1, 'opmerge': 1, 'callname': 1, 'callunname': 1, 'copy': 2,
         'uncopy': 1, 'ptrwalk': 2, 'ptrwalk+': 2, 'tailonce': 2, 'taildup': 2, 'guard': 2, 'unguard': 2, 'armswap': 2,
-        'elsewrap': 2, 'elseunwrap': 2, 'for2while': 2, 'while2for': 2}
+        'elsewrap': 2, 'elseunwrap': 2, 'for2while': 2, 'while2for': 2,
+        'caseswap': 2, 'caseshare': 2, 'casedup': 2, 'paramcopy': 1}
 
 
 # ============================================================================================ unit / runner
@@ -2368,13 +2501,15 @@ def run_specs(a, specs, solved_name='solved.tsv'):
 
 
 # (unit, addr, commit of the landed fix, E-kinds one of which the winning path must use). The pre-fix source is
-# `git show COMMIT~1:src/UNIT`, the landed one `git show COMMIT:src/UNIT` (both written into the work dir).
+# HEAD's src/UNIT with the fix commit's change to that file reverted (three-way `git merge-file`: the old file
+# itself stops compiling as soon as a header it uses changes), the landed one is HEAD's src/UNIT.
 SELFTEST = [('displaytexture.cpp', '0x4d8950', 'b7d6c1d2', {'E1'}),
             ('legocar.cpp', '0x445a80', 'b7d6c1d2', {'E7'}),
             ('worldrain.cpp', '0x46d3c0', 'b7d6c1d2', {'E3'}),
             ('hulltriangle.cpp', '0x50bea0', 'b7d6c1d2', {'E12'}),
             ('corkscrew.cpp', '0x485160', '5f107520', {'E14'}),
             ('occlusion.cpp', '0x4d3a60', '5f107520', {'E15'}),
+            # E16 has no passing row yet: ('netsession.cpp', '0x4b1fa0', 'b70decee', {'E16'}) is a MISS (deep3)
             ('spline.cpp', '0x4d1390', None, {'E11'})]      # None: HEAD's source (not landed; skipped once at 100)
 SELFTEST_QUICK = [SELFTEST[1]]
 
@@ -2389,6 +2524,25 @@ def git_src(commit, unit, dst):
     return dst
 
 
+def git_prefix_src(commit, unit, dst):
+    """HEAD's src/UNIT with COMMIT's change to it reverted -> dst (merge-file: ours = HEAD, base = COMMIT, theirs =
+    COMMIT~1). Falls back to the plain old file when the revert conflicts."""
+    if os.path.exists(dst):
+        return dst
+    d = os.path.dirname(dst)
+    names = {}
+    for tag, rev in (('head', 'HEAD'), ('fix', commit), ('pre', commit + '~1')):
+        names[tag] = git_src(rev, unit, os.path.join(d, 'tmp_%s_%s_%s' % (tag, commit, unit)))
+    r = C.subprocess.run(['git', 'merge-file', '-p', names['head'], names['fix'], names['pre']], cwd=TOOLDIR,
+                         capture_output=True)
+    if r.returncode != 0 or not r.stdout:
+        print('selftest: revert of %s on HEAD src/%s conflicts (rc %d): using the old file' % (commit, unit,
+                                                                                              r.returncode))
+        return git_src(commit + '~1', unit, dst)
+    open(dst, 'wb').write(r.stdout)
+    return dst
+
+
 def selftest(a, quick=False):
     rows = SELFTEST_QUICK if quick else SELFTEST
     a.out_main = a.out
@@ -2398,7 +2552,8 @@ def selftest(a, quick=False):
     os.makedirs(old, exist_ok=True)
     specs = []
     for unit, addr, commit, _ in rows:
-        p = git_src(commit + '~1' if commit else 'HEAD', unit, os.path.join(old, '%s_%s' % (commit or 'HEAD', unit)))
+        dst = os.path.join(old, '%s_%s' % (commit or 'HEAD', unit))
+        p = git_prefix_src(commit, unit, dst) if commit else git_src('HEAD', unit, dst)
         specs.append('%s:%s@%s' % (unit, addr, p))
     if quick:
         a.budget = min(a.budget, 60)
@@ -2429,7 +2584,7 @@ def selftest(a, quick=False):
                 print(line)
                 continue
             if not os.path.exists(os.path.join(nd, 'meta.json')):
-                C.capture(unit, git_src(commit, unit, os.path.join(old, 'new_%s_%s' % (commit, unit))), out=nd,
+                C.capture(unit, git_src('HEAD', unit, os.path.join(old, 'new_HEAD_%s' % unit)), out=nd,
                           quiet=True)
             U = S.units[[k for k in S.units if k.startswith(unit)][0]]
             frec = U.u.find(addr)
