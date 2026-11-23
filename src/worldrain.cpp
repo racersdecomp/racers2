@@ -393,10 +393,10 @@ void cWorldRain::Initialise()
 	}
 }
 
-// The camera's body (cMobileBody base at +0x58), without the null test of a base-class conversion.
-inline cMobileBody* FUN_inline_RainBody(cCamera* p_camera)
+// The camera's body (cMobilePhysics base at +0x58), without the null test of a base-class conversion.
+inline cMobilePhysics* FUN_inline_RainBody(cCamera* p_camera)
 {
-	return (cMobileBody*) ((char*) p_camera + 0x58);
+	return (cMobilePhysics*) ((char*) p_camera + 0x58);
 }
 
 // Third column of a matrix (the body's forward axis) by value: the original keeps the three

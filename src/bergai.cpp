@@ -81,7 +81,7 @@ void cLegoBergRacer::InitialiseObject()
 	*(int*) ((char*) m_body + 0xf4) = m_unk0x60;
 	unsigned int* flags = &m_body->m_flags;
 	*flags = (*flags & 0xffe0dfff) | 0xc000;
-	FUN_004b9850(m_body->cMobileBody::m_unk0x08);
+	FUN_004b9850(m_body->cMobilePhysics::m_unk0x08);
 	{
 		String24 name(g_unk0x542298);
 		m_unk0x90 = name;

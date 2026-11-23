@@ -653,7 +653,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		static sBrickRotations2 s_rotations;
 		cLegoCar* car = m_unk0x18c->m_unk0x58;
 		sLegoCarParams* params = car->m_unk0x1bc;
-		cMobileBody* body = (cMobileBody*) ((char*) car + 0x58);
+		cMobilePhysics* body = (cMobilePhysics*) ((char*) car + 0x58);
 		Vector base = *body->GetPos();
 		base += params->m_unk0x130;
 		sQuat rot = *body->GetRot();
@@ -709,8 +709,8 @@ int cLegoCarBrick::VTable0x18(float p_time)
 			rot.FUN_004a5500(s_rotations.m_q[m_unk0x190->m_rot]);
 		}
 		if (m_unk0x1b0 & 1) {
-			((cMobileBody*) ((char*) this + 0x58))->SetPos(&pos);
-			((cMobileBody*) ((char*) this + 0x58))->SetRot(&rot);
+			((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
+			((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);
 			return 1;
 		}
 
@@ -730,8 +730,8 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		pos.m_z = offset.m_z + pos.m_z;
 		spin.FUN_004a5500(rot);
 		rot = spin;
-		((cMobileBody*) ((char*) this + 0x58))->SetPos(&pos);
-		((cMobileBody*) ((char*) this + 0x58))->SetRot(&rot);
+		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
+		((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);
 		g_unk0x55449c->m_unk0x60->StartSparkle(&pos);
 		return 1;
 	}
@@ -815,14 +815,14 @@ int cLegoCarBrick::VTable0x20()
 void cLegoCarBrick::VTable0x10(int p_contact)
 {
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact;
-	cMobileBody* mine = contact->m_unk0x28;
-	cMobileBody* other = contact->m_unk0x2c;
+	cMobilePhysics* mine = contact->m_unk0x28;
+	cMobilePhysics* other = contact->m_unk0x2c;
 	Vector point = contact->m_unk0x00;
 	Vector* pos = mine->GetPos();
 	point.m_x = point.m_x + pos->m_x;
 	point.m_y = point.m_y + pos->m_y;
 	point.m_z = point.m_z + pos->m_z;
-	if (contact->m_unk0x2c == (cMobileBody*) cObject::m_unk0x54) {
+	if (contact->m_unk0x2c == (cMobilePhysics*) cObject::m_unk0x54) {
 		other = contact->m_unk0x28;
 	}
 	sMiniFigImpulse params;

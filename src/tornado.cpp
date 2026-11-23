@@ -17,7 +17,7 @@ static const float c_pi = 3.1415927f;
 // initialisers (a name and two divisions), 0x486b30/0x486b40 and 0x486b60/0x486b70 are this unit's
 // own initialisers below. 0x4875d0 - 0x487680 and 0x488860 - 0x488880 are the atexit destructors
 // of the static sound descriptions / point tables of the functions below; 0x488890 is the
-// compiler's this-adjusting thunk for slot 12 of the cMobileBody vtable (to 0x487e20).
+// compiler's this-adjusting thunk for slot 12 of the cMobilePhysics vtable (to 0x487e20).
 
 // Raw access to fields of other objects (offsets from the decompilation).
 template <class T>
@@ -493,7 +493,7 @@ int cWeaponNemesis::VTable0x24()
 	if (count > 0) {
 		int left = count;
 		do {
-			cMobileBody* item = (cMobileBody*) *entry;
+			cMobilePhysics* item = (cMobilePhysics*) *entry;
 			Vector p = *item->GetPos();
 			float dx = p.m_x - centre->m_x;
 			float dy = p.m_y - centre->m_y;

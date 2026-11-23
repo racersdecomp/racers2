@@ -220,7 +220,7 @@ public:
 
 // SIZE 0x6bc
 // VTABLE: LEGORACERS2 0x533b08 cObject
-// VTABLE: LEGORACERS2 0x533ab8 cMobileBody
+// VTABLE: LEGORACERS2 0x533ab8 cMobilePhysics
 class cWeaponShockwave : public cWeapon {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

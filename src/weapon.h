@@ -8,7 +8,7 @@
 #include "aisupervisor.h"
 
 // The kart's body objects the corkscrew pokes at (provisional views, offsets only).
-// Object at kart+0x1e8: its velocity (a cMobileBody field) is at +0x118.
+// Object at kart+0x1e8: its velocity (a cMobilePhysics field) is at +0x118.
 struct sWeaponKartBody {
 	char m_unk0x00[0x118];
 	Vector m_unk0x118; // 0x118

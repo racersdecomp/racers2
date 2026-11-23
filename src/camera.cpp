@@ -94,7 +94,7 @@ sMobilePlaceInit g_unk0x679eb8 = sMobilePlaceInit(sDescPlacement(sDescVec3(0.0f,
 
 // FUNCTION: LEGORACERS2 0x4b9e40
 cCamera::cCamera(sCameraDesc* p_desc)
-	: cObject(3, (sObjectDesc*) p_desc, (cUnk0x54*) (cMobileBody*) this), cMobileBody(this, (sUnk0x535398Desc*) &g_unk0x679eb8),
+	: cObject(3, (sObjectDesc*) p_desc, (cUnk0x54*) (cMobilePhysics*) this), cMobilePhysics(this, (sUnk0x535398Desc*) &g_unk0x679eb8),
 	  m_unk0x180(0), m_pos(p_desc->m_pos), m_rot(p_desc->m_rot), m_unk0x1c8(0), m_unk0x1cc(1), m_unk0x318(1),
 	  m_unk0x34c(0)
 {
@@ -323,7 +323,7 @@ int cCamera::VTable0x20()
 			return result;
 		}
 
-		cMobileBody* target = (cMobileBody*) m_unk0x180->m_unk0x54;
+		cMobilePhysics* target = (cMobilePhysics*) m_unk0x180->m_unk0x54;
 		if (target) {
 			switch (VTable0x54()) {
 			case 0:
@@ -335,7 +335,7 @@ int cCamera::VTable0x20()
 			case 2:
 				return CameraBackAbove(target);
 			case 4: {
-				cMobileBody* other = (cMobileBody*) m_unk0x184->m_unk0x54;
+				cMobilePhysics* other = (cMobilePhysics*) m_unk0x184->m_unk0x54;
 				return PointAtObjectFromHost(other, target);
 			}
 			}
@@ -353,14 +353,14 @@ void cCamera::FUN_004ba9f0()
 		return;
 	}
 
-	Vector delta = cMobileBody::m_pos;
+	Vector delta = cMobilePhysics::m_pos;
 	delta -= m_unk0x5c;
 	delta *= 1.0f / g_unk0x5790d4;
 	m_unk0xc0 = delta;
 }
 
 // FUNCTION: LEGORACERS2 0x4baa90
-int cCamera::LookFromObjectCentre(cMobileBody* p_target)
+int cCamera::LookFromObjectCentre(cMobilePhysics* p_target)
 {
 	sQuat* other = VTable0x5c();
 	sQuat rot;
@@ -386,7 +386,7 @@ void cCamera::VTable0x68(float* p_back, float* p_up)
 }
 
 // FUNCTION: LEGORACERS2 0x4bab60
-int cCamera::FUN_004bab60(cMobileBody* p_target)
+int cCamera::FUN_004bab60(cMobilePhysics* p_target)
 {
 	sMatrix33* matrix = p_target->GetMatrix();
 	sVec3C dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
@@ -419,7 +419,7 @@ void cCamera::VTable0x64(float* p_back, float* p_up)
 }
 
 // FUNCTION: LEGORACERS2 0x4bac80
-int cCamera::CameraBackAbove(cMobileBody* p_target)
+int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 {
 	sMatrix33* matrix = p_target->GetMatrix();
 	sVec3C dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
@@ -504,12 +504,12 @@ int cCamera::FlyCamera()
 }
 
 // FUNCTION: LEGORACERS2 0x4baf90
-int cCamera::PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target)
+int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_target)
 {
 	Vector pos = *p_other->GetPos();
-	((cMobileBody*) m_unk0x184->m_unk0x54)->GetPos();
+	((cMobilePhysics*) m_unk0x184->m_unk0x54)->GetPos();
 
-	if (p_other != (cMobileBody*) this) {
+	if (p_other != (cMobilePhysics*) this) {
 		Vector offset = m_unk0x33c;
 		sMatrix33 matrix;
 		matrix.FUN_004a4d30(p_other->GetRot());

@@ -9,7 +9,7 @@ for unreadable dwords.
 Structures (src/): the race manager is the Game Manager member at 0x554474 (+0x58 state, 2 = racing); its
 cCheckPointSupervisor at +0x64 holds m_racerCount (+0x138) and sRacerProgress m_racers[8] (+0x140, 0x44 each:
 racer pointer, last position, checkpoint, next checkpoint, distance, direction, lap, laps, progress, flags,
-place, lap timer). The racer is a cGeneralMobile = cObject (0x58) + cMobileBody: rotation +0x68, position
+place, lap timer). The racer is a cGeneralMobile = cObject (0x58) + cMobilePhysics: rotation +0x68, position
 +0x78, momentum +0x100, velocity +0x118 (m/s; the HUD shows |v| * 2.2374 mph), angular velocity +0x124.
 Random generators: the cRandom static at [0x679e94] (seeds at +0x10, +0x24, +0x30, +0x3c).
 """

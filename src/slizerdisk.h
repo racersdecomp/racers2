@@ -51,7 +51,7 @@ struct sSlizerVertex : public sSlizerVertexHead {
 // the nearest surface it touches. Created by hand with new (0x1a0 bytes).
 // SIZE 0x1a0
 // VTABLE: LEGORACERS2 0x533cf4 cObject
-// VTABLE: LEGORACERS2 0x533ca4 cMobileBody
+// VTABLE: LEGORACERS2 0x533ca4 cMobilePhysics
 class cWeaponSensor : public cGeneralMobile {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
@@ -60,7 +60,7 @@ public:
 	int VTable0x24() { return 0; }
 	void Render() {}
 	cWeaponSensor();
-	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34: forwarder to cDiskSensorBody::PreventCollisionImpulse
+	virtual int VTable0x34(sContact* p_contact); // cMobilePhysics slot 0x34: forwarder to cDiskSensorBody::PreventCollisionImpulse
 	~cWeaponSensor();
 
 	void InitialiseObject();
@@ -74,10 +74,10 @@ public:
 	Vector m_unk0x194;  // 0x194 sweep direction
 };
 
-// Body-side view of a cWeaponSensor: 0x48d6c0 is slot 13 of the cMobileBody vtable 0x533ca4 and is
-// entered with this = the cMobileBody part (object + 0x58). Declared separately so that its
+// Body-side view of a cWeaponSensor: 0x48d6c0 is slot 13 of the cMobilePhysics vtable 0x533ca4 and is
+// entered with this = the cMobilePhysics part (object + 0x58). Declared separately so that its
 // this-pointer matches; the original has it in that vtable.
-class cDiskSensorBody : public cMobileBody {
+class cDiskSensorBody : public cMobilePhysics {
 public:
 	int PreventCollisionImpulse(sContact* p_contact); // collision callback
 
@@ -101,14 +101,14 @@ struct sSlizerTrail {
 // factory.
 // SIZE 0x2cb8
 // VTABLE: LEGORACERS2 0x533c34 cObject
-// VTABLE: LEGORACERS2 0x533be4 cMobileBody
+// VTABLE: LEGORACERS2 0x533be4 cMobilePhysics
 class cWeaponSlizer : public cWeapon {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int VTable0x14() { return 0; }
 	cWeaponSlizer(sGeneralMobileDesc* p_desc);
-	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34 (0x48c8f0, this = body): PS2 PreventCollisionImpulse
-	virtual void Body0x3c(int p_a, int p_b);     // cMobileBody slot 0x3c (0x48c880, this = body): PS2 CollisionCallBack
+	virtual int VTable0x34(sContact* p_contact); // cMobilePhysics slot 0x34 (0x48c8f0, this = body): PS2 PreventCollisionImpulse
+	virtual void Body0x3c(int p_a, int p_b);     // cMobilePhysics slot 0x3c (0x48c880, this = body): PS2 CollisionCallBack
 
 	void InitialiseObject();
 	int VTable0x18(float p_time);

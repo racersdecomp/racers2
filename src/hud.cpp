@@ -526,7 +526,7 @@ cGreenHudArrowThing::cGreenHudArrowThing(cTypeId p_type, sGeneralMobileDesc* p_d
 // 0x42f3a0: scalar deleting destructor of cUnk0x5308d0 (the inline destructor is part of it).
 
 // FUNCTION: LEGORACERS2 0x42f1d0
-int cMobileBody::VTable0x44(Vector* p_pos, sQuat* p_rot)
+int cMobilePhysics::VTable0x44(Vector* p_pos, sQuat* p_rot)
 {
 	*p_pos = m_unk0x5c;
 	*p_rot = m_unk0x68;
@@ -534,7 +534,7 @@ int cMobileBody::VTable0x44(Vector* p_pos, sQuat* p_rot)
 }
 
 // FUNCTION: LEGORACERS2 0x42f210
-int cMobileBody::VTable0x00(int p_a)
+int cMobilePhysics::VTable0x00(int p_a)
 {
 	if (!p_a) {
 		return 1;
@@ -543,13 +543,13 @@ int cMobileBody::VTable0x00(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x42f230
-int cMobileBody::VTable0x04()
+int cMobilePhysics::VTable0x04()
 {
 	return m_unk0x9c;
 }
 
 // FUNCTION: LEGORACERS2 0x42f240
-void cMobileBody::VTable0x4c()
+void cMobilePhysics::VTable0x4c()
 {
 	Vector zero;
 	zero.m_x = 0.0f;
@@ -1445,10 +1445,10 @@ static inline void FUN_inline_ChaseOffset(Vector* p_offset, int p_setting)
 	}
 }
 
-// The cMobileBody part (+0x58) of a game object, as a byte-offset cast: the original makes no null test here.
-static inline cMobileBody* FUN_inline_Mobile(void* p_object)
+// The cMobilePhysics part (+0x58) of a game object, as a byte-offset cast: the original makes no null test here.
+static inline cMobilePhysics* FUN_inline_Mobile(void* p_object)
 {
-	return (cMobileBody*) ((char*) p_object + 0x58);
+	return (cMobilePhysics*) ((char*) p_object + 0x58);
 }
 
 // Sets column p_c of a matrix from a vector (the copies go through float locals, i.e. the FPU).

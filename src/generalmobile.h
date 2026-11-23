@@ -25,7 +25,7 @@ inline Vector* FUN_inline_GetPos(cUnk0x54& p_body)
 	return ((cUnk0x54Pos&) p_body).VTable0x14();
 }
 
-// The physical part of a cGeneralMobile, at +0x58: cMobileBody (mobilebody.h).
+// The physical part of a cGeneralMobile, at +0x58: cMobilePhysics (mobilebody.h).
 
 // Fade setter for the model instance (cRenderObject is in modelinstance.h); passing the value through a
 // float parameter is what makes the original copy it with fld / fstp.
@@ -52,8 +52,8 @@ typedef cOcclusionDeterminer cUnk0x4d40a0;
 // keep slots 4, 7, 8, 9 and 0x13.
 // SIZE 0x180
 // VTABLE: LEGORACERS2 0x5362b4 cObject
-// VTABLE: LEGORACERS2 0x536264 cMobileBody
-class cGeneralMobile : public cObject, public cMobileBody {
+// VTABLE: LEGORACERS2 0x536264 cMobilePhysics
+class cGeneralMobile : public cObject, public cMobilePhysics {
 public:
 	cGeneralMobile(cTypeId p_type, sGeneralMobileDesc* p_desc);
 	~cGeneralMobile();
@@ -72,7 +72,7 @@ public:
 // slot 0x30 is defined in this unit; most of the game's mobile classes derive from it.
 // SIZE 0x18c
 // VTABLE: LEGORACERS2 0x5308d0 cObject
-// VTABLE: LEGORACERS2 0x530880 cMobileBody
+// VTABLE: LEGORACERS2 0x530880 cMobilePhysics
 class cUnk0x5308d0 : public cGeneralMobile {
 public:
 	// Inline; the copy the compiler emits where it does not expand it is 0x43f8d0 (PS2: no out-of-line constructor).

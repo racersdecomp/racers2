@@ -164,10 +164,10 @@ public:
 	virtual void VTable0x48() = 0;                      // stop
 };
 
-// cMobileBody (the part at +0x58 of a cGeneralMobile) with the method this unit calls.
-class cTBBody : public cMobileBody {
+// cMobilePhysics (the part at +0x58 of a cGeneralMobile) with the method this unit calls.
+class cTBBody : public cMobilePhysics {
 public:
-	// UpdateVelAndw (the velocity update) is cMobileBody's (mobilebody.cpp).
+	// UpdateVelAndw (the velocity update) is cMobilePhysics's (mobilebody.cpp).
 
 	float FUN_inline_Unk0x120() { return *(float*) ((char*) this + 0x120); }
 };
@@ -178,7 +178,7 @@ class cTBEffects : public cExplosionManager {
 
 // SIZE 0x258
 // VTABLE: LEGORACERS2 0x533ed8 cObject
-// VTABLE: LEGORACERS2 0x533e88 cMobileBody
+// VTABLE: LEGORACERS2 0x533e88 cMobilePhysics
 class cWeaponThunderBall : public cWeapon {
 public:
 	cWeaponThunderBall(sGeneralMobileDesc* p_desc); // 0x48e4f0

@@ -20,7 +20,7 @@ class cWeaponOwner; // weapon.h
 // (cWeapon, weapon.h: cWeaponSlizer, cWeaponStealth, cWeaponIcespikes ...) and of cWeaponOilslick.
 // SIZE 0x194
 // VTABLE: LEGORACERS2 0x5334ec cObject
-// VTABLE: LEGORACERS2 0x53349c cMobileBody
+// VTABLE: LEGORACERS2 0x53349c cMobilePhysics
 class cLegoWeapon : public cGeneralMobile {
 public:
 	cLegoWeapon(sGeneralMobileDesc* p_desc);

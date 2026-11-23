@@ -129,8 +129,8 @@ struct sMiniFigContact {
 	Vector m_unk0x00;               // 0x00
 	Vector m_unk0x0c;               // 0x0c
 	char m_unk0x18[0x28 - 0x18];   // 0x18
-	cMobileBody* m_unk0x28;        // 0x28
-	cMobileBody* m_unk0x2c;        // 0x2c
+	cMobilePhysics* m_unk0x28;        // 0x28
+	cMobilePhysics* m_unk0x2c;        // 0x2c
 	Vector m_unk0x30;               // 0x30
 };
 
@@ -220,7 +220,7 @@ struct sMiniFigHeadDesc : public sGeneralMobileDesc {
 // types as cLegoSkeleton (provisional).
 // SIZE 0x3a0
 // VTABLE: LEGORACERS2 0x531b90 cObject
-// VTABLE: LEGORACERS2 0x531b40 cMobileBody
+// VTABLE: LEGORACERS2 0x531b40 cMobilePhysics
 class cLegoSkeleton : public cWalkerSkeleton {
 public:
 	cLegoSkeleton(sSkeletonDesc* p_desc); // 0x44ec20

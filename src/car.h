@@ -30,12 +30,12 @@ extern float g_unk0x530928;
 
 // SIZE 0x1b8
 // VTABLE: LEGORACERS2 0x5366d0 cObject
-// VTABLE: LEGORACERS2 0x536680 cMobileBody
+// VTABLE: LEGORACERS2 0x536680 cMobilePhysics
 class cCar : public cUnk0x5308d0 {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	int Body0x08() { return 0; }
-	virtual void VTable0x4c(); // cMobileBody slot 0x4c: zero the body (0x4c80d0)
+	virtual void VTable0x4c(); // cMobilePhysics slot 0x4c: zero the body (0x4c80d0)
 	cCar(sCarDesc* p_desc); // 0x4c7c60, out of line
 
 	void InitialiseObject();

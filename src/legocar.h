@@ -92,8 +92,8 @@ struct sLegoCarContact {
 	char m_unk0x00[0x0c];  // 0x00
 	Vector m_normal;        // 0x0c
 	char m_unk0x18[0x28 - 0x18]; // 0x18
-	cMobileBody* m_a;      // 0x28
-	cMobileBody* m_b;      // 0x2c
+	cMobilePhysics* m_a;      // 0x28
+	cMobilePhysics* m_b;      // 0x2c
 	Vector m_unk0x30;       // 0x30 relative velocity
 };
 
@@ -219,7 +219,7 @@ cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, Vector* p_po
 
 // SIZE 0x2d0
 // VTABLE: LEGORACERS2 0x531604 cObject
-// VTABLE: LEGORACERS2 0x5315b4 cMobileBody
+// VTABLE: LEGORACERS2 0x5315b4 cMobilePhysics
 class cLegoCar : public cCar {
 public:
 	cLegoCar(sLegoCarDesc* p_desc); // 0x4408a0, out of line
@@ -230,7 +230,7 @@ public:
 	void SendThatCarToTheFudgeFactory();  // STUB, 1456 bytes
 	void ProcessSounds();  // STUB, 943 bytes
 	void SetFeedback(float p_a); // 0x445640
-	// cMobileBody-only slots (vtable 0x5315b4): `this` is the body at +0x58, adjusted inside.
+	// cMobilePhysics-only slots (vtable 0x5315b4): `this` is the body at +0x58, adjusted inside.
 	virtual void VTable0x10(int p_a);            // slot 4: 0x445990, contact response
 	virtual int VTable0x34(sContact* p_contact); // slot 13: 0x444d30
 	virtual void Body0x3c(int p_a, int p_b);     // slot 15: 0x444a00, collision callback

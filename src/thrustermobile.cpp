@@ -9,7 +9,7 @@
 
 // Unit 0x451cb0 - 0x452360. The 2 pi initialiser is 0x451cb0/0x451cc0 and the factory's is
 // 0x452320/0x452330. 0x452350 is the compiler's this-adjusting thunk for the destructor in the
-// cMobileBody vtable.
+// cMobilePhysics vtable.
 
 // FUNCTION: LEGORACERS2 0x451cd0
 cThrusterMobile::cThrusterMobile(sThrusterMobileDesc* p_desc)
@@ -85,11 +85,11 @@ void cThrusterMobile::InitialiseObject()
 		GetEffectPosition(&pos, "THRUSTERPOS01");
 		flare.m_pos = pos;
 		g_unk0x55449c->m_unk0x84->StartFlare(&flare);
-		((cSteamPoint*) m_unk0x184)->FUN_004d09d0((cUnk0x54*) (cMobileBody*) this, &pos);
+		((cSteamPoint*) m_unk0x184)->FUN_004d09d0((cUnk0x54*) (cMobilePhysics*) this, &pos);
 		GetEffectPosition(&pos, "THRUSTERPOS02");
 		flare.m_pos = pos;
 		g_unk0x55449c->m_unk0x84->StartFlare(&flare);
-		((cSteamPoint*) m_unk0x188)->FUN_004d09d0((cUnk0x54*) (cMobileBody*) this, &pos);
+		((cSteamPoint*) m_unk0x188)->FUN_004d09d0((cUnk0x54*) (cMobilePhysics*) this, &pos);
 		if (GetEffectPosition(&pos, "FLAREPOS01")) {
 			flare.m_pos = pos;
 			unsigned char* engine = (unsigned char*) &m_unk0x194;

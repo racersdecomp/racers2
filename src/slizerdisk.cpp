@@ -14,7 +14,7 @@ static const float c_pi = 3.1415927f;
 
 // Unit 0x48b490 - 0x48da50: the slizer disk weapon and its sensor. The 2 pi initialiser is
 // 0x48b490/0x48b4a0; every global initialiser below has its own jmp thunk (0x48b4b0, 0x48b4d0,
-// ...). 0x48d9f0 - 0x48da40 are the compiler's this-adjusting thunks for the cMobileBody vtables.
+// ...). 0x48d9f0 - 0x48da40 are the compiler's this-adjusting thunks for the cMobilePhysics vtables.
 
 // GLOBAL: LEGORACERS2 0x548c74
 float g_unk0x548c74 = 0.5f;
@@ -237,7 +237,7 @@ inline void FUN_inline_SdAdd(Vector& p_v, const Vector& p_d)
 // The kart as 0x48bb00 sees it: its body part at 0x58 (file-local view).
 struct sSlizerKart {
 	char m_unk0x00[0x58];
-	cMobileBody m_body; // 0x58
+	cMobilePhysics m_body; // 0x58
 };
 
 // FUNCTION: LEGORACERS2 0x48bb00
@@ -264,7 +264,7 @@ void cWeaponSlizer::Launch()
 	ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
 	offset.FUN_004a4e00(ownerMat);
 	m_pos += offset;
-	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
+	cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
 	body->SetRot(m_unk0x190->VTable0x58());
 	m_unk0x1cc = m_unk0x1b0;
 	if (m_flags & 8) {
@@ -282,8 +282,8 @@ void cWeaponSlizer::Launch()
 	}
 	m_unk0x1a0 = 1;
 	m_unk0x184 = 4;
-	FUN_004b9850(cMobileBody::m_unk0x08);
-	FUN_004b9850(m_unk0x1dc->cMobileBody::m_unk0x08);
+	FUN_004b9850(cMobilePhysics::m_unk0x08);
+	FUN_004b9850(m_unk0x1dc->cMobilePhysics::m_unk0x08);
 	m_unk0x9c = m_unk0x190->m_unk0x60;
 	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;
 	Vector next = m_pos;
@@ -421,7 +421,7 @@ int cWeaponSlizer::VTable0x18(float p_time)
 		mat.FUN_inline_SetColumn(2, up.m_x, up.m_y, up.m_z);
 		sQuat rot;
 		rot.FUN_004a55f0(mat);
-		cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
+		cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
 		body->SetRot(&rot);
 		UpdateTrail(p_time);
 		m_unk0x194f = p_time + m_unk0x194f;
@@ -429,7 +429,7 @@ int cWeaponSlizer::VTable0x18(float p_time)
 			VTable0x60();
 		}
 		cObject* kart = (cObject*) m_unk0x190->m_unk0x1e8;
-		Vector* kartPos = ((cMobileBody*) ((char*) kart + 0x58))->GetPos();
+		Vector* kartPos = ((cMobilePhysics*) ((char*) kart + 0x58))->GetPos();
 		Vector* pos = body->GetPos();
 		Vector d = *pos;
 		d -= *kartPos;
@@ -509,7 +509,7 @@ int cWeaponSlizer::VTable0x24()
 		if (m_unk0x1dc->GetSensorInfo(&contact)) {
 			m_unk0x1cc = contact.m_unk0x0c;
 			float d = contact.m_unk0x24 - g_unk0x533bcc;
-			Vector t = *((cMobileBody*) ((char*) m_unk0x1dc + 0x58))->GetPos();
+			Vector t = *((cMobilePhysics*) ((char*) m_unk0x1dc + 0x58))->GetPos();
 			float k = -d;
 			Vector* axis = &m_unk0x1dc->m_unk0x194;
 			t.m_x = k * axis->m_x + t.m_x;
@@ -825,7 +825,7 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 	if (p_contact->m_shapeA->m_owner == (cObject*) ((char*) this - 0x58)) {
 		cObject* other = p_contact->m_shapeB->m_owner;
 		if (!other->m_unk0x54->VTable0x00(0)) {
-			if (((cMobileBody*) ((char*) other + 0x58))->VTable0x34(p_contact) != 1) {
+			if (((cMobilePhysics*) ((char*) other + 0x58))->VTable0x34(p_contact) != 1) {
 				m_unk0x128++;
 				Vector v = *(Vector*) p_contact;
 				sQuat q;

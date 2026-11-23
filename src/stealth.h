@@ -13,7 +13,7 @@ typedef cLegoWeapon cStealthVictim;
 // The stealth weapon ("Stealth Loop" / "Stealth Steal" sounds), 0x1b0 bytes. Created by hand, not
 // through an object factory.
 // VTABLE: LEGORACERS2 0x533df0 cObject
-// VTABLE: LEGORACERS2 0x533da0 cMobileBody
+// VTABLE: LEGORACERS2 0x533da0 cMobilePhysics
 class cWeaponStealth : public cWeapon {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

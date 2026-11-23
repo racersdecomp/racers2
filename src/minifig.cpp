@@ -1329,9 +1329,9 @@ void cLegoSkeleton::VTable0x10(int p_contact_arg)
 		params.m_colour[3] = 0;
 		params.m_unk0x10 = 0;
 		params.FUN_inline_SetFlags(0, 1, 0);
-		cMobileBody* mine = contact->m_unk0x28;
-		cMobileBody* other = contact->m_unk0x2c;
-		if (other == (cMobileBody*) cObject::m_unk0x54) {
+		cMobilePhysics* mine = contact->m_unk0x28;
+		cMobilePhysics* other = contact->m_unk0x2c;
+		if (other == (cMobilePhysics*) cObject::m_unk0x54) {
 			mine = other;
 			other = contact->m_unk0x28;
 		}

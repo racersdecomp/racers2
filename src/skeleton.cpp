@@ -277,7 +277,7 @@ int cSkeleton::VTable0x20()
 			m_unk0x18c &= ~0x20000;
 		}
 
-		return cMobileBody::StandardUpdatePhysics();
+		return cMobilePhysics::StandardUpdatePhysics();
 	}
 
 	if (!(m_unk0x18c & 0x10000)) {
@@ -287,7 +287,7 @@ int cSkeleton::VTable0x20()
 		m_unk0x294 = 0;
 	}
 
-	cMobileBody* body = FUN_inline_MobileBody();
+	cMobilePhysics* body = FUN_inline_MobileBody();
 	Vector pos = *body->GetPos();
 	Vector vel = m_unk0x1f8;
 	sMatrix33 matrix;
@@ -344,7 +344,7 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 
 	cBone* root = &m_unk0x194[m_unk0x198];
 	cBone* parent = &m_unk0x194[root->m_parentIndex];
-	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
+	cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
 
 	Vector target = m_unk0x19c;
 	target -= *body->GetPos();
@@ -428,7 +428,7 @@ static inline void FUN_inline_SkelSetColumn(sMatrix33& p_m, int p_c, const Vecto
 // FUNCTION: LEGORACERS2 0x4c2b60
 void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, sQuat* p_rot)
 {
-	cMobileBody* body = (cMobileBody*) ((char*) this + 0x58);
+	cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
 
 	sQuat bodyRot = *body->GetRot();
 	cBone* root = &m_unk0x194[m_unk0x198];

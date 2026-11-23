@@ -329,7 +329,7 @@ public:
 	void DestroyTrack();
 	// Unit 0x45e930 (not decompiled; the car / AI code calls them on the manager).
 	void RemoveFromShieldAnimator(class cRenderObject* p_model);
-	void FUN_0045edf0(int p_a, class cMobileBody* p_b, int p_c);
+	void FUN_0045edf0(int p_a, class cMobilePhysics* p_b, int p_c);
 	void FUN_0045ee30(int p_a);
 	void SetShieldAnimator(class cRenderObject* p_model, float p_a);
 	void AddToShieldAnimator(class cRenderObject* p_model, int p_a);

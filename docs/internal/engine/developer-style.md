@@ -340,7 +340,7 @@ have 20 or 21 (objects and physics bodies).
 - **No checks after `new`.** Allocation failure is not handled anywhere in game code; the memory
   manager is assumed to succeed (it reports, rather than recovers).
 - **Multiple inheritance for physics.** Anything with a body is `class X : public cObject, public
-  cMobileBody` (28 classes) or with the static body (10); the object stores a pointer to its own
+  cMobilePhysics` (28 classes) or with the static body (10); the object stores a pointer to its own
   body half. Code reaches the body half without the null check a compiler-generated cast would
   add, which means the original used an accessor or a member, not casts **[S]** (dozens of
   matches depend on it).

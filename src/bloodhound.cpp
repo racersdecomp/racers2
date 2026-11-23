@@ -19,7 +19,7 @@ static const float g_unk0x533554 = 3.1415927f;
 // 0x4815c0/0x4815d0 and 0x4815e0 - 0x481630 are the statics of gamestatics.h (a name and two
 // divisions); every global initialiser below has its own jmp thunk. 0x4820a0 - 0x4820f0 are the
 // atexit destructors of the static sound descriptions in InitialiseObject. 0x483510 and 0x483520 are
-// the compiler's this-adjusting thunks for slots 11 and 12 of the cMobileBody vtable.
+// the compiler's this-adjusting thunks for slots 11 and 12 of the cMobilePhysics vtable.
 
 // Raw access to fields of other objects (offsets from the decompilation).
 template <class T>

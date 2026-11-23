@@ -141,7 +141,7 @@ constructors reproduce the original's vtable stores. Names in `cUnk...` form are
 
 ```
 cObject                                    (123 direct subclasses declared, including all managers)
-├─ cGeneralMobile : cObject, cMobileBody   (factory "cGeneralMobile")
+├─ cGeneralMobile : cObject, cMobilePhysics   (factory "cGeneralMobile")
 │  ├─ cUnk0x5308d0
 │  │  ├─ cCar ─ cLegoCar
 │  │  ├─ cWheel ─ cLegoWheel
@@ -150,10 +150,10 @@ cObject                                    (123 direct subclasses declared, incl
 │  └─ cPickup ─ ...
 ├─ cGeneralStatic : cObject, cUnk0x54      (static scenery: checkpoints, pickups' bases, ...)
 ├─ cTerrain2 : cObject, cUnk0x54
-├─ cCamera : cObject, cMobileBody
+├─ cCamera : cObject, cMobilePhysics
 └─ cBonusGame ─ the bonus game modes
 
-cMobileBody       rigid body, also used on its own (car body, weapon bodies)
+cMobilePhysics       rigid body, also used on its own (car body, weapon bodies)
 cObjectFactory    ─ 56 factory classes declared
 ```
 

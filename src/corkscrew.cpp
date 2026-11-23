@@ -39,7 +39,7 @@ public:
 #define CS_F32(off) (*(float*) ((char*) this + (off)))
 #define CS_I32(off) (*(int*) ((char*) this + (off)))
 #define CS_V3(off) (*(Vector*) ((char*) this + (off)))
-#define CS_BODY (*(cMobileBody*) ((char*) this + 0x58)) // the cMobileBody base without the null check
+#define CS_BODY (*(cMobilePhysics*) ((char*) this + 0x58)) // the cMobilePhysics base without the null check
 
 // GLOBAL: LEGORACERS2 0x573ea0
 String24 g_unk0x573ea0 = String24("noname");
@@ -203,8 +203,8 @@ void cWeaponCorkScrew::InitialiseObject()
 		m_flags |= 2;
 	}
 
-	FUN_004b9830((cCollisionObject*) cMobileBody::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
 	unsigned int& flags = m_flags;
 	flags = (flags & 0xffe09fff) | 0x8000;
 	m_unk0x1f4->InitialiseObject();
@@ -257,8 +257,8 @@ void cWeaponCorkScrew::InitialiseObject()
 // FUNCTION: LEGORACERS2 0x4845b0
 void cWeaponCorkScrew::ShutDownObject()
 {
-	FUN_004b9830((cCollisionObject*) cMobileBody::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
 	m_unk0x1f8->ShutDownObject();
 	m_unk0x1f4->ShutDownObject();
 	m_unk0x208->ShutDownObject();
@@ -295,9 +295,9 @@ void cWeaponCorkScrew::VTable0x58(int p_owner)
 	// match-only: the store goes through a pointer so the body load after it stays below it (Q6).
 	int* slot = &CS_I32(0xf4);
 	*slot = owner;
-	FUN_004b9830((cCollisionObject*) cMobileBody::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x1f4->cMobileBody::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x1f4->cMobilePhysics::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
 	sCorkColour c;
 	c.m_r = 0xff;
 	c.m_g = 0xff;
@@ -347,8 +347,8 @@ void cWeaponCorkScrew::VTable0x5c()
 	kartVel->m_z = scale * kartVel->m_z;
 	FUN_inline_MobileBody()->m_unk0xa8 = *kartVel;
 
-	FUN_004b9850(cMobileBody::m_unk0x08);
-	FUN_004b9850(m_unk0x208->cMobileBody::m_unk0x08);
+	FUN_004b9850(cMobilePhysics::m_unk0x08);
+	FUN_004b9850(m_unk0x208->cMobilePhysics::m_unk0x08);
 	m_unk0x1f0 = 0;
 	m_unk0x1b8 = m_unk0x1ac;
 	m_unk0x5ac[0]->VTable0x34();
@@ -361,8 +361,8 @@ void cWeaponCorkScrew::VTable0x5c()
 // FUNCTION: LEGORACERS2 0x484960
 void cWeaponCorkScrew::VTable0x60()
 {
-	FUN_004b9830((cCollisionObject*) cMobileBody::m_unk0x08);
-	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobileBody::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
+	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
 
 	if ((m_flags & 8) != 8) {
 		m_flags |= 8;
@@ -752,14 +752,14 @@ int cWeaponCorkScrew::VTable0x24()
 			m_unk0x1b8 = hit.m_unk0x0c;
 			float back = hit.m_unk0x24 - 1.2f;
 
-			Vector target = *((cMobileBody*) ((char*) m_unk0x208 + 0x58))->GetPos();
+			Vector target = *((cMobilePhysics*) ((char*) m_unk0x208 + 0x58))->GetPos();
 			FUN_inline_CorkAddScaled(target, *(Vector*) ((char*) m_unk0x208 + 0x194), -back);
 			target -= m_pos;
 			target.FUN_004a4c80();
 
 			FUN_inline_CorkScale(m_unk0x1e8, m_unk0x20c, target);
 
-			Vector trail = *((cMobileBody*) ((char*) m_unk0x208 + 0x58))->GetPos();
+			Vector trail = *((cMobilePhysics*) ((char*) m_unk0x208 + 0x58))->GetPos();
 			FUN_inline_CorkAddScaled(trail, *(Vector*) ((char*) m_unk0x208 + 0x194), -hit.m_unk0x24);
 			m_unk0x1dc = m_unk0x1b8;
 			FUN_00485160(&trail, 0);

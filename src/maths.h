@@ -103,7 +103,7 @@ inline Vector FUN_inline_Vec3(float p_x, float p_y, float p_z)
 // arguments, and FUN_004a5500 copies the xyz parts as a unit.
 // SIZE 0x10
 struct sQuat : public Vector {
-	// Component-wise sum (inline; cMobileBody::StandardUpdatePhysics adds its two rotation increments with it).
+	// Component-wise sum (inline; cMobilePhysics::StandardUpdatePhysics adds its two rotation increments with it).
 	sQuat& FUN_inline_Add(const sQuat& p_other)
 	{
 		m_x = p_other.m_x + m_x;

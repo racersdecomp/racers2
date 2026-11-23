@@ -111,7 +111,7 @@ the conventions in [objects.md](objects.md#where-the-class-names-come-from).
 - **Broad phase** is a sweep-and-prune over sorted lists ("scList32").
 - **Narrow phase.** There are collision grids (`cCollisionGrid`) and collision trees loaded from
   models (`COLD` chunks).
-- **Rigid bodies.** `cMobileBody` (constructor 0x4a6070) is a rigid body that can be attached to a
+- **Rigid bodies.** `cMobilePhysics` (constructor 0x4a6070) is a rigid body that can be attached to a
   parent body. Cars, wheels, skeletons and cameras derive from it.
 - **[run]** With all of the project's functions substituted, the player's car leaves the track at
   high speed. Some physics or collision function in our code still behaves differently, and it has
@@ -119,7 +119,7 @@ the conventions in [objects.md](objects.md#where-the-class-names-come-from).
 
 ## Cameras
 
-`cCamera` is both an object and a rigid body (a `cObject` and a `cMobileBody`). The game manager
+`cCamera` is both an object and a rigid body (a `cObject` and a `cMobilePhysics`). The game manager
 holds three. Cinematic cameras and targets, and a camera director, drive cut-scenes.
 
 ## Game flow, front end and HUD

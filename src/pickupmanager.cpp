@@ -865,7 +865,7 @@ void cBonusPickupRenderer::VTable0x0c(cObject* p_object)
 	sPickupFxColour colour = *(sPickupFxColour*) m_colourA;
 	colour *= f;
 	*(sPickupFxColour*) &m_unk0x78->m_emissive = colour;
-	cMobileBody& body = *(cMobileBody*) ((char*) p_object + 0x58);
+	cMobilePhysics& body = *(cMobilePhysics*) ((char*) p_object + 0x58);
 	g_renderer->VTable0x30(&m_matrixA, body.GetPos());
 	g_renderer->VTable0x4c(m_unk0x74);
 	colour = *(sPickupFxColour*) m_colourB;

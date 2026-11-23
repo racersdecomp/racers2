@@ -34,7 +34,7 @@ void InitCollisionSystem()
 	}
 }
 // FUNCTION: LEGORACERS2 0x4b96f0
-void sContact::FUN_004b96f0(const Vector* p_offset, cMobileBody* p_a, cMobileBody* p_b)
+void sContact::FUN_004b96f0(const Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b)
 {
 	Vector offset;
 	if (!p_offset) {

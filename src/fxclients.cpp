@@ -782,10 +782,10 @@ void cExplosionSmokingDebris::VTable0x10()
 	}
 }
 
-// The cMobileBody of a hosted effect's object (at +0x58; no null test in the original).
-inline cMobileBody* FUN_inline_FxBody(cBoulderObject* p_host)
+// The cMobilePhysics of a hosted effect's object (at +0x58; no null test in the original).
+inline cMobilePhysics* FUN_inline_FxBody(cBoulderObject* p_host)
 {
-	return (cMobileBody*) ((char*) p_host + 0x58);
+	return (cMobilePhysics*) ((char*) p_host + 0x58);
 }
 
 // Sets the body's momentum from a velocity (momentum = velocity * mass), then derives the velocities.
@@ -793,7 +793,7 @@ inline cMobileBody* FUN_inline_FxBody(cBoulderObject* p_host)
 // inline sites after this one would give it; inlprobe: share 83..94 IL). A body defined under inline_depth(0)
 // is itself inlined but its own call sites stay calls (I4).
 #pragma inline_depth(0)
-inline void FUN_inline_FxSetVelocity(cMobileBody* p_body, const Vector& p_vel)
+inline void FUN_inline_FxSetVelocity(cMobilePhysics* p_body, const Vector& p_vel)
 {
 	p_body->m_unk0xa8 = p_vel;
 	p_body->m_unk0xa8 *= p_body->m_unk0x120;
@@ -802,7 +802,7 @@ inline void FUN_inline_FxSetVelocity(cMobileBody* p_body, const Vector& p_vel)
 #pragma inline_depth()
 
 // Sets the body's angular momentum from an angular velocity given in world space.
-inline void FUN_inline_FxSetSpin(cMobileBody* p_body, const Vector& p_spin)
+inline void FUN_inline_FxSetSpin(cMobilePhysics* p_body, const Vector& p_spin)
 {
 	p_body->m_unk0xb4 = p_spin;
 	sMatrix33 inverse;

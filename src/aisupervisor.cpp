@@ -703,7 +703,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 				AF(Vector, 0x180) *= 0.9f;
 				target += AF(Vector, 0x180);
 			}
-			cMobileBody* body = (cMobileBody*) ((char*) p_camera + 0x58);
+			cMobilePhysics* body = (cMobilePhysics*) ((char*) p_camera + 0x58);
 			body->SetPos(&target);
 			Vector* prev = &AF(Vector, 0x180);
 			*prev = target;
@@ -808,7 +808,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	}
 	want = offset;
 	p_camera->PointAtThereFromHere(want, pos, lift);
-	*prev = *((cMobileBody*) ((char*) p_camera + 0x58))->GetPos();
+	*prev = *((cMobilePhysics*) ((char*) p_camera + 0x58))->GetPos();
 	if ((m_unk0xd8 & 0x100) != 0) {
 		// the original overwrites want with the eye and pos with the look-at point, and the final
 		// offset below is taken from the overwritten values

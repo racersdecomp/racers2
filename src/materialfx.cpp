@@ -99,7 +99,7 @@ struct sFxTrack {
 	sFxTrack() : m_key(0), m_body(0), m_param(-1) {}
 
 	cRenderObject* m_key;     // 0x00
-	cMobileBody* m_body; // 0x04
+	cMobilePhysics* m_body; // 0x04
 	int m_acc;           // 0x08 position, 16.16
 	int m_param;         // 0x0c texture id
 };
@@ -403,7 +403,7 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		if (g_unk0x570c30 == 1) {
 			int i;
 			for (i = 0; i < g_unk0x570c2c; i++) {
-				cMobileBody* body = g_unk0x570b18[i].m_body;
+				cMobilePhysics* body = g_unk0x570b18[i].m_body;
 				Vector v = body->m_unk0xc0;
 				float len2 = v.FUN_inline_LengthSq();
 				float speed;
@@ -450,7 +450,7 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 
 // Adds a scrolling texture: model instance, body, texture id.
 // FUNCTION: LEGORACERS2 0x45edf0
-void cGameManager::FUN_0045edf0(int p_a, cMobileBody* p_b, int p_c)
+void cGameManager::FUN_0045edf0(int p_a, cMobilePhysics* p_b, int p_c)
 {
 	int count = g_unk0x570c2c;
 	if (count != 0x10) {

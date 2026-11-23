@@ -25,7 +25,7 @@ inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
 }
 #endif
 
-// The body sub-object at +0x58 of a mobile object (see cMobileBody in generalmobile.h).
+// The body sub-object at +0x58 of a mobile object (see cMobilePhysics in generalmobile.h).
 class cUnk0x58Body {
 public:
 	virtual void VTable0x00();

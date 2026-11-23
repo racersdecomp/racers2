@@ -13,7 +13,7 @@ struct sThrusterMobileDesc : public sGeneralMobileDesc {
 
 // Mobile object with two thruster flares ("cThrusterMobile"), 0x19c bytes.
 // VTABLE: LEGORACERS2 0x531db0 cObject
-// VTABLE: LEGORACERS2 0x531d60 cMobileBody
+// VTABLE: LEGORACERS2 0x531d60 cMobilePhysics
 class cThrusterMobile : public cGeneralMobile {
 public:
 	cThrusterMobile(sThrusterMobileDesc* p_desc);

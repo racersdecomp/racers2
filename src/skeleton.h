@@ -76,7 +76,7 @@ struct sSkeletonDesc : public sGeneralMobileDesc {
 
 // SIZE 0x2a4
 // VTABLE: LEGORACERS2 0x536550 cObject
-// VTABLE: LEGORACERS2 0x536500 cMobileBody
+// VTABLE: LEGORACERS2 0x536500 cMobilePhysics
 class cSkeleton : public cUnk0x5308d0 {
 public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED

@@ -9,7 +9,7 @@
 // Unit 0x48e470 - 0x48fd30: the "TB" weapon (see tbweapon.h). The 2 pi initialiser is
 // 0x48e470/0x48e480; the globals below each have their own jmp thunk and initialiser. 0x48ef60 -
 // 0x48efb0 are the atexit destructors of the statics in InitialiseObject, 0x48fd20 is the compiler's
-// this-adjusting thunk for the destructor in the cMobileBody vtable.
+// this-adjusting thunk for the destructor in the cMobilePhysics vtable.
 
 // Shared constant (0x530b9c, 1/16): not annotated, defined in stubs_u23.cpp.
 extern const float g_u23_0x530b9c;
@@ -379,7 +379,7 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 	case 2: {
 		Vector vel;
 		if (m_phase != 1) {
-			// The cMobileBody part at +0x58 (no null check in the original).
+			// The cMobilePhysics part at +0x58 (no null check in the original).
 			cCarAICar* car = (cCarAICar*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8;
 			vel = car->m_unk0x118;
 			m_pos = *car->m_body.VTable0x14();

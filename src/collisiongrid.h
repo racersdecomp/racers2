@@ -43,9 +43,9 @@ public:
 int FUN_00508970(int p_x, int p_z);
 
 // SIZE 0x4c
-class cMobileBody;
+class cMobilePhysics;
 struct sContact {
-	void FUN_004b96f0(const Vector* p_offset, cMobileBody* p_a, cMobileBody* p_b); // reverse the contact (swap the bodies)
+	void FUN_004b96f0(const Vector* p_offset, cMobilePhysics* p_a, cMobilePhysics* p_b); // reverse the contact (swap the bodies)
 	Vector m_unk0x00;            // 0x00
 	Vector m_unk0x0c;            // 0x0c
 	Vector m_unk0x18;            // 0x18

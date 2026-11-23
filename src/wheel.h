@@ -47,7 +47,7 @@ struct sWheelDesc : public sGeneralMobileDesc {
 
 // SIZE 0x294
 // VTABLE: LEGORACERS2 0x536864 cObject
-// VTABLE: LEGORACERS2 0x536814 cMobileBody
+// VTABLE: LEGORACERS2 0x536814 cMobilePhysics
 // VTABLE: LEGORACERS2 0x536810
 class cWheel : public cUnk0x5308d0, public cPassiveForceObject {
 public:
@@ -56,18 +56,18 @@ public:
 	// FUNCTION: LEGORACERS2 0x403920 FOLDED
 	virtual int VTable0x14() { return 1; } // 0x403920
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual int Body0x08() { return 0; }   // cMobileBody slot 0x08 (0x403910)
+	virtual int Body0x08() { return 0; }   // cMobilePhysics slot 0x08 (0x403910)
 	virtual void VTable0x08();             // 0x4cca10: remember the parent and its offset
 	virtual void VTable0x0c();             // 0x4cca40: forget the parent
 	virtual void InitialiseObject();           // 0x4cc940
-	virtual int VTable0x20();              // 0x4ccc40 (+ thunk 0x4cd780 for cMobileBody slot 0x2c)
-	virtual int VTable0x24();              // 0x4ccb10 (+ thunk 0x4cd790 for cMobileBody slot 0x30)
-	virtual int VTable0x34(sContact* p_contact); // 0x4cca60, cMobileBody slot 0x34
-	virtual void VTable0x38(int p_contact);      // 0x4cca80, cMobileBody slot 0x38
-	virtual void VTable0x4c();                   // 0x4cd6a0, cMobileBody slot 0x4c
+	virtual int VTable0x20();              // 0x4ccc40 (+ thunk 0x4cd780 for cMobilePhysics slot 0x2c)
+	virtual int VTable0x24();              // 0x4ccb10 (+ thunk 0x4cd790 for cMobilePhysics slot 0x30)
+	virtual int VTable0x34(sContact* p_contact); // 0x4cca60, cMobilePhysics slot 0x34
+	virtual void VTable0x38(int p_contact);      // 0x4cca80, cMobilePhysics slot 0x38
+	virtual void VTable0x4c();                   // 0x4cd6a0, cMobilePhysics slot 0x4c
 	virtual int VTable0x50();                    // 0x4cc930 size getter
 
-	cMobileBody& FUN_inline_Body() { return *(cMobileBody*) ((char*) this + 0x58); } // no null check, as in the original
+	cMobilePhysics& FUN_inline_Body() { return *(cMobilePhysics*) ((char*) this + 0x58); } // no null check, as in the original
 	cCar* FUN_004cca50(); // the car (m_parent)
 	void GetWheelDirection(sQuat* p_out, int p_relative);
 	void MoveTheWheel(float p_compression, float p_torque);

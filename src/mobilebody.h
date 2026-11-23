@@ -10,7 +10,7 @@ struct sSurface;
 // (unit 0x4a5e60 - 0x4a7230); the virtual slots at 0x42f190 - 0x42f350 are in the camera /
 // general mobile units.
 
-// Description passed to the constructor of cMobileBody (0x4a6070).
+// Description passed to the constructor of cMobilePhysics (0x4a6070).
 // SIZE 0x38
 struct sUnk0x535398Desc {
 	sUnk0x535398Desc() {}
@@ -35,9 +35,9 @@ struct sUnk0x535398Desc {
 // GetPos / GetMatrix / GetRot compute the world values into function statics.
 // SIZE 0x128
 // VTABLE: LEGORACERS2 0x535398
-class cMobileBody : public cUnk0x54 {
+class cMobilePhysics : public cUnk0x54 {
 public:
-	cMobileBody(cObject* p_owner, sUnk0x535398Desc* p_desc); // 0x4a6070
+	cMobilePhysics(cObject* p_owner, sUnk0x535398Desc* p_desc); // 0x4a6070
 
 	virtual int VTable0x00(int p_a);                 // 0x00: 0x42f210
 	virtual int VTable0x04();                        // 0x04: 0x42f230
@@ -97,7 +97,7 @@ public:
 		m_unk0x68 = *GetRot();
 	}
 	virtual int VTable0x44(Vector* p_pos, sQuat* p_rot); // 0x44: 0x42f1d0
-	virtual ~cMobileBody() {}                       // 0x48
+	virtual ~cMobilePhysics() {}                       // 0x48
 	virtual void VTable0x4c();                       // 0x4c: 0x42f240
 
 	void InitMobilePhysics(cObject* p_owner);   // reset the dynamic state, take position / rotation from the description
@@ -113,9 +113,9 @@ public:
 	void SetAttachedPos(const Vector* p_pos); // set the position of an attached body
 	void FUN_004a7130(const sQuat* p_rot); // set the rotation of an attached body
 
-	// The body itself. Called on an object that derives from cMobileBody, it adjusts `this` without the null
+	// The body itself. Called on an object that derives from cMobilePhysics, it adjusts `this` without the null
 	// check a pointer conversion gets.
-	cMobileBody* FUN_inline_MobileBody() { return this; }
+	cMobilePhysics* FUN_inline_MobileBody() { return this; }
 	Vector& FUN_inline_GetVel() { return m_unk0xfc; } // cMobilePhysics::GetVel (PS2 inline)
 	Vector* FUN_inline_GetPos() { return !m_unk0xa4 ? &m_pos : FUN_004a6e00(); }
 	sQuat* FUN_inline_GetRot() { return !m_unk0xa4 ? &m_rot : GetAttachedQ(); }
@@ -129,7 +129,7 @@ public:
 	int m_unk0x9c;                      // 0x9c id (object counter / parent's id)
 	unsigned char m_unk0xa0;            // 0xa0
 	unsigned char m_unk0xa1;            // 0xa1
-	cMobileBody* m_unk0xa4;             // 0xa4 parent body
+	cMobilePhysics* m_unk0xa4;             // 0xa4 parent body
 	Vector m_unk0xa8;                    // 0xa8 linear momentum
 	Vector m_unk0xb4;                    // 0xb4 angular momentum
 	Vector m_unk0xc0;                    // 0xc0 velocity
@@ -142,7 +142,7 @@ public:
 	float m_unk0x124;                   // 0x124 1 / mass
 };
 
-// cMobileBody slot 0x0c as the contact code calls it: (hidden result pointer, p_a, p_b), i.e.
+// cMobilePhysics slot 0x0c as the contact code calls it: (hidden result pointer, p_a, p_b), i.e.
 // VTable0x0c's sSurface return written to p_out.
 class cMobileBodySurfaceView {
 public:

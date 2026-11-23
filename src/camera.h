@@ -107,7 +107,7 @@ struct sCameraDesc {
 	float m_unk0x64;        // 0x64
 };
 
-// sUnk0x535398Desc and the body class cMobileBody (vtable 0x535398): mobilebody.h.
+// sUnk0x535398Desc and the body class cMobilePhysics (vtable 0x535398): mobilebody.h.
 
 // The renderer gpRenderer, as far as this unit uses it (stubs.h has a placeholder cUnk0x549dfc
 // without virtual functions; display.h has the class as cDisplay, with other signatures for 0x28
@@ -236,8 +236,8 @@ struct sCameraFrustum {
 
 // SIZE 0x350
 // VTABLE: LEGORACERS2 0x536050 cObject
-// VTABLE: LEGORACERS2 0x536000 cMobileBody
-class cCamera : public cObject, public cMobileBody {
+// VTABLE: LEGORACERS2 0x536000 cMobilePhysics
+class cCamera : public cObject, public cMobilePhysics {
 public:
 	cCamera(sCameraDesc* p_desc);
 	~cCamera();
@@ -265,11 +265,11 @@ public:
 	void SetCameraActive();
 	void SetDimensions(sViewport p_viewport);
 	void FUN_004ba9f0();
-	int LookFromObjectCentre(cMobileBody* p_target);
-	int FUN_004bab60(cMobileBody* p_target);
-	int CameraBackAbove(cMobileBody* p_target);
+	int LookFromObjectCentre(cMobilePhysics* p_target);
+	int FUN_004bab60(cMobilePhysics* p_target);
+	int CameraBackAbove(cMobilePhysics* p_target);
 	int FlyCamera();
-	int PointAtObjectFromHost(cMobileBody* p_other, cMobileBody* p_target);
+	int PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_target);
 	int PointAtThereFromHere(const Vector& p_a, const Vector& p_b, const Vector& p_c);
 
 	cObject* m_unk0x180;        // 0x180 controller / target

@@ -28,10 +28,10 @@ inline float FUN_inline_Rand0()
 	return GetRandomWrapper()->m_float1.rand();
 }
 
-// The camera's body (cMobileBody base at +0x58), without the null test of a base-class conversion.
-inline cMobileBody* FUN_inline_SnowBody(cCamera* p_camera)
+// The camera's body (cMobilePhysics base at +0x58), without the null test of a base-class conversion.
+inline cMobilePhysics* FUN_inline_SnowBody(cCamera* p_camera)
 {
-	return (cMobileBody*) ((char*) p_camera + 0x58);
+	return (cMobilePhysics*) ((char*) p_camera + 0x58);
 }
 
 // Vector sum with the first operand copied by value (the original copies it into a temporary first).

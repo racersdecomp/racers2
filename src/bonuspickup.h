@@ -37,7 +37,7 @@ typedef cTerrain2 cUnk0x4c4140;
 // Bonus pickup object, 0x1c4 bytes. Registered with the object factory as "cBonusPickup" (type 10).
 // It owns a child cGeneralMobile (m_unk0x184) used as the visible model.
 // VTABLE: LEGORACERS2 0x5344e0 cObject
-// VTABLE: LEGORACERS2 0x534490 cMobileBody
+// VTABLE: LEGORACERS2 0x534490 cMobilePhysics
 class cBonusPickup : public cGeneralMobile {
 public:
 	cBonusPickup(sObjectDesc* p_desc);
@@ -47,7 +47,7 @@ public:
 	virtual int VTable0x18(float p_time);
 	virtual int VTable0x20();
 	virtual void Render(); // vtable+0x30
-	virtual int VTable0x34(sContact* p_contact); // cMobileBody slot 0x34
+	virtual int VTable0x34(sContact* p_contact); // cMobilePhysics slot 0x34
 
 	void StateActive(float p_time);
 	void StateInAir(float p_time);

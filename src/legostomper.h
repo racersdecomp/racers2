@@ -63,7 +63,7 @@ struct sStomperStep {
 
 // SIZE 0x31c
 // VTABLE: LEGORACERS2 0x53423c cObject
-// VTABLE: LEGORACERS2 0x5341ec cMobileBody
+// VTABLE: LEGORACERS2 0x5341ec cMobilePhysics
 class cLegoStomperMech : public cSkeleton {
 public:
 	cLegoStomperMech(sSkeletonDesc* p_desc); // 0x491a60, out of line

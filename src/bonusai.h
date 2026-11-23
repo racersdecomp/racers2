@@ -9,7 +9,7 @@
 // Unit 0x454be0 - 0x455ae0: an AI-controlled object (the factory name is "cBonusAIObject"). It
 // drives a car (+0x58) along a path (+0x68). All member names below are guesses.
 
-// The body sub-object embedded at +0x58 of a mobile object (cMobileBody-like).
+// The body sub-object embedded at +0x58 of a mobile object (cMobilePhysics-like).
 class cBonusAIBody {
 public:
 	virtual void VTable0x00();

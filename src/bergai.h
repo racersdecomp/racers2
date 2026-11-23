@@ -63,7 +63,7 @@ extern sBodyDescInit BergInitSkel;
 // The Berg's body is a cWalkerSkeleton (constructor 0x452460, skelmobile.h); 0x3a0 bytes in total.
 // SIZE 0x3a0
 // VTABLE: LEGORACERS2 0x531370 cObject
-// VTABLE: LEGORACERS2 0x531320 cMobileBody
+// VTABLE: LEGORACERS2 0x531320 cMobilePhysics
 class cBergBody : public cWalkerSkeleton {
 public:
 	cBergBody(sSkeletonDesc* p_desc);                         // 0x43e0c0

@@ -454,7 +454,7 @@ public:
 };
 
 // Sets the momentum of the body from a velocity (momentum = velocity * mass), then derives the velocities.
-static inline void FUN_inline_SetVelocity(cMobileBody* p_body, const Vector& p_vel)
+static inline void FUN_inline_SetVelocity(cMobilePhysics* p_body, const Vector& p_vel)
 {
 	p_body->m_unk0xa8 = p_vel;
 	p_body->m_unk0xa8 *= p_body->m_unk0x120;
@@ -477,14 +477,14 @@ void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 					Vector dir = *(Vector*) (p_c + 2);
 					dir *= ((float*) p_c)[1];
 					vel += dir;
-					FUN_inline_SetVelocity((cMobileBody*) ((char*) car + 0x58), vel);
+					FUN_inline_SetVelocity((cMobilePhysics*) ((char*) car + 0x58), vel);
 					return;
 				}
 				case 1: {
 					Vector vel = FUN_inline_At<Vector>(car, 0x118);
 					vel *= 0.5f;
 					vel.m_y += 20.0f;
-					FUN_inline_SetVelocity((cMobileBody*) ((char*) car + 0x58), vel);
+					FUN_inline_SetVelocity((cMobilePhysics*) ((char*) car + 0x58), vel);
 					m_unk0x19c = m_unk0x19c + 2.0f;
 					m_unk0xd8 |= 2;
 					return;
@@ -506,7 +506,7 @@ void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 				car->FUN_inline_Car()->DamageCar(p_b);
 				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;
-				cMobileBody* body = (cMobileBody*) ((char*) m_unk0x1f8 + 0x58);
+				cMobilePhysics* body = (cMobilePhysics*) ((char*) m_unk0x1f8 + 0x58);
 				vel.m_y = (p_b + p_b) + vel.m_y;
 				vel.m_z = vel.m_z * 0.5f;
 				m_unk0x19c = m_unk0x19c + 2.0f;
@@ -522,7 +522,7 @@ void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 				car->FUN_inline_Car()->DamageCar(p_b * 0.1f);
 				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;
-				cMobileBody* body = (cMobileBody*) ((char*) m_unk0x1f8 + 0x58);
+				cMobilePhysics* body = (cMobilePhysics*) ((char*) m_unk0x1f8 + 0x58);
 				vel.m_y = (p_b + p_b) + vel.m_y;
 				vel.m_z = vel.m_z * 0.5f;
 				m_unk0x19c = m_unk0x19c + 2.0f;
@@ -537,7 +537,7 @@ void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 				car->FUN_inline_Car()->DamageCar(k_unk0x5317f8);
 				m_unk0x1f8->FUN_inline_Car()->m_unk0x1bc->TriggerShield(0.0f);
 				vel.m_x = vel.m_x * 0.5f;
-				cMobileBody* body = (cMobileBody*) ((char*) m_unk0x1f8 + 0x58);
+				cMobilePhysics* body = (cMobilePhysics*) ((char*) m_unk0x1f8 + 0x58);
 				vel.m_z = vel.m_z * 0.5f;
 				vel.m_y = vel.m_y + 20.0f;
 				FUN_inline_SetVelocity(body, vel);
