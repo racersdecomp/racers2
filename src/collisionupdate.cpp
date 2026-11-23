@@ -61,7 +61,7 @@ void cObject::UpdateCollObjectPosition()
 		handle = unk->VTable0x04();
 	}
 
-	unk->m_body->FUN_004d7ff0((const Vector*) unk->VTable0x14(), (const sMatrix33*) unk->VTable0x18(), &handle);
+	unk->m_body->FUN_004d7ff0((const Vector*) unk->VTable0x14(), (const Matrix*) unk->VTable0x18(), &handle);
 }
 
 // FUNCTION: LEGORACERS2 0x4e6aa0
@@ -154,7 +154,7 @@ void cObjectList::MoveAllObjects(float p_time)
 }
 
 // Fills a body record for the impulse solver.
-inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, Vector* p_lin, Vector* p_ang, float p_invMass, sMatrix33* p_inertia, float p_k)
+inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, Vector* p_lin, Vector* p_ang, float p_invMass, Matrix* p_inertia, float p_k)
 {
 	p_r->m_unk0x00 = (int) p_lin;
 	p_r->m_unk0x04 = (int) p_ang;

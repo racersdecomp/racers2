@@ -20,7 +20,7 @@ void MyPrintf(const char* p_format, ...); // MyPrintf (debug.h)
 // Aligned allocation used for the cMemorySystem heap.
 void* FUN_004e7b90(unsigned int p_size, unsigned int p_align);
 
-// Maths (Vector, Quaternion, sMatrix33): decompiled, see maths.h
+// Maths (Vector, Quaternion, Matrix): decompiled, see maths.h
 #include "maths.h"
 
 // ---------------------------------------------------------------------------
@@ -97,7 +97,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x403940
 	virtual Vector* GetPos() { return &m_pos; }       // 0x14: 0x403940
 	// FUNCTION: LEGORACERS2 0x403950
-	virtual sMatrix33* GetMatrix() { return &m_matrix; } // 0x18: 0x403950
+	virtual Matrix* GetMatrix() { return &m_matrix; } // 0x18: 0x403950
 	// FUNCTION: LEGORACERS2 0x403960
 	virtual Quaternion* GetRot() { return &m_rot; }       // 0x1c: 0x403960
 	virtual void SetPos(const Vector* p_pos);         // 0x20: 0x4a63b0
@@ -130,7 +130,7 @@ public:
 	};
 	Quaternion m_rot;                        // 0x10
 	Vector m_pos;                        // 0x20
-	sMatrix33 m_matrix;                 // 0x2c
+	Matrix m_matrix;                 // 0x2c
 	float m_unk0x50;                    // 0x50
 	float m_unk0x54;                    // 0x54
 	float m_unk0x58;                    // 0x58 surface index (read as an int)

@@ -148,7 +148,7 @@ void cReactiveForceObject::GetWorldForceToProduceAccelerationInDirection(Vector*
 // FUNCTION: LEGORACERS2 0x4cdd00
 void cReactiveForceObject::CacheMassMatrix(int p_invert)
 {
-	sMatrix33 k;
+	Matrix k;
 	m_ends[0].GetEffectiveInvMassMatrix(&m_unk0x68);
 	m_ends[1].GetEffectiveInvMassMatrix(&k);
 	m_unk0x68.FUN_004a5110(k);

@@ -19,7 +19,7 @@ const float g_pi = 3.1415927f;
 const float g_twoPi = g_pi * 2.0f;
 #endif
 
-struct sMatrix33;
+struct Matrix;
 struct sPackedQuat;
 
 // SIZE 0x0c
@@ -29,8 +29,8 @@ public:
 	float FUN_004a4c80();                                             // normalise, returns the old length
 	float FUN_004af2b0() const;                                       // length, in the sound manager unit
 	void LinearInterpolation(const Vector& p_a, const Vector& p_b, float p_t); // this = a * t + b * (1 - t)
-	Vector& FUN_004a4e00(const sMatrix33& p_m);                        // this = m * this
-	Vector& TransposedMatMul(const sMatrix33& p_m);                        // this = transpose(m) * this
+	Vector& FUN_004a4e00(const Matrix& p_m);                        // this = m * this
+	Vector& TransposedMatMul(const Matrix& p_m);                        // this = transpose(m) * this
 
 	// Inline helpers. Their exact shapes are what reproduces the original's FPU code (an inlined
 	// call keeps its by-value float parameters on the FPU stack, and the cross product stores z
@@ -115,7 +115,7 @@ struct Quaternion : public Vector {
 	float Normalise();                                                   // normalise, returns the old length
 	Quaternion& FUN_004a5440(const sPackedQuat& p_packed);                       // unpack
 	Quaternion& FUN_004a5500(const Quaternion& p_other);                              // multiply
-	Quaternion& FUN_004a55f0(const sMatrix33& p_m);                              // from rotation matrix
+	Quaternion& FUN_004a55f0(const Matrix& p_m);                              // from rotation matrix
 	void LinearInterpolatation(const Quaternion& p_a, const Quaternion& p_b, float p_t);       // normalised lerp
 	void CreateLineOfSightOri(const Vector& p_from, const Vector& p_to, const Vector& p_up, int p_flag);
 	void CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_flag);
@@ -137,18 +137,18 @@ struct sPackedQuat {
 
 // Row-major 3x3 matrix; vectors are columns (v' = M v, see FUN_004a4e00).
 // SIZE 0x24
-struct sMatrix33 {
-	sMatrix33& FUN_004a4d30(const Quaternion* p_rot);                            // from quaternion
-	sMatrix33& GetMatMul(const sMatrix33& p_a, const sMatrix33& p_b);  // this = a * b
-	sMatrix33& FUN_004a4f00(const sMatrix33& p_a, const sMatrix33& p_b);  // this = transpose(a) * b
-	sMatrix33& RotAnglesToMatrix(const Vector& p_angles);                         // from Euler angles (x, y, z)
-	sMatrix33& Transpose(const sMatrix33& p_m);                          // this = transpose(m)
-	sMatrix33& FUN_004a5080(const Vector& p_v);                              // -[v]x^2 (point inertia)
-	sMatrix33& FUN_004a5110(const sMatrix33& p_m);                          // this += m
-	sMatrix33& Invert(const sMatrix33& p_m);                          // this = inverse(m)
+struct Matrix {
+	Matrix& FUN_004a4d30(const Quaternion* p_rot);                            // from quaternion
+	Matrix& GetMatMul(const Matrix& p_a, const Matrix& p_b);  // this = a * b
+	Matrix& FUN_004a4f00(const Matrix& p_a, const Matrix& p_b);  // this = transpose(a) * b
+	Matrix& RotAnglesToMatrix(const Vector& p_angles);                         // from Euler angles (x, y, z)
+	Matrix& Transpose(const Matrix& p_m);                          // this = transpose(m)
+	Matrix& FUN_004a5080(const Vector& p_v);                              // -[v]x^2 (point inertia)
+	Matrix& FUN_004a5110(const Matrix& p_m);                          // this += m
+	Matrix& Invert(const Matrix& p_m);                          // this = inverse(m)
 	float FUN_004a5250() const;                                             // determinant
 	void CreateReorientationMatrix(const Vector& p_a, const Vector& p_b);                  // rotation from a to b
-	sMatrix33& FUN_004a52c0(const Vector& p_v, const sMatrix33& p_m);       // diag(v) * transpose(m)
+	Matrix& FUN_004a52c0(const Vector& p_v, const Matrix& p_m);       // diag(v) * transpose(m)
 
 	float FUN_inline_Get(int p_index) const { return (&m_m[0][0])[p_index]; }
 

@@ -224,7 +224,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 		Vector min;
 		int bestIndex = 0;
 		cWaterFallVertices* vertices = (cWaterFallVertices*) model->m_groups->m_meshes->m_unk0x0c;
-		sMatrix33 matrix;
+		Matrix matrix;
 		matrix.FUN_004a4d30(&m_target->m_unk0x48->m_rot);
 		float bestLength = 0.0f;
 		Vector offset = m_target->m_unk0x48->m_pos;
@@ -857,7 +857,7 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 			goto done;
 		}
 
-		sMatrix33 matrix;
+		Matrix matrix;
 		matrix.FUN_004a4d30(rot);
 		// The emission direction is the rotation's z axis (column 2).
 		m_velocity.FUN_inline_Set(matrix.m_m[0][2], matrix.m_m[1][2], matrix.m_m[2][2]);
@@ -1092,7 +1092,7 @@ void cSteamPoint::UpdatePosAndOri()
 	Vector* pos = &m_desc.m_pos;
 	Quaternion* rot = m_attached->GetRot();
 	*pos = m_desc.m_offset;
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(rot);
 	pos->FUN_004a4e00(matrix);
 	Vector* attachedPos = m_attached->GetPos();

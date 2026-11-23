@@ -224,7 +224,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	colour[2] = (float) p_terrain->m_material.m_diffuse.m_b * 0.003921569f;
 
 	Vector* pos = p_terrain->cObject::m_unk0x54->GetPos();
-	sMatrix33* rot = p_terrain->cObject::m_unk0x54->GetMatrix();
+	Matrix* rot = p_terrain->cObject::m_unk0x54->GetMatrix();
 	VTable0x030(rot, pos);
 	VTable0x068();
 	FUN_004dd0b0(m_unk0xc7ed8);

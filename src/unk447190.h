@@ -34,7 +34,7 @@ public:
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
 	virtual Vector* VTable0x14();      // position
-	virtual sMatrix33* VTable0x18();  // rotation matrix
+	virtual Matrix* VTable0x18();  // rotation matrix
 	virtual Quaternion* VTable0x1c();      // rotation
 	virtual void VTable0x20(Vector* p_a);
 	virtual void VTable0x24(Quaternion* p_a);

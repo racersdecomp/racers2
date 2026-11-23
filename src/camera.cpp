@@ -183,7 +183,7 @@ void cCamera::Use()
 	gpCurrentCamera = this;
 	SetCameraActive();
 
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(&m_rot);
 	Vector pos = m_pos;
 	FUN_inline_CameraDisplay()->VTable0x38(&matrix, &pos);
@@ -242,7 +242,7 @@ void cCamera::SetCameraActive()
 	float halfY = m_unk0x1d4 * 0.5f;
 	FUN_inline_CameraDisplay()->VTable0xb8(m_unk0x1c4);
 
-	sMatrix33 unused;
+	Matrix unused;
 	unused.FUN_004a4d30(&m_rot);
 
 	int i;
@@ -275,7 +275,7 @@ void cCamera::SetCameraActive()
 	world->m_normalsEnd = &world->m_normals[5];
 	world->m_count = 5;
 
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(&m_rot);
 
 	for (i = 0; i < world->m_count; i++) {
@@ -307,7 +307,7 @@ void cCamera::StoreSubFrameState(int p_pos, int p_rot)
 	pos.m_y += m_unk0x330.m_y;
 	pos.m_z += m_unk0x330.m_z;
 
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(rot);
 	m_rot = *rot;
 	m_pos = pos;
@@ -388,7 +388,7 @@ void cCamera::VTable0x68(float* p_back, float* p_up)
 // FUNCTION: LEGORACERS2 0x4bab60
 int cCamera::FUN_004bab60(cMobilePhysics* p_target)
 {
-	sMatrix33* matrix = p_target->GetMatrix();
+	Matrix* matrix = p_target->GetMatrix();
 	sVec3C dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	sVec3C up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
 
@@ -421,7 +421,7 @@ void cCamera::VTable0x64(float* p_back, float* p_up)
 // FUNCTION: LEGORACERS2 0x4bac80
 int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 {
-	sMatrix33* matrix = p_target->GetMatrix();
+	Matrix* matrix = p_target->GetMatrix();
 	sVec3C dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 
 	float back;
@@ -464,7 +464,7 @@ int cCamera::FlyCamera()
 	int forward = input.m_forward;
 	int backward = input.m_back;
 
-	sMatrix33* matrix = GetMatrix();
+	Matrix* matrix = GetMatrix();
 	sVec3C dir(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 
 	float speed = 0.0f;
@@ -493,9 +493,9 @@ int cCamera::FlyCamera()
 	m_unk0x324.m_y -= yaw;
 	m_unk0x324.m_x += pitch;
 
-	sMatrix33 euler;
+	Matrix euler;
 	euler.RotAnglesToMatrix(m_unk0x324);
-	sMatrix33 transposed;
+	Matrix transposed;
 	transposed.Transpose(euler);
 	Quaternion rot;
 	rot.FUN_004a55f0(transposed);
@@ -511,7 +511,7 @@ int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_ta
 
 	if (p_other != (cMobilePhysics*) this) {
 		Vector offset = m_unk0x33c;
-		sMatrix33 matrix;
+		Matrix matrix;
 		matrix.FUN_004a4d30(p_other->GetRot());
 		offset.FUN_004a4e00(matrix);
 		pos.m_x = pos.m_x + offset.m_x;

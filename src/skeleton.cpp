@@ -182,7 +182,7 @@ void cSkeleton::InitialiseObject()
 
 	if (m_unk0x198 > 0) {
 		cBone* root = &m_unk0x194[m_unk0x198];
-		sMatrix33 matrix;
+		Matrix matrix;
 		matrix.FUN_004a4d30(&root->m_worldRot);
 		sVec3F axis(matrix.m_m[0][0], matrix.m_m[1][0], matrix.m_m[2][0]);
 
@@ -190,7 +190,7 @@ void cSkeleton::InitialiseObject()
 		parentInv.m_x = -parentInv.m_x;
 		parentInv.m_y = -parentInv.m_y;
 		parentInv.m_z = -parentInv.m_z;
-		sMatrix33 parentMatrix;
+		Matrix parentMatrix;
 		parentMatrix.FUN_004a4d30(&parentInv);
 		axis.FUN_004a4e00(parentMatrix);
 
@@ -235,7 +235,7 @@ void cSkeleton::RefreshSkeletonForNewFrame()
 				rot = parent->m_worldRot;
 				pos = parent->m_worldPos;
 			}
-			sMatrix33 matrix;
+			Matrix matrix;
 			matrix.FUN_004a4d30(&rot);
 			offset.FUN_004a4e00(matrix);
 			offset += pos;
@@ -290,7 +290,7 @@ int cSkeleton::VTable0x20()
 	cMobilePhysics* body = FUN_inline_MobileBody();
 	Vector pos = *body->GetPos();
 	Vector vel = m_unk0x1f8;
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(body->GetRot());
 	vel.FUN_004a4e00(matrix);
 	float s = g_unk0x5790d4;
@@ -353,7 +353,7 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 	inv.m_x = -inv.m_x;
 	inv.m_y = -inv.m_y;
 	inv.m_z = -inv.m_z;
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(&inv);
 	target.FUN_004a4e00(matrix);
 
@@ -420,7 +420,7 @@ struct sSkelVec3 : public Vector {
 	}
 };
 
-static inline void FUN_inline_SkelSetColumn(sMatrix33& p_m, int p_c, const Vector& p_v)
+static inline void FUN_inline_SkelSetColumn(Matrix& p_m, int p_c, const Vector& p_v)
 {
 	p_m.FUN_inline_SetColumn(p_c, p_v.m_x, p_v.m_y, p_v.m_z);
 }
@@ -437,7 +437,7 @@ void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot)
 	combined.FUN_004a5500(boneRot);
 
 	Vector offset = root->m_worldPos;
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(&bodyRot);
 	offset.FUN_004a4e00(matrix);
 	Vector* pos = body->GetPos();
@@ -445,7 +445,7 @@ void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot)
 	offset.m_y += pos->m_y;
 	offset.m_z += pos->m_z;
 
-	sMatrix33 m;
+	Matrix m;
 	m.FUN_004a4d30(&combined);
 	sSkelVec3 c0(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
 	sSkelVec3 c1(m.m_m[0][1], m.m_m[1][1], m.m_m[2][1]);

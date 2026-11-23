@@ -154,7 +154,7 @@ public:
 	static void FUN_004aa300(int p_level);
 	static void FUN_004aa3c0(float p_a, float p_b);
 
-	void FUN_inline_UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src, const sMatrix33& p_matrix);
+	void FUN_inline_UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src, const Matrix& p_matrix);
 };
 
 // objectlist.cpp still uses the old placeholder name for the model.

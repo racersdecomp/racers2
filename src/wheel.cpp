@@ -234,7 +234,7 @@ int cWheel::VTable0x20()
 	Quaternion q;
 	GetWheelDirection(&q, 0);
 	q.FUN_004a5500(*body->VTable0x1c());
-	sMatrix33 m;
+	Matrix m;
 	m.FUN_004a4d30(&q);
 
 	Vector rel;
@@ -326,7 +326,7 @@ void cWheel::GetWheelDirection(Quaternion* p_out, int p_relative)
 
 	angle = angle * 0.5f;
 	float s = (float) sin(angle);
-	sMatrix33* m = car->GetMatrix();
+	Matrix* m = car->GetMatrix();
 	Vector axis;
 	axis.FUN_inline_Set(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
 	axis *= s;

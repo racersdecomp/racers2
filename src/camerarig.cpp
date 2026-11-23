@@ -301,7 +301,7 @@ void cScriptActor::Update(float p_dt)
 	if (m_following) {
 		Quaternion* rot = m_target->FUN_GetRot();
 		Vector v = m_offset;
-		sMatrix33 m;
+		Matrix m;
 		m.FUN_004a4d30(rot);
 		v.FUN_004a4e00(m);
 		v += *m_target->FUN_GetPos();
@@ -386,7 +386,7 @@ void cScriptActor::SetOrientation(const Quaternion* p_rot)
 	v.m_x = 0.0f;
 	v.m_y = 0.0f;
 	v.m_z = 1.0f;
-	sMatrix33 m;
+	Matrix m;
 	m.FUN_004a4d30(p_rot);
 	v.FUN_004a4e00(m);
 }

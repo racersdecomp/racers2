@@ -170,7 +170,7 @@ int cSplineSkeleton::VTable0x18(float p_time)
 	Vector offset = *(Vector*) &m_unk0xa0;
 	offset.m_x = offset.m_x + *(float*) &m_unk0xac;
 	offset.m_y = offset.m_y + *(float*) &m_unk0xb0;
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(&rot);
 	offset.FUN_004a4e00(matrix);
 	point += offset;
