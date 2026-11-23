@@ -90,12 +90,6 @@ cWeaponsManager::cWeaponsManager(sObjectDesc* p_desc) : cObject(7, p_desc, 0), m
 {
 }
 
-// FUNCTION: LEGORACERS2 0x48fe60
-int cWeaponsManager::VTable0x50()
-{
-	return sizeof(*this);
-}
-
 // SYNTHETIC: LEGORACERS2 0x48fe70
 // cWeaponsManager::`scalar deleting destructor'
 

@@ -56,7 +56,8 @@ public:
 	// dynamic initialiser (this constructor inlined, absolute this = 0x67dd40), which the CRT calls with
 	// no this; a thiscall constructor annotated there made the hook harness construct at ecx garbage.
 	cContactForceController() : cObject(14, 0, 0), m_count(0) {}
-	virtual int VTable0x50(); // 0x4e6730: size getter
+	// FUNCTION: LEGORACERS2 0x4e6730
+	virtual int VTable0x50() { return sizeof(cContactForceController); }
 	void FUN_004fbe50();                                           // empty the list
 	void AddContacts(sContact* p_contacts, int p_count);   // add constraints for the contacts
 	int VTable0x20();  // 0x4fbf90: slot 3 of every constraint

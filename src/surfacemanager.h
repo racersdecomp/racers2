@@ -72,7 +72,8 @@ public:
 	}
 	virtual sSurface* GetpSurface(int p_index);
 	virtual void CheatMode_RallySurfaces();
-	virtual int GetSize();
+	// FUNCTION: LEGORACERS2 0x4e7e80
+	virtual int GetSize() { return 0xb58; }
 };
 
 #endif // SURFACEMANAGER_H

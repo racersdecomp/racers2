@@ -84,13 +84,6 @@ cAIController::cAIController(sObjectDesc* p_desc) : cAIObject(p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x4534b0
-void cAIObject::VTable0x68()
-{
-	m_unk0x260 = 1;
-	m_unk0x26c = 0;
-}
-
 // FUNCTION: LEGORACERS2 0x4534d0
 int cAIController::VTable0x54()
 {

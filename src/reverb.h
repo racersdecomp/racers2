@@ -127,13 +127,31 @@ public:
 
 // Sets the default reverb when the world starts and clears it when it ends (0x58 bytes).
 // SIZE 0x58
+extern int gDefaultReverb; // reverb.cpp (PS2 name)
+
 // VTABLE: LEGORACERS2 0x5312a8
 class cReverbInit : public cObject {
 public:
 	cReverbInit(sObjectDesc* p_desc) : cObject(10, p_desc, 0) {}
 
-	void InitialiseObject();
-	void ShutDownObject();
+	// FUNCTION: LEGORACERS2 0x43dd60
+	void InitialiseObject()
+	{
+		cObject::InitialiseObject();
+		sReverbInitParams* params = (sReverbInitParams*) m_desc;
+		g_unk0x5544bc->SetDefaultsAndInitialise(params->m_effect, params->m_unk0x50, params->m_unk0x54);
+		g_unk0x5544bc->LeaveArea(0, 1);
+	}
+	// FUNCTION: LEGORACERS2 0x43dda0
+	void ShutDownObject()
+	{
+		cObject::ShutDownObject();
+		if (g_unk0x5544bc) {
+			g_unk0x5544bc->m_currentEffect = gDefaultReverb;
+		}
+
+		FUN_004af2f0(1)->VTable0x28(0, 0);
+	}
 };
 
 inline cReverbArea::~cReverbArea()

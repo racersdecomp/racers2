@@ -24,6 +24,7 @@ inline void cBonusAIObject::VTable0x6c() { ((cCarAIObject*) this)->cCarAIObject:
 #include "aicontroller.h"
 
 // 0x4534b0 is cAIObject::VTable0x68 (the vtable at 0x531fd4 shares it).
+// FUNCTION: LEGORACERS2 0x4534b0 FOLDED
 inline void cBonusAIObject::VTable0x68() { ((cAIObject*) this)->cAIObject::VTable0x68(); }
 inline void cBonusAIObject::PerceiveEnvironment() { ((sAIAgent*) this)->PerceiveEnvironment(); }
 inline int cBonusAIObject::FindQuadrant(Vector* p_a, Vector* p_b, Vector* p_c) { return ((sAIAgent*) this)->FindQuadrant(p_a, p_b, p_c); }

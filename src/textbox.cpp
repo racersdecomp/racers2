@@ -64,12 +64,6 @@ cTextBox::cTextBox(sObjectDesc* p_desc)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x4379f0
-int cTextBox::VTable0x50()
-{
-	return sizeof(*this);
-}
-
 // FUNCTION: LEGORACERS2 0x437a20
 cTextBox::~cTextBox()
 {
@@ -809,12 +803,6 @@ cSoundVoice* cTextBox::GetRandomJibber(int p_speaker, int* p_last)
 cTextBoxManager::cTextBoxManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 {
 	m_boxes[0] = 0;
-}
-
-// FUNCTION: LEGORACERS2 0x438e80
-int cTextBoxManager::VTable0x50()
-{
-	return sizeof(*this);
 }
 
 // FUNCTION: LEGORACERS2 0x438eb0

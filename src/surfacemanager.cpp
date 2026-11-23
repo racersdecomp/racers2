@@ -29,12 +29,6 @@ cRegisterSurfaceManager g_surfaceManagerFactory;
 // GLOBAL: LEGORACERS2 0x54af40
 cObjectFactory* g_unk0x54af40 = &g_surfaceManagerFactory;
 
-// FUNCTION: LEGORACERS2 0x4e7e80
-int cSurfaceManager::GetSize()
-{
-	return 0xb58;
-}
-
 // FUNCTION: LEGORACERS2 0x4e7ec0
 void cSurfaceManager::CheatMode_RallySurfaces()
 {
