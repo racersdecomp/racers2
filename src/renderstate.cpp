@@ -546,9 +546,8 @@ void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
 		tex->m_mask = tex->m_mask & mask;
 	}
 
-	int result = list->FUN_004e2850(p_desc, m_nvidia);
-	while (1) {
-		if (result == 1) {
+	for (;;) {
+		if (list->FUN_004e2850(p_desc, m_nvidia) == 1) {
 			list->FUN_004e6360(origMask, tex->m_mask);
 			return;
 		}
@@ -568,14 +567,13 @@ void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
 
 		tex->m_mask = tex->m_mask & kept;
 		if (list->FUN_004e24c0(tex->m_mask) != 0) {
-			break;
+			list->FUN_004e6360(origMask, tex->m_mask);
+			return;
 		}
 		if (tex->m_mask == before) {
 			return;
 		}
-		result = list->FUN_004e2850(p_desc, m_nvidia);
 	}
-	list->FUN_004e6360(origMask, tex->m_mask);
 }
 
 
