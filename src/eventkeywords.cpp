@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "maths.h"
 #include "eventlist.h"
 
@@ -8,18 +9,6 @@
 // Unit 0x47ca60 - 0x47cc30. Static initialisers: 0x47ca60/0x47ca70 (2 pi, from maths.h),
 // 0x47ca80/0x47ca90 (g_noName), 0x47caa0/0x47cab0, 0x47cad0/0x47cae0, 0x47cb00/0x47cb10,
 // 0x47cb30/0x47cb40. The keyword tables are initialised data.
-
-// GLOBAL: LEGORACERS2 0x5331cc
-const float g_unk0x5331cc = 0.8f;
-
-// GLOBAL: LEGORACERS2 0x572b68
-float g_unk0x572b68 = g_unk0x5331cc * 3.0f - g_unk0x5331cc;
-
-// GLOBAL: LEGORACERS2 0x5331d0
-const float g_unk0x5331d0 = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x572b60
-float g_unk0x572b60 = 1.0f / g_unk0x5331d0;
 
 // Name / value pair of the keyword tables (terminated by a null name).
 struct sKeyword {

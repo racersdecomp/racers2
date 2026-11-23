@@ -13,7 +13,7 @@
 #include <math.h>
 
 // Unit 0x4c3450 - 0x4c3f30: the bitmap font (cFont, overlay.h). The unit starts with maths.h's
-// g_twoPi initialiser (0x4c3450, not annotated).
+// TWOPI initialiser (0x4c3450, not annotated).
 //
 // The constructor loads a .tga strip of glyph cells (one fixed width, p_cellWidth, per glyph,
 // separated by transparent / 0xff columns), trims every cell to its used columns and packs the

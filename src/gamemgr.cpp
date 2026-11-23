@@ -1,4 +1,6 @@
 #include "speedconv.h"
+#include "racestart.h"
+#include "gamestatics.h"
 #include "cheatinput.h"
 #include "gamemgr.h"
 #include "hud.h"
@@ -48,20 +50,6 @@ static __forceinline int& GmPlayerInt(int p_index, int p_offset)
 	return *(int*) ((char*) gpRaceData + p_index * 0x344 + p_offset);
 }
 
-
-// GLOBAL: LEGORACERS2 0x52f51c
-const float g_unk0x52f51c = 0.8f;
-
-// GLOBAL: LEGORACERS2 0x55e0e0
-const float g_unk0x55e0e0 = g_unk0x52f51c * 3.0f - g_unk0x52f51c;
-
-// GLOBAL: LEGORACERS2 0x52f520
-const float g_unk0x52f520 = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x55dfd8
-const float g_gmInvQ = 1.0f / g_unk0x52f520;
-
-#include "gamestatics.h"
 
 // Initialised pointers into the manager (+0x130 settings, +0x80ec game state).
 // GLOBAL: LEGORACERS2 0x53e3bc

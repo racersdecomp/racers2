@@ -5,6 +5,7 @@ static const float c_pi = 3.1415927f;
 
 #include "speedconv.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "aicontroller.h"
 #include "engineconsts.h"
 
@@ -18,7 +19,7 @@ static const float c_pi = 3.1415927f;
 // Unit 0x453320 - 0x454be0 (units.txt: 29 functions; the two vtable slots that the linker folded
 // into the siblings' units are written out here, see aicontroller.h). Static initialisers in
 // order: 2 pi (0x453330, thunk 0x453320, from maths.h), NoName (0x453350), MF_IntoRunBlend
-// (0x453370), MF_BuilderAnimBlend (0x4533a0), g_unk0x56f738 (0x4533d0), g_unk0x56f730 (0x453400) and the
+// (0x453370), MF_BuilderAnimBlend (0x4533a0), RS_PowerBias (0x4533d0), RS_PowerRate (0x453400) and the
 // factory (0x453430). The thunks are not annotated.
 
 // g_unk0x554450 (game mode, 4 = a race with the checkpoint supervisor), g_unk0x554474 (+0x64 is the
@@ -27,12 +28,6 @@ static const float c_pi = 3.1415927f;
 
 
 // The unit's constants, in the order of the original's data (0x531ecc is the pi of maths.h, 0x531ed0 / 0x531ed4 the speedconv.h pair).
-
-// GLOBAL: LEGORACERS2 0x531edc
-const float g_unk0x0800 = 0.8f;
-
-// GLOBAL: LEGORACERS2 0x531ee0
-const float g_unk0x0251 = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x531ee4
 const float g_unk0x0500 = 0.5f;
@@ -77,12 +72,6 @@ const float g_unk5 = 5.0f;
 // 5 (bonus objects), 0 (cars).
 // GLOBAL: LEGORACERS2 0x531f18
 const int g_unk0x531f18[2] = {5, 0};
-
-// GLOBAL: LEGORACERS2 0x56f738
-float g_unk0x56f738 = g_unk0x0800 * 3.0f - g_unk0x0800;
-
-// GLOBAL: LEGORACERS2 0x56f730
-float g_unk0x56f730 = 1.0f / g_unk0x0251;
 
 // GLOBAL: LEGORACERS2 0x56f748
 cRegisterBergAIObject g_aiControllerFactory = cRegisterBergAIObject("cBergAIObject");
@@ -162,7 +151,7 @@ void cAIController::VTable0x50()
 // FUNCTION: LEGORACERS2 0x453620
 void cAIController::VTable0x5c()
 {
-	m_unk0x2a8 = g_unk0x0800;
+	m_unk0x2a8 = RS_PowerWindowTime;
 	m_unk0x2e4 = g_unk2;
 }
 

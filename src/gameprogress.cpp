@@ -1,4 +1,6 @@
 #include "speedconv.h"
+#include "racestart.h"
+#include "gamestatics.h"
 #include "gameprogress.h"
 
 #include "maths.h"
@@ -12,21 +14,10 @@
 #include "goldenbrick.h"
 inline void cSaveTracked::GoldenBrickCollected() { ((cGoldenBrick*) this)->GoldenBrickCollected(); }
 
-// 0x4108b0 (jmp thunk) / 0x4108c0: dynamic initialiser of this unit's copy of g_twoPi, from
+// 0x4108b0 (jmp thunk) / 0x4108c0: dynamic initialiser of this unit's copy of TWOPI, from
 // maths.h. Not annotated. The other jmp thunk + initialiser pairs below (0x4108d0/0x4108e0,
 // 0x410900/0x410910, 0x410930/0x410940, 0x410950/0x410960, 0x410980/0x410990 and the one at
 // 0x4109c0) are the compiler generated initialisers of the globals of this unit, in order.
-
-// GLOBAL: LEGORACERS2 0x52f9c4
-const float c_progressA = 0.8f;
-// GLOBAL: LEGORACERS2 0x52f9c8
-const float c_progressB = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x55e540
-const float g_progressUnk0x55e540 = c_progressA * 3.0f - c_progressA;
-// GLOBAL: LEGORACERS2 0x55e538
-const float g_progressUnk0x55e538 = 1.0f / c_progressB;
-#include "gamestatics.h"
 
 // Names of the career scripts / cutscenes, indexed by the mode id.
 // GLOBAL: LEGORACERS2 0x55e568

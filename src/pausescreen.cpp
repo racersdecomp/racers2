@@ -1,18 +1,9 @@
 #include "speedconv.h"
+#include "racestart.h"
+#include "gamestatics.h"
 #include "maths.h"
 
-// Derived constants of this unit (loaded from its .rdata, not folded), before the statics of gamestatics.h.
-// GLOBAL: LEGORACERS2 0x52f70c
-static const float g_pauseEight = 0.8f;
-// GLOBAL: LEGORACERS2 0x55e160
-static float g_pauseBlend = g_pauseEight * 3.0f - g_pauseEight;
-// GLOBAL: LEGORACERS2 0x52f710
-static const float g_pauseQuarter = 0.25f;
-// GLOBAL: LEGORACERS2 0x55e158
-static float g_pauseInvQuarter = 1.0f / g_pauseQuarter;
-
 #include "cheatinput.h"
-#include "gamestatics.h"
 #include "pausescreen.h"
 #include "battlemanager.h"
 
@@ -26,7 +17,7 @@ inline sPlayerInfo* sGamePlayer::GetEdgeControlData(int p_a)
 	return (sPlayerInfo*) ((cLegoRacer*) this)->GetEdgeControlData(p_a);
 }
 
-// The unit starts with maths.h's g_twoPi initialiser (0x40b3e0 jmp -> 0x40b3f0, not annotated),
+// The unit starts with maths.h's TWOPI initialiser (0x40b3e0 jmp -> 0x40b3f0, not annotated),
 // followed by compiler-generated initialisers of derived constants (0x40b400 - 0x40b4c0, not
 // reproduced).
 

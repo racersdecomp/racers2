@@ -41,7 +41,7 @@ inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
 //
 // The unit starts with dynamic initialisers: each global with a constructor / non-constant
 // initialiser has its own 5-byte jmp thunk (0x4663c0, 0x4663e0, ...) and initialiser (not annotated
-// here, listed next to the global). 0x4663d0 is this unit's g_twoPi copy (0x5714d4).
+// here, listed next to the global). 0x4663d0 is this unit's TWOPI copy (0x5714d4).
 
 // Small helper types with constructors so that the globals get dynamic initialisers.
 struct sCbVec2Init {

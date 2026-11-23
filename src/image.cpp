@@ -10,7 +10,7 @@
 #include <string.h>
 
 // Compilation unit 0x4f5480 - 0x4f5d40 (the .tga image loader). 0x4f5480 (jmp thunk) / 0x4f5490:
-// compiler-generated dynamic initialiser of this unit's copy of g_twoPi (0x6e4e7c), from maths.h.
+// compiler-generated dynamic initialiser of this unit's copy of TWOPI (0x6e4e7c), from maths.h.
 // Not annotated.
 
 #define TGA_MIP_MAGIC 0x31464941 // "AIF1"

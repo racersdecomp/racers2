@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "minifig.h"
 #include "descinit.h"
 #include "camerarig.h"
@@ -19,12 +20,6 @@ inline void cUnk0x46a100::GetDriverPos(Vector* p_out) { ((cCarBuilderManager*) t
 // 0x44e3d0 and 0x44e400 below, 0x44e4c0 / 0x44e6b0 / 0x44e850 / 0x44ea40 (model description
 // statics, not reproduced), 0x4515c0 (the default cUnk0x54 at 0x56f638).
 
-// GLOBAL: LEGORACERS2 0x531b28
-const float g_unk0x531b28 = 0.8f;
-
-// GLOBAL: LEGORACERS2 0x531b2c
-const float g_unk0x531b2c = 0.25f;
-
 // GLOBAL: LEGORACERS2 0x531b30
 const float g_unk0x531b30 = 1.25f;
 
@@ -36,12 +31,6 @@ const float g_unk0x531b38 = 4.0f;
 
 // GLOBAL: LEGORACERS2 0x531b3c
 const float g_unk0x531b3c = 1.75f;
-
-// GLOBAL: LEGORACERS2 0x56f210
-float g_unk0x56f210 = g_unk0x531b28 * 3.0f - g_unk0x531b28;
-
-// GLOBAL: LEGORACERS2 0x56ef00
-float g_unk0x56ef00 = 1.0f / g_unk0x531b2c;
 
 inline void FUN_inline_InitHead(sMiniFigDesc* p_desc, const String24& p_name, const String24& p_parent)
 {

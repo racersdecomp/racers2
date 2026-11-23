@@ -9,7 +9,7 @@
 #include "gameflow.h"
 #include "frontend.h"
 
-// 0x417a00 (jmp thunk) / 0x417a10: dynamic initialiser of this unit's g_twoPi (0x5611c0, maths.h).
+// 0x417a00 (jmp thunk) / 0x417a10: dynamic initialiser of this unit's TWOPI (0x5611c0, maths.h).
 // Not annotated. The initialisers of the globals below (0x417a30 - 0x417cf0, each behind a jmp
 // thunk) are not annotated either.
 

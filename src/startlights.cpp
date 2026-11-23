@@ -1,4 +1,6 @@
 #include "speedconv.h"
+#include "racestart.h"
+#include "gamestatics.h"
 #include "startlights.h"
 
 #include "factoryrefs.h"
@@ -15,19 +17,10 @@
 // The frame timer (FUN_inline_GetFrameTimer, objectlist.h) is a function-local static shared with
 // cObjectList's frame function (0x6ff520, guard 0x6ff500).
 
-// GLOBAL: LEGORACERS2 0x52f7c0
-const float g_k0x52f7c0 = 0.8f;
-// GLOBAL: LEGORACERS2 0x55e240
-const float g_unk0x55e240 = g_k0x52f7c0 * 3.0f - g_k0x52f7c0;
-
-// GLOBAL: LEGORACERS2 0x52f7d0
-const float g_k0x52f7d0 = 0.25f;
 // GLOBAL: LEGORACERS2 0x52f7d4
 const float g_k0x52f7d4 = 1.0f;
 // GLOBAL: LEGORACERS2 0x52f7d8
 const float g_k0x52f7d8 = 0.25f;
-// GLOBAL: LEGORACERS2 0x55e1b8
-const float g_unk0x55e1b8 = 1.0f / g_k0x52f7d0;
 
 // This unit's own constants (rdata 0x52f7b8 - 0x52f7e0). 0x52f89c (255.0), 0x52f8a4 (2.0) and 0x52f8a8 (0.6)
 // are shared with other units and stay literals.
@@ -44,7 +37,6 @@ const float g_k0x52f7cc = 2.0f;
 // GLOBAL: LEGORACERS2 0x52f7e0
 const float g_k0x52f7e0 = 5.0f;
 
-#include "gamestatics.h"
 
 // GLOBAL: LEGORACERS2 0x55e248
 cRegisterRaceStartPos g_raceStartPosFactory = cRegisterRaceStartPos("cRaceStartPos");
@@ -444,7 +436,7 @@ void cStartLightsManager::Begin(int p_a)
 			m_unk0xac->FUN_004bee30();
 
 			m_unk0x98 = 0;
-			m_unk0x9c = g_k0x52f7c0;
+			m_unk0x9c = RS_PowerWindowTime;
 			m_lights.Initialise();
 			m_lights.SetupLights();
 	}
@@ -497,7 +489,7 @@ int cStartLightsManager::VTable0x18(float p_time)
 	m_unk0x9c = p_time;
 	if (p_time <= 0.0f) {
 		m_unk0x98 = state + 1;
-		m_unk0x9c = g_k0x52f7c0;
+		m_unk0x9c = RS_PowerWindowTime;
 		cStartLightsVoice* voice = 0;
 		switch (m_unk0x98) {
 		case 1:
@@ -618,18 +610,18 @@ float cStartLightsManager::FUN_00410280()
 		return -1.0f;
 	}
 
-	float f = (g_k0x52f7c0 - m_unk0x9c) + (float) (m_unk0x98 - 1) * g_k0x52f7c0;
-	f -= g_unk0x55e240;
+	float f = (RS_PowerWindowTime - m_unk0x9c) + (float) (m_unk0x98 - 1) * RS_PowerWindowTime;
+	f -= RS_PowerBias;
 
-	if (f < -g_k0x52f7d0) {
+	if (f < -RS_PowerStepTime) {
 		return -1.0f;
 	}
 
-	if (f > g_k0x52f7d0) {
+	if (f > RS_PowerStepTime) {
 		return 0.0f;
 	}
 
-	return (g_k0x52f7d4 - g_k0x52f7d8) * (g_k0x52f7d0 - (float) fabs(f)) * g_unk0x55e1b8 + g_k0x52f7d8;
+	return (g_k0x52f7d4 - g_k0x52f7d8) * (RS_PowerStepTime - (float) fabs(f)) * RS_PowerRate + g_k0x52f7d8;
 }
 
 // FUNCTION: LEGORACERS2 0x410330

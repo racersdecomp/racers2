@@ -5,6 +5,7 @@ static const float c_unk0x534540 = 3.1415927f;
 
 #include "speedconv.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "bonusgame.h"
 
 #include "bonusarctic.h"
@@ -28,12 +29,8 @@ inline int* cBonusConfig::GetHUDPosition(int p_id)
 #include <math.h>
 #include <stdio.h>
 
-// 0x4964d0 / 0x4964e0: the maths.h 2 pi initialiser of this unit (g_twoPi copy at 0x5784b0).
+// 0x4964d0 / 0x4964e0: the maths.h 2 pi initialiser of this unit (TWOPI copy at 0x5784b0).
 
-// GLOBAL: LEGORACERS2 0x534550
-const float c_unk0x534550 = 0.8f;
-// GLOBAL: LEGORACERS2 0x534554
-const float c_unk0x534554 = 0.25f;
 // GLOBAL: LEGORACERS2 0x534558
 const float c_unk0x534558 = 1.0f;
 // GLOBAL: LEGORACERS2 0x53455c
@@ -84,10 +81,6 @@ struct sBonusColour {
 // Statics with dynamic initialisers, in the order of their initialiser functions (jmp thunk +
 // 0x496500, 0x496520, 0x496550, 0x496580, 0x4965b0, 0x4965e0, 0x496610, 0x496640, 0x496670 and
 // 0x4966a0; the thunks and initialisers are compiler-generated).
-// GLOBAL: LEGORACERS2 0x578378
-float g_unk0x578378 = c_unk0x534550 * 3.0f - c_unk0x534550;
-// GLOBAL: LEGORACERS2 0x57824c
-float g_unk0x57824c = 1.0f / c_unk0x534554;
 // GLOBAL: LEGORACERS2 0x5784a8
 sVec2 g_unk0x5784a8(0.02f, 0.026666667f);
 // GLOBAL: LEGORACERS2 0x578254

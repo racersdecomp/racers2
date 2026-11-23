@@ -8,7 +8,7 @@
 
 #include <string.h>
 
-// 0x4042c0 / 0x4042d0: the maths.h 2 pi initialiser of this unit (g_twoPi copy at 0x553a48).
+// 0x4042c0 / 0x4042d0: the maths.h 2 pi initialiser of this unit (TWOPI copy at 0x553a48).
 // 0x4042e0 / 0x4042f0: the dynamic initialiser of UniqueBrickNamesFile (not annotated).
 
 // Brick categories: the name of the directory a model is in.

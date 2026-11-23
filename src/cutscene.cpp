@@ -1,24 +1,13 @@
 #include "speedconv.h"
 #include "hud.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "cutscene.h"
 
 #include "unk447190.h"
 #include "eventlist.h"
 #include "splinelinker.h"
 #include "carbuilderwheel.h"
-
-// Derived constants of this unit (loaded from its .rdata, not folded), before the statics of gamestatics.h.
-// GLOBAL: LEGORACERS2 0x5332d0
-static const float g_cutEight = 0.8f;
-// GLOBAL: LEGORACERS2 0x572f1c
-static float g_cutBlend = g_cutEight * 3.0f - g_cutEight;
-// GLOBAL: LEGORACERS2 0x5332d4
-static const float g_cutQuarter = 0.25f;
-// GLOBAL: LEGORACERS2 0x572e14
-static float g_cutInvQuart = 1.0f / g_cutQuarter;
-
-
 
 #include <string.h>
 
@@ -59,9 +48,10 @@ extern const float g_unk0x5332e4 = 3.0f;
 // GLOBAL: LEGORACERS2 0x533338
 extern const float g_unk0x533338 = -1.0f / 30.0f;
 
-// At most 65 entries: this unit's start-up globals follow at 0x572f20 (1 / 0.25) and 0x572f24 (2 pi).
+// At most 64 entries: this unit's start-up globals follow at 0x572f1c (racestart.h RS_PowerBias), 0x572f20 and
+// 0x572f24 (2 pi).
 // GLOBAL: LEGORACERS2 0x572e1c
-cEventList* g_cutTable[65];
+cEventList* g_cutTable[64];
 
 // GLOBAL: LEGORACERS2 0x572f80
 int g_unk0x572f80;

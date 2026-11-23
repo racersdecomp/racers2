@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "pickupmanager.h"
 #include "unk447190.h"
 
@@ -22,12 +23,6 @@ char g_unk0x542c58[] = "cCarAIObject";
 // GLOBAL: LEGORACERS2 0x542c68
 char g_unk0x542c68[] = "cBonusAIObject";
 
-// GLOBAL: LEGORACERS2 0x5317f0
-static const float k_unk0x5317f0 = 0.8f;
-
-// GLOBAL: LEGORACERS2 0x5317f4
-static const float k_unk0x5317f4 = 0.25f;
-
 // GLOBAL: LEGORACERS2 0x531808
 static const float k_unk0x531808 = 0.5f;
 
@@ -42,12 +37,6 @@ static const float k_unk0x531800 = 0.2f;
 static const float k_unk0x5317f8 = 8.0f;
 
 // 0x5317fc / 0x531894 (20.0) and 0x531890 (0.029297162) are source literals in 0x447e50.
-
-// GLOBAL: LEGORACERS2 0x56eb5c
-static float g_unk0x56eb5c = k_unk0x5317f0 * 3.0f - k_unk0x5317f0;
-
-// GLOBAL: LEGORACERS2 0x56eb54
-static float g_unk0x56eb54 = 1.0f / k_unk0x5317f4;
 
 // GLOBAL: LEGORACERS2 0x56eb50
 static float g_unk0x56eb50 = 1.0f / k_unk0x531808;

@@ -1,4 +1,6 @@
 #include "speedconv.h"
+#include "racestart.h"
+#include "gamestatics.h"
 #include "gamenet.h"
 #include "battlemanager.h"
 #include "gamemanager.h"
@@ -23,25 +25,11 @@ inline void cNetSound::FUN_00423a30(int p_id, sVec2* p_pos, float p_volume) { ((
 inline void cNetRacer::SetRacerControl(int p_a) { ((cLegoRacer*) this)->SetRacerControl(p_a); }
 
 // Unit 0x493450 - 0x494ea0. The 0x493450 jmp thunk and 0x493460 initialiser come from maths.h; the
-// further dynamic initialisers are 0x493480 (g_unk0x578048), 0x4934b0 (g_unk0x578040), 0x4934e0
+// further dynamic initialisers are 0x493480 (RS_PowerBias), 0x4934b0 (RS_PowerRate), 0x4934e0
 // (NoName, a name), 0x493500 (MF_IntoRunBlend) and 0x493530 (MF_BuilderAnimBlend).
-
-// GLOBAL: LEGORACERS2 0x5342ac
-static const float k_unk0x5342ac = 0.8f;
-
-// GLOBAL: LEGORACERS2 0x5342b0
-static const float k_unk0x5342b0 = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x5342b8
 static const float k_unk0x5342b8 = 2.0f;
-
-// GLOBAL: LEGORACERS2 0x578048
-static float g_unk0x578048 = k_unk0x5342ac * 3.0f - k_unk0x5342ac;
-
-// GLOBAL: LEGORACERS2 0x578040
-static float g_unk0x578040 = 1.0f / k_unk0x5342b0;
-
-#include "gamestatics.h"
 
 // Hand-written fill macro (see display.cpp): immediate size, destination in a spilled local.
 #define FILL_MEMORY(p_dst, p_value, p_size, p_label) \

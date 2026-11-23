@@ -10,7 +10,7 @@ static const float c_pi = 3.1415927f;
 
 #include <math.h>
 
-// Compiler-generated: the maths.h 2 pi initialiser (0x46a920/0x46a930, g_twoPi at 0x57165c) and
+// Compiler-generated: the maths.h 2 pi initialiser (0x46a920/0x46a930, TWOPI at 0x57165c) and
 // the factory object's initialiser (0x46b290/0x46b2a0).
 
 // FUNCTION: LEGORACERS2 0x46a940

@@ -13,7 +13,7 @@
 
 #include <math.h>
 
-// Compiler-generated: the maths.h 2 pi initialiser (0x46b300 / 0x46b2f0, g_twoPi at 0x571a10).
+// Compiler-generated: the maths.h 2 pi initialiser (0x46b300 / 0x46b2f0, TWOPI at 0x571a10).
 
 extern float g_unk0x579128; // frame time scale (mobilebody.cpp)
 

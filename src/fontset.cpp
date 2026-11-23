@@ -5,7 +5,7 @@
 #include "model.h"
 
 // 0x42ce40 (jmp thunk) / 0x42ce50: compiler-generated dynamic initialiser of this unit's copy of
-// g_twoPi (from maths.h). Not annotated.
+// TWOPI (from maths.h). Not annotated.
 
 // Description of one font: either loaded from a file with a character set (m_parent == -1) or
 // derived from another font of the set.

@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "foyer.h"
 
 #include "controller.h"
@@ -33,12 +34,6 @@ inline void cFoyerTarget::FreezePlayer(int p_a) { ((cCutsceneTarget*) this)->Fre
 
 // Unit-local constants (.rdata 0x530c60 - 0x530c78; 0x530c64 / 0x530c68 hold speedconv.h's 2.2374 and 3.6, which
 // no code of the original reads: hdr12 triref).
-
-// GLOBAL: LEGORACERS2 0x530c70
-const float c_unk0x530c70 = 0.8f;
-
-// GLOBAL: LEGORACERS2 0x530c74
-const float c_unk0x530c74 = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x541c0c
 const char* const g_unk0x541c0c[5] = {"jump short", "jump full", "go away", "no jump", "defeat bosses"};
@@ -76,12 +71,6 @@ const char* const g_unk0x530c7c[8] = {"intro3_workman2pos", "default_workman2pos
 const int g_unk0x530c9c[8][8] = {{0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}, {1, 0, 1, 0, 1, 0, 1, 0},
 								 {2, 1, 0, 0, 0, 0, 0, 0}, {2, 1, 2, 1, 0, 0, 0, 0}, {2, 1, 2, 1, 2, 1, 0, 0},
 								 {2, 1, 2, 1, 2, 1, 2, 1}, {2, 1, 2, 1, 2, 1, 2, 1}};
-
-// GLOBAL: LEGORACERS2 0x56cbac
-float g_unk0x56cbac = c_unk0x530c70 * 3.0f - c_unk0x530c70;
-
-// GLOBAL: LEGORACERS2 0x56cb78
-float g_unk0x56cb78 = 1.0f / c_unk0x530c74;
 
 // GLOBAL: LEGORACERS2 0x56cb90
 cRegisterFoyerStartPos g_foyerStartPosFactory = cRegisterFoyerStartPos("cFoyerStartPos");

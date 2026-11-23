@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "bergai.h"
 #include "descinit.h"
 #include "maths.h"
@@ -12,13 +13,6 @@
 // The object's own name, an array of this unit (the pooled literal belongs to aicontroller.cpp, D14).
 // GLOBAL: LEGORACERS2 0x542298
 char g_unk0x542298[] = "cBergAIObject";
-// GLOBAL: LEGORACERS2 0x531308
-const float g_unk0x531308 = 0.8f;
-static float g_unkBlend = g_unk0x531308 * 3.0f - g_unk0x531308; // 0x56cfb0
-// GLOBAL: LEGORACERS2 0x53130c
-const float g_unk0x53130c = 0.25f;
-// GLOBAL: LEGORACERS2 0x56cfa8
-static float g_invQuarter2 = 1.0f / g_unk0x53130c; // 0x56cfa8
 
 // GLOBAL: LEGORACERS2 0x56cdb8
 sBodyDescInit BergInitSkel = sBodyDescInit(

@@ -5,7 +5,7 @@
 #include "maths.h"
 
 // Compilation unit 0x4fae00 - 0x4fb020: a collision hull instance (an owner plus a mesh). Starts
-// with the compiler-generated initialiser of this unit's g_twoPi (0x6f9974) at 0x4fae00 / 0x4fae10.
+// with the compiler-generated initialiser of this unit's TWOPI (0x6f9974) at 0x4fae00 / 0x4fae10.
 
 // FUNCTION: LEGORACERS2 0x4fae20
 void scTerrain::FUN_004fae20()

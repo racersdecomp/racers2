@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "speedconv.h"
+#include "racestart.h"
 #include "materialfx.h"
 
 #include "factoryrefs.h"
@@ -17,12 +18,8 @@ static const float c_pi = 3.1415927f;
 #include <math.h>
 
 // Unit 0x45e010 - 0x45f750. 0x45e010 / 0x45e020 are the maths.h 2 pi initialiser; 0x45e030 / 0x45e040
-// and 0x45e060 / 0x45e070 initialise g_unk0x5703f0 and g_unk0x5703bc below.
+// and 0x45e060 / 0x45e070 initialise RS_PowerBias and RS_PowerRate below.
 
-// GLOBAL: LEGORACERS2 0x532588
-const float c_unk0x532588 = 0.8f;
-// GLOBAL: LEGORACERS2 0x53258c
-const float c_unk0x53258c = 0.25f;
 // GLOBAL: LEGORACERS2 0x532590
 const float c_unk0x532590 = 0.45f;
 // GLOBAL: LEGORACERS2 0x532594
@@ -34,11 +31,6 @@ const float c_unk0x53259c = 0.0013f;
 const float c_unk0x5325a8 = -3.0f;
 
 // The unused globals the two dynamic initialisers fill.
-// GLOBAL: LEGORACERS2 0x5703f0
-float g_unk0x5703f0 = c_unk0x532588 * 3.0f - c_unk0x532588;
-
-// GLOBAL: LEGORACERS2 0x5703bc
-float g_unk0x5703bc = 1.0f / c_unk0x53258c;
 
 // Statics whose constructor and destructor are empty (they only register an atexit call).
 struct sFxMatrix : public Matrix {

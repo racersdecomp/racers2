@@ -5,7 +5,7 @@
 // 0x53484c / 0x534828 / 0x534814, are the SDK's, with the game's overrides at 0x499a70, 0x499ac0
 // and 0x499d30). The class follows the DX8 SDK's texture3d sample (CTextureRenderer) but cuts the
 // picture into a grid of small textures, because the display's textures are limited in size.
-// 0x4994e0 / 0x4994f0 are the compiler-generated initialiser of this unit's g_twoPi (not annotated).
+// 0x4994e0 / 0x4994f0 are the compiler-generated initialiser of this unit's TWOPI (not annotated).
 // 0x4999c0 / 0x4999d0 are the SDK's DECLARE_IUNKNOWN AddRef / Release for the IBaseFilter subobject
 // (return GetOwner()->AddRef() / Release(), this adjusted by 8: m_pUnknown); 0x49a300 .. 0x49a360
 // are the compiler's adjustor thunks (sub [esp+4], N; jmp) into them and into 0x49d220.

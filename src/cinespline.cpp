@@ -3,7 +3,7 @@
 
 #include "maths.h"
 
-// 0x45daf0 (jmp thunk) / 0x45db00: dynamic initialiser of this unit's copy of g_twoPi, from
+// 0x45daf0 (jmp thunk) / 0x45db00: dynamic initialiser of this unit's copy of TWOPI, from
 // maths.h. Not annotated.
 
 

@@ -7,7 +7,7 @@
 // Unit 0x50d840 - 0x50d98f (0x50d990/0x50d9d0 after it are oggpack_writeinit/clear, already in
 // third_party/xiph) sits just before the
 // vendored libvorbis code. 0x50d840 (jmp thunk) / 0x50d850 are the compiler-generated dynamic
-// initialiser of this unit's copy of g_twoPi (0x6ff024), from maths.h. Not annotated.
+// initialiser of this unit's copy of TWOPI (0x6ff024), from maths.h. Not annotated.
 
 // FUNCTION: LEGORACERS2 0x50d860
 float FUN_0050d860(int p_n)

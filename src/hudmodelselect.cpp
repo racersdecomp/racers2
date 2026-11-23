@@ -17,7 +17,7 @@ inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, Quaternion*
 }
 
 // 0x42b3a0 (jmp thunk) / 0x42b3b0: compiler-generated dynamic initialiser of this unit's copy of
-// g_twoPi (0x56b9b8), from maths.h. Not annotated. The thunks at 0x42b3c0 - 0x42b660 and the
+// TWOPI (0x56b9b8), from maths.h. Not annotated. The thunks at 0x42b3c0 - 0x42b660 and the
 // initialisers behind them build the globals below, in this order.
 
 // GLOBAL: LEGORACERS2 0x53063c

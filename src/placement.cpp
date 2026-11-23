@@ -2,7 +2,7 @@
 #include "collisionbody.h"
 
 // Compilation unit 0x4f50c0 - 0x4f5120. 0x4f50c0 (jmp thunk) / 0x4f50d0: compiler-generated
-// initialiser of this unit's g_twoPi (from maths.h), not annotated.
+// initialiser of this unit's TWOPI (from maths.h), not annotated.
 
 // FUNCTION: LEGORACERS2 0x4f50e0
 cUnk0x4f50e0::cUnk0x4f50e0()

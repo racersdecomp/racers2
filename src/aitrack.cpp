@@ -18,7 +18,7 @@ static const float c_pi = 3.1415927f;
 #include <stdio.h>
 
 // Compilation unit 0x4b4ef0 - 0x4b7530. 0x4b4ef0 (jmp thunk) / 0x4b4f00: compiler-generated
-// maths.h 2 pi initialiser (not annotated); it is also this unit's g_twoPi at 0x679c04.
+// maths.h 2 pi initialiser (not annotated); it is also this unit's TWOPI at 0x679c04.
 
 // The racers / other mobile objects live in these lists (objectlist.cpp).
 extern int g_collidableCount;

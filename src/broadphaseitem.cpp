@@ -5,7 +5,7 @@
 #include "maths.h"
 
 // Compilation unit 0x4fb4d0 - 0x4fb7d0: broad-phase grid items. Starts with the compiler-generated
-// initialiser of this unit's g_twoPi (0x6f997c) at 0x4fb4d0 / 0x4fb4e0. 0x4fb680 is a jmp thunk to
+// initialiser of this unit's TWOPI (0x6f997c) at 0x4fb4d0 / 0x4fb4e0. 0x4fb680 is a jmp thunk to
 // 0x4fb690 that three other units call (not reproduced).
 
 // FUNCTION: LEGORACERS2 0x4fb4f0

@@ -1,4 +1,6 @@
 #include "speedconv.h"
+#include "racestart.h"
+#include "gamestatics.h"
 #include "cinematicmanager.h"
 
 #include "maths.h"
@@ -7,24 +9,11 @@
 #include "aisupervisor.h"
 #include "cineslot.h"
 
-// Unit 0x45c230 - 0x45c490. Static initialisers in order: 2 pi (0x45c230/0x45c240), g_unk0x56f998
-// (0x45c250/0x45c260), g_unk0x56f990 (0x45c280/0x45c290), NoName (0x45c2b0/0x45c2c0),
+// Unit 0x45c230 - 0x45c490. Static initialisers in order: 2 pi (0x45c230/0x45c240), RS_PowerBias
+// (0x45c250/0x45c260), RS_PowerRate (0x45c280/0x45c290), NoName (0x45c2b0/0x45c2c0),
 // MF_IntoRunBlend (0x45c2d0/0x45c2e0), MF_BuilderAnimBlend (0x45c300/0x45c310). The destructor at 0x45c340
 // (stores the abstract base's vtable 0x5324a0, deletes if bit 0 is set) is shared by both classes'
 // vtables; the base class has pure virtuals in slots 1 to 5.
-
-// GLOBAL: LEGORACERS2 0x53247c
-const float g_unk0x53247c = 0.8f;
-// GLOBAL: LEGORACERS2 0x532480
-const float g_unk0x532480 = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x56f998
-float g_unk0x56f998 = g_unk0x53247c * 3.0f - g_unk0x53247c;
-
-// GLOBAL: LEGORACERS2 0x56f990
-float g_unk0x56f990 = 1.0f / g_unk0x532480;
-
-#include "gamestatics.h"
 
 // FUNCTION: LEGORACERS2 0x45c330
 cCinematicGameInterfaceLR2::cCinematicGameInterfaceLR2()

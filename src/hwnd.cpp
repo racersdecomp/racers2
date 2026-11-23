@@ -2,7 +2,7 @@
 #include "window.h"
 
 // Compilation unit 0x4ee6b0 - 0x4ee6e0. 0x4ee6b0 (jmp thunk) / 0x4ee6c0: compiler-generated
-// initialiser of this unit's g_twoPi (from maths.h), not annotated.
+// initialiser of this unit's TWOPI (from maths.h), not annotated.
 
 // FUNCTION: LEGORACERS2 0x4ee6d0
 HWND FUN_004ee6d0()

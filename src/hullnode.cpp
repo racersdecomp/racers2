@@ -3,7 +3,7 @@
 #include "maths.h"
 
 // Compilation unit 0x4fa8d0 - 0x4faae0: unpacking of one node of the collision geometry tree.
-// Starts with the compiler-generated initialiser of this unit's g_twoPi (0x6f996c) at 0x4fa8d0 /
+// Starts with the compiler-generated initialiser of this unit's TWOPI (0x6f996c) at 0x4fa8d0 /
 // 0x4fa8e0.
 
 // FUNCTION: LEGORACERS2 0x4fa8f0
