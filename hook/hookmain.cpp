@@ -1038,6 +1038,209 @@ void StateTraceFrame()
 	WriteFile(g_traceOut, line, (DWORD) (o - line), &w, 0);
 }
 
+// --- memory observation (lay9): read-only views of the ORIGINAL game's data, for unreferenced .bss regions.
+// LR2HOOK_MEMDUMP="lo-hi,lo-hi,..." (hex, half-open), LR2HOOK_MEMDUMP_DIR=<dir>, LR2HOOK_MEMDUMP_EVERY=N presented
+// frames (default 300): every N frames, and at the LR2HOOK_STOPFRAME frame, each range is written raw to
+// <dir>/f<frame>_<lo>.bin, and one MEMDUMP log line gives the frame, game mode [0x554450] and the watch counters.
+// LR2HOOK_WATCH="lo-hi,..." write watch: from DLL load (before the game's CRT start-up and static initialisers)
+// the pages overlapping each range are read-only. A write fault inside a range is a hit: "WATCH hit" log line for
+// the first fault of each distinct eip (up to 64 eips, then counted), with the address; a write elsewhere on a
+// watched page counts as "other". The faulting instruction is single-stepped with its page writable, then the page
+// is read-only again. Kernel-mode writes (ReadFile into the page) are not seen; they would fail instead.
+struct sMemRange {
+	DWORD lo, hi;
+};
+sMemRange g_dumpR[16], g_watchR[16];
+int g_nDump = 0, g_nWatch = 0;
+DWORD g_dumpEvery = 300;
+char g_dumpDir[MAX_PATH];
+struct sWatchHit {
+	DWORD eip, count, lo, hi;
+};
+sWatchHit g_watchHits[64];
+LONG g_nWatchHits = 0, g_watchHitTotal = 0, g_watchOther = 0, g_watchOverflow = 0;
+DWORD g_watchTls = 0xffffffff, g_watchTls2 = 0xffffffff;
+CRITICAL_SECTION g_watchLock;
+
+int ParseRanges(const char* p_env, sMemRange* p_out, int p_max)
+{
+	char buf[1024];
+	if (!GetEnvironmentVariableA(p_env, buf, sizeof(buf)))
+		return 0;
+	int n = 0;
+	char* p = buf;
+	while (*p && n < p_max) {
+		char* a = p;
+		while (*p && *p != '-')
+			p++;
+		if (!*p)
+			break;
+		*p++ = 0;
+		char* b = p;
+		while (*p && *p != ',')
+			p++;
+		char c = *p;
+		*p = 0;
+		if (ParseHex(a, &p_out[n].lo) && ParseHex(b, &p_out[n].hi) && p_out[n].hi > p_out[n].lo)
+			n++;
+		if (c)
+			p++;
+	}
+	return n;
+}
+
+bool InWatchPage(DWORD p_addr)
+{
+	for (int i = 0; i < g_nWatch; i++)
+		if (p_addr >= (g_watchR[i].lo & ~0xfffu) && p_addr < ((g_watchR[i].hi + 0xfff) & ~0xfffu))
+			return true;
+	return false;
+}
+
+bool InWatchRange(DWORD p_addr)
+{
+	for (int i = 0; i < g_nWatch; i++)
+		if (p_addr >= g_watchR[i].lo && p_addr < g_watchR[i].hi)
+			return true;
+	return false;
+}
+
+void WatchProtect(DWORD p_page, DWORD p_prot)
+{
+	DWORD old;
+	VirtualProtect((void*) p_page, 0x1000, p_prot, &old);
+}
+
+// Vectored handler, installed first: a write fault on a watched page -> record, unprotect, single-step.
+LONG CALLBACK WatchVeh(EXCEPTION_POINTERS* p_ep)
+{
+	EXCEPTION_RECORD* er = p_ep->ExceptionRecord;
+	if (er->ExceptionCode == EXCEPTION_SINGLE_STEP) {
+		DWORD pg = (DWORD) TlsGetValue(g_watchTls), pg2 = (DWORD) TlsGetValue(g_watchTls2);
+		if (!pg && !pg2)
+			return EXCEPTION_CONTINUE_SEARCH;
+		if (pg)
+			WatchProtect(pg, PAGE_READONLY);
+		if (pg2)
+			WatchProtect(pg2, PAGE_READONLY);
+		TlsSetValue(g_watchTls, 0);
+		TlsSetValue(g_watchTls2, 0);
+		return EXCEPTION_CONTINUE_EXECUTION;
+	}
+	if (er->ExceptionCode != EXCEPTION_ACCESS_VIOLATION || er->NumberParameters < 2 || er->ExceptionInformation[0] != 1)
+		return EXCEPTION_CONTINUE_SEARCH;
+	DWORD addr = (DWORD) er->ExceptionInformation[1];
+	if (!InWatchPage(addr))
+		return EXCEPTION_CONTINUE_SEARCH;
+	DWORD eip = p_ep->ContextRecord->Eip;
+	if (InWatchRange(addr)) {
+		InterlockedIncrement(&g_watchHitTotal);
+		EnterCriticalSection(&g_watchLock);
+		int i;
+		for (i = 0; i < g_nWatchHits && g_watchHits[i].eip != eip; i++)
+			;
+		if (i < g_nWatchHits) {
+			sWatchHit* h = &g_watchHits[i];
+			h->count++;
+			if (addr < h->lo)
+				h->lo = addr;
+			if (addr > h->hi)
+				h->hi = addr;
+		}
+		else if (g_nWatchHits < 64) {
+			sWatchHit* h = &g_watchHits[g_nWatchHits++];
+			h->eip = eip;
+			h->count = 1;
+			h->lo = h->hi = addr;
+			Log("WATCH hit eip=%08x addr=%08x frame %lu thread %lu", eip, addr, g_rt ? g_rt->frames : 0,
+				GetCurrentThreadId());
+		}
+		else
+			g_watchOverflow++;
+		LeaveCriticalSection(&g_watchLock);
+	}
+	else
+		InterlockedIncrement(&g_watchOther);
+	DWORD pg = addr & ~0xfffu;
+	WatchProtect(pg, PAGE_READWRITE);
+	if (!TlsGetValue(g_watchTls))
+		TlsSetValue(g_watchTls, (void*) pg);
+	else
+		TlsSetValue(g_watchTls2, (void*) pg); // an access that spans two watched pages
+	p_ep->ContextRecord->EFlags |= 0x100;  // TF: re-protect after this one instruction
+	return EXCEPTION_CONTINUE_EXECUTION;
+}
+
+void ParseMemObserve()
+{
+	char buf[32];
+	g_nDump = ParseRanges("LR2HOOK_MEMDUMP", g_dumpR, 16);
+	if (g_nDump && !GetEnvironmentVariableA("LR2HOOK_MEMDUMP_DIR", g_dumpDir, sizeof(g_dumpDir)))
+		g_nDump = 0;
+	if (GetEnvironmentVariableA("LR2HOOK_MEMDUMP_EVERY", buf, sizeof(buf)))
+		g_dumpEvery = ParseMs(buf) / 1000;
+	if (!g_dumpEvery)
+		g_dumpEvery = 300;
+	if (g_nDump)
+		Log("MEMDUMP %d ranges every %lu frames -> %s", g_nDump, g_dumpEvery, g_dumpDir);
+	g_nWatch = ParseRanges("LR2HOOK_WATCH", g_watchR, 16);
+	if (!g_nWatch)
+		return;
+	InitializeCriticalSection(&g_watchLock);
+	g_watchTls = TlsAlloc();
+	g_watchTls2 = TlsAlloc();
+	typedef PVOID(WINAPI * tAddVeh)(ULONG, LONG(CALLBACK*)(EXCEPTION_POINTERS*));
+	tAddVeh add = (tAddVeh) GetProcAddress(GetModuleHandleA("kernel32.dll"), "AddVectoredExceptionHandler");
+	if (!add || g_watchTls == 0xffffffff || g_watchTls2 == 0xffffffff) {
+		Log("WATCH not installed (no vectored handler / TLS)");
+		g_nWatch = 0;
+		return;
+	}
+	add(1, WatchVeh);
+	DWORD pages = 0;
+	for (int i = 0; i < g_nWatch; i++) {
+		for (DWORD pg = g_watchR[i].lo & ~0xfffu; pg < g_watchR[i].hi; pg += 0x1000, pages++)
+			WatchProtect(pg, PAGE_READONLY);
+		Log("WATCH range %08x-%08x", g_watchR[i].lo, g_watchR[i].hi);
+	}
+	Log("WATCH %d ranges, %lu pages read-only", g_nWatch, pages);
+}
+
+void MemDumpFrame()
+{
+	if (!g_nDump && !g_nWatch)
+		return;
+	DWORD f = g_rt ? g_rt->frames : 0;
+	bool last = g_rt && g_rt->stopFrame && f == g_rt->stopFrame;
+	if (!last && (f % g_dumpEvery))
+		return;
+	DWORD mode = Readable(0x554450, 4) ? *(DWORD*) 0x554450 : 0xffffffff;
+	Log("MEMDUMP frame %lu mode %lu watch hits %ld (%ld eips, %ld past the table) other %ld", f, mode,
+		g_watchHitTotal, g_nWatchHits, g_watchOverflow, g_watchOther);
+	for (int i = 0; i < g_nDump; i++) {
+		char path[MAX_PATH + 40];
+		wsprintfA(path, "%s\\f%06lu_%08lx.bin", g_dumpDir, f, g_dumpR[i].lo);
+		HANDLE h = CreateFileA(path, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, 0, 0);
+		if (h == INVALID_HANDLE_VALUE)
+			continue;
+		DWORD w;
+		// page by page: a watched page is read-only, still readable
+		for (DWORD a = g_dumpR[i].lo; a < g_dumpR[i].hi;) {
+			DWORD n = ((a | 0xfff) + 1) - a;
+			if (a + n > g_dumpR[i].hi)
+				n = g_dumpR[i].hi - a;
+			static BYTE zero[0x1000];
+			WriteFile(h, Readable(a, n) ? (void*) a : (void*) zero, n, &w, 0);
+			a += n;
+		}
+		CloseHandle(h);
+	}
+	if (g_nWatch)
+		for (int k = 0; k < g_nWatchHits; k++)
+			Log("WATCH eip=%08x count %lu addr %08x..%08x", g_watchHits[k].eip, g_watchHits[k].count,
+				g_watchHits[k].lo, g_watchHits[k].hi);
+}
+
 // --- autosteer (rt7): LR2HOOK_AUTOSTEER=<file> drives the player's car round the track in a race. The file holds
 // waypoints "x z" (integers, cm; a closed loop, e.g. an AI racer's path from a zero-hook trace) and optional lines
 // "look N" (waypoints ahead to aim at, default 4), "dead D" (no steer while |cross| < D/1000 * dot, default 60),
@@ -1369,7 +1572,8 @@ HRESULT STDMETHODCALLTYPE TapPresent8(IDirect3DDevice8* p_this, CONST RECT* p_sr
 		}
 	}
 	StateTraceFrame(); // rt4 state trace: before the clock moves, the state the game just presented
-	AutosteerFrame();  // rt7: keys for the next frame from the same state
+	MemDumpFrame();    // lay9: raw dumps of chosen ranges + write-watch counters
+	AutosteerFrame(); // rt7: keys for the next frame from the same state
 	ActionsFrame();    // rt10: scripted teleports (adventure)
 	ClockFrame();
 	ActiveFrame();
@@ -2421,12 +2625,15 @@ void InstallTaps()
 	// (screenshots / draw trace / headless: InstallShotTaps, which also patches the Direct3DCreate8 import)
 	if (g_fixedStep || g_activeClock || g_traceOut != INVALID_HANDLE_VALUE)
 		g_d3dTaps = true;
+	if (GetEnvironmentVariableA("LR2HOOK_MEMDUMP", kc, sizeof(kc)) || GetEnvironmentVariableA("LR2HOOK_WATCH", kc, 0))
+		g_d3dTaps = true; // lay9: the dumps and watch counters are taken in the Present tap
 	n += PatchIat(g_base, "user32.dll", "MessageBoxA", (void*) TapMessageBoxA);
 	n += InstallShotTaps();
 	// AddVectoredExceptionHandler is XP+ and not in the VC6 headers.
 	tAddVeh add = (tAddVeh) GetProcAddress(GetModuleHandleA("kernel32.dll"), "AddVectoredExceptionHandler");
 	if (add)
 		add(1, Veh);
+	ParseMemObserve(); // lay9: after Veh, so the watch handler is called first
 	SetUnhandledExceptionFilter(TopFilter);
 	Log("lr2hook: taps: %d import slots patched, vectored handler %s", n, add ? "installed" : "MISSING");
 }
