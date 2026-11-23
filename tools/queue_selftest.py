@@ -336,6 +336,11 @@ def main():
         check(ship.already_done(h1, led, True)[0] == 0, 'ship.py: ancestor of the last pushed ship is skipped')
         led2 = [{'commit': h1[:7], 'ok': True, 'pushed': True, 'time': 't'}, {'commit': h[:7], 'ok': True, 'pushed': False, 'time': 't'}]
         check(ship.already_done(h, led2, True) == 'push', 'ship.py: verified, not pushed + --push -> push only')
+        led_t = ('# h\n0x401000\tA::f\t100\t90%\tw/x@abc1234 2026-11-22\tG10\tev\n'
+                 '0x402000\tB::g\t100\t90%\tw/y@abc1235 2026-11-20\tG10\tev\n')
+        bad, okd = ship.split_accepted(['0x401000 A::f: 100% -> 90%', '0x402000 B::g: 100% -> 80%', '0x403000 C: 100% -> missing'],
+                                       led_t, '2026-11-22T16:00:00+0000')
+        check([x[0][:8] for x in okd] == ['0x401000'] and len(bad) == 2, 'ship.py: ledgered drop since prev ship accepted, old/unlisted fail')
         check(ship.already_done(h, led2, False)[0] == 0, 'ship.py: verified, not pushed, no --push -> skipped')
         check(ship.already_done(h, [{'commit': h1[:7], 'ok': True, 'pushed': True, 'time': 't'}], True) is None, 'ship.py: new sha ships')
 
