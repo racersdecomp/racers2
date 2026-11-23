@@ -137,15 +137,65 @@ public:
 	unsigned char m_unk0x2a8[0x100];   // 0x2a8
 };
 
+// The description as the editor stores it (0x194 bytes): the same head and texture names, the
+// other fields in another order, the material as its parameter block.
+// SIZE 0x194
+struct sWaterSheetFile {
+	char m_head[0x34];        // 0x00
+	sFileName m_unk0x34;      // 0x34
+	sFileName m_unk0xb4;      // 0xb4
+	Vector m_pos;              // 0x134
+	int m_unk0x140;           // 0x140
+	float m_unk0x144;         // 0x144
+	float m_unk0x148;         // 0x148
+	int m_unk0x14c;           // 0x14c
+	float m_unk0x150;         // 0x150
+	sMaterialParams m_params; // 0x154
+	float m_unk0x170;         // 0x170
+	float m_unk0x174;         // 0x174
+	Quaternion m_rot;              // 0x178
+	float m_unk0x188;         // 0x188
+	int m_unk0x18c;           // 0x18c
+	float m_unk0x190;         // 0x190
+};
+
 // VTABLE: LEGORACERS2 0x537148
 class cRegisterWaterSheet : public cObjectFactory {
 public:
 	cRegisterWaterSheet(const char* p_name) : cObjectFactory(p_name) {}
 
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x4f8290
+	// FUNCTION: LEGORACERS2 0x4f8290
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cWaterSheet(p_desc); }
 	// FUNCTION: LEGORACERS2 0x4c8150 FOLDED
 	virtual int VTable0x08() { return 2; }                            // 0x49a730
-	virtual int VTable0x0c(void* p_descV, int* p_size, int p_mode, unsigned int p_avail); // 0x4f82c0 (slot 3): convert an editor record
+	// FUNCTION: LEGORACERS2 0x4f82c0
+	virtual int VTable0x0c(void* p_descV, int* p_size, int p_mode, unsigned int p_avail) // slot 3: convert an editor record
+	{
+		sWaterSheetDesc* p_desc = (sWaterSheetDesc*) p_descV;
+		if (p_mode != 1 || p_avail < 0x1d4) {
+			return 0;
+		}
+
+		*p_size = 0x1d4;
+		sWaterSheetFile rec = *(sWaterSheetFile*) p_desc;
+		p_desc->m_unk0x16c = rec.m_unk0x14c;
+		p_desc->m_unk0x34 = rec.m_unk0x34;
+		p_desc->m_unk0x160 = rec.m_unk0x188;
+		p_desc->m_unk0x164 = rec.m_unk0x188;
+		p_desc->m_unk0x150 = rec.m_unk0x140;
+		p_desc->m_unk0x154 = rec.m_unk0x18c;
+		p_desc->m_material.Convert(rec.m_params);
+		p_desc->m_rot = rec.m_rot;
+		p_desc->m_pos = rec.m_pos;
+		p_desc->m_unk0x1d0 = rec.m_unk0x174;
+		p_desc->m_unk0x1cc = rec.m_unk0x170;
+		p_desc->m_unk0xb4 = rec.m_unk0xb4;
+		p_desc->m_unk0x170 = rec.m_unk0x150;
+		p_desc->m_unk0x168 = rec.m_unk0x148;
+		p_desc->m_unk0x158 = rec.m_unk0x144;
+		p_desc->m_unk0x15c = rec.m_unk0x190;
+		return 1;
+	}
 };
 
 #endif // WATERSHEET_H

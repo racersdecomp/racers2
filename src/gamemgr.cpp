@@ -9,6 +9,7 @@
 #include "attractmode.h"
 #include "cinematicmanager.h"
 #include "effectsmanager.h"
+#include "firework.h"
 #include "rageflame.h"
 #include "aisupervisor.h"
 #include "bonusgame.h"
@@ -328,7 +329,7 @@ void cGameManager::InitialiseObject()
 		}
 
 		RegisterMaterialAnimators();
-		m_unk0xd8 = new sGmTextList;
+		m_unk0xd8 = new cCredits;
 	}
 
 	cObject::InitialiseObject();
@@ -349,7 +350,7 @@ int cBodypartManager::VTable0x50()
 // FUNCTION: LEGORACERS2 0x407f40
 void cGameManager::ShutDownObject()
 {
-	sGmTextList* list = m_unk0xd8;
+	cCredits* list = m_unk0xd8;
 	if (list) {
 		list->m_count = 0;
 		list->m_active = 0;
@@ -587,7 +588,7 @@ int cGameManager::VTable0x18(float p_time)
 
 		break;
 	case 4: {
-		sGmTextList* list = m_unk0xd8;
+		cCredits* list = m_unk0xd8;
 		if (list && list->m_active) {
 			cTextString** it = list->m_items;
 			for (int i = 0; i < list->m_count; it++, i++) {
@@ -664,7 +665,7 @@ int cGameManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4086a0
-void sGmTextList::Stop()
+void cCredits::Stop()
 {
 	if (m_active) {
 		cTextString** item = m_items;

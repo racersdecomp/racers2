@@ -308,8 +308,66 @@ class cRegisterCamera : public cObjectFactory {
 public:
 	cRegisterCamera() : cObjectFactory("cCamera") {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
-	int VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p_dV);
+	// FUNCTION: LEGORACERS2 0x4b9a70
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		// Set when the first camera has been created outside the editor (PS2: a local static, CamInited).
+		// static local at 0x679ef4 (not a reccmp GLOBAL: D8; paired by tools/staticpairs.py)
+		// ?CamInited@?1??MakeGameObj@cRegisterCamera@@UAEPAVcObject@@HPAUsObjectDesc@@@Z@4HA
+		static int CamInited = 0;
+		sCameraDesc* desc = (sCameraDesc*) p_desc;
+
+		if (!GetApp()->VTable0x14()) {
+			if (CamInited) {
+				return 0;
+			}
+
+			CamInited = 1;
+			desc->m_viewport = sViewport(0, 0, 0, 0);
+			desc->m_unk0x60 &= ~0x1f;
+		}
+
+		return new cCamera(desc);
+	}
+	// FUNCTION: LEGORACERS2 0x4b9ae0
+	int VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p_dV)
+	{
+		int p_desc = (int) p_descV;
+		int p_b = (int) p_bV;
+		int p_d = (int) p_dV;
+		if (p_c) {
+			return 0;
+		}
+
+		String24* name = &((sObjectDesc*) p_desc)->m_name;
+
+		if (!strcmp(name->m_name, "Camera")) {
+			*name = String24("Camera 1");
+			return 1;
+		}
+
+		if (!strcmp(name->m_name, "Camera (2)")) {
+			*name = String24("Camera 2");
+			return 1;
+		}
+
+		if (!strcmp(name->m_name, "Camera (3)")) {
+			*name = String24("Camera 3");
+			return 1;
+		}
+
+		if (!strcmp(name->m_name, "Camera (4)")) {
+			*name = String24("Camera 4");
+			return 1;
+		}
+
+		if (!strcmp(name->m_name, "Camera 1") || !strcmp(name->m_name, "Camera 2") ||
+			!strcmp(name->m_name, "Camera 3")) {
+			return 1;
+		}
+
+		return strcmp(name->m_name, "Camera 4") == 0;
+	}
 };
 
 extern cCamera* gpCurrentCamera;

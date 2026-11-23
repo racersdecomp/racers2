@@ -241,7 +241,7 @@ class cGmObj0xbc;
 class cGmObj0xc8;
 class cGmObj0xcc;
 class cLoadingScreensManager;
-struct sGmTextList;
+class cCredits;
 class cLegoWorld;
 class cGmCar;
 struct sGmPlayerRec;
@@ -366,7 +366,7 @@ public:
 	cGmObj0xcc* m_unk0xcc;       // 0xcc
 	cObject* m_unk0xd0;                // 0xd0
 	cLoadingScreensManager* m_unk0xd4;   // 0xd4
-	sGmTextList* m_unk0xd8;      // 0xd8
+	cCredits* m_unk0xd8;      // 0xd8
 	cLegoWorld* m_unk0xdc;         // 0xdc
 	int m_unk0xe0;               // 0xe0
 	cCamera* m_unk0xe4[3];       // 0xe4

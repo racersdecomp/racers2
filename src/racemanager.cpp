@@ -292,7 +292,7 @@ int cRaceManager::VTable0x18(float p_time)
 		break;
 	}
 	case 12: {
-		sGmTextList* list = g_unk0x5543f8.m_unk0xd8;
+		cCredits* list = g_unk0x5543f8.m_unk0xd8;
 		if (list != 0 && list->m_active == 0) {
 			list->InitText();
 			float bottom = list->m_unk0x2d4 + 1.0f;
@@ -467,7 +467,7 @@ struct sCreditsTextDesc {
 // id, the style (red headings, orange sub-headings, pale blue names) and the gap to the previous
 // text (0.1 for headings, none for names). The first text sits at m_unk0x2d4.
 // FUNCTION: LEGORACERS2 0x40c460
-void sGmTextList::InitText()
+void cCredits::InitText()
 {
 	sHudFontHolder* fontHolder = g_unk0x5544c4;
 	cFont* font = (cFont*) fontHolder->m_unk0x0c;
@@ -990,7 +990,7 @@ void cRaceManager::EndRace(int p_flag)
 {
 	int i;
 
-	sGmTextList* list = g_unk0x5543f8.m_unk0xd8;
+	cCredits* list = g_unk0x5543f8.m_unk0xd8;
 	if (list != 0 && list->m_active != 0) {
 		cTextString** p = list->m_items;
 		int k;

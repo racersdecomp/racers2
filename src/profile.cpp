@@ -53,7 +53,7 @@ static inline cOverlay* ProfCreate(sUnk0x4b33b0Desc* p_desc)
 
 
 // Set the bar scale and position the marker lines for it.
-inline void cProfiler::FUN_inline_SetScale(float p_scale)
+inline void cTimeBar::SetScale(float p_scale)
 {
 	m_scale = p_scale;
 
@@ -97,7 +97,7 @@ inline void cProfiler::FUN_inline_SetScale(float p_scale)
 	}
 }
 
-inline cProfiler* FUN_inline_GetProfiler()
+inline cTimeBar* cTimeBar::GetTimeBar()
 {
 	sFileName fontName;
 	float scale;
@@ -109,22 +109,22 @@ inline cProfiler* FUN_inline_GetProfiler()
 		return NULL;
 	}
 
-	// The guard of s_profiler.
+	// The guard of TimeBar.
 	// GLOBAL: LEGORACERS2 0x702594
-	// ??_B?4??FUN_inline_GetProfiler@@YAPAVcProfiler@@XZ@54
+	// ?$S7@?4??GetTimeBar@cTimeBar@@SAPAV2@XZ@4EA
 
 	// GLOBAL: LEGORACERS2 0x7025a0
-	// ?s_profiler@?4??FUN_inline_GetProfiler@@YAPAVcProfiler@@XZ@4V2@A
-	static cProfiler s_profiler;
+	// ?TimeBar@?4??GetTimeBar@cTimeBar@@SAPAV2@XZ@4V2@A
+	static cTimeBar TimeBar;
 
-	s_profiler.FUN_inline_SetScale(scale);
-	return &s_profiler;
+	TimeBar.SetScale(scale);
+	return &TimeBar;
 }
 
 // FUNCTION: LEGORACERS2 0x4e71c0
 int TimeBar_Start(const String24& p_name)
 {
-	cProfiler* profiler = FUN_inline_GetProfiler();
+	cTimeBar* profiler = cTimeBar::GetTimeBar();
 
 	if (profiler) {
 		sProfileTimer* timer = NULL;
@@ -160,7 +160,7 @@ int TimeBar_Start(const String24& p_name)
 	return 0;
 }
 // FUNCTION: LEGORACERS2 0x4e74c0
-cProfiler::cProfiler()
+cTimeBar::cTimeBar()
 {
 	sFileName fontName;
 	float scale;
@@ -220,7 +220,7 @@ cProfiler::cProfiler()
 // FUNCTION: LEGORACERS2 0x4e77f0
 void TimeBar_Stop(int p_handle)
 {
-	cProfiler* profiler = FUN_inline_GetProfiler();
+	cTimeBar* profiler = cTimeBar::GetTimeBar();
 
 	if (profiler) {
 		sProfileTimer* timer = (sProfileTimer*) p_handle;

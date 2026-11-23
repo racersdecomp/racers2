@@ -7,6 +7,8 @@
 #include "particlepool.h"
 #include "soundmanager.h"
 #include "stubs.h"
+#include "effectsmanager.h"
+#include "gmglobals.h"
 
 // Unit 0x4742b0 - 0x475bb0: the firework effect ("cFireWork", also the name of the object factory
 // that lets a world description spawn one). A registered effect of the particle pool (the
@@ -104,7 +106,13 @@ class cRegisterFireWork : public cObjectFactory {
 public:
 	cRegisterFireWork(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x474300
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		char* desc = (char*) p_desc;
+		g_unk0x55449c->m_unk0x80->FUN_00475b40((Vector*) (desc + 0x34), *(float*) (desc + 0x40));
+		return (cObject*) 1;
+	}
 };
 
 #endif // FIREWORK_H
