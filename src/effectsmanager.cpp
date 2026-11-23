@@ -45,7 +45,7 @@ void cEffectsManager::InitialiseObject()
 		m_unk0x74->Initialise();
 		m_unk0x78 = new cEffectDustPuffs;
 		m_unk0x78->Initialise();
-		m_unk0x7c = new cUnk0x477fd0;
+		m_unk0x7c = new cEffectGeyser;
 		m_unk0x7c->FUN_00478030();
 		m_unk0x80 = new cFireWorkManager;
 		m_unk0x80->FUN_00475ab0();

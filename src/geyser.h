@@ -2,11 +2,12 @@
 #define GEYSER_H
 
 #include "effectsmanager.h"
+#include "gmglobals.h"
 #include "particlepool.h"
 
 // Unit 0x4774e0 - 0x4780f0: cGeyserObject, a particle effect (the five-slot client interface of
 // particlepool.h) that throws up to 128 particles in a fountain. Eight of them are created up front
-// by cUnk0x477fd0 (effectsmanager.h, the effects manager's m_unk0x7c); the object factory "cGeyser"
+// by cEffectGeyser (effectsmanager.h, the effects manager's m_unk0x7c); the object factory "cGeyser"
 // (0x532f70) only starts the next free one from the description (0x477520).
 // Textures: game data\common\textures\geyser01.tga - geyser04.tga
 
@@ -81,7 +82,13 @@ class cRegisterGeyser : public cObjectFactory {
 public:
 	cRegisterGeyser(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x477520
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		char* desc = (char*) p_desc;
+		g_unk0x55449c->m_unk0x7c->FUN_004780b0((const Vector*) (desc + 0x34), (const int*) (desc + 0x44), *(float*) (desc + 0x40));
+		return (cObject*) 1;
+	}
 };
 
 #endif // GEYSER_H
