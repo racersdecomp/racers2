@@ -435,134 +435,6 @@ static const float k_unk0x53275c = 0.575f;
 // GLOBAL: LEGORACERS2 0x532760
 static const float k_unk0x532760 = 0.585f;
 
-// Slides the two preview sprites (the item that goes out and the one that comes in) along the
-// direction m_unk0x2744 (1 / 2 left / right, 3 / 4 down / up) and clips them to the frame. When the
-// time is up and a change is waiting, the next item takes over.
-// FUNCTION: LEGORACERS2 0x464d70
-void cCharacterBuilderManager::DrawPartOverlays(float p_time)
-{
-	sVec2 posA;
-	posA.m_x = 0.58f;
-	posA.m_y = k_unk0x532758 - (c_unk0x5326b8 * 0.25f) * 0.5f;
-	sVec2 posB = posA;
-	if (m_unk0x274c > p_time) {
-		m_unk0x274c = m_unk0x274c - p_time;
-		float f = m_unk0x274c * m_unk0x2754;
-		switch (m_unk0x2744) {
-		case 1:
-			posA.m_x = k_unk0x532750 - f * 0.245f;
-			posB.m_x = (1.0f - f) * 0.245f + posB.m_x;
-			break;
-		case 2:
-			posA.m_x = f * 0.245f + k_unk0x532750;
-			posB.m_x = posB.m_x - (1.0f - f) * 0.245f;
-			break;
-		case 4: {
-			float g = c_unk0x5326b8 * 0.25f;
-			float step = ((k_unk0x53274c - g) - (k_unk0x532758 - g * 0.5f)) + g;
-			posA.m_y = step * f + posA.m_y;
-			posB.m_y = posB.m_y - (1.0f - f) * step;
-			break;
-		}
-		case 3: {
-			float g = c_unk0x5326b8 * 0.25f;
-			float step = ((k_unk0x53274c - g) - (k_unk0x532758 - g * 0.5f)) + g;
-			posA.m_y = posA.m_y - step * f;
-			posB.m_y = (1.0f - f) * step + posB.m_y;
-			break;
-		}
-		}
-	}
-	else {
-		posB.m_x = 0.825f;
-	}
-	m_unk0x275c->SetPosition(&posA);
-	m_unk0x2760->SetPosition(&posB);
-	m_unk0x275c->SetTexturePage(m_unk0x2764);
-	m_unk0x2760->SetTexturePage(m_unk0x2768);
-	ClipOverlayToViewport(m_unk0x275c);
-	ClipOverlayToViewport(m_unk0x2760);
-	if (m_unk0x2758 > p_time) {
-		m_unk0x2758 = m_unk0x2758 - p_time;
-		if (m_unk0x2758 < p_time) {
-			m_unk0x2744 = m_unk0x2748;
-			m_unk0x274c = m_unk0x2750;
-			m_unk0x2768 = m_unk0x2764;
-			m_unk0x2754 = 1.0f / m_unk0x2750;
-			sMenuSelection selection;
-			m_unk0x410.GetCurrentSelection(&selection);
-			m_unk0x2764 = selection.m_unk0x0c;
-		}
-	}
-}
-
-// Fits one preview sprite into the frame: its position is clipped against the frame's edges (the
-// texture coordinates follow) or the sprite is hidden when it is completely outside.
-// FUNCTION: LEGORACERS2 0x464ff0
-void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
-{
-	float uv0[2];
-	float uv1[2];
-	float size[2];
-	float pos[2];
-	uv0[0] = 0.0f;
-	uv0[1] = 1.0f;
-	pos[0] = p_sprite->m_desc.m_rect[0].m_x;
-	pos[1] = p_sprite->m_desc.m_rect[0].m_y;
-	float height = c_unk0x5326b8 * 0.25f;
-	uv1[0] = 1.0f;
-	uv1[1] = 0.0f;
-	size[0] = 0.25f;
-	size[1] = height;
-	if (pos[0] < k_unk0x532760) {
-		float d = k_unk0x532760 - pos[0];
-		if (d > 0.25f) {
-			p_sprite->SetVisibility(0);
-			return;
-		}
-		uv0[0] = d * 4.0f;
-		size[0] = (1.0f - uv0[0]) * 0.25f;
-		pos[0] = pos[0] + d;
-	} else if (pos[0] > k_unk0x53275c) {
-		float d = pos[0] - k_unk0x53275c;
-		if (d > 0.25f) {
-			p_sprite->SetVisibility(0);
-			return;
-		}
-		uv1[0] = 1.0f - d * 4.0f;
-		size[0] = uv1[0] * 0.25f;
-	}
-	if (pos[1] < k_unk0x532740) {
-		float d = k_unk0x532740 - pos[1];
-		if (d > height) {
-			p_sprite->SetVisibility(0);
-			return;
-		}
-		uv0[1] = 1.0f - (1.0f / height) * d;
-		size[1] = size[1] * uv0[1];
-		pos[1] = pos[1] + d;
-		p_sprite->SetPosition((sVec2*) pos);
-		p_sprite->SetSize((sVec2*) size);
-		p_sprite->FUN_004b3000((sVec2*) uv0, (sVec2*) uv1, -1);
-		p_sprite->SetVisibility(1);
-		return;
-	} else {
-		float limit = k_unk0x53274c - height;
-		if (pos[1] > limit) {
-			float d = pos[1] - limit;
-			if (d > height) {
-				p_sprite->SetVisibility(0);
-				return;
-			}
-			uv1[1] = (1.0f / height) * d;
-			size[1] = (1.0f - uv1[1]) * size[1];
-		}
-	}
-	p_sprite->SetPosition((sVec2*) pos);
-	p_sprite->SetSize((sVec2*) size);
-	p_sprite->FUN_004b3000((sVec2*) uv0, (sVec2*) uv1, -1);
-	p_sprite->SetVisibility(1);
-}
 
 // FUNCTION: LEGORACERS2 0x464700
 void cCharacterBuilderManager::End()
@@ -769,6 +641,134 @@ void cCharacterBuilderManager::ReturnCamera()
 	}
 }
 
+// Slides the two preview sprites (the item that goes out and the one that comes in) along the
+// direction m_unk0x2744 (1 / 2 left / right, 3 / 4 down / up) and clips them to the frame. When the
+// time is up and a change is waiting, the next item takes over.
+// FUNCTION: LEGORACERS2 0x464d70
+void cCharacterBuilderManager::DrawPartOverlays(float p_time)
+{
+	sVec2 posA;
+	posA.m_x = 0.58f;
+	posA.m_y = k_unk0x532758 - (c_unk0x5326b8 * 0.25f) * 0.5f;
+	sVec2 posB = posA;
+	if (m_unk0x274c > p_time) {
+		m_unk0x274c = m_unk0x274c - p_time;
+		float f = m_unk0x274c * m_unk0x2754;
+		switch (m_unk0x2744) {
+		case 1:
+			posA.m_x = k_unk0x532750 - f * 0.245f;
+			posB.m_x = (1.0f - f) * 0.245f + posB.m_x;
+			break;
+		case 2:
+			posA.m_x = f * 0.245f + k_unk0x532750;
+			posB.m_x = posB.m_x - (1.0f - f) * 0.245f;
+			break;
+		case 4: {
+			float g = c_unk0x5326b8 * 0.25f;
+			float step = ((k_unk0x53274c - g) - (k_unk0x532758 - g * 0.5f)) + g;
+			posA.m_y = step * f + posA.m_y;
+			posB.m_y = posB.m_y - (1.0f - f) * step;
+			break;
+		}
+		case 3: {
+			float g = c_unk0x5326b8 * 0.25f;
+			float step = ((k_unk0x53274c - g) - (k_unk0x532758 - g * 0.5f)) + g;
+			posA.m_y = posA.m_y - step * f;
+			posB.m_y = (1.0f - f) * step + posB.m_y;
+			break;
+		}
+		}
+	}
+	else {
+		posB.m_x = 0.825f;
+	}
+	m_unk0x275c->SetPosition(&posA);
+	m_unk0x2760->SetPosition(&posB);
+	m_unk0x275c->SetTexturePage(m_unk0x2764);
+	m_unk0x2760->SetTexturePage(m_unk0x2768);
+	ClipOverlayToViewport(m_unk0x275c);
+	ClipOverlayToViewport(m_unk0x2760);
+	if (m_unk0x2758 > p_time) {
+		m_unk0x2758 = m_unk0x2758 - p_time;
+		if (m_unk0x2758 < p_time) {
+			m_unk0x2744 = m_unk0x2748;
+			m_unk0x274c = m_unk0x2750;
+			m_unk0x2768 = m_unk0x2764;
+			m_unk0x2754 = 1.0f / m_unk0x2750;
+			sMenuSelection selection;
+			m_unk0x410.GetCurrentSelection(&selection);
+			m_unk0x2764 = selection.m_unk0x0c;
+		}
+	}
+}
+
+// Fits one preview sprite into the frame: its position is clipped against the frame's edges (the
+// texture coordinates follow) or the sprite is hidden when it is completely outside.
+// FUNCTION: LEGORACERS2 0x464ff0
+void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
+{
+	float uv0[2];
+	float uv1[2];
+	float size[2];
+	float pos[2];
+	uv0[0] = 0.0f;
+	uv0[1] = 1.0f;
+	pos[0] = p_sprite->m_desc.m_rect[0].m_x;
+	pos[1] = p_sprite->m_desc.m_rect[0].m_y;
+	float height = c_unk0x5326b8 * 0.25f;
+	uv1[0] = 1.0f;
+	uv1[1] = 0.0f;
+	size[0] = 0.25f;
+	size[1] = height;
+	if (pos[0] < k_unk0x532760) {
+		float d = k_unk0x532760 - pos[0];
+		if (d > 0.25f) {
+			p_sprite->SetVisibility(0);
+			return;
+		}
+		uv0[0] = d * 4.0f;
+		size[0] = (1.0f - uv0[0]) * 0.25f;
+		pos[0] = pos[0] + d;
+	} else if (pos[0] > k_unk0x53275c) {
+		float d = pos[0] - k_unk0x53275c;
+		if (d > 0.25f) {
+			p_sprite->SetVisibility(0);
+			return;
+		}
+		uv1[0] = 1.0f - d * 4.0f;
+		size[0] = uv1[0] * 0.25f;
+	}
+	if (pos[1] < k_unk0x532740) {
+		float d = k_unk0x532740 - pos[1];
+		if (d > height) {
+			p_sprite->SetVisibility(0);
+			return;
+		}
+		uv0[1] = 1.0f - (1.0f / height) * d;
+		size[1] = size[1] * uv0[1];
+		pos[1] = pos[1] + d;
+		p_sprite->SetPosition((sVec2*) pos);
+		p_sprite->SetSize((sVec2*) size);
+		p_sprite->FUN_004b3000((sVec2*) uv0, (sVec2*) uv1, -1);
+		p_sprite->SetVisibility(1);
+		return;
+	} else {
+		float limit = k_unk0x53274c - height;
+		if (pos[1] > limit) {
+			float d = pos[1] - limit;
+			if (d > height) {
+				p_sprite->SetVisibility(0);
+				return;
+			}
+			uv1[1] = (1.0f / height) * d;
+			size[1] = (1.0f - uv1[1]) * size[1];
+		}
+	}
+	p_sprite->SetPosition((sVec2*) pos);
+	p_sprite->SetSize((sVec2*) size);
+	p_sprite->FUN_004b3000((sVec2*) uv0, (sVec2*) uv1, -1);
+	p_sprite->SetVisibility(1);
+}
 // GLOBAL: LEGORACERS2 0x532724
 static const float k_unk0x532724 = 0.1f;
 
@@ -779,37 +779,6 @@ void cCharacterBuilderManager::FUN_00465210(int p_a, int p_b)
 	m_unk0x2748 = p_a;
 	m_unk0x2750 = *(float*) &p_b;
 	m_unk0x27ac = 1;
-}
-
-// FUNCTION: LEGORACERS2 0x4653b0
-void cCharacterBuilderManager::ApplyBodyPart(sUnk0x4653b0Msg* p_msg)
-{
-	int v;
-	switch (p_msg->m_type) {
-	case 0:
-		v = m_unk0x2794 + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(v);
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickExpression(0);
-		m_unk0x279c = v;
-		m_unk0x27a8 = p_msg->m_value < 5;
-		return;
-	case 1:
-		v = m_unk0x2790 + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickHead(v);
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(m_unk0x279c);
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickExpression(0);
-		m_unk0x2798 = v;
-		return;
-	case 2:
-		v = m_unk0x2788 + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickTorso(v, 0);
-		m_unk0x27a0 = v;
-		return;
-	case 3:
-		v = m_unk0x278c + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickLegs(v);
-		m_unk0x27a4 = v;
-	}
 }
 
 extern const float c_unk0x5326c4; // 0x5326c4 (0.4), defined in scrollingmenu.cpp
@@ -864,4 +833,35 @@ int cCharacterBuilderManager::SelectBodyPart(sUnk0x4653b0Msg* p_msg)
 done:
 	g_unk0x554490->FUN_0045faf0(0, 2, -1.0f, m_unk0x04);
 	return result;
+}
+
+// FUNCTION: LEGORACERS2 0x4653b0
+void cCharacterBuilderManager::ApplyBodyPart(sUnk0x4653b0Msg* p_msg)
+{
+	int v;
+	switch (p_msg->m_type) {
+	case 0:
+		v = m_unk0x2794 + p_msg->m_value;
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(v);
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickExpression(0);
+		m_unk0x279c = v;
+		m_unk0x27a8 = p_msg->m_value < 5;
+		return;
+	case 1:
+		v = m_unk0x2790 + p_msg->m_value;
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickHead(v);
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(m_unk0x279c);
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickExpression(0);
+		m_unk0x2798 = v;
+		return;
+	case 2:
+		v = m_unk0x2788 + p_msg->m_value;
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickTorso(v, 0);
+		m_unk0x27a0 = v;
+		return;
+	case 3:
+		v = m_unk0x278c + p_msg->m_value;
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickLegs(v);
+		m_unk0x27a4 = v;
+	}
 }

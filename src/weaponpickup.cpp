@@ -1,6 +1,7 @@
 #include "pickupmanager.h"
 #include "generalmobile.h"
 #include "weaponpickup.h"
+#include "aisupervisor.h"
 #include "descinit.h"
 #include "engineconsts.h"
 #include <math.h>
@@ -280,6 +281,12 @@ void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 	rot.m_w = (float) sin(p_dt);
 	((cUnk0x54*) ((char*) m_child + 0x58))->SetPos(&pos);
 	((cPickupBodyView*) ((char*) m_child + 0x58))->VTable0x24(&rot);
+}
+
+// The AI manager frame hook (empty in the PC build: ret 8).
+// FUNCTION: LEGORACERS2 0x489970
+void cAIManager::FUN_00489970(void*, int)
+{
 }
 
 // FUNCTION: LEGORACERS2 0x489980
