@@ -464,7 +464,8 @@ void cEffectSkidmarks::VTable0x08()
 		cRendererDrawer* e = d;
 		int n = e->m_unk0x1c - 1;
 		int sh = d->m_unk0x14;
-		d->VTable0x00(4, 0, this, n << sh);
+		cUnk0x549dfc* renderer = gpRenderer;
+		((cRendererView*) renderer)->m_drawer->VTable0x00(4, 0, this, n << sh);
 	}
 }
 

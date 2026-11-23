@@ -763,7 +763,8 @@ void cWaterFall::Render()
 				detail = 0;
 			}
 
-			((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, detail);
+			cUnk0x549dfc* renderer = gpRenderer;
+			((cRenderer*) renderer)->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, detail);
 		}
 	}
 }

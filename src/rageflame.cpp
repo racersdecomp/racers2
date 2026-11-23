@@ -276,7 +276,8 @@ void cEffectFlameTrails::VTable0x08()
 	if (m_count > 0) {
 		cRageRenderer* sub = (cRageRenderer*) g_renderer->m_unk0x7c;
 		int mask = ((sub->m_unk0x1c - 1) << sub->m_unk0x14) - 1;
-		sub->VTable0x00(4, 0, this, mask);
+		cUnk0x549dfc* renderer = gpRenderer;
+		((cRageRenderer*) ((cRenderer*) renderer)->m_unk0x7c)->VTable0x00(4, 0, this, mask);
 	}
 }
 
