@@ -1,5 +1,5 @@
 #!/usr/bin/env python
-"""Extra dashboard datasets: exe_score, causes, checks, names, endgame (counts and plain-word plan text only;
+"""Extra dashboard datasets: exe_score, causes, checks, names, endgame, layout (counts and plain-word plan text only;
 the dashboard is PUBLIC: no game content, file names, class names, addresses, header values or import names).
 
   python tools/progress_extra.py [--build DIR] [--json reccmp.json] [--src DIR] [--selftest]     (needs tools/env.sh)
@@ -7,7 +7,7 @@ the dashboard is PUBLIC: no game content, file names, class names, addresses, he
 Runs tools/exe_score.py, tools/headline_audit.py, tools/diffsites.py --all and tools/counts.py on the build (default
 $LR2_BUILD / build; reccmp results from <build>/reccmp.json, which has the paired-thunk list beside it, else
 $LR2_SHARED/notes/reccmp.json), counts placeholder identifiers in src/, reads tools/rename_applied.tsv and
-tools/repair_ledger.tsv, and writes <progress out>/{exe_score,causes,checks,names,endgame}.json (progress_common.OUT,
+tools/repair_ledger.tsv, and writes <progress out>/{exe_score,causes,checks,names,endgame,layout}.json (progress_common.OUT,
 i.e. $LR2_SHARED/notes/progress). Reads summary.json there (run progress_data.py first; tools/postship.py does).
 Temp files go under <build>/progress_extra_tmp. tools/postship.py runs this after the other progress_*.py scripts.
 The plan steps (ENDGAME) and the cause wording (CAUSES) are hand-maintained here from notes/endgame_plan.md.
@@ -31,26 +31,24 @@ OUT = progress_common.OUT
 # PUBLIC TEXT: the ENDGAME plan list and the CAUSES wording below go to the public dashboard. Plain words only: no
 # worker tags, class names, file names or addresses.
 ENDGAME = [
-    ('Restore original names', 'done',
-     'Identifiers renamed to their original names in eight landings. No function lost its match. Names decide where the compiler '
-     'and linker place data, so this had to settle first.'),
-    ('Repair and correctness wave', 'active',
-     'Re-solve the data layouts the renames moved, and re-apply changes known to be right that were once reverted to '
-     'protect the score. A correct change now stays even when a neighbour drops from 100%; each drop is logged for repair.'),
-    ('Rewrite wrongly shaped functions', 'active',
-     'The largest share of the bytes left. One function at a time, read from the original listing, starting with a '
-     'cluster of floating-point functions.'),
-    ('Fix instruction-order differences', 'todo',
-     'Functions with the right instructions in a different order. Those the listing settles come first; the rest wait '
-     'for research into how the compiler breaks ties.'),
-    ('Clean up shared declarations', 'todo',
-     'Replace devices that exist only to force a match with the real declarations, and merge classes declared twice. '
-     'One change at a time, because a header change can move code in every file that includes it.'),
+    ('Matching flags and compiler setup', 'done',
+     'The build flags and compiler settings that decide how the code is laid out now match the original, so later steps are '
+     'measured against the right baseline.'),
+    ('Definition order and wrong-object fixes', 'active',
+     'Functions defined in a different order, or in a different source file, than the original move the whole address map. '
+     'Most of these are done; a small remainder and the functions whose position has no source lever are left.'),
+    ('Restore original names and clean up shared declarations', 'active',
+     'Identifiers get their original names and devices that exist only to force a match are replaced by the real '
+     'declarations. The rename and header window is in progress; a header change can move code in every file that includes '
+     'it, so these land one at a time.'),
+    ('Rewrite wrongly shaped functions and fix instruction order', 'active',
+     'Per-function work from the original listing: the largest share of the bytes left. Functions with the right '
+     'instructions in a different order wait for research into how the compiler breaks ties.'),
     ('Final layout solve', 'todo',
      'Once declarations stop changing, place code and data at the original addresses: declaration counts, variable '
      'order and link order solved as one system.'),
-    ('The tail', 'todo',
-     'Apply the tie-break research. Whatever still differs stays tested equivalent, backed by wider runtime tests.'),
+    ('The tail: equivalence and runtime', 'todo',
+     'Whatever still differs stays tested equivalent, backed by wider runtime tests inside the original game.'),
 ]
 CAUSES = [  # diffsites class -> plain words
     ('EXTRA', 'Different code shape: extra or missing instructions'),
@@ -160,6 +158,19 @@ def endgame_rows():
     return [{'order': i + 1, 'step': s_, 'status': st, 'detail': d} for i, (s_, st, d) in enumerate(ENDGAME)]
 
 
+def layout_rows(L):
+    """layoutscore --json (counts only) -> dashboard rows: {order, measure, value, total, unit}."""
+    c, d, i = L['code'], L['data'], L['init']
+    return [
+        {'order': 1, 'measure': 'Paired functions in the original order', 'value': c['in_original_order'], 'total': c['paired'], 'unit': ''},
+        {'order': 2, 'measure': 'Paired functions displaced from the original order', 'value': c['displaced'], 'total': c['paired'], 'unit': ''},
+        {'order': 3, 'measure': 'Uninitialised data short of the original size', 'value': max(0, d['.bss']['size_original'] - d['.bss']['size_ours']),
+         'total': d['.bss']['size_original'], 'unit': 'bytes'},
+        {'order': 4, 'measure': 'Extra start-up initialisers over the original', 'value': max(0, i['our_initialisers'] - i['original_initialisers']),
+         'total': i['original_initialisers'], 'unit': ''},
+    ]
+
+
 def dump(name, rows):
     json.dump(rows, open(os.path.join(OUT, name + '.json'), 'w'), indent=1)
     print(name, json.dumps(rows)[:300])
@@ -215,6 +226,12 @@ def main(argv):
     }])
     dump('names', names_rows(ph))
     dump('endgame', endgame_rows())
+    lj = os.path.join(tmp, 'layout.json')
+    run(os.path.join(T, 'layoutscore.py'), '--build', bdir, '--json', lj)
+    if os.path.exists(lj):
+        dump('layout', layout_rows(json.load(open(lj))))
+    else:
+        print('layout: layoutscore produced no json; dataset skipped')
     return 0
 
 
@@ -249,6 +266,9 @@ def selftest():
     er = endgame_rows()
     chk(len(er) == len(ENDGAME) and set(er[0]) == {'order', 'step', 'status', 'detail'}
         and {r['status'] for r in er} <= {'done', 'active', 'todo'}, 'endgame shape')
+    lr = layout_rows({'code': {'in_original_order': 5, 'paired': 8, 'displaced': 3},
+                      'data': {'.bss': {'size_original': 100, 'size_ours': 40}}, 'init': {'original_initialisers': 9, 'our_initialisers': 12}})
+    chk([r['value'] for r in lr] == [5, 3, 60, 3] and set(lr[0]) == {'order', 'measure', 'value', 'total', 'unit'}, 'layout shape')
     chk(placeholders(os.path.join(ROOT, 'src')).keys() == {k for k, _ in KINDS}, 'placeholder kinds')
     chk(os.path.exists(os.path.join(HERE, 'rename_applied.tsv')) and isinstance(applied(), dict) and ledger() >= 0, 'tsv readers')
     print('selftest: %d failures' % bad)

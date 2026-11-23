@@ -29,6 +29,24 @@ def load(name, default=None):
     return json.load(open(p)) if os.path.exists(p) else default
 
 
+def union_coverage():
+    """Number of distinct hooked functions that ran in any stored passing scenario run, or None when none are stored."""
+    d = os.path.join(SHARED, 'build-hook', 'rtcov')
+    hit = set()
+    found = False
+    for f in sorted(os.listdir(d)) if os.path.isdir(d) else []:
+        if not f.endswith('.json'):
+            continue
+        try:
+            rec = json.load(open(os.path.join(d, f)))
+        except ValueError:
+            continue
+        if rec.get('verdict') == 'pass':
+            found = True
+            hit.update(rec.get('hits', {}))
+    return len(hit) if found else None
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     fns = progress_common.game_functions()          # the same function set as every other dataset
@@ -61,6 +79,10 @@ def main():
     rt = load('runtime.json', [])
     rt = [r for r in rt if r.get('functions_hit') is not None and r.get('functions_hooked')]
     best = max(rt, key=lambda r: r['functions_hit']) if rt else None
+    # The row shows UNION coverage: functions that ran in at least one scenario (stored hit sets, one per scenario, newest
+    # passing run each) over the hooked count. The best single scenario (runtime.json) is the fallback and a lower bound.
+    union_hit = union_coverage()
+    hooked = max((r['functions_hooked'] for r in rt), default=0)
     pct = lambda a, b: round(100.0 * a / b, 1) if b else None
     phases = [
         ('Unpack the disc and reproduce the original compiler', 'done', 100.0,
@@ -70,9 +92,10 @@ def main():
          % (written, ver.get(6, 0))),
         ('Check each function against the original', 'active', pct(exact + eq, written),
          'Share of written functions that are byte-identical or tested equivalent under emulation'),
-        ('Run our code inside the original game', 'active', pct(best['functions_hit'], best['functions_hooked']) if best else None,
-         ('Share of our hooked functions that have actually executed, in the test run that reached the most code (%s)'
-          % best['scenario']) if best
+        ('Run our code inside the original game', 'active',
+         pct(union_hit, hooked) if union_hit and hooked else (pct(best['functions_hit'], best['functions_hooked']) if best else None),
+         'Share of our hooked functions that have executed in at least one of the test runs (all runs combined); '
+         'the single run that reached the most code is lower' if union_hit and hooked
          else 'Our functions swapped into the running game; share that have actually executed'),
         ('Boot a build made only from our source', 'done', 100.0,
          'The rebuilt exe runs on its own: window, intro, main menu and a scripted arcade race, compared frame by frame with the original'),
