@@ -1,10 +1,6 @@
 # b272 expected drops (layout stage 4a: definitions moved to the original's unit; format tools/expected_drops.py)
 # address	old	mechanism	evidence of correctness
-# batch 1: cTypeId::cTypeId (0x401410) stubs.cpp -> carbuilder.cpp. The original's address lies inside carbuilder's unit
-# (0x401010..0x403880, after cBrickManager::InitialiseObject 0x4011b0); moving it changes the ICF survivor population
-# (rule L3), so two 2-original fold pairs flip which original pairs with our one survivor (code unchanged, net 0).
-0x5000c0	100	ICF pairing flip: our one survivor of {0x4bcef0, 0x5000c0} (identical bodies) now pairs with 0x4bcef0 (None -> 100)	cTypeId ctor at 0x401410 is in carbuilder's address range (layout_rules.md appendix A, class iii)
-0x4c1d00	100	ICF pairing flip: our one survivor of {0x4ac0e0, 0x4c1d00} (xor eax,eax; ret 0x18) now pairs with 0x4ac0e0 (None -> 100)	same move as above
-vtable 0x5373c8	100	slot 0x5000c0 now unpaired (pairing flip above); 100 -> 95.2	same move as above
-vtable 0x52fb44	83.3	fold-group survivor changed for 0x416b80 (cLeagueTracks::VTable0x04 now in a 10-member group); 83 -> 67	same move as above
-vtable 0x53648c	53.8	slot 0x4c1d00 now unpaired (pairing flip above); 54 -> 46	same move as above
+# Batches 1-5 merged with integration 76ec81f6: scores identical to integration's cached build (at100 5593 = 5593), so the
+# batch-1 ICF pairing-flip rows no longer drop. Only the two ancestor-high-water vtables remain (integration's own state).
+vtable 0x531604	100	carried from lay5 (175117, /O2 ICF, already in tools/repair_ledger.tsv): vtable high-water check still flags it on later branches; not caused by this branch (integration 76ec81f6 cached reccmp has it at 95.45% too)	slots follow the function rows above; /O2 = /Ox /Gf + /Gy (VC6 docs); original has no unreferenced game functions, cross-unit ICF folds (mech/berg 0x43e710, rain/snow 0x46d6f0, Xiph ilog2 copies) and Xiph code calls the game ret 0x479030
+vtable 0x5366d0	100	carried from lay5 (175117, /O2 ICF, already in tools/repair_ledger.tsv): vtable high-water check still flags it on later branches; not caused by this branch (integration 76ec81f6 cached reccmp has it at 95.45% too)	slots follow the function rows above; /O2 = /Ox /Gf + /Gy (VC6 docs); original has no unreferenced game functions, cross-unit ICF folds (mech/berg 0x43e710, rain/snow 0x46d6f0, Xiph ilog2 copies) and Xiph code calls the game ret 0x479030
