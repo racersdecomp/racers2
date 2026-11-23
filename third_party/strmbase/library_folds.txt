@@ -51,7 +51,7 @@
 0x40ec90 ?GetDisplayMode@cApplication@@UAEPAUsDisplayMode@@XZ FOLDED   # 2 members
 0x40f3a0 ??_EcStartLightsManager@@UAEPAXI@Z FOLDED   # 2 members
 0x410390 ??_EcStartOfRace@@UAEPAXI@Z FOLDED   # 2 members
-0x416b80 ?VTable0x04@cLeagueTracks@@UAEXPAUcFont@@@Z FOLDED   # 2 members
+0x416b80 ?VTable0x04@cDial@@UAEXPAUcFont@@@Z FOLDED   # 7 members
 0x41c400 ??_EcMenuManager@@UAEPAXI@Z FOLDED   # 2 members
 0x427070 ??_EcSecondaryManager@@UAEPAXI@Z FOLDED   # 2 members
 0x42a330 ??_EcDirectionalLight@@UAEPAXI@Z FOLDED   # 6 members
@@ -98,7 +98,7 @@
 0x478f60 ??_EcSecondaryEffectsManager@@UAEPAXI@Z FOLDED   # 2 members
 0x47aed0 ??_EcWave@@UAEPAXI@Z FOLDED   # 14 members
 0x47e330 ??_EcTriggerManager@@UAEPAXI@Z FOLDED   # 2 members
-0x47f080 ??_EcCutscene@@UAEPAXI@Z FOLDED   # 2 members
+0x47f080 ??_EcEventList@@UAEPAXI@Z FOLDED   # 2 members
 0x483ae0 ??_EcWeaponCorkScrew@@UAEPAXI@Z FOLDED   # 2 members
 0x485f90 ?ShutDownObject@cWeaponIcespikes@@UAEXXZ FOLDED   # 2 members
 0x486a70 ?GetPinCount@CBaseRenderer@@UAEHXZ FOLDED   # 3 members
@@ -150,7 +150,7 @@
 0x4ba140 ??_EcCamera@@UAEPAXI@Z FOLDED   # 2 members
 0x4bc000 ??_EcCheckPointSupervisor@@UAEPAXI@Z FOLDED   # 2 members
 0x4bcd80 ??_EcAwardDisplay@@WFI@AEPAXI@Z FOLDED   # 5 members
-0x4bcef0 ?ShutDownObject@cGeneralMobile@@UAEXXZ FOLDED   # 3 members
+0x4bcef0 ?ShutDownObject@cGeneralMobile@@UAEXXZ FOLDED   # 2 members
 0x4c18c0 ??_EcLapTimer@@UAEPAXI@Z FOLDED   # 2 members
 0x4c1ce0 ??_EcUnk0x53648c@@UAEPAXI@Z FOLDED   # 4 members
 0x4c1d00 ?VTable0x08@cUnk0x53648c@@UAEHHHHHHH@Z FOLDED   # 2 members

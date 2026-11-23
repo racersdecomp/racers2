@@ -59,6 +59,13 @@ extern sTextBoxVoiceSet g_textBoxVoices[];
 struct sFeColour; // frontend.h
 extern sFeColour NiceRedColour; // text colour
 
+// Voice mode of a text box (PS2 Text Box.h).
+enum eTextBoxJibberFlags {
+	tTextBoxJibberFlagNormal = 0,
+	tTextBoxJibberFlagNoJibber = 1,
+	tTextBoxJibberFlagAngry = 2
+};
+
 // Speaker ids 0x3d / 0x3e are the two players ("~~1UP" / "~~2UP"); their icon and voice come from
 // the player slot.
 // SIZE 0x18e0
@@ -74,7 +81,7 @@ public:
 	void ShutDownObject();           // slot 7: shut down
 	virtual int VTable0x50();      // size of the object
 
-	void Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_size, int p_speaker, int p_mode,
+	void Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_size, int p_speaker, eTextBoxJibberFlags p_mode,
 					  int p_maxLines, int p_player);                          // show a text
 	void End();                                                      // hide (not in this unit's scope)
 	float SplitUpText(const wchar_t* p_text, float* p_width);                // lay out; returns the height
@@ -90,7 +97,7 @@ public:
 	int m_active;                        // 0x58
 	int m_speaker;                       // 0x5c index into g_textBoxSpeakers
 	int m_done;                          // 0x60
-	int m_mode;                          // 0x64 1: silent, 2: warrior voice
+	eTextBoxJibberFlags m_mode;          // 0x64 1: silent, 2: warrior voice
 	int m_player;                        // 0x68 player index for "XXX" (name) and the control texts
 	float m_speed;                       // 0x6c
 	cSoundVoice* m_voice;                // 0x70
@@ -122,7 +129,7 @@ public:
 	virtual int VTable0x50();               // size of the object
 
 	// The speech bubble calls of the voice player (voiceplayer.cpp; stubs in stubs_ui.cpp).
-	cTextBox* StartTextBox(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, int p_unk, int p_mode, int p_arg);
+	cTextBox* StartTextBox(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg);
 	void FUN_00439030();
 	void FUN_00439040(float p_speed);
 	void FUN_00439050(float p_speed);

@@ -302,6 +302,16 @@ int cSkeleton::VTable0x20()
 	return 1;
 }
 
+// FUNCTION: LEGORACERS2 0x4c26c0
+int cSkeleton::VTable0x24()
+{
+	if (!(m_unk0x18c & 0x400)) {
+		return StandardPreparePhysics();
+	}
+
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4c26e0
 void cSkeleton::HeadOverride(int p_a)
 {
@@ -317,16 +327,6 @@ void cSkeleton::HeadOverride(int p_a)
 		}
 		m_unk0x1b4 = 0;
 	}
-}
-
-// FUNCTION: LEGORACERS2 0x4c26c0
-int cSkeleton::VTable0x24()
-{
-	if (!(m_unk0x18c & 0x400)) {
-		return StandardPreparePhysics();
-	}
-
-	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4c2770

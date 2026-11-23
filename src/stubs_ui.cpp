@@ -25,12 +25,6 @@
 #include "hud.h"
 #include "frontend.h"
 
-// FUNCTION: LEGORACERS2 0x438e50
-cTextBoxManager::cTextBoxManager(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
-{
-	m_boxes[0] = 0;
-}
-
 // g_cheatSwitch (0x53ecc8) is defined in cheatinput.cpp, right after the sequence table.
 
 // GLOBAL: LEGORACERS2 0x53ec84
@@ -228,11 +222,5 @@ const char* g_unk0x53eecc = "Saved Games";
 
 // GLOBAL: LEGORACERS2 0x53eed0
 const char* g_unk0x53eed0 = "GameSave";
-
-// FUNCTION: LEGORACERS2 0x409180
-int cLegoUniqueBlocks::VTable0x50()
-{
-	return sizeof(*this);
-}
 
 

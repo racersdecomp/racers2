@@ -104,6 +104,54 @@ void cWheelTrack::FUN_00479f30(float p_width, const Vector* p_pos, int p_unused,
 	m_index = p_skid->FUN_0047a770();
 }
 
+// A texture coordinate pair built in place (the original builds each one in a stack temporary).
+struct sSkidUVC : public sSkidUV {
+	sSkidUVC(float p_u, float p_v)
+	{
+		m_u = p_u;
+		m_v = p_v;
+	}
+};
+
+// FUNCTION: LEGORACERS2 0x47a000
+int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid)
+{
+	Vector delta;
+	Vector side;
+	p_quad->m_id = m_index;
+	if (!CalculateDirections(p_pos, p_dir, &side, &delta)) {
+		return 0;
+	}
+	float len = delta.FUN_inline_LengthSqZyx();
+	float scale = p_skid->FUN_0047a990();
+	len = (float) sqrt(len);
+	float t = len / m_width * scale + m_age;
+	p_quad->m_pos[0] = m_a;
+	p_quad->m_pos[1] = m_b;
+	p_quad->m_pos[2] = *p_pos;
+	p_quad->m_pos[3] = *p_pos;
+	p_quad->m_pos[2] -= side;
+	p_quad->m_pos[3] += side;
+	p_quad->m_color[0] = *(unsigned int*) &m_color;
+	p_quad->m_color[1] = *(unsigned int*) &m_color;
+	p_quad->m_color[2] = *p_color;
+	p_quad->m_color[3] = *p_color;
+	p_quad->m_uv[0] = sSkidUVC(0.0f, m_age);
+	p_quad->m_uv[1] = sSkidUVC(1.0f, m_age);
+	p_quad->m_uv[2] = sSkidUVC(0.0f, t);
+	p_quad->m_uv[3] = sSkidUVC(1.0f, t);
+	if ((p_skid->m_flags & 3) == 0) {
+		m_b = p_quad->m_pos[3];
+		m_a = p_quad->m_pos[2];
+		*(unsigned int*) &m_color = p_quad->m_color[2];
+		m_age = t;
+		m_index = p_skid->FUN_0047a770();
+		return 1;
+	}
+	p_quad->m_id = m_index;
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x47a200
 void cWheelTrack::FUN_0047a200()
 {
@@ -315,6 +363,32 @@ void cEffectSkidmarks::Initialise()
 	FUN_inline_SkidRenderer()->VTable0x48((cRenderGroup*) m_mesh);
 }
 
+// FUNCTION: LEGORACERS2 0x47a6d0
+void cEffectSkidmarks::VTable0x10()
+{
+	if (!IsInitialised()) {
+		Fatal("Skidmark Effect already shut down.");
+	}
+	cRenderGroup* mesh = (cRenderGroup*) m_mesh; // the skid mesh is a model mesh (0x4a7cc0 destructor)
+	delete mesh;
+	m_mesh = 0;
+	switch (m_type) {
+	case tTyreSkidmarks:
+		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
+		break;
+	case tCorkScrewTrail:
+		((cRendererView*) gpRenderer)->UnloadTexture(m_tex2, 1);
+		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
+		break;
+	case tIceCracks:
+		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
+		break;
+	}
+	((cRendererView*) gpRenderer)->UnloadMaterial(m_tex);
+	delete WheelTracks;
+	WheelTracks = 0;
+}
+
 // FUNCTION: LEGORACERS2 0x47a770
 int cEffectSkidmarks::FUN_0047a770()
 {
@@ -350,6 +424,21 @@ int cEffectSkidmarks::FUN_0047a810()
 	return n;
 }
 
+// FUNCTION: LEGORACERS2 0x47a820
+void cEffectSkidmarks::AddSkidmark(int p_index, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color)
+{
+	sSkidQuad quad;
+	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 5 && p_index >= 0) {
+		if (WheelTracks[p_index].GenerateStrip(&quad, p_pos, p_dir, p_color, this)) {
+			if (quad.FUN_00479bc0(m_mesh)) {
+				int n = FUN_0047a810();
+				m_mesh->m_count = (unsigned short) (n * 2);
+				m_mesh->m_unk0x02 = (unsigned short) (n << 2);
+			}
+		}
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x47a8a0
 void cEffectSkidmarks::CloseSkidmark(int* p_index)
 {
@@ -364,115 +453,6 @@ int cEffectSkidmarks::VTable0x04()
 {
 	m_flags++;
 	return 1;
-}
-
-// FUNCTION: LEGORACERS2 0x47a990
-float cEffectSkidmarks::FUN_0047a990()
-{
-	switch (m_type) {
-	case tTyreSkidmarks:
-		return 4.0f;
-	case tCorkScrewTrail:
-		return 4.0f;
-	case tIceCracks:
-		return 1.0f;
-	}
-	return 1.0f;
-}
-
-// FUNCTION: LEGORACERS2 0x47a9b0
-int cEffectSkidmarks::IsInitialised()
-{
-	return WheelTracks != 0;
-}
-
-// A texture coordinate pair built in place (the original builds each one in a stack temporary).
-struct sSkidUVC : public sSkidUV {
-	sSkidUVC(float p_u, float p_v)
-	{
-		m_u = p_u;
-		m_v = p_v;
-	}
-};
-
-// FUNCTION: LEGORACERS2 0x47a000
-int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid)
-{
-	Vector delta;
-	Vector side;
-	p_quad->m_id = m_index;
-	if (!CalculateDirections(p_pos, p_dir, &side, &delta)) {
-		return 0;
-	}
-	float len = delta.FUN_inline_LengthSqZyx();
-	float scale = p_skid->FUN_0047a990();
-	len = (float) sqrt(len);
-	float t = len / m_width * scale + m_age;
-	p_quad->m_pos[0] = m_a;
-	p_quad->m_pos[1] = m_b;
-	p_quad->m_pos[2] = *p_pos;
-	p_quad->m_pos[3] = *p_pos;
-	p_quad->m_pos[2] -= side;
-	p_quad->m_pos[3] += side;
-	p_quad->m_color[0] = *(unsigned int*) &m_color;
-	p_quad->m_color[1] = *(unsigned int*) &m_color;
-	p_quad->m_color[2] = *p_color;
-	p_quad->m_color[3] = *p_color;
-	p_quad->m_uv[0] = sSkidUVC(0.0f, m_age);
-	p_quad->m_uv[1] = sSkidUVC(1.0f, m_age);
-	p_quad->m_uv[2] = sSkidUVC(0.0f, t);
-	p_quad->m_uv[3] = sSkidUVC(1.0f, t);
-	if ((p_skid->m_flags & 3) == 0) {
-		m_b = p_quad->m_pos[3];
-		m_a = p_quad->m_pos[2];
-		*(unsigned int*) &m_color = p_quad->m_color[2];
-		m_age = t;
-		m_index = p_skid->FUN_0047a770();
-		return 1;
-	}
-	p_quad->m_id = m_index;
-	return 1;
-}
-
-// FUNCTION: LEGORACERS2 0x47a6d0
-void cEffectSkidmarks::VTable0x10()
-{
-	if (!IsInitialised()) {
-		Fatal("Skidmark Effect already shut down.");
-	}
-	cRenderGroup* mesh = (cRenderGroup*) m_mesh; // the skid mesh is a model mesh (0x4a7cc0 destructor)
-	delete mesh;
-	m_mesh = 0;
-	switch (m_type) {
-	case tTyreSkidmarks:
-		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
-		break;
-	case tCorkScrewTrail:
-		((cRendererView*) gpRenderer)->UnloadTexture(m_tex2, 1);
-		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
-		break;
-	case tIceCracks:
-		((cRendererView*) gpRenderer)->UnloadTexture(m_tex1, 1);
-		break;
-	}
-	((cRendererView*) gpRenderer)->UnloadMaterial(m_tex);
-	delete WheelTracks;
-	WheelTracks = 0;
-}
-
-// FUNCTION: LEGORACERS2 0x47a820
-void cEffectSkidmarks::AddSkidmark(int p_index, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color)
-{
-	sSkidQuad quad;
-	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 5 && p_index >= 0) {
-		if (WheelTracks[p_index].GenerateStrip(&quad, p_pos, p_dir, p_color, this)) {
-			if (quad.FUN_00479bc0(m_mesh)) {
-				int n = FUN_0047a810();
-				m_mesh->m_count = (unsigned short) (n * 2);
-				m_mesh->m_unk0x02 = (unsigned short) (n << 2);
-			}
-		}
-	}
 }
 
 // FUNCTION: LEGORACERS2 0x47a8e0
@@ -500,4 +480,24 @@ void cEffectSkidmarks::VTable0x0c(int)
 		r[0x12] = 6;
 		FUN_inline_SetStageTex(&m_mesh->m_layers.m_layers[0], m_tex1);
 	}
+}
+
+// FUNCTION: LEGORACERS2 0x47a990
+float cEffectSkidmarks::FUN_0047a990()
+{
+	switch (m_type) {
+	case tTyreSkidmarks:
+		return 4.0f;
+	case tCorkScrewTrail:
+		return 4.0f;
+	case tIceCracks:
+		return 1.0f;
+	}
+	return 1.0f;
+}
+
+// FUNCTION: LEGORACERS2 0x47a9b0
+int cEffectSkidmarks::IsInitialised()
+{
+	return WheelTracks != 0;
 }
