@@ -71,9 +71,8 @@ lr2_src_options("${LR2_SRC_DIR}")
 target_link_directories(lr2 PRIVATE "${DX8SDK_DIR}/lib")
 # Import DLL order follows the order the import libraries are searched (lay12, MEASURED by relinks): the original's
 # import table is kernel32, shfolder, user32, advapi32, ole32, gdi32, winmm, d3d8, dinput8, dsound.
-target_link_libraries(lr2 PRIVATE kernel32)
-lr2_shfolder_import(lr2 "${CMAKE_SOURCE_DIR}" "${CMAKE_BINARY_DIR}")
-target_link_libraries(lr2 PRIVATE user32 advapi32 ole32 gdi32 winmm d3d8 dinput8 dsound strmiids)
+lr2_win32_import_libs(lr2 "${CMAKE_SOURCE_DIR}" "${DX8SDK_DIR}" "${CMAKE_BINARY_DIR}")
+target_link_libraries(lr2 PRIVATE d3d8 dinput8 dsound strmiids)
 # The original was linked without /debug, i.e. with LINK 6.00's default /OPT:REF, which implies /OPT:ICF.
 # /debug (needed for reccmp's PDB) would switch both off, so they are given explicitly.
 set(LR2_LINKOPT "/OPT:REF /OPT:ICF" CACHE STRING "Linker /OPT flags (for experiments)")
