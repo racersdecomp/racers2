@@ -16,6 +16,10 @@ public:
 // VTABLE: LEGORACERS2 0x53709c
 class cPS2PlatformSpecificAccelerator : public cUnk0x5370a4 {
 public:
+	// Declared in-class (the PS2 map has it multidef): the original emits ??_G (0x4f5da0) before the atexit
+	// function of the local static in GetPlatformSpecificAccelerator (0x4f5dc0); the implicit one comes after it.
+	~cPS2PlatformSpecificAccelerator() {}
+
 	virtual int VTable0x04(cRenderSkin* p_skin); // 0x4f5dd0: skin the vertices and copy them into the meshes
 };
 
