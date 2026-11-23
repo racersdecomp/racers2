@@ -543,6 +543,7 @@ struct sCounterPair {
 class cUnk0x245e8 {
 public:
 	cUnk0x245e8() : m_unk0x00(0), m_unk0x04(0) {}
+	~cUnk0x245e8(); // the shared empty function 0x479030 (display.cpp)
 
 	void FUN_004dd240(sDisplayStats* p_out);
 
@@ -719,10 +720,8 @@ public:
 class cDisplay : public cDisplayBase {
 public:
 	cDisplay();           // 0x4ab9e0
-	static void FUN_004ab470(); // 0x4ab470: the destructor body over g_display (atexit target, no this)
-	// The global g_display registers its destructor with atexit (0x4ab460); in the original that
-	// function is 0x4ab470 itself (the inlined destructor over the global).
-	~cDisplay() { FUN_004ab470(); }
+	// No destructor of its own: the compiler's teardown of g_display (0x4ab470, registered with atexit
+	// by 0x4ab460) runs the member arrays' destructors (d3dbuffer.h, defined in display.cpp).
 
 	virtual int Init();                                                 // 0x000: 0x4ac130
 	virtual void Shutdown();                                            // 0x004: 0x4ad060

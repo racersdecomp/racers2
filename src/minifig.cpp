@@ -727,15 +727,14 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 	m_unk0x138 = p_time + m_unk0x138;
 	if (m_unk0x138 <= g_mfQuarter) {
 		float blend = m_unk0x138 * g_unkInvQuarter;
-		float weight; // match-only: the weight passes through a stack slot
+		float weight;
 		if (m_unk0x144 == 1) {
 			weight = blend;
-			anim->SetManualBlend(weight);
 		}
 		else {
 			weight = 1.0f - blend;
-			anim->SetManualBlend(weight);
 		}
+		anim->SetManualBlend(weight);
 	}
 	else if (m_unk0x138 < m_unk0x13c) {
 		const char* name = m_unk0x140;
