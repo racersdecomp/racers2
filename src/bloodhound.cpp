@@ -190,11 +190,14 @@ void cWeaponBloodhound::InitialiseObject()
 	bytes[1] = byte;
 	bytes[2] = byte;
 	unsigned int colour = *(unsigned int*) bytes;
+	sVec2 uv0(0.0f, 1.0f);
+	sVec2 uv1(1.0f, 1.0f);
+	sVec2 uv2(1.0f, 0.0f);
 	for (i = 0; i < 8; i++) {
 		sBhQuad* q = &m_unk0x1f8[i];
-		q->m_v[0].m_uv = sVec2(0.0f, 1.0f);
-		q->m_v[1].m_uv = sVec2(1.0f, 1.0f);
-		q->m_v[2].m_uv = sVec2(1.0f, 0.0f);
+		q->m_v[0].m_uv = uv0;
+		q->m_v[1].m_uv = uv1;
+		q->m_v[2].m_uv = uv2;
 		q->m_unk0x04 = 2;
 		q->m_v[0].m_col = colour;
 		q->m_v[1].m_col = colour;

@@ -506,10 +506,7 @@ int cNetwork::FUN_004b1fa0(int p_provider, int p_count, char** p_values)
 			break;
 		case 4:
 		case 5:
-			// match-only: the original's jump table has entries for 4 and 5 that reach the loop
-			// end; their bodies left no code (a dead store reproduces that, an empty case is dropped).
-			value = 0;
-			break;
+			continue;
 		}
 	}
 	return 1;

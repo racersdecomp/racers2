@@ -8,10 +8,8 @@
 // FUNCTION: LEGORACERS2 0x479bc0
 int sSkidQuad::FUN_00479bc0(sSkidMesh* p_mesh)
 {
-	float dx = m_pos[3].m_x - m_pos[0].m_x;
-	float dy = m_pos[3].m_y - m_pos[0].m_y;
-	float dz = m_pos[3].m_z - m_pos[0].m_z;
-	if (dx * dx + dy * dy + dz * dz < 0.0001f) {
+	Vector d = FUN_inline_Vec3(m_pos[3].m_x - m_pos[0].m_x, m_pos[3].m_y - m_pos[0].m_y, m_pos[3].m_z - m_pos[0].m_z);
+	if (d.FUN_inline_LengthSq() < 0.0001f) {
 		return 0;
 	}
 

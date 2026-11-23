@@ -20,9 +20,7 @@ void cSpotLightLinker::InitialiseObject()
 	else {
 		m_unk0x74 = (cSpotLight*) FUN_004a37f0(&m_unk0x58, 1, 0);
 		m_unk0x70 = (cUnk0x4d1d90*) m_parent;
-		float length = m_unk0x70->m_length;
-		m_unk0x78 = length;
-		m_unk0x80 = length * m_unk0x84 * 0.01f;
+		SetLength(m_unk0x70->m_length);
 	}
 }
 
