@@ -640,48 +640,6 @@ void cAIQuad::MakeModel()
 	FUN_inline_FreeSource(source);
 }
 
-// FUNCTION: LEGORACERS2 0x4b5f10
-void sVertexSource::Setup(unsigned int p_flags, short p_count, int p_texCount, int p_align)
-{
-	m_stride = 0;
-	m_numVertices = p_count;
-	m_texCount = p_texCount;
-	m_format = p_flags;
-	if (p_flags & 1) {
-		m_positionOffset = 0;
-		m_stride = 12;
-	}
-
-	unsigned int mask = ~(p_align - 1);
-	m_stride = (p_align - 1 + m_stride) & mask;
-	if (p_flags & 2) {
-		m_normalOffset = m_stride;
-		m_stride = m_stride + 12;
-	}
-
-	m_stride = (p_align - 1 + m_stride) & mask;
-	if (p_align == 16) {
-		if (p_flags & 0x14) {
-			m_diffuseOffset = m_stride - 4;
-		}
-	}
-	else {
-		if (p_flags & 0x14) {
-			m_diffuseOffset = m_stride;
-			m_stride = m_stride + 4;
-		}
-
-		m_stride = (p_align - 1 + m_stride) & mask;
-	}
-
-	if ((p_flags & 8) && p_texCount > 0) {
-		m_texCoordOffset = m_stride;
-		m_stride = m_stride + p_texCount * 8;
-	}
-
-	m_stride = (p_align - 1 + m_stride) & mask;
-}
-
 // ---------------------------------------------------------------------------
 // cAISupervisor
 // ---------------------------------------------------------------------------

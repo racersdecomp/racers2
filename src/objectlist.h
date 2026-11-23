@@ -6,6 +6,8 @@
 // Set of up to 256 bits. The name is a guess.
 class cLayerMask {
 public:
+	cLayerMask() {}
+	cLayerMask(unsigned char p_layer); // PS2 multidef (cReverbArea.cpp): one bit, or all bits for 0xfc
 	int IsLayerOn(unsigned char p_bit);
 	void FlipLayer(unsigned char p_bit);
 
