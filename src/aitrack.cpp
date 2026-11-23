@@ -350,10 +350,9 @@ int cKillSphereSupervisor::TestPosition(float* p_pos)
 		cKillSphere* s = m_spheres[i];
 		if (s) {
 			Vector d = *(Vector*) p_pos;
-			d.m_x = d.m_x - s->m_pos.m_x;
-			d.m_y = d.m_y - s->m_pos.m_y;
-			d.m_z = d.m_z - s->m_pos.m_z;
-			if (d.FUN_inline_LengthSqZyx() < s->m_radiusSq) {
+			d -= s->m_pos;
+			float distSq = d.FUN_inline_LengthSqZyx();
+			if (distSq < s->m_radiusSq) {
 				found = 1;
 			}
 		}
