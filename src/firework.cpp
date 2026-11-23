@@ -41,14 +41,6 @@ cRegisterFireWork fireWorkFactory = cRegisterFireWork("cFireWork");
 // GLOBAL: LEGORACERS2 0x5475d0
 cObjectFactory* g_unk0x5475d0 = &fireWorkFactory;
 
-// FUNCTION: LEGORACERS2 0x474300
-cObject* cRegisterFireWork::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	char* desc = (char*) p_desc;
-	g_unk0x55449c->m_unk0x80->FUN_00475b40((Vector*) (desc + 0x34), *(float*) (desc + 0x40));
-	return (cObject*) 1;
-}
-
 // FUNCTION: LEGORACERS2 0x474330
 cFireWork::cFireWork()
 {

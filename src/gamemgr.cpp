@@ -9,6 +9,7 @@
 #include "attractmode.h"
 #include "cinematicmanager.h"
 #include "effectsmanager.h"
+#include "firework.h"
 #include "rageflame.h"
 #include "aisupervisor.h"
 #include "bonusgame.h"
