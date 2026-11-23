@@ -9,11 +9,11 @@
 // GLOBAL: LEGORACERS2 0x5382c8
 static const GUID g_iidDirectSoundNotify = {0xb0210783, 0x89cd, 0x11d0, {0xaf, 0x08, 0x00, 0xa0, 0xc9, 0x25, 0xcd, 0x16}};
 
-static DWORD __stdcall FUN_004f1340(cWavStream* p_stream, void* p_unused);
+DWORD __stdcall FUN_004f1340(cWavStream* p_stream, void* p_unused);
 
 // Thread entry point.
 // FUNCTION: LEGORACERS2 0x4f1320
-static DWORD __stdcall FUN_004f1320(void* p_param)
+DWORD __stdcall FUN_004f1320(void* p_param)
 {
 	if (p_param) {
 		return FUN_004f1340((cWavStream*) p_param, p_param);
@@ -24,7 +24,7 @@ static DWORD __stdcall FUN_004f1320(void* p_param)
 
 // Worker thread: wakes when a buffer segment has been played and refills it.
 // FUNCTION: LEGORACERS2 0x4f1340
-static DWORD __stdcall FUN_004f1340(cWavStream* p_stream, void* p_unused)
+DWORD __stdcall FUN_004f1340(cWavStream* p_stream, void* p_unused)
 {
 	int quit = 0;
 
