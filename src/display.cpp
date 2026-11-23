@@ -12,6 +12,7 @@
 #include "profile.h" // cUnk0x40b840
 #include "stubs.h"
 #include "window.h"
+#include "secondaryfxmanager.h"
 
 #include <new>
 #include <string.h>
@@ -71,56 +72,8 @@ extern const float g_unk0x53590c;
 
 // The thunk and the 2 pi initialiser at 0x4ab430 are compiler-generated (maths.h). 0x4ab440 /
 // 0x4ab450 / 0x4ab460 are the static initialiser and atexit registration of the display instance at
-// 0x58b140 (g_display above: constructed by cDisplay::cDisplay, destroyed through ~cDisplay ->
-// FUN_004ab470 registered with atexit); they are compiler-generated and not annotated.
-
-// The destructor of the display instance: a compiler-generated function over the global, so it has
-// no this pointer in the original. Releases the Direct3D index buffers and allocations, the vertex
-// buffers and the vertex buffer objects. The vtable stores of the original's inlined member
-// destructors are not reproduced. Static (no this): the CRT's atexit walker calls it with garbage ecx.
-// FUNCTION: LEGORACERS2 0x4ab470
-void cDisplay::FUN_004ab470()
-{
-	int i;
-
-	sD3DIndexBuffer* indexBuffer = &g_display.m_indexBuffers[5000];
-	i = 5000;
-	do {
-		indexBuffer--;
-		if (indexBuffer->m_alloc) {
-			indexBuffer->m_alloc->FUN_004ea3e0();
-			indexBuffer->m_alloc = 0;
-		}
-		indexBuffer->FUN_004e9f20();
-		indexBuffer->m_flags.m_bit0 = 0;
-		if (indexBuffer->m_type == 1 && indexBuffer->m_data) {
-			cMemorySystem::GetMemorySys()->Free(indexBuffer->m_data);
-			indexBuffer->m_data = 0;
-		}
-	} while (--i);
-
-	// The array destructor loops: a pointer walking down from the end and a separate counter.
-	sD3DVertexBuffer* entry = &g_display.m_vertexBuffers[0x80];
-	i = 0x80;
-	do {
-		entry--;
-		entry->FUN_004ea2f0();
-	} while (--i);
-
-	cVertexBuffer* vertexBuffer = &g_display.m_vertexBufferObjects[5000];
-	i = 5000;
-	do {
-		vertexBuffer--;
-		vertexBuffer->cVertexBuffer::FUN_004e9540();
-		sVertexBufferData* data = vertexBuffer; // the base's destructor (this ? this + 8 : 0)
-		if (data->m_owned && data->m_data) {
-			cMemorySystem* manager = cMemorySystem::GetMemorySys();
-			manager->Free(data->m_data);
-		}
-	} while (--i);
-
-	// 0x479030: the destructor of m_unk0x245e8 does nothing
-}
+// 0x58b140 (g_display above: constructed by cDisplay::cDisplay; its teardown 0x4ab470 is registered
+// with atexit); they and the teardown are compiler-generated and not annotated.
 
 // FUNCTION: LEGORACERS2 0x4ab560
 void cIndexBufferBase::VTable0x00()
@@ -1899,3 +1852,44 @@ sDepthFormats g_unk0x549e00 = { { 0x50, 0x49, 0x4b, 0x4f, 0x47, 0x4d }, 6 };
 
 // GLOBAL: LEGORACERS2 0x549e1c
 sDepthFormats g_unk0x549e1c = { { 0x4b, 0x4f, 0x47, 0x4d, 0x50, 0x49 }, 6 };
+
+// The destructors of the display's member arrays. They are only run by the compiler's teardown of
+// g_display (0x4ab470: index buffers, vertex buffers, vertex buffer objects, then m_unk0x245e8, the
+// reverse of the declaration order), which expands them inline over each array.
+inline sD3DIndexBuffer::~sD3DIndexBuffer()
+{
+	if (m_alloc) {
+		m_alloc->FUN_004ea3e0();
+		m_alloc = 0;
+	}
+	FUN_004e9f20();
+	m_flags.m_bit0 = 0;
+}
+
+inline cIndexBufferBase::~cIndexBufferBase()
+{
+	if (m_type == 1 && m_data) {
+		cMemorySystem* manager = cMemorySystem::GetMemorySys();
+		manager->Free(m_data);
+		m_data = 0;
+	}
+}
+
+inline sD3DVertexBuffer::~sD3DVertexBuffer()
+{
+	FUN_004ea2f0();
+}
+
+inline cVertexBuffer::~cVertexBuffer()
+{
+	FUN_004e9540();
+}
+
+inline sVertexBufferData::~sVertexBufferData()
+{
+	if (m_owned && m_data) {
+		cMemorySystem* manager = cMemorySystem::GetMemorySys();
+		manager->Free(m_data);
+	}
+}
+

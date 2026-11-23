@@ -31,6 +31,7 @@ struct sD3DVertexBufferFlags {
 // One Direct3D vertex buffer together with the local copy kept in system memory, 0x24 bytes.
 struct sD3DVertexBuffer {
 	sD3DVertexBuffer() : m_buffer(0), m_local(0) { m_flagsRaw &= 0xfffffff2; }
+	~sD3DVertexBuffer(); // inline in display.cpp (only g_display's arrays are destroyed)
 
 	int FUN_004ea080(int p_flags, int p_count, int p_texCount, int p_dynamic);
 	int FUN_004ea130();
@@ -73,6 +74,7 @@ struct sD3DIndexBufferFlags {
 class cIndexBufferBase {
 public:
 	cIndexBufferBase() : m_type(0) {}
+	~cIndexBufferBase(); // inline in display.cpp
 
 	virtual void VTable0x00();                                          // 0x4ab560: free owned data
 	virtual int VTable0x04(int p_start, int p_count, int p_unused) = 0; // lock
@@ -94,6 +96,7 @@ public:
 class sD3DIndexBuffer : public cIndexBufferBase {
 public:
 	sD3DIndexBuffer(); // 0x4abe30, called from the display's constructor
+	~sD3DIndexBuffer(); // inline in display.cpp
 
 	virtual void VTable0x00();                          // 0x4ab860: release the D3D buffer and the allocation
 	virtual int VTable0x04(int p_start, int p_count, int p_unused); // 0x4ab890: lock
@@ -168,6 +171,7 @@ struct sVertexBufferData : public sVertexSource {
 		m_stride = 0x20;
 		m_data = 0;
 	}
+	~sVertexBufferData(); // inline in display.cpp
 };
 
 // The dword at +0x04 of a vertex buffer object (never set by the constructor). In the original this is
@@ -183,6 +187,7 @@ struct sVertexBufferHead {
 class cVertexBuffer : public sVertexBufferHead, public sVertexBufferData {
 public:
 	cVertexBuffer(); // 0x4abde0
+	~cVertexBuffer(); // inline in display.cpp
 
 	virtual void FUN_004e9540();
 	virtual int FUN_004e9770(int p_first, int p_count, int p_mode, int p_discard);
