@@ -120,12 +120,6 @@ int cCamera::VTable0x50()
 	return sizeof(cCamera);
 }
 
-// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
-int cCamera::VTable0x40()
-{
-	return 3;
-}
-
 // FUNCTION: LEGORACERS2 0x4ba120
 int cCamera::VTable0x54()
 {
