@@ -7,7 +7,7 @@
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "inputstate.h"
-inline int sCtlTimer::FUN_0042b370(int p_type) { return ((cSecondaryControls*) this)->FUN_0042b370(p_type); }
+inline int sCtlTimer::FUN_0042b370(eDeviceType p_type) { return ((cSecondaryControls*) this)->FUN_0042b370(p_type); }
 
 // 0x4131b0 (jmp thunk) / 0x4131c0: compiler-generated dynamic initialiser of this unit's copy of
 // g_twoPi (0x55ed48), from maths.h. Not annotated. The thunks at 0x4131d0 - 0x415730 and the
@@ -358,7 +358,7 @@ float g_ccLineGap = g_unk0x52fa80 * 0.05f;
 const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index)
 {
 	sCtlPair* pairs;
-	if (p_config->m_mode == 3) {
+	if (p_config->m_mode == tJoystick) {
 		pairs = p_config->m_pairs2;
 	} else {
 		pairs = p_config->m_pairs1;
@@ -403,10 +403,10 @@ static inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int
 }
 
 // FUNCTION: LEGORACERS2 0x4155b0
-const wchar_t* GetUnicodeStringFromMapping(int p_type, sCtlPair* p_binding)
+const wchar_t* GetUnicodeStringFromMapping(eDeviceType p_type, sCtlPair* p_binding)
 {
 	sMenuString* table = JoypadLookupTable;
-	if (p_type != 3) {
+	if (p_type != tJoystick) {
 		table = g_unk0x55ed50;
 	}
 
@@ -556,10 +556,10 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 	}
 
 	if (m_editing > -1) {
-		int type = m_config.m_mode;
+		eDeviceType type = m_config.m_mode;
 		int count;
 		sMenuString* table;
-		if (type == 1) {
+		if (type == tKeyboard) {
 			count = 0x100;
 			table = g_unk0x55ed50;
 		}
@@ -626,7 +626,7 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 		int slot = m_editing;
 		sCtlPair* base;
 		int row;
-		if (type == 1) {
+		if (type == tKeyboard) {
 			row = 0;
 			if (slot < 2) {
 				base = m_config.m_pairs0;
@@ -656,12 +656,12 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 				if (row != m_editing) {
 					sCtlPair* other;
 					int other_slot = row;
-					if (type == 1 && row < 2) {
+					if (type == tKeyboard && row < 2) {
 						other = m_config.m_pairs0;
 					}
 					else {
 						other_slot = row - 2;
-						if (type == 1) {
+						if (type == tKeyboard) {
 							other = m_config.m_pairs1;
 						}
 						else {
@@ -701,9 +701,9 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 			for (int k = 0; k < 3; k++) {
 				switch (k) {
 				case 0:
-					if (m_other->m_mode != 3 || m_other->m_device != 0) {
+					if (m_other->m_mode != tJoystick || m_other->m_device != 0) {
 						if (selected == j) {
-							m_config.m_mode = 3;
+							m_config.m_mode = tJoystick;
 							m_config.m_device = 0;
 						}
 
@@ -711,9 +711,9 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 					}
 					break;
 				case 1:
-					if (m_other->m_mode != 3 || m_other->m_device != 1) {
+					if (m_other->m_mode != tJoystick || m_other->m_device != 1) {
 						if (selected == j) {
-							m_config.m_mode = 3;
+							m_config.m_mode = tJoystick;
 							m_config.m_device = 1;
 						}
 
@@ -722,7 +722,7 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 					break;
 				case 2:
 					if (selected == j) {
-						m_config.m_mode = 1;
+						m_config.m_mode = tKeyboard;
 						m_config.m_device = 0;
 					}
 
@@ -777,7 +777,7 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 			break;
 		case 0xd: {
 			int dev;
-			if (m_config.m_mode == 3) {
+			if (m_config.m_mode == tJoystick) {
 				dev = m_config.m_device;
 			}
 			else {
@@ -795,7 +795,7 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 		default:
 			if (m_selected >= 2 && m_selected <= 0xc) {
 				int dev = 0;
-				if (m_config.m_mode == 3) {
+				if (m_config.m_mode == tJoystick) {
 					dev = m_config.m_device;
 				}
 
@@ -870,7 +870,7 @@ void cControllerConfig::VTable0x00()
 // FUNCTION: LEGORACERS2 0x416210
 void cControllerConfig::SetUpOptions()
 {
-	int type = m_config.m_mode;
+	eDeviceType type = m_config.m_mode;
 	for (int i = 0; i < 15; i++) {
 		m_texts[i]->FUN_004b3b10(-1, 0, 0);
 	}
@@ -899,8 +899,8 @@ void cControllerConfig::SetUpOptions()
 	for (int k = 0; k < 3; k++) {
 		switch (k) {
 		case 0:
-			if (m_other->m_mode != 3 || m_other->m_device != 0) {
-				if (m_config.m_mode == 3 && m_config.m_device == 0) {
+			if (m_other->m_mode != tJoystick || m_other->m_device != 0) {
+				if (m_config.m_mode == tJoystick && m_config.m_device == 0) {
 					selected = count;
 				}
 
@@ -910,8 +910,8 @@ void cControllerConfig::SetUpOptions()
 			}
 			break;
 		case 1:
-			if (m_other->m_mode != 3 || m_other->m_device != 1) {
-				if (m_config.m_mode == 3 && m_config.m_device == 1) {
+			if (m_other->m_mode != tJoystick || m_other->m_device != 1) {
+				if (m_config.m_mode == tJoystick && m_config.m_device == 1) {
 					selected = count;
 				}
 
@@ -921,7 +921,7 @@ void cControllerConfig::SetUpOptions()
 			}
 			break;
 		case 2:
-			if (m_config.m_mode == 1) {
+			if (m_config.m_mode == tKeyboard) {
 				selected = count;
 			}
 
@@ -943,7 +943,7 @@ void cControllerConfig::SetUpOptions()
 
 	sCtlPair* pairs;
 	int row;
-	if (type == 3) {
+	if (type == tJoystick) {
 		cTextString* text = m_texts[1];
 		pos.m_y = g_ccLineGap + pos.m_y;
 		pos.m_x = left;
@@ -955,7 +955,7 @@ void cControllerConfig::SetUpOptions()
 		pos.m_x = right;
 		m_list2->Begin(-1, (sVec2*) &pos, ids2, 2, m_config.m_unk0x08 == 0, 0, 1, g_unk0x52fa80, m_unk0x184, 1);
 	}
-	else if (type == 1) {
+	else if (type == tKeyboard) {
 		for (row = 0; row < 2; row++) {
 			int textIndex;
 			int bindIndex;
@@ -976,7 +976,7 @@ void cControllerConfig::SetUpOptions()
 			pos.m_y = g_ccLineGap + pos.m_y;
 			pos.m_x = left;
 			text->SetPosition((sVec2*) &pos, -1);
-			const wchar_t* name = GetUnicodeStringFromMapping(1, &m_config.m_pairs0[row]);
+			const wchar_t* name = GetUnicodeStringFromMapping(tKeyboard, &m_config.m_pairs0[row]);
 			cTextString* bind = m_binds[bindIndex];
 			if (name != 0) {
 				bind->FUN_004b3980(name, 9, 0);
@@ -1185,9 +1185,9 @@ void cControllerConfig::FUN_00416a80(sCtlConfig* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x416aa0
-int cControllerConfig::FUN_00416aa0(int p_value, int p_kind, int p_type)
+int cControllerConfig::FUN_00416aa0(int p_value, int p_kind, eDeviceType p_type)
 {
-	if (p_type != 3) {
+	if (p_type != tJoystick) {
 		int i;
 		for (i = 0; i < 2; i++) {
 			if (m_other->m_pairs0[i].m_value == p_value && m_other->m_pairs0[i].m_kind == p_kind) {

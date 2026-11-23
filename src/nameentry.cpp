@@ -551,7 +551,7 @@ int cNameEntry::VTable0x10(int* p_out, sEdgeControlData* p_input)
 // FUNCTION: LEGORACERS2 0x4251e0
 void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 {
-	cControllerInputDevice* pad = gpInputSystem->VTable0x10(0, 1);
+	cControllerInputDevice* pad = gpInputSystem->VTable0x10(0, tKeyboard);
 	if (pad == 0) {
 		return;
 	}
@@ -644,7 +644,7 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 		sCtlPair pair;
 		pair.m_kind = 0;
 		pair.m_value = key;
-		const wchar_t* text = GetUnicodeStringFromMapping(1, &pair);
+		const wchar_t* text = GetUnicodeStringFromMapping(tKeyboard, &pair);
 		if (text == 0) {
 			return;
 		}

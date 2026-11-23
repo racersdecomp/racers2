@@ -89,10 +89,10 @@ struct sCtlPair {
 // with constructed pairs. SIZE 0xac
 struct sCtlConfig {
 	int m_device;           // 0x00
-	int m_mode;             // 0x04 1 or 3
+	eDeviceType m_mode;     // 0x04 chosen device: keyboard or joystick
 	int m_unk0x08;          // 0x08
 	sCtlPair m_pairs0[2];   // 0x0c
-	sCtlPair m_pairs1[9];   // 0x1c used when m_mode is 1
+	sCtlPair m_pairs1[9];   // 0x1c used when m_mode is tKeyboard
 	sCtlPair m_pairs2[9];   // 0x64 used otherwise
 };
 
@@ -114,7 +114,7 @@ struct sCtlResources {
 
 // View of the timer at *0x554470 + 0x78.
 struct sCtlTimer {
-	int FUN_0042b370(int p_type);
+	int FUN_0042b370(eDeviceType p_type);
 };
 
 // View of the object at *0x5544a8.
@@ -148,7 +148,7 @@ public:
 	float GetMaxOptionStringWidth();
 	float GetMaxButtonStringWidth();
 	void FUN_00416a80(sCtlConfig* p_out);
-	int FUN_00416aa0(int p_value, int p_kind, int p_type);
+	int FUN_00416aa0(int p_value, int p_kind, eDeviceType p_type);
 
 	float m_posX;                 // 0x48
 	float m_posY;                 // 0x4c
@@ -167,7 +167,7 @@ public:
 	int m_waiting;                // 0x188
 };
 
-const wchar_t* GetUnicodeStringFromMapping(int p_type, sCtlPair* p_binding);
+const wchar_t* GetUnicodeStringFromMapping(eDeviceType p_type, sCtlPair* p_binding);
 const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index);
 
 extern char g_unk0x553888[];
