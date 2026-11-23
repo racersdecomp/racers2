@@ -18,6 +18,10 @@
 // GLOBAL: LEGORACERS2 0x67a4a0
 sUnk0x67a4a0 g_unk0x67a4a0;
 
+// The unhandled-exception filter is file-local (static): the original keeps it apart from the identical
+// extern `return 1` (ret 4) 0x406cd0 (static and extern COMDATs do not fold, lay5 LINK rule 1).
+static LONG WINAPI FUN_004c32b0(EXCEPTION_POINTERS* p_info);
+
 // FUNCTION: LEGORACERS2 0x4c3020
 int FUN_004c3020()
 {
@@ -116,7 +120,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 }
 
 // FUNCTION: LEGORACERS2 0x4c32b0
-LONG WINAPI FUN_004c32b0(EXCEPTION_POINTERS* p_info)
+static LONG WINAPI FUN_004c32b0(EXCEPTION_POINTERS* p_info)
 {
 	return EXCEPTION_EXECUTE_HANDLER;
 }
