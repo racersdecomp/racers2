@@ -1,0 +1,1289 @@
+#!/usr/bin/env python
+"""ilsolve.py - stage 1 of the compiler-based solver (deep1-ilb, 2026-11-23): BACKEND SEARCH over IL edits.
+
+  python ilsolve.py UNIT.cpp:0xADDR[@SRC] ... | --list FILE  [--jobs N] [--depth D] [--beam K] [--budget RUNS]
+                    [--kinds a,b,...] [--out DIR] [--no-targets]
+  python ilsolve.py --selftest [--jobs N]
+  python ilsolve.py --canon DIR --fn 0xADDR          canonical IL listing (keys by first use, no line/file marks)
+
+For each function: the unit is captured once (c2replay capture, optionally from a variant source @SRC), the
+function's ex (postfix IL) and sy (local symbol records) blocks are cut out as standalone buffers, and IL edits are
+applied to those buffers (variable length; the buffers are spliced back with every later offset of the unit fixed
+up by c2replay_mut.Full). c2 alone is run on each edited set (one private copy of the set per worker), and the
+function is scored against the ORIGINAL with the build's scorer (the same as `c2replay.py run --score`).
+Search: all single edits (dedup by resulting IL bytes), then beam levels 2..D over the best K states (default
+D 3, K 6; level >= 3 is a greedy climb, needed for multi-merge solutions like 0x4d8950), stop at the first 100,
+`--budget` caps c2 runs per function. Every edited IL is re-decoded to its end before it is run; c2 rc != 0 = invalid.
+
+Edit kinds (E-numbers of the deep1-ilb brief). `legal` = meaning preserved by the stated check; `nh` = needs a human
+(alias / call / control flow not decided by the check); `U` = hypothesis edit (changes types / context, not meaning-
+checked). Checks are on the IL: pure = only sym/symaddr/const/load/cast/arith tokens (no call 0x55, no assign 0x4b,
+no op-assign, no unknown opcode).
+  E1 merge    two class-1 locals of one record type and size, not address-taken, every occurrence of one before
+              every occurrence of the other, the later one's first occurrence a plain definition, no loop holding
+              both -> one symbol (key B -> key A, B's record dropped)                                  [legal]
+              also `merge*`: every same-name twin group at once                                         [legal]
+  E2 split    a local re-defined by a plain definition D that dominates the rest (no jump from before D to after
+              it, D's block not closed before the last later use, no loop holding D and an earlier use) -> the uses
+              from D on get a new symbol (new record, fresh key)                                       [legal]
+  E3 name     a pure subtree rooted at a value load (global, member, chain) inside a statement whose earlier part
+              (postfix order) is pure -> `T tmp = expr;` inserted before the statement, the subtree replaced by a
+              load of tmp (the front end's shape, measured on worldrain 0x46d3c0: two line marks, sym tmp, expr,
+              op_32 type, assign; record type 86 nn class 1 size 4)                 [legal; nh after a label]
+  E4 unname   a local defined once by a pure expression and read once in the next statement -> substituted, its
+              definition and record removed                                         [legal when the read's prefix is pure]
+  E5 move     statement moves (ilsweep.enumerate_moves: movestmt / swapstmt / movexblk with its legality classes;
+              illegal moves are not run)                                            [ilsweep class]
+  E6 swap     commutative operand swap, reassociation (regscreen_il), compare operand swap (cmpswap)
+                                                                       [commute legal; reassoc, cmpswap nh]
+  E7 dupread  a later read `sym L; load` of a local defined once by a pure expression E -> a fresh copy of E (the
+              image of re-reading through the member chain, legocar 0x445a80); `reuse` = the reverse (a later
+              subtree byte-equal to E -> a read of L). Check: from the definition to the use (plus any loop that
+              holds the use but not the definition) no call and no store except to plain locals E does not read
+                                                                     [legal; nh when a call / store / jump is in the way]
+  E8 index    `v[j]` <-> pointer walk is not an IL-local edit: only LOGGED when an indexed load is seen in a loop
+  E9 keyshift keys of the function's own address constants + N (mod 64), N = 1..63 (single level only) [U context]
+  E10 ptrint  type byte of one node int <-> pointer (regscreen_il)                                       [U]
+
+Outputs (under --out, default this script's directory): runs/<addr>.tsv (every run), targets/<addr>/ for each solved
+function (a full saved c2replay set whose IL is the winning edit, ref.obj regenerated from it, edit.json),
+solved.tsv (one row per function tried), stats.tsv (per kind: tried / c2 ok / changed / gains / 100s).
+"""
+import argparse
+import hashlib
+import json
+import os
+import re
+import shutil
+import struct
+import sys
+import threading
+import time
+import queue
+from concurrent.futures import ThreadPoolExecutor
+
+TOOLDIR = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(TOOLDIR)
+# work dir (captures, private sets, caches): never in the repo; override with LR2_WORK
+HERE = os.environ.get('LR2_WORK') or os.path.join(ROOT, 'build', 'work-ilsolve')
+os.makedirs(HERE, exist_ok=True)
+ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+TOOLS = TOOLDIR
+sys.path.insert(0, TOOLS)
+import c2replay as C  # noqa: E402
+import c2replay_il as IL  # noqa: E402
+import c2replay_mut as M  # noqa: E402
+import regscreen_il as RS  # noqa: E402
+import ilsweep as SW  # noqa: E402
+
+LEAF = {0x26, 0x28, 0x33}
+UNARY = {0x30, 0x39, 0x08, 0x0e, 0x5a, 0x2c, 0x32}
+BINARY = {0x02, 0x03, 0x04, 0x05, 0x06, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x27}
+PURE = LEAF | UNARY | BINARY
+LOADS = {0x30, 0x5a}
+CALLOPS = {0x55}            # the call itself (0x3e opens a call: its operands follow; measured in the dumps)
+OPASSIGN = set(range(0x0f, 0x1a)) | {0x35, 0x36}
+JUMPS = {0x38, 0x3a, 0x3b}
+PRAGMA, LABEL, BOPEN, BCLOSE, ASSIGN, SYM = 0x4f, 0x29, 0x53, 0x54, 0x4b, 0x26
+KEY_I, NAME_I, LEVEL_I = 2, 4, 1
+
+
+# ============================================================================================ function IL model
+class Fn:
+    """standalone ex / sy buffers of one function, decoded"""
+
+    def __init__(self, ex, sy, tb, unit):
+        self.ex, self.sy, self.tb, self.unit = ex, sy, tb, unit
+        self.toks, r = IL.read_body(ex, 0, tb)
+        if r.p != len(ex):
+            raise IL.FormatError('ex block decodes to %d of %d bytes' % (r.p, len(ex)))
+        self.syms, r2 = IL.read_syms(sy, 0)
+        if r2.p != len(sy):
+            raise IL.FormatError('sy block decodes to %d of %d bytes' % (r2.p, len(sy)))
+        self.rec = {}
+        for rec in self.syms:
+            if rec.kind in (1, 2, 3, 7) and 'key' in rec.f:
+                self.rec[rec.f['key']] = rec
+        self.labels = set(k for k, r in self.rec.items() if r.kind == 3)
+        self.occ = {}
+        for i, t in enumerate(self.toks):
+            for p in t.keys():
+                if p[2] in self.rec:
+                    self.occ.setdefault(p[2], []).append(i)
+        self.label_at = {}
+        for i, t in enumerate(self.toks):
+            if t.op == LABEL and t.keys():
+                self.label_at[t.keys()[0][2]] = i
+        # loop ranges: a jump / conditional jump back to an earlier label
+        self.loops = []
+        for i, t in enumerate(self.toks):
+            if t.op in JUMPS and t.keys():
+                a = self.label_at.get(t.keys()[0][2])
+                if a is not None and a < i:
+                    self.loops.append((a, i))
+        self.depth = []
+        d = 0
+        for t in self.toks:
+            if t.op == BOPEN:
+                d += 1
+            self.depth.append(d)
+            if t.op == BCLOSE:
+                d -= 1
+        self._segs = None
+
+    def tb_(self, i):
+        t = self.toks[i]
+        return self.ex[t.off:t.end]
+
+    def name(self, key):
+        r = self.rec.get(key)
+        if r is not None:
+            return r.f.get('name') or 'k%d' % key
+        n = self.unit.names.get(key) or 'k%d' % key
+        m = re.match(r'^\?([A-Za-z_0-9]+)@@', n)
+        return m.group(1) if m else n
+
+    # ------------------------------------------------------------------ trees
+    def sub_start(self, i):
+        if i < 0:
+            return None
+        op = self.toks[i].op
+        if op in LEAF:
+            return i
+        if op in UNARY:
+            return self.sub_start(i - 1)
+        if op in BINARY:
+            r = self.sub_start(i - 1)
+            if r is None or r == 0:
+                return None
+            return self.sub_start(r - 1)
+        return None
+
+    def pure(self, lo, hi):
+        return all(self.toks[k].op in PURE for k in range(lo, hi))
+
+    def segments(self):
+        """[(first token, end token excl)] at every line mark; label / block tokens stand alone"""
+        if self._segs is None:
+            segs, cur = [], None
+            for i, t in enumerate(self.toks):
+                if t.op == PRAGMA:
+                    if cur is not None and cur[0] != i:
+                        segs.append((cur[0], i))
+                    cur = [i]
+                elif t.op in (LABEL, BOPEN, BCLOSE):
+                    if cur is not None and cur[0] != i:
+                        segs.append((cur[0], i))
+                    segs.append((i, i + 1))
+                    cur = None
+                elif cur is None:
+                    cur = [i]
+            if cur is not None:
+                segs.append((cur[0], len(self.toks)))
+            self._segs = segs
+        return self._segs
+
+    def body_start(self, s0, s1):
+        k = s0
+        while k < s1 and self.toks[k].op == PRAGMA:
+            k += 1
+        return k
+
+    def seg_of(self, i):
+        for s0, s1 in self.segments():
+            if s0 <= i < s1:
+                return s0, s1
+        return None
+
+    def line(self, i):
+        for k in range(i, -1, -1):
+            t = self.toks[k]
+            if t.op == PRAGMA and t.sub == 1:
+                return t.prims[1][2]
+        return 0
+
+    def simple_def(self, key):
+        """the single plain definition `sym key; E; op_32 T; assign` -> (seg start, sym index, E lo, E hi, assign
+        index) or None. Only if key has exactly one such definition and no other write."""
+        found = []
+        for s0, s1 in self.segments():
+            b = self.body_start(s0, s1)
+            if b >= s1:
+                continue
+            t = self.toks[b]
+            if t.op == SYM and t.keys() and t.keys()[0][2] == key and self.toks[s1 - 1].op == ASSIGN:
+                a = s1 - 1
+                if self.toks[a - 1].op == 0x32 and self.sub_start(a - 2) == b + 1:
+                    found.append((s0, b, b + 1, a - 1, a))
+                else:
+                    return None
+        if len(found) != 1:
+            return None
+        d = found[0]
+        # every other occurrence must be a plain read `sym key; load`
+        for i in self.occ.get(key, []):
+            if i == d[1]:
+                continue
+            if not (self.toks[i].op == SYM and i + 1 < len(self.toks) and self.toks[i + 1].op == 0x30):
+                return None
+        if any(key in [p[2] for p in self.toks[k].keys()] for k in range(d[2], d[3])):
+            return None
+        return d
+
+    def is_read(self, i):
+        return self.toks[i].op == SYM and i + 1 < len(self.toks) and self.toks[i + 1].op == 0x30
+
+    def plain_local(self, key):
+        r = self.rec.get(key)
+        return (r is not None and r.kind == 1 and r.f.get('class') == 1 and not r.f.get('flags', 0) & 0x2000
+                and all(self.toks[i].op == SYM for i in self.occ.get(key, [])))
+
+    def expr_text(self, lo, hi):
+        st = []
+        for k in range(lo, hi):
+            t = self.toks[k]
+            op = t.op
+            try:
+                if op in (0x26, 0x28):
+                    nm = self.name(t.keys()[0][2])
+                    st.append(('a', nm) if op == 0x26 else ('v', '&' + nm))
+                elif op == 0x33:
+                    v = [p[2] for p in t.prims if p[0] in ('V', 'Q', 'S')]
+                    st.append(('c', v[0] if v else 0))
+                elif op in LOADS:
+                    x = st.pop()
+                    if x[0] == 'a':
+                        st.append(('v', x[1]))
+                    else:
+                        st.append(('v', '*(%s)' % x[1]))
+                elif op in (0x2c, 0x32, 0x39):
+                    pass
+                elif op in (0x27, 0x02) and st and st[-1][0] == 'c':
+                    c = st.pop()[1]
+                    x = st.pop()
+                    if x[0] == 'a':
+                        st.append(('a', '%s.m_%x' % (x[1], c)))
+                    elif x[0] == 'v':
+                        st.append(('a', '%s->m_%x' % (x[1], c)))
+                    else:
+                        st.append(('v', '%s+%s' % (x[1], c)))
+                elif op in BINARY:
+                    b = st.pop()
+                    a = st.pop()
+                    st.append(('v', '(%s %s %s)' % (a[1], IL.OPN.get(op, 'op%x' % op), b[1])))
+                else:
+                    st.append(('v', 'op%x' % op))
+            except IndexError:
+                return '?'
+        return st[-1][1] if st else '?'
+
+
+def tok_with_keys(buf, t, m):
+    out, p = [], t.off
+    for kind, off, v in t.prims:
+        if kind == 'K' and v in m:
+            out += [buf[p:off], IL.enc('K', m[v])]
+            p = off + len(IL.enc('K', v))
+    out.append(buf[p:t.end])
+    return b''.join(out)
+
+
+def rebuild_ex(fn, repl):
+    """repl: {(lo, hi): bytes} token ranges replaced (hi exclusive; lo == hi = insertion before lo)"""
+    out, p = [], 0
+    toks = fn.toks
+    for (lo, hi), nb in sorted(repl.items(), key=lambda kv: (kv[0][0], kv[0][1])):
+        o = toks[lo].off if lo < len(toks) else len(fn.ex)
+        e = toks[hi - 1].end if hi > lo else o
+        if o < p:
+            raise IL.FormatError('overlap')
+        out += [fn.ex[p:o], nb]
+        p = e
+    out.append(fn.ex[p:])
+    return b''.join(out)
+
+
+def remap_ex(fn, m):
+    return b''.join(tok_with_keys(fn.ex, t, m) if any(p[0] == 'K' and p[2] in m for p in t.prims)
+                    else fn.ex[t.off:t.end] for t in fn.toks)
+
+
+# ============================================================================================ edit kinds
+class Edit:
+    __slots__ = ('kind', 'params', 'human', 'legal', 'ex', 'sy', 'fresh', 'files')
+
+    def __init__(self, kind, params, human, legal, ex=None, sy=None, fresh=0, files=None):
+        self.kind, self.params, self.human, self.legal = kind, params, human, legal
+        self.ex, self.sy, self.fresh, self.files = ex, sy, fresh, files
+
+
+def ekey(e):
+    return hashlib.sha1((e.ex or b'') + b'|' + (e.sy or b'')).hexdigest() if e.files is None else \
+        'F' + e.kind + json.dumps(e.params, sort_keys=True)
+
+
+class Ctx:
+    """what an edit generator may use: the function, its unit, a fresh-key source, record templates"""
+
+    def __init__(self, fn, fresh, templates, src_lines):
+        self.fn, self.fresh, self.templates, self.src = fn, fresh, templates, src_lines
+
+    def srcline(self, n):
+        if 0 < n <= len(self.src):
+            return self.src[n - 1].strip()[:80]
+        return ''
+
+
+def drop_rec(fn, key):
+    r = fn.rec[key]
+    return fn.sy[:r.off] + fn.sy[r.end:]
+
+
+def merge_keys(fn, pairs):
+    """pairs: [(keep A, drop B)] -> (ex, sy)"""
+    m = {b: a for a, b in pairs}
+    ex = remap_ex(fn, m)
+    sy = fn.sy
+    for b in sorted(m, key=lambda k: -fn.rec[k].off):
+        r = fn.rec[b]
+        sy = sy[:r.off] + sy[r.end:]
+    return ex, sy
+
+
+def loop_holds(fn, i, j):
+    return any(a <= i <= b and a <= j <= b for a, b in fn.loops)
+
+
+def first_is_def(fn, key):
+    occ = fn.occ.get(key, [])
+    if not occ:
+        return False
+    i = occ[0]
+    s = fn.seg_of(i)
+    if s is None:
+        return False
+    b = fn.body_start(*s)
+    if b != i or fn.toks[s[1] - 1].op != ASSIGN:
+        return False
+    return whole_def(fn, i, s[1] - 1, key)
+
+
+def whole_def(fn, i, a, key):
+    """statement body i..a is `sym key; RHS; assign` storing the whole variable, RHS not reading key. The RHS may
+    hold calls (operand shapes the arity table does not know): the target is recognised by its first two tokens."""
+    if fn.toks[a].op != ASSIGN or a <= i + 1:
+        return False
+    nx = fn.toks[i + 1]
+    if nx.op in LOADS or (nx.op == 0x33 and i + 2 < a and fn.toks[i + 2].op in (0x27, 0x02)):
+        return False
+    lo = fn.sub_start(a - 1)
+    if lo is not None and lo != i + 1:
+        return False
+    return key not in [p[2] for k in range(i + 1, a) for p in fn.toks[k].keys()]
+
+
+def e1_merge(ctx):
+    fn = ctx.fn
+    loc = [k for k in fn.occ if fn.plain_local(k)]
+    out = []
+    twins = {}
+    for x in range(len(loc)):
+        for y in range(len(loc)):
+            a, b = loc[x], loc[y]
+            if a == b:
+                continue
+            ra, rb = fn.rec[a], fn.rec[b]
+            if (ra.f['type'], ra.f['size']) != (rb.f['type'], rb.f['size']):
+                continue
+            oa, ob = fn.occ[a], fn.occ[b]
+            if not oa or not ob or max(oa) >= min(ob):
+                continue            # every occurrence of a (kept) before every occurrence of b
+            if not first_is_def(fn, b):
+                continue
+            if any(loop_holds(fn, i, j) for i in oa for j in ob):
+                continue
+            na, nb = ra.f['name'], rb.f['name']
+            same = na == nb and na
+            if same:
+                twins.setdefault(na, []).append((a, b))
+            ex, sy = merge_keys(fn, [(a, b)])
+            out.append(Edit('merge', {'keep': a, 'drop': b, 'names': [na, nb]},
+                            'local %s (key %d, line %d) and local %s (key %d, line %d) merged into one symbol%s' % (
+                                na, a, fn.line(oa[0]), nb, b, fn.line(ob[0]),
+                                ' (sibling-scope twins: one declaration at the enclosing scope)' if same else
+                                ' (one variable reused for both values)'), 'legal', ex, sy))
+    # compound: every same-name twin chain at once
+    if len(twins) >= 2:
+        pairs = []
+        for nm, ps in twins.items():
+            seen = set()
+            chain = sorted(set(k for p in ps for k in p), key=lambda k: fn.occ[k][0])
+            for k in chain[1:]:
+                if k not in seen:
+                    pairs.append((chain[0], k))
+                    seen.add(k)
+        ex, sy = merge_keys(fn, pairs)
+        out.append(Edit('merge*', {'pairs': pairs}, 'every same-name sibling twin merged (%s): one declaration each '
+                        'at the enclosing scope' % ', '.join(sorted(twins)), 'legal', ex, sy))
+    return out
+
+
+def new_record(ctx, like_key, level, type_bytes=None, name=None):
+    """bytes of a new kind-1 local record: a copy of a template with a fresh key"""
+    fn = ctx.fn
+    key = ctx.fresh[0]
+    ctx.fresh[0] += 1
+    if like_key is not None:
+        r, data = fn.rec[like_key], fn.sy
+    else:
+        r, data = ctx.templates[type_bytes]
+    b = M.rec_with(r, data, {KEY_I: IL.enc('K', key), NAME_I: IL.enc('Z', name or 'ilb%d' % key),
+                             LEVEL_I: bytes([level])})
+    return key, b
+
+
+def insert_rec(fn, b, level):
+    """after the last kind-1/2 record of the same level, else before the end record"""
+    pos = None
+    for r in fn.syms:
+        if r.kind in (1, 2) and r.f['level'] == level:
+            pos = r.end
+    if pos is None:
+        pos = fn.syms[-1].off
+    return fn.sy[:pos] + b + fn.sy[pos:]
+
+
+def e2_split(ctx):
+    fn = ctx.fn
+    out = []
+    for key in list(fn.occ):
+        if not fn.plain_local(key):
+            continue
+        occ = fn.occ[key]
+        for p in occ[1:]:
+            s = fn.seg_of(p)
+            if s is None or fn.body_start(*s) != p or fn.toks[s[1] - 1].op != ASSIGN:
+                continue
+            if not whole_def(fn, p, s[1] - 1, key):
+                continue
+            before = [i for i in occ if i < p]
+            after = [i for i in occ if i >= p]
+            if any(lo <= p <= hi and any(lo <= i <= hi for i in before) for lo, hi in fn.loops):
+                continue
+            # D dominates the later uses: its block stays open up to the last later use, no jump from before D
+            # to a label after D
+            d0 = fn.depth[p]
+            if any(fn.depth[k] < d0 for k in range(p, max(after) + 1)):
+                continue
+            bad = False
+            for k in range(0, p):
+                t = fn.toks[k]
+                if t.op in JUMPS and t.keys():
+                    tgt = fn.label_at.get(t.keys()[0][2])
+                    if tgt is not None and tgt > p:
+                        bad = True
+                        break
+            if bad:
+                continue
+            level = fn.rec[key].f['level']
+            nk, rb = new_record(ctx, key, level, name='%s_%d' % (fn.rec[key].f['name'] or 'v', p))
+            ex = remap_ex_range(fn, {key: nk}, p)
+            sy = insert_rec(fn, rb, level)
+            out.append(Edit('split', {'key': key, 'at_line': fn.line(p), 'new': nk},
+                            'local %s split at line %d (`%s`): the uses from there on are a second variable '
+                            '(block-local redeclaration)' % (fn.rec[key].f['name'], fn.line(p),
+                                                              ctx.srcline(fn.line(p))), 'legal', ex, sy))
+    return out
+
+
+def remap_ex_range(fn, m, start):
+    return b''.join(tok_with_keys(fn.ex, t, m) if i >= start and any(p[0] == 'K' and p[2] in m for p in t.prims)
+                    else fn.ex[t.off:t.end] for i, t in enumerate(fn.toks))
+
+
+def stmt_prefix_pure(fn, b, lo):
+    """tokens of the statement body before the subtree [lo..] contain no call / store"""
+    for k in range(b, lo):
+        op = fn.toks[k].op
+        if op in CALLOPS or op == ASSIGN or op in OPASSIGN or op in JUMPS or op == LABEL:
+            return False
+        if op not in PURE and op not in (0x3e, 0x99, 0x4c):
+            return False
+    return True
+
+
+def after_label(fn, s0):
+    return s0 > 0 and fn.toks[s0 - 1].op == LABEL
+
+
+def e3_name(ctx):
+    fn = ctx.fn
+    out = []
+    ln_tok = None
+    for t in fn.toks:
+        if t.op == PRAGMA and t.sub == 1:
+            ln_tok = t
+            break
+    for s0, s1 in fn.segments():
+        b = fn.body_start(s0, s1)
+        if b >= s1 or fn.toks[s0].op != PRAGMA:
+            continue
+        for r in range(b, s1):
+            t = fn.toks[r]
+            tb = [p[2] for p in t.prims if p[0] == 'B']
+            if t.op != 0x30 or len(tb) < 2 or tb[0] != 134 or (tb[1] & 0xf0) != 0x40 or (tb[1] & 0xf) not in (1, 2, 3, 5):
+                continue
+            lo = fn.sub_start(r)
+            if lo is None or lo < b or not fn.pure(lo, r + 1):
+                continue
+            if any(fn.toks[k].op == 0x28 and fn.toks[k].keys() and fn.toks[k].keys()[0][2] == 0
+                   for k in range(lo, r + 1)):
+                continue        # symaddr k0: an index / array access form, not a named value
+            n = r + 1 - lo
+            ks = [p[2] for k in range(lo, r + 1) for p in fn.toks[k].keys()]
+            if n <= 2 and all(k in fn.rec for k in ks):
+                continue        # a read of a local: naming a copy of a local is not a source form
+            # the whole RHS of a plain assignment to a local: `T a = x; L = a;` is not useful
+            if fn.toks[s1 - 1].op == ASSIGN and r + 2 == s1 - 1 + 0 and fn.toks[b].op == SYM and lo == b + 1:
+                continue
+            legal = 'legal' if stmt_prefix_pure(fn, b, lo) else 'nh'
+            if legal == 'legal' and after_label(fn, s0):
+                legal = 'nh'
+            tbytes = fn.ex[t.off + 1:t.end]
+            if tbytes not in ctx.templates and not any(
+                    rr.kind == 1 and rr.f['class'] == 1 and rr.f['type'] == 0x600 | (tb[1] & 0xf) and rr.f['size'] == 4
+                    for rr in fn.syms):
+                continue
+            like = next((k for k, rr in fn.rec.items() if rr.kind == 1 and rr.f['class'] == 1 and
+                         rr.f['type'] == 0x600 | (tb[1] & 0xf) and rr.f['size'] == 4), None)
+            if like is None and tbytes not in ctx.templates:
+                continue
+            level = max(fn.depth[b] - 1, 1)
+            nk, rb = new_record(ctx, like, level, tbytes)
+            sym = bytes([SYM]) + IL.enc('K', nk)
+            lt = fn.ex[fn.toks[s0].off:fn.toks[s0].end] if fn.toks[s0].sub == 1 else fn.ex[ln_tok.off:ln_tok.end]
+            ins = sym + fn.ex[fn.toks[lo].off:t.end] + bytes([0x32]) + tbytes + bytes([ASSIGN]) + lt + lt
+            ex = rebuild_ex(fn, {(b, b): ins, (lo, r + 1): sym + bytes([0x30]) + tbytes})
+            sy = insert_rec(fn, rb, level)
+            txt = fn.expr_text(lo, r + 1)
+            out.append(Edit('name', {'line': fn.line(b), 'expr': txt, 'tok': [lo, r]},
+                            'value %s named in a new local before the statement at line %d (`%s`): '
+                            '`T tmp = %s;` then tmp used' % (txt, fn.line(b), ctx.srcline(fn.line(b)), txt),
+                            legal, ex, sy))
+    return out
+
+
+def region_check(fn, d_end, use, ekeys):
+    """-> 'legal' / 'nh' for re-evaluating a pure expression reading ekeys at `use` instead of at d_end"""
+    rng = set(range(d_end, use))
+    for lo, hi in fn.loops:
+        if lo <= use <= hi and not lo <= d_end <= hi:
+            rng |= set(range(lo, hi + 1))
+    cls = 'legal'
+    for k in sorted(rng):
+        t = fn.toks[k]
+        op = t.op
+        if op in CALLOPS or op in OPASSIGN:
+            return 'nh'
+        if op in (LABEL,) or op in JUMPS:
+            cls = 'nh'
+        if op == ASSIGN:
+            s = fn.seg_of(k)
+            b = fn.body_start(*s) if s else k
+            tk = fn.toks[b].keys()
+            ok = (fn.toks[b].op == SYM and tk and fn.plain_local(tk[0][2]) and tk[0][2] not in ekeys
+                  and fn.sub_start(k - 1) == b + 1)
+            if not ok:
+                return 'nh'
+        if op not in PURE and op not in (ASSIGN, PRAGMA, LABEL, BOPEN, BCLOSE, 0x3e, 0x99, 0x4c) and op not in JUMPS:
+            cls = 'nh'
+    return cls
+
+
+def e7_dup(ctx):
+    fn = ctx.fn
+    out = []
+    for key in list(fn.occ):
+        if not fn.plain_local(key):
+            continue
+        d = fn.simple_def(key)
+        if d is None:
+            continue
+        s0, sb, elo, ehi, a = d
+        if not fn.pure(elo, ehi):
+            continue
+        ekeys = set(p[2] for k in range(elo, ehi) for p in fn.toks[k].keys())
+        tconv = fn.ex[fn.toks[ehi].off + 1:fn.toks[ehi].end]
+        etext = fn.expr_text(elo, ehi)
+        ebytes = fn.ex[fn.toks[elo].off:fn.toks[ehi - 1].end]
+        reads = [i for i in fn.occ[key] if i != sb and fn.is_read(i)]
+        if ehi - elo == 1 and fn.toks[elo].op == 0x33:
+            continue        # a constant: not a duplicate read
+        for i in reads:
+            lt = fn.ex[fn.toks[i + 1].off + 1:fn.toks[i + 1].end]
+            if lt != tconv:
+                continue
+            cls = region_check(fn, a + 1, i, ekeys)
+            ex = rebuild_ex(fn, {(i, i + 2): ebytes})
+            rest = [j for j in reads if j != i]
+            sy = fn.sy
+            note = ''
+            if not rest:
+                note = ' (%s is then never read)' % fn.rec[key].f['name']
+            out.append(Edit('dupread', {'local': fn.rec[key].f['name'], 'line': fn.line(i), 'expr': etext},
+                            'at line %d (`%s`) read %s again instead of through local %s%s' % (
+                                fn.line(i), ctx.srcline(fn.line(i)), etext, fn.rec[key].f['name'], note),
+                            cls, ex, sy))
+        # reverse: a later byte-equal subtree -> read of the local
+        n = ehi - elo
+        for k in range(a + 1, len(fn.toks) - n + 1):
+            if fn.toks[k + n - 1].end - fn.toks[k].off != len(ebytes):
+                continue
+            if fn.ex[fn.toks[k].off:fn.toks[k + n - 1].end] != ebytes or fn.sub_start(k + n - 1) != k:
+                continue
+            if fn.toks[k + n].op == 0x32 and fn.toks[k + n + 1].op == ASSIGN:
+                pass
+            cls = region_check(fn, a + 1, k, ekeys)
+            ex = rebuild_ex(fn, {(k, k + n): bytes([SYM]) + IL.enc('K', key) + bytes([0x30]) + tconv})
+            out.append(Edit('reuse', {'local': fn.rec[key].f['name'], 'line': fn.line(k), 'expr': etext},
+                            'at line %d (`%s`) %s read through the existing local %s instead of again' % (
+                                fn.line(k), ctx.srcline(fn.line(k)), etext, fn.rec[key].f['name']), cls, ex, fn.sy))
+    return out
+
+
+def e4_unname(ctx):
+    fn = ctx.fn
+    out = []
+    segs = fn.segments()
+    for key in list(fn.occ):
+        if not fn.plain_local(key):
+            continue
+        d = fn.simple_def(key)
+        if d is None:
+            continue
+        s0, sb, elo, ehi, a = d
+        reads = [i for i in fn.occ[key] if i != sb]
+        if len(reads) != 1 or not fn.pure(elo, ehi):
+            continue
+        i = reads[0]
+        tconv = fn.ex[fn.toks[ehi].off + 1:fn.toks[ehi].end]
+        if fn.ex[fn.toks[i + 1].off + 1:fn.toks[i + 1].end] != tconv:
+            continue
+        # the read is in the next statement (line marks between are fine)
+        k = a + 1
+        while k < len(fn.toks) and fn.toks[k].op == PRAGMA:
+            k += 1
+        s = fn.seg_of(i)
+        if s is None or fn.body_start(*s) != k:
+            continue
+        cls = 'legal' if stmt_prefix_pure(fn, k, i) else 'nh'
+        ekeys = set(p[2] for kk in range(elo, ehi) for p in fn.toks[kk].keys())
+        if cls == 'legal':
+            cls = region_check(fn, a + 1, i, ekeys)
+        ebytes = fn.ex[fn.toks[elo].off:fn.toks[ehi - 1].end]
+        ex = rebuild_ex(fn, {(sb, a + 1): b'', (i, i + 2): ebytes})
+        sy = drop_rec(fn, key)
+        out.append(Edit('unname', {'local': fn.rec[key].f['name'], 'line': fn.line(sb)},
+                        'local %s (line %d, `%s`) removed: its value %s written inline at its one use (line %d)' % (
+                            fn.rec[key].f['name'], fn.line(sb), ctx.srcline(fn.line(sb)), fn.expr_text(elo, ehi),
+                            fn.line(i)), cls, ex, sy))
+    return out
+
+
+def e5_move(ctx, dist=6, cross=1):
+    fn = ctx.fn
+    vi = SW.VarInfo(fn.unit, fn.syms)
+    out = []
+    for e in SW.enumerate_moves(fn.toks, fn.ex, fn.labels, vi, dist, cross):
+        if e['cls'] == 'illegal':
+            continue
+        out.append(Edit(e['kind'], {'from': e['from'], 'to': e['to'], 'dir': e['dir'], 'n': e['n']},
+                        'statement at line %d (`%s`) moved %s past %d statement(s) to %s line %d' % (
+                            e['from'], ctx.srcline(e['from']), e['dir'], e['n'],
+                            'after' if e['dir'] == 'down' else 'before', e['to']),
+                        'legal' if e['cls'] == 'legal' else 'nh', e['new'], fn.sy))
+    return out
+
+
+def e6_swap(ctx):
+    fn = ctx.fn
+    out = []
+    eds, _ = RS.edits(fn.toks, fn.ex)
+    for kind, site, desc, new in eds:
+        m = re.match(r'token (\d+)', desc)
+        ln = fn.line(int(m.group(1))) if m else 0
+        if kind == 'ptrint':
+            out.append(Edit('ptrint', {'site': site, 'desc': desc}, 'line %d (`%s`): %s (an int <-> pointer cast of '
+                            'that value)' % (ln, ctx.srcline(ln), desc), 'U', new, fn.sy))
+        else:
+            out.append(Edit(kind, {'site': site, 'desc': desc}, 'line %d (`%s`): %s' % (ln, ctx.srcline(ln), desc),
+                            'legal' if kind == 'commute' else 'nh', new, fn.sy))
+    for kind, site, desc, files in RS.cmp_edits(fn.toks, fn.ex):
+        m = re.match(r'token (\d+)', desc)
+        ln = fn.line(int(m.group(1))) if m else 0
+        out.append(Edit('cmpswap', {'site': site}, 'line %d (`%s`): compare operands exchanged (a < b -> b > a)' % (
+            ln, ctx.srcline(ln)), 'nh', files['ex'], fn.sy))
+    return out
+
+
+def e8_log(fn):
+    """indexed load in a loop: sym base load, index load, const, mul, add/arg, load"""
+    hits = []
+    for i, t in enumerate(fn.toks):
+        if t.op == 0x04 and i + 1 < len(fn.toks) and i >= 3 and fn.toks[i + 1].op in (0x02, 0x27, 0x28) and \
+                fn.toks[i - 1].op == 0x33 and fn.toks[i - 2].op == 0x30 and fn.toks[i - 3].op == SYM and \
+                fn.toks[i - 3].keys() and fn.toks[i - 3].keys()[0][2] in fn.rec and \
+                any(lo <= i <= hi for lo, hi in fn.loops):
+            hits.append(fn.line(i))
+    return sorted(set(hits))
+
+
+KINDS = {'merge': e1_merge, 'split': e2_split, 'name': e3_name, 'unname': e4_unname, 'move': e5_move,
+         'swap': e6_swap, 'dupread': e7_dup}
+KIND_E = {'merge': 'E1', 'merge*': 'E1', 'split': 'E2', 'name': 'E3', 'unname': 'E4', 'movestmt': 'E5',
+          'swapstmt': 'E5', 'movexblk': 'E5', 'commute': 'E6', 'reassoc': 'E6', 'cmpswap': 'E6', 'dupread': 'E7',
+          'reuse': 'E7', 'keyshift': 'E9', 'ptrint': 'E10'}
+ORDER = ['merge', 'dupread', 'name', 'unname', 'split', 'swap', 'move']
+def unnatural(e):
+    """preference penalty among equal hits: one variable reused for two different named values, a context shift,
+    a type edit, a move across control"""
+    if e.kind == 'merge' and len(set(e.params.get('names', []))) > 1:
+        return 1
+    return {'movexblk': 1, 'reassoc': 1, 'cmpswap': 1}.get(e.kind, 0)
+
+
+KPRI = {'merge*': 0, 'merge': 0, 'dupread': 1, 'reuse': 1, 'name': 1, 'unname': 1, 'split': 2, 'swapstmt': 3,
+        'movestmt': 3, 'commute': 4, 'reassoc': 4, 'cmpswap': 4, 'movexblk': 5, 'keyshift': 6, 'ptrint': 7}
+
+
+# ============================================================================================ unit / runner
+class UnitCtx:
+    def __init__(self, d):
+        self.d = d
+        self.F = M.Full(d)
+        self.u = self.F.u
+        self.templates = {}
+        for recs, _ in self.F.syms.values():
+            for r in recs:
+                if r.kind == 1 and r.f.get('class') == 1 and r.f.get('size') == 4 and not r.f['flags'] & 0x2000:
+                    t = r.f['type']
+                    if t & 0xff00 == 0x600:
+                        tb = bytes([0x86, 0x40 | (t & 0xf)])
+                        self.templates.setdefault(tb, (r, self.u.data['sy']))
+        src = os.path.join(d, 'src', self.u.meta['unit'])
+        self.src_lines = open(src if os.path.exists(src) else self.u.meta['real'], errors='replace').read().split('\n')
+
+    def fn_blocks(self, frec):
+        exoff, syoff = frec.f['ex'], frec.f['sy']
+        exend = self.F.bodies[exoff][1].p
+        syend = self.F.syms[syoff][1].p
+        return exoff, exend, syoff, syend
+
+    def files_for(self, frec, ex, sy, fresh):
+        exoff, exend, syoff, syend = self.fn_blocks(frec)
+        F = self.F
+        F.edits = [('ex', exoff, exend, ex, False), ('sy', syoff, syend, sy, False)]
+        old = F.fresh
+        F.fresh = fresh
+        try:
+            return F.files()
+        finally:
+            F.edits = []
+            F.fresh = old
+
+
+class Pool:
+    """N private copies of each saved set; one run at a time per copy"""
+
+    def __init__(self, root, n):
+        self.root, self.n = root, n
+        self.free = queue.Queue()
+        for i in range(n):
+            self.free.put(i)
+        self.made = set()
+        self.lock = threading.Lock()
+
+    def copy(self, i, d):
+        dst = os.path.join(self.root, 'w%d' % i, os.path.basename(d))
+        with self.lock:
+            if (i, d) not in self.made:
+                shutil.rmtree(dst, ignore_errors=True)
+                os.makedirs(dst)
+                for f in os.listdir(d):
+                    p = os.path.join(d, f)
+                    if os.path.isfile(p):
+                        shutil.copyfile(p, os.path.join(dst, f))
+                self.made.add((i, d))
+        return dst
+
+    def run(self, d, files, tag):
+        i = self.free.get()
+        try:
+            w = self.copy(i, d)
+            rc, obj, log, wd = C.run(w, files=files, tag=tag, timeout=120)
+            keep = None
+            if rc == 0 and obj:
+                keep = os.path.join(self.root, 'w%d' % i, 'last.obj')
+                os.replace(obj, keep)
+            shutil.rmtree(wd, ignore_errors=True)
+            return rc, keep, log, i
+        finally:
+            pass
+
+    def release(self, i):
+        self.free.put(i)
+
+
+class Solver:
+    def __init__(self, a, sc):
+        self.a, self.sc = a, sc
+        self.slock = threading.Lock()
+        self.out = a.out
+        self.pool = Pool(os.path.join(self.out, 'work'), a.jobs)
+        self.stats = {}
+        self.units = {}
+
+    def unit(self, unit, src):
+        tag = os.path.basename(unit) + ('.' + hashlib.sha1(open(src, 'rb').read()).hexdigest()[:8] if src else '')
+        if tag not in self.units:
+            d = os.path.join(self.out, 'sets', tag)
+            if not os.path.exists(os.path.join(d, 'meta.json')):
+                try:
+                    C.capture(unit, src, out=d, quiet=True)
+                except SystemExit as e:
+                    raise RuntimeError('capture failed: %s' % str(e)[:300])
+            self.units[tag] = UnitCtx(d)
+        return self.units[tag]
+
+    def score_files(self, U, frec, addr, files, tag):
+        rc, obj, log, slot = self.pool.run(U.d, files, tag)
+        try:
+            if rc != 0 or not obj:
+                return rc, None, None
+            from permuter import coff
+            o = coff.Obj(obj)
+            sig = M.fn_sig(o, frec.f['name'])
+            with self.slock:
+                r = self.sc.sc.score(addr, U.u.meta['unit'], obj, obj=o)
+                s = None if r is None else r['ratio'] * 100.0
+            return rc, sig, s
+        finally:
+            self.pool.release(slot)
+
+    def enumerate(self, U, frec, ex, sy, fresh, kinds, level1):
+        tb = U.u.tb
+        fn = Fn(ex, sy, tb, U.u)
+        ctx = Ctx(fn, [fresh], U.templates, U.src_lines)
+        eds = []
+        for k in ORDER:
+            if k not in kinds:
+                continue
+            try:
+                got = KINDS[k](ctx)
+            except (IL.FormatError, IndexError, KeyError, struct.error, ValueError, TypeError) as e:
+                print('    enumerate %s failed: %r' % (k, e))
+                got = []
+            for e in got:
+                e.fresh = ctx.fresh[0]
+            eds += got
+        return fn, eds
+
+    def solve(self, spec, logf):
+        a = self.a
+        m = re.match(r'^([^:]+):(0x[0-9a-fA-F]+)(?:@(.+))?$', spec)
+        unit, fnaddr, src = m.group(1), m.group(2), m.group(3)
+        addr = int(fnaddr, 16)
+        t0 = time.time()
+        U = self.unit(unit, src)
+        frec = U.u.find(fnaddr)
+        erec = U.u.find(a.edit_fn) if getattr(a, "edit_fn", None) else frec      # the body that is edited
+        exoff, exend, syoff, syend = U.fn_blocks(erec)
+        ex0, sy0 = U.u.data['ex'][exoff:exend], U.u.data['sy'][syoff:syend]
+        from permuter import coff
+        refsig = M.fn_sig(coff.Obj(os.path.join(U.d, 'ref.obj')), frec.f['name'])
+        base = self.sc.score(addr, U.u.meta['unit'], os.path.join(U.d, 'ref.obj'))
+        # null control: decode + splice with no edit -> same function bytes
+        nfiles = U.files_for(erec, ex0, sy0, U.F.fresh)
+        rc, sig, s = self.score_files(U, frec, addr, nfiles, 'null')
+        if rc != 0 or sig != refsig:
+            raise RuntimeError('null control failed (rc %s, same %s)' % (rc, sig == refsig))
+        res = {'spec': spec, 'addr': fnaddr, 'unit': U.u.meta['unit'], 'base': base, 'best': base, 'best_path': [],
+               'runs': 0, 'hit': None, 'e8': [], 'erec': erec}
+        kinds = set(a.kinds.split(',')) if a.kinds else set(ORDER) | {'keyshift'}
+        fn0 = Fn(ex0, sy0, U.u.tb, U.u)
+        res['e8'] = e8_log(fn0)
+        if base is not None and base >= 99.995:
+            res['secs'] = time.time() - t0
+            res['already'] = True       # the current source is at 100 already (landed since the triage)
+            return res
+        seen = {hashlib.sha1(ex0 + b'|' + sy0).hexdigest()}
+        # level states: (score, path[list of Edit], ex, sy, fresh)
+        frontier = [(base, [], ex0, sy0, U.F.fresh)]
+        lock = threading.Lock()
+
+        def run_one(job):
+            path, e = job
+            if e.files is not None:
+                files = e.files
+            else:
+                try:
+                    Fn(e.ex, e.sy, U.u.tb, U.u)       # re-decode: must parse to the end
+                except Exception as x:  # pylint: disable=broad-except
+                    return job, 'bad', None, None
+                files = U.files_for(erec, e.ex, e.sy, e.fresh)
+            rc, sig, s = self.score_files(U, frec, addr, files, 'e')
+            return job, rc, (sig != refsig) if sig is not None else None, s
+
+        for level in range(1, a.depth + 1):
+            jobs = []
+            for fi, (sc_, path, ex, sy, fresh) in enumerate(frontier):
+                _, eds = self.enumerate(U, frec, ex, sy, fresh, kinds, level == 1)
+                if level == 1 and 'keyshift' in kinds:
+                    eds += self.keyshift_edits(U, fnaddr)
+                for e in eds:
+                    k = ekey(e)
+                    if k in seen:
+                        continue
+                    seen.add(k)
+                    if level > 1 and e.legal == 'U':
+                        continue            # hypothesis edits only as single edits
+                    jobs.append((fi, path, e))
+            # structural kinds (symbols / values) first, then legal before nh, then the better frontier state first
+            rank = {'legal': 0, 'nh': 1, 'U': 2}
+            jobs.sort(key=lambda j: (KPRI.get(j[2].kind, 9), rank.get(j[2].legal, 3), j[0]))
+            jobs = [(p, e) for _, p, e in jobs]
+            left = a.budget - res['runs']
+            if left <= 0:
+                break
+            if level < a.depth:
+                left = max(left // 2, min(left, 200))     # keep runs for the deeper levels
+            jobs = jobs[:left]
+            results = []
+            stop = threading.Event()
+
+            def guarded(job):
+                # after a hit, still run the remaining symbol / value edits of this level (a more natural 100
+                # may be among them), skip the rest
+                if stop.is_set() and KPRI.get(job[1].kind, 9) > 1:
+                    return job, 'skip', None, None
+                r = run_one(job)
+                if isinstance(r[1], int) and r[1] == 0 and r[3] is not None and r[3] >= 99.995:
+                    stop.set()
+                return r
+            with ThreadPoolExecutor(a.jobs) as exr:
+                for job, rc, changed, s in exr.map(guarded, jobs):
+                    if rc == 'skip':
+                        continue
+                    path, e = job
+                    res['runs'] += 1
+                    st = self.stats.setdefault(e.kind, [0, 0, 0, 0, 0])
+                    st[0] += 1
+                    ok = isinstance(rc, int) and rc == 0 and s is not None
+                    st[1] += ok
+                    st[2] += bool(changed)
+                    pre = path[-1][0] if path else base
+                    st[3] += bool(ok and s > (pre or 0) + 0.005)
+                    st[4] += bool(ok and s >= 99.995)
+                    full = path + [(s, e)]
+                    logf.write('%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' % (
+                        fnaddr, level, e.kind, e.legal, rc, changed, '' if s is None else '%.2f' % s,
+                        ' + '.join(x[1].human for x in full), json.dumps(e.params)))
+                    if ok:
+                        results.append((s, full, e, bool(changed)))
+            logf.flush()
+            results.sort(key=lambda r: (-r[0], len(r[1])))
+            if results and results[0][0] > res['best'] + 1e-9:
+                res['best'] = results[0][0]
+                res['best_path'] = results[0][1]
+            hit = [r for r in results if r[0] >= 99.995]
+            if hit:
+                # prefer legal edits, then fewer
+                def spread(r):
+                    ls = [x[1].params.get('line') or x[1].params.get('at_line') or 0 for x in r[1]]
+                    ls = [v for v in ls if v]
+                    return max(ls) - min(ls) if ls else 0
+                rank2 = lambda r: (sum(rank.get(x[1].legal, 3) + unnatural(x[1]) for x in r[1]), len(r[1]),  # noqa: E731
+                                   spread(r))
+                hit.sort(key=rank2)
+                res['hit'] = hit[0][1]
+                res['best'] = 100.0
+                res['best_path'] = hit[0][1]
+                break
+            if level == a.depth:
+                break
+            # next frontier: the best K states that changed code (edits on IL bytes only; keyshift is single-level)
+            # plus symbol / value edits that did not change the code alone: their effect can need a second one
+            # (two values named in one block, 0x42c510-like)
+            nxt = [r for r in results if r[2].files is None and r[3] and r[0] >= base - a.slack][:a.beam]
+            same = [r for r in results if r[2].files is None and not r[3] and KPRI.get(r[2].kind, 9) <= 2
+                    and r[2].legal != 'U'][:a.beam_same]
+            frontier = [(r[0], r[1], r[2].ex, r[2].sy, r[2].fresh) for r in nxt + same]
+            if not frontier:
+                break
+        res['secs'] = time.time() - t0
+        if res['hit'] and not a.no_targets:
+            self.write_target(U, frec, res)
+        return res
+
+    def keyshift_edits(self, U, fnaddr):
+        out = []
+        try:
+            F, f, desc, files = M.mutate(U.d, fnaddr, 'keyshift', 1)
+        except Exception:  # pylint: disable=broad-except
+            return out
+        if 'keys (' not in desc or ': 0 keys' in desc:
+            return out
+        for n in range(1, 64):
+            try:
+                F, f, desc, files = M.mutate(U.d, fnaddr, 'keyshift', n)
+            except Exception:  # pylint: disable=broad-except
+                continue
+            out.append(Edit('keyshift', {'n': n}, 'unit context: the front-end keys of the function\'s own address '
+                            'constants +%d mod 64 (e.g. %d more symbols declared before the function)' % (n, n),
+                            'U', files=files))
+        return out
+
+    def write_target(self, U, frec, res):
+        e = res['hit'][-1][1]
+        addr = res['addr']
+        d = os.path.join(self.out, 'targets', addr)
+        shutil.rmtree(d, ignore_errors=True)
+        os.makedirs(d)
+        if e.files is not None:
+            files = e.files
+        else:
+            files = U.files_for(res.get("erec", frec), e.ex, e.sy, e.fresh)
+        meta = json.load(open(os.path.join(U.d, 'meta.json')))
+        for s in meta['files']:
+            p = os.path.join(d, 'il' + s)
+            if s in files:
+                open(p, 'wb').write(files[s])
+            else:
+                shutil.copyfile(os.path.join(U.d, 'il' + s), p)
+        if os.path.isdir(os.path.join(U.d, 'src')):
+            shutil.copytree(os.path.join(U.d, 'src'), os.path.join(d, 'src'))
+        meta['sha'] = {s: hashlib.sha1(open(os.path.join(d, 'il' + s), 'rb').read()).hexdigest() for s in meta['files']}
+        meta['ilsolve'] = 'edited IL (deep1-ilb ilsolve.py); ref.obj = c2 on this IL'
+        json.dump(meta, open(os.path.join(d, 'meta.json'), 'w'), indent=1)
+        rc, obj, log, w = C.run(d, timeout=120)
+        if rc == 0 and obj:
+            os.replace(obj, os.path.join(d, 'ref.obj'))
+        shutil.rmtree(w, ignore_errors=True)
+        ej = {'addr': addr, 'unit': res['unit'], 'base_score': round(res['base'], 2), 'score': round(res['best'], 2),
+              'edits': [{'kind': x[1].kind, 'E': KIND_E.get(x[1].kind, '?'), 'legality': x[1].legal,
+                         'params': x[1].params, 'human': x[1].human, 'score_after': round(x[0], 2)}
+                        for x in res['hit']]}
+        json.dump(ej, open(os.path.join(d, 'edit.json'), 'w'), indent=1)
+
+
+# ============================================================================================ canonical IL
+def canon(d, fnname, files=None):
+    """-> (token lines, record lines): keys of the function's own symbols by first use, line / file marks dropped,
+    records as sorted (kind, type, class, size, flags) - names, levels, record order, debug type index dropped"""
+    u = IL.Unit(d, files)
+    f = u.find(fnname)
+    toks, syms = u.body(f)
+    own = {}
+    for r in syms:
+        if 'key' in r.f:
+            own[r.f['key']] = r
+    first = {}
+    lines = []
+    for t in toks:
+        if t.op == PRAGMA and t.sub in (1, 2):
+            continue
+        ops = []
+        for kind, _, v in (t.prims[1:] if t.op == PRAGMA else t.prims):
+            if kind == 'K':
+                if v in own:
+                    first.setdefault(v, len(first))
+                    ops.append('L%d' % first[v])
+                else:
+                    ops.append('G:' + u.names.get(v, str(v)))
+            else:
+                ops.append('%s%s' % (kind, v.hex() if isinstance(v, bytes) else v))
+        lines.append('%02x %s' % (t.op, ' '.join(ops)))
+    recs = sorted('%d %s %s %s %s %s' % (r.kind, 'L%s' % first.get(r.f['key'], '-') if 'key' in r.f else '',
+                                          r.f.get('type'), r.f.get('class'), r.f.get('size'), r.f.get('flags'))
+                  for r in syms if r.kind in (1, 2, 3, 7))
+    return lines, recs
+
+
+def canon_hash(d, fnname, files=None):
+    t, r = canon(d, fnname, files)
+    return hashlib.sha1('\n'.join(t).encode()).hexdigest()[:12], hashlib.sha1('\n'.join(r).encode()).hexdigest()[:12]
+
+
+# ============================================================================================ driver
+def read_list(path):
+    out = []
+    for ln in open(path):
+        ln = ln.strip()
+        if not ln or ln.startswith('#'):
+            continue
+        if re.match(r'^[^\s:]+:0x[0-9a-fA-F]+', ln):
+            out.append(ln.split()[0])
+            continue
+        p = ln.split('\t') if '\t' in ln else ln.split()
+        if p[0].startswith('0x') and len(p) > 1:
+            out.append('%s:%s' % (p[1], p[0]))
+    return out
+
+
+def fmt_row(res):
+    path = res.get('hit') or res.get('best_path') or []
+    kinds = '+'.join(x[1].kind for x in path) or ('ALREADY-100' if res.get('already') else '-')
+    human = ' + '.join(x[1].human for x in path) or '-'
+    leg = '+'.join(x[1].legal for x in path) or '-'
+    return '%s\t%s\t%.2f\t%.2f\t%s\t%s\t%d\t%s\t%s' % (
+        res['addr'], res['unit'], res['base'] or 0, res['best'] or 0, kinds, leg, res['runs'],
+        ','.join(str(x) for x in res.get('e8') or []) or '-', human)
+
+
+SOLVED_HDR = 'addr\tunit\tbase\tbest\tedit_kinds\tlegality\truns\te8_lines\thuman\n'
+
+
+def write_stats(a, stats):
+    name = 'stats.tsv' if not getattr(a, 'list', None) or 'strict' in a.list else \
+        'stats_%s.tsv' % os.path.splitext(os.path.basename(a.list))[0]
+    with open(os.path.join(a.out, name), 'w') as f:
+        f.write('kind\tE\ttried\tc2_ok\tchanged\tgains\thits100\n')
+        for k, v in sorted(stats.items()):
+            f.write('%s\t%s\t%s\n' % (k, KIND_E.get(k, '?'), '\t'.join(str(x) for x in v)))
+
+
+def run_specs(a, specs, solved_name='solved.tsv'):
+    sc = C.Score()
+    S = Solver(a, sc)
+    os.makedirs(os.path.join(a.out, 'runs'), exist_ok=True)
+    sp = os.path.join(a.out, solved_name)
+    done = set()
+    if os.path.exists(sp) and not a.redo:
+        for ln in open(sp):
+            if ln.startswith('0x'):
+                done.add(ln.split('\t')[0])
+    else:
+        open(sp, 'w').write(SOLVED_HDR)
+    results = []
+    import slots
+    with slots.hold(cpu=a.jobs, cls=os.environ.get('LR2_CPU_CLASS', 'build')):
+        for spec in specs:
+            addr = spec.split(':')[1].split('@')[0]
+            if addr in done:
+                continue
+            with open(os.path.join(a.out, 'runs', '%s.tsv' % addr), 'w') as logf:
+                try:
+                    res = S.solve(spec, logf)
+                except Exception as e:  # pylint: disable=broad-except
+                    import traceback
+                    traceback.print_exc()
+                    print('%s: FAILED %r' % (spec, e))
+                    with open(sp, 'a') as f:
+                        f.write('%s\t%s\t\t\tFAILED\t\t0\t\t%r\n' % (addr, spec.split(':')[0], e))
+                    continue
+            results.append(res)
+            row = fmt_row(res)
+            with open(sp, 'a') as f:
+                f.write(row + '\n')
+            print('%s %s base %.2f best %.2f runs %d %.0fs %s' % (
+                addr, res['unit'], res['base'] or 0, res['best'] or 0, res['runs'], res['secs'],
+                'SOLVED ' + ' + '.join(x[1].human for x in res['hit']) if res['hit'] else
+                ('best: ' + ' + '.join(x[1].human for x in res['best_path']))[:300]))
+            sys.stdout.flush()
+            write_stats(a, S.stats)
+    return results, S
+
+
+SELFTEST = [('displaytexture.cpp', '0x4d8950', True), ('legocar.cpp', '0x445a80', True),
+            ('worldrain.cpp', '0x46d3c0', True), ('hulltriangle.cpp', '0x50bea0', False)]
+
+
+def selftest(a):
+    old = os.path.join(a.out, 'old')
+    calib = os.path.join(a.out, 'calib')
+    os.makedirs(old, exist_ok=True)
+    specs = []
+    for unit, addr, _ in SELFTEST:
+        p = os.path.join(old, unit)
+        if not os.path.exists(p):
+            src = C.subprocess.run(['git', 'show', 'b7d6c1d2~1:src/' + unit], cwd=ROOT, capture_output=True).stdout
+            open(p, 'wb').write(src)
+        specs.append('%s:%s@%s' % (unit, addr, p))
+    a.out_main = a.out
+    a.out = os.path.join(a.out_main, 'selftest')
+    os.makedirs(a.out, exist_ok=True)
+    results, S = run_specs(a, specs, 'solved_selftest.tsv')
+    ok = True
+    print('\nSELFTEST (pre-edit source of b7d6c1d2, expected: 100 for the first three, miss for 0x50bea0 = E8)')
+    for (unit, addr, expect), res in zip(SELFTEST, results):
+        got = bool(res['hit'])
+        ok &= got == expect
+        line = '  %s %-18s base %6.2f best %6.2f %s (expected %s)' % (addr, unit, res['base'], res['best'],
+                                                                    'HIT' if got else 'miss', 'HIT' if expect else 'miss')
+        # calibration against the landed source's IL
+        nd = os.path.join(calib, 'new_' + unit)
+        od = os.path.join(calib, 'old_' + unit)
+        try:
+            for d, s in ((nd, None), (od, os.path.join(old, unit))):
+                if not os.path.exists(os.path.join(d, 'meta.json')):
+                    C.capture(unit, s, out=d, quiet=True)
+            U = S.units[[k for k in S.units if k.startswith(unit)][0]]
+            frec = U.u.find(addr)
+            nh = canon_hash(nd, addr)
+            oh = canon_hash(od, addr)
+            if res['hit']:
+                e = res['hit'][-1][1]
+                files = e.files if e.files is not None else U.files_for(frec, e.ex, e.sy, e.fresh)
+                wh = canon_hash(U.d, addr, files)
+                line += '\n      canonical IL (tokens, records): landed %s %s | pre-edit %s %s | winning edit %s %s -> %s' % (
+                    nh + oh + wh + ('TOKENS EQUAL to the landed IL' if wh[0] == nh[0] else 'tokens differ from the landed IL',))
+                line += ', records %s' % ('equal' if wh[1] == nh[1] else 'differ')
+            else:
+                line += '\n      canonical IL landed %s %s | pre-edit %s %s' % (nh + oh)
+        except Exception as x:  # pylint: disable=broad-except
+            line += ' (calibration failed: %r)' % x
+        print(line)
+    print('SELFTEST %s' % ('PASSED' if ok else 'FAILED'))
+    return 0 if ok else 1
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('specs', nargs='*')
+    ap.add_argument('--list')
+    ap.add_argument('--jobs', type=int, default=8)
+    ap.add_argument('--depth', type=int, default=3)
+    ap.add_argument('--beam', type=int, default=6)
+    ap.add_argument('--beam-same', type=int, default=8,
+                    help='next level also expands this many symbol/value edits that left the code unchanged')
+    ap.add_argument('--slack', type=float, default=0.0, help='next level: states scoring >= base - slack')
+    ap.add_argument('--budget', type=int, default=2500)
+    ap.add_argument('--kinds', default='', help='subset of: ' + ','.join(ORDER + ['keyshift']))
+    ap.add_argument('--out', default=HERE)
+    ap.add_argument('--no-targets', action='store_true')
+    ap.add_argument('--redo', action='store_true', help='start solved.tsv afresh (default: skip addrs already in it)')
+    ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--canon')
+    ap.add_argument('--fn')
+    ap.add_argument('--edit-fn', help='edit this function body (decorated name or substring) while scoring the target, e.g. an inline the target calls')
+    a = ap.parse_args()
+    if a.canon:
+        t, r = canon(a.canon, a.fn)
+        print('\n'.join(r))
+        print('\n'.join(t))
+        return 0
+    if a.selftest:
+        a.redo = True
+        return selftest(a)
+    specs = list(a.specs)
+    if a.list:
+        specs += read_list(a.list)
+    if not specs:
+        ap.print_help()
+        return 2
+    run_specs(a, specs)
+    return 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())
