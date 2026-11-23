@@ -407,7 +407,7 @@ cJibberEvent::cJibberEvent(sEventDesc* p_desc) : cEvent(17, p_desc), m_unk0x10(p
 // FUNCTION: LEGORACERS2 0x480e80
 void cJibberEvent::VTable0x00()
 {
-	g_unk0x554490->m_unk0x6c = m_unk0x10;
+	g_unk0x554490->m_unk0x6c = (eTextBoxJibberFlags) m_unk0x10;
 }
 
 // FUNCTION: LEGORACERS2 0x480e90
