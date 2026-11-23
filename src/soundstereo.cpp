@@ -7,7 +7,7 @@
 
 // 0x4f04c0 jmp thunk and 0x4f04d0 initialiser for g_twoPi (0x6e47f0): see maths.h
 
-// FUNCTION: LEGORACERS2 0x4efd30
+// FUNCTION: LEGORACERS2 0x4efd30 FOLDED
 void cSoundStereo::DestroyBuffer(IDirectSoundBuffer** p_buf)
 {
 	if (*p_buf) {

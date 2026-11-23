@@ -28,12 +28,6 @@ cThePits::cThePits(sObjectDesc* p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x451b60
-int cThePits::VTable0x50()
-{
-	return sizeof(cThePits);
-}
-
 // SYNTHETIC: LEGORACERS2 0x451b70
 // cThePits::`scalar deleting destructor'
 

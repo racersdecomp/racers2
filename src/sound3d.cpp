@@ -197,6 +197,16 @@ IDirectSoundBuffer* cSound3D::CreateBuffer(void* p_wav, int p_unused)
 	return 0;
 }
 
+// FUNCTION: LEGORACERS2 0x4efd30 FOLDED
+void cSound3D::DestroyBuffer(IDirectSoundBuffer** p_buf)
+{
+	if (*p_buf) {
+		StopBuffer(*p_buf);
+		(*p_buf)->Release();
+		*p_buf = 0;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4efd60
 void cSound3D::ReleaseSound(cSoundInstance* p_sound)
 {

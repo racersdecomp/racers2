@@ -14,7 +14,8 @@ public:
 	~cThePits();
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();
-	virtual int VTable0x50(); // size of the object
+	// FUNCTION: LEGORACERS2 0x451b60
+	virtual int VTable0x50() { return sizeof(*this); } // size of the object
 	virtual int VTable0x34(sContact* p_contact);
 };
 
