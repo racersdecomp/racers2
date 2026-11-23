@@ -27,10 +27,6 @@ struct sReverbInitParams {
 
 // Sound manager (FUN_004af2f0(1)): slot 0x28 sets the reverb. cPS2SoundInterface, soundmanager.h.
 
-// Bit set with one bit (or all bits for 0xfc) set. Constructor 0x43d260; probably cLayerMask's own.
-struct sBitSetInit : public cLayerMask {
-	sBitSetInit(unsigned char p_group);
-};
 
 // A quad that the listener crosses to enter or leave a reverb area (0xa8 bytes).
 // SIZE 0xa8
@@ -178,7 +174,7 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 
 	if (p_desc->m_parentName.m_name[0]) {
 		unsigned char group = p_desc->m_flags >> 5;
-		cReverbArea* area = (cReverbArea*) FUN_004a37f0(&p_desc->m_parentName, 1, &sBitSetInit(group));
+		cReverbArea* area = (cReverbArea*) FUN_004a37f0(&p_desc->m_parentName, 1, &cLayerMask(group));
 		area->FUN_inline_AddGateway(this);
 	}
 }

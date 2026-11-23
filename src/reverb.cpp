@@ -44,7 +44,7 @@ cObjectFactory* g_unk0x542264 = &g_reverbGatewayFactory;
 // operator*= 0x43d1d0 and operator+= 0x43d200).
 
 // FUNCTION: LEGORACERS2 0x43d260
-sBitSetInit::sBitSetInit(unsigned char p_group)
+cLayerMask::cLayerMask(unsigned char p_group)
 {
 	unsigned int fill = 0;
 	if (p_group == 0xfc) {
