@@ -18,6 +18,27 @@ function(lr2_src_options src_dir)
     PROPERTIES COMPILE_OPTIONS "/GX;/LR2_CL=msvc600")
 endfunction()
 
+# SHFOLDER.dll import library (lay12): the original imports SHGetFolderPathA from SHFOLDER.dll directly
+# (gamemgr.cpp 0x40a7d0) and VC98 has no shfolder.lib, so one is made at build time from cmake/shfolder/ with the
+# toolchain's own LIB. Links it into <target>.
+function(lr2_shfolder_import target root bin_dir)
+  set(dir "${root}/cmake/shfolder")
+  set(lib "${bin_dir}/shfolder.lib")
+  set(obj "${bin_dir}/shfolder_stub.obj")
+  file(TO_NATIVE_PATH "${dir}/shfolder.def" def_n)
+  file(TO_NATIVE_PATH "${dir}/shfolder_stub.c" src_n)
+  file(TO_NATIVE_PATH "${lib}" lib_n)
+  file(TO_NATIVE_PATH "${obj}" obj_n)
+  add_custom_command(OUTPUT "${lib}"
+    COMMAND "${CMAKE_C_COMPILER}" /nologo /c "/Fo${obj_n}" "${src_n}"
+    COMMAND "${CMAKE_AR}" /nologo /machine:ix86 "/def:${def_n}" "${obj_n}" "/out:${lib_n}"
+    DEPENDS "${dir}/shfolder.def" "${dir}/shfolder_stub.c"
+    COMMENT "shfolder.lib (import library)" VERBATIM)
+  add_custom_target(${target}_shfolder DEPENDS "${lib}")
+  add_dependencies(${target} ${target}_shfolder)
+  target_link_libraries(${target} PRIVATE "${lib}")
+endfunction()
+
 function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   # --- Xiph (vendored libvorbis 1.0rc1 + libogg 1.0rc2, see third_party/xiph/README.md) ---
   # Plain C with the game's /O2 /MT (no /GX), listed in the original link order.
