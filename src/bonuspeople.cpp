@@ -370,7 +370,7 @@ void cSandyBonusGame::VTable0x84()
 	int i = 0;
 	float posBuf[2];
 	sVec2* pos = (sVec2*) posBuf;
-	sMatrix33 m;
+	Matrix m;
 
 	if (0 < m_unk0xd8) {
 		for (; i < m_unk0xd8; i++) {
@@ -412,7 +412,7 @@ void cSandyBonusGame::PutThePassengerInTheTaxi()
 	Quaternion* rot = m_unk0xe0->m_unk0x1f8->GetRot();
 	sBonusPlayerSlot* slot = gpRaceData->FUN_inline_BonusSlot(m_unk0xe0->m_unk0x58);
 	Vector v = slot->m_unk0x00;
-	sMatrix33 m;
+	Matrix m;
 
 	v.m_x = v.m_x + 1.2f;
 	v.m_y = v.m_y + 0.2f;
@@ -472,7 +472,7 @@ void cSandyBonusGame::PutThePassengerByTheStopSign()
 {
 	cBonusPerson* target = m_unk0x15c[m_unk0x1f8];
 	Vector v;
-	sMatrix33 m;
+	Matrix m;
 
 	v.m_x = 0.5f;
 	v.m_y = -0.2f;
@@ -523,7 +523,7 @@ void cSandyBonusGame::PingThePassengerOutOfTheTaxi()
 	person->m_unk0x2e8 = 1;
 	body->m_unk0x0c &= ~1;
 
-	sMatrix33* m = m_unk0xe0->m_unk0x1f8->GetMatrix();
+	Matrix* m = m_unk0xe0->m_unk0x1f8->GetMatrix();
 	Vector t;
 	Vector v;
 

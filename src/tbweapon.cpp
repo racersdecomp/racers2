@@ -600,7 +600,7 @@ void cWeaponThunderBall::Render()
 // FUNCTION: LEGORACERS2 0x48fc80
 void cWeaponThunderBall::VTable0x34(int p_a)
 {
-	sMatrix33 rot;
+	Matrix rot;
 	rot.RotAnglesToMatrix(m_angle);
 	Vector pos;
 	if (m_phase == 1 || m_state >= 3) {

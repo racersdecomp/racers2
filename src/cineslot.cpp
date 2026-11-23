@@ -567,7 +567,7 @@ static inline void FUN_inline_CineBasis(Vector& p_out, const Vector& p_side, con
 void cCinematicOperator::GetObjectBoundCameraPosition(Vector* p_out, float p_dt)
 {
 	*p_out = *m_entry.m_unk0x14->VTable0x14();
-	sMatrix33* m = m_entry.m_unk0x14->VTable0x18();
+	Matrix* m = m_entry.m_unk0x14->VTable0x18();
 	sVec3C fwd(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]);
 	if (fwd.m_y < 0.8f) {
 		m_unk0xe8 = fwd;
@@ -620,7 +620,7 @@ void cCinematicOperator::DoFirstPersonView()
 		len = 2.0f;
 	}
 	Vector a = *target->VTable0x14();
-	sMatrix33* m = m_entry.m_unk0x14->VTable0x18();
+	Matrix* m = m_entry.m_unk0x14->VTable0x18();
 	sVec3C fwd(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]);
 	sVec3C up(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
 	a.m_x = up.m_x * 3.0f + a.m_x;

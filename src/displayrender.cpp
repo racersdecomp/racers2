@@ -920,7 +920,7 @@ void cDisplay::VTable0x02c(const float* p_quat, const float* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4de080
-void cDisplay::VTable0x030(const sMatrix33* p_rot, const Vector* p_pos)
+void cDisplay::VTable0x030(const Matrix* p_rot, const Vector* p_pos)
 {
 	float* m = m_matrices[1].m_m;
 	FUN_inline_SetFloat(&m[0], p_rot->m_m[0][0]);
@@ -961,9 +961,9 @@ inline float FUN_inline_Cot(float p_angle)
 }
 
 // FUNCTION: LEGORACERS2 0x4de160
-void cDisplay::VTable0x038(const sMatrix33* p_rot, const Vector* p_pos)
+void cDisplay::VTable0x038(const Matrix* p_rot, const Vector* p_pos)
 {
-	sMatrix33 transposed;
+	Matrix transposed;
 	transposed.Transpose(*p_rot);
 	Vector negPos;
 	negPos.m_x = -p_pos->m_x;
@@ -1204,7 +1204,7 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		// Colour each vertex by its normal turned by a slowly rotating frame (normal map light).
 		cRenderSource* source = p_call->m_source;
 		int count = source->VTable0x30();
-		sMatrix33 world;
+		Matrix world;
 		world.FUN_inline_SetColumn(0, m_matrices[1].m_m[0], m_matrices[1].m_m[1], m_matrices[1].m_m[2]);
 		world.FUN_inline_SetColumn(1, m_matrices[1].m_m[4], m_matrices[1].m_m[5], m_matrices[1].m_m[6]);
 		world.FUN_inline_SetColumn(2, m_matrices[1].m_m[8], m_matrices[1].m_m[9], m_matrices[1].m_m[10]);
@@ -1218,9 +1218,9 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		up.m_x = 0.0f;
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
-		sMatrix33 rot;
+		Matrix rot;
 		rot.CreateReorientationMatrix(up, dir);
-		sMatrix33 m;
+		Matrix m;
 		m.GetMatMul(rot, world);
 		source->VTable0x1c(1);
 		if (source->VTable0x04(0, count, 0, 0) == 1) {
@@ -1268,7 +1268,7 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		else {
 			set = 0xf;
 		}
-		sMatrix33 world;
+		Matrix world;
 		world.FUN_inline_SetColumn(0, m_matrices[1].m_m[0], m_matrices[1].m_m[4], m_matrices[1].m_m[8]);
 		world.FUN_inline_SetColumn(1, m_matrices[1].m_m[1], m_matrices[1].m_m[5], m_matrices[1].m_m[9]);
 		world.FUN_inline_SetColumn(2, m_matrices[1].m_m[2], m_matrices[1].m_m[6], m_matrices[1].m_m[10]);
@@ -2396,7 +2396,7 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 }
 
 // FUNCTION: LEGORACERS2 0x4e18a0
-void cDisplay::VTable0x168(int p_index, const sMatrix33* p_rot, const Vector* p_pos)
+void cDisplay::VTable0x168(int p_index, const Matrix* p_rot, const Vector* p_pos)
 {
 	sMatrixSlot* slot = &m_unk0xc70a4[p_index];
 	FUN_inline_SetFloat(&slot->m_m[0], p_rot->m_m[0][0]);

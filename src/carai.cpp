@@ -385,7 +385,7 @@ int cCarAIObject::VTable0x18(float p_time)
 	if (F(float, 0x23c) < 0.0f && FUN_inline_IsCar(m_unk0x58) && AT(int, m_unk0x58, 0x1d8) == 4
 		&& (AT(unsigned int, m_unk0x58->m_unk0x1bc, 0xd8) & 4) == 0) {
 		if (g_unk0x554450 != 4) {
-			sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
+			Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 			// Built with the inline sVec3C constructor: the inlined call also sets the x87 operand tie of the
 			// velocity length-squared below (matching_rules X15).
 			sVec3C up(matrix->m_m[0][1], matrix->m_m[1][1], matrix->m_m[2][1]);
@@ -409,7 +409,7 @@ int cCarAIObject::VTable0x18(float p_time)
 		F(float, 0x23c) = 2.0f;
 	}
 	if (++F(int, 0x1f8) & 1) {
-		sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
+		Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 		Vector facing;
 		float fx = matrix->m_m[0][2];
 		facing.m_x = fx;
@@ -613,7 +613,7 @@ int cCarAIObject::VTable0x18(float p_time)
 	return 1;
 }
 
-static inline float FUN_inline_MGet(sMatrix33* p_m, int p_r, int p_c) { return p_m->m_m[p_r][p_c]; }
+static inline float FUN_inline_MGet(Matrix* p_m, int p_r, int p_c) { return p_m->m_m[p_r][p_c]; }
 
 // FUNCTION: LEGORACERS2 0x456a00
 void cCarAIObject::DecideWhereToGo(float p_time)
@@ -626,7 +626,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	if (m_unk0x2c8 == 1) {
 		Vector ref;
 		if (m_unk0x2ec.m_x == 0.0f && m_unk0x2ec.m_z == 0.0f) {
-			sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
+			Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 			ref = sVec3C(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		}
 		else {
@@ -645,7 +645,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	}
 	// one vector for the facing column, the right column and the offset to the node (orig [esp+0x20])
 	Vector axis;
-	sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
+	Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 	axis.m_x = FUN_inline_MGet(matrix, 0, 2);
 	axis.m_y = FUN_inline_MGet(matrix, 1, 2);
 	axis.m_z = FUN_inline_MGet(matrix, 2, 2);
@@ -838,7 +838,7 @@ void cCarAIObject::UpdateDesiredPathOffset()
 			left = 0;
 		}
 
-		sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
+		Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 		Vector right;
 		// match-only: float locals give the fld / fstp column copy (S28)
 		float rightx = matrix->m_m[0][2];
@@ -895,7 +895,7 @@ void cCarAIObject::Recovering()
 		else if (smaller * 4.0f > dist) {
 			{
 				float t = (dist - smaller) / (smaller * 3.0f);
-				sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
+				Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 				Vector out;
 				((cAISupervisor*) m_unk0x60)->GetAverageCurve((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), m_unk0x2b0, (float*) &out, 0,
 										FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]));
@@ -1056,7 +1056,7 @@ int cCarAIObject::DoObstacleAvoid()
 	position.m_z = position.m_z - own->m_z;
 	Vector aim;
 	{
-		sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
+		Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 		Vector forward;
 		{ float t = matrix->m_m[0][2]; forward.m_x = t; }
 		{ float t = matrix->m_m[1][2]; forward.m_y = t; }
@@ -1177,7 +1177,7 @@ int cCarAIObject::DoCarInteraction()
 int cCarAIObject::DoCheckpointInteraction()
 {
 	int result = 0;
-	sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
+	Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 	Vector right;
 	{ float t = matrix->m_m[0][2]; right.m_x = t; }
 	{ float t = matrix->m_m[1][2]; right.m_y = t; }
@@ -1689,7 +1689,7 @@ void cCarAIObject::StandardProjectileUsage()
 	Vector forward;
 	Vector unit; // one variable for both fallback directions (they share a frame slot in the original)
 	Vector up;
-	sMatrix33* matrix = m_unk0x58->m_body.VTable0x18();
+	Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 	forward.m_x = matrix->FUN_inline_Get(2);
 	forward.m_y = matrix->FUN_inline_Get(5);
 	forward.m_z = matrix->FUN_inline_Get(8);

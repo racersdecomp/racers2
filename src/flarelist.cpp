@@ -179,7 +179,7 @@ void cEffectFlares::SetBrightness(int p_handle, float p_alpha)
 void cEffectFlares::PositionFlareAtParent(sFlareEntry* p_entry)
 {
 	Vector pos = p_entry->m_offset;
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(&((sUnk0x48Placement*) p_entry->m_attach->m_unk0x48)->m_rot);
 	pos.FUN_004a4e00(matrix);
 

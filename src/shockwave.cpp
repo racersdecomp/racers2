@@ -667,7 +667,7 @@ int cShockwaveParticles::Update(float p_t, float p_total)
 
 		m_unk0x3f4.m_y = m_unk0x3f4.m_y + m_unk0x418;
 		m_unk0x418 = m_unk0x418 + 0.0025f;
-		sMatrix33 m;
+		Matrix m;
 		m.RotAnglesToMatrix(m_unk0x3f4);
 		Vector a;
 		a.FUN_inline_Set(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);

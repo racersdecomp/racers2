@@ -44,7 +44,7 @@ float g_unk0x5703f0 = c_unk0x532588 * 3.0f - c_unk0x532588;
 float g_unk0x5703bc = 1.0f / c_unk0x53258c;
 
 // Statics whose constructor and destructor are empty (they only register an atexit call).
-struct sFxMatrix : public sMatrix33 {
+struct sFxMatrix : public Matrix {
 	sFxMatrix() {}
 	~sFxMatrix() {}
 };
@@ -408,7 +408,7 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 				float len2 = v.FUN_inline_LengthSq();
 				float speed;
 				if (len2 > 0.001f) {
-					sMatrix33* matrix = body->GetMatrix();
+					Matrix* matrix = body->GetMatrix();
 					Vector axis;
 					axis.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 					float len = (float) sqrt(len2);

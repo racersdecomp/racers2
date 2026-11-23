@@ -62,7 +62,7 @@ inline void FUN_inline_BoltSet(float& p_out, float p_v)
 }
 
 // A matrix column from a vector passed by reference.
-inline void FUN_inline_BoltColumn(sMatrix33& p_m, int p_col, const Vector& p_v)
+inline void FUN_inline_BoltColumn(Matrix& p_m, int p_col, const Vector& p_v)
 {
 	FUN_inline_BoltSet(p_m.m_m[0][p_col], p_v.m_x);
 	FUN_inline_BoltSet(p_m.m_m[1][p_col], p_v.m_y);

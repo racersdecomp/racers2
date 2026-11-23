@@ -50,7 +50,7 @@ public:
 		return FUN_004a6e00();
 	}
 	// FUNCTION: LEGORACERS2 0x42f2d0
-	virtual sMatrix33* GetMatrix()                   // 0x18: 0x42f2d0
+	virtual Matrix* GetMatrix()                   // 0x18: 0x42f2d0
 	{
 		if (!m_unk0xa4) {
 			return &m_matrix;
@@ -108,7 +108,7 @@ public:
 	int StandardUpdatePhysics();                    // integrate one step; returns 1 if the body moved
 	void GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out); // velocity of the point p_rel (in this body's frame) of the parent
 	Vector* FUN_004a6e00();                 // world position of an attached body (static result)
-	sMatrix33* GetAttachedMat();             // world matrix of an attached body (static result)
+	Matrix* GetAttachedMat();             // world matrix of an attached body (static result)
 	Quaternion* GetAttachedQ();                 // world rotation of an attached body (static result)
 	void SetAttachedPos(const Vector* p_pos); // set the position of an attached body
 	void FUN_004a7130(const Quaternion* p_rot); // set the rotation of an attached body
@@ -134,7 +134,7 @@ public:
 	Vector m_unk0xb4;                    // 0xb4 angular momentum
 	Vector m_unk0xc0;                    // 0xc0 velocity
 	Vector m_unk0xcc;                    // 0xcc angular velocity
-	sMatrix33 m_unk0xd8;                // 0xd8 world inverse inertia tensor
+	Matrix m_unk0xd8;                // 0xd8 world inverse inertia tensor
 	Vector m_unk0xfc;                    // 0xfc force
 	Vector m_unk0x108;                   // 0x108 torque
 	Vector m_unk0x114;                   // 0x114 inverse inertia (body frame diagonal)

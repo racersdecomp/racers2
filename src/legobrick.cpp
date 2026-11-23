@@ -699,7 +699,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		}
 
 		Vector pos = m_unk0x190->m_pos;
-		sMatrix33 matrix;
+		Matrix matrix;
 		matrix.FUN_004a4d30(&rot);
 		pos.FUN_004a4e00(matrix);
 		pos.m_x = base.m_x + pos.m_x;

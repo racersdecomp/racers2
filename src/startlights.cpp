@@ -237,7 +237,7 @@ void cStartLights::SetupLights()
 
 	cStartLightsCar* car = m_owner->m_unk0x58;
 	Vector carPos = car->m_unk0x168;
-	sMatrix33 matrix = *car->m_unk0x54->GetMatrix();
+	Matrix matrix = *car->m_unk0x54->GetMatrix();
 
 	for (int i = 0; i < m_count; i++) {
 		Vector v = ofs;
@@ -442,7 +442,7 @@ void cStartLightsManager::Begin(int p_a)
 			sStartLightsCars* cars = (sStartLightsCars*) g_unk0x554474->m_unk0x64;
 			m_unk0x58 = cars->m_cars[cars->m_index];
 
-			sMatrix33 matrix = *m_unk0x58->m_unk0x54->GetMatrix();
+			Matrix matrix = *m_unk0x58->m_unk0x54->GetMatrix();
 			Vector v;
 			v.m_x = 0.0f;
 			v.m_y = 0.1f;

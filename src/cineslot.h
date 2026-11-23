@@ -38,7 +38,7 @@ public:
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
 	virtual Vector* VTable0x14();      // position
-	virtual sMatrix33* VTable0x18();  // rotation
+	virtual Matrix* VTable0x18();  // rotation
 
 	cObject* m_unk0x04;        // 0x04
 	sCineTargetP** m_unk0x08;  // 0x08

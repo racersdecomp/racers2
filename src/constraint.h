@@ -15,7 +15,7 @@ public:
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
 	virtual Vector* VTable0x14();              // position
-	virtual sMatrix33* VTable0x18();          // orientation
+	virtual Matrix* VTable0x18();          // orientation
 	virtual Quaternion* VTable0x1c();             // rotation
 	virtual void VTable0x20();
 	virtual void VTable0x24();
@@ -35,7 +35,7 @@ public:
 	Vector m_unk0xb4;           // 0xb4 angular momentum?
 	Vector m_unk0xc0;           // 0xc0 linear velocity
 	Vector m_unk0xcc;           // 0xcc angular velocity
-	sMatrix33 m_unk0xd8;       // 0xd8 world inverse inertia tensor
+	Matrix m_unk0xd8;       // 0xd8 world inverse inertia tensor
 	Vector m_unk0xfc;           // 0xfc accumulated force (impulse)
 	Vector m_unk0x108;          // 0x108 accumulated torque
 	char m_unk0x114[0x10];     // 0x114
@@ -51,7 +51,7 @@ inline Vector FUN_inline_CrossV(const Vector& p_a, const Vector& p_b)
 }
 
 // m = diag(d)
-inline void FUN_inline_SetDiagonal(sMatrix33* p_m, float p_d)
+inline void FUN_inline_SetDiagonal(Matrix* p_m, float p_d)
 {
 	for (unsigned int i = 0; i < 3; i++) {
 		for (unsigned int j = 0; j < 3; j++) {
@@ -83,7 +83,7 @@ struct cMaterialPoint {
 	void GetWorldVel(Vector* p_out);                                     // velocity of the point
 	void CacheAccelVec();                                                 // update m_unk0x10
 	void GetWorldAcceleration(Vector* p_out);                                     // acceleration of the point
-	void GetEffectiveInvMassMatrix(sMatrix33* p_out);                                 // inverse effective mass
+	void GetEffectiveInvMassMatrix(Matrix* p_out);                                 // inverse effective mass
 
 	cUnk0x54RigidView* m_body; // 0x00
 	sVec3Init m_local;         // 0x04 point in body space (world space when m_static)
@@ -135,8 +135,8 @@ public:
 	void GetWorldForceToProduceAccelerationInDirection(Vector* p_out, const Vector* p_target, const Vector* p_dir);
 	void CacheMassMatrix(int p_invert);      // build the effective mass matrix
 
-	sMatrix33 m_unk0x68;  // 0x68
-	sMatrix33 m_unk0x8c;  // 0x8c inverse of m_unk0x68
+	Matrix m_unk0x68;  // 0x68
+	Matrix m_unk0x8c;  // 0x8c inverse of m_unk0x68
 	char m_unk0xb0[0x0c]; // 0xb0
 	int m_unk0xbc;        // 0xbc set to 1 by PreparePhysics
 };

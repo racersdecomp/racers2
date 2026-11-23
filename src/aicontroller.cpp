@@ -211,7 +211,7 @@ int cAIController::VTable0x18(float p_time)
 
 	m_tick++;
 	if (m_tick & 1) {
-		sMatrix33* matrix = m_car->GetMatrix();
+		Matrix* matrix = m_car->GetMatrix();
 		Vector dir;
 		dir.m_x = matrix->FUN_inline_Get(2);
 		dir.m_y = matrix->FUN_inline_Get(5);
@@ -345,7 +345,7 @@ void cAIController::FUN_00453a60(float p_time)
 
 	Vector target;
 	if (m_state == 1) {
-		sMatrix33* matrix = m_car->GetMatrix();
+		Matrix* matrix = m_car->GetMatrix();
 		Vector forward = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		if (m_supervisor->m_count > 0 && m_section != 0) {
 			m_supervisor->GetAverageCurve(&m_section, &m_quad, (float*) m_car->GetPos(), m_forward, (float*) &target, 0, forward);
@@ -358,7 +358,7 @@ void cAIController::FUN_00453a60(float p_time)
 		target = m_dir;
 	}
 
-	sMatrix33* matrix = m_car->GetMatrix();
+	Matrix* matrix = m_car->GetMatrix();
 	Vector fwd;
 	fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	fwd.m_y = 0.0f;
@@ -552,7 +552,7 @@ void cAIController::FUN_00454070()
 }
 
 // An element of a rotation matrix, returned as a float (the original copies the columns through the FPU).
-static inline float FUN_inline_AIMGet(sMatrix33* p_m, int p_r, int p_c)
+static inline float FUN_inline_AIMGet(Matrix* p_m, int p_r, int p_c)
 {
 	return p_m->m_m[p_r][p_c];
 }
@@ -578,7 +578,7 @@ int cAIController::FUN_004541f0()
 	tp.m_x = tp.m_x - carPos->m_x;
 	tp.m_y = tp.m_y - carPos->m_y;
 	tp.m_z = tp.m_z - carPos->m_z;
-	sMatrix33* matrix = m_car->GetMatrix();
+	Matrix* matrix = m_car->GetMatrix();
 	Vector fwd;
 	fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	Vector dir;
@@ -625,7 +625,7 @@ int cAIController::FUN_004541f0()
 int cAIController::FUN_004544a0()
 {
 	int result = 0;
-	sMatrix33* matrix = m_car->GetMatrix();
+	Matrix* matrix = m_car->GetMatrix();
 	Vector fwd;
 	fwd.m_x = FUN_inline_AIMGet(matrix, 0, 2);
 	fwd.m_y = FUN_inline_AIMGet(matrix, 1, 2);
@@ -633,7 +633,7 @@ int cAIController::FUN_004544a0()
 	Vector diff = *m_target->GetPos();
 	diff -= *m_car->GetPos();
 	if (FindQuadrant(&fwd, &diff, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
-		sMatrix33* targetMatrix = m_target->GetMatrix();
+		Matrix* targetMatrix = m_target->GetMatrix();
 		Vector tf;
 		tf.m_x = FUN_inline_AIMGet(targetMatrix, 0, 2);
 		tf.m_y = FUN_inline_AIMGet(targetMatrix, 1, 2);

@@ -70,7 +70,7 @@ public:
 	int m_unk0x14;                         // 0x14 its speed
 	Vector m_unk0x18;                       // 0x18 euler angles
 	Vector m_unk0x24;                       // 0x24 their speed
-	sMatrix33 m_unk0x30;                   // 0x30
+	Matrix m_unk0x30;                   // 0x30
 	cRenderGroup* m_unk0x54;                 // 0x54
 	sUnk0x4c06d0* m_unk0x58;               // 0x58 the band's material
 	sMaterialColourValue m_unk0x5c;        // 0x5c colour of the band
@@ -81,7 +81,7 @@ public:
 	int m_unk0x7c;                         // 0x7c its speed
 	Vector m_unk0x80;                       // 0x80 euler angles
 	Vector m_unk0x8c;                       // 0x8c their speed
-	sMatrix33 m_unk0x98;                   // 0x98
+	Matrix m_unk0x98;                   // 0x98
 	cRenderGroup* m_unk0xbc;                 // 0xbc
 	sUnk0x4c06d0* m_unk0xc0;               // 0xc0 the shell's material
 	sMaterialColourValue m_unk0xc4;        // 0xc4 colour of the shell
@@ -108,8 +108,8 @@ public:
 	int m_angleSpeed;                      // 0x10
 	Vector m_rot;                           // 0x14
 	Vector m_rotSpeed;                      // 0x20
-	sMatrix33 m_matrixA;                   // 0x2c
-	sMatrix33 m_matrixB;                   // 0x50
+	Matrix m_matrixA;                   // 0x2c
+	Matrix m_matrixB;                   // 0x50
 	cRenderGroup* m_unk0x74;                 // 0x74
 	sUnk0x4c06d0* m_unk0x78;               // 0x78 material
 	float m_colourA[4];                    // 0x7c
