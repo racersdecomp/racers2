@@ -89,12 +89,6 @@ cLegoWheel::cLegoWheel(sObjectDesc* p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x44b350
-int cLegoWheel::VTable0x50()
-{
-	return sizeof(cLegoWheel);
-}
-
 // SYNTHETIC: LEGORACERS2 0x44b360
 // cLegoWheel::`scalar deleting destructor'
 
