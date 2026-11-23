@@ -803,6 +803,53 @@ char* cGameManager::GetWorldName(int p_level)
 	return WorldName.m_name;
 }
 
+// The camera description built in one expression: the rotation and position temporaries are alive
+// together (separate slots in the original) and the bits go through setters (separate and / or).
+struct sGmCameraDescC : public sGmCameraDesc {
+	sGmCameraDescC(const sObjectDescHeader& p_head, const sViewport& p_view, const Quaternion& p_rot, const Vector& p_pos)
+	{
+		*(sObjectDescHeader*) m_head = p_head;
+		m_rot = p_rot;
+		m_viewport[0] = p_view.m_x;
+		m_viewport[1] = p_view.m_y;
+		m_viewport[2] = p_view.m_width;
+		m_viewport[3] = p_view.m_height;
+		m_pos = p_pos;
+	}
+
+	void SetCamera(int p_v) { m_bits.m_camera = p_v; }
+	void SetB3(int p_v) { m_bits.m_b3 = p_v; }
+	void SetB4(int p_v) { m_bits.m_b4 = p_v; }
+	void SetB56(int p_v) { m_bits.m_b56 = p_v; }
+	void SetB7(int p_v) { m_bits.m_b7 = p_v; }
+};
+
+// FUNCTION: LEGORACERS2 0x408a10
+void cGameManager::FUN_00408a10(int p_index, const sViewport& p_viewport, int p_a, int p_flag)
+{
+	sObjectDescHeader head(0, String24("NoName"), String24(g_unk0x553888));
+	sGmCameraDescC desc(head, p_viewport, sQuatC(0.0f, 0.0f, 0.0f, 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
+	desc.SetCamera(p_index);
+	desc.SetB3(0);
+	desc.SetB4(0);
+	desc.SetB56(0);
+	desc.SetB7(1);
+	desc.m_unk0x64 = 0.01f;
+
+	cCamera* camera = new cCamera((sCameraDesc*) &desc);
+	m_unk0xe4[p_index] = camera;
+	camera->InitialiseObject();
+	camera->m_unk0x1c0 = 0;
+	camera->m_unk0x1c8 = p_a;
+	if (p_flag) {
+		FUN_004af2f0(1)->VTable0x70(&camera->m_name, camera);
+		camera->m_unk0x34c = 1;
+	}
+	else {
+		camera->m_unk0x1cc = 0;
+	}
+}
+
 // The "NoName" object at 0xa0 of the manager is the unique brick list (cLegoUniqueBlocks, vtable 0x52f68c,
 // uniquebricks.h); its constructor is inline here (0x408ec2). It was a placeholder class with the
 // cObject vtable, so its InitialiseObject never loaded the list (the standalone race crashed building the
@@ -962,53 +1009,6 @@ void cGameManager::DestroyInGameManagers()
 	}
 }
 
-// The camera description built in one expression: the rotation and position temporaries are alive
-// together (separate slots in the original) and the bits go through setters (separate and / or).
-struct sGmCameraDescC : public sGmCameraDesc {
-	sGmCameraDescC(const sObjectDescHeader& p_head, const sViewport& p_view, const Quaternion& p_rot, const Vector& p_pos)
-	{
-		*(sObjectDescHeader*) m_head = p_head;
-		m_rot = p_rot;
-		m_viewport[0] = p_view.m_x;
-		m_viewport[1] = p_view.m_y;
-		m_viewport[2] = p_view.m_width;
-		m_viewport[3] = p_view.m_height;
-		m_pos = p_pos;
-	}
-
-	void SetCamera(int p_v) { m_bits.m_camera = p_v; }
-	void SetB3(int p_v) { m_bits.m_b3 = p_v; }
-	void SetB4(int p_v) { m_bits.m_b4 = p_v; }
-	void SetB56(int p_v) { m_bits.m_b56 = p_v; }
-	void SetB7(int p_v) { m_bits.m_b7 = p_v; }
-};
-
-// FUNCTION: LEGORACERS2 0x408a10
-void cGameManager::FUN_00408a10(int p_index, const sViewport& p_viewport, int p_a, int p_flag)
-{
-	sObjectDescHeader head(0, String24("NoName"), String24(g_unk0x553888));
-	sGmCameraDescC desc(head, p_viewport, sQuatC(0.0f, 0.0f, 0.0f, 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
-	desc.SetCamera(p_index);
-	desc.SetB3(0);
-	desc.SetB4(0);
-	desc.SetB56(0);
-	desc.SetB7(1);
-	desc.m_unk0x64 = 0.01f;
-
-	cCamera* camera = new cCamera((sCameraDesc*) &desc);
-	m_unk0xe4[p_index] = camera;
-	camera->InitialiseObject();
-	camera->m_unk0x1c0 = 0;
-	camera->m_unk0x1c8 = p_a;
-	if (p_flag) {
-		FUN_004af2f0(1)->VTable0x70(&camera->m_name, camera);
-		camera->m_unk0x34c = 1;
-	}
-	else {
-		camera->m_unk0x1cc = 0;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4092d0
 void cGameManager::FUN_004092d0()
 {
@@ -1162,6 +1162,29 @@ void cGameManager::LoadFoyer()
 	cMemorySystem::GetMemorySys()->FUN_004a4530();
 }
 
+// FUNCTION: LEGORACERS2 0x409880
+void cGameManager::DestroyFoyer()
+{
+	if (!m_unk0x84->m_unk0xe4) {
+		m_unk0x84->DestroyJumpPointScripts(m_unk0xe0);
+	}
+
+	CachePlayerExpressions(0);
+	g_gmData->m_unk0x28[0]->ShutDownObject();
+	delete g_gmData->m_unk0x28[0];
+	g_gmData->m_unk0x28[0] = 0;
+	m_unk0x88->ShutDownObject();
+	delete m_unk0x88;
+	m_unk0x88 = 0;
+	m_unk0xdc->ShutdownGameObjects();
+	if (m_unk0x84->m_unk0xe4) {
+		m_unk0xdc->RemoveLayerMask(String24("Explore"));
+	}
+	else {
+		m_unk0xdc->RemoveLayerMask(String24("Foyer"));
+	}
+}
+
 // The Race Manager's description: the header copied in by value (the original builds the header
 // in a temporary and copies it).
 struct sGmRaceDesc {
@@ -1308,29 +1331,6 @@ void cGameManager::LoadTrack()
 	cMemorySystem::GetMemorySys()->FUN_004a4530();
 }
 
-// FUNCTION: LEGORACERS2 0x409880
-void cGameManager::DestroyFoyer()
-{
-	if (!m_unk0x84->m_unk0xe4) {
-		m_unk0x84->DestroyJumpPointScripts(m_unk0xe0);
-	}
-
-	CachePlayerExpressions(0);
-	g_gmData->m_unk0x28[0]->ShutDownObject();
-	delete g_gmData->m_unk0x28[0];
-	g_gmData->m_unk0x28[0] = 0;
-	m_unk0x88->ShutDownObject();
-	delete m_unk0x88;
-	m_unk0x88 = 0;
-	m_unk0xdc->ShutdownGameObjects();
-	if (m_unk0x84->m_unk0xe4) {
-		m_unk0xdc->RemoveLayerMask(String24("Explore"));
-	}
-	else {
-		m_unk0xdc->RemoveLayerMask(String24("Foyer"));
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x409e50
 void cGameManager::DestroyTrack()
 {
@@ -1394,53 +1394,6 @@ void cGameManager::UnassignController(cGmPlayerObj* p_obj)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x40a150
-void cGameManager::SetHumanInputRecorded(cGmPlayerObj* p_obj, int p_value)
-{
-	if (p_obj->m_unk0x58 < 8) {
-		m_unk0xf0[p_obj->m_unk0x58]->m_unk0x170 = p_value;
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x40a170
-void cGameManager::LoadEverPresentThings(int p_a)
-{
-	m_unk0xcc->LoadFonts(p_a != 0);
-	FixUpFonts();
-	m_unk0xb4->LoadTextures();
-	m_unk0x78->LoadSounds(p_a);
-	g_unk0x554488->LoadTextBoxTextures();
-	m_unk0xb0->ModeInitialise(p_a == 0);
-}
-
-// FUNCTION: LEGORACERS2 0x40a1d0
-void cGameManager::DestroyEverPresentThings(int p_a)
-{
-	m_unk0xb0->ModeShutDown(p_a == 0);
-	g_unk0x554488->RemoveTextBoxTextures();
-	m_unk0x78->RemoveSounds();
-	m_unk0xb4->UnloadTextures();
-	m_unk0xcc->DestroyFonts(p_a != 0);
-}
-
-// FUNCTION: LEGORACERS2 0x40a230
-void cGameManager::FixUpFonts()
-{
-	m_unk0xb0->FixUpFonts();
-	m_unk0x9bdc->FixUpFonts();
-}
-
-// FUNCTION: LEGORACERS2 0x40a250
-void cGameManager::CachePlayerExpressions(int p_a)
-{
-	int id = g_gmData->m_unk0x374;
-	if (id >= 0) {
-		for (int i = 0; i < 8; i++) {
-			m_unk0x9c->CacheFace(id, i, p_a);
-		}
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x40a000
 void cGameManager::SetDefaultControllerMappings(sControllerConfig* p_config, eDeviceType p_mode, int p_index)
 {
@@ -1494,6 +1447,53 @@ void cGameManager::SetDefaultControllerMappings(sControllerConfig* p_config, eDe
 		p_config->m_unk0x1c[6][1] = 0xd3;
 		p_config->m_unk0x1c[7][1] = 0xcf;
 		p_config->m_unk0x1c[8][1] = 0xd1;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x40a150
+void cGameManager::SetHumanInputRecorded(cGmPlayerObj* p_obj, int p_value)
+{
+	if (p_obj->m_unk0x58 < 8) {
+		m_unk0xf0[p_obj->m_unk0x58]->m_unk0x170 = p_value;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x40a170
+void cGameManager::LoadEverPresentThings(int p_a)
+{
+	m_unk0xcc->LoadFonts(p_a != 0);
+	FixUpFonts();
+	m_unk0xb4->LoadTextures();
+	m_unk0x78->LoadSounds(p_a);
+	g_unk0x554488->LoadTextBoxTextures();
+	m_unk0xb0->ModeInitialise(p_a == 0);
+}
+
+// FUNCTION: LEGORACERS2 0x40a1d0
+void cGameManager::DestroyEverPresentThings(int p_a)
+{
+	m_unk0xb0->ModeShutDown(p_a == 0);
+	g_unk0x554488->RemoveTextBoxTextures();
+	m_unk0x78->RemoveSounds();
+	m_unk0xb4->UnloadTextures();
+	m_unk0xcc->DestroyFonts(p_a != 0);
+}
+
+// FUNCTION: LEGORACERS2 0x40a230
+void cGameManager::FixUpFonts()
+{
+	m_unk0xb0->FixUpFonts();
+	m_unk0x9bdc->FixUpFonts();
+}
+
+// FUNCTION: LEGORACERS2 0x40a250
+void cGameManager::CachePlayerExpressions(int p_a)
+{
+	int id = g_gmData->m_unk0x374;
+	if (id >= 0) {
+		for (int i = 0; i < 8; i++) {
+			m_unk0x9c->CacheFace(id, i, p_a);
+		}
 	}
 }
 
