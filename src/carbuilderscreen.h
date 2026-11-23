@@ -14,11 +14,8 @@
 // Car builder front-end screen (unit 0x4663c0 - 0x46a240). The class name is a guess. Its
 // layout is only known where a function in this unit touches it; the rest is padding.
 
-// A saved car (0x2f4 bytes) as kept in the per-player data; copied as a whole.
-// SIZE 0x2f4
-struct sCarBuilderSave {
-	int m_data[0xbd];
-};
+// A saved car (0x2f4 bytes) as kept in the per-player data: sBrickCreationWrapper (carbuilder.h).
+struct sBrickCreationWrapper;
 
 // An entry of the screen's list (provisional): an index and an array of 0x14-byte records.
 struct sCarBuilderRec {
