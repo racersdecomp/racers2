@@ -250,7 +250,7 @@ void cMenuManager::ModeInitialise(int p_flag)
 {
 	g_unk0x554488->LoadMenuTextures(p_flag);
 	CreateMenuItems(p_flag);
-	g_unk0x554470->m_unk0x84->Begin((p_flag != 0) + 1);
+	g_unk0x554470->m_unk0x84->Begin((eMBMMode) ((p_flag != 0) + 1)); // tMBMModeSecondaries / tMBMModeRace
 
 	sFrontEndSpriteDesc desc;
 	*(sFrontEndTexInit*) &desc.m_texture = sFrontEndTexInit(-1, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
