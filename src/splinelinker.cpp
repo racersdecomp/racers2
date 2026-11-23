@@ -188,7 +188,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_targ
 	}
 
 	sVec3Init pos(m_unk0xa8, m_unk0xac, 0.0f);
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(&rot);
 	pos.FUN_004a4e00(matrix);
 	pos += point;

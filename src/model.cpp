@@ -630,11 +630,11 @@ struct sModelBoundsRecord {
 // code inside the loader with every vector helper after the first CALLED: an inline member (nested
 // inline share, I2).
 struct sModelBoundsLoad : public sModelBounds {
-	void FUN_inline_Set(const Vector& p_first, const sModelBoundsRecord& p_box, const sMatrix33& p_matrix);
+	void FUN_inline_Set(const Vector& p_first, const sModelBoundsRecord& p_box, const Matrix& p_matrix);
 };
 
 #pragma inline_depth(0) // match-only: the original calls every vector helper in this body (I4 device for I7)
-inline void sModelBoundsLoad::FUN_inline_Set(const Vector& p_first, const sModelBoundsRecord& p_box, const sMatrix33& p_matrix)
+inline void sModelBoundsLoad::FUN_inline_Set(const Vector& p_first, const sModelBoundsRecord& p_box, const Matrix& p_matrix)
 {
 	m_corners[0] = p_first;
 	m_corners[1] = sVec3InitCB(p_box.m_box[0], p_box.m_box[1], p_box.m_box[2]);
@@ -730,7 +730,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 			file->FUN_004a2290(&box, 0x24, 1);
 			file->FUN_004a2290(&angle, 4, 1);
 
-			sMatrix33 matrix;
+			Matrix matrix;
 			matrix.RotAnglesToMatrix(sVec3Inl(0.0f, angle, 0.0f));
 			((sModelBoundsLoad*) m_bounds)->FUN_inline_Set(sVec3Inl(box.m_box[0], box.m_box[4], box.m_box[2]), box, matrix);
 		}

@@ -126,7 +126,7 @@ int cBonusAIObject::VTable0x18(float p_time)
 		}
 
 		if (m_unk0x1f8 & 1) {
-			sMatrix33* m = m_unk0x58->m_body.VTable0x18();
+			Matrix* m = m_unk0x58->m_body.VTable0x18();
 			Vector dir;
 			float fx = m->m_m[0][2];
 			dir.m_x = fx;
@@ -212,7 +212,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 {
 	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];
 	Vector target;
-	sMatrix33* m;
+	Matrix* m;
 	Vector heading;
 	if (m_unk0x260 == 1) {
 		m = m_unk0x58->m_body.VTable0x18();
@@ -327,7 +327,7 @@ void cBonusAIObject::Recovering()
 // FUNCTION: LEGORACERS2 0x455610
 void cBonusAIObject::Following(float p_time)
 {
-	sMatrix33* m = m_unk0x58->m_body.VTable0x18();
+	Matrix* m = m_unk0x58->m_body.VTable0x18();
 	Vector fwd;
 	float fx = m->m_m[0][2];
 	fwd.m_x = fx;
@@ -385,7 +385,7 @@ void cBonusAIObject::ChaseStuff()
 		Vector* target = m_unk0x284->VTable0x14();
 		Vector d;
 		if (FUN_inline_DistSq(m_unk0x58->m_body.VTable0x14(), target) <= m_unk0x70) {
-			sMatrix33* m = m_unk0x58->m_body.VTable0x18();
+			Matrix* m = m_unk0x58->m_body.VTable0x18();
 			Vector fwd;
 			float fx = m->m_m[0][2];
 			fwd.m_x = fx;

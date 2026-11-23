@@ -21,10 +21,10 @@ struct sVizVec3 : public Vector {
 	}
 };
 
-struct sVizIdentity : public sMatrix33 {
+struct sVizIdentity : public Matrix {
 	sVizIdentity()
 	{
-		MemSet(this, 0, sizeof(sMatrix33));
+		MemSet(this, 0, sizeof(Matrix));
 		m_m[2][2] = 1.0f;
 		m_m[1][1] = 1.0f;
 		m_m[0][0] = 1.0f;
@@ -108,7 +108,7 @@ void FUN_004e86f0(int p_a, int p_b, int p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8720
-void vizAddMesh(Vector* p_pos, sMatrix33* p_rot, Vector* p_scale, int p_unused)
+void vizAddMesh(Vector* p_pos, Matrix* p_rot, Vector* p_scale, int p_unused)
 {
 	if (FUN_004e86b0()) {
 		vzPhysics transform(*p_pos, *p_rot, *p_scale);
@@ -167,7 +167,7 @@ void FUN_004e8830()
 }
 
 // FUNCTION: LEGORACERS2 0x4e8890
-void FUN_004e8890(Vector* p_pos, sMatrix33* p_rot, Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused)
+void FUN_004e8890(Vector* p_pos, Matrix* p_rot, Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused)
 {
 	if (FUN_004e86b0()) {
 		FUN_004e86c0((int) p_vertices, p_vertexCount, 0xc);
@@ -189,7 +189,7 @@ void FUN_004e8900(int p_a, int p_b, int p_c, int p_d)
 	scale.m_y = 1.0f;
 	scale.m_z = 1.0f;
 	Vector pos;
-	sMatrix33 identity;
+	Matrix identity;
 	MemSet(&identity, 0, sizeof(identity));
 	identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
 	pos.m_x = 0.0f;
@@ -212,7 +212,7 @@ void vizAddCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b)
 		up.m_x = 0.0f;
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
-		sMatrix33 rot;
+		Matrix rot;
 		rot.CreateReorientationMatrix(up, *p_dir);
 		int visible = vizCameraInCylinder(p_pos, p_dir, p_a, p_b);
 		FUN_004e8890(p_pos, &rot, &scale, g_unk0x54baa4, g_unk0x6fc160, g_unk0x54baa8, g_unk0x6fc164, visible);
@@ -223,7 +223,7 @@ void vizAddCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b)
 void vizAddSphere(Vector* p_pos, float p_radius)
 {
 	if (FUN_004e86b0()) {
-		sMatrix33 identity;
+		Matrix identity;
 		MemSet(&identity, 0, sizeof(identity));
 		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
 		Vector scale;
@@ -276,7 +276,7 @@ int vizCameraInCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b)
 		rot.m_w = 1.0f;
 		rot.Normalise();
 
-		sMatrix33 rotMatrix;
+		Matrix rotMatrix;
 		rotMatrix.FUN_004a4d30(&rot);
 		g_unk0x684400.FUN_00502b80(&pos, &rotMatrix);
 
@@ -308,7 +308,7 @@ int vizCameraInSphere(Vector* p_pos, float p_radius)
 		scale.m_x = p_radius;
 		scale.m_y = p_radius;
 		scale.m_z = p_radius;
-		sMatrix33 identity;
+		Matrix identity;
 		MemSet(&identity, 0, sizeof(identity));
 		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
 		vzPhysics transform(pos, identity, scale);

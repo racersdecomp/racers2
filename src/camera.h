@@ -128,7 +128,7 @@ public:
 	virtual void VTable0x2c() = 0;
 	virtual void VTable0x30() = 0;
 	virtual void VTable0x34() = 0;
-	virtual void VTable0x38(sMatrix33* p_rot, Vector* p_pos) = 0; // view transform
+	virtual void VTable0x38(Matrix* p_rot, Vector* p_pos) = 0; // view transform
 	virtual void VTable0x3c() = 0;
 	virtual void VTable0x40() = 0;
 	virtual void VTable0x44() = 0;

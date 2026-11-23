@@ -160,7 +160,7 @@ void cWalkerSkeleton::InitialiseWalkingValues(cLegoRacer* p_owner, int p_a)
 void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 {
 	Vector v = m_unk0x1f8;
-	sMatrix33 mat;
+	Matrix mat;
 	mat.FUN_004a4d30(GetRot());
 	v.FUN_004a4e00(mat);
 	m_unk0x2a8 &= 0xfffffff7;
@@ -230,7 +230,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 // FUNCTION: LEGORACERS2 0x452a40
 void cWalkerSkeleton::SetForwardDirFromQuat(const Quaternion* p_rot)
 {
-	sMatrix33 m;
+	Matrix m;
 	m.FUN_004a4d30(p_rot);
 	float x = m.m_m[0][2];
 	m_unk0x2b8.m_x = x;
@@ -251,7 +251,7 @@ void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 	Quaternion q;
 	(Vector&) q = v;
 	q.m_w = c;
-	sMatrix33 m;
+	Matrix m;
 	m.FUN_004a4d30(&q);
 	m_unk0x2b8.FUN_004a4e00(m);
 }

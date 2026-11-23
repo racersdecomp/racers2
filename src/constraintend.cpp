@@ -120,7 +120,7 @@ void cMaterialPoint::GetWorldAcceleration(Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4ce300
-void cMaterialPoint::GetEffectiveInvMassMatrix(sMatrix33* p_out)
+void cMaterialPoint::GetEffectiveInvMassMatrix(Matrix* p_out)
 {
 	if (m_static) {
 		FUN_inline_SetDiagonal(p_out, 0.0f);
@@ -129,7 +129,7 @@ void cMaterialPoint::GetEffectiveInvMassMatrix(sMatrix33* p_out)
 
 	Vector r = m_unk0x1c;
 	cUnk0x54RigidView* body = m_body;
-	sMatrix33 k;
+	Matrix k;
 	k.FUN_004a5080(r);
 	p_out->GetMatMul(body->m_unk0xd8, k);
 

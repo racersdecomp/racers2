@@ -43,7 +43,7 @@ class cUnk0x4f50e0 {
 public:
 	cUnk0x4f50e0(); // 0x4f50e0
 
-	void FUN_inline_Set(const Vector& p_pos, const sMatrix33& p_rot)
+	void FUN_inline_Set(const Vector& p_pos, const Matrix& p_rot)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -74,7 +74,7 @@ public:
 	}
 
 	Vector m_pos;     // 0x00
-	sMatrix33 m_rot; // 0x0c
+	Matrix m_rot; // 0x0c
 };
 
 // Result of a ray test (RayIntersect).
@@ -244,7 +244,7 @@ public:
 	cCollisionObject(cCollisionShell* p_model, cUnk0x54* p_owner); // 0x4d7eb0
 	~cCollisionObject();                                        // 0x4d7fa0
 
-	void FUN_004d7ff0(const Vector* p_pos, const sMatrix33* p_rot, int* p_c);
+	void FUN_004d7ff0(const Vector* p_pos, const Matrix* p_rot, int* p_c);
 	void FUN_004d8090(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, int* p_c);
 	void Disable();
 	void FUN_004d8150();

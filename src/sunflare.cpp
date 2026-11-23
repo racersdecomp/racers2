@@ -216,7 +216,7 @@ void cSunFlare::Render()
 		((cV4Renderer*) gpRenderer)->VTable0x68();
 		{
 			// The matrix lives in its own block: the original's frame has it below every other local.
-			sMatrix33 matrix;
+			Matrix matrix;
 			matrix.FUN_004a4d30(&m_rot);
 			dir.FUN_004a4e00(matrix);
 		}

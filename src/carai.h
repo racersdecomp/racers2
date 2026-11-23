@@ -21,7 +21,7 @@ public:
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
 	virtual Vector* VTable0x14(); // position
-	virtual sMatrix33* VTable0x18(); // rotation matrix
+	virtual Matrix* VTable0x18(); // rotation matrix
 	virtual Quaternion* VTable0x1c();     // rotation
 	virtual void VTable0x20(Vector* p_pos);  // set the position
 	virtual void VTable0x24(Quaternion* p_rot);  // set the rotation
@@ -91,7 +91,7 @@ public:
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
 	virtual Vector* VTable0x14(); // position
-	virtual sMatrix33* VTable0x18(); // rotation matrix
+	virtual Matrix* VTable0x18(); // rotation matrix
 
 	cObject* m_unk0x04; // 0x04
 };

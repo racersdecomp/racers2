@@ -51,18 +51,18 @@ public:
 	short* m_cursor;     // 0x14
 };
 
-struct sMatrix33;
+struct Matrix;
 
 // Position, rotation and scale applied to visualisation vertices.
 class vzPhysics {
 public:
-	vzPhysics(const Vector& p_translation, const sMatrix33& p_rotation, const Vector& p_scale); // 0x502b30
-	void FUN_00502b80(Vector* p_vector, sMatrix33* p_matrix);
+	vzPhysics(const Vector& p_translation, const Matrix& p_rotation, const Vector& p_scale); // 0x502b30
+	void FUN_00502b80(Vector* p_vector, Matrix* p_matrix);
 	void InverseTransform(Vector* p_vector);
 	void FUN_00502c40(Vector* p_vector);
 
 	Vector m_translation;  // 0x00
-	sMatrix33 m_rotation; // 0x0c
+	Matrix m_rotation; // 0x0c
 	Vector m_scale;        // 0x30
 };
 

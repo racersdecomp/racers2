@@ -53,7 +53,7 @@ void cBone::CalcBonePos()
 	m_worldRot.FUN_004a5500(m_rot);
 
 	Vector pos = m_offset;
-	sMatrix33 matrix;
+	Matrix matrix;
 	if (m_parentIndex >= 0) {
 		matrix.FUN_004a4d30(&m_parent->m_worldRot);
 		pos.FUN_004a4e00(matrix);

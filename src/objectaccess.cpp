@@ -49,7 +49,7 @@ void FUN_004f1240(cObject* p_object, Vector* p_out)
 void FUN_004f1270(cObject* p_object, Vector* p_x, Vector* p_y, Vector* p_z)
 {
 	if (p_object) {
-		sMatrix33 m = *p_object->m_unk0x54->GetMatrix();
+		Matrix m = *p_object->m_unk0x54->GetMatrix();
 		p_x->m_x = m.FUN_inline_Get(0);
 		p_x->m_y = m.FUN_inline_Get(3);
 		p_x->m_z = m.FUN_inline_Get(6);

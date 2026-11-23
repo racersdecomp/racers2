@@ -222,7 +222,7 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 			}
 		}
 		if (m_unk0x204) {
-			sMatrix33 m;
+			Matrix m;
 			m.FUN_004a4d30(VTable0x58());
 			Vector aim;
 			aim.m_x = 0.0f;

@@ -527,7 +527,7 @@ int cLegoRacer::VTable0x18(float p_time)
 			ai->m_unk0x270 = (int) *track;
 			ai->m_unk0x274 = ai->m_unk0x6c;
 			((cAISupervisor*) ai->m_unk0x60)->FindWhereIAm((cAISection**) track, &ai->m_unk0x6c, (float*) ai->m_unk0x58->m_body.VTable0x14());
-			sMatrix33* matrix = ai->m_unk0x58->m_body.VTable0x18();
+			Matrix* matrix = ai->m_unk0x58->m_body.VTable0x18();
 			int index = ai->m_unk0x6c;
 			sCarAITrack* t = *track;
 			if (FUN_inline_AIDot3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2], t->m_nodes[index].m_dir) < 0.9f) {
@@ -678,7 +678,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 			}
 			target.m_y = target.m_y + p_distance;
 			p_camera->PointAtThereFromHere(target, position, dir);
-			sMatrix33* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
+			Matrix* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
 			Vector right;
 			right.FUN_inline_Set(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
 			float sideways = (right.m_z * p_distance) * 0.5f;
@@ -733,7 +733,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		break;
 	}
 	Vector pos = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
-	sMatrix33* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
+	Matrix* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
 	Vector forward;
 	forward.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	Vector up;

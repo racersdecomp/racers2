@@ -70,7 +70,7 @@ cCollisionObject::~cCollisionObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4d7ff0
-void cCollisionObject::FUN_004d7ff0(const Vector* p_pos, const sMatrix33* p_rot, int* p_c)
+void cCollisionObject::FUN_004d7ff0(const Vector* p_pos, const Matrix* p_rot, int* p_c)
 {
 	m_placement.FUN_inline_Set(*p_pos, *p_rot);
 	m_unk0x3c.FUN_004fb740(p_c);
@@ -174,7 +174,7 @@ void cCollisionObject::GetOBox(scOBox* p_box)
 	half -= model->m_bounds.m_min;
 	half *= 0.5f;
 
-	sMatrix33* axes = (sMatrix33*) p_box->m_axis;
+	Matrix* axes = (Matrix*) p_box->m_axis;
 	for (unsigned int i = 0; i < 3; i++) {
 		for (unsigned int j = 0; j < 3; j++) {
 			if (i == j) {
@@ -266,7 +266,7 @@ inline void FUN_inline_UpdateModelBounds(cCollisionObject* p_body)
 	(sUnk0x1c&) p_body->m_model->m_bounds = b;
 }
 
-inline float FUN_inline_MatAt(const sMatrix33& p_m, int p_row, int p_col)
+inline float FUN_inline_MatAt(const Matrix& p_m, int p_row, int p_col)
 {
 	return p_m.m_m[p_row][p_col];
 }
@@ -277,7 +277,7 @@ inline float FUN_inline_MatAt(const sMatrix33& p_m, int p_row, int p_col)
 void cCollisionObject::SetupAsRay(const Vector* p_pos, const Vector* p_axis, float p_scale)
 {
 	scOBox* box = m_model->m_unk0x04.m_unk0x0c;
-	sMatrix33 rot;
+	Matrix rot;
 	rot.CreateReorientationMatrix(sBodyVec(1.0f, 0.0f, 0.0f), *p_axis);
 
 	box->m_axis[0].m_x = FUN_inline_MatAt(rot, 0, 0);

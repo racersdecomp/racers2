@@ -356,7 +356,7 @@ int cWeaponNemesis::VTable0x18(float p_time)
 			off.m_x = 0.0f;
 			off.m_y = 0.0f;
 			off.m_z = -3.0f;
-			sMatrix33 mat;
+			Matrix mat;
 			mat.FUN_004a4d30(((cTorKart*) m_unk0x190)->VTable0x58());
 			off.FUN_004a4e00(mat);
 			float ox = off.m_x; // match-only: off.x is loaded first
@@ -571,7 +571,7 @@ void cWeaponNemesis::Render()
 			off.m_x = 0.0f;
 			off.m_y = 0.0f;
 			off.m_z = -3.0f;
-			sMatrix33 mat;
+			Matrix mat;
 			mat.FUN_004a4d30(((cTorKart*) m_unk0x190)->VTable0x58());
 			off.FUN_004a4e00(mat);
 			base.m_x = off.m_x + base.m_x;

@@ -268,7 +268,7 @@ void cSea::FUN_004fe600()
 		m_unk0x1c0->VTable0x08(1);
 		m_unk0x1bc->FUN_inline_SetNumVertices(m_unk0x214);
 		m_unk0x1bc->FUN_inline_SetNumPrims(m_unk0x21c - 3);
-		sMatrix33* matrix = m_unk0x248->cObject::m_unk0x54->GetMatrix();
+		Matrix* matrix = m_unk0x248->cObject::m_unk0x54->GetMatrix();
 		((cSeaRenderer*) gpRenderer)->VTable0x30(matrix, m_unk0x248->GetPos());
 		((cSeaRenderer*) gpRenderer)->VTable0x4c(m_unk0x1bc);
 		m_unk0x1c0->VTable0x04(0, 0, 1, 0);
