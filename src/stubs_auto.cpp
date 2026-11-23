@@ -5,7 +5,6 @@
 // src/stubs.cpp (or your own file) and this copy goes away on the next build.
 
 #include "aicommon.h"
-#include "aisupervisor.h"
 #include "app.h"
 #include "camerarig.h"
 #include "cinematicmanager.h"
@@ -89,12 +88,6 @@ cCollisionObject* g_unk0x6ff040;
 wchar_t g_unk0x6ff400[0x80];
 
 // ---- Functions ----
-
-// autostub: ?FUN_00489970@cAIManager@@QAEXPAXH@Z
-// STUB: LEGORACERS2 0x489970
-void cAIManager::FUN_00489970(void*, int)
-{
-}
 
 // autostub: ?RemoveHeadI@CBaseList@@IAEPAXXZ
 void* CBaseList::RemoveHeadI()
