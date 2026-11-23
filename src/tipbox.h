@@ -16,6 +16,32 @@ typedef cMenuManager cUnk0x5544a8; // the menu manager (frontend.h, unk5544a8.h)
 class cMenuItem;
 class cMessageBox;
 
+// PS2 Menu Box.cpp enums (enumerators as the PS2 symbols give them; the PC values agree: Begin's sources
+// 0 menu manager, 1 menu item, 2 yes / no page, 3 message box; the fade phases 1 / 2 shrink tab / box,
+// 3 / 4 grow box / tab).
+enum eMenuBoxMode {
+	tMenuBoxModeOff = -1,
+	tMenuBoxModeMenu = 0,
+	tMenuBoxModeMenuItem = 1,
+	tMenuBoxModeYesNoSubMenu = 2,
+	tMenuBoxModeMessageBox = 3
+};
+
+enum eMenuBoxFadeMode {
+	tMenuBoxFadeModeOff = 0,
+	tMenuBoxFadeModeShrinkTab = 1,
+	tMenuBoxFadeModeShrinkBox = 2,
+	tMenuBoxFadeModeGrowBox = 3,
+	tMenuBoxFadeModeGrowTab = 4
+};
+
+// cMenuBoxManager::m_Mode (also the LoadMenuBoxTextures / RemoveMenuBoxTextures argument).
+enum eMBMMode {
+	tMBMModeOff = 0,
+	tMBMModeSecondaries = 1,
+	tMBMModeRace = 2
+};
+
 // SIZE 0x108
 class cMenuBox {
 public:
@@ -23,7 +49,7 @@ public:
 
 	void FUN_00417d40();                              // reset
 	void FUN_00417e30();                              // jmp thunk to ReturnOverlays
-	void Begin(int p_kind, void* p_source);    // show for a source
+	void Begin(eMenuBoxMode p_kind, void* p_source); // show for a source
 	void GrabOverlays(int p_main, int p_extra);       // create the sprites
 	void ReturnOverlays();                              // free the sprites
 	void FUN_00418230();                              // start closing
@@ -31,7 +57,7 @@ public:
 	void Update(float p_time);                  // update
 	void SetClipWindow();                              // clip the source to the box
 	void FUN_004189a0();                              // free and reset the geometry
-	void SetUpShrinkGrow(int p_phase);                   // start a phase
+	void SetUpShrinkGrow(eMenuBoxFadeMode p_phase);      // start a phase
 	void SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size, int p_second); // lay out the frame
 	int FUN_00418fd0(int* p_style, int* p_extra);     // style of the menu manager's current page
 	int GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size, sPoint2* p_extraPos,
@@ -40,9 +66,9 @@ public:
 	int m_type;                       // 0x00 layer of the frame sprites (6, 7 or 10)
 	cOverlay* m_pOverlays[9];        // 0x04
 	cOverlay* m_shadow[9];      // 0x28
-	int m_kind;                       // 0x4c -1 none, 0 menu manager, 1 / 2 menu item, 3 text pair
+	eMenuBoxMode m_kind;              // 0x4c PS2 m_Mode: what the box frames (m_source's kind)
 	void* m_source;                   // 0x50
-	int m_phase;                      // 0x54 0 idle, 1 shrink extra, 2 shrink main, 3 grow main, 4 grow extra
+	eMenuBoxFadeMode m_phase;         // 0x54 PS2 m_FadeMode (tab = the "extra" frame)
 	sPoint2 m_velocity;               // 0x58
 	float m_timer;                    // 0x60
 	int m_unk0x64;                    // 0x64
@@ -70,14 +96,14 @@ class cMenuBoxManager {
 public:
 	void Initialise();               // create the boxes
 	void ShutDown();               // free everything
-	void Begin(int p_hud);
+	void Begin(eMBMMode p_hud);
 	void End();
 	void Update(float p_time);   // update
 	void SwitchOnOff(int p_enable);
 
 	cMenuBox* m_boxes[6]; // 0x00
 	int m_enabled;         // 0x18
-	int m_Mode;             // 0x1c
+	eMBMMode m_Mode;        // 0x1c
 	int m_CurrMenuType;        // 0x20
 	int m_NextMenuType;       // 0x24
 };
