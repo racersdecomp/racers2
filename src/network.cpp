@@ -997,47 +997,64 @@ found:
 	FUN_004f3670(packet, 8, 2, m_players[i].m_playerId, (DPNHANDLE*) &p_value);
 }
 
+// Record a frame in a member's receive / send history (a ring of 64).
+static inline void AddSeqA(sNetPlayer* p_player, unsigned int p_frame)
+{
+	p_player->m_seqA[p_player->m_seqAIndex] = p_frame;
+	p_player->m_seqAIndex++;
+	if (p_player->m_seqAIndex == 0x40) {
+		p_player->m_seqAIndex = 0;
+	}
+}
+
+static inline void AddSeqB(sNetPlayer* p_player, unsigned int p_frame)
+{
+	p_player->m_seqB[p_player->m_seqBIndex] = p_frame;
+	p_player->m_seqBIndex++;
+	if (p_player->m_seqBIndex == 0x40) {
+		p_player->m_seqBIndex = 0;
+	}
+}
+
+// Whether a member's send history holds the frame (searched from the newest slot down).
+static inline int SeqBContains(sNetPlayer* p_player, unsigned int p_frame)
+{
+	int n = 0x40;
+	while (n--) {
+		if (p_player->m_seqB[n] == p_frame) {
+			return 1;
+		}
+	}
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4f44c0
 void cNetwork::FUN_004f44c0(int* p_packet, int p_unused)
 {
-	int* packet = p_packet;
-	int count = m_numPlayers;
-	sNetPlayer* player = (sNetPlayer*) p_packet;
+	sNetInputPacket* packet = (sNetInputPacket*) p_packet;
+	sNetPlayer* player;
+	cController* controller;
 	int i;
-	for (i = 0; i < count; i++) {
-		if (m_players[i].m_playerId == packet[1]) {
+	for (i = 0; i < m_numPlayers; i++) {
+		if (m_players[i].m_playerId == packet->m_playerId) {
+			controller = m_players[i].m_record;
 			player = &m_players[i];
-			p_packet = (int*) player->m_record;
 			break;
 		}
 	}
-	if (i < count) {
-		((cController*) p_packet)->FUN_004b7f20((sControllerState*) (packet + 2), packet[3], packet[3]);
-		int frame = packet[3];
-		player->m_seqA[player->m_seqAIndex] = frame;
-		player->m_seqAIndex++;
-		if (player->m_seqAIndex == 0x40) {
-			player->m_seqAIndex = 0;
-		}
+	if (i < m_numPlayers) {
+		controller->FUN_004b7f20(&packet->m_state, packet->m_frame, packet->m_frame);
+		AddSeqA(player, packet->m_frame);
 
 		if (FUN_004b27f0() == FUN_004b27d0()) {
-			int n = 0x3f;
-			do {
-				if (player->m_seqB[n] == (unsigned int) packet[3]) {
-					return;
-				}
-			} while (n--);
-
-			struct sRaw {
-				int m_a[4];
-			};
-			sRaw out = *(sRaw*) packet;
-			FUN_004f3670(&out, 0x10, 0x4a, 0, (DPNHANDLE*) &p_packet);
-			player->m_seqB[player->m_seqBIndex] = packet[3];
-			player->m_seqBIndex++;
-			if (player->m_seqBIndex == 0x40) {
-				player->m_seqBIndex = 0;
+			if (SeqBContains(player, packet->m_frame)) {
+				return;
 			}
+
+			sNetInputPacket out = *packet;
+			DPNHANDLE handle;
+			FUN_004f3670(&out, 0x10, 0x4a, 0, &handle);
+			AddSeqB(player, packet->m_frame);
 		}
 	}
 }

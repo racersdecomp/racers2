@@ -478,7 +478,8 @@ void cEventList::Activate(cCutsceneTarget* p_target, int p_a)
 		m_actors->SetSkeleton((sCamOwner*) model);
 		FUN_inline_SetFlag(&model->m_flags, 2);
 		cCinematicDirector* state = cCinematicDirector::Instance();
-		m_unk0x5c = state->GetViewportState(FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c);
+		int viewport = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
+		m_unk0x5c = state->GetViewportState(viewport);
 		if (m_unk0x9e8 != 0) {
 			g_unk0x554480->SetHUDArrowEnabled(p_target, 0);
 			float t;

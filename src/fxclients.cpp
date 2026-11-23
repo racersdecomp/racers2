@@ -323,7 +323,8 @@ void cExplosionHotFragments::VTable0x0c(int p_a)
 	float sc = (*node)->m_unk0x34;
 	((cRenderer*) gpRenderer)->VTable0x144(*(int*) &(*node)->m_unk0x20, (*node)->m_unk0x48, sb, sc);
 	for (int idx = 0; idx < m_count; idx++) {
-		m_nodes[idx]->m_unk0x1c = *(unsigned int*) &colours[idx & 0xf];
+		sFxColour colour = colours[idx & 0xf];
+		m_nodes[idx]->m_unk0x1c = *(unsigned int*) &colour;
 		((cRenderer*) gpRenderer)->VTable0x148(m_nodes[idx]);
 	}
 
@@ -575,31 +576,27 @@ void cExplosionBlastRing::Initiate(Vector* p_pos, float p_a, float p_b, float p_
 		case 0:
 			m_unk0xabc = 0xffff0000;
 			m_unk0xac0 = 0xffffff00;
-			VTable0x04();
-			return;
+			break;
 		case 1:
 			m_unk0xabc = 0xff00ff00;
 			m_unk0xac0 = 0xffffff00;
-			VTable0x04();
-			return;
+			break;
 		case 2:
 			m_unk0xabc = 0xff0000ff;
 			m_unk0xac0 = 0xffff00ff;
-			VTable0x04();
-			return;
+			break;
 		default:
 			m_unk0xabc = 0xff0000ff;
 			m_unk0xac0 = 0xffffff00;
-			VTable0x04();
-			return;
+			break;
 		}
 	}
-
-	m_unk0xabc = p_col1;
-	m_unk0xac0 = p_col2;
+	else {
+		m_unk0xabc = p_col1;
+		m_unk0xac0 = p_col2;
+	}
 	VTable0x04();
 }
-
 // FUNCTION: LEGORACERS2 0x472110
 void cExplosionSmokingDebris::VTable0x00()
 {

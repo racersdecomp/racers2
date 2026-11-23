@@ -1328,9 +1328,11 @@ int cNumberSelect::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 		m_value = value;
 		if (value < min) {
 			if (m_wrap) {
-				min = m_max;
+				m_value = m_max;
 			}
-			m_value = min;
+			else {
+				m_value = min;
+			}
 		}
 		else if (value > m_max) {
 			if (m_wrap) {
