@@ -474,12 +474,11 @@ int cFireWork::VTable0x04()
 						}
 
 						g_unk0x55449c->m_unk0x78->MakeDustParticle(&p->m_pos, (unsigned int*) &sColour(0x40, 0x40, 0x40, 0x40), 1.0f, 1.0f);
-						p->m_delay = 0.0f;
 					}
 					else {
 						p->m_state = 0;
-						p->m_delay = 0.0f;
 					}
+					p->m_delay = 0.0f;
 				}
 			}
 			break;
