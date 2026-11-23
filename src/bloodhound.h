@@ -117,7 +117,8 @@ public:
 	int VTable0x20();
 	int VTable0x24();
 	void Render();
-	int VTable0x50();
+	// FUNCTION: LEGORACERS2 0x4819d0
+	int VTable0x50() { return sizeof(cWeaponBloodhound); }
 	float VTable0x54();
 	void VTable0x58(int p_a);
 	void VTable0x5c();

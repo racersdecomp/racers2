@@ -231,8 +231,15 @@ public:
 	int VTable0x18(float p_time);  // slot 6: 0x48a2f0
 	void ShutDownObject();           // slot 7: 0x48a1e0
 	void Render();           // slot 12: 0x48a650
-	virtual int VTable0x50();      // 0x489b40
-	virtual float VTable0x54();    // 0x489b50
+	// FUNCTION: LEGORACERS2 0x489b40
+	virtual int VTable0x50() { return sizeof(cWeaponShockwave); }
+	// FUNCTION: LEGORACERS2 0x489b50
+	virtual float VTable0x54()
+	{
+		float r = m_ShockFireTime;
+		r += m_ShockBuildTime;
+		return r;
+	}
 	virtual void VTable0x58(int p_a);  // 0x48e020 (stealth's copy, folded)
 	virtual void VTable0x5c();     // 0x48a260
 	virtual void VTable0x60();     // 0x48a2b0

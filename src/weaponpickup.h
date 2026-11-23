@@ -44,7 +44,8 @@ public:
 	int VTable0x18(float p_time); // slot 6 (0x489600): state machine
 	void ShutDownObject();        // slot 7 (0x4895b0): shut down
 	void Render();        // slot 12 (0x489980; cObject slot 0x30)
-	virtual int VTable0x50();   // slot 20 (0x489250): size
+	// FUNCTION: LEGORACERS2 0x489250
+	virtual int VTable0x50() { return 0xd0; }
 	virtual int VTable0x34(sContact* p_contact); // cUnk0x54 slot 0x34 (0x489860; PS2 PreventCollisionImpulse)
 
 	void SetStatus(int p_state);

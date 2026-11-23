@@ -116,12 +116,6 @@ cWeaponBloodhound::cWeaponBloodhound(sGeneralMobileDesc* p_desc) : cWeapon(p_des
 	g_unk0x5737c4 = (float) sqrt(1.0f - g_unk0x5737c0 * g_unk0x5737c0);
 }
 
-// FUNCTION: LEGORACERS2 0x4819d0
-int cWeaponBloodhound::VTable0x50()
-{
-	return sizeof(cWeaponBloodhound);
-}
-
 // FUNCTION: LEGORACERS2 0x4819e0
 float cWeaponBloodhound::VTable0x54()
 {

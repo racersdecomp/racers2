@@ -77,7 +77,8 @@ public:
 	void InitialiseObject();                 // slot 4: 0x4889f0
 	void ShutDownObject();                 // slot 7: 0x485f90 (shared with cWeaponIcespikes)
 	int VTable0x18(float p_dt);          // slot 6: 0x488bb0
-	virtual int VTable0x50();            // 0x4889e0
+	// FUNCTION: LEGORACERS2 0x4889e0
+	virtual int VTable0x50() { return sizeof(*this); }
 	virtual void VTable0x58(int p_a);    // 0x488b00
 	virtual void VTable0x5c();           // 0x488b20
 	virtual void VTable0x60();           // 0x488b70

@@ -24,7 +24,8 @@ public:
 	void InitialiseObject();
 	void ShutDownObject();
 	int VTable0x18(float p_time);
-	int VTable0x50();
+	// FUNCTION: LEGORACERS2 0x48db80
+	int VTable0x50() { return sizeof(cWeaponStealth); }
 	float VTable0x54();
 	void VTable0x58(int p_a);
 	void VTable0x5c();

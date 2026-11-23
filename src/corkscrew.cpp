@@ -78,12 +78,6 @@ cWeaponCorkScrew::cWeaponCorkScrew(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 	m_unk0x218[0] = -1;
 }
 
-// FUNCTION: LEGORACERS2 0x483ac0
-int cWeaponCorkScrew::VTable0x50()
-{
-	return sizeof(*this);
-}
-
 // FUNCTION: LEGORACERS2 0x483ad0
 float cWeaponCorkScrew::VTable0x54()
 {

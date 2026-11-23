@@ -88,8 +88,16 @@ public:
 	void ShutDownObject();
 	int VTable0x24();
 	void Render();
-	int VTable0x50();
-	float VTable0x54();
+	// FUNCTION: LEGORACERS2 0x486c30
+	int VTable0x50() { return sizeof(cWeaponNemesis); }
+	// FUNCTION: LEGORACERS2 0x486c40
+	float VTable0x54()
+	{
+		float total = m_FadeTime;
+		total += m_ReleaseTime;
+		total += m_GrowTime;
+		return total;
+	}
 	void VTable0x5c();
 	void VTable0x60();
 

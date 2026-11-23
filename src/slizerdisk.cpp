@@ -100,12 +100,6 @@ cWeaponSlizer::cWeaponSlizer(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 	m_unk0x180 = 5;
 }
 
-// FUNCTION: LEGORACERS2 0x48b8c0
-int cWeaponSlizer::VTable0x50()
-{
-	return sizeof(cWeaponSlizer);
-}
-
 // FUNCTION: LEGORACERS2 0x48b8d0
 void cWeaponSlizer::InitialiseObject()
 {

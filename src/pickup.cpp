@@ -28,12 +28,6 @@ cLegoWeapon::cLegoWeapon(sGeneralMobileDesc* p_desc) : cGeneralMobile(11, p_desc
 {
 }
 
-// FUNCTION: LEGORACERS2 0x481400
-int cLegoWeapon::VTable0x50()
-{
-	return sizeof(*this);
-}
-
 // FUNCTION: LEGORACERS2 0x481410
 void cLegoWeapon::InitialiseObject()
 {

@@ -30,7 +30,8 @@ public:
 	// 0x451be0 (jmp to cGeneralMobile's), folded with cThePits' copy in the original.
 	void ShutDownObject() { ((cThePits*) this)->cThePits::ShutDownObject(); }
 	int VTable0x18(float p_dt);
-	virtual int VTable0x50();
+	// FUNCTION: LEGORACERS2 0x481400
+	virtual int VTable0x50() { return sizeof(*this); }
 	virtual float VTable0x54(); // 0x4ba130 (folded: return 0.0f)
 	virtual void VTable0x58(int p_a);
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED

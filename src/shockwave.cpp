@@ -45,20 +45,6 @@ cWeaponShockwave::cWeaponShockwave(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 	m_unk0x180 = 2;
 }
 
-// FUNCTION: LEGORACERS2 0x489b40
-int cWeaponShockwave::VTable0x50()
-{
-	return sizeof(cWeaponShockwave);
-}
-
-// FUNCTION: LEGORACERS2 0x489b50
-float cWeaponShockwave::VTable0x54()
-{
-	float r = m_ShockFireTime;
-	r += m_ShockBuildTime;
-	return r;
-}
-
 // Plays the fire sound / sets up the voice with the usual parameters.
 inline void FUN_inline_SetupVoice(cSoundVoice*& p_voice)
 {

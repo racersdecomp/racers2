@@ -51,12 +51,6 @@ cWeaponStealth::cWeaponStealth(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 	m_unk0x180 = 7;
 }
 
-// FUNCTION: LEGORACERS2 0x48db80
-int cWeaponStealth::VTable0x50()
-{
-	return sizeof(cWeaponStealth);
-}
-
 // FUNCTION: LEGORACERS2 0x48db90
 float cWeaponStealth::VTable0x54()
 {

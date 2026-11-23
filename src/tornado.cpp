@@ -84,21 +84,6 @@ cWeaponNemesis::cWeaponNemesis(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 	m_unk0x180 = 1;
 }
 
-// FUNCTION: LEGORACERS2 0x486c30
-int cWeaponNemesis::VTable0x50()
-{
-	return sizeof(cWeaponNemesis);
-}
-
-// FUNCTION: LEGORACERS2 0x486c40
-float cWeaponNemesis::VTable0x54()
-{
-	float total = m_FadeTime;
-	total += m_ReleaseTime;
-	total += m_GrowTime;
-	return total;
-}
-
 // FUNCTION: LEGORACERS2 0x486c60
 void cWeaponNemesis::InitialiseObject()
 {

@@ -130,7 +130,8 @@ public:
 	void Render();             // slot 12: 0x485110
 	int VTable0x34(sContact* p_contact);  // body slot 0x34: 0x485990
 	void Body0x3c(int p_a, int p_b);      // body slot 0x3c: 0x485980 (mobilebody.h names it apart from cObject's)
-	virtual int VTable0x50();        // 0x483ac0
+	// FUNCTION: LEGORACERS2 0x483ac0
+	virtual int VTable0x50() { return sizeof(*this); }
 	virtual float VTable0x54();      // 0x483ad0
 	virtual void VTable0x58(int p_owner); // 0x4846c0: take the kart (a cWeaponOwner*)
 	virtual void VTable0x5c();       // 0x484750

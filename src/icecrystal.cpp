@@ -95,18 +95,6 @@ sIceShardHead::sIceShardHead(int p_a)
 	m_unk0x08 = 0;
 }
 
-// FUNCTION: LEGORACERS2 0x485d20
-int cWeaponIcespikes::VTable0x50()
-{
-	return sizeof(*this);
-}
-
-// FUNCTION: LEGORACERS2 0x485d30
-float cWeaponIcespikes::VTable0x54()
-{
-	return 1.0f;
-}
-
 // FUNCTION: LEGORACERS2 0x485d40
 void cWeaponIcespikes::InitialiseObject()
 {

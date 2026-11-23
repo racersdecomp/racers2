@@ -189,7 +189,8 @@ public:
 	void ShutDownObject();            // slot 7: 0x48efc0
 	void Render();            // slot 12: 0x48fbf0 queue for drawing
 	void VTable0x34(int p_a);       // slot 13: 0x48fc80 draw
-	virtual int VTable0x50();       // 0x48e510
+	// FUNCTION: LEGORACERS2 0x48e510
+	virtual int VTable0x50() { return sizeof(cWeaponThunderBall); }
 	virtual float VTable0x54();     // 0x48e520
 	virtual void VTable0x58(int p_a);  // 0x48f060
 	virtual void VTable0x5c();      // 0x48f0d0

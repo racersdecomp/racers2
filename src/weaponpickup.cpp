@@ -57,12 +57,6 @@ cWeaponPickup::cWeaponPickup(sObjectDesc* p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x489250
-int cWeaponPickup::VTable0x50()
-{
-	return 0xd0;
-}
-
 // SYNTHETIC: LEGORACERS2 0x489260
 // cWeaponPickup::`scalar deleting destructor'
 

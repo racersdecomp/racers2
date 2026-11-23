@@ -47,12 +47,6 @@ cWeaponThunderBall::cWeaponThunderBall(sGeneralMobileDesc* p_desc) : cWeapon(p_d
 {
 }
 
-// FUNCTION: LEGORACERS2 0x48e510
-int cWeaponThunderBall::VTable0x50()
-{
-	return sizeof(cWeaponThunderBall);
-}
-
 // FUNCTION: LEGORACERS2 0x48e520
 float cWeaponThunderBall::VTable0x54()
 {

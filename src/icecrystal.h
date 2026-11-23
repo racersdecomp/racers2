@@ -85,8 +85,10 @@ public:
 	void ShutDownObject();           // slot 7: 0x485f90
 	int VTable0x20();              // slot 8: 0x486a70
 	void Render();             // slot 12: 0x4864c0
-	virtual int VTable0x50();      // 0x485d20
-	virtual float VTable0x54();    // 0x485d30
+	// FUNCTION: LEGORACERS2 0x485d20
+	virtual int VTable0x50() { return sizeof(*this); }
+	// FUNCTION: LEGORACERS2 0x485d30
+	virtual float VTable0x54() { return 1.0f; }
 	virtual void VTable0x58(int p_a); // 0x488b00 (not in this unit)
 	virtual void VTable0x5c();     // 0x485fb0
 	virtual void VTable0x60();     // 0x486030

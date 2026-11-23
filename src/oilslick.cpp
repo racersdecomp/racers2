@@ -36,12 +36,6 @@ cWeaponOilslick::cWeaponOilslick(sGeneralMobileDesc* p_desc)
 	m_unk0x180 = 8;
 }
 
-// FUNCTION: LEGORACERS2 0x4889e0
-int cWeaponOilslick::VTable0x50()
-{
-	return sizeof(*this);
-}
-
 // FUNCTION: LEGORACERS2 0x4889f0
 void cWeaponOilslick::InitialiseObject()
 {
