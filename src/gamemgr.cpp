@@ -1442,7 +1442,7 @@ void cGameManager::CachePlayerExpressions(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x40a000
-void cGameManager::SetDefaultControllerMappings(sControllerConfig* p_config, int p_mode, int p_index)
+void cGameManager::SetDefaultControllerMappings(sControllerConfig* p_config, eDeviceType p_mode, int p_index)
 {
 	p_config->m_unk0x00 = p_index;
 	p_config->m_mode = p_mode;
