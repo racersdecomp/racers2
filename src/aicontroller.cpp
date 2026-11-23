@@ -128,6 +128,12 @@ void cAIObject::VTable0x68()
 	m_unk0x26c = 0;
 }
 
+// FUNCTION: LEGORACERS2 0x4534d0
+int cAIController::VTable0x54()
+{
+	return sizeof(*this);
+}
+
 // FUNCTION: LEGORACERS2 0x453500
 void cAIController::VTable0x50()
 {
