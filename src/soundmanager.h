@@ -151,7 +151,7 @@ public:
 // cCollisionSFXManager (0x43ca10) expands.
 // SIZE 0x118
 struct sSoundDesc {
-	// p_unk0xd8: 1 everywhere except the start-light sounds (0x40f7e0), which the original builds with 0.
+	// p_unk0xd8: 1 everywhere except the start-light sounds (0x40f7e0) and the HUD's "Power spin" (0x42e070), built with 0.
 	// Argument order (name, file, owner) as the PS2 build's sInitSoundEffect constructor; the original's callers
 	// build their temporaries right to left: owner, file, name (0x496860).
 	sSoundDesc(const String24& p_name, const sFileName& p_file, const String24& p_ownerName, int p_unk0xd8 = 1)
