@@ -18,19 +18,12 @@ inline cCinematicOperator::~cCinematicOperator()
 // GLOBAL: LEGORACERS2 0x53246c
 const float g_unk0x53246c = 0.85f;
 
-// Plain-data view of a description: the original fills it without constructing the names.
-struct sNameData {
-	char m_name[0x18];
-};
+extern char g_unk0x553888[];
 
-struct sDescData {
-	unsigned int m_flags;
-	sNameData m_name;
-	sNameData m_parentName;
-};
-
+// Description the director is constructed with (built by the initialiser 0x45b8c0, same form as
+// cutscene.cpp's 0x572de0).
 // GLOBAL: LEGORACERS2 0x56f950
-sDescData g_unk0x56f950;
+sObjectDescHeader g_unk0x56f950 = sObjectDescHeader(10, String24("NoName"), String24(g_unk0x553888));
 
 // GLOBAL: LEGORACERS2 0x56f988
 cCinematicDirector* g_unk0x56f988;
