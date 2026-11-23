@@ -26,11 +26,16 @@ def fn(addr, matching, effective=False):
 	return e
 
 
-def run(before, after):
+def run(before, after, integ=None):
 	d = precheck.SHARED
 	os.makedirs(os.path.join(d, 'notes', 'reccmp_cache'), exist_ok=True)
 	sha = 'a' * 40
 	json.dump({'data': before}, open(os.path.join(d, 'notes', 'reccmp_cache', sha + '.json'), 'w'))
+	ip = os.path.join(d, 'notes', 'reccmp_cache', precheck.git('rev-parse', 'integration^{commit}') + '.json')
+	if integ is not None:   # cached JSON of the CURRENT integration head (tools21: carried rows are not new drops)
+		json.dump({'data': integ}, open(ip, 'w'))
+	elif os.path.exists(ip):
+		os.remove(ip)
 	cur = os.path.join(d, 'cur.json')
 	json.dump({'data': after}, open(cur, 'w'))
 	precheck.results.clear()
@@ -53,14 +58,32 @@ CASES = [
 ]
 
 
+def vt(addr, matching):
+	return {'address': '0x%x' % addr, 'name': 'vt%x' % addr, 'matching': matching, 'recomp': '0x1000', 'type': 5}
+
+
+# name, before, after, integration, status
+INTEG_CASES = [
+	('already 95% on integration: not a new drop', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 0.9)], [fn(0x4297d0, 0.95)], 'PASS'),
+	('vtable already below on integration: not a new drop', [vt(0x530200, 1.0)], [vt(0x530200, 0.5)], [vt(0x530200, 0.5)], 'PASS'),
+	('still 100% on integration: a real drop', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 0.9)], [fn(0x4297d0, 1.0)], 'FAIL'),
+	('vtable 100% on integration: a real drop', [vt(0x530200, 1.0)], [vt(0x530200, 0.5)], [vt(0x530200, 1.0)], 'FAIL'),
+]
+
+
 def main():
 	bad = 0
+	for name, before, after, integ, want in INTEG_CASES:
+		got, out = run(before, after, integ)
+		ok = got == want
+		bad += not ok
+		print('%s  %s -> %s' % ('ok  ' if ok else 'BAD ', name, got))
 	for name, before, after, want, text in CASES:
 		got, out = run(before, after)
 		ok = got == want and text in out
 		bad += not ok
 		print('%s  %s -> %s%s' % ('ok  ' if ok else 'BAD ', name, got, '' if ok else '   (wanted %s %r)\n%s' % (want, text, out)))
-	print('%d case(s) failed' % bad if bad else 'all %d cases passed' % len(CASES))
+	print('%d case(s) failed' % bad if bad else 'all %d cases passed' % (len(CASES) + len(INTEG_CASES)))
 	return 1 if bad else 0
 
 

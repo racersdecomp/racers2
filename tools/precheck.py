@@ -720,6 +720,17 @@ FOLD_HINT = 'fold group survivor changed: run tools/icffold.py --members --apply
 EXPECTED = {}   # --expect-drops FILE: {address: row} (tools/expected_drops.py)
 
 
+def integration_scores():
+	"""-> (functions, vtables) of the current `integration` head from its cached reccmp JSON, or (None, None)"""
+	try:
+		p = os.path.join(SHARED, 'notes', 'reccmp_cache', git('rev-parse', 'integration^{commit}') + '.json')
+		if os.path.exists(p):
+			return load_funcs(p), load_vtables(p)
+	except Exception:
+		pass
+	return None, None
+
+
 def check_e(base_sha, cur_json, scope=None, hdr_full=False):
 	"""scope: set of addresses (--quick: functions annotated in the changed units); None = everything.
 	In quick mode an uncached base is NOT built (that is the slow part): e is skipped with an INFO line.
@@ -745,7 +756,12 @@ def check_e(base_sha, cur_json, scope=None, hdr_full=False):
 	full_c = {a for a, (_, m) in cur.items() if m >= 1.0 and (scope is None or a in scope)}
 	drops = []
 	missing = 0
+	# tools21 (2026-11-22): a row already below 100% (or gone) on the CURRENT integration is a carried repair item, not a new
+	# drop of this branch (the 8 lay5 vtable rows every branch used to list). fi/vi: integration head's cached scores.
+	fi, vi = integration_scores()
 	for a in sorted(full_b - full_c):
+		if fi is not None and (a not in fi or fi[a][1] < 1.0):
+			continue
 		now = cur.get(a)
 		missing += now is None
 		drops.append('0x%x %s: 100%% -> %s' % (a, base[a][0], 'not compared (removed / stub)' if now is None else ('effective match only (100%*, no longer exact)' if now[1] == EFFECTIVE_CAP else '%.2f%%' % (now[1] * 100))))
@@ -757,6 +773,8 @@ def check_e(base_sha, cur_json, scope=None, hdr_full=False):
 				drops.append('0x%x %s: 100%% -> not compared (removed / stub)' % (a, nm))
 	vb, vc = load_vtables(cache), load_vtables(cur_json)
 	for a, (nm, m) in sorted(vb.items()):
+		if vi is not None and (a not in vi or vi[a][1] < 1.0):
+			continue
 		if m >= 1.0 and not (a in vc and vc[a][1] >= 1.0):
 			missing += 1
 			drops.append('vtable 0x%x %s: 100%% -> %s' % (a, nm, 'not compared' if a not in vc else '%.2f%%' % (vc[a][1] * 100)))
@@ -767,6 +785,8 @@ def check_e(base_sha, cur_json, scope=None, hdr_full=False):
 	for a, (sha, nm) in sorted(hw.items()):
 		if a in vb and vb[a][1] >= 1.0:
 			continue   # already reported above when it dropped from the base
+		if a in vb or (vi is not None and (a not in vi or vi[a][1] < 1.0)):
+			continue   # already below 100% on the base / on current integration: a carried repair item, not this branch's drop
 		if not (a in vc and vc[a][1] >= 1.0):
 			missing += 1
 			drops.append('vtable 0x%x %s: was 100%% at %s (an ancestor), now %s (waive: notes/reccmp_cache/vtable_waivers.txt)' % (
