@@ -148,7 +148,11 @@ class cRegisterCheckPointSupervisor : public cObjectFactory {
 public:
 	cRegisterCheckPointSupervisor(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4bcc40
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		return new cCheckPointSupervisor(p_desc);
+	}
 	// FUNCTION: LEGORACERS2 0x4ba110 FOLDED
 	int VTable0x08() { return 3; } // 0x4ba110 (shared)
 	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
@@ -159,8 +163,26 @@ class cRegisterCheckPoint : public cObjectFactory {
 public:
 	cRegisterCheckPoint(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
-	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
+	// FUNCTION: LEGORACERS2 0x4bcce0
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		return new cCheckPoint((sCheckPointDesc*) p_desc);
+	}
+	// FUNCTION: LEGORACERS2 0x4bcd10
+	int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
+	{
+		if (p_c || *p_size != 0x3c || p_bufferSize < 0xfc) {
+			return 0;
+		}
+
+		String24* names = (String24*) ((char*) p_buffer + 0x3c);
+		for (int i = 0; i < 8; i++) {
+			names[i] = String24();
+		}
+
+		*p_size = 0xfc;
+		return 1;
+	}
 };
 
 #include "secondaryfxmanager.h"
