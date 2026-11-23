@@ -154,8 +154,7 @@ public:
 
 	virtual int VTable0x18(float p_time);  // slot 6: the per-frame update, returns 1 (0x453640)
 	virtual void VTable0x50();             // 0x453500: reset the controller state
-	// FUNCTION: LEGORACERS2 0x4534d0
-	virtual int VTable0x54() { return sizeof(*this); }
+	virtual int VTable0x54();             // 0x4534d0 (out of line, after cAIObject::VTable0x68)
 	virtual void VTable0x5c();             // 0x453620
 	virtual void VTable0x60();             // 0x454790: put the car back on the track (respawn)
 
