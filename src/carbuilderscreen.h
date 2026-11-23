@@ -48,6 +48,8 @@ struct sCarBuilderIds {
 
 // 0x44 bytes: the description of one menu item, filled in by the small helpers 0x469450 ...
 // SIZE 0x44
+struct sBrickCreationWrapper; // PS2 name; layout not recovered
+
 struct sCarBuilderItemDesc {
 	int m_type;      // 0x00
 	int m_unk0x04;   // 0x04
@@ -119,8 +121,10 @@ public:
 	void GetDriverPos(Vector* p_out);
 	// Helpers that fill a menu item description (members: the callers load ecx = this; they do not use it).
 	void MakeTickMenuItem(int p_a, sCarBuilderItemDesc* p_desc);
-	void FUN_004694b0(int p_a, int p_b, int p_c, sCarBuilderItemDesc* p_desc);
-	void FUN_00469530(int p_a, int p_b, sCarBuilderItemDesc* p_desc);
+	// PS2: MakePreBuiltCarMenuItem(int,int,sBrickCreationWrapper*,sInitScrollingMenuItem&) and
+	// MakeGarageCarMenuItem(int,sBrickCreationWrapper*,sInitScrollingMenuItem&) (global, Car Builder.cpp).
+	void MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickCreationWrapper* p_bricks, sCarBuilderItemDesc& p_desc);
+	void MakeGarageCarMenuItem(int p_index, sBrickCreationWrapper* p_bricks, sCarBuilderItemDesc& p_desc);
 	void MakeBrickMenuItem(cLegoUniqueBlocks* p_bricks, const char* p_name, int p_flag, int p_id, sCarBuilderItemDesc* p_desc);
 	void GoBackToScrollingMenu();
 	void DisableMenuItems();
