@@ -15,30 +15,20 @@ static const float c_pi = 3.1415927f;
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "carbuilderscreen.h"
+#include "gamestatics.h"
 inline int cCarBuilderChassis::GetChassisIndexFromChassisName(sFileName* p_name) { return ((cCarBuilderManager*) this)->GetChassisIndexFromChassisName((const char*) p_name); }
 
 // 0x401000 / 0x401010: dynamic initialiser of this unit's copy of g_twoPi (maths.h).
 
 // Unit constants (loaded, not folded, so they need to be real objects).
-// GLOBAL: LEGORACERS2 0x52f2cc
-const float g_unk0x52f2cc = 0.25f;
 
 // 0x52f2d0 (1.0) and 0x52f2d4 (-1.0): the shared engine pool, engineconsts.h (not annotated).
 
-// GLOBAL: LEGORACERS2 0x53df20
-const float g_unk0x53df20 = 0.5f;
-
-// 0x401050 / 0x401060: dynamic initialiser of g_unk0x553870.
-// GLOBAL: LEGORACERS2 0x553870
-String24 g_unk0x553870 = String24("noname");
+// 0x401050 / 0x401060: dynamic initialiser of NoName.
 
 // 0x401070 / 0x401080
-// GLOBAL: LEGORACERS2 0x553138
-float g_unk0x553138 = 1.0f / g_unk0x53df20;
 
 // 0x4010a0 / 0x4010b0
-// GLOBAL: LEGORACERS2 0x553868
-float g_unk0x553868 = 1.0f / g_unk0x52f2cc;
 
 // 0x4010d0 / 0x4010e0
 // GLOBAL: LEGORACERS2 0x5537e8

@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "pickupmanager.h"
 #include "unk447190.h"
 
@@ -15,19 +16,11 @@
 // 5-byte-thunk + initialiser pairs (0x4471b0 ... 0x4472a0) are dynamic initialisers of the globals
 // below. The next unit's initialiser pair starts at 0x4483b0.
 
-// GLOBAL: LEGORACERS2 0x56eb68
-static String24 g_unk0x56eb68 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x542c54
-static const float k_unk0x542c54 = 0.5f;
 // The object names, arrays of this unit (the pooled literals belong to carai.cpp / bonusai.cpp, D14).
 // GLOBAL: LEGORACERS2 0x542c58
 char g_unk0x542c58[] = "cCarAIObject";
 // GLOBAL: LEGORACERS2 0x542c68
 char g_unk0x542c68[] = "cBonusAIObject";
-
-// GLOBAL: LEGORACERS2 0x5317ec
-static const float k_unk0x5317ec = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x5317f0
 static const float k_unk0x5317f0 = 0.8f;
@@ -49,12 +42,6 @@ static const float k_unk0x531800 = 0.2f;
 static const float k_unk0x5317f8 = 8.0f;
 
 // 0x5317fc / 0x531894 (20.0) and 0x531890 (0.029297162) are source literals in 0x447e50.
-
-// GLOBAL: LEGORACERS2 0x56eb58
-static float g_unk0x56eb58 = 1.0f / k_unk0x542c54;
-
-// GLOBAL: LEGORACERS2 0x56eb60
-static float g_unk0x56eb60 = 1.0f / k_unk0x5317ec;
 
 // GLOBAL: LEGORACERS2 0x56eb5c
 static float g_unk0x56eb5c = k_unk0x5317f0 * 3.0f - k_unk0x5317f0;
@@ -81,7 +68,7 @@ int cLegoNormalRacer::VTable0x50()
 void cLegoNormalRacer::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
-		sMiniFigDesc desc((int) this, 1, 0, 0, 0, g_unk0x56eb68);
+		sMiniFigDesc desc((int) this, 1, 0, 0, 0, NoName);
 		m_unk0x1f4 = (cUnk0x1f4Obj*) new cLegoMiniFig(&desc);
 		char name[24];
 		strcpy(name, m_name.m_name);

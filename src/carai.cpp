@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "carai.h"
 
 #include "aisupervisor.h"
@@ -28,15 +29,6 @@ extern float g_unk0x5790d4; // frame time (camera.h)
 
 // Unit 0x455ae0 - 0x4597b0. 0x455ae0 / 0x455af0 are the maths.h initialiser; 0x455b00 .. 0x455c50
 // are the dynamic initialisers of the globals below.
-
-// GLOBAL: LEGORACERS2 0x56f800
-static String24 g_unk0x56f800 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x54358c
-static float g_unk0x54358c = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x532050
-static const float k_unk0x532050 = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x532054
 static const float k_unk0x532054 = 0.8f;
@@ -124,12 +116,6 @@ static const float PerceptPriority[8][5] = {
 	{0.8f, 0.8f, 0.8f, 0.8f, 0.8f},
 	{0.6f, 0.9f, 0.8f, 0.8f, 0.8f},
 };
-
-// GLOBAL: LEGORACERS2 0x56f7d0
-static float g_unk0x56f7d0 = 1.0f / g_unk0x54358c;
-
-// GLOBAL: LEGORACERS2 0x56f7d8
-static float g_unk0x56f7d8 = 1.0f / k_unk0x532050;
 
 // GLOBAL: LEGORACERS2 0x56f7d4
 static float g_unk0x56f7d4 = k_unk0x532054 * 3.0f - k_unk0x532054;

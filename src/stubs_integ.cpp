@@ -5,8 +5,6 @@
 // No header: an including unit gets the maths.h pi initialiser, which no original unit here has
 // (lay11, notes/layout_rules.md 10).
 
-// GLOBAL: LEGORACERS2 0x53fa10
-float g_unk0x53fa10 = 0.5f;
 
 // LIBRARY: LEGORACERS2 0x51a000
 // _strncmp

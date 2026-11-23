@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "hudgraphics.h"
 
 #include "gamemanager.h"
@@ -14,25 +15,13 @@
 // below, in this order.
 
 // The two divisors are defined after their uses so that the initialisers divide at run time.
-extern float g_unk0x540108;
-extern const float g_unk0x5309e8;
-
-// GLOBAL: LEGORACERS2 0x56bf98
-String24 g_unk0x56bf98 = String24("noname");
-// GLOBAL: LEGORACERS2 0x56be88
-const float g_unk0x56be88 = 1.0f / g_unk0x540108;
-// GLOBAL: LEGORACERS2 0x56be8c
-const float g_unk0x56be8c = 1.0f / g_unk0x5309e8;
+extern float MF_IntoRunTime;
+extern const float MF_BuilderAnimTime;
 
 // GLOBAL: LEGORACERS2 0x56be90
 char g_unk0x56be90[0x100];
 // GLOBAL: LEGORACERS2 0x56bfb0
 char g_unk0x56bfb0[0x20];
-
-// GLOBAL: LEGORACERS2 0x540108
-float g_unk0x540108 = 0.5f;
-// GLOBAL: LEGORACERS2 0x5309e8
-const float g_unk0x5309e8 = 0.25f;
 
 // Texture coordinates of sprite p_idx. Written through the array and an index (inlined with a constant index), all
 // sprite stores share one alias class, so the scheduler keeps them in source order and lets the pushes of the next

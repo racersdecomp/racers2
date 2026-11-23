@@ -50,7 +50,7 @@ inline void ThatsItManGameOverManGameOver() { ((cNetworkControl*) g_unk0x5544b0)
 
 
 // Compiler-generated static initialisers of this unit: 0x426d40/0x426d50 (2 pi, maths.h),
-// 0x426d60/0x426d70 (g_noname), 0x426d80/0x426d90 and 0x426db0/0x426dc0 (gamestatics.h),
+// 0x426d60/0x426d70 (NoName), 0x426d80/0x426d90 and 0x426db0/0x426dc0 (gamestatics.h),
 // 0x426de0/0x426df0, 0x426e10/0x426e20, 0x426e40/0x426e50 (the sound names) and 0x426ef0/0x426f00.
 
 // GLOBAL: LEGORACERS2 0x5304d0
@@ -1696,7 +1696,7 @@ void cSecondaryManager::StartFrontEnd(int p_a)
 	progress->Update(0);
 
 	// The character.
-	sMiniFigDesc figure(0, 5, 0, 0, 0, g_noname);
+	sMiniFigDesc figure(0, 5, 0, 0, 0, NoName);
 	m_unk0x12c = (cGfObj12c*) new cLegoMiniFig(&figure);
 	m_unk0x12c->InitialiseObject();
 	progress->FUN_00502a10(0.33f);

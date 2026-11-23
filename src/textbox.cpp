@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "textbox.h"
 #include "controlconfig.h"
 #include "gameview.h"
@@ -16,19 +17,6 @@ inline sPlayerInfo* sGamePlayer::GetEdgeControlData(int p_a)
 
 // Static initialisers: 0x4377b0 / 0x4377c0 (2 pi, from maths.h), then the globals below in order
 // (0x4377d0 - 0x437950, one jmp thunk and one initialiser each).
-
-// GLOBAL: LEGORACERS2 0x56c2b8
-String24 g_unk0x56c2b8 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x541b18
-const float g_unk0x541b18 = 0.5f;
-// GLOBAL: LEGORACERS2 0x56c018
-float g_unk0x56c018 = 1.0f / g_unk0x541b18;
-
-// GLOBAL: LEGORACERS2 0x5309fc
-const float g_unk0x5309fc = 0.25f;
-// GLOBAL: LEGORACERS2 0x56c230
-float g_unk0x56c230 = 1.0f / g_unk0x5309fc;
 
 // Layout constants, screen fractions.
 // GLOBAL: LEGORACERS2 0x56c028

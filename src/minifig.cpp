@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "minifig.h"
 #include "descinit.h"
 #include "camerarig.h"
@@ -6,17 +7,6 @@
 
 #include "flare.h"
 #include "rageflame.h"
-// gamestatics.h's statics, written out so the unit's 0.25 can be annotated (0x44e3a0 divides by it).
-#ifndef GAMESTATICS_H
-#define GAMESTATICS_H
-#include "name.h"
-static String24 g_noname("noname");
-static float g_unkHalf = 0.5f;           // in .data
-// GLOBAL: LEGORACERS2 0x531b24
-static const float g_mfQuarter = 0.25f; // in .rdata
-static float g_unkInvHalf = 1.0f / g_unkHalf;
-static float g_unkInvQuarter = 1.0f / g_mfQuarter;
-#endif
 #include "maths.h"
 
 #include <math.h>
@@ -725,8 +715,8 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 {
 	cAnimMaster* anim = m_unk0x64->m_unk0x1e4;
 	m_unk0x138 = p_time + m_unk0x138;
-	if (m_unk0x138 <= g_mfQuarter) {
-		float blend = m_unk0x138 * g_unkInvQuarter;
+	if (m_unk0x138 <= MF_BuilderAnimTime) {
+		float blend = m_unk0x138 * MF_BuilderAnimBlend;
 		float weight;
 		if (m_unk0x144 == 1) {
 			weight = blend;
@@ -784,7 +774,7 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 // FUNCTION: LEGORACERS2 0x450300
 void cLegoMiniFig::SetNextBuilderAnim(const char* p_name, float p_a, int p_b)
 {
-	if (m_unk0x138 <= g_mfQuarter) {
+	if (m_unk0x138 <= MF_BuilderAnimTime) {
 		m_unk0x140 = p_name;
 		return;
 	}
@@ -798,7 +788,7 @@ void cLegoMiniFig::SetNextBuilderAnim(const char* p_name, float p_a, int p_b)
 
 	anim->SetManualBlend(on);
 	m_unk0x138 = 0.0f;
-	m_unk0x13c = anim->m_tracks[m_unk0x144]->m_entry->m_unk0x144 / p_a - g_mfQuarter;
+	m_unk0x13c = anim->m_tracks[m_unk0x144]->m_entry->m_unk0x144 / p_a - MF_BuilderAnimTime;
 	anim->SetManualSpeed(m_unk0x144, p_a);
 	m_unk0x144 = m_unk0x144 == 0;
 	if (p_b != m_unk0x16c) {

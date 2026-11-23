@@ -73,7 +73,7 @@ const char* g_unk0x541f10[] = {
 };
 
 // GLOBAL: LEGORACERS2 0x56cc30
-sMiniFigDesc g_unk0x56cc30(0, 6, 0, 0, 0, g_noname);
+sMiniFigDesc g_unk0x56cc30(0, 6, 0, 0, 0, NoName);
 
 // FUNCTION: LEGORACERS2 0x43c470
 cObject* cRegisterMiniFig::MakeGameObj(int p_unused, sObjectDesc* p_desc)

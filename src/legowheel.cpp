@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "legowheel.h"
 
 #include "legocar.h"
@@ -20,13 +21,11 @@ static const float c_pi = 3.1415927f;
 
 
 // Unit 0x44b260 - 0x44ca50. Static initialisers in order: 2 pi (0x44b260, maths.h, not annotated),
-// g_unk0x56eca0 (0x44b280), g_unk0x56ec90 (0x44b2a0) and g_unk0x56ec94 (0x44b2d0); the jmp thunks in
+// NoName (0x44b280), MF_IntoRunBlend (0x44b2a0) and MF_BuilderAnimBlend (0x44b2d0); the jmp thunks in
 // front of each are compiler generated. 0x44ca10 / 0x44ca20 / 0x44ca30 (sub ecx, 0x58; jmp) and
 // 0x44ca40 (sub ecx, 0x18c; jmp 0x44b360) are the cMobilePhysics / link-part thunks of the virtuals.
 
 // The unit's constants (.rdata 0x531a24 is the pi of maths.h, 0x531a28 / 0x531a2c the speedconv.h pair).
-// GLOBAL: LEGORACERS2 0x531a30
-const float g_unk0x531a30 = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x531ae0
 const float g_unk0x531ae0 = 25000.0f;
@@ -39,17 +38,6 @@ extern const float g_unk0x531ae8 = -0.001f;
 
 // 0.5 in .data (not const: the initialiser 0x44b2a0 divides by it in memory). Its owning unit is unknown;
 // defined here so the autostub does not make it 0.
-// GLOBAL: LEGORACERS2 0x542ef4
-float g_unk0x542ef4 = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x56eca0
-String24 g_unk0x56eca0 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x56ec90
-float g_unk0x56ec90 = 1.0f / g_unk0x542ef4;
-
-// GLOBAL: LEGORACERS2 0x56ec94
-float g_unk0x56ec94 = 1.0f / g_unk0x531a30;
 
 // The contact record the body's slot 0x10 gets.
 struct sWheelContact {

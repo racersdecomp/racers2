@@ -1,10 +1,9 @@
-// The unit has its own gamestatics copies below (orig names, own layout): keep the header's out.
-#define GAMESTATICS_H
 // This unit's pi (0x53473c); the maths.h copy is this one (rule D3).
 // GLOBAL: LEGORACERS2 0x53473c
 static const float k_pi = 3.1415927f;
 #define LR2_UNIT_PI k_pi
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "bonuspeople.h"
 #include "scripttrigger.h"
 
@@ -18,22 +17,7 @@ static const float k_pi = 3.1415927f;
 
 
 // Unit 0x498540-0x4994e0. 0x498540/0x498550 are the maths.h initialiser; 0x498560/0x498570
-// (g_noName), 0x498580/0x498590 and 0x4985b0/0x4985c0 are further dynamic initialisers.
-
-// GLOBAL: LEGORACERS2 0x578600
-static String24 g_noName = String24("noname");
-
-
-// GLOBAL: LEGORACERS2 0x549618
-static const float k_unk0x549618 = 0.5f;
-// GLOBAL: LEGORACERS2 0x534748
-static const float k_unk0x534748 = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x5785f0
-static float g_unk0x5785f0 = 1.0f / k_unk0x549618;
-
-// GLOBAL: LEGORACERS2 0x5785f4
-static float g_unk0x5785f4 = 1.0f / k_unk0x534748;
+// (NoName), 0x498580/0x498590 and 0x4985b0/0x4985c0 are further dynamic initialisers.
 
 // GLOBAL: LEGORACERS2 0x53474c
 static const float k_unk0x53474c = 250.0f;

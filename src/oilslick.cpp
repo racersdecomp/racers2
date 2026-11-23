@@ -1,26 +1,13 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "oilslick.h"
 
 #include "maths.h"
 #include "objflags.h"
 #include "flare.h" // FUN_inline_FloatToInt
 
-// Unit 0x4888a0-0x489060. 0x4888a0/0x4888b0 are the maths.h initialiser; 0x4888c0 (g_noName),
+// Unit 0x4888a0-0x489060. 0x4888a0/0x4888b0 are the maths.h initialiser; 0x4888c0 (NoName),
 // 0x4888e0, 0x488910 and 0x488940 are further dynamic initialisers.
-
-// GLOBAL: LEGORACERS2 0x5758e8
-static String24 g_noName = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x548ae4
-static const float k_unk0x548ae4 = 0.5f;
-// GLOBAL: LEGORACERS2 0x53390c
-static const float k_unk0x53390c = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x5758dc
-static float g_unk0x5758dc = 1.0f / k_unk0x548ae4;
-
-// GLOBAL: LEGORACERS2 0x5758e0
-static float g_unk0x5758e0 = 1.0f / k_unk0x53390c;
 
 // GLOBAL: LEGORACERS2 0x533910
 static const float k_unk0x533910 = 20.0f;

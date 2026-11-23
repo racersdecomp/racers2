@@ -21,21 +21,12 @@ inline void cSaveTracked::GoldenBrickCollected() { ((cGoldenBrick*) this)->Golde
 const float c_progressA = 0.8f;
 // GLOBAL: LEGORACERS2 0x52f9c8
 const float c_progressB = 0.25f;
-// GLOBAL: LEGORACERS2 0x52f9cc
-const float c_progressC = 0.25f;
-// GLOBAL: LEGORACERS2 0x53eb04
-const float c_progressHalf = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x55e540
 const float g_progressUnk0x55e540 = c_progressA * 3.0f - c_progressA;
 // GLOBAL: LEGORACERS2 0x55e538
 const float g_progressUnk0x55e538 = 1.0f / c_progressB;
-// GLOBAL: LEGORACERS2 0x55e550
-String24 g_progressNoName = String24("noname");
-// GLOBAL: LEGORACERS2 0x55e53c
-const float g_progressUnk0x55e53c = 1.0f / c_progressHalf;
-// GLOBAL: LEGORACERS2 0x55e544
-const float g_progressUnk0x55e544 = 1.0f / c_progressC;
+#include "gamestatics.h"
 
 // Names of the career scripts / cutscenes, indexed by the mode id.
 // GLOBAL: LEGORACERS2 0x55e568

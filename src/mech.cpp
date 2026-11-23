@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "mech.h"
 #include "descinit.h"
 
@@ -8,17 +9,9 @@
 // Unit 0x445bd0 - 0x447190. 0x445bd0 / 0x445be0 are the maths.h initialiser; the following 5-byte-thunk + initialiser
 // pairs (0x445bf0 ... 0x445cd0) initialise the globals below, 0x445cd0 / 0x445ce0 the description of the body.
 
-// GLOBAL: LEGORACERS2 0x56e900
-static String24 g_unk0x56e900 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x542aec
-static const float k_unk0x542aec = 0.5f;
 // The object's own name, an array of this unit (the pooled literal belongs to mechai.cpp, D14).
 // GLOBAL: LEGORACERS2 0x542af0
 char g_unk0x542af0[] = "cMechAIObject";
-
-// GLOBAL: LEGORACERS2 0x53169c
-static const float k_unk0x53169c = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x5316a0
 static const float k_unk0x5316a0 = 0.8f;
@@ -37,12 +30,6 @@ static const float k_unk0x5316b0 = 0.05f;
 
 // GLOBAL: LEGORACERS2 0x5316b4
 static const float k_unk0x5316b4 = 1.2f;
-
-// GLOBAL: LEGORACERS2 0x56e29c
-static float g_unk0x56e29c = 1.0f / k_unk0x542aec;
-
-// GLOBAL: LEGORACERS2 0x56e494
-static float g_unk0x56e494 = 1.0f / k_unk0x53169c;
 
 // GLOBAL: LEGORACERS2 0x56e490
 static float g_unk0x56e490 = k_unk0x5316a0 * 3.0f - k_unk0x5316a0;

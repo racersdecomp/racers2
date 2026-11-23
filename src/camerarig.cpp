@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "camerarig.h"
 
 #include "maths.h"
@@ -47,23 +48,8 @@ static inline void FUN_inline_SetFade(cUnk0x4c55f0* p_display, float p_value, in
 	p_display->SetManualBlend(p_slot == 1 ? p_value : 1.0f - p_value);
 }
 
-// GLOBAL: LEGORACERS2 0x572b40
-String24 g_unk0x572b40 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x547ad4
-float g_unk0x547ad4 = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x5331b4
-extern const float g_unk0x5331b4 = 0.25f;
-
 // GLOBAL: LEGORACERS2 0x5331b8
 extern const float g_unk0x5331b8 = 0.4f;
-
-// GLOBAL: LEGORACERS2 0x572b34
-float g_unk0x572b34 = 1.0f / g_unk0x547ad4;
-
-// GLOBAL: LEGORACERS2 0x572b38
-float g_unk0x572b38 = 1.0f / g_unk0x5331b4;
 
 // GLOBAL: LEGORACERS2 0x572b30
 float g_unk0x572b30 = 1.0f / g_unk0x5331b8;

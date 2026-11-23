@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "slizerdisk.h"
 
 #include "engineconsts.h"
@@ -17,9 +18,6 @@ static const float c_pi = 3.1415927f;
 // 0x48b490/0x48b4a0; every global initialiser below has its own jmp thunk (0x48b4b0, 0x48b4d0,
 // ...). 0x48d9f0 - 0x48da40 are the compiler's this-adjusting thunks for the cMobilePhysics vtables.
 
-// GLOBAL: LEGORACERS2 0x548c74
-float g_unk0x548c74 = 0.5f;
-
 // The two particle textures, loaded by InitialiseObject and released by ShutDownObject.
 // The texture paths (0x548c78, 0x548c7c) are pointers to strings at 0x547a74 and 0x548c88.
 // GLOBAL: LEGORACERS2 0x548c78
@@ -31,8 +29,6 @@ int g_unk0x548c80 = -1;
 // GLOBAL: LEGORACERS2 0x548c84
 int g_unk0x548c84 = -1;
 
-// GLOBAL: LEGORACERS2 0x533bac
-const float g_unk0x533bac = 0.25f;
 // GLOBAL: LEGORACERS2 0x533bb0
 const float g_unk0x533bb0 = 0.6f;
 // GLOBAL: LEGORACERS2 0x533bd4
@@ -61,15 +57,6 @@ const float g_unk0x533be0 = 1.0f;
 const float g_unk0x533bd0 = 10.0f;
 
 extern char g_unk0x553888[]; // 0x80 bytes, empty name
-
-// GLOBAL: LEGORACERS2 0x576340
-String24 g_unk0x576340 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x5760f0
-float g_unk0x5760f0 = 1.0f / g_unk0x548c74;
-
-// GLOBAL: LEGORACERS2 0x576214
-float g_unk0x576214 = 1.0f / g_unk0x533bac;
 
 // Description of the disk object ("Weapon slizer", model "slizer disk.md2"), 0xf0 bytes; built by
 // 0x48b540 (descinit.h). The same shape as the pickup descs except for the two placement floats.

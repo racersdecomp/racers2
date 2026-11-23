@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "corkscrew.h"
 
 #include "maths.h"
@@ -12,7 +13,7 @@
 #include <string.h>
 
 // Unit 0x483530 - 0x485a10. 0x483530 / 0x483540 is the 2 pi initialiser pair (maths.h). The jmp
-// thunk + initialiser pairs 0x483550 / 0x483560 (g_unk0x573ea0), 0x483570 / 0x483580,
+// thunk + initialiser pairs 0x483550 / 0x483560 (NoName), 0x483570 / 0x483580,
 // 0x4835a0 / 0x4835b0, 0x4835d0 / 0x4835e0 (g_unk0x573a80), 0x4836d0 / 0x4836e0 (g_unk0x573eb8) and
 // 0x483870 / 0x483880 (g_unk0x573fb0) belong to the globals below (compiler-generated, not
 // annotated). The empty functions 0x484530 - 0x4845a0 are the atexit destructors of the function
@@ -42,15 +43,6 @@ public:
 #define CS_V3(off) (*(Vector*) ((char*) this + (off)))
 #define CS_BODY (*(cMobilePhysics*) ((char*) this + 0x58)) // the cMobilePhysics base without the null check
 
-// GLOBAL: LEGORACERS2 0x573ea0
-String24 g_unk0x573ea0 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x548804
-float g_unk0x548804 = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x533658
-extern const float g_unk0x533658 = 0.25f;
-
 // GLOBAL: LEGORACERS2 0x53365c
 extern const float g_unk0x53365c = 4.5f;
 
@@ -59,12 +51,6 @@ extern const float g_unk0x533660 = 0.0f;
 
 // GLOBAL: LEGORACERS2 0x533728
 const float g_unk0x533728 = -2.0f;
-
-// GLOBAL: LEGORACERS2 0x5738e0
-float g_unk0x5738e0 = 1.0f / g_unk0x548804;
-
-// GLOBAL: LEGORACERS2 0x573d90
-float g_unk0x573d90 = 1.0f / g_unk0x533658;
 
 // Static description of the spinner that rides along (0x573a80).
 // GLOBAL: LEGORACERS2 0x573a80

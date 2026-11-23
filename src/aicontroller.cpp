@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "aicontroller.h"
 #include "engineconsts.h"
 
@@ -16,8 +17,8 @@ static const float c_pi = 3.1415927f;
 
 // Unit 0x453320 - 0x454be0 (units.txt: 29 functions; the two vtable slots that the linker folded
 // into the siblings' units are written out here, see aicontroller.h). Static initialisers in
-// order: 2 pi (0x453330, thunk 0x453320, from maths.h), g_unk0x56f768 (0x453350), g_unk0x56f734
-// (0x453370), g_unk0x56f73c (0x4533a0), g_unk0x56f738 (0x4533d0), g_unk0x56f730 (0x453400) and the
+// order: 2 pi (0x453330, thunk 0x453320, from maths.h), NoName (0x453350), MF_IntoRunBlend
+// (0x453370), MF_BuilderAnimBlend (0x4533a0), g_unk0x56f738 (0x4533d0), g_unk0x56f730 (0x453400) and the
 // factory (0x453430). The thunks are not annotated.
 
 // g_unk0x554450 (game mode, 4 = a race with the checkpoint supervisor), g_unk0x554474 (+0x64 is the
@@ -26,8 +27,6 @@ static const float c_pi = 3.1415927f;
 
 
 // The unit's constants, in the order of the original's data (0x531ecc is the pi of maths.h, 0x531ed0 / 0x531ed4 the speedconv.h pair).
-// GLOBAL: LEGORACERS2 0x531ed8
-const float g_unk0x0250 = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x531edc
 const float g_unk0x0800 = 0.8f;
@@ -78,20 +77,6 @@ const float g_unk5 = 5.0f;
 // 5 (bonus objects), 0 (cars).
 // GLOBAL: LEGORACERS2 0x531f18
 const int g_unk0x531f18[2] = {5, 0};
-
-// GLOBAL: LEGORACERS2 0x56f768
-String24 g_unk0x56f768 = String24("noname");
-
-// Divided at start-up from this unit's half (.data) / quarter (.rdata), so the inverse lives in .bss
-// (the gamestatics.h pattern, D15).
-// GLOBAL: LEGORACERS2 0x54355c
-float g_unk0x54355c = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x56f734
-float g_unk0x56f734 = 1.0f / g_unk0x54355c;
-
-// GLOBAL: LEGORACERS2 0x56f73c
-float g_unk0x56f73c = 1.0f / g_unk0x0250;
 
 // GLOBAL: LEGORACERS2 0x56f738
 float g_unk0x56f738 = g_unk0x0800 * 3.0f - g_unk0x0800;

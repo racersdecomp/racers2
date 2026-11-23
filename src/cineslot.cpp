@@ -4,6 +4,7 @@ static const float c_cinePi = 3.1415927f;
 #define LR2_UNIT_PI c_cinePi
 
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "cineslot.h"
 
 #include "maths.h"
@@ -17,11 +18,8 @@ static const float c_cinePi = 3.1415927f;
 // maths.h. Not annotated. The jmp thunk + initialiser pairs that follow (0x45c4b0 ... 0x45c820)
 // initialise the globals below, in order.
 
-extern float g_unk0x543638;
 extern void* gpNULLCamera; // stubs_game.cpp
 
-// GLOBAL: LEGORACERS2 0x5324c4
-const float c_cineA = 0.25f;
 // GLOBAL: LEGORACERS2 0x5324c8
 const float c_cineB = 0.8f;
 // GLOBAL: LEGORACERS2 0x5324cc
@@ -39,12 +37,6 @@ const float c_cineTwo = 2.0f;
 // GLOBAL: LEGORACERS2 0x532558
 const float c_cineDegrees = 180.0f;
 
-// GLOBAL: LEGORACERS2 0x56faa0
-String24 g_unk0x56faa0 = String24("noname");
-// GLOBAL: LEGORACERS2 0x56fa24
-const float g_unk0x56fa24 = 1.0f / g_unk0x543638;
-// GLOBAL: LEGORACERS2 0x56fa8c
-const float g_unk0x56fa8c = 1.0f / c_cineA;
 // GLOBAL: LEGORACERS2 0x56fa84
 const float g_unk0x56fa84 = c_cineB * 3.0f - c_cineB;
 // GLOBAL: LEGORACERS2 0x56fa20

@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "scrollingmenu.h"
 
 #include "maths.h"
@@ -35,8 +36,6 @@ inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, Quaternion*
 
 // Float constants of this unit (the pool after pi, 2.237 and 3.6). 0x5326e8 is not annotated because
 // camera.cpp uses the same address with a literal (the linker pools identical float constants).
-// GLOBAL: LEGORACERS2 0x532694
-const float c_unk0x532694 = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x532698
 const float c_unk0x532698 = 13.5f;
@@ -104,22 +103,14 @@ const float c_unk0x5326f4 = 0.0027777778f;
 const float c_unk0x5326f8 = 0.49999f;
 
 
-// 0x4604e0 / 0x4604f0: initialiser of g_unk0x570ca8.
-// GLOBAL: LEGORACERS2 0x570ca8
-String24 g_unk0x570ca8 = String24("noname");
+// 0x4604e0 / 0x4604f0: initialiser of NoName.
 
 // .data of this unit.
-// GLOBAL: LEGORACERS2 0x543e44
-float g_unk0x543e44 = 0.5f;
 
 // Dynamic initialisers (thunk + function pairs, not annotated):
-// 0x460500 / 0x460510: g_unk0x570c68 = 1.0f / g_unk0x543e44
-// GLOBAL: LEGORACERS2 0x570c68
-float g_unk0x570c68 = 1.0f / g_unk0x543e44;
+// 0x460500 / 0x460510: MF_IntoRunBlend = 1.0f / MF_IntoRunTime
 
-// 0x460530 / 0x460540: g_unk0x570c80 = 1.0f / c_unk0x532694
-// GLOBAL: LEGORACERS2 0x570c80
-float g_unk0x570c80 = 1.0f / c_unk0x532694;
+// 0x460530 / 0x460540: MF_BuilderAnimBlend = 1.0f / MF_BuilderAnimTime
 
 // 0x460560 / 0x460570
 // GLOBAL: LEGORACERS2 0x570cc8

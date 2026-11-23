@@ -1,9 +1,6 @@
 #include "speedconv.h"
 #include "startlights.h"
 
-// The statics of gamestatics.h (which the AI headers include) are written out below, in this unit's
-// own order; keep the header from adding a second copy.
-#define GAMESTATICS_H
 #include "factoryrefs.h"
 #include "cutscene.h"
 #include "flare.h"
@@ -47,18 +44,7 @@ const float g_k0x52f7cc = 2.0f;
 // GLOBAL: LEGORACERS2 0x52f7e0
 const float g_k0x52f7e0 = 5.0f;
 
-// GLOBAL: LEGORACERS2 0x55e408
-String24 g_slNoname = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x53e9f4
-const float g_k0x53e9f4 = 0.5f;
-// GLOBAL: LEGORACERS2 0x55e1bc
-const float g_unk0x55e1bc = 1.0f / g_k0x53e9f4;
-
-// GLOBAL: LEGORACERS2 0x52f7dc
-const float g_k0x52f7dc = 0.25f;
-// GLOBAL: LEGORACERS2 0x55e264
-const float g_unk0x55e264 = 1.0f / g_k0x52f7dc;
+#include "gamestatics.h"
 
 // GLOBAL: LEGORACERS2 0x55e248
 cRegisterRaceStartPos g_raceStartPosFactory = cRegisterRaceStartPos("cRaceStartPos");

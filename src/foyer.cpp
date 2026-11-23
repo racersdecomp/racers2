@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "foyer.h"
 
 #include "controller.h"
@@ -26,23 +27,18 @@ inline unsigned int cUnk0x42b330::ReadButtons() { return ((cSecondaryControls*) 
 // The foyer target is the cutscene target (cutscene.h), which forwards to the AI object.
 inline void cFoyerTarget::FreezePlayer(int p_a) { ((cCutsceneTarget*) this)->FreezePlayer(p_a); }
 
-// Static initialisers: 0x43a0e0 (2 pi, from maths.h), 0x43a100 (g_noname), 0x43a120 - 0x43a1b0
+// Static initialisers: 0x43a0e0 (2 pi, from maths.h), 0x43a100 (NoName), 0x43a120 - 0x43a1b0
 // (float globals), 0x43a1e0 (the factory) and 0x43b1d0 (g_zeroVec). The matching jmp thunks
 // (0x43a0d0 ...) are compiler generated.
 
 // Unit-local constants (.rdata 0x530c60 - 0x530c78; 0x530c64 / 0x530c68 hold speedconv.h's 2.2374 and 3.6, which
 // no code of the original reads: hdr12 triref).
-// GLOBAL: LEGORACERS2 0x530c6c
-const float c_unk0x530c6c = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x530c70
 const float c_unk0x530c70 = 0.8f;
 
 // GLOBAL: LEGORACERS2 0x530c74
 const float c_unk0x530c74 = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x541c08
-const float c_unk0x541c08 = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x541c0c
 const char* const g_unk0x541c0c[5] = {"jump short", "jump full", "go away", "no jump", "defeat bosses"};
@@ -65,7 +61,7 @@ const char* const g_unk0x541c58[4] = {"workman2", "postman", "fireman", "policem
 
 // (rt10) Keep this float directly before g_unk0x530c7c, as in the original: 0x43b1f0's 1-based index into the
 // name table compiles to [c_unk0x530c78 + 4 * k], and the hook harness redirects that operand by the object it
-// points at (with c_unk0x541c08 there it read the original's 0x541c0c table and crashed hooked runs).
+// points at (with MF_IntoRunTime there it read the original's 0x541c0c table and crashed hooked runs).
 // GLOBAL: LEGORACERS2 0x530c78
 const float c_unk0x530c78 = 0.7f;
 
@@ -80,16 +76,6 @@ const char* const g_unk0x530c7c[8] = {"intro3_workman2pos", "default_workman2pos
 const int g_unk0x530c9c[8][8] = {{0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}, {1, 0, 1, 0, 1, 0, 1, 0},
 								 {2, 1, 0, 0, 0, 0, 0, 0}, {2, 1, 2, 1, 0, 0, 0, 0}, {2, 1, 2, 1, 2, 1, 0, 0},
 								 {2, 1, 2, 1, 2, 1, 2, 1}, {2, 1, 2, 1, 2, 1, 2, 1}};
-
-// This unit's copy of the shared header's "noname" name (the PS2 header static NoName).
-// GLOBAL: LEGORACERS2 0x56cbb8
-static String24 g_noName = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x56cb7c
-float g_unk0x56cb7c = 1.0f / c_unk0x541c08;
-
-// GLOBAL: LEGORACERS2 0x56cbb0
-float g_unk0x56cbb0 = 1.0f / c_unk0x530c6c;
 
 // GLOBAL: LEGORACERS2 0x56cbac
 float g_unk0x56cbac = c_unk0x530c70 * 3.0f - c_unk0x530c70;

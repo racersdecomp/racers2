@@ -41,21 +41,10 @@ const float g_k0x52f728 = 0.25f;
 // GLOBAL: LEGORACERS2 0x55e188
 const float g_unk0x55e188 = 1.0f / g_k0x52f728;
 
-// GLOBAL: LEGORACERS2 0x55e1a0
-String24 g_unk0x55e1a0 = String24("noname");
+#include "gamestatics.h"
 
 // GLOBAL: LEGORACERS2 0x52f72c
 const float g_k0x52f72c = 5.0f;
-
-// GLOBAL: LEGORACERS2 0x53e958
-const float g_k0x53e958 = 0.5f;
-// GLOBAL: LEGORACERS2 0x55e18c
-const float g_unk0x55e18c = 1.0f / g_k0x53e958;
-
-// GLOBAL: LEGORACERS2 0x52f730
-const float g_k0x52f730 = 0.25f;
-// GLOBAL: LEGORACERS2 0x55e194
-const float g_unk0x55e194 = 1.0f / g_k0x52f730;
 
 // GLOBAL: LEGORACERS2 0x52f734
 const float g_k0x52f734 = 0.03f;
