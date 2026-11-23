@@ -2,15 +2,8 @@
 // (g3, g10, g4, g2). Same rules as stubs.cpp: only hand-written content (trivial stubs are
 // generated into stubs_auto.cpp).
 
-#include "hudwidget.h"
-#include "sharedchars.h"
-#include "eventlist.h"
-#include "hud.h"
-#include "awarddisplay.h"
-#include "reverb.h"
-#include "gamemanager.h"
-#include "attractmode.h"
-#include "pausescreen.h"
+// No header: an including unit gets the maths.h pi initialiser, which no original unit here has
+// (lay11, notes/layout_rules.md 10).
 
 // GLOBAL: LEGORACERS2 0x53fa10
 float g_unk0x53fa10 = 0.5f;
