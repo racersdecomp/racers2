@@ -2,6 +2,7 @@
 #include "app.h"
 #include "mobilebody.h"
 #include "surfacemanager.h"
+#include "worldproperties.h"
 
 #include <math.h>
 
@@ -521,3 +522,32 @@ void cMobileBody::FUN_004a7130(const sQuat* p_rot)
 	FUN_inline_Conjugate(m_unk0x88, m_unk0x88).FUN_004a5500(*p_rot);
 }
 
+// cWorldProperties and its factory (formerly worldproperties.cpp): the original keeps them at the end of this unit
+// (0x4a7190..0x4a7200, .data 0x549bc0 after this unit's 0x549bb4; PS2 Rigid Physics).
+// FUNCTION: LEGORACERS2 0x4a7190
+cWorldProperties::cWorldProperties(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
+{
+	FUN_004a6020(((sWorldPropertiesDesc*) p_desc)->m_gravity);
+}
+
+// Factory registered under the class name; its vtable is at 0x53543c.
+// VTABLE: LEGORACERS2 0x53543c
+class cRegisterWorldProperties : public cObjectFactory {
+public:
+	cRegisterWorldProperties() : cObjectFactory("cWorldProperties") {}
+
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+};
+
+// Built by compiler-generated static initialisers at 0x4a71d0 / 0x4a71e0.
+// GLOBAL: LEGORACERS2 0x579148
+cRegisterWorldProperties g_worldPropertiesFactory;
+
+// GLOBAL: LEGORACERS2 0x549bc0
+cObjectFactory* g_unk0x549bc0 = &g_worldPropertiesFactory;
+
+// FUNCTION: LEGORACERS2 0x4a7200
+cObject* cRegisterWorldProperties::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+{
+	return new cWorldProperties(p_desc);
+}
