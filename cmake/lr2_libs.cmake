@@ -39,6 +39,44 @@ function(lr2_shfolder_import target root bin_dir)
   target_link_libraries(${target} PRIVATE "${lib}")
 endfunction()
 
+# The seven Win32 import libraries in the original's search order (lay12: DLL order = library search order). The
+# original's Rich header has (19,9049) x15 = Platform SDK July 2000 import libraries (lay13). When the extracted SDK
+# is present (tools/extlibs/psdk_jul2000_x, git-ignored, never committed) its x86 libraries are copied under their
+# proper names into <bin_dir>/psdklib and searched first; otherwise VC98 libs + the generated shfolder.lib.
+function(lr2_win32_import_libs target root dx8sdk_dir bin_dir)
+  get_filename_component(tools_dir "${dx8sdk_dir}" DIRECTORY)
+  set(psdk "${tools_dir}/extlibs/psdk_jul2000_x")
+  set(map "kernel32=Kernel32_Lib.95CE7DC8_A68D_11D2_A852_00C04FC2A854"
+          "user32=User32_Lib.95CE7DF8_A68D_11D2_A852_00C04FC2A854"
+          "advapi32=AdvAPI32_Lib.95CE7DB4_A68D_11D2_A852_00C04FC2A854"
+          "ole32=Ole32_Lib.95CE7DDD_A68D_11D2_A852_00C04FC2A854"
+          "gdi32=Gdi32_Lib.95CE7DBE_A68D_11D2_A852_00C04FC2A854"
+          "winmm=WinMM_Lib.95CE7E01_A68D_11D2_A852_00C04FC2A854"
+          "shfolder=ShFolder_Lib.421C4DB4_B17E_11D2_9CAC_00C04FA36BAA")
+  set(have ON)
+  foreach(m ${map})
+    string(REGEX REPLACE "^[^=]*=" "" f "${m}")
+    if(NOT EXISTS "${psdk}/${f}")
+      set(have OFF)
+    endif()
+  endforeach()
+  if(have)
+    message(STATUS "Win32 import libraries: Platform SDK July 2000 (tools/extlibs/psdk_jul2000_x)")
+    foreach(m ${map})
+      string(REGEX REPLACE "=.*$" "" n "${m}")
+      string(REGEX REPLACE "^[^=]*=" "" f "${m}")
+      configure_file("${psdk}/${f}" "${bin_dir}/psdklib/${n}.lib" COPYONLY)
+    endforeach()
+    target_link_directories(${target} PRIVATE "${bin_dir}/psdklib")
+    target_link_libraries(${target} PRIVATE kernel32 shfolder user32 advapi32 ole32 gdi32 winmm)
+  else()
+    message(STATUS "Win32 import libraries: VC98 libs + generated shfolder.lib (tools/extlibs SDK absent)")
+    target_link_libraries(${target} PRIVATE kernel32)
+    lr2_shfolder_import(${target} "${root}" "${bin_dir}")
+    target_link_libraries(${target} PRIVATE user32 advapi32 ole32 gdi32 winmm)
+  endif()
+endfunction()
+
 function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   # --- Xiph (vendored libvorbis 1.0rc1 + libogg 1.0rc2, see third_party/xiph/README.md) ---
   # Plain C with the game's /O2 /MT (no /GX), listed in the original link order.
