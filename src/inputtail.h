@@ -7,6 +7,7 @@
 
 #define DIRECTINPUT_VERSION 0x0800
 #include <dinput.h>
+#include "inputdevice.h"
 
 // Input device. The keyboard (0x1bc bytes, vtable 0x53598c) and mouse (0xcc bytes, vtable
 // 0x535928) derive from it. Only the slots used here are declared.
@@ -71,7 +72,7 @@ public:
 	void FUN_004af1e0(); // read the product name
 
 	int m_active;                  // 0x04
-	int m_type;                    // 0x08
+	eDeviceType m_type;            // 0x08
 	char m_name[0x80];             // 0x0c
 	LPDIRECTINPUTDEVICE8 m_device; // 0x8c
 	DIDEVCAPS m_caps;              // 0x90
@@ -87,7 +88,7 @@ public:
 	virtual int VTable0x04();                                 // vtable+0x04 0x4aed30 init
 	virtual void VTable0x08();                                // vtable+0x08 0x4af050 shut down
 	virtual void VTable0x0c();                                // vtable+0x0c 0x4af170
-	virtual cInputDevice* VTable0x10(int p_index, int p_type); // vtable+0x10 0x4af1a0
+	virtual cInputDevice* VTable0x10(int p_index, eDeviceType p_type); // vtable+0x10 0x4af1a0
 
 	void FUN_004af090(cInputDevice* p_device); // add a device
 	void FUN_004af130();                       // acquire the active devices
