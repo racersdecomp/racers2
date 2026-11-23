@@ -84,12 +84,6 @@ cCinematicCamera::cCinematicCamera(sObjectDesc* p_desc)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x45b3c0
-int cCinematicCamera::VTable0x54()
-{
-	return m_unk0x80 != 0;
-}
-
 // FUNCTION: LEGORACERS2 0x45b3d0
 void cCinematicCamera::InitialiseObject()
 {

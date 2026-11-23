@@ -119,8 +119,14 @@ public:
 	virtual void VTable0x5c();                   // 0x456010
 	virtual void VTable0x60();                   // 0x4586b0 (puts the car back on the track)
 	virtual void VTable0x64(Vector* p_a, Vector* p_b); // 0x4594f0
-	virtual void VTable0x68();                   // 0x455cf0
-	virtual int VTable0x6c();                    // 0x455d10
+	// FUNCTION: LEGORACERS2 0x455cf0
+	virtual void VTable0x68()
+	{
+		m_unk0x2c8 = 1;
+		m_unk0x26c = 0;
+	}
+	// FUNCTION: LEGORACERS2 0x455d10
+	virtual int VTable0x6c() { return m_unk0x2a4; }
 
 	void FUN_00458d70();
 	void DoWeaponUsage(cAIEntity* p_aux);

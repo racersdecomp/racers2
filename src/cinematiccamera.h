@@ -51,7 +51,8 @@ public:
 	virtual void InitialiseObject();
 	virtual void ShutDownObject();
 	virtual int VTable0x50(const Vector* p_pos); // in range and in front of the camera
-	virtual int VTable0x54();                   // has a track target
+	// FUNCTION: LEGORACERS2 0x45b3c0
+	virtual int VTable0x54() { return m_unk0x80 != 0; }
 
 	void SetSpline(cObject* p_spline);
 	cCinematicSpline* FUN_0045b5c0();
