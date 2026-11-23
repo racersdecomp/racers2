@@ -89,7 +89,8 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 					p_dt = 1.0f;
 				}
 				else {
-					p_dt = (g_backdropFadeTime - m_timer) * (1.0f / g_backdropFadeTime);
+					float fade = g_backdropFadeTime;
+					p_dt = (g_backdropFadeTime - m_timer) * (1.0f / fade);
 				}
 				p_dt = p_dt * 255.0f;
 				int alpha = FUN_inline_FloatToInt(p_dt);

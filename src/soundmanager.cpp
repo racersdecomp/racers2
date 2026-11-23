@@ -323,14 +323,13 @@ void cPS2SoundInterface::FUN_004af980()
 							voice->m_unk0xac = 0.0f;
 							if (voice->m_unk0x9c - voice->m_unk0x98 == 0.0f) {
 								voice->m_unk0xa8 = voice->m_unk0x98;
-								voice->VTable0x34();
 							}
 							else {
 								voice->m_unk0xa8 =
 									(float) (rand() % FUN_inline_FloatToInt(voice->m_unk0x9c - voice->m_unk0x98)) +
 									voice->m_unk0x98 + 1.0f;
-								voice->VTable0x34();
 							}
+							voice->VTable0x34();
 						}
 						else {
 							voice->VTable0x34();
@@ -344,14 +343,13 @@ void cPS2SoundInterface::FUN_004af980()
 						voice->m_unk0xac = 0.0f;
 						if (voice->m_unk0x94 - voice->m_unk0x90 == 0.0f) {
 							voice->m_unk0xa8 = voice->m_unk0x90;
-							voice->VTable0x38();
 						}
 						else {
 							voice->m_unk0xa8 =
 								(float) (rand() % FUN_inline_FloatToInt(voice->m_unk0x94 - voice->m_unk0x90)) +
 								voice->m_unk0x90 + 1.0f;
-							voice->VTable0x38();
 						}
+						voice->VTable0x38();
 					}
 					else {
 						voice->m_unk0xb0 = 1;
@@ -366,14 +364,13 @@ void cPS2SoundInterface::FUN_004af980()
 					voice->m_unk0xac = 0.0f;
 					if (voice->m_unk0x9c - voice->m_unk0x98 == 0.0f) {
 						voice->m_unk0xa8 = voice->m_unk0x98;
-						voice->m_unk0xb0 = 0;
 					}
 					else {
 						voice->m_unk0xa8 =
 							(float) (rand() % FUN_inline_FloatToInt(voice->m_unk0x9c - voice->m_unk0x98)) +
 							voice->m_unk0x98 + 1.0f;
-						voice->m_unk0xb0 = 0;
 					}
+					voice->m_unk0xb0 = 0;
 				}
 				else {
 					voice->m_unk0xb4 = 1.0f - voice->m_unk0xac / voice->m_unk0xa8;
@@ -385,14 +382,13 @@ void cPS2SoundInterface::FUN_004af980()
 					voice->m_unk0xac = 0.0f;
 					if (voice->m_unk0x94 - voice->m_unk0x90 == 0.0f) {
 						voice->m_unk0xa8 = voice->m_unk0x90;
-						voice->m_unk0xb0 = 0;
 					}
 					else {
 						voice->m_unk0xa8 =
 							(float) (rand() % FUN_inline_FloatToInt(voice->m_unk0x94 - voice->m_unk0x90)) +
 							voice->m_unk0x90 + 1.0f;
-						voice->m_unk0xb0 = 0;
 					}
+					voice->m_unk0xb0 = 0;
 				}
 				else {
 					voice->m_unk0xb4 = voice->m_unk0xac / voice->m_unk0xa8;

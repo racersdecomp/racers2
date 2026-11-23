@@ -443,7 +443,8 @@ int cWorldRain::VTable0x04()
 	lo -= sVec3C(10.0f, 10.0f, 10.0f);
 
 	if (m_gustTimer == -300) {
-		if (FUN_inline_Rand() - 1.0f > 0.995f) {
+		float r = FUN_inline_Rand();
+		if (r - 1.0f > 0.995f) {
 			m_gust = sVec3C(((FUN_inline_Rand() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((FUN_inline_Rand() - 1.0f) - 0.5f) * 0.15f);
 			m_gust -= m_vel;
 			m_gustTimer = 400;
@@ -559,7 +560,8 @@ int cWorldRain::VTable0x04()
 		m_flashing = FUN_inline_FloatToInt(FUN_inline_Rand() - 1.0f);
 		m_sounds[m_flashing]->VTable0x34();
 		if (m_flashing == 1) {
-			if ((FUN_inline_Rand() - 1.0f) * 4.0f <= 2.5f) {
+			float r = FUN_inline_Rand();
+			if ((r - 1.0f) * 4.0f <= 2.5f) {
 				m_flashing = 0;
 			}
 		}
