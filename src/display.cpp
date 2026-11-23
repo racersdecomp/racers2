@@ -510,6 +510,14 @@ HRESULT g_unk0x653078;
 // GLOBAL: LEGORACERS2 0x65307c
 sDisplayOptions* gpDisplayChars;
 
+// Out of line: the original's slot 0x78 is 0x406cd0, the extern cDemoManager::StateMenu group (PS2 global),
+// not the inline `return 1` (ret 4) group 0x49a640 of app's unit.
+// FUNCTION: LEGORACERS2 0x406cd0 FOLDED
+int cDisplay::VTable0x078(int p_a)
+{
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x4ac030
 int cDisplay::GetUnk0x24570()
 {
