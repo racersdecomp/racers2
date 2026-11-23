@@ -110,7 +110,8 @@ class cRegisterWheel : public cObjectFactory {
 public:
 	cRegisterWheel(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4cd750
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cWheel((sWheelDesc*) p_desc); }
 };
 
 #endif // WHEEL_H

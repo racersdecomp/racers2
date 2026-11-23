@@ -33,7 +33,8 @@ void cLegoTerrain::ShutDownObject()
 class cRegisterLegoTerrain : public cObjectFactory {
 public:
 	cRegisterLegoTerrain() : cObjectFactory("cLegoTerrain") {}
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x44b220
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cLegoTerrain(p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x56ec50
@@ -41,12 +42,6 @@ cRegisterLegoTerrain g_legoTerrainFactory;
 
 // GLOBAL: LEGORACERS2 0x542ee0
 cObjectFactory* g_unk0x542ee0 = &g_legoTerrainFactory;
-
-// FUNCTION: LEGORACERS2 0x44b220
-cObject* cRegisterLegoTerrain::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cLegoTerrain(p_desc);
-}
 
 // SYNTHETIC: LEGORACERS2 0x44b190
 // cLegoTerrain::`scalar deleting destructor'

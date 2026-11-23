@@ -237,7 +237,8 @@ class cRegisterLightning : public cObjectFactory {
 public:
 	cRegisterLightning(const char* p_name) : cObjectFactory(p_name) {}
 
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x4fdce0
+	// FUNCTION: LEGORACERS2 0x4fdce0
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cLightning(p_desc); }
 };
 
 #endif // LIGHTNING_H

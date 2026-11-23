@@ -660,8 +660,3 @@ cRegisterWorldSnow g_worldSnowFactory = cRegisterWorldSnow("cWorldSnow");
 // GLOBAL: LEGORACERS2 0x54714c
 cObjectFactory* g_unk0x54714c = &g_worldSnowFactory;
 
-// FUNCTION: LEGORACERS2 0x46eb70
-cObject* cRegisterWorldSnow::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cWorldSnowManager(p_desc);
-}

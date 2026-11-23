@@ -805,7 +805,8 @@ void cWaterFall::VTable0x34(int p_a)
 class cRegisterWaterFall : public cObjectFactory {
 public:
 	cRegisterWaterFall(const char* p_name) : cObjectFactory(p_name) {}
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4cfe30
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cWaterFall(p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x67b6d8
@@ -813,12 +814,6 @@ cRegisterWaterFall g_waterFallFactory = cRegisterWaterFall("cWaterFall");
 
 // GLOBAL: LEGORACERS2 0x54aaa0
 cObjectFactory* g_unk0x54aaa0 = &g_waterFallFactory;
-
-// FUNCTION: LEGORACERS2 0x4cfe30
-cObject* cRegisterWaterFall::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cWaterFall(p_desc);
-}
 
 // FUNCTION: LEGORACERS2 0x4cfe60
 cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
@@ -1115,14 +1110,10 @@ void cSteamPoint::UpdatePosAndOri()
 class cRegisterSteamPoint : public cObjectFactory {
 public:
 	cRegisterSteamPoint(const char* p_name) : cObjectFactory(p_name) {}
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4d0b10
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSteamPoint(p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x67b6b8
 cRegisterSteamPoint g_steamPointFactory = cRegisterSteamPoint("cSteamPoint");
 
-// FUNCTION: LEGORACERS2 0x4d0b10
-cObject* cRegisterSteamPoint::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cSteamPoint(p_desc);
-}

@@ -146,7 +146,7 @@ class cRegisterTerrain2 : public cObjectFactory {
 public:
 	cRegisterTerrain2(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // 0x4c81b0
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
 };
 
 // VTABLE: LEGORACERS2 0x536794 cObject
@@ -257,5 +257,11 @@ public:
 	int m_unk0x4ae8;                  // 0x4ae8
 	int m_unk0x4aec;                  // 0x4aec
 };
+
+// FUNCTION: LEGORACERS2 0x4c81b0
+inline cObject* cRegisterTerrain2::MakeGameObj(int p_unused, sObjectDesc* p_desc)
+{
+	return new cTerrain2(p_desc);
+}
 
 #endif // TERRAIN2_H

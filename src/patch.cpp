@@ -20,8 +20,3 @@ sObjectDescHeader g_unk0x67a418 = sObjectDescHeader(2, String24("NoName"), Strin
 // GLOBAL: LEGORACERS2 0x67a480
 cRegisterPatch g_patchFactory;
 
-// FUNCTION: LEGORACERS2 0x4c2f80
-cObject* cRegisterPatch::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cGeneralStatic(9, p_desc);
-}

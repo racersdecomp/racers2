@@ -43,7 +43,8 @@ class cRegisterLayerManager : public cObjectFactory {
 public:
 	cRegisterLayerManager() : cObjectFactory("cLayerManager") {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc); // vtable+0x04, 0x4e6510 here
+	// FUNCTION: LEGORACERS2 0x4e6510
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cLayerManager(p_desc); }
 };
 
 // Base of the world object (vtable 0x534ac8, constructor inlined at 0x49ae00): an object that loads

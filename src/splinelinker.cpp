@@ -255,12 +255,6 @@ cRegisterSplineLinker g_splineLinkerFactory = cRegisterSplineLinker("cSplineLink
 // GLOBAL: LEGORACERS2 0x54acb8
 cObjectFactory* g_unk0x54acb8 = &g_splineLinkerFactory;
 
-// FUNCTION: LEGORACERS2 0x4d7360
-cObject* cRegisterSplineLinker::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cSplineLinker((sSplineLinkerDesc*) p_desc);
-}
-
 // FUNCTION: LEGORACERS2 0x4d7390
 int cRegisterSplineLinker::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV)
 {

@@ -143,8 +143,3 @@ cRegisterSpinner g_unk0x67bb40;
 // GLOBAL: LEGORACERS2 0x54accc
 cObjectFactory* g_unk0x54accc = &g_unk0x67bb40;
 
-// FUNCTION: LEGORACERS2 0x4d7860
-cObject* cRegisterSpinner::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cSpinner(p_desc);
-}

@@ -19,7 +19,8 @@ sSurface* cSurfaceManager::GetpSurface(int p_index)
 class cRegisterSurfaceManager : public cObjectFactory {
 public:
 	cRegisterSurfaceManager() : cObjectFactory("cSurfaceManager") {}
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4e7e20
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSurfaceManager(9, (sSurfaceManagerDesc*) p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x6843c0
@@ -27,12 +28,6 @@ cRegisterSurfaceManager g_surfaceManagerFactory;
 
 // GLOBAL: LEGORACERS2 0x54af40
 cObjectFactory* g_unk0x54af40 = &g_surfaceManagerFactory;
-
-// FUNCTION: LEGORACERS2 0x4e7e20
-cObject* cRegisterSurfaceManager::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cSurfaceManager(9, (sSurfaceManagerDesc*) p_desc);
-}
 
 // FUNCTION: LEGORACERS2 0x4e7e80
 int cSurfaceManager::GetSize()

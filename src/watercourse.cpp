@@ -686,8 +686,3 @@ cRegisterWaterCourse g_waterCourseFactory = cRegisterWaterCourse("cWaterCourse")
 // GLOBAL: LEGORACERS2 0x54ba5c
 cObjectFactory* g_unk0x54ba5c = &g_waterCourseFactory;
 
-// FUNCTION: LEGORACERS2 0x501af0
-cObject* cRegisterWaterCourse::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cWaterCourse(p_desc);
-}

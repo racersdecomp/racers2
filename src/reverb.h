@@ -201,7 +201,15 @@ class cRegisterReverbArea : public cObjectFactory {
 public:
 	cRegisterReverbArea(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x43ced0
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		if ((p_desc->m_flags & 4) != 4) {
+			p_desc->m_flags |= 4;
+		}
+
+		return new cReverbArea(p_desc);
+	}
 };
 
 // VTABLE: LEGORACERS2 0x5311e8
@@ -209,7 +217,15 @@ class cRegisterReverbGateway : public cObjectFactory {
 public:
 	cRegisterReverbGateway(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x43cf40
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		if ((p_desc->m_flags & 4) != 4) {
+			p_desc->m_flags |= 4;
+		}
+
+		return new cReverbGateway(p_desc);
+	}
 };
 
 // VTABLE: LEGORACERS2 0x531298
@@ -217,7 +233,8 @@ class cRegisterReverbInit : public cObjectFactory {
 public:
 	cRegisterReverbInit(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x43dd20
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cReverbInit(p_desc); }
 };
 
 // Current reverb effect (the manager's, else the default); called by the sound manager.

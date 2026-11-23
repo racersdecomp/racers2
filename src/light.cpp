@@ -8,8 +8,18 @@
 class cRegisterLightDir : public cObjectFactory {
 public:
 	cRegisterLightDir() : cObjectFactory("cDirectionalLight") {}
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
-	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
+	// FUNCTION: LEGORACERS2 0x4ff9c0
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cDirectionalLight(p_desc); }
+	// FUNCTION: LEGORACERS2 0x4ffa90
+	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
+	{
+		if (p_c == 0 && *p_size == 0x80) {
+			*p_size = 0x70;
+			return 1;
+		}
+
+		return 0;
+	}
 };
 
 // GLOBAL: LEGORACERS2 0x6f9b60
@@ -17,23 +27,6 @@ static cRegisterLightDir g_directionalLightFactory;
 
 // GLOBAL: LEGORACERS2 0x54b9d8
 cObjectFactory* g_unk0x54b9d8 = &g_directionalLightFactory;
-
-// FUNCTION: LEGORACERS2 0x4ff9c0
-cObject* cRegisterLightDir::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cDirectionalLight(p_desc);
-}
-
-// FUNCTION: LEGORACERS2 0x4ffa90
-int cRegisterLightDir::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
-{
-	if (p_c == 0 && *p_size == 0x80) {
-		*p_size = 0x70;
-		return 1;
-	}
-
-	return 0;
-}
 
 // VTABLE: LEGORACERS2 0x537344
 class cPointLightFactory : public cObjectFactory {
@@ -58,7 +51,8 @@ cObject* cPointLightFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 class cSpotLightFactory : public cObjectFactory {
 public:
 	cSpotLightFactory() : cObjectFactory("cSpotLight") {}
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4ffc10
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSpotLight(p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x6f9b80
@@ -67,17 +61,12 @@ static cSpotLightFactory g_spotLightFactory;
 // GLOBAL: LEGORACERS2 0x54b9e0
 cObjectFactory* g_unk0x54b9e0 = &g_spotLightFactory;
 
-// FUNCTION: LEGORACERS2 0x4ffc10
-cObject* cSpotLightFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cSpotLight(p_desc);
-}
-
 // VTABLE: LEGORACERS2 0x5373b8
 class cRegisterModelAndSpotLight : public cObjectFactory {
 public:
 	cRegisterModelAndSpotLight() : cObjectFactory("cModelAndSpotLight") {}
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4ffde0
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cModelAndSpotLight(p_desc); }
 };
 
 // GLOBAL: LEGORACERS2 0x6f9b40
@@ -85,12 +74,6 @@ static cRegisterModelAndSpotLight g_modelAndSpotLightFactory;
 
 // GLOBAL: LEGORACERS2 0x54b9e4
 cObjectFactory* g_unk0x54b9e4 = &g_modelAndSpotLightFactory;
-
-// FUNCTION: LEGORACERS2 0x4ffde0
-cObject* cRegisterModelAndSpotLight::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cModelAndSpotLight(p_desc);
-}
 
 // 0x4ffd40 / 0x4ffd60 (cSpotLight) and 0x4fff70 / 0x4fffc0 / 0x5000c0 (cModelAndSpotLight) are in-class in
 // light.h (PS2 multidefs); the original emits them in the flushes after the two MakeGameObj, in that order.
@@ -102,36 +85,29 @@ cObject* cRegisterModelAndSpotLight::MakeGameObj(int p_unused, sObjectDesc* p_de
 class cRegisterAmbientLight : public cObjectFactory {
 public:
 	cRegisterAmbientLight() : cObjectFactory("cAmbientLight") {}
-	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
-	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize);
+	// FUNCTION: LEGORACERS2 0x500150
+	virtual cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cAmbientLight(p_desc); }
+	// FUNCTION: LEGORACERS2 0x5001a0
+	virtual int VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
+	{
+		if (p_c == 0 && *p_size == 4 && p_bufferSize >= 0x38) {
+			sAmbientLightDesc* desc = (sAmbientLightDesc*) p_buffer;
+			sAmbientLightDesc local(
+				String24("NoName"),
+				String24(g_unk0x553888),
+				desc->m_flags);
+			*desc = local;
+			desc->m_name = String24("Ambient Light");
+			*p_size = 0x38;
+			return 1;
+		}
+
+		return 0;
+	}
 };
 
 // GLOBAL: LEGORACERS2 0x6f9b20
 static cRegisterAmbientLight g_ambientLightFactory;
-
-// FUNCTION: LEGORACERS2 0x500150
-cObject* cRegisterAmbientLight::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cAmbientLight(p_desc);
-}
-
-// FUNCTION: LEGORACERS2 0x5001a0
-int cRegisterAmbientLight::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
-{
-	if (p_c == 0 && *p_size == 4 && p_bufferSize >= 0x38) {
-		sAmbientLightDesc* desc = (sAmbientLightDesc*) p_buffer;
-		sAmbientLightDesc local(
-			String24("NoName"),
-			String24(g_unk0x553888),
-			desc->m_flags);
-		*desc = local;
-		desc->m_name = String24("Ambient Light");
-		*p_size = 0x38;
-		return 1;
-	}
-
-	return 0;
-}
 
 // SYNTHETIC: LEGORACERS2 0x42a330
 // cPointLight::`scalar deleting destructor'

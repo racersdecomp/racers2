@@ -103,12 +103,3 @@ cRegisterGenMobile g_generalMobileFactory = cRegisterGenMobile("cGeneralMobile")
 // GLOBAL: LEGORACERS2 0x54a430
 cObjectFactory* g_unk0x54a430 = &g_generalMobileFactory;
 
-// FUNCTION: LEGORACERS2 0x4bd040
-cObject* cRegisterGenMobile::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	if ((p_desc->m_flags & 4) != 4) {
-		p_desc->m_flags |= 4;
-	}
-
-	return new cGeneralMobile(9, (sGeneralMobileDesc*) p_desc);
-}

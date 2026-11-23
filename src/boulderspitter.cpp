@@ -130,8 +130,3 @@ void cBoulderSpitter::ShutDownObject()
 // GLOBAL: LEGORACERS2 0x571c40
 cRegisterBoulderSpitter g_boulderSpitterFactory = cRegisterBoulderSpitter("cBoulderSpitter");
 
-// FUNCTION: LEGORACERS2 0x46fa80
-cObject* cRegisterBoulderSpitter::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cBoulderSpitter(p_desc);
-}

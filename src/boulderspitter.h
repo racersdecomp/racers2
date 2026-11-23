@@ -96,7 +96,8 @@ class cRegisterBoulderSpitter : public cObjectFactory {
 public:
 	cRegisterBoulderSpitter(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x46fa80
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cBoulderSpitter(p_desc); }
 };
 
 #endif // BOULDERSPITTER_H

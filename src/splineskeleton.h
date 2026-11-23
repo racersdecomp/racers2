@@ -76,7 +76,8 @@ class cRegisterSplineSkeleton : public cObjectFactory {
 public:
 	cRegisterSplineSkeleton(const char* p_name) : cObjectFactory(p_name) {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4d6a00
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cSplineSkeleton((sSplineSkeletonDesc*) p_desc); }
 	int VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV);
 };
 

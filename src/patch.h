@@ -13,7 +13,8 @@ class cRegisterPatch : public cObjectFactory {
 public:
 	cRegisterPatch() : cObjectFactory("cPatch") {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4c2f80
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc) { return new cGeneralStatic(9, p_desc); }
 };
 
 extern sObjectDescHeader g_unk0x67a418;
