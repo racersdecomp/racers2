@@ -188,6 +188,13 @@ int cLegoMechRacer::VTable0x18(float p_time)
 	return result;
 }
 
+// FUNCTION: LEGORACERS2 0x446350
+int cMechBody::VTable0x44(int p_a, int p_b)
+{
+	m_unk0x39c->ProcessNormalRacerCamera((cCamera*) p_a, (int*) p_b, 20.0f, 1.0f);
+	return 1;
+}
+
 // FUNCTION: LEGORACERS2 0x446380
 void cLegoMechRacer::FUN_00446380(int p_mode)
 {
@@ -326,13 +333,6 @@ void cLegoMechRacer::VTable0x60(Quaternion* p_rot, int p_flag)
 void cLegoMechRacer::VTable0x80(int p_a, float p_b, int* p_c)
 {
 	TriggerShield(5.0f);
-}
-
-// FUNCTION: LEGORACERS2 0x446350
-int cMechBody::VTable0x44(int p_a, int p_b)
-{
-	m_unk0x39c->ProcessNormalRacerCamera((cCamera*) p_a, (int*) p_b, 20.0f, 1.0f);
-	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4466c0

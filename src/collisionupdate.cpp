@@ -32,48 +32,6 @@ inline int cContactForceController::VTable0x50()
 // GLOBAL: LEGORACERS2 0x67dd40
 cContactForceController g_forceList;
 
-// FUNCTION: LEGORACERS2 0x4e6a00
-void cObjectList::FUN_004e6a00()
-{
-	unsigned int count = g_physicalCount;
-	cObject** list = g_physicalList;
-
-	for (unsigned int i = 0; i < count; i++, list++) {
-		if ((*list)->m_unk0x54) {
-			(*list)->m_unk0x54->FUN_0042f190();
-		}
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x4e6a30
-void cObject::UpdateCollObjectPosition()
-{
-	cUnk0x54CollisionView* unk = (cUnk0x54CollisionView*) m_unk0x54;
-	int handle;
-
-	if (unk->m_unk0x0c.m_bit0) {
-		handle = -2;
-	}
-	else if (unk->VTable0x00(0) && FUN_inline_ObjectFrozen(&unk->m_owner->m_flags)) {
-		handle = -1;
-	}
-	else {
-		handle = unk->VTable0x04();
-	}
-
-	unk->m_body->FUN_004d7ff0((const Vector*) unk->VTable0x14(), (const Matrix*) unk->VTable0x18(), &handle);
-}
-
-// FUNCTION: LEGORACERS2 0x4e6aa0
-void cObjectList::FUN_004e6aa0()
-{
-	cObject** end = g_collidableList + g_collidableCount;
-
-	for (cObject** it = g_collidableList; it != end; it++) {
-		(*it)->UpdateCollObjectPosition();
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4e67c0
 void cObjectList::MoveAllObjects(float p_time)
 {
@@ -154,6 +112,48 @@ void cObjectList::MoveAllObjects(float p_time)
 }
 
 // Fills a body record for the impulse solver.
+// FUNCTION: LEGORACERS2 0x4e6a00
+void cObjectList::FUN_004e6a00()
+{
+	unsigned int count = g_physicalCount;
+	cObject** list = g_physicalList;
+
+	for (unsigned int i = 0; i < count; i++, list++) {
+		if ((*list)->m_unk0x54) {
+			(*list)->m_unk0x54->FUN_0042f190();
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4e6a30
+void cObject::UpdateCollObjectPosition()
+{
+	cUnk0x54CollisionView* unk = (cUnk0x54CollisionView*) m_unk0x54;
+	int handle;
+
+	if (unk->m_unk0x0c.m_bit0) {
+		handle = -2;
+	}
+	else if (unk->VTable0x00(0) && FUN_inline_ObjectFrozen(&unk->m_owner->m_flags)) {
+		handle = -1;
+	}
+	else {
+		handle = unk->VTable0x04();
+	}
+
+	unk->m_body->FUN_004d7ff0((const Vector*) unk->VTable0x14(), (const Matrix*) unk->VTable0x18(), &handle);
+}
+
+// FUNCTION: LEGORACERS2 0x4e6aa0
+void cObjectList::FUN_004e6aa0()
+{
+	cObject** end = g_collidableList + g_collidableCount;
+
+	for (cObject** it = g_collidableList; it != end; it++) {
+		(*it)->UpdateCollObjectPosition();
+	}
+}
+
 inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, Vector* p_lin, Vector* p_ang, float p_invMass, Matrix* p_inertia, float p_k)
 {
 	p_r->m_unk0x00 = (int) p_lin;

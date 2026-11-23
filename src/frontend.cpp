@@ -1094,916 +1094,11 @@ void cMenuManager::FinishMenu(int p_flag)
 	gPauseMode.FUN_004bb970();
 }
 
-// FUNCTION: LEGORACERS2 0x420bd0
-void cMenuManager::FUN_00420bd0()
-{
-}
-
-// FUNCTION: LEGORACERS2 0x420be0
-void cMenuManager::RemoveMenu(int p_flag)
-{
-	if (p_flag) {
-		SaveMenuData();
-	} else {
-		int screen = m_screen;
-		if (screen == 0xd || screen == 0xe || screen == 0x27 || screen == 0x26) {
-			g_unk0x554470->SetSoundSettings();
-		}
-	}
-
-	int i;
-	for (i = 0; i < 14; i++) {
-		HighlightItem(i, 0);
-	}
-	for (i = 0; i < 14; i++) {
-		m_texts[i]->FUN_004b3b10(-1, 0, 0);
-	}
-	if (m_sprite) {
-		m_sprite->SetVisibility(0);
-	}
-	for (i = 0; i < 18; i++) {
-		if (pMenuItems[i]) {
-			pMenuItems[i]->VTable0x0c();
-		}
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x420c80
-cMenuItem* cMenuManager::FUN_00420c80(int p_screen)
-{
-	int count;
-	switch (p_screen) {
-	case 3:
-		count = 4;
-		break;
-	case 14:
-		count = 3;
-		break;
-	// match-only: one case per screen (shared case labels give a two-level byte table)
-	case 0:
-		count = 1;
-		break;
-	case 1:
-		count = 1;
-		break;
-	case 2:
-		count = 1;
-		break;
-	case 7:
-		count = 1;
-		break;
-	case 8:
-		count = 1;
-		break;
-	case 9:
-		count = 1;
-		break;
-	case 10:
-		count = 1;
-		break;
-	case 11:
-		count = 1;
-		break;
-	case 12:
-		count = 1;
-		break;
-	case 13:
-		count = 1;
-		break;
-	case 17:
-		count = 1;
-		break;
-	default:
-		return 0;
-	}
-
-	int last = count - 1 + p_screen;
-	int i;
-	for (i = p_screen; i <= last; i++) {
-		if (pMenuItems[i]->m_active == 0) {
-			break;
-		}
-	}
-	if (i > last) {
-		return 0;
-	}
-	return pMenuItems[i];
-}
-
-// FUNCTION: LEGORACERS2 0x422620
-void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
-{
-	switch (Level(m_depth).m_screen) {
-	case 0x2a:
-		switch (m_unk0x204) {
-		case 1:
-		case 3:
-		case 4:
-			if (FUN_00423200() == 0x2e && p_flag) {
-				FinishMenu(1);
-				m_unk0x1d8 = 4;
-			} else if (GetRootMenuType() == 0x2b && p_flag) {
-				FUN_0041dd80(1);
-			} else {
-				PopMenu(1, 1);
-			}
-			break;
-		case 2:
-			if (p_flag != 0) {
-				FinishMenu(1);
-				m_unk0x1d8 = 4;
-			} else {
-				RestartMenu(0, 0x19);
-			}
-		}
-		break;
-	case 0x2b:
-		FUN_0041dd80(1);
-		break;
-	case 0x2e:
-		FinishMenu(1);
-		m_unk0x1d8 = 4;
-		break;
-	}
-	m_unk0x204 = 0;
-}
-
-// Converts with the FPU's current rounding mode (hand-written fistp, as in flare.h).
-inline int FrontEndFloatToInt(float p_f)
-{
-	int i;
-	__asm fld p_f
-	__asm fistp i
-	return i;
-}
-
 // GLOBAL: LEGORACERS2 0x5302b0
 extern const int g_unk0x5302b0[16] = {0, 576, 1, 578, 2, 574, 4, 579, 5, 581, 6, 580, 7, 582, 8, 577};
 
 // GLOBAL: LEGORACERS2 0x5302f0
 extern const int g_unk0x5302f0[2] = {3, 574};
-
-
-// FUNCTION: LEGORACERS2 0x422710
-void cMenuManager::SaveMenuData()
-{
-	switch (Level(m_depth).m_screen) {
-	case 11: {
-		const int* table = GetApp()->VTable0x7c() != 0 ? g_unk0x5302f0 : g_unk0x5302b0;
-		int value = table[FUN_00423870(0) * 2];
-		if (value != gpGameData->m_language) {
-			gpGameData->m_language = value;
-			g_unk0x554470->SetNewLanguage(value);
-		}
-		break;
-	}
-	case 12:
-		gpGameData->m_unk0xa4 = FUN_004237e0(0);
-		break;
-	case 10: {
-		int a = FrontEndFloatToInt(FUN_004237a0(0) * 9.0f) + 1;
-		int b = FrontEndFloatToInt(FUN_004237a0(1) * 9.0f) + 1;
-		int c = FrontEndFloatToInt(FUN_004237a0(2) * 4.0f) + 1;
-		int changed = 0;
-		if (a != gpGameData->m_unk0x20c || b != gpGameData->m_unk0x210 || c != gpGameData->m_unk0x214) {
-			gpGameData->m_unk0x20c = a;
-			changed = 1;
-			gpGameData->m_unk0x210 = b;
-			gpGameData->m_unk0x214 = c;
-			((cDisplay*) gpRenderer)->FUN_004bec30(gpGameData->m_unk0x20c, gpGameData->m_unk0x210, gpGameData->m_unk0x214);
-		}
-		int count = g_unk0x554470->m_unk0x4bc;
-		if (count > 1) {
-			int index = FrontEndFloatToInt(FUN_004237a0(3) * (count - 1));
-			sDisplayMode* entry = &g_unk0x554470->m_unk0x264[index];
-			sDisplayMode cur = *(sDisplayMode*) gpDisplayChars;
-			if (entry->m_width != cur.m_width || entry->m_height != cur.m_height || entry->m_bpp != cur.m_bpp) {
-				if (g_unk0x554470->FUN_00429620(entry) != 0) {
-					changed = 1;
-				}
-			}
-		}
-		if (changed) {
-			gpGameData->m_unk0x218 = 0;
-			gpGameData->m_unk0x21c = 0;
-		}
-		break;
-	}
-	case 14:
-		gpGameData->m_musicVolume = FUN_00423770(0);
-		break;
-	case 15: {
-		int value = FUN_00423870(0);
-		if (value != gpGameData->m_unk0xa0) {
-			gpGameData->m_unk0xa0 = value;
-			g_unk0x554470->SetSoundQuality();
-			g_unk0x5543f8.PlayMusic(0, 1);
-		}
-		break;
-	}
-	case 0x12: {
-		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
-		gpGameData->m_unk0xa8[player] = FUN_004237e0(0);
-		break;
-	}
-	case 0x1d: {
-		int value = FUN_00423840(0);
-		if (gpRaceData->m_unk0x08 == 2) {
-			gpRaceData->m_value[gpRaceData->m_unk0x1a70[0]] = value;
-		} else {
-			((int*) gpGameData)[(gpRaceData->m_unk0x0c + 2) * 5 + gpRaceData->m_unk0x10] = value;
-		}
-		break;
-	}
-	case 0x20: {
-		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
-		sFePlayerRec* rec = &FE_PLAYERS(gpRaceData)[player];
-		gpGameData->m_unk0x7f8c[player] = GetMiniFigInfo(0, (int) &rec->m_unk0x324);
-		if (rec->m_unk0x328 < 5) {
-			rec->m_unk0x334 = 1;
-		} else {
-			rec->m_unk0x334 = 0;
-		}
-		break;
-	}
-	case 0x21: {
-		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
-		sFePlayerRec* rec = &FE_PLAYERS(gpRaceData)[player];
-		int value = GetCCData(0, rec->m_unk0x20);
-		if (gpRaceData->m_unk0x08 != 4 || gpRaceData->m_unk0x0c != 0) {
-			gpGameData->m_unk0x7f94[player] = value;
-		}
-		break;
-	}
-	case 0x26:
-		gpGameData->m_musicVolume = FUN_00423770(0);
-		break;
-	case 13:
-	case 0x27:
-		gpGameData->m_unk0x9c = FUN_00423770(0);
-		break;
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x422b30
-int cMenuManager::UpdateLeftRightMenuItems(sEdgeControlData* p_rect, int* p_hit, int* p_item)
-{
-	int changed;
-	int result = 0;
-	cMenuItem** page = pMenuItems;
-	int count = 18;
-	int selected = Selected(m_depth);
-	sEdgeControlData rect;
-	FUN_inline_ClearInput(&rect);
-	*p_hit = 0;
-	*p_item = -1;
-	do {
-		cMenuItem* item = *page;
-		if (item && item->m_active) {
-			if (item->m_id == selected) {
-				rect = *p_rect;
-			} else {
-				rect.EdgeAxesBits = 0;
-				rect.AxesBits = 0;
-				rect.m_pressed = 0;
-				rect.m_buttons = 0;
-			}
-			changed = -1;
-			switch (item->VTable0x10(&changed, &rect)) {
-			case 1:
-				if (Level(m_depth).m_transient == 0) {
-					PopMenu(1, 1);
-					result = 1;
-				} else {
-					changed = 2;
-				}
-				break;
-			case 2:
-				SelectMenuItem();
-				result = 1;
-				break;
-			}
-			*p_hit = 1;
-			if (changed != -1) {
-				*p_item = changed;
-			}
-		}
-		page++;
-		count--;
-	} while (count != 0);
-	return result;
-}
-
-// FUNCTION: LEGORACERS2 0x422c60
-void cMenuManager::UpdateDynamicMenuOptions(void* p_input)
-{
-	if (m_depth != 0 && m_state == 0) {
-		switch (m_screen) {
-		case 0x1a: {
-			cMenuItem* item = pMenuItems[17];
-			if (item->VTable0x10((int*) &p_input, (sEdgeControlData*) p_input) == 2) {
-				SelectMenuItem();
-			}
-			if ((int) p_input != -1) {
-				PlayMenuSound((int) p_input);
-			}
-			if ((m_unk0x1e0 & 1) && ((int*) item)[0x12] == 0) {
-				SetControlsActive(1);
-				return;
-			}
-			break;
-		}
-		case 0x17: {
-			void* input = p_input;
-			cMenuItem** page = &pMenuItems[14];
-			for (int i = 3; i != 0; i--, page++) {
-				if ((*page)->m_active) {
-					(*page)->VTable0x10((int*) &p_input, (sEdgeControlData*) input);
-				}
-			}
-			if ((m_unk0x1e0 & 1) &&
-				((FE_NET->m_unk0x60 != 2 && FE_NET->m_unk0x64 != 4) || FE_NET->m_unk0x2a84 == 0)) {
-				SetControlsActive(1);
-				return;
-			}
-			break;
-		}
-		case 0x16:
-			SetUpNetworkSessionsMenu();
-			break;
-		}
-	}
-}
-
-// A name of up to 23 wide characters, as 0x422d60 uses it (the same inline members as gamemanager.h sPlayerName: the
-// stores go through `this`, so the byte source is read again after each store).
-struct sFeWideName {
-	void FUN_inline_Clear() { m_chars[0] = 0; }
-	void FUN_inline_Set(const wchar_t* p_text)
-	{
-		int i = 0;
-		wchar_t ch;
-		do {
-			ch = p_text[i];
-			m_chars[i] = ch;
-			i++;
-		} while (ch != 0);
-	}
-	void FUN_inline_Set(const char* p_text)
-	{
-		wchar_t* dst = m_chars;
-		do {
-			*dst++ = (unsigned char) *p_text;
-		} while (*p_text++ != 0);
-	}
-	int FUN_inline_Equal(const sFeWideName& p_other) const
-	{
-		const wchar_t* a = p_other.m_chars;
-		const wchar_t* b = m_chars;
-		while (*b++ == *a) {
-			if (*a++ == 0) {
-				return 1;
-			}
-		}
-		return 0;
-	}
-
-	wchar_t m_chars[24]; // 0x00
-};
-
-// FUNCTION: LEGORACERS2 0x422d60
-void cMenuManager::SetUpNetworkSessionsMenu()
-{
-	int sel;
-	if (m_depth == 0) {
-		sel = -1;
-	} else {
-		sel = Selected(m_depth);
-	}
-	int found = -1;
-	sFeWideName current;
-	sFeWideName wide;
-	if (sel < 0 || sel > 4) {
-		current.FUN_inline_Clear();
-		found = sel;
-	} else {
-		current.FUN_inline_Set(m_texts[sel]->m_text);
-	}
-	int matched = 0;
-	sFeNetState* state = FE_NET;
-	const char* record = state->m_names[0];
-	for (int i = 0; i < 5; i++, record += 0x8c) {
-		const char* name = record;
-		if (i >= state->m_numNames || record == 0) {
-			name = "----------";
-		}
-		wide.FUN_inline_Set(name);
-		int keep = 1;
-		if (!matched && name != "----------") {
-			if (!wide.FUN_inline_Equal(current)) {
-				keep = 0;
-			} else {
-				found = i;
-				matched = 1;
-			}
-		}
-		unsigned int color;
-		if (name != "----------") {
-			m_unk0x1f0[i] = 0;
-			color = sFeColour(0xff, 0xff, 0xff, 0xff).m_value;
-		} else {
-			m_unk0x1f0[i] = 1;
-			color = GreyedOutColour.m_value;
-		}
-		if (!keep || sel != i) {
-			m_texts[i]->FUN_004b3980(wide.m_chars, 1, 0);
-			m_texts[i]->SetColour(&color);
-		}
-	}
-	if (found == -1) {
-		for (int k = 0; k <= 5; k++) {
-			if (IsOptionValid(k) != 0) {
-				found = k;
-				break;
-			}
-		}
-	}
-	Selected(m_depth) = found;
-	HighlightItem(sel, 0);
-	HighlightItem(found, 1);
-}
-
-// FUNCTION: LEGORACERS2 0x422f50
-void cMenuManager::SetControlsActive(int p_flag)
-{
-	if (p_flag) {
-		m_unk0x1e0 = m_unk0x1e0 & ~1;
-	} else {
-		m_unk0x1e0 = m_unk0x1e0 | 1;
-	}
-	HighlightItem(m_depth == 0 ? -1 : Selected(m_depth), 1);
-}
-
-// FUNCTION: LEGORACERS2 0x422fa0
-void cMenuManager::FUN_00422fa0(int p_flag)
-{
-	if (p_flag) {
-		m_unk0x1e0 = m_unk0x1e0 | 2;
-	} else {
-		m_unk0x1e0 = m_unk0x1e0 & ~2;
-	}
-	SetControlsActive(p_flag == 0);
-}
-
-// FUNCTION: LEGORACERS2 0x422fd0
-void cMenuManager::FUN_00422fd0(int p_style)
-{
-	Level(m_depth).m_style = p_style;
-	m_unk0x218 = p_style;
-}
-
-// FUNCTION: LEGORACERS2 0x422ff0
-void cMenuManager::FUN_00422ff0(int p_style)
-{
-	m_unk0x21c = p_style;
-}
-
-// FUNCTION: LEGORACERS2 0x423000
-void cMenuManager::PlayMenuSound(int p_index)
-{
-	g_unk0x554470->m_unk0x154[p_index]->VTable0x34();
-}
-
-// FUNCTION: LEGORACERS2 0x423020
-int cMenuManager::IsOptionValid(int p_index)
-{
-	if (p_index < 0 || p_index > 5 || m_texts[p_index]->m_text[0] == 0 || (p_index <= 4 && m_unk0x1f0[p_index] != 0)) {
-		return 0;
-	}
-	return 1;
-}
-
-// FUNCTION: LEGORACERS2 0x423060
-void cMenuManager::FUN_00423060()
-{
-	m_numTexts = 0;
-	cTextString** text = m_texts;
-	for (int i = 6; i != 0; i--, text++) {
-		if ((*text)->m_text[0] != 0) {
-			m_numTexts++;
-		}
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x423090
-int cMenuManager::FUN_00423090(float* p_pos, float* p_size)
-{
-	if (m_state == 1) {
-		return 0;
-	}
-	p_pos[0] = m_unk0x1b8;
-	p_pos[1] = m_unk0x1bc;
-	p_size[0] = m_unk0x1c0;
-	p_size[1] = m_unk0x1c4;
-	return 1;
-}
-
-// FUNCTION: LEGORACERS2 0x4230d0
-void cMenuManager::FUN_004230d0(float* p_pos, float* p_size)
-{
-	p_pos[0] = m_unk0x1c8;
-	p_pos[1] = m_unk0x1cc;
-	p_size[0] = m_unk0x1d0;
-	p_size[1] = m_unk0x1d4;
-}
-
-// FUNCTION: LEGORACERS2 0x423100
-float cMenuManager::GetMaxTrackNameWidth(int p_group, cTextString* p_text)
-{
-	float widest = 0;
-	for (int group = 0; group < 5; group++) {
-		if (p_group == -1 || p_group == group) {
-			int count = 5;
-			int base;
-			switch (group) {
-			case 1:
-				base = 0x8d;
-				break;
-			case 2:
-				base = 0x97;
-				break;
-			case 3:
-				base = 0x9c;
-				break;
-			case 4:
-				base = 0xa1;
-				break;
-			default:
-				base = 0x92;
-				count = 4;
-			}
-			for (int i = 0; i < count; i++) {
-				p_text->FUN_004b3b10(i + base, 0, 0);
-				float width = p_text->m_width;
-				if (width > widest) {
-					widest = width;
-				}
-			}
-		}
-	}
-	return widest;
-}
-
-// FUNCTION: LEGORACERS2 0x4231d0
-int cMenuManager::GetParentMenuType()
-{
-	int depth = m_depth;
-	if (depth < 2) {
-		return -1;
-	}
-	if (Level(depth).m_item != Level(depth - 1).m_item) {
-		return -1;
-	}
-	return Level(depth - 1).m_screen;
-}
-
-// FUNCTION: LEGORACERS2 0x423200
-int cMenuManager::FUN_00423200()
-{
-	int depth = m_depth;
-	if (depth < 3) {
-		return -1;
-	}
-	if (Level(depth - 1).m_item != Level(depth - 2).m_item) {
-		return -1;
-	}
-	return Level(depth - 2).m_screen;
-}
-
-// FUNCTION: LEGORACERS2 0x423230
-int cMenuManager::GetRootMenuType()
-{
-	int depth = m_depth;
-	while (depth > 0) {
-		depth--;
-		if (Level(depth + 1).m_transient != 0) {
-			goto found;
-		}
-	}
-	return -1;
-found:
-	return Level(depth + 1).m_screen;
-}
-
-// FUNCTION: LEGORACERS2 0x423260
-void cMenuManager::FindMenuBounds()
-{
-	*(sVec2*) &m_unk0x1b8 = sVec2(1.0f, 1.0f);
-	*(sVec2*) &m_unk0x1c0 = sVec2(0.0f, 0.0f);
-	sVec2& mn = *(sVec2*) &m_unk0x1b8;
-	sVec2& mx = *(sVec2*) &m_unk0x1c0;
-	cTextString** text = m_texts;
-	int i;
-	for (i = 8; i != 0; i--, text++) {
-		if ((*text)->m_text[0] != 0) {
-			sVec2 a;
-			sVec2 b;
-			(*text)->GetStringBounds(&a, &b);
-			if (a.m_x < mn.m_x) {
-				mn.m_x = a.m_x;
-			}
-			if (a.m_y < mn.m_y) {
-				mn.m_y = a.m_y;
-			}
-			if (b.m_x > mx.m_x) {
-				mx.m_x = b.m_x;
-			}
-			if (b.m_y > mx.m_y) {
-				mx.m_y = b.m_y;
-			}
-		}
-	}
-	cMenuItem** page = pMenuItems;
-	for (i = 18; i != 0; i--, page++) {
-		cMenuItem* item = *page;
-		if (item != 0 && item->m_active != 0 && item->m_unk0x24 == 0) {
-			sVec2 lo = item->m_boundsMin;
-			sVec2 hi = item->m_boundsMax;
-			if (lo.m_x < mn.m_x) {
-				mn.m_x = lo.m_x;
-			}
-			if (lo.m_y < mn.m_y) {
-				mn.m_y = lo.m_y;
-			}
-			if (hi.m_x > mx.m_x) {
-				mx.m_x = hi.m_x;
-			}
-			if (hi.m_y > mx.m_y) {
-				mx.m_y = hi.m_y;
-			}
-		}
-	}
-	switch (m_screen) {
-	case 0x16: {
-		sVec2 lo;
-		sVec2 hi;
-		lo.m_x = m_unk0x1b0.m_x - 0.25f;
-		hi.m_x = m_unk0x1b0.m_x + 0.25f;
-		if (lo.m_x >= 0.0f) {
-			m_unk0x1b8 = lo.m_x;
-		}
-		if (hi.m_x >= 0.0f) {
-			m_unk0x1c0 = hi.m_x;
-		}
-		break;
-	}
-	case 0x17:
-		if (FE_NET->m_unk0x5c == 1) {
-			sVec2 a;
-			sVec2 b;
-			m_texts[1]->FUN_004b3b10(0x10b, 1, 0);
-			m_texts[1]->GetStringBounds(&a, &b);
-			if (a.m_x < mn.m_x) {
-				mn.m_x = a.m_x;
-			}
-			if (a.m_y < mn.m_y) {
-				mn.m_y = a.m_y;
-			}
-			if (b.m_x > mx.m_x) {
-				mx.m_x = b.m_x;
-			}
-			if (b.m_y > mx.m_y) {
-				mx.m_y = b.m_y;
-			}
-			m_texts[1]->FUN_004b3b10(0xf3, 1, 0);
-		}
-		break;
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x423540
-float cMenuManager::FUN_00423540(float p_a, float p_b)
-{
-	float widest = 0;
-	for (int i = 0; i <= 7; i++) {
-		cTextString* text = m_texts[i];
-		if (text->m_text[0] != 0) {
-			float width = text->m_width;
-			if (i == 6) {
-				width = width * p_a;
-			} else if (i == 7) {
-				width = width * p_b;
-			}
-			if (width > widest) {
-				widest = width;
-			}
-		}
-	}
-	return widest;
-}
-
-// FUNCTION: LEGORACERS2 0x4235a0
-void cMenuManager::HighlightItem(int p_index, int p_selected)
-{
-	cTextString* text = m_texts[p_index];
-	if (p_selected) {
-		if ((~m_unk0x218 & 1) == 0) {
-			p_index = NiceRedColour.m_value;
-		} else {
-			p_index = NiceBlueColour.m_value;
-		}
-		text->SetColour((unsigned int*) &p_index);
-		if (m_numTexts > 1 && (m_unk0x1e0 & 1) == 0) {
-			text->m_desc.m_flags |= 0x40;
-			return;
-		}
-	} else {
-		p_index = -1;
-		text->SetColour((unsigned int*) &p_index);
-	}
-	text->m_desc.m_flags &= ~0x40;
-}
-
-// FUNCTION: LEGORACERS2 0x423640
-void cMenuManager::StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
-{
-	if (m_unk0x208 == 0) {
-		m_unk0x20c->Begin(-1, (const sVec2*) p_a, p_b, p_c, p_d, p_e, p_f, 0.8f, 1, 1);
-		m_unk0x208 = 1;
-		m_unk0x1e4 = 1;
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x4236a0
-void cMenuManager::SetMenuClipWindow(const sVec2* p_min, const sVec2* p_max)
-{
-	int i;
-	for (i = 0; i < 8; i++) {
-		m_texts[i]->SetClipWindow(p_min, p_max);
-	}
-	for (i = 0; i < 18; i++) {
-		cMenuItem* page = pMenuItems[i];
-		if (page && page->m_active && page->m_unk0x24 == 0 && page->m_unk0x1c == 0 && page->m_unk0x20 == 0) {
-			page->VTable0x14(p_min, p_max);
-		}
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x423710
-void cMenuManager::SetTabClipWindow(const sVec2* p_min, const sVec2* p_max)
-{
-	int i;
-	for (i = 9; i < 14; i++) {
-		m_texts[i]->SetClipWindow(p_min, p_max);
-	}
-	m_sprite->SetClipWindow(p_min, p_max);
-	cMenuItem* page = pMenuItems[17];
-	if (page && page->m_active) {
-		page->VTable0x14(p_min, p_max);
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x423770
-float cMenuManager::FUN_00423770(int p_id)
-{
-	for (int i = 0; i < 1; i++) {
-		cMenuItem* item = pMenuItems[i];
-		if (item->m_id == p_id) {
-			return ((cDial*) item)->m_value;
-		}
-	}
-	return 0.0f;
-}
-
-// FUNCTION: LEGORACERS2 0x4237a0
-float cMenuManager::FUN_004237a0(int p_id)
-{
-	for (int i = 3; i < 7; i++) {
-		cMenuItem* item = pMenuItems[i];
-		if (item->m_id == p_id) {
-			return ((cSlider*) item)->m_value;
-		}
-	}
-	return 0.0f;
-}
-
-// FUNCTION: LEGORACERS2 0x4237e0
-int cMenuManager::FUN_004237e0(int p_id)
-{
-	for (int i = 7; i < 8; i++) {
-		cMenuItem* item = pMenuItems[i];
-		if (item->m_id == p_id) {
-			return ((cOnOff*) item)->m_state;
-		}
-	}
-	return 0;
-}
-
-// FUNCTION: LEGORACERS2 0x423810
-int cMenuManager::FUN_00423810(int p_id)
-{
-	for (int i = 1; i < 2; i++) {
-		cMenuItem* item = pMenuItems[i];
-		if (item->m_id == p_id) {
-			return ((cOnOff*) item)->m_state;
-		}
-	}
-	return 0;
-}
-
-// FUNCTION: LEGORACERS2 0x423840
-int cMenuManager::FUN_00423840(int p_id)
-{
-	for (int i = 8; i < 9; i++) {
-		cMenuItem* item = pMenuItems[i];
-		if (item->m_id == p_id) {
-			return ((cNumberSelect*) item)->m_value;
-		}
-	}
-	return 0;
-}
-
-// FUNCTION: LEGORACERS2 0x423870
-int cMenuManager::FUN_00423870(int p_id)
-{
-	for (int i = 9; i < 10; i++) {
-		cMenuItem* item = pMenuItems[i];
-		if (item->m_id == p_id) {
-			return ((cStringSelect*) item)->m_selected;
-		}
-	}
-	return 0;
-}
-
-// FUNCTION: LEGORACERS2 0x4238a0
-int cMenuManager::GetMiniFigInfo(int p_id, int p_value)
-{
-	int result = -1;
-	for (int i = 10; i < 11; i++) {
-		cMenuItem* item = pMenuItems[i];
-		if (item->m_id == p_id) {
-			result = ((cMiniFigSelect*) item)->FUN_0042ca10((sHudIconEntry*) p_value);
-			break;
-		}
-	}
-	return result;
-}
-
-struct sFrontEndBlob {
-	int m_data[0xbd];
-};
-
-// FUNCTION: LEGORACERS2 0x4238e0
-int cMenuManager::GetCCData(int p_id, int* p_out)
-{
-	for (int i = 11; i < 12; i++) {
-		cMenuItem* item = pMenuItems[i];
-		if (item->m_id == p_id) {
-			sFrontEndBlob* blob = 0;
-			int result = ((cCarSelect*) item)->FUN_0042bc90((sHudModel**) &blob);
-			if (blob == 0) {
-				return result;
-			}
-			*(sFrontEndBlob*) p_out = *blob;
-			return result;
-		}
-	}
-	return 0;
-}
-
-// FUNCTION: LEGORACERS2 0x423940
-int cMenuManager::GetNameEntryString(int p_id, int* p_out)
-{
-	for (int i = 12; i < 13; i++) {
-		cMenuItem* item = pMenuItems[i];
-		if (item->m_id == p_id) {
-			int value = (int) ((sPageFlag*) item)->FUN_00425460();
-			*p_out = value;
-			return value != 0;
-		}
-	}
-	return 0;
-}
-
-// FUNCTION: LEGORACERS2 0x423980
-int cMenuManager::FUN_00423980(int p_id, int p_value)
-{
-	for (int i = 13; i < 14; i++) {
-		cMenuItem* item = pMenuItems[i];
-		if (item->m_id == p_id) {
-			sPageMode* mode = (sPageMode*) item;
-			if (mode->m_mode == 0xe) {
-				mode->FUN_00416a80(p_value);
-				return 1;
-			}
-			return 0;
-		}
-	}
-	return 1;
-}
-
-// STUBs for the unit's larger functions (over 600 bytes or not attempted) and the callees of
-// other units.
 
 // Builds the screen p_screen: sets up the overlay texts, the menu pages and the layout, selects
 // item p_selected (moving on to the next usable one).
@@ -3077,6 +2172,102 @@ void cMenuManager::CreateMenu(int p_screen, int p_selected)
 	m_texts[8]->SetPosition(&helpPos, 1);
 	FindMenuBounds();
 	UpdateMenuTab(1);
+}
+
+// FUNCTION: LEGORACERS2 0x420bd0
+void cMenuManager::FUN_00420bd0()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x420be0
+void cMenuManager::RemoveMenu(int p_flag)
+{
+	if (p_flag) {
+		SaveMenuData();
+	} else {
+		int screen = m_screen;
+		if (screen == 0xd || screen == 0xe || screen == 0x27 || screen == 0x26) {
+			g_unk0x554470->SetSoundSettings();
+		}
+	}
+
+	int i;
+	for (i = 0; i < 14; i++) {
+		HighlightItem(i, 0);
+	}
+	for (i = 0; i < 14; i++) {
+		m_texts[i]->FUN_004b3b10(-1, 0, 0);
+	}
+	if (m_sprite) {
+		m_sprite->SetVisibility(0);
+	}
+	for (i = 0; i < 18; i++) {
+		if (pMenuItems[i]) {
+			pMenuItems[i]->VTable0x0c();
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x420c80
+cMenuItem* cMenuManager::FUN_00420c80(int p_screen)
+{
+	int count;
+	switch (p_screen) {
+	case 3:
+		count = 4;
+		break;
+	case 14:
+		count = 3;
+		break;
+	// match-only: one case per screen (shared case labels give a two-level byte table)
+	case 0:
+		count = 1;
+		break;
+	case 1:
+		count = 1;
+		break;
+	case 2:
+		count = 1;
+		break;
+	case 7:
+		count = 1;
+		break;
+	case 8:
+		count = 1;
+		break;
+	case 9:
+		count = 1;
+		break;
+	case 10:
+		count = 1;
+		break;
+	case 11:
+		count = 1;
+		break;
+	case 12:
+		count = 1;
+		break;
+	case 13:
+		count = 1;
+		break;
+	case 17:
+		count = 1;
+		break;
+	default:
+		return 0;
+	}
+
+	int last = count - 1 + p_screen;
+	int i;
+	for (i = p_screen; i <= last; i++) {
+		if (pMenuItems[i]->m_active == 0) {
+			break;
+		}
+	}
+	if (i > last) {
+		return 0;
+	}
+	return pMenuItems[i];
 }
 
 // A text colour built in the argument list (each call site has its own 4-byte temporary in the original).
@@ -4166,4 +3357,809 @@ int cMenuManager::SelectMenuItem()
 		break;
 	}
 	return result;
+}
+
+// FUNCTION: LEGORACERS2 0x422620
+void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
+{
+	switch (Level(m_depth).m_screen) {
+	case 0x2a:
+		switch (m_unk0x204) {
+		case 1:
+		case 3:
+		case 4:
+			if (FUN_00423200() == 0x2e && p_flag) {
+				FinishMenu(1);
+				m_unk0x1d8 = 4;
+			} else if (GetRootMenuType() == 0x2b && p_flag) {
+				FUN_0041dd80(1);
+			} else {
+				PopMenu(1, 1);
+			}
+			break;
+		case 2:
+			if (p_flag != 0) {
+				FinishMenu(1);
+				m_unk0x1d8 = 4;
+			} else {
+				RestartMenu(0, 0x19);
+			}
+		}
+		break;
+	case 0x2b:
+		FUN_0041dd80(1);
+		break;
+	case 0x2e:
+		FinishMenu(1);
+		m_unk0x1d8 = 4;
+		break;
+	}
+	m_unk0x204 = 0;
+}
+
+// Converts with the FPU's current rounding mode (hand-written fistp, as in flare.h).
+inline int FrontEndFloatToInt(float p_f)
+{
+	int i;
+	__asm fld p_f
+	__asm fistp i
+	return i;
+}
+
+// FUNCTION: LEGORACERS2 0x422710
+void cMenuManager::SaveMenuData()
+{
+	switch (Level(m_depth).m_screen) {
+	case 11: {
+		const int* table = GetApp()->VTable0x7c() != 0 ? g_unk0x5302f0 : g_unk0x5302b0;
+		int value = table[FUN_00423870(0) * 2];
+		if (value != gpGameData->m_language) {
+			gpGameData->m_language = value;
+			g_unk0x554470->SetNewLanguage(value);
+		}
+		break;
+	}
+	case 12:
+		gpGameData->m_unk0xa4 = FUN_004237e0(0);
+		break;
+	case 10: {
+		int a = FrontEndFloatToInt(FUN_004237a0(0) * 9.0f) + 1;
+		int b = FrontEndFloatToInt(FUN_004237a0(1) * 9.0f) + 1;
+		int c = FrontEndFloatToInt(FUN_004237a0(2) * 4.0f) + 1;
+		int changed = 0;
+		if (a != gpGameData->m_unk0x20c || b != gpGameData->m_unk0x210 || c != gpGameData->m_unk0x214) {
+			gpGameData->m_unk0x20c = a;
+			changed = 1;
+			gpGameData->m_unk0x210 = b;
+			gpGameData->m_unk0x214 = c;
+			((cDisplay*) gpRenderer)->FUN_004bec30(gpGameData->m_unk0x20c, gpGameData->m_unk0x210, gpGameData->m_unk0x214);
+		}
+		int count = g_unk0x554470->m_unk0x4bc;
+		if (count > 1) {
+			int index = FrontEndFloatToInt(FUN_004237a0(3) * (count - 1));
+			sDisplayMode* entry = &g_unk0x554470->m_unk0x264[index];
+			sDisplayMode cur = *(sDisplayMode*) gpDisplayChars;
+			if (entry->m_width != cur.m_width || entry->m_height != cur.m_height || entry->m_bpp != cur.m_bpp) {
+				if (g_unk0x554470->FUN_00429620(entry) != 0) {
+					changed = 1;
+				}
+			}
+		}
+		if (changed) {
+			gpGameData->m_unk0x218 = 0;
+			gpGameData->m_unk0x21c = 0;
+		}
+		break;
+	}
+	case 14:
+		gpGameData->m_musicVolume = FUN_00423770(0);
+		break;
+	case 15: {
+		int value = FUN_00423870(0);
+		if (value != gpGameData->m_unk0xa0) {
+			gpGameData->m_unk0xa0 = value;
+			g_unk0x554470->SetSoundQuality();
+			g_unk0x5543f8.PlayMusic(0, 1);
+		}
+		break;
+	}
+	case 0x12: {
+		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
+		gpGameData->m_unk0xa8[player] = FUN_004237e0(0);
+		break;
+	}
+	case 0x1d: {
+		int value = FUN_00423840(0);
+		if (gpRaceData->m_unk0x08 == 2) {
+			gpRaceData->m_value[gpRaceData->m_unk0x1a70[0]] = value;
+		} else {
+			((int*) gpGameData)[(gpRaceData->m_unk0x0c + 2) * 5 + gpRaceData->m_unk0x10] = value;
+		}
+		break;
+	}
+	case 0x20: {
+		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
+		sFePlayerRec* rec = &FE_PLAYERS(gpRaceData)[player];
+		gpGameData->m_unk0x7f8c[player] = GetMiniFigInfo(0, (int) &rec->m_unk0x324);
+		if (rec->m_unk0x328 < 5) {
+			rec->m_unk0x334 = 1;
+		} else {
+			rec->m_unk0x334 = 0;
+		}
+		break;
+	}
+	case 0x21: {
+		unsigned int player = ~(unsigned int) m_unk0x218 & 1;
+		sFePlayerRec* rec = &FE_PLAYERS(gpRaceData)[player];
+		int value = GetCCData(0, rec->m_unk0x20);
+		if (gpRaceData->m_unk0x08 != 4 || gpRaceData->m_unk0x0c != 0) {
+			gpGameData->m_unk0x7f94[player] = value;
+		}
+		break;
+	}
+	case 0x26:
+		gpGameData->m_musicVolume = FUN_00423770(0);
+		break;
+	case 13:
+	case 0x27:
+		gpGameData->m_unk0x9c = FUN_00423770(0);
+		break;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x422b30
+int cMenuManager::UpdateLeftRightMenuItems(sEdgeControlData* p_rect, int* p_hit, int* p_item)
+{
+	int changed;
+	int result = 0;
+	cMenuItem** page = pMenuItems;
+	int count = 18;
+	int selected = Selected(m_depth);
+	sEdgeControlData rect;
+	FUN_inline_ClearInput(&rect);
+	*p_hit = 0;
+	*p_item = -1;
+	do {
+		cMenuItem* item = *page;
+		if (item && item->m_active) {
+			if (item->m_id == selected) {
+				rect = *p_rect;
+			} else {
+				rect.EdgeAxesBits = 0;
+				rect.AxesBits = 0;
+				rect.m_pressed = 0;
+				rect.m_buttons = 0;
+			}
+			changed = -1;
+			switch (item->VTable0x10(&changed, &rect)) {
+			case 1:
+				if (Level(m_depth).m_transient == 0) {
+					PopMenu(1, 1);
+					result = 1;
+				} else {
+					changed = 2;
+				}
+				break;
+			case 2:
+				SelectMenuItem();
+				result = 1;
+				break;
+			}
+			*p_hit = 1;
+			if (changed != -1) {
+				*p_item = changed;
+			}
+		}
+		page++;
+		count--;
+	} while (count != 0);
+	return result;
+}
+
+// FUNCTION: LEGORACERS2 0x422c60
+void cMenuManager::UpdateDynamicMenuOptions(void* p_input)
+{
+	if (m_depth != 0 && m_state == 0) {
+		switch (m_screen) {
+		case 0x1a: {
+			cMenuItem* item = pMenuItems[17];
+			if (item->VTable0x10((int*) &p_input, (sEdgeControlData*) p_input) == 2) {
+				SelectMenuItem();
+			}
+			if ((int) p_input != -1) {
+				PlayMenuSound((int) p_input);
+			}
+			if ((m_unk0x1e0 & 1) && ((int*) item)[0x12] == 0) {
+				SetControlsActive(1);
+				return;
+			}
+			break;
+		}
+		case 0x17: {
+			void* input = p_input;
+			cMenuItem** page = &pMenuItems[14];
+			for (int i = 3; i != 0; i--, page++) {
+				if ((*page)->m_active) {
+					(*page)->VTable0x10((int*) &p_input, (sEdgeControlData*) input);
+				}
+			}
+			if ((m_unk0x1e0 & 1) &&
+				((FE_NET->m_unk0x60 != 2 && FE_NET->m_unk0x64 != 4) || FE_NET->m_unk0x2a84 == 0)) {
+				SetControlsActive(1);
+				return;
+			}
+			break;
+		}
+		case 0x16:
+			SetUpNetworkSessionsMenu();
+			break;
+		}
+	}
+}
+
+// A name of up to 23 wide characters, as 0x422d60 uses it (the same inline members as gamemanager.h sPlayerName: the
+// stores go through `this`, so the byte source is read again after each store).
+struct sFeWideName {
+	void FUN_inline_Clear() { m_chars[0] = 0; }
+	void FUN_inline_Set(const wchar_t* p_text)
+	{
+		int i = 0;
+		wchar_t ch;
+		do {
+			ch = p_text[i];
+			m_chars[i] = ch;
+			i++;
+		} while (ch != 0);
+	}
+	void FUN_inline_Set(const char* p_text)
+	{
+		wchar_t* dst = m_chars;
+		do {
+			*dst++ = (unsigned char) *p_text;
+		} while (*p_text++ != 0);
+	}
+	int FUN_inline_Equal(const sFeWideName& p_other) const
+	{
+		const wchar_t* a = p_other.m_chars;
+		const wchar_t* b = m_chars;
+		while (*b++ == *a) {
+			if (*a++ == 0) {
+				return 1;
+			}
+		}
+		return 0;
+	}
+
+	wchar_t m_chars[24]; // 0x00
+};
+
+// FUNCTION: LEGORACERS2 0x422d60
+void cMenuManager::SetUpNetworkSessionsMenu()
+{
+	int sel;
+	if (m_depth == 0) {
+		sel = -1;
+	} else {
+		sel = Selected(m_depth);
+	}
+	int found = -1;
+	sFeWideName current;
+	sFeWideName wide;
+	if (sel < 0 || sel > 4) {
+		current.FUN_inline_Clear();
+		found = sel;
+	} else {
+		current.FUN_inline_Set(m_texts[sel]->m_text);
+	}
+	int matched = 0;
+	sFeNetState* state = FE_NET;
+	const char* record = state->m_names[0];
+	for (int i = 0; i < 5; i++, record += 0x8c) {
+		const char* name = record;
+		if (i >= state->m_numNames || record == 0) {
+			name = "----------";
+		}
+		wide.FUN_inline_Set(name);
+		int keep = 1;
+		if (!matched && name != "----------") {
+			if (!wide.FUN_inline_Equal(current)) {
+				keep = 0;
+			} else {
+				found = i;
+				matched = 1;
+			}
+		}
+		unsigned int color;
+		if (name != "----------") {
+			m_unk0x1f0[i] = 0;
+			color = sFeColour(0xff, 0xff, 0xff, 0xff).m_value;
+		} else {
+			m_unk0x1f0[i] = 1;
+			color = GreyedOutColour.m_value;
+		}
+		if (!keep || sel != i) {
+			m_texts[i]->FUN_004b3980(wide.m_chars, 1, 0);
+			m_texts[i]->SetColour(&color);
+		}
+	}
+	if (found == -1) {
+		for (int k = 0; k <= 5; k++) {
+			if (IsOptionValid(k) != 0) {
+				found = k;
+				break;
+			}
+		}
+	}
+	Selected(m_depth) = found;
+	HighlightItem(sel, 0);
+	HighlightItem(found, 1);
+}
+
+// FUNCTION: LEGORACERS2 0x422f50
+void cMenuManager::SetControlsActive(int p_flag)
+{
+	if (p_flag) {
+		m_unk0x1e0 = m_unk0x1e0 & ~1;
+	} else {
+		m_unk0x1e0 = m_unk0x1e0 | 1;
+	}
+	HighlightItem(m_depth == 0 ? -1 : Selected(m_depth), 1);
+}
+
+// FUNCTION: LEGORACERS2 0x422fa0
+void cMenuManager::FUN_00422fa0(int p_flag)
+{
+	if (p_flag) {
+		m_unk0x1e0 = m_unk0x1e0 | 2;
+	} else {
+		m_unk0x1e0 = m_unk0x1e0 & ~2;
+	}
+	SetControlsActive(p_flag == 0);
+}
+
+// FUNCTION: LEGORACERS2 0x422fd0
+void cMenuManager::FUN_00422fd0(int p_style)
+{
+	Level(m_depth).m_style = p_style;
+	m_unk0x218 = p_style;
+}
+
+// FUNCTION: LEGORACERS2 0x422ff0
+void cMenuManager::FUN_00422ff0(int p_style)
+{
+	m_unk0x21c = p_style;
+}
+
+// FUNCTION: LEGORACERS2 0x423000
+void cMenuManager::PlayMenuSound(int p_index)
+{
+	g_unk0x554470->m_unk0x154[p_index]->VTable0x34();
+}
+
+// FUNCTION: LEGORACERS2 0x423020
+int cMenuManager::IsOptionValid(int p_index)
+{
+	if (p_index < 0 || p_index > 5 || m_texts[p_index]->m_text[0] == 0 || (p_index <= 4 && m_unk0x1f0[p_index] != 0)) {
+		return 0;
+	}
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x423060
+void cMenuManager::FUN_00423060()
+{
+	m_numTexts = 0;
+	cTextString** text = m_texts;
+	for (int i = 6; i != 0; i--, text++) {
+		if ((*text)->m_text[0] != 0) {
+			m_numTexts++;
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x423090
+int cMenuManager::FUN_00423090(float* p_pos, float* p_size)
+{
+	if (m_state == 1) {
+		return 0;
+	}
+	p_pos[0] = m_unk0x1b8;
+	p_pos[1] = m_unk0x1bc;
+	p_size[0] = m_unk0x1c0;
+	p_size[1] = m_unk0x1c4;
+	return 1;
+}
+
+// FUNCTION: LEGORACERS2 0x4230d0
+void cMenuManager::FUN_004230d0(float* p_pos, float* p_size)
+{
+	p_pos[0] = m_unk0x1c8;
+	p_pos[1] = m_unk0x1cc;
+	p_size[0] = m_unk0x1d0;
+	p_size[1] = m_unk0x1d4;
+}
+
+// FUNCTION: LEGORACERS2 0x423100
+float cMenuManager::GetMaxTrackNameWidth(int p_group, cTextString* p_text)
+{
+	float widest = 0;
+	for (int group = 0; group < 5; group++) {
+		if (p_group == -1 || p_group == group) {
+			int count = 5;
+			int base;
+			switch (group) {
+			case 1:
+				base = 0x8d;
+				break;
+			case 2:
+				base = 0x97;
+				break;
+			case 3:
+				base = 0x9c;
+				break;
+			case 4:
+				base = 0xa1;
+				break;
+			default:
+				base = 0x92;
+				count = 4;
+			}
+			for (int i = 0; i < count; i++) {
+				p_text->FUN_004b3b10(i + base, 0, 0);
+				float width = p_text->m_width;
+				if (width > widest) {
+					widest = width;
+				}
+			}
+		}
+	}
+	return widest;
+}
+
+// FUNCTION: LEGORACERS2 0x4231d0
+int cMenuManager::GetParentMenuType()
+{
+	int depth = m_depth;
+	if (depth < 2) {
+		return -1;
+	}
+	if (Level(depth).m_item != Level(depth - 1).m_item) {
+		return -1;
+	}
+	return Level(depth - 1).m_screen;
+}
+
+// FUNCTION: LEGORACERS2 0x423200
+int cMenuManager::FUN_00423200()
+{
+	int depth = m_depth;
+	if (depth < 3) {
+		return -1;
+	}
+	if (Level(depth - 1).m_item != Level(depth - 2).m_item) {
+		return -1;
+	}
+	return Level(depth - 2).m_screen;
+}
+
+// FUNCTION: LEGORACERS2 0x423230
+int cMenuManager::GetRootMenuType()
+{
+	int depth = m_depth;
+	while (depth > 0) {
+		depth--;
+		if (Level(depth + 1).m_transient != 0) {
+			goto found;
+		}
+	}
+	return -1;
+found:
+	return Level(depth + 1).m_screen;
+}
+
+// FUNCTION: LEGORACERS2 0x423260
+void cMenuManager::FindMenuBounds()
+{
+	*(sVec2*) &m_unk0x1b8 = sVec2(1.0f, 1.0f);
+	*(sVec2*) &m_unk0x1c0 = sVec2(0.0f, 0.0f);
+	sVec2& mn = *(sVec2*) &m_unk0x1b8;
+	sVec2& mx = *(sVec2*) &m_unk0x1c0;
+	cTextString** text = m_texts;
+	int i;
+	for (i = 8; i != 0; i--, text++) {
+		if ((*text)->m_text[0] != 0) {
+			sVec2 a;
+			sVec2 b;
+			(*text)->GetStringBounds(&a, &b);
+			if (a.m_x < mn.m_x) {
+				mn.m_x = a.m_x;
+			}
+			if (a.m_y < mn.m_y) {
+				mn.m_y = a.m_y;
+			}
+			if (b.m_x > mx.m_x) {
+				mx.m_x = b.m_x;
+			}
+			if (b.m_y > mx.m_y) {
+				mx.m_y = b.m_y;
+			}
+		}
+	}
+	cMenuItem** page = pMenuItems;
+	for (i = 18; i != 0; i--, page++) {
+		cMenuItem* item = *page;
+		if (item != 0 && item->m_active != 0 && item->m_unk0x24 == 0) {
+			sVec2 lo = item->m_boundsMin;
+			sVec2 hi = item->m_boundsMax;
+			if (lo.m_x < mn.m_x) {
+				mn.m_x = lo.m_x;
+			}
+			if (lo.m_y < mn.m_y) {
+				mn.m_y = lo.m_y;
+			}
+			if (hi.m_x > mx.m_x) {
+				mx.m_x = hi.m_x;
+			}
+			if (hi.m_y > mx.m_y) {
+				mx.m_y = hi.m_y;
+			}
+		}
+	}
+	switch (m_screen) {
+	case 0x16: {
+		sVec2 lo;
+		sVec2 hi;
+		lo.m_x = m_unk0x1b0.m_x - 0.25f;
+		hi.m_x = m_unk0x1b0.m_x + 0.25f;
+		if (lo.m_x >= 0.0f) {
+			m_unk0x1b8 = lo.m_x;
+		}
+		if (hi.m_x >= 0.0f) {
+			m_unk0x1c0 = hi.m_x;
+		}
+		break;
+	}
+	case 0x17:
+		if (FE_NET->m_unk0x5c == 1) {
+			sVec2 a;
+			sVec2 b;
+			m_texts[1]->FUN_004b3b10(0x10b, 1, 0);
+			m_texts[1]->GetStringBounds(&a, &b);
+			if (a.m_x < mn.m_x) {
+				mn.m_x = a.m_x;
+			}
+			if (a.m_y < mn.m_y) {
+				mn.m_y = a.m_y;
+			}
+			if (b.m_x > mx.m_x) {
+				mx.m_x = b.m_x;
+			}
+			if (b.m_y > mx.m_y) {
+				mx.m_y = b.m_y;
+			}
+			m_texts[1]->FUN_004b3b10(0xf3, 1, 0);
+		}
+		break;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x423540
+float cMenuManager::FUN_00423540(float p_a, float p_b)
+{
+	float widest = 0;
+	for (int i = 0; i <= 7; i++) {
+		cTextString* text = m_texts[i];
+		if (text->m_text[0] != 0) {
+			float width = text->m_width;
+			if (i == 6) {
+				width = width * p_a;
+			} else if (i == 7) {
+				width = width * p_b;
+			}
+			if (width > widest) {
+				widest = width;
+			}
+		}
+	}
+	return widest;
+}
+
+// FUNCTION: LEGORACERS2 0x4235a0
+void cMenuManager::HighlightItem(int p_index, int p_selected)
+{
+	cTextString* text = m_texts[p_index];
+	if (p_selected) {
+		if ((~m_unk0x218 & 1) == 0) {
+			p_index = NiceRedColour.m_value;
+		} else {
+			p_index = NiceBlueColour.m_value;
+		}
+		text->SetColour((unsigned int*) &p_index);
+		if (m_numTexts > 1 && (m_unk0x1e0 & 1) == 0) {
+			text->m_desc.m_flags |= 0x40;
+			return;
+		}
+	} else {
+		p_index = -1;
+		text->SetColour((unsigned int*) &p_index);
+	}
+	text->m_desc.m_flags &= ~0x40;
+}
+
+// FUNCTION: LEGORACERS2 0x423640
+void cMenuManager::StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f)
+{
+	if (m_unk0x208 == 0) {
+		m_unk0x20c->Begin(-1, (const sVec2*) p_a, p_b, p_c, p_d, p_e, p_f, 0.8f, 1, 1);
+		m_unk0x208 = 1;
+		m_unk0x1e4 = 1;
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x4236a0
+void cMenuManager::SetMenuClipWindow(const sVec2* p_min, const sVec2* p_max)
+{
+	int i;
+	for (i = 0; i < 8; i++) {
+		m_texts[i]->SetClipWindow(p_min, p_max);
+	}
+	for (i = 0; i < 18; i++) {
+		cMenuItem* page = pMenuItems[i];
+		if (page && page->m_active && page->m_unk0x24 == 0 && page->m_unk0x1c == 0 && page->m_unk0x20 == 0) {
+			page->VTable0x14(p_min, p_max);
+		}
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x423710
+void cMenuManager::SetTabClipWindow(const sVec2* p_min, const sVec2* p_max)
+{
+	int i;
+	for (i = 9; i < 14; i++) {
+		m_texts[i]->SetClipWindow(p_min, p_max);
+	}
+	m_sprite->SetClipWindow(p_min, p_max);
+	cMenuItem* page = pMenuItems[17];
+	if (page && page->m_active) {
+		page->VTable0x14(p_min, p_max);
+	}
+}
+
+// FUNCTION: LEGORACERS2 0x423770
+float cMenuManager::FUN_00423770(int p_id)
+{
+	for (int i = 0; i < 1; i++) {
+		cMenuItem* item = pMenuItems[i];
+		if (item->m_id == p_id) {
+			return ((cDial*) item)->m_value;
+		}
+	}
+	return 0.0f;
+}
+
+// FUNCTION: LEGORACERS2 0x4237a0
+float cMenuManager::FUN_004237a0(int p_id)
+{
+	for (int i = 3; i < 7; i++) {
+		cMenuItem* item = pMenuItems[i];
+		if (item->m_id == p_id) {
+			return ((cSlider*) item)->m_value;
+		}
+	}
+	return 0.0f;
+}
+
+// FUNCTION: LEGORACERS2 0x4237e0
+int cMenuManager::FUN_004237e0(int p_id)
+{
+	for (int i = 7; i < 8; i++) {
+		cMenuItem* item = pMenuItems[i];
+		if (item->m_id == p_id) {
+			return ((cOnOff*) item)->m_state;
+		}
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x423810
+int cMenuManager::FUN_00423810(int p_id)
+{
+	for (int i = 1; i < 2; i++) {
+		cMenuItem* item = pMenuItems[i];
+		if (item->m_id == p_id) {
+			return ((cOnOff*) item)->m_state;
+		}
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x423840
+int cMenuManager::FUN_00423840(int p_id)
+{
+	for (int i = 8; i < 9; i++) {
+		cMenuItem* item = pMenuItems[i];
+		if (item->m_id == p_id) {
+			return ((cNumberSelect*) item)->m_value;
+		}
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x423870
+int cMenuManager::FUN_00423870(int p_id)
+{
+	for (int i = 9; i < 10; i++) {
+		cMenuItem* item = pMenuItems[i];
+		if (item->m_id == p_id) {
+			return ((cStringSelect*) item)->m_selected;
+		}
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4238a0
+int cMenuManager::GetMiniFigInfo(int p_id, int p_value)
+{
+	int result = -1;
+	for (int i = 10; i < 11; i++) {
+		cMenuItem* item = pMenuItems[i];
+		if (item->m_id == p_id) {
+			result = ((cMiniFigSelect*) item)->FUN_0042ca10((sHudIconEntry*) p_value);
+			break;
+		}
+	}
+	return result;
+}
+
+struct sFrontEndBlob {
+	int m_data[0xbd];
+};
+
+// FUNCTION: LEGORACERS2 0x4238e0
+int cMenuManager::GetCCData(int p_id, int* p_out)
+{
+	for (int i = 11; i < 12; i++) {
+		cMenuItem* item = pMenuItems[i];
+		if (item->m_id == p_id) {
+			sFrontEndBlob* blob = 0;
+			int result = ((cCarSelect*) item)->FUN_0042bc90((sHudModel**) &blob);
+			if (blob == 0) {
+				return result;
+			}
+			*(sFrontEndBlob*) p_out = *blob;
+			return result;
+		}
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x423940
+int cMenuManager::GetNameEntryString(int p_id, int* p_out)
+{
+	for (int i = 12; i < 13; i++) {
+		cMenuItem* item = pMenuItems[i];
+		if (item->m_id == p_id) {
+			int value = (int) ((sPageFlag*) item)->FUN_00425460();
+			*p_out = value;
+			return value != 0;
+		}
+	}
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x423980
+int cMenuManager::FUN_00423980(int p_id, int p_value)
+{
+	for (int i = 13; i < 14; i++) {
+		cMenuItem* item = pMenuItems[i];
+		if (item->m_id == p_id) {
+			sPageMode* mode = (sPageMode*) item;
+			if (mode->m_mode == 0xe) {
+				mode->FUN_00416a80(p_value);
+				return 1;
+			}
+			return 0;
+		}
+	}
+	return 1;
 }
