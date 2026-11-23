@@ -259,41 +259,40 @@ void cVertexBuffer::FUN_004e9960(sVertexSource* p_source, int p_first)
 			char* source = p_source->m_data;
 			void* destination = VTable0x38(p_first);
 			MemCopy(destination, source, size);
-			FUN_004e9810(1);
-			return;
 		}
+		else {
+			int texCount = p_source->m_texCount;
+			int flags = VTable0x28() & p_source->m_format;
 
-		int texCount = p_source->m_texCount;
-		int flags = VTable0x28() & p_source->m_format;
-
-		if (texCount > VTable0x34()) {
-			texCount = VTable0x34();
-		}
-
-		VTable0x4c(p_first);
-		p_source->m_cursor = p_source->m_data;
-
-		for (int n = p_source->m_numVertices; n > 0; n--) {
-			if (flags & 1) {
-				VTable0x78(p_source->m_positionOffset + p_source->m_cursor);
+			if (texCount > VTable0x34()) {
+				texCount = VTable0x34();
 			}
 
-			if (flags & 2) {
-				VTable0x80(p_source->m_normalOffset + p_source->m_cursor);
-			}
+			VTable0x4c(p_first);
+			p_source->m_cursor = p_source->m_data;
 
-			if (flags & 0x14) {
-				VTable0x88(p_source->m_diffuseOffset + p_source->m_cursor);
-			}
-
-			if (flags & 8) {
-				for (int i = 0; i < texCount; i++) {
-					VTable0x90(i, p_source->m_cursor + i * 8 + p_source->m_texCoordOffset);
+			for (int n = p_source->m_numVertices; n > 0; n--) {
+				if (flags & 1) {
+					VTable0x78(p_source->m_positionOffset + p_source->m_cursor);
 				}
-			}
 
-			VTable0x50();
-			p_source->m_cursor += p_source->m_stride;
+				if (flags & 2) {
+					VTable0x80(p_source->m_normalOffset + p_source->m_cursor);
+				}
+
+				if (flags & 0x14) {
+					VTable0x88(p_source->m_diffuseOffset + p_source->m_cursor);
+				}
+
+				if (flags & 8) {
+					for (int i = 0; i < texCount; i++) {
+						VTable0x90(i, p_source->m_cursor + i * 8 + p_source->m_texCoordOffset);
+					}
+				}
+
+				VTable0x50();
+				p_source->m_cursor += p_source->m_stride;
+			}
 		}
 
 		FUN_004e9810(1);

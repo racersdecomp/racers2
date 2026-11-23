@@ -462,10 +462,8 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x45d3b0
 int cCinematicOperator::UpdateShotPathPath(float p_dt)
 {
-	Vector* p = m_entry.m_unk0x48->GetPoint(m_unk0x78 * m_unk0x80);
-	Vector from = *p;
-	p = m_entry.m_unk0x4c->GetPoint(m_unk0x78 * m_unk0x80);
-	Vector to = *p;
+	Vector from = *m_entry.m_unk0x48->GetPoint(m_unk0x78 * m_unk0x80);
+	Vector to = *m_entry.m_unk0x4c->GetPoint(m_unk0x78 * m_unk0x80);
 	m_unk0x04->PointAtThereFromHere(from, to, sVec3C(0.0f, 1.0f, 0.0f));
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 	return TimeCondition(p_dt);

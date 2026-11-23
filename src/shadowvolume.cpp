@@ -532,8 +532,10 @@ sShadowInfo* sShadowInfo::FUN_004c6d60(sShadowInfo* p_other)
 	}
 
 	if (p_other->m_unk0x04 != 0) {
-		m_unk0x04 = (char*) cMemorySystem::GetMemorySys()->GetMemory(m_unk0x0c * 12, "Shadow face info");
-		m_unk0x00 = (char*) cMemorySystem::GetMemorySys()->GetMemory(m_unk0x08 * 0x24, "Shadow edge info");
+		cMemorySystem* faces = cMemorySystem::GetMemorySys();
+		m_unk0x04 = (char*) faces->GetMemory(m_unk0x0c * 12, "Shadow face info");
+		cMemorySystem* edges = cMemorySystem::GetMemorySys();
+		m_unk0x00 = (char*) edges->GetMemory(m_unk0x08 * 0x24, "Shadow edge info");
 		FUN_inline_Memcpy(m_unk0x00, p_other->m_unk0x00, m_unk0x08 * 0x24);
 		FUN_inline_Memcpy(m_unk0x04, p_other->m_unk0x04, m_unk0x0c * 12);
 		m_unk0x30 |= 1 << m_unk0x34;
