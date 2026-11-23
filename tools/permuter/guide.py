@@ -27,18 +27,19 @@ FLOW_OPS = {"jmp", "je", "jne", "jl", "jg", "jle", "jge", "jb", "ja", "jbe", "ja
 
 CATS = {
     "reg": {"stmt_move", "stmt_move_far", "ctor_init_split", "temp_sink_move", "ternary_form", "commute", "commute_any", "sink_decl", "reassoc", "reorder_decls", "move_decl", "split_merge_decl", "reorder_stmts", "reuse_local",
-            "fresh_local", "index_form", "elem_ptr", "incdec", "hoist_multi", "unhoist", "hoist_temp", "inline_temp"},
+            "fresh_local", "index_form", "elem_ptr", "incdec", "hoist_multi", "unhoist", "hoist_temp", "inline_temp",
+            "arm_dup", "arm_merge", "loop_inv_local", "loop_inv_call", "lm_merge_locals", "lm_hoist_decl", "lm_call_temp"},
     "imm": {"cast_variant", "add_cast", "local_type", "fp_suffix", "index_form", "elem_ptr"},
     "sched": {"stmt_move", "stmt_move_far", "ctor_init_split", "float_temp", "temp_sink_move", "reorder_stmts", "sink_decl", "hoist_multi", "hoist_temp", "unhoist", "inline_temp", "ref_temp", "move_decl",
-              "reorder_decls", "split_merge_decl", "fresh_local", "reuse_local"},
+              "reorder_decls", "split_merge_decl", "fresh_local", "reuse_local", "fp_split_assign", "fp_merge_assign", "fp_split_any", "lm_store_perm"},
     "stack": {"hoist_multi", "hoist_temp", "unhoist", "inline_temp", "ref_temp", "reuse_local", "fresh_local",
-              "split_merge_decl", "elem_ptr", "inline_helper", "fold_helper"},
+              "split_merge_decl", "elem_ptr", "inline_helper", "fold_helper", "loop_inv_local", "lm_merge_locals", "lm_dup_expr"},
     "type": {"local_type", "add_cast", "cast_variant", "cmp_sign", "fp_suffix", "fp_cast", "fp_local_type"},
     "flow": {"unwalk", "ternary_form", "swap_if_else", "flip_compare", "cond_style", "loop_form", "and_chain", "ternary", "early_return",
-             "switch_order", "cmp_sign", "ptr_walk", "elem_ptr", "compound_assign"},
+             "switch_order", "cmp_sign", "ptr_walk", "elem_ptr", "compound_assign", "arm_dup", "arm_merge", "lm_single_exit", "lm_switch_break"},
     "call": {"inline_helper", "fold_helper", "hoist_temp", "hoist_multi", "unhoist", "inline_temp"},
     "shape": {"unwalk", "ternary_form", "float_temp", "fp_commute_same", "inline_helper", "fold_helper", "ptr_walk", "elem_ptr", "loop_form", "compound_assign", "ref_temp",
-              "ternary", "early_return", "and_chain", "reassoc"},
+              "ternary", "early_return", "and_chain", "reassoc", "fp_split_assign", "fp_merge_assign", "loop_inv_local", "lm_step_perm", "lm_double"},
 }
 
 

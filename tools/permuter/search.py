@@ -147,12 +147,30 @@ class Search:
         self.best = None
         self.iter = 0
         self.params = self._params()
+        self.ret_type = self._ret_type()
+        from . import passes_lm as LM
+        self.gtypes = LM.global_types([project.src])
         self.ti.helpers = H.collect(project, loc.path, tinfo.type_names)
         self.ti.cur_class = self._class()
         self.ti.cur_members = {}
         self.init_mode = False
         self.route = set()
         self.boost_route = 4.0
+
+    def _ret_type(self):
+        """return type text of the function (lastmile.py's rule), None for constructors/destructors"""
+        toks, loc = self.loc.toks, self.loc
+        q = loc.sig_lo
+        while q < loc.body_lo and toks[q].text != "(":
+            q += 1
+        name_lo = q - 1
+        while name_lo - 2 >= loc.sig_lo and toks[name_lo - 1].text == "::":
+            name_lo -= 2
+        if name_lo > loc.sig_lo and toks[name_lo - 1].text == "~":
+            name_lo -= 1
+        rt = [t.text for t in toks[loc.sig_lo:name_lo] if t.text not in ("static", "inline", "virtual", "__cdecl",
+                                                                         "__stdcall", "__fastcall", "extern")]
+        return "".join((x if x in ("*", "&") else " " + x) for x in rt).strip() or None
 
     def _params(self):
         """parameter kinds from the signature tokens"""
@@ -394,6 +412,7 @@ class Search:
             try:
                 ctx = P.Ctx(cur, self.ti, self.rng, self.params, self.args.fp, self.args.unsafe)
                 ctx.param_types = self.param_types
+                ctx.ret_type, ctx.gtypes = self.ret_type, self.gtypes
                 out = p.fn(ctx)
                 if out is not None and not VC.guard(p.name, cur, out):     # lm3: never emit a value-changing variant
                     st["error"] += 1

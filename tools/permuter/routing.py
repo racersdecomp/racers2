@@ -25,12 +25,12 @@ import os
 ROUTE = {
     "reorder": "stmt_move stmt_move_far reorder_stmts sink_decl move_decl reorder_decls split_merge_decl temp_sink_move unhoist",
     "regswap": "decl_perm decl_hoist decl_sink reorder_decls move_decl sink_decl split_merge_decl unhoist temp_sink_move hoist_multi hoist_temp ternary_form "
-               "stmt_move reuse_local fresh_local",
-    "stackslot": "reorder_decls move_decl unhoist hoist_multi hoist_temp ref_temp temp_sink_move ternary_form fresh_local reuse_local",
-    "addrorder": "unwalk ptr_walk elem_ptr index_form loop_form reassoc commute",
+               "stmt_move reuse_local fresh_local arm_dup arm_merge loop_inv_local lm_merge_locals lm_hoist_decl lm_call_temp",
+    "stackslot": "reorder_decls move_decl unhoist hoist_multi hoist_temp ref_temp temp_sink_move ternary_form fresh_local reuse_local loop_inv_local lm_merge_locals lm_call_temp lm_dup_expr",
+    "addrorder": "unwalk ptr_walk elem_ptr index_form loop_form reassoc commute arm_dup arm_merge loop_inv_local loop_inv_call lm_step_perm lm_store_perm",
     "fpcommute": "decl_perm decl_hoist decl_sink drop_dead_local param_swap param_fresh struct_scope_split struct_scope_merge scope_block "
-                 "decl_perm_mem struct_scope_any float_temp fp_commute_same hoist_multi commute",
-    "shape": "ternary_form unwalk temp_sink_move unhoist hoist_temp loop_form and_chain early_return ternary compound_assign",
+                 "decl_perm_mem struct_scope_any float_temp fp_commute_same hoist_multi commute fp_split_assign fp_merge_assign fp_split_any",
+    "shape": "ternary_form unwalk temp_sink_move unhoist hoist_temp loop_form and_chain early_return ternary compound_assign fp_split_assign fp_merge_assign arm_dup arm_merge lm_single_exit lm_switch_break lm_double",
     "symbol": "",
 }
 CTOR = "ctor_init_split stmt_move stmt_move_far reorder_stmts"
