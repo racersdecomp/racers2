@@ -373,7 +373,8 @@ int FUN_0045e9e0(sUnk0x4c06d0* p_material, int p_mode)
 		return 1;
 	}
 	if (p_mode == 1) {
-		g_unk0x570c28 = g_unk0x570c28 + s_step;
+		float phase = g_unk0x570c28;
+		g_unk0x570c28 = phase + s_step;
 		if (g_unk0x570c28 > c_pi + c_pi) {
 			g_unk0x570c28 = g_unk0x570c28 - (c_pi + c_pi);
 			cRandom* rnd = GetRandomWrapper();
