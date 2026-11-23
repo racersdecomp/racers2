@@ -220,7 +220,6 @@ collisionupdate.cpp
 enginefactoryrefs.cpp
 profile.cpp
 platform.cpp
-unpack.cpp
 surfacemanager.cpp
 blendvertices.cpp
 visualise.cpp

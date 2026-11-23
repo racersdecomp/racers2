@@ -1891,30 +1891,3 @@ sDepthFormats g_unk0x549e00 = { { 0x50, 0x49, 0x4b, 0x4f, 0x47, 0x4d }, 6 };
 
 // GLOBAL: LEGORACERS2 0x549e1c
 sDepthFormats g_unk0x549e1c = { { 0x4b, 0x4f, 0x47, 0x4d, 0x50, 0x49 }, 6 };
-
-extern float g_unk0x549bd8;
-extern int g_unk0x58a170;
-
-// FUNCTION: LEGORACERS2 0x4bec30
-void cDisplay::FUN_004bec30(int p_level, int p_b, int p_c)
-{
-	m_unk0x4d0 = p_level;
-	m_unk0x4d4 = p_b;
-	m_unk0x4d8 = p_c;
-	cRenderObject::FUN_004aa300(p_level);
-	int level = m_unk0x4d0;
-	if (level <= 2) {
-		g_unk0x549bd8 = 2147483648.0f;
-		g_unk0x58a170 = 1;
-	}
-	else {
-		g_unk0x549bd8 = 0.2f;
-		if (level > 8) {
-			g_unk0x549bd8 = 0.0f;
-		}
-
-		g_unk0x58a170 = 0;
-	}
-
-	VTable0x188(GetUnk0x7ec());
-}
