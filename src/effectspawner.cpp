@@ -290,29 +290,6 @@ void cExplosionManager::Initialise()
 // (0x473ab0 cBoulderObject::cBoulderObject, cFxClient::cFxClient 0x473aa0, cExplosionBlastRing::cExplosionBlastRing 0x473b80 and cExplosionSmokingDebris's 0x473be0 are
 // inline constructors the compiler emits here: see fxclients.h.)
 
-// The collision shape's slot 0, as the boulder asks it.
-class cFxShapeView {
-public:
-	virtual int VTable0x00(int p_a) = 0;
-};
-
-// FUNCTION: LEGORACERS2 0x473ae0
-void cBoulderObject::Body0x3c(int p_a, int p_b)
-{
-	sContact* contact = (sContact*) p_a;
-	void* self = (void*) cObject::m_unk0x54;
-	void* other;
-	if (contact->m_shapeA == self) {
-		other = contact->m_shapeB;
-	} else {
-		other = contact->m_shapeA;
-	}
-
-	if (((cFxShapeView*) other)->VTable0x00(0) == 0) {
-		m_unk0x180 = 1;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x473bf0
 int cExplosionManager::FUN_00473bf0()
 {

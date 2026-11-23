@@ -7,6 +7,7 @@
 #include "unk679e34.h"
 #include "overlay.h"
 #include "generalmobile.h"
+#include "collisiongrid.h"
 
 extern float g_unk0x579114;
 
@@ -198,6 +199,12 @@ public:
 	virtual Vector* VTable0x14() { return 0; }
 };
 
+// The collision shape's slot 0, as the boulder asks it.
+class cFxShapeView {
+public:
+	virtual int VTable0x00(int p_a) = 0;
+};
+
 // The explosion boulder / rock hosted effects hang off (vtables 0x532e48 and 0x532df8, size 0x188):
 // a cGeneralMobile with two more fields. Its constructor 0x473ab0 is inline.
 // VTABLE: LEGORACERS2 0x532e48 cObject
@@ -209,7 +216,24 @@ public:
 
 	void Render();       // 0x472d60 (slot 0x30): fade, then queue for drawing
 	void VTable0x34(int p_a);  // 0x472e20: release the model instance
-	void Body0x3c(int p_a, int p_b); // 0x473ae0 (body slot 0x3c): a contact with something that refuses
+	// A contact with something that refuses (body slot 0x3c). In the class body: the original
+	// emits it in the inline flush after the constructor, before ??_G (b274).
+	// FUNCTION: LEGORACERS2 0x473ae0
+	void Body0x3c(int p_a, int p_b)
+	{
+		sContact* contact = (sContact*) p_a;
+		void* self = (void*) cObject::m_unk0x54;
+		void* other;
+		if (contact->m_shapeA == self) {
+			other = contact->m_shapeB;
+		} else {
+			other = contact->m_shapeA;
+		}
+
+		if (((cFxShapeView*) other)->VTable0x00(0) == 0) {
+			m_unk0x180 = 1;
+		}
+	}
 
 	Vector* FUN_inline_GetPos() { return ((cFxHostPart*) ((char*) this + 0x58))->VTable0x14(); } // the cMobilePhysics at 0x58
 
