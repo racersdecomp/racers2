@@ -219,7 +219,7 @@ int cBattleManager::VTable0x18(float p_dt)
 		if (CheckHumanRacersForButtonPress(-1) != 0) {
 			g_unk0x554470->m_unk0x8c->End();
 			g_unk0x554480->ClearAllHUDs();
-			g_unk0x554470->StartMenu(0x29);
+			g_unk0x554470->StartMenu(tMenuPostRace);
 			m_state = 7;
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				FUN_inline_Player(i)->FreezePlayer(1);

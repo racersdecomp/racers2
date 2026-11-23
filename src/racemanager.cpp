@@ -288,7 +288,7 @@ int cRaceManager::VTable0x18(float p_time)
 		}
 
 		if (m_unk0x60 != 0) {
-			g_unk0x554470->StartMenu(0x29);
+			g_unk0x554470->StartMenu(tMenuPostRace);
 			m_state = 8;
 			m_time = g_k0x52f72c;
 		}
@@ -393,7 +393,7 @@ int cRaceManager::VTable0x18(float p_time)
 				return 1;
 			}
 
-			g_unk0x554470->StartMenu(0x29);
+			g_unk0x554470->StartMenu(tMenuPostRace);
 			SetCinematicsEnabled(0);
 			m_state = 8;
 			return 1;
@@ -414,7 +414,7 @@ int cRaceManager::VTable0x18(float p_time)
 				return 1;
 			}
 
-			g_unk0x554470->StartMenu(0x29);
+			g_unk0x554470->StartMenu(tMenuPostRace);
 			SetCinematicsEnabled(0);
 			m_state = 8;
 			return 1;

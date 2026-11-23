@@ -664,7 +664,7 @@ void cStoryManager::NotifySecondariesHaveFinished()
 	case 3:
 		if (m_unk0x1de4 > 6 && gpRaceData->m_unk0x0c == 0) {
 			m_unk0x1de8 = 4;
-			g_unk0x554470->StartMenu(0x2f);
+			g_unk0x554470->StartMenu(tMenuJumpPoint);
 			g_unk0x554490->FUN_0045ffb0(0, 0x14f, -1.0f, 0);
 			return;
 		}
@@ -866,7 +866,7 @@ void cStoryManager::AtJumpPointNotTeleporting()
 {
 	g_unk0x55447c->FreezePlayers(1);
 	m_unk0x1de8 = 3;
-	g_unk0x554470->StartMenu(0x2e);
+	g_unk0x554470->StartMenu(tMenuSparkySaveGame);
 	g_unk0x554490->FUN_0045ffb0(0, 0x35, -1.0f, 0);
 }
 

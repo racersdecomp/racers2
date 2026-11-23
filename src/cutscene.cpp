@@ -704,7 +704,7 @@ void cEventList::EnterYesNoState()
 // FUNCTION: LEGORACERS2 0x4800f0
 void cEventList::EnterSparkyMenuState()
 {
-	FUN_inline_Unk554470()->StartMenu(0x2d);
+	FUN_inline_Unk554470()->StartMenu(tMenuSparkyFoyer);
 	m_state = 4;
 	FUN_0047e360()->SetFFEffectEnabled(0);
 	m_unk0xa10 = 0;

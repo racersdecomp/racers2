@@ -188,7 +188,7 @@ void cLegoPauseController::VTable0x08(int p_a)
 	m_unk0x10 = 0;
 	m_unk0x0c = 0;
 	m_unk0x08 = 0;
-	g_unk0x554470->StartMenu((g_unk0x554450 == 3) + 0x23);
+	g_unk0x554470->StartMenu(g_unk0x554450 == 3 ? tMenuFoyerPause : tMenuRacePause); // 3: the foyer (tGSFoyer)
 	if (m_sprite == 0) {
 		sPauseSpriteDesc desc;
 		desc.m_pos = sHudVec2(0.0f, 0.0f);

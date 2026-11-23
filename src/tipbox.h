@@ -4,6 +4,7 @@
 #include "overlay.h"
 #include "mousecursor.h"
 #include "gmglobals.h"
+#include "menutype.h"
 
 // Compilation unit 0x417a00 - 0x4196d0: the pop-up "tip boxes" of the front end. Each box is a nine
 // piece frame (sprites taken from the sprite table at 0x554488) with a drop shadow, optionally a
@@ -104,8 +105,8 @@ public:
 	cMenuBox* m_boxes[6]; // 0x00
 	int m_enabled;         // 0x18
 	eMBMMode m_Mode;        // 0x1c
-	int m_CurrMenuType;        // 0x20
-	int m_NextMenuType;       // 0x24
+	eMenuType m_CurrMenuType;  // 0x20
+	eMenuType m_NextMenuType; // 0x24
 };
 
 #endif // TIPBOX_H

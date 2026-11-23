@@ -20,7 +20,7 @@ public:
 
 	// The object is cSecondaryManager (gameflow.h, = cHudResources); this view forwards to it.
 	cHudResources* FUN_inline_Hud() { return (cHudResources*) this; }
-	void StartMenu(int p_a) { FUN_inline_Hud()->StartMenu(p_a); }
+	void StartMenu(eMenuType p_a) { FUN_inline_Hud()->StartMenu(p_a); }
 	int GetCamera3D(void** p_ptr) { return FUN_inline_Hud()->GetCamera3D((cObject**) p_ptr); }
 	int GetMiniFig(void** p_ptr) { return FUN_inline_Hud()->GetMiniFig((cObject**) p_ptr); }
 	int GetAmbientLight(void** p_ptr) { return FUN_inline_Hud()->GetAmbientLight((cObject**) p_ptr); }

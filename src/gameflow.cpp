@@ -447,18 +447,18 @@ int cSecondaryManager::VTable0x18(float p_time)
 				RestartMenu();
 			}
 			else {
-				int message = 1;
+				eMenuType message = tMenuMainMenu;
 				if (m_unk0x60 == 0) {
 					int unused;
 					if (GetApp()->VTable0x7c() == 0 && GfSave()->FUN_0040a540(0, &unused) == 0) {
-						message = 0xb;
+						message = tMenuLanguage;
 					}
 
 					m_unk0x60 = 1;
 				}
 
 				StartMenu(message);
-				if (message == 0x2c) {
+				if (message == tMenuBootCheckSpace) {
 					FUN_004293d0();
 				}
 			}
@@ -502,7 +502,7 @@ int cSecondaryManager::VTable0x18(float p_time)
 				if (((sGfRace*) gpRaceData)->m_unk0x00 == 1 && (~menu->m_unk0x218 & 1) == 0) {
 					if (((sGfRace*) gpRaceData)->m_unk0x0c == 0) {
 						menu->FUN_00422ff0(2);
-						StartMenu(0x1f);
+						StartMenu(tMenuEnterName);
 					}
 					else {
 						StartCarBuilder(1, ((sGfRace*) gpRaceData)->m_unk0x0c);
@@ -564,10 +564,10 @@ int cSecondaryManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x427d90
-void cSecondaryManager::StartMenu(int p_a)
+void cSecondaryManager::StartMenu(eMenuType p_a)
 {
 	m_unk0x58 = 2;
-	((cGfMenuF*) g_unk0x5544a8)->FUN_0041dd50(p_a, 0);
+	((cGfMenuF*) g_unk0x5544a8)->FUN_0041dd50(p_a, tMenuControlSecondaries);
 	m_unk0x80->SetMode(2);
 	m_unk0x84->SwitchOnOff(1);
 	m_unk0x88->SwitchOnOff(1);
@@ -578,7 +578,7 @@ void cSecondaryManager::StartMenu(int p_a)
 void cSecondaryManager::RestartMenu()
 {
 	m_unk0x58 = 2;
-	((cGfMenuF*) g_unk0x5544a8)->RestartMenu(0, -1);
+	((cGfMenuF*) g_unk0x5544a8)->RestartMenu(tMenuControlSecondaries, tMenuTypeInvalid);
 	m_unk0x80->SetMode(2);
 	m_unk0x84->SwitchOnOff(1);
 	m_unk0x88->SwitchOnOff(1);
@@ -620,7 +620,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 	}
 
 	int idle = 0;
-	switch (((cGfMenuF*) g_unk0x5544a8)->UpdateMenu(p_time, 0, (sEdgeControlData*) p_a, input)) {
+	switch (((cGfMenuF*) g_unk0x5544a8)->UpdateMenu(p_time, tMenuControlSecondaries, (sEdgeControlData*) p_a, input)) {
 	case 1:
 		StartTheRace(0);
 		break;
@@ -782,7 +782,7 @@ void cSecondaryManager::UpdateLoadSave(float p_time)
 
 		if (m_unk0x58 == 5) {
 			m_unk0x8c->End();
-			StartMenu(1);
+			StartMenu(tMenuMainMenu);
 		}
 		else {
 			if (g_unk0x679fe0) {

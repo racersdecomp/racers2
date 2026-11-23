@@ -640,7 +640,7 @@ public:
 	void SetSoundSettings();
 	void SetSoundQuality();
 	void Begin();
-	void StartMenu(int p_a);
+	void StartMenu(eMenuType p_a);
 	void RestartMenu();
 	void StartYesNoSubMenu(int p_a, int p_b, int p_c, int p_d, int p_e, int p_f);
 	void FUN_00428540();
