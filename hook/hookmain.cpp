@@ -1457,8 +1457,111 @@ void ParseActions()
 	Log("ACT   %d actions from %s", g_nAct, path);
 }
 
+// --- (net1) LR2HOOK_NETMENU=<ms>: enable the network menu. The PC build never initialises its DirectPlay layer (nothing
+// calls cNetwork slot 0x00 / 0x18, and the front end greys "Network" unless the net control object's state (+0x58) is
+// 7). At the first presented frame whose key clock is >= <ms> in the front end (game mode 0) this calls the original's
+// own functions: cNetwork::FUN_004b1550 (init: tables, DirectPlay8 peer + lobby, service-provider enumeration; the
+// sNetInit sizes are a guess), FUN_004b1fa0 (select the TCP/IP provider, port "0" = default) and FUN_004b1db0 (devices),
+// then stores 7 into the net control object. Memory only; no game source change. Logs `NET   ...` lines.
+DWORD g_netMenuAt = 0xffffffff;
+bool g_netMenuDone = false, g_netMenuRead = false;
+
+void NetMenuFrame()
+{
+	if (!g_netMenuRead) {
+		g_netMenuRead = true;
+		char v[32];
+		if (GetEnvironmentVariableA("LR2HOOK_NETMENU", v, sizeof(v)) && v[0])
+			g_netMenuAt = (DWORD) atoi(v);
+	}
+	if (g_netMenuDone || g_netMenuAt == 0xffffffff || KeyClockMs() < g_netMenuAt)
+		return;
+	DWORD ctl = 0;
+	if (!Readable(0x554450, 4) || *(DWORD*) 0x554450 != 0 || !Readable(0x5544b0, 4) || !(ctl = *(DWORD*) 0x5544b0) ||
+		!Readable(ctl + 0x58, 4))
+		return; // front end / net control object not up yet
+	g_netMenuDone = true;
+	DWORD net = 0x654768; // g_network
+	int init[10] = {8 /*players*/, 5 /*sessions*/, 8 /*devices*/, 8 /*providers*/, 64 /*pool slots*/,
+		64 /*sends*/, 0x200 /*large packet*/, 0x40 /*small packet*/, 0, 0x10000 /*receive queue*/};
+	int* pInit = init;
+	int ok = 0, sel = -1, nProv = 0;
+	__try {
+		DWORD fn = 0x4b1550;
+		__asm {
+			push 0
+			push pInit
+			mov ecx, net
+			call fn
+			mov ok, eax
+		}
+		nProv = *(int*) (net + 0x38);
+		Log("NET   init (0x4b1550) -> %d, %d service providers, peer %08x lobby %08x", ok, nProv, *(DWORD*) (net + 4),
+			*(DWORD*) (net + 8));
+		DWORD provs = *(DWORD*) (net + 0x30);
+		for (int i = 0; ok && i < nProv; i++) {
+			char* p = (char*) (provs + i * 0x9c);
+			Log("NET   provider %d: \"%s\" type %d params %d", i, p + 0x10, *(int*) (p + 0x90), *(int*) (p + 0x98));
+			if (sel < 0 && *(int*) (p + 0x90) == 0)
+				sel = i;
+		}
+		if (ok && sel >= 0) {
+			static char port0[] = "0";
+			char* vals[1] = {port0};
+			char** pv = vals;
+			int r2 = 0, r3 = 0;
+			DWORD f2 = 0x4b1fa0, f3 = 0x4b1db0;
+			__asm {
+				push pv
+				push 1
+				push sel
+				mov ecx, net
+				call f2
+				mov r2, eax
+			}
+			__asm {
+				push sel
+				mov ecx, net
+				call f3
+				mov r3, eax
+			}
+			Log("NET   select provider %d (0x4b1fa0) -> %d, devices (0x4b1db0) -> %d (%d devices)", sel, r2, r3,
+				*(int*) (net + 0x68));
+		}
+		*(DWORD*) (ctl + 0x58) = 7;
+		// the main menu's "2 PLAYER" (0x420de6: push 0x13 = tMenuSplitScreen) goes straight to the split-screen menu;
+		// the multiplayer menu (type 3: SPLITSCREEN / NETWORK, whose Network row pushes type 0x14 at 0x420fe8) is
+		// never pushed by the PC build. Point 2 PLAYER at it.
+		if (Readable(0x420de6, 2) && *(BYTE*) 0x420de6 == 0x6a && *(BYTE*) 0x420de7 == 0x13) {
+			BYTE three = 3;
+			WriteBytes((void*) 0x420de7, &three, 1);
+			Log("NET   2 PLAYER now opens the multiplayer menu (type 3) instead of the split-screen menu");
+		}
+		// with the hooks on, 0x420d30 (cMenuManager::SelectMenuItem) is a jmp into OUR copy: patch its first
+		// push -1 / push 0x13 / mov ecx the same way
+		if (Readable(0x420d30, 5) && *(BYTE*) 0x420d30 == 0xe9) {
+			DWORD ours = 0x420d35 + *(int*) 0x420d31;
+			if (Readable(ours, 0x600)) {
+				for (BYTE* q = (BYTE*) ours; q < (BYTE*) ours + 0x5f0; q++) {
+					if (q[0] == 0x6a && q[1] == 0xff && q[2] == 0x6a && q[3] == 0x13 && q[4] == 0x8b) {
+						BYTE three = 3;
+						WriteBytes(q + 3, &three, 1);
+						Log("NET   ... and our SelectMenuItem copy at %08x (+%x)", (DWORD) q, (DWORD) q - ours);
+						break;
+					}
+				}
+			}
+		}
+		Log("NET   net control %08x state = 7: Network menu entry enabled", ctl);
+	}
+	__except (EXCEPTION_EXECUTE_HANDLER) {
+		Log("NET   exception in the network set-up");
+	}
+}
+
 void ActionsFrame()
 {
+	NetMenuFrame();
 	if (!g_nAct)
 		return;
 	DWORD now = KeyClockMs(), mode, fstate, obj, world;
