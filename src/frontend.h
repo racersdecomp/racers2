@@ -8,6 +8,7 @@
 #include "profile.h"
 #include "random.h"
 #include "gmglobals.h"
+#include "menutype.h"
 #include "menuitems.h"
 #include "nameentry.h"
 #include "menuscreens.h"  // cPostRaceInfo (0x426430), cLobbyDetailsDisplay (0x4258d0)
@@ -125,8 +126,8 @@ struct sFeTex5 {
 // One level of the screen stack (the stack starts at 0x58, level 1; level 0 is unused).
 // SIZE 0x14
 struct sFrontEndLevel {
-	int m_screen;    // 0x00 screen id
-	int m_item;      // 0x04 id of the item that opened it
+	eMenuType m_screen;      // 0x00 screen id (PS2 sMenuInfo MenuID)
+	eMenuControllers m_item; // 0x04 PS2 ControllerID (the item that opened it)
 	int m_transient; // 0x08 popped together with the level above
 	int m_unk0x0c;   // 0x0c (the selected item of a level is read through Selected())
 	int m_style;     // 0x10
@@ -246,19 +247,19 @@ public:
 	void DestroyUbiquitousMenuItems();
 	void CreateSecondaryOnlyMenuItems();
 	void DestroySecondaryOnlyMenuItems();
-	unsigned int UpdateMenu(float p_dt, int p_item, sEdgeControlData* p_extra, cSecondaryControls* p_input);
+	unsigned int UpdateMenu(float p_dt, eMenuControllers p_item, sEdgeControlData* p_extra, cSecondaryControls* p_input);
 	int UpdateMenuFade(float p_dt);
 	void UpdateMenuTab(int p_flag);
-	void SetUpMenuTab(int p_a, int p_b, int p_c, float* p_pos, float* p_size);
-	void PushMenu(int p_screen, int p_item, int p_transient);
+	void SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, float* p_size);
+	void PushMenu(eMenuType p_screen, eMenuControllers p_item, int p_transient);
 	void PopMenu(int p_flag, int p_count);
 	void FUN_0041dd30();
-	void FUN_0041dd50(int p_screen, int p_item);
-	void FUN_0041dd80(int p_screen);
-	void RestartMenu(int p_flag, int p_screen);
+	void FUN_0041dd50(eMenuType p_screen, eMenuControllers p_item);
+	void FUN_0041dd80(eMenuType p_screen);
+	void RestartMenu(eMenuControllers p_flag, eMenuType p_screen);
 	int FUN_0041de40();
 	void FinishMenu(int p_flag);
-	void CreateMenu(int p_screen, int p_selected);
+	void CreateMenu(eMenuType p_screen, int p_selected);
 	static void FUN_00420bd0();
 	void RemoveMenu(int p_flag);
 	cMenuItem* FUN_00420c80(int p_screen);
@@ -300,8 +301,8 @@ public:
 
 	sFrontEndLevel m_stack[16];   // 0x58 screen stack, see Level()
 	int m_depth;                  // 0x198 number of levels
-	int m_screen;                 // 0x19c current screen
-	int m_target;                 // 0x1a0 screen being faded in, -1 none
+	eMenuType m_screen;           // 0x19c current screen (PS2 CurrMenuType)
+	eMenuType m_target;           // 0x1a0 screen being faded in, -1 none (PS2 NextMenuType)
 	int m_unk0x1a4;               // 0x1a4
 	int m_state;                  // 0x1a8 0 idle, 1 fading out, 2 fading in
 	float m_timer;                // 0x1ac

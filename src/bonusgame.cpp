@@ -576,12 +576,12 @@ int cBonusGameManager::StateEndPause(float p_time)
 	}
 	else {
 		if (m_unk0x5c == 0 || m_unk0x60 == 0) {
-			FUN_inline_Unk554470()->StartMenu(0x29);
+			FUN_inline_Unk554470()->StartMenu(tMenuPostRace);
 			m_unk0xf8 = 7;
 		}
 		else {
 			m_unk0xf8 = 5;
-			FUN_inline_Unk554470()->StartMenu(0x30);
+			FUN_inline_Unk554470()->StartMenu(tMenuBonusAward);
 			m_unk0xe0->SetIgnoreControllerInputs(1);
 			m_unk0xe0->VTable0x74(1);
 		}
@@ -597,12 +597,12 @@ int cBonusGameManager::StateOutro(float p_time)
 		m_unk0xe0->SetIgnoreControllerInputs(1);
 		m_unk0xe0->VTable0x74(1);
 		if (m_unk0x5c == 0 || m_unk0x60 == 0) {
-			FUN_inline_Unk554470()->StartMenu(0x29);
+			FUN_inline_Unk554470()->StartMenu(tMenuPostRace);
 			m_unk0xf8 = 7;
 			return 1;
 		}
 		m_unk0xf8 = 5;
-		FUN_inline_Unk554470()->StartMenu(0x30);
+		FUN_inline_Unk554470()->StartMenu(tMenuBonusAward);
 		return 1;
 	}
 	return 0;
@@ -614,7 +614,7 @@ int cBonusGameManager::StatePostAwardMenu(float p_time)
 	p_time = p_time + m_unk0xfc;
 	m_unk0xfc = p_time;
 	if (p_time > c_unk0x534560) {
-		FUN_inline_Unk554470()->StartMenu(0x29);
+		FUN_inline_Unk554470()->StartMenu(tMenuPostRace);
 		m_unk0xf8 = 7;
 	}
 	return 1;

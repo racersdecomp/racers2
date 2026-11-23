@@ -141,7 +141,7 @@ void cCircularThing::FUN_00412300()
 	m_PrevNumIconsActive = 0;
 	m_angle = 0;
 	m_target = 0;
-	m_CurrMenuType = -1;
+	m_CurrMenuType = tMenuTypeInvalid;
 	m_PulsingIcon = -1;
 	m_PulseTimer = 0;
 	m_fading = 0;
@@ -286,7 +286,7 @@ void cCircularThing::FUN_00412770(float p_time)
 {
 	if (m_enabled && m_TexturesLoaded) {
 		cMenuManager* frontEnd = g_unk0x5544a8;
-		int selection = frontEnd->m_target;
+		eMenuType selection = frontEnd->m_target;
 		int entry = frontEnd->m_depth;
 		int idx;
 		if (entry == 0) {
@@ -496,9 +496,9 @@ void cCircularThing::CalcIconPos(float p_angle, sVec2* p_pos, float* p_scale)
 // Copies the sprites of the main set into the fading set (position, size and picture), so that
 // the old icons can be faded out while the new ones appear.
 // FUNCTION: LEGORACERS2 0x412dd0
-void cCircularThing::SetUpFadeIcons(int p_old)
+void cCircularThing::SetUpFadeIcons(eMenuType p_old)
 {
-	if (p_old != -1) {
+	if (p_old != tMenuTypeInvalid) {
 		GrabOverlays(1);
 		for (int i = 0; i < 6; i++) {
 			if (m_IconAngles[i] >= 0.0f) {
@@ -530,7 +530,7 @@ void cCircularThing::SwitchOnOff(int p_enable)
 	if (p_enable == 0) {
 		ReturnOverlays(1, 1, 1);
 		m_fading = 0;
-		m_CurrMenuType = -1;
+		m_CurrMenuType = tMenuTypeInvalid;
 		m_mode = 0;
 		m_PrevNumIconsActive = 0;
 	}
@@ -539,7 +539,7 @@ void cCircularThing::SwitchOnOff(int p_enable)
 // Builds the main set for a mode (the frontend's selection) and returns the number of icons it
 // shows. The icons are spread evenly over the ring, an icon id of -1 leaves a gap that is skipped.
 // FUNCTION: LEGORACERS2 0x412f70
-int cCircularThing::SetUpIconsForMenu(int p_mode)
+int cCircularThing::SetUpIconsForMenu(eMenuType p_mode)
 {
 	int count = 0;
 	int ids[6];

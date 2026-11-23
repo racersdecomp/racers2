@@ -771,8 +771,8 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size,
 // FUNCTION: LEGORACERS2 0x419410
 void cMenuBoxManager::Initialise()
 {
-	m_CurrMenuType = -1;
-	m_NextMenuType = -1;
+	m_CurrMenuType = tMenuTypeInvalid;
+	m_NextMenuType = tMenuTypeInvalid;
 	m_Mode = tMBMModeOff;
 	cMenuBox** box = m_boxes;
 	for (int i = 6; i; i--) {

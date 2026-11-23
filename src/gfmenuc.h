@@ -2,6 +2,7 @@
 #define GFMENUC_H
 
 #include "overlay.h"
+#include "menutype.h"
 
 // The frontend's circular selection menu (a ring of up to 6 icons with a centre icon, rotated to the
 // selected entry; unit 0x4120c0 - 0x4131b0). It is the object at cSecondaryManager + 0x88; the name is
@@ -20,9 +21,9 @@ public:
 	void ReturnOverlays(int p_centre, int p_main, int p_fade);  // free the sprites of the given sets
 	void FUN_00412770(float p_time);
 	void CalcIconPos(float p_angle, sVec2* p_pos, float* p_scale); // icon position and scale at an angle
-	void SetUpFadeIcons(int p_old);   // copy the main set into the fading set
+	void SetUpFadeIcons(eMenuType p_old);   // copy the main set into the fading set
 	void SwitchOnOff(int p_enable);
-	int SetUpIconsForMenu(int p_mode);   // build the main set for a mode, returns the number of icons
+	int SetUpIconsForMenu(eMenuType p_mode);   // build the main set for a mode, returns the number of icons
 
 	cOverlay* m_icons[7];       // 0x00 six icons, [6] (0x18) is the centre icon
 	cOverlay* m_pShadowOverlays[7];     // 0x1c their shadows, [6] (0x34) the centre's
@@ -35,7 +36,7 @@ public:
 	int m_PrevNumIconsActive;                   // 0x8c
 	float m_angle;                    // 0x90 angle of the ring now
 	float m_target;                   // 0x94 angle it turns to
-	int m_CurrMenuType;                  // 0x98 the frontend's selection last seen, -1 none
+	eMenuType m_CurrMenuType;            // 0x98 the frontend's selection last seen, -1 none
 	int m_PulsingIcon;                      // 0x9c icon that pulses, -1 none
 	float m_PulseTimer;               // 0xa0
 	int m_fading;                     // 0xa4 a mode switch is being faded
