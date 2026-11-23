@@ -613,12 +613,11 @@ void cWeaponCorkScrew::FUN_00485160(Vector* p_pos, int p_flag)
 		// match-only: life 1.5f passed as its bits (0x3fc00000) straight to the int-typed callee; the wrapper's
 		// `*(int*) &p_life` went through the p_flag slot (orig `push 0x3fc00000`)
 		m_unk0x204 = trails->FUN_inline_Real()->FUN_0047a780(0x3fc00000, (int) &pos, (int) &m_unk0x1dc, (int) &sCorkColourT(0x10, 0x10, 0x10, 0x20));
-		m_unk0x5ac[3]->VTable0x34();
-		return;
 	}
-
-	// one ternary of two colour temporaries: orig dark in the dead p_pos slot, grey in the p_flag slot (F8)
-	trails->AddSkidmark(m_unk0x204, &pos, &m_unk0x1dc, p_flag ? (unsigned int*) &sCorkColourT(0x10, 0x10, 0x10, 0x20) : (unsigned int*) &sCorkColourT(0x80, 0x80, 0x80, 0xff));
+	else {
+		// one ternary of two colour temporaries: orig dark in the dead p_pos slot, grey in the p_flag slot (F8)
+		trails->AddSkidmark(m_unk0x204, &pos, &m_unk0x1dc, p_flag ? (unsigned int*) &sCorkColourT(0x10, 0x10, 0x10, 0x20) : (unsigned int*) &sCorkColourT(0x80, 0x80, 0x80, 0xff));
+	}
 	m_unk0x5ac[3]->VTable0x34();
 }
 
