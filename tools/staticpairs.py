@@ -234,8 +234,21 @@ def run(cmp):
             return (bo is None or not any(bo)) and (br is None or not any(br))
         return bo == br
 
+    _lsre = re.compile(r'^\?[A-Za-z_]\w*@\?\d+\?\?')
+
+    def is_localstatic(er):
+        # a POD local static of an INLINE function (hdr15, cRegisterCamera::MakeGameObj's CamInited): external
+        # linkage, so it has a public in our map (?name@?N??func...@4HA) that reccmp cannot pair; treat it like
+        # the anonymous statics.
+        if er is None or er.matched or er.entity_type == EntityType.FUNCTION:
+            return False
+        nm = er.get('symbol') or er.name or ''
+        return bool(_lsre.match(nm))
+
     def is_interesting(r):
         er = db.get(ImageId.RECOMP, r, exact=True)
+        if is_localstatic(er):
+            return True
         if er is not None and er.matched:
             return False
         if er is not None:
@@ -300,7 +313,7 @@ def run(cmp):
                           and (eo is None or eo.entity_type == EntityType.FLOAT or not eo.name)
                           and same_bytes(o, r, max(1, min(er.any_size(ImageId.RECOMP) or 4, 0x40)))):
                         kind = 'hdr'
-                    elif (er is None or not covered(ImageId.RECOMP, r)) and not covered(ImageId.ORIG, o) \
+                    elif (er is None or not covered(ImageId.RECOMP, r) or is_localstatic(er)) and not covered(ImageId.ORIG, o) \
                             and in_ranges(ImageId.RECOMP, 1, r) and in_ranges(ImageId.ORIG, 1, o) \
                             and not in_ranges(ImageId.ORIG, 0, o):
                         kind = 'static'

@@ -308,7 +308,27 @@ class cRegisterCamera : public cObjectFactory {
 public:
 	cRegisterCamera() : cObjectFactory("cCamera") {}
 
-	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc);
+	// FUNCTION: LEGORACERS2 0x4b9a70
+	cObject* MakeGameObj(int p_unused, sObjectDesc* p_desc)
+	{
+		// Set when the first camera has been created outside the editor (PS2: a local static, CamInited).
+		// static local at 0x679ef4 (not a reccmp GLOBAL: D8; paired by tools/staticpairs.py)
+		// ?CamInited@?1??MakeGameObj@cRegisterCamera@@UAEPAVcObject@@HPAUsObjectDesc@@@Z@4HA
+		static int CamInited = 0;
+		sCameraDesc* desc = (sCameraDesc*) p_desc;
+
+		if (!GetApp()->VTable0x14()) {
+			if (CamInited) {
+				return 0;
+			}
+
+			CamInited = 1;
+			desc->m_viewport = sViewport(0, 0, 0, 0);
+			desc->m_unk0x60 &= ~0x1f;
+		}
+
+		return new cCamera(desc);
+	}
 	int VTable0x0c(void* p_descV, int* p_bV, int p_c, unsigned int p_dV);
 };
 
