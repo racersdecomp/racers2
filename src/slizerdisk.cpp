@@ -433,7 +433,8 @@ int cWeaponSlizer::VTable0x18(float p_time)
 		Vector* pos = body->GetPos();
 		Vector d = *pos;
 		d -= *kartPos;
-		if (d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z > 1000000.0f) {
+		float distSq = d.FUN_inline_LengthSqZyx();
+		if (distSq > 1000000.0f) {
 			VTable0x60();
 		}
 		float t = m_unk0x194f < g_unk0x57621c ? m_unk0x194f : g_unk0x57621c;
