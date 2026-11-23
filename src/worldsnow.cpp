@@ -265,7 +265,7 @@ void cWorldSnow::Initialise()
 }
 
 // Third column of a matrix (the body's forward axis) by value.
-static inline sVec3C FUN_inline_Column2(const sMatrix33& p_m)
+static inline sVec3C FUN_inline_Column2(const Matrix& p_m)
 {
 	return sVec3C(p_m.m_m[0][2], p_m.m_m[1][2], p_m.m_m[2][2]);
 }
@@ -382,7 +382,7 @@ int cWorldSnow::VTable0x04()
 		float dy = delta.m_y;
 		float dz = delta.m_z;
 		float speed = FUN_inline_SnowLength(dx, dy, dz);
-		sMatrix33 m = *FUN_inline_SnowBody(m_owner)->GetMatrix();
+		Matrix m = *FUN_inline_SnowBody(m_owner)->GetMatrix();
 		sVec3C fwd = FUN_inline_Column2(m);
 
 		if (speed > 0.005f) {
@@ -465,7 +465,7 @@ void cWorldSnow::VTable0x0c(int p_a)
 {
 	if (0 < m_numFlakes) {
 		int i;
-		sMatrix33* matrix = FUN_inline_SnowBody(m_owner)->GetMatrix();
+		Matrix* matrix = FUN_inline_SnowBody(m_owner)->GetMatrix();
 		sSnowVec3C ahead(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 		ahead *= 25.0f;
 		Vector center = FUN_inline_SnowAdd(*FUN_inline_SnowBody(m_owner)->GetPos(), ahead);
@@ -477,7 +477,7 @@ void cWorldSnow::VTable0x0c(int p_a)
 		}
 
 		if (m_intensity > 0.0f) {
-			sQuat identity;
+			Quaternion identity;
 			(Vector&) identity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
 			g_renderer->VTable0x2c(&identity, &sSnowVec3C(0.0f, 0.0f, 0.0f));

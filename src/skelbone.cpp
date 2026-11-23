@@ -13,7 +13,7 @@ struct sSkelVec3 : public Vector {
 		m_z = p_z;
 	}
 };
-struct sSkelQuat : public sQuat {
+struct sSkelQuat : public Quaternion {
 	sSkelQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -34,7 +34,7 @@ void cBone::FUN_004f60f0(const short* p_entry, cSkeleton* p_owner)
 		m_parent = 0;
 	}
 	m_offset = *(Vector*) (p_entry + 10);
-	m_rot = *(sQuat*) (p_entry + 2);
+	m_rot = *(Quaternion*) (p_entry + 2);
 	m_worldRot = sSkelQuat(sSkelVec3(0.0f, 0.0f, 0.0f), 1.0f);
 }
 
@@ -53,7 +53,7 @@ void cBone::CalcBonePos()
 	m_worldRot.FUN_004a5500(m_rot);
 
 	Vector pos = m_offset;
-	sMatrix33 matrix;
+	Matrix matrix;
 	if (m_parentIndex >= 0) {
 		matrix.FUN_004a4d30(&m_parent->m_worldRot);
 		pos.FUN_004a4e00(matrix);

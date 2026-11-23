@@ -492,12 +492,12 @@ void cLegoMiniFig::ForceMinifigPosition(const Vector* p_pos)
 // FUNCTION: LEGORACERS2 0x44f820
 void cLegoMiniFig::DoSeatPositionThing(const Vector* p_pos)
 {
-	sQuat rot = *m_unk0x5c->VTable0x58();
+	Quaternion rot = *m_unk0x5c->VTable0x58();
 	sUnk0x53e3c0Entry* entry = &FUN_inline_MiniFigTable()->m_entries[m_unk0x5c->m_unk0x58];
 	Vector pos = entry->m_unk0x00;
 	pos.m_y += 0.2f;
 	pos.m_z -= 0.1f;
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(&rot);
 	pos.FUN_004a4e00(matrix);
 	if (!p_pos) {
@@ -515,7 +515,7 @@ void cLegoMiniFig::DoSeatPositionThing(const Vector* p_pos)
 void cLegoMiniFig::PositionFigHead()
 {
 	Vector pos;
-	sQuat rot;
+	Quaternion rot;
 	m_unk0x64->GetHeadPosAndOrient(&pos, &rot);
 	m_unk0x68->FUN_inline_Body()->SetPos(&pos);
 	m_unk0x68->FUN_inline_Body()->SetRot(&rot);
@@ -867,8 +867,8 @@ void cLegoMiniFig::ModeInitOnFoot()
 	Vector pos = *m_unk0x5c->VTable0x54();
 	pos.m_y += 1.0f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
-	sQuat rot = *m_unk0x5c->VTable0x58();
-	sMatrix33 matrix;
+	Quaternion rot = *m_unk0x5c->VTable0x58();
+	Matrix matrix;
 	matrix.FUN_004a4d30(&rot);
 	Vector dir;
 	dir.FUN_inline_Set(matrix.m_m[0][2], 0.0f, matrix.m_m[2][2]);
@@ -976,7 +976,7 @@ void cLegoMiniFig::ModeOnFoot(float p_time)
 				m_unk0x12c = g_unk0x531b38;
 			}
 
-			sMatrix33 matrix;
+			Matrix matrix;
 			matrix.FUN_004a4d30(&m_unk0x64->m_unk0x48->m_rot);
 			Vector dir;
 			dir.FUN_inline_Set(matrix.m_m[0][1], matrix.m_m[1][1], matrix.m_m[2][1]);

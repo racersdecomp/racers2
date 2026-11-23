@@ -77,7 +77,7 @@ struct sTBColour : public sMaterialColourValue {
 	}
 };
 
-struct sTBQuat : public sQuat {
+struct sTBQuat : public Quaternion {
 	sTBQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -600,7 +600,7 @@ void cWeaponThunderBall::Render()
 // FUNCTION: LEGORACERS2 0x48fc80
 void cWeaponThunderBall::VTable0x34(int p_a)
 {
-	sMatrix33 rot;
+	Matrix rot;
 	rot.RotAnglesToMatrix(m_angle);
 	Vector pos;
 	if (m_phase == 1 || m_state >= 3) {

@@ -28,7 +28,7 @@ static const float c_pi = 3.1415927f;
 inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
 inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
 inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
-inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
+inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, Quaternion* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
 
 // 0x4604c0 / 0x4604d0: compiler-generated dynamic initialiser (pi + pi, from maths.h).
 
@@ -1282,7 +1282,7 @@ struct sMenuDVec3 : public Vector {
 	}
 };
 
-struct sMenuDQuat : public sQuat {
+struct sMenuDQuat : public Quaternion {
 	sMenuDQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -1291,7 +1291,7 @@ struct sMenuDQuat : public sQuat {
 };
 
 struct sMenuDPlacement : public sPlacementDesc {
-	sMenuDPlacement(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	sMenuDPlacement(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -1418,7 +1418,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_z = pos.m_z + p_item->m_offset[2];
 				cUnk0x54* body = (cUnk0x54*) ((char*) obj + 0x58);
 				body->SetPos(&pos);
-				sQuat quat;
+				Quaternion quat;
 				FUN_004637f0((float*) &quat, p_item->m_unk0x50);
 				body->SetRot(&quat);
 				FUN_inline_ShowObject(obj);
@@ -1428,7 +1428,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 					sCarBuilderEntry* entry = &g_unk0x570e08[index];
 					int wheel = g_unk0x554470->m_unk0x6c->FUN_00467ea0(entry->m_type);
 					if (wheel != 0) {
-						sQuat flip;
+						Quaternion flip;
 						*(Vector*) &flip = sVec3C(0.0f, 1.0f, 0.0f);
 						flip.m_w = 0.0f;
 						flip.FUN_004a5500(quat);
@@ -1476,7 +1476,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 								}
 							}
 							wv.m_y = entry->m_a.m_y;
-							sMatrix33 matrix;
+							Matrix matrix;
 							matrix.FUN_004a4d30(&quat);
 							wv.FUN_004a4e00(matrix);
 							wv.m_x = wv.m_x + pos.m_x;
@@ -1522,7 +1522,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_x = pos.m_x + p_item->m_offset[0];
 				pos.m_y = pos.m_y + p_item->m_offset[1];
 				pos.m_z = pos.m_z + p_item->m_offset[2];
-				sQuat quat;
+				Quaternion quat;
 				FUN_004637f0((float*) &quat, p_item->m_unk0x50);
 				effect->SetNewCar((sHudModel*) p_item->m_unk0x30, (sHudVec3*) &pos, &quat, 0);
 			}
@@ -1856,10 +1856,10 @@ void cScrollingMenu::FUN_004637f0(float* p_out, int p_degrees)
 	float turns = (float) (p_degrees % 360);
 	turns = turns * c_unk0x5326f4;
 	float angle = turns * (c_pi + c_pi) * 0.5f;
-	sQuat q;
+	Quaternion q;
 	(Vector&) q = sMenuDVec3(0.0f, (float) sin(angle), 0.0f);
 	q.m_w = (float) cos(angle);
-	*(sQuat*) p_out = q;
+	*(Quaternion*) p_out = q;
 }
 
 // FUNCTION: LEGORACERS2 0x463870

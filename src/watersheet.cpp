@@ -491,7 +491,7 @@ struct sWaterSheetFile {
 	sMaterialParams m_params; // 0x154
 	float m_unk0x170;         // 0x170
 	float m_unk0x174;         // 0x174
-	sQuat m_rot;              // 0x178
+	Quaternion m_rot;              // 0x178
 	float m_unk0x188;         // 0x188
 	int m_unk0x18c;           // 0x18c
 	float m_unk0x190;         // 0x190

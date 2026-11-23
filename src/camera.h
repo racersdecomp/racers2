@@ -58,7 +58,7 @@ inline Vector& FUN_inline_AddTo(Vector& p_a, const Vector& p_b)
 	return p_a;
 }
 
-struct sQuatC : public sQuat {
+struct sQuatC : public Quaternion {
 	sQuatC(float p_x, float p_y, float p_z, float p_w)
 	{
 		m_x = p_x;
@@ -69,7 +69,7 @@ struct sQuatC : public sQuat {
 };
 
 struct sPlacementDescC : public sPlacementDesc {
-	sPlacementDescC(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	sPlacementDescC(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -101,7 +101,7 @@ struct sCameraDesc {
 	String24 m_name;         // 0x04
 	String24 m_parentName;   // 0x1c
 	sViewport m_viewport;   // 0x34
-	sQuat m_rot;            // 0x44
+	Quaternion m_rot;            // 0x44
 	Vector m_pos;            // 0x54
 	unsigned int m_unk0x60; // 0x60 bits 0-4 cleared by the factory, bit 7 -> cCamera::m_unk0x314
 	float m_unk0x64;        // 0x64
@@ -128,7 +128,7 @@ public:
 	virtual void VTable0x2c() = 0;
 	virtual void VTable0x30() = 0;
 	virtual void VTable0x34() = 0;
-	virtual void VTable0x38(sMatrix33* p_rot, Vector* p_pos) = 0; // view transform
+	virtual void VTable0x38(Matrix* p_rot, Vector* p_pos) = 0; // view transform
 	virtual void VTable0x3c() = 0;
 	virtual void VTable0x40() = 0;
 	virtual void VTable0x44() = 0;
@@ -255,7 +255,7 @@ public:
 	virtual int VTable0x54();                                // 0x54: mode, from m_unk0x180
 	virtual float VTable0x58();                              // 0x58
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
-	virtual sQuat* VTable0x5c() { return 0; }                // 0x5c: 0x403910
+	virtual Quaternion* VTable0x5c() { return 0; }                // 0x5c: 0x403910
 	virtual float VTable0x60() { return 0.0f; }              // 0x60: folded with 0x4ba130
 	virtual void VTable0x64(float* p_back, float* p_up);     // 0x64: offsets for mode 2
 	virtual void VTable0x68(float* p_back, float* p_up);     // 0x68: offsets for mode 1
@@ -275,7 +275,7 @@ public:
 	cObject* m_unk0x180;        // 0x180 controller / target
 	cObject* m_unk0x184;        // 0x184
 	Vector m_pos;                // 0x188
-	sQuat m_rot;                // 0x194
+	Quaternion m_rot;                // 0x194
 	float m_fov;                // 0x1a4 degrees
 	float m_near;               // 0x1a8
 	float m_far;                // 0x1ac

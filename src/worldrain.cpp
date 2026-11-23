@@ -401,7 +401,7 @@ inline cMobilePhysics* FUN_inline_RainBody(cCamera* p_camera)
 
 // Third column of a matrix (the body's forward axis) by value: the original keeps the three
 // components on the FPU across both direction tests, which a by-value return does.
-static inline sVec3C FUN_inline_Column2(const sMatrix33& p_m)
+static inline sVec3C FUN_inline_Column2(const Matrix& p_m)
 {
 	return sVec3C(p_m.m_m[0][2], p_m.m_m[1][2], p_m.m_m[2][2]);
 }
@@ -488,7 +488,7 @@ int cWorldRain::VTable0x04()
 		delta -= m_prevPos;
 		m_prevPos = *FUN_inline_RainBody(m_owner)->GetPos();
 		m_speed = (float) sqrt(delta.FUN_00431ef0(delta));
-		sMatrix33 m = *FUN_inline_RainBody(m_owner)->GetMatrix();
+		Matrix m = *FUN_inline_RainBody(m_owner)->GetMatrix();
 		sVec3C fwd = FUN_inline_Column2(m);
 
 		if (m_speed > 0.005f) {
@@ -644,7 +644,7 @@ inline void FUN_inline_RainAdd(float& p_v, float p_d)
 // FUNCTION: LEGORACERS2 0x46cba0
 void cWorldRain::VTable0x0c(int p_a)
 {
-	sMatrix33* matrix = FUN_inline_RainBody(m_owner)->GetMatrix();
+	Matrix* matrix = FUN_inline_RainBody(m_owner)->GetMatrix();
 	Vector dir;
 	dir.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	dir *= 10.0f;
@@ -675,7 +675,7 @@ void cWorldRain::VTable0x0c(int p_a)
 	color.m_g = 0.75f;
 	color.m_b = 1.0f;
 	color.m_a = 1.0f;
-	sQuat identity;
+	Quaternion identity;
 	*(Vector*) &identity = sVec3C(0.0f, 0.0f, 0.0f);
 	identity.m_w = 1.0f;
 	Vector zero;

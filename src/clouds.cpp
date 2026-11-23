@@ -174,7 +174,7 @@ int cClouds::VTable0x18(float p_time)
 }
 
 // A rotation built in place from a vector part and w (file-local: the original stores straight into the object).
-struct sCloudQuat : public sQuat {
+struct sCloudQuat : public Quaternion {
 	sCloudQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;

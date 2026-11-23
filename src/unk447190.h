@@ -14,9 +14,9 @@
 
 #ifndef FUN_INLINE_QUAT4
 #define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
-inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
+inline Quaternion FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
 {
-	sQuat q;
+	Quaternion q;
 	q.m_x = p_x;
 	q.m_y = p_y;
 	q.m_z = p_z;
@@ -34,10 +34,10 @@ public:
 	virtual void VTable0x0c();
 	virtual void VTable0x10();
 	virtual Vector* VTable0x14();      // position
-	virtual sMatrix33* VTable0x18();  // rotation matrix
-	virtual sQuat* VTable0x1c();      // rotation
+	virtual Matrix* VTable0x18();  // rotation matrix
+	virtual Quaternion* VTable0x1c();      // rotation
 	virtual void VTable0x20(Vector* p_a);
-	virtual void VTable0x24(sQuat* p_a);
+	virtual void VTable0x24(Quaternion* p_a);
 };
 
 // The car (+0x1f8): a cLegoCar (legocar.h) viewed with its body at +0x58; the methods forward to cLegoCar's.
@@ -50,7 +50,7 @@ public:
 
 	cLegoCar* FUN_inline_Car() { return (cLegoCar*) this; }
 	void SpeedBoost(float p_a) { FUN_inline_Car()->SpeedBoost(p_a); }
-	void CalcWheeliePosOffset(Vector* p_a, sQuat* p_b) { FUN_inline_Car()->CalcWheeliePosOffset(p_a, p_b); }
+	void CalcWheeliePosOffset(Vector* p_a, Quaternion* p_b) { FUN_inline_Car()->CalcWheeliePosOffset(p_a, p_b); }
 	void DisableCar() { FUN_inline_Car()->DisableCar(); }
 	void EnableCar() { FUN_inline_Car()->EnableCar(); }
 	void FUN_00444580(float p_a) { FUN_inline_Car()->FUN_00444580(p_a); }
@@ -117,7 +117,7 @@ public:
 	virtual void ShutDownObject();
 	virtual int VTable0x18(float p_time);
 	virtual void VTable0x5c(Vector* p_a, int p_b);  // 0x447a40
-	virtual void VTable0x60(sQuat* p_a, int p_b);  // 0x447ac0
+	virtual void VTable0x60(Quaternion* p_a, int p_b);  // 0x447ac0
 	virtual void VTable0x64();                     // 0x447b90
 	virtual void VTable0x68(float p_a);            // 0x447c10
 	virtual void VTable0x6c(float p_a);            // 0x447bb0

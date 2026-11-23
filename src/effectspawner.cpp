@@ -27,7 +27,7 @@ struct sFxVec3C : public Vector {
 	}
 };
 
-struct sFxQuatC : public sQuat {
+struct sFxQuatC : public Quaternion {
 	sFxQuatC(const Vector& p_v, float p_w)
 	{
 		m_x = p_v.m_x;
@@ -38,7 +38,7 @@ struct sFxQuatC : public sQuat {
 };
 
 struct sFxPlacementC : public sPlacementDesc {
-	sFxPlacementC(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	sFxPlacementC(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;

@@ -168,7 +168,7 @@ inline cReverbGateway::cReverbGateway(sObjectDesc* p_desc)
 // match-only
 inline void cReverbGateway::FUN_inline_InitQuad(sObjectDesc* p_desc)
 {
-	sMatrix33 m;
+	Matrix m;
 	m.FUN_004a4d30(&p_desc->m_placement.m_rot);
 
 	sVec3C c0(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);

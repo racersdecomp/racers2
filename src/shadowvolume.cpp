@@ -399,12 +399,12 @@ inline void FUN_inline_ScaleColour(unsigned char* p_colour, unsigned int p_alpha
 // FUNCTION: LEGORACERS2 0x4c6980
 void cModel::BuildShadowVolume(cRenderObject* p_inst)
 {
-	sMatrix33 matrix;
-	sQuat* rot = &p_inst->m_rot;
+	Matrix matrix;
+	Quaternion* rot = &p_inst->m_rot;
 	matrix.FUN_004a4d30(rot);
 	Vector light = *(Vector*) &p_inst->m_unk0xd8;
 	if (g_renderer->VTable0x190() != 0 && (m_shadow != 0 ? m_shadow->m_unk0x04 != 0 : 0) && m_shadow->m_unk0x10 != 0) {
-		sMatrix33 transposed;
+		Matrix transposed;
 		transposed.Transpose(matrix);
 		light.FUN_004a4e00(transposed);
 		Vector ext = light;
@@ -594,8 +594,8 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 		cVertexBufferView* vb = ShadowMaterialIndex->m_unk0x0c;
 		cIndexBufferView* ib = ShadowMaterialIndex->m_unk0x10;
 		float uv[2];
-		sMatrix33 matrix;
-		sMatrix33 objectMatrix;
+		Matrix matrix;
+		Matrix objectMatrix;
 		matrix.FUN_004a4d30(&p_inst->m_rot);
 		Vector up;
 		up.FUN_inline_Set(matrix.FUN_inline_Get(1), matrix.FUN_inline_Get(4), matrix.FUN_inline_Get(7));
@@ -721,7 +721,7 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 
 					if ((unsigned short) ShadowMaterialIndex->m_unk0x00 > 0) {
 						Vector* objectPos = object->m_unk0x54->GetPos();
-						sMatrix33* objectMat = object->m_unk0x54->GetMatrix();
+						Matrix* objectMat = object->m_unk0x54->GetMatrix();
 						VTable0x30(objectMat, objectPos);
 						VTable0x4c(ShadowMaterialIndex);
 					}

@@ -121,7 +121,7 @@ public:
 
 	// The name is a string: the original evaluates the vector / rotation arguments before it builds the
 	// sFileName (the temporary is made in this constructor's base initialiser).
-	cRenderTerrain(cObject* p_owner, const char* p_name, const Vector& p_pos, const sQuat& p_rot, int p_flag)
+	cRenderTerrain(cObject* p_owner, const char* p_name, const Vector& p_pos, const Quaternion& p_rot, int p_flag)
 		: cRenderObject(p_owner, sFileName(p_name), p_pos, p_rot, p_flag)
 	{
 		m_unk0xe4 = p_owner;
@@ -216,7 +216,7 @@ public:
 	int m_rotated;                    // 0x174 the terrain is rotated in the world
 	Vector m_origin;                   // 0x178 corner of the map in the world
 	Vector m_offset;                   // 0x184 half the map size
-	sMatrix33 m_matrix;               // 0x190 inverse rotation
+	Matrix m_matrix;               // 0x190 inverse rotation
 	float m_unk0x1b4;                 // 0x1b4 1 / tile width
 	float m_unk0x1b8;                 // 0x1b8 1 / tile height
 	int m_tilesX;                     // 0x1bc

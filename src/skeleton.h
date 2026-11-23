@@ -56,8 +56,8 @@ struct cBone {
 	int m_index;          // 0x08
 	int m_parentIndex;    // 0x0c -1 = the root of the skeleton
 	Vector m_offset;       // 0x10 offset from the parent
-	sQuat m_rot;          // 0x1c local rotation
-	sQuat m_worldRot;     // 0x2c
+	Quaternion m_rot;          // 0x1c local rotation
+	Quaternion m_worldRot;     // 0x2c
 	Vector m_worldPos;     // 0x3c
 };
 
@@ -98,7 +98,7 @@ public:
 	void SetExternalForce(const Vector* p_vec);
 	void FUN_004c2770(float p_angle);
 	void HeadOverride(int p_a);
-	void GetHeadPosAndOrient(Vector* p_pos, sQuat* p_rot);
+	void GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot);
 	void CalculateHeadPoint(float p_time);
 	// The head's look-at target point, blended in from the start (inline in the original: always expanded,
 	// so the PS2 map has no name for it; used by the minifig's builder and look-around code).
@@ -119,10 +119,10 @@ public:
 	Vector m_unk0x1a8;            // 0x1a8 up vector for the look-at
 	int m_unk0x1b4;              // 0x1b4 look-at enabled
 	float m_unk0x1b8;            // 0x1b8 cos of the look-at limit angle
-	sQuat m_unk0x1bc;            // 0x1bc last orientation of the controlled bone
+	Quaternion m_unk0x1bc;            // 0x1bc last orientation of the controlled bone
 	float m_unk0x1cc;            // 0x1cc blend time
 	unsigned int m_unk0x1d0;     // 0x1d0 bit 0: restart the blend
-	sQuat m_unk0x1d4;            // 0x1d4
+	Quaternion m_unk0x1d4;            // 0x1d4
 	cAnimMaster* m_unk0x1e4;     // 0x1e4 the animation master (made by slot 4)
 	int m_unk0x1e8;              // 0x1e8
 	Vector m_unk0x1ec;            // 0x1ec position offset of the root bone

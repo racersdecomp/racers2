@@ -117,7 +117,7 @@ int cSplineLinker::VTable0x18(float p_time)
 }
 
 // A rotation from a vector part and w (inline constructor).
-struct sQuatLinkVW : public sQuat {
+struct sQuatLinkVW : public Quaternion {
 	sQuatLinkVW(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -188,7 +188,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_targ
 	}
 
 	sVec3Init pos(m_unk0xa8, m_unk0xac, 0.0f);
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(&rot);
 	pos.FUN_004a4e00(matrix);
 	pos += point;

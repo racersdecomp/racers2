@@ -33,7 +33,7 @@ inline void cHudSprite::PickLegs(int p_a) { ((cLegoMiniFig*) this)->PickLegs(p_a
 inline void cHudSprite::PickExpression(int p_a) { ((cLegoMiniFig*) this)->PickExpression(p_a); }
 inline void cHudSprite::PickFace(int p_a) { ((cLegoMiniFig*) this)->PickFace(p_a); }
 inline void cHudSprite::ChangeMiniFigMode(int p_a) { ((cLegoMiniFig*) this)->ChangeMiniFigMode(p_a); }
-inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
+inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, Quaternion* p_rot, int p_a) { ((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a); }
 inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
 inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
 inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
@@ -663,7 +663,7 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 }
 
 // The identity rotation as an argument temporary (the original builds it from a zero vector).
-struct sCbIdentityQuat : public sQuat {
+struct sCbIdentityQuat : public Quaternion {
 	sCbIdentityQuat()
 	{
 		*(sCbVec3Init*) this = sCbVec3Init(0.0f, 0.0f, 0.0f);

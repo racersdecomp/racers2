@@ -139,7 +139,7 @@ cSecondaryManager::~cSecondaryManager()
 // The cameras' description built in one expression (the original keeps the header, rotation and
 // position temporaries alive together: separate slots).
 struct sGfCameraDesc : public sGmCameraDesc {
-	sGfCameraDesc(const sObjectDescHeader& p_head, const sViewport& p_view, const sQuat& p_rot, const Vector& p_pos)
+	sGfCameraDesc(const sObjectDescHeader& p_head, const sViewport& p_view, const Quaternion& p_rot, const Vector& p_pos)
 	{
 		*(sObjectDescHeader*) m_head = p_head;
 		*(sViewport*) m_viewport = p_view;

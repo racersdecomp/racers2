@@ -59,7 +59,7 @@ public:
 	virtual void VTable0x4c();
 	virtual void VTable0x50();
 	virtual Vector* VTable0x54();
-	virtual sQuat* VTable0x58();
+	virtual Quaternion* VTable0x58();
 
 	// The block is the driver, a cLegoRacer (aisupervisor.h); 0x447c60 is cLegoNormalRacer's (unk447190.h, inline in legocar.cpp).
 	void ProcessNormalRacerCamera(int p_a, int p_b, float p_c, float p_d)
@@ -77,7 +77,7 @@ public:
 	float m_unk0x110;      // 0x110
 	char m_unk0x114[0x130 - 0x114];
 	Vector m_unk0x130;      // 0x130
-	sQuat m_unk0x13c;      // 0x13c
+	Quaternion m_unk0x13c;      // 0x13c
 	// The tail of the driver object (cLegoRacer is 0x1f4 bytes; typeaudit BEYOND row, ta2). legocar.cpp
 	// still reads these two through FUN_inline_At.
 	char m_unk0x14c[0x1ec - 0x14c];
@@ -248,7 +248,7 @@ public:
 	void SpeedBoost(float p_a);
 	void FUN_00443830(Vector* p_out);
 	void FUN_004438b0(Vector* p_out);
-	void CalcWheeliePosOffset(Vector* p_out, sQuat* p_rot);
+	void CalcWheeliePosOffset(Vector* p_out, Quaternion* p_rot);
 	int VTable0x44(int p_a, int p_b); // slot 17: 0x443c00
 	void DisableCar();
 	void EnableCar();

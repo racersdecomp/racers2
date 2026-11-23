@@ -483,7 +483,7 @@ void cBonusGameManager::VTable0x6c()
 				up.m_x = 0.0f;
 				up.m_y = 1.0f;
 				up.m_z = 0.0f;
-				sMatrix33 m;
+				Matrix m;
 				m.FUN_004a4d30(m_unk0xe0->m_unk0x1f8->GetRot());
 				up.FUN_004a4e00(m);
 				float sx = spawn.m_x;
@@ -707,7 +707,7 @@ void cBonusGameManager::FUN_00497d20()
 void cBonusGameManager::VTable0x84()
 {
 	float screen[2];
-	sMatrix33 m;
+	Matrix m;
 
 	int i = 0;
 	if (0 < m_unk0xd8) {

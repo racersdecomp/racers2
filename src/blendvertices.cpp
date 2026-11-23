@@ -54,7 +54,7 @@ cRenderSkin::~cRenderSkin()
 // FUNCTION: LEGORACERS2 0x4e8090
 void cRenderSkin::ProcessBlendVertices()
 {
-	sMatrix33 rots[64];
+	Matrix rots[64];
 	Vector trans[64];
 
 	if (m_unk0x14 == 0) {
@@ -64,7 +64,7 @@ void cRenderSkin::ProcessBlendVertices()
 
 	sSkinBone* bone = m_unk0x00->m_bones;
 	int numBones = m_unk0x00->m_numBones;
-	sMatrix33* rot = rots;
+	Matrix* rot = rots;
 	Vector* tr = trans;
 	for (int b = 0; b < numBones; b++, bone++, rot++, tr++) {
 		rot->FUN_004a4d30(&bone->m_rot);
@@ -74,7 +74,7 @@ void cRenderSkin::ProcessBlendVertices()
 	sSkinVertex* vertex = (sSkinVertex*) m_blend;
 	for (int i = m_unk0x0c; i > 0; i--, vertex++) {
 		sSkinInfluence* inf = &vertex->m_inf[0];
-		sMatrix33& r = rots[inf->m_bone];
+		Matrix& r = rots[inf->m_bone];
 		Vector& t = trans[inf->m_bone];
 		Vector out;
 		out.m_x = ((r.m_m[0][1] * inf->m_y + r.m_m[0][2] * inf->m_z) + r.m_m[0][0] * inf->m_x) + t.m_x;
@@ -85,7 +85,7 @@ void cRenderSkin::ProcessBlendVertices()
 			out *= w;
 			for (int k = vertex->m_count - 1; k > 0; k--) {
 				inf++;
-				sMatrix33& cr = rots[inf->m_bone];
+				Matrix& cr = rots[inf->m_bone];
 				Vector& ct = trans[inf->m_bone];
 				Vector v;
 				v.m_x = ((cr.m_m[0][1] * inf->m_y + cr.m_m[0][2] * inf->m_z) + cr.m_m[0][0] * inf->m_x) + ct.m_x;

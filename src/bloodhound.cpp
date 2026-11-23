@@ -271,7 +271,7 @@ void cWeaponBloodhound::VTable0x5c()
 	m_unk0x1f4 = 0;
 	cGeneralMobile* kart = BhField<cGeneralMobile*>(m_unk0x190, 0x1e8);
 	m_unk0xc0 = kart->m_unk0xc0;
-	sMatrix33* matrix = kart->GetMatrix();
+	Matrix* matrix = kart->GetMatrix();
 	m_unk0x1dc.m_x = matrix->FUN_inline_Get(1);
 	m_unk0x1dc.m_y = matrix->FUN_inline_Get(4);
 	m_unk0x1dc.m_z = matrix->FUN_inline_Get(7);
@@ -332,7 +332,7 @@ int cWeaponBloodhound::VTable0x18(float p_time)
 	switch (m_unk0x188) {
 	case 1: {
 		Vector pos = *BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetPos();
-		sQuat rot = *BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetRot();
+		Quaternion rot = *BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetRot();
 		pos.m_x = pos.m_x + m_unk0x1dc.m_x;
 		pos.m_y = pos.m_y + m_unk0x1dc.m_y;
 		pos.m_z = pos.m_z + m_unk0x1dc.m_z;
@@ -510,7 +510,7 @@ void cWeaponBloodhound::Render()
 		Vector pos = placement->m_pos;
 		float fade = m_unk0x1f0;
 		float scaled = fade * 255.0f;
-		sQuat rot = placement->m_rot;
+		Quaternion rot = placement->m_rot;
 		unsigned int colour = g_unk0x5737b4.m_c;
 		unsigned int alpha = FUN_inline_FloatToInt(scaled);
 		if (alpha & 0x80000000) {
@@ -545,12 +545,12 @@ void cWeaponBloodhound::Render()
 				b.m_y = g_unk0x5736f8.m_y;
 				b.m_z -= m_unk0x1f0 * 3.0f;
 				{
-					sMatrix33 m1;
+					Matrix m1;
 					m1.FUN_004a4d30(&rot);
 					a.FUN_004a4e00(m1);
 				}
 				{
-					sMatrix33 m2;
+					Matrix m2;
 					m2.FUN_004a4d30(&rot);
 					b.FUN_004a4e00(m2);
 				}
@@ -690,7 +690,7 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 		fwd += c2;
 		d = fwd;
 	}
-	sQuat q;
+	Quaternion q;
 	sVec3C up(0.0f, 1.0f, 0.0f);
 	q.CreateLineOfSightOri(d, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
 	SetRot(&q);

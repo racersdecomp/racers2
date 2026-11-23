@@ -119,8 +119,8 @@ public:
 	Vector m_origin;                       // 0x10 terrain position
 	Vector m_offset;                       // 0x1c corner of the map, in terrain space
 	Vector m_half;                         // 0x28 half size of the map
-	sQuat m_rot;                          // 0x34 terrain rotation
-	sMatrix33 m_matrix;                   // 0x44 transpose of the terrain rotation
+	Quaternion m_rot;                          // 0x34 terrain rotation
+	Matrix m_matrix;                   // 0x44 transpose of the terrain rotation
 	cOcclusionGridInfo* m_grid[8];            // 0x68 boxes, one array per level
 	int m_levelBytes[8];                  // 0x88 bytes of visibility data per viewer cell and level
 	int m_log2Width;                      // 0xa8

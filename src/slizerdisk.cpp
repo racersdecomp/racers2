@@ -219,7 +219,7 @@ inline void FUN_inline_SdAddScaled(float p_s, Vector& p_v, const Vector& p_d)
 }
 
 // Column p_c of a matrix (file-local inline; 0x48bb00).
-inline void FUN_inline_SdColumn(Vector& p_out, const sMatrix33* p_m, int p_c)
+inline void FUN_inline_SdColumn(Vector& p_out, const Matrix* p_m, int p_c)
 {
 	p_out.m_x = p_m->FUN_inline_Get(p_c);
 	p_out.m_y = p_m->FUN_inline_Get(p_c + 3);
@@ -243,7 +243,7 @@ struct sSlizerKart {
 // FUNCTION: LEGORACERS2 0x48bb00
 void cWeaponSlizer::Launch()
 {
-	sMatrix33* kartMat = ((sSlizerKart*) m_unk0x190->m_unk0x1e8)->m_body.GetMatrix();
+	Matrix* kartMat = ((sSlizerKart*) m_unk0x190->m_unk0x1e8)->m_body.GetMatrix();
 	FUN_inline_SdColumn(m_unk0x1a4, kartMat, 2);
 	FUN_inline_SdColumn(m_unk0x1b0, kartMat, 1);
 	m_unk0xc0 = m_unk0x1a4;
@@ -260,7 +260,7 @@ void cWeaponSlizer::Launch()
 	m_unk0x1c0 = m_unk0xa8;
 	m_pos = *m_unk0x190->VTable0x54();
 	Vector offset = SLIZER_CARRIED_OFFSET;
-	sMatrix33 ownerMat;
+	Matrix ownerMat;
 	ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
 	offset.FUN_004a4e00(ownerMat);
 	m_pos += offset;
@@ -414,12 +414,12 @@ int cWeaponSlizer::VTable0x18(float p_time)
 		w.m_x = c * dir->m_y;
 		w.m_y = s * dir->m_z - c * dir->m_x;
 		w.FUN_004a4c80();
-		sMatrix33 mat;
+		Matrix mat;
 		Vector up = FUN_inline_SdCross(w, *dir);
 		mat.FUN_inline_SetColumn(0, w.m_x, w.m_y, w.m_z);
 		mat.FUN_inline_SetColumn(1, dir->m_x, dir->m_y, dir->m_z);
 		mat.FUN_inline_SetColumn(2, up.m_x, up.m_y, up.m_z);
-		sQuat rot;
+		Quaternion rot;
 		rot.FUN_004a55f0(mat);
 		cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
 		body->SetRot(&rot);
@@ -637,7 +637,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 	sSlizerTrail* trail = &m_unk0x2a4[m_unk0x2ca4];
 	m_unk0x2a0++;
 	cParticle* node = m_unk0x1e0[m_unk0x2a0 % 0x30];
-	sMatrix33 mat;
+	Matrix mat;
 	mat.FUN_004a4d30(&m_rot);
 	Vector up;
 	up.FUN_inline_Set(mat.m_m[0][1], mat.m_m[1][1], mat.m_m[2][1]);
@@ -804,7 +804,7 @@ void cWeaponSensor::InitialiseObject()
 	m_flags = (m_flags & 0xffe03fff) | 0x2000;
 }
 
-inline void FUN_inline_Conjugate(sQuat* p_out, const sQuat& p_in)
+inline void FUN_inline_Conjugate(Quaternion* p_out, const Quaternion& p_in)
 {
 	*p_out = p_in;
 	p_out->m_x = -p_in.m_x;
@@ -828,9 +828,9 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 			if (((cMobilePhysics*) ((char*) other + 0x58))->VTable0x34(p_contact) != 1) {
 				m_unk0x128++;
 				Vector v = *(Vector*) p_contact;
-				sQuat q;
+				Quaternion q;
 				FUN_inline_Conjugate(&q, m_rot);
-				sMatrix33 m;
+				Matrix m;
 				m.FUN_004a4d30(&q);
 				v.FUN_004a4e00(m);
 				float dist = FUN_inline_Fabs(v.m_y);

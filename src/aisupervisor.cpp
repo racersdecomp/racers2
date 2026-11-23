@@ -198,7 +198,7 @@ struct sAIButtonState {
 	short m_c;
 };
 
-inline void FUN_inline_SetQuat(sQuat* p_quat, Vector p_v, float p_w)
+inline void FUN_inline_SetQuat(Quaternion* p_quat, Vector p_v, float p_w)
 {
 	p_quat->m_x = p_v.m_x;
 	p_quat->m_y = p_v.m_y;
@@ -307,7 +307,7 @@ void cLegoRacer::InitialiseObject()
 	AF(sAIAnalogC, 0xb4).FUN_inline_Clear();
 	AF(sAIAnalogC, 0xc8).FUN_inline_Clear();
 	AF(Vector, 0x130) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	(sQuat&) m_unk0x13c = sAIQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
+	(Quaternion&) m_unk0x13c = sAIQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
 	int mode = g_unk0x554450;
 	if (mode == 4) {
 		FreezePlayer(1);
@@ -335,7 +335,7 @@ void cLegoRacer::InitialiseObject()
 			position.m_y = position.m_y + 10.0f;
 		}
 		VTable0x5c(&position, 1);
-		VTable0x60((sQuat*) ((char*) start + 100), 1);
+		VTable0x60((Quaternion*) ((char*) start + 100), 1);
 		if (mode == 4) {
 			cGeneralMobile* driver = (cGeneralMobile*) m_unk0x1e8;
 			m_unk0x120 = (sAIState*) FUN_inline_AIMode()->m_unk0x64->RegisterObject(driver, 1);
@@ -457,7 +457,7 @@ int cLegoRacer::VTable0x18(float p_time)
 			else {
 				Vector* position = VTable0x54();
 				m_unk0x11c->m_unk0x46514 = *position;
-				sQuat* rotation = VTable0x58();
+				Quaternion* rotation = VTable0x58();
 				m_unk0x11c->m_unk0x46520 = *rotation;
 				m_unk0x11c->GenerateGhostDataForFrame();
 				unsigned int flags = m_unk0x120->m_unk0x38;
@@ -518,16 +518,16 @@ int cLegoRacer::VTable0x18(float p_time)
 		unsigned int bit2 = (((int) (char) bits) & 4U) >> 2;
 		cCarAIObject* ai = (cCarAIObject*) m_unk0x88->GetAIObject(m_unk0x1e8);
 		cCarAICar* car = (cCarAICar*) m_unk0x1e8;
-		sQuat* rotation = car->m_body.VTable0x1c();
+		Quaternion* rotation = car->m_body.VTable0x1c();
 		Vector* position = car->m_body.VTable0x14();
 		AT(Vector, ai, 0x21c) = *position;
-		AT(sQuat, ai, 0x228) = *rotation;
+		AT(Quaternion, ai, 0x228) = *rotation;
 		sCarAITrack** track = &ai->m_unk0x68;
 		if (*track != 0) {
 			ai->m_unk0x270 = (int) *track;
 			ai->m_unk0x274 = ai->m_unk0x6c;
 			((cAISupervisor*) ai->m_unk0x60)->FindWhereIAm((cAISection**) track, &ai->m_unk0x6c, (float*) ai->m_unk0x58->m_body.VTable0x14());
-			sMatrix33* matrix = ai->m_unk0x58->m_body.VTable0x18();
+			Matrix* matrix = ai->m_unk0x58->m_body.VTable0x18();
 			int index = ai->m_unk0x6c;
 			sCarAITrack* t = *track;
 			if (FUN_inline_AIDot3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2], t->m_nodes[index].m_dir) < 0.9f) {
@@ -541,7 +541,7 @@ int cLegoRacer::VTable0x18(float p_time)
 				none.m_z = 0.0f;
 				AT(Vector, ai, 0x21c) = t->m_nodes[index].m_pos;
 				AT(float, ai, 0x220) = AT(float, ai, 0x220) + 0.5f;
-				AT(sQuat, ai, 0x228).CreateLineOfSightOri(t->m_nodes[index].m_dir, none, up, 0);
+				AT(Quaternion, ai, 0x228).CreateLineOfSightOri(t->m_nodes[index].m_dir, none, up, 0);
 			}
 		}
 		AT(int, ai, 0x238) = 0;
@@ -678,7 +678,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 			}
 			target.m_y = target.m_y + p_distance;
 			p_camera->PointAtThereFromHere(target, position, dir);
-			sMatrix33* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
+			Matrix* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
 			Vector right;
 			right.FUN_inline_Set(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
 			float sideways = (right.m_z * p_distance) * 0.5f;
@@ -733,7 +733,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		break;
 	}
 	Vector pos = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
-	sMatrix33* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
+	Matrix* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
 	Vector forward;
 	forward.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 	Vector up;
@@ -1028,9 +1028,9 @@ void cRacerGhostCar::OverlayGhostDataForFrame(sAIReplayTarget* p_object)
 			m_unk0x0c = m_unk0x0c + 1;
 		}
 		else {
-			sQuat current;
+			Quaternion current;
 			current.FUN_004a5440(m_unk0x14[count].m_rot);
-			sQuat previous;
+			Quaternion previous;
 			previous.FUN_004a5440(m_unk0x14[m_unk0x0c - 1].m_rot);
 			float t = (float) (int) (m_unk0x08 % step) / (float) (int) step;
 			m_unk0x46514.LinearInterpolation(m_unk0x14[m_unk0x0c].m_pos, m_unk0x14[m_unk0x0c - 1].m_pos, t);

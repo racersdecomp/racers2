@@ -73,7 +73,7 @@ struct sBrickVec3C : public Vector {
 	}
 };
 
-struct sBrickQuatC : public sQuat {
+struct sBrickQuatC : public Quaternion {
 	sBrickQuatC(const Vector& p_v, float p_w)
 	{
 		Vector::operator=(p_v);
@@ -82,7 +82,7 @@ struct sBrickQuatC : public sQuat {
 };
 
 struct sBrickPlacementC : public sPlacementDesc {
-	sBrickPlacementC(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c)
+	sBrickPlacementC(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -577,7 +577,7 @@ struct sBrickRotations2 {
 	}
 	~sBrickRotations2() {}
 
-	sQuat m_q[4];
+	Quaternion m_q[4];
 };
 
 // Float sine / cosine (X19: the original multiplies the fresh fsin / fcos results in place).
@@ -656,7 +656,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		cMobilePhysics* body = (cMobilePhysics*) ((char*) car + 0x58);
 		Vector base = *body->GetPos();
 		base += params->m_unk0x130;
-		sQuat rot = *body->GetRot();
+		Quaternion rot = *body->GetRot();
 		rot.FUN_004a5500(params->m_unk0x13c);
 		params = m_unk0x18c->m_unk0x58->m_unk0x1bc;
 		if (m_unk0x1b0 & 1) {
@@ -699,7 +699,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		}
 
 		Vector pos = m_unk0x190->m_pos;
-		sMatrix33 matrix;
+		Matrix matrix;
 		matrix.FUN_004a4d30(&rot);
 		pos.FUN_004a4e00(matrix);
 		pos.m_x = base.m_x + pos.m_x;
@@ -722,7 +722,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		offset.m_x = BrickCos(angle) * g_unk0x531560 * t;
 		offset.m_z = BrickSin(angle) * g_unk0x531560 * t;
 		float half = angle * t * 0.5f;
-		sQuat spin;
+		Quaternion spin;
 		*(Vector*) &spin = sVec3C(0.0f, BrickSin(half), 0.0f);
 		spin.m_w = BrickCos(half);
 		pos.m_x = offset.m_x + pos.m_x;
@@ -774,7 +774,7 @@ int cLegoCarBrick::FUN_00440060()
 }
 
 // FUNCTION: LEGORACERS2 0x440070
-sQuat* cLegoCarBrick::FUN_00440070()
+Quaternion* cLegoCarBrick::FUN_00440070()
 {
 	static sBrickRotations2 s_rotations;
 	int index = m_unk0x190->m_rot;

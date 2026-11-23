@@ -314,9 +314,9 @@ void cShootingStars::Render()
 	queue->VTable0x00(5, 0, this, (queue->m_unk0x1c - 1) << queue->m_unk0x14);
 }
 
-inline sQuat FUN_inline_Quat(const Vector& p_v, float p_w)
+inline Quaternion FUN_inline_Quat(const Vector& p_v, float p_w)
 {
-	sQuat q;
+	Quaternion q;
 	q.m_z = p_v.m_z;
 	q.m_y = p_v.m_y;
 	q.m_x = p_v.m_x;
@@ -332,7 +332,7 @@ void cShootingStars::VTable0x34(int p_unused)
 		pos.m_z = 0.0f;
 		pos.m_y = 0.0f;
 		pos.m_x = 0.0f;
-		sQuat rot;
+		Quaternion rot;
 		*(Vector*) &rot = pos;
 		rot.m_w = 1.0f;
 		((cV4Renderer*) gpRenderer)->VTable0x2c(&rot, &gpCurrentCamera->m_pos);

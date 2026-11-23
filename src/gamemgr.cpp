@@ -965,7 +965,7 @@ void cGameManager::DestroyInGameManagers()
 // The camera description built in one expression: the rotation and position temporaries are alive
 // together (separate slots in the original) and the bits go through setters (separate and / or).
 struct sGmCameraDescC : public sGmCameraDesc {
-	sGmCameraDescC(const sObjectDescHeader& p_head, const sViewport& p_view, const sQuat& p_rot, const Vector& p_pos)
+	sGmCameraDescC(const sObjectDescHeader& p_head, const sViewport& p_view, const Quaternion& p_rot, const Vector& p_pos)
 	{
 		*(sObjectDescHeader*) m_head = p_head;
 		m_rot = p_rot;

@@ -33,7 +33,7 @@ public:
 	virtual void VTable0x10() = 0;
 	virtual Vector* VTable0x14() = 0; // position
 	virtual void VTable0x18() = 0;
-	virtual sQuat* VTable0x1c() = 0; // rotation
+	virtual Quaternion* VTable0x1c() = 0; // rotation
 	virtual void VTable0x20() = 0;
 	virtual void VTable0x24() = 0;
 	virtual void VTable0x28() = 0;
@@ -43,7 +43,7 @@ public:
 	virtual void VTable0x38() = 0;
 	virtual void VTable0x3c() = 0;
 	virtual void VTable0x40() = 0;
-	virtual void VTable0x44(Vector* p_pos, sQuat* p_rot) = 0; // previous position and rotation
+	virtual void VTable0x44(Vector* p_pos, Quaternion* p_rot) = 0; // previous position and rotation
 };
 
 // cOcclusionDeterminer, g_unk0x67bafc: camera.h.
@@ -57,7 +57,7 @@ struct sUnk0x1cc {
 // FUNCTION: LEGORACERS2 0x4aa410
 void cObject::CreateRenderObject(char* p_a, float* p_b, float* p_c, int p_d)
 {
-	m_unk0x48 = new cRenderObject(this, *(sFileName*) p_a, *(Vector*) p_b, *(sQuat*) p_c, p_d);
+	m_unk0x48 = new cRenderObject(this, *(sFileName*) p_a, *(Vector*) p_b, *(Quaternion*) p_c, p_d);
 }
 
 // FUNCTION: LEGORACERS2 0x4aa530
@@ -164,8 +164,8 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 {
 	Vector pos;
 	Vector lerpPos;
-	sQuat rot;
-	sQuat lerpRot;
+	Quaternion rot;
+	Quaternion lerpRot;
 	int still = 0;
 
 	if (p_dt == 0.0f) {

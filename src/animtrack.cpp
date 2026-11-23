@@ -27,7 +27,7 @@ cAnimPlayer::cAnimPlayer(int p_numBones)
 	m_pose.m_frame = 0.0f;
 	m_pose.m_unk0x10 = sAnimVec3(0.0f, 0.0f, 0.0f);
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_pose.m_rots = (sQuat*) mm->GetMemory(m_numBones << 4, "Frame Quat space for animplayer");
+	m_pose.m_rots = (Quaternion*) mm->GetMemory(m_numBones << 4, "Frame Quat space for animplayer");
 }
 
 // FUNCTION: LEGORACERS2 0x4f68a0
@@ -110,8 +110,8 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 				}
 
 				if (p_flag) {
-					sQuat* src = (sQuat*) (a + 1);
-					sQuat* dst = m_pose.m_rots;
+					Quaternion* src = (Quaternion*) (a + 1);
+					Quaternion* dst = m_pose.m_rots;
 					for (int n = m_numBones; n > 0; n--) {
 						*dst = *src;
 						dst++;
@@ -176,9 +176,9 @@ void cAnimPlayer::UpdateAnim(float p_dt, int p_flag)
 				}
 
 				if (p_flag) {
-					sQuat* qa = (sQuat*) (a + 1);
-					sQuat* qb = (sQuat*) (b + 1);
-					sQuat* dst = m_pose.m_rots;
+					Quaternion* qa = (Quaternion*) (a + 1);
+					Quaternion* qb = (Quaternion*) (b + 1);
+					Quaternion* dst = m_pose.m_rots;
 					if (w == 1.0f) {
 						for (int n = m_numBones; n > 0; n--) {
 							*dst = *qa;

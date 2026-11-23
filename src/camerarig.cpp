@@ -299,9 +299,9 @@ void cScriptActor::Update(float p_dt)
 	}
 
 	if (m_following) {
-		sQuat* rot = m_target->FUN_GetRot();
+		Quaternion* rot = m_target->FUN_GetRot();
 		Vector v = m_offset;
-		sMatrix33 m;
+		Matrix m;
 		m.FUN_004a4d30(rot);
 		v.FUN_004a4e00(m);
 		v += *m_target->FUN_GetPos();
@@ -378,7 +378,7 @@ void cScriptActor::FUN_0047c940(const Vector* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x47c970
-void cScriptActor::SetOrientation(const sQuat* p_rot)
+void cScriptActor::SetOrientation(const Quaternion* p_rot)
 {
 	m_owner->m_host.FUN_SetRot(p_rot);
 
@@ -386,7 +386,7 @@ void cScriptActor::SetOrientation(const sQuat* p_rot)
 	v.m_x = 0.0f;
 	v.m_y = 0.0f;
 	v.m_z = 1.0f;
-	sMatrix33 m;
+	Matrix m;
 	m.FUN_004a4d30(p_rot);
 	v.FUN_004a4e00(m);
 }

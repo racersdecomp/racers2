@@ -1316,7 +1316,7 @@ void cAIObject::PerceiveEnvironment()
 		}
 	}
 
-	sMatrix33* matrix = m_car->GetMatrix();
+	Matrix* matrix = m_car->GetMatrix();
 	Vector forward;
 	forward.m_x = matrix->FUN_inline_Get(2);
 	forward.m_y = matrix->FUN_inline_Get(5);

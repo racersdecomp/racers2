@@ -331,7 +331,7 @@ void cWeaponCorkScrew::VTable0x5c()
 	m_unk0x1d0.m_x = 0.0f;
 	m_unk0x1d0.m_y = 2.0f;
 
-	sMatrix33 mat;
+	Matrix mat;
 	mat.FUN_004a4d30(m_unk0x190->VTable0x58());
 	// rt7, REAL BUG: the original reads columns 1 and 2 (mat + 4 / + 0x10 / + 0x1c and + 8 / + 0x14 / + 0x20);
 	// we read columns 0 and 1 (the demo's first divergence on Mars, frame 6544)
@@ -415,7 +415,7 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 {
 	int result = cWeapon::VTable0x18(p_time);
 	cCorkInputDevice* device;
-	sMatrix33 ownerMat;
+	Matrix ownerMat;
 
 	m_unk0x190->GetControlData(0);
 
@@ -503,7 +503,7 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 
 		// Steer: take the heading in the body's frame without its sideways part, and rebuild the
 		// orientation from it.
-		sMatrix33 mat = *CS_BODY.GetMatrix();
+		Matrix mat = *CS_BODY.GetMatrix();
 		dir->TransposedMatMul(mat);
 		dir->m_x = 0.0f;
 		dir->FUN_004a4e00(mat);
@@ -523,13 +523,13 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		FUN_inline_CorkColumn(mat, 1, dir->m_x, dir->m_y, dir->m_z);
 		FUN_inline_CorkColumn(mat, 2, up.m_x, up.m_y, up.m_z);
 
-		sQuat rot;
+		Quaternion rot;
 		rot.FUN_004a55f0(mat);
 		CS_BODY.SetRot(&rot);
 
 		if (keys & 8) {
 			if (m_unk0x19c > 0.6 && m_unk0x1a8 == 0) {
-				sQuat saved = *CS_BODY.GetRot();
+				Quaternion saved = *CS_BODY.GetRot();
 
 				Vector back;
 				back.m_x = 0.0f;
@@ -664,7 +664,7 @@ void cWeaponCorkScrew::FUN_00485270()
 // FUNCTION: LEGORACERS2 0x4852e0
 void cWeaponCorkScrew::UpdateEngineEffect()
 {
-	sMatrix33 mat = *CS_BODY.GetMatrix();
+	Matrix mat = *CS_BODY.GetMatrix();
 	int r = rand();
 	float half = 0.75f;
 	float depth = g_unk0x533728;

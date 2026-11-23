@@ -469,13 +469,13 @@ void cVizIndexBuffer::FUN_00502a90(short* p_indices, int p_count, int p_base, in
 }
 
 // FUNCTION: LEGORACERS2 0x502b30
-vzPhysics::vzPhysics(const Vector& p_translation, const sMatrix33& p_rotation, const Vector& p_scale)
+vzPhysics::vzPhysics(const Vector& p_translation, const Matrix& p_rotation, const Vector& p_scale)
 	: m_translation(p_translation), m_rotation(p_rotation), m_scale(p_scale)
 {
 }
 
 // FUNCTION: LEGORACERS2 0x502b80
-void vzPhysics::FUN_00502b80(Vector* p_vector, sMatrix33* p_matrix)
+void vzPhysics::FUN_00502b80(Vector* p_vector, Matrix* p_matrix)
 {
 	p_vector->m_x = m_scale.m_x * p_vector->m_x;
 	p_vector->m_y = m_scale.m_y * p_vector->m_y;
@@ -484,7 +484,7 @@ void vzPhysics::FUN_00502b80(Vector* p_vector, sMatrix33* p_matrix)
 	p_vector->m_x = p_vector->m_x + m_translation.m_x;
 	p_vector->m_y = m_translation.m_y + p_vector->m_y;
 	p_vector->m_z = m_translation.m_z + p_vector->m_z;
-	sMatrix33 copy = *p_matrix;
+	Matrix copy = *p_matrix;
 	p_matrix->GetMatMul(m_rotation, copy);
 }
 

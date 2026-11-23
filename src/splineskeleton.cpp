@@ -100,7 +100,7 @@ void cSplineSkeleton::FUN_004d65a0()
 #define SKEL_BODY(o) ((cUnk0x54*) ((char*) (o) + 0x58))
 
 // A rotation that turns p_from towards p_to (inline constructor: identity, then the look-at helper).
-struct sQuatLook : public sQuat {
+struct sQuatLook : public Quaternion {
 	sQuatLook(const Vector& p_from, const Vector& p_to, const Vector& p_up)
 	{
 		*(Vector*) this = sVec3Init(0.0f, 0.0f, 0.0f);
@@ -170,7 +170,7 @@ int cSplineSkeleton::VTable0x18(float p_time)
 	Vector offset = *(Vector*) &m_unk0xa0;
 	offset.m_x = offset.m_x + *(float*) &m_unk0xac;
 	offset.m_y = offset.m_y + *(float*) &m_unk0xb0;
-	sMatrix33 matrix;
+	Matrix matrix;
 	matrix.FUN_004a4d30(&rot);
 	offset.FUN_004a4e00(matrix);
 	point += offset;

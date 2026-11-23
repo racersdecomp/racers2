@@ -22,7 +22,7 @@ cUnk0x5370a4* GetPlatformSpecificAccelerator()
 // FUNCTION: LEGORACERS2 0x4f5dd0
 int cPS2PlatformSpecificAccelerator::VTable0x04(cRenderSkin* p_skin)
 {
-	sMatrix33 rots[64];
+	Matrix rots[64];
 	Vector trans[64];
 	float scale = 0.00390625f;
 	float dummy;
@@ -30,13 +30,13 @@ int cPS2PlatformSpecificAccelerator::VTable0x04(cRenderSkin* p_skin)
 	if (p_skin->m_unk0x14 == 0) {
 		return 1;
 	}
-	sMatrix33* rotp = rots;
+	Matrix* rotp = rots;
 	p_skin->m_unk0x14 = 0;
 	Vector* transp = trans;
 
 	sSkinBone* bone = p_skin->m_unk0x00->m_bones;
 	int numBones = p_skin->m_unk0x00->m_numBones;
-	sMatrix33* rw = rots;
+	Matrix* rw = rots;
 	Vector* tw = trans;
 	for (int b = numBones; b > 0; b--, bone++, rw++, tw++) {
 		rw->FUN_004a4d30(&bone->m_rot);
@@ -46,7 +46,7 @@ int cPS2PlatformSpecificAccelerator::VTable0x04(cRenderSkin* p_skin)
 	sSkinVertex* vertex = ((sSkinVertex*) p_skin->m_blend);
 	for (int i = p_skin->m_unk0x0c; i > 0; i--, vertex++) {
 		sSkinInfluence* inf = &vertex->m_inf[0];
-		sMatrix33* r = &rots[inf->m_bone];
+		Matrix* r = &rots[inf->m_bone];
 		Vector* t = &trans[inf->m_bone];
 		// skins one vertex: position = sum over its influences of (rot * local + trans) * weight / 256;
 		// a single influence is stored unweighted (original hand-written asm)

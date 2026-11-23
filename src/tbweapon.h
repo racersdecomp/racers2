@@ -37,7 +37,7 @@ public:
 	virtual void VTable0x24() = 0;
 	virtual void VTable0x28() = 0;
 	virtual void VTable0x2c() = 0;
-	virtual void VTable0x30(sMatrix33* p_rot, Vector* p_pos) = 0; // set the world transform
+	virtual void VTable0x30(Matrix* p_rot, Vector* p_pos) = 0; // set the world transform
 	virtual void VTable0x34() = 0;
 	virtual void VTable0x38() = 0;
 	virtual void VTable0x3c() = 0;
@@ -221,7 +221,7 @@ public:
 	Vector m_pos;                  // 0x218
 	Vector m_angle;                // 0x224
 	Vector m_angleSpeed;           // 0x230
-	sQuat m_quat;                 // 0x23c
+	Quaternion m_quat;                 // 0x23c
 	cSoundVoice* m_fire;          // 0x24c "Fire"
 	cSoundVoice* m_drop;          // 0x250 "Drop"
 	cSoundVoice* m_charge;        // 0x254 "Charge"

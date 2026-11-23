@@ -184,7 +184,7 @@ public:
 	unsigned int m_unk0x10;           // 0x10
 	sAIReplayEntry m_unk0x14[18000];  // 0x14
 	Vector m_unk0x46514;               // 0x46514
-	sQuat m_unk0x46520;               // 0x46520
+	Quaternion m_unk0x46520;               // 0x46520
 	int m_unk0x46530;                 // 0x46530
 	int m_unk0x46534;                 // 0x46534
 };
@@ -322,7 +322,7 @@ struct sAIVoiceTail {
 	unsigned char m_unk0x02; // 0x02
 	unsigned char m_unk0x03; // 0x03
 };
-// The vectors at +0x130 / +0x14c and the quaternions: assign them through an Vector& / sQuat& cast (a user
+// The vectors at +0x130 / +0x14c and the quaternions: assign them through an Vector& / Quaternion& cast (a user
 // operator= changes the copy, 0x43e710).
 // A vector cleared component-wise in an init list.
 struct sAIVec3 : public Vector {
@@ -334,7 +334,7 @@ struct sAIVec3 : public Vector {
 	}
 };
 // A quaternion built from a vector part (copied whole from a temporary) and w (b49 (a)).
-struct sAIQuat : public sQuat {
+struct sAIQuat : public Quaternion {
 	sAIQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -356,9 +356,9 @@ public:
 	virtual Vector* VTable0x54() { return &m_unk0x14c; }
 	// rotation
 	// FUNCTION: LEGORACERS2 0x445f20
-	virtual sQuat* VTable0x58() { return &m_unk0x158; }
+	virtual Quaternion* VTable0x58() { return &m_unk0x158; }
 	virtual void VTable0x5c(Vector* p_pos, int p_flag) = 0;
-	virtual void VTable0x60(sQuat* p_rot, int p_flag) = 0;
+	virtual void VTable0x60(Quaternion* p_rot, int p_flag) = 0;
 	virtual void VTable0x64() = 0;
 	virtual void VTable0x68(float p_a) = 0; // (0x447c10 in cLegoNormalRacer: passed on to cLegoCar::NotifyPitFix)
 	virtual void VTable0x6c(float p_a) = 0; // (0x447bb0 in cLegoNormalRacer)
@@ -490,7 +490,7 @@ public:
 	virtual void ShutDownObject();                   // 0x446180
 	virtual int VTable0x50();                      // 0x445f30
 	virtual void VTable0x5c(Vector* p_pos, int p_flag); // 0x446640
-	virtual void VTable0x60(sQuat* p_rot, int p_flag); // 0x43e710 (folded with the 0x43e0e0 class's)
+	virtual void VTable0x60(Quaternion* p_rot, int p_flag); // 0x43e710 (folded with the 0x43e0e0 class's)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x64() {}
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
