@@ -12,6 +12,7 @@
 #include "filecat.h"
 #include "memmanager.h"
 #include "name.h"
+#include "stubs.h"
 
 #include <string.h>
 
