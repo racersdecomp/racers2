@@ -279,7 +279,7 @@ void cPS2SoundInterface::FUN_004ef3b0(int p_track)
 	m_unk0x24860 = p_track;
 	strcpy(file, m_unk0x24874);
 	strcat(file, ".");
-	strcat(file, _itoa(p_track, number, 10));
+	strcat(file, itoa(p_track, number, 10));
 	MultiByteToWideChar(CP_ACP, 0, file, -1, m_unk0x248f4, 0xff);
 
 	if (!m_unk0x249f4) {

@@ -101,16 +101,16 @@
 // _strstr
 
 // LIBRARY: LEGORACERS2 0x524e20
-// __itoa
+// _itoa
 
 // LIBRARY: LEGORACERS2 0x524eb0
 // __strcmpi
 
 // LIBRARY: LEGORACERS2 0x524f80
-// __strnicmp
+// _strnicmp
 
 // LIBRARY: LEGORACERS2 0x52e00a
-// __strlwr
+// _strlwr
 
 // GLOBAL: LEGORACERS2 0x53ef20
 extern const char g_unk0x53ef20[] = "Saved Games";

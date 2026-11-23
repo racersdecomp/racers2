@@ -19,7 +19,7 @@ int FUN_004b4690(HINSTANCE p_instance, WNDPROC p_wndProc, char* p_cmdLine)
 	g_unk0x67a4a0.m_hInstance = p_instance;
 	g_unk0x67a4a0.m_wndProc = p_wndProc;
 	g_unk0x67a4a0.m_cmdLine = p_cmdLine;
-	_strlwr(p_cmdLine);
+	strlwr(p_cmdLine);
 	return 1;
 }
 
@@ -185,8 +185,8 @@ char* FUN_004b49e0(char* p_str, const char* p_sub)
 
 	strncpy(str, p_str, sizeof(str));
 	strncpy(sub, p_sub, sizeof(sub));
-	_strlwr(str);
-	_strlwr(sub);
+	strlwr(str);
+	strlwr(sub);
 
 	char* found = strstr(str, sub);
 	if (!found) {

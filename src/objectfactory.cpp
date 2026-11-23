@@ -20,7 +20,7 @@ void cObjectFactoryList::FUN_004bd0d0(cObjectFactory* p_factory)
 	unsigned int i;
 
 	for (i = 0; i < s_count; i++) {
-		if (_strcmpi(p_factory->GetName(), s_factories[i]->GetName()) < 0) {
+		if (stricmp(p_factory->GetName(), s_factories[i]->GetName()) < 0) {
 			break;
 		}
 	}
@@ -41,7 +41,7 @@ cObjectFactory* cObjectFactoryList::FUN_004bd150(const char* p_name)
 
 	do {
 		unsigned int mid = (lo + hi) >> 1;
-		int cmp = _strcmpi(p_name, s_factories[mid]->GetName());
+		int cmp = stricmp(p_name, s_factories[mid]->GetName());
 		if (cmp < 0) {
 			hi = mid - 1;
 		}

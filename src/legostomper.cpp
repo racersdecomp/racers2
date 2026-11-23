@@ -70,7 +70,7 @@ void cLegoStomperMech::InitialiseObject()
 
 		char buf[256];
 		strcpy(buf, m_name.m_name);
-		_strupr(buf);
+		strupr(buf);
 		if (buf[0] == 'B' && buf[1] == 'L' && buf[2] == 'U' && buf[3] == 'E') {
 			m_type = 1;
 		}

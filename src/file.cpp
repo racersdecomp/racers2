@@ -18,7 +18,7 @@ BOOL cFile::OpenRead(const char* p_name)
 {
 	const char* name = p_name;
 
-	if (g_unk0x549b58 && !GetApp()->VTable0x14() && !_stricmp("GameData.dat", p_name)) {
+	if (g_unk0x549b58 && !GetApp()->VTable0x14() && !stricmp("GameData.dat", p_name)) {
 		m_compressed = TRUE;
 		name = "GameData.gtc";
 		g_unk0x549b58 = 0;

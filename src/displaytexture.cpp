@@ -9,7 +9,7 @@
 #include "memmanager.h"
 
 // LIBRARY: LEGORACERS2 0x52ded6
-// __strupr
+// _strupr
 
 // LIBRARY: LEGORACERS2 0x5252f6
 // _D3DXLoadSurfaceFromSurface@32
@@ -1322,7 +1322,7 @@ int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, cTGABitmap* p_i
 	for (i = strlen(path); i >= 0; i--) {
 		if (path[i] == '.') {
 			strcpy(&path[i], p_ext);
-			_strupr(path);
+			strupr(path);
 			break;
 		}
 	}
@@ -1453,7 +1453,7 @@ int FUN_004da9f0(const char* p_name, sMipOptions* p_options)
 				char* text = (char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(size + 1, "Temporary bitmap info");
 				file.FUN_004a2290(text, size, 0);
 				text[size] = 0;
-				_strupr(text);
+				strupr(text);
 				int value;
 				if (FUN_004dabe0(text, "MIP MAPS", &value) == 1) {
 					p_options->m_maxLevel = value;

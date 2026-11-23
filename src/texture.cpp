@@ -253,7 +253,7 @@ int cMultiFrameTexture::Load()
 			lineEnd = p;
 			if (p > line && *line != ';') {
 				*p = 0;
-				_strupr(line);
+				strupr(line);
 				ext = strstr(line, ".TGA");
 				if (ext != 0) {
 					ext[4] = 0;
@@ -621,7 +621,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_
 	int len = strlen(p_name);
 	int load = m_unk0xb0 != 1;
 	FUN_inline_Memcpy(name, p_name, len + 1);
-	_strupr(name);
+	strupr(name);
 	char* ext = name + len - 4;
 	if (ext < name) {
 		ext = name;
@@ -652,7 +652,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_
 			else {
 				strcpy(name + i - 4, ".tga");
 			}
-			_strupr(name);
+			strupr(name);
 		}
 		return FUN_004c0a60(CreateTGATexture(name, (eMapType) p_a, p_b, p_c, p_d, load), p_d);
 	}

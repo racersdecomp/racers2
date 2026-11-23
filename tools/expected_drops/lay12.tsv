@@ -1,0 +1,2 @@
+# address	old	mechanism	evidence of correctness
+0x498410	100	ICF survivor flip (L3): CRT members move to their late OLDNAMES-alias pull positions, the code-section population changes and the bonusmars maths.h initialiser loses its positional reccmp pair (bytes unchanged; same entry as b272/b273 ledger rows)	Rich (12,7291) alias objects 1 -> 6 = original 6; map puts xtoa/stricmp/strnicmp/strupr/strlwr at 0x524d6f..0x52df44 in the original relative order (orig 0x524e20/0x524eb0/0x524f80/0x52ded6/0x52e00a)

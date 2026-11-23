@@ -253,13 +253,13 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 int sModelCacheEntry::FUN_004a7900(const char* p_name)
 {
 	if (!GetApp()->VTable0x14()) {
-		return _strcmpi(p_name, m_name) == 0;
+		return stricmp(p_name, m_name) == 0;
 	}
 
 	int len = strlen(p_name);
 	int nameLen = strlen(m_name);
 
-	if (_strnicmp(p_name, m_name, len) == 0) {
+	if (strnicmp(p_name, m_name, len) == 0) {
 		if (len == nameLen) {
 			return 1;
 		}

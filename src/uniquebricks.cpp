@@ -122,7 +122,7 @@ int cLegoUniqueBlocks::FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_
 			g_brickDirectory[n++] = *dirStart;
 		}
 		g_brickDirectory[n] = 0;
-		_strupr(g_brickDirectory);
+		strupr(g_brickDirectory);
 
 		p_out->m_category = -1;
 

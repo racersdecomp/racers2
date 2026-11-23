@@ -212,7 +212,7 @@ void cCarBrickManager::InitialiseObject()
 					if ((unsigned int) (length - index) < 0x20) {
 						char base[0x20];
 						strcpy(base, name->m_name + index + 1);
-						_strlwr(base);
+						strlwr(base);
 						int i = 0;
 						while (i < g_unk0x5423bc) {
 							if (strcmp(base, g_unk0x5423ac[i]) == 0) {
