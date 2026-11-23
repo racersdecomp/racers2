@@ -309,51 +309,50 @@ void cVertexBuffer::FUN_004e9b20(cVertexBuffer* p_other, int p_first)
 			void* source = p_other->VTable0x38(0);
 			void* destination = VTable0x38(p_first);
 			MemCopy(destination, source, size);
-			FUN_004e9810(1);
-			return;
 		}
+		else {
+			int texCount = p_other->VTable0x34();
+			int flags = p_other->VTable0x28() & VTable0x28();
 
-		int texCount = p_other->VTable0x34();
-		int flags = p_other->VTable0x28() & VTable0x28();
-
-		if (texCount > VTable0x34()) {
-			texCount = VTable0x34();
-		}
-
-		VTable0x4c(p_first);
-		p_other->VTable0x4c(0);
-
-		int count = p_other->VTable0x30();
-		if (count > 0) {
-			int hasPosition = flags & 1;
-			int hasNormal = flags & 2;
-			int hasDiffuse = flags & 0x14;
-			int hasTexCoords = flags & 8;
-
-			for (int n = count; n > 0; n--) {
-				if (hasPosition) {
-					VTable0x78(p_other->VTable0x58());
-				}
-
-				if (hasNormal) {
-					VTable0x80(p_other->VTable0x60());
-				}
-
-				if (hasDiffuse) {
-					VTable0x88(p_other->VTable0x68());
-				}
-
-				if (hasTexCoords) {
-					for (int i = 0; i < texCount; i++) {
-						VTable0x90(i, p_other->VTable0x70(i));
-					}
-				}
-
-				VTable0x50();
-				p_other->VTable0x50();
+			if (texCount > VTable0x34()) {
+				texCount = VTable0x34();
 			}
-		}
 
+			VTable0x4c(p_first);
+			p_other->VTable0x4c(0);
+
+			int count = p_other->VTable0x30();
+			if (count > 0) {
+				int hasPosition = flags & 1;
+				int hasNormal = flags & 2;
+				int hasDiffuse = flags & 0x14;
+				int hasTexCoords = flags & 8;
+
+				for (int n = count; n > 0; n--) {
+					if (hasPosition) {
+						VTable0x78(p_other->VTable0x58());
+					}
+
+					if (hasNormal) {
+						VTable0x80(p_other->VTable0x60());
+					}
+
+					if (hasDiffuse) {
+						VTable0x88(p_other->VTable0x68());
+					}
+
+					if (hasTexCoords) {
+						for (int i = 0; i < texCount; i++) {
+							VTable0x90(i, p_other->VTable0x70(i));
+						}
+					}
+
+					VTable0x50();
+					p_other->VTable0x50();
+				}
+			}
+
+		}
 		FUN_004e9810(1);
 	}
 }

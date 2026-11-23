@@ -211,7 +211,8 @@ void cSea::Render()
 {
 	if (m_unk0x248) {
 		cSeaMeshRenderer* sub = (cSeaMeshRenderer*) g_renderer->m_unk0x7c;
-		sub->VTable0x00(5, 0, this, (sub->m_unk0x1c - 3) << sub->m_unk0x14);
+		cUnk0x549dfc* renderer = gpRenderer;
+		((cSeaMeshRenderer*) ((cRenderer*) renderer)->m_unk0x7c)->VTable0x00(5, 0, this, (sub->m_unk0x1c - 3) << sub->m_unk0x14);
 	}
 }
 
