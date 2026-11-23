@@ -6,8 +6,8 @@
 // DirectSound 3D device (0x4ef910 - 0x4f04c0, sound3d.cpp), 0x24 bytes: a primary buffer with
 // DSBCAPS_CTRL3D, an IDirectSound3DListener driven from the sound manager's first listener object
 // and an IDirectSound3DBuffer per voice (cSoundVoice::m_unk0xc4). The name is a guess.
-// Slots 0x14, 0x20, 0x24, 0x28, 0x2c, 0x34 are cSoundDevice's; slot 0x10 is the folded copy of
-// cSoundStereo::DestroyBuffer (0x4efd30).
+// Slots 0x14, 0x20, 0x24, 0x28, 0x2c, 0x34 are cSoundDevice's; slot 0x10 (0x4efd30) is defined in sound3d.cpp
+// between CreateBuffer and ReleaseSound as in the original; cSoundStereo's identical copy folds with it.
 // VTABLE: LEGORACERS2 0x536f50
 // SIZE 0x24
 class cSound3D : public cSoundDevice {
@@ -17,14 +17,7 @@ public:
 	virtual void Init(HWND p_hwnd);                                     // vtable+0x04
 	virtual void Shutdown();                                            // vtable+0x08
 	virtual IDirectSoundBuffer* CreateBuffer(void* p_wav, int p_unused); // vtable+0x0c
-	virtual void DestroyBuffer(IDirectSoundBuffer** p_buf)               // vtable+0x10 (0x4efd30, folded)
-	{
-		if (*p_buf) {
-			StopBuffer(*p_buf);
-			(*p_buf)->Release();
-			*p_buf = 0;
-		}
-	}
+	virtual void DestroyBuffer(IDirectSoundBuffer** p_buf);              // vtable+0x10 (0x4efd30)
 	virtual void ReleaseSound(cSoundInstance* p_sound);                 // vtable+0x18
 	virtual void VTable0x1c();                                          // vtable+0x1c update the listener
 	virtual int SetFrequency(IDirectSoundBuffer* p_buf, int p_freq);    // vtable+0x30
