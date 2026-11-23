@@ -1605,6 +1605,18 @@ void cLegoCar::FixCar(float p_a)
 	}
 }
 
+// FUNCTION: LEGORACERS2 0x4447d0
+void cLegoCar::FUN_004447d0()
+{
+	m_voices[6]->VTable0x34();
+}
+
+// FUNCTION: LEGORACERS2 0x4447e0
+void cLegoCar::FUN_004447e0()
+{
+	m_voices[7]->VTable0x34();
+}
+
 // FUNCTION: LEGORACERS2 0x4447f0
 void cLegoCar::DamageCar(float p_a)
 {

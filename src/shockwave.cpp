@@ -146,13 +146,6 @@ void cWeaponShockwave::ShutDownObject()
 	m_sparks.VTable0x10();
 }
 
-// Not annotated: this slot points at the stealth unit's identical forwarder 0x48e020.
-// FUNCTION: LEGORACERS2 0x48e020 FOLDED
-void cWeaponShockwave::VTable0x58(int p_a)
-{
-	cWeapon::VTable0x58(p_a);
-}
-
 // FUNCTION: LEGORACERS2 0x48a260
 void cWeaponShockwave::VTable0x5c()
 {
@@ -749,4 +742,11 @@ void cShockwaveParticles::VTable0x10()
 	}
 
 	m_count = 0;
+}
+
+// Not annotated: this slot points at the stealth unit's identical forwarder 0x48e020.
+// FUNCTION: LEGORACERS2 0x48e020 FOLDED
+void cWeaponShockwave::VTable0x58(int p_a)
+{
+	cWeapon::VTable0x58(p_a);
 }

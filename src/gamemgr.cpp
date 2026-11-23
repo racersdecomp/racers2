@@ -899,6 +899,12 @@ void cGameManager::CreateInGameManagers(float p_a, float p_b)
 	m_unk0xd4->Update(0);
 }
 
+// FUNCTION: LEGORACERS2 0x409180
+int cLegoUniqueBlocks::VTable0x50()
+{
+	return sizeof(*this);
+}
+
 // 0x409190 is the shared empty constructor, annotated as sVec2::sVec2 (stubs.cpp).
 // FUNCTION: LEGORACERS2 0x460680 FOLDED
 sGmUnk0x24::sGmUnk0x24()

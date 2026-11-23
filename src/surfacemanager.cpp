@@ -14,21 +14,6 @@ sSurface* cSurfaceManager::GetpSurface(int p_index)
 	return &m_table.m_surfaces[p_index];
 }
 
-// FUNCTION: LEGORACERS2 0x4e7ec0
-void cSurfaceManager::CheatMode_RallySurfaces()
-{
-	for (int i = 0; i < 0x40; i++) {
-		float x = m_table.m_surfaces[i].m_unk0x00;
-		m_table.m_surfaces[i].m_unk0x00 = x * (x * 3.1250002f - 2.1250002f);
-	}
-}
-
-// FUNCTION: LEGORACERS2 0x4e7e80
-int cSurfaceManager::GetSize()
-{
-	return 0xb58;
-}
-
 // VTABLE: LEGORACERS2 0x536cf8
 class cRegisterSurfaceManager : public cObjectFactory {
 public:
@@ -46,4 +31,19 @@ cObjectFactory* g_unk0x54af40 = &g_surfaceManagerFactory;
 cObject* cRegisterSurfaceManager::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 {
 	return new cSurfaceManager(9, (sSurfaceManagerDesc*) p_desc);
+}
+
+// FUNCTION: LEGORACERS2 0x4e7e80
+int cSurfaceManager::GetSize()
+{
+	return 0xb58;
+}
+
+// FUNCTION: LEGORACERS2 0x4e7ec0
+void cSurfaceManager::CheatMode_RallySurfaces()
+{
+	for (int i = 0; i < 0x40; i++) {
+		float x = m_table.m_surfaces[i].m_unk0x00;
+		m_table.m_surfaces[i].m_unk0x00 = x * (x * 3.1250002f - 2.1250002f);
+	}
 }

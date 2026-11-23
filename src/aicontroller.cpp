@@ -819,15 +819,4 @@ void cAIController::FUN_00454b00()
 
 // The deleting destructor (0x4534e0) is compiler generated and shared with the siblings.
 
-// Slot 4 of the vtable; the original's copy was folded into 0x459950 (cMechAIObject's unit).
-// FUNCTION: LEGORACERS2 0x459950
-void cAIObject::InitialiseObject()
-{
-	cObject::InitialiseObject();
-	m_unk0x240 = *(float*) &gpRaceData->m_unk0x20;
-	m_unk0x24c = *(float*) &gpRaceData->m_unk0x20;
-	m_unk0x244 = 0.3f;
-	m_unk0x250 = 1.0f;
-	m_unk0x248 = 1.0f;
-	VTable0x50();
-}
+// cAIObject::InitialiseObject (slot 4, 0x459950) is defined in mechai.cpp: the original has it in that unit.
