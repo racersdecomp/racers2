@@ -236,7 +236,6 @@ cdaudio.cpp
 sound3d.cpp
 soundstereo.cpp
 soundmono.cpp
-sounddevice.cpp
 objectaccess.cpp
 wavstream.cpp
 commentaryplayer.cpp

@@ -130,12 +130,12 @@ cControllerInputDevice* cController::GetRealDevice()
 	}
 
 	switch (binding->m_deviceType) {
-	case 1:
+	case tKeyboard:
 		return gpControlInterface->m_unk0x5c;
-	case 2:
+	case tMouse:
 		return gpControlInterface->m_unk0x60;
-	case 3:
-		return gpInputSystem->VTable0x10(binding->m_deviceId, 3);
+	case tJoystick:
+		return gpInputSystem->VTable0x10(binding->m_deviceId, tJoystick);
 	}
 
 	return NULL;
@@ -228,11 +228,11 @@ void cControlInterface::AssignControls(void* p_owner, int p_device, int p_record
 		sControllerBinding axes[2];
 		int i;
 
-		if (gpInputSystem->VTable0x10(p_device, 3)) {
+		if (gpInputSystem->VTable0x10(p_device, tJoystick)) {
 			for (i = 0; i < 2; i++) {
 				axes[i].m_target = 0;
 				axes[i].m_targetIndex = i & 1;
-				axes[i].m_deviceType = 3;
+				axes[i].m_deviceType = tJoystick;
 				axes[i].m_deviceId = p_device;
 				axes[i].m_inputType = 0;
 				axes[i].m_inputIndex = i & 1;
@@ -241,7 +241,7 @@ void cControlInterface::AssignControls(void* p_owner, int p_device, int p_record
 			for (i = 0; i < 12; i++) {
 				buttons[i].m_target = 3;
 				buttons[i].m_targetIndex = i;
-				buttons[i].m_deviceType = 3;
+				buttons[i].m_deviceType = tJoystick;
 				buttons[i].m_deviceId = p_device;
 				buttons[i].m_inputType = 6;
 				buttons[i].m_inputIndex = i;
@@ -254,7 +254,7 @@ void cControlInterface::AssignControls(void* p_owner, int p_device, int p_record
 			for (i = 0; i < 2; i++) {
 				axes[i].m_target = (i & 1) ? 2 : 1;
 				axes[i].m_targetIndex = 0;
-				axes[i].m_deviceType = 1;
+				axes[i].m_deviceType = tKeyboard;
 				axes[i].m_deviceId = 0;
 				axes[i].m_inputType = 6;
 				axes[i].m_inputIndex = axisKeys[i];
@@ -263,7 +263,7 @@ void cControlInterface::AssignControls(void* p_owner, int p_device, int p_record
 			for (i = 0; i < 12; i++) {
 				buttons[i].m_target = 3;
 				buttons[i].m_targetIndex = i;
-				buttons[i].m_deviceType = 1;
+				buttons[i].m_deviceType = tKeyboard;
 				buttons[i].m_deviceId = 0;
 				buttons[i].m_inputType = 6;
 				buttons[i].m_inputIndex = buttonKeys[i];
@@ -442,8 +442,8 @@ int cControlInterface::PollInputDevices(int p_force)
 
 	int i;
 	if (newFrames | p_force) {
-		m_unk0x5c = gpInputSystem->VTable0x10(0, 1);
-		m_unk0x60 = gpInputSystem->VTable0x10(0, 2);
+		m_unk0x5c = gpInputSystem->VTable0x10(0, tKeyboard);
+		m_unk0x60 = gpInputSystem->VTable0x10(0, tMouse);
 		gpInputSystem->VTable0x0c();
 
 		for (i = 0; i < m_numRecords; i++) {
@@ -581,14 +581,14 @@ int cControlInterface::PollInputDevice(cController* p_record, int p_frames)
 		cControllerInputDevice* device = p_record->m_unk0x168;
 		if (!device) {
 			switch (binding->m_deviceType) {
-			case 1:
+			case tKeyboard:
 				device = mgr->m_unk0x5c;
 				break;
-			case 2:
+			case tMouse:
 				device = mgr->m_unk0x60;
 				break;
-			case 3:
-				device = gpInputSystem->VTable0x10(binding->m_deviceId, 3);
+			case tJoystick:
+				device = gpInputSystem->VTable0x10(binding->m_deviceId, tJoystick);
 				break;
 			default:
 				continue;

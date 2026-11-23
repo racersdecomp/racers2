@@ -9,7 +9,7 @@
 // VTABLE: LEGORACERS2 0x535928
 class cMouseDevice : public cInputDevice {
 public:
-	cMouseDevice() { m_type = 2; }
+	cMouseDevice() { m_type = tMouse; }
 
 	int FUN_004ec3f0(const DIDEVICEOBJECTINSTANCE* p_object); // EnumObjects callback body: axis range
 	int VTable0x00(int p_flag);                                // poll
