@@ -16,7 +16,7 @@ static const float c_pi = 3.1415927f;
 #define for if (0) {} else for
 
 // Compilation unit 0x4fdd20 - 0x4ff8f0 (0x4fdd10 jmp thunk / 0x4fdd20: compiler-generated dynamic
-// initialiser of this unit's copy of g_twoPi, from maths.h; not annotated). 0x4ff840 is the empty
+// initialiser of this unit's copy of TWOPI, from maths.h; not annotated). 0x4ff840 is the empty
 // destructor wrapper of the function-local static in CreateRequiredGrids, 0x4ff850 (jmp thunk) /
 // 0x4ff860 is the static initialiser of g_seaFactory. 0x4ff8e0 / 0x4ff8f0 already belong to the
 // next unit (the pi initialiser of the sound unit).

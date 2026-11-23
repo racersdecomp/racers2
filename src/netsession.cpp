@@ -6,7 +6,7 @@
 // handler are in network.cpp (0x4f2fb0 - 0x4f4910).
 //
 // 0x4b13e0 (jmp thunk) / 0x4b13f0: compiler-generated dynamic initialiser of this unit's copy of
-// g_twoPi (0x653b48), from maths.h. Not annotated. 0x4b1400 (thunk) / 0x4b1410: dynamic initialiser
+// TWOPI (0x653b48), from maths.h. Not annotated. 0x4b1400 (thunk) / 0x4b1410: dynamic initialiser
 // of g_network (inline cNetwork constructor). 0x4b1d80 / 0x4b1d90 / 0x4b1da0: empty destructors of the
 // function-local statics of FUN_004b19f0, registered with atexit.
 #include "network.h"

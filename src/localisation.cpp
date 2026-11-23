@@ -9,7 +9,7 @@
 // LIBRARY: LEGORACERS2 0x519f9f
 // _sprintf
 
-// 0x4b7530 / 0x4b7540: dynamic initialiser of this unit's copy of g_twoPi (0x679d28, maths.h).
+// 0x4b7530 / 0x4b7540: dynamic initialiser of this unit's copy of TWOPI (0x679d28, maths.h).
 
 // FUNCTION: LEGORACERS2 0x4b7550
 cLocalisationStringsManager::cLocalisationStringsManager()

@@ -5,7 +5,7 @@
 
 // Compilation unit 0x4faae0 - 0x4fae00: writing a node of the collision geometry tree out as a
 // packed block (the inverse of hullnode.cpp). Starts with the compiler-generated initialiser of
-// this unit's g_twoPi (0x6f9970) at 0x4faae0 / 0x4faaf0.
+// this unit's TWOPI (0x6f9970) at 0x4faae0 / 0x4faaf0.
 
 // FUNCTION: LEGORACERS2 0x4fab00
 int cUnk0x4fa8f0::Write(int p_dst, int* p_size, int p_arg)

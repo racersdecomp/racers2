@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// 0x4bb1b0 / 0x4bb1c0: g_twoPi initialiser from maths.h (compiler-generated).
+// 0x4bb1b0 / 0x4bb1c0: TWOPI initialiser from maths.h (compiler-generated).
 // 0x4bb1d0 / 0x4bb1e0: constructor call for g_unk0x679ef8 (compiler-generated).
 
 // Directory the screenshots are written to.

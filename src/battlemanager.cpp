@@ -19,7 +19,7 @@
 #include "stubs.h"
 
 // Unit 0x405f50 - 0x4069c0: the Battle Manager (cBattleManager). The unit starts with maths.h's
-// g_twoPi initialiser (0x405f50) and compiler-generated initialisers of derived constants
+// TWOPI initialiser (0x405f50) and compiler-generated initialisers of derived constants
 // (0x405f70, 0x405fa0, 0x405ff0, 0x406020: 0x554258 = 0.8 * 3 - 0.8, 0x554250 = 1 / 0.25,
 // 0x554254 = 1 / 0.5, 0x55425c = 1 / (the constant at 0x52f434)), none of which this unit reads
 // (not reproduced), and the "noname" name initialiser 0x405fc0 / 0x405fd0. Float constants in the

@@ -3,7 +3,7 @@
 #include "maths.h"
 #include "sounddevice.h"
 
-// 0x4f1300 jmp thunk and 0x4f1310 initialiser for g_twoPi (0x6e4808): see maths.h
+// 0x4f1300 jmp thunk and 0x4f1310 initialiser for TWOPI (0x6e4808): see maths.h
 
 // IID_IDirectSoundNotify, a private copy of the GUID.
 // GLOBAL: LEGORACERS2 0x5382c8

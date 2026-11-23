@@ -15,7 +15,7 @@
 // Unit 0x404a30 - 0x405f50: the second half of cLegoUniqueBlocks (uniquebricks.cpp is the first): it loads
 // the models of the bricks, makes the turned copies and works out each copy's bounding box and its
 // offset from the grid. 0x404a20 (jmp thunk) / 0x404a30 is the maths.h 2 pi initialiser (not
-// annotated; the g_twoPi copy at 0x553a4c). 0x405f40 onward are the initialisers of the next unit.
+// annotated; the TWOPI copy at 0x553a4c). 0x405f40 onward are the initialisers of the next unit.
 
 // One word per brick: bit 0 = used, bit n = used turned by n quarter turns; 0xf = all.
 // GLOBAL: LEGORACERS2 0x553a50

@@ -7,7 +7,7 @@
 
 #include "gameview.h"
 
-// The unit starts with maths.h's g_twoPi initialiser (0x40a870 jmp -> 0x40a880, not annotated),
+// The unit starts with maths.h's TWOPI initialiser (0x40a870 jmp -> 0x40a880, not annotated),
 // followed by compiler-generated initialisers of derived constants and of a static String24
 // ("noname", 0x40a900), not reproduced.
 

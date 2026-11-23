@@ -5,7 +5,7 @@
 #include "memmanager.h"
 
 // Compilation unit 0x4f6820 - 0x4f6dd0: one track of the animation master (cAnimPlayer, anmcache.h).
-// 0x4f6820 (jmp thunk) / 0x4f6830: dynamic initialiser of this unit's copy of g_twoPi (0x6e4ea0),
+// 0x4f6820 (jmp thunk) / 0x4f6830: dynamic initialiser of this unit's copy of TWOPI (0x6e4ea0),
 // from maths.h. Not annotated.
 
 // A vector built by an inline constructor (the original keeps the temporary's stores).

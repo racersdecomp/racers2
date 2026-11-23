@@ -1,7 +1,7 @@
 // Material render-state lists and the material builders.
 //
 // Compilation unit: starts at 0x4e1930 (jmp thunk -> 0x4e1940, the compiler-generated dynamic
-// initialiser of the unit's g_twoPi) and ends at 0x4e6380; the next unit's initialiser is at
+// initialiser of the unit's TWOPI) and ends at 0x4e6380; the next unit's initialiser is at
 // 0x4e6390. The methods of the display class (cDisplay: 0x4e1e60 - 0x4e1fa0, 0x4e1f20 - 0x4e1f80,
 // 0x4e24f0, 0x4e5f90, 0x4e6380) and of the material list that lives at cDisplay+0x25148
 // (cMaterialList) are interleaved.

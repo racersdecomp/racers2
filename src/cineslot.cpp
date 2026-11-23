@@ -15,7 +15,7 @@ static const float c_cinePi = 3.1415927f;
 
 #include <math.h>
 
-// 0x45c490 (jmp thunk) / 0x45c4a0: dynamic initialiser of this unit's copy of g_twoPi, from
+// 0x45c490 (jmp thunk) / 0x45c4a0: dynamic initialiser of this unit's copy of TWOPI, from
 // maths.h. Not annotated. The jmp thunk + initialiser pairs that follow (0x45c4b0 ... 0x45c820)
 // initialise the globals below, in order.
 

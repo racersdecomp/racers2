@@ -18,7 +18,7 @@ extern const float g_fwGravity; // firework.cpp (0x532efc)
 
 
 // Compilation unit 0x4ce3a0 - 0x4d0b40. 0x4ce3a0 (jmp thunk) / 0x4ce3b0: compiler-generated dynamic
-// initialiser of this unit's copy of g_twoPi, from maths.h (0x67b6f4). Not annotated.
+// initialiser of this unit's copy of TWOPI, from maths.h (0x67b6f4). Not annotated.
 // 0x4cfe00 (jmp thunk) / 0x4cfe10 is the static initialiser of g_waterFallFactory and 0x4d0ae0 /
 // 0x4d0af0 that of g_steamPointFactory.
 

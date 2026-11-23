@@ -13,7 +13,7 @@
 // LIBRARY: LEGORACERS2 0x51a038
 // __ftol
 
-// 0x4b7b60 / 0x4b7b70: dynamic initialiser of this unit's copy of g_twoPi (0x679d38, maths.h).
+// 0x4b7b60 / 0x4b7b70: dynamic initialiser of this unit's copy of TWOPI (0x679d38, maths.h).
 
 // FUNCTION: LEGORACERS2 0x4b7b80
 cController::cController(int p_record)

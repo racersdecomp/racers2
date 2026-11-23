@@ -18,7 +18,7 @@ extern const float g_unk0x535d00;
 extern const float g_unk0x535d04;
 
 // 0x4b2d10 (jmp thunk) / 0x4b2d20: compiler-generated dynamic initialiser of this unit's copy of
-// g_twoPi (0x655220), from maths.h. Not annotated.
+// TWOPI (0x655220), from maths.h. Not annotated.
 
 // 0x4b2d30 - 0x4b2db0: compiler-generated dynamic initialiser of g_overlayManager (0x4b2d30
 // calls 0x4b2d40, which builds the description and calls the constructor, and 0x4b2da0, which

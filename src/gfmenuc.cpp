@@ -17,7 +17,7 @@ static const float c_pi = 3.1415927f;
 
 
 // Compilation unit 0x4120c0 - 0x4131b0. 0x4120c0 / 0x4120d0 is the maths.h initialiser of this
-// unit's g_twoPi (0x55e638); the other dynamic initialisers below each build one of the layout
+// unit's TWOPI (0x55e638); the other dynamic initialisers below each build one of the layout
 // constants of the ring (a pair of floats as an sVec2, or one float).
 
 extern const float g_unk0x52f3bc; // 0.01 (shared pool, defined in stubs_v7.cpp)

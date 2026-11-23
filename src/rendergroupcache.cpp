@@ -16,7 +16,7 @@ static const float c_pi = 3.1415927f;
 #include "texture.h"
 #include "watercourse.h"
 
-// The unit starts with the maths.h 2 pi initialiser (0x4bd5d0/0x4bd5e0, g_twoPi at 0x67a3cc).
+// The unit starts with the maths.h 2 pi initialiser (0x4bd5d0/0x4bd5e0, TWOPI at 0x67a3cc).
 
 // FUNCTION: LEGORACERS2 0x4bd5f0
 void cRenderGroupCache::FUN_004bd5f0(int p_tableSize, int p_capacity, int p_shift, int p_unk0x10)

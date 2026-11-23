@@ -9,7 +9,7 @@
 
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
 
-// Compiler-generated: the maths.h 2 pi initialiser (0x46fab0/0x46fac0, g_twoPi at 0x571c68).
+// Compiler-generated: the maths.h 2 pi initialiser (0x46fab0/0x46fac0, TWOPI at 0x571c68).
 
 // FUNCTION: LEGORACERS2 0x46fb50
 void cEffectCameraShaker::Update(float p_time)
