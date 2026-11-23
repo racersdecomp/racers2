@@ -147,7 +147,6 @@ movierenderer.cpp
 movieplayer.cpp
 factoryrefs.cpp
 app.cpp
-gmworld.cpp
 ctlutil.cpp
 wxlist.cpp
 mtype.cpp
