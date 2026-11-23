@@ -102,11 +102,11 @@ int cInputManager::VTable0x04()
 	m_mouse->m_active = 1;
 
 	int i = 0;
-	cInputDevice* pad = ((cInputManager*) gpInputSystem)->VTable0x10(0, 3);
+	cInputDevice* pad = ((cInputManager*) gpInputSystem)->VTable0x10(0, tJoystick);
 	while (pad != 0) {
 		pad->m_active = 1;
 		i++;
-		pad = ((cInputManager*) gpInputSystem)->VTable0x10(i, 3);
+		pad = ((cInputManager*) gpInputSystem)->VTable0x10(i, tJoystick);
 	}
 
 	FUN_004af130();
@@ -194,7 +194,7 @@ void cInputManager::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x4af1a0
-cInputDevice* cInputManager::VTable0x10(int p_index, int p_type)
+cInputDevice* cInputManager::VTable0x10(int p_index, eDeviceType p_type)
 {
 	int n = 0;
 	for (unsigned int i = 0; i < m_numDevices; i++) {

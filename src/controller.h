@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include <mmsystem.h>
+#include "inputdevice.h"
 
 // Controller input recording / playback (0x4b7b60 - 0x4b93b0). One cController per input
 // owner (a racer, the camera, ...) samples its bindings once per game frame into a 0x4000-frame
@@ -35,7 +36,7 @@ struct sControllerBinding {
 	{
 		m_target = 3;
 		m_targetIndex = 0;
-		m_deviceType = 1;
+		m_deviceType = tKeyboard;
 		m_deviceId = 0;
 		m_inputType = 6;
 		m_inputIndex = 0;
@@ -43,7 +44,7 @@ struct sControllerBinding {
 
 	int m_target;      // 0x00 0: axis, 1: axis (negative key), 2: axis (positive key), 3/4: button
 	int m_targetIndex; // 0x04 axis or button number
-	int m_deviceType;  // 0x08 1: manager device 0x5c, 2: manager device 0x60, 3: input manager device
+	eDeviceType m_deviceType; // 0x08 keyboard: manager device 0x5c, mouse: 0x60, joystick: input manager device
 	int m_deviceId;    // 0x0c
 	int m_inputType;   // 0x10 0 - 5: analogue (device vtable +0x0c), 6 - 7: digital (vtable +0x08)
 	int m_inputIndex;  // 0x14
@@ -71,7 +72,7 @@ public:
 	virtual int VTable0x04();
 	virtual void VTable0x08();
 	virtual void VTable0x0c();                                                   // poll
-	virtual cControllerInputDevice* VTable0x10(int p_id, int p_type);            // find device
+	virtual cControllerInputDevice* VTable0x10(int p_id, eDeviceType p_type);          // find device
 };
 
 class cController;

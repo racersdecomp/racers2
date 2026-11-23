@@ -113,7 +113,7 @@ _AMMediaType* __stdcall CreateMediaType(const _AMMediaType*)
 	return 0;
 }
 
-// autostub: ?FUN_00473140@@YAPBUDIEFFECT@@HMMM@Z - 0x473140 is annotated at third_party/strmbase/library_folds.txt:95
+// autostub: ?FUN_00473140@@YAPBUDIEFFECT@@HMMM@Z - 0x473140 is annotated at third_party/strmbase/library_folds.txt:96
 const DIEFFECT* FUN_00473140(int, float, float, float)
 {
 	return 0;

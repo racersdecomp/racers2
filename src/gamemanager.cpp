@@ -83,7 +83,7 @@ void cGameManager::InitialiseGameData()
 	}
 
 	for (int k = 0; k < 2; k++) {
-		SetDefaultControllerMappings(&m_unk0x1e4[k], 1, k);
+		SetDefaultControllerMappings(&m_unk0x1e4[k], tKeyboard, k);
 	}
 
 	m_unk0x350.UnlockWorld(0);
@@ -177,7 +177,7 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 	event.FUN_inline_Init(m_mode, m_unk0x00);
 	int i = 0;
 
-	if (m_mode == 3) {
+	if (m_mode == tJoystick) {
 		event.m_unk0x00 = 0;
 		event.m_unk0x04 = 0;
 		event.m_unk0x10 = m_unk0x08 ? 3 : 0;
@@ -210,7 +210,7 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 	}
 
 	int* pair = &m_unk0x1c[0][0];
-	if (m_mode != 1) {
+	if (m_mode != tKeyboard) {
 		pair = &m_unk0x64[0][0];
 	}
 
@@ -236,10 +236,10 @@ void sControllerConfig::MapController(cControlSink* p_sink)
 	} while (i < 9);
 
 	unsigned char value;
-	if (m_mode == 1) {
+	if (m_mode == tKeyboard) {
 		value = 1;
 	}
-	else if (m_mode == 3) {
+	else if (m_mode == tJoystick) {
 		value = 8;
 	}
 
