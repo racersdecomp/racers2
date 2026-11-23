@@ -135,7 +135,8 @@ cWorldSnow::cWorldSnow(sWorldSnowDesc* p_desc, cObject* p_owner) : m_flakes(0), 
 // FUNCTION: LEGORACERS2 0x46d880
 void sSnowSlot::FUN_0046d880(float p_aspect)
 {
-	float size = (FUN_inline_Rand() - 1.0f) * 0.03f + 0.05f;
+	float rnd = FUN_inline_Rand();
+	float size = (rnd - 1.0f) * 0.03f + 0.05f;
 	float y = FUN_0046d7f0();
 	float x = FUN_0046d7f0();
 	m_sprite->SetPosition(&sVec2(x, y));

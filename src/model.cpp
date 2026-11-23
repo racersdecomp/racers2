@@ -59,6 +59,7 @@ static inline sUnk0x08* FUN_inline_FindLayerM(cRenderGroup* p_mesh, int p_id)
 // FUNCTION: LEGORACERS2 0x4a7250
 void cModel::Render(cRenderObject* p_inst)
 {
+	Vector pos;
 	cUnk0x48View* inst = (cUnk0x48View*) p_inst;
 	inst->m_unk0xb4.m_visible = FUN_inline_IsVisible(m_radius, &inst->m_pos);
 
@@ -94,7 +95,7 @@ void cModel::Render(cRenderObject* p_inst)
 
 		if (offset) {
 			for (; mesh < end; mesh++, offset++) {
-				Vector pos = inst->FUN_inline_Offset(offset);
+				pos = inst->FUN_inline_Offset(offset);
 				int light = ((cRenderer*) gpRenderer)->FUN_004bdf30(gpCurrentCamera->GetZOrder(&pos));
 				((cRenderer*) gpRenderer)->m_unk0x7c->VTable0x00(0, p_inst, mesh, light);
 			}
