@@ -127,13 +127,16 @@ void cDisplay::FUN_004d8950(const sTextureSource* p_src, sTextureSource* p_dst)
 	}
 
 	int level;
+	int stepX;
+	int stepY;
+	unsigned int y;
 	if (p_src->m_bpp == 8) {
 		for (level = 0; level < levels; level++) {
 			unsigned char* dst = (unsigned char*) FUN_inline_TexLevel(p_dst, level);
 			unsigned char* src = (unsigned char*) FUN_inline_TexLevel(p_src, level);
-			int stepX = (FUN_inline_TexWidth(p_src, level) << 16) / FUN_inline_TexWidth(p_dst, level);
-			int stepY = (FUN_inline_TexHeight(p_src, level) << 16) / FUN_inline_TexHeight(p_dst, level);
-			unsigned int y = 0;
+			stepX = (FUN_inline_TexWidth(p_src, level) << 16) / FUN_inline_TexWidth(p_dst, level);
+			stepY = (FUN_inline_TexHeight(p_src, level) << 16) / FUN_inline_TexHeight(p_dst, level);
+			y = 0;
 			for (int rows = FUN_inline_TexHeight(p_dst, level); rows > 0; rows--) {
 				unsigned char* line = src + FUN_inline_TexWidth(p_src, level) * (y >> 16);
 				unsigned int x = 0;
@@ -150,9 +153,9 @@ void cDisplay::FUN_004d8950(const sTextureSource* p_src, sTextureSource* p_dst)
 		for (level = 0; level < levels; level++) {
 			unsigned int* dst = (unsigned int*) FUN_inline_TexLevel(p_dst, level);
 			unsigned int* src = (unsigned int*) FUN_inline_TexLevel(p_src, level);
-			int stepX = (FUN_inline_TexWidth(p_src, level) << 16) / FUN_inline_TexWidth(p_dst, level);
-			int stepY = (FUN_inline_TexHeight(p_src, level) << 16) / FUN_inline_TexHeight(p_dst, level);
-			unsigned int y = 0;
+			stepX = (FUN_inline_TexWidth(p_src, level) << 16) / FUN_inline_TexWidth(p_dst, level);
+			stepY = (FUN_inline_TexHeight(p_src, level) << 16) / FUN_inline_TexHeight(p_dst, level);
+			y = 0;
 			for (int rows = FUN_inline_TexHeight(p_dst, level); rows > 0; rows--) {
 				unsigned int* line = src + FUN_inline_TexWidth(p_src, level) * (y >> 16);
 				unsigned int x = 0;

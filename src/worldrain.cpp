@@ -862,7 +862,9 @@ void cWorldRain::SetupRainDrops()
 		m_outside = ((int*) g_unk0x67bafc)[3] != 1;
 	}
 	if (m_outside == 1) {
-		m_outside = g_unk0x5544bc->IsOutsideAllAreas(m_owner);
+		cReverbAreaManager* areas = g_unk0x5544bc;
+		cCamera* owner = m_owner;
+		m_outside = areas->IsOutsideAllAreas(owner);
 	}
 
 	m_intensity = (m_outside == 0) ? 0.0f : 1.0f;

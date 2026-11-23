@@ -433,8 +433,8 @@ int sHullHits::FUN_0050bea0(sHullVertex* p_a, sHullVertex* p_b)
 	for (; n > 0; n--, t++) {
 		sHullVertex** v = (*t)->m_verts;
 		int j;
-		for (j = 0; j < 3; j++) {
-			if (v[j] == p_a || v[j] == p_b) {
+		for (j = 0; j < 3; j++, v++) {
+			if (*v == p_a || *v == p_b) {
 				return m_numA - n;
 			}
 		}
