@@ -1,6 +1,5 @@
-// The unit has its own gamestatics copies below (orig names, own layout): keep the header's out.
-#define GAMESTATICS_H
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "bonusarctic.h"
 
 #include "bonuspickup.h"
@@ -10,25 +9,13 @@
 #include "worldproperties.h"
 
 // Unit 0x4955e0-0x495a10. 0x4955e0/0x4955f0 are the maths.h initialiser; 0x495600/0x495610
-// (g_noName), 0x495620/0x495630 and 0x495650/0x495660 are further dynamic initialisers.
+// (NoName), 0x495620/0x495630 and 0x495650/0x495660 are further dynamic initialisers.
 
-// GLOBAL: LEGORACERS2 0x5780b8
-static String24 g_noName = String24("noname");
-
-static const float k_unk0x549278 = 0.5f;
-// GLOBAL: LEGORACERS2 0x5343d0
-static const float k_unk0x5343d0 = 0.25f;
 // GLOBAL: LEGORACERS2 0x5343d4
 static const float k_unk0x5343d4 = 500.0f;
 
 // GLOBAL: LEGORACERS2 0x5343d8
 static const float k_unk0x5343d8 = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x5780a8
-static float g_unk0x5780a8 = 1.0f / k_unk0x549278;
-
-// GLOBAL: LEGORACERS2 0x5780ac
-static float g_unk0x5780ac = 1.0f / k_unk0x5343d0;
 
 // GLOBAL: LEGORACERS2 0x53446c
 static const float k_unk0x53446c = 8.5f;

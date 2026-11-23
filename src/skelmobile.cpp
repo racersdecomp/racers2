@@ -1,8 +1,5 @@
-// The unit's own copies of the gamestatics.h statics below carry the original's names (and so its layout order):
-// keep the header's copies out so they are not emitted twice.
-#define GAMESTATICS_H
-
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "skelmobile.h"
 
 #include "maths.h"
@@ -54,16 +51,7 @@ extern char g_unk0x553888[];
 // Compilation unit 0x452360 - 0x453320. It starts with the maths.h 2 pi initialiser
 // (0x452360 / 0x452370).
 
-// GLOBAL: LEGORACERS2 0x56f718
-String24 g_unk0x56f718 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x543558
-static const float k_unk0x543558 = 0.5f;
-
 static const float k_unk0x52f2d0 = 1.0f;
-
-// GLOBAL: LEGORACERS2 0x531e1c
-static const float k_unk0x531e1c = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x531e20
 static const float k_unk0x531e20 = 0.8f;
@@ -72,12 +60,6 @@ static const float k_unk0x531e20 = 0.8f;
 static const float k_unk0x531e24 = 0.25f;
 
 static const float k_unk0x52f440 = 3.0f;
-
-// GLOBAL: LEGORACERS2 0x56f704
-float g_unk0x56f704 = 1.0f / k_unk0x543558;
-
-// GLOBAL: LEGORACERS2 0x56f70c
-float g_unk0x56f70c = 1.0f / k_unk0x531e1c;
 
 // GLOBAL: LEGORACERS2 0x56f708
 float g_unk0x56f708 = k_unk0x531e20 * 3.0f - k_unk0x531e20;

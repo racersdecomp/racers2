@@ -1,13 +1,10 @@
-// The unit's own copies of the gamestatics.h statics below carry the original's names (and so its layout order):
-// keep the header's copies out so they are not emitted twice.
-#define GAMESTATICS_H
-
 // This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
 // GLOBAL: LEGORACERS2 0x533f48
 static const float c_pickupPi = 3.1415927f;
 #define LR2_UNIT_PI c_pickupPi
 
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "pickupmanager.h"
 
 #include "checkpoint.h"
@@ -33,13 +30,11 @@ inline void cPickupItem::FUN_004814f0() { ((cLegoWeapon*) this)->FUN_004814f0();
 inline void cPickupWeaponUser::SetStatus(int p_a) { ((cWeaponPickup*) this)->SetStatus(p_a); }
 inline void cPickupWeaponUser::FUN_00489850() { ((cWeaponPickup*) this)->FUN_00489850(); }
 
-// Static initialisers: 0x48fd40 (2 pi, from maths.h), 0x48fd60 (g_noname2), 0x48fd80 / 0x48fdb0
+// Static initialisers: 0x48fd40 (2 pi, from maths.h), 0x48fd60 (NoName), 0x48fd80 / 0x48fdb0
 // (float globals). The jmp thunks in front of them are compiler generated.
 
 // Unit-local constants (.rdata). 0x533f4c / 0x533f50 hold speedconv.h's 2.2374 and 3.6, which this unit's
 // remaining functions do not need.
-// GLOBAL: LEGORACERS2 0x533f54
-const float c_unk0x533f54 = 0.25f;
 
 // Pickup type weights (percent) per race position (row) and type (column), for 7 or more racers,
 // 5 - 6 racers and fewer.
@@ -89,18 +84,6 @@ struct sPickupUv {
 	float m_u;
 	float m_v;
 };
-
-// GLOBAL: LEGORACERS2 0x548f58
-const float c_unk0x548f58 = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x576f38
-String24 g_noname2 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x576f28
-float g_unk0x576f28 = 1.0f / c_unk0x548f58;
-
-// GLOBAL: LEGORACERS2 0x576f2c
-float g_unk0x576f2c = 1.0f / c_unk0x533f54;
 
 // FUNCTION: LEGORACERS2 0x48fdd0
 cWeaponsManager::cWeaponsManager(sObjectDesc* p_desc) : cObject(7, p_desc, 0), m_count(0), m_pairCount(0), m_unk0x394(0)

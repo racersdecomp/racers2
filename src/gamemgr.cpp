@@ -38,7 +38,7 @@ inline void cGmObj0xb8::LoadingComplete() { ((cNetworkControl*) this)->LoadingCo
 
 
 // Unit 0x406dd0 - 0x40a870. Compiler-generated static initialisers, in order: 0x406dd0/0x406de0
-// (maths.h 2 pi, pi at 0x52f510), 0x406e00, 0x406e30, 0x406e60 (g_unk0x55e0f0), 0x406e80, 0x406eb0,
+// (maths.h 2 pi, pi at 0x52f510), 0x406e00, 0x406e30, 0x406e60 (NoName), 0x406e80, 0x406eb0,
 // 0x406ed0/0x406ee0 (the description of the manager), 0x406f40 (constructs the manager and
 // registers its destructor) and 0x406f80/0x406f90.
 
@@ -61,11 +61,7 @@ const float g_unk0x52f520 = 0.25f;
 // GLOBAL: LEGORACERS2 0x55dfd8
 const float g_gmInvQ = 1.0f / g_unk0x52f520;
 
-// GLOBAL: LEGORACERS2 0x55e0f0
-String24 g_unk0x55e0f0 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x53e3b8
-float g_unk0x53e3b8 = 0.5f;
+#include "gamestatics.h"
 
 // Initialised pointers into the manager (+0x130 settings, +0x80ec game state).
 // GLOBAL: LEGORACERS2 0x53e3bc
@@ -96,15 +92,6 @@ static char g_unk0x53e474[] = "SOFTWARE\\LEGO media\\games\\LEGO Racers 2";
 static char g_unk0x53e49c[] = "moviespath";
 // GLOBAL: LEGORACERS2 0x53e4a8
 static char g_unk0x53e4a8[] = "CDpath";
-
-// GLOBAL: LEGORACERS2 0x55dfdc
-float g_unk0x55dfdc = 1.0f / g_unk0x53e3b8;
-
-// GLOBAL: LEGORACERS2 0x52f524
-const float g_unk0x52f524 = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x55e0e4
-const float g_unk0x55e0e4 = 1.0f / g_unk0x52f524;
 
 // The manager's description is built in a stack temporary and then copied (13 dwords) into the
 // global: a by-value helper returning a named local.

@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "unk0x684.h"
 
 #include "maths.h"
@@ -9,27 +10,6 @@
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
 
 // Compiler-generated: the maths.h 2 pi initialiser (0x46fab0/0x46fac0, g_twoPi at 0x571c68).
-
-// 0x46fad0 / 0x46fae0 is the initialiser of the String24 "noname" at 0x571c70; 0x46faf0 / 0x46fb00
-// and 0x46fb20 / 0x46fb30 initialise the floats at 0x571c60 and 0x571c64.
-// GLOBAL: LEGORACERS2 0x571c70
-String24 g_unk0x571c70 = String24("noname");
-
-// Divided at start-up from this unit's half (.data) / quarter (.rdata), so the inverse lives in .bss
-// (the gamestatics.h pattern, D15).
-// GLOBAL: LEGORACERS2 0x5473a4
-float g_unk0x5473a4 = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x571c60
-float g_unk0x571c60 = 1.0f / g_unk0x5473a4;
-
-// Divided at start-up from this unit's half (.data) / quarter (.rdata), so the inverse lives in .bss
-// (the gamestatics.h pattern, D15).
-// GLOBAL: LEGORACERS2 0x532c3c
-extern const float g_unk0x532c3c = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x571c64
-float g_unk0x571c64 = 1.0f / g_unk0x532c3c;
 
 // FUNCTION: LEGORACERS2 0x46fb50
 void cEffectCameraShaker::Update(float p_time)

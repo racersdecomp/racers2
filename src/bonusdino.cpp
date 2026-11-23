@@ -1,26 +1,12 @@
-// The unit has its own gamestatics copies below (orig names, own layout): keep the header's out.
-#define GAMESTATICS_H
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "bonusdino.h"
 
 #include "maths.h"
 #include "model.h"
 
 // Unit 0x4953e0-0x4955e0. 0x4953e0/0x4953f0 are the maths.h initialiser; 0x495400/0x495410
-// (g_noName), 0x495420/0x495430 and 0x495450/0x495460 are further dynamic initialisers.
-
-// GLOBAL: LEGORACERS2 0x578090
-static String24 g_noName = String24("noname");
-
-static const float k_unk0x549278 = 0.5f;
-// GLOBAL: LEGORACERS2 0x534330
-static const float k_unk0x534330 = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x578080
-static float g_unk0x578080 = 1.0f / k_unk0x549278;
-
-// GLOBAL: LEGORACERS2 0x578084
-static float g_unk0x578084 = 1.0f / k_unk0x534330;
+// (NoName), 0x495420/0x495430 and 0x495450/0x495460 are further dynamic initialisers.
 
 // FUNCTION: LEGORACERS2 0x495480
 cAdventurersBonusGame::cAdventurersBonusGame()

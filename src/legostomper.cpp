@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "legostomper.h"
 
 #include "flare.h"
@@ -11,23 +12,6 @@
 // Static initialisers: 0x4919d0 (2 pi, maths.h), 0x4919f0 (name), 0x491a10 / 0x491a40 (floats),
 // 0x4933d0 (the factory). 0x493160 - 0x493230 are the (empty) destructors of the fourteen static
 // sound descriptions in the slot 4 function; 0x493420 / 0x493430 / 0x493440 are compiler thunks.
-
-// GLOBAL: LEGORACERS2 0x577df8
-String24 g_stomperNoName = String24("noname");
-
-// The half (.data) and quarter (.rdata) the two inverses are divided at start-up from (0x491a10 / 0x491a40:
-// `fld 1.0; fdiv [x]; fstp`), so the inverses live in .bss (the gamestatics.h pattern, D15).
-// GLOBAL: LEGORACERS2 0x5490e8
-float g_stomperHalf = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x5341e8
-extern const float g_stomperQuarter = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x577510
-float g_stomperHalfInv = 1.0f / g_stomperHalf;
-
-// GLOBAL: LEGORACERS2 0x577980
-float g_stomperQuarterInv = 1.0f / g_stomperQuarter;
 
 // Defined further down, where the original has its initialiser 0x4933d0: its name string follows the
 // strings of the functions before it (D14).

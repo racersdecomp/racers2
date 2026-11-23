@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "bonuspickup.h"
 #include "descinit.h"
 
@@ -22,13 +23,6 @@ static const float c_pi = 3.1415927f;
 // below (not annotated). 0x495b90 + 0x495ba0 is the dynamic initialiser of myGenMobInit.
 
 // The description of the pickup's child objects (the model name is set when it is used).
-// GLOBAL: LEGORACERS2 0x5781d8
-static String24 g_noName = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x549330
-static const float k_unk0x549330 = 0.5f;
-// GLOBAL: LEGORACERS2 0x53447c
-static const float k_unk0x53447c = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x534480
 static const float k_unk0x534480 = 0.75f;
@@ -41,12 +35,6 @@ static const float k_unk0x534488 = 1.0f;
 
 // GLOBAL: LEGORACERS2 0x53448c
 static const float k_unk0x53448c = 3.0f;
-
-// GLOBAL: LEGORACERS2 0x5780d4
-static float g_unk0x5780d4 = 1.0f / k_unk0x549330;
-
-// GLOBAL: LEGORACERS2 0x5780d8
-static float g_unk0x5780d8 = 1.0f / k_unk0x53447c;
 
 // GLOBAL: LEGORACERS2 0x5781f0
 static float g_unk0x5781f0 = 1.0f / k_unk0x534480;

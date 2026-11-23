@@ -1,5 +1,6 @@
 // fxclients.h before effectsmanager.h: the original flushes sFxPool::FUN_00473b30 after cBoulderObject's inlines.
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "fxclients.h"
 #include "effectsmanager.h"
 
@@ -137,21 +138,8 @@ public:
 };
 
 // Own-unit constants.
-// GLOBAL: LEGORACERS2 0x532d64
-const float c_unk0x532d64 = 0.25f;
-// GLOBAL: LEGORACERS2 0x547488
-const float c_unk0x547488 = 0.5f;
 
 // Compiler-generated: the maths.h 2 pi initialiser pair (0x473150 thunk, 0x473160).
-
-// GLOBAL: LEGORACERS2 0x571e48
-String24 g_unk0x571e48 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x571ca8
-float g_unk0x571ca8 = 1.0f / c_unk0x547488;
-
-// GLOBAL: LEGORACERS2 0x571cb0
-float g_unk0x571cb0 = 1.0f / c_unk0x532d64;
 
 // FUNCTION: LEGORACERS2 0x4731f0
 cExplosionManager::cExplosionManager()

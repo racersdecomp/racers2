@@ -1,12 +1,10 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "gameprogress.h"
 #include "scripttrigger.h"
 
-// Static initialisers: 0x47e7e0 (2 pi, maths.h), 0x47e800 (g_unk0x572d40), 0x47e820, 0x47e850,
+// Static initialisers: 0x47e7e0 (2 pi, maths.h), 0x47e800 (NoName), 0x47e820, 0x47e850,
 // 0x47e880 and 0x47e8b0 (the derived floats below), 0x47ede0 (the factory).
-
-// GLOBAL: LEGORACERS2 0x53324c
-const float g_unk0x53324c = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x533250
 const float g_unk0x533250 = 0.8f;
@@ -20,27 +18,11 @@ const float g_unk0x533258 = 3.0f;
 // GLOBAL: LEGORACERS2 0x53325c
 const float g_unk0x53325c = 3.0f;
 
-// GLOBAL: LEGORACERS2 0x548688
-float g_unk0x548688 = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x572d40
-String24 g_unk0x572d40 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x572d14
-float g_unk0x572d14
-	= 1.0f / g_unk0x548688;
-
-// GLOBAL: LEGORACERS2 0x572d1c
-float g_unk0x572d1c
-	= 1.0f / g_unk0x53324c;
-
 // GLOBAL: LEGORACERS2 0x572d18
-float g_unk0x572d18
-	= g_unk0x533250 * 3.0f - g_unk0x533250;
+float g_unk0x572d18 = g_unk0x533250 * 3.0f - g_unk0x533250;
 
 // GLOBAL: LEGORACERS2 0x572d10
-float g_unk0x572d10
-	= 1.0f / g_unk0x533254;
+float g_unk0x572d10 = 1.0f / g_unk0x533254;
 
 // FUNCTION: LEGORACERS2 0x47e8d0
 cScriptTrigger::cScriptTrigger(sScriptTriggerDesc* p_desc)

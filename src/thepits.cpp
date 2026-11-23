@@ -1,27 +1,14 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "thepits.h"
 #include "generalmobile.h"
 
 #include "maths.h"
 
-// Unit 0x451a90 - 0x451cb0. Static initialisers in order: 2 pi (0x451a90/0x451aa0), g_unk0x56f6c0
-// (0x451ab0/0x451ac0), g_unk0x56f6b4 (0x451ad0/0x451ae0), g_unk0x56f6b8 (0x451b00/0x451b10) and
+// Unit 0x451a90 - 0x451cb0. Static initialisers in order: 2 pi (0x451a90/0x451aa0), NoName
+// (0x451ab0/0x451ac0), MF_IntoRunBlend (0x451ad0/0x451ae0), MF_BuilderAnimBlend (0x451b00/0x451b10) and
 // the factory (0x451c30/0x451c40). 0x451ca0 is the compiler's this-adjusting thunk for the
 // destructor in the cUnk0x54 vtable.
-
-// GLOBAL: LEGORACERS2 0x543504
-const float g_unk0x543504 = 0.5f;
-// GLOBAL: LEGORACERS2 0x531c9c
-const float g_unk0x531c9c = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x56f6c0
-String24 g_unk0x56f6c0 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x56f6b4
-float g_unk0x56f6b4 = 1.0f / g_unk0x543504;
-
-// GLOBAL: LEGORACERS2 0x56f6b8
-float g_unk0x56f6b8 = 1.0f / g_unk0x531c9c;
 
 // FUNCTION: LEGORACERS2 0x451b30
 cThePits::cThePits(sObjectDesc* p_desc)

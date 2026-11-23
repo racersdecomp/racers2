@@ -1,26 +1,13 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "legoterrain.h"
 
 #include "maths.h"
 
 
-// Unit 0x44b0d0 - 0x44b250. Static initialisers in order: 2 pi (0x44b0d0/0x44b0e0), g_unk0x56ec78
-// (0x44b0f0/0x44b100), g_unk0x56ec6c (0x44b110/0x44b120), g_unk0x56ec70 (0x44b140/0x44b150) and the
+// Unit 0x44b0d0 - 0x44b250. Static initialisers in order: 2 pi (0x44b0d0/0x44b0e0), NoName
+// (0x44b0f0/0x44b100), MF_IntoRunBlend (0x44b110/0x44b120), MF_BuilderAnimBlend (0x44b140/0x44b150) and the
 // factory (0x44b1f0/0x44b200).
-
-// GLOBAL: LEGORACERS2 0x542edc
-const float g_unk0x542edc = 0.5f;
-// GLOBAL: LEGORACERS2 0x53196c
-const float g_unk0x53196c = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x56ec78
-String24 g_unk0x56ec78 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x56ec6c
-float g_unk0x56ec6c = 1.0f / g_unk0x542edc;
-
-// GLOBAL: LEGORACERS2 0x56ec70
-float g_unk0x56ec70 = 1.0f / g_unk0x53196c;
 
 // FUNCTION: LEGORACERS2 0x44b170
 cLegoTerrain::cLegoTerrain(sObjectDesc* p_desc)

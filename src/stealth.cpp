@@ -3,6 +3,7 @@
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "pickupmanager.h"
 #include "stealth.h"
 
@@ -37,20 +38,6 @@ const sStealthKey g_unk0x533d60[8] = {
 	{1.0f, 0.833f},
 	{0.9f, 1.0f},
 };
-// GLOBAL: LEGORACERS2 0x533d54
-const float g_unk0x533d54 = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x548dfc
-float g_unk0x548dfc = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x576908
-String24 g_unk0x576908 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x5766dc
-float g_unk0x5766dc = 1.0f / g_unk0x548dfc;
-
-// GLOBAL: LEGORACERS2 0x576760
-float g_unk0x576760 = 1.0f / g_unk0x533d54;
 
 // GLOBAL: LEGORACERS2 0x576920
 float g_unk0x576920 = 1.0f / g_unk0x533d58;

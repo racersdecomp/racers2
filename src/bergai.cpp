@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "bergai.h"
 #include "descinit.h"
 #include "maths.h"
@@ -7,22 +8,10 @@
 // ("noname"), 0x43de10/0x43de20, 0x43de40/0x43de50, 0x43de70/0x43de80, 0x43dea0/0x43deb0 (the
 // derived constants below), 0x43ded0/0x43dee0 (the Berg's description BergInitSkel, descinit.h).
 
-// This unit's copy of the shared header's "noname" name (the PS2 header static NoName).
-// GLOBAL: LEGORACERS2 0x56cfc0
-static String24 g_noName = String24("noname");
-
 // Per-unit constants (loaded from this unit's .rdata, not folded).
-// GLOBAL: LEGORACERS2 0x542294
-static const float g_half = 0.5f;
 // The object's own name, an array of this unit (the pooled literal belongs to aicontroller.cpp, D14).
 // GLOBAL: LEGORACERS2 0x542298
 char g_unk0x542298[] = "cBergAIObject";
-// GLOBAL: LEGORACERS2 0x56cfac
-static float g_invHalf = 1.0f / g_half; // 0x56cfac
-// GLOBAL: LEGORACERS2 0x531304
-const float g_unk0x531304 = 0.25f;
-// GLOBAL: LEGORACERS2 0x56cfb4
-static float g_invQuarter = 1.0f / g_unk0x531304; // 0x56cfb4
 // GLOBAL: LEGORACERS2 0x531308
 const float g_unk0x531308 = 0.8f;
 static float g_unkBlend = g_unk0x531308 * 3.0f - g_unk0x531308; // 0x56cfb0

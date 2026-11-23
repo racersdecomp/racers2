@@ -1,6 +1,3 @@
-// This unit's 0.25 constant (g_unk0x5327ac below) is gamestatics.h's g_unkQuarter copy.
-#define LR2_UNIT_QUARTER g_unk0x5327ac
-
 #include "speedconv.h"
 #include "carbuilderscreen.h"
 #include "gamestatics.h"
@@ -93,8 +90,6 @@ struct sCbRgbaInit {
 };
 
 // Constants of this unit (.rdata, loaded rather than folded).
-// GLOBAL: LEGORACERS2 0x5327ac
-const float g_unk0x5327ac = 0.25f;
 // GLOBAL: LEGORACERS2 0x5327b0
 const float g_unk0x5327b0 = 0.015f;
 // GLOBAL: LEGORACERS2 0x5327b4

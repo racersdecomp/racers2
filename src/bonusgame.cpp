@@ -1,13 +1,10 @@
-// The unit's own copies of the gamestatics.h statics below carry the original's names (and so its layout order):
-// keep the header's copies out so they are not emitted twice.
-#define GAMESTATICS_H
-
 // This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
 // GLOBAL: LEGORACERS2 0x534540
 static const float c_unk0x534540 = 3.1415927f;
 #define LR2_UNIT_PI c_unk0x534540
 
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "bonusgame.h"
 
 #include "bonusarctic.h"
@@ -33,8 +30,6 @@ inline int* cBonusConfig::GetHUDPosition(int p_id)
 
 // 0x4964d0 / 0x4964e0: the maths.h 2 pi initialiser of this unit (g_twoPi copy at 0x5784b0).
 
-// GLOBAL: LEGORACERS2 0x53454c
-const float c_unk0x53454c = 0.25f;
 // GLOBAL: LEGORACERS2 0x534550
 const float c_unk0x534550 = 0.8f;
 // GLOBAL: LEGORACERS2 0x534554
@@ -56,8 +51,6 @@ const float c_unk0x534570 = 10.0f;
 
 // Tables in .data (0x549348 ...). The countdown table is indexed by the warning beeps already
 // played; its entries are the times left (seconds) at which a warning sounds.
-// GLOBAL: LEGORACERS2 0x549348
-float g_unk0x549348 = 0.5f;
 // GLOBAL: LEGORACERS2 0x54934c
 float g_unk0x54934c[] = {
 	30.0f, 25.0f, 20.0f, 15.0f, 13.0f, 11.0f, 9.0f, 7.0f, 5.0f, 4.0f, 3.0f, 2.5f, 2.0f, 1.66f, 1.33f, 1.0f, 0.75f, 0.5f,
@@ -91,12 +84,6 @@ struct sBonusColour {
 // Statics with dynamic initialisers, in the order of their initialiser functions (jmp thunk +
 // 0x496500, 0x496520, 0x496550, 0x496580, 0x4965b0, 0x4965e0, 0x496610, 0x496640, 0x496670 and
 // 0x4966a0; the thunks and initialisers are compiler-generated).
-// GLOBAL: LEGORACERS2 0x5784b8
-String24 g_unk0x5784b8 = String24("noname");
-// GLOBAL: LEGORACERS2 0x578250
-float g_unk0x578250 = 1.0f / g_unk0x549348;
-// GLOBAL: LEGORACERS2 0x5784a0
-float g_unk0x5784a0 = 1.0f / c_unk0x53454c;
 // GLOBAL: LEGORACERS2 0x578378
 float g_unk0x578378 = c_unk0x534550 * 3.0f - c_unk0x534550;
 // GLOBAL: LEGORACERS2 0x57824c

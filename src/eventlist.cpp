@@ -1,7 +1,3 @@
-// This unit's 0.25 constant and its inverse (g_unk0x5331e0 / g_unk0x572b94 below) are gamestatics.h's copies.
-#define LR2_UNIT_QUARTER g_unk0x5331e0
-#define LR2_UNIT_INVQUARTER g_unk0x572b94
-
 #include "speedconv.h"
 #include "maths.h"
 #include "gamestatics.h"
@@ -17,13 +13,7 @@
 #include <string.h>
 
 // Unit 0x47cc30 - 0x47e130. Static initialisers: 0x47cc30/0x47cc40 (2 pi, from maths.h),
-// 0x47cc50/0x47cc60 (g_noName), 0x47cc70/0x47cc80, 0x47cca0/0x47ccb0.
-
-// GLOBAL: LEGORACERS2 0x5331e0
-const float g_unk0x5331e0 = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x572b94
-float g_unk0x572b94 = 1.0f / g_unk0x5331e0;
+// 0x47cc50/0x47cc60 (NoName), 0x47cc70/0x47cc80, 0x47cca0/0x47ccb0.
 
 // GLOBAL: LEGORACERS2 0x572f28
 char g_unk0x572f28[0x40]; // 0x572f68 is the next unit's g_noName

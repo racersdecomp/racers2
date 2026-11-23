@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "unk463b60.h"
 
 #include "carbuilderentry.h"
@@ -11,29 +12,14 @@
 // 5-byte-thunk + initialiser pairs (0x463b80 ... 0x463ca0) are dynamic initialisers of the globals
 // below.
 
-// GLOBAL: LEGORACERS2 0x570d68
-static String24 g_unk0x570d68 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x545b3c
-static const float k_unk0x545b3c = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x532720
-static const float k_unk0x532720 = 0.25f;
-
 // GLOBAL: LEGORACERS2 0x532730
 static const float k_unk0x532730 = 0.9f;
-
-// GLOBAL: LEGORACERS2 0x570cf0
-static float g_unk0x570cf0 = 1.0f / k_unk0x545b3c;
-
-// GLOBAL: LEGORACERS2 0x570cf4
-static float g_unk0x570cf4 = 1.0f / k_unk0x532720;
 
 // GLOBAL: LEGORACERS2 0x570d80
 static float g_unk0x570d80 = k_unk0x532730 - 0.05f;
 
 // GLOBAL: LEGORACERS2 0x570d00
-static sUnk0x44e420Desc g_unk0x570d00(0, 5, 0, 0, 0, g_unk0x570d68);
+static sUnk0x44e420Desc g_unk0x570d00(0, 5, 0, 0, 0, NoName);
 
 // GLOBAL: LEGORACERS2 0x570cf8
 static sColor g_unk0x570cf8(0x96, 0x96, 0x96, 0xff);

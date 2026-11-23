@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "icecrystal.h"
 
 #include "maths.h"
@@ -27,26 +28,11 @@ inline Vector* cWeaponOwner::FUN_0043e9c0() { return (Vector*) ((cLegoBergRacer*
 // the globals below, 0x485ab0 -> 0x485ac0 is an empty constructor and 0x485ad0 -> 0x485ae0 fills
 // the static description at 0x5740a8 (compiler-generated, not annotated).
 
-// GLOBAL: LEGORACERS2 0x5741a8
-String24 g_unk0x5741a8 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x5489bc
-float g_unk0x5489bc = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x533738
-extern const float g_unk0x533738 = 0.25f;
-
 // GLOBAL: LEGORACERS2 0x53374c
 extern const float g_unk0x53374c = 5.0f;
 
 // GLOBAL: LEGORACERS2 0x533750
 extern const float g_unk0x533750 = 2.0f;
-
-// GLOBAL: LEGORACERS2 0x574198
-float g_unk0x574198 = 1.0f / g_unk0x5489bc;
-
-// GLOBAL: LEGORACERS2 0x5741a0
-float g_unk0x5741a0 = 1.0f / g_unk0x533738;
 
 // GLOBAL: LEGORACERS2 0x533754
 extern const float g_unk0x533754 = 0.2f;

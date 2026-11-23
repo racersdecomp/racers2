@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "shockwave.h"
 #include "objflags.h"
 
@@ -26,14 +27,6 @@ static const float c_pi = 3.1415927f;
 // The shared 0x100-entry sine table the ring uses (lazily filled by InitSineTable), defined by
 // stubs_u24.cpp until its owner is decompiled.
 
-// GLOBAL: LEGORACERS2 0x575e30
-String24 g_unk0x575e30 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x548b98
-float g_unk0x548b98 = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x533aa8
-const float g_unk0x533aa8 = 0.25f;
 // GLOBAL: LEGORACERS2 0x533aac
 const float cWeaponShockwave::m_ShockBuildTime = 3.0f;
 // GLOBAL: LEGORACERS2 0x533ab0
@@ -42,12 +35,6 @@ const float cWeaponShockwave::m_ShockFireTime = 4.0f;
 const float g_unk0x533b98 = 1.01f;
 // (0x533b9c is annotated in contactresponse.cpp)
 const float g_unk0x533b9c = 0.06666667f;
-
-// GLOBAL: LEGORACERS2 0x575ce8
-float g_unk0x575ce8 = 1.0f / g_unk0x548b98;
-
-// GLOBAL: LEGORACERS2 0x575d0c
-float g_unk0x575d0c = 1.0f / g_unk0x533aa8;
 
 // GLOBAL: LEGORACERS2 0x575cec
 float g_unk0x575cec = cWeaponShockwave::m_ShockFireTime * 0.0625f;

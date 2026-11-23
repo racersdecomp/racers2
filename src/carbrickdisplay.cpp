@@ -4,6 +4,7 @@ static const float c_carBrickPi = 3.1415927f;
 #define LR2_UNIT_PI c_carBrickPi
 
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "carbrickdisplay.h"
 #include "maths.h"
 #include "carbuilderentry.h"
@@ -17,21 +18,6 @@ static const float c_carBrickPi = 3.1415927f;
 // e.g. 0x571618 = 1.0 / the constant at 0x546f84).
 
 extern sFileName g_wheelModels[]; // legocar.cpp
-
-// The statics of a shared game header (the same as gamestatics.h, with this unit's addresses): a "noname" name,
-// 0.5 in .data, 0.25 in .rdata and their inverses.
-// GLOBAL: LEGORACERS2 0x571628
-static String24 g_cbdNoname = String24("noname");
-// GLOBAL: LEGORACERS2 0x546f84
-static float g_cbdHalf = 0.5f;
-// GLOBAL: LEGORACERS2 0x53299c
-static const float g_cbdQuarter = 0.25f;
-// GLOBAL: LEGORACERS2 0x571618
-static float g_cbdInvHalf = 1.0f / g_cbdHalf;
-// GLOBAL: LEGORACERS2 0x57161c
-static float g_cbdInvQuarter = 1.0f / g_cbdQuarter;
-
-
 
 // The description of a wheel peg, built in one expression (the same shape as cBrickManager's, carbuilder.cpp).
 struct sCbdQuat : public Quaternion {

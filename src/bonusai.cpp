@@ -1,13 +1,10 @@
-// The unit's own copies of the gamestatics.h statics below carry the original's names (and so its layout order):
-// keep the header's copies out so they are not emitted twice.
-#define GAMESTATICS_H
-
 // This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
 // GLOBAL: LEGORACERS2 0x531fa8
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "bonusai.h"
 #include "engineconsts.h"
 
@@ -36,15 +33,6 @@ inline int cBonusAIObject::FindQuadrant(Vector* p_a, Vector* p_b, Vector* p_c) {
 // Unit 0x454be0 - 0x455ae0. 0x454be0 / 0x454bf0 are the maths.h initialiser; 0x454c00 .. 0x454c80
 // are the dynamic initialisers of the globals below.
 
-// GLOBAL: LEGORACERS2 0x56f7a8
-static String24 g_unk0x56f7a8 = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x543574
-static const float k_unk0x543574 = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x531fb4
-static const float k_unk0x531fb4 = 0.25f;
-
 // GLOBAL: LEGORACERS2 0x531fb8
 static const float k_unk0x531fb8 = 0.7f;
 
@@ -53,12 +41,6 @@ static const float k_unk0x531fc0 = 0.6f;
 
 // GLOBAL: LEGORACERS2 0x531fbc
 static const float k_unk0x531fbc = 18.0f;
-
-// GLOBAL: LEGORACERS2 0x56f780
-static float g_unk0x56f780 = 1.0f / k_unk0x543574;
-
-// GLOBAL: LEGORACERS2 0x56f784
-static float g_unk0x56f784 = 1.0f / k_unk0x531fb4;
 
 // VTABLE: LEGORACERS2 0x531fc4
 class cRegisterBonusAIObject : public cObjectFactory {

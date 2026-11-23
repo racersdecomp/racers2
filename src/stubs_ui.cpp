@@ -38,8 +38,6 @@ const char* g_progressMovies[5] = {
 	"Game Data\\Movies\\MARS.mpg", "Game Data\\Movies\\XALAX.mpg"
 };
 
-// GLOBAL: LEGORACERS2 0x543638
-float g_unk0x543638 = 0.5f;
 
 // ---- w/g41 (carbuilderscreen.cpp): data read from the original exe ----
 // Float pairs (copied as raw dwords).

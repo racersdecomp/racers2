@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "gamestatics.h"
 #include "maths.h"
 #include "sharedchars.h"
 #include "descinit.h"
@@ -27,25 +28,10 @@ inline void FUN_inline_Place(cCharacter* p_c, const Vector& p_pos, const Quatern
 	*(Quaternion*) &p_c->m_unk0xc8 = p_rot;
 }
 
-// Static initialisers: 0x47b4f0/0x47b500 (2 pi, from maths.h), 0x47b510/0x47b520 (g_noName),
+// Static initialisers: 0x47b4f0/0x47b500 (2 pi, from maths.h), 0x47b510/0x47b520 (NoName),
 // 0x47b530/0x47b540, 0x47b560/0x47b570, 0x47b7a0/0x47b7b0, 0x47b960/0x47b970, 0x47bab0/0x47bac0,
 // 0x47bc00/0x47bc10, 0x47be40/0x47be50 (the descriptions). The static destructor stub 0x47b5d0
 // belongs to the instance in Instance.
-
-// GLOBAL: LEGORACERS2 0x572a48
-String24 g_noName = String24("noname");
-
-// GLOBAL: LEGORACERS2 0x547aa8
-float g_unk0x547aa8 = 0.5f;
-
-// GLOBAL: LEGORACERS2 0x572740
-float g_unk0x572740 = 1.0f / g_unk0x547aa8;
-
-// GLOBAL: LEGORACERS2 0x5331a4
-const float g_unk0x5331a4 = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x572a40
-float g_unk0x572a40 = 1.0f / g_unk0x5331a4;
 
 // FUNCTION: LEGORACERS2 0x47b590
 cActorFactory* cActorFactory::Instance()
@@ -142,7 +128,7 @@ void cActorFactory::FUN_0047b670(int p_which)
 }
 
 // GLOBAL: LEGORACERS2 0x572780
-sCharDesc InitSparky(0, 6, 0, 0, 0, g_noName);
+sCharDesc InitSparky(0, 6, 0, 0, 0, NoName);
 
 // FUNCTION: LEGORACERS2 0x47b7d0
 int cActorFactory::NewSparky()
@@ -182,7 +168,7 @@ cStaticChar* cActorFactory::NewBossMech()
 }
 
 // GLOBAL: LEGORACERS2 0x572ac8
-sCharDesc InitAlienQueen(0, 6, 0, 0, 0, g_noName);
+sCharDesc InitAlienQueen(0, 6, 0, 0, 0, NoName);
 
 // FUNCTION: LEGORACERS2 0x47b990
 int cActorFactory::NewAlienQueen()
@@ -204,7 +190,7 @@ int cActorFactory::NewAlienQueen()
 }
 
 // GLOBAL: LEGORACERS2 0x572a60
-sCharDesc InitRocketRacer(0, 6, 0, 0, 0, g_noName);
+sCharDesc InitRocketRacer(0, 6, 0, 0, 0, NoName);
 
 // FUNCTION: LEGORACERS2 0x47bae0
 int cActorFactory::NewRocketRacer()
@@ -252,7 +238,7 @@ cStaticChar* cActorFactory::NewBerg()
 }
 
 // GLOBAL: LEGORACERS2 0x5727e8
-sCharDesc InitSanister(0, 6, 0, 0, 0, g_noName);
+sCharDesc InitSanister(0, 6, 0, 0, 0, NoName);
 
 // FUNCTION: LEGORACERS2 0x47be70
 int cActorFactory::NewSanister()
