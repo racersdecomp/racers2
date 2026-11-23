@@ -68,6 +68,7 @@
 0x43ce60 ??_EcReverbArea@@UAEPAXI@Z FOLDED   # 2 members
 0x43d290 ??_EcReverbGateway@@UAEPAXI@Z FOLDED   # 2 members
 0x43e710 ?VTable0x60@cLegoBergRacer@@UAEXPAUsQuat@@H@Z FOLDED   # 2 members
+0x4403a0 ?FUN_004403a0@cUnk0x4403a0@@QAEMXZ FOLDED   # 2 members
 0x440960 ??_EcLegoCar@@UAEPAXI@Z FOLDED   # 2 members
 0x445ee0 ?VTable0x50@cBergBody@@UAEHXZ FOLDED   # 3 members
 0x446630 ?VTable0x7c@cLegoBergRacer@@UAEXH@Z FOLDED   # 2 members
@@ -137,7 +138,6 @@
 0x4ab600 ?FUN_004f2590@cUnk0x4f2110@@QAEHXZ FOLDED   # 2 members
 0x4abdd0 ?VTable0x0ac@cDisplayBase@@UAEHHHH@Z FOLDED   # 2 members
 0x4aefe0 ?VTable0x3c@cInputDevice@@UAEXMMM@Z FOLDED   # 4 members
-0x4af2b0 ?FUN_004403a0@cUnk0x4403a0@@QAEMXZ FOLDED   # 2 members
 0x4af3f0 ??_EcSoundManagerBase@@UAEPAXI@Z FOLDED   # 2 members
 0x4af410 ??_EcPS2SoundInterface@@UAEPAXI@Z FOLDED   # 2 members
 0x4b0370 ??_EcSoundVoiceBase@@UAEPAXI@Z FOLDED   # 2 members
