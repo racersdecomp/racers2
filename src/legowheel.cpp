@@ -3,6 +3,7 @@
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
+#include "speedconv.h"
 #include "legowheel.h"
 
 #include "legocar.h"
@@ -23,13 +24,7 @@ static const float c_pi = 3.1415927f;
 // front of each are compiler generated. 0x44ca10 / 0x44ca20 / 0x44ca30 (sub ecx, 0x58; jmp) and
 // 0x44ca40 (sub ecx, 0x18c; jmp 0x44b360) are the cMobilePhysics / link-part thunks of the virtuals.
 
-// The unit's constants (.rdata 0x531a24 is the pi of maths.h).
-// GLOBAL: LEGORACERS2 0x531a28
-const float g_unk0x531a28 = 2.2374146f;
-
-// GLOBAL: LEGORACERS2 0x531a2c
-const float g_unk0x531a2c = 3.6f;
-
+// The unit's constants (.rdata 0x531a24 is the pi of maths.h, 0x531a28 / 0x531a2c the speedconv.h pair).
 // GLOBAL: LEGORACERS2 0x531a30
 const float g_unk0x531a30 = 0.25f;
 
@@ -292,7 +287,7 @@ int cLegoWheel::VTable0x20()
 		}
 		if (FUN_inline_At<float>(car, 0x218) != 0.0f
 			&& (float) sqrt(((Vector*) ((char*) FUN_inline_At<cObject*>(params, 0x1e8) + 0x118))->FUN_inline_LengthSq())
-					* g_unk0x531a28
+					* g_mpsToMph
 				> 50.0f) {
 			fast = 1;
 		}
