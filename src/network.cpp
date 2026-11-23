@@ -1037,8 +1037,8 @@ void cNetwork::FUN_004f44c0(int* p_packet, int p_unused)
 	int i;
 	for (i = 0; i < m_numPlayers; i++) {
 		if (m_players[i].m_playerId == packet->m_playerId) {
+			controller = m_players[i].m_record;
 			player = &m_players[i];
-			controller = player->m_record;
 			break;
 		}
 	}
