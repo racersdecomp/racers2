@@ -47,6 +47,9 @@ cSound3D::~cSound3D()
 	cSound3D::Shutdown();
 }
 
+// SYNTHETIC: LEGORACERS2 0x4ef9b0
+// cSoundDevice::`scalar deleting destructor'
+
 // FUNCTION: LEGORACERS2 0x4ef9d0
 void cSound3D::Init(HWND p_hwnd)
 {
@@ -215,6 +218,38 @@ void cSound3D::ReleaseSound(cSoundInstance* p_sound)
 		voice->m_buffer->Release();
 		voice->m_buffer = 0;
 	}
+}
+
+// cSoundDevice members (sounddevice.h) are defined in the unit that holds their one surviving copy in the
+// original: 0x4efdd0 / 0x4efe40 here, 0x4f0690 in soundstereo.cpp, 0x4f0c50..0x4f0fb0 in soundmono.cpp.
+// FUNCTION: LEGORACERS2 0x4efdd0
+int cSoundDevice::VTable0x20(void* p_wav, int p_unused)
+{
+	WAVEFORMATEX* format = 0;
+	char* data = 0;
+	int length = 0;
+
+	if (FUN_00502fc0(p_wav, &format, (void**) &data, &length, 0) && format && data && length > 0) {
+		return format->nSamplesPerSec;
+	}
+
+	return 0;
+}
+
+// FUNCTION: LEGORACERS2 0x4efe40
+int cSoundDevice::StopBuffer(IDirectSoundBuffer* p_buf)
+{
+	if (!p_buf) {
+		return 0;
+	}
+
+	if (cSoundDevice::IsPlaying(p_buf)) {
+		if (p_buf->Stop()) {
+			return 0;
+		}
+	}
+
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4efe80
