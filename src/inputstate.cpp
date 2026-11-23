@@ -38,13 +38,13 @@ void cSecondaryControls::Initialise()
 	cHudResources* game = g_unk0x554470;
 	int device;
 
-	if (gpInputSystem->VTable0x10(0, 3)) {
+	if (gpInputSystem->VTable0x10(0, tJoystick)) {
 		FUN_0042b1e0(0);
 	}
-	if (gpInputSystem->VTable0x10(1, 3)) {
+	if (gpInputSystem->VTable0x10(1, tJoystick)) {
 		FUN_0042b1e0(1);
 	}
-	if (gpInputSystem->VTable0x10(0, 1)) {
+	if (gpInputSystem->VTable0x10(0, tKeyboard)) {
 		FUN_0042b1e0(2);
 	}
 
@@ -62,7 +62,7 @@ void cSecondaryControls::Initialise()
 			case 0:
 			case 1: {
 				sControllerBinding binding;
-				binding.m_deviceType = 3;
+				binding.m_deviceType = tJoystick;
 				binding.m_deviceId = device;
 				for (int j = 0; j < 11; j++) {
 					if (j < 2) {
@@ -83,7 +83,7 @@ void cSecondaryControls::Initialise()
 			}
 			case 2: {
 				sControllerBinding binding;
-				binding.m_deviceType = 1;
+				binding.m_deviceType = tKeyboard;
 				binding.m_deviceId = 0;
 				binding.m_inputType = 6;
 				for (int j = 0; j < 11; j++) {
@@ -107,7 +107,7 @@ void cSecondaryControls::Initialise()
 			}
 			case 3: {
 				sControllerBinding binding;
-				binding.m_deviceType = 2;
+				binding.m_deviceType = tMouse;
 				binding.m_deviceId = 0;
 				for (int j = 0; j < 14; j++) {
 					if (j < 2) {
@@ -206,11 +206,11 @@ unsigned int cSecondaryControls::ReadButtons()
 }
 
 // FUNCTION: LEGORACERS2 0x42b370
-int cSecondaryControls::FUN_0042b370(int p_set)
+int cSecondaryControls::FUN_0042b370(eDeviceType p_set)
 {
 	const int* table = g_inputKeysB;
 	int n = 6;
-	if (p_set == 1) {
+	if (p_set == tKeyboard) {
 		table = g_inputKeysA;
 		n = 10;
 	}
