@@ -181,6 +181,52 @@ int Rasterise(float p_x, float p_y, float p_dx, float p_dy, int p_w, int p_h, tG
 	return 1;
 }
 
+inline float FUN_inline_AbsBits(float p_x)
+{
+	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
+	return *(float*) &bits;
+}
+
+// FUNCTION: LEGORACERS2 0x4f8ab0
+int FUN_004f8ab0(float* p_x, float* p_y, float* p_dx, float* p_dy, float p_w, float p_h)
+{
+	float dx = *p_dx;
+	if (FUN_inline_AbsBits(dx) > 0.0001f || FUN_inline_AbsBits(*p_dy) > 0.0001f) {
+		float min0;
+		float max0;
+		float min1;
+		float max1;
+		if (FUN_004f8c40(*p_x, dx, p_w, &min0, &max0) && FUN_004f8c40(*p_y, *p_dy, p_h, &min1, &max1) &&
+			min0 <= max1 && !(max0 < min1)) {
+			float lo = min0 > min1 ? min0 : min1;
+			float hi = max0 < max1 ? max0 : max1;
+			*p_x = lo * *p_dx + *p_x;
+			*p_y = lo * *p_dy + *p_y;
+			*p_dx = (hi - lo) * *p_dx;
+			*p_dy = (hi - lo) * *p_dy;
+			return 1;
+		}
+
+		return 0;
+	}
+
+	if (*p_x < 0.0f) {
+		return 0;
+	}
+
+	if (*p_x <= p_w) {
+		if (*p_y < 0.0f) {
+			return 0;
+		}
+
+		if (*p_y <= p_h) {
+			return 1;
+		}
+	}
+
+	return 0;
+}
+
 // FUNCTION: LEGORACERS2 0x4f8c40
 int FUN_004f8c40(float p_pos, float p_dir, float p_size, float* p_min, float* p_max)
 {
@@ -234,52 +280,6 @@ int FUN_004f8c40(float p_pos, float p_dir, float p_size, float* p_min, float* p_
 		if (p_pos <= p_size) {
 			*p_min = 0.0f;
 			*p_max = 1.0f;
-			return 1;
-		}
-	}
-
-	return 0;
-}
-
-inline float FUN_inline_AbsBits(float p_x)
-{
-	unsigned int bits = *(unsigned int*) &p_x & 0x7fffffff;
-	return *(float*) &bits;
-}
-
-// FUNCTION: LEGORACERS2 0x4f8ab0
-int FUN_004f8ab0(float* p_x, float* p_y, float* p_dx, float* p_dy, float p_w, float p_h)
-{
-	float dx = *p_dx;
-	if (FUN_inline_AbsBits(dx) > 0.0001f || FUN_inline_AbsBits(*p_dy) > 0.0001f) {
-		float min0;
-		float max0;
-		float min1;
-		float max1;
-		if (FUN_004f8c40(*p_x, dx, p_w, &min0, &max0) && FUN_004f8c40(*p_y, *p_dy, p_h, &min1, &max1) &&
-			min0 <= max1 && !(max0 < min1)) {
-			float lo = min0 > min1 ? min0 : min1;
-			float hi = max0 < max1 ? max0 : max1;
-			*p_x = lo * *p_dx + *p_x;
-			*p_y = lo * *p_dy + *p_y;
-			*p_dx = (hi - lo) * *p_dx;
-			*p_dy = (hi - lo) * *p_dy;
-			return 1;
-		}
-
-		return 0;
-	}
-
-	if (*p_x < 0.0f) {
-		return 0;
-	}
-
-	if (*p_x <= p_w) {
-		if (*p_y < 0.0f) {
-			return 0;
-		}
-
-		if (*p_y <= p_h) {
 			return 1;
 		}
 	}

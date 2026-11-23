@@ -229,20 +229,6 @@ void cLegoBergRacer::ModeRunning(float p_time)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x446640 FOLDED
-void cLegoBergRacer::VTable0x5c(Vector* p_pos, int p_flag)
-{
-	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x20(p_pos);
-	if (p_flag) {
-		Vector* dst = &m_unk0x14c;
-		Vector* pos = ((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x14();
-		*dst = *pos;
-		dst->m_x = m_unk0x130.m_x + dst->m_x;
-		dst->m_y = m_unk0x130.m_y + dst->m_y;
-		dst->m_z = m_unk0x130.m_z + dst->m_z;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x43e710 FOLDED
 void cLegoBergRacer::VTable0x60(sQuat* p_rot, int p_update)
 {
@@ -296,4 +282,18 @@ void* cLegoBergRacer::FUN_0043e9b0()
 void* cLegoBergRacer::FUN_0043e9c0()
 {
 	return (char*) m_body + 0x2ac;
+}
+
+// FUNCTION: LEGORACERS2 0x446640 FOLDED
+void cLegoBergRacer::VTable0x5c(Vector* p_pos, int p_flag)
+{
+	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x20(p_pos);
+	if (p_flag) {
+		Vector* dst = &m_unk0x14c;
+		Vector* pos = ((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x14();
+		*dst = *pos;
+		dst->m_x = m_unk0x130.m_x + dst->m_x;
+		dst->m_y = m_unk0x130.m_y + dst->m_y;
+		dst->m_z = m_unk0x130.m_z + dst->m_z;
+	}
 }

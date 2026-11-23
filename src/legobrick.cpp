@@ -532,11 +532,7 @@ cLegoCarBrick::cLegoCarBrick(sGeneralMobileDesc* p_desc)
 	m_unk0x1bc = 0;
 }
 
-// FUNCTION: LEGORACERS2 0x43f910
-int cLegoCarBrick::VTable0x50()
-{
-	return sizeof(cLegoCarBrick);
-}
+// 0x43f910 cLegoCarBrick::VTable0x50 is in-class (header).
 
 // Layer bits of the flags word, updated through its address (as cCheckPoint does): the stored value is
 // then not carried into the test that follows, so it is a one-use temporary of the scratch rotation.

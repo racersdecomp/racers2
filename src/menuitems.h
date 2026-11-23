@@ -113,7 +113,10 @@ public:
 	int UpdateArrows(sEdgeControlData* p_input, int p_axis);                             // -1 / 0 / 1 from input
 
 	virtual void VTable0x00();                                              // 0x419a30: bounds
-	virtual void VTable0x04(cFont* p_font);                                 // 0x419720
+	// Initialise on the PS2, multidef there (an in-class definition); kept apart from the derived items'
+	// out-of-line copies (0x416b80) because an inline COMDAT folds only with inline ones.
+	// FUNCTION: LEGORACERS2 0x419720
+	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                            // 0x4038d0
 	virtual void VTable0x0c();                                              // 0x419760: shut down
@@ -146,7 +149,7 @@ public:
 	void SetDotPosition();                                        // place the knob
 
 	virtual void VTable0x00();                                   // 0x41a170
-	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
+	virtual void VTable0x04(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x419fa0
@@ -177,7 +180,7 @@ public:
 	void SetMessageText();                      // set the label
 
 	virtual void VTable0x00();                                   // 0x41aab0
-	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
+	virtual void VTable0x04(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41a760
@@ -206,7 +209,7 @@ public:
 	void FindMaxOnOffStringBounds(sVec2* p_min, sVec2* p_max); // bounds over both states
 
 	virtual void VTable0x00();                                   // 0x41b000
-	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
+	virtual void VTable0x04(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41ae40
@@ -230,7 +233,7 @@ public:
 	void GetMouseActiveOption(int* p_out, cMouseControl* p_cursor); // which option the pointer is over
 
 	virtual void VTable0x00();                                   // 0x41b780
-	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
+	virtual void VTable0x04(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41b510
@@ -253,7 +256,7 @@ public:
 	void Begin(int p_id, const sVec2* p_pos, int p_value, int p_min, int p_max, int p_wrap);
 
 	virtual void VTable0x00();                                   // 0x41bae0
-	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
+	virtual void VTable0x04(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41ba00
@@ -279,7 +282,7 @@ public:
 		int* p_numbers, int p_noCentre, float p_scale, float p_width, int p_wrap);
 
 	virtual void VTable0x00();                                   // 0x41bef0
-	virtual void VTable0x04(cFont* p_font) { m_font = p_font; }  // 0x416b80
+	virtual void VTable0x04(cFont* p_font); // out of line (menuitems.cpp), folds into 0x416b80
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                                 // 0x479030
 	virtual void VTable0x0c();                                   // 0x41be00

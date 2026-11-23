@@ -6,6 +6,12 @@
 // factory. 0x4bcd80 (sub ecx, 0x58; jmp 0x4391c0) before this unit is the cUnk0x54 adjustor thunk
 // of the checkpoint unit's deleting destructor.
 
+
+// Empty: the linker shares it with the other empty functions (0x479030).
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+cUnk0x67a090::~cUnk0x67a090()
+{
+}
 // FUNCTION: LEGORACERS2 0x4bcdb0
 cUnk0x67a090::cUnk0x67a090()
 {
@@ -13,12 +19,6 @@ cUnk0x67a090::cUnk0x67a090()
 	((cPS2SoundInterface*) this)->FUN_004ef550(0);
 	m_unk0x04 = 0;
 	m_unk0x10 = 0;
-}
-
-// Empty: the linker shares it with the other empty functions (0x479030).
-// FUNCTION: LEGORACERS2 0x479030 FOLDED
-cUnk0x67a090::~cUnk0x67a090()
-{
 }
 
 // Defined after its constructor: the initialiser 0x4bcde0 follows the constructor in the original.

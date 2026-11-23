@@ -1435,17 +1435,6 @@ void cCarBuilderManager::DisableMenuItems()
 	} while (i < 9);
 }
 
-// FUNCTION: LEGORACERS2 0x4698e0
-void cCarBuilderManager::ReturnMiniFig()
-{
-	if (m_unk0x27dc != -1) {
-		cHudResources* mgr = g_unk0x554470;
-		mgr->ReturnMiniFig((cObject**) &m_unk0x27d8, m_unk0x27dc);
-		m_unk0x27d8 = 0;
-		m_unk0x27dc = -1;
-	}
-}
-
 struct sCbSliderRect {
 	int m_v0;
 	int m_v1;
@@ -1487,6 +1476,17 @@ void cCarBuilderManager::SetUpMiniFig()
 	((cHudSprite*) m_unk0x27d8)->PickTorso(v2, 0);
 	((cHudSprite*) m_unk0x27d8)->PickLegs(v3);
 	((cHudSprite*) m_unk0x27d8)->ChangeMiniFigMode(4);
+}
+
+// FUNCTION: LEGORACERS2 0x4698e0
+void cCarBuilderManager::ReturnMiniFig()
+{
+	if (m_unk0x27dc != -1) {
+		cHudResources* mgr = g_unk0x554470;
+		mgr->ReturnMiniFig((cObject**) &m_unk0x27d8, m_unk0x27dc);
+		m_unk0x27d8 = 0;
+		m_unk0x27dc = -1;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x469920
@@ -1536,19 +1536,6 @@ void cCarBuilderManager::ReturnLights()
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x469c10
-void cCarBuilderManager::ReturnCameras()
-{
-	for (int i = 1; i >= 0; i--) {
-		if (m_handles2[i] != -1) {
-			cHudResources* mgr = g_unk0x554470;
-			mgr->ReturnCamera3D((cObject**) &m_ptrs2[i], m_handles2[i]);
-			m_handles2[i] = -1;
-			m_ptrs2[i] = 0;
-		}
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x469aa0
 void cCarBuilderManager::SetUpCameras()
 {
@@ -1578,6 +1565,19 @@ void cCarBuilderManager::SetUpCameras()
 	m_unk0x27b0 = 0.0f;
 	m_unk0x27b4 = g_unk0x5715b8;
 	UpdateCameras(0.0f);
+}
+
+// FUNCTION: LEGORACERS2 0x469c10
+void cCarBuilderManager::ReturnCameras()
+{
+	for (int i = 1; i >= 0; i--) {
+		if (m_handles2[i] != -1) {
+			cHudResources* mgr = g_unk0x554470;
+			mgr->ReturnCamera3D((cObject**) &m_ptrs2[i], m_handles2[i]);
+			m_handles2[i] = -1;
+			m_ptrs2[i] = 0;
+		}
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x469c50
