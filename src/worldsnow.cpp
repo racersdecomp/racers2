@@ -477,7 +477,7 @@ void cWorldSnow::VTable0x0c(int p_a)
 		}
 
 		if (m_intensity > 0.0f) {
-			sQuat identity;
+			Quaternion identity;
 			(Vector&) identity = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
 			g_renderer->VTable0x2c(&identity, &sSnowVec3C(0.0f, 0.0f, 0.0f));

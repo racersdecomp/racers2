@@ -10,7 +10,7 @@ static const float c_pi = 3.1415927f;
 inline void cHudView::Initialise() { ((cCarDisplay*) this)->Initialise(); }
 inline void cHudView::ShutDown() { ((cCarDisplay*) this)->ShutDown(); }
 inline void cHudView::DestroyCar() { ((cCarDisplay*) this)->DestroyCar(); }
-inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, sQuat* p_rot, int p_a)
+inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, Quaternion* p_rot, int p_a)
 {
 	((cCarDisplay*) this)->SetNewCar((sCarBrickData*) p_model, (Vector*) p_pos, p_rot, p_a);
 }
@@ -124,7 +124,7 @@ void cCarSelect::FUN_0042b900(sHudModel* p_model)
 void cCarSelect::SetCurrCar(int p_index)
 {
 	m_current = p_index;
-	sQuat rot;
+	Quaternion rot;
 	(Vector&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	rot.m_w = 1.0f;
 	m_view->SetNewCar(m_models[m_current], &CarSelectPos, &rot, 1);
@@ -162,7 +162,7 @@ int cCarSelect::VTable0x10(int* p_out, sEdgeControlData* p_a)
 			} while (m_models[cur]->m_unk0x00 == 0 && cur != start);
 
 			if (m_current != start) {
-				sQuat rot;
+				Quaternion rot;
 				(Vector&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 				rot.m_w = 1.0f;
 				m_view->SetNewCar(m_models[m_current], &CarSelectPos, &rot, 1);

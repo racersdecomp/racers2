@@ -36,9 +36,9 @@ public:
 	virtual void VTable0x10();
 	virtual Vector* VTable0x14(); // position
 	virtual void VTable0x18();
-	virtual sQuat* VTable0x1c(); // rotation
+	virtual Quaternion* VTable0x1c(); // rotation
 	virtual void VTable0x20(const Vector* p_pos);
-	virtual void VTable0x24(const sQuat* p_rot);
+	virtual void VTable0x24(const Quaternion* p_rot);
 
 	cObject* m_owner;        // 0x04
 	int m_unk0x08;           // 0x08
@@ -66,7 +66,7 @@ public:
 	Vector m_axis;      // 0x58
 	float m_speed;     // 0x64
 	float m_angle;     // 0x68 rotation per frame
-	sQuat m_rot;       // 0x6c rotation per frame
+	Quaternion m_rot;       // 0x6c rotation per frame
 	int m_direction;   // 0x7c 1 / -1, 0 when not moving
 	float m_offset;    // 0x80
 	sVec3Init m_basePos; // 0x84

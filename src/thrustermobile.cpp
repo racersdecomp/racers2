@@ -37,7 +37,7 @@ struct sThrVec3 : public Vector {
 		m_z = p_z;
 	}
 };
-struct sThrQuat : public sQuat {
+struct sThrQuat : public Quaternion {
 	sThrQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;

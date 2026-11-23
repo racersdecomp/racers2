@@ -51,7 +51,7 @@ struct sBrickRotations {
 	}
 	~sBrickRotations() {}
 
-	sQuat m_q[4];
+	Quaternion m_q[4];
 };
 
 // A flying brick. A cUnk0x5308d0 with a pending impulse and a state word.
@@ -79,7 +79,7 @@ public:
 	void FUN_0043ffe0();               // clear the pending impulse
 	void ManageTextureAnimation(int p_flag, cLegoCar* p_car); // tell the car's shell code about the model
 	int FUN_00440060();                // the layout entry
-	sQuat* FUN_00440070();             // the rotation of the entry
+	Quaternion* FUN_00440070();             // the rotation of the entry
 
 	cCarBrickManager* m_unk0x18c;     // 0x18c the manager (from the description, +0xf0)
 	sBrickEntry* m_unk0x190;      // 0x190 the layout entry (from the description, +0xf4)

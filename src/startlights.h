@@ -23,7 +23,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x40ed50
 	virtual int VTable0x50() { return sizeof(*this); }
 
-	sQuat m_rot; // 0x64
+	Quaternion m_rot; // 0x64
 };
 
 // VTABLE: LEGORACERS2 0x52f7e4

@@ -492,7 +492,7 @@ void cLegoMiniFig::ForceMinifigPosition(const Vector* p_pos)
 // FUNCTION: LEGORACERS2 0x44f820
 void cLegoMiniFig::DoSeatPositionThing(const Vector* p_pos)
 {
-	sQuat rot = *m_unk0x5c->VTable0x58();
+	Quaternion rot = *m_unk0x5c->VTable0x58();
 	sUnk0x53e3c0Entry* entry = &FUN_inline_MiniFigTable()->m_entries[m_unk0x5c->m_unk0x58];
 	Vector pos = entry->m_unk0x00;
 	pos.m_y += 0.2f;
@@ -515,7 +515,7 @@ void cLegoMiniFig::DoSeatPositionThing(const Vector* p_pos)
 void cLegoMiniFig::PositionFigHead()
 {
 	Vector pos;
-	sQuat rot;
+	Quaternion rot;
 	m_unk0x64->GetHeadPosAndOrient(&pos, &rot);
 	m_unk0x68->FUN_inline_Body()->SetPos(&pos);
 	m_unk0x68->FUN_inline_Body()->SetRot(&rot);
@@ -867,7 +867,7 @@ void cLegoMiniFig::ModeInitOnFoot()
 	Vector pos = *m_unk0x5c->VTable0x54();
 	pos.m_y += 1.0f;
 	m_unk0x64->FUN_inline_Body()->SetPos(&pos);
-	sQuat rot = *m_unk0x5c->VTable0x58();
+	Quaternion rot = *m_unk0x5c->VTable0x58();
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(&rot);
 	Vector dir;

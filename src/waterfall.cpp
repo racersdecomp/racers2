@@ -850,7 +850,7 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_radius = sqrt((edge.m_y * edge.m_y + edge.m_z * edge.m_z) + edge.m_x * edge.m_x);
 
 	if (m_desc.m_unk0x6c != 0.0f) {
-		sQuat* rot = &m_desc.m_rot;
+		Quaternion* rot = &m_desc.m_rot;
 		float w = rot->m_w;
 		if (w == 1.0f && FUN_inline_WfAbs(-rot->m_x) <= 0.0001f && FUN_inline_WfAbs(-rot->m_y) <= 0.0001f &&
 			FUN_inline_WfAbs(-rot->m_z) <= 0.0001f) {
@@ -1090,7 +1090,7 @@ void cSteamPoint::FUN_004d09d0(cUnk0x54* p_object, const Vector* p_offset)
 void cSteamPoint::UpdatePosAndOri()
 {
 	Vector* pos = &m_desc.m_pos;
-	sQuat* rot = m_attached->GetRot();
+	Quaternion* rot = m_attached->GetRot();
 	*pos = m_desc.m_offset;
 	sMatrix33 matrix;
 	matrix.FUN_004a4d30(rot);

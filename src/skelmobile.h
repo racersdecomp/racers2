@@ -52,7 +52,7 @@ public:
 
 	void InitialiseWalkingValues(cLegoRacer* p_owner, int p_a);
 	void MoveWalkerSkeleton(float p_time, int p_a);
-	void SetForwardDirFromQuat(const sQuat* p_rot);
+	void SetForwardDirFromQuat(const Quaternion* p_rot);
 	void SteerWalkerSkeletonByAngle(float p_time);
 	void ProcessFootsteps(int p_index);
 

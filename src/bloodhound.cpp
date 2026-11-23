@@ -332,7 +332,7 @@ int cWeaponBloodhound::VTable0x18(float p_time)
 	switch (m_unk0x188) {
 	case 1: {
 		Vector pos = *BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetPos();
-		sQuat rot = *BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetRot();
+		Quaternion rot = *BhField<cGeneralMobile*>(m_unk0x190, 0x1e8)->GetRot();
 		pos.m_x = pos.m_x + m_unk0x1dc.m_x;
 		pos.m_y = pos.m_y + m_unk0x1dc.m_y;
 		pos.m_z = pos.m_z + m_unk0x1dc.m_z;
@@ -510,7 +510,7 @@ void cWeaponBloodhound::Render()
 		Vector pos = placement->m_pos;
 		float fade = m_unk0x1f0;
 		float scaled = fade * 255.0f;
-		sQuat rot = placement->m_rot;
+		Quaternion rot = placement->m_rot;
 		unsigned int colour = g_unk0x5737b4.m_c;
 		unsigned int alpha = FUN_inline_FloatToInt(scaled);
 		if (alpha & 0x80000000) {
@@ -690,7 +690,7 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 		fwd += c2;
 		d = fwd;
 	}
-	sQuat q;
+	Quaternion q;
 	sVec3C up(0.0f, 1.0f, 0.0f);
 	q.CreateLineOfSightOri(d, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
 	SetRot(&q);

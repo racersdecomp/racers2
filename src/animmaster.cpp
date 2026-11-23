@@ -38,7 +38,7 @@ void cAnimMaster::InitialiseObject()
 	cObject::InitialiseObject();
 	m_numBones = m_owner->m_numBones;
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
-	m_pose.m_rots = (sQuat*) mm->GetMemory(m_numBones << 4, "QSpace for anim master");
+	m_pose.m_rots = (Quaternion*) mm->GetMemory(m_numBones << 4, "QSpace for anim master");
 
 	for (int i = 0; i < 4; i++) {
 		m_tracks[i] = new cAnimPlayer(m_numBones);
@@ -301,7 +301,7 @@ void cAnimMaster::FUN_004c58c0(int p_flag, cAnimPlayer* p_track)
 
 	Vector pos;
 	Vector unk;
-	sQuat* rots;
+	Quaternion* rots;
 	if (p_track == 0) {
 		pos = m_pose.m_pos;
 		unk = m_pose.m_unk0x10;
@@ -350,10 +350,10 @@ void cAnimMaster::BlendTwoFrames(sAnimPose* p_a, sAnimPose* p_b, float p_t, int 
 	m_pose.m_unk0x10 = unk;
 
 	if (p_flag) {
-		sQuat* a = p_a->m_rots;
+		Quaternion* a = p_a->m_rots;
 		int n = m_numBones;
-		sQuat* dst = m_pose.m_rots;
-		sQuat* b = p_b->m_rots;
+		Quaternion* dst = m_pose.m_rots;
+		Quaternion* b = p_b->m_rots;
 		if (p_t == 1.0f) {
 			for (; n > 0; n--) {
 				*dst = *a;

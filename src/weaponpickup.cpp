@@ -209,9 +209,9 @@ void cWeaponPickup::FUN_00489850()
 
 #ifndef FUN_INLINE_QUAT4
 #define FUN_INLINE_QUAT4 // also in sharedchars.h / unk447190.h
-inline sQuat FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
+inline Quaternion FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
 {
-	sQuat q;
+	Quaternion q;
 	q.m_x = p_x;
 	q.m_y = p_y;
 	q.m_z = p_z;
@@ -275,7 +275,7 @@ void cWeaponPickup::UpdateFloatingBrick(float p_dt)
 	p_dt = p_dt + m_unk0xc4;
 	m_unk0xc4 = p_dt;
 	pos.m_y = (float) sin(t * 3.0f) * 0.2f + pos.m_y;
-	sQuat rot;
+	Quaternion rot;
 	(Vector&) rot = sPickupVec3(0.0f, (float) cos(p_dt), 0.0f);
 	rot.m_w = (float) sin(p_dt);
 	((cUnk0x54*) ((char*) m_child + 0x58))->SetPos(&pos);

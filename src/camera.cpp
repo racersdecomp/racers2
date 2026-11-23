@@ -301,7 +301,7 @@ void cCamera::SetDimensions(sViewport p_viewport)
 // FUNCTION: LEGORACERS2 0x4ba870
 void cCamera::StoreSubFrameState(int p_pos, int p_rot)
 {
-	const sQuat* rot = (const sQuat*) p_rot;
+	const Quaternion* rot = (const Quaternion*) p_rot;
 	Vector pos = *(const Vector*) p_pos;
 	pos.m_x += m_unk0x330.m_x;
 	pos.m_y += m_unk0x330.m_y;
@@ -362,8 +362,8 @@ void cCamera::FUN_004ba9f0()
 // FUNCTION: LEGORACERS2 0x4baa90
 int cCamera::LookFromObjectCentre(cMobilePhysics* p_target)
 {
-	sQuat* other = VTable0x5c();
-	sQuat rot;
+	Quaternion* other = VTable0x5c();
+	Quaternion rot;
 
 	if (other) {
 		rot = *GetRot();
@@ -441,7 +441,7 @@ int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 
 	Vector look = *p_target->GetPos();
 	look.m_y += 0.8f;
-	sQuat rot = *GetRot();
+	Quaternion rot = *GetRot();
 	rot.CreateLineOfSightOri(look, *GetPos(), sVec3C(0.0f, 1.0f, 0.0f), 0);
 	SetRot(&rot);
 	return 1;
@@ -497,7 +497,7 @@ int cCamera::FlyCamera()
 	euler.RotAnglesToMatrix(m_unk0x324);
 	sMatrix33 transposed;
 	transposed.Transpose(euler);
-	sQuat rot;
+	Quaternion rot;
 	rot.FUN_004a55f0(transposed);
 	SetRot(&rot);
 	return 1;
@@ -522,8 +522,8 @@ int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_ta
 	SetPos(&pos);
 
 	Vector look = *p_target->GetPos();
-	sQuat rot = *GetRot();
-	sQuat current = *GetRot();
+	Quaternion rot = *GetRot();
+	Quaternion current = *GetRot();
 	rot.CreateLineOfSightOri(look, pos, sVec3C(0.0f, 1.0f, 0.0f), 0);
 	float t = VTable0x58();
 	rot.LinearInterpolatation(rot, current, t);
@@ -535,7 +535,7 @@ int cCamera::PointAtObjectFromHost(cMobilePhysics* p_other, cMobilePhysics* p_ta
 int cCamera::PointAtThereFromHere(const Vector& p_a, const Vector& p_b, const Vector& p_c)
 {
 	SetPos(&p_a);
-	sQuat rot = *GetRot();
+	Quaternion rot = *GetRot();
 	rot.CreateLineOfSightOri(p_b, p_a, p_c, 0);
 	SetRot(&rot);
 	return 1;

@@ -8,7 +8,7 @@ class cLegoBrickObject;
 
 // Constructors that build an sObjectDesc piece by piece. They are ordinary (not inline) functions
 // defined in carbuilderwheel.cpp after CreateALegoBrick, and other units call them too (0x404100 from
-// 74 places, 0x404150 from 10). In the original they are probably constructors of Vector, sQuat,
+// 74 places, 0x404150 from 10). In the original they are probably constructors of Vector, Quaternion,
 // sPlacementDesc and sObjectDesc themselves; here they are derived helper types so the shared
 // aggregates in maths.h / stubs.h / objectlist.h keep no constructors.
 
@@ -23,12 +23,12 @@ struct sVec3InitCB : public Vector {
 	}
 };
 
-struct sQuatInit : public sQuat {
+struct sQuatInit : public Quaternion {
 	sQuatInit(const Vector& p_v, float p_w);
 };
 
 struct sPlacementDescInit : public sPlacementDesc {
-	sPlacementDescInit(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, float p_c);
+	sPlacementDescInit(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, float p_c);
 };
 
 // sObjectDesc::m_flags: sObjectFlags (objflags.h; constructor 0x404150 in carbuilderwheel.cpp).

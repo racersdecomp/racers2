@@ -119,7 +119,7 @@ void cGoldenBrick::InitialiseObject()
 			}
 
 			{
-				sQuat rot;
+				Quaternion rot;
 				rot.m_x = 0.0f;
 				rot.m_y = 0.0f;
 				rot.m_z = 0.0f;
@@ -321,7 +321,7 @@ void cGoldenBrick::Render()
 			matrix.FUN_004a4d30(&m_rot);
 			offset.FUN_004a4e00(matrix);
 
-			sQuat q = m_rot;
+			Quaternion q = m_rot;
 			float angle = m_angle;
 
 			int i = 0;
@@ -330,7 +330,7 @@ void cGoldenBrick::Render()
 				shardPos += offset;
 				shardPos.m_y = (float) sin(angle) * c_unk0x530ed0 + shardPos.m_y;
 
-				sQuat shardRot = q;
+				Quaternion shardRot = q;
 				shardRot.FUN_004a5500(m_tilt);
 				RenderShard(&shardPos, &shardRot, m_shards[i & 1]);
 
@@ -383,7 +383,7 @@ void cGoldenBrick::VTable0x34(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43c060
-void cGoldenBrick::RenderShard(const Vector* p_pos, const sQuat* p_rot, cModel* p_model)
+void cGoldenBrick::RenderShard(const Vector* p_pos, const Quaternion* p_rot, cModel* p_model)
 {
 	cRenderObject* saved = m_unk0x48;
 	m_unk0x48 = m_inst;
@@ -438,9 +438,9 @@ void cGoldenBrick::GoldenBrickCollected()
 }
 
 // FUNCTION: LEGORACERS2 0x43c1a0
-void cGoldenBrick::CalculateRotationQuat(sQuat* p_out, const Vector* p_axis, float p_angle)
+void cGoldenBrick::CalculateRotationQuat(Quaternion* p_out, const Vector* p_axis, float p_angle)
 {
-	sQuat q;
+	Quaternion q;
 	*(Vector*) &q = *p_axis;
 	p_angle = p_angle * 0.5f;
 	q.FUN_004a4c80();

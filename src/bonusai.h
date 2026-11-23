@@ -19,7 +19,7 @@ public:
 	virtual void VTable0x10();
 	virtual Vector* VTable0x14();     // position
 	virtual sMatrix33* VTable0x18(); // rotation matrix
-	virtual sQuat* VTable0x1c();     // rotation
+	virtual Quaternion* VTable0x1c();     // rotation
 	virtual void VTable0x20(void* p_a);
 	virtual void VTable0x24(void* p_a);
 	virtual void VTable0x28();
@@ -201,7 +201,7 @@ public:
 	char m_unk0x74[0x1f8 - 0x74];    // 0x74
 	int m_unk0x1f8;                  // 0x1f8
 	Vector m_unk0x1fc;                // 0x1fc
-	sQuat m_unk0x208;                // 0x208
+	Quaternion m_unk0x208;                // 0x208
 	char m_unk0x218[0x254 - 0x218];  // 0x218
 	float m_unk0x254;                // 0x254
 	float m_unk0x258;                // 0x258

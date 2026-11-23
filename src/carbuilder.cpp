@@ -141,7 +141,7 @@ struct sSlWheelDesc {
 };
 
 // A rotation from a vector part and w.
-struct sSlQuat : public sQuat {
+struct sSlQuat : public Quaternion {
 	sSlQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -385,10 +385,10 @@ found:
 		}
 
 		if (info->m_row <= 8) {
-			sQuat flipped;
+			Quaternion flipped;
 			*(Vector*) &flipped = sVec3C(0.0f, 1.0f, 0.0f);
 			flipped.m_w = 0.0f;
-			sQuat identity;
+			Quaternion identity;
 			*(Vector*) &identity = sVec3C(0.0f, 0.0f, 0.0f);
 			identity.m_w = 1.0f;
 			for (int j = 0; j < 4; j++) {

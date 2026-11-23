@@ -100,7 +100,7 @@ void cSplineSkeleton::FUN_004d65a0()
 #define SKEL_BODY(o) ((cUnk0x54*) ((char*) (o) + 0x58))
 
 // A rotation that turns p_from towards p_to (inline constructor: identity, then the look-at helper).
-struct sQuatLook : public sQuat {
+struct sQuatLook : public Quaternion {
 	sQuatLook(const Vector& p_from, const Vector& p_to, const Vector& p_up)
 	{
 		*(Vector*) this = sVec3Init(0.0f, 0.0f, 0.0f);

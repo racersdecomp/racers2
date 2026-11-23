@@ -59,7 +59,7 @@ struct sAnimPose {
 	float m_frame;   // 0x00 (the master's pose: unused) the track's current frame position
 	Vector m_pos;     // 0x04
 	Vector m_unk0x10; // 0x10
-	sQuat* m_rots;   // 0x1c one per bone
+	Quaternion* m_rots;   // 0x1c one per bone
 };
 
 // One animation track of the animation master (0x4f6840 - ..., not decompiled; stubs.cpp).

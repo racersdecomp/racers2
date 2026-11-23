@@ -410,7 +410,7 @@ void cBonusAIObject::VTable0x60()
 	pos.m_x = 0.0f;
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
-	sQuat rot;
+	Quaternion rot;
 	*(Vector*) &rot = pos;
 	rot.m_w = 1.0f;
 	sBonusAINode* node = &m_unk0x68->m_nodes[m_unk0x6c];

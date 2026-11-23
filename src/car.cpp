@@ -33,7 +33,7 @@ struct sCarWheelPlacement {
 // original (the cached zero register, not an immediate), so the constructor takes an int and writes it
 // through a cast (sPlacementDesc::m_unk0x24 is declared float). match-only (notes/match_only_inventory.md)
 struct sCarPlacementDesc : public sPlacementDesc {
-	sCarPlacementDesc(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, int p_c)
+	sCarPlacementDesc(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, int p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -113,7 +113,7 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 		);
 		place.m_placement.m_pos = offsets[i];
 		sMatrix33 rot;
-		rot.FUN_004a4d30((sQuat*) &((char*) desc)[0x40]);
+		rot.FUN_004a4d30((Quaternion*) &((char*) desc)[0x40]);
 		place.m_placement.m_pos.FUN_004a4e00(rot);
 		place.m_placement.m_pos.m_x += *(float*) ((char*) desc + 0x34);
 		place.m_placement.m_pos.m_y += *(float*) ((char*) desc + 0x38);

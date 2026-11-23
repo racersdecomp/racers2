@@ -400,7 +400,7 @@ inline void FUN_inline_ScaleColour(unsigned char* p_colour, unsigned int p_alpha
 void cModel::BuildShadowVolume(cRenderObject* p_inst)
 {
 	sMatrix33 matrix;
-	sQuat* rot = &p_inst->m_rot;
+	Quaternion* rot = &p_inst->m_rot;
 	matrix.FUN_004a4d30(rot);
 	Vector light = *(Vector*) &p_inst->m_unk0xd8;
 	if (g_renderer->VTable0x190() != 0 && (m_shadow != 0 ? m_shadow->m_unk0x04 != 0 : 0) && m_shadow->m_unk0x10 != 0) {

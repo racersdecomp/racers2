@@ -675,7 +675,7 @@ void cWorldRain::VTable0x0c(int p_a)
 	color.m_g = 0.75f;
 	color.m_b = 1.0f;
 	color.m_a = 1.0f;
-	sQuat identity;
+	Quaternion identity;
 	*(Vector*) &identity = sVec3C(0.0f, 0.0f, 0.0f);
 	identity.m_w = 1.0f;
 	Vector zero;

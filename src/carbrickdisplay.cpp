@@ -33,7 +33,7 @@ static float g_cbdInvQuarter = 1.0f / g_cbdQuarter;
 
 
 // The description of a wheel peg, built in one expression (the same shape as cBrickManager's, carbuilder.cpp).
-struct sCbdQuat : public sQuat {
+struct sCbdQuat : public Quaternion {
 	sCbdQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -106,7 +106,7 @@ void cCarDisplay::ShutDown()
 // moved to the entry's position (rotated by p_rot, offset so that the car's bounding box is
 // centred on p_pos), then the four pegs under the chassis are shown at the chassis' wheel places.
 // FUNCTION: LEGORACERS2 0x46a500
-void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, sQuat* p_rot, int p_d)
+void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_rot, int p_d)
 {
 	Vector off = *p_pos;
 	if (p_d != 0) {
@@ -159,7 +159,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, sQuat* p_rot, i
 	}
 
 	if (info->m_type <= 8) {
-		sQuat flipped;
+		Quaternion flipped;
 		Vector v;
 		v.FUN_inline_Set(0.0f, 1.0f, 0.0f);
 		*(Vector*) &flipped = v;
@@ -249,7 +249,7 @@ void cCarDisplay::DestroyCar()
 }
 
 // FUNCTION: LEGORACERS2 0x46a8e0
-void cCarDisplay::SetNewCar(sCarBrickData* p_data, Vector* p_pos, sQuat* p_rot, int p_d)
+void cCarDisplay::SetNewCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_rot, int p_d)
 {
 	if (m_count > 0) {
 		DestroyCar();

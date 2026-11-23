@@ -41,7 +41,7 @@ public:
 	virtual void VTable0x18();
 	virtual void VTable0x1c();
 	virtual void VTable0x20(const Vector* p_pos);
-	virtual void VTable0x24(const sQuat* p_rot);
+	virtual void VTable0x24(const Quaternion* p_rot);
 };
 
 class cFoyerNode : public cObject {
@@ -87,7 +87,7 @@ public:
 
 	virtual int VTable0x50() { return sizeof(*this); }
 
-	sQuat m_rot; // 0x64
+	Quaternion m_rot; // 0x64
 	int m_slot;  // 0x74
 };
 

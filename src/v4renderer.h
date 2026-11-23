@@ -23,7 +23,7 @@ public:
 	virtual void VTable0x20() = 0;
 	virtual void VTable0x24() = 0;
 	virtual void VTable0x28() = 0;
-	virtual void VTable0x2c(sQuat* p_rot, Vector* p_pos) = 0;
+	virtual void VTable0x2c(Quaternion* p_rot, Vector* p_pos) = 0;
 	virtual void VTable0x30() = 0;
 	virtual void VTable0x34() = 0; // begin the screen pass
 	virtual void VTable0x38() = 0;

@@ -693,7 +693,7 @@ int cAIController::FUN_004544a0()
 void cAIController::VTable0x60()
 {
 	Vector pos;
-	sQuat rot;
+	Quaternion rot;
 	sVec3C up(0.0f, 1.0f, 0.0f);
 	(Vector&) rot = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	rot.m_w = 1.0f;

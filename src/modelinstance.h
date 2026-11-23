@@ -24,7 +24,7 @@ struct sVec3Ext : public Vector {
 // SIZE 0xa4 (0x04 - 0xa7 in cRenderObject)
 class cUnk0x48Place {
 public:
-	cUnk0x48Place(cObject* p_owner, const sFileName& p_name, const Vector& p_pos, const sQuat& p_rot)
+	cUnk0x48Place(cObject* p_owner, const sFileName& p_name, const Vector& p_pos, const Quaternion& p_rot)
 		: m_owner(p_owner), m_unk0x08(0), m_name(p_name), m_rot(p_rot), m_pos(p_pos)
 	{
 	}
@@ -48,7 +48,7 @@ public:
 	cObject* m_owner;  // 0x04
 	cModel* m_unk0x08; // 0x08 model
 	sFileName m_name;  // 0x0c
-	sQuat m_rot;       // 0x8c
+	Quaternion m_rot;       // 0x8c
 	Vector m_pos;       // 0x9c
 };
 
@@ -124,9 +124,9 @@ public:
 	// LR2_UNK0X48_CTOR_OUTOFLINE before its includes. match-only: one definition seen two ways (I9, as
 	// LR2_DTOR_5308D0_OUTOFLINE); the original's own reason (a charged > 40 IL constructor) is not known.
 #ifdef LR2_UNK0X48_CTOR_OUTOFLINE
-	cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector& p_pos, const sQuat& p_rot, int p_flag);
+	cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector& p_pos, const Quaternion& p_rot, int p_flag);
 #else
-	cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector& p_pos, const sQuat& p_rot, int p_flag)
+	cRenderObject(cObject* p_owner, const sFileName& p_name, const Vector& p_pos, const Quaternion& p_rot, int p_flag)
 		: cUnk0x48Place(p_owner, p_name, p_pos, p_rot), cUnk0x48Draw(p_flag)
 	{
 	}
@@ -145,7 +145,7 @@ public:
 	void RenderShadow();
 	Vector* GetCentreOffset();        // centre
 	void SetPosition(int p_pos); // set position, p_pos is a const Vector*
-	void SetOrientation(int p_rot); // set rotation, p_rot is a const sQuat*
+	void SetOrientation(int p_rot); // set rotation, p_rot is a const Quaternion*
 	void SetShadowable(int p_a, int p_b, int p_c);
 	void SetForcedTexture(const sUnk0x08* p_state);
 	void FUN_0043ff70(); // 0x43ff70: set or clear flag 0x10 from m_unk0xa8 / m_unk0xac

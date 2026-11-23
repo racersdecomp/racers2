@@ -415,7 +415,7 @@ int cShockwaveRing::VTable0x04()
 }
 
 // Rotation from a vector part and w (0x48aa10 copies the vector temporary as a whole).
-struct sShockQuat : sQuat {
+struct sShockQuat : Quaternion {
 	sShockQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;

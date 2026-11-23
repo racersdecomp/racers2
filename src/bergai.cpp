@@ -161,7 +161,7 @@ void cLegoBergRacer::FUN_0043e480(int p_state)
 // FUNCTION: LEGORACERS2 0x43e4a0
 void cLegoBergRacer::VTable0x70()
 {
-	sQuat rot = *VTable0x58();
+	Quaternion rot = *VTable0x58();
 	m_body->SetForwardDirFromQuat(&rot);
 	ChangeCurrentMobile((cGeneralMobile*) m_unk0x1e8, (cGeneralMobile*) m_body);
 	FUN_0043e500();
@@ -230,11 +230,11 @@ void cLegoBergRacer::ModeRunning(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x43e710 FOLDED
-void cLegoBergRacer::VTable0x60(sQuat* p_rot, int p_update)
+void cLegoBergRacer::VTable0x60(Quaternion* p_rot, int p_update)
 {
 	((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x24(p_rot);
 	if (p_update) {
-		(sQuat&) m_unk0x158 = *((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x1c();
+		(Quaternion&) m_unk0x158 = *((cUnk0x58Part*) ((char*) m_body + 0x58))->VTable0x1c();
 		m_unk0x158.FUN_004a5500(m_unk0x13c);
 	}
 }

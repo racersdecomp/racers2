@@ -58,7 +58,7 @@ struct sCutsceneSlot {
 struct sCutscenePlaced {
 	char m_unk0x00[0x58];
 	Vector m_pos; // 0x58
-	sQuat m_rot; // 0x64
+	Quaternion m_rot; // 0x64
 };
 
 // Sub-object at 0x58 of the camera-like object (not decompiled); slot 0x20 sets the position,
@@ -74,7 +74,7 @@ public:
 	virtual void VTable0x18();
 	virtual void VTable0x1c();
 	virtual void VTable0x20(Vector* p_pos);
-	virtual void VTable0x24(sQuat* p_rot);
+	virtual void VTable0x24(Quaternion* p_rot);
 };
 
 class cCutsceneNode : public cObject {
@@ -141,9 +141,9 @@ class cCutsceneTarget : public cObject {
 public:
 	virtual int VTable0x50();
 	virtual Vector* VTable0x54();                  // position
-	virtual sQuat* VTable0x58();                  // rotation
+	virtual Quaternion* VTable0x58();                  // rotation
 	virtual void VTable0x5c(Vector* p_pos, int p_flag);
-	virtual void VTable0x60(sQuat* p_rot, int p_flag);
+	virtual void VTable0x60(Quaternion* p_rot, int p_flag);
 	virtual void VTable0x64();
 	virtual void VTable0x68();
 	virtual void VTable0x6c();
@@ -264,7 +264,7 @@ public:
 	int m_unk0x9ec;                   // 0x9ec
 	int m_unk0x9f0;                   // 0x9f0
 	Vector m_unk0x9f4;                 // 0x9f4
-	sQuat m_unk0xa00;                 // 0xa00
+	Quaternion m_unk0xa00;                 // 0xa00
 	int m_unk0xa10;                   // 0xa10
 	float m_unk0xa14;                 // 0xa14
 	float m_unk0xa18;                 // 0xa18

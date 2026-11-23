@@ -117,7 +117,7 @@ int cSplineLinker::VTable0x18(float p_time)
 }
 
 // A rotation from a vector part and w (inline constructor).
-struct sQuatLinkVW : public sQuat {
+struct sQuatLinkVW : public Quaternion {
 	sQuatLinkVW(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;

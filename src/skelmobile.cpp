@@ -216,7 +216,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 		zero.m_x = 0.0f;
 		zero.m_y = 0.0f;
 		zero.m_z = 0.0f;
-		sQuat q;
+		Quaternion q;
 		q.CreateLineOfSightOri(m_unk0x2b8, zero, m_unk0x2c4, 0);
 		SetRot(&q);
 	}
@@ -228,7 +228,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x452a40
-void cWalkerSkeleton::SetForwardDirFromQuat(const sQuat* p_rot)
+void cWalkerSkeleton::SetForwardDirFromQuat(const Quaternion* p_rot)
 {
 	sMatrix33 m;
 	m.FUN_004a4d30(p_rot);
@@ -248,7 +248,7 @@ void cWalkerSkeleton::SteerWalkerSkeletonByAngle(float p_time)
 	float c = (float) cos(p_time);
 	Vector v = m_unk0x2c4;
 	v *= (float) sin(p_time);
-	sQuat q;
+	Quaternion q;
 	(Vector&) q = v;
 	q.m_w = c;
 	sMatrix33 m;

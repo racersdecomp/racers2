@@ -53,7 +53,7 @@ cObjectFactory* g_unk0x547248 = &g_sunFlareFactory;
 // FUNCTION: LEGORACERS2 0x46ebc0
 cSunFlare::cSunFlare(sObjectDesc* p_desc) : cObject(0xd, p_desc, 0)
 {
-	const sQuat* q = (const sQuat*) &p_desc->m_placement;
+	const Quaternion* q = (const Quaternion*) &p_desc->m_placement;
 	m_rot = *q;
 }
 
