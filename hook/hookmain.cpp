@@ -465,8 +465,9 @@ struct sKey {
 	BYTE reported;
 	BYTE mask; // 1 = GetAsyncKeyState, 2 = DirectInput (key name suffix /A or /D; default both)
 	char name[12];
+	BYTE dyn; // injected by the harness (InjectKey)
 };
-sKey g_keys[64];
+sKey g_keys[128];
 int g_nKeys = 0;
 DWORD g_t0 = 0;
 
@@ -501,7 +502,7 @@ void ParseKeys()
 	if (!GetEnvironmentVariableA("LR2HOOK_KEYS", buf, sizeof(buf)))
 		return;
 	char* p = buf;
-	while (*p && g_nKeys < 64) {
+	while (*p && g_nKeys < 100) {
 		char item[64];
 		int n = 0;
 		while (*p && *p != ',' && n < 63)
@@ -544,6 +545,39 @@ void ParseKeys()
 		lstrcpynA(e->name, k ? k->name : f[1], sizeof(e->name));
 	}
 	Log("KEYS  %d scripted key presses", g_nKeys);
+}
+
+DWORD KeyClockMs();
+// (net1) press a key from the harness (DirectInput only), for p_hold ms of key time starting now. Reuses expired
+// injected slots; the first call also makes the real keyboard ignored (g_nKeys > 0), like any key script.
+void InjectKey(const char* p_name, DWORD p_hold)
+{
+	const sKeyName* k = 0;
+	int i;
+	for (i = 0; i < (int) (sizeof(c_keyNames) / sizeof(c_keyNames[0])); i++)
+		if (StrEqI(p_name, c_keyNames[i].name))
+			k = &c_keyNames[i];
+	if (!k)
+		return;
+	DWORD now = KeyClockMs();
+	sKey* e = 0;
+	for (i = 0; i < g_nKeys; i++)
+		if (g_keys[i].dyn && now >= g_keys[i].until + 100) {
+			e = &g_keys[i];
+			break;
+		}
+	if (!e && g_nKeys < 128)
+		e = &g_keys[g_nKeys++];
+	if (!e)
+		return;
+	e->at = now;
+	e->until = now + p_hold;
+	e->vk = k->vk;
+	e->dik = k->dik;
+	e->reported = 0;
+	e->mask = 2;
+	e->dyn = 1;
+	lstrcpynA(e->name, k->name, sizeof(e->name));
 }
 
 // Key clock. LR2HOOK_KEYCLOCK=active: key times count "active" time = the sum over presented frames of
@@ -1466,6 +1500,136 @@ void ParseActions()
 DWORD g_netMenuAt = 0xffffffff;
 bool g_netMenuDone = false, g_netMenuRead = false;
 
+// (net1) LR2HOOK_NETROLE=host|join drives the network menus from game memory (no fixed key times), from key time
+// LR2HOOK_NETDRIVE (ms, default 16000; the key script takes the instance to HOST / JOIN): ENTER through the host's
+// setup screens, ENTER through the joiner's name/racer/car/confirm screens, then at the session list UP + ENTER
+// as soon as a session is listed (retrying), START GAME on the host once two players are in the lobby, and UP held
+// in the race. LR2HOOK_NETNAME=ABC overwrites the profile name (gpGameData +4, wide chars) every frame so the
+// two instances have different names. Net control object: +0x60 server state, +0x64 client state, +0xb58 number of
+// sessions listed, +0x2800 players.
+int g_netRole = 0; // 1 host, 2 join
+DWORD g_netDriveAt = 16000, g_netLastEnter = 0, g_netLastUp = 0, g_netRaceT0 = 0;
+bool g_netUpSent = false, g_netRoleRead = false;
+wchar_t g_netName[8];
+DWORD g_netLeaveAfter = 0;
+char g_netLeaveKey[12] = "ESC";
+bool s_startPressed = false;
+
+void NetDrive(DWORD p_ctl)
+{
+	if (!g_netRoleRead) {
+		g_netRoleRead = true;
+		char v[32];
+		if (GetEnvironmentVariableA("LR2HOOK_NETROLE", v, sizeof(v)))
+			g_netRole = v[0] == 'h' ? 1 : v[0] == 'j' ? 2 : 0;
+		if (GetEnvironmentVariableA("LR2HOOK_NETDRIVE", v, sizeof(v)))
+			g_netDriveAt = (DWORD) atoi(v);
+		if (GetEnvironmentVariableA("LR2HOOK_NETLEAVE", v, sizeof(v))) // ms in the lobby before leaving
+			g_netLeaveAfter = (DWORD) atoi(v);
+		if (GetEnvironmentVariableA("LR2HOOK_NETLEAVEKEY", v, sizeof(v)))
+			lstrcpynA(g_netLeaveKey, v, sizeof(g_netLeaveKey));
+		if (GetEnvironmentVariableA("LR2HOOK_NETNAME", v, sizeof(v)))
+			for (int i = 0; i < 7 && v[i]; i++)
+				g_netName[i] = v[i];
+	}
+	if (g_netName[0] && Readable(0x53e3bc, 4) && *(DWORD*) 0x53e3bc && Readable(*(DWORD*) 0x53e3bc + 4, 16))
+		CopyMemory((void*) (*(DWORD*) 0x53e3bc + 4), g_netName, sizeof(g_netName));
+	DWORD now = KeyClockMs();
+	if (!g_netRole || now < g_netDriveAt || !Readable(p_ctl + 0x2804, 4))
+		return;
+	int ss = *(int*) (p_ctl + 0x60), cs = *(int*) (p_ctl + 0x64), nSess = *(int*) (p_ctl + 0xb58);
+	int nPl = *(int*) (p_ctl + 0x2800);
+	DWORD mode = *(DWORD*) 0x554450;
+	static DWORD s_lastLog = 0;
+	if (now - s_lastLog >= 5000) {
+		s_lastLog = now;
+		DWORD rm = *(DWORD*) 0x554474, st = (rm && Readable(rm + 0x58, 4)) ? *(DWORD*) (rm + 0x58) : 0xff;
+		Log("NET   t=%lu mode %lu race %lu server %d client %d sessions %d players %d dpn players %d ids %d %d %d", now, mode,
+			st, ss, cs, nSess, nPl, *(int*) (0x654768 + 0x14), *(int*) (p_ctl + 0xe50), *(int*) (p_ctl + 0xe50 + 0x334),
+			*(int*) (p_ctl + 0xe50 + 0x668));
+	}
+	if (mode == 4) { // racing: hold UP
+		if (!g_netRaceT0)
+			g_netRaceT0 = now;
+		DWORD st = 0;
+		DWORD rm = *(DWORD*) 0x554474;
+		if (rm && Readable(rm + 0x58, 4))
+			st = *(DWORD*) (rm + 0x58);
+		if (st == 2 && now - g_netLastUp > 2000) {
+			g_netLastUp = now;
+			InjectKey("UP", 2500);
+		}
+		return;
+	}
+	static DWORD s_lobbyT0 = 0;
+	static DWORD s_hostT0 = 0;
+	if (g_netRole == 1 && ss == 2 && !s_hostT0)
+		s_hostT0 = now;
+	// the host leaves once a second player is in, or after 75 s alone (the joiner never found it)
+	bool inLobby = (g_netRole == 1 && ss == 2 && (nPl >= 2 || (s_hostT0 && now - s_hostT0 > 75000))) ||
+		(g_netRole == 2 && cs == 4);
+	if (inLobby && !s_lobbyT0)
+		s_lobbyT0 = now;
+	if (s_lobbyT0 && g_netLeaveAfter && now - s_lobbyT0 >= g_netLeaveAfter) { // leave: lobby EXIT / back out
+		if (!inLobby) // left it: done (the game stays on the menus until the run ends)
+			return;
+		if (now - g_netLastEnter > 2500) { // UP once (wraps from the first row to EXIT), then ENTER until the lobby is left
+			g_netLastEnter = now;
+			static bool s_up = false;
+			InjectKey(s_up ? "ENTER" : "UP", 250);
+			s_up = true;
+		}
+		return;
+	}
+	if (g_netRole == 1) {
+		if (ss == 2) {
+			if (nPl >= 2 && !s_startPressed && now - g_netLastEnter > 3000) {
+				s_startPressed = true;
+				g_netLastEnter = now;
+				InjectKey("ENTER", 250);
+			}
+		}
+		else if (ss != 1 && now - g_netLastEnter > 3000) {
+			g_netLastEnter = now;
+			InjectKey("ENTER", 250);
+		}
+	}
+	else if (cs == 0xd || cs == 0) {
+		g_netUpSent = false;
+		if (now - g_netLastEnter > 3000) {
+			g_netLastEnter = now;
+			InjectKey("ENTER", 250);
+		}
+	}
+	else if (cs == 1) {
+		static DWORD s_since = 0;
+		static DWORD s_listT0 = 0;
+		if (!s_listT0)
+			s_listT0 = now;
+		if (nSess <= 0)
+			s_since = 0;
+		else if (!s_since)
+			s_since = now;
+		if (nSess <= 0 && now - s_listT0 > 15000 && now - g_netLastEnter > 3000) { // nothing found for 15 s: back out (ENTER
+			g_netLastEnter = now;                                                   // on EXIT) and open the list again
+			s_listT0 = 0;
+			InjectKey("ENTER", 250);
+			return;
+		}
+		if (!s_since || (!g_netUpSent && now - s_since < 1000))
+			return;
+		if (!g_netUpSent) {
+			g_netUpSent = true;
+			g_netLastUp = now;
+			InjectKey("UP", 250);
+		}
+		else if (now - g_netLastUp > 800 && now - g_netLastEnter > 1500) {
+			g_netLastEnter = now;
+			InjectKey("ENTER", 250);
+		}
+	}
+}
+
 void NetMenuFrame()
 {
 	if (!g_netMenuRead) {
@@ -1474,9 +1638,12 @@ void NetMenuFrame()
 		if (GetEnvironmentVariableA("LR2HOOK_NETMENU", v, sizeof(v)) && v[0])
 			g_netMenuAt = (DWORD) atoi(v);
 	}
+	DWORD ctl = 0;
+	if (g_netMenuDone && Readable(0x5544b0, 4) && (ctl = *(DWORD*) 0x5544b0) != 0)
+		NetDrive(ctl);
 	if (g_netMenuDone || g_netMenuAt == 0xffffffff || KeyClockMs() < g_netMenuAt)
 		return;
-	DWORD ctl = 0;
+	ctl = 0;
 	if (!Readable(0x554450, 4) || *(DWORD*) 0x554450 != 0 || !Readable(0x5544b0, 4) || !(ctl = *(DWORD*) 0x5544b0) ||
 		!Readable(ctl + 0x58, 4))
 		return; // front end / net control object not up yet
