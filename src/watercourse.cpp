@@ -446,7 +446,7 @@ void cWaterCourse::Render()
 }
 
 // Quaternion from a vector part and w (the original builds the identity rotation from a zero vector).
-struct sQuatV : public sQuat {
+struct sQuatV : public Quaternion {
 	sQuatV(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;

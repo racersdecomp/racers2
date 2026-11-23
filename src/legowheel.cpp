@@ -210,10 +210,10 @@ int cLegoWheel::VTable0x20()
 	}
 
 	float friction = m_unk0x22c;
-	sQuat q;
+	Quaternion q;
 	GetWheelDirection(&q, 0);
 	{
-		sQuat bodyRot;
+		Quaternion bodyRot;
 		bodyRot.FUN_004a55f0(*bodyMatrix);
 		q.FUN_004a5500(bodyRot);
 	}
@@ -345,10 +345,10 @@ void cLegoWheel::StoreSubFrameState(int p_pos, int p_rot)
 	}
 
 	Vector pos = *(Vector*) p_pos;
-	sQuat rot = *(sQuat*) p_rot;
+	Quaternion rot = *(Quaternion*) p_rot;
 	cRenderObject* model = m_parent->m_unk0x48;
 	cLegoCar* car = (cLegoCar*) FUN_004cca50();
-	sQuat carRot = FUN_inline_At<sQuat>(((cLegoCar*) FUN_004cca50())->m_unk0x1bc, 0x13c);
+	Quaternion carRot = FUN_inline_At<Quaternion>(((cLegoCar*) FUN_004cca50())->m_unk0x1bc, 0x13c);
 	rot.FUN_004a5500(carRot);
 	pos = FUN_inline_Vec0xd4();
 	pos += m_unk0x294;
@@ -714,11 +714,11 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
 	v.FUN_inline_Set((float) sin(angle * 0.5f), 0.0f, 0.0f);
-	sQuat spinQuat;
+	Quaternion spinQuat;
 	*(Vector*) &spinQuat = v;
 	spinQuat.m_w = (float) cos(angle * 0.5f);
 
-	sQuat q;
+	Quaternion q;
 	GetWheelDirection(&q, 1);
 	q.FUN_004a5500(spinQuat);
 	m_unk0x88 = q;

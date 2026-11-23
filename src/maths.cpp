@@ -45,7 +45,7 @@ void Vector::LinearInterpolation(const Vector& p_a, const Vector& p_b, float p_t
 }
 
 // FUNCTION: LEGORACERS2 0x4a4d30
-sMatrix33& sMatrix33::FUN_004a4d30(const sQuat* p_rot)
+sMatrix33& sMatrix33::FUN_004a4d30(const Quaternion* p_rot)
 {
 	float xx = (p_rot->m_x * p_rot->m_x) * 2.0f;
 	float yy = (p_rot->m_y * p_rot->m_y) * 2.0f;
@@ -227,7 +227,7 @@ float sMatrix33::FUN_004a5250() const
 // FUNCTION: LEGORACERS2 0x4a5290
 void sMatrix33::CreateReorientationMatrix(const Vector& p_a, const Vector& p_b)
 {
-	sQuat q;
+	Quaternion q;
 	q.CreateReorientationQuat(p_a, p_b);
 	FUN_004a4d30(&q);
 }
@@ -246,7 +246,7 @@ sMatrix33& sMatrix33::FUN_004a52c0(const Vector& p_v, const sMatrix33& p_m)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5310
-float sQuat::Normalise()
+float Quaternion::Normalise()
 {
 	float len = sqrt(((m_x * m_x) + (m_y * m_y) + (m_z * m_z)) + (m_w * m_w));
 	if (len == 0.0f) {
@@ -264,7 +264,7 @@ float sQuat::Normalise()
 // FUN_inline_FloatToInt: maths.h.
 
 // FUNCTION: LEGORACERS2 0x4a5380
-sPackedQuat& sPackedQuat::FUN_004a5380(const sQuat& p_quat)
+sPackedQuat& sPackedQuat::FUN_004a5380(const Quaternion& p_quat)
 {
 	m_x = FUN_inline_FloatToInt(p_quat.m_x * 511.0f);
 	m_y = FUN_inline_FloatToInt(p_quat.m_y * 511.0f);
@@ -274,7 +274,7 @@ sPackedQuat& sPackedQuat::FUN_004a5380(const sQuat& p_quat)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5440
-sQuat& sQuat::FUN_004a5440(const sPackedQuat& p_packed)
+Quaternion& Quaternion::FUN_004a5440(const sPackedQuat& p_packed)
 {
 	m_x = p_packed.m_x * (1.0f / 511.0f);
 	m_y = p_packed.m_y * (1.0f / 511.0f);
@@ -296,7 +296,7 @@ sQuat& sQuat::FUN_004a5440(const sPackedQuat& p_packed)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5500
-sQuat& sQuat::FUN_004a5500(const sQuat& p_other)
+Quaternion& Quaternion::FUN_004a5500(const Quaternion& p_other)
 {
 	Vector a = p_other;
 	Vector b = *this;
@@ -310,7 +310,7 @@ sQuat& sQuat::FUN_004a5500(const sQuat& p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x4a55f0
-sQuat& sQuat::FUN_004a55f0(const sMatrix33& p_m)
+Quaternion& Quaternion::FUN_004a55f0(const sMatrix33& p_m)
 {
 	const float(*m)[3] = p_m.m_m;
 	float trace = m[0][0] + (m[1][1] + m[2][2]);
@@ -365,9 +365,9 @@ sQuat& sQuat::FUN_004a55f0(const sMatrix33& p_m)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5780
-void sQuat::LinearInterpolatation(const sQuat& p_a, const sQuat& p_b, float p_t)
+void Quaternion::LinearInterpolatation(const Quaternion& p_a, const Quaternion& p_b, float p_t)
 {
-	sQuat b = p_b;
+	Quaternion b = p_b;
 	if (((b.m_x * p_a.m_x) + (b.m_y * p_a.m_y) + (b.m_z * p_a.m_z)) + (b.m_w * p_a.m_w) < 0.0f) {
 		b.m_x *= -1.0f;
 		b.m_y *= -1.0f;
@@ -381,7 +381,7 @@ void sQuat::LinearInterpolatation(const sQuat& p_a, const sQuat& p_b, float p_t)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5850
-void sQuat::CreateLineOfSightOri(const Vector& p_from, const Vector& p_to, const Vector& p_up, int p_flag)
+void Quaternion::CreateLineOfSightOri(const Vector& p_from, const Vector& p_to, const Vector& p_up, int p_flag)
 {
 	Vector dir = p_from;
 	dir -= p_to;
@@ -398,7 +398,7 @@ void sQuat::CreateLineOfSightOri(const Vector& p_from, const Vector& p_to, const
 }
 
 // FUNCTION: LEGORACERS2 0x4a5910
-void sQuat::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_flag)
+void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_flag)
 {
 	Vector side;
 	float len;
@@ -451,7 +451,7 @@ void sQuat::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4a5b90
-void sQuat::CreateReorientationQuat(const Vector& p_a, const Vector& p_b)
+void Quaternion::CreateReorientationQuat(const Vector& p_a, const Vector& p_b)
 {
 	Vector axis;
 	float d = (p_a.m_x * p_b.m_x) + (p_a.m_y * p_b.m_y) + (p_a.m_z * p_b.m_z);
@@ -496,7 +496,7 @@ void RotVectorAroundAnAxis(Vector* p_v, const Vector* p_axis, float p_angle, int
 	axis.m_x *= s;
 	axis.m_y *= s;
 	axis.m_z *= s;
-	sQuat q;
+	Quaternion q;
 	(Vector&) q = axis;
 	q.m_w = cos(half);
 	sMatrix33 m;

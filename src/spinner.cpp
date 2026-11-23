@@ -31,9 +31,9 @@ void cSpinner::CalculateRotationQuat()
 	m_angle = ((g_pi * m_speed * 2.0f) * (1.0f / 60.0f)) * FRAME_TIME;
 	m_axis.FUN_004a4c80();
 
-	// sQuat (stubs.h) does not derive from Vector yet, hence the casts.
+	// Quaternion (stubs.h) does not derive from Vector yet, hence the casts.
 	float half = m_angle * 0.5f;
-	sQuat rot;
+	Quaternion rot;
 	(Vector&) rot = m_axis;
 	(Vector&) rot *= (float) sin(half);
 	rot.m_w = (float) cos(half);
@@ -95,7 +95,7 @@ int cSpinner::VTable0x18(float p_dt)
 		cSpinnerBodyView* body = FUN_inline_Body();
 		if (body) {
 			{
-				sQuat rot = *body->VTable0x1c();
+				Quaternion rot = *body->VTable0x1c();
 				rot.FUN_004a5500(m_rot);
 				rot.Normalise();
 				body->VTable0x24(&rot);

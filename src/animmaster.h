@@ -13,7 +13,7 @@
 // SIZE 0x48
 struct sAnimBone {
 	char m_unk0x00[0x1c]; // 0x00
-	sQuat m_rot;          // 0x1c
+	Quaternion m_rot;          // 0x1c
 	char m_unk0x2c[0x1c]; // 0x2c
 };
 

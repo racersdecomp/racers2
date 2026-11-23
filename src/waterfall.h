@@ -140,7 +140,7 @@ struct sSteamPointDesc {
 
 	sEffectDescHead m_head;   // 0x00
 	Vector m_pos;              // 0x34
-	sQuat m_rot;              // 0x40
+	Quaternion m_rot;              // 0x40
 	unsigned char m_color[4]; // 0x50 r, g, b, a
 	float m_unk0x54;          // 0x54 size
 	float m_unk0x58;          // 0x58

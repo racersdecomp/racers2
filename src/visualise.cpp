@@ -271,7 +271,7 @@ int vizCameraInCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b)
 {
 	if (p_a >= 0.0001f && p_b >= 0.0001f) {
 		Vector pos = *p_pos;
-		sQuat rot;
+		Quaternion rot;
 		*(Vector*) &rot = *p_dir;
 		rot.m_w = 1.0f;
 		rot.Normalise();

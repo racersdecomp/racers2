@@ -16,7 +16,7 @@ public:
 	virtual void VTable0x10();
 	virtual Vector* VTable0x14();              // position
 	virtual sMatrix33* VTable0x18();          // orientation
-	virtual sQuat* VTable0x1c();             // rotation
+	virtual Quaternion* VTable0x1c();             // rotation
 	virtual void VTable0x20();
 	virtual void VTable0x24();
 	virtual cUnk0x54RigidView* VTable0x28(); // body this one is attached to, or 0

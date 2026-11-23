@@ -64,20 +64,20 @@ public:
 	void GoldenBrickCollected();
 	// 0x43c1a0: p_out = quaternion for a rotation of p_angle (radians) around p_axis (not normalised).
 	// A member in the original (ecx is passed but unused).
-	void CalculateRotationQuat(sQuat* p_out, const Vector* p_axis, float p_angle);
+	void CalculateRotationQuat(Quaternion* p_out, const Vector* p_axis, float p_angle);
 	// 0x43c060: draws one shard: temporarily installs the brick's own instance (m_inst) as m_unk0x48,
 	// places it at p_pos with rotation p_rot and the model p_model, and queues the model.
-	void RenderShard(const Vector* p_pos, const sQuat* p_rot, cModel* p_model);
+	void RenderShard(const Vector* p_pos, const Quaternion* p_rot, cModel* p_model);
 	// FUN_00439b50 (a cObject member, bonusvortex.cpp) sets or clears the render/active flag bits.
 
 	int m_state;                 // 0xb4
 	float m_fade;                // 0xb8 1 = fully shown
 	cModel* m_shards[2];         // 0xbc the two shard models
 	cRenderObject* m_inst;            // 0xc4 model instance that draws the shards
-	sQuat m_rot;                 // 0xc8 current orientation of the ring
-	sQuat m_spin;                // 0xd8 rotation applied between consecutive shards
-	sQuat m_step;                // 0xe8 per-frame rotation of m_rot
-	sQuat m_tilt;                // 0xf8 fixed tilt of every shard
+	Quaternion m_rot;                 // 0xc8 current orientation of the ring
+	Quaternion m_spin;                // 0xd8 rotation applied between consecutive shards
+	Quaternion m_step;                // 0xe8 per-frame rotation of m_rot
+	Quaternion m_tilt;                // 0xf8 fixed tilt of every shard
 	float m_angle;               // 0x108 phase of the vertical bobbing of the shards, 0 - 2 pi
 	float m_spawnTimer;          // 0x10c
 	float m_spawnInterval;       // 0x110 20.0f

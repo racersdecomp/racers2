@@ -352,7 +352,7 @@ class cMiniFigCar : public cObject {
 public:
 	virtual int VTable0x50() { return 0; }          // 0x50
 	virtual Vector* VTable0x54() { return 0; }       // 0x54
-	virtual sQuat* VTable0x58() { return 0; }       // 0x58
+	virtual Quaternion* VTable0x58() { return 0; }       // 0x58
 	virtual void VTable0x5c() {}                    // 0x5c
 	virtual void VTable0x60() {}                    // 0x60
 	virtual void VTable0x64() {}                    // 0x64
@@ -408,16 +408,16 @@ struct sMiniFigVec3 : public Vector {
 	}
 };
 
-struct sMiniFigQuat : public sQuat {
+struct sMiniFigQuat : public Quaternion {
 	sMiniFigQuat()
 	{
 		Vector v = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		*(Vector*) this = v;
 		m_w = 1.0f;
 	}
-	sMiniFigQuat& operator=(const sQuat& p_q)
+	sMiniFigQuat& operator=(const Quaternion& p_q)
 	{
-		*(sQuat*) this = p_q;
+		*(Quaternion*) this = p_q;
 		return *this;
 	}
 };

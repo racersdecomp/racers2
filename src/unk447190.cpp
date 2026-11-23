@@ -162,8 +162,8 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 		break;
 	}
 	}
-	sQuat* dstRot = &m_unk0x158;
-	sQuat* rot = mover->FUN_inline_Body()->VTable0x1c();
+	Quaternion* dstRot = &m_unk0x158;
+	Quaternion* rot = mover->FUN_inline_Body()->VTable0x1c();
 	*dstRot = *rot;
 	dstRot->FUN_004a5500(m_unk0x13c);
 	if (FUN_inline_At<int>(m_unk0x1f8, 0x298) != 0) {
@@ -302,12 +302,12 @@ void cLegoNormalRacer::VTable0x5c(Vector* p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x447ac0
-void cLegoNormalRacer::VTable0x60(sQuat* p_a, int p_b)
+void cLegoNormalRacer::VTable0x60(Quaternion* p_a, int p_b)
 {
 	m_unk0x1f8->FUN_inline_Body()->VTable0x24(p_a);
 	if (p_b) {
-		sQuat* dst = &m_unk0x158;
-		sQuat* rot = m_unk0x1f8->FUN_inline_Body()->VTable0x1c();
+		Quaternion* dst = &m_unk0x158;
+		Quaternion* rot = m_unk0x1f8->FUN_inline_Body()->VTable0x1c();
 		*dst = *rot;
 		dst->FUN_004a5500(m_unk0x13c);
 	}
@@ -388,7 +388,7 @@ struct sBotVec3 : public Vector {
 		m_z = p_z;
 	}
 };
-struct sBotQuat : public sQuat {
+struct sBotQuat : public Quaternion {
 	sBotQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -420,11 +420,11 @@ void cLegoNormalRacer::UpdateWheelie(float p_a)
 			f = m_unk0x200 - f;
 			m_unk0x200 = f;
 			if (f < 0.0f) {
-				(sQuat&) m_unk0x13c = sBotQuat(sBotVec3(0.0f, 0.0f, 0.0f), 1.0f);
+				(Quaternion&) m_unk0x13c = sBotQuat(sBotVec3(0.0f, 0.0f, 0.0f), 1.0f);
 				m_unk0x200 = 0.0f;
 			}
 		}
-		sQuat* q = &m_unk0x13c;
+		Quaternion* q = &m_unk0x13c;
 		*q = FUN_inline_Quat(-(k_unk0x531800 * m_unk0x200), 0.0f, 0.0f, 0.9f);
 		q->Normalise();
 		m_unk0x1f8->CalcWheeliePosOffset(&m_unk0x130, q);

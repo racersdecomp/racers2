@@ -77,7 +77,7 @@ struct sTBColour : public sMaterialColourValue {
 	}
 };
 
-struct sTBQuat : public sQuat {
+struct sTBQuat : public Quaternion {
 	sTBQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;

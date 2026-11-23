@@ -523,13 +523,13 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		FUN_inline_CorkColumn(mat, 1, dir->m_x, dir->m_y, dir->m_z);
 		FUN_inline_CorkColumn(mat, 2, up.m_x, up.m_y, up.m_z);
 
-		sQuat rot;
+		Quaternion rot;
 		rot.FUN_004a55f0(mat);
 		CS_BODY.SetRot(&rot);
 
 		if (keys & 8) {
 			if (m_unk0x19c > 0.6 && m_unk0x1a8 == 0) {
-				sQuat saved = *CS_BODY.GetRot();
+				Quaternion saved = *CS_BODY.GetRot();
 
 				Vector back;
 				back.m_x = 0.0f;

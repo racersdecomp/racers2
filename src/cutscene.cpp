@@ -238,7 +238,7 @@ int cEventList::ProcessStateActive(float p_time)
 			if (m_unk0x9f0 != 0) {
 				Vector* pos = m_unk0x60->VTable0x54();
 				m_unk0x9f4 = *pos;
-				sQuat* rot = m_unk0x60->VTable0x58();
+				Quaternion* rot = m_unk0x60->VTable0x58();
 				m_unk0xa00 = *rot;
 			}
 

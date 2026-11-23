@@ -83,7 +83,7 @@ public:
 	virtual void VTable0x4c();
 	virtual void VTable0x50();
 	virtual Vector* VTable0x54();
-	virtual sQuat* VTable0x58();
+	virtual Quaternion* VTable0x58();
 	virtual void VTable0x5c();
 	virtual void VTable0x60();
 	virtual void VTable0x64();

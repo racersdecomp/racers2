@@ -419,7 +419,7 @@ int cWeaponSlizer::VTable0x18(float p_time)
 		mat.FUN_inline_SetColumn(0, w.m_x, w.m_y, w.m_z);
 		mat.FUN_inline_SetColumn(1, dir->m_x, dir->m_y, dir->m_z);
 		mat.FUN_inline_SetColumn(2, up.m_x, up.m_y, up.m_z);
-		sQuat rot;
+		Quaternion rot;
 		rot.FUN_004a55f0(mat);
 		cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
 		body->SetRot(&rot);
@@ -804,7 +804,7 @@ void cWeaponSensor::InitialiseObject()
 	m_flags = (m_flags & 0xffe03fff) | 0x2000;
 }
 
-inline void FUN_inline_Conjugate(sQuat* p_out, const sQuat& p_in)
+inline void FUN_inline_Conjugate(Quaternion* p_out, const Quaternion& p_in)
 {
 	*p_out = p_in;
 	p_out->m_x = -p_in.m_x;
@@ -828,7 +828,7 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 			if (((cMobilePhysics*) ((char*) other + 0x58))->VTable0x34(p_contact) != 1) {
 				m_unk0x128++;
 				Vector v = *(Vector*) p_contact;
-				sQuat q;
+				Quaternion q;
 				FUN_inline_Conjugate(&q, m_rot);
 				sMatrix33 m;
 				m.FUN_004a4d30(&q);

@@ -184,7 +184,7 @@ cObject* cRegisterSpline::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 // GLOBAL: LEGORACERS2 0x67b710
 cCubicSpline g_splineBasis(3, 1.2f);
 
-struct sSplineIdentity : public sQuat {
+struct sSplineIdentity : public Quaternion {
 	sSplineIdentity()
 	{
 		Vector zero;

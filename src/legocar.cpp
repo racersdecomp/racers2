@@ -138,7 +138,7 @@ struct sLcVec3C : public Vector {
 	}
 };
 
-struct sLcQuatC : public sQuat {
+struct sLcQuatC : public Quaternion {
 	sLcQuatC(const Vector& p_v, float p_w)
 	{
 		Vector::operator=(p_v);
@@ -1018,7 +1018,7 @@ int cLegoCar::VTable0x20()
 // match-only: the original's types are unknown; derived types with empty destructors give the registrations.
 // SIZE 0x28
 struct sLcCarPlacement : public sPlacementDesc {
-	sLcCarPlacement(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, int p_c)
+	sLcCarPlacement(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, int p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -1119,7 +1119,7 @@ void cLegoCar::StoreSubFrameState(int p_pos, int p_rot)
 	sLegoCarParams* params = m_unk0x1bc;
 	Vector offset = params->m_unk0x130;
 	pos += offset;
-	sQuat rot = *(sQuat*) p_rot;
+	Quaternion rot = *(Quaternion*) p_rot;
 	rot.FUN_004a5500(params->m_unk0x13c);
 	cObject::StoreSubFrameState((int) &pos, (int) &rot);
 }
@@ -1160,7 +1160,7 @@ void cLegoCar::FUN_004438b0(Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x443930
-void cLegoCar::CalcWheeliePosOffset(Vector* p_out, sQuat* p_rot)
+void cLegoCar::CalcWheeliePosOffset(Vector* p_out, Quaternion* p_rot)
 {
 	Vector mid;
 	Vector offset;
@@ -1273,7 +1273,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	FUN_inline_At<int>(this, 0x1d8) = count;
 	sMatrix33* m = body->GetMatrix();
-	sQuat target;
+	Quaternion target;
 	Vector fwd;
 	float fx = m->m_m[0][2]; // float locals: fld / fstp copies as in the original (S28)
 	fwd.m_x = fx;
@@ -1283,7 +1283,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	fwd.m_z = fz;
 	*(Vector*) &target = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	target.m_w = 1.0f;
-	sQuat rot = *body->GetRot();
+	Quaternion rot = *body->GetRot();
 	int backwards = 0;
 	Vector from = fwd;
 	Vector vel = FUN_inline_At<Vector>(this, 0x118);
@@ -1318,7 +1318,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		else {
 			FUN_inline_At<int>(this, 0x1dc) = 0;
 			FUN_inline_At<int>(this, 0x1e0) = 0;
-			FUN_inline_At<sQuat>(this, 0x1e4) = rot;
+			FUN_inline_At<Quaternion>(this, 0x1e4) = rot;
 			from = FUN_inline_At<Vector>(this, 0x118);
 			from.m_y = 0.0f;
 			if (from.m_x == 0.0f && from.m_z == 0.0f) {
@@ -2008,7 +2008,7 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 	}
 	m_items[p_index] = *(int*) ((char*) p_brick + 0x60);
 	sMatrix33 m;
-	sQuat* rot = p_brick->FUN_00440070();
+	Quaternion* rot = p_brick->FUN_00440070();
 	m.FUN_004a4d30(rot);
 	pCollisionSystem->VTable0x10((cCollisionObject*) m_items[p_index], p_brick->FUN_00440060(), (int) &m, 1);
 	FUN_004b98d0(&m_unk0x14, (int) m_items, m_count, (int) &m_unk0x18, (int) &m_unk0x24);

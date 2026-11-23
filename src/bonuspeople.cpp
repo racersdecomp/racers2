@@ -409,7 +409,7 @@ void cSandyBonusGame::VTable0x84()
 void cSandyBonusGame::PutThePassengerInTheTaxi()
 {
 	cBonusPerson* person = m_people[m_unk0x1f8];
-	sQuat* rot = m_unk0xe0->m_unk0x1f8->GetRot();
+	Quaternion* rot = m_unk0xe0->m_unk0x1f8->GetRot();
 	sBonusPlayerSlot* slot = gpRaceData->FUN_inline_BonusSlot(m_unk0xe0->m_unk0x58);
 	Vector v = slot->m_unk0x00;
 	sMatrix33 m;

@@ -130,7 +130,7 @@ const char* g_unk0x53fc4c = "Game Data\\HUD\\Bonus Games\\map.tga";
 // The placement temporary: its last field is stored as an integer zero in the original (the cached zero
 // register, not an immediate), as in car.cpp's sCarPlacementDesc. match-only (notes/match_only_inventory.md)
 struct sHudPlacementC : public sPlacementDesc {
-	sHudPlacementC(const Vector& p_pos, const sQuat& p_rot, float p_a, float p_b, int p_c)
+	sHudPlacementC(const Vector& p_pos, const Quaternion& p_rot, float p_a, float p_b, int p_c)
 	{
 		m_pos = p_pos;
 		m_rot = p_rot;
@@ -140,7 +140,7 @@ struct sHudPlacementC : public sPlacementDesc {
 	}
 };
 
-struct sHudQuatC : public sQuat {
+struct sHudQuatC : public Quaternion {
 	sHudQuatC(const Vector& p_v, float p_w)
 	{
 		Vector::operator=(p_v);
@@ -526,7 +526,7 @@ cGreenHudArrowThing::cGreenHudArrowThing(cTypeId p_type, sGeneralMobileDesc* p_d
 // 0x42f3a0: scalar deleting destructor of cUnk0x5308d0 (the inline destructor is part of it).
 
 // FUNCTION: LEGORACERS2 0x42f1d0
-int cMobilePhysics::VTable0x44(Vector* p_pos, sQuat* p_rot)
+int cMobilePhysics::VTable0x44(Vector* p_pos, Quaternion* p_rot)
 {
 	*p_pos = m_unk0x5c;
 	*p_rot = m_unk0x68;
@@ -1719,9 +1719,9 @@ void cHUD::UpdateCPArrow(float p_time)
 	FUN_inline_SetColumn(orientation, 0, right);
 	FUN_inline_SetColumn(orientation, 1, up);
 	FUN_inline_SetColumn(orientation, 2, forward);
-	sQuat rotation;
+	Quaternion rotation;
 	rotation.FUN_004a55f0(orientation);
-	sQuat current = *FUN_inline_Mobile(pCPArrow)->GetRot();
+	Quaternion current = *FUN_inline_Mobile(pCPArrow)->GetRot();
 	rotation.LinearInterpolatation(current, rotation, 0.9f);
 	if (bob) {
 		Vector offset;

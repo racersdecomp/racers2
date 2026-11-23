@@ -1340,11 +1340,11 @@ int cCarAIObject::FUN_00458680()
 void cCarAIObject::VTable0x60()
 {
 	Vector position;
-	sQuat rotation;
+	Quaternion rotation;
 	if (g_unk0x554450 == 4 && m_unk0x318 == 0) {
 		if (F(int, 0x218) != 0) {
 			position = F(Vector, 0x21c);
-			rotation = F(sQuat, 0x228);
+			rotation = F(Quaternion, 0x228);
 		}
 		else {
 			position = m_unk0x1fc;

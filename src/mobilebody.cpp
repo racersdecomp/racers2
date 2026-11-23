@@ -16,7 +16,7 @@ class cMatrix33Static : public sMatrix33 {
 public:
 	~cMatrix33Static() {}
 };
-class cQuatStatic : public sQuat {
+class cQuatStatic : public Quaternion {
 public:
 	~cQuatStatic() {}
 };
@@ -119,7 +119,7 @@ struct sMbVec3 : public Vector {
 		m_z = p_z;
 	}
 };
-struct sMbQuat : public sQuat {
+struct sMbQuat : public Quaternion {
 	sMbQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -172,7 +172,7 @@ void cUnk0x54::SetPos(const Vector* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4a63f0
-void cUnk0x54::SetRot(const sQuat* p_rot)
+void cUnk0x54::SetRot(const Quaternion* p_rot)
 {
 	m_rot = *p_rot;
 	m_matrix.FUN_004a4d30(&m_rot);
@@ -287,7 +287,7 @@ static inline void FUN_inline_MbAddScaled(Vector& p_d, const Vector& p_v, float 
 }
 
 // A quaternion from its vector part and w, and its scaling (file-local inlines of 0x4a67b0).
-struct sMbStepQuat : public sQuat {
+struct sMbStepQuat : public Quaternion {
 	sMbStepQuat(const Vector& p_v, float p_w)
 	{
 		*(Vector*) this = p_v;
@@ -485,10 +485,10 @@ sMatrix33* cMobilePhysics::GetAttachedMat()
 }
 
 // FUNCTION: LEGORACERS2 0x4a7040
-sQuat* cMobilePhysics::GetAttachedQ()
+Quaternion* cMobilePhysics::GetAttachedQ()
 {
 	static cQuatStatic s_rot; // atexit stub 0x4a70b0
-	*(sQuat*) &s_rot = *m_unk0xa4->GetRot();
+	*(Quaternion*) &s_rot = *m_unk0xa4->GetRot();
 	s_rot.FUN_004a5500(m_unk0x88);
 	return &s_rot;
 }
@@ -506,7 +506,7 @@ void cMobilePhysics::SetAttachedPos(const Vector* p_pos)
 
 // Conjugate of p_in written to p_out, returning p_out. 0x4a7130 passes the same quaternion as both: the two
 // references are not known to be one object, so the copy of w onto itself stays in the code as in the original.
-static inline sQuat& FUN_inline_Conjugate(sQuat& p_out, const sQuat& p_in)
+static inline Quaternion& FUN_inline_Conjugate(Quaternion& p_out, const Quaternion& p_in)
 {
 	p_out.m_x = -p_in.m_x;
 	p_out.m_y = -p_in.m_y;
@@ -516,7 +516,7 @@ static inline sQuat& FUN_inline_Conjugate(sQuat& p_out, const sQuat& p_in)
 }
 
 // FUNCTION: LEGORACERS2 0x4a7130
-void cMobilePhysics::FUN_004a7130(const sQuat* p_rot)
+void cMobilePhysics::FUN_004a7130(const Quaternion* p_rot)
 {
 	m_unk0x88 = *m_unk0xa4->GetRot();
 	FUN_inline_Conjugate(m_unk0x88, m_unk0x88).FUN_004a5500(*p_rot);

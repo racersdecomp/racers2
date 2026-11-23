@@ -292,7 +292,7 @@ void cRenderObject::SetPosition(int p_pos)
 // FUNCTION: LEGORACERS2 0x4a9ff0
 void cRenderObject::SetOrientation(int p_rot)
 {
-	m_rot = *(const sQuat*) p_rot;
+	m_rot = *(const Quaternion*) p_rot;
 	sModelBounds* bounds = m_bounds;
 
 	if (bounds) {
