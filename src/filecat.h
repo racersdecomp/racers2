@@ -2,7 +2,7 @@
 #define FILECAT_H
 
 #include "file.h"
-#include "stubs.h"
+#include "name.h"
 
 // FILELIST.INF record
 struct sFileEntry : public sFileName {

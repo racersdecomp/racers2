@@ -112,7 +112,7 @@ cObject* cRegisterCar::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 			sVec3C(1.0f, 1.0f, 1.0f)
 		);
 		place.m_placement.m_pos = offsets[i];
-		sMatrix33 rot;
+		Matrix rot;
 		rot.FUN_004a4d30((Quaternion*) &((char*) desc)[0x40]);
 		place.m_placement.m_pos.FUN_004a4e00(rot);
 		place.m_placement.m_pos.m_x += *(float*) ((char*) desc + 0x34);

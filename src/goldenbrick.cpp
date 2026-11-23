@@ -317,7 +317,7 @@ void cGoldenBrick::Render()
 			base.m_y = c_unk0x530ecc + base.m_y;
 			sVec3C offset(0.0f, 0.0f, c_unk0x530ec8);
 
-			sMatrix33 matrix;
+			Matrix matrix;
 			matrix.FUN_004a4d30(&m_rot);
 			offset.FUN_004a4e00(matrix);
 

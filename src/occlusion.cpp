@@ -104,7 +104,7 @@ public:
 	virtual void S0c() = 0;
 	virtual void S10() = 0;
 	virtual Vector* S14() = 0;
-	virtual sMatrix33* S18() = 0;
+	virtual Matrix* S18() = 0;
 };
 
 // The vertex buffer view: slot 0x54 gives the position of a vertex.
@@ -344,7 +344,7 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		m_invSizeX = 1.0f / m_cellSizeX;
 		m_invSizeZ = 1.0f / m_cellSizeZ;
 
-		sMatrix33 matrix;
+		Matrix matrix;
 		matrix.FUN_004a4d30(&m_rot);
 		m_matrix.Transpose(matrix);
 		int identity;
@@ -907,11 +907,11 @@ int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 	int height = m_height >> level;
 	cOcclusionGridInfo* cell = FUN_inline_Cell(level, 0, 0);
 	Vector pos = p_camera->m_pos;
-	sMatrix33 camera;
+	Matrix camera;
 	camera.FUN_004a4d30(&p_camera->m_rot);
 	pos -= m_origin;
 	pos.FUN_004a4e00(m_matrix);
-	sMatrix33 product;
+	Matrix product;
 	product.GetMatMul(camera, m_matrix);
 
 	sOcclusionFrustum* dst = &m_frustum;
@@ -1392,7 +1392,7 @@ int cOcclusionDeterminer::GetWorldGridCoordinates(int p_x, int p_y, float* p_out
 	m_grid[0][((p_y >> shift) << m_log2Width) + (p_x >> shift)].SetupCornersWithIncrement(p_out, m_unk0xcc);
 	int i;
 	for (i = 0; i < 8; i++) {
-		sMatrix33 matrix;
+		Matrix matrix;
 		matrix.FUN_004a4d30(&m_rot);
 		((Vector*) (p_out + i * 3))->FUN_004a4e00(matrix);
 		p_out[i * 3] = p_out[i * 3] + m_origin.m_x;

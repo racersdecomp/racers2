@@ -129,7 +129,7 @@ int cLegoWheel::VTable0x20()
 	force.m_y = 0.0f;
 	force.m_z = 0.0f;
 	cMobilePhysics* body = (cMobilePhysics*) m_parent->m_unk0x54;
-	sMatrix33* bodyMatrix = body->GetMatrix();
+	Matrix* bodyMatrix = body->GetMatrix();
 	Vector axis = m_unk0x204;
 	axis.FUN_004a4e00(*bodyMatrix);
 	Vector carPos = *((cMobilePhysics*) ((char*) car + 0x58))->GetPos();
@@ -217,7 +217,7 @@ int cLegoWheel::VTable0x20()
 		bodyRot.FUN_004a55f0(*bodyMatrix);
 		q.FUN_004a5500(bodyRot);
 	}
-	sMatrix33 m;
+	Matrix m;
 	m.FUN_004a4d30(&q);
 
 	Vector rel;
@@ -304,7 +304,7 @@ int cLegoWheel::VTable0x20()
 		}
 		if (fast || moving) {
 			cObject* driver = FUN_inline_At<cObject*>(params, 0x1e8);
-			sMatrix33 mat;
+			Matrix mat;
 			mat.FUN_004a4d30(&driver->m_unk0x48->m_rot);
 			Vector dir;
 			dir.FUN_inline_Set(mat.m_m[0][0], mat.m_m[1][0], mat.m_m[2][0]);
@@ -353,7 +353,7 @@ void cLegoWheel::StoreSubFrameState(int p_pos, int p_rot)
 	pos = FUN_inline_Vec0xd4();
 	pos += m_unk0x294;
 	pos -= m_unk0x2a0;
-	sMatrix33 m;
+	Matrix m;
 	m.FUN_004a4d30(&model->m_rot);
 	pos.FUN_004a4e00(m);
 	pos.m_x = pos.m_x + model->m_pos.m_x;

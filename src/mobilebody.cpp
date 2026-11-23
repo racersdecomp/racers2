@@ -12,7 +12,7 @@ class cVec3Static : public Vector {
 public:
 	~cVec3Static() {}
 };
-class cMatrix33Static : public sMatrix33 {
+class cMatrix33Static : public Matrix {
 public:
 	~cMatrix33Static() {}
 };
@@ -197,7 +197,7 @@ void cUnk0x54::VTable0x0c(sSurface* p_out, int p_a, int p_b)
 // FUNCTION: LEGORACERS2 0x4a6480
 void cMobilePhysics::StoreCurrentInvI()
 {
-	sMatrix33 tmp;
+	Matrix tmp;
 	tmp.FUN_004a52c0(m_unk0x114, m_matrix);
 	m_unk0xd8.GetMatMul(m_matrix, tmp);
 }
@@ -418,7 +418,7 @@ void cUnk0x54::UnlinkFromParentPhysics(int p_flag)
 		else {
 			self->m_unk0xcc = source->m_unk0xcc;
 		}
-		sMatrix33 inverse;
+		Matrix inverse;
 		inverse.Invert(self->m_unk0xd8);
 		self->m_unk0xb4 = self->m_unk0xcc;
 		self->m_unk0xb4.FUN_004a4e00(inverse);
@@ -477,7 +477,7 @@ void cMobilePhysics::GetOffsetFromParentVelWS(const Vector* p_rel, Vector* p_out
 }
 
 // FUNCTION: LEGORACERS2 0x4a6ff0
-sMatrix33* cMobilePhysics::GetAttachedMat()
+Matrix* cMobilePhysics::GetAttachedMat()
 {
 	static cMatrix33Static s_matrix; // atexit stub 0x4a7030
 	s_matrix.FUN_004a4d30(GetAttachedQ());
@@ -499,7 +499,7 @@ void cMobilePhysics::SetAttachedPos(const Vector* p_pos)
 	Vector* pos = &m_unk0x7c;
 	*pos = *p_pos;
 	*pos -= *m_unk0xa4->GetPos();
-	sMatrix33 parentMatrix;
+	Matrix parentMatrix;
 	parentMatrix.FUN_004a4d30(m_unk0xa4->GetRot());
 	pos->TransposedMatMul(parentMatrix);
 }

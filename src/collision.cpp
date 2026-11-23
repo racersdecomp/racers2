@@ -31,7 +31,7 @@ void ciCollisionSystem::VTable0x14(cCollisionObject* p_body, int p_a, int p_b, i
 void ciCollisionSystem::VTable0x10(cCollisionObject* p_body, int p_a, int p_b, int p_c)
 {
 	if (p_body) {
-		p_body->FUN_004d7ff0((const Vector*) p_a, (const sMatrix33*) p_b, &p_c);
+		p_body->FUN_004d7ff0((const Vector*) p_a, (const Matrix*) p_b, &p_c);
 	}
 }
 

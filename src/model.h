@@ -253,7 +253,7 @@ public:
 	virtual void VTable0x24() = 0;
 	virtual void VTable0x28() = 0;
 	virtual void VTable0x2c(Quaternion* p_rot, Vector* p_pos) = 0; // set the world transform
-	virtual void VTable0x30(sMatrix33* p_matrix, Vector* p_pos) = 0; // set the world transform from a matrix
+	virtual void VTable0x30(Matrix* p_matrix, Vector* p_pos) = 0; // set the world transform from a matrix
 	virtual void VTable0x34() = 0;
 	virtual void VTable0x38() = 0;
 	virtual void VTable0x3c(Vector* p_pos, float p_radius, int p_unk, int* p_result) = 0;
@@ -331,7 +331,7 @@ public:
 	virtual int VTable0x15c(cFile* p_file, cModel* p_model, int p_tag, int p_size, int p_unique, int p_unk) = 0; // load a model chunk (P2G0) in the renderer's format
 	virtual void VTable0x160(cModel* p_model) = 0; // forget a model that is being destroyed
 	virtual int VTable0x164(int p_a, int p_group, int p_mesh) = 0;
-	virtual void VTable0x168(int p_slot, const sMatrix33* p_matrix, const Vector* p_offset) = 0; // set a texture transform (cDisplay::VTable0x168)
+	virtual void VTable0x168(int p_slot, const Matrix* p_matrix, const Vector* p_offset) = 0; // set a texture transform (cDisplay::VTable0x168)
 	virtual void VTable0x16c() = 0;
 	virtual void VTable0x170() = 0;
 	virtual void VTable0x174() = 0;

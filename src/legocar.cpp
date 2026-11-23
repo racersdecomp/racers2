@@ -1128,7 +1128,7 @@ void cLegoCar::StoreSubFrameState(int p_pos, int p_rot)
 void cLegoCar::SpeedBoost(float p_a)
 {
 	p_a = (g_unk0x531584 * p_a) * *(float*) ((char*) this + 0x178);
-	sMatrix33 m = *FUN_inline_BodyOf(this)->GetMatrix();
+	Matrix m = *FUN_inline_BodyOf(this)->GetMatrix();
 	Vector dir;
 	dir.m_x = m.FUN_inline_Get(2);
 	dir.m_y = m.FUN_inline_Get(5);
@@ -1164,8 +1164,8 @@ void cLegoCar::CalcWheeliePosOffset(Vector* p_out, Quaternion* p_rot)
 {
 	Vector mid;
 	Vector offset;
-	sMatrix33 m1;
-	sMatrix33 m2;
+	Matrix m1;
+	Matrix m2;
 	FUN_004438b0(&offset);
 	m1.FUN_004a4d30(p_rot);
 	offset.FUN_004a4e00(m1);
@@ -1272,7 +1272,7 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	}
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	FUN_inline_At<int>(this, 0x1d8) = count;
-	sMatrix33* m = body->GetMatrix();
+	Matrix* m = body->GetMatrix();
 	Quaternion target;
 	Vector fwd;
 	float fx = m->m_m[0][2]; // float locals: fld / fstp copies as in the original (S28)
@@ -1940,7 +1940,7 @@ void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
 	m_items = (int*) operator new(m_count * 4);
 	m_items[p_count] = m_unk0x10;
 	for (int i = 0; i < p_count; i++) {
-		sMatrix33 m;
+		Matrix m;
 		m.FUN_004a4d30(p_bricks[i]->FUN_00440070());
 		cLegoShellBrick* brick = p_bricks[i];
 		pCollisionSystem->VTable0x10((cCollisionObject*) *(int*) ((char*) brick + 0x60), brick->FUN_00440060(), (int) &m, 1);
@@ -2007,7 +2007,7 @@ void cCarShellManager::AttachBrick(int p_index, cLegoShellBrick* p_brick)
 		Fatal("Bad Brick Index.");
 	}
 	m_items[p_index] = *(int*) ((char*) p_brick + 0x60);
-	sMatrix33 m;
+	Matrix m;
 	Quaternion* rot = p_brick->FUN_00440070();
 	m.FUN_004a4d30(rot);
 	pCollisionSystem->VTable0x10((cCollisionObject*) m_items[p_index], p_brick->FUN_00440060(), (int) &m, 1);

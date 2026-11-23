@@ -134,7 +134,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_r
 		cCarBrick* brick = (cCarBrick*) m_bricks[i];
 		brick->ChangeBrickModel(entry->m_brick, entry->m_rot, ((cLegoUniqueBlocks*) m_unk0x04)->GetUniqueModel(entry->m_brick, entry->m_rot));
 		Vector v = entry->m_pos;
-		sMatrix33 m;
+		Matrix m;
 		m.FUN_004a4d30(p_rot);
 		v.FUN_004a4e00(m);
 		v.m_x += off.m_x;
@@ -208,7 +208,7 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_r
 			}
 
 			v.m_y = info->m_a.m_y;
-			sMatrix33 m;
+			Matrix m;
 			m.FUN_004a4d30(p_rot);
 			v.FUN_004a4e00(m);
 			v.m_x += off.m_x;

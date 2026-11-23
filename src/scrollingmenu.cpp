@@ -1476,7 +1476,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 								}
 							}
 							wv.m_y = entry->m_a.m_y;
-							sMatrix33 matrix;
+							Matrix matrix;
 							matrix.FUN_004a4d30(&quat);
 							wv.FUN_004a4e00(matrix);
 							wv.m_x = wv.m_x + pos.m_x;
