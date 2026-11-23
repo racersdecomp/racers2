@@ -89,7 +89,7 @@ int cLegoRacer2Application::VTable0x3c()
 BOOL CALLBACK FUN_0049a820(HWND p_hDlg, UINT p_msg, WPARAM p_wParam, LPARAM p_lParam);
 
 // FUNCTION: LEGORACERS2 0x49a800
-void cLegoRacer2Application::VTable0x90()
+void cLegoRacer2Application::RenderingOptions()
 {
 	DialogBoxParamA(g_unk0x67a4a0.m_hInstance, MAKEINTRESOURCE(102), NULL, FUN_0049a820, 0);
 }
