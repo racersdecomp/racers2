@@ -601,53 +601,55 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 
 	if (cellX >= 0 && cellZ >= 0 && cellX < m_width && cellZ < m_height) {
 		cOcclusionGridInfo* cell = &m_grid[0][(cellZ << m_log2Width) + cellX];
-		if ((m_unk0xc8 + cell->m_centre.m_y) + cell->m_half.m_y >= pos.m_y) {
-			pos.m_x = pos.m_x + m_offset.m_x;
-			pos.m_z = pos.m_z + m_offset.m_z;
-			if (cell->m_centre.m_y - cell->m_half.m_y > pos.m_y) {
-				m_hidden = 1;
-			}
-			else {
-				cOcclusionVertexView* vertices = (cOcclusionVertexView*) m_mesh->m_unk0x0c;
-				cIndexBufferView* indices = m_mesh->m_unk0x10;
-				((cVertexBufferView*) vertices)->VTable0x04(0, 0, 1, 0);
-				indices->VTable0x04(0, 0, 1);
-				char ray[12];
-				((cOcclusionRenderer*) gpRenderer)->SFC(m_terrain, ray, &p_camera->m_pos, 1, m_mesh, 1);
-				if ((unsigned short) m_mesh->m_unk0x00 > 1) {
-					unsigned short* index = (unsigned short*) indices->m_unk0x10;
-					for (int i = 0; i < (unsigned short) m_mesh->m_unk0x00; i++, index += 3) {
-						Vector d = pos;
-						d -= *(Vector*) vertices->S54(index[0]);
-						Vector a = *(Vector*) vertices->S54(index[1]);
-						a -= *(Vector*) vertices->S54(index[0]);
-						Vector b = *(Vector*) vertices->S54(index[2]);
-						b -= *(Vector*) vertices->S54(index[0]);
-						Vector n;
-						n.FUN_inline_Cross(a, b);
-						if (d.FUN_inline_Dot(n) <= 0.0f) {
-							m_hidden = 1;
-							break;
-						}
+		if ((m_unk0xc8 + cell->m_centre.m_y) + cell->m_half.m_y < pos.m_y) {
+			FUN_004d46a0(p_camera);
+			return 0;
+		}
+		pos.m_x = pos.m_x + m_offset.m_x;
+		pos.m_z = pos.m_z + m_offset.m_z;
+		if (cell->m_centre.m_y - cell->m_half.m_y > pos.m_y) {
+			m_hidden = 1;
+		}
+		else {
+			cOcclusionVertexView* vertices = (cOcclusionVertexView*) m_mesh->m_unk0x0c;
+			cIndexBufferView* indices = m_mesh->m_unk0x10;
+			((cVertexBufferView*) vertices)->VTable0x04(0, 0, 1, 0);
+			indices->VTable0x04(0, 0, 1);
+			char ray[12];
+			((cOcclusionRenderer*) gpRenderer)->SFC(m_terrain, ray, &p_camera->m_pos, 1, m_mesh, 1);
+			if ((unsigned short) m_mesh->m_unk0x00 > 1) {
+				unsigned short* index = (unsigned short*) indices->m_unk0x10;
+				for (int i = 0; i < (unsigned short) m_mesh->m_unk0x00; i++, index += 3) {
+					Vector d = pos;
+					d -= *(Vector*) vertices->S54(index[0]);
+					Vector a = *(Vector*) vertices->S54(index[1]);
+					a -= *(Vector*) vertices->S54(index[0]);
+					Vector b = *(Vector*) vertices->S54(index[2]);
+					b -= *(Vector*) vertices->S54(index[0]);
+					Vector n;
+					n.FUN_inline_Cross(a, b);
+					if (d.FUN_inline_Dot(n) <= 0.0f) {
+						m_hidden = 1;
+						break;
 					}
 				}
-				else {
-					m_hidden = 1;
-				}
-				indices->VTable0x08(0, 1);
-				((cVertexBufferView*) vertices)->VTable0x08(0);
 			}
-
-			if (m_hidden == 0) {
-				m_unk0xb0 = (sOcclusionRow*) ((char*) m_rowsBase + (m_width * cellZ + cellX) * m_numLevels * 8);
+			else {
+				m_hidden = 1;
 			}
-			FUN_004d46a0(p_camera);
-			if (m_hidden == 1) {
-				SetupVisibleGridList(&pos);
-				return 0;
-			}
-			return 1;
+			indices->VTable0x08(0, 1);
+			((cVertexBufferView*) vertices)->VTable0x08(0);
 		}
+
+		if (m_hidden == 0) {
+			m_unk0xb0 = (sOcclusionRow*) ((char*) m_rowsBase + (m_width * cellZ + cellX) * m_numLevels * 8);
+		}
+		FUN_004d46a0(p_camera);
+		if (m_hidden == 1) {
+			SetupVisibleGridList(&pos);
+			return 0;
+		}
+		return 1;
 	}
 	FUN_004d46a0(p_camera);
 	return 0;

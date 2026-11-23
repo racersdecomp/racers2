@@ -411,8 +411,8 @@ struct sCBScreenDDesc {
 struct sCBScreenView {
 	sCBScreenView(cCarBuilderPart* p_bricks)
 	{
-		m_unk0x08 = 0;
 		m_bricks = p_bricks;
+		m_unk0x08 = 0;
 		m_unk0x0c = 0;
 	}
 

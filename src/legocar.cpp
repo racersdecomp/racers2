@@ -2216,7 +2216,7 @@ void cLegoCar::ManageTextureAnimation(int p_a, cRenderObject* p_model)
 {
 	int count;
 	char* base = *(char**) ((char*) p_model + 8);
-	count = *(int*) (base + 0x20);
+	count = *(int*) (*(char**) ((char*) p_model + 8) + 0x20);
 	char tracks[] = "TRACKS";
 	for (int i = 0; i < count; i++) {
 		char* group = *(char**) (base + 0xc) + i * 0x14;
