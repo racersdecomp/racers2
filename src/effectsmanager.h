@@ -10,7 +10,7 @@
 #include "skidmark.h"
 #include "starfx.h"
 #include "visualise.h"
-#include "firework.h"
+class cFireWorkManager; // firework.h
 
 // ---------------------------------------------------------------------------
 // The renderer gpRenderer as the effects use it.

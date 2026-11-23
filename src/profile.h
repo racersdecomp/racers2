@@ -135,12 +135,13 @@ struct sProfileTimer {
 };
 
 // SIZE 0x260
-class cProfiler {
+class cTimeBar {
 public:
-	cProfiler();
-	~cProfiler() {}
+	cTimeBar();
+	~cTimeBar() {}
 
-	void FUN_inline_SetScale(float p_scale);
+	void SetScale(float p_scale);
+	static cTimeBar* GetTimeBar(); // the timer bars (a local static), 0 when disabled
 
 	sProfileTimer m_timers[10];    // 0x000
 	float m_scale;                 // 0x208 bar width in ms

@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "effectsmanager.h"
+#include "firework.h"
 #include "rageflame.h"
 #include "smokeparticles.h"
 

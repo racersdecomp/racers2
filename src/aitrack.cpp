@@ -1199,80 +1199,20 @@ int cAISupervisor::RecurseIPIFBackward(cAISection* p_from, cAISection* p_to, int
 // GLOBAL: LEGORACERS2 0x679c28
 cRegisterAISupervisor g_aiSupervisorFactory = cRegisterAISupervisor("cAISupervisor");
 
-// FUNCTION: LEGORACERS2 0x4b6c80
-cObject* cRegisterAISupervisor::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cAISupervisor(p_desc);
-}
-
-// FUNCTION: LEGORACERS2 0x4b6cb0
-int cRegisterAISupervisor::VTable0x0c(void* p_buffer, int* p_size, int p_c, unsigned int p_bufferSize)
-{
-	if (p_c < 2) {
-		sObjectDesc* desc = (sObjectDesc*) p_buffer;
-		sprintf(desc->m_name.m_name, "AI Supervisor Layer %i", (desc->m_flags >> 5) & 0xff);
-		return 1;
-	}
-
-	return 0;
-}
-
 // GLOBAL: LEGORACERS2 0x679c08
 cRegisterAISection g_aiSectionFactory = cRegisterAISection("cAISection");
-
-// FUNCTION: LEGORACERS2 0x4b6d20
-cObject* cRegisterAISection::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	if ((p_desc->m_flags & 4) != 4) {
-		p_desc->m_flags |= 4;
-	}
-
-	return new cAISection(p_desc);
-}
 
 // GLOBAL: LEGORACERS2 0x679ba8
 cRegisterAIQuad g_aiQuadFactory = cRegisterAIQuad("cAIQuad");
 
-// FUNCTION: LEGORACERS2 0x4b6d90
-cObject* cRegisterAIQuad::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cAIQuad(p_desc);
-}
-
 // GLOBAL: LEGORACERS2 0x679bc8
 cRegisterKillSphere g_killSphereFactory = cRegisterKillSphere("cKillSphere");
-
-// FUNCTION: LEGORACERS2 0x4b6df0
-cObject* cRegisterKillSphere::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	if ((p_desc->m_flags & 4) != 4) {
-		p_desc->m_flags |= 4;
-	}
-
-	return new cKillSphere((sKillSphereDesc*) p_desc);
-}
 
 // GLOBAL: LEGORACERS2 0x679b88
 cRegisterKillBox g_killBoxFactory = cRegisterKillBox("cKillBox");
 
-// FUNCTION: LEGORACERS2 0x4b6ea0
-cObject* cRegisterKillBox::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	if ((p_desc->m_flags & 4) != 4) {
-		p_desc->m_flags |= 4;
-	}
-
-	return new cKillBox((sKillBoxDesc*) p_desc);
-}
-
 // GLOBAL: LEGORACERS2 0x679be8
 cRegisterKillSphereSupervisor g_killSphereSupervisorFactory = cRegisterKillSphereSupervisor("cKillSphereSupervisor");
-
-// FUNCTION: LEGORACERS2 0x4b6f70
-cObject* cRegisterKillSphereSupervisor::MakeGameObj(int p_unused, sObjectDesc* p_desc)
-{
-	return new cKillSphereSupervisor(p_desc);
-}
 
 // ---------------------------------------------------------------------------
 // AI agent helpers (methods of the controller object, compiled in this unit)
