@@ -1,11 +1,18 @@
 #!/usr/bin/env python
-"""corpus.py - which IL edits can the front end produce, and from which SOURCE edits? (deep1-ilinv, 2026-11-23)
+"""ilcorpus.py - which IL edits can the front end produce, and from which SOURCE edits? (deep1-ilinv, 2026-11-23;
+was corpus.py)
 
   python tools/ilcorpus.py build --units a.cpp,b.cpp,... [--per-unit K] [--cap C] [--per-kind P]
                                             [--jobs N] [--budget SEC] [--out corpus.tsv]
-  python tools/ilcorpus.py table [corpus.tsv] [--md OUT.md]   (the two mapping tables +
-                                            corpus_map.json, the prior ilinv.py reads)
-  python tools/ilcorpus.py --selftest
+  python tools/ilcorpus.py table [corpus.tsv] [--md OUT.md] [--install]
+  python tools/ilcorpus.py reexplain [corpus.tsv]
+  python tools/ilcorpus.py show UNIT 0xADDR KIND [N] [--listing]
+  python tools/ilcorpus.py --selftest | --selftest-full
+
+Files: everything goes to the work dir (build/work-ilinv, LR2_WORK overrides): corpus.tsv, corpus_il/ (variant IL of
+every row, for reexplain), sets/corpus/<unit> (base captures), corpus_map.json (written by `table`). The repo copy
+tools/ilcorpus_map.json (aggregate counts only: IL kind <-> source kind; the prior ilinv.py reads) changes ONLY with
+`table --install`, which checks that the map holds nothing but counts before copying it.
 
 build: per unit, up to K functions (half at 100 in build/reccmp.json, half below; --per-unit), for each every source
 edit of gens.py (families own / re / pass / nb / scope; at most --per-kind per kind and --cap per function). The unit
@@ -35,8 +42,6 @@ ROOT = os.path.dirname(TOOLDIR)
 # work dir (captures, private sets, caches): never in the repo; override with LR2_WORK
 HERE = os.environ.get('LR2_WORK') or os.path.join(ROOT, 'build', 'work-ilinv')
 os.makedirs(HERE, exist_ok=True)
-ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, TOOLDIR)
 os.environ.setdefault('REGSCREEN_WORK', os.path.join(HERE, 'rs'))
 import ildiff as D  # noqa: E402
@@ -49,8 +54,15 @@ ANN = re.compile(r'//\s*FUNCTION:\s*LEGORACERS2\s+0x([0-9a-fA-F]+)')
 STAGE1_KINDS = []      # filled from ilsolve.py when it exists (see il_kinds_stage1)
 
 
+REPO_MAP = os.path.join(TOOLDIR, 'ilcorpus_map.json')
+
+
 def scores():
-    d = json.load(open(os.path.join(ROOT, 'build', 'reccmp.json')))
+    import builddir
+    p = os.path.join(builddir.default(), 'reccmp.json')
+    if not os.path.exists(p):
+        sys.exit('ilcorpus: no %s (the build picks functions at / below 100 from it): run tools/cmp.sh' % p)
+    d = json.load(open(p))
     return {int(r['address'], 16): r.get('matching') for r in d['data']}
 
 
@@ -64,6 +76,20 @@ def pick(unit, k, sc):
     if len(out) < k:
         out += [a for a in held if a not in out][:k - len(out)]
     return out
+
+
+def base_set(unit, text=None):
+    """the unit's base capture in HERE/sets/corpus/<unit>; recaptured when src/<unit> changed since (src.sha1)"""
+    base = os.path.join(HERE, 'sets', 'corpus', unit)
+    if text is None:
+        text = open(os.path.join(ROOT, 'src', unit), newline='', errors='replace').read()
+    h = hashlib.sha1(text.encode('utf-8', 'replace')).hexdigest()
+    stamp = os.path.join(base, 'src.sha1')
+    if not (os.path.exists(os.path.join(base, 'meta.json')) and os.path.exists(stamp) and open(stamp).read() == h):
+        M._init()
+        M._INIT[0].capture(unit, out=base, quiet=True)
+        open(stamp, 'w').write(h)
+    return base
 
 
 def rowkey(fn, kind, desc):
@@ -97,10 +123,7 @@ def build(a):
         fns = [f for f in pick(unit, a.per_unit, sc) if (unit, '0x%x' % f) not in donefn]
         if not fns:
             continue
-        base = os.path.join(HERE, 'sets', 'corpus', unit)
-        if not os.path.exists(os.path.join(base, 'meta.json')):
-            M._init()
-            M._INIT[0].capture(unit, out=base, quiet=True)
+        base = base_set(unit, text)
         u = D.unit(base)
         mg = {}
         for f in fns:
@@ -319,11 +342,51 @@ def table(a):
             lines.append('- %s -> %s' % (k, ('%s' % ', '.join('%s %d' % kv for kv in hit.most_common(4))) if hit
                                          else '**no known source cause**'))
     txt = '\n'.join(lines)
-    print(txt)
+    if not getattr(a, 'quiet', False):
+        print(txt)
     if a.md:
         open(a.md, 'w').write(txt + '\n')
-    json.dump({'il_to_src': {k: dict(v) for k, v in il2src.items()}, 'src_to_il': {k: dict(v) for k, v in src.items()},
-               'rows': len(rows)}, open(os.path.join(HERE, 'corpus_map.json'), 'w'), indent=1)
+    mp = {'il_to_src': {k: dict(v) for k, v in il2src.items()}, 'src_to_il': {k: dict(v) for k, v in src.items()},
+          'rows': len(rows)}
+    mapf = getattr(a, 'map', None) or os.path.join(HERE, 'corpus_map.json')
+    json.dump(mp, open(mapf, 'w'), indent=1)
+    print('map: %s (%d rows)' % (mapf, len(rows)))
+    if getattr(a, 'install', False):
+        return install(mapf)
+    return 0
+
+
+KIND_RE = re.compile(r'^[\w\-:*]{1,64}$')
+
+
+def aggregate_only(mp):
+    """None if mp holds only {il_to_src|src_to_il: {kind: {kind: int}}, rows: int}, else the first offending item.
+    (The repo copy must never carry IL, source text or anything captured.)"""
+    if not isinstance(mp, dict) or set(mp) - {'il_to_src', 'src_to_il', 'rows'}:
+        return 'top-level keys %s' % sorted(mp)[:5] if isinstance(mp, dict) else 'not a dict'
+    if not isinstance(mp.get('rows'), int):
+        return 'rows is not an int'
+    for top in ('il_to_src', 'src_to_il'):
+        for k, v in mp.get(top, {}).items():
+            if not KIND_RE.match(k) or not isinstance(v, dict):
+                return '%s key %r' % (top, k[:40])
+            for k2, n in v.items():
+                if not KIND_RE.match(k2) or not isinstance(n, int):
+                    return '%s[%s] entry %r=%r' % (top, k, k2[:40], str(n)[:20])
+    return None
+
+
+def install(mapf, dest=None):
+    dest = dest or REPO_MAP
+    mp = json.load(open(mapf))
+    bad = aggregate_only(mp)
+    if bad:
+        sys.exit('ilcorpus: %s is not aggregate counts only (%s): NOT installed' % (mapf, bad))
+    tmp = dest + '.tmp%d' % os.getpid()
+    json.dump(mp, open(tmp, 'w'), indent=1)
+    os.replace(tmp, dest)
+    print('installed %s -> %s (%d rows); commit it with the tool change that motivated it' % (mapf, dest,
+                                                                                            mp['rows']))
     return 0
 
 
@@ -341,13 +404,82 @@ def G_kind(k):
     return ':'.join(k.split(':')[:2])
 
 
-def selftest():
-    # synthetic: hunks_of / apply round trip, batch combination of two functions' edits
+def _sha(p):
+    return hashlib.sha1(open(p, 'rb').read()).hexdigest() if os.path.exists(p) else None
+
+
+def selftest(full=False):
+    """quick: hunks round trip (ilgens), the repo map is aggregate-only, `table` on a synthetic TSV in a fresh run dir
+    gives the expected counts and leaves tools/ilcorpus_map.json untouched.
+    full: + a real `build` of one function (worldrain 0x46d3c0, at most 6 edits) into the run dir; every row must be
+    compiled or CF, and at least one edit must change the IL."""
+    global pick, HERE, ILDIR
+    import iltools_selftest as S
+    ok = True
     t = 'a\r\nb\r\nc\r\nd\r\n'
     n = 'a\r\nB\r\nc\r\nD\r\n'
     hs = G.hunks_of(t, n)
-    ok = G.apply(t, hs) == n
-    print('hunks round trip', 'OK' if ok else 'FAIL', hs)
+    r1 = G.apply(t, hs) == n
+    print('hunks round trip: %s' % ('OK' if r1 else 'FAIL'))
+    ok &= r1
+    bad = aggregate_only(json.load(open(REPO_MAP))) if os.path.exists(REPO_MAP) else 'missing'
+    print('tools/ilcorpus_map.json aggregate counts only: %s' % ('OK' if not bad else 'FAIL (%s)' % bad))
+    ok &= not bad
+    h0 = _sha(REPO_MAP)
+    rd = S.run_dir(HERE, 'ilcorpus')
+    tsv = os.path.join(rd, 'corpus.tsv')
+    rows = [COLS,
+            ['u.cpp', '0x1', '1', 'nb', 'nb:callobj', '0', '5', '1', '2.00', 'named-value-inserted', '0', '1', '0', 'd1'],
+            ['u.cpp', '0x1', '1', 'nb', 'nb:callobj', '0', '6', '1', '3.00', 'named-value-inserted,other', '1', '1',
+             '1', 'd2'],
+            ['u.cpp', '0x2', '0', 'own', 'own:incform', '0', '7', '0', '0.00', 'none', '0', '1', '0', 'd3'],
+            ['u.cpp', '0x2', '0', 'own', 'own:commute', '0', '8', 'CF', '', '', '', '', '0', 'd4']]
+    open(tsv, 'w').write(''.join('\t'.join(r) + '\n' for r in rows))
+    ns = argparse.Namespace(tsv=tsv, md=None, map=os.path.join(rd, 'map.json'), install=False, quiet=True)
+    table(ns)
+    mp = json.load(open(ns.map))
+    want = {'named-value-inserted': {'nb:callobj': 2}, 'other': {'nb:callobj': 1}}
+    r2 = mp['rows'] == 4 and mp['il_to_src'] == want and aggregate_only(mp) is None
+    print('table on a synthetic TSV: %s' % ('OK' if r2 else 'FAIL %s' % mp))
+    ok &= r2
+    # install: accepted into a run-dir destination, refused for a map that carries anything but counts
+    dest = os.path.join(rd, 'installed.json')
+    install(ns.map, dest)
+    r5 = os.path.exists(dest) and json.load(open(dest)) == mp
+    badmap = os.path.join(rd, 'bad.json')
+    json.dump(dict(mp, il_to_src={'other': {'nb:callobj': 'not a count'}}), open(badmap, 'w'))
+    try:
+        install(badmap, os.path.join(rd, 'bad_installed.json'))
+        r5 = False
+    except SystemExit as e:
+        r5 = r5 and 'NOT installed' in str(e) and not os.path.exists(os.path.join(rd, 'bad_installed.json'))
+    print('install: good map copied, non-count map refused: %s' % ('OK' if r5 else 'FAIL'))
+    ok &= r5
+    if full:
+        sc = scores()
+        ns = argparse.Namespace(units='worldrain.cpp', per_unit=1, cap=6, per_kind=1, jobs=2, budget=0, out=tsv + '.b')
+
+        saved = (pick, HERE, ILDIR)
+        pick = lambda unit, k, sc_: [0x46d3c0]       # noqa: E731
+        HERE, ILDIR = rd, os.path.join(rd, 'corpus_il')     # base capture + variant IL into the run dir
+        import slots
+        try:
+            with slots.hold(cpu=ns.jobs, cls=os.environ.get('LR2_CPU_CLASS', 'build')):
+                build(ns)
+        finally:
+            pick, HERE, ILDIR = saved
+        got = [l.rstrip('\n').split('\t') for l in open(ns.out) if not l.startswith('unit\t')]
+        nch = sum(1 for f in got if f[7] == '1')
+        r3 = len(got) >= 3 and all(f[7] in ('0', '1', 'CF') for f in got) and nch >= 1
+        print('build worldrain 0x46d3c0 (score %s): %d rows, %d change the IL: %s' % (
+            sc.get(0x46d3c0), len(got), nch, 'OK' if r3 else 'FAIL'))
+        ok &= r3
+    r4 = _sha(REPO_MAP) == h0
+    print('tools/ilcorpus_map.json unchanged by the self-test: %s' % ('OK' if r4 else 'FAIL'))
+    ok &= r4
+    if ok:
+        S.done_dir(rd)
+    print('SELFTEST', 'PASS' if ok else 'FAIL (kept %s)' % rd)
     return 0 if ok else 1
 
 
@@ -357,16 +489,17 @@ def show(a):
     n = int(a.args[3]) if len(a.args) > 3 else 0
     path = os.path.join(ROOT, 'src', unit)
     text = open(path, newline='', errors='replace').read()
-    vs = [v for v in G.all_vars(path, addr, None, file_text=text) if v.kind == kind]
+    allv = G.all_vars(path, addr, None, file_text=text)
+    vs = [v for v in allv if v.kind == kind]
+    if n >= len(vs):
+        sys.exit('ilcorpus: %d variant(s) of kind %s for 0x%x; kinds here: %s' % (
+            len(vs), kind, addr, ' '.join(sorted({v.kind for v in allv}))))
     v = vs[n]
     print('%d variants of %s; #%d: %s' % (len(vs), kind, n, v.desc))
     for o, nw in v.hunks:
         print('--- %r' % o[:300])
         print('+++ %r' % nw[:300])
-    base = os.path.join(HERE, 'sets', 'corpus', unit)
-    if not os.path.exists(os.path.join(base, 'meta.json')):
-        M._init()
-        M._INIT[0].capture(unit, out=base, quiet=True)
+    base = base_set(unit, text)
     mg = D.mangled_name(D.unit(base).meta, addr)
     d, log = M.capture(unit, G.apply(text, v.hunks), 'show_%d' % os.getpid())
     if not d:
@@ -396,18 +529,26 @@ def main():
     ap.add_argument('--budget', type=float, default=0)
     ap.add_argument('--out', default=os.path.join(HERE, 'corpus.tsv'))
     ap.add_argument('--md')
+    ap.add_argument('--map', help='table: write the map here (default <work>/corpus_map.json)')
+    ap.add_argument('--install', action='store_true',
+                    help='table: then copy the map to tools/ilcorpus_map.json (aggregate counts only, checked)')
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--selftest-full', action='store_true')
     a = ap.parse_args()
-    if a.selftest:
-        return selftest()
+    if a.selftest or a.selftest_full:
+        return selftest(full=a.selftest_full)
     if a.cmd == 'build':
         import slots
         with slots.hold(cpu=a.jobs, cls=os.environ.get('LR2_CPU_CLASS', 'build')):
             return build(a)
     if a.cmd == 'table':
         a.tsv = a.args[0] if a.args else os.path.join(HERE, 'corpus.tsv')
+        if not os.path.exists(a.tsv):
+            sys.exit('ilcorpus: no %s (run `ilcorpus.py build` first, or give the TSV)' % a.tsv)
         return table(a)
     if a.cmd == 'show':
+        if len(a.args) < 3:
+            sys.exit('usage: ilcorpus.py show UNIT 0xADDR KIND [N]')
         return show(a)
     if a.cmd == 'reexplain':
         a.tsv = a.args[0] if a.args else os.path.join(HERE, 'corpus.tsv')

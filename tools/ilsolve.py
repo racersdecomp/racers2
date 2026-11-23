@@ -3,7 +3,10 @@
 
   python ilsolve.py UNIT.cpp:0xADDR[@SRC] ... | --list FILE  [--jobs N] [--depth D] [--beam K] [--budget RUNS]
                     [--kinds a,b,...] [--out DIR] [--no-targets]
-  python ilsolve.py --selftest [--jobs N]
+  python ilsolve.py --selftest [--jobs N]   pre-fix sources from git -> must re-find 0x4d8950 (E1) 0x445a80 (E7)
+                                            0x46d3c0 (E3) 0x50bea0 (E12) 0x485160 (E14) 0x4d3a60 (E15)
+                                            0x4d1390 (E11, HEAD source; skipped once it is at 100)
+  python ilsolve.py --selftest-quick        0x445a80 only (a handful of runs)
   python ilsolve.py --canon DIR --fn 0xADDR          canonical IL listing (keys by first use, no line/file marks)
 
 For each function: the unit is captured once (c2replay capture, optionally from a variant source @SRC), the
@@ -44,6 +47,27 @@ no op-assign, no unknown opcode).
   E8 index    `v[j]` <-> pointer walk is not an IL-local edit: only LOGGED when an indexed load is seen in a loop
   E9 keyshift keys of the function's own address constants + N (mod 64), N = 1..63 (single level only) [U context]
   E10 ptrint  type byte of one node int <-> pointer (regscreen_il)                                       [U]
+ Added by deep2-il (shapes from captured minimal source pairs, notes/workers/deep2-il.md):
+  E11 opassign `L = L op Y` -> `L op= Y` [legal; nh if Y is not pure]; opjoin the reverse [legal];
+              opsplit `L = X op Y` -> `L = X; L op= Y;` (Y pure, not reading L) [legal]; opmerge the reverse [legal]
+  E12 ptrwalk for loop with `j = 0 ... j++` and reads `v[j]` -> `*v` with `v++` in the increment
+                                                         [legal; nh if j does not start at 0 / v is read after]
+  E13 callname   a call's scalar value inside a statement -> `T tmp = f(..);` before it [legal; nh if an effect
+                 precedes the call in the statement]; callunname the reverse (one read, next statement);
+      copy       `T c = L;` after L's single definition, later reads of L read c (float copy chain) [legal];
+      uncopy     the reverse (c a copy of a once-written local) [legal]
+  E14 tailonce   `if (c) { A; T; return; } B; T` -> `if (c) { A } else { B } T` (rule X49) [legal];
+      taildup    the reverse: T copied into the if arm with a return, the else arm becomes the code after [legal]
+  E15 guard      `if (c) { A; return; } F` -> `if (!c) { F; return; } A` (rule X48; F = straight path to the
+                 return, dropped where nothing else reaches it) [legal]; unguard the reverse [legal];
+      armswap    `if (c) A else B` -> `if (!c) B else A` [legal]; elsewrap / elseunwrap: the code after an if
+                 that returns <-> its else arm [legal]; for2while / while2for: `for (i; c; inc) body` <->
+                 `i; while (c) { body; inc; }` (no continue in the body) [legal]
+  The inverted condition is the inverse compare (!= ==, > <=, >= <), else the conditional jump flips (`if (!x)`).
+  Structural edits rebuild every block-close value and the scope records from the new nesting (c2 reads the
+  scope records in step with the block opens: a missing one = rc 2); new labels get a fresh key at the end
+  (the front end numbers the label where it parses it, so its later keys are +1: key ORDER is kept, values not).
+  --kinds names: merge dupread name unname split opassign call ptrwalk tail block else loop swap move keyshift.
 
 Outputs (under --out, default this script's directory): runs/<addr>.tsv (every run), targets/<addr>/ for each solved
 function (a full saved c2replay set whose IL is the winning edit, ref.obj regenerated from it, edit.json),
@@ -77,14 +101,17 @@ import regscreen_il as RS  # noqa: E402
 import ilsweep as SW  # noqa: E402
 
 LEAF = {0x26, 0x28, 0x33}
-UNARY = {0x30, 0x39, 0x08, 0x0e, 0x5a, 0x2c, 0x32}
+UNARY = {0x30, 0x08, 0x0e, 0x5a, 0x2c, 0x32}    # 0x39 is a conditional jump (deep2-il probe pr15c), not a cast
 BINARY = {0x02, 0x03, 0x04, 0x05, 0x06, 0x09, 0x0a, 0x0b, 0x0c, 0x0d, 0x27}
 PURE = LEAF | UNARY | BINARY
 LOADS = {0x30, 0x5a}
 CALLOPS = {0x55}            # the call itself (0x3e opens a call: its operands follow; measured in the dumps)
 OPASSIGN = set(range(0x0f, 0x1a)) | {0x35, 0x36}
-JUMPS = {0x38, 0x3a, 0x3b}
+JUMPS = {0x38, 0x39, 0x3a, 0x3b}
 PRAGMA, LABEL, BOPEN, BCLOSE, ASSIGN, SYM = 0x4f, 0x29, 0x53, 0x54, 0x4b, 0x26
+# source operator of each binary IL opcode (deep2-il probe pr11a; c2replay_il.OPN names 0x09..0x0d wrongly)
+SRCOP = {0x02: '+', 0x03: '-', 0x04: '*', 0x05: '/', 0x06: '%', 0x0b: '&', 0x0c: '|', 0x0d: '^', 0x09: '<<',
+         0x0a: '>>', 0x27: '+'}
 KEY_I, NAME_I, LEVEL_I = 2, 4, 1
 
 
@@ -270,7 +297,7 @@ class Fn:
                 elif op in BINARY:
                     b = st.pop()
                     a = st.pop()
-                    st.append(('v', '(%s %s %s)' % (a[1], IL.OPN.get(op, 'op%x' % op), b[1])))
+                    st.append(('v', '(%s %s %s)' % (a[1], SRCOP.get(op, 'op%x' % op), b[1])))
                 else:
                     st.append(('v', 'op%x' % op))
             except IndexError:
@@ -712,6 +739,8 @@ def e6_swap(ctx):
     for kind, site, desc, new in eds:
         m = re.match(r'token (\d+)', desc)
         ln = fn.line(int(m.group(1))) if m else 0
+        if kind in ('commute', 'reassoc') and m and fn.toks[int(m.group(1))].op in (0x09, 0x0a):
+            continue        # 0x09 / 0x0a are << / >> (deep2-il probe pr11a), not and / xor: not commutative
         if kind == 'ptrint':
             out.append(Edit('ptrint', {'site': site, 'desc': desc}, 'line %d (`%s`): %s (an int <-> pointer cast of '
                             'that value)' % (ln, ctx.srcline(ln), desc), 'U', new, fn.sy))
@@ -738,22 +767,1156 @@ def e8_log(fn):
     return sorted(set(hits))
 
 
+# ============================================================================================ deep2-il kinds E11-E15
+# Shapes measured on captures of minimal source pairs (deep2-il, probe functions appended to a copy of
+# hulltriangle.cpp, and the landed pre/post pairs of 0x50bea0 0x485160 0x4e9b20 0x4d3a60); notes/workers/deep2-il.md.
+import ildiff as ID  # noqa: E402  (read-only: its operand-count table)
+
+CJ = {0x38, 0x39}                    # 0x38 jump when the condition is FALSE, 0x39 jump when TRUE (probe pr15c)
+CMPINV = {0x1f: 0x20, 0x20: 0x1f, 0x21: 0x24, 0x24: 0x21, 0x22: 0x23, 0x23: 0x22}   # != == / > <= / >= <
+# binary operator -> op-assign (front-end numbering: + - * / % & | ^ << >> = 02 03 04 05 06 0b 0c 0d 09 0a)
+BIN2OPA = {0x02: 0x0f, 0x03: 0x10, 0x04: 0x11, 0x05: 0x12, 0x06: 0x13, 0x0b: 0x17, 0x0c: 0x19, 0x0d: 0x18,
+           0x09: 0x15, 0x0a: 0x16}
+OPA2BIN = {v: k for k, v in BIN2OPA.items()}
+SIDE = {0x4c, ASSIGN, 0x35, 0x36, 0x41} | OPASSIGN | CJ | {0x3a}
+ENDST = {ASSIGN, 0x41}
+
+
+def stmt_starts(fn, b, e):
+    """forward stack over the tokens b..e-1 of one statement body -> {token index: start of its subtree} or None.
+    Calls: callee, [object 0x99 / 0x9a], 0x3e open, arguments chained by 0x55, 0x4c close."""
+    st = []
+    out = {}
+    for i in range(b, e):
+        op = fn.toks[i].op
+        if op == PRAGMA:
+            continue
+        if op in (ASSIGN, 0x41) or op in CJ:
+            if not st:
+                return None
+            s = st.pop()[0]
+        elif op == 0x3e:
+            s = st.pop()[0] if st and st[-1][1] in (0x99, 0x9a) else i
+        elif op == 0x4c:
+            if len(st) < 2 or st[-1][1] not in (0x3e, 0x55):
+                return None
+            st.pop()
+            s = st.pop()[0]
+        else:
+            n = ID.ARITY.get(op)
+            if n is None or len(st) < n:
+                return None
+            s = i
+            for _ in range(n):
+                s = min(s, st.pop()[0])
+        st.append((s, op))
+        out[i] = s
+    return out
+
+
+def stmts_in(fn, lo, hi):
+    """[(start, end excl)] of expression statements between lo and hi: runs of non-structure tokens ending at an
+    assign / return-value token (pragmas inside are kept)"""
+    out, cur = [], None
+    for i in range(lo, hi):
+        op = fn.toks[i].op
+        if op in (LABEL, BOPEN, BCLOSE, 0x3a) or op in CJ:
+            cur = None
+            continue
+        if op == PRAGMA:
+            continue
+        if cur is None:
+            cur = i
+        if op in ENDST:
+            out.append((cur, i + 1))
+            cur = None
+    return out
+
+
+def nopragma(fn, lo, hi):
+    return b''.join(fn.ex[fn.toks[k].off:fn.toks[k].end] for k in range(lo, hi) if fn.toks[k].op != PRAGMA)
+
+
+class Struct:
+    """block / if-statement structure of a function body"""
+
+    def __init__(self, fn):
+        self.fn = fn
+        toks = fn.toks
+        self.match, self.parent, st = {}, {}, []
+        self.opens = []
+        for i, t in enumerate(toks):
+            if t.op == BOPEN:
+                self.parent[i] = st[-1] if st else None
+                st.append(i)
+                self.opens.append(i)
+            elif t.op == BCLOSE:
+                if not st:
+                    raise IL.FormatError('block close without open')
+                o = st.pop()
+                self.match[o] = i
+        self.ret = next((r.f['key'] for r in fn.syms if r.kind == 3 and r.f.get('b1') == 31), None)
+        self.ret_at = fn.label_at.get(self.ret)
+        self.jumps_to = {}
+        for i, t in enumerate(toks):
+            if (t.op in CJ or t.op == 0x3a) and t.keys():
+                self.jumps_to.setdefault(t.keys()[0][2], []).append(i)
+        self._ifs = None
+
+    def nxt(self, i):
+        """next index >= i that is not a pragma"""
+        n = len(self.fn.toks)
+        while i < n and self.fn.toks[i].op == PRAGMA:
+            i += 1
+        return i
+
+    def prv(self, i):
+        while i >= 0 and self.fn.toks[i].op == PRAGMA:
+            i -= 1
+        return i
+
+    def children(self, o):
+        c = self.match[o]
+        return [k for k in self.opens if o < k < c and self.parent[k] == o]
+
+    def ifs(self):
+        """[dict] if statements: wrapper block o, close c, cond region (o+1 .. a), arm a (+ else arm b)"""
+        if self._ifs is not None:
+            return self._ifs
+        fn, toks, out = self.fn, self.fn.toks, []
+        for o in self.opens:
+            c = self.match[o]
+            ch = self.children(o)
+            if not ch:
+                continue
+            a = ch[0]
+            cj = [k for k in range(o + 1, a) if toks[k].op in CJ]
+            if not cj or any(toks[k].op in (ASSIGN, 0x3a, 0x41) or toks[k].op in OPASSIGN for k in range(o + 1, a)):
+                continue
+            ac = self.match[a]
+            k = self.nxt(ac + 1)
+            d = {'o': o, 'c': c, 'a': a, 'ac': ac, 'cj': cj, 'b': None}
+            if toks[k].op == LABEL:
+                if self.nxt(k + 1) != c:
+                    continue
+                d['lskip'] = k
+            elif toks[k].op == 0x3a and toks[k].keys():
+                k2 = self.nxt(k + 1)
+                if toks[k2].op != LABEL:
+                    continue
+                k3 = self.nxt(k2 + 1)
+                if toks[k3].op != BOPEN or k3 not in ch:
+                    continue
+                bc = self.match[k3]
+                k4 = self.nxt(bc + 1)
+                if toks[k4].op != LABEL or toks[k4].keys()[0][2] != toks[k].keys()[0][2] or self.nxt(k4 + 1) != c:
+                    continue
+                d.update({'jend': k, 'lskip': k2, 'b': k3, 'bc': bc, 'lend': k4})
+            else:
+                continue
+            lk = toks[d['lskip']].keys()[0][2]
+            if toks[cj[-1]].keys()[0][2] != lk:
+                continue
+            out.append(d)
+        self._ifs = out
+        return out
+
+    def arm_returns(self, a):
+        """the last real token of the arm block is `jump RET` -> its index, else None"""
+        k = self.match[a] - 1
+        while k > a and self.fn.toks[k].op in (PRAGMA, BCLOSE):
+            k -= 1
+        t = self.fn.toks[k]
+        if t.op == 0x3a and t.keys() and t.keys()[0][2] == self.ret:
+            return k
+        return None
+
+    def fallthrough(self, i, plain=True):
+        """the code executed from token i on until the return: -> ([(lo, hi)], index of the final `jump RET` or of
+        the RET label) or None. plain: straight-line statements only; else nested blocks, loops and forward jumps
+        inside the region are allowed as opaque chunks (lo, hi) whose first token is not a statement start"""
+        toks = self.fn.toks
+        k = i
+        out = []
+        while k < len(toks):
+            t = toks[k]
+            if t.op == 0x3a or t.op in CJ:
+                key = t.keys()[0][2] if t.keys() else None
+                if t.op == 0x3a and key == self.ret:
+                    return out, k
+                tl = self.fn.label_at.get(key)
+                if plain or tl is None or tl < i:
+                    return None
+                out.append((k, k + 1))
+                k += 1
+                continue
+            if t.op == LABEL:
+                if t.keys() and t.keys()[0][2] == self.ret:
+                    return out, k
+                k += 1
+                continue
+            if t.op in (PRAGMA, BCLOSE):
+                k += 1
+                continue
+            if t.op == BOPEN:
+                if plain:
+                    return None
+                out.append((k, self.match[k] + 1))
+                k = self.match[k] + 1
+                continue
+            s = stmts_in(self.fn, k, min(len(toks), k + 3000))
+            if s and s[0][0] == k and not any(toks[q].op in CJ or toks[q].op in (0x3a, LABEL, BOPEN, BCLOSE)
+                                              for q in range(s[0][0], s[0][1])):
+                out.append(s[0])
+                k = s[0][1]
+                continue
+            if plain:
+                return None
+            q = k
+            while q < len(toks) and toks[q].op not in CJ and toks[q].op not in (0x3a, LABEL, BOPEN, BCLOSE):
+                q += 1
+            out.append((k, q))
+            k = q
+        return None
+
+    def is_stmt(self, s):
+        return self.fn.toks[s[1] - 1].op in ENDST and not any(
+            self.fn.toks[q].op in CJ or self.fn.toks[q].op in (0x3a, LABEL, BOPEN, BCLOSE) for q in range(*s))
+
+
+def cond_float(fn, lo, hi):
+    """a float / double value in the condition tokens (type bytes 134 69/70, float constants 166 170): the
+    inverted compare differs from the original under NaN -> such inversions are nh"""
+    for k in range(lo, hi):
+        bs = [p[2] for p in fn.toks[k].prims if p[0] == 'B']
+        if any(bs[q] == 134 and bs[q + 1] in (69, 70) for q in range(len(bs) - 1)) or 170 in bs:
+            return True
+    return False
+
+
+def cond_inverted(fn, cj):
+    """bytes of the condition's last two tokens inverted: a compare before the jump gets its inverse compare,
+    else the jump flips (0x38 <-> 0x39). -> {token index: new bytes}"""
+    t = fn.toks[cj]
+    p = fn.toks[cj - 1]
+    if p.op in CMPINV:
+        return {cj - 1: bytes([CMPINV[p.op]]) + fn.ex[p.off + 1:p.end]}
+    return {cj: bytes([0x39 if t.op == 0x38 else 0x38]) + fn.ex[t.off + 1:t.end]}
+
+
+class Builder:
+    """a new token stream as items: ('t', i) original token, ('x', bytes) new non-block token(s), ('o', origin open
+    index or None), ('c',). build() recomputes every block-close value and the scope records from the new nesting
+    (c2 reads the scope records in step with the block opens: measured, a missing record = c2 rc 2)."""
+
+    def __init__(self, fn, ctx):
+        self.fn, self.ctx, self.items, self.labels = fn, ctx, [], []
+
+    def tok(self, i, repl=None):
+        op = self.fn.toks[i].op
+        if op == BOPEN:
+            self.items.append(('o', i))
+        elif op == BCLOSE:
+            self.items.append(('c',))
+        elif repl and i in repl:
+            self.items.append(('x', repl[i]))
+        else:
+            self.items.append(('t', i))
+
+    def rng(self, lo, hi, repl=None, skip=()):
+        for i in range(lo, hi):
+            if i not in skip:
+                self.tok(i, repl)
+
+    def x(self, b):
+        self.items.append(('x', b))
+
+    def open(self, origin=None):
+        self.items.append(('o', origin))
+
+    def close(self):
+        self.items.append(('c',))
+
+    def new_label(self, like_b1=30):
+        fn = self.fn
+        key = self.ctx.fresh[0]
+        self.ctx.fresh[0] += 1
+        r = next((r for r in fn.syms if r.kind == 3 and r.f.get('b1') == like_b1), None) or \
+            next(r for r in fn.syms if r.kind == 3)
+        self.labels.append(M.rec_with(r, fn.sy, {KEY_I: IL.enc('K', key), 3: bytes([like_b1])}))
+        return key
+
+    def build(self, drop_labels=()):
+        fn = self.fn
+        ex, lv, opens, stack, where = [], -1, [], [], {}
+        for it in self.items:
+            if it[0] == 't':
+                t = fn.toks[it[1]]
+                ex.append(fn.ex[t.off:t.end])
+                where.setdefault(it[1], stack[-1] if stack else None)
+            elif it[0] == 'x':
+                ex.append(it[1])
+            elif it[0] == 'o':
+                lv += 1
+                ex.append(bytes([BOPEN]))
+                stack.append(len(opens))
+                opens.append((it[1], lv))
+            else:
+                if not stack:
+                    raise IL.FormatError('unbalanced blocks')
+                ex.append(bytes([BCLOSE]) + IL.enc('V', lv))
+                lv -= 1
+                stack.pop()
+        if lv != -1:
+            raise IL.FormatError('unbalanced blocks')
+        # sy: head (records before the first scope >= 3), groups per original block, end record
+        recs = fn.syms
+        st = Struct(fn)
+        orig_opens = [o for o in st.opens if fn.depth[o] - 1 >= 3]
+        groups, head, cur, gi = {}, [], None, 0
+        for r in recs:
+            if r.kind == 6:
+                continue
+            if r.kind == 13 and r.f.get('scope', 0) >= 3:
+                cur = orig_opens[gi] if gi < len(orig_opens) else None
+                gi += 1
+                groups.setdefault(cur, [])
+                continue
+            if r.kind == 3 and r.f.get('key') in drop_labels:
+                continue
+            raw = fn.sy[r.off:r.end]
+            (groups[cur] if cur is not None else head).append(raw)
+        if gi != len(orig_opens):
+            raise IL.FormatError('scope records %d vs block opens %d' % (gi, len(orig_opens)))
+        # each original block's group goes with the new block holding the block itself, else (block dissolved)
+        # with the new block that holds the first token directly inside it
+        entry_of = {o: n for n, (o, v) in enumerate(opens) if o is not None}
+        inner = {}
+        stk = []
+        for i, t in enumerate(fn.toks):
+            if t.op == BOPEN:
+                stk.append(i)
+            elif t.op == BCLOSE:
+                stk.pop()
+            elif stk and stk[-1] not in inner and i in where:
+                inner[stk[-1]] = i
+        attach = {}
+        for o in orig_opens:
+            if not groups.get(o):
+                continue
+            n = entry_of.get(o)
+            if n is None or opens[n][1] < 3:
+                i = inner.get(o)
+                n = where.get(i) if i is not None else None
+                while n is not None and opens[n][1] < 3:
+                    n = None
+            attach.setdefault(n, []).extend(groups[o])
+        sy = list(self.labels) + head + attach.get(None, [])
+        for n, (o, v) in enumerate(opens):
+            if v < 3:
+                continue
+            sy.append(bytes([13, v]))
+            sy += attach.get(n, [])
+        sy.append(fn.sy[recs[-1].off:recs[-1].end])
+        return b''.join(ex), b''.join(sy)
+
+
+# ---------------------------------------------------------------- E11 op-assign form
+def e11_opassign(ctx):
+    """`L = L op R` <-> `L op= R` (opassign / opjoin) and `L = A op R` <-> `L = A; L op= R` (opsplit / opmerge);
+    shapes from the probe pairs pr11a/b (int, 10 operators), pr11c/d (float), pr11e/f (unsigned)"""
+    fn = ctx.fn
+    out = []
+    splits = []
+    segs = stmts_in(fn, 0, len(fn.toks))
+    for si, (b, e) in enumerate(segs):
+        a = e - 1
+        if fn.toks[a].op != ASSIGN or fn.toks[b].op != SYM or not fn.toks[b].keys():
+            continue
+        L = fn.toks[b].keys()[0][2]
+        ss = stmt_starts(fn, b, e)
+        if ss is None:
+            continue
+        lb = fn.ex[fn.toks[b].off:fn.toks[b].end]
+        ln = fn.line(b)
+        nm = fn.name(L)
+        p = fn.toks[a - 1]
+        reads_L = lambda lo, hi: any(fn.toks[k].keys() and fn.toks[k].keys()[0][2] == L for k in range(lo, hi))  # noqa
+        # plain store `sym L; RHS; op_32 T; assign` with RHS = X Y op
+        if p.op == 0x32 and fn.toks[a - 2].op in BIN2OPA and ss.get(a - 2) == b + 1:
+            tb = fn.ex[p.off + 1:p.end]
+            opi = a - 2
+            ys = ss.get(opi - 1)
+            if ys is None:
+                continue
+            xs = b + 1
+            if ss.get(ys - 1) != xs:
+                continue
+            opa = bytes([BIN2OPA[fn.toks[opi].op]]) + tb
+            ybytes = nopragma(fn, ys, opi)
+            pure_y = all(fn.toks[k].op in PURE or fn.toks[k].op == PRAGMA for k in range(ys, opi))
+            # X == `sym L; load T` -> L op= Y
+            if ys - xs == 2 and fn.toks[xs].op == SYM and fn.toks[xs].keys() and fn.toks[xs].keys()[0][2] == L and \
+                    fn.toks[xs + 1].op == 0x30:
+                ex = rebuild_ex(fn, {(b, e): lb + ybytes + opa + bytes([ASSIGN])})
+                out.append(Edit('opassign', {'line': ln, 'var': nm, 'op': fn.toks[opi].op},
+                                'line %d (`%s`): `%s = %s op Y` written `%s op= Y`' % (ln, ctx.srcline(ln), nm, nm, nm),
+                                'legal' if pure_y else 'nh', ex, fn.sy))
+            elif pure_y and not reads_L(ys, opi) and fn.plain_local(L):
+                # L = X op Y -> L = X; L op= Y
+                xb = nopragma(fn, xs, ys)
+                nb_ = lb + xb + bytes([0x32]) + tb + bytes([ASSIGN]) + line_tok(fn, b) + lb + ybytes + opa +                     bytes([ASSIGN])
+                splits.append((b, e, nb_, L, xb, ln, nm))
+                ex = rebuild_ex(fn, {(b, e): nb_})
+                out.append(Edit('opsplit', {'line': ln, 'var': nm, 'op': fn.toks[opi].op},
+                                'line %d (`%s`): `%s = X op Y` written `%s = X; %s op= Y;`' % (
+                                    ln, ctx.srcline(ln), nm, nm, nm), 'legal', ex, fn.sy))
+        # op-assign `sym L; Y; opa T; assign`
+        elif p.op in OPA2BIN and ss.get(a - 2) is not None:
+            ys = ss[a - 2]
+            if ys != b + 1:
+                continue
+            tb = fn.ex[p.off + 1:p.end]
+            ybytes = nopragma(fn, ys, a - 1)
+            binb = bytes([OPA2BIN[p.op]])
+            lt = tb
+            ex = rebuild_ex(fn, {(b, e): lb + lb + bytes([0x30]) + lt + ybytes + binb + bytes([0x32]) + tb +
+                                 bytes([ASSIGN])})
+            out.append(Edit('opjoin', {'line': ln, 'var': nm, 'op': p.op},
+                            'line %d (`%s`): `%s op= Y` written `%s = %s op Y`' % (ln, ctx.srcline(ln), nm, nm, nm),
+                            'legal', ex, fn.sy))
+            # previous statement `sym L; X; op_32 T; assign` (X not reading L, Y pure not reading L) -> merged
+            if si > 0 and fn.plain_local(L):
+                pb, pe = segs[si - 1]
+                if fn.toks[pb].op == SYM and fn.toks[pb].keys() and fn.toks[pb].keys()[0][2] == L and \
+                        fn.toks[pe - 1].op == ASSIGN and fn.toks[pe - 2].op == 0x32 and \
+                        fn.ex[fn.toks[pe - 2].off + 1:fn.toks[pe - 2].end] == tb and \
+                        all(fn.toks[k].op not in (LABEL, BOPEN, BCLOSE, 0x3a) and fn.toks[k].op not in CJ
+                            for k in range(pe, b)):
+                    ps = stmt_starts(fn, pb, pe)
+                    if ps and ps.get(pe - 3) == pb + 1 and not reads_L(pb + 1, pe - 2) and not reads_L(ys, a - 1) and \
+                            all(fn.toks[k].op in PURE or fn.toks[k].op == PRAGMA for k in range(ys, a - 1)):
+                        xb = nopragma(fn, pb + 1, pe - 2)
+                        ex = rebuild_ex(fn, {(pb, pe): b'', (b, e): lb + xb + ybytes + binb + bytes([0x32]) + tb +
+                                             bytes([ASSIGN])})
+                        out.append(Edit('opmerge', {'line': ln, 'var': nm, 'op': p.op},
+                                        'line %d (`%s`): `%s = X; %s op= Y;` written `%s = X op Y`' % (
+                                            ln, ctx.srcline(ln), nm, nm, nm), 'legal', ex, fn.sy))
+    # opsplit*: a chain of splits at once - a later split whose X is a read of an earlier split's local (spline
+    # 0x4d1390: t2 = p_t * p_t; t3 = t2 * p_t -> both; each one alone leaves the code unchanged)
+    for x in range(len(splits)):
+        chain = [splits[x]]
+        for y in range(x + 1, len(splits)):
+            head = bytes([SYM]) + IL.enc('K', chain[-1][3]) + bytes([0x30])
+            xb = splits[y][4]
+            if xb.startswith(head) and len(xb) - len(head) in (1, 2):      # `sym Lprev; load T` exactly
+                chain.append(splits[y])
+        if len(chain) > 1:
+            ex = rebuild_ex(fn, {(c0[0], c0[1]): c0[2] for c0 in chain})
+            out.append(Edit('opsplit*', {'line': chain[0][5], 'vars': [c0[6] for c0 in chain]},
+                            'lines %s: %s each written as a copy then op= (`%s = X; %s op= Y;`)' % (
+                                ', '.join(str(c0[5]) for c0 in chain), ', '.join(c0[6] for c0 in chain),
+                                chain[0][6], chain[0][6]), 'legal', ex, fn.sy))
+    return out
+
+
+def line_tok(fn, i):
+    """bytes of the line mark in force at token i (one line pragma), or b''"""
+    for k in range(i, -1, -1):
+        t = fn.toks[k]
+        if t.op == PRAGMA and t.sub == 1:
+            return fn.ex[t.off:t.end]
+    return b''
+
+
+# ---------------------------------------------------------------- E12 pointer walk vs index
+def e12_ptrwalk(ctx):
+    """for loop `j = 0; ...; j++` with `v[j]` reads (sym v; load P; sym j; load; const S; mul; symaddr k0) ->
+    `*v` and `j++, v++` in the increment (hulltriangle 0x50bea0 pre/post pair: the increment becomes
+    `sym j; const 1; op_35 I; sym v; const S; op_35 P; op_44; assign`)"""
+    fn = ctx.fn
+    toks = fn.toks
+    out = []
+    for i, t in enumerate(toks):
+        # for loop: jump Lc; label Lk; INCR; label Lc; ... jump Lk (back); label Lx
+        if t.op != 0x3a or not t.keys():
+            continue
+        lk = fn.label_at.get(t.keys()[0][2])
+        if lk is None or lk >= i or lk == 0 or toks[lk - 1].op != 0x3a:
+            continue
+        lc_key = toks[lk - 1].keys()[0][2] if toks[lk - 1].keys() else None
+        lc = fn.label_at.get(lc_key)
+        if lc is None or lc <= lk:
+            continue
+        inc = [s for s in stmts_in(fn, lk + 1, lc)]
+        if len(inc) != 1:
+            continue
+        ib, ie = inc[0]
+        # index variables incremented by 1: `sym j; const 1; op_35 T`
+        js = {}
+        for k in range(ib, ie - 2):
+            if toks[k].op == SYM and toks[k + 1].op == 0x33 and toks[k + 2].op == 0x35 and toks[k].keys():
+                v = [p[2] for p in toks[k + 1].prims if p[0] in ('V', 'Q', 'S')]
+                if v and v[0] == 1 and fn.plain_local(toks[k].keys()[0][2]):
+                    js[toks[k].keys()[0][2]] = k
+        if not js:
+            continue
+        lo, hi = lk, i
+        for j in js:
+            # indexed reads of any pointer local v with index j inside the loop
+            sites = {}
+            for k in range(lc, hi - 6):
+                if toks[k].op == SYM and toks[k + 1].op == 0x30 and toks[k + 2].op == SYM and \
+                        toks[k + 2].keys() and toks[k + 2].keys()[0][2] == j and toks[k + 3].op == 0x30 and \
+                        toks[k + 4].op == 0x33 and toks[k + 5].op == 0x04 and toks[k + 6].op == 0x28 and \
+                        toks[k + 6].keys() and toks[k + 6].keys()[0][2] == 0 and toks[k].keys():
+                    sites.setdefault(toks[k].keys()[0][2], []).append(k)
+            for v, ks in sites.items():
+                if v == j or v not in fn.rec or fn.rec[v].kind != 1:
+                    continue
+                cb = set(fn.ex[toks[k + 4].off:toks[k + 4].end] for k in ks)
+                lb = set(fn.ex[toks[k + 1].off:toks[k + 1].end] for k in ks)
+                if len(cb) != 1 or len(lb) != 1:
+                    continue
+                inloop = [k for k in fn.occ.get(v, []) if lo <= k <= hi]
+                cbytes, lbytes = cb.pop(), lb.pop()
+                init = stmts_in(fn, max(0, lk - 40), lk)
+                ln = fn.line(ks[0])
+                ok0 = bool(init) and toks[init[-1][0]].op == SYM and toks[init[-1][0]].keys()[0][2] == j and \
+                    toks[init[-1][0] + 1].op == 0x33 and \
+                    [p[2] for p in toks[init[-1][0] + 1].prims if p[0] in ('V', 'Q', 'S')][:1] == [0]
+                jw = any(lo <= w <= hi and not ib <= w < ie for w in writes_of(fn, j))
+                # ptrwalk+: a NEW pointer local walks the array (`T* p = v;` before the loop, `*p`, `p++`); v keeps
+                # its other uses
+                tpl = local_template(ctx, lbytes[1:])
+                if tpl is not None:
+                    like, tb2 = tpl
+                    level = max(fn.depth[lk] - 1, 1)
+                    nk, rb = new_record(ctx, like, level, tb2)
+                    psym = bytes([SYM]) + IL.enc('K', nk)
+                    at = init[-1][0] if init else lk - 1
+                    repl = {(k, k + 7): psym + fn.ex[toks[k + 1].off:toks[k + 1].end] for k in ks}
+                    repl[(at, at)] = psym + bytes([SYM]) + IL.enc('K', v) + lbytes + bytes([0x32]) + tb2 +                         bytes([ASSIGN]) + line_tok(fn, at)
+                    repl[(ib, ie)] = fn.ex[toks[ib].off:toks[ie - 1].off] + psym + cbytes + bytes([0x35]) +                         lbytes[1:] + bytes([0x44, ASSIGN])
+                    try:
+                        ex = rebuild_ex(fn, repl)
+                        out.append(Edit('ptrwalk+', {'line': ln, 'ptr': fn.name(v), 'index': fn.name(j)},
+                                        'loop at line %d (`%s`): `%s[%s]` read through a new pointer `T* p = %s;` '
+                                        'before the loop, `*p`, `p++` in the increment' % (
+                                            ln, ctx.srcline(ln), fn.name(v), fn.name(j), fn.name(v)),
+                                        'legal' if ok0 and not jw else 'nh', ex, insert_rec(fn, rb, level)))
+                    except IL.FormatError:
+                        pass
+                if sorted(inloop) != sorted(ks):
+                    continue            # v used otherwise in the loop
+                legal = 'legal'
+                # j starts at 0 right before the loop, v not used after the loop
+                if not ok0 or any(k > hi for k in fn.occ.get(v, [])):
+                    legal = 'nh'
+                # j written in the loop besides its increment; v defined outside an enclosing loop
+                if any(lo <= w <= hi and not ib <= w < ie for w in writes_of(fn, j)):
+                    legal = 'nh'
+                vdefs = writes_of(fn, v)
+                if any(a0 < lo and hi < b0 and not any(a0 <= w <= b0 for w in vdefs) for a0, b0 in fn.loops):
+                    legal = 'nh'
+                repl = {(k, k + 7): fn.ex[toks[k].off:toks[k + 1].end] for k in ks}
+                incb = fn.ex[toks[ib].off:toks[ie - 1].off] + bytes([SYM]) + IL.enc('K', v) + cbytes + \
+                    bytes([0x35]) + lbytes[1:] + bytes([0x44, ASSIGN])
+                repl[(ib, ie)] = incb
+                ex = rebuild_ex(fn, repl)
+                out.append(Edit('ptrwalk', {'line': ln, 'ptr': fn.name(v), 'index': fn.name(j)},
+                                'loop at line %d (`%s`): `%s[%s]` read as `*%s` with `%s++` added to the loop increment'
+                                % (ln, ctx.srcline(ln), fn.name(v), fn.name(j), fn.name(v), fn.name(v)), legal, ex,
+                                fn.sy))
+    return out
+
+
+# ---------------------------------------------------------------- E13 call results and copy chains
+def local_template(ctx, tbytes):
+    """(like key, template bytes) for a new 4-byte scalar local of load type tbytes, or None"""
+    fn = ctx.fn
+    if len(tbytes) < 2 or tbytes[0] != 134 or (tbytes[1] & 0xf0) != 0x40 or (tbytes[1] & 0xf) not in (1, 2, 3, 5):
+        return None
+    like = next((k for k, rr in fn.rec.items() if rr.kind == 1 and rr.f['class'] == 1 and
+                 rr.f['type'] == 0x600 | (tbytes[1] & 0xf) and rr.f['size'] == 4), None)
+    if like is None and tbytes[:2] not in ctx.templates:
+        return None
+    return like, tbytes[:2]
+
+
+def writes_of(fn, key):
+    """token indices where key is the target of a store (sym key not followed by load)"""
+    return [i for i in fn.occ.get(key, []) if fn.toks[i].op == SYM and not fn.is_read(i)]
+
+
+def e13_call(ctx):
+    """callname: a call's value used inside a statement -> `T tmp = f(...);` before it (probe pr13a/b: `sym tmp;
+    CALL; op_32 T; assign`, the use `sym tmp; load T`); callunname: the reverse for a local defined by a call and
+    read once in the next statement; copy: `T c = L;` after the single definition of L and later reads of L read c
+    (probe pr13c/d, float copy chain); uncopy: the reverse"""
+    fn = ctx.fn
+    toks = fn.toks
+    out = []
+    segs = stmts_in(fn, 0, len(toks))
+    # condition runs right after an if's wrapper open: a call there is named before the if, T r = f(); if (r ..)
+    conds = []
+    cur = None
+    for i, t in enumerate(toks):
+        if t.op == PRAGMA:
+            continue
+        if t.op in (LABEL, BOPEN, BCLOSE, 0x3a, ASSIGN, 0x41):
+            cur = None
+            continue
+        if cur is None:
+            cur = i
+        if t.op in CJ:
+            pv = cur - 1
+            while pv >= 0 and toks[pv].op == PRAGMA:
+                pv -= 1
+            if pv >= 0 and toks[pv].op == BOPEN:
+                conds.append((cur, i + 1, pv))
+            cur = None
+    work = [(b, e, b) for b, e in segs] + conds
+    for wi, (b, e, at) in enumerate(work):
+        si = wi if wi < len(segs) else None
+        ss = stmt_starts(fn, b, e)
+        if ss is None:
+            continue
+        root_def = si is not None and toks[b].op == SYM and toks[e - 1].op == ASSIGN and toks[e - 2].op == 0x32
+        ln = fn.line(b)
+        s0 = fn.seg_of(b)
+        for i in range(b, e):
+            if toks[i].op != 0x4c:
+                continue
+            lo = ss.get(i)
+            o3 = next((k for k in range(i - 1, lo - 1, -1) if toks[k].op == 0x3e and ss.get(k) is not None and
+                       stmt_call_of(ss, toks, k, i)), None)
+            if lo is None or o3 is None:
+                continue
+            nx = toks[i + 1].op if i + 1 < e else None
+            if nx == ASSIGN or (root_def and lo == b + 1 and nx == 0x32):
+                continue            # a statement-level call / already the whole RHS of a store
+            tbytes = fn.ex[toks[o3].off + 1:toks[o3].end]
+            tpl = local_template(ctx, tbytes)
+            if tpl is None:
+                continue
+            like, tb2 = tpl
+            pre_ok = all(toks[k].op not in SIDE for k in range(b, lo))
+            # nh: an effect or a non-local read evaluated before the call in the statement, or a ternary after
+            # it (the call may sit in a conditional arm and would become unconditional)
+            if any(toks[k].op == SYM and toks[k].keys() and toks[k].keys()[0][2] not in fn.rec and k + 1 < lo and
+                   toks[k + 1].op in LOADS for k in range(b, lo)) or any(toks[k].op in (0x42, 0x43) for k in range(i, e)):
+                pre_ok = False
+            legal = 'legal' if pre_ok else 'nh'
+            level = max(fn.depth[b] - 1, 1)
+            nk, rb = new_record(ctx, like, level, tb2)
+            sym = bytes([SYM]) + IL.enc('K', nk)
+            lt = line_tok(fn, b)
+            ins = sym + nopragma(fn, lo, i + 1) + bytes([0x32]) + tb2 + bytes([ASSIGN]) + lt
+            ex = rebuild_ex(fn, {(at, at): ins, (lo, i + 1): sym + bytes([0x30]) + tb2})
+            sy = insert_rec(fn, rb, level)
+            callee = fn.expr_text(lo, lo + 1) if toks[lo].op in LEAF else 'call'
+            out.append(Edit('callname', {'line': ln, 'callee': callee},
+                            'line %d (`%s`): the result of %s(...) named in a local before the statement' % (
+                                ln, ctx.srcline(ln), callee), legal, ex, sy))
+        if si is None:
+            continue
+        # callunname: `sym L; CALL; op_32 T; assign` + one read of L in the next statement
+        if root_def and toks[e - 3].op == 0x4c and ss.get(e - 3) == b + 1 and toks[b].keys():
+            L = toks[b].keys()[0][2]
+            nxt_c = [cc for cc in conds if all(toks[k].op == PRAGMA for k in range(e, cc[2]))]
+            if fn.plain_local(L) and len(writes_of(fn, L)) == 1 and (si + 1 < len(segs) or nxt_c):
+                reads = [k for k in fn.occ[L] if k != b]
+                if nxt_c:
+                    nb, ne = nxt_c[0][0], nxt_c[0][1]      # the condition of the if right after
+                    gap = range(e, nxt_c[0][2])
+                else:
+                    nb, ne = segs[si + 1]
+                    gap = range(e, nb)
+                if len(reads) == 1 and nb <= reads[0] < ne and all(
+                        toks[k].op not in (LABEL, BOPEN, BCLOSE, 0x3a) and toks[k].op not in CJ for k in gap):
+                    r = reads[0]
+                    tconv = fn.ex[toks[e - 2].off + 1:toks[e - 2].end]
+                    if fn.ex[toks[r + 1].off + 1:toks[r + 1].end] == tconv:
+                        legal = 'legal' if all(toks[k].op not in SIDE for k in range(nb, r)) else 'nh'
+                        ex = rebuild_ex(fn, {(b, e): b'', (r, r + 2): nopragma(fn, b + 1, e - 2)})
+                        out.append(Edit('callunname', {'line': ln, 'local': fn.name(L)},
+                                        'local %s (line %d, `%s`) removed: the call written at its one use' % (
+                                            fn.name(L), ln, ctx.srcline(ln)), legal, ex, drop_rec(fn, L)))
+        # copy / uncopy on a plain store `sym L; RHS; op_32 T; assign`
+        if root_def and toks[b].keys():
+            L = toks[b].keys()[0][2]
+            if not fn.plain_local(L) or len(writes_of(fn, L)) != 1:
+                continue
+            tconv = fn.ex[toks[e - 2].off + 1:toks[e - 2].end]
+            reads = [k for k in fn.occ[L] if k > e and fn.is_read(k) and
+                     fn.ex[toks[k + 1].off + 1:toks[k + 1].end] == tconv]
+            tpl = local_template(ctx, tconv)
+            if reads and tpl is not None and len(reads) == len([k for k in fn.occ[L] if k != b]):
+                like, tb2 = tpl
+                level = max(fn.depth[b] - 1, 1)
+                nk, rb = new_record(ctx, like, level, tb2)
+                sym = bytes([SYM]) + IL.enc('K', nk)
+                lb = bytes([SYM]) + IL.enc('K', L)
+                repl = {(e, e): line_tok(fn, b) + sym + lb + bytes([0x30]) + tb2 + bytes([0x32]) + tb2 +
+                        bytes([ASSIGN])}
+                for k in reads:
+                    repl[(k, k + 1)] = sym
+                ex = rebuild_ex(fn, repl)
+                out.append(Edit('copy', {'line': ln, 'local': fn.name(L)},
+                                'after line %d (`%s`): `T c = %s;` and the later reads of %s read the copy' % (
+                                    ln, ctx.srcline(ln), fn.name(L), fn.name(L)), 'legal', ex,
+                                insert_rec(fn, rb, level)))
+            # uncopy: RHS is `sym M; load T` of a local M with a single write before this statement
+            if e - b == 5 and toks[b + 1].op == SYM and toks[b + 2].op == 0x30 and toks[b + 1].keys():
+                Mk = toks[b + 1].keys()[0][2]
+                if Mk != L and Mk in fn.rec and fn.rec[Mk].kind == 1 and \
+                        all(w < b for w in writes_of(fn, Mk)) and len(writes_of(fn, Mk)) <= 1:
+                    repl = {(b, e): b''}
+                    mb = bytes([SYM]) + IL.enc('K', Mk)
+                    for k in fn.occ[L]:
+                        if k != b:
+                            repl[(k, k + 1)] = mb
+                    ex = rebuild_ex(fn, repl)
+                    out.append(Edit('uncopy', {'line': ln, 'local': fn.name(L), 'of': fn.name(Mk)},
+                                    'local %s (line %d, `%s`), a copy of %s, removed: its reads read %s' % (
+                                        fn.name(L), ln, ctx.srcline(ln), fn.name(Mk), fn.name(Mk)), 'legal', ex,
+                                    drop_rec(fn, L)))
+    return out
+
+
+def stmt_call_of(ss, toks, k, close):
+    """the 0x3e at k opens the call closed at `close` (no other call close between that belongs to k)"""
+    depth = 0
+    for j in range(k + 1, close):
+        if toks[j].op == 0x3e:
+            depth += 1
+        elif toks[j].op == 0x4c:
+            depth -= 1
+    return depth == 0
+
+
+# ---------------------------------------------------------------- E14 shared tail / E15 block placement
+def _arm_body(st, a):
+    """(first, last excl) token range of an arm's statements: inside its innermost leading blocks"""
+    lo, hi = a + 1, st.match[a]
+    k = st.nxt(lo)
+    if st.fn.toks[k].op == BOPEN and st.match[k] == st.prv(hi - 1):
+        return k + 1, st.match[k], 2
+    return lo, hi, 1
+
+
+def e14_tail(ctx):
+    """tailonce (rule X49): `if (c) { A; T; return; } B; T` -> `if (c) { A } else { B } T` (B empty: no else);
+    taildup (X49 reverse): `if (c) { A } else { B } T` -> `if (c) { A; T; return; } B; T`.
+    Shapes: corkscrew 0x485160 / d3dbuffer 0x4e9b20 pre/post pairs, probe prTa/prTb (if/else = wrapper block,
+    cond, jF Lelse, arm blocks, jump Lend, label Lelse, arm blocks, label Lend, wrapper close)"""
+    fn = ctx.fn
+    st = Struct(fn)
+    if st.ret is None:
+        return []
+    toks = fn.toks
+    out = []
+    for d in st.ifs():
+        o, c, a, ac = d['o'], d['c'], d['a'], d['ac']
+        ln = fn.line(o + 1)
+        if d['b'] is None:
+            jr = st.arm_returns(a)
+            if jr is None:
+                continue
+            ft = st.fallthrough(c + 1, plain=False)
+            if ft is None:
+                continue
+            R, rend = ft
+            alo, ahi, nb = _arm_body(st, a)
+            arm = stmts_in(fn, alo, jr)
+            if not arm or any(toks[k].op in (BOPEN, LABEL) or toks[k].op in CJ for k in range(arm[-1][1], jr)):
+                continue
+            # common statement suffix of the arm (before its return) and of the path after the if
+            k = 0
+            while k < len(arm) and k < len(R) and st.is_stmt(R[-1 - k]) and \
+                    nopragma(fn, *arm[-1 - k]) == nopragma(fn, *R[-1 - k]):
+                k += 1
+            if k == 0 or k == len(arm):
+                continue
+            # A' = arm statements before the common tail (the tail itself is straight-line)
+            cut = arm[-k][0]
+            if any(toks[q].op in (BOPEN, BCLOSE, LABEL) or toks[q].op in CJ or toks[q].op == 0x3a
+                   for q in range(cut, jr)):
+                continue
+            Tstart = R[-k][0]
+            pclose = st.match[st.parent[o]] if st.parent.get(o) is not None else len(toks)
+            Bend = min(Tstart, pclose)
+            Bs = [s for s in R[:len(R) - k] if s[0] < Bend]
+            if any(s[1] > Bend for s in Bs) or any(toks[q].op not in (BCLOSE, LABEL, PRAGMA)
+                                                   for q in range(Bend, Tstart)):
+                continue
+            # no label inside B is the target of a jump from outside B
+            if any(toks[q].op == LABEL and any(not (c < j < Bend) for j in st.jumps_to.get(toks[q].keys()[0][2], []))
+                   for q in range(c + 1, Bend)):
+                continue
+            bld = Builder(fn, ctx)
+            bld.rng(0, o)
+            bld.rng(o, cut)                                  # wrapper open, cond, arm open(s), A'
+            q = jr + 1
+            while q < ac + 1:                                # the arm's closes and pragmas after its return
+                bld.tok(q)
+                q += 1
+            if Bs:
+                lend = bld.new_label()
+                bld.x(bytes([0x3a]) + IL.enc('K', lend))
+                bld.tok(d['lskip'])
+                bld.x(line_tok(fn, c + 1))
+                bld.open(None)
+                if nb == 2:
+                    bld.open(None)
+                bld.rng(c + 1, Bend)
+                if nb == 2:
+                    bld.close()
+                bld.close()
+                bld.x(bytes([LABEL]) + IL.enc('K', lend))
+                bld.tok(c)
+                bld.rng(Bend, len(toks))
+            else:
+                bld.rng(ac + 1, len(toks))
+            try:
+                ex, sy = bld.build()
+            except IL.FormatError as _x:
+                print("    struct edit failed: %r" % _x) if os.environ.get("ILSOLVE_DEBUG") else None
+                continue
+            out.append(Edit('tailonce', {'line': ln, 'k': k},
+                            'if at line %d (`%s`): the %d statement(s) before its return written once after the if%s'
+                            % (ln, ctx.srcline(ln), k, ' with the following code as its else block' if Bs else ''),
+                            'legal', ex, sy))
+        else:
+            b, bc = d['b'], d['bc']
+            ft = st.fallthrough(c + 1)
+            if ft is None or not ft[0]:
+                continue
+            R, rend = ft
+            if any(s[0] < c for s in R):
+                continue
+            alo, ahi, nb = _arm_body(st, a)
+            blo, bhi, nbb = _arm_body(st, b)
+            if st.arm_returns(a) is not None or st.arm_returns(b) is not None:
+                continue
+            bld = Builder(fn, ctx)
+            bld.rng(0, o)
+            bld.rng(o, ahi)                                  # wrapper, cond, arm A up to its inner close
+            for s0, s1 in R:                                 # T copied into arm A, then return
+                bld.x(line_tok(fn, s0) + nopragma(fn, s0, s1))
+            if toks[rend].op == 0x3a:
+                bld.x(fn.ex[toks[rend].off:toks[rend].end])
+            else:
+                bld.x(bytes([0x3a]) + IL.enc('K', st.ret))
+            bld.rng(ahi, ac + 1)
+            bld.tok(d['lskip'])
+            bld.tok(c)
+            bld.rng(blo, bhi)                                # B moved out of its arm into the parent block
+            bld.rng(c + 1, len(toks))
+            try:
+                ex, sy = bld.build(drop_labels={toks[d['lend']].keys()[0][2]})
+            except IL.FormatError as _x:
+                print("    struct edit failed: %r" % _x) if os.environ.get("ILSOLVE_DEBUG") else None
+                continue
+            out.append(Edit('taildup', {'line': ln, 'k': len(R)},
+                            'if/else at line %d (`%s`): the %d statement(s) after it copied into the if arm with a '
+                            'return; the else arm becomes the code after the if' % (ln, ctx.srcline(ln), len(R)),
+                            'legal', ex, sy))
+    return out
+
+
+def e15_block(ctx):
+    """guard (rule X48): `if (c) { A; return; } F` (F = straight-line path to the return) ->
+    `if (!c) { F; return; } A` ; unguard: the reverse; armswap: `if (c) A else B` -> `if (!c) B else A`.
+    The inverted condition: compare op -> its inverse (probe pr15c), else the jump 0x38 <-> 0x39 (`if (!x)`).
+    Shapes: occlusion 0x4d3a60 pre/post pair, probe prGa..prGd."""
+    fn = ctx.fn
+    st = Struct(fn)
+    toks = fn.toks
+    out = []
+    if st.ret is None:
+        return out
+    for d in st.ifs():
+        o, c, a, ac = d['o'], d['c'], d['a'], d['ac']
+        if len(d['cj']) != 1:
+            continue                # compound condition: no inversion here
+        ln = fn.line(o + 1)
+        inv = cond_inverted(fn, d['cj'][0])
+        ilg = 'nh' if cond_float(fn, o + 1, d['cj'][0]) else 'legal'
+        if d['b'] is not None:
+            b, bc = d['b'], d['bc']
+            bld = Builder(fn, ctx)
+            bld.rng(0, o)
+            bld.rng(o, a, repl=inv)
+            bld.rng(b, bc + 1)
+            bld.rng(ac + 1, b)
+            bld.rng(a, ac + 1)
+            bld.rng(bc + 1, len(toks))
+            ex, sy = bld.build()
+            out.append(Edit('armswap', {'line': ln}, 'if/else at line %d (`%s`): condition inverted and the two arms '
+                            'exchanged' % (ln, ctx.srcline(ln)), ilg, ex, sy))
+            continue
+        jr = st.arm_returns(a)
+        if jr is None:
+            continue
+        alo, ahi, nb = _arm_body(st, a)
+        # guard: the path after the if goes into the guard arm, the arm's body follows the if
+        ft = st.fallthrough(c + 1)
+        if ft is not None:
+            F, fend = ft
+            # the path after the if is reached from nowhere else -> it is dropped there (no dead copy)
+            only = F and not any(toks[q].op in (BCLOSE, LABEL) for q in range(c + 1, fend))
+            bld = Builder(fn, ctx)
+            bld.rng(0, o)
+            bld.rng(o, a, repl=inv)
+            bld.open(None)
+            if nb == 2:
+                bld.open(None)
+            for s0, s1 in F:
+                bld.x(line_tok(fn, s0) + nopragma(fn, s0, s1))
+            bld.x(bytes([0x3a]) + IL.enc('K', st.ret))
+            if nb == 2:
+                bld.close()
+            bld.close()
+            bld.rng(ac + 1, c + 1)                           # label Lskip, wrapper close
+            bld.rng(alo, ahi)                                # the old arm body, now after the if
+            bld.rng((fend + 1 if toks[fend].op == 0x3a else fend) if only else c + 1, len(toks))
+            try:
+                ex, sy = bld.build()
+                out.append(Edit('guard', {'line': ln, 'k': len(F)},
+                                'if at line %d (`%s`): written as a guard `if (!c) { <the %d statement(s) after it>; '
+                                'return; }` followed by its body' % (ln, ctx.srcline(ln), len(F)), ilg, ex, sy))
+            except IL.FormatError as _x:
+                print("    struct edit failed: %r" % _x) if os.environ.get("ILSOLVE_DEBUG") else None
+        # unguard: `if (!c) { F; return; } REST` -> `if (c) { REST } F`: F is already the path after the parent
+        # block (shared exit), or REST ends with a return and F is written after the if
+        p = st.parent.get(o)
+        if p is None or any(toks[k].op in (BOPEN, LABEL) or toks[k].op in CJ for k in range(alo, jr)):
+            continue
+        pc = st.match[p]
+        arm = stmts_in(fn, alo, jr)
+        ft2 = st.fallthrough(pc)
+        shared = ft2 is not None and len(arm) == len(ft2[0]) and all(
+            nopragma(fn, *x) == nopragma(fn, *y) for x, y in zip(arm, ft2[0]))
+        lastr = st.prv(pc - 1)
+        while lastr > c and toks[lastr].op in (BCLOSE, PRAGMA):
+            lastr -= 1
+        rest_returns = toks[lastr].op == 0x3a and toks[lastr].keys() and toks[lastr].keys()[0][2] == st.ret
+        if not shared and not rest_returns:
+            continue
+        bld = Builder(fn, ctx)
+        bld.rng(0, o)
+        bld.rng(o, a, repl=inv)
+        bld.open(a)
+        if nb == 2:
+            bld.open(None)
+        bld.rng(c + 1, pc)                                   # the rest of the parent block becomes the arm
+        if nb == 2:
+            bld.close()
+        bld.close()
+        bld.rng(ac + 1, c + 1)
+        if not shared:
+            bld.rng(alo, jr + 1)                             # F (with its return) after the if
+        bld.rng(pc, len(toks))
+        try:
+            ex, sy = bld.build()
+        except IL.FormatError as _x:
+            print("    struct edit failed: %r" % _x) if os.environ.get("ILSOLVE_DEBUG") else None
+            continue
+        out.append(Edit('unguard', {'line': ln}, 'guard at line %d (`%s`): written `if (c) { <rest of the block> }`'
+                        ' %s' % (ln, ctx.srcline(ln), 'with the guard\'s statements left to the shared path' if shared
+                                 else 'followed by the guard\'s statements'), ilg, ex, sy))
+    return out
+
+
+def e15_else(ctx):
+    """elsewrap: `if (c) { A; return; } REST` (REST ends with a return) -> `if (c) { A; return; } else { REST }`;
+    elseunwrap: the reverse (probe prRb / prRc: the else arm form keeps `jump Lend` after the returning arm)"""
+    fn = ctx.fn
+    st = Struct(fn)
+    toks = fn.toks
+    out = []
+    if st.ret is None:
+        return out
+    for d in st.ifs():
+        o, c, a, ac = d['o'], d['c'], d['a'], d['ac']
+        ln = fn.line(o + 1)
+        if st.arm_returns(a) is None:
+            continue
+        alo, ahi, nb = _arm_body(st, a)
+        if d['b'] is None:
+            p = st.parent.get(o)
+            if p is None:
+                continue
+            pc = st.match[p]
+            last = pc - 1
+            while last > c and toks[last].op in (BCLOSE, PRAGMA):
+                last -= 1
+            if last <= c or not (toks[last].op == 0x3a and toks[last].keys() and toks[last].keys()[0][2] == st.ret):
+                continue
+            if any(toks[q].op == LABEL and any(not (c < j < pc) for j in st.jumps_to.get(toks[q].keys()[0][2], []))
+                   for q in range(c + 1, pc)):
+                continue
+            bld = Builder(fn, ctx)
+            bld.rng(0, ac + 1)
+            lend = bld.new_label()
+            bld.x(bytes([0x3a]) + IL.enc('K', lend))
+            bld.tok(d['lskip'])
+            bld.x(line_tok(fn, c + 1))
+            bld.open(None)
+            if nb == 2:
+                bld.open(None)
+            bld.rng(c + 1, pc)
+            if nb == 2:
+                bld.close()
+            bld.close()
+            bld.x(bytes([LABEL]) + IL.enc('K', lend))
+            bld.tok(c)
+            bld.rng(pc, len(toks))
+            try:
+                ex, sy = bld.build()
+            except IL.FormatError:
+                continue
+            out.append(Edit('elsewrap', {'line': ln}, 'if at line %d (`%s`) that returns: the rest of the block written '
+                            'as its else arm' % (ln, ctx.srcline(ln)), 'legal', ex, sy))
+        else:
+            b, bc = d['b'], d['bc']
+            blo, bhi, nbb = _arm_body(st, b)
+            bld = Builder(fn, ctx)
+            bld.rng(0, ac + 1)
+            bld.tok(d['lskip'])
+            bld.tok(c)
+            bld.rng(blo, bhi)
+            bld.rng(c + 1, len(toks))
+            try:
+                ex, sy = bld.build(drop_labels={toks[d['lend']].keys()[0][2]})
+            except IL.FormatError:
+                continue
+            out.append(Edit('elseunwrap', {'line': ln}, 'if/else at line %d (`%s`) whose if arm returns: the else arm '
+                            'written as the code after the if' % (ln, ctx.srcline(ln)), 'legal', ex, sy))
+    return out
+
+
+def e15_loop(ctx):
+    """for2while: `for (init; c; inc) body` -> `init; while (c) { body; inc; }` and while2for the reverse (probe
+    prLa / prLb: for = jump Lc, label Lk, inc, label Lc, cond jF Lx, body block, jump Lk, label Lx; while = block
+    { label Lk, cond jF Lx, body block holding inc at its end, jump Lk, label Lx } - the continue label is the top)"""
+    fn = ctx.fn
+    st = Struct(fn)
+    toks = fn.toks
+    out = []
+    for i, t in enumerate(toks):
+        if t.op != 0x3a or not t.keys():
+            continue
+        lkey = t.keys()[0][2]
+        lk = fn.label_at.get(lkey)
+        if lk is None or lk >= i:
+            continue
+        x = st.nxt(i + 1)
+        if x >= len(toks) or toks[x].op != LABEL:
+            continue
+        lx_key = toks[x].keys()[0][2]
+        if any(j != i for j in st.jumps_to.get(lkey, [])) and not (lk > 0 and toks[lk - 1].op == 0x3a):
+            pass
+        conts = [j for j in st.jumps_to.get(lkey, []) if j != i]
+        ln = fn.line(lk)
+        if lk > 0 and toks[lk - 1].op == 0x3a and toks[lk - 1].keys():
+            # for form
+            lc_key = toks[lk - 1].keys()[0][2]
+            lc = fn.label_at.get(lc_key)
+            if lc is None or not lk < lc < i or conts:
+                continue
+            inc = stmts_in(fn, lk + 1, lc)
+            q = st.nxt(lc + 1)
+            cjs = [k for k in range(lc + 1, i) if toks[k].op in CJ and toks[k].keys() and toks[k].keys()[0][2] == lx_key]
+            if not cjs:
+                continue
+            body = st.nxt(cjs[0] + 1)
+            if toks[body].op != BOPEN or st.match[body] != st.prv(i - 1) or len(inc) != 1:
+                continue
+            bc = st.match[body]
+            blo, bhi, nb = _arm_body(st, body)
+            if any(toks[k].op in (LABEL, 0x3a) or toks[k].op in CJ for k in range(q, cjs[0])
+                   if toks[k].op != LABEL or k != cjs[0]) or len(st.jumps_to.get(lc_key, [])) != 1:
+                continue
+            bld = Builder(fn, ctx)
+            bld.rng(0, lk - 1)
+            bld.open(None)
+            bld.tok(lk)
+            bld.rng(lc + 1, bhi)                     # cond, body block(s) up to the inner close
+            bld.x(line_tok(fn, inc[0][0]) + nopragma(fn, *inc[0]))
+            bld.rng(bhi, x + 1)                      # closes, back jump, exit label
+            bld.close()
+            bld.rng(x + 1, len(toks))
+            try:
+                ex, sy = bld.build(drop_labels={lc_key})
+            except IL.FormatError:
+                continue
+            out.append(Edit('for2while', {'line': ln}, 'for loop at line %d (`%s`) written as a while loop with the '
+                            'increment at the end of the body' % (ln, ctx.srcline(ln)), 'legal', ex, sy))
+        elif lk > 0 and toks[lk - 1].op == BOPEN and st.match[lk - 1] == st.nxt(x + 1) and not conts:
+            # while form: block{ label Lk; cond jF Lx; body; jump Lk; label Lx }block
+            w = lk - 1
+            cjs = [k for k in range(lk + 1, i) if toks[k].op in CJ and toks[k].keys() and toks[k].keys()[0][2] == lx_key]
+            if not cjs:
+                continue
+            body = st.nxt(cjs[0] + 1)
+            if toks[body].op != BOPEN or st.match[body] != st.prv(i - 1):
+                continue
+            blo, bhi, nb = _arm_body(st, body)
+            ss = stmts_in(fn, blo, bhi)
+            if not ss:
+                continue
+            last = ss[-1]
+            if any(toks[k].op not in (PRAGMA,) for k in range(last[1], bhi)) or not st.is_stmt(last):
+                continue
+            bld = Builder(fn, ctx)
+            bld.rng(0, w)
+            lc = bld.new_label(like_b1=8)
+            bld.x(bytes([0x3a]) + IL.enc('K', lc))
+            bld.tok(lk)
+            bld.x(line_tok(fn, last[0]) + nopragma(fn, *last))
+            bld.x(bytes([LABEL]) + IL.enc('K', lc))
+            bld.rng(lk + 1, last[0])
+            bld.rng(last[1], x + 1)
+            bld.rng(st.match[w] + 1, len(toks))
+            try:
+                ex, sy = bld.build()
+            except IL.FormatError:
+                continue
+            out.append(Edit('while2for', {'line': ln}, 'while loop at line %d (`%s`) written as a for loop with its '
+                            'last statement as the increment' % (ln, ctx.srcline(ln)), 'legal', ex, sy))
+    return out
+
+
 KINDS = {'merge': e1_merge, 'split': e2_split, 'name': e3_name, 'unname': e4_unname, 'move': e5_move,
-         'swap': e6_swap, 'dupread': e7_dup}
+         'swap': e6_swap, 'dupread': e7_dup, 'opassign': e11_opassign, 'ptrwalk': e12_ptrwalk, 'call': e13_call,
+         'tail': e14_tail, 'block': e15_block, 'else': e15_else, 'loop': e15_loop}
 KIND_E = {'merge': 'E1', 'merge*': 'E1', 'split': 'E2', 'name': 'E3', 'unname': 'E4', 'movestmt': 'E5',
           'swapstmt': 'E5', 'movexblk': 'E5', 'commute': 'E6', 'reassoc': 'E6', 'cmpswap': 'E6', 'dupread': 'E7',
-          'reuse': 'E7', 'keyshift': 'E9', 'ptrint': 'E10'}
-ORDER = ['merge', 'dupread', 'name', 'unname', 'split', 'swap', 'move']
+          'reuse': 'E7', 'keyshift': 'E9', 'ptrint': 'E10',
+          'opassign': 'E11', 'opjoin': 'E11', 'opsplit': 'E11', 'opsplit*': 'E11', 'opmerge': 'E11', 'ptrwalk': 'E12', 'ptrwalk+': 'E12',
+          'callname': 'E13', 'callunname': 'E13', 'copy': 'E13', 'uncopy': 'E13', 'tailonce': 'E14',
+          'taildup': 'E14', 'guard': 'E15', 'unguard': 'E15', 'armswap': 'E15', 'elsewrap': 'E15',
+          'elseunwrap': 'E15', 'for2while': 'E15', 'while2for': 'E15'}
+ORDER = ['merge', 'dupread', 'name', 'unname', 'split', 'opassign', 'call', 'ptrwalk', 'tail', 'block', 'else',
+         'loop', 'swap', 'move']
+
+
 def unnatural(e):
     """preference penalty among equal hits: one variable reused for two different named values, a context shift,
-    a type edit, a move across control"""
+    a type edit, a move across control, a pure copy of a local"""
     if e.kind == 'merge' and len(set(e.params.get('names', []))) > 1:
         return 1
-    return {'movexblk': 1, 'reassoc': 1, 'cmpswap': 1}.get(e.kind, 0)
+    return {'movexblk': 1, 'reassoc': 1, 'cmpswap': 1, 'copy': 1}.get(e.kind, 0)
 
 
 KPRI = {'merge*': 0, 'merge': 0, 'dupread': 1, 'reuse': 1, 'name': 1, 'unname': 1, 'split': 2, 'swapstmt': 3,
-        'movestmt': 3, 'commute': 4, 'reassoc': 4, 'cmpswap': 4, 'movexblk': 5, 'keyshift': 6, 'ptrint': 7}
+        'movestmt': 3, 'commute': 4, 'reassoc': 4, 'cmpswap': 4, 'movexblk': 5, 'keyshift': 6, 'ptrint': 7,
+        'opassign': 1, 'opjoin': 1, 'opsplit': 1, 'opsplit*': 1, 'opmerge': 1, 'callname': 1, 'callunname': 1, 'copy': 2,
+        'uncopy': 1, 'ptrwalk': 2, 'ptrwalk+': 2, 'tailonce': 2, 'taildup': 2, 'guard': 2, 'unguard': 2, 'armswap': 2,
+        'elsewrap': 2, 'elseunwrap': 2, 'for2while': 2, 'while2for': 2}
 
 
 # ============================================================================================ unit / runner
@@ -1015,8 +2178,18 @@ class Solver:
             # plus symbol / value edits that did not change the code alone: their effect can need a second one
             # (two values named in one block, 0x42c510-like)
             nxt = [r for r in results if r[2].files is None and r[3] and r[0] >= base - a.slack][:a.beam]
-            same = [r for r in results if r[2].files is None and not r[3] and KPRI.get(r[2].kind, 9) <= 2
-                    and r[2].legal != 'U'][:a.beam_same]
+            pool = [r for r in results if r[2].files is None and not r[3] and KPRI.get(r[2].kind, 9) <= 2
+                    and r[2].legal != 'U']
+            # round robin over the edit kinds (deep2-il): one kind with many no-change edits (name) must not fill
+            # every slot (0x4d1390 needs two opsplit edits that each leave the code unchanged)
+            byk = {}
+            for r in pool:
+                byk.setdefault(r[2].kind, []).append(r)
+            same = []
+            while len(same) < a.beam_same and any(byk.values()):
+                for k in sorted(byk, key=lambda k: KPRI.get(k, 9)):
+                    if byk[k] and len(same) < a.beam_same:
+                        same.append(byk[k].pop(0))
             frontier = [(r[0], r[1], r[2].ex, r[2].sy, r[2].fresh) for r in nxt + same]
             if not frontier:
                 break
@@ -1194,52 +2367,79 @@ def run_specs(a, specs, solved_name='solved.tsv'):
     return results, S
 
 
-SELFTEST = [('displaytexture.cpp', '0x4d8950', True), ('legocar.cpp', '0x445a80', True),
-            ('worldrain.cpp', '0x46d3c0', True), ('hulltriangle.cpp', '0x50bea0', False)]
+# (unit, addr, commit of the landed fix, E-kinds one of which the winning path must use). The pre-fix source is
+# `git show COMMIT~1:src/UNIT`, the landed one `git show COMMIT:src/UNIT` (both written into the work dir).
+SELFTEST = [('displaytexture.cpp', '0x4d8950', 'b7d6c1d2', {'E1'}),
+            ('legocar.cpp', '0x445a80', 'b7d6c1d2', {'E7'}),
+            ('worldrain.cpp', '0x46d3c0', 'b7d6c1d2', {'E3'}),
+            ('hulltriangle.cpp', '0x50bea0', 'b7d6c1d2', {'E12'}),
+            ('corkscrew.cpp', '0x485160', '5f107520', {'E14'}),
+            ('occlusion.cpp', '0x4d3a60', '5f107520', {'E15'}),
+            ('spline.cpp', '0x4d1390', None, {'E11'})]      # None: HEAD's source (not landed; skipped once at 100)
+SELFTEST_QUICK = [SELFTEST[1]]
 
 
-def selftest(a):
+def git_src(commit, unit, dst):
+    if not os.path.exists(dst):
+        src = C.subprocess.run(['git', 'show', '%s:src/%s' % (commit, unit)], cwd=TOOLDIR,
+                               capture_output=True).stdout
+        if not src:
+            raise RuntimeError('git show %s:src/%s gave nothing' % (commit, unit))
+        open(dst, 'wb').write(src)
+    return dst
+
+
+def selftest(a, quick=False):
+    rows = SELFTEST_QUICK if quick else SELFTEST
+    a.out_main = a.out
+    a.out = os.path.join(a.out_main, 'selftest' + ('_quick' if quick else ''))
     old = os.path.join(a.out, 'old')
     calib = os.path.join(a.out, 'calib')
     os.makedirs(old, exist_ok=True)
     specs = []
-    for unit, addr, _ in SELFTEST:
-        p = os.path.join(old, unit)
-        if not os.path.exists(p):
-            src = C.subprocess.run(['git', 'show', 'b7d6c1d2~1:src/' + unit], cwd=ROOT, capture_output=True).stdout
-            open(p, 'wb').write(src)
+    for unit, addr, commit, _ in rows:
+        p = git_src(commit + '~1' if commit else 'HEAD', unit, os.path.join(old, '%s_%s' % (commit or 'HEAD', unit)))
         specs.append('%s:%s@%s' % (unit, addr, p))
-    a.out_main = a.out
-    a.out = os.path.join(a.out_main, 'selftest')
-    os.makedirs(a.out, exist_ok=True)
+    if quick:
+        a.budget = min(a.budget, 60)
     results, S = run_specs(a, specs, 'solved_selftest.tsv')
+    by = {r['addr']: r for r in results}
     ok = True
-    print('\nSELFTEST (pre-edit source of b7d6c1d2, expected: 100 for the first three, miss for 0x50bea0 = E8)')
-    for (unit, addr, expect), res in zip(SELFTEST, results):
-        got = bool(res['hit'])
-        ok &= got == expect
-        line = '  %s %-18s base %6.2f best %6.2f %s (expected %s)' % (addr, unit, res['base'], res['best'],
-                                                                    'HIT' if got else 'miss', 'HIT' if expect else 'miss')
-        # calibration against the landed source's IL
+    print('\nSELFTEST%s (pre-fix sources from git; expected: 100 by an edit of the named kind)' % (
+        ' quick' if quick else ''))
+    for unit, addr, commit, want in rows:
+        res = by.get(addr)
+        if res is None:
+            print('  %s %-18s FAILED (no result)' % (addr, unit))
+            ok = False
+            continue
+        if res.get('already'):
+            print('  %s %-18s base 100 already: skipped (pre-fix source no longer differs)' % (addr, unit))
+            continue
+        kinds = set(KIND_E.get(x[1].kind, '?') for x in res['hit'] or [])
+        got = bool(res['hit']) and bool(kinds & want)
+        ok &= got
+        line = '  %s %-18s base %6.2f best %6.2f %s by %s (expected %s)' % (
+            addr, unit, res['base'], res['best'], 'HIT' if res['hit'] else 'miss',
+            '+'.join(x[1].kind for x in res['hit'] or []) or '-', '/'.join(sorted(want)))
+        # calibration: the winning IL against the landed source's IL (canonical form)
         nd = os.path.join(calib, 'new_' + unit)
-        od = os.path.join(calib, 'old_' + unit)
         try:
-            for d, s in ((nd, None), (od, os.path.join(old, unit))):
-                if not os.path.exists(os.path.join(d, 'meta.json')):
-                    C.capture(unit, s, out=d, quiet=True)
+            if commit is None:
+                print(line)
+                continue
+            if not os.path.exists(os.path.join(nd, 'meta.json')):
+                C.capture(unit, git_src(commit, unit, os.path.join(old, 'new_%s_%s' % (commit, unit))), out=nd,
+                          quiet=True)
             U = S.units[[k for k in S.units if k.startswith(unit)][0]]
             frec = U.u.find(addr)
             nh = canon_hash(nd, addr)
-            oh = canon_hash(od, addr)
             if res['hit']:
                 e = res['hit'][-1][1]
                 files = e.files if e.files is not None else U.files_for(frec, e.ex, e.sy, e.fresh)
                 wh = canon_hash(U.d, addr, files)
-                line += '\n      canonical IL (tokens, records): landed %s %s | pre-edit %s %s | winning edit %s %s -> %s' % (
-                    nh + oh + wh + ('TOKENS EQUAL to the landed IL' if wh[0] == nh[0] else 'tokens differ from the landed IL',))
-                line += ', records %s' % ('equal' if wh[1] == nh[1] else 'differ')
-            else:
-                line += '\n      canonical IL landed %s %s | pre-edit %s %s' % (nh + oh)
+                line += '\n      canonical IL vs the landed source: tokens %s, records %s' % (
+                    'EQUAL' if wh[0] == nh[0] else 'differ', 'equal' if wh[1] == nh[1] else 'differ')
         except Exception as x:  # pylint: disable=broad-except
             line += ' (calibration failed: %r)' % x
         print(line)
@@ -1251,7 +2451,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('specs', nargs='*')
     ap.add_argument('--list')
-    ap.add_argument('--jobs', type=int, default=8)
+    ap.add_argument('--jobs', type=int, default=4)
     ap.add_argument('--depth', type=int, default=3)
     ap.add_argument('--beam', type=int, default=6)
     ap.add_argument('--beam-same', type=int, default=8,
@@ -1262,7 +2462,8 @@ def main():
     ap.add_argument('--out', default=HERE)
     ap.add_argument('--no-targets', action='store_true')
     ap.add_argument('--redo', action='store_true', help='start solved.tsv afresh (default: skip addrs already in it)')
-    ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--selftest', action='store_true', help='re-derive the known closures from their pre-fix sources (git)')
+    ap.add_argument('--selftest-quick', action='store_true', help='selftest on 0x445a80 only (budget 60)')
     ap.add_argument('--canon')
     ap.add_argument('--fn')
     ap.add_argument('--edit-fn', help='edit this function body (decorated name or substring) while scoring the target, e.g. an inline the target calls')
@@ -1272,9 +2473,9 @@ def main():
         print('\n'.join(r))
         print('\n'.join(t))
         return 0
-    if a.selftest:
+    if a.selftest or a.selftest_quick:
         a.redo = True
-        return selftest(a)
+        return selftest(a, quick=a.selftest_quick)
     specs = list(a.specs)
     if a.list:
         specs += read_list(a.list)

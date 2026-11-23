@@ -1,5 +1,10 @@
 #!/usr/bin/env python
-"""localwhy.py 0xADDR [--src FILE] [--variant SPEC NAME] [--all] [--dump]
+"""localwhy.py 0xADDR [0xADDR ...] [--src FILE] [--variant SPEC NAME] [--all] | --selftest | --selftest-full
+
+(deep1-local, 2026-11-23.) --src FILE compiles FILE in place of the unit (the file name must be the unit's name, and
+every address given must be in it). Needs the original exe (LR2_SHARED/iso/install); work files in build/work-localwhy
+(LR2_WORK overrides). Verdicts: NO-SCRATCH-DIFF, NOT-LOCAL, LOCAL rot+k / hint / conflict (k extra rotation steps of
+the eax/ecx/edx cursor in the original before the first event), POST-PASS, UNMAPPED.
 
 Classify a scratch-register (eax/ecx/edx) difference of a held function against the LOCAL pass of c2
 (notes/vc6_register_allocation.md Q1 (a), F2): per-function round-robin cursor over {eax, ecx, edx}, hinted and
@@ -28,8 +33,6 @@ ROOT = os.path.dirname(TOOLDIR)
 # work dir (captures, private sets, caches): never in the repo; override with LR2_WORK
 HERE = os.environ.get('LR2_WORK') or os.path.join(ROOT, 'build', 'work-localwhy')
 os.makedirs(HERE, exist_ok=True)
-ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
-sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, TOOLDIR)
 import reglog as rl      # noqa: E402
 import regwhy as rw      # noqa: E402
@@ -357,16 +360,62 @@ def run(addr, src=None, variant=None, show_all=False):
     return r
 
 
+# (unit, addr) of deep1's local-pass closures (commit 5f107520): pre = LOCAL rot..., post = NO-SCRATCH-DIFF [M]
+SELFTEST = [('occlusion.cpp', 0x4d3a60), ('cutscene.cpp', 0x47fa00), ('menuitems.cpp', 0x41ba30)]
+
+
+def selftest(full=False):
+    """re-derive deep1-local C1 (0x4d3a60 guard exit; --selftest-full also C7 0x47fa00 and C3 0x41ba30): on the
+    pre-fix source (5f107520~1, rebuilt from git) the verdict is LOCAL rot+..., on the fixed source NO-SCRATCH-DIFF."""
+    import contextlib
+    import io
+    import iltools_selftest as S
+    why = S.need_orig_exe()
+    if why:
+        print('SELFTEST SKIP: ' + why)
+        return 3
+    rd = S.run_dir(HERE, 'localwhy')
+    ok = True
+    for unit, ad in (SELFTEST if full else SELFTEST[:1]):
+        pre, post = S.pin(S.PIN_LOCAL, unit, rd, near='0x%x' % ad)
+        got = []
+        for side, src in (('pre', pre), ('post', post)):
+            buf = io.StringIO()
+            try:
+                with contextlib.redirect_stdout(buf):
+                    r = run(ad, src)
+                got.append(r.get('verdict', '?'))
+            except SystemExit as e:
+                got.append('ERROR %s' % str(e)[:200])
+        good = got[0].startswith('LOCAL rot') and got[1] == 'NO-SCRATCH-DIFF'
+        ok = ok and good
+        print('0x%x %s: pre %s | post %s : %s' % (ad, unit, got[0], got[1], 'OK' if good else 'FAIL'))
+    if ok:
+        S.done_dir(rd)
+    print('SELFTEST', 'PASS' if ok else 'FAIL (kept %s)' % rd)
+    return 0 if ok else 1
+
+
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('addr', nargs='+')
-    ap.add_argument('--src')
-    ap.add_argument('--variant', nargs=2)
-    ap.add_argument('--all', action='store_true')
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('addr', nargs='*')
+    ap.add_argument('--src', help='compile this file in place of the unit (same file name)')
+    ap.add_argument('--variant', nargs=2, metavar=('SPEC', 'NAME'), help='fscore variant spec')
+    ap.add_argument('--all', action='store_true', help='print every local temp, not only the window')
+    ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--selftest-full', action='store_true')
     a = ap.parse_args()
+    if a.selftest or a.selftest_full:
+        return selftest(a.selftest_full)
+    if not a.addr:
+        ap.print_help()
+        return 2
+    if a.src and not os.path.exists(a.src):
+        sys.exit('localwhy: no file %s' % a.src)
     for ad in a.addr:
         run(int(ad, 16), a.src, a.variant, a.all)
+    return 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

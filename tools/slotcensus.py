@@ -1,12 +1,14 @@
-"""census.py (deep1-slot): stack-slot census over a list of functions.
+"""slotcensus.py (deep1-slot, was census.py): stack-slot census over a list of functions.
 
-usage: python census.py LIST.tsv [--v] [--only 0xADDR,..]
-LIST.tsv: addr <tab> unit.cpp per line.
+usage: python tools/slotcensus.py LIST.tsv [--v] [--only 0xADDR,..]    |    python tools/slotcensus.py --selftest
+LIST.tsv: addr <tab> unit.cpp per line (lines starting with # are skipped). Our side comes from the full build
+(reccmp.json + our exe; see slotwhy.py), so the units must be the sources the build was made from.
 Per function: model == compiler on OUR frame, frame sizes, aligned-line classes (same / slot-only / other),
 our-object -> orig-offset mapping (votes from aligned pairs), and the class a/b/c/d plus the
 original-count replay (does the model, given the ORIGINAL's per-slot count deltas, put the groups at the
 original's offsets?).
 """
+import argparse
 import collections
 import os
 import sys
@@ -180,12 +182,62 @@ def orig_count_replay(addr, f, m, res):
 
 
 def main():
-    a = sys.argv[1:]
-    verbose = '--v' in a
-    only = None
-    if '--only' in a:
-        only = set(int(x, 16) for x in a[a.index('--only') + 1].split(','))
-    rows = [l.split() for l in open(a[0]) if l.strip() and not l.startswith('#')]
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('list', nargs='?', help='TSV: addr <tab> unit.cpp')
+    ap.add_argument('--v', action='store_true')
+    ap.add_argument('--only', help='comma list of addresses')
+    ap.add_argument('--selftest', action='store_true')
+    a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    if not a.list:
+        ap.print_help()
+        return 2
+    if not os.path.exists(a.list):
+        sys.exit('slotcensus: no list %s' % a.list)
+    run(a.list, a.v, set(int(x, 16) for x in a.only.split(',')) if a.only else None)
+    return 0
+
+
+def selftest():
+    """the census over slotwhy's two self-test rows (written to a run dir): model == compiler on both, classes as
+    slotwhy expects; rows whose build score moved are SKIPPED."""
+    import io
+    import contextlib
+    import iltools_selftest as S
+    import slotwhy
+    why = S.need_orig_exe() or S.need_build()
+    if why:
+        print('SELFTEST SKIP: ' + why)
+        return 3
+    rows = []
+    for addr, unit, score, cls in slotwhy.SELFTEST:
+        rj = sl.reccmp().get(addr)
+        if rj and round(float(rj['matching']) * 100, 2) == score:
+            rows.append((addr, unit, cls))
+    if not rows:
+        print('SELFTEST SKIP: no row at its recorded score')
+        return 3
+    rd = S.run_dir(sl.HERE, 'slotcensus')
+    lst = os.path.join(rd, 'list.tsv')
+    open(lst, 'w').write(''.join('0x%x\t%s\n' % (a, u) for a, u, _ in rows))
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        run(lst, False, None)
+    ok = True
+    for a, u, cls in rows:
+        line = next((l for l in buf.getvalue().splitlines() if l.startswith('0x%x ' % a)), '')
+        good = ('cls=%-2s' % cls) in line and 'model=Y' in line
+        ok = ok and good
+        print('0x%x %s: %s : %s' % (a, u, ' '.join(line.split()[2:6]), 'OK' if good else 'FAIL'))
+    if ok:
+        S.done_dir(rd)
+    print('SELFTEST', 'PASS' if ok else 'FAIL')
+    return 0 if ok else 1
+
+
+def run(listf, verbose, only):
+    rows = [l.split() for l in open(listf) if l.strip() and not l.startswith('#')]
     byunit = collections.OrderedDict()
     for r in rows:
         ad = int(r[0], 16)
@@ -232,4 +284,4 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main())

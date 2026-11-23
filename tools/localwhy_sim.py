@@ -1,4 +1,4 @@
-"""simulation / verdict part of localwhy.py (imported by it)."""
+"""localwhy_sim.py - simulation / verdict part of localwhy.py (imported by it; `--selftest` checks the replay)."""
 import re
 import reglog as rl
 
@@ -235,3 +235,27 @@ def verdict(defs, events, line0, ndiff_sites, evs=None):
     RESULT['verdict'] = 'LOCAL ' + ' '.join(out)
     print('VERDICT: LOCAL %s (first event #%d line %d)' % (' '.join(out), events[0][1], line0 + defs[events[0][1]]['line']))
     return out[0]
+
+
+def selftest():
+    """synthetic: three round-robin temps, ours eax ecx edx (cursor 0 1 2), the original eax EDX eax -> the replay
+    must report exactly one event, a rotation of +1 at the second temp."""
+    def mk(cur, reg, orig):
+        return dict(path='rr', reg=reg, orig=orig, d=dict(cur=cur, busy=[]), line=1, e=None)
+    defs = [mk(0, 'eax', 'eax'), mk(1, 'ecx', 'edx'), mk(2, 'edx', 'eax')]
+    prepare(defs)
+    ev = simulate(defs)
+    ok = [(k, i) for k, i, _ in ev] == [('rot', 1)] and defs[1]['need'] == [1]
+    print('synthetic rotation: events %s need %s : %s' % (ev, defs[1]['need'], 'OK' if ok else 'FAIL'))
+    print('SELFTEST', 'PASS' if ok else 'FAIL')
+    return 0 if ok else 1
+
+
+if __name__ == '__main__':
+    import sys
+    if '--selftest' in sys.argv:
+        sys.exit(selftest())
+    print('localwhy_sim.py: library of tools/localwhy.py (cursor replay + verdict); nothing to run on its own.\n'
+          'usage: python tools/localwhy_sim.py --selftest   (synthetic check of the rotation replay)\n'
+          '       python tools/localwhy.py --help            (the tool)')
+    sys.exit(0 if ('-h' in sys.argv or '--help' in sys.argv) else 2)
