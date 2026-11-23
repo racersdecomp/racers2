@@ -132,7 +132,7 @@ void cTriggerManager::InitialiseObject()
 			m_sprites[i] = s;
 		}
 
-		cSoundManagerBase* sound = (cSoundManagerBase*) FUN_004af2f0(1);
+		cSoundInterface* sound = (cSoundInterface*) FUN_004af2f0(1);
 		g_unk0x572bf0.m_unk0xd8 = 0;
 		g_unk0x572bf0.m_unk0xf0 = 1;
 		sound->VTable0x34((sSoundDesc*) &g_unk0x572bf0, this, 0);
@@ -168,7 +168,7 @@ void cTriggerManager::ShutDownObject()
 		sprite++;
 	}
 
-	cSoundManagerBase* sound = (cSoundManagerBase*) FUN_004af2f0(1);
+	cSoundInterface* sound = (cSoundInterface*) FUN_004af2f0(1);
 	sound->VTable0x40(this);
 	g_renderer->UnloadTexture(m_texture, 1);
 	g_unk0x67a318.FreeParticle(m_node);

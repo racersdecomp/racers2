@@ -1553,8 +1553,8 @@ void cGameManager::PlayBootVideos()
 	FUN_0040a600(&base, 0);
 
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
-	if (!sound->VTable0x08()) {
-		sound->VTable0x04();
+	if (!sound->IsSuspended()) {
+		sound->Suspend();
 	}
 
 	cGmMoviePlayer* player = FUN_0049a390();
@@ -1567,7 +1567,7 @@ void cGameManager::PlayBootVideos()
 	}
 
 	FUN_inline_GetFrameTimer()->ResetTimer(0);
-	sound->VTable0x0c();
+	sound->Restore();
 }
 
 // FUNCTION: LEGORACERS2 0x40a540
