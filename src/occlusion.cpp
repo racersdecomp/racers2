@@ -155,8 +155,6 @@ int g_unk0x67ba68;
 float g_unk0x67ba70;
 // GLOBAL: LEGORACERS2 0x67bae0
 float* g_unk0x67bae0;
-// GLOBAL: LEGORACERS2 0x67baf0
-Vector g_unk0x67baf0;
 // GLOBAL: LEGORACERS2 0x67b864
 float* g_unk0x67b864;
 // GLOBAL: LEGORACERS2 0x67b84c
@@ -1486,6 +1484,12 @@ int __cdecl FUN_004d6050(float* p_quad, float* p_start, float* p_dir, float* p_t
 	}
 	return RayTriangleIntersect(p_start, p_dir, p_quad + 6, p_quad + 3, p_quad + 9, p_t, p_out2, p_out1) != 0;
 }
+
+// The segment direction of RayOccluded. A Vector with the empty default constructor: the original
+// has its ret-only initialiser (0x4d60c0 / 0x4d60d0) here, between FUN_004d6050 and
+// ProcessTerrainCell, so it is defined here.
+// GLOBAL: LEGORACERS2 0x67baf0
+sVec3Init g_unk0x67baf0;
 
 // Grid callback of RayOccluded: tests the segment against the cell's terrain quad.
 // FUNCTION: LEGORACERS2 0x4d60e0

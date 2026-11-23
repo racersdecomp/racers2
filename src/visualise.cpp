@@ -5,6 +5,7 @@
 #include "memops.h"
 
 #include "maths.h"
+#include "vec3init.h"
 
 // The thunks at 0x4e83b0, 0x4e83d0, 0x4e8490, ... and the global initialisers behind them are
 // compiler-generated.
@@ -43,7 +44,7 @@ sIdentityTransform g_unk0x684400;
 sColour vizColour(0x80, 0x80, 0x80, 0xff);
 
 // GLOBAL: LEGORACERS2 0x684480
-Vector vizCameraPos;
+sVec3Init vizCameraPos(0.0f, 0.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x6843e8
 int g_unk0x6843e8 = GetApp()->VTable0x5c();
@@ -64,7 +65,7 @@ sIdentityTransform g_unk0x684440;
 sColour g_unk0x6844a4(0x80, 0x80, 0x80, 0xff);
 
 // GLOBAL: LEGORACERS2 0x6843f0
-Vector g_unk0x6843f0;
+sVec3Init g_unk0x6843f0(0.0f, 0.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x6844c8
 sVisFlags g_unk0x6844c8;
