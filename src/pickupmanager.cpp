@@ -7,6 +7,7 @@
 static const float c_pickupPi = 3.1415927f;
 #define LR2_UNIT_PI c_pickupPi
 
+#include "speedconv.h"
 #include "pickupmanager.h"
 
 #include "checkpoint.h"
@@ -35,7 +36,7 @@ inline void cPickupWeaponUser::FUN_00489850() { ((cWeaponPickup*) this)->FUN_004
 // Static initialisers: 0x48fd40 (2 pi, from maths.h), 0x48fd60 (g_noname2), 0x48fd80 / 0x48fdb0
 // (float globals). The jmp thunks in front of them are compiler generated.
 
-// Unit-local constants (.rdata). 0x533f4c / 0x533f50 hold 2.2374 and 3.6, which this unit's
+// Unit-local constants (.rdata). 0x533f4c / 0x533f50 hold speedconv.h's 2.2374 and 3.6, which this unit's
 // remaining functions do not need.
 // GLOBAL: LEGORACERS2 0x533f54
 const float c_unk0x533f54 = 0.25f;

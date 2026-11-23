@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "maths.h"
 #include "hullcells.h"
 #include "collisionbody.h"

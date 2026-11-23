@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "skeleton.h"
 
 // The skeleton bone (cBone, skeleton.h): initialisation from a file entry and the world

@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "impactsounds.h"
 
 #include "gamestatics.h"

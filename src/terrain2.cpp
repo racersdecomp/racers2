@@ -1,5 +1,6 @@
 // Out-of-line cRenderObject constructor in this unit only (0x4c8e90; modelinstance.h).
 #define LR2_UNK0X48_CTOR_OUTOFLINE
+#include "speedconv.h"
 #include "terrain2.h"
 #include "vec3init.h"
 

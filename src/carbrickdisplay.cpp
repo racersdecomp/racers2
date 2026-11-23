@@ -3,6 +3,7 @@
 static const float c_carBrickPi = 3.1415927f;
 #define LR2_UNIT_PI c_carBrickPi
 
+#include "speedconv.h"
 #include "carbrickdisplay.h"
 #include "maths.h"
 #include "carbuilderentry.h"

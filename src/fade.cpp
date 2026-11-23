@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "fade.h"
 
 #include "maths.h"

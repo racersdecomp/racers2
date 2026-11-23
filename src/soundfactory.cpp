@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "maths.h"
 #include "soundfactory.h"
 

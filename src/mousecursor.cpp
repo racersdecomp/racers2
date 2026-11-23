@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "mousecursor.h"
 
 #include "gamemanager.h"

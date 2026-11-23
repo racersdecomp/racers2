@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "maths.h"
 
 // Derived constants of this unit (loaded from its .rdata, not folded), before the statics of gamestatics.h.
@@ -672,7 +673,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 			}
 			Vector target = position;
 			Vector* vel = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
-			p_distance = (((float) sqrt(vel->FUN_00431ef0(*vel)) * 2.2374146f) * 0.4f) + 24.0f;
+			p_distance = (((float) sqrt(vel->FUN_00431ef0(*vel)) * g_mpsToMph) * 0.4f) + 24.0f;
 			if (FUN_inline_AIGame()->m_unk0x0c == 2 && p_distance > 32.0f) {
 				p_distance = 32.0f;
 			}
@@ -825,7 +826,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	unsigned int cameraFlags = FUN_inline_AIView()->m_unk0x17c->m_unk0x178;
 	if ((cameraFlags & 0x1000) != 0 && (cameraFlags & 0x400) == 0) {
 		Vector* v = &((cCarAICar*) m_unk0x1e8)->m_unk0x118;
-		float speed = (FUN_inline_AILen3d(v->m_x, v->m_y, v->m_z) * 2.2374146f) * 0.0076923077f;
+		float speed = (FUN_inline_AILen3d(v->m_x, v->m_y, v->m_z) * g_mpsToMph) * 0.0076923077f;
 		if (1.0f < speed) {
 			speed = 1.0f;
 		}

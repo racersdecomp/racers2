@@ -3,6 +3,7 @@
 // the cForceSpring / cForceUniJoint factory objects are built by the initialisers at 0x4fbfd0 /
 // 0x4fc000 (jmp thunks to 0x4fbfe0 / 0x4fc010). A second unit with its own maths.h initialiser
 // (0x4fc030) follows.
+#include "speedconv.h"
 #include "maths.h"
 #include "forcespring.h"
 

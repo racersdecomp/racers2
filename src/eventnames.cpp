@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "eventnames.h"
 #include "maths.h"
 #include "stubs.h"

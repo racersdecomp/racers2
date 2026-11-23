@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "cineslot.h"
 
 #include "maths.h"

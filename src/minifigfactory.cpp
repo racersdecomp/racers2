@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "minifigfactory.h"
 
 #include "gamestatics.h"

@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "minifig.h"
 #include "descinit.h"
 #include "camerarig.h"
@@ -27,12 +28,6 @@ inline void cUnk0x46a100::GetDriverPos(Vector* p_out) { ((cCarBuilderManager*) t
 // Static initialisers: 0x44e330 (2 pi, maths.h), 0x44e350 / 0x44e370 / 0x44e3a0 (gamestatics.h),
 // 0x44e3d0 and 0x44e400 below, 0x44e4c0 / 0x44e6b0 / 0x44e850 / 0x44ea40 (model description
 // statics, not reproduced), 0x4515c0 (the default cUnk0x54 at 0x56f638).
-
-// GLOBAL: LEGORACERS2 0x531b1c
-const float g_unk0x531b1c = 2.2374146f; // metres per second to miles per hour
-
-// GLOBAL: LEGORACERS2 0x531b20
-const float g_unk0x531b20 = 3.6f;
 
 // GLOBAL: LEGORACERS2 0x531b28
 const float g_unk0x531b28 = 0.8f;
@@ -1408,7 +1403,7 @@ int cLegoSkeleton::VTable0x20()
 			if (car) {
 				Vector* velocity = &car->m_unk0x1e8->m_unk0x118;
 				float speed = (float) sqrt(velocity->FUN_inline_LengthSq());
-				FUN_00451800(speed * g_unk0x531b1c);
+				FUN_00451800(speed * g_mpsToMph);
 			}
 		}
 	}

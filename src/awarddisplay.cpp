@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "awarddisplay.h"
 #include "generalmobile.h"
 

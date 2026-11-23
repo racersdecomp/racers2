@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "oilslick.h"
 
 #include "maths.h"

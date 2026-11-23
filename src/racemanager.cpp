@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "racemanager.h"
 
 #include "battlemanager.h"

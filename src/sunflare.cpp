@@ -3,6 +3,7 @@
 const float c_sunFlarePi = 3.1415927f;
 #define LR2_UNIT_PI c_sunFlarePi
 
+#include "speedconv.h"
 #include "sunflare.h"
 
 #include "camera.h"

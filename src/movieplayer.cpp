@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "hudwidget.h"
 #include "hud.h"
 #include "gameflow.h"

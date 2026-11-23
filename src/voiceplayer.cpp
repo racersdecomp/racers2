@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "voiceplayer.h"
 #include "maths.h"
 #include "gameflow.h"

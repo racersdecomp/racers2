@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "specialglyphs.h"
 
 #include "maths.h"

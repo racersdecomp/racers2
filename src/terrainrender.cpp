@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "terrainrender.h"
 
 #include "app.h"

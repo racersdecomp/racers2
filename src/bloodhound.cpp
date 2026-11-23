@@ -3,6 +3,7 @@
 static const float g_unk0x533554 = 3.1415927f;
 #define LR2_UNIT_PI g_unk0x533554
 
+#include "speedconv.h"
 #include "bloodhound.h"
 
 #include "collisiongrid.h"

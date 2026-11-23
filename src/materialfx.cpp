@@ -3,6 +3,7 @@
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
+#include "speedconv.h"
 #include "materialfx.h"
 
 #include "factoryrefs.h"
@@ -18,10 +19,6 @@ static const float c_pi = 3.1415927f;
 // Unit 0x45e010 - 0x45f750. 0x45e010 / 0x45e020 are the maths.h 2 pi initialiser; 0x45e030 / 0x45e040
 // and 0x45e060 / 0x45e070 initialise g_unk0x5703f0 and g_unk0x5703bc below.
 
-// GLOBAL: LEGORACERS2 0x532580
-const float c_unk0x532580 = 2.237f;
-// GLOBAL: LEGORACERS2 0x532584
-const float c_unk0x532584 = 3.6f;
 // GLOBAL: LEGORACERS2 0x532588
 const float c_unk0x532588 = 0.8f;
 // GLOBAL: LEGORACERS2 0x53258c

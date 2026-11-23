@@ -3,6 +3,7 @@
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
+#include "speedconv.h"
 #include "scrollingmenu.h"
 
 #include "maths.h"
@@ -34,12 +35,6 @@ inline void cHudView::SetNewCar(sHudModel* p_model, sHudVec3* p_pos, Quaternion*
 
 // Float constants of this unit (the pool after pi, 2.237 and 3.6). 0x5326e8 is not annotated because
 // camera.cpp uses the same address with a literal (the linker pools identical float constants).
-// GLOBAL: LEGORACERS2 0x53268c
-const float c_unk0x53268c = 2.2374146f;
-
-// GLOBAL: LEGORACERS2 0x532690
-const float c_unk0x532690 = 3.6f;
-
 // GLOBAL: LEGORACERS2 0x532694
 const float c_unk0x532694 = 0.25f;
 

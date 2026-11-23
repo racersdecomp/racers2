@@ -3,6 +3,7 @@
 static const float c_fxPi = 3.1415927f;
 #define LR2_UNIT_PI c_fxPi
 
+#include "speedconv.h"
 #include "fxclients.h"
 
 #include "engineconsts.h"

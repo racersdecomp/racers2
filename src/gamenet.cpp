@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "gamenet.h"
 #include "battlemanager.h"
 #include "gamemanager.h"
@@ -27,12 +28,6 @@ inline void cNetRacer::SetRacerControl(int p_a) { ((cLegoRacer*) this)->SetRacer
 
 // GLOBAL: LEGORACERS2 0x5491a8
 static const float k_unk0x5491a8 = 0.5f;
-// GLOBAL: LEGORACERS2 0x5342a4
-static const float k_unk0x5342a4 = 2.2374146f;
-
-// GLOBAL: LEGORACERS2 0x5342a8
-static const float k_unk0x5342a8 = 3.6f;
-
 // GLOBAL: LEGORACERS2 0x5342ac
 static const float k_unk0x5342ac = 0.8f;
 

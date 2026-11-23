@@ -1,5 +1,6 @@
 // One compilation unit (0x4e7060 - 0x4e719f): the maths.h 2 pi initialiser (0x4e7060/0x4e7070,
 // compiler-generated, pi at 0x536cb4) and FUN_004e7080.
+#include "speedconv.h"
 #include "enginefactoryrefs.h"
 
 #include "maths.h"

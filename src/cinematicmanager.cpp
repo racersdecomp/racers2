@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "cinematicmanager.h"
 #include "cineslot.h"
 

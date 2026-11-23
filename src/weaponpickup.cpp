@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "pickupmanager.h"
 #include "generalmobile.h"
 #include "weaponpickup.h"

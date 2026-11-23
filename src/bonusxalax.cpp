@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "bonusxalax.h"
 
 #include "maths.h"

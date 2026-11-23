@@ -3,6 +3,7 @@
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
+#include "speedconv.h"
 #include "mechai.h"
 #include "engineconsts.h"
 #include <new.h>
@@ -21,13 +22,7 @@ static const float c_pi = 3.1415927f;
 
 extern float g_unk0x5790d4;                // frame time step
 
-// The unit's constants, in the order of the original's data (0x53220c is the pi of maths.h).
-// GLOBAL: LEGORACERS2 0x532210
-const float g_unk2237 = 2.237f;
-
-// GLOBAL: LEGORACERS2 0x532214
-const float g_unk3600 = 3.6f;
-
+// The unit's constants, in the order of the original's data (0x53220c is the pi of maths.h, 0x532210 / 0x532214 the speedconv.h pair).
 // GLOBAL: LEGORACERS2 0x532218
 const float g_unk0x0250 = 0.25f;
 

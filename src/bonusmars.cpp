@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "bonusmars.h"
 #include "bonuspickup.h"
 #include "model.h" // g_renderer

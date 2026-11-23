@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #define LR2_MODEL_UNIT // match-only: the original calls the cRenderGroup constructor out of line from array new (see model.cpp)
+#include "speedconv.h"
 #include "aicontroller.h"
 #include "aitrack.h"
 #include "camera.h"
@@ -350,10 +351,9 @@ int cKillSphereSupervisor::TestPosition(float* p_pos)
 		cKillSphere* s = m_spheres[i];
 		if (s) {
 			Vector d = *(Vector*) p_pos;
-			d.m_x = d.m_x - s->m_pos.m_x;
-			d.m_y = d.m_y - s->m_pos.m_y;
-			d.m_z = d.m_z - s->m_pos.m_z;
-			if (d.FUN_inline_LengthSqZyx() < s->m_radiusSq) {
+			d -= s->m_pos;
+			float distSq = d.FUN_inline_LengthSqZyx();
+			if (distSq < s->m_radiusSq) {
 				found = 1;
 			}
 		}

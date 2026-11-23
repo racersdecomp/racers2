@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "maths.h"
 #include "splineskeleton.h"
 #include "vec3init.h"

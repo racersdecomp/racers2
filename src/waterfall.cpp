@@ -3,6 +3,7 @@
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
+#include "speedconv.h"
 #include "maths.h"
 #include "waterfall.h"
 
@@ -847,7 +848,8 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_centre.m_y = half + m_centre.m_y;
 	edge.m_x = (m_desc.m_unk0x58 * m_rate + ((edge.m_x + m_desc.m_unk0x60) + m_desc.m_unk0x5c)) * 1.25f;
 	edge -= m_centre;
-	m_radius = sqrt((edge.m_y * edge.m_y + edge.m_z * edge.m_z) + edge.m_x * edge.m_x);
+	float len = sqrt(edge.FUN_inline_LengthSqZyx());
+	m_radius = len;
 
 	if (m_desc.m_unk0x6c != 0.0f) {
 		Quaternion* rot = &m_desc.m_rot;

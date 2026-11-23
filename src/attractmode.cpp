@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "attractmode.h"
 #include "maths.h"
 #include "frontend.h"

@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "corkscrew.h"
 
 #include "maths.h"

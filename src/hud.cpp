@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "hud.h"
 
 #include "battlemanager.h"
@@ -89,9 +90,6 @@ const float g_unk0x530758 = 1.0f;
 
 // GLOBAL: LEGORACERS2 0x56bc78
 float g_unk0x56bc78 = 1.0f / g_unk0x530758;
-
-// GLOBAL: LEGORACERS2 0x530730
-const float g_unk0x530730 = 2.2374146f;
 
 // GLOBAL: LEGORACERS2 0x53075c
 const float g_unk0x53075c = 3.83f;
@@ -1305,7 +1303,7 @@ void cHUD::UpdateRacePosition()
 void cHUD::UpdateSpeedo()
 {
 	Vector* velocity = m_unk0x64->m_unk0x1e8->FUN_inline_Velocity();
-	float speed = (float) sqrt(velocity->FUN_inline_LengthSq()) * g_unk0x530730;
+	float speed = (float) sqrt(velocity->FUN_inline_LengthSq()) * g_mpsToMph;
 	if (speed < m_unk0x1f4) {
 		m_unk0x1f8 = g_unk0x5790d4 + m_unk0x1f8;
 	}

@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "tbweapon.h"
 #include "objflags.h"
 

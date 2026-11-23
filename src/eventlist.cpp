@@ -2,6 +2,7 @@
 #define LR2_UNIT_QUARTER g_unk0x5331e0
 #define LR2_UNIT_INVQUARTER g_unk0x572b94
 
+#include "speedconv.h"
 #include "maths.h"
 #include "gamestatics.h"
 #include "eventlist.h"

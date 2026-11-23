@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "generalmobile.h"
 #include "soundmanager.h"
 

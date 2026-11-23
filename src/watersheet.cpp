@@ -3,6 +3,7 @@
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
+#include "speedconv.h"
 #include "maths.h"
 #include "watersheet.h"
 #include "engineconsts.h" // g_unk0x52f49c defined here (external)

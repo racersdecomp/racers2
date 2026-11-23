@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "chardb.h"
 
 #include <string.h>

@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "pausemode.h"
 extern char g_unk0x553888[];
 

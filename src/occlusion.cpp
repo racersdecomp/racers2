@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "occlusion.h"
 
 #include "app.h"

@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "contactresponse.h"
 
 #include "maths.h"

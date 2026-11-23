@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "thrustermobile.h"
 
 #include "maths.h"

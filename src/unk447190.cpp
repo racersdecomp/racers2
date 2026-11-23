@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "pickupmanager.h"
 #include "unk447190.h"
 

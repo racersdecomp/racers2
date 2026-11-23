@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "hudiconselect.h"
 #include "minifig.h"
 

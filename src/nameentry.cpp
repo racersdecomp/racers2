@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "nameentry.h"
 
 #include "controlconfig.h"

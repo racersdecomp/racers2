@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "constraint.h"
 
 #include "maths.h"

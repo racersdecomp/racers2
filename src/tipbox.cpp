@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "tipbox.h"
 
 #include "maths.h"

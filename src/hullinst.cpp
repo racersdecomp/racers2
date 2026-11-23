@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "hullmodel.h"
 #include "terrain2.h" // cTerrain2 (the hull's source terrain)
 

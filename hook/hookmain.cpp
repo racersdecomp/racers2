@@ -2246,9 +2246,9 @@ HANDLE WINAPI TapCreateFileA(LPCSTR p_name, DWORD p_access, DWORD p_share, LPSEC
 // \Games\LEGO Racers 2\Saved Games\ for GameSave and LR2.cfg) is that directory instead. tools/rt.py fills it per
 // launch from a save fixture (LR2_SAVES), so a scenario can start from a saved game, every launch reads the same
 // bytes, and a save the game writes lands in the run directory, never in the user's documents.
-// Our source (gamemgr.cpp 0x40a7d0, so lr2hook's copy and our standalone exe) resolves SHGetFolderPathA with
-// GetProcAddress (the VC6 toolchain has no SHFOLDER import library), so GetProcAddress is tapped too, in the game
-// image and in lr2hook.dll, and answers that one name with the tap.
+// Our source (gamemgr.cpp 0x40a7d0) imports it from SHFOLDER.dll like the original (lay12: import library built
+// from cmake/shfolder/), so lr2hook.dll's own import slot is patched too. Older builds resolved it with
+// GetProcAddress, so GetProcAddress stays tapped, in the game image and in lr2hook.dll, for that one name.
 char g_docsDir[MAX_PATH] = "";
 typedef FARPROC(WINAPI* tGetProcAddress)(HMODULE, LPCSTR);
 tGetProcAddress g_realGetProcAddress = 0;
@@ -2288,7 +2288,8 @@ int InstallShotTaps()
 		// the game imports it from SHFOLDER.dll (the redistributable wrapper); shell32 too, in case a build links that
 		g_realGetProcAddress = (tGetProcAddress) GetProcAddress(GetModuleHandleA("kernel32.dll"), "GetProcAddress");
 		int n = PatchIat((char*) 0x400000, "shfolder.dll", "SHGetFolderPathA", (void*) TapSHGetFolderPathA)
-			+ PatchIat((char*) 0x400000, "shell32.dll", "SHGetFolderPathA", (void*) TapSHGetFolderPathA);
+			+ PatchIat((char*) 0x400000, "shell32.dll", "SHGetFolderPathA", (void*) TapSHGetFolderPathA)
+			+ PatchIat(g_base, "shfolder.dll", "SHGetFolderPathA", (void*) TapSHGetFolderPathA);
 		int g = PatchIat((char*) 0x400000, "kernel32.dll", "GetProcAddress", (void*) TapGetProcAddress)
 			+ PatchIat(g_base, "kernel32.dll", "GetProcAddress", (void*) TapGetProcAddress);
 		Log("DOCS  documents dir %s (%d SHGetFolderPathA + %d GetProcAddress import slots)", g_docsDir, n, g);

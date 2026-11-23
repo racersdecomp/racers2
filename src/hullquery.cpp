@@ -1,6 +1,7 @@
 // One compilation unit (0x50ad00 - 0x50b480): hull queries against a triangle cell. It opens with
 // the maths.h initialiser (0x50ad00 jmp -> 0x50ad10, copy at 0x6fdfd8+, pi at its own constant).
 // 0x50ad60 is a slab test of a ray against a box; 0x50b090 the search that fills g_unk0x6fdfd8.
+#include "speedconv.h"
 #include "maths.h"
 #include "hullquery.h"
 #include "hullcells.h"

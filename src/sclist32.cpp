@@ -1,6 +1,7 @@
 // One compilation unit (0x507790 - 0x508490): the collision broad phase. It opens with the
 // compiler-generated dynamic initialiser of maths.h's g_twoPi (0x507790 jmp -> 0x5077a0, this
 // unit's copy at 0x6fd5b8, pi at 0x537530), so the unit includes maths.h first.
+#include "speedconv.h"
 #include "maths.h"
 #include "sclist32.h"
 #include "camerarig.h"

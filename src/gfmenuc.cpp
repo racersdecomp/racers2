@@ -3,6 +3,7 @@
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
+#include "speedconv.h"
 #include "maths.h"
 #include "gfmenuc.h"
 
@@ -30,7 +31,7 @@ inline int FUN_inline_MenuFloatToInt(float p_f)
 	return i;
 }
 
-// 0x52fa20 is this unit's pi (maths.h), 0x52fa24 and 0x52fa28 are the usual 2.237 and 3.6.
+// 0x52fa20 is this unit's pi (maths.h), 0x52fa24 and 0x52fa28 are speedconv.h's 2.2374146 and 3.6.
 // GLOBAL: LEGORACERS2 0x52fa2c
 const float c_unk0x52fa2c = 0.5f;
 // GLOBAL: LEGORACERS2 0x52fa30

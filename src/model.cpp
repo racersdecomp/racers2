@@ -1,4 +1,5 @@
 #define LR2_MODEL_UNIT
+#include "speedconv.h"
 #include "app.h"
 #include "model.h"
 #include "modelinstance.h"

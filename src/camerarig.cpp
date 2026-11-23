@@ -1,3 +1,4 @@
+#include "speedconv.h"
 #include "camerarig.h"
 
 #include "maths.h"
