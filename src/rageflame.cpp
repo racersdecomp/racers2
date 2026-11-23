@@ -149,9 +149,9 @@ void cEffectFlameTrails::Initialise()
 	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cRageRendererView*) gpRenderer)->VTable0x44(0xd, 0x30, 1, 1);
 	m_mesh->m_unk0x10 = ((cRageRendererView*) gpRenderer)->VTable0x100(0, 0xb4);
 	if (m_mesh->m_unk0x10->VTable0x04(0, 0, 1) == 1) {
+		int base = 0;
 		short* index = FUN_inline_FlameIndices(m_mesh->m_unk0x10);
-		for (i = 0; i < 15; i++) {
-			int base = i * 3;
+		for (i = 0; i < 15; i++, base += 3) {
 			*index++ = base;
 			*index++ = base + 2;
 			*index++ = base + 5;

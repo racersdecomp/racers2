@@ -443,7 +443,8 @@ void cWaterCourse::Render()
 	}
 
 	sWaterCourseRenderSub* sub = (sWaterCourseRenderSub*) g_renderer->m_unk0x7c;
-	g_renderer->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, (sub->m_unk0x1c - 2) << sub->m_unk0x14);
+	cRenderer* renderer = g_renderer;
+	renderer->m_unk0x7c->VTable0x00(5, 0, (cRenderGroup*) this, (sub->m_unk0x1c - 2) << sub->m_unk0x14);
 }
 
 // Quaternion from a vector part and w (the original builds the identity rotation from a zero vector).
