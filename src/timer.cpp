@@ -81,12 +81,6 @@ cMDTimer::cMDTimer()
 	VTable0x14();
 }
 
-// FUNCTION: LEGORACERS2 0x4b2b50
-__int64 cMDTimer::VTable0x18()
-{
-	return 0;
-}
-
 // FUNCTION: LEGORACERS2 0x4b2b60
 int cMDTimer::VTable0x1c()
 {

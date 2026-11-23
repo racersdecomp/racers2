@@ -117,7 +117,14 @@ struct sTerrainMeshSlot {
 // VTABLE: LEGORACERS2 0x5367f0
 class cRenderTerrain : public cRenderObject {
 public:
-	virtual void Render(); // 0x4c8f90 draw
+	// FUNCTION: LEGORACERS2 0x4c8f90
+	virtual void Render()
+	{
+		String24 name(m_unk0xe4->m_name.m_name);
+		int handle = TimeBar_Start(name);
+		g_renderer->VTable0xf8(m_unk0xe4);
+		TimeBar_Stop(handle);
+	}
 
 	// The name is a string: the original evaluates the vector / rotation arguments before it builds the
 	// sFileName (the temporary is made in this constructor's base initialiser).

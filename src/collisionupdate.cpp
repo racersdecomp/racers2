@@ -24,12 +24,6 @@ unsigned int g_unk0x549bb8 = 0x40000000; // frame counter
 extern float g_unk0x5790d4;        // frame time step
 extern const float g_unk0x5368dc;  // 0.3 (wheel.cpp)
 
-// FUNCTION: LEGORACERS2 0x4e6730
-inline int cContactForceController::VTable0x50()
-{
-	return sizeof(cContactForceController);
-}
-
 // GLOBAL: LEGORACERS2 0x67dd40
 cContactForceController g_forceList;
 

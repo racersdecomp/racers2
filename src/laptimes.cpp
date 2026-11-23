@@ -57,28 +57,6 @@ cLapTimer::cLapTimer(sObjectDesc* p_desc)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x4c1830
-int cLapTimer::VTable0x18(float p_dt)
-{
-	if (m_paused) {
-		return 0;
-	}
-
-	m_total.m_frac += p_dt;
-	while (m_total.m_frac > 1.0f) {
-		m_total.m_frac -= 1.0f;
-		m_total.m_sec += 1.0f;
-	}
-
-	m_lap.m_frac += p_dt;
-	while (m_lap.m_frac > 1.0f) {
-		m_lap.m_frac -= 1.0f;
-		m_lap.m_sec += 1.0f;
-	}
-
-	return 1;
-}
-
 // 0x4c18c0: cLapTimer's scalar deleting destructor (compiler-generated).
 
 // FUNCTION: LEGORACERS2 0x4c18e0

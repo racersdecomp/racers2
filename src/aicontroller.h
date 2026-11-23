@@ -87,7 +87,12 @@ public:
 	virtual void VTable0x60() = 0;         // put the car back on the track (respawn)
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void VTable0x64(int, int) {}   // 0x4038e0
-	virtual void VTable0x68();             // 0x4534b0
+	// FUNCTION: LEGORACERS2 0x4534b0
+	virtual void VTable0x68()
+	{
+		m_unk0x260 = 1;
+		m_unk0x26c = 0;
+	}
 	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
 	virtual int VTable0x6c() { return m_unk0x2a4; } // 0x455d10 (folded)
 

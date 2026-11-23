@@ -135,7 +135,8 @@ public:
 	int VTable0x18(float p_time);
 	void ShutDownObject();
 	void VTable0x3c(const String24* p_name, void* p_data); // event handler
-	virtual int VTable0x50(); // 0x48fe60
+	// FUNCTION: LEGORACERS2 0x48fe60
+	virtual int VTable0x50() { return sizeof(*this); }
 
 	void FUN_004900a0(int p_a);
 	int GiveRacerAWeapon(cObject* p_racer);

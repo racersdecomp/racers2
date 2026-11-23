@@ -375,15 +375,6 @@ cRenderObject::cRenderObject(cObject* p_owner, const sFileName& p_name, const Ve
 {
 }
 
-// FUNCTION: LEGORACERS2 0x4c8f90
-void cRenderTerrain::Render()
-{
-	String24 name(m_unk0xe4->m_name.m_name);
-	int handle = TimeBar_Start(name);
-	g_renderer->VTable0xf8(m_unk0xe4);
-	TimeBar_Stop(handle);
-}
-
 // FUNCTION: LEGORACERS2 0x4c8fe0
 void cTerrain2::ShutDownObject()
 {

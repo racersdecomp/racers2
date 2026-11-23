@@ -412,22 +412,3 @@ cRegisterReverbInit g_reverbInitFactory = cRegisterReverbInit("cReverbInit");
 // GLOBAL: LEGORACERS2 0x542268
 cObjectFactory* g_unk0x542268 = &g_reverbInitFactory;
 
-// FUNCTION: LEGORACERS2 0x43dd60
-void cReverbInit::InitialiseObject()
-{
-	cObject::InitialiseObject();
-	sReverbInitParams* params = (sReverbInitParams*) m_desc;
-	g_unk0x5544bc->SetDefaultsAndInitialise(params->m_effect, params->m_unk0x50, params->m_unk0x54);
-	g_unk0x5544bc->LeaveArea(0, 1);
-}
-
-// FUNCTION: LEGORACERS2 0x43dda0
-void cReverbInit::ShutDownObject()
-{
-	cObject::ShutDownObject();
-	if (g_unk0x5544bc) {
-		g_unk0x5544bc->m_currentEffect = gDefaultReverb;
-	}
-
-	FUN_004af2f0(1)->VTable0x28(0, 0);
-}

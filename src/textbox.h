@@ -79,7 +79,8 @@ public:
 	void InitialiseObject();           // slot 4: init
 	int VTable0x18(float p_dt);    // slot 6: update
 	void ShutDownObject();           // slot 7: shut down
-	virtual int VTable0x50();      // size of the object
+	// FUNCTION: LEGORACERS2 0x4379f0
+	virtual int VTable0x50() { return sizeof(*this); }
 
 	void Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_size, int p_speaker, eTextBoxJibberFlags p_mode,
 					  int p_maxLines, int p_player);                          // show a text
@@ -126,7 +127,8 @@ public:
 	virtual ~cTextBoxManager();
 	void InitialiseObject();                    // slot 4: create the box
 	void ShutDownObject();                    // slot 7: destroy it
-	virtual int VTable0x50();               // size of the object
+	// FUNCTION: LEGORACERS2 0x438e80
+	virtual int VTable0x50() { return sizeof(*this); }
 
 	// The speech bubble calls of the voice player (voiceplayer.cpp; stubs in stubs_ui.cpp).
 	cTextBox* StartTextBox(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg);

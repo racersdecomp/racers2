@@ -112,12 +112,6 @@ cSecondaryManager::cSecondaryManager(sObjectDesc* p_desc)
 	}
 }
 
-// FUNCTION: LEGORACERS2 0x427060
-int cSecondaryManager::VTable0x50()
-{
-	return sizeof(*this);
-}
-
 // SYNTHETIC: LEGORACERS2 0x427070
 // cSecondaryManager::`scalar deleting destructor'
 
