@@ -1012,54 +1012,6 @@ sModelGroup::sModelGroup() : m_numMeshes(0), m_unk0x0c(0), m_meshes(0)
 {
 }
 
-// FUNCTION: LEGORACERS2 0x4a8ed0
-void sModelBounds::CalculateCircular()
-{
-	m_unk0x60 = 1;
-
-	Vector min;
-	Vector max;
-	min.m_x = 2147483648.0f;
-	min.m_y = 2147483648.0f;
-	min.m_z = 2147483648.0f;
-	max.m_x = -2147483648.0f;
-	max.m_y = -2147483648.0f;
-	max.m_z = -2147483648.0f;
-
-	for (int i = 0; i < 8; i++) {
-		if (min.m_x > m_corners[i].m_x) {
-			min.m_x = m_corners[i].m_x;
-		}
-		if (min.m_y > m_corners[i].m_y) {
-			min.m_y = m_corners[i].m_y;
-		}
-		if (min.m_z > m_corners[i].m_z) {
-			min.m_z = m_corners[i].m_z;
-		}
-		if (max.m_x < m_corners[i].m_x) {
-			max.m_x = m_corners[i].m_x;
-		}
-		if (max.m_y < m_corners[i].m_y) {
-			max.m_y = m_corners[i].m_y;
-		}
-		if (max.m_z < m_corners[i].m_z) {
-			max.m_z = m_corners[i].m_z;
-		}
-	}
-
-	float dx = max.m_x - min.m_x;
-	float dz = max.m_z - min.m_z;
-
-	if (dx < dz) {
-		if (dz > 0.0f && dx / dz > 0.5f) {
-			m_unk0x60 = 0;
-		}
-	}
-	else if (dx > 0.0f && dz / dx > 0.5f) {
-		m_unk0x60 = 0;
-	}
-}
-
 // FUNCTION: LEGORACERS2 0x4a9020
 void cModel::FUN_004a9020()
 {
