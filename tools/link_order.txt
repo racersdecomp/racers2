@@ -147,7 +147,6 @@ movierenderer.cpp
 movieplayer.cpp
 factoryrefs.cpp
 app.cpp
-gmworld.cpp
 ctlutil.cpp
 wxlist.cpp
 mtype.cpp
@@ -220,7 +219,6 @@ collisionupdate.cpp
 enginefactoryrefs.cpp
 profile.cpp
 platform.cpp
-unpack.cpp
 surfacemanager.cpp
 blendvertices.cpp
 visualise.cpp
@@ -237,7 +235,6 @@ cdaudio.cpp
 sound3d.cpp
 soundstereo.cpp
 soundmono.cpp
-sounddevice.cpp
 objectaccess.cpp
 wavstream.cpp
 commentaryplayer.cpp

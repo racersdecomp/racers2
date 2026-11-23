@@ -1,6 +1,8 @@
 #ifndef INPUTSTATE_H
 #define INPUTSTATE_H
 
+#include "inputdevice.h"
+
 // Input device state (0x42af50 - 0x42b3a0). Four devices (0 - 3); each has a 16 byte record at
 // 0x04 + 0x10 * device. Names are guesses.
 
@@ -52,7 +54,7 @@ public:
 	int AnyControllerActivity();                         // any input from an enabled device
 	int FUN_0042b300();                         // bit 6 of device 2's pressed buttons after polling
 	unsigned int ReadButtons();                // buttons of the devices 0 - 2 ored
-	int FUN_0042b370(int p_set);         // a count from one of two key tables
+	int FUN_0042b370(eDeviceType p_set);     // a count from one of two key tables
 
 	unsigned int m_enabled; // 0x00 bit mask of enabled devices
 	sEdgeControlData m_devices[4]; // 0x04
