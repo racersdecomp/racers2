@@ -290,11 +290,22 @@ void cLegoNormalRacer::VTable0x60(Quaternion* p_a, int p_b)
 	}
 }
 
+// Sets or clears the flag bits p_mask of the car.
+static inline void SetCarFlag(cUnk0x1f8Obj* p_car, unsigned int p_mask, int p_on)
+{
+	if (p_on) {
+		p_car->m_unk0x1ac |= p_mask;
+	}
+	else {
+		p_car->m_unk0x1ac &= ~p_mask;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x447b20
 void cLegoNormalRacer::VTable0x74(int p_a)
 {
-	m_unk0x1f8->SetFlag(2, p_a);
-	m_unk0x1f8->SetFlag(4, p_a);
+	SetCarFlag(m_unk0x1f8, 2, p_a);
+	SetCarFlag(m_unk0x1f8, 4, p_a);
 }
 
 // FUNCTION: LEGORACERS2 0x447b70
