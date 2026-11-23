@@ -5,6 +5,7 @@ static const float c_pi = 3.1415927f;
 
 #include "speedconv.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "carai.h"
 
 #include "aisupervisor.h"
@@ -29,12 +30,6 @@ extern float g_unk0x5790d4; // frame time (camera.h)
 
 // Unit 0x455ae0 - 0x4597b0. 0x455ae0 / 0x455af0 are the maths.h initialiser; 0x455b00 .. 0x455c50
 // are the dynamic initialisers of the globals below.
-
-// GLOBAL: LEGORACERS2 0x532054
-static const float k_unk0x532054 = 0.8f;
-
-// GLOBAL: LEGORACERS2 0x532058
-static const float k_unk0x532058 = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x53205c
 static const float k_unk0x53205c = 0.05f;
@@ -116,12 +111,6 @@ static const float PerceptPriority[8][5] = {
 	{0.8f, 0.8f, 0.8f, 0.8f, 0.8f},
 	{0.6f, 0.9f, 0.8f, 0.8f, 0.8f},
 };
-
-// GLOBAL: LEGORACERS2 0x56f7d4
-static float g_unk0x56f7d4 = k_unk0x532054 * 3.0f - k_unk0x532054;
-
-// GLOBAL: LEGORACERS2 0x56f7cc
-static float g_unk0x56f7cc = 1.0f / k_unk0x532058;
 
 // GLOBAL: LEGORACERS2 0x56f7c8
 static float g_unk0x56f7c8 = k_unk0x5320ac * k_unk0x5320ac;
@@ -308,7 +297,7 @@ void cCarAIObject::VTable0x50()
 // FUNCTION: LEGORACERS2 0x456010
 void cCarAIObject::VTable0x5c()
 {
-	float base = k_unk0x532054 + k_unk0x532054;
+	float base = RS_PowerWindowTime + RS_PowerWindowTime;
 	cRandom* r = GetRandomWrapper();
 	float f = FUN_inline_RandFloat(r);
 	if (f < m_unk0x24c) {
@@ -322,11 +311,11 @@ void cCarAIObject::VTable0x5c()
 			// the RNG imul operand tie (matching_rules X15).
 			g = FUN_inline_RandFloatB(r2) * 2.0f - 1.0f;
 		}
-		m_unk0x2c0 = k_unk0x532058 * g + base;
+		m_unk0x2c0 = RS_PowerStepTime * g + base;
 		m_unk0x320 = k_unk0x53208c;
 		return;
 	}
-	m_unk0x2c0 = k_unk0x532058 + base;
+	m_unk0x2c0 = RS_PowerStepTime + base;
 	m_unk0x320 = k_unk0x53208c;
 }
 

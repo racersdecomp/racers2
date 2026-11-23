@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "speedconv.h"
+#include "racestart.h"
 #include "maths.h"
 #include "generalmobile.h"
 
@@ -22,18 +23,9 @@ static const float c_pi = 3.1415927f;
 
 // This unit's own constants (.rdata 0x530b90 - 0x530b98; loaded, not folded). 0x530b9c (0.0625) is shared and a literal. 0x530c54 (2.6),
 // 0x530c58 (1/180) and 0x530c5c (1.2) are shared with other units and are left as literals.
-// GLOBAL: LEGORACERS2 0x530b90
-const float c_unk0x530b90 = 0.8f;
-// GLOBAL: LEGORACERS2 0x530b94
-const float c_unk0x530b94 = 0.25f;
 // GLOBAL: LEGORACERS2 0x530b98
 const float c_unk0x530b98 = 1.0f;
 
-
-// GLOBAL: LEGORACERS2 0x56c338
-float g_unk0x56c338 = c_unk0x530b90 * 3.0f - c_unk0x530b90;
-// GLOBAL: LEGORACERS2 0x56c314
-float g_unk0x56c314 = 1.0f / c_unk0x530b94;
 
 // A vertex colour, stored b, g, r, a (the byte order of sOilColour).
 struct sVortexColour {

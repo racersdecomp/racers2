@@ -1,16 +1,10 @@
 #include "speedconv.h"
+#include "racestart.h"
 #include "awarddisplay.h"
 #include "generalmobile.h"
 
 // Static initialisers: 0x439070/0x439080 (2 pi, from maths.h), 0x439090/0x4390a0 and
 // 0x4390c0/0x4390d0 (the two values below), 0x4390f0/0x439100 (the factory).
-
-// GLOBAL: LEGORACERS2 0x530ac8
-static const float g_unkEight = 0.8f;
-static float g_unkBlend = g_unkEight * 3.0f - g_unkEight;
-// GLOBAL: LEGORACERS2 0x530acc
-static const float g_adQuarter = 0.25f;
-static float g_unkInvQuarter = 1.0f / g_adQuarter;
 
 // GLOBAL: LEGORACERS2 0x56c2f0
 cRegisterAwardDisplay g_awardDisplayFactory = cRegisterAwardDisplay("cAwardDisplay");

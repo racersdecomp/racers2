@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "mech.h"
 #include "descinit.h"
 
@@ -13,12 +14,6 @@
 // GLOBAL: LEGORACERS2 0x542af0
 char g_unk0x542af0[] = "cMechAIObject";
 
-// GLOBAL: LEGORACERS2 0x5316a0
-static const float k_unk0x5316a0 = 0.8f;
-
-// GLOBAL: LEGORACERS2 0x5316a4
-static const float k_unk0x5316a4 = 0.25f;
-
 // GLOBAL: LEGORACERS2 0x5316a8
 static const float k_unk0x5316a8 = 0.6f;
 
@@ -30,12 +25,6 @@ static const float k_unk0x5316b0 = 0.05f;
 
 // GLOBAL: LEGORACERS2 0x5316b4
 static const float k_unk0x5316b4 = 1.2f;
-
-// GLOBAL: LEGORACERS2 0x56e490
-static float g_unk0x56e490 = k_unk0x5316a0 * 3.0f - k_unk0x5316a0;
-
-// GLOBAL: LEGORACERS2 0x56e298
-static float g_unk0x56e298 = 1.0f / k_unk0x5316a4;
 
 // The description of the body: sMiniFigBodyDesc (skn, bsb, md2) with the object's name.
 // GLOBAL: LEGORACERS2 0x56e2a0

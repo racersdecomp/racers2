@@ -16,6 +16,7 @@
 #include "battlemanager.h"
 
 #include "gamestatics.h"
+#include "racestart.h"
 #include <stdio.h>
 #include "display.h"
 #include "filecat.h"
@@ -52,18 +53,6 @@ inline void ThatsItManGameOverManGameOver() { ((cNetworkControl*) g_unk0x5544b0)
 // Compiler-generated static initialisers of this unit: 0x426d40/0x426d50 (2 pi, maths.h),
 // 0x426d60/0x426d70 (NoName), 0x426d80/0x426d90 and 0x426db0/0x426dc0 (gamestatics.h),
 // 0x426de0/0x426df0, 0x426e10/0x426e20, 0x426e40/0x426e50 (the sound names) and 0x426ef0/0x426f00.
-
-// GLOBAL: LEGORACERS2 0x5304d0
-static const float g_unkC0x8 = 0.8f;
-
-// GLOBAL: LEGORACERS2 0x561b38
-static float g_unkC2 = g_unkC0x8 * 3.0f - g_unkC0x8;
-
-// GLOBAL: LEGORACERS2 0x5304d4
-static const float g_unkC0x25 = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x561a38
-static float g_unkInvC0x25 = 1.0f / g_unkC0x25;
 
 // The names of the front end sounds (0x561a40 - 0x561b2f): "SecSoundSelect" ...
 // GLOBAL: LEGORACERS2 0x561a40

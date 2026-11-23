@@ -1,6 +1,7 @@
 #include "speedconv.h"
 #include "mapmarker.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "aisupervisor.h" // cLegoRacer
 #include "racemanager.h"
 #include "checkpoint.h"
@@ -12,14 +13,6 @@
 // Static initialisers: 0x42d0b0/0x42d0c0 (2 pi, from maths.h), 0x42d0d0/0x42d0e0, 0x42d0f0/0x42d100,
 // 0x42d120/0x42d130 (gamestatics.h), 0x42d150/0x42d160, 0x42d180/0x42d190 (the two values
 // below), 0x42d1b0/0x42d1c0 (the factory).
-
-// GLOBAL: LEGORACERS2 0x5306ac
-static const float g_unkEight = 0.8f;
-static float g_unkBlend = g_unkEight * 3.0f - g_unkEight;
-// GLOBAL: LEGORACERS2 0x5306b0
-static const float g_unkQuarter2 = 0.25f;
-// GLOBAL: LEGORACERS2 0x56bb00
-static float g_unkInvQuarter2 = 1.0f / g_unkQuarter2;
 
 // GLOBAL: LEGORACERS2 0x56bb08
 cRegisterMapMarker g_mapMarkerFactory = cRegisterMapMarker("cMapMarker");

@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "hud.h"
 
 #include "battlemanager.h"
@@ -37,18 +38,6 @@ inline sHudStats* FUN_inline_Stats(cCheckPointObjectInfo* p_racer)
 // 0x42dd50 / 0x42dd60: g_twoPi initialiser from maths.h. The other compiler-generated initialiser
 // thunks of this unit (0x42dd70 ... 0x42df70, each a 5-byte jmp followed by the initialiser) build
 // the globals below in the order they are declared.
-
-// GLOBAL: LEGORACERS2 0x53073c
-const float g_unk0x53073c = 0.8f;
-
-// GLOBAL: LEGORACERS2 0x56bbcc
-float g_unk0x56bbcc = g_unk0x53073c * 3.0f - g_unk0x53073c;
-
-// GLOBAL: LEGORACERS2 0x530740
-const float g_unk0x530740 = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x56bbb8
-float g_unk0x56bbb8 = 1.0f / g_unk0x530740;
 
 // GLOBAL: LEGORACERS2 0x56bb78
 sVec3C g_unk0x56bb78(0.0f, 11.0f, 20.0f);

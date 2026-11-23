@@ -4,6 +4,7 @@ static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 
 #include "speedconv.h"
+#include "racestart.h"
 #include "maths.h"
 #include "generalmobile.h"
 
@@ -25,10 +26,6 @@ extern float g_unk0x579114; // frame time step (texture.h)
 // maths.h), 0x43b390/0x43b3a0, 0x43b3c0/0x43b3d0, 0x43b3f0/0x43b400, 0x43b420/0x43b430 and
 // 0x43b450/0x43b460 (the float globals below), 0x43b480/0x43b490 (the factory).
 
-// GLOBAL: LEGORACERS2 0x530eb4
-const float c_unk0x530eb4 = 0.8f;
-// GLOBAL: LEGORACERS2 0x530eb8
-const float c_unk0x530eb8 = 0.25f;
 // GLOBAL: LEGORACERS2 0x530ebc
 const float c_unk0x530ebc = 0.2f;
 // GLOBAL: LEGORACERS2 0x530ec4
@@ -44,10 +41,6 @@ const float c_unk0x530ed4 = 4.0f;
 // GLOBAL: LEGORACERS2 0x530ed8
 const float c_unk0x530ed8 = 1.0f / 12.0f;
 
-// GLOBAL: LEGORACERS2 0x56cbf4
-const float g_unk0x56cbf4 = c_unk0x530eb4 * 3.0f - c_unk0x530eb4;
-// GLOBAL: LEGORACERS2 0x56cbec
-const float g_unk0x56cbec = 1.0f / c_unk0x530eb8;
 // Fade speed of the brick (per second).
 // GLOBAL: LEGORACERS2 0x56cbf8
 const float g_unk0x56cbf8 = 1.0f / c_unk0x530ebc;

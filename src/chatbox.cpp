@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "racestart.h"
 #include "chatbox.h"
 
 #include "maths.h"
@@ -6,17 +7,6 @@
 // Unit 0x494ea0-0x4953e0. The 0x494ea0 jmp thunk and 0x494eb0 initialiser come from maths.h;
 // 0x494ec0/0x494ed0 and 0x494ef0/0x494f00 are two further dynamic initialisers of float
 // globals (not annotated).
-
-// GLOBAL: LEGORACERS2 0x53431c
-static const float k_unk0x53431c = 0.8f;
-// GLOBAL: LEGORACERS2 0x534320
-static const float k_unk0x534320 = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x578078
-static float g_unk0x578078 = k_unk0x53431c * 3.0f - k_unk0x53431c;
-
-// GLOBAL: LEGORACERS2 0x578074
-static float g_unk0x578074 = 1.0f / k_unk0x534320;
 
 // FUNCTION: LEGORACERS2 0x494f20
 cKeyQueue::cKeyQueue()

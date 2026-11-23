@@ -2,6 +2,7 @@
 #define LR2_DTOR_5308D0_OUTOFLINE
 #include "speedconv.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "legocar.h"
 #include <math.h>
 #include <string.h>
@@ -24,10 +25,6 @@ inline void sLegoCarParams::FUN_00447c60(float p_time) { ((cLegoNormalRacer*) th
 
 // GLOBAL: LEGORACERS2 0x531580
 const float g_unk0x531580 = 0.1f;
-// GLOBAL: LEGORACERS2 0x531588
-const float g_unk0x531588 = 0.8f;
-// GLOBAL: LEGORACERS2 0x53158c
-const float g_unk0x53158c = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x531584
 const float g_unk0x531584 = 25.0f;
@@ -37,11 +34,6 @@ const float g_unk0x531590 = 5.0f;
 const float g_unk0x531594 = 8.0f;
 // GLOBAL: LEGORACERS2 0x531598
 const float g_unk0x531598 = 0.3f;
-
-// GLOBAL: LEGORACERS2 0x56d6b0
-static float g_lcBlend = g_unk0x531588 * 3.0f - g_unk0x531588;
-// GLOBAL: LEGORACERS2 0x56d520
-static float g_lcInvQuarter2 = 1.0f / g_unk0x53158c;
 
 // GLOBAL: LEGORACERS2 0x56d998
 sFileName g_wheelModels[14] = {

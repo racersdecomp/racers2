@@ -5,6 +5,7 @@ static const float c_cinePi = 3.1415927f;
 
 #include "speedconv.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "cineslot.h"
 
 #include "maths.h"
@@ -20,10 +21,6 @@ static const float c_cinePi = 3.1415927f;
 
 extern void* gpNULLCamera; // stubs_game.cpp
 
-// GLOBAL: LEGORACERS2 0x5324c8
-const float c_cineB = 0.8f;
-// GLOBAL: LEGORACERS2 0x5324cc
-const float c_cineC = 0.25f;
 // GLOBAL: LEGORACERS2 0x5324d0
 const float c_cineD = 6.0f;
 // GLOBAL: LEGORACERS2 0x5324d4
@@ -37,10 +34,6 @@ const float c_cineTwo = 2.0f;
 // GLOBAL: LEGORACERS2 0x532558
 const float c_cineDegrees = 180.0f;
 
-// GLOBAL: LEGORACERS2 0x56fa84
-const float g_unk0x56fa84 = c_cineB * 3.0f - c_cineB;
-// GLOBAL: LEGORACERS2 0x56fa20
-const float g_unk0x56fa20 = 1.0f / c_cineC;
 // GLOBAL: LEGORACERS2 0x56fb18
 sVec3Init g_unk0x56fb18 = sVec3Init(0.0f, 0.0f, 1.0f);
 // GLOBAL: LEGORACERS2 0x56fa90

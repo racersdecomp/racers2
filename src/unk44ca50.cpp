@@ -1,5 +1,6 @@
 #include "speedconv.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "unk44ca50.h"
 
 #include "maths.h"
@@ -7,18 +8,8 @@
 // Unit 0x44ca50 - 0x44cc60. Static initialisers in order: 2 pi (0x44ca50/0x44ca60), NoName
 // (0x44ca70/0x44ca80), then the floats at 0x44ca90, 0x44cac0, 0x44caf0, 0x44cb20 and 0x44cb50.
 
-// GLOBAL: LEGORACERS2 0x531afc
-const float g_unk0x531afc = 0.8f;
-// GLOBAL: LEGORACERS2 0x531b00
-const float g_unk0x531b00 = 0.25f;
 // GLOBAL: LEGORACERS2 0x531b04
 const float g_unk0x1000 = 1.0f;
-
-// GLOBAL: LEGORACERS2 0x56ecc0
-float g_unk0x56ecc0 = g_unk0x531afc * 3.0f - g_unk0x531afc;
-
-// GLOBAL: LEGORACERS2 0x56ecb8
-float g_unk0x56ecb8 = 1.0f / g_unk0x531b00;
 
 // GLOBAL: LEGORACERS2 0x56ecc8
 float g_unk0x56ecc8 = 1.0f / g_unk0x1000;

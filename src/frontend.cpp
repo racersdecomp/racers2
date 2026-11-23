@@ -30,6 +30,7 @@ extern cPauseMode gPauseMode;
 // three pairs of gamestatics.h (noname, 1 / 0.5, 1 / 0.25); the rest follow in source order. Each
 // pair is a jmp thunk plus the initialiser; the globals are at 0x561238 - 0x561758.
 #include "gamestatics.h"
+#include "racestart.h"
 #include "aisupervisor.h"
 
 // ci-ui merge: views forward inline to the real classes (gamenet.h cNetworkControl, controlconfig.h cControllerConfig).
@@ -73,18 +74,6 @@ struct sFeColourPair {
 		b[7] = 0xff;
 	}
 };
-
-// GLOBAL: LEGORACERS2 0x53028c
-const float g_unk0x53028c = 0.8f;
-
-// GLOBAL: LEGORACERS2 0x561704
-float g_unk0x561704 = g_unk0x53028c * 3.0f - g_unk0x53028c;
-
-// GLOBAL: LEGORACERS2 0x530290
-const float g_unk0x530290 = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x561240
-float g_unk0x561240 = 1.0f / g_unk0x530290;
 
 // GLOBAL: LEGORACERS2 0x561750
 sFeCtorPoint g_unk0x561750(0.7f, 0.5f);

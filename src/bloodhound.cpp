@@ -9,6 +9,7 @@ static const float g_unk0x533554 = 3.1415927f;
 #include "collisiongrid.h"
 #include "flare.h"
 #include "gamestatics.h"
+#include "racestart.h"
 #include "terrain.h"
 #include "startlights.h"
 #include "weapondesc.h"
@@ -43,10 +44,6 @@ struct sBhStaticColour {
 	unsigned int m_c;
 };
 
-// GLOBAL: LEGORACERS2 0x533564
-const float g_unk0x533564 = 0.8f;
-// GLOBAL: LEGORACERS2 0x533568
-const float g_unk0x533568 = 0.25f;
 // GLOBAL: LEGORACERS2 0x53356c
 const float g_unk0x53356c = 1.2f;
 // GLOBAL: LEGORACERS2 0x533570
@@ -67,12 +64,6 @@ const float g_unk0x533588 = 2500.0f;
 const float g_unk0x53358c = 2.0f;
 // GLOBAL: LEGORACERS2 0x533648
 const float g_unk0x533648 = 0.28f;
-
-// GLOBAL: LEGORACERS2 0x5736f0
-float g_unk0x5736f0 = g_unk0x533564 * 3.0f - g_unk0x533564;
-
-// GLOBAL: LEGORACERS2 0x573460
-float g_unk0x573460 = 1.0f / g_unk0x533568;
 
 // GLOBAL: LEGORACERS2 0x573228
 float g_unk0x573228 = -(g_unk0x533570 / g_unk0x53356c);

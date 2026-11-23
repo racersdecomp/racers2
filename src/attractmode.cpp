@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "racestart.h"
 #include "attractmode.h"
 #include "maths.h"
 #include "frontend.h"
@@ -8,14 +9,6 @@
 // 0x406a10 / 0x406a20, not reproduced) and of g_attractDesc (0x406a40 jmp -> 0x406a50).
 
 // Derived constants (loaded from this unit's .rdata, not folded).
-// GLOBAL: LEGORACERS2 0x52f4b4
-static const float g_attractEight = 0.8f;
-// GLOBAL: LEGORACERS2 0x5542b8
-static float g_attractBlend = g_attractEight * 3.0f - g_attractEight;
-// GLOBAL: LEGORACERS2 0x52f4b8
-static const float g_attractQuarter = 0.25f;
-// GLOBAL: LEGORACERS2 0x5542b4
-static float g_attractInvQuarter = 1.0f / g_attractQuarter;
 
 // GLOBAL: LEGORACERS2 0x52f4bc
 const float g_attractDelay = 45.0f;

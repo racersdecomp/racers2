@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "racestart.h"
 #include "cheatinput.h"
 
 #include "maths.h"
@@ -10,18 +11,6 @@
 // 0x417550 (jmp thunk) / 0x417560: dynamic initialiser of this unit's g_twoPi (0x56115c), from
 // maths.h. Not annotated. 0x417570 / 0x4175a0 are the thunks of the initialisers 0x417580 and
 // 0x4175b0 of the two globals below; not annotated either.
-
-// GLOBAL: LEGORACERS2 0x52fb6c
-const float g_cheatConstA = 0.8f;
-
-// GLOBAL: LEGORACERS2 0x52fb70
-const float g_cheatConstB = 0.25f;
-
-// GLOBAL: LEGORACERS2 0x561158
-float g_cheatValueA = g_cheatConstA * 3.0f - g_cheatConstA;
-
-// GLOBAL: LEGORACERS2 0x561154
-float g_cheatValueB = 1.0f / g_cheatConstB;
 
 // The 16 sequences (a table in the original's data, preceded in .rdata by the sequences themselves,
 // each ended by a record with a negative key; they are laid out in address order).

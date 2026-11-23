@@ -1,4 +1,6 @@
 #include "speedconv.h"
+#include "racestart.h"
+#include "gamestatics.h"
 #include "racemanager.h"
 
 #include "battlemanager.h"
@@ -30,18 +32,6 @@
 
 // Static initialisers: 0x40b8d0 (2 pi, from maths.h), 0x40b8f0, 0x40b920, 0x40b950 (the "noname"
 // name), 0x40b970 and 0x40b9a0 (constants derived from the unit's own values).
-
-// GLOBAL: LEGORACERS2 0x52f724
-const float g_k0x52f724 = 0.8f;
-// GLOBAL: LEGORACERS2 0x55e190
-const float g_unk0x55e190 = g_k0x52f724 * 3.0f - g_k0x52f724;
-
-// GLOBAL: LEGORACERS2 0x52f728
-const float g_k0x52f728 = 0.25f;
-// GLOBAL: LEGORACERS2 0x55e188
-const float g_unk0x55e188 = 1.0f / g_k0x52f728;
-
-#include "gamestatics.h"
 
 // GLOBAL: LEGORACERS2 0x52f72c
 const float g_k0x52f72c = 5.0f;
