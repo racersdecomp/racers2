@@ -186,7 +186,6 @@ generalmobile.cpp
 objectfactory.cpp
 particlepool.cpp
 rendergroupcache.cpp
-stubs_v2.cpp
 lightdata.cpp
 stubs_game.cpp
 texture.cpp
