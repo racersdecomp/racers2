@@ -19,6 +19,13 @@ public:
 
 	void FollowSpline(cUnk0x4d1d90* p_curve, cSpotLight* p_light, float p_time);
 
+	// Sets the length of the path and the start offset (m_unk0x84 percent of it).
+	void SetLength(float p_length)
+	{
+		m_unk0x78 = p_length;
+		m_unk0x80 = m_unk0x78 * m_unk0x84 * 0.01f;
+	}
+
 	String24 m_unk0x58;         // 0x58
 	cUnk0x4d1d90* m_unk0x70;   // 0x70
 	cSpotLight* m_unk0x74;     // 0x74

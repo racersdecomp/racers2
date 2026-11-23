@@ -634,15 +634,15 @@ void cBonusGameManager::InitMapHUDItems()
 // FUNCTION: LEGORACERS2 0x497be0
 void cBonusGameManager::InitScoreHUDItems()
 {
-	cBonusConfig* config = (cBonusConfig*) &g_unk0x554480->m_positions;
-	m_unk0x11c->SetPosition((sVec2*) config->GetHUDPosition(0x45), -1);
+	cHUDManager* hud = g_unk0x554480;
+	m_unk0x11c->SetPosition(hud->m_positions.GetHUDPosition(0x45), -1);
 	cFont* font = FUN_inline_FontHolder()->m_unk0x0c;
 	m_unk0x11c->SetFont(font);
 	m_unk0x11c->SetLayer(4);
-	float* scale = (float*) config->GetHUDPosition(0x46);
+	float* scale = (float*) hud->m_positions.GetHUDPosition(0x46);
 	m_unk0x120 = *scale;
-	m_unk0x118->SetPosition((sVec2*) config->GetHUDPosition(0x43));
-	m_unk0x118->SetSize((sVec2*) config->GetHUDPosition(0x44));
+	m_unk0x118->SetPosition(hud->m_positions.GetHUDPosition(0x43));
+	m_unk0x118->SetSize(hud->m_positions.GetHUDPosition(0x44));
 	m_unk0x118->SetTexturePage(m_unk0x84);
 }
 

@@ -13,3 +13,5 @@
 0x4b19f0:0x653b50 cNetwork: function-local static 0x10 after the previous object (orig) vs 8 (ours): .bss layout of netsession.cpp's function statics/guards (compiler-numbered); row became 100 via the _wcscpy LIBRARY annotation (b244), the layout difference predates it
 0x496860:0x578380 cBonusGame: function-local sound statics in another .bss order than the original (D10 hash order; real names needed, notes/workers/b250.md job 2); no runtime effect. b250
 0x496860:0x5784d0 cBonusGame: same (second static of the trio). b250
+0x4819f0:0x573348 cWeaponBloodhound: function-local sound statics / guards of InitialiseObject in another .bss order than the original (compiler-numbered statics); predates the uv-constant closure that made the row 100 (deep4)
+0x4819f0:0x573468 cWeaponBloodhound: same .bss static order as 0x573348 (deep4)

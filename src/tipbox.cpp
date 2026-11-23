@@ -856,18 +856,18 @@ void cMenuBoxManager::Update(float p_time)
 				box++;
 			}
 		}
-		eMenuBoxMode kind = m_boxes[2]->m_kind;
+		cMenuBox* box2 = m_boxes[2];
 		if (menu->m_unk0x208 != 0) {
-			if (kind == tMenuBoxModeOff) {
-				m_boxes[2]->Begin(tMenuBoxModeYesNoSubMenu, (void*) menu->m_unk0x20c);
+			if (box2->m_kind == tMenuBoxModeOff) {
+				box2->Begin(tMenuBoxModeYesNoSubMenu, (void*) menu->m_unk0x20c);
 			}
 		}
-		else if (kind != tMenuBoxModeOff) {
-			m_boxes[2]->FUN_00418260();
+		else if (box2->m_kind != tMenuBoxModeOff) {
+			box2->FUN_00418260();
 		}
 		cMessageBox* pair = g_unk0x554470->m_unk0x8c;
 		cMenuBox* box1 = m_boxes[1];
-		kind = box1->m_kind;
+		eMenuBoxMode kind = box1->m_kind;
 		if (pair->m_texts[0] != 0) {
 			if (kind == tMenuBoxModeOff) {
 				box1->Begin(tMenuBoxModeMessageBox, pair);

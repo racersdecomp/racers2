@@ -199,7 +199,8 @@ void scList32::FUN_00507a80(scList32* p_other)
 			}
 
 			{
-				cCollisionObject* a = GetBody(pair.GetLo());
+				int lo = pair.GetLo();
+				cCollisionObject* a = GetBody(lo);
 				cCollisionObject* b = GetBody(pair.GetHi());
 				pCollisionManager->Intersect(a, b);
 			}

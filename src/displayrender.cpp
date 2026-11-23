@@ -889,11 +889,12 @@ void FUN_004ddeb0(float* p_a, const float* p_b)
 // FUNCTION: LEGORACERS2 0x4ddf30
 void cDisplay::VTable0x02c(const float* p_quat, const float* p_pos)
 {
-	float w2 = p_quat[3] + p_quat[3];
+	float w = p_quat[3];
+	float w2 = w + w;
 	float xx = (p_quat[0] * p_quat[0]) + (p_quat[0] * p_quat[0]);
-	float wx = w2 * p_quat[0];
 	float yy = (p_quat[1] * p_quat[1]) + (p_quat[1] * p_quat[1]);
 	float zz = (p_quat[2] * p_quat[2]) + (p_quat[2] * p_quat[2]);
+	float wx = w2 * p_quat[0];
 	float wy = w2 * p_quat[1];
 	float wz = w2 * p_quat[2];
 	float xy = (p_quat[0] * p_quat[1]) + (p_quat[0] * p_quat[1]);
