@@ -46,14 +46,6 @@ cLegoRacer2Application::cLegoRacer2Application()
 // SYNTHETIC: LEGORACERS2 0x49a6b0
 // cApplication::`scalar deleting destructor'
 
-// Out of line (not inline in app.h): the original keeps this `return 2` apart from the identical 0x4c8150
-// (cSkeleton/cCar), so it is not a COMDAT and the linker does not fold it.
-// FUNCTION: LEGORACERS2 0x49a730
-int cApplication::VTable0x74()
-{
-	return 2;
-}
-
 // FUNCTION: LEGORACERS2 0x49a760
 cApplication* GetApp()
 {

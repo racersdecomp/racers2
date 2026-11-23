@@ -169,10 +169,17 @@ struct sMiniFigColour {
 	unsigned char m_bytes[4];
 };
 
-// Length of a vector (0x4403a0; same as Vector in 0x4af2b0, a separate copy).
+// Length of a vector (0x4403a0; the same bytes as Vector::FUN_004af2b0, but in-class: the original keeps the
+// two apart, and its copy sits right after the first user cLegoCarBrick::VTable0x10, called from legowheel and
+// minifig units too: an inline (pick-any) COMDAT kept from legobrick, the first object that emits it).
 class cUnk0x4403a0 {
 public:
-	float FUN_004403a0();
+	// FUNCTION: LEGORACERS2 0x4403a0
+	float FUN_004403a0()
+	{
+		Vector* v = (Vector*) this;
+		return sqrt(v->m_x * v->m_x + v->m_y * v->m_y + v->m_z * v->m_z);
+	}
 };
 
 // Effect trigger at the pointer 0x5430f8 (unit around 0x4403f0). Provisional.

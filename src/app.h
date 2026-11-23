@@ -86,7 +86,10 @@ public:
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x6c() { return 0; }             // 0x6c
 	virtual int GetPhysicsFPS();                        // 0x70
-	virtual int VTable0x74();                          // 0x74
+	// In-class: the original folds it with the inline cRegisterSea / cRegisterWaterSheet VTable0x08 (PS2 multidef
+	// GetVersionNum) at 0x49a730, apart from the out-of-line cCar / cSkeleton return 2 at 0x4c8150.
+	// FUNCTION: LEGORACERS2 0x49a730 FOLDED
+	virtual int VTable0x74() { return 2; }             // 0x74
 	virtual float GetSecondsPerFrame();                      // 0x78
 	// FUNCTION: LEGORACERS2 0x403910 FOLDED
 	virtual int VTable0x7c() { return 0; }             // 0x7c
