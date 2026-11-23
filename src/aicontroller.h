@@ -88,6 +88,7 @@ public:
 	// FUNCTION: LEGORACERS2 0x4038e0 FOLDED
 	virtual void VTable0x64(int, int) {}   // 0x4038e0
 	virtual void VTable0x68();             // 0x4534b0
+	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
 	virtual int VTable0x6c() { return m_unk0x2a4; } // 0x455d10 (folded)
 
 	void FUN_0045a4e0();                   // state 7 handling (defined in the cMechAIObject unit, mechai.cpp)

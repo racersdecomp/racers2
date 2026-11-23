@@ -125,7 +125,7 @@ public:
 		m_unk0x2c8 = 1;
 		m_unk0x26c = 0;
 	}
-	// FUNCTION: LEGORACERS2 0x455d10
+	// FUNCTION: LEGORACERS2 0x455d10 FOLDED
 	virtual int VTable0x6c() { return m_unk0x2a4; }
 
 	void FUN_00458d70();

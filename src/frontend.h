@@ -231,7 +231,7 @@ public:
 	virtual ~cMenuManager();
 	void InitialiseObject();
 	void ShutDownObject();
-	// FUNCTION: LEGORACERS2 0x41c3f0
+	// FUNCTION: LEGORACERS2 0x41c3f0 FOLDED
 	virtual int VTable0x50() { return sizeof(cMenuManager); }
 
 	sFrontEndLevel& Level(int p_i) { return m_stack[p_i - 1]; }
