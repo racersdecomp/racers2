@@ -35,7 +35,7 @@
 
 // cPauseModeDetector (vtable 0x52f63c, ctor 0x407f00 in this unit): pausescreen.h, the base of cPauseDetector.
 
-// The address of one entry of sGmTextList::m_items: the helpers of the race manager unit take it as
+// The address of one entry of cCredits::m_items: the helpers of the race manager unit take it as
 // their this (the previous entry is at this[-1]).
 struct sGmTextSlot {
 	inline void FUN_0040e360(int p_id, const sOverlayTextDesc* p_desc, float p_delta, int p_flag); // create a text under the previous one
@@ -46,9 +46,11 @@ struct sGmTextSlot {
 };
 
 // A set of overlay texts that a screen owns (count, pointers, a scroll window, and a flag at 0x2ec).
+// PS2 cCredits (Race Control.cpp: InitText, Stop).
 // SIZE 0x2f0
-struct sGmTextList {
-	sGmTextList()
+class cCredits {
+public:
+	cCredits()
 	{
 		for (int i = 0; i < 180; i++) {
 			m_items[i] = 0;
