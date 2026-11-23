@@ -4,26 +4,31 @@
 // Compilation unit 0x4f8e00 - 0x4f90c0. It holds no functions, only compiler-generated dynamic
 // initialisers (not annotated; each is a 5-byte jmp thunk followed by the body):
 //   0x4f8e00 / 0x4f8e10  this unit's copy of g_twoPi (0x6f0940), from maths.h
-//   0x4f8e20 - 0x4f8f20  nine globals whose constructors do nothing (bodies are a single ret)
-//   0x4f8f30             g_unk0x6ef6e0, the eight corners of a cube of half-size 1
-//   0x4f9040             g_unk0x6e66d0 = (0, 0, 0)
-//   0x4f9070             g_unk0x6f9948 = (0, 0, 0, 1)
+//   0x4f8e20 - 0x4f8f10  eight globals whose constructors do nothing (bodies are a single ret)
+//   0x4f8f20 / 0x4f8f30  g_unk0x6ef6e0e, the eight corners of a cube of half-size 1
+//   0x4f9040             g_unk0x6e66d0_1788 = (0, 0, 0)
+//   0x4f9070             g_unk0x6f9948_268 = (0, 0, 0, 1)
 
-// Object with a constructor that does nothing, so that its global gets a dynamic initialiser.
+// Object with a constructor that does nothing, so that its global gets a dynamic initialiser. A class with a
+// constructor is 8-aligned here, so each 0x9004 hole is 4 bytes of padding plus a 3072 x 12 object.
+// Layout fit (UNVERIFIED, notes/layout_rules.md 7.4): eight arrays reproduce the original .bss (0x6e4ed0..0x6f9964,
+// size 0x14a94) and the eight ret-only initialisers, but the split of the holes over the arrays, the element counts
+// and the names are a fit, not a finding: lay9's write watches show these bytes are never written at runtime, so no
+// split can be observed. The names only give the D10 order (g_unk0x6e54d0_xZo lands at 0x6e5ad0; the address in
+// the name is stale).
 struct sUnk0x4f8e30 {
 	sUnk0x4f8e30() {}
-	int m_unused;
+	float m_x, m_y, m_z;
 };
 
-sUnk0x4f8e30 g_unk0x4f8e30_0;
-sUnk0x4f8e30 g_unk0x4f8e30_1;
-sUnk0x4f8e30 g_unk0x4f8e30_2;
-sUnk0x4f8e30 g_unk0x4f8e30_3;
-sUnk0x4f8e30 g_unk0x4f8e30_4;
-sUnk0x4f8e30 g_unk0x4f8e30_5;
-sUnk0x4f8e30 g_unk0x4f8e30_6;
-sUnk0x4f8e30 g_unk0x4f8e30_7;
-sUnk0x4f8e30 g_unk0x4f8e30_8;
+sUnk0x4f8e30 g_unk0x6e4ed0_2668[256];
+sUnk0x4f8e30 g_unk0x6e54d0_xZo[256];
+sUnk0x4f8e30 g_unk0x6e66e0_rYy[3072];
+sUnk0x4f8e30 g_unk0x6ef740_1017[128];
+sUnk0x4f8e30 g_unk0x6efd40_7[128];
+sUnk0x4f8e30 g_unk0x6f0340_WZo[128];
+sUnk0x4f8e30 g_unk0x6f0948_1016[3072];
+sUnk0x4f8e30 g_unk0x6f9958_QWz[1];
 
 // SIZE 0x60
 struct sUnk0x4f8f30 {
@@ -43,7 +48,7 @@ struct sUnk0x4f8f30 {
 };
 
 // GLOBAL: LEGORACERS2 0x6ef6e0
-sUnk0x4f8f30 g_unk0x6ef6e0;
+sUnk0x4f8f30 g_unk0x6ef6e0e;
 
 
 struct sVec3Init : public Vector {
@@ -67,7 +72,7 @@ struct sVec4Init {
 };
 
 // GLOBAL: LEGORACERS2 0x6e66d0
-sVec3Init g_unk0x6e66d0(0.0f, 0.0f, 0.0f);
+sVec3Init g_unk0x6e66d0_1788(0.0f, 0.0f, 0.0f);
 
 // GLOBAL: LEGORACERS2 0x6f9948
-sVec4Init g_unk0x6f9948 = sVec4Init(sVec3Init(0.0f, 0.0f, 0.0f), 1.0f);
+sVec4Init g_unk0x6f9948_268 = sVec4Init(sVec3Init(0.0f, 0.0f, 0.0f), 1.0f);
