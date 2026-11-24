@@ -26,14 +26,12 @@ inline Quaternion FUN_inline_Quat(float p_x, float p_y, float p_z, float p_w)
 }
 #endif
 
-// A rotation from a vector part and w (file-local; 0x4c1f50 builds the identity with it: the vector
-// temporary's x, y, z are copied through, w goes through the quaternion temporary).
+// A rotation from a vector part and w (file-local; 0x4c1f50 builds the identity with it): the vector
+// part is copied as one Vector into the quaternion temporary, then w.
 inline Quaternion FUN_inline_QuatVW(const Vector& p_v, float p_w)
 {
 	Quaternion q;
-	q.m_x = p_v.m_x;
-	q.m_y = p_v.m_y;
-	q.m_z = p_v.m_z;
+	*(Vector*) &q = p_v;
 	q.m_w = p_w;
 	return q;
 }

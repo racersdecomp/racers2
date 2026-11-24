@@ -485,7 +485,7 @@ void cScrollingMenu::Show(int p_texture, int p_keep)
 		m_unk0x2308 = 0;
 		m_row = 0;
 		m_previousRow = -1;
-		m_current = (sMenuItem*) m_table[0][ROW_CUR + m_table[0][ROW_DIR]];
+		m_current = (sMenuItem*) m_table[m_row][ROW_CUR + m_table[m_row][ROW_DIR]];
 
 		int id = m_current->m_unk0x38;
 

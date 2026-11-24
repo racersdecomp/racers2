@@ -275,10 +275,11 @@ int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		c.m_g = colour[1];
 		c.m_b = colour[0];
 		c.m_a = colour[3];
-		p_material->m_emissive.m_r = (float) c.m_r * 0.003921569f;
-		p_material->m_emissive.m_g = (float) c.m_g * 0.003921569f;
-		p_material->m_emissive.m_b = (float) c.m_b * 0.003921569f;
-		p_material->m_emissive.m_a = (float) c.m_a * 0.003921569f;
+		sMaterialColourValue* em = &p_material->m_emissive;
+		em->m_r = (float) c.m_r * 0.003921569f;
+		em->m_g = (float) c.m_g * 0.003921569f;
+		em->m_b = (float) c.m_b * 0.003921569f;
+		em->m_a = (float) c.m_a * 0.003921569f;
 	}
 	return 1;
 }

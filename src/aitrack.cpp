@@ -629,7 +629,8 @@ void cAIQuad::MakeModel()
 	m_model->m_radius = radius;
 
 	cRenderGroup* mesh2 = m_model->m_groups[0].m_meshes;
-	mesh2->FUN_inline_SetIndices(g_renderer->VTable0x100(0, (unsigned short) mesh2->FUN_inline_GetNumPrims() * 3));
+	int numIndices = (unsigned short) mesh2->FUN_inline_GetNumPrims() * 3;
+	mesh2->FUN_inline_SetIndices(g_renderer->VTable0x100(0, numIndices));
 	if (FUN_inline_LockIndices(&m_model->m_groups[0].m_meshes[0], (unsigned short) m_model->m_groups[0].m_meshes[0].FUN_inline_GetNumPrims() * 3, 1) == 1) {
 		// Four triangles: both windings of the two triangles of the quad.
 		short indices[12] = {0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2};
