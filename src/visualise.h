@@ -18,12 +18,6 @@ struct sColour {
 	unsigned char m_a; // 0x03
 };
 
-// Pair of ints that is copied as a unit (g_unk0x6844d8 to g_unk0x6844c8).
-struct sVisFlags {
-	int m_unk0x00; // 0x00
-	int m_unk0x04; // 0x04
-};
-
 // Index buffer bookkeeping, only the two words at 0x10 are known.
 struct sVisIndexBuffer {
 	char m_unk0x00[0x10];

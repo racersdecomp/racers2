@@ -67,14 +67,21 @@ sColour g_unk0x6844a4(0x80, 0x80, 0x80, 0xff);
 // GLOBAL: LEGORACERS2 0x6843f0
 sVec3Init g_unk0x6843f0(0.0f, 0.0f, 0.0f);
 
+// The outline / culling switches and their defaults are four separate ints (PS2 symbol names).
 // GLOBAL: LEGORACERS2 0x6844c8
-sVisFlags g_unk0x6844c8;
+int vizOutline;
+
+// GLOBAL: LEGORACERS2 0x6844cc
+int vizCulling;
 
 // GLOBAL: LEGORACERS2 0x6844d4
 sVisTarget* g_unk0x6844d4;
 
 // GLOBAL: LEGORACERS2 0x6844d8
-sVisFlags g_unk0x6844d8;
+int vizDefaultOutline;
+
+// GLOBAL: LEGORACERS2 0x6844dc
+int vizDefaultCulling;
 
 // Vertex and index tables for the shapes drawn below (defined elsewhere).
 extern void* g_unk0x54baa4;
@@ -117,7 +124,7 @@ void vizAddMesh(Vector* p_pos, Matrix* p_rot, Vector* p_scale, int p_unused)
 		void* vertices = buffer->m_unk0x0c;
 		sVisIndexBuffer* indices = buffer->m_unk0x10;
 
-		if (g_unk0x6844c8.m_unk0x00) {
+		if (vizOutline) {
 			buffer->m_flags |= 6;
 		}
 		else {
@@ -248,7 +255,7 @@ void vizSetColour(sColour* p_colour)
 void vizSetOutline(int p_flag)
 {
 	if (FUN_004e86b0()) {
-		g_unk0x6844c8.m_unk0x00 = p_flag;
+		vizOutline = p_flag;
 	}
 }
 
@@ -257,12 +264,13 @@ void FUN_004e8b80(int p_flag)
 {
 	if (FUN_004e86b0()) {
 		g_unk0x684400 = g_unk0x684440;
-		g_unk0x6844c8 = g_unk0x6844d8;
+		vizOutline = vizDefaultOutline;
 		vizColour = g_unk0x6844a4;
+		vizCulling = vizDefaultCulling;
 
 		if (p_flag) {
 			vizCameraPos = g_unk0x6843f0;
-			g_unk0x6844c8.m_unk0x04 = 1;
+			vizCulling = 1;
 		}
 	}
 }

@@ -1869,26 +1869,27 @@ void cDisplay::VTable0x0f0(cTexture* p_texture)
 		FUN_004ae480((int*) g_unk0x67bd6c);
 		g_unk0x67bd68 = 0;
 		g_unk0x67bd6c = 0;
-		return;
 	}
-	if (g_unk0x67bd68 == 0) {
-		m_device->GetRenderTarget(&g_unk0x67bd68);
+	else {
+		if (g_unk0x67bd68 == 0) {
+			m_device->GetRenderTarget(&g_unk0x67bd68);
+		}
+		if (g_unk0x67bd6c == 0) {
+			g_unk0x67bd6c = (sViewportRecord*) &m_unk0x24360[m_unk0x24524].m_viewport;
+		}
+		// The surface goes into the (now dead) parameter slot.
+		((IDirect3DTexture8*) texture->m_d3dTextures[1])->GetSurfaceLevel(0, (IDirect3DSurface8**) &p_texture);
+		m_device->SetRenderTarget((IDirect3DSurface8*) p_texture, depth);
+		D3DVIEWPORT8 viewport;
+		viewport.Width = *(short*) ((char*) texture + 0x88);
+		viewport.Height = *(short*) ((char*) texture + 0x8a);
+		viewport.X = 0;
+		viewport.Y = 0;
+		viewport.MinZ = 0.0f;
+		viewport.MaxZ = 1.0f;
+		m_device->SetViewport(&viewport);
+		FUN_004ae480((int*) &viewport);
 	}
-	if (g_unk0x67bd6c == 0) {
-		g_unk0x67bd6c = (sViewportRecord*) &m_unk0x24360[m_unk0x24524].m_viewport;
-	}
-	// The surface goes into the (now dead) parameter slot.
-	((IDirect3DTexture8*) texture->m_d3dTextures[1])->GetSurfaceLevel(0, (IDirect3DSurface8**) &p_texture);
-	m_device->SetRenderTarget((IDirect3DSurface8*) p_texture, depth);
-	D3DVIEWPORT8 viewport;
-	viewport.Width = *(short*) ((char*) texture + 0x88);
-	viewport.Height = *(short*) ((char*) texture + 0x8a);
-	viewport.X = 0;
-	viewport.Y = 0;
-	viewport.MinZ = 0.0f;
-	viewport.MaxZ = 1.0f;
-	m_device->SetViewport(&viewport);
-	FUN_004ae480((int*) &viewport);
 }
 
 // FUNCTION: LEGORACERS2 0x4dfec0

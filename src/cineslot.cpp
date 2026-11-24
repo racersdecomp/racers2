@@ -320,22 +320,28 @@ int cCinematicOperator::UpdateShotFixedStatic(float p_dt)
 	return TimeCondition(p_dt);
 }
 
+// Aims the camera from p_from at the shot target (up = +y) and updates the zoom for the distance.
+inline void FUN_inline_AimAtTarget(cCinematicOperator* p_op, const Vector& p_from)
+{
+	Vector v;
+	v.m_x = 0;
+	v.m_y = 1.0f;
+	v.m_z = 0;
+	p_op->m_unk0x04->PointAtThereFromHere(p_from, p_op->m_unk0xac, v);
+	v = p_op->m_unk0xac;
+	float dx = v.m_x - p_from.m_x;
+	float dy = v.m_y - p_from.m_y;
+	float dz = v.m_z - p_from.m_z;
+	v.m_z = dz;
+	p_op->FUN_0045cb70(sqrt(dx * dx + dy * dy + dz * dz));
+}
+
 // FUNCTION: LEGORACERS2 0x45ce20
 int cCinematicOperator::UpdateShotFixedObject(float p_dt)
 {
 	Vector* camPos = &m_entry.m_unk0x50->m_unk0x58;
 	UpdateCamTargetPosition(p_dt);
-	Vector v;
-	v.m_x = 0;
-	v.m_y = 1.0f;
-	v.m_z = 0;
-	m_unk0x04->PointAtThereFromHere(*camPos, m_unk0xac, v);
-	v = m_unk0xac;
-	float dx = v.m_x - camPos->m_x;
-	float dy = v.m_y - camPos->m_y;
-	float dz = v.m_z - camPos->m_z;
-	v.m_z = dz;
-	FUN_0045cb70(sqrt(dx * dx + dy * dy + dz * dz));
+	FUN_inline_AimAtTarget(this, *camPos);
 	return TimeCondition(p_dt);
 }
 
@@ -374,17 +380,7 @@ int cCinematicOperator::UpdateShotObjectStatic(float p_dt)
 			DoFirstPersonView();
 		}
 		else {
-			Vector v;
-			v.m_x = 0;
-			v.m_y = 1.0f;
-			v.m_z = 0;
-			m_unk0x04->PointAtThereFromHere(pos, m_unk0xac, v);
-			v = m_unk0xac;
-			float dx = v.m_x - pos.m_x;
-			float dy = v.m_y - pos.m_y;
-			float dz = v.m_z - pos.m_z;
-			v.m_z = dz;
-			FUN_0045cb70(sqrt(dx * dx + dy * dy + dz * dz));
+			FUN_inline_AimAtTarget(this, pos);
 		}
 	}
 	return TimeCondition(p_dt);
@@ -396,17 +392,7 @@ int cCinematicOperator::UpdateShotObjectObject(float p_dt)
 	UpdateCamTargetPosition(p_dt);
 	Vector pos;
 	GetObjectBoundCameraPosition(&pos, p_dt);
-	Vector v;
-	v.m_x = 0;
-	v.m_y = 1.0f;
-	v.m_z = 0;
-	m_unk0x04->PointAtThereFromHere(pos, m_unk0xac, v);
-	v = m_unk0xac;
-	float dx = v.m_x - pos.m_x;
-	float dy = v.m_y - pos.m_y;
-	float dz = v.m_z - pos.m_z;
-	v.m_z = dz;
-	FUN_0045cb70(sqrt(dx * dx + dy * dy + dz * dz));
+	FUN_inline_AimAtTarget(this, pos);
 	return TimeCondition(p_dt);
 }
 
