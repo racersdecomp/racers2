@@ -648,15 +648,16 @@ int cShockwaveParticles::Update(float p_t, float p_total)
 		Vector b;
 		b.FUN_inline_Set(m.m_m[0][2], m.m_m[1][2], m.m_m[2][2]);
 
+		sShockNode** nodes = m_nodes;
 		for (int i = 0; i < m_count; i++) {
-			sShockNode* node = m_nodes[i];
+			sShockNode* node = nodes[i];
 			Vector* v = (Vector*) &node->m_unk0x4c;
 			*v -= node->m_unk0x00;
 			node->m_unk0x10.m_x = a.m_y * v->m_y + (a.m_x * v->m_x + v->m_z * a.m_z);
 			node->m_unk0x10.m_y = v->m_y;
 			float t = b.m_z * v->m_z; // match-only: own statement = the y store before this product
 			node->m_unk0x10.m_z = b.m_y * v->m_y + (b.m_x * v->m_x + t);
-			m_nodes[i]->m_unk0x1c = colors[i & 3];
+			nodes[i]->m_unk0x1c = colors[i & 3];
 		}
 
 		m_unk0x40c = sVec3C(0.0f, 0.0f, 0.0f);
