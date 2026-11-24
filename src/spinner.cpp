@@ -75,12 +75,13 @@ void cSpinner::InitialiseObject()
 		}
 
 		if (m_parent) {
+			Vector p;
 			cSpinnerBodyView* body = FUN_inline_Body();
 			if (body) {
 				Vector* pos = body->VTable0x14();
 				// match-only: the plain Vector copy lets the m_offset load rise above these stores (Q6)
 				*(Vector*) &m_basePos = *pos;
-				Vector p = *pos;
+				p = *pos;
 				Vector& dir = FUN_inline_Desc()->m_direction;
 				FUN_inline_AddScaled(p, dir, m_offset);
 				body->VTable0x20(&p);
