@@ -229,6 +229,7 @@ void cCharacterBuilderManager::Initialise(int p_font)
 int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 {
 	int result = 0;
+	int idx = -1;
 	sEdgeControlData input;
 	input.EdgeAxesBits = 0;
 	input.AxesBits = 0;
@@ -282,7 +283,6 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 				}
 			}
 
-			int idx = -1;
 			if (nav == 1) {
 				if (menu->MoveLeft()) {
 					FUN_00465210(1, *(int*) &c_unk0x5326c0);
@@ -310,13 +310,6 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 					result = -1;
 				}
 			}
-
-			if (idx != -1) {
-				cSoundVoice* sound = g_unk0x554470->m_unk0x154[idx];
-				if (sound) {
-					sound->VTable0x34();
-				}
-			}
 		}
 	}
 	else {
@@ -330,6 +323,13 @@ int cCharacterBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 			int who = m_unk0x04;
 			*((sCharacterInfo*) ((char*) gpGameData + 0x7f6c) + who) = *choice;
 			*(int*) ((char*) gpGameData + m_unk0x04 * 4 + 0x7f8c) = who + 8;
+		}
+	}
+
+	if (idx != -1) {
+		cSoundVoice* sound = g_unk0x554470->m_unk0x154[idx];
+		if (sound) {
+			sound->VTable0x34();
 		}
 	}
 
