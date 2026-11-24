@@ -235,6 +235,12 @@ inline cOverlay* FUN_inline_Sprite(cOverlay** p_sprites, int p_index)
 	return p_sprites[p_index];
 }
 
+// The part of a frame side between its two corner pieces.
+static inline float FUN_inline_Span(float p_size, float p_piece)
+{
+	return p_size - p_piece;
+}
+
 // FUNCTION: LEGORACERS2 0x437dc0
 void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_size, int p_speaker,
 							eTextBoxJibberFlags p_mode, int p_maxLines, int p_player)
@@ -353,9 +359,9 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	// The frame: corners 0 - 3, top 4, right 5, bottom 6, left 7, centre 8.
 	sVec2 pos = *p_pos;
 	FUN_inline_Sprite(m_sprites, 0)->SetPosition(&pos);
-	pos.m_x = (size.m_x - g_unk0x56c028.m_x) + pos.m_x;
+	pos.m_x = FUN_inline_Span(size.m_x, g_unk0x56c028.m_x) + pos.m_x;
 	FUN_inline_Sprite(m_sprites, 1)->SetPosition(&pos);
-	pos.m_y = (size.m_y - g_unk0x56c028.m_y) + pos.m_y;
+	pos.m_y = FUN_inline_Span(size.m_y, g_unk0x56c028.m_y) + pos.m_y;
 	FUN_inline_Sprite(m_sprites, 2)->SetPosition(&pos);
 	pos.m_x = p_pos->m_x;
 	FUN_inline_Sprite(m_sprites, 3)->SetPosition(&pos);
@@ -367,7 +373,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	pos.m_x = pos.m_x + g_unk0x56c028.m_x;
 	FUN_inline_Sprite(m_sprites, 4)->SetPosition(&pos);
 	FUN_inline_Sprite(m_sprites, 4)->SetSize(&edge);
-	pos.m_y = (size.m_y - g_unk0x56c028.m_y) + pos.m_y;
+	pos.m_y = FUN_inline_Span(size.m_y, g_unk0x56c028.m_y) + pos.m_y;
 	FUN_inline_Sprite(m_sprites, 6)->SetPosition(&pos);
 	FUN_inline_Sprite(m_sprites, 6)->SetSize(&edge);
 
@@ -377,7 +383,7 @@ void cTextBox::Begin(const wchar_t* p_text, const sVec2* p_pos, const sVec2* p_s
 	pos.m_y = pos.m_y + g_unk0x56c028.m_y;
 	FUN_inline_Sprite(m_sprites, 7)->SetPosition(&pos);
 	FUN_inline_Sprite(m_sprites, 7)->SetSize(&edge);
-	pos.m_x = (size.m_x - g_unk0x56c028.m_x) + pos.m_x;
+	pos.m_x = FUN_inline_Span(size.m_x, g_unk0x56c028.m_x) + pos.m_x;
 	FUN_inline_Sprite(m_sprites, 5)->SetPosition(&pos);
 	FUN_inline_Sprite(m_sprites, 5)->SetSize(&edge);
 

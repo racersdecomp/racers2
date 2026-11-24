@@ -109,6 +109,12 @@ static inline void FUN_inline_TbClearBits(unsigned int* p_flags, unsigned int p_
 	*p_flags &= ~p_mask;
 }
 
+// The renderer seen as the TB (triangle-buffer) renderer.
+static inline cTBRenderer* TBRenderer()
+{
+	return (cTBRenderer*) gpRenderer;
+}
+
 // FUNCTION: LEGORACERS2 0x48e570
 void cWeaponThunderBall::InitialiseObject()
 {
@@ -139,8 +145,8 @@ void cWeaponThunderBall::InitialiseObject()
 		m_mesh->FUN_inline_SetMaterial(m_material);
 		m_mesh->FUN_inline_SetNumPrims(0x200);
 		m_mesh->FUN_inline_SetNumVertices(0x121);
-		m_mesh->FUN_inline_SetVertices(((cTBRenderer*) gpRenderer)->VTable0x44(0xb, 0x121, 1, 1));
-		m_mesh->FUN_inline_SetIndices(((cTBRenderer*) gpRenderer)->VTable0x100(0, 0x600));
+		m_mesh->FUN_inline_SetVertices(TBRenderer()->VTable0x44(0xb, 0x121, 1, 1));
+		m_mesh->FUN_inline_SetIndices(TBRenderer()->VTable0x100(0, 0x600));
 
 		m_mesh->m_layers.FUN_inline_Reset(1);
 		m_mesh->m_layers.FUN_inline_AddLayer(0, m_tex1, 0, 3);
@@ -172,7 +178,7 @@ void cWeaponThunderBall::InitialiseObject()
 			cMemorySystem::GetMemorySys()->Free(idx);
 			ib->VTable0x08(1, 1);
 		}
-		((cTBRenderer*) gpRenderer)->VTable0x48(m_mesh);
+		TBRenderer()->VTable0x48(m_mesh);
 
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		String24 fireName("Fire");
@@ -597,6 +603,6 @@ void cWeaponThunderBall::VTable0x34(int p_a)
 	} else {
 		pos = ((cUnk0x48View*) ((cLegoRacer*) m_unk0x190)->m_unk0x1e8->m_unk0x48)->m_pos;
 	}
-	((cTBRenderer*) gpRenderer)->VTable0x30(&rot, &pos);
-	((cTBRenderer*) gpRenderer)->VTable0x4c(m_mesh);
+	TBRenderer()->VTable0x30(&rot, &pos);
+	TBRenderer()->VTable0x4c(m_mesh);
 }
