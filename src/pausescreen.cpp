@@ -119,6 +119,12 @@ void cLegoPauseController::VTable0x04()
 	FUN_004bb990();
 }
 
+// The secondary manager is in one of the load / save states.
+static inline int IsLoadSaveState(cSecondaryManager* p_mgr)
+{
+	return p_mgr->m_state == 3 || p_mgr->m_state == 4;
+}
+
 // FUNCTION: LEGORACERS2 0x40b6a0
 void cLegoPauseController::VTable0x10(float p_dt)
 {
@@ -128,14 +134,11 @@ void cLegoPauseController::VTable0x10(float p_dt)
 		return;
 	}
 
-	switch (g_unk0x554470->m_state) {
-	case 3:
-	case 4:
+	if (IsLoadSaveState(g_unk0x554470)) {
 		g_unk0x554470->UpdateLoadSave(p_dt);
-		break;
-	default:
+	}
+	else {
 		g_unk0x554470->UpdateMenu(0, p_dt);
-		break;
 	}
 }
 

@@ -101,14 +101,11 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 				}
 				player->m_seqAIndex = 0;
 				player->m_seqBIndex = 0;
-				volatile unsigned int* a = &player->m_seqA[63];
-				unsigned int n = 0x40;
-				do {
-					a[0x40] = 0xffffffff;
-					*a = 0xffffffff;
-					n--;
-					a--;
-				} while (n > 0);
+				unsigned int i = 0x40;
+				while (i-- > 0) {
+					player->m_seqB[i] = 0xffffffff;
+					player->m_seqA[i] = 0xffffffff;
+				}
 				int id = m_nextId;
 				m_nextId = id + 1;
 				player->m_playerId = id;
