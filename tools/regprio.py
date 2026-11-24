@@ -233,7 +233,7 @@ def parse(tmp, filt, keep_asm=False):
             continue
         if filt:
             name, cls = filt
-            if name not in cur or (cls and cls not in cur):
+            if not tp.fn_match((name, cls), cur):
                 continue
         regs = dict(x.split('=') for x in head[3:] if '=' in x)
         if addr == PRIO_ENTRY:

@@ -151,6 +151,20 @@ def fn_filter(unit, fn):
     return (fn, None)
 
 
+def fn_match(filt, cur):
+    """does the decorated (or plain) function name `cur` name the function of fn_filter's (name, cls)? Exact on the
+    decorated form: `?Initialise@cWorldRain@@` must not select `?InitialiseObject@cWorldRainManager@@`."""
+    name, cls = filt
+    if cur.startswith('?'):
+        parts = cur[1:].split('@@')[0].split('@')
+        if parts[0] != name:
+            return False
+        return not cls or cls in parts[1:]
+    if cur.startswith('_') and cur[1:].split('@')[0] == name:      # __cdecl / __stdcall C names
+        return not cls
+    return cur == name and not cls
+
+
 def words(s):
     try:
         return [int(x, 16) for x in s.split()]
@@ -305,7 +319,7 @@ def main():
             continue
         if filt:
             name, cls = filt
-            if name not in cur or (cls and cls not in cur):
+            if not fn_match((name, cls), cur):
                 continue
         if addr in (SYM_MADE, PIECE_MADE, SYM_FREE):
             ids_line(addr, ds, cur, a.ids and not a.quiet)

@@ -859,7 +859,7 @@ def main():
     sel = fns
     if a.fn:
         filt = tp.fn_filter(os.path.abspath(unit), a.fn)
-        sel = [f for f in fns if filt[0] in f.name and (not filt[1] or filt[1] in f.name)]
+        sel = [f for f in fns if tp.fn_match(filt, f.name)]
     for f in sel:
         if a.fn or a.all or len(f.freed()) > 1:
             show(f, verbose=bool(a.fn) or a.all)
