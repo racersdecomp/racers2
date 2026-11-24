@@ -69,13 +69,19 @@ def fn_digest(objpath, mangled, cache={}):
     return None if fb is None else RS.digest(fb)
 
 
-def capture(unit, text, tag):
+def capture(unit, text, tag, hdr=None):
     """-> set dir or (None, log)"""
     _init()
     C = _INIT[0]
     d = os.path.join(WORK, tag)
     os.makedirs(WORK, exist_ok=True)
     srcf = d + '.src.cpp'
+    hd = None
+    if hdr:  # pinned headers (selftest): c2replay copies the headers beside --src into its scratch dir
+        hd = d + '.hdr'
+        shutil.rmtree(hd, ignore_errors=True)
+        shutil.copytree(hdr, hd, ignore=shutil.ignore_patterns('*.cpp', '*.obj'))
+        srcf = os.path.join(hd, 'src.cpp')
     open(srcf, 'w', newline='').write(text)
     try:
         C.capture(unit, src=srcf, out=d, quiet=True)
@@ -86,6 +92,8 @@ def capture(unit, text, tag):
     finally:
         try:
             os.remove(srcf)
+            if hd:
+                shutil.rmtree(hd, ignore_errors=True)
         except OSError:
             pass
 
@@ -95,8 +103,8 @@ def release(d):
     shutil.rmtree(d, ignore_errors=True)
 
 
-def measure(unit, text, tag, items, keep=None, explain=True, save=False):
-    d, log = capture(unit, text, tag)
+def measure(unit, text, tag, items, keep=None, explain=True, save=False, hdr=None):
+    d, log = capture(unit, text, tag, hdr)
     if d is None:
         return {'cf': True, 'log': log}
     out = {'cf': False, 'fns': {}}
@@ -195,8 +203,10 @@ def selftest():
     from permuter import coff
     import regscreen as RS
     ref_dig = RS.digest(RS.fn_bytes(coff.Obj(os.path.join(ref, 'ref.obj')), mg))
-    rp = measure('worldrain.cpp', _read_text(post_src), 'st_post_%d' % os.getpid(), [(mg, ref)])
-    rq = measure('worldrain.cpp', _read_text(pre_src), 'st_pre_%d' % os.getpid(), [(mg, ref)])
+    rp = measure('worldrain.cpp', _read_text(post_src), 'st_post_%d' % os.getpid(), [(mg, ref)],
+                hdr=os.path.dirname(post_src))
+    rq = measure('worldrain.cpp', _read_text(pre_src), 'st_pre_%d' % os.getpid(), [(mg, ref)],
+                hdr=os.path.dirname(pre_src))
     p, q = rp['fns'].get(mg, {}), rq['fns'].get(mg, {})
     ok1 = not rp['cf'] and p.get('distance') == 0 and p.get('digest') == ref_dig
     ok2 = (not rq['cf'] and (q.get('distance') or 0) > 0 and 'named-value-removed' in q.get('kinds', [])

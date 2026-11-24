@@ -99,6 +99,7 @@ def selftest(full=False):
     sides = dict(pre=os.path.join(rd, 'pre'), post=os.path.join(rd, 'post'))
     for side, rev in (('pre', first + '~1'), ('post', last)):
         os.makedirs(sides[side], exist_ok=True)
+        S._headers(rev, sides[side])
         for f in files:
             open(os.path.join(sides[side], f), 'wb').write(S.git_show(rev, 'src/' + f))
     hdrs = files[1:]

@@ -46,7 +46,14 @@ def ballast(k):
     return PRE % "".join("g_inlprobe[%d] = x + %d;" % (i % 200, i) for i in range(k))
 
 
-def compile_asm(text, unit, work):
+def compile_asm(text, unit, work, hdr=None):
+    if hdr and os.path.abspath(hdr) != os.path.abspath(os.path.join(ROOT, "src")):
+        for root, _, files in os.walk(hdr):
+            for f in files:
+                if f.lower().endswith((".h", ".inc")):
+                    t = os.path.join(work, os.path.relpath(os.path.join(root, f), hdr))
+                    os.makedirs(os.path.dirname(t), exist_ok=True)
+                    shutil.copyfile(os.path.join(root, f), t)
     shared = os.environ.get("LR2_SHARED") or os.path.join(os.path.dirname(os.path.dirname(ROOT)), "lr2")
     vc = os.path.join(shared, "tools", "msvc600-sp5", "VC98")
     env = dict(os.environ)
@@ -87,7 +94,7 @@ def main():
     if a.calls:
         work = tempfile.mkdtemp(prefix="inlprobe_")
         try:
-            asm = compile_asm(text, a.unit, work)
+            asm = compile_asm(text, a.unit, work, a.src)
         finally:
             shutil.rmtree(work, ignore_errors=True)
         body, on = [], False
@@ -113,7 +120,7 @@ def main():
 
     def inlined(k):
         src = ballast(k) + text.replace("INLPROBE;", call)
-        asm = compile_asm(src, a.unit, work)
+        asm = compile_asm(src, a.unit, work, a.src)
         return not re.search(r"\bcall\s+\?InlProbeB@@", asm)
 
     def run():

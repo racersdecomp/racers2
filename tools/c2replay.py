@@ -139,6 +139,12 @@ def capture(unit, src=None, out=None, quiet=False, extra=()):
         os.makedirs(os.path.join(d, 'src'))
         scratch = os.path.join(d, 'src', name)
         shutil.copyfile(src, scratch)
+        for root, _, files in os.walk(os.path.dirname(os.path.abspath(src))):  # pinned headers beside the pinned unit
+            for f in files:
+                if f.lower().endswith(('.h', '.inc')):
+                    t = os.path.join(os.path.dirname(scratch), os.path.relpath(os.path.join(root, f), os.path.dirname(os.path.abspath(src))))
+                    os.makedirs(os.path.dirname(t), exist_ok=True)
+                    shutil.copyfile(os.path.join(root, f), t)
     objname = name + '.obj'
     argv = project().compile_cmd(real, scratch, objname)
     argv = [a for a in argv if not a.startswith('/LR2_CL')]

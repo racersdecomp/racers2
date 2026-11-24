@@ -18,9 +18,8 @@ Also a small library for the tools' own self-tests (imported lazily by them):
   pin(commit, unit, dest)    src/<unit> as of commit~1 (pre) and commit (post), from git, written as
                              dest/pre/<unit> and dest/post/<unit>; SystemExit if the two are equal or git fails
   need_build()               None, or the reason the full build is missing (SKIP)
-Pinned sources compile against the CURRENT headers: when a later rename / signature change breaks that compile the
-tool reports `re-pin needed` (move the pin to a later commit that fixes the same function, or rebuild the pre side
-from the current text with the fix reverted).
+Pinned sources compile against the headers of their OWN commit (pin() extracts src/**/*.h next to the unit, and quoted
+includes search the including file's directory first), so later header drift cannot break them.
 """
 import argparse
 import os
@@ -62,6 +61,21 @@ def git_show(rev, path):
     return r.stdout
 
 
+def _headers(rev, d):
+    """extract src/**/*.h as of rev into d (quoted includes search the including file's directory first, so the pinned
+    unit compiles against the headers of ITS OWN commit and later header drift cannot break it)."""
+    import io
+    import tarfile
+    r = subprocess.run(['git', 'archive', '--format=tar', rev, 'src'], cwd=ROOT, capture_output=True)
+    if r.returncode:
+        raise SystemExit('selftest: git archive %s failed: %s' % (rev, r.stderr.decode(errors='replace')[:200]))
+    with tarfile.open(fileobj=io.BytesIO(r.stdout)) as t:
+        for m in t.getmembers():
+            if m.isfile() and m.name.lower().endswith(('.h', '.inc')):
+                m.name = m.name[len('src/'):]
+                t.extract(m, d)
+
+
 def pin(commit, unit, dest, near=None):
     """-> (pre_path, post_path). near (e.g. '0x4d8950'): require that the function's text differs between the sides."""
     pre, post = git_show(commit + '~1', 'src/' + unit), git_show(commit, 'src/' + unit)
@@ -83,6 +97,7 @@ def pin(commit, unit, dest, near=None):
     for side, data in (('pre', pre), ('post', post)):
         d = os.path.join(dest, side)
         os.makedirs(d, exist_ok=True)
+        _headers(commit + ('~1' if side == 'pre' else ''), d)
         p = os.path.join(d, unit)
         open(p, 'wb').write(data)
         out.append(p)

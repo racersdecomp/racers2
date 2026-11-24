@@ -138,6 +138,13 @@ def find_fn(u, fn):
     if re.match(r'^0x[0-9a-fA-F]+$', fn):
         fn = mangled_name(u.meta, int(fn, 16))
     hit = [f for f in u.funcs if f.f['name'] == fn]
+    if not hit and fn.startswith('?') and '@' in fn:
+        # the decorated name comes from the CURRENT build; a set captured from an older source (pinned selftests) may
+        # have the same member under another class name: accept a unique match on the bare member name
+        stem = fn[:fn.index('@') + 1]
+        alt = [f for f in u.funcs if f.f['name'].startswith(stem)]
+        if len(alt) == 1:
+            hit = alt
     if not hit:
         raise LookupError('%s not in %s' % (fn, u.dir))
     return hit[0]
