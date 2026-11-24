@@ -55,6 +55,9 @@ confirms:
                   entries swapped. Note: commutative operand order is canonicalised by the front end (probes), so the
                   run is usually inline-helper statements / temporaries sharing the call's line.
                   UNEXPLAINED also gets a height / latency +-1 hint per node. --also runs these on PRE-ORDER rows.
+  (deep6-b)       before any verdict the original's order is repaired for frame slots: [esp+N] partners paired by text
+                  across an argument push are given back in pre-order (0x482de0: 6 phantom violated edges were this);
+                  the edge searches compare CODE order only (no-code entries' places in the original are guesses).
   UNEXPLAINED     none of the single-step hypotheses reproduces the original's order (printed with the window).
   UNMAPPED        the tool could not map the cluster to scheduler nodes (peephole changes after scheduling, 81-node
                   window splits): read `python tools/schedlog.py UNIT --fn ADDR` by hand.
@@ -264,6 +267,61 @@ def reach(w, a, b):
 
 def ntext(n):
     return sl.node_text(n)
+
+
+_SYMRE = re.compile(r'\[sym\d+\]')
+
+
+def repair_slots(w, target):
+    """deep6-b: the original's order of a window comes from pairing listings by TEXT; frame slots addressed through esp
+    shift by 4 per push, so after an argument push the original's `fstp [esp+0x20]` pairs with OUR `fstp [esp+0x20]`
+    although it is our `[esp+0x1c]` (0x482de0: three Vector-copy stores re-paired, six phantom violated edges). Nodes
+    whose text differs only in the frame symbol are interchangeable partners: when one of them is in a violated
+    register edge, give the group's target positions back in our pre-schedule order. Accepted only when the number of
+    violated non-pseudo edges drops. -> (target, number of groups repaired)."""
+    nodes = w['nodes']
+
+    def nviol(tg):
+        tp = {p: k for k, p in enumerate(tg)}
+        return [e for e in w['edges'] if e[0] in tp and e[1] in tp and tp[e[1]] < tp[e[0]] and
+                nodes[e[0]]['op'] not in PSEUDO and nodes[e[1]]['op'] not in PSEUDO]
+    v0 = nviol(target)
+    if not v0:
+        return target, 0
+    bad = set()
+    for e in v0:
+        if e[2] & 7:
+            bad.update((e[0], e[1]))
+    groups = {}
+    for p in target:
+        n = nodes[p]
+        if n['op'] in PSEUDO:
+            continue
+        txt = ntext(n)
+        if _SYMRE.search(txt):
+            groups.setdefault(_SYMRE.sub('[sym]', txt), []).append(p)
+    tg = list(target)
+    fixed = 0
+    for key, ps in groups.items():
+        if len(ps) < 2 or not any(p in bad for p in ps):
+            continue
+        pos = sorted(tg.index(p) for p in ps)
+        for k, p in zip(pos, sorted(ps, key=lambda q: nodes[q]['order'])):
+            tg[k] = p
+        fixed += 1
+    if not (fixed and len(nviol(tg)) < len(v0)):
+        return target, 0
+    # no-code entries (fp-pseudo) have no partner: put each one right behind its last predecessor again
+    preds = {}
+    for e in w['edges']:
+        preds.setdefault(e[1], []).append(e[0])
+    for p in sorted([q for q in tg if nodes[q]['op'] in PSEUDO], key=lambda q: nodes[q]['order']):
+        pr = [q for q in preds.get(p, []) if q in tg and q != p]
+        if not pr:
+            continue
+        tg.remove(p)
+        tg.insert(max(tg.index(q) for q in pr) + 1, p)
+    return tg, fixed
 
 
 def reprio(w, drop=(), add=()):
@@ -573,7 +631,7 @@ def dep_search(w, target, final, t, maxadd=3, budget=25.0):
             for lat in (0, 1, 2):
                 adds = [(y, x, lat) for (y, x) in combo]
                 w2 = reprio(w, drop=drops, add=adds)
-                if ss.replay(w2, t) == target:
+                if same_code(ss.replay(w2, t), target, w['nodes']):
                     return drops, adds
                 if k == 0:
                     break
@@ -611,7 +669,7 @@ def dep_search_any(w, target, final, t, budget=60.0):
     first = None
     for (y, x) in pairs:                               # every single edge: all the hits are kept (ALTS) so the reader
         for lat in (0, 1, 2, 3, 4, 5):                 # can pick the one with a physical meaning
-            if ss.replay(reprio(w, drop=drops, add=[(y, x, lat)]), t) == target:
+            if same_code(ss.replay(reprio(w, drop=drops, add=[(y, x, lat)]), t), target, nodes):
                 ALTS.append((y, x, lat))
                 first = first or (drops, [(y, x, lat)])
                 break
@@ -622,7 +680,7 @@ def dep_search_any(w, target, final, t, budget=60.0):
     for combo in itertools.combinations(swapped[:60], 2):
         for lat in (0, 1, 2):
             adds = [(y, x, lat) for (y, x) in combo]
-            if ss.replay(reprio(w, drop=drops, add=adds), t) == target:
+            if same_code(ss.replay(reprio(w, drop=drops, add=adds), t), target, nodes):
                 return drops, adds
         if time.time() - t0 > 2 * budget:
             return None
@@ -1639,6 +1697,9 @@ def analyse(addr, verbose=False, quiet=False):
         final = w['picks']
         target, dirty = win_order([wi])
         target = [p for _, p in target]
+        target, nrep = repair_slots(w, target)
+        if nrep and verbose:
+            print('   (frame-slot partners re-paired in %d group(s): esp offsets shifted by pushes)' % nrep)
         # position check: does any instruction change side of a barrier node (call, jump, block end)?
         def sides(seq):
             out, nb = {}, 0
@@ -1798,7 +1859,16 @@ def selftest():
             break
     print('selftest: dep_search_any recovered a dropped dependence in %d/%d probe windows' % (rec, tried))
     good4 = selftest_deep5b(wins, byfn, t)
-    good = rc == 0 and n > 0 and ok == n and tried > 0 and rec == tried and good4
+    # deep6-b: frame-slot partners mispaired by text (esp offsets shifted by a push) are given back in pre-order
+    def _n(op, order, d, s):
+        return {'op': op, 'order': order, 'dsts': [{'text': x} for x in d], 'srcs': [{'text': x} for x in s]}
+    sn = {1: _n(0x1001, 0, ['r31'], ['[edi+8]']), 2: _n(0x1002, 1, ['[sym5]'], ['r31']),
+          3: _n(0x1001, 2, ['r31'], ['[edi+12]']), 4: _n(0x1002, 3, ['[sym6]'], ['r31'])}
+    sw_ = {'nodes': sn, 'picks': [1, 2, 3, 4], 'edges': [(1, 2, 1, 1, 0), (2, 3, 2, 0, 0), (3, 4, 1, 1, 0)]}
+    rt, nr = repair_slots(sw_, [1, 4, 3, 2])
+    good5 = rt == [1, 2, 3, 4] and nr == 1 and repair_slots(sw_, [1, 2, 3, 4]) == ([1, 2, 3, 4], 0)
+    print('selftest frame-slot re-pairing (deep6-b): %s' % ('PASS' if good5 else 'FAIL %r' % (rt,)))
+    good = rc == 0 and n > 0 and ok == n and tried > 0 and rec == tried and good4 and good5
     print('schedwhy selftest: %s' % ('PASS' if good else 'FAIL'))
     return 0 if good else 1
 
