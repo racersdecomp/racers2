@@ -682,11 +682,9 @@ void cMenuManager::UpdateMenuTab(int p_flag)
 				}
 			}
 			size = max;
-			sVec2* tabMin = (sVec2*) &m_unk0x1c8; // PS2: sPoint MenuTabBoundMin
-			*tabMin = pos;
+			*(sVec2*) &m_unk0x1c8 = pos;
 			*(sVec2*) &m_unk0x1d0 = pos;
-			m_unk0x1d0 = max.m_x + m_unk0x1d0;
-			m_unk0x1d4 = max.m_y + m_unk0x1d4;
+			*(sVec2*) &m_unk0x1d0 += max;
 		} else {
 			size = *(sVec2*) &m_unk0x1d0;
 			size.m_x = size.m_x - m_unk0x1c8;

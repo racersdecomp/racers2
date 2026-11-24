@@ -2088,11 +2088,7 @@ int cHUD::CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_dis
 {
 	m_unk0x6c->Use();
 	if (p_object->IsVisible() != 0 && p_object->m_unk0x54 != 0) {
-		Vector* objPos = FUN_inline_GetPos(*p_object->m_unk0x54);
-		Vector delta;
-		delta.m_x = objPos->m_x;
-		delta.m_y = objPos->m_y;
-		delta.m_z = objPos->m_z;
+		Vector delta = *((cUnk0x54Pos&) *p_object->m_unk0x54).VTable0x14();
 		Vector* camPos = (*m_unk0x6c).GetPos();
 		delta.m_x = delta.m_x - camPos->m_x;
 		delta.m_y = delta.m_y - camPos->m_y;
