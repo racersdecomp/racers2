@@ -80,8 +80,10 @@ int cEffectCarSmoke::VTable0x04()
 		sSmokeNodeState* state = (sSmokeNodeState*) &node->m_unk0x4c;
 
 		Vector d = node->m_unk0x00;
-		node->m_unk0x38 = node->m_unk0x38 + 0.005f;
-		node->m_unk0x3c = node->m_unk0x3c + 0.005f;
+		float grownA = node->m_unk0x38 + 0.005f;
+		float grownB = node->m_unk0x3c + 0.005f;
+		node->m_unk0x38 = grownA;
+		node->m_unk0x3c = grownB;
 		d -= oldPos;
 		d += newPos;
 		node->m_unk0x00 = d;

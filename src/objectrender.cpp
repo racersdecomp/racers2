@@ -239,8 +239,10 @@ static inline void FUN_DrawDebugBars()
 	state.FUN_inline_Reset(1);
 	state.FUN_inline_AddLayer(0, -1, 0, 0);
 	texture.m_texture = -1;
-	texture.m_uv[0] = sVec2(0.0f, 0.0f);
-	texture.m_uv[1] = sVec2(1.0f, 1.0f);
+	sVec2 hi(1.0f, 1.0f);
+	sVec2 lo(0.0f, 0.0f);
+	texture.m_uv[0] = lo;
+	texture.m_uv[1] = hi;
 	*(sSpriteTexEntry*) &quad.m_mat.m_texture = texture;
 	quad.m_unk0x44 = 0;
 	quad.m_mat.m_color = 0xffffffff;
