@@ -28,3 +28,21 @@ void x7_b(S* p, S* q) { g_n = p->a; p->d = 1; p->c = 4; q->a = p->b; }
 
 void x8_a(S* p, S* q) { p->x = 1.0f; q->y = p->z; p->a = q->a; g_n = 0; }
 void x8_b(S* p, S* q) { g_n = 0; p->x = 1.0f; p->a = q->a; q->y = p->z; }
+
+// deep5-b probes (schedwhy --selftest part 4). yN_a / yN_b: the same float expression written in place / through a
+// named float local (one fp-pseudo entry more in _b): PSEUDO-ORIG must predict _b from _a's log, PSEUDO-OURS _a from
+// _b's. zN_a / zN_b: a block longer than 81 entries, _b names one float early, so its first window ends one entry
+// sooner: the cut what-if on _a's two windows (cut -1, pseudo inserted) must rebuild _b's windows.
+struct T { int a, b, c, d; T* next; float x, y, z, w; float f[24]; };
+extern T* g_t;
+void y1_a(T* p, T* q) { g_n = g_t->a; p->x = q->y + q->z; p->a = 1; }
+void y1_b(T* p, T* q) { g_n = g_t->a; float s = q->y + q->z; p->x = s; p->a = 1; }
+void y2_a(T* p, T* q) { g_n = g_t->next->a; p->x = q->y + q->z; p->a = 1; }
+void y2_b(T* p, T* q) { g_n = g_t->next->a; float s = q->y + q->z; p->x = s; p->a = 1; }
+void y3_a(T* p, T* q) { g_n = g_t->next->a; p->x = q->y * g_f; p->a = 1; }
+void y3_b(T* p, T* q) { g_n = g_t->next->a; float s = q->y * g_f; p->x = s; p->a = 1; }
+#define ZF(i) p->f[i] = q->f[i] * k + q->f[i + 1];
+#define ZREST ZF(1) ZF(2) p->a += 2; ZF(3) ZF(4) ZF(5) p->a += 5; ZF(6) ZF(7) ZF(8) p->a += 8; ZF(9) ZF(10) ZF(11) \
+    p->a += 11; ZF(12) ZF(13) ZF(14) p->a += 14; ZF(15) ZF(16) ZF(17) p->a += 17; ZF(18) ZF(19)
+void z1_a(T* p, T* q, float k) { ZF(0) ZREST }
+void z1_b(T* p, T* q, float k) { float s = q->f[0] * k; p->f[0] = s + q->f[1]; ZREST }

@@ -141,7 +141,7 @@ def parse_log(tmp, filt):
             continue
         if filt:
             nm, cls = filt
-            if nm not in cur or (cls and cls not in cur):
+            if not tp.fn_match((nm, cls), cur):
                 continue
         name = cur
         regs = dict(x.split('=') for x in head[3:] if '=' in x)

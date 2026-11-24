@@ -45,6 +45,16 @@ confirms:
                   pairs) reproduces the original's order; every single edge that does is listed. It is a symptom, not
                   always a real edge: on 0x408bf0 / 0x500580 the cause was a missing fp-pseudo entry (a named float
                   local in the original), which delays the x87 chain the same way. vc6_scheduling.md 9.
+  PSEUDO-ORIG / PSEUDO-OURS  (deep5-b) one fp-pseudo entry (0x162: no code, own issue cycle, no reads-memory term)
+                  more between an x87 producer and its consumer (or two more), / one fewer, reproduces the original:
+                  name / un-name that float value (`float a = m + c; m = a;` 0x470190 -> 100). Tried before EDGE-ORIG's
+                  verdict too (the edge is often this symptom).
+  CUT-SHIFT       (deep5-b) re-cutting two consecutive windows of one block -8..+8 entries (and -1 / +1 with a pseudo
+                  entry added / removed in the first) reproduces both; WINDOW-SPLIT then prints the nearest cut.
+  OPERAND-ORDER   (deep5-b) a run of 1..6 entries of one source line moved inside that line, or two adjacent equal-height
+                  entries swapped. Note: commutative operand order is canonicalised by the front end (probes), so the
+                  run is usually inline-helper statements / temporaries sharing the call's line.
+                  UNEXPLAINED also gets a height / latency +-1 hint per node. --also runs these on PRE-ORDER rows.
   UNEXPLAINED     none of the single-step hypotheses reproduces the original's order (printed with the window).
   UNMAPPED        the tool could not map the cluster to scheduler nodes (peephole changes after scheduling, 81-node
                   window splits): read `python tools/schedlog.py UNIT --fn ADDR` by hand.
@@ -357,6 +367,9 @@ def reaching(seq, nodes):
     return out
 
 
+LOOSE_X87 = [False]
+
+
 def reorder(w, seq):
     """What-if: the pre-schedule order is `seq`. Returns a window with the register edges rebuilt for that order
     (memory / barrier edges kept), or None when `seq` changes a value flow or breaks a memory / barrier edge."""
@@ -367,6 +380,9 @@ def reorder(w, seq):
     before = reaching(pre, nodes)
     RW.update(saved)
     after = reaching(seq, nodes)
+    if LOOSE_X87[0]:     # operand-order what-if: x87 stack values are renamed by the evaluation order, not changed
+        before = {k: v for k, v in before.items() if k[1] not in ('r31', 'r32')}
+        after = {k: v for k, v in after.items() if k[1] not in ('r31', 'r32')}
     if saved:           # compare the defining NODE of every read, register names aside
         def strip(d, ren):
             out = {}
@@ -410,7 +426,7 @@ def reorder(w, seq):
         rd, wr = reg_rw(nodes[p])
         for r in rd:
             if r in lastdef:
-                add(lastdef[r], p, 1, 1)
+                add(lastdef[r], p, 1, nodes[lastdef[r]]['lat'] if LOOSE_X87[0] and r in ('r31', 'r32') else 1)
             uses.setdefault(r, []).append(p)
         for r in wr:
             for u in uses.get(r, ()):
@@ -817,12 +833,462 @@ def is_x87(n):
     return any(o['kind'] == 1 and not o['mem'] and any(r in (31, 32) for r in o['regs']) for o in n['srcs'] + n['dsts'])
 
 
+# ------------------------------------------------------------------------------------------------------------------
+# deep5-b what-ifs (2026-11-23): an fp-pseudo entry more / fewer, the window cut elsewhere, operand order inside one
+# statement, and a height / latency hint. All compare the CODE order only (no-code entries 0x162 / 0x8 / 0x1ae are
+# left out on both sides: their place in the target is a guess, see analyse()).
+
+ALSO = [False]   # --also: on PRE-ORDER verdicts, also report the pseudo / operand-order / height what-ifs
+FIRST = [False]  # --first: only the first SCHEDULING cluster of a function
+
+
+def same_code(out, target, nodes):
+    """True when the two orders agree on every node that emits code."""
+    def f(s):
+        return [p for p in s if p in nodes and nodes[p]['op'] not in PSEUDO]
+    return out is not None and f(out) == f(target)
+
+
+def _formula_heights(nodes, edges):
+    succ = {}
+    for e in edges:
+        if e[0] in nodes and e[1] in nodes:
+            succ.setdefault(e[0], []).append((e[1], e[3]))
+    memo = {}
+
+    def h(p):
+        if p not in memo:
+            memo[p] = 1
+            memo[p] = max([h(x) + lat for x, lat in succ.get(p, ())] + [0]) + 1
+        return memo[p]
+    return {p: h(p) for p in nodes}
+
+
+def rebuilt(old_nodes, old_edges, nodes, edges, order, before=None):
+    """A window from patched nodes / edges: logged heights + (formula height after - before), priorities likewise; new
+    nodes (absent from old_nodes) get the formula height on top of their successors' patched heights."""
+    if before is None:
+        before = _formula_heights(old_nodes, old_edges)
+    after = _formula_heights(nodes, edges)
+    for p, n in nodes.items():
+        if p in old_nodes:
+            d = after[p] - before[p]
+            n['height'] = old_nodes[p]['height'] + d
+            n['pri'] = old_nodes[p]['pri'] + (d << 13)
+    succ = {}
+    for e in edges:
+        if e[0] in nodes and e[1] in nodes:
+            succ.setdefault(e[0], []).append((e[1], e[3]))
+    for p in sorted((p for p in nodes if p not in old_nodes), key=lambda q: -order.index(q)):
+        n = nodes[p]
+        n['height'] = max([nodes[x]['height'] + lat for x, lat in succ.get(p, ())] + [0]) + 1
+        n['pri'] = (n['height'] << 13) + ((n['f3a'] & 1) << 16) + (((n['f3a'] >> 1) & 1 and n['fp']) << 16)
+    for k, p in enumerate(order):
+        nodes[p]['order'] = k
+    return dict(nodes=nodes, edges=edges, picks=list(order), fn=None)
+
+
+def _r31(o):
+    return dict(kind=1, regs=[31], mem=None, alias=None, sym=None, imm=None, text='r31')
+
+
+def x87_links(w):
+    """(x, y, latency): y reads the x87 stack top that x writes (def-use edge), neither a pseudo entry."""
+    nodes = w['nodes']
+    out = []
+    for (f, to, fl, lat, f16) in w['edges']:
+        if not (fl & 1) or f not in nodes or to not in nodes:
+            continue
+        if nodes[f]['op'] in PSEUDO or nodes[to]['op'] in PSEUDO:
+            continue
+        if 'r31' in reg_rw(nodes[f])[1] and 'r31' in reg_rw(nodes[to])[0]:
+            out.append((f, to, lat))
+    return out
+
+
+def insert_pseudo(w, x, y, after=None):
+    """What-if: an fp-pseudo entry (opcode 0x162: no code, no reads-memory term, one issue cycle of its own) between x87
+    producer x and its consumer y, placed right after `after` (default x) in the pre-schedule order. c2's own pseudo
+    entries look exactly so (probe: x -> P at x's latency, P -> y at 0, x -> y keeps the use-def part)."""
+    import copy
+    nodes = copy.deepcopy(w['nodes'])
+    P = max(nodes) + 1
+    lat = w['nodes'][x]['lat']             # probe g4: x -> P carries x's own latency (an fstp consumer adds 1, P does not)
+    edges = []
+    for e in w['edges']:
+        if e[0] == x and e[1] == y:
+            if e[2] & ~1:
+                edges.append((x, y, e[2] & ~1, 0, e[4]))
+        else:
+            edges.append(e)
+    edges += [(x, P, 7, lat, 0), (P, y, 7, 0, 0)]
+    nodes[P] = dict(ptr=P, instr=0, npred=0, outdeg=0, pri=0, cur=0, ready=0, height=0, order=0, lat=0, f39=0x40, f3a=0,
+                    op=0x162, kind=nodes[y]['kind'], fp=True, line=nodes[y]['line'], cycle=0,
+                    srcs=[_r31(0)], dsts=[_r31(0)])
+    pre = sorted(w['picks'], key=lambda p: w['nodes'][p]['order'])
+    pre.insert(pre.index(after if after is not None else x) + 1, P)
+    w2 = rebuilt(w['nodes'], w['edges'], nodes, edges, pre)
+    w2['fn'] = w.get('fn')
+    return w2, P
+
+
+def remove_pseudo(w, P):
+    """What-if: the fp-pseudo entry P is not there (its x87 producer feeds the consumer directly)."""
+    import copy
+    nodes = copy.deepcopy(w['nodes'])
+    ins = [e for e in w['edges'] if e[1] == P and e[2] & 1 and e[0] in nodes]
+    outs = [e for e in w['edges'] if e[0] == P and e[2] & 1 and e[1] in nodes]
+    edges = [e for e in w['edges'] if P not in (e[0], e[1])]
+    have = {(e[0], e[1]): k for k, e in enumerate(edges)}
+    for a in ins:
+        for b in outs:
+            # an x87 store consuming a real producer waits one cycle more (probe y1: fadd -> fstp 4, fadd -> P 3)
+            lat = max(a[3] + b[3], nodes[a[0]]['lat'] + (1 if nodes[b[1]]['op'] in (0x62, 0x63) else 0))
+            k = have.get((a[0], b[1]))
+            if k is None:
+                edges.append((a[0], b[1], 7, lat, 0))
+            else:
+                e = edges[k]
+                edges[k] = (e[0], e[1], e[2] | 7, max(e[3], lat), e[4])
+    del nodes[P]
+    pre = [p for p in sorted(w['picks'], key=lambda q: w['nodes'][q]['order']) if p != P]
+    old = {p: n for p, n in w['nodes'].items()}
+    w2 = rebuilt(old, w['edges'], nodes, edges, pre)
+    w2['fn'] = w.get('fn')
+    return w2
+
+
+def pseudo_search(w, target, t, budget=40.0):
+    """-> (verdict, text) when one pseudo entry more (PSEUDO-ORIG) / fewer (PSEUDO-OURS), or two more, reproduces the
+    original's code order."""
+    import time
+    nodes = w['nodes']
+    t0 = time.time()
+    links = x87_links(w)
+    pre = sorted(w['picks'], key=lambda p: nodes[p]['order'])
+    hits = []
+    for (x, y, lat) in links:
+        spots = [x] + ([pre[pre.index(y) - 1]] if pre.index(y) - 1 != pre.index(x) else [])
+        for sp in spots:
+            w2, P = insert_pseudo(w, x, y, sp)
+            if same_code(ss.replay(w2, t), target, w2['nodes']):
+                hits.append((x, y, sp))
+                break
+    if hits:
+        x, y, sp = hits[0]
+        return 'PSEUDO-ORIG', ('one fp-pseudo entry more between `%s` (line %d) and its x87 consumer `%s` (line %d)%s '
+                               'reproduces the original\'s order: the original names the value `%s` produces (a float '
+                               'local / inline accessor returning it, vc6_scheduling 8.4, 9) [%d insert position(s) do: %s]' % (
+                                   ntext(nodes[x]), nodes[x]['line'], ntext(nodes[y]), nodes[y]['line'],
+                                   '' if sp == x else ' (placed right before the consumer)', ntext(nodes[x]), len(hits),
+                                   ', '.join('%d->%d' % (pre.index(a), pre.index(b)) for a, b, _ in hits[:12])))
+    gone = []
+    for P in [p for p in pre if nodes[p]['op'] == 0x162]:
+        w2 = remove_pseudo(w, P)
+        if same_code(ss.replay(w2, t), target, w2['nodes']):
+            gone.append(P)
+    if gone:
+        P = gone[0]
+        prv = [e[0] for e in w['edges'] if e[1] == P and e[2] & 1 and e[0] in nodes]
+        return 'PSEUDO-OURS', ('without our fp-pseudo entry at pre-schedule index %d (after `%s`, line %d) the replay gives '
+                               'the original\'s order: ours names a float value the original computes in place (remove '
+                               'the float local / inline accessor) [%d entries do]' % (
+                                   pre.index(P), ntext(nodes[prv[0]]) if prv else '?', nodes[P]['line'], len(gone)))
+    if len(links) <= 40:
+        import itertools
+        for (a, b) in itertools.combinations(links, 2):
+            w2, P = insert_pseudo(w, a[0], a[1])
+            # the second link's ends are unchanged ptrs; its x -> y edge is still there
+            w3, P2 = insert_pseudo(w2, b[0], b[1])
+            if same_code(ss.replay(w3, t), target, w3['nodes']):
+                return 'PSEUDO-ORIG', ('two fp-pseudo entries more, after `%s` (line %d) and after `%s` (line %d), reproduce '
+                                       'the original\'s order (name both values as float locals)' % (
+                                           ntext(nodes[a[0]]), nodes[a[0]]['line'], ntext(nodes[b[0]]), nodes[b[0]]['line']))
+            if time.time() - t0 > budget:
+                break
+    return None
+
+
+def swap_search(w, target, t, budget=40.0):
+    LOOSE_X87[0] = True
+    try:
+        return _swap_search(w, target, t, budget)
+    finally:
+        LOOSE_X87[0] = False
+
+
+def _swap_search(w, target, t, budget=40.0):
+    """Operand order inside one statement: move a run of 1..6 consecutive pre-schedule entries of ONE source line to
+    another place inside that line's entries, and swap two adjacent entries of equal height (any lines). Exact replay
+    when no edge is inverted, else the rebuilt-register-edge what-if (try_order). -> (verdict, text) or None."""
+    import time
+    nodes = w['nodes']
+    pre = sorted(w['picks'], key=lambda p: nodes[p]['order'])
+    t0 = time.time()
+    spans = []
+    k = 0
+    while k < len(pre):
+        j = k
+        while j + 1 < len(pre) and nodes[pre[j + 1]]['line'] == nodes[pre[k]]['line']:
+            j += 1
+        if j > k and nodes[pre[k]]['line']:
+            spans.append((k, j))
+        k = j + 1
+    for (a, b) in spans:
+        for L in range(1, 7):
+            for i in range(a, b + 2 - L):
+                seg = pre[i:i + L]
+                rest = pre[:i] + pre[i + L:]
+                for ins in range(a, b + 2 - L):
+                    if ins == i:
+                        continue
+                    seq = rest[:ins] + seg + rest[ins:]
+                    if same_code(try_order(w, seq, t), target, nodes):
+                        return 'OPERAND-ORDER', (
+                            'inside source line %d: %s `%s`%s %s `%s` in the pre-schedule order reproduces the original\'s '
+                            'order: the operands / sub-expressions of that statement are evaluated in another order in '
+                            'the original' % (nodes[seg[0]]['line'], 'moving' if L == 1 else 'moving the %d entries from' % L,
+                                              ntext(nodes[seg[0]]), '' if L == 1 else ' on', 'BEFORE' if ins < i else 'AFTER',
+                                              ntext(nodes[rest[ins]]) if ins < i else ntext(nodes[rest[ins - 1]])))
+                if time.time() - t0 > budget:
+                    return None
+    for k in range(len(pre) - 1):
+        a, b = pre[k], pre[k + 1]
+        if nodes[a]['height'] != nodes[b]['height'] or nodes[a]['line'] == nodes[b]['line']:
+            continue
+        seq = pre[:k] + [b, a] + pre[k + 2:]
+        if same_code(try_order(w, seq, t), target, nodes):
+            return 'OPERAND-ORDER', ('swapping the adjacent equal-height entries `%s` (line %d) and `%s` (line %d) in the '
+                                     'pre-schedule order reproduces the original\'s order (a tie broken by pre-schedule '
+                                     'index; the two come from different statements: statement / evaluation order)' % (
+                                         ntext(nodes[a]), nodes[a]['line'], ntext(nodes[b]), nodes[b]['line']))
+    return None
+
+
+def height_hints(w, target, t):
+    """(d) hint only: which single node with height +-1 (priority), or with all its outgoing latencies +-1, gives the
+    original's order. -> list of strings."""
+    import copy
+    nodes = w['nodes']
+    pre = sorted(w['picks'], key=lambda p: nodes[p]['order'])
+    out = []
+    for p in pre:
+        if nodes[p]['op'] in PSEUDO:
+            continue
+        for d in (1, -1):
+            w2 = dict(w)
+            w2['nodes'] = copy.deepcopy(nodes)
+            w2['nodes'][p]['pri'] += d << 13
+            if same_code(ss.replay(w2, t), target, nodes):
+                out.append('height %+d on `%s` (pre %d, line %d)' % (d, ntext(nodes[p]), pre.index(p), nodes[p]['line']))
+        for d in (1, -1):
+            edges = [(e[0], e[1], e[2], max(0, e[3] + d), e[4]) if e[0] == p and e[1] in nodes else e for e in w['edges']]
+            if edges == w['edges']:
+                continue
+            w2 = rebuilt(nodes, w['edges'], copy.deepcopy(nodes), edges, pre)
+            if same_code(ss.replay(w2, t), target, nodes):
+                out.append('latency %+d on the edges out of `%s` (pre %d, line %d)' % (
+                    d, ntext(nodes[p]), pre.index(p), nodes[p]['line']))
+    return out
+
+
+def more_whatifs(w, target, t):
+    """deep5-b what-ifs in order: fp-pseudo entry, operand order. -> (verdict, text) or None."""
+    if same_code(w['picks'], target, w['nodes']):
+        return 'ARTEFACT', ('the original\'s code order equals ours in this window; only the guessed place of a no-code '
+                            'entry (fp-pseudo / flags-kill) differs')
+    return pseudo_search(w, target, t) or swap_search(w, target, t)
+
+
+# ---------------------------------------------------------------- window cut what-if (two consecutive windows)
+
+def mem_sig(o):
+    m = o['mem']
+    if m[0] == 'ind':
+        return ('i', o['alias'])
+    return ('s', m[1])
+
+
+def mem_table(wins, fn):
+    """class pairs (signature of the earlier access, of the later, earlier writes?, later writes?) that c2 gave a memory
+    edge in the logged windows of the function (no barrier between). Used for edges the cut what-if must invent."""
+    pos = set()
+    for w in wins:
+        if w.get('fn') != fn:
+            continue
+        nodes = w['nodes']
+        for (f, to, fl, lat, f16) in w['edges']:
+            if f in nodes and to in nodes and fl & 0xe0:
+                for a in nodes[f]['srcs'] + nodes[f]['dsts']:
+                    for b in nodes[to]['srcs'] + nodes[to]['dsts']:
+                        if a['mem'] and b['mem']:
+                            pos.add((mem_sig(a), mem_sig(b)))
+    return pos
+
+
+def may_alias(a, b, table):
+    sa, sb = mem_sig(a), mem_sig(b)
+    if (sa, sb) in table or (sb, sa) in table:
+        return True
+    if sa[0] == 's' and sb[0] == 's':
+        return sa[1] == sb[1]
+    if sa[0] == 'i' and sb[0] == 'i':
+        return sa[1] == sb[1] or 1 in (sa[1], sb[1])
+    return True                                   # named symbol vs indirect: assume may alias
+
+
+def uses_in_address(n, r):
+    return any(o['mem'] and r in [node_reg(x) or 'r%d' % x for x in o['regs']] for o in n['srcs'] + n['dsts'])
+
+
+def cross_edges(nodes, seq, group, table):
+    """Register / memory / barrier edges between nodes of `seq` (one new window, in pre-schedule order) that came from
+    different logged windows (group[p] = old window). Built the way FUN_107396f6 does (vc6_scheduling 2, 6, 9)."""
+    out = {}
+
+    def add(f, to, bit, lat):
+        if group[f] == group[to] or f == to:
+            return
+        fl, l0 = out.get((f, to), (0, 0))
+        out[(f, to)] = (fl | bit, max(l0, lat))
+    lastdef, uses = {}, {}
+    loads, stores = [], []
+    for p in seq:
+        n = nodes[p]
+        rd, wr = reg_rw(n)
+        for r in rd:
+            if r in lastdef:
+                d = lastdef[r]
+                add(d, p, 1, nodes[d]['lat'] + (1 if uses_in_address(n, r) else 0))
+            uses.setdefault(r, []).append(p)
+        for r in wr:
+            # an x87 store before the next x87 push: latency 1 (probe f1: fstp -> fld use-def+def-def at 1)
+            x1 = lambda q: 1 if r == 'r31' and nodes[q]['op'] in (0x62, 0x63) else 0     # noqa: E731
+            for u in uses.get(r, ()):
+                add(u, p, 2, x1(u))
+            if r in lastdef:
+                add(lastdef[r], p, 4, x1(lastdef[r]))
+            lastdef[r] = p
+            uses[r] = []
+        mr = [o for o in n['srcs'] if o['mem']]
+        mw = [o for o in n['dsts'] if o['mem']]
+        for o in mr:
+            for (q, qo) in stores:
+                if may_alias(qo, o, table):
+                    add(q, p, 0x20, 0)
+        for o in mw:
+            for (q, qo) in stores:
+                if may_alias(qo, o, table):
+                    add(q, p, 0x80, 0)
+            for (q, qo) in loads:
+                if may_alias(qo, o, table):
+                    add(q, p, 0x40, 0)
+        loads += [(p, o) for o in mr]
+        stores += [(p, o) for o in mw]
+        if n['f3a'] & 8:
+            lastdef, uses, loads, stores = {}, {}, [], []
+    return [(f, to, fl, lat, 0) for (f, to), (fl, lat) in out.items()]
+
+
+def cut_windows(wA, wB, k, table):
+    """What-if: the cut between consecutive windows A and B of one block falls k entries later (k > 0: B's first k
+    entries join A) or earlier (k < 0: A's last -k entries join B). -> (A', B')."""
+    import copy
+    preA = sorted(wA['picks'], key=lambda p: wA['nodes'][p]['order'])
+    preB = sorted(wB['picks'], key=lambda p: wB['nodes'][p]['order'])
+    S = preA + preB
+    cut = len(preA) + k
+    old = dict(wA['nodes'])
+    old.update(wB['nodes'])
+    group = {p: 0 for p in preA}
+    group.update({p: 1 for p in preB})
+    olde = wA['edges'] + wB['edges']
+    before = _formula_heights(wA['nodes'], wA['edges'])
+    before.update(_formula_heights(wB['nodes'], wB['edges']))
+    res = []
+    for seq in (S[:cut], S[cut:]):
+        nodes = {p: copy.deepcopy(old[p]) for p in seq}
+        edges = [e for e in olde if e[0] in nodes and e[1] in nodes]
+        edges += cross_edges(nodes, seq, group, table)
+        # barrier edges: every node without a successor before a barrier node of this window
+        bars = [p for p in seq if nodes[p]['f3a'] & 8]
+        has = set(e[0] for e in edges)
+        for i, p in enumerate(seq):
+            nb = next((q for q in seq[i + 1:] if q in bars), None)
+            if nb is not None and p not in has and group[p] != group[nb]:
+                edges.append((p, nb, 0x80000, 0, 0))
+        oldn = {p: old[p] for p in seq}
+        w2 = rebuilt(oldn, None, nodes, edges, seq, before=before)
+        w2['fn'] = wA.get('fn')
+        res.append(w2)
+    return res
+
+
+CUT_NEAR = [None]    # cut_search: (discordant pairs, cut shift) of the nearest replay, 0 = our own cut
+
+
+def cut_search(wins, wa, joint, t):
+    """Shift the cut between windows wa and wa+1 by -8..+8 (and by -1 / +1 with an fp-pseudo entry inserted / removed in
+    the first window). joint = the original's order of the nodes of both windows. -> (verdict, text) or None."""
+    wA, wB = wins[wa], wins[wa + 1]
+    table = mem_table(wins, wA.get('fn'))
+    allnodes = dict(wA['nodes'])
+    allnodes.update(wB['nodes'])
+    code = lambda s: [p for p in s if p in allnodes and allnodes[p]['op'] not in PSEUDO]     # noqa: E731
+    J = code(joint)
+    d0 = dist(code(wA['picks'] + wB['picks']), J)
+    CUT_NEAR[0] = (d0, 0, d0)
+    for k in sorted([k for k in range(-8, 9) if k], key=abs):
+        if not (0 < len(wA['picks']) + k and k < len(wB['picks'])):
+            continue
+        A2, B2 = cut_windows(wA, wB, k, table)
+        out = ss.replay(A2, t) + ss.replay(B2, t)
+        CUT_NEAR[0] = min(CUT_NEAR[0], (dist(code(out), J), k, d0))
+        if same_code(out, joint, allnodes):
+            return 'CUT-SHIFT', ('with the cut after window %d %d entr%s %s (%s) the replay of both windows gives the '
+                                 'original\'s order: the original\'s block has %d %s entr%s before that point (a float '
+                                 'local / accessor more or fewer: vc6_scheduling 8.4)' % (
+                                     wa, abs(k), 'y' if abs(k) == 1 else 'ies', 'EARLIER' if k < 0 else 'LATER',
+                                     'cut %+d' % k, abs(k), 'more' if k < 0 else 'fewer', 'y' if abs(k) == 1 else 'ies'))
+    # one pseudo entry more in A (the cut moves one earlier), at each x87 link of A
+    A1, B1 = cut_windows(wA, wB, -1, table)
+    for (x, y, lat) in x87_links(A1):
+        A3, P = insert_pseudo(A1, x, y)
+        out = ss.replay(A3, t) + ss.replay(B1, t)
+        if same_code(out, joint, allnodes):
+            return 'CUT-SHIFT', ('one fp-pseudo entry more in window %d, between `%s` (line %d) and `%s` (line %d), with the '
+                                 'cut one entry earlier, reproduces the original\'s order of both windows: name that value '
+                                 'as a float local (vc6_scheduling 8.4)' % (
+                                     wa, ntext(allnodes[x]), allnodes[x]['line'], ntext(allnodes[y]), allnodes[y]['line']))
+    A1, B1 = cut_windows(wA, wB, 1, table)
+    for P in [p for p in A1['picks'] if A1['nodes'][p]['op'] == 0x162]:
+        A3 = remove_pseudo(A1, P)
+        out = ss.replay(A3, t) + ss.replay(B1, t)
+        if same_code(out, joint, allnodes):
+            return 'CUT-SHIFT', ('one fp-pseudo entry FEWER in window %d (line %d) with the cut one entry later reproduces '
+                                 'the original\'s order: remove that float local / accessor' % (wa, allnodes[P]['line']))
+    return None
+
+
 def explain(w, target, cl_nodes, t, verbose=False):
     """explain_steps, then the block-copy chain and the x87 label for what it leaves UNEXPLAINED."""
     verdict, text = explain_steps(w, target, cl_nodes, t, verbose)
+    if ALSO[0] and verdict == 'PRE-ORDER':        # --also: the other inputs that give the same order
+        r = more_whatifs(w, target, t)
+        hh = height_hints(w, target, t)
+        return verdict, text + (' [ALSO %s: %s]' % r if r else ' [ALSO: no pseudo / operand-order what-if]') + \
+            (' [height hint: %s]' % '; '.join(hh[:6]) if hh else '')
+    if verdict == 'EDGE-ORIG':
+        r = more_whatifs(w, target, t)
+        if r and r[0] != 'ARTEFACT':
+            return r[0], r[1] + ' [EDGE-ORIG symptom: ' + text + ']'
+        return verdict, text
     if verdict != 'UNEXPLAINED' or text.startswith('replay does not'):
         return verdict, text
     r = copy_chain(w, target, t)
+    if r:
+        return r
+    r = more_whatifs(w, target, t)
     if r:
         return r
     nodes = w['nodes']
@@ -833,6 +1299,10 @@ def explain(w, target, cl_nodes, t, verbose=False):
                              '(line %d)): the x87 evaluation order differs before the scheduler' % (
                                  len(viol), ntext(nodes[viol[0][0]]), nodes[viol[0][0]]['line'],
                                  ntext(nodes[viol[0][1]]), nodes[viol[0][1]]['line']))
+    hh = height_hints(w, target, t)
+    if hh:
+        text += ' [height hint (no source meaning by itself; an extra dependent instruction below the node raises it): ' + \
+            '; '.join(hh[:6]) + ']'
     return verdict, text
 
 
@@ -1019,6 +1489,8 @@ def analyse(addr, verbose=False, quiet=False):
         return None
     ent, fo, fr, clusters, unit = L
     sch = [c for c in clusters if c['cls'] == 'SCHEDULING']
+    if FIRST[0]:
+        sch = sch[:1]
     res = []
     if not sch:
         return res
@@ -1049,6 +1521,75 @@ def analyse(addr, verbose=False, quiet=False):
         node_va[ref] = va
     o_leaders = set(fo.leaders)
     o_pos = {i.va: k for k, i in enumerate(fo.ins)}
+    r_ins = {i.va: i for i in fr.ins}
+
+    def win_order(wis):
+        """the original's order of the nodes of our windows `wis` (list of (window, node)) and the number of nodes
+        without a partner in the original."""
+        for wi in wis:
+            # complete the pairing inside the window by instruction text (same multiset: reccmp's aligner leaves moved
+            # instructions unpaired outside the cluster's own lines)
+            wva = [node_va.get((wi, p)) for p in wins[wi]['picks']]
+            part = [r2o[v] for v in wva if v is not None and v in r2o and r2o[v] in o_pos]
+            if part:
+                lo, hi = o_pos[min(part)], o_pos[max(part)]
+                used = set(r2o.values())
+                free = [i for i in fo.ins[max(0, lo - 8):hi + 9] if i.va not in used]
+                for v in wva:
+                    if v is None or v in r2o or v not in r_ins:
+                        continue
+                    me = r_ins[v]
+                    for i in free:
+                        if i.mn == me.mn and i.ops == me.ops:
+                            r2o[v] = i.va
+                            free.remove(i)
+                            break
+        # the original's order of our window: sort our nodes by their partner's address in the original
+        keyed, dirty = [], 0
+        last = -1
+        for wi in wis:
+            for p in wins[wi]['picks']:
+                va = node_va.get((wi, p))
+                o = r2o.get(va) if va is not None else None
+                if o is None:
+                    if wins[wi]['nodes'][p]['op'] not in PSEUDO:
+                        dirty += 1
+                        if verbose:
+                            me = r_ins.get(va)
+                            print('   unpartnered: `%s` = %s' % (ntext(wins[wi]['nodes'][p]), 'not in our listing' if me is None
+                                                                 else '0x%x %s %s' % (va, me.mn, me.ops)))
+                    keyed.append((last, 1, len(keyed), (wi, p)))        # stays right behind its predecessor
+                else:
+                    last = o
+                    keyed.append((o, 0, len(keyed), (wi, p)))
+        # unpartnered nodes follow the node they followed in ours
+        order_o = []
+        anchored = {}
+        prev = None
+        for (o, un, k, p) in keyed:
+            if un:
+                anchored.setdefault(prev, []).append(p)
+            else:
+                prev = p
+        for (o, un, k, p) in sorted([x for x in keyed if not x[1]]):
+            order_o.append(p)
+            order_o += anchored.get(p, [])
+        return anchored.get(None, []) + order_o, dirty
+
+    def try_cut(wa, num):
+        """CUT-SHIFT what-if on windows wa, wa + 1 (B's node pointers renamed: c2 reuses node memory per window)."""
+        if wa < 0 or wa + 1 >= len(wins) or wins[wa]['fn'] != wins[wa + 1]['fn'] or len(wins[wa]['picks']) < 81 or \
+                wins[wa]['nodes'][wins[wa]['picks'][-1]]['f3a'] & 8:
+            return None
+        joint, _ = win_order([wa, wa + 1])
+        B = wins[wa + 1]
+        R = 1 << 40
+        wB = dict(B, nodes={p + R: dict(n, ptr=p + R) for p, n in B['nodes'].items()}, picks=[p + R for p in B['picks']],
+                  edges=[(e[0] + R, e[1] + R) + tuple(e[2:]) for e in B['edges']])
+        jt = [p if wi == wa else p + R for wi, p in joint]
+        ws = list(wins)
+        ws[wa + 1] = wB
+        return cut_search(ws, wa, jt, t)
     for c in sch:
         O, R = c['O'], c['R']
         num = c['n'] + 1
@@ -1078,9 +1619,16 @@ def analyse(addr, verbose=False, quiet=False):
         if len(wset) == 2 and wset[1] == wset[0] + 1 and len(wins[wset[0]]['picks']) >= 81 and \
                 wins[wset[0]]['fn'] == wins[wset[1]]['fn'] and \
                 not wins[wset[0]]['nodes'][wins[wset[0]]['picks'][-1]]['f3a'] & 8:
+            r = try_cut(wset[0], num)
+            if r:
+                res.append((num, r[0], r[1]))
+                continue
             res.append((num, 'WINDOW-SPLIT', 'the moved instructions straddle the cut after the 81st entry of our window %d '
                                              '(no label / jump there): the original\'s cut falls elsewhere, so the block has an '
-                                             'entry more or fewer before it' % wset[0]))
+                                             'entry more or fewer before it; no cut shift of -8..+8 (or +-1 with an fp-pseudo '
+                                             'entry) reproduces it%s' % (wset[0], '' if not CUT_NEAR[0] else
+                                             ' (nearest: cut %+d, %d discordant pair(s) left, ours %d)' % (
+                                                 CUT_NEAR[0][1], CUT_NEAR[0][0], CUT_NEAR[0][2]))))
             continue
         if len(set(r[0] for r in refs)) > 1:
             res.append((num, 'CROSS-BARRIER', 'the moved instructions sit in different scheduler windows of ours (label / jump between)'))
@@ -1089,54 +1637,8 @@ def analyse(addr, verbose=False, quiet=False):
         w = wins[wi]
         cl_nodes = [r[1] for r in refs]
         final = w['picks']
-        # complete the pairing inside the window by instruction text (same multiset: reccmp's aligner leaves moved
-        # instructions unpaired outside the cluster's own lines)
-        r_ins = {i.va: i for i in fr.ins}
-        wva = [node_va.get((wi, p)) for p in final]
-        part = [r2o[v] for v in wva if v is not None and v in r2o and r2o[v] in o_pos]
-        if part:
-            lo, hi = o_pos[min(part)], o_pos[max(part)]
-            used = set(r2o.values())
-            free = [i for i in fo.ins[max(0, lo - 8):hi + 9] if i.va not in used]
-            for v in wva:
-                if v is None or v in r2o or v not in r_ins:
-                    continue
-                me = r_ins[v]
-                for i in free:
-                    if i.mn == me.mn and i.ops == me.ops:
-                        r2o[v] = i.va
-                        free.remove(i)
-                        break
-        # the original's order of our window: sort our nodes by their partner's address in the original
-        keyed, dirty = [], 0
-        last = -1
-        for p in final:
-            va = node_va.get((wi, p))
-            o = r2o.get(va) if va is not None else None
-            if o is None:
-                if w['nodes'][p]['op'] not in PSEUDO:
-                    dirty += 1
-                    if verbose:
-                        me = r_ins.get(va)
-                        print('   unpartnered: `%s` = %s' % (ntext(w['nodes'][p]), 'not in our listing' if me is None else
-                                                             '0x%x %s %s' % (va, me.mn, me.ops)))
-                keyed.append((last, 1, len(keyed), p))        # stays right behind its predecessor
-            else:
-                last = o
-                keyed.append((o, 0, len(keyed), p))
-        # unpartnered nodes follow the node they followed in ours
-        order_o = []
-        anchored = {}
-        prev = None
-        for (o, un, k, p) in keyed:
-            if un:
-                anchored.setdefault(prev, []).append(p)
-            else:
-                prev = p
-        for (o, un, k, p) in sorted([x for x in keyed if not x[1]]):
-            order_o.append(p)
-            order_o += anchored.get(p, [])
-        target = anchored.get(None, []) + order_o
+        target, dirty = win_order([wi])
+        target = [p for _, p in target]
         # position check: does any instruction change side of a barrier node (call, jump, block end)?
         def sides(seq):
             out, nb = {}, 0
@@ -1200,6 +1702,10 @@ def analyse(addr, verbose=False, quiet=False):
             continue
         moved = [p for p in final if p in cl_nodes]
         verdict, text = explain(w, target, moved, t, verbose)
+        if verdict in ('UNEXPLAINED', 'EDGE-ORIG'):
+            r = try_cut(wi - 1, num) or try_cut(wi, num)
+            if r:
+                verdict, text = r[0], r[1] + ('' if verdict == 'UNEXPLAINED' else ' [EDGE-ORIG symptom: ' + text + ']')
         if verdict == 'UNEXPLAINED' and wi > 0 and len(wins[wi - 1]['picks']) >= 81 and wins[wi - 1]['fn'] == w['fn'] and                 not wins[wi - 1]['nodes'][wins[wi - 1]['picks'][-1]]['f3a'] & 8:
             pre_ = sorted(final, key=lambda p: w['nodes'][p]['order'])
             if any(p in moved for p in pre_[:3]):
@@ -1291,9 +1797,142 @@ def selftest():
         if tried >= 12:
             break
     print('selftest: dep_search_any recovered a dropped dependence in %d/%d probe windows' % (rec, tried))
-    good = rc == 0 and n > 0 and ok == n and tried > 0 and rec == tried
+    good4 = selftest_deep5b(wins, byfn, t)
+    good = rc == 0 and n > 0 and ok == n and tried > 0 and rec == tried and good4
     print('schedwhy selftest: %s' % ('PASS' if good else 'FAIL'))
     return 0 if good else 1
+
+
+def _ptxt(n):
+    return re.sub(r'\b(eax|ecx|edx|ebx|esi|edi|ebp)\b', 'R', sl.node_text(n))
+
+
+def _code_pre(ws):
+    return [(w, p) for w in ws for p in sorted(w['picks'], key=lambda q: w['nodes'][q]['order'])
+            if w['nodes'][p]['op'] not in PSEUDO]
+
+
+def _code_issue(ws):
+    return [(w, p) for w in ws for p in w['picks'] if w['nodes'][p]['op'] not in PSEUDO]
+
+
+def _b2a(A, B):
+    """code node of B -> code node of A with the same register-blind text (k-th to k-th in pre-schedule order)."""
+    ca, cb = _code_pre(A), _code_pre(B)
+    if sorted(_ptxt(w['nodes'][p]) for w, p in ca) != sorted(_ptxt(w['nodes'][p]) for w, p in cb):
+        return None
+    pool = {}
+    for w, p in ca:
+        pool.setdefault(_ptxt(w['nodes'][p]), []).append(p)
+    return {p: pool[_ptxt(w['nodes'][p])].pop(0) for w, p in cb}
+
+
+def _renamed(ws):
+    out = []
+    for i, w in enumerate(ws):
+        d = i << 40
+        out.append(dict(w, nodes={p + d: dict(n, ptr=p + d) for p, n in w['nodes'].items()},
+                        picks=[p + d for p in w['picks']], edges=[(e[0] + d, e[1] + d) + tuple(e[2:]) for e in w['edges']]))
+    return out
+
+
+def selftest_deep5b(wins, byfn0, t):
+    """Part 4 (deep5-b): the new what-ifs PREDICT real builds of probe pairs in tools/schedprobe.cpp."""
+    byfn = {}
+    for w in wins:
+        m = re.search(r'\?([xyz]\d+_[ab])@', w['fn'])
+        if m:
+            byfn.setdefault(m.group(1), []).append(w)
+    fails = 0
+    # 4a fp-pseudo entry: insert (a -> b) and remove (b -> a)
+    np_ = 0
+    for name in sorted(k for k in byfn if k.startswith('y') and k.endswith('_a')):
+        A, B = byfn[name][:1], byfn[name[:-1] + 'b'][:1]
+        m = _b2a(A, B)
+        if m is None:
+            print('selftest pseudo %s: not comparable' % name[:-2])
+            fails += 1
+            continue
+        real_b = [m[p] for w, p in _code_issue(B)]
+        if real_b == [p for w, p in _code_issue(A)]:
+            print('selftest pseudo %s: order unchanged by the named float (no test)' % name[:-2])
+            continue
+        inv = {v: k for k, v in m.items()}
+        real_a = [inv[p] for w, p in _code_issue(A)]
+        r1 = pseudo_search(A[0], real_b, t)
+        r2 = pseudo_search(B[0], real_a, t)
+        ok1 = bool(r1) and r1[0] == 'PSEUDO-ORIG'
+        ok2 = bool(r2) and r2[0] == 'PSEUDO-OURS'
+        np_ += 1
+        fails += (not ok1) + (not ok2)
+        print('selftest pseudo %s: insert %s, remove %s' % (name[:-2], 'predicted' if ok1 else 'MISSED (%s)' % (r1,),
+                                                           'predicted' if ok2 else 'MISSED (%s)' % (r2,)))
+    if np_ == 0:
+        fails += 1
+    # 4b window cut: _a's two windows re-cut one entry earlier (+ the pseudo entry in the first) = _b's two windows:
+    # same nodes in each window, same heights, same issue order
+    for name in sorted(k for k in byfn if k.startswith('z') and k.endswith('_a')):
+        A, B = _renamed(byfn[name]), _renamed(byfn[name[:-1] + 'b'])
+        if len(A) != 2 or len(B) != 2 or len(A[0]['picks']) < 81:
+            print('selftest cut %s: windows %s / %s, not the probe shape' % (
+                name[:-2], [len(w['picks']) for w in A], [len(w['picks']) for w in B]))
+            fails += 1
+            continue
+        A1, B1 = cut_windows(A[0], A[1], -1, mem_table(A, A[0]['fn']))
+        hit = None
+        for (x, y, lat) in x87_links(A1):
+            A2, P = insert_pseudo(A1, x, y)
+            got = [_ptxt(A2['nodes'][p]) + ' h%d' % A2['nodes'][p]['height'] for p in ss.replay(A2, t)
+                   if A2['nodes'][p]['op'] not in PSEUDO]
+            want = [_ptxt(B[0]['nodes'][p]) + ' h%d' % B[0]['nodes'][p]['height'] for p in B[0]['picks']
+                    if B[0]['nodes'][p]['op'] not in PSEUDO]
+            if got == want:
+                hit = x
+                break
+        got1 = [_ptxt(B1['nodes'][p]) + ' h%d' % B1['nodes'][p]['height'] for p in ss.replay(B1, t)
+                if B1['nodes'][p]['op'] not in PSEUDO]
+        want1 = [_ptxt(B[1]['nodes'][p]) + ' h%d' % B[1]['nodes'][p]['height'] for p in B[1]['picks']
+                 if B[1]['nodes'][p]['op'] not in PSEUDO]
+        ok = hit is not None and got1 == want1
+        fails += not ok
+        print('selftest cut %s: first window (cut -1 + pseudo) %s, second window (moved entry + rebuilt edges) %s' % (
+            name[:-2], 'rebuilt exactly' if hit is not None else 'MISSED', 'rebuilt exactly' if got1 == want1 else
+            'MISSED: %s' % [(a, b) for a, b in zip(got1, want1) if a != b][:3]))
+    # 4c operand order (a run of entries of one source line moved): the x-pairs are one-line functions
+    hits = tried = 0
+    for name in sorted(k for k in byfn if k.startswith('x') and k.endswith('_a')):
+        A, B = byfn[name][:1], byfn[name[:-1] + 'b'][:1]
+        m = _b2a(A, B)
+        if m is None:
+            continue
+        real_b = [m[p] for w, p in _code_issue(B)]
+        if real_b == [p for w, p in _code_issue(A)]:
+            continue
+        tried += 1
+        r = swap_search(A[0], real_b, t)
+        hits += bool(r) and r[0] == 'OPERAND-ORDER'
+    print('selftest: OPERAND-ORDER (run of one line moved) predicted %d/%d probe pairs whose order differs' % (hits, tried))
+    fails += tried == 0 or hits == 0
+    # 4d height hint: a +1 height on one node changes the replay; the hint search must name that node
+    hh = ht = 0
+    import copy
+    for name in sorted(k for k in byfn if k.startswith('x')):
+        w = byfn[name][0]
+        base = ss.replay(w, t)
+        pre = sorted(w['picks'], key=lambda q: w['nodes'][q]['order'])
+        for k, p in enumerate(pre):
+            w2 = dict(w, nodes=copy.deepcopy(w['nodes']))
+            w2['nodes'][p]['pri'] += 1 << 13
+            got = ss.replay(w2, t)
+            if not same_code(base, got, w['nodes']):
+                ht += 1
+                hh += any(h.startswith('height +1 on `%s` (pre %d,' % (ntext(w['nodes'][p]), k))
+                          for h in height_hints(w, got, t))
+                break
+    print('selftest: height hint named the bumped node in %d/%d probe windows' % (hh, ht))
+    fails += ht == 0 or hh != ht
+    print('selftest part 4 (deep5-b what-ifs): %s' % ('PASS' if not fails else 'FAIL (%d)' % fails))
+    return not fails
 
 
 LEVER = {
@@ -1314,13 +1953,20 @@ LEVER = {
     'COPY-CHAIN-OURS': 'ours chains a struct copy the original does not (Q24 reversed); naming the pointer is NOT proven',
     'WINDOW-SPLIT': 'the 81-entry window cut falls elsewhere (vc6_scheduling.md 8); no source lever found (UNVERIFIED)',
     'X87-ORDER': 'x87 evaluation order, upstream of the scheduler (operand order rules; notes/workers/cx10.md)',
+    'PSEUDO-ORIG': 'the original has one fp-pseudo entry more in an x87 chain: name the value the reported instruction '
+                   'produces as a float local / inline accessor; try each sub-expression with fscore (vc6_scheduling 8.4, 9)',
+    'PSEUDO-OURS': 'ours has an fp-pseudo entry the original lacks: write the named float value in place',
+    'CUT-SHIFT': 'the 81-entry window cut falls k entries elsewhere: add (cut earlier) / remove (cut later) float locals '
+                 'or accessors BEFORE the cut (vc6_scheduling 8.4)',
+    'OPERAND-ORDER': 'evaluation order inside one statement (operand / sub-expression order) or a height tie between two '
+                     'statements: operand order, temporaries, compound assignment, member vs local operand',
     'UNEXPLAINED': 'no single-step hypothesis; read the window (tools/schedlog.py)',
     'UNMAPPED': 'read the window by hand (tools/schedlog.py)',
     'ARTEFACT': 'not a scheduling difference',
 }
 
 
-ACTIONABLE = ('COPY-CHAIN-ORIG', 'COPY-CHAIN-OURS', 'PRE-ORDER', 'ALIAS-ORIG', 'ALIAS-OURS', 'EDGE-ORIG', 'REGISTER+PRE-ORDER', 'FALSE-DEP-OURS', 'REGISTER',
+ACTIONABLE = ('COPY-CHAIN-ORIG', 'COPY-CHAIN-OURS', 'PSEUDO-ORIG', 'PSEUDO-OURS', 'CUT-SHIFT', 'OPERAND-ORDER', 'PRE-ORDER', 'ALIAS-ORIG', 'ALIAS-OURS', 'EDGE-ORIG', 'REGISTER+PRE-ORDER', 'FALSE-DEP-OURS', 'REGISTER',
               'CROSS-BARRIER', 'CROSS-BARRIER?', 'X87-ORDER', 'WINDOW-SPLIT', 'KNOCK-ON', 'UNEXPLAINED', 'UNMAPPED', 'ARTEFACT')
 
 
@@ -1398,7 +2044,12 @@ def main():
                                     'classes, sole_class, name, ...): analyse every row whose sole_class is instruction '
                                     'scheduling and write a hint table')
     ap.add_argument('--out', help='--batch output file (default notes/schedhints.md of the shared checkout)')
+    ap.add_argument('--also', action='store_true', help='on PRE-ORDER verdicts also run the fp-pseudo / operand-order / '
+                                                        'height what-ifs (other inputs that give the same order)')
+    ap.add_argument('--first', action='store_true', help='only the first SCHEDULING cluster of each function')
     a = ap.parse_args()
+    ALSO[0] = a.also
+    FIRST[0] = a.first
     if a.selftest:
         return selftest()
     if a.batch:
