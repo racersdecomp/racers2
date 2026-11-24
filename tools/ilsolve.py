@@ -2358,6 +2358,8 @@ def e23_chain(ctx):
         if not (same or viab):
             continue
         k1 = set(p[2] for k in range(b1, v1) for p in toks[k].keys())
+        if same and any(p[2] in k1 for k in range(v1, e1 - 2) for p in toks[k].keys()):
+            continue        # `b = b + 1; a = b + 1;` is not `a = b = b + 1`
         reads_b = any(p[2] in k1 for k in range(b2, v2) for p in toks[k].keys())
         cls = 'legal'
         if reads_b or (memtgt(b1, v1) and (memtgt(b2, v2) or any(toks[k].op in LOADS for k in range(v1, e1 - 2)))):
@@ -2386,7 +2388,9 @@ def e23_chain(ctx):
         k1 = set(p[2] for k in range(i1, vs) for p in toks[k].keys())
         cls = 'nh' if any(p[2] in k1 for k in range(b, i1) for p in toks[k].keys()) or \
             (memtgt(i1, vs) and memtgt(b, i1)) else 'legal'
-        vals = [('copy of the value', c)]
+        # the value reads b: only `b = c; a = b;` keeps the meaning
+        reads_b1 = any(p[2] in k1 for k in range(vs, e - 3) for p in toks[k].keys())
+        vals = [] if reads_b1 else [('copy of the value', c)]
         if not memtgt(i1, vs):
             vals.append(('read of the first target', t1 + bytes([0x30]) + op32[1:]))
         for what, v in vals:
@@ -2425,8 +2429,8 @@ def _safe_operand(fn, lo, hi):
         op = toks[k].op
         if op == PRAGMA:
             continue
-        if op not in PURE and op not in CMPOPS:
-            return 'nh'
+        if op not in PURE and op not in CMPOPS or op in (0x05, 0x06):
+            return 'nh'         # also / and %: the other operand may guard a zero divisor
         if op == 0x30:
             pv = k - 1
             if toks[pv].op == SYM:
@@ -2510,6 +2514,12 @@ def e25_commute(ctx):
                 continue
             hasc = lambda lo, hi: any(toks[q].op in SIDE or toks[q].op == 0x3e for q in range(lo, hi))  # noqa
             cl, cr = hasc(ls, rs), hasc(rs, i)
+            # a memory read on the other side of a call: the call may change it
+            def own(k):      # a local or parameter whose address is not taken: a call cannot change it
+                r = fn.rec.get(k)
+                return r is not None and r.kind == 1 and not r.f.get('flags', 0) & 0x2000
+            memrd = lambda lo, hi: any(toks[q].op in LOADS and not (toks[q - 1].op == SYM and toks[q - 1].keys() and  # noqa
+                                       own(toks[q - 1].keys()[0][2])) for q in range(lo, hi))
             if op not in (0x0c, 0x0d) and not (cl or cr):
                 continue        # E6 commute covers it
             A = fn.ex[toks[ls].off:toks[rs].off]
@@ -2521,8 +2531,9 @@ def e25_commute(ctx):
                 continue
             seen.add(ex)
             ln = fn.line(i)
+            nh = (cl and cr) or (cl and memrd(rs, i)) or (cr and memrd(ls, rs))
             out.append(Edit('commute+', {'line': ln, 'op': op}, 'line %d (`%s`): operands of %s exchanged' % (
-                ln, ctx.srcline(ln), SRCOP.get(op, 'op%x' % op)), 'nh' if (cl and cr) else 'legal', ex, fn.sy))
+                ln, ctx.srcline(ln), SRCOP.get(op, 'op%x' % op)), 'nh' if nh else 'legal', ex, fn.sy))
     return out
 
 
@@ -2566,6 +2577,7 @@ KPRI = {'merge*': 0, 'merge': 0, 'dupread': 1, 'reuse': 1, 'name': 1, 'unname': 
         'caseswap': 2, 'caseshare': 2, 'casedup': 2, 'paramcopy': 1,
         'callinto': 1, 'nameinto': 1, 'stmtperm': 3, 'movecall': 3, 'keyswap': 2, 'declinit': 3, 'chain': 2,
         'unchain': 2, 'condswap': 2, 'commute+': 4}
+KPRI['keyswap'] = 4     # changes code often, gained on no order row (deep3-d passes 1/2): after the structural kinds
 
 
 # ============================================================================================ unit / runner
@@ -2860,6 +2872,10 @@ class Solver:
             frontier = [(r[0], r[1], r[2].ex, r[2].sy, r[2].fresh) for r in nxt + div + same]
             if not frontier:
                 break
+        if not res['hit'] and res.get('hits_before'):
+            # the deeper look found nothing cleaner (or ran out of budget): keep the best earlier hit
+            res['hit'] = res['best_path'] = res['hits_before'][0][1]
+            res['best'] = 100.0
         res['secs'] = time.time() - t0
         if res['hit'] and not a.no_targets:
             self.write_target(U, frec, res)
@@ -3043,7 +3059,10 @@ SELFTEST = [('displaytexture.cpp', '0x4d8950', 'b7d6c1d2', {'E1'}),
             ('hulltriangle.cpp', '0x50bea0', 'b7d6c1d2', {'E12'}),
             ('corkscrew.cpp', '0x485160', '5f107520', {'E14'}),
             ('occlusion.cpp', '0x4d3a60', '5f107520', {'E15'}),
-            ('netsession.cpp', '0x4b1fa0', 'b70decee', {'E16', 'E20'}),    # caseswap + callinto (deep3-d)
+            # caseswap + the atol result named: callinto (E20) while HEAD kept the old `value = 0;` store in case
+            # 4/5; since that store became `continue;` (deep4) the hit is caseswap + callname (E13). E20 itself is
+            # covered only by deep3-d's shape checks (notes/workers/deep3-d.md), not by this row.
+            ('netsession.cpp', '0x4b1fa0', 'b70decee', {'E16'}),
             ('spline.cpp', '0x4d1390', None, {'E11'})]      # None: HEAD's source (not landed; skipped once at 100)
 SELFTEST_QUICK = [SELFTEST[1]]
 
