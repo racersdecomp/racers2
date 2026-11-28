@@ -40,7 +40,8 @@ with string references annotated; `... xref 0x549b7c` finds code referencing an 
 - The game was built with VC6 SP5 (cl 12.00.8804, back end 12.00.8966, SP5 CRT). `tools/env.sh` uses
   `tools/msvc600-sp5` when present: the portable VC6 with the SP5 `VC98\BIN`, `LIB` and `INCLUDE` files
   copied over it, and SP5's `OS\SYSTEM\MSVCEP.DLL` installed as `VC98\Bin\C2.DLL`. Do not add the
-  Processor Pack back end. Compiler version and optimisation flags have been ruled out as the cause
+  Processor Pack back end (only libogg was built with it; those two objects are committed prebuilt, see
+  `third_party/xiph/ogg/prebuilt/README.md`). Compiler version and optimisation flags have been ruled out as the cause
   of near-misses, so a diff means the source shape is still wrong.
 - Never add original game data, the exe, string dumps or raw Ghidra output to the repo.
 

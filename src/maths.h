@@ -103,6 +103,15 @@ inline Vector FUN_inline_Vec3(float p_x, float p_y, float p_z)
 // arguments, and FUN_004a5500 copies the xyz parts as a unit.
 // SIZE 0x10
 struct Quaternion : public Vector {
+	// match-only: stands in for PS2 Quaternion::Quaternion(const Vector&, float); declaring real
+	// constructors on Quaternion (plus the default one they force) moved 17 functions/vtables off 100%.
+	void FUN_inline_Set(const Vector& p_v, float p_w)
+	{
+		m_w = p_w;
+		m_x = p_v.m_x;
+		m_y = p_v.m_y;
+		m_z = p_v.m_z;
+	}
 	// Component-wise sum (inline; cMobilePhysics::StandardUpdatePhysics adds its two rotation increments with it).
 	Quaternion& FUN_inline_Add(const Quaternion& p_other)
 	{

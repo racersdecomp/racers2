@@ -45,8 +45,10 @@ You need your own copy of the game (the repo contains no game data), Python 3, 7
 1. Install LEGO Racers 2 (or unpack the disc as under "Getting started") so that `iso/install/LEGO Racers 2.exe`
    exists in your checkout.
 2. `python tools/fetch_toolchain.py` downloads the compilers and SDKs from their original public sources
-   (GitHub, archive.org, a Wayback capture of Microsoft's Processor Pack download) into `tools/`, and installs a
-   file only if its SHA-256 matches `tools/toolchain.sha256`; if anything fails to verify it installs nothing.
+   (GitHub, archive.org) into `tools/`, and installs a file only if its SHA-256 matches `tools/toolchain.sha256`;
+   if anything fails to verify it installs nothing. The Processor Pack is not needed: the two libogg objects it
+   compiles are committed (`third_party/xiph/ogg/prebuilt/`); `--all` also installs it (from archive.org and a
+   Wayback capture of Microsoft's download) for rebuilding them with `-DLR2_LIBOGG_FROM_SOURCE=ON`.
    `--check` re-verifies an existing install, `--from-private PATH` copies from a clone of the private
    racersdecomp/racers2-toolchain mirror instead (fallback if a public source disappears).
 3. `source tools/env.sh`, then `tools/cmp.sh` builds the units and compares every function with the original

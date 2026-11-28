@@ -690,20 +690,24 @@ void cOverlayTextureManager::FUN_00435a30(unsigned int p_idx)
 // FUNCTION: LEGORACERS2 0x435b40
 void cOverlayTextureManager::FUN_00435b40(int* p_pos)
 {
-	if (p_pos) {
-		if (m_slot[0] == -1 || m_slot[1] == -1) {
-			unsigned int idx = FUN_004359a0(p_pos);
-			if (m_slot[0] == -1) {
-				m_slot[0] = idx;
-				FUN_00435a30(idx);
-			}
-			else {
-				m_slot[1] = idx;
-				FUN_00435a30(idx);
-			}
+	// match-only: the empty first arm and the second p_pos test give c2's block DFS the original's
+	// layout (slot[1] arm last); c2 threads the second test away on the slot paths (proposed L20, notes/workers/deep9.md)
+	if (!p_pos) {
+	}
+	else if (m_slot[0] == -1 || m_slot[1] == -1) {
+		unsigned int idx = FUN_004359a0(p_pos);
+		if (m_slot[0] == -1) {
+			m_slot[0] = idx;
+			FUN_00435a30(idx);
+		}
+		else {
+			m_slot[1] = idx;
+			FUN_00435a30(idx);
+			return;
 		}
 	}
-	else {
+
+	if (!p_pos) {
 		if (!(m_flags & 8)) {
 			m_flags |= 8;
 			for (int i = 100; i <= 0xa3; i++) {

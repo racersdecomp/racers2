@@ -6,8 +6,10 @@ does not match is never written, and if ANY listed file cannot be produced with 
 script installs nothing and exits 1.  Nothing that is downloaded is ever executed: archives are only
 unpacked (zip with Python, exe/cab with 7-Zip) and hashed.
 
-  python tools/fetch_toolchain.py                  download + install everything
-  python tools/fetch_toolchain.py --check          verify what is installed, no network
+  python tools/fetch_toolchain.py                  download + install what a build needs
+  python tools/fetch_toolchain.py --all            ... plus the Processor Pack parts (vs6sp5/PP, extlibs/pp8943):
+                                                   only needed to rebuild third_party/xiph/ogg/prebuilt
+  python tools/fetch_toolchain.py --check          verify what is installed, no network (add --all for the PP parts)
   python tools/fetch_toolchain.py --from-private P  copy from a clone P of the private toolchain repo
   python tools/fetch_toolchain.py --parts msvc600,msvc600-sp5   only some top-level parts
   python tools/fetch_toolchain.py --dest DIR       install somewhere else (testing)
@@ -67,6 +69,10 @@ PART_NEEDS = {
     'extlibs/pp8943': ['vcpp.exe'],
     'extlibs/psdk_jul2000_x': ['psdk-common.15.cab'],
 }
+
+# Not needed for a normal build (pp2): only libogg used the Processor Pack back ends, and its two objects are committed
+# (third_party/xiph/ogg/prebuilt). Installed with --all, or --parts, to rebuild them (-DLR2_LIBOGG_FROM_SOURCE=ON).
+OPTIONAL = {'vs6sp5', 'extlibs/pp8943'}
 
 
 def part_of(path):
@@ -296,10 +302,11 @@ def main():
     ap.add_argument('--from-private', metavar='PATH', help='copy from a clone of the private toolchain repo')
     ap.add_argument('--dest', default=HERE, help='install root (default: this tools/ directory)')
     ap.add_argument('--parts', help='comma list of: ' + ', '.join(PART_NEEDS))
+    ap.add_argument('--all', action='store_true', help='also the optional parts: ' + ', '.join(sorted(OPTIONAL)))
     ap.add_argument('--keep-tmp', action='store_true')
     ap.add_argument('--cache', help='keep and reuse downloaded archives in this directory')
     a = ap.parse_args()
-    parts = set(a.parts.split(',')) if a.parts else None
+    parts = set(a.parts.split(',')) if a.parts else None if a.all else set(PART_NEEDS) - OPTIONAL
     if parts and not parts <= set(PART_NEEDS):
         sys.exit('unknown part(s): %s' % ', '.join(sorted(parts - set(PART_NEEDS))))
     ent = read_list()

@@ -36,10 +36,7 @@ public:
 		axis.m_x = 0.0f;
 		axis.m_y = 0.0f;
 		axis.m_z = 0.0f;
-		m_rot.m_w = 1.0f;
-		m_rot.m_x = axis.m_x;
-		m_rot.m_y = axis.m_y;
-		m_rot.m_z = axis.m_z;
+		m_rot.FUN_inline_Set(axis, 1.0f);
 		m_pos.m_x = 0.0f;
 		m_pos.m_y = 0.0f;
 		m_pos.m_z = 0.0f;

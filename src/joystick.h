@@ -82,6 +82,7 @@ public:
 	void FUN_004ee190(cJoystick* p_joystick);
 	void FUN_004ee600();
 	void FUN_004ee660(int p_flag);
+	LPDIRECTINPUTDEVICE8 GetDevice() { return m_device; }
 
 	virtual int VTable0x00(int p_flag);
 	virtual int VTable0x04(unsigned int p_button);

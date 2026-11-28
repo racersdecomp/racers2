@@ -231,9 +231,10 @@ void cCircularThing::GrabOverlays(int p_fade)
 			m_pShadowOverlays[6]->SetLayer(1);
 			sVec2 pos = CircularThingPos;
 			sVec2 offset = CircularThingSize;
-			offset.m_x *= CircularThingShadowOffsetMult.m_x;
+			offset.m_x = CircularThingShadowOffsetMult.m_x * CircularThingSize.m_x;
 			offset.m_y *= CircularThingShadowOffsetMult.m_y;
-			pos += offset;
+			pos.m_x = CircularThingPos.m_x + offset.m_x;
+			pos.m_y += offset.m_y;
 			m_pShadowOverlays[6]->SetPosition(&pos);
 			m_pShadowOverlays[6]->SetSize(&CircularThingSize);
 			sGfColour shadow(0, 0, 0, 0x80);

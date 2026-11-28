@@ -268,7 +268,7 @@ public:
 	int GetCurrentSelection(sMenuSelection* p_out);
 	void SetDefaultSelection(int p_row, int p_id, int p_dir);
 	void FUN_00461be0(int p_row, int p_dir);
-	void SetItemEnabled(int p_row, int p_id, unsigned int p_set, int p_dir);
+	void SetItemEnabled(int p_row, int p_id, int p_set, int p_dir);
 	int CheckMouseActivation(class cMouseControl* p_in);
 	int FUN_00461de0(float p_dt);
 	__forceinline void FUN_inline_HideUnused()  // hide everything not drawn this frame
