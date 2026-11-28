@@ -162,13 +162,13 @@ void cEffectDustPuffs::MakeDustParticle(const Vector* p_pos, const unsigned int*
 		if (node) {
 			node->m_unk0x1c = *p_color;
 			node->m_unk0x0c = *p_color;
-			node->m_unk0x38 = p_size;
 			node->m_unk0x3c = p_size;
 			node->m_unk0x34 = 0.25f;
 			node->m_unk0x10 = *p_pos;
 			node->m_unk0x4c = 0;
 			node->m_unk0x48 = 2;
 			node->m_unk0x20 = sUnk0x67a318Tex(m_texture, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
+			node->m_unk0x38 = p_size;
 		}
 	}
 }

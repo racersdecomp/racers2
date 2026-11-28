@@ -1650,7 +1650,7 @@ int cDisplay::VTable0x0dc(const char* p_name, cTGABitmap* p_image)
 
 	int height = p_image->m_height;
 	int width = p_image->m_width;
-	int size = height * width * 4;
+	int size = p_image->m_height * width * 4;
 	*(cTGABitmap*) &image = *p_image;
 	*(unsigned short*) &image.m_flags &= 0xfe00;
 	image.m_bpp = 32;

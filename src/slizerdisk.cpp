@@ -264,10 +264,10 @@ void cWeaponSlizer::Launch()
 	}
 	m_unk0x1a0 = 1;
 	m_unk0x184 = 4;
+	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;
 	FUN_004b9850(cMobilePhysics::m_unk0x08);
 	FUN_004b9850(m_unk0x1dc->cMobilePhysics::m_unk0x08);
 	m_unk0x9c = m_unk0x190->m_unk0x60;
-	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;
 	Vector next = m_pos;
 	FUN_inline_SdAddScaled(g_unk0x5790d4, next, m_unk0xc0);
 	m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &m_unk0xc0);
