@@ -671,6 +671,11 @@ def gen_for(lines, span, h, delta):
     for _, g in GENS:
         out += g(lines, span, h)
     out += g_stmtperm(lines, span, h, delta)
+    try:  # fe1: generators for the kinds above has none (unname armswap elsewrap elseunwrap chain unchain for2while ..)
+        import fepredict
+        out += fepredict.gen_fe(lines, span, h)
+    except ImportError:
+        pass
     return out
 
 
