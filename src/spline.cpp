@@ -725,8 +725,8 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 			}
 
 			i++;
-			cache++;
 			cacheLen++;
+			cache++;
 		} while (s < p_t);
 	}
 

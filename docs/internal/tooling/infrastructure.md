@@ -38,6 +38,9 @@ to change object code: identical reccmp results on every entry and identical sec
 - **Parallel build.** VC6 has no `/MP` and NMake runs one job at a time, so the tool runs NMake once
   per object. A clean build drops from about 3 minutes to under one.
 - **Object cache.** A fresh worktree whose sources are already in the cache builds in under a minute.
+  Objects are restored as read-only hard links, so a worktree's build directory costs about 7 MB of
+  disk instead of about 75 MB. Copy-mode and link-mode builds gave identical reccmp results and
+  identical exes, apart from the link time stamps.
 
 ## Merge queue and regression gates
 

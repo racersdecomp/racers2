@@ -38,7 +38,7 @@ import capstone
 from capstone import x86
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-SHARED = os.environ.get('LR2_SHARED', r'C:\Users\dcole\src\lr2')
+SHARED = os.environ.get('LR2_SHARED', __import__('lr2paths').SHARED)
 EXE = os.path.join(SHARED, 'iso', 'install', 'LEGO Racers 2.exe')
 GH = os.path.join(SHARED, 'ghidra_out2')
 BASE = 0x400000
