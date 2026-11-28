@@ -626,7 +626,8 @@ void cEventList::ProcessFastForward(float* p_time)
 			return;
 		}
 
-		u = *p_time + m_unk0xa18;
+		u = m_unk0xa18;
+		u += *p_time;
 		m_unk0xa18 = u;
 		if (u > g_unk0x5332dc) {
 			m_unk0xa10 = 2;
@@ -643,7 +644,8 @@ void cEventList::ProcessFastForward(float* p_time)
 			return;
 		}
 
-		t = *p_time + m_unk0xa18;
+		t = m_unk0xa18;
+		t += *p_time;
 		m_unk0xa18 = t;
 		if (t < g_unk0x5332e0) {
 			f = t / g_unk0x5332e0;
