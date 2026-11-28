@@ -420,3 +420,7 @@ void cBonusVortex::Render()
 		}
 	}
 }
+
+// Shared pool constant 0x530b9c (0.0625f; tbweapon.cpp loads it), not annotated.
+extern const float g_u23_0x530b9c;
+const float g_u23_0x530b9c = 0.0625f;

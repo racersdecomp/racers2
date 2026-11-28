@@ -1183,3 +1183,10 @@ void cJoystick::FUN_004ee660(int p_flag)
 
 	g_unk0x6e4634 = m_device->SetProperty(DIPROP_AUTOCENTER, &prop.diph);
 }
+
+// Effect table lookup that returns no effect: the shared `return 0` 0x473140 (folded; annotated in
+// third_party/strmbase/library_folds.txt).
+const DIEFFECT* FUN_00473140(int, float, float, float)
+{
+	return 0;
+}

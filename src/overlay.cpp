@@ -1011,3 +1011,14 @@ float cTextString::VTable0x00()
 
 	return width;
 }
+
+// cTextString::VTable0x08's pulse (alpha = sin(...) * 95 + 160) reads these through memory (fmul/fadd
+// dword): overlay.cpp's own .rdata after cOverlayManager's vftable. Defined at the end of the unit, after their
+// uses, so that VC6 does not fold them into double literals.
+extern const float g_unk0x535d00;
+extern const float g_unk0x535d04;
+// GLOBAL: LEGORACERS2 0x535d00
+const float g_unk0x535d00 = 160.0f;
+
+// GLOBAL: LEGORACERS2 0x535d04
+const float g_unk0x535d04 = 95.0f;

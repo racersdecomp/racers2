@@ -20,6 +20,12 @@ inline void cSaveTracked::GoldenBrickCollected() { ((cGoldenBrick*) this)->Golde
 // 0x4109c0) are the compiler generated initialisers of the globals of this unit, in order.
 
 // Names of the career scripts / cutscenes, indexed by the mode id.
+// GLOBAL: LEGORACERS2 0x53eb08
+const char* g_progressMovies[5] = {
+	"Game Data\\Movies\\test2.mpg", "Game Data\\Movies\\ARCTIC.mpg", "Game Data\\Movies\\DINO.mpg",
+	"Game Data\\Movies\\MARS.mpg", "Game Data\\Movies\\XALAX.mpg"
+};
+
 // GLOBAL: LEGORACERS2 0x55e568
 String24 g_progressScriptNames[7] = {
 	"intro", "intro2", "intro3", "workmanchallenge", "postmanchallenge", "firemanchallenge", "policemanchallenge"
@@ -966,4 +972,12 @@ int cStoryManager::ActivateCheat(int p_i)
 		}
 	}
 	return 1;
+}
+
+// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
+// (an inline body folds into a different shared group in our link).
+// The shared empty constructor 0x409190.
+// FUNCTION: LEGORACERS2 0x460680 FOLDED
+sSaveCell::sSaveCell()
+{
 }

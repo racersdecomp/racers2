@@ -72,6 +72,12 @@ struct sGfHalves {
 // GLOBAL: LEGORACERS2 0x561b30
 static sGfHalves g_unkHalves;
 
+// GLOBAL: LEGORACERS2 0x561b60
+sGfSaveBuf g_unk0x561b60;
+
+// GLOBAL: LEGORACERS2 0x56b950
+int pNVRResource;
+
 // FUNCTION: LEGORACERS2 0x426f20
 cSecondaryManager::cSecondaryManager(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_unk0x58(9), m_unk0x5c(0), m_unk0x60(-1), m_unk0x64(0), m_unk0x74(0),

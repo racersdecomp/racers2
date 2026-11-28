@@ -9,7 +9,8 @@
 // maths.h). Not annotated.
 
 // The width template (" 99") measured to size the value column.
-extern char g_menuWidthText[];
+// GLOBAL: LEGORACERS2 0x53ec84
+char g_menuWidthText[] = " 99";
 
 // The colour of the selected row.
 

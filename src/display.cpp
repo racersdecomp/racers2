@@ -1898,3 +1898,12 @@ inline sVertexBufferData::~sVertexBufferData()
 cUnk0x245e8::~cUnk0x245e8()
 {
 }
+
+// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
+// (an inline body folds into a different shared group in our link).
+// Slot 0x164: 0x4abdd0 (cDisplayBase::VTable0x0ac above).
+// FUNCTION: LEGORACERS2 0x4abdd0 FOLDED
+int cDisplay::VTable0x164(int, int, int)
+{
+	return 0;
+}

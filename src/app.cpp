@@ -33,7 +33,7 @@
 int g_unk0x549780[2] = {BST_UNCHECKED, BST_CHECKED};
 
 // GLOBAL: LEGORACERS2 0x549788
-const char* g_unk0x549788 = g_unk0x53ef20;
+const char* g_unk0x549788 = "Saved Games";
 
 // GLOBAL: LEGORACERS2 0x54978c
 const char* g_unk0x54978c = "LR2.cfg";
@@ -609,4 +609,83 @@ void cLegoRacer2Application::VTable0x04()
 	file.Size();
 
 	cFileCat::GetFileCat()->FUN_004a2d80(1, 0);
+}
+
+// Slot 0x7c: `return 1`, folded with icecrystal.cpp's identical 0x486a70.
+// FUNCTION: LEGORACERS2 0x486a70 FOLDED
+int cLegoRacer2Application::VTable0x7c()
+{
+	return 1;
+}
+
+// C runtime members the game links (reccmp LIBRARY notes; formerly in stubs.cpp).
+// Compiler-generated COMDAT, emitted by the first unit that needed it.
+// LIBRARY: LEGORACERS2 0x401020
+// `vector constructor iterator'
+
+// LIBRARY: LEGORACERS2 0x519f5e
+// _atexit
+
+// LIBRARY: LEGORACERS2 0x51a0a0
+// _strrchr
+
+// LIBRARY: LEGORACERS2 0x51a226
+// _atoi
+
+// LIBRARY: LEGORACERS2 0x51a29a
+// __CIfmod
+
+// LIBRARY: LEGORACERS2 0x51a319
+// _rand
+
+// LIBRARY: LEGORACERS2 0x51a870
+// __alldiv
+
+// LIBRARY: LEGORACERS2 0x51aa30
+// __allmul
+
+// LIBRARY: LEGORACERS2 0x51aa70
+// _strncpy
+
+// LIBRARY: LEGORACERS2 0x51a19b
+// _atol
+
+// LIBRARY: LEGORACERS2 0x51ab6e
+// _malloc
+
+// LIBRARY: LEGORACERS2 0x51aca8
+// _free
+
+// LIBRARY: LEGORACERS2 0x51adc0
+// _strstr
+
+// LIBRARY: LEGORACERS2 0x524e20
+// _itoa
+
+// LIBRARY: LEGORACERS2 0x524eb0
+// __strcmpi
+
+// LIBRARY: LEGORACERS2 0x524f80
+// _strnicmp
+
+// LIBRARY: LEGORACERS2 0x52e00a
+// _strlwr
+
+// LIBRARY: LEGORACERS2 0x51a000
+// _strncmp
+
+// LIBRARY: LEGORACERS2 0x51a2c2
+// _atof
+
+// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
+// (an inline body folds into a different shared group in our link).
+// Slots 0x44 and 0x48: the shared empty function 0x479030.
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoRacer2Application::VTable0x44()
+{
+}
+
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cLegoRacer2Application::VTable0x48()
+{
 }

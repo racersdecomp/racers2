@@ -40,6 +40,10 @@ sVec3Init g_unk0x56fb18 = sVec3Init(0.0f, 0.0f, 1.0f);
 sVec3Init g_unk0x56fa90 = sVec3Init(1.0f, 0.0f, 0.0f);
 // GLOBAL: LEGORACERS2 0x56fb28
 sVec3Init g_unk0x56fb28 = sVec3Init(0.0f, 1.0f, 0.0f);
+
+// The game's cinematic interface (cinematicmanager.cpp creates it).
+// GLOBAL: LEGORACERS2 0x56fb34
+cCinematicGameInterfaceLR2* g_unk0x56fb34;
 // GLOBAL: LEGORACERS2 0x56fa28
 sCineEntry g_unk0x56fa28;
 // GLOBAL: LEGORACERS2 0x56fa88
@@ -626,4 +630,12 @@ int cCinematicOperator::FUN_0045da90(const Vector* p_pos)
 		return hit.m_unk0x28 != m_entry.m_unk0x34;
 	}
 	return 0;
+}
+
+// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
+// (an inline body folds into a different shared group in our link).
+// The shared empty function 0x479030 (entries of g_cineInitTable).
+// FUNCTION: LEGORACERS2 0x479030 FOLDED
+void cCinematicOperator::FUN_00479030()
+{
 }

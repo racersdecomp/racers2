@@ -2209,3 +2209,6 @@ void cLegoCar::ManageTextureAnimation(int p_a, cRenderObject* p_model)
 	}
 }
 
+
+// 0x530928 (not annotated: the 12.0f the original reads from memory; defined after its uses).
+float g_unk0x530928 = 12.0f;

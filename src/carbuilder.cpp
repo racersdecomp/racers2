@@ -34,6 +34,10 @@ inline int cCarBuilderChassis::GetChassisIndexFromChassisName(sFileName* p_name)
 // GLOBAL: LEGORACERS2 0x5537e8
 sFileName g_uniqueBricksGeneric = sFileName("game data\\objects\\bricks\\UniqueBricksGeneric.txt");
 
+// The empty name many units pass (4 bytes, after the file name above).
+// GLOBAL: LEGORACERS2 0x553888
+char g_unk0x553888[4];
+
 // 0x4010f0 / 0x401100
 // GLOBAL: LEGORACERS2 0x553140
 sBrickFileList UniqueBrickNamesWorldSpecific;

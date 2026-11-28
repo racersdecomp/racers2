@@ -58,6 +58,10 @@ RECIPES = {
             'POSITION CBaseList::FindI( void * pObj) const',
             'POSITION CBaseList::AddTailI(void *pObject)',
             'BOOL CBaseList::AddTail(CBaseList *pList)',
+            # lay22: referenced only from wxutil code that /OPT:REF drops; compiled so that nothing in the link is
+            # unresolved (no stubs object). They drop out again, as from the original's full wxlist.obj.
+            'void *CBaseList::RemoveHeadI()',
+            'void *CBaseList::RemoveI(POSITION pos)',
         ],
     },
     # mtype.obj 0x4a1ec0 - 0x4a2100.
@@ -74,6 +78,9 @@ RECIPES = {
             'void WINAPI DeleteMediaType(AM_MEDIA_TYPE *pmt)',
             'void WINAPI CopyMediaType(AM_MEDIA_TYPE *pmtTarget, const AM_MEDIA_TYPE *pmtSource)',
             'void WINAPI FreeMediaType(AM_MEDIA_TYPE& mt)',
+            # lay22: referenced only from amfilter code that /OPT:REF drops; compiled so nothing is unresolved.
+            'CMediaType::CMediaType(const AM_MEDIA_TYPE& rt)',
+            'AM_MEDIA_TYPE * WINAPI CreateMediaType(AM_MEDIA_TYPE const *pSrc)',
         ],
     },
 }

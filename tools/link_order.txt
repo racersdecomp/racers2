@@ -21,7 +21,6 @@ menulist.cpp
 cheatinput.cpp
 tipbox.cpp
 menuitems.cpp
-stubs_ui.cpp
 frontend.cpp
 textpair.cpp
 mousecursor.cpp
@@ -70,7 +69,6 @@ bonusai.cpp
 carai.cpp
 mechai.cpp
 cinematiccamera.cpp
-stubs_u16.cpp
 cinematicmanager.cpp
 cinecontroller.cpp
 cineslot.cpp
@@ -180,7 +178,6 @@ objectfactory.cpp
 particlepool.cpp
 rendergroupcache.cpp
 lightdata.cpp
-stubs_game.cpp
 texture.cpp
 laptimes.cpp
 unk53648c.cpp
@@ -278,5 +275,4 @@ hullcells.cpp
 hullquery.cpp
 hulltriangle.cpp
 bezier.cpp
-stubs.cpp
 stubs_auto.cpp

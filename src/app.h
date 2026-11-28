@@ -227,6 +227,5 @@ void TimeBar_UserFunc_SetParams(float* p_size, int* p_unk, sFileName* p_name);
 struct sDisplayOptions;
 extern sDisplayOptions* gpDisplayChars;
 extern char g_unk0x553888[];
-extern const char g_unk0x53ef20[]; // "Saved Games"
 
 #endif // APP_H

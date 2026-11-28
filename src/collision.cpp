@@ -194,3 +194,9 @@ void ciCollisionSystem::GenerateBoundingBoxInternal(cUnk0x4fa8f0** p_shell, int 
 
 // SYNTHETIC: LEGORACERS2 0x4b96d0
 // cUnk0x535fc0::`scalar deleting destructor'
+
+// The shared "return 0" function 0x4047a0 (folded; annotated in third_party/strmbase/library_folds.txt).
+int ciCollisionSystem::FUN_004047a0(sUnk0x4f4eb0*)
+{
+	return 0;
+}
