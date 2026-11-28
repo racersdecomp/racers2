@@ -24,6 +24,8 @@ export INCLUDE="$(cygpath -w "$LR2_SHARED/tools/$_vc/VC98/Include")"
 export LIB="$(cygpath -w "$LR2_SHARED/tools/$_vc/VC98/Lib")"
 unset _root _common _wshared _vc
 export PYTHONIOENCODING=utf-8 PYTHONUTF8=1
+# Machine-local overrides (never committed), e.g. LR2_GAME_EXE when the installed original has another name.
+[ -f "$LR2_SHARED/tools/env.local.sh" ] && . "$LR2_SHARED/tools/env.local.sh"
 
 # Guard: `python -` (script on stdin / heredoc) hangs under Git Bash here and has filled the disk twice.
 python() {
