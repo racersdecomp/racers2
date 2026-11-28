@@ -867,9 +867,6 @@ SELF = [
     ('carbuilder', 0x4031e0, '091a02a1',
      'at line 1192 (`Vector mn = *(Vector*) (base + 0x28c);`) read ((this->m_1a0 + ((b->m_c * 316) * 1)) + '
      '((b->m_10 * 40) * 1)) again instead of through local base'),
-    ('clouds', 0x46afd0, '091a02a1',
-     'after line 241 (`float vx = cloud->m_mesh.m_verts[v].m_pos.m_x - FUN_inline_CameraPos()->m_x;`): '
-     '`T c = vx;` and the later reads of vx read the copy'),
 ]
 
 

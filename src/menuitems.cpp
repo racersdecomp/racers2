@@ -615,7 +615,8 @@ void cSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_
 	SetMessageText();
 	sVec2 center = m_pos;
 	float half = m_width * 0.5f; // match-only (plausible): the original stores the copy before the half-width push
-	SetUpArrowOverlays(&center, half, -1, 1.0f);
+	float halfWidth = half; // match-only (deep11, ilsolve E13 copy): one more x87 value pseudo before the push
+	SetUpArrowOverlays(&center, halfWidth, -1, 1.0f);
 	VTable0x00();
 }
 
