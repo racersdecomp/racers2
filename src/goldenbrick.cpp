@@ -118,15 +118,15 @@ void cGoldenBrick::InitialiseObject()
 			m_counter = 0;
 			{
 				Vector axis = {0.0f, 1.0f, 0.0f};
-				CalculateRotationQuat(&m_spin, &axis, (c_pi + c_pi) * (1.0f / 6.0f));
+				CalculateRotationQuat(m_spin, axis, (c_pi + c_pi) * (1.0f / 6.0f));
 			}
 			{
 				Vector axis = {0.0f, -1.0f, 0.0f};
-				CalculateRotationQuat(&m_step, &axis, (((c_unk0x530ec4 * c_pi) + (c_unk0x530ec4 * c_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
+				CalculateRotationQuat(m_step, axis, (((c_unk0x530ec4 * c_pi) + (c_unk0x530ec4 * c_pi)) * (1.0f / 60.0f)) * g_unk0x5790d0);
 			}
 			{
 				Vector axis = {1.0f, 0.0f, 0.0f};
-				CalculateRotationQuat(&m_tilt, &axis, g_unk0x56cc00);
+				CalculateRotationQuat(m_tilt, axis, g_unk0x56cc00);
 			}
 		}
 		else {
@@ -427,10 +427,10 @@ void cGoldenBrick::GoldenBrickCollected()
 }
 
 // FUNCTION: LEGORACERS2 0x43c1a0
-void cGoldenBrick::CalculateRotationQuat(Quaternion* p_out, const Vector* p_axis, float p_angle)
+void cGoldenBrick::CalculateRotationQuat(Quaternion& p_out, const Vector& p_axis, float p_angle)
 {
 	Quaternion q;
-	*(Vector*) &q = *p_axis;
+	*(Vector*) &q = p_axis;
 	p_angle = p_angle * 0.5f;
 	q.FUN_004a4c80();
 	float s = (float) sin(p_angle);
@@ -438,5 +438,5 @@ void cGoldenBrick::CalculateRotationQuat(Quaternion* p_out, const Vector* p_axis
 	q.m_y = q.m_y * s;
 	q.m_z = q.m_z * s;
 	q.m_w = (float) cos(p_angle);
-	*p_out = q;
+	p_out = q;
 }
