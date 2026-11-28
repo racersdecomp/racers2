@@ -192,24 +192,24 @@ void cPS2SoundInterface::VTable0x14(int p_mode)
 void cPS2SoundInterface::VTable0x20(float p_volume, float p_unk)
 {
 	float volume = p_volume;
-	if (p_volume < 0.0f) {
-		volume = 0.0f;
-	}
-	else {
-		if (p_volume > 1.0f) {
+	if (p_volume < 0.0f || p_volume > 1.0f) {
+		if (p_volume < 0.0f) {
+			volume = 0.0f;
+		}
+		else {
 			volume = 1.0f;
 		}
 	}
 	m_volume = volume;
 
 	float unk = p_unk;
-	if (p_unk >= 0.0f) {
-		if (p_unk > 1.0f) {
+	if (p_unk < 0.0f || p_unk > 1.0f) {
+		if (p_unk < 0.0f) {
+			unk = 0.0f;
+		}
+		else {
 			unk = 1.0f;
 		}
-	}
-	else {
-		unk = 0.0f;
 	}
 	m_unk0x28 = unk;
 }
@@ -491,29 +491,35 @@ void cPS2SoundInterface::VTable0x34(sSoundDesc* p_desc, cObject* p_owner, int p_
 	}
 
 	float value = p_desc->m_volume;
-	if (value < 0.0f) {
-		value = 0.0f;
-	}
-	else if (value > 1.0f) {
-		value = 1.0f;
+	if (value < 0.0f || value > 1.0f) {
+		if (value < 0.0f) {
+			value = 0.0f;
+		}
+		else {
+			value = 1.0f;
+		}
 	}
 	voice->m_volume = value;
 
 	value = p_desc->m_pan;
-	if (value < 0.0f) {
-		value = 0.0f;
-	}
-	else if (value > 1.0f) {
-		value = 1.0f;
+	if (value < 0.0f || value > 1.0f) {
+		if (value < 0.0f) {
+			value = 0.0f;
+		}
+		else {
+			value = 1.0f;
+		}
 	}
 	voice->m_pan = value;
 
 	value = p_desc->m_pitch;
-	if (value < 0.0f) {
-		value = 0.0f;
-	}
-	else if (value > 4.0f) {
-		value = 4.0f;
+	if (value < 0.0f || value > 4.0f) {
+		if (value < 0.0f) {
+			value = 0.0f;
+		}
+		else {
+			value = 4.0f;
+		}
 	}
 	voice->m_pitch = value;
 
@@ -791,24 +797,24 @@ void cSoundVoice::VTable0x14(float p_fadeIn, float p_fadeOut)
 void cSoundVoice::VTable0x18(float p_volume, float p_pan)
 {
 	float volume = p_volume;
-	if (p_volume < 0.0f) {
-		volume = 0.0f;
-	}
-	else {
-		if (p_volume > 1.0f) {
+	if (p_volume < 0.0f || p_volume > 1.0f) {
+		if (p_volume < 0.0f) {
+			volume = 0.0f;
+		}
+		else {
 			volume = 1.0f;
 		}
 	}
 	m_volume = volume;
 
 	float pan = p_pan;
-	if (p_pan >= 0.0f) {
-		if (p_pan > 1.0f) {
+	if (p_pan < 0.0f || p_pan > 1.0f) {
+		if (p_pan < 0.0f) {
+			pan = 0.0f;
+		}
+		else {
 			pan = 1.0f;
 		}
-	}
-	else {
-		pan = 0.0f;
 	}
 	m_pan = pan;
 }
@@ -817,13 +823,13 @@ void cSoundVoice::VTable0x18(float p_volume, float p_pan)
 void cSoundVoice::VTable0x1c(float p_pitch)
 {
 	float pitch = p_pitch;
-	if (p_pitch >= 0.0f) {
-		if (p_pitch > 4.0f) {
+	if (p_pitch < 0.0f || p_pitch > 4.0f) {
+		if (p_pitch < 0.0f) {
+			pitch = 0.0f;
+		}
+		else {
 			pitch = 4.0f;
 		}
-	}
-	else {
-		pitch = 0.0f;
 	}
 	m_pitch = pitch;
 }
@@ -1089,21 +1095,23 @@ void cPS2SoundInterface::VTable0x80(cObject* p_object, float p_a, float p_b)
 	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
 	if (listener != 0) {
 		float a = p_a;
-		if (a < 0.0f) {
-			a = 0.0f;
-		}
-		else if (a > 1.0f) {
-			a = 1.0f;
+		if (a < 0.0f || a > 1.0f) {
+			if (a < 0.0f) {
+				a = 0.0f;
+			}
+			else {
+				a = 1.0f;
+			}
 		}
 		listener->m_unk0x28 = a;
 		float b = p_b;
-		if (!(b < 0.0f)) {
-			if (b > 1.0f) {
+		if (b < 0.0f || b > 1.0f) {
+			if (b < 0.0f) {
+				b = 0.0f;
+			}
+			else {
 				b = 1.0f;
 			}
-		}
-		else {
-			b = 0.0f;
 		}
 		listener->m_unk0x2c = b;
 	}
