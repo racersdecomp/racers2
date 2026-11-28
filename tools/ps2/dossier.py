@@ -28,8 +28,10 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import elf32
 
-SHARED = os.environ.get("LR2_SHARED", r"C:\Users\dcole\src\lr2")
-EXTRACT = os.environ.get("LR2_PS2_EXTRACT", r"C:\Users\dcole\src\lr2-ps2-extract")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import lr2paths
+SHARED = os.environ.get("LR2_SHARED") or lr2paths.SHARED
+EXTRACT = lr2paths.EXTRACT
 ELF = os.path.join(EXTRACT, "SLUS_200.42")
 EXE = os.path.join(SHARED, "iso", "install", "LEGO Racers 2.exe")
 MIPS_REGS = ['zero', 'at', 'v0', 'v1', 'a0', 'a1', 'a2', 'a3', 't0', 't1', 't2', 't3', 't4', 't5', 't6', 't7',

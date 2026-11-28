@@ -152,8 +152,11 @@ def _snapshot_locked(bdir, base, sig, fresh):
             shutil.copy2(os.path.join(bdir, 'CMakeFiles', 'lr2.dir', f), os.path.join(tmp, 'CMakeFiles', 'lr2.dir', f))
         od = os.path.join(bdir, 'CMakeFiles', 'lr2.dir', 'src')
         for f in os.listdir(od):
-            if f.endswith('.obj'):
-                shutil.copy2(os.path.join(od, f), os.path.join(tmp, 'CMakeFiles', 'lr2.dir', 'src', f))
+            if f.endswith('.obj'):   # data + mtime only: a restored object may be a read-only link of a cache file
+                o, d = os.path.join(od, f), os.path.join(tmp, 'CMakeFiles', 'lr2.dir', 'src', f)
+                shutil.copyfile(o, d)
+                st = os.stat(o)
+                os.utime(d, (st.st_atime, st.st_mtime))
         y = open(os.path.join(bdir, 'reccmp-build.yml')).read()
         wb, wt = os.path.normpath(bdir), os.path.normpath(tmp)
         y = y.replace(wb + '\\LEGORacers2', os.path.normpath(snap) + '\\LEGORacers2')

@@ -15,7 +15,9 @@ headless sessions write 1-hour cache (measured 2026-11-28, notes/queue.md).
 import argparse, json, os, re, subprocess, sys, time, uuid
 from datetime import datetime, timezone
 
-ROOT = r"C:\Users\dcole\src\lr2"
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lr2paths
+ROOT = lr2paths.SHARED
 STATE = os.path.join(ROOT, "notes", "headless")
 MODELS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "fable": "claude-fable-5-2", "haiku": "claude-haiku-5-5"}
 
@@ -120,7 +122,7 @@ def main():
             st = load(a.tag)
             if st.get("pid") and alive(st["pid"]):
                 sys.exit(f"{a.tag} already running (pid {st['pid']})")
-        cwd = a.cwd or os.path.join(r"C:\Users\dcole\src\lr2-wt", a.tag)
+        cwd = a.cwd or os.path.join(lr2paths.WT_ROOT, a.tag)
         if not os.path.isdir(cwd):
             cwd = ROOT
         st = {"tag": a.tag, "model": MODELS.get(a.model, a.model), "session": str(uuid.uuid4()), "cwd": cwd}
@@ -178,7 +180,7 @@ def record_done(tag, log):
 
 REAP_KEEP = {"integrator", "verify", "mybuild"}
 LEDGER = os.path.join(ROOT, "notes", "landq", "ledger.md")
-WT_ROOT = r"C:\Users\dcole\src\lr2-wt"
+WT_ROOT = lr2paths.WT_ROOT
 
 
 def landed_map():

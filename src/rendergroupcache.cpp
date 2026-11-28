@@ -654,29 +654,25 @@ void cRenderer::FUN_004be5b0(cObject* p_object)
 void cRenderer::FUN_004be5e0(cObject* p_object)
 {
 	sSimpleList* list = m_unk0x4c4;
-	int index = 0;
-	if (list->m_count > 0) {
-		while (*(cObject**) (list->m_elemSize * index + list->m_data) != p_object) {
-			index++;
-			if (list->m_count <= index) {
-				return;
+	int count = list->m_count;
+	for (int i = 0; i < count; i++) {
+		if (*(cObject**) (list->m_elemSize * i + list->m_data) == p_object) {
+			list->m_count--;
+			if (i < list->m_count) {
+				int size = list->m_elemSize;
+				int bytes = (list->m_count - i) * size;
+				char* dst = size * i + list->m_data;
+				char* src = dst + size;
+				if (bytes > 0) {
+					do {
+						*dst = *src;
+						dst++;
+						src++;
+						bytes--;
+					} while (bytes != 0);
+				}
 			}
-		}
-
-		list->m_count--;
-		if (index < list->m_count) {
-			int size = list->m_elemSize;
-			int bytes = (list->m_count - index) * size;
-			char* dst = size * index + list->m_data;
-			char* src = dst + size;
-			if (bytes > 0) {
-				do {
-					*dst = *src;
-					dst++;
-					src++;
-					bytes--;
-				} while (bytes != 0);
-			}
+			return;
 		}
 	}
 }
