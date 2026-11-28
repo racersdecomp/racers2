@@ -43,6 +43,9 @@ VERIFY = os.environ.get('LR2_VERIFY') or os.path.join(os.path.dirname(SHARED), '
 DENY_EXT = {'exe', 'dll', 'iso', 'mip', 'md2', 'aif', 'aiff', 'bcd', 'gtc', 'mp3', 'wav', 'bmp', 'tga', 'avi', 'bik',
             'lib', 'obj', 'pdb', 'zip', '7z', 'ogg', 'png', 'jpg', 'dds', 'bin', 'dat'}
 BIG = 500 * 1024
+# Our own files that may exceed BIG or carry a denied extension (coordinator, 2026-11-28): the toolchain hash list
+# (tools/fetch_toolchain.py) and libogg objects we compiled from the BSD sources (third_party/xiph/ogg/prebuilt/).
+ALLOW = ('tools/toolchain.sha256', 'third_party/xiph/ogg/prebuilt/')
 
 
 _LAP = [time.time()]
@@ -119,6 +122,8 @@ def check_tracked(sha):
         size = meta.split()[-1]
         size = int(size) if size.isdigit() else 0
         ext = name.rsplit('.', 1)[-1].lower() if '.' in os.path.basename(name) else ''
+        if name == ALLOW[0] or name.startswith(ALLOW[1]):
+            continue
         if ext in DENY_EXT or size > BIG:
             bad.append('%s (%d bytes)' % (name, size))
     return bad
