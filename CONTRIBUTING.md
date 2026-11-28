@@ -162,8 +162,8 @@ whole tree to yourself, so the "Working in parallel" restrictions do not apply:
 - Build and compare with plain `tools/cmp.sh [0xADDR]` from the worktree root; it finds the
   toolchain, venv and original exe in the main checkout (`$LR2_SHARED` after `source tools/env.sh`).
 - Local-only reference material is NOT in the worktree. Read it from the main checkout:
-  `<shared>ghidra_out2\`, `...\notes\`, `...\extracted\`, `...\iso\`. Run
-  `tools/x86dis.py` against `<shared>iso\install\LEGO Racers 2.exe`.
+  `<shared>\ghidra_out2\`, `...\notes\`, `...\extracted\`, `...\iso\`. Run
+  `tools/x86dis.py` against `<shared>\iso\install\LEGO Racers 2.exe`.
 - Commit to your branch as often as you like (small commits, plain messages). Never push, never
   switch branches, never touch the main checkout's files. Before reporting, make sure the tree
   builds, every function that was at 100% before your work still is, and everything is committed.
