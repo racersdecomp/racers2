@@ -18,7 +18,8 @@ identity, normalised command line, `cl /E` preprocessed text). A first-level "di
 and the headers' names lists the include files of the last compile with their content hashes, so most hits never run
 the preprocessor. Env: LR2_NOCACHE=1 compile everything, read/write nothing (objects are still built the same way);
 LR2_OBJCACHE=<dir> location (default $LR2_SHARED/notes/objcache); LR2_OBJCACHE_GB size cap (default 20);
-LR2_PBUILD_NMAKE=1 the old behaviour (one nmake per object, absolute paths, no cache).
+LR2_PBUILD_NMAKE=1 the old behaviour (one nmake per object, absolute paths, no cache); LR2_OBJLINK=0 restores by copy
+instead of NTFS hard link (default: link; see LINK below).
 """
 import concurrent.futures
 import glob
@@ -27,6 +28,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import threading
@@ -34,6 +36,12 @@ import time
 
 VERSION = 'pb1'
 CACHE_GB = float(os.environ.get('LR2_OBJCACHE_GB', '20'))
+# Restore by NTFS hard link instead of copy (notes/tooling.md "Object cache", notes/workers/lnk1.md). A linked object
+# IS the cache file, so: every cache file is read-only (the attribute is shared by all links: an in-place writer such
+# as cl /Fo fails with C1083 instead of corrupting the cache); every writer of a build-dir object unlinks it first
+# (unlink_obj); and since links also share one mtime, a linked object nmake calls up to date is checked against the
+# direct manifest (fresh_link). Falls back to a copy when the link fails (other volume, 1023-link limit, FAT).
+LINK = os.environ.get('LR2_OBJLINK', '1') not in ('', '0')   # default on (lnk1); LR2_OBJLINK=0 copies
 HDR_EXT = ('.h', '.hpp', '.hxx', '.inl')
 COMPILER_FILES = ('cl.exe', 'c1.dll', 'c1xx.dll', 'c2.dll', 'mspdb60.dll', 'mspdb50.dll', 'c1.exe', 'c1xx.exe', 'c2.exe')
 
@@ -78,6 +86,35 @@ def replace(tmp, path):
     return os.path.exists(path)  # a concurrent writer stored the same content; that is fine
 
 
+def set_ro(path):
+    try:
+        os.chmod(path, stat.S_IREAD)
+    except OSError:
+        pass
+
+
+def unlink_obj(path):
+    """Remove a build-dir object even when it is a read-only hard link of a cache file (the cache keeps its link).
+    Clearing the attribute through one link clears it on all of them; restore() sets it again on every hit."""
+    try:
+        os.remove(path)
+        return
+    except FileNotFoundError:
+        return
+    except PermissionError:
+        pass
+    os.chmod(path, stat.S_IREAD | stat.S_IWRITE)
+    os.remove(path)
+
+
+def rm_ro(func, path, _exc):   # shutil.rmtree onerror: read-only cache files
+    try:
+        os.chmod(path, stat.S_IREAD | stat.S_IWRITE)
+        func(path)
+    except OSError:
+        pass
+
+
 def atomic_write(path, data):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     tmp = '%s.tmp%d.%d' % (path, os.getpid(), threading.get_ident())
@@ -91,7 +128,8 @@ class Cache:
         self.root = root
         self.enabled = enabled and bool(root)
         self.lock = threading.Lock()
-        self.stat = dict(hit_direct=0, hit_pp=0, miss=0, saved=0.0, pp_secs=0.0, compile_secs=0.0, stored=0)
+        self.stat = dict(hit_direct=0, hit_pp=0, miss=0, saved=0.0, pp_secs=0.0, compile_secs=0.0, stored=0, linked=0, copied=0,
+                         stale_link=0)
         self._hash = {}
         self._dirsig = {}
         self._compid = {}
@@ -165,23 +203,38 @@ class Cache:
         atomic_write(self.man_path(k1), json.dumps({'v': 1, 'entries': ([ent] + old)[:12]}).encode())
 
     def restore(self, k2, dst):
-        """Copy the cached object to dst (touched: newer than its sources). Returns the recorded compile seconds, or None."""
+        """Link (LR2_OBJLINK) or copy the cached object to dst (touched: newer than its sources). Returns the recorded
+        compile seconds, or None."""
         src = self.obj_path(k2)
         if not os.path.exists(src):
             return None
         os.makedirs(os.path.dirname(dst) or '.', exist_ok=True)
         tmp = dst + '.pbtmp%d' % threading.get_ident()
+        linked = False
         try:
-            shutil.copyfile(src, tmp)
+            if LINK:
+                try:
+                    os.link(src, tmp)
+                    linked = True
+                except OSError:
+                    pass
+            if not linked:
+                shutil.copyfile(src, tmp)
+            unlink_obj(dst)   # os.replace cannot overwrite a read-only (linked) object
             os.replace(tmp, dst)
+            if linked:
+                set_ro(dst)   # = the cache file: re-arm the guard in case an unlink_obj elsewhere cleared it
             os.utime(dst, None)
-            os.utime(src, None)  # LRU stamp
+            if not linked:
+                os.utime(src, None)  # LRU stamp
         except OSError:
             try:
-                os.remove(tmp)
+                unlink_obj(tmp)
             except OSError:
                 pass
             return None
+        with self.lock:
+            self.stat['linked' if linked else 'copied'] += 1
         try:
             return float(open(src[:-4] + '.t').read())
         except Exception:
@@ -189,11 +242,14 @@ class Cache:
 
     def store(self, k2, obj, secs):
         dst = self.obj_path(k2)
+        if os.path.exists(dst):   # same key = same bytes (a concurrent build stored it); cache files are never rewritten
+            return
         os.makedirs(os.path.dirname(dst), exist_ok=True)
         tmp = '%s.tmp%d.%d' % (dst, os.getpid(), threading.get_ident())
-        shutil.copyfile(obj, tmp)
+        shutil.copyfile(obj, tmp)   # a copy: the build-dir object stays private (it may be recompiled in place later)
         atomic_write(dst[:-4] + '.t', ('%.3f' % secs).encode())
-        replace(tmp, dst)
+        if replace(tmp, dst):
+            set_ro(dst)
         with self.lock:
             self.stat['stored'] += 1
 
@@ -238,7 +294,10 @@ class Cache:
             now = time.time()
             for e in ents:
                 if '.tmp' in e[2] and now - e[0] > 86400:
-                    os.remove(e[2])
+                    try:
+                        unlink_obj(e[2])
+                    except OSError:
+                        pass
             total = sum(e[1] for e in ents)
             cap = CACHE_GB * (1 << 30)
             freed = 0
@@ -247,7 +306,7 @@ class Cache:
                     if total - freed <= cap * 0.9:
                         break
                     try:
-                        os.remove(p)
+                        unlink_obj(p)
                         freed += sz
                     except OSError:
                         pass
@@ -401,6 +460,52 @@ def main():
     os.makedirs(tmp0, exist_ok=True)
     denv = dict(os.environ, TEMP=tmp0, TMP=tmp0)
     norm = Normaliser(bdir)
+    use_nmake = bool(os.environ.get('LR2_PBUILD_NMAKE'))
+    cache = Cache(croot, not nocache and not use_nmake)
+    clenv = os.environ.get('CL', '') + '|' + os.environ.get('_CL_', '')
+
+    def key1(w):
+        dirs = [os.path.normpath(os.path.join(bdir, t[2:])) for t in w.args if t.startswith('-I') and not os.path.isabs(t[2:])]
+        dirs.append(os.path.dirname(os.path.normpath(os.path.join(bdir, w.args[w.args.index('-c') + 1]))))
+        return sha('k1', cache.compiler_id(w.cl), w.cl.lower(), ' '.join(norm.key_args(w.args)), clenv, *[cache.dir_sig(d) for d in dirs])
+
+    def fresh_link(w):
+        """A hard-linked object shares its mtime with the cache file and every other worktree's link, so a restore
+        elsewhere can make it look newer than an edit made here. Up to date only if the direct manifest, checked
+        against this worktree's sources and headers, names exactly the cache file it is linked to."""
+        if not cache.enabled or w.args is None or w.prebuilt:
+            return False
+        try:
+            for e in cache.load_manifest(key1(w)):
+                if all(cache.hash_file(os.path.normpath(os.path.join(bdir, p))) == h for p, h in e['inc']):
+                    if os.path.samefile(cache.obj_path(e['k2']), w.obj):
+                        return True
+        except (OSError, ValueError, KeyError):
+            pass
+        return False
+
+    # obj -> mtime (ns) of a link this build dir restored or verified: unchanged since = nobody touched the shared file
+    links_file = os.path.join(bdir, 'pbuild-links.json')
+    try:
+        seen = json.load(open(links_file))
+    except Exception:
+        seen = {}
+    good = set()
+
+    def save_links():
+        out = {}
+        for o in good:
+            try:
+                st = os.stat(o)
+                if st.st_nlink > 1:
+                    out[o] = st.st_mtime_ns
+            except OSError:
+                pass
+        try:
+            atomic_write(links_file, json.dumps(out).encode())
+        except OSError:
+            pass
+
     work = []
     for mk in glob.glob(os.path.join(bdir, 'CMakeFiles', '*.dir', 'build.make')):
         rel = os.path.relpath(mk, bdir)
@@ -418,8 +523,22 @@ def main():
                 stale |= {s.replace('/', '\\') for s in re.findall(r'Building (?:CXX|C) object (\S+\.obj)', dry.stdout)}
             else:
                 stale |= {i.obj for i in items}
+        for i in items:   # linked objects nmake calls up to date (any obj with more than one link, LR2_OBJLINK or not)
+            if i.obj not in stale:
+                try:
+                    st = os.stat(i.obj)
+                    if st.st_nlink > 1:
+                        if seen.get(i.obj) == st.st_mtime_ns or fresh_link(i):
+                            good.add(i.obj)
+                            set_ro(i.obj)   # re-arm: git worktree remove elsewhere clears the shared attribute
+                        else:
+                            stale.add(i.obj)
+                            cache.stat['stale_link'] += 1
+                except OSError:
+                    pass
         work += [i for i in items if i.obj in stale]
     if count_only:
+        save_links()
         print(len([w for w in work if not w.prebuilt]))   # prebuilt copies need no compile slot
         return 0
     work.sort(key=lambda w: -w.size)  # biggest first: best packing at the tail
@@ -428,11 +547,8 @@ def main():
     tmproot = os.path.join(bdir, 'pbuild-tmp')
     os.makedirs(tmproot, exist_ok=True)
     local = threading.local()
-    use_nmake = bool(os.environ.get('LR2_PBUILD_NMAKE'))
-    cache = Cache(croot, not nocache and not use_nmake)
     if not nocache and not croot:
         print('pbuild: LR2_SHARED not set (source tools/env.sh): object cache disabled', file=sys.stderr)
-    clenv = os.environ.get('CL', '') + '|' + os.environ.get('_CL_', '')
 
     def env(w=None):
         # nmake names its inline (@<<) files from the PID in %TEMP% and fails with U1054 when many run at
@@ -460,6 +576,7 @@ def main():
                 sys.stdout.write(out)
 
     def run_nmake(w):
+        unlink_obj(w.obj)   # cl writes /Fo in place: never through a link into the cache
         for attempt in range(3):
             p = subprocess.run(['nmake', '/nologo', '/f', w.mk, w.obj], capture_output=True, text=True, errors='replace', env=env())
             out = p.stdout + p.stderr
@@ -474,6 +591,7 @@ def main():
         with lock:
             cache.stat[kind] += 1
             cache.stat['saved'] += ct
+            good.add(w.obj)
         emit('cache hit (%s) %s\n' % (kind, w.obj))
 
     def build(w):
@@ -481,7 +599,10 @@ def main():
             return
         if w.prebuilt:   # committed object (e.g. third_party/xiph/ogg/prebuilt): link it as is, no compiler
             try:   # a copy needs no compile slot: done in the --restore-only pass too
-                shutil.copyfile(os.path.normpath(os.path.join(bdir, w.prebuilt)), w.obj)
+                tmp = w.obj + '.pbtmp%d' % threading.get_ident()
+                shutil.copyfile(os.path.normpath(os.path.join(bdir, w.prebuilt)), tmp)
+                unlink_obj(w.obj)
+                os.replace(tmp, w.obj)
                 emit('prebuilt %s -> %s\n' % (w.prebuilt, w.obj))
             except OSError as e:
                 emit('prebuilt object %s: %s\n' % (w.prebuilt, e), True)
@@ -493,9 +614,7 @@ def main():
             return
         k1 = k2 = ent = None
         if cache.enabled:
-            dirs = [os.path.normpath(os.path.join(bdir, t[2:])) for t in w.args if t.startswith('-I') and not os.path.isabs(t[2:])]
-            dirs.append(os.path.dirname(os.path.normpath(os.path.join(bdir, w.args[w.args.index('-c') + 1]))))
-            k1 = sha('k1', cache.compiler_id(w.cl), w.cl.lower(), ' '.join(norm.key_args(w.args)), clenv, *[cache.dir_sig(d) for d in dirs])
+            k1 = key1(w)
             for e in cache.load_manifest(k1):
                 try:
                     if all(cache.hash_file(os.path.normpath(os.path.join(bdir, p))) == h for p, h in e['inc']):
@@ -522,6 +641,12 @@ def main():
                     if ent:
                         cache.add_manifest(k1, ent)
                     return hit(w, 'hit_pp', ct)
+        try:
+            unlink_obj(w.obj)   # cl writes /Fo in place: never through a link into the cache
+        except OSError as e:
+            emit('pbuild: cannot remove %s before compiling: %s\n' % (w.obj, e), True)
+            failed.append(w.obj)
+            return
         t0 = time.time()
         for attempt in range(3):
             p = subprocess.run([w.cl, '/nologo'] + w.args, capture_output=True, text=True, errors='replace', env=env(w), cwd=bdir)
@@ -535,7 +660,7 @@ def main():
         if p.returncode:
             failed.append(w.obj)
             try:
-                os.remove(w.obj)
+                unlink_obj(w.obj)
             except OSError:
                 pass
             return
@@ -553,6 +678,7 @@ def main():
     t_start = time.time()
     with concurrent.futures.ThreadPoolExecutor(jobs) as ex:
         list(ex.map(build, work))
+    save_links()
     if failed:
         print('pbuild: %d object(s) failed: %s' % (len(failed), ' '.join(failed)))
         return 1
@@ -583,8 +709,13 @@ def stat_line(st, enabled):
     hits = st['hit_direct'] + st['hit_pp']
     if not enabled:
         return 'objcache: OFF: compiled %d object(s), %.0f s of cl time' % (st['miss'], st['compile_secs'])
-    return ('objcache: %d/%d hits (%d without preprocessing), %d compiled (%.0f s of cl, %.0f s preprocessing); ~%.0f s of compile avoided'
-            % (hits, hits + st['miss'], st['hit_direct'], st['miss'], st['compile_secs'], st['pp_secs'], st['saved']))
+    extra = ''
+    if st.get('linked'):
+        extra += '; %d linked, %d copied' % (st['linked'], st.get('copied', 0))
+    if st.get('stale_link'):
+        extra += '; %d linked object(s) out of date' % st['stale_link']
+    return ('objcache: %d/%d hits (%d without preprocessing), %d compiled (%.0f s of cl, %.0f s preprocessing); ~%.0f s of compile avoided%s'
+            % (hits, hits + st['miss'], st['hit_direct'], st['miss'], st['compile_secs'], st['pp_secs'], st['saved'], extra))
 
 
 def maintenance(what, croot):
@@ -594,7 +725,7 @@ def maintenance(what, croot):
     c = Cache(croot, True)
     if what == '--cache-clear':
         for sub in ('o', 'm'):
-            shutil.rmtree(os.path.join(croot, sub), ignore_errors=True)
+            shutil.rmtree(os.path.join(croot, sub), onerror=rm_ro)
         print('object cache cleared:', croot)
         return 0
     if what == '--cache-evict':
