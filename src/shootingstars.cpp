@@ -132,7 +132,8 @@ void cShootingStars::InitialiseObject()
 	FUN_inline_StarSetShort(&m_mesh->m_unk0x00, 0);
 	FUN_inline_StarSetShort(&m_mesh->m_unk0x02, 0);
 	int numIndices = count * 6;
-	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cV4Renderer*) gpRenderer)->VTable0x44(0xd, count * 4, 1, 1);
+	cVertexBufferView* vertices = (cVertexBufferView*) ((cV4Renderer*) gpRenderer)->VTable0x44(0xd, count * 4, 1, 1);
+	m_mesh->m_unk0x0c = vertices;
 	m_mesh->m_unk0x10 = ((cV4Renderer*) gpRenderer)->VTable0x100(0, numIndices);
 
 	// One layer: id 0, no texture.
