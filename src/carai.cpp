@@ -1225,7 +1225,8 @@ int cCarAIObject::DoPowerupCollect()
 		else {
 			t.FUN_004a4c80();
 		}
-		float v = t.m_z * d.m_z + t.m_x * d.m_x;
+		float vz = t.m_z * d.m_z;
+		float v = vz + t.m_x * d.m_x;
 		float k18 = node->m_unk0x18;
 		float k1c = node->m_unk0x1c;
 		if (v >= 0.0f) {
