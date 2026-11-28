@@ -38,9 +38,8 @@ void cSpinner::CalculateRotationQuat()
 	(Vector&) rot = m_axis;
 	(Vector&) rot *= (float) sin(half);
 	rot.m_w = (float) cos(half);
-	Quaternion* q = &m_rot;
-	*q = rot;
-	q->Normalise();
+	m_rot = rot;
+	m_rot.Normalise();
 }
 
 // FUNCTION: LEGORACERS2 0x4d7510
