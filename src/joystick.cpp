@@ -1012,31 +1012,25 @@ void cJoystick::FUN_004ee160()
 	FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputDevice8_SendForceFeedbackCommand");
 }
 
-// match-only: the device always arrives in eax in the original (an accessor return value; A2)
-static inline LPDIRECTINPUTDEVICE8 FUN_inline_Device(cJoystick* p_joystick)
-{
-	return p_joystick->m_device;
-}
-
 // FUNCTION: LEGORACERS2 0x4ee190
 void cJoystick::FUN_004ee190(cJoystick* p_joystick)
 {
 	FUN_004ee160();
 
-	m_effects[0] = cForceEffect(FUN_inline_Device(this), 0, m_numForceAxes);
-	FUN_004aed00(FUN_inline_Device(this), g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
-	m_effects[3] = cForceEffect(FUN_inline_Device(this), 3, m_numForceAxes);
-	FUN_004aed00(FUN_inline_Device(this), g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
-	m_effects[1] = cForceEffect(FUN_inline_Device(this), 1, m_numForceAxes);
-	FUN_004aed00(FUN_inline_Device(this), g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
-	m_effects[2] = cForceEffect(FUN_inline_Device(this), 2, m_numForceAxes);
-	FUN_004aed00(FUN_inline_Device(this), g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
-	m_effects[4] = cForceEffect(FUN_inline_Device(this), 4, m_numForceAxes);
-	FUN_004aed00(FUN_inline_Device(this), g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
-	m_effects[5] = cForceEffect(FUN_inline_Device(this), 5, m_numForceAxes);
-	FUN_004aed00(FUN_inline_Device(this), g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
-	m_effects[6] = cForceEffect(FUN_inline_Device(this), 6, m_numForceAxes);
-	FUN_004aed00(FUN_inline_Device(this), g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
+	m_effects[0] = cForceEffect(GetDevice(), 0, m_numForceAxes);
+	FUN_004aed00(GetDevice(), g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
+	m_effects[3] = cForceEffect(GetDevice(), 3, m_numForceAxes);
+	FUN_004aed00(GetDevice(), g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
+	m_effects[1] = cForceEffect(GetDevice(), 1, m_numForceAxes);
+	FUN_004aed00(GetDevice(), g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
+	m_effects[2] = cForceEffect(GetDevice(), 2, m_numForceAxes);
+	FUN_004aed00(GetDevice(), g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
+	m_effects[4] = cForceEffect(GetDevice(), 4, m_numForceAxes);
+	FUN_004aed00(GetDevice(), g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
+	m_effects[5] = cForceEffect(GetDevice(), 5, m_numForceAxes);
+	FUN_004aed00(GetDevice(), g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
+	m_effects[6] = cForceEffect(GetDevice(), 6, m_numForceAxes);
+	FUN_004aed00(GetDevice(), g_unk0x6e4634, "IDirectInputDevice8_CreateEffect");
 
 	FUN_004ee110();
 	FUN_004ee660(0);

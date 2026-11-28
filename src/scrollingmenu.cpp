@@ -1018,7 +1018,7 @@ void cScrollingMenu::FUN_00461be0(int p_row, int p_dir)
 }
 
 // FUNCTION: LEGORACERS2 0x461c20
-void cScrollingMenu::SetItemEnabled(int p_row, int p_id, unsigned int p_set, int p_dir)
+void cScrollingMenu::SetItemEnabled(int p_row, int p_id, int p_set, int p_dir)
 {
 	int index = p_row * 0x1d + p_dir;
 	int i = 0;
