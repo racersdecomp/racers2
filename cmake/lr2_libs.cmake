@@ -2,21 +2,12 @@
 # harness build (hook/CMakeLists.txt), so the hook DLL compiles the same library code with the same compiler choice
 # that tools/cmp.sh scores (b222: the hook used to keep its own lists and missed b220's libogg / amfilter changes).
 #
-#   lr2_src_options(<src dir>)
-#       per-source options of the strmbase units reproduced in src/ (ctlutil.cpp, wxlist.cpp, mtype.cpp)
 #   lr2_thirdparty_sources(<target> <repo root> <DX8 SDK dir> <binary dir>)
 #       adds Xiph (libvorbis + libogg) and the rest of strmbase to <target>, in the original link order, with their
 #       options. <binary dir> receives the build-time edited SDK copies (tools/sdkpatch.py).
 #
 # "/LR2_CL=<dir under tools/>" is not a cl switch: tools/pbuild.py removes it and compiles that source with that
 # toolchain (notes/tooling.md "Per-source compiler"). Both builds go through pbuild (cmp.sh, hook_build.sh).
-
-function(lr2_src_options src_dir)
-  # Exception handling is off for game code, but strmbase was built with the SDK's /GX, and with the VC6 RTM compiler
-  # (Rich header build 8168; everything else is SP5).
-  set_source_files_properties("${src_dir}/ctlutil.cpp" "${src_dir}/wxlist.cpp" "${src_dir}/mtype.cpp"
-    PROPERTIES COMPILE_OPTIONS "/GX;/LR2_CL=msvc600")
-endfunction()
 
 # SHFOLDER.dll import library (lay12): the original imports SHGetFolderPathA from SHFOLDER.dll directly
 # (gamemgr.cpp 0x40a7d0) and VC98 has no shfolder.lib, so one is made at build time from cmake/shfolder/ with the
@@ -144,16 +135,21 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   if(NOT rc EQUAL 0)
     message(FATAL_ERROR "tools/sdkpatch.py failed on ${strm}/amfilter.cpp")
   endif()
-  # ctlutil.cpp: src/ctlutil.cpp reproduces the unit from CPosPassThru::NonDelegatingQueryInterface (0x4a1050) on; the
-  # part before it (CBaseDispatch, CMediaPosition, the CPosPassThru constructor) is the SDK file cut at that point.
-  # It is built with /Gy so that CMediaControl / CMediaEvent, which are not in the game, drop out at /OPT:REF
-  # (game code has /Gy too since it moved to /O2, cmake/lr2_flags.cmake; kept explicit for this file).
-  set(ctlutil_head "${bin_dir}/strmbase_edited/ctlutil_head.cpp")
-  execute_process(COMMAND python "${root}/tools/sdkpatch.py" "${strm}/ctlutil.cpp" "${ctlutil_head}" head
-    RESULT_VARIABLE rc)
-  if(NOT rc EQUAL 0)
-    message(FATAL_ERROR "tools/sdkpatch.py failed on ${strm}/ctlutil.cpp")
-  endif()
+  # ctlutil.cpp, wxlist.cpp, mtype.cpp (sdk1): the three strmbase objects the original links right after app.obj
+  # (notes/layout_rules.md 7.2, lay8), directly in front of the game's name.cpp. Each is the SDK file as a whole
+  # (tools/sdkpatch.py copies it into the binary directory, applying the recipe's edits, if any), compiled with /Gy
+  # so that the members the game never calls (CMediaControl, CMediaEvent, CSourceSeeking, most of CBaseList and
+  # CMediaType ...) drop out at /OPT:REF, as in the original. Their reccmp annotations are ours and live in
+  # third_party/strmbase/ctlutil_wxlist_mtype.h; no SDK text is stored in the repository.
+  set(strm_after_app "")
+  foreach(f ctlutil wxlist mtype)
+    set(out "${bin_dir}/strmbase_edited/${f}.cpp")
+    execute_process(COMMAND python "${root}/tools/sdkpatch.py" "${strm}/${f}.cpp" "${out}" RESULT_VARIABLE rc)
+    if(NOT rc EQUAL 0)
+      message(FATAL_ERROR "tools/sdkpatch.py failed on ${strm}/${f}.cpp")
+    endif()
+    list(APPEND strm_after_app "${out}")
+  endforeach()
   set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${root}/tools/sdkpatch.py")
   set(strm_sources "")
   foreach(f renbase amfilter combase wxutil)
@@ -163,43 +159,30 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
       list(APPEND strm_sources "${strm}/${f}.cpp")
     endif()
   endforeach()
-  # Link position (notes/layout_rules.md 7.2, lay8): the original has these objects right after app.obj, directly
-  # before the reproduced ctlutil, so they go into SOURCES in front of the src/ctlutil.cpp entry (the link order).
+  # Link position (notes/layout_rules.md 7.2, lay8): renbase, amfilter, combase, wxutil, ctlutil, wxlist, mtype follow
+  # app.obj in the original (7 strmbase objects, Rich 11/8168 x7), so they go into SOURCES right after the app.cpp entry.
   get_target_property(srcs ${target} SOURCES)
   set(idx -1)
   set(i 0)
   foreach(s IN LISTS srcs)
-    if(idx EQUAL -1 AND s MATCHES "/ctlutil\\.cpp$")
-      set(idx ${i})
+    if(idx EQUAL -1 AND s MATCHES "/app\\.cpp$")
+      math(EXPR idx "${i} + 1")
     endif()
     math(EXPR i "${i} + 1")
   endforeach()
   if(idx EQUAL -1)
-    target_sources(${target} PRIVATE ${strm_sources} "${ctlutil_head}")
+    target_sources(${target} PRIVATE ${strm_sources} ${strm_after_app})
   else()
-    # One object for ctlutil (lay12): the original has 7 strmbase objects (Rich 11/8168 x7), so the SDK head and the
-    # reproduced rest are compiled as one translation unit, head first (lay8 measured the combined compile
-    # byte-identical). The wrapper replaces the src/ctlutil.cpp entry; src/ctlutil.cpp keeps its annotations.
-    list(GET srcs ${idx} ctlutil_src)
-    get_filename_component(ctlutil_src "${ctlutil_src}" ABSOLUTE BASE_DIR "${CMAKE_CURRENT_SOURCE_DIR}")
-    set(ctlutil_one "${bin_dir}/strmbase_edited/ctlutil.cpp")
-    set(ctlutil_text "#include \"${ctlutil_head}\"\n#include \"${ctlutil_src}\"\n")
-    if(EXISTS "${ctlutil_one}")
-      file(READ "${ctlutil_one}" ctlutil_old)
+    list(LENGTH srcs n)
+    if(idx LESS n)
+      list(INSERT srcs ${idx} ${strm_sources} ${strm_after_app})
     else()
-      set(ctlutil_old "")
+      list(APPEND srcs ${strm_sources} ${strm_after_app})
     endif()
-    if(NOT ctlutil_old STREQUAL ctlutil_text)
-      file(WRITE "${ctlutil_one}" "${ctlutil_text}")
-    endif()
-    list(REMOVE_AT srcs ${idx})
-    list(INSERT srcs ${idx} ${strm_sources} "${ctlutil_one}")
     set_property(TARGET ${target} PROPERTY SOURCES ${srcs})
-    set_source_files_properties("${ctlutil_one}" PROPERTIES COMPILE_OPTIONS "/GX;/Gy;/LR2_CL=msvc600"
-      OBJECT_DEPENDS "${ctlutil_head};${ctlutil_src}")
   endif()
   set_source_files_properties(${strm_sources} PROPERTIES COMPILE_OPTIONS "/GX;/LR2_CL=msvc600")
-  set_source_files_properties("${ctlutil_head}" PROPERTIES COMPILE_OPTIONS "/GX;/Gy;/LR2_CL=msvc600")
+  set_source_files_properties(${strm_after_app} PROPERTIES COMPILE_OPTIONS "/GX;/Gy;/LR2_CL=msvc600")
   set_source_files_properties("${strm}/wxutil.cpp" PROPERTIES COMPILE_DEFINITIONS "_WIN32_DCOM")
   # Include directories stay with the callers (src/ first, then the DX8 include and baseclasses, then Xiph).
 endfunction()

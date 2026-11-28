@@ -59,15 +59,13 @@ else()
 endif()
 add_executable(lr2 WIN32 ${LR2_SOURCES})
 set_target_properties(lr2 PROPERTIES OUTPUT_NAME "LEGORacers2")
-# The DirectShow base classes (strmbase) from the DX8 SDK are statically linked; their sources are
-# reproduced in ctlutil.cpp, wxlist.cpp and mtype.cpp, and stubs.cpp declares the rest. The
-# baseclasses directory comes after src/ so that game headers win on a name clash.
+# The DirectShow base classes (strmbase) from the DX8 SDK are statically linked and compiled from the local SDK copy
+# (cmake/lr2_libs.cmake). The baseclasses directory comes after src/ so that game headers win on a name clash.
 target_include_directories(lr2 PRIVATE "${LR2_SRC_DIR}" "${DX8SDK_DIR}/include"
   "${DX8SDK_DIR}/samples/multimedia/directshow/baseclasses")
-# Per-source options of the strmbase units in src/ and the third-party sources are shared with the hook build
+# The third-party sources (Xiph, strmbase) and their options are shared with the hook build
 # (hook/CMakeLists.txt) through cmake/lr2_libs.cmake, so rtgate runs the library code that cmp.sh scores.
 include("${CMAKE_SOURCE_DIR}/cmake/lr2_libs.cmake")
-lr2_src_options("${LR2_SRC_DIR}")
 target_link_directories(lr2 PRIVATE "${DX8SDK_DIR}/lib")
 # Import DLL order follows the order the import libraries are searched (lay12, MEASURED by relinks): the original's
 # import table is kernel32, shfolder, user32, advapi32, ole32, gdi32, winmm, d3d8, dinput8, dsound.

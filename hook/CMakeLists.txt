@@ -29,7 +29,6 @@ target_include_directories(lr2hook PRIVATE "${LR2_ROOT}/src" "${DX8SDK_DIR}/incl
 # Per-source options and the third-party sources come from the main build's cmake/lr2_libs.cmake, so this DLL
 # compiles the library code (sources, edited SDK copies, per-source compiler / back end) that tools/cmp.sh scores.
 include("${LR2_ROOT}/cmake/lr2_libs.cmake")
-lr2_src_options("${LR2_ROOT}/src")
 target_link_directories(lr2hook PRIVATE "${DX8SDK_DIR}/lib")
 target_link_libraries(lr2hook PRIVATE strmiids dsound d3d8 kernel32 user32)
 lr2_shfolder_import(lr2hook "${LR2_ROOT}" "${CMAKE_BINARY_DIR}")
