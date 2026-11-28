@@ -239,8 +239,9 @@ void cClouds::Render()
 				cloud->m_mesh.m_verts[3].m_pos.m_z = cloud->m_pos.m_z + cloud->m_halfHeight;
 				for (int v = 0; v < 4; v++) {
 					float vx = cloud->m_mesh.m_verts[v].m_pos.m_x - FUN_inline_CameraPos()->m_x;
+					float cx = vx;  // match-only: second name for vx (deep12 IL solve, ilmap copy edit)
 					float vz = cloud->m_mesh.m_verts[v].m_pos.m_z - FUN_inline_CameraPos()->m_z;
-					cloud->m_mesh.m_verts[v].m_pos.m_y = vz * vz * k + vx * vx * k + cloud->m_pos.m_y;
+					cloud->m_mesh.m_verts[v].m_pos.m_y = vz * vz * k + cx * cx * k + cloud->m_pos.m_y;
 				}
 
 				int light = g_renderer->FUN_004bdf00(&cloud->m_pos);
