@@ -115,6 +115,16 @@ struct sMaterialParams {
 
 // Colour value (D3DCOLORVALUE layout), copied as one block.
 struct sMaterialColourValue {
+	// Scales all four components (inlined; a colour local reused across two scalings keeps the
+	// original's operand order, 0x491040 / 0x48f850).
+	void operator*=(float p_s)
+	{
+		m_r *= p_s;
+		m_g *= p_s;
+		m_b *= p_s;
+		m_a *= p_s;
+	}
+
 	float m_r;
 	float m_g;
 	float m_b;
