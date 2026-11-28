@@ -1,0 +1,4 @@
+# (cov2) the first racer (AI-driven in the demo) gets shockwave (type 2), then ice spikes (type 9), then shockwave again, each as soon as it holds no weapon; the types are the weapon constructors' m_unk0x180
+weapon 1000 2
+weapon 1000 9
+weapon 1000 2
