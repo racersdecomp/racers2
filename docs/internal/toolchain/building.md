@@ -36,6 +36,21 @@ that uses [reccmp](https://github.com/isledecomp/reccmp).
   objects do not depend on the checkout's location. Restoring every object from a cache filled in a
   differently named checkout gave identical reccmp results for all 5,010 entries.
 
+  Restores are NTFS hard links, not copies (`LR2_OBJLINK=0` copies instead). A linked object *is*
+  the cache file, which brings two hazards, both handled in `tools/pbuild.py`:
+  - **In-place writes.** VC6 `cl /Fo` rewrites an existing object in place, which would write through
+    the link into the cache for every worktree. Cache files are therefore read-only (the attribute is
+    shared by all links, so a stray in-place writer fails with C1083 instead), and every build-dir
+    writer removes the object before writing.
+  - **Shared mtime.** All links share one timestamp. A restore in one worktree touches the file in all
+    the others, so an object can look newer than a source just edited there. A linked object that NMake
+    calls up to date is checked against the cache manifest: the worktree's current sources and headers
+    must still select that same cache file.
+
+  `tools/objlink_selftest.py` checks all three (the guard, the mtime case and a full build with a
+  recompile of a linked object; no cache file may change). Disk: a worktree's build directory drops
+  from about 75 MB to about 7 MB of private data. Restore time is unchanged, about 1.6 s.
+
 ## Annotations
 
 reccmp pairs our functions and data with the original's through comments in the source:

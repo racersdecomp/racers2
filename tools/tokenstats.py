@@ -1,8 +1,8 @@
 """Token/waste review for this project's Claude Code transcripts (coordinator process pass).
 Per subagent: turns, context size per turn, output, cache reads, polling tool calls (sleep/tail/status/ledger).
-Usage: python tools/tokenstats.py   (reads ~/.claude/projects/C--Users-dcole-src-lr2)."""
+Usage: python tools/tokenstats.py   (reads ~/.claude/projects/<project-dir-name>)."""
 import json, glob, os, re, collections, sys
-root = os.path.expanduser('~/.claude/projects/C--Users-dcole-src-lr2')
+root = os.path.join(os.path.expanduser('~/.claude/projects'), os.environ.get('LR2_CLAUDE_PROJECT') or re.sub(r'[^A-Za-z0-9]', '-', __import__('lr2paths').SHARED))
 rows = []
 for f in glob.glob(root + '/*/subagents/*.jsonl'):
     best = {}

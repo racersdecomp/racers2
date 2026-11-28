@@ -527,7 +527,9 @@ def shared():
     s = os.environ.get('LR2_SHARED')
     if s:
         return s
-    return r'C:\Users\dcole\src\lr2'
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import lr2paths
+    return lr2paths.SHARED
 
 
 def fnindex_classes(sh):
