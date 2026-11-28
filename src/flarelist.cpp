@@ -135,11 +135,11 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 	}
 
 	node->m_unk0x1c = p_desc->m_color.m_value;
-	entry->m_color = p_desc->m_color.m_value;
 	node->m_unk0x48 = 2;
 	node->FUN_inline_SetSize(p_desc->m_size, p_desc->m_size); // orig: fld size; fld size; fstp 0x38; fstp 0x3c
 	node->m_unk0x34 = 1.0f;
 	node->m_unk0x20 = sUnk0x67a318Tex(m_textures[p_desc->m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
+	entry->m_color = p_desc->m_color.m_value;
 
 	Vector zero = {0.0f, 0.0f, 0.0f};
 	node->m_unk0x00 = zero;

@@ -394,9 +394,9 @@ void cOverlayManager::RenderOverlay(int p_front)
 
 			for (float x = sprite->m_desc.m_rect[0].m_x; x < endX; x += quad.m_tileW) {
 				for (float y = sprite->m_desc.m_rect[0].m_y; y < endY; y += quad.m_tileH) {
-					quad.m_rect[0].m_x = x;
 					quad.m_rect[0].m_y = y;
 					quad.m_rect[1] = sVec2(x + quad.m_tileW, y + quad.m_tileH);
+					quad.m_rect[0].m_x = x;
 					FUN_inline_OverlayRenderer()->VTable0xf4(&quad, &state);
 				}
 			}

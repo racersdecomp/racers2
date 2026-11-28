@@ -399,18 +399,19 @@ int cRenderer::FUN_004bdf30(float p_dist)
 // FUNCTION: LEGORACERS2 0x4bdf80
 void cWaterIndexBuffer::SetRectangleStripIndices(int p_width, int p_height)
 {
+	int width = p_width;
 	int rows = p_height - 1;
 	short* p = m_unk0x10;
 	unsigned short a = 0;
-	unsigned short b = p_width;
-	int total = (p_width * 2 + 1) * rows;
+	unsigned short b = width;
+	int total = (width * 2 + 1) * rows;
 	if (((char*) m_unk0x14 - (char*) p) >> 1 < total) {
 		m_unk0x14 = p + total;
 	}
 
 	int i;
 	for (int pass = rows >> 1; pass > 0; pass--) {
-		for (i = p_width; i > 0; i--) {
+		for (i = width; i > 0; i--) {
 			*p++ = a++;
 			*p++ = b++;
 		}
@@ -418,8 +419,8 @@ void cWaterIndexBuffer::SetRectangleStripIndices(int p_width, int p_height)
 		*p = p[-1];
 		p++;
 		unsigned short c = b - 1;
-		unsigned short d = p_width + c;
-		for (i = p_width; i > 0; i--) {
+		unsigned short d = width + c;
+		for (i = width; i > 0; i--) {
 			*p++ = c--;
 			*p++ = d--;
 		}
@@ -427,7 +428,7 @@ void cWaterIndexBuffer::SetRectangleStripIndices(int p_width, int p_height)
 		*p = p[-1];
 		p++;
 		a = d + 1;
-		b = p_width + a;
+		b = width + a;
 	}
 }
 

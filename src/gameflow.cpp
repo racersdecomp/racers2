@@ -1246,7 +1246,7 @@ int cSecondaryManager::ChooseAIPlayers(sCharacterInfo* p_characters, int* p_mode
 	color.m_faceID = 0;
 	color.m_torsoID = 0;
 	color.m_legsID = 0;
-	characters->GetCharacterInfo(g_unk0x543734[5].m_name, color);
+	((cGfG554494*) g_unk0x554494)->GetCharacterInfo(g_unk0x543734[5].m_name, color);
 	for (i = 0; i < ((sGfRace*) gpRaceData)->m_unk0x18; i++) {
 		if (GfPlayer(i)->m_type == 1) {
 			p_characters[i] = color;
