@@ -1168,10 +1168,10 @@ void cMenuManager::FinishMenu(int p_flag)
 }
 
 // GLOBAL: LEGORACERS2 0x5302b0
-extern const int g_unk0x5302b0[16] = {0, 576, 1, 578, 2, 574, 4, 579, 5, 581, 6, 580, 7, 582, 8, 577};
+extern const int LanguageTablePAL[16] = {0, 576, 1, 578, 2, 574, 4, 579, 5, 581, 6, 580, 7, 582, 8, 577};
 
 // GLOBAL: LEGORACERS2 0x5302f0
-extern const int g_unk0x5302f0[2] = {3, 574};
+extern const int LanguageTableNTSC[2] = {3, 574};
 
 // Builds the screen p_screen: sets up the overlay texts, the menu pages and the layout, selects
 // item p_selected (moving on to the next usable one).
@@ -1410,9 +1410,9 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10((GetRootMenuType() != 0xb) ? 0xb2 : 0xb7, 0, 0);
 		cStringSelect* list = (cStringSelect*) FUN_00420c80(9);
 		if (list != 0) {
-			const int* table = g_unk0x5302f0;
+			const int* table = LanguageTableNTSC;
 			if (GetApp()->VTable0x7c() == 0) {
-				table = g_unk0x5302b0;
+				table = LanguageTablePAL;
 			}
 			int n = (GetApp()->VTable0x7c() != 0) ? 1 : 8;
 			int sel;
@@ -3484,7 +3484,7 @@ void cMenuManager::SaveMenuData()
 {
 	switch (Level(m_depth).m_screen) {
 	case 11: {
-		const int* table = GetApp()->VTable0x7c() != 0 ? g_unk0x5302f0 : g_unk0x5302b0;
+		const int* table = GetApp()->VTable0x7c() != 0 ? LanguageTableNTSC : LanguageTablePAL;
 		int value = table[FUN_00423870(0) * 2];
 		if (value != gpGameData->m_language) {
 			gpGameData->m_language = value;

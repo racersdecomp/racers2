@@ -33,7 +33,7 @@ String24 g_progressScriptNames[7] = {
 
 // Medal / unlock requirements per career stage: unlock set A count, total count, medal count.
 // GLOBAL: LEGORACERS2 0x52f9d0
-const int g_progressRequirements[5][3] = {
+const int WorldAccess[5][3] = {
 	{ 0, 0, 0 }, { 4, 9, 0 }, { 4, 4, 0 }, { 4, 8, 0 }, { 4, 16, 3 }
 };
 
@@ -509,8 +509,8 @@ void cStoryManager::SetNewUnlockedTracks()
 	int b = u->GetNumGoldenBricksHidden();
 	int c = m_medals.GetNumCarUpgrades();
 	for (int i = 0; i < 5; i++) {
-		if (!m_raceBits.IsControllerActive(i) && a >= g_progressRequirements[i][0] && b >= g_progressRequirements[i][1]
-			&& c >= g_progressRequirements[i][2]) {
+		if (!m_raceBits.IsControllerActive(i) && a >= WorldAccess[i][0] && b >= WorldAccess[i][1]
+			&& c >= WorldAccess[i][2]) {
 			m_raceBits.UnlockWorld(i);
 		}
 		for (int j = 1; j <= 5; j++) {
@@ -743,8 +743,8 @@ void cStoryManager::InformRaceResult(sProgressUnk70* p_obj)
 					int best = 999999;
 					int bestIdx = -1;
 					for (int j = 1; j < 5; j++) {
-						if (!HasBossBeenDefeated(j) && g_progressRequirements[j][1] < best) {
-							best = g_progressRequirements[j][1];
+						if (!HasBossBeenDefeated(j) && WorldAccess[j][1] < best) {
+							best = WorldAccess[j][1];
 							bestIdx = j;
 						}
 					}
@@ -797,13 +797,13 @@ int cStoryManager::HasBossBeenDefeated(int p_i)
 int cStoryManager::FUN_00411cb0(int p_i)
 {
 	cGoldenBrickAwards* unlocks = &m_unlocks;
-	if (unlocks->AwardAllRace() < g_progressRequirements[p_i][0]) {
+	if (unlocks->AwardAllRace() < WorldAccess[p_i][0]) {
 		return 9;
 	}
-	if (unlocks->GetNumGoldenBricksHidden() < g_progressRequirements[p_i][1]) {
+	if (unlocks->GetNumGoldenBricksHidden() < WorldAccess[p_i][1]) {
 		return 10;
 	}
-	if (m_medals.GetNumCarUpgrades() < g_progressRequirements[p_i][2]) {
+	if (m_medals.GetNumCarUpgrades() < WorldAccess[p_i][2]) {
 		return 11;
 	}
 	return m_raceBits.HasWorldBeenVisited(p_i) ? 7 : 8;
@@ -965,7 +965,7 @@ int cStoryManager::ActivateCheat(int p_i)
 	if (stage != -1) {
 		for (int a = 1; a < 4; a++) {
 			for (int b = 1; b < 5; b++) {
-				if (m_unlocks.GetNumGoldenBricksHidden() < g_progressRequirements[stage][1]) {
+				if (m_unlocks.GetNumGoldenBricksHidden() < WorldAccess[stage][1]) {
 					m_unlocks.AwardGoldenBrickRace(a, b);
 				}
 			}

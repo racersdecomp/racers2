@@ -39,7 +39,7 @@ inline void cPickupWeaponUser::FUN_00489850() { ((cWeaponPickup*) this)->FUN_004
 // Pickup type weights (percent) per race position (row) and type (column), for 7 or more racers,
 // 5 - 6 racers and fewer.
 // GLOBAL: LEGORACERS2 0x533f58
-const float g_unk0x533f58[8][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f},
+const float gWeaponPercentages[8][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f},
 								   {0.0f, 0.0f, 20.0f, 10.0f, 40.0f, 5.0f, 25.0f},
 								   {18.0f, 6.0f, 11.0f, 11.0f, 26.0f, 22.0f, 6.0f},
 								   {17.0f, 11.0f, 11.0f, 11.0f, 22.0f, 17.0f, 11.0f},
@@ -49,7 +49,7 @@ const float g_unk0x533f58[8][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f}
 								   {0.0f, 27.0f, 24.0f, 18.0f, 13.0f, 5.0f, 13.0f}};
 
 // GLOBAL: LEGORACERS2 0x534038
-const float g_unk0x534038[6][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f},
+const float gWeaponPercentagesSixRacers[6][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f},
 								   {0.0f, 0.0f, 20.0f, 10.0f, 40.0f, 5.0f, 25.0f},
 								   {18.0f, 6.0f, 11.0f, 11.0f, 26.0f, 22.0f, 6.0f},
 								   {10.0f, 15.0f, 15.0f, 15.0f, 20.0f, 15.0f, 10.0f},
@@ -57,7 +57,7 @@ const float g_unk0x534038[6][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f}
 								   {0.0f, 27.0f, 24.0f, 18.0f, 13.0f, 5.0f, 13.0f}};
 
 // GLOBAL: LEGORACERS2 0x5340e0
-const float g_unk0x5340e0[4][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f},
+const float gWeaponPercentagesFourRacers[4][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f},
 								   {18.0f, 6.0f, 11.0f, 11.0f, 26.0f, 22.0f, 6.0f},
 								   {10.0f, 15.0f, 15.0f, 15.0f, 20.0f, 15.0f, 10.0f},
 								   {4.0f, 20.0f, 25.0f, 20.0f, 13.0f, 5.0f, 13.0f}};
@@ -460,11 +460,11 @@ void cWeaponsManager::FUN_004906f0(float* p_out, sPickupRacer* p_racer)
 		int place = p_racer->m_progress->m_place - 1;
 		for (i = 0; i < 7; i++) {
 			if (gpRaceData->m_numPlayers <= 4) {
-				p_out[i] = g_unk0x5340e0[place][i];
+				p_out[i] = gWeaponPercentagesFourRacers[place][i];
 			} else if (gpRaceData->m_numPlayers <= 6) {
-				p_out[i] = g_unk0x534038[place][i];
+				p_out[i] = gWeaponPercentagesSixRacers[place][i];
 			} else {
-				p_out[i] = g_unk0x533f58[place][i];
+				p_out[i] = gWeaponPercentages[place][i];
 			}
 		}
 

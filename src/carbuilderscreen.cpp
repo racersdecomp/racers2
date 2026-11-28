@@ -109,7 +109,7 @@ const float g_unk0x5327cc = 0.455f;
 
 // Float pairs (copied as raw dwords).
 // GLOBAL: LEGORACERS2 0x5327d0
-extern const int g_unk0x5327d0[76] = {
+extern const int CarDisplayInfo[76] = {
 	0x3f99999a, 0x0, 0x3f800000, 0x3f000000, 0x3f800000, 0x3f333333, 0x3fb33333, 0x3e4ccccd,
 	0x3f666666, 0x0, 0x3f800000, 0x0, 0x3f666666, 0x3f99999a, 0x3fa66666, 0x3f000000,
 	0x3fa66666, 0x3e4ccccd, 0x3f800000, 0x0, 0x3f800000, 0x0, 0x3f800000, 0x3f19999a,
@@ -390,7 +390,7 @@ cCarBuilderManager::~cCarBuilderManager()
 
 extern sFileName g_wheelModels[14]; // 0x56d998 (legocar.cpp)
 #define g_unk0x56d998 ((char (*)[0x80]) g_wheelModels)
-extern const int g_unk0x5327d0[]; // pairs of floats (copied as raw dwords)
+extern const int CarDisplayInfo[]; // pairs of floats (copied as raw dwords)
 
 // match-only (I10): inline twins of the description constructors of carbuilderwheel.h / carbuilder.h. The original
 // expands them here (the flag word folded to 2 = sObjectFlags(1, 0, ...), the names copied from the constructors'
@@ -1308,9 +1308,9 @@ void cCarBuilderManager::MakePreBuiltCarMenuItem(int p_index, int p_car, sBrickC
 	p_desc.m_unk0x10 = 0;
 	p_desc.m_unk0x14 = (int) p_bricks;
 	p_desc.m_unk0x18 = 2;
-	p_desc.m_unk0x24 = g_unk0x5327d0[p_car * 2];
+	p_desc.m_unk0x24 = CarDisplayInfo[p_car * 2];
 	p_desc.m_unk0x28 = 0xe1;
-	p_desc.m_unk0x2c = g_unk0x5327d0[p_car * 2 + 1];
+	p_desc.m_unk0x2c = CarDisplayInfo[p_car * 2 + 1];
 	p_desc.m_unk0x20 = -1;
 	sCarBuilderIds::FUN_inline_Clear(&p_desc.m_unk0x30);
 }
@@ -1326,9 +1326,9 @@ void cCarBuilderManager::MakeGarageCarMenuItem(int p_index, sBrickCreationWrappe
 	p_desc.m_unk0x10 = 0;
 	p_desc.m_unk0x14 = (int) p_bricks;
 	p_desc.m_unk0x18 = 2;
-	p_desc.m_unk0x24 = g_unk0x5327d0[74];
+	p_desc.m_unk0x24 = CarDisplayInfo[74];
 	p_desc.m_unk0x28 = 0xe1;
-	p_desc.m_unk0x2c = g_unk0x5327d0[75];
+	p_desc.m_unk0x2c = CarDisplayInfo[75];
 	p_desc.m_unk0x20 = -1;
 	sCarBuilderIds::FUN_inline_Clear(&p_desc.m_unk0x30);
 }
@@ -1620,7 +1620,7 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 				else {
 					index = g_unk0x53ee48[m_player] + m_selected;
 				}
-				zoom = ((float*) g_unk0x5327d0)[index * 2];
+				zoom = ((float*) CarDisplayInfo)[index * 2];
 				if (zoom > 0.001f) {
 					dist = 1.0f / zoom;
 				}
