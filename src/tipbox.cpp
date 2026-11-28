@@ -638,8 +638,8 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 		(*shadowp)->SetSize(&size);
 		*(sSpriteTexEntry*) ((char*) *shadowp + 0x30) = *entry;
 		(*shadowp)->SetVisibility(1);
-		mainp++;
 		entry++;
+		mainp++;
 		shadowp++;
 	}
 }

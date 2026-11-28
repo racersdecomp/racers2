@@ -424,7 +424,8 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		for (i = 0; i < g_unk0x570c2c; i++) {
 			sFxTrack* track = &g_unk0x570b18[i];
 			if (track->m_key == instance) {
-				sModelTextureEntry* entry = g_renderer->FUN_004c0ae0(track->m_param, 1);
+				int param = track->m_param;
+				sModelTextureEntry* entry = g_renderer->FUN_004c0ae0(param, 1);
 				if (entry != 0) {
 					entry->m_object->VTable0x14(track->m_acc);
 					return 1;

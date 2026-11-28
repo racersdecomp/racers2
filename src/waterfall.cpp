@@ -988,7 +988,8 @@ int cSteamPoint::VTable0x18(float p_time)
 					cRandom* random3 = GetRandomWrapper();
 					float half = m_rate * 0.5f;
 					float r2 = random3->m_float1.FUN_inline_Next() - 1.0f;
-					*(float*) &node->m_unk0x54 = m_rate * 0.75f + r2 * half;
+					float base = m_rate;
+					*(float*) &node->m_unk0x54 = base * 0.75f + r2 * half;
 					*(float*) &node->m_unk0x50 = ((((distance / m_desc.m_unk0x60) * 0.5f) + 0.5f) * *(float*) &node->m_unk0x50);
 					current = slot;
 				}

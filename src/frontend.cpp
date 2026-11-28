@@ -3524,9 +3524,11 @@ void cMenuManager::SaveMenuData()
 		}
 		break;
 	}
-	case 14:
-		gpGameData->m_musicVolume = FUN_00423770(0);
+	case 14: {
+		sGameSettings* settings = gpGameData;
+		settings->m_musicVolume = FUN_00423770(0);
 		break;
+	}
 	case 15: {
 		int value = FUN_00423870(0);
 		if (value != gpGameData->m_unk0xa0) {
