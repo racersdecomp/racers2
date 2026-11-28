@@ -490,17 +490,17 @@ cTerrain2::~cTerrain2()
 // FUNCTION: LEGORACERS2 0x4c9260
 void cTerrain2::CalcSurfaceNormal(Vector* p_out, unsigned int p_x, int p_y)
 {
-	int x = p_x;
 	sTerrainPoint* p = m_points + (m_width * p_y + p_x);
 	unsigned int centre = p->m_height;
+	unsigned int left;
 	unsigned int up;
 	unsigned int right;
 
 	if (p_x == 0) {
-		p_x = centre;
+		left = centre;
 	}
 	else {
-		p_x = p[-1].m_height;
+		left = p[-1].m_height;
 	}
 
 	if (p_y == 0) {
@@ -510,7 +510,7 @@ void cTerrain2::CalcSurfaceNormal(Vector* p_out, unsigned int p_x, int p_y)
 		up = p[-m_height].m_height;
 	}
 
-	if (x == m_width - 1) {
+	if (p_x == m_width - 1) {
 		right = centre;
 	}
 	else {
@@ -522,8 +522,12 @@ void cTerrain2::CalcSurfaceNormal(Vector* p_out, unsigned int p_x, int p_y)
 	}
 
 	int dz = centre - up;
-	int dx = right - p_x;
-	p_out->FUN_inline_Cross(sVec3C(0.0f, (float) dz * m_scaleY, m_scaleZ + m_scaleZ), sVec3C(m_scaleX + m_scaleX, (float) dx * m_scaleY, 0.0f));
+	int dx = right - left;
+	// The edge along x is built before the edge along z: its fields number first, so the cross product
+	// loads the x edge's y first (X16 whole-id leaf order).
+	sVec3C edgeX(m_scaleX + m_scaleX, (float) dx * m_scaleY, 0.0f);
+	sVec3C edgeZ(0.0f, (float) dz * m_scaleY, m_scaleZ + m_scaleZ);
+	p_out->FUN_inline_Cross(edgeZ, edgeX);
 	p_out->FUN_004a4c80();
 	if (p_out->m_y < 0.0f) {
 		Fatal("Negative y?");

@@ -671,25 +671,20 @@ int cWeaponPickupBandRenderer::VTable0x04()
 }
 
 // Colour times a scalar: the copy is scaled in place and copied out (the original's by-value colour product).
-inline sMaterialColourValue FUN_inline_ScaleColour(float p_scale, sMaterialColourValue p_colour)
-{
-	p_colour.m_r *= p_scale;
-	p_colour.m_g *= p_scale;
-	p_colour.m_b *= p_scale;
-	p_colour.m_a *= p_scale;
-	return p_colour;
-}
-
 // FUNCTION: LEGORACERS2 0x491040
 void cWeaponPickupBandRenderer::VTable0x0c(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	float fade = mobile.m_unk0x48->m_fade;
 	float f = 1.0f - fade;
-	m_unk0xc0->m_emissive = FUN_inline_ScaleColour(f * m_unk0xd4, m_unk0xc4);
+	sMaterialColourValue c = m_unk0xc4;
+	c *= f * m_unk0xd4;
+	m_unk0xc0->m_emissive = c;
 	g_renderer->VTable0x30(&m_unk0x98, mobile.GetPos());
 	g_renderer->VTable0x4c(m_unk0xbc);
-	m_unk0xc0->m_emissive = FUN_inline_ScaleColour(f * m_unk0x6c, m_unk0x5c);
+	c = m_unk0x5c;
+	c *= f * m_unk0x6c;
+	m_unk0xc0->m_emissive = c;
 	g_renderer->VTable0x30(&m_unk0x30, mobile.GetPos());
 	g_renderer->VTable0x4c(m_unk0xbc);
 	m_unk0x58->m_unk0x44 = fade;
