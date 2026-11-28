@@ -1067,10 +1067,9 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 							}
 						}
 					}
-					if (same != 1) {
-						value = 3;
-					}
-					FUN_inline_SetVisibility(rows, cx, cy, value);
+					// The result as a ternary (not `value = 3` in a one-armed if): the else arm is one more block
+					// that `value` and the loop ranges live through while c2 colours (deep10: 65.62 -> 71.12).
+					FUN_inline_SetVisibility(rows, cx, cy, same == 1 ? value : 3);
 				}
 			}
 		}

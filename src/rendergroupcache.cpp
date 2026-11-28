@@ -252,9 +252,14 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 			oldBlend = material->m_unk0x48;
 			oldOpacity = material->m_unk0x44;
 			material->m_unk0x48 = 1;
-			float opacity = inst->m_fade;
+			// Own if / else here (the else arm is one more block while c2 colours; deep10: 70.45 -> 92.92). The
+			// same form in the early-return copy above costs 1.5 points, so the two copies stay different.
+			float opacity;
 			if (oldBlend == 1) {
-				opacity = 1.0f - (1.0f - oldOpacity) * (1.0f - opacity);
+				opacity = 1.0f - (1.0f - oldOpacity) * (1.0f - inst->m_fade);
+			}
+			else {
+				opacity = inst->m_fade;
 			}
 
 			material->m_unk0x44 = opacity;
