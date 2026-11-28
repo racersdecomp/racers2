@@ -81,8 +81,10 @@ void cMiniFigSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag,
 	m_unk0x48 = p_flag;
 	m_count = 0;
 	m_current = 0;
-	m_spriteHandle = g_unk0x554470->GetMiniFig((cObject**) &m_sprite);
-	m_cameraHandle = g_unk0x554470->GetCamera3D((cObject**) &m_camera);
+	cHudResources* figs = g_unk0x554470;
+	m_spriteHandle = figs->GetMiniFig((cObject**) &m_sprite);
+	cHudResources* cams = g_unk0x554470;
+	m_cameraHandle = cams->GetCamera3D((cObject**) &m_camera);
 	m_size = g_unk0x56ba58;
 	m_size *= p_scale;
 	float h = m_size.m_y * 0.5f;

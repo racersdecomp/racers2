@@ -82,11 +82,11 @@ cWheelTrack::cWheelTrack()
 	m_b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_color = sSkidColor(0, 0, 0, 0);
 	m_last = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	Side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	Dir = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_active = 0;
 	m_index = 0;
 	m_age = 0.0f;
-	Side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	Dir = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x479f30
@@ -158,11 +158,11 @@ void cWheelTrack::FUN_0047a200()
 	m_a = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_b = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	m_last = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_active = 0;
-	m_index = 0;
 	Side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	Dir = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
+	m_active = 0;
 	m_color = sSkidColor(0, 0, 0, 0);
+	m_index = 0;
 }
 
 // FUNCTION: LEGORACERS2 0x47a2b0
