@@ -1442,12 +1442,17 @@ void AutosteerFrame()
 struct sAction {
 	DWORD at;
 	float x, y, z;
-	int world; // -1 any
+	int world; // -1 any; for a weapon action: the weapon type (1..7)
 	bool done;
+	bool weapon; // (cov2) "weapon MS TYPE": give the player's racer that weapon (race), not a teleport
 };
 sAction g_act[16];
 int g_nAct = 0;
 char g_actAt[4][96] = {"0x554450", "0x55447c>0x58", "0x55447c>0x64", "0x53e3c0>0xc"};
+// (cov2) weapon actions: race state, player racer, weapons manager (cWeaponsManager, the global at 0x5544a4) and its
+// RacerDemandsAWeapon (thiscall: racer, type), original addresses; LR2HOOK_WEAPON_AT="state;racer;manager;fn" for --exe ours.
+char g_wpnAt[3][96] = {"0x554474>0x58", "0x554474>0x64>0x140", "0x5544a4"};
+DWORD g_wpnFn = 0x490100;
 
 void ParseActions()
 {
@@ -1473,8 +1478,30 @@ void ParseActions()
 			a->world = w[5][0] ? atoi(w[5]) : -1;
 			a->done = false;
 		}
+		else if (StrEqI(w[0], "weapon") && w[2][0]) {
+			sAction* a = &g_act[g_nAct++];
+			a->at = (DWORD) atoi(w[1]);
+			a->x = a->y = a->z = 0;
+			a->world = atoi(w[2]);
+			a->weapon = true;
+			a->done = false;
+		}
 		else
 			Log("ACT   unknown line ignored: %s", w[0]);
+	}
+	char wat[300];
+	if (GetEnvironmentVariableA("LR2HOOK_WEAPON_AT", wat, sizeof(wat))) {
+		char* q = wat;
+		for (int i = 0; i < 3 && *q; i++) {
+			int n = 0;
+			while (*q && *q != ';' && n < 95)
+				g_wpnAt[i][n++] = *q++;
+			g_wpnAt[i][n] = 0;
+			if (*q == ';')
+				q++;
+		}
+		if (*q)
+			g_wpnFn = (DWORD) strtoul(q, 0, 0);
 	}
 	char at[300];
 	if (GetEnvironmentVariableA("LR2HOOK_ACT_AT", at, sizeof(at))) {
@@ -1736,6 +1763,43 @@ void ActionsFrame()
 		sAction* a = &g_act[i];
 		if (a->done || now < a->at)
 			continue;
+		if (a->weapon) {
+			// in a race (game mode 4, race state 2, or 3 = demo, where the AI fires it) with the player's racer: RacerDemandsAWeapon(racer, type)
+			DWORD rstate = 0xffff, racer = 0, mgr = 0;
+			static DWORD s_lastDiag = 0;
+			if (now - s_lastDiag >= 10000) { // diagnosis while waiting
+				s_lastDiag = now;
+				DWORD m = 0xffff;
+				EvalChain(g_actAt[0], &m);
+				EvalChain(g_wpnAt[0], &rstate);
+				EvalChain(g_wpnAt[1], &racer);
+				EvalChain(g_wpnAt[2], &mgr);
+				Log("ACT   weapon wait at %lu ms: game mode %lu, race state %lu, racer %08lx, manager %08lx", now, m, rstate, racer, mgr);
+			}
+			if (!EvalChain(g_actAt[0], &mode) || mode != 4 || !EvalChain(g_wpnAt[0], &rstate) || (rstate != 2 && rstate != 3) ||
+				!EvalChain(g_wpnAt[1], &racer) || !racer || !EvalChain(g_wpnAt[2], &mgr) || !mgr || !Readable(mgr, 4))
+				continue; // not racing yet: try again next frame
+			DWORD fn = g_wpnFn, wtype = (DWORD) a->world;
+			DWORD ok;
+			__asm {
+				push wtype
+				push racer
+				mov ecx, mgr
+				call fn
+				mov ok, eax
+			}
+			if (!ok) { // the racer still holds a weapon: try again a second later (the next weapon waits for this one)
+				a->at = now + 1000;
+				// (cov2) a sent "PLAYER FIRES WEAPON" (manager VTable0x3c, name at 0x577010, racer) crashes in the corkscrew's
+				// fire (null deref: a demanded weapon lacks the pickup's set-up); the scripted fire keys (DIK 2..7) did
+				// not fire the armed weapon (item state stays 3) either. So the weapon only gets given, see notes/workers/cov2.md
+				return;
+			}
+			a->done = true;
+			Log("ACT   weapon type %lu to racer %08lx at %lu ms (frame %lu): %lu", wtype, racer, now,
+				g_rt ? g_rt->frames : 0, ok);
+			continue;
+		}
 		if (!EvalChain(g_actAt[0], &mode) || mode != 3 || !EvalChain(g_actAt[1], &fstate) || fstate != 1 ||
 			!EvalChain(g_actAt[2], &obj) || !obj || !Readable(obj, 4) || !Readable(*(DWORD*) obj + 0x5c, 4))
 			return; // not in the adventure world (yet): try again next frame
