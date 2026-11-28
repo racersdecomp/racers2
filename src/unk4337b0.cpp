@@ -43,14 +43,9 @@ sVec2 g_unk0x56be68(0.0625f, 0.0651041716f);
 sVec2 LoadingWordSize(0.25f, 0.0416666679f);
 
 // FUNCTION: LEGORACERS2 0x4338c0
-cLoadingScreensManager::cLoadingScreensManager()
+cLoadingScreensManager::cLoadingScreensManager() : m_active(0), m_unk0x04(-1), m_unk0x08(0), m_time(0)
 {
-	int i;
-	m_active = 0;
-	m_unk0x04 = -1;
-	m_unk0x08 = 0;
-	m_time = 0;
-	for (i = 0; i < 18; i++) {
+	for (int i = 0; i < 18; i++) {
 		m_sprites[i] = 0;
 	}
 }
@@ -153,54 +148,50 @@ inline float FUN_inline_RandomRange()
 // FUNCTION: LEGORACERS2 0x433aa0
 void cLoadingScreensManager::UpdateBricks(float p_dt)
 {
-	float* p = &m_target[0];
-	int i = 5;
-	float step;
-	do {
-		if (p[5] == p[0]) {
-			step = FUN_inline_RandomRange();
+	for (int i = 0; i < 5; i++) {
+		if (m_level[i] == m_target[i]) {
+			float step = FUN_inline_RandomRange();
 			float sign;
-			if (p[0] > 0.99f) {
+			if (m_target[i] > 0.99f) {
 				sign = -1.0f;
 			}
-			else {
-				if (p[0] >= 0.01f) {
-					cRandomInt* r = &GetRandomWrapper()->m_int1;
-					r->m_seed = r->m_mul * r->m_seed + r->m_add;
-					if (r->m_seed & 0x1000000) {
-						sign = -1.0f;
-						goto have_sign;
-					}
-				}
+			else if (m_target[i] < 0.01f) {
 				sign = 1.0f;
 			}
-have_sign:
-			step = sign * step;
-			p[0] = step + p[0];
-			if (p[0] > 1.0f) {
-				float over = 1.0f - p[0];
-				step = over + step;
-				p[0] = 1.0f;
+			else {
+				cRandomInt* r = &GetRandomWrapper()->m_int1;
+				r->m_seed = r->m_mul * r->m_seed + r->m_add;
+				if (r->m_seed & 0x1000000) {
+					sign = -1.0f;
+				}
+				else {
+					sign = 1.0f;
+				}
 			}
-			else if (p[0] < 0.0f) {
-				step = step - p[0];
-				p[0] = 0;
+			step *= sign;
+			m_target[i] += step;
+			if (m_target[i] > 1.0f) {
+				float over = 1.0f - m_target[i];
+				m_target[i] = 1.0f;
+				step += over;
+			}
+			else if (m_target[i] < 0.0f) {
+				step -= m_target[i];
+				m_target[i] = 0;
 			}
 			cRandomFloat* r = &GetRandomWrapper()->m_float1;
 			r->m_seed = r->m_seed * r->m_mul + r->m_add;
-			p[10] = step / ((FUN_inline_RandomBits(r) - 1.0f) * g_unk0x5309d8 + 0.05f);
+			m_rate[i] = step / ((FUN_inline_RandomBits(r) - 1.0f) * g_unk0x5309d8 + 0.05f);
 		}
-		float prod = p_dt * p[10];
-		float diff = p[0] - p[5];
-		if (FUN_inline_AbsBits(diff) < FUN_inline_AbsBits(prod)) {
-			p[5] = p[0];
+		float move = p_dt * m_rate[i];
+		float diff = m_target[i] - m_level[i];
+		if (FUN_inline_AbsBits(diff) < FUN_inline_AbsBits(move)) {
+			m_level[i] = m_target[i];
 		}
 		else {
-			p[5] = prod + p[5];
+			m_level[i] += move;
 		}
-		p++;
-		i--;
-	} while (i != 0);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x433c50
@@ -216,12 +207,11 @@ void cLoadingScreensManager::InitialiseOverlays()
 	desc.m_layer = 6;
 	sVec2 half(0.5f, 0.5f);
 	for (i = 0; i < 4; i++) {
-		sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
-		m_sprites[i] = sprite;
+		m_sprites[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		sprite = m_sprites[i];
 		*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + i);
-		int row = (i >> 1) & 1;
 		pos.m_x = (float) (i & 1) * half.m_x;
-		pos.m_y = (float) row * half.m_y;
+		pos.m_y = (float) ((i >> 1) & 1) * half.m_y;
 		sprite->SetPosition(&pos);
 		sprite->SetSize(&half);
 		sprite->SetVisibility(1);
@@ -230,17 +220,17 @@ void cLoadingScreensManager::InitialiseOverlays()
 	// The frame, its fill and its end.
 	desc.m_layer = 7;
 	for (i = 0; i < 3; i++) {
-		sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		m_sprites[4 + i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		sprite = m_sprites[4 + i];
 		*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 4 + i);
-		m_sprites[4 + i] = sprite;
 		sprite->SetPosition(&sVec2(0.0f, 0.0f));
 		sprite->SetSize(&g_unk0x56be60);
 		sprite->SetVisibility(1);
 	}
 
 	desc.m_layer = 8;
-	sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
-	m_sprites[7] = sprite;
+	m_sprites[7] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+	sprite = m_sprites[7];
 	*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 7);
 	pos = g_unk0x56be80;
 	pos.m_x += g_unk0x5309bc * 0.5f + g_unk0x56be60.m_x;
@@ -289,12 +279,12 @@ void cLoadingScreensManager::SetOverlayPositions()
 void cLoadingScreensManager::SetBrickPositionAndSize(int p_bar, float p_level)
 {
 	sVec2 b(g_unk0x56be68);
-	sVec2 a(g_unk0x56be78);
 	b.m_y = (g_unk0x56be68.m_y - g_unk0x5309c0) * p_level;
+	sVec2 a(g_unk0x56be78);
 	a.m_x = (g_unk0x5309c4 + g_unk0x56be68.m_x) * p_bar + g_unk0x56be78.m_x;
+	a.m_y = a.m_y - b.m_y;
 	int idx = p_bar * 2 + 9;
 	cOverlay* s = m_sprites[idx];
-	a.m_y = a.m_y - b.m_y;
 	s->SetPosition(&a);
 	s->SetSize(&b);
 	sVec2 c(g_unk0x56be68.m_x, g_unk0x5309c0);

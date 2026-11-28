@@ -58,36 +58,23 @@ cLegoFontManager::cLegoFontManager()
 {
 }
 
+inline cFont::~cFont()
+{
+	for (int i = NumTextures - 1; i >= 0; i--) {
+		g_renderer->UnloadTexture(m_ids[i], 1);
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x42ce80
 void cLegoFontManager::ShutDown()
 {
-	int i;
-	int n;
-	int last;
-	int* id;
-	cUnk0x4c3540* font;
-	cUnk0x4c3540** slot = &m_pFonts.m_p[3];
-
-	i = 4;
-	do {
-		font = *slot;
+	for (int i = 3; i >= 0; i--) {
+		cUnk0x4c3540* font = m_pFonts.m_p[i];
 		if (font != 0) {
-			last = font->NumTextures - 1;
-			if (last >= 0) {
-				id = &font->m_ids[last];
-				n = last + 1;
-				do {
-					g_renderer->UnloadTexture(*id, 1);
-					id--;
-					n--;
-				} while (n != 0);
-			}
 			delete font;
-			*slot = 0;
+			m_pFonts.m_p[i] = 0;
 		}
-		slot--;
-		i--;
-	} while (i != 0);
+	}
 }
 
 // The glyph size from a scale in 640 x 480 screen units.
@@ -131,9 +118,6 @@ void cLegoFontManager::DestroyFonts(int p_mode)
 	for (int i = last; i >= first; i--) {
 		cUnk0x4c3540* font = m_pFonts.m_p[i];
 		if (font != 0) {
-			for (int j = font->NumTextures - 1; j >= 0; j--) {
-				g_renderer->UnloadTexture(font->m_ids[j], 1);
-			}
 			delete font;
 			m_pFonts.m_p[i] = 0;
 		}
