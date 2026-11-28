@@ -110,6 +110,9 @@ def main():
     for n in ("wait", "result", "stop"):
         sub.add_parser(n).add_argument("tag")
     sub.add_parser("status").add_argument("tag", nargs="?")
+    sv = sub.add_parser("supervise"); sv.add_argument("--max", type=int, default=6)
+    sv.add_argument("--todo", default=os.path.join(STATE, "todo")); sv.add_argument("--stop-after", type=int, default=3)
+    sv.add_argument("--adopt", nargs="*", help="already-running tags to watch"); sv.add_argument("--done-before", nargs="*")
     a = ap.parse_args()
 
     if a.cmd == "launch":
@@ -142,6 +145,86 @@ def main():
     elif a.cmd == "stop":
         st = load(a.tag)
         subprocess.run(["taskkill", "/T", "/F", "/PID", str(st["pid"])])
+    elif a.cmd == "supervise":
+        supervise(a)
+
+
+def header(path):
+    """Prompt-file header lines: '# key: value' at the top (model, after, what, role, cwd)."""
+    h = {}
+    for line in open(path, encoding="utf-8"):
+        if not line.startswith("#"):
+            break
+        k, _, v = line[1:].partition(":")
+        h[k.strip().lower()] = v.strip()
+    return h
+
+
+def record_done(tag, log):
+    """Hand-back bookkeeping without the coordinator: result file + handback.py done."""
+    s = scan(tag)
+    res = str(s["result"] if s["result"] is not None else "(no result) last text: " + s["text"])
+    with open(path(tag, "result.txt"), "w", encoding="utf-8") as f:
+        f.write(res)
+    wn = os.path.join(ROOT, "notes", "workers", f"{tag}.md")
+    if not os.path.exists(wn):
+        with open(wn, "w", encoding="utf-8") as f:
+            f.write(f"# {tag}\n(headless worker wrote no notes file; hand-back in notes/headless/{tag}.result.txt)\n")
+    summ = " ".join(res.split())[:400] + f" [HEADLESS {s['turns']} turns {s['cache_read'] / 1e6:.1f}M read]"
+    hb = os.path.join(os.path.dirname(os.path.abspath(__file__)), "handback.py")
+    subprocess.run([sys.executable, hb, "done", tag, "--summary", summ], capture_output=True)
+    log.write(f"{datetime.now():%m-%d %H:%M} DONE {tag}: {summ[:200]}\n"); log.flush()
+
+
+def supervise(a):
+    """Keep --max workers running from prompt files in --todo; return after --stop-after hand-backs (or when idle)."""
+    todo = a.todo
+    done_dir = os.path.join(todo, "launched")
+    os.makedirs(done_dir, exist_ok=True)
+    managed = set(a.adopt or [])
+    finished, recorded = [], set()
+    log = open(os.path.join(STATE, "supervisor.log"), "a", encoding="utf-8")
+    log.write(f"{datetime.now():%m-%d %H:%M} START max {a.max} stop-after {a.stop_after} adopt {sorted(managed)}\n"); log.flush()
+    while True:
+        running = []
+        for t in sorted(managed):
+            st = load(t)
+            if st.get("pid") and alive(st["pid"]):
+                running.append(t)
+            elif t not in recorded:
+                record_done(t, log); recorded.add(t); finished.append(t)
+        if len(finished) >= a.stop_after:
+            break
+        done_tags = recorded | set(a.done_before or [])
+        pending = sorted(f for f in os.listdir(todo) if f.endswith(".txt"))
+        for f in pending:
+            if len(running) >= a.max:
+                break
+            p = os.path.join(todo, f)
+            h = header(p)
+            tag = f[:-4]
+            after = [x for x in h.get("after", "").replace(",", " ").split() if x]
+            if any(x not in done_tags for x in after):
+                continue
+            cwd = h.get("cwd") or ROOT
+            st = {"tag": tag, "model": MODELS.get(h.get("model", "opus"), h.get("model", "opus")),
+                  "session": str(uuid.uuid4()), "cwd": cwd}
+            dst = os.path.join(done_dir, f)
+            os.replace(p, dst)
+            start(tag, st, dst, False)
+            hb = os.path.join(os.path.dirname(os.path.abspath(__file__)), "handback.py")
+            subprocess.run([sys.executable, hb, "launch", tag, "--model", h.get("model", "opus"), "--brief", "core",
+                            "--role", h.get("role", "matcher"), "--what", h.get("what", tag) + " (headless)"],
+                           capture_output=True)
+            managed.add(tag); running.append(tag)
+            log.write(f"{datetime.now():%m-%d %H:%M} LAUNCH {tag} ({st['model']})\n"); log.flush()
+        if not running and not any(f.endswith(".txt") for f in os.listdir(todo)):
+            break
+        time.sleep(60)
+    print(f"supervisor stopped: {len(finished)} hand-backs; running {sorted(t for t in managed if t not in recorded)}")
+    for t in finished:
+        print(f"--- {t}")
+        print(open(path(t, "result.txt"), encoding="utf-8").read()[:1500])
 
 
 if __name__ == "__main__":
