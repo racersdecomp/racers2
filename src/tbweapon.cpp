@@ -468,23 +468,18 @@ int cWeaponThunderBall::FUN_0048f710(int p_state, int p_value)
 
 // A colour scaled by the fade: the original copies the colour into a temporary, scales it in
 // place and copies it out as a block.
-static inline sMaterialColourValue FUN_inline_Fade(sMaterialColourValue p_colour, float p_fade)
-{
-	p_colour.m_r *= p_fade;
-	p_colour.m_g *= p_fade;
-	p_colour.m_b *= p_fade;
-	p_colour.m_a *= p_fade;
-	return p_colour;
-}
-
 // FUNCTION: LEGORACERS2 0x48f850
 void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 {
 	int i;
 	cTBVertexBuffer* vb = (cTBVertexBuffer*) m_mesh->m_unk0x0c;
 	m_params = (float*) g_renderer->GetMaterial(m_material);
-	((sMaterialColourValue*) m_params)[0] = FUN_inline_Fade(*(sMaterialColourValue*) m_color0, m_fade);
-	((sMaterialColourValue*) m_params)[1] = FUN_inline_Fade(*(sMaterialColourValue*) m_color1, m_fade);
+	sMaterialColourValue c = *(sMaterialColourValue*) m_color0;
+	c *= m_fade;
+	((sMaterialColourValue*) m_params)[0] = c;
+	c = *(sMaterialColourValue*) m_color1;
+	c *= m_fade;
+	((sMaterialColourValue*) m_params)[1] = c;
 
 	if (vb->VTable0x04(0, 0x121, 1, 0) != 1) {
 		return;
