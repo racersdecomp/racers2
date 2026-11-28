@@ -1189,7 +1189,7 @@ void cBrickManager::FUN_004031e0(sBrickCreationWrapper* p_car)
 	for (int i = 0; i < n; i++) {
 		sBrickCreationInfo& b = p_car->m_bricks[i];
 		char* base = (char*) m_uniqueBricks + b.m_brick * 0x13c + b.m_rot * 0x28;
-		Vector mn = *(Vector*) (base + 0x28c);
+		Vector mn = *(Vector*) (((char*) m_uniqueBricks + b.m_brick * 0x13c + b.m_rot * 0x28) + 0x28c);
 		mn += b.m_pos;
 		Vector mx = *(Vector*) (base + 0x298);
 		mx += b.m_pos;
