@@ -94,10 +94,15 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   set_source_files_properties(${xiph_sources} PROPERTIES COMPILE_OPTIONS "${xiph_options}")
   # libogg (framing.c, bitwise.c) is built with a Processor Pack back end (tools/vs6sp5/PP/x/c2.dll, chosen through
   # cl's /B2 switch) and /Ob2: the unmodified upstream framing.c is then byte-exact (15 of 15 functions), which the SP5
-  # back end does not reach. These objects stamp comp.id (48, 9044); the original's Rich header has (48, 8943) x 2,
-  # so the product id matches but the exact PP build is UNVERIFIED (b220).
+  # back end does not reach. The original's Rich header has (48, 8943) x 2: c2.dll 6.0.0.8943 (2000-08-01) from the
+  # Processor Pack MSDN served Apr 2001 - Apr 2002 (lay20; local copy in tools/extlibs/pp8943, git-ignored). Its code
+  # bytes equal the Dec 2000 PP (9044) for these two files; only the comp.id stamp differs. Falls back to 9044.
   get_filename_component(tools_dir "${dx8sdk_dir}" DIRECTORY)
-  set(pp_c2 "${tools_dir}/vs6sp5/PP/x/c2.dll")
+  set(pp_c2 "${tools_dir}/extlibs/pp8943/c2.dll")
+  if(NOT EXISTS "${pp_c2}")
+    message(WARNING "Processor Pack 8943 c2.dll not found at ${pp_c2}: using the 9044 one (Rich header will differ)")
+    set(pp_c2 "${tools_dir}/vs6sp5/PP/x/c2.dll")
+  endif()
   if(EXISTS "${pp_c2}")
     file(TO_NATIVE_PATH "${pp_c2}" pp_c2_native)
     set_source_files_properties("${xiph}/ogg/src/framing.c" "${xiph}/ogg/src/bitwise.c" PROPERTIES
