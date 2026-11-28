@@ -1649,7 +1649,8 @@ void cCarBuilderManager::UpdateCameras(float p_dt)
 	}
 
 	Vector up = g_unk0x571488;
-	up.m_x = g_unk0x571488.m_x * dist; // match-only: written out (the original reads x from the global); = up *= dist
+	float upX = g_unk0x571488.m_x;
+	up.m_x = upX * dist; // match-only: written out (the original reads x from the global); = up *= dist
 	up.m_y *= dist;
 	up.m_z *= dist;
 	Vector a = off;
