@@ -1555,6 +1555,43 @@ SCENARIOS = {
                  "17.5:DOWN/D,18.5:LEFT/D,19.2:RIGHT/D,20.5:ESC/D,22:ESC/D,24:DOWN/D,25:ENTER/D,27:DOWN/D,28:ENTER/D,30:ESC/D,32:RIGHT/D,"
                  "33:ENTER/D,35:ESC/D,37:ESC/D,39:ESC/D", 50, "game options: sound sliders, controls rebind attempt", True),
 }
+# (cov2) cheats: the front-end main menu's cLegoCheatDetector (cSecondaryManager::UpdateMenu) sees the stick-edge codes
+# g_cheatSequence11 (LEFT x4, RIGHT x4, UP x4, DOWN x4; stick dir 0..3 = AxesBits 1, 2, 4, 8 = left, right, up, down) and
+# g_cheatSequence12 (L R U D L R, each x3); taps 0.16 s apart, held 70 ms (the default hold is 250 ms, which merges taps into one edge) (repeat limit 0.3 s on the game clock). With the save fixture loaded the cheat
+# reaches cStoryManager::ActivateCheat when gpRaceData->m_unk0x04 is set.
+def _cheat_taps(start, groups):
+    out, t = [], start
+    for key, n in groups:
+        for _ in range(n):
+            out.append(f"{t:g}:{key}/D:70")
+            t += 0.16
+    return ",".join(out)
+
+
+SCENARIOS["cheats"] = ("/windowed", _cheat_taps(8, [("LEFT", 4), ("RIGHT", 4), ("UP", 4), ("DOWN", 4)]) + ","
+                       + _cheat_taps(14, [(k, 3) for k in ("LEFT", "RIGHT", "UP", "DOWN", "LEFT", "RIGHT")]), 30,
+                       "front-end main menu: stick cheat codes 11 and 12 typed with the arrow keys", True)
+# advcheats: the same codes in the Sandy Bay adventure world (save fixture, ~25 s in): ESC opens the pause menu (UpdateMenu), then
+# the codes, where gpRaceData->m_unk0x04 should be set, so cLegoCheatDetector::ActivateCheat reaches cStoryManager::ActivateCheat.
+SCENARIOS["advcheats"] = ("/windowed", _ADV_CONTINUE + ",40:ESC/D," + _cheat_taps(44, [("LEFT", 4), ("RIGHT", 4), ("UP", 4), ("DOWN", 4)]) + "," + _cheat_taps(52, [(k, 3) for k in ("LEFT", "RIGHT", "UP", "DOWN", "LEFT", "RIGHT")]), 70,
+                          "adventure save: pause menu, stick cheat codes 11 and 12", True)
+# giveweapons: the fullrace lap (autosteer), and lr2hook's "weapon MS TYPE" actions (tools/steer/giveweapons_act.txt) hand the
+# player's racer weapon types 1..7 in turn (cWeaponsManager::RacerDemandsAWeapon); buttons 1..6 and SPACE are tapped every 6 s
+# so the held weapon is fired (the AI racers rarely get shockwave / ice spikes etc.). Needs no save fixture.
+SCENARIOS["giveweapons"] = ("/windowed", _TO_RACE + "," + ",".join(_every(f"0x0{d}/D", 52 + 1.0 * (d - 2), 150, 7) for d in range(2, 8)),
+                            200, "arcade race Sandy Bay, player given weapon types 1..7 in turn and firing", True)
+# demoweapons: the attract-mode demo (AI only), lr2hook's "weapon MS TYPE" actions (tools/steer/demoweapons_act.txt) give its first
+# racer weapon types 1..7 in turn (key clock: there is no key script, so it may not run); the AI fires them itself (carai.cpp StandardProjectileUsage). (A human player's fire
+# key does not fire a given weapon in giveweapons: notes/workers/cov2.md.)
+SCENARIOS["demoweapons"] = ("/windowed", "1:ESC/A", 200, "attract-mode demo race, its first racer given shockwave then ice spikes", True)
+# fullrace_end: fullrace, then ENTER taps (hold 100 ms) every 4 s from 150 s: past the finish the results screen (race state 6) waits
+# for a human's button press, after which cRaceManager::AdjustDynamicDifficulty runs (if m_unk0x60 == 0) and the next states follow.
+SCENARIOS["fullrace_end"] = ("/windowed", SCENARIOS["fullrace"][1] + "," + _every("ENTER/D:100", 150, 255, 4), 270,
+                             "arcade race Sandy Bay driven to the finish, ENTER taps through the results screens", True)
+# graphics: GAME OPTIONS -> GRAPHICS (3rd entry: the screen that builds the cSlider rows, cSlider::FUN_0041a340): LEFT then RIGHT on
+# the first slider (net zero change; the display-mode slider, which would call cDisplay::SetMode, is not touched), ESC out.
+SCENARIOS["graphics"] = ("/windowed", "6:DOWN/D,7:DOWN/D,8:DOWN/D,9:ENTER/D,12:DOWN/D,13:DOWN/D,15:ENTER/D,18:LEFT/D:70,"
+                         "19.5:RIGHT/D:70,21:ESC/D,23:ESC/D,25:ESC/D", 40, "game options: graphics screen, first slider left/right", True)
 # (cov1) arcade races in the other worlds. Needs the save fixture (LR2_SAVES=continue1) so the worlds are open: the CHOOSE WORLD
 # list is SANDY BAY (selected), DINO ISLAND, MARS, ARCTIC, XALAX; n DOWNs then ENTER at ~13 s, then the _TO_RACE path.
 def _world_race(n, fire=True, track=0):
@@ -1587,6 +1624,13 @@ _SCENARIO_ENV = {
               "LR2HOOK_FIXEDSTEP": "33333"}
        for name in ("bossmars", "bossarctic", "bonus", "bossdino", "bosscc")},
 }
+_SCENARIO_ENV["giveweapons"] = {"LR2HOOK_AUTOSTEER": str(Path(__file__).resolve().parent / "steer" / "sandybay.txt"),
+                                "LR2HOOK_ACTIONS": str(Path(__file__).resolve().parent / "steer" / "giveweapons_act.txt"),
+                                "LR2HOOK_FIXEDSTEP": "33333"}  # (cov2)
+_SCENARIO_ENV["demoweapons"] = {"LR2HOOK_ACTIONS": str(Path(__file__).resolve().parent / "steer" / "demoweapons_act.txt")}  # (cov2)
+_SCENARIO_ENV["fullrace_end"] = dict(_SCENARIO_ENV["fullrace"])  # (cov2)
+_SCENARIO_ENV["cheats"] = {"LR2_SAVES": "continue1"}  # (cov2)
+_SCENARIO_ENV["advcheats"] = {"LR2_SAVES": "continue1", "LR2HOOK_FIXEDSTEP": "33333"}
 # (cov1) the same with the track list moved down: race_<world>_t<k> = the k-th track below the first (snow, night sky ...)
 for _n, _w in ((1, "dino"), (2, "mars"), (3, "arctic"), (4, "xalax")):
     for _k in (1, 2):
