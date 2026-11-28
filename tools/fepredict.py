@@ -1,5 +1,5 @@
 """fepredict.py - the VC6 front-end (c1xx) model as a predictor: which SOURCE change gives which IL change
-(fe1, 2026-11-28). Write-up and evidence: notes/fe_model.md (rules FE-K* = keys/numbering, FE-O* = emission order
+(fe1, 2026-11-28). Write-up and evidence: notes/workers/fe1.md (rules FE-K* = keys/numbering, FE-O* = emission order
 and shape). Instrument: tools/feprobe.py (probe source -> compact IL, front end only, ~1.5 s).
 
   python tools/fepredict.py rules                         the model, one line per rule

@@ -3,7 +3,7 @@
   python tools/ilrekey.py SETDIR --fn 0xADDR [--span 3] [--no-other] [--jobs 1]
 
 Why. ilsolve / c2replay_mut give every new local / label a FRESH key (above every key of the unit). The front end
-(notes/fe_model.md, rule FE-K1) numbers a local where its declaration is parsed: the new local's key sits between the
+(notes/workers/fe1.md, rule FE-K1) numbers a local where its declaration is parsed: the new local's key sits between the
 function's other keys and every later key of the unit is one higher. Canonical IL (ildiff) ignores keys, so a source
 spelling at IL distance 0 still differs from the target in key VALUES and ORDER, and c2 reads both (G10 residues,
 G111 / deep10 tie keys). This tool measures whether a target's score survives front-end numbering.

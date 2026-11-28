@@ -1,5 +1,5 @@
 """feprobe.py - compile a small C++ probe through the VC6 front end only and print each function's IL compactly
-(fe1, 2026-11-28; the measuring instrument behind notes/fe_model.md).
+(fe1, 2026-11-28; the measuring instrument behind notes/workers/fe1.md).
 
   python tools/feprobe.py PROBE.cpp [--fn SUBSTR ...] [--unit random.cpp] [--raw] [--keep DIR]
   python tools/feprobe.py --diff A.cpp B.cpp [--fn SUBSTR ...]     statement diff of the two front-end outputs
