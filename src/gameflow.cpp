@@ -531,7 +531,8 @@ int cSecondaryManager::VTable0x18(float p_time)
 		FUN_inline_GetFrameTimer()->ResetTimer(0);
 		if (((sGfRace*) gpRaceData)->m_unk0x04) {
 			m_unk0x90.m_name[0] = 0;
-			if (*(int*) g_unk0x554484->GetCarCreationData(0, ((sGfRace*) gpRaceData)->m_unk0x0c) == 0) {
+			sGameState* race = gpRaceData;
+			if (*(int*) g_unk0x554484->GetCarCreationData(0, ((sGfRace*) race)->m_unk0x0c) == 0) {
 				StartFrontEnd(((sGfRace*) gpRaceData)->m_unk0x0c);
 				StartCarBuilder(0, ((sGfRace*) gpRaceData)->m_unk0x0c);
 			}

@@ -61,7 +61,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 {
 	scColl* hits = (scColl*) p_arg;
 	int prev = 2;
-	float rem = ((scSphere*) p_sphere)->m_radiusSq - p_dist * p_dist;
+	float rem = ((scSphere*) p_sphere)->m_radiusSq - p_dist * p_dist; // match-only: rem is reused below for the scale and for t (ilsolve merge x2, il3)
 	Vector rel;
 	rel.m_x = p_sphere[0];
 	rel.m_y = p_sphere[1];
@@ -114,10 +114,10 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 		if (len < 0.0001f) {
 			return 0;
 		}
-		float scale = -1.0f / len;
-		rel.m_x *= scale;
-		rel.m_y *= scale;
-		rel.m_z *= scale;
+		rem = -1.0f / len;
+		rel.m_x *= rem;
+		rel.m_y *= rem;
+		rel.m_z *= rem;
 		rec = hits->AddPointCollision(vertex);
 		if (rec == 0) {
 			return 0;
@@ -149,11 +149,11 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 			if (r2 - proj > ((scSphere*) p_sphere)->m_radiusSq) {
 				return 0;
 			}
-			float t = dot * inv;
-			edge.m_x = edge.m_x * t;
-			edge.m_y = edge.m_y * t;
-			edge.m_z = edge.m_z * t;
-			return FUN_0050bc70(this, p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], t, hits);
+			rem = dot * inv;
+			edge.m_x = edge.m_x * rem;
+			edge.m_y = edge.m_y * rem;
+			edge.m_z = edge.m_z * rem;
+			return FUN_0050bc70(this, p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], rem, hits);
 		}
 	}
 
@@ -751,7 +751,8 @@ int scTriangle::FUN_0050c410(void* p_a, int p_arg)
 			}
 
 			sHullVertex tmp;
-			tmp.FUN_0050c9b0(vb, va, (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + (cr.m_z * vb->m_unk0x00.m_z + cr.m_y * vb->m_unk0x00.m_y))) / denom);
+			float cry = cr.m_y;
+			tmp.FUN_0050c9b0(vb, va, (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + (cr.m_z * vb->m_unk0x00.m_z + cry * vb->m_unk0x00.m_y))) / denom);
 			rec->m_unk0x00 = tmp.m_unk0x00;
 			return 1;
 		}

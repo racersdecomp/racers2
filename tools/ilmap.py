@@ -415,11 +415,22 @@ def insert_named(lines, span, i, expr, name, types, scope_all=True):
     nl = eol(lines)
     stmt = lines[i]
     pat = re.compile(r'(?<![\w.>])' + re.escape(expr) + r'(?![\w\[(])')
-    if not pat.search(stmt):
+    # only READS of expr are replaced: an occurrence that is the target of an assignment / op-assign / ++ --
+    # stays (il3: `x.m_z = a + x.m_z` named as `ilm = a + ilm` stored into the copy and changed the meaning)
+    store = re.compile(r'\s*(?:(?:[-+*/%&|^]|<<|>>)?=(?!=)|\+\+|--)')
+    reads = [mm for mm in pat.finditer(stmt)
+             if not store.match(stmt, mm.end()) and not stmt[:mm.start()].rstrip().endswith(('++', '--'))]
+    if not reads:
         return out
-    variants = [('first', pat.sub(name, stmt, count=1))]
-    if len(pat.findall(stmt)) > 1 and scope_all:
-        variants.append(('all', pat.sub(name, stmt)))
+
+    def sub_reads(ms):
+        s = stmt
+        for mm in reversed(ms):
+            s = s[:mm.start()] + name + s[mm.end():]
+        return s
+    variants = [('first', sub_reads(reads[:1]))]
+    if len(reads) > 1 and scope_all:
+        variants.append(('all', sub_reads(reads)))
     # placements: right before the statement, then before each enclosing block's opening line (one / two levels out)
     places = [i]
     depth = 0
