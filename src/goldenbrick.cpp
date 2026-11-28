@@ -112,7 +112,8 @@ void cGoldenBrick::InitialiseObject()
 				rot.m_y = 0.0f;
 				rot.m_z = 0.0f;
 				rot.m_w = 1.0f;
-				m_rot = rot;
+				(Vector&) m_rot = rot;
+				m_rot.m_w = rot.m_w;
 			}
 			m_counter = 0;
 			{

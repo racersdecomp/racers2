@@ -467,17 +467,17 @@ int scAABBtree::FUN_0050a470(float p_min1, float p_min2, float p_max1, float p_m
 			}
 
 			unsigned int hit = bits;
-			mask &= hit;
-			if (mask != 0) {
-				int scale = e->m_scale << 1;
+			unsigned int visit = mask & hit;
+			if (visit != 0) {
 				float* off = m_unk0xb4[0];
+				int scale = e->m_scale << 1;
 				sNodeEntry* out = g_unk0x700560.m_next;
 				unsigned short* child = &tree[node + 1];
 				int bit = 1;
 				float factor = 1.0f / (float) scale;
 				for (int k = 4; k != 0; k--) {
 					if (hit & bit) {
-						if (mask & bit) {
+						if (visit & bit) {
 							Vector* pos = &out->m_pos;
 							pos->m_x = factor * off[0] + e->m_pos.m_x;
 							pos->m_y = factor * off[1] + e->m_pos.m_y;

@@ -286,11 +286,11 @@ void cEffectFlameTrails::VTable0x08()
 // The renderer's light selection for a position: a mask and three more words (the constructor
 // marks the mask unset; the original builds it at the top of the function).
 struct sRageLights {
-	sRageLights() : m_mask(-1), m_unk0x04(0), m_unk0x08(0), m_unk0x0c(0) {}
+	sRageLights() : m_mask(-1), m_unk0x04(0.0f), m_unk0x08(0.0f), m_unk0x0c(0.0f) {}
 	int m_mask;
-	int m_unk0x04;
-	int m_unk0x08;
-	int m_unk0x0c;
+	float m_unk0x04;
+	float m_unk0x08;
+	float m_unk0x0c;
 };
 
 // FUNCTION: LEGORACERS2 0x476220
