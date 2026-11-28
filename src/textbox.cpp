@@ -662,7 +662,9 @@ int cTextBox::FUN_00438ac0(const wchar_t* p_text, const wchar_t** p_out)
 		const wchar_t* t = p_text;
 		for (;;) {
 			if (*c == 0) {
-				*p_out = FUN_00415570((sCtlConfig*) ((char*) gpGameData + m_player * 0xac + 0xb4), index);
+				int player = m_player;
+				char* data = (char*) gpGameData;
+				*p_out = FUN_00415570((sCtlConfig*) (data + player * 0xac + 0xb4), index);
 				return length;
 			}
 			length++;
