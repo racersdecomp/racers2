@@ -11,7 +11,9 @@ import argparse, collections, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mwdemangle
 
-SHARED = os.environ.get("LR2_SHARED", r"C:\Users\dcole\src\lr2")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import lr2paths
+SHARED = os.environ.get("LR2_SHARED") or lr2paths.SHARED
 
 
 def cls_of(name):

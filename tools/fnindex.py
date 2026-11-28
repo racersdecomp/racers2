@@ -12,7 +12,7 @@ e.g.  FN 0x4c00c0 53.7->100 shape: cursor assigned before the first string intri
 Classes: register slot scheduling tie structure inline data unknown (anything else is kept as written).
 
 Usage: python tools/fnindex.py [--shared DIR] [--src DIR] [--print 0xADDR]
-Notes live in $LR2_SHARED (default C:\\Users\\dcole\\src\\lr2); src/ is read from this tree for the unit name.
+Notes live in $LR2_SHARED (default: the main checkout, see lr2paths.py); src/ is read from this tree for the unit name.
 """
 import argparse, collections, datetime, glob, json, os, re, sys
 
@@ -231,7 +231,7 @@ def unit_map(src):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--shared", default=os.environ.get("LR2_SHARED") or r"C:\Users\dcole\src\lr2")
+    ap.add_argument("--shared", default=os.environ.get("LR2_SHARED") or __import__("lr2paths").SHARED)
     ap.add_argument("--src", default=None)
     ap.add_argument("--print", dest="pr", default=None, help="print the row for one address")
     a = ap.parse_args()
