@@ -81,7 +81,7 @@ cMenuBox::cMenuBox()
 }
 
 // FUNCTION: LEGORACERS2 0x417d40
-void cMenuBox::FUN_00417d40()
+void cMenuBox::ShutDown()
 {
 	m_kind = tMenuBoxModeOff;
 	m_source = 0;
@@ -246,7 +246,7 @@ void cMenuBox::ReturnOverlays()
 }
 
 // FUNCTION: LEGORACERS2 0x418230
-void cMenuBox::FUN_00418230()
+void cMenuBox::Fade()
 {
 	if (m_kind != tMenuBoxModeOff) {
 		m_phase = tMenuBoxFadeModeShrinkTab;
@@ -259,7 +259,7 @@ void cMenuBox::FUN_00418230()
 }
 
 // FUNCTION: LEGORACERS2 0x418260
-void cMenuBox::FUN_00418260()
+void cMenuBox::End()
 {
 	m_kind = tMenuBoxModeOff;
 	m_phase = tMenuBoxFadeModeOff;
@@ -366,7 +366,7 @@ void cMenuBox::Update(float p_time)
 				}
 			}
 			else {
-				FUN_00418260();
+				End();
 			}
 		}
 	}
@@ -783,7 +783,7 @@ void cMenuBoxManager::Initialise()
 		if (*box == 0) {
 			cMenuBox* tip = new cMenuBox;
 			*box = tip;
-			tip->FUN_00417d40();
+			tip->ShutDown();
 		}
 		box++;
 	}
@@ -848,14 +848,14 @@ void cMenuBoxManager::Update(float p_time)
 				item++;
 			}
 			for (; count <= 5; count++) {
-				m_boxes[count]->FUN_00418260();
+				m_boxes[count]->End();
 			}
 		}
 		if (menu->m_target != m_NextMenuType) {
 			m_NextMenuType = menu->m_target;
 			cMenuBox** box = &m_boxes[3];
 			for (int n = 3; n; n--) {
-				(*box)->FUN_00418230();
+				(*box)->Fade();
 				box++;
 			}
 		}
@@ -866,7 +866,7 @@ void cMenuBoxManager::Update(float p_time)
 			}
 		}
 		else if (box2->m_kind != tMenuBoxModeOff) {
-			box2->FUN_00418260();
+			box2->End();
 		}
 		cMessageBox* pair = g_unk0x554470->m_unk0x8c;
 		cMenuBox* box1 = m_boxes[1];
@@ -879,7 +879,7 @@ void cMenuBoxManager::Update(float p_time)
 		else {
 			eMenuBoxFadeMode phase = box1->m_phase;
 			if (kind != tMenuBoxModeOff && phase != tMenuBoxFadeModeShrinkTab && phase != tMenuBoxFadeModeShrinkBox) {
-				box1->FUN_00418230();
+				box1->Fade();
 			}
 		}
 		cMenuBox** box = m_boxes;
@@ -902,7 +902,7 @@ void cMenuBoxManager::SwitchOnOff(int p_enable)
 		}
 		cMenuBox** box = m_boxes;
 		for (int i = 6; i; i--) {
-			(*box)->FUN_00418260();
+			(*box)->End();
 			box++;
 		}
 	}

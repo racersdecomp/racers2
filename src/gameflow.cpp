@@ -862,7 +862,7 @@ int cSecondaryManager::FUN_004285a0()
 		return 0;
 	}
 
-	return g_unk0x554484->FUN_00411700((const sSaveData*) &g_unk0x569b1c);
+	return g_unk0x554484->NewStoryWorldAvailable((const sSaveData*) &g_unk0x569b1c);
 }
 
 // FUNCTION: LEGORACERS2 0x428620

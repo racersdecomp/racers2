@@ -228,7 +228,7 @@ class cGfProfile { // the object at 0x554484
 public:
 	void FUN_00411740();
 	void InformRaceResult(int p_a);
-	int FUN_00411700(void* p_data);
+	int NewStoryWorldAvailable(void* p_data);
 	void NotifySecondariesHaveFinished();
 	int* GetCarCreationData(int p_a, int p_b);
 	void StartLoadedAdventure();

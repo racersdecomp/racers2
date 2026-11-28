@@ -2804,7 +2804,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x19:
 		switch (item) {
 		case 0:
-			g_unk0x554484->FUN_00411670();
+			g_unk0x554484->ResetStoryData();
 			PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			break;
 		case 1:

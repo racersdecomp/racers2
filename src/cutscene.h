@@ -212,15 +212,15 @@ public:
 
 	void FUN_00479030(); // the empty cGameManager function (eventlist.h)
 
-	void FUN_0047ccd0(cEvent* p_event); // add an event
+	void __NewEvent(cEvent* p_event); // add an event
 	void Build();                       // Build
 	int FUN_0047cee0();                 // read a token, true unless it is "$end"
-	cObject* FUN_0047cf50(int p_flag);  // read a token, find the object of that name
-	float FUN_0047cfa0();               // read a float
-	int FUN_0047cfd0();                 // read an int
-	int FUN_0047d000(int p_table);      // read a token, look it up
-	void FUN_0047d040(float* p_out);    // read three floats
-	int FUN_0047d070();                 // actor index by the actor keyword table
+	cObject* GetObject(int p_flag);  // read a token, find the object of that name
+	float GetFloat();               // read a float
+	int GetInt();                 // read an int
+	int GetValue(int p_table);      // read a token, look it up
+	void GetVector(float* p_out);    // read three floats
+	int GetActor();                 // actor index by the actor keyword table
 	float GetNextEventTime(float p_time, int p_a);
 	void KeywordActor();
 	void FUN_0047d420();
