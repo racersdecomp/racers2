@@ -10,7 +10,7 @@
 
 // Declarations only for now (lay23): defining the functions, even though /OPT:REF drops them all, moved the kept
 // copy of 2 /OPT:ICF fold groups (2 functions at 100% dropped). The full version that also reproduces the 9 Win32 +
-// 1 DirectSound import records is kept in notes/workers/lay23.md (CONTINUE).
+// 1 DirectSound import records (its import set and shape) is described in notes/workers/lay23.md (CONTINUE).
 
 void GetSystemMemory(unsigned int& p_total, unsigned int& p_free);
 void HaltMachine();
