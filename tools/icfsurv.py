@@ -215,10 +215,15 @@ def selftest():
 
 # ---------------------------------------------------------------- real build
 
-def relink(bd, out):
+def relink(bd, out, objs=None):
+    """objs: optional replacement object list (paths relative to bd) for the response file"""
     mk = open(os.path.join(bd, 'CMakeFiles', 'lr2.dir', 'build.make'), errors='replace').read()
     m = re.search(r'LINK\.EXE /nologo @(\S+objects1\.rsp) @<<\s*\n(.*?)\n<<', mk, re.S)
     rsp = m.group(1).replace('\\', '/')
+    if objs is not None:
+        rsp2 = out + '/objects.rsp'
+        open(rsp2, 'w').write('\n'.join(objs) + '\n')
+        rsp = os.path.relpath(rsp2, bd).replace('\\', '/')
     args = [x.replace('\\', '/') for x in m.group(2).split()]
     keep = [x for x in args if not re.match(r'(?i)/(out|implib|pdb|map)\b', x)]
     cmd = ['link', '/nologo', '@' + rsp] + keep + ['/out:' + out + '/v.exe', '/pdb:' + out + '/v.pdb',
@@ -384,18 +389,10 @@ def gkey(sym, frm, first):
     return (sym, t)
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--build', default=os.path.join(ROOT, os.environ.get('LR2_BUILD', 'build')))
-    ap.add_argument('--selftest', action='store_true')
-    ap.add_argument('--report', action='store_true', help='print every mispredicted group')
-    a = ap.parse_args()
-    if a.selftest:
-        return selftest()
-    bd = os.path.abspath(a.build)
-    out = os.path.join(bd, 'icfsurv')
+def analyze(bd, out, objs=None):
+    """relink (optionally with another object list) -> dict of the population, fold rows and inputs"""
     os.makedirs(out, exist_ok=True)
-    objs, txt = relink(bd, out.replace('\\', '/'))
+    objs, txt = relink(bd, out.replace('\\', '/'), objs)
     open(os.path.join(out, 'verbose.txt'), 'w').write(txt)
     loaded, groups = parse_verbose(txt)
     found = found_symbols(txt)
@@ -453,6 +450,21 @@ def main():
                 gi, ' '.join(pred[0]) if sc else '?', ' '.join(act[0]), len(act),
                 int(pred[0] == act[0]) if sc else '-', int(pred == act) if sc else '-',
                 ' '.join('%s@%s' % k for k in act)))
+    return dict(items=items, rows=rows, order=order, thunks=thunks, cd=cd, groups=groups, objpaths=objpaths,
+                extracted=extracted, first=first, count=count, objs=objs)
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument('--build', default=os.path.join(ROOT, os.environ.get('LR2_BUILD', 'build')))
+    ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--report', action='store_true', help='print every mispredicted group')
+    a = ap.parse_args()
+    if a.selftest:
+        return selftest()
+    bd = os.path.abspath(a.build)
+    R = analyze(bd, os.path.join(bd, 'icfsurv'))
+    items, rows, objpaths, extracted, thunks = R['items'], R['rows'], R['objpaths'], R['extracted'], R['thunks']
     sc = [x for x in rows if x[3]]
     print('population: %d code sections (%d objects, %d library members, %d COMDAT import thunks, %d funclets); '
           '%d fold groups, %d unscorable' % (len(items), len(objpaths), sum(map(len, extracted.values())),
