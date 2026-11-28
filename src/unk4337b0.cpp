@@ -210,9 +210,8 @@ void cLoadingScreensManager::InitialiseOverlays()
 		m_sprites[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
 		sprite = m_sprites[i];
 		*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + i);
-		int row = (i >> 1) & 1;
 		pos.m_x = (float) (i & 1) * half.m_x;
-		pos.m_y = (float) row * half.m_y;
+		pos.m_y = (float) ((i >> 1) & 1) * half.m_y;
 		sprite->SetPosition(&pos);
 		sprite->SetSize(&half);
 		sprite->SetVisibility(1);
