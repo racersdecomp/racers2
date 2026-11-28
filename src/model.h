@@ -196,8 +196,9 @@ class cTextureObject {
 public:
 	cTextureObject() {}
 	// Inline: expanded in the display's constructor, called where the renderer creates its sequences.
+	// p_flags is an int: only its low byte is read (`mov cl,[esp+4]; and ecx,0xf`), computed in 32 bits.
 	// FUNCTION: LEGORACERS2 0x4be2f0
-	cTextureObject(unsigned char p_flags) { m_unk0x06 = (p_flags & 0xf) << 2 | (m_unk0x06 & 0xc000); }
+	cTextureObject(int p_flags) { m_unk0x06 = (p_flags & 0xf) << 2 | (m_unk0x06 & 0xc000); }
 
 	virtual int VTable0x00(char* p_name) = 0;        // init (0x49a640 / 0x4c0070)
 	virtual int VTable0x04() = 0;                    // load (0x4bfd70 / 0x4c00c0)
