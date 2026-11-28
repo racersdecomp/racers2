@@ -153,8 +153,9 @@ void FUN_004ea550(cTerrain2* p_terrain)
 // Binds the Direct3D texture of the cDisplay texture slot p_index to stage 0, unless it is already bound.
 inline void FUN_inline_BindTexture(cDisplay* p_display, int p_index)
 {
-	if ((int) p_display->m_stageTextures[0] != p_index) {
-		p_display->m_stageTextures[0] = (IDirect3DBaseTexture8*) p_index;
+	IDirect3DBaseTexture8** stage = &p_display->m_stageTextures[0];
+	if ((int) *stage != p_index) {
+		*stage = (IDirect3DBaseTexture8*) p_index;
 		p_display->m_device->SetTexture(0, p_display->m_textures[p_index].m_d3dTextures[1]);
 	}
 }
@@ -739,9 +740,9 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 
 	if (*p_indexPos != 0) {
 		*indices = indices[-1];
-		prefix = 2;
 		indices++;
 		*indices++ = base;
+		prefix = 2;
 	}
 	else {
 		prefix = 0;
@@ -822,12 +823,11 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 			*indices = indices[-1];
 			indices++;
 			*indices = indices[-1];
-			*p_indexPos += prefix + emitted + 2;
-			*p_vertexBase += count;
-			return;
+			prefix += emitted + 2;
 		}
-
-		*p_indexPos += 0;
+		else {
+			prefix = 0;
+		}
 	}
 	else {
 		// Regular grid: one strip, a row pair at a time (forward, then back), written as dword pairs.
@@ -870,9 +870,9 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 			dec edx
 			jne forward
 		}
-		*p_indexPos += prefix;
 	}
 
+	*p_indexPos += prefix;
 	*p_vertexBase += count;
 }
 

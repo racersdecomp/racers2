@@ -18,6 +18,10 @@ Usage (via tools/rt.sh, from any worktree; everything is non-interactive and tim
   rt.sh coverage [--top N] [--fns K] [--unit u.cpp,...] [--only s1,s2]
                                        (tools16) union coverage over the stored scenario hit sets
                                        ($LR2_SHARED/build-hook/rtcov/) and the never-hit functions by unit.
+  rt.sh coverage --nonexact            (cov1) restrict to functions below 100% in build/reccmp.json (run cmp.sh first):
+                                       the equivalent-not-identical tail that only runtime evidence backs.
+  rt.sh scenario race_<dino|mars|arctic|xalax>[_t1|_t2]   (cov1) arcade races in the other worlds / tracks (save fixture)
+  rt.sh scenario fullfire|weapons|options2                 (cov1) weapon-button taps (no weapon fired yet), more options
   rt.sh scenario NAME --deny 0xADDR    (tools16) also leave these functions unhooked (look past a known crash);
                                        LR2_RT_DENY=0xADDR,... does the same for any command (bisect too).
   rt.sh bisect --scenario NAME         (tools16) bisect a scenario's crash / unreached probe (its keys, env, probe).
@@ -1535,7 +1539,34 @@ SCENARIOS = {
                  True),
     "bosscc": ("/windowed", _ADV_CONTINUE + ",34:0x04/D,45.5:0x04/D,48.5:0x04/D," + _yes_pairs(38, 71, 3, True) + "," + _yes_pairs(93, 99, 3)
                + ",102:UP/D:50000", 170, "adventure save: jump to Xalax, its boss challenge race (Rocket Racer)", True),
+    # (cov1) coverage scenarios for the equivalent-not-identical tail (notes/workers/cov1.md). weapons: the Sandy Bay
+    # race with the player holding UP and tapping every candidate fire / weapon key (SPACE, CTRL, ALT, SHIFT, digits 1,2,4)
+    # every 1.5 s from 52 s, so the player's picked-up weapons and the AI's fire (nemesis, shockwave, ice spikes ...).
+    "weapons": ("/windowed", _TO_RACE + ",42:UP/D:40000," + _every("SPACE/D", 52, 100, 1.5) + "," + _every("CTRL/D", 52.5, 100, 1.5)
+                + "," + _every("0x02/D", 53, 100, 1.5) + "," + _every("0x03/D", 53.5, 100, 1.5) + "," + _every("ALT/D", 54, 100, 3),
+                110, "arcade race Sandy Bay, fire keys tapped throughout", True),
+    # fullfire: the fullrace lap (autosteer round Sandy Bay, picks up the powerup bricks on the way) with the default keyboard
+    # player 1 buttons 1..6 (DIK 0x02..0x07; gamemgr.cpp SetDefaultControllerMappings) tapped in turn every 0.4 s from 52 s:
+    # one of them fires the held weapon.
+    "fullfire": ("/windowed", _TO_RACE + "," + ",".join(_every(f"0x0{d}/D", 52 + 0.4 * (d - 2), 235, 2.4) for d in range(2, 8)),
+                 260, "arcade race Sandy Bay driven to the finish, weapon buttons tapped throughout", True),
+    # options2: SOUND with LEFT/RIGHT on the sliders, CONTROLS with ENTER (rebind prompt) then ESC.
+    "options2": ("/windowed", "6:DOWN/D,7:DOWN/D,8:DOWN/D,9:ENTER/D,12:ENTER/D,13.5:DOWN/D,14.5:LEFT/D,15.2:LEFT/D,16:RIGHT/D,16.7:RIGHT/D,"
+                 "17.5:DOWN/D,18.5:LEFT/D,19.2:RIGHT/D,20.5:ESC/D,22:ESC/D,24:DOWN/D,25:ENTER/D,27:DOWN/D,28:ENTER/D,30:ESC/D,32:RIGHT/D,"
+                 "33:ENTER/D,35:ESC/D,37:ESC/D,39:ESC/D", 50, "game options: sound sliders, controls rebind attempt", True),
 }
+# (cov1) arcade races in the other worlds. Needs the save fixture (LR2_SAVES=continue1) so the worlds are open: the CHOOSE WORLD
+# list is SANDY BAY (selected), DINO ISLAND, MARS, ARCTIC, XALAX; n DOWNs then ENTER at ~13 s, then the _TO_RACE path.
+def _world_race(n, fire=True, track=0):
+    keys = "6:ENTER/D,8:DOWN/D,10:ENTER/D," + ",".join(f"{12 + 0.4 * i:g}:DOWN/D" for i in range(n))
+    keys += ",13.8:ENTER/D," + ",".join(f"{15 + 0.4 * i:g}:DOWN/D" for i in range(track)) + ",16.5:ENTER/D,19:ENTER/D,22:ENTER/D,25:ENTER/D,28:ENTER/D,31:ENTER/D,34:ENTER/D,37:ENTER/D,42:UP/D:40000"
+    if fire:
+        keys += "," + _every("SPACE/D", 52, 100, 2) + "," + _every("CTRL/D", 53, 100, 2)
+    return keys
+
+
+for _n, _w in ((1, "dino"), (2, "mars"), (3, "arctic"), (4, "xalax")):
+    SCENARIOS[f"race_{_w}"] = ("/windowed", _world_race(_n), 110, f"arcade race in {_w} (save fixture, world select DOWN x{_n})", True)
 # (perfA) frame budgets of fixed-step runs (frames at 33333 us = 30 per game second), where the scenario's timeout
 # (wall seconds, tuned for the real clock) would be too short as game time: the race's statediff window must reach
 # well past the race start (frame ~1260) - rt7's culprits diverged at frames 2565 (0x456a00) and 6544 (demo).
@@ -1544,6 +1575,7 @@ FIXED_FRAMES = {"race": 6000}
 _SCENARIO_ENV = {
     "fullrace": {"LR2HOOK_AUTOSTEER": str(Path(__file__).resolve().parent / "steer" / "sandybay.txt")},
     # (rt9) the adventure world has no race manager: trace the foyer manager's state and its player car
+    "fullfire": {"LR2HOOK_AUTOSTEER": str(Path(__file__).resolve().parent / "steer" / "sandybay.txt")},
     "adventure": {"LR2_TRACE_EXTRA": str(Path(__file__).resolve().parent / "steer" / "adventure_trace.txt")},
     # (rt10) save-game adventure scenarios: the save fixture, the scripted teleports, the extra trace fields
     **{name: {"LR2_SAVES": "continue1",
@@ -1555,6 +1587,13 @@ _SCENARIO_ENV = {
               "LR2HOOK_FIXEDSTEP": "33333"}
        for name in ("bossmars", "bossarctic", "bonus", "bossdino", "bosscc")},
 }
+# (cov1) the same with the track list moved down: race_<world>_t<k> = the k-th track below the first (snow, night sky ...)
+for _n, _w in ((1, "dino"), (2, "mars"), (3, "arctic"), (4, "xalax")):
+    for _k in (1, 2):
+        SCENARIOS[f"race_{_w}_t{_k}"] = ("/windowed", _world_race(_n, track=_k), 110,
+                                          f"arcade race in {_w}, track {_k} down the list (save fixture)", True)
+for _w in [f"{w}{t}" for w in ("dino", "mars", "arctic", "xalax") for t in ("", "_t1", "_t2")]:  # (cov1) fixed-step clock for determinism (as the boss scenarios)
+    _SCENARIO_ENV[f"race_{_w}"] = {"LR2_SAVES": "continue1", "LR2HOOK_FIXEDSTEP": "33333"}
 # Scenarios whose "reached" is checked by a memory probe at the timeout (mode 4 = race; race state 2 / 3 = demo).
 _PROBES = {
     "race": _RACE_PROBE,
@@ -1748,12 +1787,22 @@ def cov_load():
     return out
 
 
-def cov_tables(syms, recs, only=None):
+def nonexact_set():
+    """Original addresses of functions that reccmp scores below 100% (build/reccmp.json of the current tree)."""
+    d = json.load(open(ROOT / "build" / "reccmp.json", encoding="utf-8"))
+    return {int(e["address"], 16) for e in d["data"]
+            if e.get("type") == 1 and not e.get("library") and e.get("matching", 1.0) < 1.0}
+
+
+def cov_tables(syms, recs, only=None, nonexact=False):
     """(hookable functions, union hit set, per-scenario rows, per-unit never-hit rows). Sizes = the original's bytes
     (ghidra functions.csv), so a unit's never-hit weight is what the byte match alone has to vouch for."""
     osize = dict(zip(syms.ostarts, syms.osizes))
     units = syms.units()
     hookable = {o: u for u, fs in units.items() for o in fs}
+    if nonexact:
+        ne = nonexact_set()
+        hookable = {o: u for o, u in hookable.items() if o in ne}
     union, rows = set(), []
     for name, rec in sorted(recs.items(), key=lambda kv: RUNTIME_ROWS.get(kv[0], (999,))[0]):
         if only and name not in only:
@@ -1781,8 +1830,10 @@ def cmd_coverage(a):
         print(f"rt: no stored scenario results in {COV_DIR}: run `tools/rt.sh scenario <name>` (all hooks) first")
         return 2
     only = set(a.only.split(",")) if a.only else None
-    hookable, union, rows, per = cov_tables(syms, recs, only)
+    hookable, union, rows, per = cov_tables(syms, recs, only, nonexact=getattr(a, "nonexact", False))
     osize = dict(zip(syms.ostarts, syms.osizes))
+    if getattr(a, "nonexact", False):
+        print("(restricted to functions below 100% in build/reccmp.json: the equivalent-not-identical tail)")
     tot_b = sum(osize.get(o, syms.fn[o][3]) for o in hookable)
     hit_b = sum(osize.get(o, syms.fn[o][3]) for o in union)
     print(f"union coverage: {len(union)}/{len(hookable)} hookable functions ({100 * len(union) / len(hookable):.1f}%), "
@@ -2047,6 +2098,7 @@ def main():
     p.add_argument("--fns", type=int, default=4, help="never-hit functions named per unit")
     p.add_argument("--unit", default=None, help="list every never-hit function of these units (comma-separated)")
     p.add_argument("--only", default=None, help="union over these scenarios only (comma-separated)")
+    p.add_argument("--nonexact", action="store_true", help="only functions below 100%% in build/reccmp.json (the equivalent tail)")
     p = sub.add_parser("addr")
     p.add_argument("addresses", nargs="+")
     p = sub.add_parser("status")

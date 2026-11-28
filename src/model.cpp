@@ -148,6 +148,13 @@ inline void FUN_inline_Bounds(cRenderObject* p_inst, float p_radius, int p_unk, 
 	((cRenderer*) gpRenderer)->VTable0x3c(p_inst->GetCentreOffset(), p_radius, p_unk, p_result);
 }
 
+// Sets the hidden bit of a mesh's flags word through its own pointer, so the store stays ordered against the
+// mesh's other fields (Q6).
+static inline void FUN_inline_SetMeshHidden(cRenderGroup* p_mesh, int p_hidden)
+{
+	((sModelMeshFlagBits*) &p_mesh->m_flags)->m_hidden = p_hidden;
+}
+
 // FUNCTION: LEGORACERS2 0x4a7510
 void cModel::RenderDirectly(cRenderObject* p_inst)
 {
@@ -192,7 +199,7 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 		end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
-			((sModelMeshFlagBits*) &mesh->m_flags)->m_hidden = !visible;
+			FUN_inline_SetMeshHidden(mesh, !visible);
 
 			sUnk0x4c06d0* material = ((cRenderer*) gpRenderer)->GetMaterial(mesh->m_unk0x04);
 			int blended = material->m_unk0x48;
@@ -215,7 +222,7 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 		end = mesh + group->m_numMeshes;
 
 		for (; mesh < end; mesh++) {
-			((sModelMeshFlagBits*) &mesh->m_flags)->m_hidden = !visible;
+			FUN_inline_SetMeshHidden(mesh, !visible);
 
 			if (!inst->m_unk0xb4.m_unk4) {
 				((cRenderer*) gpRenderer)->VTable0x4c(mesh);
