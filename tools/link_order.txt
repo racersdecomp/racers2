@@ -146,9 +146,6 @@ movierenderer.cpp
 movieplayer.cpp
 factoryrefs.cpp
 app.cpp
-ctlutil.cpp
-wxlist.cpp
-mtype.cpp
 name.cpp
 filecat.cpp
 objectlist.cpp

@@ -635,8 +635,9 @@ extern "C" const GUID IID_IDirectPlay8Address;
 // GLOBAL: LEGORACERS2 0x538368
 extern "C" const GUID CLSID_DirectPlay8Address;
 
-// The head of ctlutil.cpp (CBaseDispatch, CMediaPosition, the CPosPassThru constructor) is compiled from the SDK
-// file cut at CPosPassThru::NonDelegatingQueryInterface (tools/sdkpatch.py, cmake/lr2_libs.cmake). b225.
+// The head of ctlutil.cpp (CBaseDispatch, CMediaPosition, the CPosPassThru constructor). The whole unit is compiled
+// from the SDK file trimmed by tools/sdkpatch.py (cmake/lr2_libs.cmake); from 0x4a1050 on it is annotated in
+// ctlutil_wxlist_mtype.h. b225, sdk1.
 // LIBRARY: LEGORACERS2 0x4a0c50
 // CBaseDispatch::~CBaseDispatch
 
