@@ -594,7 +594,8 @@ sNodeEntry* sNodeQueue::FUN_0050a890()
 // FUNCTION: LEGORACERS2 0x50a8b0
 int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_maxx, float p_maxy, float p_maxz)
 {
-	if (*m_unk0x00 == 0) {
+	unsigned short* root = m_unk0x00;
+	if (*root == 0) {
 		g_unk0x6fdfd8.FUN_0050a110(m_unk0x00 + 2, m_unk0x00[1]);
 		return 1;
 	}

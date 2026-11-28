@@ -5,7 +5,9 @@ end (il1, 2026-11-28). A mapping becomes a measured search instead of a guess.
 
   python tools/ilmap.py 0xADDR --target SETDIR [--src FILE] [--beam 4] [--jobs 4] [--gens] [--no-confirm] [--out DIR]
   python tools/ilmap.py 0xADDR --target SETDIR --hint "statement at line 87 (`m_age = 0.0f;`) moved down past 2 ..."
-  python tools/ilmap.py --selftest            re-find known mappings from their pre-fix source (git), ~1 min
+  python tools/ilmap.py 0xADDR --spec-only --hint "<ilsolve human text>"   no target set (partial gain): write the
+          hint variants as one fscore spec, then `tools/fscore.py 0xADDR --variant SPEC --others` scores them
+  python tools/ilmap.py --selftest            re-find known mappings from their pre-fix source (git), ~30 s
 
 SETDIR = a saved c2replay set whose IL for 0xADDR is the goal: ilsolve's `--out DIR/targets/0xADDR` (edit.json there
 lists the IL edits with ilsolve's human text). --hint (repeatable) replaces edit.json: paste the `human` column of an
@@ -140,12 +142,15 @@ def stmt_end(lines, i, span):
     return j + 1
 
 
-def stmts_from(lines, span, i, direction):
-    """code statement starts after (down) / before (up) line i inside the span"""
+def stmts_from(lines, span, i, direction, cross=False):
+    """code statement starts after (down) / before (up) line i inside the span; unless cross, only inside the
+    statement's own block (a move out of an `if (p) {` block changes behaviour: il1 found one, 0x470ad0)"""
     out = []
     if direction == 'down':
         k = stmt_end(lines, i, span)
         while k < span[1]:
+            if not cross and lines[k].strip().startswith('}'):
+                break
             if code(lines[k]):
                 out.append(k)
                 k = stmt_end(lines, k, span)
@@ -154,6 +159,8 @@ def stmts_from(lines, span, i, direction):
     else:
         k = i - 1
         while k > span[0]:
+            if not cross and lines[k].split('//')[0].rstrip().endswith('{'):
+                break
             if code(lines[k]):
                 # find the statement start (previous line ends a statement)
                 s = k
@@ -177,36 +184,80 @@ def eol(lines):
 TYPE_CACHE = {}
 
 
-def header_type(member):
-    """declared type of a member / global / function (return type) by name, from src/*.h and src/*.cpp; None if unsure"""
-    if member in TYPE_CACHE:
-        return TYPE_CACHE[member]
-    found = []
-    rx = re.compile(r'^\s*(?:static\s+|extern\s+|virtual\s+|inline\s+|const\s+)*([A-Za-z_][\w:]*(?:\s*\*+)?)\s+\**\s*%s\s*[;\[\(=,]'
+def tnorm(t):
+    """'unsigned  short *' -> 'unsigned short*'"""
+    return re.sub(r'\s+([*&])', r'\1', re.sub(r'\s+', ' ', t.strip()))
+
+
+CLASS_CACHE = {}
+
+
+def class_body(cls):
+    """declaration lines of class/struct `cls` in src/*.h (first definition found), [] if none"""
+    if cls not in CLASS_CACHE:
+        body = []
+        rx = re.compile(r'^\s*(?:class|struct)\s+%s\b[^;]*$' % re.escape(cls))
+        for f in sorted(glob.glob(os.path.join(ROOT, 'src', '*.h'))):
+            ls = open(f, errors='replace').read().splitlines()
+            for i, l in enumerate(ls):
+                if rx.match(l):
+                    for l2 in ls[i + 1:]:
+                        if l2.startswith('};'):
+                            break
+                        body.append(l2)
+                    break
+            if body:
+                break
+        CLASS_CACHE[cls] = body
+    return CLASS_CACHE[cls]
+
+
+def header_type(member, cls=None):
+    """declared type of a member / global / function (return type) by name: inside class `cls` first, else the most
+    common declaration in src/*.h; None if unsure"""
+    if (member, cls) in TYPE_CACHE:
+        return TYPE_CACHE[(member, cls)]
+    rx = re.compile(r'^\s*(?:static\s+|extern\s+|virtual\s+|inline\s+)*((?:(?:unsigned|signed|const)\s+)*[A-Za-z_][\w:]*(?:\s*\*+)?)\s+\**\s*%s\s*[;\[\(=,]'
                     % re.escape(member))
-    for f in glob.glob(os.path.join(ROOT, 'src', '*.h')):
-        for l in open(f, errors='replace'):
+
+    def scan(src_lines):
+        found = []
+        for l in src_lines:
             m = rx.match(l)
             if m and m.group(1) not in ('return', 'else', 'delete', 'new', 'goto'):
                 star = '*' if re.search(r'\*\s*%s\b' % re.escape(member), l) and '*' not in m.group(1) else ''
-                found.append(m.group(1).replace(' ', '') + star)
+                found.append(tnorm(m.group(1)) + star)
+        return found
+    found = scan(class_body(cls)) if cls else []
+    if not found:
+        for f in glob.glob(os.path.join(ROOT, 'src', '*.h')):
+            found += scan(open(f, errors='replace'))
     t = max(set(found), key=found.count) if found else None
-    TYPE_CACHE[member] = t
+    TYPE_CACHE[(member, cls)] = t
     return t
+
+
+def fn_class(lines, span):
+    m = re.search(r'\b(\w+)::~?\w+\s*\(',''.join(lines[span[0]:span[0] + 3]))
+    return m.group(1) if m else None
+
+
+def bare(t):
+    return re.sub(r'\bconst\b|[*&\s]', '', t or '')
 
 
 def local_decl(lines, span, name):
     """(index, type, init text or None) of the declaration of local `name` in the function"""
-    rx = re.compile(r'^\s*((?:const\s+)?[A-Za-z_][\w:]*(?:\s*\*+|\s*&)?)\s*\b%s\b\s*(=\s*(.*?))?\s*;' % re.escape(name))
+    rx = re.compile(r'^\s*((?:(?:unsigned|signed|const)\s+)*[A-Za-z_][\w:]*(?:\s*\*+|\s*&)?)\s*\b%s\b\s*(=\s*(.*?))?\s*;' % re.escape(name))
     for i in range(*span):
         m = rx.match(lines[i].split('//')[0])
         if m and m.group(1).split()[0] not in ('return', 'delete', 'else'):
-            return i, m.group(1).replace(' ', ''), m.group(3)
+            return i, tnorm(m.group(1)), m.group(3)
     # parameter
     head = ''.join(lines[span[0]:span[0] + 4])
-    m = re.search(r'[\(,]\s*((?:const\s+)?[A-Za-z_][\w:]*(?:\s*\*+|\s*&)?)\s*\b%s\b' % re.escape(name), head)
+    m = re.search(r'[\(,]\s*((?:(?:unsigned|signed|const)\s+)*[A-Za-z_][\w:]*(?:\s*\*+|\s*&)?)\s*\b%s\b' % re.escape(name), head)
     if m:
-        return None, m.group(1).replace(' ', ''), None
+        return None, tnorm(m.group(1)), None
     return None, None, None
 
 
@@ -289,14 +340,24 @@ def fresh(lines, span, base):
 
 
 def type_guesses(expr, lines, span):
-    last = re.split(r'\.|->', expr)[-1].strip()
-    if '[' in last:
-        last = last.split('[')[0]
-    t = header_type(last) if last else None
+    """walk the chain: base local / parameter / implicit this -> class -> member type -> class ..."""
+    parts = [p.strip() for p in re.split(r'\.|->', expr.lstrip('*( '))]
+    parts = [p.split('[')[0] for p in parts]
+    t = None
     if expr in gm_macros():
-        t = gm_macros()[expr][0].replace(' ', '')
-    if t is None:
-        _, t, _ = local_decl(lines, span, last)
+        t = tnorm(gm_macros()[expr][0])
+    elif len(parts) == 1 and parts[0].startswith('m_'):
+        t = header_type(parts[0], fn_class(lines, span))
+    else:
+        cls = fn_class(lines, span) if parts[0] in ('this',) else None
+        if cls is None:
+            _, bt, _ = local_decl(lines, span, parts[0])
+            cls = bare(bt) if bt else None
+            if len(parts) == 1:
+                t = bt
+        for p in parts[1:]:
+            t = header_type(p, cls)
+            cls = bare(t)
     out = [t] if t else []
     for g in ('float', 'int', 'unsigned int'):
         if g not in out:
@@ -317,24 +378,21 @@ def g_move(lines, span, h):
     j = stmt_end(lines, i, span)
     block = lines[i:j]
     rest = lines[:i] + lines[j:]
-    sp2 = (span[0], span[1] - len(block))
     out = []
-    for k in sorted({n, max(1, n - 1), n + 1}, key=lambda x: abs(x - n)):
-        if dirn == 'down':
-            st = stmts_from(lines, span, i, 'down')
-            if len(st) < k:
+    # in-block moves first; moves across a block boundary (`}` / `{` lines; ilsolve's movexblk) come last, tagged,
+    # and must be checked by hand: they change which path runs the statement
+    for cross in (False, True):
+        for k in sorted({n, max(1, n - 1), n + 1}, key=lambda x: abs(x - n)):
+            st = stmts_from(lines, span, i, dirn, cross)
+            if len(st) < k or (cross and st[:k] == stmts_from(lines, span, i, dirn)[:k]):
                 continue
-            after = stmt_end(lines, st[k - 1], span) - len(block)
-            new = rest[:after] + block + rest[after:]
-        else:
-            st = stmts_from(lines, span, i, 'up')
-            if len(st) < k:
-                continue
-            at = st[k - 1]
-            new = rest[:at] + block + rest[at:]
-        # re-indent to the destination's indentation
-        out.append(('move %s past %d: %s' % (dirn, k, norm(block[0])[:50]), new))
-    del sp2
+            if dirn == 'down':
+                after = stmt_end(lines, st[k - 1], span) - len(block)
+                new = rest[:after] + block + rest[after:]
+            else:
+                at = st[k - 1]
+                new = rest[:at] + block + rest[at:]
+            out.append(('move %s past %d%s: %s' % (dirn, k, ' [CROSSES BLOCK]' if cross else '', norm(block[0])[:50]), new))
     return out
 
 
@@ -709,11 +767,11 @@ def search(addr, target, src=None, hints=None, beam=4, jobs=4, gens=False, confi
                 tried.append({'round': rk, 'edits': c[0], 'distance': dist})
                 if dist is not None:
                     res.append((dist, c[1], c[0]))
-        res.sort(key=lambda r: (r[0], len(r[2])))
+        res.sort(key=lambda r: (r[0], sum('CROSSES' in e for e in r[2]), len(r[2])))
         log('   round %d (%s): %d candidates, best %s' % (
             rk, (h or 'ilgens')[:70], len(cands), ' '.join('%.2f' % r[0] for r in res[:5]) or '-'))
         # keep the unchanged frontier too: a hint may need no source change (or not be mappable)
-        pool = sorted(res + frontier, key=lambda r: (r[0], len(r[2])))
+        pool = sorted(res + frontier, key=lambda r: (r[0], sum('CROSSES' in e for e in r[2]), len(r[2])))
         frontier = []
         hs = set()
         for r in pool:
@@ -752,6 +810,47 @@ def fn_text(text, addr):
     ls = text.splitlines(True)
     s, e = fn_span(ls, addr)
     return ''.join(ls[s:e])
+
+
+def spec_only(addr, hints, src=None, out=None, cap=60, per=8, log=print):
+    """no target set (a partial ilsolve gain: solved.tsv keeps only the human text): write every hint-directed variant
+    (hints chained, at most `per` candidates per hint, `cap` in all) as one fscore spec, scored on the real bytes:
+    tools/fscore.py 0xADDR --variant spec.py --others"""
+    unit = unit_of(addr, src)
+    start = open(src or os.path.join(ROOT, 'src', unit), newline='', errors='replace').read()
+    hints = [p for h in hints for p in split_hints(h)]
+    level = [([], start)]
+    allv = []
+    for h in hints:
+        nxt = []
+        for ed, text in level:
+            ls = text.splitlines(True)
+            sp = fn_span(ls, addr)
+            for desc, new in gen_for(ls, sp, h, 0)[:per]:
+                nxt.append((ed + [desc], ''.join(new)))
+        allv += nxt
+        level = nxt[:per] or level
+    seen = set()
+    a = fn_text(start, addr).replace(CRLF, LF)
+    lines = ['# ilmap --spec-only 0x%x (%s): %s' % (addr, unit, ' + '.join(h[:80] for h in hints)), 'VARIANTS = {']
+    n = 0
+    for ed, text in allv:
+        b = fn_text(text, addr).replace(CRLF, LF)
+        if b in seen or b == a:
+            continue
+        seen.add(b)
+        lines.append('    # %s' % ' ; '.join(ed).replace(LF, ' '))
+        lines.append('    "m%d": [(%r,\n            %r)],' % (n, a, b))
+        n += 1
+        if n >= cap:
+            break
+    lines.append('}')
+    out = out or os.path.join(HERE, 'map', '0x%x' % addr)
+    os.makedirs(out, exist_ok=True)
+    p = os.path.join(out, 'spec.py')
+    open(p, 'w', newline='\n').write(LF.join(lines) + LF)
+    log('0x%x %s: %d variant(s) -> %s' % (addr, unit, n, p))
+    return p, n
 
 
 # ---------------------------------------------------------------- selftest
@@ -809,9 +908,13 @@ def main():
     ap.add_argument('--no-confirm', action='store_true')
     ap.add_argument('--out')
     ap.add_argument('--selftest', action='store_true')
+    ap.add_argument('--spec-only', action='store_true', help='no target: write the hint variants as an fscore spec')
     a = ap.parse_args()
     if a.selftest:
         return selftest(a)
+    if a.spec_only and a.addr and a.hint:
+        spec_only(int(a.addr, 16), a.hint, src=a.src, out=a.out)
+        return 0
     if not a.addr or not a.target:
         ap.error('0xADDR and --target SETDIR needed')
     r = search(int(a.addr, 16), os.path.abspath(a.target), src=a.src, hints=a.hint, beam=a.beam, jobs=a.jobs,
