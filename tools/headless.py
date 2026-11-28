@@ -12,7 +12,7 @@ headless sessions write 1-hour cache (measured 2026-11-28, notes/queue.md).
   headless.py result TAG                      the worker's final report (the hand-back text)
   headless.py stop TAG                        kill the worker
 """
-import argparse, json, os, subprocess, sys, time, uuid
+import argparse, json, os, re, subprocess, sys, time, uuid
 from datetime import datetime, timezone
 
 ROOT = r"C:\Users\dcole\src\lr2"
@@ -176,6 +176,43 @@ def record_done(tag, log):
     log.write(f"{datetime.now():%m-%d %H:%M} DONE {tag}: {summ[:200]}\n"); log.flush()
 
 
+REAP_KEEP = {"integrator", "verify", "mybuild"}
+LEDGER = os.path.join(ROOT, "notes", "landq", "ledger.md")
+WT_ROOT = r"C:\Users\dcole\src\lr2-wt"
+
+
+def landed_map():
+    """tag -> set of short SHAs that LANDED (merge-queue ledger)."""
+    out = {}
+    if os.path.exists(LEDGER):
+        for m in re.finditer(r"LANDED w/(\S+) @ ([0-9a-f]{7,})", open(LEDGER, encoding="utf-8", errors="replace").read()):
+            out.setdefault(m.group(1), set()).add(m.group(2))
+    return out
+
+
+def reap(log):
+    """Remove worktrees whose branch tip has LANDED, with no uncommitted tracked changes and no live worker.
+    The branch is kept; only the folder (and its untracked build output) goes. coord* and REAP_KEEP are never reaped."""
+    landed = landed_map()
+    for tag in sorted(landed):
+        d = os.path.join(WT_ROOT, tag)
+        if tag in REAP_KEEP or tag.startswith("coord") or not os.path.isdir(d):
+            continue
+        if os.path.exists(path(tag, "json")):
+            st = load(tag)
+            if st.get("pid") and alive(st["pid"]):
+                continue
+        g = lambda *x: subprocess.run(["git", "-C", d] + list(x), capture_output=True, text=True).stdout.strip()
+        tip = g("rev-parse", "HEAD")
+        if not tip or not any(tip.startswith(s) for s in landed[tag]):
+            continue
+        if g("status", "--porcelain", "--untracked-files=no"):
+            continue
+        r = subprocess.run(["git", "-C", ROOT, "worktree", "remove", "--force", d], capture_output=True, text=True)
+        log.write(f"{datetime.now():%m-%d %H:%M} REAP {tag} {'ok' if r.returncode == 0 else 'FAILED ' + r.stderr.strip()[:120]}\n")
+        log.flush()
+
+
 def supervise(a):
     """Keep --max workers running from prompt files in --todo; return after --stop-after hand-backs (or when idle)."""
     todo = a.todo
@@ -195,7 +232,8 @@ def supervise(a):
                 record_done(t, log); recorded.add(t); finished.append(t)
         if len(finished) >= a.stop_after:
             break
-        done_tags = recorded | set(a.done_before or [])
+        # '# after: X' waits until X's work has LANDED (or X was named in --done-before), not just until X exited
+        done_tags = set(landed_map()) | set(a.done_before or [])
         pending = sorted(f for f in os.listdir(todo) if f.endswith(".txt"))
         for f in pending:
             if len(running) >= a.max:
@@ -220,6 +258,7 @@ def supervise(a):
             log.write(f"{datetime.now():%m-%d %H:%M} LAUNCH {tag} ({st['model']})\n"); log.flush()
         if not running and not any(f.endswith(".txt") for f in os.listdir(todo)):
             break
+        reap(log)
         time.sleep(60)
     print(f"supervisor stopped: {len(finished)} hand-backs; running {sorted(t for t in managed if t not in recorded)}")
     for t in finished:
