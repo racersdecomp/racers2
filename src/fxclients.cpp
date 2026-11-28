@@ -399,12 +399,13 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		*(sFxNodeTex*) &m_nodes[i]->m_unk0x20 = sFxNodeTex(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 		m_nodes[i]->m_unk0x48 = 4;
 		float t1 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
+		float angle = t1; // match-only: copy of t1 (fe1, IL copy edit; 91.63 -> 94.09)
 		float t2 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
 		float s2 = (float) sin(t2);
 		Vector dir;
-		dir.m_x = (float) sin(t1) * s2 * p_a;
+		dir.m_x = (float) sin(angle) * s2 * p_a;
 		dir.m_y = -((float) cos(t2) * p_a);
-		dir.m_z = (float) cos(t1) * s2 * p_a;
+		dir.m_z = (float) cos(angle) * s2 * p_a;
 		dir += vel;
 		m_nodes[i]->m_unk0x00 = dir;
 	}
