@@ -112,8 +112,8 @@ public:
 	Matrix m_matrixB;                   // 0x50
 	cRenderGroup* m_unk0x74;                 // 0x74
 	sUnk0x4c06d0* m_unk0x78;               // 0x78 material
-	float m_colourA[4];                    // 0x7c
-	float m_colourB[4];                    // 0x8c
+	sMaterialColourValue m_colourA;                 // 0x7c
+	sMaterialColourValue m_colourB;                 // 0x8c
 };
 
 // An item and the racer it was given to (0x490170).

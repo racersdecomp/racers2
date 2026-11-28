@@ -248,6 +248,8 @@ enum eMapType {
 	tMapTypeReflect = 9
 };
 
+class cBGRA; // bgra.h
+
 // The renderer object gpRenderer, as far as this unit uses it. Its class is not decompiled
 // yet (stubs.h has a placeholder cUnk0x549dfc without virtual functions).
 class cRenderer {
@@ -373,7 +375,7 @@ public:
 	int LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d); // load a texture
 	void SetDefaultEnvironmentMap(struct cModelResources* p_resources, int p_value); // find the six sky box faces
 	sUnk0x4c06d0* FUN_004c06f0(char* p_name);
-	unsigned char* FUN_004be460(void* p_out, int p_hue, int p_a, int p_b); // hue (0..359) to an RGBA colour (not decompiled; stubs_v2.cpp)
+	cBGRA FUN_004be460(int p_hue, int p_saturation, int p_value); // ConvertHSVToBGR (PS2): hue (0..359) to a colour, by value
 	void FUN_004c10d0(char* p_name, tMaterialCallback p_callback);
 	void FUN_004c1150(tMaterialCallback p_callback);
 	void UnloadTexture(int p_id, int p_flag);
