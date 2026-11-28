@@ -1118,7 +1118,7 @@ void cLegoMiniFig::ShutdownFootsteps()
 }
 
 // FUNCTION: LEGORACERS2 0x451250
-void cLegoMiniFig::FUN_00451250(const sUnk0x08* p_a)
+void cLegoMiniFig::TriggerShield(const sUnk0x08* p_a)
 {
 	m_unk0x180 = *p_a;
 }
@@ -1266,7 +1266,7 @@ void cLegoMiniFig::FUN_00451540(float p_a)
 		id.m_unk0x04 = (short) m_unk0x178;
 		id.m_unk0x06 = 0;
 		id.m_unk0x07 = 0;
-		FUN_00451250((const sUnk0x08*) &id);
+		TriggerShield((const sUnk0x08*) &id);
 		FUN_00451270(m_unk0x17c);
 		UpdateShield();
 		m_unk0x170 = p_a;

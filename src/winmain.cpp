@@ -26,7 +26,7 @@ static LONG WINAPI FUN_004c32b0(EXCEPTION_POINTERS* p_info);
 int FUN_004c3020()
 {
 	g_unk0x67a4a0.m_active = 0;
-	FUN_004f6360();
+	ShutDownEngine();
 	return 0;
 }
 

@@ -104,7 +104,7 @@ cMemorySystem::cMemorySystem()
 }
 
 // FUNCTION: LEGORACERS2 0x4a4040
-void cMemorySystem::FUN_004a4040()
+void cMemorySystem::SetEngineShutDown()
 {
 	m_unk0x0c = 1;
 }
@@ -467,7 +467,7 @@ void cMemorySystem::InitBlock(sMemBlock* p_block, void* p_end, unsigned int p_si
 // each byte with both arms advancing the pointer: that keeps the pointer increments in the
 // counted loops (a plain p++ is folded to a closed form), and the test itself is merged away.
 // FUNCTION: LEGORACERS2 0x4a4530
-int cMemorySystem::FUN_004a4530()
+int cMemorySystem::FreeSpaceRemaining()
 {
 	char* p;
 

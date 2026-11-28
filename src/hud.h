@@ -236,7 +236,7 @@ public:
 	virtual int VTable0x50() { return sizeof(*this); } // 0x4472f0 (shared with another class of size 0x208)
 
 	void StartHUD(cHudCar* p_car); // 0x42f490: attach to a car
-	void FUN_0042f600();               // 0x42f600
+	void EndHUD();               // 0x42f600
 	void FUN_004302c0(int p_value);    // 0x4302c0
 	void SetUpCarUpgrades();               // 0x430090: show the lap / position text of all three players
 	int UpdateLap();                // 0x4309c0
@@ -257,7 +257,7 @@ public:
 	int CalcScreenPosOfObject(cObject* p_object, sVec2* p_screen, float* p_distance); // 0x432c30 (345 bytes): project an object to the screen
 	void UpdateGoldenBrick();               // 0x4321f0
 	void ClearHUD();               // 0x432d90
-	float FUN_00432260(cHudCar* p_car);  // 0x432260
+	float CalcPulseTimeForWeapon(cHudCar* p_car);  // 0x432260
 	float FUN_004322a0(cHudCar* p_car);  // 0x4322a0
 	int GetSTNDTHTextID(int p_a);         // 0x432e00
 

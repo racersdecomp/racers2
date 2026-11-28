@@ -21,7 +21,7 @@ public:
 	static cMemorySystem* GetMemorySys();
 	void Enter();
 	void Leave();
-	void FUN_004a4040();
+	void SetEngineShutDown();
 	void* GetMemory(size_t p_size, const char* p_tag);
 	void* GetMemoryHigh(size_t p_size, const char* p_tag);
 	void Free(void* p_ptr);
@@ -31,7 +31,7 @@ public:
 	sMemBlock* FindNextFit(sMemBlock** p_start, unsigned int p_units);
 	sMemBlock* FindFromEnd(sMemBlock** p_start, unsigned int p_units);
 	void InitBlock(sMemBlock* p_block, void* p_end, unsigned int p_size);
-	int FUN_004a4530();
+	int FreeSpaceRemaining();
 
 	// Set by the constructor when the whole heap could be allocated in one block.
 	static int g_unk0x578c9c;

@@ -182,7 +182,7 @@ int cSecondaryControls::AnyControllerActivity()
 }
 
 // FUNCTION: LEGORACERS2 0x42b300
-int cSecondaryControls::FUN_0042b300()
+int cSecondaryControls::KeyboardPauseButtonPressed()
 {
 	if (!IsControllerActive(2)) {
 		return 0;

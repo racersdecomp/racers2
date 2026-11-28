@@ -225,7 +225,7 @@ void cTextBoxEvent::VTable0x04()
 	}
 
 	cLocalisationStringsManager* table = g_unk0x679b70;
-	float f = g_unk0x55448c->FUN_00439060();
+	float f = g_unk0x55448c->ResetTextBoxCharTime();
 	int out;
 	table->FUN_004b7910(m_name.m_name, (wchar_t**) &out);
 	f = FUN_0045fe80((const short*) out) * f;

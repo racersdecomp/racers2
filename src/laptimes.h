@@ -11,7 +11,7 @@
 // SIZE 0x09
 struct cTimerText {
 	cTimerText(float p_time, char p_separator);
-	void FUN_004c1680(char p_c);    // fill all digits with p_c
+	void SetBlankTime(char p_c);    // fill all digits with p_c
 	void ConvertTimeToText(float p_time); // format
 
 	char m_text[9]; // 0x00

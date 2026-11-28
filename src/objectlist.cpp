@@ -372,7 +372,7 @@ void cObjectList::FUN_004a34a0()
 }
 
 // FUNCTION: LEGORACERS2 0x4a3580
-void cObjectList::FUN_004a3580()
+void cObjectList::InitialiseAllObjects()
 {
 	ReallocList(0);
 	EnsureHeirarchyOrder();
@@ -430,7 +430,7 @@ void cObjectList::ReInitialiseAllObjects()
 }
 
 // FUNCTION: LEGORACERS2 0x4a36c0
-void cObjectList::FUN_004a36c0(float p_time)
+void cObjectList::UpdateAllObjects(float p_time)
 {
 	cObject** list = g_objectList;
 	unsigned int count = g_objectCount;
@@ -445,7 +445,7 @@ void cObjectList::FUN_004a36c0(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4a3710
-void cObjectList::FUN_004a3710()
+void cObjectList::ShutDownAllObjects()
 {
 	for (unsigned int i = 0; i < g_objectCount; i++) {
 		cObject* object = g_objectList[i];
@@ -468,7 +468,7 @@ void cObjectList::FUN_004a3710()
 }
 
 // FUNCTION: LEGORACERS2 0x4a3780
-cObject* cObjectList::FUN_004a3780(const String24* p_name, int p_unused, cLayerMask* p_mask)
+cObject* cObjectList::GetcObject(const String24* p_name, int p_unused, cLayerMask* p_mask)
 {
 	cObject* result = 0;
 	for (unsigned int i = 0; i < g_objectCount; i++) {
@@ -488,7 +488,7 @@ cObject* cObjectList::FUN_004a3780(const String24* p_name, int p_unused, cLayerM
 // FUNCTION: LEGORACERS2 0x4a37f0
 cObject* FUN_004a37f0(const String24* p_name, int p_unused, cLayerMask* p_mask)
 {
-	return cObjectList::GetpObjList()->FUN_004a3780(p_name, p_unused, p_mask);
+	return cObjectList::GetpObjList()->GetcObject(p_name, p_unused, p_mask);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3810
@@ -517,7 +517,7 @@ int cGameLoopTimeController::UpdateNewFrame(float* p_dt)
 		return 0;
 	}
 
-	gpControlInterface->FUN_004b8520(&sec, &usec, &ticks);
+	gpControlInterface->GetCompletelyRealTimePhysicsFrame(&sec, &usec, &ticks);
 
 	if (GetApp()->VTable0x14()) {
 		g_unk0x578c10 ^= 1;
@@ -595,7 +595,7 @@ void AppMainLoop()
 	time = g_unk0x5790d0;
 
 	if (g_unk0x5499c0 || GetApp()->VTable0x14()) {
-		list->FUN_004a3580();
+		list->InitialiseAllObjects();
 		list = cObjectList::GetpObjList();
 	}
 
@@ -616,10 +616,10 @@ void AppMainLoop()
 		TimeBar_Stop(handle);
 
 		handle = TimeBar_Start(String24("Update All Time"));
-		list->FUN_004a36c0(time);
+		list->UpdateAllObjects(time);
 
 		if (GetApp()->VTable0x14()) {
-			list->FUN_004a3580();
+			list->InitialiseAllObjects();
 		}
 
 		frameTimer->m_ticks++;
@@ -642,7 +642,7 @@ void AppMainLoop()
 }
 
 // FUNCTION: LEGORACERS2 0x4a3ca0
-void FUN_004a3ca0()
+void AppShutDown()
 {
-	cObjectList::GetpObjList()->FUN_004a3710();
+	cObjectList::GetpObjList()->ShutDownAllObjects();
 }

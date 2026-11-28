@@ -488,7 +488,7 @@ void cCarBuilderManager::LoadWheelModels()
 }
 
 // FUNCTION: LEGORACERS2 0x467e50
-void cCarBuilderManager::FUN_00467e50()
+void cCarBuilderManager::DestroyWheelModels()
 {
 	for (int i = 13; i >= 0; i--) {
 		cModel* model = ((cModel**) m_wheelModels)[i];
@@ -537,7 +537,7 @@ void cCarBuilderManager::FUN_00467eb0()
 }
 
 // FUNCTION: LEGORACERS2 0x467f50
-void cCarBuilderManager::FUN_00467f50()
+void cCarBuilderManager::DestroyPreBuiltCars()
 {
 	int n = m_countA + m_countB;
 	if (n > 0) {
@@ -1080,7 +1080,7 @@ void cCarBuilderManager::End()
 	ReturnMiniFig();
 	ReturnLights();
 	ReturnCameras();
-	FUN_00467f50();
+	DestroyPreBuiltCars();
 }
 
 // FUNCTION: LEGORACERS2 0x468ee0
@@ -1095,7 +1095,7 @@ void cCarBuilderManager::Destroy()
 	if (m_object) {
 		delete m_object;
 	}
-	FUN_00467e50();
+	DestroyWheelModels();
 }
 
 // FUNCTION: LEGORACERS2 0x468f40

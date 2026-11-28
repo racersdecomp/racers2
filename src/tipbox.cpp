@@ -704,7 +704,7 @@ int cMenuBox::GetMenuBoxPosAndSize(int p_style, sPoint2* p_pos, sPoint2* p_size,
 		switch (m_kind) {
 		case tMenuBoxModeMenu: {
 			cUnk0x5544a8* menu = (cUnk0x5544a8*) m_source;
-			if (!menu->FUN_00423090((float*) &min, (float*) &max)) {
+			if (!menu->FindMenuMaxStringWidth((float*) &min, (float*) &max)) {
 				return 0;
 			}
 			if (menu->m_unk0x1dc != 0) {

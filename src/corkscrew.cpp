@@ -578,7 +578,7 @@ struct sCorkColourT {
 };
 
 // FUNCTION: LEGORACERS2 0x485160
-void cWeaponCorkScrew::FUN_00485160(Vector* p_pos, int p_flag)
+void cWeaponCorkScrew::AddFurrow(Vector* p_pos, int p_flag)
 {
 	Vector pos = *p_pos;
 	cCorkTrailView* trails = (cCorkTrailView*) g_unk0x55449c->m_unk0x70;
@@ -736,7 +736,7 @@ int cWeaponCorkScrew::VTable0x24()
 			Vector trail = *((cMobilePhysics*) ((char*) m_unk0x208 + 0x58))->GetPos();
 			FUN_inline_CorkAddScaled(trail, *(Vector*) ((char*) m_unk0x208 + 0x194), -hit.m_unk0x24);
 			m_unk0x1dc = m_unk0x1b8;
-			FUN_00485160(&trail, 0);
+			AddFurrow(&trail, 0);
 			return 0;
 		}
 

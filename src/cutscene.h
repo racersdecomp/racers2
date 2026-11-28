@@ -99,7 +99,7 @@ class cUnk0x4d6b00 : public cObject {
 public:
 	cUnk0x4d6b00(sObjectDesc* p_desc);
 	// = cSplineLinker (splinelinker.h, engine)
-	void FUN_004d7260(float p_a) { ((cSplineLinker*) this)->FUN_004d7260(p_a); }
+	void SetDistOffsetReal(float p_a) { ((cSplineLinker*) this)->SetDistOffsetReal(p_a); }
 	void FUN_004d7270(int p_a, int p_b, int p_c, float p_d)
 	{
 		((cSplineLinker*) this)->FUN_004d7270((cSplineObject*) p_a, (cGeneralStatic*) p_b, p_c, p_d);
@@ -186,7 +186,7 @@ public:
 	int ProcessStateActive(float p_time);
 	int ProcessStateYesNo(float p_time);
 	int ProcessStateSparkyMenu(float p_time);
-	void FUN_0047f6e0();
+	void FlushPositionEvents();
 	void ExecutePendingEvents();
 	void Activate(cCutsceneTarget* p_target, int p_a);
 	void DeActivate();

@@ -125,11 +125,11 @@ public:
 	void FUN_004a3350(cObject* p_object);
 	void EnsureHeirarchyOrder();
 	void FUN_004a34a0();
-	void FUN_004a3580();
+	void InitialiseAllObjects();
 	void ReInitialiseAllObjects();
-	void FUN_004a36c0(float p_time);
-	void FUN_004a3710();
-	cObject* FUN_004a3780(const String24* p_name, int p_unused, cLayerMask* p_mask);
+	void UpdateAllObjects(float p_time);
+	void ShutDownAllObjects();
+	cObject* GetcObject(const String24* p_name, int p_unused, cLayerMask* p_mask);
 
 	void MoveAllObjects(float p_time);
 	int RespondToCollisions(class scCollisionManager** p_out); // collect the contacts and resolve them; returns their number
@@ -178,6 +178,6 @@ inline cGameLoopTimeController* FUN_inline_GetFrameTimer()
 }
 
 void AppMainLoop();
-void FUN_004a3ca0();
+void AppShutDown();
 
 #endif // OBJECTLIST_H

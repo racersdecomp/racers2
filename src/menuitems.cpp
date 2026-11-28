@@ -546,7 +546,7 @@ static inline cOverlay* SliderSprite(cOverlay** p_sprites, int p_index)
 /// Creates the slider: the track in three pieces and the thumb (four sprites), the two end texts and
 // the label text.
 // FUNCTION: LEGORACERS2 0x41a340
-void cSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_step, const void* p_labels,
+void cSlider::Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, const void* p_labels,
 	int p_leftText, int p_rightText, float p_width)
 {
 	FUN_00419740();
@@ -587,7 +587,7 @@ void cSlider::FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_
 	SliderSprite(m_sprites, 0)->SetSize(&size);
 	SliderSprite(m_sprites, 2)->SetSize(&size);
 	SliderSprite(m_sprites, 3)->SetSize(&SliderSize);
-	FUN_0041a7c0();
+	SetSliderPosition();
 
 	sMenuTextDesc textDesc;
 	textDesc.m_flags = 0;
@@ -648,7 +648,7 @@ void cSlider::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x41a7c0
-void cSlider::FUN_0041a7c0()
+void cSlider::SetSliderPosition()
 {
 	sPoint2 pos;
 	pos = *(sPoint2*) &m_pos.m_x;
@@ -721,13 +721,13 @@ int cSlider::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 	if (m_shown != m_value) {
 		if (m_dragging) {
 			m_shown = m_value;
-			FUN_0041a7c0();
+			SetSliderPosition();
 			return 0;
 		}
 		float diff = m_value - m_shown;
 		if (fabs(diff) <= m_speed) {
 			m_shown = m_value;
-			FUN_0041a7c0();
+			SetSliderPosition();
 			return 0;
 		}
 		if (diff < 0.0f) {
@@ -737,7 +737,7 @@ int cSlider::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 			diff = m_speed + m_shown;
 		}
 		m_shown = diff;
-		FUN_0041a7c0();
+		SetSliderPosition();
 	}
 	return 0;
 }
@@ -1396,7 +1396,7 @@ void cNumberSelect::VTable0x00()
 }
 
 // FUNCTION: LEGORACERS2 0x41bbc0
-void cStringSelect::FUN_0041bbc0(int p_index)
+void cStringSelect::SetText(int p_index)
 {
 	m_text->FUN_004b3b10(m_labels[p_index], 0xd, 0);
 	int number = m_numbers[p_index];
@@ -1440,7 +1440,7 @@ void cStringSelect::Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_cou
 	desc.m_layer = 9;
 	m_text = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
 	m_text->SetScale(m_scale);
-	FUN_0041bbc0(m_selected);
+	SetText(m_selected);
 	m_text->SetPosition(p_pos, -1);
 	VTable0x00();
 
@@ -1495,7 +1495,7 @@ int cStringSelect::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 			}
 		}
 		if (m_selected != old) {
-			FUN_0041bbc0(m_selected);
+			SetText(m_selected);
 			*p_changed = 3;
 		}
 	}
@@ -1516,7 +1516,7 @@ void cStringSelect::VTable0x00()
 {
 	cMenuItem::VTable0x00();
 	for (int i = 0; i < m_count; i++) {
-		FUN_0041bbc0(i);
+		SetText(i);
 		sPoint2 pos;
 		pos = *(sPoint2*) &m_text->m_desc.m_x;
 		float height = m_text->GetStringHeight();
@@ -1543,7 +1543,7 @@ void cStringSelect::VTable0x00()
 			m_boundsMax.m_y = max.m_y;
 		}
 	}
-	FUN_0041bbc0(m_selected);
+	SetText(m_selected);
 }
 
 // The items' Initialise (VTable0x04): out of line in the PS2 Menu Items.cpp (global there). Identical

@@ -91,9 +91,9 @@ class cEffectSkidmarks;
 struct cWheelTrack {
 	cWheelTrack(); // 0x479e80
 
-	void FUN_0047a200();
+	void Close();
 	int CalculateDirections(const Vector* p_pos, const Vector* p_dir, Vector* p_side, Vector* p_delta);
-	void FUN_00479f30(float p_width, const Vector* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid);
+	void Open(float p_width, const Vector* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid);
 	int GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vector* p_dir, const unsigned int* p_color, cEffectSkidmarks* p_skid);
 
 	float m_width;      // 0x00

@@ -160,7 +160,7 @@ cTGABitmap::~cTGABitmap()
 }
 
 // FUNCTION: LEGORACERS2 0x4f5a10
-int cTGABitmap::FUN_004f5a10(const char* p_name)
+int cTGABitmap::LoadHeader(const char* p_name)
 {
 	sTgaHeader header;
 	int result;

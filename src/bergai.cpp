@@ -133,7 +133,7 @@ int cBergBody::VTable0x44(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x43e480
-void cLegoBergRacer::FUN_0043e480(int p_state)
+void cLegoBergRacer::ChangeBergMode(int p_state)
 {
 	if (p_state != 10) {
 		FUN_0043e500();
@@ -162,7 +162,7 @@ void cLegoBergRacer::ModeStanding(float p_time)
 {
 	sAIInput input = *GetControlData(0);
 	if (input.m_flags & 1) {
-		FUN_0043e480(10);
+		ChangeBergMode(10);
 	}
 	if (m_unk0x224 > 0.0f) {
 		m_unk0x224 = m_unk0x224 - g_unk0x53131c * p_time;
@@ -205,7 +205,7 @@ void cLegoBergRacer::ModeRunning(float p_time)
 	}
 	if (m_unk0x220 < g_unk0x531310) {
 		m_unk0x220 = g_unk0x531310;
-		FUN_0043e480(9);
+		ChangeBergMode(9);
 	}
 	m_anim->SetManualParameters(1, m_unk0x220, m_unk0x224, 0);
 	if (m_unk0x220 > 0.1f) {

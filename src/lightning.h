@@ -184,8 +184,8 @@ public:
 	void UpdateBezier(int p_init);                                              // next set of random control points
 	int Update();                                                         // update the points, 1
 	void FUN_004fd400();                                                        // write the vertices
-	void FUN_004fd580();                                                        // cull and draw
-	void FUN_004fd600();                                                        // free the mesh
+	void Render();                                                        // cull and draw
+	void Shutdown();                                                        // free the mesh
 
 	sVec3C m_unk0x000[0x40];        // 0x000 two curves of 0x20 points
 	sVec3C m_unk0x300[0x20];        // 0x300 current offsets

@@ -153,7 +153,7 @@ public:
 	void DeselectCurrentBrick();
 	int DeactivateCurrentBrick();
 	void CycleThruActiveBricks(int p_step);
-	void FUN_00401db0(const Vector* p_pos, int p_offset);
+	void PositionSelectedBrick(const Vector* p_pos, int p_offset);
 	void MoveSelectedBrick(int p_dx, int p_dy, int p_dz);
 	void RotateSelectedBrick(int p_step);
 	void ClearBrickManager();

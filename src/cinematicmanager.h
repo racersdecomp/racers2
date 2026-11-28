@@ -96,7 +96,7 @@ struct cCinematicOperator {
 	// The manager passes its argument through unchanged (the same dword).
 	int FUN_0045cab0(int p_arg) { return FUN_0045cab0(*(float*) &p_arg); }
 	int TimeCondition(float p_dt);
-	void FUN_0045cb70(float p_dist);
+	void SetZoom(float p_dist);
 	float FUN_0045cbe0(float p_unused);
 	float FUN_0045cbf0(float p_unused);
 	float ZoomInHold(float p_dist);
@@ -156,7 +156,7 @@ struct cCinematicOperator {
 // State of the manager (0xc20 bytes).
 struct cCinematicDirectorImp {
 	void FUN_0045bb90();
-	void FUN_0045bfb0();
+	void SortShotList();
 	void FUN_0045c010(int p_slot);
 	int FUN_0045bda0(int p_slot, sCineEntry* p_entry);
 	cCinematicCamera* FUN_0045bdd0(sCineEntry* p_entry);
