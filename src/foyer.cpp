@@ -692,7 +692,8 @@ void cFoyerManager::SetChallengePositions(int p_a)
 	}
 
 	if (p_a == 1) {
-		if (g_unk0x554484->m_raceBits.HasWorldBeenVisited(0)) {
+		cStoryManager* story = g_unk0x554484;
+		if (story->m_raceBits.HasWorldBeenVisited(0)) {
 			cEventList* scene = (cEventList*) FUN_0047f990("intro");
 			cFoyerNode* node = (cFoyerNode*) scene->GetActorSkeleton(1);
 			cPosRotObject* spot = (cPosRotObject*) FUN_004a37f0(&String24("intro2_sparkypos"), 1, 0);
