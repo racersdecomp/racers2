@@ -764,7 +764,8 @@ int cOcclusionDeterminer::GetOcclusionLink(Vector* p_pos, float p_radius, unsign
 				min.m_z = centre.m_z - cell->m_half.m_z;
 				Vector max;
 				max.m_x = centre.m_x + cell->m_half.m_x;
-				max.m_y = centre.m_y + cell->m_half.m_y;
+				float cy = centre.m_y;
+				max.m_y = cy + cell->m_half.m_y;
 				max.m_z = centre.m_z + cell->m_half.m_z;
 				if (minX >= min.m_x && maxX <= max.m_x && minZ >= min.m_z && maxZ <= max.m_z && top >= min.m_y &&
 					max.m_y + m_unk0xcc >= top) {
@@ -1067,10 +1068,9 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 							}
 						}
 					}
-					if (same != 1) {
-						value = 3;
-					}
-					FUN_inline_SetVisibility(rows, cx, cy, value);
+					// The result as a ternary (not `value = 3` in a one-armed if): the else arm is one more block
+					// that `value` and the loop ranges live through while c2 colours (deep10: 65.62 -> 71.12).
+					FUN_inline_SetVisibility(rows, cx, cy, same == 1 ? value : 3);
 				}
 			}
 		}

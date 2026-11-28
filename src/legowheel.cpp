@@ -525,9 +525,10 @@ void cLegoTyreMarks::AddSkidding(Vector* p_pos, Vector* p_dir, unsigned char* p_
 	pos.m_y = p_dir->m_y * 0.1f + pos.m_y;
 	pos.m_z = p_dir->m_z * 0.1f + pos.m_z;
 
-	unsigned int a = (base.m_a * alpha) >> 8;
+	// Declaration order r g a b (ilsolve movestmt, deep10: 90.70 -> 95.35; r g b a 82.17).
 	unsigned int r = (base.m_r * alpha) >> 8;
 	unsigned int g = (base.m_g * alpha) >> 8;
+	unsigned int a = (base.m_a * alpha) >> 8;
 	unsigned int b = (base.m_b * alpha) >> 8;
 	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_unk0x6c;
 	if (m_unk0x00 == -1) {

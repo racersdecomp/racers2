@@ -120,13 +120,14 @@ def shim(env=None):
     return dll
 
 
-def capture(unit, src=None, out=None, quiet=False, extra=()):
+def capture(unit, src=None, out=None, quiet=False, extra=(), fe_only=False):
     """-> saved-set directory. ONE normal cl.exe compile with the build's arguments; a stand-in back end
     (/B2 c2shim.dll) copies the intermediate files cl's own front end wrote and then runs the real back end, whose
     object becomes ref.obj. src = a variant source file compiled in place of the unit; extra = more cl options.
     (Running c1xx.dll through c2drv.exe also works, but its `in` file differs from cl's in the 4-byte keys of
     vtable initialisers on some units and c2 then orders a few external symbols differently: measured on
-    display.cpp. So the capture always goes through cl.exe.)"""
+    display.cpp. So the capture always goes through cl.exe.)
+    fe_only=True: the shim copies the IL and returns without running c2 (no ref.obj; tools/ilmap.py)."""
     real = unit_path(unit)
     name = os.path.basename(real)
     d = os.path.abspath(out or set_dir(name))
@@ -156,14 +157,20 @@ def capture(unit, src=None, out=None, quiet=False, extra=()):
     env2 = dict(env)
     env2['C2SHIM_OUT'] = d
     env2['C2SHIM_REAL'] = b2[-1][3:] if b2 else os.path.join(bindir, 'c2.dll')
+    if fe_only:
+        env2['C2SHIM_NOBACKEND'] = '1'
     r = subprocess.run(argv, cwd=d, capture_output=True, text=True, errors='replace', env=env2, creationflags=NOWIN,
                        timeout=900)
     log = r.stdout + r.stderr
     passes = pass_lines(log)
     files = [s for s in SUFFIXES if os.path.exists(os.path.join(d, 'il' + s))]
-    if r.returncode or len(passes) != 2 or not os.path.exists(os.path.join(d, objname)) or 'ex' not in files:
+    if fe_only:
+        if len(passes) != 2 or 'ex' not in files or ': error C' in log:
+            sys.exit('c2replay: capture compile failed\n' + log[-3000:])
+    elif r.returncode or len(passes) != 2 or not os.path.exists(os.path.join(d, objname)) or 'ex' not in files:
         sys.exit('c2replay: capture compile failed\n' + log[-3000:])
-    os.replace(os.path.join(d, objname), os.path.join(d, 'ref.obj'))
+    else:
+        os.replace(os.path.join(d, objname), os.path.join(d, 'ref.obj'))
     (c1dll, c1args), (_, c2args) = passes
     c1args = [a for a in c1args if a != '-Bd']
     c2args = [a for a in c2args if a != '-Bd']

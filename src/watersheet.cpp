@@ -274,7 +274,8 @@ int cWaterSheet::VTable0x18(float p_time)
 			int x;
 			int y;
 			FUN_004f7c90(0, 0, w - 1, 1, m_desc.m_unk0x154 - 1, 1);
-			for (x = 1; x < m_desc.m_unk0x150 - 1; x++) {
+			// bound through the w local (ilsolve reuse, deep10: 65.55 -> 81.54)
+			for (x = 1; x < w - 1; x++) {
 				FUN_004f7c90(x, 0, x - 1, x + 1, m_desc.m_unk0x154 - 1, 1);
 			}
 

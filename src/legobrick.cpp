@@ -376,7 +376,8 @@ void cCarBrickManager::ShutDownObject()
 			do {
 				sBrickEntry* entry = (sBrickEntry*) ((char*) m_unk0x5c + offset + 0x24);
 				if (&m_unk0x5c->m_entries[m_unk0x5c->m_count - 1] == entry) {
-					unique->GetUniqueModel(entry->m_brickId, 0)->SetShadowable(0, 0, 1);
+					unsigned int brickId = entry->m_brickId;
+					unique->GetUniqueModel(brickId, 0)->SetShadowable(0, 0, 1);
 					m_unk0x58->m_unk0x48->m_unk0x08 = (cModel*) m_unk0x68;
 				}
 				else {

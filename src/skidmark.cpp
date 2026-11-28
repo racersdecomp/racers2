@@ -160,8 +160,8 @@ void cWheelTrack::FUN_0047a200()
 	m_last = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	Side = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 	Dir = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
-	m_active = 0;
 	m_color = sSkidColor(0, 0, 0, 0);
+	m_active = 0;
 	m_index = 0;
 }
 

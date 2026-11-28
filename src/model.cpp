@@ -163,9 +163,14 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 
 	inst->m_unk0x04->VTable0x2c();
 
-	int index = inst->m_unk0xbc < g_unk0x549bd8;
+	// if / else (not a default then a one-armed override): the else arm is one more block while c2 colours
+	// (deep10: 86.24 -> 90.88; the same form in the twin 0x4a7250 costs 7 points there).
+	int index;
 	if (g_unk0x58a170 == 1 && m_radius > 25.0f) {
 		index = 0;
+	}
+	else {
+		index = inst->m_unk0xbc < g_unk0x549bd8;
 	}
 
 	if (index >= m_numGroups) {

@@ -517,11 +517,17 @@ void cTerrain2::CalcSurfaceNormal(Vector* p_out, unsigned int p_x, int p_y)
 		right = p[1].m_height;
 	}
 
-	if (p_y != m_height - 1) {
-		centre = p[m_height].m_height;
+	// Its own `down` local (not centre reassigned), like left / up / right: the extra range is what puts p_y in
+	// ebx and p_x in edi (deep10: the reassigned centre made `up` outrank p_x by one priority point).
+	unsigned int down;
+	if (p_y == m_height - 1) {
+		down = centre;
+	}
+	else {
+		down = p[m_height].m_height;
 	}
 
-	int dz = centre - up;
+	int dz = down - up;
 	int dx = right - left;
 	// The edge along x is built before the edge along z: its fields number first, so the cross product
 	// loads the x edge's y first (X16 whole-id leaf order).

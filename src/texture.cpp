@@ -101,7 +101,10 @@ cTextureObject* cRenderer::CreateTGATexture(const char* p_name, eMapType p_type,
 		}
 	}
 	for (i = 0; i < 800; i++) {
-		if ((VTable0x114(i)->m_flags & 1) == 0) {
+		// The flag test through its own local, the slot fetched again for the item (ilsolve callname, deep10:
+		// 81.16 -> 100; fetching once and reusing it is 70.07).
+		cTexture* slot = (cTexture*) VTable0x114(i);
+		if ((slot->m_flags & 1) == 0) {
 			item = (cTexture*) VTable0x114(i);
 			item->m_unk0x06 |= 3;
 			item->Initialise(p_name, p_type, p_mode);

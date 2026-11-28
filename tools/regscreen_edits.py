@@ -25,6 +25,10 @@ Kinds:
            (definition-to-use distance, rule G72)
   ltype    the type of an integer local: int / unsigned int / short / unsigned short / char / unsigned char
   cmpw     one operand of a compare cast to each of those six types (signedness and width of the compare)
+  ifelse   block-count forms with the same code (deep10): `if (c) x = e;` -> own local `T y; if (c) y = e; else y = x;`
+           (later uses renamed); `x = a; ... if (c) x = e;` -> `if (c) x = e; else x = a;`; the reverse (if / else of
+           one variable -> default + one-armed if). An arm that is an empty copy after coalescing is still a block
+           while c2 colours, so ranges live across it pay its N_b once more (regwhatif CROSS-ROUND verdict)
   pass:<name>  the permuter pass <name> (--passes), sampled with seeds up to --pcap sites, turned into a token edit
 Pairs (--pairs K): per function the K best single edits (score gain first, then edits that changed only registers
 against our own code, then other changes; one per distinct result) are combined two at a time.
@@ -435,6 +439,122 @@ class Fn:
         out.sort(key=lambda e: (' decl ' not in e.desc, abs(int(re.search(r' ([-+]\d): ', e.desc).group(1)))))
         return out
 
+    # ---------------------------------------------------------------- ifelse (deep10)
+    def _single_asg(self, st):
+        """`x = e;` (or `{ x = e; }`) with x a local / parameter -> (stmt, name, (elo, ehi)) or None"""
+        t = self.t
+        if st is not None and st.kind == 'block' and len(st.body) == 1:
+            st = st.body[0]
+        if st is None or st.kind != 'expr' or st.hi - st.lo < 4:
+            return None
+        if t[st.lo].kind != 'id' or t[st.lo + 1].text != '=' or t[st.hi - 1].text != ';':
+            return None
+        nm = t[st.lo].text
+        if nm not in self.ctx.locals and nm not in (self.sh.params or ()):
+            return None
+        return st, nm, (st.lo + 2, st.hi - 1)
+
+    def _pure(self, lo, hi):
+        try:
+            e = self.ctx.expr(lo, hi)
+        except (self.S.ParseError, KeyError, IndexError, RecursionError):
+            return False
+        return not self.S.has_side_effects(self.t, e)
+
+    def _decl_of(self, name):
+        for st, par in self.ctx.root.walk():
+            if st.kind == 'decl' and any(n['name'] == name for n in st.names):
+                return st, par
+        return None, None
+
+    def k_ifelse(self):
+        """Block-count edits that keep the generated code (deep10, 0x4c9260): an arm that becomes an empty copy
+        after coalescing still is a block while c2 colours, so every range live across the if pays its N_b once
+        more (live-through term). Forms: (C) `if (c) x = e;` -> new local `T y; if (c) y = e; else y = x;` with
+        the later uses of x in the block renamed (also with the arms swapped); (A) `x = a; ... if (c) x = e;` ->
+        `if (c) x = e; else x = a;`; (B) the reverse of A: `if (c) x = e1; else x = e2;` -> `x = e2; if (c) x = e1;`
+        and `x = e1; if (!(c)) x = e2;`."""
+        t = self.t
+        out = []
+        for blk, _ in self.ctx.root.walk():
+            if blk.kind != 'block':
+                continue
+            b = blk.body
+            for j, st in enumerate(b):
+                if st.kind != 'if':
+                    continue
+                clo, chi = st.cond
+                ctext = self.txt(clo, chi)
+                if not self._pure(clo, chi):
+                    continue
+                a1 = self._single_asg(st.then)
+                if st.els is None and a1:
+                    s1, x, (elo, ehi) = a1
+                    etext = self.txt(elo, ehi)
+                    # (C) new local for the result
+                    dst, dpar = self._decl_of(x)
+                    if (dst is not None and dpar is blk and dst.lo < st.lo) or \
+                            (dst is None and x in (self.sh.params or ()) and blk is self.ctx.root):
+                        if dst is not None:
+                            ty = self.txt(dst.type_lo, dst.type_hi)
+                            nmi = [n for n in dst.names if n['name'] == x][0]
+                            if nmi.get('ptr'):
+                                ty += '*'
+                        else:
+                            ty = (self.sh.param_types or {}).get(x) if isinstance(self.sh.param_types, dict) else None
+                        if ty:
+                            y = x + '_2'
+                            while y in self.used:
+                                y += '_'
+                            self.used.add(y)
+                            ren = [(k, k + 1, self.T(y)) for k in self.uses(x, st.hi, blk.hi - 1)]
+                            if ren:
+                                for sw in (0, 1):
+                                    if sw:
+                                        new = '%s %s; if (!(%s)) { %s = %s; } else { %s = %s; }' % (ty, y, ctext, y, x, y, etext)
+                                    else:
+                                        new = '%s %s; if (%s) { %s = %s; } else { %s = %s; }' % (ty, y, ctext, y, etext, y, x)
+                                    out.append(Edit('ifelse', 'C%s new local %s for `if (%s) %s = ...`' % ('s' if sw else '', y, ctext[:30], x),
+                                                    [(st.lo, st.hi, self.T(new))] + ren))
+                    # (A) a previous plain definition of x moves into an else arm
+                    for i in range(j - 1, -1, -1):
+                        si = b[i]
+                        isdecl = si.kind == 'decl' and len(si.names) == 1 and si.names[0]['name'] == x and \
+                            si.names[0]['init'] and si.names[0]['init'][2] == '=' and not si.static
+                        isasg = si.kind == 'expr' and t[si.lo].kind == 'id' and t[si.lo].text == x and t[si.lo + 1].text == '='
+                        if not (isdecl or isasg):
+                            if self.uses(x, si.lo, si.hi):
+                                break
+                            continue
+                        skipped = b[i + 1:j]
+                        if self.uses(x, clo, chi) or not self.legal_move(si, skipped, x, isdecl):
+                            break
+                        if any(s.kind in ('case', 'default', 'label') for s in skipped):
+                            break
+                        alo, ahi = (si.names[0]['init'][0], si.names[0]['init'][1]) if isdecl else (si.lo + 2, si.hi - 1)
+                        atext = self.txt(alo, ahi)
+                        keep = self.T('%s %s;' % (self.txt(si.type_lo, si.type_hi) + ('*' if si.names[0].get('ptr') else ''), x)) if isdecl else []
+                        for sw in (0, 1):
+                            if sw:
+                                new = 'if (!(%s)) { %s = %s; } else { %s = %s; }' % (ctext, x, atext, x, etext)
+                            else:
+                                new = 'if (%s) { %s = %s; } else { %s = %s; }' % (ctext, x, etext, x, atext)
+                            out.append(Edit('ifelse', 'A%s `%s = %s` into the else of `if (%s)`' % ('s' if sw else '', x, atext[:25], ctext[:30]),
+                                            [(si.lo, si.hi, keep), (st.lo, st.hi, self.T(new))]))
+                        break
+                # (B) if / else of one variable -> default first, one-armed if
+                a2 = self._single_asg(st.els) if st.els is not None else None
+                if a1 and a2 and a1[1] == a2[1] and not self.uses(a1[1], clo, chi):
+                    x = a1[1]
+                    e1, e2 = self.txt(*a1[2]), self.txt(*a2[2])
+                    if self._pure(*a2[2]):
+                        out.append(Edit('ifelse', 'B `%s = %s;` before a one-armed `if (%s)`' % (x, e2[:25], ctext[:30]),
+                                        [(st.lo, st.hi, self.T('%s = %s; if (%s) { %s = %s; }' % (x, e2, ctext, x, e1)))]))
+                    if self._pure(*a1[2]):
+                        out.append(Edit('ifelse', 'Bs `%s = %s;` before a one-armed `if (!(%s))`' % (x, e1[:25], ctext[:30]),
+                                        [(st.lo, st.hi, self.T('%s = %s; if (!(%s)) { %s = %s; }' % (x, e1, ctext, x, e2)))]))
+        return out
+
     # ---------------------------------------------------------------- ltype
     def k_ltype(self):
         out = []
@@ -566,7 +686,7 @@ class Fn:
 
 
 # ------------------------------------------------------------------------------------------ run
-KINDS = ['unname', 'name', 'dist', 'ltype', 'cmpw']
+KINDS = ['unname', 'name', 'dist', 'ltype', 'cmpw', 'ifelse']
 
 
 def read_addrs(a):
