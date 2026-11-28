@@ -1056,10 +1056,12 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 				for (cx = 0; cx < (m_width >> level); cx++) {
 					int same = 1;
 					unsigned int value = FUN_inline_GetVisibility(rows - 1, cx * 2, cy * 2);
-					int y;
-					for (y = cy * 2; y <= cy * 2 + 1; y++) {
-						int x;
-						for (x = cx * 2; x <= cx * 2 + 1; x++) {
+					int y = cy * 2;
+					int j;
+					for (j = 0; j < 2; j++, y++) {
+						int x = cx * 2;
+						int i;
+						for (i = 0; i < 2; i++, x++) {
 							if (FUN_inline_GetVisibility(rows - 1, x, y) != value) {
 								same = 0;
 							}
