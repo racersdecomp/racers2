@@ -64,7 +64,7 @@ cObject::cObject(cTypeId p_type, sObjectDesc* p_desc, cUnk0x54* p_unk0x54)
 {
 	if (p_desc) {
 		m_desc = p_desc;
-		p_desc->FUN_004a3150();
+		p_desc->FlipEditorSleepAll();
 		m_flags = p_desc->m_flags;
 		m_name = p_desc->m_name;
 		m_parentName = p_desc->m_parentName;
@@ -206,7 +206,7 @@ unsigned int sObjectDesc::GetEditorSleepAll()
 }
 
 // FUNCTION: LEGORACERS2 0x4a3150
-void sObjectDesc::FUN_004a3150()
+void sObjectDesc::FlipEditorSleepAll()
 {
 	if (!GetApp()->VTable0x14()) {
 		m_flags &= ~0x10;

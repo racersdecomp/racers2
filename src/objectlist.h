@@ -17,7 +17,7 @@ public:
 // Object description passed to constructors.
 struct sObjectDesc {
 	unsigned int GetEditorSleepAll();
-	void FUN_004a3150();
+	void FlipEditorSleepAll();
 
 	unsigned int m_flags;       // 0x00
 	String24 m_name;             // 0x04
