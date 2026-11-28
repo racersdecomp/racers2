@@ -824,35 +824,34 @@ void cControlInterface::FUN_004b8f40(int p_paused)
 
 	if (p_paused == 1) {
 		FUN_004b8460(&m_pauseTime);
-		m_paused = p_paused;
-		return;
 	}
+	else {
+		sControllerTime now;
+		now.m_real.m_sec = 0;
+		now.m_real.m_usec = 0;
+		now.m_game.m_sec = 0;
+		now.m_game.m_usec = 0;
+		now.m_ticks = 0;
+		now.m_gameTicks = 0;
+		FUN_004b8460(&now);
 
-	sControllerTime now;
-	now.m_real.m_sec = 0;
-	now.m_real.m_usec = 0;
-	now.m_game.m_sec = 0;
-	now.m_game.m_usec = 0;
-	now.m_ticks = 0;
-	now.m_gameTicks = 0;
-	FUN_004b8460(&now);
+		// time spent paused = now - the time the pause started
+		unsigned int usec = now.m_real.m_usec - m_pauseTime.m_real.m_usec;
+		while (usec & 0x80000000) {
+			usec += 1000000;
+			now.m_real.m_sec--;
+		}
 
-	// time spent paused = now - the time the pause started
-	unsigned int usec = now.m_real.m_usec - m_pauseTime.m_real.m_usec;
-	while (usec & 0x80000000) {
-		usec += 1000000;
-		now.m_real.m_sec--;
+		int dsec = now.m_real.m_sec - m_pauseTime.m_real.m_sec;
+		m_pausedTime.m_usec += usec;
+		while (m_pausedTime.m_usec >= 1000000) {
+			m_pausedTime.m_usec -= 1000000;
+			m_pausedTime.m_sec++;
+		}
+
+		m_pausedTicks += now.m_ticks - m_pauseTime.m_ticks;
+		m_pausedTime.m_sec += dsec;
 	}
-
-	int dsec = now.m_real.m_sec - m_pauseTime.m_real.m_sec;
-	m_pausedTime.m_usec += usec;
-	while (m_pausedTime.m_usec >= 1000000) {
-		m_pausedTime.m_usec -= 1000000;
-		m_pausedTime.m_sec++;
-	}
-
-	m_pausedTicks += now.m_ticks - m_pauseTime.m_ticks;
-	m_pausedTime.m_sec += dsec;
 	m_paused = p_paused;
 }
 
