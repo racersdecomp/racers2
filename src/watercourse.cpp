@@ -535,7 +535,7 @@ void cWaterCourse::GetBezierPoint(sWaterCourseDesc* p_desc, Vector* p_pos, float
 			p_pos->m_y = w * p_desc->m_points[i].m_y + p_pos->m_y;
 			p_pos->m_z = w * p_desc->m_points[i].m_z + p_pos->m_z;
 			*p_width = w * p_desc->m_points[i].m_width + *p_width;
-			// Indexed points, not a cursor: c2 strength-reduces them into the original's biased pointer.
+			// Indexed, not a cursor: c2 strength-reduces m_points[i] to a cursor biased one element ahead.
 			i++;
 		} while (i < n + 1);
 	}

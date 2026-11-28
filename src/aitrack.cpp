@@ -190,7 +190,8 @@ void cKillBox::InitialiseObject()
 				m_flags |= 4;
 			}
 
-			FIND_KILL_SUPERVISOR()->FUN_004b5540(this);
+			cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
+			supervisor->FUN_004b5540(this);
 		}
 	}
 

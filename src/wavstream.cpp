@@ -494,8 +494,8 @@ void cWavStream::FUN_004f1d70()
 {
 	int st[4];
 	int channels = m_channels;
-	int mask = channels - 1;
 	int total = m_unk0xac - m_decoder->m_samplesDecoded;
+	int mask = channels - 1;
 	int count = m_unk0xa4 < total ? m_unk0xa4 : total;
 
 	int back = channels * -2;
