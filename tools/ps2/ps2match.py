@@ -22,7 +22,9 @@ import argparse, bisect, collections, json, math, os, random, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import mwdemangle
 
-SHARED = os.environ.get("LR2_SHARED", r"C:\Users\dcole\src\lr2")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import lr2paths
+SHARED = os.environ.get("LR2_SHARED") or lr2paths.SHARED
 FOLDED = {0x4038d0, 0x403910, 0x403920, 0x403930, 0x4038e0, 0x40ec90}
 FOURBYTE = re.compile(r"^(const )?(unsigned )?(int|long|float|char\*|.*[*&])$|^(const )?\w+(::\w+)*[*&]( const)?$|^(const )?(unsigned )?(int|long|float|bool|char|short)$")
 
