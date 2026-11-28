@@ -255,7 +255,9 @@ def check(units, addr, cands):
     return 0
 
 
-EXE = r'C:/Users/dcole/src/lr2/iso/install/LEGO Racers 2.exe'
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import lr2paths
+EXE = lr2paths.EXE
 
 
 def header_statics(exe=EXE):

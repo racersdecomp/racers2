@@ -1291,6 +1291,7 @@ void cLegoSkeleton::VTable0x10(int p_contact_arg)
 {
 	sMiniFigContact* contact = (sMiniFigContact*) p_contact_arg;
 	if (g_unk0x572f94 == 0) {
+		cMobilePhysics* mine = contact->m_unk0x28;
 		sMiniFigImpulse params;
 		params.m_unk0x00 = 1.0f;
 		params.m_unk0x04 = 0.0f;
@@ -1300,7 +1301,6 @@ void cLegoSkeleton::VTable0x10(int p_contact_arg)
 		params.m_colour[2] = 0;
 		params.m_colour[3] = 0;
 		params.m_unk0x10 = 0;
-		cMobilePhysics* mine = contact->m_unk0x28;
 		params.FUN_inline_SetFlags(0, 1, 0);
 		cMobilePhysics* other = contact->m_unk0x2c;
 		if (other == (cMobilePhysics*) cObject::m_unk0x54) {

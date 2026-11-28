@@ -618,10 +618,10 @@ int scAABBtree::FUN_0050a8b0(float p_minx, float p_miny, float p_minz, float p_m
 			unsigned int both = hit & mask;
 			if (both != 0) {
 				int bit = 1;
+				Vector* off = m_unk0x30;
 				unsigned short* child = &m_unk0x00[e8->m_node + 1];
 				sNodeEntry* out = g_unk0x6ff540.m_next;
 				int scale = e8->m_scale << 1;
-				Vector* off = m_unk0x30;
 				float factor = 1.0f / (float) scale;
 				for (int k = 8; k != 0; k--) {
 					if (hit & bit) {

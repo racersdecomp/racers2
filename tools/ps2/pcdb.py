@@ -11,7 +11,9 @@ import argparse, csv, json, os, re, struct, sys
 import capstone
 from capstone import x86
 
-SHARED = os.environ.get("LR2_SHARED", r"C:\Users\dcole\src\lr2")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import lr2paths
+SHARED = os.environ.get("LR2_SHARED") or lr2paths.SHARED
 EXE = os.path.join(SHARED, "iso", "install", "LEGO Racers 2.exe")
 BASE = 0x400000
 

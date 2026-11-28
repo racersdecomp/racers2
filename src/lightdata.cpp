@@ -153,6 +153,13 @@ void cSpotLight::FUN_004befe0()
 	GetDisplay()->FUN_004bf7c0(m_unk0x38, &m_position, &m_direction, m_unk0xac.m_x);
 }
 
+// Stores a slot's flag word through its own pointer parameter: the original keeps the slot id load
+// (in the inlined SwitchOn) after this store (b285, Q6).
+static inline void FUN_inline_SetFlags(sLightSlot* p_slot, unsigned short p_flags)
+{
+	p_slot->m_flags = p_flags;
+}
+
 // FUNCTION: LEGORACERS2 0x4bf0a0
 int cDisplay::FUN_004bf0a0()
 {
@@ -161,7 +168,7 @@ int cDisplay::FUN_004bf0a0()
 	for (; i < 32; i++, slot++) {
 		if (!(slot->m_flags & 1)) {
 			m_numLights = i + 1;
-			slot->m_flags = 1;
+			FUN_inline_SetFlags(slot, 1);
 			slot->FUN_inline_SwitchOn();
 			slot->m_flags |= 2;
 			return slot->m_id;

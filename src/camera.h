@@ -10,8 +10,10 @@
 
 // 12-byte vector whose default constructor is empty but not trivial: arrays of it are built with
 // the vector constructor iterator (0x401020) and the shared empty constructor 0x409190.
-// Probably the real Vector has these constructors (see also the temporaries in 0x4b9d50 and
-// 0x4b9e40); maths.h's Vector has none yet.
+// It is not simply Vector with constructors: in 0x4b9e40 the original runs the iterator over each
+// frustum's m_points but not over the m_normals array beside it, so the normals' type had no
+// default constructor (measured by hdr17: giving maths.h's Vector the constructors costs 12
+// exact functions, notes/workers/hdr17.md).
 struct sVec3C : public Vector {
 	// FUNCTION: LEGORACERS2 0x409190 FOLDED
 	sVec3C() {} // 0x409190 when emitted (folded with every empty constructor)
