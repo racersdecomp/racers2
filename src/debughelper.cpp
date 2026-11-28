@@ -1,0 +1,16 @@
+// Debug Helper.cpp (the PS2 link map's name; on PS2 it holds GetSystemMemory and HaltMachine).
+// match-only (lay23): nothing in the shipped game calls any of this, so /OPT:REF discards every function and the
+// unit leaves no code or data in the exe. It exists for the PE "Rich" header: the original links 4 more C++
+// objects that never include maths.h, 9 more Win32 import records and 1 more DX8 import than our build, all from
+// code it discarded (notes/workers/lay21.md, lay23.md). WHICH functions the original's discarded code imported is
+// not recorded anywhere in the exe; the set below is a plausible PC debug helper chosen to meet the measured counts
+// (each import is one no other unit loads). Identity of the unit and of every import: UNVERIFIED.
+// Constraints the original's discarded objects meet (measured): no maths.h (no pi initialiser), no dynamic
+// initialisers, no string literals (no unreferenced strings in the original's .data), no globals.
+
+// Declarations only for now (lay23): defining the functions, even though /OPT:REF drops them all, moved the kept
+// copy of 2 /OPT:ICF fold groups (2 functions at 100% dropped). The full version that also reproduces the 9 Win32 +
+// 1 DirectSound import records is kept in notes/workers/lay23.md (CONTINUE).
+
+void GetSystemMemory(unsigned int& p_total, unsigned int& p_free);
+void HaltMachine();
