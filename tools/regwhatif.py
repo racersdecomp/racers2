@@ -956,6 +956,34 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
             txt = 'NEEDED: %s priority %+d (%d -> %d)' % (n.desc, d, n.pri, n.pri + d)
             P(txt)
             res['needed'].append(txt[8:])
+    # CROSS-ROUND (deep10, 0x4c9260): the replay above re-ranks one round only. A wrong range W that took register R
+    # while an interfering range L of a LATER round has the original target R is the pop order across the round
+    # boundary: L must pop first (it then takes R and W the next register). Predicted, not replayed.
+    if res['verdict'] == 'MODEL-CANNOT':
+        cross = []
+        for k in wrong:
+            W = nodes[k]
+            nbr = set(W.pick[1]) if W.pick else set()
+            for s2 in segs:
+                if s2['r'] <= s['r']:
+                    continue
+                for k2 in s2['order']:
+                    L = s2['nodes'][k2]
+                    t2 = s2['tgt'].get(k2, (None,))[0]
+                    if t2 is None or t2 != W.reg or L.reg == t2 or L.id not in nbr:
+                        continue
+                    need = W.pri - L.pri + (0 if L.tie > W.tie else 1)
+                    cross.append(need)
+                    P('CROSS-ROUND: %s (round %d, pri %d, tie %x, took %s) must pop after %s (round %d, pri %d, tie %x, '
+                      'original %s, blk %d..%d): lower %s by %d or raise %s by %d. Lever (deep10 rule): the number '
+                      'of blocks a range lives through without a reference - an if / else or ternary instead of a '
+                      'default plus a one-armed if (an own local for the result), on one range\'s path only; screen: '
+                      'tools/regscreen_edits.py run 0x%x --kinds ifelse' % (
+                          W.desc, s['r'] + 1, W.pri, W.tie, REG.get(W.reg), L.desc, s2['r'] + 1, L.pri, L.tie,
+                          REG.get(t2), L.b0, L.b1, W.desc, need, L.desc, need, addr))
+        if cross:
+            res['verdict'] = 'CROSS-ROUND'
+            res['needed'] += ['cross-round %d' % c for c in cross]
     # why each wrong one went where it did (score / availability)
     for k in wrong:
         n = nodes[k]

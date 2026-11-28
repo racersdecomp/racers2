@@ -25,6 +25,10 @@ Kinds:
            (definition-to-use distance, rule G72)
   ltype    the type of an integer local: int / unsigned int / short / unsigned short / char / unsigned char
   cmpw     one operand of a compare cast to each of those six types (signedness and width of the compare)
+  ifelse   block-count forms with the same code (deep10): `if (c) x = e;` -> own local `T y; if (c) y = e; else y = x;`
+           (later uses renamed); `x = a; ... if (c) x = e;` -> `if (c) x = e; else x = a;`; the reverse (if / else of
+           one variable -> default + one-armed if). An arm that is an empty copy after coalescing is still a block
+           while c2 colours, so ranges live across it pay its N_b once more (regwhatif CROSS-ROUND verdict)
   pass:<name>  the permuter pass <name> (--passes), sampled with seeds up to --pcap sites, turned into a token edit
 Pairs (--pairs K): per function the K best single edits (score gain first, then edits that changed only registers
 against our own code, then other changes; one per distinct result) are combined two at a time.
