@@ -426,6 +426,7 @@ def reaching(seq, nodes):
 
 
 LOOSE_X87 = [False]
+FLIPMEM = [False, False]   # --flipmem (deep13): moves may reverse may-alias memory pairs; [1] = last try did
 
 
 def reorder(w, seq):
@@ -552,6 +553,16 @@ def try_order(w, seq, t):
     if not RW and inverts_none(w, seq):
         return ss.replay(w, t, order={p: k for k, p in enumerate(seq)})
     w2 = reorder(w, seq)
+    if w2 is None and FLIPMEM[0]:
+        # deep13: a move that reverses a may-alias memory pair. c2 builds memory edges in pre-schedule order, so the
+        # pair gets the reverse edge (validated on IL-edit pairs by tools/ilsched.py: replay = c2's order). The move
+        # is legal only when the two accesses do not overlap (a human check): verdict PRE-ORDER-ALIAS.
+        import ilsched
+        wf = ilsched.flip_mem(w, seq)
+        if wf is not w:
+            w2 = reorder(wf, seq)
+            if w2 is not None:
+                FLIPMEM[1] = True
     if w2 is None:
         return None
     w3 = with_heights(w, w2)
@@ -1330,7 +1341,18 @@ def cut_search(wins, wa, joint, t):
 
 def explain(w, target, cl_nodes, t, verbose=False):
     """explain_steps, then the block-copy chain and the x87 label for what it leaves UNEXPLAINED."""
-    verdict, text = explain_steps(w, target, cl_nodes, t, verbose)
+    flip = FLIPMEM[0]
+    FLIPMEM[0] = False
+    try:
+        verdict, text = explain_steps(w, target, cl_nodes, t, verbose)
+        if flip and verdict not in ('PRE-ORDER', 'CROSS-BARRIER', 'REGISTER', 'ARTEFACT'):
+            FLIPMEM[0] = True
+            v2, t2 = explain_steps(w, target, cl_nodes, t, verbose)
+            if v2 == 'PRE-ORDER':
+                verdict, text = 'PRE-ORDER-ALIAS', t2 + (' [deep13 --flipmem: the move reverses a may-alias memory '
+                                                         'pair; legal only when the two accesses never overlap; was %s]' % verdict)
+    finally:
+        FLIPMEM[0] = flip
     if ALSO[0] and verdict == 'PRE-ORDER':        # --also: the other inputs that give the same order
         r = more_whatifs(w, target, t)
         hh = height_hints(w, target, t)
@@ -2011,6 +2033,7 @@ LEVER = {
     'REGISTER': 'allocation knock-on (Q5, Q8): tools/regprio.py first',
     'REGISTER+PRE-ORDER': 'statement order (S1, S2, Q9) AND the allocation',
     'PRE-ORDER': 'statement / expression order (S1, S2, Q9)',
+    'PRE-ORDER-ALIAS': 'statement move across a may-alias store (deep13 --flipmem; check the accesses never overlap)',
     'ALIAS-OURS': 'we have a may-alias the original lacks: one base pointer, no reference / helper pointer (Q6, Q10)',
     'FALSE-DEP-OURS': 'register reuse in ours (Q5)',
     'ALIAS-ORIG': 'the original has a dependence we lack: second pointer / reference / inline helper `this` (Q6, S18, Q10)',
@@ -2117,9 +2140,11 @@ def main():
     ap.add_argument('--also', action='store_true', help='on PRE-ORDER verdicts also run the fp-pseudo / operand-order / '
                                                         'height what-ifs (other inputs that give the same order)')
     ap.add_argument('--first', action='store_true', help='only the first SCHEDULING cluster of each function')
+    ap.add_argument('--flipmem', action='store_true', help='(deep13) statement moves may reverse a may-alias memory pair (edge rebuilt in the new order); such verdicts say PRE-ORDER-ALIAS')
     a = ap.parse_args()
     ALSO[0] = a.also
     FIRST[0] = a.first
+    FLIPMEM[0] = a.flipmem
     if a.selftest:
         return selftest()
     if a.batch:
