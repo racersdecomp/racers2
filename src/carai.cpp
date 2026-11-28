@@ -317,6 +317,12 @@ static inline char* FUN_inline_CarRecord(char* p_supervisor, cCarAICar* p_car)
 	return 0;
 }
 
+// Squared length of three floats passed by value (loaded z, y, x; summed (x x + y y) + z z).
+static inline float FUN_inline_LenSq3(float p_x, float p_y, float p_z)
+{
+	return (p_x * p_x + p_y * p_y) + p_z * p_z;
+}
+
 // FUNCTION: LEGORACERS2 0x4560f0
 int cCarAIObject::VTable0x18(float p_time)
 {
@@ -835,7 +841,8 @@ void cCarAIObject::Recovering()
 		float* n = (float*) node;
 		m_unk0x278 = node->m_pos;
 		m_unk0x278 -= *m_unk0x58->m_body.VTable0x14();
-		if (m_unk0x278.FUN_inline_LengthSqXyz() < 0.001f) {
+		const Vector& tv = m_unk0x278;
+		if (FUN_inline_LenSq3(tv.m_x, tv.m_y, tv.m_z) < 0.001f) {
 			m_unk0x278 = sVec3C(0.0f, 0.0f, 1.0f);
 		}
 		float dist = m_unk0x278.FUN_004a4c80();

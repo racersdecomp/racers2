@@ -671,12 +671,13 @@ void cFoyerManager::SetChallengePositions(int p_a)
 	for (int i = 0; i < 4; i++) {
 		cFoyerNode* character = (cFoyerNode*) FUN_004a37f0(&String24(g_unk0x541c58[i]), 1, 0);
 		cObject* challenge = FUN_004a37f0(&String24(g_unk0x541c48[i]), 1, 0);
-		if (entry[i * 2] != 0) {
+		int slot = entry[i * 2];
+		if (slot != 0) {
 			// The name table g_unk0x530c7c starts one entry after c_unk0x530c78; the entry is never 0 here (1-based).
 			// The original addresses it as 0x530c78 + 4 * (entry + index). (rt10) Indexing through
 			// &c_unk0x530c78 only worked hooked (redirected to the original's .rdata): the standalone exe has no
 			// table after its float and crashed on a garbage name when a saved game with progress was continued.
-			String24 name(g_unk0x530c7c[entry[i * 2] + i * 2 - 1]);
+			String24 name(g_unk0x530c7c[slot + i * 2 - 1]);
 			cPosRotObject* spot = (cPosRotObject*) FUN_004a37f0(&name, 1, 0);
 			character->m_inner.VTable0x20(&spot->m_pos);
 			character->m_inner.VTable0x24(&spot->m_rot);
