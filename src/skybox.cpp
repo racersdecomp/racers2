@@ -111,12 +111,13 @@ void cSkyBox::InitialiseObject()
 		if (texture != 0) {
 			char* name = texture->m_name;
 			int len = strlen(name);
+			name += len; // the name pointer moves to its end (A3)
 			if (len > 7) {
 				int face;
 				for (face = 0; face < 6; face++) {
-					if (strcmp(name + len - 7, g_unk0x54afdc[face]) == 0) {
+					if (strcmp(name - 7, g_unk0x54afdc[face]) == 0) {
 						char path[0x80];
-						strcpy(path, name);
+						strcpy(path, name - len);
 						strcpy(path + len - 7, ".TGA");
 						m_unk0x58 = g_renderer->LoadTexture(path, 0, -1, 1, 1);
 						break;
