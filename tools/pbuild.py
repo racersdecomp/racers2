@@ -18,7 +18,8 @@ identity, normalised command line, `cl /E` preprocessed text). A first-level "di
 and the headers' names lists the include files of the last compile with their content hashes, so most hits never run
 the preprocessor. Env: LR2_NOCACHE=1 compile everything, read/write nothing (objects are still built the same way);
 LR2_OBJCACHE=<dir> location (default $LR2_SHARED/notes/objcache); LR2_OBJCACHE_GB size cap (default 20);
-LR2_PBUILD_NMAKE=1 the old behaviour (one nmake per object, absolute paths, no cache).
+LR2_PBUILD_NMAKE=1 the old behaviour (one nmake per object, absolute paths, no cache); LR2_OBJLINK=0 restores by copy
+instead of NTFS hard link (default: link; see LINK below).
 """
 import concurrent.futures
 import glob
@@ -40,7 +41,7 @@ CACHE_GB = float(os.environ.get('LR2_OBJCACHE_GB', '20'))
 # as cl /Fo fails with C1083 instead of corrupting the cache); every writer of a build-dir object unlinks it first
 # (unlink_obj); and since links also share one mtime, a linked object nmake calls up to date is checked against the
 # direct manifest (fresh_link). Falls back to a copy when the link fails (other volume, 1023-link limit, FAT).
-LINK = os.environ.get('LR2_OBJLINK', '0') not in ('', '0')
+LINK = os.environ.get('LR2_OBJLINK', '1') not in ('', '0')   # default on (lnk1); LR2_OBJLINK=0 copies
 HDR_EXT = ('.h', '.hpp', '.hxx', '.inl')
 COMPILER_FILES = ('cl.exe', 'c1.dll', 'c1xx.dll', 'c2.dll', 'mspdb60.dll', 'mspdb50.dll', 'c1.exe', 'c1xx.exe', 'c2.exe')
 
@@ -483,6 +484,28 @@ def main():
             pass
         return False
 
+    # obj -> mtime (ns) of a link this build dir restored or verified: unchanged since = nobody touched the shared file
+    links_file = os.path.join(bdir, 'pbuild-links.json')
+    try:
+        seen = json.load(open(links_file))
+    except Exception:
+        seen = {}
+    good = set()
+
+    def save_links():
+        out = {}
+        for o in good:
+            try:
+                st = os.stat(o)
+                if st.st_nlink > 1:
+                    out[o] = st.st_mtime_ns
+            except OSError:
+                pass
+        try:
+            atomic_write(links_file, json.dumps(out).encode())
+        except OSError:
+            pass
+
     work = []
     for mk in glob.glob(os.path.join(bdir, 'CMakeFiles', '*.dir', 'build.make')):
         rel = os.path.relpath(mk, bdir)
@@ -503,8 +526,10 @@ def main():
         for i in items:   # linked objects nmake calls up to date (any obj with more than one link, LR2_OBJLINK or not)
             if i.obj not in stale:
                 try:
-                    if os.stat(i.obj).st_nlink > 1:
-                        if fresh_link(i):
+                    st = os.stat(i.obj)
+                    if st.st_nlink > 1:
+                        if seen.get(i.obj) == st.st_mtime_ns or fresh_link(i):
+                            good.add(i.obj)
                             set_ro(i.obj)   # re-arm: git worktree remove elsewhere clears the shared attribute
                         else:
                             stale.add(i.obj)
@@ -513,6 +538,7 @@ def main():
                     pass
         work += [i for i in items if i.obj in stale]
     if count_only:
+        save_links()
         print(len([w for w in work if not w.prebuilt]))   # prebuilt copies need no compile slot
         return 0
     work.sort(key=lambda w: -w.size)  # biggest first: best packing at the tail
@@ -565,6 +591,7 @@ def main():
         with lock:
             cache.stat[kind] += 1
             cache.stat['saved'] += ct
+            good.add(w.obj)
         emit('cache hit (%s) %s\n' % (kind, w.obj))
 
     def build(w):
@@ -651,6 +678,7 @@ def main():
     t_start = time.time()
     with concurrent.futures.ThreadPoolExecutor(jobs) as ex:
         list(ex.map(build, work))
+    save_links()
     if failed:
         print('pbuild: %d object(s) failed: %s' % (len(failed), ' '.join(failed)))
         return 1
