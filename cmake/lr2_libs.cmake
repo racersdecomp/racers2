@@ -89,9 +89,13 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
       vorbis/lib/registry)
     list(APPEND xiph_sources "${xiph}/${f}.c")
   endforeach()
-  target_sources(${target} PRIVATE ${xiph_sources})
   set(xiph_options "/I${xiph}/vorbis/include;/I${xiph}/vorbis/lib;/I${xiph}/ogg/include")
   set_source_files_properties(${xiph_sources} PROPERTIES COMPILE_OPTIONS "${xiph_options}")
+  # A game C++ unit with no code of its own (pi initialiser pair 0x511ff0 / 0x512000) sits between codebook.c and
+  # mapping0.c in the original (lay21: src/xiphgap/unk511ff0.cpp; outside the src/*.cpp glob). Game flags.
+  list(FIND xiph_sources "${xiph}/vorbis/lib/mapping0.c" gap_at)
+  list(INSERT xiph_sources ${gap_at} "${root}/src/xiphgap/unk511ff0.cpp")
+  target_sources(${target} PRIVATE ${xiph_sources})
   # libogg (framing.c, bitwise.c) is built with a Processor Pack back end (tools/vs6sp5/PP/x/c2.dll, chosen through
   # cl's /B2 switch) and /Ob2: the unmodified upstream framing.c is then byte-exact (15 of 15 functions), which the SP5
   # back end does not reach. The original's Rich header has (48, 8943) x 2: c2.dll 6.0.0.8943 (2000-08-01) from the

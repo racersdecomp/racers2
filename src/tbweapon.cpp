@@ -12,7 +12,7 @@
 // 0x48efb0 are the atexit destructors of the statics in InitialiseObject, 0x48fd20 is the compiler's
 // this-adjusting thunk for the destructor in the cMobilePhysics vtable.
 
-// Shared constant (0x530b9c, 1/16): not annotated, defined in stubs_u23.cpp.
+// Shared constant (0x530b9c, 1/16): not annotated, defined in stubs.cpp.
 extern const float g_u23_0x530b9c;
 
 // GLOBAL: LEGORACERS2 0x533e64

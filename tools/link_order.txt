@@ -54,7 +54,6 @@ reverb.cpp
 bergai.cpp
 legobrick.cpp
 legocar.cpp
-stubs_v8.cpp
 mech.cpp
 unk447190.cpp
 aisupervisor.cpp
@@ -282,9 +281,5 @@ hullcells.cpp
 hullquery.cpp
 hulltriangle.cpp
 bezier.cpp
-stubs_integ.cpp
 stubs.cpp
-stubs_u21.cpp
-stubs_u23.cpp
-stubs_v7.cpp
 stubs_auto.cpp

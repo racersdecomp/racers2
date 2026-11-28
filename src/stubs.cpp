@@ -130,3 +130,23 @@ void cGeneralStatic::ShutDownObject()
 	m_unk0x48->ShutDown();
 }
 
+
+// Shared pool constants that other units load from memory (not annotated: see the shared constants note).
+// They used to sit in one-constant stubs files (stubs_v8, stubs_u23, stubs_v7); each of those was an extra C++
+// object in the Rich header that the original does not have (lay21).
+// The 0.05 of the 0x531174 pool (legobrick.cpp).
+extern const float g_unk0x531174;
+const float g_unk0x531174 = 0.05f;
+// Shared float constant 0x530b9c (1/16, tbweapon.cpp).
+extern const float g_u23_0x530b9c;
+const float g_u23_0x530b9c = 0.0625f;
+// Shared engine constant 0.01 (0x52f3bc, gfmenuc.cpp).
+extern const float g_unk0x52f3bc;
+const float g_unk0x52f3bc = 0.01f;
+
+// Library functions (moved from stubs_integ.cpp, an otherwise empty object).
+// LIBRARY: LEGORACERS2 0x51a000
+// _strncmp
+
+// LIBRARY: LEGORACERS2 0x51a2c2
+// _atof

@@ -20,7 +20,7 @@ static const float c_pi = 3.1415927f;
 // unit's DOUBLE_PI (0x55e638); the other dynamic initialisers below each build one of the layout
 // constants of the ring (a pair of floats as an sVec2, or one float).
 
-extern const float g_unk0x52f3bc; // 0.01 (shared pool, defined in stubs_v7.cpp)
+extern const float g_unk0x52f3bc; // 0.01 (shared pool, defined in stubs.cpp)
 
 // Rounds with the FPU's current rounding mode (a hand-written fistp, as in collisiongrid.cpp).
 inline int FUN_inline_MenuFloatToInt(float p_f)
