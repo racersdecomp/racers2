@@ -79,17 +79,18 @@ inline int FUN_inline_Slab(float p_o, float p_d, float p_lo, float p_hi, float& 
 // FUNCTION: LEGORACERS2 0x50ad60
 int RayCubeIntersect(float* p_origin, float* p_dir, float* p_tmax, float* p_centre, float* p_half)
 {
+	float* half = p_half;
 	float tmax = *p_tmax;
 	float tmin = 0.0f;
-	if (!FUN_inline_Slab(p_origin[0], p_dir[0], p_centre[0] - p_half[0], p_centre[0] + p_half[0], tmin, tmax)) {
+	if (!FUN_inline_Slab(p_origin[0], p_dir[0], p_centre[0] - half[0], p_centre[0] + half[0], tmin, tmax)) {
 		return 0;
 	}
 
-	if (!FUN_inline_Slab(p_origin[1], p_dir[1], p_centre[1] - p_half[1], p_centre[1] + p_half[1], tmin, tmax)) {
+	if (!FUN_inline_Slab(p_origin[1], p_dir[1], p_centre[1] - half[1], p_centre[1] + half[1], tmin, tmax)) {
 		return 0;
 	}
 
-	if (!FUN_inline_Slab(p_origin[2], p_dir[2], p_centre[2] - p_half[2], p_centre[2] + p_half[2], tmin, tmax)) {
+	if (!FUN_inline_Slab(p_origin[2], p_dir[2], p_centre[2] - half[2], p_centre[2] + half[2], tmin, tmax)) {
 		return 0;
 	}
 

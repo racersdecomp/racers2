@@ -360,7 +360,7 @@ void cNetPacketPool::FUN_004f3820(unsigned int p_a, int p_b, int p_c)
 	m_sizeA = p_c >> 1;
 	m_numB = half;
 	int sizeC = p_b + 8;
-	int total = (m_sizeA + sizeC) * quarter + half * p_c;
+	int total = (m_sizeA + sizeC) * ((int) p_a >> 2) + half * p_c;
 	m_sizeB = p_c;
 	m_sizeC = sizeC;
 	m_numA = quarter;
