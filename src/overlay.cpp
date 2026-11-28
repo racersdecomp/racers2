@@ -360,7 +360,8 @@ void cOverlayManager::RenderOverlay(int p_front)
 			cOverlay* sprite = spriteNode->m_item;
 
 			// viewport 3 = every viewport, when the camera enables it; the original branches here, no 0/1 value
-			if (sprite->m_desc.m_viewport == 3) {
+			// tested through the node again, not the sprite local (ilsolve dupread, deep10: 72.61 -> 81.51)
+			if (spriteNode->m_item->m_desc.m_viewport == 3) {
 				if (!gpCurrentCamera->m_unk0x1cc) {
 					continue;
 				}
