@@ -106,6 +106,15 @@ void cWeaponOilslick::VTable0x60()
 	}
 }
 
+// Colours the four corners of the slick's quad (through the quad's own pointer, Q6).
+static inline void FUN_inline_SetQuadColour(sOilQuad* p_quad, sOilColour p_col)
+{
+	p_quad->m_v[0].m_colour = p_col;
+	p_quad->m_v[1].m_colour = p_col;
+	p_quad->m_v[2].m_colour = p_col;
+	p_quad->m_v[3].m_colour = p_col;
+}
+
 // FUNCTION: LEGORACERS2 0x488bb0
 int cWeaponOilslick::VTable0x18(float p_dt)
 {
@@ -119,10 +128,7 @@ int cWeaponOilslick::VTable0x18(float p_dt)
 				sOilColour col;
 				p_dt = (1.0f - (1.0f / k_unk0x533910) * (p_dt - k_unk0x533914)) * 255.0f;
 				col.m_r = col.m_g = col.m_b = col.m_a = FUN_inline_FloatToInt(p_dt);
-				m_quad.m_v[0].m_colour = col;
-				m_quad.m_v[1].m_colour = col;
-				m_quad.m_v[2].m_colour = col;
-				m_quad.m_v[3].m_colour = col;
+				FUN_inline_SetQuadColour(&m_quad, col);
 				if (m_timer >= k_unk0x533910) {
 					VTable0x60();
 				}
