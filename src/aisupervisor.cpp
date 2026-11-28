@@ -866,15 +866,11 @@ void cLegoRacer::FUN_0044a1b0(float p_time)
 			if (m_unk0x190 <= 0.0f) {
 				m_unk0x190 = 0.0f;
 				m_unk0x194 = 0.0f;
-				m_unk0x198 = 0.0f;
-				return;
 			}
 		}
 	}
 	else {
 		m_unk0x194 = 0.0f;
-		m_unk0x198 = 0.0f;
-		return;
 	}
 	m_unk0x198 = 0.0f;
 }
