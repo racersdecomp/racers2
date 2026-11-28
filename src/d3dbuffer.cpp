@@ -130,42 +130,9 @@ sD3DVertexBuffer* cDisplay::FUN_004e9640(int p_flags, int p_count, int p_texCoun
 // FUNCTION: LEGORACERS2 0x4e96a0
 int cVertexBuffer::FUN_004e96a0(sD3DVertexBuffer* p_entry, int p_flags, int p_count, int p_texCount, int p_dynamic)
 {
-	m_stride = 0;
-	m_numVertices = p_count;
-	m_texCount = p_texCount;
-	m_format = p_flags;
-
-	if (p_flags & 1) {
-		m_positionOffset = 0;
-		m_stride = 0xc;
-	}
-
-	m_stride = (m_stride + 3) & ~3;
-
-	if (p_flags & 2) {
-		m_normalOffset = m_stride;
-		m_stride += 0xc;
-	}
-
-	m_stride = (m_stride + 3) & ~3;
-
-	if (p_flags & 0x14) {
-		m_diffuseOffset = m_stride;
-		m_stride += 4;
-	}
-
-	m_stride = (m_stride + 3) & ~3;
-
-	if (p_flags & 8) {
-		if (p_texCount > 0) {
-			m_texCoordOffset = m_stride;
-			m_stride += p_texCount * 8;
-		}
-	}
-
-	m_stride = (m_stride + 3) & ~3;
-	m_entry = p_entry;
+	Setup(p_flags, p_count, p_texCount, 4);
 	m_unk0x04 = p_dynamic;
+	m_entry = p_entry;
 	m_entry->FUN_004ea1e0(p_count, &m_entryFirst, (void**) &m_data);
 	m_unk0x3c = 0;
 	FUN_004e9d80(0);
@@ -400,6 +367,15 @@ void cVertexBuffer::FUN_004e9df0(int p_a)
 	}
 }
 
+// Points an index buffer's data at caller memory.
+static inline void FUN_inline_SetIndexData(cIndexBufferBase* p_buffer, void* p_source, int p_count, void* p_data)
+{
+	p_buffer->m_unk0x0c = p_source;
+	p_buffer->m_count = p_count;
+	p_buffer->m_unk0x14 = p_data;
+	p_buffer->m_data = p_data;
+}
+
 // FUNCTION: LEGORACERS2 0x4e9e10
 sD3DIndexBuffer* cDisplay::FUN_004e9e10(void* p_data, int p_count)
 {
@@ -439,16 +415,12 @@ sD3DIndexBuffer* cDisplay::FUN_004e9e10(void* p_data, int p_count)
 	for (; i < 0x1388; i++, slot++) {
 		if ((~*(unsigned int*) &slot->m_flags & 1) == 1) {
 			sD3DIndexBuffer* buffer = (sD3DIndexBuffer*) slot;
-			buffer->m_unk0x0c = p_data;
-			buffer->m_count = p_count;
-			buffer->m_unk0x14 = allocation;
-			buffer->m_data = allocation;
+			FUN_inline_SetIndexData(slot, p_data, p_count, allocation);
 			buffer->m_buffer = 0;
 			buffer->m_alloc = alloc;
-			sD3DIndexBufferFlags& flags = buffer->m_flags; // match-only: the flag word load stays below the stores (Q6)
-			flags.m_bit1 = 0;
-			flags.m_bit2 = 0;
-			flags.m_bit0 = 1;
+			buffer->m_flags.m_bit1 = 0;
+			buffer->m_flags.m_bit2 = 0;
+			buffer->m_flags.m_bit0 = 1;
 
 			if (m_unk0xc7ed4 == 1) {
 				buffer->FUN_004e9ef0();
