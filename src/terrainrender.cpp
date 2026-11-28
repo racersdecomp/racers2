@@ -740,9 +740,9 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 
 	if (*p_indexPos != 0) {
 		*indices = indices[-1];
-		prefix = 2;
 		indices++;
 		*indices++ = base;
+		prefix = 2;
 	}
 	else {
 		prefix = 0;
@@ -823,12 +823,11 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 			*indices = indices[-1];
 			indices++;
 			*indices = indices[-1];
-			*p_indexPos += prefix + emitted + 2;
-			*p_vertexBase += count;
-			return;
+			prefix += emitted + 2;
 		}
-
-		*p_indexPos += 0;
+		else {
+			prefix = 0;
+		}
 	}
 	else {
 		// Regular grid: one strip, a row pair at a time (forward, then back), written as dword pairs.
@@ -871,9 +870,9 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 			dec edx
 			jne forward
 		}
-		*p_indexPos += prefix;
 	}
 
+	*p_indexPos += prefix;
 	*p_vertexBase += count;
 }
 

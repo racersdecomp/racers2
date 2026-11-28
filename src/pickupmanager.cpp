@@ -703,9 +703,9 @@ void cWeaponsManager::RenderPickupBand(cObject* p_object)
 // FUNCTION: LEGORACERS2 0x491220
 void cBonusPickupRenderer::VTable0x00()
 {
+	sMaterialInfo material;
 	m_angle = 0xb40000;
 	m_rot = sVec3C(0.0f, 0.0f, 0.0f);
-	sMaterialInfo material;
 	m_angleSpeed = 0x1680000 / (int) (g_unk0x579140 * 5);
 	m_rotSpeed = sVec3C(0.0f, c_pickupPi + c_pickupPi, c_pickupPi);
 	m_rotSpeed *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
@@ -719,7 +719,7 @@ void cBonusPickupRenderer::VTable0x00()
 	m_unk0x04 = g_renderer->FUN_004c0770(&material, 0);
 	m_unk0x78 = g_renderer->GetMaterial(m_unk0x04);
 	m_unk0x08 = g_renderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
-	MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, g_renderer->m_unk0x4d0 >= 5 ? 8 : 6, 1.34f, 2.5f);
+	MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, g_renderer->m_unk0x4d0 < 5 ? 6 : 8, 1.34f, 2.5f);
 	cVertexBufferView* vertices = m_unk0x74->m_unk0x0c;
 	if (vertices->VTable0x04(0, 0, 0, 0) == 1) {
 		vertices->VTable0x4c(0);

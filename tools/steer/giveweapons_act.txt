@@ -1,0 +1,8 @@
+# (cov2) give the player's racer weapon type 1..7 in turn (cWeaponsManager::RacerDemandsAWeapon), each as soon as the racer holds none (the times are the earliest key-clock ms)
+weapon 56000 1
+weapon 65000 2
+weapon 74000 3
+weapon 83000 4
+weapon 92000 5
+weapon 101000 6
+weapon 110000 7
