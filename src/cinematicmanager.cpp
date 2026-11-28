@@ -196,10 +196,10 @@ int cCinematicDirectorImp::FUN_0045bda0(int p_slot, sCineEntry* p_entry)
 // FUNCTION: LEGORACERS2 0x45bdd0
 cCinematicCamera* cCinematicDirectorImp::FUN_0045bdd0(sCineEntry* p_entry)
 {
-	float bestDist = g_unk0x5322e8;
-	float bestAhead = g_unk0x5322e8;
 	cCinematicCamera* best = 0;
+	float bestDist = g_unk0x5322e8;
 	cCineTarget* target = p_entry->m_unk0x34;
+	float bestAhead = g_unk0x5322e8;
 
 	cCinematicCamera** cam = m_cameras;
 	for (int i = 0; i < m_cameraCount; i++, cam++) {
