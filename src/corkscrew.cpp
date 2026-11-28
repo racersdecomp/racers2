@@ -762,7 +762,9 @@ int cWeaponCorkScrew::VTable0x20()
 
 		Vector diff = m_unk0x20c;
 		diff -= m_unk0xc0;
-		float blend = g_unk0x5790d4 * 10.0f;
+		float step = g_unk0x5790d4;
+		float blend = step;
+		blend *= 10.0f;
 		FUN_inline_CorkAddScaled(m_unk0xc0, diff, blend);
 		FUN_inline_CorkAddScaled(m_pos, m_unk0xc0, g_unk0x5790d4);
 		CS_V3(0x100) = m_unk0xc0;

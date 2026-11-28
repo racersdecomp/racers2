@@ -560,7 +560,8 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 	if (corner.m_x > p_size->m_x * 0.5f) {
 		corner.m_x = p_size->m_x * 0.5f;
 	}
-	if (corner.m_y > p_size->m_y * 0.5f) {
+	float height = p_size->m_y;
+	if (corner.m_y > height * 0.5f) {
 		corner.m_y = p_size->m_y * 0.5f;
 	}
 	sVec2 inner(p_size->m_x - (corner.m_x + corner.m_x), p_size->m_y - (corner.m_y + corner.m_y));
