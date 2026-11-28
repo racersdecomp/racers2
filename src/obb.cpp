@@ -49,13 +49,18 @@ scOBox::scOBox()
 	m_half = zeroB;
 }
 
+static inline float FUN_inline_BoxDot(const Vector& p_a, const Vector& p_b)
+{
+	return p_a.m_x * p_b.m_x + p_a.m_y * p_b.m_y + p_a.m_z * p_b.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x505370
 void scOBox::FUN_00505370(float* p_dir, float* p_out)
 {
 	Vector* dir = (Vector*) p_dir;
-	float a = dir->m_x * m_axis[0].m_x + (m_axis[0].m_z * dir->m_z + m_axis[0].m_y * dir->m_y);
-	float b = dir->m_x * m_axis[1].m_x + (m_axis[1].m_z * dir->m_z + m_axis[1].m_y * dir->m_y);
-	float c = dir->m_x * m_axis[2].m_x + (m_axis[2].m_z * dir->m_z + m_axis[2].m_y * dir->m_y);
+	float a = FUN_inline_BoxDot(*dir, m_axis[0]);
+	float b = FUN_inline_BoxDot(*dir, m_axis[1]);
+	float c = FUN_inline_BoxDot(*dir, m_axis[2]);
 
 	if (a < -0.05f) {
 		a = m_half.m_x;
@@ -102,9 +107,9 @@ void scOBox::FUN_00505370(float* p_dir, float* p_out)
 void scOBox::FUN_005054d0(float* p_dir, float* p_out)
 {
 	Vector* dir = (Vector*) p_dir;
-	float a = dir->m_x * m_axis[0].m_x + (m_axis[0].m_z * dir->m_z + m_axis[0].m_y * dir->m_y);
-	float b = dir->m_x * m_axis[1].m_x + (m_axis[1].m_z * dir->m_z + m_axis[1].m_y * dir->m_y);
-	float c = dir->m_x * m_axis[2].m_x + (m_axis[2].m_z * dir->m_z + m_axis[2].m_y * dir->m_y);
+	float a = FUN_inline_BoxDot(*dir, m_axis[0]);
+	float b = FUN_inline_BoxDot(*dir, m_axis[1]);
+	float c = FUN_inline_BoxDot(*dir, m_axis[2]);
 
 	if (a < -0.05f) {
 		a = -m_half.m_x;
@@ -151,6 +156,14 @@ void scOBox::FUN_005054d0(float* p_dir, float* p_out)
 inline unsigned int FUN_inline_SignBit(float p_value)
 {
 	return *(unsigned int*) &p_value & 0x80000000;
+}
+
+// Keeps the contact just written to the buffer (the count saturates at 0xff).
+static inline void FUN_inline_CountContact(scCollisionManager* p_manager)
+{
+	if (p_manager->m_count < 0xff) {
+		p_manager->m_count++;
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x505630
@@ -298,9 +311,7 @@ int scOBox::FUN_00505630(float* p_sphere, int p_flag)
 		return 0;
 	}
 
-	if (pCollisionManager->m_count < 0xff) {
-		pCollisionManager->m_count++;
-	}
+	FUN_inline_CountContact(pCollisionManager);
 	return 1;
 }
 
@@ -590,17 +601,13 @@ int scOBox::Intersect(scOBox* p_other)
 		c->m_unk0x00.m_x = t * eb->m_x + c->m_unk0x00.m_x;
 		c->m_unk0x00.m_y = t * eb->m_y + c->m_unk0x00.m_y;
 		c->m_unk0x00.m_z = t * eb->m_z + c->m_unk0x00.m_z;
-		if (pCollisionManager->m_count < 0xff) {
-			pCollisionManager->m_count++;
-		}
+		FUN_inline_CountContact(pCollisionManager);
 		return 1;
 	}
 	default:
 		return 1;
 	}
-	if (pCollisionManager->m_count < 0xff) {
-		pCollisionManager->m_count++;
-	}
+	FUN_inline_CountContact(pCollisionManager);
 	return 1;
 }
 
