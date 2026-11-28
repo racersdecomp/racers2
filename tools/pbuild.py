@@ -267,6 +267,8 @@ def split_args(s):
 
 def load_flags(path):
     d = {}
+    if not os.path.exists(path):   # a custom-command-only target (e.g. lr2hook_shfolder) has no flags.make (pp2)
+        return d
     for line in open(path, errors='replace'):
         m = re.match(r'^(\w+) = (.*)$', line.rstrip('\n'))
         if m:
@@ -319,7 +321,7 @@ def parse_items(mk_rel, norm):
     """Items (obj, source, normalised cl command) of one build.make; args None when the command is not understood."""
     text = open(mk_rel, errors='replace').read()
     flags = load_flags(os.path.join(os.path.dirname(mk_rel), 'flags.make'))
-    pat = re.compile(r'^(CMakeFiles\\[^\s:]+\.obj): (\S+\.(?:cpp|c))[ \t]*\n(?:\t[^\n]*\n)*?\t(\S*CL\.EXE) @<<\n(.*?)\n<<',
+    pat = re.compile(r'^(CMakeFiles\\[^\s:]+\.obj): (\S+\.(?:cpp|c))[ \t]*\n(?:CMakeFiles\\[^\s:]+\.obj: [^\n]*\n)*(?:\t[^\n]*\n)*?\t(\S*CL\.EXE) @<<\n(.*?)\n<<',
                      re.M | re.S | re.I)
     items = []
     for m in pat.finditer(text):
@@ -339,7 +341,11 @@ def parse_items(mk_rel, norm):
         args = norm.args(split_args(body)) if ok[0] and '/Fo' in body and ' -c ' in body else None
         it = Item(mk_rel, obj, src, size, cl, args)
         it.tc = None
+        it.prebuilt = None
         if args:
+            for t in args:   # prebuilt object: COMPILE_OPTIONS "/LR2_OBJ=<obj>" copies it instead of compiling (pp2)
+                if t.startswith('/LR2_OBJ='):
+                    it.prebuilt = t[9:]
             for t in args:   # per-source compiler override: COMPILE_OPTIONS "/LR2_CL=<dir under tools/>" (notes/tooling.md)
                 if t.startswith('/LR2_CL='):
                     it.tc = t[8:]
@@ -414,7 +420,7 @@ def main():
                 stale |= {i.obj for i in items}
         work += [i for i in items if i.obj in stale]
     if count_only:
-        print(len(work))
+        print(len([w for w in work if not w.prebuilt]))   # prebuilt copies need no compile slot
         return 0
     work.sort(key=lambda w: -w.size)  # biggest first: best packing at the tail
     lock = threading.Lock()
@@ -472,6 +478,14 @@ def main():
 
     def build(w):
         if failed:
+            return
+        if w.prebuilt:   # committed object (e.g. third_party/xiph/ogg/prebuilt): link it as is, no compiler
+            try:   # a copy needs no compile slot: done in the --restore-only pass too
+                shutil.copyfile(os.path.normpath(os.path.join(bdir, w.prebuilt)), w.obj)
+                emit('prebuilt %s -> %s\n' % (w.prebuilt, w.obj))
+            except OSError as e:
+                emit('prebuilt object %s: %s\n' % (w.prebuilt, e), True)
+                failed.append(w.obj)
             return
         if w.args is None or use_nmake:
             if not restore_only:
@@ -544,7 +558,7 @@ def main():
         return 1
     st = dict(cache.stat)
     if restore_only:
-        print('remaining %d' % (len(work) - st['hit_direct']))
+        print('remaining %d' % (len([w for w in work if not w.prebuilt]) - st['hit_direct']))
     if stats_file:  # accumulate across the --restore-only and the compile invocation of one build
         try:
             old = json.load(open(stats_file))

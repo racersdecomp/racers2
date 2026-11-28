@@ -75,7 +75,8 @@ The tool versions that reproduce the 8966 rows:
 On the SP5 media the back end ships as `OS\SYSTEM\MSVCEP.DLL`; installed as `VC98\Bin\C2.DLL` it is
 the same file (md5 begins `4a52c159`). The project uses a portable VC6 directory with the SP5
 `VC98\BIN`, `LIB` and `INCLUDE` files copied over it, plus the DirectX 8.0 SDK headers and
-libraries. It does not install the Processor Pack.
+libraries. It does not install the Processor Pack: libogg, the only code built with its back end, is linked from
+committed objects (`third_party/xiph/ogg/prebuilt/`, rebuilt by `tools/prebuild_libogg.py`).
 
 ## Optimisation and code-generation flags
 

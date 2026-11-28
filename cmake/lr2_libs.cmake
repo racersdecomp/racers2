@@ -92,18 +92,33 @@ function(lr2_thirdparty_sources target root dx8sdk_dir bin_dir)
   # back end does not reach. The original's Rich header has (48, 8943) x 2: c2.dll 6.0.0.8943 (2000-08-01) from the
   # Processor Pack MSDN served Apr 2001 - Apr 2002 (lay20; local copy in tools/extlibs/pp8943, git-ignored). Its code
   # bytes equal the Dec 2000 PP (9044) for these two files; only the comp.id stamp differs. Falls back to 9044.
-  get_filename_component(tools_dir "${dx8sdk_dir}" DIRECTORY)
-  set(pp_c2 "${tools_dir}/extlibs/pp8943/c2.dll")
-  if(NOT EXISTS "${pp_c2}")
-    message(WARNING "Processor Pack 8943 c2.dll not found at ${pp_c2}: using the 9044 one (Rich header will differ)")
-    set(pp_c2 "${tools_dir}/vs6sp5/PP/x/c2.dll")
-  endif()
-  if(EXISTS "${pp_c2}")
-    file(TO_NATIVE_PATH "${pp_c2}" pp_c2_native)
-    set_source_files_properties("${xiph}/ogg/src/framing.c" "${xiph}/ogg/src/bitwise.c" PROPERTIES
-      COMPILE_OPTIONS "${xiph_options};/Ob2;/B2${pp_c2_native}")
+  #
+  # By default (pp2) the two objects are NOT compiled: third_party/xiph/ogg/prebuilt/ holds them, built once with that
+  # back end by tools/prebuild_libogg.py (README there: command line, hashes), so a build needs no Processor Pack.
+  # "/LR2_OBJ=<obj>" is not a cl switch: tools/pbuild.py copies that object to the source's .obj instead of compiling,
+  # which keeps it at the source's place in the link order (CMake links listed .obj files after all compiled ones,
+  # which would move every address after libogg). -DLR2_LIBOGG_FROM_SOURCE=ON compiles them with the PP back end again.
+  option(LR2_LIBOGG_FROM_SOURCE "Compile libogg with the Processor Pack back end instead of linking the prebuilt objects" OFF)
+  set(ogg_pre "${xiph}/ogg/prebuilt")
+  if(NOT LR2_LIBOGG_FROM_SOURCE AND EXISTS "${ogg_pre}/framing.obj" AND EXISTS "${ogg_pre}/bitwise.obj")
+    foreach(f framing bitwise)
+      set_source_files_properties("${xiph}/ogg/src/${f}.c" PROPERTIES
+        COMPILE_OPTIONS "${xiph_options};/LR2_OBJ=${ogg_pre}/${f}.obj" OBJECT_DEPENDS "${ogg_pre}/${f}.obj")
+    endforeach()
   else()
-    message(WARNING "Processor Pack c2.dll not found at ${pp_c2}: libogg is built with the default back end")
+    get_filename_component(tools_dir "${dx8sdk_dir}" DIRECTORY)
+    set(pp_c2 "${tools_dir}/extlibs/pp8943/c2.dll")
+    if(NOT EXISTS "${pp_c2}")
+      message(WARNING "Processor Pack 8943 c2.dll not found at ${pp_c2}: using the 9044 one (Rich header will differ)")
+      set(pp_c2 "${tools_dir}/vs6sp5/PP/x/c2.dll")
+    endif()
+    if(EXISTS "${pp_c2}")
+      file(TO_NATIVE_PATH "${pp_c2}" pp_c2_native)
+      set_source_files_properties("${xiph}/ogg/src/framing.c" "${xiph}/ogg/src/bitwise.c" PROPERTIES
+        COMPILE_OPTIONS "${xiph_options};/Ob2;/B2${pp_c2_native}")
+    else()
+      message(WARNING "Processor Pack c2.dll not found at ${pp_c2}: libogg is built with the default back end")
+    endif()
   endif()
 
   # --- strmbase (DirectShow base classes), the rest of the statically linked library ---
