@@ -54,7 +54,9 @@ cControllerSync* gpNetworkManager = (cControllerSync*) &g_network;
 
 // Address components DirectPlay needs for each service provider (function statics of FUN_004b19f0).
 struct sNetParamsTcp {
-	sNetParamsTcp() : m_port(L"port", 2) {}
+	sNetParamsTcp()
+		// STRING: LEGORACERS2 0x54a080
+		: m_port(L"port", 2) {}
 	~sNetParamsTcp() {}
 
 	sNetAddrParam m_port;
@@ -77,8 +79,12 @@ struct sNetParamsSerial {
 
 struct sNetParamsModem {
 	sNetParamsModem()
-		: m_device(L"device", 3), m_baud(L"baud", 2), m_flowControl(L"flowcontrol", 1), m_parity(L"parity", 1),
-		  m_stopBits(L"stopbits", 1), m_phoneNumber(L"phonenumber", 1)
+		: m_device(L"device", 3), m_baud(L"baud", 2), m_flowControl(L"flowcontrol", 1),
+		  // STRING: LEGORACERS2 0x54a03c
+		  m_parity(L"parity", 1),
+		  m_stopBits(L"stopbits", 1),
+		  // STRING: LEGORACERS2 0x54a010
+		  m_phoneNumber(L"phonenumber", 1)
 	{
 	}
 	~sNetParamsModem() {}

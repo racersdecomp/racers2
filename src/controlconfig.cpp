@@ -1204,3 +1204,6 @@ int cControllerConfig::FUN_00416aa0(int p_value, int p_kind, eDeviceType p_type)
 
 	return 0;
 }
+
+// GLOBAL: LEGORACERS2 0x6ff400
+wchar_t g_unk0x6ff400[0x80];

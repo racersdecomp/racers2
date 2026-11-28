@@ -394,3 +394,15 @@ int scCollisionManager::ShapeBoxRayIntersect(scShape* p_shape, scOBox* p_templat
 	m_count++;
 	return 1;
 }
+
+// GLOBAL: LEGORACERS2 0x6ff034
+Vector* g_unk0x6ff034;
+
+// GLOBAL: LEGORACERS2 0x6ff038
+Vector* g_unk0x6ff038;
+
+// GLOBAL: LEGORACERS2 0x6ff03c
+cCollisionObject* g_unk0x6ff03c;
+
+// GLOBAL: LEGORACERS2 0x6ff040
+cCollisionObject* g_unk0x6ff040;

@@ -18,6 +18,15 @@ static inline void FUN_inline_SwapShapes(sCollisionShape*& p_a, sCollisionShape*
 }
 
 
+// GLOBAL: LEGORACERS2 0x679e30
+scCollisionManager* pCollisionManager;
+
+// GLOBAL: LEGORACERS2 0x679e34
+ciCollisionSystem* pCollisionSystem;
+
+// GLOBAL: LEGORACERS2 0x679e38
+scPartitioner* pPartitioner;
+
 // Creates the three singletons the first time one of them is needed.
 // FUNCTION: LEGORACERS2 0x4b95e0
 void InitCollisionSystem()

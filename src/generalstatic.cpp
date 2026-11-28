@@ -64,3 +64,12 @@ cObject* cGeneralStaticFactory::MakeGameObj(int p_unused, sObjectDesc* p_desc)
 
 	return new cGeneralStatic(9, p_desc);
 }
+
+// Slot 7 of cGeneralStatic's cObject vtable. The original linker folded it with the identical
+// cGeneralMobile::ShutDownObject (0x4bcef0, generalmobile.cpp), so it is not annotated here.
+// FUNCTION: LEGORACERS2 0x4bcef0 FOLDED
+void cGeneralStatic::ShutDownObject()
+{
+	cObject::ShutDownObject();
+	m_unk0x48->ShutDown();
+}

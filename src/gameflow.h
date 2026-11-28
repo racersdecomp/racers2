@@ -161,12 +161,16 @@ struct sGfCharacter {
 	int m_model;
 	int m_unk0x08[3];
 };
-extern sGfCharacter g_unk0x543734[0x3e];
+struct sTextBoxSpeaker;
+extern sTextBoxSpeaker g_textBoxSpeakers[];
+// 0x543734 is +0x0c of the speaker table at 0x543728 (textbox.h g_textBoxSpeakers, 0x14-byte entries): each
+// character entry is a speaker's name and voice set followed by the next speaker's ids.
+#define g_unk0x543734 ((sGfCharacter*) ((char*) g_textBoxSpeakers + 0xc))
 extern int g_unk0x53eed4[8];
 extern int g_unk0x53eef4[8];
 extern int g_unk0x53ee34[5];
 extern int g_unk0x53ee48[5];
-extern int g_unk0x53ee64[25];
+extern int g_unk0x53ee64[26];
 #define g_unk0x5538c8 UniqueBrickNamesFile // uniquebricks.cpp
 // 0x5537e8 / 0x553140 are carbuilder.cpp g_uniqueBricksGeneric / UniqueBrickNamesWorldSpecific (read as file names).
 extern sFileName g_uniqueBricksGeneric;

@@ -218,7 +218,7 @@ extern sFeCtorPoint MenuTabOffset; // offset added to the positions of the menu 
 extern sFeColour NiceRedColour; // selected item colour (menuitems.cpp g_menuSelectedColor)
 extern sFeColour NiceBlueColour;
 
-extern int g_unk0x53ee64[25];
+extern int g_unk0x53ee64[26];
 extern const float g_unk0x5302ac;
 
 // SIZE 0x2b4

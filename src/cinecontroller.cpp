@@ -63,3 +63,14 @@ int cCinematicGameInterfaceLR2::VTable0x14(int p_slot, int p_count, void* p_entr
 
 // SYNTHETIC: LEGORACERS2 0x45c340
 // cCinematicGameInterface::`scalar deleting destructor'
+
+// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
+// (an inline body folds into a different shared group in our link).
+// Slots 1 and 2: the shared empty function 0x479030.
+void cCinematicGameInterfaceLR2::VTable0x04()
+{
+}
+
+void cCinematicGameInterfaceLR2::VTable0x08()
+{
+}

@@ -56,6 +56,17 @@ else()
       list(APPEND LR2_SOURCES "${f}")
     endif()
   endforeach()
+  # The generated src/stubs_auto.cpp (tools/autostub.py) is linked only while it defines something: the original
+  # has no stubs object, and an empty one is an extra C++ object in the Rich header (lay22). Its contents decide,
+  # so a change to it re-runs the configure step.
+  set(LR2_AUTOSTUB "${LR2_SRC_DIR}/stubs_auto.cpp")
+  if(EXISTS "${LR2_AUTOSTUB}")
+    set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS "${LR2_AUTOSTUB}")
+    file(STRINGS "${LR2_AUTOSTUB}" LR2_AUTOSTUB_DEFS REGEX "^[^/ \t#]")
+    if(NOT LR2_AUTOSTUB_DEFS)
+      list(REMOVE_ITEM LR2_SOURCES "${LR2_AUTOSTUB}")
+    endif()
+  endif()
 endif()
 add_executable(lr2 WIN32 ${LR2_SOURCES})
 set_target_properties(lr2 PROPERTIES OUTPUT_NAME "LEGORacers2")

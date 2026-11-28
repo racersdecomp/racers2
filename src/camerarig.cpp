@@ -54,6 +54,9 @@ extern const float g_unk0x5331b8 = 0.4f;
 // GLOBAL: LEGORACERS2 0x572b30
 float g_unk0x572b30 = 1.0f / g_unk0x5331b8;
 
+// GLOBAL: LEGORACERS2 0x572b58
+float g_unk0x572b58;
+
 // FUNCTION: LEGORACERS2 0x47c060
 cScriptActor::cScriptActor() : m_owner(0), m_mode(0), m_nameA(), m_unk0x24(0), m_nameB()
 {

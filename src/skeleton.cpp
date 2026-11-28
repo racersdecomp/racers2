@@ -463,3 +463,10 @@ void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot)
 // GLOBAL: LEGORACERS2 0x67a3f8
 cRegisterSkeleton g_skeletonFactory = cRegisterSkeleton("cSkeleton");
 
+
+// Out of line and not annotated: the original's copy is folded into the shared function named in the comment
+// (an inline body folds into a different shared group in our link).
+// The shared empty constructor 0x409190.
+cBone::cBone()
+{
+}

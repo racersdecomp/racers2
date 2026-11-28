@@ -56,6 +56,9 @@ cEventList* g_cutTable[64];
 // GLOBAL: LEGORACERS2 0x572f80
 int g_unk0x572f80;
 
+// GLOBAL: LEGORACERS2 0x572f94
+int g_unk0x572f94;
+
 // FUNCTION: LEGORACERS2 0x47efa0
 cEventList::cEventList(sFileName* p_name)
 	: cObject(7, (sObjectDesc*) &g_unk0x572de0, 0), m_state(0), m_unk0x68(0), m_actorCount(0), m_soundCount(0),

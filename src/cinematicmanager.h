@@ -25,8 +25,8 @@ class cCinematicGameInterfaceLR2 : public cCinematicGameInterface {
 public:
 	cCinematicGameInterfaceLR2(); // 0x45c330
 	virtual ~cCinematicGameInterfaceLR2() {}
-	virtual void VTable0x04();
-	virtual void VTable0x08();
+	virtual void VTable0x04(); // 0x479030 (shared; cinecontroller.cpp)
+	virtual void VTable0x08(); // 0x479030 (shared)
 	virtual int VTable0x0c();
 	virtual int VTable0x10(int p_slot);
 	virtual int VTable0x14(int p_slot, int p_count, void* p_entries);
@@ -121,7 +121,7 @@ struct cCinematicOperator {
 	void GetObjectBoundCameraPosition(Vector* p_out, float p_dt);
 	void DoFirstPersonView();
 	int FUN_0045da90(const Vector* p_pos);
-	void FUN_00479030(); // shared empty function (not annotated)
+	void FUN_00479030(); // the shared empty function 0x479030 (cineslot.cpp, not annotated)
 
 	int m_unk0x00;                // 0x00 mode
 	cCineSlotObject* m_unk0x04;   // 0x04

@@ -85,3 +85,7 @@ float cCollisionSFXManager::FUN_0043cd30(float p_speed)
 
 	return t;
 }
+
+// The 0.05 of the 0x531174 pool (legobrick.cpp loads it), not annotated.
+extern const float g_unk0x531174;
+const float g_unk0x531174 = 0.05f;

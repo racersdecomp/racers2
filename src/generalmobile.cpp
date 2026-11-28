@@ -102,4 +102,3 @@ cRegisterGenMobile g_generalMobileFactory = cRegisterGenMobile("cGeneralMobile")
 
 // GLOBAL: LEGORACERS2 0x54a430
 cObjectFactory* g_unk0x54a430 = &g_generalMobileFactory;
-

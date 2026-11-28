@@ -228,6 +228,9 @@ void cEffectSkidmarks::Reset()
 
 #include "profile.h"
 
+// The mesh is a render group: its destructor is cRenderGroup::~cRenderGroup (0x4a7cc0, model.cpp).
+inline sSkidMesh::~sSkidMesh() { ((cRenderGroup*) this)->~cRenderGroup(); }
+
 // The material parameters as this unit fills them (layout of sMaterialParams: the three colours as
 // byte quads built as temporaries).
 // SIZE 0x1c

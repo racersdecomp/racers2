@@ -125,7 +125,7 @@ struct sSkidMesh {
 	// vector constructor call; body assignments land after it. The flag word clears itself (its own
 	// constructor): that orders the call's argument pushes among these stores as the original has them.
 	sSkidMesh() : m_count(0), m_unk0x02(0), m_unk0x04(0), m_unk0x08(0), m_vb(0), m_unk0x10(0) {}
-	~sSkidMesh(); // 0x4a7cc0
+	~sSkidMesh(); // inline in skidmark.cpp: the original calls 0x4a7cc0
 
 	unsigned short m_count;    // 0x00
 	unsigned short m_unk0x02;  // 0x02

@@ -47,7 +47,7 @@ class cSkeleton;
 // A bone (0x48 bytes). The constructor is empty and out of line (0x460680, shared with other
 // classes by the linker).
 struct cBone {
-	cBone();
+	cBone(); // the shared empty constructor 0x409190 (skeleton.cpp)
 	void FUN_004f60f0(const short* p_entry, cSkeleton* p_owner); // init from a file entry
 	void CalcBonePos();                                          // compute the world rotation / position
 

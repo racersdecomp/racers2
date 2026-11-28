@@ -65,7 +65,7 @@ struct sSaveVec4 {
 
 // The shared empty constructor 0x409190 (a generated stub, folded). SIZE 0x14
 struct sSaveCell {
-	sSaveCell();
+	sSaveCell(); // the shared empty constructor 0x409190 (gameprogress.cpp)
 	int m_unk0x00;     // 0x00
 	int m_unk0x04;     // 0x04
 	char m_pad[0x0c];
