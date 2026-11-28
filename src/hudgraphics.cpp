@@ -691,7 +691,7 @@ void cOverlayTextureManager::FUN_00435a30(unsigned int p_idx)
 void cOverlayTextureManager::FUN_00435b40(int* p_pos)
 {
 	// match-only: the empty first arm and the second p_pos test give c2's block DFS the original's
-	// layout (slot[1] arm last); c2 threads the second test away on the slot paths (rule L22)
+	// layout (slot[1] arm last); c2 threads the second test away on the slot paths (proposed L20, notes/workers/deep9.md)
 	if (!p_pos) {
 	}
 	else if (m_slot[0] == -1 || m_slot[1] == -1) {
