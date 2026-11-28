@@ -235,7 +235,7 @@ public:
 	virtual int VTable0x34(sContact* p_contact); // slot 13: 0x444d30
 	virtual void Body0x3c(int p_a, int p_b);     // slot 15: 0x444a00, collision callback
 	virtual void VTable0x4c();                   // slot 19: 0x4449a0
-	void VTable0x54(float p_value);   // 0x4449e0
+	void DamageChassis(float p_value);   // 0x4449e0
 	int VTable0x50(); // 0x440950
 
 	void StoreSubFrameState(int p_pos, int p_rot); // slot 1: 0x4436e0

@@ -41,7 +41,7 @@ cMemorySystem* cMemorySystem::GetMemorySys()
 // 0x4a3f20: compiler-generated destructor thunk for s_memManager, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4a3f30
-void cMemorySystem::Enter()
+void cMemorySystem::EnterFunction()
 {
 	if (m_busy == 1) {
 		Fatal("Thread overlap, make this wait till its ok");
@@ -51,7 +51,7 @@ void cMemorySystem::Enter()
 }
 
 // FUNCTION: LEGORACERS2 0x4a3f60
-void cMemorySystem::Leave()
+void cMemorySystem::ExitFunction()
 {
 	if (m_busy == 0) {
 		Fatal("Exiting function without entering???");
@@ -116,7 +116,7 @@ void* cMemorySystem::GetMemory(size_t p_size, const char* p_tag)
 		return malloc(p_size);
 	}
 
-	Enter();
+	EnterFunction();
 
 	size_t size = (p_size + 15) & ~15;
 	void* ptr = InternalMalloc(size, 1);
@@ -131,7 +131,7 @@ void* cMemorySystem::GetMemory(size_t p_size, const char* p_tag)
 		MyPrintf("Out of memory mallocing:%d bytes", size);
 	}
 
-	Leave();
+	ExitFunction();
 	return ptr;
 }
 
@@ -142,7 +142,7 @@ void* cMemorySystem::GetMemoryHigh(size_t p_size, const char* p_tag)
 		return malloc(p_size);
 	}
 
-	Enter();
+	EnterFunction();
 
 	size_t size = (p_size + 15) & ~15;
 	void* ptr = InternalMalloc(size, 0);
@@ -157,7 +157,7 @@ void* cMemorySystem::GetMemoryHigh(size_t p_size, const char* p_tag)
 		MyPrintf("Out of memory mallocing:%d bytes", size);
 	}
 
-	Leave();
+	ExitFunction();
 	return ptr;
 }
 
@@ -169,9 +169,9 @@ void cMemorySystem::Free(void* p_ptr)
 		return;
 	}
 
-	Enter();
+	EnterFunction();
 	InternalFree(p_ptr);
-	Leave();
+	ExitFunction();
 }
 
 // FUNCTION: LEGORACERS2 0x4a4190

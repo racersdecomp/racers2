@@ -1493,7 +1493,7 @@ void cLegoCar::EnableCar()
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	body->SetRot(m_unk0x1bc->VTable0x58());
 	body->SetPos(m_unk0x1bc->VTable0x54());
-	VTable0x54(g_unk0x5790d0 * 4.0f);
+	DamageChassis(g_unk0x5790d0 * 4.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x444530
@@ -1650,7 +1650,7 @@ void cLegoCar::VTable0x4c()
 }
 
 // FUNCTION: LEGORACERS2 0x4449e0
-void cLegoCar::VTable0x54(float p_value)
+void cLegoCar::DamageChassis(float p_value)
 {
 	m_unk0x1b0 = p_value;
 	VTable0x4c();

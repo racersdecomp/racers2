@@ -161,7 +161,7 @@ int cCar::VTable0x50()
 }
 
 // FUNCTION: LEGORACERS2 0x4c7ca0
-void cCar::VTable0x54(float p_value)
+void cCar::DamageChassis(float p_value)
 {
 	m_unk0x1b0 = p_value;
 }

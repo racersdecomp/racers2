@@ -1358,7 +1358,7 @@ void cCarAIObject::VTable0x60()
 		ai->VTable0x60(&rotation, 0);
 		car->m_body.VTable0x20(&position);
 		car->m_body.VTable0x24(&rotation);
-		car->VTable0x54(g_unk0x5790d0 * 4.0f);
+		car->DamageChassis(g_unk0x5790d0 * 4.0f);
 		car->PinkEffectRepair();
 	}
 	if (g_unk0x554450 == 4 && 0 < m_unk0x60->m_unk0x58) {

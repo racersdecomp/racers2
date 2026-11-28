@@ -19,8 +19,8 @@ public:
 	~cMemorySystem() {}
 
 	static cMemorySystem* GetMemorySys();
-	void Enter();
-	void Leave();
+	void EnterFunction();
+	void ExitFunction();
 	void SetEngineShutDown();
 	void* GetMemory(size_t p_size, const char* p_tag);
 	void* GetMemoryHigh(size_t p_size, const char* p_tag);
