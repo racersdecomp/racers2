@@ -46,20 +46,21 @@ void cWeaponOilslick::InitialiseObject()
 	cLegoWeapon::InitialiseObject();
 	sOilColour col;
 	col.m_r = col.m_g = col.m_b = col.m_a = FUN_inline_FloatToInt(255.0f);
-	m_quad.m_unk0x0c = m_unk0x194;
-	m_quad.m_v[1].m_uv[0].m_x = 1.0f;
-	m_quad.m_v[3].m_uv[0].m_x = 1.0f;
-	m_quad.m_v[2].m_uv[0].m_y = 1.0f;
-	m_quad.m_v[3].m_uv[0].m_y = 1.0f;
-	m_quad.m_v[2].m_uv[0].m_x = 0;
-	m_quad.m_v[0].m_uv[0].m_x = 0;
-	m_quad.m_v[0].m_uv[0].m_y = 0;
-	m_quad.m_v[1].m_uv[0].m_y = 0;
-	m_quad.m_unk0x04 = 5;
-	m_quad.m_v[0].m_colour = col;
-	m_quad.m_v[1].m_colour = col;
-	m_quad.m_v[2].m_colour = col;
-	m_quad.m_v[3].m_colour = col;
+	sOilQuad& q = m_quad;
+	q.m_unk0x0c = m_unk0x194;
+	q.m_v[1].m_uv[0].m_x = 1.0f;
+	q.m_v[3].m_uv[0].m_x = 1.0f;
+	q.m_v[2].m_uv[0].m_y = 1.0f;
+	q.m_v[3].m_uv[0].m_y = 1.0f;
+	q.m_v[0].m_uv[0].m_x = 0;
+	q.m_v[2].m_uv[0].m_x = 0;
+	q.m_v[0].m_uv[0].m_y = 0;
+	q.m_v[1].m_uv[0].m_y = 0;
+	q.m_unk0x04 = 5;
+	q.m_v[0].m_colour = col;
+	q.m_v[1].m_colour = col;
+	q.m_v[2].m_colour = col;
+	q.m_v[3].m_colour = col;
 
 	FUN_inline_SetFlagNotify(&m_flags, 8);
 

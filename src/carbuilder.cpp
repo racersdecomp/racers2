@@ -545,12 +545,12 @@ void cBrickManager::CycleThruActiveBricks(int p_step)
 	if (m_uniqueBricks->m_bricks[brick->m_unk0xcc].m_category == 0) {
 		m_held = cur;
 		m_heldBrick = brick;
-		m_currentBrick->FUN_00403da0();
-		return;
+	}
+	else {
+		Vector pos = *m_currentBrick->FUN_inline_Pos();
+		m_currentBrick->StartFadingWireframeEffect(&pos, &pos, 1);
 	}
 
-	Vector pos = *m_currentBrick->FUN_inline_Pos();
-	m_currentBrick->StartFadingWireframeEffect(&pos, &pos, 1);
 	m_currentBrick->FUN_00403da0();
 }
 

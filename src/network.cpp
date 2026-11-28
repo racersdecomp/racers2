@@ -117,10 +117,8 @@ HRESULT cNetwork::FUN_004f3100(sNetEvent* p_event)
 				}
 				if ((info->dwPlayerFlags & DPNPLAYER_LOCAL) != 0) {
 					m_localDpnid = message->dpnidPlayer;
-					cMemorySystem::GetMemorySys()->Free(info);
-					return 0;
 				}
-				if (FUN_004b26b0() == m_localDpnid) {
+				else if (FUN_004b26b0() == m_localDpnid) {
 					FUN_004f3620(message->dpnidPlayer, player->m_playerId);
 				}
 				cMemorySystem::GetMemorySys()->Free(info);

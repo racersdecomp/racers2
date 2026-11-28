@@ -108,8 +108,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 			i--;
 		} while (i);
 
-		VTable0x00();
-		return;
+		break;
 	}
 	case 1:
 		m_texts[0]->SetPosition(p_pos, -1);
@@ -118,8 +117,7 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 		m_texts[1]->SetPosition(p_pos, -1);
 		m_texts[1]->SetColour((const unsigned int*) &NiceRedColour);
 		m_texts[1]->SetScale(k_unk0x530440);
-		VTable0x00();
-		return;
+		break;
 	case 0: {
 		sVec2 pos = *p_pos;
 		pos.m_x = k_unk0x53042c + pos.m_x;
