@@ -90,11 +90,11 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 					*p_t = -t1;
 				}
 				else if ((t0 < 0.0f && t1 > 0.0f) || (t0 > 0.0f && t1 < 0.0f)) {
-					float s = t0 / ((m_normal.m_z * p_dir->m_z) + (m_normal.m_y * p_dir->m_y) + (p_dir->m_x * m_normal.m_x));
+					t1 = t0 / ((m_normal.m_z * p_dir->m_z) + (m_normal.m_y * p_dir->m_y) + (p_dir->m_x * m_normal.m_x));
 					q = *p_start;
-					q.m_x = s * p_dir->m_x + q.m_x;
-					q.m_y = s * p_dir->m_y + q.m_y;
-					q.m_z = s * p_dir->m_z + q.m_z;
+					q.m_x = t1 * p_dir->m_x + q.m_x;
+					q.m_y = t1 * p_dir->m_y + q.m_y;
+					q.m_z = t1 * p_dir->m_z + q.m_z;
 				}
 				else {
 					crossing = 0;

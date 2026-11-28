@@ -193,7 +193,8 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	tex.m_uv[1] = uv1;
 	*(sSmokeTex*) &node->m_unk0x20 = tex;
 
-	Vector* offset = g_unk0x55449c->m_unk0x5c->GetGust(3.0f);
+	cEffectsManager* effects = g_unk0x55449c;
+	Vector* offset = effects->m_unk0x5c->GetGust(3.0f);
 	Vector v = *offset;
 	v.m_y = v.m_y + 0.01f;
 	Vector* dst = &node->m_unk0x00; // match-only

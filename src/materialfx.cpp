@@ -276,9 +276,8 @@ int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_z = s_angles.m_z + 0.02f;
 		s_matrix.RotAnglesToMatrix(s_angles);
 		g_unk0x570c24 = g_unk0x570c24 + s_hueStep;
-		int hue = (int) (g_unk0x570c24 >> 16) % 360;
 		sFxRgba c;
-		FxSetRgba(&c, g_renderer->FUN_004be460(hue, 0x3ff, 0x3ff));
+		FxSetRgba(&c, g_renderer->FUN_004be460((int) (g_unk0x570c24 >> 16) % 360, 0x3ff, 0x3ff));
 		sMaterialColourValue* em = &p_material->m_emissive;
 		em->m_r = (float) c.m_r * 0.003921569f;
 		em->m_g = (float) c.m_g * 0.003921569f;

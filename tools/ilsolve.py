@@ -2879,6 +2879,11 @@ class Solver:
         res['secs'] = time.time() - t0
         if res['hit'] and not a.no_targets:
             self.write_target(U, frec, res)
+        elif getattr(a, 'save_best', False) and res.get('best_path') and res.get('best', 0) > res.get('base', 1e9):
+            # fe1: also keep the best partial gain as a target set (ilrekey / ilmap need the edited IL)
+            res['hit'] = res['best_path']
+            self.write_target(U, frec, res)
+            res['hit'] = []
         return res
 
     def keyshift_edits(self, U, fnaddr):
@@ -3172,6 +3177,7 @@ def main():
     ap.add_argument('--budget', type=int, default=2500)
     ap.add_argument('--kinds', default='', help='subset of: ' + ','.join(ORDER + ['keyshift']))
     ap.add_argument('--out', default=HERE)
+    ap.add_argument('--save-best', action='store_true', help='write targets/<addr> for the best partial gain too (fe1)')
     ap.add_argument('--no-targets', action='store_true')
     ap.add_argument('--redo', action='store_true', help='start solved.tsv afresh (default: skip addrs already in it)')
     ap.add_argument('--selftest', action='store_true', help='re-derive the known closures from their pre-fix sources (git)')
