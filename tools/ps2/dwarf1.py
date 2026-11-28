@@ -29,8 +29,10 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 import elf32
 
-EXTRACT = os.environ.get("LR2_PS2_EXTRACT", r"C:\Users\dcole\src\lr2-ps2-extract")
-SHARED = os.environ.get("LR2_SHARED", r"C:\Users\dcole\src\lr2")
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import lr2paths
+EXTRACT = lr2paths.EXTRACT
+SHARED = os.environ.get("LR2_SHARED") or lr2paths.SHARED
 ELF = os.path.join(EXTRACT, "SLUS_200.42")
 
 TAG = {0x01: 'array', 0x02: 'class', 0x03: 'entry', 0x04: 'enum', 0x05: 'param', 0x06: 'gsub', 0x07: 'gvar',

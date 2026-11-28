@@ -1664,19 +1664,18 @@ int cDisplay::VTable0x0dc(const char* p_name, cTGABitmap* p_image)
 			float right;
 			float down;
 			if (p_image->m_unk0x0c == 8) {
-				const unsigned char* p = p_image->FUN_inline_Level(0) + y * width + x;
-				unsigned int c = p[0];
-				int sum = palette[c * 4 + 2] + palette[c * 4 + 1] + palette[c * 4];
-				c = p[1];
-				int sumRight = palette[c * 4 + 2] + palette[c * 4 + 1] + palette[c * 4];
-				h = (float) sum * 0.0013071897f;
-				right = (float) sumRight * 0.0013071897f;
+				const unsigned char* pixels = p_image->FUN_inline_Level(0);
+				unsigned int c = pixels[y * width + x];
+				h = (float) (palette[c * 4 + 2] + palette[c * 4 + 1] + palette[c * 4]) * 0.0013071897f;
+				c = pixels[y * width + x + 1];
+				right = (float) (palette[c * 4 + 2] + palette[c * 4 + 1] + palette[c * 4]) * 0.0013071897f;
 				c = (p_image->m_data + ((y + 1) % height) * width)[x];
 				down = (float) (palette[c * 4 + 2] + palette[c * 4 + 1] + palette[c * 4]) * 0.0013071897f;
 			}
 			else if (p_image->m_unk0x0c == 32) {
-				h = (float) p_image->FUN_inline_Level(0)[(y * width + x) * 4 + 3] * 0.003921569f;
-				right = (float) p_image->m_data[((x + 1) % width + y * width) * 4 + 3] * 0.003921569f;
+				const unsigned char* pixels = p_image->FUN_inline_Level(0);
+				h = (float) pixels[(y * width + x) * 4 + 3] * 0.003921569f;
+				right = (float) pixels[((x + 1) % width + y * width) * 4 + 3] * 0.003921569f;
 				down = (float) p_image->m_data[(((y + 1) % height) * width + x) * 4 + 3] * 0.003921569f;
 			}
 

@@ -2,7 +2,7 @@
 """nametable.py - the PC <-> PS2 NAME PAIRING TABLE for the naming pass (worker names1, notes/naming_pass.md).
 
 usage: python tools/ps2/nametable.py [--build build] [--out DIR] [--sdk]
-  --out   where the table goes (default C:/Users/dcole/src/lr2-ps2-extract/names1, OUTSIDE the repository: a full
+  --out   where the table goes (default <LR2_PS2_EXTRACT>/names1, OUTSIDE the repository: a full
           address -> name table counts as a raw PS2 dump; never commit it)
   writes  DIR/nametable.tsv     one row per PC entity (see COLUMNS)
           DIR/collisions.tsv    every collision / invalid name found
@@ -39,8 +39,10 @@ ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 
-SHARED = os.environ.get('LR2_SHARED', r'C:\Users\dcole\src\lr2')
-DEFAULT_OUT = r'C:\Users\dcole\src\lr2-ps2-extract\names1'
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
+import lr2paths
+SHARED = os.environ.get('LR2_SHARED') or lr2paths.SHARED
+DEFAULT_OUT = os.path.join(lr2paths.EXTRACT, 'names1')
 PH = re.compile(r'^(FUN_[0-9a-fA-F]{8}|VTable0x[0-9a-fA-F]+|[cs]Unk\w*|cGmObj\w*|sFeObj\w*|g_unk\w*|s_[0-9a-f]{6}'
                 r'|m_unk\w*|\w*0x[0-9a-fA-F]+\w*)$')
 IDENT = re.compile(r'^[A-Za-z_]\w*$')

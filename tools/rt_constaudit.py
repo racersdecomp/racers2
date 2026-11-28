@@ -12,8 +12,9 @@ import struct
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 ROOT = Path(__file__).resolve().parent.parent
-EXE = Path(r"C:\Users\dcole\src\lr2\iso\install\LEGO Racers 2.exe")
+EXE = Path(__import__("lr2paths").EXE)
 
 
 class PE:

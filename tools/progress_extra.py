@@ -60,6 +60,7 @@ CAUSES = [  # diffsites class -> plain words
     ('FRAME', 'Different stack frame size'),
     ('OPERAND-ORDER', 'Operands swapped'),
     ('BRANCH', 'Different branch layout'),
+    ('NODIFF', 'No instruction difference found (size or padding only)'),
     ('OTHER', 'Other'),
 ]
 EXE_ROWS = [

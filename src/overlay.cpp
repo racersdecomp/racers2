@@ -323,15 +323,6 @@ void cOverlayManager::SetNumLayersOnTop(int p_count)
 	m_numFrontLayers = p_count;
 }
 
-// Whether an item on viewport p_viewport is drawn while viewport p_current is drawn (3 = every viewport, when enabled).
-static inline int FUN_inline_OnViewport(int p_viewport, int p_current)
-{
-	if (p_viewport == 3) {
-		return gpCurrentCamera->m_unk0x1cc;
-	}
-	return p_viewport == p_current;
-}
-
 // FUNCTION: LEGORACERS2 0x4b3540
 void cOverlayManager::RenderOverlay(int p_front)
 {
@@ -368,7 +359,13 @@ void cOverlayManager::RenderOverlay(int p_front)
 		for (int i = 0; i < 300 && spriteNode; i++, spriteNode = spriteNode->m_next) {
 			cOverlay* sprite = spriteNode->m_item;
 
-			if (!FUN_inline_OnViewport(sprite->m_desc.m_viewport, viewport)) {
+			// viewport 3 = every viewport, when the camera enables it; the original branches here, no 0/1 value
+			if (sprite->m_desc.m_viewport == 3) {
+				if (!gpCurrentCamera->m_unk0x1cc) {
+					continue;
+				}
+			}
+			else if (sprite->m_desc.m_viewport != viewport) {
 				continue;
 			}
 
@@ -408,7 +405,12 @@ void cOverlayManager::RenderOverlay(int p_front)
 		for (int j = 0; j < 200 && textNode; j++, textNode = textNode->m_next) {
 			cTextString* text = textNode->m_item;
 
-			if (!FUN_inline_OnViewport(text->m_desc.m_viewport, viewport)) {
+			if (text->m_desc.m_viewport == 3) {
+				if (!gpCurrentCamera->m_unk0x1cc) {
+					continue;
+				}
+			}
+			else if (text->m_desc.m_viewport != viewport) {
 				continue;
 			}
 

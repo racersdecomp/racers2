@@ -703,60 +703,32 @@ void cWeaponsManager::RenderPickupBand(cObject* p_object)
 // FUNCTION: LEGORACERS2 0x491220
 void cBonusPickupRenderer::VTable0x00()
 {
-	Vector v;
 	m_angle = 0xb40000;
-	v.m_x = 0.0f;
-	v.m_y = 0.0f;
-	v.m_z = 0.0f;
-	m_rot = v;
+	m_rot = sVec3C(0.0f, 0.0f, 0.0f);
 	sMaterialInfo material;
-	material.m_unk0x4c = 0;
-	material.m_unk0x54 = 0;
 	m_angleSpeed = 0x1680000 / (int) (g_unk0x579140 * 5);
-	v.m_x = 0.0f;
-	v.m_y = c_pickupPi + c_pickupPi;
-	v.m_z = 3.1415927f;
-	m_rotSpeed = v;
-	float k = 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
-	m_rotSpeed *= k;
-	material.m_diffuse.m_r = 0.0f;
-	material.m_diffuse.m_g = 0.0f;
-	material.m_diffuse.m_b = 0.0f;
-	material.m_diffuse.m_a = 0.0f;
-	material.m_ambient.m_r = 0.0f;
-	material.m_ambient.m_g = 0.0f;
-	material.m_ambient.m_b = 0.0f;
-	material.m_ambient.m_a = 0.0f;
-	material.m_specular.m_r = 0.0f;
-	material.m_specular.m_g = 0.0f;
-	material.m_specular.m_b = 0.0f;
-	material.m_specular.m_a = 0.0f;
-	material.m_emissive.m_r = 0.0f;
-	material.m_emissive.m_g = 0.0f;
-	material.m_emissive.m_b = 0.0f;
-	material.m_emissive.m_a = 0.0f;
+	m_rotSpeed = sVec3C(0.0f, c_pickupPi + c_pickupPi, c_pickupPi);
+	m_rotSpeed *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
+	material.m_diffuse = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_ambient = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_specular = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
+	material.m_emissive = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_power = 0.0f;
 	material.m_unk0x44 = 0.5f;
 	material.m_unk0x48 = 2;
 	m_unk0x04 = g_renderer->FUN_004c0770(&material, 0);
 	m_unk0x78 = g_renderer->GetMaterial(m_unk0x04);
 	m_unk0x08 = g_renderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
-	MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, (((g_renderer->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.5f);
+	MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, g_renderer->m_unk0x4d0 >= 5 ? 8 : 6, 1.34f, 2.5f);
 	cVertexBufferView* vertices = m_unk0x74->m_unk0x0c;
 	if (vertices->VTable0x04(0, 0, 0, 0) == 1) {
 		vertices->VTable0x4c(0);
 		int count = vertices->VTable0x30();
-		if (count > 0) {
-			do {
-				Vector* pos = vertices->VTable0x58();
-				pos->m_x = pos->m_x * 1.5f;
-				pos = vertices->VTable0x58();
-				pos->m_y = pos->m_y * 0.8f;
-				pos = vertices->VTable0x58();
-				pos->m_z = pos->m_z * 1.5f;
-				vertices->VTable0x50();
-				count--;
-			} while (count != 0);
+		for (int i = 0; i < count; i++) {
+			vertices->VTable0x58()->m_x *= 1.5f;
+			vertices->VTable0x58()->m_y *= 0.8f;
+			vertices->VTable0x58()->m_z *= 1.5f;
+			vertices->VTable0x50();
 		}
 
 		vertices->VTable0x08(1);
