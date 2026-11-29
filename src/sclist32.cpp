@@ -149,7 +149,8 @@ int scList32::Add(int p_a, int p_b)
 		return 1;
 	}
 
-	return FUN_inline_Insert(sIdPair(p_a, p_b).GetKey());
+	sIdPair pair(p_a, p_b);
+	return FUN_inline_Insert(pair.GetKey());
 }
 
 // FUNCTION: LEGORACERS2 0x507a00
