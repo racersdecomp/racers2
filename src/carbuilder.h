@@ -1,6 +1,7 @@
 #ifndef CARBUILDER_H
 #define CARBUILDER_H
 
+#include "brickcreation.h"
 #include "carbuilderbrick.h"
 #include "carbuilderwheel.h"
 #include "carbuildercollision.h"
@@ -51,29 +52,7 @@ struct sSpecialBrickFileList {
 	sFileName m_carCraze;  // 0x200
 };
 
-// A car saved by the car builder ("Game Data\Car Builder\saved.ccd", 0x2f4 bytes) - also the
-// working copy kept in cBrickManager::m_saved. PS2 sBrickCreationWrapper / sBrickCreationInfo (ps2_types: same layout).
-// SIZE 0x2f4
-struct sBrickCreationInfo {
-	// The shared empty constructor (inline; the original's cBrickManager constructor, expanded in
-	// cCarBuilderManager::Initialise, builds m_saved.m_bricks with the vector constructor iterator and it).
-	// FUNCTION: LEGORACERS2 0x409190 FOLDED
-	sBrickCreationInfo() {}
-
-	Vector m_pos;    // 0x00 position relative to the first brick
-	int m_brick;    // 0x0c brick id
-	int m_rot;      // 0x10 rotation, 0-3
-};
-
-// SIZE 0x2f4
-struct sBrickCreationWrapper {
-	int m_count;                // 0x00 number of bricks
-	int m_version;              // 0x04 0x13
-	int m_chassis;              // 0x08 result of GetChassisIndexFromChassisName on the first brick's model
-	Vector m_min;                // 0x0c bounding box
-	Vector m_max;                // 0x18
-	sBrickCreationInfo m_bricks[0x24]; // 0x24
-};
+// sBrickCreationInfo / sBrickCreationWrapper: brickcreation.h.
 
 // One rotation of a brick in cLegoUniqueBlocks (the 0x28-byte records at sUniqueBrick::m_unk0x8c): the
 // model and the model's bounding box and offset (seen through the car builder only).

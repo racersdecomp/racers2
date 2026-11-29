@@ -315,7 +315,10 @@ void cWeaponCorkScrew::VTable0x5c()
 	m_unk0x1c4 *= 1500.0f;
 
 	// The kart's velocity, scaled, becomes ours.
-	float scale = CS_F32(0x178);
+	// match-only: the scale read through a float pointer (ilsolve: the m_178 value named in its own local); likely a typed
+	// cWeapon member in the original (header lane).
+	float* scaleSrc = &CS_F32(0x178);
+	float scale = *scaleSrc;
 	Vector* kartVel = &m_unk0x190->m_unk0x1e8->m_unk0x118;
 	kartVel->m_x = scale * kartVel->m_x;
 	kartVel->m_y = scale * kartVel->m_y;

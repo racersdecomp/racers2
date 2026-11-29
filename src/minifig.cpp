@@ -676,11 +676,15 @@ void cLegoMiniFig::ModeInitBuilder()
 	anim->SetManualParameters(0, 1.0f, 0.0f, 0);
 	anim->SetManualParameters(1, 1.0f, 1.0f, 0);
 	anim->SetManualBlend(0.0f);
-	Vector v;
-	v.m_x = 0.0f;
-	v.m_y = 0.0f;
-	v.m_z = 0.0f;
-	m_unk0x64->FUN_inline_Body()->SetPos(&v);
+	{
+		// match-only (deep6-a scope rule): the escaped origin vector lives in its own block, so its stores do not
+		// alias the head target's.
+		Vector v;
+		v.m_x = 0.0f;
+		v.m_y = 0.0f;
+		v.m_z = 0.0f;
+		m_unk0x64->FUN_inline_Body()->SetPos(&v);
+	}
 	PositionFigHead();
 	m_unk0x148 = 0;
 	m_unk0x140 = 0;
@@ -697,6 +701,7 @@ void cLegoMiniFig::ModeInitBuilder()
 	float a = FUN_inline_RandomFloat(ga);
 	float b = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
 
+	Vector v;
 	v.m_x = (b - 1.0f) * 0.5f - 0.25f;
 	v.m_y = (a - 1.0f) * 0.3f - 0.25f;
 	v.m_z = 1.0f;
