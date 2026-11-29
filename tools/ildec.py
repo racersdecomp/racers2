@@ -79,6 +79,9 @@ def norm3(t):
     t = re.sub(r'\b(ebx|esi|edi|bl|bh|bx|si|di)\b', 'eax', t)
     t = re.sub(r'(?<!\[)ebp', 'eax', t)
     t = lw.norm2(t)
+    # dec1: the original's disassembly prints 32-bit immediates unsigned (4294967295), c2's listing signed (-1)
+    t = re.sub(r'(?<![\w-])(\d{10})\b', lambda m: str(int(m.group(1)) - (1 << 32))
+               if (1 << 31) <= int(m.group(1)) < (1 << 32) else m.group(1), t)
     return t.replace('[STK]', 'S')
 
 

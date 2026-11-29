@@ -812,12 +812,14 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 		if (geoTag == 0x30473250) {
 			if (g_renderer->VTable0x15c(file, this, 0x30473250, chunkSize, p_unique, p_unk) != 0) {
 				streamed = 1;
+				file->FUN_004a2290(&geoTag, 4, 1);
+				file->FUN_004a2290(&chunkSize, 4, 1);
 			}
 			else {
 				file->FUN_004a22e0(chunkSize);
+				file->FUN_004a2290(&geoTag, 4, 1);
+				file->FUN_004a2290(&chunkSize, 4, 1);
 			}
-			file->FUN_004a2290(&geoTag, 4, 1);
-			file->FUN_004a2290(&chunkSize, 4, 1);
 		}
 	}
 
