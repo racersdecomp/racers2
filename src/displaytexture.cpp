@@ -1359,9 +1359,12 @@ int cDisplay::VTable0x0d8(const char* p_name, const char* p_ext, cTGABitmap* p_i
 		image.m_levels = maxLevel + 1;
 	}
 flags:
-	image.m_flags.m_bit10 = options.m_allow & 1;
-	image.m_flags.m_bit9 = options.m_recommend & 1;
-	image.m_flags.m_bit11 = options.m_alpha & 1;
+	// Through a pointer: each bit is its own read-modify-write of the word, as in the original
+	// (direct member stores are merged into one).
+	sTgaImageFlags* flags = &image.m_flags;
+	flags->m_bit10 = options.m_allow;
+	flags->m_bit9 = options.m_recommend;
+	flags->m_bit11 = options.m_alpha;
 	if (p_image->m_palette == 0) {
 		image.m_palette = 0;
 	}
@@ -2001,7 +2004,7 @@ int cDisplay::FUN_004dc000()
 		}
 	}
 	for (i = 0; i < 800; i++) {
-		if ((m_textures[i].m_unk0x06 & 1) && (m_textures[i].m_d3dFlags & 5) == 0) {
+		if ((m_textures[i].m_unk0x06 & 1) && m_textures[i].m_d3d.m_bit2 == 0 && m_textures[i].m_d3d.m_bit0 == 0) {
 			if (!FUN_004d9160(&m_textures[i])) {
 				return 0;
 			}

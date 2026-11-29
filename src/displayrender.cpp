@@ -1267,16 +1267,19 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 				break;
 			}
 		}
+		Matrix world;
 		if (stage != 0) {
 			set = stage->m_flags6 & 0xf;
+			world.FUN_inline_SetColumn(0, m_matrices[1].m_m[0], m_matrices[1].m_m[4], m_matrices[1].m_m[8]);
+			world.FUN_inline_SetColumn(1, m_matrices[1].m_m[1], m_matrices[1].m_m[5], m_matrices[1].m_m[9]);
+			world.FUN_inline_SetColumn(2, m_matrices[1].m_m[2], m_matrices[1].m_m[6], m_matrices[1].m_m[10]);
 		}
 		else {
 			set = 0xf;
+			world.FUN_inline_SetColumn(0, m_matrices[1].m_m[0], m_matrices[1].m_m[4], m_matrices[1].m_m[8]);
+			world.FUN_inline_SetColumn(1, m_matrices[1].m_m[1], m_matrices[1].m_m[5], m_matrices[1].m_m[9]);
+			world.FUN_inline_SetColumn(2, m_matrices[1].m_m[2], m_matrices[1].m_m[6], m_matrices[1].m_m[10]);
 		}
-		Matrix world;
-		world.FUN_inline_SetColumn(0, m_matrices[1].m_m[0], m_matrices[1].m_m[4], m_matrices[1].m_m[8]);
-		world.FUN_inline_SetColumn(1, m_matrices[1].m_m[1], m_matrices[1].m_m[5], m_matrices[1].m_m[9]);
-		world.FUN_inline_SetColumn(2, m_matrices[1].m_m[2], m_matrices[1].m_m[6], m_matrices[1].m_m[10]);
 		if (baseSet == 0xf || set == 0xf || vectors == 0) {
 			return;
 		}

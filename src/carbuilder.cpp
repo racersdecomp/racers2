@@ -283,6 +283,7 @@ void cBrickManager::Update(float p_time, sBrickInput* p_input)
 		}
 	}
 
+	int curZ = cur.m_z;
 	int turned = m_currentBrick->m_unk0xd0 + rot;
 	if (turned >= 4) {
 		turned -= 4;
@@ -293,7 +294,7 @@ void cBrickManager::Update(float p_time, sBrickInput* p_input)
 		// the requested step becomes the step actually taken (one variable per meaning, A3)
 		dx = cand.m_x - cur.m_x;
 		int dy = cand.m_y - cur.m_y;
-		dz = cand.m_z - cur.m_z;
+		dz = cand.m_z - curZ;
 		MoveSelectedBrick(dx, dy, dz);
 		if (rot != 0) {
 			result = 1;
@@ -650,19 +651,20 @@ void cBrickManager::ClearBrickManager()
 // FUNCTION: LEGORACERS2 0x401f80
 int cBrickManager::GetCurrentChassisSeatPos(Vector* p_out, int p_absolute)
 {
-	cLegoBrickObject* brick;
+	int id;
+	int rot;
 	if (m_hasCar != 0) {
-		brick = m_car[m_carCount - 1];
+		id = m_car[m_carCount - 1]->m_unk0xcc;
+		rot = m_car[m_carCount - 1]->m_unk0xd0;
 	} else {
 		if (m_held < 0) {
 			return 0;
 		}
 
-		brick = m_heldBrick;
+		id = m_heldBrick->m_unk0xcc;
+		rot = m_heldBrick->m_unk0xd0;
 	}
 
-	int id = brick->m_unk0xcc;
-	int rot = brick->m_unk0xd0;
 	int result = m_uniqueBricks->FindSeatPosition(id, rot, p_out, 0);
 	if (p_absolute != 0 && result != 0) {
 		Vector* offset = (Vector*) ((char*) &m_uniqueBricks->m_bricks[id].m_unk0x8c[rot] + 0x1c);
