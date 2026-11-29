@@ -1539,7 +1539,8 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 			bytes = p_image->m_unk0x0c >> 3;
 			unsigned char* src = FUN_inline_TgaLevel(p_image, p_level - 1) + (y << 1) * srcWidth;
 			unsigned char* dst = FUN_inline_TgaLevel(p_image, p_level) + y * width;
-			const sMipColour* palette = (const sMipColour*) p_image->m_palette;
+			void* pal = p_image->m_palette; // match-only: names the palette pointer load
+			const sMipColour* palette = (const sMipColour*) pal;
 			for (x = width; x > 0; x--) {
 				sMipColour c0 = palette[src[0]];
 				sMipColour c1 = palette[src[1]];
@@ -1782,6 +1783,7 @@ void cDisplay::FUN_004db9c0()
 // FUNCTION: LEGORACERS2 0x4dbab0
 int cDisplay::VTable0x008(int p_mode)
 {
+	int result = 1;
 	if (m_unk0xc7ed4 == 0) {
 		switch (p_mode) {
 		case 0:
@@ -1792,7 +1794,7 @@ int cDisplay::VTable0x008(int p_mode)
 		case 1:
 			m_unk0xc7ecc = 1;
 			m_unk0xc7ed0 = 1;
-			return 1;
+			break;
 		case 2:
 			if (m_unk0xc7ed0 == 1) {
 				FUN_004db9c0();
@@ -1803,7 +1805,7 @@ int cDisplay::VTable0x008(int p_mode)
 				FUN_004db9c0();
 				if (VTable0x18c() == 1) {
 					if (m_device->TestCooperativeLevel() == D3DERR_DEVICELOST) {
-						return 1;
+						return result;
 					}
 					m_device->Reset(&m_presentParams);
 					m_device->TestCooperativeLevel();
@@ -1817,10 +1819,10 @@ int cDisplay::VTable0x008(int p_mode)
 			}
 			m_unk0xc7ed0 = 1;
 			m_unk0xc7ecc = 0;
-			return 1;
+			break;
 		}
 	}
-	return 1;
+	return result;
 }
 
 // The Direct3D cube face of sky face p_face.

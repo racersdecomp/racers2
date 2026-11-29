@@ -291,7 +291,8 @@ int scOBox::FUN_00505630(float* p_sphere, int p_flag)
 		Vector* n1 = &c->m_unk0x18;
 		*n1 = rel;
 		c->m_unk0x00 = *(Vector*) p_sphere;
-		float r = radius - depth;
+		float r = radius;
+		r -= depth;
 		c->m_unk0x00.m_x = r * n1->m_x + c->m_unk0x00.m_x;
 		c->m_unk0x00.m_y = r * n1->m_y + c->m_unk0x00.m_y;
 		c->m_unk0x00.m_z = r * n1->m_z + c->m_unk0x00.m_z;
@@ -330,7 +331,8 @@ int scOBox::FUN_00505ae0(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* 
 	// absolute dot products of A's axes with B's axes: cNM = |A_n . B_m|
 	float c00 = FUN_inline_AbsBits(((A[0].m_z * B[0].m_z) + (A[0].m_y * B[0].m_y)) + (B[0].m_x * A[0].m_x));
 	Vector* b1 = &B[1];
-	float c01 = FUN_inline_AbsBits(((b1->m_z * A[0].m_z) + (b1->m_y * A[0].m_y)) + (b1->m_x * A[0].m_x));
+	float b1y = b1->m_y; // match-only (names the load c2 otherwise keeps in the dot)
+	float c01 = FUN_inline_AbsBits(((b1->m_z * A[0].m_z) + (b1y * A[0].m_y)) + (b1->m_x * A[0].m_x));
 	Vector* b2 = &B[2];
 	float c02 = FUN_inline_AbsBits(((b2->m_z * A[0].m_z) + (b2->m_y * A[0].m_y)) + (A[0].m_x * b2->m_x));
 	*p_axes = A[0];
