@@ -864,7 +864,8 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 
 				for (j = 0; j < mesh->m_layers.m_count; j++) {
 					sUnk0x08* layer = &mesh->m_layers.m_layers[j];
-					if (g_renderer->VTable0x74(layer->m_unk0x00) == 1) {
+					chunkSize = g_renderer->VTable0x74(layer->m_unk0x00); // match-only: dead local reused as the result slot
+					if (chunkSize == 1) {
 						usesLayers = 1;
 					}
 					if (layer->m_unk0x04.m_unk0x00 != -1) {
