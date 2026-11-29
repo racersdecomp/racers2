@@ -283,6 +283,7 @@ void cBrickManager::Update(float p_time, sBrickInput* p_input)
 		}
 	}
 
+	int curZ = cur.m_z;
 	int turned = m_currentBrick->m_unk0xd0 + rot;
 	if (turned >= 4) {
 		turned -= 4;
@@ -293,7 +294,7 @@ void cBrickManager::Update(float p_time, sBrickInput* p_input)
 		// the requested step becomes the step actually taken (one variable per meaning, A3)
 		dx = cand.m_x - cur.m_x;
 		int dy = cand.m_y - cur.m_y;
-		dz = cand.m_z - cur.m_z;
+		dz = cand.m_z - curZ;
 		MoveSelectedBrick(dx, dy, dz);
 		if (rot != 0) {
 			result = 1;
