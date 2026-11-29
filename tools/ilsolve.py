@@ -89,8 +89,13 @@ no op-assign, no unknown opcode).
                both operands hold a call]
   Frontier: besides the best --beam states and --beam-same no-change states, --beam-div (default 6) further kinds (structural kinds first)
   keep their best code-changing legal state whatever its score (an order edit can lose alone and win in a pair).
+  E26 embed    embed: `L = E;` then the next statement's first read of L -> `(L = E)` at that read (x87: the value
+               stays on the FPU stack, `fld st(0); fmul [m]` at that use, register-local reads after it; 0x48c540,
+               0x4767c0) [legal]; unembed the reverse [legal]                            (res1, notes/workers/res1.md)
+  E27 consttype a stored constant 0 int <-> float 0.0 (bit-identical; CONST-REG rule CR1) [legal]
+  E28 constweb cmpzero `!x` <-> `x == 0`; constlocal / constlocal*: constant-0 uses read a new `int zero = 0;` [legal]
   --kinds names: merge dupread name unname split opassign call ptrwalk tail block else loop case param into chain
-  cond decl commute swap move perm keyshift.
+  cond decl commute embed consttype constweb swap move perm keyshift.
 
 Outputs (under --out, default this script's directory): runs/<addr>.tsv (every run), targets/<addr>/ for each solved
 function (a full saved c2replay set whose IL is the winning edit, ref.obj regenerated from it, edit.json),
@@ -287,6 +292,13 @@ class Fn:
         r = self.rec.get(key)
         return (r is not None and r.kind == 1 and r.f.get('class') == 1 and not r.f.get('flags', 0) & 0x2000
                 and all(self.toks[i].op == SYM for i in self.occ.get(key, [])))
+
+    def plain_var(self, key):
+        """plain_local, or a by-value parameter (class 3) whose address is not taken (res1: opsplit on p_dt, 0x426820)"""
+        r = self.rec.get(key)
+        return self.plain_local(key) or (r is not None and r.kind == 1 and r.f.get('class') == 3 and not
+                                         r.f.get('flags', 0) & 0x2000 and all(self.toks[i].op == SYM for i in
+                                                                               self.occ.get(key, [])))
 
     def expr_text(self, lo, hi):
         st = []
@@ -1190,7 +1202,7 @@ def e11_opassign(ctx):
                 out.append(Edit('opassign', {'line': ln, 'var': nm, 'op': fn.toks[opi].op},
                                 'line %d (`%s`): `%s = %s op Y` written `%s op= Y`' % (ln, ctx.srcline(ln), nm, nm, nm),
                                 'legal' if pure_y else 'nh', ex, fn.sy))
-            elif pure_y and not reads_L(ys, opi) and fn.plain_local(L):
+            elif pure_y and not reads_L(ys, opi) and fn.plain_var(L):
                 # L = X op Y -> L = X; L op= Y
                 xb = nopragma(fn, xs, ys)
                 nb_ = lb + xb + bytes([0x32]) + tb + bytes([ASSIGN]) + line_tok(fn, b) + lb + ybytes + opa +                     bytes([ASSIGN])
@@ -3252,6 +3264,7 @@ SELFTEST = [('displaytexture.cpp', '0x4d8950', 'b7d6c1d2', {'E1'}),
             # 4/5; since that store became `continue;` (deep4) the hit is caseswap + callname (E13). E20 itself is
             # covered only by deep3-d's shape checks (notes/workers/deep3-d.md), not by this row.
             ('netsession.cpp', '0x4b1fa0', 'b70decee', {'E16'}),
+            ('slizerdisk.cpp', '0x48c540', '10eedcce', {'E26'}),      # res1: embed (x87 operand rank), 1 run
             ('spline.cpp', '0x4d1390', None, {'E11'})]      # None: HEAD's source (not landed; skipped once at 100)
 SELFTEST_QUICK = [SELFTEST[1]]
 
