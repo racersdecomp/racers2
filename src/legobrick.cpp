@@ -36,8 +36,7 @@ const float g_unk0x53145c = 7.0f;
 // 0x5314b4 (1/3) is the linker-folded literal shared with joystick.cpp (0x4ed250): written as a literal in both.
 // GLOBAL: LEGORACERS2 0x5314b8
 const float g_unk0x5314b8 = 8000.0f;
-// GLOBAL: LEGORACERS2 0x531560
-extern const float g_unk0x531560 = 1.3f; // also read by worldrain.cpp (0x46b4d0)
+// 0x531560 (1.3) is the linker-folded literal shared with worldrain.cpp (0x46b4d0): written as a literal in both (G92).
 // GLOBAL: LEGORACERS2 0x531564
 const float g_unk0x531564 = 360.0f;
 // GLOBAL: LEGORACERS2 0x531568
@@ -723,8 +722,8 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		Vector offset;
 		offset.m_y = t * 1.5f;
 		float angle = (c_pi * g_unk0x530c58) * (t * g_unk0x531564);
-		offset.m_x = BrickCos(angle) * g_unk0x531560 * t;
-		offset.m_z = BrickSin(angle) * g_unk0x531560 * t;
+		offset.m_x = (BrickCos(angle) * 1.3f) * t;
+		offset.m_z = (BrickSin(angle) * 1.3f) * t;
 		float half = angle * t * 0.5f;
 		Quaternion spin;
 		*(Vector*) &spin = sVec3C(0.0f, BrickSin(half), 0.0f);
