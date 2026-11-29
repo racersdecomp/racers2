@@ -1,4 +1,5 @@
 #include "speedconv.h"
+#include "descinit.h"
 #include "racestart.h"
 #include "gamestatics.h"
 #include "cheatinput.h"
@@ -786,11 +787,8 @@ struct sGmCameraDescC : public sGmCameraDesc {
 	sGmCameraDescC(const sObjectDescHeader& p_head, const sViewport& p_view, const Quaternion& p_rot, const Vector& p_pos)
 	{
 		*(sObjectDescHeader*) m_head = p_head;
+		*(sViewport*) m_viewport = p_view;
 		m_rot = p_rot;
-		m_viewport[0] = p_view.m_x;
-		m_viewport[1] = p_view.m_y;
-		m_viewport[2] = p_view.m_width;
-		m_viewport[3] = p_view.m_height;
 		m_pos = p_pos;
 	}
 
@@ -805,7 +803,7 @@ struct sGmCameraDescC : public sGmCameraDesc {
 void cGameManager::CreateCamera(int p_index, const sViewport& p_viewport, int p_a, int p_flag)
 {
 	sObjectDescHeader head(0, String24("NoName"), String24(g_unk0x553888));
-	sGmCameraDescC desc(head, p_viewport, sQuatC(0.0f, 0.0f, 0.0f, 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
+	sGmCameraDescC desc(head, p_viewport, sDescQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
 	desc.SetCamera(p_index);
 	desc.SetB3(0);
 	desc.SetB4(0);

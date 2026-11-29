@@ -84,7 +84,7 @@ void cBodypartManager::InitialiseObject()
 		char* end = buffer + size - 1;
 		int count = 0;
 		unsigned int kind;
-		while (cursor < end && (kind = FUN_0045dcb0(&cursor, end)) != 3) {
+		while (cursor < end && (kind = FUN_0045dcb0(cursor, end)) != 3) {
 			if (kind == 0) {
 				count++;
 			}
@@ -130,7 +130,7 @@ void cBodypartManager::InitialiseObject()
 		int i;
 		for (i = 0; i < count; i++) {
 			int store = 0;
-			FUN_0045de20(&cursor, end, word, 1, 1, 1);
+			FUN_0045de20(cursor, end, word, 1, 1, 1);
 			if (list == 0) {
 				int len = strlen(word);
 				if (strcmp(word + len - 5, "store") == 0) {

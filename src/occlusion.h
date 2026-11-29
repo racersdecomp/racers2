@@ -33,7 +33,7 @@ struct cOcclusionGridInfo {
 struct sOcclusionRow {
 	unsigned char* m_cells;    // 0x00
 	unsigned char m_level;     // 0x04
-	unsigned char m_log2Width; // 0x05
+	char m_log2Width;          // 0x05 signed: 0x4d4a50 loads it with movsx
 	short m_unk0x06;           // 0x06
 };
 
