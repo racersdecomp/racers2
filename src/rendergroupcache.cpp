@@ -658,16 +658,17 @@ void cRenderer::FUN_004be5b0(cObject* p_object)
 // FUNCTION: LEGORACERS2 0x4be5e0
 void cRenderer::FUN_004be5e0(cObject* p_object)
 {
+	int i = 0;
 	sSimpleList* list = m_unk0x4c4;
 	int count = list->m_count;
-	for (int i = 0; i < count; i++) {
+	for (; i < count; i++) {
 		if (*(cObject**) (list->m_elemSize * i + list->m_data) == p_object) {
 			list->m_count--;
 			if (i < list->m_count) {
 				int size = list->m_elemSize;
 				int bytes = (list->m_count - i) * size;
 				char* dst = size * i + list->m_data;
-				char* src = dst + size;
+				char* src = size * i + list->m_data + size;
 				if (bytes > 0) {
 					do {
 						*dst = *src;
