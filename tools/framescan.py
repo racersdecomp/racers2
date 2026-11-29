@@ -20,6 +20,12 @@ prologue frame size of both sides (keptdead.frame) and the referenced stack slot
     SMALLER   our frame is larger: we spill / keep an object the original does not have, or the original shares
               slots (block scope of an address-taken local, dead parameter slot: slotorder `--add/--drop`)
     PARAM     same local area, but the two sides reference different PARAMETER slots (sharing with a dead parameter)
+    PERM      same frame size and the same set of slots (reference count, width), at other offsets: packing order only
+              (list order ties, size classes, sharing). These are the pure frame rows: run slotorder --orig on them
+    ORDER     same frame size and parameter slots, but the per-slot reference counts differ: slots swapped (the frame
+              list is sorted by SIZE first: same-type objects that sit together below a smaller-count object are one
+              ARRAY in the original, 0x4f0730 `Vector axis[3]`), or a value spilled on one side only. Rows above
+              ~93% are usually pure slot rows; lower ones are register rows with a frame symptom
     idx       a side indexes the stack with a register (local array): holes there are not reliable
 Limits: final-code references only (frame-time counts need slotorder on the unit); functions that set up the frame
 with something other than `sub esp, N` / `push ecx` report frame 0 and are skipped unless --all.
@@ -63,6 +69,12 @@ def has_index(pe, data, lo, hi):
     except Exception:
         pass
     return False
+
+
+def sig(slots, ebp):
+    """Local slots as (offset, references, widest access): equal on both sides when only registers differ."""
+    top = -4 if ebp else 0
+    return sorted((o, v[0], v[1]) for o, v in slots.items() if o < top)
 
 
 def params(slots, ebp):
@@ -132,12 +144,16 @@ def main():
             kind = 'SMALLER'
         elif [p[0] for p in po_] != [p[0] for p in pr_]:
             kind = 'PARAM'
+        elif sig(so_, ebp_o) != sig(sr_, ebp_r):
+            # PERM: the same slots (reference count, width) at other offsets = packing order only
+            same = sorted(x[1:] for x in sig(so_, ebp_o)) == sorted(x[1:] for x in sig(sr_, ebp_r))
+            kind = 'PERM' if same else 'ORDER'
         if not kind and not a.all:
             continue
         if (fo == 0 or fr == 0) and fo != fr and not a.all:
             pass
         rows.append((kind or '-', -e['matching'], addr, e['name'], fo, fr, ho, hr, idx, addr in claimed))
-    order = {'AGG': 0, 'SMALLER': 1, 'BIGGER': 2, 'PARAM': 3, '-': 4}
+    order = {'AGG': 0, 'SMALLER': 1, 'BIGGER': 2, 'PARAM': 3, 'PERM': 4, 'ORDER': 5, '-': 6}
     rows.sort(key=lambda r: (order[r[0]], r[1]))
     if a.top:
         rows = rows[:a.top]
