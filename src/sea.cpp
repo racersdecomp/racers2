@@ -302,12 +302,12 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 
 	Vector pos;
 	pos.m_y = m_unk0x230 + m_desc.m_level;
+	pos.m_z = p_cell->m_pos.m_z;
 	int addVertices = grid->m_vertices;
 	int addIndices = grid->m_indices;
 	sSeaUv cellUv = *(sSeaUv*) &p_cell->m_u;
 	Vector step;
 	step.m_x = p_cell->m_size.m_x * grid->m_stepX;
-	pos.m_z = p_cell->m_pos.m_z;
 	int columns = grid->m_columns;
 	step.m_y = p_cell->m_size.m_z * grid->m_stepY;
 	cellUv.m_u += m_unk0x238;
