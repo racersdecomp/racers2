@@ -84,7 +84,7 @@ void cBodypartManager::InitialiseObject()
 		char* end = buffer + size - 1;
 		int count = 0;
 		unsigned int kind;
-		while (cursor < end && (kind = FUN_0045dcb0(&cursor, end)) != 3) {
+		while (cursor < end && (kind = FUN_0045dcb0(cursor, end)) != 3) {
 			if (kind == 0) {
 				count++;
 			}

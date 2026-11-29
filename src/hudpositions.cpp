@@ -90,7 +90,7 @@ void cHUDPositions::ReadHUDPositionsFromFile(sFileName* p_name)
 	while (cursor < end) {
 		char* lineStart = cursor;
 
-		if (FUN_0045dcb0(&cursor, end) == 0) {
+		if (FUN_0045dcb0(cursor, end) == 0) {
 			int count = 0;
 			char token[0x100];
 
