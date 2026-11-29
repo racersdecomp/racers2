@@ -97,6 +97,8 @@ function (a full saved c2replay set whose IL is the winning edit, ref.obj regene
 solved.tsv (one row per function tried), stats.tsv (per kind: tried / c2 ok / changed / gains / 100s).
 """
 import argparse
+import time as _t0mod
+T0 = _t0mod.time()     # process start: --max-seconds counts from here (scorer start-up included)
 import hashlib
 import json
 import os
@@ -2666,16 +2668,33 @@ class Solver:
         self.pool = Pool(os.path.join(self.out, 'work'), a.jobs)
         self.stats = {}
         self.units = {}
+        self.deadline = T0 + a.max_seconds if getattr(a, 'max_seconds', 0) else None
+
+    def expired(self):
+        return self.deadline is not None and time.time() > self.deadline
 
     def unit(self, unit, src):
         tag = os.path.basename(unit) + ('.' + hashlib.sha1(open(src, 'rb').read()).hexdigest()[:8] if src else '')
         if tag not in self.units:
             d = os.path.join(self.out, 'sets', tag)
-            if not os.path.exists(os.path.join(d, 'meta.json')):
-                try:
+            have = os.path.exists(os.path.join(d, 'meta.json'))
+            try:
+                if not have:
                     C.capture(unit, src, out=d, quiet=True)
-                except SystemExit as e:
-                    raise RuntimeError('capture failed: %s' % str(e)[:300])
+                elif not src and not os.environ.get('LR2_ILSOLVE_REUSE'):
+                    # tools30: a capture is one cl compile (~2 s) but the source may have changed since the set
+                    # was written: recapture beside it; keep the old set (and the run caches keyed by its IL hash)
+                    # when the IL is identical, else replace it
+                    nd = d + '.new'
+                    C.capture(unit, src, out=nd, quiet=True)
+                    if json.load(open(os.path.join(nd, 'meta.json')))['sha'] == json.load(
+                            open(os.path.join(d, 'meta.json')))['sha']:
+                        shutil.rmtree(nd, ignore_errors=True)
+                    else:
+                        shutil.rmtree(d, ignore_errors=True)
+                        os.replace(nd, d)
+            except SystemExit as e:
+                raise RuntimeError('capture failed: %s' % str(e)[:300])
             self.units[tag] = UnitCtx(d)
         return self.units[tag]
 
@@ -2744,8 +2763,36 @@ class Solver:
         # level states: (score, path[list of Edit], ex, sy, fresh)
         frontier = [(base, [], ex0, sy0, U.F.fresh)]
         lock = threading.Lock()
+        # run cache (deep15): a killed call resumes instead of restarting; key = edited IL + unit set
+        cdir = os.environ.get('LR2_ILSOLVE_CACHE') or os.path.join(self.out, 'cache')
+        os.makedirs(cdir, exist_ok=True)
+        ilh = hashlib.sha1(json.dumps(json.load(open(os.path.join(U.d, 'meta.json')))['sha'], sort_keys=True)
+                           .encode()).hexdigest()[:10]
+        cpath = os.path.join(cdir, '%s.%s.%s.tsv' % (fnaddr, os.path.basename(U.d), ilh))
+        cache = {}
+        if os.path.exists(cpath):
+            for ln in open(cpath):
+                p_ = ln.rstrip('\n').split('\t')
+                if len(p_) == 4:
+                    rc_ = int(p_[1]) if p_[1].lstrip('-').isdigit() else p_[1]
+                    ch_ = None if p_[2] == 'None' else p_[2] == 'True'
+                    cache[p_[0]] = (rc_, ch_, None if p_[3] == 'None' else float(p_[3]))
+        cfile = open(cpath, 'a')
 
         def run_one(job):
+            path, e = job
+            ck = ekey(e)
+            if ck in cache:
+                rc_, ch_, s_ = cache[ck]
+                return job, rc_, ch_, s_
+            r = run_one_(job)
+            with lock:
+                cache[ck] = r[1:]
+                cfile.write('%s\t%s\t%s\t%s\n' % (ck, r[1], r[2], r[3]))
+                cfile.flush()
+            return r
+
+        def run_one_(job):
             path, e = job
             if e.files is not None:
                 files = e.files
@@ -2786,6 +2833,8 @@ class Solver:
             stop = threading.Event()
 
             def guarded(job):
+                if self.expired():
+                    return job, 'skip', None, None
                 # after a hit, still run the remaining symbol / value edits of this level (a more natural 100
                 # may be among them), skip the rest
                 if stop.is_set() and KPRI.get(job[1].kind, 9) > 1:
@@ -2815,6 +2864,9 @@ class Solver:
                     if ok:
                         results.append((s, full, e, bool(changed)))
             logf.flush()
+            if self.expired():
+                res['partial'] = True       # resume: rerun the same command, finished runs replay from the cache
+                break
             results.sort(key=lambda r: (-r[0], len(r[1])))
             if results and results[0][0] > res['best'] + 1e-9:
                 res['best'] = results[0][0]
@@ -2872,6 +2924,9 @@ class Solver:
             frontier = [(r[0], r[1], r[2].ex, r[2].sy, r[2].fresh) for r in nxt + div + same]
             if not frontier:
                 break
+        if res.get('partial'):
+            res['secs'] = time.time() - t0
+            return res
         if not res['hit'] and res.get('hits_before'):
             # the deeper look found nothing cleaner (or ran out of budget): keep the best earlier hit
             res['hit'] = res['best_path'] = res['hits_before'][0][1]
@@ -3043,6 +3098,11 @@ def run_specs(a, specs, solved_name='solved.tsv'):
                         f.write('%s\t%s\t\t\tFAILED\t\t0\t\t%r\n' % (addr, spec.split(':')[0], e))
                     continue
             results.append(res)
+            if res.get('partial'):
+                print('%s %s PARTIAL after %d runs (%.0fs, --max-seconds): rerun the same command to resume '
+                      '(finished runs replay from the cache)' % (addr, res['unit'], res['runs'], res['secs']))
+                sys.stdout.flush()
+                break
             row = fmt_row(res)
             with open(sp, 'a') as f:
                 f.write(row + '\n')
@@ -3175,6 +3235,9 @@ def main():
                          'whatever its score')
     ap.add_argument('--slack', type=float, default=0.0, help='next level: states scoring >= base - slack')
     ap.add_argument('--budget', type=int, default=2500)
+    ap.add_argument('--max-seconds', type=float, default=0,
+                    help='stop cleanly after this many wall seconds (includes ~60 s start-up); the function is left '
+                         'unfinished (no solved.tsv row) and the same command resumes from the run cache')
     ap.add_argument('--kinds', default='', help='subset of: ' + ','.join(ORDER + ['keyshift']))
     ap.add_argument('--out', default=HERE)
     ap.add_argument('--save-best', action='store_true', help='write targets/<addr> for the best partial gain too (fe1)')

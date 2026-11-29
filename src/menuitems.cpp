@@ -731,7 +731,8 @@ int cSlider::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 			return 0;
 		}
 		if (diff < 0.0f) {
-			diff = m_shown - m_speed;
+			float speed = m_speed;
+			diff = m_shown - speed;
 		}
 		else {
 			diff = m_speed + m_shown;

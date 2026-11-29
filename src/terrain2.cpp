@@ -997,10 +997,10 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					}
 
 					sTerrainPoint* point = tile->m_mip[3].m_data + tile->m_mip[3].m_width * zi + xi;
-					int x = tile->m_originX + xi * 8;
+					indexCount = tile->m_originX + xi * 8;
 					int z = tile->m_originY + zi * 8;
 					Vector pos;
-					GetVertexPos(x, z, point->m_height, &pos);
+					GetVertexPos(indexCount, z, point->m_height, &pos);
 					vb->VTable0x78(&pos);
 					Vector normal;
 					normal.m_x = (float) point->m_unk0x02 * 127.0f;
@@ -1009,7 +1009,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 					normal.FUN_004a4c80();
 					vb->VTable0x80(&normal);
 					float uv[2];
-					uv[0] = (float) x / m_width;
+					uv[0] = (float) indexCount / m_width;
 					uv[1] = (float) z / m_height;
 					vb->VTable0x90(0, uv);
 				} else {

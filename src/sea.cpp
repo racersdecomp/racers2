@@ -233,10 +233,7 @@ void cSea::VTable0x34(int p_a)
 		sSeaCell* cell = m_unk0x1b4;
 		for (int i = 0; i < m_unk0x1c8; i++, cell++) {
 			unsigned int hidden = 0xffffffff;
-			if ((cell->m_flags & 0x20) == 0) {
-				RenderGrid(cell);
-			}
-			else {
+			if (cell->m_flags & 0x20) {
 				for (int j = 0; j < 4; j++) {
 					hidden &= shell->GetTerrainGridVisibility((j & 1) + cell->m_tileX, (j >> 1) + cell->m_tileY);
 				}
@@ -244,6 +241,9 @@ void cSea::VTable0x34(int p_a)
 				if ((hidden & 6) == 0) {
 					RenderGrid(cell);
 				}
+			}
+			else {
+				RenderGrid(cell);
 			}
 		}
 	}
@@ -653,7 +653,8 @@ void cSea::CreateRequiredGrids()
 			}
 
 			sSeaVec2 corner1 = start;
-			tile = m_unk0x248->GetGridInfo(0, m_unk0x248->m_tilesY - 2);
+			int rows = m_unk0x248->m_tilesY;
+			tile = m_unk0x248->GetGridInfo(0, rows - 2);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			start.m_x = start.m_x - twoWidth;
 			start.m_z = size.m_z * 3.0f + start.m_z;
@@ -692,7 +693,8 @@ void cSea::CreateRequiredGrids()
 				cells++;
 			}
 
-			tile = m_unk0x248->GetGridInfo(m_unk0x248->m_tilesX - 2, 0);
+			int cols = m_unk0x248->m_tilesX;
+			tile = m_unk0x248->GetGridInfo(cols - 2, 0);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			start.m_x = size.m_x * 3.0f + start.m_x;
 			start.m_z = start.m_z - twoDepth;

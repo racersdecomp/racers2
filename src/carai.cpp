@@ -221,13 +221,13 @@ void cCarAIObject::VTable0x50()
 	v += f;
 	m_unk0x254 = v;
 	m_unk0x2c8 = 0;
-	m_unk0x2c0 = 10000.0f;
 	m_unk0x278 = sVec3C(0.0f, 0.0f, 1.0f);
 	F(int, 0x1f8) = m_unk0x2a8;
+	m_unk0x2c0 = 10000.0f;
 	m_unk0x2b0 = 1;
 	F(int, 0x2ac) = 0;
-	m_unk0x2cc = 0.0f;
 	m_unk0x2ec = sVec3C(0.0f, 0.0f, 0.0f);
+	m_unk0x2cc = 0.0f;
 	m_unk0x26c = 1;
 	m_unk0x2a4 = 1;
 	F(float, 0x2d8) = 0.0f;
