@@ -413,7 +413,8 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 		cSoundVoice* charge2 = m_charge;
 		if (m_time < 4.0f) {
 			charge2->VTable0x1c(m_time * 0.125f + 0.5f);
-			m_fire->VTable0x1c(m_time * 0.125f + 0.5f);
+			float t = m_time * 0.125f; // oa1: the original names this product (one fp-pseudo entry, schedwhy PSEUDO-ORIG)
+			m_fire->VTable0x1c(t + 0.5f);
 		}
 		else {
 			charge2->VTable0x1c(1.0f);

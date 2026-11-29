@@ -213,6 +213,10 @@ void cCharacterBuilderManager::Initialise(int p_font)
 	sOverlaySpriteDesc spriteDesc;
 	*(sColor*) &spriteDesc.m_mat.m_color = sColor(0xff, 0xff, 0xff, 0xff);
 	spriteDesc.m_rect[0] = sVec2(0.0f, 0.0f);
+	// oa1: the original stores m_mode and m_unk0x44 after the other constructor zeros: they are set again here
+	// (c2 drops the constructor's dead stores).
+	spriteDesc.m_mode = 0;
+	spriteDesc.m_unk0x44 = 0;
 	spriteDesc.m_mat.m_texture = -1;
 	spriteDesc.m_rect[1] = sVec2(0.25f, c_unk0x5326b8 * 0.25f);
 	m_unk0x275c = g_overlayManager.GetOverlay(&spriteDesc);
