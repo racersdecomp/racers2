@@ -1073,7 +1073,7 @@ void cDisplay::FUN_004eb9d0(cTerrain2* p_terrain, float* p_out, const float* p_p
 				}
 
 				int dx = cx1 - cx0;
-				int needed = ((cz1 - cz0) + 1) * (dx + 1) + vertexCount;
+				int needed = ((cz1 - cz0) + 1) * ((cx1 - cx0) + 1) + vertexCount;
 
 				if (needed <= capacity) {
 					float* vertex = source->VTable0x54(vertexCount);
