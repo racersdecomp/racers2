@@ -7,6 +7,7 @@
 #include "gmglobals.h"
 #include "carbuilderentry.h"
 #include "inputstate.h"
+#include "brickcreation.h"
 
 // Parts of the "Game Manager" object (g_unk0x5543f8, a cObject built at 0x406fa0 in the unit
 // before this one) and of the structures it contains that the unit at 0x40a870 - 0x40b3e0
@@ -170,22 +171,9 @@ struct cCarLockData {
 	unsigned int m_flags; // 0x00
 };
 
-// A slot of the Game Manager's table at 0xa7c (stride 0x2f4).
-// SIZE 0x2f4
-// 0x14 byte element of the slot tables (36 per table: the vector constructor iterator is called
-// with size 0x14, count 0x24); its empty constructor is the shared 0x409190.
-// SIZE 0x14
-struct sGmUnk0x24 {
-	sGmUnk0x24();
 
-	char m_unk0x00[0x14];
-};
-
-struct sGmSlot {
-	int m_unk0x00;              // 0x00
-	char m_unk0x04[0x20];
-	sGmUnk0x24 m_unk0x24[0x24]; // 0x24 (the constructor is the vector constructor iterator)
-};
+// The 40 garage cars at 0xa7c (PS2 sGameData::GarageCars, sBrickCreationWrapper[40]).
+typedef sBrickCreationWrapper sGmSlot;
 
 // Four ints cleared by an inline constructor (one in each sGmView at 0x324, two at 0x809c).
 // SIZE 0x10
@@ -204,14 +192,19 @@ struct sGmInt4 {
 	int m_unk0x0c; // 0x0c
 };
 
-// Eight records of 0x344 bytes at 0x8138 (the player slots of sGameState, terrain.h).
+// Eight records of 0x344 bytes at 0x8138 (the player slots of sGameState, terrain.h): PS2
+// sRaceData::RacerData, sInitRacerData[8] (ps2_types: same layout).
 // SIZE 0x344
 struct sGmView {
-	char m_unk0x00[0x44];
-	sGmUnk0x24 m_unk0x44[0x24]; // 0x44
-	char m_unk0x314[0x10];
-	sGmInt4 m_unk0x324;       // 0x324
-	char m_unk0x334[0x10];
+	int m_unk0x00[8];                // 0x00 RacerID .. ForceFeedback
+	sBrickCreationWrapper m_bricks;  // 0x20
+	Vector m_seatPos;                // 0x314
+	void* m_wheelData;               // 0x320
+	sGmInt4 m_unk0x324;              // 0x324 Character (sCharacterInfo)
+	int m_male;                      // 0x334
+	float m_wheelUpgrade;            // 0x338
+	float m_shieldUpgrade;           // 0x33c
+	float m_engineUpgrade;           // 0x340
 };
 
 // Pointer members typed with the names of branch w/g46's gamemgr.h (the superset of this header,
@@ -252,19 +245,14 @@ class cUnk0x496120;
 class cGmPlayerObj;
 struct sViewport;
 
-// A table of 25 wide slots (g46: built with the vector constructor iterator).
-// SIZE 0x258
-struct sWideSlotTable {
-	sWideSlot m_slots[25];
-};
-
-// The three 25-slot tables at 0x374: one sub-object (0x406fa0 keeps its address as the base of all
-// three; the first is built by an inline loop, the others by the vector constructor iterator).
+// The best times at 0x374 (PS2 cBestTimes: BestLapTimes, BestRaceTimes, BestBonusTimes, sBestTime[25]
+// each). Its implicit constructor builds the arrays: the first inline (the element ctor expanded in a
+// loop), the other two through the vector constructor iterator (inline budget, vc6_inlining.md p6/p8).
 // SIZE 0x708
 struct sWideSlots {
 	sWideSlot m_unk0x000[25]; // 0x000
-	sWideSlotTable m_unk0x258[1]; // 0x258
-	sWideSlotTable m_unk0x4b0[1]; // 0x4b0
+	sWideSlot m_unk0x258[25]; // 0x258
+	sWideSlot m_unk0x4b0[25]; // 0x4b0
 };
 
 // The Game Manager object (0x5543f8, gmglobals.h): a cObject (name "Game Manager", built from its
