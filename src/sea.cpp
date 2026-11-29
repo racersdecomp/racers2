@@ -233,10 +233,7 @@ void cSea::VTable0x34(int p_a)
 		sSeaCell* cell = m_unk0x1b4;
 		for (int i = 0; i < m_unk0x1c8; i++, cell++) {
 			unsigned int hidden = 0xffffffff;
-			if ((cell->m_flags & 0x20) == 0) {
-				RenderGrid(cell);
-			}
-			else {
+			if (cell->m_flags & 0x20) {
 				for (int j = 0; j < 4; j++) {
 					hidden &= shell->GetTerrainGridVisibility((j & 1) + cell->m_tileX, (j >> 1) + cell->m_tileY);
 				}
@@ -244,6 +241,9 @@ void cSea::VTable0x34(int p_a)
 				if ((hidden & 6) == 0) {
 					RenderGrid(cell);
 				}
+			}
+			else {
+				RenderGrid(cell);
 			}
 		}
 	}

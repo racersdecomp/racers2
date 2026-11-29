@@ -354,9 +354,12 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 		p_sample->GetPointer(&source);
 
 		int index = 0;
+		int row;
+		int height;
+		int col;
 
-		for (int row = 0; row < m_rows; row++) {
-			for (int col = 0; col < m_cols; col++, index++) {
+		for (row = 0; row < m_rows; row++) {
+			for (col = 0; col < m_cols; col++, index++) {
 				if (m_sysTextures[index]->LockRect(0, &locked, NULL, 0) != 0) {
 					return E_FAIL;
 				}
@@ -367,7 +370,7 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 
 				int width = m_width - m_tileWidth * col < m_tileWidth ? m_width - m_tileWidth * col : m_tileWidth;
 
-				int height = m_height - m_tileHeight * row;
+				height = m_height - m_tileHeight * row;
 				if (!(height < m_tileHeight)) {
 					height = m_tileHeight;
 				}
@@ -468,31 +471,32 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 			float scaleY = (float) (int) m_desc.Height / (float) m_height;
 			float top = 0.0f;
 
-			for (int tileRow = 0; tileRow < m_rows; tileRow++) {
-				int tileHeight = m_tileHeight;
-				int bottomRow = m_rows - tileRow - 1;
-				int remainingHeight = m_height - bottomRow * tileHeight;
+			for (col = 0; col < m_rows; col++) {
 				float left = 0.0f;
+				int tileHeight = m_tileHeight;
+				bytesPerPixel = m_rows - col - 1;
+				height = m_height - bytesPerPixel * tileHeight;
 				float vFraction;
 
-				if (remainingHeight < tileHeight) {
-					vFraction = (float) remainingHeight / (float) tileHeight;
+				if (height < tileHeight) {
+					vFraction = (float) height / (float) tileHeight;
 				}
 				else {
 					vFraction = 1.0f;
 				}
 
-				float quadHeight = (float) tileHeight * vFraction * scaleY;
+				float quadHeight = (float) tileHeight * vFraction;
+				quadHeight *= scaleY;
 
-				int base = bottomRow * m_cols;
+				int base = (m_rows - col - 1) * m_cols;
 
 				for (int tileCol = 0; tileCol < m_cols; tileCol++) {
 					int tileWidth = m_tileWidth;
-					int remainingWidth = m_width - tileWidth * tileCol;
+					row = m_width - tileWidth * tileCol;
 					float uFraction;
 
-					if (remainingWidth < tileWidth) {
-						uFraction = (float) remainingWidth / (float) tileWidth;
+					if (row < tileWidth) {
+						uFraction = (float) row / (float) tileWidth;
 					}
 					else {
 						uFraction = 1.0f;
@@ -504,8 +508,8 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 					m_vertices[2].m_x = left;
 					m_vertices[0].m_x = left;
 					m_vertices[1].m_y = top;
-					m_vertices[3].m_y = bottom;
 					m_vertices[0].m_y = top;
+					m_vertices[3].m_y = bottom;
 					m_vertices[2].m_y = bottom;
 					m_vertices[2].m_tu = 0.0f;
 					m_vertices[0].m_tu = 0.0f;
@@ -521,7 +525,7 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 					device->SetTexture(0, m_textures[base + tileCol]);
 					device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, m_vertices, sizeof(sMovieVertex));
 
-					left = right;
+					left += (float) tileWidth * uFraction * scaleX;
 				}
 
 				top = quadHeight + top;
@@ -536,7 +540,7 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 		int n = 0;
 		if (m_numTextures > 0) {
 			do {
-				device->UpdateTexture(sysTextures[0], sysTextures[8]);
+				g_display.m_device->UpdateTexture(sysTextures[0], sysTextures[8]);
 				n++;
 				sysTextures++;
 			} while (n < m_numTextures);

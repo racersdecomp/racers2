@@ -270,12 +270,12 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	for (n = 0; n < m_numGlyphs; n++) {
 		// Indexed: the original's column offset is VC6's strength-reduced n * cell width * bytes (LS1).
 		unsigned char* src = base + n * p_cellWidth * bytes;
-		int first = FUN_004c3460(surf.m_bpp & 0xff, src, 1, p_cellWidth - 1, image.m_width, image.m_height - 1);
-		if (first == -1) {
+		top = FUN_004c3460(surf.m_bpp & 0xff, src, 1, p_cellWidth - 1, image.m_width, image.m_height - 1);
+		if (top == -1) {
 			break;
 		}
 		int last = FUN_004c3460(surf.m_bpp & 0xff, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth - 1, image.m_width, image.m_height - 1);
-		int glyphW = p_cellWidth - last - 1 - first;
+		int glyphW = p_cellWidth - last - 1 - top;
 		int cellW = glyphW + 3;
 		if (maxCell < cellW) {
 			maxCell = cellW;
@@ -301,7 +301,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 
 		int h2 = cellH - 2;
 		for (int k = 0; k < h2; k++) {
-			unsigned char* from = src + (image.m_width * (lastRow - k) + first) * bytes;
+			unsigned char* from = src + (image.m_width * (lastRow - k) + top) * bytes;
 			unsigned char* to = bitmap + (((cursorY + 1 + k) * TextureSize + cursorX + 1) * bytes);
 			MemCopy(to, from, (cellW - 2) * bytes);
 		}

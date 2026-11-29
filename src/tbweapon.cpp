@@ -333,7 +333,8 @@ int cWeaponThunderBall::VTable0x18(float p_time)
 	}
 
 	if (m_phase == 2 && !(buttons & 8)) {
-		if (m_time >= 1.0f) {
+		float time = m_time;
+		if (time >= 1.0f) {
 			m_drop->VTable0x34();
 			m_phase = 1;
 		}

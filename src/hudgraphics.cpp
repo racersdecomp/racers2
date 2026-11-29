@@ -876,9 +876,9 @@ void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 		TextureInfo[187].m_tex = tex;
 		FUN_inline_SpriteUv(TextureInfo, 187, 0.48820314f, 0.5117969f, 0.5039844f, 0.49601564f);
 		if (p_mode == 1) {
+			TextureInfo[188].m_uv[0].m_y = 0.9961719f;
 			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Red.tga", 0, -1, 1, 1);
 			TextureInfo[188].m_tex = tex;
-			TextureInfo[188].m_uv[0].m_y = 0.9961719f;
 			TextureInfo[188].m_uv[1].m_x = 0.48835936f;
 			TextureInfo[188].m_uv[0].m_x = 0.003828125f;
 			TextureInfo[188].m_uv[1].m_y = 0.5116406f;
@@ -1077,9 +1077,9 @@ void cOverlayTextureManager::LoadSecondaryBackGroundTextures()
 		const char* colours[4] = {"Blue", "Red", "Yellow", "Orange"};
 		for (int c = 0; c < 4; c++) {
 			sprintf(name.m_name, "Game Data\\Frontend\\Background\\%s\\Back%s1.tga", "PC", colours[c]);
-			int len = strlen(name.m_name);
+			char* digit = &name.m_name[strlen(name.m_name) - 5]; // the '1' before ".tga"
 			for (int i = 0; i < 4; i++) {
-				name.m_name[len - 5] = (char) i + '1';
+				*digit = (char) i + '1';
 				TextureInfo[233 + c * 4 + i].m_tex = g_renderer->LoadTexture(name.m_name, 0, -1, 1, 1);
 				TextureInfo[233 + c * 4 + i].m_uv[0].m_x = 0.0f;
 				TextureInfo[233 + c * 4 + i].m_uv[0].m_y = 1.0f;

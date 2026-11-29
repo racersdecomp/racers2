@@ -209,10 +209,10 @@ int cLegoWheel::VTable0x20()
 	m_unk0x288 *= spin;
 	rel += m_unk0x288;
 
-	float normalPart = -(((rel.m_z * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
-	rel.m_x = normalPart * normal->m_x + rel.m_x;
-	rel.m_y = normalPart * normal->m_y + rel.m_y;
-	rel.m_z = normalPart * normal->m_z + rel.m_z;
+	float slip = -(((rel.m_z * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
+	rel.m_x = slip * normal->m_x + rel.m_x;
+	rel.m_y = slip * normal->m_y + rel.m_y;
+	rel.m_z = slip * normal->m_z + rel.m_z;
 
 	m_unk0x284 = (float) sqrt(rel.FUN_00431ef0(rel));
 	Vector& sideForce = v; // the original keeps the side force in v's slot
@@ -220,7 +220,7 @@ int cLegoWheel::VTable0x20()
 	v.m_y = 0.0f;
 	v.m_z = 0.0f;
 	float torque = 0.0f;
-	float slip = (float) sqrt(rel.FUN_00431ef0(rel));
+	slip = (float) sqrt(rel.FUN_00431ef0(rel));
 	if (slip > 0.0001f) {
 		float ground128 = FUN_inline_At<float>(car->m_unk0x1bc, 0x128);
 		float t = ((friction * f) * ground128) * car->GetSurfaceGrip();
