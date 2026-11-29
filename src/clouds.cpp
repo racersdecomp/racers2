@@ -146,29 +146,20 @@ void cClouds::ShutDownObject()
 int cClouds::VTable0x18(float p_time)
 {
 	float twice = m_desc.m_extent + m_desc.m_extent;
-	Vector* pos = &m_clouds->m_pos;
-	int i = 0;
-	if (m_total > 0) {
-		do {
-			Vector* vel = pos + 1;
-			pos->m_x = vel->m_x + pos->m_x;
-			pos->m_y = vel->m_y + pos->m_y;
-			pos->m_z = vel->m_z + pos->m_z;
-			if (-m_desc.m_extent > pos->m_x) {
-				pos->m_x = twice + pos->m_x;
-			} else if (pos->m_x > m_desc.m_extent) {
-				pos->m_x = pos->m_x - twice;
-			}
+	sCloud* cloud = m_clouds;
+	for (int i = 0; i < m_total; i++) {
+		cloud[i].m_pos += cloud[i].m_vel;
+		if (-m_desc.m_extent > cloud[i].m_pos.m_x) {
+			cloud[i].m_pos.m_x = twice + cloud[i].m_pos.m_x;
+		} else if (cloud[i].m_pos.m_x > m_desc.m_extent) {
+			cloud[i].m_pos.m_x = cloud[i].m_pos.m_x - twice;
+		}
 
-			if (-m_desc.m_extent > pos->m_z) {
-				pos->m_z = twice + pos->m_z;
-			} else if (pos->m_z > m_desc.m_extent) {
-				pos->m_z = pos->m_z - twice;
-			}
-
-			i++;
-			pos = (Vector*) ((char*) pos + sizeof(sCloud));
-		} while (i < m_total);
+		if (-m_desc.m_extent > cloud[i].m_pos.m_z) {
+			cloud[i].m_pos.m_z = twice + cloud[i].m_pos.m_z;
+		} else if (cloud[i].m_pos.m_z > m_desc.m_extent) {
+			cloud[i].m_pos.m_z = cloud[i].m_pos.m_z - twice;
+		}
 	}
 
 	return 0;
