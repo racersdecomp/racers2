@@ -30,8 +30,7 @@ static inline float TileFloat(sTerrainTile* p_tile, int p_offset)
 }
 
 // Appends one vertex at the write pointer of the batch.
-// 95.0f, a constant of an earlier unit (stubs_game.cpp) that the original loads from there.
-extern const float g_unk0x535d04;
+// 95.0f below is a float literal folded by the linker with overlay.cpp's pulse constant (0x535d04, rule G92).
 
 // One sample of a terrain tile's height grid, 8 bytes; only the height is read here.
 struct sSeaHeight {
@@ -339,7 +338,7 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 								m_unk0x240[3] = 0xff;
 							}
 							else {
-								float scaled = depth * g_unk0x535d04;
+								float scaled = depth * 95.0f;
 								int alpha = FUN_inline_FloatToInt(scaled);
 								m_unk0x240[3] = (char) alpha + 0x40;
 							}
