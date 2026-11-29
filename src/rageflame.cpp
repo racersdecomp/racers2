@@ -518,7 +518,12 @@ void cEffectFlameTrails::StartANewTrail(Vector* p_pos, Vector* p_dir, cUnk0x54* 
 
 		float len = FUN_inline_FlameLen(delta);
 		if (len > g_unk0x532f18) {
-			delta *= g_unk0x532f18 / len;
+			// The scale is assigned inside its first use (res1, rule FP-A1): the inline operator*= at the same spot
+			// gives `fld st(0); fmul [y]` for the second component, the original reads the register local.
+			float scale;
+			delta.m_x *= (scale = g_unk0x532f18 / len);
+			delta.m_y *= scale;
+			delta.m_z *= scale;
 			delta += last->m_pos;
 			point->m_pos = delta;
 			point->m_dist = g_unk0x532f18;

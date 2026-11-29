@@ -90,7 +90,9 @@ void cSecondaryBackGroundManager::Update(float p_dt)
 				}
 				else {
 					float fade = g_backdropFadeTime;
-					p_dt = (g_backdropFadeTime - m_timer) * (1.0f / fade);
+					// `x *= e` evaluates x before e on the FPU stack; `x = a * e` loads 1 / fade first (res1, FP-A2).
+					p_dt = g_backdropFadeTime - m_timer;
+					p_dt *= 1.0f / fade;
 				}
 				p_dt = p_dt * 255.0f;
 				int alpha = FUN_inline_FloatToInt(p_dt);

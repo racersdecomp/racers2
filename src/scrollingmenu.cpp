@@ -1413,7 +1413,8 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				int index = p_item->m_unk0x48;
 				if (index != -1) {
 					sCarBuilderEntry* entry = &g_unk0x570e08[index];
-					int wheel = g_unk0x554470->m_unk0x6c->FUN_00467ea0(entry->m_type);
+					cCarBuilderManager* cb = g_unk0x554470->m_unk0x6c; // match-only: names the chain load
+					int wheel = cb->FUN_00467ea0(entry->m_type);
 					if (wheel != 0) {
 						Quaternion flip;
 						*(Vector*) &flip = sVec3C(0.0f, 1.0f, 0.0f);

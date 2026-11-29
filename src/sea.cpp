@@ -654,7 +654,8 @@ void cSea::CreateRequiredGrids()
 			}
 
 			sSeaVec2 corner1 = start;
-			tile = m_unk0x248->GetGridInfo(0, m_unk0x248->m_tilesY - 2);
+			int rows = m_unk0x248->m_tilesY;
+			tile = m_unk0x248->GetGridInfo(0, rows - 2);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			start.m_x = start.m_x - twoWidth;
 			start.m_z = size.m_z * 3.0f + start.m_z;
@@ -693,7 +694,8 @@ void cSea::CreateRequiredGrids()
 				cells++;
 			}
 
-			tile = m_unk0x248->GetGridInfo(m_unk0x248->m_tilesX - 2, 0);
+			int cols = m_unk0x248->m_tilesX;
+			tile = m_unk0x248->GetGridInfo(cols - 2, 0);
 			start = sSeaVec2(tile->m_corner[0].m_pos.m_x, tile->m_corner[0].m_pos.m_z);
 			start.m_x = size.m_x * 3.0f + start.m_x;
 			start.m_z = start.m_z - twoDepth;

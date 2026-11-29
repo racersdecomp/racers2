@@ -1539,7 +1539,8 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 			bytes = p_image->m_unk0x0c >> 3;
 			unsigned char* src = FUN_inline_TgaLevel(p_image, p_level - 1) + (y << 1) * srcWidth;
 			unsigned char* dst = FUN_inline_TgaLevel(p_image, p_level) + y * width;
-			const sMipColour* palette = (const sMipColour*) p_image->m_palette;
+			void* pal = p_image->m_palette; // match-only: names the palette pointer load
+			const sMipColour* palette = (const sMipColour*) pal;
 			for (x = width; x > 0; x--) {
 				sMipColour c0 = palette[src[0]];
 				sMipColour c1 = palette[src[1]];

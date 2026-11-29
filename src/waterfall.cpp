@@ -373,7 +373,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			float hy = ext.m_y + 4.0f;
 			ext.m_z += 2.0f;
 			m_centre = min;
-			m_radius = sqrt(hy * hy + (hx * hx + ext.m_z * ext.m_z));
+			m_radius = sqrt((ext.m_y + 4.0f) * hy + (hx * hx + ext.m_z * ext.m_z)); // match-only: second hy read as the expression
 			m_centre += max;
 			vertices->VTable0x08(0);
 		}
@@ -689,8 +689,8 @@ void cWaterFall::CreateWaterDrops()
 					r = FUN_inline_DropRand(rnd);
 					float jz = (r - 1.0f) * 0.05f;
 					vel.m_z = (jz - g_fwGravity) + m_points[segment].m_dir.m_z * 0.15f;
-					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 					vel *= scale;
+					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 					node->m_unk0x10 = pos;
 					node->m_unk0x00 = vel;
 					node->m_unk0x1c = *(unsigned int*) &m_color;
