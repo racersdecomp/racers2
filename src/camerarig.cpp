@@ -85,10 +85,10 @@ struct sRigCameraDesc : public sRigCameraHead {
 
 	String24 m_splineName; // 0x34
 	String24 m_targetName; // 0x4c
-	int m_unk0x64;        // 0x64
-	int m_unk0x68;        // 0x68
-	int m_unk0x6c;        // 0x6c
-	int m_unk0x70;        // 0x70 read by the constructor, not initialised in the original
+	float m_unk0x64;      // 0x64 orientation quaternion x, y, z (float zero stores: rule CR1)
+	float m_unk0x68;      // 0x68
+	float m_unk0x6c;      // 0x6c
+	int m_unk0x70;        // 0x70 w: read by the constructor, not initialised in the original
 };
 
 // Create the camera object (a cSplineSkeleton with an empty description), mark it, get the shared
@@ -97,15 +97,17 @@ struct sRigCameraDesc : public sRigCameraHead {
 void cScriptActor::Initialise()
 {
 	sRigCameraDesc desc;
-	desc.m_unk0x64 = 0;
-	desc.m_unk0x68 = 0;
-	desc.m_unk0x6c = 0;
+	desc.m_unk0x64 = 0.0f;
+	desc.m_unk0x68 = 0.0f;
+	desc.m_unk0x6c = 0.0f;
 
 	cSplineSkeleton* camera = new cSplineSkeleton((sSplineSkeletonDesc*) &desc);
 	m_camera = (cUnk0x4d62b0*) camera;
 	camera->InitialiseObject();
 	camera->m_flags |= 0x400000;
-	((cUnk0x4d62b0*) camera)->m_unk0x9c &= ~2;
+	// Through a pointer to the field: the original reloads m_flags after this store (may-alias edge).
+	unsigned int* state = &((cUnk0x4d62b0*) camera)->m_unk0x9c;
+	*state &= ~2;
 	if ((camera->m_flags & 4) != 4) {
 		camera->m_flags |= 4;
 	}
