@@ -368,7 +368,10 @@ void cCircularThing::FUN_00412770(float p_time)
 
 			int moving;
 			float scale;
-			if (away > 0.01f) {
+			if (away <= 0.01f) {
+				moving = 0;
+			}
+			else {
 				float step = g_unk0x55e650 * p_time;
 				moving = 1;
 				if (away < FUN_inline_AbsBits(step)) {
@@ -397,9 +400,6 @@ void cCircularThing::FUN_00412770(float p_time)
 						m_angle = m_angle - (c_pi + c_pi);
 					}
 				}
-			}
-			else {
-				moving = 0;
 			}
 
 			m_PulseTimer = m_PulseTimer - p_time;
