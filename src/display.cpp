@@ -262,19 +262,18 @@ void cVertexBuffer::VTable0x84(int p_index, const void* p_src)
 // FUNCTION: LEGORACERS2 0x4ab7f0
 void cVertexBuffer::VTable0x90(int p_set, const void* p_src)
 {
-	const int* src = (const int*) p_src;
-	int* dst = (int*) (m_cursor + m_texCoordOffset);
-	dst[p_set * 2] = src[0];
-	dst[p_set * 2 + 1] = src[1];
+	// match-only: see VTable0x70
+	sVertexSource* data = (sVertexSource*) ((char*) this + 8);
+	((sVertexTexCoord*) (data->m_cursor + data->m_texCoordOffset))[p_set] = *(const sVertexTexCoord*) p_src;
 }
 
 // FUNCTION: LEGORACERS2 0x4ab820
 void cVertexBuffer::VTable0x8c(int p_index, int p_set, const void* p_src)
 {
-	const int* src = (const int*) p_src;
-	int* dst = (int*) (m_data + m_stride * p_index + m_texCoordOffset);
-	dst[p_set * 2] = src[0];
-	dst[p_set * 2 + 1] = src[1];
+	// match-only: see VTable0x70
+	sVertexSource* data = (sVertexSource*) ((char*) this + 8);
+	((sVertexTexCoord*) (data->m_data + data->m_stride * p_index + data->m_texCoordOffset))[p_set] =
+		*(const sVertexTexCoord*) p_src;
 }
 
 // 0x4ab850 returns the dword at +0x18 (shared by cVertexBuffer::VTable0x2c and
