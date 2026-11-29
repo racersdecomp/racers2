@@ -138,6 +138,11 @@ def scan(a):
         print('0x%06x  %-24s %6.2f  %-4s %5d  %4d %5d %4d %7d %5d  +0x%x %s' % (
             ad, unit[:24], sc, 'no' if imp else 'PURE', lines, cnt['SWAP-MEM'], cnt['RESIDENT'], cnt['FXCH'], cnt['SPILL-POINT'],
             other, s['off'], k[1][:70]))
+        if a.sites:
+            for s2, k2 in hit:
+                tag = 'CONST ' if any('(DATA)' in x or '(FLOAT)' in x or '(OFFSET)' in x for x in s2['O'] + s2['R']) else ''
+                print('      +0x%x %s %s%s | orig: %s | ours: %s' % (s2['off'], k2[0], tag, k2[1][:60], '; '.join(s2['O'])[:110],
+                                                                 '; '.join(s2['R'])[:110]))
         out.append('\t'.join(str(x) for x in ('0x%06x' % ad, unit, '%.2f' % sc, 'PURE' if not imp else '', lines, cnt['SWAP-MEM'],
                                               cnt['RESIDENT'], cnt['FXCH'], cnt['SPILL-POINT'], other)))
     print('%d functions with an x87 operand-order site (%d PURE)' % (len(rows), sum(1 for r in rows if not r[0])))
@@ -226,6 +231,7 @@ def main():
     ap.add_argument('--scan', action='store_true')
     ap.add_argument('--all-sites', action='store_true', help='--scan: also rows that only have FXCH / SPILL-POINT sites')
     ap.add_argument('--tsv')
+    ap.add_argument('--sites', action='store_true', help='--scan: print every order site (CONST = a global / literal operand)')
     ap.add_argument('--min', type=float, default=0.0)
     ap.add_argument('--unit')
     ap.add_argument('--src')
