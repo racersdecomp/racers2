@@ -53,9 +53,10 @@ void FUN_004bb210()
 		unsigned short windowWidth = FUN_004b4b80(g_unk0x67a4a0.m_view);
 		unsigned short windowHeight = FUN_004b4bb0(g_unk0x67a4a0.m_view);
 		x0 = (windowWidth - client.right) / 2;
-		y0 = windowHeight - client.bottom - x0;
+		int bottom = client.bottom;
+		y0 = windowHeight - bottom - x0;
 		x1 = client.right - x0;
-		y1 = y0 + client.bottom;
+		y1 = y0 + bottom;
 		int originX = FUN_004b4be0(g_unk0x67a4a0.m_view) & 0xffff;
 		rect.left = originX + client.left;
 		rect.right = (unsigned short) FUN_004b4be0(g_unk0x67a4a0.m_view) + client.right;
@@ -97,15 +98,14 @@ void FUN_004bb210()
 
 	BITMAPFILEHEADER fileHeader;
 	BITMAPINFOHEADER infoHeader;
-	int height = y1 - y0;
 	fileHeader.bfType = 0x4d42;
-	fileHeader.bfSize = (x1 * 3 - x0 * 3) * height + 0x36;
+	fileHeader.bfSize = (x1 * 3 - x0 * 3) * (y1 - y0) + 0x36;
 	fileHeader.bfReserved1 = 0;
 	fileHeader.bfReserved2 = 0;
 	fileHeader.bfOffBits = 0x36;
 	infoHeader.biSize = 0x28;
 	infoHeader.biWidth = width;
-	infoHeader.biHeight = height;
+	infoHeader.biHeight = y1 - y0;
 	infoHeader.biPlanes = 1;
 	infoHeader.biBitCount = 24;
 	infoHeader.biCompression = 0;
