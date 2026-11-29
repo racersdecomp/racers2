@@ -660,18 +660,19 @@ int cTextBox::FUN_00438ac0(const wchar_t* p_text, const wchar_t** p_out)
 		const char* c = *code;
 		int length = 0;
 		const wchar_t* t = p_text;
-		for (;;) {
-			if (*c == 0) {
-				int player = m_player;
-				char* data = (char*) gpGameData;
-				*p_out = FUN_00415570((sCtlConfig*) (data + player * 0xac + 0xb4), index);
-				return length;
-			}
+		int match = 1;
+		while (*c != 0) {
 			length++;
-			wchar_t w = *t++;
-			if ((int) *c++ != (int) w) {
+			if (*c++ != *t++) {
+				match = 0;
 				break;
 			}
+		}
+		if (match) {
+			int player = m_player;
+			char* data = (char*) gpGameData;
+			*p_out = ((cControllerConfig*) g_unk0x554470)->FUN_00415570((sCtlConfig*) (data + player * 0xac + 0xb4), index);
+			return length;
 		}
 		code++;
 		index++;
