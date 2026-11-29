@@ -442,6 +442,7 @@ void cWeaponSlizer::Render()
 	sSlizerVertex* v = m_unk0x10a4;
 	sSlizerTrail* trail = m_unk0x2a4;
 	for (i = 0; i < 0x40; i++, v++, trail++) {
+		sSlizerVecPair* q = v->m_unk0x10;
 		if (trail->m_unk0x34 > 0.0f) {
 			unsigned char c = (unsigned char) (int) (trail->m_unk0x34 * 255.0f);
 			unsigned char bytes[4];
@@ -450,17 +451,17 @@ void cWeaponSlizer::Render()
 			bytes[2] = c;
 			bytes[3] = c;
 			unsigned int colour = *(unsigned int*) bytes;
-			v->m_unk0x10[0].m_unk0x00 = trail->m_unk0x0c;
-			v->m_unk0x10[1].m_unk0x00 = trail->m_unk0x18;
-			v->m_unk0x10[0].m_unk0x0c = colour;
-			v->m_unk0x10[1].m_unk0x0c = colour;
-			int prevIndex = i == 0 ? 0x3f : i - 1;
+			q[0].m_unk0x00 = trail->m_unk0x0c;
+			q[1].m_unk0x00 = trail->m_unk0x18;
+			q[0].m_unk0x0c = colour;
+			q[1].m_unk0x0c = colour;
+			int prevIndex = i != 0 ? i - 1 : 0x3f;
 			sSlizerTrail* prev = &m_unk0x2a4[prevIndex];
 			if (prev->m_unk0x34 == 0.0f || prevIndex == m_unk0x2ca4) {
-				v->m_unk0x10[2].m_unk0x00 = trail->m_unk0x0c;
-				v->m_unk0x10[3].m_unk0x00 = trail->m_unk0x18;
-				v->m_unk0x10[2].m_unk0x0c = colour;
-				v->m_unk0x10[3].m_unk0x0c = colour;
+				q[2].m_unk0x00 = trail->m_unk0x0c;
+				q[3].m_unk0x00 = trail->m_unk0x18;
+				q[2].m_unk0x0c = colour;
+				q[3].m_unk0x0c = colour;
 			} else {
 				unsigned char c2 = (unsigned char) (int) (trail->m_unk0x34 * 255.0f);
 				unsigned char bytes2[4];
@@ -469,12 +470,12 @@ void cWeaponSlizer::Render()
 				bytes2[2] = c2;
 				bytes2[3] = c2;
 				unsigned int colour2 = *(unsigned int*) bytes2;
-				v->m_unk0x10[2].m_unk0x00 = prev->m_unk0x0c;
-				v->m_unk0x10[3].m_unk0x00 = prev->m_unk0x18;
-				v->m_unk0x10[2].m_unk0x0c = colour2;
-				v->m_unk0x10[3].m_unk0x0c = colour2;
+				q[2].m_unk0x00 = prev->m_unk0x0c;
+				q[3].m_unk0x00 = prev->m_unk0x18;
+				q[2].m_unk0x0c = colour2;
+				q[3].m_unk0x0c = colour2;
 			}
-			int key = g_renderer->FUN_004bdf00(&v->m_unk0x10[0].m_unk0x00);
+			int key = g_renderer->FUN_004bdf00(&q[0].m_unk0x00);
 			g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) v, key);
 		}
 	}

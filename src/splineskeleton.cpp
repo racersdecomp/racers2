@@ -100,13 +100,12 @@ void cSplineSkeleton::FUN_004d65a0()
 // The moved object's body (the sub-object at 0x58), read through m_target at each use.
 #define SKEL_BODY(o) ((cUnk0x54*) ((char*) (o) + 0x58))
 
-// A rotation that turns p_from towards p_to (inline constructor: identity, then the look-at helper).
+// The identity rotation (inline constructor); the caller then aims it with CreateLineOfSightOri.
 struct sQuatLook : public Quaternion {
-	sQuatLook(const Vector& p_from, const Vector& p_to, const Vector& p_up)
+	sQuatLook()
 	{
 		*(Vector*) this = sVec3Init(0.0f, 0.0f, 0.0f);
 		m_w = 1.0f;
-		CreateLineOfSightOri(p_from, p_to, p_up, 0);
 	}
 };
 
@@ -166,7 +165,9 @@ int cSplineSkeleton::VTable0x18(float p_time)
 	Vector tangent;
 	m_spline->GetDirection(&tangent, segment, fraction);
 
-	sQuatLook rot(tangent, sVec3Init(0.0f, 0.0f, 0.0f), up);
+	sQuatLook rot;
+	sVec3Init origin(0.0f, 0.0f, 0.0f);
+	rot.CreateLineOfSightOri(tangent, origin, up, 0);
 
 	Vector offset = *(Vector*) &m_unk0xa0;
 	offset.m_x = offset.m_x + *(float*) &m_unk0xac;

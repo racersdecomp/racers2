@@ -599,10 +599,11 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 		device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), info.m_unk0x04);
 	}
 	if (!(p_call->m_flags & 4)) {
-		if (p_call->m_tex.m_mask & 8) {
+		unsigned int mask = p_call->m_tex.m_mask;
+		if (mask & 8) {
 			FUN_004de990(p_call);
 		}
-		sMaterial* material = m_materialList.FUN_004e24c0(p_call->m_tex.m_mask);
+		sMaterial* material = m_materialList.FUN_004e24c0(mask);
 		int count = material->m_numPasses;
 		if (count > 0) {
 			sRenderPass* pass = material->m_passes;
@@ -2390,10 +2391,9 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 		FUN_inline_TexSet()->m_entries[0].m_index = prim2->m_texture0;
 		FUN_inline_TexSet()->m_entries[1].m_index = prim2->m_texture1;
 		FUN_inline_TexSet()->m_entries[1].m_id = prim2->m_unk0x10;
-		pass = 1;
-		while (m_materialList.FUN_004e1e20(FUN_inline_TexSet()->FUN_inline_Set(), pass - 1) == 1) {
+		pass = 0;
+		while (m_materialList.FUN_004e1e20(FUN_inline_TexSet()->FUN_inline_Set(), pass++) == 1) {
 			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sScreenVertex2));
-			pass++;
 		}
 		break;
 	}

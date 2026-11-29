@@ -1380,9 +1380,9 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 // FUNCTION: LEGORACERS2 0x4d5be0
 inline sVec3Cross* sVec3Cross::FUN_004d5be0(const Vector* p_a, const Vector* p_b)
 {
-	const Vector* b = p_b; // match-only: the first term reads p_b itself, the rest the copy (IL paramcopy+dupread, il2)
+	const Vector* b = p_b; // match-only: the first terms of x and y read p_b itself, the rest the copy (IL paramcopy+dupread, il2, deep19)
 	float x = p_b->m_z * p_a->m_y - b->m_y * p_a->m_z;
-	float y = b->m_x * p_a->m_z - p_a->m_x * b->m_z;
+	float y = p_b->m_x * p_a->m_z - p_a->m_x * b->m_z;
 	m_z = p_a->m_x * b->m_y - b->m_x * p_a->m_y;
 	m_x = x;
 	m_y = y;

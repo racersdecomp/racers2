@@ -145,16 +145,19 @@ void FUN_0045de20(char** p_pos, char* p_end, char* p_out, int p_keepBlanks, int 
 		else if (FUN_0045dda0(c)) {
 			started = 1;
 			p_out[n] = c;
-			n++;
+			n++;  // match-only: the original shares the tail below; this copy gives c2 the original register colouring (pri1)
+			*p_pos = *p_pos + 1;
+			continue;
 		}
 		*p_pos = *p_pos + 1;
 	}
 
 	p_out[n] = 0;
 	if (p_trim) {
-		while (n > 0 && FUN_inline_IsBlank(p_out[n - 1])) {
-			n--;
-			p_out[n] = 0;
+		int len = n;  // match-only: SPLIT lever (PRI-S1), lowers n's register priority
+		while (len > 0 && FUN_inline_IsBlank(p_out[len - 1])) {
+			len--;
+			p_out[len] = 0;
 		}
 	}
 }
