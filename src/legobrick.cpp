@@ -267,7 +267,8 @@ void cCarBrickManager::InitialiseObject()
 					cLegoCarBrick* brick = new cLegoCarBrick((sGeneralMobileDesc*) &s_desc);
 					*bricks = brick;
 					brick->m_flags |= 0x400000;
-					cModel* model = unique->GetUniqueModel(entry->m_brickId, 0);
+					int brickId = entry->m_brickId;
+					cModel* model = unique->GetUniqueModel(brickId, 0);
 					brick->m_unk0x48->m_unk0x08 = model;
 					if (g_renderer->VTable0x190() == 1) {
 						model->SetShadowable(1, 0, 1);

@@ -367,35 +367,34 @@ void cAIController::FUN_00453a60(float p_time)
 		float lat = FUN_inline_AIDot(perp, fwd);
 		float w0 = quad->m_width0;
 		float w1 = quad->m_width1;
-		float ratio;
 		if (lat >= 0.0f) {
 			if (m_forward != 0) {
-				ratio = lat / w0;
+				dot = lat / w0;
 			}
 			else {
-				ratio = lat / w1;
+				dot = lat / w1;
 			}
 
-			steer = steer + (ratio - g_unk0x0500 * ratio);
+			steer = steer + (dot - g_unk0x0500 * dot);
 		}
 		else {
 			lat = -lat;
 			if (m_forward != 0) {
-				ratio = lat / w1;
+				dot = lat / w1;
 			}
 			else {
-				ratio = lat / w0;
+				dot = lat / w0;
 			}
 
-			steer = steer - (ratio - g_unk0x0500 * ratio);
+			steer = steer - (dot - g_unk0x0500 * dot);
 		}
 
-		if (lat < g_unk0x9000 && ratio > g_unk0x0600 && m_speed > g_unk15) {
+		if (lat < g_unk0x9000 && dot > g_unk0x0600 && m_speed > g_unk15) {
 			m_input.m_flags |= 2;
 			steer = (m_unk0x244 + 1.0f) * steer;
 			m_unk0x2a8 = p_time + m_unk0x2a8;
 		}
-		else if (ratio > 1.0f) {
+		else if (dot > 1.0f) {
 			m_input.m_flags &= 0xfe;
 			steer = (m_unk0x244 + 1.0f) * steer;
 			m_unk0x2a8 = p_time + m_unk0x2a8;
