@@ -96,7 +96,7 @@ public:
 		return &m_grid[p_level][(p_y << (m_log2Width - p_level)) + p_x];
 	}
 	int SetViewpoint(cCamera* p_camera);
-	int FUN_004d3e10(int p_x, int p_y);
+	int GetGridCluster(int p_x, int p_y);
 	void SetupVisibleGridList(Vector* p_pos);
 	int GetOcclusionLink(Vector* p_pos, float p_radius, unsigned char* p_out);
 	unsigned int GetTerrainGridVisibility(int p_x, int p_y);

@@ -192,7 +192,7 @@ public:
 
 extern unsigned int g_unk0x579140;
 int InitialiseEngine();  // set up the display (not decompiled)
-void FUN_004f6360(); // shut down the display
+void ShutDownEngine(); // shut down the display
 
 extern float g_unk0x5790d0; // frame time
 extern float g_unk0x5790d4; // frame time step (stubs.cpp)

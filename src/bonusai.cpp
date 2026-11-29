@@ -410,7 +410,7 @@ void cBonusAIObject::VTable0x60()
 		car->m_unk0x1bc->VTable0x60((Vector*) &rot, 0);
 		car->m_body.VTable0x20(&pos);
 		car->m_body.VTable0x24(&rot);
-		car->VTable0x54(g_unk0x5790d0 * 4.0f);
+		car->DamageChassis(g_unk0x5790d0 * 4.0f);
 	}
 
 	m_unk0x260 = 1;

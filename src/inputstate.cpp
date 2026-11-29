@@ -24,14 +24,14 @@ static const float c_pi = 3.1415927f;
 // Key / button codes (probably DirectInput scan codes: 0xcb left, 0xcd right, 0xc8 up, 0xd0 down,
 // 0x1c enter, 0x01 escape, 0x50 / 0x48 / 0x4b / 0x4d keypad) followed by a second table.
 // GLOBAL: LEGORACERS2 0x5305e0
-const int g_inputKeysA[11] = { 0xcb, 0xcd, 0xc8, 0xd0, 0x1c, 0x1, 0x50, 0x48, 0x4b, 0x4d, 0x1 };
+const int SecKeyboardMappings[11] = { 0xcb, 0xcd, 0xc8, 0xd0, 0x1c, 0x1, 0x50, 0x48, 0x4b, 0x4d, 0x1 };
 
 // GLOBAL: LEGORACERS2 0x53060c
 const int g_inputKeysB[9] = { 0x0, 0x4, 0x5, 0x2, 0x6, 0x7, 0x8, 0x1, 0x3 };
 
 // Enable the devices that exist (the first two joysticks, the keyboard; the mouse is always) and
 // give each its controller record and its default bindings: joystick = stick axes plus the buttons
-// of g_inputKeysB, keyboard = the arrow keys, enter, escape and keypad keys of g_inputKeysA,
+// of g_inputKeysB, keyboard = the arrow keys, enter, escape and keypad keys of SecKeyboardMappings,
 // mouse = two axes and 12 buttons.
 // FUNCTION: LEGORACERS2 0x42af70
 void cSecondaryControls::Initialise()
@@ -91,12 +91,12 @@ void cSecondaryControls::Initialise()
 					if (j < 4) {
 						binding.m_target = (j & 1) ? 2 : 1;
 						binding.m_targetIndex = ((unsigned int) j >> 1) & 1;
-						binding.m_inputIndex = g_inputKeysA[j];
+						binding.m_inputIndex = SecKeyboardMappings[j];
 					}
 					else {
 						binding.m_target = 3;
 						binding.m_targetIndex = j - 4;
-						binding.m_inputIndex = g_inputKeysA[j];
+						binding.m_inputIndex = SecKeyboardMappings[j];
 					}
 					gpControlInterface->AddNewMapping(game, 2, &binding);
 				}
@@ -182,7 +182,7 @@ int cSecondaryControls::AnyControllerActivity()
 }
 
 // FUNCTION: LEGORACERS2 0x42b300
-int cSecondaryControls::FUN_0042b300()
+int cSecondaryControls::KeyboardPauseButtonPressed()
 {
 	if (!IsControllerActive(2)) {
 		return 0;
@@ -212,7 +212,7 @@ int cSecondaryControls::FUN_0042b370(eDeviceType p_set)
 	const int* table = g_inputKeysB;
 	int n = 6;
 	if (p_set == tKeyboard) {
-		table = g_inputKeysA;
+		table = SecKeyboardMappings;
 		n = 10;
 	}
 	return table[n];

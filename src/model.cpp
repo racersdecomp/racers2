@@ -287,7 +287,7 @@ int sModelCacheEntry::FUN_004a7900(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4a79a0
-void sModelCacheEntry::FUN_004a79a0(cModel* p_model, const char* p_name)
+void sModelCacheEntry::StoreNewRecord(cModel* p_model, const char* p_name)
 {
 	m_model = p_model;
 	strcpy(m_name, p_name);
@@ -295,7 +295,7 @@ void sModelCacheEntry::FUN_004a79a0(cModel* p_model, const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4a79e0
-cModel* cModelCache::FUN_004a79e0(const char* p_name)
+cModel* cModelCache::GetLoadedModelPointer(const char* p_name)
 {
 	for (unsigned int i = 0; i < m_count; i++) {
 		if (!m_entries[i].m_model) {
@@ -311,7 +311,7 @@ cModel* cModelCache::FUN_004a79e0(const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4a7a30
-void cModelCache::FUN_004a7a30(cModel* p_model, const char* p_name)
+void cModelCache::StoreNewModel(cModel* p_model, const char* p_name)
 {
 	unsigned int i;
 	for (i = 0; i < 0x200; i++) {
@@ -320,7 +320,7 @@ void cModelCache::FUN_004a7a30(cModel* p_model, const char* p_name)
 		}
 	}
 
-	m_entries[i].FUN_004a79a0(p_model, p_name);
+	m_entries[i].StoreNewRecord(p_model, p_name);
 	m_count++;
 }
 
@@ -351,7 +351,7 @@ int cModelCache::DeleteModel(cModel* p_model)
 }
 
 // FUNCTION: LEGORACERS2 0x4a7b20
-void cModelCache::FUN_004a7b20(cModel* p_model)
+void cModelCache::AddNewReference(cModel* p_model)
 {
 	unsigned int i;
 	for (i = 0; i < m_count; i++) {
@@ -434,7 +434,7 @@ cRenderGroup::~cRenderGroup()
 }
 
 // FUNCTION: LEGORACERS2 0x4a7d00
-void cModel::FUN_004a7d00(cUnk0x4fa8f0* p_data, unsigned int p_size)
+void cModel::ResetCollData(cUnk0x4fa8f0* p_data, unsigned int p_size)
 {
 	if (m_unk0x40) {
 		FUN_004b9890(&m_unk0x40);
@@ -453,8 +453,8 @@ inline int FUN_inline_ReadChunkHeader(cFile* p_file, int* p_tag, unsigned int* p
 cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, int p_unk)
 {
 	cModel* model;
-	if (!p_unique && (model = ModelTracker.FUN_004a79e0(p_name)) != 0) {
-		ModelTracker.FUN_004a7b20(model);
+	if (!p_unique && (model = ModelTracker.GetLoadedModelPointer(p_name)) != 0) {
+		ModelTracker.AddNewReference(model);
 		return model;
 	}
 
@@ -557,7 +557,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 	}
 
 	if (!p_unique) {
-		ModelTracker.FUN_004a7a30(model, p_name);
+		ModelTracker.StoreNewModel(model, p_name);
 	}
 
 	return model;
@@ -566,7 +566,7 @@ cModel* cModel::FUN_004a7d40(const char* p_name, int p_collision, int p_unique, 
 // FUNCTION: LEGORACERS2 0x4a80c0
 int cModel::ReadCollisionData(cFile* p_file, int p_tag, unsigned int p_size)
 {
-	FUN_004a7d00(0, 0);
+	ResetCollData(0, 0);
 	if (p_tag != 0x444c4f43) {
 		return 0;
 	}

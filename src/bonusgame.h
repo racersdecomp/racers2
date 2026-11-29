@@ -105,10 +105,10 @@ public:
 	virtual void VTable0x88();               // 0x497ee0
 	virtual void VTable0x8c();               // 0x498120
 
-	void FUN_00497280();
+	void CheckForNewRecordTime();
 	int StateIntro(float p_time);
 	int StatePressWhenReady(float p_time);
-	int FUN_00497780();
+	int UpdateScoreHUDItems();
 	void PrepareEndState(int p_a);
 	int StateEndPause(float p_time);
 	int StateOutro(float p_time);

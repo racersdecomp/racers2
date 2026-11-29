@@ -107,18 +107,18 @@ void cCollisionObject::Disable()
 }
 
 // FUNCTION: LEGORACERS2 0x4d8150
-void cCollisionObject::FUN_004d8150()
+void cCollisionObject::GetPosition()
 {
 	m_unk0x3c.FUN_004fb710();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
-			m_children[i]->FUN_004d8150();
+			m_children[i]->GetPosition();
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4d8190
-int cCollisionShell::FUN_004d8190(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out)
+int cCollisionShell::RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out)
 {
 	return m_unk0x04.RayIntersect(p_start, p_dir, p_out);
 }
@@ -136,7 +136,7 @@ int cCollisionObject::RayIntersect(const Vector* p_start, const Vector* p_dir, s
 
 	int result;
 
-	if (!m_model->FUN_004d8190(&start, &dir, p_out)) {
+	if (!m_model->RayIntersect(&start, &dir, p_out)) {
 		result = 0;
 	}
 	else {
@@ -299,7 +299,7 @@ void cCollisionObject::SetupAsRay(const Vector* p_pos, const Vector* p_axis, flo
 
 	if (FUN_inline_IsLinked(this)) {
 		Disable();
-		FUN_004d8150();
+		GetPosition();
 	}
 
 	FUN_inline_SetFixed(this);

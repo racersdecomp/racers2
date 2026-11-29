@@ -12,20 +12,20 @@ scInfoList::scInfoList(scNodeBuffer* p_pool) : scListPtr(p_pool, 0)
 }
 
 // FUNCTION: LEGORACERS2 0x4f5160
-int scInfoList::FUN_004f5160(scPartitionerInfo* p_item)
+int scInfoList::AddInfo(scPartitionerInfo* p_item)
 {
 	return IndexOf(scListPtr::Add((int) p_item));
 }
 
 // FUNCTION: LEGORACERS2 0x4f5180
-int scInfoList::FUN_004f5180(scPartitionerInfo* p_item)
+int scInfoList::Remove(scPartitionerInfo* p_item)
 {
-	Remove((int) p_item);
+	scListPtr::Remove((int) p_item);
 	return -1;
 }
 
 // FUNCTION: LEGORACERS2 0x4f5190
-scPartitionerInfo* scInfoList::FUN_004f5190(int p_index)
+scPartitionerInfo* scInfoList::BuildObjectList(int p_index)
 {
 	return (scPartitionerInfo*) GetData(p_index);
 }
@@ -33,7 +33,7 @@ scPartitionerInfo* scInfoList::FUN_004f5190(int p_index)
 // FUNCTION: LEGORACERS2 0x4f51a0
 cCollisionObject* scInfoList::FUN_004f51a0(int p_index)
 {
-	return FUN_004f5190(p_index)->m_body;
+	return BuildObjectList(p_index)->m_body;
 }
 
 // FUNCTION: LEGORACERS2 0x4f51b0
@@ -48,7 +48,7 @@ scPartitioner::scPartitioner(int p_a, Vector* p_b, float p_c, int p_poolSize, in
 // FUNCTION: LEGORACERS2 0x4f5260
 int scPartitioner::FUN_004f5260(scPartitionerInfo* p_item)
 {
-	int handle = m_unk0x08->FUN_004f5160(p_item);
+	int handle = m_unk0x08->AddInfo(p_item);
 	if (handle != -1) {
 		m_unk0x00->Add(p_item);
 	}
@@ -59,7 +59,7 @@ int scPartitioner::FUN_004f5260(scPartitionerInfo* p_item)
 // FUNCTION: LEGORACERS2 0x4f5290
 int scPartitioner::AddMobile(scPartitionerInfo* p_item)
 {
-	int handle = m_unk0x08->FUN_004f5160(p_item);
+	int handle = m_unk0x08->AddInfo(p_item);
 	if (handle != -1) {
 		scPartitionerMobile* other = m_unk0x04;
 		other->m_x.Add(p_item);
@@ -73,7 +73,7 @@ int scPartitioner::AddMobile(scPartitionerInfo* p_item)
 int scPartitioner::FUN_004f52d0(scPartitionerInfo* p_item)
 {
 	m_unk0x00->Remove(p_item);
-	return m_unk0x08->FUN_004f5180(p_item);
+	return m_unk0x08->Remove(p_item);
 }
 
 // FUNCTION: LEGORACERS2 0x4f52f0
@@ -89,7 +89,7 @@ int scPartitioner::FUN_004f52f0(scPartitionerInfo* p_item)
 		other->m_z.RemoveEntry(p_item->m_nodeZ);
 	}
 
-	return m_unk0x08->FUN_004f5180(p_item);
+	return m_unk0x08->Remove(p_item);
 }
 
 // FUNCTION: LEGORACERS2 0x4f5330

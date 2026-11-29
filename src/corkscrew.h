@@ -141,7 +141,7 @@ public:
 	virtual void VTable0x5c();       // 0x484750
 	virtual void VTable0x60();       // 0x484960
 
-	void FUN_00485160(Vector* p_pos, int p_flag);
+	void AddFurrow(Vector* p_pos, int p_flag);
 	void StopFurrow();
 	void FUN_00485270();
 	void UpdateEngineEffect();

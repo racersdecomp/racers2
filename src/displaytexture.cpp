@@ -1407,7 +1407,7 @@ flags:
 	for (i = 1; i < image.m_levels; i++) {
 		FUN_004dac90(i, (cTGABitmap*) &image);
 	}
-	((cTGABitmap*) &image)->FUN_004f5a10(path);
+	((cTGABitmap*) &image)->LoadHeader(path);
 	for (i = strlen(path); i > 0; i--) {
 		if (path[i] == '.') {
 			break;
@@ -1415,7 +1415,7 @@ flags:
 	}
 	strcpy(&path[i], ".NOMIP");
 	image.m_levels = 1;
-	((cTGABitmap*) &image)->FUN_004f5a10(path);
+	((cTGABitmap*) &image)->LoadHeader(path);
 	((cTGABitmap*) &image)->~cTGABitmap();
 	return 1;
 }
@@ -1697,7 +1697,7 @@ int cDisplay::VTable0x0dc(const char* p_name, cTGABitmap* p_image)
 		}
 	}
 
-	((cTGABitmap*) &image)->FUN_004f5a10(p_name);
+	((cTGABitmap*) &image)->LoadHeader(p_name);
 	((cTGABitmap*) &image)->~cTGABitmap();
 	return 1;
 }

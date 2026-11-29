@@ -46,7 +46,7 @@ void Fatal(const char* p_format, ...)
 void FUN_004ab310(const char* p_message, int p_fatal)
 {
 	if (UserFunc_GetFileSysMode() != 3) {
-		FUN_004ab370();
+		InitialiseErrorFile();
 		cFile file(g_unk0x549cb4, 3, NULL);
 		file.Write(p_message, strlen(p_message));
 		file.Write("\r\n", 2);
@@ -54,7 +54,7 @@ void FUN_004ab310(const char* p_message, int p_fatal)
 }
 
 // FUNCTION: LEGORACERS2 0x4ab370
-void FUN_004ab370()
+void InitialiseErrorFile()
 {
 	if (!g_debugFileCleared) {
 		cFile file(g_unk0x549cb4, 1, NULL);

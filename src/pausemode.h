@@ -25,12 +25,12 @@ class cPauseMode : public cObject {
 public:
 	cPauseMode(const sObjectDescHeader& p_desc);
 
-	void FUN_004bb740(cPauseModeController* p_listener); // set the listener
-	void FUN_004bb750(cPauseModeController* p_listener); // clear the listener (argument unused)
+	void RegisterPMController(cPauseModeController* p_listener); // set the listener
+	void UnregisterPMController(cPauseModeController* p_listener); // clear the listener (argument unused)
 	void FUN_004bb760(int p_a);                   // request pause
 	void FUN_004bb780(int p_a);                   // request unpause
-	void FUN_004bb7a0();                          // pause now
-	void FUN_004bb7f0();                          // unpause now
+	void ProcessPause();                          // pause now
+	void ProcessUnpause();                          // unpause now
 	void UpdatePauseMode();                          // per-frame update
 	void FUN_004bb8f0(float p_delay);             // start a timer running out after p_delay seconds
 	int FUN_004bb910();                           // timer still running
