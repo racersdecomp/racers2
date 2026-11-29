@@ -561,11 +561,8 @@ void cWeaponNemesis::Render()
 		else {
 			pos = *GetPos();
 		}
-		// GLOBAL: LEGORACERS2 0x575268
 		static sTorCentres WhorlCentreLevels;
-		// GLOBAL: LEGORACERS2 0x574a28
 		static sTorRings WhorlPoints;
-		// GLOBAL: LEGORACERS2 0x5744e0
 		static sTorWhisps CirclePoints;
 		float ratio = m_unk0x1a4 / g_unk0x533844;
 		if (ratio > 1.0f) {
