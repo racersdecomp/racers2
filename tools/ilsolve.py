@@ -207,6 +207,12 @@ class Fn:
         if i < 0:
             return None
         op = self.toks[i].op
+        if op == 0x28 and self.toks[i].keys() and self.toks[i].keys()[0][2] == 0:
+            # fx6: `symaddr k0` = the index add of `&v[j]` (base, scaled index): binary, not a leaf (deep3-d)
+            r = self.sub_start(i - 1)
+            if r is None or r == 0:
+                return None
+            return self.sub_start(r - 1)
         if op in LEAF:
             return i
         if op in UNARY:
@@ -310,7 +316,11 @@ class Fn:
             t = self.toks[k]
             op = t.op
             try:
-                if op in (0x26, 0x28):
+                if op == 0x28 and t.keys() and t.keys()[0][2] == 0:
+                    y = st.pop()
+                    x = st.pop()
+                    st.append(('v', '(%s + %s)' % (x[1], y[1])))
+                elif op in (0x26, 0x28):
                     nm = self.name(t.keys()[0][2])
                     st.append(('a', nm) if op == 0x26 else ('v', '&' + nm))
                 elif op == 0x33:
@@ -2793,6 +2803,85 @@ ORDER.insert(1, 'lmerge')
 KPRI['keyswap'] = 4     # changes code often, gained on no order row (deep3-d passes 1/2): after the structural kinds
 
 
+def e30_unnameall(ctx):
+    """E30 unnameall (fx2 LP4 / fx6): a local defined once by a pure expression and read 2+ times is removed and its
+    expression written at EVERY read (E4 does one read, E7 keeps the local). TWINS (locals with the same name and
+    the same defining expression text, e.g. one per loop) are also removed together in one edit, and all candidates
+    of the function at once: each twin alone can score below the base (0x403bf0)."""
+    fn = ctx.fn
+    out = []
+    cand = {}
+    for key in list(fn.occ):
+        if not fn.plain_local(key):
+            continue
+        d = fn.simple_def(key)
+        if d is None:
+            continue
+        s0, sb, elo, ehi, a = d
+        reads = [i for i in fn.occ[key] if i != sb]
+        if len(reads) < 2 or not fn.pure(elo, ehi) or not all(fn.is_read(i) for i in reads):
+            continue
+        if ehi - elo == 1 and fn.toks[elo].op == 0x33:
+            continue        # a constant
+        tconv = fn.ex[fn.toks[ehi].off + 1:fn.toks[ehi].end]
+        if any(fn.ex[fn.toks[i + 1].off + 1:fn.toks[i + 1].end] != tconv for i in reads):
+            continue
+        ekeys = set(p[2] for kk in range(elo, ehi) for p in fn.toks[kk].keys())
+        cls = 'legal'
+        for i in reads:
+            if region_check(fn, a + 1, i, ekeys) != 'legal':
+                cls = 'nh'
+        ebytes = fn.ex[fn.toks[elo].off:fn.toks[ehi - 1].end]
+        repl = {(sb, a + 1): b''}
+        for i in reads:
+            repl[(i, i + 2)] = ebytes
+        cand[key] = (repl, cls, fn.rec[key].f['name'], fn.expr_text(elo, ehi), fn.line(sb), len(reads))
+
+    def make(keys, what):
+        repl = {}
+        for k in keys:
+            repl.update(cand[k][0])
+        try:
+            ex = rebuild_ex(fn, repl)
+        except IL.FormatError:
+            return                  # one local's expression reads another of the group
+        sy = fn.sy
+        for k in sorted(keys, key=lambda k: -fn.rec[k].off):
+            r = fn.rec[k]
+            sy = sy[:r.off] + sy[r.end:]
+        cls = 'legal' if all(cand[k][1] == 'legal' for k in keys) else 'nh'
+        desc = '; '.join('%s (line %d, `%s`) = %s at its %d reads' % (
+            cand[k][2], cand[k][4], ctx.srcline(cand[k][4]), cand[k][3], cand[k][5]) for k in keys)
+        out.append(Edit('unnameall', {'locals': [cand[k][2] for k in keys], 'lines': [cand[k][4] for k in keys],
+                                      'line': cand[keys[0]][4], 'group': what},
+                        '%s removed, the expression written at every read: %s' % (
+                            'local' if len(keys) == 1 else '%d locals (%s)' % (len(keys), what), desc), cls, ex, sy))
+    order = sorted(cand, key=lambda k: cand[k][4])
+    twins, byname = {}, {}
+    for k in order:
+        make([k], 'single')
+        twins.setdefault((cand[k][2], cand[k][3]), []).append(k)
+        byname.setdefault(cand[k][2], []).append(k)
+    done = []
+    for ks in twins.values():
+        if len(ks) > 1:
+            make(ks, 'twins')
+            done.append(ks)
+    for ks in byname.values():
+        if len(ks) > 1 and ks not in done:
+            make(ks, 'same name')
+            done.append(ks)
+    if len(order) > 1 and order not in done:
+        make(order, 'all')
+    return out
+
+
+KINDS['unnameall'] = e30_unnameall
+KIND_E['unnameall'] = 'E30'
+KPRI['unnameall'] = 1
+ORDER.insert(ORDER.index('unname') + 1, 'unnameall')
+
+
 # ============================================================================================ unit / runner
 class UnitCtx:
     def __init__(self, d):
@@ -2853,11 +2942,17 @@ class Pool:
                 self.made.add((i, d))
         return dst
 
-    def run(self, d, files, tag):
+    def run(self, d, files, tag, dec=None):
+        """dec = an ildec.Dec: run c2 under the reglog logger and return its decision measure in place of the log"""
         i = self.free.get()
         try:
             w = self.copy(i, d)
-            rc, obj, log, wd = C.run(w, files=files, tag=tag, timeout=120)
+            if dec is not None:
+                import ildec
+                ildec.patch_set(w)
+                rc, obj, log, wd = dec.run(w, files=files, tag=tag)
+            else:
+                rc, obj, log, wd = C.run(w, files=files, tag=tag, timeout=120)
             keep = None
             if rc == 0 and obj:
                 keep = os.path.join(self.root, 'w%d' % i, 'last.obj')
@@ -2875,6 +2970,8 @@ class Solver:
     def __init__(self, a, sc):
         self.a, self.sc = a, sc
         self.slock = threading.Lock()
+        self.tl = threading.local()
+        self.dec = None
         self.out = a.out
         self.pool = Pool(os.path.join(self.out, 'work'), a.jobs)
         self.stats = {}
@@ -2910,7 +3007,9 @@ class Solver:
         return self.units[tag]
 
     def score_files(self, U, frec, addr, files, tag):
-        rc, obj, log, slot = self.pool.run(U.d, files, tag)
+        dec = getattr(self, 'dec', None)
+        rc, obj, log, slot = self.pool.run(U.d, files, tag, dec)
+        self.tl.dec = log if dec is not None else None        # the run's decision measure (thread-local)
         try:
             if rc != 0 or not obj:
                 return rc, None, None
@@ -2958,11 +3057,30 @@ class Solver:
         base = self.sc.score(addr, U.u.meta['unit'], os.path.join(U.d, 'ref.obj'))
         # null control: decode + splice with no edit -> same function bytes
         nfiles = U.files_for(erec, ex0, sy0, U.F.fresh)
+        decmode = getattr(a, 'score', 'bytes') == 'decisions'
+        self.dec = None
+        if decmode:
+            import ildec
+            self.dec = ildec.Dec(addr, frec.f['name'], '\n'.join(U.src_lines))
         rc, sig, s = self.score_files(U, frec, addr, nfiles, 'null')
         if rc != 0 or sig != refsig:
             raise RuntimeError('null control failed (rc %s, same %s)' % (rc, sig == refsig))
+        base_dec = self.tl.dec if decmode else None
+        if decmode and base_dec is None:
+            raise RuntimeError('decision measure failed on the unedited function (%s)' % getattr(
+                self.dec, 'last_err', 'function not in the log / listing'))
         res = {'spec': spec, 'addr': fnaddr, 'unit': U.u.meta['unit'], 'base': base, 'best': base, 'best_path': [],
                'runs': 0, 'hit': None, 'e8': [], 'erec': erec}
+        DEC = {}        # id(edit) -> decision measure
+        DBAD = 10 ** 6
+
+        def dist(e):
+            r = DEC.get(id(e))
+            return r['dist'] if r else DBAD
+        if decmode:
+            res['base_dec'] = base_dec
+            res['best_dec'] = (base_dec['dist'], base, [], base_dec)
+            print('    decisions: base %s' % ildec.fmt(base_dec))
         kinds = set(a.kinds.split(',')) if a.kinds else set(ORDER) | {'keyshift'}
         fn0 = Fn(ex0, sy0, U.u.tb, U.u)
         res['e8'] = e8_log(fn0)
@@ -2979,27 +3097,37 @@ class Solver:
         os.makedirs(cdir, exist_ok=True)
         ilh = hashlib.sha1(json.dumps(json.load(open(os.path.join(U.d, 'meta.json')))['sha'], sort_keys=True)
                            .encode()).hexdigest()[:10]
-        cpath = os.path.join(cdir, '%s.%s.%s.tsv' % (fnaddr, os.path.basename(U.d), ilh))
+        cpath = os.path.join(cdir, '%s.%s.%s%s.tsv' % (fnaddr, os.path.basename(U.d), ilh, '.dec' if decmode else ''))
         cache = {}
         if os.path.exists(cpath):
             for ln in open(cpath):
                 p_ = ln.rstrip('\n').split('\t')
-                if len(p_) == 4:
+                if len(p_) == (5 if decmode else 4):
                     rc_ = int(p_[1]) if p_[1].lstrip('-').isdigit() else p_[1]
                     ch_ = None if p_[2] == 'None' else p_[2] == 'True'
-                    cache[p_[0]] = (rc_, ch_, None if p_[3] == 'None' else float(p_[3]))
+                    cache[p_[0]] = (rc_, ch_, None if p_[3] == 'None' else float(p_[3])) + (
+                        (json.loads(p_[4]),) if decmode else ())
         cfile = open(cpath, 'a')
 
         def run_one(job):
             path, e = job
             ck = ekey(e)
             if ck in cache:
-                rc_, ch_, s_ = cache[ck]
+                rc_, ch_, s_ = cache[ck][:3]
+                if decmode and cache[ck][3]:
+                    DEC[id(e)] = cache[ck][3]
                 return job, rc_, ch_, s_
             r = run_one_(job)
             with lock:
-                cache[ck] = r[1:]
-                cfile.write('%s\t%s\t%s\t%s\n' % (ck, r[1], r[2], r[3]))
+                if decmode:
+                    dm = self.tl.dec
+                    if dm:
+                        DEC[id(e)] = dm
+                    cache[ck] = r[1:] + (dm,)
+                    cfile.write('%s\t%s\t%s\t%s\t%s\n' % (ck, r[1], r[2], r[3], json.dumps(dm)))
+                else:
+                    cache[ck] = r[1:]
+                    cfile.write('%s\t%s\t%s\t%s\n' % (ck, r[1], r[2], r[3]))
                 cfile.flush()
             return r
 
@@ -3013,6 +3141,7 @@ class Solver:
                 except Exception as x:  # pylint: disable=broad-except
                     return job, 'bad', None, None
                 files = U.files_for(erec, e.ex, e.sy, e.fresh)
+            self.tl.dec = None
             rc, sig, s = self.score_files(U, frec, addr, files, 'e')
             return job, rc, (sig != refsig) if sig is not None else None, s
 
@@ -3069,11 +3198,18 @@ class Solver:
                     st[3] += bool(ok and s > (pre or 0) + 0.005)
                     st[4] += bool(ok and s >= 99.995)
                     full = path + [(s, e)]
-                    logf.write('%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' % (
+                    dtxt = ''
+                    if decmode:
+                        dm = DEC.get(id(e))
+                        dtxt = '\t' + (ildec.fmt(dm) if dm else 'dec=?')
+                    logf.write('%s\t%d\t%s\t%s\t%s\t%s\t%s\t%s\t%s%s\n' % (
                         fnaddr, level, e.kind, e.legal, rc, changed, '' if s is None else '%.2f' % s,
-                        ' + '.join(x[1].human for x in full), json.dumps(e.params)))
+                        ' + '.join(x[1].human for x in full), json.dumps(e.params), dtxt))
                     if ok:
                         results.append((s, full, e, bool(changed)))
+                        if decmode and DEC.get(id(e)) and (dist(e), -s) < (res['best_dec'][0],
+                                                                           -(res['best_dec'][1] or 0)):
+                            res['best_dec'] = (dist(e), s, full, DEC[id(e)])
             logf.flush()
             if self.expired():
                 res['partial'] = True       # resume: rerun the same command, finished runs replay from the cache
@@ -3110,6 +3246,12 @@ class Solver:
             # plus symbol / value edits that did not change the code alone: their effect can need a second one
             # (two values named in one block, 0x42c510-like)
             nxt = [r for r in results if r[2].files is None and r[3] and r[0] >= base - a.slack][:a.beam]
+            if decmode:
+                # fx6: rank the changed states by DECISION distance (bytes break ties); a state may be byte-worse
+                # than the base as long as it is not further away in decisions (twin edits, 0x403bf0)
+                bd = base_dec['dist']
+                nxt = sorted([r for r in results if r[2].files is None and r[3] and dist(r[2]) <= bd],
+                             key=lambda r: (dist(r[2]), -r[0], len(r[1])))[:a.beam]
             pool = [r for r in results if r[2].files is None and not r[3] and KPRI.get(r[2].kind, 9) <= 2
                     and r[2].legal != 'U']
             # round robin over the edit kinds (deep2-il): one kind with many no-change edits (name) must not fill
@@ -3262,6 +3404,11 @@ def fmt_row(res):
     kinds = '+'.join(x[1].kind for x in path) or ('ALREADY-100' if res.get('already') else '-')
     human = ' + '.join(x[1].human for x in path) or '-'
     leg = '+'.join(x[1].legal for x in path) or '-'
+    if res.get('best_dec'):
+        import ildec
+        bd = res['best_dec']
+        human += ' [decisions: base %s; closest state %s at %.2f bytes: %s]' % (
+            ildec.fmt(res['base_dec']), ildec.fmt(bd[3]), bd[1] or 0, ' + '.join(x[1].human for x in bd[2]) or '-')
     return '%s\t%s\t%.2f\t%.2f\t%s\t%s\t%d\t%s\t%s' % (
         res['addr'], res['unit'], res['base'] or 0, res['best'] or 0, kinds, leg, res['runs'],
         ','.join(str(x) for x in res.get('e8') or []) or '-', human)
@@ -3447,6 +3594,10 @@ def main():
                          'whatever its score')
     ap.add_argument('--slack', type=float, default=0.0, help='next level: states scoring >= base - slack')
     ap.add_argument('--budget', type=int, default=2500)
+    ap.add_argument('--score', choices=['bytes', 'decisions'], default='bytes',
+                    help='decisions (fx6): rank the beam by tools/ildec.py decision distance (local-pass cursor events '
+                         '+ callee-saved assignments + unaligned runs), bytes only break ties and decide a hit; each '
+                         'run is c2 under the reglog logger (slower)')
     ap.add_argument('--max-seconds', type=float, default=0,
                     help='stop cleanly after this many wall seconds (includes ~60 s start-up); the function is left '
                          'unfinished (no solved.tsv row) and the same command resumes from the run cache')
