@@ -315,9 +315,9 @@ float cCarUpgradeAwards::GetUpgradeValue(int p_i)
 // FUNCTION: LEGORACERS2 0x410fc0
 cStoryManager::cStoryManager()
 {
-	m_tracked[0] = 0;
-	m_tracked[1] = 0;
-	m_tracked[2] = 0;
+	for (int i = 0; i < 3; i++) {
+		m_tracked[i] = 0;
+	}
 	m_valid = 0;
 	m_backup.m_valid = 0;
 }
