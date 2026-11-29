@@ -1186,7 +1186,8 @@ int cMaterialList::FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia)
 			sRenderState(19, 1),
 			sRenderState(20, 4),
 		};
-		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		unsigned int mask = p_desc->m_tex.m_mask; // match-only: names the value (IL edit, 92.54 -> 96.12)
+		material = FUN_004e27c0(mask);
 		material->m_numPasses = 2;
 		FUN_004e5eb0(material, 0, s_0067cdb0, 8);
 		FUN_004e5eb0(material, 1, s_0067cee8, 5);
