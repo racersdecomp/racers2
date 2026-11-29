@@ -608,11 +608,12 @@ void cCharacterBuilderManager::SetUpCamera()
 	m_unk0x2728 = FUN_inline_Unk554470()->GetCamera3D(&m_unk0x2724);
 	sDisplayOptions* d = gpDisplayChars;
 	float fw = (float) d->m_width;
+	float fwc = fw; // match-only: copy read by the x line (ilsolve copy + ilmap, deep17)
 	float fh;
 	int h = FUN_inline_Round((fh = (float) d->m_height) * k_unk0x532748);
 	int w = FUN_inline_Round(fw * k_unk0x532744);
 	int y = FUN_inline_Round(fh * k_unk0x532740);
-	int x = FUN_inline_Round(fw * k_unk0x53273c);
+	int x = FUN_inline_Round(fwc * k_unk0x53273c);
 	((cUnk0x4ba810*) m_unk0x2724)->SetDimensions(sUnk0x4ba810Rect(x, y, w, h));
 	((cUnk0x4ba810*) m_unk0x2724)->m_fov = 47.5f;
 	((cUnk0x4ba810*) m_unk0x2724)->SetCameraActive();

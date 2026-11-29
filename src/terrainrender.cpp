@@ -772,7 +772,7 @@ void cDisplay::FUN_004eb530(char** p_cursor, sMapGrid* p_mip, int p_level, int* 
 					do {
 						unsigned int flag = cell->m_flags >> 7;
 
-						if (prev != flag) {
+						if (prev != (cell->m_flags >> 7)) {
 							prev = flag;
 
 							if (prev == 0) {
