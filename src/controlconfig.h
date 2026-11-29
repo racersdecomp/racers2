@@ -141,6 +141,8 @@ public:
 	virtual int VTable0x10(int* p_out, sEdgeControlData* p_input);                    // 0x415ae0 slot 4
 	virtual void VTable0x14(const sVec2* p_a, const sVec2* p_b);                    // 0x416090 slot 5
 
+	// PS2: a member that ignores this; called on the Game Manager's +0x78 object (0x438ac0).
+	const wchar_t* FUN_00415570(sCtlConfig* p_config, int p_index); // 0x415570
 	void Begin(int p_id, sHudVec2* p_pos, int p_index, sCtlConfig* p_config, sCtlConfig* p_other,
 	                  int p_wrap);
 	void SetUpOptions();
@@ -168,7 +170,6 @@ public:
 };
 
 const wchar_t* GetUnicodeStringFromMapping(eDeviceType p_type, sCtlPair* p_binding);
-const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index);
 
 extern char g_unk0x553888[];
 extern wchar_t g_unk0x6ff400[];

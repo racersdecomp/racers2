@@ -3705,6 +3705,7 @@ def main():
     ap.add_argument('--fn')
     ap.add_argument('--edit-fn', help='edit this function body (decorated name or substring) while scoring the target, e.g. an inline the target calls')
     a = ap.parse_args()
+    a.out = os.path.abspath(a.out)    # dec1: the reglog logger (DBG_OUT) runs in another cwd: a relative --out lost every decision log
     if a.canon:
         t, r = canon(a.canon, a.fn)
         print('\n'.join(r))
