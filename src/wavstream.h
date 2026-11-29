@@ -63,7 +63,7 @@ public:
 	IDirectSoundBuffer* m_buffer; // 0x70
 	int m_bufferSize;             // 0x74
 	int m_segmentSize;            // 0x78
-	volatile LONG m_pending;      // 0x7c
+	LONG m_pending;    // 0x7c
 	HANDLE m_event;               // 0x80
 	HANDLE m_thread;              // 0x84
 	DWORD m_threadId;             // 0x88

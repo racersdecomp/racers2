@@ -395,9 +395,10 @@ static inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int
 				*dest = (wchar_t) ((number / 10) % 10) + 0x30;
 				dest++;
 			}
-			text = g_unk0x6ff400;
 			*dest = (wchar_t) (number % 10) + 0x30;
-			dest[1] = 0;
+			dest++;
+			*dest = 0;
+			text = g_unk0x6ff400;
 		}
 	}
 	return text;

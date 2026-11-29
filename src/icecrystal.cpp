@@ -446,7 +446,8 @@ void cWeaponIcespikes::ShatterSpike()
 	sIceShard* shard = m_unk0x198;
 	sIceShardDirs* dirs = g_unk0x5741c0;
 
-	for (int i = 16; i != 0; i--) {
+	int i = 16;
+	while (i != 0) {
 		shard->m_unk0x58 = dirs->m_v[0];
 		shard->m_unk0x58 += m_unk0x9e8;
 
@@ -473,6 +474,7 @@ void cWeaponIcespikes::ShatterSpike()
 
 		shard->m_unk0x70.m_x = FUN_inline_IceVelocity(g_unk0x533758, GetRandomWrapper());
 		shard->m_unk0x70.m_y = FUN_inline_IceVelocity(g_unk0x533758 + g_unk0x533758, GetRandomWrapper());
+		i--; // match-only: ilsolve for2while+movestmt (sib1); the count is stepped here in the original's IL order
 		shard->m_unk0x70.m_z = FUN_inline_IceVelocity(g_unk0x533758, GetRandomWrapper());
 		float spin = FUN_inline_IceVelocity(g_unk0x53375c, GetRandomWrapper());
 		shard->m_unk0x7c = (float) sin(spin);
