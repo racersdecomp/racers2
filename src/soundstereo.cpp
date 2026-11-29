@@ -217,8 +217,8 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 					float length = delta.FUN_004af2b0();
 
 					if (length != 0.0f) {
-						float scale = 1.0f / length;
-						delta.m_x *= scale;
+						float scale;
+						delta.m_x *= (scale = 1.0f / length);
 						delta.m_y *= scale;
 						delta.m_z *= scale;
 					}

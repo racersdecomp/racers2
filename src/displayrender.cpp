@@ -599,10 +599,11 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 		device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), info.m_unk0x04);
 	}
 	if (!(p_call->m_flags & 4)) {
-		if (p_call->m_tex.m_mask & 8) {
+		unsigned int mask = p_call->m_tex.m_mask;
+		if (mask & 8) {
 			FUN_004de990(p_call);
 		}
-		sMaterial* material = m_materialList.FUN_004e24c0(p_call->m_tex.m_mask);
+		sMaterial* material = m_materialList.FUN_004e24c0(mask);
 		int count = material->m_numPasses;
 		if (count > 0) {
 			sRenderPass* pass = material->m_passes;

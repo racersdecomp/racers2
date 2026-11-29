@@ -318,7 +318,8 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 		m_flags |= 4;
 		mask = LoadPlayerFace(p_mask);
 		if ((mask & 1) != 0) {
-			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 01.tga", 0, -1, 1, 1);
+			cRenderer* r1 = g_renderer;
+			tex = r1->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 01.tga", 0, -1, 1, 1);
 			TextureInfo[50].m_tex = tex;
 			TextureInfo[50].m_uv[0].m_x = 0.0019140625f;
 			TextureInfo[50].m_uv[0].m_y = 0.9980859f;
@@ -341,7 +342,8 @@ void cOverlayTextureManager::LoadCharacterFaceTextures(int p_mask)
 			TextureInfo[53].m_uv[1].m_y = 0.0058203125f;
 		}
 		if ((mask & 2) != 0) {
-			tex = g_renderer->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 02.tga", 0, -1, 1, 1);
+			cRenderer* r2 = g_renderer;
+			tex = r2->LoadTexture("Game Data\\HUD\\Text box faces\\face frame 02.tga", 0, -1, 1, 1);
 			TextureInfo[54].m_tex = tex;
 			TextureInfo[54].m_uv[0].m_x = 0.0019140625f;
 			TextureInfo[54].m_uv[0].m_y = 0.9980859f;
