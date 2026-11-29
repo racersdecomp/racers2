@@ -168,7 +168,7 @@ void cUnk0x54::SetPos(const Vector* p_pos)
 {
 	m_pos = *p_pos;
 	if (m_owner->m_unk0x48) {
-		m_owner->StoreSubFrameState((int) &m_pos, (int) &m_rot);
+		m_owner->StoreSubFrameState(m_pos, m_rot);
 	}
 }
 
@@ -178,7 +178,7 @@ void cUnk0x54::SetRot(const Quaternion* p_rot)
 	m_rot = *p_rot;
 	m_matrix.FUN_004a4d30(&m_rot);
 	if (m_owner->m_unk0x48) {
-		m_owner->StoreSubFrameState((int) &m_pos, (int) &m_rot);
+		m_owner->StoreSubFrameState(m_pos, m_rot);
 	}
 }
 

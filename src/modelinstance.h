@@ -141,8 +141,8 @@ public:
 	void ShutDown();          // release the model
 	void RenderShadow();
 	Vector* GetCentreOffset();        // centre
-	void SetPosition(int p_pos); // set position, p_pos is a const Vector*
-	void SetOrientation(int p_rot); // set rotation, p_rot is a const Quaternion*
+	void SetPosition(const Vector& p_pos);
+	void SetOrientation(const Quaternion& p_rot);
 	void SetShadowable(int p_a, int p_b, int p_c);
 	void SetForcedTexture(const sUnk0x08* p_state);
 	void FUN_0043ff70(); // 0x43ff70: set or clear flag 0x10 from m_unk0xa8 / m_unk0xac

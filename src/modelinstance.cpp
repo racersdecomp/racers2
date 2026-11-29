@@ -277,9 +277,9 @@ inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const
 }
 
 // FUNCTION: LEGORACERS2 0x4a9d90
-void cRenderObject::SetPosition(int p_pos)
+void cRenderObject::SetPosition(const Vector& p_pos)
 {
-	m_pos = *(const Vector*) p_pos;
+	m_pos = p_pos;
 	sModelBounds* bounds = m_bounds;
 
 	if (bounds) {
@@ -291,9 +291,9 @@ void cRenderObject::SetPosition(int p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x4a9ff0
-void cRenderObject::SetOrientation(int p_rot)
+void cRenderObject::SetOrientation(const Quaternion& p_rot)
 {
-	m_rot = *(const Quaternion*) p_rot;
+	m_rot = p_rot;
 	sModelBounds* bounds = m_bounds;
 
 	if (bounds) {
