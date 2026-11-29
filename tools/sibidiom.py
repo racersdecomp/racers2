@@ -16,8 +16,13 @@ window is equal / similar to N's original window: their source spelled that idio
 callees the original calls that ours does not (inlined or a different helper in ours, b302 kind) and callees we call
 that the original does not (with the exact siblings that call them and the original window they produce).
 Score per site = (1 - sim(our window, orig window)) * sim(sibling orig window, N orig window) * window length.
-Inputs: original exe (LR2_SHARED), this tree's build/LEGORacers2.exe + build/reccmp.json (run tools/cmp.sh first),
-src/ annotations. Cache: build/sibidiom_cache.pkl (invalidated by the build's reccmp.json mtime).
+Second anchor kind [pattern]: every differing region of N (orig vs our token diff) whose ORIGINAL tokens (+3 context
+each side) occur verbatim in an exact function (<= 40 such functions, else too generic): that sibling's source
+spells the region the way the original compiled it. Source lines are exact: our VA -> file:line from the build PDB
+(reccmp's bundled cvdump -l); exact siblings are byte-identical, so their instruction index gives the line.
+Inputs: original exe (LR2_SHARED), this tree's build/LEGORacers2.exe + .pdb + build/reccmp.json (run tools/cmp.sh
+first), src/ annotations. --all marks rows claimed in notes/il_targets.md or in FN lines of worker notes < 8 h old (C).
+First use (sib1): 0x4857b0 98.18 -> 100 (sibling 0x48c740), 0x486700 99.16 -> 100 (hint + ilsolve). Cache: build/sibidiom_cache.pkl (invalidated by the build's reccmp.json mtime).
 """
 import argparse, bisect, difflib, json, os, pickle, re, sys, time
 
