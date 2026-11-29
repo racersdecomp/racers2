@@ -174,7 +174,7 @@ public:
 	{
 		m_direction = *p_direction;
 		m_rotation.CreateDirectionOri(m_direction, m_up, 0);
-		m_unk0x48->SetOrientation((int) &m_rotation);
+		m_unk0x48->SetOrientation(m_rotation);
 	}
 
 	// FUNCTION: LEGORACERS2 0x4fffc0
@@ -188,8 +188,8 @@ public:
 		}
 
 		m_rotation.CreateDirectionOri(m_direction, m_up, 0);
-		m_unk0x48->SetPosition((int) &m_position);
-		m_unk0x48->SetOrientation((int) &m_rotation);
+		m_unk0x48->SetPosition(m_position);
+		m_unk0x48->SetOrientation(m_rotation);
 		m_unk0x48->Initialise();
 		cSpotLight::InitialiseObject();
 	}
