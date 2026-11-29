@@ -94,7 +94,9 @@ no op-assign, no unknown opcode).
                0x4767c0) [legal]; unembed the reverse [legal]                            (res1, notes/workers/res1.md)
   E27 consttype a stored constant 0 int <-> float 0.0 (bit-identical; CONST-REG rule CR1) [legal]
   E28 constweb cmpzero `!x` <-> `x == 0`; constlocal / constlocal*: constant-0 uses read a new `int zero = 0;` [legal]
-  --kinds names: merge dupread name unname split opassign call ptrwalk tail block else loop case param into chain
+  E29 lmerge   two plain locals of one record type whose LIVE RANGES are disjoint by IL liveness (tools/ilmerge_live.py:
+               interleaved / loop uses E1's occurrence-order test rejects) -> one symbol [legal] (res5)
+  --kinds names: merge lmerge dupread name unname split opassign call ptrwalk tail block else loop case param into chain
   cond decl commute embed consttype constweb swap move perm keyshift.
 
 Outputs (under --out, default this script's directory): runs/<addr>.tsv (every run), targets/<addr>/ for each solved
