@@ -147,12 +147,9 @@ struct sMaterialSlot {
 // SIZE 0x3620
 class cMaterialList {
 public:
-	// The material and node constructors run first (0x4abeb0, 0x4abea0), then this body.
-	cMaterialList()
-	{
-		m_numMaterials = 0;
-		m_numNodes = 0;
-	}
+	// The counts are stored in member declaration order, before m_unk0x35f8's constructor (0x479490):
+	// init-list form (inl2; 0x4ab9e0).
+	cMaterialList() : m_numMaterials(0), m_numNodes(0) {}
 
 	void FUN_004e1960();           // initialises the index table and the capability tables
 	unsigned int FUN_004e1c30(unsigned int p_mask); // drops the best supported tier from the mask
