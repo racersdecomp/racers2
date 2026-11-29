@@ -50,7 +50,7 @@ int cLegoRacer2Application::VTable0x38(HWND p_hwnd, UINT p_msg, WPARAM p_wParam,
 	if (p_msg >= 7 && p_msg > 8 && p_msg == 0x102 && FUN_inline_Session() != 0 &&
 		(FUN_inline_Session()->m_serverState == 2 || FUN_inline_Session()->m_clientState == 4) &&
 		FUN_inline_Session()->m_unk0x2a84 != 0) {
-		FUN_inline_Session()->m_chat.m_keys.FUN_00494f40(p_wParam);
+		FUN_inline_Session()->m_chat.m_keys.WriteChar(p_wParam);
 		return 0;
 	}
 
@@ -123,7 +123,7 @@ int cNetworkControl::StartServer()
 }
 
 // FUNCTION: LEGORACERS2 0x4938b0
-void cNetworkControl::FUN_004938b0()
+void cNetworkControl::StartTheRace()
 {
 	gpNetworkManager->VTable0x38();
 	gpNetworkManager->VTable0x04(0);
@@ -144,7 +144,7 @@ int cNetworkControl::StartClient()
 }
 
 // FUNCTION: LEGORACERS2 0x493930
-void cNetworkControl::FUN_00493930()
+void cNetworkControl::SendPingResponse()
 {
 	if (m_clientState == 1) {
 		gpNetworkManager->VTable0x20();
@@ -336,7 +336,7 @@ void cNetworkControl::ProcessClient(float p_time)
 				m_timer = 5.0f;
 			}
 
-			FUN_00493930();
+			SendPingResponse();
 			g_unk0x5544a8->PopMenu(1, 1);
 			return;
 		}
@@ -382,7 +382,7 @@ void cNetworkControl::ProcessClient(float p_time)
 				g_unk0x554474->QuitRace(1);
 			}
 
-			FUN_00493930();
+			SendPingResponse();
 			g_unk0x5544a8->PopMenu(1, 1);
 			break;
 		}
@@ -441,7 +441,7 @@ void cNetworkControl::BroadcastMyMinifig(int p_to)
 }
 
 // FUNCTION: LEGORACERS2 0x4942f0
-void cNetworkControl::FUN_004942f0(int p_to)
+void cNetworkControl::ReceiveRaceInformation(int p_to)
 {
 	sNetMessage29 msg;
 	msg.m_type = 0x29;
@@ -450,7 +450,7 @@ void cNetworkControl::FUN_004942f0(int p_to)
 }
 
 // FUNCTION: LEGORACERS2 0x494330
-void cNetworkControl::FUN_00494330(int p_to)
+void cNetworkControl::SendRaceInfo(int p_to)
 {
 	sNetMessage29 msg;
 	msg.m_type = 0x29;
@@ -459,7 +459,7 @@ void cNetworkControl::FUN_00494330(int p_to)
 }
 
 // FUNCTION: LEGORACERS2 0x494370
-void cNetworkControl::FUN_00494370(int p_to)
+void cNetworkControl::RequestName(int p_to)
 {
 	sNetMessage29 msg;
 	msg.m_type = 0x29;
@@ -576,7 +576,7 @@ void cNetworkControl::MaintainPlayerData(float p_time)
 				if ((*(float*) &player->m_unk0x18 = p_time + *(float*) &player->m_unk0x18) > k_unk0x5342b8) {
 					if (id == gpNetworkManager->VTable0x64() && m_mode == 2) {
 						if (m_clientState == 4) {
-							FUN_00493930();
+							SendPingResponse();
 							g_unk0x5544a8->PopMenu(1, 1);
 							sVec2 pos(0.5f, 0.5f);
 							FUN_inline_Unk554470()->m_unk0x8c->FUN_00423a30(0x10c, &pos, 0.8f);
@@ -639,17 +639,17 @@ int cNetworkControl::CheckDataIsPresent(float p_time)
 			if (id != -1) {
 				if (id != gpNetworkManager->VTable0x60()) {
 					if ((player->m_flags & 1) == 0) {
-						FUN_004942f0(id);
+						ReceiveRaceInformation(id);
 						result = 0;
 					}
 
 					if ((player->m_flags & 2) == 0) {
-						FUN_00494330(id);
+						SendRaceInfo(id);
 						result = 0;
 					}
 
 					if ((player->m_flags & 4) == 0) {
-						FUN_00494370(id);
+						RequestName(id);
 						result = 0;
 					}
 				}

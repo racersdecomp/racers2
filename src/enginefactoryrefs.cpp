@@ -10,7 +10,7 @@
 
 // Calls slot 2 (return 0) of 25 engine object factories, like FUN_0049a490 does for the game's
 // factories; probably there to make the linker keep the factories and their units.
-// Called from cObjectList::FUN_004a3580.
+// Called from cObjectList::InitialiseAllObjects.
 // FUNCTION: LEGORACERS2 0x4e7080
 void FUN_004e7080()
 {

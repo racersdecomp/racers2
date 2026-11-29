@@ -19,7 +19,7 @@ public:
 	void SetLastCPPosition();
 	void SetSpline(cObject* p_spline);
 	float FUN_0045dc60();
-	void FUN_0045dc70(Vector* p_out, float p_t, void* p_unk);
+	void GetDirection(Vector* p_out, float p_t, void* p_unk);
 
 	cUnk0x4d1d90* m_unk0x00; // 0x00
 	Vector m_unk0x04;         // 0x04

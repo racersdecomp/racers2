@@ -802,7 +802,7 @@ struct sGmCameraDescC : public sGmCameraDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x408a10
-void cGameManager::FUN_00408a10(int p_index, const sViewport& p_viewport, int p_a, int p_flag)
+void cGameManager::CreateCamera(int p_index, const sViewport& p_viewport, int p_a, int p_flag)
 {
 	sObjectDescHeader head(0, String24("NoName"), String24(g_unk0x553888));
 	sGmCameraDescC desc(head, p_viewport, sQuatC(0.0f, 0.0f, 0.0f, 1.0f), sVec3C(0.0f, 0.0f, 0.0f));
@@ -993,27 +993,27 @@ void cGameManager::FUN_004092d0()
 	case 0: {
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		FUN_00408a10(0, sViewport(0, 0, fullWidth, fullHeight), 0, 1);
+		CreateCamera(0, sViewport(0, 0, fullWidth, fullHeight), 0, 1);
 		break;
 	}
 	case 1: {
 		int width = gpDisplayChars->m_width;
 		int half = (unsigned int) gpDisplayChars->m_height >> 1;
-		FUN_00408a10(0, sViewport(0, 0, width, half), 1, 1);
-		FUN_00408a10(1, sViewport(0, half, width, half), 2, 1);
+		CreateCamera(0, sViewport(0, 0, width, half), 1, 1);
+		CreateCamera(1, sViewport(0, half, width, half), 2, 1);
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		FUN_00408a10(2, sViewport(0, 0, fullWidth, fullHeight), 0, 0);
+		CreateCamera(2, sViewport(0, 0, fullWidth, fullHeight), 0, 0);
 		break;
 	}
 	case 2: {
 		int half = (unsigned int) gpDisplayChars->m_width >> 1;
 		int height = gpDisplayChars->m_height;
-		FUN_00408a10(0, sViewport(0, 0, half, height), 1, 1);
-		FUN_00408a10(1, sViewport(half, 0, half, height), 2, 1);
+		CreateCamera(0, sViewport(0, 0, half, height), 1, 1);
+		CreateCamera(1, sViewport(half, 0, half, height), 2, 1);
 		int fullHeight = gpDisplayChars->m_height;
 		int fullWidth = gpDisplayChars->m_width;
-		FUN_00408a10(2, sViewport(0, 0, fullWidth, fullHeight), 0, 0);
+		CreateCamera(2, sViewport(0, 0, fullWidth, fullHeight), 0, 0);
 		break;
 	}
 	}
@@ -1136,7 +1136,7 @@ void cGameManager::LoadFoyer()
 	ResetCameraViewports();
 	gpGameData->m_unk0x218 = ((cGmRenderer*) gpRenderer)->VTable0x184();
 	FUN_004af2f0(1)->VTable0x38();
-	cMemorySystem::GetMemorySys()->FUN_004a4530();
+	cMemorySystem::GetMemorySys()->FreeSpaceRemaining();
 }
 
 // FUNCTION: LEGORACERS2 0x409880
@@ -1305,7 +1305,7 @@ void cGameManager::LoadTrack()
 	}
 
 	FUN_004af2f0(1)->VTable0x38();
-	cMemorySystem::GetMemorySys()->FUN_004a4530();
+	cMemorySystem::GetMemorySys()->FreeSpaceRemaining();
 }
 
 // FUNCTION: LEGORACERS2 0x409e50
@@ -1481,7 +1481,7 @@ void cGameManager::PlayMusic(int p_a, int p_b)
 		cPS2SoundInterface* sound = FUN_004af2f0(1);
 		sFileName path;
 		char* base = g_unk0x553888;
-		FUN_0040a600(&base, 0);
+		GetLR2DirectoryPath(&base, 0);
 
 		const char* track;
 		switch (p_a) {
@@ -1551,7 +1551,7 @@ void cGameManager::PlayBootVideos()
 	paths[1] = "Game Data\\Movies\\ATD splash.mpg";
 	paths[2] = "Game Data\\Movies\\LR2 splash.mpg";
 	char* base = g_unk0x553888;
-	FUN_0040a600(&base, 0);
+	GetLR2DirectoryPath(&base, 0);
 
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	if (!sound->IsSuspended()) {
@@ -1602,7 +1602,7 @@ int cGameManager::FUN_0040a540(int p_set, int* p_language)
 }
 
 // FUNCTION: LEGORACERS2 0x40a600
-int cGameManager::FUN_0040a600(char** p_path, int p_cd)
+int cGameManager::GetLR2DirectoryPath(char** p_path, int p_cd)
 {
 	const char* name = g_unk0x53e4a8;
 	if (!p_cd) {
@@ -1640,7 +1640,7 @@ int cGameManager::FUN_0040a6d0()
 	char* base;
 	int ok = 0;
 
-	if (g_unk0x5543f8.FUN_0040a600(&base, 1)) {
+	if (g_unk0x5543f8.GetLR2DirectoryPath(&base, 1)) {
 		sFileName name;
 		sprintf(name.m_name, "%slanguage\\export.Swe", base);
 		cFileCat::GetFileCat()->FUN_004a2d80(1, 1);

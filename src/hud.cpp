@@ -547,7 +547,7 @@ found:
 }
 
 // FUNCTION: LEGORACERS2 0x42f600
-void cHUD::FUN_0042f600()
+void cHUD::EndHUD()
 {
 	ClearHUD();
 	m_unk0x58 = 7;
@@ -1721,7 +1721,7 @@ void cHUD::UpdateGoldenBrick()
 }
 
 // FUNCTION: LEGORACERS2 0x432260
-float cHUD::FUN_00432260(cHudCar* p_car)
+float cHUD::CalcPulseTimeForWeapon(cHudCar* p_car)
 {
 	float value = 0.0f;
 	if (p_car) {
@@ -1737,7 +1737,7 @@ float cHUD::FUN_00432260(cHudCar* p_car)
 float cHUD::FUN_004322a0(cHudCar* p_car)
 {
 	float twice = g_unk0x53076c + g_unk0x53076c;
-	float value = FUN_00432260(p_car);
+	float value = CalcPulseTimeForWeapon(p_car);
 	float count = (float) FUN_inline_FloatToInt((1.0f / twice) * value);
 	if (count < 0.00001f) {
 		return 0.0f;
@@ -1865,7 +1865,7 @@ void cHUD::UpdateWeaponIcon(float p_time)
 			m_unk0x1c8 = 0.0f;
 			m_unk0x1e4 = 0;
 			m_unk0x1cc = 0.0f;
-			m_unk0x1e0 = FUN_00432260((cHudCar*) player);
+			m_unk0x1e0 = CalcPulseTimeForWeapon((cHudCar*) player);
 			float step = FUN_004322a0((cHudCar*) player);
 			m_unk0x1e8 = step;
 			if (step > 0.0f) {
@@ -2224,7 +2224,7 @@ void cHUDManager::ClearAllHUDs()
 {
 	for (int i = 0; i < m_count; i++) {
 		if (pHUDs[i]->m_unk0x58 != 7) {
-			pHUDs[i]->FUN_0042f600();
+			pHUDs[i]->EndHUD();
 		}
 	}
 }

@@ -347,6 +347,15 @@ void sD3DIndexBuffer::VTable0x0c(unsigned int p_flag)
 // The display's constructor. The abstract base (its three render group caches) and the members are built by
 // their own constructors (init list and member types, in declaration order); the body numbers the lights and the
 // texture slots and sets the default render modes.
+// Sets a light slot's device index. Its call site in the constructor body is one more inline candidate
+// site after the member constructors, which is what keeps cUnk0x245e8's second array on the vector constructor
+// iterator (nested inline share, notes/vc6_inlining.md; inl2). Probably an inline member of the light slot in the
+// original (header lane: sLightSlot::FUN_inline_SetId gives the same bytes).
+static inline void FUN_inline_SetLightId(sLightSlot* p_slot, int p_id)
+{
+	p_slot->m_id = p_id;
+}
+
 // FUNCTION: LEGORACERS2 0x4ab9e0
 cDisplay::cDisplay()
 	: m_d3d(0), m_device(0), m_unk0x7ec(0), m_unk0x80c(0), m_unk0x810(-1), m_textureMem(0), m_vbUsage(0),
@@ -359,7 +368,7 @@ cDisplay::cDisplay()
 	int i;
 
 	for (i = 0; i < 0x20; i++) {
-		m_lights[i].m_id = i;
+		FUN_inline_SetLightId(&m_lights[i], i);
 	}
 	for (i = 0; i < 800; i++) {
 		m_unk0x22cdc[i] = i;

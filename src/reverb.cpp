@@ -90,11 +90,11 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 					*p_t = -t1;
 				}
 				else if ((t0 < 0.0f && t1 > 0.0f) || (t0 > 0.0f && t1 < 0.0f)) {
-					float s = t0 / ((m_normal.m_z * p_dir->m_z) + (m_normal.m_y * p_dir->m_y) + (p_dir->m_x * m_normal.m_x));
+					t1 = t0 / ((m_normal.m_z * p_dir->m_z) + (m_normal.m_y * p_dir->m_y) + (p_dir->m_x * m_normal.m_x));
 					q = *p_start;
-					q.m_x = s * p_dir->m_x + q.m_x;
-					q.m_y = s * p_dir->m_y + q.m_y;
-					q.m_z = s * p_dir->m_z + q.m_z;
+					q.m_x = t1 * p_dir->m_x + q.m_x;
+					q.m_y = t1 * p_dir->m_y + q.m_y;
+					q.m_z = t1 * p_dir->m_z + q.m_z;
 				}
 				else {
 					crossing = 0;
@@ -125,7 +125,7 @@ int cReverbGateway::FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, con
 }
 
 // FUNCTION: LEGORACERS2 0x43d5d0
-int cReverbGateway::FUN_0043d5d0(const Vector* p_pos)
+int cReverbGateway::Contains(const Vector* p_pos)
 {
 	if (m_unk0xa0 == 2) {
 		return 1;
@@ -141,7 +141,7 @@ int cReverbGateway::FUN_0043d5d0(const Vector* p_pos)
 }
 
 // FUNCTION: LEGORACERS2 0x43d660
-int cReverbArea::FUN_0043d660(const Vector* p_pos, int p_flag)
+int cReverbArea::Contains(const Vector* p_pos, int p_flag)
 {
 	if (m_unk0x64 != p_flag) {
 		return 0;
@@ -152,7 +152,7 @@ int cReverbArea::FUN_0043d660(const Vector* p_pos, int p_flag)
 	}
 
 	for (int i = 0; i < m_numGateways; i++) {
-		if (!m_gateways[i]->FUN_0043d5d0(p_pos)) {
+		if (!m_gateways[i]->Contains(p_pos)) {
 			return 0;
 		}
 	}
@@ -161,7 +161,7 @@ int cReverbArea::FUN_0043d660(const Vector* p_pos, int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x43d6c0
-int cReverbArea::FUN_0043d6c0(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t)
+int cReverbArea::IsCrossed(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t)
 {
 	for (int i = 0; i < m_numGateways; i++) {
 		if (m_gateways[i]->FUN_0043d2d0(p_start, p_dir, p_end, p_t)) {
@@ -271,7 +271,7 @@ int cReverbAreaManager::VTable0x18(float p_time)
 			int index = -1;
 			float t = 0.0f;
 			if (m_current[i] != 0) {
-				if (m_current[i]->FUN_0043d6c0(&m_lastPos[i], &d, &pos, &t)) {
+				if (m_current[i]->IsCrossed(&m_lastPos[i], &d, &pos, &t)) {
 				found:
 					if (t > 0.0f) {
 						if (index >= 0) {
@@ -285,14 +285,14 @@ int cReverbAreaManager::VTable0x18(float p_time)
 			}
 			else {
 				for (index = 0; index < m_numAreas; index++) {
-					if (m_areas[index]->FUN_0043d6c0(&m_lastPos[i], &d, &pos, &t)) {
+					if (m_areas[index]->IsCrossed(&m_lastPos[i], &d, &pos, &t)) {
 						goto found;
 					}
 				}
 			}
 		}
 		else {
-			FUN_0043dbf0(i, &pos);
+			CameraHasJumped(i, &pos);
 		}
 
 		m_lastPos[i] = pos;
@@ -349,7 +349,7 @@ void cReverbAreaManager::FUN_0043dbc0()
 }
 
 // FUNCTION: LEGORACERS2 0x43dbf0
-void cReverbAreaManager::FUN_0043dbf0(int p_index, const Vector* p_pos)
+void cReverbAreaManager::CameraHasJumped(int p_index, const Vector* p_pos)
 {
 	cReverbArea* area = GetReverbArea(p_pos);
 	if (area == 0) {
@@ -388,7 +388,7 @@ cReverbArea* cReverbAreaManager::GetReverbArea(const Vector* p_pos)
 
 	cReverbArea* found = 0;
 	for (int i = 0; i < m_numAreas; i++) {
-		if (m_areas[i]->FUN_0043d660(p_pos, flag)) {
+		if (m_areas[i]->Contains(p_pos, flag)) {
 			found = m_areas[i];
 			break;
 		}

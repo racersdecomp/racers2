@@ -466,7 +466,7 @@ public:
 	void FUN_00451540(float p_a);
 	void ShutdownFootsteps();
 
-	void FUN_00451250(const sUnk0x08* p_a);
+	void TriggerShield(const sUnk0x08* p_a);
 	void FUN_00451270(int p_a);
 	void FUN_00451280();
 	void FUN_00451290();

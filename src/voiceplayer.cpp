@@ -341,7 +341,7 @@ void cNPCTextManager::FUN_0045feb0(int p_id, const char* p_key, float p_time, in
 	m_time = p_time;
 	m_id = p_id;
 	m_bubble = m_manager->StartTextBox(text, &a, &b, p_id, m_unk0x6c, 2, p_arg);
-	float speed = m_manager->FUN_00439060();
+	float speed = m_manager->ResetTextBoxCharTime();
 	int n = FUN_0045fe80((short*) text);
 	if ((float) n * speed > p_time - 0.5f) {
 		m_manager->FUN_00439050((p_time - 0.5f) / (float) n);

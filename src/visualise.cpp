@@ -94,23 +94,23 @@ extern int g_unk0x6fc178;
 extern int g_unk0x6fc17c;
 
 // FUNCTION: LEGORACERS2 0x4e86b0
-int FUN_004e86b0()
+int vizEnabled()
 {
 	return g_unk0x6844d4 != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4e86c0
-void FUN_004e86c0(int p_a, int p_b, int p_c)
+void vizShutDown(int p_a, int p_b, int p_c)
 {
-	if (FUN_004e86b0()) {
+	if (vizEnabled()) {
 		g_unk0x684490.FUN_005028d0(p_b, (void*) p_a, p_c);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e86f0
-void FUN_004e86f0(int p_a, int p_b, int p_c)
+void vizStartup(int p_a, int p_b, int p_c)
 {
-	if (FUN_004e86b0()) {
+	if (vizEnabled()) {
 		g_unk0x6844b0.FUN_005028d0(p_b, (void*) p_a, p_c);
 	}
 }
@@ -118,7 +118,7 @@ void FUN_004e86f0(int p_a, int p_b, int p_c)
 // FUNCTION: LEGORACERS2 0x4e8720
 void vizAddMesh(Vector* p_pos, Matrix* p_rot, Vector* p_scale, int p_unused)
 {
-	if (FUN_004e86b0()) {
+	if (vizEnabled()) {
 		vzPhysics transform(*p_pos, *p_rot, *p_scale);
 		sVisBuffer* buffer = g_unk0x6844d4->m_unk0x0c->m_unk0x10;
 		void* vertices = buffer->m_unk0x0c;
@@ -159,7 +159,7 @@ void vizAddMesh(Vector* p_pos, Matrix* p_rot, Vector* p_scale, int p_unused)
 // FUNCTION: LEGORACERS2 0x4e8830
 void FUN_004e8830()
 {
-	if (FUN_004e86b0()) {
+	if (vizEnabled()) {
 		FUN_004e8b80(1);
 		g_unk0x684490.FUN_005028d0(0, 0, 0);
 		g_unk0x6844b0.FUN_005028d0(0, 0, 0);
@@ -177,20 +177,20 @@ void FUN_004e8830()
 // FUNCTION: LEGORACERS2 0x4e8890
 void FUN_004e8890(Vector* p_pos, Matrix* p_rot, Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused)
 {
-	if (FUN_004e86b0()) {
-		FUN_004e86c0((int) p_vertices, p_vertexCount, 0xc);
-		FUN_004e86f0((int) p_indices, p_indexCount / 3, 6);
+	if (vizEnabled()) {
+		vizShutDown((int) p_vertices, p_vertexCount, 0xc);
+		vizStartup((int) p_indices, p_indexCount / 3, 6);
 		vizAddMesh(p_pos, p_rot, p_scale, p_unused);
-		FUN_004e86c0(0, 0, 0);
-		FUN_004e86f0(0, 0, 0);
+		vizShutDown(0, 0, 0);
+		vizStartup(0, 0, 0);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4e8900
 void FUN_004e8900(int p_a, int p_b, int p_c, int p_d)
 {
-	FUN_004e86c0(p_a, p_c, 0xc);
-	FUN_004e86f0(p_b, p_d, 6);
+	vizShutDown(p_a, p_c, 0xc);
+	vizStartup(p_b, p_d, 6);
 
 	Vector scale;
 	scale.m_x = 1.0f;
@@ -204,14 +204,14 @@ void FUN_004e8900(int p_a, int p_b, int p_c, int p_d)
 	pos.m_y = 0.0f;
 	pos.m_z = 0.0f;
 	vizAddMesh(&pos, &identity, &scale, 0);
-	FUN_004e86c0(0, 0, 0);
-	FUN_004e86f0(0, 0, 0);
+	vizShutDown(0, 0, 0);
+	vizStartup(0, 0, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4e89e0
 void vizAddCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b)
 {
-	if (FUN_004e86b0()) {
+	if (vizEnabled()) {
 		Vector scale;
 		scale.m_x = p_a;
 		scale.m_y = p_b;
@@ -230,7 +230,7 @@ void vizAddCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b)
 // FUNCTION: LEGORACERS2 0x4e8a80
 void vizAddSphere(Vector* p_pos, float p_radius)
 {
-	if (FUN_004e86b0()) {
+	if (vizEnabled()) {
 		Matrix identity;
 		MemSet(&identity, 0, sizeof(identity));
 		identity.m_m[0][0] = identity.m_m[1][1] = identity.m_m[2][2] = 1.0f;
@@ -246,7 +246,7 @@ void vizAddSphere(Vector* p_pos, float p_radius)
 // FUNCTION: LEGORACERS2 0x4e8b40
 void vizSetColour(sColour* p_colour)
 {
-	if (FUN_004e86b0()) {
+	if (vizEnabled()) {
 		vizColour = *p_colour;
 	}
 }
@@ -254,7 +254,7 @@ void vizSetColour(sColour* p_colour)
 // FUNCTION: LEGORACERS2 0x4e8b60
 void vizSetOutline(int p_flag)
 {
-	if (FUN_004e86b0()) {
+	if (vizEnabled()) {
 		vizOutline = p_flag;
 	}
 }
@@ -262,7 +262,7 @@ void vizSetOutline(int p_flag)
 // FUNCTION: LEGORACERS2 0x4e8b80
 void FUN_004e8b80(int p_flag)
 {
-	if (FUN_004e86b0()) {
+	if (vizEnabled()) {
 		g_unk0x684400 = g_unk0x684440;
 		vizOutline = vizDefaultOutline;
 		vizColour = g_unk0x6844a4;

@@ -1205,14 +1205,14 @@ void cLegoRacer::FUN_0044abd0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x44ace0
-void cLegoRacer::FUN_0044ace0(sAIVoiceRecord* p_record)
+void cLegoRacer::SetForcedTexture(sAIVoiceRecord* p_record)
 {
 	m_unk0x1c4 = p_record->m_unk0x00;
 	*(int*) &m_unk0x1c8 = *(int*) &p_record->m_unk0x04;
 }
 
 // FUNCTION: LEGORACERS2 0x44ad00
-void cLegoRacer::FUN_0044ad00(int p_value)
+void cLegoRacer::SetForcedMaterial(int p_value)
 {
 	m_unk0x1cc = p_value;
 }
@@ -1316,8 +1316,8 @@ void cLegoRacer::TriggerShield(float p_unused)
 			record.m_unk0x00 = 1;
 			record.m_unk0x06 = 0;
 			record.m_unk0x07 = 0;
-			FUN_0044ace0(&record);
-			FUN_0044ad00(m_unk0x1b8);
+			SetForcedTexture(&record);
+			SetForcedMaterial(m_unk0x1b8);
 			UpdateShield();
 			m_unk0x1a8 = 2.5f;
 			m_unk0x1ac = 2.5f;

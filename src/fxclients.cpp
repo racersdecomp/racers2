@@ -932,7 +932,8 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	node->m_unk0x34 = 0.5f;
 	node->m_unk0x48 = 4;
 	cRandomFloat* rf = &GetRandomWrapper()->m_float1;
-	node->m_unk0x00 = sFxVec(0.0f, -((FUN_inline_FxNextFloat(rf) - 1.0f) * 0.03f), 0.0f);
+	float r = FUN_inline_FxNextFloat(rf);
+	node->m_unk0x00 = sFxVec(0.0f, -((r - 1.0f) * 0.03f), 0.0f);
 	node->m_unk0x4c = 0;
 	rf = &GetRandomWrapper()->m_float1;
 	*(int*) &node->m_unk0x50 = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(rf) - 1.0f) * 127.0f + 128.0f);

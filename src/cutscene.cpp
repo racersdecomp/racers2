@@ -304,7 +304,7 @@ int cEventList::ProcessStateSparkyMenu(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x47f6e0
-void cEventList::FUN_0047f6e0()
+void cEventList::FlushPositionEvents()
 {
 	while (m_nextEvent < m_numEvents) {
 		cEvent* event = m_events[m_nextEvent];
@@ -506,7 +506,7 @@ void cEventList::Activate(cCutsceneTarget* p_target, int p_a)
 // FUNCTION: LEGORACERS2 0x47fb70
 void cEventList::DeActivate()
 {
-	FUN_0047f6e0();
+	FlushPositionEvents();
 	int player = FUN_inline_Players()[m_unk0x60->m_unk0x58].m_unk0x5c;
 	cCinematicDirector::Instance()->SetViewportState(player, m_unk0x5c);
 	g_unk0x554490->FUN_00460070();
@@ -626,7 +626,8 @@ void cEventList::ProcessFastForward(float* p_time)
 			return;
 		}
 
-		u = *p_time + m_unk0xa18;
+		u = m_unk0xa18;
+		u += *p_time;
 		m_unk0xa18 = u;
 		if (u > g_unk0x5332dc) {
 			m_unk0xa10 = 2;
@@ -643,7 +644,8 @@ void cEventList::ProcessFastForward(float* p_time)
 			return;
 		}
 
-		t = *p_time + m_unk0xa18;
+		t = m_unk0xa18;
+		t += *p_time;
 		m_unk0xa18 = t;
 		if (t < g_unk0x5332e0) {
 			f = t / g_unk0x5332e0;
@@ -675,7 +677,7 @@ void cEventList::SetSpeed(float p_speed)
 	FUN_0047e360()->FUN_0047e7c0(p_speed);
 	g_unk0x554490->SetTimerSpeed(p_speed);
 	for (i = 0; i < 2; i++) {
-		m_overlays[i]->FUN_004d7260(m_unk0xa24[i] * m_unk0xa14);
+		m_overlays[i]->SetDistOffsetReal(m_unk0xa24[i] * m_unk0xa14);
 	}
 
 	g_unk0x5544a0->m_unk0x58->m_speed = p_speed;

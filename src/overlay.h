@@ -117,7 +117,7 @@ struct sOverlaySpriteDesc {
 struct cOverlay {
 	cOverlay() : m_flags(0) {}
 
-	void FUN_004b2de0(const sOverlaySpriteDesc* p_desc);                  // init
+	void ReInitialise(const sOverlaySpriteDesc* p_desc);                  // init
 	void Free();                                                  // free
 	void SetVisibility(int p_visible);
 	void SetPosition(const sVec2* p_pos);
@@ -189,6 +189,9 @@ struct cFont {
 		Load(p_id, p_file, p_charset, p_cellWidth, p_caseMode);
 	}
 	cFont(int p_id, cFont* p_parent) { FUN_004c3ed0(p_id, p_parent); }
+	// PS2 line table: `delete font` in the font manager carries the texture-unload loop on its own line, so the
+	// destructor is inline (defined in fontset.cpp, its only user).
+	inline ~cFont();
 
 	int Load(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode);
 	void FUN_004c3ed0(int p_id, cFont* p_parent); // derived font

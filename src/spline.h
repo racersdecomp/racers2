@@ -63,7 +63,7 @@ public:
 	float FUN_004d1a70();                                                 // m_length from the stored lengths
 	float CalculateCurveLength(int p_index, float p_t, float p_t0, int p_store);  // length of a segment up to t
 	float GetPointAtDistance(Vector* p_out, float p_distance, int* p_index);     // point at a distance along the spline
-	void FUN_004d1f70(int* p_cursor);                                     // the start cap of the model
+	void MakeInitialVertices(int* p_cursor);                                     // the start cap of the model
 	void AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p_tangent, Vector* p_up); // 8 model vertices
 	void FUN_004d2670(cModel* p_model);                                   // build the model of the path
 

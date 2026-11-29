@@ -53,8 +53,8 @@ void cEffectCameraShaker::Update(float p_time)
 	}
 
 	// Sum the push on each car.
-	for (int player = 0; player < gpRaceData->m_count; player++) {
-		sUnk0x684Kart* kart = (sUnk0x684Kart*) gpRaceData->m_players[player];
+	for (i = 0; i < gpRaceData->m_count; i++) {
+		sUnk0x684Kart* kart = (sUnk0x684Kart*) gpRaceData->m_players[i];
 		if (kart) {
 			sUnk0x684Car* car = kart->m_unk0xa8;
 			if (car) {
@@ -72,7 +72,8 @@ void cEffectCameraShaker::Update(float p_time)
 						d.m_y = d.m_y - pos->m_y;
 						d.m_z = d.m_z - pos->m_z;
 						float dist = sqrt(d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z);
-						if (!(dist < item->m_unk0x18)) {
+						float radius = item->m_unk0x18;
+						if (!(dist < radius)) {
 							continue;
 						}
 

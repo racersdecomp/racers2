@@ -362,7 +362,7 @@ void cCarBrickManager::ShutDownObject()
 	m_unk0x58->m_unk0x48->m_unk0x08 = 0;
 	cObject::ShutDownObject();
 	if (m_flags & 0x800000) {
-		m_unk0x58->m_unk0x29c->FUN_004453f0();
+		m_unk0x58->m_unk0x29c->DeleteBricks();
 		cCarShellManager* shell = m_unk0x58->m_unk0x29c;
 		if (shell) {
 			delete shell;
@@ -408,7 +408,7 @@ int cCarBrickManager::VTable0x18(float p_time)
 				brick->m_unk0x1b8 -= p_time;
 				if (brick->m_unk0x1b8 < 0.0f) {
 					brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~2) | 1;
-					m_unk0x58->FUN_004447d0();
+					m_unk0x58->PutWheelsBackOn();
 				}
 			}
 			slot++;

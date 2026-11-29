@@ -190,7 +190,8 @@ void cKillBox::InitialiseObject()
 				m_flags |= 4;
 			}
 
-			FIND_KILL_SUPERVISOR()->FUN_004b5540(this);
+			cKillSphereSupervisor* supervisor = FIND_KILL_SUPERVISOR();
+			supervisor->FUN_004b5540(this);
 		}
 	}
 
@@ -232,7 +233,7 @@ int cKillBox::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4b53a0
-int cKillBox::FUN_004b53a0(float* p_pos)
+int cKillBox::PointInBox(float* p_pos)
 {
 	Vector d = *(Vector*) p_pos;
 	d.m_x -= m_pos.m_x;
@@ -361,7 +362,7 @@ int cKillSphereSupervisor::TestPosition(float* p_pos)
 	}
 
 	for (i = 0; i < 0x40 && !found; i++) {
-		if (m_boxes[i] && m_boxes[i]->FUN_004b53a0(p_pos)) {
+		if (m_boxes[i] && m_boxes[i]->PointInBox(p_pos)) {
 			found = 1;
 		}
 	}

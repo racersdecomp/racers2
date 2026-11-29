@@ -26,6 +26,7 @@ static const float c_pickupPi = 3.1415927f;
 #include "weapondesc.h"
 #include <math.h>
 #include <string.h>
+#include "bgra.h"
 inline void cPickupItem::FUN_004814f0() { ((cLegoWeapon*) this)->FUN_004814f0(); }
 inline void cPickupWeaponUser::SetStatus(int p_a) { ((cWeaponPickup*) this)->SetStatus(p_a); }
 inline void cPickupWeaponUser::FUN_00489850() { ((cWeaponPickup*) this)->FUN_00489850(); }
@@ -39,7 +40,7 @@ inline void cPickupWeaponUser::FUN_00489850() { ((cWeaponPickup*) this)->FUN_004
 // Pickup type weights (percent) per race position (row) and type (column), for 7 or more racers,
 // 5 - 6 racers and fewer.
 // GLOBAL: LEGORACERS2 0x533f58
-const float g_unk0x533f58[8][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f},
+const float gWeaponPercentages[8][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f},
 								   {0.0f, 0.0f, 20.0f, 10.0f, 40.0f, 5.0f, 25.0f},
 								   {18.0f, 6.0f, 11.0f, 11.0f, 26.0f, 22.0f, 6.0f},
 								   {17.0f, 11.0f, 11.0f, 11.0f, 22.0f, 17.0f, 11.0f},
@@ -49,7 +50,7 @@ const float g_unk0x533f58[8][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f}
 								   {0.0f, 27.0f, 24.0f, 18.0f, 13.0f, 5.0f, 13.0f}};
 
 // GLOBAL: LEGORACERS2 0x534038
-const float g_unk0x534038[6][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f},
+const float gWeaponPercentagesSixRacers[6][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f},
 								   {0.0f, 0.0f, 20.0f, 10.0f, 40.0f, 5.0f, 25.0f},
 								   {18.0f, 6.0f, 11.0f, 11.0f, 26.0f, 22.0f, 6.0f},
 								   {10.0f, 15.0f, 15.0f, 15.0f, 20.0f, 15.0f, 10.0f},
@@ -57,7 +58,7 @@ const float g_unk0x534038[6][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f}
 								   {0.0f, 27.0f, 24.0f, 18.0f, 13.0f, 5.0f, 13.0f}};
 
 // GLOBAL: LEGORACERS2 0x5340e0
-const float g_unk0x5340e0[4][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f},
+const float gWeaponPercentagesFourRacers[4][7] = {{0.0f, 0.0f, 20.0f, 7.0f, 45.0f, 5.0f, 23.0f},
 								   {18.0f, 6.0f, 11.0f, 11.0f, 26.0f, 22.0f, 6.0f},
 								   {10.0f, 15.0f, 15.0f, 15.0f, 20.0f, 15.0f, 10.0f},
 								   {4.0f, 20.0f, 25.0f, 20.0f, 13.0f, 5.0f, 13.0f}};
@@ -460,11 +461,11 @@ void cWeaponsManager::FUN_004906f0(float* p_out, sPickupRacer* p_racer)
 		int place = p_racer->m_progress->m_place - 1;
 		for (i = 0; i < 7; i++) {
 			if (gpRaceData->m_numPlayers <= 4) {
-				p_out[i] = g_unk0x5340e0[place][i];
+				p_out[i] = gWeaponPercentagesFourRacers[place][i];
 			} else if (gpRaceData->m_numPlayers <= 6) {
-				p_out[i] = g_unk0x534038[place][i];
+				p_out[i] = gWeaponPercentagesSixRacers[place][i];
 			} else {
-				p_out[i] = g_unk0x533f58[place][i];
+				p_out[i] = gWeaponPercentages[place][i];
 			}
 		}
 
@@ -628,7 +629,6 @@ void cWeaponPickupBandRenderer::VTable0x10()
 // FUNCTION: LEGORACERS2 0x490e50
 int cWeaponPickupBandRenderer::VTable0x04()
 {
-	unsigned char buffer[4];
 	m_unk0x10 += m_unk0x14;
 	if (m_unk0x10 >= 0x1680000) {
 		m_unk0x10 -= 0x1680000;
@@ -639,12 +639,7 @@ int cWeaponPickupBandRenderer::VTable0x04()
 	euler->m_y = m_unk0x24.m_y + euler->m_y;
 	euler->m_z = m_unk0x24.m_z + euler->m_z;
 	m_unk0x30.RotAnglesToMatrix(*euler);
-	unsigned char* c = g_renderer->FUN_004be460(buffer, m_unk0x10 >> 16, 0x3ff, 0x3ff);
-	sMaterialColourValue* colour = &m_unk0x5c;
-	colour->m_r = c[2] * (1.0f / 255.0f);
-	colour->m_g = c[1] * (1.0f / 255.0f);
-	colour->m_b = c[0] * (1.0f / 255.0f);
-	colour->m_a = c[3] * (1.0f / 255.0f);
+	SetBGRA(m_unk0x5c, g_renderer->FUN_004be460(m_unk0x10 >> 16, 0x3ff, 0x3ff));
 	sMaterialColourValue* emissive = &m_unk0x58->m_emissive;
 	emissive->m_r = m_unk0x5c.m_r;
 	emissive->m_g = m_unk0x5c.m_g;
@@ -660,11 +655,7 @@ int cWeaponPickupBandRenderer::VTable0x04()
 	euler->m_y = m_unk0x8c.m_y + euler->m_y;
 	euler->m_z = m_unk0x8c.m_z + euler->m_z;
 	m_unk0x98.RotAnglesToMatrix(*euler);
-	c = g_renderer->FUN_004be460(buffer, m_unk0x78 >> 16, 0x3ff, 0x3ff);
-	m_unk0xc4.m_r = c[2] * (1.0f / 255.0f);
-	m_unk0xc4.m_g = c[1] * (1.0f / 255.0f);
-	m_unk0xc4.m_b = c[0] * (1.0f / 255.0f);
-	m_unk0xc4.m_a = c[3] * (1.0f / 255.0f);
+	SetBGRA(m_unk0xc4, g_renderer->FUN_004be460(m_unk0x78 >> 16, 0x3ff, 0x3ff));
 	m_unk0xd4 = (float) sin(m_unk0x80.m_y) * 0.25f + 0.75f;
 	m_unk0x6c = (float) cos(m_unk0x80.m_y) * 0.25f + 0.75f;
 	return 1;
@@ -753,7 +744,6 @@ void cBonusPickupRenderer::VTable0x10()
 // FUNCTION: LEGORACERS2 0x4914b0
 int cBonusPickupRenderer::VTable0x04()
 {
-	unsigned char buffer[4];
 	m_angle += m_angleSpeed;
 	if (m_angle >= 0x1680000) {
 		m_angle -= 0x1680000;
@@ -777,16 +767,8 @@ int cBonusPickupRenderer::VTable0x04()
 	float z = m_rot.m_z;
 	flipped.m_z = z;
 	m_matrixB.RotAnglesToMatrix(flipped);
-	unsigned char* c = g_renderer->FUN_004be460(buffer, m_angle >> 16, 0x3ff, 0x3ff);
-	m_colourA[0] = c[2] * (1.0f / 255.0f);
-	m_colourA[1] = c[1] * (1.0f / 255.0f);
-	m_colourA[2] = c[0] * (1.0f / 255.0f);
-	m_colourA[3] = c[3] * (1.0f / 255.0f);
-	c = g_renderer->FUN_004be460(buffer, other >> 16, 0x3ff, 0x3ff);
-	m_colourB[0] = c[2] * (1.0f / 255.0f);
-	m_colourB[1] = c[1] * (1.0f / 255.0f);
-	m_colourB[2] = c[0] * (1.0f / 255.0f);
-	m_colourB[3] = c[3] * (1.0f / 255.0f);
+	SetBGRA(m_colourA, g_renderer->FUN_004be460(m_angle >> 16, 0x3ff, 0x3ff));
+	SetBGRA(m_colourB, g_renderer->FUN_004be460(other >> 16, 0x3ff, 0x3ff));
 	return 1;
 }
 
@@ -807,13 +789,13 @@ void cBonusPickupRenderer::VTable0x0c(cObject* p_object)
 {
 	float fade = ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
 	float f = 1.0f - fade;
-	sPickupFxColour colour = *(sPickupFxColour*) m_colourA;
+	sPickupFxColour colour = *(sPickupFxColour*) &m_colourA;
 	colour *= f;
 	*(sPickupFxColour*) &m_unk0x78->m_emissive = colour;
 	cMobilePhysics& body = *(cMobilePhysics*) ((char*) p_object + 0x58);
 	g_renderer->VTable0x30(&m_matrixA, body.GetPos());
 	g_renderer->VTable0x4c(m_unk0x74);
-	colour = *(sPickupFxColour*) m_colourB;
+	colour = *(sPickupFxColour*) &m_colourB;
 	colour *= f;
 	*(sPickupFxColour*) &m_unk0x78->m_emissive = colour;
 	g_renderer->VTable0x30(&m_matrixB, body.GetPos());
