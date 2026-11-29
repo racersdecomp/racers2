@@ -75,12 +75,12 @@ void cThrusterMobile::InitialiseObject()
 		sFlareDesc flare;
 		unsigned char* thruster = (unsigned char*) &m_unk0x18c;
 		flare.m_color.m_value = 0xffffffff;
+		flare.m_texture = 0;
+		flare.m_attach = this;
 		flare.m_color.m_bytes.m_r = thruster[0];
 		flare.m_color.m_bytes.m_g = thruster[1];
 		flare.m_color.m_bytes.m_b = thruster[2];
 		flare.m_color.m_bytes.m_a = thruster[3];
-		flare.m_texture = 0;
-		flare.m_attach = this;
 		flare.m_size = 1.25f;
 		Vector pos;
 		GetEffectPosition(&pos, "THRUSTERPOS01");
