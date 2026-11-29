@@ -130,15 +130,14 @@ void cWeaponIcespikes::InitialiseObject()
 		if (g_unk0x5740a0 == 0) {
 			g_unk0x5740a0 = 1;
 			float a = 0.0f;
-			float step = (c_pi + c_pi) * 0.0625f;
 			sIceShardDirs* dirs = g_unk0x5741c0;
 
 			for (int i = 16; i != 0; i--) {
 				dirs->m_v[0] = sVec3C(0.0f, g_unk0x53374c, 0.0f);
-				float b = a + step;
+				float b = a + ((c_pi + c_pi) * 0.0625f);
 				dirs->m_v[1] = sVec3C((float) cos(a) * g_unk0x533760, 0.0f, (float) sin(a) * g_unk0x533760);
 				dirs->m_v[2] = sVec3C((float) cos(b) * g_unk0x533760, 0.0f, (float) sin(b) * g_unk0x533760);
-				dirs->m_v[3] = sVec3C((float) cos(step * 0.5f + a) * (g_unk0x533760 * 0.5f), g_unk0x53374c * 0.5f, (float) sin(step * 0.5f + a) * (g_unk0x533760 * 0.5f));
+				dirs->m_v[3] = sVec3C((float) cos(((c_pi + c_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f), g_unk0x53374c * 0.5f, (float) sin(((c_pi + c_pi) * 0.0625f) * 0.5f + a) * (g_unk0x533760 * 0.5f));
 				a = b;
 				dirs++;
 			}

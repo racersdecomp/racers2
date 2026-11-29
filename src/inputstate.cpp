@@ -188,9 +188,11 @@ int cSecondaryControls::KeyboardPauseButtonPressed()
 		return 0;
 	}
 	ReadSecondaryControllerData(4);
-	signed char* pressed = (signed char*) &m_devices[2].m_pressed;
-	unsigned int b = *pressed;
-	return (b & 0x40) >> 6;
+	char c = m_devices[2].m_pressed;
+	if (c & 0x40) {
+		return 1;
+	}
+	return 0;
 }
 
 // FUNCTION: LEGORACERS2 0x42b330

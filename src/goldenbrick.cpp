@@ -57,18 +57,15 @@ cRegisterGoldenBrick g_goldenBrickFactory = cRegisterGoldenBrick("cGoldenBrick")
 // GLOBAL: LEGORACERS2 0x541e68
 cObjectFactory* g_unk0x541e68 = &g_goldenBrickFactory;
 
-// Sine table the original builds on first use (0x578cc0, guard 0x5790c0; shared with other units).
-static int s_sineTableReady;
-static float s_sineTable[0x100];
-
+// The shared sine table (maths.cpp, 0x578cc0; guard 0x5790c0), built on first use.
 inline float* FUN_inline_SineTable()
 {
-	if (!s_sineTableReady) {
-		InitSineTable(s_sineTable, 0x100);
-		s_sineTableReady = 1;
+	if (!g_sineTableReady) {
+		InitSineTable(g_sineTable, 0x100);
+		g_sineTableReady = 1;
 	}
 
-	return s_sineTable;
+	return g_sineTable;
 }
 
 // 0x43b860 (sUnk0x08::sUnk0x08) and 0x43b880 (the tail of cRenderObject's constructor) are out-of-line
