@@ -881,9 +881,9 @@ inline void sGmTextSlot::FitToScreenWidth()
 // FUNCTION: LEGORACERS2 0x40e490
 void cRaceManager::AdjustDynamicDifficulty()
 {
+	float best = 1e+11f;
 	float lowSum = 0.0f;
 	float highSum = 0.0f;
-	float best = 1e+11f;
 	int sets = 0;
 	int bestPlayer = -1;
 	int count = gpRaceData->m_numPlayers;
@@ -892,8 +892,9 @@ void cRaceManager::AdjustDynamicDifficulty()
 		sRaceLapRecord* record = FUN_inline_RaceState(i)->m_unk0x40;
 		if (gpRaceData->m_slots[i].m_unk0x0c == 1) {
 			if (record->m_unk0x60 + record->m_unk0x5c < best) {
-				best = record->m_unk0x60 + record->m_unk0x5c;
+				// the time is read again through the new best player (rule CSE-2: the sum is evaluated twice)
 				bestPlayer = i;
+				best = FUN_inline_RaceState(bestPlayer)->m_unk0x40->m_unk0x60 + FUN_inline_RaceState(bestPlayer)->m_unk0x40->m_unk0x5c;
 			}
 		}
 		else {
