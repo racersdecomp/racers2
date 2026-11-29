@@ -192,7 +192,6 @@ int cFireWork::VTable0x04()
 	// slot at esp+0x38 (c2 packs them into one group; as one variable it took the lower slot).
 	Vector w;
 	Vector vel;
-	int i;
 	float r1 = GetRandomWrapper()->m_float1.FUN_inline_Next();
 	float r2 = GetRandomWrapper()->m_float1.FUN_inline_Next();
 	vel.m_x = (r1 - 1.0f) * 0.3f - 0.15f;
