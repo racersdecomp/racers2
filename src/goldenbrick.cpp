@@ -223,7 +223,8 @@ int cGoldenBrick::VTable0x18(float p_time)
 			if (node) {
 				// the original computes 2 pi before the Rand call and keeps it in a stack float (X6)
 				cRandom* random = GetRandomWrapper();
-				float twoPi = c_pi * 2.0f;
+				float twoPi = c_pi;
+				twoPi *= 2.0f;
 				float phi = random->m_float1.rand() * twoPi;
 				float theta = (FUN_inline_RandNext1(GetRandomWrapper()) - 1.0f) * (c_pi * 2.0f);
 				float sinTheta = (float) sin(theta);
@@ -234,7 +235,8 @@ int cGoldenBrick::VTable0x18(float p_time)
 				offset.m_z = (float) cos(phi) * sinTheta * 1.5f;
 
 				Vector* pos = ((cUnk0x54*) ((char*) this + 0x58))->GetPos(); // no null test (S23)
-				offset.m_x = offset.m_x + pos->m_x;
+				float ilm = offset.m_x;
+				offset.m_x = ilm + pos->m_x;
 				offset.m_y = offset.m_y + pos->m_y;
 				offset.m_z = offset.m_z + pos->m_z;
 

@@ -565,7 +565,8 @@ void cWeaponPickupBandRenderer::VTable0x00()
 				float s = (float) sin(angle);
 				Vector normal = sVec3C(-c, 0.0f, s);
 				s *= 0.95f;
-				float x = c * -0.95f;
+				float x = c;
+				x *= -0.95f;
 				vertices->VTable0x78(&sVec3C(x, 0.15f, s));
 				FUN_inline_PickupNormal(vertices, &normal);
 				vertices->VTable0x90(0, (float*) &sPickupUv(0.0f, v));
