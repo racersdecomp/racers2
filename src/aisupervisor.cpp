@@ -632,6 +632,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	if (cCinematicDirector::Instance()->GetViewportState(m_unk0x58) == 1) {
 		return 0;
 	}
+	float raise;		// also the sideways offset below: one variable in the original (res5, ilsolve E1)
 	// The car (m_unk0x1e8) is re-read at every use in the original.
 	if ((FUN_inline_AIView()->m_unk0x17c->m_unk0x178 & 0x400) != 0) {
 		Vector position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
@@ -673,18 +674,18 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 			Matrix* matrix = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x18();
 			Vector right;
 			right.FUN_inline_Set(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
-			float sideways = (right.m_z * p_distance) * 0.5f;
+			raise = (right.m_z * p_distance) * 0.5f;
 			right.m_x = (right.m_x * p_distance) * 0.66666f;
 			if (FUN_inline_AIGame()->m_unk0x00 == 1) {
-				sideways = sideways * 0.5f;
+				raise = raise * 0.5f;
 				right.m_x = right.m_x * 0.5f;
 			}
 			if ((m_unk0xd8 & 0x100) == 0) {
-				target.m_x = target.m_x - sideways;
+				target.m_x = target.m_x - raise;
 				target.m_z = target.m_z + right.m_x;
 			}
 			else {
-				target.m_x = target.m_x + sideways;
+				target.m_x = target.m_x + raise;
 				target.m_z = target.m_z - right.m_x;
 			}
 			if (m_unk0xac != 0) {
@@ -760,7 +761,7 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	Vector* prev = &AF(Vector, 0x180);
 	int snap = m_unk0xac;
 	Vector current = *prev;
-	float raise = (p_distance * p_height) * 0.5f;
+	raise = (p_distance * p_height) * 0.5f;
 	float back = -p_distance;
 	Vector want;
 	want.m_x = back * forward.m_x;

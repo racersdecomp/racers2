@@ -39,6 +39,11 @@ inline float FUN_inline_TerrainAbs(float p_x)
 	return *(float*) &bits;
 }
 
+static inline sTerrainPoint* FUN_inline_MipPoint(sMapGrid* p_grid, int p_x, int p_z)
+{
+	return &p_grid->m_data[p_z * p_grid->m_width + p_x];
+}
+
 // FUNCTION: LEGORACERS2 0x4c3f40
 int cTerrain2::GetCornerPoints(int p_x, int p_z, float* p_out)
 {
@@ -83,12 +88,10 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, float* p_out)
 		p_x = p_x - tile->m_originX;
 		p_z = p_z - tile->m_originY;
 		mip->SetMipEdges(&g_unk0x67a688);
-		int i0 = mip->m_width * p_z + p_x;
-		int i1 = (p_z + 1) * mip->m_width + p_x;
-		p00 = mip->m_data + i0;
-		p10 = mip->m_data + i0 + 1;
-		p01 = mip->m_data + i1;
-		p11 = mip->m_data + i1 + 1;
+		p00 = FUN_inline_MipPoint(mip, p_x, p_z);
+		p01 = FUN_inline_MipPoint(mip, p_x, p_z + 1);
+		p10 = FUN_inline_MipPoint(mip, p_x + 1, p_z);
+		p11 = FUN_inline_MipPoint(mip, p_x + 1, p_z + 1);
 	}
 
 	p_out[0] = x0;
@@ -106,7 +109,7 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, float* p_out)
 	p_out[0] = x1;
 	p_out[2] = z1;
 	p_out[1] = (float) p11->m_height * m_scaleY;
-	return ~p11->m_flags & 1;
+	return !(p11->m_flags & 1);
 }
 
 // The terrain's lowest corner.
