@@ -626,7 +626,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		state = m_unk0x1b0;
 		int done = (state >> 3) & 1;
 		if (m_unk0x1b4 < g_unk0x53145c && !done) {
-			return 1;
+			goto end;
 		}
 		m_unk0x1b0 = (state & 0xffffffef) | 8;
 		if ((m_flags & 2) != 2) {
@@ -644,7 +644,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		SetFading(1);
 		*((char*) cObject::m_unk0x54 + 0xa0) = 0;
 		FUN_004b9830((cCollisionObject*) m_unk0x08);
-		return 1;
+		goto end;
 	}
 
 	{
@@ -735,8 +735,9 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
 		((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);
 		g_unk0x55449c->m_unk0x60->StartSparkle(&pos);
-		return 1;
 	}
+end:
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x43ff70
