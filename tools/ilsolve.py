@@ -2882,6 +2882,99 @@ KPRI['unnameall'] = 1
 ORDER.insert(ORDER.index('unname') + 1, 'unnameall')
 
 
+def e31_armsink(ctx, maxk=3):
+    """E31 (fx6, rule TM1) armsink: `if (c) { A } else { B } S1; S2;` -> `if (c) { A; S1; S2; } else { B; S1; S2; }`
+    for the first 1..maxk plain statements after an if/else join; armhoist = the reverse (the arms' common last
+    statements written once after the join). c2 cross-jumps the identical arm tails back into one copy, so the
+    BYTES of the statements do not change - but the global allocator ranks the live ranges BEFORE that merge, with
+    the statements' references counted in the arm blocks (N_b of the arms) instead of the join block: a value
+    referenced only in the arms (`this`) gains priority over the values defined by the sunk statements
+    (0x401f80: `this` ebx -> edi, 70.31 -> 100)."""
+    fn = ctx.fn
+    st = Struct(fn)
+    toks = fn.toks
+    out = []
+    for d in st.ifs():
+        if d['b'] is None:
+            continue
+        o, c, a, ac, b, bc = d['o'], d['c'], d['a'], d['ac'], d['b'], d['bc']
+        ln = fn.line(o + 1)
+        lend = toks[d['lend']].keys()[0][2]
+        if st.jumps_to.get(lend, []) != [d['jend']]:
+            continue
+        if st.arm_returns(a) is not None or st.arm_returns(b) is not None:
+            continue
+        alo, ahi, nb = _arm_body(st, a)
+        blo, bhi, nbb = _arm_body(st, b)
+        # ---- armsink
+        pclose = st.match[st.parent[o]] if st.parent.get(o) is not None else len(toks)
+        S = []
+        k = st.nxt(c + 1)
+        for s0, s1 in stmts_in(fn, c + 1, min(pclose, len(toks))):
+            if s0 != k or not st.is_stmt((s0, s1)) or len(S) >= maxk:
+                break
+            S.append((s0, s1))
+            k = st.nxt(s1)
+        for n in range(1, len(S) + 1):
+            body = b''.join(line_tok(fn, s0) + nopragma(fn, s0, s1) for s0, s1 in S[:n])
+            bld = Builder(fn, ctx)
+            bld.rng(0, ahi)
+            bld.x(body)
+            bld.rng(ahi, bhi)
+            bld.x(body)
+            bld.rng(bhi, c + 1)
+            bld.rng(S[n - 1][1], len(toks))
+            try:
+                ex, sy = bld.build()
+            except IL.FormatError as _x:
+                print("    struct edit failed: %r" % _x) if os.environ.get("ILSOLVE_DEBUG") else None
+                continue
+            out.append(Edit('armsink', {'line': ln, 'k': n, 'lines': [fn.line(s0) for s0, _ in S[:n]]},
+                            'if/else at line %d (`%s`): the %d statement(s) after it (line %s, `%s`) written at the '
+                            'end of BOTH arms instead' % (ln, ctx.srcline(ln), n,
+                                                          ','.join(str(fn.line(s0)) for s0, _ in S[:n]),
+                                                          ctx.srcline(fn.line(S[0][0]))), 'legal', ex, sy))
+        # ---- armhoist
+        A = [x for x in stmts_in(fn, alo, ahi)]
+        B = [x for x in stmts_in(fn, blo, bhi)]
+        k = 0
+        while k < len(A) and k < len(B) and st.is_stmt(A[-1 - k]) and st.is_stmt(B[-1 - k]) and \
+                nopragma(fn, *A[-1 - k]) == nopragma(fn, *B[-1 - k]):
+            k += 1
+        # the common tail must be the arms' last code (only pragmas up to the inner close)
+        if k and (st.nxt(A[-1][1]) != ahi or st.nxt(B[-1][1]) != bhi):
+            k = 0
+        for n in range(1, k + 1):
+            ca, cb = A[-n][0], B[-n][0]
+            if any(toks[q].op in (BOPEN, BCLOSE, LABEL) or toks[q].op in CJ or toks[q].op == 0x3a
+                   for q in list(range(ca, ahi)) + list(range(cb, bhi))):
+                break
+            bld = Builder(fn, ctx)
+            bld.rng(0, ca)
+            bld.rng(ahi, cb)
+            bld.rng(bhi, c + 1)
+            bld.x(b''.join(line_tok(fn, s0) + nopragma(fn, s0, s1) for s0, s1 in A[-n:]))
+            bld.rng(c + 1, len(toks))
+            try:
+                ex, sy = bld.build()
+            except IL.FormatError as _x:
+                print("    struct edit failed: %r" % _x) if os.environ.get("ILSOLVE_DEBUG") else None
+                continue
+            out.append(Edit('armhoist', {'line': ln, 'k': n},
+                            'if/else at line %d (`%s`): the last %d statement(s) of both arms (line %d, `%s`) written '
+                            'once after the if/else' % (ln, ctx.srcline(ln), n, fn.line(ca), ctx.srcline(fn.line(ca))),
+                            'legal', ex, sy))
+    return out
+
+
+KINDS['arms'] = e31_armsink
+KIND_E['armsink'] = 'E31'
+KIND_E['armhoist'] = 'E31'
+KPRI['armsink'] = 2
+KPRI['armhoist'] = 2
+ORDER.insert(ORDER.index('tail') + 1, 'arms')
+
+
 # ============================================================================================ unit / runner
 class UnitCtx:
     def __init__(self, d):
@@ -3251,7 +3344,7 @@ class Solver:
                 # than the base as long as it is not further away in decisions (twin edits, 0x403bf0)
                 bd = base_dec['dist']
                 nxt = sorted([r for r in results if r[2].files is None and r[3] and dist(r[2]) <= bd],
-                             key=lambda r: (dist(r[2]), -r[0], len(r[1])))[:a.beam]
+                             key=lambda r: (dist(r[2]), DEC[id(r[2])].get('lost', 0), -r[0], len(r[1])))[:a.beam]
             pool = [r for r in results if r[2].files is None and not r[3] and KPRI.get(r[2].kind, 9) <= 2
                     and r[2].legal != 'U']
             # round robin over the edit kinds (deep2-il): one kind with many no-change edits (name) must not fill

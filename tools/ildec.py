@@ -18,7 +18,8 @@ One measure = one c2 run of a saved c2replay set (edited IL files allowed) under
   U  runs of instructions that do not align at all (structure / scheduling decisions; one run = one decision)
   lost  mapped rr temps fewer than the reference measure (the value left the scratch registers: not comparable)
 
-  dist = E + G + U + lost      (lower = closer; 0 with bytes < 100 = residue outside these passes: slots, constants)
+  dist = E + G + U             (lower = closer; 0 with bytes < 100 = residue outside these passes: slots, constants;
+                                `lost` is reported and breaks ties only: at a real fix the mapping often changes too)
 
 The scalar is a count of DECISIONS still wrong, not of bytes: an edit that realises one of two twin events, or that
 moves `this` to the original's register while the push pattern still differs, lowers it although the byte score
@@ -71,10 +72,14 @@ def patch_set(d):
 def norm3(t):
     """instruction text with EVERY general register masked (alignment key for the callee-saved comparison)"""
     lw = mods()['lw']
+    t = t.lower()
+    t = re.sub(r'[_$][\w$]*\[esp[^\]]*\]', 'S', t)       # MASM names of stack objects: _p_out$[esp+16], _v$123[esp+28]
+    t = re.sub(r'\[esp[^\]]*\]', 'S', t)                 # frame offsets move with the push pattern
+    # callee-saved registers BEFORE norm2 (it strips the blanks the word boundaries need); ebp as a frame base stays
+    t = re.sub(r'\b(ebx|esi|edi|bl|bh|bx|si|di)\b', 'eax', t)
+    t = re.sub(r'(?<!\[)ebp', 'eax', t)
     t = lw.norm2(t)
-    t = re.sub(r'\[STK\]', 'S', t)
-    t = re.sub(r'\[esp[^\]]*\]', 'S', t)            # frame offsets move with the push pattern
-    return REG.sub('R', t)
+    return t.replace('[STK]', 'S')
 
 
 def regs_of(t):
@@ -91,6 +96,8 @@ def global_part(oi, ui):
     for tag, a0, a1, b0, b1 in sm.get_opcodes():
         if tag != 'equal':
             runs += 1
+            if os.environ.get('ILDEC_DEBUG'):
+                print('  U run: orig %s | ours %s' % ([x for x in a[a0:a1]], [x for x in b[b0:b1]]))
             continue
         for k in range(a1 - a0):
             ro, ru = regs_of(oi[a0 + k]['text']), regs_of(ui[b0 + k]['text'])
@@ -154,7 +161,7 @@ class Dec:
         lost = max(0, self.ref_mapped - len(mapped))
         r = dict(E=events, D=diff, G=len(pairs), GI=gi, U=runs, lost=lost, rr=len(rr), mapped=len(mapped),
                  pairs=' '.join('%s>%s' % p for p in sorted(pairs)))
-        r['dist'] = events + len(pairs) + runs + lost
+        r['dist'] = events + len(pairs) + runs
         return r
 
     def run(self, d, files=None, tag='dec'):
