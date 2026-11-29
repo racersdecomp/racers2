@@ -187,16 +187,16 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 			if (object->m_flags & 0x2000000) {
 				FUN_inline_ClearFlag(&object->m_flags, 0x2000000);
 
-				object->StoreSubFrameState((int) phys->VTable0x14(), (int) phys->VTable0x1c());
+				object->StoreSubFrameState(*phys->VTable0x14(), *phys->VTable0x1c());
 				phys->VTable0x40();
 			}
 			else if (still) {
-				object->StoreSubFrameState((int) phys->VTable0x14(), (int) phys->VTable0x1c());
+				object->StoreSubFrameState(*phys->VTable0x14(), *phys->VTable0x1c());
 			}
 			else {
 				lerpPos.LinearInterpolation(pos, *phys->VTable0x14(), p_dt);
 				lerpRot.LinearInterpolatation(rot, *phys->VTable0x1c(), p_dt);
-				object->StoreSubFrameState((int) &lerpPos, (int) &lerpRot);
+				object->StoreSubFrameState(lerpPos, lerpRot);
 			}
 		}
 	}

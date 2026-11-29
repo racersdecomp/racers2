@@ -1086,15 +1086,15 @@ cObject* FUN_00443360(sLegoCarParams* p_params, const char* p_name, Vector* p_po
 }
 
 // FUNCTION: LEGORACERS2 0x4436e0
-void cLegoCar::StoreSubFrameState(int p_pos, int p_rot)
+void cLegoCar::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 {
-	Vector pos = *(Vector*) p_pos;
+	Vector pos = p_pos;
 	sLegoCarParams* params = m_unk0x1bc;
 	Vector offset = params->m_unk0x130;
 	pos += offset;
-	Quaternion rot = *(Quaternion*) p_rot;
+	Quaternion rot = p_rot;
 	rot.FUN_004a5500(params->m_unk0x13c);
-	cObject::StoreSubFrameState((int) &pos, (int) &rot);
+	cObject::StoreSubFrameState(pos, rot);
 }
 
 // FUNCTION: LEGORACERS2 0x443790

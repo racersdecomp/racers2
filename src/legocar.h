@@ -238,7 +238,7 @@ public:
 	void DamageChassis(float p_value);   // 0x4449e0
 	int VTable0x50(); // 0x440950
 
-	void StoreSubFrameState(int p_pos, int p_rot); // slot 1: 0x4436e0
+	void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // slot 1: 0x4436e0
 	void ShutDownObject(); // slot 7: 0x4425a0
 	int VTable0x20(); // slot 8: 0x4431a0
 	void VTable0x3c(const String24* p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
