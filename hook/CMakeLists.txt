@@ -24,6 +24,8 @@ set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded")
 
 file(GLOB LR2_SOURCES CONFIGURE_DEPENDS "${LR2_ROOT}/src/*.cpp" "${LR2_ROOT}/src/*.c")
 add_library(lr2hook SHARED ${LR2_SOURCES} hookmain.cpp)
+# Extra options per unit (LR2_UNIT_OPTS, cmake/lr2_flags.cmake).
+lr2_apply_unit_opts(lr2hook)
 target_include_directories(lr2hook PRIVATE "${LR2_ROOT}/src" "${DX8SDK_DIR}/include"
   "${DX8SDK_DIR}/samples/multimedia/directshow/baseclasses")
 # Per-source options and the third-party sources come from the main build's cmake/lr2_libs.cmake, so this DLL
