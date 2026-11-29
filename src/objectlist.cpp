@@ -146,10 +146,10 @@ void cObject::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4a3010
-void cObject::StoreSubFrameState(int p_a, int p_b)
+void cObject::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 {
-	m_unk0x48->SetPosition(p_a);
-	m_unk0x48->SetOrientation(p_b);
+	m_unk0x48->SetPosition(p_pos);
+	m_unk0x48->SetOrientation(p_rot);
 }
 
 // FUNCTION: LEGORACERS2 0x4a3040

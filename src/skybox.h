@@ -17,7 +17,7 @@ public:
 	void InitialiseObject();
 	void ShutDownObject();
 
-	void FUN_004e9390(int p_pos);
+	void FUN_004e9390(const Vector& p_pos);
 
 	int m_unk0x58; // 0x58
 };

@@ -314,15 +314,15 @@ void cLegoWheel::InitialiseObject()
 // Places the wheel: its position / rotation relative to the car's model, with the car parameters'
 // rotation (0x13c) applied.
 // FUNCTION: LEGORACERS2 0x44bde0
-void cLegoWheel::StoreSubFrameState(int p_pos, int p_rot)
+void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 {
 	if (!m_parent) {
 		cObject::StoreSubFrameState(p_pos, p_rot);
 		return;
 	}
 
-	Vector pos = *(Vector*) p_pos;
-	Quaternion rot = *(Quaternion*) p_rot;
+	Vector pos = p_pos;
+	Quaternion rot = p_rot;
 	cRenderObject* model = m_parent->m_unk0x48;
 	cLegoCar* car = (cLegoCar*) FUN_004cca50();
 	Quaternion carRot = FUN_inline_At<Quaternion>(((cLegoCar*) FUN_004cca50())->m_unk0x1bc, 0x13c);
@@ -336,7 +336,7 @@ void cLegoWheel::StoreSubFrameState(int p_pos, int p_rot)
 	pos.m_x = pos.m_x + model->m_pos.m_x;
 	pos.m_y = pos.m_y + model->m_pos.m_y;
 	pos.m_z = pos.m_z + model->m_pos.m_z;
-	cObject::StoreSubFrameState((int) &pos, (int) &rot);
+	cObject::StoreSubFrameState(pos, rot);
 }
 
 // Body slot 0x38: a contact with the ground.

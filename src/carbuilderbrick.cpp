@@ -132,7 +132,7 @@ void cLegoBrickObject::Render()
 			}
 
 			inst->m_fade = 0.0f;
-			inst->SetPosition((int) &m_target);
+			inst->SetPosition(m_target);
 			model->RenderDirectly(inst);
 
 			Vector pos = m_target;
@@ -148,7 +148,7 @@ void cLegoBrickObject::Render()
 			}
 
 			inst->m_fade = 0.5f;
-			inst->SetPosition((int) &pos);
+			inst->SetPosition(pos);
 			inst->Render();
 		}
 		else {
