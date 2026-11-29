@@ -2001,7 +2001,7 @@ int cDisplay::FUN_004dc000()
 		}
 	}
 	for (i = 0; i < 800; i++) {
-		if ((m_textures[i].m_unk0x06 & 1) && (m_textures[i].m_d3dFlags & 5) == 0) {
+		if ((m_textures[i].m_unk0x06 & 1) && m_textures[i].m_d3d.m_bit2 == 0 && m_textures[i].m_d3d.m_bit0 == 0) {
 			if (!FUN_004d9160(&m_textures[i])) {
 				return 0;
 			}
