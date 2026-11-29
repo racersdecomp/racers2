@@ -252,8 +252,8 @@ void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir,
 			if (m_lights[i].m_range == c_lightRangeAlways) {
 				if (p_computeDir == 1) {
 					sum.m_x += m_lights[i].m_light.Direction.x;
+					sum.m_z += m_lights[i].m_light.Direction.z; // z before y: ilsolve E5 move, 92.35 -> 93.96 (sm1)
 					sum.m_y += m_lights[i].m_light.Direction.y;
-					sum.m_z += m_lights[i].m_light.Direction.z;
 				}
 
 				p_state[0] |= 1 << i;

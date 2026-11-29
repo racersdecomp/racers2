@@ -265,7 +265,11 @@ int cLightningThread::Update()
 			{
 				cRandom* r = GetRandomWrapper();
 				float w = m_desc->m_unk0x64;
-				m_unk0x610[i].m_y = ((r->m_float1.FUN_inline_Next() - 1.0f) * w + pos.m_y) - half;
+				// The step written out (not FUN_inline_Next): c2 then loads m_seed first, as the original (sm1).
+				cRandomFloat& f = r->m_float1;
+				f.m_seed = f.m_mul * f.m_seed + f.m_add;
+				unsigned int bits = (f.m_seed & f.m_mask) | *(unsigned int*) &f.m_scale;
+				m_unk0x610[i].m_y = ((*(float*) &bits - 1.0f) * w + pos.m_y) - half;
 			}
 			{
 				cRandom* r = GetRandomWrapper();

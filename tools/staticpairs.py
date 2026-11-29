@@ -74,6 +74,10 @@ def _sanity(db, pairs, width, EntityType, ImageId):
     for img, idx in ((ImageId.ORIG, 0), (ImageId.RECOMP, 1)):
         srt = sorted(statics, key=lambda p: p[idx])
         for a, b in zip(srt, srt[1:]):
+            # Same distance in both images: two fields of one object (a dword copy of a 4-byte struct overlaps
+            # its byte stores at +1, sControllerState NullData in 0x4b8250, sm1): consistent, not an overlap.
+            if b[0] - a[0] == b[1] - a[1]:
+                continue
             if b[idx] < a[idx] + ext(img, a[idx]):
                 m = 'O %s %x+%d overlaps %x' % ('orig' if idx == 0 else 'ours', a[idx], ext(img, a[idx]), b[idx])
                 why[a].append(m)
