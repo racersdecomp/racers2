@@ -226,12 +226,12 @@ void cHUD::InitialiseObject()
 	if (owner == 0 || owner == 2) {
 		char name[0x20]; // orig: the String24 temporary sits 0x20 above this buffer
 		sprintf(name, "%s CPArrow", m_name.m_name);
-		sFileName model("game data\\HUD\\3D arrow\\3d arrow.md2");
-		// the parent name is an implicit conversion (C7: built first, at the start of the declaration)
+		// the model file name is an implicit conversion (C7: built first, lives to the end of the declaration);
+		// the two names are explicit temporaries, left to right inside the nested header
 		sHudArrowDesc desc(
-			sObjectDescHeader(0xe, String24(name), g_unk0x553888),
+			sObjectDescHeader(0xe, String24(name), String24(g_unk0x553888)),
 			sHudArrowBody(sHudPlacementC(sVec3C(0.0f, 0.0f, 0.0f), sHudQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0), 1.0f, sVec3C(1.0f, 1.0f, 1.0f)),
-			model);
+			"game data\\HUD\\3D arrow\\3d arrow.md2");
 		desc.m_head.m_flags = 0x200e;
 		pCPArrow = new cGreenHudArrowThing(9, (sGeneralMobileDesc*) &desc);
 		pCPArrow->InitialiseObject();
