@@ -599,10 +599,11 @@ void cDisplay::VTable0x04c(sDrawCall* p_call)
 		device->SetIndices((IDirect3DIndexBuffer8*) indices->VTable0x18(), info.m_unk0x04);
 	}
 	if (!(p_call->m_flags & 4)) {
-		if (p_call->m_tex.m_mask & 8) {
+		unsigned int mask = p_call->m_tex.m_mask;
+		if (mask & 8) {
 			FUN_004de990(p_call);
 		}
-		sMaterial* material = m_materialList.FUN_004e24c0(p_call->m_tex.m_mask);
+		sMaterial* material = m_materialList.FUN_004e24c0(mask);
 		int count = material->m_numPasses;
 		if (count > 0) {
 			sRenderPass* pass = material->m_passes;
@@ -1771,20 +1772,20 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 			g_sineTableReady = 1;
 		}
 		float cs = g_sineTable[angle];
-		float a = cs * halfW;
+		left = cs * halfW;		// reuses left (one variable in the original; res5, ilsolve E1)
 		float b = sn * halfW;
 		float c = cs * halfH;
 		float d = sn * halfH;
-		v[0].m_x = (d - a) + x;
+		v[0].m_x = (d - left) + x;
 		v[0].m_y = (-b - c) + y;
-		v[1].m_x = (d + a) + x;
+		v[1].m_x = (d + left) + x;
 		v[1].m_y = (b - c) + y;
-		v[2].m_x = (-a - d) + x;
+		v[2].m_x = (-left - d) + x;
 		v[2].m_y = (c - b) + y;
-		v[3].m_x = (a - d) + x;
+		v[3].m_x = (left - d) + x;
 		v[3].m_y = (c + b) + y;
 	}
-	float rhw = 1.0f / z;
+	bottom = 1.0f / z;		// reuses bottom (one variable in the original; res5, ilsolve E1)
 	DWORD colour = p_item->m_colour;
 	v[0].m_u = p_item->m_uv[0];
 	v[2].m_u = p_item->m_uv[0];
@@ -1797,7 +1798,7 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 	for (sBatchVertex* p = &v[3]; p >= v; p--) {
 		p->m_colour = colour;
 		p->m_z = z;
-		p->m_rhw = rhw;
+		p->m_rhw = bottom;
 	}
 }
 
