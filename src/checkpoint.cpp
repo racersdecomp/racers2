@@ -323,14 +323,15 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 					next = m_checkPoints[from - 1]->m_next;
 				}
 
-				int best = 0;
 				int crossed = 0;
+				int best = 0;
 				float bestDist = 1e12f;
 
 				for (int j = 0; j < nextCount; j++, next++) {
 					if (*next) {
 						float dist;
-						if (m_checkPoints[*next - 1]->FUN_004bbb70(racer, p_time, &dist)) {
+						cCheckPoint* cp = m_checkPoints[*next - 1];
+						if (cp->FUN_004bbb70(racer, p_time, &dist)) {
 							racer->CurrentCPIndex = *next;
 							crossed = 1;
 							racer->m_flags |= 1;
@@ -414,9 +415,10 @@ int cCheckPointSupervisor::VTable0x18(float p_time)
 		}
 	}
 
-	for (int k = 0; k < m_racerCount; k++) {
-		if (m_racers[k].m_racer) {
-			m_racers[k].m_lastPos = *m_racers[k].m_racer->GetPos();
+	cCheckPointObjectInfo* r = m_racers;
+	for (int k = 0; k < m_racerCount; k++, r++) {
+		if (r->m_racer) {
+			r->m_lastPos = *r->m_racer->GetPos();
 		}
 	}
 

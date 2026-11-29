@@ -1509,23 +1509,25 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 	display->VTable0x180(unit);
 
 	// One mode variable: the current mode, later the new one handed to the app (the original keeps
-	// it in memory from the start, address taken below); `old` is the copy the retry uses.
+	// it in memory from the start, address taken below); `old` is the copy the retry uses, copied
+	// member by member from `mode` (a struct copy `old = mode` re-reads the GetDisplayMode result).
 	sDisplayMode mode = *GetApp()->GetDisplayMode();
-	sDisplayMode old = mode;
+	sDisplayMode old;
+	old.m_width = mode.m_width;
+	old.m_height = mode.m_height;
+	old.m_bpp = mode.m_bpp;
 	display = (cGfDisplayView*) gpRenderer;
 	int ok = display->SetMode(p_mode->m_width, p_mode->m_height, p_mode->m_bpp, 0);
-	if (ok == 0) {
-		display = (cGfDisplayView*) gpRenderer;
-		if (display->SetMode(old.m_width, old.m_height, old.m_bpp, 0) == 0) {
-			RequestExitGame();
-			return 0;
+	// The exit path shares the final `return ok` (L15 tail duplication copies it back): an early `return`
+	// there lets c2 fold ok to 0 (`xor eax,eax`) and merge it with the first exit, which kills the late pushes.
+	if (ok == 0 && ((cGfDisplayView*) gpRenderer)->SetMode(old.m_width, old.m_height, old.m_bpp, 0) == 0) {
+		RequestExitGame();
+	} else {
+		ResetCameraViewport();
+		if (ok) {
+			mode = *p_mode;
+			GetApp()->SetDisplayMode(&mode, 0);
 		}
-	}
-
-	ResetCameraViewport();
-	if (ok) {
-		mode = *p_mode;
-		GetApp()->SetDisplayMode(&mode, 0);
 	}
 
 	return ok;
