@@ -92,6 +92,8 @@ static inline int FUN_inline_IsBlank(char p_c)
 
 // Reads a word (blanks allowed inside when p_keepBlanks) from the text at p_pos into p_out; a line
 // end after the word stops it. With p_comments == 1 lines starting with '#' are skipped.
+// The unit is compiled with /Ow (cmake/lr2_flags.cmake LR2_UNIT_OPTS, flg1): with it this function keeps the
+// shape without a duplicated n++ copy (84.55 -> 92.73); open: which p_pos increment is the inc [mem] (flg1 notes).
 // FUNCTION: LEGORACERS2 0x45de20
 void FUN_0045de20(char*& p_pos, char* p_end, char* p_out, int p_keepBlanks, int p_trim, int p_comments)
 {
@@ -144,8 +146,7 @@ void FUN_0045de20(char*& p_pos, char* p_end, char* p_out, int p_keepBlanks, int 
 		}
 		else if (FUN_0045dda0(c)) {
 			started = 1;
-			p_out[n] = c;
-			n++;  // match-only: the original shares the tail below; this copy gives c2 the original register colouring (pri1)
+			p_out[n++] = c;
 			p_pos = p_pos + 1;
 			continue;
 		}

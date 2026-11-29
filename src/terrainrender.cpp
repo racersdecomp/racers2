@@ -398,11 +398,10 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 						if (m_unk0xc7ee8->VTable0x04(0, indexLimit, 1) == 1) {
 							FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118)]]);
-							int bytes = vertexCount * 0x24;
 							char* data;
 							char* write;
 
-							if (m_unk0xc7ee0->Lock(0, bytes, (BYTE**) &data, 0x2800) == 0) {
+							if (m_unk0xc7ee0->Lock(0, vertexCount * 0x24, (BYTE**) &data, 0x2800) == 0) {
 								write = data;
 
 								for (it = batch; it < batchEnd; it++) {
@@ -437,7 +436,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 										shift = k * 4;
 										FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
 
-										if (m_unk0xc7ee0->Lock(0, bytes, (BYTE**) &data, 0x800) == 0) {
+										if (m_unk0xc7ee0->Lock(0, vertexCount * 0x24, (BYTE**) &data, 0x800) == 0) {
 											write = data;
 
 											for (it = batch; it < batchEnd; it++) {

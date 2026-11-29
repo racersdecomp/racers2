@@ -269,10 +269,10 @@ int cWheel::VTable0x20()
 		torque = -(spinAxis.FUN_inline_Dot(sideForce) * m_unk0x21c);
 	}
 
-	cMaterialPoint* own = &FUN_inline_Link()->m_ends[1 - other];
-	Vector local = own->m_local;
+	Vector local = FUN_inline_Link()->m_ends[1 - other].m_local;
 	local.m_y = local.m_y * m_unk0x234;
-	own->m_local = local;
+	FUN_inline_Link()->m_ends[1 - other].m_local = local;
+	cMaterialPoint* own = &FUN_inline_Link()->m_ends[1 - other];
 	own->CacheWorldRelPos();
 
 	other = m_unk0x278;		// reuses other (one variable in the original; res5, ilsolve E1)

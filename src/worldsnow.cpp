@@ -17,6 +17,16 @@ extern float g_unk0x579128; // frame time scale (mobilebody.cpp)
 
 static const float c_snowPi = 3.1415927f;
 
+// The same step as FUN_inline_Rand, spelled through the wrapper pointer (b331: the spin draw of 0x46d880 reads the
+// generator fields at [wrapper + 0x14 + k] directly; the member-function form adds `add eax, 0x14` first).
+inline float FUN_inline_RandDirect()
+{
+	cRandom* r = GetRandomWrapper();
+	r->m_float1.m_seed = r->m_float1.m_seed * r->m_float1.m_mul + r->m_float1.m_add;
+	unsigned int bits = (r->m_float1.m_seed & r->m_float1.m_mask) | *(unsigned int*) &r->m_float1.m_scale;
+	return *(float*) &bits;
+}
+
 // Next random value in [1, 2) from the second generator of the global random object.
 inline float FUN_inline_Rand()
 {
@@ -145,7 +155,7 @@ void sSnowSlot::FUN_0046d880(float p_aspect)
 	m_sprite->SetPosition(&sVec2(x, y));
 	m_sprite->SetSize(&sVec2(size, size * p_aspect));
 
-	FUN_inline_SetSpriteSpin(m_sprite, (FUN_inline_Rand() - 1.0f) * (c_snowPi + c_snowPi));
+	FUN_inline_SetSpriteSpin(m_sprite, (FUN_inline_RandDirect() - 1.0f) * (c_snowPi + c_snowPi));
 
 	m_life = FUN_inline_FloatToInt((FUN_inline_Rand() - 1.0f) * 100.0f + 150.0f);
 	float r = FUN_inline_Rand() - 1.0f;
