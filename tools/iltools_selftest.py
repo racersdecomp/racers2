@@ -137,6 +137,7 @@ TOOLS = [
     ('slotwhy', True, ('orig', 'build')),
     ('slotcensus', True, ('orig', 'build')),
     ('titrate', True, ()),
+    ('ildec', True, ('build',)),
     # owned by other agents: run only when their source has a --selftest flag
     ('ilgens', False, ()),
     ('ilsolve', False, ()),
