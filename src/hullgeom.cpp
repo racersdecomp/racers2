@@ -187,9 +187,14 @@ struct sHullCellsNew : public scAABBtree {
 		m_unk0x00 = 0;
 		m_unk0x04 = 0;
 		m_mesh.Reset();
-		for (int j = 0; j < 8; j++) {
-			m_unk0x94[j] = 0;
-		}
+		m_unk0x94[0] = 0;
+		m_unk0x94[1] = 0;
+		m_unk0x94[2] = 0;
+		m_unk0x94[3] = 0;
+		m_unk0x94[4] = 0;
+		m_unk0x94[5] = 0;
+		m_unk0x94[6] = 0;
+		m_unk0x94[7] = 0;
 	}
 };
 
@@ -228,12 +233,7 @@ void scShape::FUN_004f9490(int p_a, int p_b, int p_c, int p_d)
 		m_unk0x00 = 0;
 	}
 
-	if (p_d) {
-		m_unk0x04 = new sHullOwnerNew;
-	}
-	else {
-		m_unk0x04 = 0;
-	}
+	m_unk0x04 = p_d ? new sHullOwnerNew : 0;
 }
 
 // FUNCTION: LEGORACERS2 0x4f9640

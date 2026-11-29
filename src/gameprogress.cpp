@@ -913,7 +913,7 @@ int cStoryManager::ActivateCheat(int p_i)
 	case 7:
 	case 8:
 		stage = p_i - 4;
-		if (p_i == 8) {
+		if (stage == 4) {
 			bMedals = 1;
 		}
 		bTwo = 1;
@@ -923,7 +923,10 @@ int cStoryManager::ActivateCheat(int p_i)
 	}
 
 	if (bBasics) {
-		for (i = 0; i < 5; i++) {
+		// `i <= 4` is a lever, not the original spelling (orig compares against 5):
+		// it keeps constant 5 out of the switch dispatch block, which breaks the
+		// bRace / loop-temp register tie the original's way (notes/workers/fx7.md).
+		for (i = 0; i <= 4; i++) {
 			if (m_raceBits.IsControllerActive(i) == 0) {
 				m_raceBits.UnlockWorld(i);
 			}
