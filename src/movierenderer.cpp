@@ -353,12 +353,13 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 
 		p_sample->GetPointer(&source);
 
-		int index = 0;
+		int index;
 		int row;
 		int height;
 		int col;
+		int width;
 
-		for (row = 0; row < m_rows; row++) {
+		for (row = 0, index = 0; row < m_rows; row++) {
 			for (col = 0; col < m_cols; col++, index++) {
 				if (m_sysTextures[index]->LockRect(0, &locked, NULL, 0) != 0) {
 					return E_FAIL;
@@ -368,7 +369,7 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 					source + (m_width * m_tileHeight * row + m_tileWidth * col) * m_bytesPerPixel;
 				unsigned char* dst = (unsigned char*) locked.pBits;
 
-				int width = m_width - m_tileWidth * col < m_tileWidth ? m_width - m_tileWidth * col : m_tileWidth;
+				width = m_width - m_tileWidth * col < m_tileWidth ? m_width - m_tileWidth * col : m_tileWidth;
 
 				height = m_height - m_tileHeight * row;
 				if (!(height < m_tileHeight)) {
@@ -471,10 +472,10 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 			float scaleY = (float) (int) m_desc.Height / (float) m_height;
 			float top = 0.0f;
 
-			for (col = 0; col < m_rows; col++) {
+			for (row = 0; row < m_rows; row++) {
 				float left = 0.0f;
 				int tileHeight = m_tileHeight;
-				bytesPerPixel = m_rows - col - 1;
+				bytesPerPixel = m_rows - row - 1;
 				height = m_height - bytesPerPixel * tileHeight;
 				float vFraction;
 
@@ -488,15 +489,15 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 				float quadHeight = (float) tileHeight * vFraction;
 				quadHeight *= scaleY;
 
-				int base = (m_rows - col - 1) * m_cols;
+				int base = (m_rows - row - 1) * m_cols;
 
 				for (int tileCol = 0; tileCol < m_cols; tileCol++) {
 					int tileWidth = m_tileWidth;
-					row = m_width - tileWidth * tileCol;
+					width = m_width - tileWidth * tileCol;
 					float uFraction;
 
-					if (row < tileWidth) {
-						uFraction = (float) row / (float) tileWidth;
+					if (width < tileWidth) {
+						uFraction = (float) width / (float) tileWidth;
 					}
 					else {
 						uFraction = 1.0f;
@@ -537,13 +538,8 @@ HRESULT cMovieRenderer::DoRenderSample(IMediaSample* p_sample)
 		device->EndScene();
 		g_renderer->VTable0x24();
 
-		int n = 0;
-		if (m_numTextures > 0) {
-			do {
-				g_display.m_device->UpdateTexture(sysTextures[0], sysTextures[8]);
-				n++;
-				sysTextures++;
-			} while (n < m_numTextures);
+		for (int n = 0; n < m_numTextures; n++) {
+			device->UpdateTexture(sysTextures[n], sysTextures[n + 8]);
 		}
 	}
 

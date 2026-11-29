@@ -497,8 +497,9 @@ int cWeaponSlizer::VTable0x24()
 			FUN_inline_SdAddScaled(s, t, m_unk0x1dc->m_unk0x194);
 			t -= m_pos;
 			t.FUN_004a4c80();
-			s = m_unk0x1bc;
-			m_unk0x1c0.m_x = t.m_x * s;
+			// The scale is assigned inside its first use: c2 keeps the assignment's value on the FPU stack
+			// (`fld [m]; fld st(0); fmul [t.x]`) instead of reading the local back (res1, x87 rule FP-A1).
+			m_unk0x1c0.m_x = t.m_x * (s = m_unk0x1bc);
 			m_unk0x1c0.m_y = t.m_y * s;
 			m_unk0x1c0.m_z = t.m_z * s;
 			return 1;
