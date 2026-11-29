@@ -194,7 +194,7 @@ void cCarBrickManager::InitialiseObject()
 		cLegoUniqueBlocks* unique = (cLegoUniqueBlocks*) g_unk0x554498;
 		int count = m_unk0x5c->m_count;
 		if (count > 0) {
-			for (int n = 0; n < count; n++) {
+			for (int n = 0; n < count; n++, bricks++) {
 				sBrickEntry* entry = &m_unk0x5c->m_entries[n];
 				if (entry == &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
 					// the car body: show the shell model on the car and give it a shadow
@@ -265,7 +265,7 @@ void cCarBrickManager::InitialiseObject()
 					sprintf(name, "LegoBrick%d", g_unk0x56d2e8++);
 					strcpy(s_desc.m_head.m_head.m_name.m_name, name);
 					cLegoCarBrick* brick = new cLegoCarBrick((sGeneralMobileDesc*) &s_desc);
-					bricks[n] = brick;
+					*bricks = brick;
 					brick->m_flags |= 0x400000;
 					cModel* model = unique->GetUniqueModel(entry->m_brickId, 0);
 					brick->m_unk0x48->m_unk0x08 = model;
