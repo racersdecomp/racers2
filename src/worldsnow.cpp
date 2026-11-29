@@ -320,12 +320,13 @@ int cWorldSnow::VTable0x04()
 
 	if (m_gustTimer == -300) {
 		if (FUN_inline_Rand0() > 0.995f) {
+			cRandom* r;		// one declaration for both arms (sibling twins merged; res5, ilsolve E1)
 			if (m_mode == 1) {
-				cRandom* r = GetRandomWrapper();
+				r = GetRandomWrapper();
 				m_gust = sVec3C((FUN_inline_Rand0() - 0.5f) * 0.2f, -0.15f, (r->m_float1.rand() - 0.5f) * 0.2f);
 			}
 			else {
-				cRandom* r = GetRandomWrapper();
+				r = GetRandomWrapper();
 				m_gust = sVec3C((FUN_inline_Rand0() - 0.5f) * 0.2f, -0.1f, (r->m_float1.rand() - 0.5f) * 0.2f);
 			}
 			m_gust -= m_vel;
@@ -406,9 +407,9 @@ slots:
 	for (i = 0; i < 15; i++) {
 		sSnowSlot* s = &m_slots[i];
 		if (s->m_active == 1) {
-			int age = s->m_age;
-			s->m_age = age + 1;
-			if (age >= 0x1e) {
+			fade = s->m_age;		// the age reuses `fade` (one variable in the original; res5, ilsolve E1)
+			s->m_age = fade + 1;
+			if (fade >= 0x1e) {
 				float v = (FUN_inline_Rand() - 1.0f) * 0.8f;
 				s->m_target = FUN_inline_FloatToInt(v) + 2;
 				s->m_age = 0;

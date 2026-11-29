@@ -2736,6 +2736,16 @@ KINDS = {'merge': e1_merge, 'split': e2_split, 'name': e3_name, 'unname': e4_unn
          'tail': e14_tail, 'block': e15_block, 'else': e15_else, 'loop': e15_loop, 'case': e16_case, 'param': e17_param,
          'into': e20_into, 'perm': e21_perm, 'decl': e22_decl, 'chain': e23_chain, 'cond': e24_cond,
          'commute': e25_commute, 'embed': e26_embed, 'consttype': e27_consttype, 'constweb': e28_constweb}
+
+
+def e29_lmerge(ctx):
+    """E29 lmerge (res5): merge of two locals whose live ranges are disjoint by IL liveness (tools/ilmerge_live.py)"""
+    import ilmerge_live as LM
+    LM.bind(sys.modules[__name__])
+    return LM.e29_lmerge(ctx)
+
+
+KINDS['lmerge'] = e29_lmerge
 KIND_E = {'merge': 'E1', 'merge*': 'E1', 'split': 'E2', 'name': 'E3', 'unname': 'E4', 'movestmt': 'E5',
           'swapstmt': 'E5', 'movexblk': 'E5', 'commute': 'E6', 'reassoc': 'E6', 'cmpswap': 'E6', 'dupread': 'E7',
           'reuse': 'E7', 'keyshift': 'E9', 'ptrint': 'E10',
@@ -2759,7 +2769,7 @@ ADDREC = {'name', 'callname', 'split', 'copy', 'ptrwalk+', 'paramcopy', 'constlo
 def unnatural(e):
     """preference penalty among equal hits: one variable reused for two different named values, a context shift,
     a type edit, a move across control, a pure copy of a local"""
-    if e.kind == 'merge' and len(set(e.params.get('names', []))) > 1:
+    if e.kind in ('merge', 'lmerge') and len(set(e.params.get('names', []))) > 1:
         return 1
     if e.kind in ('callinto', 'nameinto') and e.params.get('reads'):
         return 1        # a variable that holds another value elsewhere reused for this one
@@ -2775,6 +2785,9 @@ KPRI = {'merge*': 0, 'merge': 0, 'dupread': 1, 'reuse': 1, 'name': 1, 'unname': 
         'callinto': 1, 'nameinto': 1, 'stmtperm': 3, 'movecall': 3, 'keyswap': 2, 'declinit': 3, 'chain': 2,
         'unchain': 2, 'condswap': 2, 'commute+': 4, 'embed': 2, 'unembed': 2, 'consttype': 3, 'cmpzero': 2,
         'constlocal': 3, 'constlocal*': 3}
+KPRI['lmerge'] = 0
+KIND_E['lmerge'] = 'E29'
+ORDER.insert(1, 'lmerge')
 KPRI['keyswap'] = 4     # changes code often, gained on no order row (deep3-d passes 1/2): after the structural kinds
 
 
