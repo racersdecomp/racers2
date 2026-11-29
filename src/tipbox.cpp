@@ -650,8 +650,14 @@ int cMenuBox::FUN_00418fd0(int* p_style, int* p_extra)
 	cUnk0x5544a8* menu = (cUnk0x5544a8*) m_source;
 	int page = menu->m_target;
 	if (page >= 1 && page <= 0x22) {
-		int flag = (char) ~menu->m_unk0x218;
-		*p_style = flag & 1;
+		// char local + if/else (as 0x410d70): the if/else folds to `and 1` after the char's movsx is fixed
+		char c = ~menu->m_unk0x218;
+		if (c & 1) {
+			*p_style = 1;
+		}
+		else {
+			*p_style = 0;
+		}
 		*p_extra = menu->m_unk0x1dc;
 		return page;
 	}

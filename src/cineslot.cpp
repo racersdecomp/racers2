@@ -353,16 +353,8 @@ int cCinematicOperator::UpdateShotFixedObject(float p_dt)
 int cCinematicOperator::UpdateShotFixedPath(float p_dt)
 {
 	Vector from = m_entry.m_unk0x50->m_unk0x58;
-	Vector* p = m_entry.m_unk0x4c->GetPoint(m_unk0x80 * m_unk0x78);
-	Vector to;
-	to.m_x = p->m_x;
-	Vector up;
-	up.m_x = 0;
-	to.m_y = p->m_y;
-	to.m_z = p->m_z;
-	up.m_y = 1.0f;
-	up.m_z = 0;
-	m_unk0x04->PointAtThereFromHere(from, to, up);
+	Vector to = *m_entry.m_unk0x4c->GetPoint(m_unk0x80 * m_unk0x78);
+	m_unk0x04->PointAtThereFromHere(from, to, sVec3C(0.0f, 1.0f, 0.0f));
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 	return TimeCondition(p_dt);
 }

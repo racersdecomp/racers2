@@ -915,18 +915,14 @@ int cLegoCar::VTable0x24()
 		float k = FUN_inline_At<float>(params, 0xfc);
 		Vector sum;
 		cLegoWheel** wheel = m_wheels;
-		sum.m_x = 0.0f;
-		sum.m_y = 1.0f;
-		sum.m_z = 0.0f;
+		sum.FUN_inline_Set(0.0f, 1.0f, 0.0f);
 		int touching = 0;
 		int n = 4;
 		do {
 			cLegoWheel* w = *wheel;
 			if (FUN_inline_At<int>(w, 0x2ac) != 0) {
-				sum.m_x = sum.m_x + FUN_inline_At<float>(w, 0x240);
+				sum += FUN_inline_At<Vector>(w, 0x240);
 				touching++;
-				sum.m_y = sum.m_y + FUN_inline_At<float>(w, 0x244);
-				sum.m_z = sum.m_z + FUN_inline_At<float>(w, 0x248);
 			}
 			wheel++;
 			n--;
@@ -948,7 +944,10 @@ int cLegoCar::VTable0x24()
 		force->m_y = g * velocity->m_y;
 		force->m_z = g * velocity->m_z;
 		float f4 = g_unk0x5790cc * FUN_inline_At<float>(this, 0x178);
-		sum *= f4 * k;
+		float s;
+		sum.m_x *= (s = f4 * k);
+		sum.m_y *= s;
+		sum.m_z *= s;
 		*force += sum;
 		FUN_inline_At<float>(this, 0x158) = (1.0f - k) * f4 + FUN_inline_At<float>(this, 0x158);
 		return 0;

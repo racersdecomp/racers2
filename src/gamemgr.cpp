@@ -513,13 +513,18 @@ int cGameManager::VTable0x18(float p_time)
 
 		break;
 	case 1: {
+		int ok = 1;
 		if (m_unk0x78->m_unk0x64) {
-			if (!m_unk0x78->DoCDCheck(1)) {
-				break;
+			ok = m_unk0x78->DoCDCheck(1);
+			if (ok) {
+				m_unk0x78->FinishFrontEnd(1);
 			}
-
-			m_unk0x78->FinishFrontEnd(1);
 		}
+
+		if (!ok) {
+			break;
+		}
+
 
 		m_unk0x78->SetRaceData();
 		if (FUN_004b4a60("/foyer")) {
