@@ -483,7 +483,8 @@ int cWorldRain::VTable0x04()
 		}
 		drop->m_x = drop->m_x + m_vel.m_x;
 		drop->m_y = m_vel.m_y + drop->m_y;
-		drop->m_z = drop->m_z + m_vel.m_z;
+		float vz = m_vel.m_z;
+		drop->m_z = drop->m_z + vz;
 	}
 
 	if (m_owner != 0) {
@@ -522,7 +523,8 @@ int cWorldRain::VTable0x04()
 				s->m_cur--;
 			}
 
-			sVec2 pos = s->m_a->m_desc.m_rect[0];
+			cOverlay* a = s->m_a;
+			sVec2 pos = a->m_desc.m_rect[0];
 			sVec2 move;
 			move.m_y = (float) s->m_cur * 0.000125f;
 			move.m_x = (pos.m_x - 0.5f) * (m_speed * 0.012f);
