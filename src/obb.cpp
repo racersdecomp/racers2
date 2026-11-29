@@ -291,7 +291,8 @@ int scOBox::FUN_00505630(float* p_sphere, int p_flag)
 		Vector* n1 = &c->m_unk0x18;
 		*n1 = rel;
 		c->m_unk0x00 = *(Vector*) p_sphere;
-		float r = radius - depth;
+		float r = radius;
+		r -= depth;
 		c->m_unk0x00.m_x = r * n1->m_x + c->m_unk0x00.m_x;
 		c->m_unk0x00.m_y = r * n1->m_y + c->m_unk0x00.m_y;
 		c->m_unk0x00.m_z = r * n1->m_z + c->m_unk0x00.m_z;
