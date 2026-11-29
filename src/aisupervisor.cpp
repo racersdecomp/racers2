@@ -647,7 +647,8 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	// The car (m_unk0x1e8) is re-read at every use in the original.
 	if ((FUN_inline_AIView()->m_unk0x17c->m_unk0x178 & 0x400) != 0) {
 		Vector position = *((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
-		int blocked = (int) g_unk0x5544bc->GetReverbArea(&position);
+		cReverbAreaManager* reverb = g_unk0x5544bc;
+		int blocked = (int) reverb->GetReverbArea(&position);
 		int cond = (blocked == 0 && !(bool) (m_unk0xd8 & 4)) ? 1 : 0;
 		if (cond != m_unk0x1bc) {
 			if (++m_unk0x1c0 >= 5) {

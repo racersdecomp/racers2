@@ -1,0 +1,32 @@
+#ifndef BRICKCREATION_H
+#define BRICKCREATION_H
+
+#include "maths.h"
+
+// A car saved by the car builder ("Game Data\Car Builder\saved.ccd", 0x2f4 bytes) - also the
+// working copy kept in cBrickManager::m_saved, the Game Manager's 40 garage cars (0xa7c) and the
+// Bricks of each racer's set-up record (0x8138 + 0x20). PS2 sBrickCreationWrapper / sBrickCreationInfo
+// (ps2_types: same layout).
+// SIZE 0x14
+struct sBrickCreationInfo {
+	// The shared empty constructor (inline; the original's cBrickManager constructor, expanded in
+	// cCarBuilderManager::Initialise, builds m_saved.m_bricks with the vector constructor iterator and it).
+	// FUNCTION: LEGORACERS2 0x409190 FOLDED
+	sBrickCreationInfo() {}
+
+	Vector m_pos;    // 0x00 position relative to the first brick
+	int m_brick;    // 0x0c brick id
+	int m_rot;      // 0x10 rotation, 0-3
+};
+
+// SIZE 0x2f4
+struct sBrickCreationWrapper {
+	int m_count;                // 0x00 number of bricks
+	int m_version;              // 0x04 0x13
+	int m_chassis;              // 0x08 result of GetChassisIndexFromChassisName on the first brick's model
+	Vector m_min;                // 0x0c bounding box
+	Vector m_max;                // 0x18
+	sBrickCreationInfo m_bricks[0x24]; // 0x24
+};
+
+#endif // BRICKCREATION_H

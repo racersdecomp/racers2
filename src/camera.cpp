@@ -206,7 +206,8 @@ void cCamera::SetCameraActive()
 	sCameraFrustum* local = &m_unk0x1d8[0];
 	local->m_normals[0] = sVec3C(0.0f, 0.0f, 1.0f);
 	m_unk0x1d8[0].m_points[0] = sVec3C(0.0f, 0.0f, m_near);
-	m_unk0x1d8[0].m_normals[5] = sVec3C(0.0f, 0.0f, -1.0f);
+	Vector* farNormal = &m_unk0x1d8[0].m_normals[5]; // match-only (deep5, plausible): the far plane normal written through its own pointer (alias order)
+	*farNormal = sVec3C(0.0f, 0.0f, -1.0f);
 	m_unk0x1d8[0].m_points[5] = sVec3C(0.0f, 0.0f, m_far);
 
 	sCameraFrustum* world = &m_unk0x270[0];

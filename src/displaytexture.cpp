@@ -1863,7 +1863,8 @@ void cDisplay::FUN_004dbbe0()
 			continue;
 		}
 		int index;
-		if (texture->m_d3d.m_cube == 1) {
+		unsigned int tflags = texture->m_d3dFlags;
+		if ((tflags & 8) == 8) {
 			index = m_unk0x4e0[0];
 		}
 		else {
@@ -1873,8 +1874,9 @@ void cDisplay::FUN_004dbbe0()
 			}
 		}
 		cTexture* source = &m_textures[index];
-		// Bits 6-21 of the flags are the format index (an unsigned short, as the write below reads it).
-		if ((unsigned short) (source->m_d3dFlags >> 6) != (unsigned short) (texture->m_d3dFlags >> 6)) {
+		// Bits 6-21 of the flags are the format index; the original compares them as a masked xor.
+		unsigned int sflags = source->m_d3dFlags;
+		if (((sflags ^ tflags) & 0x3fffc0) != 0) {
 			int hadVideo = texture->m_d3dTextures[1] != 0;
 			for (int i = 0; i < 2; i++) {
 				texture->FUN_004dbfb0(i);
@@ -2004,7 +2006,7 @@ int cDisplay::FUN_004dc000()
 		}
 	}
 	for (i = 0; i < 800; i++) {
-		if ((m_textures[i].m_unk0x06 & 1) && (m_textures[i].m_d3dFlags & 5) == 0) {
+		if ((m_textures[i].m_unk0x06 & 1) && m_textures[i].m_d3d.m_bit2 == 0 && m_textures[i].m_d3d.m_bit0 == 0) {
 			if (!FUN_004d9160(&m_textures[i])) {
 				return 0;
 			}

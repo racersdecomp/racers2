@@ -103,6 +103,16 @@ cGameManager g_unk0x5543f8 = cGameManager(&g_unk0x5542c0);
 // GLOBAL: LEGORACERS2 0x55dfe0
 sFileName g_unk0x55dfe0 = sFileName("Game Data\\Text\\Lego Strings");
 
+// match-only: an empty inline call. The constructor below makes five of them after its members are
+// built: they are inline candidate sites (vc6_inlining.md p10) that lower the inline budget of the
+// earlier member constructors, so the best-time tables 2 and 3 (sWideSlots) go through the vector
+// constructor iterator as in the original, the first stays an inline loop, and sGmInt4 stays inline.
+// Exactly five reproduce 0x406fa0 (4 sites: 48.7%, 6: 93.2%). What the original's five were is open
+// (hdr22 notes: not the nesting of sGameData, not empty Vector constructors in the brick records).
+static inline void FUN_inline_GmCtorSite()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x406fa0
 cGameManager::cGameManager(sObjectDescHeader* p_desc)
 	: cObject(9, (sObjectDesc*) p_desc, 0), m_unk0x58(0), m_unk0x5c(0), m_unk0x60(-1), m_unk0x64(0), m_unk0x68(0), m_unk0x6c(0),
@@ -111,6 +121,11 @@ cGameManager::cGameManager(sObjectDescHeader* p_desc)
 	  m_unk0xac(0), m_unk0xb0(0), m_unk0xb4(0), m_unk0xb8(0), m_unk0xbc(0), m_unk0xc0(0), m_unk0xc4(0),
 	  m_unk0xd0(0), m_unk0xd4(0), m_unk0xd8(0), m_unk0xdc(0), m_unk0xe0(-1)
 {
+	FUN_inline_GmCtorSite(); // match-only (x5, see above)
+	FUN_inline_GmCtorSite();
+	FUN_inline_GmCtorSite();
+	FUN_inline_GmCtorSite();
+	FUN_inline_GmCtorSite();
 	for (int i = 0; i < 3; i++) {
 		m_unk0xe4[i] = 0;
 	}
@@ -931,6 +946,16 @@ int cLegoUniqueBlocks::VTable0x50()
 {
 	return sizeof(*this);
 }
+
+// A 0x14-byte record with an empty out-of-line constructor; only that constructor is left (0x460680,
+// one of the original's identical empty functions). Declared here, not in gamemanager.h: an extra
+// struct type in that header flips scheduling ties in other units (0x4297d0, 0x446790).
+// SIZE 0x14
+struct sGmUnk0x24 {
+	sGmUnk0x24();
+
+	char m_unk0x00[0x14];
+};
 
 // 0x409190 is the shared empty constructor, annotated as sVec2::sVec2 (stubs.cpp).
 // FUNCTION: LEGORACERS2 0x460680 FOLDED
