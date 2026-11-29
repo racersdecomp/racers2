@@ -312,8 +312,11 @@ int cShootingStars::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x479a90
 void cShootingStars::Render()
 {
+	// The key comes from the queue read once; the submit goes through a second read of the renderer's
+	// queue pointer via a named view (0x479a90: that keeps the original's two queue registers).
 	cStarQueue* queue = (cStarQueue*) FUN_inline_EffectView()->m_unk0x7c;
-	queue->VTable0x00(5, 0, this, (queue->m_unk0x1c - 1) << queue->m_unk0x14);
+	cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
+	((cStarQueue*) view->m_unk0x7c)->VTable0x00(5, 0, this, (queue->m_unk0x1c - 1) << queue->m_unk0x14);
 }
 
 inline Quaternion FUN_inline_Quat(const Vector& p_v, float p_w)

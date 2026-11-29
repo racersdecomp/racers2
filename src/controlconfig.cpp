@@ -356,7 +356,7 @@ float g_ccLineGap = g_unk0x52fa80 * 0.05f;
 // sKeyChar::`default constructor closure'
 
 // FUNCTION: LEGORACERS2 0x415570
-const wchar_t* __stdcall FUN_00415570(sCtlConfig* p_config, int p_index)
+const wchar_t* cControllerConfig::FUN_00415570(sCtlConfig* p_config, int p_index)
 {
 	sCtlPair* pairs;
 	if (p_config->m_mode == tJoystick) {
