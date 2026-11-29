@@ -377,15 +377,12 @@ int cWavStream::FUN_004f19d0(int p_mode)
 					FUN_004f1fa0((short*) ptr2, bytes2 >> 1);
 				}
 
-				int result = m_buffer->Unlock(ptr1, bytes1, ptr2, bytes2);
+				m_buffer->Unlock(ptr1, bytes1, ptr2, bytes2);
 
 				if (p_mode == 0) {
 					m_writePos = position;
-					InterlockedExchange((LONG*) busy, 0);
-					return 1;
 				}
-
-				if (p_mode == 2) {
+				else if (p_mode == 2) {
 					m_writePos += bytes;
 
 					if ((DWORD) m_writePos >= (DWORD) m_bufferSize) {
