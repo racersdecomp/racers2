@@ -391,27 +391,29 @@ void cBonusVortex::Render()
 		// The funnel: five bands of 16 quads between neighbouring rings.
 		int r;
 		for (r = 0; r < 5; r++) {
+			sOilQuad* row = &m_funnel[r * 16];
 			for (int j = 0; j < 16; j++) {
 				int next = j + 1;
 				if (next >= 16) {
 					next = 0;
 				}
-				m_funnel[r * 16 + j].m_v[0].m_pos = WhorlPoints[r][j];
-				m_funnel[r * 16 + j].m_v[2].m_pos = WhorlPoints[r + 1][j];
-				m_funnel[r * 16 + j].m_v[1].m_pos = WhorlPoints[r][next];
-				m_funnel[r * 16 + j].m_v[3].m_pos = WhorlPoints[r + 1][next];
-				m_funnel[r * 16 + j].m_unk0x0c = m_funnelTex[(m_frame + r) % 16];
+				row[j].m_v[0].m_pos = WhorlPoints[r][j];
+				row[j].m_v[2].m_pos = WhorlPoints[r + 1][j];
+				row[j].m_v[1].m_pos = WhorlPoints[r][next];
+				row[j].m_v[3].m_pos = WhorlPoints[r + 1][next];
+				row[j].m_unk0x0c = m_funnelTex[(m_frame + r) % 16];
 				g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) &m_funnel[r * 16 + j], 100);
 			}
 		}
 
 		// The whisps: five cones of six quads.
 		for (r = 0; r < 5; r++) {
+			sOilQuad* cone = &m_cone[r * 6];
 			for (int j = 0; j < 6; j++) {
-				m_cone[r * 6 + j].m_v[0].m_pos = CirclePoints[r * 7 + j][0];
-				m_cone[r * 6 + j].m_v[1].m_pos = CirclePoints[r * 7 + j + 1][0];
-				m_cone[r * 6 + j].m_v[2].m_pos = CirclePoints[r * 7 + j][1];
-				m_cone[r * 6 + j].m_v[3].m_pos = CirclePoints[r * 7 + j + 1][1];
+				cone[j].m_v[0].m_pos = CirclePoints[r * 7 + j][0];
+				cone[j].m_v[1].m_pos = CirclePoints[r * 7 + j + 1][0];
+				cone[j].m_v[2].m_pos = CirclePoints[r * 7 + j][1];
+				cone[j].m_v[3].m_pos = CirclePoints[r * 7 + j + 1][1];
 				g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) &m_cone[r * 6 + j], 100);
 			}
 		}

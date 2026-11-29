@@ -202,19 +202,18 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 				Vector delta = pos;
 				delta -= listenerPos;
 
-				Vector axisX;
-				Vector axisY;
-				Vector axisZ;
-				FUN_004f1270(listener->m_object, &axisX, &axisY, &axisZ);
+				Vector axis[3];
+				FUN_004f1270(listener->m_object, &axis[0], &axis[1], &axis[2]);
 
 				Vector local;
-				local.m_x = Dot(&delta, &axisX);
-				local.m_y = Dot(&delta, &axisY);
-				local.m_z = Dot(&delta, &axisZ);
+				local.m_x = Dot(&delta, &axis[0]);
+				local.m_y = Dot(&delta, &axis[1]);
+				local.m_z = Dot(&delta, &axis[2]);
 				delta = local;
 
-				float x = local.m_x;
-				if (x != 0.0f) {
+				float pan = local.m_x;
+
+				if (pan != 0.0f) {
 					float length = delta.FUN_004af2b0();
 
 					if (length != 0.0f) {
@@ -223,10 +222,11 @@ void cSoundStereo::Update(cSoundInstance* p_sound)
 						delta.m_y *= scale;
 						delta.m_z *= scale;
 					}
-					x = delta.m_x;
+
+					pan = delta.m_x;
 				}
 
-				buffer->SetPan((long) (fabsf(x) * x * 10000.0f));
+				buffer->SetPan((long) (fabsf(pan) * pan * 10000.0f));
 
 				pos.m_x = pos.m_x - listenerPos.m_x;
 				pos.m_y = pos.m_y - listenerPos.m_y;

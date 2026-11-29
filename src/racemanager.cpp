@@ -141,9 +141,9 @@ int cRaceManager::VTable0x18(float p_time)
 		g_unk0x5544a0->m_unk0x58->ScreenFade(2, fade);
 		sGameState* gs = gpRaceData;
 		cCheckPointSupervisor* cps = m_unk0x64;
-		int kind = gs->m_unk0x08;
+		int loop = gs->m_unk0x08 == 5;
 		cps->m_laps = gs->m_unk0x14;
-		cps->m_loop = kind == 5;
+		cps->m_loop = loop;
 		m_unk0x70 = 0;
 		((cPS2SoundInterface*) &g_unk0x67a090)->FUN_004ef550((m_unk0x60 != 0) + 1);
 		if (FUN_004b4a60("/loadcontroldata")) {
@@ -926,9 +926,8 @@ void cRaceManager::AdjustDynamicDifficulty()
 			lowSum = lowSum / n;
 			highSum = highSum / n;
 			float sum = 0.0f;
-			float* times = record->m_unk0x7c;
-			for (i = 0; i < laps; i++) {
-				sum = sum + times[i];
+			for (i = 0; i < record->m_unk0x78; i++) {
+				sum = sum + record->m_unk0x7c[i];
 			}
 
 			float average = sum / (float) laps;
