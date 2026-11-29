@@ -59,7 +59,7 @@ public:
 
 	void LockAll();                           // m_mode = 0 (a shared folded function)
 	void FUN_00478be0();                           // shut down
-	void FUN_00478bf0();                           // create the sprite if there is none
+	void GetOverlay();                           // create the sprite if there is none
 	void FUN_00478d00();                           // free the sprite
 	void Update(float p_dt);                 // advance the fade
 	void ScreenFade(int p_mode, float p_time);   // 0 off, 1 black, 2 fade in, 3 fade out

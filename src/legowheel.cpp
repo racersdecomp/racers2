@@ -456,7 +456,7 @@ cLegoTyreMarks::cLegoTyreMarks(float p_a, float p_b, float p_c, float p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x44c300
-float cLegoTyreMarks::FUN_0044c300(float p_speed)
+float cLegoTyreMarks::CalculateIntensity(float p_speed)
 {
 	float t = (p_speed - m_unk0x10) / (m_unk0x14 - m_unk0x10);
 	if (t < 0.0f) {
@@ -504,7 +504,7 @@ struct sWheelFxColour {
 // FUNCTION: LEGORACERS2 0x44c340
 void cLegoTyreMarks::AddSkidding(Vector* p_pos, Vector* p_dir, unsigned char* p_colour, float p_speed)
 {
-	float fade = FUN_0044c300(p_speed);
+	float fade = CalculateIntensity(p_speed);
 	if (fade <= 0.0f) {
 		StopSkidding();
 		return;

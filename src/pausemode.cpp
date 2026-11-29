@@ -17,13 +17,13 @@ cPauseMode::cPauseMode(const sObjectDescHeader& p_desc)
 }
 
 // FUNCTION: LEGORACERS2 0x4bb740
-void cPauseMode::FUN_004bb740(cPauseModeController* p_listener)
+void cPauseMode::RegisterPMController(cPauseModeController* p_listener)
 {
 	m_listener = p_listener;
 }
 
 // FUNCTION: LEGORACERS2 0x4bb750
-void cPauseMode::FUN_004bb750(cPauseModeController* p_listener)
+void cPauseMode::UnregisterPMController(cPauseModeController* p_listener)
 {
 	m_listener = 0;
 }
@@ -43,7 +43,7 @@ void cPauseMode::FUN_004bb780(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4bb7a0
-void cPauseMode::FUN_004bb7a0()
+void cPauseMode::ProcessPause()
 {
 	m_time = GetCurrentTimeInSeconds();
 
@@ -58,7 +58,7 @@ void cPauseMode::FUN_004bb7a0()
 }
 
 // FUNCTION: LEGORACERS2 0x4bb7f0
-void cPauseMode::FUN_004bb7f0()
+void cPauseMode::ProcessUnpause()
 {
 	m_time = GetCurrentTimeInSeconds();
 
@@ -81,12 +81,12 @@ void cPauseMode::UpdatePauseMode()
 {
 	if (m_pauseRequested == 1) {
 		m_pauseRequested = 0;
-		FUN_004bb7a0();
+		ProcessPause();
 	}
 
 	if (m_unpauseRequested == 1) {
 		m_unpauseRequested = 0;
-		FUN_004bb7f0();
+		ProcessUnpause();
 	}
 
 	if (m_paused) {
@@ -139,13 +139,13 @@ void cPauseMode::FUN_004bb970()
 // FUNCTION: LEGORACERS2 0x4bb980
 void cPauseModeController::FUN_004bb980()
 {
-	gPauseMode.FUN_004bb740(this);
+	gPauseMode.RegisterPMController(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4bb990
 void cPauseModeController::FUN_004bb990()
 {
-	gPauseMode.FUN_004bb750(this);
+	gPauseMode.UnregisterPMController(this);
 }
 
 // FUNCTION: LEGORACERS2 0x4bb9a0

@@ -623,7 +623,7 @@ void cFireWorkManager::FUN_00475b20()
 }
 
 // FUNCTION: LEGORACERS2 0x475b40
-void cFireWorkManager::FUN_00475b40(Vector* p_pos, float p_delay)
+void cFireWorkManager::MakeFireWork(Vector* p_pos, float p_delay)
 {
 	cFireWork** p = m_FireWorkSubManagers;
 	for (int i = 0; i < 4; i++, p++) {

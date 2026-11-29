@@ -311,7 +311,7 @@ void cLegoNormalRacer::VTable0x74(int p_a)
 // FUNCTION: LEGORACERS2 0x447b70
 void cLegoNormalRacer::VTable0x78()
 {
-	m_unk0x1f8->VTable0x54(g_unk0x5790d0 * 4.0f);
+	m_unk0x1f8->DamageChassis(g_unk0x5790d0 * 4.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x447b90

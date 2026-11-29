@@ -35,7 +35,7 @@ static float g_unk0x534758 = 7.5f;
 static float g_unk0x53475c = 4.0f;
 
 // GLOBAL: LEGORACERS2 0x534760
-static int g_unk0x534760[7] = {30, 18, 23, 12, 14, 29, 26};
+static int MyNPCs[7] = {30, 18, 23, 12, 14, 29, 26};
 
 // GLOBAL: LEGORACERS2 0x53477c
 static const float k_unk0x53477c = 3.0f;
@@ -268,7 +268,7 @@ void cSandyBonusGame::StatePickingUp(float p_time)
 			if (m_unk0x1ac) {
 				m_unk0x1ac->Activate((cCutsceneTarget*) m_unk0xe0, 1);
 				g_unk0x5544a0->m_unk0x58->ScreenFade(1, 0);
-				g_unk0x554490->FUN_0045ffb0(g_unk0x534760[m_unk0x1f8], m_unk0x1f8 + 0x121, g_unk0x534758, 0);
+				g_unk0x554490->FUN_0045ffb0(MyNPCs[m_unk0x1f8], m_unk0x1f8 + 0x121, g_unk0x534758, 0);
 				MakeThePassengerSitDown();
 				m_unk0xe0->FreezePlayer(1);
 				m_unk0x1b4 = 1;
@@ -305,7 +305,7 @@ void cSandyBonusGame::StateDroppingOff(float p_time)
 			if (m_unk0x1b0) {
 				m_unk0x1b0->Activate((cCutsceneTarget*) m_unk0xe0, 1);
 				g_unk0x5544a0->m_unk0x58->ScreenFade(1, 0);
-				g_unk0x554490->FUN_0045ffb0(g_unk0x534760[m_unk0x1f8], 0x128, g_unk0x53475c, 0);
+				g_unk0x554490->FUN_0045ffb0(MyNPCs[m_unk0x1f8], 0x128, g_unk0x53475c, 0);
 				MakeThePassengerStandUpAgain();
 				PutThePassengerByTheStopSign();
 				m_unk0xe0->FreezePlayer(1);

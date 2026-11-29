@@ -100,7 +100,7 @@ void cScreenPrint::FixUpFonts()
 }
 
 // FUNCTION: LEGORACERS2 0x45f900
-void cScreenPrint::FUN_0045f900(const char* p_text, int p_slot)
+void cScreenPrint::SetStringText(const char* p_text, int p_slot)
 {
 	if (g_unk0x5544c4->m_unk0x00) {
 		m_texts[p_slot]->FUN_004b3b70(p_text, 0, 0);
@@ -125,5 +125,5 @@ void cScreenPrint::PrintSpec(int p_slot, const char* p_format, ...)
 	if (strlen(buf) > 512) {
 		Fatal("TempString too small in ScreenPrinter()");
 	}
-	FUN_0045f900(buf, p_slot);
+	SetStringText(buf, p_slot);
 }

@@ -43,7 +43,7 @@ wchar_t g_unk0x654e20[0x100];
 wchar_t g_unk0x655020[0x100];
 
 // FUNCTION: LEGORACERS2 0x4b2de0
-void cOverlay::FUN_004b2de0(const sOverlaySpriteDesc* p_desc)
+void cOverlay::ReInitialise(const sOverlaySpriteDesc* p_desc)
 {
 	m_desc = *p_desc;
 	m_flags = 3;
@@ -239,7 +239,7 @@ cOverlay* cOverlayManager::GetOverlay(const sOverlaySpriteDesc* p_desc)
 
 	UpdateOverlayLists(node->m_item, -1, p_desc->m_layer);
 	cOverlay* item = node->m_item;
-	item->FUN_004b2de0(p_desc);
+	item->ReInitialise(p_desc);
 	return item;
 }
 

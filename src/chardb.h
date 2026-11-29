@@ -79,8 +79,8 @@ public:
 	int FUN_0044d8c0(int p_index, int p_kind);             // torso texture
 	int FUN_0044d920(int p_index);                         // legs texture
 	int GetFaceTextureID(int p_group, int p_index);            // face texture
-	void FUN_0044d970();                                   // load the human head models
-	void FUN_0044d9e0();                                   // release them
+	void CacheAllHeadsThatNeedIt();                                   // load the human head models
+	void ClearHeadCache();                                   // release them
 	cModel* FUN_0044da70(int p_index);                     // loaded head model or 0
 	int GetHeadID(const char* p_name, int* p_result);   // find a head
 	int GetTorsoID(const char* p_name, int* p_result);   // find a torso

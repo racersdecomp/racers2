@@ -18,7 +18,7 @@ cKeyQueue::cKeyQueue()
 }
 
 // FUNCTION: LEGORACERS2 0x494f40
-void cKeyQueue::FUN_00494f40(unsigned short p_key)
+void cKeyQueue::WriteChar(unsigned short p_key)
 {
 	if (!m_busy) {
 		int next = m_head + 1;
@@ -39,7 +39,7 @@ void cKeyQueue::FUN_00494f40(unsigned short p_key)
 }
 
 // FUNCTION: LEGORACERS2 0x494fb0
-unsigned short cKeyQueue::FUN_00494fb0()
+unsigned short cKeyQueue::ReadChar()
 {
 	int tail = m_tail;
 
@@ -100,7 +100,7 @@ void cChatHandler::ClearLines()
 }
 
 // FUNCTION: LEGORACERS2 0x4950c0
-void cChatHandler::FUN_004950c0()
+void cChatHandler::Shutdown()
 {
 	m_current++;
 	if (m_current == 10) {
@@ -148,7 +148,7 @@ void cChatHandler::FUN_00495150()
 		unsigned short* name = state->FUN_inline_GetPlayerName(found);
 		int i;
 
-		FUN_004950c0();
+		Shutdown();
 		m_lines[m_current + 1].m_text[0] = msg.m_text[0] = name[0];
 		m_lines[m_current + 1].m_text[1] = msg.m_text[1] = name[1];
 		m_lines[m_current + 1].m_text[2] = msg.m_text[2] = name[2];
@@ -172,7 +172,7 @@ void cChatHandler::Update()
 	cKeyQueue* keys = &m_keys;
 
 	while (keys->m_head != keys->m_tail) {
-		unsigned short key = keys->FUN_00494fb0();
+		unsigned short key = keys->ReadChar();
 
 		switch (key) {
 		case 0:

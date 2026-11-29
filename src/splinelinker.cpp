@@ -214,7 +214,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_targ
 }
 
 // FUNCTION: LEGORACERS2 0x4d7260
-void cSplineLinker::FUN_004d7260(float p_a)
+void cSplineLinker::SetDistOffsetReal(float p_a)
 {
 	m_unk0x94 = p_a;
 }

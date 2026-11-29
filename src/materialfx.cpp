@@ -16,6 +16,7 @@ static const float c_pi = 3.1415927f;
 #include "gamemanager.h" // cGameManager (0x5543f8)
 
 #include <math.h>
+#include "bgra.h"
 
 // Unit 0x45e010 - 0x45f750. 0x45e010 / 0x45e020 are the maths.h 2 pi initialiser; 0x45e030 / 0x45e040
 // and 0x45e060 / 0x45e070 initialise RS_PowerBias and RS_PowerRate below.
@@ -235,6 +236,14 @@ struct sFxRgba {
 	unsigned char m_a;
 };
 
+static inline void FxSetRgba(sFxRgba* p_out, const cBGRA& p_c)
+{
+	p_out->m_r = p_c.m_red;
+	p_out->m_g = p_c.m_green;
+	p_out->m_b = p_c.m_blue;
+	p_out->m_a = p_c.m_alpha;
+}
+
 static inline float FxFadeValue(const sFxFade* p_e)
 {
 	return p_e->m_value;
@@ -267,13 +276,8 @@ int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_z = s_angles.m_z + 0.02f;
 		s_matrix.RotAnglesToMatrix(s_angles);
 		g_unk0x570c24 = g_unk0x570c24 + s_hueStep;
-		int scratch;
-		unsigned char* colour = g_renderer->FUN_004be460(&scratch, (int) (g_unk0x570c24 >> 16) % 360, 0x3ff, 0x3ff);
 		sFxRgba c;
-		c.m_r = colour[2];
-		c.m_g = colour[1];
-		c.m_b = colour[0];
-		c.m_a = colour[3];
+		FxSetRgba(&c, g_renderer->FUN_004be460((int) (g_unk0x570c24 >> 16) % 360, 0x3ff, 0x3ff));
 		sMaterialColourValue* em = &p_material->m_emissive;
 		em->m_r = (float) c.m_r * 0.003921569f;
 		em->m_g = (float) c.m_g * 0.003921569f;

@@ -680,7 +680,7 @@ int cTextBox::FUN_00438ac0(const wchar_t* p_text, const wchar_t** p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x438b50
-void cTextBox::FUN_00438b50(float p_speed)
+void cTextBox::SetTextSpeed(float p_speed)
 {
 	m_speed = p_speed;
 	if (m_voice != 0) {
@@ -876,7 +876,7 @@ void cTextBoxManager::FUN_00439030()
 // FUNCTION: LEGORACERS2 0x439040
 void cTextBoxManager::FUN_00439040(float p_speed)
 {
-	m_boxes[0]->FUN_00438b50(p_speed);
+	m_boxes[0]->SetTextSpeed(p_speed);
 }
 
 // FUNCTION: LEGORACERS2 0x439050
@@ -886,7 +886,7 @@ void cTextBoxManager::FUN_00439050(float p_speed)
 }
 
 // FUNCTION: LEGORACERS2 0x439060
-float cTextBoxManager::FUN_00439060()
+float cTextBoxManager::ResetTextBoxCharTime()
 {
 	return g_unk0x530a04;
 }

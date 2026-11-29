@@ -91,7 +91,7 @@ void ciCollisionSystem::DisableObjectInternal(cCollisionObject* p_body)
 void ciCollisionSystem::FUN_004f4e00(cCollisionObject* p_body)
 {
 	if (p_body) {
-		p_body->FUN_004d8150();
+		p_body->GetPosition();
 	}
 }
 

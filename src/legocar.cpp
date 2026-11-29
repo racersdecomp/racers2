@@ -1111,7 +1111,7 @@ void cLegoCar::SpeedBoost(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x443830
-void cLegoCar::FUN_00443830(Vector* p_out)
+void cLegoCar::GetBackWheelPos(Vector* p_out)
 {
 	*p_out = *FUN_inline_BodyOf(m_wheels[2])->GetPos();
 	Vector* b = FUN_inline_BodyOf(m_wheels[3])->GetPos();
@@ -1124,7 +1124,7 @@ void cLegoCar::FUN_00443830(Vector* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4438b0
-void cLegoCar::FUN_004438b0(Vector* p_out)
+void cLegoCar::GetBackWheelOffset(Vector* p_out)
 {
 	*p_out = m_wheels[2]->FUN_inline_Vec0xd4();
 	Vector v = m_wheels[3]->FUN_inline_Vec0xd4();
@@ -1139,12 +1139,12 @@ void cLegoCar::CalcWheeliePosOffset(Vector* p_out, Quaternion* p_rot)
 	Vector offset;
 	Matrix m1;
 	Matrix m2;
-	FUN_004438b0(&offset);
+	GetBackWheelOffset(&offset);
 	m1.FUN_004a4d30(p_rot);
 	offset.FUN_004a4e00(m1);
 	m2.FUN_004a4d30(FUN_inline_BodyOf(this)->GetRot());
 	offset.FUN_004a4e00(m2);
-	FUN_00443830(&mid);
+	GetBackWheelPos(&mid);
 	mid -= *FUN_inline_BodyOf(this)->GetPos();
 	mid -= offset;
 	*p_out += mid;
@@ -1493,7 +1493,7 @@ void cLegoCar::EnableCar()
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
 	body->SetRot(m_unk0x1bc->VTable0x58());
 	body->SetPos(m_unk0x1bc->VTable0x54());
-	VTable0x54(g_unk0x5790d0 * 4.0f);
+	DamageChassis(g_unk0x5790d0 * 4.0f);
 }
 
 // FUNCTION: LEGORACERS2 0x444530
@@ -1579,7 +1579,7 @@ void cLegoCar::FixCar(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4447d0
-void cLegoCar::FUN_004447d0()
+void cLegoCar::PutWheelsBackOn()
 {
 	m_voices[6]->VTable0x34();
 }
@@ -1650,7 +1650,7 @@ void cLegoCar::VTable0x4c()
 }
 
 // FUNCTION: LEGORACERS2 0x4449e0
-void cLegoCar::VTable0x54(float p_value)
+void cLegoCar::DamageChassis(float p_value)
 {
 	m_unk0x1b0 = p_value;
 	VTable0x4c();
@@ -1922,7 +1922,7 @@ void cCarShellManager::FUN_00445240(cLegoShellBrick** p_bricks, int p_count)
 }
 
 // FUNCTION: LEGORACERS2 0x4452e0
-void cCarShellManager::FUN_004452e0()
+void cCarShellManager::FatalIfShutdown()
 {
 	delete m_items;
 }
@@ -1947,11 +1947,11 @@ void cCarShellManager::FUN_004452f0(cLegoCar* p_car)
 }
 
 // FUNCTION: LEGORACERS2 0x4453f0
-void cCarShellManager::FUN_004453f0()
+void cCarShellManager::DeleteBricks()
 {
 	ShutDownObject();
 	FUN_004b9890(&m_unk0x14);
-	FUN_004452e0();
+	FatalIfShutdown();
 	FUN_004b9870(&m_unk0x10);
 	pCollisionSystem->FUN_004b9900((int*) m_unk0x08, m_unk0x0c);
 	m_unk0x14 = 0;

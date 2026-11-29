@@ -81,5 +81,5 @@ int cAwardDisplay::IsAwardOn()
 		return g_unk0x554484->m_unk0x1e00;
 	}
 
-	return g_unk0x554484->m_medals.FUN_00410eb0(gpRaceData->m_unk0x0c);
+	return g_unk0x554484->m_medals.AwardCarUpgradeForWorld(gpRaceData->m_unk0x0c);
 }

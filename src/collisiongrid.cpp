@@ -73,7 +73,7 @@ void sGridCell::Remove(scPartitionerInfo* p_entry, scNodeBuffer* p_pool)
 }
 
 // FUNCTION: LEGORACERS2 0x508500
-sGridCell* scPartitionerStatic::GetCell(int p_x, int p_z)
+sGridCell* scPartitionerStatic::GetVoxel(int p_x, int p_z)
 {
 	return &m_cellArr[(p_z << m_shift) + p_x];
 }
@@ -113,7 +113,7 @@ void scPartitionerStatic::FUN_00508520(scPartitionerInfo* p_entry)
 
 	for (int x = p_entry->m_cellX0; x < x1; x++) {
 		for (int z = z0; z < z1; z++) {
-			for (scNodePtr* node = GetCell(x, z)->m_head; node; node = node->m_next) {
+			for (scNodePtr* node = GetVoxel(x, z)->m_head; node; node = node->m_next) {
 				scPartitionerInfo* other = (scPartitionerInfo*) node->m_data;
 				int index = other->m_index;
 				int* p = g_unk0x6fd7c40w;
@@ -181,7 +181,7 @@ void scPartitionerStatic::Add(scPartitionerInfo* p_entry)
 
 	for (int x = p_entry->m_cellX0; x < p_entry->m_cellX1; x++) {
 		for (int z = p_entry->m_cellZ0; z < p_entry->m_cellZ1; z++) {
-			sGridCell* cell = GetCell(x, z);
+			sGridCell* cell = GetVoxel(x, z);
 			cell->Add(p_entry, m_pool);
 		}
 	}
@@ -192,7 +192,7 @@ void scPartitionerStatic::Remove(scPartitionerInfo* p_entry)
 {
 	for (int x = p_entry->m_cellX0; x < p_entry->m_cellX1; x++) {
 		for (int z = p_entry->m_cellZ0; z < p_entry->m_cellZ1; z++) {
-			sGridCell* cell = GetCell(x, z);
+			sGridCell* cell = GetVoxel(x, z);
 			cell->Remove(p_entry, m_pool);
 		}
 	}
@@ -260,7 +260,7 @@ inline cCollisionObject** FUN_inline_FindBody(cCollisionObject** p_begin, cColli
 // FUNCTION: LEGORACERS2 0x508970
 int FUN_00508970(int p_x, int p_z)
 {
-	for (scNodePtr* node = g_unk0x6fdfd00v->GetCell(p_x, p_z)->m_head; node; node = node->m_next) {
+	for (scNodePtr* node = g_unk0x6fdfd00v->GetVoxel(p_x, p_z)->m_head; node; node = node->m_next) {
 		cCollisionObject* body = ((scPartitionerInfo*) node->m_data)->m_body;
 
 		if (FUN_inline_FindBody(g_unk0x6fd5bc46, g_unk0x54c100, body)) {

@@ -42,7 +42,7 @@ inline void cGfScreen70::Destroy() { ((cCharacterBuilderManager*) this)->Destroy
 inline void cGfScreen70::Initialise(cFont* p_font) { ((cCharacterBuilderManager*) this)->Initialise((int) p_font); }
 inline int cGfScreen70::Update(float p_time, cGfInput* p_input) { return ((cCharacterBuilderManager*) this)->Update(p_time, (cSecondaryControls*) p_input); }
 inline void cGfScreen70::Begin(int p_a) { ((cCharacterBuilderManager*) this)->Begin(p_a); }
-inline void cGfG5544b4::FUN_00497280() { ((cBonusGameManager*) this)->FUN_00497280(); }
+inline void cGfG5544b4::CheckForNewRecordTime() { ((cBonusGameManager*) this)->CheckForNewRecordTime(); }
 inline void cGfSub64::HeadOverride(int p_a) { ((cSkeleton*) this)->HeadOverride(p_a); }
 inline void cHudSprite::ChangeMiniFigMode(int p_a) { ((cLegoMiniFig*) this)->ChangeMiniFigMode(p_a); }
 inline void IQuiteEnjoyedThatSoLetsDoItAgain() { ((cNetworkControl*) g_unk0x5544b0)->IQuiteEnjoyedThatSoLetsDoItAgain(); }
@@ -703,7 +703,7 @@ void cSecondaryManager::UpdateMenu(int p_a, float p_time)
 		idle = 1;
 		break;
 	case 0xb:
-		((cGfG5544b4*) g_unk0x5544b4)->FUN_00497280();
+		((cGfG5544b4*) g_unk0x5544b4)->CheckForNewRecordTime();
 		idle = 1;
 		break;
 	case 0xc:
@@ -862,7 +862,7 @@ int cSecondaryManager::FUN_004285a0()
 		return 0;
 	}
 
-	return g_unk0x554484->FUN_00411700((const sSaveData*) &g_unk0x569b1c);
+	return g_unk0x554484->NewStoryWorldAvailable((const sSaveData*) &g_unk0x569b1c);
 }
 
 // FUNCTION: LEGORACERS2 0x428620
@@ -1435,7 +1435,7 @@ void cSecondaryManager::FUN_004293d0()
 }
 
 // FUNCTION: LEGORACERS2 0x4293f0
-void cSecondaryManager::FUN_004293f0(int p_value)
+void cSecondaryManager::SetScreenResolution(int p_value)
 {
 	m_unk0x240 = p_value;
 }
@@ -1553,7 +1553,7 @@ void cSecondaryManager::StartCarBuilder(int p_a, int p_b)
 void cSecondaryManager::FUN_00429790(const char* p_name)
 {
 	char* base = g_unk0x553888;
-	GfSave()->FUN_0040a600(&base, 0);
+	GfSave()->GetLR2DirectoryPath(&base, 0);
 	sprintf(m_unk0x90.m_name, "%s%s", base, p_name);
 }
 

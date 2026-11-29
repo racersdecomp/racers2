@@ -89,7 +89,7 @@ int cPauseDetector::VTable0x18(float p_dt)
 		}
 
 		sGamePlayer* local = (sGamePlayer*) g_unk0x554470;
-		if (g_unk0x554470->m_input->FUN_0042b300() != 0) {
+		if (g_unk0x554470->m_input->KeyboardPauseButtonPressed() != 0) {
 			player = local;
 		}
 		else if (!found) {

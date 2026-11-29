@@ -80,7 +80,7 @@ inline unsigned int FUN_inline_PackArgb(unsigned int p_a, unsigned int p_r, unsi
 }
 
 // GLOBAL: LEGORACERS2 0x576220
-unsigned int g_unk0x576220 = FUN_inline_PackArgb(0xff, 0xf0, 0xe0, 0x20);
+unsigned int SLIZER_PARTICLE_COLOUR = FUN_inline_PackArgb(0xff, 0xf0, 0xe0, 0x20);
 
 // GLOBAL: LEGORACERS2 0x576358
 float g_unk0x576358 = g_unk0x533bd4 - g_unk0x533bd8;
@@ -577,7 +577,7 @@ void cWeaponSlizer::InitTrailParticles()
 	for (int i = 0x30; i != 0; i--) {
 		cParticle* node = g_unk0x67a318.GetParticle();
 		if (node) {
-			node->m_unk0x0c = g_unk0x576220;
+			node->m_unk0x0c = SLIZER_PARTICLE_COLOUR;
 			node->m_unk0x48 = 2;
 			FUN_inline_Set((sVec2*) &node->m_unk0x38, g_unk0x533bb4, g_unk0x533bb4);
 			*(sSlizerTex*) &node->m_unk0x20 = tex;
@@ -651,7 +651,7 @@ void cWeaponSlizer::UpdateTrail(float p_time)
 				node->m_unk0x50 = 0.0f;
 			}
 			float fade = node->m_unk0x50;
-			unsigned int colour = g_unk0x576220;
+			unsigned int colour = SLIZER_PARTICLE_COLOUR;
 			unsigned int alpha = FUN_inline_FloatToInt(fade * 255.0f);
 			if (alpha & 0x80000000) {
 				alpha = 0;

@@ -99,7 +99,7 @@ class cUnk0x4d6b00 : public cObject {
 public:
 	cUnk0x4d6b00(sObjectDesc* p_desc);
 	// = cSplineLinker (splinelinker.h, engine)
-	void FUN_004d7260(float p_a) { ((cSplineLinker*) this)->FUN_004d7260(p_a); }
+	void SetDistOffsetReal(float p_a) { ((cSplineLinker*) this)->SetDistOffsetReal(p_a); }
 	void FUN_004d7270(int p_a, int p_b, int p_c, float p_d)
 	{
 		((cSplineLinker*) this)->FUN_004d7270((cSplineObject*) p_a, (cGeneralStatic*) p_b, p_c, p_d);
@@ -186,7 +186,7 @@ public:
 	int ProcessStateActive(float p_time);
 	int ProcessStateYesNo(float p_time);
 	int ProcessStateSparkyMenu(float p_time);
-	void FUN_0047f6e0();
+	void FlushPositionEvents();
 	void ExecutePendingEvents();
 	void Activate(cCutsceneTarget* p_target, int p_a);
 	void DeActivate();
@@ -212,15 +212,15 @@ public:
 
 	void FUN_00479030(); // the empty cGameManager function (eventlist.h)
 
-	void FUN_0047ccd0(cEvent* p_event); // add an event
+	void __NewEvent(cEvent* p_event); // add an event
 	void Build();                       // Build
 	int FUN_0047cee0();                 // read a token, true unless it is "$end"
-	cObject* FUN_0047cf50(int p_flag);  // read a token, find the object of that name
-	float FUN_0047cfa0();               // read a float
-	int FUN_0047cfd0();                 // read an int
-	int FUN_0047d000(int p_table);      // read a token, look it up
-	void FUN_0047d040(float* p_out);    // read three floats
-	int FUN_0047d070();                 // actor index by the actor keyword table
+	cObject* GetObject(int p_flag);  // read a token, find the object of that name
+	float GetFloat();               // read a float
+	int GetInt();                 // read an int
+	int GetValue(int p_table);      // read a token, look it up
+	void GetVector(float* p_out);    // read three floats
+	int GetActor();                 // actor index by the actor keyword table
 	float GetNextEventTime(float p_time, int p_a);
 	void KeywordActor();
 	void FUN_0047d420();
