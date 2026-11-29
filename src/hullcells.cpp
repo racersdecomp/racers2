@@ -537,12 +537,10 @@ int sTriCell::FUN_0050a710(int p_id, unsigned short** p_cursor)
 			}
 		}
 	}
-	else {
-		last = p_id;
-	}
 
-	// match-only: an arithmetic test keeps c2 from threading the else edge (last = p_id) past this compare
-	if (last - p_id == 0 && m_unk0x14) {
+	// `last` is left unset when the list walk does not start (as in the original: an assignment there
+	// would let c2 thread that edge past this compare, rule UNINIT-JOIN)
+	if (last == p_id && m_unk0x14) {
 		return 0;
 	}
 
