@@ -1754,10 +1754,10 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		v[0].m_x = left;
 		v[0].m_y = top;
 		v[1].m_x = right;
+		v[3].m_y = bottom;
 		v[2].m_y = bottom;
 		v[3].m_x = right;
 		v[1].m_y = top;
-		v[3].m_y = bottom;
 		v[2].m_x = left;
 	}
 	else {
@@ -1793,9 +1793,9 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 	v[2].m_u = p_item->m_uv[0];
 	v[0].m_v = p_item->m_uv[1];
 	v[1].m_v = p_item->m_uv[1];
-	v[1].m_u = p_item->m_uv[2];
 	v[3].m_u = p_item->m_uv[2];
 	v[2].m_v = p_item->m_uv[3];
+	v[1].m_u = p_item->m_uv[2];
 	v[3].m_v = p_item->m_uv[3];
 	DWORD colour = p_item->m_colour;
 	for (sBatchVertex* p = &v[3]; p >= v; p--) {
