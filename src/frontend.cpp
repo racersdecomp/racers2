@@ -1890,11 +1890,10 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 					blob->FUN_0042b900((sHudModel*) rec);
 					rec += 0x2f4;
 				}
-				cCarLockData* unlock = &gpGameData->m_trackFlags;
 				int* table = (int*) ((char*) g_unk0x554470 + 0x180);
 				for (i = 0; i < g_unk0x53ee64[0]; i++) {
 					int id = g_unk0x53ee5c[i];
-					if (unlock->FUN_0040b390(id) != 0) {
+					if (gpGameData->m_trackFlags.FUN_0040b390(id) != 0) {
 						blob->FUN_0042b900((sHudModel*) table[id]);
 						total++;
 					}

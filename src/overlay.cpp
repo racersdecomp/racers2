@@ -13,9 +13,6 @@ extern char g_unk0x553888[];
 
 #include <math.h>
 
-// The pulse constants 160.0f / 95.0f (stubs_game.cpp): the original reads them as floats from memory.
-extern const float g_unk0x535d00;
-extern const float g_unk0x535d04;
 
 // 0x4b2d10 (jmp thunk) / 0x4b2d20: compiler-generated dynamic initialiser of this unit's copy of
 // DOUBLE_PI (0x655220), from maths.h. Not annotated.
@@ -841,7 +838,7 @@ void cTextString::VTable0x08(sOverlayRenderState* p_state)
 	quad.m_clip[0] = m_desc.m_clip[0];
 	quad.m_clip[1] = m_desc.m_clip[1];
 	if (m_desc.m_flags & 0x40) {
-		float v = sin(c_pi * m_time * 3.0f) * g_unk0x535d04 + g_unk0x535d00;
+		float v = (float) sin(c_pi * m_time * 3.0f) * 95.0f + 160.0f;
 		((unsigned char*) &color)[3] = (unsigned char) FUN_inline_FloatToInt(v);
 	}
 
@@ -1015,13 +1012,6 @@ float cTextString::VTable0x00()
 	return width;
 }
 
-// cTextString::VTable0x08's pulse (alpha = sin(...) * 95 + 160) reads these through memory (fmul/fadd
-// dword): overlay.cpp's own .rdata after cOverlayManager's vftable. Defined at the end of the unit, after their
-// uses, so that VC6 does not fold them into double literals.
-extern const float g_unk0x535d00;
-extern const float g_unk0x535d04;
-// GLOBAL: LEGORACERS2 0x535d00
-const float g_unk0x535d00 = 160.0f;
-
-// GLOBAL: LEGORACERS2 0x535d04
-const float g_unk0x535d04 = 95.0f;
+// cTextString::VTable0x08's pulse (alpha = sin(...) * 95 + 160) multiplies and adds float literals
+// (fmul/fadd dword at 0x535d04 / 0x535d00): float COMDAT constants that the linker folds with sea.cpp's 95.0f
+// (0x4fe700 reads the same 0x535d04), rule G92.
