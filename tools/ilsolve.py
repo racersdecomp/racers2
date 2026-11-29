@@ -2537,11 +2537,191 @@ def e25_commute(ctx):
     return out
 
 
+# ---------------------------------------------------------------- res1 (2026-11-28, notes/workers/res1.md)
+# Shapes measured on captures (res1 probes): float constant = 0x33 86 aa + 12-byte extended (0.0 = 10 zero bytes +
+# 04 00); int constant = 0x33 86 41 + V; the store conversion op_32 86 41 (int) / 86 45 (float). `if (x == 0)`
+# = `x; const 0; op_1f; jtrue K` where `if (!x)` = `x; op_39 K` (same label). An assignment used as a value,
+# `t.x * (s = m)`, = `sym s; E; op_32 T; op_59` in place of the read `sym s; load T`.
+TY_INT, TY_FLT = bytes([0x86, 0x41]), bytes([0x86, 0x45])
+CONST_I0 = bytes([0x33, 0x86, 0x41]) + IL.enc('V', 0)
+CONST_F0 = bytes([0x33, 0x86, 0xaa]) + bytes(10) + bytes([0x04, 0x00])
+CMPOPS = set(range(0x1a, 0x20))
+
+
+def _zero_kind(fn, i):
+    """'i' / 'f' when token i is an int / float constant 0, else None"""
+    b = fn.tb_(i)
+    if b == CONST_I0:
+        return 'i'
+    if b == CONST_F0:
+        return 'f'
+    return None
+
+
+def e27_consttype(ctx):
+    """consttype: a stored constant 0 changes type, int <-> float (`m = 0.0f` <-> `*(int*) &m = 0`; the stored bits
+    are equal). CONST-REG residue: c2 gives an int 0 store the register that holds 0 (G16 web) and a float 0.0 store
+    an immediate, or the reverse (0x4011b0, 0x501460) [legal: bit-identical store]"""
+    fn = ctx.fn
+    out = []
+    for s0, s1 in fn.segments():
+        if s1 - s0 < 3 or fn.toks[s1 - 1].op != ASSIGN or fn.toks[s1 - 2].op != 0x32:
+            continue
+        z = _zero_kind(fn, s1 - 3)
+        cv = fn.tb_(s1 - 2)[1:]
+        if z is None or (z == 'i' and cv != TY_INT) or (z == 'f' and cv != TY_FLT):
+            continue
+        nb = (CONST_F0 + bytes([0x32]) + TY_FLT) if z == 'i' else (CONST_I0 + bytes([0x32]) + TY_INT)
+        ex = rebuild_ex(fn, {(s1 - 3, s1 - 1): nb})
+        ln = fn.line(s1 - 1)
+        out.append(Edit('consttype', {'line': ln, 'to': 'float' if z == 'i' else 'int'},
+                        'line %d (`%s`): the stored 0 as %s' % (ln, ctx.srcline(ln), 'a float 0.0f' if z == 'i'
+                                                                else 'an int 0 (`*(int*) &m = 0`)'),
+                        'legal', ex, fn.sy))
+    return out
+
+
+def e28_constweb(ctx):
+    """cmpzero: `if (!x)` (op_39) <-> `if (x == 0)` (const 0, op_1f, jtrue) [legal];
+    constlocal: one int constant 0 used by a store / compare / call argument -> a read of a new local `int z = 0;`
+    defined before the statement (which constant web the use joins: literal vs shared zero local) [legal];
+    constlocal*: every such use in the function reads ONE zero local defined before the first of them [legal]"""
+    fn = ctx.fn
+    toks = fn.toks
+    out = []
+    for i, t in enumerate(toks):
+        if t.op == 0x39 and t.keys() and i > 0 and toks[i - 1].op != PRAGMA:
+            ex = rebuild_ex(fn, {(i, i + 1): CONST_I0 + bytes([0x1f, 0x38]) + fn.ex[t.off + 1:t.end]})
+            ln = fn.line(i)
+            out.append(Edit('cmpzero', {'line': ln, 'dir': 'explicit'}, 'line %d (`%s`): `!x` test as `x == 0`' % (
+                ln, ctx.srcline(ln)), 'legal', ex, fn.sy))
+        if (t.op == 0x38 and t.keys() and i >= 2 and toks[i - 1].op == 0x1f and toks[i - 1].end - toks[i - 1].off == 1
+                and _zero_kind(fn, i - 2) == 'i'):
+            ex = rebuild_ex(fn, {(i - 2, i + 1): bytes([0x39]) + fn.ex[t.off + 1:t.end]})
+            ln = fn.line(i)
+            out.append(Edit('cmpzero', {'line': ln, 'dir': 'implicit'}, 'line %d (`%s`): `x == 0` test as `!x`' % (
+                ln, ctx.srcline(ln)), 'legal', ex, fn.sy))
+    # constant-0 value uses
+    uses = []
+    for i in range(len(toks) - 1):
+        if _zero_kind(fn, i) != 'i':
+            continue
+        nx = toks[i + 1].op
+        if nx == 0x32 or nx in CMPOPS or nx == 0x55 or (nx == 0x33 and False):
+            uses.append(i)
+    like = next((k for k, rr in fn.rec.items() if rr.kind == 1 and rr.f['class'] == 1 and rr.f['type'] == 0x601 and
+                 rr.f['size'] == 4), None)
+    if like is None and TY_INT not in ctx.templates:
+        return out
+    ln_tok = next((t for t in toks if t.op == PRAGMA and t.sub == 1), None)
+    segs = fn.segments()
+
+    def seg_start(i):
+        for s0, s1 in segs:
+            if s0 <= i < s1:
+                return s0, fn.body_start(s0, s1)
+        return None, None
+    def one(sel, kind, fresh):
+        s0, b = seg_start(sel[0])
+        if s0 is None or b > sel[0] or toks[s0].op != PRAGMA:
+            return None
+        level = max(fn.depth[b] - 1, 1)
+        nk, rb = new_record(ctx, like, level, TY_INT, name='zero')
+        sym = bytes([SYM]) + IL.enc('K', nk)
+        lt = fn.ex[toks[s0].off:toks[s0].end] if toks[s0].sub == 1 else fn.ex[ln_tok.off:ln_tok.end]
+        ins = sym + CONST_I0 + bytes([0x32]) + TY_INT + bytes([ASSIGN]) + lt + lt
+        repl = {(b, b): ins}
+        for u in sel:
+            if u <= b:
+                return None
+            repl[(u, u + 1)] = sym + bytes([0x30]) + TY_INT
+        ex = rebuild_ex(fn, repl)
+        sy = insert_rec(fn, rb, level)
+        ln = fn.line(sel[0])
+        return Edit(kind, {'line': ln, 'n': len(sel)}, '%s: `int zero = 0;` before line %d (`%s`), %d use(s) of 0 read '
+                    'it' % (kind, ln, ctx.srcline(ln), len(sel)), 'legal', ex, sy)
+    for u in uses:
+        e = one([u], 'constlocal', ctx.fresh)
+        if e is not None:
+            out.append(e)
+    if len(uses) > 1:
+        e = one(uses, 'constlocal*', ctx.fresh)
+        if e is not None and fn.depth[uses[0]] == min(fn.depth[u] for u in uses):
+            out.append(e)
+    return out
+
+
+def e26_embed(ctx):
+    """embed: `L = E; ... L ...` (a plain definition of a local, E pure, then the next statement's first read of L
+    with a pure prefix) -> `... (L = E) ...` (x87 operand rank: the assignment's value stays on the FPU stack and is
+    duplicated, `fld [m]; fld st(0); fmul [y]`, where a read of the register local gives `fld [y]; fmul st(1)`;
+    0x48c540 = 100) [legal]; unembed the reverse [legal when the statement's prefix is pure]"""
+    fn = ctx.fn
+    toks = fn.toks
+    out = []
+    segs = [s for s in fn.segments()]
+    for n, (s0, s1) in enumerate(segs):
+        b = fn.body_start(s0, s1)
+        if b >= s1 - 3 or toks[s1 - 1].op != ASSIGN or toks[s1 - 2].op != 0x32 or toks[b].op != SYM:
+            continue
+        ks = toks[b].keys()
+        if not ks or ks[0][2] not in fn.rec or fn.rec[ks[0][2]].kind != 1:
+            continue
+        L = ks[0][2]
+        if fn.sub_start(s1 - 3) != b + 1 or not fn.pure(b + 1, s1 - 2):
+            continue
+        if any(L in [p[2] for p in toks[k].keys()] for k in range(b + 1, s1 - 2)):
+            continue
+        # the next statement (skip line-mark-only segments)
+        m = n + 1
+        while m < len(segs) and fn.body_start(*segs[m]) >= segs[m][1] and toks[segs[m][0]].op == PRAGMA:
+            m += 1
+        if m >= len(segs):
+            continue
+        t0, t1 = segs[m]
+        tb = fn.body_start(t0, t1)
+        if toks[t0].op != PRAGMA or tb >= t1:
+            continue
+        r = next((k for k in range(tb, t1 - 1) if toks[k].op == SYM and toks[k].keys() and toks[k].keys()[0][2] == L),
+                 None)
+        if r is None or toks[r + 1].op != 0x30 or not stmt_prefix_pure(fn, tb, r):
+            continue
+        if fn.ex[toks[r + 1].off + 1:toks[r + 1].end] != fn.ex[toks[s1 - 2].off + 1:toks[s1 - 2].end]:
+            continue
+        val = fn.ex[toks[b].off:toks[s1 - 2].end] + bytes([0x59])
+        ex = rebuild_ex(fn, {(b, s1): b'', (r, r + 2): val})
+        ln = fn.line(r)
+        out.append(Edit('embed', {'line': ln, 'name': fn.name(L)}, 'line %d (`%s`): the definition of %s on the line '
+                        'before moved into its first read: `(%s = ...)`' % (ln, ctx.srcline(ln), fn.name(L), fn.name(L)),
+                        'legal', ex, fn.sy))
+    for i, t in enumerate(toks):
+        if t.op != 0x59 or i < 3 or toks[i - 1].op != 0x32:
+            continue
+        lo = fn.sub_start(i - 2)
+        if lo is None or lo < 1 or toks[lo - 1].op != SYM or not fn.pure(lo, i - 1):
+            continue
+        s = fn.seg_of(i)
+        if s is None or toks[s[0]].op != PRAGMA:
+            continue
+        b = fn.body_start(*s)
+        if not stmt_prefix_pure(fn, b, lo - 1):
+            continue
+        sym = fn.ex[toks[lo - 1].off:toks[lo - 1].end]
+        ty = fn.ex[toks[i - 1].off + 1:toks[i - 1].end]
+        lt = fn.ex[toks[s[0]].off:toks[s[0]].end]
+        ins = fn.ex[toks[lo - 1].off:toks[i - 1].end] + bytes([ASSIGN]) + lt + lt
+        ex = rebuild_ex(fn, {(b, b): ins, (lo - 1, i + 1): sym + bytes([0x30]) + ty})
+        ln = fn.line(i)
+        out.append(Edit('unembed', {'line': ln}, 'line %d (`%s`): an assignment used as a value split out before the '
+                        'statement' % (ln, ctx.srcline(ln)), 'legal', ex, fn.sy))
+    return out
+
+
 KINDS = {'merge': e1_merge, 'split': e2_split, 'name': e3_name, 'unname': e4_unname, 'move': e5_move,
          'swap': e6_swap, 'dupread': e7_dup, 'opassign': e11_opassign, 'ptrwalk': e12_ptrwalk, 'call': e13_call,
          'tail': e14_tail, 'block': e15_block, 'else': e15_else, 'loop': e15_loop, 'case': e16_case, 'param': e17_param,
          'into': e20_into, 'perm': e21_perm, 'decl': e22_decl, 'chain': e23_chain, 'cond': e24_cond,
-         'commute': e25_commute}
+         'commute': e25_commute, 'embed': e26_embed, 'consttype': e27_consttype, 'constweb': e28_constweb}
 KIND_E = {'merge': 'E1', 'merge*': 'E1', 'split': 'E2', 'name': 'E3', 'unname': 'E4', 'movestmt': 'E5',
           'swapstmt': 'E5', 'movexblk': 'E5', 'commute': 'E6', 'reassoc': 'E6', 'cmpswap': 'E6', 'dupread': 'E7',
           'reuse': 'E7', 'keyshift': 'E9', 'ptrint': 'E10',
@@ -2551,12 +2731,15 @@ KIND_E = {'merge': 'E1', 'merge*': 'E1', 'split': 'E2', 'name': 'E3', 'unname': 
           'elseunwrap': 'E15', 'for2while': 'E15', 'while2for': 'E15',
           'caseswap': 'E16', 'caseshare': 'E16', 'casedup': 'E16', 'paramcopy': 'E17',
           'callinto': 'E20', 'nameinto': 'E20', 'stmtperm': 'E21', 'movecall': 'E21', 'keyswap': 'E22',
-          'declinit': 'E22', 'chain': 'E23', 'unchain': 'E23', 'condswap': 'E24', 'commute+': 'E25'}
+          'declinit': 'E22', 'chain': 'E23', 'unchain': 'E23', 'condswap': 'E24', 'commute+': 'E25',
+          'embed': 'E26', 'unembed': 'E26', 'consttype': 'E27', 'cmpzero': 'E28', 'constlocal': 'E28',
+          'constlocal*': 'E28'}
 ORDER = ['merge', 'dupread', 'name', 'unname', 'split', 'opassign', 'call', 'ptrwalk', 'tail', 'block', 'else',
-         'loop', 'case', 'param', 'into', 'chain', 'cond', 'decl', 'commute', 'swap', 'move', 'perm']
+         'loop', 'case', 'param', 'into', 'chain', 'cond', 'decl', 'commute', 'embed', 'consttype', 'constweb', 'swap',
+         'move', 'perm']
 
 
-ADDREC = {'name', 'callname', 'split', 'copy', 'ptrwalk+', 'paramcopy'}     # edits that add a local record
+ADDREC = {'name', 'callname', 'split', 'copy', 'ptrwalk+', 'paramcopy', 'constlocal', 'constlocal*'}     # edits that add a local record
 
 
 def unnatural(e):
@@ -2576,7 +2759,8 @@ KPRI = {'merge*': 0, 'merge': 0, 'dupread': 1, 'reuse': 1, 'name': 1, 'unname': 
         'elsewrap': 2, 'elseunwrap': 2, 'for2while': 2, 'while2for': 2,
         'caseswap': 2, 'caseshare': 2, 'casedup': 2, 'paramcopy': 1,
         'callinto': 1, 'nameinto': 1, 'stmtperm': 3, 'movecall': 3, 'keyswap': 2, 'declinit': 3, 'chain': 2,
-        'unchain': 2, 'condswap': 2, 'commute+': 4}
+        'unchain': 2, 'condswap': 2, 'commute+': 4, 'embed': 2, 'unembed': 2, 'consttype': 3, 'cmpzero': 2,
+        'constlocal': 3, 'constlocal*': 3}
 KPRI['keyswap'] = 4     # changes code often, gained on no order row (deep3-d passes 1/2): after the structural kinds
 
 
