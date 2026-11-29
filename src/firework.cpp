@@ -191,6 +191,7 @@ int cFireWork::VTable0x04()
 	// slot at esp+0x38 (c2 packs them into one group; as one variable it took the lower slot).
 	Vector w;
 	Vector vel;
+	int i;
 	float r1 = GetRandomWrapper()->m_float1.FUN_inline_Next();
 	float r2 = GetRandomWrapper()->m_float1.FUN_inline_Next();
 	vel.m_x = (r1 - 1.0f) * 0.3f - 0.15f;
@@ -277,7 +278,7 @@ int cFireWork::VTable0x04()
 			sColour colour = m_colour;
 			float step2 = (c_pi + c_pi) * 0.0625f;
 			float step1 = c_pi * 0.0625f;
-			for (int i = 0; i < 16; i++) {
+			for (i = 0; i < 16; i++) {
 				float angle1 = i * step1;
 				float s1 = (float) sin(angle1);
 				GetRandomWrapper()->m_int1.FUN_inline_Next();
@@ -360,7 +361,7 @@ int cFireWork::VTable0x04()
 	}
 
 	slot = m_particles;
-	for (int k = 0; k < 0x100; k++, slot++) {
+	for (i = 0; i < 0x100; i++, slot++) {
 		sFireWorkNode* p = *slot;
 		if (!p || p->m_state == 0) {
 			continue;
@@ -461,7 +462,7 @@ int cFireWork::VTable0x04()
 						blue = 0xfa;
 						p->m_size = 2.0f;
 						p->m_state++;
-						if (k & 1) {
+						if (i & 1) {
 							m_voices[4]->VTable0x34();
 						}
 
