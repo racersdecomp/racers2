@@ -391,11 +391,6 @@ void cLegoRacer::ShutDownObject()
 	}
 }
 
-// Dot of a matrix column with a vector (file-local inline of 0x448fc0).
-inline float FUN_inline_AIDot3(float p_x, float p_y, float p_z, const Vector& p_v)
-{
-	return (p_z * p_v.m_z + p_y * p_v.m_y) + p_x * p_v.m_x;
-}
 // FUNCTION: LEGORACERS2 0x448fc0
 int cLegoRacer::VTable0x18(float p_time)
 {
@@ -537,7 +532,8 @@ int cLegoRacer::VTable0x18(float p_time)
 			Matrix* matrix = ai->m_unk0x58->m_body.VTable0x18();
 			int index = ai->m_unk0x6c;
 			sCarAITrack* t = *track;
-			if (FUN_inline_AIDot3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2], t->m_nodes[index].m_dir) < 0.9f) {
+			Vector forward = FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+			if (forward.FUN_inline_Dot(t->m_nodes[index].m_dir) < 0.9f) {
 				Vector none;
 				Vector up;
 				up.m_x = 0.0f;
