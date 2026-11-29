@@ -7,16 +7,6 @@
 
 // Unit 0x498400-0x498540. 0x498400/0x498410 are the maths.h initialiser.
 
-// Same code as cCarCrazeBonusGame::VTable0x60 (0x4983b0): the original's cMarsBonusGame vtable points at it.
-// FUNCTION: LEGORACERS2 0x4983b0 FOLDED
-void cMarsBonusGame::VTable0x60()
-{
-	cBonusGameManager::VTable0x60();
-
-	m_unk0x84 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals full.tga", 0, -1, 1, 1);
-	m_unk0x80 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals grey.tga", 0, -1, 1, 1);
-}
-
 // FUNCTION: LEGORACERS2 0x498420
 cMarsBonusGame::cMarsBonusGame()
 {
@@ -77,4 +67,16 @@ void cBonusCollectGame::VTable0x68(cBonusPickup* p_pickup)
 			m_unk0xe4->VTable0x34();
 		}
 	}
+}
+
+// Defined last (sib3): if the ICF survivor of this pair is this copy rather than bonusxalax.cpp's, it must not sit
+// between this unit's maths.h initialisers and its first function (initpairs aligns per gap between matched functions).
+// Same code as cCarCrazeBonusGame::VTable0x60 (0x4983b0): the original's cMarsBonusGame vtable points at it.
+// FUNCTION: LEGORACERS2 0x4983b0 FOLDED
+void cMarsBonusGame::VTable0x60()
+{
+	cBonusGameManager::VTable0x60();
+
+	m_unk0x84 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals full.tga", 0, -1, 1, 1);
+	m_unk0x80 = g_renderer->LoadTexture("Game Data\\HUD\\Bonus Games\\PC\\power crystals grey.tga", 0, -1, 1, 1);
 }
