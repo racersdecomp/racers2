@@ -207,9 +207,12 @@ int cLegoWheel::VTable0x20()
 	float spin = m_unk0x260 * m_unk0x21c;
 	m_unk0x288 = spinAxis;
 	m_unk0x288 *= spin;
-	rel += m_unk0x288;
-
-	float slip = -(((rel.m_z * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
+	// rel += m_unk0x288 with the z sum used in place (fst; fmul): the original keeps the unrounded
+	// z in st0 for the first dot-product term, so the z add is an embedded assignment (rule FP1).
+	const Vector& s = m_unk0x288;
+	rel.m_x += s.m_x;
+	rel.m_y += s.m_y;
+	float slip = -((((rel.m_z += s.m_z) * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
 	rel.m_x = slip * normal->m_x + rel.m_x;
 	rel.m_y = slip * normal->m_y + rel.m_y;
 	rel.m_z = slip * normal->m_z + rel.m_z;
