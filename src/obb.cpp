@@ -667,7 +667,9 @@ float scOBox::FindCollisionDepth(const Vector& p_origin, const Vector& p_dir) co
 	// rt6: every chain is written with the original's grouping
 	for (i = 3; i != 0; i--) {
 		Vector n = *axis;
-		if (((n.m_z * dir->m_z) + (n.m_x * dir->m_x)) + (n.m_y * dir->m_y) > 0.0f) {
+		float nx = n.m_x * dir->m_x;
+		float ny = n.m_y * dir->m_y;
+		if (((n.m_z * dir->m_z) + nx) + ny > 0.0f) {
 			n *= -1.0f;
 		}
 		Vector rel = *origin;
