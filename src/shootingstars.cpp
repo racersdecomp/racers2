@@ -183,10 +183,12 @@ void cShootingStars::ShutDownObject()
 	cObject::ShutDownObject();
 }
 
-// The drop of the sky dome at a distance (k * d^2).
+// The drop of the sky dome at a distance (k * d^2). The named result is a rounding point: without it c2 folds
+// `a + d*d*-k` into `fsubp` with +k (esc1).
 static inline float FUN_inline_StarDrop(float p_d)
 {
-	return p_d * p_d * -8.138021e-06f;
+	float drop = p_d * p_d * -8.138021e-06f;
+	return drop;
 }
 
 // Float sine / cosine: the original multiplies the fresh fsin / fcos result in place (matching_rules X19).
@@ -204,15 +206,17 @@ static inline float TrigCos(float p_x)
 int cShootingStars::VTable0x18(float p_time)
 {
 	cV4VertexBuffer* vb = (cV4VertexBuffer*) m_mesh->m_unk0x0c;
-	sVec2 uv(0.0f, 0.0f);
 	int vertices = 0;
 	sShootingStar* freeStar = 0;
 
+	// uv after the first call, i before star: the original stores them through the zero register (esc1).
+	sVec2 uv(0.0f, 0.0f);
 	vb->VTable0x1c(1);
 	if (vb->VTable0x04(0, 0, 1, 0) == 1) {
 		vb->VTable0x4c(0);
+		int i = 0;
 		sShootingStar* star = m_stars;
-		for (int i = 0; i < m_params.m_count; i++, star++) {
+		for (; i < m_params.m_count; i++, star++) {
 			// match-only: the sign bit of the time tested as an integer (orig `not; test 0x80000000`)
 			if (~*(unsigned int*) &star->m_time & 0x80000000) {
 				Vector dir = m_dir;
@@ -238,7 +242,7 @@ int cShootingStars::VTable0x18(float p_time)
 					side *= 5.0f;
 
 					p = star->m_pos;
-					p.m_y = (FUN_inline_StarDrop(p.m_z) + FUN_inline_StarDrop(p.m_x)) + p.m_y;
+					p.m_y = (FUN_inline_StarDrop(p.m_x) + FUN_inline_StarDrop(p.m_z)) + p.m_y;
 					p.m_x = p.m_x - side.m_x;
 					p.m_y = p.m_y - side.m_y;
 					p.m_z = p.m_z - side.m_z;
@@ -248,7 +252,7 @@ int cShootingStars::VTable0x18(float p_time)
 					vb->VTable0x50();
 
 					p = star->m_pos;
-					p.m_y = (FUN_inline_StarDrop(p.m_z) + FUN_inline_StarDrop(p.m_x)) + p.m_y;
+					p.m_y = (FUN_inline_StarDrop(p.m_x) + FUN_inline_StarDrop(p.m_z)) + p.m_y;
 					p.m_x = side.m_x + p.m_x;
 					p.m_y = side.m_y + p.m_y;
 					p.m_z = side.m_z + p.m_z;
@@ -258,7 +262,7 @@ int cShootingStars::VTable0x18(float p_time)
 					vb->VTable0x50();
 
 					p = star->m_end;
-					p.m_y = (FUN_inline_StarDrop(p.m_z) + FUN_inline_StarDrop(p.m_x)) + p.m_y;
+					p.m_y = (FUN_inline_StarDrop(p.m_x) + FUN_inline_StarDrop(p.m_z)) + p.m_y;
 					p.m_x = p.m_x - side.m_x;
 					p.m_y = p.m_y - side.m_y;
 					p.m_z = p.m_z - side.m_z;
@@ -268,7 +272,7 @@ int cShootingStars::VTable0x18(float p_time)
 					vb->VTable0x50();
 
 					p = star->m_end;
-					p.m_y = (FUN_inline_StarDrop(p.m_z) + FUN_inline_StarDrop(p.m_x)) + p.m_y;
+					p.m_y = (FUN_inline_StarDrop(p.m_x) + FUN_inline_StarDrop(p.m_z)) + p.m_y;
 					p.m_x = side.m_x + p.m_x;
 					p.m_y = side.m_y + p.m_y;
 					p.m_z = side.m_z + p.m_z;
@@ -312,8 +316,11 @@ int cShootingStars::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x479a90
 void cShootingStars::Render()
 {
+	// The key comes from the queue read once; the submit goes through a second read of the renderer's
+	// queue pointer via a named view (0x479a90: that keeps the original's two queue registers).
 	cStarQueue* queue = (cStarQueue*) FUN_inline_EffectView()->m_unk0x7c;
-	queue->VTable0x00(5, 0, this, (queue->m_unk0x1c - 1) << queue->m_unk0x14);
+	cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
+	((cStarQueue*) view->m_unk0x7c)->VTable0x00(5, 0, this, (queue->m_unk0x1c - 1) << queue->m_unk0x14);
 }
 
 inline Quaternion FUN_inline_Quat(const Vector& p_v, float p_w)

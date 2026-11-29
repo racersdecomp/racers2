@@ -1501,9 +1501,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		if (mode != 0) {
 			sVec2 at = m_unk0x1b0;
 			unsigned int player = ~(unsigned int) m_unk0x218 & 1;
-			sGameSettings* cfg = gpGameData;
 			at.m_y = at.m_y - 0.11f;
-			mode->Begin(0, &at, player, (char*) cfg + player * 0xac + 0xb4, (char*) cfg + 0x160 - player * 0xac, 1);
+			mode->Begin(0, &at, player, (char*) gpGameData + player * 0xac + 0xb4, (char*) gpGameData + 0x160 - player * 0xac, 1);
 		}
 		break;
 	}

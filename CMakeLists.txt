@@ -133,3 +133,5 @@ if(LR2_SPLIT_GY)
     endif()
   endforeach()
 endif()
+# Extra options per unit (LR2_UNIT_OPTS, cmake/lr2_flags.cmake).
+lr2_apply_unit_opts(lr2)

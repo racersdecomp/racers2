@@ -765,7 +765,8 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 	file->FUN_004a2290(bitmaps, numBitmaps * 0x108, 1);
 
 	for (bitmapIndex = 0; bitmapIndex < numBitmaps; bitmapIndex++) {
-		if (g_renderer->VTable0x78(bitmaps[bitmapIndex].m_type) == 1) {
+		cRenderer* renderer = g_renderer;
+		if (renderer->VTable0x78(bitmaps[bitmapIndex].m_type) == 1) {
 			if (bitmaps[bitmapIndex].m_shared == bitmapIndex) {
 				indices[bitmapIndex] = g_renderer->LoadTexture(bitmaps[bitmapIndex].m_name, bitmaps[bitmapIndex].m_type, -1, 1, 1);
 			}
@@ -812,12 +813,14 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 		if (geoTag == 0x30473250) {
 			if (g_renderer->VTable0x15c(file, this, 0x30473250, chunkSize, p_unique, p_unk) != 0) {
 				streamed = 1;
+				file->FUN_004a2290(&geoTag, 4, 1);
+				file->FUN_004a2290(&chunkSize, 4, 1);
 			}
 			else {
 				file->FUN_004a22e0(chunkSize);
+				file->FUN_004a2290(&geoTag, 4, 1);
+				file->FUN_004a2290(&chunkSize, 4, 1);
 			}
-			file->FUN_004a2290(&geoTag, 4, 1);
-			file->FUN_004a2290(&chunkSize, 4, 1);
 		}
 	}
 

@@ -1459,7 +1459,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		}
 		else {
 			limit = 0.65f;
-			alignment = (delta.m_z * view.m_z + delta.m_y * view.m_y) + view.m_x * delta.m_x;
+			float dz = delta.m_z; // match-only: named field (numbering tie of the dot product, ilsolve name edit)
+			alignment = (dz * view.m_z + delta.m_y * view.m_y) + view.m_x * delta.m_x;
 		}
 		if (alignment < limit) {
 			wanted = 0;
@@ -1507,7 +1508,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			arrowPos.FUN_004a4e00(camMatrix);
 			arrowPos.m_x = camPos.m_x + arrowPos.m_x;
-			arrowPos.m_y = camPos.m_y + arrowPos.m_y;
+			float cy = camPos.m_y; // match-only: named field (numbering tie, as dz above)
+			arrowPos.m_y = cy + arrowPos.m_y;
 		}
 		arrowPos.m_z = camPos.m_z + arrowPos.m_z;
 
@@ -1517,7 +1519,9 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			up.FUN_inline_Set(camMatrix.m_m[0][1], camMatrix.m_m[1][1], camMatrix.m_m[2][1]);
 		}
-		float along = (delta.m_z * up.m_z + delta.m_y * up.m_y) + delta.m_x * up.m_x;
+		float dz2 = delta.m_z; // match-only: named fields (numbering tie, as dz above)
+		float dx2 = delta.m_x;
+		float along = (dz2 * up.m_z + delta.m_y * up.m_y) + dx2 * up.m_x;
 		Vector offset = up;
 		forward = delta;
 		offset *= along;
@@ -1579,7 +1583,8 @@ void cHUD::UpdateCPArrow(float p_time)
 			Vector flight = view;
 			flight -= arrowPos;
 			float length = FUN_inline_HudLen3(flight.m_x, flight.m_z, flight.m_y);
-			if (length > 0.001f) {
+			float len = length; // match-only: both later reads go through the copy (keeps the sqrt result on the FPU stack, fst)
+			if (len > 0.001f) {
 				flight.FUN_004a4c80();
 			}
 			else {
@@ -1587,7 +1592,7 @@ void cHUD::UpdateCPArrow(float p_time)
 			}
 			m_unk0x1ac = flight;
 			m_unk0x1ac *= g_unk0x530744;
-			m_unk0x1a4 = length * g_unk0x56bc70;
+			m_unk0x1a4 = len * g_unk0x56bc70;
 		}
 		Vector step = m_unk0x1ac;
 		step *= p_time;

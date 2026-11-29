@@ -730,12 +730,13 @@ int cSlider::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 			SetSliderPosition();
 			return 0;
 		}
-		if (diff < 0.0f) {
+		if (diff >= 0.0f) {
+			// match-only: a later-numbered copy of m_speed loads first (FX-N1) and stops the m_shown hoist (CSE-4)
 			float speed = m_speed;
-			diff = m_shown - speed;
+			diff = speed + m_shown;
 		}
 		else {
-			diff = m_speed + m_shown;
+			diff = m_shown - m_speed;
 		}
 		m_shown = diff;
 		SetSliderPosition();

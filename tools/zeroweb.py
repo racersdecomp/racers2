@@ -23,6 +23,11 @@ ANSI = re.compile(r'\x1b\[[0-9;]*m')
 LINE = re.compile(r'^\s*(?:0x[0-9a-f]+)?\s*:?\s*([-+ ])\s*(?:0x[0-9a-f]+\s+)?(.*)$')
 XOR = re.compile(r'^xor (e?[a-ds][xip]|[a-d]l), \1$')
 IMM0 = re.compile(r'^(?:mov|push) .*(?:, 0|^push 0)$')
+FRAME = re.compile(r'\[(?:esp|ebp)(?: [-+] 0x[0-9a-f]+)?\]')
+VALKEY = False
+FRAMEONLY = False
+SHOW = False
+HUNK = [0]
 STORE = re.compile(r'^mov ((?:dword|word|byte) ptr \[[^\]]+\]), (.+)$')
 
 
@@ -40,6 +45,8 @@ def analyse(text):
             if not lu:
                 continue
             for a, b in zip(sorted(lo), sorted(lu)):
+                if a != b and SHOW:
+                    print('   pair %s  orig after %d call(s), ours after %d (hunk %d)' % (d, a, b, HUNK[0]))
                 if a > b:
                     so += 1
                 elif b > a:
@@ -49,6 +56,7 @@ def analyse(text):
     for raw in text.splitlines():
         if raw.startswith('@@') or not raw.strip():
             flush(); co = cu = 0
+            HUNK[0] += 1
             continue
         m = LINE.match(raw)
         if not m:
@@ -72,7 +80,13 @@ def analyse(text):
             zu += z
         s = STORE.match(ins)
         if s and not s.group(1).endswith('[esp]'):
-            (po if side == '-' else pu).setdefault(s.group(1), []).append(co if side == '-' else cu)
+            key = s.group(1)
+            if FRAMEONLY and not FRAME.search(key):
+                continue
+            if VALKEY and FRAME.search(key):
+                # frame slot: key by the stored value, so a shifted frame offset still pairs (--by-value)
+                key = 'frame<-' + s.group(2)
+            (po if side == '-' else pu).setdefault(key, []).append(co if side == '-' else cu)
     flush()
     return zo, zu, so, su
 
@@ -99,7 +113,14 @@ def main():
     ap.add_argument('--zero-min', type=int, default=2, help='report when |orig - ours| zero materialisations >= N')
     ap.add_argument('--build', default=builddir.default())
     ap.add_argument('--out')
+    ap.add_argument('--by-value', action='store_true',
+                    help='pair stack-slot stores by stored value instead of destination text (frame shifts)')
+    ap.add_argument('--frame-only', action='store_true', help='STORE test on stack-frame slots only (escape barrier)')
+    ap.add_argument('--show', help='print the store pairs of this one function (0xADDR)')
     a = ap.parse_args()
+    global VALKEY, FRAMEONLY, SHOW
+    VALKEY = a.by_value
+    FRAMEONLY = a.frame_only
     js = a.json or os.path.join(a.build, 'reccmp.json')
     if not os.path.exists(js):
         js = os.path.join(tempfile.gettempdir(), 'zeroweb.json')
@@ -108,6 +129,9 @@ def main():
             if str(e.get('library')) != 'True' and a.min <= float(e['matching']) < 1.0]
     names = {e['address']: (e['name'], float(e['matching'])) for e in ents}
     res = []
+    if a.show:
+        ents = [e for e in ents if e['address'] == a.show.lower()]
+        SHOW = True
     for e in ents:
         addr = e['address']
         zo, zu, so, su = analyse(text_of(e.get('diff')))
