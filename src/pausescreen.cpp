@@ -28,7 +28,6 @@ int cPauseDetector::VTable0x18(float p_dt)
 		return 0;
 	}
 
-	int i = 0;
 	if (g_unk0x679fe0 != 0) {
 		return 0;
 	}
@@ -74,18 +73,16 @@ int cPauseDetector::VTable0x18(float p_dt)
 		int found = 0;
 		sGamePlayer* player = 0;
 		pause = 0;
-		if (gpRaceData->m_numPlayers > 0) {
-			do {
-				sGamePlayer* candidate = gpRaceData->m_players[i];
-				if (candidate != 0 && candidate->m_unk0x6c == 1) {
-					if ((candidate->GetEdgeControlData(0)->m_flags & 0x200) != 0) {
-						found = 1;
-						player = candidate;
-						break;
-					}
+		int i;
+		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+			sGamePlayer* candidate = gpRaceData->m_players[i];
+			if (candidate != 0 && candidate->m_unk0x6c == 1) {
+				if ((candidate->GetEdgeControlData(0)->m_flags & 0x200) != 0) {
+					found = 1;
+					player = candidate;
+					break;
 				}
-				i++;
-			} while (i < gpRaceData->m_numPlayers);
+			}
 		}
 
 		sGamePlayer* local = (sGamePlayer*) g_unk0x554470;
