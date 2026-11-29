@@ -100,12 +100,13 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 	desc.m_layer = 9;
 
 	int i;
+	int j;			// also the letters-per-row count below: the original shares one variable (res5, ilsolve E1)
 	for (i = 0; i < 8; i++) {
 		m_nameText[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
 		m_cursorText[i] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
 	}
 	for (i = 0; i < 5; i++) {
-		for (int j = 0; j < 10; j++) {
+		for (j = 0; j < 10; j++) {
 			m_keys[i][j] = g_overlayManager.GetTextString((sOverlayTextDesc*) &desc, -1);
 		}
 	}
@@ -120,33 +121,33 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 		int length = end - letters;
 		int rows = (length + 9) / 10;
 		m_rows = rows;
-		int perRow = length / rows;
+		j = length / rows;
 		int acc = 0;
 		int row = 0;
-		int remainder = length - rows * perRow;
+		int remainder = length - rows * j;
 		float startX = p_pos->m_x - k_unk0x53041c * g_unk0x5619e8.m_x;
 		pos.m_y = k_unk0x5303e0 + p_pos->m_y;
-		int skip = (10 - perRow) >> 1;
+		int skip = (10 - j) >> 1;
 		const wchar_t* letter = letters;
 		int index;
 
 		for (index = 0; index < 40; index += 10) {
 			pos.m_x = startX;
-			if (perRow & 1) {
+			if (j & 1) {
 				pos.m_x = g_unk0x5619e8.m_x * 0.5f + startX;
 			}
-			int count = 0;
+			length = 0;		// length reused as this row's letter count (shared in the original, res5)
 			if (row < m_rows) {
-				count = perRow;
+				length = j;
 				acc += remainder;
 				if (acc >= m_rows) {
-					count = perRow + 1;
+					length = j + 1;
 					acc -= m_rows;
 					pos.m_x = pos.m_x - g_unk0x5619e8.m_x * 0.5f;
 				}
 			}
 			for (int col = 0; col < 10; col++) {
-				if (col >= skip && col < skip + count) {
+				if (col >= skip && col < skip + length) {
 					wchar_t text[2];
 					text[0] = *letter;
 					letter++;

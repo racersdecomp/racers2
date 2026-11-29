@@ -1018,9 +1018,11 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 
 	int total = m_width * m_height;
 	int done = 0;
+	// One x / y pair for the whole function: the level loop below reuses them with the roles swapped
+	// (the original shares the two variables; ilsolve E1 merge, res5: 71.12 -> 77.10).
 	int y;
+	int x;
 	for (y = 0; y < m_height; y++) {
-		int x;
 		for (x = 0; x < m_width; x++, done++) {
 			int b;
 			for (b = 0; b < m_height; b++) {
@@ -1058,13 +1060,13 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 				for (cx = 0; cx < (m_width >> level); cx++) {
 					int same = 1;
 					unsigned int value = FUN_inline_GetVisibility(rows - 1, cx * 2, cy * 2);
-					int y = cy * 2;
+					x = cy * 2;
 					int j;
-					for (j = 0; j < 2; j++, y++) {
-						int x = cx * 2;
+					for (j = 0; j < 2; j++, x++) {
+						y = cx * 2;
 						int i;
-						for (i = 0; i < 2; i++, x++) {
-							if (FUN_inline_GetVisibility(rows - 1, x, y) != value) {
+						for (i = 0; i < 2; i++, y++) {
+							if (FUN_inline_GetVisibility(rows - 1, y, x) != value) {
 								same = 0;
 							}
 						}

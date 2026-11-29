@@ -723,14 +723,14 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 		for (z = tile->m_originY; z < tile->m_originY + m_tileH; z++) {
 			for (x = tile->m_originX; x < tile->m_originX + m_tileW; x++) {
 				*dest = m_points[z * m_width + x];
-				for (int n = 0; n < 4; n++) {
-					int layer = tile->m_layers[n];
+				for (lastX = 0; lastX < 4; lastX++) {		// the layer index reuses lastX (one variable in the original; res5, ilsolve E1)
+					int layer = tile->m_layers[lastX];
 					if (layer == -1) {
 						break;
 					}
 
 					unsigned char* pixel = p_levels[layer] + z * m_width + x;
-					switch (n) {
+					switch (lastX) {
 					case 0:
 						dest->m_bits.m_n0 = *pixel;
 						break;
