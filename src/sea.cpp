@@ -325,8 +325,10 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 			int stride = m_unk0x248->GetGridInfo(0, 0)->m_mip[2].m_width;
 			for (int pass = 0; pass < 2; pass++) {
 				sSeaHeight* heights[2];
-				heights[0] = (sSeaHeight*) m_unk0x248->GetGridInfo(tileX, tileY + pass)->m_mip[2].m_data;
-				heights[1] = (sSeaHeight*) m_unk0x248->GetGridInfo(tileX + 1, tileY + pass)->m_mip[2].m_data;
+				sMapGrid* mip = &m_unk0x248->GetGridInfo(tileX, tileY + pass)->m_mip[2];
+				heights[0] = (sSeaHeight*) mip->m_data;
+				mip = &m_unk0x248->GetGridInfo(tileX + 1, tileY + pass)->m_mip[2];
+				heights[1] = (sSeaHeight*) mip->m_data;
 				for (row = 0; row < halfRows; row++) {
 					pos.m_x = p_cell->m_pos.m_x;
 					uv.m_u = cellUv.m_u;

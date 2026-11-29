@@ -392,9 +392,6 @@ void cUnk0x4f2110::FUN_004f2990()
 	ogg_sync_clear(&m_sync);
 }
 
-// GLOBAL: LEGORACERS2 0x537060
-const float g_unk0x537060 = 32767.0f;
-
 // libvorbis os.h vorbis_ftoi: the product goes through a double, then fistp.
 inline int FUN_inline_VorbisFtoi(double p_f)
 {
@@ -430,7 +427,7 @@ inline void FUN_inline_DecodePacket(cUnk0x4f2110* p_this, char* p_dest, int p_si
 			float* src = pcm[ch];
 			short* out = &p_this->m_pcm[ch];
 			for (int n = bout; n > 0; n--) {
-				int value = FUN_inline_VorbisFtoi(g_unk0x537060 * *src);
+				int value = FUN_inline_VorbisFtoi(32767.0f * *src);
 				if (value > 0x7fff) {
 					value = 0x7fff;
 				}
