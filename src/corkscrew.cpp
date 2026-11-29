@@ -705,6 +705,14 @@ static inline void FUN_inline_CorkAddScaled(Vector& p_out, const Vector& p_v, fl
 	p_out.m_z = p_s * p_v.m_z + p_out.m_z;
 }
 
+// Same add-scaled with the scale first (the spelling of slizerdisk.cpp's exact 0x48c740: the scale is evaluated last).
+static inline void FUN_inline_CorkAddScaledS(float p_s, Vector& p_v, const Vector& p_d)
+{
+	p_v.m_x = p_s * p_d.m_x + p_v.m_x;
+	p_v.m_y = p_s * p_d.m_y + p_v.m_y;
+	p_v.m_z = p_s * p_d.m_z + p_v.m_z;
+}
+
 static inline void FUN_inline_CorkScale(float p_s, Vector& p_out, const Vector& p_v)
 {
 	p_out.m_x = p_s * p_v.m_x;
@@ -763,9 +771,7 @@ int cWeaponCorkScrew::VTable0x20()
 		Vector diff = m_unk0x20c;
 		diff -= m_unk0xc0;
 		float step = g_unk0x5790d4;
-		float blend = step;
-		blend *= 10.0f;
-		FUN_inline_CorkAddScaled(m_unk0xc0, diff, blend);
+		FUN_inline_CorkAddScaledS(step * 10.0f, m_unk0xc0, diff);
 		FUN_inline_CorkAddScaled(m_pos, m_unk0xc0, g_unk0x5790d4);
 		CS_V3(0x100) = m_unk0xc0;
 
