@@ -431,14 +431,12 @@ void cGoldenBrick::GoldenBrickCollected()
 // FUNCTION: LEGORACERS2 0x43c1a0
 void cGoldenBrick::CalculateRotationQuat(Quaternion& p_out, const Vector& p_axis, float p_angle)
 {
-	Quaternion q;
-	*(Vector*) &q = p_axis;
+	Vector v = p_axis;
 	p_angle = p_angle * 0.5f;
-	q.FUN_004a4c80();
-	float s = (float) sin(p_angle);
-	q.m_y = q.m_y * s;
-	q.m_z = q.m_z * s;
-	q.m_x = q.m_x * s;
+	v.FUN_004a4c80();
+	v *= (float) sin(p_angle);
+	Quaternion q;
+	*(Vector*) &q = v;
 	q.m_w = (float) cos(p_angle);
 	p_out = q;
 }
