@@ -96,7 +96,7 @@ void cHUDPositions::ReadHUDPositionsFromFile(sFileName* p_name)
 
 			while (1) {
 				token[0] = 0;
-				FUN_0045de20(&lineStart, end, token, 0, 1, 1);
+				FUN_0045de20(lineStart, end, token, 0, 1, 1);
 
 				if (token[0] == 0) {
 					break;

@@ -93,40 +93,40 @@ static inline int FUN_inline_IsBlank(char p_c)
 // Reads a word (blanks allowed inside when p_keepBlanks) from the text at *p_pos into p_out; a line
 // end after the word stops it. With p_comments == 1 lines starting with '#' are skipped.
 // FUNCTION: LEGORACERS2 0x45de20
-void FUN_0045de20(char** p_pos, char* p_end, char* p_out, int p_keepBlanks, int p_trim, int p_comments)
+void FUN_0045de20(char*& p_pos, char* p_end, char* p_out, int p_keepBlanks, int p_trim, int p_comments)
 {
 	int n = 0;
 	int started = 0;
 
 	while (1) {
-		if (*p_pos > p_end) {
+		if (p_pos > p_end) {
 			break;
 		}
-		char c = **p_pos;
+		char c = *p_pos;
 		if (c == '\r') {
-			char* pos = *p_pos;
+			char* pos = p_pos;
 			if (pos[1] == '\n') {
-				*p_pos = pos + 2;
+				p_pos = pos + 2;
 				if (n != 0) {
 					break;
 				}
 				continue;
 			}
-			*p_pos = pos + 1;
+			p_pos = pos + 1;
 			if (n != 0) {
 				break;
 			}
 			continue;
 		}
 		if (c == '\n') {
-			*p_pos = *p_pos + 1;
+			p_pos = p_pos + 1;
 			if (n != 0) {
 				break;
 			}
 			continue;
 		}
 		if (c == '#' && p_comments == 1) {
-			if (FUN_0045dcb0(p_pos, p_end) == 3) {
+			if (FUN_0045dcb0(&p_pos, p_end) == 3) {
 				*p_out = 0;
 				return;
 			}
@@ -138,7 +138,7 @@ void FUN_0045de20(char** p_pos, char* p_end, char* p_out, int p_keepBlanks, int 
 					break;
 				}
 				p_out[n++] = c;
-				*p_pos = *p_pos + 1;
+				p_pos = p_pos + 1;
 				continue;
 			}
 		}
@@ -147,7 +147,7 @@ void FUN_0045de20(char** p_pos, char* p_end, char* p_out, int p_keepBlanks, int 
 			p_out[n] = c;
 			n++;
 		}
-		*p_pos = *p_pos + 1;
+		p_pos = p_pos + 1;
 	}
 
 	p_out[n] = 0;
