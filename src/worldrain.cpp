@@ -211,7 +211,6 @@ inline void FUN_inline_RainAddLayer(sModelMeshLayers* p_layers, int p_id, int p_
 	}
 }
 
-extern const float g_unk0x531560; // 1.3 (legobrick.cpp)
 
 // FUNCTION: LEGORACERS2 0x46b4d0
 void cWorldRain::Initialise()
@@ -227,7 +226,7 @@ void cWorldRain::Initialise()
 	m_thunderTimer = g_unk0x579140 * 7;
 	m_outside = 1;
 	m_intensity = 1.0f;
-	m_aspect = ((float) m_owner->m_viewport.m_width / (float) m_owner->m_viewport.m_height) * g_unk0x531560;
+	m_aspect = ((float) m_owner->m_viewport.m_width / (float) m_owner->m_viewport.m_height) * 1.3f;
 	m_detail = 1;
 	m_lineMode = 1;
 	m_detail = g_renderer->m_unk0x4d0 > 6;
