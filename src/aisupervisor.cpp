@@ -824,10 +824,13 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 		float fov = (speed * 50.0f + 90.0f) * 0.25f + AF(float, 300) * 0.75f;
 		AF(float, 300) = fov;
 		p_camera->m_fov = fov;
+		Vector* delta = &AF(Vector, 0x168);
+		*delta = want;
+		*delta -= pos;
+		*p_result = 1;
+		return 1;
 	}
-	else {
-		p_camera->m_fov = 90.0f;
-	}
+	p_camera->m_fov = 90.0f;
 	Vector* delta = &AF(Vector, 0x168);
 	*delta = want;
 	*delta -= pos;

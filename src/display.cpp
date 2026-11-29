@@ -901,10 +901,9 @@ int cDisplay::Init()
 
 		FUN_004ec2c0(1);
 
-		sModelMeshLayers* layers = (sModelMeshLayers*) &m_unk0xc7f04;
-		FUN_inline_ResetLayers(layers, 2);
-		FUN_inline_AddLayer(layers, 0, -1, 0, 0);
-		FUN_inline_AddLayer(layers, 4, -1, 1, 0);
+		FUN_inline_ResetLayers((sModelMeshLayers*) &m_unk0xc7f04, 2);
+		FUN_inline_AddLayer((sModelMeshLayers*) &m_unk0xc7f04, 0, -1, 0, 0);
+		FUN_inline_AddLayer((sModelMeshLayers*) &m_unk0xc7f04, 4, -1, 1, 0);
 
 		cRenderGroup mesh;
 		FUN_inline_AddLayer(&mesh.m_layers, 0, 0, 0, 0);

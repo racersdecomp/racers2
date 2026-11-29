@@ -475,13 +475,11 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 									m_device->DrawIndexedPrimitive(D3DPT_TRIANGLESTRIP, 0, vertexBase, 0, primitives);
 									SetRenderState((D3DRENDERSTATETYPE) 0x14, 2);
 
-									int bytes2 = vertexCount * 0x1c;
-
 									for (k = 1; k < layerCount; k++) {
 										shift = k * 4;
 										FUN_inline_BindTexture(this, m_unk0x22cdc[layerIds[FIELD(signed char, batch[0], 0x118 + k)]]);
 
-										if (m_unk0xc7ee4->Lock(0, bytes2, (BYTE**) &data, 0x800) == 0) {
+										if (m_unk0xc7ee4->Lock(0, vertexCount * 0x1c, (BYTE**) &data, 0x800) == 0) {
 											vertex = data;
 
 											for (it = batch; it < batchEnd; it++) {
