@@ -631,7 +631,9 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 	}
 
 	int row;
-	int col;
+	// col starts as a copy of the digit: the copy sits in the switch's join block, so c2 does not
+	// thread the case constants past the digit tests (the original's `mov eax,K; jmp join`).
+	int col = digit;
 	if (digit != -1) {
 		if (digit == 10) {
 			row = 5;
@@ -639,7 +641,6 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 		}
 		else {
 			row = m_rows;
-			col = digit;
 		}
 	}
 	else {
