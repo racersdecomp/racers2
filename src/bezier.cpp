@@ -24,14 +24,14 @@ float FUN_0050d860(int p_n)
 // FUNCTION: LEGORACERS2 0x50d890
 void FUN_0050d890(const Vector* p_points, int p_count, float p_t, Vector* p_out)
 {
-	int degree = p_count - 1;
 	Vector zero;
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
+	int i = 0;
+	int degree = p_count - 1;
 	*p_out = zero;
-	int i;
-	for (i = 0; i < degree + 1; i++) {
+	for (; i < degree + 1; i++) {
 		float coef = FUN_0050d860(degree) / FUN_0050d860(i) / FUN_0050d860(degree - i);
 		float w = coef * (float) pow(p_t, i) * (float) pow(1.0f - p_t, degree - i);
 		p_out->m_x = w * p_points[i].m_x + p_out->m_x;
