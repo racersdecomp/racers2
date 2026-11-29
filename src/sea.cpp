@@ -286,6 +286,9 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 {
 	int type = p_cell->m_type;
 	sSeaGrid* grid;
+	int row;
+	int column;
+	int alpha;
 	if (type == 0) {
 		grid = &m_unk0x1e4[1];
 	}
@@ -315,22 +318,22 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 	duv.m_v = step.m_y * m_unk0x224;
 	if (type < 2) {
 		if (p_cell->m_flags & 0x10) {
-			int tileX = p_cell->m_tileX;
 			int tileY = p_cell->m_tileY;
-			int halfColumns = columns >> 1;
+			int tileX = p_cell->m_tileX;
 			int halfRows = grid->m_rows >> 1;
+			int halfColumns = columns >> 1;
 			int stride = m_unk0x248->GetGridInfo(0, 0)->m_mip[2].m_width;
 			for (int pass = 0; pass < 2; pass++) {
 				sSeaHeight* heights[2];
 				heights[0] = (sSeaHeight*) m_unk0x248->GetGridInfo(tileX, tileY + pass)->m_mip[2].m_data;
 				heights[1] = (sSeaHeight*) m_unk0x248->GetGridInfo(tileX + 1, tileY + pass)->m_mip[2].m_data;
-				for (int row = 0; row < halfRows; row++) {
+				for (row = 0; row < halfRows; row++) {
 					pos.m_x = p_cell->m_pos.m_x;
 					uv.m_u = cellUv.m_u;
 					for (int half = 0; half < 2; half++, halfColumns++) {
 						sSeaHeight* height = &heights[half][row * stride];
-						for (int column = 0; column < halfColumns; column++) {
-							float depth = pos.m_y - (float) height[column].m_height * m_unk0x228;
+						for (column = 0; column < halfColumns; column++, height++) {
+							float depth = pos.m_y - (float) height->m_height * m_unk0x228;
 							if (((unsigned int&) depth & 0x80000000) != 0) {
 								m_unk0x240[3] = 0x40;
 							}
@@ -339,7 +342,7 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 							}
 							else {
 								float scaled = depth * 95.0f;
-								int alpha = FUN_inline_FloatToInt(scaled);
+								alpha = FUN_inline_FloatToInt(scaled);
 								m_unk0x240[3] = (char) alpha + 0x40;
 							}
 
@@ -359,10 +362,10 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 		}
 		else {
 			m_unk0x240[3] = 0xff;
-			for (int row = grid->m_rows; row > 0; row--) {
+			for (row = grid->m_rows; row > 0; row--) {
 				pos.m_x = p_cell->m_pos.m_x;
 				uv.m_u = cellUv.m_u;
-				for (int column = columns; column > 0; column--) {
+				for (column = columns; column > 0; column--) {
 					AddVertex(this, pos, uv);
 					pos.m_x += step.m_x;
 					uv.m_u += duv.m_u;
@@ -378,12 +381,12 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 		int right = p_cell->m_colour[1] << 16;
 		int dLeft = FUN_inline_FloatToInt((float) ((p_cell->m_colour[2] - p_cell->m_colour[0]) << 16) * grid->m_stepY);
 		int dRight = FUN_inline_FloatToInt((float) ((p_cell->m_colour[3] - p_cell->m_colour[1]) << 16) * grid->m_stepY);
-		for (int row = grid->m_rows; row > 0; row--) {
-			uv.m_u = cellUv.m_u;
+		for (row = grid->m_rows; row > 0; row--) {
 			pos.m_x = p_cell->m_pos.m_x;
-			int alpha = left;
+			uv.m_u = cellUv.m_u;
+			alpha = left;
 			int dAlpha = FUN_inline_FloatToInt((float) (right - left) * grid->m_stepX);
-			for (int column = columns; column > 0; column--) {
+			for (column = columns; column > 0; column--) {
 				m_unk0x240[3] = (unsigned char) (alpha >> 16);
 				AddVertex(this, pos, uv);
 				pos.m_x += step.m_x;
@@ -409,7 +412,7 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 	}
 
 	for (int strips = (grid->m_rows - 1) >> 1; strips > 0; strips--) {
-		for (int column = columns; column > 0; column--) {
+		for (column = columns; column > 0; column--) {
 			*m_unk0x244 = index;
 			m_unk0x244++;
 			index++;
@@ -422,7 +425,7 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 		m_unk0x244++;
 		unsigned short top = other - 1;
 		unsigned short back = columns + top;
-		for (int column = columns; column > 0; column--) {
+		for (column = columns; column > 0; column--) {
 			*m_unk0x244 = top;
 			m_unk0x244++;
 			top--;
