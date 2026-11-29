@@ -276,10 +276,9 @@ void cSea::FUN_004fe600()
 		m_unk0x1c4->VTable0x04(0, 0, 1);
 	}
 
-	cSeaVertexBuffer* vb = m_unk0x1c0;
 	m_unk0x214 = 0;
 	m_unk0x21c = 0;
-	m_unk0x25c = vb->VTable0x38(0) + vb->VTable0x3c();
+	m_unk0x25c = m_unk0x1c0->VTable0x38(0) + m_unk0x1c0->VTable0x3c();
 	m_unk0x244 = m_unk0x1c4->m_unk0x10;
 }
 

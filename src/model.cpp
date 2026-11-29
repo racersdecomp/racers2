@@ -1139,7 +1139,8 @@ cRenderGroup& cRenderGroup::FUN_004a9300(const cRenderGroup& p_other, const Vect
 	}
 
 	if (m_unk0x10) {
-		m_unk0x10 = g_renderer->VTable0x100(p_other.m_unk0x10->m_unk0x0c, p_other.m_unk0x10->m_unk0x04);
+		int count = p_other.m_unk0x10->m_unk0x04;
+		m_unk0x10 = g_renderer->VTable0x100(p_other.m_unk0x10->m_unk0x0c, count);
 		if (m_unk0x10->VTable0x04(0, p_other.m_unk0x10->m_unk0x14 - p_other.m_unk0x10->m_unk0x10, 1) == 1) {
 			FUN_inline_AppendIndices(m_unk0x10, p_other.m_unk0x10->m_unk0x10, p_other.m_unk0x10->m_unk0x14 - p_other.m_unk0x10->m_unk0x10);
 			m_unk0x10->VTable0x08(1, 1);
