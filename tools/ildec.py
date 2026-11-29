@@ -206,8 +206,15 @@ def main():
     import tempfile
     import c2replay as C
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument('specs', nargs='+', help='unit.cpp:0xADDR[@variant.cpp]')
+    ap.add_argument('specs', nargs='*', help='unit.cpp:0xADDR[@variant.cpp]')
+    ap.add_argument('--selftest', action='store_true',
+                    help='measure 0x44c4f0 and 0x4be5e0 (ilsolve --score decisions once failed on both: "function not '
+                         'in the log / listing"); exit 1 if either measure is None')
     a = ap.parse_args()
+    if a.selftest:
+        a.specs = ['src/legowheel.cpp:0x44c4f0', 'src/rendergroupcache.cpp:0x4be5e0']
+    if not a.specs:
+        ap.error('give a spec or --selftest')
     bad = 0
     for spec in a.specs:
         m = re.match(r'^([^:]+):(0x[0-9a-fA-F]+)(?:@(.+))?$', spec)
