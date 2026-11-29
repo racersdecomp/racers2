@@ -90,7 +90,7 @@ cWheelTrack::cWheelTrack()
 }
 
 // FUNCTION: LEGORACERS2 0x479f30
-void cWheelTrack::FUN_00479f30(float p_width, const Vector* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid)
+void cWheelTrack::Open(float p_width, const Vector* p_pos, int p_unused, const sSkidColor* p_color, cEffectSkidmarks* p_skid)
 {
 	m_width = p_width;
 	m_a = *p_pos;
@@ -152,7 +152,7 @@ int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vec
 }
 
 // FUNCTION: LEGORACERS2 0x47a200
-void cWheelTrack::FUN_0047a200()
+void cWheelTrack::Close()
 {
 	m_width = 0.0f;
 	m_a = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -404,14 +404,14 @@ int cEffectSkidmarks::FUN_0047a780(int p_a, int p_b, int p_c, int p_d)
 	int i;
 	for (i = 0; i < used; i++) {
 		if (WheelTracks[i].m_active == 0) {
-			WheelTracks[i].FUN_00479f30(*(float*) &p_a, (const Vector*) p_b, p_c, (const sSkidColor*) p_d, this);
+			WheelTracks[i].Open(*(float*) &p_a, (const Vector*) p_b, p_c, (const sSkidColor*) p_d, this);
 			return i;
 		}
 	}
 	if (used >= m_capacity) {
 		return -1;
 	}
-	WheelTracks[used].FUN_00479f30(*(float*) &p_a, (const Vector*) p_b, p_c, (const sSkidColor*) p_d, this);
+	WheelTracks[used].Open(*(float*) &p_a, (const Vector*) p_b, p_c, (const sSkidColor*) p_d, this);
 	m_used++;
 	return used;
 }
@@ -445,7 +445,7 @@ void cEffectSkidmarks::AddSkidmark(int p_index, const Vector* p_pos, const Vecto
 void cEffectSkidmarks::CloseSkidmark(int* p_index)
 {
 	if (*p_index >= 0) {
-		WheelTracks[*p_index].FUN_0047a200();
+		WheelTracks[*p_index].Close();
 		*p_index = -1;
 	}
 }

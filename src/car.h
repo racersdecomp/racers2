@@ -44,7 +44,7 @@ public:
 	int VTable0x18(float p_time);
 	int VTable0x40();
 	virtual int VTable0x50();
-	virtual void VTable0x54(float p_value);
+	virtual void DamageChassis(float p_value);
 
 	float GetEngineTorque(float p_a, float p_b);
 	float FUN_004c8010(float p_a);

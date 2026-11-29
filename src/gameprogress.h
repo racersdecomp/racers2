@@ -15,13 +15,13 @@ struct cGoldenBrickAwards {
 	cGoldenBrickAwards() { Reset(); }
 	void Reset();               // clear
 	void GetNumGoldenBricksRace();               // set every bit of set A
-	void FUN_00410c80();               // set every bit of set B
+	void AwardAll();               // set every bit of set B
 	int GetNumGoldenBricksHidden();                // count of bits in set B plus set A
-	int FUN_00410cd0();                // count of bits set in set A (5 x 4 bits)
-	int FUN_00410d10();                // count of bits set in set B (5 x 3 bits)
-	void FUN_00410d40(int p_a, int p_b); // set bit (p_a * 4 + p_b - 1) of set A
+	int AwardAllRace();                // count of bits set in set A (5 x 4 bits)
+	int AwardAllHidden();                // count of bits set in set B (5 x 3 bits)
+	void AwardGoldenBrickRace(int p_a, int p_b); // set bit (p_a * 4 + p_b - 1) of set A
 	int HasGoldenBrickRace(int p_a, int p_b);  // test it
-	void FUN_00410d90(int p_a, int p_b); // set bit (p_a * 3 + p_b) of set B
+	void AwardGoldenBrickHidden(int p_a, int p_b); // set bit (p_a * 3 + p_b) of set B
 	int FUN_00410dc0(int p_a, int p_b);  // test it
 
 	int m_sets[2]; // 0x00 set A, 0x04 set B
@@ -33,12 +33,12 @@ struct cCarUpgradeAwards {
 	// 0x40b340: the folded clear of cCarLockData (gamemanager.cpp).
 	void LockAll() { ((cCarLockData*) this)->LockAll(); }
 	int FUN_00410de0(int p_id);   // maps 1, 2, 3 to field 0, 2, 1; anything else gives -1
-	void FUN_00410e10();          // set every flag and bump every count ten times
-	void FUN_00410e40(int p_i);   // set flag i
+	void AwardAll();          // set every flag and bump every count ten times
+	void AwardCarUpgrade(int p_i);   // set flag i
 	int HasCarUpgrade(int p_i);    // test flag i
-	void FUN_00410e90(int p_id);  // set flag of FUN_00410de0(p_id)
-	int FUN_00410eb0(int p_id);   // test flag of FUN_00410de0(p_id), 0 for an unknown id
-	int FUN_00410ee0();           // number of flags set
+	void AwardCarBonus(int p_id);  // set flag of FUN_00410de0(p_id)
+	int AwardCarUpgradeForWorld(int p_id);   // test flag of FUN_00410de0(p_id), 0 for an unknown id
+	int GetNumCarUpgrades();           // number of flags set
 	void FUN_00410f10(int p_i);   // count i = min(count + 1, 10)
 	int FUN_00410f50(int p_i);    // count i
 	float GetUpgradeValue(int p_i);  // count * 0.08 plus 0.2 when the flag is set
@@ -163,9 +163,9 @@ public:
 	int NotifyBonusGameWon();
 	void FUN_004114f0(int p_i);
 	void SetNewUnlockedTracks();
-	void FUN_00411670();
+	void ResetStoryData();
 	void StartLoadedAdventure();                          // restore the backup
-	int FUN_00411700(const sSaveData* p_data);    // load a block
+	int NewStoryWorldAvailable(const sSaveData* p_data);    // load a block
 	void FUN_00411740();                          // back up
 	int ShouldFireworksBeOn();
 	int DoINeedToPlayTheCredits();

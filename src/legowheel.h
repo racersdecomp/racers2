@@ -60,7 +60,7 @@ struct sWheelImpulse {
 // SIZE 0x18
 struct cLegoTyreMarks {
 	cLegoTyreMarks(float p_a, float p_b, float p_c, float p_d); // 0x44c2d0
-	float FUN_0044c300(float p_speed);                        // speed -> 0..1 fade
+	float CalculateIntensity(float p_speed);                        // speed -> 0..1 fade
 	void AddSkidding(Vector* p_pos, Vector* p_dir, unsigned char* p_colour, float p_speed); // skid mark
 	void StopSkidding();                                       // end the skid mark
 	void StopIceCracks();                                       // end the dust trail

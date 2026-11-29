@@ -228,7 +228,7 @@ class cGfProfile { // the object at 0x554484
 public:
 	void FUN_00411740();
 	void InformRaceResult(int p_a);
-	int FUN_00411700(void* p_data);
+	int NewStoryWorldAvailable(void* p_data);
 	void NotifySecondariesHaveFinished();
 	int* GetCarCreationData(int p_a, int p_b);
 	void StartLoadedAdventure();
@@ -314,7 +314,7 @@ public:
 	virtual void VTable0x54() = 0;
 	virtual void VTable0x58() = 0;
 	virtual void VTable0x5c(int p_a) = 0;
-	void FUN_00497280();
+	void CheckForNewRecordTime();
 };
 // g_unk0x554474: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554474 is a view.
 // g_unk0x554478: a Game Manager member / pointer (gmglobals.h, terrain.h, gamemanager.h); cGfG554478 is a view.
@@ -667,7 +667,7 @@ public:
 	void FUN_00429370();
 	void FUN_004293b0();
 	void FUN_004293d0();
-	void FUN_004293f0(int p_value);
+	void SetScreenResolution(int p_value);
 	void StartCharacterBuilder(int p_a);
 	void StartCarBuilder(int p_a, int p_b);
 	void FUN_00429790(const char* p_name);

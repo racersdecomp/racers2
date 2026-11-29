@@ -220,7 +220,7 @@ cCollisionObject* scList32::GetBody(int p_index)
 // FUNCTION: LEGORACERS2 0x507bd0
 scPartitionerInfo* scList32::GetEntry(int p_index)
 {
-	return m_owner->FUN_004f5190(p_index);
+	return m_owner->BuildObjectList(p_index);
 }
 
 // FUNCTION: LEGORACERS2 0x507be0

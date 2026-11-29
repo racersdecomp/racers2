@@ -36,7 +36,7 @@ void cGmMoviePlayer::VTable0x00(const char* p_name, int p_loop)
 	}
 
 	g_display.FUN_004e1e60(-1);
-	cMemorySystem::GetMemorySys()->FUN_004a4530();
+	cMemorySystem::GetMemorySys()->FreeSpaceRemaining();
 	cMemorySystem::GetMemorySys()->m_useCrt = 1;
 	FUN_00499500(p_name, p_loop);
 	cMemorySystem::GetMemorySys()->m_useCrt = 0;

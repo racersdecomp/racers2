@@ -147,7 +147,7 @@ int cRaceManager::VTable0x18(float p_time)
 		m_unk0x70 = 0;
 		((cPS2SoundInterface*) &g_unk0x67a090)->FUN_004ef550((m_unk0x60 != 0) + 1);
 		if (FUN_004b4a60("/loadcontroldata")) {
-			gpControlInterface->FUN_004b9190(0, sFileName("ControlData.dat").m_name);
+			gpControlInterface->LoadController(0, sFileName("ControlData.dat").m_name);
 			m_unk0x60 = 1;
 		}
 
@@ -264,7 +264,7 @@ int cRaceManager::VTable0x18(float p_time)
 		}
 
 		if (FUN_004b4a60("/savecontroldata")) {
-			gpControlInterface->FUN_004b90b0(0, sFileName("ControlData.dat").m_name);
+			gpControlInterface->SaveController(0, sFileName("ControlData.dat").m_name);
 		}
 
 		if (m_unk0x60 != 0) {

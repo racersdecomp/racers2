@@ -48,13 +48,13 @@ class cMenuBox {
 public:
 	cMenuBox(); // 0x417d10
 
-	void FUN_00417d40();                              // reset
+	void ShutDown();                              // reset
 	void FUN_00417e30();                              // jmp thunk to ReturnOverlays
 	void Begin(eMenuBoxMode p_kind, void* p_source); // show for a source
 	void GrabOverlays(int p_main, int p_extra);       // create the sprites
 	void ReturnOverlays();                              // free the sprites
-	void FUN_00418230();                              // start closing
-	void FUN_00418260();                              // hide at once
+	void Fade();                              // start closing
+	void End();                              // hide at once
 	void Update(float p_time);                  // update
 	void SetClipWindow();                              // clip the source to the box
 	void FUN_004189a0();                              // free and reset the geometry

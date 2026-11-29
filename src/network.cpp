@@ -960,7 +960,7 @@ void cNetwork::FUN_004f4190(cController* p_record, sControllerState* p_state, un
 					packet.m_frame = sent;
 					packet.m_playerId = m_players[i].m_playerId;
 					cController* record = m_players[i].m_record;
-					*(sControllerState*) &packet.m_state = *record->FUN_004b7e40(sent);
+					*(sControllerState*) &packet.m_state = *record->GetData(sent);
 					FUN_004f3670(&packet, 0x10, 0x4a, 0, &handle);
 				}
 			}
@@ -1038,7 +1038,7 @@ void cNetwork::FUN_004f44c0(int* p_packet, int p_unused)
 		}
 	}
 	if (i < m_numPlayers) {
-		controller->FUN_004b7f20(&packet->m_state, packet->m_frame, packet->m_frame);
+		controller->AddNewData(&packet->m_state, packet->m_frame, packet->m_frame);
 		AddSeqA(player, packet->m_frame);
 
 		if (FUN_004b27f0() == FUN_004b27d0()) {
@@ -1072,7 +1072,7 @@ void cNetwork::FUN_004f4600(int* p_packet, int p_sender)
 	if (latest >= (unsigned int) p_packet[1]) {
 		packet.m_frame = p_packet[1];
 		cController* record = FUN_004b26f0()->m_record;
-		packet.m_state = *record->FUN_004b7e40(p_packet[1]);
+		packet.m_state = *record->GetData(p_packet[1]);
 		packet.m_playerId = FUN_004b27d0();
 		FUN_004f3670(&packet, 0x10, 2, p_sender, &handle);
 	}
@@ -1119,7 +1119,7 @@ void cNetwork::FUN_004f4710(cController* p_record, unsigned int p_frame)
 
 	if (m_waitPlayer) {
 		gpControlInterface->FUN_004b8f40(1);
-		gpControlInterface->FUN_004b9030();
+		gpControlInterface->StartRetry();
 		while (!FUN_004f47c0(0)) {
 			FUN_004b2410();
 		}
@@ -1146,10 +1146,10 @@ int cNetwork::FUN_004f47c0(int p_unused)
 
 	unsigned int seconds;
 	unsigned int micros;
-	gpControlInterface->FUN_004b9040(&seconds, &micros);
+	gpControlInterface->GetRetryTime(&seconds, &micros);
 	if (seconds > 0 || micros > 90000) {
 		FUN_004f4450(m_waitRecord, m_waitFrame);
-		gpControlInterface->FUN_004b9030();
+		gpControlInterface->StartRetry();
 	}
 	return 0;
 

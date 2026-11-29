@@ -1884,7 +1884,7 @@ void cScrollingTextString::ShutDown()
 }
 
 // FUNCTION: LEGORACERS2 0x463920
-void cScrollingTextString::FUN_00463920(const sVec2* p_pos)
+void cScrollingTextString::MovePosition(const sVec2* p_pos)
 {
 	sUnkFloat2 pos = *(sUnkFloat2*) &m_text->m_desc.m_x;
 
@@ -1959,5 +1959,5 @@ void cScrollingTextString::FUN_00463af0(float p_dt)
 
 	delta[0] = c_unk0x5326d4 * p_dt;
 	delta[1] = 0.0f;
-	FUN_00463920((const sVec2*) delta);
+	MovePosition((const sVec2*) delta);
 }

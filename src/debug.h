@@ -19,7 +19,7 @@ void Fatal(const char* p_format, ...);          // Fatal: log, message box, brea
 #define LR2_ASSERT(p_cond, p_msg) LR2_ASSERT_AT(__LINE__, __FILE__, p_cond, p_msg)
 
 void FUN_004ab310(const char* p_message, int p_fatal); // append a line to "DBUG"
-void FUN_004ab370();                                   // truncate "DBUG" once
+void InitialiseErrorFile();                                   // truncate "DBUG" once
 void MyPrintf(const char* p_format, ...);          // MyPrintf: log and show
 
 #endif // DEBUG_H

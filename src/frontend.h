@@ -146,8 +146,8 @@ struct sFeNetState {
 	int m_numNames;        // 0xb58
 	char m_unk0xb5c[0x2a84 - 0xb5c];
 	int m_unk0x2a84;     // 0x2a84
-	void FUN_004938b0();
-	void FUN_00493930();
+	void StartTheRace();
+	void SendPingResponse();
 	int ConnectToServer(int p_a);
 	int StartServer();
 	void ServerStartingPreRace();
@@ -256,7 +256,7 @@ public:
 	void PopMenu(int p_flag, int p_count);
 	void FUN_0041dd30();
 	void FUN_0041dd50(eMenuType p_screen, eMenuControllers p_item);
-	void FUN_0041dd80(eMenuType p_screen);
+	void StartNewRootMenu(eMenuType p_screen);
 	void RestartMenu(eMenuControllers p_flag, eMenuType p_screen);
 	int FUN_0041de40();
 	void FinishMenu(int p_flag);
@@ -277,7 +277,7 @@ public:
 	void PlayMenuSound(int p_index); // calls slot 0x34 of the sound voice at 0x554470 + 0x154 + 4 * p_index
 	int IsOptionValid(int p_index);
 	void FUN_00423060();
-	int FUN_00423090(float* p_pos, float* p_size);
+	int FindMenuMaxStringWidth(float* p_pos, float* p_size);
 	void FUN_004230d0(float* p_pos, float* p_size);
 	float GetMaxTrackNameWidth(int p_group, cTextString* p_text);
 	int GetParentMenuType();
@@ -290,7 +290,7 @@ public:
 	void SetMenuClipWindow(const sVec2* p_min, const sVec2* p_max);
 	void SetTabClipWindow(const sVec2* p_min, const sVec2* p_max);
 	float FUN_00423770(int p_id);
-	float FUN_004237a0(int p_id);
+	float GetSliderValue(int p_id);
 	int FUN_004237e0(int p_id);
 	int FUN_00423810(int p_id);
 	int FUN_00423840(int p_id);

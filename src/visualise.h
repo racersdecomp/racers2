@@ -47,9 +47,9 @@ struct sVisTarget {
 	sVisInner* m_unk0x0c; // 0x0c
 };
 
-int FUN_004e86b0();
-void FUN_004e86c0(int p_a, int p_b, int p_c);
-void FUN_004e86f0(int p_a, int p_b, int p_c);
+int vizEnabled();
+void vizShutDown(int p_a, int p_b, int p_c);
+void vizStartup(int p_a, int p_b, int p_c);
 void vizAddMesh(Vector* p_pos, Matrix* p_rot, Vector* p_scale, int p_unused);
 void FUN_004e8830();
 void FUN_004e8890(Vector* p_pos, Matrix* p_rot, Vector* p_scale, void* p_vertices, int p_vertexCount, void* p_indices, int p_indexCount, int p_unused);

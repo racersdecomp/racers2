@@ -173,7 +173,7 @@ int cMechBody::VTable0x44(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x446380
-void cLegoMechRacer::FUN_00446380(int p_mode)
+void cLegoMechRacer::ChangeMechMode(int p_mode)
 {
 	switch (p_mode) {
 	case 6:
@@ -183,7 +183,7 @@ void cLegoMechRacer::FUN_00446380(int p_mode)
 		FUN_004464c0();
 		break;
 	case 8:
-		FUN_00446620();
+		InitModeJumping();
 		break;
 	}
 }
@@ -208,7 +208,7 @@ void cLegoMechRacer::ModeStanding(float p_time)
 {
 	sAIInput in = *GetControlData(0);
 	if (in.m_bit0) {
-		FUN_00446380(7);
+		ChangeMechMode(7);
 	}
 
 	if (m_unk0x224 > 0.0f) {
@@ -258,7 +258,7 @@ void cLegoMechRacer::ModeRunning(float p_time)
 
 	if (m_unk0x220 < k_unk0x5316a8) {
 		m_unk0x220 = k_unk0x5316a8;
-		FUN_00446380(6);
+		ChangeMechMode(6);
 	}
 
 	m_unk0x1f8->SetManualParameters(1, m_unk0x220, m_unk0x224, 0);
@@ -268,7 +268,7 @@ void cLegoMechRacer::ModeRunning(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x446620
-void cLegoMechRacer::FUN_00446620()
+void cLegoMechRacer::InitModeJumping()
 {
 	m_unk0xdc = 8;
 }

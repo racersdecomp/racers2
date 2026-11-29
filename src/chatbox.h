@@ -46,8 +46,8 @@ struct sUnk0x5544b0 {
 class cKeyQueue {
 public:
 	cKeyQueue();                         // 0x494f20
-	void FUN_00494f40(unsigned short p_key); // push
-	unsigned short FUN_00494fb0();           // pop, 0 when empty
+	void WriteChar(unsigned short p_key); // push
+	unsigned short ReadChar();           // pop, 0 when empty
 	void FUN_00495010();                 // clear the buffer
 
 	unsigned short m_keys[0x40]; // 0x00
@@ -69,7 +69,7 @@ public:
 	cChatHandler();                          // 0x495020
 	void ClearEditLine();                 // clear the input line
 	void ClearLines();                 // clear the history
-	void FUN_004950c0();                 // advance the history ring and clear its new line
+	void Shutdown();                 // advance the history ring and clear its new line
 	sChatLine* FUN_00495100(int p_offset);
 	cChatHandler* FUN_00495130(unsigned int* p_canAdd);
 	void FUN_00495150();                 // enter pressed: add to history, send

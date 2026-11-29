@@ -559,7 +559,7 @@ void cBrickManager::CycleThruActiveBricks(int p_step)
 }
 
 // FUNCTION: LEGORACERS2 0x401db0
-void cBrickManager::FUN_00401db0(const Vector* p_pos, int p_offset)
+void cBrickManager::PositionSelectedBrick(const Vector* p_pos, int p_offset)
 {
 	if (m_current >= 0) {
 		m_currentBrick->FUN_00403850(p_pos);
@@ -747,7 +747,7 @@ void cBrickManager::PositionCurrentBrickInBestPos(const Vector* p_pos, int p_fla
 			GetWorldPosFromGridPos(&pos, &cell);
 		}
 
-		FUN_00401db0(&pos, 1);
+		PositionSelectedBrick(&pos, 1);
 		if (m_currentBrick != m_heldBrick) {
 			sBrickCell cell;
 			FUN_00402770(p_pos, &cell);

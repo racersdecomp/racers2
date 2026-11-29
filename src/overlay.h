@@ -117,7 +117,7 @@ struct sOverlaySpriteDesc {
 struct cOverlay {
 	cOverlay() : m_flags(0) {}
 
-	void FUN_004b2de0(const sOverlaySpriteDesc* p_desc);                  // init
+	void ReInitialise(const sOverlaySpriteDesc* p_desc);                  // init
 	void Free();                                                  // free
 	void SetVisibility(int p_visible);
 	void SetPosition(const sVec2* p_pos);
