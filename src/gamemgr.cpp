@@ -947,6 +947,16 @@ int cLegoUniqueBlocks::VTable0x50()
 	return sizeof(*this);
 }
 
+// A 0x14-byte record with an empty out-of-line constructor; only that constructor is left (0x460680,
+// one of the original's identical empty functions). Declared here, not in gamemanager.h: an extra
+// struct type in that header flips scheduling ties in other units (0x4297d0, 0x446790).
+// SIZE 0x14
+struct sGmUnk0x24 {
+	sGmUnk0x24();
+
+	char m_unk0x00[0x14];
+};
+
 // 0x409190 is the shared empty constructor, annotated as sVec2::sVec2 (stubs.cpp).
 // FUNCTION: LEGORACERS2 0x460680 FOLDED
 sGmUnk0x24::sGmUnk0x24()

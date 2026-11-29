@@ -171,16 +171,6 @@ struct cCarLockData {
 	unsigned int m_flags; // 0x00
 };
 
-// A slot of the Game Manager's table at 0xa7c (stride 0x2f4).
-// SIZE 0x2f4
-// 0x14 byte element of the slot tables (36 per table: the vector constructor iterator is called
-// with size 0x14, count 0x24); its empty constructor is the shared 0x409190.
-// SIZE 0x14
-struct sGmUnk0x24 {
-	sGmUnk0x24();
-
-	char m_unk0x00[0x14];
-};
 
 // The 40 garage cars at 0xa7c (PS2 sGameData::GarageCars, sBrickCreationWrapper[40]).
 typedef sBrickCreationWrapper sGmSlot;
