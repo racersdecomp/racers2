@@ -15,6 +15,9 @@ usage (from the worktree root, after a build and `source tools/env.sh`):
                                           prints the positions with no survivor change
   icfwhatif.py check OBJ@AFTER ...        relink for real with the objects inserted; actual survivor changes vs base
                                           and whether the model predicted that link exactly
+  icfwhatif.py nogy OBJ ...              offline: the named command-line objects (basenames) compiled without /Gy
+                                          (their extern / static functions leave the COMDAT list); survivor moves
+                                          and RIGHT / WRONG counts.  `nogy --scan [OBJ ...]`: each object on its own
   icfwhatif.py units                      per fold group: is our survivor inside the ORIGINAL's unit (the original
                                           address range of the object's other paired functions)? RIGHT / WRONG /
                                           UNPAIRED. `predict` also classifies each move (RIGHT->WRONG ...)
@@ -169,6 +172,59 @@ def offline(B, inserts):
     return {g: min(m, key=lambda x: r[x]) for g, m in by.items() if len(m) > 1}, items
 
 
+def offline_nogy(B, tags):
+    """What-if: the objects `tags` (basenames) compiled WITHOUT /Gy. Their out-of-line extern and static functions
+    then sit in one plain .text: they leave the linker's COMDAT list and can neither fold nor be a survivor; their
+    pick-any COMDATs (inline functions, compiler helpers) stay. -> ({group: survivor}, items, [(group, lost member)])"""
+    tags = {t.lower() for t in tags}
+    cd = dict(B['cd'])
+    gone = set()
+    for p, t in B['order']:
+        if t in tags and p in cd:
+            keep = []
+            for rec in cd[p]:
+                sym, sec, size, sel, sn, ext, nrel, ck = rec
+                if sec.startswith('.text') and sel in (1, 5) and not sym.startswith('_$E'):
+                    gone.add((sym, t))
+                    continue
+                keep.append(rec)
+            cd[p] = keep
+    thunks = dict(B['thunks'])
+    items = fixthunks(I.population([(t, cd.get(p, []) if p else []) for p, t in B['order']], thunks), thunks)
+    ident = {}
+    lost = []
+    for gi, pred, act, sc in B['rows']:
+        g = frozenset(k[0] for k in act)
+        for k in act:
+            if k[:2] in gone:
+                lost.append((g, k))
+            else:
+                ident[k] = g
+    r = I.rank(items)
+    by = {}
+    for it in items:
+        g = ident.get(it[0])
+        if g is not None:
+            by.setdefault(g, []).append(it[0])
+    return {g: min(m, key=lambda x: r[x]) for g, m in by.items() if len(m) > 1}, items, lost
+
+
+def score(B, base, pred):
+    """-> (RIGHT, WRONG) of the survivors `pred` by the original's unit (unit_table of the base link)"""
+    t = {x[0]: x for x in unit_table(B, base)}
+    right = wrong = 0
+    for g, sv in pred.items():
+        b = t.get(g)
+        if not b or b[2] is None or sv is None:
+            continue
+        lo, hi = RNG.get(sv[1], (None, None))
+        if lo is not None and lo <= b[2] <= hi:
+            right += 1
+        else:
+            wrong += 1
+    return right, wrong
+
+
 def diff(base, other):
     out = []
     for g, s in base.items():
@@ -293,6 +349,32 @@ def main():
         ch = diff(base, pred)
         print('predicted: %d of %d groups change survivor (population %d)' % (len(ch), len(base), len(items)))
         impact(B, base, ch)
+    elif cmd == 'nogy':
+        base, _ = offline(B, [])
+        r0 = score(B, base, base)
+        if args and args[0] == '--scan':
+            cmdl = [t for _, t in B['order'][:len(B['objpaths'])]]
+            only = [a.lower() for a in args[1:]]
+            res = []
+            for t in cmdl:
+                if only and t not in only:
+                    continue
+                pred, items, lost = offline_nogy(B, [t])
+                ch = diff(base, pred)
+                r1 = score(B, base, pred)
+                res.append((r1[0] - r0[0], r1[1] - r0[1], t, len(ch), len(lost)))
+            print('base RIGHT %d WRONG %d; per object without /Gy: dRIGHT dWRONG moved lostmembers' % r0)
+            for dr, dw, t, n, nl in sorted(res, key=lambda x: (-x[0], x[1])):
+                print('%+3d %+3d  %-34s moved %3d  members leaving fold groups %d' % (dr, dw, t, n, nl))
+        else:
+            pred, items, lost = offline_nogy(B, args)
+            ch = diff(base, pred)
+            r1 = score(B, base, pred)
+            print('without /Gy %s: %d of %d groups change survivor (population %d); RIGHT %d -> %d, WRONG %d -> %d'
+                  % (' '.join(args), len(ch), len(base), len(items), r0[0], r1[0], r0[1], r1[1]))
+            for g, k in lost:
+                print('  no longer folded: %s (%s) of group %s' % (k[0], k[1], ' '.join(sorted(g))[:70]))
+            impact(B, base, ch)
     elif cmd == 'units':
         t = unit_table(B, base)
         for g, s, o, want, v in sorted(t, key=lambda x: x[4]):

@@ -380,14 +380,11 @@ static inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int
 		if ((p_entry->m_id == 0x23c || p_entry->m_id == 0x390) && p_type == 3 && p_index != -1) {
 			int number = p_index + 1;
 			wchar_t* dest = g_unk0x6ff400;
-			wchar_t c;
 			const wchar_t* src = text;
 			do {
 				*dest = *src;
-				c = *src;
 				dest++;
-				src++;
-			} while (c != 0);
+			} while (*src++ != 0);
 			dest--;
 			*dest = 0x20;
 			dest++;
@@ -407,10 +404,7 @@ static inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int
 // FUNCTION: LEGORACERS2 0x4155b0
 const wchar_t* GetUnicodeStringFromMapping(eDeviceType p_type, sCtlPair* p_binding)
 {
-	sMenuString* table = JoypadLookupTable;
-	if (p_type != tJoystick) {
-		table = g_unk0x55ed50;
-	}
+	sMenuString* table = (p_type == tJoystick) ? JoypadLookupTable : g_unk0x55ed50;
 
 	int index = p_binding->m_value;
 	int kind = p_binding->m_kind;
