@@ -118,8 +118,7 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 	i = 0;
 	cIndexBufferView* indexBuffer = m_unk0x7c8->FUN_inline_GetIndices();
 	if (indexBuffer->VTable0x04(0, 0, 1) == 1) {
-		int bytes = indexCount * 2;
-		short* indices = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(bytes, "Temp indices");
+		short* indices = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp indices");
 		short* p = indices;
 		for (i = 0; i < (m_unk0x7cc >> 2); i++) {
 			*p++ = (short) (i * 4);
@@ -136,8 +135,8 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 			*p++ = (short) (i * 4 + 7);
 		}
 
-		FUN_inline_Memcpy(indexBuffer->m_unk0x14, indices, bytes);
-		indexBuffer->m_unk0x14 = (short*) ((char*) indexBuffer->m_unk0x14 + bytes);
+		FUN_inline_Memcpy(indexBuffer->m_unk0x14, indices, indexCount * 2);
+		indexBuffer->m_unk0x14 = (short*) ((char*) indexBuffer->m_unk0x14 + indexCount * 2);
 		cMemorySystem::GetMemorySys()->Free(indices);
 		indexBuffer->VTable0x08(1, 1);
 	}
