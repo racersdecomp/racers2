@@ -79,6 +79,9 @@ def norm3(t):
     t = re.sub(r'\b(ebx|esi|edi|bl|bh|bx|si|di)\b', 'eax', t)
     t = re.sub(r'(?<!\[)ebp', 'eax', t)
     t = lw.norm2(t)
+    # dec1: the original's disassembly prints 32-bit immediates unsigned (4294967295), c2's listing signed (-1)
+    t = re.sub(r'(?<![\w-])(\d{10})\b', lambda m: str(int(m.group(1)) - (1 << 32))
+               if (1 << 31) <= int(m.group(1)) < (1 << 32) else m.group(1), t)
     return t.replace('[STK]', 'S')
 
 
@@ -205,6 +208,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('specs', nargs='+', help='unit.cpp:0xADDR[@variant.cpp]')
     a = ap.parse_args()
+    bad = 0
     for spec in a.specs:
         m = re.match(r'^([^:]+):(0x[0-9a-fA-F]+)(?:@(.+))?$', spec)
         unit, fnaddr, src = m.group(1), m.group(2), m.group(3)
@@ -221,9 +225,14 @@ def main():
             dc = Dec(int(fnaddr, 16), frec.f['name'], text)
             rc, obj, r, _ = dc.run(d)
             print('%s %s rc=%s %s' % (fnaddr, frec.f['name'], rc, fmt(r)))
+            if r is None:
+                print('FAIL: decision measure failed (%s)' % getattr(dc, 'last_err', 'function not in the log / listing'))
+                bad += 1
         finally:
             shutil.rmtree(d, ignore_errors=True)
+    return 1 if bad else 0
 
 
 if __name__ == '__main__':
-    main()
+    import sys
+    sys.exit(main())
