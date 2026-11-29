@@ -100,7 +100,7 @@ void cSplineSkeleton::FUN_004d65a0()
 // The moved object's body (the sub-object at 0x58), read through m_target at each use.
 #define SKEL_BODY(o) ((cUnk0x54*) ((char*) (o) + 0x58))
 
-// A rotation that turns p_from towards p_to (inline constructor: identity, then the look-at helper).
+// The identity rotation (inline constructor); the caller then aims it with CreateLineOfSightOri.
 struct sQuatLook : public Quaternion {
 	sQuatLook()
 	{
