@@ -84,6 +84,18 @@ FCELL, RCELL = THUNK + 0x100, THUNK + 0x108
 TRIVB = 0x7FE00000           # copies of small original callees (run for real) on our side
 TRIVSIZE = 0x20000
 SENTINEL = 0x7FFF0000        # return address of the tested function
+HARNESS_DIR = Path(__file__).resolve().parent / "equiv_harness"
+
+
+def harness_path(opts, oaddr):
+    """--harness FILE, else tools/equiv_harness/0x<addr>.py when it exists (fp2: per-function input builders, e.g.
+    0x50d890 needs a small p_count: random stack words give ARTEFACT-garbage)."""
+    if opts.harness:
+        return opts.harness
+    p = HARNESS_DIR / ("0x%x.py" % oaddr)
+    return p if p.exists() else None
+
+
 SELFTEST_PINNED = (0x4E74C0, 0x412DD0)   # byte-identical, reported DIFFERENT by the pre-eq2 harness
 MAX_INSNS = 40000           # instructions per run (eq2: the binding limit, so a verdict never depends on machine load;
                              # 40000 is about what the old 0.3 s wall-clock limit allowed on a slow, hook-dense function)
@@ -2684,9 +2696,10 @@ def check_function1(model, oaddr, opts, keep=None):
     pair_sites(model, orig, ours)
     proto = model.protos.get(oaddr) or Proto()
     harness = None
-    if opts.harness:
+    hpath = harness_path(opts, oaddr)
+    if hpath:
         ns = {}
-        exec(compile(Path(opts.harness).read_text(), opts.harness, "exec"), ns)  # pylint: disable=exec-used
+        exec(compile(Path(hpath).read_text(), str(hpath), "exec"), ns)  # pylint: disable=exec-used
         harness = ns.get("build")
     counts = Counter()
     first = {}
@@ -2990,7 +3003,8 @@ def verdict_key(model, oaddr, opts, bss, debug=None):
         else:
             toks.append(("xtable", t, content(t, 64)))
     proto = model.protos.get(oaddr)
-    hfile = Path(opts.harness).read_bytes().replace(b"\r\n", b"\n").hex() if opts.harness else ""
+    hpath = harness_path(opts, oaddr)
+    hfile = Path(hpath).read_bytes().replace(b"\r\n", b"\n").hex() if hpath else ""
     h = hashlib.sha256()
     parts = (_tool_sha(), json.dumps(sorted((k, repr(v)) for k, v in opts.__dict__.items())), bss, hfile,
              repr(proto and (proto.ret, proto.conv, tuple(proto.params), proto.known)), oaddr, osize, rsize,
