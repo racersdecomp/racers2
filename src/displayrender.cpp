@@ -248,8 +248,8 @@ static inline sPrimVertex& PrimVertex(sPrimitive& p_prim, int p_index)
 // FUNCTION: LEGORACERS2 0x4dc9b0
 int cDisplay::VTable0x020(int p_flags)
 {
-	IDirect3DSurface8* target;
 	if (p_flags & 8) {
+		IDirect3DSurface8* target;
 		// Clear by drawing a black screen-space quad over the whole render target.
 		sPrimitive prim;
 		D3DSURFACE_DESC desc;
@@ -271,17 +271,18 @@ int cDisplay::VTable0x020(int p_flags)
 		PrimVertex(prim, 1).m_z = z;
 		PrimVertex(prim, 2).m_z = z;
 		PrimVertex(prim, 3).m_z = z;
-		float width = (float) (int) desc.Width;
-		float height = (float) (int) desc.Height;
+		float size[2];
+		size[0] = (float) (int) desc.Width;
+		size[1] = (float) (int) desc.Height;
 		PrimVertex(prim, 0).m_colour = 0xff000000;
 		PrimVertex(prim, 1).m_colour = 0xff000000;
 		PrimVertex(prim, 2).m_colour = 0xff000000;
 		PrimVertex(prim, 3).m_colour = 0xff000000;
 		prim.m_type = 6;
-		PrimVertex(prim, 1).m_x = width;
-		PrimVertex(prim, 3).m_x = width;
-		PrimVertex(prim, 2).m_y = height;
-		PrimVertex(prim, 3).m_y = height;
+		PrimVertex(prim, 1).m_x = size[0];
+		PrimVertex(prim, 3).m_x = size[0];
+		PrimVertex(prim, 2).m_y = size[1];
+		PrimVertex(prim, 3).m_y = size[1];
 		prim.m_blend = 0;
 		PrimVertex(prim, 0).m_x = 0.0f;
 		PrimVertex(prim, 2).m_x = 0.0f;
