@@ -672,7 +672,7 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 
 					if (other[other_slot].m_value == replacement.m_value && other[other_slot].m_kind == replacement.m_kind) {
 						other[other_slot] = old;
-						const wchar_t* oldName = GetUnicodeStringFromMapping(type, &old);
+						const wchar_t* oldName = GetUnicodeStringFromMapping(m_config.m_mode, &old);
 						if (oldName != 0) {
 							m_binds[row]->FUN_004b3980(oldName, 0xd, 0);
 						}
@@ -683,7 +683,7 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 			}
 
 			base[slot] = replacement;
-			const wchar_t* newName = GetUnicodeStringFromMapping(type, &replacement);
+			const wchar_t* newName = GetUnicodeStringFromMapping(m_config.m_mode, &replacement);
 			if (newName != 0) {
 				m_binds[m_editing]->FUN_004b3980(newName, 0xd, 0);
 			}

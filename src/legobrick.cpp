@@ -267,7 +267,8 @@ void cCarBrickManager::InitialiseObject()
 					cLegoCarBrick* brick = new cLegoCarBrick((sGeneralMobileDesc*) &s_desc);
 					*bricks = brick;
 					brick->m_flags |= 0x400000;
-					cModel* model = unique->GetUniqueModel(entry->m_brickId, 0);
+					int brickId = entry->m_brickId;
+					cModel* model = unique->GetUniqueModel(brickId, 0);
 					brick->m_unk0x48->m_unk0x08 = model;
 					if (g_renderer->VTable0x190() == 1) {
 						model->SetShadowable(1, 0, 1);
@@ -626,7 +627,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		state = m_unk0x1b0;
 		int done = (state >> 3) & 1;
 		if (m_unk0x1b4 < g_unk0x53145c && !done) {
-			return 1;
+			goto end;
 		}
 		m_unk0x1b0 = (state & 0xffffffef) | 8;
 		if ((m_flags & 2) != 2) {
@@ -644,7 +645,7 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		SetFading(1);
 		*((char*) cObject::m_unk0x54 + 0xa0) = 0;
 		FUN_004b9830((cCollisionObject*) m_unk0x08);
-		return 1;
+		goto end;
 	}
 
 	{
@@ -735,8 +736,9 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);
 		((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);
 		g_unk0x55449c->m_unk0x60->StartSparkle(&pos);
-		return 1;
 	}
+end:
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x43ff70

@@ -150,12 +150,13 @@ int cLegoWheel::VTable0x20()
 	// The original's grouping: (x + z) + y.
 	Vector v = p;
 	v += carPos;
+	float limit; // also the friction scale further down: the original reuses one variable (ilsolve merge)
 	float compression = FUN_inline_WheelDot(FUN_inline_WheelSub(v, groundPoint), axis);
 	if (compression < 0.0f) {
 		compression = 0.0f;
 	}
 	else {
-		float limit = m_unk0x228 + m_unk0x228;
+		limit = m_unk0x228 + m_unk0x228;
 		if (compression > limit) {
 			compression = limit;
 		}
@@ -181,7 +182,8 @@ int cLegoWheel::VTable0x20()
 	}
 	Vector* normal = &m_unk0x240;
 	if (((force.m_z * normal->m_z) + (force.m_y * normal->m_y)) + (force.m_x * normal->m_x) <= 0.0f) {
-		force = sVec3Init(0, 0, 0);
+		sVec3Init zeroForce(0, 0, 0);
+		force = zeroForce;
 		compression = m_unk0x228;
 		f = 0.0f;
 	}
@@ -207,12 +209,15 @@ int cLegoWheel::VTable0x20()
 	float spin = m_unk0x260 * m_unk0x21c;
 	m_unk0x288 = spinAxis;
 	m_unk0x288 *= spin;
-	rel += m_unk0x288;
-
-	float normalPart = -(((rel.m_z * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
-	rel.m_x = normalPart * normal->m_x + rel.m_x;
-	rel.m_y = normalPart * normal->m_y + rel.m_y;
-	rel.m_z = normalPart * normal->m_z + rel.m_z;
+	// rel += m_unk0x288 with the z sum used in place (fst; fmul): the original keeps the unrounded
+	// z in st0 for the first dot-product term, so the z add is an embedded assignment (rule FP-A1, res1; fp2 FP-P1).
+	const Vector& s = m_unk0x288;
+	rel.m_x += s.m_x;
+	rel.m_y += s.m_y;
+	float slip = -((((rel.m_z += s.m_z) * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
+	rel.m_x = slip * normal->m_x + rel.m_x;
+	rel.m_y = slip * normal->m_y + rel.m_y;
+	rel.m_z = slip * normal->m_z + rel.m_z;
 
 	m_unk0x284 = (float) sqrt(rel.FUN_00431ef0(rel));
 	Vector& sideForce = v; // the original keeps the side force in v's slot
@@ -220,17 +225,17 @@ int cLegoWheel::VTable0x20()
 	v.m_y = 0.0f;
 	v.m_z = 0.0f;
 	float torque = 0.0f;
-	float slip = (float) sqrt(rel.FUN_00431ef0(rel));
+	slip = (float) sqrt(rel.FUN_00431ef0(rel));
 	if (slip > 0.0001f) {
 		float ground128 = FUN_inline_At<float>(car->m_unk0x1bc, 0x128);
-		float t = ((friction * f) * ground128) * car->GetSurfaceGrip();
+		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();
 		if (slip < 2.0f) {
-			t = (slip * 0.5f) * t;
+			limit = (slip * 0.5f) * limit;
 		}
-		t = t / slip;
-		sideForce.m_x = t * rel.m_x;
-		sideForce.m_y = rel.m_y * t;
-		sideForce.m_z = rel.m_z * t;
+		limit = limit / slip;
+		sideForce.m_x = limit * rel.m_x;
+		sideForce.m_y = rel.m_y * limit;
+		sideForce.m_z = rel.m_z * limit;
 		torque = -(((sideForce.m_x * spinAxis.m_x + sideForce.m_z * spinAxis.m_z) + sideForce.m_y * spinAxis.m_y)
 			* m_unk0x21c);
 	}

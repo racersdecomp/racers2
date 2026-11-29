@@ -509,7 +509,8 @@ void cLegoCar::InitialiseObject()
 				break;
 			}
 		}
-		pos.m_y = layout->m_y;
+		float ilm = layout->m_y;
+		pos.m_y = ilm;
 		Vector dir;
 		switch (i) {
 		case 1:
@@ -663,6 +664,7 @@ struct sLegoCarInput {
 // FUNCTION: LEGORACERS2 0x442730
 int cLegoCar::VTable0x18(float p_time)
 {
+	float f13;
 	if (m_unk0x214 & 1) {
 		m_unk0x214 |= 8;
 	}
@@ -795,7 +797,7 @@ int cLegoCar::VTable0x18(float p_time)
 		else {
 			m_unk0x214 &= 0xfffffffb;
 		}
-		float f13 = f12 * t;
+		f13 = f12 * t;
 		float w = ((grip * f12) * f3) * f13;
 		if ((m_unk0x18c > 0.0f && w < 0.0f) || (m_unk0x18c < 0.0f && w > 0.0f)) {
 			m_unk0x18c = 0.0f;
@@ -860,8 +862,8 @@ int cLegoCar::VTable0x18(float p_time)
 			m_unk0x2ac = 0.0f;
 			m_voices[5]->VTable0x38();
 		}
-		float v = (g_unk0x53159c / g_unk0x531598) * m_unk0x2ac;
-		m_voices[5]->VTable0x18(v, v);
+		f13 = (g_unk0x53159c / g_unk0x531598) * m_unk0x2ac;
+		m_voices[5]->VTable0x18(f13, f13);
 	}
 	if (FUN_inline_At<float>(this, 0x22c) > 0.0f) {
 		FUN_inline_At<float>(this, 0x22c) = FUN_inline_At<float>(this, 0x22c) - p_time;

@@ -534,7 +534,7 @@ void cDisplay::FUN_004e24f0(sMaterialDesc* p_desc)
 				tex->FUN_004e2750(id);
 			}
 		}
-		mask = tex->m_mask & mask;
+		mask = id0 & mask;
 		tex->m_mask = mask;
 		mask = mask & 0xfffffffd;
 		for (j = 0; j < tex->m_count; j++) {
@@ -987,8 +987,8 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 				sRenderState(24, 0, 1),
 			};
 			material = FUN_004e27c0(p_desc->m_tex.m_mask);
-			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 0, s_0067bd78, 0x12);
+			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 1, s_0067c560, 3);
 			material->m_passes[0].FUN_004e4ea0(0, 0);
 			material->m_passes[0].FUN_004e4ea0(9, 1);
