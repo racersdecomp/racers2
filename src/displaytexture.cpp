@@ -587,11 +587,11 @@ int cDisplay::FUN_004d92a0(cTexture* p_texture, sTextureSource* p_source, int p_
 {
 	// Uploads the image into every mip level of the texture (or of cube face p_mode). When no
 	// source mip level has the texture's size, the image is first rescaled into a temporary copy.
+	int srcWidth = p_source->m_width;
 	sTextureSource image = *p_source;
 	int levels = p_source->m_levels;
-	int srcWidth = p_source->m_width;
-	int srcHeight = p_source->m_height;
 	int start = 0;
+	int srcHeight = p_source->m_height;
 	if (p_texture->m_d3d.m_bit5 == 1) {
 		start = 1;
 	}
