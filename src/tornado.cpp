@@ -589,10 +589,11 @@ void cWeaponNemesis::Render()
 			size = size * 1.5f;
 			float a1 = m_unk0x1b8;
 			float a2 = m_unk0x1bc;
-			for (j = 0; j < 16; j++) {
-				WhorlPoints.m_p[k][j].m_x = (float) cos(a1) * radius + c->m_x;
-				WhorlPoints.m_p[k][j].m_y = (float) cos(a2) * radius * 0.1f + c->m_y;
-				WhorlPoints.m_p[k][j].m_z = (float) sin(a1) * radius + c->m_z;
+			Vector* w = WhorlPoints.m_p[k];
+			for (j = 0; j < 16; j++, w++) {
+				w->m_x = (float) cos(a1) * radius + c->m_x;
+				w->m_y = (float) cos(a2) * radius * 0.1f + c->m_y;
+				w->m_z = (float) sin(a1) * radius + c->m_z;
 				a1 = g_unk0x575260 + a1;
 				a2 = a2 + g_unk0x575260;
 			}
@@ -621,10 +622,9 @@ void cWeaponNemesis::Render()
 		}
 		// match-only: the vertex positions are copied as Vector structs (3-dword block copies).
 		for (k = 0; k < 7; k++) {
-			sTornadoQuad* row = &m_unk0x1dc[k * 16];
-			sTornadoQuad* quad = row;
+			sTornadoQuad* quad = &m_unk0x1dc[k * 16];
 			for (j = 0; j < 16; j++) {
-				sTornadoQuad* q = &row[j];
+				sTornadoQuad* q = quad;
 				int next = j + 1;
 				if (next >= 16) {
 					next = 0;
@@ -641,17 +641,15 @@ void cWeaponNemesis::Render()
 		for (k = 0; k < 7; k++) {
 			sTornadoQuad* quad = &m_unk0x331c[k * 6];
 			Vector* b = CirclePoints.m_p[k];
-			Vector* c = b + 1;
 			for (j = 0; j < 6; j++) {
-				sTornadoQuad* q = &m_unk0x331c[k * 6 + j];
+				sTornadoQuad* q = quad;
 				*(Vector*) &q->m_v[0] = b[0];
-				*(Vector*) &q->m_v[1] = c[1];
-				*(Vector*) &q->m_v[2] = c[0];
-				*(Vector*) &q->m_v[3] = c[2];
+				*(Vector*) &q->m_v[1] = b[2];
+				*(Vector*) &q->m_v[2] = b[1];
+				*(Vector*) &q->m_v[3] = b[3];
 				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, quad, 100);
 				quad++;
 				b += 2;
-				c += 2;
 			}
 		}
 	}
