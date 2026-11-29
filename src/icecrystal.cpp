@@ -112,14 +112,17 @@ void cWeaponIcespikes::InitialiseObject()
 		col[1] = (unsigned char) i255;
 		col[2] = (unsigned char) i255;
 		unsigned int color = *(unsigned int*) col;
+		sVec2 uv0(0.0f, 1.0f);
+		sVec2 uv1(1.0f, 1.0f);
+		sVec2 uv2(1.0f, 0.0f);
 
 		sIceShard* shard = m_unk0x198;
 		for (int i = 16; i != 0; i--) {
 			sIceVertex* v = shard->FUN_inline_Vertices();
 			shard->m_unk0x00.m_unk0x04 = 2;
-			*(sVec2*) &v[0].m_u = sVec2(0.0f, 1.0f);
-			*(sVec2*) &v[1].m_u = sVec2(1.0f, 1.0f);
-			*(sVec2*) &v[2].m_u = sVec2(1.0f, 0.0f);
+			*(sVec2*) &v[0].m_u = uv0;
+			*(sVec2*) &v[1].m_u = uv1;
+			*(sVec2*) &v[2].m_u = uv2;
 			v[0].m_color = color;
 			v[1].m_color = color;
 			v[2].m_color = color;
@@ -129,11 +132,12 @@ void cWeaponIcespikes::InitialiseObject()
 
 		if (g_unk0x5740a0 == 0) {
 			g_unk0x5740a0 = 1;
+			sVec3C up(0.0f, g_unk0x53374c, 0.0f);
 			float a = 0.0f;
 			sIceShardDirs* dirs = g_unk0x5741c0;
 
 			for (int i = 16; i != 0; i--) {
-				dirs->m_v[0] = sVec3C(0.0f, g_unk0x53374c, 0.0f);
+				dirs->m_v[0] = up;
 				float b = a + ((c_pi + c_pi) * 0.0625f);
 				dirs->m_v[1] = sVec3C((float) cos(a) * g_unk0x533760, 0.0f, (float) sin(a) * g_unk0x533760);
 				dirs->m_v[2] = sVec3C((float) cos(b) * g_unk0x533760, 0.0f, (float) sin(b) * g_unk0x533760);
