@@ -969,7 +969,8 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	float c0 = FUN_inline_AbsBits(ny * A0->m_y + (nz * A0->m_z + nx * A0->m_x));
 	float c1 = FUN_inline_AbsBits(nz * A1->m_z + (ny * A1->m_y + nx * A1->m_x));
 	float c2 = FUN_inline_AbsBits(nz * p_box->m_axis[2].m_z + (ny * p_box->m_axis[2].m_y + nx * p_box->m_axis[2].m_x));
-	p_out->m_radius = ((p_box->m_half.m_x * c0) + (p_box->m_half.m_z * c2)) + (p_box->m_half.m_y * c1);
+	float hy = p_box->m_half.m_y;
+	p_out->m_radius = ((p_box->m_half.m_x * c0) + (p_box->m_half.m_z * c2)) + (hy * c1);
 	p_out->m_min = d - (nz * p_box->m_centre.m_z + (nx * p_box->m_centre.m_x + ny * p_box->m_centre.m_y));
 	if (FUN_inline_AbsBits(p_out->m_min) > p_out->m_radius) {
 		return 0;
@@ -981,19 +982,19 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	p_out->m_max = p_out->m_min;
 	p_out++;
 
-	float bx = m_verts[0]->m_unk0x00.m_x;
+	d = m_verts[0]->m_unk0x00.m_x;		// reuses d (ilsolve E1, b328)
 	float by = m_verts[0]->m_unk0x00.m_y;
 	float bz = m_verts[0]->m_unk0x00.m_z;
 	Vector* p1 = &m_verts[1]->m_unk0x00;
 	Vector* p2 = &m_verts[2]->m_unk0x00;
-	float e01x = p1->m_x - bx;
+	float e01x = p1->m_x - d;
 	float e01y = p1->m_y - by;
 	float e01z = p1->m_z - bz;
-	float e02x = p2->m_x - bx;
+	float e02x = p2->m_x - d;
 	float e02y = p2->m_y - by;
 	float e02z = p2->m_z - bz;
 	Vector rel;
-	rel.m_x = bx - p_box->m_centre.m_x;
+	rel.m_x = d - p_box->m_centre.m_x;
 	rel.m_y = by - p_box->m_centre.m_y;
 	rel.m_z = bz - p_box->m_centre.m_z;
 
@@ -1041,8 +1042,8 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	}
 	p_out++;
 
-	e02a1 = FUN_inline_Abs(e02a1);
 	e02a2 = FUN_inline_Abs(e02a2);
+	e02a1 = FUN_inline_Abs(e02a1);
 	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f02, (e02a1 * p_box->m_half.m_z) + (e02a2 * p_box->m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
