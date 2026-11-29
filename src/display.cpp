@@ -920,6 +920,7 @@ int cDisplay::Init()
 		FUN_inline_AddLayer((sModelMeshLayers*) &m_unk0xc7f04, 4, -1, 1, 0);
 
 		cRenderGroup mesh;
+		FUN_inline_ResetLayers(&mesh.m_layers, 1);
 		FUN_inline_AddLayer(&mesh.m_layers, 0, 0, 0, 0);
 		FUN_004e24f0((sMaterialDesc*) &mesh);
 
@@ -936,11 +937,12 @@ int cDisplay::Init()
 // FUNCTION: LEGORACERS2 0x4acd00
 void cDisplay::CheckNVidia()
 {
-	D3DADAPTER_IDENTIFIER8 id;
+	// match-only: the original frame holds three identifiers (0xc84 bytes) and fills the middle one (AGG-FRAME)
+	D3DADAPTER_IDENTIFIER8 ids[3];
 
 	m_nvidia = 0;
-	if (m_d3d->GetAdapterIdentifier(m_adapter, D3DENUM_NO_WHQL_LEVEL, &id) == D3D_OK && id.VendorId == 0x10de) {
-		switch (id.DeviceId) {
+	if (m_d3d->GetAdapterIdentifier(m_adapter, D3DENUM_NO_WHQL_LEVEL, &ids[1]) == D3D_OK && ids[1].VendorId == 0x10de) {
+		switch (ids[1].DeviceId) {
 		case 0x20:
 		case 0x28:
 		case 0x29:
@@ -1255,12 +1257,8 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			*(sSetModeTexEntry*) &desc.m_texture = texture;
 			desc.m_rect[0] = sVec2(0.375f, 0.47f);
 			desc.m_rect[1] = sVec2(0.625f, 0.53f);
-			state.m_count = 1;
-			state.m_layers[0].m_unk0x00 = 0;
-			state.m_layers[0].m_unk0x04.m_unk0x00 = (short) tex;
-			state.m_layers[0].m_unk0x04.m_unk0x02 = 0;
-			state.m_layers[0].m_unk0x04.m_unk0x03 = 0;
-			state.m_mask = 1;
+			FUN_inline_ResetLayers(&state, 1);
+			FUN_inline_AddLayer(&state, 0, tex, 0, 0);
 
 			if (m_unk0x810 != -1 && (m_textures[m_unk0x810].m_unk0x06 & 1)) {
 				FUN_004d9160(&m_textures[m_unk0x810]);

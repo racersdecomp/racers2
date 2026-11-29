@@ -96,28 +96,6 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 	m_sprite->SetLayer(8);
 
 	switch (m_state) {
-	case 2: {
-		sVec2 pos = *p_pos;
-		slot = m_texts;
-		i = 10;
-		do {
-			(*slot)->SetScale(k_unk0x530444);
-			(*slot)->SetPosition(&pos, -1);
-			pos.m_y = k_unk0x53043c + pos.m_y;
-			slot++;
-			i--;
-		} while (i);
-
-		break;
-	}
-	case 1:
-		m_texts[0]->SetPosition(p_pos, -1);
-		m_texts[0]->SetColour((const unsigned int*) &NiceRedColour);
-		m_texts[0]->SetScale(k_unk0x530440);
-		m_texts[1]->SetPosition(p_pos, -1);
-		m_texts[1]->SetColour((const unsigned int*) &NiceRedColour);
-		m_texts[1]->SetScale(k_unk0x530440);
-		break;
 	case 0: {
 		sVec2 pos = *p_pos;
 		pos.m_x = k_unk0x53042c + pos.m_x;
@@ -173,6 +151,28 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 			text++;
 			i--;
 		} while (i);
+		break;
+	}
+	case 1:
+		m_texts[0]->SetPosition(p_pos, -1);
+		m_texts[0]->SetColour((const unsigned int*) &NiceRedColour);
+		m_texts[0]->SetScale(k_unk0x530440);
+		m_texts[1]->SetPosition(p_pos, -1);
+		m_texts[1]->SetColour((const unsigned int*) &NiceRedColour);
+		m_texts[1]->SetScale(k_unk0x530440);
+		break;
+	case 2: {
+		sVec2 pos = *p_pos;
+		slot = m_texts;
+		i = 10;
+		do {
+			(*slot)->SetScale(k_unk0x530444);
+			(*slot)->SetPosition(&pos, -1);
+			pos.m_y = k_unk0x53043c + pos.m_y;
+			slot++;
+			i--;
+		} while (i);
+
 	}
 	}
 
