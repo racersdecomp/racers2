@@ -525,9 +525,8 @@ int cLegoRacer::VTable0x18(float p_time)
 			bit2 = 0;
 		}
 		cCarAIObject* ai = (cCarAIObject*) m_unk0x88->GetAIObject(m_unk0x1e8);
-		cCarAICar* car = (cCarAICar*) m_unk0x1e8;
-		Quaternion* rotation = car->m_body.VTable0x1c();
-		Vector* position = car->m_body.VTable0x14();
+		Quaternion* rotation = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x1c();
+		Vector* position = ((cCarAICar*) m_unk0x1e8)->m_body.VTable0x14();
 		AT(Vector, ai, 0x21c) = *position;
 		AT(Quaternion, ai, 0x228) = *rotation;
 		sCarAITrack** track = &ai->m_unk0x68;
