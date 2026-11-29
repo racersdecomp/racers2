@@ -411,7 +411,14 @@ struct sShockColor {
 
 // The renderer's light selection for a position (cf. worldrain sRainLights), cleared by its constructor.
 struct sShockLights {
-	sShockLights() : m_unk0x00(0.0f), m_unk0x04(0.0f), m_unk0x08(0.0f), m_unk0x0c(0.0f) {}
+	// The original zeroes +0x04..+0x0c before +0x00 (store order of 0x48aa10).
+	sShockLights()
+	{
+		m_unk0x04 = 0.0f;
+		m_unk0x08 = 0.0f;
+		m_unk0x0c = 0.0f;
+		m_unk0x00 = 0.0f;
+	}
 	float m_unk0x00;
 	float m_unk0x04;
 	float m_unk0x08;
@@ -433,8 +440,7 @@ void cShockwaveRing::VTable0x0c(int p_a)
 	color.m_a = s;
 	*(sShockColor*) ((char*) g_renderer->GetMaterial(m_material) + 0x30) = color;
 
-	sShockQuat rot(sVec3C(0.0f, 0.0f, 0.0f), 1.0f);
-	g_renderer->VTable0x2c(&rot, &entry->m_unk0x00);
+	g_renderer->VTable0x2c(&sShockQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
 	g_renderer->VTable0x3c(&sVec3C(0.0f, 0.0f, 0.0f), 0.0f, 0, (int*) &lights);
 	g_renderer->VTable0x4c(m_mesh);
 }
