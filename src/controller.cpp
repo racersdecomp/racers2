@@ -104,7 +104,7 @@ void cControlInterface::FUN_004b7d40()
 }
 
 // FUNCTION: LEGORACERS2 0x4b7d80
-void cController::FUN_004b7d80(void* p_owner, int p_device, int p_unused)
+void cController::AssignObject(void* p_owner, int p_device, int p_unused)
 {
 	m_owner = p_owner;
 	m_device = p_device;
@@ -148,7 +148,7 @@ sControllerBinding* cController::FUN_004b7e30(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4b7e40
-sControllerState* cController::FUN_004b7e40(unsigned int p_frame)
+sControllerState* cController::GetData(unsigned int p_frame)
 {
 	if (p_frame > m_lastFrame) {
 		static sControllerState NullData; // PS2 name (Control Generic.cpp NullData$555/$743)
@@ -172,13 +172,13 @@ sControllerState* cController::FUN_004b7eb0()
 		return &NullData;
 	}
 
-	return FUN_004b7e40(m_lastFrame);
+	return GetData(m_lastFrame);
 }
 
 // 0x4b7f10: compiler-generated destructor thunk for NullData, registered with atexit.
 
 // FUNCTION: LEGORACERS2 0x4b7f20
-void cController::FUN_004b7f20(const sControllerState* p_state, unsigned int p_from, unsigned int p_to)
+void cController::AddNewData(const sControllerState* p_state, unsigned int p_from, unsigned int p_to)
 {
 	for (; p_from <= p_to; p_from++) {
 		m_history[p_from & 0x3fff] = *p_state;
@@ -208,14 +208,14 @@ cController* cControlInterface::GetController(void* p_owner, int p_device, int p
 	}
 
 	m_records[m_numRecords] = new cController(p_record);
-	m_records[m_numRecords]->FUN_004b7d80(p_owner, p_device, 0);
+	m_records[m_numRecords]->AssignObject(p_owner, p_device, 0);
 	return m_records[m_numRecords++];
 }
 
 // FUNCTION: LEGORACERS2 0x4b8010
 void cControlInterface::ReassignController(void* p_owner, void* p_newOwner, int p_device, int p_newDevice)
 {
-	GetController(p_owner, p_device, 0, 1)->FUN_004b7d80(p_newOwner, p_newDevice, 1);
+	GetController(p_owner, p_device, 0, 1)->AssignObject(p_newOwner, p_newDevice, 1);
 }
 
 // FUNCTION: LEGORACERS2 0x4b8040
@@ -318,7 +318,7 @@ void cControlInterface::ReadController(void* p_owner, sControllerState* p_state,
 
 			if (record->m_record == 1) {
 				if (gpNetworkManager->VTable0x80() && record->m_unk0x178 == 0) {
-					sControllerState state = *record->FUN_004b7e40(frame);
+					sControllerState state = *record->GetData(frame);
 					gpNetworkManager->VTable0x70(record, &state, frame);
 				}
 
@@ -326,11 +326,11 @@ void cControlInterface::ReadController(void* p_owner, sControllerState* p_state,
 					*p_state = NullData;
 				}
 				else {
-					*p_state = *record->FUN_004b7e40(frame - m_frameOffset);
+					*p_state = *record->GetData(frame - m_frameOffset);
 				}
 			}
 			else {
-				*p_state = *record->FUN_004b7e40(frame);
+				*p_state = *record->GetData(frame);
 			}
 		}
 	}
@@ -382,7 +382,7 @@ void cControlInterface::FUN_004b8460(sControllerTime* p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x4b8520
-void cControlInterface::FUN_004b8520(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks)
+void cControlInterface::GetCompletelyRealTimePhysicsFrame(unsigned int* p_sec, unsigned int* p_usec, unsigned int* p_ticks)
 {
 	sControllerTime time;
 	time.m_real.m_sec = 0;
@@ -403,7 +403,7 @@ unsigned int cControlInterface::FUN_004b8570()
 	unsigned int ticks;
 	unsigned int usec;
 	unsigned int sec;
-	FUN_004b8520(&sec, &usec, &ticks);
+	GetCompletelyRealTimePhysicsFrame(&sec, &usec, &ticks);
 	return ticks / m_ticksPerFrame + 1;
 }
 
@@ -459,7 +459,7 @@ int cControlInterface::PollInputDevices(int p_force)
 		for (i = 0; i < m_numRecords; i++) {
 			cController* record = m_records[i];
 			if (record->m_record == 1 && record->m_unk0x174 == 0 && record->m_unk0x178 == 0) {
-				record->FUN_004b7f20(&record->m_state, first, last);
+				record->AddNewData(&record->m_state, first, last);
 			}
 		}
 	}
@@ -856,13 +856,13 @@ void cControlInterface::FUN_004b8f40(int p_paused)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9030
-void cControlInterface::FUN_004b9030()
+void cControlInterface::StartRetry()
 {
 	FUN_004b8460(&m_unk0x9c);
 }
 
 // FUNCTION: LEGORACERS2 0x4b9040
-void cControlInterface::FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec)
+void cControlInterface::GetRetryTime(unsigned int* p_sec, unsigned int* p_usec)
 {
 	gpTimer()->VTable0x0c(&m_unk0xb4.m_sec, &m_unk0xb4.m_usec);
 	unsigned int* usec = &m_unk0xb4.m_usec;
@@ -879,7 +879,7 @@ void cControlInterface::FUN_004b9040(unsigned int* p_sec, unsigned int* p_usec)
 }
 
 // FUNCTION: LEGORACERS2 0x4b90b0
-void cControlInterface::FUN_004b90b0(int p_a, const char* p_name)
+void cControlInterface::SaveController(int p_a, const char* p_name)
 {
 	int result;
 	cFile file(p_name, 1, &result);
@@ -913,7 +913,7 @@ void cControlInterface::FUN_004b90b0(int p_a, const char* p_name)
 }
 
 // FUNCTION: LEGORACERS2 0x4b9190
-void cControlInterface::FUN_004b9190(int p_a, const char* p_name)
+void cControlInterface::LoadController(int p_a, const char* p_name)
 {
 	int result;
 	cFile file(p_name, 0, &result);

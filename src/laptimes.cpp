@@ -18,7 +18,7 @@ cTimerText::cTimerText(float p_time, char p_separator)
 }
 
 // FUNCTION: LEGORACERS2 0x4c1680
-void cTimerText::FUN_004c1680(char p_c)
+void cTimerText::SetBlankTime(char p_c)
 {
 	m_text[1] = p_c;
 	m_text[0] = p_c;
@@ -32,7 +32,7 @@ void cTimerText::FUN_004c1680(char p_c)
 void cTimerText::ConvertTimeToText(float p_time)
 {
 	if (p_time < 0.0f) {
-		FUN_004c1680('-');
+		SetBlankTime('-');
 		return;
 	}
 

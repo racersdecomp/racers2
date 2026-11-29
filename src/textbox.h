@@ -88,7 +88,7 @@ public:
 	float SplitUpText(const wchar_t* p_text, float* p_width);                // lay out; returns the height
 	void CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, int* p_consumed, int* p_copied);
 	int FUN_00438ac0(const wchar_t* p_text, const wchar_t** p_out);           // "~~ACC" etc: control text
-	void FUN_00438b50(float p_speed);
+	void SetTextSpeed(float p_speed);
 	int CheckForDownPress();                                                       // a local human player is pressing a button
 	void StartJibber();                                                      // start the voice
 	void EndJibber();                                                      // stop the voice
@@ -135,7 +135,7 @@ public:
 	void FUN_00439030();
 	void FUN_00439040(float p_speed);
 	void FUN_00439050(float p_speed);
-	float FUN_00439060();
+	float ResetTextBoxCharTime();
 
 	cTextBox* m_boxes[1]; // 0x58
 };

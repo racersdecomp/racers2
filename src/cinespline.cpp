@@ -54,7 +54,7 @@ float cCinematicSpline::FUN_0045dc60()
 }
 
 // FUNCTION: LEGORACERS2 0x45dc70
-void cCinematicSpline::FUN_0045dc70(Vector* p_out, float p_t, void* p_unk)
+void cCinematicSpline::GetDirection(Vector* p_out, float p_t, void* p_unk)
 {
 	m_unk0x00->GetPointAtDistance(p_out, p_t, (int*) p_unk);
 }

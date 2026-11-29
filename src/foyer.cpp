@@ -68,7 +68,7 @@ const char* const g_unk0x530c7c[8] = {"intro3_workman2pos", "default_workman2pos
 
 // Which character is where, by foyer state: (position name index, challenge visible) pairs.
 // GLOBAL: LEGORACERS2 0x530c9c
-const int g_unk0x530c9c[8][8] = {{0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}, {1, 0, 1, 0, 1, 0, 1, 0},
+const int AllStates[8][8] = {{0, 0, 0, 0, 0, 0, 0, 0}, {0, 0, 0, 0, 0, 0, 0, 0}, {1, 0, 1, 0, 1, 0, 1, 0},
 								 {2, 1, 0, 0, 0, 0, 0, 0}, {2, 1, 2, 1, 0, 0, 0, 0}, {2, 1, 2, 1, 2, 1, 0, 0},
 								 {2, 1, 2, 1, 2, 1, 2, 1}, {2, 1, 2, 1, 2, 1, 2, 1}};
 
@@ -667,7 +667,7 @@ sFoyerVec3Zero g_unk0x56cb80;
 // FUNCTION: LEGORACERS2 0x43b1f0
 void cFoyerManager::SetChallengePositions(int p_a)
 {
-	const int* entry = g_unk0x530c9c[p_a];
+	const int* entry = AllStates[p_a];
 	for (int i = 0; i < 4; i++) {
 		cFoyerNode* character = (cFoyerNode*) FUN_004a37f0(&String24(g_unk0x541c58[i]), 1, 0);
 		cObject* challenge = FUN_004a37f0(&String24(g_unk0x541c48[i]), 1, 0);

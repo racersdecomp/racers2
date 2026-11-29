@@ -264,7 +264,7 @@ int cBodypartManager::GetFaceTextureID(int p_group, int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x44d970
-void cBodypartManager::FUN_0044d970()
+void cBodypartManager::CacheAllHeadsThatNeedIt()
 {
 	for (int i = 0; i < m_unk0x458; i++) {
 		if (m_unk0x45c[i].m_flags & 1) {
@@ -275,7 +275,7 @@ void cBodypartManager::FUN_0044d970()
 }
 
 // FUNCTION: LEGORACERS2 0x44d9e0
-void cBodypartManager::FUN_0044d9e0()
+void cBodypartManager::ClearHeadCache()
 {
 	for (int i = m_unk0x458 - 1; i >= 0; i--) {
 		if (m_unk0x45c[i].m_flags & 2) {
@@ -465,7 +465,7 @@ void cBodypartManager::FUN_0044e210()
 	int i;
 	int end;
 
-	FUN_0044d970();
+	CacheAllHeadsThatNeedIt();
 	end = m_unk0x460;
 	for (i = end - 9; i < end; i++) {
 		CacheTorso(i, 0, 1);
@@ -499,5 +499,5 @@ void cBodypartManager::FUN_0044e290()
 	for (i = m_unk0x460 - 1, end1 = m_unk0x460 - 9; i >= end1; i--) {
 		CacheTorso(i, 0, 0);
 	}
-	FUN_0044d9e0();
+	ClearHeadCache();
 }

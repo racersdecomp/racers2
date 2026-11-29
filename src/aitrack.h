@@ -99,7 +99,7 @@ public:
 	void ShutDownObject();      // unregister / free the mesh
 	int VTable0x18(float p_time); // development builds: draw the box
 
-	int FUN_004b53a0(float* p_pos); // 1 if the point is inside the box
+	int PointInBox(float* p_pos); // 1 if the point is inside the box
 
 	Vector m_pos;            // 0x58 centre
 	Vector m_size;           // 0x64 full extents

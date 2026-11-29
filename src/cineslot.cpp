@@ -201,7 +201,7 @@ inline void FUN_inline_SetFov(cCineSlotObject* p_object, float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x45cb70
-void cCinematicOperator::FUN_0045cb70(float p_dist)
+void cCinematicOperator::SetZoom(float p_dist)
 {
 	float f = (this->*g_cineFovTable[m_entry.m_unk0x08])(p_dist);
 	if (f < 20.0f) {
@@ -337,7 +337,7 @@ inline void FUN_inline_AimAtTarget(cCinematicOperator* p_op, const Vector& p_fro
 	float dy = v.m_y - p_from.m_y;
 	float dz = v.m_z - p_from.m_z;
 	v.m_z = dz;
-	p_op->FUN_0045cb70(sqrt(dx * dx + dy * dy + dz * dz));
+	p_op->SetZoom(sqrt(dx * dx + dy * dy + dz * dz));
 }
 
 // FUNCTION: LEGORACERS2 0x45ce20
@@ -435,7 +435,7 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 		t = t + t + m_unk0xf8;
 		m_unk0xf8 = t;
 		int unused;
-		m_entry.m_unk0x48->FUN_0045dc70(&pos, t, &unused);
+		m_entry.m_unk0x48->GetDirection(&pos, t, &unused);
 	}
 	else {
 		Vector* p = m_entry.m_unk0x48->GetPoint(m_unk0x80 * m_unk0x78);
@@ -445,7 +445,7 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 	Vector v = m_unk0xac;
 	v -= pos;
 	float distSq = v.FUN_inline_LengthSqZyx();
-	FUN_0045cb70(sqrt(distSq));
+	SetZoom(sqrt(distSq));
 	return TimeCondition(p_dt);
 }
 

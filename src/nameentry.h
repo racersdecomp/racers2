@@ -16,8 +16,8 @@ public:
 	cNameEntry(); // 0x4243b0
 
 	void Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int p_wrap); // build
-	void FUN_00424bb0(int p_row, int p_col);                                            // type a key
-	void FUN_00424c40();                                                                // backspace
+	void AddNameChar(int p_row, int p_col);                                            // type a key
+	void DeleteNameChar();                                                                // backspace
 	void HighlightActiveChars(int p_on);                                                        // highlight the selected key
 	void HighlightUnderString(int p_on);                                                        // highlight the cursor
 	void FUN_004251e0(int* p_out, int* p_row, int* p_col);                              // keyboard keys

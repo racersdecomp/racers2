@@ -113,7 +113,7 @@ struct sTableEntry {
 class cBestTimes {
 public:
 	void FUN_0040af60(int p_a, int p_b, const sTableEntry* p_entry);
-	void FUN_0040af90(int p_a, int p_b, const sTableEntry* p_entry);
+	void SetBestRaceTime(int p_a, int p_b, const sTableEntry* p_entry);
 	sTableEntry* GetBestLapTime(int p_a, int p_b);
 	sTableEntry* FUN_0040afe0(int p_a, int p_b);
 };
@@ -315,14 +315,14 @@ public:
 	void PlayMusic(int p_a, int p_b);
 	void PlayBootVideos();
 	int FUN_0040a540(int p_set, int* p_language);
-	int FUN_0040a600(char** p_path, int p_cd);
+	int GetLR2DirectoryPath(char** p_path, int p_cd);
 	void FUN_0040a760();
 	void FUN_0040a7d0(char* p_path, int p_create);
 	void LoadFoyer();
 	void LoadTrack();
 	void CreateInGameManagers(float p_a, float p_b);
 	void FUN_004092d0();
-	void FUN_00408a10(int p_index, const sViewport& p_viewport, int p_a, int p_flag);
+	void CreateCamera(int p_index, const sViewport& p_viewport, int p_a, int p_flag);
 	void ResetCameraViewports();
 	void DestroyFoyer();
 	void StopMusic(); // does not use this

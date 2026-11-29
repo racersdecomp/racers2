@@ -15,71 +15,71 @@
 // The 16 sequences (a table in the original's data, preceded in .rdata by the sequences themselves,
 // each ended by a record with a negative key; they are laid out in address order).
 // GLOBAL: LEGORACERS2 0x52fb78
-const sComboStep g_cheatSequence0[] = { { 0, 3, 1 }, { 2, 3, 1 }, { 1, 3, 1 }, { 3, 3, 1 }, { 0, 1, 1 }, { 2, 1, 1 }, { 1, 1, 1 }, { 3, 1, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatAwardEverything[] = { { 0, 3, 1 }, { 2, 3, 1 }, { 1, 3, 1 }, { 3, 3, 1 }, { 0, 1, 1 }, { 2, 1, 1 }, { 1, 1, 1 }, { 3, 1, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x52fbe8
-const sComboStep g_cheatSequence1[] = { { 1, 1, 1 }, { 2, 2, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 3, 2, 1 }, { 0, 1, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatUnlockAllTracks[] = { { 1, 1, 1 }, { 2, 2, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 3, 2, 1 }, { 0, 1, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x52fc40
-const sComboStep g_cheatSequence2[] = { { 2, 1, 1 }, { 1, 2, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 0, 2, 1 }, { 3, 1, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatUnlockBonusGames[] = { { 2, 1, 1 }, { 1, 2, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 0, 2, 1 }, { 3, 1, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x52fc98
-const sComboStep g_cheatSequence3[] = { { 3, 1, 1 }, { 0, 1, 1 }, { 2, 3, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { 2, 3, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatAwardCarUpgrades[] = { { 3, 1, 1 }, { 0, 1, 1 }, { 2, 3, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { 2, 3, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x52fcf0
-const sComboStep g_cheatSequence4[] = { { 0, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 0, 1, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatFindAllHiddenGoldenBricks[] = { { 0, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 0, 1, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x52fd90
-const sComboStep g_cheatSequence6[] = { { 0, 2, 1 }, { 1, 2, 1 }, { 0, 2, 1 }, { 1, 2, 1 }, { 2, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatUnlockDino[] = { { 0, 2, 1 }, { 1, 2, 1 }, { 0, 2, 1 }, { 1, 2, 1 }, { 2, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x52fdf0
-const sComboStep g_cheatSequence7[] = { { 0, 2, 1 }, { 1, 2, 1 }, { 0, 2, 1 }, { 1, 2, 1 }, { 3, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatUnlockMars[] = { { 0, 2, 1 }, { 1, 2, 1 }, { 0, 2, 1 }, { 1, 2, 1 }, { 3, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x52fe50
-const sComboStep g_cheatSequence5[] = { { 0, 2, 1 }, { 1, 2, 1 }, { 0, 2, 1 }, { 1, 2, 1 }, { 2, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatUnlockArctic[] = { { 0, 2, 1 }, { 1, 2, 1 }, { 0, 2, 1 }, { 1, 2, 1 }, { 2, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x52feb0
-const sComboStep g_cheatSequence8[] = { { 0, 2, 1 }, { 1, 2, 1 }, { 0, 2, 1 }, { 1, 2, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatUnlockXalax[] = { { 0, 2, 1 }, { 1, 2, 1 }, { 0, 2, 1 }, { 1, 2, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x52ff10
-const sComboStep g_cheatSequence9[] = { { 1, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 2, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatBeMartian[] = { { 1, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 2, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x52ff80
-const sComboStep g_cheatSequence10[] = { { 0, 1, 1 }, { 2, 3, 1 }, { 1, 1, 1 }, { 2, 3, 1 }, { 0, 1, 1 }, { 2, 3, 1 }, { 1, 1, 1 }, { 2, 3, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatTopDown[] = { { 0, 1, 1 }, { 2, 3, 1 }, { 1, 1, 1 }, { 2, 3, 1 }, { 0, 1, 1 }, { 2, 3, 1 }, { 1, 1, 1 }, { 2, 3, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x52fff0
-const sComboStep g_cheatSequence11[] = { { 0, 4, 1 }, { 1, 4, 1 }, { 2, 4, 1 }, { 3, 4, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatMirrorMode[] = { { 0, 4, 1 }, { 1, 4, 1 }, { 2, 4, 1 }, { 3, 4, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x530030
-const sComboStep g_cheatSequence12[] = { { 0, 3, 1 }, { 1, 3, 1 }, { 2, 3, 1 }, { 3, 3, 1 }, { 0, 3, 1 }, { 1, 3, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatWideAngleCam[] = { { 0, 3, 1 }, { 1, 3, 1 }, { 2, 3, 1 }, { 3, 3, 1 }, { 0, 3, 1 }, { 1, 3, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x530088
-const sComboStep g_cheatSequence13[] = { { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatSuperSpeed[] = { { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 1, 1, 1 }, { 0, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { 0, 1, 1 }, { 1, 1, 1 }, { 2, 1, 1 }, { 3, 1, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x530188
-const sComboStep g_cheatSequence14[] = { { 0, 10, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatEnableStreamReplay[] = { { 0, 10, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x5301a0
-const sComboStep g_cheatSequence15[] = { { 1, 10, 1 }, { -1, -1, 0 } };
+const sComboStep LegoCheatEnableStreamStore[] = { { 1, 10, 1 }, { -1, -1, 0 } };
 
 // GLOBAL: LEGORACERS2 0x53ec88
 const sComboStep* g_cheatSequences[16] = {
-	g_cheatSequence0,
-	g_cheatSequence1,
-	g_cheatSequence2,
-	g_cheatSequence3,
-	g_cheatSequence4,
-	g_cheatSequence5,
-	g_cheatSequence6,
-	g_cheatSequence7,
-	g_cheatSequence8,
-	g_cheatSequence9,
-	g_cheatSequence10,
-	g_cheatSequence11,
-	g_cheatSequence12,
-	g_cheatSequence13,
-	g_cheatSequence14,
-	g_cheatSequence15
+	LegoCheatAwardEverything,
+	LegoCheatUnlockAllTracks,
+	LegoCheatUnlockBonusGames,
+	LegoCheatAwardCarUpgrades,
+	LegoCheatFindAllHiddenGoldenBricks,
+	LegoCheatUnlockArctic,
+	LegoCheatUnlockDino,
+	LegoCheatUnlockMars,
+	LegoCheatUnlockXalax,
+	LegoCheatBeMartian,
+	LegoCheatTopDown,
+	LegoCheatMirrorMode,
+	LegoCheatWideAngleCam,
+	LegoCheatSuperSpeed,
+	LegoCheatEnableStreamReplay,
+	LegoCheatEnableStreamStore
 };
 
 // The command line switch tested by cLegoCheatDetector::ActivateCheat. It must directly follow the sequence

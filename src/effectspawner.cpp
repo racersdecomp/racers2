@@ -148,7 +148,7 @@ cExplosionManager::cExplosionManager()
 }
 
 // FUNCTION: LEGORACERS2 0x473210
-void cExplosionManager::FUN_00473210(int p_count, sFxPool* p_pool)
+void cExplosionManager::ReinitialiseElements(int p_count, sFxPool* p_pool)
 {
 	for (int i = 0; i < p_count; i++) {
 		p_pool->FUN_00473b30(i)->VTable0x14();
@@ -251,13 +251,13 @@ void cExplosionManager::Initialise()
 	}
 	else {
 		// Already built: shut every client down again and clear the active list.
-		FUN_00473210(0x20, &m_unk0x0c);
-		FUN_00473210(8, &m_unk0x1c);
-		FUN_00473210(8, &m_unk0x2c);
-		FUN_00473210(0x10, &m_unk0x3c);
-		FUN_00473210(0x20, &m_unk0x4c);
-		FUN_00473210(1, &m_unk0x5c);
-		FUN_00473210(8, &m_unk0x6c);
+		ReinitialiseElements(0x20, &m_unk0x0c);
+		ReinitialiseElements(8, &m_unk0x1c);
+		ReinitialiseElements(8, &m_unk0x2c);
+		ReinitialiseElements(0x10, &m_unk0x3c);
+		ReinitialiseElements(0x20, &m_unk0x4c);
+		ReinitialiseElements(1, &m_unk0x5c);
+		ReinitialiseElements(8, &m_unk0x6c);
 
 		sFxActive* cur = m_unk0x00;
 		sFxActive* end = cur + m_unk0x08;

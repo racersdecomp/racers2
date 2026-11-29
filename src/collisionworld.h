@@ -25,9 +25,9 @@ class scInfoList : public scListPtr {
 public:
 	scInfoList(scNodeBuffer* p_pool);
 
-	int FUN_004f5160(scPartitionerInfo* p_item);    // add, returns the handle (-1 on failure?)
-	int FUN_004f5180(scPartitionerInfo* p_item);    // remove, returns -1
-	scPartitionerInfo* FUN_004f5190(int p_index);   // GetData
+	int AddInfo(scPartitionerInfo* p_item);    // add, returns the handle (-1 on failure?)
+	int Remove(scPartitionerInfo* p_item);    // remove, returns -1
+	scPartitionerInfo* BuildObjectList(int p_index);   // GetData
 	cCollisionObject* FUN_004f51a0(int p_index);      // GetData(p_index)->m_body
 };
 

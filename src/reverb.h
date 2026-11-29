@@ -41,7 +41,7 @@ public:
 
 	void FUN_inline_InitQuad(sObjectDesc* p_desc);
 	int FUN_0043d2d0(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t);
-	int FUN_0043d5d0(const Vector* p_pos);
+	int Contains(const Vector* p_pos);
 
 	Vector m_pos;         // 0x58 centre
 	Vector m_corners[4];  // 0x64
@@ -64,8 +64,8 @@ public:
 		m_gateways[m_numGateways] = p_gateway;
 		m_numGateways++;
 	}
-	int FUN_0043d660(const Vector* p_pos, int p_flag);
-	int FUN_0043d6c0(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t);
+	int Contains(const Vector* p_pos, int p_flag);
+	int IsCrossed(const Vector* p_start, const Vector* p_dir, const Vector* p_end, float* p_t);
 
 	float m_unk0x58;                 // 0x58
 	float m_unk0x5c;                 // 0x5c
@@ -103,7 +103,7 @@ public:
 	void LeaveArea(int p_index, int p_flag);
 	void EnterPauseMode();
 	void FUN_0043dbc0();
-	void FUN_0043dbf0(int p_index, const Vector* p_pos);
+	void CameraHasJumped(int p_index, const Vector* p_pos);
 	void FUN_0043dc30();
 	cReverbArea* GetReverbArea(const Vector* p_pos);
 

@@ -41,7 +41,7 @@ public:
 class cCarAICar : public cObject {
 public:
 	virtual int VTable0x50();           // 0x50
-	virtual void VTable0x54(float p_time); // 0x54: advance the car
+	virtual void DamageChassis(float p_time); // 0x54: advance the car
 	void PinkEffectRepair();                // 0x444960
 
 	cCarAIBody m_body;              // 0x58

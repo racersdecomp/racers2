@@ -131,7 +131,7 @@ public:
 	void Initialise();             // create the text
 	void FUN_00463af0(float p_dt);   // scroll
 	void ShutDown();             // free the text
-	void FUN_00463920(const sVec2* p_pos);
+	void MovePosition(const sVec2* p_pos);
 	void SetFontAndSize(cFont* p_font, float p_scale);
 	void SetText(int p_id, unsigned int p_flags, float p_speed);
 	void RepeatString(const wchar_t* p_text, unsigned int p_flags, float p_speed);

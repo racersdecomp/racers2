@@ -656,7 +656,7 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 }
 
 // FUNCTION: LEGORACERS2 0x4d3e10
-int cOcclusionDeterminer::FUN_004d3e10(int p_x, int p_y)
+int cOcclusionDeterminer::GetGridCluster(int p_x, int p_y)
 {
 	int i;
 	for (i = 0; i < m_invisibleCount; i++) {
@@ -683,7 +683,7 @@ int __cdecl FUN_004d3e60(int p_x, int p_y)
 		}
 	}
 	else {
-		if (g_unk0x67b854->FUN_004d3e10(p_x, p_y) != g_unk0x67b85c) {
+		if (g_unk0x67b854->GetGridCluster(p_x, p_y) != g_unk0x67b85c) {
 			g_unk0x67ba70 = 2.1474836e+09f;
 			return 0;
 		}
@@ -707,7 +707,7 @@ void cOcclusionDeterminer::SetupVisibleGridList(Vector* p_pos)
 		cOcclusionGridInfo* cell = FUN_inline_Cell(0, gx, gy);
 		float top = cell->m_half.m_y + cell->m_centre.m_y;
 		if ((GetTerrainGridVisibility(gx, gy) & 4) == 0) {
-			g_unk0x67b85c = FUN_004d3e10(gx, gy);
+			g_unk0x67b85c = GetGridCluster(gx, gy);
 			for (int corner = 0; corner < 4; corner++) {
 				g_unk0x67ba70 = -2.1474836e+09f;
 				sVec2 d;

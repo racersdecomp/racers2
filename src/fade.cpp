@@ -18,7 +18,7 @@ void cEffectScreenFades::FUN_00478be0()
 }
 
 // FUNCTION: LEGORACERS2 0x478bf0
-void cEffectScreenFades::FUN_00478bf0()
+void cEffectScreenFades::GetOverlay()
 {
 	if (!m_sprite) {
 		sFadeSpriteDesc desc;
@@ -82,13 +82,13 @@ void cEffectScreenFades::ScreenFade(int p_mode, float p_time)
 		m_mode = 0;
 		return;
 	case 1:
-		FUN_00478bf0();
+		GetOverlay();
 		m_sprite->SetVisibility(1);
 		m_sprite->SetAlpha(0xff);
 		m_mode = 0;
 		return;
 	case 2:
-		FUN_00478bf0();
+		GetOverlay();
 		m_sprite->SetVisibility(1);
 		m_sprite->SetAlpha(0xff);
 		m_mode = 2;
@@ -101,7 +101,7 @@ void cEffectScreenFades::ScreenFade(int p_mode, float p_time)
 		m_rate = 1.0f / m_duration;
 		return;
 	case 3:
-		FUN_00478bf0();
+		GetOverlay();
 		m_sprite->SetVisibility(1);
 		m_sprite->SetAlpha(0);
 		m_mode = 3;

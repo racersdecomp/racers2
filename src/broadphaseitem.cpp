@@ -76,7 +76,7 @@ static inline float FUN_inline_BodyRadius(cCollisionObject* p_body)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb6e0
-void scPartitionerInfo::FUN_004fb6e0()
+void scPartitionerInfo::CalculateBoundingSquare()
 {
 	cCollisionObject* o = m_body;
 	m_minX = o->m_placement.m_pos.m_x - FUN_inline_BodyRadius(o);
@@ -89,7 +89,7 @@ void scPartitionerInfo::FUN_004fb6e0()
 void scPartitionerInfo::FUN_004fb710()
 {
 	if (m_index == -1) {
-		FUN_004fb6e0();
+		CalculateBoundingSquare();
 		if (m_type) {
 			m_index = pPartitioner->AddMobile(this);
 		} else {
@@ -115,7 +115,7 @@ void scPartitionerInfo::FUN_004fb740(int* p_flag)
 void scPartitionerInfo::FUN_004fb7a0()
 {
 	if (m_index != -1) {
-		FUN_004fb6e0();
+		CalculateBoundingSquare();
 		if (m_type) {
 			pPartitioner->FUN_004f5340(this);
 		} else {

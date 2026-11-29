@@ -20,7 +20,7 @@ static const float c_pi = 3.1415927f;
 // The unit starts with the maths.h 2 pi initialiser (0x4bd5d0/0x4bd5e0, DOUBLE_PI at 0x67a3cc).
 
 // FUNCTION: LEGORACERS2 0x4bd5f0
-void cRenderGroupCache::FUN_004bd5f0(int p_tableSize, int p_capacity, int p_shift, int p_unk0x10)
+void cRenderGroupCache::Initialise(int p_tableSize, int p_capacity, int p_shift, int p_unk0x10)
 {
 	m_capacity = p_capacity;
 	m_tableSize = p_tableSize;
@@ -41,7 +41,7 @@ void cRenderGroupCache::FUN_004bd5f0(int p_tableSize, int p_capacity, int p_shif
 }
 
 // FUNCTION: LEGORACERS2 0x4bd6d0
-void cRenderGroupCache::FUN_004bd6d0()
+void cRenderGroupCache::Shutdown()
 {
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_lookup);
@@ -502,9 +502,9 @@ int cRenderer::InitialiseGeneric()
 	m_unk0x90 = 0;
 
 	cRenderGroupCache* caches = (cRenderGroupCache*) ((char*) this + 4);
-	caches->FUN_004bd5f0(0x800, 3000, 2, 0);
-	((cRenderGroupCache*) ((char*) this + 0x2c))->FUN_004bd5f0(0x321, 0x200, 0, 1);
-	((cRenderGroupCache*) ((char*) this + 0x54))->FUN_004bd5f0(2, 0x100, 0, 0);
+	caches->Initialise(0x800, 3000, 2, 0);
+	((cRenderGroupCache*) ((char*) this + 0x2c))->Initialise(0x321, 0x200, 0, 1);
+	((cRenderGroupCache*) ((char*) this + 0x54))->Initialise(2, 0x100, 0, 0);
 	m_unk0x7c = (cUnk0x549dfcSub*) ((char*) this + 4);
 	m_unk0x80 = (cUnk0x549dfcSub*) ((char*) this + 0x2c);
 	m_unk0x84 = (cUnk0x549dfcSub*) ((char*) this + 0x54);
@@ -573,9 +573,9 @@ void cRenderer::FUN_004be330()
 		operator delete(list);
 	}
 
-	((cRenderGroupCache*) ((char*) this + 0x54))->FUN_004bd6d0();
-	((cRenderGroupCache*) ((char*) this + 0x2c))->FUN_004bd6d0();
-	((cRenderGroupCache*) ((char*) this + 4))->FUN_004bd6d0();
+	((cRenderGroupCache*) ((char*) this + 0x54))->Shutdown();
+	((cRenderGroupCache*) ((char*) this + 0x2c))->Shutdown();
+	((cRenderGroupCache*) ((char*) this + 4))->Shutdown();
 	mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_unk0xa8);
 	mm = cMemorySystem::GetMemorySys();

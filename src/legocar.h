@@ -196,9 +196,9 @@ public:
 	void FatalIfInitialised();
 	void ShutDownObject();
 	void FUN_00445240(cLegoShellBrick** p_bricks, int p_count);
-	void FUN_004452e0();
+	void FatalIfShutdown();
 	void FUN_004452f0(cLegoCar* p_car);
-	void FUN_004453f0();
+	void DeleteBricks();
 	void DetachBrick(int p_index);
 	void AttachBrick(int p_index, cLegoShellBrick* p_brick);
 	void SetShellSize();
@@ -235,7 +235,7 @@ public:
 	virtual int VTable0x34(sContact* p_contact); // slot 13: 0x444d30
 	virtual void Body0x3c(int p_a, int p_b);     // slot 15: 0x444a00, collision callback
 	virtual void VTable0x4c();                   // slot 19: 0x4449a0
-	void VTable0x54(float p_value);   // 0x4449e0
+	void DamageChassis(float p_value);   // 0x4449e0
 	int VTable0x50(); // 0x440950
 
 	void StoreSubFrameState(int p_pos, int p_rot); // slot 1: 0x4436e0
@@ -243,11 +243,11 @@ public:
 	int VTable0x20(); // slot 8: 0x4431a0
 	void VTable0x3c(const String24* p_name, void* p_data); // slot 15: 0x4439f0 (cObject's event slot)
 	void ManageTextureAnimation(int p_a, cRenderObject* p_model);
-	void FUN_004447d0(); // slot 0x34 of the object at 0x284 (original 0x4447d0)
+	void PutWheelsBackOn(); // slot 0x34 of the object at 0x284 (original 0x4447d0)
 	void FUN_004447e0(); // slot 0x34 of the object at 0x288 (original 0x4447e0)
 	void SpeedBoost(float p_a);
-	void FUN_00443830(Vector* p_out);
-	void FUN_004438b0(Vector* p_out);
+	void GetBackWheelPos(Vector* p_out);
+	void GetBackWheelOffset(Vector* p_out);
 	void CalcWheeliePosOffset(Vector* p_out, Quaternion* p_rot);
 	int VTable0x44(int p_a, int p_b); // slot 17: 0x443c00
 	void DisableCar();

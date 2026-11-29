@@ -377,7 +377,7 @@ void cLightningThread::FUN_004fd400()
 }
 
 // FUNCTION: LEGORACERS2 0x4fd580
-void cLightningThread::FUN_004fd580()
+void cLightningThread::Render()
 {
 	if (gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&m_unk0x7a8, m_unk0x7b4)) {
 		FUN_004fd400();
@@ -387,7 +387,7 @@ void cLightningThread::FUN_004fd580()
 }
 
 // FUNCTION: LEGORACERS2 0x4fd600
-void cLightningThread::FUN_004fd600()
+void cLightningThread::Shutdown()
 {
 	cRenderGroup* mesh = m_unk0x7c8;
 	if (mesh) {
@@ -535,7 +535,7 @@ void cLightning::VTable0x34(int p_a)
 	int i = 0;
 	if (0 < m_desc.m_numBolts) {
 		do {
-			m_unk0x058[i].FUN_004fd580();
+			m_unk0x058[i].Render();
 			i++;
 		} while (i < m_desc.m_numBolts);
 	}
@@ -545,7 +545,7 @@ void cLightning::VTable0x34(int p_a)
 void cLightning::ShutDownObject()
 {
 	for (int i = m_desc.m_numBolts - 1; i >= 0; i--) {
-		m_unk0x058[i].FUN_004fd600();
+		m_unk0x058[i].Shutdown();
 	}
 
 	if (m_unk0x20b8[1]) {

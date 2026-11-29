@@ -105,10 +105,10 @@ public:
 	void UpdateCameras(float p_dt);
 	void SetUpMiniFig();
 	void SetUpLights();
-	void FUN_00467e50();
+	void DestroyWheelModels();
 	int FUN_00467ea0(int p_index);
 	void FUN_00467eb0();
-	void FUN_00467f50();
+	void DestroyPreBuiltCars();
 	void FUN_00467f80(int p_slot);
 	void End();
 	void Destroy();
