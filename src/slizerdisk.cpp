@@ -367,6 +367,12 @@ inline Vector FUN_inline_SdCross(const Vector& p_a, const Vector& p_b)
 	return r;
 }
 
+// Sets column p_col of a rotation matrix from a vector.
+inline void FUN_inline_SdSetColumn(Matrix& p_m, int p_col, const Vector& p_v)
+{
+	p_m.FUN_inline_SetColumn(p_col, p_v.m_x, p_v.m_y, p_v.m_z);
+}
+
 // FUNCTION: LEGORACERS2 0x48c060
 int cWeaponSlizer::VTable0x18(float p_time)
 {
@@ -397,10 +403,9 @@ int cWeaponSlizer::VTable0x18(float p_time)
 		w.m_y = s * dir->m_z - c * dir->m_x;
 		w.FUN_004a4c80();
 		Matrix mat;
-		Vector up = FUN_inline_SdCross(w, *dir);
 		mat.FUN_inline_SetColumn(0, w.m_x, w.m_y, w.m_z);
 		mat.FUN_inline_SetColumn(1, dir->m_x, dir->m_y, dir->m_z);
-		mat.FUN_inline_SetColumn(2, up.m_x, up.m_y, up.m_z);
+		FUN_inline_SdSetColumn(mat, 2, FUN_inline_SdCross(w, *dir));
 		Quaternion rot;
 		rot.FUN_004a55f0(mat);
 		cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);

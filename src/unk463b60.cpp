@@ -407,9 +407,6 @@ void cCharacterBuilderManager::Begin(int p_player)
 	m_unk0x27ac = 1;
 }
 
-// GLOBAL: LEGORACERS2 0x532740
-static const float k_unk0x532740 = 0.338f;
-
 // GLOBAL: LEGORACERS2 0x532750
 static const float k_unk0x532750 = 0.58f;
 
@@ -584,15 +581,6 @@ void cCharacterBuilderManager::ReturnLights()
 	}
 }
 
-// GLOBAL: LEGORACERS2 0x53273c
-static const float k_unk0x53273c = 0.055f;
-
-// GLOBAL: LEGORACERS2 0x532744
-static const float k_unk0x532744 = 0.34f;
-
-// GLOBAL: LEGORACERS2 0x532748
-static const float k_unk0x532748 = 0.634f;
-
 // Rounds with the FPU's rounding mode (hand-written fistp, hence the ebp frames).
 static inline int FUN_inline_Round(float p_f)
 {
@@ -607,13 +595,13 @@ void cCharacterBuilderManager::SetUpCamera()
 {
 	m_unk0x2728 = FUN_inline_Unk554470()->GetCamera3D(&m_unk0x2724);
 	sDisplayOptions* d = gpDisplayChars;
+	// The four factors are literals: a named constant global would be loaded first (fx4 FX-N3).
 	float fw = (float) d->m_width;
-	float fwc = fw; // match-only: copy read by the x line (ilsolve copy + ilmap, deep17)
-	float fh;
-	int h = FUN_inline_Round((fh = (float) d->m_height) * k_unk0x532748);
-	int w = FUN_inline_Round(fw * k_unk0x532744);
-	int y = FUN_inline_Round(fh * k_unk0x532740);
-	int x = FUN_inline_Round(fwc * k_unk0x53273c);
+	float fh = (float) d->m_height;
+	int h = FUN_inline_Round(fh * 0.634f);
+	int w = FUN_inline_Round(fw * 0.34f);
+	int y = FUN_inline_Round(fh * 0.338f);
+	int x = FUN_inline_Round(fw * 0.055f);
 	((cUnk0x4ba810*) m_unk0x2724)->SetDimensions(sUnk0x4ba810Rect(x, y, w, h));
 	((cUnk0x4ba810*) m_unk0x2724)->m_fov = 47.5f;
 	((cUnk0x4ba810*) m_unk0x2724)->SetCameraActive();
@@ -730,8 +718,8 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 		uv1[0] = 1.0f - d * 4.0f;
 		size[0] = uv1[0] * 0.25f;
 	}
-	if (pos[1] < k_unk0x532740) {
-		float d = k_unk0x532740 - pos[1];
+	if (pos[1] < 0.338f) {
+		float d = 0.338f - pos[1];
 		if (d > height) {
 			p_sprite->SetVisibility(0);
 			return;

@@ -17,3 +17,12 @@ if(LR2_OPT_OVERRIDE)
 else()
   set(LR2_OPT "${LR2_GAME_COPT}")
 endif()
+
+# Game units the original built WITHOUT /Gy (sib3, 2026-11-29, MEASURED): their out-of-line functions are not COMDATs,
+# so LINK's ICF cannot fold them with an identical extern body elsewhere. Evidence: the original keeps these identical
+# pairs apart, and building the listed units with "/Ox /Gf" (= /O2 minus /Gy) reproduces that (5761 -> 5767 exact):
+# 0x5084b0 sGridCell ctor vs 0x40b840 (collisiongrid), 0x4f2590 vs 0x4ab600 (commentaryplayer), 0x4f9100 scShape ctor
+# vs 0x4a1ed0 (hullgeom). Counter-evidence rule: a unit whose original shares ONE out-of-line function between two
+# extern members (two vtable slots -> one address) had /Gy (unk53648c.cpp: its vtable drops 46 -> 38 without /Gy).
+# Only CMakeLists.txt (the reccmp exe) applies the list; the hook DLL builds everything with LR2_OPT.
+set(LR2_NOGY_SOURCES "collisiongrid.cpp;commentaryplayer.cpp;hullgeom.cpp")
