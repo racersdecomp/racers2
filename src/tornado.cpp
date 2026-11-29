@@ -553,7 +553,8 @@ void cWeaponNemesis::Render()
 			Matrix mat;
 			mat.FUN_004a4d30(((cTorKart*) m_unk0x190)->VTable0x58());
 			off.FUN_004a4e00(mat);
-			base.m_x = off.m_x + base.m_x;
+			float ox = off.m_x; // match-only: off.x is loaded first (ilsolve name edit)
+			base.m_x = ox + base.m_x;
 			base.m_y = base.m_y + off.m_y;
 			base.m_z = base.m_z + off.m_z;
 			pos = base;
@@ -561,11 +562,8 @@ void cWeaponNemesis::Render()
 		else {
 			pos = *GetPos();
 		}
-		// GLOBAL: LEGORACERS2 0x575268
 		static sTorCentres WhorlCentreLevels;
-		// GLOBAL: LEGORACERS2 0x574a28
 		static sTorRings WhorlPoints;
-		// GLOBAL: LEGORACERS2 0x5744e0
 		static sTorWhisps CirclePoints;
 		float ratio = m_unk0x1a4 / g_unk0x533844;
 		if (ratio > 1.0f) {
@@ -634,7 +632,8 @@ void cWeaponNemesis::Render()
 				*(Vector*) &q->m_v[1] = WhorlPoints.m_p[k][next];
 				*(Vector*) &q->m_v[3] = WhorlPoints.m_p[k + 1][next];
 				q->m_texture = m_unk0x32dc[(m_unk0x1b0 + j) % 16];
-				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, quad, 100);
+				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
+				view->m_unk0x7c->VTable0x00(3, 0, quad, 100);
 				quad++;
 			}
 		}
@@ -647,7 +646,8 @@ void cWeaponNemesis::Render()
 				*(Vector*) &q->m_v[1] = b[2];
 				*(Vector*) &q->m_v[2] = b[1];
 				*(Vector*) &q->m_v[3] = b[3];
-				FUN_inline_EffectView()->m_unk0x7c->VTable0x00(3, 0, quad, 100);
+				cUnk0x549dfcEffectView* view = FUN_inline_EffectView();
+				view->m_unk0x7c->VTable0x00(3, 0, quad, 100);
 				quad++;
 				b += 2;
 			}
