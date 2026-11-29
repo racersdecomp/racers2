@@ -119,8 +119,9 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 
 	sNodeEntry* e = g_unk0x6fe000.m_cur;
 	while (g_unk0x6fe000.m_head != g_unk0x6fe000.m_tail) {
-		if (m_unk0x00[e->m_node] == 0) {
-			FUN_inline_AddLeaf(&m_unk0x00[e->m_node + 1], &g_unk0x6fdfd8);
+		unsigned short node = e->m_node;
+		if (m_unk0x00[node] == 0) {
+			FUN_inline_AddLeaf(&m_unk0x00[node + 1], &g_unk0x6fdfd8);
 		}
 		else {
 			if ((g_unk0x6fe000.m_tail - g_unk0x6fe000.m_head) + 8 > 0x100) {
@@ -128,9 +129,9 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 			}
 
 			Vector* pos = &e->m_pos;
+			unsigned short* child = &m_unk0x00[node + 1];
 			int scale = e->m_scale << 1;
-			unsigned int mask = m_unk0x00[e->m_node];
-			unsigned short* child = &m_unk0x00[e->m_node + 1];
+			unsigned int mask = m_unk0x00[node];
 			Vector* corner = m_unk0x30;
 			Vector half;
 			float step = 1.0f / (float) scale;
@@ -146,7 +147,7 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 					o->m_z = step * corner->m_z + o->m_z;
 					if (RayCubeIntersect((float*) p_a, (float*) p_b, &tmax, &o->m_x, &half.m_x)) {
 						out->m_scale = (unsigned short) scale;
-						out->m_node = *child + e->m_node;
+						out->m_node = *child + node;
 						out = FUN_inline_Advance(&g_unk0x6fe000);
 					}
 
