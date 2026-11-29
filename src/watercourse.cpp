@@ -522,22 +522,21 @@ void cWaterCourse::GetBezierPoint(sWaterCourseDesc* p_desc, Vector* p_pos, float
 	zero.m_x = 0.0f;
 	zero.m_y = 0.0f;
 	zero.m_z = 0.0f;
-	int i = 0;
 	*p_pos = zero;
 	*p_width = 0.0f;
-	if (0 < n + 1) {
-		float omt = 1.0f - p_t;
-		do {
-			float binomial = FUN_0050d860(n) / FUN_0050d860(i) / FUN_0050d860(n - i);
-			float w = binomial * (float) pow(p_t, i);
-			w *= (float) pow(omt, n - i);
-			p_pos->m_x = w * p_desc->m_points[i].m_x + p_pos->m_x;
-			p_pos->m_y = w * p_desc->m_points[i].m_y + p_pos->m_y;
-			p_pos->m_z = w * p_desc->m_points[i].m_z + p_pos->m_z;
-			*p_width = w * p_desc->m_points[i].m_width + *p_width;
-			// Indexed, not a cursor: c2 strength-reduces m_points[i] to a cursor biased one element ahead.
-			i++;
-		} while (i < n + 1);
+	// The counter starts after the two stores, and the binomial is one local divided in place (not one expression):
+	// both decide the frame (the counter's float copy below the locals, the binomial in a dead parameter's slot).
+	for (int i = 0; i < n + 1; i++) {
+		float binomial = FUN_0050d860(n);
+		binomial /= FUN_0050d860(i);
+		binomial /= FUN_0050d860(n - i);
+		float w = binomial * (float) pow(p_t, i);
+		w *= (float) pow(1.0f - p_t, n - i);
+		// Indexed, not a cursor: c2 strength-reduces m_points[i] to a cursor biased one element ahead.
+		p_pos->m_x = w * p_desc->m_points[i].m_x + p_pos->m_x;
+		p_pos->m_y = w * p_desc->m_points[i].m_y + p_pos->m_y;
+		p_pos->m_z = w * p_desc->m_points[i].m_z + p_pos->m_z;
+		*p_width = w * p_desc->m_points[i].m_width + *p_width;
 	}
 }
 
