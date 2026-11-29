@@ -683,7 +683,7 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 			}
 
 			base[slot] = replacement;
-			const wchar_t* newName = GetUnicodeStringFromMapping(type, &replacement);
+			const wchar_t* newName = GetUnicodeStringFromMapping(m_config.m_mode, &replacement);
 			if (newName != 0) {
 				m_binds[m_editing]->FUN_004b3980(newName, 0xd, 0);
 			}

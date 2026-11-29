@@ -1270,7 +1270,7 @@ void cTerrain2::CreateMipEdges()
 		int level = width + height;
 		int perTile = level * 2;
 		unsigned short* edges =
-			(unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(m_tileCount * perTile * 2, "Terrain Edge Mip Data");
+			(unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(m_tileCount * (level * 2) * 2, "Terrain Edge Mip Data");
 		int tileIndex = 0;
 		for (int x = 0; x < m_tilesX; x++) {
 			for (int y = 0; y < m_tilesY; y++, tileIndex++) {

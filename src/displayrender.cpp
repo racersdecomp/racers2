@@ -1311,7 +1311,7 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 				source->VTable0x90(set, &uv.m_u);
 				source->VTable0x50();
 			}
-			p_call->m_source->VTable0x08(1);
+			source->VTable0x08(1);
 		}
 	}
 }
