@@ -148,6 +148,7 @@ def main():
     ap.add_argument('--all', action='store_true', help='also list callees already thiscall / READS')
     ap.add_argument('--callee', help='only this callee')
     ap.add_argument('--window', type=int, default=8)
+    ap.add_argument('--loose', action='store_true', help='non-thiscall callees entered with ecx loaded across jumps')
     ap.add_argument('--reverse', action='store_true',
                     help='fake members: our thiscall callees the original calls without loading ecx')
     ap.add_argument('--ps2members', action='store_true',
@@ -204,6 +205,23 @@ def main():
 
     if a.ps2members:
         ps2_member_mode(a, d, funcs, rec, ours, ps2, sites)
+        return
+    if a.loose:
+        # every non-thiscall callee whose original call sites have ecx loaded (across jumps) and unread
+        sizes = dict(funcs)
+        for t, ss in sorted(sites.items()):
+            e = rec.get(t)
+            if not e or not e.get('recomp') or not (0x401000 <= t < 0x51a000):
+                continue
+            conv = conv_of(ours.get(int(e['recomp'], 16), ''))
+            if conv == 'thiscall' or callee_ecx(d, t) == 'READS':
+                continue
+            for c, site, _, _ in ss:
+                st, ra = ecx_at(d, c, site)
+                if st.startswith('dead') or st == '?' or ra:
+                    continue
+                m = rec[c]['matching'] * 100 if c in rec else 0
+                print(f'{t:#x} {e["name"]} conv={conv} <- {c:#x}@{site:#x}({m:.2f}%) ecx={st} ps2={ps2.get(t, ("", ""))[0]}')
         return
     if a.reverse:
         # fake members: we declare thiscall, the original callee ignores ecx and its callers never load it
