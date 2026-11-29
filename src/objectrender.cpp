@@ -347,7 +347,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 					}
 
 					if (category == 2) {
-						((cSkyBox*) g_objectList[j])->FUN_004e9390((int) &camera->m_pos);
+						((cSkyBox*) g_objectList[j])->FUN_004e9390(camera->m_pos);
 					}
 				}
 
