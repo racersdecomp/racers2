@@ -790,8 +790,8 @@ float cSpline::GetPointAtDistance(Vector* p_out, float p_distance, int* p_index)
 		error = dist - got;
 		float next;
 		if (iteration < 2) {
-			next = error * invLength + t;
 			older = t;
+			next = error * invLength + t;
 		}
 		else {
 			if (error == previous) {

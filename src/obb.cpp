@@ -583,7 +583,8 @@ int scOBox::Intersect(scOBox* p_other)
 		FUN_00505370((float*) n, (float*) &pA);
 		p_other->FUN_005054d0((float*) n, (float*) &pB);
 		Vector* ea = &p_other->m_axis[ia];
-		float cx = ea->m_y * n->m_x - ea->m_x * n->m_y;
+		float eay = ea->m_y;
+		float cx = eay * n->m_x - ea->m_x * n->m_y;
 		float cy = n->m_y * ea->m_z - ea->m_y * n->m_z;
 		float cz = ea->m_x * n->m_z - ea->m_z * n->m_x;
 		int ib = k - ia * 3;

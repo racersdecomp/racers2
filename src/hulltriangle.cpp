@@ -749,7 +749,8 @@ int scTriangle::FUN_0050c410(void* p_a, scColl& p_coll)
 			}
 
 			sHullVertex tmp;
-			tmp.FUN_0050c9b0(vb, va, (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + (cr.m_z * vb->m_unk0x00.m_z + cr.m_y * vb->m_unk0x00.m_y))) / denom);
+			float cry = cr.m_y;
+			tmp.FUN_0050c9b0(vb, va, (cornerDot - (cr.m_x * vb->m_unk0x00.m_x + (cr.m_z * vb->m_unk0x00.m_z + cry * vb->m_unk0x00.m_y))) / denom);
 			rec->m_unk0x00 = tmp.m_unk0x00;
 			return 1;
 		}

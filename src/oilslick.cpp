@@ -210,8 +210,8 @@ int cWeaponOilslick::FUN_00488d90()
 	}
 
 	u.m_z = -(n.m_x * f);
-	u.m_x = f * n.m_z - hit.m_z * n.m_y;
 	u.m_y = n.m_x * hit.m_z;
+	u.m_x = f * n.m_z - hit.m_z * n.m_y;
 	w.FUN_inline_Cross(n, u);
 	w *= k_unk0x533918;
 	u *= k_unk0x533918;
