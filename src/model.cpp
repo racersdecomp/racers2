@@ -802,8 +802,11 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 		m_resources.FUN_004a9830(i, id);
 	}
 
-	// The listing tests jb past the reads: the read block is the then-arm (score -0.13, kept).
-	if (m_magic >= 0x314c444d) {
+	// Old-format files default the geometry tag; the default is the then-arm (ilsolve `else` edit, res13: 86.31 -> 86.50).
+	if (m_magic < 0x314c444d) {
+		geoTag = 0x304f4547;
+	}
+	else {
 		file->FUN_004a2290(&geoTag, 4, 1);
 		file->FUN_004a2290(&chunkSize, 4, 1);
 		if (geoTag == 0x30473250) {
@@ -816,9 +819,6 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 			file->FUN_004a2290(&geoTag, 4, 1);
 			file->FUN_004a2290(&chunkSize, 4, 1);
 		}
-	}
-	else {
-		geoTag = 0x304f4547;
 	}
 
 	if (geoTag == 0x304f4547 ||geoTag == 0x314f4547) {
