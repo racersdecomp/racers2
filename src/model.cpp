@@ -765,7 +765,8 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 	file->FUN_004a2290(bitmaps, numBitmaps * 0x108, 1);
 
 	for (bitmapIndex = 0; bitmapIndex < numBitmaps; bitmapIndex++) {
-		if (g_renderer->VTable0x78(bitmaps[bitmapIndex].m_type) == 1) {
+		cRenderer* renderer = g_renderer;
+		if (renderer->VTable0x78(bitmaps[bitmapIndex].m_type) == 1) {
 			if (bitmaps[bitmapIndex].m_shared == bitmapIndex) {
 				indices[bitmapIndex] = g_renderer->LoadTexture(bitmaps[bitmapIndex].m_name, bitmaps[bitmapIndex].m_type, -1, 1, 1);
 			}
