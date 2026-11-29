@@ -604,9 +604,9 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	// one vector for the facing column, the right column and the offset to the node (orig [esp+0x20])
 	Vector axis;
 	Matrix* matrix = m_unk0x58->m_body.VTable0x18();
-	axis.m_x = FUN_inline_MGet(matrix, 0, 2);
 	axis.m_y = FUN_inline_MGet(matrix, 1, 2);
 	axis.m_z = FUN_inline_MGet(matrix, 2, 2);
+	axis.m_x = FUN_inline_MGet(matrix, 0, 2); // x last: the original reads the column bottom-up
 	if (target.FUN_inline_LengthSqXzy() < 0.001f) {
 		target = sVec3C(0.0f, 0.0f, 1.0f);
 	}

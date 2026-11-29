@@ -373,7 +373,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			float hy = ext.m_y + 4.0f;
 			ext.m_z += 2.0f;
 			m_centre = min;
-			m_radius = sqrt(hy * hy + (hx * hx + ext.m_z * ext.m_z));
+			m_radius = sqrt((ext.m_y + 4.0f) * hy + (hx * hx + ext.m_z * ext.m_z)); // match-only: second hy read as the expression
 			m_centre += max;
 			vertices->VTable0x08(0);
 		}
