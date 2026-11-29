@@ -40,3 +40,36 @@ if(DEFINED ENV{LR2_NOGY})
   endif()
   message(STATUS "LR2_NOGY override: no /Gy for [${LR2_NOGY_SOURCES}]")
 endif()
+
+# Extra cl options per game unit (flg1, 2026-11-29): entries "<source name>:<option>[,<option>...]", appended after
+# the config flags (a later cl option overrides the /O2 default). Applied by CMakeLists.txt (the reccmp exe) and
+# hook/CMakeLists.txt (runtime-test DLL). Evidence per entry: notes/workers/flg1.md.
+# textparse.cpp (PS2 "Ascii Parser.cpp") /Ow: 0x45de20 84.55 -> 92.73, the only function of the tree that moves
+# (full build, 5790 functions); /Op, /Oa, /Ob2 do not give it (flg1 scan of 137 units).
+set(LR2_UNIT_OPTS "textparse.cpp:/Ow")
+# Experiments: the environment variable LR2_UNITOPTS replaces the list for one configure ("none" = empty).
+if(DEFINED ENV{LR2_UNITOPTS})
+  if("$ENV{LR2_UNITOPTS}" STREQUAL "none")
+    set(LR2_UNIT_OPTS "")
+  else()
+    set(LR2_UNIT_OPTS "$ENV{LR2_UNITOPTS}")
+  endif()
+  message(STATUS "LR2_UNITOPTS override: [${LR2_UNIT_OPTS}]")
+endif()
+# lr2_apply_unit_opts(<target>): adds each entry's options to the target's sources of that name.
+function(lr2_apply_unit_opts tgt)
+  get_target_property(srcs ${tgt} SOURCES)
+  foreach(e ${LR2_UNIT_OPTS})
+    string(FIND "${e}" ":" p)
+    string(SUBSTRING "${e}" 0 ${p} unit)
+    math(EXPR p "${p} + 1")
+    string(SUBSTRING "${e}" ${p} -1 opts)
+    string(REPLACE "," ";" opts "${opts}")
+    foreach(f ${srcs})
+      get_filename_component(n "${f}" NAME)
+      if(n STREQUAL unit)
+        set_property(SOURCE "${f}" APPEND PROPERTY COMPILE_OPTIONS ${opts})
+      endif()
+    endforeach()
+  endforeach()
+endfunction()
