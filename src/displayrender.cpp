@@ -2387,10 +2387,9 @@ void cDisplay::VTable0x140(sPrimitive* p_prim)
 		FUN_inline_TexSet()->m_entries[0].m_index = prim2->m_texture0;
 		FUN_inline_TexSet()->m_entries[1].m_index = prim2->m_texture1;
 		FUN_inline_TexSet()->m_entries[1].m_id = prim2->m_unk0x10;
-		pass = 1;
-		while (m_materialList.FUN_004e1e20(FUN_inline_TexSet()->FUN_inline_Set(), pass - 1) == 1) {
+		pass = 0;
+		while (m_materialList.FUN_004e1e20(FUN_inline_TexSet()->FUN_inline_Set(), pass++) == 1) {
 			m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sScreenVertex2));
-			pass++;
 		}
 		break;
 	}
