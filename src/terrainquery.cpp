@@ -73,43 +73,42 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, float* p_out)
 	float x1 = x0 + m_scaleX;
 	float z0 = ((float) p_z - m_unk0x168) * m_scaleZ;
 	float z1 = z0 + m_scaleZ;
-	sTerrainPoint* p00;
-	sTerrainPoint* p01;
-	sTerrainPoint* p10;
-	sTerrainPoint* p11;
+	// The four corners as ONE local array: elements 0, 2 and 3 live in registers, element 1 in its own slot;
+	// the frame keeps all 16 bytes (rule AGG-FRAME).
+	sTerrainPoint* p[4];
 
 	if (tile == 0) {
-		p00 = GetHeightmapPoint(p_x, p_z);
-		p01 = GetHeightmapPoint(p_x, p_z + 1);
-		p10 = GetHeightmapPoint(p_x + 1, p_z);
-		p11 = GetHeightmapPoint(p_x + 1, p_z + 1);
+		p[0] = GetHeightmapPoint(p_x, p_z);
+		p[1] = GetHeightmapPoint(p_x, p_z + 1);
+		p[2] = GetHeightmapPoint(p_x + 1, p_z);
+		p[3] = GetHeightmapPoint(p_x + 1, p_z + 1);
 	} else {
 		sMapGrid* mip = &tile->m_mip[0];
 		p_x = p_x - tile->m_originX;
 		p_z = p_z - tile->m_originY;
 		mip->SetMipEdges(&g_unk0x67a688);
-		p00 = FUN_inline_MipPoint(mip, p_x, p_z);
-		p01 = FUN_inline_MipPoint(mip, p_x, p_z + 1);
-		p10 = FUN_inline_MipPoint(mip, p_x + 1, p_z);
-		p11 = FUN_inline_MipPoint(mip, p_x + 1, p_z + 1);
+		p[0] = FUN_inline_MipPoint(mip, p_x, p_z);
+		p[1] = FUN_inline_MipPoint(mip, p_x, p_z + 1);
+		p[2] = FUN_inline_MipPoint(mip, p_x + 1, p_z);
+		p[3] = FUN_inline_MipPoint(mip, p_x + 1, p_z + 1);
 	}
 
 	p_out[0] = x0;
 	p_out[2] = z0;
-	p_out[1] = (float) p00->m_height * m_scaleY;
+	p_out[1] = (float) p[0]->m_height * m_scaleY;
 	p_out += 3;
 	p_out[0] = x0;
 	p_out[2] = z1;
-	p_out[1] = (float) p01->m_height * m_scaleY;
+	p_out[1] = (float) p[1]->m_height * m_scaleY;
 	p_out += 3;
 	p_out[0] = x1;
 	p_out[2] = z0;
-	p_out[1] = (float) p10->m_height * m_scaleY;
+	p_out[1] = (float) p[2]->m_height * m_scaleY;
 	p_out += 3;
 	p_out[0] = x1;
 	p_out[2] = z1;
-	p_out[1] = (float) p11->m_height * m_scaleY;
-	return !(p11->m_flags & 1);
+	p_out[1] = (float) p[3]->m_height * m_scaleY;
+	return !(p[3]->m_flags & 1);
 }
 
 // The terrain's lowest corner.

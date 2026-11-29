@@ -212,7 +212,8 @@ void cCarAIObject::VTable0x50()
 		m_unk0x68 = (sCarAITrack*) AT(int, m_unk0x60, 0x5c);
 		m_unk0x6c = 0;
 	}
-	float f = k_unk0x5320a0 * 0.5f;
+	float f = k_unk0x5320a0;
+	f *= 0.5f;
 	float v = f * FUN_inline_AIGame()->m_unk0x20; // loaded before the 0x320 store in the listing
 	m_unk0x320 = 10000.0f;
 	m_unk0x2e0 = 0.0f;
@@ -223,13 +224,13 @@ void cCarAIObject::VTable0x50()
 	m_unk0x2c8 = 0;
 	m_unk0x278 = sVec3C(0.0f, 0.0f, 1.0f);
 	F(int, 0x1f8) = m_unk0x2a8;
-	m_unk0x2c0 = 10000.0f;
 	m_unk0x2b0 = 1;
 	F(int, 0x2ac) = 0;
-	m_unk0x2ec = sVec3C(0.0f, 0.0f, 0.0f);
 	m_unk0x2cc = 0.0f;
+	m_unk0x2ec = sVec3C(0.0f, 0.0f, 0.0f);
 	m_unk0x26c = 1;
 	m_unk0x2a4 = 1;
+	m_unk0x2c0 = 10000.0f;
 	F(float, 0x2d8) = 0.0f;
 	m_unk0x2c4 = 0.0f;
 	F(int, 0x2dc) = 0;

@@ -1960,6 +1960,9 @@ void cTexture::FUN_004dbfb0(int p_index)
 // FUNCTION: LEGORACERS2 0x4dc000
 int cDisplay::FUN_004dc000()
 {
+	// Restored-buffer counters, never read. c2 keeps a never-read counter's increment in every loop but the LAST
+	// one that bumps it (rule DEAD-IV-KEEP), so the original's kept `inc` in the first vertex / index buffer pass
+	// means the second passes counted too.
 	int a = 0;
 	int b = 0;
 	int i;
@@ -1987,22 +1990,22 @@ int cDisplay::FUN_004dc000()
 			a++;
 		}
 	}
-	for (a = 0; a < 5000; a++) {
-		if ((m_indexBuffers[a].m_flagsRaw & 1) && (m_indexBuffers[a].m_flagsRaw & 0x10) == 0x10) {
-			if (!m_indexBuffers[a].FUN_004e9ef0()) {
+	for (i = 0; i < 5000; i++) {
+		if ((m_indexBuffers[i].m_flagsRaw & 1) && (m_indexBuffers[i].m_flagsRaw & 0x10) == 0x10) {
+			if (!m_indexBuffers[i].FUN_004e9ef0()) {
 				return 0;
 			}
-			m_indexBuffers[a].FUN_004e9f40();
-			m_indexBuffers[a].m_flagsRaw = ((m_indexBuffers[a].m_flagsRaw & 2) << 1) | (m_indexBuffers[a].m_flagsRaw & 0xfffffffb);
+			m_indexBuffers[i].FUN_004e9f40();
+			m_indexBuffers[i].m_flagsRaw = ((m_indexBuffers[i].m_flagsRaw & 2) << 1) | (m_indexBuffers[i].m_flagsRaw & 0xfffffffb);
 			b++;
 		}
 	}
-	for (a = 0; a < 800; a++) {
-		if ((m_textures[a].m_unk0x06 & 1) && (m_textures[a].m_d3dFlags & 5) == 0) {
-			if (!FUN_004d9160(&m_textures[a])) {
+	for (i = 0; i < 800; i++) {
+		if ((m_textures[i].m_unk0x06 & 1) && (m_textures[i].m_d3dFlags & 5) == 0) {
+			if (!FUN_004d9160(&m_textures[i])) {
 				return 0;
 			}
-			m_textures[a].FUN_004da020();
+			m_textures[i].FUN_004da020();
 		}
 	}
 	for (i = 0; i < 0x80; i++) {
@@ -2011,15 +2014,17 @@ int cDisplay::FUN_004dc000()
 				return 0;
 			}
 			m_vertexBuffers[i].FUN_004ea180();
+			a++;
 		}
 	}
-	for (a = 0; a < 5000; a++) {
-		if ((m_indexBuffers[a].m_flagsRaw & 1) && !(m_indexBuffers[a].m_flagsRaw & 0x10)) {
-			if (!m_indexBuffers[a].FUN_004e9ef0()) {
+	for (i = 0; i < 5000; i++) {
+		if ((m_indexBuffers[i].m_flagsRaw & 1) && !(m_indexBuffers[i].m_flagsRaw & 0x10)) {
+			if (!m_indexBuffers[i].FUN_004e9ef0()) {
 				return 0;
 			}
-			m_indexBuffers[a].FUN_004e9f40();
-			m_indexBuffers[a].m_flagsRaw = ((m_indexBuffers[a].m_flagsRaw & 2) << 1) | (m_indexBuffers[a].m_flagsRaw & 0xfffffffb);
+			m_indexBuffers[i].FUN_004e9f40();
+			m_indexBuffers[i].m_flagsRaw = ((m_indexBuffers[i].m_flagsRaw & 2) << 1) | (m_indexBuffers[i].m_flagsRaw & 0xfffffffb);
+			b++;
 		}
 	}
 	for (i = 0; i < 0x7d; i++) {
