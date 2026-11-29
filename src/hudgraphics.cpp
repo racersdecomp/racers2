@@ -1079,14 +1079,16 @@ void cOverlayTextureManager::LoadSecondaryBackGroundTextures()
 		const char* colours[4] = {"Blue", "Red", "Yellow", "Orange"};
 		for (int c = 0; c < 4; c++) {
 			sprintf(name.m_name, "Game Data\\Frontend\\Background\\%s\\Back%s1.tga", "PC", colours[c]);
+			int idx = 233 + c * 4;
 			char* digit = &name.m_name[strlen(name.m_name) - 5]; // the '1' before ".tga"
 			for (int i = 0; i < 4; i++) {
 				*digit = (char) i + '1';
-				TextureInfo[233 + c * 4 + i].m_tex = g_renderer->LoadTexture(name.m_name, 0, -1, 1, 1);
-				TextureInfo[233 + c * 4 + i].m_uv[0].m_x = 0.0f;
-				TextureInfo[233 + c * 4 + i].m_uv[0].m_y = 1.0f;
-				TextureInfo[233 + c * 4 + i].m_uv[1].m_x = 1.0f;
-				TextureInfo[233 + c * 4 + i].m_uv[1].m_y = 0.0f;
+				TextureInfo[idx].m_tex = g_renderer->LoadTexture(name.m_name, 0, -1, 1, 1);
+				TextureInfo[idx].m_uv[0].m_x = 0.0f;
+				TextureInfo[idx].m_uv[0].m_y = 1.0f;
+				TextureInfo[idx].m_uv[1].m_x = 1.0f;
+				TextureInfo[idx].m_uv[1].m_y = 0.0f;
+				idx++;
 			}
 		}
 	}
