@@ -24,9 +24,12 @@ inline float FUN_inline_Rand()
 }
 
 // 0x43bcb0 (goldenbrick.cpp): random value in [0, 1) from a cRandomFloat. Called out of line here.
+// PS2: cRandomWrapper::GetNonCriticalRandFloat(), a wrapper member. The wrapper is bound to a symbol (the
+// member's `this`; here the local r), so &r->m_float1 is an address: `lea ecx, [eax + 0x14]` (res11 AM1).
 inline float FUN_inline_Rand0()
 {
-	return GetRandomWrapper()->m_float1.rand();
+	cRandom* r = GetRandomWrapper();
+	return r->m_float1.rand();
 }
 
 // The camera's body (cMobilePhysics base at +0x58), without the null test of a base-class conversion.
@@ -390,7 +393,8 @@ int cWorldSnow::VTable0x04()
 
 		if (speed > 0.005f) {
 			if ((delta.m_y * fwd.m_y + delta.m_z * fwd.m_z) + delta.m_x * fwd.m_x > 0.0f) {
-				float r = FUN_inline_Rand() - 1.0f;
+				float r = FUN_inline_Rand();
+				r -= 1.0f;		// opsplit (ilsolve E11): optimizer-temp parity orders the later inline imuls (res11)
 				if (r > 1.0f - (speed < 1.0f ? speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
