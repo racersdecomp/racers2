@@ -848,7 +848,8 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 		yoff = 0.02f;
 		if ((state->m_unk0x08 == 5 || state->m_unk0x08 == -1) && p_c >= 0 && p_c <= 4) {
 			at = *(sVec2*) p_pos;
-			at.m_x = p_size[0] * 0.5f + at.m_x;
+			float ilm = at.m_x;
+			at.m_x = p_size[0] * 0.5f + ilm;
 			at.m_y += 0.18666667f;
 			cTextString* label = m_texts[10];
 			label->FUN_004b3b10(0xa6, 5, 0);

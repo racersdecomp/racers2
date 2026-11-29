@@ -369,7 +369,8 @@ void cEffectFlameTrails::VTable0x0c(int p_a)
 			vb->VTable0x50();
 
 			Vector side;
-			side.m_x = dir.m_x + point->m_pos.m_x;
+			float ilm = dir.m_x;
+			side.m_x = ilm + point->m_pos.m_x;
 			side.m_y = height + point->m_pos.m_y;
 			side.m_z = dir.m_z + point->m_pos.m_z;
 			vb->VTable0x78(&side);
