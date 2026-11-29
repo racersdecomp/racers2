@@ -123,9 +123,8 @@ void cLegoBrickObject::Render()
 			int i, j;
 
 			for (i = 0; i < model->m_numGroups; i++) {
-				sModelGroup* group = &model->m_groups[i];
-				int count = group->m_numMeshes;
-				cRenderGroup* mesh = group->m_meshes;
+				int count = model->m_groups[i].m_numMeshes;
+				cRenderGroup* mesh = model->m_groups[i].m_meshes;
 				for (j = 0; j < count; j++) {
 					(unsigned short&) mesh[j].m_flags.m_word |= 6;
 				}
@@ -139,9 +138,8 @@ void cLegoBrickObject::Render()
 			pos.m_y = m_curY;
 
 			for (i = 0; i < model->m_numGroups; i++) {
-				sModelGroup* group = &model->m_groups[i];
-				int count = group->m_numMeshes;
-				cRenderGroup* mesh = group->m_meshes;
+				int count = model->m_groups[i].m_numMeshes;
+				cRenderGroup* mesh = model->m_groups[i].m_meshes;
 				for (j = 0; j < count; j++) {
 					(unsigned short&) mesh[j].m_flags.m_word &= ~6; // unsigned in the original
 				}
