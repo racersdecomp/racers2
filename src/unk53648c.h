@@ -37,7 +37,8 @@ public:
 
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x04(int) {}
-	int VTable0x08(int, int, int, int, int, int);
+	// FUNCTION: LEGORACERS2 0x4c1d00
+	int VTable0x08(int, int, int, int, int, int) { return 0; }
 	// FUNCTION: LEGORACERS2 0x403930 FOLDED
 	void VTable0x0c(int) {}
 	int VTable0x10(int, int, int, int);
