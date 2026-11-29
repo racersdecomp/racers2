@@ -254,6 +254,10 @@ class cBGRA; // bgra.h
 // yet (stubs.h has a placeholder cUnk0x549dfc without virtual functions).
 class cRenderer {
 public:
+	// Builds the mesh of a shadow-blob sphere (0x4be8d0, rendergroupcache.cpp). A plain (thiscall) member:
+	// both callers load gpRenderer into ecx before the call, the body never reads this (PS2 cRenderer::MakeSphere).
+	void MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, unsigned int p_count, float p_radius, float p_vscale);
+
 	virtual int VTable0x00() = 0; // init the renderer; returns what the first slot of the implementation returns
 	virtual void VTable0x04() = 0;
 	virtual void VTable0x08() = 0;

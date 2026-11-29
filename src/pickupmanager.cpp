@@ -605,7 +605,7 @@ void cWeaponPickupBandRenderer::VTable0x00()
 	m_unk0x70 = FUN_inline_Renderer()->FUN_004c0770(&material, 0);
 	m_unk0xc0 = FUN_inline_Renderer()->GetMaterial(m_unk0x70);
 	m_unk0x74 = FUN_inline_Renderer()->LoadTexture("game data\\common\\textures\\pickup shell.tga", 0, -1, 1, 1);
-	MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((FUN_inline_Renderer()->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
+	FUN_inline_Renderer()->MakeSphere(&m_unk0xbc, m_unk0x70, m_unk0x74, (((FUN_inline_Renderer()->m_unk0x4d0 >= 5) - 1) & 0xfffffffe) + 8, 1.34f, 2.0f);
 	VTable0x04();
 }
 
@@ -711,7 +711,7 @@ void cBonusPickupRenderer::VTable0x00()
 	m_unk0x04 = g_renderer->FUN_004c0770(&material, 0);
 	m_unk0x78 = g_renderer->GetMaterial(m_unk0x04);
 	m_unk0x08 = g_renderer->LoadTexture("game data\\common\\textures\\bonus game pickup.tga", 0, -1, 1, 1);
-	MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, g_renderer->m_unk0x4d0 < 5 ? 6 : 8, 1.34f, 2.5f);
+	g_renderer->MakeSphere(&m_unk0x74, m_unk0x04, m_unk0x08, g_renderer->m_unk0x4d0 < 5 ? 6 : 8, 1.34f, 2.5f);
 	cVertexBufferView* vertices = m_unk0x74->m_unk0x0c;
 	if (vertices->VTable0x04(0, 0, 0, 0) == 1) {
 		vertices->VTable0x4c(0);

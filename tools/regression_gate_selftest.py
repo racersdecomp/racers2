@@ -52,7 +52,12 @@ CASES = [
 	('exact -> 95%', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 0.95)], 'FAIL', '95.00%'),
 	('exact -> removed', [fn(0x4297d0, 1.0)], [], 'FAIL', 'not compared'),
 	('exact -> exact', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 1.0)], 'PASS', ''),
-	('effective -> lower (not exact before)', [fn(0x4297d0, 0.99, True)], [fn(0x4297d0, 0.9, True)], 'PASS', ''),
+	# fix1: effective 100 (matching 1.0 flagged effective) is a score to keep (0x4edc50 fell to 94.44% unnoticed)
+	('effective 100 -> 94.44%', [fn(0x4edc50, 1.0, True)], [fn(0x4edc50, 0.9444)], 'FAIL', '94.44%'),
+	('effective 100 -> removed', [fn(0x4edc50, 1.0, True)], [], 'FAIL', 'not compared'),
+	('effective 100 -> effective 100', [fn(0x4edc50, 1.0, True)], [fn(0x4edc50, 1.0, True)], 'PASS', ''),
+	('effective 100 -> exact 100', [fn(0x4edc50, 1.0, True)], [fn(0x4edc50, 1.0)], 'PASS', ''),
+	('effective <100 -> lower (never 100)', [fn(0x4297d0, 0.99, True)], [fn(0x4297d0, 0.9, True)], 'PASS', ''),
 	('effective -> exact', [fn(0x4297d0, 0.99, True)], [fn(0x4297d0, 1.0)], 'PASS', ''),
 	('partial -> partial', [fn(0x4297d0, 0.5)], [fn(0x4297d0, 0.6)], 'PASS', ''),
 ]
@@ -67,6 +72,7 @@ INTEG_CASES = [
 	('already 95% on integration: not a new drop', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 0.9)], [fn(0x4297d0, 0.95)], 'PASS'),
 	('vtable already below on integration: not a new drop', [vt(0x530200, 1.0)], [vt(0x530200, 0.5)], [vt(0x530200, 0.5)], 'PASS'),
 	('still 100% on integration: a real drop', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 0.9)], [fn(0x4297d0, 1.0)], 'FAIL'),
+	('effective 100 on integration: a real drop', [fn(0x4edc50, 1.0, True)], [fn(0x4edc50, 0.9444)], [fn(0x4edc50, 1.0, True)], 'FAIL'),
 	('vtable 100% on integration: a real drop', [vt(0x530200, 1.0)], [vt(0x530200, 0.5)], [vt(0x530200, 1.0)], 'FAIL'),
 ]
 
