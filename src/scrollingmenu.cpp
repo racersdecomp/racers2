@@ -1844,10 +1844,10 @@ void cScrollingMenu::FUN_004637f0(Quaternion& p_out, int p_degrees)
 	float turns = (float) (p_degrees % 360);
 	turns = turns * c_unk0x5326f4;
 	float angle = turns * (c_pi + c_pi) * 0.5f;
-	Quaternion q;
-	(Vector&) q = sMenuDVec3(0.0f, (float) sin(angle), 0.0f);
-	q.m_w = (float) cos(angle);
-	p_out = q;
+	sMenuDVec3 axis(0.0f, 1.0f, 0.0f);
+	float s = (float) sin(angle);
+	float y = axis.m_y;
+	p_out = sMenuDQuat(sMenuDVec3(axis.m_x * s, y * s, axis.m_z * s), (float) cos(angle));
 }
 
 // FUNCTION: LEGORACERS2 0x463870
