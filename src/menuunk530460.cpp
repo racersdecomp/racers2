@@ -283,6 +283,7 @@ int cLobbyDetailsDisplay::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 			}
 
 			m_texts[i++]->FUN_004b3b10(base + rank - 1, 9, 0);
+			last = m_texts[i];
 			int text;
 			switch (session->m_unk0x27f0) {
 			case 0:
@@ -298,7 +299,7 @@ int cLobbyDetailsDisplay::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 				text = -1;
 			}
 
-			m_texts[i]->FUN_004b3b10(text, 9, 0);
+			last->FUN_004b3b10(text, 9, 0);
 			return 0;
 		}
 
