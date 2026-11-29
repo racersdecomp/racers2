@@ -26,7 +26,6 @@ inline float FUN_inline_Abs(float p_value)
 
 void FUN_004f9170(float* p_min, float* p_v);
 void FUN_004f91b0(float* p_max, float* p_v);
-void __stdcall FUN_004f9cb0(sContact* p_contacts, int* p_count);
 
 // FUNCTION: LEGORACERS2 0x4f90e0
 int FUN_004f90e0(int p_n)
@@ -441,7 +440,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 			}
 
 			int num = *count - base;
-			FUN_004f9cb0(&buf->m_contacts[base], &num);
+			hits.RemoveSpuriousCollisions(&buf->m_contacts[base], num);
 			*count = num + base;
 		}
 	}
@@ -459,21 +458,21 @@ static inline float FUN_inline_NormalDot(const Vector& p_a, const Vector& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4f9cb0
-void __stdcall FUN_004f9cb0(sContact* p_contacts, int* p_count)
+void scColl::RemoveSpuriousCollisions(sContact* p_contacts, int& p_count)
 {
 	int i = 0;
-	while (i < *p_count) {
+	while (i < p_count) {
 		if (p_contacts[i].m_unk0x4a & 1) {
 			const Vector& a = p_contacts[i].m_unk0x0c;
-			int n = *p_count;
+			int n = p_count;
 			for (int j = 0; j < n; j++) {
 				if (!(p_contacts[j].m_unk0x4a & 1)) {
 					float dot = FUN_inline_NormalDot(a, p_contacts[j].m_unk0x0c);
 					if (dot < 0.0f) {
-						for (int k = i; k < *p_count - 1; k++) {
+						for (int k = i; k < p_count - 1; k++) {
 							p_contacts[k] = p_contacts[k + 1];
 						}
-						(*p_count)--;
+						p_count--;
 						goto next;
 					}
 				}
@@ -582,7 +581,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 			}
 
 			int num = *count - base;
-			FUN_004f9cb0(&buf->m_contacts[base], &num);
+			hits.RemoveSpuriousCollisions(&buf->m_contacts[base], num);
 			*count = num + base;
 		}
 	}
