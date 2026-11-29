@@ -509,7 +509,8 @@ void cLegoCar::InitialiseObject()
 				break;
 			}
 		}
-		pos.m_y = layout->m_y;
+		float ilm = layout->m_y;
+		pos.m_y = ilm;
 		Vector dir;
 		switch (i) {
 		case 1:

@@ -403,7 +403,7 @@ void cLegoNormalRacer::UpdateWheelie(float p_a)
 			}
 		}
 		Quaternion* q = &m_unk0x13c;
-		*q = FUN_inline_Quat(-(k_unk0x531800 * m_unk0x200), 0.0f, 0.0f, 0.9f);
+		*q = sBotQuat(sBotVec3(-(k_unk0x531800 * m_unk0x200), 0.0f, 0.0f), 0.9f);
 		q->Normalise();
 		m_unk0x1f8->CalcWheeliePosOffset(&m_unk0x130, q);
 	}

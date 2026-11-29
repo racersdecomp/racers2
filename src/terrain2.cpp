@@ -1646,25 +1646,21 @@ void cTerrain2::FUN_004cb780(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSu
 }
 
 // FUNCTION: LEGORACERS2 0x4cbaa0
-void cTerrain2::GetSurfaceProps(cTGABitmap* p_image, int p_index, unsigned char p_value)
+void cTerrain2::GetSurfaceProps(cTGABitmap* p_image, int p_index, int p_value)
 {
 	int tilesX = m_tilesX;
 	int width = p_image->m_width;
-	unsigned int w = (width - 1) / tilesX;
+	int w = (width - 1) / tilesX;
 	int h = (p_image->m_height - 1) / m_tilesY;
 	int col = p_index % tilesX;
+	int row = p_index / tilesX;
 	// Level(0): its `m_unk0x0d == 1` test is the original's dead `cmp cl,1` (b103).
-	unsigned char* p = (p_index / tilesX) * w + (p_image->FUN_inline_Level(0) + width * col * h);
-	if (h > 0) {
-		p_index = h;
-		do {
-			if ((int) w > 0) {
-				memset(p, p_value, w);
-			}
-
-			p += p_image->m_width;
-			p_index--;
-		} while (p_index != 0);
+	unsigned char* p = p_image->FUN_inline_Level(0) + p_image->m_width * col * h + row * w;
+	for (int y = 0; y < h; y++) {
+		if (w > 0) {
+			memset(p, p_value, w);
+		}
+		p += p_image->m_width;
 	}
 }
 

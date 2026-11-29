@@ -188,7 +188,7 @@ public:
 	sTerrainPoint* GetHeightmapPoint(int p_x, int p_y);
 	sTerrainTile* GetHeightMapGrid(int p_x, int p_y);
 	void FUN_004cb780(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSurface* p_out);
-	void GetSurfaceProps(cTGABitmap* p_image, int p_index, unsigned char p_value);
+	void GetSurfaceProps(cTGABitmap* p_image, int p_index, int p_value);
 	void ApplyOffsetHeights();
 	void GetTerrainHoles();
 	void FUN_004cbaa0_();

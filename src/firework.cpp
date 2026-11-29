@@ -182,6 +182,7 @@ static inline void FUN_inline_FwSize(sFireWorkNode* p_node, float p_w, float p_h
 int cFireWork::VTable0x04()
 {
 	sFireWorkNode** slot = m_particles;
+	int i;
 	if (!*slot) {
 		return 0;
 	}

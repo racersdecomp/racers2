@@ -362,7 +362,8 @@ int cRaceManager::VTable0x18(float p_time)
 
 			m_unk0x74 = 0;
 			if (m_unk0x70 != 0) {
-				m_unk0x74 = GetEndOfRaceScript(m_unk0x70->m_unk0x6c == 1);
+				int ilm = m_unk0x70->m_unk0x6c;
+				m_unk0x74 = GetEndOfRaceScript(ilm == 1);
 			}
 
 			g_unk0x554480->ClearAllHUDs();
@@ -952,35 +953,31 @@ void cRaceManager::AdjustDynamicCatchup()
 		float high = -1.0f;
 		float low = g_k0x52f7a8;
 		int i;
-		if (0 < count) {
-			for (i = 0; i < count; i++) {
-				sRaceCarState* state = FUN_inline_RaceState(i);
-				float progress = (float) state->m_lap + state->m_unk0x34;
-				if (progress > high) {
-					high = progress;
-				}
+		for (i = 0; i < count; i++) {
+			sRaceCarState* state = FUN_inline_RaceState(i);
+			float progress = (float) state->m_lap + state->m_unk0x34;
+			if (progress > high) {
+				high = progress;
+			}
 
-				if (progress < low) {
-					low = progress;
-				}
+			if (progress < low) {
+				low = progress;
 			}
 		}
 
-		high = (low + high) * 0.5f;
-		if (0 < count) {
-			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
-				cLegoRacer* racer = FUN_inline_Racer(i);
-				sRaceCarState* state = (sRaceCarState*) racer->m_unk0x120;
-				float diff = high - ((float) state->m_lap + state->m_unk0x34);
-				if (diff < g_k0x52f7a4) {
-					diff = g_k0x52f7a4;
-				}
-				else if (diff > 0.25f) {
-					diff = 0.25f;
-				}
-
-				racer->m_unk0x128 = diff * 0.8f + 1.1f;
+		float mid = (low + high) * 0.5f;
+		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
+			cLegoRacer* racer = FUN_inline_Racer(i);
+			sRaceCarState* state = (sRaceCarState*) racer->m_unk0x120;
+			float diff = mid - ((float) state->m_lap + state->m_unk0x34);
+			if (diff < g_k0x52f7a4) {
+				diff = g_k0x52f7a4;
 			}
+			else if (diff > 0.25f) {
+				diff = 0.25f;
+			}
+
+			racer->m_unk0x128 = diff * 0.8f + 1.1f;
 		}
 	}
 }
