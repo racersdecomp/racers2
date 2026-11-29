@@ -33,7 +33,10 @@ void FUN_0050d890(const Vector* p_points, int p_count, float p_t, Vector* p_out)
 	*p_out = zero;
 	for (; i < degree + 1; i++) {
 		float coef = FUN_0050d860(degree) / FUN_0050d860(i) / FUN_0050d860(degree - i);
-		float w = coef * (float) pow(p_t, i) * (float) pow(1.0f - p_t, degree - i);
+		// Two statements: the original evaluates pow(p_t, i) first, (coef * A) * B. One expression
+		// `coef * A * B` is reordered by c2 to (coef * B) * A (rule FP-A2, res1; fp2 FP-P2).
+		float w = coef * (float) pow(p_t, i);
+		w = w * (float) pow(1.0f - p_t, degree - i);
 		p_out->m_x = w * p_points[i].m_x + p_out->m_x;
 		p_out->m_y = w * p_points[i].m_y + p_out->m_y;
 		p_out->m_z = w * p_points[i].m_z + p_out->m_z;
