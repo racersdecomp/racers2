@@ -324,22 +324,22 @@ static inline float FUN_inline_ContactDot(const Vector& p_a, const Vector& p_b)
 {
 	return (p_a.m_z * p_b.m_z + p_a.m_y * p_b.m_y) + p_a.m_x * p_b.m_x;
 }
-static inline void FUN_inline_StoreContact(scCollisionManager* p_buf, const sContact* p_src, const float* p_pos)
+static inline void FUN_inline_StoreContact(scCollisionManager* p_buf, int& p_count, const sContact* p_src, const float* p_pos)
 {
-	p_buf->m_contacts[p_buf->m_count] = *p_src;
-	sContact* c = &p_buf->m_contacts[p_buf->m_count];
+	p_buf->m_contacts[p_count] = *p_src;
+	sContact* c = &p_buf->m_contacts[p_count];
 	((sContactSide*) &c->m_unk0x4a)->Side =
 		FUN_inline_ContactDot(*(const Vector*) p_pos, c->m_unk0x0c) > FUN_inline_ContactDot(c->m_unk0x00, c->m_unk0x0c);
 }
 
 // The same for the edge contacts, where the original's inline budget has run out and the contact's own
 // plane distance is the out-of-line dot product 0x431ef0 ((x + y) + z).
-static inline void FUN_inline_StoreContactCall(scCollisionManager* p_buf, const sContact* p_src, const float* p_pos)
+static inline void FUN_inline_StoreContactCall(scCollisionManager* p_buf, int& p_count, const sContact* p_src, const float* p_pos)
 {
-	p_buf->m_contacts[p_buf->m_count] = *p_src;
-	sContact* c = &p_buf->m_contacts[p_buf->m_count];
+	p_buf->m_contacts[p_count] = *p_src;
+	sContact* c = &p_buf->m_contacts[p_count];
 	float d = FUN_inline_ContactDot(*(const Vector*) p_pos, c->m_unk0x0c);
-	((sContactSide*) &p_buf->m_contacts[p_buf->m_count].m_unk0x4a)->Side = d > c->m_unk0x00.FUN_00431ef0(c->m_unk0x0c);
+	((sContactSide*) &p_buf->m_contacts[p_count].m_unk0x4a)->Side = d > c->m_unk0x00.FUN_00431ef0(c->m_unk0x0c);
 }
 
 // FUNCTION: LEGORACERS2 0x4f97f0
@@ -386,8 +386,8 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 		}
 		if (found) {
 			result = 1;
-			scCollisionManager* buf = pCollisionManager;
 			int* count = &pCollisionManager->m_count;
+			scCollisionManager* buf = pCollisionManager;
 			int total = hits.m_numC + hits.m_numB + hits.m_numA;
 			if (total == 0) {
 				goto done;
@@ -396,7 +396,6 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 			if (total + base > 0x100) {
 				goto done;
 			}
-			const float* pos = (const float*) p_sphere;
 
 			int added;
 
@@ -406,7 +405,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 						break;
 					}
 					if ((int) hits.m_tris[i] > 0x10) {
-						FUN_inline_StoreContact(buf, &hits.m_recsA[i], pos);
+						FUN_inline_StoreContact(buf, *count, &hits.m_recsA[i], (const float*) p_sphere);
 						(*count)++;
 						added++;
 					}
@@ -418,7 +417,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 						break;
 					}
 					if ((int) hits.m_verts[i] > 0x20) {
-						FUN_inline_StoreContact(buf, &hits.m_recsB[i], pos);
+						FUN_inline_StoreContact(buf, *count, &hits.m_recsB[i], (const float*) p_sphere);
 						(*count)++;
 						added++;
 					}
@@ -431,7 +430,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 					}
 					if ((int) hits.m_edges[i].m_a > 0x20) {
 						if (hits.m_edges[i].ComputeDepthAndNormal(hits.m_box, &hits.m_recsC[i])) {
-							FUN_inline_StoreContactCall(buf, &hits.m_recsC[i], pos);
+							FUN_inline_StoreContactCall(buf, *count, &hits.m_recsC[i], (const float*) p_sphere);
 							(*count)++;
 						}
 						added++;
@@ -527,8 +526,8 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 		}
 		if (found) {
 			result = 1;
-			scCollisionManager* buf = pCollisionManager;
 			int* count = &pCollisionManager->m_count;
+			scCollisionManager* buf = pCollisionManager;
 			int total = hits.m_numC + hits.m_numB + hits.m_numA;
 			if (total == 0) {
 				goto done;
@@ -537,7 +536,6 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 			if (total + base > 0x100) {
 				goto done;
 			}
-			const float* pos = (const float*) p_box;
 
 			int added;
 
@@ -547,7 +545,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 						break;
 					}
 					if ((int) hits.m_tris[i] > 0x10) {
-						FUN_inline_StoreContact(buf, &hits.m_recsA[i], pos);
+						FUN_inline_StoreContact(buf, *count, &hits.m_recsA[i], (const float*) p_box);
 						(*count)++;
 						added++;
 					}
@@ -559,7 +557,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 						break;
 					}
 					if ((int) hits.m_verts[i] > 0x20) {
-						FUN_inline_StoreContact(buf, &hits.m_recsB[i], pos);
+						FUN_inline_StoreContact(buf, *count, &hits.m_recsB[i], (const float*) p_box);
 						(*count)++;
 						added++;
 					}
@@ -572,7 +570,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 					}
 					if ((int) hits.m_edges[i].m_a > 0x20) {
 						if (hits.m_edges[i].ComputeDepthAndNormal(hits.m_box, &hits.m_recsC[i])) {
-							FUN_inline_StoreContactCall(buf, &hits.m_recsC[i], pos);
+							FUN_inline_StoreContactCall(buf, *count, &hits.m_recsC[i], (const float*) p_box);
 							(*count)++;
 						}
 						added++;
