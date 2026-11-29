@@ -333,16 +333,12 @@ int cWavStream::FUN_004f19d0(int p_mode)
 
 	if (!InterlockedExchange((LONG*) busy, 1)) {
 		if (m_buffer) {
-			if (m_playing != 1) {
-				if (p_mode != 1) {
-					goto done;
-				}
-
-				bytes = m_bufferSize;
-				m_writePos = 0;
-				m_pending = 0;
+			if (m_playing != 1 && p_mode != 1) {
+				goto done;
 			}
-			else if (p_mode == 1) {
+
+			// one reset arm; c2's tail duplication (L19) copies it into the not-playing path
+			if (p_mode == 1) {
 				bytes = m_bufferSize;
 				m_writePos = 0;
 				m_pending = 0;
