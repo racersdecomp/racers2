@@ -759,8 +759,14 @@ def check_e(base_sha, cur_json, scope=None, hdr_full=False):
 	# tools21 (2026-11-22): a row already below 100% (or gone) on the CURRENT integration is a carried repair item, not a new
 	# drop of this branch (the 8 lay5 vtable rows every branch used to list). fi/vi: integration head's cached scores.
 	fi, vi = integration_scores()
-	for a in sorted(full_b - full_c):
-		if fi is not None and (a not in fi or fi[a][1] < 1.0):
+	# fix1 (2026-11-29): an EFFECTIVE 100% (100%*, capped at EFFECTIVE_CAP by load_funcs) in the base is also a score to keep:
+	# before, only exact 100s were compared, so 0x4edc50 fell from effective 100 to 94.44% unnoticed. Exact -> effective is
+	# still a drop (full_b - full_c); effective -> anything below effective is now one too.
+	eff_b = {a for a, (_, m) in base.items() if m >= EFFECTIVE_CAP and m < 1.0 and (scope is None or a in scope)}
+	eff_drop = {a for a in eff_b if a not in cur or cur[a][1] < EFFECTIVE_CAP}
+	for a in sorted((full_b - full_c) | eff_drop):
+		floor = EFFECTIVE_CAP if a in eff_b else 1.0
+		if fi is not None and (a not in fi or fi[a][1] < floor):
 			continue
 		now = cur.get(a)
 		missing += now is None

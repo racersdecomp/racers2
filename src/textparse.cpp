@@ -10,28 +10,28 @@
 // Skips to the end of the current line; returns 2 for a comment line, 0 when the line held a name
 // character, 1 when it held only blanks and 3 when the end was reached.
 // FUNCTION: LEGORACERS2 0x45dcb0
-unsigned int FUN_0045dcb0(char** p_pos, char* p_end)
+unsigned int FUN_0045dcb0(char*& p_pos, char* p_end)
 {
 	int hasWord = 0;
 	int hasBlank = 0;
 	int hasComment = 0;
 	int first = 1;
 
-	if (*p_pos < p_end) {
-		while (*p_pos < p_end) {
-			char c = **p_pos;
+	if (p_pos < p_end) {
+		while (p_pos < p_end) {
+			char c = *p_pos;
 			if (c == '\r') {
-				char* pos = *p_pos;
+				char* pos = p_pos;
 				if (pos[1] == '\n') {
-					*p_pos = pos + 2;
+					p_pos = pos + 2;
 				}
 				else {
-					*p_pos = pos + 1;
+					p_pos = pos + 1;
 				}
 				break;
 			}
 			if (c == '\n') {
-				*p_pos = *p_pos + 1;
+				p_pos = p_pos + 1;
 				break;
 			}
 			if (first) {
@@ -46,7 +46,7 @@ unsigned int FUN_0045dcb0(char** p_pos, char* p_end)
 			else if (FUN_0045de00(c)) {
 				hasBlank = 1;
 			}
-			++*p_pos;
+			++p_pos;
 		}
 
 		if (hasComment) {
@@ -90,36 +90,36 @@ static inline int FUN_inline_IsBlank(char p_c)
 	return FUN_0045de00(p_c);
 }
 
-// Reads a word (blanks allowed inside when p_keepBlanks) from the text at *p_pos into p_out; a line
+// Reads a word (blanks allowed inside when p_keepBlanks) from the text at p_pos into p_out; a line
 // end after the word stops it. With p_comments == 1 lines starting with '#' are skipped.
 // FUNCTION: LEGORACERS2 0x45de20
-void FUN_0045de20(char** p_pos, char* p_end, char* p_out, int p_keepBlanks, int p_trim, int p_comments)
+void FUN_0045de20(char*& p_pos, char* p_end, char* p_out, int p_keepBlanks, int p_trim, int p_comments)
 {
 	int n = 0;
 	int started = 0;
 
 	while (1) {
-		if (*p_pos > p_end) {
+		if (p_pos > p_end) {
 			break;
 		}
-		char c = **p_pos;
+		char c = *p_pos;
 		if (c == '\r') {
-			char* pos = *p_pos;
+			char* pos = p_pos;
 			if (pos[1] == '\n') {
-				*p_pos = pos + 2;
+				p_pos = pos + 2;
 				if (n != 0) {
 					break;
 				}
 				continue;
 			}
-			*p_pos = pos + 1;
+			p_pos = pos + 1;
 			if (n != 0) {
 				break;
 			}
 			continue;
 		}
 		if (c == '\n') {
-			*p_pos = *p_pos + 1;
+			p_pos = p_pos + 1;
 			if (n != 0) {
 				break;
 			}
@@ -138,7 +138,7 @@ void FUN_0045de20(char** p_pos, char* p_end, char* p_out, int p_keepBlanks, int 
 					break;
 				}
 				p_out[n++] = c;
-				*p_pos = *p_pos + 1;
+				p_pos = p_pos + 1;
 				continue;
 			}
 		}
@@ -146,10 +146,10 @@ void FUN_0045de20(char** p_pos, char* p_end, char* p_out, int p_keepBlanks, int 
 			started = 1;
 			p_out[n] = c;
 			n++;  // match-only: the original shares the tail below; this copy gives c2 the original register colouring (pri1)
-			*p_pos = *p_pos + 1;
+			p_pos = p_pos + 1;
 			continue;
 		}
-		*p_pos = *p_pos + 1;
+		p_pos = p_pos + 1;
 	}
 
 	p_out[n] = 0;
