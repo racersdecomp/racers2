@@ -377,14 +377,7 @@ int scShape::FUN_004f97f0(scSphere* p_sphere)
 		hits.m_unk0x2c0[0] = -1;
 		hits.m_unk0x2c0[1] = -1;
 		hits.m_unk0x2c0[2] = -1;
-		int found;
-		if (m_unk0x00) {
-			found = m_unk0x00->FUN_00509c40((float*) p_sphere, &hits);
-		}
-		else {
-			found = m_unk0x04->FUN_004fae70((float*) p_sphere, (int) &hits);
-		}
-		if (found) {
+		if (m_unk0x00 ? m_unk0x00->FUN_00509c40((float*) p_sphere, &hits) : m_unk0x04->FUN_004fae70((float*) p_sphere, (int) &hits)) {
 			result = 1;
 			int* count = &pCollisionManager->m_count;
 			scCollisionManager* buf = pCollisionManager;
@@ -517,14 +510,7 @@ int scShape::FUN_004f9d50(scOBox* p_box)
 		hits.m_unk0x2c0[0] = -1;
 		hits.m_unk0x2c0[1] = -1;
 		hits.m_unk0x2c0[2] = -1;
-		int found;
-		if (m_unk0x00) {
-			found = m_unk0x00->FUN_00509a90(p_box, &hits);
-		}
-		else {
-			found = m_unk0x04->Intersect((sUnk0x5069e0Obj*) p_box, (int) &hits);
-		}
-		if (found) {
+		if (m_unk0x00 ? m_unk0x00->FUN_00509a90(p_box, &hits) : m_unk0x04->Intersect((sUnk0x5069e0Obj*) p_box, (int) &hits)) {
 			result = 1;
 			int* count = &pCollisionManager->m_count;
 			scCollisionManager* buf = pCollisionManager;
