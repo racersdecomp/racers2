@@ -13,6 +13,7 @@ report rows where the original has more. The register's last plain write before 
   python tools/callcmp.py              # ranked table (top 40) of non-exact rows, claimed rows hidden
   python tools/callcmp.py --all --top 0
   python tools/callcmp.py --reverse      # ours has the register compare, the original test eax, eax
+  python tools/callcmp.py --zeroweb      # CR1: original `mov [m], 0`, ours `mov [m], zeroreg` (0x47c090: float fields)
   python tools/callcmp.py --fn 0xADDR  # sites in one function
 """
 import argparse
@@ -54,11 +55,33 @@ def sites(lst):
     return out
 
 
+def zeroweb(lst):
+    """(immediate-0 dword stores, stores of a register last set by xor R, R) - the CR1 zero web."""
+    imm = reg = 0
+    zero = set()
+    for ins in lst:
+        o = cr.ops_split(ins.ops)
+        if ins.mn == 'xor' and len(o) == 2 and o[0] == o[1]:
+            zero.add(o[0])
+            continue
+        if ins.mn == 'mov' and len(o) == 2 and o[0].startswith('dword ptr ['):
+            if o[1] == '0':
+                imm += 1
+            elif o[1] in zero:
+                reg += 1
+        if o and o[0] in zero and ins.mn not in ('cmp', 'test', 'push'):
+            zero.discard(o[0])
+        if ins.mn == 'call':
+            zero.discard('eax'); zero.discard('ecx'); zero.discard('edx')
+    return imm, reg
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--top', type=int, default=40)
     ap.add_argument('--all', action='store_true', help='include claimed rows')
     ap.add_argument('--fn')
+    ap.add_argument('--zeroweb', action='store_true', help='CR1 rows: the original stores immediate 0 where ours stores a zeroed register (o/u = immediate zero stores)')
     ap.add_argument('--reverse', action='store_true', help='rows where OURS has more register compares (the source tests a variable twice where the original tested the call once)')
     ap.add_argument('--exact', action='store_true', help='also scan exact rows (population count)')
     a = ap.parse_args()
@@ -85,6 +108,15 @@ def main():
         except Exception as ex:  # noqa
             if want:
                 print('disasm failed', ex)
+            continue
+        if a.zeroweb:
+            (oi, orr), (ui, ur) = zeroweb(lo), zeroweb(lr)
+            if want is not None:
+                print('%s zero stores: original imm %d reg %d, ours imm %d reg %d' % (e['address'], oi, orr, ui, ur))
+                return
+            if ur > orr and not (addr in cl and not a.all):
+                rows.append(((1 - e['matching']) * size, addr, e['name'], 100 * e['matching'], size, oi, ui,
+                             addr in cl, 'reg-stores orig %d ours %d' % (orr, ur)))
             continue
         so, su = sites(lo), sites(lr)
         if want is not None:
