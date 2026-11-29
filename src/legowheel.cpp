@@ -150,12 +150,13 @@ int cLegoWheel::VTable0x20()
 	// The original's grouping: (x + z) + y.
 	Vector v = p;
 	v += carPos;
+	float limit; // also the friction scale further down: the original reuses one variable (ilsolve merge)
 	float compression = FUN_inline_WheelDot(FUN_inline_WheelSub(v, groundPoint), axis);
 	if (compression < 0.0f) {
 		compression = 0.0f;
 	}
 	else {
-		float limit = m_unk0x228 + m_unk0x228;
+		limit = m_unk0x228 + m_unk0x228;
 		if (compression > limit) {
 			compression = limit;
 		}
@@ -181,7 +182,8 @@ int cLegoWheel::VTable0x20()
 	}
 	Vector* normal = &m_unk0x240;
 	if (((force.m_z * normal->m_z) + (force.m_y * normal->m_y)) + (force.m_x * normal->m_x) <= 0.0f) {
-		force = sVec3Init(0, 0, 0);
+		sVec3Init zeroForce(0, 0, 0);
+		force = zeroForce;
 		compression = m_unk0x228;
 		f = 0.0f;
 	}
@@ -226,14 +228,14 @@ int cLegoWheel::VTable0x20()
 	slip = (float) sqrt(rel.FUN_00431ef0(rel));
 	if (slip > 0.0001f) {
 		float ground128 = FUN_inline_At<float>(car->m_unk0x1bc, 0x128);
-		float t = ((friction * f) * ground128) * car->GetSurfaceGrip();
+		limit = ((friction * f) * ground128) * car->GetSurfaceGrip();
 		if (slip < 2.0f) {
-			t = (slip * 0.5f) * t;
+			limit = (slip * 0.5f) * limit;
 		}
-		t = t / slip;
-		sideForce.m_x = t * rel.m_x;
-		sideForce.m_y = rel.m_y * t;
-		sideForce.m_z = rel.m_z * t;
+		limit = limit / slip;
+		sideForce.m_x = limit * rel.m_x;
+		sideForce.m_y = rel.m_y * limit;
+		sideForce.m_z = rel.m_z * limit;
 		torque = -(((sideForce.m_x * spinAxis.m_x + sideForce.m_z * spinAxis.m_z) + sideForce.m_y * spinAxis.m_y)
 			* m_unk0x21c);
 	}
