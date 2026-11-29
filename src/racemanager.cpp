@@ -362,7 +362,8 @@ int cRaceManager::VTable0x18(float p_time)
 
 			m_unk0x74 = 0;
 			if (m_unk0x70 != 0) {
-				m_unk0x74 = GetEndOfRaceScript(m_unk0x70->m_unk0x6c == 1);
+				int ilm = m_unk0x70->m_unk0x6c;
+				m_unk0x74 = GetEndOfRaceScript(ilm == 1);
 			}
 
 			g_unk0x554480->ClearAllHUDs();
