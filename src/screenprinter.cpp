@@ -17,15 +17,19 @@ cScreenPrint::cScreenPrint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 // vector constructor iterator runs.
 
 struct sRawTextDesc {
-	sRawTextDesc() : m_font(0), m_color(0xffffffff)
+	// oa1 (scheduler pre-order): the original's store order is color, the scalars, the clip rectangle, then the
+	// font; c2 keeps these independent stores in source order.
+	sRawTextDesc()
 	{
-		m_clipMin = sVec2(0.0f, 0.0f);
-		m_clipMax = sVec2(1.0f, 1.0f);
+		m_color = 0xffffffff;
 		m_flags = 0;
 		m_layer = 0;
 		m_scale = 1.0f;
 		m_speed = 0;
 		m_viewport = 0;
+		m_clipMin = sVec2(0.0f, 0.0f);
+		m_clipMax = sVec2(1.0f, 1.0f);
+		m_font = 0;
 	}
 
 	void FUN_inline_SetPos(float p_x, float p_y)

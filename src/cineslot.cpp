@@ -562,8 +562,8 @@ void cCinematicOperator::GetObjectBoundCameraPosition(Vector* p_out, float p_dt)
 		Vector t;
 		sVec3C side(m_unk0xdc.m_z, 0.0f, -v->m_x);
 		t.m_x = m_unk0xc0.m_z * v->m_x;
-		t.m_y = m_unk0xc0.m_y;
 		t.m_z = m_unk0xc0.m_z * v->m_z;
+		t.m_y = m_unk0xc0.m_y;
 		t.m_x = m_unk0xc0.m_x * side.m_x + t.m_x;
 		t.m_z = m_unk0xc0.m_x * side.m_z + t.m_z;
 		p_out->m_x = t.m_x + p_out->m_x;

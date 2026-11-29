@@ -2744,8 +2744,34 @@ class Solver:
         # level states: (score, path[list of Edit], ex, sy, fresh)
         frontier = [(base, [], ex0, sy0, U.F.fresh)]
         lock = threading.Lock()
+        # run cache (deep15): a killed call resumes instead of restarting; key = edited IL + unit set
+        cdir = os.environ.get('LR2_ILSOLVE_CACHE') or os.path.join(self.out, 'cache')
+        os.makedirs(cdir, exist_ok=True)
+        cpath = os.path.join(cdir, '%s.%s.tsv' % (fnaddr, os.path.basename(U.d)))
+        cache = {}
+        if os.path.exists(cpath):
+            for ln in open(cpath):
+                p_ = ln.rstrip('\n').split('\t')
+                if len(p_) == 4:
+                    rc_ = int(p_[1]) if p_[1].lstrip('-').isdigit() else p_[1]
+                    ch_ = None if p_[2] == 'None' else p_[2] == 'True'
+                    cache[p_[0]] = (rc_, ch_, None if p_[3] == 'None' else float(p_[3]))
+        cfile = open(cpath, 'a')
 
         def run_one(job):
+            path, e = job
+            ck = ekey(e)
+            if ck in cache:
+                rc_, ch_, s_ = cache[ck]
+                return job, rc_, ch_, s_
+            r = run_one_(job)
+            with lock:
+                cache[ck] = r[1:]
+                cfile.write('%s\t%s\t%s\t%s\n' % (ck, r[1], r[2], r[3]))
+                cfile.flush()
+            return r
+
+        def run_one_(job):
             path, e = job
             if e.files is not None:
                 files = e.files

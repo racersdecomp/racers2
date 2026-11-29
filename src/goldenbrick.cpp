@@ -376,8 +376,8 @@ void cGoldenBrick::RenderShard(const Vector* p_pos, const Quaternion* p_rot, cMo
 {
 	cRenderObject* saved = m_unk0x48;
 	m_unk0x48 = m_inst;
-	m_unk0x48->SetPosition((int) p_pos);
-	m_unk0x48->SetOrientation((int) p_rot);
+	m_unk0x48->SetPosition(*p_pos);
+	m_unk0x48->SetOrientation(*p_rot);
 	m_unk0x48->m_unk0x08 = p_model;
 
 	if (IsVisible() == 1) {
@@ -434,9 +434,9 @@ void cGoldenBrick::CalculateRotationQuat(Quaternion& p_out, const Vector& p_axis
 	p_angle = p_angle * 0.5f;
 	q.FUN_004a4c80();
 	float s = (float) sin(p_angle);
-	q.m_x = q.m_x * s;
 	q.m_y = q.m_y * s;
 	q.m_z = q.m_z * s;
+	q.m_x = q.m_x * s;
 	q.m_w = (float) cos(p_angle);
 	p_out = q;
 }

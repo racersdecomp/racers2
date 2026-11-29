@@ -209,10 +209,10 @@ int cLegoWheel::VTable0x20()
 	m_unk0x288 *= spin;
 	rel += m_unk0x288;
 
-	float normalPart = -(((rel.m_z * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
-	rel.m_x = normalPart * normal->m_x + rel.m_x;
-	rel.m_y = normalPart * normal->m_y + rel.m_y;
-	rel.m_z = normalPart * normal->m_z + rel.m_z;
+	float slip = -(((rel.m_z * normal->m_z) + (rel.m_y * normal->m_y)) + (rel.m_x * normal->m_x));
+	rel.m_x = slip * normal->m_x + rel.m_x;
+	rel.m_y = slip * normal->m_y + rel.m_y;
+	rel.m_z = slip * normal->m_z + rel.m_z;
 
 	m_unk0x284 = (float) sqrt(rel.FUN_00431ef0(rel));
 	Vector& sideForce = v; // the original keeps the side force in v's slot
@@ -220,7 +220,7 @@ int cLegoWheel::VTable0x20()
 	v.m_y = 0.0f;
 	v.m_z = 0.0f;
 	float torque = 0.0f;
-	float slip = (float) sqrt(rel.FUN_00431ef0(rel));
+	slip = (float) sqrt(rel.FUN_00431ef0(rel));
 	if (slip > 0.0001f) {
 		float ground128 = FUN_inline_At<float>(car->m_unk0x1bc, 0x128);
 		float t = ((friction * f) * ground128) * car->GetSurfaceGrip();
@@ -314,15 +314,15 @@ void cLegoWheel::InitialiseObject()
 // Places the wheel: its position / rotation relative to the car's model, with the car parameters'
 // rotation (0x13c) applied.
 // FUNCTION: LEGORACERS2 0x44bde0
-void cLegoWheel::StoreSubFrameState(int p_pos, int p_rot)
+void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 {
 	if (!m_parent) {
 		cObject::StoreSubFrameState(p_pos, p_rot);
 		return;
 	}
 
-	Vector pos = *(Vector*) p_pos;
-	Quaternion rot = *(Quaternion*) p_rot;
+	Vector pos = p_pos;
+	Quaternion rot = p_rot;
 	cRenderObject* model = m_parent->m_unk0x48;
 	cLegoCar* car = (cLegoCar*) FUN_004cca50();
 	Quaternion carRot = FUN_inline_At<Quaternion>(((cLegoCar*) FUN_004cca50())->m_unk0x1bc, 0x13c);
@@ -336,7 +336,7 @@ void cLegoWheel::StoreSubFrameState(int p_pos, int p_rot)
 	pos.m_x = pos.m_x + model->m_pos.m_x;
 	pos.m_y = pos.m_y + model->m_pos.m_y;
 	pos.m_z = pos.m_z + model->m_pos.m_z;
-	cObject::StoreSubFrameState((int) &pos, (int) &rot);
+	cObject::StoreSubFrameState(pos, rot);
 }
 
 // Body slot 0x38: a contact with the ground.

@@ -237,10 +237,10 @@ void cCamera::SetDimensions(sViewport p_viewport)
 }
 
 // FUNCTION: LEGORACERS2 0x4ba870
-void cCamera::StoreSubFrameState(int p_pos, int p_rot)
+void cCamera::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 {
-	const Quaternion* rot = (const Quaternion*) p_rot;
-	Vector pos = *(const Vector*) p_pos;
+	const Quaternion* rot = &p_rot;
+	Vector pos = p_pos;
 	pos.m_x += m_unk0x330.m_x;
 	pos.m_y += m_unk0x330.m_y;
 	pos.m_z += m_unk0x330.m_z;

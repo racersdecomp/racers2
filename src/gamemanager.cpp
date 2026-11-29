@@ -140,9 +140,9 @@ void cGameManager::InitialiseInitRaceData()
 		slot->m_unk0x320 = &g_unk0x570e08;
 		slot->m_unk0x334 = 1;
 		slot->m_unk0x314 = FUN_inline_Vec3(0.0f, 0.1f, -0.4f);
+		slot->m_unk0x340 = 0;
 		slot->m_unk0x338 = 0;
 		slot->m_unk0x33c = 0;
-		slot->m_unk0x340 = 0;
 		for (int j = 0; j < 4; j++) {
 			slot->m_unk0x324.m_v[j] = 0;
 		}

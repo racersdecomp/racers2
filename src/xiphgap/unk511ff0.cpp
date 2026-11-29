@@ -7,7 +7,7 @@
 // object count (lay21). Whatever else the original object held was discarded by /OPT:REF (UNVERIFIED).
 
 // This unit's pi (maths.h's g_pi is made an alias of it: one copy in .rdata, rule D3).
-// (0x5376f0; not annotated: the file is outside the src/ snapshot that fscore reads)
+// GLOBAL: LEGORACERS2 0x5376f0
 static const float c_pi = 3.1415927f;
 #define LR2_UNIT_PI c_pi
 

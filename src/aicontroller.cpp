@@ -732,11 +732,10 @@ void cAIController::FUN_00454990(float p_time)
 	int r = m_supervisor->IsPointInFront(m_section, m_quad, sec, quad, m_forward, 0);
 	int forward = m_forward;
 	if (forward == 0) {
-		if (r == 0) {
-			m_unk0x2b8 = 0.0f;
-		}
-		else {
+		if (r != 0) {
 			m_unk0x2b8 = p_time + m_unk0x2b8;
+		} else {
+			m_unk0x2b8 = 0.0f;
 		}
 	}
 	else if (r == 0) {
