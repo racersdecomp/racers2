@@ -56,13 +56,15 @@ void cLegoStomperMech::InitialiseObject()
 		char buf[256];
 		strcpy(buf, m_name.m_name);
 		strupr(buf);
-		if (buf[0] == 'B' && buf[1] == 'L' && buf[2] == 'U' && buf[3] == 'E') {
+		char c0 = buf[0];
+		char c1 = buf[1];
+		if (c0 == 'B' && c1 == 'L' && buf[2] == 'U' && buf[3] == 'E') {
 			m_type = 1;
 		}
 		else if (buf[0] == 'H' && buf[1] == 'O' && buf[2] == 'P' && buf[3] == 'P' && buf[4] == 'E' && buf[5] == 'R') {
 			m_type = 2;
 		}
-		else if (buf[0] == 'B' && buf[1] == 'E' && buf[2] == 'A' && buf[3] == 'S' && buf[4] == 'T') {
+		else if (c0 == 'B' && c1 == 'E' && buf[2] == 'A' && buf[3] == 'S' && buf[4] == 'T') {
 			m_type = 3;
 		}
 		else if (buf[0] == 'T' && buf[1] == 'R' && buf[2] == 'E' && buf[3] == 'X') {
