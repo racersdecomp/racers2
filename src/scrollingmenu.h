@@ -250,7 +250,7 @@ public:
 	void SetFont(cFont* p_font);
 	void FindModelParams(cModel* p_model, sMenuItem* p_item); // measure a model (does not use this)
 	void FUN_00463550(sMenuBox* p_box, Vector* p_out);
-	void FUN_004637f0(float* p_out, int p_degrees);
+	void FUN_004637f0(Quaternion& p_out, int p_degrees);
 	void EndBuild();
 	void Show(int p_a, int p_b);
 	void Hide();

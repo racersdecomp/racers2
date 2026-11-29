@@ -47,7 +47,7 @@ void cEventList::Build()
 	g_unk0x572f8c = g_unk0x572f84 + size - 1;
 	g_unk0x572f88 = g_unk0x572f84;
 	g_unk0x572f90 = 0.0f;
-	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
+	FUN_0045de20(g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 
 	while (g_unk0x572f28[0]) {
 		switch (ValueForKey(1)) {
@@ -95,7 +95,7 @@ void cEventList::Build()
 			break;
 		}
 
-		FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
+		FUN_0045de20(g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 	}
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
@@ -105,35 +105,35 @@ void cEventList::Build()
 // FUNCTION: LEGORACERS2 0x47cee0
 int cEventList::FUN_0047cee0()
 {
-	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
+	FUN_0045de20(g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 	return strcmp(g_unk0x572f28, "$end") != 0;
 }
 
 // FUNCTION: LEGORACERS2 0x47cf50
 cObject* cEventList::GetObject(int p_flag)
 {
-	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
+	FUN_0045de20(g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 	return FUN_004a37f0(&String24(g_unk0x572f28), p_flag, 0);
 }
 
 // FUNCTION: LEGORACERS2 0x47cfa0
 float cEventList::GetFloat()
 {
-	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
+	FUN_0045de20(g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 	return atof(g_unk0x572f28);
 }
 
 // FUNCTION: LEGORACERS2 0x47cfd0
 int cEventList::GetInt()
 {
-	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
+	FUN_0045de20(g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 	return atoi(g_unk0x572f28);
 }
 
 // FUNCTION: LEGORACERS2 0x47d000
 int cEventList::GetValue(int p_table)
 {
-	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
+	FUN_0045de20(g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 	return ValueForKey(p_table);
 }
 
@@ -203,7 +203,7 @@ void cEventList::KeywordActor()
 			desc.m_time = g_unk0x572f90;
 			desc.m_list = this;
 			desc.m_actor = &m_actors[actor];
-			FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
+			FUN_0045de20(g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 			if (strcmp(g_unk0x572f28, "CB_IDLE") != 0) {
 				desc.m_anim = String24(g_unk0x572f28);
 			}
@@ -349,7 +349,7 @@ void cEventList::KeywordGlobal()
 	while (FUN_0047cee0()) {
 		switch (ValueForKey(1)) {
 		case 0x18:
-			FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 1, 1, 1);
+			FUN_0045de20(g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 1, 1, 1);
 			m_unk0xac0 = String24(g_unk0x572f28);
 			break;
 		case 8:
@@ -379,7 +379,7 @@ void cEventList::KeywordGlobal()
 				m_actors[m_actorCount].m_mode = ValueForKey(5);
 			}
 
-			FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
+			FUN_0045de20(g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 			if (strcmp(g_unk0x572f28, "CB_IDLE") != 0) {
 				m_actors[m_actorCount].m_nameA = String24(g_unk0x572f28);
 			}
@@ -425,13 +425,13 @@ void cEventList::KeywordGlobal()
 void cEventList::KeywordSetSound()
 {
 	sCutsceneSlot* entry = &m_sounds[m_soundCount++];
-	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
+	FUN_0045de20(g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 	entry->m_name = String24(g_unk0x572f28);
 
 	while (FUN_0047cee0()) {
 		switch (ValueForKey(1)) {
 		case 0x14:
-			FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 1, 1, 1);
+			FUN_0045de20(g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 1, 1, 1);
 			entry->m_file = sFileName(g_unk0x572f28);
 			break;
 		case 0x15:
@@ -461,7 +461,7 @@ void cEventList::KeywordSetSound()
 void cEventList::KeywordJibber()
 {
 	sDesc0x480400 desc;
-	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
+	FUN_0045de20(g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 	String24 name(g_unk0x572f28);
 
 	int i = 0;
@@ -490,7 +490,7 @@ void cEventList::KeywordRenderSleep()
 	desc.m_time = g_unk0x572f90;
 	desc.m_list = this;
 	desc.m_unk0x08 = GetValue(0);
-	FUN_0045de20(&g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
+	FUN_0045de20(g_unk0x572f88, g_unk0x572f8c, g_unk0x572f28, 0, 1, 1);
 	desc.m_name = String24(g_unk0x572f28);
 	desc.m_unk0x24 = GetFloat();
 	__NewEvent(new cEvent0x480880((sEventDesc*) &desc));
