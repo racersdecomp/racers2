@@ -1786,7 +1786,6 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		v[3].m_y = (c + b) + y;
 	}
 	bottom = 1.0f / z;		// reuses bottom (one variable in the original; res5, ilsolve E1)
-	DWORD colour = p_item->m_colour;
 	v[0].m_u = p_item->m_uv[0];
 	v[2].m_u = p_item->m_uv[0];
 	v[0].m_v = p_item->m_uv[1];
@@ -1795,6 +1794,7 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 	v[3].m_u = p_item->m_uv[2];
 	v[2].m_v = p_item->m_uv[3];
 	v[3].m_v = p_item->m_uv[3];
+	DWORD colour = p_item->m_colour;
 	for (sBatchVertex* p = &v[3]; p >= v; p--) {
 		p->m_colour = colour;
 		p->m_z = z;

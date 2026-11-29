@@ -749,7 +749,7 @@ static inline void FUN_inline_WriteIndices(cIndexBufferView* p_ib, const void* p
 // Builds a sphere of p_radius with p_count * 2 segments around and p_count & ~1 rings, as one
 // indexed triangle strip: positions, normals and texture coordinates (v scaled by p_vscale).
 // FUNCTION: LEGORACERS2 0x4be8d0
-void __stdcall MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, unsigned int p_count, float p_radius, float p_vscale)
+void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, unsigned int p_count, float p_radius, float p_vscale)
 {
 	int segments = p_count * 2;
 	int rings = p_count & 0xfffffffe;

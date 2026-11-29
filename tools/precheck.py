@@ -404,6 +404,76 @@ def check_n(anns, src_root):
 	report('n', 'FAIL' if bad else 'PASS', 'annotated globals named like a header static: %d' % len(bad), bad)
 
 
+# ------------------------------------------------------------------ l: GLOBAL annotation on a function-local static
+
+def local_global_lines(path):
+	"""Line numbers (1-based) of `// GLOBAL:` comments that sit inside a function body (rule D8: a function-local
+	static has no symbol in our PDB, the annotation names only the original's side). Brace tracker: a `{` whose
+	preceding code ends in `)` (or const) opens a function-body-like block; class/struct/namespace/extern/initialiser
+	braces do not count as function scope."""
+	with open(path, encoding='latin-1') as f:
+		text = f.read()
+	out = []
+	stack = []          # True = function-body-like block
+	prev = ''           # code text since the last ; { }
+	i, n, line = 0, len(text), 1
+	while i < n:
+		c = text[i]
+		if c == '\n':
+			line += 1
+		elif text.startswith('//', i):
+			j = text.find('\n', i)
+			j = n if j < 0 else j
+			if any(stack) and re.match(r'//\s*GLOBAL:', text[i:j]):
+				# D8 exemption: statics with a dtor that have a PDB public carry the mangled name on the next comment line
+				nxt = re.match(r'\s*//\s*\?', text[j + 1:j + 200])
+				if not nxt:
+					out.append(line)
+			i = j
+			continue
+		elif text.startswith('/*', i):
+			j = text.find('*/', i + 2)
+			j = n - 2 if j < 0 else j
+			line += text.count('\n', i, j + 2)
+			i = j + 2
+			continue
+		elif c in '"\'':
+			j = i + 1
+			while j < n and text[j] != c and text[j] != '\n':
+				j += 2 if text[j] == '\\' else 1
+			prev += c + c
+			i = j + 1
+			continue
+		elif c == '{':
+			p = prev.rstrip()
+			fn = bool(re.search(r'\)\s*(const)?$', p)) and not re.search(r'\b(struct|class|union|enum|namespace)\b[^;)]*$', p)
+			if any(stack):
+				fn = True    # nested block inside a function
+			stack.append(fn)
+			prev = ''
+		elif c == '}':
+			if stack:
+				stack.pop()
+			prev = ''
+		elif c == ';':
+			prev = ''
+		else:
+			prev += c
+			if len(prev) > 400:
+				prev = prev[-200:]
+		i += 1
+	return out
+
+
+def check_l(src_files):
+	bad = []
+	for path in src_files:
+		if path.endswith('.cpp') or path.endswith('.h'):
+			for ln in local_global_lines(path):
+				bad.append('%s:%d // GLOBAL: on a function-local static (D8: remove it)' % (rel(path), ln))
+	report('l', 'FAIL' if bad else 'PASS', 'GLOBAL annotations on function-local statics: %d' % len(bad), bad)
+
+
 # ------------------------------------------------------------------ h: real function became an empty stub
 
 def check_h(anns, base_sha, src_root, label='h'):
@@ -759,8 +829,14 @@ def check_e(base_sha, cur_json, scope=None, hdr_full=False):
 	# tools21 (2026-11-22): a row already below 100% (or gone) on the CURRENT integration is a carried repair item, not a new
 	# drop of this branch (the 8 lay5 vtable rows every branch used to list). fi/vi: integration head's cached scores.
 	fi, vi = integration_scores()
-	for a in sorted(full_b - full_c):
-		if fi is not None and (a not in fi or fi[a][1] < 1.0):
+	# fix1 (2026-11-29): an EFFECTIVE 100% (100%*, capped at EFFECTIVE_CAP by load_funcs) in the base is also a score to keep:
+	# before, only exact 100s were compared, so 0x4edc50 fell from effective 100 to 94.44% unnoticed. Exact -> effective is
+	# still a drop (full_b - full_c); effective -> anything below effective is now one too.
+	eff_b = {a for a, (_, m) in base.items() if m >= EFFECTIVE_CAP and m < 1.0 and (scope is None or a in scope)}
+	eff_drop = {a for a in eff_b if a not in cur or cur[a][1] < EFFECTIVE_CAP}
+	for a in sorted((full_b - full_c) | eff_drop):
+		floor = EFFECTIVE_CAP if a in eff_b else 1.0
+		if fi is not None and (a not in fi or fi[a][1] < floor):
 			continue
 		now = cur.get(a)
 		missing += now is None
@@ -1067,6 +1143,7 @@ def main():
 		check_d(files)
 		check_g(anns, os.path.join(ROOT, 'src'))
 		check_n(anns, os.path.join(ROOT, 'src'))
+		check_l(files)
 		try:
 			hbase = git('rev-parse', (args.base or git('merge-base', 'HEAD', 'integration')) + '^{commit}')
 		except RuntimeError:

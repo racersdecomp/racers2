@@ -751,8 +751,8 @@ int cJoystickAxis::FUN_004edc50(float p_min, float p_max)
 	// integer limits differs above 2^24). The volatile view reproduces the re-reads; the plain stores and the
 	// early read of m_unk0x08 follow the original's schedule (b245).
 	if (g_unk0x6e4634 != 0) {
-		m_min = p_min;
 		m_max = p_max;
+		m_min = p_min;
 		volatile cJoystickAxis* self = this;
 		float r = self->m_max - self->m_min;
 		self->m_unk0x08 = 0;

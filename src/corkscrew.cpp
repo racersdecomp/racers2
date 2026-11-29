@@ -456,7 +456,7 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		Vector* vel = &m_unk0xc0;
 		FUN_inline_CorkScale(vel, &CS_V3(0x100), CS_F32(0x17c));
 		m_unk0x1a0 = 3;
-		m_unk0x20c = *vel;
+		m_unk0x20c = m_unk0xc0;
 		m_unk0x1a4 = 0;
 
 		Vector probe = m_pos;
