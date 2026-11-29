@@ -33,9 +33,7 @@ struct sFxVec3C : public Vector {
 struct sFxQuatC : public Quaternion {
 	sFxQuatC(const Vector& p_v, float p_w)
 	{
-		m_x = p_v.m_x;
-		m_y = p_v.m_y;
-		m_z = p_v.m_z;
+		Vector::operator=(p_v); // one Vector copy: the temp's x,y,z are forwarded, only w is stored (fs2)
 		m_w = p_w;
 	}
 };

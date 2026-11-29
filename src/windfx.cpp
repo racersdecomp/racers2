@@ -29,6 +29,15 @@ static inline float FUN_inline_WindSym(float p_r, float p_scale)
 	return (p_r + p_r) - p_scale;
 }
 
+// The second float generator's step written on the wrapper (PS2 has wrapper-level random members, e.g.
+// cRandomWrapper::GetNonCriticalRandFloat): the fields are addressed from the wrapper pointer.
+static inline float FUN_inline_WindNext(cRandom* p_r)
+{
+	p_r->m_float1.m_seed = p_r->m_float1.m_mul * p_r->m_float1.m_seed + p_r->m_float1.m_add;
+	unsigned int bits = (p_r->m_float1.m_seed & p_r->m_float1.m_mask) | *(unsigned int*) &p_r->m_float1.m_scale;
+	return *(float*) &bits;
+}
+
 // FUNCTION: LEGORACERS2 0x47b260
 void cEffectWind::Update()
 {
@@ -42,11 +51,16 @@ void cEffectWind::Update()
 		r.m_y = GetRandomWrapper()->m_float1.FUN_inline_Next();
 		r.m_z = GetRandomWrapper()->m_float1.FUN_inline_Next();
 		Vector g;
-		g.m_x = FUN_inline_WindSym(r.m_x, range + range);
+		float gx = FUN_inline_WindSym(r.m_x, range + range);
+		g.m_x = gx;
 		g.m_y = FUN_inline_WindSym(r.m_y, range);
 		g.m_z = FUN_inline_WindSym(r.m_z, wide);
 		m_gust = g;
-		m_timer = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * m_interval + 0.3f;
+		// The wrapper is bound before the swirl is read: the swirl is an x87 register local (fld early,
+		// fmul st(1), popped at the exit) and the step addresses the generator from the wrapper (no +0x14 adjust).
+		cRandom* rw = GetRandomWrapper();
+		range = m_interval; // range reused for the swirl (ilsolve merge)
+		m_timer = (FUN_inline_WindNext(rw) - 1.0f) * range + 0.3f;
 	}
 	else {
 		m_pos.m_x = m_gust.m_x * 0.1f + m_pos.m_x;
