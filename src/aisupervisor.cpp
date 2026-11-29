@@ -454,7 +454,16 @@ int cLegoRacer::VTable0x18(float p_time)
 				m_unk0x11c->GenerateGhostDataForFrame();
 				unsigned int flags = m_unk0x120->m_unk0x38;
 				if ((flags & 4) != 0) {
-					m_unk0x11c->GhostLapChecker((((int) (char) flags) & 8U) >> 3);
+					// char copy + if/else (as 0x410d70): keeps the original's `movsx; and 8; shr 3`
+					char c = flags;
+					int lap;
+					if (c & 8) {
+						lap = 1;
+					}
+					else {
+						lap = 0;
+					}
+					m_unk0x11c->GhostLapChecker(lap);
 				}
 			}
 		}
@@ -507,7 +516,14 @@ int cLegoRacer::VTable0x18(float p_time)
 	}
 	unsigned int bits;
 	if (m_unk0x120 != 0 && ((bits = m_unk0x120->m_unk0x38) & 1) != 0) {
-		unsigned int bit2 = (((int) (char) bits) & 4U) >> 2;
+		char c = bits;
+		int bit2;
+		if (c & 4) {
+			bit2 = 1;
+		}
+		else {
+			bit2 = 0;
+		}
 		cCarAIObject* ai = (cCarAIObject*) m_unk0x88->GetAIObject(m_unk0x1e8);
 		cCarAICar* car = (cCarAICar*) m_unk0x1e8;
 		Quaternion* rotation = car->m_body.VTable0x1c();
