@@ -668,13 +668,18 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 		}
 
 		ch += shift;
-		for (int r = 0; r <= m_rows; r++) {
-			for (col = 0; col < 10; col++) {
-				if (m_grid[r][col] == ch) {
-					row = r;
-					goto found; // match-only: the original's search exits straight to the cell check (no `col < 10` test)
+		// A do-while behind its own entry test (not a for loop): the original's row loop ends
+		// `cmp; jg exit; jmp top` (a for loop, a top-tested for (;;) or a while loop end in `jle top`).
+		int r = 0;
+		if (m_rows >= 0) {
+			do {
+				for (col = 0; col < 10; col++) {
+					if (m_grid[r][col] == ch) {
+						row = r;
+						goto found; // match-only: the original's search exits straight to the cell check (no `col < 10` test)
+					}
 				}
-			}
+			} while (++r <= m_rows);
 		}
 		return;
 	}
