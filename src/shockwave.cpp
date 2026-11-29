@@ -168,7 +168,7 @@ int cWeaponShockwave::VTable0x18(float p_time)
 			m_sparks.Update(0.0f, m_ShockBuildTime);
 			m_unk0x188 = 2;
 			break;
-		case 2:
+		case 2: {
 			m_unk0x6a4 = p_time + m_unk0x6a4;
 			for (i = 0; i < 6; i++) {
 				m_unk0x688[i] += (i & 1) ? 1 : -1;
@@ -184,7 +184,8 @@ int cWeaponShockwave::VTable0x18(float p_time)
 				}
 			}
 
-			m_unk0x6a0 = m_unk0x6a0 * g_unk0x533b98;
+			float shrink = m_unk0x6a0;
+			m_unk0x6a0 = shrink * g_unk0x533b98;
 			m_sparks.Update(m_unk0x6a4, m_ShockBuildTime);
 			if (m_unk0x6a4 >= m_ShockBuildTime) {
 				m_unk0x188 = 3;
@@ -210,7 +211,8 @@ int cWeaponShockwave::VTable0x18(float p_time)
 			}
 
 			break;
-		case 3:
+		}
+		case 3: {
 			for (i = 0; i < 6; i++) {
 				m_unk0x688[i] += (i & 1) ? 1 : -1;
 				if (m_unk0x670[i] > 5.0f) {
@@ -218,7 +220,8 @@ int cWeaponShockwave::VTable0x18(float p_time)
 				}
 			}
 
-			m_unk0x6a0 = m_unk0x6a0 * g_unk0x533b98;
+			float shrink = m_unk0x6a0;
+			m_unk0x6a0 = shrink * g_unk0x533b98;
 			if (m_unk0x6ac < 8) {
 				if (m_unk0x6ac == 2) {
 					m_unk0x6b8->VTable0x34();
@@ -238,6 +241,7 @@ int cWeaponShockwave::VTable0x18(float p_time)
 			}
 
 			break;
+		}
 		}
 
 		return 1;

@@ -47,7 +47,7 @@ class cObject {
 public:
 	cObject(cTypeId p_type, sObjectDesc* p_desc, cUnk0x54* p_unk0x54);
 	virtual ~cObject();
-	virtual void StoreSubFrameState(int p_a, int p_b); // vtable+0x04
+	virtual void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // vtable+0x04
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                 // vtable+0x08: 0x4038d0 (folded ret)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED

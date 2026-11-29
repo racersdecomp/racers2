@@ -143,7 +143,7 @@ void cSkyBox::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4e9390
-void cSkyBox::FUN_004e9390(int p_pos)
+void cSkyBox::FUN_004e9390(const Vector& p_pos)
 {
 	m_unk0x48->SetPosition(p_pos);
 }

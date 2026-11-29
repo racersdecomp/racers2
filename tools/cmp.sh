@@ -56,6 +56,9 @@ fi
 if [ "$proj" = "$root" ]; then
   rm -rf "$bdir/srcsnap.new"; mkdir -p "$bdir/srcsnap.new/src" "$bdir/srcsnap.new/third_party"
   cp -p "$root"/src/*.cpp "$root"/src/*.h "$bdir/srcsnap.new/src/" 2>/dev/null
+  # every source directory below src/ too (src/xiphgap/ is compiled via cmake/lr2_libs.cmake, outside the src/*.cpp
+  # glob): not a fixed list, any subdirectory holding sources is mirrored with its relative path
+  (cd "$root" && find src -mindepth 2 \( -name '*.cpp' -o -name '*.c' -o -name '*.h' \) -print0 | xargs -0 -r cp -p --parents -t "$bdir/srcsnap.new/") 2>/dev/null
 fi
 _lap setup
 cmake "$root" -G "NMake Makefiles" -DCMAKE_BUILD_TYPE=RelWithDebInfo "-DDX8SDK_DIR=$(cygpath -m "$LR2_SHARED/tools/dx8sdk")" "-DLR2_ONLY=${LR2_ONLY}" "-DLR2_LINK_BASE=${LR2_LINK_BASE}" "-DLR2_SRC_DIR=$(cygpath -m "$srcdir")" > cmake_configure.log 2>&1 || { cat cmake_configure.log; exit 1; }

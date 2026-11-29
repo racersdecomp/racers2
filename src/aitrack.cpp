@@ -880,7 +880,7 @@ void cAISupervisor::AdvanceSection(cAISection** p_section, float* p_pos, float* 
 			}
 		}
 
-		if (agentSection != 0 && p_flag != 0) {
+		if (p_flag != 0 && agentSection != 0) {
 			*p_section = m_sections[agentSection - 1];
 			return;
 		}

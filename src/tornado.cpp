@@ -434,8 +434,9 @@ int cWeaponNemesis::VTable0x24()
 		return StandardPreparePhysics();
 	}
 	float range = g_unk0x533830;
+	float r = range; // match-only: copy of range for the square (ilsolve copy, il3)
 	g_unk0x575698[0] = 0x80;
-	float range2 = range * range;
+	float range2 = r * r;
 	int i;
 	for (i = 0; i < gpRaceData->m_count; i++) {
 		cTorKart* racer = (cTorKart*) gpRaceData->m_players[i];

@@ -241,25 +241,12 @@ DUMP = [None, 0]
 
 
 def flip_mem(w, seq):
-    """memory edges follow the pre-schedule order: a may-alias pair whose two ends change places gets the reverse edge
-    (kind from the two ends' roles: store -> load 0x20, load -> store 0x40, store -> store 0x80; latency 0)"""
-    pos = {p: k for k, p in enumerate(seq)}
-    nodes = w['nodes']
-    out = []
-    flipped = 0
-    for (f, to, fl, lat, f16) in w['edges']:
-        if fl & 0xe0 and not fl & ~0xe0 & 0xffffff and f in pos and to in pos and pos[f] > pos[to]:
-            wf, wt = nodes[to]['f3a'] & 2, nodes[f]['f3a'] & 2
-            k = 0x80 if wf and wt else 0x20 if wf else 0x40
-            out.append((to, f, k, 0, f16))
-            flipped += 1
-        else:
-            out.append((f, to, fl, lat, f16))
-    if not flipped:
-        return w
-    import copy
-    w2 = W.rebuilt(w['nodes'], w['edges'], copy.deepcopy(nodes), out, list(seq))
-    w2['fn'] = w.get('fn')
+    """memory edges follow the pre-schedule order (moved into schedwhy.flip_mem by oa1)"""
+    w2 = W.flip_mem(w, seq)
+    if w2 is not w:
+        w2['picks'] = list(seq)
+        for k, p in enumerate(seq):
+            w2['nodes'][p]['order'] = k
     return w2
 
 
