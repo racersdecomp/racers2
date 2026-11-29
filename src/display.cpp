@@ -920,6 +920,7 @@ int cDisplay::Init()
 		FUN_inline_AddLayer((sModelMeshLayers*) &m_unk0xc7f04, 4, -1, 1, 0);
 
 		cRenderGroup mesh;
+		FUN_inline_ResetLayers(&mesh.m_layers, 1);
 		FUN_inline_AddLayer(&mesh.m_layers, 0, 0, 0, 0);
 		FUN_004e24f0((sMaterialDesc*) &mesh);
 
