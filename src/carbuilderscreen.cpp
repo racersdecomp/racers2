@@ -1214,8 +1214,8 @@ void cCarBuilderManager::BuildScrollingMenu()
 			if (brickMask != 0) {
 				name = *bricks->GetName(i, &cat);
 				if (cat == category) {
-					MakeBrickMenuItem(bricks, (const char*) &name, cat, i, &desc);
 					unsigned int visible = 1;
+					MakeBrickMenuItem(bricks, (const char*) &name, cat, i, &desc);
 					if (m_unk0x00 == -1) {
 						visible = brickMask;
 					}
