@@ -926,9 +926,8 @@ void cRaceManager::AdjustDynamicDifficulty()
 			lowSum = lowSum / n;
 			highSum = highSum / n;
 			float sum = 0.0f;
-			float* times = record->m_unk0x7c;
-			for (i = 0; i < laps; i++) {
-				sum = sum + times[i];
+			for (i = 0; i < record->m_unk0x78; i++) {
+				sum = sum + record->m_unk0x7c[i];
 			}
 
 			float average = sum / (float) laps;
