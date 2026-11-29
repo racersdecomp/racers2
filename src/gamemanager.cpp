@@ -82,7 +82,7 @@ void cGameManager::InitialiseGameData()
 	m_unk0x350.FUN_0040b2c0(1, 0);
 
 	for (int m = 0; m < 0x28; m++) {
-		m_unk0xa7c[m].m_unk0x00 = 0;
+		m_unk0xa7c[m].m_count = 0;
 	}
 
 	for (int n = 0; n < 2; n++) {
