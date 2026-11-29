@@ -414,7 +414,8 @@ void cBonusVortex::Render()
 				cone[j].m_v[1].m_pos = CirclePoints[r * 7 + j + 1][0];
 				cone[j].m_v[2].m_pos = CirclePoints[r * 7 + j][1];
 				cone[j].m_v[3].m_pos = CirclePoints[r * 7 + j + 1][1];
-				g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) &m_cone[r * 6 + j], 100);
+				cRenderer* renderer = g_renderer;
+				renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) &m_cone[r * 6 + j], 100);
 			}
 		}
 	}
