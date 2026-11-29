@@ -343,12 +343,13 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 			float height = (float) surf.m_height;
 			glyph->m_v = 0.49f / height + glyph->m_v / height;
 			glyph->m_dv = (1.0f / height) * (glyph->m_h - 1.0f);
+			glyph++;
 		}
 		else {
 			glyph->m_v = 0.49f / (float) TextureSize + (1.0f / (float) TextureSize) * glyph->m_v;
 			glyph->m_dv = (glyph->m_h - 1.0f) * (1.0f / (float) TextureSize);
+			glyph++;
 		}
-		glyph++;
 	}
 
 	m_id = p_id;
