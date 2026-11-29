@@ -255,19 +255,14 @@ class cUnk0x496120;
 class cGmPlayerObj;
 struct sViewport;
 
-// A table of 25 wide slots (g46: built with the vector constructor iterator).
-// SIZE 0x258
-struct sWideSlotTable {
-	sWideSlot m_slots[25];
-};
-
-// The three 25-slot tables at 0x374: one sub-object (0x406fa0 keeps its address as the base of all
-// three; the first is built by an inline loop, the others by the vector constructor iterator).
+// The best times at 0x374 (PS2 cBestTimes: BestLapTimes, BestRaceTimes, BestBonusTimes, sBestTime[25]
+// each). Its implicit constructor builds the arrays: the first inline (the element ctor expanded in a
+// loop), the other two through the vector constructor iterator (inline budget, vc6_inlining.md p6/p8).
 // SIZE 0x708
 struct sWideSlots {
 	sWideSlot m_unk0x000[25]; // 0x000
-	sWideSlotTable m_unk0x258[1]; // 0x258
-	sWideSlotTable m_unk0x4b0[1]; // 0x4b0
+	sWideSlot m_unk0x258[25]; // 0x258
+	sWideSlot m_unk0x4b0[25]; // 0x4b0
 };
 
 // The Game Manager object (0x5543f8, gmglobals.h): a cObject (name "Game Manager", built from its
