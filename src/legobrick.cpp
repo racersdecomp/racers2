@@ -258,7 +258,7 @@ void cCarBrickManager::InitialiseObject()
 												  1.5f - (float) ((depth - 2.0f) * 0.33333334f) * 0.5f); // D27: the cast keeps both fmuls
 				}
 				else {
-					char name[0x80];
+					char name[0x18]; // orig: 24 bytes, it shares the quaternion temporary's slot (frame 0x264)
 					s_desc.m_entry = entry;
 					s_desc.m_owner = this;
 					sprintf(name, "LegoBrick%d", g_unk0x56d2e8++);
