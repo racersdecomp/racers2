@@ -876,9 +876,9 @@ void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 		TextureInfo[187].m_tex = tex;
 		FUN_inline_SpriteUv(TextureInfo, 187, 0.48820314f, 0.5117969f, 0.5039844f, 0.49601564f);
 		if (p_mode == 1) {
+			TextureInfo[188].m_uv[0].m_y = 0.9961719f;
 			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Red.tga", 0, -1, 1, 1);
 			TextureInfo[188].m_tex = tex;
-			TextureInfo[188].m_uv[0].m_y = 0.9961719f;
 			TextureInfo[188].m_uv[1].m_x = 0.48835936f;
 			TextureInfo[188].m_uv[0].m_x = 0.003828125f;
 			TextureInfo[188].m_uv[1].m_y = 0.5116406f;
