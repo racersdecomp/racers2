@@ -1406,7 +1406,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				cUnk0x54* body = (cUnk0x54*) ((char*) obj + 0x58);
 				body->SetPos(&pos);
 				Quaternion quat;
-				FUN_004637f0((float*) &quat, p_item->m_unk0x50);
+				FUN_004637f0(quat, p_item->m_unk0x50);
 				body->SetRot(&quat);
 				FUN_inline_ShowObject(obj);
 
@@ -1511,7 +1511,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				pos.m_y = pos.m_y + p_item->m_offset[1];
 				pos.m_z = pos.m_z + p_item->m_offset[2];
 				Quaternion quat;
-				FUN_004637f0((float*) &quat, p_item->m_unk0x50);
+				FUN_004637f0(quat, p_item->m_unk0x50);
 				effect->SetNewCar((sHudModel*) p_item->m_unk0x30, (sHudVec3*) &pos, &quat, 0);
 			}
 
@@ -1839,7 +1839,7 @@ void cScrollingMenu::ShutDownArrows()
 }
 
 // FUNCTION: LEGORACERS2 0x4637f0
-void cScrollingMenu::FUN_004637f0(float* p_out, int p_degrees)
+void cScrollingMenu::FUN_004637f0(Quaternion& p_out, int p_degrees)
 {
 	float turns = (float) (p_degrees % 360);
 	turns = turns * c_unk0x5326f4;
@@ -1847,7 +1847,7 @@ void cScrollingMenu::FUN_004637f0(float* p_out, int p_degrees)
 	Quaternion q;
 	(Vector&) q = sMenuDVec3(0.0f, (float) sin(angle), 0.0f);
 	q.m_w = (float) cos(angle);
-	*(Quaternion*) p_out = q;
+	p_out = q;
 }
 
 // FUNCTION: LEGORACERS2 0x463870
