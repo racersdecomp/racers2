@@ -27,9 +27,6 @@ const float g_fwDrag = 0.975f;
 // GLOBAL: LEGORACERS2 0x532efc
 extern const float g_fwGravity = 0.025f;
 
-// GLOBAL: LEGORACERS2 0x532f00
-const float g_fwRise = 0.045f;
-
 // GLOBAL: LEGORACERS2 0x532f04
 const float g_fwMaxRise = 1.545f;
 
@@ -237,7 +234,7 @@ int cFireWork::VTable0x04()
 	case 3:
 		if (m_state == 2) {
 			if (m_rocketVel.m_y < g_fwMaxRise) {
-				m_rocketVel.m_y += g_fwRise;
+				m_rocketVel.m_y += 0.045f;
 			}
 			else {
 				m_state = 3;
