@@ -210,7 +210,7 @@ int cLegoWheel::VTable0x20()
 	m_unk0x288 = spinAxis;
 	m_unk0x288 *= spin;
 	// rel += m_unk0x288 with the z sum used in place (fst; fmul): the original keeps the unrounded
-	// z in st0 for the first dot-product term, so the z add is an embedded assignment (rule FP1).
+	// z in st0 for the first dot-product term, so the z add is an embedded assignment (rule FP-A1, res1; fp2 FP-P1).
 	const Vector& s = m_unk0x288;
 	rel.m_x += s.m_x;
 	rel.m_y += s.m_y;
