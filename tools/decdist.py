@@ -19,6 +19,9 @@ original's register, and prints
 Why: the byte score is flat (or worse) for most edits that DO move a decision (e.g. a spelling that adds the wanted
 rotation step but changes a test's bytes), so a byte-scored search throws away half-right edits. The distance shows
 which edit moves which event, so two half-right edits can be combined. Sorted by (E, D).
+Limits: only scratch registers (eax ecx edx) of temps localwhy can map to the original listing are counted; a variant
+that maps FEWER temps than the base (`LOST n`: the copy went through the x87, the instruction changed) is ranked last,
+its low E / D is not progress. Callee-saved fallback picks (esi / edi given to a local temp) are not in the count.
 """
 import argparse
 import concurrent.futures
@@ -76,12 +79,17 @@ def main():
     names = ['base'] + [n for n in names if n != 'base']
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as ex:
         res = list(ex.map(lambda n: measure(a.addr, spec, n), names))
-    for r in sorted(res, key=lambda r: (r.get('events', 99), r.get('diff', 99))):
+    bm = next((r.get('mapped', 0) for r in res if r['name'] == 'base'), 0)
+    for r in res:
+        r['lost'] = max(0, bm - r.get('mapped', 0))
+    # a variant that loses mapped temps (the value moved to the x87, a different instruction) is NOT closer: rank it last
+    for r in sorted(res, key=lambda r: (r['lost'] > 0, r.get('events', 99), r.get('diff', 99))):
         if 'err' in r:
             print('%-18s ERROR %s' % (r['name'], r['err']))
         else:
-            print('%-18s events=%d diff=%d rr=%d mapped=%d  %s' % (r['name'], r['events'], r['diff'], r['rr'],
-                                                                 r['mapped'], r['sig']))
+            print('%-18s events=%d diff=%d rr=%d mapped=%d%s  %s' % (
+                r['name'], r['events'], r['diff'], r['rr'], r['mapped'],
+                ' LOST %d (not comparable)' % r['lost'] if r['lost'] else '', r['sig']))
         if a.show == r['name']:
             print(r['out'])
 
