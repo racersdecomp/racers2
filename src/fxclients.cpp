@@ -56,8 +56,6 @@ inline float FUN_inline_FxRandScaled2(float p_scale, cRandom* p_rnd)
 }
 
 // Own-unit constants.
-// GLOBAL: LEGORACERS2 0x532d48
-const float c_fxTimeScale = 0.001f;
 // GLOBAL: LEGORACERS2 0x532d54
 const float c_fxSixtieth = 1.0f / 60.0f;
 
@@ -129,7 +127,7 @@ void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, in
 {
 	m_age = 0;
 	m_pos = *p_pos;
-	int life = FUN_inline_FxFloatToInt(((p_speed * (float) p_frames) * c_fxTimeScale) * (int) g_unk0x579140);
+	int life = FUN_inline_FxFloatToInt(((p_speed * (float) p_frames) * 0.001f) * (int) g_unk0x579140);
 	m_phase = 0;
 	m_life = life;
 	int step;
@@ -144,9 +142,10 @@ void cExplosionFireball::Initiate(Vector* p_pos, float p_speed, int p_frames, in
 	m_tex = p_tex;
 	m_node = g_unk0x67a318.GetParticle();
 	if (m_node != 0) {
-		m_node->m_unk0x38 = 5.0f;
-		m_node->m_unk0x3c = 5.0f;
 		m_node->m_unk0x34 = 2.0f;
+		cParticle* node = m_node;
+		node->m_unk0x38 = 5.0f;
+		node->m_unk0x3c = 5.0f;
 		float white = 255.0f;
 		int c = FUN_inline_FxFloatToInt(white);
 		unsigned char col[4];
