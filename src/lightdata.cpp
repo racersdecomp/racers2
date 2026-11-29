@@ -239,6 +239,7 @@ void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir,
 	int selected[32];
 	int count;
 	int numOn;
+	float distSq;
 
 	sum.m_x = 0.0f;
 	sum.m_y = 0.0f;
@@ -266,12 +267,12 @@ void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir,
 				d.m_x = d.m_x - m_lights[i].m_light.Position.x;
 				d.m_y = d.m_y - m_lights[i].m_light.Position.y;
 				d.m_z = d.m_z - m_lights[i].m_light.Position.z;
-				float distSq = d.FUN_inline_LengthSqZyx();
+				distSq = d.FUN_inline_LengthSqZyx();
 				float range = m_lights[i].m_range;
 				float reach = range + p_range;
 				float reachSq = reach * reach;
 				if (reachSq > distSq) {
-					if (p_computeDir == 1 && distSq > 0.001f) {
+					if (p_computeDir == 1 && d.FUN_inline_LengthSqZyx() > 0.001f) {
 						float weight = 1.0f - distSq / reachSq;
 						if (m_lights[i].m_light.Type == 2) {
 							weight = weight * 0.25f;
@@ -330,8 +331,7 @@ void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir,
 		for (int k = 0; k < count; k++) {
 			d = *p_pos;
 			d -= *(Vector*) &m_lights[selected[k]].m_light.Position;
-			float distSq = d.FUN_inline_LengthSqZyx();
-			if (distSq > best) {
+			if ((distSq = d.FUN_inline_LengthSqZyx()) > best) {
 				best = distSq;
 				farthest = k;
 			}
