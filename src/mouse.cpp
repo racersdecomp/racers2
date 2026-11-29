@@ -63,7 +63,7 @@ int cMouseDevice::VTable0x04(unsigned int p_button)
 float cMouseDevice::VTable0x0c(int p_axis)
 {
 	float value;
-	int zero = 0;
+	*(int*) &value = 0; // match-only: an integer zero store (CR1); a float 0.0f initialiser changes the layout
 
 	switch (p_axis) {
 	case 0:
@@ -87,8 +87,6 @@ float cMouseDevice::VTable0x0c(int p_axis)
 		return 1.0f;
 	}
 
-	return value;
-
 done:
-	return *(float*) &zero;
+	return value;
 }
