@@ -846,22 +846,25 @@ static inline float TrigCos(float p_x)
 void FUN_004dddc0(const Vector* p_angles, float* p_out)
 {
 	float sx = TrigSin(p_angles->m_x);
+	float c = sx;
 	float cx = TrigCos(p_angles->m_x);
 	float sy = TrigSin(p_angles->m_y);
 	float cy = TrigCos(p_angles->m_y);
 	float sz = TrigSin(p_angles->m_z);
 	float cz = TrigCos(p_angles->m_z);
-	float sysx = sy * sx;
-	float sycx = sy * cx;
+	float sysx = sy;
+	sysx *= c;
+	float sycx = sy;
+	sycx *= cx;
 
 	p_out[0] = cz * cy;
 	p_out[1] = -(sz * cy);
 	p_out[2] = sy;
 	p_out[4] = (sysx * cz) + (sz * cx);
 	p_out[5] = (cz * cx) - (sysx * sz);
-	p_out[6] = -(cy * sx);
-	p_out[8] = (sz * sx) - (sycx * cz);
-	p_out[9] = (sycx * sz) + (cz * sx);
+	p_out[6] = -(cy * c);
+	p_out[8] = (sz * c) - (sycx * cz);
+	p_out[9] = (sycx * sz) + (cz * c);
 	p_out[10] = cy * cx;
 	p_out[15] = 1.0f;
 	p_out[3] = 0.0f;
