@@ -29,7 +29,7 @@ NOTES = os.path.join(SHARED, 'notes')
 OUT = os.path.join(NOTES, 'progress')
 HANDOFF = os.path.join(NOTES, 'HANDOFF.md')
 STALE = os.path.join(OUT, 'DASHBOARD_STALE')
-SCRIPTS = ['progress_data.py', 'progress_history.py', 'progress_forecast.py', 'progress_plan.py', 'progress_treemap.py', 'progress_extra.py', 'fnindex.py']
+SCRIPTS = ['progress_data.py', 'progress_history.py', 'progress_forecast.py', 'progress_plan.py', 'progress_treemap.py', 'progress_extra.py', 'fnindex.py', 'census.py']
 KEEP_OLDER = 6      # [older:] segments kept on the HANDOFF verified line
 
 
