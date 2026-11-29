@@ -267,7 +267,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 	}
 	m_unk0xec = p_terrain->m_tilesY - 1;
 	m_log2Height = FUN_004a5df0(p_terrain->m_tilesY);
-	m_unk0xf4 = FUN_004a5df0(p_terrain->m_tilesX) - FUN_004a5df0(m_width);
+	int lx = FUN_004a5df0(p_terrain->m_tilesX); // match-only: names the first log2
+	m_unk0xf4 = lx - FUN_004a5df0(m_width);
 
 	m_visibleList = 0;
 	m_invisible = 0;
