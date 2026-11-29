@@ -959,11 +959,11 @@ struct sHullSatAxis : public sSatAxis {
 int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 {
 	Vector* A0 = &p_box->m_axis[0];
-	Vector* A1 = &p_box->m_axis[1];
 	float d = m_d;
 	float nx = m_normal.m_x;
 	float ny = m_normal.m_y;
 	float nz = m_normal.m_z;
+	Vector* A1 = &p_box->m_axis[1];
 
 	// rt6: every chain in this function is written with the original's grouping (read from its x87 code)
 	float c0 = FUN_inline_AbsBits(ny * A0->m_y + (nz * A0->m_z + nx * A0->m_x));
@@ -1030,9 +1030,9 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	e01a1 = FUN_inline_Abs(e01a1);
 	Vector f01;
 	Vector f02;
+	f02.m_z = e02z;
 	f02.m_x = e02x;
 	f02.m_y = e02y;
-	f02.m_z = e02z;
 	f01.m_x = e01x;
 	f01.m_y = e01y;
 	f01.m_z = e01z;
@@ -1071,7 +1071,8 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	}
 	p_out++;
 
-	float e12a0 = FUN_inline_AbsBits(((e12.m_y * A0->m_y) + (e12.m_x * A0->m_x)) + (e12.m_z * A0->m_z));
+	float e12y = e12.m_y;
+	float e12a0 = FUN_inline_AbsBits(((e12y * A0->m_y) + (e12.m_x * A0->m_x)) + (e12.m_z * A0->m_z));
 	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &e12, (e12a0 * p_box->m_half.m_z) + (e12a2 * p_box->m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
