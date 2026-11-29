@@ -354,17 +354,17 @@ void cNetPacketPool::FUN_004f3820(unsigned int p_a, int p_b, int p_c)
 {
 	p_a &= ~3;
 	m_numSlots = p_a;
-	int quarter = (int) p_a >> 2;
-	int half = (int) p_a >> 1;
 	p_c += 8;
 	m_sizeA = p_c >> 1;
-	m_numB = half;
 	int sizeC = p_b + 8;
-	int total = (m_sizeA + sizeC) * ((int) p_a >> 2) + half * p_c;
+	int quarter = (int) p_a >> 2;
+	int half = (int) p_a >> 1;
+	m_numB = half;
+	int total = (m_sizeA + sizeC) * quarter + half * p_c;
 	m_sizeB = p_c;
 	m_sizeC = sizeC;
 	m_numA = quarter;
-	m_numC = quarter;
+	m_numC = m_numSlots >> 2;
 
 	char* data = (char*) cMemorySystem::GetMemorySys()->GetMemory(total, "Network packets");
 	int count = m_numSlots;
