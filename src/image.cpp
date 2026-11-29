@@ -24,27 +24,29 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 {
 	sTgaHeader header;
 	int remaining;
-	int result;
-	sTgaMipInfo defaults;
+	struct {
+		int m_result;
+		sTgaMipInfo m_defaults;
+	} open;
 	unsigned char* data;
 	char id[0x100];
 
-	result = 0;
-	defaults.m_magic = TGA_MIP_MAGIC;
-	defaults.m_levels = 0;
-	defaults.m_flag9 = 0;
-	defaults.m_flag10 = 1;
-	defaults.m_flag11 = 0;
-	cFile file(p_name, 0, &result);
-	if (result == 0) {
+	open.m_result = 0;
+	open.m_defaults.m_magic = TGA_MIP_MAGIC;
+	open.m_defaults.m_levels = 0;
+	open.m_defaults.m_flag9 = 0;
+	open.m_defaults.m_flag10 = 1;
+	open.m_defaults.m_flag11 = 0;
+	cFile file(p_name, 0, &open.m_result);
+	if (open.m_result == 0) {
 		return 0;
 	}
 
 	remaining = file.FUN_004a22c0();
-	defaults.m_flag10 = 1;
-	defaults.m_levels = 1;
-	defaults.m_flag9 = 0;
-	defaults.m_flag11 = 0;
+	open.m_defaults.m_flag10 = 1;
+	open.m_defaults.m_levels = 1;
+	open.m_defaults.m_flag9 = 0;
+	open.m_defaults.m_flag11 = 0;
 	remaining -= 0x12;
 	file.FUN_004a2290(&header, 0x12, 1);
 
@@ -68,11 +70,11 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 	file.FUN_004a2290(id, header.m_idLength, 1);
 	remaining -= header.m_idLength;
 
-	sTgaMipInfo* info = &defaults;
+	sTgaMipInfo* info = &open.m_defaults;
 	if (header.m_idLength == 0x14) {
 		info = (sTgaMipInfo*) id;
 		if (info->m_magic != TGA_MIP_MAGIC) {
-			info = &defaults;
+			info = &open.m_defaults;
 		}
 	}
 	int bits = (((((info->m_flag11 & 1) << 1) | (info->m_flag10 & 1)) << 1 | (info->m_flag9 & 1)) << 9);
@@ -131,7 +133,8 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 		if (header.m_bpp == 0x20) {
 			m_flags.m_bit11 = 1;
 		}
-		file.FUN_004a2290(data, min(remaining, FUN_inline_DataSize()), 1);
+		int bytes = m_unk0x0c >> 3;
+		file.FUN_004a2290(FUN_inline_Level(0), min(remaining, FUN_inline_DataSize(bytes)), 1);
 	}
 	return 1;
 }
