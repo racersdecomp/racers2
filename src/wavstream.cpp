@@ -333,16 +333,12 @@ int cWavStream::FUN_004f19d0(int p_mode)
 
 	if (!InterlockedExchange((LONG*) busy, 1)) {
 		if (m_buffer) {
-			if (m_playing != 1) {
-				if (p_mode != 1) {
-					goto done;
-				}
-
-				bytes = m_bufferSize;
-				m_writePos = 0;
-				m_pending = 0;
+			if (m_playing != 1 && p_mode != 1) {
+				goto done;
 			}
-			else if (p_mode == 1) {
+
+			// one reset arm; c2's tail duplication (L19) copies it into the not-playing path
+			if (p_mode == 1) {
 				bytes = m_bufferSize;
 				m_writePos = 0;
 				m_pending = 0;
@@ -381,15 +377,12 @@ int cWavStream::FUN_004f19d0(int p_mode)
 					FUN_004f1fa0((short*) ptr2, bytes2 >> 1);
 				}
 
-				int result = m_buffer->Unlock(ptr1, bytes1, ptr2, bytes2);
+				m_buffer->Unlock(ptr1, bytes1, ptr2, bytes2);
 
 				if (p_mode == 0) {
 					m_writePos = position;
-					InterlockedExchange((LONG*) busy, 0);
-					return 1;
 				}
-
-				if (p_mode == 2) {
+				else if (p_mode == 2) {
 					m_writePos += bytes;
 
 					if ((DWORD) m_writePos >= (DWORD) m_bufferSize) {
