@@ -664,7 +664,8 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 			if (list->m_count > 0) {
 				do {
 					cObject* object = *(cObject**) (list->m_elemSize * index + list->m_data);
-					ox = *object->m_unk0x54->GetPos();
+					Vector* ilp = object->m_unk0x54->GetPos();
+					ox = *ilp;
 					objectMatrix = *object->m_unk0x54->GetMatrix();
 					ShadowMaterialIndex->m_unk0x00 = 0;
 					if (vb->VTable0x04(0, 0, 0, 0) == 1) {

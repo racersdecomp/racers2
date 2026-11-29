@@ -541,7 +541,8 @@ int sTriCell::FUN_0050a710(int p_id, unsigned short** p_cursor)
 		last = p_id;
 	}
 
-	if (last == p_id && m_unk0x14) {
+	// match-only: an arithmetic test keeps c2 from threading the else edge (last = p_id) past this compare
+	if (last - p_id == 0 && m_unk0x14) {
 		return 0;
 	}
 
