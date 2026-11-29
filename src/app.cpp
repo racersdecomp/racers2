@@ -458,6 +458,7 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 		step = step / m_numObjects;
 	}
 
+	float pos = p_from;
 	cLoadingScreensManager* progress = g_unk0x5544cc;
 	sFrame* frame = m_frames;
 
@@ -479,8 +480,8 @@ void cLegoWorld::InitialiseGameObjects(float p_from, float p_to)
 
 			if (mask.IsLayerOn(object->m_flags >> 5)) {
 				object->InitialiseObject();
-				p_from += step;
-				progress->FUN_00502a10(p_from);
+				pos += step;
+				progress->FUN_00502a10(pos);
 				progress->Update(0);
 			}
 		}
