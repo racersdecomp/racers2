@@ -1782,6 +1782,7 @@ void cDisplay::FUN_004db9c0()
 // FUNCTION: LEGORACERS2 0x4dbab0
 int cDisplay::VTable0x008(int p_mode)
 {
+	int result = 1;
 	if (m_unk0xc7ed4 == 0) {
 		switch (p_mode) {
 		case 0:
@@ -1792,7 +1793,7 @@ int cDisplay::VTable0x008(int p_mode)
 		case 1:
 			m_unk0xc7ecc = 1;
 			m_unk0xc7ed0 = 1;
-			return 1;
+			break;
 		case 2:
 			if (m_unk0xc7ed0 == 1) {
 				FUN_004db9c0();
@@ -1803,7 +1804,7 @@ int cDisplay::VTable0x008(int p_mode)
 				FUN_004db9c0();
 				if (VTable0x18c() == 1) {
 					if (m_device->TestCooperativeLevel() == D3DERR_DEVICELOST) {
-						return 1;
+						return result;
 					}
 					m_device->Reset(&m_presentParams);
 					m_device->TestCooperativeLevel();
@@ -1817,10 +1818,10 @@ int cDisplay::VTable0x008(int p_mode)
 			}
 			m_unk0xc7ed0 = 1;
 			m_unk0xc7ecc = 0;
-			return 1;
+			break;
 		}
 	}
-	return 1;
+	return result;
 }
 
 // The Direct3D cube face of sky face p_face.
