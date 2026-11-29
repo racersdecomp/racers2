@@ -143,13 +143,16 @@ bonuspeople.cpp
 movierenderer.cpp
 movieplayer.cpp
 factoryrefs.cpp
+ensureobjectslinked.cpp
 app.cpp
 name.cpp
 filecat.cpp
 objectlist.cpp
 generalstatic.cpp
 memmanager.cpp
+debughelper.cpp
 file.cpp
+fpucontrol.cpp
 maths.cpp
 mobilebody.cpp
 model.cpp
@@ -173,6 +176,7 @@ camera.cpp
 screenshot.cpp
 pausemode.cpp
 checkpoint.cpp
+enginelinking.cpp
 generalmobile.cpp
 objectfactory.cpp
 particlepool.cpp

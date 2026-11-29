@@ -32,7 +32,7 @@ public:
 	int VTable0x18(float p_time);  // 0x4d6e30
 
 	void FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_target, float p_time); // follow the spline
-	void FUN_004d7260(float p_a);
+	void SetDistOffsetReal(float p_a);
 	void FUN_004d7270(cSplineObject* p_spline, cGeneralStatic* p_target, int p_flag, float p_a);
 	void StopMotion();
 

@@ -60,7 +60,7 @@ struct sWheelImpulse {
 // SIZE 0x18
 struct cLegoTyreMarks {
 	cLegoTyreMarks(float p_a, float p_b, float p_c, float p_d); // 0x44c2d0
-	float FUN_0044c300(float p_speed);                        // speed -> 0..1 fade
+	float CalculateIntensity(float p_speed);                        // speed -> 0..1 fade
 	void AddSkidding(Vector* p_pos, Vector* p_dir, unsigned char* p_colour, float p_speed); // skid mark
 	void StopSkidding();                                       // end the skid mark
 	void StopIceCracks();                                       // end the dust trail
@@ -85,7 +85,7 @@ class cLegoWheel : public cWheel {
 public:
 	cLegoWheel(sObjectDesc* p_desc); // 0x44b2f0, out of line
 
-	virtual void StoreSubFrameState(int p_pos, int p_rot);  // slot 1: 0x44bde0
+	virtual void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot);  // slot 1: 0x44bde0
 	virtual void InitialiseObject();                      // slot 4: 0x44bdc0
 	virtual int VTable0x20();                         // slot 8: 0x44b3d0 (+ thunk 0x44ca10 for cMobilePhysics slot 0x2c)
 	virtual int VTable0x24();                         // slot 9: 0x44c050 (+ thunk 0x44ca20 for slot 0x30)

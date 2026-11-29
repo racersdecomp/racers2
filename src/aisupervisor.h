@@ -386,8 +386,8 @@ public:
 	int GetCinematicInterestRating();
 	void RemoveSounds();
 	void FUN_0044abd0(int p_index);
-	void FUN_0044ace0(sAIVoiceRecord* p_record);
-	void FUN_0044ad00(int p_value);
+	void SetForcedTexture(sAIVoiceRecord* p_record);
+	void SetForcedMaterial(int p_value);
 	void FUN_0044ad10();
 	void FUN_0044ad30();
 	void InitialiseShield();
@@ -505,12 +505,12 @@ public:
 	virtual void VTable0x7c(int p_flag);           // 0x446630
 	virtual void VTable0x80(int p_a, float p_b, int* p_c); // 0x4466b0
 
-	void FUN_00446380(int p_mode);
+	void ChangeMechMode(int p_mode);
 	void FUN_00446410();
 	void ModeStanding(float p_time);
 	void FUN_004464c0();
 	void ModeRunning(float p_time);
-	void FUN_00446620();
+	void InitModeJumping();
 	void SetupFootsteps();
 	void ShutdownFootsteps();
 

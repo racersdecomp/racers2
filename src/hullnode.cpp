@@ -56,7 +56,7 @@ int scAABBtree::FUN_004fa9a0(int p_base)
 }
 
 // FUNCTION: LEGORACERS2 0x4fa9e0
-void scTriangle::FUN_004fa9e0(sHullVertex* p_new, sHullVertex* p_old)
+void scTriangle::ResetIndices(sHullVertex* p_new, sHullVertex* p_old)
 {
 	m_verts[0] = p_new + (m_verts[0] - p_old);
 	m_verts[1] = p_new + (m_verts[1] - p_old);
@@ -64,10 +64,10 @@ void scTriangle::FUN_004fa9e0(sHullVertex* p_new, sHullVertex* p_old)
 }
 
 // FUNCTION: LEGORACERS2 0x4faa50
-void scMesh::FUN_004faa50(sHullVertex* p_old)
+void scMesh::ResetTriangleIndices(sHullVertex* p_old)
 {
 	for (int i = 0; i < m_numTris; i++) {
-		m_tris[i].FUN_004fa9e0(m_verts, p_old);
+		m_tris[i].ResetIndices(m_verts, p_old);
 	}
 }
 
@@ -79,6 +79,6 @@ int scMesh::FUN_004faa90(int p_base)
 	sHullVertex* old = m_verts;
 	m_verts = (sHullVertex*) (m_numVerts ? next : 0);
 	int size = m_numVerts * 0x18;
-	FUN_004faa50(old);
+	ResetTriangleIndices(old);
 	return size + next;
 }

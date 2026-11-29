@@ -311,7 +311,7 @@ void cBonusGameManager::VTable0x5c(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x497280
-void cBonusGameManager::FUN_00497280()
+void cBonusGameManager::CheckForNewRecordTime()
 {
 	m_unk0xf8 = 6;
 	m_unk0xfc = 0;
@@ -488,7 +488,7 @@ void cBonusGameManager::VTable0x6c()
 }
 
 // FUNCTION: LEGORACERS2 0x497780
-int cBonusGameManager::FUN_00497780()
+int cBonusGameManager::UpdateScoreHUDItems()
 {
 	int result = 0;
 	sBonusRecord* record = (sBonusRecord*) gpGameData->FUN_inline_Records()->FUN_0040afe0(gpRaceData->m_unk0x0c, m_unk0x7c);
@@ -501,7 +501,7 @@ int cBonusGameManager::FUN_00497780()
 		result = 1;
 		copy.m_name = gpGameData->m_controls.m_names[0];
 		copy.m_unk0x14 = limit;
-		gpGameData->FUN_inline_Records()->FUN_0040af90(gpRaceData->m_unk0x0c, m_unk0x7c, (const sTableEntry*) &copy);
+		gpGameData->FUN_inline_Records()->SetBestRaceTime(gpRaceData->m_unk0x0c, m_unk0x7c, (const sTableEntry*) &copy);
 	}
 	return result;
 }
@@ -510,7 +510,7 @@ int cBonusGameManager::FUN_00497780()
 void cBonusGameManager::PrepareEndState(int p_a)
 {
 	if (m_unk0x5c == 1) {
-		FUN_00497780();
+		UpdateScoreHUDItems();
 	}
 
 	m_unk0xf8 = 3;

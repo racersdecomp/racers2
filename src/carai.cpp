@@ -95,13 +95,13 @@ static const float k_unk0x532208 = 0.014285714f;
 static const float k_unk0x5320b4 = 0.1f;
 
 // GLOBAL: LEGORACERS2 0x5320b8
-static const int k_unk0x5320b8[6] = {2, 5, 3, 4, 6, 0};
+static const int PerceptPriority[6] = {2, 5, 3, 4, 6, 0};
 
 // Per-car AI tuning (rows for cars 1 to 8, five floats each; indexed by the car's number).
 // rt7, REAL BUG: we had only the first 3 rows, so cars 4 - 8 read whatever followed (standalone exe only: the
 // hook harness redirects the table to the original's): the standalone race's first divergence (frame 1238).
 // GLOBAL: LEGORACERS2 0x5320d0
-static const float PerceptPriority[8][5] = {
+static const float AIProfiles[8][5] = {
 	{0.9f, 0.9f, 0.9f, 0.9f, 0.9f},
 	{0.3f, 0.8f, 0.6f, 0.9f, 0.9f},
 	{0.4f, 0.8f, 0.6f, 0.8f, 0.6f},
@@ -198,7 +198,7 @@ static inline char* FUN_inline_Driver(cCarAICar* p_car)
 // with fld / fstp (a plain `row[1]` copy is an integer move) and indexes the table from the car number each time.
 static inline float FUN_inline_AIParam(int p_car, int p_i)
 {
-	return PerceptPriority[p_car - 1][p_i];
+	return AIProfiles[p_car - 1][p_i];
 }
 
 // FUNCTION: LEGORACERS2 0x455d80
@@ -929,7 +929,7 @@ void cCarAIObject::ExaminePerception()
 		for (int i = 0; i < m_unk0x1f4;) {
 			m_unk0x284 = m_unk0x74[i].m_unk0x08;
 			int type = (char) (m_unk0x284->m_unk0x04->m_flags >> 13);
-			if (type == k_unk0x5320b8[j]) {
+			if (type == PerceptPriority[j]) {
 				switch (type) {
 				case 4: {
 					cRandom* r = GetRandomWrapper();
@@ -1225,8 +1225,8 @@ int cCarAIObject::DoPowerupCollect()
 		else {
 			t.FUN_004a4c80();
 		}
-		float v = t.m_z * d.m_z;
-		v += t.m_x * d.m_x;
+		float vz = t.m_z * d.m_z;
+		float v = vz + t.m_x * d.m_x;
 		float k18 = node->m_unk0x18;
 		float k1c = node->m_unk0x1c;
 		if (v >= 0.0f) {
@@ -1359,7 +1359,7 @@ void cCarAIObject::VTable0x60()
 		ai->VTable0x60(&rotation, 0);
 		car->m_body.VTable0x20(&position);
 		car->m_body.VTable0x24(&rotation);
-		car->VTable0x54(g_unk0x5790d0 * 4.0f);
+		car->DamageChassis(g_unk0x5790d0 * 4.0f);
 		car->PinkEffectRepair();
 	}
 	if (g_unk0x554450 == 4 && 0 < m_unk0x60->m_unk0x58) {

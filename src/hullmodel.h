@@ -11,6 +11,7 @@
 // scShape + a nested scChilds), each with a convex hull of triangles.
 
 struct scAABBtree;
+struct scColl; // hullhits.h
 struct scTerrain;
 struct sUnk0x50b380; // hullquery.h
 struct sSatAxis;     // hullhits.h
@@ -43,9 +44,9 @@ struct sHullVertex {
 // A triangle: pointers to three vertices and the plane through them (n . p - d = 0). SIZE 0x1c
 struct scTriangle {
 	scTriangle() {}
-	void FUN_004fa9e0(sHullVertex* p_new, sHullVertex* p_old);
-	int FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg);
-	int FUN_0050c410(void* p_a, int p_arg);
+	void ResetIndices(sHullVertex* p_new, sHullVertex* p_old);
+	int FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll);
+	int FUN_0050c410(void* p_a, scColl& p_coll);
 	int RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out);
 	sHullVertex* FUN_0050c390(float* p_dir);                                 // the corner with the smallest dot product
 	int FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth, int* p_index); // least penetration axis
@@ -137,7 +138,7 @@ struct scMesh {
 	int FUN_004fb380(void* p_a, int p_arg);
 	int RayIntersect(void* p_a, void* p_b, void* p_c, sTriCell* p_cell);
 	int FUN_004fb460(void* p_a, void* p_b, void* p_c);
-	void FUN_004faa50(sHullVertex* p_old);
+	void ResetTriangleIndices(sHullVertex* p_old);
 	int FUN_004faa90(int p_base);
 	int FUN_004fad40(int p_dst, int* p_size, int p_arg);
 

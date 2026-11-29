@@ -17,15 +17,19 @@ cScreenPrint::cScreenPrint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 // vector constructor iterator runs.
 
 struct sRawTextDesc {
-	sRawTextDesc() : m_font(0), m_color(0xffffffff)
+	// oa1 (scheduler pre-order): the original's store order is color, the scalars, the clip rectangle, then the
+	// font; c2 keeps these independent stores in source order.
+	sRawTextDesc()
 	{
-		m_clipMin = sVec2(0.0f, 0.0f);
-		m_clipMax = sVec2(1.0f, 1.0f);
+		m_color = 0xffffffff;
 		m_flags = 0;
 		m_layer = 0;
 		m_scale = 1.0f;
 		m_speed = 0;
 		m_viewport = 0;
+		m_clipMin = sVec2(0.0f, 0.0f);
+		m_clipMax = sVec2(1.0f, 1.0f);
+		m_font = 0;
 	}
 
 	void FUN_inline_SetPos(float p_x, float p_y)
@@ -96,7 +100,7 @@ void cScreenPrint::FixUpFonts()
 }
 
 // FUNCTION: LEGORACERS2 0x45f900
-void cScreenPrint::FUN_0045f900(const char* p_text, int p_slot)
+void cScreenPrint::SetStringText(const char* p_text, int p_slot)
 {
 	if (g_unk0x5544c4->m_unk0x00) {
 		m_texts[p_slot]->FUN_004b3b70(p_text, 0, 0);
@@ -121,5 +125,5 @@ void cScreenPrint::PrintSpec(int p_slot, const char* p_format, ...)
 	if (strlen(buf) > 512) {
 		Fatal("TempString too small in ScreenPrinter()");
 	}
-	FUN_0045f900(buf, p_slot);
+	SetStringText(buf, p_slot);
 }

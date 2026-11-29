@@ -10,8 +10,8 @@ class cObjectFactoryList {
 public:
 	cObjectFactoryList() {}
 
-	void FUN_004bd0d0(cObjectFactory* p_factory);                   // add
-	cObjectFactory* FUN_004bd150(const char* p_name);               // find
+	void Register(cObjectFactory* p_factory);                   // add
+	cObjectFactory* GetClassRegistration(const char* p_name);               // find
 	cObject* ObjectFactory(const char* p_name, int p_a, sObjectDesc* p_desc, int p_fatal); // create
 
 	static cObjectFactory* s_factories[80];

@@ -593,9 +593,9 @@ int cWeaponBloodhound::TrackTarget()
 		}
 	}
 
-	Vector pos = *GetPos();
 	Vector dir;
 	dir.FUN_inline_Set(BhField<float>(this, 0x8c), BhField<float>(this, 0x98), BhField<float>(this, 0xa4));
+	Vector pos = *GetPos();
 	ai->FindNextPoint(&m_unk0x4c4, &m_unk0x4c8, &pos, &dir, 1, 0, target);
 	sBhTrackNode* node = &m_unk0x4c4->m_nodes[m_unk0x4c8];
 	Vector aim = node->m_pos;

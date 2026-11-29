@@ -825,7 +825,7 @@ float cSpline::GetPointAtDistance(Vector* p_out, float p_distance, int* p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x4d1f70
-void cSpline::FUN_004d1f70(int* p_cursor)
+void cSpline::MakeInitialVertices(int* p_cursor)
 {
 	Vector pos;
 	Vector tangent;
@@ -1049,7 +1049,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 	unsigned short k; // one counter for the three index / vertex loops (one slot in the original)
 	int cursor = 0;
 	if (m_closed == 0) {
-		FUN_004d1f70(&cursor);
+		MakeInitialVertices(&cursor);
 	}
 
 	int i;

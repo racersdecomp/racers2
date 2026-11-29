@@ -28,10 +28,10 @@ int InitialiseEngine()
 
 // Shut the engine down: memory manager, object list, sound, controllers, input and renderer.
 // FUNCTION: LEGORACERS2 0x4f6360
-void FUN_004f6360()
+void ShutDownEngine()
 {
-	cMemorySystem::GetMemorySys()->FUN_004a4040();
-	FUN_004a3ca0();
+	cMemorySystem::GetMemorySys()->SetEngineShutDown();
+	AppShutDown();
 	FUN_004af360();
 	gpControlInterface->FUN_004b7d40();
 	gpInputSystem->VTable0x08();

@@ -426,6 +426,8 @@ def reaching(seq, nodes):
 
 
 LOOSE_X87 = [False]
+FLIPMEM = [True, False]   # [0]: moves may reverse may-alias memory pairs (c2 builds the reverse edge; default since
+                          # oa1, --noflipmem turns it off); [1]: set when a try did
 
 
 def reorder(w, seq):
@@ -544,11 +546,41 @@ def inverts_none(w, seq):
     return all(pos[e[0]] < pos[e[1]] for e in w['edges'] if e[0] in pos and e[1] in pos)
 
 
+def flip_mem(w, seq):
+    """deep13 / oa1: c2 builds memory edges in PRE-SCHEDULE order, so a may-alias pair whose two ends change places
+    simply gets the REVERSE edge (kind from the two ends' roles: store -> load 0x20, load -> store 0x40, store -> store
+    0x80; latency 0), heights recomputed. Measured on IL-edit pairs (tools/ilsched.py): the replay is c2's order.
+    Returns w itself when no pure memory edge is inverted. Sets FLIPMEM[1] when it flipped one (the source move is
+    then legal only when the two accesses never overlap: verdict PRE-ORDER-ALIAS)."""
+    pos = {p: k for k, p in enumerate(seq)}
+    nodes = w['nodes']
+    out = []
+    flipped = 0
+    for (f, to, fl, lat, f16) in w['edges']:
+        if fl & 0xe0 and not fl & ~0xe0 & 0xffffff and f in pos and to in pos and pos[f] > pos[to]:
+            wf, wt = nodes[to]['f3a'] & 2, nodes[f]['f3a'] & 2
+            k = 0x80 if wf and wt else 0x20 if wf else 0x40
+            out.append((to, f, k, 0, f16))
+            flipped += 1
+        else:
+            out.append((f, to, fl, lat, f16))
+    if not flipped:
+        return w
+    import copy
+    w2 = dict(w)
+    r = rebuilt(w['nodes'], w['edges'], copy.deepcopy(nodes), out, list(seq))
+    w2.update(nodes=r['nodes'], edges=r['edges'])
+    FLIPMEM[1] = True
+    return w2
+
+
 def try_order(w, seq, t):
     """Issue order the scheduler would give for the pre-schedule order `seq`. Exact scorer (worker sv1 finding, folded
     in by sw1): a move that inverts no logged edge keeps every dependence and priority, so the plain replay is exact
     (sv1: 0 mismatches in 58 windows; the rebuilt-edges path below mismatched our own build on 29 of 62). The
     rebuilt-edge what-if (approximate) only runs when an edge is inverted or a register what-if (RW) is active."""
+    if FLIPMEM[0] and not RW and set(w['picks']) == set(seq):
+        w = flip_mem(w, seq)              # may-alias pair swapped: c2 builds the reverse edge (oa1, deep13's model)
     if not RW and inverts_none(w, seq):
         return ss.replay(w, t, order={p: k for k, p in enumerate(seq)})
     w2 = reorder(w, seq)
@@ -1330,7 +1362,18 @@ def cut_search(wins, wa, joint, t):
 
 def explain(w, target, cl_nodes, t, verbose=False):
     """explain_steps, then the block-copy chain and the x87 label for what it leaves UNEXPLAINED."""
-    verdict, text = explain_steps(w, target, cl_nodes, t, verbose)
+    flip = FLIPMEM[0]
+    FLIPMEM[0] = False
+    try:
+        verdict, text = explain_steps(w, target, cl_nodes, t, verbose)
+        if flip and verdict not in ('PRE-ORDER', 'CROSS-BARRIER', 'REGISTER', 'ARTEFACT'):
+            FLIPMEM[0] = True
+            v2, t2 = explain_steps(w, target, cl_nodes, t, verbose)
+            if v2 == 'PRE-ORDER':
+                verdict, text = 'PRE-ORDER-ALIAS', t2 + (' [deep13 --flipmem: the move reverses a may-alias memory '
+                                                         'pair; legal only when the two accesses never overlap; was %s]' % verdict)
+    finally:
+        FLIPMEM[0] = flip
     if ALSO[0] and verdict == 'PRE-ORDER':        # --also: the other inputs that give the same order
         r = more_whatifs(w, target, t)
         hh = height_hints(w, target, t)
@@ -1788,6 +1831,30 @@ def analyse(addr, verbose=False, quiet=False):
     return res
 
 
+def selftest_flipmem(t):
+    """oa1: one of deep13's measured IL-edit pairs (ilsched, t4 fail019): a statement move whose two ends are a
+    may-alias memory pair. c2's order for the moved pre-order is the replay with the REVERSE memory edge; the old
+    path (register edges rebuilt, memory edge kept with its latency) missed it."""
+    import json
+    fx = json.load(open(os.path.join(HERE, 'schedwhy_flipmem.json')))
+    def ints(d):
+        return {int(k): v for k, v in d.items()}
+    w = dict(nodes=ints(fx['win']['nodes']), edges=[tuple(e) for e in fx['win']['edges']], picks=fx['win']['picks'])
+    seq, want = fx['seq'], fx['want']
+    saved = FLIPMEM[0]
+    try:
+        FLIPMEM[0] = False
+        old = try_order(w, seq, t)
+        FLIPMEM[0] = True
+        new = try_order(w, seq, t)
+    finally:
+        FLIPMEM[0] = saved
+    good = new == want and old != want
+    print('selftest reverse memory edge on a statement move (oa1, deep13 pair %s): %s' % (
+        fx['src'], 'PASS' if good else 'FAIL (flip %s, noflip %s)' % (new == want, old == want)))
+    return good
+
+
 def selftest():
     """1. the replay is exact on whole units (schedlog.selftest). 2. PREDICTION: for every probe pair in
     tools/schedprobe.cpp the what-if `statements in the order of _b` applied to the log of _a must give _b's real
@@ -1868,7 +1935,8 @@ def selftest():
     rt, nr = repair_slots(sw_, [1, 4, 3, 2])
     good5 = rt == [1, 2, 3, 4] and nr == 1 and repair_slots(sw_, [1, 2, 3, 4]) == ([1, 2, 3, 4], 0)
     print('selftest frame-slot re-pairing (deep6-b): %s' % ('PASS' if good5 else 'FAIL %r' % (rt,)))
-    good = rc == 0 and n > 0 and ok == n and tried > 0 and rec == tried and good4 and good5
+    good6 = selftest_flipmem(t)
+    good = rc == 0 and n > 0 and ok == n and tried > 0 and rec == tried and good4 and good5 and good6
     print('schedwhy selftest: %s' % ('PASS' if good else 'FAIL'))
     return 0 if good else 1
 
@@ -2011,6 +2079,7 @@ LEVER = {
     'REGISTER': 'allocation knock-on (Q5, Q8): tools/regprio.py first',
     'REGISTER+PRE-ORDER': 'statement order (S1, S2, Q9) AND the allocation',
     'PRE-ORDER': 'statement / expression order (S1, S2, Q9)',
+    'PRE-ORDER-ALIAS': 'statement move across a may-alias store (deep13 --flipmem; check the accesses never overlap)',
     'ALIAS-OURS': 'we have a may-alias the original lacks: one base pointer, no reference / helper pointer (Q6, Q10)',
     'FALSE-DEP-OURS': 'register reuse in ours (Q5)',
     'ALIAS-ORIG': 'the original has a dependence we lack: second pointer / reference / inline helper `this` (Q6, S18, Q10)',
@@ -2117,9 +2186,13 @@ def main():
     ap.add_argument('--also', action='store_true', help='on PRE-ORDER verdicts also run the fp-pseudo / operand-order / '
                                                         'height what-ifs (other inputs that give the same order)')
     ap.add_argument('--first', action='store_true', help='only the first SCHEDULING cluster of each function')
+    ap.add_argument('--flipmem', action='store_true', help='(default since oa1, kept for old command lines)')
+    ap.add_argument('--noflipmem', action='store_true', help='statement moves may NOT reverse a may-alias memory pair '
+                                                             '(pre-oa1 behaviour; c2 itself builds the reverse edge)')
     a = ap.parse_args()
     ALSO[0] = a.also
     FIRST[0] = a.first
+    FLIPMEM[0] = not a.noflipmem
     if a.selftest:
         return selftest()
     if a.batch:

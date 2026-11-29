@@ -57,11 +57,10 @@ inline void FUN_inline_SetTriangle(sContact* p_rec, scTriangle* p_tri)
 // The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
 // feature the sphere touches (the face, an edge or a corner) to the hits.
 // FUNCTION: LEGORACERS2 0x50b4a0
-int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
+int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 {
-	scColl* hits = (scColl*) p_arg;
 	int prev = 2;
-	float rem = ((scSphere*) p_sphere)->m_radiusSq - p_dist * p_dist; // match-only: rem is reused below for the scale and for t (ilsolve merge x2, il3)
+	float rem = ((scSphere*) p_sphere)->m_radiusSq - p_dist * p_dist;
 	Vector rel;
 	rel.m_x = p_sphere[0];
 	rel.m_y = p_sphere[1];
@@ -91,7 +90,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 		prev = i;
 		i++;
 		if (i >= 3) {
-			return FUN_0050ba00(this, &m_normal, p_sphere[3], p_sphere, p_dist, hits);
+			return FUN_0050ba00(this, &m_normal, p_sphere[3], p_sphere, p_dist, &p_coll);
 		}
 	}
 
@@ -114,11 +113,11 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 		if (len < 0.0001f) {
 			return 0;
 		}
-		rem = -1.0f / len;
-		rel.m_x *= rem;
-		rel.m_y *= rem;
-		rel.m_z *= rem;
-		rec = hits->AddPointCollision(vertex);
+		float scale = -1.0f / len;
+		rel.m_x *= scale;
+		rel.m_y *= scale;
+		rel.m_z *= scale;
+		rec = p_coll.AddPointCollision(vertex);
 		if (rec == 0) {
 			return 0;
 		}
@@ -139,7 +138,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 				return 0;
 			}
 			FUN_inline_ScaleCalled(rel, -1.0f / len);
-			rec = hits->AddPointCollision(vertex);
+			rec = p_coll.AddPointCollision(vertex);
 			if (rec == 0) {
 				return 0;
 			}
@@ -149,11 +148,11 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, int p_arg)
 			if (r2 - proj > ((scSphere*) p_sphere)->m_radiusSq) {
 				return 0;
 			}
-			rem = dot * inv;
-			edge.m_x = edge.m_x * rem;
-			edge.m_y = edge.m_y * rem;
-			edge.m_z = edge.m_z * rem;
-			return FUN_0050bc70(this, p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], rem, hits);
+			float t = dot * inv;
+			edge.m_x = edge.m_x * t;
+			edge.m_y = edge.m_y * t;
+			edge.m_z = edge.m_z * t;
+			return FUN_0050bc70(this, p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], t, &p_coll);
 		}
 	}
 
@@ -663,10 +662,9 @@ inline void FUN_inline_Between(sHullVertex* p_out, sHullVertex* p_a, sHullVertex
 
 // A box against one triangle: adds the feature the box rests on (the face, a corner or an edge).
 // FUNCTION: LEGORACERS2 0x50c410
-int scTriangle::FUN_0050c410(void* p_a, int p_arg)
+int scTriangle::FUN_0050c410(void* p_a, scColl& p_coll)
 {
 	scOBox* box = (scOBox*) p_a;
-	scColl* hits = (scColl*) p_arg;
 	Vector axis;
 	float depth;
 	int kind;
@@ -677,10 +675,10 @@ int scTriangle::FUN_0050c410(void* p_a, int p_arg)
 
 	switch (kind) {
 	case 0: {
-		if (hits->m_numA < 0x10) {
-			hits->FUN_0050cad0(this);
-			if (hits->FindCoplanarPlane(m_normal) < 0) {
-				sContact* rec = FUN_inline_AddTri(hits, this);
+		if (p_coll.m_numA < 0x10) {
+			p_coll.FUN_0050cad0(this);
+			if (p_coll.FindCoplanarPlane(m_normal) < 0) {
+				sContact* rec = FUN_inline_AddTri(&p_coll, this);
 				if (rec != 0) {
 					box->FUN_005054d0((float*) &axis, (float*) rec);
 					rec->m_unk0x24 = depth;
@@ -701,7 +699,7 @@ int scTriangle::FUN_0050c410(void* p_a, int p_arg)
 	case 2:
 	case 3: {
 		sHullVertex* v = FUN_0050c390((float*) &axis);
-		sContact* rec = FUN_inline_AddVert(hits, v);
+		sContact* rec = FUN_inline_AddVert(&p_coll, v);
 		if (rec != 0) {
 			rec->m_unk0x00 = v->m_unk0x00;
 			rec->m_unk0x0c = axis;
@@ -734,7 +732,7 @@ int scTriangle::FUN_0050c410(void* p_a, int p_arg)
 		int k = kind - axisIdx * 3;
 		sHullVertex* vb = m_verts[second[k]];
 		sHullVertex* va = m_verts[first[k]];
-		sContact* rec = FUN_inline_AddEdgeOf(hits, vb, va, this);
+		sContact* rec = FUN_inline_AddEdgeOf(&p_coll, vb, va, this);
 		if (rec != 0) {
 			Vector corner;
 			box->FUN_005054d0((float*) &axis, (float*) &corner);
@@ -746,7 +744,7 @@ int scTriangle::FUN_0050c410(void* p_a, int p_arg)
 			float cornerDot = corner.FUN_inline_Dot(cr);
 			float denom = FUN_inline_SubDot(va->m_unk0x00, vb->m_unk0x00, cr);
 			if (FUN_inline_AbsVal(denom) < 0.0000001f) {
-				hits->FUN_0050bc30(rec - hits->m_recsC);
+				p_coll.FUN_0050bc30(rec - p_coll.m_recsC);
 				return 0;
 			}
 

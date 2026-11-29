@@ -314,15 +314,15 @@ void cLegoWheel::InitialiseObject()
 // Places the wheel: its position / rotation relative to the car's model, with the car parameters'
 // rotation (0x13c) applied.
 // FUNCTION: LEGORACERS2 0x44bde0
-void cLegoWheel::StoreSubFrameState(int p_pos, int p_rot)
+void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot)
 {
 	if (!m_parent) {
 		cObject::StoreSubFrameState(p_pos, p_rot);
 		return;
 	}
 
-	Vector pos = *(Vector*) p_pos;
-	Quaternion rot = *(Quaternion*) p_rot;
+	Vector pos = p_pos;
+	Quaternion rot = p_rot;
 	cRenderObject* model = m_parent->m_unk0x48;
 	cLegoCar* car = (cLegoCar*) FUN_004cca50();
 	Quaternion carRot = FUN_inline_At<Quaternion>(((cLegoCar*) FUN_004cca50())->m_unk0x1bc, 0x13c);
@@ -336,7 +336,7 @@ void cLegoWheel::StoreSubFrameState(int p_pos, int p_rot)
 	pos.m_x = pos.m_x + model->m_pos.m_x;
 	pos.m_y = pos.m_y + model->m_pos.m_y;
 	pos.m_z = pos.m_z + model->m_pos.m_z;
-	cObject::StoreSubFrameState((int) &pos, (int) &rot);
+	cObject::StoreSubFrameState(pos, rot);
 }
 
 // Body slot 0x38: a contact with the ground.
@@ -456,7 +456,7 @@ cLegoTyreMarks::cLegoTyreMarks(float p_a, float p_b, float p_c, float p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x44c300
-float cLegoTyreMarks::FUN_0044c300(float p_speed)
+float cLegoTyreMarks::CalculateIntensity(float p_speed)
 {
 	float t = (p_speed - m_unk0x10) / (m_unk0x14 - m_unk0x10);
 	if (t < 0.0f) {
@@ -504,7 +504,7 @@ struct sWheelFxColour {
 // FUNCTION: LEGORACERS2 0x44c340
 void cLegoTyreMarks::AddSkidding(Vector* p_pos, Vector* p_dir, unsigned char* p_colour, float p_speed)
 {
-	float fade = FUN_0044c300(p_speed);
+	float fade = CalculateIntensity(p_speed);
 	if (fade <= 0.0f) {
 		StopSkidding();
 		return;

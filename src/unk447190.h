@@ -44,7 +44,7 @@ public:
 class cUnk0x1f8Obj : public cObject {
 public:
 	virtual int VTable0x50();
-	virtual void VTable0x54(float p_a);
+	virtual void DamageChassis(float p_a);
 
 	cUnk0x58Body* FUN_inline_Body() { return (cUnk0x58Body*) ((char*) this + 0x58); }
 

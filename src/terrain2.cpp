@@ -714,7 +714,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 			}
 		}
 
-		FUN_004cbaa0(&alpha, t, count);
+		GetSurfaceProps(&alpha, t, count);
 		sTerrainPoint* dest = &data[t * cells];
 		tile->m_mip[0].m_data = dest;
 		total += count;
@@ -753,7 +753,7 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 	char savePath[0x200];
 	strcpy(savePath, m_dir.m_name);
 	strcat(savePath, "\\terrain layers.tga");
-	alpha.FUN_004f5a10(savePath);
+	alpha.LoadHeader(savePath);
 	if (overflow > 0) {
 		FUN_004e7b50("Too many layers in a grid");
 	}
@@ -1646,7 +1646,7 @@ void cTerrain2::FUN_004cb780(int p_xMin, int p_zMin, int p_xMax, int p_zMax, sSu
 }
 
 // FUNCTION: LEGORACERS2 0x4cbaa0
-void cTerrain2::FUN_004cbaa0(cTGABitmap* p_image, int p_index, unsigned char p_value)
+void cTerrain2::GetSurfaceProps(cTGABitmap* p_image, int p_index, unsigned char p_value)
 {
 	int tilesX = m_tilesX;
 	int width = p_image->m_width;

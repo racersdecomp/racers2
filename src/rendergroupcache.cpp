@@ -15,11 +15,12 @@ static const float c_pi = 3.1415927f;
 #include "modelinstance.h"
 #include "texture.h"
 #include "watercourse.h"
+#include "bgra.h"
 
 // The unit starts with the maths.h 2 pi initialiser (0x4bd5d0/0x4bd5e0, DOUBLE_PI at 0x67a3cc).
 
 // FUNCTION: LEGORACERS2 0x4bd5f0
-void cRenderGroupCache::FUN_004bd5f0(int p_tableSize, int p_capacity, int p_shift, int p_unk0x10)
+void cRenderGroupCache::Initialise(int p_tableSize, int p_capacity, int p_shift, int p_unk0x10)
 {
 	m_capacity = p_capacity;
 	m_tableSize = p_tableSize;
@@ -40,7 +41,7 @@ void cRenderGroupCache::FUN_004bd5f0(int p_tableSize, int p_capacity, int p_shif
 }
 
 // FUNCTION: LEGORACERS2 0x4bd6d0
-void cRenderGroupCache::FUN_004bd6d0()
+void cRenderGroupCache::Shutdown()
 {
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_lookup);
@@ -501,9 +502,9 @@ int cRenderer::InitialiseGeneric()
 	m_unk0x90 = 0;
 
 	cRenderGroupCache* caches = (cRenderGroupCache*) ((char*) this + 4);
-	caches->FUN_004bd5f0(0x800, 3000, 2, 0);
-	((cRenderGroupCache*) ((char*) this + 0x2c))->FUN_004bd5f0(0x321, 0x200, 0, 1);
-	((cRenderGroupCache*) ((char*) this + 0x54))->FUN_004bd5f0(2, 0x100, 0, 0);
+	caches->Initialise(0x800, 3000, 2, 0);
+	((cRenderGroupCache*) ((char*) this + 0x2c))->Initialise(0x321, 0x200, 0, 1);
+	((cRenderGroupCache*) ((char*) this + 0x54))->Initialise(2, 0x100, 0, 0);
 	m_unk0x7c = (cUnk0x549dfcSub*) ((char*) this + 4);
 	m_unk0x80 = (cUnk0x549dfcSub*) ((char*) this + 0x2c);
 	m_unk0x84 = (cUnk0x549dfcSub*) ((char*) this + 0x54);
@@ -572,9 +573,9 @@ void cRenderer::FUN_004be330()
 		operator delete(list);
 	}
 
-	((cRenderGroupCache*) ((char*) this + 0x54))->FUN_004bd6d0();
-	((cRenderGroupCache*) ((char*) this + 0x2c))->FUN_004bd6d0();
-	((cRenderGroupCache*) ((char*) this + 4))->FUN_004bd6d0();
+	((cRenderGroupCache*) ((char*) this + 0x54))->Shutdown();
+	((cRenderGroupCache*) ((char*) this + 0x2c))->Shutdown();
+	((cRenderGroupCache*) ((char*) this + 4))->Shutdown();
 	mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_unk0xa8);
 	mm = cMemorySystem::GetMemorySys();
@@ -589,7 +590,7 @@ void cRenderer::FUN_004be330()
 // Hue (0 - 359), saturation and value (0 - 0x3ff) to a colour dword (b, g, r, a in memory order),
 // in 10 bit fixed point.
 // FUNCTION: LEGORACERS2 0x4be460
-unsigned char* cRenderer::FUN_004be460(void* p_out, int p_hue, int p_saturation, int p_value)
+cBGRA cRenderer::FUN_004be460(int p_hue, int p_saturation, int p_value)
 {
 	int sector = (p_hue / 60) * 0x400;
 	int fraction = (p_hue * 0x400) / 60 - (p_hue / 60) * 0x400;
@@ -634,15 +635,13 @@ unsigned char* cRenderer::FUN_004be460(void* p_out, int p_hue, int p_saturation,
 	}
 
 	// No default: for a hue of 360 or more the original reads r, g and b from their (never written) home slot,
-	// which is the saturation argument's - the value this function had there before.
-	// match-only: the colour bytes are built in the saturation argument's slot.
-	unsigned char* color = (unsigned char*) &p_saturation;
-	color[2] = (unsigned char) (r >> 2);
-	color[1] = (unsigned char) (g >> 2);
-	color[0] = (unsigned char) (b >> 2);
-	color[3] = 0xff;
-	*(unsigned int*) p_out = *(unsigned int*) color;
-	return (unsigned char*) p_out;
+	// which is the saturation argument's: the colour local shares that dead parameter slot (F20).
+	cBGRA colour;
+	colour.m_red = (unsigned char) (r >> 2);
+	colour.m_green = (unsigned char) (g >> 2);
+	colour.m_blue = (unsigned char) (b >> 2);
+	colour.m_alpha = 0xff;
+	return colour;
 }
 
 // Appends an object to the renderer's list.

@@ -95,7 +95,7 @@ public:
 	void VTable0x60(Quaternion* p_rot, int p_update);   // slot 24 (0x43e710)
 	void VTable0x70();                             // slot 28 (0x43e4a0)
 
-	void FUN_0043e480(int p_state);
+	void ChangeBergMode(int p_state);
 	void FUN_0043e500();
 	void ModeStanding(float p_time);
 	void FUN_0043e5b0();

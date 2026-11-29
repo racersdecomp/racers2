@@ -56,8 +56,8 @@ void FUN_004bb210()
 		y0 = windowHeight - client.bottom - x0;
 		x1 = client.right - x0;
 		y1 = y0 + client.bottom;
-		int left = client.left;
-		rect.left = (unsigned short) FUN_004b4be0(g_unk0x67a4a0.m_view) + left;
+		int originX = FUN_004b4be0(g_unk0x67a4a0.m_view) & 0xffff;
+		rect.left = originX + client.left;
 		rect.right = (unsigned short) FUN_004b4be0(g_unk0x67a4a0.m_view) + client.right;
 		rect.bottom = (unsigned short) FUN_004b4c00(g_unk0x67a4a0.m_view) + client.bottom;
 		rect.top = (unsigned short) FUN_004b4c00(g_unk0x67a4a0.m_view) + client.top;

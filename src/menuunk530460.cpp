@@ -133,8 +133,8 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 		sVec2 spritePos = *p_pos;
 		spritePos.m_x = spritePos.m_x + g_unk0x561a10.m_x;
 		spritePos.m_y = spritePos.m_y + g_unk0x561a10.m_y;
-		float tabX = MenuTabOffset.m_x;
-		spritePos.m_x = spritePos.m_x + tabX;
+		float offsetX = MenuTabOffset.m_x;
+		spritePos.m_x = spritePos.m_x + offsetX;
 		spritePos.m_y = spritePos.m_y + MenuTabOffset.m_y;
 		m_sprite->SetPosition(&spritePos);
 		sVec2 spriteSize(0.125f, 0.16666667f);

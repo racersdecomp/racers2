@@ -284,7 +284,7 @@ void cBestTimes::FUN_0040af60(int p_a, int p_b, const sTableEntry* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x40af90
-void cBestTimes::FUN_0040af90(int p_a, int p_b, const sTableEntry* p_entry)
+void cBestTimes::SetBestRaceTime(int p_a, int p_b, const sTableEntry* p_entry)
 {
 	((sTableEntry*) this)[p_b + 0x32 + p_a * 2] = *p_entry;
 }

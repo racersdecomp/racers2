@@ -24,7 +24,7 @@ public:
 	int VTable0x50() { return sizeof(*this); } // 0x410380 (shared)
 
 	void FixUpFonts();                              // give every text the current font
-	void FUN_0045f900(const char* p_text, int p_slot); // set one text
+	void SetStringText(const char* p_text, int p_slot); // set one text
 	void ClearString(int p_slot);                    // clear one text
 	void PrintSpec(int p_slot, const char* p_format, ...); // printf into one text
 

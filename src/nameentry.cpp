@@ -293,7 +293,7 @@ void cNameEntry::VTable0x0c()
 }
 
 // FUNCTION: LEGORACERS2 0x424bb0
-void cNameEntry::FUN_00424bb0(int p_row, int p_col)
+void cNameEntry::AddNameChar(int p_row, int p_col)
 {
 	HighlightUnderString(0);
 	wchar_t ch;
@@ -314,7 +314,7 @@ void cNameEntry::FUN_00424bb0(int p_row, int p_col)
 }
 
 // FUNCTION: LEGORACERS2 0x424c40
-void cNameEntry::FUN_00424c40()
+void cNameEntry::DeleteNameChar()
 {
 	HighlightUnderString(0);
 	m_len--;
@@ -498,7 +498,7 @@ int cNameEntry::VTable0x10(int* p_out, sEdgeControlData* p_input)
 				switch (m_col) {
 				case 1:
 					if (m_len != 0) {
-						FUN_00424c40();
+						DeleteNameChar();
 						*p_out = 1;
 					}
 					else {
@@ -525,7 +525,7 @@ int cNameEntry::VTable0x10(int* p_out, sEdgeControlData* p_input)
 
 			if (typed) {
 				*p_out = 0;
-				FUN_00424bb0(m_row, m_col);
+				AddNameChar(m_row, m_col);
 				if (m_len >= 8) {
 					row = 5;
 					col = 2;
@@ -578,7 +578,7 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 	if (key == 0xe) {
 		if (m_len > 0) {
 			*p_out = 0;
-			FUN_00424c40();
+			DeleteNameChar();
 			if (m_len == 0) {
 				*p_row = 5;
 				*p_col = 1;
@@ -684,7 +684,7 @@ found:
 
 	if (m_len < 8) {
 		*p_out = 0;
-		FUN_00424bb0(row, col);
+		AddNameChar(row, col);
 		*p_row = 5;
 		*p_col = 2;
 		return;

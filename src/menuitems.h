@@ -172,9 +172,9 @@ class cSlider : public cMenuItem {
 public:
 	cSlider();
 
-	void FUN_0041a340(int p_id, const sVec2* p_pos, float p_value, float p_step, const void* p_labels,
+	void Begin(int p_id, const sVec2* p_pos, float p_value, float p_step, const void* p_labels,
 		int p_leftText, int p_rightText, float p_width);
-	void FUN_0041a7c0();                      // place the thumb
+	void SetSliderPosition();                      // place the thumb
 	float FindMouseSliderVal();                     // mouse position on the track, 0 - 1
 	int FindNearestNotchValue(float p_value, float* p_out); // nearest step
 	void SetMessageText();                      // set the label
@@ -277,7 +277,7 @@ class cStringSelect : public cMenuItem {
 public:
 	cStringSelect() : cMenuItem(-1), m_count(0), m_selected(0), m_text(0) {} // inline in the front-end (0x41c890)
 	~cStringSelect() {}
-	void FUN_0041bbc0(int p_index);                      // show an entry
+	void SetText(int p_index);                      // show an entry
 	void Begin(int p_id, const sVec2* p_pos, int* p_labels, int p_count, int p_selected,
 		int* p_numbers, int p_noCentre, float p_scale, float p_width, int p_wrap);
 

@@ -376,8 +376,8 @@ void cGoldenBrick::RenderShard(const Vector* p_pos, const Quaternion* p_rot, cMo
 {
 	cRenderObject* saved = m_unk0x48;
 	m_unk0x48 = m_inst;
-	m_unk0x48->SetPosition((int) p_pos);
-	m_unk0x48->SetOrientation((int) p_rot);
+	m_unk0x48->SetPosition(*p_pos);
+	m_unk0x48->SetOrientation(*p_rot);
 	m_unk0x48->m_unk0x08 = p_model;
 
 	if (IsVisible() == 1) {

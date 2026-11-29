@@ -56,7 +56,7 @@ int scMesh::FUN_004fb180(float* p_sphere, sTriCell* p_cell, int p_arg)
 			unsigned int bits = *(unsigned int*) &a;
 			bits &= 0x7fffffff;
 			a = *(float*) &bits;
-			if (a < p_sphere[3] && tri->FUN_0050b4a0(p_sphere, d, p_arg)) {
+			if (a < p_sphere[3] && tri->FUN_0050b4a0(p_sphere, d, *(scColl*) p_arg)) {
 				hit = 1;
 			}
 
@@ -75,7 +75,7 @@ int scMesh::FUN_004fb240(void* p_a, sTriCell* p_cell, int p_arg)
 	unsigned short* node = (unsigned short*) (p_cell->m_pool + p_cell->m_first);
 	while (node != p_cell->m_end) {
 		int i = node[0];
-		if (m_tris[i].FUN_0050c410(p_a, p_arg)) {
+		if (m_tris[i].FUN_0050c410(p_a, *(scColl*) p_arg)) {
 			hit = 1;
 		}
 
@@ -105,7 +105,7 @@ int scMesh::FUN_004fb2c0(float* p_sphere, int p_arg)
 			unsigned int bits = *(unsigned int*) &a;
 			bits &= 0x7fffffff;
 			a = *(float*) &bits;
-			if (a < p_sphere[3] && tri->FUN_0050b4a0(p_sphere, d, p_arg)) {
+			if (a < p_sphere[3] && tri->FUN_0050b4a0(p_sphere, d, *(scColl*) p_arg)) {
 				hit = 1;
 			}
 
@@ -128,7 +128,7 @@ int scMesh::FUN_004fb380(void* p_a, int p_arg)
 	int hit = 0;
 	scTriangle* end = m_tris + m_numTris;
 	for (scTriangle* tri = m_tris; tri != end; tri++) {
-		if (tri->FUN_0050c410(p_a, p_arg)) {
+		if (tri->FUN_0050c410(p_a, *(scColl*) p_arg)) {
 			hit = 1;
 		}
 	}

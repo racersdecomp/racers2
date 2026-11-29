@@ -200,7 +200,7 @@ class cModel;
 class cExplosionManager {
 public:
 	cExplosionManager();                              // 0x4731f0
-	void FUN_00473210(int p_count, sFxPool* p_pool); // shut down the first p_count items of a pool (slot 5)
+	void ReinitialiseElements(int p_count, sFxPool* p_pool); // shut down the first p_count items of a pool (slot 5)
 	void Initialise(); // after the manager's init
 	int FUN_00473bf0();  // update
 	void FUN_00473c60(); // draw

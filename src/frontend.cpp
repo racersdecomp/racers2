@@ -37,9 +37,9 @@ extern cPauseMode gPauseMode;
 #include "gamenet.h"
 #include "controlconfig.h"
 inline int sFeNetState::StartServer() { return ((cNetworkControl*) this)->StartServer(); }
-inline void sFeNetState::FUN_004938b0() { ((cNetworkControl*) this)->FUN_004938b0(); }
+inline void sFeNetState::StartTheRace() { ((cNetworkControl*) this)->StartTheRace(); }
 inline void sFeNetState::StartClient() { ((cNetworkControl*) this)->StartClient(); }
-inline void sFeNetState::FUN_00493930() { ((cNetworkControl*) this)->FUN_00493930(); }
+inline void sFeNetState::SendPingResponse() { ((cNetworkControl*) this)->SendPingResponse(); }
 inline void sFeNetState::FUN_00493970() { ((cNetworkControl*) this)->FUN_00493970(); }
 inline int sFeNetState::ConnectToServer(int p_a) { return ((cNetworkControl*) this)->ConnectToServer(p_a); }
 inline void sFeNetState::ServerStartingPreRace() { ((cNetworkControl*) this)->ServerStartingPreRace(); }
@@ -1108,7 +1108,7 @@ void cMenuManager::FUN_0041dd50(eMenuType p_screen, eMenuControllers p_item)
 }
 
 // FUNCTION: LEGORACERS2 0x41dd80
-void cMenuManager::FUN_0041dd80(eMenuType p_screen)
+void cMenuManager::StartNewRootMenu(eMenuType p_screen)
 {
 	RemoveMenu(1);
 	FUN_0041dd30();
@@ -1168,10 +1168,10 @@ void cMenuManager::FinishMenu(int p_flag)
 }
 
 // GLOBAL: LEGORACERS2 0x5302b0
-extern const int g_unk0x5302b0[16] = {0, 576, 1, 578, 2, 574, 4, 579, 5, 581, 6, 580, 7, 582, 8, 577};
+extern const int LanguageTablePAL[16] = {0, 576, 1, 578, 2, 574, 4, 579, 5, 581, 6, 580, 7, 582, 8, 577};
 
 // GLOBAL: LEGORACERS2 0x5302f0
-extern const int g_unk0x5302f0[2] = {3, 574};
+extern const int LanguageTableNTSC[2] = {3, 574};
 
 // Builds the screen p_screen: sets up the overlay texts, the menu pages and the layout, selects
 // item p_selected (moving on to the next usable one).
@@ -1348,19 +1348,19 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		at.m_y = at.m_y + titleGap + titleOffset + 0.06f;
 		cSlider* slider = (cSlider*) FUN_00420c80(3);
 		if (slider != 0) {
-			slider->FUN_0041a340(0, &at, (float) (gpGameData->m_unk0x20c - 1) * 0.11111111f, 0.11111111f, 0, 0x398,
+			slider->Begin(0, &at, (float) (gpGameData->m_unk0x20c - 1) * 0.11111111f, 0.11111111f, 0, 0x398,
 				0x399, 0.3f);
 		}
 		at.m_y = at.m_y + 0.12f;
 		slider = (cSlider*) FUN_00420c80(3);
 		if (slider != 0) {
-			slider->FUN_0041a340(1, &at, (float) (gpGameData->m_unk0x210 - 1) * 0.11111111f, 0.11111111f, 0, 0x20d,
+			slider->Begin(1, &at, (float) (gpGameData->m_unk0x210 - 1) * 0.11111111f, 0.11111111f, 0, 0x20d,
 				0x20f, 0.3f);
 		}
 		at.m_y = at.m_y + 0.12f;
 		slider = (cSlider*) FUN_00420c80(3);
 		if (slider != 0) {
-			slider->FUN_0041a340(2, &at, (float) (gpGameData->m_unk0x214 - 1) * 0.25f, 0.25f, 0, 0x20d, 0x20f, 0.3f);
+			slider->Begin(2, &at, (float) (gpGameData->m_unk0x214 - 1) * 0.25f, 0.25f, 0, 0x20d, 0x20f, 0.3f);
 		}
 		at.m_y = at.m_y + 0.12f;
 		slider = (cSlider*) FUN_00420c80(3);
@@ -1397,7 +1397,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 					found = count - 1;
 				}
 				float step = 1.0f / (float) (count - 1);
-				slider->FUN_0041a340(3, &at, (float) found * step, step, s_modeNames, 0x20d, 0x20f, 0.3f);
+				slider->Begin(3, &at, (float) found * step, step, s_modeNames, 0x20d, 0x20f, 0.3f);
 			} else {
 				m_texts[3]->FUN_004b3b10(-1, 0, 0);
 			}
@@ -1410,9 +1410,9 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10((GetRootMenuType() != 0xb) ? 0xb2 : 0xb7, 0, 0);
 		cStringSelect* list = (cStringSelect*) FUN_00420c80(9);
 		if (list != 0) {
-			const int* table = g_unk0x5302f0;
+			const int* table = LanguageTableNTSC;
 			if (GetApp()->VTable0x7c() == 0) {
-				table = g_unk0x5302b0;
+				table = LanguageTablePAL;
 			}
 			int n = (GetApp()->VTable0x7c() != 0) ? 1 : 8;
 			int sel;
@@ -2542,7 +2542,7 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 		case 1:
-			g_unk0x554470->FUN_004293f0(item + 1);
+			g_unk0x554470->SetScreenResolution(item + 1);
 			PushMenu(tMenuLoadSaveYesNo, tMenuControlSameAsParent, 0);
 			break;
 		case 5:
@@ -2611,7 +2611,7 @@ int cMenuManager::SelectMenuItem()
 	case 0xb:
 		if (item == 0) {
 			if (GetRootMenuType() == 0xb) {
-				FUN_0041dd80(tMenuMainMenu);
+				StartNewRootMenu(tMenuMainMenu);
 			} else {
 				PopMenu(1, 1);
 			}
@@ -2738,7 +2738,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			break;
 		case 5:
-			FE_NET->FUN_00493930();
+			FE_NET->SendPingResponse();
 			PopMenu(1, 1);
 			break;
 		default:
@@ -2790,9 +2790,9 @@ int cMenuManager::SelectMenuItem()
 			break;
 		case 5:
 			if (FE_NET->m_unk0x5c == 1) {
-				FE_NET->FUN_004938b0();
+				FE_NET->StartTheRace();
 			} else {
-				FE_NET->FUN_00493930();
+				FE_NET->SendPingResponse();
 			}
 			PopMenu(1, 1);
 			break;
@@ -2804,7 +2804,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x19:
 		switch (item) {
 		case 0:
-			g_unk0x554484->FUN_00411670();
+			g_unk0x554484->ResetStoryData();
 			PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			break;
 		case 1:
@@ -3309,7 +3309,7 @@ int cMenuManager::SelectMenuItem()
 				m_unk0x204 = 1;
 				g_unk0x554470->FUN_004293b0();
 			} else {
-				FUN_0041dd80(tMenuMainMenu);
+				StartNewRootMenu(tMenuMainMenu);
 			}
 		} else {
 			result = 0;
@@ -3445,7 +3445,7 @@ void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
 				FinishMenu(1);
 				m_unk0x1d8 = 4;
 			} else if (GetRootMenuType() == 0x2b && p_flag) {
-				FUN_0041dd80(tMenuMainMenu);
+				StartNewRootMenu(tMenuMainMenu);
 			} else {
 				PopMenu(1, 1);
 			}
@@ -3460,7 +3460,7 @@ void cMenuManager::NotifyLoadSaveHasFinished(int p_flag)
 		}
 		break;
 	case 0x2b:
-		FUN_0041dd80(tMenuMainMenu);
+		StartNewRootMenu(tMenuMainMenu);
 		break;
 	case 0x2e:
 		FinishMenu(1);
@@ -3484,7 +3484,7 @@ void cMenuManager::SaveMenuData()
 {
 	switch (Level(m_depth).m_screen) {
 	case 11: {
-		const int* table = GetApp()->VTable0x7c() != 0 ? g_unk0x5302f0 : g_unk0x5302b0;
+		const int* table = GetApp()->VTable0x7c() != 0 ? LanguageTableNTSC : LanguageTablePAL;
 		int value = table[FUN_00423870(0) * 2];
 		if (value != gpGameData->m_language) {
 			gpGameData->m_language = value;
@@ -3496,9 +3496,9 @@ void cMenuManager::SaveMenuData()
 		gpGameData->m_unk0xa4 = FUN_004237e0(0);
 		break;
 	case 10: {
-		int a = FrontEndFloatToInt(FUN_004237a0(0) * 9.0f) + 1;
-		int b = FrontEndFloatToInt(FUN_004237a0(1) * 9.0f) + 1;
-		int c = FrontEndFloatToInt(FUN_004237a0(2) * 4.0f) + 1;
+		int a = FrontEndFloatToInt(GetSliderValue(0) * 9.0f) + 1;
+		int b = FrontEndFloatToInt(GetSliderValue(1) * 9.0f) + 1;
+		int c = FrontEndFloatToInt(GetSliderValue(2) * 4.0f) + 1;
 		int changed = 0;
 		if (a != gpGameData->m_unk0x20c || b != gpGameData->m_unk0x210 || c != gpGameData->m_unk0x214) {
 			gpGameData->m_unk0x20c = a;
@@ -3509,7 +3509,7 @@ void cMenuManager::SaveMenuData()
 		}
 		int count = g_unk0x554470->m_unk0x4bc;
 		if (count > 1) {
-			int index = FrontEndFloatToInt(FUN_004237a0(3) * (count - 1));
+			int index = FrontEndFloatToInt(GetSliderValue(3) * (count - 1));
 			sDisplayMode* entry = &g_unk0x554470->m_unk0x264[index];
 			sDisplayMode cur = *(sDisplayMode*) gpDisplayChars;
 			if (entry->m_width != cur.m_width || entry->m_height != cur.m_height || entry->m_bpp != cur.m_bpp) {
@@ -3524,9 +3524,11 @@ void cMenuManager::SaveMenuData()
 		}
 		break;
 	}
-	case 14:
-		gpGameData->m_musicVolume = FUN_00423770(0);
+	case 14: {
+		sGameSettings* settings = gpGameData;
+		settings->m_musicVolume = FUN_00423770(0);
 		break;
+	}
 	case 15: {
 		int value = FUN_00423870(0);
 		if (value != gpGameData->m_unk0xa0) {
@@ -3831,7 +3833,7 @@ void cMenuManager::FUN_00423060()
 }
 
 // FUNCTION: LEGORACERS2 0x423090
-int cMenuManager::FUN_00423090(float* p_pos, float* p_size)
+int cMenuManager::FindMenuMaxStringWidth(float* p_pos, float* p_size)
 {
 	if (m_state == 1) {
 		return 0;
@@ -4111,7 +4113,7 @@ float cMenuManager::FUN_00423770(int p_id)
 }
 
 // FUNCTION: LEGORACERS2 0x4237a0
-float cMenuManager::FUN_004237a0(int p_id)
+float cMenuManager::GetSliderValue(int p_id)
 {
 	for (int i = 3; i < 7; i++) {
 		cMenuItem* item = pMenuItems[i];

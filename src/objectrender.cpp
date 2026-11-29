@@ -13,6 +13,7 @@
 #include "skybox.h"
 #include "stubs.h"
 #include "objflags.h"
+#include "bgra.h"
 
 // Object drawing: cObject's model instance and the per-frame draw of the object list.
 // The unit's maths.h 2 pi initialiser is at 0x4aa3f0 / 0x4aa400 (compiler-generated); it ends
@@ -186,16 +187,16 @@ void cObjectList::MoveRenderObjectsToSubFrame(float p_dt)
 			if (object->m_flags & 0x2000000) {
 				FUN_inline_ClearFlag(&object->m_flags, 0x2000000);
 
-				object->StoreSubFrameState((int) phys->VTable0x14(), (int) phys->VTable0x1c());
+				object->StoreSubFrameState(*phys->VTable0x14(), *phys->VTable0x1c());
 				phys->VTable0x40();
 			}
 			else if (still) {
-				object->StoreSubFrameState((int) phys->VTable0x14(), (int) phys->VTable0x1c());
+				object->StoreSubFrameState(*phys->VTable0x14(), *phys->VTable0x1c());
 			}
 			else {
 				lerpPos.LinearInterpolation(pos, *phys->VTable0x14(), p_dt);
 				lerpRot.LinearInterpolatation(rot, *phys->VTable0x1c(), p_dt);
-				object->StoreSubFrameState((int) &lerpPos, (int) &lerpRot);
+				object->StoreSubFrameState(lerpPos, lerpRot);
 			}
 		}
 	}
@@ -261,9 +262,7 @@ static inline void FUN_DrawDebugBars()
 	quad.m_rect[1] = sVec2(1.0f, 1.0f);
 	RENDER_DISPLAY->VTable0x124(0xb);
 	for (j = 0x90; j < 400; j += 8) {
-		unsigned char scratch[4];
-		unsigned char* colour = g_renderer->FUN_004be460(scratch, j % 0x168, 0x3ff, 0x3ff);
-		quad.m_mat.m_color = *(unsigned int*) colour;
+		quad.m_mat.m_color = *(unsigned int*) &g_renderer->FUN_004be460(j % 0x168, 0x3ff, 0x3ff);
 		RENDER_DISPLAY->VTable0x0f4(&quad, (sTexSet*) &state);
 		RENDER_DISPLAY->VTable0x124(0xc);
 	}
@@ -348,7 +347,7 @@ void cObjectList::RenderAllObjects(float p_dt)
 					}
 
 					if (category == 2) {
-						((cSkyBox*) g_objectList[j])->FUN_004e9390((int) &camera->m_pos);
+						((cSkyBox*) g_objectList[j])->FUN_004e9390(camera->m_pos);
 					}
 				}
 

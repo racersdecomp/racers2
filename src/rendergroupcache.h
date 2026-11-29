@@ -53,8 +53,8 @@ public:
 	virtual void VTable0x00(void* p_a, void* p_b, void* p_c, int p_key) = 0; // add
 	virtual void VTable0x04() = 0;                                         // flush
 
-	void FUN_004bd5f0(int p_tableSize, int p_capacity, int p_shift, int p_unk0x10);
-	void FUN_004bd6d0();
+	void Initialise(int p_tableSize, int p_capacity, int p_shift, int p_unk0x10);
+	void Shutdown();
 	void FUN_004bd710();
 
 	sRenderGroupEntry** m_lookup;  // 0x04 "lookup table", m_tableSize + 1 entries

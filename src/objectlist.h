@@ -17,7 +17,7 @@ public:
 // Object description passed to constructors.
 struct sObjectDesc {
 	unsigned int GetEditorSleepAll();
-	void FUN_004a3150();
+	void FlipEditorSleepAll();
 
 	unsigned int m_flags;       // 0x00
 	String24 m_name;             // 0x04
@@ -47,7 +47,7 @@ class cObject {
 public:
 	cObject(cTypeId p_type, sObjectDesc* p_desc, cUnk0x54* p_unk0x54);
 	virtual ~cObject();
-	virtual void StoreSubFrameState(int p_a, int p_b); // vtable+0x04
+	virtual void StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot); // vtable+0x04
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
 	virtual void VTable0x08() {}                 // vtable+0x08: 0x4038d0 (folded ret)
 	// FUNCTION: LEGORACERS2 0x4038d0 FOLDED
@@ -125,11 +125,11 @@ public:
 	void FUN_004a3350(cObject* p_object);
 	void EnsureHeirarchyOrder();
 	void FUN_004a34a0();
-	void FUN_004a3580();
+	void InitialiseAllObjects();
 	void ReInitialiseAllObjects();
-	void FUN_004a36c0(float p_time);
-	void FUN_004a3710();
-	cObject* FUN_004a3780(const String24* p_name, int p_unused, cLayerMask* p_mask);
+	void UpdateAllObjects(float p_time);
+	void ShutDownAllObjects();
+	cObject* GetcObject(const String24* p_name, int p_unused, cLayerMask* p_mask);
 
 	void MoveAllObjects(float p_time);
 	int RespondToCollisions(class scCollisionManager** p_out); // collect the contacts and resolve them; returns their number
@@ -178,6 +178,6 @@ inline cGameLoopTimeController* FUN_inline_GetFrameTimer()
 }
 
 void AppMainLoop();
-void FUN_004a3ca0();
+void AppShutDown();
 
 #endif // OBJECTLIST_H

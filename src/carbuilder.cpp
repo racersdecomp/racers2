@@ -559,7 +559,7 @@ void cBrickManager::CycleThruActiveBricks(int p_step)
 }
 
 // FUNCTION: LEGORACERS2 0x401db0
-void cBrickManager::FUN_00401db0(const Vector* p_pos, int p_offset)
+void cBrickManager::PositionSelectedBrick(const Vector* p_pos, int p_offset)
 {
 	if (m_current >= 0) {
 		m_currentBrick->FUN_00403850(p_pos);
@@ -747,7 +747,7 @@ void cBrickManager::PositionCurrentBrickInBestPos(const Vector* p_pos, int p_fla
 			GetWorldPosFromGridPos(&pos, &cell);
 		}
 
-		FUN_00401db0(&pos, 1);
+		PositionSelectedBrick(&pos, 1);
 		if (m_currentBrick != m_heldBrick) {
 			sBrickCell cell;
 			FUN_00402770(p_pos, &cell);
@@ -1188,10 +1188,9 @@ void cBrickManager::FUN_004031e0(sBrickCreationWrapper* p_car)
 	hi.m_z = -3.4028235e+38f;
 	for (int i = 0; i < n; i++) {
 		sBrickCreationInfo& b = p_car->m_bricks[i];
-		char* base = (char*) m_uniqueBricks + b.m_brick * 0x13c + b.m_rot * 0x28;
-		Vector mn = *(Vector*) (((char*) m_uniqueBricks + b.m_brick * 0x13c + b.m_rot * 0x28) + 0x28c);
+		Vector mn = *(Vector*) ((char*) m_uniqueBricks + b.m_brick * 0x13c + b.m_rot * 0x28 + 0x28c);
 		mn += b.m_pos;
-		Vector mx = *(Vector*) (base + 0x298);
+		Vector mx = *(Vector*) ((char*) m_uniqueBricks + b.m_brick * 0x13c + b.m_rot * 0x28 + 0x298);
 		mx += b.m_pos;
 		if (mn.m_x < lo.m_x) {
 			lo.m_x = mn.m_x;

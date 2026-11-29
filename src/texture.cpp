@@ -555,7 +555,7 @@ cTextureObject* cRenderer::FUN_004c09a0(char* p_name, int p_load)
 }
 
 // FUNCTION: LEGORACERS2 0x4c0a60
-int cRenderer::FUN_004c0a60(cTextureObject* p_object, short p_flags)
+int cRenderer::GetTextureIndex(cTextureObject* p_object, short p_flags)
 {
 	sModelTextureEntry* entry;
 	if (p_object == 0) {
@@ -635,7 +635,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_
 			if (p_b != -1) {
 				cTexture* item = (cTexture*) VTable0x114(p_b);
 				item->m_unk0x8e = p_a;
-				return FUN_004c0a60(item, p_d);
+				return GetTextureIndex(item, p_d);
 			}
 			return -1;
 		}
@@ -658,13 +658,13 @@ int cRenderer::LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_
 			}
 			strupr(name);
 		}
-		return FUN_004c0a60(CreateTGATexture(name, (eMapType) p_a, p_b, p_c, p_d, load), p_d);
+		return GetTextureIndex(CreateTGATexture(name, (eMapType) p_a, p_b, p_c, p_d, load), p_d);
 	}
 	if (strcmp(ext, ".IFL") == 0) {
-		return FUN_004c0a60(FUN_004c09a0(name, load), p_d);
+		return GetTextureIndex(FUN_004c09a0(name, load), p_d);
 	}
 	if (strcmp(ext, ".AVI") == 0) {
-		return FUN_004c0a60(VTable0x118(name, load), p_d);
+		return GetTextureIndex(VTable0x118(name, load), p_d);
 	}
 	return -1;
 }

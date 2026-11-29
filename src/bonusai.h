@@ -68,7 +68,7 @@ public:
 class cBonusAICar : public cObject {
 public:
 	virtual void VTable0x50();
-	virtual void VTable0x54(float p_a);
+	virtual void DamageChassis(float p_a);
 
 	cBonusAIBody m_body;           // 0x58
 	char m_unk0x5c[0x118 - 0x5c];  // 0x5c

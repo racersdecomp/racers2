@@ -150,6 +150,12 @@ def do_push(sha, ledger, entry, env):
         print('ship FAIL: push refused (not a fast-forward of origin/main?)')
         return False
     entry['pushed'] = True
+    # origin/integration followed only by hand and went stale (a worker reset to it): push the same sha there too,
+    # never forced; a refusal (integration ahead / diverged) is reported but does not fail the ship
+    r2 = run(['git', 'push', 'origin', '%s:refs/heads/integration' % sha], cwd=SHARED, check=False)
+    print((r2.stdout + r2.stderr).strip())
+    if r2.returncode:
+        print('ship WARN: origin/integration not updated (not a fast-forward?); main was pushed')
     save_ledger(ledger)
     run([sys.executable, os.path.join(ROOT, 'tools', 'progress_history.py')], env=env, check=False)
     return True

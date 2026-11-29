@@ -15,7 +15,7 @@ cObjectFactory* cObjectFactoryList::s_factories[80];
 unsigned int cObjectFactoryList::s_count;
 
 // FUNCTION: LEGORACERS2 0x4bd0d0
-void cObjectFactoryList::FUN_004bd0d0(cObjectFactory* p_factory)
+void cObjectFactoryList::Register(cObjectFactory* p_factory)
 {
 	unsigned int i;
 
@@ -34,7 +34,7 @@ void cObjectFactoryList::FUN_004bd0d0(cObjectFactory* p_factory)
 }
 
 // FUNCTION: LEGORACERS2 0x4bd150
-cObjectFactory* cObjectFactoryList::FUN_004bd150(const char* p_name)
+cObjectFactory* cObjectFactoryList::GetClassRegistration(const char* p_name)
 {
 	unsigned int lo = 0;
 	unsigned int hi = s_count - 1;
@@ -59,7 +59,7 @@ cObjectFactory* cObjectFactoryList::FUN_004bd150(const char* p_name)
 // FUNCTION: LEGORACERS2 0x4bd1b0
 cObject* cObjectFactoryList::ObjectFactory(const char* p_name, int p_a, sObjectDesc* p_desc, int p_fatal)
 {
-	cObjectFactory* factory = g_objectFactoryList.FUN_004bd150(p_name);
+	cObjectFactory* factory = g_objectFactoryList.GetClassRegistration(p_name);
 	if (factory) {
 		return factory->MakeGameObj(p_a, p_desc);
 	}
@@ -75,5 +75,5 @@ cObject* cObjectFactoryList::ObjectFactory(const char* p_name, int p_a, sObjectD
 cObjectFactory::cObjectFactory(const char* p_name)
 {
 	m_name = String24(p_name);
-	g_objectFactoryList.FUN_004bd0d0(this);
+	g_objectFactoryList.Register(this);
 }

@@ -196,10 +196,10 @@ int cCinematicDirectorImp::FUN_0045bda0(int p_slot, sCineEntry* p_entry)
 // FUNCTION: LEGORACERS2 0x45bdd0
 cCinematicCamera* cCinematicDirectorImp::FUN_0045bdd0(sCineEntry* p_entry)
 {
-	float bestDist = g_unk0x5322e8;
-	float bestAhead = g_unk0x5322e8;
 	cCinematicCamera* best = 0;
+	float bestDist = g_unk0x5322e8;
 	cCineTarget* target = p_entry->m_unk0x34;
+	float bestAhead = g_unk0x5322e8;
 
 	cCinematicCamera** cam = m_cameras;
 	for (int i = 0; i < m_cameraCount; i++, cam++) {
@@ -246,7 +246,7 @@ cCinematicCamera* cCinematicDirectorImp::FUN_0045bdd0(sCineEntry* p_entry)
 }
 
 // FUNCTION: LEGORACERS2 0x45bfb0
-void cCinematicDirectorImp::FUN_0045bfb0()
+void cCinematicDirectorImp::SortShotList()
 {
 	if (m_sortedCount > 1) {
 		for (int i = 1; i < m_sortedCount; i++) {
@@ -269,7 +269,7 @@ void cCinematicDirectorImp::FUN_0045bfb0()
 void cCinematicDirectorImp::FUN_0045c010(int p_slot)
 {
 	m_sortedCount = m_unk0x000->VTable0x14(p_slot, 0x10, m_entries);
-	FUN_0045bfb0();
+	SortShotList();
 	for (int i = 0; i < m_sortedCount; i++) {
 		sCineEntry* entry = m_sorted[i];
 		if (m_unk0xc14 == 1 && entry->m_unk0x04 <= m_slots[p_slot].m_entry.m_unk0x04) {
