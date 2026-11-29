@@ -1838,16 +1838,45 @@ void cScrollingMenu::ShutDownArrows()
 	g_renderer->UnloadTexture(m_arrowTex0, 1);
 }
 
+// A unit axis built in place (stands in for the PS2 Vector(x, y, z) constructor).
+struct sMenuAxis : public Vector {
+	sMenuAxis(float p_x, float p_y, float p_z)
+	{
+		m_x = p_x;
+		m_y = p_y;
+		m_z = p_z;
+	}
+};
+
+// Vector * scalar by value (PS2 Vector operator*(float)). The result is a named Vector that is
+// returned: the 0 * s of the x and z parts is one folded value, stored once to x and kept in a
+// temporary for z (the original's `fld 0.0; fst [t]; fstp [q.x]`).
+inline Vector FUN_inline_MenuScaled(const Vector& p_v, float p_s)
+{
+	Vector r;
+	r.m_x = p_v.m_x * p_s;
+	r.m_y = p_v.m_y * p_s;
+	r.m_z = p_v.m_z * p_s;
+	return r;
+}
+
+// Rotation of p_angle (already halved) about p_axis: PS2 Quaternion::Quaternion(const Vector&, float).
+inline void FUN_inline_MenuAxisAngle(Quaternion& p_q, const Vector& p_axis, float p_angle)
+{
+	float s = (float) sin(p_angle);
+	(Vector&) p_q = FUN_inline_MenuScaled(p_axis, s);
+	p_q.m_w = (float) cos(p_angle);
+}
+
 // FUNCTION: LEGORACERS2 0x4637f0
 void cScrollingMenu::FUN_004637f0(Quaternion& p_out, int p_degrees)
 {
 	float turns = (float) (p_degrees % 360);
 	turns = turns * c_unk0x5326f4;
 	float angle = turns * (c_pi + c_pi) * 0.5f;
-	sMenuDVec3 axis(0.0f, 1.0f, 0.0f);
-	float s = (float) sin(angle);
-	float y = axis.m_y;
-	p_out = sMenuDQuat(sMenuDVec3(axis.m_x * s, y * s, axis.m_z * s), (float) cos(angle));
+	Quaternion q;
+	FUN_inline_MenuAxisAngle(q, sMenuAxis(0.0f, 1.0f, 0.0f), angle);
+	p_out = q;
 }
 
 // FUNCTION: LEGORACERS2 0x463870

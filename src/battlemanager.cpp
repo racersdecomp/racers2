@@ -60,6 +60,7 @@ int cBattleManager::VTable0x18(float p_dt)
 {
 	int i;
 	int count;
+	int human;
 
 	p_dt = p_dt + m_time;
 	m_time = p_dt;
@@ -161,12 +162,12 @@ int cBattleManager::VTable0x18(float p_dt)
 
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				if (FUN_inline_PlayerKind(FUN_inline_Player(i)) == 1) {
-					count = i;
+					human = i;
 				}
 			}
 
-			FUN_inline_Session()->NetworkRacerFinished(FUN_inline_PlayerId(FUN_inline_Player(count)));
-			if (m_slots[count].m_out != 0) {
+			FUN_inline_Session()->NetworkRacerFinished(FUN_inline_PlayerId(FUN_inline_Player(human)));
+			if (m_slots[human].m_out != 0) {
 				g_unk0x554470->m_unk0x8c->FUN_00423a30(0x211, &sVec2(0.5f, 0.5f), 0.8f);
 			}
 			else {
