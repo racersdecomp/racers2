@@ -2066,9 +2066,9 @@ void cSecondaryManager::FUN_0042a870()
 						n = 0x31;
 					}
 
+					moves = n - j;
 					dst = &m_unk0x264[n];
 					src = dst - 1;
-					moves = n - j;
 					step = -1;
 				}
 				else {
@@ -2084,12 +2084,8 @@ void cSecondaryManager::FUN_0042a870()
 					src += step;
 				}
 
-				sDisplayMode* slot = &m_unk0x264[j];
-				slot->m_width = mode.m_width;
-				slot->m_bpp = mode.m_bpp;
-				m_unk0x4bc++;
-				slot->m_height = mode.m_height;
-				if (m_unk0x4bc > 0x32) {
+				m_unk0x264[j] = mode;
+				if (++m_unk0x4bc > 0x32) {
 					m_unk0x4bc = 0x32;
 				}
 			}
