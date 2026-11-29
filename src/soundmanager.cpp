@@ -1368,3 +1368,12 @@ void cPS2SoundInterface::Restore()
 		m_unk0x08 = 0;
 	}
 }
+
+// The last function of the unit in the original, and never folded with the identical extern cVertexBuffer::VTable0x3c
+// (0x4ab5e0): a pick-any COMDAT (LINK folds only inside one kind), emitted at its definition because that comes after
+// every user (an in-class body would be flushed with the vtable's first user, near the constructor).
+// FUNCTION: LEGORACERS2 0x4b13d0
+inline int cPS2SoundInterface::IsSuspended()
+{
+	return m_unk0x08;
+}

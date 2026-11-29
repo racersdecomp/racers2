@@ -265,8 +265,7 @@ public:
 	// Slots 0x04 - 0x0c, 0x70 - 0x80 and 0x98 are outside 0x4af000 - 0x4b0800 and 0x4ee700 - 0x4ef630;
 	// placeholder bodies.
 	void Suspend();                                                       // vtable+0x04 0x4b1020 shut the driver down
-	// FUNCTION: LEGORACERS2 0x4b13d0
-	int IsSuspended() { return m_unk0x08; }                               // vtable+0x08 0x4b13d0
+	int IsSuspended();                                                    // vtable+0x08 0x4b13d0: inline, defined last in soundmanager.cpp
 	void Restore();                                                       // vtable+0x0c 0x4b1150 (re)create the driver and the buffers
 	void VTable0x10(int* p_mode);                                         // vtable+0x10
 	void VTable0x14(int p_mode);                                          // vtable+0x14
