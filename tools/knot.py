@@ -176,30 +176,76 @@ def sites_of_obj(W, obj):
     return r['ratio'] * 100.0, [(s['oa'], s['cls'], s['n'], s['O'], s['R']) for s in sites]
 
 
-def run_state(W, decisions, tag):
-    """decisions = [(site, k, value)] -> (score or None, sites)"""
+# Legality (kl1): a forced pick bypasses c2's choice but NOT its bookkeeping, so c2's own conflict data is the test.
+# At PICK (0x10733101) ebx = the range being coloured and [range+0x20] its available-register set: the class
+# registers minus those of already-coloured interfering neighbours (commit FUN_10733230 removes them), minus
+# eax/ecx/edx when the range crosses a call, ebp when the function needs a frame, esi/edi/ebp for byte-accessed
+# values (FUN_10731cc5). The pick itself only ever chooses from it. A forced register outside it = two live values in
+# one register / a clobbered or impossible register = code no source can produce. A forced register inside it is
+# committed normally (uncoloured neighbours lose it, they split / spill as c2 would), so the result stays legal.
+AVAIL = '[[ebx+0x20]+0]+0:3'
+
+
+def legal_check():
+    return os.environ.get('KNOT_LEGAL', '1') != '0'
+
+
+def avail_of(ds):
+    """bit-set dump [base, ?, bits] (as regwhatif.bits_of) -> set of c2 register numbers, None when unreadable"""
+    if not ds or len(ds[0]) < 3 or not any(ds[0]):
+        return None
+    w = ds[0]
+    return {w[0] + k for k in range(32) if w[2] >> k & 1}
+
+
+def run_state(W, decisions, tag, control=False):
+    """decisions = [(site, k, value)] -> (score or None, sites, illegal)
+    illegal = [(site, k, value, sorted available set or None)]: forced picks whose register is not in the range's
+    available set at that pick in THIS run (availability depends on the earlier forced picks of the same run).
+    control=True: nothing forced, every pick of the function is checked (validates the decoding: must be empty)."""
     C, F, d, mine = W['C'], W['F'], W['d'], W['mine']
-    lines = {}
+    lines, chk = {}, {}
     for site, k, v in decisions:
         addr, target = F.SITES[site]
         ghit = mine[site][0][0] + k - 1          # hits of one function are consecutive
+        if site == 'pick':
+            chk[ghit] = (site, k, v)
         if site == 'cursor':
             v = F.TABLE + 4 * v
         lines.setdefault(addr, []).append('w%d:%s=%x' % (ghit, target, v))
+    if control:
+        first = mine['pick'][0][0]
+        chk = {first + i: ('pick', i + 1, p[1]) for i, p in enumerate(mine['pick'])}
+    want = (legal_check() or control) and bool(chk)
     bp = os.path.join(d, 'knot-bp-%s.txt' % tag)
     log = os.path.join(d, 'knot-log-%s.txt' % tag)
     with open(bp, 'w') as f:
-        if not lines:
+        if control:
+            f.write('%x %d %s\n' % (F.PICK, max(chk), AVAIL))
+        elif not lines:
             f.write('%x\n%x\n%x\n' % (F.PICK, F.ASSIGN, F.DEF))
         for addr, ws in lines.items():
             last = max(int(w[1:].split(':')[0]) for w in ws)
-            f.write('%x %d %s\n' % (addr, last, ' '.join(ws)))
+            dump = ' ' + AVAIL if (want and addr == F.PICK) else ''
+            f.write('%x %d%s %s\n' % (addr, last, dump, ' '.join(ws)))
     rc, obj, out, w = C.run(d, wrap=[W['dbg'], bp], env_extra={'DBG_OUT': log}, tag='knot' + tag, timeout=120,
                             objname='knot-%s.obj' % tag)
     try:
         if rc or not obj:
-            return None, []
-        return sites_of_obj(W, obj)
+            return None, [], []
+        bad = []
+        if want:
+            ev, _wr = F.parse_log(log) if os.path.exists(log) else ([], [])
+            seen = {hit: (regs['edi'], avail_of(ds)) for addr, hit, regs, ds in ev if addr == F.PICK and hit in chk}
+            W['last_avail'] = seen
+            for hit, (site, k, v) in sorted(chk.items()):
+                if control:
+                    v = seen.get(hit, (v, None))[0]
+                av = seen.get(hit, (None, None))[1]
+                if av is None or v not in av:
+                    bad.append((site, k, v, None if av is None else sorted(av)))
+        score, sites = sites_of_obj(W, obj)
+        return score, sites, bad
     finally:
         shutil.rmtree(w, ignore_errors=True)
         for p in (bp, log):
@@ -208,12 +254,18 @@ def run_state(W, decisions, tag):
 
 
 def _job(args):
-    unit, fn, decisions, tag = args
+    unit, fn, decisions, tag = args[:4]
     try:
         W = setup(unit, fn)
-        return run_state(W, [tuple(x) for x in decisions], '%s-%d' % (tag, os.getpid()))
+        return run_state(W, [tuple(x) for x in decisions], '%s-%d' % (tag, os.getpid()), *args[4:])
     except Exception as ex:      # pylint: disable=broad-except
-        return None, [('ERR', repr(ex))]
+        return None, [('ERR', repr(ex))], []
+
+
+def gate(r):
+    """(score, sites, illegal) -> the score a search may use: None for an illegal set (unless --allow-illegal)"""
+    score, _s, bad = r
+    return None if (bad and legal_check()) else score
 
 
 class Pool:
@@ -312,12 +364,20 @@ def cmd_solve(a):
     W = setup(unit, fn)
     st = load_state(a.out)
     if st is None:
-        base, _ = run_state(W, [], 'base')
+        base = run_state(W, [], 'base')[0]
         st = dict(target=a.target, base=base, cur=base, D=[], site='pick', k=a.start, npass=1, log=[])
     sites_order = ['pick', 'cursor'] if a.site == 'both' else [a.site]
     if st['site'] not in sites_order:
         st['site'], st['k'] = sites_order[0], a.start
     pool = Pool(unit, fn, a.jobs)
+    if st['D'] and legal_check() and not st.get('legal'):
+        # a state written before the legality check (or with --allow-illegal): make it legal, then go on from there
+        D, cur, dropped = repair(pool, st['D'])
+        if dropped:
+            print('legality: dropped %s; %.2f -> %.2f (legal); next pass starts at pick 1' % (
+                ', '.join(dec_text(x) for x in dropped), st['cur'], cur), flush=True)
+            st.update(D=D, cur=cur, site=sites_order[0], k=1)
+        st['legal'] = True
     tsv = open(os.path.join(a.out, 'trials.tsv'), 'a') if os.makedirs(a.out, exist_ok=True) is None else None
     print('%s base %.2f, resume at %s %d (pass %d), score %.2f, %d decisions' % (
         a.target, st['base'], st['site'], st['k'], st['npass'], st['cur'], len(st['D'])), flush=True)
@@ -343,9 +403,11 @@ def cmd_solve(a):
                 cands.append(rest)
             res = pool.map(cands)
             best = None
-            for c, (score, _s) in zip(cands, res):
-                tsv.write('%d\t%s\t%d\t%s\t%s\n' % (st['npass'], site, k, c[-1][2] if len(c) > len(rest) else 'drop',
-                                                   '' if score is None else '%.3f' % score))
+            for c, r in zip(cands, res):
+                score, raw = gate(r), r[0]
+                tsv.write('%d\t%s\t%d\t%s\t%s%s\n' % (st['npass'], site, k, c[-1][2] if len(c) > len(rest) else 'drop',
+                                                     '' if score is None else '%.3f' % score,
+                                                     '\tillegal %.3f' % raw if r[2] and raw is not None else ''))
                 if score is not None and (best is None or score > best[0] + EPS):
                     best = (score, c)
             tsv.flush()
@@ -369,6 +431,7 @@ def cmd_solve(a):
             st['site'], st['k'] = sites_order[0], 1
         else:
             done = True
+    st['legal'] = legal_check()
     save_state(a.out, st)
     pool.close()
     print('done: %.2f -> %.2f with %d decisions (%s/decisions.txt); next: knot.py prune' % (
@@ -385,30 +448,32 @@ def cmd_prune(a):
     regs = regions(W['addr'])
     pool = Pool(unit, fn, a.jobs)
     D = [list(d) for d in st['D']]
-    (base, bsites), (cur, csites) = pool.map([[], D])
+    if legal_check():
+        D = repair(pool, D)[0]
+    (base, bsites, _), (cur, csites, _) = pool.map([[], D])
     # minimal set: drop, latest first, anything whose removal does not lower the score
     changed = True
     while changed and D:
         changed = False
         res = pool.map([[d for d in D if d != x] for x in D])
-        drops = [(sc - cur, x) for x, (sc, _) in zip(D, res) if sc is not None and sc >= cur - EPS]
+        drops = [(sc - cur, x) for x, sc in zip(D, map(gate, res)) if sc is not None and sc >= cur - EPS]
         if drops:
             drops.sort(key=lambda t: -t[0])
             x = drops[0][1]
             D = [d for d in D if d != x]
-            cur, csites = pool.map([D])[0]
+            cur, csites, _ = pool.map([D])[0]
             changed = True
             print('  dropped %s (score %.2f)' % (dec_text(x), cur), flush=True)
     res = pool.map([[d for d in D if d != x] for x in D])
     pool.close()
     foot = []
-    for x, (sc, sites) in zip(D, res):
+    for x, (sc, sites) in zip(D, [(gate(r), r[1]) for r in res]):
         ch = changed_regions(regs, csites, sites) if sc is not None else []
         mine = set((cls, tuple(O), tuple(R)) for _oa, cls, _n, O, R in csites)
         sample = [(oa, O, R) for oa, cls, _n, O, R in sites if (cls, tuple(O), tuple(R)) not in mine][:3]
         foot.append(dict(dec=x, without=sc, share=None if sc is None else cur - sc, regions=ch,
                          sample=[[oa, O[:3], R[:3]] for oa, O, R in sample]))
-    st.update(D=D, cur=cur, pruned=True, foot=foot, base=base)
+    st.update(D=D, cur=cur, pruned=True, foot=foot, base=base, legal=legal_check())
     st['map_base'] = [list(s) for s in bsites]
     st['map_forced'] = [list(s) for s in csites]
     save_state(a.out, st)
@@ -440,7 +505,11 @@ def write_report(out, st, regs):
     L = ['# knot report %s' % st['target'], '',
          'base %.2f -> forced %.2f with %d decisions (minimal set: every one lowers the score when dropped).' % (
              st['base'], st['cur'], len(st['D'])),
-         'Forced code may be wrong; the set is a work list for source mapping.', '',
+         ('LEGAL set (kl1 check: every forced pick is in its range\'s available set, c2\'s own conflict data); '
+          'share "legal" = dropping it makes the set illegal (kept for legality, not for score).' if st.get('legal') else
+          'UNCHECKED set (--allow-illegal or written before the legality check): forced code may be wrong; '
+          'run `knot.py legal TARGET --out DIR`.'),
+         'The set is a work list for source mapping.', '',
          '## Regions: diff instruction lines by group, current source vs under the forced set', '',
          map_table(regs, [tuple(s) for s in st['map_base']], [tuple(s) for s in st['map_forced']]), '',
          '## Decisions (c2 order), score share, regions touched when dropped', '',
@@ -448,7 +517,8 @@ def write_report(out, st, regs):
     foot = st.get('foot', [])
     for f in foot:
         smp = ' ;; '.join('0x%x %s / %s' % (oa, '; '.join(O), '; '.join(R)) for oa, O, R in f['sample'][:2])
-        L.append('| %s | %s | %s | %s |' % (dec_text(f['dec']), '' if f['share'] is None else '%.2f' % f['share'],
+        L.append('| %s | %s | %s | %s |' % (dec_text(f['dec']), ('legal' if st.get('legal') else '') if f['share'] is None
+                                           else '%.2f' % f['share'],
                                            ' '.join(regs[i][2] for i in f['regions']), smp[:300]))
     # a decision that touches half the regions is GLOBAL (frame / function-wide value): it is not one region's work
     glob = [f for f in foot if len(f['regions']) * 2 >= len(regs)]
@@ -470,6 +540,69 @@ def write_report(out, st, regs):
     text = '\n'.join(L) + '\n'
     open(os.path.join(out, 'report.md'), 'w').write(text)
     print(text)
+
+
+def repair(pool, D):
+    """make a forced set legal: take its EARLIEST illegal pick, try every register of that pick's available set and
+    the drop, keep the best legal result; if none is legal yet (a later pick is illegal too), drop it and go on.
+    -> (legal D, score, [dropped / replaced decisions])"""
+    D, changed = [list(d) for d in D], []
+    while True:
+        score, _s, bad = pool.map([D])[0]
+        if not bad:
+            return D, score, changed
+        site, k, v, av = bad[0]
+        x = next(d for d in D if d[0] == site and d[1] == k)
+        rest = [d for d in D if d is not x]
+        cands = [[d if d is not x else [site, k, r] for d in D] for r in (av or []) if r != v] + [rest]
+        res = pool.map(cands)
+        ok = [(gate(r), c) for c, r in zip(cands, res) if gate(r) is not None]
+        D = max(ok, key=lambda t: t[0])[1] if ok else rest
+        changed.append(x)
+
+
+def cmd_legal(a):
+    unit, fn = split_target(a.target)
+    W = setup(unit, fn)
+    if a.control:
+        score, _s, bad = run_state(W, [], 'ctl', True)
+        print('%s control: %d unforced picks checked, %d outside their logged available set (must be 0), score %.2f' % (
+            a.target, len(W['mine']['pick']), len(bad), score or 0))
+        hist = collections.Counter(len(av) if av is not None else -1 for _v, av in W.get('last_avail', {}).values())
+        print('  available-set sizes (size: picks): %s' % ', '.join('%d: %d' % kv for kv in sorted(hist.items())))
+        for site, k, v, av in bad[:20]:
+            print('  pick %d %s avail %s' % (k, RNAME.get(v, v), av))
+        return 1 if bad else 0
+    st = load_state(a.out) if a.out else None
+    if a.decisions:
+        D = [list(d) for d in W['F'].read_decisions(a.decisions)]
+    elif st:
+        D = [list(d) for d in st['D']]
+    else:
+        sys.exit('legal: --out DIR with a state.json or --decisions FILE')
+    score, _s, bad = run_state(W, D, 'legal')
+    badk = {(s, k): av for s, k, _v, av in bad}
+    print('%s: %d decisions, score %.2f, %s' % (a.target, len(D), score or 0,
+                                               'LEGAL' if not bad else '%d ILLEGAL' % len(bad)))
+    for d in D:
+        av = badk.get((d[0], d[1]), 0)
+        print('  %-14s %s' % (dec_text(d), 'ok' if av == 0 else 'ILLEGAL: available %s' % (
+            '?' if av is None else ' '.join(RNAME.get(r, str(r)) for r in av))))
+    if not a.repair:
+        return 1 if bad else 0
+    pool = Pool(unit, fn, a.jobs)
+    D2, cur, changed = repair(pool, D)
+    pool.close()
+    print('repaired: %.2f with %d decisions (changed / dropped: %s)' % (cur, len(D2), ', '.join(map(dec_text, changed))))
+    for d in D2:
+        print('  ' + dec_text(d))
+    if st is not None and a.out and not a.decisions:
+        st.setdefault('D_unchecked', st['D'])
+        st.setdefault('cur_unchecked', st['cur'])
+        st.update(D=D2, cur=cur, legal=True, site='pick', k=1, pruned=False)
+        save_state(a.out, st)
+        print('state saved: `knot.py solve %s --out %s` runs a legal pass from pick 1, then prune' % (a.target, a.out))
+    return 0
 
 
 def cmd_report(a):
@@ -534,14 +667,26 @@ def main():
     p = sub.add_parser('local')
     p.add_argument('target')
     p.add_argument('--src', action='append', required=True)
+    p = sub.add_parser('legal', help='legality of a forced set (state of --out or --decisions FILE); --repair, --control')
+    p.add_argument('target')
+    p.add_argument('--out')
+    p.add_argument('--decisions')
+    p.add_argument('--control', action='store_true', help='no forcing: every natural pick must be in its set')
+    p.add_argument('--repair', action='store_true', help='make the set legal (state saved when --out)')
+    p.add_argument('--jobs', type=int, default=6)
     for q in sub.choices.values():
         q.add_argument('--variant', help='work on this variant source of the unit instead of src/ (own saved set)')
+        if q is not sub.choices['legal']:
+            q.add_argument('--allow-illegal', action='store_true',
+                           help='old behaviour: accept forced picks outside the available set (upper bound only)')
     a = ap.parse_args()
+    if getattr(a, 'allow_illegal', False):
+        os.environ['KNOT_LEGAL'] = '0'
     if getattr(a, 'variant', None):
         os.environ['KNOT_SRC'] = os.path.abspath(a.variant)
     if getattr(a, 'out', None):
         a.out = os.path.abspath(a.out)
-    return {'map': cmd_map, 'solve': cmd_solve, 'prune': cmd_prune, 'report': cmd_report, 'local': cmd_local}[a.cmd](a)
+    return {'map': cmd_map, 'solve': cmd_solve, 'prune': cmd_prune, 'report': cmd_report, 'local': cmd_local, 'legal': cmd_legal}[a.cmd](a)
 
 
 if __name__ == '__main__':
