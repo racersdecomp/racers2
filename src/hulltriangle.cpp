@@ -997,11 +997,11 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	rel.m_y = by - p_box->m_centre.m_y;
 	rel.m_z = bz - p_box->m_centre.m_z;
 
-	float e01a0 = e01z * A0->m_z + (e01x * A0->m_x + e01y * A0->m_y);
+	ny = e01z * A0->m_z + (e01x * A0->m_x + e01y * A0->m_y);		// reuses ny (one variable in the original; res5, ilsolve E1)
 	float e02a0 = ((e02x * A0->m_x) + (e02y * A0->m_y)) + (e02z * A0->m_z);
 
 	// Axis 1: the box's axis 0.
-	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A0, p_box->m_half.m_x, &rel, e01a0, e02a0)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A0, p_box->m_half.m_x, &rel, ny, e02a0)) {
 		return 0;
 	}
 	p_out++;
@@ -1016,9 +1016,9 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 
 	// Axis 3: the box's axis 2.
 	Vector* A2 = &p_box->m_axis[2];
-	float e01a2 = ((e01y * A2->m_y) + (e01x * A2->m_x)) + (e01z * A2->m_z);
+	nx = ((e01y * A2->m_y) + (e01x * A2->m_x)) + (e01z * A2->m_z);		// reuses nx (one variable in the original; res5, ilsolve E1)
 	float e02a2 = ((e02y * A2->m_y) + (e02x * A2->m_x)) + (e02z * A2->m_z);
-	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A2, p_box->m_half.m_z, &rel, e01a2, e02a2)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A2, p_box->m_half.m_z, &rel, nx, e02a2)) {
 		return 0;
 	}
 	p_out++;
@@ -1027,7 +1027,7 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	// copies from here on (the original copies both into new slots before the first cross product).
 
 	e01a1 = FUN_inline_Abs(e01a1);
-	e01a2 = FUN_inline_Abs(e01a2);
+	nx = FUN_inline_Abs(nx);
 	Vector f01;
 	Vector f02;
 	f01.m_x = e01x;
@@ -1036,7 +1036,7 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	f02.m_x = e02x;
 	f02.m_y = e02y;
 	f02.m_z = e02z;
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f01, (e01a1 * p_box->m_half.m_z) + (e01a2 * p_box->m_half.m_y), &rel, &f02)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f01, (e01a1 * p_box->m_half.m_z) + (nx * p_box->m_half.m_y), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
@@ -1059,9 +1059,9 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	}
 	p_out++;
 
-	e01a0 = FUN_inline_Abs(e01a0);
+	ny = FUN_inline_Abs(ny);
 	e02a0 = FUN_inline_Abs(e02a0);
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f01, (e01a0 * p_box->m_half.m_z) + (e01a2 * p_box->m_half.m_x), &rel, &f02)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f01, (ny * p_box->m_half.m_z) + (nx * p_box->m_half.m_x), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
@@ -1077,7 +1077,7 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	}
 	p_out++;
 
-	if (p_out->FUN_0050d770(A2, &f01, (e01a0 * p_box->m_half.m_y) + (e01a1 * p_box->m_half.m_x), &rel, &f02)) {
+	if (p_out->FUN_0050d770(A2, &f01, (ny * p_box->m_half.m_y) + (e01a1 * p_box->m_half.m_x), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;

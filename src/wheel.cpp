@@ -260,12 +260,12 @@ int cWheel::VTable0x20()
 	float slip = (float) sqrt((rel.m_y * rel.m_y + rel.m_z * rel.m_z) + rel.m_x * rel.m_x);
 	m_unk0x284 = slip;
 	if (slip > 0.0001f) {
-		float t = friction * force;
+		limit = friction * force;		// reuses limit (one variable in the original; res5, ilsolve E1)
 		if (slip < 0.25f) {
-			t = (slip * 4.0f) * t;
+			limit = (slip * 4.0f) * limit;
 		}
-		t = t / slip;
-		sideForce.FUN_inline_Set(t * rel.m_x, rel.m_y * t, rel.m_z * t);
+		limit = limit / slip;
+		sideForce.FUN_inline_Set(limit * rel.m_x, rel.m_y * limit, rel.m_z * limit);
 		torque = -(spinAxis.FUN_inline_Dot(sideForce) * m_unk0x21c);
 	}
 
@@ -275,17 +275,17 @@ int cWheel::VTable0x20()
 	own->m_local = local;
 	own->CacheWorldRelPos();
 
-	int count = m_unk0x278;
+	other = m_unk0x278;		// reuses other (one variable in the original; res5, ilsolve E1)
 	if (m_unk0x27c && m_unk0x27c->m_unk0x274) {
-		count = (m_unk0x27c->m_unk0x278 + count) >> 1;
+		other = (m_unk0x27c->m_unk0x278 + other) >> 1;
 	}
-	float scale = (float) count * 0.1f;
-	if (scale > 1.0f) {
-		scale = 1.0f;
+	limit = (float) other * 0.1f;		// reuses limit again (res5, ilsolve E1)
+	if (limit > 1.0f) {
+		limit = 1.0f;
 	}
-	sideForce.m_x = sideForce.m_x * scale;
-	sideForce.m_y = sideForce.m_y * scale;
-	sideForce.m_z = scale * sideForce.m_z;
+	sideForce.m_x = sideForce.m_x * limit;
+	sideForce.m_y = sideForce.m_y * limit;
+	sideForce.m_z = limit * sideForce.m_z;
 
 	if (m_unk0x274) {
 		FUN_inline_Link()->m_unk0x5c = n;

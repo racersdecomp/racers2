@@ -298,7 +298,7 @@ int cLightningThread::Update()
 	int phaseIndex = 0;
 	int n = m_desc->m_numPoints;
 	int phaseStep = 0x800000 / (n - 1);
-	float phase = m_unk0x7b8;
+	half = m_unk0x7b8;		// the wave phase reuses `half` (one variable in the original; res5, ilsolve E1)
 	Vector base;
 	base.m_x = m_desc->m_unk0x58;
 	base.m_y = 0.0f;
@@ -311,9 +311,9 @@ int cLightningThread::Update()
 				g_sineTableReady = 1;
 			}
 
-			float wave = (float) sin(phase) * g_sineTable[phaseIndex >> 16];
+			float wave = (float) sin(half) * g_sineTable[phaseIndex >> 16];
 			phaseIndex += phaseStep;
-			phase += m_unk0x7c0;
+			half += m_unk0x7c0;
 			FUN_inline_BoltOffset(offset, m_unk0x300[i], base, wave);
 			offset.FUN_004a4e00(m_unk0x7d4);
 			m_unk0x610[i] += offset;
