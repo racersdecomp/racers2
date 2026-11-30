@@ -715,8 +715,8 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 {
 	cFile* file = p_file;
 	int streamed = 0;
-	int totalMeshes = 0;
 	int local84 = 0; // running vertex total (never read)
+	int totalMeshes = 0;
 	int numBitmaps;
 	int numMaterials;
 	int geoTag;
@@ -926,11 +926,12 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					header.m_data = mm->GetMemoryHigh(header.m_count * stride, "Temporary vertex buffer");
 					header.m_unk0x1c = 0;
 					file->FUN_004a2290(header.m_data, header.m_count * header.m_stride, 1);
-					unsigned int format = g_renderer->VTable0x110(mesh->m_layers.m_mask);
+					unsigned int mask = mesh->m_layers.m_mask;
+					unsigned int format = g_renderer->VTable0x110(mask);
 					local84 += header.m_count;
 					mesh->m_unk0x0c = g_renderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_unk0x07, unique);
-					mesh->m_unk0x0c->VTable0x10(&header, 0);
 					mm = cMemorySystem::GetMemorySys();
+					mesh->m_unk0x0c->VTable0x10(&header, 0);
 					mm->Free(header.m_data);
 				}
 
