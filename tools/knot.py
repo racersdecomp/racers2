@@ -545,11 +545,15 @@ def write_report(out, st, regs):
 def repair(pool, D):
     """make a forced set legal: take its EARLIEST illegal pick, try every register of that pick's available set and
     the drop, keep the best legal result; if none is legal yet (a later pick is illegal too), drop it and go on.
+    Falls back to the empty set when the repaired set scores below the unforced base.
     -> (legal D, score, [dropped / replaced decisions])"""
     D, changed = [list(d) for d in D], []
     while True:
-        score, _s, bad = pool.map([D])[0]
+        (score, _s, bad), (base, _b, _x) = pool.map([D, []])
         if not bad:
+            if changed and score is not None and base is not None and score < base - EPS:
+                print('repair: %.2f is below the unforced %.2f: starting from the empty set' % (score, base))
+                return [], base, [list(d) for d in D] + changed
             return D, score, changed
         site, k, v, av = bad[0]
         x = next(d for d in D if d[0] == site and d[1] == k)
@@ -601,7 +605,8 @@ def cmd_legal(a):
         st.setdefault('cur_unchecked', st['cur'])
         st.update(D=D2, cur=cur, legal=True, site='pick', k=1, pruned=False)
         save_state(a.out, st)
-        print('state saved: `knot.py solve %s --out %s` runs a legal pass from pick 1, then prune' % (a.target, a.out))
+        print('state saved: `knot.py solve %s --out %s%s` runs a legal pass from pick 1, then prune' % (
+            a.target, a.out, ' --variant ' + a.variant if a.variant else ''))
     return 0
 
 
