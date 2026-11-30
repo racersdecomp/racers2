@@ -720,7 +720,8 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		// coming back: spiral in towards the place on the car
 		float t = m_unk0x1b8;
 		Vector offset;
-		offset.m_y = t * 1.5f;
+		float rise = t * 1.5f;
+		offset.m_y = rise;
 		float angle = (c_pi * g_unk0x530c58) * (t * g_unk0x531564);
 		offset.m_x = (BrickCos(angle) * 1.3f) * t;
 		offset.m_z = (BrickSin(angle) * 1.3f) * t;

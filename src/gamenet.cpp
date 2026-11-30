@@ -210,8 +210,8 @@ int cNetworkControl::VTable0x18(float p_time)
 				unsigned int offset = gpControlInterface->m_frameOffset;
 				if (m_players[index].m_unk0x2c <= gpControlInterface->FUN_004b8570() - offset) {
 					FUN_inline_NetSettings()->m_racers[i]->SetRacerControl(2);
-					FILL_MEMORY(&m_players[index], 0, 0x334, fill);
 					m_players[index].m_unk0x2c = -1;
+					FILL_MEMORY(&m_players[index], 0, 0x334, fill);
 					m_players[index].m_id = -1;
 					m_players[index].m_unk0x28 = 0;
 					m_players[index].m_unk0x2c = -1;
@@ -222,10 +222,8 @@ int cNetworkControl::VTable0x18(float p_time)
 
 	if (m_mode == 1) {
 		ProcessServer(p_time);
-		return 1;
 	}
-
-	if (m_mode == 2) {
+	else if (m_mode == 2) {
 		ProcessClient(p_time);
 	}
 
