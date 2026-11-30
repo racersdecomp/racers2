@@ -87,6 +87,9 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 	int numEdges;
 	int vbase;
 	int meshIndex;
+	Vector* v0;
+	Vector* v1;
+	Vector* v2;
 
 	g_renderer->InitialiseProjectedShadows();
 	if (m_shadow == 0) {
@@ -146,16 +149,17 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 						vb->VTable0x08(0);
 					}
 
-					if (ib->VTable0x04(0, ib->m_unk0x14 - ib->m_unk0x10, 0) == 1) {
+					int locked = ib->VTable0x04(0, ib->m_unk0x14 - ib->m_unk0x10, 0);
+					if (locked == 1) {
 						if (numTris > 0) {
 							for (int t = 0; t < numTris; t++) {
 								sShadowFace* face = &faces[numFaces];
 								face->m_idx[0] = ib->m_unk0x10[t * 3] + vbase;
 								face->m_idx[1] = ib->m_unk0x10[t * 3 + 1] + vbase;
 								face->m_idx[2] = ib->m_unk0x10[t * 3 + 2] + vbase;
-								Vector* v0 = &vectors[face->m_idx[0]];
-								Vector* v1 = &vectors[face->m_idx[1]];
-								Vector* v2 = &vectors[face->m_idx[2]];
+								v0 = &vectors[face->m_idx[0]];
+								v1 = &vectors[face->m_idx[1]];
+								v2 = &vectors[face->m_idx[2]];
 								Vector a = *v0;
 								a -= *v1;
 								Vector b = *v1;
@@ -211,9 +215,9 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 							}
 
 							if (a == 3) {
-								const Vector& ni = faces[i].m_normal;
-								const Vector& nj = faces[j].m_normal;
-								if (ni.FUN_inline_Dot(nj) > 0.0f) {
+								v1 = &faces[i].m_normal;
+								v2 = &faces[j].m_normal;
+								if (v1->FUN_inline_Dot(*v2) > 0.0f) {
 									faces[j].m_flag = 0;
 								}
 							}
