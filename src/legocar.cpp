@@ -673,12 +673,14 @@ int cLegoCar::VTable0x18(float p_time)
 	}
 	m_unk0x214 &= 0xfffffffc;
 	int changed = 0;
-	float& timer = FUN_inline_At<float>(this, 0x224);
-	if (timer >= 4.0f || FUN_inline_At<int>(m_unk0x1bc, 0x68) != 2 || g_unk0x554474 == 0) {
-		timer = 5.0f;
+	// The timer at +0x224 spelled at each use (no `float&` local): through a reference c2 kept the
+	// compare after the +0x214 stores; the original hoists it above them (b349, 95.27 -> 95.66).
+	if (FUN_inline_At<float>(this, 0x224) >= 4.0f || FUN_inline_At<int>(m_unk0x1bc, 0x68) != 2
+		|| g_unk0x554474 == 0) {
+		FUN_inline_At<float>(this, 0x224) = 5.0f;
 	}
 	else if (FUN_inline_At<int>(g_unk0x554474, 0x58) >= 2) {
-		timer = p_time + timer;
+		FUN_inline_At<float>(this, 0x224) = p_time + FUN_inline_At<float>(this, 0x224);
 	}
 	sLegoCarParams* params = m_unk0x1bc;
 	if (params) {
@@ -693,8 +695,11 @@ int cLegoCar::VTable0x18(float p_time)
 			m_unk0x184 = 0;
 		}
 		if (params->CanHaveShield() == 1) {
-			FUN_inline_At<int>(m_unk0x48, 0xa8) = FUN_inline_At<short>(m_unk0x1bc, 0x1cc);
-			m_unk0x48->FUN_0043ff70();
+			// The model named once for the store and the call (the original keeps it in ecx for the call;
+			// b349 95.66 -> 96.74, lever b330).
+			cRenderObject* model = m_unk0x48;
+			FUN_inline_At<int>(model, 0xa8) = FUN_inline_At<short>(m_unk0x1bc, 0x1cc);
+			model->FUN_0043ff70();
 			m_unk0x48->SetForcedTexture((sUnk0x08*) ((char*) m_unk0x1bc + 0x1c4));
 			FUN_inline_At<unsigned int>(m_unk0x48, 0xb4) |= 0x20;
 			params = m_unk0x1bc;
@@ -769,6 +774,9 @@ int cLegoCar::VTable0x18(float p_time)
 	}
 	float oldSteer = m_unk0x190;
 	float oldSpeed = m_unk0x18c;
+	// The original's listing is default-then-override here (product stored, then zeroed when the flag is
+	// set, m_unk0x18c read after it); that spelling fixes this block but flips the frame packing (input vs
+	// speed slots) and scores 87.27 (b349). Kept as if / else until a slot lever is found.
 	if ((FUN_inline_At<int>(m_unk0x1bc, 0xd8) & 1) == 1) {
 		m_unk0x190 = 0.0f;
 	}

@@ -81,7 +81,7 @@ NiceBlueColour 0x561238
 NiceRedColour 0x561714
 g_unk0x56fa28 0x56fa28
 g_unk0x56fb34 0x56fb34
-g_unk0x570e08 0x570e08 [4]
+ChassisTable 0x570e08 [4]
 g_unk0x572b58 0x572b58
 g_unk0x572f94 0x572f94
 myGenMobInit 0x5780e0  # Description of the bonus pickup's child model (dynamic initialiser 0x495b90 / 0x495ba0, not decompiled).
