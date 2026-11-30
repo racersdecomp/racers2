@@ -8,6 +8,7 @@ static const float c_pi = 3.1415927f;
 #include "legowheel.h"
 
 #include "legocar.h"
+#include "bgra.h"
 #include "effectsmanager.h"
 #include "eventnames.h"
 #include "maths.h"
@@ -563,7 +564,11 @@ void cLegoTyreMarks::StopIceCracks()
 // FUNCTION: LEGORACERS2 0x44c4f0
 void cLegoTyreMarks::AddIceCracks(Vector* p_pos, Vector* p_dir)
 {
-	unsigned char colour[4] = { 0x14, 0x14, 0x32, 0xff };
+	cBGRA colour;
+	colour.m_blue = 0x14;
+	colour.m_green = 0x14;
+	colour.m_red = 0x32;
+	colour.m_alpha = 0xff;
 
 	float scaled = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 255.0f;
 	unsigned int alpha = FUN_inline_FloatToInt(scaled);
@@ -573,19 +578,19 @@ void cLegoTyreMarks::AddIceCracks(Vector* p_pos, Vector* p_dir)
 	else if (alpha > 0xff) {
 		alpha = 0xff;
 	}
-	colour[2] = colour[2] + (unsigned char) ((alpha * 150) >> 8);
-	colour[1] = colour[1] + (unsigned char) ((alpha * 100) >> 8);
-	colour[0] = colour[0] + (unsigned char) ((alpha * 100) >> 8);
-	colour[3] = colour[3] + (unsigned char) ((alpha * 255) >> 8);
+	colour.m_red += (unsigned char) ((alpha * 150) >> 8);
+	colour.m_green += (unsigned char) ((alpha * 100) >> 8);
+	colour.m_blue += (unsigned char) ((alpha * 100) >> 8);
+	colour.m_alpha += (unsigned char) ((alpha * 255) >> 8);
 
 	float flicker = GetRandomWrapper()->m_float1.FUN_inline_Next01() - 0.5f;
 	float life = m_unk0x08 - flicker * m_unk0x08 * 0.4f;
 	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_unk0x74;
 	if (m_unk0x04 == -1) {
-		m_unk0x04 = trails->FUN_0047a780(*(int*) &life, (int) p_pos, (int) p_dir, (int) colour);
+		m_unk0x04 = trails->FUN_0047a780(*(int*) &life, (int) p_pos, (int) p_dir, (int) &colour);
 		return;
 	}
-	trails->AddSkidmark(m_unk0x04, p_pos, p_dir, (unsigned int*) colour);
+	trails->AddSkidmark(m_unk0x04, p_pos, p_dir, (unsigned int*) &colour);
 }
 
 // Body slot 0x10: a contact of a front wheel makes a spray of sparks with the surface's colour.
