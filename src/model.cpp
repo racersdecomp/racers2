@@ -894,10 +894,10 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					}
 				}
 
-				int maxValue = 0;
 				short count = mesh->m_layers.m_count;
-				for (j = 0; j < count; j++) {
-					int value = mesh->m_layers.m_layers[j].m_unk0x04.m_unk0x02 & 0xf;
+				int maxValue = 0;
+				for (short k = 0; k < count; k++) {
+					int value = mesh->m_layers.m_layers[k].m_unk0x04.m_unk0x02 & 0xf;
 					if (value != 0xf && value > maxValue) {
 						maxValue = value;
 					}
