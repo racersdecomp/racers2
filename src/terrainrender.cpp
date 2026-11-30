@@ -277,13 +277,14 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 	FUN_inline_SetVertexScale(p_terrain->m_scaleX, p_terrain->m_scaleY, p_terrain->m_scaleZ);
 	g_unk0x6e4524 = 0;
-	// Both tile extents are loaded before the first divide in the original.
+	// Both tile extents are loaded before the first divide in the original; the offsets are zeroed
+	// before the scales (the original stores them between the extent conversions).
 	int width = p_terrain->m_tileW - 1;
 	int height = p_terrain->m_tileH - 1;
-	g_unk0x6e4528 = 1.0f / (float) width;
-	g_unk0x6e452c = 1.0f / (float) height;
 	g_unk0x6e4530 = 0;
 	g_unk0x6e4534 = 0;
+	g_unk0x6e4528 = 1.0f / (float) width;
+	g_unk0x6e452c = 1.0f / (float) height;
 	g_unk0x6e4528 = (FIELD(float, p_terrain, 0x4a00) - FIELD(float, p_terrain, 0x49f8)) * g_unk0x6e4528;
 	g_unk0x6e452c = (FIELD(float, p_terrain, 0x4a04) - FIELD(float, p_terrain, 0x49fc)) * g_unk0x6e452c;
 	g_unk0x6e4538 = 0.007874016f;
@@ -291,8 +292,8 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	g_unk0x6e4540 = 0.007874016f;
 	g_unk0x6e4544 = 0;
 
-	int lodBias = 0;
 	int visible = 0;
+	int lodBias = 0;
 	char* tile = (char*) p_terrain->m_tiles;
 	int indexLimit = m_unk0xc7ee8->m_count;
 	// One pointer local: the visibility grid here, reused below as the cursor over the tile order list (the
