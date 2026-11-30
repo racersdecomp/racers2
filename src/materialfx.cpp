@@ -406,8 +406,13 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 					Vector axis;
 					axis.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
 					float len = (float) sqrt(len2);
-					float inv = 1.0f / len;
-					v *= inv;
+					// match-only: FP-A1 (inv defined in its first use: fld st(0); fmul [v.x]); through a pointer so the
+					// component writes do not renumber v for the dot product below (FX-N1)
+					float inv;
+					Vector* pv = &v;
+					pv->m_x *= (inv = 1.0f / len);
+					pv->m_y *= inv;
+					pv->m_z *= inv;
 					speed = (v.m_x * axis.m_x + (axis.m_y * v.m_y + axis.m_z * v.m_z)) * len * 0.02f;
 					if (speed > 0.6f) {
 						speed = 0.6f;
