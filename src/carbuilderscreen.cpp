@@ -623,8 +623,8 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 	sScrollTextDesc desc;
 	desc.m_unk0x04 = -1;
 	i = 0;
-	desc.m_clip0 = sMenuPair(0.0f, 0.0f);
 	desc.m_clip1 = sMenuPair(1.0f, 1.0f);
+	desc.m_clip0 = sMenuPair(0.0f, 0.0f);
 	desc.m_font = m_font;
 	desc.m_unk0x20 = 0;
 	desc.m_unk0x24 = 0;
@@ -650,16 +650,16 @@ void cCarBuilderManager::Begin(int p_a, int p_b, int p_c)
 
 	float width0 = m_texts[0]->m_width;
 	float width2 = m_texts[2]->m_width;
-	float x = (g_unk0x532908 - width2) + width0 * 0.5f;
-	if (x > g_unk0x571480) {
-		x = g_unk0x571480;
+	size = (g_unk0x532908 - width2) + width0 * 0.5f;
+	if (size > g_unk0x571480) {
+		size = g_unk0x571480;
 	}
 	float lower = width0 + g_unk0x53290c;
-	if (x < lower) {
-		x = lower;
+	if (size < lower) {
+		size = lower;
 	}
-	m_texts[0]->SetPosition((const sVec2*) &sMenuPair(x, g_unk0x532900), -1);
-	m_texts[1]->SetPosition((const sVec2*) &sMenuPair(x + g_unk0x532910, g_unk0x532910 + g_unk0x532900), -1);
+	m_texts[0]->SetPosition((const sVec2*) &sMenuPair(size, g_unk0x532900), -1);
+	m_texts[1]->SetPosition((const sVec2*) &sMenuPair(size + g_unk0x532910, g_unk0x532910 + g_unk0x532900), -1);
 	m_texts[2]->SetPosition((const sVec2*) &sMenuPair(g_unk0x532908, g_unk0x532904), -1);
 	m_texts[3]->SetPosition((const sVec2*) &sMenuPair(g_unk0x532910 + g_unk0x532908, g_unk0x532904 + g_unk0x532910), -1);
 
