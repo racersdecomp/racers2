@@ -1419,10 +1419,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[8]->FUN_004b3b10((GetRootMenuType() != 0xb) ? 0xb2 : 0xb7, 0, 0);
 		cStringSelect* list = (cStringSelect*) FUN_00420c80(9);
 		if (list != 0) {
-			const int* table = LanguageTableNTSC;
-			if (GetApp()->VTable0x7c() == 0) {
-				table = LanguageTablePAL;
-			}
+			const int* table = (GetApp()->VTable0x7c() != 0) ? LanguageTableNTSC : LanguageTablePAL;
 			int n = (GetApp()->VTable0x7c() != 0) ? 1 : 8;
 			int sel;
 			int k;
