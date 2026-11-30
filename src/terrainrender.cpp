@@ -199,6 +199,13 @@ static inline void FUN_inline_SetAll4(sFloat4* p_v, double p_value)
 	p_v->m_v[3] = p_value;
 }
 
+// The point count of one mip grid. The original reads the height through the full address and the width
+// through the materialised grid pointer (`lea` + [+4]): the inline parameter (rule AM1).
+static inline int FUN_inline_GridSize(sMapGrid* p_grid)
+{
+	return p_grid->m_height * p_grid->m_width;
+}
+
 // Draws the visible tiles of the terrain: chooses a level of detail for each tile, then batches the tiles
 // that share a texture layer into the vertex and index buffers and draws them once per layer.
 // FUNCTION: LEGORACERS2 0x4ea690
@@ -284,8 +291,8 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	g_unk0x6e4540 = 0.007874016f;
 	g_unk0x6e4544 = 0;
 
-	int visible = 0;
 	int lodBias = 0;
+	int visible = 0;
 	char* tile = (char*) p_terrain->m_tiles;
 	int indexLimit = m_unk0xc7ee8->m_count;
 	// One pointer local: the visibility grid here, reused below as the cursor over the tile order list (the
@@ -543,8 +550,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 				add:
 					batch[count] = cursor;
 					count++;
-					vertexCount += ((sMapGrid*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90))->m_height *
-								   ((sMapGrid*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90))->m_width;
+					vertexCount += FUN_inline_GridSize((sMapGrid*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90));
 
 				next:
 					i++;
