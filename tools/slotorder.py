@@ -508,7 +508,7 @@ def scan(f, names):
 
 # ---------------------------------------------------------------------------------------------------------------------
 # the original's slots from its final code (and ours from the listing-independent exe), entry-relative
-def orig_slots(addr, exe=None):
+def orig_slots(addr, exe=None, per=None):
     """-> (slots {entry-relative offset: [refs, widest access]}, ebp_frame, frame size). FPO depth tracking: pushes of
     callee-saved registers that are popped again are saves; a direct call pops what its callee's `ret N` says, an
     indirect call (vtable, import) all pending argument pushes unless `add esp, N` follows."""
@@ -568,6 +568,8 @@ def orig_slots(addr, exe=None):
                 else:
                     continue
                 sl = slots.setdefault(e, [0, 0])
+                if per is not None:
+                    per.append((k, e))
                 sl[0] += 1
                 sl[1] = max(sl[1], 0 if x.mnemonic == 'lea' else op.size)
         mn = x.mnemonic
@@ -600,6 +602,8 @@ def orig_slots(addr, exe=None):
             pend -= n // 4
         if mn.startswith('j') and x.operands and x.operands[0].type == X.X86_OP_IMM:
             at.setdefault(x.operands[0].imm, (depth, pend))
+    if per is not None:
+        per.append(('shape', [re.sub(r'0x[0-9a-f]+|\b\d+\b', 'N', '%s %s' % (x.mnemonic, x.op_str)) for x in ins]))
     return slots, ebp_frame, frame
 
 
@@ -793,6 +797,153 @@ def selftest(real):
     return 1 if bad else 0
 
 
+# ---------------------------------------------------------------------------------------------------------------------
+# --solve (frm3): which reference-count change reproduces the ORIGINAL's frame
+def slot_targets(addr):
+    """Align our final listing with the original's instruction by instruction (opcode shapes, displacements and
+    immediates blanked) and vote, per stack slot of ours, the original slot at the same instruction. Offsets are
+    from the top of the locals (the model's space). -> ({our offset: original offset}, {our offset: votes text})."""
+    import difflib
+    import json
+    rj = json.load(open(os.path.join(builddir.default(), 'reccmp.json')))['data']
+    e = [x for x in rj if int(x['address'], 16) == addr and x.get('recomp')]
+    if not e:
+        return None, 'function not in build/reccmp.json'
+    po, pu = [], []
+    so, ebo, fro = orig_slots(addr, per=po)
+    su, ebu, fru = orig_slots(int(e[0]['recomp'], 16), os.path.join(builddir.default(), 'LEGORacers2.exe'), per=pu)
+    sho, shu = po.pop()[1], pu.pop()[1]
+    mo, mu = {}, {}
+    for k, off in po:
+        mo.setdefault(k, []).append(off + (4 if ebo else 0))
+    for k, off in pu:
+        mu.setdefault(k, []).append(off + (4 if ebu else 0))
+    votes = {}
+    sm = difflib.SequenceMatcher(None, shu, sho, autojunk=False)
+    for tag, i1, i2, j1, j2 in sm.get_opcodes():
+        if tag not in ('equal', 'replace') or (tag == 'replace' and i2 - i1 != j2 - j1):
+            continue
+        for d in range(i2 - i1):
+            a, b = mu.get(i1 + d, []), mo.get(j1 + d, [])
+            for x, y in zip(a, b):
+                votes.setdefault(x, {}).setdefault(y, 0)
+                votes[x][y] += 1
+    tgt, txt = {}, {}
+    for x, v in votes.items():
+        tgt[x] = dict(v)
+        txt[x] = ' '.join('%+d:%d' % (k, n) for k, n in sorted(v.items(), key=lambda kv: -kv[1]))
+    return tgt, txt
+
+
+def solve(f, addr, depth=2, kmax=3, show=8):
+    """Search +k / -k reference changes (k <= kmax, at the end or the start of the walk) on one object, then on pairs
+    (depth 2), for the change that puts every object at the original's offset (slot_targets)."""
+    ok, why, m0 = check(f)
+    tgt, txt = slot_targets(addr)
+    if tgt is None:
+        print('#   SOLVE: ' + txt)
+        return
+    by = dict((o['rec'], o) for o in f['L'])
+    byi = name_of(f)
+    sizes = dict((o['rec'], o['size']) for o in f['L'])
+    seq0 = [r for r in f['refs'] if r in by]
+    cur = {}
+    for o in f['L']:
+        if o['kind'] != 5 and m0['off'].get(o['idx']) in tgt:
+            cur[o['rec']] = m0['off'][o['idx']]
+    full = sum(sum(v.values()) for x, v in tgt.items() if any(c == x for c in cur.values()))
+    print('#   SOLVE 0x%x: our slot -> original slot(s) with votes (aligned final listings; a split = the group\'s members '
+          'sit in different slots in the original):' % addr)
+    for x in sorted(tgt):
+        names = ', '.join(byi[i]['name'] for g in m0['groups'] for i in g['members'] if g['off'] == x and not
+                          (g['param'] and i == g['members'][0]))
+        moves = list(tgt[x]) != [x]
+        print('     %+5d  %-6s %-40s [%s]' % (x, 'SPLIT' if len(tgt[x]) > 1 else 'MOVES' if moves else '', names[:40], txt[x]))
+
+    def score(seq):
+        objs = []
+        for k, c in build_list(seq, sizes):
+            o = dict(by[k])
+            o['refs'] = c
+            objs.append(o)
+        m = model(objs, f['interf'], f['fpo'], f['flags'], f['cur0'], f['bias'], f['align'])
+        land = {}
+        for r, x in cur.items():
+            land.setdefault(x, set()).add(m['off'].get(by[r]['idx']))
+        good = sum(sum(tgt[x].get(y, 0) for y in ys) for x, ys in land.items())
+        return good, m
+    base, _ = score(seq0)
+    want = range(full)
+    print('#   votes covered now: %d of %d' % (base, full))
+    if base == len(want):
+        print('#   nothing to solve: every mapped object already sits at the original offset')
+        return
+    dup = {}
+    for o in f['L']:
+        dup[o['name']] = dup.get(o['name'], 0) + 1
+    walk = [by[r]['name'] for r in seq0]
+
+    def label(rec):
+        # duplicate names (one per scope / inline instance): name#N = the N-th of that name in walk order, with the
+        # walk positions of its first reference so it can be found in --refs
+        nm = by[rec]['name']
+        if dup[nm] < 2:
+            return nm
+        firsts = []
+        for i, r in enumerate(seq0):
+            if by[r]['name'] == nm and r not in firsts:
+                firsts.append(r)
+        return '%s#%d(@%d)' % (nm, firsts.index(rec) + 1, seq0.index(rec))
+
+    def edits(rec):
+        out = []
+        idx = [i for i, r in enumerate(seq0) if r == rec]
+        nm0 = label(rec)
+        for k in range(1, kmax + 1):
+            out.append(('%s+%d' % (nm0, k), ('add', rec, k, 'last')))
+            out.append(('%s+%d@first' % (nm0, k), ('add', rec, k, 'first')))
+            if len(idx) > k:
+                out.append(('%s-%d' % (nm0, k), ('drop', rec, k, 'last')))
+                out.append(('%s-%d@first' % (nm0, k), ('drop', rec, k, 'first')))
+        return out
+    def apply(seq, e):
+        kind, rec, k, pos = e
+        seq = list(seq)
+        for _ in range(k):
+            if kind == 'add':
+                seq.insert(0 if pos == 'first' else len(seq), rec)
+            else:
+                idx = [i for i, r in enumerate(seq) if r == rec]
+                del seq[idx[0] if pos == 'first' else idx[-1]]
+        return seq
+    singles = []
+    for o in f['L']:
+        if o['kind'] == 5:
+            continue
+        for nm, e in edits(o['rec']):
+            g, m = score(apply(seq0, e))
+            singles.append((g, nm, e, m['frame']))
+    res = [(g, nm, fr) for g, nm, e, fr in singles if g > base]
+    if depth >= 2:
+        top = sorted(singles, key=lambda t: -t[0])[:40]
+        for g1, nm1, e1, _ in top:
+            s1 = apply(seq0, e1)
+            for g2, nm2, e2, _ in singles:
+                if e2[1] == e1[1] or nm2 < nm1:
+                    continue
+                g, m = score(apply(s1, e2))
+                if g > base:
+                    res.append((g, nm1 + ' ' + nm2, m['frame']))
+    res = sorted(set(res), key=lambda t: (-t[0], t[1].count(' '), t[1]))
+    if not res:
+        print('#   no change of <= %d references on %s object%s improves it (interference as measured: a new or merged '
+              'object, a scope or an aggregate is needed)' % (kmax, 'one' if depth < 2 else 'one or two',
+                                                              '' if depth < 2 else 's'))
+        return
+    for g, nm, fr in res[:show]:
+        print('  %3d/%d votes%s  <- %s' % (g, len(want), '' if fr == m0['frame'] else ' (frame 0x%x)' % fr, nm))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('unit', nargs='?')
@@ -805,6 +956,8 @@ def main():
     ap.add_argument('--drop', action='append', default=[])
     ap.add_argument('--scan', metavar='NAME,NAME,..', help='which single +1 / -1 reference changes reorder these objects')
     ap.add_argument('--variant', nargs=2, metavar=('SPEC', 'NAME'))
+    ap.add_argument('--solve', action='store_true', help='which reference-count change gives the original\'s frame '
+                    '(needs --fn 0xADDR and a current build: aligns both final listings)')
     ap.add_argument('--selftest', nargs='?', const='probes', choices=['probes', 'real'])
     a = ap.parse_args()
     if a.selftest:
@@ -836,6 +989,8 @@ def main():
         report(f, a)
         if a.orig and a.fn and a.fn.startswith('0x') and f['path'] == 'pack':
             print_orig(int(a.fn, 16), f, check(f)[2])
+        if a.solve and a.fn and a.fn.startswith('0x') and f['path'] == 'pack':
+            solve(f, int(a.fn, 16))
 
 
 if __name__ == '__main__':
