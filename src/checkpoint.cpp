@@ -166,10 +166,11 @@ int cCheckPoint::FUN_004bbb70(cCheckPointObjectInfo* p_racer, float p_time, floa
 	Vector cur = pos;
 	float da = FUN_inline_GateSub(m_gate.m_centre, p).FUN_inline_Dot3(m_gate.m_normal);
 	float db = FUN_inline_GateSub(m_gate.m_centre, cur).FUN_inline_Dot3(m_gate.m_normal);
+	float d = db; // match-only
 
 	Vector hit;
 	if (da == 0.0f) {
-		if (db == 0.0f) {
+		if (d == 0.0f) {
 			hit = p;
 			hit += cur;
 			hit *= 0.5f;
@@ -178,11 +179,11 @@ int cCheckPoint::FUN_004bbb70(cCheckPointObjectInfo* p_racer, float p_time, floa
 			hit = p;
 		}
 	}
-	else if (db == 0.0f) {
+	else if (d == 0.0f) {
 		hit = pos;
 	}
 	else {
-		if ((da < 0.0f && db > 0.0f) || (da > 0.0f && db < 0.0f)) {
+		if ((da < 0.0f && d > 0.0f) || (da > 0.0f && d < 0.0f)) {
 			sGateVec dir = FUN_inline_GateSub(pos, p);
 			hit = p;
 			float t = da / dir.FUN_inline_Dot3(m_gate.m_normal);
