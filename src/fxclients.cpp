@@ -398,13 +398,18 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		*(sFxNodeTex*) &m_nodes[i]->m_unk0x20 = sFxNodeTex(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 		m_nodes[i]->m_unk0x48 = 4;
 		float t1 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
-		float angle = t1; // match-only: copy of t1 (fe1, IL copy edit; 91.63 -> 94.09)
+		// match-only: a chain of copies of t1 (fe1 IL copy edit 91.63 -> 94.09; b353 ilsolve copy x2 94.09 -> 95.07).
+		// Probably the parameter copies of an inline helper the original used for the angle; the helpers tried
+		// (sphere direction, random angle) do not reproduce it.
+		float c = t1;
+		float angle = c;
+		float c2 = angle;
 		float t2 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
 		float s2 = (float) sin(t2);
 		Vector dir;
-		dir.m_x = (float) sin(angle) * s2 * p_a;
+		dir.m_x = (float) sin(c2) * s2 * p_a;
 		dir.m_y = -((float) cos(t2) * p_a);
-		dir.m_z = (float) cos(angle) * s2 * p_a;
+		dir.m_z = (float) cos(c2) * s2 * p_a;
 		dir += vel;
 		m_nodes[i]->m_unk0x00 = dir;
 	}
@@ -1143,8 +1148,8 @@ void cExplosionScreenFlash::VTable0x08()
 		Vector* from = camera->pParticles.VTable0x14();
 		Vector delta = *from;
 		delta -= m_pos;
-		float length = delta.FUN_inline_LengthSq();
-		if (length > 0.01f) {
+		float length;
+		if ((length = delta.FUN_inline_LengthSq()) > 0.01f) {
 			length = (float) sqrt(length);
 		} else {
 			length = 0.0f;
