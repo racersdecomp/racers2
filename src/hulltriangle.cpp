@@ -981,11 +981,12 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	float ny = m_normal.m_y;
 	float nz = m_normal.m_z;
 	Vector* A1 = &p_box->m_axis[1];
+	Vector* A2 = &p_box->m_axis[2];
 
 	// rt6: every chain in this function is written with the original's grouping (read from its x87 code)
 	float c0 = FUN_inline_AbsBits(ny * A0->m_y + (nz * A0->m_z + nx * A0->m_x));
 	float c1 = FUN_inline_AbsBits(nz * A1->m_z + (ny * A1->m_y + nx * A1->m_x));
-	float c2 = FUN_inline_AbsBits(nz * p_box->m_axis[2].m_z + (ny * p_box->m_axis[2].m_y + nx * p_box->m_axis[2].m_x));
+	float c2 = FUN_inline_AbsBits(nz * A2->m_z + (ny * A2->m_y + nx * A2->m_x));
 	float hx = p_box->m_half.m_x;
 	float hy = p_box->m_half.m_y;
 	p_out->m_radius = ((hx * c0) + (p_box->m_half.m_z * c2)) + (hy * c1);
@@ -1034,7 +1035,6 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	p_out++;
 
 	// Axis 3: the box's axis 2.
-	Vector* A2 = &p_box->m_axis[2];
 	float e01a2 = ((e01y * A2->m_y) + (e01x * A2->m_x)) + (e01z * A2->m_z);
 	float e02a2 = ((e02y * A2->m_y) + (e02x * A2->m_x)) + (e02z * A2->m_z);
 	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A2, p_box->m_half.m_z, &rel, e01a2, e02a2)) {
