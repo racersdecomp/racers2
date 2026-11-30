@@ -38,8 +38,6 @@ const float g_unk0x530a00 = 0.0f;
 const float g_unk0x530a04 = 0.1f;
 // GLOBAL: LEGORACERS2 0x530a08
 const float g_unk0x530a08 = 0.6f;
-// GLOBAL: LEGORACERS2 0x530a64
-const float g_unk0x530a64 = 3.4028235e38f;
 
 // GLOBAL: LEGORACERS2 0x56bfd8
 wchar_t g_unk0x56bfd8[32];
@@ -655,6 +653,9 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 // FUNCTION: LEGORACERS2 0x438ac0
 int cTextBox::FUN_00438ac0(const wchar_t* p_text, const wchar_t** p_out)
 {
+	// The count of the control codes, named: its uses fold, the constant itself stays in .rdata (0x530a0c, after
+	// the unit's named floats; arc3). The name is not known (PS2 folds it; no dead data in Text Box.cpp).
+	static const int NumSpecialStrings = 3;
 	int index = 0;
 	do {
 		const char* c = g_unk0x541b1c[index];
@@ -674,7 +675,7 @@ int cTextBox::FUN_00438ac0(const wchar_t* p_text, const wchar_t** p_out)
 			return length;
 		}
 		index++;
-	} while (index < 3);
+	} while (index < NumSpecialStrings);
 	return 0;
 }
 
@@ -698,7 +699,7 @@ void cTextBox::SetTextSpeed(float p_speed)
 		if (*text != 0) {
 			float speed;
 			if (p_speed == 0.0f) {
-				speed = g_unk0x530a64;
+				speed = 3.4028235e38f; // FLT_MAX: a literal (the original's sits between the two vtables, arc3)
 			} else {
 				speed = m_baseSpeed / p_speed;
 			}
