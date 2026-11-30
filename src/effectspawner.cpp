@@ -155,8 +155,9 @@ void cExplosionManager::ReinitialiseElements(int p_count, sFxPool* p_pool)
 
 // Fills a pool and starts every item. An inline helper in the original too (L3g): from pool 0x3c on its accessor
 // 0x473b30 is CALLED (nested share too small), while the boulder loop's direct accessor site is inlined again.
-// Initialise passes pools 1-4 and 7 through ONE pointer local `pool` (fx35: 78.75 -> 84.99), SD and Flash directly
-// (fx39: the original forms their `lea` after the `new`). p_data is a cExplosionRenderer* as PS2 cExplosionList::pList.
+// Initialise passes pools 1-4 through ONE pointer local `pool` (fx35: 78.75 -> 84.99), SD, Flash and IdleB directly
+// (fx39 / fx41: the original forms their `lea` after the `new`; IdleA's too, but without the local there a register
+// knot opens: 78.25). p_data is a cExplosionRenderer* as PS2 cExplosionList::pList.
 static inline void FUN_inline_InitPool(sFxPool* p_pool, cFxClient* p_data, int p_stride, int p_count)
 {
 	p_pool->m_data = p_data;
@@ -245,12 +246,12 @@ void cExplosionManager::Initialise()
 		// One flash, new[1] as on PS2 (with SD called, the flash ctor gets the original cut: inline, base called).
 		FUN_inline_InitPool(&m_unk0x5c, new cExplosionScreenFlash[1], 0x28, 1);
 
-		pool = &m_unk0x6c;
-		FUN_inline_InitPool(pool, new cFxIdleB[8], 8, 8);
+		FUN_inline_InitPool(&m_unk0x6c, new cFxIdleB[8], 8, 8);
 
+		// One renderer fetch for the first two textures (fx41: 87.47 -> 90.34 with IdleB's pool passed directly; open:
+		// the original reloads gpRenderer before the second call, ours keeps it in esi, notes/workers/fx41.md).
 		cUnk0x549dfcEffectView* renderer = FUN_inline_EffectView();
 		m_unk0xbc = renderer->LoadTexture("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
-		renderer = FUN_inline_EffectView();
 		m_unk0xc0 = renderer->LoadTexture("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", 0, -1, 1, 1);
 		renderer = FUN_inline_EffectView();
 		m_unk0xc4 = renderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
