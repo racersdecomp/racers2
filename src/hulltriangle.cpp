@@ -1049,12 +1049,12 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	FUN_inline_AbsRef(e01a1);
 	Vector f01;
 	Vector f02;
-	f02.m_z = e02z;
-	f02.m_x = e02x;
-	f02.m_y = e02y;
 	f01.m_x = e01x;
 	f01.m_y = e01y;
 	f01.m_z = e01z;
+	f02.m_x = e02x;
+	f02.m_y = e02y;
+	f02.m_z = e02z;
 	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f01, (e01a1 * p_box->m_half.m_z) + (nx * p_box->m_half.m_y), &rel, &f02)) {
 		return 0;
 	}
