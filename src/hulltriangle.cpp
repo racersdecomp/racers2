@@ -734,13 +734,13 @@ int scTriangle::FUN_0050c410(void* p_a, scColl& p_coll)
 		int first[3];
 		second[1] = 2;
 		second[2] = 2;
-		first[0] = 0;
 		second[0] = 1;
+		first[0] = 0;
 		first[1] = 0;
 		first[2] = 1;
-		kind -= 4;
-		int axisIdx = kind / 3;
-		int k = kind - axisIdx * 3;
+		int edge = kind - 4;
+		int axisIdx = edge / 3;
+		int k = edge - axisIdx * 3;
 		sHullVertex* vb = m_verts[second[k]];
 		sHullVertex* va = m_verts[first[k]];
 		sContact* rec = FUN_inline_AddEdgeOf(&p_coll, vb, va, this);

@@ -265,10 +265,10 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		m_width = tilesX - excess;
 		m_height = m_height - excess;
 	}
-	m_unk0xec = p_terrain->m_tilesY - 1;
 	m_log2Height = FUN_004a5df0(p_terrain->m_tilesY);
 	int lx = FUN_004a5df0(p_terrain->m_tilesX); // match-only: names the first log2
 	m_unk0xf4 = lx - FUN_004a5df0(m_width);
+	m_unk0xec = p_terrain->m_tilesY - 1;
 
 	m_visibleList = 0;
 	m_invisible = 0;
@@ -390,9 +390,9 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		for (i = 0; i < m_numRows; i++) {
 			int level;
 			for (level = 0; level < m_numLevels; level++) {
+				int w = m_width;
 				row->m_cells = cells;
 				row->m_level = (unsigned char) level;
-				int w = m_width;
 				row->m_log2Width = (char) FUN_004a5df0(w >> row->m_level);
 				row++;
 				cells += m_levelBytes[level];
@@ -400,10 +400,10 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		}
 
 		int width = m_width;
-		int height = m_height;
 		m_unk0xb4 = m_rowsBase + m_width * m_height * m_numLevels;
 		m_unk0xb0 = m_unk0xb4;
 		m_log2Width = FUN_004a5df0(width);
+		int height = m_height;
 		for (i = 0; i < m_numLevels; i++) {
 			m_grid[i] = (cOcclusionGridInfo*) cMemorySystem::GetMemorySys()->GetMemory(height * width * 0x20, "Occlusion grid info");
 			width = width >> 1;
