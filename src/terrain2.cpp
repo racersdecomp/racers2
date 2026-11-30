@@ -825,6 +825,13 @@ void cTerrain2::CreateGridInfo(unsigned char** p_levels)
 
 // A material colour built in a temporary and copied as one dword (the orig's byte stores to one
 // stack slot, then a dword copy).
+// rrh3: rule S29 - the vertex count is read through an inline returning unsigned short
+// (`mov ax,[m]; and eax,0xffff`).
+static inline unsigned short FUN_inline_VertexCount(cRenderGroup* p_mesh)
+{
+	return p_mesh->m_unk0x02;
+}
+
 inline sMaterialColour FUN_inline_MaterialColour(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
 {
 	sMaterialColour c;
@@ -951,7 +958,7 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 		int material = m_unk0x4a10;
 		slot->m_mesh.m_unk0x04 = material;
 		cRenderGroup* mesh = &slot->m_mesh;
-		mesh->m_unk0x0c = g_renderer->VTable0x44(0xb, (unsigned short) mesh->m_unk0x02, 1, 0);
+		mesh->m_unk0x0c = g_renderer->VTable0x44(0xb, FUN_inline_VertexCount(mesh), 1, 0);
 		mesh->m_unk0x10 = ib;
 		mesh->m_layers.m_mask = 0;
 		mesh->m_layers.m_count = 0;
