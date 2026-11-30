@@ -496,12 +496,14 @@ void cCircularThing::CalcIconPos(float p_angle, sVec2* p_pos, float* p_scale)
 	p_pos->m_x = g_unk0x55e630.m_x + p_pos->m_x;
 	p_pos->m_y = g_unk0x55e630.m_y + p_pos->m_y;
 	float s3 = (float) sin(c_pi * 0.5f + p_angle);
+	float k;
 	if (s3 > 0.0f) {
-		*p_scale = c_unk0x52fa40 * s3 + 1.0f;
+		k = c_unk0x52fa40;
 	}
 	else {
-		*p_scale = c_unk0x52fa44 * s3 + 1.0f;
+		k = c_unk0x52fa44;
 	}
+	*p_scale = k * s3 + 1.0f;
 }
 
 // Copies the sprites of the main set into the fading set (position, size and picture), so that
