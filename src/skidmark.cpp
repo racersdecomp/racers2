@@ -6,14 +6,14 @@
 // Static initialiser: 0x479bb0 (2 pi, from maths.h).
 
 // FUNCTION: LEGORACERS2 0x479bc0
-int sSkidQuad::FUN_00479bc0(sSkidMesh* p_mesh)
+int sSkidQuad::FUN_00479bc0(cRenderGroup* p_mesh)
 {
 	Vector d = FUN_inline_Vec3(m_pos[3].m_x - m_pos[0].m_x, m_pos[3].m_y - m_pos[0].m_y, m_pos[3].m_z - m_pos[0].m_z);
 	if (d.FUN_inline_LengthSq() < 0.0001f) {
 		return 0;
 	}
 
-	cSkidVB* vb = p_mesh->m_vb;
+	cSkidVB* vb = (cSkidVB*) p_mesh->FUN_inline_GetVertices();
 	int bytes = m_id << 2;
 	if (!vb->VTable0x04(bytes, 4, 1, 0)) {
 		return 0;
@@ -202,7 +202,7 @@ void cEffectSkidmarks::Reset()
 {
 	m_used = 0;
 	m_counter = 0;
-	cSkidVB* vb = m_mesh->m_vb;
+	cSkidVB* vb = (cSkidVB*) m_mesh->FUN_inline_GetVertices();
 	int count = m_maxQuads * 4;
 	if (vb->VTable0x04(0, count, 1, 0) == 1) {
 		vb->VTable0x4c(0);
@@ -230,9 +230,6 @@ void cEffectSkidmarks::Reset()
 
 #include "profile.h"
 
-// The mesh is a render group: its destructor is cRenderGroup::~cRenderGroup (0x4a7cc0, model.cpp).
-inline sSkidMesh::~sSkidMesh() { ((cRenderGroup*) this)->~cRenderGroup(); }
-
 // The material parameters as this unit fills them (layout of sMaterialParams: the three colours as
 // byte quads built as temporaries).
 // SIZE 0x1c
@@ -245,63 +242,6 @@ struct sSkidMaterialParams {
 	float m_power;        // 0x14
 	float m_opacity;      // 0x18
 };
-
-// Stores a mesh count or id (16 bits) from an integer.
-inline void FUN_inline_SkidSetShort(short* p_dst, int p_value)
-{
-	*p_dst = (short) p_value;
-}
-
-// The renderer.
-// match-only: the original calls the vector constructor iterator for the new mesh's stage array,
-// which needs four more inline call sites after the `new` than the natural helpers give (nested
-// inline share, measured with empty inline calls: +1..+3 = a loop of direct constructor calls, +4 =
-// the iterator). The three renderer uses and the index pointer go through accessors; which
-// accessors the original really had is unknown.
-inline cRenderer* FUN_inline_SkidRenderer()
-{
-	return g_renderer;
-}
-
-// match-only: low byte of a mesh flag word (model.h sModelMeshFlags) as a bit field: the original ORs the flag in
-// through one.
-struct sSkidMeshFlagByte {
-	unsigned short m_unk0 : 8;
-};
-
-// Sets a flag bit of a mesh.
-inline void FUN_inline_SkidSetFlag(sSkidMesh* p_mesh, int p_flag)
-{
-	((sSkidMeshFlagByte*) &p_mesh->m_unk0x06)->m_unk0 |= p_flag;
-}
-
-// The locked index data of an index buffer.
-// match-only: one of the extra inline call sites (see FUN_inline_SkidRenderer).
-inline short* FUN_inline_SkidIndices(cIndexBufferView* p_ib)
-{
-	return p_ib->m_unk0x10;
-}
-
-// Empties the stage list of a mesh.
-inline void FUN_inline_SkidResetStages(sModelMeshLayers* p_layers)
-{
-	p_layers->m_mask = 0;
-	p_layers->m_count = 0;
-	p_layers->m_unk0x07 = 1;
-}
-
-// Appends a stage, written field by field into its slot.
-inline void FUN_inline_SkidAddStage(sModelMeshLayers* p_layers, int p_id, int p_texture, int p_a, int p_b)
-{
-	if (p_layers->m_count < 4) {
-		sUnk0x08* stage = &p_layers->m_layers[p_layers->m_count++];
-		stage->m_unk0x00 = p_id;
-		stage->m_unk0x04.m_unk0x00 = (short) p_texture;
-		stage->m_unk0x04.m_unk0x02 = (unsigned char) p_a;
-		stage->m_unk0x04.m_unk0x03 = (unsigned char) p_b;
-		p_layers->m_mask |= 1 << p_id;
-	}
-}
 
 // Initialise the effect: the segment pool, the material, the texture(s), and the mesh with its
 // vertex buffer (4 vertices per quad) and index buffer (6 indices per quad).
@@ -339,21 +279,21 @@ void cEffectSkidmarks::Initialise()
 		break;
 	}
 
-	m_mesh = new sSkidMesh;
+	m_mesh = new cRenderGroup;
 	int numVerts = m_maxQuads * 4;
 	int numIndices = m_maxQuads * 6;
-	m_mesh->m_vb = (cSkidVB*) FUN_inline_SkidRenderer()->VTable0x44(0xd, numVerts, 1, 1);
-	m_mesh->m_unk0x10 = FUN_inline_SkidRenderer()->VTable0x100(0, numIndices);
-	FUN_inline_SkidSetShort(&m_mesh->m_unk0x04, m_tex);
-	FUN_inline_SkidSetFlag(m_mesh, 0x40);
-	FUN_inline_SkidSetFlag(m_mesh, 1);
-	FUN_inline_SkidResetStages(&m_mesh->m_layers);
-	FUN_inline_SkidAddStage(&m_mesh->m_layers, 0, m_tex1, 0, 3);
+	m_mesh->m_unk0x0c = (cVertexBufferView*) FUN_inline_Renderer()->VTable0x44(0xd, numVerts, 1, 1);
+	m_mesh->m_unk0x10 = FUN_inline_Renderer()->VTable0x100(0, numIndices);
+	m_mesh->FUN_inline_SetMaterial(m_tex);
+	m_mesh->FUN_inline_SetFlag(0x40);
+	m_mesh->FUN_inline_SetFlag(1);
+	m_mesh->m_layers.FUN_inline_Reset(1);
+	m_mesh->m_layers.FUN_inline_AddLayer(0, m_tex1, 0, 3);
 
 	short pattern[6] = {0, 1, 2, 2, 1, 3};
-	cIndexBufferView* indices = (cIndexBufferView*) m_mesh->m_unk0x10;
+	cIndexBufferView* indices = m_mesh->FUN_inline_GetIndices();
 	if (indices->VTable0x04(0, 0, 1) == 1) {
-		short* index = FUN_inline_SkidIndices(indices);
+		short* index = indices->m_unk0x10;
 		for (int i = 0; i < m_maxQuads; i++) {
 			int base = i * 4;
 			for (int k = 0; k < 6; k++) {
@@ -364,7 +304,7 @@ void cEffectSkidmarks::Initialise()
 	}
 
 	Reset();
-	FUN_inline_SkidRenderer()->VTable0x48((cRenderGroup*) m_mesh);
+	FUN_inline_Renderer()->VTable0x48(m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x47a6d0
@@ -373,8 +313,7 @@ void cEffectSkidmarks::VTable0x10()
 	if (!IsInitialised()) {
 		Fatal("Skidmark Effect already shut down.");
 	}
-	cRenderGroup* mesh = (cRenderGroup*) m_mesh; // the skid mesh is a model mesh (0x4a7cc0 destructor)
-	delete mesh;
+	delete m_mesh;
 	m_mesh = 0;
 	switch (m_type) {
 	case tTyreSkidmarks:
@@ -436,8 +375,8 @@ void cEffectSkidmarks::AddSkidmark(int p_index, const Vector* p_pos, const Vecto
 		if (WheelTracks[p_index].GenerateStrip(&quad, p_pos, p_dir, p_color, this)) {
 			if (quad.FUN_00479bc0(m_mesh)) {
 				int n = FUN_0047a810();
-				m_mesh->m_count = (unsigned short) (n * 2);
-				m_mesh->m_unk0x02 = (unsigned short) (n << 2);
+				m_mesh->FUN_inline_SetNumPrims(n * 2);
+				m_mesh->FUN_inline_SetNumVertices(n << 2);
 			}
 		}
 	}
@@ -462,7 +401,7 @@ int cEffectSkidmarks::VTable0x04()
 // FUNCTION: LEGORACERS2 0x47a8e0
 void cEffectSkidmarks::VTable0x08()
 {
-	if (m_mesh->m_count > 0) {
+	if ((unsigned short) m_mesh->m_unk0x00 > 0) { // PS2 NumFaces is unsigned short (model.h: short)
 		cRendererDrawer* d = ((cRendererView*) gpRenderer)->m_drawer;
 		cRendererDrawer* e = d;
 		int n = e->m_unk0x1c - 1;
@@ -478,7 +417,7 @@ void cEffectSkidmarks::VTable0x0c(int)
 	((cRendererView*) gpRenderer)->VTable0x34();
 	((cRendererView*) gpRenderer)->VTable0x4c(m_mesh);
 	if (m_type == tCorkScrewTrail) {
-		int* r = (int*) ((cRenderer*) gpRenderer)->GetMaterial(m_mesh->m_unk0x04);
+		int* r = (int*) ((cRenderer*) gpRenderer)->GetMaterial(m_mesh->FUN_inline_GetMaterial());
 		r[0x12] = 2;
 		FUN_inline_SetStageTex(&m_mesh->m_layers.m_layers[0], m_tex2);
 		((cRendererView*) gpRenderer)->VTable0x4c(m_mesh);
