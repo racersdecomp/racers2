@@ -689,66 +689,58 @@ void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 // FUNCTION: LEGORACERS2 0x464ff0
 void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 {
-	float uv0[2];
-	float uv1[2];
-	float size[2];
-	float pos[2];
-	uv0[0] = 0.0f;
-	uv0[1] = 1.0f;
-	pos[0] = p_sprite->m_desc.m_rect[0].m_x;
-	pos[1] = p_sprite->m_desc.m_rect[0].m_y;
+	sVec2 uv0(0.0f, 1.0f);
+	sVec2 pos = p_sprite->m_desc.m_rect[0];
 	float height = c_unk0x5326b8 * 0.25f;
-	uv1[0] = 1.0f;
-	uv1[1] = 0.0f;
-	size[0] = 0.25f;
-	size[1] = height;
-	if (pos[0] < k_unk0x532760) {
-		float d = k_unk0x532760 - pos[0];
+	sVec2 uv1(1.0f, 0.0f);
+	sVec2 size(0.25f, height);
+	if (pos.m_x < k_unk0x532760) {
+		float d = k_unk0x532760 - pos.m_x;
 		if (d > 0.25f) {
 			p_sprite->SetVisibility(0);
 			return;
 		}
-		uv0[0] = d * 4.0f;
-		size[0] = (1.0f - uv0[0]) * 0.25f;
-		pos[0] = pos[0] + d;
-	} else if (pos[0] > k_unk0x53275c) {
-		float d = pos[0] - k_unk0x53275c;
+		uv0.m_x = d * 4.0f;
+		size.m_x = (1.0f - uv0.m_x) * 0.25f;
+		pos.m_x = pos.m_x + d;
+	} else if (pos.m_x > k_unk0x53275c) {
+		float d = pos.m_x - k_unk0x53275c;
 		if (d > 0.25f) {
 			p_sprite->SetVisibility(0);
 			return;
 		}
-		uv1[0] = 1.0f - d * 4.0f;
-		size[0] = uv1[0] * 0.25f;
+		uv1.m_x = 1.0f - d * 4.0f;
+		size.m_x = uv1.m_x * 0.25f;
 	}
-	if (pos[1] < 0.338f) {
-		float d = 0.338f - pos[1];
+	if (pos.m_y < 0.338f) {
+		float d = 0.338f - pos.m_y;
 		if (d > height) {
 			p_sprite->SetVisibility(0);
 			return;
 		}
-		uv0[1] = 1.0f - (1.0f / height) * d;
-		size[1] = size[1] * uv0[1];
-		pos[1] = pos[1] + d;
-		p_sprite->SetPosition((sVec2*) pos);
-		p_sprite->SetSize((sVec2*) size);
-		p_sprite->FUN_004b3000((sVec2*) uv0, (sVec2*) uv1, -1);
+		uv0.m_y = 1.0f - (1.0f / height) * d;
+		size.m_y = size.m_y * uv0.m_y;
+		pos.m_y = pos.m_y + d;
+		p_sprite->SetPosition(&pos);
+		p_sprite->SetSize(&size);
+		p_sprite->FUN_004b3000(&uv0, &uv1, -1);
 		p_sprite->SetVisibility(1);
 		return;
 	} else {
 		float limit = k_unk0x53274c - height;
-		if (pos[1] > limit) {
-			float d = pos[1] - limit;
+		if (pos.m_y > limit) {
+			float d = pos.m_y - limit;
 			if (d > height) {
 				p_sprite->SetVisibility(0);
 				return;
 			}
-			uv1[1] = (1.0f / height) * d;
-			size[1] = (1.0f - uv1[1]) * size[1];
+			uv1.m_y = (1.0f / height) * d;
+			size.m_y = (1.0f - uv1.m_y) * size.m_y;
 		}
 	}
-	p_sprite->SetPosition((sVec2*) pos);
-	p_sprite->SetSize((sVec2*) size);
-	p_sprite->FUN_004b3000((sVec2*) uv0, (sVec2*) uv1, -1);
+	p_sprite->SetPosition(&pos);
+	p_sprite->SetSize(&size);
+	p_sprite->FUN_004b3000(&uv0, &uv1, -1);
 	p_sprite->SetVisibility(1);
 }
 // GLOBAL: LEGORACERS2 0x532724
