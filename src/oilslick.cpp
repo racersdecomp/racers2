@@ -179,7 +179,8 @@ int cWeaponOilslick::FUN_00488d90()
 	hit = from;
 	Vector& u = from;
 	Vector& w = hit;
-	if (((cOilOwner*) m_unk0x190)->m_unk0x64 != 1 && ((cOilOwner*) m_unk0x190)->m_unk0x64 != 5) {
+	cOilOwner* owner = (cOilOwner*) m_unk0x190; // match-only: only the first state read goes through the copy (IL search, b366)
+	if (owner->m_unk0x64 != 1 && ((cOilOwner*) m_unk0x190)->m_unk0x64 != 5) {
 		return 0;
 	}
 
