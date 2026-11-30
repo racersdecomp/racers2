@@ -298,7 +298,7 @@ void cSea::RenderGrid(sSeaCell* p_cell)
 		grid = &m_unk0x1e4[0];
 	}
 
-	if (m_unk0x214 + grid->m_vertices > m_unk0x218 || m_unk0x21c + 2 + grid->m_indices > m_unk0x220) {
+	if (m_unk0x21c + 2 + grid->m_indices > m_unk0x220 || m_unk0x214 + grid->m_vertices > m_unk0x218) {
 		FUN_004fe600();
 	}
 
