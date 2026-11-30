@@ -88,8 +88,7 @@ def unit_of(addr):
 def one_unit(unit, rows, outdir, maxk):
     import c2replay as C
     import c2replay_force as FO
-    if not os.path.isdir(C.set_dir(unit)):
-        C.capture(unit, quiet=True)
+    C.ensure(unit, pin=True)
     sc = C.Score()
     out = open(os.path.join(outdir, unit + '.tsv'), 'w')
     for fn, label in rows:

@@ -154,11 +154,7 @@ def setup(unit, fn):
     import diffsites as DS
     src = os.environ.get('KNOT_SRC')
     d = os.path.join(ROOT, 'build', 'c2replay', unit + ('@' + os.path.basename(src) if src else ''))
-    if not os.path.exists(os.path.join(d, 'meta.json')):
-        if src:
-            C.capture(unit, src=src, out=d, quiet=True)
-        else:
-            C.capture(unit, quiet=True)
+    C.ensure(unit, src=src or None, out=d, pin=True)    # recaptured after an edit of the source / headers / flags
     u = IL.Unit(d)
     st = F.sites(C, d)
     name = F.fn_name(u, fn)
@@ -330,10 +326,38 @@ def dec_text(d):
 
 # ---------------------------------------------------------------- commands
 
-def load_state(out):
+def state_stale(st, inputs, base=None):
+    """was this saved search measured on another source / header / flag state than the current set? States written
+    before the key existed are judged by their base score (base = score of the current build, or None)."""
+    if st.get('inputs'):
+        return st['inputs'] != inputs
+    return base is not None and st.get('base') is not None and abs(base - st['base']) > 0.005
+
+
+def load_state(out, W=None, restart=False):
     p = os.path.join(out, 'state.json')
-    if os.path.exists(p):
-        return json.load(open(p))
+    if not os.path.exists(p):
+        return None
+    with open(p) as f:
+        st = json.load(f)
+    if W is None:
+        return st
+    inputs = W['u'].meta.get('inputs')
+    base = None if st.get('inputs') else sites_of_obj(W, os.path.join(W['d'], 'ref.obj'))[0]
+    if not state_stale(st, inputs, base):
+        st['inputs'] = inputs
+        return st
+    if not restart:
+        sys.exit('knot: %s was measured on an older source / header / flags (or another --variant). Run solve again, '
+                 'or test its picks on the current build: legal TARGET --decisions %s'
+                 % (p, os.path.join(out, 'decisions.txt')))
+    n = 1
+    while os.path.exists(os.path.join(out, 'stale%d-state.json' % n)):
+        n += 1
+    for name in ('state.json', 'decisions.txt', 'report.md', 'trials.tsv'):
+        if os.path.exists(os.path.join(out, name)):
+            os.replace(os.path.join(out, name), os.path.join(out, 'stale%d-%s' % (n, name)))
+    print('knot: the source changed since %s was written: moved to stale%d-*, starting a new search' % (p, n))
     return None
 
 
@@ -365,10 +389,11 @@ def cmd_solve(a):
     unit, fn = split_target(a.target)
     t0 = time.time()
     W = setup(unit, fn)
-    st = load_state(a.out)
+    st = load_state(a.out, W, restart=True)
     if st is None:
         base = run_state(W, [], 'base')[0]
-        st = dict(target=a.target, base=base, cur=base, D=[], site='pick', k=a.start, npass=1, log=[])
+        st = dict(target=a.target, base=base, cur=base, D=[], site='pick', k=a.start, npass=1, log=[],
+                  inputs=W['u'].meta.get('inputs'))
     sites_order = ['pick', 'cursor'] if a.site == 'both' else [a.site]
     if st['site'] not in sites_order:
         st['site'], st['k'] = sites_order[0], a.start
@@ -445,7 +470,7 @@ def cmd_solve(a):
 def cmd_prune(a):
     unit, fn = split_target(a.target)
     W = setup(unit, fn)
-    st = load_state(a.out)
+    st = load_state(a.out, W)
     if st is None:
         sys.exit('no state in %s: run solve first' % a.out)
     regs = regions(W['addr'])
@@ -580,7 +605,7 @@ def cmd_legal(a):
         for site, k, v, av in bad[:20]:
             print('  pick %d %s avail %s' % (k, RNAME.get(v, v), av))
         return 1 if bad else 0
-    st = load_state(a.out) if a.out else None
+    st = load_state(a.out, W) if a.out and not a.decisions else None
     if a.decisions:
         D = [list(d) for d in W['F'].read_decisions(a.decisions)]
     elif st:
