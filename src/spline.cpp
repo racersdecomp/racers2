@@ -985,32 +985,6 @@ static inline int FUN_inline_LockIndices(cRenderGroup* p_mesh, int p_count, int 
 	return p_mesh->FUN_inline_GetIndices()->VTable0x04(0, p_count, p_flag);
 }
 
-// The engine's inline copy with an unsigned byte count (the count stays in a stack temporary).
-static inline void FUN_inline_CopyBytes(void* p_dst, const void* p_src, unsigned int p_size)
-{
-	__asm {
-		mov edx, p_size
-		mov edi, p_dst
-		mov ecx, edx
-		mov esi, p_src
-		shr ecx, 2
-		jecxz copy_tail
-		rep movsd
-copy_tail:
-		mov ecx, edx
-		and ecx, 3
-		je copy_done
-		rep movsb
-copy_done:
-	}
-}
-
-static inline void FUN_inline_WriteIndices(cIndexBufferView* p_ib, const void* p_src, unsigned int p_size)
-{
-	FUN_inline_CopyBytes(p_ib->m_unk0x14, p_src, p_size);
-	p_ib->m_unk0x14 = (short*) ((char*) p_ib->m_unk0x14 + p_size);
-}
-
 // The group array of a model / the mesh array of a group (the original reloads both at every mesh 0 use).
 static inline sModelGroup* FUN_inline_GetGroups(cModel* p_model)
 {
@@ -1090,7 +1064,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			idx[9] = k * 8 + 9;
 			idx[10] = k * 8 + 7;
 			idx[11] = k * 8 + 13;
-			FUN_inline_WriteIndices(FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetIndices(), idx, sizeof(idx));
+			FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(idx, sizeof(idx) / 2);
 		}
 
 		if (m_closed != 0) {
@@ -1107,7 +1081,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			idx[9] = 1;
 			idx[10] = e * 8 + 7;
 			idx[11] = 5;
-			FUN_inline_WriteIndices(FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetIndices(), idx, sizeof(idx));
+			FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(idx, sizeof(idx) / 2);
 		}
 
 		FUN_inline_GetMeshes(FUN_inline_GetGroups(p_model))[0].m_unk0x10->VTable0x08(1, 1);
@@ -1154,7 +1128,7 @@ void cSpline::FUN_004d2670(cModel* p_model)
 			short pair[2];
 			pair[0] = k * 2;
 			pair[1] = k * 2 + 1;
-			FUN_inline_WriteIndices(mesh->FUN_inline_GetIndices(), pair, sizeof(pair));
+			mesh->FUN_inline_GetIndices()->FUN_inline_AddIndices(pair, sizeof(pair) / 2);
 		}
 
 		mesh->m_unk0x10->VTable0x08(1, 1);

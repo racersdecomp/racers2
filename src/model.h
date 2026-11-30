@@ -17,6 +17,26 @@ struct sRenderGroupEntry;
 struct sSimpleList;
 struct sUnk0x08;
 
+// Copy with rep movsd / rep movsb (inline assembly in the original).
+inline void FUN_inline_Memcpy(void* p_dst, const void* p_src, int p_size)
+{
+	__asm {
+		mov edx, p_size
+		mov edi, p_dst
+		mov ecx, edx
+		mov esi, p_src
+		shr ecx, 2
+		jecxz copy_bytes
+		rep movsd
+	copy_bytes:
+		mov ecx, edx
+		and ecx, 3
+		je copy_done
+		rep movsb
+	copy_done:
+	}
+}
+
 // Vertex / index buffers of a mesh (renderer objects). Slot 0 is called on both when a mesh is
 // destroyed (release?).
 // Vertex buffer as used by cRenderGroup (renderer object, only reached through its vtable).
@@ -73,6 +93,12 @@ public:
 	virtual void VTable0x10(int p_flag) = 0;
 
 	void AddIndicesFromFile(cFile* p_file, int p_count); // read p_count indices from the file
+	// Appends p_count indices at the write cursor (inline; the copying sibling of AddIndicesFromFile).
+	void FUN_inline_AddIndices(const short* p_src, int p_count)
+	{
+		FUN_inline_Memcpy(m_unk0x14, p_src, p_count * 2);
+		m_unk0x14 += p_count;
+	}
 
 	int m_unk0x04;          // 0x04
 	int m_unk0x08;          // 0x08
@@ -432,26 +458,6 @@ inline cRenderer* FUN_inline_Renderer()
 	return (cRenderer*) gpRenderer;
 }
 
-// Copy with rep movsd / rep movsb (inline assembly in the original).
-inline void FUN_inline_Memcpy(void* p_dst, const void* p_src, int p_size)
-{
-	__asm {
-		mov edx, p_size
-		mov edi, p_dst
-		mov ecx, edx
-		mov esi, p_src
-		shr ecx, 2
-		jecxz copy_bytes
-		rep movsd
-	copy_bytes:
-		mov ecx, edx
-		and ecx, 3
-		je copy_done
-		rep movsb
-	copy_done:
-	}
-}
-
 inline float FUN_inline_Abs(float p_value)
 {
 	*(int*) &p_value &= 0x7fffffff;
@@ -555,14 +561,9 @@ struct sModelMeshFlags {
 // match-only: one name per bit. The number of names declared in this header decides exact register ties in
 // other units (rule G10: 0x446790, 0x4297d0, 0x450e70, 0x49ae80 need this struct to weigh 17 symbols).
 struct sModelMeshFlagBits {
-	unsigned short m_unk0 : 1;
-	unsigned short m_unk1 : 1;
-	unsigned short m_unk2 : 1;
+	unsigned short m_unk0 : 3;
 	unsigned short m_unk3 : 1; // cleared / set by the hud for its arrow meshes
-	unsigned short m_unk4 : 1;
-	unsigned short m_unk5 : 1;
-	unsigned short m_unk6 : 1;
-	unsigned short m_unk7 : 1;
+	unsigned short m_unk4 : 4;
 	unsigned short m_hidden : 1; // set while drawing a model whose centre is outside the frustum
 };
 

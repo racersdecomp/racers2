@@ -34,7 +34,7 @@ struct sSkidUV {
 // One quad as uploaded to the vertex buffer.
 // SIZE 0x64
 struct sSkidQuad {
-	int FUN_00479bc0(struct sSkidMesh* p_mesh);
+	int FUN_00479bc0(cRenderGroup* p_mesh); // PS2 SetQuad(cRenderGroup*)
 
 	int m_id;               // 0x00 first vertex index
 	Vector m_pos[4];         // 0x04
@@ -117,24 +117,12 @@ inline void FUN_inline_SetStageTex(sSkidStage* p_stage, int p_tex)
 	p_stage->m_unk0x04.m_unk0x00 = (short) p_tex;
 }
 
-struct sSkidMesh;
-
-// Mesh description (0x3c bytes) handed to the renderer.
-struct sSkidMesh {
-	// Initialiser list, like cRenderGroup (model.h): the original clears these BEFORE the layer array's
-	// vector constructor call; body assignments land after it. The flag word clears itself (its own
-	// constructor): that orders the call's argument pushes among these stores as the original has them.
-	sSkidMesh() : m_count(0), m_unk0x02(0), m_unk0x04(0), m_unk0x08(0), m_vb(0), m_unk0x10(0) {}
-	~sSkidMesh(); // inline in skidmark.cpp: the original calls 0x4a7cc0
-
-	unsigned short m_count;    // 0x00
-	unsigned short m_unk0x02;  // 0x02
-	short m_unk0x04;           // 0x04
-	sModelMeshFlags m_unk0x06; // 0x06 the flag word (its own constructor clears it)
-	int m_unk0x08;             // 0x08
-	cSkidVB* m_vb;             // 0x0c
-	void* m_unk0x10;           // 0x10
-	sModelMeshLayers m_layers; // 0x14 the model's layer list (model.h; mask, count and four stages)
+// match-only: G10 symbol-count weight (21 symbols = struct 8 + 13 members; rule G10, notes/vc6_g10.md). The mesh
+// was a private twin of cRenderGroup here (sSkidMesh, 21 symbols); the PS2 build types it cRenderGroup*, and the
+// units that include this header (0x446790, 0x4297d0, 0x4360d0) need the old count mod 64. Replace with real
+// declarations of the same weight when found (tools/g10_pads.tsv).
+struct sSkidG10Weight {
+	int m_unk0, m_unk1, m_unk2, m_unk3, m_unk4, m_unk5, m_unk6, m_unk7, m_unk8, m_unk9, m_unk10, m_unk11, m_unk12;
 };
 
 // Kind of trail (PS2 eTrailType): picks the textures and the ribbon shape.
@@ -171,7 +159,7 @@ public:
 	int m_maxQuads;       // 0x10
 	int m_capacity;       // 0x14
 	int m_mask;           // 0x18
-	sSkidMesh* m_mesh;    // 0x1c
+	cRenderGroup* m_mesh; // 0x1c (PS2 pRenderGroup)
 	int m_tex;            // 0x20
 	int m_tex1;           // 0x24
 	int m_tex2;           // 0x28
