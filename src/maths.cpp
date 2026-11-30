@@ -313,7 +313,7 @@ Quaternion& Quaternion::FUN_004a5500(const Quaternion& p_other)
 Quaternion& Quaternion::FUN_004a55f0(const Matrix& p_m)
 {
 	const float(*m)[3] = p_m.m_m;
-	float trace = m[0][0] + (m[1][1] + m[2][2]);
+	float trace = p_m.m_m[0][0] + (m[1][1] + m[2][2]); // match-only: first term read through p_m (IL dupread, il_targets)
 	if (trace >= 0.0f) {
 		float s = sqrt(trace + 1.0f);
 		m_w = s * 0.5f;
@@ -351,12 +351,12 @@ Quaternion& Quaternion::FUN_004a55f0(const Matrix& p_m)
 			break;
 		}
 		case 2: {
-			float s = sqrt((m[2][2]) - (m[0][0] + m[1][1]) + 1.0f);
+			float s = sqrt((p_m.m_m[2][2]) - (p_m.m_m[0][0] + p_m.m_m[1][1]) + 1.0f);
 			m_z = s * 0.5f;
 			s = 0.5f / s;
-			m_x = (m[2][0] + m[0][2]) * s;
-			m_y = (m[2][1] + m[1][2]) * s;
-			m_w = (m[1][0] - m[0][1]) * s;
+			m_x = (p_m.m_m[2][0] + p_m.m_m[0][2]) * s;
+			m_y = (p_m.m_m[2][1] + p_m.m_m[1][2]) * s;
+			m_w = (p_m.m_m[1][0] - p_m.m_m[0][1]) * s;
 			break;
 		}
 		}

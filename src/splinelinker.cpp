@@ -201,7 +201,8 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_targ
 	if (body->VTable0x00(0)) {
 		// The body is simulated: give it the velocity that reaches the point in this step.
 		FUN_inline_LinkAim(body, AT(Vector, p_target, 0x118), pos, p_time);
-		AT(Vector, p_target, 0x124) = sVec3Init(0.0f, 0.0f, 0.0f);
+		Vector& spin = AT(Vector, p_target, 0x124);
+		spin = sVec3Init(0.0f, 0.0f, 0.0f);
 		FUN_inline_LinkMomenta(p_target, sVec3Init(0.0f, 0.0f, 0.0f));
 	}
 
