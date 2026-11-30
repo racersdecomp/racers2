@@ -321,7 +321,14 @@ class Scorer:
         if linked is None:
             return None
         code, unresolved = linked
-        res = self.compare_bytes(tgt, code)
+        f = obj.function(tgt.mangled)
+        with self._lk():
+            # tools/immrelocs.py: the relocations of the candidate, not of the build's objects, describe these bytes
+            self.fc.lr2_sections = [(f[0], sorted(r[0] for r in f[1]), [0])] if f else None
+            try:
+                res = self.compare_bytes(tgt, code)
+            finally:
+                self.fc.lr2_sections = None
         return dict(ratio=res.match_ratio, effective=bool(res.is_effective_match),
                     perfect=res.match_ratio == 1.0, unresolved=unresolved, size=len(code), result=res)
 

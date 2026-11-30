@@ -52,7 +52,8 @@ def fresh(bdir, proj):
     except OSError:
         return False
     inputs = [os.path.join(bdir, f) for f in ('LEGORacers2.exe', 'LEGORacers2.pdb', 'reccmp-build.yml')] + \
-             [os.path.join(proj, 'reccmp-project.yml'), os.path.join(proj, 'tools', 'orig_sizes.csv')]
+             [os.path.join(proj, 'reccmp-project.yml'), os.path.join(proj, 'tools', 'orig_sizes.csv'),
+              os.path.join(proj, 'tools', 'immrelocs.py')]
     if any(not os.path.exists(p) for p in inputs[:2]):
         return False
     m = newest(inputs)
