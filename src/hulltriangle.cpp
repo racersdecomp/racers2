@@ -905,6 +905,11 @@ int scTriangle::FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth,
 	return 1;
 }
 
+inline void FUN_inline_AbsRef(float& p_x)
+{
+	*(int*) &p_x &= 0x7fffffff;
+}
+
 // match-only: the original expands the inline body of 0x50d770 at six edge axes of 0x50cdb0 and a similar body
 // at its three box axes, with the cross 0x4d5be0, the dot 0x431ef0 and the test 0x50d740 inline in the header
 // and cut by the inline budget (axes 1-3: dot inline, test called; axes 4-6: cross called, first dot inline,
@@ -927,18 +932,19 @@ struct sHullSatAxis : public sSatAxis {
 			m_max = sum;
 		}
 	}
-	// axes 1-3: one of the box's axes; p_d1 / p_d2 are the projections of the triangle's edges
+	// axes 1-3: one of the box's axes; p_d1 / p_d2 come in as the projections of the triangle's edges and are turned into
+	// the projections of its other two vertices in place
 	int FUN_inline_BoxAxis(const Vector* p_axis, float p_radius, const Vector* p_p, float p_d1, float p_d2)
 	{
 		m_axis = *p_axis;
 		m_radius = p_radius;
 		float s = FUN_inline_Dot(*p_p, m_axis);
-		float t1 = p_d1 + s;
-		float t2 = p_d2 + s;
-		m_min = s > t1 ? t1 : s;
-		m_min = m_min > t2 ? t2 : m_min;
-		m_max = s <= t1 ? t1 : s;
-		m_max = m_max <= t2 ? t2 : m_max;
+		p_d1 += s;
+		p_d2 += s;
+		m_min = s > p_d1 ? p_d1 : s;
+		m_min = m_min > p_d2 ? p_d2 : m_min;
+		m_max = s <= p_d1 ? p_d1 : s;
+		m_max = m_max <= p_d2 ? p_d2 : m_max;
 		return FUN_0050d740();
 	}
 	// axes 4-6: 0x50d770 with the first dot inline
@@ -975,13 +981,15 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	float ny = m_normal.m_y;
 	float nz = m_normal.m_z;
 	Vector* A1 = &p_box->m_axis[1];
+	Vector* A2 = &p_box->m_axis[2];
 
 	// rt6: every chain in this function is written with the original's grouping (read from its x87 code)
 	float c0 = FUN_inline_AbsBits(ny * A0->m_y + (nz * A0->m_z + nx * A0->m_x));
 	float c1 = FUN_inline_AbsBits(nz * A1->m_z + (ny * A1->m_y + nx * A1->m_x));
-	float c2 = FUN_inline_AbsBits(nz * p_box->m_axis[2].m_z + (ny * p_box->m_axis[2].m_y + nx * p_box->m_axis[2].m_x));
+	float c2 = FUN_inline_AbsBits(nz * A2->m_z + (ny * A2->m_y + nx * A2->m_x));
+	float hx = p_box->m_half.m_x;
 	float hy = p_box->m_half.m_y;
-	p_out->m_radius = ((p_box->m_half.m_x * c0) + (p_box->m_half.m_z * c2)) + (hy * c1);
+	p_out->m_radius = ((hx * c0) + (p_box->m_half.m_z * c2)) + (hy * c1);
 	p_out->m_min = d - (nz * p_box->m_centre.m_z + (nx * p_box->m_centre.m_x + ny * p_box->m_centre.m_y));
 	if (FUN_inline_AbsBits(p_out->m_min) > p_out->m_radius) {
 		return 0;
@@ -993,27 +1001,27 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	p_out->m_max = p_out->m_min;
 	p_out++;
 
-	d = m_verts[0]->m_unk0x00.m_x;		// reuses d (ilsolve E1, b328)
+	float bx = m_verts[0]->m_unk0x00.m_x;
 	float by = m_verts[0]->m_unk0x00.m_y;
 	float bz = m_verts[0]->m_unk0x00.m_z;
 	Vector* p1 = &m_verts[1]->m_unk0x00;
 	Vector* p2 = &m_verts[2]->m_unk0x00;
-	float e01x = p1->m_x - d;
+	float e01x = p1->m_x - bx;
 	float e01y = p1->m_y - by;
 	float e01z = p1->m_z - bz;
-	float e02x = p2->m_x - d;
+	float e02x = p2->m_x - bx;
 	float e02y = p2->m_y - by;
 	float e02z = p2->m_z - bz;
 	Vector rel;
-	rel.m_x = d - p_box->m_centre.m_x;
+	rel.m_x = bx - p_box->m_centre.m_x;
 	rel.m_y = by - p_box->m_centre.m_y;
 	rel.m_z = bz - p_box->m_centre.m_z;
 
-	ny = e01z * A0->m_z + (e01x * A0->m_x + e01y * A0->m_y);		// reuses ny (one variable in the original; res5, ilsolve E1)
-	nz = ((e02x * A0->m_x) + (e02y * A0->m_y)) + (e02z * A0->m_z);		// reuses nz (ilsolve E1, b328)
+	float e01a0 = e01z * A0->m_z + (e01x * A0->m_x + e01y * A0->m_y);
+	float e02a0 = ((e02x * A0->m_x) + (e02y * A0->m_y)) + (e02z * A0->m_z);
 
 	// Axis 1: the box's axis 0.
-	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A0, p_box->m_half.m_x, &rel, ny, nz)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A0, p_box->m_half.m_x, &rel, e01a0, e02a0)) {
 		return 0;
 	}
 	p_out++;
@@ -1027,10 +1035,9 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	p_out++;
 
 	// Axis 3: the box's axis 2.
-	Vector* A2 = &p_box->m_axis[2];
-	nx = ((e01y * A2->m_y) + (e01x * A2->m_x)) + (e01z * A2->m_z);		// reuses nx (one variable in the original; res5, ilsolve E1)
-	float e02a2 = ((e02y * A2->m_y) + (e02x * A2->m_x)) + (e02z * A2->m_z);
-	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A2, p_box->m_half.m_z, &rel, nx, e02a2)) {
+	nx = ((e01y * A2->m_y) + (e01x * A2->m_x)) + (e01z * A2->m_z);
+	d = ((e02y * A2->m_y) + (e02x * A2->m_x)) + (e02z * A2->m_z);
+	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A2, p_box->m_half.m_z, &rel, nx, d)) {
 		return 0;
 	}
 	p_out++;
@@ -1038,24 +1045,24 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	// The nine edge axes: the box's axes crossed with the triangle's edges. The edges are used through
 	// copies from here on (the original copies both into new slots before the first cross product).
 
-	nx = FUN_inline_Abs(nx);
-	e01a1 = FUN_inline_Abs(e01a1);
+	FUN_inline_AbsRef(e01a1);
+	FUN_inline_AbsRef(nx);
 	Vector f01;
 	Vector f02;
-	f02.m_z = e02z;
-	f02.m_x = e02x;
-	f02.m_y = e02y;
 	f01.m_x = e01x;
 	f01.m_y = e01y;
 	f01.m_z = e01z;
+	f02.m_x = e02x;
+	f02.m_y = e02y;
+	f02.m_z = e02z;
 	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f01, (e01a1 * p_box->m_half.m_z) + (nx * p_box->m_half.m_y), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
 
-	e02a2 = FUN_inline_Abs(e02a2);
-	e02a1 = FUN_inline_Abs(e02a1);
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f02, (e02a1 * p_box->m_half.m_z) + (e02a2 * p_box->m_half.m_y), &rel, &f01)) {
+	FUN_inline_AbsRef(e02a1);
+	FUN_inline_AbsRef(d);
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f02, (e02a1 * p_box->m_half.m_z) + (d * p_box->m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
@@ -1064,21 +1071,21 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	e12.m_x = e12.m_x - f01.m_x;
 	e12.m_y = e12.m_y - f01.m_y;
 	e12.m_z = e12.m_z - f01.m_z;
-	float e12a2 = FUN_inline_AbsBits(((e12.m_y * p_box->m_axis[2].m_y) + (e12.m_x * p_box->m_axis[2].m_x)) + (e12.m_z * p_box->m_axis[2].m_z));
+	float e12a2 = FUN_inline_AbsBits(((e12.m_y * A2->m_y) + (e12.m_x * A2->m_x)) + (e12.m_z * A2->m_z));
 	float e12a1 = FUN_inline_AbsBits(((e12.m_z * A1->m_z) + (e12.m_y * A1->m_y)) + (e12.m_x * A1->m_x));
 	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &e12, (e12a1 * p_box->m_half.m_z) + (e12a2 * p_box->m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 
-	ny = FUN_inline_Abs(ny);
-	nz = FUN_inline_Abs(nz);
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f01, (ny * p_box->m_half.m_z) + (nx * p_box->m_half.m_x), &rel, &f02)) {
+	FUN_inline_AbsRef(e01a0);
+	FUN_inline_AbsRef(e02a0);
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f01, (e01a0 * p_box->m_half.m_z) + (nx * p_box->m_half.m_x), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
 
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f02, (nz * p_box->m_half.m_z) + (e02a2 * p_box->m_half.m_x), &rel, &f01)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f02, (e02a0 * p_box->m_half.m_z) + (d * p_box->m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
@@ -1090,11 +1097,11 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	}
 	p_out++;
 
-	if (p_out->FUN_0050d770(A2, &f01, (ny * p_box->m_half.m_y) + (e01a1 * p_box->m_half.m_x), &rel, &f02)) {
+	if (p_out->FUN_0050d770(A2, &f01, (e01a0 * p_box->m_half.m_y) + (e01a1 * p_box->m_half.m_x), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->FUN_0050d770(A2, &f02, (nz * p_box->m_half.m_y) + (e02a1 * p_box->m_half.m_x), &rel, &f01)) {
+	if (p_out->FUN_0050d770(A2, &f02, (e02a0 * p_box->m_half.m_y) + (e02a1 * p_box->m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
 	return !p_out[1].FUN_0050d770(A2, &e12, (e12a1 * p_box->m_half.m_x) + (e12a0 * p_box->m_half.m_y), &rel, &f01);

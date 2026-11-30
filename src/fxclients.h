@@ -61,7 +61,8 @@ public:
 // VTABLE: LEGORACERS2 0x532db0
 class cFxClient : public cEffectRenderer {
 public:
-	cFxClient() : m_unk0x04(0) {} // 0x473aa0 where it is not inlined
+	// FUNCTION: LEGORACERS2 0x473aa0
+	cFxClient() : m_unk0x04(0) {} // out of line where it is not inlined
 	virtual void VTable0x00() = 0;        // init
 	virtual int VTable0x04() = 0;         // update
 	virtual void VTable0x08() = 0;        // queue for drawing
@@ -168,7 +169,8 @@ struct sFxTrailQuad {
 // VTABLE: LEGORACERS2 0x532e98
 class cExplosionBlastRing : public cFxClient {
 public:
-	cExplosionBlastRing() // 0x473b80 where it is not inlined
+	// FUNCTION: LEGORACERS2 0x473b80
+	cExplosionBlastRing() // out of line where it is not inlined
 	{
 		char* base = (char*) this;
 		for (int i = 0; i < 24; i++) {

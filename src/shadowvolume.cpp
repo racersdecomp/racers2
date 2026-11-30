@@ -87,6 +87,9 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 	int numEdges;
 	int vbase;
 	int meshIndex;
+	Vector* v0;
+	Vector* v1;
+	Vector* v2;
 
 	g_renderer->InitialiseProjectedShadows();
 	if (m_shadow == 0) {
@@ -146,16 +149,17 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 						vb->VTable0x08(0);
 					}
 
-					if (ib->VTable0x04(0, ib->m_unk0x14 - ib->m_unk0x10, 0) == 1) {
+					int locked = ib->VTable0x04(0, ib->m_unk0x14 - ib->m_unk0x10, 0);
+					if (locked == 1) {
 						if (numTris > 0) {
 							for (int t = 0; t < numTris; t++) {
 								sShadowFace* face = &faces[numFaces];
 								face->m_idx[0] = ib->m_unk0x10[t * 3] + vbase;
 								face->m_idx[1] = ib->m_unk0x10[t * 3 + 1] + vbase;
 								face->m_idx[2] = ib->m_unk0x10[t * 3 + 2] + vbase;
-								Vector* v0 = &vectors[face->m_idx[0]];
-								Vector* v1 = &vectors[face->m_idx[1]];
-								Vector* v2 = &vectors[face->m_idx[2]];
+								v0 = &vectors[(int) face->m_idx[0]];
+								v1 = &vectors[(int) face->m_idx[1]];
+								v2 = &vectors[(int) face->m_idx[2]];
 								Vector a = *v0;
 								a -= *v1;
 								Vector b = *v1;
@@ -211,9 +215,9 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 							}
 
 							if (a == 3) {
-								const Vector& ni = faces[i].m_normal;
-								const Vector& nj = faces[j].m_normal;
-								if (ni.m_x * nj.m_x + ni.m_z * nj.m_z + nj.m_y * ni.m_y > 0.0f) {
+								v1 = &faces[i].m_normal;
+								v2 = &faces[j].m_normal;
+								if (v1->FUN_inline_Dot(*v2) > 0.0f) {
 									faces[j].m_flag = 0;
 								}
 							}
@@ -225,13 +229,13 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 			// Collect the edges: one entry per vertex pair with the faces that use it.
 			for (i = 0; i < numFaces; i++) {
 				if (faces[i].m_flag != 0) {
-					for (k = 0; k < 3; k++) {
-						int next = (k + 1) % 3;
+					for (int c = 0; c < 3; c++) {
+						int next = (c + 1) % 3;
 						for (j = 0; j < numEdges; j++) {
-							if (((edges[j].m_v[0] == faces[i].m_idx[k] && edges[j].m_v[1] == faces[i].m_idx[next])
-									|| (edges[j].m_v[0] == faces[i].m_idx[next] && edges[j].m_v[1] == faces[i].m_idx[k]))
+							if (((edges[j].m_v[0] == faces[i].m_idx[c] && edges[j].m_v[1] == faces[i].m_idx[next])
+									|| (edges[j].m_v[0] == faces[i].m_idx[next] && edges[j].m_v[1] == faces[i].m_idx[c]))
 								&& edges[j].m_count < 8) {
-								edges[j].m_flips[edges[j].m_count] = edges[j].m_v[0] != faces[i].m_idx[k];
+								edges[j].m_flips[edges[j].m_count] = edges[j].m_v[0] != faces[i].m_idx[c];
 								edges[j].m_faces[edges[j].m_count] = (short) i;
 								edges[j].m_count++;
 								break;
@@ -240,7 +244,7 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 
 						if (j == numEdges) {
 							edges[numEdges].m_flips[0] = 0;
-							edges[numEdges].m_v[0] = faces[i].m_idx[k];
+							edges[numEdges].m_v[0] = faces[i].m_idx[c];
 							edges[numEdges++].m_v[1] = faces[i].m_idx[next];
 							edges[numEdges - 1].m_faces[0] = (short) i;
 							edges[numEdges - 1].m_count = 1;
@@ -296,16 +300,19 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 
 				if (used == 1) {
 					int index;
-					for (index = 0; index < kept; index++) {
-						if (i != index && FUN_inline_VecNear(faces[index].m_normal, faces[i].m_normal)) {
+					for (j = 0; j < kept; j++) {
+						if (i != j && FUN_inline_VecNear(faces[j].m_normal, faces[i].m_normal)) {
 							break;
 						}
 					}
 
-					if (index >= kept) {
+					if (j >= kept) {
 						faces[kept] = faces[i];
 						index = kept;
 						kept++;
+					}
+					else {
+						index = j;
 					}
 
 					if (i != index) {
@@ -322,23 +329,21 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 		}
 
 		// The edges with more than two faces are written out once per face.
-		// The retry counter is reused for the output edge count (one variable in the original: ilsolve E1 merge).
-		retry = 0;
+		int numOut = 0;
 		for (i = 0; i < numEdges; i++) {
 			if (edges[i].m_count > 2) {
-				retry += edges[i].m_count;
+				numOut += edges[i].m_count;
 			}
 			else {
-				retry++;
+				numOut++;
 			}
 		}
 
-		sShadowInfo* shadow = m_shadow; // match-only: ilsolve E3 name (+0.36, with the retry merge +0.9); the original loads m_shadow AFTER the two calls (ordercheck WARN), real form open
-		shadow->m_unk0x04 = (char*) cMemorySystem::GetMemorySys()->GetMemory(kept * 12, "Shadow face info");
+		m_shadow->m_unk0x04 = (char*) cMemorySystem::GetMemorySys()->GetMemory(kept * 12, "Shadow face info");
 		Vector* outFace = (Vector*) m_shadow->m_unk0x04;
-		m_shadow->m_unk0x00 = (char*) cMemorySystem::GetMemorySys()->GetMemory(retry * 0x24, "Shadow edge info");
+		m_shadow->m_unk0x00 = (char*) cMemorySystem::GetMemorySys()->GetMemory(numOut * 0x24, "Shadow edge info");
 		sShadowOutEdge* out = (sShadowOutEdge*) m_shadow->m_unk0x00;
-		m_shadow->m_unk0x08 = retry;
+		m_shadow->m_unk0x08 = numOut;
 		m_shadow->m_unk0x0c = kept;
 		for (i = 0; i < kept; i++) {
 			*outFace = faces[i].m_normal;
