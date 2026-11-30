@@ -213,7 +213,7 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 							if (a == 3) {
 								const Vector& ni = faces[i].m_normal;
 								const Vector& nj = faces[j].m_normal;
-								if (ni.m_x * nj.m_x + ni.m_z * nj.m_z + nj.m_y * ni.m_y > 0.0f) {
+								if (ni.FUN_inline_Dot(nj) > 0.0f) {
 									faces[j].m_flag = 0;
 								}
 							}
