@@ -279,8 +279,10 @@ void cExplosionManager::Initialise()
 		if (cur < end) {
 			sFxActive* last = end - 1;
 			do {
+				// The pool is read before the item store, as in FUN_00473bf0 (fx38: 84.99 -> 85.32).
+				pool = cur->m_pool;
 				cur->m_item->m_unk0x04 = 0;
-				cur->m_pool->m_used--;
+				pool->m_used--;
 				if (cur < end - 1) {
 					*cur = *last;
 				}
