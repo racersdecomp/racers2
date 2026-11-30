@@ -407,21 +407,24 @@ void cBonusVortex::Render()
 				quad->m_v[1].m_pos = WhorlPoints[r][next];
 				quad->m_v[3].m_pos = WhorlPoints[r + 1][next];
 				quad->m_unk0x0c = m_funnelTex[(m_frame + r) % 16];
-				g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) quad, 100);
+				cRenderer* renderer = g_renderer;
+				renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) quad, 100);
 			}
 		}
 
 		// The whisps: five cones of six quads.
 		for (r = 0; r < 5; r++) {
+			Vector* p = CirclePoints[r * 7];
 			sOilQuad* quad = &m_cone[r * 6];
 			for (int j = 0; j < 6; j++) {
-				quad->m_v[0].m_pos = CirclePoints[r * 7 + j][0];
-				quad->m_v[1].m_pos = CirclePoints[r * 7 + j + 1][0];
-				quad->m_v[2].m_pos = CirclePoints[r * 7 + j][1];
-				quad->m_v[3].m_pos = CirclePoints[r * 7 + j + 1][1];
+				quad->m_v[0].m_pos = p[0];
+				quad->m_v[1].m_pos = p[2];
+				quad->m_v[2].m_pos = p[1];
+				quad->m_v[3].m_pos = p[3];
 				cRenderer* renderer = g_renderer;
 				renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) quad, 100);
 				quad++;
+				p += 2;
 			}
 		}
 	}
