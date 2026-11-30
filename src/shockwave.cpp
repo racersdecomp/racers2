@@ -54,14 +54,19 @@ inline void FUN_inline_SetupVoice(cSoundVoice*& p_voice)
 	p_voice->VTable0x38();
 }
 
+// The texture member is passed by reference, so the sparks copy re-reads it after the store (REF-1 / CRP-1).
+static inline void FUN_inline_SetSparkTexture(cShockwaveParticles& p_sparks, const int& p_tex)
+{
+	p_sparks.m_tex = p_tex;
+}
+
 // FUNCTION: LEGORACERS2 0x489b60
 void cWeaponShockwave::InitialiseObject()
 {
 	if (!(m_flags & 0x800000)) {
 		m_ring.Initialise();
-		int& tex = m_unk0x5b0; // match-only: the reference keeps the two texture stores apart (Q6)
-		tex = g_renderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
-		m_sparks.m_tex = tex;
+		m_unk0x5b0 = g_renderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		FUN_inline_SetSparkTexture(m_sparks, m_unk0x5b0);
 		cUnk0x4af2f0* sm = FUN_004af2f0(1);
 		static String24 SFXName1("SWCharge"); // PS2 names (the .bss order is a hash walk over them, D37)
 		static String24 SFXName2("SWFire");

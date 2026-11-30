@@ -465,14 +465,25 @@ inline float FUN_inline_BrickRandom()
 	return r->m_float0.FUN_inline_Next01();
 }
 
+// m_unk0x1b0 state updates. The original writes them through a reference parameter: the store then stays
+// above the loads that follow it (REF-1; a direct member update lets c2 hoist those loads above it).
+static inline void FUN_inline_SetBrickLoose(unsigned int& p_state)
+{
+	p_state = (p_state & ~1) | 4;
+}
+
+static inline void FUN_inline_ClearBrickDone(unsigned int& p_state)
+{
+	p_state = p_state & ~8;
+}
+
 // FUNCTION: LEGORACERS2 0x43f560
 void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 {
 	m_unk0x58->FUN_004447e0();
 	cLegoCarBrick* brick = m_unk0x64[p_index];
 	brick->m_unk0x1b4 = 0.0f;
-	unsigned int& f1b0 = brick->m_unk0x1b0; // match-only: the m_unk0x08 load stays below this store (Q6)
-	f1b0 = (f1b0 & ~1) | 4;
+	FUN_inline_SetBrickLoose(brick->m_unk0x1b0);
 	FUN_004b9850(brick->m_unk0x08);
 	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60) + 2;
 	Vector v;
@@ -497,8 +508,7 @@ void cCarBrickManager::AttatchBrickToCar(int p_index, float p_time)
 	gDetachedBricksManager.FUN_0043eb10(brick);
 	FUN_004b9830((cCollisionObject*) brick->m_unk0x08);
 	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60);
-	unsigned int& f1b0 = brick->m_unk0x1b0; // match-only: the m_flags load stays below this store (Q6)
-	f1b0 = f1b0 & ~8;
+	FUN_inline_ClearBrickDone(brick->m_unk0x1b0);
 	if (brick->m_flags & 2) {
 		brick->m_flags &= ~2;
 	}
