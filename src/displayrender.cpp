@@ -1655,7 +1655,7 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 {
 	float minSize = 0.002f;
 	float* pos = p_item->m_pos;
-	float z;
+	Vector screen;
 	__asm {
 		mov edx, pos
 		mov ecx, p_item
@@ -1672,14 +1672,12 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		fxch st(2)
 		faddp st(1), st
 		faddp st(1), st
-		fstp z
+		fstp dword ptr [screen + 8]
 	}
-	if (FLOAT_BITS(z) < FLOAT_BITS(m_unk0x77c)) {
+	if (FLOAT_BITS(screen.m_z) < FLOAT_BITS(m_unk0x77c)) {
 		return;
 	}
-	float x;
 	float w;
-	float y;
 	__asm {
 		mov edx, pos
 		fld dword ptr [edx]
@@ -1715,14 +1713,12 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		fxch st(2)
 		fadd dword ptr [g_display.m_matrices + 7 * 0x40 + 0x3c]
 		fxch st(1)
-		fstp x
+		fstp dword ptr [screen + 0]
 		fstp w
-		fstp y
+		fstp dword ptr [screen + 4]
 	}
 	float rw = 1.0f / w;
-	x = rw * x;
-	y = y * rw;
-	z = rw * z;
+	screen *= rw;
 	float scale = rw * m_unk0x784;
 	float sw = p_item->m_unk0x38;
 	float halfW = sw * scale;
@@ -1733,25 +1729,30 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 	}
 	float size = p_item->m_unk0x34;
 	float maxW = size * m_unk0x78c[6];
+	float t;
 	if (FLOAT_BITS(halfW) > FLOAT_BITS(maxW)) {
 		float f = maxW / halfW;
 		halfW = f * halfW;
 		halfH = f * halfH;
 	}
-	float right = halfW + x;
-	if (FloatBits(right) <= FLOAT_BITS(m_unk0x78c[0])) {
+	float right = halfW + screen.m_x;
+	t = right;
+	if (FLOAT_BITS(t) <= FLOAT_BITS(m_unk0x78c[0])) {
 		return;
 	}
-	float bottom = halfH + y;
-	if (FloatBits(bottom) <= FLOAT_BITS(m_unk0x78c[1])) {
+	float bottom = halfH + screen.m_y;
+	t = bottom;
+	if (FLOAT_BITS(t) <= FLOAT_BITS(m_unk0x78c[1])) {
 		return;
 	}
-	float left = x - halfW;
-	if (FloatBits(left) >= FLOAT_BITS(m_unk0x78c[2])) {
+	float left = screen.m_x - halfW;
+	t = left;
+	if (FLOAT_BITS(t) >= FLOAT_BITS(m_unk0x78c[2])) {
 		return;
 	}
-	float top = y - halfH;
-	if (FloatBits(top) >= FLOAT_BITS(m_unk0x78c[3])) {
+	float top = screen.m_y - halfH;
+	t = top;
+	if (FLOAT_BITS(t) >= FLOAT_BITS(m_unk0x78c[3])) {
 		return;
 	}
 	sBatchVertex* v = (sBatchVertex*) FUN_004df720();
@@ -1781,33 +1782,31 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 			g_sineTableReady = 1;
 		}
 		float cs = g_sineTable[angle];
-		left = cs * halfW;		// reuses left (one variable in the original; res5, ilsolve E1)
+		float a = cs * halfW;
 		float b = sn * halfW;
 		float c = cs * halfH;
 		float d = sn * halfH;
-		v[0].m_x = (d - left) + x;
-		v[0].m_y = (-b - c) + y;
-		v[1].m_x = (d + left) + x;
-		v[1].m_y = (b - c) + y;
-		v[2].m_x = (-left - d) + x;
-		v[2].m_y = (c - b) + y;
-		v[3].m_x = (left - d) + x;
-		v[3].m_y = (c + b) + y;
+		v[0].m_x = (d - a) + screen.m_x;
+		v[0].m_y = (-b - c) + screen.m_y;
+		v[1].m_x = (d + a) + screen.m_x;
+		v[1].m_y = (b - c) + screen.m_y;
+		v[2].m_x = (-a - d) + screen.m_x;
+		v[2].m_y = (c - b) + screen.m_y;
+		v[3].m_x = (a - d) + screen.m_x;
+		v[3].m_y = (c + b) + screen.m_y;
 	}
-	bottom = 1.0f / z;		// reuses bottom (one variable in the original; res5, ilsolve E1)
-	v[0].m_u = p_item->m_uv[0];
-	v[2].m_u = p_item->m_uv[0];
-	v[0].m_v = p_item->m_uv[1];
-	v[1].m_v = p_item->m_uv[1];
-	v[3].m_u = p_item->m_uv[2];
-	v[2].m_v = p_item->m_uv[3];
-	v[1].m_u = p_item->m_uv[2];
-	v[3].m_v = p_item->m_uv[3];
+	float rhw = 1.0f / screen.m_z;
 	DWORD colour = p_item->m_colour;
+	// match-only: the original copies each uv word as an integer (one load, two stores, v[2] / v[1] / v[3]
+	// first); float spellings go through the x87. Probably integer-typed uv fields in the original structs.
+	*(DWORD*) &v[0].m_u = *(DWORD*) &v[2].m_u = *(DWORD*) &p_item->m_uv[0];
+	*(DWORD*) &v[0].m_v = *(DWORD*) &v[1].m_v = *(DWORD*) &p_item->m_uv[1];
+	*(DWORD*) &v[1].m_u = *(DWORD*) &v[3].m_u = *(DWORD*) &p_item->m_uv[2];
+	*(DWORD*) &v[2].m_v = *(DWORD*) &v[3].m_v = *(DWORD*) &p_item->m_uv[3];
 	for (sBatchVertex* p = &v[3]; p >= v; p--) {
 		p->m_colour = colour;
-		p->m_z = z;
-		p->m_rhw = bottom;
+		p->m_z = screen.m_z;
+		p->m_rhw = rhw;
 	}
 }
 
