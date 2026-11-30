@@ -860,16 +860,17 @@ def solve(f, addr, depth=2, kmax=3, show=8):
         moves = list(tgt[x]) != [x]
         print('     %+5d  %-6s %-40s [%s]' % (x, 'SPLIT' if len(tgt[x]) > 1 else 'MOVES' if moves else '', names[:40], txt[x]))
 
-    def score(seq):
+    def score(seq, interf=None, alias=None):
         objs = []
         for k, c in build_list(seq, sizes):
             o = dict(by[k])
             o['refs'] = c
             objs.append(o)
-        m = model(objs, f['interf'], f['fpo'], f['flags'], f['cur0'], f['bias'], f['align'])
+        m = model(objs, interf or f['interf'], f['fpo'], f['flags'], f['cur0'], f['bias'], f['align'])
         land = {}
         for r, x in cur.items():
-            land.setdefault(x, set()).add(m['off'].get(by[r]['idx']))
+            r2 = (alias or {}).get(r, r)
+            land.setdefault(x, set()).add(m['off'].get(by[r2]['idx']))
         good = sum(sum(tgt[x].get(y, 0) for y in ys) for x, ys in land.items())
         return good, m
     base, _ = score(seq0)
@@ -934,6 +935,24 @@ def solve(f, addr, depth=2, kmax=3, show=8):
                 g, m = score(apply(s1, e2))
                 if g > base:
                     res.append((g, nm1 + ' ' + nm2, m['frame']))
+    # MERGE what-if: two same-size objects that do not interfere written as ONE variable (union of references and
+    # interference; the walk keeps every reference where it was). FR-1: plain re-spellings rarely change counts,
+    # merges / splits of objects do (ilr1 0x4cf2b0, il_targets 0x44b3d0).
+    objs5 = [o for o in f['L'] if o['kind'] != 5]
+    for i1, a1 in enumerate(objs5):
+        for a2 in objs5[i1 + 1:]:
+            if a1['size'] != a2['size'] or a2['idx'] in f['interf'].get(a1['idx'], ()) or \
+                    a1['idx'] in f['interf'].get(a2['idx'], ()) or a1['all'] or a2['all']:
+                continue
+            seq = [a1['rec'] if r == a2['rec'] else r for r in seq0]
+            itf = dict((k, set(v)) for k, v in f['interf'].items())
+            u = itf.get(a1['idx'], set()) | itf.get(a2['idx'], set())
+            itf[a1['idx']] = u
+            for k in u:
+                itf.setdefault(k, set()).add(a1['idx'])
+            g, m = score(seq, itf, {a2['rec']: a1['rec']})
+            if g > base:
+                res.append((g, 'MERGE %s = %s' % (label(a1['rec']), label(a2['rec'])), m['frame']))
     res = sorted(set(res), key=lambda t: (-t[0], t[1].count(' '), t[1]))
     if not res:
         print('#   no change of <= %d references on %s object%s improves it (interference as measured: a new or merged '
@@ -942,6 +961,13 @@ def solve(f, addr, depth=2, kmax=3, show=8):
         return
     for g, nm, fr in res[:show]:
         print('  %3d/%d votes%s  <- %s' % (g, len(want), '' if fr == m0['frame'] else ' (frame 0x%x)' % fr, nm))
+    merges = [r for r in res if r[1].startswith('MERGE')]
+    if merges and merges[0] not in res[:show]:
+        print('#   best object merges (one variable for two non-interfering objects):')
+        for g, nm, fr in merges[:4]:
+            print('  %3d/%d votes%s  <- %s' % (g, len(want), '' if fr == m0['frame'] else ' (frame 0x%x)' % fr, nm))
+    if not merges:
+        print('#   no merge of two non-interfering same-size objects improves it')
 
 
 def main():
