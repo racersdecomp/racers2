@@ -713,6 +713,8 @@ int cDisplay::FUN_004dd9f0(const float* p_in, float* p_out)
 		m->FUN_004ddad0(m[5].m_m, m[1].m_m, m[2].m_m);
 		m->FUN_004ddad0(m[6].m_m, m[5].m_m, m[3].m_m);
 		m->FUN_004ddad0(m[7].m_m, m[6].m_m, m[4].m_m);
+		// match-only: stand-in for the matrix block's own "products valid" member (+0x24c = cDisplay +0x788);
+		// HEADER LANE: give the block at 0x53c a struct with that member.
 		*(int*) ((char*) m + 0x24c) = 1;
 	}
 	if (VTable0x064(p_in, p_out) > 0.0f && p_out[0] >= 0.0f && p_out[1] >= 0.0f && gpDisplayChars->m_width > p_out[0] && gpDisplayChars->m_height > p_out[1]) {
@@ -2046,8 +2048,15 @@ static __forceinline void FUN_inline_UpdateProducts(cDisplay* p_display)
 		m->FUN_004ddad0(m[5].m_m, m[1].m_m, m[2].m_m);
 		m->FUN_004ddad0(m[6].m_m, m[5].m_m, m[3].m_m);
 		m->FUN_004ddad0(m[7].m_m, m[6].m_m, m[4].m_m);
-		p_display->m_unk0x788 = 1;
+		// match-only: stand-in for the matrix block's own "products valid" member (+0x24c = cDisplay +0x788);
+		// HEADER LANE: give the block at 0x53c a struct with that member.
+		*(int*) ((char*) m + 0x24c) = 1;
 	}
+}
+
+static inline void FUN_inline_SetIndexBuffer(IDirect3DDevice8* p_device, sD3DIndexBuffer* p_indices)
+{
+	p_device->SetIndices((IDirect3DIndexBuffer8*) p_indices->VTable0x18(), 0);
 }
 
 // FUNCTION: LEGORACERS2 0x4e0560
@@ -2098,7 +2107,7 @@ void cDisplay::VTable0x124(int p_mode)
 		int stride = source->VTable0x2c();
 		int buffer = source->VTable0x24();
 		FUN_004e0d40(buffer, stride, fvf);
-		m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ef0->VTable0x18(), 0);
+		FUN_inline_SetIndexBuffer(m_device, m_unk0xc7ef0);
 		FUN_004e1e60(-1);
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
 		SetRenderState(D3DRS_LIGHTING, 0);
@@ -2133,16 +2142,14 @@ void cDisplay::VTable0x124(int p_mode)
 		SetRenderState(D3DRS_LIGHTING, 0);
 		FUN_004e0d40((int) m_unk0xc7ef8, 0x20, 0x1c4);
 		FUN_inline_UpdateProducts(this);
-		m_device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7efc->VTable0x18(), 0);
+		FUN_inline_SetIndexBuffer(m_device, m_unk0xc7efc);
 		m_unk0xc7ef8->Lock(0, 0x10000, &m_unk0xc7f00, D3DLOCK_DISCARD | D3DLOCK_NOSYSLOCK);
 		break;
 	case 6:
 		FUN_004df760();
 		m_unk0xc7ef8->Unlock();
 		SetRenderState(D3DRS_LIGHTING, 1);
-		// match-only: the original spells this as the ternary too (neg/sbb), but the ternary is smaller and frees
-		// enough inline budget that this case's SetRenderState(LIGHTING) above gets inlined (b122: 85.76 vs 73.93).
-		SetRenderState(D3DRS_CULLMODE, 3 - (m_unk0x80c != 0));
+		SetRenderState(D3DRS_CULLMODE, m_unk0x80c != 0 ? D3DCULL_CW : D3DCULL_CCW);
 		break;
 	case 7:
 		SetRenderState(D3DRS_SPECULARENABLE, 0);
