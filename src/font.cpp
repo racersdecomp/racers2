@@ -270,9 +270,9 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	int lastRow = image.m_height - bottom - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
-	sFontGlyph* glyph = m_glyphs;
+	sFontGlyph* glyph;
 
-	for (n = 0; n < m_numGlyphs; n++) {
+	for (n = 0, glyph = m_glyphs; n < m_numGlyphs; n++, glyph++) {
 		// Indexed: the original's column offset is VC6's strength-reduced n * cell width * bytes (LS1).
 		src = image.m_data + n * p_cellWidth * bytes;
 		int first = FontScanCRef(surf.m_bpp & 0xff, src, 1, p_cellWidth - 1, image.m_width, image.m_height - 1);
@@ -318,7 +318,6 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		glyph->m_h = (float) h2;
 		cursorX += cellW;
 		numGlyphs++;
-		glyph++;
 	}
 
 	if (cursorX > 0 || cursorY > 0) {
