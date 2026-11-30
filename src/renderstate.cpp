@@ -438,25 +438,29 @@ int sRenderPass::FUN_004e2160(sTexSet* p_tex)
 	}
 
 	// Two explicit walking pointers beside the counter, as the original has them (an indexed loop makes VC6 keep
-	// one walker plus `this - cache`, which moved `this`, the stage and the entry to other registers).
+	// one walker plus `this - cache`, which moved `this`, the stage and the entry to other registers). The
+	// pointers are set up after the stage test (the original tests the stage first): an if + do-while.
 	int stage = m_maxIndex;
-	int* slot =&m_unk0x00[stage];
-	int* cache = (int*) &g_display.m_stageTextures[stage];
-	for (; stage >= 0; stage--, slot--, cache--) {
-		if (*slot != -1) {
-			sTexEntry* entry = FUN_inline_FindEntry(p_tex, *slot);
-			unsigned int texcoord = (((int) entry->m_flags6 & 0xfffffff0U) << 12) | ((int) entry->m_flags6 & 0xf);
-			int texture = g_display.m_unk0x22cdc[entry->m_index];
-			if (*cache != texture) {
-				*cache = texture;
-				g_display.m_device->SetTexture(stage, g_display.m_textures[texture].m_d3dTextures[1]);
-			}
+	if (stage >= 0) {
+		int* slot = &m_unk0x00[stage];
+		int* cache = (int*) &g_display.m_stageTextures[stage];
+		do {
+			if (*slot != -1) {
+				sTexEntry* entry = FUN_inline_FindEntry(p_tex, *slot);
+				unsigned int texcoord = (((int) entry->m_flags6 & 0xfffffff0U) << 12) | ((int) entry->m_flags6 & 0xf);
+				int texture = g_display.m_unk0x22cdc[entry->m_index];
+				if (*cache != texture) {
+					*cache = texture;
+					g_display.m_device->SetTexture(stage, g_display.m_textures[texture].m_d3dTextures[1]);
+				}
 
-			g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xd, DISPLAY_ADDRESS_MODES[entry->m_flags7 & 5]);
-			g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xe, DISPLAY_ADDRESS_MODES[entry->m_flags7 & 10]);
-			g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xb, texcoord);
-			g_display.FUN_004dfb60((sTextureRef*) entry, stage);
-		}
+				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xd, DISPLAY_ADDRESS_MODES[entry->m_flags7 & 5]);
+				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xe, DISPLAY_ADDRESS_MODES[entry->m_flags7 & 10]);
+				g_display.SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE) 0xb, texcoord);
+				g_display.FUN_004dfb60((sTextureRef*) entry, stage);
+			}
+			stage--, slot--, cache--;
+		} while (stage >= 0);
 	}
 
 	return m_unk0x2c;
