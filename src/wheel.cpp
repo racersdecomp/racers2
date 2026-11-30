@@ -264,8 +264,9 @@ int cWheel::VTable0x20()
 		if (slip < 0.25f) {
 			limit = (slip * 4.0f) * limit;
 		}
-		limit = limit / slip;
-		sideForce.FUN_inline_Set(limit * rel.m_x, rel.m_y * limit, rel.m_z * limit);
+		sideForce.m_x = (limit = limit / slip) * rel.m_x;
+		sideForce.m_y = rel.m_y * limit;
+		sideForce.m_z = rel.m_z * limit;
 		torque = -(spinAxis.FUN_inline_Dot(sideForce) * m_unk0x21c);
 	}
 
