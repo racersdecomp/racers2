@@ -322,22 +322,23 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 		}
 
 		// The edges with more than two faces are written out once per face.
-		int outEdges = 0;
+		// The retry counter is reused for the output edge count (one variable in the original: ilsolve E1 merge).
+		retry = 0;
 		for (i = 0; i < numEdges; i++) {
 			if (edges[i].m_count > 2) {
-				outEdges += edges[i].m_count;
+				retry += edges[i].m_count;
 			}
 			else {
-				outEdges++;
+				retry++;
 			}
 		}
 
 		sShadowInfo* shadow = m_shadow; // A4: the object is loaded before the GetMemory call
 		shadow->m_unk0x04 = (char*) cMemorySystem::GetMemorySys()->GetMemory(kept * 12, "Shadow face info");
 		Vector* outFace = (Vector*) m_shadow->m_unk0x04;
-		m_shadow->m_unk0x00 = (char*) cMemorySystem::GetMemorySys()->GetMemory(outEdges * 0x24, "Shadow edge info");
+		m_shadow->m_unk0x00 = (char*) cMemorySystem::GetMemorySys()->GetMemory(retry * 0x24, "Shadow edge info");
 		sShadowOutEdge* out = (sShadowOutEdge*) m_shadow->m_unk0x00;
-		m_shadow->m_unk0x08 = outEdges;
+		m_shadow->m_unk0x08 = retry;
 		m_shadow->m_unk0x0c = kept;
 		for (i = 0; i < kept; i++) {
 			*outFace = faces[i].m_normal;
