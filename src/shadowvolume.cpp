@@ -225,13 +225,13 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 			// Collect the edges: one entry per vertex pair with the faces that use it.
 			for (i = 0; i < numFaces; i++) {
 				if (faces[i].m_flag != 0) {
-					for (k = 0; k < 3; k++) {
-						int next = (k + 1) % 3;
+					for (int c = 0; c < 3; c++) {
+						int next = (c + 1) % 3;
 						for (j = 0; j < numEdges; j++) {
-							if (((edges[j].m_v[0] == faces[i].m_idx[k] && edges[j].m_v[1] == faces[i].m_idx[next])
-									|| (edges[j].m_v[0] == faces[i].m_idx[next] && edges[j].m_v[1] == faces[i].m_idx[k]))
+							if (((edges[j].m_v[0] == faces[i].m_idx[c] && edges[j].m_v[1] == faces[i].m_idx[next])
+									|| (edges[j].m_v[0] == faces[i].m_idx[next] && edges[j].m_v[1] == faces[i].m_idx[c]))
 								&& edges[j].m_count < 8) {
-								edges[j].m_flips[edges[j].m_count] = edges[j].m_v[0] != faces[i].m_idx[k];
+								edges[j].m_flips[edges[j].m_count] = edges[j].m_v[0] != faces[i].m_idx[c];
 								edges[j].m_faces[edges[j].m_count] = (short) i;
 								edges[j].m_count++;
 								break;
@@ -240,7 +240,7 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 
 						if (j == numEdges) {
 							edges[numEdges].m_flips[0] = 0;
-							edges[numEdges].m_v[0] = faces[i].m_idx[k];
+							edges[numEdges].m_v[0] = faces[i].m_idx[c];
 							edges[numEdges++].m_v[1] = faces[i].m_idx[next];
 							edges[numEdges - 1].m_faces[0] = (short) i;
 							edges[numEdges - 1].m_count = 1;
