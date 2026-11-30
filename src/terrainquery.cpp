@@ -215,6 +215,7 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 		return 0;
 	}
 
+	float ny0 = n.m_y; // b329: the plane height dot reads its own copy of n.m_y (IL target deep11)
 	*p_a = pos;
 	// match-only: the original adds a zero it stored as a dword ONCE (`mov [esp+0x1c],0`) and loads
 	// for both x and z (`fld [esp+0x1c]; fadd [edi]`); every natural 0.0f form is folded away
@@ -223,7 +224,7 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 	*(int*) &zero = 0;
 	*p_a += sVec3C(
 		zero,
-		((n.m_y * verts[0].m_y + n.m_z * verts[0].m_z) + n.m_x * verts[0].m_x
+		((ny0 * verts[0].m_y + n.m_z * verts[0].m_z) + n.m_x * verts[0].m_x
 		 - ((pos.m_y * n.m_y + n.m_z * pos.m_z) + n.m_x * pos.m_x))
 			/ (float) ny,
 		zero

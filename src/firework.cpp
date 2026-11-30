@@ -195,7 +195,8 @@ int cFireWork::VTable0x04()
 	vel.m_y = 0.0f;
 	vel.m_z = (r2 - 1.0f) * 0.3f - 0.15f;
 
-	switch (m_state) {
+	int state = m_state;
+	switch (state) {
 	case 1:
 		if (m_delay > 0.0f) {
 			m_delay -= g_unk0x5790d4;
@@ -290,8 +291,8 @@ int cFireWork::VTable0x04()
 						dir.FUN_004a4c80();
 						*(sColour*) &(*slot)->m_blue = colour;
 						(*slot)->m_pos = m_rocketPos;
+						(*slot)->m_vel = dir;
 						slot++;
-						slot[-1]->m_vel = dir;
 						slot[-1]->m_delay = (r - 1.0f) * 2.0f;
 						slot[-1]->m_state = 1;
 						slot[-1]->m_size = 0.5f;

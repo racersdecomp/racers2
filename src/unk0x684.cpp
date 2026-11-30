@@ -58,10 +58,8 @@ void cEffectCameraShaker::Update(float p_time)
 		if (kart) {
 			sUnk0x684Car* car = kart->m_unk0xa8;
 			if (car) {
-				Vector sum;
-				sum.m_x = 0.0f;
-				sum.m_y = 0.0f;
-				sum.m_z = 0.0f;
+				// zeroed by the constructor: sum's pieces are numbered at the add below, after push's (X16)
+				sVec3C sum(0.0f, 0.0f, 0.0f);
 				for (int j = 0; j < m_count; j++) {
 					sUnk0x684Item* item = &m_items[j];
 					Vector push;
@@ -88,9 +86,9 @@ void cEffectCameraShaker::Update(float p_time)
 						push *= s;
 					}
 
-					sum.m_x = sum.m_x + push.m_x;
-					sum.m_y = sum.m_y + push.m_y;
-					sum.m_z = sum.m_z + push.m_z;
+					sum.m_x = push.m_x + sum.m_x;
+					sum.m_y = push.m_y + sum.m_y;
+					sum.m_z = push.m_z + sum.m_z;
 
 					// Rumble on the first frame of an entry.
 					if (kart->m_unk0x68 == 1) {
