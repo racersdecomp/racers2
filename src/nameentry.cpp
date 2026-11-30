@@ -123,15 +123,14 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 		m_rows = rows;
 		j = length / rows;
 		int acc = 0;
-		int row = 0;
+		int row;
 		int remainder = length - rows * j;
 		float startX = p_pos->m_x - k_unk0x53041c * g_unk0x5619e8.m_x;
 		pos.m_y = k_unk0x5303e0 + p_pos->m_y;
 		int skip = (10 - j) >> 1;
 		const wchar_t* letter = letters;
-		int index;
 
-		for (index = 0; index < 40; index += 10) {
+		for (row = 0; row < 4; row++) {
 			pos.m_x = startX;
 			if (j & 1) {
 				pos.m_x = g_unk0x5619e8.m_x * 0.5f + startX;
@@ -150,22 +149,21 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 				if (col >= skip && col < skip + length) {
 					wchar_t text[2];
 					text[0] = *letter;
+					m_grid[row][col] = text[0];
 					letter++;
-					m_grid[0][index + col] = text[0];
 					text[1] = 0;
-					m_keys[0][index + col]->SetPosition(&pos, -1);
-					m_keys[0][index + col]->FUN_004b3980(text, 1, 0);
+					m_keys[row][col]->SetPosition(&pos, -1);
+					m_keys[row][col]->FUN_004b3980(text, 1, 0);
 				}
 				else {
-					m_grid[0][index + col] = 0;
-					m_keys[0][index + col]->FUN_004b3b10(-1, 0, 0);
+					m_grid[row][col] = 0;
+					m_keys[row][col]->FUN_004b3b10(-1, 0, 0);
 				}
 				pos.m_x = pos.m_x + g_unk0x5619e8.m_x;
 			}
 			if (row < m_rows - 1) {
 				pos.m_y = pos.m_y + g_unk0x5619e8.m_y;
 			}
-			row++;
 		}
 
 		pos.m_y = pos.m_y + g_unk0x5619e8.m_y;
@@ -195,7 +193,8 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 			}
 		}
 
-		pos.m_y = pos.m_y + k_unk0x5303e4;
+		float y = pos.m_y;		// match-only: ilsolve E3 name (b351), schedules the add after the loads
+		pos.m_y = y + k_unk0x5303e4;
 		pos.m_x = p_pos->m_x;
 		m_sprites[0]->SetPosition(&pos);
 		m_sprites[0]->SetSize(&g_unk0x5619e0);

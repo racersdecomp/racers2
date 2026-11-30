@@ -322,8 +322,8 @@ int cWeaponNemesis::VTable0x18(float p_time)
 		m_unk0x1bc = p_time * 2.6f + m_unk0x1bc;
 		m_unk0x1ac = p_time * 15.0f + m_unk0x1ac;
 		if (m_unk0x1ac > 1.0f) {
-			m_unk0x1b0++;
 			m_unk0x1ac = m_unk0x1ac - 1.0f;
+			m_unk0x1b0++;
 			if (m_unk0x1b0 > 15) {
 				m_unk0x1b0 = 0;
 			}
@@ -413,7 +413,8 @@ int cWeaponNemesis::VTable0x18(float p_time)
 		float lo = -s;
 		Vector pos = m_unk0x198;
 		pos.m_x = FUN_inline_TorRange(GetRandomWrapper(), lo, s) + pos.m_x;
-		pos.m_y = FUN_inline_TorRange(GetRandomWrapper(), 0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
+		cRandom* rnd = GetRandomWrapper(); // b330: the call object re-read through a named local
+		pos.m_y = FUN_inline_TorRange(rnd, 0.0f, m_unk0x1a4 * 1.5f) + pos.m_y;
 		// match-only: -s here, lo above: the original copies lo's slot into the z call's parameter (inventory)
 		pos.m_z = FUN_inline_TorRange(GetRandomWrapper(), -s, s) + pos.m_z;
 		TorField<cTorParticles*>(g_unk0x55449c, 0x58)->FUN_004706d0(&pos, m_unk0x1a4 * 1.5f, 0xffff9030);
