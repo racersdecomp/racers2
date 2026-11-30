@@ -830,8 +830,9 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 				goto done; // match-only: the original's empty-list exit shares the final return block
 			}
 			value = 0;
+			sOcclusionRow** list = (sOcclusionRow**) m_visibleList;
 			for (int i = 0; i < count; i++) {
-				unsigned int bits = FUN_inline_RowBits(&((sOcclusionRow**) m_visibleList)[i][level], x, p_y, level);
+				unsigned int bits = FUN_inline_RowBits(&list[i][level], x, p_y, level);
 				if (bits == 0) {
 					return state;
 				}
@@ -1302,28 +1303,45 @@ void cOcclusionDeterminer::GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, i
 
 // Tests p_point against the four edges of a quad of m_vbB and the quad's plane (inside = 1).
 // Four written-out edge tests with the inline operator-= (0x43d230), cross (0x4d5be0) and dot (0x431ef0). The
-// original's inline budget (caller at the 1000 floor, charged sequentially) runs out at the third test: there it
-// calls the dot, and in the fourth test every -=, the cross and the dot. Ours inlines the third dot (with the
-// third dot called by hand plus the fourth -= through an inline_depth(0) helper the call pattern is exact, but
-// it scores 56.8 against 65.1: register residue, notes/workers/b121.md).
+// original's inline budget (caller ~530 IL, budget ~1060, charged sequentially) runs out at the third test: there
+// it calls the dot, and in the fourth test every -=, the cross and the dot. With plain Vector* vertex pointers
+// the budget cut falls exactly there (fx24, measured with tools/inlprobe.py); the two dots that the original
+// calls are written as calls because our dot is an inline twin (the real 0x431ef0 is out of line in hud.cpp).
+// The quad index is the parameter shifted in place and post-incremented per vertex (`shl edx, 2` / `inc edx`).
 
 // Position of vertex p_index of a source vertex buffer.
-inline sOccVec* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
+inline Vector* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
 {
-	return (sOccVec*) (p_vb->m_stride * p_index + p_vb->m_data + p_vb->m_posOffset);
+	return (Vector*) (p_vb->m_stride * p_index + p_vb->m_data + p_vb->m_posOffset);
+}
+
+// match-only (fx30): component reads through inline accessors. Each accessor read is a float value passed through an
+// inline unchanged, which adds one x87 pseudo entry (0x162) to c2's scheduling list without emitting code. Test 3 of
+// 0x4d5720 needs exactly that many extra entries before the dot's `lea edx`: its block then fills the 81-entry
+// scheduling window right after the `lea edx`, so the dot's `push edx` / `lea ecx` start the next window and stay glued
+// to the call (vc6_scheduling.md 8.2 / 8.4 window cut). Five accessor reads (all but a.y) = the original; six = one too
+// many (the `lea edx` moves too). The bytes equal sVec3Cross::FUN_004d5be0's inline expansion.
+inline float FUN_inline_VecX(const Vector* p_v) { return p_v->m_x; }
+inline float FUN_inline_VecY(const Vector* p_v) { return p_v->m_y; }
+inline float FUN_inline_VecZ(const Vector* p_v) { return p_v->m_z; }
+
+inline void FUN_inline_CrossByAccessors(Vector* p_out, const Vector* p_a, const Vector* p_b)
+{
+	float x = p_a->m_y * FUN_inline_VecZ(p_b) - FUN_inline_VecY(p_b) * FUN_inline_VecZ(p_a);
+	float y = FUN_inline_VecX(p_b) * FUN_inline_VecZ(p_a) - FUN_inline_VecX(p_a) * FUN_inline_VecZ(p_b);
+	p_out->m_z = FUN_inline_VecX(p_a) * FUN_inline_VecY(p_b) - FUN_inline_VecX(p_b) * p_a->m_y;
+	p_out->m_x = x;
+	p_out->m_y = y;
 }
 
 // FUNCTION: LEGORACERS2 0x4d5720
 int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 {
-	int index = p_quad * 4;
-	sOccVec* v0 = FUN_inline_VertexPos(m_vbB, index);
-	index++;
-	sOccVec* v1 = FUN_inline_VertexPos(m_vbB, index);
-	index++;
-	sOccVec* v2 = FUN_inline_VertexPos(m_vbB, index);
-	index++;
-	sOccVec* v3 = FUN_inline_VertexPos(m_vbB, index);
+	p_quad <<= 2;
+	Vector* v0 = FUN_inline_VertexPos(m_vbB, p_quad++);
+	Vector* v1 = FUN_inline_VertexPos(m_vbB, p_quad++);
+	Vector* v2 = FUN_inline_VertexPos(m_vbB, p_quad++);
+	Vector* v3 = FUN_inline_VertexPos(m_vbB, p_quad);
 	Vector* point = (Vector*) p_point;
 
 	Vector origin;
@@ -1361,8 +1379,9 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	b -= origin;
 	d = *point;
 	d -= origin;
-	n.FUN_004d5be0(&b, &a);
-	if (n.FUN_inline_Dot(d) >= 0.0f) {
+	FUN_inline_CrossByAccessors(&n, &b, &a); // match-only: see FUN_inline_CrossByAccessors
+	// match-only: the budget-cut call of the dot, written by hand (the inline twin cannot be cut into it)
+	if (n.FUN_00431ef0(d) >= 0.0f) {
 		return 0;
 	}
 	origin = *v2;
@@ -1383,8 +1402,8 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 // FUNCTION: LEGORACERS2 0x4d5be0
 inline sVec3Cross* sVec3Cross::FUN_004d5be0(const Vector* p_a, const Vector* p_b)
 {
-	const Vector* b = p_b; // match-only: the first terms of x and y read p_b itself, the rest the copy (IL paramcopy+dupread, il2, deep19)
-	float x = p_b->m_z * p_a->m_y - b->m_y * p_a->m_z;
+	const Vector* b = p_b;
+	float x = p_a->m_y * p_b->m_z - b->m_y * p_a->m_z;
 	float y = p_b->m_x * p_a->m_z - p_a->m_x * b->m_z;
 	m_z = p_a->m_x * b->m_y - b->m_x * p_a->m_y;
 	m_x = x;

@@ -182,6 +182,14 @@ static inline void FUN_inline_InitPoolCalled(sFxPool* p_pool, void* p_data, int 
 }
 #pragma inline_depth()
 
+// The boulder's host object, read through an inline accessor at every use in the boulder loop and the tail: each
+// read is one more inline candidate site after the pools, which moves the pools' nested inline shares (I7; fx33:
+// 75.02 -> 75.52; 3 more such sites flip the global register knot, see notes/workers/fx33.md).
+static inline cBoulderObject* FUN_inline_Host(cExplosionSmokingDebris* p_item)
+{
+	return p_item->m_host;
+}
+
 // FUNCTION: LEGORACERS2 0x473250
 void cExplosionManager::Initialise()
 {
@@ -233,20 +241,20 @@ void cExplosionManager::Initialise()
 			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(i);
 			sprintf(ExplosionObjectGM.m_head.m_name.m_name, "Explosion Boulder %d", i);
 			item->m_host = new cBoulderObject(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
-			item->m_host->InitialiseObject();
-			unsigned int& flags = item->m_host->m_flags;
+			FUN_inline_Host(item)->InitialiseObject();
+			unsigned int& flags = FUN_inline_Host(item)->m_flags;
 			flags = flags | 0x400000;
 			item->ToggleDebrisObject(0);
 
 			sInitSoundEffect sound(ExplosionObjectGM.m_head.m_name, SoundName, SoundFileName);
-			sm->VTable0x34((sSoundDesc*) &sound, item->m_host, 0);
-			item->m_sound = sm->VTable0x44(item->m_host, &SoundName);
+			sm->VTable0x34((sSoundDesc*) &sound, FUN_inline_Host(item), 0);
+			item->m_sound = sm->VTable0x44(FUN_inline_Host(item), &SoundName);
 			item->m_sound->VTable0x08(0x180);
 			item->m_sound->VTable0x2c(150.0f, 250.0f);
 		}
 
 		cExplosionSmokingDebris* first = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(0);
-		m_unk0xc8 = first->m_host->m_unk0x48->m_unk0x08;
+		m_unk0xc8 = FUN_inline_Host(first)->m_unk0x48->m_unk0x08;
 	}
 	else {
 		// Already built: shut every client down again and clear the active list.

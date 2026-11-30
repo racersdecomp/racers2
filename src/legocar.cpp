@@ -292,8 +292,9 @@ void cLegoCar::InitialiseObject()
 			s_desc.m_unk0x120 = 0.6f;
 			s_desc.m_unk0x114 = 0.45f;
 			s_desc.m_head.m_head.m_name = String24("Car x Wheel x");
+			int digit = FUN_inline_At<int>(m_unk0x1bc, 0x58) + '0';
+			s_desc.m_head.m_head.m_name.m_name[4] = (char) digit;
 			s_desc.m_head.m_head.m_name.m_name[0xc] = (char) i + '0';
-			s_desc.m_head.m_head.m_name.m_name[4] = (char) FUN_inline_At<int>(m_unk0x1bc, 0x58) + '0';
 			s_desc.m_head.m_model = g_wheelModels[*FUN_inline_At<int*>(gpRaceData, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c)];
 			m_wheels[i] = new cLegoWheel((sObjectDesc*) &s_desc);
 			if (*m_unk0x1d0 != 0 && *m_unk0x1d0 <= 8) {
@@ -460,7 +461,7 @@ void cLegoCar::InitialiseObject()
 	sLcQuatC rot(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f);
 	body->SetPos(&origin);
 	body->SetRot(&rot);
-	body->m_unk0x9c = FUN_inline_At<int>(m_unk0x1bc, 0x60); // match-only: orig stores through this (+0xf4) yet reloads m_unk0x1bc
+	FUN_inline_BodyOf(this)->m_unk0x9c = FUN_inline_At<int>(m_unk0x1bc, 0x60);
 	int* t = FUN_inline_At<int*>(gpRaceData, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
 	FUN_inline_At<float>(this, 0x224) = 0.3f;
 	m_unk0x1d0 = t;
