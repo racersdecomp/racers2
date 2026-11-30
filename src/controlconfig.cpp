@@ -48,6 +48,8 @@ sMenuString JoypadLookupTable[16] = {
 	sMenuString(0, 0x23c)
 };
 
+// Named after JoypadLookupTable; the name (D10 bucket 0x320, after DOUBLE_PI 0x2bb) also gives the
+// original .bss order: DOUBLE_PI right after g_keyMapsTable, this table last (0x4155b0 loop end).
 // GLOBAL: LEGORACERS2 0x55ed50
 sMenuString KeyboardLookupTable[256] = {
 	sMenuString(g_unk0x553888, -1),
