@@ -49,9 +49,9 @@ void cEffectWind::Update()
 		Vector r;
 		r.m_x = GetRandomWrapper()->m_float1.FUN_inline_Next();
 		r.m_y = GetRandomWrapper()->m_float1.FUN_inline_Next();
-		r.m_z = GetRandomWrapper()->m_float1.FUN_inline_Next();
 		Vector g;
 		float gx = FUN_inline_WindSym(r.m_x, range + range);
+		r.m_z = GetRandomWrapper()->m_float1.FUN_inline_Next();
 		g.m_x = gx;
 		g.m_y = FUN_inline_WindSym(r.m_y, range);
 		g.m_z = FUN_inline_WindSym(r.m_z, wide);
