@@ -484,7 +484,8 @@ int cSecondaryManager::VTable0x18(float p_time)
 		break;
 	}
 	case 7: {
-		int answer = m_unk0x6c->Update(p_time, m_unk0x78);
+		cGfScreen6c* screen = m_unk0x6c;
+		int answer = screen->Update(p_time, m_unk0x78);
 		if (answer == 1) {
 			m_unk0x6c->End();
 			if (((sGfRace*) gpRaceData)->m_unk0x04) {
