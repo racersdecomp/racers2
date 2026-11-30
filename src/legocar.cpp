@@ -461,7 +461,7 @@ void cLegoCar::InitialiseObject()
 	sLcQuatC rot(sLcVec3C(0.0f, 0.0f, 0.0f), 1.0f);
 	body->SetPos(&origin);
 	body->SetRot(&rot);
-	body->m_unk0x9c = FUN_inline_At<int>(m_unk0x1bc, 0x60); // match-only: orig stores through this (+0xf4) yet reloads m_unk0x1bc
+	FUN_inline_BodyOf(this)->m_unk0x9c = FUN_inline_At<int>(m_unk0x1bc, 0x60);
 	int* t = FUN_inline_At<int*>(gpRaceData, FUN_inline_At<int>(m_unk0x1bc, 0x58) * 0x344 + 0x36c);
 	FUN_inline_At<float>(this, 0x224) = 0.3f;
 	m_unk0x1d0 = t;
