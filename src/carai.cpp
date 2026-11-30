@@ -625,7 +625,8 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		dot = -1.0f;
 	}
 	float steer = (float) sqrt(1.0f - dot);
-	matrix = m_unk0x58->m_body.VTable0x18();
+	body = &m_unk0x58->m_body;
+	matrix = body->VTable0x18();
 	axis.m_x = FUN_inline_MGet(matrix, 0, 0);
 	axis.m_y = FUN_inline_MGet(matrix, 1, 0);
 	axis.m_z = FUN_inline_MGet(matrix, 2, 0);
@@ -643,7 +644,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	if (side < 0.0f) {
 		steer = -steer;
 	}
-	if (node != 0 && m_unk0x2c8 == 1) {
+	if (m_unk0x2c8 == 1 && node != 0) {
 		axis = node->m_pos;
 		axis -= *m_unk0x58->m_body.VTable0x14();
 		matrix = m_unk0x58->m_body.VTable0x18();
@@ -685,7 +686,8 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 		}
 		m_unk0x30c = lat;
 		if (m_unk0x310 > 5.0f) {
-			m_unk0x2f8 = *m_unk0x58->m_body.VTable0x14();
+			body = &m_unk0x58->m_body;
+			m_unk0x2f8 = *body->VTable0x14();
 			m_unk0x310 = m_unk0x30c;
 		}
 		steer = steer - (m_unk0x310 - m_unk0x30c) * 0.6f;
