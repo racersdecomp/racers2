@@ -155,9 +155,10 @@ void cExplosionManager::ReinitialiseElements(int p_count, sFxPool* p_pool)
 
 // Fills a pool and starts every item. An inline helper in the original too (L3g): from pool 0x3c on its accessor
 // 0x473b30 is CALLED (nested share too small), while the boulder loop's direct accessor site is inlined again.
-// Initialise passes pools 1-4 through ONE pointer local `pool` (fx35: 78.75 -> 84.99), SD, Flash and IdleB directly
-// (fx39 / fx41: the original forms their `lea` after the `new`; IdleA's too, but without the local there a register
-// knot opens: 78.25). p_data is a cExplosionRenderer* as PS2 cExplosionList::pList.
+// Initialise passes the Fireball and BlastRing pools through ONE pointer local `pool` (fx35: 78.75 -> 84.99) and the
+// other five directly (fx44: HotFragments direct gives the original's `mov ecx,[stride]; imul ecx,esi` operand order,
+// 99.35 -> 99.67; IdleA direct puts its `lea` after the `new` as the original, -> 99.84; BlastRing direct 99.10).
+// p_data is a cExplosionRenderer* as PS2 cExplosionList::pList.
 static inline void FUN_inline_InitPool(sFxPool* p_pool, cFxClient* p_data, int p_stride, int p_count)
 {
 	p_pool->m_data = p_data;
@@ -240,14 +241,12 @@ void cExplosionManager::Initialise()
 		pool = &m_unk0x0c;
 		FUN_inline_InitPool(pool, new cExplosionFireball[0x20], 0x30, 0x20);
 
-		pool = &m_unk0x1c;
-		FUN_inline_InitPool(pool, new cExplosionHotFragments[8], 0xfcc, 8);
+		FUN_inline_InitPool(&m_unk0x1c, new cExplosionHotFragments[8], 0xfcc, 8);
 
 		pool = &m_unk0x2c;
 		FUN_inline_InitPool(pool, new cExplosionBlastRing[8], 0xac8, 8);
 
-		pool = &m_unk0x3c;
-		FUN_inline_InitPool(pool, new cFxIdleA[0x10], 8, 0x10);
+		FUN_inline_InitPool(&m_unk0x3c, new cFxIdleA[0x10], 8, 0x10);
 
 		FUN_inline_InitPool(&m_unk0x4c, new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
 
