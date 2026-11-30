@@ -538,15 +538,15 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 		int choice = -1;
 		result = 0;
 		int r = m_unk0x20c->VTable0x10(&choice, &rect);
-		int handled = 1;
+		int handled = 0;
 		if ((rect.m_pressed & 1) != 0 || r == 2) {
-			choice = 0;
 			m_unk0x210 = m_unk0x20c->m_selected;
+			choice = 0;
+			handled = 1;
 		} else if ((rect.m_pressed & 0x202) != 0) {
 			m_unk0x210 = 0;
 			choice = 1;
-		} else {
-			handled = 0;
+			handled = 1;
 		}
 		if (handled) {
 			m_unk0x20c->VTable0x0c();
@@ -555,13 +555,19 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 			m_unk0x214 = -1;
 			switch (mode) {
 			case 0:
-				result = (m_unk0x210 != 0) ? 5 : 0;
+				if (m_unk0x210 != 0) {
+					result = 5;
+				} else {
+					result = 0;
+				}
 				break;
 			case 1:
 				if (m_unk0x210 != 0) {
 					g_unk0x554484->StartLoadedAdventure();
 					FinishMenu(1);
 					m_unk0x1d8 = 4;
+				} else {
+					result = 0;
 				}
 				break;
 			case 2:
@@ -573,6 +579,8 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 					gpRaceData->m_unk0x14 = gpRaceData->m_value[0];
 					FinishMenu(1);
 					m_unk0x1d8 = 1;
+				} else {
+					result = 0;
 				}
 				break;
 			default:

@@ -1322,7 +1322,7 @@ void cCarAIObject::VTable0x60()
 	float dx = position.m_x - own->m_x;
 	Vector d = position;
 	d.m_x = dx;
-	d.m_y = d.m_y - own->m_y;
+	d.m_y = position.m_y - own->m_y;
 	d.m_z = d.m_z - own->m_z;
 	double lenSq = d.FUN_00431ef0(d);
 	if (radius < 100.0f && lenSq < radius * radius) {
