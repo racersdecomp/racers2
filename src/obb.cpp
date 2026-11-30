@@ -435,7 +435,7 @@ int scOBox::FUN_00505ae0(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* 
 	p_axes++;
 	p_depths++;
 
-	p_axes->FUN_inline_Cross(*b1, *a1);
+	p_axes->FUN_inline_Cross(B[1], *a1);
 	*p_depths = (((c10 * p_other->m_half.m_z) + (c12 * p_other->m_half.m_x)) + ((c21 * m_half.m_x) + (c01 * m_half.m_z))) -
 			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
 	if (*p_depths < 0.0f) {
