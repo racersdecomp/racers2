@@ -730,7 +730,6 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 	int chunkSize;
 	int i;
 	int bitmapIndex;
-	int n; // material id, later the index count (one variable for both, res5)
 
 	file->FUN_004a2290(&m_magic, 4, 1);
 	if (m_magic >= 0x314c444d) {
@@ -807,8 +806,8 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 			file->FUN_004a2290(&params, 0x1c, 1);
 			material.Convert(params);
 		}
-		n = g_renderer->FUN_004c0770(&material, 1);
-		m_resources.FUN_004a9830(i, n);
+		int id = g_renderer->FUN_004c0770(&material, 1);
+		m_resources.FUN_004a9830(i, id);
 	}
 
 	// Old-format files default the geometry tag; the default is the then-arm (ilsolve `else` edit, res13: 86.31 -> 86.50).
@@ -933,7 +932,7 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					cMemorySystem* mm = cMemorySystem::GetMemorySys();
 					header.m_data = mm->GetMemoryHigh(header.m_count * stride, "Temporary vertex buffer");
 					header.m_unk0x1c = 0;
-					file->FUN_004a2290(header.m_data, header.m_count * stride, 1);
+					file->FUN_004a2290(header.m_data, header.m_count * header.m_stride, 1);
 					unsigned int mask = mesh->m_layers.m_mask;
 					unsigned int format = g_renderer->VTable0x110(mask);
 					sModelVertexHeader* vh = &header;
@@ -972,26 +971,27 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					}
 				}
 				else {
+					int count;
 					file->FUN_004a2290(&type, 4, 1);
 					switch (type) {
 					case 0:
-						n = (unsigned short) mesh->m_unk0x00 * 3;
+						count = (unsigned short) mesh->m_unk0x00 * 3;
 						break;
 					case 1:
 					case 2:
-						n = (unsigned short) mesh->m_unk0x00 + 2;
+						count = (unsigned short) mesh->m_unk0x00 + 2;
 						break;
 					case 3:
-						n = (unsigned short) mesh->m_unk0x00 << 1;
+						count = (unsigned short) mesh->m_unk0x00 << 1;
 						break;
 					case 4:
-						n = (unsigned short) mesh->m_unk0x00 + 1;
+						count = (unsigned short) mesh->m_unk0x00 + 1;
 						break;
 					case 5:
-						n = (unsigned short) mesh->m_unk0x00;
+						count = (unsigned short) mesh->m_unk0x00;
 						break;
 					}
-					numIndices = n;
+					numIndices = count;
 				}
 
 				if (streamed == 1) {
