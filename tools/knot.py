@@ -848,22 +848,12 @@ def shift_search(W, pool, a, regs, lines, say=print):
                  k1=k1, k0=prev[-1] if prev else 1,
                  regions=[(regs[i][2], sum(bc.get(i, {}).values()), sum(nc.get(i, {}).values())) for i in ch],
                  trials=len(memo))
-        if lines:
-            e['lines'] = (lines.get(e['k0'], (0,))[0], lines.get(k2, (0,))[0])
-            e['window'] = [(k,) + tuple(lines[k]) for k in range(e['k0'], k2 + 1) if k in lines]
         events.append(e)
         D.append(['cursor', k2, e['value']])
         say('EVENT %d: cursor %d %d (%s instead of %s) = the original has %s before definition %d: %.2f -> %.2f '
             '(%+.2f, %d runs)' % (len(events), k2, e['value'], SCRATCH[e['value']], SCRATCH[e['natural']],
                                   STEP_TEXT[s], k2, cur, score, score - cur, len(memo)))
         say('   regions changed: %s' % (' '.join('%s(%d>%d)' % tuple(r) for r in e['regions']) or '-'))
-        if lines:
-            say('   window: definitions %d..%d, source lines %d..%d (the step is added / removed here; same score '
-                'for a shift at %d..%d)' % (e['k0'], k2, e['lines'][0], e['lines'][1], k1, k2))
-            for k, ln, il, path, reg in e['window']:
-                say('     K%-4d L%-5d %-5s %-4s %s%s' % (k, ln, path, reg, il,
-                                                         '   <- first pick that wants the shift' if k == k1 else ''))
-        say('   lever: ' + STEP_LEVER[s])
         cur, csites = score, sites
         if cur >= 100 - EPS or time.time() - t0 > a.max_seconds:
             break
@@ -882,17 +872,28 @@ def cmd_shift(a):
     regs = regions(W['addr'])
     n = len(W['mine']['cursor'])
     print('%s: %d definition picks' % (a.target, n), flush=True)
-    lines = {}
-    if not a.no_lines and n >= 2:
+    pool = Pool(unit, fn, a.jobs)
+    try:
+        base, cur, events = shift_search(W, pool, a, regs, None, say=lambda t: print(t, flush=True))
+    finally:
+        pool.close()
+    if events and not a.no_lines:
         lines = def_lines(unit, fn, os.environ.get('KNOT_SRC'))
         if len(lines) != n:
             print('   (reglog lists %d definitions, the saved set %d: source windows not shown)' % (len(lines), n))
             lines = {}
-    pool = Pool(unit, fn, a.jobs)
-    try:
-        base, cur, events = shift_search(W, pool, a, regs, lines, say=lambda t: print(t, flush=True))
-    finally:
-        pool.close()
+        for i, e in enumerate(events, 1):
+            if not lines:
+                break
+            e['lines'] = (lines.get(e['k0'], (0,))[0], lines.get(e['k'], (0,))[0])
+            e['window'] = [(k,) + tuple(lines[k]) for k in range(e['k0'], e['k'] + 1) if k in lines]
+            print('WINDOW %d (%s before definition %d): definitions %d..%d, source lines %d..%d; the step is added / '
+                  'removed here (same score for a shift at %d..%d)' % (i, STEP_TEXT[e['step']], e['k'], e['k0'], e['k'],
+                                                                       e['lines'][0], e['lines'][1], e['k1'], e['k']))
+            for k, ln, il, path, reg in e['window']:
+                print('     K%-4d L%-5d %-5s %-4s %s%s' % (k, ln, path, reg, il,
+                                                           '   <- first pick that wants the shift' if k == e['k1'] else ''))
+            print('   lever: ' + STEP_LEVER[e['step']])
     if base is None:
         print('SHIFT %s: base build not scored' % a.target)
         return 1
