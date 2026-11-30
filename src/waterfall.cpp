@@ -228,7 +228,8 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 		Matrix matrix;
 		matrix.FUN_004a4d30(&m_target->m_unk0x48->m_rot);
 		float bestLength = 0.0f;
-		Vector offset = m_target->m_unk0x48->m_pos;
+		cObject* target = m_target;
+		Vector offset = target->m_unk0x48->m_pos;
 		int count = vertices->VTable0x30();
 		m_numPoints = 0;
 		m_minY = 2147483648.0f;
@@ -369,11 +370,11 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 			max -= min;
 			max *= 0.5f;
 			Vector ext = max;
-			float hx = ext.m_x + 2.0f;
-			float hy = ext.m_y + 4.0f;
+			ext.m_x += 2.0f;
+			ext.m_y += 4.0f;
 			ext.m_z += 2.0f;
 			m_centre = min;
-			m_radius = sqrt((ext.m_y + 4.0f) * hy + (hx * hx + ext.m_z * ext.m_z)); // match-only: second hy read as the expression
+			m_radius = sqrt(ext.m_x * ext.m_x + ext.m_z * ext.m_z + ext.m_y * ext.m_y);
 			m_centre += max;
 			vertices->VTable0x08(0);
 		}
