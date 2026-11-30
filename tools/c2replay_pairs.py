@@ -47,6 +47,9 @@ def one_unit(unit, fns, sdir, outdir, top, deep, cap):
     import c2replay_il as IL
     import c2replay_mut as M
     d = C.set_dir(unit)
+    if not C.fresh(d, unit):    # the singles table was measured on this set: do not silently replace it
+        sys.exit('c2replay_pairs: saved set of %s is missing or stale: run c2replay_rows.py again' % unit)
+    C.ensure(unit, pin=True)
     sc = C.Score()
     u = IL.Unit(d)
     st = FO.sites(C, d)

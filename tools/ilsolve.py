@@ -3082,7 +3082,7 @@ class Solver:
             try:
                 if not have:
                     C.capture(unit, src, out=d, quiet=True)
-                elif not src and not os.environ.get('LR2_ILSOLVE_REUSE'):
+                elif not os.environ.get('LR2_ILSOLVE_REUSE') and not (src and C.fresh(d, unit, src)):
                     # tools30: a capture is one cl compile (~2 s) but the source may have changed since the set
                     # was written: recapture beside it; keep the old set (and the run caches keyed by its IL hash)
                     # when the IL is identical, else replace it
