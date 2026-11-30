@@ -1139,8 +1139,8 @@ void cExplosionScreenFlash::VTable0x08()
 		Vector* from = camera->pParticles.VTable0x14();
 		Vector delta = *from;
 		delta -= m_pos;
-		float length = delta.FUN_inline_LengthSq();
-		if (length > 0.01f) {
+		float length;
+		if ((length = delta.FUN_inline_LengthSq()) > 0.01f) {
 			length = (float) sqrt(length);
 		} else {
 			length = 0.0f;
