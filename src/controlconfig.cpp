@@ -48,8 +48,10 @@ sMenuString JoypadLookupTable[16] = {
 	sMenuString(0, 0x23c)
 };
 
+// Named after JoypadLookupTable; the name (D10 bucket 0x320, after DOUBLE_PI 0x2bb) also gives the
+// original .bss order: DOUBLE_PI right after g_keyMapsTable, this table last (0x4155b0 loop end).
 // GLOBAL: LEGORACERS2 0x55ed50
-sMenuString g_unk0x55ed50[256] = {
+sMenuString KeyboardLookupTable[256] = {
 	sMenuString(g_unk0x553888, -1),
 	sMenuString(0, 844),
 	sMenuString(g_unk0x553888, -1),
@@ -368,9 +370,16 @@ const wchar_t* cControllerConfig::FUN_00415570(sCtlConfig* p_config, int p_index
 }
 
 // The text of entry p_index of a key-name table: the entry's own text, or its localised string;
-// pad buttons of the pad type (3) get their number appended (in the shared buffer g_unk0x6ff400).
-static inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int p_type)
+// pad buttons of the pad type (3) get their number appended (in the function-local buffer
+// s_keyName). The function has external linkage (plain inline, not static): its static then lands
+// in the common block at the end of .bss (0x6ff400, right before cObjectList's frame timer guard),
+// like FUN_inline_GetFrameTimer's in objectlist.h.
+inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int p_type)
 {
+	// GLOBAL: LEGORACERS2 0x6ff400
+	// ?s_keyName@?1??FUN_inline_KeyName@@YAPAGPAUsMenuString@@HH@Z@4PAGA
+	static wchar_t s_keyName[0x80];
+
 	wchar_t* text = 0;
 	if (p_entry->m_id == -1) {
 		text = p_entry->m_text;
@@ -379,7 +388,7 @@ static inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int
 		g_unk0x679b70->GetString(p_entry->m_id, &text);
 		if ((p_entry->m_id == 0x23c || p_entry->m_id == 0x390) && p_type == 3 && p_index != -1) {
 			int number = p_index + 1;
-			wchar_t* dest = g_unk0x6ff400;
+			wchar_t* dest = s_keyName;
 			const wchar_t* src = text;
 			do {
 				*dest = *src;
@@ -395,7 +404,7 @@ static inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int
 			*dest = (wchar_t) (number % 10) + 0x30;
 			dest++;
 			*dest = 0;
-			text = g_unk0x6ff400;
+			text = s_keyName;
 		}
 	}
 	return text;
@@ -404,7 +413,7 @@ static inline wchar_t* FUN_inline_KeyName(sMenuString* p_entry, int p_index, int
 // FUNCTION: LEGORACERS2 0x4155b0
 const wchar_t* GetUnicodeStringFromMapping(eDeviceType p_type, sCtlPair* p_binding)
 {
-	sMenuString* table = (p_type == tJoystick) ? JoypadLookupTable : g_unk0x55ed50;
+	sMenuString* table = (p_type == tJoystick) ? JoypadLookupTable : KeyboardLookupTable;
 
 	int index = p_binding->m_value;
 	int kind = p_binding->m_kind;
@@ -557,7 +566,7 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 		sMenuString* table;
 		if (type == tKeyboard) {
 			count = 0x100;
-			table = g_unk0x55ed50;
+			table = KeyboardLookupTable;
 		}
 		else {
 			device = m_config.m_device;
@@ -1128,7 +1137,7 @@ float cControllerConfig::GetMaxButtonStringWidth()
 		}
 	}
 
-	sMenuString* keys = g_unk0x55ed50;
+	sMenuString* keys = KeyboardLookupTable;
 	if (keys != 0) {
 		for (i = 0; i < 256; i++) {
 			wchar_t* text = FUN_inline_KeyName(&keys[i], i, 0);
@@ -1200,5 +1209,3 @@ int cControllerConfig::FUN_00416aa0(int p_value, int p_kind, eDeviceType p_type)
 	return 0;
 }
 
-// GLOBAL: LEGORACERS2 0x6ff400
-wchar_t g_unk0x6ff400[0x80];

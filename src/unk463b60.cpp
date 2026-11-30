@@ -48,8 +48,10 @@ struct sCharLight : public sUnk0x570d88 {
 	}
 };
 
+// The name (D10 bucket 0x32d, after NoName 0x2ec) puts this array last in the unit's .bss as in the
+// original (it ends at 0x570e08 = carbuilderscreen's chassis table; 0x464aa0 loop end).
 // GLOBAL: LEGORACERS2 0x570d88
-static sCharLight g_unk0x570d88[2] = {
+static sCharLight s_characterLights[2] = {
 	sCharLight(sCharLightVec4(0.5f, 0.5f, 0.5f, 1.0f), sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f),
 		sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f), sVec3Init(1.0f, -1.0f, 0.0f)),
 	sCharLight(sCharLightVec4(0.7f, 0.7f, 0.7f, 1.0f), sCharLightVec4(1.0f, 1.0f, 1.0f, 1.0f),
@@ -547,9 +549,9 @@ void cCharacterBuilderManager::SetUpLights()
 	}
 	((cUnk0x429220*) m_unk0x272c)->m_ambient = g_unk0x570cf8;
 	((cUnk0x429220*) m_unk0x272c)->FUN_004bedb0();
-	sUnk0x570d88* l = g_unk0x570d88;
+	sUnk0x570d88* l = s_characterLights;
 	int i = 0;
-	for (; (int) &l->m_direction < (int) &g_unk0x570d88[2].m_direction; l++, i++) {
+	for (; (int) &l->m_direction < (int) &s_characterLights[2].m_direction; l++, i++) {
 		if (m_unk0x273c[i] == -1) {
 			m_unk0x273c[i] = FUN_inline_Unk554470()->GetDirectionalLight(&m_unk0x2734[i]);
 			l->m_direction.FUN_004a4c80();

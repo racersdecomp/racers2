@@ -137,7 +137,7 @@ void cGameManager::InitialiseInitRaceData()
 		}
 
 		FUN_00403380(sFileName(g_unk0x53ed7c[i]).m_name, (void*) &slot->m_unk0x20);
-		slot->m_unk0x320 = &g_unk0x570e08;
+		slot->m_unk0x320 = &ChassisTable;
 		slot->m_unk0x334 = 1;
 		slot->m_unk0x314 = FUN_inline_Vec3(0.0f, 0.1f, -0.4f);
 		slot->m_unk0x340 = 0;
