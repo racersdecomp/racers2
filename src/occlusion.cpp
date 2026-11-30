@@ -1314,6 +1314,25 @@ inline Vector* FUN_inline_VertexPos(cSourceVertexBuffer* p_vb, int p_index)
 	return (Vector*) (p_vb->m_stride * p_index + p_vb->m_data + p_vb->m_posOffset);
 }
 
+// match-only (fx30): component reads through inline accessors. Each accessor read is a float value passed through an
+// inline unchanged, which adds one x87 pseudo entry (0x162) to c2's scheduling list without emitting code. Test 3 of
+// 0x4d5720 needs exactly that many extra entries before the dot's `lea edx`: its block then fills the 81-entry
+// scheduling window right after the `lea edx`, so the dot's `push edx` / `lea ecx` start the next window and stay glued
+// to the call (vc6_scheduling.md 8.2 / 8.4 window cut). Five accessor reads (all but a.y) = the original; six = one too
+// many (the `lea edx` moves too). The bytes equal sVec3Cross::FUN_004d5be0's inline expansion.
+inline float FUN_inline_VecX(const Vector* p_v) { return p_v->m_x; }
+inline float FUN_inline_VecY(const Vector* p_v) { return p_v->m_y; }
+inline float FUN_inline_VecZ(const Vector* p_v) { return p_v->m_z; }
+
+inline void FUN_inline_CrossByAccessors(Vector* p_out, const Vector* p_a, const Vector* p_b)
+{
+	float x = p_a->m_y * FUN_inline_VecZ(p_b) - FUN_inline_VecY(p_b) * FUN_inline_VecZ(p_a);
+	float y = FUN_inline_VecX(p_b) * FUN_inline_VecZ(p_a) - FUN_inline_VecX(p_a) * FUN_inline_VecZ(p_b);
+	p_out->m_z = FUN_inline_VecX(p_a) * FUN_inline_VecY(p_b) - FUN_inline_VecX(p_b) * p_a->m_y;
+	p_out->m_x = x;
+	p_out->m_y = y;
+}
+
 // FUNCTION: LEGORACERS2 0x4d5720
 int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 {
@@ -1359,7 +1378,7 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	b -= origin;
 	d = *point;
 	d -= origin;
-	n.FUN_004d5be0(&b, &a);
+	FUN_inline_CrossByAccessors(&n, &b, &a); // match-only: see FUN_inline_CrossByAccessors
 	// match-only: the budget-cut call of the dot, written by hand (the inline twin cannot be cut into it)
 	if (n.FUN_00431ef0(d) >= 0.0f) {
 		return 0;
