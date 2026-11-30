@@ -1045,8 +1045,8 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	// The nine edge axes: the box's axes crossed with the triangle's edges. The edges are used through
 	// copies from here on (the original copies both into new slots before the first cross product).
 
-	FUN_inline_AbsRef(e01a2);
 	FUN_inline_AbsRef(e01a1);
+	FUN_inline_AbsRef(e01a2);
 	Vector f01;
 	Vector f02;
 	f01.m_x = e01x;
@@ -1060,8 +1060,8 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	}
 	p_out++;
 
-	FUN_inline_AbsRef(e02a2);
 	FUN_inline_AbsRef(e02a1);
+	FUN_inline_AbsRef(e02a2);
 	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f02, (e02a1 * p_box->m_half.m_z) + (e02a2 * p_box->m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
