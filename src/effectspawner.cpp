@@ -204,17 +204,11 @@ void cExplosionManager::Initialise()
 	char path[0x80];
 	sFxPool* pool;
 
-	// match-only (fx39): dead IL standing in for ~30 IL nodes of caller size not found yet (raises the inline budget;
-	// together with the helper's pad it gives the original's inline cut in all 7 pools, notes/workers/fx39.md).
+	// match-only (fx39/fx41): dead IL standing in for ~4 IL nodes of caller size not found yet (raises the inline
+	// budget; with the MaxElements sum below and the helper's pad it gives the original's inline cut in all 7 pools,
+	// notes/workers/fx41.md).
 	if (0) {
 		m_unk0xcc = 1000;
-		m_unk0xcc = 1001;
-		m_unk0xcc = 1002;
-		m_unk0xcc = 1003;
-		m_unk0xcc = 1004;
-		m_unk0xcc = 1005;
-		m_unk0xcc = 1006;
-		m_unk0xcc = 1007;
 	}
 	m_unk0xcc = 0;
 	if (m_unk0x00 == 0) {
@@ -224,7 +218,14 @@ void cExplosionManager::Initialise()
 			"game data\\common\\effects\\explosions\\models\\rock.md2");
 
 		m_unk0x08 = 0;
-		m_unk0x04 = 0x69;
+		// MaxElements is the sum of the pool sizes, one statement per pool (PS2: seven stores to +0x4; fx41).
+		m_unk0x04 = 0x20;
+		m_unk0x04 += 8;
+		m_unk0x04 += 8;
+		m_unk0x04 += 0x10;
+		m_unk0x04 += 0x20;
+		m_unk0x04 += 1;
+		m_unk0x04 += 8;
 		m_unk0x00 = new sFxActive[m_unk0x04];
 
 		pool = &m_unk0x0c;
