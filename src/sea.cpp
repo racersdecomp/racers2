@@ -229,8 +229,9 @@ void cSea::VTable0x34(int p_a)
 	m_unk0x25c = vb->VTable0x38(0) + vb->VTable0x3c();
 	m_unk0x244 = m_unk0x1c4->m_unk0x10;
 	if (shell) {
-		sSeaCell* cell = m_unk0x1b4;
-		for (int i = 0; i < m_unk0x1c8; i++, cell++) {
+		sSeaCell* cell;
+		int i;
+		for (i = 0, cell = m_unk0x1b4; i < m_unk0x1c8; i++, cell++) {
 			unsigned int hidden = 0xffffffff;
 			if (cell->m_flags & 0x20) {
 				for (int j = 0; j < 4; j++) {
@@ -247,8 +248,9 @@ void cSea::VTable0x34(int p_a)
 		}
 	}
 	else {
-		sSeaCell* cell = m_unk0x1b4;
-		for (int i = 0; i < m_unk0x1c8; i++, cell++) {
+		sSeaCell* cell;
+		int i;
+		for (i = 0, cell = m_unk0x1b4; i < m_unk0x1c8; i++, cell++) {
 			RenderGrid(cell);
 		}
 	}
