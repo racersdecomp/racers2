@@ -207,7 +207,8 @@ int cRaceManager::VTable0x18(float p_time)
 		if (gs->m_unk0x08 == 5 && (FUN_inline_RaceState(0)->m_flags & 4) != 0) {
 			float time = FUN_inline_RaceState(0)->m_unk0x40->m_unk0x6c;
 			sGameSettings* st = gpGameData;
-			sTableEntry* entry = st->FUN_inline_Records()->GetBestLapTime(gs->m_unk0x0c, gs->m_unk0x10);
+			int track = gs->m_unk0x10;
+			sTableEntry* entry = st->FUN_inline_Records()->GetBestLapTime(gs->m_unk0x0c, track);
 			float best = ((float*) entry)[5];
 			if (best < 0.0f || time < best) {
 				sTableEntry copy;
@@ -258,7 +259,8 @@ int cRaceManager::VTable0x18(float p_time)
 
 		m_state = 4;
 		SetCinematicsEnabled(1);
-		gpInputSystem->VTable0x00(0);
+		cControllerInputManager* input = gpInputSystem;
+		input->VTable0x00(0);
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			g_unk0x5543f8.SetHumanInputRecorded((cGmPlayerObj*) gpRaceData->m_players[i], 0);
 		}
