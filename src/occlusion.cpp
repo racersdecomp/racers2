@@ -400,10 +400,10 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 		}
 
 		int width = m_width;
-		int height = m_height;
 		m_unk0xb4 = m_rowsBase + m_width * m_height * m_numLevels;
 		m_unk0xb0 = m_unk0xb4;
 		m_log2Width = FUN_004a5df0(width);
+		int height = m_height;
 		for (i = 0; i < m_numLevels; i++) {
 			m_grid[i] = (cOcclusionGridInfo*) cMemorySystem::GetMemorySys()->GetMemory(height * width * 0x20, "Occlusion grid info");
 			width = width >> 1;
