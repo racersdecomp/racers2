@@ -165,9 +165,9 @@ void cBonusVortex::InitialiseObject()
 	}
 
 	// The outermost ring fades out.
-	for (i = 0; i < 16; i++) {
-		*(unsigned int*) &m_funnel[64 + i].m_v[3].m_colour = colAClear;
-		*(unsigned int*) &m_funnel[64 + i].m_v[2].m_colour = colAClear;
+	for (i = 64; i < 80; i++) {
+		*(unsigned int*) &m_funnel[i].m_v[3].m_colour = colAClear;
+		*(unsigned int*) &m_funnel[i].m_v[2].m_colour = colAClear;
 	}
 
 	sOilColour clear;
