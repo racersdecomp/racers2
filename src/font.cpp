@@ -198,7 +198,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	else {
 		int length = strlen(p_charset);
 		unsigned char index = 0;
-		for (i = 0; i < length; i++) {
+		for (i = 0; i < length; i++, index++) {
 			charmap[(unsigned char) p_charset[i]] = index;
 			char c = p_charset[i];
 			if (p_caseMode == 1) {
@@ -228,12 +228,10 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 					delta = -10;
 				}
 				else {
-					index++;
 					continue;
 				}
 				charmap[(unsigned char) (delta + c)] = index;
 			}
-			index++;
 		}
 	}
 
@@ -264,10 +262,11 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	unsigned char* bitmap = (unsigned char*) mm->GetMemoryHigh(TextureSize * TextureSize * bytes, "Temp Font Bitmap");
 	FUN_inline_FontMemSet(bitmap, 0, TextureSize * TextureSize * bytes);
 
-	surf.m_palette = image.m_palette;
-	surf.m_kind = image.m_kind;
-	surf.m_flags.m_unk0 = image.m_flags.m_unk0;
-	surf.m_bpp = image.m_bpp;
+	const sFontTga& img = image; // match-only: the format copy reads the image through a reference (fx40, +0.14)
+	surf.m_palette = img.m_palette;
+	surf.m_kind = img.m_kind;
+	surf.m_flags.m_unk0 = img.m_flags.m_unk0;
+	surf.m_bpp = img.m_bpp;
 	surf.m_data = bitmap;
 	surf.m_width = (short) TextureSize;
 	surf.m_height = (short) TextureSize;
@@ -276,8 +275,10 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 
 	unsigned char* src = image.m_data;
 	int top = FontScanStrip(surf, src, image.m_width, image.m_height - 1, 1, image.m_width);
-	int bottom = FontScanStrip(surf, src + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
-	int lastRow = image.m_height - bottom - 1;
+	// match-only (fx40): one variable holds the bottom scan and later the glyph width (ilsolve merge, +0.85:
+	// the shared symbol's ranges put the glyph width's reload first at the copy loop exit, as in the original).
+	int size = FontScanStrip(surf, src + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
+	int lastRow = image.m_height - size - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
 	sFontGlyph* glyph;
@@ -290,8 +291,8 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 			break;
 		}
 		int last = FontScanCell(surf.m_bpp & 0xff, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth - 1, image.m_width, image.m_height - 1);
-		int glyphW = p_cellWidth - last - 1 - first;
-		int cellW = glyphW + 3;
+		size = p_cellWidth - last - 1 - first;
+		int cellW = size + 3;
 		if (maxCell < cellW) {
 			maxCell = cellW;
 		}
@@ -324,7 +325,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		glyph->m_texture = tex;
 		glyph->m_u = (float) (cursorX + 1);
 		glyph->m_v = (float) (cursorY + 1);
-		glyph->m_w = (float) (glyphW + 1);
+		glyph->m_w = (float) (size + 1);
 		glyph->m_h = (float) h2;
 		cursorX += cellW;
 		numGlyphs++;
@@ -334,7 +335,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		int height = 1;
 		if (cellH + cursorY > 1) {
 			do {
-				height *= 2;
+				height <<= 1;
 			} while (height < cellH + cursorY);
 		}
 		surf.m_height = (short) height;
