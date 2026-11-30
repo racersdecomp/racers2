@@ -927,18 +927,19 @@ struct sHullSatAxis : public sSatAxis {
 			m_max = sum;
 		}
 	}
-	// axes 1-3: one of the box's axes; p_d1 / p_d2 are the projections of the triangle's edges
+	// axes 1-3: one of the box's axes; p_d1 / p_d2 come in as the projections of the triangle's edges and are turned into
+	// the projections of its other two vertices in place
 	int FUN_inline_BoxAxis(const Vector* p_axis, float p_radius, const Vector* p_p, float p_d1, float p_d2)
 	{
 		m_axis = *p_axis;
 		m_radius = p_radius;
 		float s = FUN_inline_Dot(*p_p, m_axis);
-		float t1 = p_d1 + s;
-		float t2 = p_d2 + s;
-		m_min = s > t1 ? t1 : s;
-		m_min = m_min > t2 ? t2 : m_min;
-		m_max = s <= t1 ? t1 : s;
-		m_max = m_max <= t2 ? t2 : m_max;
+		p_d1 += s;
+		p_d2 += s;
+		m_min = s > p_d1 ? p_d1 : s;
+		m_min = m_min > p_d2 ? p_d2 : m_min;
+		m_max = s <= p_d1 ? p_d1 : s;
+		m_max = m_max <= p_d2 ? p_d2 : m_max;
 		return FUN_0050d740();
 	}
 	// axes 4-6: 0x50d770 with the first dot inline
