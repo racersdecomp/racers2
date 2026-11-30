@@ -134,9 +134,19 @@ fill_done:
 	}
 }
 
-inline int FontScanCRef(int p_bpp, unsigned char* const& p_data, int a, int b, int c, int d)
+// match-only: the glyph scans go through two inline wrappers of FUN_004c3460 (FindFirstPixelInCharacter).
+// The original's frame and loads need (fx37): the cell scans read the cell pointer through a reference
+// (the compiler stores it to its home and reloads it for the push), the strip scans read the bit depth
+// through a reference to the surface (reloaded from the surface instead of the value just copied in).
+// The real helper names / shapes are unknown; the PS2 build calls FindFirstPixelInCharacter directly.
+inline int FontScanCell(int p_bpp, unsigned char* const& p_data, int p_rowStep, int p_rows, int p_colStep, int p_cols)
 {
-	return FUN_004c3460(p_bpp, p_data, a, b, c, d);
+	return FUN_004c3460(p_bpp, p_data, p_rowStep, p_rows, p_colStep, p_cols);
+}
+
+inline int FontScanStrip(const sFontSurface& p_surf, unsigned char* p_data, int p_rowStep, int p_rows, int p_colStep, int p_cols)
+{
+	return FUN_004c3460(p_surf.m_bpp & 0xff, p_data, p_rowStep, p_rows, p_colStep, p_cols);
 }
 
 // FUNCTION: LEGORACERS2 0x4c3540
@@ -265,8 +275,8 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	surf.m_levels = 1;
 
 	unsigned char* src = image.m_data;
-	int top = FUN_004c3460(surf.m_bpp & 0xff, src, image.m_width, image.m_height - 1, 1, image.m_width);
-	int bottom = FUN_004c3460(surf.m_bpp & 0xff, src + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
+	int top = FontScanStrip(surf, src, image.m_width, image.m_height - 1, 1, image.m_width);
+	int bottom = FontScanStrip(surf, src + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
 	int lastRow = image.m_height - bottom - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
@@ -275,11 +285,11 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	for (n = 0, glyph = m_glyphs; n < m_numGlyphs; n++, glyph++) {
 		// Indexed: the original's column offset is VC6's strength-reduced n * cell width * bytes (LS1).
 		src = image.m_data + n * p_cellWidth * bytes;
-		int first = FontScanCRef(surf.m_bpp & 0xff, src, 1, p_cellWidth - 1, image.m_width, image.m_height - 1);
+		int first = FontScanCell(surf.m_bpp & 0xff, src, 1, p_cellWidth - 1, image.m_width, image.m_height - 1);
 		if (first == -1) {
 			break;
 		}
-		int last = FontScanCRef(surf.m_bpp & 0xff, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth - 1, image.m_width, image.m_height - 1);
+		int last = FontScanCell(surf.m_bpp & 0xff, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth - 1, image.m_width, image.m_height - 1);
 		int glyphW = p_cellWidth - last - 1 - first;
 		int cellW = glyphW + 3;
 		if (maxCell < cellW) {
