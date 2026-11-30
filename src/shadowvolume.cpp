@@ -157,9 +157,9 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 								face->m_idx[0] = ib->m_unk0x10[t * 3] + vbase;
 								face->m_idx[1] = ib->m_unk0x10[t * 3 + 1] + vbase;
 								face->m_idx[2] = ib->m_unk0x10[t * 3 + 2] + vbase;
-								v0 = &vectors[face->m_idx[0]];
-								v1 = &vectors[face->m_idx[1]];
-								v2 = &vectors[face->m_idx[2]];
+								v0 = &vectors[(int) face->m_idx[0]];
+								v1 = &vectors[(int) face->m_idx[1]];
+								v2 = &vectors[(int) face->m_idx[2]];
 								Vector a = *v0;
 								a -= *v1;
 								Vector b = *v1;
