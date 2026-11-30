@@ -454,7 +454,8 @@ int scOBox::FUN_00505ae0(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* 
 	p_depths++;
 
 	p_axes->FUN_inline_Cross(*b2, A[0]);
-	*p_depths = (((c01 * p_other->m_half.m_x) + (c00 * p_other->m_half.m_y)) + ((c12 * m_half.m_z) + (c22 * m_half.m_y))) -
+	float hx = p_other->m_half.m_x; // match-only (names the load, ilsolve E3)
+	*p_depths = (((c01 * hx) + (c00 * p_other->m_half.m_y)) + ((c12 * m_half.m_z) + (c22 * m_half.m_y))) -
 			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
 	if (*p_depths < 0.0f) {
 		return 0;
