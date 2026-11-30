@@ -209,7 +209,7 @@ void cExplosionManager::Initialise()
 
 		FUN_inline_InitPoolCalled(&m_unk0x4c, new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
 
-		FUN_inline_InitPoolCalled(&m_unk0x5c, new cExplosionScreenFlash, 0x28, 1);
+		FUN_inline_InitPoolCalled(&m_unk0x5c, new cExplosionScreenFlash[1], 0x28, 1);
 
 		FUN_inline_InitPoolCalled(&m_unk0x6c, new cFxIdleB[8], 8, 8);
 
