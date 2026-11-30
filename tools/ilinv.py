@@ -315,11 +315,8 @@ def selftest(a):
     sel = SELF if a.selftest_all else SELF[:1]
     for u, ad, commit in sel:
         cur = os.path.join(HERE, 'sets', u + '.cur')
-        srcp = os.path.join(ROOT, 'src', u + '.cpp')
-        mj = os.path.join(cur, 'meta.json')
-        if not os.path.exists(mj) or os.path.getmtime(mj) < os.path.getmtime(srcp):
-            subprocess.run([sys.executable, os.path.join(ROOT, 'tools', 'c2replay.py'), 'capture', u + '.cpp', '--out',
-                            cur], cwd=ROOT, check=True, capture_output=True)
+        import c2replay
+        c2replay.ensure(u + '.cpp', out=cur)
         pre, ok, bad = G.write_prefix(commit, u + '.cpp', os.path.join(HERE, 'pre', '%x' % ad), near='LEGORACERS2 0x%x' % ad)
         if not ok or bad:
             print('SELFTEST 0x%x: reverting %s on %s.cpp applied %d hunks, %d failed' % (ad, commit, u, ok, bad))
