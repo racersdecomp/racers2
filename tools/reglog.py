@@ -256,6 +256,13 @@ def parse(tmp, filt):
                 opnd = ds[1]
                 if len(opnd) >= 3 and (opnd[2] & 0xff) == 1:
                     cur['sched'][ds[4][0]] = (_one(ds[2]), _one(ds[3]))
+    if filt and len(fns) > 1:
+        # the filter above is a substring test (`CreateMenu` also selects `CreateMenuItems`, and callers take
+        # fns[0]): keep the exactly named function(s) when there is one (rr1; localwhy / localwhatif / ildec /
+        # decdist reported "3 local temps, NOT-LOCAL" for 0x41dec0 CreateMenu because of this)
+        exact = [f for f in fns if tp.fn_match(tuple(filt), f['name']) or f['name'] == filt[0]]
+        if exact:
+            fns = exact
     return fns
 
 
