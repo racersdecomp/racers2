@@ -1731,25 +1731,30 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 	}
 	float size = p_item->m_unk0x34;
 	float maxW = size * m_unk0x78c[6];
+	float t;
 	if (FLOAT_BITS(halfW) > FLOAT_BITS(maxW)) {
 		float f = maxW / halfW;
 		halfW = f * halfW;
 		halfH = f * halfH;
 	}
 	float right = halfW + screen.m_x;
-	if (FloatBits(right) <= FLOAT_BITS(m_unk0x78c[0])) {
+	t = right;
+	if (FLOAT_BITS(t) <= FLOAT_BITS(m_unk0x78c[0])) {
 		return;
 	}
 	float bottom = halfH + screen.m_y;
-	if (FloatBits(bottom) <= FLOAT_BITS(m_unk0x78c[1])) {
+	t = bottom;
+	if (FLOAT_BITS(t) <= FLOAT_BITS(m_unk0x78c[1])) {
 		return;
 	}
 	float left = screen.m_x - halfW;
-	if (FloatBits(left) >= FLOAT_BITS(m_unk0x78c[2])) {
+	t = left;
+	if (FLOAT_BITS(t) >= FLOAT_BITS(m_unk0x78c[2])) {
 		return;
 	}
 	float top = screen.m_y - halfH;
-	if (FloatBits(top) >= FLOAT_BITS(m_unk0x78c[3])) {
+	t = top;
+	if (FLOAT_BITS(t) >= FLOAT_BITS(m_unk0x78c[3])) {
 		return;
 	}
 	sBatchVertex* v = (sBatchVertex*) FUN_004df720();
@@ -1779,20 +1784,20 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 			g_sineTableReady = 1;
 		}
 		float cs = g_sineTable[angle];
-		left = cs * halfW;		// reuses left (one variable in the original; res5, ilsolve E1)
+		float a = cs * halfW;
 		float b = sn * halfW;
 		float c = cs * halfH;
 		float d = sn * halfH;
-		v[0].m_x = (d - left) + screen.m_x;
+		v[0].m_x = (d - a) + screen.m_x;
 		v[0].m_y = (-b - c) + screen.m_y;
-		v[1].m_x = (d + left) + screen.m_x;
+		v[1].m_x = (d + a) + screen.m_x;
 		v[1].m_y = (b - c) + screen.m_y;
-		v[2].m_x = (-left - d) + screen.m_x;
+		v[2].m_x = (-a - d) + screen.m_x;
 		v[2].m_y = (c - b) + screen.m_y;
-		v[3].m_x = (left - d) + screen.m_x;
+		v[3].m_x = (a - d) + screen.m_x;
 		v[3].m_y = (c + b) + screen.m_y;
 	}
-	bottom = 1.0f / screen.m_z;		// reuses bottom (one variable in the original; res5, ilsolve E1)
+	float rhw = 1.0f / screen.m_z;
 	v[0].m_u = p_item->m_uv[0];
 	v[2].m_u = p_item->m_uv[0];
 	v[0].m_v = p_item->m_uv[1];
@@ -1805,7 +1810,7 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 	for (sBatchVertex* p = &v[3]; p >= v; p--) {
 		p->m_colour = colour;
 		p->m_z = screen.m_z;
-		p->m_rhw = bottom;
+		p->m_rhw = rhw;
 	}
 }
 
