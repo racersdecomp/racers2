@@ -514,12 +514,15 @@ void cLightning::Render()
 			int dist = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_desc.m_start);
 			renderer = (cLightningRenderer*) gpRenderer;
 			renderer->m_unk0x7c->VTable0x00(5, 0, this, dist);
-			if (m_unk0x20b8[0]) {
-				renderer = (cLightningRenderer*) gpRenderer;
-				dist = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_desc.m_start);
-				renderer = (cLightningRenderer*) gpRenderer;
-				renderer->m_unk0x7c->VTable0x00(2, 0, m_unk0x20b8[0], dist);
-			}
+		}
+
+		// A second test of the same particle (not nested in the first): the start address is
+		// computed again for this call (nesting lets c2 keep it in a register across both).
+		if (m_unk0x20b8[0]) {
+			cLightningRenderer* renderer = (cLightningRenderer*) gpRenderer;
+			int dist = ((cRenderer*) gpRenderer)->FUN_004bdf00(&m_desc.m_start);
+			renderer = (cLightningRenderer*) gpRenderer;
+			renderer->m_unk0x7c->VTable0x00(2, 0, m_unk0x20b8[0], dist);
 		}
 
 		if (m_unk0x20b8[1]) {
