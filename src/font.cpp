@@ -198,7 +198,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	else {
 		int length = strlen(p_charset);
 		unsigned char index = 0;
-		for (i = 0; i < length; i++) {
+		for (i = 0; i < length; i++, index++) {
 			charmap[(unsigned char) p_charset[i]] = index;
 			char c = p_charset[i];
 			if (p_caseMode == 1) {
@@ -228,12 +228,10 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 					delta = -10;
 				}
 				else {
-					index++;
 					continue;
 				}
 				charmap[(unsigned char) (delta + c)] = index;
 			}
-			index++;
 		}
 	}
 
