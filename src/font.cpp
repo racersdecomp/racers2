@@ -262,10 +262,11 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	unsigned char* bitmap = (unsigned char*) mm->GetMemoryHigh(TextureSize * TextureSize * bytes, "Temp Font Bitmap");
 	FUN_inline_FontMemSet(bitmap, 0, TextureSize * TextureSize * bytes);
 
-	surf.m_palette = image.m_palette;
-	surf.m_kind = image.m_kind;
-	surf.m_flags.m_unk0 = image.m_flags.m_unk0;
-	surf.m_bpp = image.m_bpp;
+	const sFontTga& img = image; // match-only: the format copy reads the image through a reference (fx40, +0.14)
+	surf.m_palette = img.m_palette;
+	surf.m_kind = img.m_kind;
+	surf.m_flags.m_unk0 = img.m_flags.m_unk0;
+	surf.m_bpp = img.m_bpp;
 	surf.m_data = bitmap;
 	surf.m_width = (short) TextureSize;
 	surf.m_height = (short) TextureSize;
@@ -332,7 +333,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		int height = 1;
 		if (cellH + cursorY > 1) {
 			do {
-				height *= 2;
+				height <<= 1;
 			} while (height < cellH + cursorY);
 		}
 		surf.m_height = (short) height;
