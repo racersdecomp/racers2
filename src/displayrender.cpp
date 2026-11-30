@@ -1718,9 +1718,7 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		fstp dword ptr [screen + 4]
 	}
 	float rw = 1.0f / w;
-	screen.m_x = rw * screen.m_x;
-	screen.m_y = screen.m_y * rw;
-	screen.m_z = rw * screen.m_z;
+	screen *= rw;
 	float scale = rw * m_unk0x784;
 	float sw = p_item->m_unk0x38;
 	float halfW = sw * scale;
@@ -1798,15 +1796,13 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		v[3].m_y = (c + b) + screen.m_y;
 	}
 	float rhw = 1.0f / screen.m_z;
-	v[0].m_u = p_item->m_uv[0];
-	v[2].m_u = p_item->m_uv[0];
-	v[0].m_v = p_item->m_uv[1];
-	v[1].m_v = p_item->m_uv[1];
-	v[3].m_u = p_item->m_uv[2];
-	v[2].m_v = p_item->m_uv[3];
-	v[1].m_u = p_item->m_uv[2];
-	v[3].m_v = p_item->m_uv[3];
 	DWORD colour = p_item->m_colour;
+	// match-only: the original copies each uv word as an integer (one load, two stores, v[2] / v[1] / v[3]
+	// first); float spellings go through the x87. Probably integer-typed uv fields in the original structs.
+	*(DWORD*) &v[0].m_u = *(DWORD*) &v[2].m_u = *(DWORD*) &p_item->m_uv[0];
+	*(DWORD*) &v[0].m_v = *(DWORD*) &v[1].m_v = *(DWORD*) &p_item->m_uv[1];
+	*(DWORD*) &v[1].m_u = *(DWORD*) &v[3].m_u = *(DWORD*) &p_item->m_uv[2];
+	*(DWORD*) &v[2].m_v = *(DWORD*) &v[3].m_v = *(DWORD*) &p_item->m_uv[3];
 	for (sBatchVertex* p = &v[3]; p >= v; p--) {
 		p->m_colour = colour;
 		p->m_z = screen.m_z;
