@@ -496,26 +496,6 @@ cAIQuad::~cAIQuad()
 // it is loaded, not folded, as in the original.
 extern const float g_unk0x535458;
 
-// The engine's inline copy with an unsigned byte count (the count stays in a stack temporary).
-static inline void FUN_inline_CopyBytes(void* p_dst, const void* p_src, unsigned int p_size)
-{
-	__asm {
-		mov edx, p_size
-		mov edi, p_dst
-		mov ecx, edx
-		mov esi, p_src
-		shr ecx, 2
-		jecxz copy_tail
-		rep movsd
-copy_tail:
-		mov ecx, edx
-		and ecx, 3
-		je copy_done
-		rep movsb
-copy_done:
-	}
-}
-
 // Allocates the groups of a model.
 static inline void FUN_inline_SetNumGroups(cModel* p_model, int p_count)
 {
@@ -555,12 +535,6 @@ static inline void FUN_inline_FreeSource(sVertexSource& p_vb)
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
 		mm->Free(p_vb.m_data);
 	}
-}
-
-static inline void FUN_inline_WriteIndices(cIndexBufferView* p_ib, const void* p_src, unsigned int p_size)
-{
-	FUN_inline_CopyBytes(p_ib->m_unk0x14, p_src, p_size);
-	p_ib->m_unk0x14 = (short*) ((char*) p_ib->m_unk0x14 + p_size);
 }
 
 // Vertex count of a mesh as stored (the original widens it with a mask at the call).
@@ -635,7 +609,7 @@ void cAIQuad::MakeModel()
 	if (FUN_inline_LockIndices(&m_model->m_groups[0].m_meshes[0], (unsigned short) m_model->m_groups[0].m_meshes[0].FUN_inline_GetNumPrims() * 3, 1) == 1) {
 		// Four triangles: both windings of the two triangles of the quad.
 		short indices[12] = {0, 1, 2, 0, 2, 1, 0, 2, 3, 0, 3, 2};
-		FUN_inline_WriteIndices(m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices(), indices, 0x18);
+		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->FUN_inline_AddIndices(indices, 12);
 		m_model->m_groups[0].m_meshes[0].FUN_inline_GetIndices()->VTable0x08(1, 1);
 	}
 

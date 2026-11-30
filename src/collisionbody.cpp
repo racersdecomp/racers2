@@ -107,12 +107,12 @@ void cCollisionObject::Disable()
 }
 
 // FUNCTION: LEGORACERS2 0x4d8150
-void cCollisionObject::GetPosition()
+void cCollisionObject::Enable()
 {
 	m_unk0x3c.FUN_004fb710();
 	if (m_numChildren) {
 		for (int i = 0; i < m_numChildren; i++) {
-			m_children[i]->GetPosition();
+			m_children[i]->Enable();
 		}
 	}
 }
@@ -299,7 +299,7 @@ void cCollisionObject::SetupAsRay(const Vector* p_pos, const Vector* p_axis, flo
 
 	if (FUN_inline_IsLinked(this)) {
 		Disable();
-		GetPosition();
+		Enable();
 	}
 
 	FUN_inline_SetFixed(this);

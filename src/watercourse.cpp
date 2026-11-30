@@ -198,8 +198,7 @@ void cWaterCourse::InitialiseObject()
 			*p++ = (short) (i + 1);
 		}
 
-		FUN_inline_Memcpy(pathIndices->m_unk0x14, temp, numIndices * 2);
-		pathIndices->m_unk0x14 = (short*) ((char*) pathIndices->m_unk0x14 + numIndices * 2);
+		pathIndices->FUN_inline_AddIndices(temp, numIndices);
 		cMemorySystem::GetMemorySys()->Free(temp);
 		pathIndices->VTable0x08(1, 1);
 	}

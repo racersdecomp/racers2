@@ -60,21 +60,6 @@ cShootingStars::cShootingStars(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_stars = 0;
 }
 
-// match-only: the two helpers below are stand-ins: the original calls the layer-list constructor of the mesh
-// (0x479490) out of line, which under the inliner's nested share needs at least 11 more inline call sites after
-// `new cRenderGroup` than plain member statements give (measured: 10 give the vector constructor iterator, 11 the
-// call). The mesh / layer setters are the model.h members (base1); which index accessors the original really had
-// is unknown.
-inline void FUN_inline_StarPut(short*& p_index, int p_value)
-{
-	*p_index++ = (short) p_value;
-}
-
-inline void FUN_inline_StarAdvance(cIndexBufferView* p_ib, int p_size)
-{
-	p_ib->m_unk0x14 = (short*) ((char*) p_ib->m_unk0x14 + p_size);
-}
-
 // FUNCTION: LEGORACERS2 0x479100
 void cShootingStars::InitialiseObject()
 {
@@ -99,9 +84,8 @@ void cShootingStars::InitialiseObject()
 	m_mesh->FUN_inline_SetNumPrims(0);
 	m_mesh->FUN_inline_SetNumVertices(0);
 	int numIndices = count * 6;
-	void* vb = ((cV4Renderer*) gpRenderer)->VTable0x44(0xd, count * 4, 1, 1);
-	m_mesh->m_unk0x0c = (cVertexBufferView*) vb;
-	m_mesh->m_unk0x10 = ((cV4Renderer*) gpRenderer)->VTable0x100(0, numIndices);
+	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) FUN_inline_Renderer()->VTable0x44(0xd, count * 4, 1, 1));
+	m_mesh->FUN_inline_SetIndices(FUN_inline_Renderer()->VTable0x100(0, numIndices));
 
 	// One layer: id 0, no texture.
 	m_mesh->m_layers.FUN_inline_Reset(1);
@@ -109,22 +93,21 @@ void cShootingStars::InitialiseObject()
 	m_mesh->FUN_inline_SetFlag(0x20);
 	m_mesh->FUN_inline_SetFlag(0x40);
 
-	cIndexBufferView* ib = m_mesh->m_unk0x10;
+	cIndexBufferView* ib = m_mesh->FUN_inline_GetIndices();
 	if (ib->VTable0x04(0, numIndices, 1) == 1) {
 		short* indices = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(numIndices * 2, "Temp indices");
 		int base = 0;
 		short* p = indices;
 		for (i = 0; i < m_params.m_count; i++) {
-			FUN_inline_StarPut(p, base);
-			FUN_inline_StarPut(p, base + 1);
-			FUN_inline_StarPut(p, base + 2);
-			FUN_inline_StarPut(p, base + 1);
-			FUN_inline_StarPut(p, base + 3);
-			FUN_inline_StarPut(p, base + 2);
+			*p++ = base;
+			*p++ = base + 1;
+			*p++ = base + 2;
+			*p++ = base + 1;
+			*p++ = base + 3;
+			*p++ = base + 2;
 			base += 4;
 		}
-		FUN_inline_Memcpy(ib->m_unk0x14, indices, numIndices * 2);
-		FUN_inline_StarAdvance(ib, numIndices * 2);
+		ib->FUN_inline_AddIndices(indices, numIndices);
 		cMemorySystem::GetMemorySys()->Free(indices);
 		ib->VTable0x08(1, 1);
 	}
@@ -132,7 +115,7 @@ void cShootingStars::InitialiseObject()
 	m_color = *(unsigned int*) &sColor(0, 0xb0, 0xff, 0);
 	m_dir = sVec3C(1.0f, 0.0f, 0.0f);
 	m_threshold = 1.0f - m_params.m_rate / ((float) (int) g_unk0x579140 * 0.25f);
-	((cV4Renderer*) gpRenderer)->VTable0x48(m_mesh);
+	FUN_inline_Renderer()->VTable0x48(m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x4794d0

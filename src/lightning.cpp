@@ -136,8 +136,7 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 			*p++ = (short) (base + 7);
 		}
 
-		FUN_inline_Memcpy(indexBuffer->m_unk0x14, indices, indexCount * 2);
-		indexBuffer->m_unk0x14 = (short*) ((char*) indexBuffer->m_unk0x14 + indexCount * 2);
+		indexBuffer->FUN_inline_AddIndices(indices, indexCount);
 		cMemorySystem::GetMemorySys()->Free(indices);
 		indexBuffer->VTable0x08(1, 1);
 	}

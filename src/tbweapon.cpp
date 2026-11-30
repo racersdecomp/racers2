@@ -19,10 +19,20 @@ extern const float g_u23_0x530b9c;
 const float cWeaponThunderBall::m_ThunderBuildTime = 4.5f;
 // GLOBAL: LEGORACERS2 0x533e68
 const float cWeaponThunderBall::m_ThunderFireTime = 0.0f;
+// GLOBAL: LEGORACERS2 0x533e6c
+const int cWeaponThunderBall::m_XComplexity = 16;
+// GLOBAL: LEGORACERS2 0x533e70
+const int cWeaponThunderBall::m_YComplexity = 16;
+// GLOBAL: LEGORACERS2 0x533e74
+const int cWeaponThunderBall::m_NumIndices = m_XComplexity * m_YComplexity * 6;
+// GLOBAL: LEGORACERS2 0x533e78
+const int cWeaponThunderBall::m_NumTriangles = m_XComplexity * m_YComplexity * 2;
+// GLOBAL: LEGORACERS2 0x533e7c
+const int cWeaponThunderBall::m_NumVectors = (m_XComplexity + 1) * (m_YComplexity + 1);
 // GLOBAL: LEGORACERS2 0x533e80
-const float g_unk0x533e80 = 0.058823529f;
+const float cWeaponThunderBall::m_GV_UDelta = 1.0f / (m_XComplexity + 1);
 // GLOBAL: LEGORACERS2 0x533e84
-const float g_unk0x533e84 = 0.058823529f;
+const float cWeaponThunderBall::m_GV_VDelta = 1.0f / (m_YComplexity + 1);
 // GLOBAL: LEGORACERS2 0x533f40
 const float g_unk0x533f40 = 0.98f;
 // 0x533f44 (0.03125f) is a pooled literal shared with objectrender.cpp (0x4aa8e0): written as a literal (D2)
@@ -74,26 +84,6 @@ struct sTBQuat : public Quaternion {
 	}
 };
 
-// The engine's inline copy with an unsigned byte count (the count stays in a stack temporary).
-static inline void FUN_inline_CopyBytes(void* p_dst, const void* p_src, unsigned int p_size)
-{
-	__asm {
-		mov edx, p_size
-		mov edi, p_dst
-		mov ecx, edx
-		mov esi, p_src
-		shr ecx, 2
-		jecxz copy_tail
-		rep movsd
-copy_tail:
-		mov ecx, edx
-		and ecx, 3
-		je copy_done
-		rep movsb
-copy_done:
-	}
-}
-
 // The plain flag helpers (as cutscene.h FUN_inline_SetFlag / FUN_inline_ClearFlag; inline in the original).
 static inline void FUN_inline_TbSetFlag(unsigned int* p_flags, unsigned int p_flag)
 {
@@ -143,10 +133,10 @@ void cWeaponThunderBall::InitialiseObject()
 		m_material = g_renderer->FUN_004c0770(&material, 0);
 
 		m_mesh->FUN_inline_SetMaterial(m_material);
-		m_mesh->FUN_inline_SetNumPrims(0x200);
-		m_mesh->FUN_inline_SetNumVertices(0x121);
-		m_mesh->FUN_inline_SetVertices(TBRenderer()->VTable0x44(0xb, 0x121, 1, 1));
-		m_mesh->FUN_inline_SetIndices(TBRenderer()->VTable0x100(0, 0x600));
+		m_mesh->FUN_inline_SetNumPrims(m_NumTriangles);
+		m_mesh->FUN_inline_SetNumVertices(m_NumVectors);
+		m_mesh->FUN_inline_SetVertices(TBRenderer()->VTable0x44(0xb, m_NumVectors, 1, 1));
+		m_mesh->FUN_inline_SetIndices(TBRenderer()->VTable0x100(0, m_NumIndices));
 
 		m_mesh->m_layers.FUN_inline_Reset(1);
 		m_mesh->m_layers.FUN_inline_AddLayer(0, m_tex1, 0, 3);
@@ -156,7 +146,7 @@ void cWeaponThunderBall::InitialiseObject()
 		GenerateVertices(cObject::m_unk0x50, 0);
 
 		cIndexBufferView* ib = m_mesh->FUN_inline_GetIndices();
-		if (ib->VTable0x04(0, 0x600, 1) == 1) {
+		if (ib->VTable0x04(0, m_NumIndices, 1) == 1) {
 			int n = 0;
 			short* idx = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0xc00, "Temp indices");
 			int base = 0;
@@ -167,14 +157,13 @@ void cWeaponThunderBall::InitialiseObject()
 					idx[n++] = (short) (col + base + 0x12);
 					idx[n++] = (short) (col + base + 1);
 					idx[n++] = (short) (col + base);
-					idx[n++] = (short) (col + base + 0x11);
+					idx[n++] = (short) (col + base + (m_XComplexity + 1));
 					idx[n++] = (short) (col + base + 0x12);
 					col++;
-				} while (col < 0x10);
-				base += 0x11;
+				} while (col < m_XComplexity);
+				base += (m_XComplexity + 1);
 			} while (base < 0x110);
-			FUN_inline_CopyBytes(ib->m_unk0x14, idx, 0xc00);
-			ib->m_unk0x14 = (short*) ((char*) ib->m_unk0x14 + 0xc00);
+			ib->FUN_inline_AddIndices(idx, 0x600);
 			cMemorySystem::GetMemorySys()->Free(idx);
 			ib->VTable0x08(1, 1);
 		}
@@ -483,7 +472,7 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 	c *= m_fade;
 	((sMaterialColourValue*) m_params)[1] = c;
 
-	if (vb->VTable0x04(0, 0x121, 1, 0) != 1) {
+	if (vb->VTable0x04(0, m_NumVectors, 1, 0) != 1) {
 		return;
 	}
 	vb->VTable0x4c(0);
@@ -509,12 +498,12 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				uv.m_v = v;
 				vb->VTable0x90(0, &uv);
 				vb->VTable0x50();
-				u = g_unk0x533e80 + u;
+				u = m_GV_UDelta + u;
 				j++;
-			} while (j <= 0x10);
-			v = g_unk0x533e84 + v;
+			} while (j <= m_XComplexity);
+			v = m_GV_VDelta + v;
 			i++;
-		} while (i <= 0x10);
+		} while (i <= m_YComplexity);
 	} else {
 		// Wobble: every vertex is moved along its normal by an amount from a table of 8 steps
 		// rotated by the wave phase.
@@ -563,12 +552,12 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 				phase++;
 				phase &= 0xf;
 				col++;
-			} while (col <= 0x10);
+			} while (col <= m_XComplexity);
 			cRandomInt* rnd = &GetRandomWrapper()->m_int1;
 			rnd->m_seed = rnd->m_mul * rnd->m_seed + rnd->m_add;
 			phase += rnd->m_seed & 7;
 			i++;
-		} while (i <= 0x10);
+		} while (i <= m_YComplexity);
 		m_wavePhase++;
 		if (m_wavePhase > 0x10) {
 			m_wavePhase = 0;

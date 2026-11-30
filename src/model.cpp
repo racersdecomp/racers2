@@ -1111,13 +1111,6 @@ static inline cVertexBufferView* FUN_inline_NewVertexBufferLike(cVertexBufferVie
 	return g_renderer->VTable0x44(p_vb->VTable0x28(), p_vb->VTable0x30(), p_vb->VTable0x34(), p_unique);
 }
 
-// Appends p_count indices to an index buffer (the copying sibling of cIndexBufferView::AddIndicesFromFile).
-static inline void FUN_inline_AppendIndices(cIndexBufferView* p_ib, short* p_src, int p_count)
-{
-	FUN_inline_Memcpy(p_ib->m_unk0x14, p_src, p_count * 2);
-	p_ib->m_unk0x14 += p_count;
-}
-
 // FUNCTION: LEGORACERS2 0x4a9300
 cRenderGroup& cRenderGroup::FUN_004a9300(const cRenderGroup& p_other, const Vector& p_offset)
 {
@@ -1155,7 +1148,7 @@ cRenderGroup& cRenderGroup::FUN_004a9300(const cRenderGroup& p_other, const Vect
 		int fmt = p_other.m_unk0x10->m_unk0x0c; // named before the call (ilsolve name, b367)
 		m_unk0x10 = g_renderer->VTable0x100(fmt, count);
 		if (m_unk0x10->VTable0x04(0, p_other.m_unk0x10->m_unk0x14 - p_other.m_unk0x10->m_unk0x10, 1) == 1) {
-			FUN_inline_AppendIndices(m_unk0x10, p_other.m_unk0x10->m_unk0x10, p_other.m_unk0x10->m_unk0x14 - p_other.m_unk0x10->m_unk0x10);
+			m_unk0x10->FUN_inline_AddIndices(p_other.m_unk0x10->m_unk0x10, p_other.m_unk0x10->m_unk0x14 - p_other.m_unk0x10->m_unk0x10);
 			m_unk0x10->VTable0x08(1, 1);
 		}
 	}

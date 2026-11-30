@@ -34,6 +34,11 @@
 // VTABLE: LEGORACERS2 0x530eec cUnk0x54
 class cGoldenBrick : public cGeneralStatic {
 public:
+	// The number of shards circling the brick. Every use folds, so the constant stays in .rdata unreferenced
+	// (0x530ec0), as on PS2. The floats after it are, in PS2 order: m_ShardRotSpeed, m_ShardRadius, m_ShardOffsetY,
+	// m_ShardTiltAngle, m_ShardBounceFreq, m_ShardBounceSize (0x530ec4 - 0x530ed8; names by position).
+	static const int m_NumShards;
+
 	cGoldenBrick(sObjectDesc* p_desc); // 0x43b4e0, out of line (called from the factory)
 
 	// Slot 4 of the cObject vtable (0x43b550): clears the render flags (FUN_00439b50) or, when the

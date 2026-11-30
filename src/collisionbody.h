@@ -247,7 +247,7 @@ public:
 	void FUN_004d7ff0(const Vector* p_pos, const Matrix* p_rot, int* p_c);
 	void FUN_004d8090(const cUnk0x4f50e0* p_parent, const cUnk0x4f50e0* p_local, int* p_c);
 	void Disable();
-	void GetPosition();
+	void Enable();
 	int RayIntersect(const Vector* p_start, const Vector* p_dir, sUnk0x4d81b0* p_out);
 	void FUN_004d8300(int p_index, const Vector* p_pos, int p_unused);
 	void GetOBox(scOBox* p_box); // world-space bounding box
