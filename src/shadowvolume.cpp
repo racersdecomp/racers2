@@ -333,7 +333,7 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 			}
 		}
 
-		sShadowInfo* shadow = m_shadow; // A4: the object is loaded before the GetMemory call
+		sShadowInfo* shadow = m_shadow; // match-only: ilsolve E3 name (+0.36, with the retry merge +0.9); the original loads m_shadow AFTER the two calls (ordercheck WARN), real form open
 		shadow->m_unk0x04 = (char*) cMemorySystem::GetMemorySys()->GetMemory(kept * 12, "Shadow face info");
 		Vector* outFace = (Vector*) m_shadow->m_unk0x04;
 		m_shadow->m_unk0x00 = (char*) cMemorySystem::GetMemorySys()->GetMemory(retry * 0x24, "Shadow edge info");
