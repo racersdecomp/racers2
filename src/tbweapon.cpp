@@ -74,26 +74,6 @@ struct sTBQuat : public Quaternion {
 	}
 };
 
-// The engine's inline copy with an unsigned byte count (the count stays in a stack temporary).
-static inline void FUN_inline_CopyBytes(void* p_dst, const void* p_src, unsigned int p_size)
-{
-	__asm {
-		mov edx, p_size
-		mov edi, p_dst
-		mov ecx, edx
-		mov esi, p_src
-		shr ecx, 2
-		jecxz copy_tail
-		rep movsd
-copy_tail:
-		mov ecx, edx
-		and ecx, 3
-		je copy_done
-		rep movsb
-copy_done:
-	}
-}
-
 // The plain flag helpers (as cutscene.h FUN_inline_SetFlag / FUN_inline_ClearFlag; inline in the original).
 static inline void FUN_inline_TbSetFlag(unsigned int* p_flags, unsigned int p_flag)
 {
@@ -173,8 +153,7 @@ void cWeaponThunderBall::InitialiseObject()
 				} while (col < 0x10);
 				base += 0x11;
 			} while (base < 0x110);
-			FUN_inline_CopyBytes(ib->m_unk0x14, idx, 0xc00);
-			ib->m_unk0x14 = (short*) ((char*) ib->m_unk0x14 + 0xc00);
+			ib->FUN_inline_AddIndices(idx, 0x600);
 			cMemorySystem::GetMemorySys()->Free(idx);
 			ib->VTable0x08(1, 1);
 		}
