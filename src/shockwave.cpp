@@ -295,15 +295,6 @@ struct sShockColour : public sMaterialColourValue {
 	}
 };
 
-// match-only: the index stores are inline call sites after `new cRenderGroup` (with the model.h mesh / layer
-// members used below) that cut the inliner's nested share so the mesh constructor calls the layer-list constructor
-// (0x479490) out of line, as in the original (I11). Plain `*p++ = ..` stores: 74.68%. Which index accessor the
-// original had is unknown (base1: the mesh setters are the model.h members, no longer file-local twins).
-inline void FUN_inline_ShockPut(short*& p_index, int p_value)
-{
-	*p_index++ = (short) p_value;
-}
-
 // FUNCTION: LEGORACERS2 0x48a7a0
 void cShockwaveRing::Initialise()
 {
@@ -327,30 +318,30 @@ void cShockwaveRing::Initialise()
 	m_mesh->m_layers.FUN_inline_Reset(1);
 	m_mesh->m_layers.FUN_inline_AddLayer(0, m_tex, 0, 3);
 
-	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cShockRenderer*) gpRenderer)->VTable0x44(9, 0x63, 1, 1);
-	m_mesh->m_unk0x10 = ((cShockRenderer*) gpRenderer)->VTable0x100(0, 0x180);
-	FillRingVertexBuffer((cShockVB*) m_mesh->m_unk0x0c, 1.0f, 1.0f, 0, 0);
-	if (m_mesh->m_unk0x10->VTable0x04(0, 0, 1) == 1) {
+	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) FUN_inline_Renderer()->VTable0x44(9, 0x63, 1, 1));
+	m_mesh->FUN_inline_SetIndices(FUN_inline_Renderer()->VTable0x100(0, 0x180));
+	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), 1.0f, 1.0f, 0, 0);
+	if (m_mesh->FUN_inline_GetIndices()->VTable0x04(0, 0, 1) == 1) {
 		int base = 0;
-		short* p = m_mesh->m_unk0x10->m_unk0x10;
+		short* p = m_mesh->FUN_inline_GetIndices()->m_unk0x10;
 		for (int o = 0x20; o != 0; o--) {
 			for (int n = 2; n != 0; n--) {
-				FUN_inline_ShockPut(p, base);
-				FUN_inline_ShockPut(p, base + 1);
-				FUN_inline_ShockPut(p, base + 3);
-				FUN_inline_ShockPut(p, base + 1);
-				FUN_inline_ShockPut(p, base + 4);
-				FUN_inline_ShockPut(p, base + 3);
+				*p++ = base;
+				*p++ = base + 1;
+				*p++ = base + 3;
+				*p++ = base + 1;
+				*p++ = base + 4;
+				*p++ = base + 3;
 				base++;
 			}
 
 			base++;
 		}
 
-		m_mesh->m_unk0x10->VTable0x08(1, 1);
+		m_mesh->FUN_inline_GetIndices()->VTable0x08(1, 1);
 	}
 
-	((cShockRenderer*) gpRenderer)->VTable0x48(m_mesh);
+	FUN_inline_Renderer()->VTable0x48(m_mesh);
 }
 
 // FUNCTION: LEGORACERS2 0x48aa00
@@ -399,7 +390,7 @@ void cShockwaveRing::VTable0x0c(int p_a)
 	sShockRingEntry* entry = (sShockRingEntry*) p_a;
 	sShockLights lights;
 	m_count = 0;
-	FillRingVertexBuffer((cShockVB*) m_mesh->m_unk0x0c, entry->m_unk0x14, entry->m_unk0x18, 1, entry->m_unk0x0c);
+	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), entry->m_unk0x14, entry->m_unk0x18, 1, entry->m_unk0x0c);
 	sShockColor color;
 	float s = entry->m_unk0x10;
 	color.m_r = s;
