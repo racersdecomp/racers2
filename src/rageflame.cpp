@@ -306,9 +306,9 @@ void cEffectFlameTrails::VTable0x0c(int p_a)
 	uvB[1] = 0.9f;
 	int i;
 	if (UpdateIntensities == 1) {
-		sRageFlameTrail* trail = m_Trails;
+		sRageFlameTrail* trail;
 		UpdateIntensities = 0;
-		for (i = 0; i < m_count; i++, trail++) {
+		for (i = 0, trail = m_Trails; i < m_count; i++, trail++) {
 			if (trail->m_next == 0) {
 				float total = 0.0f;
 				for (sRageFlameTrail* t = trail; t; t = t->m_prev) {

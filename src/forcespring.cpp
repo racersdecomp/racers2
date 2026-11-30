@@ -119,8 +119,10 @@ int cForceContact::UpdatePhysics()
 
 	float lengthSq = (rel.m_z * rel.m_z + rel.m_y * rel.m_y) + rel.m_x * rel.m_x;
 	if (lengthSq >= 0.001f) {
-		scale = (float) sqrt(FUN_inline_FsLengthSq(impulse->m_x, impulse->m_y, impulse->m_z) / lengthSq) * mass0;
-		rel *= scale;
+		// FP-A1: scale is defined inside its first use (fld st(0); fmul [rel.x])
+		rel.m_x *= (scale = (float) sqrt(FUN_inline_FsLengthSq(impulse->m_x, impulse->m_y, impulse->m_z) / lengthSq) * mass0);
+		rel.m_y *= scale;
+		rel.m_z *= scale;
 		*impulse -= rel;
 	}
 	ApplyForce(0);
