@@ -247,7 +247,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 		SetTextureStageState(i, (D3DTEXTURESTAGESTATETYPE) 0xe, 1);
 	}
 
-	cUnk0x54* camera = (cUnk0x54*) ((char*) gpCurrentCamera + 0x58);
+	cCamera* camera = gpCurrentCamera;
 	Vector* eye = camera->GetPos();
 	VTable0x03c(eye, 1000.0f, 0, &light.m_mask);
 
