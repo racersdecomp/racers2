@@ -1006,7 +1006,14 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 		else if (input.m_pressed & 0xc) {
 			if (((cBrickManager*) m_object)->PlaceCurrentBrick() != 0) {
 				sound = 9;
-				((cBrickManager*) m_object)->CycleThruActiveBricks(((input.m_pressed & 8) ? 1 : -1));
+				int dir;
+				if (input.m_pressed & 8) {
+					dir = 1;
+				}
+				else {
+					dir = -1;
+				}
+				((cBrickManager*) m_object)->CycleThruActiveBricks(dir);
 				((cBrickManager*) m_object)->RemoveCurrentBrick();
 			}
 			else {

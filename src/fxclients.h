@@ -34,11 +34,35 @@ struct sFxVec3 {
 	float m_z;
 };
 
-// Common base of the clients in this unit. 0x4718c0 is slot 4 of every vtable here.
-// VTABLE: LEGORACERS2 0x532db0
-class cFxClient {
+// match-only (HEADER LANE): the original's Vector has an empty inline default ctor (PS2 multidef
+// Vector::Vector()); ours is an aggregate. The members below use this stand-in so each element ctor
+// keeps one empty member-ctor site, which is what sets the original's inliner cut in
+// cExplosionManager::Initialise (cFxClient ctor called out of line in the Fireball / HotFragments /
+// ScreenFlash / IdleB pool loops). Replace by Vector once Vector gets `Vector() {}`.
+struct sFxVector : public Vector {
+	sFxVector() {}
+	void operator=(const Vector& p_v) { Vector::operator=(p_v); }
+};
+
+// PS2 cEffectRenderer (size 4, vptr only): the common base of the effect renderers. Its empty inline
+// ctor is a nested inline site of the cFxClient ctor.
+class cEffectRenderer {
 public:
-	cFxClient() : m_unk0x04(0) {} // 0x473aa0 where it is not inlined
+	cEffectRenderer() {}
+	virtual void VTable0x00() = 0;
+	virtual int VTable0x04() = 0;
+	virtual void VTable0x08() = 0;
+	virtual void VTable0x0c(int p_a) = 0;
+	virtual void VTable0x10() = 0;
+	virtual void VTable0x14() = 0;
+};
+
+// Common base of the clients in this unit (PS2 cExplosionRenderer). 0x4718c0 is slot 4 of every vtable here.
+// VTABLE: LEGORACERS2 0x532db0
+class cFxClient : public cEffectRenderer {
+public:
+	// FUNCTION: LEGORACERS2 0x473aa0
+	cFxClient() : m_unk0x04(0) {} // out of line where it is not inlined
 	virtual void VTable0x00() = 0;        // init
 	virtual int VTable0x04() = 0;         // update
 	virtual void VTable0x08() = 0;        // queue for drawing
@@ -66,7 +90,7 @@ public:
 	void Initiate(Vector* p_pos, float p_speed, int p_frames, int p_tex);
 
 	cParticle* m_node; // 0x08
-	Vector m_pos;              // 0x0c
+	sFxVector m_pos;              // 0x0c
 	int m_age;                // 0x18
 	int m_life;               // 0x1c
 	int m_phase;              // 0x20 frame counter, 16.16: bits 16-17 column, 18+ row
@@ -92,7 +116,7 @@ public:
 
 	cParticle* m_nodes[1000]; // 0x008
 	int m_count;                     // 0xfa8
-	Vector m_pos;                     // 0xfac
+	sFxVector m_pos;                     // 0xfac
 	float m_time;                    // 0xfb8
 	float m_duration;                // 0xfbc
 	float m_phase;                   // 0xfc0
@@ -123,7 +147,7 @@ struct sFxTrailEntry {
 // A vertex of a ribbon quad.
 // SIZE 0x18
 struct sFxTrailVertex {
-	Vector m_pos;          // 0x00
+	sFxVector m_pos;          // 0x00
 	unsigned int m_colour; // 0x0c
 	float m_u;            // 0x10
 	float m_v;            // 0x14
@@ -145,7 +169,8 @@ struct sFxTrailQuad {
 // VTABLE: LEGORACERS2 0x532e98
 class cExplosionBlastRing : public cFxClient {
 public:
-	cExplosionBlastRing() // 0x473b80 where it is not inlined
+	// FUNCTION: LEGORACERS2 0x473b80
+	cExplosionBlastRing() // out of line where it is not inlined
 	{
 		char* base = (char*) this;
 		for (int i = 0; i < 24; i++) {
@@ -271,7 +296,7 @@ public:
 	int m_unk0x1dc;                 // 0x1dc mode: 0 puffs at a rate, else steps through the frames
 	unsigned int m_unk0x1e0;        // 0x1e0 frame mask
 	int m_unk0x1e4;                 // 0x1e4 texture
-	Vector m_unk0x1e8;               // 0x1e8 position of the last spawn (mode 1)
+	sFxVector m_unk0x1e8;               // 0x1e8 position of the last spawn (mode 1)
 	cBoulderObject* m_host;                // 0x1f4
 	cSoundVoice* m_sound;           // 0x1f8
 };
@@ -294,7 +319,7 @@ public:
 	cOverlay* m_sprite; // 0x08
 	float m_alpha;            // 0x0c
 	float m_fade;             // 0x10 taken off m_alpha every update
-	Vector m_pos;              // 0x14
+	sFxVector m_pos;              // 0x14
 	int m_hasPos;             // 0x20 1: fade with the distance to m_pos
 	float m_range;            // 0x24
 };
