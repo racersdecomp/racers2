@@ -15,3 +15,17 @@
 0x496860:0x5784d0 cBonusGame: same (second static of the trio). b250
 0x4819f0:0x573348 cWeaponBloodhound: function-local sound statics / guards of InitialiseObject in another .bss order than the original (compiler-numbered statics); predates the uv-constant closure that made the row 100 (deep4)
 0x4819f0:0x573468 cWeaponBloodhound: same .bss static order as 0x573348 (deep4)
+0x491ab0:0x577190 cLegoStomperMech: InitialiseObject's function-local sStomperSound statics / guards in another .bss order than the original (compiler-numbered statics, as 0x4819f0); predates b342's 0x491ab0 closure
+0x491ab0:0x5772a4 cLegoStomperMech: same .bss static order (b342)
+0x491ab0:0x5773c0 cLegoStomperMech: same .bss static order (b342)
+0x491ab0:0x5774f4 cLegoStomperMech: same .bss static order (b342)
+0x491ab0:0x577618 cLegoStomperMech: same .bss static order (b342)
+0x491ab0:0x577734 cLegoStomperMech: same .bss static order (b342)
+0x491ab0:0x57784c cLegoStomperMech: same .bss static order (b342)
+0x491ab0:0x577968 cLegoStomperMech: same .bss static order (b342)
+0x491ab0:0x577a88 cLegoStomperMech: same .bss static order (b342)
+0x491ab0:0x577b9c cLegoStomperMech: same .bss static order (b342)
+0x491ab0:0x577cbc cLegoStomperMech: same .bss static order (b342)
+0x491ab0:0x577ddc cLegoStomperMech: same .bss static order (b342)
+0x491ab0:0x577f10 cLegoStomperMech: same .bss static order (b342)
+0x491ab0:0x578028 cLegoStomperMech: same .bss static order (b342)
