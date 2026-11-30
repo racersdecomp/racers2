@@ -28,6 +28,8 @@ extern float g_unk0x579114; // frame time step (texture.h)
 
 // GLOBAL: LEGORACERS2 0x530ebc
 const float c_unk0x530ebc = 0.2f;
+// GLOBAL: LEGORACERS2 0x530ec0
+const int cGoldenBrick::m_NumShards = 6;
 // GLOBAL: LEGORACERS2 0x530ec4
 const float c_unk0x530ec4 = 40.0f;
 // GLOBAL: LEGORACERS2 0x530ec8
@@ -115,7 +117,7 @@ void cGoldenBrick::InitialiseObject()
 			m_counter = 0;
 			{
 				Vector axis = {0.0f, 1.0f, 0.0f};
-				CalculateRotationQuat(m_spin, axis, (c_pi + c_pi) * (1.0f / 6.0f));
+				CalculateRotationQuat(m_spin, axis, (c_pi + c_pi) * (1.0f / m_NumShards));
 			}
 			{
 				Vector axis = {0.0f, -1.0f, 0.0f};
@@ -331,7 +333,7 @@ void cGoldenBrick::Render()
 				q.FUN_004a5500(m_spin);
 				angle = c_unk0x530ed4 + angle;
 				i++;
-			} while (i < 6);
+			} while (i < m_NumShards);
 
 			int group = g_renderer->FUN_004bdf00(body->GetPos());
 			FUN_inline_EffectView()->m_unk0x7c->VTable0x00(5, 0, this, group);
