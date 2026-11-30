@@ -545,7 +545,6 @@ void cBrickManager::CycleThruActiveBricks(int p_step)
 		}
 	}
 
-	cLegoBrickObject* brick;
 	int count = m_numBricks;
 	cLegoBrickObject** bricks = m_bricks;
 	do {
@@ -556,14 +555,13 @@ void cBrickManager::CycleThruActiveBricks(int p_step)
 			cur = count - 1;
 		}
 
-		brick = bricks[cur];
-		m_currentBrick = brick;
-	} while (!(brick->m_state & 0x10) || brick->m_unk0xdc > 0);
+		m_currentBrick = bricks[cur];
+	} while (!(m_currentBrick->m_state & 0x10) || m_currentBrick->m_unk0xdc > 0);
 
 	m_current = cur;
-	if (m_uniqueBricks->m_bricks[brick->m_unk0xcc].m_category == 0) {
+	if (m_uniqueBricks->m_bricks[m_currentBrick->m_unk0xcc].m_category == 0) {
 		m_held = cur;
-		m_heldBrick = brick;
+		m_heldBrick = m_currentBrick;
 	}
 	else {
 		Vector pos = *m_currentBrick->FUN_inline_Pos();

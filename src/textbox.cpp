@@ -48,7 +48,8 @@ wchar_t g_unk0x56c030[0x100];
 // GLOBAL: LEGORACERS2 0x56c234
 wchar_t g_unk0x56c234[0x40];
 
-// The three control codes that FUN_00438ac0 replaces (0x541b1c, strings at 0x541b28).
+// The three control codes that FUN_00438ac0 replaces (strings at 0x541b28).
+// GLOBAL: LEGORACERS2 0x541b1c
 static const char* g_unk0x541b1c[3] = {"~~ACC", "~~BRK", "~~REV"};
 
 // FUNCTION: LEGORACERS2 0x437970
@@ -655,9 +656,8 @@ void cTextBox::CopyOverText(const wchar_t* p_text, wchar_t* p_out, int p_max, in
 int cTextBox::FUN_00438ac0(const wchar_t* p_text, const wchar_t** p_out)
 {
 	int index = 0;
-	const char** code = g_unk0x541b1c;
 	do {
-		const char* c = *code;
+		const char* c = g_unk0x541b1c[index];
 		int length = 0;
 		const wchar_t* t = p_text;
 		int match = 1;
@@ -669,12 +669,10 @@ int cTextBox::FUN_00438ac0(const wchar_t* p_text, const wchar_t** p_out)
 			}
 		}
 		if (match) {
-			int player = m_player;
-			char* data = (char*) gpGameData;
-			*p_out = ((cControllerConfig*) g_unk0x554470)->FUN_00415570((sCtlConfig*) (data + player * 0xac + 0xb4), index);
+			cControllerConfig* cfg = (cControllerConfig*) g_unk0x554470;
+			*p_out = cfg->FUN_00415570((sCtlConfig*) ((char*) gpGameData + m_player * 0xac + 0xb4), index);
 			return length;
 		}
-		code++;
 		index++;
 	} while (index < 3);
 	return 0;
