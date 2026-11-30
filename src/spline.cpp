@@ -890,7 +890,8 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 	FUN_inline_SetPos(source, 1, t);
 	t.m_x = -p_up->m_x;
 	t.m_y = -p_up->m_y;
-	t.m_z = -p_up->m_z;
+	float upz = p_up->m_z; // match-only: the z component named (ilsolve E3, +0.6)
+	t.m_z = -upz;
 	FUN_inline_SetNormal(source, 1, t);
 	t.m_x = 0.89f;
 	t.m_y = 0.88f;
@@ -909,7 +910,8 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 	FUN_inline_SetPos(source, 3, t);
 	t.m_x = -p_up->m_x;
 	t.m_y = -p_up->m_y;
-	t.m_z = -p_up->m_z;
+	upz = p_up->m_z;
+	t.m_z = -upz;
 	FUN_inline_SetNormal(source, 3, t);
 	t.m_x = 0.88f;
 	t.m_y = 0.88f;
@@ -928,7 +930,8 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 	FUN_inline_SetPos(source, 5, t);
 	t.m_x = -p_up->m_x;
 	t.m_y = -p_up->m_y;
-	t.m_z = -p_up->m_z;
+	upz = p_up->m_z;
+	t.m_z = -upz;
 	FUN_inline_SetNormal(source, 5, t);
 	t.m_x = 0.89f;
 	t.m_y = 0.89f;
@@ -947,7 +950,8 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 	FUN_inline_SetPos(source, 7, t);
 	t.m_x = -p_up->m_x;
 	t.m_y = -p_up->m_y;
-	t.m_z = -p_up->m_z;
+	upz = p_up->m_z;
+	t.m_z = -upz;
 	FUN_inline_SetNormal(source, 7, t);
 	t.m_x = 0.88f;
 	t.m_y = 0.89f;

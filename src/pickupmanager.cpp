@@ -529,6 +529,7 @@ void cWeaponPickupBandRenderer::VTable0x00()
 	m_unk0xd4 = 0.0f;
 	m_unk0x7c = 0x1680000 / (int) (g_unk0x579140 * 5);
 	m_unk0x8c = sVec3C(-c_pickupPi, c_pickupPi + c_pickupPi, 0.0f);
+	m_unk0x8c *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	material.m_diffuse = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
 	material.m_ambient = sPickupColour(0.6f, 0.6f, 0.6f, 0.0f);
 	material.m_specular = sPickupColour(0.0f, 0.0f, 0.0f, 0.0f);
@@ -536,7 +537,6 @@ void cWeaponPickupBandRenderer::VTable0x00()
 	material.m_power = 0.0f;
 	material.m_unk0x44 = 0.0f;
 	material.m_unk0x48 = 1;
-	m_unk0x8c *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	m_unk0x08 = g_renderer->FUN_004c0770(&material, 0);
 	m_unk0x58 = g_renderer->GetMaterial(m_unk0x08);
 	m_unk0x0c = g_renderer->LoadTexture("game data\\common\\textures\\pickup band.tga", 0, -1, 1, 1);
