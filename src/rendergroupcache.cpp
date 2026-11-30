@@ -740,13 +740,6 @@ void cRenderer::ShutdownProjectedShadows()
 	}
 }
 
-// Appends p_size bytes to a locked index buffer.
-static inline void FUN_inline_WriteIndices(cIndexBufferView* p_ib, const void* p_src, int p_size)
-{
-	FUN_inline_Memcpy(p_ib->m_unk0x14, p_src, p_size);
-	p_ib->m_unk0x14 = (short*) ((char*) p_ib->m_unk0x14 + p_size);
-}
-
 // Builds a sphere of p_radius with p_count * 2 segments around and p_count & ~1 rings, as one
 // indexed triangle strip: positions, normals and texture coordinates (v scaled by p_vscale).
 // FUNCTION: LEGORACERS2 0x4be8d0
@@ -822,7 +815,7 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 				b = segments + 1 + a;
 			}
 
-			FUN_inline_WriteIndices(indices, temp, indexCount * 2);
+			indices->FUN_inline_AddIndices(temp, indexCount);
 			cMemorySystem::GetMemorySys()->Free(temp);
 			vertices->VTable0x08(1);
 			indices->VTable0x08(1, 1);
