@@ -43,35 +43,7 @@ struct sStarColour : public sMaterialColourValue {
 	}
 };
 
-// Stores a mesh count or id (16 bits) from an integer.
-inline void FUN_inline_StarSetShort(short* p_dst, int p_value)
-{
-	*p_dst = (short) p_value;
-}
-
-// Empties the layer list of a mesh.
-inline void FUN_inline_StarResetLayers(sModelMeshLayers* p_layers)
-{
-	p_layers->m_mask = 0;
-	p_layers->m_count = 0;
-	p_layers->m_unk0x07 = 1;
-}
-
-// Appends a layer, written field by field into its slot.
-inline void FUN_inline_StarAddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, int p_a, int p_b)
-{
-	if (p_layers->m_count < 4) {
-		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
-		layer->m_unk0x00 = p_id;
-		layer->m_unk0x04.m_unk0x00 = (short) p_texture;
-		layer->m_unk0x04.m_unk0x02 = (unsigned char) p_a;
-		layer->m_unk0x04.m_unk0x03 = (unsigned char) p_b;
-		p_layers->m_mask |= 1 << p_id;
-	}
-}
-
 // Static initialisers: 0x479050 (2 pi, from maths.h), 0x479b50 (the factory).
-
 
 // Defined further down, where the original has its initialiser 0x479b50: its name string follows the
 // strings of the functions before it (D14).
@@ -88,16 +60,11 @@ cShootingStars::cShootingStars(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 	m_stars = 0;
 }
 
-// The three helpers below (and the setter calls for the two zero counts) are match-only stand-ins:
-// the original calls the layer-list constructor of the mesh (0x479490) out of line, which under the
-// inliner's nested share needs at least 11 more inline call sites after `new cRenderGroup` than plain
-// member statements give (measured: 10 give the vector constructor iterator, 11 the call). Which
-// accessors the original really had is unknown.
-inline void FUN_inline_StarSetFlag(cRenderGroup* p_mesh, int p_flag)
-{
-	p_mesh->m_flags.m_word |= p_flag;
-}
-
+// match-only: the two helpers below are stand-ins: the original calls the layer-list constructor of the mesh
+// (0x479490) out of line, which under the inliner's nested share needs at least 11 more inline call sites after
+// `new cRenderGroup` than plain member statements give (measured: 10 give the vector constructor iterator, 11 the
+// call). The mesh / layer setters are the model.h members (base1); which index accessors the original really had
+// is unknown.
 inline void FUN_inline_StarPut(short*& p_index, int p_value)
 {
 	*p_index++ = (short) p_value;
@@ -127,20 +94,20 @@ void cShootingStars::InitialiseObject()
 	m_material = g_renderer->FUN_004c0770(&material, 1);
 
 	m_mesh = new cRenderGroup;
-	FUN_inline_StarSetShort(&m_mesh->m_unk0x04, m_material);
+	m_mesh->FUN_inline_SetMaterial(m_material);
 	int count = m_params.m_count;
-	FUN_inline_StarSetShort(&m_mesh->m_unk0x00, 0);
-	FUN_inline_StarSetShort(&m_mesh->m_unk0x02, 0);
+	m_mesh->FUN_inline_SetNumPrims(0);
+	m_mesh->FUN_inline_SetNumVertices(0);
 	int numIndices = count * 6;
 	void* vb = ((cV4Renderer*) gpRenderer)->VTable0x44(0xd, count * 4, 1, 1);
 	m_mesh->m_unk0x0c = (cVertexBufferView*) vb;
 	m_mesh->m_unk0x10 = ((cV4Renderer*) gpRenderer)->VTable0x100(0, numIndices);
 
 	// One layer: id 0, no texture.
-	FUN_inline_StarResetLayers(&m_mesh->m_layers);
-	FUN_inline_StarAddLayer(&m_mesh->m_layers, 0, -1, 0, 0);
-	FUN_inline_StarSetFlag(m_mesh, 0x20);
-	FUN_inline_StarSetFlag(m_mesh, 0x40);
+	m_mesh->m_layers.FUN_inline_Reset(1);
+	m_mesh->m_layers.FUN_inline_AddLayer(0, -1, 0, 0);
+	m_mesh->FUN_inline_SetFlag(0x20);
+	m_mesh->FUN_inline_SetFlag(0x40);
 
 	cIndexBufferView* ib = m_mesh->m_unk0x10;
 	if (ib->VTable0x04(0, numIndices, 1) == 1) {
