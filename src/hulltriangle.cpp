@@ -905,6 +905,11 @@ int scTriangle::FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth,
 	return 1;
 }
 
+inline void FUN_inline_AbsRef(float& p_x)
+{
+	*(int*) &p_x &= 0x7fffffff;
+}
+
 // match-only: the original expands the inline body of 0x50d770 at six edge axes of 0x50cdb0 and a similar body
 // at its three box axes, with the cross 0x4d5be0, the dot 0x431ef0 and the test 0x50d740 inline in the header
 // and cut by the inline budget (axes 1-3: dot inline, test called; axes 4-6: cross called, first dot inline,
@@ -1039,8 +1044,8 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	// The nine edge axes: the box's axes crossed with the triangle's edges. The edges are used through
 	// copies from here on (the original copies both into new slots before the first cross product).
 
-	nx = FUN_inline_Abs(nx);
-	e01a1 = FUN_inline_Abs(e01a1);
+	FUN_inline_AbsRef(nx);
+	FUN_inline_AbsRef(e01a1);
 	Vector f01;
 	Vector f02;
 	f02.m_z = e02z;
@@ -1054,8 +1059,8 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	}
 	p_out++;
 
-	e02a2 = FUN_inline_Abs(e02a2);
-	e02a1 = FUN_inline_Abs(e02a1);
+	FUN_inline_AbsRef(e02a2);
+	FUN_inline_AbsRef(e02a1);
 	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f02, (e02a1 * p_box->m_half.m_z) + (e02a2 * p_box->m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
@@ -1072,8 +1077,8 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	}
 	p_out++;
 
-	ny = FUN_inline_Abs(ny);
-	nz = FUN_inline_Abs(nz);
+	FUN_inline_AbsRef(ny);
+	FUN_inline_AbsRef(nz);
 	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f01, (ny * p_box->m_half.m_z) + (nx * p_box->m_half.m_x), &rel, &f02)) {
 		return 0;
 	}
