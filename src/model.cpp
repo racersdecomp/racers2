@@ -889,7 +889,8 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 				mesh->m_unk0x04 = (short) m_resources.GetMaterial(mesh->m_unk0x04);
 
 				for (j = 0; j < mesh->m_layers.m_count; j++) {
-					if (g_renderer->VTable0x70(mesh->m_layers.m_layers[j].m_unk0x00) == 0) {
+					int id = mesh->m_layers.m_layers[j].m_unk0x00;
+					if (g_renderer->VTable0x70(id) == 0) {
 						mesh->m_layers.m_layers[j].m_unk0x04.m_unk0x02 = 0xf;
 					}
 				}
