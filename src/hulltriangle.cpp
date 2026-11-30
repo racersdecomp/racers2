@@ -78,9 +78,10 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		edge.m_x -= vp->m_unk0x00.m_x;
 		edge.m_y -= vp->m_unk0x00.m_y;
 		edge.m_z -= vp->m_unk0x00.m_z;
-		cross = (edge.m_y * m_normal.m_z - edge.m_z * m_normal.m_y) * rel.m_x +
-				((edge.m_z * m_normal.m_x - edge.m_x * m_normal.m_z) * rel.m_y +
-				 (edge.m_x * m_normal.m_y - edge.m_y * m_normal.m_x) * rel.m_z);
+		// the original holds &m_normal in a register across the loop: an inline cross product (b362)
+		Vector c;
+		c.FUN_inline_Cross(edge, m_normal);
+		cross = c.m_z * rel.m_z + c.m_y * rel.m_y + c.m_x * rel.m_x;
 		if (cross > 0.0f) {
 			break;
 		}
@@ -100,7 +101,8 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		return 0;
 	}
 
-	float dot = edge.m_z * rel.m_z + edge.m_y * rel.m_y + edge.m_x * rel.m_x;
+	float rz = rel.m_z;
+	float dot = edge.m_z * rz + edge.m_y * rel.m_y + edge.m_x * rel.m_x;
 	sContact* rec;
 	sHullVertex* vertex;
 	if (dot < 0.0f) {
@@ -113,47 +115,54 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		if (len < 0.0001f) {
 			return 0;
 		}
-		float scale = -1.0f / len;
-		rel.m_x *= scale;
-		rel.m_y *= scale;
-		rel.m_z *= scale;
+		// match-only: rem reused for the scale (ilsolve merge, b362; the original shares one slot)
+		rem = -1.0f / len;
+		rel.m_x *= rem;
+		rel.m_y *= rem;
+		rel.m_z *= rem;
+		rec = p_coll.AddPointCollision(vertex);
+		if (rec == 0) {
+			return 0;
+		}
+		rec->m_unk0x00 = vertex->m_unk0x00;
+		FUN_inline_SetTriangle(rec, this);
+		rec->m_unk0x0c = vertex->m_unk0x0c;
+		FUN_inline_ScaleCalled(rec->m_unk0x0c, -1.0f);
+		rec->m_unk0x18 = rec->m_unk0x0c;
+		rec->m_unk0x24 = ((scSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
+		return 1;
+	}
+
+	float proj = dot * dot * inv;
+	if (proj > lenSq) {
+		rel.m_x -= edge.m_x;
+		rel.m_y -= edge.m_y;
+		rel.m_z -= edge.m_z;
+		float r2 = rel.FUN_00431ef0(rel);
+		if (r2 > ((scSphere*) p_sphere)->m_radiusSq) {
+			return 0;
+		}
+		float len = sqrtf(r2);
+		vertex = m_verts[i];
+		if (len < 0.0001f) {
+			return 0;
+		}
+		FUN_inline_ScaleCalled(rel, -1.0f / len);
 		rec = p_coll.AddPointCollision(vertex);
 		if (rec == 0) {
 			return 0;
 		}
 		rec->m_unk0x00 = vertex->m_unk0x00;
 	} else {
-		float proj = dot * dot * inv;
-		if (proj > lenSq) {
-			rel.m_x -= edge.m_x;
-			rel.m_y -= edge.m_y;
-			rel.m_z -= edge.m_z;
-			float r2 = rel.FUN_00431ef0(rel);
-			if (r2 > ((scSphere*) p_sphere)->m_radiusSq) {
-				return 0;
-			}
-			float len = sqrtf(r2);
-			vertex = m_verts[i];
-			if (len < 0.0001f) {
-				return 0;
-			}
-			FUN_inline_ScaleCalled(rel, -1.0f / len);
-			rec = p_coll.AddPointCollision(vertex);
-			if (rec == 0) {
-				return 0;
-			}
-			rec->m_unk0x00 = vertex->m_unk0x00;
-		} else {
-			float r2 = rel.FUN_00431ef0(rel);
-			if (r2 - proj > ((scSphere*) p_sphere)->m_radiusSq) {
-				return 0;
-			}
-			float t = dot * inv;
-			edge.m_x = edge.m_x * t;
-			edge.m_y = edge.m_y * t;
-			edge.m_z = edge.m_z * t;
-			return FUN_0050bc70(this, p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], t, &p_coll);
+		float r2 = rel.FUN_00431ef0(rel);
+		if (r2 - proj > ((scSphere*) p_sphere)->m_radiusSq) {
+			return 0;
 		}
+		float t = dot * inv;
+		edge.m_x = edge.m_x * t;
+		edge.m_y = edge.m_y * t;
+		edge.m_z = edge.m_z * t;
+		return FUN_0050bc70(this, p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], t, &p_coll);
 	}
 
 	FUN_inline_SetTriangle(rec, this);
