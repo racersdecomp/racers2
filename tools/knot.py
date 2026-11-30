@@ -33,8 +33,11 @@ state) and answers three questions, in this order:
       against the current source. An edit whose change stays inside its own region can be worked by a separate
       worker; an edit that moves other regions is a whole-function (register / frame) lever.
 
-The forced code can be WRONG (shared registers): a forced 100 only says the original's bytes are reachable with
-those decisions. The set is the work list for source mapping, never a build input.
+LEGALITY (kl1): every forced pick is checked against c2's own conflict data, the range's available-register set at
+the pick (see AVAIL); solve / prune reject a set with a forced pick outside it (--allow-illegal: old behaviour,
+an upper bound only). `legal TARGET --out DIR` checks a saved set, `--repair` makes it legal (state saved; then
+solve runs a legal pass from pick 1), `--control` validates the check on the unforced build (must report 0).
+The set is the work list for source mapping, never a build input.
 """
 import argparse
 import collections
