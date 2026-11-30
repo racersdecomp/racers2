@@ -632,16 +632,24 @@ void cExplosionSmokingDebris::VTable0x14()
 	ToggleDebrisObject(0);
 }
 
+// The cMobilePhysics part at 0x58 of the host.
+static inline cFxHostPart* HostPart(cBoulderObject* p_host)
+{
+	return (cFxHostPart*) ((char*) p_host + 0x58);
+}
+
 // FUNCTION: LEGORACERS2 0x4721b0
 int cExplosionSmokingDebris::VTable0x04()
 {
+	float a;
+	float b;
 	if (m_host->m_unk0x180 == 0) {
 		if (m_unk0x1dc != 0) {
-			Vector pos = *m_host->FUN_inline_GetPos();
-			float dx = pos.m_x - m_unk0x1e8.m_x;
-			float dy = pos.m_y - m_unk0x1e8.m_y;
+			Vector pos = *HostPart(m_host)->VTable0x14();
+			a = pos.m_x - m_unk0x1e8.m_x;
+			b = pos.m_y - m_unk0x1e8.m_y;
 			float dz = pos.m_z - m_unk0x1e8.m_z;
-			if (dx * dx + dy * dy + dz * dz > 0.25f) {
+			if (a * a + b * b + dz * dz > 0.25f) {
 				GetNewParticle();
 				m_unk0x1e8 = *m_host->FUN_inline_GetPos();
 			}
@@ -657,9 +665,9 @@ int cExplosionSmokingDebris::VTable0x04()
 		}
 	}
 
-	float age = m_unk0x1c0 + 1.0f;
-	m_unk0x1c0 = age;
-	if (age >= m_unk0x1c4) {
+	a = m_unk0x1c0 + 1.0f;
+	m_unk0x1c0 = a;
+	if (a >= m_unk0x1c4) {
 		cParticle** freeNode = m_nodes;
 		for (int k = 110; k != 0; k--, freeNode++) {
 			if (*freeNode != 0) {
@@ -672,9 +680,9 @@ int cExplosionSmokingDebris::VTable0x04()
 		return 0;
 	}
 
-	float fadeStart = m_unk0x1c4 - 60.0f;
-	if (age > fadeStart) {
-		*(float*) &m_host->m_unk0x184 = (age - fadeStart) * 0.016666668f;
+	b = m_unk0x1c4 - 60.0f;
+	if (a > b) {
+		*(float*) &m_host->m_unk0x184 = (a - b) * 0.016666668f;
 	}
 
 	cParticle** np = m_nodes;
@@ -682,7 +690,8 @@ int cExplosionSmokingDebris::VTable0x04()
 		cParticle* node = *np;
 		if (node != 0) {
 			node->m_unk0x4c++;
-			if (node->m_unk0x4c >= 0x1e) {
+			int count = node->m_unk0x4c;
+			if (count >= 0x1e) {
 				g_unk0x67a318.FreeParticle(*np);
 				*np = 0;
 			}
@@ -708,7 +717,7 @@ int cExplosionSmokingDebris::VTable0x04()
 				}
 
 				unsigned int colour = m_unk0x1d4;
-				int level = (*(int*) &node->m_unk0x50 * ramp) >> 8;
+				unsigned int level = (*(int*) &node->m_unk0x50 * ramp) >> 8;
 				unsigned char* b = (unsigned char*) &colour;
 				b[2] = (unsigned char) (b[2] * level >> 8);
 				b[1] = (unsigned char) (b[1] * level >> 8);
@@ -917,15 +926,16 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 
 	m_nodes[i] = node;
 	Vector off;
+	cRandom* rnd;
 	if (m_unk0x1dc != 0) {
-		off = FUN_inline_FxRandOff(GetRandomWrapper()->m_float1.rand() * 0.8f - 0.4f,
-								   GetRandomWrapper()->m_float1.rand() * 0.8f - 0.4f, GetRandomWrapper(), 0.8f, 0.4f);
+		off = FUN_inline_FxRandOff((rnd = GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f,
+								   (rnd = GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f, GetRandomWrapper(), 0.8f, 0.4f);
 		node->m_unk0x38 = 1.0f;
 		node->m_unk0x3c = 1.0f;
 	}
 	else {
-		off = FUN_inline_FxRandOff(GetRandomWrapper()->m_float1.rand() * 0.6f - 0.3f,
-								   GetRandomWrapper()->m_float1.rand() * 0.6f - 0.3f, GetRandomWrapper(), 0.6f, 0.3f);
+		off = FUN_inline_FxRandOff((rnd = GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f,
+								   (rnd = GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f, GetRandomWrapper(), 0.6f, 0.3f);
 		node->m_unk0x38 = 0.25f;
 		node->m_unk0x3c = 0.25f;
 	}
@@ -939,8 +949,7 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	float r = FUN_inline_FxNextFloat(rf);
 	node->m_unk0x00 = sFxVec(0.0f, -((r - 1.0f) * 0.03f), 0.0f);
 	node->m_unk0x4c = 0;
-	rf = &GetRandomWrapper()->m_float1;
-	*(int*) &node->m_unk0x50 = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(rf) - 1.0f) * 127.0f + 128.0f);
+	*(int*) &node->m_unk0x50 = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 127.0f + 128.0f);
 	node->m_unk0x54 = 0;
 	*(int*) &node->m_unk0x58[0] = m_unk0x1dc;
 	SetupParticleTexture(node);

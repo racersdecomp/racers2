@@ -417,7 +417,7 @@ int scOBox::FUN_00505ae0(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* 
 	p_axes++;
 	p_depths++;
 
-	p_axes->FUN_inline_Cross(B[0], *a2);
+	p_axes->FUN_inline_Cross(B[0], A[2]);
 	*p_depths = (((c10 * m_half.m_x) + (c00 * m_half.m_y)) + ((c21 * p_other->m_half.m_z) + (c22 * p_other->m_half.m_y))) -
 			FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_rel->m_z * p_axes->m_z)) + (p_axes->m_x * p_rel->m_x));
 	if (*p_depths < 0.0f) {
@@ -435,7 +435,7 @@ int scOBox::FUN_00505ae0(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* 
 	p_axes++;
 	p_depths++;
 
-	p_axes->FUN_inline_Cross(*b1, *a1);
+	p_axes->FUN_inline_Cross(B[1], *a1);
 	*p_depths = (((c10 * p_other->m_half.m_z) + (c12 * p_other->m_half.m_x)) + ((c21 * m_half.m_x) + (c01 * m_half.m_z))) -
 			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
 	if (*p_depths < 0.0f) {
@@ -453,8 +453,9 @@ int scOBox::FUN_00505ae0(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* 
 	p_axes++;
 	p_depths++;
 
-	p_axes->FUN_inline_Cross(*b2, A[0]);
-	*p_depths = (((c01 * p_other->m_half.m_x) + (c00 * p_other->m_half.m_y)) + ((c12 * m_half.m_z) + (c22 * m_half.m_y))) -
+	p_axes->FUN_inline_Cross(B[2], A[0]);
+	float hx = p_other->m_half.m_x; // match-only (names the load, ilsolve E3)
+	*p_depths = (((c01 * hx) + (c00 * p_other->m_half.m_y)) + ((c12 * m_half.m_z) + (c22 * m_half.m_y))) -
 			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
 	if (*p_depths < 0.0f) {
 		return 0;
@@ -471,7 +472,7 @@ int scOBox::FUN_00505ae0(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* 
 	p_axes++;
 	p_depths++;
 
-	p_axes->FUN_inline_Cross(*b2, *a2);
+	p_axes->FUN_inline_Cross(*b2, A[2]);
 	*p_depths = (((c12 * m_half.m_x) + (c02 * m_half.m_y)) + ((c20 * p_other->m_half.m_y) + (c21 * p_other->m_half.m_x))) -
 			 FUN_inline_AbsBits(((p_axes->m_y * p_rel->m_y) + (p_axes->m_x * p_rel->m_x)) + (p_rel->m_z * p_axes->m_z));
 	if (*p_depths < 0.0f) {

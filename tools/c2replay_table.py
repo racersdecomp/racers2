@@ -39,6 +39,7 @@ def main():
     sc = C.Score()
     for uf in funcs:
         unit, fn = uf.split(':')
+        C.refresh(C.set_dir(unit))
         for kind, runs in PLAN:
             tally = {'same': 0, 'changed': 0, 'failed': 0, 'na': 0, 'others': 0}
             scores = set()

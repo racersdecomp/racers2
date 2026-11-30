@@ -1384,7 +1384,10 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 						flow->m_unk0x264[k].m_height, flow->m_unk0x264[k].m_bpp);
 				}
 				int found;
-				sDisplayMode cur = *(sDisplayMode*) gpDisplayChars;
+				sDisplayMode cur;
+				cur.m_width = gpDisplayChars->m_width;
+				cur.m_height = gpDisplayChars->m_height;
+				cur.m_bpp = gpDisplayChars->m_bpp;
 				for (k = 0; k < count; k++) {
 					sDisplayMode* e = &flow->m_unk0x264[k];
 					if (e->m_width >= cur.m_width) {
@@ -1424,8 +1427,9 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			int sel;
 			int k;
 			int ids[9];
+			int lang = gpGameData->m_language;
 			for (sel = 0; sel < n; sel++) {
-				if (table[sel * 2] == gpGameData->m_language) {
+				if (table[sel * 2] == lang) {
 					break;
 				}
 			}
@@ -1778,7 +1782,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				car = state->m_unk0x0c;
 				level = state->m_unk0x10;
 			}
-			number->Begin(0, &sVec2(0.5f, 0.44f), ((int*) gpGameData)[level + (car + 2) * 5], 1, 5, 1);
+			int laps = ((int*) gpGameData)[level + (car + 2) * 5];
+			number->Begin(0, &sVec2(0.5f, 0.44f), laps, 1, 5, 1);
 		}
 		break;
 	}
@@ -1792,8 +1797,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[5]->FUN_004b3b10(6, 0, 0);
 		m_texts[8]->FUN_004b3b10(0xa8, 0, 0);
 		for (i = 0; i < 2; i++) {
-			cTrackLockData* unlocks = &gpGameData->m_unlocks;
-			if (unlocks->IsBonusUnlocked(gpRaceData->m_unk0x0c, i) == 0) {
+			if (gpGameData->m_unlocks.IsBonusUnlocked(gpRaceData->m_unk0x0c, i) == 0) {
 				m_unk0x1f0[i] = 1;
 			}
 		}
@@ -1894,10 +1898,11 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 					blob->FUN_0042b900((sHudModel*) rec);
 					rec += 0x2f4;
 				}
+				cCarLockData* flags = &gpGameData->m_trackFlags;
 				int* table = (int*) ((char*) g_unk0x554470 + 0x180);
 				for (i = 0; i < g_unk0x53ee64[0]; i++) {
 					int id = g_unk0x53ee5c[i];
-					if (gpGameData->m_trackFlags.FUN_0040b390(id) != 0) {
+					if (flags->FUN_0040b390(id) != 0) {
 						blob->FUN_0042b900((sHudModel*) table[id]);
 						total++;
 					}

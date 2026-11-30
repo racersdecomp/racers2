@@ -21,7 +21,8 @@ DIR/ref.obj (the object of a normal cl.exe compile made at capture time with the
 set to a private work directory first (the saved set is never touched) and compares its object with ref.obj with the
 COFF TimeDateStamp (bytes 4-7) masked: "identical" always means identical apart from that stamp.
 
-Saved sets are build artefacts: they live under build/c2replay/ and are never committed.
+Saved sets are build artefacts: they live under build/c2replay/ and are never committed. They are caches keyed by
+the unit's source, headers and flags (ensure() / fresh(); `c2replay.py cachetest` checks that).
 """
 import argparse
 import hashlib
@@ -120,6 +121,169 @@ def shim(env=None):
     return dll
 
 
+# ---------------------------------------------------------------- cache validity of saved sets (tl3)
+# A saved set is a cache of (unit source, its headers, compile flags). meta['inputs'] holds a hash of the three; every
+# tool that REUSES a set goes through ensure() (or checks fresh()), so an edit under src/ recaptures it.
+
+INCLUDE = re.compile(rb'^[ \t]*#[ \t]*include[ \t]*(["<])([^">\r\n]+)[">]', re.M)
+PIN = 'LR2_C2R_PIN'
+
+
+def _within(path, top):
+    p, t = os.path.normcase(os.path.abspath(path)), os.path.normcase(os.path.abspath(top))
+    return p == t or p.startswith(t + os.sep)
+
+
+def inputs(unit, src=None, extra=()):
+    """hash of what a capture of (unit, src) reads: the source, every project header it includes (transitively; the
+    SDK under tools/ is left out; #if is ignored, so the list is a superset) and the compile flags. Independent of
+    where the worktree is."""
+    real = unit_path(unit)
+    flags = list(project().compile_cmd(real, '<src>', '<obj>'))[1:] + list(extra)
+    incdirs, k = [], 0
+    while k < len(flags):
+        m = re.match(r'^[-/]I\s*(.*)$', flags[k])
+        if m:
+            if not m.group(1) and k + 1 < len(flags):
+                k += 1
+                incdirs.append(flags[k])
+            else:
+                incdirs.append(m.group(1))
+        k += 1
+    incdirs = [os.path.join(ROOT, 'build', p.strip('"')) for p in incdirs]
+    first = os.path.abspath(src or real)
+    h = hashlib.sha1()
+    root = ROOT.replace('\\', '/')
+    for a in flags:
+        a = re.sub(re.escape(root), '<root>', a.replace('\\', '/'), flags=re.I)
+        h.update(a.encode('utf-8', 'replace') + b'\0')
+    seen, todo = set(), [(first, os.path.basename(real))]
+    while todo:
+        path, label = todo.pop()
+        key = os.path.normcase(path)
+        if key in seen:
+            continue
+        seen.add(key)
+        data = open(path, 'rb').read()
+        h.update(label.lower().encode('utf-8', 'replace') + b'\0' + hashlib.sha1(data).digest())
+        for m in INCLUDE.finditer(data):
+            name = m.group(2).decode('latin-1').strip()
+            dirs = list(incdirs)
+            if m.group(1) == b'"':
+                # a variant source sees the headers beside it first (capture copies them next to its scratch copy)
+                near = [os.path.dirname(first)] if src else []
+                dirs = near + [os.path.dirname(path), os.path.dirname(real)] + dirs
+            for dd in dirs:
+                p = os.path.abspath(os.path.join(dd, name))
+                if os.path.isfile(p):
+                    if not _within(p, os.path.join(ROOT, 'tools')):
+                        todo.append((p, name.replace('\\', '/')))
+                    break
+    return h.hexdigest()
+
+
+def fresh(d, unit, src=None, extra=(), fe_only=False):
+    """is the saved set d a capture of the CURRENT unit / variant text, headers and flags?"""
+    try:
+        meta = json.load(open(os.path.join(d, 'meta.json')))
+    except (OSError, ValueError):
+        return False
+    if not fe_only and not os.path.exists(os.path.join(d, 'ref.obj')):
+        return False
+    return meta.get('inputs') == inputs(unit, src, extra)
+
+
+def pinned(d):
+    return os.path.abspath(d) in os.environ.get(PIN, '').split(os.pathsep)
+
+
+def ensure(unit, src=None, out=None, quiet=True, extra=(), fe_only=False, pin=False):
+    """the cached form of capture(): reuse the set only while its inputs are unchanged. pin=True: this process and its
+    children (worker pools) keep using this set even if the source is edited while they run - a search must not change
+    its subject half way, nor recapture the directory under its other workers."""
+    d = os.path.abspath(out or set_dir(os.path.basename(unit_path(unit))))
+    if pinned(d) and os.path.exists(os.path.join(d, 'meta.json')):
+        return d
+    if not fresh(d, unit, src, extra, fe_only):
+        if os.path.exists(os.path.join(d, 'meta.json')):
+            print('c2replay: saved set %s is stale (source, header or flags changed): capturing again'
+                  % os.path.relpath(d, ROOT), file=sys.stderr)
+        capture(unit, src=src, out=d, quiet=quiet, extra=extra, fe_only=fe_only)
+    if pin and not pinned(d):
+        os.environ[PIN] = os.pathsep.join([p for p in os.environ.get(PIN, '').split(os.pathsep) if p] + [d])
+    return d
+
+
+def refresh(d):
+    """a set named on the command line. The default set of a unit (build/c2replay/UNIT) is a cache: recapture it when
+    stale. Any other directory (variant, edited IL, --out) is the caller's data: only warn."""
+    if not os.path.exists(os.path.join(d, 'meta.json')):
+        d = set_dir(os.path.basename(d))
+    d = os.path.abspath(d)
+    try:
+        meta = json.load(open(os.path.join(d, 'meta.json')))
+        unit = meta['unit']
+        if pinned(d) or meta.get('variant'):
+            return
+        if os.path.normcase(d) == os.path.normcase(set_dir(unit)):
+            ensure(unit, out=d, fe_only=not os.path.exists(os.path.join(d, 'ref.obj')))
+        elif meta.get('inputs') and meta['inputs'] != inputs(unit):
+            print('c2replay: WARNING: %s was captured from an older %s (source, header or flags changed since)'
+                  % (os.path.relpath(d, ROOT), unit), file=sys.stderr)
+    except (OSError, ValueError, KeyError, LookupError):
+        return      # no set / not a unit of this build: the command reports it
+
+
+def cmd_cachetest(_a):
+    """self-test of the cache key on a scratch variant of random.cpp: reuse while unchanged, recapture after an edit
+    of the source or of an included header"""
+    import tempfile
+    os.makedirs(OUT, exist_ok=True)
+    t = tempfile.mkdtemp(prefix='cachetest-', dir=OUT)
+    bad = []
+    try:
+        src, hdr, d = os.path.join(t, 'v.cpp'), os.path.join(t, 'tl3_probe.h'), os.path.join(t, 'set')
+
+        def put(p, text):
+            with open(p, 'w') as f:
+                f.write(text)
+
+        body = '#include "tl3_probe.h"\nint Probe(int a) { return a %s TL3_PROBE; }\n'
+        put(hdr, '#define TL3_PROBE 1\n')
+        put(src, body % '+')
+        marker = os.path.join(d, 'marker')
+
+        def step(what, want_new):
+            ensure('random.cpp', src=src, out=d)
+            new = not os.path.exists(marker)
+            put(marker, '')
+            sha = json.load(open(os.path.join(d, 'meta.json')))['sha']['ex']
+            print('  %-16s %s %s' % (what, 'captured' if new else 'reused', 'ok' if new == want_new else 'WRONG'))
+            if new != want_new:
+                bad.append(what)
+            return sha
+
+        a = step('first use', True)
+        step('unchanged', False)
+        put(src, body % '*')
+        b = step('source edited', True)
+        put(hdr, '#define TL3_PROBE 1234567\n')
+        c = step('header edited', True)
+        step('unchanged', False)
+        if len({a, b, c}) != 3:
+            bad.append('the captured IL did not follow the edits')
+        if inputs('random.cpp', src) == inputs('random.cpp', src, extra=('/Od',)):
+            bad.append('flags are not in the key')
+        import knot
+        if not (knot.state_stale({'inputs': 'x'}, 'y') and not knot.state_stale({'inputs': 'x'}, 'x')
+                and knot.state_stale({'base': 50.0}, 'y', 51.0) and not knot.state_stale({'base': 50.0}, 'y', 50.0)):
+            bad.append('knot state staleness')
+    finally:
+        shutil.rmtree(t, ignore_errors=True)
+    print('cachetest', 'FAIL: ' + '; '.join(bad) if bad else 'PASS')
+    return 1 if bad else 0
+
+
 def capture(unit, src=None, out=None, quiet=False, extra=(), fe_only=False):
     """-> saved-set directory. ONE normal cl.exe compile with the build's arguments; a stand-in back end
     (/B2 c2shim.dll) copies the intermediate files cl's own front end wrote and then runs the real back end, whose
@@ -131,6 +295,7 @@ def capture(unit, src=None, out=None, quiet=False, extra=(), fe_only=False):
     real = unit_path(unit)
     name = os.path.basename(real)
     d = os.path.abspath(out or set_dir(name))
+    key = inputs(real, src, extra)      # before the compile: an edit made while it runs leaves the set stale
     shutil.rmtree(d, ignore_errors=True)
     os.makedirs(d)
     env = cl_env()
@@ -174,7 +339,7 @@ def capture(unit, src=None, out=None, quiet=False, extra=(), fe_only=False):
     (c1dll, c1args), (_, c2args) = passes
     c1args = [a for a in c1args if a != '-Bd']
     c2args = [a for a in c2args if a != '-Bd']
-    meta = {'unit': name, 'real': real, 'variant': bool(src), 'c1dll': c1dll, 'c1args': c1args,
+    meta = {'unit': name, 'real': real, 'variant': bool(src), 'inputs': key, 'c1dll': c1dll, 'c1args': c1args,
             'c2dll': env2['C2SHIM_REAL'], 'c2args': c2args, 'obj': objname, 'files': files,
             'sha': {s: hashlib.sha1(open(os.path.join(d, 'il' + s), 'rb').read()).hexdigest() for s in files}}
     json.dump(meta, open(os.path.join(d, 'meta.json'), 'w'), indent=1)
@@ -329,6 +494,8 @@ def main():
     p = sub.add_parser('verify')
     p.add_argument('units', nargs='+')
     p.set_defaults(f=cmd_verify)
+    p = sub.add_parser('cachetest', help='self-test: an edit of a source / header invalidates its saved set')
+    p.set_defaults(f=cmd_cachetest)
     try:
         import c2replay_il
         c2replay_il.add_commands(sub, sys.modules[__name__])
@@ -338,6 +505,8 @@ def main():
     if not a.cmd:
         ap.print_help()
         return 2
+    if isinstance(getattr(a, 'dir', None), str):
+        refresh(a.dir)
     return a.f(a) or 0
 
 
