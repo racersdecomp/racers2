@@ -154,8 +154,9 @@ void cExplosionManager::ReinitialiseElements(int p_count, sFxPool* p_pool)
 }
 
 // Fills a pool and starts every item. An inline helper in the original too (L3g): from pool 0x3c on its accessor
-// 0x473b30 is CALLED with the pool pointer that also did the field stores (`lea esi,[ebp+0x3c]`), i.e. the calls sit
-// inside an inlined body (nested share), while the boulder loop's direct accessor site is inlined again.
+// 0x473b30 is CALLED (nested share too small), while the boulder loop's direct accessor site is inlined again.
+// Initialise passes each pool through ONE pointer local `pool` (fx35: 78.75 -> 84.99; the old inline_depth(0)
+// second helper is gone).
 static inline void FUN_inline_InitPool(sFxPool* p_pool, void* p_data, int p_stride, int p_count)
 {
 	p_pool->m_data = p_data;
@@ -167,21 +168,6 @@ static inline void FUN_inline_InitPool(sFxPool* p_pool, void* p_data, int p_stri
 	}
 }
 
-// The same fill for pools 0x3c - 0x6c, where the original calls the accessor 0x473b30 (push i; mov ecx,esi; call).
-// A real nested inline helper (a wrapper calling FUN_inline_InitPool) costs 5 points, so this uses the I4 device.
-#pragma inline_depth(0) // match-only: the accessor stays a call in this body (I4 device)
-static inline void FUN_inline_InitPoolCalled(sFxPool* p_pool, void* p_data, int p_stride, int p_count)
-{
-	p_pool->m_data = p_data;
-	p_pool->m_stride = p_stride;
-	p_pool->m_count = p_count;
-	p_pool->m_used = 0;
-	for (int i = 0; i < p_pool->m_count; i++) {
-		p_pool->FUN_00473b30(i)->VTable0x00();
-	}
-}
-#pragma inline_depth()
-
 // The boulder's host object, read through an inline accessor at every use in the boulder loop and the tail: each
 // read is one more inline candidate site after the pools, which moves the pools' nested inline shares (I7; fx33:
 // 75.02 -> 75.52; 3 more such sites flip the global register knot, see notes/workers/fx33.md).
@@ -190,11 +176,25 @@ static inline cBoulderObject* FUN_inline_Host(cExplosionSmokingDebris* p_item)
 	return p_item->m_host;
 }
 
+// The voice and the boulder's name buffer are read through accessors too (fx35: with the scalar Flash `new` below,
+// 75.52 -> 78.75): more candidate sites after the pools move the pools' nested inline shares (I7). The cut the
+// original has needs a larger caller / pool helper as well (notes/workers/fx35.md).
+static inline cSoundVoice* FUN_inline_Sound(cExplosionSmokingDebris* p_item)
+{
+	return p_item->m_sound;
+}
+
+static inline char* FUN_inline_Str(String24& p_s)
+{
+	return p_s.m_name;
+}
+
 // FUNCTION: LEGORACERS2 0x473250
 void cExplosionManager::Initialise()
 {
 	int i;
 	char path[0x80];
+	sFxPool* pool;
 
 	m_unk0xcc = 0;
 	if (m_unk0x00 == 0) {
@@ -207,19 +207,27 @@ void cExplosionManager::Initialise()
 		m_unk0x04 = 0x69;
 		m_unk0x00 = (sFxActive*) operator new(0x348);
 
-		FUN_inline_InitPool(&m_unk0x0c, new cExplosionFireball[0x20], 0x30, 0x20);
+		pool = &m_unk0x0c;
+		FUN_inline_InitPool(pool, new cExplosionFireball[0x20], 0x30, 0x20);
 
-		FUN_inline_InitPool(&m_unk0x1c, new cExplosionHotFragments[8], 0xfcc, 8);
+		pool = &m_unk0x1c;
+		FUN_inline_InitPool(pool, new cExplosionHotFragments[8], 0xfcc, 8);
 
-		FUN_inline_InitPool(&m_unk0x2c, new cExplosionBlastRing[8], 0xac8, 8);
+		pool = &m_unk0x2c;
+		FUN_inline_InitPool(pool, new cExplosionBlastRing[8], 0xac8, 8);
 
-		FUN_inline_InitPoolCalled(&m_unk0x3c, new cFxIdleA[0x10], 8, 0x10);
+		pool = &m_unk0x3c;
+		FUN_inline_InitPool(pool, new cFxIdleA[0x10], 8, 0x10);
 
-		FUN_inline_InitPoolCalled(&m_unk0x4c, new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
+		pool = &m_unk0x4c;
+		FUN_inline_InitPool(pool, new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
 
-		FUN_inline_InitPoolCalled(&m_unk0x5c, new cExplosionScreenFlash[1], 0x28, 1);
+		// One flash: a scalar `new` (same bytes as new[1]; the ctor is a direct inline site, not an iterator).
+		pool = &m_unk0x5c;
+		FUN_inline_InitPool(pool, new cExplosionScreenFlash, 0x28, 1);
 
-		FUN_inline_InitPoolCalled(&m_unk0x6c, new cFxIdleB[8], 8, 8);
+		pool = &m_unk0x6c;
+		FUN_inline_InitPool(pool, new cFxIdleB[8], 8, 8);
 
 		cUnk0x549dfcEffectView* renderer = FUN_inline_EffectView();
 		m_unk0xbc = renderer->LoadTexture("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
@@ -239,7 +247,7 @@ void cExplosionManager::Initialise()
 		cPS2SoundInterface* sm = FUN_004af2f0(1);
 		for (i = 0; i < 0x20; i++) {
 			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(i);
-			sprintf(ExplosionObjectGM.m_head.m_name.m_name, "Explosion Boulder %d", i);
+			sprintf(FUN_inline_Str(ExplosionObjectGM.m_head.m_name), "Explosion Boulder %d", i);
 			item->m_host = new cBoulderObject(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
 			FUN_inline_Host(item)->InitialiseObject();
 			unsigned int& flags = FUN_inline_Host(item)->m_flags;
@@ -249,8 +257,8 @@ void cExplosionManager::Initialise()
 			sInitSoundEffect sound(ExplosionObjectGM.m_head.m_name, SoundName, SoundFileName);
 			sm->VTable0x34((sSoundDesc*) &sound, FUN_inline_Host(item), 0);
 			item->m_sound = sm->VTable0x44(FUN_inline_Host(item), &SoundName);
-			item->m_sound->VTable0x08(0x180);
-			item->m_sound->VTable0x2c(150.0f, 250.0f);
+			FUN_inline_Sound(item)->VTable0x08(0x180);
+			FUN_inline_Sound(item)->VTable0x2c(150.0f, 250.0f);
 		}
 
 		cExplosionSmokingDebris* first = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(0);
