@@ -43,9 +43,9 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 	}
 
 	remaining = file.FUN_004a22c0();
+	open.m_defaults.m_flag9 = 0;
 	open.m_defaults.m_flag10 = 1;
 	open.m_defaults.m_levels = 1;
-	open.m_defaults.m_flag9 = 0;
 	open.m_defaults.m_flag11 = 0;
 	remaining -= 0x12;
 	file.FUN_004a2290(&header, 0x12, 1);
