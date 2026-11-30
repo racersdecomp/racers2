@@ -732,7 +732,8 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 	int bitmapIndex;
 
 	file->FUN_004a2290(&m_magic, 4, 1);
-	if (m_magic >= 0x314c444d) {
+	// Constant first (fx44, measured: `m_magic >= k` 98.02, `m_magic > k - 1` 99.81, this spelling 100).
+	if (0x314c444d <= m_magic) {
 		file->FUN_004a2290(&chunkSize, 4, 1);
 	}
 
@@ -810,24 +811,25 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 		m_resources.FUN_004a9830(i, id);
 	}
 
-	// Old-format files default the geometry tag; the default is the then-arm (ilsolve `else` edit, res13: 86.31 -> 86.50).
-	if (m_magic < 0x314c444d) {
-		geoTag = 0x304f4547;
-	}
-	else {
+	// Old-format files default the geometry tag. The tag test ends before the streamed-geometry test (two ifs, fx44): c2
+	// then parks the default block in the hole after the streamed arm, as the original.
+	if (m_magic >= 0x314c444d) {
 		file->FUN_004a2290(&geoTag, 4, 1);
 		file->FUN_004a2290(&chunkSize, 4, 1);
-		if (geoTag == 0x30473250) {
-			if (g_renderer->VTable0x15c(file, this, 0x30473250, chunkSize, p_unique, p_unk) != 0) {
-				streamed = 1;
-				file->FUN_004a2290(&geoTag, 4, 1);
-				file->FUN_004a2290(&chunkSize, 4, 1);
-			}
-			else {
-				file->FUN_004a22e0(chunkSize);
-				file->FUN_004a2290(&geoTag, 4, 1);
-				file->FUN_004a2290(&chunkSize, 4, 1);
-			}
+	}
+	else {
+		geoTag = 0x304f4547;
+	}
+	if (geoTag == 0x30473250) {
+		if (g_renderer->VTable0x15c(file, this, 0x30473250, chunkSize, p_unique, p_unk) != 0) {
+			streamed = 1;
+			file->FUN_004a2290(&geoTag, 4, 1);
+			file->FUN_004a2290(&chunkSize, 4, 1);
+		}
+		else {
+			file->FUN_004a22e0(chunkSize);
+			file->FUN_004a2290(&geoTag, 4, 1);
+			file->FUN_004a2290(&chunkSize, 4, 1);
 		}
 	}
 
