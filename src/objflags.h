@@ -38,7 +38,15 @@ inline void FUN_inline_ClearFlagNotify(unsigned int* p_flags, unsigned int p_fla
 }
 
 // The constructor (0x404150) is in carbuilderwheel.cpp.
-// sObjectDesc::m_flags.
+// sObjectDesc::m_flags. PS2: cObjectControl (Object Control.cpp), ctor (int PhysicsSleep, int RenderSleep,
+// int UpdateSleep, int NeedsIniting, unsigned char LayerNumber, int EditorSleepAll, unsigned char AIData,
+// int NoAutoDelete, int MemAlloced, int NoRenderInterp); bits: 0 NeedsIniting, 1 PhysicsSleep, 2 UpdateSleep,
+// 3 RenderSleep, 4 EditorSleepAll, 5-12 LayerNumber, 13-20 AIData, 21 FixedToTerrain (= 0), 22 NoAutoDelete,
+// 23 MemAlloced, 24 StripInGame (= 0), 25 NoRenderInterp, 26-27 EyeCandyness (= 0), 28-31 Padding (= 0).
+// In the original it is an inline header ctor: called out of line from 0x403fd0 0x4297d0 0x4409a0 0x451d80
+// 0x46a940 0x47c090 0x4ce3c0 0x4cfe60 0x4f6f70 0x4fdd30, folded elsewhere. Declaring it inline here inlines it
+// in seven of those (oc1: 0x4ce3c0 0x4fdd30 0x451d80 0x47c090 0x4297d0 0x46a940 0x4f6f70 drop), so it stays
+// out of line until their nested shares are reproduced (notes/workers/oc1.md).
 // SIZE 0x04
 struct sObjectFlags {
 	unsigned int FUN_inline_Bits() const { return *(const unsigned int*) this; } // the whole word (clouds.h)
