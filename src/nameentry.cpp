@@ -673,7 +673,7 @@ void cNameEntry::FUN_004251e0(int* p_out, int* p_row, int* p_col)
 		if (m_rows >= 0) {
 			do {
 				for (col = 0; col < 10; col++) {
-					if (m_grid[row][col] == ch) {
+					if (m_grid[r][col] == ch) {
 						row = r;
 						goto found; // match-only: the original's search exits straight to the cell check (no `col < 10` test)
 					}
