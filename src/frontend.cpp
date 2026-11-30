@@ -1782,7 +1782,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				car = state->m_unk0x0c;
 				level = state->m_unk0x10;
 			}
-			number->Begin(0, &sVec2(0.5f, 0.44f), ((int*) gpGameData)[level + (car + 2) * 5], 1, 5, 1);
+			int laps = ((int*) gpGameData)[level + (car + 2) * 5];
+			number->Begin(0, &sVec2(0.5f, 0.44f), laps, 1, 5, 1);
 		}
 		break;
 	}
@@ -1897,10 +1898,11 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 					blob->FUN_0042b900((sHudModel*) rec);
 					rec += 0x2f4;
 				}
+				cCarLockData* flags = &gpGameData->m_trackFlags;
 				int* table = (int*) ((char*) g_unk0x554470 + 0x180);
 				for (i = 0; i < g_unk0x53ee64[0]; i++) {
 					int id = g_unk0x53ee5c[i];
-					if (gpGameData->m_trackFlags.FUN_0040b390(id) != 0) {
+					if (flags->FUN_0040b390(id) != 0) {
 						blob->FUN_0042b900((sHudModel*) table[id]);
 						total++;
 					}

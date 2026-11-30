@@ -392,7 +392,8 @@ cOcclusionDeterminer::cOcclusionDeterminer(const char* p_file, cTerrain2* p_terr
 			for (level = 0; level < m_numLevels; level++) {
 				row->m_cells = cells;
 				row->m_level = (unsigned char) level;
-				row->m_log2Width = (char) FUN_004a5df0(m_width >> row->m_level);
+				int w = m_width;
+				row->m_log2Width = (char) FUN_004a5df0(w >> row->m_level);
 				row++;
 				cells += m_levelBytes[level];
 			}

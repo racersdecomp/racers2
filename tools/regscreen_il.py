@@ -234,8 +234,7 @@ def search(spec, a, sc, outf, lock):
     unit, fn = spec.split(':')
     addr = int(fn, 16)
     d = os.path.join(a.set_root, os.path.basename(unit))
-    if not os.path.exists(os.path.join(d, 'meta.json')):
-        C.capture(unit, out=d, quiet=True)
+    C.ensure(unit, out=d)
     u = IL.Unit(d)
     f = u.find(fn)
     toks, syms = u.body(f)
