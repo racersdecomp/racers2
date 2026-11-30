@@ -1245,8 +1245,8 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	sVec3C sum(0.0f, 0.0f, 0.0f);
 	for (int i = 0; i < 4; i++) {
 		if (FUN_inline_At<int>(m_wheels[i], 0x280) != 0) {
-			Vector contact = FUN_inline_At<Vector>(m_wheels[i], 0x240);
 			count++;
+			Vector contact = FUN_inline_At<Vector>(m_wheels[i], 0x240);
 			sum.m_x += contact.m_x;
 			sum.m_y += contact.m_y;
 			sum.m_z += contact.m_z;
@@ -1355,8 +1355,8 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		if (len < 0.01f) {
 			return;
 		}
-		double inv; // match-only: double keeps the factor on the FPU, popped after z
-		sum.m_x *= (inv = 1.0f / len); // FP-A1 / L-EMBED: inv numbered just before sum.m_x (ilsolve b352)
+		double inv = 1.0f / len; // match-only: double keeps the factor on the FPU, popped after z
+		sum.m_x *= inv;
 		sum.m_y *= inv;
 		sum.m_z *= inv;
 		target.CreateLineOfSightOri(fwd, sVec3C(0.0f, 0.0f, 0.0f), sum, 0);
