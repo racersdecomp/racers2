@@ -332,7 +332,8 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 			}
 		}
 
-		m_shadow->m_unk0x04 = (char*) cMemorySystem::GetMemorySys()->GetMemory(kept * 12, "Shadow face info");
+		sShadowInfo* shadow = m_shadow; // A4: the object is loaded before the GetMemory call
+		shadow->m_unk0x04 = (char*) cMemorySystem::GetMemorySys()->GetMemory(kept * 12, "Shadow face info");
 		Vector* outFace = (Vector*) m_shadow->m_unk0x04;
 		m_shadow->m_unk0x00 = (char*) cMemorySystem::GetMemorySys()->GetMemory(outEdges * 0x24, "Shadow edge info");
 		sShadowOutEdge* out = (sShadowOutEdge*) m_shadow->m_unk0x00;
