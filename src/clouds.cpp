@@ -71,6 +71,7 @@ void cClouds::InitialiseObject()
 	cRandom* rnd = GetRandomWrapper();
 	float twoPi = c_pi * 2.0f;
 	float angle0 = rnd->m_float1.rand() * twoPi;
+	float a0 = angle0; // match-only
 	float w = m_desc.m_unk0x58;
 	float h = m_desc.m_unk0x5c;
 	float minW = m_desc.m_unk0x58 - m_desc.m_unk0x58 * 0.125f;
@@ -90,7 +91,7 @@ void cClouds::InitialiseObject()
 		cRandom* layerRnd = GetRandomWrapper();
 		float spread = c_pi * 0.35f;
 		float r = layerRnd->m_float1.rand();
-		float angle = r * spread + angle0;
+		float angle = r * spread + a0;
 		float sine = (float) sin(angle);
 		float cosine = (float) cos(angle);
 		for (int i = 0; i < m_desc.m_counts[layer]; i++, cloud++) {
