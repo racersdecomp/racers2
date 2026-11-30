@@ -194,7 +194,7 @@ static inline char* FUN_inline_Str(String24& p_s)
 }
 
 // match-only (fx42): an empty inline call = one more inline candidate site after the pools. The original has about
-// ten more such sites than we can name (accessors / empty-ctor locals written raw in ours; rule I7); they set the
+// eight more such sites than we can name (accessors / empty-ctor locals written raw in ours; rule I7); they set the
 // pools' nested shares. Without them the direct gpRenderer calls below give the wrong cut (notes/workers/fx42.md).
 // The voice is passed by reference (crp1): the virtual call then goes through a copy of the call result in ecx while
 // the member store reads eax (CRP-1, notes/workers/crp1.md).
@@ -287,8 +287,8 @@ void cExplosionManager::Initialise()
 			item->m_sound->VTable0x2c(150.0f, 250.0f);
 		}
 
-		// match-only (fx42): ten candidate sites (see FUN_inline_Site).
-		FUN_inline_Site();
+		// match-only (fx42): eight candidate sites (see FUN_inline_Site; hdr24: the real cExplosionSmokingDebris
+		// constructor replaced a ninth).
 		FUN_inline_Site();
 		FUN_inline_Site();
 		FUN_inline_Site();

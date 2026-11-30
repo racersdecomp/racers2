@@ -272,6 +272,9 @@ public:
 // VTABLE: LEGORACERS2 0x532eb0
 class cExplosionSmokingDebris : public cFxClient {
 public:
+	// FUNCTION: LEGORACERS2 0x473be0
+	cExplosionSmokingDebris() {} // out of line in cExplosionManager::Initialise
+
 	void VTable0x00();                    // 0x472110
 	int VTable0x04();                     // 0x4721b0
 	void VTable0x08();                    // 0x472490
