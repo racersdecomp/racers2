@@ -330,8 +330,8 @@ void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir,
 		for (int k = 0; k < count; k++) {
 			d = *p_pos;
 			d -= *(Vector*) &m_lights[selected[k]].m_light.Position;
-			float distSq = d.FUN_inline_LengthSqZyx();
-			if (distSq > best) {
+			float distSq;
+			if ((distSq = d.FUN_inline_LengthSqZyx()) > best) {
 				best = distSq;
 				farthest = k;
 			}
