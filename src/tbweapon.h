@@ -196,6 +196,15 @@ public:
 
 	static const float m_ThunderBuildTime; // PS2 names
 	static const float m_ThunderFireTime;
+	// The ball's mesh: a grid of m_XComplexity x m_YComplexity quads. Only the two deltas are read at run time; the
+	// five ints fold into every use and stay in .rdata unreferenced (0x533e6c - 0x533e7c), as on PS2.
+	static const int m_XComplexity;
+	static const int m_YComplexity;
+	static const int m_NumIndices;
+	static const int m_NumTriangles;
+	static const int m_NumVectors;
+	static const float m_GV_UDelta;
+	static const float m_GV_VDelta;
 	virtual void VTable0x58(int p_a);  // 0x48f060
 	virtual void VTable0x5c();      // 0x48f0d0
 	virtual void VTable0x60();      // 0x48f190
