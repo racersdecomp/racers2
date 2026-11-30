@@ -986,8 +986,9 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	float c0 = FUN_inline_AbsBits(ny * A0->m_y + (nz * A0->m_z + nx * A0->m_x));
 	float c1 = FUN_inline_AbsBits(nz * A1->m_z + (ny * A1->m_y + nx * A1->m_x));
 	float c2 = FUN_inline_AbsBits(nz * p_box->m_axis[2].m_z + (ny * p_box->m_axis[2].m_y + nx * p_box->m_axis[2].m_x));
+	float hx = p_box->m_half.m_x;
 	float hy = p_box->m_half.m_y;
-	p_out->m_radius = ((p_box->m_half.m_x * c0) + (p_box->m_half.m_z * c2)) + (hy * c1);
+	p_out->m_radius = ((hx * c0) + (p_box->m_half.m_z * c2)) + (hy * c1);
 	p_out->m_min = d - (nz * p_box->m_centre.m_z + (nx * p_box->m_centre.m_x + ny * p_box->m_centre.m_y));
 	if (FUN_inline_AbsBits(p_out->m_min) > p_out->m_radius) {
 		return 0;
