@@ -173,11 +173,9 @@ int cWeaponShockwave::VTable0x18(float p_time)
 			for (i = 0; i < 6; i++) {
 				m_unk0x688[i] += (i & 1) ? 1 : -1;
 				if (m_ShockBuildTime * 0.7f > m_unk0x6a4) {
-					float f = m_unk0x670[i] - m_unk0x6a0;
-					m_unk0x670[i] = f;
-					if (f < 5.0f) {
-						f += 60.0f;
-						m_unk0x670[i] = f;
+					m_unk0x670[i] = m_unk0x670[i] - m_unk0x6a0;
+					if (m_unk0x670[i] < 5.0f) {
+						m_unk0x670[i] = m_unk0x670[i] + 60.0f;
 					}
 				} else if (m_unk0x670[i] > 5.0f) {
 					m_unk0x670[i] = m_unk0x670[i] - m_unk0x6a0;
