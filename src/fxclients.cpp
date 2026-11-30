@@ -917,15 +917,16 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 
 	m_nodes[i] = node;
 	Vector off;
+	cRandom* rnd;
 	if (m_unk0x1dc != 0) {
-		off = FUN_inline_FxRandOff(GetRandomWrapper()->m_float1.rand() * 0.8f - 0.4f,
-								   GetRandomWrapper()->m_float1.rand() * 0.8f - 0.4f, GetRandomWrapper(), 0.8f, 0.4f);
+		off = FUN_inline_FxRandOff((rnd = GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f,
+								   (rnd = GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f, GetRandomWrapper(), 0.8f, 0.4f);
 		node->m_unk0x38 = 1.0f;
 		node->m_unk0x3c = 1.0f;
 	}
 	else {
-		off = FUN_inline_FxRandOff(GetRandomWrapper()->m_float1.rand() * 0.6f - 0.3f,
-								   GetRandomWrapper()->m_float1.rand() * 0.6f - 0.3f, GetRandomWrapper(), 0.6f, 0.3f);
+		off = FUN_inline_FxRandOff((rnd = GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f,
+								   (rnd = GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f, GetRandomWrapper(), 0.6f, 0.3f);
 		node->m_unk0x38 = 0.25f;
 		node->m_unk0x3c = 0.25f;
 	}
