@@ -134,6 +134,21 @@ fill_done:
 	}
 }
 
+// match-only: the glyph scans go through two inline wrappers of FUN_004c3460 (FindFirstPixelInCharacter).
+// The original's frame and loads need (fx37): the cell scans read the cell pointer through a reference
+// (the compiler stores it to its home and reloads it for the push), the strip scans read the bit depth
+// through a reference to the surface (reloaded from the surface instead of the value just copied in).
+// The real helper names / shapes are unknown; the PS2 build calls FindFirstPixelInCharacter directly.
+inline int FontScanCell(int p_bpp, unsigned char* const& p_data, int p_rowStep, int p_rows, int p_colStep, int p_cols)
+{
+	return FUN_004c3460(p_bpp, p_data, p_rowStep, p_rows, p_colStep, p_cols);
+}
+
+inline int FontScanStrip(const sFontSurface& p_surf, unsigned char* p_data, int p_rowStep, int p_rows, int p_colStep, int p_cols)
+{
+	return FUN_004c3460(p_surf.m_bpp & 0xff, p_data, p_rowStep, p_rows, p_colStep, p_cols);
+}
+
 // FUNCTION: LEGORACERS2 0x4c3540
 int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellWidth, int p_caseMode)
 {
@@ -145,7 +160,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	int ok;
 	int i;
 	int n;
-	unsigned char charmap[0x101]; // one entry past the 256 codes: the original frame is 0x180 (b95)
+	unsigned char charmap[0x100];
 	sFontSurface surf;
 	sFontTga image;
 
@@ -253,29 +268,29 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	surf.m_kind = image.m_kind;
 	surf.m_flags.m_unk0 = image.m_flags.m_unk0;
 	surf.m_bpp = image.m_bpp;
-	unsigned char* base = image.m_data;
 	surf.m_data = bitmap;
 	surf.m_width = (short) TextureSize;
 	surf.m_height = (short) TextureSize;
 	m_numGlyphs = image.m_width / p_cellWidth;
 	surf.m_levels = 1;
 
-	int top = FUN_004c3460(surf.m_bpp & 0xff, base, image.m_width, image.m_height - 1, 1, image.m_width);
-	int bottom = FUN_004c3460(surf.m_bpp & 0xff, base + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
+	unsigned char* src = image.m_data;
+	int top = FontScanStrip(surf, src, image.m_width, image.m_height - 1, 1, image.m_width);
+	int bottom = FontScanStrip(surf, src + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
 	int lastRow = image.m_height - bottom - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
-	sFontGlyph* glyph = m_glyphs;
+	sFontGlyph* glyph;
 
-	for (n = 0; n < m_numGlyphs; n++) {
+	for (n = 0, glyph = m_glyphs; n < m_numGlyphs; n++, glyph++) {
 		// Indexed: the original's column offset is VC6's strength-reduced n * cell width * bytes (LS1).
-		unsigned char* src = base + n * p_cellWidth * bytes;
-		top = FUN_004c3460(surf.m_bpp & 0xff, src, 1, p_cellWidth - 1, image.m_width, image.m_height - 1);
-		if (top == -1) {
+		src = image.m_data + n * p_cellWidth * bytes;
+		int first = FontScanCell(surf.m_bpp & 0xff, src, 1, p_cellWidth - 1, image.m_width, image.m_height - 1);
+		if (first == -1) {
 			break;
 		}
-		int last = FUN_004c3460(surf.m_bpp & 0xff, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth - 1, image.m_width, image.m_height - 1);
-		int glyphW = p_cellWidth - last - 1 - top;
+		int last = FontScanCell(surf.m_bpp & 0xff, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth - 1, image.m_width, image.m_height - 1);
+		int glyphW = p_cellWidth - last - 1 - first;
 		int cellW = glyphW + 3;
 		if (maxCell < cellW) {
 			maxCell = cellW;
@@ -301,7 +316,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 
 		int h2 = cellH - 2;
 		for (int k = 0; k < h2; k++) {
-			unsigned char* from = src + (image.m_width * (lastRow - k) + top) * bytes;
+			unsigned char* from = src + (image.m_width * (lastRow - k) + first) * bytes;
 			unsigned char* to = bitmap + (((cursorY + 1 + k) * TextureSize + cursorX + 1) * bytes);
 			MemCopy(to, from, (cellW - 2) * bytes);
 		}
@@ -313,7 +328,6 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		glyph->m_h = (float) h2;
 		cursorX += cellW;
 		numGlyphs++;
-		glyph++;
 	}
 
 	if (cursorX > 0 || cursorY > 0) {
