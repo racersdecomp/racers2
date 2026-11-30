@@ -102,7 +102,8 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 	}
 
 	float rz = rel.m_z;
-	float dot = edge.m_z * rz + edge.m_y * rel.m_y + edge.m_x * rel.m_x;
+	float ry = rel.m_y;
+	float dot = edge.m_z * rz + edge.m_y * ry + edge.m_x * rel.m_x;
 	sContact* rec;
 	sHullVertex* vertex;
 	if (dot < 0.0f) {
@@ -133,7 +134,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		return 1;
 	}
 
-	float proj = dot * dot * inv;
+	float proj = dot * dot * (1.0f / lenSq);
 	if (proj > lenSq) {
 		rel.m_x -= edge.m_x;
 		rel.m_y -= edge.m_y;
@@ -158,11 +159,12 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		if (r2 - proj > ((scSphere*) p_sphere)->m_radiusSq) {
 			return 0;
 		}
-		float t = dot * inv;
-		edge.m_x = edge.m_x * t;
-		edge.m_y = edge.m_y * t;
-		edge.m_z = edge.m_z * t;
-		return FUN_0050bc70(this, p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], t, &p_coll);
+		// match-only: rem reused once more for the edge parameter (ilsolve merge, b362)
+		rem = dot * inv;
+		edge.m_x = edge.m_x * rem;
+		edge.m_y = edge.m_y * rem;
+		edge.m_z = edge.m_z * rem;
+		return FUN_0050bc70(this, p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], rem, &p_coll);
 	}
 
 	FUN_inline_SetTriangle(rec, this);
