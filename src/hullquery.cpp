@@ -117,8 +117,8 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 
 	FUN_inline_Reset(&g_unk0x6fe000, m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
 
-	sNodeEntry* e = g_unk0x6fe000.m_cur;
 	while (g_unk0x6fe000.m_head != g_unk0x6fe000.m_tail) {
+		sNodeEntry* e = g_unk0x6fe000.m_cur;
 		if (m_unk0x00[e->m_node] == 0) {
 			FUN_inline_AddLeaf(&m_unk0x00[e->m_node + 1], &g_unk0x6fdfd8);
 		}
@@ -158,7 +158,7 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 			}
 		}
 
-		e = FUN_inline_Pop(&g_unk0x6fe000);
+		FUN_inline_Pop(&g_unk0x6fe000);
 	}
 }
 
