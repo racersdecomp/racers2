@@ -929,8 +929,8 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					unsigned int format = g_renderer->VTable0x110(mesh->m_layers.m_mask);
 					local84 += header.m_count;
 					mesh->m_unk0x0c = g_renderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_unk0x07, unique);
-					mesh->m_unk0x0c->VTable0x10(&header, 0);
 					mm = cMemorySystem::GetMemorySys();
+					mesh->m_unk0x0c->VTable0x10(&header, 0);
 					mm->Free(header.m_data);
 				}
 
