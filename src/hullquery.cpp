@@ -147,7 +147,7 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 					o->m_z = step * corner->m_z + o->m_z;
 					if (RayCubeIntersect((float*) p_a, (float*) p_b, &tmax, &o->m_x, &half.m_x)) {
 						out->m_scale = (unsigned short) scale;
-						out->m_node = *child + node;
+						out->m_node = *child + e->m_node;
 						out = FUN_inline_Advance(&g_unk0x6fe000);
 					}
 
