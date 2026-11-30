@@ -604,10 +604,11 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	}
 	// one vector for the facing column, the right column and the offset to the node (orig [esp+0x20])
 	Vector axis;
-	Matrix* matrix = m_unk0x58->m_body.VTable0x18();
+	cCarAIBody* body = &m_unk0x58->m_body;
+	Matrix* matrix = body->VTable0x18();
 	axis.m_y = FUN_inline_MGet(matrix, 1, 2);
 	axis.m_z = FUN_inline_MGet(matrix, 2, 2);
-	axis.m_x = FUN_inline_MGet(matrix, 0, 2); // x last: the original reads the column bottom-up
+	axis.m_x = FUN_inline_MGet(matrix, 0, 2);
 	if (target.FUN_inline_LengthSqXzy() < 0.001f) {
 		target = sVec3C(0.0f, 0.0f, 1.0f);
 	}
@@ -642,7 +643,7 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 	if (side < 0.0f) {
 		steer = -steer;
 	}
-	if (m_unk0x2c8 == 1 && node != 0) {
+	if (node != 0 && m_unk0x2c8 == 1) {
 		axis = node->m_pos;
 		axis -= *m_unk0x58->m_body.VTable0x14();
 		matrix = m_unk0x58->m_body.VTable0x18();
@@ -707,10 +708,10 @@ void cCarAIObject::DecideWhereToGo(float p_time)
 			m_unk0x2c0 += p_time;
 		}
 		else {
+			m_unk0x2c0 = 0.0f;
 			m_unk0x5c.SetBit1(0);
 			m_unk0x5c.SetBit0(1);
 			m_unk0x5c.SetBit2(0);
-			m_unk0x2c0 = 0.0f;
 		}
 		if (lat > 0.5f) {
 			m_unk0x2e0 = 0.0f;
