@@ -612,6 +612,13 @@ void sTexSet::FUN_004e2750(unsigned int p_id)
 	m_mask = m_mask & ~(1 << p_id);
 }
 
+// The material id read through a small inline accessor (fx23): the material builders pass
+// GetMaterialId(&p_desc->m_tex) to FUN_004e27c0. An inline call is different IL from the direct field read: it
+// fixes the scratch register of the argument load in both builders (0x4e4fd0 97.7 -> 100) and, with its extra
+// caller IL, the inliner budget and `this`'s register priority in 0x4e2850 (95.9 -> 98.7). Probably an inline
+// member of sTexSet in the original (same IL); kept file-local so the header is untouched.
+inline int GetMaterialId(sTexSet* p_tex) { return p_tex->m_mask; }
+
 // FUNCTION: LEGORACERS2 0x4e27c0
 sMaterial* cMaterialList::FUN_004e27c0(int p_id)
 {
@@ -660,7 +667,7 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			sRenderState(1, 1, 1),
 			sRenderState(4, 1, 1),
 		};
-		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 		material->m_numPasses = 1;
 		FUN_004e5eb0(material, 0, s_0067ca78, 9);
 		material->m_passes[0].FUN_004e4ea0(0, 0);
@@ -682,7 +689,7 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 		static sRenderState s_0067ca50[1] = {
 			sRenderState(24, 0, 0),
 		};
-		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 		material->m_numPasses = 2;
 		FUN_004e5eb0(material, 0, s_0067cd10, 10);
 		FUN_004e5eb0(material, 1, s_0067ca50, 1);
@@ -705,7 +712,7 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 		static sRenderState s_0067cd00[1] = {
 			sRenderState(24, 0, 0),
 		};
-		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 		material->m_numPasses = 2;
 		FUN_004e5eb0(material, 0, s_0067c040, 9);
 		FUN_004e5eb0(material, 1, s_0067cd00, 1);
@@ -787,7 +794,7 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 				sRenderState(18, 2, 7),
 				sRenderState(60, -1),
 			};
-			material = FUN_004e27c0(p_desc->m_tex.m_mask);
+			material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 			material->m_numPasses = 1;
 			FUN_004e5eb0(material, 0, s_0067c120, 0x3f);
 			material->m_passes[0].FUN_004e4ea0(0, 0);
@@ -866,7 +873,7 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			static sRenderState s_0067ca68[1] = {
 				sRenderState(24, 0, 1),
 			};
-			material = FUN_004e27c0(p_desc->m_tex.m_mask);
+			material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 0, s_0067c610, 0x40);
 			FUN_004e5eb0(material, 1, s_0067ca68, 1);
@@ -946,7 +953,7 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			static sRenderState s_0067c600[1] = {
 				sRenderState(24, 0, 1),
 			};
-			material = FUN_004e27c0(p_desc->m_tex.m_mask);
+			material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 0, s_0067d668, 0x3f);
 			FUN_004e5eb0(material, 1, s_0067c600, 1);
@@ -990,9 +997,9 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 				sRenderState(145, 0),
 				sRenderState(24, 0, 1),
 			};
-			material = FUN_004e27c0(p_desc->m_tex.m_mask);
-			FUN_004e5eb0(material, 0, s_0067bd78, 0x12);
+			material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 			material->m_numPasses = 2;
+			FUN_004e5eb0(material, 0, s_0067bd78, 0x12);
 			FUN_004e5eb0(material, 1, s_0067c560, 3);
 			material->m_passes[0].FUN_004e4ea0(0, 0);
 			material->m_passes[0].FUN_004e4ea0(9, 1);
@@ -1035,7 +1042,7 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			sRenderState(145, 0),
 			sRenderState(24, 0, 0),
 		};
-		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 		material->m_numPasses = 3;
 		FUN_004e5eb0(material, 0, s_0067da98, 0xc);
 		FUN_004e5eb0(material, 1, s_0067c0d0, 5);
@@ -1043,17 +1050,12 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 		material->m_passes[0].FUN_004e4ea0(0, 0);
 		material->m_passes[1].FUN_004e4ea0(9, 0);
 		material->m_passes[2].m_unk0x2c = 0;
-		// Join form (b129): one call after the if/else. VC6 makes the choice branchless here (the original keeps a
-		// branch with both node leas before it), but `this` gets ebp for the whole function as in the original
-		// (88.2 -> 95.7). The original's exact form at this site is still unknown.
-		int mode;
 		if (g_display.VTable0x0e8() == 0) {
-			mode = 2;
+			material->m_passes[1].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 2);
 		}
 		else {
-			mode = 3;
+			material->m_passes[1].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, 3);
 		}
-		material->m_passes[1].FUN_004e5e70(&m_nodes[m_numNodes++], 0, 0x18, mode);
 
 		return FUN_004e5f30(material, p_desc, 1);
 	}
@@ -1111,7 +1113,7 @@ int cMaterialList::FUN_004e2850(sMaterialDesc* p_desc, int p_nvidia)
 			static sRenderState s_0067db58[1] = {
 				sRenderState(24, 0, 1),
 			};
-			material = FUN_004e27c0(p_desc->m_tex.m_mask);
+			material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 0, s_0067cf38, 0x2f);
 			FUN_004e5eb0(material, 1, s_0067db58, 1);
@@ -1164,7 +1166,7 @@ int cMaterialList::FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia)
 			sRenderState(19, 2),
 			sRenderState(20, 2),
 		};
-		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 		material->m_numPasses = 2;
 		FUN_004e5eb0(material, 0, s_0067cc70, 9);
 		FUN_004e5eb0(material, 1, s_0067da58, 4);
@@ -1218,7 +1220,7 @@ int cMaterialList::FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia)
 			sRenderState(19, 1),
 			sRenderState(20, 3),
 		};
-		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 		material->m_numPasses = 2;
 		FUN_004e5eb0(material, 0, s_0067d5f8, 7);
 		FUN_004e5eb0(material, 1, s_0067c590, 7);
@@ -1329,7 +1331,7 @@ int cMaterialList::FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia)
 		static sRenderState s_0067cc58[1] = {
 			sRenderState(24, 0, 0),
 		};
-		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 		material->m_numPasses = 3;
 		FUN_004e5eb0(material, 0, s_0067d358, 9);
 		FUN_004e5eb0(material, 1, s_0067ca10, 4);
@@ -1368,7 +1370,7 @@ int cMaterialList::FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia)
 			static sRenderState s_0067d2e8[1] = {
 				sRenderState(24, 0, 1),
 			};
-			material = FUN_004e27c0(p_desc->m_tex.m_mask);
+			material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 			material->m_numPasses = 2;
 			FUN_004e5eb0(material, 0, s_0067d4b0, 0xf);
 			FUN_004e5eb0(material, 1, s_0067d2e8, 1);
@@ -1406,7 +1408,7 @@ int cMaterialList::FUN_004e4fd0(sMaterialDesc* p_desc, int p_nvidia)
 		static sRenderState s_0067dd00[1] = {
 			sRenderState(24, 0, 0),
 		};
-		material = FUN_004e27c0(p_desc->m_tex.m_mask);
+		material = FUN_004e27c0(GetMaterialId(&p_desc->m_tex));
 		material->m_numPasses = 3;
 		FUN_004e5eb0(material, 0, s_0067d258, 9);
 		FUN_004e5eb0(material, 1, s_0067d2f8, 5);

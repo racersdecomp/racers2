@@ -253,13 +253,13 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 	surf.m_kind = image.m_kind;
 	surf.m_flags.m_unk0 = image.m_flags.m_unk0;
 	surf.m_bpp = image.m_bpp;
+	unsigned char* base = image.m_data;
 	surf.m_data = bitmap;
 	surf.m_width = (short) TextureSize;
 	surf.m_height = (short) TextureSize;
 	m_numGlyphs = image.m_width / p_cellWidth;
 	surf.m_levels = 1;
 
-	unsigned char* base = image.m_data;
 	int top = FUN_004c3460(surf.m_bpp & 0xff, base, image.m_width, image.m_height - 1, 1, image.m_width);
 	int bottom = FUN_004c3460(surf.m_bpp & 0xff, base + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
 	int lastRow = image.m_height - bottom - 1;
