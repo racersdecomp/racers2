@@ -162,7 +162,8 @@ void cEffectCarSmoke::VTable0x0c(int p_a)
 // FUNCTION: LEGORACERS2 0x470430
 int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned int p_color)
 {
-	if (m_count == 0x100) {
+	int count = m_count;
+	if (count == 0x100) {
 		return 0;
 	}
 
@@ -178,16 +179,16 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	float size = random->m_float1.rand() * 0.5f;
 	node->m_unk0x1c = p_color;
 	node->m_unk0x0c = p_color;
-	node->m_unk0x48 = 2;
 	node->m_unk0x10 = *p_pos;
+	node->m_unk0x48 = 2;
 	size = size + 0.5f;
 	node->m_unk0x38 = size;
 	node->m_unk0x3c = size;
 	node->m_unk0x34 = 1.0f / 3.0f;
 
 	sSmokeTex tex;
-	tex.m_texture = m_texture;
 	sSmokeUv uv0 = FUN_inline_Uv(0.0f, 1.0f);
+	tex.m_texture = m_texture;
 	sSmokeUv uv1 = FUN_inline_Uv(1.0f, 0.0f);
 	tex.m_uv[0] = uv0;
 	tex.m_uv[1] = uv1;
@@ -213,7 +214,8 @@ int cEffectCarSmoke::StartSmokeParticle(Vector* p_pos, float p_life, unsigned in
 	float half = p_life * 0.5f;
 	float r = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
 	state->m_phase = 2;
-	state->m_time = (r * half) + half;
+	float t = r * half;
+	state->m_time = t + half;
 	return 1;
 }
 
