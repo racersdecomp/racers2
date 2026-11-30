@@ -1347,8 +1347,8 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		if (len < 0.01f) {
 			return;
 		}
-		double inv = 1.0f / len; // match-only: double keeps the factor on the FPU, popped after z
-		sum.m_x *= inv;
+		double inv; // match-only: double keeps the factor on the FPU, popped after z
+		sum.m_x *= (inv = 1.0f / len); // FP-A1 / L-EMBED: inv numbered just before sum.m_x (ilsolve b352)
 		sum.m_y *= inv;
 		sum.m_z *= inv;
 		target.CreateLineOfSightOri(fwd, sVec3C(0.0f, 0.0f, 0.0f), sum, 0);
