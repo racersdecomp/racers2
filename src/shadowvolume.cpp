@@ -603,8 +603,9 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 		Vector up;
 		up.FUN_inline_Set(matrix.FUN_inline_Get(1), matrix.FUN_inline_Get(4), matrix.FUN_inline_Get(7));
 		Vector pos = p_inst->m_pos;
-		float upY = up.FUN_inline_Dot(sVec3C(0.0f, 1.0f, 0.0f));
-		if (upY >= 0.5f) {
+		float upY;
+		// XR2: assigned inside the test (the original compares a copy: fld st(0); fcomp)
+		if ((upY = up.FUN_inline_Dot(sVec3C(0.0f, 1.0f, 0.0f))) >= 0.5f) {
 			float strength = (1.0f - p_inst->m_fade) * ((upY - 0.5f) * 2.0f);
 			unsigned int alpha = FUN_inline_FloatToInt(strength * 255.0f);
 			if (alpha & 0x80000000) {
