@@ -322,7 +322,6 @@ int scOBox::FUN_00505ae0(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* 
 	*p_rel = p_other->m_centre;
 	p_rel->m_x = p_rel->m_x - m_centre.m_x;
 	p_rel->m_y = p_rel->m_y - m_centre.m_y;
-	p_rel->m_z = p_rel->m_z - m_centre.m_z;
 	Vector* A = m_axis;
 	Vector* B = p_other->m_axis;
 
@@ -331,6 +330,7 @@ int scOBox::FUN_00505ae0(scOBox* p_other, Vector* p_rel, Vector* p_axes, float* 
 	// absolute dot products of A's axes with B's axes: cNM = |A_n . B_m|
 	float c00 = FUN_inline_AbsBits(((A[0].m_z * B[0].m_z) + (A[0].m_y * B[0].m_y)) + (B[0].m_x * A[0].m_x));
 	Vector* b1 = &B[1];
+	p_rel->m_z = p_rel->m_z - m_centre.m_z;
 	float b1y = b1->m_y; // match-only (names the load c2 otherwise keeps in the dot)
 	float c01 = FUN_inline_AbsBits(((b1->m_z * A[0].m_z) + (b1y * A[0].m_y)) + (b1->m_x * A[0].m_x));
 	Vector* b2 = &B[2];

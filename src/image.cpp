@@ -42,12 +42,11 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 		return 0;
 	}
 
-	remaining = file.FUN_004a22c0();
+	remaining = file.FUN_004a22c0() - 0x12;
+	open.m_defaults.m_flag9 = 0;
 	open.m_defaults.m_flag10 = 1;
 	open.m_defaults.m_levels = 1;
-	open.m_defaults.m_flag9 = 0;
 	open.m_defaults.m_flag11 = 0;
-	remaining -= 0x12;
 	file.FUN_004a2290(&header, 0x12, 1);
 
 	if (GetApp()->VTable0x14()) {
@@ -84,8 +83,8 @@ int cTGABitmap::LoadFile(const char* p_name, int p_unused)
 
 	if (header.m_bpp == 8) {
 		m_unk0x10 = 2;
-		m_flagBits = (m_flagBits & 0xfe00) ^ 0x100;
 		m_palette = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(0x400, "Palette Data TGA::LoadFile");
+		m_flagBits = (m_flagBits & 0xfe00) ^ 0x100;
 		m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemoryHigh(FUN_inline_DataSize(), "BitMap Data TGA::LoadFile");
 		file.FUN_004a2290(m_palette, (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3), 1);
 		remaining -= (m_flagBits & 0x1ff) * (header.m_mapEntrySize >> 3);
