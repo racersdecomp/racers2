@@ -15,6 +15,6 @@ struct sCarBuilderEntry {
 	Vector m_c;    // 0x1c
 };
 
-extern sCarBuilderEntry g_unk0x570e08[41]; // wheel placement per chassis (0x466470)
+extern sCarBuilderEntry ChassisTable[41]; // wheel placement per chassis (0x466470)
 
 #endif // CARBUILDERENTRY_H

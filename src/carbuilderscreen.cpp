@@ -176,7 +176,7 @@ inline sCarBuilderEntry::sCarBuilderEntry(int p_type, const Vector& p_a, const V
 // g_unk0x546b94 (41): the wheel model index (g_wheelModels), the wheel offset (m_a: x, y, z) and the
 // half extents of the wheel box (m_b.x, m_b.z). The last entry keeps the default constructor.
 // GLOBAL: LEGORACERS2 0x570e08
-sCarBuilderEntry g_unk0x570e08[41] = {
+sCarBuilderEntry ChassisTable[41] = {
 	sCarBuilderEntry(0, sVec3InitCB(0.0f, 0.0f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.2f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
 	sCarBuilderEntry(0, sVec3InitCB(0.0f, -0.05f, 0.0f), sVec3InitCB(0.8f, 0.0f, 0.8f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
 	sCarBuilderEntry(0, sVec3InitCB(0.0f, -0.05f, 0.0f), sVec3InitCB(0.8f, 0.0f, 1.2f), sVec3InitCB(0.0f, 0.0f, 0.0f)),
@@ -815,7 +815,7 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 						int count = *(int*) (rec + 0x6c);
 						int* e = (int*) (rec + count * 0x14 + 0x7c);
 						((cBrickManager*) m_object)->m_uniqueBricks->FindSeatPosition(e[3], e[4], (Vector*) (rec + 0x360), 0);
-						*(void**) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x36c) = &g_unk0x570e08[*(int*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x74)];
+						*(void**) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x36c) = &ChassisTable[*(int*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x74)];
 					}
 				}
 				else {
