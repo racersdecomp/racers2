@@ -926,15 +926,16 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 
 	m_nodes[i] = node;
 	Vector off;
+	cRandom* rnd;
 	if (m_unk0x1dc != 0) {
-		off = FUN_inline_FxRandOff(GetRandomWrapper()->m_float1.rand() * 0.8f - 0.4f,
-								   GetRandomWrapper()->m_float1.rand() * 0.8f - 0.4f, GetRandomWrapper(), 0.8f, 0.4f);
+		off = FUN_inline_FxRandOff((rnd = GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f,
+								   (rnd = GetRandomWrapper())->m_float1.rand() * 0.8f - 0.4f, GetRandomWrapper(), 0.8f, 0.4f);
 		node->m_unk0x38 = 1.0f;
 		node->m_unk0x3c = 1.0f;
 	}
 	else {
-		off = FUN_inline_FxRandOff(GetRandomWrapper()->m_float1.rand() * 0.6f - 0.3f,
-								   GetRandomWrapper()->m_float1.rand() * 0.6f - 0.3f, GetRandomWrapper(), 0.6f, 0.3f);
+		off = FUN_inline_FxRandOff((rnd = GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f,
+								   (rnd = GetRandomWrapper())->m_float1.rand() * 0.6f - 0.3f, GetRandomWrapper(), 0.6f, 0.3f);
 		node->m_unk0x38 = 0.25f;
 		node->m_unk0x3c = 0.25f;
 	}
@@ -948,8 +949,7 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	float r = FUN_inline_FxNextFloat(rf);
 	node->m_unk0x00 = sFxVec(0.0f, -((r - 1.0f) * 0.03f), 0.0f);
 	node->m_unk0x4c = 0;
-	rf = &GetRandomWrapper()->m_float1;
-	*(int*) &node->m_unk0x50 = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(rf) - 1.0f) * 127.0f + 128.0f);
+	*(int*) &node->m_unk0x50 = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 127.0f + 128.0f);
 	node->m_unk0x54 = 0;
 	*(int*) &node->m_unk0x58[0] = m_unk0x1dc;
 	SetupParticleTexture(node);

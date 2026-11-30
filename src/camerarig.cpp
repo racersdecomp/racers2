@@ -20,25 +20,11 @@ inline void sCamSub::PickExpression(int p_a) { ((cLegoMiniFig*) this)->PickExpre
 // 0x47bfd0 / 0x47bfe0, 0x47c000 / 0x47c010 and 0x47c030 / 0x47c040 are the jmp thunk + dynamic
 // initialiser pairs of the globals below (compiler-generated, not annotated).
 
-// The shared random float in [0, 1): the mantissa bits of a float in [1, 2) minus one.
-static inline float FUN_inline_RandomB()
+// Next generator value in [0, 1).
+static inline float FUN_inline_Next01(cRandomFloat* p_rf)
 {
-	cRandomFloat* r = &GetRandomWrapper()->m_float1;
-	unsigned int seed = r->m_mul * r->m_seed + r->m_add;
-	r->m_seed = seed;
-	unsigned int bits = r->m_mask & seed;
-	bits |= *(unsigned int*) &r->m_scale;
-	return *(float*) &bits - 1.0f;
-}
-
-// The same with the multiplication operands the other way round.
-static inline float FUN_inline_RandomA()
-{
-	cRandomFloat* r = &GetRandomWrapper()->m_float1;
-	unsigned int seed = r->m_seed * r->m_mul + r->m_add;
-	r->m_seed = seed;
-	unsigned int bits = r->m_mask & seed;
-	bits |= *(unsigned int*) &r->m_scale;
+	p_rf->m_seed = p_rf->m_seed * p_rf->m_mul + p_rf->m_add;
+	unsigned int bits = (p_rf->m_seed & p_rf->m_mask) | *(unsigned int*) &p_rf->m_scale;
 	return *(float*) &bits - 1.0f;
 }
 
@@ -256,19 +242,21 @@ void cScriptActor::Update(float p_dt)
 			if (state == 8) {
 				if (st > m_nextTime) {
 					m_toggle = m_toggle == 0;
-					int v = FUN_inline_RandomB() < 0.65f ? 1 : 6;
+					int v = FUN_inline_Next01(&GetRandomWrapper()->m_float1) < 0.65f ? 1 : 6;
 
 					m_unk0x08->PickExpression(m_toggle * v);
 
 					if (m_toggle) {
-						m_nextTime = FUN_inline_RandomA() * 0.2f + m_nextTime + 0.1f;
+						cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+						m_nextTime = FUN_inline_Next01(rf) * 0.2f + m_nextTime + 0.1f;
 					} else {
-						m_nextTime = FUN_inline_RandomB() * 0.2f + m_nextTime + 0.05f;
+						m_nextTime = FUN_inline_Next01(&GetRandomWrapper()->m_float1) * 0.2f + m_nextTime + 0.05f;
 					}
 				}
 			} else if (state == 9 && st > m_nextTime) {
 				m_toggle = m_toggle == 0;
-				int v = FUN_inline_RandomA() < 0.65f ? 1 : 4;
+				cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+				int v = FUN_inline_Next01(rf) < 0.65f ? 1 : 4;
 
 				if (m_toggle) {
 					v = 2;
@@ -279,9 +267,10 @@ void cScriptActor::Update(float p_dt)
 				m_unk0x08->PickExpression(v);
 
 				if (m_toggle) {
-					m_nextTime = FUN_inline_RandomA() * 0.2f + m_nextTime + 0.1f;
+					cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+					m_nextTime = FUN_inline_Next01(rf) * 0.2f + m_nextTime + 0.1f;
 				} else {
-					m_nextTime = FUN_inline_RandomB() * 0.2f + m_nextTime + 0.05f;
+					m_nextTime = FUN_inline_Next01(&GetRandomWrapper()->m_float1) * 0.2f + m_nextTime + 0.05f;
 				}
 			}
 		} else {
@@ -339,7 +328,7 @@ void cScriptActor::SetNextExpression(int p_state, float p_length)
 
 	if (p_state == 8 || p_state == 9) {
 		m_toggle = 0;
-		m_nextTime = FUN_inline_RandomA() * 0.2f + 0.1f;
+		m_nextTime = FUN_inline_Next01(&GetRandomWrapper()->m_float1) * 0.2f + 0.1f;
 		m_unk0x08->PickExpression(0);
 		return;
 	}

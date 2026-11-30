@@ -695,7 +695,9 @@ def cmd_dump(a):
 def cmd_ilhash(a):
     import c2replay as C
     target = a.target
-    if os.path.isdir(target) or os.path.isdir(C.set_dir(os.path.basename(target))) and not a.src and not a.fresh:
+    cached = not a.src and not a.fresh and os.path.isdir(C.set_dir(os.path.basename(target)))
+    if os.path.isdir(target) or cached:
+        C.refresh(target)
         u = Unit(target)
     else:
         d = C.capture(target, a.src, out=C.set_dir(os.path.basename(target), 'ilhash%d' % os.getpid()), quiet=True)

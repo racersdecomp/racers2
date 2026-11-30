@@ -469,8 +469,7 @@ def search(spec, a, sc, lock, outf):
     unit, fn = spec.split(':')
     addr = int(fn, 16)
     d = os.path.join(a.set_root, os.path.basename(unit))
-    if not os.path.exists(os.path.join(d, 'meta.json')):
-        C.capture(unit, out=d, quiet=True)
+    C.ensure(unit, out=d)
     u = IL.Unit(d)
     try:
         f = u.find(fn)
@@ -901,17 +900,13 @@ def case_set(root, unit, rev):
     """saved set for the unit at a git revision (None = working tree)"""
     tag = 'wt' if rev is None else re.sub(r'[^0-9A-Za-z]', '_', rev)
     d = os.path.join(root, tag, unit)
-    if os.path.exists(os.path.join(d, 'meta.json')):
-        return d
     if rev is None:
-        C.capture(unit, out=d, quiet=True)
-        return d
+        return C.ensure(unit, out=d)
     old = os.path.join(ROOT, 'build', 'scratch-ilsweep', 'old', tag)
     os.makedirs(old, exist_ok=True)
     txt = subprocess.run(['git', 'show', '%s:src/%s' % (rev, unit)], cwd=ROOT, capture_output=True).stdout
     open(os.path.join(old, unit), 'wb').write(txt)
-    C.capture(unit, src=os.path.join(old, unit), out=d, quiet=True)
-    return d
+    return C.ensure(unit, src=os.path.join(old, unit), out=d)
 
 
 def cmd_selftest(a):
@@ -957,8 +952,7 @@ def cmd_explain(a):
     """print the statements of one function with their accesses, and the classified moves"""
     unit, fn = a.spec.split(':')
     d = os.path.join(a.set_root, os.path.basename(unit))
-    if not os.path.exists(os.path.join(d, 'meta.json')):
-        C.capture(unit, out=d, quiet=True)
+    C.ensure(unit, out=d)
     u = IL.Unit(d)
     toks, syms = u.body(u.find(fn))
     vi = VarInfo(u, syms)

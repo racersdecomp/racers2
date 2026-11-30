@@ -893,10 +893,8 @@ def selftest(a):
     rows = []
     for u, ad, commit, hint in SELF:
         cur = os.path.join(HERE, 'map', 'self_target_%s' % u)
-        srcp = os.path.join(ROOT, 'src', u + '.cpp')
-        if not os.path.exists(os.path.join(cur, 'meta.json')) or os.path.getmtime(cur) < os.path.getmtime(srcp):
-            M._init()
-            M._INIT[0].capture(u + '.cpp', out=cur, quiet=True, fe_only=True)
+        M._init()
+        M._INIT[0].ensure(u + '.cpp', out=cur, fe_only=True)
         pre, ok, bad = G.write_prefix(commit, u + '.cpp', os.path.join(HERE, 'pre', 'map%x' % ad), near='LEGORACERS2 0x%x' % ad)
         r = search(ad, cur, src=pre, hints=[hint], jobs=a.jobs, confirm=False,
                    out=os.path.join(HERE, 'map', 'self_0x%x' % ad))
