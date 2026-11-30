@@ -121,18 +121,19 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 		short* indices = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp indices");
 		short* p = indices;
 		for (i = 0; i < (m_unk0x7cc >> 2); i++) {
-			*p++ = (short) (i * 4);
-			*p++ = (short) (i * 4 + 1);
-			*p++ = (short) (i * 4 + 5);
-			*p++ = (short) (i * 4);
-			*p++ = (short) (i * 4 + 5);
-			*p++ = (short) (i * 4 + 4);
-			*p++ = (short) (i * 4 + 3);
-			*p++ = (short) (i * 4 + 2);
-			*p++ = (short) (i * 4 + 6);
-			*p++ = (short) (i * 4 + 3);
-			*p++ = (short) (i * 4 + 6);
-			*p++ = (short) (i * 4 + 7);
+			short base = (short) (i * 4);
+			*p++ = base;
+			*p++ = (short) (base + 1);
+			*p++ = (short) (base + 5);
+			*p++ = base;
+			*p++ = (short) (base + 5);
+			*p++ = (short) (base + 4);
+			*p++ = (short) (base + 3);
+			*p++ = (short) (base + 2);
+			*p++ = (short) (base + 6);
+			*p++ = (short) (base + 3);
+			*p++ = (short) (base + 6);
+			*p++ = (short) (base + 7);
 		}
 
 		FUN_inline_Memcpy(indexBuffer->m_unk0x14, indices, indexCount * 2);

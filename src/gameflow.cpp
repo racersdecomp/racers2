@@ -2032,17 +2032,18 @@ void cSecondaryManager::FUN_0042a870()
 		if ((mode.m_width <= 0x280 && mode.m_height <= 0x1e0) || (mode.m_width == 800 && mode.m_height == 600) ||
 			(mode.m_width == 0x400 && mode.m_height == 0x300) ||
 			(!slow && ((mode.m_width == 0x500 && mode.m_height == 0x400) || (mode.m_width == 0x640 && mode.m_height == 0x4b0)))) {
-			int n = m_unk0x4bc;
 			int after = 1;
-			if (n >= 0x32 && m_unk0x264[0].m_width < 0x280) {
+			if (m_unk0x4bc >= 0x32 && m_unk0x264[0].m_width < 0x280) {
 				after = 0;
 			}
 
+			int found = 0;
 			int j;
-			for (j = 0; j < n; j++) {
+			for (j = 0; j < m_unk0x4bc; j++) {
 				sDisplayMode* e = &m_unk0x264[j];
 				if (mode.m_width == e->m_width && mode.m_height == e->m_height && mode.m_bpp == e->m_bpp) {
-					goto next;
+					found = 1;
+					break;
 				}
 
 				if (mode.m_width < e->m_width ||
@@ -2050,6 +2051,10 @@ void cSecondaryManager::FUN_0042a870()
 					 (mode.m_height < e->m_height || (mode.m_height == e->m_height && mode.m_bpp < e->m_bpp)))) {
 					break;
 				}
+			}
+
+			if (found) {
+				continue;
 			}
 
 			if (!after) {
@@ -2062,6 +2067,7 @@ void cSecondaryManager::FUN_0042a870()
 				int step;
 				int moves;
 				if (after) {
+					int n = m_unk0x4bc;
 					if (n >= 0x32) {
 						n = 0x31;
 					}
@@ -2091,7 +2097,6 @@ void cSecondaryManager::FUN_0042a870()
 			}
 		}
 
-	next:;
 	}
 }
 

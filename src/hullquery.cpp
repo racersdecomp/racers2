@@ -117,10 +117,11 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 
 	FUN_inline_Reset(&g_unk0x6fe000, m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
 
-	sNodeEntry* e = g_unk0x6fe000.m_cur;
 	while (g_unk0x6fe000.m_head != g_unk0x6fe000.m_tail) {
-		if (m_unk0x00[e->m_node] == 0) {
-			FUN_inline_AddLeaf(&m_unk0x00[e->m_node + 1], &g_unk0x6fdfd8);
+		sNodeEntry* e = g_unk0x6fe000.m_cur;
+		unsigned short node = e->m_node;
+		if (m_unk0x00[node] == 0) {
+			FUN_inline_AddLeaf(&m_unk0x00[node + 1], &g_unk0x6fdfd8);
 		}
 		else {
 			if ((g_unk0x6fe000.m_tail - g_unk0x6fe000.m_head) + 8 > 0x100) {
@@ -128,9 +129,9 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 			}
 
 			Vector* pos = &e->m_pos;
+			unsigned short* child = &m_unk0x00[node + 1];
 			int scale = e->m_scale << 1;
-			unsigned int mask = m_unk0x00[e->m_node];
-			unsigned short* child = &m_unk0x00[e->m_node + 1];
+			unsigned int mask = m_unk0x00[node];
 			Vector* corner = m_unk0x30;
 			Vector half;
 			float step = 1.0f / (float) scale;
@@ -158,7 +159,7 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 			}
 		}
 
-		e = FUN_inline_Pop(&g_unk0x6fe000);
+		FUN_inline_Pop(&g_unk0x6fe000);
 	}
 }
 
