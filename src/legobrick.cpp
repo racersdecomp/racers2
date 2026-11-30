@@ -375,7 +375,7 @@ void cCarBrickManager::ShutDownObject()
 			int remaining = last + 1;
 			do {
 				sBrickEntry* entry = (sBrickEntry*) ((char*) m_unk0x5c + offset + 0x24);
-				if (&m_unk0x5c->m_entries[m_unk0x5c->m_count - 1] == entry) {
+				if (entry == &m_unk0x5c->m_entries[m_unk0x5c->m_count - 1]) {
 					unsigned int brickId = entry->m_brickId;
 					cModel* model = unique->GetUniqueModel(brickId, 0);
 					model->SetShadowable(0, 0, 1);
@@ -392,7 +392,8 @@ void cCarBrickManager::ShutDownObject()
 				remaining--;
 			} while (remaining != 0);
 		}
-		cMemorySystem::GetMemorySys()->Free(m_unk0x64);
+		cMemorySystem* mem = cMemorySystem::GetMemorySys();
+		mem->Free(m_unk0x64);
 	}
 }
 
