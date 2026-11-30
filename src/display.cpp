@@ -1218,9 +1218,8 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			if (FindMode(&p_width, &p_height, &p_bpp, &p_refresh) != 1) {
 				if (p_refresh == 0) {
 					p_refresh = -1;
-					break;
 				}
-				if (p_refresh > 0) {
+				else if (p_refresh > 0) {
 					p_refresh = 0;
 				}
 				continue;
