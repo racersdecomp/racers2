@@ -66,57 +66,6 @@ struct sFlameColour : public sMaterialColourValue {
 	}
 };
 
-// Stores a count or an id into a 16-bit field of a mesh (the value is read as a dword).
-inline void FUN_inline_FlameSetShort(short* p_dst, int p_value)
-{
-	*p_dst = (short) p_value;
-}
-
-// Empties the layer list of a mesh.
-inline void FUN_inline_FlameResetLayers(sModelMeshLayers* p_layers)
-{
-	p_layers->m_mask = 0;
-	p_layers->m_count = 0;
-	p_layers->m_unk0x07 = 1;
-}
-
-// Appends a layer, written field by field into its slot.
-inline void FUN_inline_FlameAddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, int p_a, int p_b)
-{
-	if (p_layers->m_count < 4) {
-		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
-		layer->m_unk0x00 = p_id;
-		layer->m_unk0x04.m_unk0x00 = (short) p_texture;
-		layer->m_unk0x04.m_unk0x02 = (unsigned char) p_a;
-		layer->m_unk0x04.m_unk0x03 = (unsigned char) p_b;
-		p_layers->m_mask |= 1 << p_id;
-	}
-}
-
-// match-only: low byte of a mesh flag word (model.h sModelMeshFlags) as a bit field: the original ORs the flag in
-// through one.
-struct sFlameMeshFlagByte {
-	unsigned short m_unk0 : 8;
-};
-
-// Sets a flag bit of a mesh.
-// match-only: the original calls the vector constructor iterator for the new mesh's layer array, which
-// needs five more inline call sites after the `new` than plain member stores give (nested inline
-// share, measured: 4 more helper sites = a loop of direct constructor calls, 5 = the
-// iterator). The three count / id stores, the two flag stores and the index pointer go through
-// accessor-style helpers; which accessors the original really had is unknown.
-inline void FUN_inline_FlameSetFlag(cRenderGroup* p_mesh, int p_flag)
-{
-	((sFlameMeshFlagByte*) &p_mesh->m_flags)->m_unk0 |= p_flag;
-}
-
-// The locked index data of an index buffer.
-// match-only: one of the extra inline call sites (see FUN_inline_FlameSetFlag).
-inline short* FUN_inline_FlameIndices(cIndexBufferView* p_ib)
-{
-	return p_ib->m_unk0x10;
-}
-
 // Builds the mesh (15 triangle pairs of index data, 48 vertices), the material and the textures.
 // FUNCTION: LEGORACERS2 0x475ce0
 void cEffectFlameTrails::Initialise()
@@ -137,20 +86,23 @@ void cEffectFlameTrails::Initialise()
 		m_textures[i] = g_renderer->LoadTexture(name, 0, -1, 1, 1);
 	}
 
+	// The mesh is filled through the cRenderGroup / layer-list inline members of model.h (base1): each is an
+	// inline call site after the `new`, which is what makes the original call the vector constructor iterator
+	// for the layer array (plain field stores: 81%).
 	m_mesh = new cRenderGroup;
-	FUN_inline_FlameSetShort(&m_mesh->m_unk0x02, 0x30);
-	FUN_inline_FlameSetShort(&m_mesh->m_unk0x00, 0x3c);
-	FUN_inline_FlameSetShort(&m_mesh->m_unk0x04, m_material);
-	FUN_inline_FlameSetFlag(m_mesh, 0x20);
-	FUN_inline_FlameSetFlag(m_mesh, 0x40);
-	FUN_inline_FlameResetLayers(&m_mesh->m_layers);
-	FUN_inline_FlameAddLayer(&m_mesh->m_layers, 0, m_textures[0], 0, 3);
+	m_mesh->FUN_inline_SetNumVertices(0x30);
+	m_mesh->FUN_inline_SetNumPrims(0x3c);
+	m_mesh->FUN_inline_SetMaterial(m_material);
+	m_mesh->FUN_inline_SetFlag(0x20);
+	m_mesh->FUN_inline_SetFlag(0x40);
+	m_mesh->m_layers.FUN_inline_Reset(1);
+	m_mesh->m_layers.FUN_inline_AddLayer(0, m_textures[0], 0, 3);
 
 	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cRageRendererView*) gpRenderer)->VTable0x44(0xd, 0x30, 1, 1);
 	m_mesh->m_unk0x10 = ((cRageRendererView*) gpRenderer)->VTable0x100(0, 0xb4);
 	if (m_mesh->m_unk0x10->VTable0x04(0, 0, 1) == 1) {
 		int base = 0;
-		short* index = FUN_inline_FlameIndices(m_mesh->m_unk0x10);
+		short* index = m_mesh->FUN_inline_GetIndices()->m_unk0x10;
 		for (i = 0; i < 15; i++, base += 3) {
 			*index++ = base;
 			*index++ = base + 2;

@@ -156,27 +156,16 @@ struct sRainMaterialParams {
 	int m_opacity;     // 0x18
 };
 
-// Stores a mesh count or id (16 bits) from an integer.
-inline void FUN_inline_RainSetShort(short* p_dst, int p_value)
-{
-	*p_dst = (short) p_value;
-}
-
 // Sets the texture handle of a sprite description.
 // match-only: the original has at least three more inline call sites after the second mesh than
 // plain member stores give (its second cRenderGroup constructor calls the layer constructor 0x43b860
 // in a loop: a nested inline share between the iterator and the inlined loop, measured with
-// tools/inlprobe.py); the handle class probably had an inline setter like this one.
+// tools/inlprobe.py); the handle class probably had an inline setter like this one. base1: with the
+// model.h mesh / layer members (SetFlag included) this setter is the only stand-in left; dropping it as
+// well gives 96.80% (dropping the old index accessor instead of it keeps 100%).
 inline void FUN_inline_RainSetTexture(cUnk0x40b840& p_handle, int p_texture)
 {
 	p_handle.m_unk0x00 = p_texture;
-}
-
-// The locked index data of an index buffer.
-// match-only: one of the extra inline call sites after the second mesh (see FUN_inline_RainSetTexture).
-inline short* FUN_inline_RainIndices(cIndexBufferView* p_ib)
-{
-	return p_ib->m_unk0x10;
 }
 
 // Vector assignment through an inline helper that returns the destination (the shape of a
@@ -188,27 +177,6 @@ inline Vector& FUN_inline_RainCopy(Vector& p_dst, const Vector& p_src)
 {
 	p_dst = p_src;
 	return p_dst;
-}
-
-// Empties the layer list of a mesh.
-inline void FUN_inline_RainResetLayers(sModelMeshLayers* p_layers)
-{
-	p_layers->m_mask = 0;
-	p_layers->m_count = 0;
-	p_layers->m_unk0x07 = 1;
-}
-
-// Appends a layer, written field by field into its slot.
-inline void FUN_inline_RainAddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, int p_a, int p_b)
-{
-	if (p_layers->m_count < 4) {
-		sUnk0x08* layer = &p_layers->m_layers[p_layers->m_count++];
-		layer->m_unk0x00 = p_id;
-		layer->m_unk0x04.m_unk0x00 = (short) p_texture;
-		layer->m_unk0x04.m_unk0x02 = (unsigned char) p_a;
-		layer->m_unk0x04.m_unk0x03 = (unsigned char) p_b;
-		p_layers->m_mask |= 1 << p_id;
-	}
 }
 
 
@@ -249,13 +217,13 @@ void cWorldRain::Initialise()
 	// The line mesh: one line (two vertices) per drop, in a vertex buffer with room for six
 	// vertices per drop.
 	m_lines = new cRenderGroup;
-	FUN_inline_RainSetShort(&m_lines->m_unk0x00, m_numDrops);
-	FUN_inline_RainSetShort(&m_lines->m_unk0x02, m_numDrops * 2);
+	m_lines->FUN_inline_SetNumPrims(m_numDrops);
+	m_lines->FUN_inline_SetNumVertices(m_numDrops * 2);
 	m_lines->m_unk0x0c = (cVertexBufferView*) ((cDisplay*) gpRenderer)->FUN_004e94b0(9, m_numDrops * 6, 1, 1);
-	FUN_inline_RainSetShort(&m_lines->m_unk0x04, m_material);
-	m_lines->m_flags.m_word |= 0x20;
-	FUN_inline_RainResetLayers(&m_lines->m_layers);
-	FUN_inline_RainAddLayer(&m_lines->m_layers, 0, m_texScale, 0, 0);
+	m_lines->FUN_inline_SetMaterial(m_material);
+	m_lines->FUN_inline_SetFlag(0x20);
+	m_lines->m_layers.FUN_inline_Reset(1);
+	m_lines->m_layers.FUN_inline_AddLayer(0, m_texScale, 0, 0);
 
 	cVertexBuffer* vb = (cVertexBuffer*) m_lines->m_unk0x0c;
 	if (vb->FUN_004e9770(0, 0, 1, 0) == 1) {
@@ -293,7 +261,7 @@ void cWorldRain::Initialise()
 		m_lines->m_unk0x10 = (cIndexBufferView*) g_renderer->VTable0x100(3, m_numDrops * 2);
 		ib = m_lines->m_unk0x10;
 		if (ib->VTable0x04(0, 0, 1) == 1) {
-			short* index = FUN_inline_RainIndices(ib);
+			short* index = ib->m_unk0x10;
 			for (i = 0; i < m_numDrops; i++) {
 				int base = i * 6;
 				*index++ = base;
@@ -308,18 +276,18 @@ void cWorldRain::Initialise()
 	if (m_detail) {
 		// The quad mesh shares the vertex buffer: four more vertices per drop.
 		m_quads = new cRenderGroup;
-		FUN_inline_RainSetShort(&m_quads->m_unk0x00, m_numDrops * 4);
-		FUN_inline_RainSetShort(&m_quads->m_unk0x02, m_numDrops * 6);
+		m_quads->FUN_inline_SetNumPrims(m_numDrops * 4);
+		m_quads->FUN_inline_SetNumVertices(m_numDrops * 6);
 		m_quads->m_unk0x0c = (cVertexBufferView*) vb;
 		m_quads->m_unk0x10 = (cIndexBufferView*) g_renderer->VTable0x100(0, m_numDrops * 12);
-		FUN_inline_RainSetShort(&m_quads->m_unk0x04, m_material);
-		m_quads->m_flags.m_word |= 0x20;
-		FUN_inline_RainResetLayers(&m_quads->m_layers);
-		FUN_inline_RainAddLayer(&m_quads->m_layers, 0, m_texScale, 0, 0);
+		m_quads->FUN_inline_SetMaterial(m_material);
+		m_quads->FUN_inline_SetFlag(0x20);
+		m_quads->m_layers.FUN_inline_Reset(1);
+		m_quads->m_layers.FUN_inline_AddLayer(0, m_texScale, 0, 0);
 
 		ib = m_quads->m_unk0x10;
 		if (ib->VTable0x04(0, 0, 1) == 1) {
-			short* index = FUN_inline_RainIndices(ib);
+			short* index = ib->m_unk0x10;
 			for (i = 0; i < m_numDrops; i++) {
 				int base = i * 6;
 				*index++ = base;

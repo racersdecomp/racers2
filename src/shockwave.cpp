@@ -295,43 +295,13 @@ struct sShockColour : public sMaterialColourValue {
 	}
 };
 
-// The layer header reset (mask, count, flag 7), through the layers' address as in the original.
-static inline void FUN_inline_ShockResetLayers(sModelMeshLayers* p_layers)
-{
-	p_layers->m_mask = 0;
-	p_layers->m_count = 0;
-	p_layers->m_unk0x07 = 1;
-}
-
-// Appends one layer (the fields as arguments; the mask bit is the layer id).
-static inline void FUN_inline_ShockAddLayer(sModelMeshLayers* p_layers, int p_id, int p_texture, unsigned char p_a, unsigned char p_b)
-{
-	if (p_layers->m_count < 4) {
-		sUnk0x08& layer = p_layers->m_layers[p_layers->m_count++];
-		layer.m_unk0x00 = p_id;
-		layer.m_unk0x04.m_unk0x00 = (short) p_texture;
-		layer.m_unk0x04.m_unk0x02 = p_a;
-		layer.m_unk0x04.m_unk0x03 = p_b;
-		p_layers->m_mask |= 1 << p_id;
-	}
-}
-
-// match-only: the three helpers below are inline call sites after `new cRenderGroup` that cut the inliner's nested
-// share so the mesh constructor calls the layer-list constructor (0x479490) out of line, as in the original
-// (I11; same device as shootingstars.cpp). Which accessors the original really had is unknown.
-inline void FUN_inline_ShockSetShort(short* p_field, int p_value)
-{
-	*p_field = (short) p_value;
-}
-
+// match-only: the index stores are inline call sites after `new cRenderGroup` (with the model.h mesh / layer
+// members used below) that cut the inliner's nested share so the mesh constructor calls the layer-list constructor
+// (0x479490) out of line, as in the original (I11). Plain `*p++ = ..` stores: 74.68%. Which index accessor the
+// original had is unknown (base1: the mesh setters are the model.h members, no longer file-local twins).
 inline void FUN_inline_ShockPut(short*& p_index, int p_value)
 {
 	*p_index++ = (short) p_value;
-}
-
-inline void FUN_inline_ShockSetFlag(cRenderGroup* p_mesh, int p_flag)
-{
-	p_mesh->m_flags.m_word |= p_flag;
 }
 
 // FUNCTION: LEGORACERS2 0x48a7a0
@@ -350,12 +320,12 @@ void cShockwaveRing::Initialise()
 	m_material = g_renderer->FUN_004c0770(&mat, 0);
 	m_tex = g_renderer->LoadTexture("Game Data\\Common\\Effects\\Common\\Textures\\shockwave\\shock0001.tga", 0, -1, 1, 1);
 	m_mesh = new cRenderGroup();
-	FUN_inline_ShockSetShort(&m_mesh->m_unk0x02, 99);
-	FUN_inline_ShockSetShort(&m_mesh->m_unk0x00, 0x80);
-	FUN_inline_ShockSetShort(&m_mesh->m_unk0x04, m_material);
-	FUN_inline_ShockSetFlag(m_mesh, 0x20);
-	FUN_inline_ShockResetLayers(&m_mesh->m_layers);
-	FUN_inline_ShockAddLayer(&m_mesh->m_layers, 0, m_tex, 0, 3);
+	m_mesh->FUN_inline_SetNumVertices(99);
+	m_mesh->FUN_inline_SetNumPrims(0x80);
+	m_mesh->FUN_inline_SetMaterial(m_material);
+	m_mesh->FUN_inline_SetFlag(0x20);
+	m_mesh->m_layers.FUN_inline_Reset(1);
+	m_mesh->m_layers.FUN_inline_AddLayer(0, m_tex, 0, 3);
 
 	m_mesh->m_unk0x0c = (cVertexBufferView*) ((cShockRenderer*) gpRenderer)->VTable0x44(9, 0x63, 1, 1);
 	m_mesh->m_unk0x10 = ((cShockRenderer*) gpRenderer)->VTable0x100(0, 0x180);
