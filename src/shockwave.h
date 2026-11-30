@@ -179,6 +179,8 @@ public:
 	// The phase lengths (PS2 class statics, .rodata, in this order).
 	static const float m_ShockBuildTime; // 0x533aac
 	static const float m_ShockFireTime;  // 0x533ab0
+	static const int m_TotalShocks;      // 0x533ab4 (PS2 dead-data list; the use is folded)
+	static float m_NextShockTime;        // 0x575cec (dynamic init)
 
 	cShockwaveParticles m_sparks;      // 0x194
 	int m_unk0x5b0;             // 0x5b0 texture

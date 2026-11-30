@@ -31,13 +31,15 @@ static const float c_pi = 3.1415927f;
 const float cWeaponShockwave::m_ShockBuildTime = 3.0f;
 // GLOBAL: LEGORACERS2 0x533ab0
 const float cWeaponShockwave::m_ShockFireTime = 4.0f;
+// GLOBAL: LEGORACERS2 0x533ab4
+const int cWeaponShockwave::m_TotalShocks = 8;
 // GLOBAL: LEGORACERS2 0x533b98
 const float g_unk0x533b98 = 1.01f;
 // (0x533b9c is annotated in contactresponse.cpp)
 const float g_unk0x533b9c = 0.06666667f;
 
 // GLOBAL: LEGORACERS2 0x575cec
-float g_unk0x575cec = cWeaponShockwave::m_ShockFireTime * 0.0625f;
+float cWeaponShockwave::m_NextShockTime = cWeaponShockwave::m_ShockFireTime * 0.0625f;
 
 // FUNCTION: LEGORACERS2 0x489ae0
 cWeaponShockwave::cWeaponShockwave(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
@@ -220,15 +222,15 @@ int cWeaponShockwave::VTable0x18(float p_time)
 
 			float shrink = m_unk0x6a0;
 			m_unk0x6a0 = shrink * g_unk0x533b98;
-			if (m_unk0x6ac < 8) {
+			if (m_unk0x6ac < m_TotalShocks) {
 				if (m_unk0x6ac == 2) {
 					m_unk0x6b8->VTable0x34();
 				}
 
 				m_unk0x6a8 = p_time + m_unk0x6a8;
-				if (m_unk0x6a8 >= g_unk0x575cec) {
+				if (m_unk0x6a8 >= m_NextShockTime) {
 					FUN_0048a730();
-					m_unk0x6a8 = m_unk0x6a8 - g_unk0x575cec;
+					m_unk0x6a8 = m_unk0x6a8 - m_NextShockTime;
 				}
 			}
 
