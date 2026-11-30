@@ -288,6 +288,8 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	int lodBias = 0;
 	char* tile = (char*) p_terrain->m_tiles;
 	int indexLimit = m_unk0xc7ee8->m_count;
+	// One pointer local: the visibility grid here, reused below as the cursor over the tile order list (the
+	// original shares the symbol across the two types; il_targets res5 E1).
 	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
 	int maxLod = p_terrain->m_unk0x1d4 - 1;
 	float bias = p_terrain->m_unk0x1ec; // X3: the original loads the terrain bias first
@@ -359,7 +361,6 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 			int indexPos = 0;
 			int vertexBase = 0;
 			int vertexCount = 0;
-			char** order;
 			int n;
 
 			if (0 < p_terrain->m_unk0x134) {
@@ -368,11 +369,11 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 			i = 0;
 			if (tileCount >= 0) {
-				order = list;
+				grid = (sTerrainVisibility*) list;
 
 				do {
 					if (i < tileCount) {
-						cursor = *order;
+						cursor = *(char**) grid;
 
 						if (TILE_LOD(cursor) < 0) {
 							mode = mode & ((signed char) (FIELD(char, cursor, 0x11e) << 7) >> 7);
@@ -547,7 +548,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 				next:
 					i++;
-					order++;
+					grid = (sTerrainVisibility*) ((char**) grid + 1);
 				} while (i <= tileCount);
 			}
 		}
