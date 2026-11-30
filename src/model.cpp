@@ -674,6 +674,13 @@ inline void sModelBoundsLoad::FUN_inline_Set(const Vector& p_first, const sModel
 #pragma inline_depth()
 
 // The lowest channel (0..3) no layer uses; raises the channel count to cover it.
+// The vertex buffer is passed by reference (crp1): the virtual call then goes through a copy of the call result in
+// ecx while the member store reads eax (CRP-1, notes/workers/crp1.md).
+static inline void FUN_inline_FillVertices(cVertexBufferView* const& p_buffer, sModelVertexHeader* p_header)
+{
+	p_buffer->VTable0x10(p_header, 0);
+}
+
 static inline int FUN_inline_FreeChannel(sModelMeshLayers* p_layers)
 {
 	int n = p_layers->m_count;
@@ -928,10 +935,11 @@ void cModel::ReadModel(const char* p_name, cFile* p_file, int p_unique, int p_un
 					file->FUN_004a2290(header.m_data, header.m_count * header.m_stride, 1);
 					unsigned int mask = mesh->m_layers.m_mask;
 					unsigned int format = g_renderer->VTable0x110(mask);
-					local84 += header.m_count;
+					sModelVertexHeader* vh = &header;
+					local84 += vh->m_count;
 					mesh->m_unk0x0c = g_renderer->VTable0x44(header.m_flags | format, header.m_count, (signed char) mesh->m_layers.m_unk0x07, unique);
+					FUN_inline_FillVertices(mesh->m_unk0x0c, &header);
 					mm = cMemorySystem::GetMemorySys();
-					mesh->m_unk0x0c->VTable0x10(&header, 0);
 					mm->Free(header.m_data);
 				}
 

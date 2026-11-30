@@ -195,6 +195,13 @@ static inline char* FUN_inline_Str(String24& p_s)
 // match-only (fx42): an empty inline call = one more inline candidate site after the pools. The original has about
 // ten more such sites than we can name (accessors / empty-ctor locals written raw in ours; rule I7); they set the
 // pools' nested shares. Without them the direct gpRenderer calls below give the wrong cut (notes/workers/fx42.md).
+// The voice is passed by reference (crp1): the virtual call then goes through a copy of the call result in ecx while
+// the member store reads eax (CRP-1, notes/workers/crp1.md).
+static inline void FUN_inline_SetVoice(cSoundVoice* const& p_voice, int p_value)
+{
+	p_voice->VTable0x08(p_value);
+}
+
 static inline void FUN_inline_Site()
 {
 }
@@ -276,14 +283,12 @@ void cExplosionManager::Initialise()
 
 			sInitSoundEffect sound(ExplosionObjectGM.m_head.m_name, SoundName, SoundFileName);
 			sm->VTable0x34((sSoundDesc*) &sound, FUN_inline_Host(item), 0);
-			cSoundVoice* voice = sm->VTable0x44(FUN_inline_Host(item), &SoundName);
-			item->m_sound = voice;
-			voice->VTable0x08(0x180);
-			voice->VTable0x2c(150.0f, 250.0f);
+			item->m_sound = sm->VTable0x44(FUN_inline_Host(item), &SoundName);
+			FUN_inline_SetVoice(item->m_sound, 0x180);
+			item->m_sound->VTable0x2c(150.0f, 250.0f);
 		}
 
 		// match-only (fx42): ten candidate sites (see FUN_inline_Site).
-		FUN_inline_Site();
 		FUN_inline_Site();
 		FUN_inline_Site();
 		FUN_inline_Site();
