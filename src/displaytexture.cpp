@@ -683,6 +683,7 @@ void cTexture::FUN_004d9610()
 {
 	// Drops the largest mip level: recreates the Direct3D texture at half size and copies mip
 	// levels 1.. of the old texture into levels 0.. of the new one.
+	// i = cube face / plain-texture level, j = cube level (one i shared by both branches: frame).
 	if (m_d3d.m_bit5 == 1) {
 		return;
 	}
@@ -695,6 +696,8 @@ void cTexture::FUN_004d9610()
 	m_height >>= 1;
 	m_unk0x90 = (levels - 0x200) | (bits & 0x1ff);
 	m_d3d.m_bit5 = 1;
+	int i;
+	int j;
 	int y;
 	if (m_d3d.m_cube == 1) {
 		IDirect3DCubeTexture8* oldCube = (IDirect3DCubeTexture8*) m_d3dTextures[0];
@@ -702,12 +705,11 @@ void cTexture::FUN_004d9610()
 		if (oldCube == 0) {
 			return;
 		}
-		int level;
 		char* cubeDst;
 		char* cubeSrc;
-		for (int face = 0; face < 6; face++) {
+		for (i = 0; i < 6; i++) {
 			D3DCUBEMAP_FACES d3dFace;
-			switch (face) {
+			switch (i) {
 			case 1:
 				d3dFace = D3DCUBEMAP_FACE_NEGATIVE_X;
 				break;
@@ -730,16 +732,16 @@ void cTexture::FUN_004d9610()
 				d3dFace = D3DCUBEMAP_FACE_POSITIVE_X;
 				break;
 			}
-			for (level = 0; level < (m_unk0x90 >> 9); level++) {
+			for (j = 0; j < (m_unk0x90 >> 9); j++) {
 				IDirect3DSurface8* surface[2];
 				D3DLOCKED_RECT rect[2];
-				oldCube->GetCubeMapSurface(d3dFace, level + 1, &surface[0]);
-				((IDirect3DCubeTexture8*) m_d3dTextures[0])->GetCubeMapSurface(d3dFace, level, &surface[1]);
+				oldCube->GetCubeMapSurface(d3dFace, j + 1, &surface[0]);
+				((IDirect3DCubeTexture8*) m_d3dTextures[0])->GetCubeMapSurface(d3dFace, j, &surface[1]);
 				if (GetDisplay()->FUN_004aeac0(0, surface[0], &rect[0]) == 1) {
 					if (GetDisplay()->FUN_004aeac0(0, surface[1], &rect[1]) == 1) {
-						for (y = (m_height >> level) - 1; y >= 0; y--) {
-							cubeDst = (char*) rect[1].pBits + rect[1].Pitch * y;
+						for (y = (m_height >> j) - 1; y >= 0; y--) {
 							cubeSrc = (char*) rect[0].pBits + rect[0].Pitch * y;
+							cubeDst = (char*) rect[1].pBits + rect[1].Pitch * y;
 							COPY_VARS(cubeDst, cubeSrc, rect[0].Pitch, cubeCopy);
 						}
 						GetDisplay()->FUN_004aeaf0(surface[1]);
@@ -754,23 +756,22 @@ void cTexture::FUN_004d9610()
 	}
 	else {
 		IDirect3DTexture8* oldTexture = (IDirect3DTexture8*) m_d3dTextures[0];
-		int level;
 		char* texDst;
 		char* texSrc;
 		GetDisplay()->FUN_004d9050(this, m_d3d.m_bit4);
 		if (oldTexture == 0) {
 			return;
 		}
-		for (level = 0; level < (m_unk0x90 >> 9); level++) {
+		for (i = 0; i < (m_unk0x90 >> 9); i++) {
 			IDirect3DSurface8* surface[2];
 			D3DLOCKED_RECT rect[2];
-			oldTexture->GetSurfaceLevel(level + 1, &surface[0]);
-			((IDirect3DTexture8*) m_d3dTextures[0])->GetSurfaceLevel(level, &surface[1]);
+			oldTexture->GetSurfaceLevel(i + 1, &surface[0]);
+			((IDirect3DTexture8*) m_d3dTextures[0])->GetSurfaceLevel(i, &surface[1]);
 			if (GetDisplay()->FUN_004aeac0(0, surface[0], &rect[0]) == 1) {
 				if (GetDisplay()->FUN_004aeac0(0, surface[1], &rect[1]) == 1) {
-					for (y = (m_height >> level) - 1; y >= 0; y--) {
-						texDst = (char*) rect[1].pBits + rect[1].Pitch * y;
+					for (y = (m_height >> i) - 1; y >= 0; y--) {
 						texSrc = (char*) rect[0].pBits + rect[0].Pitch * y;
+						texDst = (char*) rect[1].pBits + rect[1].Pitch * y;
 						COPY_VARS(texDst, texSrc, rect[0].Pitch, texCopy);
 					}
 					GetDisplay()->FUN_004aeaf0(surface[1]);
