@@ -940,8 +940,7 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	float r = FUN_inline_FxNextFloat(rf);
 	node->m_unk0x00 = sFxVec(0.0f, -((r - 1.0f) * 0.03f), 0.0f);
 	node->m_unk0x4c = 0;
-	rf = &GetRandomWrapper()->m_float1;
-	*(int*) &node->m_unk0x50 = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(rf) - 1.0f) * 127.0f + 128.0f);
+	*(int*) &node->m_unk0x50 = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 127.0f + 128.0f);
 	node->m_unk0x54 = 0;
 	*(int*) &node->m_unk0x58[0] = m_unk0x1dc;
 	SetupParticleTexture(node);
