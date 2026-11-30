@@ -1241,15 +1241,15 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 		return;
 	}
 	int count = 0;
-	Vector sum;
-	sum.m_x = 0.0f;
-	sum.m_y = 0.0f;
-	sum.m_z = 0.0f;
+	// zeroed by the constructor: sum's pieces are numbered at the adds, after contact's (X16)
+	sVec3C sum(0.0f, 0.0f, 0.0f);
 	for (int i = 0; i < 4; i++) {
 		if (FUN_inline_At<int>(m_wheels[i], 0x280) != 0) {
 			count++;
 			Vector contact = FUN_inline_At<Vector>(m_wheels[i], 0x240);
-			sum += contact;
+			sum.m_x += contact.m_x;
+			sum.m_y += contact.m_y;
+			sum.m_z += contact.m_z;
 		}
 	}
 	cMobilePhysics* body = FUN_inline_BodyOf(this);
@@ -1269,7 +1269,8 @@ void cLegoCar::SendThatCarToTheFudgeFactory()
 	int backwards = 0;
 	Vector from = fwd;
 	Vector vel = FUN_inline_At<Vector>(this, 0x118);
-	if ((vel.m_z * fwd.m_z + vel.m_y * fwd.m_y) + vel.m_x * fwd.m_x < 0.0f) {
+	float fwdX = fwd.m_x; // b329: own copy of fwd.m_x for the dot (IL target deep11)
+	if ((vel.m_z * fwd.m_z + vel.m_y * fwd.m_y) + vel.m_x * fwdX < 0.0f) {
 		backwards = 1;
 	}
 	Vector up;
