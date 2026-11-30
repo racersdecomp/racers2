@@ -275,8 +275,10 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 
 	unsigned char* src = image.m_data;
 	int top = FontScanStrip(surf, src, image.m_width, image.m_height - 1, 1, image.m_width);
-	int bottom = FontScanStrip(surf, src + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
-	int lastRow = image.m_height - bottom - 1;
+	// match-only (fx40): one variable holds the bottom scan and later the glyph width (ilsolve merge, +0.85:
+	// the shared symbol's ranges put the glyph width's reload first at the copy loop exit, as in the original).
+	int size = FontScanStrip(surf, src + (image.m_height - 1) * image.m_width * bytes, -image.m_width, image.m_height - 1, 1, image.m_width);
+	int lastRow = image.m_height - size - 1;
 	int rowSpan = lastRow - top;
 	int cellH = rowSpan + 3;
 	sFontGlyph* glyph;
@@ -289,8 +291,8 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 			break;
 		}
 		int last = FontScanCell(surf.m_bpp & 0xff, src + (p_cellWidth - 1) * bytes, -1, p_cellWidth - 1, image.m_width, image.m_height - 1);
-		int glyphW = p_cellWidth - last - 1 - first;
-		int cellW = glyphW + 3;
+		size = p_cellWidth - last - 1 - first;
+		int cellW = size + 3;
 		if (maxCell < cellW) {
 			maxCell = cellW;
 		}
@@ -323,7 +325,7 @@ int cFont::Load(int p_id, const char* p_file, const char* p_charset, int p_cellW
 		glyph->m_texture = tex;
 		glyph->m_u = (float) (cursorX + 1);
 		glyph->m_v = (float) (cursorY + 1);
-		glyph->m_w = (float) (glyphW + 1);
+		glyph->m_w = (float) (size + 1);
 		glyph->m_h = (float) h2;
 		cursorX += cellW;
 		numGlyphs++;
