@@ -1982,7 +1982,12 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[1]->FUN_004b3b10(8, 0, 0);
 		m_texts[2]->FUN_004b3b10(9, 0, 0);
 		m_texts[3]->FUN_004b3b10(0x19, 0, 0);
-		int id = *(int*) ((char*) g_unk0x55447c + 0xe4) != 0 ? 0x247 : 0x23a;
+		int id;
+		if (*(int*) ((char*) g_unk0x55447c + 0xe4) != 0) {
+			id = 0x247;
+		} else {
+			id = 0x23a;
+		}
 		m_texts[5]->FUN_004b3b10(id, 0, 0);
 		break;
 	}
