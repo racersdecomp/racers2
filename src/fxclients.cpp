@@ -716,7 +716,7 @@ int cExplosionSmokingDebris::VTable0x04()
 					ramp = 0x100 - (((life - 0xf) * 0x1100) >> 8);
 				}
 
-				unsigned int colour = m_unk0x1d4;
+				unsigned int colour = *(unsigned int*) &m_unk0x1d4;
 				unsigned int level = (*(int*) &node->m_unk0x50 * ramp) >> 8;
 				unsigned char* b = (unsigned char*) &colour;
 				b[2] = (unsigned char) (b[2] * level >> 8);
@@ -863,13 +863,13 @@ void cExplosionSmokingDebris::Initiate(Vector* p_pos, cModel* p_model, float p_b
 	*(int*) &m_unk0x1d0 = 0;
 	if (rate != 0) {
 		m_unk0x1cc = 50.0f;
-		m_unk0x1d4 = 0xffffffff;
+		*(unsigned int*) &m_unk0x1d4 = 0xffffffff;
 		m_unk0x1c4 = (float) (int) g_unk0x579140 * 20.0f;
 		m_sound->VTable0x34();
 	}
 	else {
 		m_unk0x1cc = 10.0f;
-		m_unk0x1d4 = 0xffff8000;
+		*(unsigned int*) &m_unk0x1d4 = 0xffff8000;
 		m_unk0x1c4 = (float) (int) g_unk0x579140 * 10.0f;
 	}
 

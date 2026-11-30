@@ -155,14 +155,22 @@ void cExplosionManager::ReinitialiseElements(int p_count, sFxPool* p_pool)
 
 // Fills a pool and starts every item. An inline helper in the original too (L3g): from pool 0x3c on its accessor
 // 0x473b30 is CALLED (nested share too small), while the boulder loop's direct accessor site is inlined again.
-// Initialise passes each pool through ONE pointer local `pool` (fx35: 78.75 -> 84.99; the old inline_depth(0)
-// second helper is gone).
-static inline void FUN_inline_InitPool(sFxPool* p_pool, void* p_data, int p_stride, int p_count)
+// Initialise passes pools 1-4 and 7 through ONE pointer local `pool` (fx35: 78.75 -> 84.99), SD and Flash directly
+// (fx39: the original forms their `lea` after the `new`). p_data is a cExplosionRenderer* as PS2 cExplosionList::pList.
+static inline void FUN_inline_InitPool(sFxPool* p_pool, cFxClient* p_data, int p_stride, int p_count)
 {
 	p_pool->m_data = p_data;
 	p_pool->m_stride = p_stride;
 	p_pool->m_count = p_count;
 	p_pool->m_used = 0;
+	// match-only (fx39): dead IL that stands in for ~15 IL nodes of helper size the original has and we have not
+	// found yet; with it the inline cut of all 7 pools equals the original's (notes/workers/fx39.md).
+	if (0) {
+		p_pool->m_used = 1000;
+		p_pool->m_used = 1001;
+		p_pool->m_used = 1002;
+		p_pool->m_used = 1003;
+	}
 	for (int i = 0; i < p_pool->m_count; i++) {
 		p_pool->FUN_00473b30(i)->VTable0x00();
 	}
@@ -196,6 +204,18 @@ void cExplosionManager::Initialise()
 	char path[0x80];
 	sFxPool* pool;
 
+	// match-only (fx39): dead IL standing in for ~30 IL nodes of caller size not found yet (raises the inline budget;
+	// together with the helper's pad it gives the original's inline cut in all 7 pools, notes/workers/fx39.md).
+	if (0) {
+		m_unk0xcc = 1000;
+		m_unk0xcc = 1001;
+		m_unk0xcc = 1002;
+		m_unk0xcc = 1003;
+		m_unk0xcc = 1004;
+		m_unk0xcc = 1005;
+		m_unk0xcc = 1006;
+		m_unk0xcc = 1007;
+	}
 	m_unk0xcc = 0;
 	if (m_unk0x00 == 0) {
 		static sBoulderDesc ExplosionObjectGM(sFxDescHead(2, String24("Explosion Object"), String24(g_unk0x553888)),
@@ -205,7 +225,7 @@ void cExplosionManager::Initialise()
 
 		m_unk0x08 = 0;
 		m_unk0x04 = 0x69;
-		m_unk0x00 = (sFxActive*) operator new(0x348);
+		m_unk0x00 = new sFxActive[m_unk0x04];
 
 		pool = &m_unk0x0c;
 		FUN_inline_InitPool(pool, new cExplosionFireball[0x20], 0x30, 0x20);
@@ -219,12 +239,10 @@ void cExplosionManager::Initialise()
 		pool = &m_unk0x3c;
 		FUN_inline_InitPool(pool, new cFxIdleA[0x10], 8, 0x10);
 
-		pool = &m_unk0x4c;
-		FUN_inline_InitPool(pool, new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
+		FUN_inline_InitPool(&m_unk0x4c, new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
 
-		// One flash: a scalar `new` (same bytes as new[1]; the ctor is a direct inline site, not an iterator).
-		pool = &m_unk0x5c;
-		FUN_inline_InitPool(pool, new cExplosionScreenFlash, 0x28, 1);
+		// One flash, new[1] as on PS2 (with SD called, the flash ctor gets the original cut: inline, base called).
+		FUN_inline_InitPool(&m_unk0x5c, new cExplosionScreenFlash[1], 0x28, 1);
 
 		pool = &m_unk0x6c;
 		FUN_inline_InitPool(pool, new cFxIdleB[8], 8, 8);

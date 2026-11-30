@@ -25,6 +25,8 @@ struct sFxTex {
 	float m_v1;
 };
 
+#include "bgra.h"
+
 // A vector with a constructor (Vector is an aggregate).
 struct sFxVec3 {
 	sFxVec3(float p_x, float p_y, float p_z) : m_x(p_x), m_y(p_y), m_z(p_z) {}
@@ -291,7 +293,8 @@ public:
 	float m_unk0x1c8;               // 0x1c8 time of the next spawn (mode 0)
 	float m_unk0x1cc;               // 0x1cc spawn interval (mode 0)
 	float m_unk0x1d0;               // 0x1d0 time
-	unsigned int m_unk0x1d4;        // 0x1d4 colour
+	cBGRA m_unk0x1d4;               // 0x1d4 colour (cBGRA: its empty inline ctor makes the SD ctor large enough to be
+	                                //   called in cExplosionManager::Initialise, as in the original; fx39)
 	int m_unk0x1d8;                 // 0x1d8
 	int m_unk0x1dc;                 // 0x1dc mode: 0 puffs at a rate, else steps through the frames
 	unsigned int m_unk0x1e0;        // 0x1e0 frame mask
