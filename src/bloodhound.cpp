@@ -419,15 +419,13 @@ void cWeaponBloodhound::CheckForTargettingChange(int p_direction)
 	int steps = remaining;
 	do {
 		index += p_direction;
-		int count = state->m_count;
 		if (index < 1) {
-			index = count;
-		} else if (index > count) {
+			index = state->m_count;
+		} else if (index > state->m_count) {
 			index = 1;
 		}
-		int i = 0;
 		steps--;
-		for (; i < count; i++) {
+		for (int i = 0; i < state->m_count; i++) {
 			cBhRacer* racer = (cBhRacer*) state->m_players[i];
 			if (BhField<int>(BhField<void*>(racer, 0x120), 0x3c) == index) {
 				if (racer != (cBhRacer*) m_unk0x190 && BhField<int>(racer, 0xdc) == 1) {
