@@ -225,8 +225,6 @@ class sUnk0x554488;
 class cTextBoxManager; typedef cTextBoxManager cUnk0x55448c; // textbox.h
 class cNPCTextManager;
 class cGmObj0x9c;
-class cGmObj0xa4;
-class cGmObj0xa8;
 class cMenuManager;
 class cGmObj0xb4;
 class cGmObj0xb8;
@@ -259,6 +257,12 @@ struct sWideSlots {
 // own description at 0x5542c0 by 0x406f40). Several units read its sub-object pointers 0x78 - 0xd4
 // as globals 0x554470 - 0x5544cc (gmglobals.h); 0x53e3bc / 0x53e3c0 point at +0x130 / +0x80ec.
 // Unit 0x406dd0 - 0x40a870 (gamemgr.cpp) and 0x40a870 - 0x40b3e0 (gamemanager.cpp).
+// A PC-only cGameManager member of unknown type (0x9b60 tail, see there). match-only placeholder: any
+// type with an empty inline constructor gives the constructor its inline call site; a 0x14-byte one is
+// borrowed because a new struct definition shifts the symbol numbering of every unit that includes this
+// header (G10: 0x4297d0 / 0x4360d0 moved).
+typedef sBrickCreationInfo sGmPcExtra;
+
 // SIZE 0x9be0
 // VTABLE: LEGORACERS2 0x52f528
 class cGameManager : public cObject {
@@ -404,7 +408,19 @@ public:
 	sGmView m_unk0x8138[8];                 // 0x8138
 	int m_unk0x9b58;                        // 0x9b58
 	int m_unk0x9b5c;                        // 0x9b5c
-	char m_unk0x9b60[0x9bdc - 0x9b60];
+	// 0x9b60 - 0x9bdc: PC-only (the PS2 cGameManager is 0x9bc8 and ends with the race data), never read or
+	// written by any PC code. match-only (layout hypothesis, arc2): five members whose types have empty
+	// inline constructors. Their constructor calls are the five later inline sites of 0x406fa0 (vc6_inlining
+	// p10: a member/local whose type has `T() {}` is a site) that lower the nested share of the earlier
+	// member constructors: best-time tables 2 and 3 go through the vector constructor iterator, the first
+	// stays an inline loop (4 members: 48.7%, 6: 93.2%, 5: 100%). Real types and sizes unknown.
+	// Five separate members, not an array (an array is one vector-constructor-iterator site: 40.2%).
+	sGmPcExtra m_unk0x9b60;                 // 0x9b60
+	sGmPcExtra m_unk0x9b74;                 // 0x9b74
+	sGmPcExtra m_unk0x9b88;                 // 0x9b88
+	sGmPcExtra m_unk0x9b9c;                 // 0x9b9c
+	sGmPcExtra m_unk0x9bb0;                 // 0x9bb0
+	char m_unk0x9bc4[0x9bdc - 0x9bc4];
 	cScreenPrint* m_unk0x9bdc;              // 0x9bdc
 };
 

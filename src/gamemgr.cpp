@@ -103,15 +103,8 @@ cGameManager g_unk0x5543f8 = cGameManager(&g_unk0x5542c0);
 // GLOBAL: LEGORACERS2 0x55dfe0
 sFileName g_unk0x55dfe0 = sFileName("Game Data\\Text\\Lego Strings");
 
-// match-only: an empty inline call. The constructor below makes five of them after its members are
-// built: they are inline candidate sites (vc6_inlining.md p10) that lower the inline budget of the
-// earlier member constructors, so the best-time tables 2 and 3 (sWideSlots) go through the vector
-// constructor iterator as in the original, the first stays an inline loop, and sGmInt4 stays inline.
-// Exactly five reproduce 0x406fa0 (4 sites: 48.7%, 6: 93.2%). What the original's five were is open
-// (hdr22 notes: not the nesting of sGameData, not empty Vector constructors in the brick records).
-static inline void FUN_inline_GmCtorSite()
-{
-}
+// The five later inline sites this constructor needs are the PC-only tail members of cGameManager
+// (sGmPcExtra, gamemanager.h), constructed after the race data.
 
 // FUNCTION: LEGORACERS2 0x406fa0
 cGameManager::cGameManager(sObjectDescHeader* p_desc)
@@ -121,11 +114,6 @@ cGameManager::cGameManager(sObjectDescHeader* p_desc)
 	  m_unk0xac(0), m_unk0xb0(0), m_unk0xb4(0), m_unk0xb8(0), m_unk0xbc(0), m_unk0xc0(0), m_unk0xc4(0),
 	  m_unk0xd0(0), m_unk0xd4(0), m_unk0xd8(0), m_unk0xdc(0), m_unk0xe0(-1)
 {
-	FUN_inline_GmCtorSite(); // match-only (x5, see above)
-	FUN_inline_GmCtorSite();
-	FUN_inline_GmCtorSite();
-	FUN_inline_GmCtorSite();
-	FUN_inline_GmCtorSite();
 	for (int i = 0; i < 3; i++) {
 		m_unk0xe4[i] = 0;
 	}

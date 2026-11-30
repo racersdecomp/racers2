@@ -11,22 +11,22 @@
 // the initialisers of the four globals below (0x475bd0.., 0x475c00.., 0x475c30.., 0x475c60..).
 
 // GLOBAL: LEGORACERS2 0x532f14
-const float g_unk0x532f14 = 3.0f;
+const float cEffectFlameTrails::m_MaxSectionTime = 3.0f;
 
 // GLOBAL: LEGORACERS2 0x532f18
-const float g_unk0x532f18 = 3.0f;
+const float cEffectFlameTrails::m_MaxSectionLength = 3.0f;
 
 // GLOBAL: LEGORACERS2 0x572688
-float g_unk0x572688 = g_unk0x532f14 - g_unk0x532f14 * 0.05f;
+float cEffectFlameTrails::m_InitialFade = m_MaxSectionTime - m_MaxSectionTime * 0.05f;
 
 // GLOBAL: LEGORACERS2 0x57268c
-float g_unk0x57268c = g_unk0x532f14 * 0.3f;
+float cEffectFlameTrails::m_TerminalFade = m_MaxSectionTime * 0.3f;
 
 // GLOBAL: LEGORACERS2 0x572698
-float g_unk0x572698 = 1.0f / g_unk0x532f18;
+float cEffectFlameTrails::m_InvMaxSectionLength = 1.0f / m_MaxSectionLength;
 
 // GLOBAL: LEGORACERS2 0x572694
-float g_unk0x572694 = g_unk0x532f18 * g_unk0x532f18;
+float cEffectFlameTrails::m_MaxSectionLengthSQ = m_MaxSectionLength * m_MaxSectionLength;
 
 // FUNCTION: LEGORACERS2 0x475c90
 cEffectFlameTrails::cEffectFlameTrails() : m_count(0), m_mesh(0)
@@ -35,22 +35,31 @@ cEffectFlameTrails::cEffectFlameTrails() : m_count(0), m_mesh(0)
 
 // The unit's own constants (0x532f1c - 0x532f3c, between the two 3.0 values and the vtable).
 // GLOBAL: LEGORACERS2 0x532f1c
-const float g_flameMergeDistSq = 25.0f;
+const float cEffectFlameTrails::m_MaxLinkedLengthSQ = 25.0f;
+
+// GLOBAL: LEGORACERS2 0x532f20
+const float cEffectFlameTrails::m_FrameRate = 0.1f;
 
 // GLOBAL: LEGORACERS2 0x532f24
-const float g_flameWidthScale = 0.75f;
+const float cEffectFlameTrails::m_MaxSectionHeight = 0.75f;
+
+// GLOBAL: LEGORACERS2 0x532f28
+const float cEffectFlameTrails::m_Grow = 0.8f;
+
+// GLOBAL: LEGORACERS2 0x532f2c
+const float cEffectFlameTrails::m_Hold = 0.5f;
 
 // GLOBAL: LEGORACERS2 0x532f30
-const float g_flameSideScale = 0.4f;
+const float cEffectFlameTrails::m_SegWidth = 0.4f;
 
 // GLOBAL: LEGORACERS2 0x532f34
-const float g_flameUScale = 0.25f;
+const float sRageFlameTrail::TextureScalar = 0.25f;
 
 // GLOBAL: LEGORACERS2 0x532f38
-const float g_flameWidthGrow = 0.05f;
+const float sRageFlameTrail::IntensityScalar1 = 0.05f;
 
 // GLOBAL: LEGORACERS2 0x532f3c
-const float g_flameFadeStep = 0.2f;
+const float sRageFlameTrail::IntensityScalar2 = 0.2f;
 
 #define FLAME_MIN(x, y) ((x) < (y) ? (x) : (y))
 #define FLAME_MAX(x, y) ((x) > (y) ? (x) : (y))
@@ -265,7 +274,7 @@ void cEffectFlameTrails::VTable0x0c(int p_a)
 				float total = 0.0f;
 				for (sRageFlameTrail* t = trail; t; t = t->m_prev) {
 					for (int k = t->m_count - 1; k > 0; k--) {
-						total = g_flameFadeStep * t->m_points[k].m_dist + total;
+						total = sRageFlameTrail::IntensityScalar2 * t->m_points[k].m_dist + total;
 					}
 
 					t->m_unk0x210 = total;
@@ -300,12 +309,12 @@ void cEffectFlameTrails::VTable0x0c(int p_a)
 		float u = trail->m_unk0x208;
 		uvB[0] = u;
 		uvA[0] = u;
-		float size = (float) trail->m_unk0x206 * g_flameWidthScale;
+		float size = (float) trail->m_unk0x206 * cEffectFlameTrails::m_MaxSectionHeight;
 		vb->VTable0x4c(0);
 		sRageFlamePoint* point = trail->m_points;
 		for (int k = trail->m_count - 1; k >= 0; k--) {
 			// Both arms start with 1.0f: the original loads it once before the branch.
-			float fade = (point->m_life < g_unk0x57268c) ? (1.0f / g_unk0x57268c) * point->m_life : 1.0f;
+			float fade = (point->m_life < cEffectFlameTrails::m_TerminalFade) ? (1.0f / cEffectFlameTrails::m_TerminalFade) * point->m_life : 1.0f;
 
 			float alphaF = fade * FLAME_MIN(FLAME_MIN(a, b), 1.0f);
 			float height = FLAME_MIN(FLAME_MIN(a, FLAME_MAX(b, 0.5f)), 1.0f) * size;
@@ -337,12 +346,12 @@ void cEffectFlameTrails::VTable0x0c(int p_a)
 			vb->VTable0x90(0, uvB);
 			vb->VTable0x50();
 
-			uvA[0] = g_flameUScale * point[1].m_dist + uvA[0];
+			uvA[0] = sRageFlameTrail::TextureScalar * point[1].m_dist + uvA[0];
 			uvB[0] = uvA[0];
 			point++;
 			if (k > 0) {
-				a = g_flameWidthGrow * point->m_dist + a;
-				b = b - g_flameFadeStep * point->m_dist;
+				a = sRageFlameTrail::IntensityScalar1 * point->m_dist + a;
+				b = b - sRageFlameTrail::IntensityScalar2 * point->m_dist;
 			}
 		}
 
@@ -366,7 +375,7 @@ void cEffectFlameTrails::DropTrail(Vector* p_pos, Vector* p_dir, cUnk0x54* p_own
 			Vector delta = *p_pos;
 			short count = trail->m_count;
 			delta -= trail->m_points[count - 1].m_pos;
-			if (delta.FUN_inline_LengthSqZyx() > g_flameMergeDistSq) {
+			if (delta.FUN_inline_LengthSqZyx() > cEffectFlameTrails::m_MaxLinkedLengthSQ) {
 				trail->m_state = 2;
 				break;
 			}
@@ -444,15 +453,15 @@ void cEffectFlameTrails::StartANewTrail(Vector* p_pos, Vector* p_dir, cUnk0x54* 
 		trail->m_unk0x20c = p_prev->m_unk0x20c;
 		p_prev->m_next = trail;
 		for (int k = 1; k < p_prev->m_count; k++) {
-			trail->m_unk0x208 = g_flameUScale * p_prev->m_points[k].m_dist + trail->m_unk0x208;
-			trail->m_unk0x20c = g_flameWidthGrow * p_prev->m_points[k].m_dist + trail->m_unk0x20c;
+			trail->m_unk0x208 = sRageFlameTrail::TextureScalar * p_prev->m_points[k].m_dist + trail->m_unk0x208;
+			trail->m_unk0x20c = sRageFlameTrail::IntensityScalar1 * p_prev->m_points[k].m_dist + trail->m_unk0x20c;
 		}
 
 		trail->m_unk0x208 = (float) fmod(trail->m_unk0x208, 1.0);
 	}
 
 	point->m_pos = *p_pos;
-	point->m_life = g_unk0x532f14;
+	point->m_life = cEffectFlameTrails::m_MaxSectionTime;
 	if (p_flag != 0) {
 		FUN_inline_FlameHalve(point->m_life);
 	}
@@ -469,16 +478,16 @@ void cEffectFlameTrails::StartANewTrail(Vector* p_pos, Vector* p_dir, cUnk0x54* 
 		}
 
 		float len = FUN_inline_FlameLen(delta);
-		if (len > g_unk0x532f18) {
+		if (len > cEffectFlameTrails::m_MaxSectionLength) {
 			// The scale is assigned inside its first use (res1, rule FP-A1): the inline operator*= at the same spot
 			// gives `fld st(0); fmul [y]` for the second component, the original reads the register local.
 			float scale;
-			delta.m_x *= (scale = g_unk0x532f18 / len);
+			delta.m_x *= (scale = cEffectFlameTrails::m_MaxSectionLength / len);
 			delta.m_y *= scale;
 			delta.m_z *= scale;
 			delta += last->m_pos;
 			point->m_pos = delta;
-			point->m_dist = g_unk0x532f18;
+			point->m_dist = cEffectFlameTrails::m_MaxSectionLength;
 			UpdateFlamePoint(p_dir, trail);
 			DropTrail(p_pos, p_dir, p_owner, p_flag);
 			return;
@@ -504,7 +513,7 @@ void cEffectFlameTrails::ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, s
 		delta = *p_pos;
 		delta -= second->m_pos;
 		float len = FUN_inline_FlameLen(delta);
-		if (len > 0.01f && len < g_unk0x532f18) {
+		if (len > 0.01f && len < cEffectFlameTrails::m_MaxSectionLength) {
 			second++;
 			if (IsFlameVertical(delta) != 0) {
 				return;
@@ -512,7 +521,7 @@ void cEffectFlameTrails::ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, s
 
 			second->m_pos = *p_pos;
 			second->m_dist = len;
-			second->m_life = g_unk0x532f14;
+			second->m_life = cEffectFlameTrails::m_MaxSectionTime;
 			if (p_flag != 0) {
 				FUN_inline_FlameHalve(second->m_life);
 			}
@@ -530,7 +539,7 @@ void cEffectFlameTrails::ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, s
 	}
 
 	next->m_pos = *p_pos;
-	next->m_life = g_unk0x532f14;
+	next->m_life = cEffectFlameTrails::m_MaxSectionTime;
 	if (p_flag != 0) {
 		FUN_inline_FlameHalve(next->m_life);
 	}
@@ -538,11 +547,11 @@ void cEffectFlameTrails::ExtendTrail(Vector* p_pos, Vector* p_dir, int p_flag, s
 	float len = FUN_inline_FlameLen(delta);
 	if (len >= 0.01f) {
 		p_trail->m_count++;
-		if (len > g_unk0x532f18) {
-			delta *= g_unk0x532f18 / len;
+		if (len > cEffectFlameTrails::m_MaxSectionLength) {
+			delta *= cEffectFlameTrails::m_MaxSectionLength / len;
 			delta += next[-1].m_pos;
 			next->m_pos = delta;
-			next->m_dist = g_unk0x532f18;
+			next->m_dist = cEffectFlameTrails::m_MaxSectionLength;
 			UpdateFlamePoint(p_dir, p_trail);
 			DropTrail(p_pos, p_dir, (cUnk0x54*) p_trail->m_id, p_flag);
 			return;
@@ -601,7 +610,7 @@ void cEffectFlameTrails::UpdateFlamePoint(Vector* p_dir, sRageFlameTrail* p_trai
 		Vector* dir = &point->m_dir;
 		FUN_inline_FlameCross(*dir, delta, sVec3C(0.0f, 1.0f, 0.0f));
 		point->m_dir.m_y = 0.0f;
-		*dir *= FUN_inline_FlameLen3b(dir->m_x, dir->m_y, dir->m_z) * g_flameSideScale;
+		*dir *= FUN_inline_FlameLen3b(dir->m_x, dir->m_y, dir->m_z) * cEffectFlameTrails::m_SegWidth;
 		if (p_trail->m_count == 2) {
 			point[-1].m_dir = *dir;
 		}

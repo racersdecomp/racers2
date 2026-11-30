@@ -25,10 +25,13 @@ struct sRageFlamePoint {
 	float m_life; // 0x1c counts down to 0
 };
 
+// Pool sizes: points per trail and trails per manager.
+enum { c_flameTrailPoints = 16, c_flameTrails = 32 };
+
 // One trail.
 // SIZE 0x220
 struct sRageFlameTrail {
-	sRageFlamePoint m_points[16]; // 0x000
+	sRageFlamePoint m_points[c_flameTrailPoints]; // 0x000
 	int m_state;                  // 0x200 1 = active
 	short m_count;                // 0x204 points in use
 	short m_unk0x206;             // 0x206
@@ -38,6 +41,11 @@ struct sRageFlameTrail {
 	int m_id;                     // 0x214
 	sRageFlameTrail* m_prev;      // 0x218
 	sRageFlameTrail* m_next;      // 0x21c
+
+	// PS2 sFlameTrail statics (Flame Trail.cpp dead-data list, same order as this unit's constants)
+	static const float TextureScalar;    // 0.25: texture U per unit of trail length
+	static const float IntensityScalar1; // 0.05
+	static const float IntensityScalar2; // 0.2
 };
 
 // The mesh renderer gpRenderer->m_unk0x7c as this unit uses it.
@@ -187,7 +195,7 @@ public:
 	void UpdateFlamePoint(Vector* p_dir, sRageFlameTrail* p_trail); // the sideways vector of the last point
 
 	int m_count;                 // 0x0004
-	sRageFlameTrail m_Trails[32]; // 0x0008
+	sRageFlameTrail m_Trails[c_flameTrails]; // 0x0008
 	int m_textures[8];           // 0x4408
 	cRenderGroup* m_mesh;          // 0x4428
 	int m_material;              // 0x442c
@@ -195,6 +203,22 @@ public:
 	int TextureFrameDelta;             // 0x4434
 	int TextureFrameMax;              // 0x4438
 	int UpdateIntensities;             // 0x443c
+
+	// Tuning constants. Names and order from the PS2 build's dead-data list for Flame Trail.cpp; the
+	// derived ones are dynamically initialised (.bss), the rest are this unit's .rdata constants
+	// (m_FrameRate, m_Grow and m_Hold are never read on PC).
+	static const float m_MaxSectionTime;
+	static float m_InitialFade;
+	static float m_TerminalFade;
+	static const float m_MaxSectionLength;
+	static float m_InvMaxSectionLength;
+	static float m_MaxSectionLengthSQ;
+	static const float m_MaxLinkedLengthSQ;
+	static const float m_FrameRate;
+	static const float m_MaxSectionHeight;
+	static const float m_Grow;
+	static const float m_Hold;
+	static const float m_SegWidth;
 };
 
 #endif // RAGEFLAME_H
