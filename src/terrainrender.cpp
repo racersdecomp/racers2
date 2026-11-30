@@ -199,6 +199,13 @@ static inline void FUN_inline_SetAll4(sFloat4* p_v, double p_value)
 	p_v->m_v[3] = p_value;
 }
 
+// The point count of one mip grid. The original reads the height through the full address and the width
+// through the materialised grid pointer (`lea` + [+4]): the inline parameter (rule AM1).
+static inline int FUN_inline_GridSize(sMapGrid* p_grid)
+{
+	return p_grid->m_height * p_grid->m_width;
+}
+
 // Draws the visible tiles of the terrain: chooses a level of detail for each tile, then batches the tiles
 // that share a texture layer into the vertex and index buffers and draws them once per layer.
 // FUNCTION: LEGORACERS2 0x4ea690
@@ -270,13 +277,14 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 	FUN_inline_SetVertexScale(p_terrain->m_scaleX, p_terrain->m_scaleY, p_terrain->m_scaleZ);
 	g_unk0x6e4524 = 0;
-	// Both tile extents are loaded before the first divide in the original.
+	// Both tile extents are loaded before the first divide in the original; the offsets are zeroed
+	// before the scales (the original stores them between the extent conversions).
 	int width = p_terrain->m_tileW - 1;
 	int height = p_terrain->m_tileH - 1;
-	g_unk0x6e4528 = 1.0f / (float) width;
-	g_unk0x6e452c = 1.0f / (float) height;
 	g_unk0x6e4530 = 0;
 	g_unk0x6e4534 = 0;
+	g_unk0x6e4528 = 1.0f / (float) width;
+	g_unk0x6e452c = 1.0f / (float) height;
 	g_unk0x6e4528 = (FIELD(float, p_terrain, 0x4a00) - FIELD(float, p_terrain, 0x49f8)) * g_unk0x6e4528;
 	g_unk0x6e452c = (FIELD(float, p_terrain, 0x4a04) - FIELD(float, p_terrain, 0x49fc)) * g_unk0x6e452c;
 	g_unk0x6e4538 = 0.007874016f;
@@ -543,8 +551,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 				add:
 					batch[count] = cursor;
 					count++;
-					vertexCount += ((sMapGrid*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90))->m_height *
-								   ((sMapGrid*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90))->m_width;
+					vertexCount += FUN_inline_GridSize((sMapGrid*) (cursor + TILE_LOD(cursor) * 0x20 + 0x90));
 
 				next:
 					i++;
