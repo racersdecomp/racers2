@@ -1,6 +1,6 @@
 """Loaded by every python started with tools/pysite on PYTHONPATH (tools/env.sh does that).
-Hooks reccmp.compare.core on import so tools/staticpairs.py runs after Compare.run(). Costs nothing for
-processes that never import reccmp. Any failure here is swallowed: reccmp then behaves as stock."""
+Hooks reccmp.compare.core on import so tools/staticpairs.py runs after Compare.run() and tools/immrelocs.py
+wraps the function comparison. Costs nothing for processes that never import reccmp. Any failure here is swallowed: reccmp then behaves as stock."""
 import importlib.machinery
 import os
 import sys
@@ -23,14 +23,14 @@ class _Finder:
 
         def exec_module(module):
             orig_exec(module)
-            try:
-                tools = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-                if tools not in sys.path:
-                    sys.path.append(tools)
-                import staticpairs
-                staticpairs.install(module)
-            except Exception as ex:
-                sys.stderr.write('staticpairs: not installed (%s: %s)\n' % (type(ex).__name__, ex))
+            tools = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+            if tools not in sys.path:
+                sys.path.append(tools)
+            for name in ('staticpairs', 'immrelocs'):
+                try:
+                    importlib.import_module(name).install(module)
+                except Exception as ex:
+                    sys.stderr.write('%s: not installed (%s: %s)\n' % (name, type(ex).__name__, ex))
 
         loader.exec_module = exec_module
         return spec
