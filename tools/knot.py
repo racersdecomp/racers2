@@ -33,6 +33,17 @@ state) and answers three questions, in this order:
       against the current source. An edit whose change stays inside its own region can be worked by a separate
       worker; an edit that moves other regions is a whole-function (register / frame) lever.
 
+  python tools/knot.py shift UNIT.cpp:0xADDR [--out DIR] [--grid 12] [--max-events 4] [--from K --to K] [--no-lines]
+      CURSOR-SHIFT trial (rr1): c2's local pass picks eax/ecx/edx for block-local temporaries ROUND ROBIN from one
+      per-function cursor, so ONE temporary more or fewer in our IL rotates every later scratch pick (fx15: a `?:`
+      value inside a call argument = one extra step; if/else into a named local = none). The trial forces the cursor
+      one step forward (the original has ONE MORE round-robin temporary before that point) or one step back (ONE
+      FEWER) at a definition; the shift then holds for the rest of the function. Coarse grid over the definitions
+      (both directions), k-ary refinement to the exact definition, greedy over events. Prints per event: definition
+      K, direction, score gain, regions whose diff changed, and the source WINDOW (lines + the temporaries defined
+      there with rr / hint) where a step has to be added or removed. Much cheaper than `solve --site cursor`
+      (3 runs at every definition, in order): about 2*grid + 3*jobs runs per event.
+
 LEGALITY (kl1): every forced pick is checked against c2's own conflict data, the range's available-register set at
 the pick (see AVAIL); solve / prune reject a set with a forced pick outside it (--allow-illegal: old behaviour,
 an upper bound only). `legal TARGET --out DIR` checks a saved set, `--repair` makes it legal (state saved; then
@@ -59,6 +70,7 @@ RNUM = {v: k for k, v in RNAME.items()}
 GROUP = {'REG': 'REG', 'FRAME': 'FRAME', 'SCHED': 'ORDER', 'OPERAND-ORDER': 'ORDER'}
 GROUPS = ['SHAPE', 'REG', 'FRAME', 'ORDER']
 EPS = 1e-4
+SCRATCH = ['eax', 'ecx', 'edx']
 _W = {}
 
 
@@ -672,6 +684,232 @@ def cmd_local(a):
             os.path.basename(src), sc, sc - base, len(ch), len(regs),
             ' '.join('%s(%d>%d)' % (regs[i][2], sum(bc.get(i, {}).values()), sum(nc.get(i, {}).values())) for i in ch)))
 
+# ---------------------------------------------------------------- cursor-shift trial (rr1)
+STEP_TEXT = {1: 'ONE MORE step', 2: 'ONE FEWER step'}
+STEP_LEVER = {
+    1: 'add a round-robin temporary in the window: a `?:` / `(c != 0) + k` value written inside the call argument or '
+       'subscript instead of an if/else named local; a named block-local value spelled out at each use (LP4); a '
+       'free function instead of a member call on a loaded object (LP1 reversed)',
+    2: 'remove a round-robin temporary in the window: `?:` inside an argument / subscript / one-use initialiser -> '
+       '`T v; if (c) v = a; else v = b;` (fx15); name a value read 2+ times in one block (LP4); member call with '
+       'hidden this (LP1)',
+}
+
+
+def def_lines(unit, fn, src=None):
+    """K (1-based, non-precoloured definitions = the numbering of `cursor K`) -> (source line, IL text, path, reg)
+    from tools/reglog.py --defs (one compile under the logger)."""
+    upath = src or os.path.join(ROOT, 'src', unit)
+    out = subprocess.run([sys.executable, os.path.join(HERE, 'reglog.py'), upath, '--fn', fn, '--defs'], cwd=ROOT,
+                         capture_output=True, text=True, encoding='latin-1').stdout
+    text = open(upath, encoding='latin-1').read().split('\n')
+    first = 0
+    for i, l in enumerate(text):
+        if re.search(r'//\s*FUNCTION:\s*LEGORACERS2\s+%s\b' % fn, l, re.I):
+            for j in range(i + 1, min(i + 4, len(text))):
+                if re.search(r'\w+\s*\(', text[j]):
+                    first = j + 1
+                    break
+            break
+    km, k = {}, 0
+    for line in out.splitlines():
+        m = re.search(r'^\s*L(\d+)\s+(.*?)\s+t\d+ := (\S+) (rr|hint|pre|other\S*)', line)
+        if not m or m.group(4) == 'pre':
+            continue
+        k += 1
+        km[k] = (first + int(m.group(1)), ' '.join(m.group(2).split())[:46], m.group(4)[:5], m.group(3))
+    return km
+
+
+def cursors_under(W, D, nat):
+    """the cursor before every definition of the function with the cursor decisions D in place (one logging run)
+    -> (list, True); (nat, False) when the log cannot be read."""
+    F, d, mine = W['F'], W['d'], W['mine']
+    first, n = mine['cursor'][0][0], len(mine['cursor'])
+    ws = ['w%d:%s=%x' % (first + k - 1, F.SITES['cursor'][1], F.TABLE + 4 * v) for _s, k, v in D]
+    tag = 'cur-%d' % os.getpid()
+    bp = os.path.join(d, 'knot-bp-%s.txt' % tag)
+    log = os.path.join(d, 'knot-log-%s.txt' % tag)
+    with open(bp, 'w') as f:
+        f.write('%x abs+0x%x:1 %s\n' % (F.DEF, F.CURSOR, ' '.join(ws)))
+    w = None
+    try:
+        _rc, _obj, _out, w = W['C'].run(d, wrap=[W['dbg'], bp], env_extra={'DBG_OUT': log}, tag='knot' + tag,
+                                        timeout=300, objname='knot-%s.obj' % tag)
+        ev, _wr = F.parse_log(log) if os.path.exists(log) else ([], [])
+        got = {hit - first + 1: (ds[0][0] - F.TABLE) // 4 for addr, hit, _r, ds in ev
+               if addr == F.DEF and first <= hit < first + n and ds and ds[0]}
+        if len(got) == n and all(0 <= v < 3 for v in got.values()):
+            out = [got[k] for k in range(1, n + 1)]
+            for _s, k, v in D:
+                out[k - 1] = v
+            return out, True
+    except Exception:      # pylint: disable=broad-except
+        pass
+    finally:
+        if w:
+            shutil.rmtree(w, ignore_errors=True)
+        for p in (bp, log):
+            if os.path.exists(p):
+                os.remove(p)
+    return list(nat), False
+
+
+def shift_search(W, pool, a, regs, lines, say=print):
+    """greedy cursor-shift events -> (base, cur, events); event = dict(k, step, value, gain, score, k0, k1, regions)"""
+    base, bsites, _ = run_state(W, [], 'shbase-%d' % os.getpid())
+    nat0 = [v for _, v in W['mine']['cursor']]
+    n = len(nat0)
+    if base is None:
+        return None, None, []
+    if base >= 100 - EPS or n < 2 or any(not 0 <= v < 3 for v in nat0):
+        return base, base, []
+    nat, D, cur, csites, events = list(nat0), [], base, bsites, []
+    t0 = time.time()
+
+    def sc(memo, c):
+        return memo[c][0] if memo[c][0] is not None else -1.0
+
+    for _rnd in range(a.max_events):
+        memo = {}
+
+        def trial(cands):
+            todo = [c for c in cands if c not in memo]
+            res = pool.map([D + [['cursor', k, (nat[k - 1] + s) % 3]] for k, s in todo])
+            for c, r in zip(todo, res):
+                memo[c] = r
+        used = set(d[1] for d in D)
+        # a shift at K and at K+1 differ only when definition K took a round-robin pick (the cursor moved)
+        pts = [k for k in range(1, n + 1) if (k == 1 or nat[k - 1] != nat[k - 2]) and k not in used
+               and a.start <= k <= (a.to or n)]
+        if not pts:
+            break
+        g = a.grid
+        grid = pts if (not g or len(pts) <= g) else sorted(set(pts[int(round(i * (len(pts) - 1) / float(g - 1)))]
+                                                                for i in range(g)))
+        trial([(k, s) for k in grid for s in (1, 2)])
+        best = max(memo, key=lambda c: (sc(memo, c), c[0]))
+        bc0, _ = by_region(regs, csites)
+
+        def cleared(c):
+            """diff lines removed in regions that got better (a shift placed too early also damages the regions
+            between it and the real event, so the total score alone hides small / late events)"""
+            if memo[c][0] is None:
+                return 0
+            nc0, _ = by_region(regs, memo[c][1])
+            return sum(max(0, sum(bc0[i].values()) - sum(nc0.get(i, {}).values())) for i in bc0)
+        if sc(memo, best) > cur + EPS:
+            s = best[1]
+            gi = grid.index(best[0])
+            lo, hi = (grid[gi - 1] if gi else pts[0]), (grid[gi + 1] if gi + 1 < len(grid) else pts[-1])
+        else:
+            # stage 2: the latest grid point that still clears regions brackets the event from below
+            gain = {c: cleared(c) for c in memo}
+            top = max(gain.values())
+            if top <= 0:
+                break
+            s = max(gain, key=lambda c: (gain[c], sc(memo, c)))[1]
+            kg = max(k for (k, s2) in gain if s2 == s and gain[(k, s)] * 2 >= max(gain[c] for c in gain if c[1] == s))
+            gi = grid.index(kg)
+            lo, hi = kg, (grid[gi + 1] if gi + 1 < len(grid) else pts[-1])
+        while time.time() - t0 < a.max_seconds:
+            tested = sorted(k for (k, s2) in memo if s2 == s and lo <= k <= hi)
+            top = max(sc(memo, (k, s)) for k in tested)
+            plateau = [k for k in tested if sc(memo, (k, s)) >= top - EPS]
+            inner = set()
+            for bk, edge in ((plateau[-1], 1), (plateau[0], -1)):
+                j = tested.index(bk) + edge
+                other = tested[j] if 0 <= j < len(tested) else (hi + 1 if edge == 1 else lo - 1)
+                inner.update(k for k in pts if min(bk, other) < k < max(bk, other) and lo <= k <= hi
+                             and (k, s) not in memo)
+            inner = sorted(inner)
+            if not inner:
+                break
+            m = max(2, a.jobs)
+            pick = inner if len(inner) <= m else sorted(set(inner[int(round(x * (len(inner) - 1) / float(m - 1)))]
+                                                             for x in range(m)))
+            trial([(k, s) for k in pick])
+        tested = sorted(k for (k, s2) in memo if s2 == s and lo <= k <= hi)
+        top = max(sc(memo, (k, s)) for k in tested)
+        if top <= cur + EPS:
+            break
+        plateau = [k for k in tested if sc(memo, (k, s)) >= top - EPS]
+        k2 = plateau[-1]
+        k1 = k2
+        for k in reversed(plateau):         # run of neighbouring points ending at k2
+            if pts.index(k1) - pts.index(k) <= 1:
+                k1 = k
+        prev = [k for k in pts if k < k1]
+        score, sites, _bad = memo[(k2, s)]
+        ch = changed_regions(regs, csites, sites)
+        bc, _ = by_region(regs, csites)
+        nc, _ = by_region(regs, sites)
+        e = dict(k=k2, step=s, value=(nat[k2 - 1] + s) % 3, natural=nat[k2 - 1], gain=score - cur, score=score,
+                 k1=k1, k0=prev[-1] if prev else 1,
+                 regions=[(regs[i][2], sum(bc.get(i, {}).values()), sum(nc.get(i, {}).values())) for i in ch],
+                 trials=len(memo))
+        if lines:
+            e['lines'] = (lines.get(e['k0'], (0,))[0], lines.get(k2, (0,))[0])
+            e['window'] = [(k,) + tuple(lines[k]) for k in range(e['k0'], k2 + 1) if k in lines]
+        events.append(e)
+        D.append(['cursor', k2, e['value']])
+        say('EVENT %d: cursor %d %d (%s instead of %s) = the original has %s before definition %d: %.2f -> %.2f '
+            '(%+.2f, %d runs)' % (len(events), k2, e['value'], SCRATCH[e['value']], SCRATCH[e['natural']],
+                                  STEP_TEXT[s], k2, cur, score, score - cur, len(memo)))
+        say('   regions changed: %s' % (' '.join('%s(%d>%d)' % tuple(r) for r in e['regions']) or '-'))
+        if lines:
+            say('   window: definitions %d..%d, source lines %d..%d (the step is added / removed here; same score '
+                'for a shift at %d..%d)' % (e['k0'], k2, e['lines'][0], e['lines'][1], k1, k2))
+            for k, ln, il, path, reg in e['window']:
+                say('     K%-4d L%-5d %-5s %-4s %s%s' % (k, ln, path, reg, il,
+                                                         '   <- first pick that wants the shift' if k == k1 else ''))
+        say('   lever: ' + STEP_LEVER[s])
+        cur, csites = score, sites
+        if cur >= 100 - EPS or time.time() - t0 > a.max_seconds:
+            break
+        nat2, exact = cursors_under(W, D, nat)
+        if not exact:                       # estimate: everything after the event is s steps on
+            nat2 = [v if k < k2 else (v + s) % 3 for k, v in enumerate(nat, 1)]
+            nat2[k2 - 1] = e['value']
+            say('   (cursor log not readable: later cursors estimated)')
+        nat = nat2
+    return base, cur, events
+
+
+def cmd_shift(a):
+    unit, fn = split_target(a.target)
+    W = setup(unit, fn)
+    regs = regions(W['addr'])
+    n = len(W['mine']['cursor'])
+    print('%s: %d definition picks' % (a.target, n), flush=True)
+    lines = {}
+    if not a.no_lines and n >= 2:
+        lines = def_lines(unit, fn, os.environ.get('KNOT_SRC'))
+        if len(lines) != n:
+            print('   (reglog lists %d definitions, the saved set %d: source windows not shown)' % (len(lines), n))
+            lines = {}
+    pool = Pool(unit, fn, a.jobs)
+    try:
+        base, cur, events = shift_search(W, pool, a, regs, lines, say=lambda t: print(t, flush=True))
+    finally:
+        pool.close()
+    if base is None:
+        print('SHIFT %s: base build not scored' % a.target)
+        return 1
+    dec = ['cursor %d %d' % (e['k'], e['value']) for e in events]
+    print('SHIFT %s: %.2f -> %.2f with %d cursor event(s)%s' % (
+        a.target, base, cur, len(events), (': ' + '; '.join(dec)) if dec else
+        ' (no single cursor shift raises the score: not a round-robin rotation, or masked by other residue)'))
+    res = dict(target=a.target, base=base, cur=cur, ndefs=n, events=events)
+    if a.out:
+        os.makedirs(a.out, exist_ok=True)
+        with open(os.path.join(a.out, 'shift-decisions.txt'), 'w') as f:
+            f.write('# knot.py shift %s  base %.2f -> %.2f\n%s\n' % (a.target, base, cur, '\n'.join(dec)))
+        json.dump(res, open(os.path.join(a.out, 'shift.json'), 'w'), indent=1)
+    if a.json:
+        json.dump(res, open(a.json, 'w'), indent=1)
+    return 0
+
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -700,6 +938,17 @@ def main():
     p = sub.add_parser('local')
     p.add_argument('target')
     p.add_argument('--src', action='append', required=True)
+    p = sub.add_parser('shift', help='cursor-shift trial: where the local-pass round robin wants a step more / fewer')
+    p.add_argument('target')
+    p.add_argument('--out')
+    p.add_argument('--json', help='write the result (events) to this file')
+    p.add_argument('--grid', type=int, default=12, help='coarse points per round (0 = every definition)')
+    p.add_argument('--max-events', type=int, default=4)
+    p.add_argument('--jobs', type=int, default=6)
+    p.add_argument('--max-seconds', type=float, default=540)
+    p.add_argument('--from', dest='start', type=int, default=1)
+    p.add_argument('--to', type=int, default=0)
+    p.add_argument('--no-lines', action='store_true', help='skip the reglog compile (no source windows)')
     p = sub.add_parser('legal', help='legality of a forced set (state of --out or --decisions FILE); --repair, --control')
     p.add_argument('target')
     p.add_argument('--out')
@@ -719,7 +968,8 @@ def main():
         os.environ['KNOT_SRC'] = os.path.abspath(a.variant)
     if getattr(a, 'out', None):
         a.out = os.path.abspath(a.out)
-    return {'map': cmd_map, 'solve': cmd_solve, 'prune': cmd_prune, 'report': cmd_report, 'local': cmd_local, 'legal': cmd_legal}[a.cmd](a)
+    return {'map': cmd_map, 'solve': cmd_solve, 'prune': cmd_prune, 'report': cmd_report, 'local': cmd_local, 'legal': cmd_legal,
+            'shift': cmd_shift}[a.cmd](a)
 
 
 if __name__ == '__main__':
