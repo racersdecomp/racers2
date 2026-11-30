@@ -19,6 +19,11 @@ This tool:
     local-pass events (a source lever must produce them); below 100 = there is more (skip/conflict differences,
     post-pass, scheduler) - the score after the forced events says how much of the residue they explain.
 A single forced cursor (c2replay force --search cursor) cannot find residues with two or more events; this can.
+--shift (rr1): also run the CURSOR-SHIFT trial `tools/knot.py shift UNIT:ADDR` (it needs no pairing of our temps
+with the original listing: it forces the cursor one step forward / back at a definition, keeps the best, and prints
+the source window where a round-robin step has to be added or removed). It runs by itself, with a hint printed
+otherwise, when localwhy maps nothing (NOT-LOCAL / UNMAPPED verdicts can still be a rotation: 0x41dec0 was reported
+NOT-LOCAL until the function-name match in reglog was fixed) or when A / B / C stop below 100.
 If A (the cursor events) does not reach 100 it also tries B (assign every differing mapped temp its original
 register; c2 may fail when that register is busy) and C (each event moved one pick earlier, all three cursor values:
 the first differing temp can owe its register to a busy skip, the real event is the temp before it).
@@ -102,6 +107,22 @@ def events(rows, km):
     return ev
 
 
+def shift_trial(a, why):
+    """the pairing-free trial: tools/knot.py shift (forced cursor steps, coarse-to-fine)"""
+    cmd = [sys.executable, os.path.join(HERE, 'knot.py'), 'shift', '%s:%s' % (os.path.basename(a.unit), a.addr)]
+    if a.src:
+        cmd += ['--variant', a.src]
+    if not a.shift:
+        print('NEXT (%s): the cursor-shift trial needs no temp mapping: python tools/knot.py shift %s'
+              % (why, ' '.join(cmd[3:])))
+        return 0
+    print('SHIFT TRIAL (%s): %s' % (why, ' '.join(cmd[1:])), flush=True)
+    out = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding='latin-1').stdout
+    keep = [l for l in out.splitlines() if re.match(r'(EVENT|WINDOW|SHIFT|   |     K)', l)]
+    print(os.linesep.join(keep) if keep else out[-1500:])
+    return 0
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('unit')
@@ -109,16 +130,18 @@ def main():
     ap.add_argument('--src')
     ap.add_argument('--set', help='saved c2replay set to reuse (default build/work-localwhatif/<unit>)')
     ap.add_argument('--no-verify', action='store_true')
+    ap.add_argument('--shift', action='store_true', help='also run the cursor-shift trial (tools/knot.py shift)')
     a = ap.parse_args()
     rows, verdict, raw = run_localwhy(a.addr, a.src)
     print(verdict)
     if not rows:
         print(raw[-2000:])
+        shift_trial(a, 'localwhy mapped nothing')
         return 1
     ev = events(rows, kmap(a.unit, a.addr, a.src))
     if not ev:
         print('no offset change among the mapped rr temps: nothing for the local pass to explain')
-        return 0
+        return shift_trial(a, 'no mapped event')
     dec = []
     for k, r, o, prev in ev:
         i = (SCR.index(r['cur']) + o) % 3
@@ -170,6 +193,8 @@ def main():
         print('VERIFY %s [%s]: %s' % (name, '; '.join(d), res[-1] if res else out[-800:]))
         if res and 'score 100.00' in res[-1]:
             break
+    else:
+        return shift_trial(a, 'A / B / C below 100')
     return 0
 
 

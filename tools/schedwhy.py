@@ -2,6 +2,13 @@
 """schedwhy.py 0xADDR [--all] [--verbose] | --list FILE | --batch RESIDUE.tsv [--out F] | --selftest
 (worker cmp11, 2026-11-17; exact scorer, all-pairs dependence what-if, multi-move search, --batch: worker sw1, 2026-11-21)
 
+--windows (sch1, 2026-11-30): per function, every scheduling window that ends on c2's 81-entry count (not on a barrier)
+is checked against the original: WINDOW-CUT lines give the discordant pairs at our cut, the cut shifts the original's
+order allows, and the cut-shift replay (CUT-OK = our cut already reproduces both windows; CUT-SHIFT = shift k reproduces
+them; |k| > 1 is optimistic: real added entries also change heights). WINDOW-CHAIN lines join consecutive full windows of
+one block and turn the shifts into per-window `ADD n` / `REMOVE n` no-code entries (vc6_scheduling 8.4 / 8.5).
+Works with --list. Sweep of the 160 sched-order rows: lr2-wt/_ilout/sch1/windows/.
+
 Sub-classifies the SCHEDULING divergences that tools/firstdiff.py reports for one function, using GROUND TRUTH from the
 compiler: tools/schedlog.py logs c2's scheduler for OUR build of the function (pre-schedule order, dependence edges,
 priorities) and tools/schedsim.py replays it (exact on our builds: see --selftest). For every SCHEDULING cluster the
@@ -930,6 +937,7 @@ def is_x87(n):
 
 ALSO = [False]   # --also: on PRE-ORDER verdicts, also report the pseudo / operand-order / height what-ifs
 FIRST = [False]  # --first: only the first SCHEDULING cluster of a function
+WINREP = [False]  # --windows: per full-window cut report (sch1)
 
 
 def same_code(out, target, nodes):
@@ -1328,6 +1336,8 @@ def cut_search(wins, wa, joint, t):
     J = code(joint)
     d0 = dist(code(wA['picks'] + wB['picks']), J)
     CUT_NEAR[0] = (d0, 0, d0)
+    if WINREP[0] and same_code(ss.replay(wA, t) + ss.replay(wB, t), joint, allnodes):
+        return 'CUT-OK', 'our own cut already gives the original order of both windows'
     for k in sorted([k for k in range(-8, 9) if k], key=abs):
         if not (0 < len(wA['picks']) + k and k < len(wB['picks'])):
             continue
@@ -1593,7 +1603,7 @@ def analyse(addr, verbose=False, quiet=False):
     if FIRST[0]:
         sch = sch[:1]
     res = []
-    if not sch:
+    if not sch and not WINREP[0]:
         return res
     if not unit:
         return [(c['n'] + 1, 'UNMAPPED', 'unit file not found') for c in sch]
@@ -1691,6 +1701,8 @@ def analyse(addr, verbose=False, quiet=False):
         ws = list(wins)
         ws[wa + 1] = wB
         return cut_search(ws, wa, jt, t)
+    if WINREP[0]:
+        return window_report(wins, win_order, try_cut)
     for c in sch:
         O, R = c['O'], c['R']
         num = c['n'] + 1
@@ -1829,6 +1841,92 @@ def analyse(addr, verbose=False, quiet=False):
                     k, final.index(p), tp_[p], n['height'], 'L' if n['f3a'] & 1 else ' ', n['line'], ntext(n),
                     '   <<' if p in cl_nodes else ''))
     return res
+
+
+def window_report(wins, win_order, try_cut):
+    """--windows (sch1): for every window that ends on the 81-entry count (not on a barrier) and is followed by a
+    window of the same function, find where the ORIGINAL's order allows the cut to fall. A cut after pre-schedule
+    entry c is CONSISTENT when every code node before it precedes, in the original, every code node after it (windows
+    never interleave). Prints our cut, the consistent shifts k (entries; + = later, - = earlier), the discordant-pair
+    count per shift, and the CUT-SHIFT replay verdict. Shift k = the original's block has k entries FEWER (k > 0)
+    or -k MORE (k < 0) before the cut than ours: remove / add that many no-code entries (fp-pseudo) before it."""
+    out = []
+    chain = []          # (wa, {shift: discordant pairs}, pseudo entries in window wa)
+    for wa in range(len(wins) - 1):
+        A, B = wins[wa], wins[wa + 1]
+        if A['fn'] != B['fn'] or len(A['picks']) < 81 or A['nodes'][A['picks'][-1]]['f3a'] & 8:
+            continue
+        joint, dirty = win_order([wa, wa + 1])
+        jpos = {q: k for k, q in enumerate(joint)}
+        S = [(wa, p) for p in sorted(A['picks'], key=lambda p: A['nodes'][p]['order'])] +             [(wa + 1, p) for p in sorted(B['picks'], key=lambda p: B['nodes'][p]['order'])]
+        node = lambda q: wins[q[0]]['nodes'][q[1]]          # noqa: E731
+        code = [node(q)['op'] not in PSEUDO for q in S]
+        c0 = len(A['picks'])
+        rows = []
+        for k in range(-min(40, c0 - 1), min(40, len(B['picks']))):
+            c = c0 + k
+            pre = [jpos[q] for q, isc in zip(S[:c], code[:c]) if isc]
+            post = [jpos[q] for q, isc in zip(S[c:], code[c:]) if isc]
+            # discordant pairs across the cut
+            post_s = sorted(post)
+            import bisect
+            disc = sum(bisect.bisect_left(post_s, x) for x in pre)
+            rows.append((k, disc))
+        d0 = dict(rows)[0]
+        ok = [k for k, d in rows if d == 0]
+        npseudo = sum(1 for q, isc in zip(S[:c0], code[:c0]) if not isc)
+        best = min(rows, key=lambda r: (r[1], abs(r[0])))
+        chain.append((wa, dict(rows), npseudo - sum(1 for q, isc in zip(S[:c0], code[:c0]) if not isc and q[0] != wa)))
+        r = try_cut(wa, 0)
+        n = node(S[c0 - 1])
+        out.append((wa, 'WINDOW-CUT', 'window %d|%d: our cut after entry 81 (`%s`, line %d; %d pseudo entries before it, '
+                    '%d unpartnered): discordant pairs at our cut %d; consistent shifts %s; best %+d (%d)%s' % (
+                        wa, wa + 1, ntext(n), n['line'], npseudo, dirty, d0,
+                        _ranges(ok) if ok else 'none in -40..+40', best[0], best[1],
+                        ('; replay: ' + r[0] + ' ' + r[1]) if r else '; replay: no shift of -8..+8 reproduces both windows')))
+    # chains of consecutive full windows of one block: pick one shift per cut (fewest discordant pairs first, then the
+    # smallest total entry change) and turn it into per-window entry deltas
+    runs, cur = [], []
+    for c in chain:
+        if cur and c[0] != cur[-1][0] + 1:
+            runs.append(cur)
+            cur = []
+        cur.append(c)
+    if cur:
+        runs.append(cur)
+    for run in runs:
+        # DP over cuts: state = shift k; cost = (sum of discordant pairs, sum |k_i - k_{i-1}|)
+        prev = {0: ((0, 0), [])}
+        for wa, rows, _ in run:
+            nxt = {}
+            for k, d in rows.items():
+                cand = min(((pc[0] + d, pc[1] + abs(k - pk)), path + [k]) for pk, (pc, path) in prev.items())
+                nxt[k] = cand
+            prev = nxt
+        (disc, moves), path = min(prev.values())
+        parts = []
+        last = 0
+        for (wa, rows, ps), k in zip(run, path):
+            dlt = k - last          # the original's window covers 81 + dlt of our entries
+            if dlt:
+                parts.append('w%d %s %d (ours has %d pseudo)' % (wa, 'REMOVE' if dlt > 0 else 'ADD', abs(dlt), ps))
+            last = k
+        out.append((run[0][0], 'WINDOW-CHAIN', 'windows %d..%d: shifts %s (discordant pairs left %d, entry moves %d): %s' % (
+            run[0][0], run[-1][0] + 1, ' '.join('%+d' % k for k in path), disc, moves,
+            '; '.join(parts) if parts else 'our cuts are consistent')))
+    return out
+
+
+def _ranges(ks):
+    """[-3,-2,-1,4,5] -> '-3..-1, +4..+5'"""
+    out, st = [], None
+    for i, k in enumerate(ks):
+        if st is None:
+            st = k
+        if i + 1 == len(ks) or ks[i + 1] != k + 1:
+            out.append('%+d' % st if st == k else '%+d..%+d' % (st, k))
+            st = None
+    return ', '.join(out)
 
 
 def selftest_flipmem(t):
@@ -2185,6 +2283,7 @@ def main():
     ap.add_argument('--out', help='--batch output file (default notes/schedhints.md of the shared checkout)')
     ap.add_argument('--also', action='store_true', help='on PRE-ORDER verdicts also run the fp-pseudo / operand-order / '
                                                         'height what-ifs (other inputs that give the same order)')
+    ap.add_argument('--windows', action='store_true', help='per full 81-entry window: where the original order allows the cut (consistent shifts, entries to add / remove before it) (sch1)')
     ap.add_argument('--first', action='store_true', help='only the first SCHEDULING cluster of each function')
     ap.add_argument('--flipmem', action='store_true', help='(default since oa1, kept for old command lines)')
     ap.add_argument('--noflipmem', action='store_true', help='statement moves may NOT reverse a may-alias memory pair '
@@ -2192,6 +2291,7 @@ def main():
     a = ap.parse_args()
     ALSO[0] = a.also
     FIRST[0] = a.first
+    WINREP[0] = a.windows
     FLIPMEM[0] = not a.noflipmem
     if a.selftest:
         return selftest()
@@ -2232,7 +2332,7 @@ def main():
         print('0x%x: no function entry / not built' % addr)
         return 2
     if not res:
-        print('0x%x: firstdiff reports no SCHEDULING cluster' % addr)
+        print('0x%x: %s' % (addr, 'no full 81-entry window' if WINREP[0] else 'firstdiff reports no SCHEDULING cluster'))
         return 0
     for num, v, text in res:
         print('#%d %s: %s' % (num, v, text))
