@@ -491,7 +491,7 @@ void cWavStream::FUN_004f1d70()
 	int mask = channels - 1;
 	int count = m_unk0xa4 < total ? m_unk0xa4 : total;
 
-	int back = channels * -2;
+	int back = -channels;
 	int bytes = count / channels + m_unk0xa0;
 	FUN_004f2070(m_decoder->m_compressed, bytes);
 	int header;
@@ -525,11 +525,11 @@ void cWavStream::FUN_004f1d70()
 
 	bytes -= header;
 	unsigned char* src = m_decoder->m_compressed + header;
-	short* cur = m_decoder->m_decoded + m_channels * 2;
+	short* p = m_decoder->m_decoded + m_channels * 2;
 	// split every code byte into two samples, one per 32-bit word (original hand-written asm)
 	__asm {
 		mov ebx, src
-		mov edi, cur
+		mov edi, p
 		mov ecx, bytes
 		sub edi, 4
 	split:
@@ -546,7 +546,6 @@ void cWavStream::FUN_004f1d70()
 		jne split
 	}
 
-	short* p = cur;
 	for (int n = m_channels * 2; n < count; p++, n++) {
 		int idx = n & mask;
 		int nibble = *p;
@@ -561,10 +560,9 @@ void cWavStream::FUN_004f1d70()
 			nibble -= 0x10;
 		}
 
-		int pred = st[idx];
-		int s2 = p[back];
-		int s1 = *(short*) ((char*) p + back);
-		int value = ((s2 * g_adpcmCoef2[pred] + s1 * g_adpcmCoef1[pred]) >> 8) + delta * nibble;
+		int s1 = p[back];
+		int s2 = p[back * 2];
+		int value = ((s2 * g_adpcmCoef2[st[idx]] + s1 * g_adpcmCoef1[st[idx]]) >> 8) + delta * nibble;
 		if (value > 0x7fff) {
 			value = 0x7fff;
 		}

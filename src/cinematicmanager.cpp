@@ -209,37 +209,37 @@ cCinematicCamera* cCinematicDirectorImp::FUN_0045bdd0(sCineEntry* p_entry)
 		pos.m_x = targetPos->m_x;
 		pos.m_y = targetPos->m_y;
 		pos.m_z = targetPos->m_z;
-		if (camera->VTable0x50(&pos)) {
-			Vector ahead;
-			ahead.m_x = pos.m_x;
-			ahead.m_y = pos.m_y;
-			ahead.m_z = pos.m_z;
-			if (target->VTable0x00(0)) {
-				ahead.m_x = ((float*) target)[0x30] * 1.5f + ahead.m_x;
-				ahead.m_y = ((float*) target)[0x31] * 1.5f + ahead.m_y;
-				ahead.m_z = ((float*) target)[0x32] * 1.5f + ahead.m_z;
-				if (!camera->VTable0x50(&ahead)) {
-					continue;
-				}
-			}
-
-			Vector c = camera->m_unk0x58;
-			float dx = c.m_x - pos.m_x;
-			float dy = c.m_y - pos.m_y;
-			float dz = c.m_z - pos.m_z;
-			float dist = dx * dx + dy * dy + dz * dz;
-			if (dist < bestDist) {
-				bestDist = dist;
-				c = camera->m_unk0x58;
-				dx = c.m_x - ahead.m_x;
-				dy = c.m_y - ahead.m_y;
-				dz = c.m_z - ahead.m_z;
-				best = camera;
-				bestAhead = dx * dx + dy * dy + dz * dz;
+		if (!camera->VTable0x50(&pos)) {
+			continue;
+		}
+		Vector ahead;
+		ahead.m_x = pos.m_x;
+		ahead.m_y = pos.m_y;
+		ahead.m_z = pos.m_z;
+		if (target->VTable0x00(0)) {
+			ahead.m_x = ((float*) target)[0x30] * 1.5f + ahead.m_x;
+			ahead.m_y = ((float*) target)[0x31] * 1.5f + ahead.m_y;
+			ahead.m_z = ((float*) target)[0x32] * 1.5f + ahead.m_z;
+			if (!camera->VTable0x50(&ahead)) {
+				continue;
 			}
 		}
-	}
 
+		Vector c = camera->m_unk0x58;
+		float dx = c.m_x - pos.m_x;
+		float dy = c.m_y - pos.m_y;
+		float dz = c.m_z - pos.m_z;
+		float dist = dx * dx + dy * dy + dz * dz;
+		if (dist < bestDist) {
+			bestDist = dist;
+			c = camera->m_unk0x58;
+			dx = c.m_x - ahead.m_x;
+			dy = c.m_y - ahead.m_y;
+			dz = c.m_z - ahead.m_z;
+			best = camera;
+			bestAhead = dx * dx + dy * dy + dz * dz;
+		}
+	}
 	m_unk0xc18 = RangeForDistanceSquared(bestDist);
 	m_unk0xc1c = RangeForDistanceSquared(bestAhead);
 	return best;

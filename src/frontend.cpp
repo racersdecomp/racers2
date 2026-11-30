@@ -1419,7 +1419,13 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 	case 0xb: {
 		m_unk0x1b0 = sVec2(0.5f, 0.5f);
 		m_texts[0]->FUN_004b3b10(0x23d, 0, 0);
-		m_texts[8]->FUN_004b3b10((GetRootMenuType() != 0xb) ? 0xb2 : 0xb7, 0, 0);
+		int back;
+		if (GetRootMenuType() != 0xb) {
+			back = 0xb2;
+		} else {
+			back = 0xb7;
+		}
+		m_texts[8]->FUN_004b3b10(back, 0, 0);
 		cStringSelect* list = (cStringSelect*) FUN_00420c80(9);
 		if (list != 0) {
 			const int* table = (GetApp()->VTable0x7c() != 0) ? LanguageTableNTSC : LanguageTablePAL;
@@ -1427,9 +1433,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			int sel;
 			int k;
 			int ids[9];
-			int lang = gpGameData->m_language;
 			for (sel = 0; sel < n; sel++) {
-				if (table[sel * 2] == lang) {
+				if (table[sel * 2] == gpGameData->m_language) {
 					break;
 				}
 			}
@@ -1982,7 +1987,12 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		m_texts[1]->FUN_004b3b10(8, 0, 0);
 		m_texts[2]->FUN_004b3b10(9, 0, 0);
 		m_texts[3]->FUN_004b3b10(0x19, 0, 0);
-		int id = *(int*) ((char*) g_unk0x55447c + 0xe4) != 0 ? 0x247 : 0x23a;
+		int id;
+		if (*(int*) ((char*) g_unk0x55447c + 0xe4) != 0) {
+			id = 0x247;
+		} else {
+			id = 0x23a;
+		}
 		m_texts[5]->FUN_004b3b10(id, 0, 0);
 		break;
 	}
@@ -2091,7 +2101,13 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			id = m_unk0x204 != 1 ? 0x19 : 0x83;
 		}
 		m_texts[0]->FUN_004b3b10(id, 0, 0);
-		m_texts[g_unk0x554450 != 0 ? 7 : 8]->FUN_004b3b10(0x1c, 0, 0);
+		int row;
+		if (g_unk0x554450 != 0) {
+			row = 7;
+		} else {
+			row = 8;
+		}
+		m_texts[row]->FUN_004b3b10(0x1c, 0, 0);
 		cYesNo* ch = (cYesNo*) FUN_00420c80(1);
 		if (ch != 0) {
 			sVec2 at = m_unk0x1b0;

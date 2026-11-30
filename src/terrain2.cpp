@@ -1265,14 +1265,15 @@ void cTerrain2::CreateMipEdges()
 			break;
 		}
 
-		int width = tiles->m_mip[i].m_width;
+		int x = tiles->m_mip[i].m_width;
 		int height = tiles->m_mip[i].m_height;
-		int level = width + height;
-		int perTile = level * 2;
+		int level = x + tiles->m_mip[i].m_height;
+		int perTile = (x + height) * 2;
+		int count = m_tileCount;
 		unsigned short* edges =
-			(unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(m_tileCount * (level * 2) * 2, "Terrain Edge Mip Data");
+			(unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(count * perTile * 2, "Terrain Edge Mip Data");
 		int tileIndex = 0;
-		for (int x = 0; x < m_tilesX; x++) {
+		for (x = 0; x < m_tilesX; x++) {
 			for (int y = 0; y < m_tilesY; y++, tileIndex++) {
 				sTerrainTile* tile = &m_tiles[tileIndex];
 				GetGridInfo(x, y);
@@ -1292,8 +1293,8 @@ void cTerrain2::CreateMipEdges()
 				mip->m_unk0x14 = -1;
 				mip->m_unk0x0e = -1;
 				mip->m_unk0x0c = -1;
-				mip->m_unk0x18 = level;
 				mip->m_edges = &edges[tileIndex * perTile];
+				mip->m_unk0x18 = level;
 				mip->m_unk0x10 = 0;
 				mip->m_unk0x1a = level + height;
 				if (left) {
