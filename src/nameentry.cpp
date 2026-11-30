@@ -193,7 +193,8 @@ void cNameEntry::Begin(int p_id, const sVec2* p_pos, const wchar_t* p_name, int 
 			}
 		}
 
-		pos.m_y = pos.m_y + k_unk0x5303e4;
+		float y = pos.m_y;		// match-only: ilsolve E3 name (b351), schedules the add after the loads
+		pos.m_y = y + k_unk0x5303e4;
 		pos.m_x = p_pos->m_x;
 		m_sprites[0]->SetPosition(&pos);
 		m_sprites[0]->SetSize(&g_unk0x5619e0);
