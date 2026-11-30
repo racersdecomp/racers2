@@ -190,6 +190,19 @@ static inline cBoulderObject* FUN_inline_Host(cExplosionSmokingDebris* p_item)
 	return p_item->m_host;
 }
 
+// The voice and the boulder's name buffer are read through accessors too (fx35: with the scalar Flash `new` below,
+// 75.52 -> 78.75): more candidate sites after the pools move the pools' nested inline shares (I7). The cut the
+// original has needs a larger caller / pool helper as well (notes/workers/fx35.md).
+static inline cSoundVoice* FUN_inline_Sound(cExplosionSmokingDebris* p_item)
+{
+	return p_item->m_sound;
+}
+
+static inline char* FUN_inline_Str(String24& p_s)
+{
+	return p_s.m_name;
+}
+
 // FUNCTION: LEGORACERS2 0x473250
 void cExplosionManager::Initialise()
 {
@@ -217,7 +230,8 @@ void cExplosionManager::Initialise()
 
 		FUN_inline_InitPoolCalled(&m_unk0x4c, new cExplosionSmokingDebris[0x20], 0x1fc, 0x20);
 
-		FUN_inline_InitPoolCalled(&m_unk0x5c, new cExplosionScreenFlash[1], 0x28, 1);
+		// One flash: a scalar `new` (same bytes as new[1]; the ctor is a direct inline site, not an iterator).
+		FUN_inline_InitPoolCalled(&m_unk0x5c, new cExplosionScreenFlash, 0x28, 1);
 
 		FUN_inline_InitPoolCalled(&m_unk0x6c, new cFxIdleB[8], 8, 8);
 
@@ -239,7 +253,7 @@ void cExplosionManager::Initialise()
 		cPS2SoundInterface* sm = FUN_004af2f0(1);
 		for (i = 0; i < 0x20; i++) {
 			cExplosionSmokingDebris* item = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(i);
-			sprintf(ExplosionObjectGM.m_head.m_name.m_name, "Explosion Boulder %d", i);
+			sprintf(FUN_inline_Str(ExplosionObjectGM.m_head.m_name), "Explosion Boulder %d", i);
 			item->m_host = new cBoulderObject(8, (sGeneralMobileDesc*) &ExplosionObjectGM);
 			FUN_inline_Host(item)->InitialiseObject();
 			unsigned int& flags = FUN_inline_Host(item)->m_flags;
@@ -249,8 +263,8 @@ void cExplosionManager::Initialise()
 			sInitSoundEffect sound(ExplosionObjectGM.m_head.m_name, SoundName, SoundFileName);
 			sm->VTable0x34((sSoundDesc*) &sound, FUN_inline_Host(item), 0);
 			item->m_sound = sm->VTable0x44(FUN_inline_Host(item), &SoundName);
-			item->m_sound->VTable0x08(0x180);
-			item->m_sound->VTable0x2c(150.0f, 250.0f);
+			FUN_inline_Sound(item)->VTable0x08(0x180);
+			FUN_inline_Sound(item)->VTable0x2c(150.0f, 250.0f);
 		}
 
 		cExplosionSmokingDebris* first = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(0);
