@@ -1218,9 +1218,8 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			if (FindMode(&p_width, &p_height, &p_bpp, &p_refresh) != 1) {
 				if (p_refresh == 0) {
 					p_refresh = -1;
-					break;
 				}
-				if (p_refresh > 0) {
+				else if (p_refresh > 0) {
 					p_refresh = 0;
 				}
 				continue;
@@ -1252,8 +1251,10 @@ int cDisplay::SetMode(int p_width, int p_height, int p_bpp, int p_refresh)
 			sSetModeTexEntry texture;
 			int tex = m_unk0x810;
 			texture.m_texture = tex;
-			texture.m_uv[0] = sVec2(0.0f, 1.0f);
-			texture.m_uv[1] = sVec2(1.0f, 0.0f);
+			sVec2 uv0(0.0f, 1.0f);
+			sVec2 uv1(1.0f, 0.0f);
+			texture.m_uv[0] = uv0;
+			texture.m_uv[1] = uv1;
 			*(sSetModeTexEntry*) &desc.m_texture = texture;
 			desc.m_rect[0] = sVec2(0.375f, 0.47f);
 			desc.m_rect[1] = sVec2(0.625f, 0.53f);

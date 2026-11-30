@@ -85,8 +85,8 @@ def base_set(unit, text=None):
         text = open(os.path.join(ROOT, 'src', unit), newline='', errors='replace').read()
     h = hashlib.sha1(text.encode('utf-8', 'replace')).hexdigest()
     stamp = os.path.join(base, 'src.sha1')
-    if not (os.path.exists(os.path.join(base, 'meta.json')) and os.path.exists(stamp) and open(stamp).read() == h):
-        M._init()
+    M._init()
+    if not (M._INIT[0].fresh(base, unit) and os.path.exists(stamp) and open(stamp).read() == h):
         M._INIT[0].capture(unit, out=base, quiet=True)
         open(stamp, 'w').write(h)
     return base
