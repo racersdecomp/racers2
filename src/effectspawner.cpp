@@ -185,17 +185,18 @@ static inline cBoulderObject* FUN_inline_Host(cExplosionSmokingDebris* p_item)
 	return p_item->m_host;
 }
 
-// The voice and the boulder's name buffer are read through accessors too (fx35: with the scalar Flash `new` below,
-// 75.52 -> 78.75): more candidate sites after the pools move the pools' nested inline shares (I7). The cut the
-// original has needs a larger caller / pool helper as well (notes/workers/fx35.md).
-static inline cSoundVoice* FUN_inline_Sound(cExplosionSmokingDebris* p_item)
-{
-	return p_item->m_sound;
-}
-
+// The boulder's name buffer is read through an accessor too (fx35): more candidate sites after the pools move the
+// pools' nested inline shares (I7).
 static inline char* FUN_inline_Str(String24& p_s)
 {
 	return p_s.m_name;
+}
+
+// match-only (fx42): an empty inline call = one more inline candidate site after the pools. The original has about
+// ten more such sites than we can name (accessors / empty-ctor locals written raw in ours; rule I7); they set the
+// pools' nested shares. Without them the direct gpRenderer calls below give the wrong cut (notes/workers/fx42.md).
+static inline void FUN_inline_Site()
+{
 }
 
 // FUNCTION: LEGORACERS2 0x473250
@@ -248,17 +249,16 @@ void cExplosionManager::Initialise()
 
 		FUN_inline_InitPool(&m_unk0x6c, new cFxIdleB[8], 8, 8);
 
-		// One renderer fetch for the first two textures (fx41: 87.47 -> 90.34 with IdleB's pool passed directly; open:
-		// the original reloads gpRenderer before the second call, ours keeps it in esi, notes/workers/fx41.md).
-		cUnk0x549dfcEffectView* renderer = FUN_inline_EffectView();
-		m_unk0xbc = renderer->LoadTexture("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
-		m_unk0xc0 = renderer->LoadTexture("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", 0, -1, 1, 1);
-		renderer = FUN_inline_EffectView();
-		m_unk0xc4 = renderer->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
+		// Direct cRenderer calls, as PS2 (cRenderer::LoadTexture): the gpRenderer load comes after the arguments, so
+		// the ring loop's path `lea` gets the original register (fx42: 90.34 -> 98.04 with the sites below; the
+		// effect-view inline put the load first). The cast stands in for gpRenderer's type (HEADER LANE: cRenderer*).
+		m_unk0xbc = ((cRenderer*) gpRenderer)->LoadTexture("game data\\common\\textures\\explosion2\\combined.tga", 0, -1, 1, 1);
+		m_unk0xc0 = ((cRenderer*) gpRenderer)->LoadTexture("game data\\common\\effects\\common\\textures\\fireball\\combined.tga", 0, -1, 1, 1);
+		m_unk0xc4 = ((cRenderer*) gpRenderer)->LoadTexture("game data\\arctic\\textures\\snowflakes\\snowflake2.tga", 0, -1, 1, 1);
 
 		for (i = 0; i < 0x10; i++) {
 			sprintf(path, "game data\\common\\effects\\explosions\\textures\\ring%02d.tga", i + 1);
-			m_unk0x7c[i] = FUN_inline_EffectView()->LoadTexture(path, 0, -1, 1, 1);
+			m_unk0x7c[i] = ((cRenderer*) gpRenderer)->LoadTexture(path, 0, -1, 1, 1);
 		}
 
 		static String24 SoundName("Lava Fire");
@@ -276,11 +276,23 @@ void cExplosionManager::Initialise()
 
 			sInitSoundEffect sound(ExplosionObjectGM.m_head.m_name, SoundName, SoundFileName);
 			sm->VTable0x34((sSoundDesc*) &sound, FUN_inline_Host(item), 0);
-			item->m_sound = sm->VTable0x44(FUN_inline_Host(item), &SoundName);
-			FUN_inline_Sound(item)->VTable0x08(0x180);
-			FUN_inline_Sound(item)->VTable0x2c(150.0f, 250.0f);
+			cSoundVoice* voice = sm->VTable0x44(FUN_inline_Host(item), &SoundName);
+			item->m_sound = voice;
+			voice->VTable0x08(0x180);
+			voice->VTable0x2c(150.0f, 250.0f);
 		}
 
+		// match-only (fx42): ten candidate sites (see FUN_inline_Site).
+		FUN_inline_Site();
+		FUN_inline_Site();
+		FUN_inline_Site();
+		FUN_inline_Site();
+		FUN_inline_Site();
+		FUN_inline_Site();
+		FUN_inline_Site();
+		FUN_inline_Site();
+		FUN_inline_Site();
+		FUN_inline_Site();
 		cExplosionSmokingDebris* first = (cExplosionSmokingDebris*) m_unk0x4c.FUN_00473b30(0);
 		m_unk0xc8 = FUN_inline_Host(first)->m_unk0x48->m_unk0x08;
 	}
