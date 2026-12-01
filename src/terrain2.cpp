@@ -935,10 +935,10 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 	params.m_opacity = 0.0f;
 	m_unk0x4a10 = g_renderer->FUN_004be050(&params, 0);
 
-	char name[0x80];
-	strcpy(name, "TerrainMipped.tga");
+	char fileName[0x80];
+	strcpy(fileName, "TerrainMipped.tga");
 	sFileName path;
-	m_dir.GetFileName(&path, name);
+	m_dir.GetFileName(&path, fileName);
 
 	char* cursor = 0;
 	char* data = 0;
