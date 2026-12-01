@@ -1278,9 +1278,9 @@ void cTerrain2::CreateMipEdges()
 
 		int x = tiles->m_mip[i].m_width;
 		int height = tiles->m_mip[i].m_height;
-		int level = x + tiles->m_mip[i].m_height;
 		int perTile = (x + height) * 2;
 		int count = m_tileCount;
+		int level = x + tiles->m_mip[i].m_height;
 		unsigned short* edges =
 			(unsigned short*) cMemorySystem::GetMemorySys()->GetMemory(count * perTile * 2, "Terrain Edge Mip Data");
 		int tileIndex = 0;
@@ -1873,8 +1873,9 @@ void cTerrain2::WriteTerrainData()
 			break;
 		}
 
-		edgeData[i] = (int) m_tiles->m_mip[i].m_edges;
-		file.Write(m_tiles->m_mip[i].m_edges, (m_tiles->m_mip[i].m_height + m_tiles->m_mip[i].m_width) * m_tileCount * 4);
+		sTerrainTile* tiles = m_tiles;
+		edgeData[i] = (int) tiles->m_mip[i].m_edges;
+		file.Write(tiles->m_mip[i].m_edges, (tiles->m_mip[i].m_height + tiles->m_mip[i].m_width) * m_tileCount * 4);
 	}
 
 	int j;
