@@ -256,8 +256,7 @@ void cWaterFall::FindWaterfallEdges(int p_unused)
 
 			for (i = 0; i < count; i++) {
 				if (m_numPoints < 0x10) {
-					float* v = vertices->VTable0x54(i);
-					if (FUN_inline_WfAbs(m_minY - v[1]) < 0.05f) {
+					if (FUN_inline_WfAbs(m_minY - vertices->VTable0x54(i)[1]) < 0.05f) {
 						int j = 0;
 						if (0 < m_numPoints) {
 							for (; j < m_numPoints; j++) {
