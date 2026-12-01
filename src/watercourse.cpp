@@ -455,9 +455,9 @@ struct sQuatV : public Quaternion {
 	}
 };
 
-inline int FUN_inline_SphereVisible(const Vector* p_centre, float p_radius)
+inline int FUN_inline_SphereVisible(cCamera* p_cam, const Vector* p_centre, float p_radius)
 {
-	return gpCurrentCamera->m_unk0x270[0].IsSphereInside(p_centre, p_radius);
+	return p_cam->m_unk0x270[0].IsSphereInside(p_centre, p_radius);
 }
 
 static inline int FUN_inline_IsSegmentOccluded(cOcclusionDeterminer* p_map, unsigned char* p_link)
