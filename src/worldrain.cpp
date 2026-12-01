@@ -481,7 +481,7 @@ int cWorldRain::VTable0x04()
 		if (s->m_active == 1) {
 			if (s->m_age++ >= 30) {
 				s->m_target = FUN_inline_FloatToInt((FUN_inline_Rand() - 1.0f) * 8.0f) + 2;
-				s->m_age = 0;
+				m_splash[i].m_age = 0;
 			}
 			if (s->m_cur < s->m_target) {
 				s->m_cur++;
@@ -500,7 +500,7 @@ int cWorldRain::VTable0x04()
 			s->m_b->MovePosition(&move);
 
 			if (--s->m_life <= 0) {
-				s->m_active = 0;
+				m_splash[i].m_active = 0;
 			}
 		}
 		else if (spawn == 1) {
