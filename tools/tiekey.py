@@ -175,6 +175,7 @@ def analyse(unit, addr, tmp=None, verbose=False, srcfile=None, target_src=None):
     textpath = srcfile or unit
     filt = rw.fn_match(textpath, addr)[0]
     try:
+        filt = rw.narrow(tmp, filt, textpath, addr)
         log = rw.parse_log(tmp, filt)
         segs = rw.build_rounds(log)
         ours = rw.parse_ours(rw.our_body(tmp, filt))
@@ -195,7 +196,8 @@ def analyse(unit, addr, tmp=None, verbose=False, srcfile=None, target_src=None):
     if target_src:
         t2 = rw.compile_unit(target_src, tag='tkt')
         try:
-            orig = rw.parse_ours(rw.our_body(t2, rw.fn_match(target_src, addr)[0]))
+            f2 = rw.narrow(t2, rw.fn_match(target_src, addr)[0], target_src, addr)
+            orig = rw.parse_ours(rw.our_body(t2, f2))
         finally:
             shutil.rmtree(t2, ignore_errors=True)
     else:
@@ -555,7 +557,7 @@ def main():
     if not a.fn:
         ap.error('--fn required')
     addr = int(a.fn, 16)
-    unit = a.unit or rw.unit_of(addr)
+    unit = rw.tp.resolve_unit(a.unit)[0] if a.unit else rw.unit_of(addr)
     r = analyse(unit, addr, verbose=a.v, srcfile=a.src, target_src=a.target_src)
     print('\n'.join(r['out']))
     if a.v:
