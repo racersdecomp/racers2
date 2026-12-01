@@ -475,7 +475,7 @@ float cLegoTyreMarks::CalculateIntensity(float p_speed)
 
 // The skid mark: appends to the trail with the colour faded by the slip.
 // The colours of the skid-mark effect: the caller's colour is copied into a local (its first and
-// third bytes swapped), and the faded colour is built from four products (alpha stored first).
+// third bytes swapped), and the faded colour is built from four products (r, g, b, a order).
 struct sWheelFxColourIn {
 	sWheelFxColourIn(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
 	{
@@ -494,10 +494,10 @@ struct sWheelFxColourIn {
 struct sWheelFxColour {
 	sWheelFxColour(unsigned char p_r, unsigned char p_g, unsigned char p_b, unsigned char p_a)
 	{
-		m_a = p_a;
-		m_g = p_g;
 		m_r = p_r;
+		m_g = p_g;
 		m_b = p_b;
+		m_a = p_a;
 	}
 
 	unsigned char m_b; // 0x00
@@ -530,11 +530,10 @@ void cLegoTyreMarks::AddSkidding(Vector* p_pos, Vector* p_dir, unsigned char* p_
 	pos.m_y = p_dir->m_y * 0.1f + pos.m_y;
 	pos.m_z = p_dir->m_z * 0.1f + pos.m_z;
 
-	// Declaration order r g a b (ilsolve movestmt, deep10: 90.70 -> 95.35; r g b a 82.17).
 	unsigned int r = (base.m_r * alpha) >> 8;
 	unsigned int g = (base.m_g * alpha) >> 8;
-	unsigned int a = (base.m_a * alpha) >> 8;
 	unsigned int b = (base.m_b * alpha) >> 8;
+	unsigned int a = (base.m_a * alpha) >> 8;
 	cEffectSkidmarks* trails = (cEffectSkidmarks*) g_unk0x55449c->m_unk0x6c;
 	if (m_unk0x00 == -1) {
 		m_unk0x00 = trails->FUN_0047a780(*(int*) &m_unk0x0c, (int) &pos, (int) p_dir, (int) &sWheelFxColour(r, g, b, a));
