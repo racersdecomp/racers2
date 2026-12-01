@@ -1034,12 +1034,7 @@ void cScrollingMenu::SetItemEnabled(int p_row, int p_id, int p_set, int p_dir)
 				((int*) this)[index + ROW_ACTIVE] += step;
 			}
 
-			if (p_set) {
-				item->m_mask |= bit;
-			}
-			else {
-				item->m_mask &= ~bit;
-			}
+			item->m_mask = p_set ? item->m_mask | bit : item->m_mask & ~bit;
 		}
 
 		item = item->m_next[p_dir];
