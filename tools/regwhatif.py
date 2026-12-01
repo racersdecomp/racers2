@@ -984,6 +984,84 @@ def il_texts(tmp, filt):
 
 
 REFS_BLK = set()
+WHATIF = []          # rap2: --whatif SPEC ... (one-round replay with hand edits, rpl1's whatif.py)
+ROUND_SEL = [None]   # rap2: --round N analyses round N instead of the first round with a wrong range
+
+
+def whatif_apply(s, nb, av0, specs, P):
+    """rap2 (rpl1 whatif.py): replay round s with hand edits; SPEC = DESC:EDIT[;EDIT..], EDIT one of
+    pri=N | pri+N | pri-N (priority), -eax,ecx (remove from the available set at round start), +eax (add),
+    pref:ebx+N / pref:ebx-N (preference count), ben=N (benefit), tie=HEX. DESC is the range name (k3#327) as
+    printed; a /PRI suffix is ignored. Ghost neighbours (later rounds) can be edited too (prefs / ben / set).
+    Prints the replayed assignment next to ours and the original's."""
+    nodes = allnodes(s)
+    bydesc = {}
+    for k, n in nodes.items():
+        bydesc.setdefault(n.desc, k)
+    pri = {k: s['nodes'][k].pri for k in s['order']}
+    av = {k: set(v) for k, v in av0.items()}
+    saved = {}
+    for spec in specs:
+        desc, _, eds = spec.partition(':')
+        desc = desc.split('/')[0].strip()
+        if desc not in bydesc:
+            P('# WHATIF: unknown range %s (known: %s)' % (desc, ' '.join(sorted(bydesc))[:300]))
+            continue
+        k = bydesc[desc]
+        n = nodes[k]
+        for ed in eds.split(';'):
+            ed = ed.strip()
+            m = re.match(r'pri\s*([=+-])\s*(\d+)$', ed)
+            if m:
+                v = int(m.group(2))
+                base = pri.get(k, n.pri)
+                pri[k] = v if m.group(1) == '=' else base + v if m.group(1) == '+' else base - v
+                continue
+            m = re.match(r'pref:(\w+)([+-]\d+)$', ed)
+            if m:
+                saved.setdefault((k, 'prefs'), list(n.prefs))
+                n.prefs = list(n.prefs) + [(NUM[m.group(1)], int(m.group(2)))]
+                continue
+            m = re.match(r'(ben|tie)=(\w+)$', ed)
+            if m:
+                saved.setdefault((k, m.group(1)), getattr(n, m.group(1)))
+                setattr(n, m.group(1), int(m.group(2), 16 if m.group(1) == 'tie' else 10))
+                continue
+            m = re.match(r'([+-])([a-z,]+)$', ed)
+            if m:
+                regs = {NUM[r] for r in m.group(2).split(',') if r}
+                av.setdefault(k, set())
+                if m.group(1) == '-':
+                    av[k] -= regs
+                else:
+                    av[k] |= regs
+                continue
+            P('# WHATIF: cannot parse edit %r' % ed)
+    order = segment_order(s, pri)
+    asg, sc = replay(s, nb, av, order, pri)
+    for (k, a), v in saved.items():
+        setattr(nodes[k], a, v)
+    tgt = {k: v[0] for k, v in s['tgt'].items()}
+    P('# WHATIF round %d: %s' % (s['r'] + 1, ' '.join(specs)))
+    hits = 0
+    for k in order:
+        n = s['nodes'][k]
+        t = tgt.get(k)
+        got = asg.get(k)
+        ok = t is None or got == t
+        hits += ok
+        P('   %-9s pri %5d  ours %-4s whatif %-4s orig %-4s %s score %s' % (
+            n.desc, pri[k], REG.get(n.reg, '-'), REG.get(got, '-'), REG.get(t, '?') if t else '?',
+            '' if ok else '<== ', ' '.join('%s=%d' % (REG[r], sc[k][r]) for r in TABLE if k in sc and sc[k][r])))
+    for k, n in sorted(s.get('ghosts', {}).items(), key=lambda t: t[1].desc):
+        if k in s['nodes']:
+            continue
+        P('   ghost %-9s ben %3d avail {%s} prefs %s  (neighbour of %s)' % (
+            n.desc, n.ben, ' '.join(REG.get(r, str(r)) for r in sorted(av.get(k, ()))),
+            ' '.join('%s%+d' % (REG.get(r, r), c) for r, c in n.prefs) or '-',
+            ' '.join(s['nodes'][j].desc for j in s['order'] if k in nb.get(j, ())) or '-'))
+    P('# WHATIF: %d / %d ranges at the original register%s' % (
+        hits, len(order), '' if hits < len(order) else ' -> this round would match'))
 
 
 def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
@@ -1060,6 +1138,8 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
                     n.desc, n.pri, n.ben, n.refs, n.tie, REG.get(n.reg, '-'), REG.get(t, '?') if t else '?',
                     '' if t is None or t == n.reg else '<== ', ('votes ' + ' '.join('%s:%d' % x for x in v.items()) +
                                                                ' (%s)' % src) if verbose else ''))
+    if ROUND_SEL[0] is not None:
+        first_bad = next(x for x in segs if x['r'] == ROUND_SEL[0] - 1)
     if first_bad is None:
         res['verdict'] = 'NO-CHANGE'
         P('VERDICT: no change needed: every global-pass range already has the original\'s register' +
@@ -1117,6 +1197,8 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
                                                                           REG[tgt[k]]) for k in wrong))
     nb, av0 = c['nb'], c['av0']
     pri0 = {k: nodes[k].pri for k in s['order']}
+    if WHATIF:
+        whatif_apply(s, nb, av0, WHATIF, P)
     # NEEDED: one range's priority moved by d
     needed = []
     span = max(abs(p) for p in pri0.values()) * 2 + 10
@@ -1489,7 +1571,13 @@ def main():
     ap.add_argument('--no-pairs', action='store_true', help='pri2: skip the two-edit search')
     ap.add_argument('--blk', action='append', type=int, default=[],
                     help='list every counted reference (all ranges) in this block; repeatable')
+    ap.add_argument('--whatif', nargs='+', metavar='SPEC',
+                    help="rap2: replay the round with edits, SPEC = DESC:EDIT[;EDIT], EDIT pri=N|pri+N|pri-N|-eax,ecx|"
+                         "+eax|pref:ebx+N|ben=N|tie=HEX (e.g. 'k3#327:pri=32' 'k4#2ec:-eax,ecx')")
+    ap.add_argument('--round', type=int, help='rap2: analyse this colouring round (1-based) instead of the first bad one')
     a = ap.parse_args()
+    WHATIF.extend(a.whatif or [])
+    ROUND_SEL[0] = a.round
     REFS_BLK.update(a.blk)
     for t in (a.target or '').split(','):
         if '=' in t:
