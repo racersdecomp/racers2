@@ -131,9 +131,9 @@ int cReverbGateway::Contains(const Vector* p_pos)
 		return 1;
 	}
 
-	Vector d = m_pos;
-	d -= *p_pos;
-	if (d.FUN_inline_Dot(m_normal) < 0.0f) {
+	Vector offset = m_pos;
+	offset -= *p_pos;
+	if (offset.FUN_inline_Dot(m_normal) < 0.0f) {
 		return 1;
 	}
 
@@ -266,14 +266,14 @@ int cReverbAreaManager::VTable0x18(float p_time)
 		const Vector* src = ((sPosSource*) ((char*) listener + 0x58))->VTable0x14();
 		Vector pos = *src;
 		if (m_unk0xb4 == 0 && FUN_0043d870(i, *src) == 0) {
-			Vector d = pos;
-			d -= m_lastPos[i];
+			Vector movement = pos;
+			movement -= m_lastPos[i];
 			int index = -1;
-			float t = 0.0f;
+			float crossing = 0.0f;
 			if (m_current[i] != 0) {
-				if (m_current[i]->IsCrossed(&m_lastPos[i], &d, &pos, &t)) {
+				if (m_current[i]->IsCrossed(&m_lastPos[i], &movement, &pos, &crossing)) {
 				found:
-					if (t > 0.0f) {
+					if (crossing > 0.0f) {
 						if (index >= 0) {
 							EnterArea(i, m_areas[index]);
 						}
@@ -285,7 +285,7 @@ int cReverbAreaManager::VTable0x18(float p_time)
 			}
 			else {
 				for (index = 0; index < m_numAreas; index++) {
-					if (m_areas[index]->IsCrossed(&m_lastPos[i], &d, &pos, &t)) {
+					if (m_areas[index]->IsCrossed(&m_lastPos[i], &movement, &pos, &crossing)) {
 						goto found;
 					}
 				}
@@ -370,12 +370,12 @@ void cReverbAreaManager::FUN_0043dc30()
 cReverbArea* cReverbAreaManager::GetReverbArea(const Vector* p_pos)
 {
 	int flag;
-	cUnk0x4c4140* unk = (cUnk0x4c4140*) gpRaceData->m_unk0x48;
-	if (unk) {
-		Vector a;
-		Vector b;
-		unk->GetSupportPoint(p_pos, &a, &b);
-		if (p_pos->m_y < a.m_y) {
+	cUnk0x4c4140* partition = (cUnk0x4c4140*) gpRaceData->m_unk0x48;
+	if (partition) {
+		Vector support;
+		Vector normal;
+		partition->GetSupportPoint(p_pos, &support, &normal);
+		if (p_pos->m_y < support.m_y) {
 			flag = 1;
 		}
 		else {

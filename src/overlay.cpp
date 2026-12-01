@@ -584,10 +584,10 @@ void cTextString::FUN_004b3bb0(const wchar_t* p_text, int p_space)
 			marker++;
 			next = marker < m_numMarkers ? m_markers[marker] : -1;
 
-			const wchar_t* s = glyphs->FUN_004c5100(*src - 0xd903)->m_name;
-			while (*s) {
-				*dst = *s;
-				s++;
+			const wchar_t* name = glyphs->FUN_004c5100(*src - 0xd903)->m_name;
+			while (*name) {
+				*dst = *name;
+				name++;
 				dst++;
 			}
 		}
@@ -980,31 +980,31 @@ float cTextString::VTable0x00()
 	}
 
 	while (*text) {
-		float w;
+		float charWidth;
 		int length = 1;
 
 		if (pos == next) {
 			marker++;
 			next = marker < m_numMarkers ? m_markers[marker] : -1;
 			if (glyphs) {
-				w = glyphs->FUN_004c5090(*text - 0xd903, m_desc.m_font);
+				charWidth = glyphs->FUN_004c5090(*text - 0xd903, m_desc.m_font);
 			}
 		}
 		else if (*text == ' ') {
-			w = m_desc.m_font->m_unk0x28 * m_desc.m_font->m_unk0x14;
+			charWidth = m_desc.m_font->m_unk0x28 * m_desc.m_font->m_unk0x14;
 		}
 		else if ((m_desc.m_flags & 4) && *text >= '0' && *text <= '9') {
-			w = (m_desc.m_font->m_unk0x2c + m_desc.m_font->m_unk0x24) * m_desc.m_font->m_unk0x14;
+			charWidth = (m_desc.m_font->m_unk0x2c + m_desc.m_font->m_unk0x24) * m_desc.m_font->m_unk0x14;
 		}
 		else {
-			m_desc.m_font->GetCharacterWidth(text, &length, &w);
+			m_desc.m_font->GetCharacterWidth(text, &length, &charWidth);
 		}
 
 		if (scaled) {
-			w *= scale;
+			charWidth *= scale;
 		}
 
-		width = w + width;
+		width = charWidth + width;
 		pos++;
 		text += length;
 	}

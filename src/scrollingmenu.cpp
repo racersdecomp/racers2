@@ -847,13 +847,13 @@ void cScrollingMenu::MoveUp()
 
 		while (parent != -1) {
 			m_row = parent;
-			int* r = m_table[parent];
+			int* entry = m_table[parent];
 
-			if (((int*) this)[ROW_ACTIVE + r[ROW_DIR] + parent * 0x1d] > 1) {
+			if (((int*) this)[ROW_ACTIVE + entry[ROW_DIR] + parent * 0x1d] > 1) {
 				break;
 			}
 
-			parent = r[ROW_PARENT];
+			parent = entry[ROW_PARENT];
 		}
 
 		m_current = (sMenuItem*) ((int*) this)[ROW_CUR + m_table[m_row][ROW_DIR] + m_row * 0x1d];
@@ -1623,9 +1623,9 @@ void cScrollingMenu::DoMoveUp()
 		other = (1.0f - local) * (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8;
 	}
 	else {
-		float s = (float) sin((frac * c_pi) * c_unk0x5326d8);
-		local = s * 0.03f;
-		value = -(s * 0.03f);
+		float wave = (float) sin((frac * c_pi) * c_unk0x5326d8);
+		local = wave * 0.03f;
+		value = -(wave * 0.03f);
 		other = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 + local;
 	}
 
@@ -1648,9 +1648,9 @@ void cScrollingMenu::DoMoveDown()
 		second = (1.0f - local) * (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8;
 	}
 	else {
-		float s = (float) sin((frac * c_pi) * c_unk0x5326d8);
-		local = s * 0.03f;
-		first = -(s * 0.03f);
+		float wave = (float) sin((frac * c_pi) * c_unk0x5326d8);
+		local = wave * 0.03f;
+		first = -(wave * 0.03f);
 		second = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 + local;
 	}
 

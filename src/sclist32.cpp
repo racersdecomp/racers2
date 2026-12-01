@@ -80,16 +80,16 @@ void sIdPair::SetKey(int p_key)
 }
 
 // FUNCTION: LEGORACERS2 0x5077e0
-sIdPair::sIdPair(int p_a, int p_b)
+sIdPair::sIdPair(int p_first, int p_second)
 {
-	if (p_b < p_a) {
-		p_a ^= p_b;
-		p_b ^= p_a;
-		p_a ^= p_b;
+	if (p_second < p_first) {
+		p_first ^= p_second;
+		p_second ^= p_first;
+		p_first ^= p_second;
 	}
 
-	m_hi = p_b;
-	m_lo = p_a;
+	m_hi = p_second;
+	m_lo = p_first;
 }
 
 // FUNCTION: LEGORACERS2 0x507800
@@ -154,10 +154,10 @@ int scList32::Add(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x507a00
-int scList32::FUN_00507a00(int p_a, int p_b)
+int scList32::FUN_00507a00(int p_indexA, int p_indexB)
 {
-	scPartitionerInfo* entryB = GetEntry(p_b);
-	int typeA = GetEntry(p_a)->m_type;
+	scPartitionerInfo* entryB = GetEntry(p_indexB);
+	int typeA = GetEntry(p_indexA)->m_type;
 	return FUN_inline_CanCollide(typeA, entryB->m_type);
 }
 
@@ -201,9 +201,9 @@ void scList32::FUN_00507a80(scList32* p_other)
 
 			{
 				int lo = pair.GetLo();
-				cCollisionObject* a = GetBody(lo);
-				cCollisionObject* b = GetBody(pair.GetHi());
-				pCollisionManager->Intersect(a, b);
+				cCollisionObject* bodyA = GetBody(lo);
+				cCollisionObject* bodyB = GetBody(pair.GetHi());
+				pCollisionManager->Intersect(bodyA, bodyB);
 			}
 		}
 
@@ -337,19 +337,19 @@ int scPartitionerMobile::Query(scPartitionerInfo* p_box, sCollisionShape** p_buf
 }
 
 // FUNCTION: LEGORACERS2 0x507e60
-int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, void* p_a, void* p_b, void* p_c)
+int scPartitionerMobile::RayIntersect(scPartitionerInfo* p_box, void* p_start, void* p_end, void* p_hit)
 {
 	int result;
 	int count;
-	sCollisionShape* buf[0x100];
+	sCollisionShape* shapes[0x100];
 
-	buf[0] = (sCollisionShape*) 0x100;
-	count = Query(p_box, buf);
+	shapes[0] = (sCollisionShape*) 0x100;
+	count = Query(p_box, shapes);
 	result = 0;
 
 	if (count > 0) {
 		for (int i = 0; i < count; i++) {
-			if (buf[i]->m_unk0x08->RayIntersect((const Vector*) p_a, (const Vector*) p_b, (sUnk0x4d81b0*) p_c)) {
+			if (shapes[i]->m_unk0x08->RayIntersect((const Vector*) p_start, (const Vector*) p_end, (sUnk0x4d81b0*) p_hit)) {
 				result = 1;
 			}
 		}
@@ -363,12 +363,12 @@ void scXSpanList::FUN_00507ef0(scList32* p_pairs)
 {
 	p_pairs->Clear();
 
-	for (scNodePtr* a = m_head; a; a = a->m_next) {
-		float max = GetMax(a);
+	for (scNodePtr* node = m_head; node; node = node->m_next) {
+		float max = GetMax(node);
 
-		for (scNodePtr* b = a->m_next; b && GetMin(b) <= max; b = b->m_next) {
-			if (FUN_00507c20(a, b)) {
-				if (!p_pairs->Add(GetIndex(a), GetIndex(b))) {
+		for (scNodePtr* other = node->m_next; other && GetMin(other) <= max; other = other->m_next) {
+			if (FUN_00507c20(node, other)) {
+				if (!p_pairs->Add(GetIndex(node), GetIndex(other))) {
 					return;
 				}
 			}
@@ -381,12 +381,12 @@ void scZSpanList::FUN_00507f80(scList32* p_pairs)
 {
 	p_pairs->Clear();
 
-	for (scNodePtr* a = m_head; a; a = a->m_next) {
-		float max = GetMax(a);
+	for (scNodePtr* node = m_head; node; node = node->m_next) {
+		float max = GetMax(node);
 
-		for (scNodePtr* b = a->m_next; b && GetMin(b) <= max; b = b->m_next) {
-			if (FUN_00507c20(a, b)) {
-				if (!p_pairs->Add(GetIndex(a), GetIndex(b))) {
+		for (scNodePtr* other = node->m_next; other && GetMin(other) <= max; other = other->m_next) {
+			if (FUN_00507c20(node, other)) {
+				if (!p_pairs->Add(GetIndex(node), GetIndex(other))) {
 					return;
 				}
 			}

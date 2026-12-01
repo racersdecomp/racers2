@@ -28,16 +28,16 @@ void FUN_004f9170(float* p_min, float* p_v);
 void FUN_004f91b0(float* p_max, float* p_v);
 
 // FUNCTION: LEGORACERS2 0x4f90e0
-int FUN_004f90e0(int p_n)
+int FUN_004f90e0(int p_mask)
 {
 	int bit = -1;
 	int i = 0;
 	do {
-		if (p_n == 1) {
+		if (p_mask == 1) {
 			bit = i;
 		}
 		i++;
-		p_n >>= 1;
+		p_mask >>= 1;
 	} while (i < 0x20);
 	return bit;
 }
@@ -71,30 +71,30 @@ void scShape::Reset()
 }
 
 // FUNCTION: LEGORACERS2 0x4f9170
-void FUN_004f9170(float* p_min, float* p_v)
+void FUN_004f9170(float* p_min, float* p_point)
 {
-	if (p_v[0] < p_min[0]) {
-		p_min[0] = p_v[0];
+	if (p_point[0] < p_min[0]) {
+		p_min[0] = p_point[0];
 	}
-	if (p_v[1] < p_min[1]) {
-		p_min[1] = p_v[1];
+	if (p_point[1] < p_min[1]) {
+		p_min[1] = p_point[1];
 	}
-	if (p_v[2] < p_min[2]) {
-		p_min[2] = p_v[2];
+	if (p_point[2] < p_min[2]) {
+		p_min[2] = p_point[2];
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4f91b0
-void FUN_004f91b0(float* p_max, float* p_v)
+void FUN_004f91b0(float* p_max, float* p_point)
 {
-	if (p_v[0] > p_max[0]) {
-		p_max[0] = p_v[0];
+	if (p_point[0] > p_max[0]) {
+		p_max[0] = p_point[0];
 	}
-	if (p_v[1] > p_max[1]) {
-		p_max[1] = p_v[1];
+	if (p_point[1] > p_max[1]) {
+		p_max[1] = p_point[1];
 	}
-	if (p_v[2] > p_max[2]) {
-		p_max[2] = p_v[2];
+	if (p_point[2] > p_max[2]) {
+		p_max[2] = p_point[2];
 	}
 }
 
@@ -109,19 +109,19 @@ Vector* scShape::FUN_004f91f0(Vector* p_out)
 	int i;
 
 	for (i = 0; i < m_unk0x10; i++) {
-		float* s = (float*) ((char*) m_unk0x08 + i * 0x14);
-		Vector v;
-		v.FUN_inline_Set(s[0] - s[3], s[1] - s[3], s[2] - s[3]);
-		FUN_004f9170((float*) &min, (float*) &v);
+		float* sphere = (float*) ((char*) m_unk0x08 + i * 0x14);
+		Vector extent;
+		extent.FUN_inline_Set(sphere[0] - sphere[3], sphere[1] - sphere[3], sphere[2] - sphere[3]);
+		FUN_004f9170((float*) &min, (float*) &extent);
 	}
 	for (i = 0; i < m_unk0x14; i++) {
 		FUN_004f9170((float*) &min, (float*) m_unk0x0c[i].FUN_00506a30(&corner));
 	}
 	scAABBtree* hull = m_unk0x00;
 	if (hull) {
-		Vector v = hull->m_unk0x18;
-		v -= hull->m_unk0x24;
-		corner = v;
+		Vector extent = hull->m_unk0x18;
+		extent -= hull->m_unk0x24;
+		corner = extent;
 		FUN_004f9170((float*) &min, (float*) &corner);
 	}
 	if (m_unk0x04) {
@@ -143,19 +143,19 @@ Vector* scShape::FUN_004f9340(Vector* p_out)
 
 	for (i = 0; i < m_unk0x10; i++) {
 		sUnk0x14* sph = &m_unk0x08[i]; // match-only: numbering device for operand order
-		float* s = (float*) sph;
-		Vector v;
-		v.FUN_inline_Set(s[0] + s[3], s[1] + s[3], s[2] + s[3]);
-		FUN_004f91b0((float*) &max, (float*) &v);
+		float* sphere = (float*) sph;
+		Vector extent;
+		extent.FUN_inline_Set(sphere[0] + sphere[3], sphere[1] + sphere[3], sphere[2] + sphere[3]);
+		FUN_004f91b0((float*) &max, (float*) &extent);
 	}
 	for (i = 0; i < m_unk0x14; i++) {
 		FUN_004f91b0((float*) &max, (float*) m_unk0x0c[i].FUN_00506b90(&corner));
 	}
 	scAABBtree* hull = m_unk0x00;
 	if (hull) {
-		Vector v = hull->m_unk0x18;
-		v += hull->m_unk0x24;
-		corner = v;
+		Vector extent = hull->m_unk0x18;
+		extent += hull->m_unk0x24;
+		corner = extent;
 		FUN_004f91b0((float*) &max, (float*) &corner);
 	}
 	if (m_unk0x04) {
@@ -264,9 +264,9 @@ int scShape::FUN_004f96a0(scShape* p_other)
 	int result = 0;
 
 	if (p_other->m_unk0x10) {
-		sUnk0x14* s = p_other->m_unk0x08;
-		sUnk0x14* end = s + p_other->m_unk0x10;
-		if (s != end) {
+		sUnk0x14* sphere = p_other->m_unk0x08;
+		sUnk0x14* end = sphere + p_other->m_unk0x10;
+		if (sphere != end) {
 			scSphere local;
 			scSphere* dst = &local;
 			do {
@@ -274,26 +274,26 @@ int scShape::FUN_004f96a0(scShape* p_other)
 				__asm {
 					mov ecx, 5
 					mov edi, dst
-					mov esi, s
+					mov esi, sphere
 					rep movsd
 				}
 				local.Transform(&pCollisionManager->m_rel);
 				if (FUN_004f97f0(&local)) {
 					result = 1;
 				}
-				s++;
-			} while (s != end);
+				sphere++;
+			} while (sphere != end);
 		}
 	}
 
 	if (p_other->m_unk0x14) {
 		scOBox local;
-		scOBox* b = p_other->m_unk0x0c;
-		scOBox* end = b + p_other->m_unk0x14;
-		if (b != end) {
+		scOBox* box = p_other->m_unk0x0c;
+		scOBox* end = box + p_other->m_unk0x14;
+		if (box != end) {
 			do {
 				cUnk0x4f50e0* rel = &pCollisionManager->m_rel;
-				local = *b;
+				local = *box;
 				local.m_centre.FUN_004a4e00(rel->m_rot);
 				local.m_centre.m_x += rel->m_pos.m_x;
 				local.m_centre.m_y += rel->m_pos.m_y;
@@ -304,8 +304,8 @@ int scShape::FUN_004f96a0(scShape* p_other)
 				if (FUN_004f9d50(&local)) {
 					result = 1;
 				}
-				b++;
-			} while (b != end);
+				box++;
+			} while (box != end);
 		}
 	}
 
@@ -455,11 +455,11 @@ void scColl::RemoveSpuriousCollisions(sContact* p_contacts, int& p_count)
 	int i = 0;
 	while (i < p_count) {
 		if (p_contacts[i].m_unk0x4a & 1) {
-			const Vector& a = p_contacts[i].m_unk0x0c;
+			const Vector& normal = p_contacts[i].m_unk0x0c;
 			int n = p_count;
 			for (int j = 0; j < n; j++) {
 				if (!(p_contacts[j].m_unk0x4a & 1)) {
-					float dot = FUN_inline_NormalDot(a, p_contacts[j].m_unk0x0c);
+					float dot = FUN_inline_NormalDot(normal, p_contacts[j].m_unk0x0c);
 					if (dot < 0.0f) {
 						for (int k = i; k < p_count - 1; k++) {
 							p_contacts[k] = p_contacts[k + 1];
@@ -591,14 +591,14 @@ int scShape::RayIntersect(Vector* p_start, Vector* p_dir, sUnk0x4d81b0* p_out)
 	}
 
 	if (m_unk0x00 || m_unk0x04) {
-		int r;
+		int childHit;
 		if (m_unk0x00) {
-			r = m_unk0x00->RayIntersect(p_start, p_dir, (sUnk0x50b380*) p_out);
+			childHit = m_unk0x00->RayIntersect(p_start, p_dir, (sUnk0x50b380*) p_out);
 		}
 		else {
-			r = m_unk0x04->RayIntersect((float*) p_start, (float*) p_dir, (sRayHit*) p_out);
+			childHit = m_unk0x04->RayIntersect((float*) p_start, (float*) p_dir, (sRayHit*) p_out);
 		}
-		if (r) {
+		if (childHit) {
 			return 1;
 		}
 	}

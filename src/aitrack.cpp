@@ -235,23 +235,23 @@ int cKillBox::VTable0x18(float p_time)
 // FUNCTION: LEGORACERS2 0x4b53a0
 int cKillBox::PointInBox(float* p_pos)
 {
-	Vector d = *(Vector*) p_pos;
-	d.m_x -= m_pos.m_x;
-	d.m_y -= m_pos.m_y;
-	d.m_z -= m_pos.m_z;
-	if (d.m_x < 0.0f) {
-		d.m_x = -d.m_x;
+	Vector offset = *(Vector*) p_pos;
+	offset.m_x -= m_pos.m_x;
+	offset.m_y -= m_pos.m_y;
+	offset.m_z -= m_pos.m_z;
+	if (offset.m_x < 0.0f) {
+		offset.m_x = -offset.m_x;
 	}
 
-	if (d.m_y < 0.0f) {
-		d.m_y = -d.m_y;
+	if (offset.m_y < 0.0f) {
+		offset.m_y = -offset.m_y;
 	}
 
-	if (d.m_z < 0.0f) {
-		d.m_z = -d.m_z;
+	if (offset.m_z < 0.0f) {
+		offset.m_z = -offset.m_z;
 	}
 
-	if (d.m_x < m_halfSize.m_x && d.m_y < m_halfSize.m_y && d.m_z < m_halfSize.m_z) {
+	if (offset.m_x < m_halfSize.m_x && offset.m_y < m_halfSize.m_y && offset.m_z < m_halfSize.m_z) {
 		return 1;
 	}
 
@@ -349,12 +349,12 @@ int cKillSphereSupervisor::TestPosition(float* p_pos)
 	int found = 0;
 	int i;
 	for (i = 0; i < 0x40 && !found; i++) {
-		cKillSphere* s = m_spheres[i];
-		if (s) {
-			Vector d = *(Vector*) p_pos;
-			d -= s->m_pos;
-			float distSq = d.FUN_inline_LengthSqZyx();
-			if (distSq < s->m_radiusSq) {
+		cKillSphere* sphere = m_spheres[i];
+		if (sphere) {
+			Vector offset = *(Vector*) p_pos;
+			offset -= sphere->m_pos;
+			float distSq = offset.FUN_inline_LengthSqZyx();
+			if (distSq < sphere->m_radiusSq) {
 				found = 1;
 			}
 		}
@@ -687,18 +687,18 @@ void cAISupervisor::ChangeRegisteredObject(int p_car, int p_newCar)
 // FUNCTION: LEGORACERS2 0x4b61f0
 sAIAgent* cAISupervisor::GetAIObject(int p_car)
 {
-	sAIAgent* r = 0;
+	sAIAgent* result = 0;
 	int i = 0;
 	sAIAgent** agent = m_agents;
 	for (; i < 0x20; i++, agent++) {
-		sAIAgent* a = *agent;
-		if (a && (int) a->m_car == p_car) {
-			r = m_agents[i];
+		sAIAgent* candidate = *agent;
+		if (candidate && (int) candidate->m_car == p_car) {
+			result = m_agents[i];
 			break;
 		}
 	}
 
-	return r;
+	return result;
 }
 
 // Squared length with the original's grouping (z*z + y*y) + x*x.
@@ -1014,36 +1014,36 @@ void cAISupervisor::FindWhereIAm(cAISection** p_section, int* p_quad, float* p_p
 }
 
 // FUNCTION: LEGORACERS2 0x4b6a60
-int cAISupervisor::IsPointInFront(cAISection* p_a, int p_quadA, cAISection* p_b, int p_quadB, int p_unused, int p_flag)
+int cAISupervisor::IsPointInFront(cAISection* p_fromSection, int p_quadA, cAISection* p_toSection, int p_quadB, int p_unused, int p_flag)
 {
 	if (m_count <= 2) {
 		return 1;
 	}
 
-	if (p_a == p_b) {
+	if (p_fromSection == p_toSection) {
 		return p_quadB >= p_quadA;
 	}
 
 	int relation = -1;
-	int* p = p_a->m_next;
+	int* link = p_fromSection->m_next;
 	int i = 8;
 	do {
-		if (*p == p_b->m_index) {
+		if (*link == p_toSection->m_index) {
 			relation = 0;
 		}
 
-		p++;
+		link++;
 		i--;
 	} while (i != 0);
 
-	p = p_a->m_prev;
+	link = p_fromSection->m_prev;
 	i = 8;
 	do {
-		if (*p == p_b->m_index) {
+		if (*link == p_toSection->m_index) {
 			relation = 1;
 		}
 
-		p++;
+		link++;
 		i--;
 	} while (i != 0);
 
@@ -1051,8 +1051,8 @@ int cAISupervisor::IsPointInFront(cAISection* p_a, int p_quadA, cAISection* p_b,
 		return relation == 0;
 	}
 
-	int forward = RecurseIPIFForward(p_a, p_b, 0);
-	int backward = RecurseIPIFBackward(p_a, p_b, 0);
+	int forward = RecurseIPIFForward(p_fromSection, p_toSection, 0);
+	int backward = RecurseIPIFBackward(p_fromSection, p_toSection, 0);
 	if (forward == 9 && backward == 9) {
 		return p_flag == 0;
 	}
@@ -1175,9 +1175,9 @@ void cAIObject::PerceiveEnvironment()
 		cUnk0x54* body = object->m_unk0x54;
 		if (body && (unsigned char) (object->m_flags >> 13) != 1 && object->m_unk0x48 && body != carBody &&
 			(cUnk0x54*) body->VTable0x28() != carBody) {
-			Vector d = *body->GetPos();
-			d -= carPos;
-			float distSq = d.FUN_inline_LengthSqZyx();
+			Vector offset = *body->GetPos();
+			offset -= carPos;
+			float distSq = offset.FUN_inline_LengthSqZyx();
 			if (distSq <= m_radiusSq) {
 				entry->m_body = body;
 				entry->m_dist = (float) sqrt(distSq);
@@ -1204,17 +1204,17 @@ void cAIObject::PerceiveEnvironment()
 
 	int count = m_nearCount;
 	if (count > 0) {
-		sAINear* e = m_near;
+		sAINear* nearCar = m_near;
 		do {
-			cUnk0x54* body = e->m_body;
-			Vector d = *body->GetPos();
-			d -= carPos;
-			if (d.m_x == 0.0f && d.m_z == 0.0f) {
-				e->m_dot = 0.0f;
+			cUnk0x54* body = nearCar->m_body;
+			Vector offset = *body->GetPos();
+			offset -= carPos;
+			if (offset.m_x == 0.0f && offset.m_z == 0.0f) {
+				nearCar->m_dot = 0.0f;
 			}
 			else {
-				float dot = (d.m_y * forward.m_y + d.m_z * forward.m_z) + d.m_x * forward.m_x;
-				float length = (float) sqrt(d.FUN_inline_LengthSqZyx());
+				float dot = (offset.m_y * forward.m_y + offset.m_z * forward.m_z) + offset.m_x * forward.m_x;
+				float length = (float) sqrt(offset.FUN_inline_LengthSqZyx());
 				dot = dot / length;
 				if (dot > 1.0f) {
 					dot = 1.0f;
@@ -1223,10 +1223,10 @@ void cAIObject::PerceiveEnvironment()
 					dot = -1.0f;
 				}
 
-				e->m_dot = dot;
+				nearCar->m_dot = dot;
 			}
 
-			e++;
+			nearCar++;
 			count--;
 		} while (count != 0);
 	}
@@ -1238,12 +1238,12 @@ float cAIObject::ApproxCollisionPredict(Vector* p_target, float p_radius)
 	float rhalf = p_radius * 0.5f;
 	float chalf = m_car->cObject::m_unk0x50 * 0.5f;
 	float radius = rhalf + chalf;
-	Vector d = *p_target;
+	Vector offset = *p_target;
 	Vector* pos = m_car->GetPos();
-	d.m_x = d.m_x - pos->m_x;
-	d.m_y = d.m_y - pos->m_y;
-	d.m_z = d.m_z - pos->m_z;
-	if (d.m_x == 0.0f && d.m_z == 0.0f) {
+	offset.m_x = offset.m_x - pos->m_x;
+	offset.m_y = offset.m_y - pos->m_y;
+	offset.m_z = offset.m_z - pos->m_z;
+	if (offset.m_x == 0.0f && offset.m_z == 0.0f) {
 		return 255.0f;
 	}
 
@@ -1252,8 +1252,8 @@ float cAIObject::ApproxCollisionPredict(Vector* p_target, float p_radius)
 		return 255.0f;
 	}
 
-	float dot = velocity.m_y * d.m_y + velocity.m_z * d.m_z + velocity.m_x * d.m_x;
-	float length = d.FUN_004a4c80();
+	float dot = velocity.m_y * offset.m_y + velocity.m_z * offset.m_z + velocity.m_x * offset.m_x;
+	float length = offset.FUN_004a4c80();
 	if (dot < 0.0f) {
 		return 255.0f;
 	}
@@ -1271,12 +1271,12 @@ int cAIObject::FindQuadrant(Vector* p_pos, Vector* p_dir, Vector* p_axis)
 {
 	float angle = c_pi * g_unk0x530c58;
 	angle *= g_aiTurnDegrees;
-	Vector v = *p_pos;
-	v.FUN_004a4c80();
+	Vector direction = *p_pos;
+	direction.FUN_004a4c80();
 	Vector left;
 	Vector right;
-	right = v;
-	left = v;
+	right = direction;
+	left = direction;
 	RotVectorAroundAnAxis(&left, p_axis, angle, 0);
 	RotVectorAroundAnAxis(&right, p_axis, -angle, 0);
 	float dotLeft = left.m_z * p_dir->m_z + left.m_y * p_dir->m_y + left.m_x * p_dir->m_x;

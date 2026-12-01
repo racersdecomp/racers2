@@ -494,8 +494,8 @@ cTerrain2::~cTerrain2()
 // FUNCTION: LEGORACERS2 0x4c9260
 void cTerrain2::CalcSurfaceNormal(Vector* p_out, unsigned int p_x, int p_y)
 {
-	sTerrainPoint* p = m_points + (m_width * p_y + p_x);
-	unsigned int centre = p->m_height;
+	sTerrainPoint* point = m_points + (m_width * p_y + p_x);
+	unsigned int centre = point->m_height;
 	unsigned int left;
 	unsigned int up;
 	unsigned int right;
@@ -504,21 +504,21 @@ void cTerrain2::CalcSurfaceNormal(Vector* p_out, unsigned int p_x, int p_y)
 		left = centre;
 	}
 	else {
-		left = p[-1].m_height;
+		left = point[-1].m_height;
 	}
 
 	if (p_y == 0) {
 		up = centre;
 	}
 	else {
-		up = p[-m_height].m_height;
+		up = point[-m_height].m_height;
 	}
 
 	if (p_x == m_width - 1) {
 		right = centre;
 	}
 	else {
-		right = p[1].m_height;
+		right = point[1].m_height;
 	}
 
 	// Its own `down` local (not centre reassigned), like left / up / right: the extra range is what puts p_y in
@@ -528,7 +528,7 @@ void cTerrain2::CalcSurfaceNormal(Vector* p_out, unsigned int p_x, int p_y)
 		down = centre;
 	}
 	else {
-		down = p[m_height].m_height;
+		down = point[m_height].m_height;
 	}
 
 	int dz = down - up;
@@ -1057,13 +1057,13 @@ void cTerrain2::CreateMip4Accels(cFile* p_file)
 }
 
 // FUNCTION: LEGORACERS2 0x4ca630
-void cTerrain2::GetVertexPos(int p_x, int p_y, unsigned short p_h, Vector* p_out)
+void cTerrain2::GetVertexPos(int p_x, int p_y, unsigned short p_height, Vector* p_out)
 {
 	p_out->m_x = (float) (p_x - (m_width >> 1));
 	p_out->m_z = (float) (p_y - (m_height >> 1));
-	p_out->m_y = (float) p_h;
+	p_out->m_y = (float) p_height;
 	p_out->m_x = m_scaleX * p_out->m_x;
-	p_out->m_y = (float) p_h * m_scaleY;
+	p_out->m_y = (float) p_height * m_scaleY;
 	p_out->m_z = m_scaleZ * p_out->m_z;
 }
 
@@ -1082,24 +1082,24 @@ void cTerrain2::CreateMipLevels()
 			m_unk0x1d4 = level + 1;
 		}
 
-		int w = (prev->m_width - 1) / 2 + 1;
-		int h = (prev->m_height - 1) / 2 + 1;
+		int mipWidth = (prev->m_width - 1) / 2 + 1;
+		int mipHeight = (prev->m_height - 1) / 2 + 1;
 		cMemorySystem* mm = cMemorySystem::GetMemorySys();
-		sTerrainPoint* data = (sTerrainPoint*) mm->GetMemory(h * w * m_tileCount * 8, "MipX sHMapPoint Data");
+		sTerrainPoint* data = (sTerrainPoint*) mm->GetMemory(mipHeight * mipWidth * m_tileCount * 8, "MipX sHMapPoint Data");
 		sTerrainTile* tile = m_tiles;
-		for (int t = 0; t < m_tileCount; t++, tile++) {
+		for (int tileIndex = 0; tileIndex < m_tileCount; tileIndex++, tile++) {
 			sMapGrid* mip = &tile->m_mip[level];
-			mip->m_data = &data[t * h * w];
+			mip->m_data = &data[tileIndex * mipHeight * mipWidth];
 			sMapGrid* src = &tile->m_mip[level - 1];
-			mip->m_width = (short) w;
-			mip->m_height = (short) h;
+			mip->m_width = (short) mipWidth;
+			mip->m_height = (short) mipHeight;
 			mip->m_edges = 0;
-			for (int k = 0; k < 4; k++) {
-				(&mip->m_unk0x14)[k] = 0;
-				(&mip->m_unk0x0c)[k] = 0;
+			for (int edge = 0; edge < 4; edge++) {
+				(&mip->m_unk0x14)[edge] = 0;
+				(&mip->m_unk0x0c)[edge] = 0;
 			}
-			for (int x = 0; x < w; x++) {
-				for (int y = 0; y < h; y++) {
+			for (int x = 0; x < mipWidth; x++) {
+				for (int y = 0; y < mipHeight; y++) {
 					CreateMipVertex(mip, src, x, y);
 				}
 			}
@@ -1214,10 +1214,10 @@ void FUN_004cace0(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights
 	int sum2 = 0;
 	int sum3 = 0;
 	int sum4 = 0;
-	int n0 = 0;
-	int n1 = 0;
-	int n2 = 0;
-	int n3 = 0;
+	int weighted0 = 0;
+	int weighted1 = 0;
+	int weighted2 = 0;
+	int weighted3 = 0;
 
 	for (int i = 0; i < p_count; i++) {
 		int weight = p_weights[i];
@@ -1227,20 +1227,20 @@ void FUN_004cace0(sTerrainPoint* p_out, sTerrainPoint** p_points, int* p_weights
 		sum2 += pt->m_unk0x02 * weight;
 		sum3 += pt->m_unk0x03 * weight;
 		sum4 += pt->m_unk0x04 * weight;
-		n0 += pt->m_bits.m_n0 * weight;
-		n1 += pt->m_bits.m_n1 * weight;
-		n2 += pt->m_bits.m_n2 * weight;
-		n3 += pt->m_bits.m_n3 * weight;
+		weighted0 += pt->m_bits.m_n0 * weight;
+		weighted1 += pt->m_bits.m_n1 * weight;
+		weighted2 += pt->m_bits.m_n2 * weight;
+		weighted3 += pt->m_bits.m_n3 * weight;
 	}
 
 	p_out->m_height = (unsigned short) (sumHeight / total);
 	p_out->m_unk0x02 = (char) (sum2 / total);
 	p_out->m_unk0x03 = (char) (sum3 / total);
 	p_out->m_unk0x04 = (char) (sum4 / total);
-	p_out->m_bits.m_n0 = n0 / total;
-	p_out->m_bits.m_n1 = n1 / total;
-	p_out->m_bits.m_n2 = n2 / total;
-	p_out->m_bits.m_n3 = n3 / total;
+	p_out->m_bits.m_n0 = weighted0 / total;
+	p_out->m_bits.m_n1 = weighted1 / total;
+	p_out->m_bits.m_n2 = weighted2 / total;
+	p_out->m_bits.m_n3 = weighted3 / total;
 	p_out->m_flags = (p_points[p_centre]->m_flags ^ p_out->m_flags) & 0x7f ^ p_points[p_centre]->m_flags;
 }
 
@@ -1662,15 +1662,15 @@ void cTerrain2::GetSurfaceProps(cTGABitmap* p_image, int p_index, int p_value)
 {
 	int tilesX = m_tilesX;
 	int width = p_image->m_width;
-	int w = (width - 1) / tilesX;
-	int h = (p_image->m_height - 1) / m_tilesY;
+	int cellWidth = (width - 1) / tilesX;
+	int cellHeight = (p_image->m_height - 1) / m_tilesY;
 	int col = p_index % tilesX;
 	int row = p_index / tilesX;
 	// Level(0): its `m_unk0x0d == 1` test is the original's dead `cmp cl,1` (b103).
-	unsigned char* dst = p_image->FUN_inline_Level(0) + p_image->m_width * col * h + row * w;
-	for (int y = 0; y < h; y++) {
-		if (w > 0) {
-			memset(dst, p_value, w);
+	unsigned char* dst = p_image->FUN_inline_Level(0) + p_image->m_width * col * cellHeight + row * cellWidth;
+	for (int y = 0; y < cellHeight; y++) {
+		if (cellWidth > 0) {
+			memset(dst, p_value, cellWidth);
 		}
 		dst += p_image->m_width;
 	}
@@ -1789,10 +1789,10 @@ void cTerrain2::GetTerrainHoles()
 		}
 	}
 	else {
-		int w = m_width;
-		int xScale = (w - 1) / image.m_width;
-		int h = m_height;
-		int yScale = (h - 1) / image.m_height;
+		int gridWidth = m_width;
+		int xScale = (gridWidth - 1) / image.m_width;
+		int gridHeight = m_height;
+		int yScale = (gridHeight - 1) / image.m_height;
 		if (xScale == 8) {
 			m_unk0x1d8 = 3;
 		}
@@ -1804,10 +1804,10 @@ void cTerrain2::GetTerrainHoles()
 		}
 
 		int x = 0;
-		if (w > 0) {
+		if (gridWidth > 0) {
 			do {
 				int y = 0;
-				if (h > 0) {
+				if (gridHeight > 0) {
 					do {
 						sTerrainPoint* point = &m_points[m_width * y + x];
 						if (x == 0 || y == 0) {
@@ -1822,9 +1822,9 @@ void cTerrain2::GetTerrainHoles()
 							}
 						}
 
-						h = m_height;
+						gridHeight = m_height;
 						y++;
-					} while (y < h);
+					} while (y < gridHeight);
 				}
 
 				x++;

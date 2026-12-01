@@ -378,8 +378,8 @@ cCarBuilderManager::cCarBuilderManager() : m_unk0x00(0), m_player(-1), m_state(-
 	for (int j = 0; j < 4; j++) {
 		m_texts[j] = 0;
 	}
-	for (int k = 4; k < 6; k++) {
-		m_texts[k] = 0;
+	for (int text = 4; text < 6; text++) {
+		m_texts[text] = 0;
 	}
 }
 
@@ -539,14 +539,14 @@ void cCarBuilderManager::FUN_00467eb0()
 // FUNCTION: LEGORACERS2 0x467f50
 void cCarBuilderManager::DestroyPreBuiltCars()
 {
-	int n = m_countA + m_countB;
-	if (n > 0) {
-		void** p = &m_list[n];
+	int remaining = m_countA + m_countB;
+	if (remaining > 0) {
+		void** entry = &m_list[remaining];
 		do {
-			p--;
-			n--;
-			*p = 0;
-		} while (n);
+			entry--;
+			remaining--;
+			*entry = 0;
+		} while (remaining);
 	}
 	m_countA = 0;
 	m_countB = 0;
@@ -1408,48 +1408,48 @@ done:
 void cCarBuilderManager::DisableMenuItems()
 {
 	int level = m_object->m_unk0x68;
-	int a = 0;
-	int b = 0;
-	int c = 0;
+	int atFirstLevel = 0;
+	int advancedEnabled = 0;
+	int atEarlyLevel = 0;
 	if (level == 0) {
-		a = 1;
+		atFirstLevel = 1;
 	}
 	else if ((level > 0) && (level < 0x14)) {
-		c = 1;
+		atEarlyLevel = 1;
 	}
 	int i = 0;
 	do {
-		int v = a;
+		int enabled = atFirstLevel;
 		if (i != 0) {
-			v = c;
+			enabled = atEarlyLevel;
 		}
-		m_menuB.SetItemEnabled(2, i, v, 0);
+		m_menuB.SetItemEnabled(2, i, enabled, 0);
 		i++;
 	} while (i < 6);
-	if (a) {
+	if (atFirstLevel) {
 		m_menuB.SetDefaultSelection(2, 0, 0);
 	}
 	else {
 		m_menuB.SetDefaultSelection(2, 1, 0);
 	}
-	b = 0;
+	advancedEnabled = 0;
 	if (level >= 2) {
-		b = 1;
+		advancedEnabled = 1;
 	}
 	i = 2;
 	do {
 		if (i != 3) {
-			int v;
+			int enabled;
 			if (m_unk0x00 == -1) {
-				v = m_player;
+				enabled = m_player;
 			}
 			else {
-				v = 0;
+				enabled = 0;
 			}
 			if (i == 2) {
-				v = 0;
+				enabled = 0;
 			}
-			m_menuB.SetItemEnabled(i, 999, b, v);
+			m_menuB.SetItemEnabled(i, 999, advancedEnabled, enabled);
 		}
 		i++;
 	} while (i < 9);
@@ -1469,32 +1469,32 @@ void cCarBuilderManager::SetUpMiniFig()
 		m_unk0x27dc = g_unk0x554470->GetMiniFig((cObject**) &m_unk0x27d8);
 	}
 	sCbSliderRect rect = *(sCbSliderRect*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x370);
-	int v0 = rect.m_v0;
-	int v1 = rect.m_v1;
-	int v2 = rect.m_v2;
-	int v3 = rect.m_v3;
+	int head = rect.m_v0;
+	int face = rect.m_v1;
+	int torso = rect.m_v2;
+	int legs = rect.m_v3;
 	char* limits = (char*) g_unk0x554494;
 	int lim0 = *(int*) (limits + 0x458);
 	int lim1 = *(int*) (limits + 0x470);
 	int lim2 = *(int*) (limits + 0x460);
 	int lim3 = *(int*) (limits + 0x468);
-	if (v0 < lim0 - 8 || v0 >= lim0) {
-		v0 = lim0 - 8;
+	if (head < lim0 - 8 || head >= lim0) {
+		head = lim0 - 8;
 	}
-	if (v1 < lim1 - 8 || v1 >= lim1) {
-		v1 = lim1 - 8;
+	if (face < lim1 - 8 || face >= lim1) {
+		face = lim1 - 8;
 	}
-	if (v2 < lim2 - 8 || v2 >= lim2) {
-		v2 = lim2 - 8;
+	if (torso < lim2 - 8 || torso >= lim2) {
+		torso = lim2 - 8;
 	}
-	if (v3 < lim3 - 8 || v3 >= lim3) {
-		v3 = lim3 - 8;
+	if (legs < lim3 - 8 || legs >= lim3) {
+		legs = lim3 - 8;
 	}
-	((cHudSprite*) m_unk0x27d8)->PickHead(v0);
-	((cHudSprite*) m_unk0x27d8)->PickFace(v1);
+	((cHudSprite*) m_unk0x27d8)->PickHead(head);
+	((cHudSprite*) m_unk0x27d8)->PickFace(face);
 	((cHudSprite*) m_unk0x27d8)->PickExpression(0);
-	((cHudSprite*) m_unk0x27d8)->PickTorso(v2, 0);
-	((cHudSprite*) m_unk0x27d8)->PickLegs(v3);
+	((cHudSprite*) m_unk0x27d8)->PickTorso(torso, 0);
+	((cHudSprite*) m_unk0x27d8)->PickLegs(legs);
 	((cHudSprite*) m_unk0x27d8)->ChangeMiniFigMode(4);
 }
 
@@ -1756,9 +1756,9 @@ void cCarBuilderManager::GetDriverPos(Vector* p_out)
 		if ((info[0] == 0xb) && (info[5] != 0)) {
 			sCarBuilderListEntry* entry = (sCarBuilderListEntry*) info[5];
 			sCarBuilderRec* rec = &entry->m_recs[entry->m_index];
-			int a = rec->m_a;
-			int b = rec->m_b;
-			ok = m_object->m_unk0x1a0->FindSeatPosition(a, b, p_out, 1);
+			int brick = rec->m_a;
+			int rotation = rec->m_b;
+			ok = m_object->m_unk0x1a0->FindSeatPosition(brick, rotation, p_out, 1);
 		}
 		else {
 			ok = m_object->GetCurrentChassisSeatPos(p_out, 1);
@@ -1776,9 +1776,9 @@ void cCarBuilderManager::GetDriverPos(Vector* p_out)
 			goto fallback;
 		}
 		sCarBuilderRec* rec = &entry->m_recs[entry->m_index];
-		int a = rec->m_a;
-		int b = rec->m_b;
-		ok = m_object->m_unk0x1a0->FindSeatPosition(a, b, p_out, 1);
+		int brick = rec->m_a;
+		int rotation = rec->m_b;
+		ok = m_object->m_unk0x1a0->FindSeatPosition(brick, rotation, p_out, 1);
 		p_out->m_x = CarDisplayCarPosition.m_x + p_out->m_x;
 		p_out->m_y = CarDisplayCarPosition.m_y + p_out->m_y;
 		p_out->m_z = CarDisplayCarPosition.m_z + p_out->m_z;

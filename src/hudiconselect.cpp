@@ -87,9 +87,9 @@ void cMiniFigSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag,
 	m_cameraHandle = cams->GetCamera3D((cObject**) &m_camera);
 	m_size = g_unk0x56ba58;
 	m_size *= p_scale;
-	float h = m_size.m_y * 0.5f;
+	float halfHeight = m_size.m_y * 0.5f;
 	m_pos = *p_pos;
-	m_pos.m_y = h + m_pos.m_y;
+	m_pos.m_y = halfHeight + m_pos.m_y;
 	if (p_build) {
 		SetUpLights();
 	}
@@ -99,10 +99,10 @@ void cMiniFigSelect::Begin(int p_id, sHudVec2* p_pos, float p_scale, int p_flag,
 	m_sprite->m_unk0x64->m_unk0x58.VTable0x20(&g_unk0x56ba60);
 	if (!m_unk0x48) {
 		VTable0x00();
-		sHudVec2 v = HudMin();
-		v += HudMax();
-		v *= 0.5f;
-		SetUpArrowOverlays((const sVec2*) &v, v.m_x - HudMin().m_x, -1, 1.0f);
+		sHudVec2 centre = HudMin();
+		centre += HudMax();
+		centre *= 0.5f;
+		SetUpArrowOverlays((const sVec2*) &centre, centre.m_x - HudMin().m_x, -1, 1.0f);
 	}
 
 	VTable0x00();
@@ -123,15 +123,15 @@ void cMiniFigSelect::FUN_0042c6b0(int p_index)
 }
 
 // FUNCTION: LEGORACERS2 0x42c6d0
-int cMiniFigSelect::VTable0x10(int* p_out, sEdgeControlData* p_a)
+int cMiniFigSelect::VTable0x10(int* p_out, sEdgeControlData* p_input)
 {
 	*p_out = -1;
 	if (!m_unk0x48) {
-		int step = UpdateArrows(p_a, 1);
+		int step = UpdateArrows(p_input, 1);
 		if (step) {
 			int cur = m_current;
 			int start = cur;
-			sHudIconEntry* e;
+			sHudIconEntry* entry;
 			do {
 				m_current = cur + step;
 				cur = m_current;
@@ -152,8 +152,8 @@ int cMiniFigSelect::VTable0x10(int* p_out, sEdgeControlData* p_a)
 					}
 				}
 				cur = m_current;
-				e = &m_entries[cur];
-			} while ((e->m_unk0x00 < 0 || e->m_unk0x04 < 0 || e->m_unk0x08 < 0 || e->m_unk0x0c < 0) && cur != start);
+				entry = &m_entries[cur];
+			} while ((entry->m_unk0x00 < 0 || entry->m_unk0x04 < 0 || entry->m_unk0x08 < 0 || entry->m_unk0x0c < 0) && cur != start);
 
 			if (m_current != start) {
 				FUN_0042c810(m_current);
@@ -199,12 +199,12 @@ void cMiniFigSelect::FUN_0042c810(int p_index)
 // FUNCTION: LEGORACERS2 0x42c880
 void cMiniFigSelect::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 {
-	float* p_a = (float*) p_min;
-	float* p_b = (float*) p_max;
+	float* min = (float*) p_min;
+	float* max = (float*) p_max;
 	cMenuItem::VTable0x14(p_min, p_max);
-	sHudVec2 size = *(sHudVec2*) p_b;
-	size.m_x = size.m_x - p_a[0];
-	size.m_y = size.m_y - p_a[1];
+	sHudVec2 size = *(sHudVec2*) max;
+	size.m_x = size.m_x - min[0];
+	size.m_y = size.m_y - min[1];
 	if (size.m_x > m_size.m_x) {
 		size.m_x = m_size.m_x;
 	}
@@ -310,13 +310,13 @@ void cMiniFigSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
 	if (m_camera) {
 		if (p_size->m_x >= 0.01f && p_size->m_y >= 0.01f) {
 			{
-				sHudVec2 v = *p_size;
-				v *= -0.5f;
-				v += *p_pos;
-				float w = (float) gpDisplayChars->m_width;
-				float h = (float) gpDisplayChars->m_height;
-				m_camera->SetDimensions(sHudRect(FUN_inline_FloatToInt(v.m_x * w), FUN_inline_FloatToInt(v.m_y * h),
-					FUN_inline_FloatToInt(w * p_size->m_x), FUN_inline_FloatToInt(h * p_size->m_y)));
+				sHudVec2 corner = *p_size;
+				corner *= -0.5f;
+				corner += *p_pos;
+				float screenWidth = (float) gpDisplayChars->m_width;
+				float screenHeight = (float) gpDisplayChars->m_height;
+				m_camera->SetDimensions(sHudRect(FUN_inline_FloatToInt(corner.m_x * screenWidth), FUN_inline_FloatToInt(corner.m_y * screenHeight),
+					FUN_inline_FloatToInt(screenWidth * p_size->m_x), FUN_inline_FloatToInt(screenHeight * p_size->m_y)));
 			}
 			float fov = g_unk0x53066c;
 			m_camera->m_unk0x1a4 = fov;
@@ -324,10 +324,10 @@ void cMiniFigSelect::SetUpViewPort(sHudVec2* p_pos, sHudVec2* p_size)
 			target = g_unk0x56ba48;
 			// match-only: x is summed from the globals (not from target) and y/z go through a pointer;
 			// the plain `target += offset` reloads x from target and orders y/z the other way (fpu1).
-			sHudVec3* t = &target;
-			t->m_x = g_unk0x56ba70.m_x + g_unk0x56ba48.m_x;
-			t->m_y += g_unk0x56ba70.m_y;
-			t->m_z += g_unk0x56ba70.m_z;
+			sHudVec3* targetPtr = &target;
+			targetPtr->m_x = g_unk0x56ba70.m_x + g_unk0x56ba48.m_x;
+			targetPtr->m_y += g_unk0x56ba70.m_y;
+			targetPtr->m_z += g_unk0x56ba70.m_z;
 			eye = g_unk0x56ba48;
 			{
 				sHudVec3 up;

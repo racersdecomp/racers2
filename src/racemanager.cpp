@@ -991,10 +991,10 @@ void cRaceManager::EndRace(int p_flag)
 
 	cCredits* list = g_unk0x5543f8.m_unk0xd8;
 	if (list != 0 && list->m_active != 0) {
-		cTextString** p = list->m_items;
-		int k;
-		for (k = 0; k < list->m_count; p++, k++) {
-			(*p)->Free();
+		cTextString** text = list->m_items;
+		int index;
+		for (index = 0; index < list->m_count; text++, index++) {
+			(*text)->Free();
 		}
 
 		list->m_active = 0;
@@ -1035,21 +1035,21 @@ void cRaceManager::RestartRace(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x40e870
-void cRaceManager::NextRace(int p_a, int p_b, int p_c)
+void cRaceManager::NextRace(int p_world, int p_race, int p_c)
 {
 	if (p_c != -1) {
 		gpRaceData->m_unk0x14 = p_c;
 	}
 
-	if (p_a == gpRaceData->m_unk0x0c && p_b == gpRaceData->m_unk0x10) {
+	if (p_world == gpRaceData->m_unk0x0c && p_race == gpRaceData->m_unk0x10) {
 		RestartRace(0);
 		return;
 	}
 
 	EndRace(1);
-	gpRaceData->m_unk0x0c = p_a;
-	gpRaceData->m_unk0x10 = p_b;
-	g_unk0x554458 = p_a;
+	gpRaceData->m_unk0x0c = p_world;
+	gpRaceData->m_unk0x10 = p_race;
+	g_unk0x554458 = p_world;
 	g_unk0x554450 = 2;
 	g_unk0x554454 = 0;
 }
@@ -1066,10 +1066,10 @@ void cRaceManager::QuitRace(int p_a)
 			return;
 		}
 		gpRaceData->m_unk0x08 = 7;
-		int v = gpRaceData->m_unk0x0c;
+		int world = gpRaceData->m_unk0x0c;
 		g_unk0x554450 = 2;
 		g_unk0x554454 = 0;
-		g_unk0x554458 = v;
+		g_unk0x554458 = world;
 		return;
 	}
 	g_unk0x554450 = 2;
@@ -1077,15 +1077,15 @@ void cRaceManager::QuitRace(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x40e970
-void cRaceManager::QuitRaceToBonus(int p_a)
+void cRaceManager::QuitRaceToBonus(int p_bonus)
 {
 	EndRace(1);
-	gpRaceData->m_unk0x10 = p_a + 1;
+	gpRaceData->m_unk0x10 = p_bonus + 1;
 	gpRaceData->m_unk0x08 = 4;
-	int v = gpRaceData->m_unk0x0c;
+	int world = gpRaceData->m_unk0x0c;
 	g_unk0x554450 = 2;
 	g_unk0x554454 = 0;
-	g_unk0x554458 = v;
+	g_unk0x554458 = world;
 }
 
 // FUNCTION: LEGORACERS2 0x40e9c0
@@ -1148,9 +1148,9 @@ void cRaceManager::StopRacersAndWeapons()
 }
 
 // FUNCTION: LEGORACERS2 0x40eb00
-void cRaceManager::SetCinematicsEnabled(int p_a)
+void cRaceManager::SetCinematicsEnabled(int p_enabled)
 {
-	int on = p_a != 0;
+	int on = p_enabled != 0;
 	cCinematicDirector* cine = cCinematicDirector::Instance();
 	cine->SetViewportState(0, on);
 	if (gpRaceData->m_unk0x00 == 1) {

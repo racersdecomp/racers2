@@ -137,10 +137,10 @@ void cLegoUniqueBlocks::ShutDownUniqueModelBlocks()
 {
 	for (int i = m_count - 1; i >= 0; i--) {
 		sUniqueBrick* brick = &m_bricks[i];
-		for (int v = 3; v >= 0; v--) {
-			cModel* model = FUN_inline_Variants(brick)[v].m_model;
+		for (int variant = 3; variant >= 0; variant--) {
+			cModel* model = FUN_inline_Variants(brick)[variant].m_model;
 			if (model) {
-				if (v == 0) {
+				if (variant == 0) {
 					ModelTracker.DeleteModel(model);
 				}
 				else {
@@ -225,12 +225,12 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 			Vector* normal = vb->VTable0x60();
 			switch (p_rot) {
 			case 3: {
-				float t = pos->m_z;
+				float oldZ = pos->m_z;
 				pos->m_z = pos->m_x;
-				pos->m_x = -t;
-				t = normal->m_z;
+				pos->m_x = -oldZ;
+				oldZ = normal->m_z;
 				normal->m_z = normal->m_x;
-				normal->m_x = -t;
+				normal->m_x = -oldZ;
 				break;
 			}
 			case 2:
@@ -240,12 +240,12 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 				normal->m_z = -normal->m_z;
 				break;
 			case 1: {
-				float t = pos->m_z;
+				float oldZ = pos->m_z;
 				pos->m_z = -pos->m_x;
-				pos->m_x = t;
-				t = normal->m_z;
+				pos->m_x = oldZ;
+				oldZ = normal->m_z;
 				normal->m_z = -normal->m_x;
-				normal->m_x = t;
+				normal->m_x = oldZ;
 				break;
 			}
 			}
@@ -266,9 +266,9 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 				float* uv = vb->VTable0x70(set);
 				switch (p_rot) {
 				case 3: {
-					float t = uv[1];
+					float oldZ = uv[1];
 					uv[1] = uv[0];
-					uv[0] = -t;
+					uv[0] = -oldZ;
 					break;
 				}
 				case 2:
@@ -276,9 +276,9 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 					uv[1] = -uv[1];
 					break;
 				case 1: {
-					float t = uv[1];
+					float oldZ = uv[1];
 					uv[1] = -uv[0];
-					uv[0] = t;
+					uv[0] = oldZ;
 					break;
 				}
 				}
@@ -292,12 +292,12 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 	Vector max = FUN_inline_Variants(p_brick)[0].m_max;
 	switch (p_rot) {
 	case 3: {
-		float t = min.m_z;
+		float oldZ = min.m_z;
 		min.m_z = min.m_x;
-		min.m_x = -t;
-		t = max.m_z;
+		min.m_x = -oldZ;
+		oldZ = max.m_z;
 		max.m_z = max.m_x;
-		max.m_x = -t;
+		max.m_x = -oldZ;
 		break;
 	}
 	case 2:
@@ -307,12 +307,12 @@ void cLegoUniqueBlocks::RotateUniqueModel(sUniqueBrick* p_brick, int p_rot)
 		max.m_z = -max.m_z;
 		break;
 	case 1: {
-		float t = min.m_z;
+		float oldZ = min.m_z;
 		min.m_z = -min.m_x;
-		min.m_x = t;
-		t = max.m_z;
+		min.m_x = oldZ;
+		oldZ = max.m_z;
 		max.m_z = -max.m_x;
-		max.m_x = t;
+		max.m_x = oldZ;
 		break;
 	}
 	}
@@ -349,10 +349,10 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 
 	// Dead in the original too (the result is never read), but the compiler kept the loop.
 	int remainder[2];
-	for (int k = 0; k < 2; k++) {
-		float comp = k == 0 ? size.m_x : size.m_z;
+	for (int axis = 0; axis < 2; axis++) {
+		float comp = axis == 0 ? size.m_x : size.m_z;
 		if ((float) FUN_inline_FloatToInt(comp * invGrid) * m_unk0x58 != comp) {
-			remainder[k] = 0;
+			remainder[axis] = 0;
 		}
 	}
 
@@ -364,37 +364,37 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 
 	int found = 0;
 	Vector base;
-	for (int m = 0; m < meshCount; m++) {
-		cRenderGroup* mesh = &model->m_groups->m_meshes[m];
+	for (int meshIndex = 0; meshIndex < meshCount; meshIndex++) {
+		cRenderGroup* mesh = &model->m_groups->m_meshes[meshIndex];
 		Vector pos;
 		if (UniquePinTypeTextureExists(mesh) && GetPointOnGridFromRenderGroup(mesh, &pos.m_x)) {
 			pos.m_x = pos.m_x - centre.m_x;
 			pos.m_y = pos.m_y - min.m_y;
 			pos.m_z = pos.m_z - centre.m_z;
-			float a = pos.m_x * invGrid;
-			float b = pos.m_y * invHeight;
-			float c = pos.m_z * invGrid;
-			int ia = FUN_inline_FloatToInt(a);
-			int ib = FUN_inline_FloatToInt(b);
-			int ic = FUN_inline_FloatToInt(c);
-			float fa = a - (float) ia;
-			float fb = b - (float) ib;
-			float fc = c - (float) ic;
-			if (fa > 0.0f) {
-				fa = fa - 1.0f;
+			float cellX = pos.m_x * invGrid;
+			float cellY = pos.m_y * invHeight;
+			float cellZ = pos.m_z * invGrid;
+			int indexX = FUN_inline_FloatToInt(cellX);
+			int indexY = FUN_inline_FloatToInt(cellY);
+			int indexZ = FUN_inline_FloatToInt(cellZ);
+			float fracX = cellX - (float) indexX;
+			float fracY = cellY - (float) indexY;
+			float fracZ = cellZ - (float) indexZ;
+			if (fracX > 0.0f) {
+				fracX = fracX - 1.0f;
 			}
-			if (fb > 0.4f) {
-				fb = fb - 1.0f;
+			if (fracY > 0.4f) {
+				fracY = fracY - 1.0f;
 			}
-			if (fb < -0.6f) {
-				fb = fb + 1.0f;
+			if (fracY < -0.6f) {
+				fracY = fracY + 1.0f;
 			}
-			if (fc > 0.0f) {
-				fc = fc - 1.0f;
+			if (fracZ > 0.0f) {
+				fracZ = fracZ - 1.0f;
 			}
-			shift.m_x = fa * m_unk0x58;
-			shift.m_y = fb * m_unk0x5c;
-			shift.m_z = fc * m_unk0x58;
+			shift.m_x = fracX * m_unk0x58;
+			shift.m_y = fracY * m_unk0x5c;
+			shift.m_z = fracZ * m_unk0x58;
 			found = 1;
 			break;
 		}
@@ -411,9 +411,9 @@ void cLegoUniqueBlocks::GridAlignUniqueModel(sUniqueBrick* p_brick, int p_rot)
 	}
 
 	if (p_brick->m_category == 0 && FindSeatPosition(p_brick->m_unk0x84, p_rot, &base, 0)) {
-		float t = (base.m_y - min.m_y) * invHeight;
-		float rounded = (float) FUN_inline_FloatToInt(t + 0.49f);
-		shift.m_y = -((rounded - t) * m_unk0x5c);
+		float height = (base.m_y - min.m_y) * invHeight;
+		float rounded = (float) FUN_inline_FloatToInt(height + 0.49f);
+		shift.m_y = -((rounded - height) * m_unk0x5c);
 	}
 
 	// The snapped box: `lo` is the new minimum corner, `pos` (a new variable, F3) the new maximum corner.
@@ -478,30 +478,30 @@ void cLegoUniqueBlocks::FUN_00405820(sUniqueBrick* p_brick)
 	int meshCount = model->m_groups->m_numMeshes;
 	if (meshCount > 0) {
 		int offset = 0;
-		for (int m = meshCount; m != 0; m--, offset += 0x3c) {
+		for (int remaining = meshCount; remaining != 0; remaining--, offset += 0x3c) {
 			cVertexBufferView* vb = ((cRenderGroup*) ((char*) model->m_groups->m_meshes + offset))->m_unk0x0c;
 			vb->VTable0x04(0, vb->VTable0x30(), 0, 0);
 			vb->VTable0x4c(0);
 			for (int n = vb->VTable0x30(); n > 0; n--) {
 				{
-					Vector* p = vb->VTable0x58();
-					if (p->m_x < min.m_x) {
-						min.m_x = p->m_x;
+					Vector* vertex = vb->VTable0x58();
+					if (vertex->m_x < min.m_x) {
+						min.m_x = vertex->m_x;
 					}
-					if (p->m_x > max.m_x) {
-						max.m_x = p->m_x;
+					if (vertex->m_x > max.m_x) {
+						max.m_x = vertex->m_x;
 					}
-					if (p->m_y < min.m_y) {
-						min.m_y = p->m_y;
+					if (vertex->m_y < min.m_y) {
+						min.m_y = vertex->m_y;
 					}
-					if (p->m_y > max.m_y) {
-						max.m_y = p->m_y;
+					if (vertex->m_y > max.m_y) {
+						max.m_y = vertex->m_y;
 					}
-					if (p->m_z < min.m_z) {
-						min.m_z = p->m_z;
+					if (vertex->m_z < min.m_z) {
+						min.m_z = vertex->m_z;
 					}
-					if (p->m_z > max.m_z) {
-						max.m_z = p->m_z;
+					if (vertex->m_z > max.m_z) {
+						max.m_z = vertex->m_z;
 					}
 					vb->VTable0x50();
 				}
@@ -571,24 +571,24 @@ int cLegoUniqueBlocks::GetPointOnGridFromRenderGroup(cRenderGroup* p_mesh, float
 		vb->VTable0x04(0, n, 0, 0);
 		for (int i = 0; i < n; i++) {
 			vb->VTable0x4c(i);
-			Vector* p = vb->VTable0x58();
-			if (p->m_x < min.m_x) {
-				min.m_x = p->m_x;
+			Vector* vertex = vb->VTable0x58();
+			if (vertex->m_x < min.m_x) {
+				min.m_x = vertex->m_x;
 			}
-			if (p->m_y < min.m_y) {
-				min.m_y = p->m_y;
+			if (vertex->m_y < min.m_y) {
+				min.m_y = vertex->m_y;
 			}
-			if (p->m_z < min.m_z) {
-				min.m_z = p->m_z;
+			if (vertex->m_z < min.m_z) {
+				min.m_z = vertex->m_z;
 			}
-			if (p->m_x > max.m_x) {
-				max.m_x = p->m_x;
+			if (vertex->m_x > max.m_x) {
+				max.m_x = vertex->m_x;
 			}
-			if (p->m_y > max.m_y) {
-				max.m_y = p->m_y;
+			if (vertex->m_y > max.m_y) {
+				max.m_y = vertex->m_y;
 			}
-			if (p->m_z > max.m_z) {
-				max.m_z = p->m_z;
+			if (vertex->m_z > max.m_z) {
+				max.m_z = vertex->m_z;
 			}
 		}
 		vb->VTable0x08(0);
@@ -644,8 +644,8 @@ int cLegoUniqueBlocks::FindSeatPosition(int p_brick, int p_rot, Vector* p_out, i
 	int found = 0;
 	cModel* model = FUN_inline_Variants(brick)[p_rot].m_model;
 	int meshCount = model->m_groups->m_numMeshes;
-	for (int m = 0; m < meshCount; m++) {
-		cRenderGroup* mesh = &model->m_groups->m_meshes[m];
+	for (int meshIndex = 0; meshIndex < meshCount; meshIndex++) {
+		cRenderGroup* mesh = &model->m_groups->m_meshes[meshIndex];
 		int n = UniqueSeatPosTextureExists(mesh);
 		if (n) {
 			cVertexBufferView* vb = mesh->m_unk0x0c;
@@ -654,12 +654,12 @@ int cLegoUniqueBlocks::FindSeatPosition(int p_brick, int p_rot, Vector* p_out, i
 			vb->VTable0x04(0, n, 0, 0);
 			vb->VTable0x4c(0);
 			for (int i = 0; i < n; i++) {
-				Vector* p = vb->VTable0x58();
-				p_out->m_x = p_out->m_x + p->m_x;
-				p_out->m_y = p_out->m_y + p->m_y;
-				p_out->m_z = p->m_z + p_out->m_z;
-				if (p->m_y > highest) {
-					highest = p->m_y;
+				Vector* vertex = vb->VTable0x58();
+				p_out->m_x = p_out->m_x + vertex->m_x;
+				p_out->m_y = p_out->m_y + vertex->m_y;
+				p_out->m_z = vertex->m_z + p_out->m_z;
+				if (vertex->m_y > highest) {
+					highest = vertex->m_y;
 				}
 				vb->VTable0x50();
 			}

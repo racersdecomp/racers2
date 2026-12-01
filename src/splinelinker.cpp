@@ -68,14 +68,14 @@ void cSplineLinker::InitialiseObject()
 
 			if (m_unk0x9c & 8) {
 				if (m_unk0xa4 > 0.0f) {
-					float f = m_length * 0.5f;
-					if (f < m_unk0xa4) {
-						m_unk0xa4 = f;
+					float halfLength = m_length * 0.5f;
+					if (halfLength < m_unk0xa4) {
+						m_unk0xa4 = halfLength;
 					}
 				} else {
-					float f = m_length * -0.5f;
-					if (f > m_unk0xa4) {
-						m_unk0xa4 = f;
+					float halfLength = m_length * -0.5f;
+					if (halfLength > m_unk0xa4) {
+						m_unk0xa4 = halfLength;
 					}
 				}
 			}
@@ -96,9 +96,9 @@ void cSplineLinker::InitialiseObject()
 			Vector pos = m_target->m_desc->m_placement.m_pos;
 			Vector out;
 			spline->GetPoint(&out, 0, 0);
-			Vector d = pos;
-			d -= out;
-			m_unk0xb4 = d;
+			Vector offset = pos;
+			offset -= out;
+			m_unk0xb4 = offset;
 			return;
 		}
 
@@ -153,18 +153,18 @@ inline void FUN_inline_LinkMomenta(cGeneralStatic* p_target, const Vector& p_ang
 // FUNCTION: LEGORACERS2 0x4d6e60
 void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_target, float p_time)
 {
-	float t = p_time * m_unk0x94 + m_unk0x98;
-	if (t >= m_length) {
-		t = t - m_length;
+	float distance = p_time * m_unk0x94 + m_unk0x98;
+	if (distance >= m_length) {
+		distance = distance - m_length;
 	}
-	else if (t < 0.0f) {
-		t = t + m_length;
+	else if (distance < 0.0f) {
+		distance = distance + m_length;
 	}
 
 	Vector point;
 	int segment;
-	float fraction = p_spline->GetPointAtDistance(&point, t, &segment);
-	m_unk0x98 = t;
+	float fraction = p_spline->GetPointAtDistance(&point, distance, &segment);
+	m_unk0x98 = distance;
 
 	sQuatLinkVW rot(sVec3Init(0.0f, 0.0f, 0.0f), 1.0f);
 	if (m_unk0x9c & 4) {
@@ -173,7 +173,7 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_targ
 		Vector up;
 		if (m_unk0x9c & 8) {
 			// 'to' stays unset on this path, as in the original.
-			p_spline->GetPointAtDistance(&from, t, &segment);
+			p_spline->GetPointAtDistance(&from, distance, &segment);
 		}
 		else {
 			p_spline->GetDirection(&from, segment, fraction);
@@ -215,13 +215,13 @@ void cSplineLinker::FollowSpline(cSplineObject* p_spline, cGeneralStatic* p_targ
 }
 
 // FUNCTION: LEGORACERS2 0x4d7260
-void cSplineLinker::SetDistOffsetReal(float p_a)
+void cSplineLinker::SetDistOffsetReal(float p_speed)
 {
-	m_unk0x94 = p_a;
+	m_unk0x94 = p_speed;
 }
 
 // FUNCTION: LEGORACERS2 0x4d7270
-void cSplineLinker::FUN_004d7270(cSplineObject* p_spline, cGeneralStatic* p_target, int p_flag, float p_a)
+void cSplineLinker::FUN_004d7270(cSplineObject* p_spline, cGeneralStatic* p_target, int p_flag, float p_speed)
 {
 	if (p_flag) {
 		m_unk0x9c = 4;
@@ -229,7 +229,7 @@ void cSplineLinker::FUN_004d7270(cSplineObject* p_spline, cGeneralStatic* p_targ
 		m_unk0x9c = 0;
 	}
 
-	m_unk0x94 = p_a;
+	m_unk0x94 = p_speed;
 	m_spline = p_spline;
 	m_target = p_target;
 	FUN_inline_SyncBody((cUnk0x54*) ((char*) p_target + 0x58));
@@ -257,13 +257,13 @@ cRegisterSplineLinker g_splineLinkerFactory = cRegisterSplineLinker("cSplineLink
 cObjectFactory* g_unk0x54acb8 = &g_splineLinkerFactory;
 
 // FUNCTION: LEGORACERS2 0x4d7390
-int cRegisterSplineLinker::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV)
+int cRegisterSplineLinker::VTable0x0c(void* p_aV, int* p_bV, int p_command, unsigned int p_dV)
 {
 	int p_a = (int) p_aV;
 	int p_b = (int) p_bV;
 	int p_d = (int) p_dV;
 	sSplineLinkerDesc* desc = (sSplineLinkerDesc*) p_a;
-	switch (p_c) {
+	switch (p_command) {
 	case 2:
 		if ((unsigned int) p_d < 0x84) {
 			return 0;
