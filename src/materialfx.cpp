@@ -508,14 +508,12 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 	float uv[2];
 
 	if (p_mode == 0) {
-		cRenderer* renderer = g_renderer;
-		cModel* model = renderer->m_unk0x4cc->m_unk0x08;
+		cModel* model = g_renderer->m_unk0x4cc->m_unk0x08;
 		int groups = model->m_numGroups;
 		char name[] = "PORTAL";
 		for (int i = 0; i < groups; i++) {
-			sModelGroup* g = &model->m_groups[i];
-			cRenderGroup* mesh = g->m_meshes;
-			int count = g->m_numMeshes;
+			cRenderGroup* mesh = model->m_groups[i].m_meshes;
+			int count = model->m_groups[i].m_numMeshes;
 			for (int j = 0; j < count; j++) {
 						sUnk0x4c06d0* material = g_renderer->GetMaterial(mesh->m_unk0x04);
 						if (material != 0 && strcmp(&material->m_unk0x4c, name) == 0) {
@@ -570,8 +568,7 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 				mesh++;
 			}
 		}
-		renderer = g_renderer;
-		renderer->VTable0x168(1, &s_matrix0, &s_offset);
+		g_renderer->VTable0x168(1, &s_matrix0, &s_offset);
 		g_renderer->VTable0x168(9, &s_matrix0, &s_offset);
 		return 1;
 	}
@@ -594,11 +591,11 @@ int PortalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 	}
 	if (p_mode == 2) {
 		FUN_inline_FxSetColour(&p_material->m_diffuse, 0.0f, 0.0f, 0.0f, 0.0f);
-		p_material->m_unk0x44 = 0.4f;
-		p_material->m_unk0x48 = 1;
 		FUN_inline_FxSetColour(&p_material->m_ambient, 0.0f, 0.0f, 0.0f, 0.0f);
 		FUN_inline_FxSetColour(&p_material->m_specular, 0.0f, 0.0f, 0.0f, 0.0f);
 		FUN_inline_FxSetColour(&p_material->m_emissive, 0.7f, 0.7f, 0.7f, 0.7f);
+		p_material->m_unk0x44 = 0.4f;
+		p_material->m_unk0x48 = 1;
 	}
 	return 1;
 }
