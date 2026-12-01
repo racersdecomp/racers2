@@ -56,7 +56,7 @@ int scMesh::FUN_004fb180(float* p_sphere, sTriCell* p_cell, int p_collisions)
 			unsigned int bits = *(unsigned int*) &absDist;
 			bits &= 0x7fffffff;
 			absDist = *(float*) &bits;
-			if (absDist < p_sphere[3] && tri->FUN_0050b4a0(p_sphere, dist, *(scColl*) p_collisions)) {
+			if (absDist < p_sphere[3] && tri->FUN_0050b4a0(*(scSphere*) p_sphere, dist, *(scColl*) p_collisions)) {
 				hit = 1;
 			}
 
@@ -105,7 +105,7 @@ int scMesh::FUN_004fb2c0(float* p_sphere, int p_collisions)
 			unsigned int bits = *(unsigned int*) &absDist;
 			bits &= 0x7fffffff;
 			absDist = *(float*) &bits;
-			if (absDist < p_sphere[3] && tri->FUN_0050b4a0(p_sphere, dist, *(scColl*) p_collisions)) {
+			if (absDist < p_sphere[3] && tri->FUN_0050b4a0(*(scSphere*) p_sphere, dist, *(scColl*) p_collisions)) {
 				hit = 1;
 			}
 

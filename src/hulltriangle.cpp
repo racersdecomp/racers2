@@ -57,14 +57,14 @@ inline void FUN_inline_SetTriangle(sContact* p_rec, scTriangle* p_tri)
 // The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
 // feature the sphere touches (the face, an edge or a corner) to the hits.
 // FUNCTION: LEGORACERS2 0x50b4a0
-int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
+int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_coll)
 {
 	int prev = 2;
-	float rem = ((scSphere*) p_sphere)->m_radiusSq - p_dist * p_dist;
+	float rem = p_sphere.m_radiusSq - p_dist * p_dist;
 	Vector rel;
-	rel.m_x = p_sphere[0];
-	rel.m_y = p_sphere[1];
-	rel.m_z = p_sphere[2];
+	rel.m_x = p_sphere.m_centre.m_x;
+	rel.m_y = p_sphere.m_centre.m_y;
+	rel.m_z = p_sphere.m_centre.m_z;
 	rel.m_x -= m_verts[2]->m_unk0x00.m_x;
 	rel.m_y -= m_verts[2]->m_unk0x00.m_y;
 	rel.m_z -= m_verts[2]->m_unk0x00.m_z;
@@ -91,7 +91,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		prev = i;
 		i++;
 		if (i >= 3) {
-			return FUN_0050ba00(this, &m_normal, p_sphere[3], p_sphere, p_dist, &p_coll);
+			return FUN_0050ba00(this, &m_normal, p_sphere.m_radius, (float*) &p_sphere, p_dist, &p_coll);
 		}
 	}
 
@@ -108,7 +108,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 	sHullVertex* vertex;
 	if (dot < 0.0f) {
 		float r2 = rel.m_z * rel.m_z + rel.m_y * rel.m_y + rel.m_x * rel.m_x;
-		if (r2 > ((scSphere*) p_sphere)->m_radiusSq) {
+		if (r2 > p_sphere.m_radiusSq) {
 			return 0;
 		}
 		float len = sqrtf(r2);
@@ -130,7 +130,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		rec->m_unk0x0c = vertex->m_unk0x0c;
 		FUN_inline_ScaleCalled(rec->m_unk0x0c, -1.0f);
 		rec->m_unk0x18 = rec->m_unk0x0c;
-		rec->m_unk0x24 = ((scSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
+		rec->m_unk0x24 = p_sphere.FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
 		return 1;
 	}
 
@@ -140,7 +140,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		rel.m_y -= edge.m_y;
 		rel.m_z -= edge.m_z;
 		float r2 = rel.FUN_00431ef0(rel);
-		if (r2 > ((scSphere*) p_sphere)->m_radiusSq) {
+		if (r2 > p_sphere.m_radiusSq) {
 			return 0;
 		}
 		float len = sqrtf(r2);
@@ -156,7 +156,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		rec->m_unk0x00 = vertex->m_unk0x00;
 	} else {
 		float r2 = rel.FUN_00431ef0(rel);
-		if (r2 - proj > ((scSphere*) p_sphere)->m_radiusSq) {
+		if (r2 - proj > p_sphere.m_radiusSq) {
 			return 0;
 		}
 		// match-only: rem reused once more for the edge parameter (ilsolve merge, b362)
@@ -164,14 +164,14 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		edge.m_x = edge.m_x * rem;
 		edge.m_y = edge.m_y * rem;
 		edge.m_z = edge.m_z * rem;
-		return FUN_0050bc70(this, p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], rem, &p_coll);
+		return FUN_0050bc70(this, (float*) &p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], rem, &p_coll);
 	}
 
 	FUN_inline_SetTriangle(rec, this);
 	rec->m_unk0x0c = vertex->m_unk0x0c;
 	FUN_inline_ScaleCalled(rec->m_unk0x0c, -1.0f);
 	rec->m_unk0x18 = rec->m_unk0x0c;
-	rec->m_unk0x24 = ((scSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
+	rec->m_unk0x24 = p_sphere.FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
 	return 1;
 }
 

@@ -45,7 +45,7 @@ struct sHullVertex {
 struct scTriangle {
 	scTriangle() {}
 	void ResetIndices(sHullVertex* p_new, sHullVertex* p_old);
-	int FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll);
+	int FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_coll); // PS2 Intersect(const scSphere&, float, scColl&) const
 	int FUN_0050c410(void* p_a, scColl& p_coll);
 	int RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out);
 	sHullVertex* FUN_0050c390(float* p_dir);                                 // the corner with the smallest dot product
