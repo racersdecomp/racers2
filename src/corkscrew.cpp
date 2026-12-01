@@ -487,10 +487,7 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		dir->FUN_004a4e00(mat);
 		dir->FUN_004a4c80();
 
-		Vector col;
-		col.m_x = mat.m_m[0][2];
-		col.m_y = mat.m_m[1][2];
-		col.m_z = mat.m_m[2][2];
+		sVec3C col(mat.m_m[0][2], mat.m_m[1][2], mat.m_m[2][2]);
 		Vector side;
 		side.FUN_inline_Cross(*dir, col);
 		side.FUN_004a4c80();

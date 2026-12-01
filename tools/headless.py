@@ -13,14 +13,21 @@ headless sessions write 1-hour cache (measured 2026-11-28, notes/queue.md).
   headless.py stop TAG                        kill the worker
 """
 import argparse, json, os, re, subprocess, sys, time, uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lr2paths
 ROOT = lr2paths.SHARED
 STATE = os.path.join(ROOT, "notes", "headless")
 MODELS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "fable": "claude-fable-5-2", "haiku": "claude-haiku-5-5",
-          "neon": "gemini-4-neon-high", "neon-x": "gemini-4-neon-xhigh", "neon-m": "gemini-4-neon-medium"}
+          "neon": "gemini-4-neon-high", "neon-x": "gemini-4-neon-xhigh", "neon-m": "gemini-4-neon-medium",
+          "agy-opus": "agy:claude-opus-5-5-high"}
+# Quota fallback chain: when an agy run ends without status SUCCESS (agy prints no documented quota error, so any failed run
+# counts), the model is marked exhausted for EXHAUST_MIN minutes and the worker is relaunched on the next model in the same
+# worktree with a continue note. Opus through agy has its own Antigravity limit; the last step is our own claude plan.
+FALLBACK = {"gemini-4-neon-high": "agy:claude-opus-5-5-high", "gemini-4-neon-xhigh": "agy:claude-opus-5-5-high",
+            "gemini-4-neon-medium": "agy:claude-opus-5-5-high", "agy:claude-opus-5-5-high": "claude-opus-5-5"}
+EXHAUST_MIN = 60
 # Gemini models run through the official, unmodified Antigravity CLI (`agy`) in headless print mode, which the Antigravity
 # Additional Terms (clause 6, Dec 2026) list as a supported interface ("using the Antigravity CLI in headless mode", "calling it
 # as a tool or subagent from another harness"). Never read, copy or reuse agy's OAuth credentials, never use it as a raw model
@@ -28,7 +35,44 @@ MODELS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "fable": "cl
 
 
 def is_agy(model):
-    return model.startswith("gemini")
+    return model.startswith("gemini") or model.startswith("agy:")
+
+
+def agy_model(model):
+    return model[4:] if model.startswith("agy:") else model
+
+
+def exhausted():
+    f = os.path.join(STATE, "agy_exhausted.json")
+    try:
+        d = json.load(open(f, encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    now = datetime.now()
+    return {m: t for m, t in d.items() if datetime.fromisoformat(t) > now}  # value = when the quota resets
+
+
+def reset_after(err):
+    """agy quota errors end 'Resets in 3h40m10s.': return that as a timedelta, or None."""
+    m = re.search(r"Resets in\s*(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:(\d+)s)?", err or "")
+    if not m or not any(m.groups()):
+        return None
+    h_, m_, s_ = (int(x or 0) for x in m.groups())
+    return timedelta(hours=h_, minutes=m_, seconds=s_ + 60)
+
+
+def mark_exhausted(model, err=None):
+    d = exhausted()
+    d[model] = (datetime.now() + (reset_after(err) or timedelta(minutes=EXHAUST_MIN))).isoformat(timespec="seconds")
+    json.dump(d, open(os.path.join(STATE, "agy_exhausted.json"), "w", encoding="utf-8"), indent=1)
+
+
+def pick_model(model):
+    """First model of the fallback chain starting at `model` that is not marked exhausted."""
+    ex = exhausted()
+    while model in ex and model in FALLBACK:
+        model = FALLBACK[model]
+    return model
 
 
 def path(tag, ext):
@@ -58,7 +102,7 @@ def start(tag, st, prompt_file, resume):
         if resume:
             msg = (f"Continue: read the file {os.path.abspath(prompt_file)} in full and carry out what it asks. "
                    "Your final reply is your hand-back report.")
-        cmd = ["agy", "--model", st["model"], "--output-format", "stream-json", "--dangerously-skip-permissions"]
+        cmd = ["agy", "--model", agy_model(st["model"]), "--output-format", "stream-json", "--dangerously-skip-permissions"]
         if resume and st.get("conversation"):
             cmd += ["--conversation", st["conversation"]]
         cmd += ["-p", msg]
@@ -113,6 +157,8 @@ def scan(tag):
             elif ev == "result":
                 r = d.get("result", {})
                 s["result"] = r.get("response") or r.get("status")
+                s["status"] = r.get("status")
+                s["error"] = r.get("error")
             continue
         if t == "assistant":
             m = d.get("message", {})
@@ -263,6 +309,29 @@ def reap(log):
         log.flush()
 
 
+def fallback(tag, st, log):
+    """An agy run ended without SUCCESS: mark its model exhausted, archive its log, relaunch on the next model."""
+    old = st["model"]
+    s = scan(tag)
+    mark_exhausted(old, s.get("error"))
+    new = pick_model(FALLBACK[old])
+    n = len(st.get("runs", []))
+    os.replace(path(tag, "jsonl"), path(tag, f"jsonl.{n}"))
+    first = st["runs"][0]["prompt"] if st.get("runs") else None
+    cont = path(tag, f"cont{n}.txt")
+    with open(cont, "w", encoding="utf-8") as f:
+        f.write(f"# model: {new}\n")
+        f.write(f"NOTE: a previous worker on this unit ({old}) stopped before finishing (status {s.get('status')}: {s.get('error')}; probably a usage "
+                f"limit). Your worktree may already hold its partial work: check `git status`, `git log --oneline -5`, the notes file "
+                f"notes/workers/{tag}.md and the queue (tools/queue.sh status) before starting, and continue from there. Its last "
+                f"message was: {str(s.get('text'))[:600]}\n\nThe original task follows.\n\n")
+        if first and os.path.exists(first):
+            f.write(open(first, encoding="utf-8").read())
+    nst = {"tag": tag, "model": new, "session": str(uuid.uuid4()), "cwd": st["cwd"], "runs": st.get("runs", [])}
+    start(tag, nst, cont, False)
+    log.write(f"{datetime.now():%m-%d %H:%M} FALLBACK {tag} {old} -> {new} (status {s.get('status')}: {s.get('error')})\n"); log.flush()
+
+
 def supervise(a):
     """Keep --max workers running from prompt files in --todo; return after --stop-after hand-backs (or when idle)."""
     todo = a.todo
@@ -279,6 +348,8 @@ def supervise(a):
             if st.get("pid") and alive(st["pid"]):
                 running.append(t)
             elif t not in recorded:
+                if is_agy(st["model"]) and scan(t).get("status") != "SUCCESS" and st["model"] in FALLBACK:
+                    fallback(t, st, log); running.append(t); continue
                 record_done(t, log); recorded.add(t); finished.append(t)
         if len(finished) >= a.stop_after:
             break
@@ -295,7 +366,7 @@ def supervise(a):
             if any(x not in done_tags for x in after):
                 continue
             cwd = h.get("cwd") or ROOT
-            st = {"tag": tag, "model": MODELS.get(h.get("model", "opus"), h.get("model", "opus")),
+            st = {"tag": tag, "model": pick_model(MODELS.get(h.get("model", "opus"), h.get("model", "opus"))),
                   "session": str(uuid.uuid4()), "cwd": cwd}
             dst = os.path.join(done_dir, f)
             os.replace(p, dst)

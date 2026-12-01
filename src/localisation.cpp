@@ -34,10 +34,10 @@ cLocalisationStringsManager::cLocalisationStringsManager()
 }
 
 // FUNCTION: LEGORACERS2 0x4b75c0
-void cLocalisationStringsManager::Initialise(sFileName* p_name, char (*p_extensions)[4], int p_numLanguages)
+void cLocalisationStringsManager::Initialise(const sFileName& p_name, const char* p_extensions, int p_numLanguages)
 {
 	m_NumFiles = p_numLanguages;
-	m_fileName = *p_name;
+	m_fileName = p_name;
 	char(*extensions)[4] = (char(*)[4]) cMemorySystem::GetMemorySys()->GetMemory(
 		p_numLanguages * 4,
 		"Localisation - File extension array space"
@@ -45,7 +45,7 @@ void cLocalisationStringsManager::Initialise(sFileName* p_name, char (*p_extensi
 	m_extensions = extensions;
 
 	int i;
-	char* src = p_extensions[0];
+	const char* src = p_extensions;
 	for (i = 0; i < p_numLanguages; i++) {
 		strcpy(extensions[i], src);
 		src += 4;
@@ -105,16 +105,17 @@ void cLocalisationStringsManager::Destroy()
 }
 
 // FUNCTION: LEGORACERS2 0x4b77b0
-void cLocalisationStringsManager::LoadLocalisationFile(int p_language, int* p_data, int p_recordSize)
+void cLocalisationStringsManager::LoadLocalisationFile(int p_language, void* p_data, int p_recordSize)
 {
 	m_StringLookupEntrySize = p_recordSize;
 
 	if (p_data) {
+		int* src = (int*) p_data;
 		int* dst = m_data;
 		int i = 0;
 		while (i < (m_MaxFileSize + 3) >> 2) {
 			i++;
-			*dst++ = *p_data++;
+			*dst++ = *src++;
 		}
 	}
 	else {
