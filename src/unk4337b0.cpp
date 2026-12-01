@@ -51,10 +51,10 @@ cLoadingScreensManager::cLoadingScreensManager() : m_active(0), m_unk0x04(-1), m
 }
 
 // FUNCTION: LEGORACERS2 0x4338f0
-void cLoadingScreensManager::Begin(int p_a)
+void cLoadingScreensManager::Begin(int LoadingSecondaries)
 {
 	m_active = 1;
-	if (p_a) {
+	if (LoadingSecondaries) {
 		m_unk0x04 = -1;
 	}
 	else {
@@ -102,23 +102,23 @@ void cLoadingScreensManager::End()
 }
 
 // FUNCTION: LEGORACERS2 0x4339e0
-void cLoadingScreensManager::Update(int p_paused)
+void cLoadingScreensManager::Update(int Begin)
 {
 	if (m_active) {
-		float now = GetCurrentTimeInSeconds();
-		float dt;
-		if (p_paused) {
-			dt = 0;
+		float CurrentTime = GetCurrentTimeInSeconds();
+		float DeltaTime;
+		if (Begin) {
+			DeltaTime = 0;
 		}
 		else {
-			dt = now - m_TimeOfLastRender;
-			if (dt <= 0.033333335f) {
+			DeltaTime = CurrentTime - m_TimeOfLastRender;
+			if (DeltaTime <= 0.033333335f) {
 				return;
 			}
 		}
-		m_TimeOfLastRender = now;
-		m_time = dt + m_time;
-		UpdateBricks(dt);
+		m_TimeOfLastRender = CurrentTime;
+		m_time = DeltaTime + m_time;
+		UpdateBricks(DeltaTime);
 		SetOverlayPositions();
 		if (((cUnk0x549dfcBarsView*) gpRenderer)->VTable0x0c() == 1) {
 			g_unk0x554470->m_unk0x110->Use();
@@ -146,50 +146,50 @@ inline float FUN_inline_RandomRange()
 }
 
 // FUNCTION: LEGORACERS2 0x433aa0
-void cLoadingScreensManager::UpdateBricks(float p_dt)
+void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 {
 	for (int i = 0; i < 5; i++) {
 		if (m_level[i] == m_target[i]) {
-			float step = FUN_inline_RandomRange();
-			float sign;
+			float TargetDelta = FUN_inline_RandomRange();
+			float Dir;
 			if (m_target[i] > 0.99f) {
-				sign = -1.0f;
+				Dir = -1.0f;
 			}
 			else if (m_target[i] < 0.01f) {
-				sign = 1.0f;
+				Dir = 1.0f;
 			}
 			else {
 				cRandomInt* r = &GetRandomWrapper()->m_int1;
 				r->m_seed = r->m_mul * r->m_seed + r->m_add;
 				if (r->m_seed & 0x1000000) {
-					sign = -1.0f;
+					Dir = -1.0f;
 				}
 				else {
-					sign = 1.0f;
+					Dir = 1.0f;
 				}
 			}
-			step *= sign;
-			m_target[i] += step;
+			TargetDelta *= Dir;
+			m_target[i] += TargetDelta;
 			if (m_target[i] > 1.0f) {
 				float over = 1.0f - m_target[i];
 				m_target[i] = 1.0f;
-				step += over;
+				TargetDelta += over;
 			}
 			else if (m_target[i] < 0.0f) {
-				step -= m_target[i];
+				TargetDelta -= m_target[i];
 				m_target[i] = 0;
 			}
 			cRandomFloat* r = &GetRandomWrapper()->m_float1;
 			r->m_seed = r->m_seed * r->m_mul + r->m_add;
-			m_rate[i] = step / ((FUN_inline_RandomBits(r) - 1.0f) * g_unk0x5309d8 + 0.05f);
+			m_rate[i] = TargetDelta / ((FUN_inline_RandomBits(r) - 1.0f) * g_unk0x5309d8 + 0.05f);
 		}
-		float move = p_dt * m_rate[i];
+		float DeltaSize = DeltaTime * m_rate[i];
 		float diff = m_target[i] - m_level[i];
-		if (FUN_inline_AbsBits(diff) < FUN_inline_AbsBits(move)) {
+		if (FUN_inline_AbsBits(diff) < FUN_inline_AbsBits(DeltaSize)) {
 			m_level[i] = m_target[i];
 		}
 		else {
-			m_level[i] += move;
+			m_level[i] += DeltaSize;
 		}
 	}
 }
@@ -262,37 +262,37 @@ void cLoadingScreensManager::InitialiseOverlays()
 // FUNCTION: LEGORACERS2 0x433fc0
 void cLoadingScreensManager::SetOverlayPositions()
 {
-	sVec2 a(g_unk0x56be80);
-	m_sprites[4]->SetPosition(&a);
-	a.m_x = g_unk0x56be60.m_x + a.m_x;
-	sVec2 b(g_unk0x5309bc * m_unk0x08, g_unk0x56be60.m_y);
-	m_sprites[5]->SetPosition(&a);
-	m_sprites[5]->SetSize(&b);
-	a.m_x = b.m_x + a.m_x;
-	m_sprites[6]->SetPosition(&a);
+	sVec2 Pos(g_unk0x56be80);
+	m_sprites[4]->SetPosition(&Pos);
+	Pos.m_x = g_unk0x56be60.m_x + Pos.m_x;
+	sVec2 Size(g_unk0x5309bc * m_unk0x08, g_unk0x56be60.m_y);
+	m_sprites[5]->SetPosition(&Pos);
+	m_sprites[5]->SetSize(&Size);
+	Pos.m_x = Size.m_x + Pos.m_x;
+	m_sprites[6]->SetPosition(&Pos);
 	for (int i = 0; i < 5; i++) {
 		SetBrickPositionAndSize(i, m_level[i]);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x434060
-void cLoadingScreensManager::SetBrickPositionAndSize(int p_bar, float p_level)
+void cLoadingScreensManager::SetBrickPositionAndSize(int BrickIndex, float Val)
 {
-	sVec2 b(g_unk0x56be68);
-	b.m_y = (g_unk0x56be68.m_y - g_unk0x5309c0) * p_level;
-	sVec2 a(g_unk0x56be78);
-	a.m_x = (g_unk0x5309c4 + g_unk0x56be68.m_x) * p_bar + g_unk0x56be78.m_x;
-	a.m_y = a.m_y - b.m_y;
-	int idx = p_bar * 2 + 9;
-	cOverlay* s = m_sprites[idx];
-	s->SetPosition(&a);
-	s->SetSize(&b);
-	sVec2 c(g_unk0x56be68.m_x, g_unk0x5309c0);
-	sVec2 d(a);
-	d.m_y = d.m_y - c.m_y;
-	s = m_sprites[idx - 1];
-	s->SetPosition(&d);
-	s->SetSize(&c);
+	sVec2 Size(g_unk0x56be68);
+	Size.m_y = (g_unk0x56be68.m_y - g_unk0x5309c0) * Val;
+	sVec2 Pos(g_unk0x56be78);
+	Pos.m_x = (g_unk0x5309c4 + g_unk0x56be68.m_x) * BrickIndex + g_unk0x56be78.m_x;
+	Pos.m_y = Pos.m_y - Size.m_y;
+	int Index = BrickIndex * 2 + 9;
+	cOverlay* pOverlay = m_sprites[Index];
+	pOverlay->SetPosition(&Pos);
+	pOverlay->SetSize(&Size);
+	sVec2 TopSize(g_unk0x56be68.m_x, g_unk0x5309c0);
+	sVec2 TopPos(Pos);
+	TopPos.m_y = TopPos.m_y - TopSize.m_y;
+	pOverlay = m_sprites[Index - 1];
+	pOverlay->SetPosition(&TopPos);
+	pOverlay->SetSize(&TopSize);
 }
 
 // The current time; the pause object's member (cLoadingScreensManager and cLegoCheatDetector forward to it inline).

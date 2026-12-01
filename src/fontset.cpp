@@ -85,12 +85,12 @@ static inline void FUN_inline_SetSize(cUnk0x4c3540* p_font, float p_x, float p_y
 }
 
 // FUNCTION: LEGORACERS2 0x42cef0
-void cLegoFontManager::LoadFonts(unsigned int p_mode)
+void cLegoFontManager::LoadFonts(unsigned int FontMode)
 {
-	int first;
-	int last;
-	FUN_inline_Range(p_mode, &first, &last);
-	for (int i = first; i <= last; i++) {
+	int FirstFont;
+	int LastFont;
+	FUN_inline_Range(FontMode, &FirstFont, &LastFont);
+	for (int i = FirstFont; i <= LastFont; i++) {
 		if (m_pFonts.m_p[i] == 0) {
 			const sFontDef* def = &g_unk0x53fa20[i];
 			if (def->m_parent == -1) {
@@ -110,12 +110,12 @@ void cLegoFontManager::LoadFonts(unsigned int p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x42d020
-void cLegoFontManager::DestroyFonts(int p_mode)
+void cLegoFontManager::DestroyFonts(int FontMode)
 {
-	int first;
-	int last;
-	FUN_inline_Range(p_mode, &first, &last);
-	for (int i = last; i >= first; i--) {
+	int FirstFont;
+	int LastFont;
+	FUN_inline_Range(FontMode, &FirstFont, &LastFont);
+	for (int i = LastFont; i >= FirstFont; i--) {
 		cUnk0x4c3540* font = m_pFonts.m_p[i];
 		if (font != 0) {
 			delete font;
