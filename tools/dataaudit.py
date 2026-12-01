@@ -79,6 +79,12 @@ def main():
             continue
         i = bisect.bisect_right(starts, ad)
         size = (starts[i] - ad) if i < len(starts) else 0
+        # x87b: a SCALAR global (mangled `@@3<type>A|B`: char/short/int/long/float/double) has its type's size; the
+        # gap to the next public overstates it when static constants of later objects (no map entry) follow it
+        # (g_unk0x52f2f0 = const float in unk403430.obj, then other units' static pi/mph/km/h: read as a 44-byte table).
+        sc = re.search(r"@@3([CDEFGHIJKMN])[AB]$", n)
+        if sc:
+            size = {"C": 1, "D": 1, "E": 1, "F": 2, "G": 2, "H": 4, "I": 4, "J": 4, "K": 4, "M": 4, "N": 8}[sc.group(1)]
         items[o] = (ad, size, o, n, "map g_unk")
     rows = []
     for o, (ad, size, _, name, src) in sorted(items.items()):
