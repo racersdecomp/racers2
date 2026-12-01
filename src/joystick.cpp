@@ -122,7 +122,7 @@ static DWORD s_effectAxes[2] = {0, 4};
 	}
 
 // FUNCTION: LEGORACERS2 0x4ec820
-LPCDIEFFECT FUN_004ec820(int p_type, float p_a, float p_b)
+LPCDIEFFECT FUN_004ec820(int p_type, float p_x, float p_y)
 {
 	static char s_buf[0x44];
 	static char* s_eff = s_buf;
@@ -130,17 +130,17 @@ LPCDIEFFECT FUN_004ec820(int p_type, float p_a, float p_b)
 	static LONG* s_mag = (LONG*) (s_eff + 0x38);
 	static LONG* s_dir = s_mag + 1;
 
-	if (p_a < -0.99f) {
-		p_a = -0.99f;
+	if (p_x < -0.99f) {
+		p_x = -0.99f;
 	}
-	else if (p_b > 0.99f) {
-		p_a = 0.99f;
+	else if (p_y > 0.99f) {
+		p_x = 0.99f;
 	}
-	if (p_b < -0.99f) {
-		p_b = -0.99f;
+	if (p_y < -0.99f) {
+		p_y = -0.99f;
 	}
-	else if (p_b > 0.99f) {
-		p_b = 0.99f;
+	else if (p_y > 0.99f) {
+		p_y = 0.99f;
 	}
 
 	if (s_init) {
@@ -164,21 +164,21 @@ LPCDIEFFECT FUN_004ec820(int p_type, float p_a, float p_b)
 	}
 
 	if (p_type == 1) {
-		p_a = p_a * 10000.0f;
+		p_x = p_x * 10000.0f;
 		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
 		((DIEFFECT_DX5*) s_eff)->rglDirection[0] = 0;
-		FIST(*s_mag, p_a);
+		FIST(*s_mag, p_x);
 		return (LPCDIEFFECT) s_eff;
 	}
 	((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
-	*s_mag = FUN_inline_FloatToInt((float) sqrt(p_b * p_b + p_a * p_a) * 10000.0f);
-	((DIEFFECT_DX5*) s_eff)->rglDirection[0] = FUN_inline_FloatToInt(p_a * 10000.0f);
-	((DIEFFECT_DX5*) s_eff)->rglDirection[1] = FUN_inline_FloatToInt(p_b * 10000.0f);
+	*s_mag = FUN_inline_FloatToInt((float) sqrt(p_y * p_y + p_x * p_x) * 10000.0f);
+	((DIEFFECT_DX5*) s_eff)->rglDirection[0] = FUN_inline_FloatToInt(p_x * 10000.0f);
+	((DIEFFECT_DX5*) s_eff)->rglDirection[1] = FUN_inline_FloatToInt(p_y * 10000.0f);
 	return (LPCDIEFFECT) s_eff;
 }
 
 // FUNCTION: LEGORACERS2 0x4eca50
-LPCDIEFFECT FUN_004eca50(int p_type, float p_a)
+LPCDIEFFECT FUN_004eca50(int p_type, float p_coefficient)
 {
 	static char s_buf[0x58];
 	static char* s_eff = s_buf;
@@ -211,14 +211,14 @@ LPCDIEFFECT FUN_004eca50(int p_type, float p_a)
 		s_cond[3] = 10000;
 		s_cond[4] = 10000;
 	}
-	float a = p_a * 10000.0f;
-	FIST(s_cond[1], a);
-	FIST(s_cond[2], a);
+	float coefficient = p_coefficient * 10000.0f;
+	FIST(s_cond[1], coefficient);
+	FIST(s_cond[2], coefficient);
 	return (LPCDIEFFECT) s_eff;
 }
 
 // FUNCTION: LEGORACERS2 0x4ecbe0
-LPCDIEFFECT FUN_004ecbe0(int p_type, float p_a)
+LPCDIEFFECT FUN_004ecbe0(int p_type, float p_coefficient)
 {
 	static char s_buf[0x58];
 	static char* s_eff = s_buf;
@@ -251,14 +251,14 @@ LPCDIEFFECT FUN_004ecbe0(int p_type, float p_a)
 		s_cond[3] = 10000;
 		s_cond[4] = 10000;
 	}
-	float a = p_a * 10000.0f;
-	FIST(s_cond[1], a);
-	FIST(s_cond[2], a);
+	float coefficient = p_coefficient * 10000.0f;
+	FIST(s_cond[1], coefficient);
+	FIST(s_cond[2], coefficient);
 	return (LPCDIEFFECT) s_eff;
 }
 
 // FUNCTION: LEGORACERS2 0x4ecd70
-LPCDIEFFECT FUN_004ecd70(int p_type, float p_a, float p_b)
+LPCDIEFFECT FUN_004ecd70(int p_type, float p_x, float p_y)
 {
 	static char s_buf[0x38 + 4 + 0x14 + 8];
 	static char* s_eff = s_buf;
@@ -267,17 +267,17 @@ LPCDIEFFECT FUN_004ecd70(int p_type, float p_a, float p_b)
 	static LONG* s_env = s_mag + 1;
 	static LONG* s_dir = s_env + 5;
 
-	if (p_a < -0.99f) {
-		p_a = -0.99f;
+	if (p_x < -0.99f) {
+		p_x = -0.99f;
 	}
-	else if (p_b > 0.99f) {
-		p_a = 0.99f;
+	else if (p_y > 0.99f) {
+		p_x = 0.99f;
 	}
-	if (p_b < -0.99f) {
-		p_b = -0.99f;
+	if (p_y < -0.99f) {
+		p_y = -0.99f;
 	}
-	else if (p_b > 0.99f) {
-		p_b = 0.99f;
+	else if (p_y > 0.99f) {
+		p_y = 0.99f;
 	}
 
 	if (s_init) {
@@ -308,21 +308,21 @@ LPCDIEFFECT FUN_004ecd70(int p_type, float p_a, float p_b)
 	}
 
 	if (p_type == 1) {
-		p_a = p_a * 10000.0f;
+		p_x = p_x * 10000.0f;
 		((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
 		((DIEFFECT_DX5*) s_eff)->rglDirection[0] = 0;
-		FIST(*s_mag, p_a);
+		FIST(*s_mag, p_x);
 		return (LPCDIEFFECT) s_eff;
 	}
 	((DIEFFECT_DX5*) s_eff)->cAxes = p_type;
-	*s_mag = FUN_inline_FloatToInt((float) sqrt(p_b * p_b + p_a * p_a) * 10000.0f);
-	((DIEFFECT_DX5*) s_eff)->rglDirection[0] = FUN_inline_FloatToInt(p_a * 10000.0f);
-	((DIEFFECT_DX5*) s_eff)->rglDirection[1] = FUN_inline_FloatToInt(p_b * 10000.0f);
+	*s_mag = FUN_inline_FloatToInt((float) sqrt(p_y * p_y + p_x * p_x) * 10000.0f);
+	((DIEFFECT_DX5*) s_eff)->rglDirection[0] = FUN_inline_FloatToInt(p_x * 10000.0f);
+	((DIEFFECT_DX5*) s_eff)->rglDirection[1] = FUN_inline_FloatToInt(p_y * 10000.0f);
 	return (LPCDIEFFECT) s_eff;
 }
 
 // FUNCTION: LEGORACERS2 0x4ed030
-LPCDIEFFECT FUN_004ed030(int p_type, float p_a, float p_b)
+LPCDIEFFECT FUN_004ed030(int p_type, float p_frequency, float p_magnitude)
 {
 	static char s_buf[0x38 + 0x10 + 0xc];
 	static char* s_eff = s_buf;
@@ -358,22 +358,22 @@ LPCDIEFFECT FUN_004ed030(int p_type, float p_a, float p_b)
 		s_per[1] = 0;
 		s_per[2] = 0;
 	}
-	if (p_a > 300.0f) {
-		p_a = 300.0f;
+	if (p_frequency > 300.0f) {
+		p_frequency = 300.0f;
 	}
-	else if (p_a < 1.0f) {
-		p_a = 1.0f;
+	else if (p_frequency < 1.0f) {
+		p_frequency = 1.0f;
 	}
 	{
-		float period = (1.0f / p_a) * 1000.0f;
+		float period = (1.0f / p_frequency) * 1000.0f;
 		s_per[3] = FUN_inline_FloatToInt(period * 10000.0f);
 	}
-	s_per[0] = FUN_inline_FloatToInt(p_b * 10000.0f);
+	s_per[0] = FUN_inline_FloatToInt(p_magnitude * 10000.0f);
 	return (LPCDIEFFECT) s_eff;
 }
 
 // FUNCTION: LEGORACERS2 0x4ed250
-LPCDIEFFECT FUN_004ed250(int p_type, float p_a, float p_b, float p_c)
+LPCDIEFFECT FUN_004ed250(int p_type, float p_frequency, float p_magnitude, float p_duration)
 {
 	static char s_buf[0x38 + 0x10 + 0x14 + 0xc];
 	static char* s_eff = s_buf;
@@ -416,18 +416,18 @@ LPCDIEFFECT FUN_004ed250(int p_type, float p_a, float p_b, float p_c)
 		s_env[4] = 300000;
 		s_env[3] = 100;
 	}
-	if (p_a > 300.0f) {
-		p_a = 300.0f;
+	if (p_frequency > 300.0f) {
+		p_frequency = 300.0f;
 	}
-	else if (p_a < 1.0f) {
-		p_a = 1.0f;
+	else if (p_frequency < 1.0f) {
+		p_frequency = 1.0f;
 	}
 	{
-		float period = (1.0f / p_a) * 1000.0f;
+		float period = (1.0f / p_frequency) * 1000.0f;
 		s_per[3] = FUN_inline_FloatToInt(period * 10000.0f);
 	}
-	s_per[0] = FUN_inline_FloatToInt(p_b * 10000.0f);
-	float duration = p_c * 1000000.0f;
+	s_per[0] = FUN_inline_FloatToInt(p_magnitude * 10000.0f);
+	float duration = p_duration * 1000000.0f;
 	((DIEFFECT_DX5*) s_eff)->dwDuration = FUN_inline_FloatToInt(duration);
 	s_env[2] = FUN_inline_FloatToInt(duration * 0.2f);
 	s_env[4] = FUN_inline_FloatToInt(duration * 0.33333334f);
@@ -435,10 +435,10 @@ LPCDIEFFECT FUN_004ed250(int p_type, float p_a, float p_b, float p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4ed520
-void cForceEffect::FUN_004ed520(float p_a, float p_b)
+void cForceEffect::FUN_004ed520(float p_x, float p_y)
 {
 	__asm { } // match-only: an asm block that emits nothing forces the ebp frame (notes/unfixable_audit.md)
-	LPCDIEFFECT effect = FUN_004ec820(m_unk0x0c, p_a, p_b);
+	LPCDIEFFECT effect = FUN_004ec820(m_unk0x0c, p_x, p_y);
 	g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000140);
 	if (g_unk0x6e4634 != 0) {
 		FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
@@ -449,11 +449,11 @@ void cForceEffect::FUN_004ed520(float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4ed580
-void cForceEffect::FUN_004ed580(float p_a)
+void cForceEffect::FUN_004ed580(float p_coefficient)
 {
 	__asm { } // match-only: an asm block that emits nothing forces the ebp frame (notes/unfixable_audit.md)
 	if (m_effect) {
-		LPCDIEFFECT effect = FUN_004eca50(m_unk0x0c, p_a);
+		LPCDIEFFECT effect = FUN_004eca50(m_unk0x0c, p_coefficient);
 		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);
 		if (g_unk0x6e4634 != 0) {
 			FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
@@ -465,11 +465,11 @@ void cForceEffect::FUN_004ed580(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4ed5e0
-void cForceEffect::FUN_004ed5e0(float p_a)
+void cForceEffect::FUN_004ed5e0(float p_coefficient)
 {
 	__asm { } // match-only: an asm block that emits nothing forces the ebp frame (notes/unfixable_audit.md)
 	if (m_effect) {
-		LPCDIEFFECT effect = FUN_004ecbe0(m_unk0x0c, p_a);
+		LPCDIEFFECT effect = FUN_004ecbe0(m_unk0x0c, p_coefficient);
 		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);
 		if (g_unk0x6e4634 != 0) {
 			FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
@@ -481,10 +481,10 @@ void cForceEffect::FUN_004ed5e0(float p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4ed640
-void cForceEffect::FUN_004ed640(float p_a, float p_b)
+void cForceEffect::FUN_004ed640(float p_x, float p_y)
 {
 	if (m_effect) {
-		LPCDIEFFECT effect = FUN_004ecd70(m_unk0x0c, p_a, p_b);
+		LPCDIEFFECT effect = FUN_004ecd70(m_unk0x0c, p_x, p_y);
 		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000141);
 		if (g_unk0x6e4634 != 0) {
 			FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
@@ -496,11 +496,11 @@ void cForceEffect::FUN_004ed640(float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4ed6a0
-void cForceEffect::FUN_004ed6a0(float p_a, float p_b)
+void cForceEffect::FUN_004ed6a0(float p_frequency, float p_magnitude)
 {
 	__asm { } // match-only: an asm block that emits nothing forces the ebp frame (notes/unfixable_audit.md)
 	if (m_effect) {
-		LPCDIEFFECT effect = FUN_004ed030(m_unk0x0c, p_a, p_b);
+		LPCDIEFFECT effect = FUN_004ed030(m_unk0x0c, p_frequency, p_magnitude);
 		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000100);
 		if (g_unk0x6e4634 != 0) {
 			FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
@@ -512,10 +512,10 @@ void cForceEffect::FUN_004ed6a0(float p_a, float p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4ed700
-void cForceEffect::FUN_004ed700(float p_a, float p_b, float p_c)
+void cForceEffect::FUN_004ed700(float p_frequency, float p_magnitude, float p_duration)
 {
 	if (m_effect) {
-		LPCDIEFFECT effect = FUN_004ed250(m_unk0x0c, p_a, p_b, p_c);
+		LPCDIEFFECT effect = FUN_004ed250(m_unk0x0c, p_frequency, p_magnitude, p_duration);
 		g_unk0x6e4634 = m_effect->SetParameters(effect, 0x20000101);
 		if (g_unk0x6e4634 != 0) {
 			FUN_004aed00(m_device, g_unk0x6e4634, "IDirectInputEffect_SetParameters");
@@ -777,8 +777,8 @@ float cJoystickAxis::FUN_004edcf0()
 		return 0.0f;
 	}
 
-	float v = ((float) *m_value - m_min) / m_range;
-	return (v + v) - 1.0f;
+	float pos = ((float) *m_value - m_min) / m_range;
+	return (pos + pos) - 1.0f;
 }
 
 // FUNCTION: LEGORACERS2 0x4edd20
@@ -943,14 +943,14 @@ void cJoystick::FUN_004edf20()
 void cJoystickAxis::FUN_004edfc0()
 {
 	if (m_unk0x08 != 0) {
-		float v = ((float) *m_value - m_min) / m_range;
-		v = (v + v) - 1.0f;
-		if (v > 0.5f) {
+		float pos = ((float) *m_value - m_min) / m_range;
+		pos = (pos + pos) - 1.0f;
+		if (pos > 0.5f) {
 			float max = m_max;
 			m_max = max + m_range;
 			m_range = m_max - m_min;
 		}
-		else if (v < -0.5f) {
+		else if (pos < -0.5f) {
 			m_min = m_min - m_range;
 			m_range = m_max - m_min;
 		}
@@ -1056,34 +1056,34 @@ void cJoystick::VTable0x28(int p_motor, float p_value)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee430
-void cJoystick::VTable0x2c(float p_a)
+void cJoystick::VTable0x2c(float p_coefficient)
 {
 	if (m_forceEnabled) {
-		m_effects[2].FUN_004ed580(p_a);
+		m_effects[2].FUN_004ed580(p_coefficient);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ee450
-void cJoystick::VTable0x30(float p_a)
+void cJoystick::VTable0x30(float p_coefficient)
 {
 	if (m_forceEnabled) {
-		m_effects[1].FUN_004ed5e0(p_a);
+		m_effects[1].FUN_004ed5e0(p_coefficient);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ee470
-void cJoystick::VTable0x38(float p_a, float p_b)
+void cJoystick::VTable0x38(float p_frequency, float p_magnitude)
 {
 	if (m_forceEnabled) {
-		m_effects[3].FUN_004ed6a0(p_a, p_b);
+		m_effects[3].FUN_004ed6a0(p_frequency, p_magnitude);
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ee4a0
-void cJoystick::VTable0x34(float p_a)
+void cJoystick::VTable0x34(float p_strength)
 {
 	if (m_forceEnabled) {
-		m_effects[5].FUN_004ed640(p_a, p_a);
+		m_effects[5].FUN_004ed640(p_strength, p_strength);
 	}
 }
 
@@ -1096,10 +1096,10 @@ void cJoystick::VTable0x3c(float p_a, float p_b, float p_c)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee4f0
-void cJoystick::VTable0x40(float p_a, float p_b, float p_c)
+void cJoystick::VTable0x40(float p_frequency, float p_magnitude, float p_duration)
 {
 	if (m_forceEnabled) {
-		m_effects[6].FUN_004ed700(p_a, p_b, p_c);
+		m_effects[6].FUN_004ed700(p_frequency, p_magnitude, p_duration);
 	}
 }
 
