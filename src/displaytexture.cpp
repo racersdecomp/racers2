@@ -1650,15 +1650,15 @@ int cDisplay::VTable0x0dc(const char* p_name, cTGABitmap* p_image)
 
 	int height = p_image->m_height;
 	int width = p_image->m_width;
-	int size = p_image->m_height * width * 4;
+	int y = p_image->m_height * width;
 	*(cTGABitmap*) &image = *p_image;
 	*(unsigned short*) &image.m_flags &= 0xfe00;
 	image.m_bpp = 32;
 	image.m_palette = 0;
-	image.m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemory(size, "Temporary normal map");
+	image.m_data = (unsigned char*) cMemorySystem::GetMemorySys()->GetMemory(y * 4, "Temporary normal map");
 	const unsigned char* palette = p_image->m_palette;
 	unsigned char* out = image.m_data;
-	for (int y = 0; y < height; y++) {
+	for (y = 0; y < height; y++) {
 		for (int x = 0; x < width; x++) {
 			float h;
 			float right;

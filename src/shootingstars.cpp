@@ -79,11 +79,11 @@ void cShootingStars::InitialiseObject()
 	m_material = g_renderer->FUN_004c0770(&material, 1);
 
 	m_mesh = new cRenderGroup;
-	m_mesh->FUN_inline_SetMaterial(m_material);
 	int count = m_params.m_count;
+	int numIndices = count * 6;
+	m_mesh->FUN_inline_SetMaterial(m_material);
 	m_mesh->FUN_inline_SetNumPrims(0);
 	m_mesh->FUN_inline_SetNumVertices(0);
-	int numIndices = count * 6;
 	m_mesh->FUN_inline_SetVertices((cVertexBufferView*) FUN_inline_Renderer()->VTable0x44(0xd, count * 4, 1, 1));
 	m_mesh->FUN_inline_SetIndices(FUN_inline_Renderer()->VTable0x100(0, numIndices));
 
