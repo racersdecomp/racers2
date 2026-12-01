@@ -338,7 +338,7 @@ public:
 	virtual void VTable0xcc() = 0;
 	virtual void VTable0xd0() = 0;
 	virtual void VTable0xd4() = 0;
-	virtual void VTable0xd8(char* p_name, const char* p_ext, cTGABitmap* p_image) = 0; // write the .MIP file
+	virtual void VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_image) = 0; // write the .MIP file
 	virtual void VTable0xdc(char* p_name, cTGABitmap* p_image) = 0; // write the normal map
 	virtual int VTable0xe0(int p_id, cTGABitmap* p_image, int p_type, char* p_name) = 0; // upload
 	virtual void VTable0xe4(int p_id) = 0; // release a texture slot
