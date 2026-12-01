@@ -264,10 +264,10 @@ void cLegoNormalRacer::SetModeStanding()
 }
 
 // FUNCTION: LEGORACERS2 0x447a40
-void cLegoNormalRacer::VTable0x5c(Vector* p_a, int p_b)
+void cLegoNormalRacer::VTable0x5c(Vector* p_pos, int p_b)
 {
-	m_unk0x1f8->FUN_inline_Body()->VTable0x20(p_a);
-	m_unk0x1f4->ForceMinifigPosition(p_a);
+	m_unk0x1f8->FUN_inline_Body()->VTable0x20(p_pos);
+	m_unk0x1f4->ForceMinifigPosition(p_pos);
 	if (p_b) {
 		Vector* dst = &m_unk0x14c;
 		Vector* pos = m_unk0x1f8->FUN_inline_Body()->VTable0x14();
@@ -279,9 +279,9 @@ void cLegoNormalRacer::VTable0x5c(Vector* p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x447ac0
-void cLegoNormalRacer::VTable0x60(Quaternion* p_a, int p_b)
+void cLegoNormalRacer::VTable0x60(Quaternion* p_rot, int p_b)
 {
-	m_unk0x1f8->FUN_inline_Body()->VTable0x24(p_a);
+	m_unk0x1f8->FUN_inline_Body()->VTable0x24(p_rot);
 	if (p_b) {
 		Quaternion* dst = &m_unk0x158;
 		Quaternion* rot = m_unk0x1f8->FUN_inline_Body()->VTable0x1c();
@@ -302,10 +302,10 @@ static inline void SetCarFlag(cUnk0x1f8Obj* p_car, unsigned int p_mask, int p_on
 }
 
 // FUNCTION: LEGORACERS2 0x447b20
-void cLegoNormalRacer::VTable0x74(int p_a)
+void cLegoNormalRacer::VTable0x74(int p_on)
 {
-	SetCarFlag(m_unk0x1f8, 2, p_a);
-	SetCarFlag(m_unk0x1f8, 4, p_a);
+	SetCarFlag(m_unk0x1f8, 2, p_on);
+	SetCarFlag(m_unk0x1f8, 4, p_on);
 }
 
 // FUNCTION: LEGORACERS2 0x447b70
@@ -324,21 +324,21 @@ void cLegoNormalRacer::VTable0x64()
 }
 
 // FUNCTION: LEGORACERS2 0x447bb0
-void cLegoNormalRacer::VTable0x6c(float p_a)
+void cLegoNormalRacer::VTable0x6c(float p_boost)
 {
 	cUnk0x1f8Obj* car = m_unk0x1f8;
-	car->m_unk0x1f4 = p_a + car->m_unk0x1f4;
+	car->m_unk0x1f4 = p_boost + car->m_unk0x1f4;
 	if (car->m_unk0x1f4 > 1.0f) {
 		car->m_unk0x1f4 = 1.0f;
 	}
-	m_unk0x1f8->SpeedBoost(p_a);
-	FUN_00447c50(k_unk0x531804 * p_a);
+	m_unk0x1f8->SpeedBoost(p_boost);
+	FUN_00447c50(k_unk0x531804 * p_boost);
 }
 
 // FUNCTION: LEGORACERS2 0x447c10
-void cLegoNormalRacer::VTable0x68(float p_a)
+void cLegoNormalRacer::VTable0x68(float p_amount)
 {
-	m_unk0x1f8->NotifyPitFix(p_a);
+	m_unk0x1f8->NotifyPitFix(p_amount);
 	if (m_unk0x1a4 == 0.0f) {
 		m_unk0x1a4 = 3.0f;
 	}
@@ -375,18 +375,18 @@ struct sBotQuat : public Quaternion {
 };
 
 // FUNCTION: LEGORACERS2 0x447c80
-void cLegoNormalRacer::UpdateWheelie(float p_a)
+void cLegoNormalRacer::UpdateWheelie(float p_dt)
 {
 	cUnk0x1f8Obj* car = m_unk0x1f8;
-	Vector v = car->m_unk0x208;
-	v.FUN_004a4e00(*car->FUN_inline_Body()->VTable0x18());
-	(Vector&) m_unk0x130 = v;
+	Vector offset = car->m_unk0x208;
+	offset.FUN_004a4e00(*car->FUN_inline_Body()->VTable0x18());
+	(Vector&) m_unk0x130 = offset;
 	if (m_unk0x200 != 0.0f || m_unk0x1fc != 0.0f) {
-		float f = g_unk0x56eb50 * p_a;
+		float f = g_unk0x56eb50 * p_dt;
 		if (m_unk0x1fc > 0.0f) {
-			p_a = m_unk0x1fc - p_a;
-			m_unk0x1fc = p_a;
-			if (p_a < 0.0f) {
+			p_dt = m_unk0x1fc - p_dt;
+			m_unk0x1fc = p_dt;
+			if (p_dt < 0.0f) {
 				m_unk0x1fc = 0.0f;
 			}
 			f = f + m_unk0x200;
@@ -536,12 +536,12 @@ void cLegoNormalRacer::VTable0x80(int p_a, float p_b, int* p_c)
 // FUNCTION: LEGORACERS2 0x448330
 void cLegoNormalRacer::SetWeaponFiredTimer()
 {
-	sUnk0x490130* o = (sUnk0x490130*) g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) this);
-	if (!o) {
+	sUnk0x490130* weapon = (sUnk0x490130*) g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) this);
+	if (!weapon) {
 		m_unk0x1a0 = 0.0f;
 		return;
 	}
-	switch (o->m_unk0x180) {
+	switch (weapon->m_unk0x180) {
 	case 6:
 		m_unk0x1a0 = 7.0f;
 		return;

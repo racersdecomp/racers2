@@ -329,8 +329,8 @@ void cScrollingMenu::BeginBuild()
 	}
 
 	for (int j = 0; j < 0x40; j++) {
-		for (int k = 0; k < 5; k++) {
-			m_table[j][ROW_COUNT + k] = -1;
+		for (int col = 0; col < 5; col++) {
+			m_table[j][ROW_COUNT + col] = -1;
 		}
 	}
 }
@@ -1248,11 +1248,11 @@ void cScrollingMenu::InitIconOverlays()
 	cOverlay** sprite = m_sprites;
 
 	for (i = 0x20; i != 0; i--) {
-		cOverlay* s = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
-		s->SetLayer(2);
-		s->SetVisibility(0);
-		s->SetTexturePage(-1);
-		*sprite = s;
+		cOverlay* icon = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
+		icon->SetLayer(2);
+		icon->SetVisibility(0);
+		icon->SetTexturePage(-1);
+		*sprite = icon;
 		sprite++;
 	}
 }
@@ -1594,19 +1594,19 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 // FUNCTION: LEGORACERS2 0x463060
 void cScrollingMenu::DoMoveLeft()
 {
-	float t = m_invTime * m_time;
+	float frac = m_invTime * m_time;
 
-	SetTierIconPositions(m_row, m_current, -((c_unk0x5326a4 + c_unk0x5326b0) * m_speed * t), 0.0f);
-	DoTextCrossFade(t);
+	SetTierIconPositions(m_row, m_current, -((c_unk0x5326a4 + c_unk0x5326b0) * m_speed * frac), 0.0f);
+	DoTextCrossFade(frac);
 }
 
 // FUNCTION: LEGORACERS2 0x4630c0
 void cScrollingMenu::DoMoveRight()
 {
-	float t = m_invTime * m_time;
+	float frac = m_invTime * m_time;
 
-	SetTierIconPositions(m_row, m_current, (c_unk0x5326a4 + c_unk0x5326b0) * m_speed * t, 0.0f);
-	DoTextCrossFade(t);
+	SetTierIconPositions(m_row, m_current, (c_unk0x5326a4 + c_unk0x5326b0) * m_speed * frac, 0.0f);
+	DoTextCrossFade(frac);
 }
 
 // FUNCTION: LEGORACERS2 0x463120
@@ -1615,15 +1615,15 @@ void cScrollingMenu::DoMoveUp()
 	float local;
 	float other;
 	float value;
-	float t = m_invTime * m_time;
+	float frac = m_invTime * m_time;
 
-	if (t > 0.65f) {
-		local = (t - 0.65f) * c_unk0x5326dc;
+	if (frac > 0.65f) {
+		local = (frac - 0.65f) * c_unk0x5326dc;
 		value = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 * local;
 		other = (1.0f - local) * (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8;
 	}
 	else {
-		float s = (float) sin((t * c_pi) * c_unk0x5326d8);
+		float s = (float) sin((frac * c_pi) * c_unk0x5326d8);
 		local = s * 0.03f;
 		value = -(s * 0.03f);
 		other = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 + local;
@@ -1640,15 +1640,15 @@ void cScrollingMenu::DoMoveDown()
 	float local;
 	float first;
 	float second;
-	float t = m_invTime * m_time;
+	float frac = m_invTime * m_time;
 
-	if (t > 0.65f) {
-		local = (t - 0.65f) * c_unk0x5326dc;
+	if (frac > 0.65f) {
+		local = (frac - 0.65f) * c_unk0x5326dc;
 		first = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 * local;
 		second = (1.0f - local) * (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8;
 	}
 	else {
-		float s = (float) sin((t * c_pi) * c_unk0x5326d8);
+		float s = (float) sin((frac * c_pi) * c_unk0x5326d8);
 		local = s * 0.03f;
 		first = -(s * 0.03f);
 		second = (c_unk0x5326a4 + c_unk0x5326b4) * c_unk0x5326b8 + local;
@@ -1694,9 +1694,9 @@ void cScrollingMenu::FindModelParams(cModel* p_model, sMenuItem* p_item)
 		cVertexBufferView* vb = p_model->m_groups->m_meshes[i].m_unk0x0c;
 		int count = vb->VTable0x30();
 		vb->VTable0x04(0, count, 0, 0);
-		int v;
-		for (v = 0; v < count; v++) {
-			vb->VTable0x4c(v);
+		int vert;
+		for (vert = 0; vert < count; vert++) {
+			vb->VTable0x4c(vert);
 			float* pos = (float*) vb->VTable0x58();
 			if (pos[0] > max[0]) {
 				max[0] = pos[0];
@@ -1874,9 +1874,9 @@ void cScrollingMenu::FUN_004637f0(Quaternion& p_out, int p_degrees)
 	float turns = (float) (p_degrees % 360);
 	turns = turns * c_unk0x5326f4;
 	float angle = turns * (c_pi + c_pi) * 0.5f;
-	Quaternion q;
-	FUN_inline_MenuAxisAngle(q, sMenuAxis(0.0f, 1.0f, 0.0f), angle);
-	p_out = q;
+	Quaternion rot;
+	FUN_inline_MenuAxisAngle(rot, sMenuAxis(0.0f, 1.0f, 0.0f), angle);
+	p_out = rot;
 }
 
 // FUNCTION: LEGORACERS2 0x463870
