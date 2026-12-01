@@ -91,7 +91,7 @@ int cLegoUniqueBlocks::FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_
 	int scanning = 1;
 	char* lastSlash = dirStart - 1;
 
-	do {
+	while (scanning) {
 		p_out->m_name.m_name[i] = **p_cursor;
 
 		char* c = *p_cursor;
@@ -113,7 +113,7 @@ int cLegoUniqueBlocks::FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_
 			p_out->m_name.m_name[0] = 0;
 			return *p_cursor >= p_end;
 		}
-	} while (scanning);
+	}
 
 	p_out->m_name.m_name[i] = 0;
 
@@ -134,15 +134,15 @@ int cLegoUniqueBlocks::FUN_00404450(char** p_cursor, char* p_end, sBrickInfo* p_
 			}
 		}
 
-		int ori = 0;
 		float scale = 1.0f;
-		int scaleState = 0;
 		float scaleFrac = 1.0f;
-		int offsetState = 0;
 		float offset = 0.0f;
 		float sign = 1.0f;
-		int oriActive = 0;
+		int ori = 0;
 		float offsetFrac = 1.0f;
+		int scaleState = 0;
+		int offsetState = 0;
+		int oriActive = 0;
 
 		while (**p_cursor != '\r') {
 			char* p = *p_cursor;
