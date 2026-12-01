@@ -218,7 +218,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 		unsigned int m_mask;
 		float m_dir[3];
 	} light;
-	float colour[4];
+	float diffuse[4];
 	int layerIds[16];
 	char* batch[32];
 	int i;
@@ -227,17 +227,17 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	light.m_dir[0] = 0.0f;
 	light.m_dir[1] = 0.0f;
 	light.m_dir[2] = 0.0f;
-	colour[3] = 1.0f;
-	colour[0] = (float) p_terrain->m_material.m_diffuse.m_r * 0.003921569f;
-	colour[1] = (float) p_terrain->m_material.m_diffuse.m_g * 0.003921569f;
-	colour[2] = (float) p_terrain->m_material.m_diffuse.m_b * 0.003921569f;
+	diffuse[3] = 1.0f;
+	diffuse[0] = (float) p_terrain->m_material.m_diffuse.m_r * 0.003921569f;
+	diffuse[1] = (float) p_terrain->m_material.m_diffuse.m_g * 0.003921569f;
+	diffuse[2] = (float) p_terrain->m_material.m_diffuse.m_b * 0.003921569f;
 
 	Vector* pos = p_terrain->cObject::m_unk0x54->GetPos();
 	Matrix* rot = p_terrain->cObject::m_unk0x54->GetMatrix();
 	VTable0x030(rot, pos);
 	VTable0x068();
 	FUN_004dd0b0(m_unk0xc7ed8);
-	FUN_004dfec0(colour);
+	FUN_004dfec0(diffuse);
 	VTable0x098(1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x93, 1);
 	SetRenderState((D3DRENDERSTATETYPE) 0x91, 1);
