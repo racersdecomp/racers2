@@ -640,10 +640,7 @@ void cOverlayTextureManager::RemoveCharacterFaceTextures(int p_mask)
 // FUNCTION: LEGORACERS2 0x435970
 void cOverlayTextureManager::FUN_00435970(char* p_out, int p_idx)
 {
-	// match-only: the named local is one front-end symbol, which moves 0x4360d0's G10 file-context tie
-	// (notes/vc6_g10.md) from class c 91.07 to class d 95.97; same code here.
-	int face = ((p_idx - 100) / 4) + 1;
-	sprintf(p_out, "Game Data\\HUD\\Text box faces\\Player faces %d.tga", face);
+	sprintf(p_out, "Game Data\\HUD\\Text box faces\\Player faces %d.tga", ((p_idx - 100) / 4) + 1);
 }
 
 // Which player face (entry 100 + n) goes with a position, from its offset to two fields of the character
@@ -833,14 +830,15 @@ void cOverlayTextureManager::RemoveMenuTextures(int p_a)
 {
 	if (m_flags & 0x10) {
 		m_flags &= 0xffffffef;
+		int i;
 		if (p_a == 0) {
-			for (int i = 178; i > 170; i--) {
+			for (i = 178; i > 170; i--) {
 				g_renderer->UnloadTexture(TextureInfo[i].m_tex, 1);
 			}
 		}
 
-		for (int j = 170; j > 163; j--) {
-			g_renderer->UnloadTexture(TextureInfo[j].m_tex, 1);
+		for (i = 170; i > 163; i--) {
+			g_renderer->UnloadTexture(TextureInfo[i].m_tex, 1);
 		}
 	}
 }
