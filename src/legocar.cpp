@@ -1721,10 +1721,8 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 		if (len >= 0.001f) {
 			normal.FUN_004a4c80();
 			float inv = 1.0f / len;
-			vel.m_x = inv * vel.m_x;
-			vel.m_y = inv * vel.m_y;
-			float vz = inv * vel.m_z;
-			float value = (normal.m_z * vz + normal.m_y * vel.m_y + vel.m_x * normal.m_x) * speed * -1.0f;
+			vel *= inv;
+			float value = (normal.m_z * vel.m_z + normal.m_y * vel.m_y + vel.m_x * normal.m_x) * speed * -1.0f;
 			if (other->VTable0x00(0) == 0) {
 				if (value < g_unk0x5315a0) {
 					return;

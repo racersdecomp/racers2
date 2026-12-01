@@ -196,12 +196,8 @@ int cWeaponOilslick::FUN_00488d90()
 
 	Vector* pos = &m_unk0x208;
 	*pos = n;
-	pos->m_y = pos->m_y * 0.1f;
-	pos->m_x = pos->m_x * 0.1f;
-	pos->m_z = pos->m_z * 0.1f;
-	pos->m_x = hit.m_x + pos->m_x;
-	pos->m_y = hit.m_y + pos->m_y;
-	pos->m_z = hit.m_z + pos->m_z;
+	m_unk0x208 *= 0.1f;
+	m_unk0x208 += hit;
 	hit.m_z = 1.0f;
 	float f = 0.0f;
 	m_unk0x214 = n;
