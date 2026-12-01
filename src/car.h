@@ -25,8 +25,6 @@ struct sCarDesc : public sGeneralMobileDesc {
 	sCarDescFloats* FUN_inline_Floats() { return &m_unk0xf0; }
 };
 
-// Engine constant 0x530928 (12.0f), defined in another unit.
-extern float g_unk0x530928;
 
 // SIZE 0x1b8
 // VTABLE: LEGORACERS2 0x5366d0 cObject

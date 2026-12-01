@@ -192,10 +192,6 @@ void cDisplay::FUN_004bf0f0(int p_id)
 	}
 }
 
-// A light range of 2^31 means "always on" (compared from memory: a named const, not a literal; the orig
-// address 0x53545c is the pooled 2^31 literal that model.cpp uses too, so it is not annotated here).
-static const float c_lightRangeAlways = 2147483648.0f;
-
 // Absolute value by clearing the sign bit (same inline as cineslot.cpp).
 inline float FUN_inline_LightAbs(float p_x)
 {
@@ -249,7 +245,10 @@ void cDisplay::VTable0x03c(const Vector* p_pos, float p_range, int p_computeDir,
 	slot = m_lights;
 	for (i = 0; i < m_numLights; i++, slot++) {
 		if ((slot->m_flags & 2) == 2) {
-			if (m_lights[i].m_range == c_lightRangeAlways) {
+			// A range of 2^31 means "always on". Read into a float local: compared in place, c2 turns the
+			// literal compare into an integer `cmp [m], 0x4f000000`; the original fcomps the pooled 2^31.
+			float range = m_lights[i].m_range;
+			if (range == 2147483648.0f) {
 				if (p_computeDir == 1) {
 					sum.m_x += m_lights[i].m_light.Direction.x;
 					sum.m_z += m_lights[i].m_light.Direction.z; // z before y: ilsolve E5 move, 92.35 -> 93.96 (sm1)
