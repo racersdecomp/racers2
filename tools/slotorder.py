@@ -196,6 +196,9 @@ def parse(tmp, filt=None):
     if filt:
         name, cls = filt
         out = [f for f in out if name in f['name'] and (not cls or cls in f['name'])]
+        exact = [f for f in out if f['name'].startswith('?%s@' % name)]
+        if exact:                          # frc1: --fn 0x4fce60 (Update) also picked ?UpdateBezier@..
+            out = exact
     return out
 
 
@@ -573,6 +576,16 @@ def orig_slots(addr, exe=None, per=None):
                 sl[0] += 1
                 sl[1] = max(sl[1], 0 if x.mnemonic == 'lea' else op.size)
         mn = x.mnemonic
+        pro = 2 if ebp_frame else 0          # first instruction after the (ebp) prologue
+        if k == pro and mn == 'push' and x.op_str == 'ecx':
+            depth += 4                       # frc1: `push ecx` allocates a 4-byte frame (no sub esp)
+            frame = frame or 4
+            continue
+        if k == pro + 1 and mn == 'call' and ins[pro].mnemonic == 'mov' and ins[pro].op_str.startswith('eax, ')                 and ins[pro].operands[1].type == X.X86_OP_IMM:
+            v = ins[pro].operands[1].imm     # frc1: `mov eax, N; call __chkstk` = sub esp, N (frames >= 0x1000)
+            depth += v
+            frame = frame or v
+            continue
         if mn == 'push':
             depth += 4
             if x.op_str in ('ebx', 'esi', 'edi', 'ebp') and x.op_str in popped and x.op_str not in saved:
@@ -652,7 +665,7 @@ def print_orig(addr, f=None, m=None):
         print('  %+5d  orig %s | ours %s' % (o, ot, ut))
     pr = sorted((e, v) for e, v in slots.items() if e >= 4)
     if pr:
-        print('  orig parameter slots: ' + ', '.join('%+d: %d refs' % (e + (4 if ebpf else 0), v[0]) for e, v in pr))
+        print('  orig parameter slots: ' + ', '.join('%+d: %d refs' % (e + 4, v[0]) for e, v in pr))
     if m:
         pg = [(g['off'], g) for g in m['groups'] if g['param']]
         by = name_of(f)
@@ -814,10 +827,12 @@ def slot_targets(addr):
     su, ebu, fru = orig_slots(int(e[0]['recomp'], 16), os.path.join(builddir.default(), 'LEGORacers2.exe'), per=pu)
     sho, shu = po.pop()[1], pu.pop()[1]
     mo, mu = {}, {}
+    # frc1: FPO parameter offsets are entry-relative (+4 = first parameter) in orig_slots but c2's own (+8 = first
+    # parameter, as the model prints them) in m['off']: shift them so temporaries in dead parameter slots vote right.
     for k, off in po:
-        mo.setdefault(k, []).append(off + (4 if ebo else 0))
+        mo.setdefault(k, []).append(off + (4 if ebo or off >= 0 else 0))
     for k, off in pu:
-        mu.setdefault(k, []).append(off + (4 if ebu else 0))
+        mu.setdefault(k, []).append(off + (4 if ebu or off >= 0 else 0))
     votes = {}
     sm = difflib.SequenceMatcher(None, shu, sho, autojunk=False)
     for tag, i1, i2, j1, j2 in sm.get_opcodes():
@@ -917,22 +932,80 @@ def solve(f, addr, depth=2, kmax=3, show=8):
                 idx = [i for i, r in enumerate(seq) if r == rec]
                 del seq[idx[0] if pos == 'first' else idx[-1]]
         return seq
+    def toggled(base_itf, i1, i2, on):
+        itf = dict((k, set(v)) for k, v in base_itf.items())
+        for x, y in ((i1, i2), (i2, i1)):
+            st = itf.setdefault(x, set())
+            if on:
+                st.add(y)
+            else:
+                st.discard(y)
+        return itf
+    # every single edit = (label, kind, data): kind 'ref' (reference count, FR-1..4) or 'itf' (frc1 FR-11: toggle ONE
+    # interference edge = a live-range edit: a parameter <-> local edge decides which dead parameter slot a local
+    # takes (define the local after the parameter's last IL read / read the parameter later); local <-> local edge
+    # removal = later definition / earlier last use / block scope). Pairs combine any two edits.
     singles = []
     for o in f['L']:
         if o['kind'] == 5:
             continue
         for nm, e in edits(o['rec']):
             g, m = score(apply(seq0, e))
-            singles.append((g, nm, e, m['frame']))
+            singles.append((g, nm, ('ref', e), m['frame']))
+    objs_all = list(f['L'])
+    if len(objs_all) <= 80:
+        for i1, a1 in enumerate(objs_all):
+            for a2 in objs_all[i1 + 1:]:
+                if a1['kind'] == 5 and a2['kind'] == 5:
+                    continue
+                now = a2['idx'] in f['interf'].get(a1['idx'], ()) or a1['idx'] in f['interf'].get(a2['idx'], ())
+                if not now and a1['kind'] != 5 and a2['kind'] != 5:
+                    continue               # adding a local-local edge = a longer live range: rarely natural
+                e = ('itf', (a1['idx'], a2['idx'], not now))
+                g, m = score(seq0, toggled(f['interf'], *e[1]))
+                singles.append((g, '%s %s ~ %s' % ('UNINTERF' if now else 'INTERF', label(a1['rec']), label(a2['rec'])),
+                                e, m['frame']))
+
+    # FIRST-USE what-if (frc1, FR-3 ties): move the first reference of one object to just before the first reference
+    # of another same-size object (counts unchanged): a tie in the size class is decided by walk order (a statement /
+    # temporary that is evaluated earlier).
+    def mvfirst(seq, r1, r2):
+        seq = list(seq)
+        i1, i2 = seq.index(r1), seq.index(r2)
+        if i1 < i2:
+            return None
+        del seq[i1]
+        seq.insert(i2, r1)
+        return seq
+    objs5f = [o for o in f['L'] if o['kind'] != 5]
+    if len(objs5f) <= 120:
+        for a1 in objs5f:
+            for a2 in objs5f:
+                if a1 is a2 or a1['size'] != a2['size'] or a1['rec'] not in seq0 or a2['rec'] not in seq0:
+                    continue
+                s1 = mvfirst(seq0, a1['rec'], a2['rec'])
+                if s1 is None:
+                    continue
+                g, m = score(s1)
+                singles.append((g, 'FIRST %s<%s' % (label(a1['rec']), label(a2['rec'])),
+                                ('first', (a1['rec'], a2['rec'])), m['frame']))
+
+    def apply2(seq, itf, e):
+        if e[0] == 'first':
+            return (mvfirst(seq, *e[1]) or seq), itf
+        if e[0] == 'ref':
+            return apply(seq, e[1]), itf
+        return seq, toggled(itf, *e[1])
     res = [(g, nm, fr) for g, nm, e, fr in singles if g > base]
     if depth >= 2:
         top = sorted(singles, key=lambda t: -t[0])[:40]
         for g1, nm1, e1, _ in top:
-            s1 = apply(seq0, e1)
+            s1, i1 = apply2(seq0, f['interf'], e1)
             for g2, nm2, e2, _ in singles:
-                if e2[1] == e1[1] or nm2 < nm1:
+                if e2 == e1 or (e2[0] == e1[0] == 'ref' and e2[1][1] == e1[1][1]) or nm2 < nm1:
                     continue
-                g, m = score(apply(s1, e2))
+                s2, i2 = apply2(s1, i1, e2)
+                g, m = score(s2, i2)
                 if g > base:
                     res.append((g, nm1 + ' ' + nm2, m['frame']))
     # MERGE what-if: two same-size objects that do not interfere written as ONE variable (union of references and

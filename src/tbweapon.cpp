@@ -517,13 +517,12 @@ void cWeaponThunderBall::GenerateVertices(float p_radius, int p_mode)
 			phase &= 0xf;
 			if (i == 0x10) {
 				pos0 = m_wavePhase;
-				first = 1;
 			} else {
 				pos0 = phase;
 				first = 0;
-				if (i == 0) {
-					first = 1;
-				}
+			}
+			if (i == 0x10 || i == 0) {
+				first = 1;
 			}
 			int col = 0;
 			do {
