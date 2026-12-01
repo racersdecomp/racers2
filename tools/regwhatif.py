@@ -75,6 +75,9 @@ EXE = os.path.join(SHARED, 'iso', 'install', 'LEGO Racers 2.exe')
 PICKE = 0x10732f7c           # pick entry: ecx = range, [esp+4] = bit set of uncoloured interfering neighbour ids
 REFD = 0x1072508d            # priority pass, a counted reference (def list): esi = range, eax = cost, edi = instruction
 REFU = 0x107252fe            # priority pass, a counted reference (use list): esi = range, edi = cost, [esp+0x14] = instr
+ADDP = 0x107257e9            # rpl1: FUN_107257e9(range ecx, register object edx): +1 preference for edx's register
+                             # (only while the range is uncoloured, +0x10 == 0); called by the pick FUN_10732f7c for each
+                             # copy partner FUN_10732216 collected in DAT_1079d860 (mov R<-P / P<-R, P uncoloured)
 REG = rp.REG
 TARGET_OVR = {}      # pri2: --target DESC[/PRI]=REG overrides the listing votes
 PAIRS = [True]       # pri2: try two-edit combinations when no single edit gives the target
@@ -117,6 +120,7 @@ def bp_text():
         '%x [[ecx+0x20]+0]+0:3 %s %s' % (PICKE, ' '.join(chunks('esp+4')), ' '.join(ins_extra[1:])),
         '%x esp+0x24:1 edi+0x10:1' % REFD,
         '%x esp+0x24:1 [esp+0x14]+0x10:1 esp+0x14:1' % REFU,
+        '%x ecx+0x10:1 edx+0x1c:1' % ADDP,
     ]
     return '\n'.join(lines) + '\n' + rl.bp_lines().replace(';', '\n') + '\n'
 
@@ -296,11 +300,14 @@ def parse_log(tmp, filt):
             ev.append(('pick', regs.get('ecx', '?').lstrip('0'), bits_of(P[0]), nb, tr, prefs_of(P, 6)))
         elif addr == rp.PICK and ds and len(ds[0]) >= 9:
             ev.append(('score', regs.get('ebx', '?').lstrip('0'), [rp.s32(x) for x in ds[0][:9]]))
+        elif addr == ADDP and len(ds) >= 2 and ds[0] and ds[1]:
+            if ds[0][0] == 0:
+                ev.append(('addp', regs.get('ecx', '?').lstrip('0'), ds[1][0]))
         elif addr == rp.RESCUE:
             ev.append(('rescue', regs.get('edi', '?').lstrip('0')))
         elif addr == rp.COMMIT and len(ds) >= 3 and ds[2] and len(ds[1]) > 7:
             ev.append(('com', ('%x' % ds[2][0]).lstrip('0'), ds[1][7]))
-    return dict(rounds=rounds, events=ev, name=matched)
+    return dict(rounds=rounds, events=ev, name=matched, has_addp=any(e[0] == 'addp' for e in ev))
 
 
 # ---------------------------------------------------------------- rounds, replay ----------------------------------
@@ -320,16 +327,49 @@ def build_rounds(log):
     latest = {}                 # key -> latest ins info
     latest_id = {}              # range id -> latest ins info (for neighbours never popped in the round)
     seg = None
+    # rpl1: registers a range lost since its latest insertion through commits of interfering ranges (FUN_10733230
+    # removes the committed register from every neighbour's +0x20). A neighbour that is never popped in a later round
+    # (a "ghost") keeps that reduced set; its insertion snapshot alone missed it (0x456a00 round 3: const 254 had
+    # only edx left, +300 one-register-left bonus in the logged score).
+    lost = defaultdict(set)     # range id -> registers removed since its insertion
+    last_nb = {}                # key -> neighbour ids of its latest pick
+    # rpl1: logged preference additions (FUN_107257e9, see ADDP): per range since its insertion, per round, and the
+    # partner edges (range being picked -> uncoloured copy partner that gets +1 for the register chosen)
+    addp = defaultdict(Counter)
+    radd = defaultdict(Counter)
+    cur_pick = None
     for e in log['events']:
         if e[0] == 'round':
-            seg = dict(r=e[1], nodes={}, order=[], before=None, ghost_info={})
+            seg = dict(r=e[1], nodes={}, order=[], before=None, ghost_info={},
+                       pre_lost={}, pre_addp={}, edges=[], has_addp=log.get('has_addp', False))
             segs.append(seg)
-            continue
-        if seg is None:
+            radd = defaultdict(Counter)
+            cur_pick = None
             continue
         if e[0] == 'ins':
             latest[e[1]] = e[2]
             latest_id[e[2]['id']] = e[2]
+            lost.pop(e[2]['id'], None)
+            addp.pop(e[1], None)
+            radd.pop(e[1], None)
+            continue
+        if e[0] == 'addp':
+            addp[e[1]][e[2]] += 1
+            if seg is not None and cur_pick is not None:     # made by a pick of this round: the replay redoes it
+                radd[e[1]][e[2]] += 1
+                seg['edges'].append((cur_pick, e[1], e[2]))
+            continue
+        if e[0] in ('pop', 'com'):
+            cur_pick = None
+        if e[0] == 'pick':
+            last_nb[e[1]] = e[3]
+            cur_pick = e[1]
+            if seg is not None and e[1] in seg['nodes']:
+                seg['nodes'][e[1]].xadd = addp[e[1]] - radd[e[1]]   # added before this round (after insertion)
+        elif e[0] == 'com' and e[2] is not None:
+            for i in last_nb.get(e[1], ()):
+                lost[i].add(e[2])
+        if seg is None:
             continue
         key = e[1]
         if e[0] == 'pop':
@@ -345,6 +385,9 @@ def build_rounds(log):
             for i in e[3]:
                 if i in latest_id and i not in seg['ghost_info']:
                     seg['ghost_info'][i] = latest_id[i]
+                    seg['pre_lost'][i] = set(lost.get(i, ()))
+                    rk = latest_id[i]['key']
+                    seg['pre_addp'][i] = addp[rk] - radd[rk]
         elif e[0] == 'score' and key in seg['nodes']:
             seg['nodes'][key].score = e[2]
         elif e[0] == 'rescue' and key in seg['nodes']:
@@ -363,7 +406,14 @@ def build_rounds(log):
         s['ghosts'] = {}
         for i, info in s['ghost_info'].items():
             if i not in popped:
-                s['ghosts']['g%x' % i] = Node(info)
+                g = Node(info)
+                if not os.environ.get('RW_NOLOST'):
+                    g.avail = set(g.avail) - s['pre_lost'].get(i, set()) or set(g.avail)
+                if s['has_addp']:
+                    c = Counter(dict(g.prefs))
+                    c.update(s['pre_addp'].get(i, Counter()))
+                    g.prefs = sorted(c.items())
+                s['ghosts']['g%x' % i] = g
     return segs
 
 
@@ -523,6 +573,23 @@ def derive_dyn(seg, nb):
     nodes = seg['nodes']
     dyn = defaultdict(list)
     fixed = defaultdict(list)
+    if seg.get('has_addp'):
+        # rpl1: exact. dyn = the logged partner edges (picked range -> partner, +1 per pick); fixed = additions made
+        # after the range's insertion but before this round (earlier rounds' commits of its partners)
+        rec = {n.key: g for g, n in seg.get('ghosts', {}).items()}
+        rec.update({k: k for k in nodes})
+        seen = set()
+        for k, j, r in seg['edges']:
+            if j in rec and (k, j) not in seen:
+                seen.add((k, j))
+                dyn[k].append((rec[j], 1))
+        for k in seg['order']:
+            for r, c in getattr(nodes[k], 'xadd', Counter()).items():
+                if c > 0:
+                    fixed[k].append((r, c))
+        seg['dyn'] = dyn
+        seg['fixed'] = fixed
+        return
     for k in seg['order']:
         n = nodes[k]
         if not n.pick or len(n.pick) < 4:
