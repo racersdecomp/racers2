@@ -930,8 +930,9 @@ void cCarAIObject::ExaminePerception()
 	}
 	cCarAIOther* saved = m_unk0x284;
 	int selected = -1;
+	int found = 0;
 	for (int j = 0; j < 6; j++) {
-		int found = 0;
+		found = 0;
 		for (int i = 0; i < m_unk0x1f4;) {
 			m_unk0x284 = m_unk0x74[i].m_unk0x08;
 			int type = (char) (m_unk0x284->m_unk0x04->m_flags >> 13);
@@ -983,21 +984,22 @@ void cCarAIObject::ExaminePerception()
 			}
 		}
 		if (found) {
-			if (m_unk0x284 == saved) {
-				return;
-			}
-			F(int, 0x328) = 0;
-			if (!FUN_inline_IsCar(m_unk0x74[selected].m_unk0x08->m_unk0x04)) {
-				return;
-			}
+			break;
+		}
+	}
+	if (!found) {
+		m_unk0x284 = saved;
+		return;
+	}
+	if (m_unk0x284 != saved) {
+		F(int, 0x328) = 0;
+		if (FUN_inline_IsCar(m_unk0x74[selected].m_unk0x08->m_unk0x04)) {
 			cRandom* r = GetRandomWrapper();
 			if (FUN_inline_RandFloat(r) < m_unk0x250) {
 				F(int, 0x328) = (int) m_unk0x284->m_unk0x04;
 			}
-			return;
 		}
 	}
-	m_unk0x284 = saved;
 }
 
 // FUNCTION: LEGORACERS2 0x457ab0
