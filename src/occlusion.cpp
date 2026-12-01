@@ -830,9 +830,11 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 				goto done; // match-only: the original's empty-list exit shares the final return block
 			}
 			value = 0;
+			int lv = level; // match-only: named copies of the loop-invariant inputs (54.46 -> 54.93)
+			int lx = x;
 			sOcclusionRow** list = (sOcclusionRow**) m_visibleList;
 			for (int i = 0; i < count; i++) {
-				unsigned int bits = FUN_inline_RowBits(&list[i][level], x, p_y, level);
+				unsigned int bits = FUN_inline_RowBits(&list[i][lv], lx, p_y, lv);
 				if (bits == 0) {
 					return state;
 				}
