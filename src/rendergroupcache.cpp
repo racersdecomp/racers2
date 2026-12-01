@@ -257,7 +257,9 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 			// same form in the early-return copy above costs 1.5 points, so the two copies stay different.
 			float opacity;
 			if (oldBlend == 1) {
-				opacity = 1.0f - (1.0f - oldOpacity) * (1.0f - inst->m_fade);
+				// FOLD-LATE: read the fade back through opacity (orig `fld [fade]; fsubr 1.0`, load shared by both arms)
+				opacity = inst->m_fade;
+				opacity = 1.0f - (1.0f - oldOpacity) * (1.0f - opacity);
 			}
 			else {
 				opacity = inst->m_fade;
