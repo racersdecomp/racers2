@@ -434,8 +434,8 @@ int cControlInterface::PollInputDevices(int p_force)
 		count = frame - first + 1;
 	}
 	else {
-		count = 0;
 		newFrames = 0;
+		count = 0;
 	}
 
 	m_frame = frame;
@@ -449,7 +449,11 @@ int cControlInterface::PollInputDevices(int p_force)
 		for (i = 0; i < m_numRecords; i++) {
 			cController* record = m_records[i];
 			if (record->m_unk0x178 == 0) {
-				record->m_state.Clear();
+				for (int k = 0; k < 2; k++) {
+					record->m_state.m_axis[k] = 0;
+				}
+				record->m_state.m_buttonsHi = 0;
+				record->m_state.m_buttonsLo = 0;
 				PollInputDevice(record, count);
 			}
 		}

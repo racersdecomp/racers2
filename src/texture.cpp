@@ -54,25 +54,25 @@ int cTexture::FUN_004bf920(char* p_name, cTGABitmap* p_image)
 		strcpy(suffix, "_NM.TGA");
 		g_renderer->VTable0xdc(name, p_image);
 		p_image->FUN_004f59c0();
-		return LoadMIPFile(name, p_image);
+		return LoadMIPFile(name, *p_image);
 	}
 	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x4bfa60
-int cTexture::LoadMIPFile(char* p_name, cTGABitmap* p_image)
+int cTexture::LoadMIPFile(const char* p_name, cTGABitmap& p_image)
 {
 	char name[0x84];
 	int len = strlen(p_name);
 	FUN_inline_Memcpy(name, p_name, len + 1);
 	strcpy(name + len - 4, g_unk0x5363c0);
-	if (p_image->LoadFile(name, 0) == 0) {
-		if (p_image->LoadFile(p_name, 0) == 0) {
+	if (p_image.LoadFile(name, 0) == 0) {
+		if (p_image.LoadFile(p_name, 0) == 0) {
 			return 0;
 		}
-		g_renderer->VTable0xd8(p_name, g_unk0x5363c0, p_image);
-		p_image->FUN_004f59c0();
-		if (p_image->LoadFile(name, 0) == 0) {
+		g_renderer->VTable0xd8(p_name, g_unk0x5363c0, &p_image);
+		p_image.FUN_004f59c0();
+		if (p_image.LoadFile(name, 0) == 0) {
 			return 0;
 		}
 	}
@@ -152,7 +152,7 @@ int cTexture::VTable0x04()
 			int face;
 			for (face = 0; face < 6; face++) {
 				strcpy(name + len - 4, g_unk0x54a50c[face]);
-				if (LoadMIPFile(name, &image) != 1) {
+				if (LoadMIPFile(name, image) != 1) {
 					return 0;
 				}
 				g_renderer->VTable0xec(m_id, &image, name, face);
@@ -165,7 +165,7 @@ int cTexture::VTable0x04()
 				result = FUN_004bf920(m_name, &image);
 			}
 			else {
-				result = LoadMIPFile(m_name, &image);
+				result = LoadMIPFile(m_name, image);
 			}
 			if (result != 1) {
 				return 0;

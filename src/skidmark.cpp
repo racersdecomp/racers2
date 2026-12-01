@@ -401,7 +401,7 @@ int cEffectSkidmarks::VTable0x04()
 // FUNCTION: LEGORACERS2 0x47a8e0
 void cEffectSkidmarks::VTable0x08()
 {
-	if ((unsigned short) m_mesh->m_unk0x00 > 0) { // PS2 NumFaces is unsigned short (model.h: short)
+	if (m_mesh->m_unk0x00 > 0) { // PS2 NumFaces: unsigned short
 		cRendererDrawer* drawer = ((cRendererView*) gpRenderer)->m_drawer;
 		cRendererDrawer* drawer2 = drawer;
 		int n = drawer2->m_unk0x1c - 1;

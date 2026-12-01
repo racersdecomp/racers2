@@ -227,7 +227,8 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	else if (steer < -1.0f) {
 		steer = -1.0f;
 	}
-	steer = (float) (acos(steer) / ((c_pi * 0.0055555557f) * 90.0f));
+	steer = (float) acos(steer);
+	steer = steer / ((c_pi * 0.0055555557f) * 90.0f);
 
 	m = m_unk0x58->m_body.VTable0x18();
 	heading.m_x = m->FUN_inline_Get(0);
