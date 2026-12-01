@@ -1,7 +1,7 @@
 // csx2 lab: 0x448fc0 - is `car + 0x58` CSE'd across a call when the +0x58 part is a member object (car->m_body.F())
 // vs a second base class (car->F()) vs a cast? Original: car in a stack slot, `lea ecx,[eax+0x58]` before the first
 // call and `mov ecx,[slot]; add ecx,0x58` after it (no CSE temp).
-// python tools/ilab/ilab.py tools/ilab/t27_basecse.cpp ; python tools/ilab/asmsum.py build/ilab/t27_basecse.asm b_
+// python tools/ilab/ilab.py tools/ilab/t41_basecse.cpp ; python tools/ilab/asmsum.py build/ilab/t41_basecse.asm b_
 struct Vec { float x, y, z; };
 struct Quat { float x, y, z, w; };
 struct Obj { virtual void O00(); char m_pad[0x54]; };

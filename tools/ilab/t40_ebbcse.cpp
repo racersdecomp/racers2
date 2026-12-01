@@ -1,7 +1,7 @@
 // csx2 lab: is c2's CSE of an adjusted `this` (this-0x58 in a second-base override) limited to an extended basic
 // block (a chain of single-predecessor blocks)? 0x48c880: ours shares `lea edi,[esi-0x58]` from the push to the
 // later virtual call; the original recomputes it. The compare `other == this` before a join is not shared in either.
-// python tools/ilab/ilab.py tools/ilab/t26_ebbcse.cpp ; python tools/ilab/asmsum.py build/ilab/t26_ebbcse.asm e_
+// python tools/ilab/ilab.py tools/ilab/t40_ebbcse.cpp ; python tools/ilab/asmsum.py build/ilab/t40_ebbcse.asm e_
 struct Msg { int x; };
 extern Msg g_msg;
 struct Obj {

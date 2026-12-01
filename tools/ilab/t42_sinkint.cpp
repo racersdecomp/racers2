@@ -1,6 +1,6 @@
 // csx2 lab: 0x5066f0 - the original computes `ib = k - ia*3` right after `ia = k/3` and keeps it in ebp across two
 // calls; ours (one-use named int) is forward-substituted to its use after the calls, so k stays live instead.
-// What keeps the def early?  python tools/ilab/ilab.py tools/ilab/t28_sinkint.cpp
+// What keeps the def early?  python tools/ilab/ilab.py tools/ilab/t42_sinkint.cpp
 struct V { float x, y, z; };
 struct Box {
 	char m_pad[0xc]; V m_axis[3];
