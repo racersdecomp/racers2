@@ -242,18 +242,15 @@ int cSecondaryBackGroundManager::FUN_00426c00()
 	case 33:
 	case 34:
 		switch (gpRaceData->m_unk0x08) {
-		case 3:
-			return 3;
-		case 4:
-			return 3;
 		case 0:
-			return 0;
 		case 2:
 			return 0;
 		case -1:
-			return 2;
 		case 5:
 			return 2;
+		case 3:
+		case 4:
+			return 3;
 		}
 		return -1;
 	case 1:
