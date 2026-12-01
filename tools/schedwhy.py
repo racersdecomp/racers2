@@ -938,6 +938,72 @@ def is_x87(n):
 ALSO = [False]   # --also: on PRE-ORDER verdicts, also report the pseudo / operand-order / height what-ifs
 FIRST = [False]  # --first: only the first SCHEDULING cluster of a function
 WINREP = [False]  # --windows: per full-window cut report (sch1)
+MIXED = [False]   # --mixed (scc1): also analyse SPILL / REGISTER / STACK-SLOT clusters that are mostly a reorder
+
+
+MIXED_CLS = ('SPILL/EXTRA-INSTR', 'REGISTER', 'STACK-SLOT', 'unclassified', 'CONSTANT/NAMING', 'SCHEDULING')
+
+
+def mixed_share(O, R):
+    import collections
+    O = [fd.relax(p) for _, p in O]
+    R = [fd.relax(p) for _, p in R]
+    if len(O) < 2 or len(R) < 2:
+        return 0.0
+    common = sum((collections.Counter(O) & collections.Counter(R)).values())
+    return common / float(max(len(O), len(R))) if common >= 2 else 0.0
+
+
+def mixed_clusters(clusters):
+    """scc1 --mixed: runs of neighbouring clusters (same block or the next one, all of the classes in MIXED_CLS, at
+    least one not SCHEDULING) whose orig / ours instructions are >= 70% one multiset (up to register / stack-slot
+    names): an order residue that a register / slot difference, or reccmp pairing a moved line with the wrong partner,
+    split into SPILL / REGISTER / CONSTANT clusters that firstdiff does not call SCHEDULING. Returns the SCHEDULING
+    clusters plus one merged cluster per such run (cls 'SCHEDULING', detail 'mixed')."""
+    out, i = [], 0
+    while i < len(clusters):
+        c = clusters[i]
+        best = None
+        if c['cls'] in MIXED_CLS:
+            for k in range(i, min(i + 10, len(clusters))):
+                w = clusters[i:k + 1]
+                if not (0 <= w[-1]['blk'] - c['blk'] <= 1) or w[-1]['cls'] not in MIXED_CLS or \
+                        any(p[0] == 'call' or p[0].startswith('j') or p[0].startswith('ret')
+                            for _, p in w[-1]['O'] + w[-1]['R']):
+                    break
+                if all(x['cls'] == 'SCHEDULING' for x in w):
+                    continue
+                O = [x for y in w for x in y['O']]
+                R = [x for y in w for x in y['R']]
+                if mixed_share(O, R) >= 0.7:
+                    best = (k, O, R)
+        if best:
+            k, O, R = best
+            # keep only the shared instructions (relaxed text), in each side's order: the unshared ones are the
+            # register / spill difference itself; match_or then pairs the rest one to one
+            import collections
+            co = collections.Counter(fd.relax(p) for _, p in O) & collections.Counter(fd.relax(p) for _, p in R)
+
+            def trim(L):
+                left, out = dict(co), []
+                for a, p in L:
+                    x = fd.relax(p)
+                    if left.get(x, 0) > 0:
+                        left[x] -= 1
+                        out.append((a, p))
+                return out
+            O, R = trim(O), trim(R)
+            m = dict(c)
+            m.update(O=O, R=R, cls='SCHEDULING', pairs=[pr for y in clusters[i:k + 1] for pr in y.get('pairs', [])],
+                     groups=[g for y in clusters[i:k + 1] for g in y.get('groups', [])],
+                     detail='mixed (scc1): clusters %s merged' % '+'.join(str(y['n'] + 1) for y in clusters[i:k + 1]))
+            out.append(m)
+            i = k + 1
+            continue
+        if c['cls'] == 'SCHEDULING':
+            out.append(c)
+        i += 1
+    return out
 
 
 def same_code(out, target, nodes):
@@ -1600,6 +1666,8 @@ def analyse(addr, verbose=False, quiet=False):
         return None
     ent, fo, fr, clusters, unit = L
     sch = [c for c in clusters if c['cls'] == 'SCHEDULING']
+    if MIXED[0] and not sch:            # fallback only: rows whose order residue firstdiff filed under other classes
+        sch = mixed_clusters(clusters)
     if FIRST[0]:
         sch = sch[:1]
     res = []
@@ -1744,6 +1812,16 @@ def analyse(addr, verbose=False, quiet=False):
                                                  CUT_NEAR[0][1], CUT_NEAR[0][0], CUT_NEAR[0][2]))))
             continue
         if len(set(r[0] for r in refs)) > 1:
+            # scc1: windows joined ONLY by 81-entry cuts (no label / jump / barrier node between) are one block cut by
+            # c2's entry count: that is a window-chain residue, not a barrier crossing
+            chain = all(len(wins[a]['picks']) >= 81 and wins[a]['fn'] == wins[a + 1]['fn'] and
+                        not wins[a]['nodes'][wins[a]['picks'][-1]]['f3a'] & 8 for a in range(wset[0], wset[-1]))
+            if chain:
+                res.append((num, 'WINDOW-CHAIN', 'the moved instructions span our windows %d..%d of one block, joined only '
+                            'by 81-entry cuts (no label / jump / barrier node between): the original cuts this block '
+                            'elsewhere (entries added / removed upstream); run --windows for the per-window ADD / REMOVE '
+                            'counts (sch1, vc6_scheduling 8.4 / 8.5)' % (wset[0], wset[-1])))
+                continue
             res.append((num, 'CROSS-BARRIER', 'the moved instructions sit in different scheduler windows of ours (label / jump between)'))
             continue
         wi = refs[0][0]
@@ -2172,6 +2250,7 @@ def selftest_deep5b(wins, byfn0, t):
 
 
 LEVER = {
+    'WINDOW-CHAIN': 'entry count: add / remove no-code entries (fp-pseudo: named float / inline accessor on one operand) upstream of the cut (sch1, pk1)',
     'CROSS-BARRIER': 'not the scheduler: IL order. Statement order / named local before the call or branch (S1-S4, C1, Q7)',
     'CROSS-BARRIER?': 'probably IL order across a call / branch (Q7), not confirmed on the scheduler nodes',
     'REGISTER': 'allocation knock-on (Q5, Q8): tools/regprio.py first',
@@ -2284,6 +2363,9 @@ def main():
     ap.add_argument('--also', action='store_true', help='on PRE-ORDER verdicts also run the fp-pseudo / operand-order / '
                                                         'height what-ifs (other inputs that give the same order)')
     ap.add_argument('--windows', action='store_true', help='per full 81-entry window: where the original order allows the cut (consistent shifts, entries to add / remove before it) (sch1)')
+    ap.add_argument('--mixed', action='store_true', help='(scc1) when firstdiff reports no SCHEDULING cluster: analyse '
+                    'runs of SPILL / REGISTER / STACK-SLOT / CONSTANT clusters of one block (no call / jump) that are '
+                    '>= 70%% the same instructions in another order (order residue firstdiff files elsewhere)')
     ap.add_argument('--first', action='store_true', help='only the first SCHEDULING cluster of each function')
     ap.add_argument('--flipmem', action='store_true', help='(default since oa1, kept for old command lines)')
     ap.add_argument('--noflipmem', action='store_true', help='statement moves may NOT reverse a may-alias memory pair '
@@ -2292,6 +2374,7 @@ def main():
     ALSO[0] = a.also
     FIRST[0] = a.first
     WINREP[0] = a.windows
+    MIXED[0] = a.mixed
     FLIPMEM[0] = not a.noflipmem
     if a.selftest:
         return selftest()
