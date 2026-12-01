@@ -305,9 +305,9 @@ def cmd_verify(args):
             except (ValueError, KeyError, IndexError):
                 pass
         print("equiv: %s" % verdict)
-        if verdict == "DIFFERENT":
+        if verdict in ("DIFFERENT", "OUT-PARAM OVERRUN"):     # unattended: an overrun needs a reader
             ok = False
-            print("FAIL: tools/equiv.py says DIFFERENT")
+            print("FAIL: tools/equiv.py says %s" % verdict)
     finally:
         sh(["git", "checkout", "-q", "--force", "--detach", head], vt, logf)
     res = dict(result="VERIFIED" if ok else "FAILED", diff=diff_hash(dpath), head=head, equiv=verdict,

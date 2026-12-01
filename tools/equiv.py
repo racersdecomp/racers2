@@ -19,6 +19,8 @@ Harness invariants (eq2, 2026-11-21): a byte-identical function can only differ 
   - where our .text overlaps the original's .rdata/.data, addresses there are the original's (Model.ours_addr).
 DIFFERENT results carry "class" (tools/equiv_class.py): the difference with its per-trial values removed;
 tools/equiv_known.txt and precheck match judged artefacts on (address, class).
+OUT-PARAM OVERRUN: DIFFERENT only because a mocked callee writes LWIN bytes behind a small local passed by address
+(and so destroys a neighbouring local); clean with a narrower window (--wwin / --lwin). precheck WARNs: read it.
 
 What is compared per trial (see notes/equiv_tool.md for the full design):
   - the sequence of calls out of the function: (callee original address, stack arguments, ecx for
@@ -1523,6 +1525,7 @@ class Run:
         self.m, self.s, self.t, self.o = model, side, trial, opts
         self.events = []
         self.clobbered = False  # a callee window was overwritten behind a local passed by address
+        self.overrun = None     # eqw1: first (callee, offset) where that window overwrote a LIVE dword past offset 0
         self.snap = None        # stack contents at the previous call event (locals' freshness)
         self.aligned_code = side.aligned_code
         self.written = {}       # address -> written by tested code (True) ; collected per byte range
@@ -2017,7 +2020,7 @@ class Run:
         ordn = self.ordinals[str(ordkey)]
         self.ordinals[str(ordkey)] += 1
         eax, edx, ecx2, fval = ret_values(self.t.seed, str(ordkey), ordn)
-        self._fill_outputs(raw + [self._reg("ecx")], str(ordkey), ordn)
+        self._fill_outputs(raw + [self._reg("ecx")], str(ordkey), ordn, ev["name"])
         self._snapshot()
         if self.o.clobber:
             self._clobber(raw + [self._reg("ecx")], str(ordkey), ordn)
@@ -2065,7 +2068,7 @@ class Run:
                     w = r.randrange(8)
                 self.uc.mem_write(a, struct.pack("<I", w))
 
-    def _fill_outputs(self, vals, key, ordn):
+    def _fill_outputs(self, vals, key, ordn, callee="?"):
         """the callee is not run, so a local passed by address (an out-parameter, or a temporary
         object as `this`) would keep the 0xCC fill and all its fields would be equal; fill it with
         values keyed by callee and ordinal instead, identically on both sides."""
@@ -2078,14 +2081,17 @@ class Run:
             r = rng_for("out", self.t.seed, key, ordn, vals.index(p), self.fillvar)
             r2 = rng_for("outw", self.t.seed, key, ordn, vals.index(p))   # independent of the fill pattern
             lend = min(p + self.o.lwin, end)
+            wend = lend if self.o.wwin is None else min(p + self.o.wwin, end)
             for a in range(p, end - 3, 4):
                 w = smart_word(r)
                 if a < lend and a in self.s.saved:
                     continue
-                if a < lend:
+                if a < wend:
                     # the callee's struct window: every dword is overwritten (an in/out struct whose fields
                     # the function set before the call is changed by the callee too), paired by offset
                     # behind the argument, identical on both sides
+                    if a > p and self.overrun is None and self._rd32(a) != self.fillw:
+                        self.overrun = (callee, a - p)
                     self.uc.mem_write(a, struct.pack("<I", smart_word(r2)))
                     self.clobbered = True
                     continue
@@ -2606,6 +2612,7 @@ class Opts:
         self.bounded = True                   # eqtest2: bounded-draw retry of timed-out trials (--no-bounded)
         self.readthru = True                  # eqtest2: loads from the image range served from the original's bytes
         self.lwin_auto = True                 # eqtest2: ARTEFACT-localwin rows are retried with --lwin 4
+        self.wwin = None                      # eqw1: bytes a callee WRITES behind a passed local (None = lwin)
         self.__dict__.update(kw)
 
 
@@ -2669,7 +2676,37 @@ def check_function(model, oaddr, opts, keep=None):
         r4["note"] = (r4.get("note", "") + f"; --lwin 4 retry of {res['verdict']}").lstrip("; ")
         r4["lwin_retry_of"] = res["verdict"]
         return r4
+    if opts.lwin_auto and opts.lwin == LWIN and opts.wwin is None and res.get("verdict") == "DIFFERENT"             and res.get("overrun") and not keep:
+        got = overrun_retry(model, oaddr, opts, res)
+        if got is not None:
+            return got
     return res
+
+
+# eqw1: (write window, compare window) of the retries of a DIFFERENT in which a mocked callee overwrote live stack
+# data past the start of an object it was given: a float / int (4), a vector (12), then also comparing 4 bytes only
+OVERRUN_LADDER = ((4, LWIN), (12, LWIN), (None, 4))
+
+
+def overrun_retry(model, oaddr, opts, res):
+    """eqw1: the mocked callees write LWIN bytes behind every local passed by address. A smaller object (float&
+    tmax, a Vector) has neighbouring locals inside that range, at different places in the two frames, so each side
+    gets another local destroyed: a false DIFFERENT (0x50b090, fx45/fx47). Re-test with narrower windows; if one
+    is clean the verdict is OUT-PARAM OVERRUN (read it: not a proof, a narrow window also leaves fields of a large
+    output struct unchanged by the call). Returns None when every retry still differs."""
+    for wwin, lwin in OVERRUN_LADDER:
+        r = check_function1(model, oaddr, Opts(**dict(opts.__dict__, wwin=wwin, lwin=lwin)))
+        if r.get("verdict") in ("EQUIVALENT", "ROUNDING"):
+            flag = f"--wwin {wwin}" if wwin is not None else f"--lwin {lwin}"
+            callee, off = res["overrun"]
+            r.update(verdict="OUT-PARAM OVERRUN", overrun=res["overrun"], overrun_flag=flag, narrow_verdict=r["verdict"],
+                     full_description=res.get("description", ""),
+                     description=f"{r['verdict']} with {flag}; DIFFERENT only when the stub of {callee} writes past the "
+                                 f"object (live local at +{off:#x}): check the object's size. Full window: "
+                                 f"{res.get('description', '')}")
+            return r
+    res["note"] = (res.get("note", "") + "; still differs with narrower out-parameter windows").lstrip("; ")
+    return None
 
 
 def check_function1(model, oaddr, opts, keep=None):
@@ -2716,6 +2753,7 @@ def check_function1(model, oaddr, opts, keep=None):
     k = -1
     nbounded = 0
     nbfail = 0
+    overrun = None
     while True:
         k += 1
         if k >= opts.trials:
@@ -2782,6 +2820,8 @@ def check_function1(model, oaddr, opts, keep=None):
             art_kinds[kinds[0]] += 1
             if len(art_text) < 12:
                 art_text += [f"[{d[2]}] {d[1]}" for d in diffs if d[0] == "art"][:2]
+        if cls in ("hard", "art"):
+            overrun = overrun or ro.overrun or rr.overrun
         if cls == "hard":
             hard_cls[diff_class(next(d[1] for d in diffs if d[0] == "hard"))] += 1
             nhard += 1
@@ -2817,6 +2857,8 @@ def check_function1(model, oaddr, opts, keep=None):
         hard = [d[1] for d in diffs if d[0] == "hard"]
         res.update(verdict="DIFFERENT", trial=k, seed=seed, description=hard[0], details=hard[:12],
                    **{"class": diff_class(hard[0]), "classes": dict(hard_cls)})
+        if overrun:
+            res["overrun"] = list(overrun)
         if unpaired:
             res["note"] = "our code uses globals with no original counterpart: " + ", ".join(res["unpaired_globals"])
         return res
@@ -2831,6 +2873,8 @@ def check_function1(model, oaddr, opts, keep=None):
                    details=[t + (" e.g. " + garb_ex[t] if t in garb_ex else "") for t in repeated[:12]],
                    note="difference repeats in >= 5 trials, so it is not explained by the random garbage state",
                    **{"class": diff_class(repeated[0])})
+        if overrun:
+            res["overrun"] = list(overrun)
         return res
     if "art" in first:
         kind = art_kinds.most_common(1)[0][0]
@@ -3189,12 +3233,15 @@ def main():
                     help="x87 control word (default 0x27f, 53-bit precision; 0x7f = 24-bit as under Direct3D)")
     ap.add_argument("--lwin", type=lambda x: int(x, 0), default=LWIN, metavar="N",
                     help="bytes behind a passed local that the callee reads and writes (0: old first-dword model)")
+    ap.add_argument("--wwin", type=lambda x: int(x, 0), default=None, metavar="N",
+                    help="bytes behind a passed local that the callee WRITES (default: --lwin); a DIFFERENT that vanishes "
+                         "with a narrower window is reported as OUT-PARAM OVERRUN automatically")
     ap.add_argument("--conclusive", type=int, default=CONCLUSIVE_TARGET, metavar="N",
                     help="keep drawing trials beyond --trials (up to --trial-cap) until N are conclusive; 0 = fixed count (default %(default)s)")
     ap.add_argument("--trial-cap", type=int, default=TRIAL_CAP, metavar="N")
     ap.add_argument("--no-bounded", action="store_true", help="no bounded-draw retry of timed-out trials (loop bounds / list links)")
     ap.add_argument("--no-readthru", action="store_true", help="loads from the image range stay wild (inconclusive)")
-    ap.add_argument("--no-lwin-auto", action="store_true", help="do not retry ARTEFACT-localwin rows with --lwin 4")
+    ap.add_argument("--no-lwin-auto", action="store_true", help="no narrower-window retries (ARTEFACT-localwin rows, OUT-PARAM OVERRUN)")
     ap.add_argument("--clobber", type=lambda x: int(x, 0), default=0, metavar="N",
                     help="every call event overwrites N bytes of each arena object it receives (finds loads/stores moved across calls)")
     a = ap.parse_args()
@@ -3202,7 +3249,7 @@ def main():
     builddir.say(bdir)
     opts = Opts(trials=a.trials, seed=a.seed, nargs=a.nargs, ret=a.ret, harness=a.harness, timeout=a.timeout, insns=a.insns, budget=a.budget,
                 fpcw=a.fpcw, clobber=a.clobber, lwin=a.lwin, conclusive=a.conclusive, trial_cap=a.trial_cap,
-                bounded=not a.no_bounded, readthru=not a.no_readthru, lwin_auto=not a.no_lwin_auto)
+                bounded=not a.no_bounded, readthru=not a.no_readthru, lwin_auto=not a.no_lwin_auto, wwin=a.wwin)
     if a.verbose:
         model = Model(bdir, a.bss)
         for v in a.verbose + a.addrs:
@@ -3319,7 +3366,7 @@ def main():
     print(f"written {out}")
     if a.selftest is not None:
         ident = [r for r in results if sim.get(int(r["address"], 16), 0) >= 100 or int(r["address"], 16) in SELFTEST_PINNED]
-        bad = [r for r in ident if r["verdict"] == "DIFFERENT" or r.get("counts", {}).get("hard")]
+        bad = [r for r in ident if r["verdict"] in ("DIFFERENT", "OUT-PARAM OVERRUN") or r.get("counts", {}).get("hard")]
         nconc = sum(1 for r in ident if r["verdict"] not in ("SKIPPED",))
         print(f"selftest: {len(ident)} byte-identical functions, {nconc} conclusive, {len(bad)} with hard trials")
         for r in bad:
