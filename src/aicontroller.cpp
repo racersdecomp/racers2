@@ -733,16 +733,7 @@ void cAIController::FUN_00454990(float p_time)
 	Vector pos = *((cUnk0x54*) ((char*) cp + 0x58))->GetPos();
 	m_supervisor->FindWhereIAm(&sec, &quad, (float*) &pos);
 	int r = m_supervisor->IsPointInFront(m_section, m_quad, sec, quad, m_forward, 0);
-	int forward = m_forward;
-	if (forward != 0) {
-		if (r == 0) {
-			m_unk0x2b8 = p_time + m_unk0x2b8;
-		}
-		else {
-			m_unk0x2b8 = 0.0f;
-		}
-	}
-	else if (r != 0) {
+	if ((m_forward != 0 && r == 0) || (m_forward == 0 && r != 0)) {
 		m_unk0x2b8 = p_time + m_unk0x2b8;
 	}
 	else {
@@ -750,7 +741,7 @@ void cAIController::FUN_00454990(float p_time)
 	}
 
 	if (m_unk0x2b8 > g_unk1p5) {
-		m_forward = (forward == 0);
+		m_forward = (m_forward == 0);
 		m_unk0x2b8 = 0.0f;
 	}
 }
