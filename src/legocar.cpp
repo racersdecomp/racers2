@@ -1685,6 +1685,7 @@ static inline float FUN_inline_CarLenV(const Vector& p_v)
 // FUNCTION: LEGORACERS2 0x444a00
 void cLegoCar::Body0x3c(int p_a, int p_b)
 {
+	const int& mode = g_unk0x554450;
 	sLegoCarContact* p_contact = (sLegoCarContact*) p_a;
 	void* p_impact = (void*) p_b;
 	int touching = 0;
@@ -1719,7 +1720,7 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	}
 	p_contact->m_a->GetPos();
 	((cUnk0x54*) other)->GetSurfaceProps(); // mobilebody.cpp
-	if ((g_unk0x554450 == 6 || speed >= g_unk0x5315a0) && g_unk0x554450 != 3 && FUN_inline_At<float>(this, 0x22c) == 0.0f) {
+	if ((mode == 6 || speed >= g_unk0x5315a0) && mode != 3 && FUN_inline_At<float>(this, 0x22c) == 0.0f) {
 		Vector normal = p_contact->m_normal;
 		Vector vel = m_unk0xc0;
 		float len = FUN_inline_CarLenV(vel);
@@ -1738,19 +1739,21 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 				speed = value;
 			}
 			else {
-				if (g_unk0x554450 != 6 && speed < 30.0f) {
+				if (mode != 6 && speed < 30.0f) {
 					return;
 				}
 				touching = 1;
 			}
-			if (g_unk0x554450 == 6) {
-				if (FUN_inline_At<int>(m_unk0x1bc, 0x68) == 1) {
-					if (touching) {
-						other->m_owner->VTable0x3c(&LRMSG_HitRacer, 0);
-						return;
-					}
+			if (mode == 6 && FUN_inline_At<int>(m_unk0x1bc, 0x68) == 1) {
+				if (touching) {
+					other->m_owner->VTable0x3c(&LRMSG_HitRacer, 0);
+				}
+				else {
 					FUN_inline_CarGame()->VTable0x70(speed);
 				}
+				return;
+			}
+			if (mode == 6) {
 				return;
 			}
 			int type = FUN_inline_At<int>(gpRaceData, 8);

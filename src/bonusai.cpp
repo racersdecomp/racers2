@@ -165,8 +165,7 @@ int cBonusAIObject::VTable0x18(float p_time)
 // target direction), the angle between that and the car's heading (scaled to -1 .. 1 over 90
 // degrees, signed by which side the target is on), corrects it by how far the car is to either side
 // of the current node's line, sets the control bits and writes the steering axis (-127 .. 127).
-// 90.0 from the engine pool (0x531938): read through memory, so (pi * (1/180)) * 90 is not folded to pi / 2.
-extern const float g_unk0x531938;
+// 90.0 is a literal: it pairs with the shared pool constant 0x531938 (c_pi is read through memory, so the product is not folded).
 
 // Dot and horizontal length as the original evaluates them (z first).
 inline float FUN_inline_BonusDot(const Vector& p_a, const Vector& p_b)
@@ -228,7 +227,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	else if (steer < -1.0f) {
 		steer = -1.0f;
 	}
-	steer = (float) (acos(steer) / ((c_pi * 0.0055555557f) * g_unk0x531938));
+	steer = (float) (acos(steer) / ((c_pi * 0.0055555557f) * 90.0f));
 
 	m = m_unk0x58->m_body.VTable0x18();
 	heading.m_x = m->FUN_inline_Get(0);
