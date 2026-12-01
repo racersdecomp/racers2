@@ -248,8 +248,8 @@ int cLobbyDetailsDisplay::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 		last = m_texts[1];
 		break;
 	case 0: {
-		for (n = 0; n < 8; n++) {
-			sNetName* name = session->FUN_00494cd0(n);
+		for (k = 0; k < 8; k++) {
+			sNetName* name = session->FUN_00494cd0(k);
 			if (name) {
 				m_texts[i++]->FUN_004b3980((const wchar_t*) name, 1, 0);
 			}
