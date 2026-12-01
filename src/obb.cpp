@@ -537,12 +537,13 @@ static inline void FUN_inline_AddScaled(Vector& p_out, const Vector& p_v, float 
 // FUNCTION: LEGORACERS2 0x5066f0
 int scOBox::Intersect(scOBox* p_other)
 {
-	float rel[3];
+	Vector rel;
 	Vector axis;
 	float depth;
 	int index;
+	Vector* n;
 
-	if (FindMinBoxOverlap(p_other, rel, (float*) &axis, &depth, &index) == 0) {
+	if (FindMinBoxOverlap(p_other, (float*) &rel, (float*) &axis, &depth, &index) == 0) {
 		return 0;
 	}
 
@@ -553,7 +554,7 @@ int scOBox::Intersect(scOBox* p_other)
 	case 2: {
 		p_other->FUN_005054d0((float*) &axis, (float*) c);
 		c->m_unk0x4a &= 0xfffd;
-		Vector* n = &c->m_unk0x0c;
+		n = &c->m_unk0x0c;
 		*n = axis;
 		c->m_unk0x18 = axis;
 		c->m_unk0x24 = depth;
@@ -585,7 +586,7 @@ int scOBox::Intersect(scOBox* p_other)
 		int ia = k / 3;
 		int ib = k - ia * 3;
 		c->m_unk0x4a &= 0xfffd;
-		Vector* n = &c->m_unk0x0c;
+		n = &c->m_unk0x0c;
 		Vector pA;
 		Vector pB;
 
@@ -594,14 +595,17 @@ int scOBox::Intersect(scOBox* p_other)
 		c->m_unk0x24 = depth;
 		FUN_00505370((float*) n, (float*) &pA);
 		p_other->FUN_005054d0((float*) n, (float*) &pB);
-		Vector* ea = &p_other->m_axis[ia];
-		float eay = ea->m_y;
-		float cx = eay * n->m_x - ea->m_x * n->m_y;
-		float cy = n->m_y * ea->m_z - ea->m_y * n->m_z;
-		float cz = ea->m_x * n->m_z - ea->m_z * n->m_x;
-		Vector* eb = &m_axis[ib];
-		float ez = cx * eb->m_z;
-		float denom = cy * eb->m_x + (ez + cz * eb->m_y);
+		// idx1 (IDX-FOLD): base-pointer locals with each element read spelled `axes[i].f` keep the member offset as a
+		// displacement (`lea r,[i+i*2]; [p+r*4+0x10]`); a named element pointer `&m_axis[i]` folds it into the index.
+		// Both locals declared together: the cross product's fmul operand order (X16 temp ids) follows.
+		Vector* oaxes = p_other->m_axis;
+		Vector* axes = m_axis;
+		float cx = oaxes[ia].m_y * n->m_x - oaxes[ia].m_x * n->m_y;
+		float ny = n->m_y;
+		float cy = ny * oaxes[ia].m_z - oaxes[ia].m_y * n->m_z;
+		float cz = oaxes[ia].m_x * n->m_z - oaxes[ia].m_z * n->m_x;
+		float ez = cx * axes[ib].m_z;
+		float denom = cy * axes[ib].m_x + (ez + cz * axes[ib].m_y);
 		if (FUN_inline_AbsBits(denom) < 1e-7f) {
 			return 0;
 		}
@@ -610,7 +614,7 @@ int scOBox::Intersect(scOBox* p_other)
 		float by = pB.m_y * cz;
 		float ay = pA.m_y * cz;
 		float t = ((((pB.m_z * cx) + by) + (pB.m_x * cy)) - (((pA.m_z * cx) + ay) + (pA.m_x * cy))) / denom;
-		FUN_inline_AddScaled(c->m_unk0x00, m_axis[ib], t);
+		FUN_inline_AddScaled(c->m_unk0x00, axes[ib], t);
 		FUN_inline_CountContact(pCollisionManager);
 		return 1;
 	}
