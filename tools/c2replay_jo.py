@@ -96,7 +96,7 @@ def render(p, labels, ops=False):
         if x not in labels:
             labels[x] = len(labels) + 1
         return 'L%d' % labels[x]
-    out, run, pos = [], 0, {}
+    out, run, pos, last = [], 0, {}, None
     for i, (esi, rec, tgt) in enumerate(p['list']):
         pos[esi] = i
         if len(rec) < 9:
@@ -118,6 +118,10 @@ def render(p, labels, ops=False):
             out.append('.x%d' % run if run > 1 else '.')
             run = 0
         out.append('%d:%s' % (i, tok) if kind == 0x11 else tok)
+        line = rec[4] & 0xffff
+        if line and line != last and kind != 0x1a:
+            out[-1] += '@%d' % line
+            last = line
     if run:
         out.append('.x%d' % run)
     xs = ['%s %s>%s =%s' % (k, pos.get(e, '?'), lab(t) if t else '?', r) if k.startswith('XJ') else
@@ -137,7 +141,7 @@ def cmd_layout(d, fn, ops=False):
     if not same:
         print('WARNING: the logging run did not give the reference object')
     pf = per_function(ev)
-    hit = [n for n in pf if (name is None or name in n)]
+    hit = [n for n in pf if (name is None or name in n or (len(n) >= 90 and name.startswith(n)))]
     if not hit:
         print('function not found; compiled:', ' '.join(pf))
         return 1
