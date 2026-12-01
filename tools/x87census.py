@@ -152,6 +152,23 @@ def _split(idx, txt, END):
         yield cur
 
 
+def reloads(raw):
+    """store-then-reload pairs: `fstp/fst [M]` and a later x87 read of the same non-frame [M] within 12 x87 instrs
+    (each component of a member Vector stored and read back in the next statement = no x87 forwarding)"""
+    xs = [t for t in raw if isx(t)]
+    n = 0
+    for k, t in enumerate(xs):
+        if mn(t) in ('fstp', 'fst') and '[' in t and (os.environ.get('X87_FRAME') or not FRAME.search(t)):
+            m = BASE.search(t).group(0)
+            for u in xs[k + 1:k + 13]:
+                if m in u and mn(u) in ('fstp', 'fst'):
+                    break
+                if m in u:
+                    n += 1
+                    break
+    return n
+
+
 def hunks(det, o, r):
     """x87-only streams of both listings, aligned on abstracted text; each non-equal chunk -> mechanism.
     A deleted chunk whose text reappears as an inserted chunk (or vice versa) is MOVE."""
@@ -257,6 +274,7 @@ def main():
     ap.add_argument('--list')
     ap.add_argument('--tsv')
     ap.add_argument('-v', action='store_true')
+    ap.add_argument('--reload', action='store_true', help='list rows where the original reloads stored members more often')
     a = ap.parse_args()
     addrs = [int(x, 16) for x in a.addrs]
     if a.list:
@@ -290,6 +308,11 @@ def main():
         d = r['result'].diff
         w, sites, det = SC.classify(d.orig_inst, d.recomp_inst)
         o, n = SC.Side(d.orig_inst), SC.Side(d.recomp_inst)
+        if a.reload:
+            ro, rr = reloads(o.raw), reloads(n.raw)
+            if ro != rr or not a.list:
+                print('RELOAD 0x%x %s orig %d ours %d' % (ad, unit, ro, rr))
+            continue
         hs = hunks(det, o, n)
         # scale hunk weights to shapeclass's x87 bytes
         xb = w.get('x87', 0)
