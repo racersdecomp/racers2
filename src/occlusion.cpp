@@ -1019,12 +1019,12 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 	m_vbA = FUN_inline_NewVertexBuffer(1, 0x121);
 
 	int total = m_width * m_height;
-	int done = 0;
-	// One x / y pair for the whole function: the level loop below reuses them with the roles swapped
-	// (the original shares the two variables; ilsolve E1 merge, res5: 71.12 -> 77.10).
+	// x / y are the loop counters of the whole function: the level loops below reuse them for the cells
+	// (frame: {y, cell y} and {x, cell x} share slots in the original; csx1).
+	int done;
 	int y;
 	int x;
-	for (y = 0; y < m_height; y++) {
+	for (y = 0, done = 0; y < m_height; y++) {
 		for (x = 0; x < m_width; x++, done++) {
 			int b;
 			for (b = 0; b < m_height; b++) {
@@ -1056,26 +1056,27 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 		int level;
 		for (level = 1; level < m_numLevels; level++) {
 			sOcclusionRow* rows = &m_rowsBase[m_numLevels * row + level];
-			int cy;
-			for (cy = 0; cy < (m_height >> level); cy++) {
-				int cx;
-				for (cx = 0; cx < (m_width >> level); cx++) {
+			for (y = 0; y < (m_height >> level); y++) {
+				for (x = 0; x < (m_width >> level); x++) {
 					int same = 1;
-					unsigned int value = FUN_inline_GetVisibility(rows - 1, cx * 2, cy * 2);
-					x = cy * 2;
+					// The level below through a NAMED pointer: both inline expansions then read m_log2Width / m_cells
+					// through one symbol and c2 CSEs the two loads (`rows - 1` written at each call = one inline
+					// parameter temp per site, no CSE; csx1 rule CSE-INL). `<< 1` here vs `* 2` in the loop keeps the two
+					// doublings separate expressions (the original recomputes y * 2 for the loop).
+					sOcclusionRow* below = rows - 1;
+					unsigned int value = FUN_inline_GetVisibility(below, x << 1, y << 1);
 					int j;
-					for (j = 0; j < 2; j++, x++) {
-						y = cx * 2;
+					for (j = 0; j < 2; j++) {
 						int i;
-						for (i = 0; i < 2; i++, y++) {
-							if (FUN_inline_GetVisibility(rows - 1, y, x) != value) {
+						for (i = 0; i < 2; i++) {
+							if (FUN_inline_GetVisibility(below, x * 2 + i, y * 2 + j) != value) {
 								same = 0;
 							}
 						}
 					}
 					// The result as a ternary (not `value = 3` in a one-armed if): the else arm is one more block
 					// that `value` and the loop ranges live through while c2 colours (deep10: 65.62 -> 71.12).
-					FUN_inline_SetVisibility(rows, cx, cy, same == 1 ? value : 3);
+					FUN_inline_SetVisibility(rows, x, y, same == 1 ? value : 3);
 				}
 			}
 		}
