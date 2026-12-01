@@ -622,15 +622,15 @@ int cOcclusionDeterminer::SetViewpoint(cCamera* p_camera)
 			if ((unsigned short) m_mesh->m_unk0x00 > 1) {
 				unsigned short* index = (unsigned short*) indices->m_unk0x10;
 				for (int i = 0; i < (unsigned short) m_mesh->m_unk0x00; i++, index += 3) {
-					Vector d = pos;
-					d -= *(Vector*) vertices->S54(index[0]);
-					Vector a = *(Vector*) vertices->S54(index[1]);
-					a -= *(Vector*) vertices->S54(index[0]);
-					Vector b = *(Vector*) vertices->S54(index[2]);
-					b -= *(Vector*) vertices->S54(index[0]);
+					Vector toEye = pos;
+					toEye -= *(Vector*) vertices->S54(index[0]);
+					Vector edge0 = *(Vector*) vertices->S54(index[1]);
+					edge0 -= *(Vector*) vertices->S54(index[0]);
+					Vector edge1 = *(Vector*) vertices->S54(index[2]);
+					edge1 -= *(Vector*) vertices->S54(index[0]);
 					Vector n;
-					n.FUN_inline_Cross(a, b);
-					if (d.FUN_inline_Dot(n) <= 0.0f) {
+					n.FUN_inline_Cross(edge0, edge1);
+					if (toEye.FUN_inline_Dot(n) <= 0.0f) {
 						m_hidden = 1;
 						break;
 					}
@@ -712,10 +712,10 @@ void cOcclusionDeterminer::SetupVisibleGridList(Vector* p_pos)
 			g_unk0x67b85c = GetGridCluster(gx, gy);
 			for (int corner = 0; corner < 4; corner++) {
 				g_unk0x67ba70 = -2.1474836e+09f;
-				sVec2 d;
-				d.m_x = (float) ((corner & 1) + gx) - px;
-				d.m_y = (float) ((corner >> 1 & 1) + gy) - pz;
-				Rasterise(px, pz, d.m_x, d.m_y, m_width, m_height, FUN_004d3e60);
+				sVec2 delta;
+				delta.m_x = (float) ((corner & 1) + gx) - px;
+				delta.m_y = (float) ((corner >> 1 & 1) + gy) - pz;
+				Rasterise(px, pz, delta.m_x, delta.m_y, m_width, m_height, FUN_004d3e60);
 				if (g_unk0x67ba70 > top) {
 					break;
 				}
@@ -856,13 +856,13 @@ done:
 int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 {
 #define DIST(n, pt, p) (((p)[0] - (pt).m_x) * (n).m_x + ((p)[1] - (pt).m_y) * (n).m_y + ((p)[2] - (pt).m_z) * (n).m_z)
-	sOcclusionFrustum* f = &m_frustum;
-	float r = -p_info->m_radius;
+	sOcclusionFrustum* frustum = &m_frustum;
+	float negRadius = -p_info->m_radius;
 	int i;
 	Vector* n;
-	for (n = f->m_normals; n < f->m_normalsEnd; n++) {
+	for (n = frustum->m_normals; n < frustum->m_normalsEnd; n++) {
 		Vector* pt = n + 6;
-		if ((p_info->m_centre.m_z - pt->m_z) * n->m_z + ((p_info->m_centre.m_x - pt->m_x) * n->m_x + (p_info->m_centre.m_y - pt->m_y) * n->m_y) <= r) {
+		if ((p_info->m_centre.m_z - pt->m_z) * n->m_z + ((p_info->m_centre.m_x - pt->m_x) * n->m_x + (p_info->m_centre.m_y - pt->m_y) * n->m_y) <= negRadius) {
 			return 4;
 		}
 	}
@@ -878,9 +878,9 @@ int cOcclusionDeterminer::CompareGridToFrustum(cOcclusionGridInfo* p_info)
 	ClipFlagsAnd = -1;
 	p_info->FUN_004d5cd0((float*) Corners.m_corner);
 	for (pCorner = (float*) Corners.m_corner; pCorner <= pCornerEnd; pCorner += 3) {
-		for (i = 0; i < f->m_count; i++) {
-			float d = DIST(f->m_normals[i], f->m_points[i], pCorner);
-			if ((*(unsigned int*) &d & 0x80000000) != 0) {
+		for (i = 0; i < frustum->m_count; i++) {
+			float dist = DIST(frustum->m_normals[i], frustum->m_points[i], pCorner);
+			if ((*(unsigned int*) &dist & 0x80000000) != 0) {
 				ClipFlags = 1 << i;
 				goto next;
 			}
@@ -956,8 +956,8 @@ void cOcclusionDeterminer::FUN_004d48e0(int p_level, int p_x, int p_y)
 	p_x <<= 1;
 	p_y <<= 1;
 	int next = p_level - 1;
-	int x1 = p_x + 1;
-	int y1 = p_y + 1;
+	int nextX = p_x + 1;
+	int nextY = p_y + 1;
 	cOcclusionGridInfo* cell = FUN_inline_Cell(p_level, p_x, p_y);
 	if (next >= 0) {
 		cell->m_state = CompareGridToFrustum(cell);
@@ -967,17 +967,17 @@ void cOcclusionDeterminer::FUN_004d48e0(int p_level, int p_x, int p_y)
 		cell++;
 		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == 8) {
-			FUN_004d48e0(next, x1, p_y);
+			FUN_004d48e0(next, nextX, p_y);
 		}
 		cell += (m_width >> p_level) - 1;
 		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == 8) {
-			FUN_004d48e0(next, p_x, y1);
+			FUN_004d48e0(next, p_x, nextY);
 		}
 		cell++;
 		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == 8) {
-			FUN_004d48e0(next, x1, y1);
+			FUN_004d48e0(next, nextX, nextY);
 		}
 	}
 	else {
@@ -1030,9 +1030,9 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 		for (x = 0; x < m_width; x++, done++) {
 			int b;
 			for (b = 0; b < m_height; b++) {
-				int a;
-				for (a = 0; a < m_width; a++) {
-					FUN_004d4f40(p_terrain, a, b, x, y);
+				int col;
+				for (col = 0; col < m_width; col++) {
+					FUN_004d4f40(p_terrain, col, b, x, y);
 				}
 			}
 
@@ -1052,7 +1052,7 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 		}
 	}
 
-	// Upper levels: a cell is hidden / visible only when all four cells below agree (3 otherwise).
+	// Upper levels: col cell is hidden / visible only when all four cells below agree (3 otherwise).
 	int row;
 	for (row = 0; row < m_numRows; row++) {
 		int level;
@@ -1061,7 +1061,7 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 			for (y = 0; y < (m_height >> level); y++) {
 				for (x = 0; x < (m_width >> level); x++) {
 					int same = 1;
-					// The level below through a NAMED pointer: both inline expansions then read m_log2Width / m_cells
+					// The level below through col NAMED pointer: both inline expansions then read m_log2Width / m_cells
 					// through one symbol and c2 CSEs the two loads (`rows - 1` written at each call = one inline
 					// parameter temp per site, no CSE; csx1 rule CSE-INL). `<< 1` here vs `* 2` in the loop keeps the two
 					// doublings separate expressions (the original recomputes y * 2 for the loop).
@@ -1076,7 +1076,7 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 							}
 						}
 					}
-					// The result as a ternary (not `value = 3` in a one-armed if): the else arm is one more block
+					// The result as col ternary (not `value = 3` in col one-armed if): the else arm is one more block
 					// that `value` and the loop ranges live through while c2 colours (deep10: 65.62 -> 71.12).
 					FUN_inline_SetVisibility(rows, x, y, same == 1 ? value : 3);
 				}
@@ -1218,13 +1218,13 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x
 	int i;
 	int j;
 	int count;
-	float t;
+	float hitT;
 	Vector out1;
 	Vector out2;
 	for (i = 4; i < 8; i++) {
 		for (j = 4; j < 8; j++) {
-			t = 1.0f;
-			if (p_terrain->RayOccluded(&boxB[i * 3], &boxA[j * 3], &t, &out1.m_x, &out2.m_x) == 0) {
+			hitT = 1.0f;
+			if (p_terrain->RayOccluded(&boxB[i * 3], &boxA[j * 3], &hitT, &out1.m_x, &out2.m_x) == 0) {
 				break;
 			}
 		}
@@ -1239,12 +1239,12 @@ int cOcclusionDeterminer::CreateStaticInformation2(cTerrain2* p_terrain, int p_x
 	cellA->SetupCornersWithIncrement(boxA, 0.001f);
 	for (i = 4; i < 8; i++) {
 		for (j = 4; j < 8; j++) {
-			t = 1.0f;
-			if (p_terrain->RayOccluded(&boxB[i * 3], &boxA[j * 3], &t, &out1.m_x, &out2.m_x) == 0) {
+			hitT = 1.0f;
+			if (p_terrain->RayOccluded(&boxB[i * 3], &boxA[j * 3], &hitT, &out1.m_x, &out2.m_x) == 0) {
 				GetPolygons(p_terrain, p_x1, p_y1, &count);
 				for (int quad = 0; quad < count; quad++) {
-					for (int k = 0; k < 8; k++) {
-						if (FUN_004d5720(quad, &boxB[k * 3]) == 0) {
+					for (int corner = 0; corner < 8; corner++) {
+						if (FUN_004d5720(quad, &boxB[corner * 3]) == 0) {
 							return 0;
 						}
 					}
@@ -1281,20 +1281,20 @@ void cOcclusionDeterminer::GetPolygons(cTerrain2* p_terrain, int p_x, int p_y, i
 	p_x <<= shift;
 	p_y <<= shift;
 	m_vbB->m_cursor = m_vbB->m_data;
-	for (int a = 0; a < m_tilesPerCell; a++) {
-		for (int b = 0; b < m_tilesPerCell; b++) {
+	for (int tileY = 0; tileY < m_tilesPerCell; tileY++) {
+		for (int tileX = 0; tileX < m_tilesPerCell; tileX++) {
 			int width;
 			int height;
-			p_terrain->FUN_004ca880(m_vbA, 0, b + p_x, a + p_y, &width, &height);
-			for (int r = 0; r < height - 1; r++) {
+			p_terrain->FUN_004ca880(m_vbA, 0, tileX + p_x, tileY + p_y, &width, &height);
+			for (int row = 0; row < height - 1; row++) {
 				for (int step = 0; step < width - 1; step++) {
-					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, r * width + step);
+					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, row * width + step);
 					FUN_inline_VbNext(m_vbB);
-					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, r * width + step + 1);
+					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, row * width + step + 1);
 					FUN_inline_VbNext(m_vbB);
-					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, (r + 1) * width + step);
+					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, (row + 1) * width + step);
 					FUN_inline_VbNext(m_vbB);
-					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, (r + 1) * width + step + 1);
+					*FUN_inline_VbCur(m_vbB) = *FUN_inline_VbAt(m_vbA, (row + 1) * width + step + 1);
 					FUN_inline_VbNext(m_vbB);
 					(*p_count)++;
 				}
@@ -1348,55 +1348,55 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	Vector* point = (Vector*) p_point;
 
 	Vector origin;
-	Vector a;
-	Vector b;
-	Vector d;
+	Vector edge0;
+	Vector edge1;
+	Vector toPoint;
 	sVec3Cross n;
 
 	origin = *v0;
-	a = *v1;
-	b = *v2;
-	a -= origin;
-	b -= origin;
-	d = *point;
-	d -= origin;
-	n.FUN_004d5be0(&b, &a);
-	if (n.FUN_inline_Dot(d) >= 0.0f) {
+	edge0 = *v1;
+	edge1 = *v2;
+	edge0 -= origin;
+	edge1 -= origin;
+	toPoint = *point;
+	toPoint -= origin;
+	n.FUN_004d5be0(&edge1, &edge0);
+	if (n.FUN_inline_Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
 	origin = *v1;
-	a = *v3;
-	b = *v0;
-	a -= origin;
-	b -= origin;
-	d = *point;
-	d -= origin;
-	n.FUN_004d5be0(&b, &a);
-	if (n.FUN_inline_Dot(d) >= 0.0f) {
+	edge0 = *v3;
+	edge1 = *v0;
+	edge0 -= origin;
+	edge1 -= origin;
+	toPoint = *point;
+	toPoint -= origin;
+	n.FUN_004d5be0(&edge1, &edge0);
+	if (n.FUN_inline_Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
 	origin = *v3;
-	a = *v2;
-	b = *v1;
-	a -= origin;
-	b -= origin;
-	d = *point;
-	d -= origin;
-	FUN_inline_CrossByAccessors(&n, &b, &a); // match-only: see FUN_inline_CrossByAccessors
+	edge0 = *v2;
+	edge1 = *v1;
+	edge0 -= origin;
+	edge1 -= origin;
+	toPoint = *point;
+	toPoint -= origin;
+	FUN_inline_CrossByAccessors(&n, &edge1, &edge0); // match-only: see FUN_inline_CrossByAccessors
 	// match-only: the budget-cut call of the dot, written by hand (the inline twin cannot be cut into it)
-	if (n.FUN_00431ef0(d) >= 0.0f) {
+	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
 		return 0;
 	}
 	origin = *v2;
-	a = *v0;
-	b = *v3;
-	a -= origin;
-	b -= origin;
-	d = *point;
-	d -= origin;
-	n.FUN_004d5be0(&b, &a);
+	edge0 = *v0;
+	edge1 = *v3;
+	edge0 -= origin;
+	edge1 -= origin;
+	toPoint = *point;
+	toPoint -= origin;
+	n.FUN_004d5be0(&edge1, &edge0);
 	// match-only: the budget-cut call of the dot, written by hand (the inline twin cannot be cut into it)
-	if (n.FUN_00431ef0(d) >= 0.0f) {
+	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
 		return 0;
 	}
 	return 1;
@@ -1541,16 +1541,16 @@ int __cdecl ProcessTerrainCell(int p_x, int p_y)
 // Casts the segment p_a .. p_end through the terrain grid. Returns 1 if it hits a quad (hit
 // point in p_out1, the normalised direction in p_out2).
 // FUNCTION: LEGORACERS2 0x4d6160
-int cTerrain2::RayOccluded(float* p_a, float* p_end, float* p_t, float* p_out1, float* p_out2)
+int cTerrain2::RayOccluded(float* p_start, float* p_end, float* p_t, float* p_out1, float* p_out2)
 {
 	g_unk0x67ba68 = 0;
-	g_unk0x67bae0 = p_a;
+	g_unk0x67bae0 = p_start;
 	g_unk0x67baf0.m_x = p_end[0];
 	g_unk0x67baf0.m_y = p_end[1];
 	g_unk0x67baf0.m_z = p_end[2];
-	g_unk0x67baf0.m_x = g_unk0x67baf0.m_x - p_a[0];
-	g_unk0x67baf0.m_y = g_unk0x67baf0.m_y - p_a[1];
-	g_unk0x67baf0.m_z = g_unk0x67baf0.m_z - p_a[2];
+	g_unk0x67baf0.m_x = g_unk0x67baf0.m_x - p_start[0];
+	g_unk0x67baf0.m_y = g_unk0x67baf0.m_y - p_start[1];
+	g_unk0x67baf0.m_z = g_unk0x67baf0.m_z - p_start[2];
 	g_unk0x67b864 = p_t;
 	g_unk0x67b848 = p_out2;
 	g_unk0x67b84c = p_out1;
@@ -1562,8 +1562,8 @@ int cTerrain2::RayOccluded(float* p_a, float* p_end, float* p_t, float* p_out1, 
 	cTerrain2* terrain = this;
 	float scaleX = 1.0f / terrain->m_scaleX;
 	float scaleZ = 1.0f / terrain->m_scaleZ;
-	float az = p_a[2];
-	float ax = p_a[0];
+	float az = p_start[2];
+	float ax = p_start[0];
 	Rasterise(ax * scaleX + TERRAIN_FLOAT(this, 0x164), az * scaleZ + TERRAIN_FLOAT(this, 0x168),
 		g_unk0x67baf0.m_x * scaleX, g_unk0x67baf0.m_z * scaleZ, TERRAIN_INT(this, 0x15c), TERRAIN_INT(this, 0x160),
 		ProcessTerrainCell);

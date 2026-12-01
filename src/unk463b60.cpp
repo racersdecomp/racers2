@@ -430,9 +430,9 @@ static const float k_unk0x532760 = 0.585f;
 void cCharacterBuilderManager::End()
 {
 	m_unk0x00 = -1;
-	cUnk0x554490* g = g_unk0x554490;
-	if (!g->m_id) {
-		g->FUN_00460050(0);
+	cUnk0x554490* mgr = g_unk0x554490;
+	if (!mgr->m_id) {
+		mgr->FUN_00460050(0);
 	}
 	m_unk0x0c.Hide();
 	m_unk0x410.Hide();
@@ -470,20 +470,20 @@ void cCharacterBuilderManager::BuildScrollingMenu()
 	m_unk0x410.BeginBuild();
 	int i = 0;
 	if (0 < g_unk0x544be8) {
-		sUnk0x544b98* a = g_unk0x544b98;
+		sUnk0x544b98* tier = g_unk0x544b98;
 		do {
-			m_unk0x410.AddTier(a);
+			m_unk0x410.AddTier(tier);
 			i++;
-			a++;
+			tier++;
 		} while (i < g_unk0x544be8);
 	}
 	i = 0;
 	if (0 < g_unk0x5454f8) {
-		sUnk0x544bf0* b = g_unk0x544bf0;
+		sUnk0x544bf0* item = g_unk0x544bf0;
 		do {
-			m_unk0x410.AddItem(b, 1);
+			m_unk0x410.AddItem(item, 1);
 			i++;
-			b++;
+			item++;
 		} while (i < g_unk0x5454f8);
 	}
 	m_unk0x410.SetFont((cFont*) m_unk0x08);
@@ -502,16 +502,16 @@ void cCharacterBuilderManager::SetUpMiniFig()
 	m_unk0x2790 = db->m_unk0x458 - 8;
 	m_unk0x2794 = db->m_unk0x470 - 8;
 	sUnk0x53e3bcEntry* sel = (sUnk0x53e3bcEntry*) ((char*) gpGameData + 0x7f6c) + m_unk0x04;
-	sUnk0x53e3bcEntry e = *sel;
-	int a = e.m_unk0x00 - m_unk0x2790;
-	int b = e.m_unk0x04 - m_unk0x2794;
-	int c = e.m_unk0x08 - m_unk0x2788;
-	int d = e.m_unk0x0c - m_unk0x278c;
-	if (a < 0 || a >= 8) {
-		a = 0;
+	sUnk0x53e3bcEntry entry = *sel;
+	int head = entry.m_unk0x00 - m_unk0x2790;
+	int face = entry.m_unk0x04 - m_unk0x2794;
+	int c = entry.m_unk0x08 - m_unk0x2788;
+	int d = entry.m_unk0x0c - m_unk0x278c;
+	if (head < 0 || head >= 8) {
+		head = 0;
 	}
-	if (b < 0 || b >= 8) {
-		b = 0;
+	if (face < 0 || face >= 8) {
+		face = 0;
 	}
 	if (c < 0 || c >= 8) {
 		c = 0;
@@ -520,12 +520,12 @@ void cCharacterBuilderManager::SetUpMiniFig()
 		d = 0;
 	}
 	((cUnk0x1f4Obj*) m_unk0x271c)->PickHead(m_unk0x2790 - 1);
-	((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(m_unk0x2794 + b);
+	((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(m_unk0x2794 + face);
 	((cUnk0x1f4Obj*) m_unk0x271c)->PickExpression(0);
 	((cUnk0x1f4Obj*) m_unk0x271c)->PickTorso(m_unk0x2788 - 1, 0);
 	((cUnk0x1f4Obj*) m_unk0x271c)->PickLegs(m_unk0x278c - 1);
-	m_unk0x410.SetDefaultSelection(0, b, 0);
-	m_unk0x410.SetDefaultSelection(1, a, 0);
+	m_unk0x410.SetDefaultSelection(0, face, 0);
+	m_unk0x410.SetDefaultSelection(1, head, 0);
 	m_unk0x410.SetDefaultSelection(2, c, 0);
 	m_unk0x410.SetDefaultSelection(3, d, 0);
 	((cUnk0x1f4Obj*) m_unk0x271c)->ChangeMiniFigMode(3);
@@ -549,17 +549,17 @@ void cCharacterBuilderManager::SetUpLights()
 	}
 	((cUnk0x429220*) m_unk0x272c)->m_ambient = g_unk0x570cf8;
 	((cUnk0x429220*) m_unk0x272c)->FUN_004bedb0();
-	sUnk0x570d88* l = s_characterLights;
+	sUnk0x570d88* def = s_characterLights;
 	int i = 0;
-	for (; (int) &l->m_direction < (int) &s_characterLights[2].m_direction; l++, i++) {
+	for (; (int) &def->m_direction < (int) &s_characterLights[2].m_direction; def++, i++) {
 		if (m_unk0x273c[i] == -1) {
 			m_unk0x273c[i] = FUN_inline_Unk554470()->GetDirectionalLight(&m_unk0x2734[i]);
-			l->m_direction.FUN_004a4c80();
+			def->m_direction.FUN_004a4c80();
 			cUnk0x4292a0* light = (cUnk0x4292a0*) m_unk0x2734[i];
-			light->m_params.m_diffuse = l->m_diffuse;
-			light->m_params.m_specular = l->m_specular;
-			light->m_params.m_ambient = l->m_ambient;
-			light->m_params.m_direction = l->m_direction;
+			light->m_params.m_diffuse = def->m_diffuse;
+			light->m_params.m_specular = def->m_specular;
+			light->m_params.m_ambient = def->m_ambient;
+			light->m_params.m_direction = def->m_direction;
 			((cUnk0x4bed30*) &light->m_params)->FUN_004bed30(1);
 			light->FUN_004bef60();
 		}
@@ -596,10 +596,10 @@ static inline int FUN_inline_Round(float p_f)
 void cCharacterBuilderManager::SetUpCamera()
 {
 	m_unk0x2728 = FUN_inline_Unk554470()->GetCamera3D(&m_unk0x2724);
-	sDisplayOptions* d = gpDisplayChars;
+	sDisplayOptions* display = gpDisplayChars;
 	// The four factors are literals: a named constant global would be loaded first (fx4 FX-N3).
-	float fw = (float) d->m_width;
-	float fh = (float) d->m_height;
+	float fw = (float) display->m_width;
+	float fh = (float) display->m_height;
 	int h = FUN_inline_Round(fh * 0.634f);
 	int w = FUN_inline_Round(fw * 0.34f);
 	int y = FUN_inline_Round(fh * 0.338f);
@@ -635,28 +635,28 @@ void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 	sVec2 posB = posA;
 	if (m_unk0x274c > p_time) {
 		m_unk0x274c = m_unk0x274c - p_time;
-		float f = m_unk0x274c * m_unk0x2754;
+		float slide = m_unk0x274c * m_unk0x2754;
 		switch (m_unk0x2744) {
 		case 1:
-			posA.m_x = k_unk0x532750 - f * 0.245f;
-			posB.m_x = (1.0f - f) * 0.245f + posB.m_x;
+			posA.m_x = k_unk0x532750 - slide * 0.245f;
+			posB.m_x = (1.0f - slide) * 0.245f + posB.m_x;
 			break;
 		case 2:
-			posA.m_x = f * 0.245f + k_unk0x532750;
-			posB.m_x = posB.m_x - (1.0f - f) * 0.245f;
+			posA.m_x = slide * 0.245f + k_unk0x532750;
+			posB.m_x = posB.m_x - (1.0f - slide) * 0.245f;
 			break;
 		case 4: {
 			float g = c_unk0x5326b8 * 0.25f;
 			float step = ((k_unk0x53274c - g) - (k_unk0x532758 - g * 0.5f)) + g;
-			posA.m_y = step * f + posA.m_y;
-			posB.m_y = posB.m_y - (1.0f - f) * step;
+			posA.m_y = step * slide + posA.m_y;
+			posB.m_y = posB.m_y - (1.0f - slide) * step;
 			break;
 		}
 		case 3: {
 			float g = c_unk0x5326b8 * 0.25f;
 			float step = ((k_unk0x53274c - g) - (k_unk0x532758 - g * 0.5f)) + g;
-			posA.m_y = posA.m_y - step * f;
-			posB.m_y = (1.0f - f) * step + posB.m_y;
+			posA.m_y = posA.m_y - step * slide;
+			posB.m_y = (1.0f - slide) * step + posB.m_y;
 			break;
 		}
 		}
@@ -812,30 +812,30 @@ done:
 // FUNCTION: LEGORACERS2 0x4653b0
 void cCharacterBuilderManager::ApplyBodyPart(sUnk0x4653b0Msg* p_msg)
 {
-	int v;
+	int part;
 	switch (p_msg->m_type) {
 	case 0:
-		v = m_unk0x2794 + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(v);
+		part = m_unk0x2794 + p_msg->m_value;
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(part);
 		((cUnk0x1f4Obj*) m_unk0x271c)->PickExpression(0);
-		m_unk0x279c = v;
+		m_unk0x279c = part;
 		m_unk0x27a8 = p_msg->m_value < 5;
 		return;
 	case 1:
-		v = m_unk0x2790 + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickHead(v);
+		part = m_unk0x2790 + p_msg->m_value;
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickHead(part);
 		((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(m_unk0x279c);
 		((cUnk0x1f4Obj*) m_unk0x271c)->PickExpression(0);
-		m_unk0x2798 = v;
+		m_unk0x2798 = part;
 		return;
 	case 2:
-		v = m_unk0x2788 + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickTorso(v, 0);
-		m_unk0x27a0 = v;
+		part = m_unk0x2788 + p_msg->m_value;
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickTorso(part, 0);
+		m_unk0x27a0 = part;
 		return;
 	case 3:
-		v = m_unk0x278c + p_msg->m_value;
-		((cUnk0x1f4Obj*) m_unk0x271c)->PickLegs(v);
-		m_unk0x27a4 = v;
+		part = m_unk0x278c + p_msg->m_value;
+		((cUnk0x1f4Obj*) m_unk0x271c)->PickLegs(part);
+		m_unk0x27a4 = part;
 	}
 }

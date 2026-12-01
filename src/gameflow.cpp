@@ -556,10 +556,10 @@ int cSecondaryManager::VTable0x18(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x427d90
-void cSecondaryManager::StartMenu(eMenuType p_a)
+void cSecondaryManager::StartMenu(eMenuType p_menu)
 {
 	m_unk0x58 = 2;
-	((cGfMenuF*) g_unk0x5544a8)->FUN_0041dd50(p_a, tMenuControlSecondaries);
+	((cGfMenuF*) g_unk0x5544a8)->FUN_0041dd50(p_menu, tMenuControlSecondaries);
 	m_unk0x80->SetMode(2);
 	m_unk0x84->SwitchOnOff(1);
 	m_unk0x88->SwitchOnOff(1);
@@ -871,10 +871,10 @@ int cSecondaryManager::FUN_004285a0()
 int cSecondaryManager::FUN_00428620(unsigned char* p_data, int p_size)
 {
 	int sum = 0;
-	unsigned char* p = p_data;
+	unsigned char* cursor = p_data;
 	for (int i = p_size - 1; i > 0; i--) {
-		sum += p[0] * p[1];
-		p++;
+		sum += cursor[0] * cursor[1];
+		cursor++;
 	}
 
 	return sum;
@@ -1131,11 +1131,11 @@ void cSecondaryManager::ChooseCars()
 	int models[8];
 	int i;
 	for (i = 0; i < 8; i++) {
-		sCharacterInfo* c = &colors[i];
-		c->m_headID = 0;
-		c->m_faceID = 0;
-		c->m_torsoID = 0;
-		c->m_legsID = 0;
+		sCharacterInfo* info = &colors[i];
+		info->m_headID = 0;
+		info->m_faceID = 0;
+		info->m_torsoID = 0;
+		info->m_legsID = 0;
 	}
 
 	int forced = ChooseAIPlayers(colors, models);
@@ -1535,21 +1535,21 @@ int cSecondaryManager::FUN_00429620(const sDisplayMode* p_mode)
 }
 
 // FUNCTION: LEGORACERS2 0x429730
-void cSecondaryManager::StartCharacterBuilder(int p_a)
+void cSecondaryManager::StartCharacterBuilder(int p_player)
 {
-	m_unk0x70->Begin(p_a);
+	m_unk0x70->Begin(p_player);
 	m_unk0x58 = 6;
 }
 
 // FUNCTION: LEGORACERS2 0x429750
-void cSecondaryManager::StartCarBuilder(int p_a, int p_b)
+void cSecondaryManager::StartCarBuilder(int p_player, int p_b)
 {
 	int flag = 1;
 	if (((sGfRace*) gpRaceData)->m_unk0x04 && p_b) {
 		flag = 0;
 	}
 
-	m_unk0x6c->Begin(p_a, p_b, flag);
+	m_unk0x6c->Begin(p_player, p_b, flag);
 	m_unk0x58 = 7;
 }
 
@@ -1626,12 +1626,12 @@ struct sGfBricksDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x4297d0
-void cSecondaryManager::StartFrontEnd(int p_a)
+void cSecondaryManager::StartFrontEnd(int p_world)
 {
 	int i;
 
 	m_unk0x64 = 1;
-	m_unk0x68 = p_a;
+	m_unk0x68 = p_world;
 	((cGfDisplayView*) gpRenderer)->VTable0x188(((sGfSettings*) gpGameData)->m_unk0x21c);
 	((cGfDisplayView*) gpRenderer)->VTable0x08(0);
 	g_overlayManager.SetNumLayersOnTop(2);
@@ -1720,18 +1720,18 @@ void cSecondaryManager::StartFrontEnd(int p_a)
 	sFileName empty(g_unk0x553888);
 	sFileName* nameD = &empty;
 	sFileName* nameC;
-	if (p_a < 0) {
+	if (p_world < 0) {
 		nameC = &UniqueBrickNamesFile;
 	}
 	else {
 		nameC = &g_uniqueBricksGeneric;
-		nameD = &((sFileName*) &UniqueBrickNamesWorldSpecific)[p_a];
+		nameD = &((sFileName*) &UniqueBrickNamesWorldSpecific)[p_world];
 	}
 
 	void* list[40];
 	int total = 0;
 	for (i = 0; i < 5; i++) {
-		if (i == p_a || p_a == -1) {
+		if (i == p_world || p_world == -1) {
 			for (int k = 0; k < 8; k++) {
 				list[total++] = (char*) gpGameData + 0x94c + i * 0x17a0 + k * 0x2f4;
 			}
@@ -1753,10 +1753,10 @@ void cSecondaryManager::StartFrontEnd(int p_a)
 	m_unk0x74 = new cGfUniqueBricks((sObjectDesc*) &bricks, (sGfBricksInit*) bricks.m_name0x60);
 	m_unk0x74->InitialiseObject();
 
-	m_unk0x6c->Initialise(g_unk0x5544c4->m_font, p_a);
+	m_unk0x6c->Initialise(g_unk0x5544c4->m_font, p_world);
 	progress->FUN_00502a10(0.8f);
 	progress->Update(0);
-	if (p_a == -1) {
+	if (p_world == -1) {
 		m_unk0x70->Initialise(g_unk0x5544c4->m_font);
 		progress->FUN_00502a10(0.9f);
 		progress->Update(0);
@@ -1981,9 +1981,9 @@ sGfRaceCar* cSecondaryManager::InformRaceHasFinished()
 	sGfRaceCar* result = 0;
 	int i;
 	for (i = 0; i < race->m_unk0x18; i++) {
-		sGfRaceCar* c = race->m_unk0x28[i];
-		if (c->m_unk0x120->m_unk0x3c == 1) {
-			result = c;
+		sGfRaceCar* car = race->m_unk0x28[i];
+		if (car->m_unk0x120->m_unk0x3c == 1) {
+			result = car;
 			break;
 		}
 	}
@@ -2041,15 +2041,15 @@ void cSecondaryManager::FUN_0042a870()
 			int found = 0;
 			int j;
 			for (j = 0; j < m_unk0x4bc; j++) {
-				sDisplayMode* e = &m_unk0x264[j];
-				if (mode.m_width == e->m_width && mode.m_height == e->m_height && mode.m_bpp == e->m_bpp) {
+				sDisplayMode* entry = &m_unk0x264[j];
+				if (mode.m_width == entry->m_width && mode.m_height == entry->m_height && mode.m_bpp == entry->m_bpp) {
 					found = 1;
 					break;
 				}
 
-				if (mode.m_width < e->m_width ||
-					(mode.m_width == e->m_width &&
-					 (mode.m_height < e->m_height || (mode.m_height == e->m_height && mode.m_bpp < e->m_bpp)))) {
+				if (mode.m_width < entry->m_width ||
+					(mode.m_width == entry->m_width &&
+					 (mode.m_height < entry->m_height || (mode.m_height == entry->m_height && mode.m_bpp < entry->m_bpp)))) {
 					break;
 				}
 			}
@@ -2115,19 +2115,19 @@ void cSecondaryManager::FUN_0042ab00()
 	m_unk0x4cc = 2;
 	if (GetKeyboardLayoutNameA(name)) {
 		unsigned int value = 0;
-		char* p = name;
+		char* cursor = name;
 		int i = 0;
 		do {
-			char c = *p;
+			char ch = *cursor;
 			int digit;
-			if (c >= '0' && c <= '9') {
-				digit = c - '0';
+			if (ch >= '0' && ch <= '9') {
+				digit = ch - '0';
 			}
-			else if (c >= 'a' && c <= 'f') {
-				digit = c - 'a' + 10;
+			else if (ch >= 'a' && ch <= 'f') {
+				digit = ch - 'a' + 10;
 			}
-			else if (c >= 'A' && c <= 'F') {
-				digit = c - 'A' + 10;
+			else if (ch >= 'A' && ch <= 'F') {
+				digit = ch - 'A' + 10;
 			}
 			else {
 				return;
@@ -2135,7 +2135,7 @@ void cSecondaryManager::FUN_0042ab00()
 
 			value = value * 16 + digit;
 			i++;
-			p++;
+			cursor++;
 		} while (i < 8);
 
 		switch (value & 0x3ff) {
