@@ -22,9 +22,9 @@ struct sLocalisationLookup {
 class cLocalisationStringsManager {
 public:
 	cLocalisationStringsManager();
-	void Initialise(sFileName* p_name, char (*p_extensions)[4], int p_numLanguages); // Init
+	void Initialise(const sFileName& p_name, const char* p_extensions, int p_numLanguages); // Init
 	void Destroy();                                                               // Release
-	void LoadLocalisationFile(int p_language, int* p_data, int p_recordSize);                  // Load
+	void LoadLocalisationFile(int p_language, void* p_data, int p_recordSize);                  // Load
 	int GetString(int p_index, wchar_t** p_string);                                 // GetString by index
 	int FUN_004b7910(const char* p_key, wchar_t** p_string);                           // GetString by key
 	void SetFileExtension(int p_language);                                                 // set m_fileName's extension
