@@ -117,8 +117,10 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 
 	FUN_inline_Reset(&g_unk0x6fe000, m_unk0x18.m_x, m_unk0x18.m_y, m_unk0x18.m_z);
 
+	// e follows the queue's current entry (carried round the loop from the pop); the body also
+	// reads the entry through the queue itself (fx47: that split is what gives the original's slots).
+	sNodeEntry* e = g_unk0x6fe000.m_cur;
 	while (g_unk0x6fe000.m_head != g_unk0x6fe000.m_tail) {
-		sNodeEntry* e = g_unk0x6fe000.m_cur;
 		sNodeEntry* cur = g_unk0x6fe000.m_cur;
 		unsigned short node = cur->m_node;
 		if (m_unk0x00[g_unk0x6fe000.m_cur->m_node] == 0) {
@@ -129,10 +131,10 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 				return;
 			}
 
+			Vector* corner = m_unk0x30;
 			Vector* pos = &g_unk0x6fe000.m_cur->m_pos;
 			int scale = g_unk0x6fe000.m_cur->m_scale << 1;
 			unsigned int mask = m_unk0x00[node];
-			Vector* corner = m_unk0x30;
 			Vector half;
 			float step = 1.0f / (float) scale;
 			unsigned short* child = &m_unk0x00[node + 1];
@@ -160,7 +162,7 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 			}
 		}
 
-		FUN_inline_Pop(&g_unk0x6fe000);
+		e = FUN_inline_Pop(&g_unk0x6fe000);
 	}
 }
 
