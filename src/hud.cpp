@@ -1626,7 +1626,7 @@ void cHUD::UpdateCPArrow(float p_time)
 	FUN_inline_SetColumn(orientation, 1, up);
 	FUN_inline_SetColumn(orientation, 2, forward);
 	Quaternion rotation;
-	rotation.FUN_004a55f0(orientation);
+	rotation = orientation;
 	Quaternion current = *FUN_inline_Mobile(pCPArrow)->GetRot();
 	rotation.LinearInterpolatation(current, rotation, 0.9f);
 	if (bob) {

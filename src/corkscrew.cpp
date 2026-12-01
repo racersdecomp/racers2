@@ -499,7 +499,7 @@ int cWeaponCorkScrew::VTable0x18(float p_time)
 		FUN_inline_CorkColumn(mat, 2, up.m_x, up.m_y, up.m_z);
 
 		Quaternion rot;
-		rot.FUN_004a55f0(mat);
+		rot = mat;
 		CS_BODY.SetRot(&rot);
 
 		if (keys & 8) {

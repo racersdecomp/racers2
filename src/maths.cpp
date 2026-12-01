@@ -310,7 +310,7 @@ Quaternion& Quaternion::FUN_004a5500(const Quaternion& p_other)
 }
 
 // FUNCTION: LEGORACERS2 0x4a55f0
-Quaternion& Quaternion::FUN_004a55f0(const Matrix& p_m)
+Quaternion& Quaternion::operator=(const Matrix& p_m)
 {
 	const float(*m)[3] = p_m.m_m;
 	float trace = p_m.m_m[0][0] + (m[1][1] + m[2][2]); // match-only: first term read through p_m (IL dupread, il_targets)
@@ -447,7 +447,7 @@ void Quaternion::CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_fla
 	m.FUN_inline_SetColumn(0, side.m_x, side.m_y, side.m_z);
 	m.FUN_inline_SetColumn(1, p_up.m_x, p_up.m_y, p_up.m_z);
 	m.FUN_inline_SetColumn(2, p_dir.m_x, p_dir.m_y, p_dir.m_z);
-	FUN_004a55f0(m);
+	*this = m;
 }
 
 // FUNCTION: LEGORACERS2 0x4a5b90
