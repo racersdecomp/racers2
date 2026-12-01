@@ -1109,12 +1109,14 @@ int cHUD::UpdateLap()
 		count = 1;
 	}
 	for (int part = 0; part < count; part++) {
+		if (part != 0) {
+			*out++ = '/';
+		}
 		int value;
 		if (part == 0) {
 			value = place;
 		}
 		else {
-			*out++ = '/';
 			value = gpRaceData->m_unk0x14;
 		}
 		int digits[3];

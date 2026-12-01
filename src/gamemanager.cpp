@@ -513,17 +513,18 @@ void cCarLockData::FUN_0040b360(int p_id)
 // FUNCTION: LEGORACERS2 0x40b390
 int cCarLockData::FUN_0040b390(int p_id)
 {
-	int bit = 1;
-	if (p_id != 0xf) {
-		if (p_id == 0x25) {
-			bit = 0;
-		}
-		else {
-			return 1;
-		}
+	int bit = -1;
+	switch (p_id) {
+	case 0x25:
+		bit = 0;
+		break;
+	case 0xf:
+		bit = 1;
+		break;
 	}
-
-	return (m_flags & (1 << bit)) != 0;
+	if (bit >= 0)
+		return (m_flags & (1 << bit)) != 0;
+	return 1;
 }
 
 // FUNCTION: LEGORACERS2 0x40b3d0
