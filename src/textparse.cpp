@@ -92,8 +92,7 @@ static inline int FUN_inline_IsBlank(char p_c)
 
 // Reads a word (blanks allowed inside when p_keepBlanks) from the text at p_pos into p_out; a line
 // end after the word stops it. With p_comments == 1 lines starting with '#' are skipped.
-// The unit is compiled with /Ow (cmake/lr2_flags.cmake LR2_UNIT_OPTS, flg1): with it this function keeps the
-// shape without a duplicated n++ copy (84.55 -> 92.73); open: which p_pos increment is the inc [mem] (flg1 notes).
+// The unit is compiled with /Ow (cmake/lr2_flags.cmake LR2_UNIT_OPTS, flg1).
 // FUNCTION: LEGORACERS2 0x45de20
 void FUN_0045de20(char*& p_pos, char* p_end, char* p_out, int p_keepBlanks, int p_trim, int p_comments)
 {
@@ -140,25 +139,27 @@ void FUN_0045de20(char*& p_pos, char* p_end, char* p_out, int p_keepBlanks, int 
 					break;
 				}
 				p_out[n++] = c;
-				p_pos = p_pos + 1;
-				continue;
+				p_pos++;
+			}
+			else {
+				p_pos++;
 			}
 		}
 		else if (FUN_0045dda0(c)) {
 			started = 1;
 			p_out[n++] = c;
-			p_pos = p_pos + 1;
-			continue;
+			p_pos++;
 		}
-		p_pos = p_pos + 1;
+		else {
+			p_pos++;
+		}
 	}
 
 	p_out[n] = 0;
 	if (p_trim) {
-		int len = n;  // match-only: SPLIT lever (PRI-S1), lowers n's register priority
-		while (len > 0 && FUN_inline_IsBlank(p_out[len - 1])) {
-			len--;
-			p_out[len] = 0;
+		while (n > 0 && FUN_inline_IsBlank(p_out[n - 1])) {
+			n--;
+			p_out[n] = 0;
 		}
 	}
 }
