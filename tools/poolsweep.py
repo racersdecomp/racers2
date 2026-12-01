@@ -70,7 +70,8 @@ def variant_text(text, addr, var, n):
     last = [l.strip() for l in body.splitlines() if l.strip()][-1]
     sig = text[s:o]
     has_return = last.startswith('return')
-    if not has_return and not re.search(r'^\s*(?:inline\s+|static\s+)*void\s', sig.split('\n', 1)[1] if '\n' in sig else sig, re.M):
+    ctor = re.search(r'(\w+)::~?\1\s*\(', sig)   # constructors / destructors return nothing either (g10x)
+    if not has_return and not ctor and not re.search(r'^\s*(?:inline\s+|static\s+)*void\s', sig.split('\n', 1)[1] if '\n' in sig else sig, re.M):
         sys.exit('function does not end in a return statement and is not void: cannot append an unreachable block')
     if var is None:
         pm = re.search(r'\(\s*(?:const\s+)?(?:unsigned\s+)?int\s+(\w+)|,\s*(?:unsigned\s+)?int\s+(\w+)', sig)

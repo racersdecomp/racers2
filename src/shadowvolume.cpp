@@ -19,8 +19,7 @@
 struct sShadowFace {
 	int m_flag;       // 0x00 1 = used
 	short m_idx[3];   // 0x04 vertex indices
-	short m_pad;      // 0x0a
-	Vector m_normal;   // 0x0c
+	Vector m_normal;   // 0x0c (0x0a: alignment)
 };
 
 // An edge shared by up to 8 faces while the model is processed (the temp buffer).
