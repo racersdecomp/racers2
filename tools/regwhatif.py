@@ -351,6 +351,8 @@ def build_rounds(log):
             if n.round != s['r'] and k in rnd['terms']:
                 n.pri = sum(t[2] for t in rnd['terms'][k])
         popped = {n.id for n in s['nodes'].values()}
+        s['live'] = {k: {t[0] for t in v} for k, v in rnd['terms'].items()}
+        s['bw'] = [blk[2] for blk in rnd['blocks']]
         s['ghosts'] = {}
         for i, info in s['ghost_info'].items():
             if i not in popped:
@@ -383,11 +385,23 @@ def neighbours(seg):
     return nb
 
 
+BYTE = {1, 2, 3, 4}          # DAT_107ac190: eax ecx edx ebx
+NONBYTE = {6, 7, 8}          # DAT_107ac194: ebp esi edi
+
+
 def base_avail(seg, nb):
     """available registers of each range at the start of the round = its pick-time set plus the registers that
-    earlier commits of THIS round's neighbours removed (bounded by the set at insertion)."""
+    earlier commits of THIS round's neighbours removed (bounded by the set at insertion).
+    BP-1 (ral1, read in FUN_10732216 at 0x10732cf5..0x10732d3c): right before a range's own pick, if it is live across
+    an instruction with a byte-register operand at which three byte-capable registers are in demand, its set is
+    intersected with {esi edi ebp} when that leaves something. The pick-time set then lacks eax/ecx/edx/ebx although no
+    neighbour took them; for the NEIGHBOUR terms of earlier picks (one-register-left test) the range still had them.
+    seg['bp'] = ranges under that restriction (observed, or live in the pressure block), seg['bp_trig'] = the ranges
+    whose byte registers create the pressure (coloured before the first restricted pick)."""
     out = {k: set(g.avail) for k, g in seg.get('ghosts', {}).items()}
     order = seg['order']
+    restricted = []
+    free = []                  # picked after the pressure existed with byte AND non-byte registers: not exposed
     for k in order:
         n = seg['nodes'][k]
         if not n.pick:
@@ -398,7 +412,33 @@ def base_avail(seg, nb):
             m = seg['nodes'][j]
             if j in nb[k] and m.reg:
                 av.add(m.reg)
+        lost = (set(n.avail) & BYTE) - av
+        if lost and not (set(n.pick[0]) & BYTE) and (set(n.pick[0]) & NONBYTE):
+            av |= lost
+            restricted.append(k)
+        elif restricted and (set(n.pick[0]) & BYTE) and (set(n.pick[0]) & NONBYTE):
+            free.append(k)
         out[k] = av & n.avail if n.avail else av
+    seg['bp'] = set(restricted)
+    seg['bp_trig'] = set()
+    seg['bp_blocks'] = set()
+    live = seg.get('live', {})
+    if restricted and all(k in live for k in restricted):
+        common = set.intersection(*[set(live[k]) for k in restricted])
+        for k in free:
+            common -= live.get(k, set())
+        bw = seg.get('bw', [])
+        if common:
+            top = max(bw[b] if b < len(bw) else 1 for b in common)
+            common = {b for b in common if (bw[b] if b < len(bw) else 1) == top}
+        seg['bp_blocks'] = common
+        first = seg['nodes'][restricted[0]].popi
+        for k in order[:first]:
+            if seg['nodes'][k].reg in BYTE and live.get(k, set()) & common:
+                seg['bp_trig'].add(k)
+        for k in order:
+            if k not in free and live.get(k, set()) & common and seg['nodes'][k].popi >= first:
+                seg['bp'].add(k)
     return out
 
 
@@ -420,6 +460,8 @@ def replay(seg, nb, av0, order, pri=None, collect=False):
         for r, c in seg.get('fixed', {}).get(k, ()):
             pref[k][r] += c
     dyn = seg.get('dyn', {})               # partner key -> [(key, count)]: a commit of partner to X adds X to key
+    bpset = seg.get('bp', ())
+    bptrig = seg.get('bp_trig', ())
 
     def commit(k, r):
         assign[k] = r
@@ -454,9 +496,13 @@ def replay(seg, nb, av0, order, pri=None, collect=False):
         for r, c in pref[k].items():
             if 0 <= r < 9:
                 sc[r] -= c
+        eff = av[k]
+        if k in bpset and all(t in assign for t in bptrig) and (eff & NONBYTE):
+            eff = eff & NONBYTE            # BP-1: byte-register pressure, keep eax/ecx/edx/ebx free
+            av[k] = set(eff)
         best = None
         for r in TABLE:
-            if r in av[k] and (best is None or sc[r] < sc[best]):
+            if r in eff and (best is None or sc[r] < sc[best]):
                 best = r
         scores[k] = sc
         commit(k, best)
@@ -782,14 +828,17 @@ def segment_order(seg, pri):
     return sorted(seg['order'], key=lambda k: sort_key(seg['nodes'][k], pri.get(k)))
 
 
-def goal_ok(seg, asg, tgt):
+def goal_ok(seg, asg, tgt, spill=()):
     for k, t in tgt.items():
         if t is None:
             continue
         if asg.get(k) != t:
             return False
+    for k in spill:                            # ral1: ranges the original keeps in memory must not be coloured
+        if asg.get(k) is not None:
+            return False
     for k, n in seg['nodes'].items():          # nobody may lose a register it had
-        if n.reg is not None and asg.get(k) is None:
+        if n.reg is not None and asg.get(k) is None and k not in spill:
             return False
     return True
 
@@ -929,6 +978,15 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
         if not quiet:
             print('\n'.join(out))
         return res
+    # ral1: a call-crossing range (no scratch register available) whose listing votes name a scratch register is NOT
+    # coloured in the original (it lives in its stack slot and is loaded into a scratch register at each use; 0x4bb210
+    # y1). Its target is 'no register in this round', not an impossible register.
+    spill = [k for k in wrong if tgt[k] in (1, 2, 3) and c['av0'].get(k) and not (c['av0'][k] & {1, 2, 3})]
+    for k in spill:
+        tgt[k] = None
+    wrong = [k for k in wrong if k not in spill]
+    if spill:
+        P('# SPILLED in the original (target: no register): ' + ' '.join(nodes[k].desc for k in spill))
     # impossible targets: two interfering ranges with one target register, or target not available at all
     imposs = []
     for k in wrong:
@@ -955,7 +1013,7 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
             p2 = dict(pri0)
             p2[k] += d
             asg, _ = replay(s, nb, av0, segment_order(s, p2), p2)
-            if goal_ok(s, asg, tgt):
+            if goal_ok(s, asg, tgt, spill):
                 needed.append((abs(d), k, d))
                 break
     needed.sort()
@@ -1080,7 +1138,7 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
             if ed[0] == 'val' and blocks[ed[1]][3] + ed[2] < 1:
                 continue
             asg, _ = replay(s, nb, av0, segment_order(s, pr), pr)
-            if goal_ok(s, asg, tgt):
+            if goal_ok(s, asg, tgt, spill):
                 moved = sum(1 for k in s['order'] if pr[k] != pri0[k])
                 good.append((moved, ed, pr))
         good.sort(key=lambda g: (g[0], g[1][0] != 'ref'))
