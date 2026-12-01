@@ -436,13 +436,13 @@ struct sCBScreenView {
 };
 
 // FUNCTION: LEGORACERS2 0x467ba0
-void cCarBuilderManager::Initialise(cFont* p_font, int p_a)
+void cCarBuilderManager::Initialise(cFont* p_font, int p_player)
 {
-	if (p_a == -1) {
-		m_unk0x00 = p_a;
+	if (p_player == -1) {
+		m_unk0x00 = p_player;
 	}
 	else {
-		m_unk0x00 = 1 << p_a;
+		m_unk0x00 = 1 << p_player;
 	}
 	m_font = p_font;
 	LoadWheelModels();
@@ -813,8 +813,8 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 					{
 						char* rec = (char*) gpRaceData + m_unk0x0c * 0x344;
 						int count = *(int*) (rec + 0x6c);
-						int* e = (int*) (rec + count * 0x14 + 0x7c);
-						((cBrickManager*) m_object)->m_uniqueBricks->FindSeatPosition(e[3], e[4], (Vector*) (rec + 0x360), 0);
+						int* seat = (int*) (rec + count * 0x14 + 0x7c);
+						((cBrickManager*) m_object)->m_uniqueBricks->FindSeatPosition(seat[3], seat[4], (Vector*) (rec + 0x360), 0);
 						*(void**) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x36c) = &ChassisTable[*(int*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x74)];
 					}
 				}
@@ -982,14 +982,14 @@ int cCarBuilderManager::Update(float p_time, cSecondaryControls* p_input)
 	case 2:
 		((cBrickManager*) m_object)->Update(p_time, (sBrickInput*) &input);
 		if (input.m_pressed & 1) {
-			int r = ((cBrickManager*) m_object)->FUN_00402050();
+			int brick = ((cBrickManager*) m_object)->FUN_00402050();
 			if (((cBrickManager*) m_object)->PlaceCurrentBrick() != 0) {
 				sound = 7;
 				if (m_object->m_unk0x68 >= 0x14) {
 					GoBackToScrollingMenu();
 				}
 				else {
-					((cBrickManager*) m_object)->ActivateANewBrick(r, 0);
+					((cBrickManager*) m_object)->ActivateANewBrick(brick, 0);
 					((cBrickManager*) m_object)->PositionCurrentBrickInBestPos(&sCbVec3Copy(*(Vector*) &CarBuilderCarPosition), 0);
 					m_unk0x10 |= 0x1000;
 				}
@@ -1284,9 +1284,9 @@ void cCarBuilderManager::BuildScrollingMenu()
 }
 
 // FUNCTION: LEGORACERS2 0x469450
-void cCarBuilderManager::MakeTickMenuItem(int p_a, sCarBuilderItemDesc* p_desc)
+void cCarBuilderManager::MakeTickMenuItem(int p_type, sCarBuilderItemDesc* p_desc)
 {
-	p_desc->m_type = p_a;
+	p_desc->m_type = p_type;
 	p_desc->m_unk0x04 = 9;
 	p_desc->m_id = 999;
 	p_desc->m_unk0x0c = (int) "Game Data\\Frontend\\Ch Builder Bits\\tick.tga";
@@ -1468,11 +1468,11 @@ void cCarBuilderManager::SetUpMiniFig()
 	if (m_unk0x27dc == -1) {
 		m_unk0x27dc = g_unk0x554470->GetMiniFig((cObject**) &m_unk0x27d8);
 	}
-	sCbSliderRect r = *(sCbSliderRect*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x370);
-	int v0 = r.m_v0;
-	int v1 = r.m_v1;
-	int v2 = r.m_v2;
-	int v3 = r.m_v3;
+	sCbSliderRect rect = *(sCbSliderRect*) ((char*) gpRaceData + m_unk0x0c * 0x344 + 0x370);
+	int v0 = rect.m_v0;
+	int v1 = rect.m_v1;
+	int v2 = rect.m_v2;
+	int v3 = rect.m_v3;
 	char* limits = (char*) g_unk0x554494;
 	int lim0 = *(int*) (limits + 0x458);
 	int lim1 = *(int*) (limits + 0x470);
