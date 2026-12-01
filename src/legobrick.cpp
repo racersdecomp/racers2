@@ -635,11 +635,10 @@ int cLegoCarBrick::VTable0x18(float p_time)
 	check:
 		state = m_unk0x1b0;
 		int done = (state >> 3) & 1;
-		if (m_unk0x1b4 < g_unk0x53145c && !done) {
-			goto end;
+		if (m_unk0x1b4 >= g_unk0x53145c) {
+			done = 1;
 		}
-		// match-only: BITFOLD-1 second use of done (threaded away to 0 bytes, avoids duplicate float compare)
-		if (done || !done) {
+		if (done) {
 			m_unk0x1b0 = (state & 0xffffffef) | 8;
 			FUN_inline_SetFlag(&m_flags, 2);
 			FUN_inline_SetFlagNotify(&m_flags, 8);
