@@ -217,11 +217,11 @@ int cExplosionHotFragments::VTable0x04()
 		return 0;
 	}
 
-	cParticle** p = m_nodes;
-	for (int i = 0; i < m_count; i++, p++) {
-		(*p)->m_unk0x10 += (*p)->m_unk0x00;
-		(*p)->m_unk0x00 *= 0.99f;
-		(*p)->m_unk0x00 -= sFxVec(0.0f, 0.0005f, 0.0f);
+	cParticle** node = m_nodes;
+	for (int i = 0; i < m_count; i++, node++) {
+		(*node)->m_unk0x10 += (*node)->m_unk0x00;
+		(*node)->m_unk0x00 *= 0.99f;
+		(*node)->m_unk0x00 -= sFxVec(0.0f, 0.0005f, 0.0f);
 	}
 
 	m_phase = m_phaseStep + m_phase;
@@ -462,7 +462,7 @@ void cExplosionBlastRing::VTable0x08()
 	Vector points[50];
 	float angleStep = (c_fxPi + c_fxPi) * 0.041666668f;
 	float total = m_unk0xa9c + m_unk0xa94;
-	Vector* p = points;
+	Vector* vertex = points;
 	int tex = ((int*) m_unk0xab8)[m_unk0xaac >> 16];
 	float half = m_unk0xa98 * 0.5f;
 	if (m_unk0xac4 != 0) {
@@ -475,13 +475,13 @@ void cExplosionBlastRing::VTable0x08()
 	for (int n = 25; n != 0; n--) {
 		double ang = angle;
 		float sinA = (float) sin(ang);
-		*p = FX_TRAIL_POS;
+		*vertex = FX_TRAIL_POS;
 		float cosA = (float) cos(ang);
-		*p += sFxVec(sinA * m_unk0xa94, 0.0f, cosA * m_unk0xa94);
-		p++;
-		*p = FX_TRAIL_POS;
-		*p += sFxVec(sinA * total, 0.0f, cosA * total);
-		p++;
+		*vertex += sFxVec(sinA * m_unk0xa94, 0.0f, cosA * m_unk0xa94);
+		vertex++;
+		*vertex = FX_TRAIL_POS;
+		*vertex += sFxVec(sinA * total, 0.0f, cosA * total);
+		vertex++;
 		angle = angleStep + ang;
 	}
 
@@ -498,8 +498,8 @@ void cExplosionBlastRing::VTable0x08()
 	unsigned char col2[4];
 	*(unsigned int*) col1 = m_unk0xabc;
 	*(unsigned int*) col2 = m_unk0xac0;
-	const float& f = fade; // match-only: keeps fade in its own slot, copied to the helper'sinA argument (S18)
-	unsigned int scale8 = FUN_inline_FxFloatToInt(f);
+	const float& fadeRef = fade; // match-only: keeps fade in its own slot, copied to the helper'sinA argument (S18)
+	unsigned int scale8 = FUN_inline_FxFloatToInt(fadeRef);
 	if ((scale8 & 0x80000000) != 0) {
 		scale8 = 0;
 	}
@@ -511,7 +511,7 @@ void cExplosionBlastRing::VTable0x08()
 	col1[1] = (unsigned char) (col1[1] * scale8 >> 8);
 	col1[0] = (unsigned char) (col1[0] * scale8 >> 8);
 	col1[3] = (unsigned char) (col1[3] * scale8 >> 8);
-	scale8 = FUN_inline_FxFloatToInt(f);
+	scale8 = FUN_inline_FxFloatToInt(fadeRef);
 	if ((scale8 & 0x80000000) != 0) {
 		scale8 = 0;
 	}
@@ -669,7 +669,7 @@ int cExplosionSmokingDebris::VTable0x04()
 	m_unk0x1c0 = a;
 	if (a >= m_unk0x1c4) {
 		cParticle** freeNode = m_nodes;
-		for (int k = 110; k != 0; k--, freeNode++) {
+		for (int remaining = 110; remaining != 0; remaining--, freeNode++) {
 			if (*freeNode != 0) {
 				g_unk0x67a318.FreeParticle(*freeNode);
 				*freeNode = 0;
@@ -946,8 +946,8 @@ cParticle* cExplosionSmokingDebris::GetNewParticle()
 	node->m_unk0x34 = 0.5f;
 	node->m_unk0x48 = 4;
 	cRandomFloat* rf = &GetRandomWrapper()->m_float1;
-	float r = FUN_inline_FxNextFloat(rf);
-	node->m_unk0x00 = sFxVec(0.0f, -((r - 1.0f) * 0.03f), 0.0f);
+	float random = FUN_inline_FxNextFloat(rf);
+	node->m_unk0x00 = sFxVec(0.0f, -((random - 1.0f) * 0.03f), 0.0f);
 	node->m_unk0x4c = 0;
 	*(int*) &node->m_unk0x50 = FUN_inline_FxFloatToInt((FUN_inline_FxNextFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 127.0f + 128.0f);
 	node->m_unk0x54 = 0;

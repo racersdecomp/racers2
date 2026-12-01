@@ -191,11 +191,11 @@ void cWaterCourse::InitialiseObject()
 
 	if (pathIndices->VTable0x04(0, 0, 1) == 1) {
 		short* temp = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(numIndices * 2, "Temp indices");
-		short* p = temp;
+		short* cursor = temp;
 		for (int i = 0; i < segCount; i++) {
-			*p++ = (short) i;
-			*p++ = (short) (i + 1);
-			*p++ = (short) (i + 1);
+			*cursor++ = (short) i;
+			*cursor++ = (short) (i + 1);
+			*cursor++ = (short) (i + 1);
 		}
 
 		pathIndices->FUN_inline_AddIndices(temp, numIndices);
@@ -340,9 +340,9 @@ int cWaterCourse::VTable0x18(float p_time)
 	m_frame++;
 	for (int i = 0; i < m_desc.m_numPoints; i++) {
 		cWaterCourseGrid* seg = (cWaterCourseGrid*) ((char*) m_segments + i * 0x3c);
-		float a = m_desc.m_scrollSpeed0 * 0.001f;
+		float scroll = m_desc.m_scrollSpeed0 * 0.001f;
 		if (m_desc.m_reverse == 0) {
-			seg->m_v0 = a + seg->m_v0;
+			seg->m_v0 = scroll + seg->m_v0;
 			seg->m_v1 = m_desc.m_scrollSpeed1 * 0.001f + seg->m_v1;
 		}
 		else {
@@ -405,8 +405,8 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 			float x = m_v0;
 			float z = m_v1;
 			float dv = m_extentV / (float) (m_grid - 1);
-			char* a = m_vertices->VTable0x38(0);
-			char* b = m_vertices->VTable0x38(0) + m_vertices->VTable0x48() + 4;
+			char* leftVertex = m_vertices->VTable0x38(0);
+			char* rightVertex = m_vertices->VTable0x38(0) + m_vertices->VTable0x48() + 4;
 			int stride = m_vertices->VTable0x2c();
 			float base = (float) ((m_grid - 1) * p_index) + (float) p_frame * 0.05f;
 			for (int row = 0; row < m_grid; row++) {
@@ -415,11 +415,11 @@ void cWaterCourseGrid::UpdateUVCoords(int p_mode, int p_index, int p_frame, floa
 				for (int col = 0; col < m_grid; col++) {
 					int index = ((g_waterOctaves[col & 3] * phase) >> 16) & 0xff;
 					float wave = FUN_inline_SinTable(index) * p_amplitude;
-					*(float*) (a + 4) = wave + height;
-					*(float*) b = x;
-					*(float*) (b + 8) = z;
-					a += stride;
-					b += stride;
+					*(float*) (leftVertex + 4) = wave + height;
+					*(float*) rightVertex = x;
+					*(float*) (rightVertex + 8) = z;
+					leftVertex += stride;
+					rightVertex += stride;
 				}
 
 				x = dv + x;
@@ -529,13 +529,13 @@ void cWaterCourse::GetBezierPoint(sWaterCourseDesc* p_desc, Vector* p_pos, float
 		float binomial = FUN_0050d860(n);
 		binomial /= FUN_0050d860(i);
 		binomial /= FUN_0050d860(n - i);
-		float w = binomial * (float) pow(p_t, i);
-		w *= (float) pow(1.0f - p_t, n - i);
+		float weight = binomial * (float) pow(p_t, i);
+		weight *= (float) pow(1.0f - p_t, n - i);
 		// Indexed, not a cursor: c2 strength-reduces m_points[i] to a cursor biased one element ahead.
-		p_pos->m_x = w * p_desc->m_points[i].m_x + p_pos->m_x;
-		p_pos->m_y = w * p_desc->m_points[i].m_y + p_pos->m_y;
-		p_pos->m_z = w * p_desc->m_points[i].m_z + p_pos->m_z;
-		*p_width = w * p_desc->m_points[i].m_width + *p_width;
+		p_pos->m_x = weight * p_desc->m_points[i].m_x + p_pos->m_x;
+		p_pos->m_y = weight * p_desc->m_points[i].m_y + p_pos->m_y;
+		p_pos->m_z = weight * p_desc->m_points[i].m_z + p_pos->m_z;
+		*p_width = weight * p_desc->m_points[i].m_width + *p_width;
 	}
 }
 
@@ -585,9 +585,9 @@ void cWaterCourse::GetCurveNormal(float p_t, Vector* p_edges)
 	}
 
 	dir.FUN_004a4c80();
-	float w = width; // match-only: the original loads the (address-taken) width before it builds the perpendicular
+	float curveWidth = width; // match-only: the original loads the (address-taken) width before it builds the perpendicular
 	dir = sVec3C(dir.m_z, 0.0f, -dir.m_x);
-	dir *= w * 0.5f;
+	dir *= curveWidth * 0.5f;
 	p_edges[1] = pts[0];
 	p_edges[0] = pts[0];
 	p_edges[0] -= dir;
@@ -621,29 +621,29 @@ void cWaterCourseGrid::CentreGeometry(const Vector* p_offset)
 	if (m_vertices->VTable0x04(0, 0, 0, 0) == 1) {
 		m_vertices->VTable0x4c(0);
 		for (int n = count; n > 0; n--) {
-			Vector* p = m_vertices->VTable0x58();
-			if (min.m_x > p->m_x) {
-				min.m_x = p->m_x;
+			Vector* vertex = m_vertices->VTable0x58();
+			if (min.m_x > vertex->m_x) {
+				min.m_x = vertex->m_x;
 			}
 
-			if (min.m_y > p->m_y) {
-				min.m_y = p->m_y;
+			if (min.m_y > vertex->m_y) {
+				min.m_y = vertex->m_y;
 			}
 
-			if (min.m_z > p->m_z) {
-				min.m_z = p->m_z;
+			if (min.m_z > vertex->m_z) {
+				min.m_z = vertex->m_z;
 			}
 
-			if (max.m_x < p->m_x) {
-				max.m_x = p->m_x;
+			if (max.m_x < vertex->m_x) {
+				max.m_x = vertex->m_x;
 			}
 
-			if (max.m_y < p->m_y) {
-				max.m_y = p->m_y;
+			if (max.m_y < vertex->m_y) {
+				max.m_y = vertex->m_y;
 			}
 
-			if (max.m_z < p->m_z) {
-				max.m_z = p->m_z;
+			if (max.m_z < vertex->m_z) {
+				max.m_z = vertex->m_z;
 			}
 
 			m_vertices->VTable0x50();
@@ -655,10 +655,10 @@ void cWaterCourseGrid::CentreGeometry(const Vector* p_offset)
 
 		m_vertices->VTable0x4c(0);
 		for (int n = count; n > 0; n--) {
-			Vector* p = m_vertices->VTable0x58();
-			p->m_x = p->m_x - min.m_x;
-			p->m_y = p->m_y - min.m_y;
-			p->m_z = p->m_z - min.m_z;
+			Vector* vertex = m_vertices->VTable0x58();
+			vertex->m_x = vertex->m_x - min.m_x;
+			vertex->m_y = vertex->m_y - min.m_y;
+			vertex->m_z = vertex->m_z - min.m_z;
 			m_vertices->VTable0x50();
 		}
 

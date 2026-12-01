@@ -69,24 +69,24 @@ int cStartLights::Update()
 		unsigned int red = 0xffff0000;
 		unsigned int green = 0xff00ff00;
 
-		unsigned int v = (unsigned int) FUN_inline_FloatToInt(m_unk0x28 * 255.0f);
-		if (v & 0x80000000) {
-			v = 0;
+		unsigned int intensity = (unsigned int) FUN_inline_FloatToInt(m_unk0x28 * 255.0f);
+		if (intensity & 0x80000000) {
+			intensity = 0;
 		}
-		else if (v > 0xff) {
-			v = 0xff;
+		else if (intensity > 0xff) {
+			intensity = 0xff;
 		}
-		((sColorBGRA*) &red)->FUN_inline_Scale(v);
+		((sColorBGRA*) &red)->FUN_inline_Scale(intensity);
 
 		float level = m_unk0x28;
-		v = (unsigned int) FUN_inline_FloatToInt(level * 255.0f);
-		if (v & 0x80000000) {
-			v = 0;
+		intensity = (unsigned int) FUN_inline_FloatToInt(level * 255.0f);
+		if (intensity & 0x80000000) {
+			intensity = 0;
 		}
-		else if (v > 0xff) {
-			v = 0xff;
+		else if (intensity > 0xff) {
+			intensity = 0xff;
 		}
-		((sColorBGRA*) &green)->FUN_inline_Scale(v);
+		((sColorBGRA*) &green)->FUN_inline_Scale(intensity);
 
 		switch (m_owner->m_unk0x98) {
 		case 1:
@@ -130,10 +130,10 @@ void cStartLights::Render()
 
 			for (; normal < end; normal++) {
 				Vector* point = normal + 6;
-				float d = (pos->m_x - point->m_x) * normal->m_x;
-				d += (pos->m_y - point->m_y) * normal->m_y;
-				d += (pos->m_z - point->m_z) * normal->m_z;
-				if (d <= -10.0f) {
+				float planeDist = (pos->m_x - point->m_x) * normal->m_x;
+				planeDist += (pos->m_y - point->m_y) * normal->m_y;
+				planeDist += (pos->m_z - point->m_z) * normal->m_z;
+				if (planeDist <= -10.0f) {
 					return;
 				}
 			}
@@ -147,17 +147,17 @@ void cStartLights::Render()
 // FUNCTION: LEGORACERS2 0x40f010
 void cStartLights::RenderDirectly(int p_unused)
 {
-	cParticle** p = m_nodes;
+	cParticle** node = m_nodes;
 
-	if (*p) {
+	if (*node) {
 		((cRenderer*) gpRenderer)->VTable0x124(5);
-		float size = (*p)->m_unk0x38;
-		float unk = (*p)->m_unk0x34;
-		((cRenderer*) gpRenderer)->VTable0x144((*p)->m_unk0x20.m_unk0x00, (*p)->m_unk0x48, size, unk);
+		float size = (*node)->m_unk0x38;
+		float unk = (*node)->m_unk0x34;
+		((cRenderer*) gpRenderer)->VTable0x144((*node)->m_unk0x20.m_unk0x00, (*node)->m_unk0x48, size, unk);
 
-		for (int i = 0; i < m_count; i++, p++) {
-			if (*p) {
-				((cRenderer*) gpRenderer)->VTable0x148(*p);
+		for (int i = 0; i < m_count; i++, node++) {
+			if (*node) {
+				((cRenderer*) gpRenderer)->VTable0x148(*node);
 			}
 		}
 
@@ -168,11 +168,11 @@ void cStartLights::RenderDirectly(int p_unused)
 // FUNCTION: LEGORACERS2 0x40f0a0
 void cStartLights::Shutdown()
 {
-	cParticle** p = m_nodes;
+	cParticle** node = m_nodes;
 
-	for (int i = 0; i < m_count; i++, p++) {
-		g_unk0x67a318.FreeParticle(*p);
-		*p = 0;
+	for (int i = 0; i < m_count; i++, node++) {
+		g_unk0x67a318.FreeParticle(*node);
+		*node = 0;
 	}
 
 	m_count = 0;
@@ -210,30 +210,30 @@ void cStartLights::SetupLights()
 	int i;
 	cParticle** node;
 	for (i = 0, node = m_nodes; i < m_count; i++, node++) {
-		Vector v = ofs;
+		Vector pos = ofs;
 		if (i & 1) {
-			v.m_y = ofs.m_y - 0.6f;
+			pos.m_y = ofs.m_y - 0.6f;
 		}
 		else {
-			v.m_y = ofs.m_y + 0.6f;
+			pos.m_y = ofs.m_y + 0.6f;
 		}
 
 		if (i < 2) {
-			v.m_x = v.m_x - 2.0f;
+			pos.m_x = pos.m_x - 2.0f;
 		}
 
 		if (i > 3) {
-			v.m_x = v.m_x + 2.0f;
+			pos.m_x = pos.m_x + 2.0f;
 		}
 
-		v.FUN_004a4e00(matrix);
-		v.m_x = carPos.m_x + v.m_x;
-		v.m_y = carPos.m_y + v.m_y;
-		v.m_z = carPos.m_z + v.m_z;
+		pos.FUN_004a4e00(matrix);
+		pos.m_x = carPos.m_x + pos.m_x;
+		pos.m_y = carPos.m_y + pos.m_y;
+		pos.m_z = carPos.m_z + pos.m_z;
 
 		if (*node) {
 			(*node)->m_unk0x1c = *(unsigned int*) &sSlColor(0, 0, 0, 0);
-			(*node)->m_unk0x10 = v;
+			(*node)->m_unk0x10 = pos;
 			FUN_inline_SlSize(*node, 1.2f);
 			(*node)->m_unk0x20 = sUnk0x67a318Tex(tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 			(*node)->m_unk0x48 = 4;
@@ -398,13 +398,13 @@ void cStartLightsManager::Begin(int p_a)
 		m_unk0x8c[1] = g_renderer->FUN_004c06f0("LIGHT2");
 		m_unk0x8c[2] = g_renderer->FUN_004c06f0("LIGHT3");
 
-		sUnk0x4c06d0** p = m_unk0x8c;
-		for (int i = 0; i < 3; i++, p++) {
-			sUnk0x4c06d0* material = *p;
+		sUnk0x4c06d0** slot = m_unk0x8c;
+		for (int i = 0; i < 3; i++, slot++) {
+			sUnk0x4c06d0* material = *slot;
 			if (material) {
-				*(sVec4*) &(*p)->m_diffuse = sSlVec4B(0.0f, 0.0f, 0.0f, 0.0f);
-				*(sVec4*) &(*p)->m_ambient = sSlVec4B(0.0f, 0.0f, 0.0f, 0.0f);
-				*(sVec4*) &(*p)->m_emissive = sSlVec4B(0.1f, 0.1f, 0.1f, 0.0f);
+				*(sVec4*) &(*slot)->m_diffuse = sSlVec4B(0.0f, 0.0f, 0.0f, 0.0f);
+				*(sVec4*) &(*slot)->m_ambient = sSlVec4B(0.0f, 0.0f, 0.0f, 0.0f);
+				*(sVec4*) &(*slot)->m_emissive = sSlVec4B(0.1f, 0.1f, 0.1f, 0.0f);
 			}
 		}
 	}
@@ -413,17 +413,17 @@ void cStartLightsManager::Begin(int p_a)
 			m_unk0x58 = cars->m_cars[cars->m_index];
 
 			Matrix matrix = *m_unk0x58->m_unk0x54->GetMatrix();
-			Vector v;
-			v.m_x = 0.0f;
-			v.m_y = 0.1f;
-			v.m_z = -2.0f;
-			v.FUN_004a4e00(matrix);
+			Vector offset;
+			offset.m_x = 0.0f;
+			offset.m_y = 0.1f;
+			offset.m_z = -2.0f;
+			offset.FUN_004a4e00(matrix);
 
 			Vector* carPos = &m_unk0x58->m_unk0x168;
-			v.m_x = v.m_x + carPos->m_x;
-			v.m_y = v.m_y + carPos->m_y;
-			v.m_z = v.m_z + carPos->m_z;
-			m_unk0xac->m_position = v;
+			offset.m_x = offset.m_x + carPos->m_x;
+			offset.m_y = offset.m_y + carPos->m_y;
+			offset.m_z = offset.m_z + carPos->m_z;
+			m_unk0xac->m_position = offset;
 			m_unk0xac->FUN_004bee30();
 
 			m_unk0x98 = 0;
@@ -515,10 +515,10 @@ int cStartLightsManager::VTable0x18(float p_time)
 		}
 	}
 	else if (state == 5) {
-		float f = (1.0f / g_k0x52f7c8) * p_time;
-		f *= g_k0x52f7e0;
-		m_unk0xb4 = f;
-		m_unk0xac->m_diffuse = sStartLightsColour(0.0f, f, 0.0f, 0.0f);
+		float glow = (1.0f / g_k0x52f7c8) * p_time;
+		glow *= g_k0x52f7e0;
+		m_unk0xb4 = glow;
+		m_unk0xac->m_diffuse = sStartLightsColour(0.0f, glow, 0.0f, 0.0f);
 		m_unk0xac->FUN_004bee30();
 		m_unk0xb4 = m_unk0xb4 / g_k0x52f7e0;
 		FUN_00410090(0, 2);
@@ -601,18 +601,18 @@ float cStartLightsManager::FUN_00410280()
 		return -1.0f;
 	}
 
-	float f = (RS_PowerWindowTime - m_unk0x9c) + (float) (m_unk0x98 - 1) * RS_PowerWindowTime;
-	f -= RS_PowerBias;
+	float timeOffset = (RS_PowerWindowTime - m_unk0x9c) + (float) (m_unk0x98 - 1) * RS_PowerWindowTime;
+	timeOffset -= RS_PowerBias;
 
-	if (f < -RS_PowerStepTime) {
+	if (timeOffset < -RS_PowerStepTime) {
 		return -1.0f;
 	}
 
-	if (f > RS_PowerStepTime) {
+	if (timeOffset > RS_PowerStepTime) {
 		return 0.0f;
 	}
 
-	return (g_k0x52f7d4 - g_k0x52f7d8) * (RS_PowerStepTime - (float) fabs(f)) * RS_PowerRate + g_k0x52f7d8;
+	return (g_k0x52f7d4 - g_k0x52f7d8) * (RS_PowerStepTime - (float) fabs(timeOffset)) * RS_PowerRate + g_k0x52f7d8;
 }
 
 // FUNCTION: LEGORACERS2 0x410330
@@ -739,15 +739,15 @@ int cStartOfRace::VTable0x18(float p_time)
 	case 4:
 		for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 			cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
-			float* t = (float*) ((char*) player + 0x124);
-			if (*t == 0.0f) {
+			float* boostTime = (float*) ((char*) player + 0x124);
+			if (*boostTime == 0.0f) {
 				if (player->GetControlData(0)->m_flags & 1) {
-					*t = m_lights->FUN_00410280();
+					*boostTime = m_lights->FUN_00410280();
 				}
 			}
 			else {
 				if (!(player->GetControlData(0)->m_flags & 1)) {
-					*t = 0.0f;
+					*boostTime = 0.0f;
 				}
 			}
 		}
@@ -756,9 +756,9 @@ int cStartOfRace::VTable0x18(float p_time)
 			for (i = 0; i < gpRaceData->m_numPlayers; i++) {
 				((cLegoRacer*) gpRaceData->m_players[i])->FreezePlayer(0);
 				cLegoRacer* player = (cLegoRacer*) gpRaceData->m_players[i];
-				float t = *(float*) ((char*) player + 0x124);
-				if (t > 0.0f) {
-					player->VTable0x6c(t);
+				float boostTime = *(float*) ((char*) player + 0x124);
+				if (boostTime > 0.0f) {
+					player->VTable0x6c(boostTime);
 				}
 			}
 
