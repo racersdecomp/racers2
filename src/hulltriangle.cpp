@@ -56,6 +56,14 @@ inline void FUN_inline_SetTriangle(sContact* p_rec, scTriangle* p_tri)
 
 // The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
 // feature the sphere touches (the face, an edge or a corner) to the hits.
+// Dot product summed z, y, x (the order of every sum in 0x50b4a0). The named result is the copy-after-def
+// x87f found with ilsolve (dvx1: natural form of the former `float cross; side = cross;` device).
+static inline float FUN_inline_DotZyx(const Vector& p_a, const Vector& p_b)
+{
+	float r = p_a.m_z * p_b.m_z + p_a.m_y * p_b.m_y + p_a.m_x * p_b.m_x;
+	return r;
+}
+
 // FUNCTION: LEGORACERS2 0x50b4a0
 int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_coll)
 {
@@ -78,9 +86,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 		// the original holds &m_normal in a register across the loop: an inline cross product (b362)
 		Vector c;
 		c.FUN_inline_Cross(edge, m_normal);
-		// match-only: the edge test value copied to the outer side (ilsolve copy-after-def, x87f; inventory)
-		float cross = c.m_z * rel.m_z + c.m_y * rel.m_y + c.m_x * rel.m_x;
-		side = cross;
+		side = FUN_inline_DotZyx(c, rel);
 		if (side > 0.0f) {
 			break;
 		}
