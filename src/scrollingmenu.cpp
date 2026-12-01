@@ -1352,6 +1352,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 	sMenuItem* startItem = p_item;
 	float step = c_unk0x5326a4 + c_unk0x5326b0;
 	float startX = x;
+	float savedX = startX; // match-only: b332/ilsolve copy for restart read
 	int dir = m_table[p_row][ROW_DIR];
 	int backward = 0;
 	int done = 0;
@@ -1493,7 +1494,8 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				FUN_00463550((sMenuBox*) p_item->m_unk0x30, &center);
 				Vector w = v;
 				float s = ((1.0f - (size - c_unk0x5326a4) * (1.0f - 1.0f / c_unk0x53269c) * g_unk0x570cc0) * 8.0f) * p_item->m_scale - 1.0f;
-				w.m_x = w.m_x * s;
+				float wx = w.m_x;
+				w.m_x = wx * s;
 				w.m_y = w.m_y * s;
 				w.m_z = s * w.m_z;
 				pos.m_x = pos.m_x + w.m_x;
@@ -1541,7 +1543,7 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 		}
 		backward = 1;
 		p_item = startItem;
-		x = startX;
+		x = savedX;
 	back:
 		if (p_item == 0) {
 			if (backward) {
