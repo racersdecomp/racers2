@@ -23,7 +23,8 @@ aligned pair) that still differs gets ONE sub-class, weighted by its byte length
   const-ref    same instruction, other constant, member offset, global or string
   expr-width   operand width / signedness / lea-versus-add differences
   other        anything else
-A jump that only differs in distance (same aligned target) is a knock-on and gets no weight.
+A jump or jump-table entry that only differs in distance (same aligned target) is a knock-on and gets no weight
+(a table entry with another target is block-layout).
 The numbers are leads for dispatch, not verdicts: a hunk that is really a different expression lands in several rows.
 """
 import argparse
@@ -57,6 +58,7 @@ NUM = re.compile(r'(?<![\w@?$])-?(0x[0-9a-f]+|\d+)\b')
 SYM = re.compile(r'"(\\.|[^"])*" \(STRING\)|[^\[\],]+? \((DATA|FUNCTION|STRING|FLOAT|LABEL|OFFSET|GLOBAL|IMPORT|VTABLE)\)|<OFF>')
 MEMDST = re.compile(r'^\w+ (?:byte |word |dword |qword |xword )?(?:ptr )?(?:\w\w:)?\[([^\]]*)\]')
 STORES = ('mov', 'add', 'sub', 'and', 'or', 'xor', 'inc', 'dec', 'shl', 'shr', 'sar', 'neg', 'not')
+JTENTRY = re.compile(r'^start \+ (0x[0-9a-f]+|\d+)$')
 ZEROISH = re.compile(r'^(xor (\w+), \2|push 0|(mov|cmp) [^,]*\[[^\]]*\], 0|(mov|cmp) \w+, 0|test (\w+), \5)$')
 
 
@@ -95,6 +97,14 @@ class Side:
 
     def block(self, k):
         return bisect.bisect_right(self.leaders, k)
+
+    def jt_target(self, k):
+        """instruction index a jump-table entry `start + 0x..` points at (None if not an entry / no such instruction)"""
+        m = JTENTRY.match(self.raw[k])
+        if not m or self.addr[0] is None:
+            return None
+        want = self.addr[0] + int(m.group(1), 16)
+        return self.addr.index(want) if want in self.addr else None
 
     def nearback(self, k):
         """k is a back jump or sits in the 4 instructions before one"""
@@ -296,12 +306,21 @@ def classify(inst_o, inst_r):
         if c and not JUMP.match(o.raw[i]) and shape(t) != t:
             j = c.pop(0)
             paired.add(j)
+            ti, tj = o.jt_target(i), r.jt_target(j)
+            if ti is not None and tj is not None:
+                # a jump-table entry: same aligned target = a knock-on of size changes before it (no weight, like
+                # a jump that only differs in distance); another target = the case goes to another arm
+                if mapped(ti) != tj:
+                    det.append(('block-layout', i, j))
+                continue
             if hunk_o[i] in inl_hunks:
                 cls = 'inline-call'
             elif t.startswith(('add esp', 'sub esp')):
                 cls = 'frame' if t.startswith('sub') else 'call-site'
             elif ZEROISH.match(o.raw[i]) or ZEROISH.match(r.raw[j]):
                 cls = 'zero-piece'
+            elif 'st(' in o.raw[i] and 'st(' in r.raw[j]:
+                cls = 'x87'  # another x87 stack slot, not another constant
             else:
                 cls = 'const-ref'
             det.append((cls, i, j))
