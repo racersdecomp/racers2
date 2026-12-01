@@ -1893,8 +1893,8 @@ void cDisplay::FUN_004dbbe0()
 		}
 		IDirect3DSurface8* src;
 		IDirect3DSurface8* dst;
-		D3DLOCKED_RECT srcRect;
-		D3DLOCKED_RECT dstRect;
+		D3DLOCKED_RECT srcLocked;
+		D3DLOCKED_RECT dstLocked;
 		D3DSURFACE_DESC dstDesc;
 		D3DSURFACE_DESC srcDesc;
 		int level;
@@ -1904,12 +1904,12 @@ void cDisplay::FUN_004dbbe0()
 				for (level = 0; level < (texture->m_unk0x90 >> 9); level++) {
 					((IDirect3DTexture8*) source->m_d3dTextures[0])->GetSurfaceLevel(start + level, &src);
 					((IDirect3DCubeTexture8*) texture->m_d3dTextures[0])->GetCubeMapSurface(FUN_inline_CubeFace(face), level, &dst);
-					FUN_004aeac0(0, src, &srcRect);
-					FUN_004aeac0(0, dst, &dstRect);
+					FUN_004aeac0(0, src, &srcLocked);
+					FUN_004aeac0(0, dst, &dstLocked);
 					FUN_004aeb10(&srcDesc, src);
 					FUN_004aeb10(&dstDesc, dst);
 					if (srcDesc.Size == dstDesc.Size) {
-						COPY_VARS(dstRect.pBits, srcRect.pBits, srcDesc.Size, cubeCopy);
+						COPY_VARS(dstLocked.pBits, srcLocked.pBits, srcDesc.Size, cubeCopy);
 					}
 					FUN_004aeaf0(dst);
 					FUN_004aeaf0(src);
@@ -1923,12 +1923,12 @@ void cDisplay::FUN_004dbbe0()
 			for (level = 0; level < (texture->m_unk0x90 >> 9); level++) {
 				((IDirect3DTexture8*) source->m_d3dTextures[0])->GetSurfaceLevel(start + level, &src);
 				((IDirect3DTexture8*) texture->m_d3dTextures[0])->GetSurfaceLevel(level, &dst);
-				FUN_004aeac0(0, src, &srcRect);
-				FUN_004aeac0(0, dst, &dstRect);
+				FUN_004aeac0(0, src, &srcLocked);
+				FUN_004aeac0(0, dst, &dstLocked);
 				FUN_004aeb10(&srcDesc, src);
 				FUN_004aeb10(&dstDesc, dst);
 				if (srcDesc.Size == dstDesc.Size) {
-					COPY_VARS(dstRect.pBits, srcRect.pBits, srcDesc.Size, texCopy);
+					COPY_VARS(dstLocked.pBits, srcLocked.pBits, srcDesc.Size, texCopy);
 				}
 				FUN_004aeaf0(dst);
 				FUN_004aeaf0(src);
