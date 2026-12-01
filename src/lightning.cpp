@@ -203,7 +203,7 @@ void cLightningThread::UpdateBezier(int p_init)
 			int i = 0;
 			if (0 < m_desc->m_numPoints) {
 				do {
-					FUN_0050d890(ControlPoints.m_points, 8, t, older);
+					FUN_0050d890(ControlPoints.m_points, 8, t, *older);
 					t += step;
 					i++;
 					older++;
@@ -215,7 +215,7 @@ void cLightningThread::UpdateBezier(int p_init)
 		}
 
 		for (int i = 0; i < m_desc->m_numPoints; i++, newer++, older++) {
-			FUN_0050d890(ControlPoints.m_points, 8, t, newer);
+			FUN_0050d890(ControlPoints.m_points, 8, t, *newer);
 			*(Vector*) &m_unk0x300[i] = *older;
 			m_unk0x480[i].m_x = (newer->m_x - older->m_x) * invPeriod;
 			m_unk0x480[i].m_y = 0.0f;
