@@ -1238,7 +1238,7 @@ def mincause(s, nb, av0, tgt, spill, P, maxpairs=90):
 
 MC_FORMS = {    # mcn1: candidate source constructs per minimal what-if class (census notes/workers/mcn1.md)
     'AVAIL': 'the original holds an EXTRA value in {R} over the extent of {K}: a load / modify / store through a register '
-             '(BF-NORM0: a bitfield set from `x != 0` / `x ? 1 : 0` that is 0, ilab t15), a named local copy, a call '
+             '(BF-NORM0: a bitfield set from `x != 0` / `x ? 1 : 0` that is 0, ilab t24), a named local copy, a call '
              'result kept, or a constant kept in a register',
     'CONST+': 'same as AVAIL: a value / constant held in {R} while {K} is live (BF-NORM0, named local, kept result)',
     'PREF': '{K} is a copy partner of a range in {R} (RL-1); for eax: assigned from a call result / returned; for ecx: '
@@ -1275,7 +1275,7 @@ def mc_forms(hits, ours, orig, P):
     if ob > ub and um:
         P('   FORM BF-NORM0 candidate: the original has %d byte-register and/or (load / modify / store), ours %d and '
           'a memory RMW at line(s) %s: set the bitfield through `x != 0` / `x ? 1 : 0` (an inline setter called with '
-          '0); ilab t15, 0x4d7300' % (ob, ub, ','.join(str(s) for _, s in um[:4])))
+          '0); ilab t24, 0x4d7300' % (ob, ub, ','.join(str(s) for _, s in um[:4])))
         return True
     return False
 

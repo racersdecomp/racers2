@@ -1,8 +1,8 @@
 // mcn1 ilab repro: which spellings of a constant bitfield store keep a VALUE RANGE (load / and / store through a
 // register: `mov eax,[edx+0x64]; and al,0xfe; mov [edx+0x64],eax`) instead of the RMW `and dword [m],~1`.
 // The value range takes eax, so the pointer range moves to the next register (0x4d7300 / 0x4d65a0: edx).
-// Run: python tools/ilab/ilab.py tools/ilab/t15_bitset.cpp ; python tools/ilab/asmsum.py build/ilab/t15_bitset.asm s_
-// Result (2026-12-01, VC6 SP5 /O2): see notes/workers/mcn1.md "ilab t15".
+// Run: python tools/ilab/ilab.py tools/ilab/t24_bitset.cpp ; python tools/ilab/asmsum.py build/ilab/t24_bitset.asm s_
+// Result (2026-12-01, VC6 SP5 /O2): see notes/workers/mcn1.md "ilab t24".
 struct sFlags {
 	unsigned int m_bit0 : 1;
 	unsigned int m_bit1 : 1;

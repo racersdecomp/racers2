@@ -3,7 +3,7 @@
 // keeps a separate copy range (`mov ebp,eax`): a named pointer local is the copy-partner (RL-1 PREF) construct.
 // mcn1 ilab repro: does an INLINED member function's `this` give the object-pointer range an ecx preference (the
 // regwhatif MINCAUSE "PREF k:pref:ecx+1" what-if, 0x40ac30 / 0x415ae0 / 0x501270)? Compare the register of the
-// &p->s pointer in each variant. Run: python tools/ilab/ilab.py tools/ilab/t16_thispref.cpp
+// &p->s pointer in each variant. Run: python tools/ilab/ilab.py tools/ilab/t25_thispref.cpp
 struct S {
 	int a, b, c, d;
 	void Clear() { a = 0; b = 0; c = 0; d = 0; }
