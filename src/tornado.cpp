@@ -435,9 +435,10 @@ int cWeaponNemesis::VTable0x24()
 		return StandardPreparePhysics();
 	}
 	float range = g_unk0x533830;
-	float r = range; // match-only: copy of range for the square (ilsolve copy, il3)
 	g_unk0x575698[0] = 0x80;
-	float range2 = r * r;
+	float r = range; // match-only: copy of range for the square (ilsolve copy, il3)
+	float range2 = r;
+	range2 *= r; // match-only: opsplit (ilsolve E11 from the restored form, rsr1)
 	int i;
 	for (i = 0; i < gpRaceData->m_count; i++) {
 		cTorKart* racer = (cTorKart*) gpRaceData->m_players[i];
@@ -503,7 +504,7 @@ int cWeaponNemesis::VTable0x24()
 					if (t < 0.0f) {
 						t = 0.0f;
 					}
-					v.m_y = 0.0f;
+					*(int*) &v.m_y = 0; // match-only (CR1): an int 0 store joins the zero web (ilsolve consttype, rsr1)
 					v *= 1.0f / len;
 					v *= 1.0f / g_unk0x5790d4;
 					Vector w = v;
