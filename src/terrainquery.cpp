@@ -261,9 +261,6 @@ int cTerrain2::BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int
 	prevMip = 0;
 	tile = 0;
 
-	// original: the range is tested on the parameters before x exists (p_x0 and x are separate values
-	// in the entry block: `mov ecx,eax; cmp eax,edx; mov [x],ecx`); loop body left unindented
-	if (p_x0 <= p_x1) {
 	for (x = p_x0; x <= p_x1; x++) {
 		float fx = (float) x;
 		for (z = p_z0; z <= p_z1; z++) {
@@ -309,14 +306,20 @@ int cTerrain2::BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int
 			normal->m_y = (float) pt->m_unk0x03 * 0.007874016f;
 			normal->m_z = (float) pt->m_unk0x04 * 0.007874016f;
 
+			// match-only: `flag++` is written in both arms (cross-jumped after register allocation), which
+			// takes flag and the constant 4 out of the loop tail block's priority weight: z drops below mip
+			// and the global registers come out as the original's (mip edi, z ebx). The original adds to
+			// vert before flag, so this is not its source form (notes/workers/rpw1.md).
 			if (vert->m_unk0x00.m_y > maxY) {
 				maxY = vert->m_unk0x00.m_y;
+				flag++;
+			}
+			else {
+				flag++;
 			}
 
 			vert++;
-			flag++;
 		}
-	}
 	}
 
 	if (p_minY > maxY) {

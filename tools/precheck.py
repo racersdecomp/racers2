@@ -1030,10 +1030,13 @@ def check_equiv(base_sha, cur_json, bdir, limit=None):
 	res = res['results'] if isinstance(res, dict) and 'results' in res else res
 	items = [(r.get('address'), r) for r in res]
 	known = load_equiv_known()
-	counts, bad, judged = {}, [], []
+	counts, bad, judged, overrun = {}, [], [], []
 	for k, r in items:
 		v = r.get('verdict', '?')
 		counts[v] = counts.get(v, 0) + 1
+		if v == 'OUT-PARAM OVERRUN':
+			# eqw1: differs only when a mocked callee writes past an object it was given: not a FAIL, but read it
+			overrun.append('%s %s: OUT-PARAM OVERRUN: %s' % (k, r.get('name', ''), r.get('description', '')))
 		if v == 'DIFFERENT':
 			desc = r.get('description', r.get('reason', ''))
 			line = '%s %s: %s' % (k, r.get('name', ''), desc)
@@ -1044,10 +1047,10 @@ def check_equiv(base_sha, cur_json, bdir, limit=None):
 			else:
 				bad.append(line)
 	ncached = sum(1 for _, r in items if r.get('cached'))   # perfB2: verdicts served by the equiv cache
-	report('equiv', 'FAIL' if bad else 'PASS', 'equiv on %d changed functions: %s%s%s' % (
+	report('equiv', 'FAIL' if bad else 'WARN' if overrun else 'PASS', 'equiv on %d changed functions: %s%s%s' % (
 		len(scope), ', '.join('%s %d' % kv for kv in sorted(counts.items())),
 		(' (%d DIFFERENT already hand-judged)' % len(judged)) if judged else '',
-		(' [%d cached]' % ncached) if ncached else ''), bad + judged)
+		(' [%d cached]' % ncached) if ncached else ''), bad + overrun + judged)
 
 
 def check_spec(base_ref):
