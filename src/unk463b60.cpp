@@ -689,13 +689,17 @@ void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 // FUNCTION: LEGORACERS2 0x464ff0
 void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 {
-	sVec2 uv0(0.0f, 1.0f);
-	sVec2 pos = p_sprite->m_desc.m_rect[0];
-	float height = c_unk0x5326b8 * 0.25f;
-	sVec2 uv1(1.0f, 0.0f);
-	sVec2 size(0.25f, height);
+	sVec2 uv0, uv1, pos, size;
+	uv0.m_x = 0.0f;
+	uv0.m_y = 1.0f;
+	uv1.m_x = 1.0f;
+	uv1.m_y = 0.0f;
+	pos = p_sprite->m_desc.m_rect[0];
+	size.m_x = 0.25f;
+	size.m_y = c_unk0x5326b8 * 0.25f;
+	float d;
 	if (pos.m_x < k_unk0x532760) {
-		float d = k_unk0x532760 - pos.m_x;
+		d = k_unk0x532760 - pos.m_x;
 		if (d > 0.25f) {
 			p_sprite->SetVisibility(0);
 			return;
@@ -704,7 +708,7 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 		size.m_x = (1.0f - uv0.m_x) * 0.25f;
 		pos.m_x = pos.m_x + d;
 	} else if (pos.m_x > k_unk0x53275c) {
-		float d = pos.m_x - k_unk0x53275c;
+		d = pos.m_x - k_unk0x53275c;
 		if (d > 0.25f) {
 			p_sprite->SetVisibility(0);
 			return;
@@ -713,28 +717,23 @@ void cCharacterBuilderManager::ClipOverlayToViewport(cOverlay* p_sprite)
 		size.m_x = uv1.m_x * 0.25f;
 	}
 	if (pos.m_y < 0.338f) {
-		float d = 0.338f - pos.m_y;
-		if (d > height) {
+		d = 0.338f - pos.m_y;
+		if (d > c_unk0x5326b8 * 0.25f) {
 			p_sprite->SetVisibility(0);
 			return;
 		}
-		uv0.m_y = 1.0f - (1.0f / height) * d;
+		uv0.m_y = 1.0f - (1.0f / (c_unk0x5326b8 * 0.25f)) * d;
 		size.m_y = size.m_y * uv0.m_y;
 		pos.m_y = pos.m_y + d;
-		p_sprite->SetPosition(&pos);
-		p_sprite->SetSize(&size);
-		p_sprite->FUN_004b3000(&uv0, &uv1, -1);
-		p_sprite->SetVisibility(1);
-		return;
 	} else {
-		float limit = k_unk0x53274c - height;
+		float limit = k_unk0x53274c - (c_unk0x5326b8 * 0.25f);
 		if (pos.m_y > limit) {
-			float d = pos.m_y - limit;
-			if (d > height) {
+			d = pos.m_y - limit;
+			if (d > c_unk0x5326b8 * 0.25f) {
 				p_sprite->SetVisibility(0);
 				return;
 			}
-			uv1.m_y = (1.0f / height) * d;
+			uv1.m_y = (1.0f / (c_unk0x5326b8 * 0.25f)) * d;
 			size.m_y = (1.0f - uv1.m_y) * size.m_y;
 		}
 	}
