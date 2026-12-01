@@ -5,6 +5,7 @@ static const float c_pi = 3.1415927f;
 
 #include "speedconv.h"
 #include "legobrick.h"
+#include "objflags.h"
 
 #include <math.h>
 #include <stdio.h>
@@ -619,10 +620,10 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		// loose: it fades in and out of the world
 		m_unk0x1b4 = p_time + m_unk0x1b4;
 		int fading = (state >> 4) & 1;
-		if (m_unk0x1b4 < g_unk0x531458) {
-			if (!fading) {
-				goto check;
-			}
+		if (m_unk0x1b4 < g_unk0x531458 && !fading) {
+			goto check;
+		}
+		if (m_unk0x1b4 < g_unk0x531458 && fading) {
 			m_unk0x1b4 = g_unk0x531458;
 		}
 		FUN_004b9830((cCollisionObject*) m_unk0x08);
@@ -631,31 +632,22 @@ int cLegoCarBrick::VTable0x18(float p_time)
 			SetFading(0);
 			m_unk0x180 = p_time;
 		}
-		if ((m_flags & 2) != 2) {
-			m_flags |= 2;
-		}
+		FUN_inline_SetFlag(&m_flags, 2);
 	check:
 		state = m_unk0x1b0;
 		int done = (state >> 3) & 1;
 		if (m_unk0x1b4 < g_unk0x53145c && !done) {
 			goto end;
 		}
-		m_unk0x1b0 = (state & 0xffffffef) | 8;
-		if ((m_flags & 2) != 2) {
-			m_flags |= 2;
+		if (!(m_unk0x1b4 < g_unk0x53145c) || done) {
+			m_unk0x1b0 = (state & 0xffffffef) | 8;
+			FUN_inline_SetFlag(&m_flags, 2);
+			FUN_inline_SetFlagNotify(&m_flags, 8);
+			FUN_inline_SetFlag(&m_flags, 4);
+			SetFading(1);
+			*((char*) cObject::m_unk0x54 + 0xa0) = 0;
+			FUN_004b9830((cCollisionObject*) m_unk0x08);
 		}
-		if ((m_flags & 8) != 8) {
-			m_flags |= 8;
-			if ((m_flags & 8) == 0) {
-				m_flags |= 0x2000000;
-			}
-		}
-		if ((m_flags & 4) != 4) {
-			m_flags |= 4;
-		}
-		SetFading(1);
-		*((char*) cObject::m_unk0x54 + 0xa0) = 0;
-		FUN_004b9830((cCollisionObject*) m_unk0x08);
 		goto end;
 	}
 
