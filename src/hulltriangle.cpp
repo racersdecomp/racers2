@@ -846,7 +846,7 @@ int scTriangle::FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth,
 {
 	float x;
 	sSatAxis axes[13];
-	if (!FUN_0050cdb0(p_box, axes)) {
+	if (!FUN_0050cdb0(*p_box, axes)) {
 		return 0;
 	}
 
@@ -973,24 +973,24 @@ struct sHullSatAxis : public sSatAxis {
 // axes and the nine edge cross products. Fills the 13 axis records and returns 1 when no axis
 // separates them. The box is read as floats: centre (0), axes (3, 6, 9), half extents (12).
 // FUNCTION: LEGORACERS2 0x50cdb0
-int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
+int scTriangle::FUN_0050cdb0(const scOBox& p_box, sSatAxis* p_out) const
 {
-	Vector* A0 = &p_box->m_axis[0];
+	const Vector* A0 = &p_box.m_axis[0];
 	float d = m_d;
 	float nx = m_normal.m_x;
 	float ny = m_normal.m_y;
 	float nz = m_normal.m_z;
-	Vector* A1 = &p_box->m_axis[1];
-	Vector* A2 = &p_box->m_axis[2];
+	const Vector* A1 = &p_box.m_axis[1];
+	const Vector* A2 = &p_box.m_axis[2];
 
 	// rt6: every chain in this function is written with the original's grouping (read from its x87 code)
 	float c0 = FUN_inline_AbsBits(ny * A0->m_y + (nz * A0->m_z + nx * A0->m_x));
 	float c1 = FUN_inline_AbsBits(nz * A1->m_z + (ny * A1->m_y + nx * A1->m_x));
 	float c2 = FUN_inline_AbsBits(nz * A2->m_z + (ny * A2->m_y + nx * A2->m_x));
-	float hx = p_box->m_half.m_x;
-	float hy = p_box->m_half.m_y;
-	p_out->m_radius = ((hx * c0) + (p_box->m_half.m_z * c2)) + (hy * c1);
-	p_out->m_min = d - (nz * p_box->m_centre.m_z + (nx * p_box->m_centre.m_x + ny * p_box->m_centre.m_y));
+	float hx = p_box.m_half.m_x;
+	float hy = p_box.m_half.m_y;
+	p_out->m_radius = ((hx * c0) + (p_box.m_half.m_z * c2)) + (hy * c1);
+	p_out->m_min = d - (nz * p_box.m_centre.m_z + (nx * p_box.m_centre.m_x + ny * p_box.m_centre.m_y));
 	if (FUN_inline_AbsBits(p_out->m_min) > p_out->m_radius) {
 		return 0;
 	}
@@ -1013,15 +1013,15 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	float e02y = p2->m_y - by;
 	float e02z = p2->m_z - bz;
 	Vector rel;
-	rel.m_x = bx - p_box->m_centre.m_x;
-	rel.m_y = by - p_box->m_centre.m_y;
-	rel.m_z = bz - p_box->m_centre.m_z;
+	rel.m_x = bx - p_box.m_centre.m_x;
+	rel.m_y = by - p_box.m_centre.m_y;
+	rel.m_z = bz - p_box.m_centre.m_z;
 
 	float e01a0 = e01z * A0->m_z + (e01x * A0->m_x + e01y * A0->m_y);
 	float e02a0 = ((e02x * A0->m_x) + (e02y * A0->m_y)) + (e02z * A0->m_z);
 
 	// Axis 1: the box's axis 0.
-	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A0, p_box->m_half.m_x, &rel, e01a0, e02a0)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A0, p_box.m_half.m_x, &rel, e01a0, e02a0)) {
 		return 0;
 	}
 	p_out++;
@@ -1029,7 +1029,7 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	// Axis 2: the box's axis 1.
 	float e01a1 = ((e01z * A1->m_z) + (e01y * A1->m_y)) + (e01x * A1->m_x);
 	float e02a1 = ((e02z * A1->m_z) + (e02y * A1->m_y)) + (e02x * A1->m_x);
-	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A1, p_box->m_half.m_y, &rel, e01a1, e02a1)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A1, p_box.m_half.m_y, &rel, e01a1, e02a1)) {
 		return 0;
 	}
 	p_out++;
@@ -1037,7 +1037,7 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	// Axis 3: the box's axis 2.
 	nx = ((e01y * A2->m_y) + (e01x * A2->m_x)) + (e01z * A2->m_z);
 	d = ((e02y * A2->m_y) + (e02x * A2->m_x)) + (e02z * A2->m_z);
-	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A2, p_box->m_half.m_z, &rel, nx, d)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A2, p_box.m_half.m_z, &rel, nx, d)) {
 		return 0;
 	}
 	p_out++;
@@ -1055,14 +1055,14 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	f02.m_x = e02x;
 	f02.m_y = e02y;
 	f02.m_z = e02z;
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f01, (e01a1 * p_box->m_half.m_z) + (nx * p_box->m_half.m_y), &rel, &f02)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f01, (e01a1 * p_box.m_half.m_z) + (nx * p_box.m_half.m_y), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
 
 	FUN_inline_AbsRef(e02a1);
 	FUN_inline_AbsRef(d);
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f02, (e02a1 * p_box->m_half.m_z) + (d * p_box->m_half.m_y), &rel, &f01)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f02, (e02a1 * p_box.m_half.m_z) + (d * p_box.m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
@@ -1073,38 +1073,38 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	e12.m_z = e12.m_z - f01.m_z;
 	float e12a2 = FUN_inline_AbsBits(((e12.m_y * A2->m_y) + (e12.m_x * A2->m_x)) + (e12.m_z * A2->m_z));
 	float e12a1 = FUN_inline_AbsBits(((e12.m_z * A1->m_z) + (e12.m_y * A1->m_y)) + (e12.m_x * A1->m_x));
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &e12, (e12a1 * p_box->m_half.m_z) + (e12a2 * p_box->m_half.m_y), &rel, &f01)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &e12, (e12a1 * p_box.m_half.m_z) + (e12a2 * p_box.m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 
 	FUN_inline_AbsRef(e01a0);
 	FUN_inline_AbsRef(e02a0);
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f01, (e01a0 * p_box->m_half.m_z) + (nx * p_box->m_half.m_x), &rel, &f02)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f01, (e01a0 * p_box.m_half.m_z) + (nx * p_box.m_half.m_x), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
 
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f02, (e02a0 * p_box->m_half.m_z) + (d * p_box->m_half.m_x), &rel, &f01)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f02, (e02a0 * p_box.m_half.m_z) + (d * p_box.m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 
 	float e12y = e12.m_y;
 	float e12a0 = FUN_inline_AbsBits(((e12y * A0->m_y) + (e12.m_x * A0->m_x)) + (e12.m_z * A0->m_z));
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &e12, (e12a0 * p_box->m_half.m_z) + (e12a2 * p_box->m_half.m_x), &rel, &f01)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &e12, (e12a0 * p_box.m_half.m_z) + (e12a2 * p_box.m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 
-	if (p_out->FUN_0050d770(A2, &f01, (e01a0 * p_box->m_half.m_y) + (e01a1 * p_box->m_half.m_x), &rel, &f02)) {
+	if (p_out->FUN_0050d770(A2, &f01, (e01a0 * p_box.m_half.m_y) + (e01a1 * p_box.m_half.m_x), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->FUN_0050d770(A2, &f02, (e02a0 * p_box->m_half.m_y) + (e02a1 * p_box->m_half.m_x), &rel, &f01)) {
+	if (p_out->FUN_0050d770(A2, &f02, (e02a0 * p_box.m_half.m_y) + (e02a1 * p_box.m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
-	return !p_out[1].FUN_0050d770(A2, &e12, (e12a1 * p_box->m_half.m_x) + (e12a0 * p_box->m_half.m_y), &rel, &f01);
+	return !p_out[1].FUN_0050d770(A2, &e12, (e12a1 * p_box.m_half.m_x) + (e12a0 * p_box.m_half.m_y), &rel, &f01);
 }
 
 // FUNCTION: LEGORACERS2 0x50d740

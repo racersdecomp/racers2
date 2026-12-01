@@ -50,7 +50,7 @@ struct scTriangle {
 	int RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out);
 	sHullVertex* FUN_0050c390(float* p_dir);                                 // the corner with the smallest dot product
 	int FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth, int* p_index); // least penetration axis
-	int FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out);                  // the 13 axis box vs triangle test
+	int FUN_0050cdb0(const scOBox& p_box, sSatAxis* p_out) const; // PS2 FastOverlap(const scOBox&, sTriBoxOverlapData*) const                  // the 13 axis box vs triangle test
 
 	sHullVertex* m_verts[3]; // 0x00
 	Vector m_normal;          // 0x0c
