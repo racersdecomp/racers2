@@ -850,7 +850,7 @@ void cCarAIObject::Recovering()
 			m_unk0x278 = sVec3C(0.0f, 0.0f, 1.0f);
 		}
 		float dist = m_unk0x278.FUN_004a4c80();
-		float smaller = n[7] > n[6] ? n[6] : n[7];
+		float smaller = __min(n[6], n[7]);
 		if (dist < smaller) {
 			m_unk0x2c8 = 1;
 			m_unk0x2d8 = 0;
