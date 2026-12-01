@@ -618,14 +618,16 @@ inline void FUN_inline_RainAdd(float& p_v, float p_d)
 void cWorldRain::VTable0x0c(int p_a)
 {
 	Matrix* matrix = FUN_inline_RainBody(m_owner)->GetMatrix();
-	Vector dir;
-	dir.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
-	dir *= 10.0f;
+	Vector fwd;
+	fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	fwd.m_x *= 10.0f;
+	fwd.m_y *= 10.0f;
+	fwd.m_z *= 10.0f;
 
 	Vector* camPos = FUN_inline_RainBody(m_owner)->GetPos();
 	Vector cpos = *camPos;
 	Vector side = *camPos;
-	side += dir;
+	side += fwd;
 
 	Vector* pos = &m_pos;
 	Vector d = *pos;
@@ -676,10 +678,10 @@ void cWorldRain::VTable0x0c(int p_a)
 	float s = m_speed < 0.5f ? m_speed : 0.5f;
 	d.m_y = 0.0f;
 	side *= s;
-	dir = m_vel;
-	dir *= 1.5f;
-	side += dir;
-	dir = side;
+	Vector vel = m_vel;
+	vel *= 1.5f;
+	side += vel;
+	Vector dir = side;
 	dir *= 0.8f;
 
 	cVertexBufferView* vb = (cVertexBufferView*) m_lines->m_unk0x0c;
@@ -704,12 +706,11 @@ void cWorldRain::VTable0x0c(int p_a)
 
 				if (m_detail) {
 					Vector p;
-					p.m_y = dir.m_y + drop->m_y;
+					Vector q;
+					p.m_y = q.m_y = dir.m_y + drop->m_y;
 					float x = dir.m_x + drop->m_x;
 					p.m_x = x;
 					float z = dir.m_z + drop->m_z;
-					p.m_z = z;
-					Vector q = p;
 
 					p.m_z = z - 0.015f;
 					v = (Vector*) out;
@@ -717,6 +718,7 @@ void cWorldRain::VTable0x0c(int p_a)
 					out += stride;
 
 					q.m_x = x - 0.015f;
+					q.m_z = z;
 					v = (Vector*) out;
 					*v = q;
 					out += stride;
