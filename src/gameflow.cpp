@@ -474,8 +474,13 @@ int cSecondaryManager::VTable0x18(float p_time)
 		int answer = m_unk0x70->Update(p_time, m_unk0x78);
 		if (answer) {
 			m_unk0x70->End();
-			if (((sGfRace*) gpRaceData)->m_unk0x04 && answer != -1) {
-				StartCarBuilder(~((cGfMenuF*) g_unk0x5544a8)->m_unk0x218 & 1, ((sGfRace*) gpRaceData)->m_unk0x0c);
+			if (((sGfRace*) gpRaceData)->m_unk0x04) {
+				if (answer == -1) {
+					RestartMenu();
+				}
+				else {
+					StartCarBuilder(~((cGfMenuF*) g_unk0x5544a8)->m_unk0x218 & 1, ((sGfRace*) gpRaceData)->m_unk0x0c);
+				}
 			}
 			else {
 				RestartMenu();
