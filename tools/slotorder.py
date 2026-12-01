@@ -115,7 +115,8 @@ def compile_unit(unit, variant=None):
         if src != unit and os.path.exists(src):
             os.remove(src)
     if not os.path.exists(log) or not os.path.exists(os.path.join(tmp, 'u.obj')):
-        sys.exit('compile failed under the logger: %s %s' % (r.stdout[-2000:], r.stderr[-2000:]))
+        sys.exit('compile failed under the logger (kept %s): %s %s %s' % (
+            tmp, r.stdout[-2000:], r.stderr[-2000:], tp.log_tail(log)))
     return tmp
 
 
@@ -195,10 +196,9 @@ def parse(tmp, filt=None):
     out = [f for f in fns if f['path']]
     if filt:
         name, cls = filt
-        out = [f for f in out if name in f['name'] and (not cls or cls in f['name'])]
-        exact = [f for f in out if f['name'].startswith('?%s@' % name)]
-        if exact:                          # frc1: --fn 0x4fce60 (Update) also picked ?UpdateBezier@..
-            out = exact
+        # frc1: --fn 0x4fce60 (Update) also picked ?UpdateBezier@..; tfx1: constructors / destructors / operators
+        exact = [f for f in out if tp.fn_match(filt, f['name'])]
+        out = exact or [f for f in out if name in f['name'] and (not cls or cls in f['name'])]
     return out
 
 
@@ -1061,11 +1061,19 @@ def main():
     a = ap.parse_args()
     if a.selftest:
         sys.exit(selftest(a.selftest == 'real'))
+    if a.unit:
+        a.unit, addr = tp.resolve_unit(a.unit)
+        a.fn = a.fn or addr
     if not a.unit or not (a.fn or a.all):
         ap.error('unit and --fn (or --all) are required')
+    filt = tp.fn_filter(a.unit, a.fn) if a.fn else None      # fails on a wrong unit before the compile
     tmp = compile_unit(a.unit, a.variant)
-    filt = tp.fn_filter(os.path.abspath(a.unit), a.fn) if a.fn else None
     fns = parse(tmp, filt)
+    if len(fns) > 1 and a.fn and a.fn.startswith('0x'):    # overloads: only the one annotated at that address
+        import regwhatif as rw
+        addr = int(a.fn, 16)
+        one = rw.narrow(tmp, rw.fn_match(a.unit, addr)[0], a.unit, addr)
+        fns = [f for f in fns if one.search(f['name'])] or fns
     if os.environ.get('SLOTORDER_KEEP'):
         print('# kept ' + tmp)
     else:
