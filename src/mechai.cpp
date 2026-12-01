@@ -273,7 +273,7 @@ int cMechAIObject::VTable0x18(float p_time)
 // Dot and horizontal length as the original evaluates them (z first).
 inline float FUN_inline_MechDot(const Vector& p_a, const Vector& p_b)
 {
-	return p_a.m_z * p_b.m_z + p_a.m_x * p_b.m_x + p_a.m_y * p_b.m_y;
+	return (p_a.m_z * p_b.m_z + p_a.m_x * p_b.m_x) + p_a.m_y * p_b.m_y; // parenthesised: X4 pins the term order
 }
 
 inline float FUN_inline_MechLenXZ(const Vector& p_v)
@@ -281,11 +281,17 @@ inline float FUN_inline_MechLenXZ(const Vector& p_v)
 	return p_v.m_z * p_v.m_z + p_v.m_x * p_v.m_x;
 }
 
-inline void FUN_inline_MechPerp(Vector& p_out, Vector p_dir, float p_k)
+// Cross product with the up axis (0, 1, 0): the multiplies by the constants fold late, so the
+// original keeps a 0.0 on the x87 for the z and x components (x87a).
+inline void FUN_inline_MechPerp(Vector& p_out, Vector p_dir)
 {
-	p_out.m_y = 0.0f;
-	p_out.m_z = p_k - p_dir.m_x;
-	p_out.m_x = p_dir.m_z - p_k;
+	Vector up;
+	up.m_x = 0.0f;
+	up.m_y = 1.0f;
+	up.m_z = 0.0f;
+	p_out.m_z = -(up.m_y * p_dir.m_x) + up.m_x * p_dir.m_y;
+	p_out.m_y = up.m_z * p_dir.m_x - up.m_x * p_dir.m_z;
+	p_out.m_x = up.m_y * p_dir.m_z - up.m_z * p_dir.m_y;
 }
 
 // Steering decision, as cAIController::FUN_00453a60 with this unit's constants.
@@ -364,34 +370,36 @@ void cMechAIObject::FUN_00459ed0(float p_time)
 		}
 
 		Vector perp;
-		FUN_inline_MechPerp(perp, qdir, 0.0f);
+		FUN_inline_MechPerp(perp, qdir);
 		perp.FUN_004a4c80();
 		float lat = FUN_inline_MechDot(perp, fwd);
+		float dist;
 		float w0 = quad->m_width0;
 		float w1 = quad->m_width1;
 		if (lat >= 0.0f) {
+			dist = lat;
 			if (m_forward != 0) {
-				dot = lat / w0;
+				dot = dist / w0;
 			}
 			else {
-				dot = lat / w1;
+				dot = dist / w1;
 			}
 
 			steer = steer + (dot - g_unk0x0500 * dot);
 		}
 		else {
-			lat = -lat;
+			dist = -lat;
 			if (m_forward != 0) {
-				dot = lat / w1;
+				dot = dist / w1;
 			}
 			else {
-				dot = lat / w0;
+				dot = dist / w0;
 			}
 
 			steer = steer - (dot - g_unk0x0500 * dot);
 		}
 
-		if (lat < g_unk0x9000 && dot > g_unk0x0700 && m_speed > g_unk15) {
+		if (dist < g_unk0x9000 && dot > g_unk0x0700 && m_speed > g_unk15) {
 			m_input.m_flags |= 2;
 			steer = (m_unk0x244 + 1.0f) * steer;
 			m_unk0x2a8 = p_time + m_unk0x2a8;
