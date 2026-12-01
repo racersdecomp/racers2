@@ -612,8 +612,12 @@ void cRenderer::RenderShadowTexture(cRenderObject* p_inst)
 		Vector pos = p_inst->m_pos;
 		float upY;
 		// XR2: assigned inside the test (the original compares a copy: fld st(0); fcomp)
-		if ((upY = up.FUN_inline_Dot(sVec3C(0.0f, 1.0f, 0.0f))) >= 0.5f) {
-			float strength = (1.0f - p_inst->m_fade) * ((upY - 0.5f) * 2.0f);
+		// match-only: the dot named first (ilsolve E3 callname) and the fade read back through strength
+		// (FOLD-LATE: orig `fld [fade]; fsubr 1.0`) together; either alone is worse (inventory)
+		float dot = up.FUN_inline_Dot(sVec3C(0.0f, 1.0f, 0.0f));
+		if ((upY = dot) >= 0.5f) {
+			float strength = p_inst->m_fade;
+			strength = (1.0f - strength) * ((upY - 0.5f) * 2.0f);
 			unsigned int alpha = FUN_inline_FloatToInt(strength * 255.0f);
 			if (alpha & 0x80000000) {
 				alpha = 0;

@@ -338,7 +338,7 @@ public:
 	virtual void VTable0xcc() = 0;
 	virtual void VTable0xd0() = 0;
 	virtual void VTable0xd4() = 0;
-	virtual void VTable0xd8(char* p_name, const char* p_ext, cTGABitmap* p_image) = 0; // write the .MIP file
+	virtual void VTable0xd8(const char* p_name, const char* p_ext, cTGABitmap* p_image) = 0; // write the .MIP file
 	virtual void VTable0xdc(char* p_name, cTGABitmap* p_image) = 0; // write the normal map
 	virtual int VTable0xe0(int p_id, cTGABitmap* p_image, int p_type, char* p_name) = 0; // upload
 	virtual void VTable0xe4(int p_id) = 0; // release a texture slot
@@ -604,8 +604,8 @@ struct cRenderGroup {
 	sModelMeshLayers* FUN_inline_GetLayers() { return &m_layers; }         // pickupmanager.cpp
 	void FUN_inline_SetFlag(int p_flag) { m_flags.m_word |= p_flag; }
 
-	short m_unk0x00;               // 0x00
-	short m_unk0x02;               // 0x02
+	unsigned short m_unk0x00;      // 0x00 PS2 NumFaces
+	unsigned short m_unk0x02;      // 0x02 PS2 NumVertices
 	short m_unk0x04;               // 0x04 material
 	sModelMeshFlags m_flags;       // 0x06
 	void* m_unk0x08;               // 0x08
