@@ -166,24 +166,30 @@ static inline void FUN_inline_AddScaled(Vector& p_v, const Vector& p_n, float p_
 	p_v.m_z = p_s * p_n.m_z + p_v.m_z;
 }
 
+static inline void FUN_inline_ClearBit2(unsigned int& p_flags)
+{
+	if (p_flags & 2) {
+		p_flags &= ~2;
+	}
+}
+
 // FUNCTION: LEGORACERS2 0x4e6ad0
 int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 {
-	if (!pCollisionSystem) {
+	ciCollisionSystem* sys = pCollisionSystem;
+	if (!sys) {
 		return 0;
 	}
 
-	int count = pCollisionSystem->VTable0x04(p_out);
+	int count = sys->VTable0x04(p_out);
 	sContact* contacts = (sContact*) *p_out;
 	int i;
 	sContact* c;
-	cMobilePhysics* a;
-	int zero = 0; // match-only: constlocal + hoisted a shift loop-2 x87 operand ties (95.60->97.56)
 
 	if (count > 0) {
 		for (i = count; i != 0; i--, contacts++) {
 			c = contacts;
-			a = (cMobilePhysics*) c->m_shapeA;
+			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
 			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
 			if (!a->VTable0x00(1)) {
 				c->FUN_004b96f0(0, a, b);
@@ -202,7 +208,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 
 	unsigned int pass;
 	for (pass = 0; pass < 2; pass++) {
-		int changed = zero;
+		int changed = 0;
 		contacts = (sContact*) *p_out;
 		if (count <= 0) {
 			break;
@@ -210,7 +216,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 
 		for (i = count; i != 0; i--, contacts++) {
 			c = contacts;
-			a = (cMobilePhysics*) c->m_shapeA;
+			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
 			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
 
 			// velocity of the contact point on a, minus that on b
@@ -241,7 +247,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 				c->m_unk0x48 = 2;
 			}
 
-			int veto = zero;
+			int veto = 0;
 			if (a->VTable0x34(c)) {
 				veto = 1;
 			}
@@ -296,14 +302,8 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 					a->m_unk0xb4.m_z = bodyA.m_unk0x20.m_z + a->m_unk0xb4.m_z;
 					a->UpdateVelAndw();
 
-					unsigned int* flags = &a->m_owner->m_flags;
-					if (*flags & 2) {
-						*flags &= ~2;
-					}
-					flags = &b->m_owner->m_flags;
-					if (*flags & 2) {
-						*flags &= ~2;
-					}
+					FUN_inline_ClearBit2(a->m_owner->m_flags);
+					FUN_inline_ClearBit2(b->m_owner->m_flags);
 				}
 			}
 		}

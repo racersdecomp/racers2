@@ -741,25 +741,27 @@ float cSpline::CalculateCurveLength(int p_index, float p_t, float p_t0, int p_st
 float cSpline::GetPointAtDistance(Vector* p_out, float p_distance, int* p_index)
 {
 	float dist = p_distance;
-	if (dist > m_length) {
+	float d = dist;
+	if (m_length <= d) {
 		if (m_closed) {
-			dist -= m_length;
+			d -= m_length;
 		}
 		else {
-			dist = m_length;
+			d = m_length;
 		}
 	}
-	else if (dist < 0.0f) {
+	else if (d < 0.0f) {
 		if (m_closed) {
-			dist += m_length;
+			d += m_length;
 		}
 		else {
-			dist = 0.0f;
+			d = 0.0f;
 		}
 	}
+	dist = d;
 
 	int count = m_count;
-	float acc = 0.0f;
+	float acc = 0;
 	int index = 0;
 	if (m_closed == 0) {
 		count--;

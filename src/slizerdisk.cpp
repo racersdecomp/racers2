@@ -407,7 +407,7 @@ int cWeaponSlizer::VTable0x18(float p_time)
 		mat.FUN_inline_SetColumn(1, dir->m_x, dir->m_y, dir->m_z);
 		FUN_inline_SdSetColumn(mat, 2, FUN_inline_SdCross(w, *dir));
 		Quaternion rot;
-		rot.FUN_004a55f0(mat);
+		rot = mat;
 		cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
 		body->SetRot(&rot);
 		UpdateTrail(p_time);

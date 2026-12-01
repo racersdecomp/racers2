@@ -437,7 +437,7 @@ int cCamera::FlyCamera()
 	Matrix transposed;
 	transposed.Transpose(euler);
 	Quaternion rot;
-	rot.FUN_004a55f0(transposed);
+	rot = transposed;
 	SetRot(&rot);
 	return 1;
 }

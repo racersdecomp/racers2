@@ -350,7 +350,9 @@ void cGoldenBrick::VTable0x34(int p_a)
 	int i = 0;
 	for (; i < m_count; i++, p++) {
 		if (*p) {
-			FUN_inline_EffectView()->FUN_inline_SetSprite((*p)->m_unk0x20.m_unk0x00, (*p)->m_unk0x48, (*p)->m_unk0x38, (*p)->m_unk0x34);
+			float size = (*p)->m_unk0x38;
+			float unk = (*p)->m_unk0x34;
+			((cUnk0x549dfcEffectView*) gpRenderer)->VTable0x144((*p)->m_unk0x20.m_unk0x00, (*p)->m_unk0x48, size, unk);
 			break;
 		}
 	}

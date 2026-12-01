@@ -611,9 +611,9 @@ int cDisplay::Init()
 	int bpp;
 	int hz;
 	int windowed;
-	int fullscreen;
 	int i;
 	int n;
+	int created;
 	MEMORYSTATUS status;
 
 	sDisplayMode mode = *GetApp()->GetDisplayMode();
@@ -656,8 +656,7 @@ int cDisplay::Init()
 		windowed = FUN_004b4a60("/windowed");
 	}
 
-	fullscreen = windowed == 0;
-	FUN_inline_SetOptionsMode(gpDisplayChars, width, height, bpp, fullscreen);
+	FUN_inline_SetOptionsMode(gpDisplayChars, width, height, bpp, windowed == 0);
 	gpDisplayChars->m_device = m_adapter;
 
 	if (FUN_004b4a60("/options")) {
@@ -812,7 +811,7 @@ int cDisplay::Init()
 				}
 			}
 
-			FUN_inline_SetOptionsMode(gpDisplayChars, m_mode.Width, m_mode.Height, bpp, fullscreen);
+			FUN_inline_SetOptionsMode(gpDisplayChars, m_mode.Width, m_mode.Height, bpp, windowed == 0);
 		}
 
 		m_textureMem = m_device->GetAvailableTextureMem();
@@ -855,7 +854,6 @@ int cDisplay::Init()
 
 		// A 4x4 white texture (the texture of the empty name).
 		int pixels[16];
-		int created;
 		sTextureSource source;
 
 		source.m_palette = 0;
@@ -865,9 +863,11 @@ int cDisplay::Init()
 		source.m_bpp = 0;
 		source.m_levels = 1;
 		// original: the high byte of the flags word is read from uninitialised stack (kept)
-		sTextureSourceFlags* flags = (sTextureSourceFlags*) &source.m_unk0x0e; // match-only
-		flags->m_unk0 = 0;
-		flags->m_unk8 = 1;
+		// match-only: 32-bit load + and 0xff00 followed by 16-bit bitfield updates matches the original's mixed width
+		unsigned short f = (unsigned short) (*(unsigned int*) &source.m_unk0x0e & 0xff00);
+		f |= 0x0100;
+		source.m_unk0x0e = f;
+		sTextureSourceFlags* flags = (sTextureSourceFlags*) &source.m_unk0x0e;
 		flags->m_unk9 = 0;
 		flags->m_unk10 = 1;
 		source.m_kind = -1;

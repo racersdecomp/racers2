@@ -535,8 +535,8 @@ void cLegoCar::InitialiseObject()
 		if (m_unk0x248 != 0) {
 			sLcWheelModel* model = *FUN_inline_At<sLcWheelModel**>(w, 0x60);
 			if (model->m_count < 1) {
-				model->m_count = 1;
 				model->m_spin = (sLcWheelSpin*) m_unk0x24c[i];
+				model->m_count = 1;
 			}
 			model->m_spin->m_pos = sLcVec3C(0.0f, 0.0f, 0.0f);
 			model->m_spin->m_a = 0.5f;
