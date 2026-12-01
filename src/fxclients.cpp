@@ -418,21 +418,26 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 	VTable0x04();
 }
 
+// FUNCTION: LEGORACERS2 0x473b80
+cExplosionBlastRing::cExplosionBlastRing()
+{
+}
+
 // FUNCTION: LEGORACERS2 0x471b80
 void cExplosionBlastRing::VTable0x00()
 {
 	for (int i = 0; i < 24; i++) {
-		sFxTrailEntry* entry = &m_entries[i];
-		entry->m_unk0x08 = -1;
-		entry->m_unk0x1c = 0;
-		entry->m_unk0x34 = 1.0f;
-		entry->m_unk0x4c = 0.0f;
-		entry->m_unk0x64 = 1.0f;
-		entry->m_unk0x20 = 0;
-		entry->m_unk0x38 = 0.0f;
-		entry->m_unk0x50 = 1.0f;
-		entry->m_unk0x68 = 1.0f;
-		entry->m_unk0x00 = 4;
+		sFxTrailQuad* quad = &m_quads[i];
+		quad->m_tex = -1;
+		quad->m_v[0].m_u = 0.0f;
+		quad->m_v[1].m_u = 1.0f;
+		quad->m_v[2].m_u = 0.0f;
+		quad->m_v[3].m_u = 1.0f;
+		quad->m_v[0].m_v = 0.0f;
+		quad->m_v[1].m_v = 0.0f;
+		quad->m_v[2].m_v = 1.0f;
+		quad->m_v[3].m_v = 1.0f;
+		quad->m_unk0x04 = 4;
 	}
 }
 
@@ -523,7 +528,7 @@ void cExplosionBlastRing::VTable0x08()
 	col2[1] = (unsigned char) (col2[1] * scale8 >> 8);
 	col2[0] = (unsigned char) (col2[0] * scale8 >> 8);
 	col2[3] = (unsigned char) (col2[3] * scale8 >> 8);
-	sFxTrailQuad* quad = (sFxTrailQuad*) ((char*) this + 8);
+	sFxTrailQuad* quad = m_quads;
 	Vector* pair = points;
 	for (int i = 24; i != 0; i--, pair += 2, quad++) {
 		quad->m_v[0].m_pos = pair[1];
