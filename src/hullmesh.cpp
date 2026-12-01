@@ -50,13 +50,13 @@ int scMesh::FUN_004fb180(float* p_sphere, sTriCell* p_cell, int p_arg)
 	if (node != p_cell->m_end) {
 		do {
 			scTriangle* tri = &m_tris[node[0]];
-			float d = tri->m_normal.m_z * p_sphere[2] + tri->m_normal.m_y * p_sphere[1] +
+			float dist = tri->m_normal.m_z * p_sphere[2] + tri->m_normal.m_y * p_sphere[1] +
 					  tri->m_normal.m_x * p_sphere[0] - tri->m_d;
-			float a = d;
-			unsigned int bits = *(unsigned int*) &a;
+			float absDist = dist;
+			unsigned int bits = *(unsigned int*) &absDist;
 			bits &= 0x7fffffff;
-			a = *(float*) &bits;
-			if (a < p_sphere[3] && tri->FUN_0050b4a0(p_sphere, d, *(scColl*) p_arg)) {
+			absDist = *(float*) &bits;
+			if (absDist < p_sphere[3] && tri->FUN_0050b4a0(p_sphere, dist, *(scColl*) p_arg)) {
 				hit = 1;
 			}
 
@@ -100,12 +100,12 @@ int scMesh::FUN_004fb2c0(float* p_sphere, int p_arg)
 		float* plane = &tri->m_normal.m_y;
 		do {
 			float nz = plane[1];
-			float d = nz * p_sphere[2] + plane[-1] * p_sphere[0] + plane[0] * p_sphere[1] - plane[2];
-			float a = d;
-			unsigned int bits = *(unsigned int*) &a;
+			float dist = nz * p_sphere[2] + plane[-1] * p_sphere[0] + plane[0] * p_sphere[1] - plane[2];
+			float absDist = dist;
+			unsigned int bits = *(unsigned int*) &absDist;
 			bits &= 0x7fffffff;
-			a = *(float*) &bits;
-			if (a < p_sphere[3] && tri->FUN_0050b4a0(p_sphere, d, *(scColl*) p_arg)) {
+			absDist = *(float*) &bits;
+			if (absDist < p_sphere[3] && tri->FUN_0050b4a0(p_sphere, dist, *(scColl*) p_arg)) {
 				hit = 1;
 			}
 
@@ -137,14 +137,14 @@ int scMesh::FUN_004fb380(void* p_a, int p_arg)
 }
 
 // FUNCTION: LEGORACERS2 0x4fb3e0
-int scMesh::RayIntersect(void* p_a, void* p_b, void* p_c, sTriCell* p_cell)
+int scMesh::RayIntersect(void* p_origin, void* p_dir, void* p_out, sTriCell* p_cell)
 {
 	int hit = 0;
 	pTrianglesArray = m_tris;
 	unsigned short* node = (unsigned short*) (p_cell->m_pool + p_cell->m_first);
 	while (node != p_cell->m_end) {
 		int i = node[0];
-		if (m_tris[i].RayIntersect(*(const Vector*) p_a, *(const Vector*) p_b, *(sContact*) p_c)) {
+		if (m_tris[i].RayIntersect(*(const Vector*) p_origin, *(const Vector*) p_dir, *(sContact*) p_out)) {
 			hit = 1;
 		}
 
