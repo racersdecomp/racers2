@@ -141,7 +141,12 @@ def measure(unit, fn, variant=None, keep_asm=False):
 def compile_unit(unit, variant=None):
     """Compile the unit under the logger; returns the temporary directory holding log.txt and u.asm."""
     unit = os.path.abspath(unit)
-    dbg = tp.build_dbg()
+    if os.environ.get('REGPRIO_DBG') == 'force':    # the logger with write actions (tools/c2replay/c2force.c)
+        import c2replay as _C
+        import c2replay_force as _CF
+        dbg = _CF.debugger(_C)
+    else:
+        dbg = tp.build_dbg()
     base = os.path.join(tp.ROOT, 'build', 'regprio')
     os.makedirs(base, exist_ok=True)
     tmp = tempfile.mkdtemp(prefix='rp-', dir=base)
@@ -149,7 +154,8 @@ def compile_unit(unit, variant=None):
     bp = os.path.join(tmp, 'bp.txt')
     open(bp, 'w').write('%x [ecx+0x18]+0:24\n' % tp.FN_START +
                         '%x ecx+0:17 [ecx+0]+0:16 [[ecx+0]+0x28]+0:8 [ecx+0x28]+0:28 [ecx+0x30]+0:28 '
-                        '[[ecx+0x20]+0]+0:3 [ecx+0x34]+0:3 [[ecx+0x34]+4]+0:8\n' % LIST_INSERT +
+                        '[[ecx+0x20]+0]+0:3 [ecx+0x34]+0:3 [[ecx+0x34]+4]+0:8' % LIST_INSERT +
+                        os.environ.get('REGPRIO_LI', '') + '\n' +   # write actions (regsplit --force, c2force logger)
                         '%x [esp+4]+0:17 [[esp+4]+0x10]+0:8 esp+4:1\n' % COMMIT +
                         '%x abs+0x1079d868:9\n' % PICK +
                         '%x esi+0:1\n' % POP +

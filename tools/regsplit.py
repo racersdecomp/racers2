@@ -1,0 +1,339 @@
+#!/usr/bin/env python
+"""regsplit.py - WHERE and WHY c2 splits live ranges in one function, by source line (worker spl1, 2026-12-01).
+
+usage:
+  python tools/regsplit.py src/unit.cpp --fn 0xADDR                 # block table, split rounds, trigger C events
+  python tools/regsplit.py src/unit.cpp --fn 0xADDR --line 318-357  # + the piece history of every range referenced there
+  python tools/regsplit.py src/unit.cpp --fn 0xADDR --who k4#1a4    # + the piece history of that variable
+  python tools/regsplit.py src/unit.cpp --fn 0xADDR --variant SPEC.py NAME   # same on a source variant (fscore format)
+  python tools/regsplit.py src/unit.cpp --fn 0xADDR --free          # batched mode: the free-register set of every block
+  python tools/regsplit.py src/unit.cpp --fn 0xADDR --memrefs       # where each piece WITHOUT a register is referenced
+  python tools/regsplit.py src/unit.cpp --fn 0xADDR --force 'k3#15e:pri=100' [--force ...]
+        # WHAT-IF in the REAL c2: the priority of that range (DESC or DESC/PRI as printed in PIECES) is overwritten in
+        # the range record at its first list insertion of round 1 (logger tools/c2replay/c2force.c, write action
+        # mcx+c), c2 then pops, starves and splits by itself; the trace below is of the forced compile and the
+        # forced listing (u.asm) is kept. Later rounds recompute priorities: the edit moves round 1's pop order only.
+        # PIECES still prints the priority logged before the write. Needs cl.exe on PATH once (source tools/env.sh)
+        # to build c2force.exe.
+
+One compile of the unit under the breakpoint logger (regprio's logger + the extra lines below); nothing in src/ is
+written. It joins three logs that regprio --pieces / regwhatif keep apart:
+  - the split record (regprio: starving commit, single scan / batched regions, cut markers, new pieces);
+  - every counted reference of every range with its block and SOURCE LINE (regwhatif's REFD / REFU), so a block
+    number, a cut and a piece can be read as lines of the function;
+  - new here: split trigger C (FUN_10752624, notes/vc6_register_allocation.md "spl1 additions"): FOLD (the range's
+    one definition is re-executed at every use; the range is deleted) and C-DEFER (its priority drops to one below
+    the lowest operand range, so it is popped after them); and the batched mode's per-block free set
+    (FUN_107216f1: registers & block +0x4c) with the region joins.
+
+Reading the output
+  BLOCKS      blk(depth)  lines  = the source lines of the counted references in that block (first priority round).
+  SPLIT Rn    the commit that took some range's last register; mode SINGLE (< 3 ranges or < 100 blocks: each range
+              scanned alone) or BATCHED (cut at the borders of block regions sharing a free register; a block with no
+              free register gets every starved range cut INSIDE it = its references there become one-block pieces
+              that reload from the home slot, and every definition elsewhere gets a store). Then per starved range:
+              lines of its cut markers.
+  FOLD / C-DEFER   trigger C events with the range's lines.
+  PIECES      with --line / --who: one row per range record lifetime: round, blocks, lines, pri / ben, register or fate.
+"""
+import argparse
+import re
+import os
+import shutil
+import sys
+from collections import defaultdict
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import tiepredict as tp      # noqa: E402
+import regprio as rp         # noqa: E402
+
+REFD = 0x1072508d            # priority pass, counted reference (def list): esi = range, eax = cost, edi = instruction
+REFU = 0x107252fe            # same (use list): esi = range, edi = cost, [esp+0x14] = instruction
+EV_FOLD = 0x1078ef6d         # FUN_10752624: all operand ranges coloured and every use can absorb the def: fold (esi)
+EV_CDEFER = 0x10752690       # FUN_10752624: operand ranges not coloured yet: priority := edi (min operand pri - 1) (esi)
+EV_BFREE = 0x10721877        # FUN_107216f1 batched loop: block ebx, set ebp = registers & block +0x4c
+EV_JOIN = 0x1072182d         # FUN_107216f1: block ebx joins region edi
+REGN = {1: 'eax', 2: 'ecx', 3: 'edx', 4: 'ebx', 6: 'ebp', 7: 'esi', 8: 'edi'}
+
+
+def extra_bp():
+    return ';'.join(['%x esp+0x24:1 edi+0x10:1' % REFD,
+                     '%x esp+0x24:1 [esp+0x14]+0x10:1' % REFU,
+                     '%x esi+0x1c:1' % EV_FOLD,
+                     '%x esi+0x1c:1' % EV_CDEFER,
+                     '%x ebx+0x6c:1 [ebp+0]+0:3' % EV_BFREE,
+                     '%x ebx+0x6c:1' % EV_JOIN])
+
+
+def regset(ch):
+    if len(ch) > 2 and ch[0] == 0:
+        return [REGN[b] for b in sorted(REGN) if ch[2] >> b & 1]
+    return []
+
+
+def find_insert(tmp, filt, want):
+    """First list insertion of the range DESC[/PRI] in the function -> (hit number, record address, priority)."""
+    desc, _, wpri = want.partition('/')
+    cur = '?'
+    for line in open(os.path.join(tmp, 'log.txt'), encoding='latin-1'):
+        parts = line.rstrip('\n').split(' |')
+        head = parts[0].split()
+        if len(head) < 3 or head[0] != 'BP':
+            continue
+        addr = int(head[1], 16)
+        ds = [tp.words(p.partition(':')[2]) for p in parts[1:]]
+        if addr == tp.FN_START:
+            cur = tp.dstr(ds[0]) if ds else '?'
+            continue
+        if addr != rp.LIST_INSERT or (filt and not tp.fn_match(filt, cur)) or len(ds) < 3 or len(ds[0]) < 17:
+            continue
+        rg, sy, cv = ds[:3]
+        kind = (sy[1] & 0xff) if len(sy) > 1 else -1
+        d = ('const %d' % rp.s32(cv[6])) if kind == 0xd and len(cv) > 6 else 'k%x#%x' % (kind, sy[7] if len(sy) > 7 else 0)
+        m = re.search(r'ecx=([0-9a-fA-F]+)', parts[0])
+        if d == desc and m and (not wpri or int(wpri) == rp.s32(rg[3])):
+            return int(head[2].lstrip('#')), int(m.group(1), 16), rp.s32(rg[3])
+    sys.exit('regsplit: no list insertion of %s in the function' % want)
+
+
+def second_parse(tmp, filt):
+    """-> dict(blocks={round: [(blk, depth)]}, refs={(round, key): [(blk, line, kind)]}, cev=[..], bfree=[..])"""
+    cur = '?'
+    rnd = 0
+    base = 0
+    pend = []
+    nblk = defaultdict(list)
+    refs = defaultdict(list)
+    cev = []          # (round, 'FOLD' / 'C-DEFER', id, newpri)
+    bfree = []        # (round, seq of ('free', blk, [regs]) / ('join', blk, region))
+    active = False
+    for line in open(os.path.join(tmp, 'log.txt'), encoding='latin-1'):
+        parts = line.rstrip('\n').split(' |')
+        head = parts[0].split()
+        if len(head) < 2 or head[0] != 'BP':
+            continue
+        addr = int(head[1], 16)
+        ds = [tp.words(p.partition(':')[2]) for p in parts[1:]]
+        if addr == tp.FN_START:
+            cur = tp.dstr(ds[0]) if ds else '?'
+            continue
+        if filt and not tp.fn_match(filt, cur):
+            continue
+        regs = dict(x.split('=') for x in head[3:] if '=' in x)
+        if addr == rp.PRIO_ENTRY:
+            active = int(regs.get('edx', '1'), 16) == 0
+            if active:
+                rnd += 1
+                if len(ds) > 1 and ds[1]:
+                    base = ds[1][0]
+            pend = []
+        elif addr in (REFD, REFU) and active:
+            key = regs.get('esi', '?').lstrip('0')
+            ln = ds[1][0] & 0xffff if len(ds) > 1 and ds[1] else 0
+            pend.append((key, ln, 'def' if addr == REFD else 'use'))
+        elif addr == rp.PRIO_NB and active:
+            bw = ds[0][0] if ds and ds[0] else 0
+            nblk[rnd].append((bw & 0xffff, bw >> 16))
+            for key, ln, kd in pend:
+                refs[(rnd, key)].append((bw & 0xffff, ln, kd))
+            pend = []
+        elif addr == EV_FOLD and ds and ds[0]:
+            cev.append((rnd, 'FOLD', ds[0][0], None))
+        elif addr == EV_CDEFER and ds and ds[0]:
+            cev.append((rnd, 'C-DEFER', ds[0][0], rp.s32(int(regs.get('edi', '0'), 16))))
+        elif addr == EV_BFREE and len(ds) > 1 and ds[0]:
+            bfree.append((rnd, 'free', ds[0][0] & 0xffff, regset(ds[1])))
+        elif addr == EV_JOIN and ds and ds[0]:
+            bfree.append((rnd, 'join', ds[0][0] & 0xffff, int(regs.get('edi', '0'), 16)))
+    return dict(blocks=nblk, refs=refs, cev=cev, bfree=bfree, base=base)
+
+
+def span(lines):
+    ls = sorted(set(l for l in lines if l))
+    if not ls:
+        return '-'
+    out, a, b = [], ls[0], ls[0]
+    for l in ls[1:]:
+        if l == b + 1:
+            b = l
+        else:
+            out.append((a, b))
+            a = b = l
+    out.append((a, b))
+    return ','.join('%d' % x if x == y else '%d-%d' % (x, y) for x, y in out)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument('unit')
+    ap.add_argument('--fn', required=True)
+    ap.add_argument('--variant', nargs=2, metavar=('SPEC', 'NAME'))
+    ap.add_argument('--line', help='A-B: piece history of every range with a counted reference in these lines')
+    ap.add_argument('--who', action='append', default=[], help='piece history of ranges whose description contains this')
+    ap.add_argument('--free', action='store_true', help='batched mode: print every block free set and region join')
+    ap.add_argument('--memrefs', action='store_true', help='reference lines of pieces that end without a register')
+    ap.add_argument('--no-blocks', action='store_true')
+    ap.add_argument('--force', action='append', default=[], metavar='DESC[/PRI]:pri=N',
+                    help='WHAT-IF in the real c2: write this priority into the range record at its first list '
+                         'insertion (round 1), then trace the splits c2 really makes; the listing is kept')
+    a = ap.parse_args()
+    os.environ['REGPRIO_BP'] = (os.environ.get('REGPRIO_BP', '') + ';' + extra_bp()).strip(';')
+    filt = tp.fn_filter(os.path.abspath(a.unit), a.fn)
+    if a.force:
+        tmp0 = rp.compile_unit(a.unit, a.variant)
+        acts = []
+        for f in a.force:
+            want, _, val = f.partition(':pri=')
+            hit, rec, old = find_insert(tmp0, filt, want)
+            acts.append(' w%d:mcx+c=%x' % (hit, int(val) & 0xffffffff))
+            print('# FORCE %s: priority %d -> %s (list insertion hit %d, record %x)' % (want, old, val, hit, rec))
+        shutil.rmtree(tmp0, ignore_errors=True)
+        os.environ['REGPRIO_LI'] = ''.join(acts)
+        os.environ['REGPRIO_DBG'] = 'force'
+        os.environ['REGPRIO_KEEP'] = '1'
+    tmp = rp.compile_unit(a.unit, a.variant)
+    if a.force:
+        wr = [l.strip() for l in open(os.path.join(tmp, 'log.txt'), encoding='latin-1') if l.startswith('WRITE')]
+        print('# %d write(s) done: %s' % (len(wr), '; '.join(wr)))
+        print('# forced listing: %s' % os.path.join(tmp, 'u.asm'))
+    res = rp.parse(tmp, filt)
+    sec = second_parse(tmp, filt)
+    if not os.environ.get('REGPRIO_KEEP'):
+        shutil.rmtree(tmp, ignore_errors=True)
+    tl, objs = res['tl'], res['objs']
+    # line calibration: the logged numbers are relative; the function's parameters are referenced at its `{` line
+    off = 0
+    first = sec['blocks'].get(1, [(0, 0)])[0][0]
+    fl = [l for (r, k), lst in sec['refs'].items() if r == 1 for b, l, kd in lst if b == first and l]
+    if re.match(r'^0x[0-9a-fA-F]+$', a.fn) and fl:
+        src = open(a.unit, encoding='latin-1').read().splitlines()
+        for i, l in enumerate(src):
+            if re.search(r'//\s*FUNCTION:\s*LEGORACERS2\s+%s\b' % a.fn, l, re.I):
+                for j in range(i + 1, min(i + 12, len(src))):
+                    if '{' in src[j]:
+                        off = (j + 1) - min(fl)
+                        break
+                break
+    for key in list(sec['refs']):
+        sec['refs'][key] = [(b, l + off if l else 0, kd) for b, l, kd in sec['refs'][key]]
+    mark_fix = off - sec['base']
+    print('# line offset %+d (logged lines are relative; calibrated on the function brace)' % off)
+
+    # lines of each object: union over the rounds in which its record carried it
+    olines = defaultdict(list)          # obj n -> [(round, blk, line, kind)]
+    for o in objs:
+        for ins in o['ins']:
+            for blk, ln, kd in sec['refs'].get((ins['round'], o['key']), []):
+                olines[o['n']].append((ins['round'], blk, ln, kd))
+
+    def lines_of(o, rnd=None):
+        return span(l for r, b, l, k in olines[o['n']] if rnd is None or r == rnd)
+
+    def name(o, i=None):
+        if o is None:
+            return 'id=%x ?' % (i or 0)
+        return '#%d id=%x %s [%s]' % (o['n'], o['id'] or 0, o['desc'], lines_of(o))
+
+    print('# %s: %d priority rounds, %d range records' % (res['name'], len(sec['blocks']), len(objs)))
+    if not a.no_blocks:
+        bl = defaultdict(list)
+        for (r, key), lst in sec['refs'].items():
+            if r == 1:
+                for blk, ln, kd in lst:
+                    bl[blk].append(ln)
+        print('BLOCKS (round 1): blk(depth) lines')
+        row = []
+        for blk, d in sec['blocks'].get(1, []):
+            row.append('%d(d%d) %s' % (blk, d, span(bl.get(blk, []))))
+            if len(row) == 6:
+                print('  ' + '   '.join(row))
+                row = []
+        if row:
+            print('  ' + '   '.join(row))
+
+    # split rounds
+    rnd = 0
+    lastcom = None
+    cur = None
+    splits = []
+    for e in tl:
+        if e[0] == 'round':
+            rnd = e[1]
+        elif e[0] == 'com':
+            lastcom = (e[1], e[2])
+        elif e[0] == 'batch':
+            cur = dict(round=rnd, com=lastcom, starved=list(zip(e[1], e[2])), nofree=defaultdict(set), marks=defaultdict(list),
+                       evs=[])
+            splits.append(cur)
+        elif e[0] == 'nofree' and cur is not None:
+            cur['nofree'][e[2]].add(e[3])
+        elif e[0] == 'mark' and cur is not None:
+            cur['marks'][e[4]].append(e[2] + mark_fix if e[2] else 0)
+        elif e[0] == 'ev' and e[1] in (rp.EV_CUTALL, rp.EV_CUTENTRY, rp.EV_LOCAL, rp.EV_NOREG):
+            print('R%-2d %s %s' % (rnd, rp.EV_NAMES[e[1]], name(e[2], e[3])))
+    byid_round = {}
+    for o in objs:
+        for ins in o['ins']:
+            byid_round[(ins['round'], o['id'])] = o
+    for s in splits:
+        o, reg = s['com'] if s['com'] else (None, None)
+        nblocks = len(sec['blocks'].get(1, []))
+        mode = 'BATCHED' if len(s['starved']) >= 3 and nblocks >= 100 else 'SINGLE'
+        print('SPLIT R%d: commit %s -> %s starves %d range(s), %s' % (
+            s['round'], name(o), REGN.get(reg, reg), len(s['starved']), mode))
+        if s['nofree']:
+            print('    blocks with NO free register (every starved range live there is cut inside): %s' % ' '.join(
+                '%d' % b for b in sorted(s['nofree'])))
+        for so, sid in s['starved']:
+            mk = s['marks'].get(sid, [])
+            print('    starved %-44s cuts before lines: %s' % (name(so, sid), span(mk) if mk else 'none logged'))
+        if a.free:
+            for r, kind, blk, v in sec['bfree']:
+                if r == s['round']:
+                    print('      blk %3d %s' % (blk, ('free ' + (','.join(v) or 'NONE')) if kind == 'free' else 'joins region %d' % v))
+    for r, kind, rid, pri in sec['cev']:
+        o = byid_round.get((r, rid))
+        print('R%-2d %s %s%s' % (r, kind, name(o, rid), '' if pri is None else '  new pri %d' % pri))
+
+    # piece history
+    want = []
+    lo = hi = None
+    if a.line:
+        lo, _, hi = a.line.partition('-')
+        lo, hi = int(lo), int(hi or lo)
+
+    def root(o):
+        while o['parent'] is not None:
+            o = o['parent']
+        return o
+    roots = []
+    for o in objs:
+        hit = any(w in o['desc'] or w == '#%d' % o['n'] for w in a.who)
+        if lo is not None and any(lo <= l <= hi for r, b, l, k in olines[o['n']]):
+            hit = True
+        if hit and root(o) not in roots:
+            roots.append(root(o))
+
+    def show(o, depth):
+        ins = o['ins'][-1] if o['ins'] else None
+        fate = o['reg'] and REGN.get(o['reg'], o['reg']) or ','.join('%s@R%d' % (f, r) for r, f in o['fate'][-2:]) or 'no register'
+        print('  %s#%d id=%x %-10s %-14s %s lines %s  -> %s%s' % (
+            '  ' * depth, o['n'], o['id'] or 0, o['desc'], ('(' + o['how'] + ')') if o['how'] else '',
+            ('R%d blk %d..%d pri %d ben %d refs %d' % (ins['round'], ins['b0'], ins['b1'], ins['pri'], ins['ben'],
+                                                      ins['refs'])) if ins else 'never inserted',
+            lines_of(o), fate, ' (split again)' if o['kids'] else ''))
+        for k in o['kids']:
+            show(k, depth + 1)
+    if roots:
+        print('PIECES')
+        for o in roots:
+            show(o, 0)
+    if a.memrefs:
+        print('PIECES WITHOUT A REGISTER (leaf, referenced): lines = reloads / stores through the home slot')
+        for o in objs:
+            if not o['kids'] and not o['reg'] and olines[o['n']] and not o['desc'].startswith('const'):
+                print('  #%d id=%x %s lines %s' % (o['n'], o['id'] or 0, o['desc'], lines_of(o)))
+
+
+if __name__ == '__main__':
+    main()
