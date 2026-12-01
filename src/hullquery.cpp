@@ -128,7 +128,7 @@ void scAABBtree::FUN_0050b090(void* p_a, void* p_b, sUnk0x50b380* p_c)
 				return;
 			}
 
-			Vector* pos = &e->m_pos;
+			Vector* pos = &g_unk0x6fe000.m_cur->m_pos;
 			unsigned short* child = &m_unk0x00[node + 1];
 			int scale = e->m_scale << 1;
 			unsigned int mask = m_unk0x00[node];
