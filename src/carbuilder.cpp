@@ -192,13 +192,13 @@ void cBrickManager::InitialiseObject()
 
 	sSlWheelDesc desc(sObjectDescHeader(0xe, String24("NoName"), String24(g_unk0x553888)),
 		sPlacementDescCi(sVec3C(0.0f, 0.0f, 0.0f), sSlQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
-	for (int w = 0; w < 9; w++) {
-		*(sFileName*) desc.m_model = g_wheelModels[w];
+	for (int wheel = 0; wheel < 9; wheel++) {
+		*(sFileName*) desc.m_model = g_wheelModels[wheel];
 		for (int k = 0; k < 4; k++) {
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
-			m_pegs[w][k] = (cLegoBrickObject*) object;
+			m_pegs[wheel][k] = (cLegoBrickObject*) object;
 			object->InitialiseObject();
-			FUN_inline_SlOrFlags(&m_pegs[w][k]->m_flags, 0x400000);
+			FUN_inline_SlOrFlags(&m_pegs[wheel][k]->m_flags, 0x400000);
 		}
 	}
 
@@ -347,12 +347,12 @@ int cBrickManager::ChangeBrickToNewUniqueBlock(int p_brick, int p_rot)
 
 	brick->ChangeBrickModel(p_brick, p_rot, model);
 	Vector* offset = &brick->m_offset;
-	Vector v = *offset;
-	FUN_inline_Negate(&v);
-	brick->MoveThisBrick(&v);
-	v = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
-	brick->MoveThisBrick(&v);
-	*offset = v;
+	Vector undo = *offset;
+	FUN_inline_Negate(&undo);
+	brick->MoveThisBrick(&undo);
+	undo = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
+	brick->MoveThisBrick(&undo);
+	*offset = undo;
 	return 1;
 }
 
@@ -666,8 +666,8 @@ int cBrickManager::GetCurrentChassisSeatPos(Vector* p_out, int p_absolute)
 	int result = m_uniqueBricks->FindSeatPosition(id, rot, p_out, 0);
 	if (p_absolute != 0 && result != 0) {
 		Vector* offset = (Vector*) ((char*) &m_uniqueBricks->m_bricks[id].m_unk0x8c[rot] + 0x1c);
-		Vector v = *offset;
-		*p_out += v;
+		Vector seatOffset = *offset;
+		*p_out += seatOffset;
 	}
 
 	return result;
@@ -695,9 +695,9 @@ void cBrickManager::InitialiseGrid()
 // FUNCTION: LEGORACERS2 0x4020c0
 void cBrickManager::ClearGrid()
 {
-	unsigned char* p = m_voxels;
-	for (int i = 0; i < m_voxelCount; i++, p++) {
-		*p = 0;
+	unsigned char* voxel = m_voxels;
+	for (int i = 0; i < m_voxelCount; i++, voxel++) {
+		*voxel = 0;
 	}
 }
 
@@ -870,13 +870,13 @@ void cBrickManager::GetBrickBounds(int p_brick, int p_rot, sBrickCell* p_cell, i
 // FUNCTION: LEGORACERS2 0x402770
 void cBrickManager::FUN_00402770(const Vector* p_pos, sBrickCell* p_cell)
 {
-	Vector d = *p_pos;
-	d -= m_origin;
+	Vector rel = *p_pos;
+	rel -= m_origin;
 	float invx = 1.0f / m_cellSize;
 	float invy = 1.0f / m_cellHeight;
-	char x = FUN_inline_ToCell(d.m_x, invx);
-	char y = FUN_inline_ToCell(d.m_y, invy);
-	char z = FUN_inline_ToCell(d.m_z, invx);
+	char x = FUN_inline_ToCell(rel.m_x, invx);
+	char y = FUN_inline_ToCell(rel.m_y, invy);
+	char z = FUN_inline_ToCell(rel.m_z, invx);
 	p_cell->m_x = m_originCell.m_x + x;
 	p_cell->m_y = m_originCell.m_y + y;
 	p_cell->m_z = m_originCell.m_z + z;
@@ -904,7 +904,7 @@ void cBrickManager::AddBrickToGrid(int p_brick, int p_rot, sBrickCell* p_cell)
 	size.m_y = (char) box[4] - (char) box[1] + 1;
 	size.m_z = (char) box[5] - (char) box[2] + 1;
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
-	unsigned char* p = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
+	unsigned char* voxel = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
 	sBrickCell* cell = (sBrickCell*) &p_cell;
 	cell->m_x = 0;
 	cell->m_z = 0;
@@ -917,18 +917,18 @@ void cBrickManager::AddBrickToGrid(int p_brick, int p_rot, sBrickCell* p_cell)
 					cell->m_x = 0;
 					if (size.m_x > 0) {
 						do {
-							*p |= collision->GetVoxelFlags(p_brick, p_rot, cell);
-							p++;
+							*voxel |= collision->GetVoxelFlags(p_brick, p_rot, cell);
+							voxel++;
 							cell->m_x++;
 						} while (cell->m_x < size.m_x);
 					}
 
-					p += m_dims.m_x - size.m_x;
+					voxel += m_dims.m_x - size.m_x;
 					cell->m_z++;
 				} while (cell->m_z < size.m_z);
 			}
 
-			p += (m_dims.m_z - size.m_z) * m_dims.m_x;
+			voxel += (m_dims.m_z - size.m_z) * m_dims.m_x;
 			cell->m_y++;
 		} while (cell->m_y < size.m_y);
 	}
@@ -1201,11 +1201,11 @@ void cBrickManager::FUN_004031e0(sBrickCreationWrapper* p_car)
 	hi.m_y = -3.4028235e+38f;
 	hi.m_z = -3.4028235e+38f;
 	for (int i = 0; i < n; i++) {
-		sBrickCreationInfo& b = p_car->m_bricks[i];
-		Vector mn = *(Vector*) ((char*) m_uniqueBricks + b.m_brick * 0x13c + b.m_rot * 0x28 + 0x28c);
-		mn += b.m_pos;
-		Vector mx = *(Vector*) ((char*) m_uniqueBricks + b.m_brick * 0x13c + b.m_rot * 0x28 + 0x298);
-		mx += b.m_pos;
+		sBrickCreationInfo& info = p_car->m_bricks[i];
+		Vector mn = *(Vector*) ((char*) m_uniqueBricks + info.m_brick * 0x13c + info.m_rot * 0x28 + 0x28c);
+		mn += info.m_pos;
+		Vector mx = *(Vector*) ((char*) m_uniqueBricks + info.m_brick * 0x13c + info.m_rot * 0x28 + 0x298);
+		mx += info.m_pos;
 		if (mn.m_x < lo.m_x) {
 			lo.m_x = mn.m_x;
 		}

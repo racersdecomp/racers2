@@ -279,18 +279,18 @@ void cMenuManager::InitialiseObject()
 	cObject::InitialiseObject();
 
 	sFrontEndTextDesc desc;
-	sFrontEndPoint v;
+	sFrontEndPoint corner;
 	desc.m_color = 0xffffffff;
 	desc.m_flags = 0;
-	v.m_x = 0.0f;
-	v.m_y = 0.0f;
-	desc.m_clip[0] = v;
-	v.m_x = 1.0f;
-	v.m_y = 1.0f;
+	corner.m_x = 0.0f;
+	corner.m_y = 0.0f;
+	desc.m_clip[0] = corner;
+	corner.m_x = 1.0f;
+	corner.m_y = 1.0f;
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
 	desc.m_viewport = 0;
-	desc.m_clip[1] = v;
+	desc.m_clip[1] = corner;
 	desc.m_font = 0;
 	desc.m_layer = 9;
 	for (int i = 0; i < 14; i++) {
@@ -1389,16 +1389,16 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 				cur.m_height = gpDisplayChars->m_height;
 				cur.m_bpp = gpDisplayChars->m_bpp;
 				for (k = 0; k < count; k++) {
-					sDisplayMode* e = &flow->m_unk0x264[k];
-					if (e->m_width >= cur.m_width) {
-						if (e->m_width != cur.m_width) {
+					sDisplayMode* entry = &flow->m_unk0x264[k];
+					if (entry->m_width >= cur.m_width) {
+						if (entry->m_width != cur.m_width) {
 							break;
 						}
-						if (e->m_height >= cur.m_height) {
-							if (e->m_height != cur.m_height) {
+						if (entry->m_height >= cur.m_height) {
+							if (entry->m_height != cur.m_height) {
 								break;
 							}
-							if (e->m_bpp >= cur.m_bpp) {
+							if (entry->m_bpp >= cur.m_bpp) {
 								break;
 							}
 						}
@@ -2072,16 +2072,16 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		if (ch != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset + 0.04f;
-			int e;
+			int entry;
 			int f;
 			if (id == 0x23a) {
-				e = 0x348;
+				entry = 0x348;
 				f = 0x1b;
 			} else {
-				e = 0x1b;
+				entry = 0x1b;
 				f = -1;
 			}
-			ch->Begin(0, &at, 0, -1, -1, e, f, 0.8f, 0, 1);
+			ch->Begin(0, &at, 0, -1, -1, entry, f, 0.8f, 0, 1);
 			sPoint2 lo = ch->m_boundsMin;
 			sPoint2 hi = ch->m_boundsMax;
 			tail = hi.m_y - lo.m_y + 0.08f;
@@ -2979,30 +2979,30 @@ int cMenuManager::SelectMenuItem()
 		case 2:
 		case 3:
 		case 4: {
-			int v;
+			int kind;
 			switch (item) {
 			case 1:
-				v = 2;
+				kind = 2;
 				break;
 			case 2:
-				v = 3;
+				kind = 3;
 				break;
 			case 3:
-				v = 1;
+				kind = 1;
 				break;
 			case 4:
-				v = 4;
+				kind = 4;
 				break;
 			default:
-				v = 0;
+				kind = 0;
 				break;
 			}
 			if (gpRaceData->m_unk0x08 == 2) {
-				gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]] = v;
+				gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]] = kind;
 			} else {
-				gpRaceData->m_unk0x0c = v;
+				gpRaceData->m_unk0x0c = kind;
 			}
-			gpGameData->m_unk0x7f9c = v;
+			gpGameData->m_unk0x7f9c = kind;
 			if (gpRaceData->m_unk0x08 == 3) {
 				if (A->FUN_00406cd0(1) != 0) {
 					m_unk0x21c = 1;
@@ -3036,19 +3036,19 @@ int cMenuManager::SelectMenuItem()
 		case 2:
 		case 3:
 		case 4: {
-			int v;
+			int kind;
 			if (gpRaceData->m_unk0x08 == -1) {
 				break;
 			}
 			item = item + 1;
 			if (gpRaceData->m_unk0x08 == 2) {
-				v = gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]];
+				kind = gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]];
 				gpRaceData->m_item[gpRaceData->m_unk0x1a70[0]] = item;
 			} else {
-				v = gpRaceData->m_unk0x0c;
+				kind = gpRaceData->m_unk0x0c;
 				gpRaceData->m_unk0x10 = item;
 			}
-			gpGameData->m_unk0x7fa0[v] = item;
+			gpGameData->m_unk0x7fa0[kind] = item;
 			if (gpRaceData->m_unk0x08 == 5) {
 				PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			} else {
@@ -3418,22 +3418,22 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case 0x2f:
 		if (item >= 0 && item <= 3) {
-			int v;
+			int kind;
 			switch (item) {
 			case 1:
-				v = 0xb;
+				kind = 0xb;
 				break;
 			case 2:
-				v = 9;
+				kind = 9;
 				break;
 			case 3:
-				v = 0xc;
+				kind = 0xc;
 				break;
 			default:
-				v = 10;
+				kind = 10;
 				break;
 			}
-			g_unk0x554484->FUN_00411e90(v);
+			g_unk0x554484->FUN_00411e90(kind);
 			FinishMenu(1);
 			m_unk0x1d8 = 4;
 		} else {
@@ -3968,20 +3968,20 @@ void cMenuManager::FindMenuBounds()
 	int i;
 	for (i = 8; i != 0; i--, text++) {
 		if ((*text)->m_text[0] != 0) {
-			sVec2 a;
-			sVec2 b;
-			(*text)->GetStringBounds(&a, &b);
-			if (a.m_x < mn.m_x) {
-				mn.m_x = a.m_x;
+			sVec2 topLeft;
+			sVec2 bottomRight;
+			(*text)->GetStringBounds(&topLeft, &bottomRight);
+			if (topLeft.m_x < mn.m_x) {
+				mn.m_x = topLeft.m_x;
 			}
-			if (a.m_y < mn.m_y) {
-				mn.m_y = a.m_y;
+			if (topLeft.m_y < mn.m_y) {
+				mn.m_y = topLeft.m_y;
 			}
-			if (b.m_x > mx.m_x) {
-				mx.m_x = b.m_x;
+			if (bottomRight.m_x > mx.m_x) {
+				mx.m_x = bottomRight.m_x;
 			}
-			if (b.m_y > mx.m_y) {
-				mx.m_y = b.m_y;
+			if (bottomRight.m_y > mx.m_y) {
+				mx.m_y = bottomRight.m_y;
 			}
 		}
 	}
@@ -4021,21 +4021,21 @@ void cMenuManager::FindMenuBounds()
 	}
 	case 0x17:
 		if (FE_NET->m_unk0x5c == 1) {
-			sVec2 a;
-			sVec2 b;
+			sVec2 topLeft;
+			sVec2 bottomRight;
 			m_texts[1]->FUN_004b3b10(0x10b, 1, 0);
-			m_texts[1]->GetStringBounds(&a, &b);
-			if (a.m_x < mn.m_x) {
-				mn.m_x = a.m_x;
+			m_texts[1]->GetStringBounds(&topLeft, &bottomRight);
+			if (topLeft.m_x < mn.m_x) {
+				mn.m_x = topLeft.m_x;
 			}
-			if (a.m_y < mn.m_y) {
-				mn.m_y = a.m_y;
+			if (topLeft.m_y < mn.m_y) {
+				mn.m_y = topLeft.m_y;
 			}
-			if (b.m_x > mx.m_x) {
-				mx.m_x = b.m_x;
+			if (bottomRight.m_x > mx.m_x) {
+				mx.m_x = bottomRight.m_x;
 			}
-			if (b.m_y > mx.m_y) {
-				mx.m_y = b.m_y;
+			if (bottomRight.m_y > mx.m_y) {
+				mx.m_y = bottomRight.m_y;
 			}
 			m_texts[1]->FUN_004b3b10(0xf3, 1, 0);
 		}
@@ -4044,7 +4044,7 @@ void cMenuManager::FindMenuBounds()
 }
 
 // FUNCTION: LEGORACERS2 0x423540
-float cMenuManager::FUN_00423540(float p_a, float p_b)
+float cMenuManager::FUN_00423540(float p_scaleX, float p_scaleY)
 {
 	float widest = 0;
 	for (int i = 0; i <= 7; i++) {
@@ -4052,9 +4052,9 @@ float cMenuManager::FUN_00423540(float p_a, float p_b)
 		if (text->m_text[0] != 0) {
 			float width = text->m_width;
 			if (i == 6) {
-				width = width * p_a;
+				width = width * p_scaleX;
 			} else if (i == 7) {
-				width = width * p_b;
+				width = width * p_scaleY;
 			}
 			if (width > widest) {
 				widest = width;
