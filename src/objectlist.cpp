@@ -555,7 +555,7 @@ int cGameLoopTimeController::UpdateNewFrame(float* p_dt)
 	if (*p_dt < 0.0f || *p_dt > 1.001f) {
 		*p_dt = 0.0f;
 
-		if (late) {
+		if (late == 1) {
 			m_lastSec = sec;
 			m_lastUsec = usec;
 			return 0;

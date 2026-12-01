@@ -749,6 +749,22 @@ CATALOGUE = [
     ('struct', 0, 'k3 k4 k5', 'if / else against a branch-free ternary (constant arms), if + if against if / else '
      'if, early return against fall-through', 'no reference changes, but blocks appear or go: N_b and the '
      'live-through penalty of EVERY range move (measured +-3 .. +-30)', False),
+    # rpw1 (2026-12-01, measured on 0x4c46e0; notes/workers/rpw1.md): what a "distinct value" is = a candidate
+    # range: user variable, multi-reference temporary (cross-block CSE, forwarded value, derived pointer IV),
+    # constant pseudo-variable (immediate of add / and / cmp / push / a zero store; not inc, lea, mov reg,imm).
+    ('val', -1, 'k3 k4 k5', 'TM1: write the last statement of the block (v++ / v += c) in BOTH arms of the if in front of '
+     'it (cross-jumped back after allocation); only for a v without a derived induction variable',
+     'N_b of the join block -2 (v and its constant leave it); the merged statement is emitted FIRST in the tail',
+     False),
+    ('val', -1, 'k3 k4 k5', 're-read the expression in the test instead of the value just stored '
+     '(*p = e; if (e == 0) against if (*p == 0))', 'N_b -1 (no forwarded temporary range)', False),
+    ('val', 1, 'k3 k4 k5', 'an explicit guard if (a <= b) in front of a for (refs of a, b in the guard block), a '
+     'second use of a loaded member in ANOTHER block (cross-block CSE range), an immediate operand of add / and / '
+     'cmp / push', 'N_b +1 in each block that uses the new range', False),
+    ('none', 0, 'k3 k4 k5', 'NO EFFECT (rpw1): for / guard + do-while / while spelling of an inner loop; '
+     'initialiser against a later assignment; bit-field against & 1; assignment inside the if; goto into an arm; '
+     'a dead store in an arm; a named local for a value that is already forwarded; (float) i (fild is no '
+     'reference of i)', 'no count, priority or code change', True),
 ]
 
 
@@ -807,6 +823,9 @@ def il_texts(tmp, filt):
             if e['t'] == 'ins':
                 out[e['ptr']] = rl.ins_text(e)
     return out
+
+
+REFS_BLK = set()
 
 
 def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
@@ -1010,6 +1029,21 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
                 if kind == 't']
         if thru:
             P('   live through without reference: ' + ' '.join('blk %d %+d' % t for t in thru))
+    # --blk: every counted reference of every range in the named blocks (rpw1)
+    for want in sorted(REFS_BLK):
+        rows = []
+        for k in rnd['refs']:
+            for x in rnd['refs'][k]:
+                if blocks[x['bi']][0] == want:
+                    rows.append((x['line'], k, x))
+        hit = [t for t in blocks if t[0] == want]
+        if hit:
+            P('# BLOCK %d(d%d) N_b %d: counted references in IL line order' % (want, hit[0][1], hit[0][3]))
+        for ln0, k, x in sorted(rows, key=lambda t: (t[0], t[2]['kind'] == 'def')):
+            ln = base + x['line'] - 1
+            P('   %-10s %s:%-5d cost %d %-4s %-40s %s' % (
+                nodes[k].desc if k in nodes else str(k), os.path.basename(unit), ln, x['cost'], x['kind'],
+                il.get(x['ptr'], '?')[:40], srcl[ln - 1].strip()[:50] if 0 < ln <= len(srcl) else ''))
     # EDITS: model-level, predicted
     if res['verdict'] == 'NEEDED':
         _, per = table(log, s['r'])
@@ -1246,7 +1280,10 @@ def main():
     ap.add_argument('--batch')
     ap.add_argument('--out')
     ap.add_argument('-v', action='store_true')
+    ap.add_argument('--blk', action='append', type=int, default=[],
+                    help='list every counted reference (all ranges) in this block; repeatable')
     a = ap.parse_args()
+    REFS_BLK.update(a.blk)
     if a.calibrate:
         calibrate(a.calibrate)
         return
