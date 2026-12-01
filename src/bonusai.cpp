@@ -171,7 +171,7 @@ extern const float g_unk0x531938;
 // Dot and horizontal length as the original evaluates them (z first).
 inline float FUN_inline_BonusDot(const Vector& p_a, const Vector& p_b)
 {
-	return p_a.m_z * p_b.m_z + p_a.m_x * p_b.m_x + p_a.m_y * p_b.m_y;
+	return (p_a.m_z * p_b.m_z + p_a.m_x * p_b.m_x) + p_a.m_y * p_b.m_y; // parenthesised: X4 pins the term order
 }
 
 inline float FUN_inline_BonusLenXZ(const Vector& p_v)
@@ -179,11 +179,17 @@ inline float FUN_inline_BonusLenXZ(const Vector& p_v)
 	return p_v.m_z * p_v.m_z + p_v.m_x * p_v.m_x;
 }
 
-inline void FUN_inline_BonusPerp(Vector& p_out, Vector p_dir, float p_k)
+// Cross product with the up axis (0, 1, 0): the multiplies by the constants fold late, so the
+// original keeps a 0.0 on the x87 for the z and x components (x87a, as aicontroller.cpp).
+inline void FUN_inline_BonusPerp(Vector& p_out, Vector p_dir)
 {
-	p_out.m_y = 0.0f;
-	p_out.m_z = p_k - p_dir.m_x;
-	p_out.m_x = p_dir.m_z - p_k;
+	Vector up;
+	up.m_x = 0.0f;
+	up.m_y = 1.0f;
+	up.m_z = 0.0f;
+	p_out.m_z = -(up.m_y * p_dir.m_x) + up.m_x * p_dir.m_y;
+	p_out.m_y = up.m_z * p_dir.m_x - up.m_x * p_dir.m_z;
+	p_out.m_x = up.m_y * p_dir.m_z - up.m_z * p_dir.m_y;
 }
 
 // FUNCTION: LEGORACERS2 0x455070
@@ -242,7 +248,7 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 		heading -= *m_unk0x58->m_body.VTable0x14();
 		heading.m_y = 0.0f;
 		Vector side;
-		FUN_inline_BonusPerp(side, node->m_dir, g_unk0x52f2f0);
+		FUN_inline_BonusPerp(side, node->m_dir);
 		side.FUN_004a4c80();
 		float lateral = FUN_inline_BonusDot(side, heading);
 		if (lateral >= 0.0f) {
