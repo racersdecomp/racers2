@@ -43,7 +43,8 @@ void cEffectCameraShaker::Update(float p_time)
 		float r = rnd->m_float1.rand();
 		item->m_vel.m_x = ((r * scale + r * scale) - scale) + item->m_vel.m_x;
 
-		float r2 = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
+		cRandomFloat& f1 = GetRandomWrapper()->m_float1; // named: orders the seed multiply as the original (X16)
+		float r2 = (f1.FUN_inline_Next() - 1.0f) * scale;
 		item->m_vel.m_y = ((r2 + r2) - scale) + item->m_vel.m_y;
 
 		float r3 = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * scale;
@@ -76,8 +77,9 @@ void cEffectCameraShaker::Update(float p_time)
 						}
 
 						float f = (item->m_unk0x18 - dist) / item->m_unk0x18;
+						float s = item->m_unk0x20;
 						push = item->m_vel;
-						push *= item->m_unk0x20;
+						push *= s;
 						push *= f;
 					}
 					else {
