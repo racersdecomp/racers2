@@ -13,7 +13,7 @@ headless sessions write 1-hour cache (measured 2026-11-28, notes/queue.md).
   headless.py stop TAG                        kill the worker
 """
 import argparse, json, os, re, subprocess, sys, time, uuid
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lr2paths
@@ -49,12 +49,21 @@ def exhausted():
     except (OSError, ValueError):
         return {}
     now = datetime.now()
-    return {m: t for m, t in d.items() if (now - datetime.fromisoformat(t)).total_seconds() < EXHAUST_MIN * 60}
+    return {m: t for m, t in d.items() if datetime.fromisoformat(t) > now}  # value = when the quota resets
 
 
-def mark_exhausted(model):
+def reset_after(err):
+    """agy quota errors end 'Resets in 3h40m10s.': return that as a timedelta, or None."""
+    m = re.search(r"Resets in\s*(?:(\d+)h)?\s*(?:(\d+)m)?\s*(?:(\d+)s)?", err or "")
+    if not m or not any(m.groups()):
+        return None
+    h_, m_, s_ = (int(x or 0) for x in m.groups())
+    return timedelta(hours=h_, minutes=m_, seconds=s_ + 60)
+
+
+def mark_exhausted(model, err=None):
     d = exhausted()
-    d[model] = datetime.now().isoformat(timespec="seconds")
+    d[model] = (datetime.now() + (reset_after(err) or timedelta(minutes=EXHAUST_MIN))).isoformat(timespec="seconds")
     json.dump(d, open(os.path.join(STATE, "agy_exhausted.json"), "w", encoding="utf-8"), indent=1)
 
 
@@ -149,6 +158,7 @@ def scan(tag):
                 r = d.get("result", {})
                 s["result"] = r.get("response") or r.get("status")
                 s["status"] = r.get("status")
+                s["error"] = r.get("error")
             continue
         if t == "assistant":
             m = d.get("message", {})
@@ -303,7 +313,7 @@ def fallback(tag, st, log):
     """An agy run ended without SUCCESS: mark its model exhausted, archive its log, relaunch on the next model."""
     old = st["model"]
     s = scan(tag)
-    mark_exhausted(old)
+    mark_exhausted(old, s.get("error"))
     new = pick_model(FALLBACK[old])
     n = len(st.get("runs", []))
     os.replace(path(tag, "jsonl"), path(tag, f"jsonl.{n}"))
@@ -311,7 +321,7 @@ def fallback(tag, st, log):
     cont = path(tag, f"cont{n}.txt")
     with open(cont, "w", encoding="utf-8") as f:
         f.write(f"# model: {new}\n")
-        f.write(f"NOTE: a previous worker on this unit ({old}) stopped before finishing (status {s.get('status')}; probably a usage "
+        f.write(f"NOTE: a previous worker on this unit ({old}) stopped before finishing (status {s.get('status')}: {s.get('error')}; probably a usage "
                 f"limit). Your worktree may already hold its partial work: check `git status`, `git log --oneline -5`, the notes file "
                 f"notes/workers/{tag}.md and the queue (tools/queue.sh status) before starting, and continue from there. Its last "
                 f"message was: {str(s.get('text'))[:600]}\n\nThe original task follows.\n\n")
@@ -319,7 +329,7 @@ def fallback(tag, st, log):
             f.write(open(first, encoding="utf-8").read())
     nst = {"tag": tag, "model": new, "session": str(uuid.uuid4()), "cwd": st["cwd"], "runs": st.get("runs", [])}
     start(tag, nst, cont, False)
-    log.write(f"{datetime.now():%m-%d %H:%M} FALLBACK {tag} {old} -> {new} (status {s.get('status')})\n"); log.flush()
+    log.write(f"{datetime.now():%m-%d %H:%M} FALLBACK {tag} {old} -> {new} (status {s.get('status')}: {s.get('error')})\n"); log.flush()
 
 
 def supervise(a):
