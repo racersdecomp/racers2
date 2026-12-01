@@ -1036,11 +1036,11 @@ void cDisplay::VTable0x028(float p_scale, float p_fovX, float p_fovY, float p_ne
 	m_unk0x780 = p_far;
 	if (p_perspective != 0) {
 		m_matrices[3].m_m[11] = 1.0f;
-		float q = p_far / (p_far - p_near);
+		float depthScale = p_far / (p_far - p_near);
 		projection[0] = FUN_inline_Cot(p_fovX * 0.5f);
 		m_matrices[3].m_m[5] = FUN_inline_Cot(p_fovY * 0.5f);
-		m_matrices[3].m_m[10] = q;
-		m_matrices[3].m_m[14] = -(p_near * q);
+		m_matrices[3].m_m[10] = depthScale;
+		m_matrices[3].m_m[14] = -(p_near * depthScale);
 	}
 	else {
 		float aspect = gpDisplayChars->m_aspect;
@@ -1508,7 +1508,7 @@ void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 {
 	// Draws a screen-space quad (rectangle in screen units, optionally rotated about its
 	// centre), clipped to its clip rectangle first when it is not fully inside.
-	sSpriteVertex v[4];
+	sSpriteVertex vertices[4];
 	sClipSpriteDesc clipped;
 	sOverlaySpriteDesc* sprite = p_sprite;
 	if (sprite->m_rect[0].m_x < sprite->m_clip[0].m_x || sprite->m_rect[0].m_y < sprite->m_clip[0].m_y
@@ -1528,8 +1528,8 @@ void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 	m_materialList.FUN_004e1e20(p_tex, 0);
 	if (*(int*) &sprite->m_unk0x40 != 0) { // match-only: the original tests the angle's bits (cmp dword, 0)
 		float angle = -sprite->m_unk0x40;
-		float s = (float) sin(angle);
-		float c = (float) cos(angle);
+		float sinA = (float) sin(angle);
+		float cosA = (float) cos(angle);
 		sVec2 half = sprite->m_rect[1];
 		sVec2 centre = sprite->m_rect[0];
 		half -= sprite->m_rect[0];
@@ -1541,59 +1541,59 @@ void cDisplay::VTable0x0f4(sOverlaySpriteDesc* p_sprite, sTexSet* p_tex)
 		centre.m_y += m_unk0x78c[1];
 		half.m_x *= m_unk0x78c[4];
 		half.m_y *= m_unk0x78c[5];
-		float a = half.m_x * c;
-		float na = -a;
-		float b = half.m_y * s;
-		float nb = -b;
-		v[0].m_x = (na - nb) + centre.m_x;
-		float cc = half.m_y * c;
-		float ncc = -cc;
-		float d = half.m_x * s;
-		float nd = -d;
-		v[0].m_y = (nd + ncc) + centre.m_y;
-		v[1].m_x = (a - nb) + centre.m_x;
-		v[1].m_y = (d + ncc) + centre.m_y;
-		v[2].m_x = (na - b) + centre.m_x;
-		v[2].m_y = (nd + cc) + centre.m_y;
-		v[3].m_x = (a - b) + centre.m_x;
-		v[3].m_y = (d + cc) + centre.m_y;
+		float widthCos = half.m_x * cosA;
+		float negWidthCos = -widthCos;
+		float heightSin = half.m_y * sinA;
+		float negHeightSin = -heightSin;
+		vertices[0].m_x = (negWidthCos - negHeightSin) + centre.m_x;
+		float heightCos = half.m_y * cosA;
+		float negHeightCos = -heightCos;
+		float widthSin = half.m_x * sinA;
+		float negWidthSin = -widthSin;
+		vertices[0].m_y = (negWidthSin + negHeightCos) + centre.m_y;
+		vertices[1].m_x = (widthCos - negHeightSin) + centre.m_x;
+		vertices[1].m_y = (widthSin + negHeightCos) + centre.m_y;
+		vertices[2].m_x = (negWidthCos - heightSin) + centre.m_x;
+		vertices[2].m_y = (negWidthSin + heightCos) + centre.m_y;
+		vertices[3].m_x = (widthCos - heightSin) + centre.m_x;
+		vertices[3].m_y = (widthSin + heightCos) + centre.m_y;
 	}
 	else {
 		float left = sprite->m_rect[0].m_x * m_unk0x78c[4] + m_unk0x78c[0];
-		v[0].m_x = left;
+		vertices[0].m_x = left;
 		float top = sprite->m_rect[0].m_y * m_unk0x78c[5] + m_unk0x78c[1];
-		v[0].m_y = top;
+		vertices[0].m_y = top;
 		float right = sprite->m_rect[1].m_x * m_unk0x78c[4] + m_unk0x78c[0];
-		v[1].m_x = right;
-		v[1].m_y = top;
-		v[3].m_x = right;
-		v[2].m_x = left;
+		vertices[1].m_x = right;
+		vertices[1].m_y = top;
+		vertices[3].m_x = right;
+		vertices[2].m_x = left;
 		float bottom = sprite->m_rect[1].m_y * m_unk0x78c[5] + m_unk0x78c[1];
-		v[2].m_y = bottom;
-		v[3].m_y = bottom;
+		vertices[2].m_y = bottom;
+		vertices[3].m_y = bottom;
 	}
-	v[0].m_u = sprite->m_uv[0].m_x;
-	v[0].m_v = sprite->m_uv[0].m_y;
-	v[1].m_u = sprite->m_uv[1].m_x;
-	v[1].m_v = sprite->m_uv[0].m_y;
-	v[2].m_u = sprite->m_uv[0].m_x;
-	v[2].m_v = sprite->m_uv[1].m_y;
-	v[3].m_u = sprite->m_uv[1].m_x;
-	v[3].m_v = sprite->m_uv[1].m_y;
+	vertices[0].m_u = sprite->m_uv[0].m_x;
+	vertices[0].m_v = sprite->m_uv[0].m_y;
+	vertices[1].m_u = sprite->m_uv[1].m_x;
+	vertices[1].m_v = sprite->m_uv[0].m_y;
+	vertices[2].m_u = sprite->m_uv[0].m_x;
+	vertices[2].m_v = sprite->m_uv[1].m_y;
+	vertices[3].m_u = sprite->m_uv[1].m_x;
+	vertices[3].m_v = sprite->m_uv[1].m_y;
 	DWORD colour = sprite->m_mat.m_color;
 	sColour specular(0, 0, 0, 0);
 	for (int i = 0; i < 4; i++) {
-		v[i].m_z = 1.0f;
-		v[i].m_rhw = 1.0f;
-		*(DWORD*) &v[i].m_diffuse = colour;
-		v[i].m_specular = specular;
+		vertices[i].m_z = 1.0f;
+		vertices[i].m_rhw = 1.0f;
+		*(DWORD*) &vertices[i].m_diffuse = colour;
+		vertices[i].m_specular = specular;
 	}
 	m_unk0xc761c = 0;
 	if (m_unk0xc7620 != 0x1c4) {
 		m_unk0xc7620 = 0x1c4;
 		m_device->SetVertexShader(0x1c4);
 	}
-	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(sSpriteVertex));
+	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, vertices, sizeof(sSpriteVertex));
 }
 
 // FUNCTION: LEGORACERS2 0x4df6b0

@@ -339,11 +339,11 @@ void cSecondaryManager::ShutDownObject()
 }
 
 // FUNCTION: LEGORACERS2 0x4276e0
-void cSecondaryManager::LoadSounds(int p_a)
+void cSecondaryManager::LoadSounds(int p_loadAll)
 {
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	for (int i = 0; i < 10; i++) {
-		if (p_a == 0 && i >= 5 && i <= 9) {
+		if (p_loadAll == 0 && i >= 5 && i <= 9) {
 			m_unk0x154[i] = 0;
 		}
 		else {
@@ -1732,8 +1732,8 @@ void cSecondaryManager::StartFrontEnd(int p_world)
 	int total = 0;
 	for (i = 0; i < 5; i++) {
 		if (i == p_world || p_world == -1) {
-			for (int k = 0; k < 8; k++) {
-				list[total++] = (char*) gpGameData + 0x94c + i * 0x17a0 + k * 0x2f4;
+			for (int slot = 0; slot < 8; slot++) {
+				list[total++] = (char*) gpGameData + 0x94c + i * 0x17a0 + slot * 0x2f4;
 			}
 		}
 	}

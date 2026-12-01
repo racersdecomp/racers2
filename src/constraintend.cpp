@@ -70,9 +70,9 @@ void cMaterialPoint::GetWorldVel(Vector* p_out)
 		return;
 	}
 
-	Vector r = m_unk0x1c;
+	Vector offset = m_unk0x1c;
 	cUnk0x54RigidView* body = m_body;
-	p_out->FUN_inline_Cross(body->m_unk0xcc, r);
+	p_out->FUN_inline_Cross(body->m_unk0xcc, offset);
 	*p_out += body->m_unk0xc0;
 }
 
@@ -85,16 +85,16 @@ void cMaterialPoint::CacheAccelVec()
 	}
 
 	cUnk0x54RigidView* body = m_body;
-	Vector r = m_unk0x1c;
-	Vector t;
-	t.FUN_inline_Cross(body->m_unk0xcc, r);
-	t.FUN_inline_Cross(body->m_unk0xcc, t);
-	m_unk0x10 = t;
+	Vector offset = m_unk0x1c;
+	Vector centripetal;
+	centripetal.FUN_inline_Cross(body->m_unk0xcc, offset);
+	centripetal.FUN_inline_Cross(body->m_unk0xcc, centripetal);
+	m_unk0x10 = centripetal;
 
-	Vector q;
-	q.FUN_inline_Cross(body->m_unk0xb4, body->m_unk0xcc);
-	q.FUN_004a4e00(body->m_unk0xd8);
-	m_unk0x10 += FUN_inline_CrossV(q, r);
+	Vector angularAccel;
+	angularAccel.FUN_inline_Cross(body->m_unk0xb4, body->m_unk0xcc);
+	angularAccel.FUN_004a4e00(body->m_unk0xd8);
+	m_unk0x10 += FUN_inline_CrossV(angularAccel, offset);
 }
 
 // FUNCTION: LEGORACERS2 0x4ce1c0
@@ -110,14 +110,14 @@ void cMaterialPoint::GetWorldAcceleration(Vector* p_out)
 	p_out->m_x = invMass * body->m_unk0xfc.m_x;
 	p_out->m_y = invMass * body->m_unk0xfc.m_y;
 	p_out->m_z = invMass * body->m_unk0xfc.m_z;
-	Vector r = m_unk0x1c;
+	Vector offset = m_unk0x1c;
 	*p_out += m_unk0x10;
 
 	Vector alpha = body->m_unk0x108;
 	alpha.FUN_004a4e00(body->m_unk0xd8);
-	Vector a;
-	a.FUN_inline_Cross(alpha, r);
-	*p_out += a;
+	Vector tangential;
+	tangential.FUN_inline_Cross(alpha, offset);
+	*p_out += tangential;
 }
 
 // FUNCTION: LEGORACERS2 0x4ce300
@@ -128,11 +128,11 @@ void cMaterialPoint::GetEffectiveInvMassMatrix(Matrix* p_out)
 		return;
 	}
 
-	Vector r = m_unk0x1c;
+	Vector offset = m_unk0x1c;
 	cUnk0x54RigidView* body = m_body;
-	Matrix k;
-	k.FUN_004a5080(r);
-	p_out->GetMatMul(body->m_unk0xd8, k);
+	Matrix skew;
+	skew.FUN_004a5080(offset);
+	p_out->GetMatMul(body->m_unk0xd8, skew);
 
 	float invMass = body->m_unk0x124;
 	p_out->m_m[0][0] += invMass;

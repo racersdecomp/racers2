@@ -981,10 +981,10 @@ int cLegoCar::VTable0x24()
 int cLegoCar::VTable0x20()
 {
 	unsigned int& flags = m_unk0x1ac;
-	float v = m_unk0x18c;
+	float throttle = m_unk0x18c;
 	flags &= ~8;
 	Vector* vel = (Vector*) ((char*) this + 0x118);
-	if (v == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && vel->FUN_inline_LengthSq() < 0.15f) {
+	if (throttle == 0.0f && (m_unk0x1b4 & 0xf0) == 0xf0 && vel->FUN_inline_LengthSq() < 0.15f) {
 		*vel = FUN_inline_Vec3(0, 0, 0);
 		*(Vector*) ((char*) this + 0x100) = FUN_inline_Vec3(0, 0, 0);
 		*(Vector*) ((char*) this + 0x154) = FUN_inline_Vec3(0, 0, 0);
@@ -1399,9 +1399,9 @@ void cLegoCar::FUN_00444310()
 	float best = 0.0f;
 	cLegoWheel** wheel = &m_wheels[2];
 	for (int i = 0; i < 2; i++, wheel++) {
-		float v = (*wheel)->m_unk0x284;
-		if (v > best) {
-			best = v;
+		float value = (*wheel)->m_unk0x284;
+		if (value > best) {
+			best = value;
 		}
 	}
 	m_unk0x260 = best;
@@ -1790,42 +1790,42 @@ float cLegoCar::GetSurfaceGrip()
 // FUNCTION: LEGORACERS2 0x444db0
 void cLegoCar::ProcessSounds()
 {
-	float local14 = 0.8f;
+	float engineVolume1 = 0.8f;
 	float speed = m_unk0x25c;
 	float slip = m_unk0x260;
 	float fade = FUN_inline_At<float>(this, 0x264);
 	int mode = m_unk0x228;
-	float t = speed * 0.0125f;
-	float local10 = 0.8f - t;
+	float pitchBase = speed * 0.0125f;
+	float engineVolume0 = 0.8f - pitchBase;
 	if (mode == 1 || mode == 2) {
 		float pitch = speed * 0.011764706f;
 		m_voices[0]->VTable0x1c(pitch + 0.75f);
-		m_voices[1]->VTable0x1c(t + 0.6f);
+		m_voices[1]->VTable0x1c(pitchBase + 0.6f);
 	}
 	else if (mode == 0) {
 		// REAL BUG fixed (L3o): the original stores this product into t, so voice 1 gets t + 0.3f of the new t.
-		t = speed * 0.011111111f;
-		m_voices[0]->VTable0x1c(t + 0.7f);
-		m_voices[1]->VTable0x1c(t + 0.3f);
+		pitchBase = speed * 0.011111111f;
+		m_voices[0]->VTable0x1c(pitchBase + 0.7f);
+		m_voices[1]->VTable0x1c(pitchBase + 0.3f);
 	}
 	else if (mode == 6) {
-		// REAL BUG fixed (L3o): the original stores this into local14 (voice 1's volume), not into slip.
-		local14 = (FUN_inline_At<float>(this, 0x224) * 0.1f) * 0.2f + speed * 0.016666668f;
-		local10 = 0.0f;
+		// REAL BUG fixed (L3o): the original stores this into engineVolume1 (voice 1's volume), not into slip.
+		engineVolume1 = (FUN_inline_At<float>(this, 0x224) * 0.1f) * 0.2f + speed * 0.016666668f;
+		engineVolume0 = 0.0f;
 		m_voices[0]->VTable0x1c(speed * 0.011764706f + 0.8f);
 		m_voices[1]->VTable0x1c(speed * 0.011111111f + 0.5f);
 	}
 	else {
 		if (mode == 5) {
-			local10 = (FUN_inline_At<float>(this, 0x224) * 0.2f) * 0.2f + speed * 0.005f;
-			local14 = (FUN_inline_At<float>(this, 0x224) * 0.1f) * 0.2f + speed * 0.0078125f;
+			engineVolume0 = (FUN_inline_At<float>(this, 0x224) * 0.2f) * 0.2f + speed * 0.005f;
+			engineVolume1 = (FUN_inline_At<float>(this, 0x224) * 0.1f) * 0.2f + speed * 0.0078125f;
 		}
 		float pitch = speed * 0.011764706f;
 		m_voices[0]->VTable0x1c(pitch + 0.8f);
-		m_voices[1]->VTable0x1c(t + 0.5f);
+		m_voices[1]->VTable0x1c(pitchBase + 0.5f);
 	}
-	m_voices[0]->VTable0x18(local10, local10);
-	m_voices[1]->VTable0x18(local14, local14);
+	m_voices[0]->VTable0x18(engineVolume0, engineVolume0);
+	m_voices[1]->VTable0x18(engineVolume1, engineVolume1);
 	m_voices[0]->VTable0x34();
 	m_voices[1]->VTable0x34();
 	if (*m_unk0x1d0 != 0xd) {
@@ -1870,8 +1870,8 @@ void cLegoCar::ProcessSounds()
 	}
 	if (FUN_inline_At<float>(this, 0x268) > 0.0f) {
 		m_voices[3]->VTable0x34();
-		float v = FUN_inline_At<float>(this, 0x268) * 0.7f;
-		m_voices[3]->VTable0x18(v, v);
+		float gain = FUN_inline_At<float>(this, 0x268) * 0.7f;
+		m_voices[3]->VTable0x18(gain, gain);
 	}
 	else {
 		m_voices[3]->VTable0x38();
@@ -2184,10 +2184,10 @@ void cLegoCar::VTable0x10(int p_a)
 	rec.m_amount = 0;
 	// match-only: through a pointer the three flag updates stay a load / and / or / and / store chain on the
 	// (uninitialised) word, as in the original (b76, minifig.cpp 0x451640).
-	sLegoCarImpact* p = &rec;
-	p->m_flags.m_bit0 = 0;
-	p->m_flags.m_bit1 = 1;
-	p->m_flags.m_unk2 = 0;
+	sLegoCarImpact* record = &rec;
+	record->m_flags.m_bit0 = 0;
+	record->m_flags.m_bit1 = 1;
+	record->m_flags.m_unk2 = 0;
 	((cMobileBodySurfaceView*) other)->VTable0x0c((int) &rec, (int) &m_pos, 0x3f800000);
 	if (rec.m_amount > 0) {
 		FUN_inline_At<int>(this, 0x2cc) = rec.m_amount;
@@ -2195,7 +2195,7 @@ void cLegoCar::VTable0x10(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x445a80
-void cLegoCar::ManageTextureAnimation(int p_a, cRenderObject* p_model)
+void cLegoCar::ManageTextureAnimation(int p_enable, cRenderObject* p_model)
 {
 	int count;
 	char* base = *(char**) ((char*) p_model + 8);
@@ -2203,12 +2203,12 @@ void cLegoCar::ManageTextureAnimation(int p_a, cRenderObject* p_model)
 	char tracks[] = "TRACKS";
 	for (int i = 0; i < count; i++) {
 		char* group = *(char**) (base + 0xc) + i * 0x14;
-		int n = *(int*) (group + 8);
+		int numEntries = *(int*) (group + 8);
 		char* entry = *(char**) (group + 0x10);
-		for (; n > 0; n--, entry += 0x3c) {
+		for (; numEntries > 0; numEntries--, entry += 0x3c) {
 			sUnk0x4c06d0* material = g_renderer->GetMaterial(*(short*) (entry + 4));
 			if (material && !strcmp((char*) material + 0x4c, tracks)) {
-				if (p_a == 1) {
+				if (p_enable == 1) {
 					g_unk0x5543f8.FUN_0045edf0((int) p_model, this ? (cMobilePhysics*) this : 0, *(short*) (entry + 0x20));
 				}
 				else {

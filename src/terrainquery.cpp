@@ -446,11 +446,11 @@ void cTerrain2::BuildCollisionMesh(scTerrain* p_hull, int p_x0, int p_z0, int p_
 
 // Builds the terrain triangles under a sphere (centre p_a, radius in p_b's bits) into the hull.
 // FUNCTION: LEGORACERS2 0x4c4cb0
-void cTerrain2::BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int p_b)
+void cTerrain2::BuildCollisionTerrain(scTerrain* p_hull, void* p_centre, int p_radiusBits)
 {
 	cTerrain2* terrain = this;
-	const Vector* pos = (const Vector*) p_a;
-	float radius = *(float*) &p_b;
+	const Vector* pos = (const Vector*) p_centre;
+	float radius = *(float*) &p_radiusBits;
 	int xMin;
 	int zMin;
 	int xMax;

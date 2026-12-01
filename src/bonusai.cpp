@@ -74,10 +74,10 @@ void cBonusAIObject::VTable0x50()
 		m_unk0x68 = m_unk0x60->m_unk0x5c;
 		m_unk0x6c = 0;
 	}
-	float f = k_unk0x531fbc * 0.5f;
-	float t = f;
-	t *= gpRaceData->m_unk0x20;
-	f = m_unk0x254 = t + f;
+	float delay = k_unk0x531fbc * 0.5f;
+	float randomised = delay;
+	randomised *= gpRaceData->m_unk0x20;
+	delay = m_unk0x254 = randomised + delay;
 	m_unk0x278 = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
 	m_unk0x260 = 0;
 	m_unk0x1f8 = m_unk0x2a8;
@@ -105,24 +105,24 @@ int cBonusAIObject::VTable0x18(float p_time)
 		}
 
 		if (m_unk0x1f8 & 1) {
-			Matrix* m = m_unk0x58->m_body.VTable0x18();
+			Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 			Vector dir;
-			float fx = m->m_m[0][2];
+			float fx = matrix->m_m[0][2];
 			dir.m_x = fx;
-			float fy = m->m_m[1][2];
+			float fy = matrix->m_m[1][2];
 			dir.m_y = fy;
-			float fz = m->m_m[2][2];
+			float fz = matrix->m_m[2][2];
 			dir.m_z = fz;
 			((cAISupervisor*) m_unk0x60)->FindNextPoint((cAISection**) &m_unk0x68, &m_unk0x6c,
 													   (float*) m_unk0x58->m_body.VTable0x14(), (float*) &dir, 1, 0, 0);
 		}
 		else {
-			Vector v = m_unk0x58->m_unk0x118;
-			if (v.FUN_inline_LengthSq() < 0.001f) {
+			Vector velocity = m_unk0x58->m_unk0x118;
+			if (velocity.FUN_inline_LengthSq() < 0.001f) {
 				m_unk0x264 = 0;
 			}
 			else {
-				m_unk0x264 = v.FUN_004a4c80();
+				m_unk0x264 = velocity.FUN_004a4c80();
 			}
 			if (m_unk0x260 != 3) {
 				ChaseStuff();
@@ -306,13 +306,13 @@ void cBonusAIObject::Recovering()
 // FUNCTION: LEGORACERS2 0x455610
 void cBonusAIObject::Following(float p_time)
 {
-	Matrix* m = m_unk0x58->m_body.VTable0x18();
+	Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 	Vector fwd;
-	float fx = m->m_m[0][2];
+	float fx = matrix->m_m[0][2];
 	fwd.m_x = fx;
-	float fy = m->m_m[1][2];
+	float fy = matrix->m_m[1][2];
 	fwd.m_y = fy;
-	float fz = m->m_m[2][2];
+	float fz = matrix->m_m[2][2];
 	fwd.m_z = fz;
 	m_unk0x278 = *m_unk0x284->VTable0x14();
 	m_unk0x278 -= *m_unk0x58->m_body.VTable0x14();
@@ -324,15 +324,15 @@ void cBonusAIObject::Following(float p_time)
 		m_unk0x258 -= p_time;
 	}
 	m_unk0x25c = len;
-	int r;
+	int quadrant;
 	{
 		Vector up;
 		up.m_x = 0.0f;
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
-		r = FindQuadrant(&fwd, &m_unk0x278, &up);
+		quadrant = FindQuadrant(&fwd, &m_unk0x278, &up);
 	}
-	if (m_unk0x258 < 0.0f || r) {
+	if (m_unk0x258 < 0.0f || quadrant) {
 		m_unk0x2ac = 0;
 		m_unk0x2b0 = 10.0f;
 		m_unk0x260 = 7;
@@ -362,19 +362,19 @@ void cBonusAIObject::ChaseStuff()
 	if (g_unk0x572f94 == 0 && m_unk0x2b0 <= 0.0f) {
 		m_unk0x284 = (cBonusAIBody*) ((sBonusAIPlayer*) gpRaceData->m_players[0])->m_unk0x1e8->m_unk0x54;
 		Vector* target = m_unk0x284->VTable0x14();
-		Vector d;
+		Vector toTarget;
 		if (FUN_inline_DistSq(m_unk0x58->m_body.VTable0x14(), target) <= m_unk0x70) {
-			Matrix* m = m_unk0x58->m_body.VTable0x18();
+			Matrix* matrix = m_unk0x58->m_body.VTable0x18();
 			Vector fwd;
-			float fx = m->m_m[0][2];
+			float fx = matrix->m_m[0][2];
 			fwd.m_x = fx;
-			float fy = m->m_m[1][2];
+			float fy = matrix->m_m[1][2];
 			fwd.m_y = fy;
-			float fz = m->m_m[2][2];
+			float fz = matrix->m_m[2][2];
 			fwd.m_z = fz;
-			d = *m_unk0x284->VTable0x14();
-			d -= *m_unk0x58->m_body.VTable0x14();
-			if (FindQuadrant(&fwd, &d, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
+			toTarget = *m_unk0x284->VTable0x14();
+			toTarget -= *m_unk0x58->m_body.VTable0x14();
+			if (FindQuadrant(&fwd, &toTarget, &sVec3C(0.0f, 1.0f, 0.0f)) == 0) {
 				m_unk0x258 = 20.0f;
 				m_unk0x260 = 3;
 			}

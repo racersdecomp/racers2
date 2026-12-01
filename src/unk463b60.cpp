@@ -379,13 +379,13 @@ void cCharacterBuilderManager::Begin(int p_player)
 	m_unk0x2778->FUN_004b3b10(0x396, 10, 0);
 	m_unk0x277c->FUN_004b3b10(0x397, 10, 0);
 	m_unk0x2780->FUN_004b3b10(0x397, 10, 0);
-	float w = m_unk0x2774->m_width;
-	float w2 = m_unk0x277c->m_width;
-	float x = w * 0.5f + (k_unk0x532730 - w2);
+	float firstWidth = m_unk0x2774->m_width;
+	float secondWidth = m_unk0x277c->m_width;
+	float x = firstWidth * 0.5f + (k_unk0x532730 - secondWidth);
 	if (x > g_unk0x570d80) {
 		x = g_unk0x570d80;
 	}
-	float minX = w + k_unk0x532734;
+	float minX = firstWidth + k_unk0x532734;
 	if (x < minX) {
 		x = minX;
 	}
@@ -397,10 +397,10 @@ void cCharacterBuilderManager::Begin(int p_player)
 	pos.m_x = k_unk0x532738 + x;
 	pos.m_y = k_unk0x532738 + k_unk0x532728;
 	m_unk0x2778->SetPosition(&pos, -1);
-	float x2 = k_unk0x532730;
-	pos.m_x = x2;
-	float y2 = k_unk0x53272c;
-	pos.m_y = y2;
+	float posX = k_unk0x532730;
+	pos.m_x = posX;
+	float posY = k_unk0x53272c;
+	pos.m_y = posY;
 	m_unk0x277c->SetPosition(&pos, -1);
 	pos.m_x = k_unk0x532738 + k_unk0x532730;
 	pos.m_y = k_unk0x53272c + k_unk0x532738;
@@ -505,19 +505,19 @@ void cCharacterBuilderManager::SetUpMiniFig()
 	sUnk0x53e3bcEntry entry = *sel;
 	int head = entry.m_unk0x00 - m_unk0x2790;
 	int face = entry.m_unk0x04 - m_unk0x2794;
-	int c = entry.m_unk0x08 - m_unk0x2788;
-	int d = entry.m_unk0x0c - m_unk0x278c;
+	int selection2 = entry.m_unk0x08 - m_unk0x2788;
+	int selection3 = entry.m_unk0x0c - m_unk0x278c;
 	if (head < 0 || head >= 8) {
 		head = 0;
 	}
 	if (face < 0 || face >= 8) {
 		face = 0;
 	}
-	if (c < 0 || c >= 8) {
-		c = 0;
+	if (selection2 < 0 || selection2 >= 8) {
+		selection2 = 0;
 	}
-	if (d < 0 || d >= 8) {
-		d = 0;
+	if (selection3 < 0 || selection3 >= 8) {
+		selection3 = 0;
 	}
 	((cUnk0x1f4Obj*) m_unk0x271c)->PickHead(m_unk0x2790 - 1);
 	((cUnk0x1f4Obj*) m_unk0x271c)->PickFace(m_unk0x2794 + face);
@@ -526,8 +526,8 @@ void cCharacterBuilderManager::SetUpMiniFig()
 	((cUnk0x1f4Obj*) m_unk0x271c)->PickLegs(m_unk0x278c - 1);
 	m_unk0x410.SetDefaultSelection(0, face, 0);
 	m_unk0x410.SetDefaultSelection(1, head, 0);
-	m_unk0x410.SetDefaultSelection(2, c, 0);
-	m_unk0x410.SetDefaultSelection(3, d, 0);
+	m_unk0x410.SetDefaultSelection(2, selection2, 0);
+	m_unk0x410.SetDefaultSelection(3, selection3, 0);
 	((cUnk0x1f4Obj*) m_unk0x271c)->ChangeMiniFigMode(3);
 }
 
@@ -646,15 +646,15 @@ void cCharacterBuilderManager::DrawPartOverlays(float p_time)
 			posB.m_x = posB.m_x - (1.0f - slide) * 0.245f;
 			break;
 		case 4: {
-			float g = c_unk0x5326b8 * 0.25f;
-			float step = ((k_unk0x53274c - g) - (k_unk0x532758 - g * 0.5f)) + g;
+			float gap = c_unk0x5326b8 * 0.25f;
+			float step = ((k_unk0x53274c - gap) - (k_unk0x532758 - gap * 0.5f)) + gap;
 			posA.m_y = step * slide + posA.m_y;
 			posB.m_y = posB.m_y - (1.0f - slide) * step;
 			break;
 		}
 		case 3: {
-			float g = c_unk0x5326b8 * 0.25f;
-			float step = ((k_unk0x53274c - g) - (k_unk0x532758 - g * 0.5f)) + g;
+			float gap = c_unk0x5326b8 * 0.25f;
+			float step = ((k_unk0x53274c - gap) - (k_unk0x532758 - gap * 0.5f)) + gap;
 			posA.m_y = posA.m_y - step * slide;
 			posB.m_y = (1.0f - slide) * step + posB.m_y;
 			break;

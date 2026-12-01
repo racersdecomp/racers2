@@ -873,22 +873,22 @@ struct sGmBricksDesc {
 };
 
 // FUNCTION: LEGORACERS2 0x408bf0
-void cGameManager::CreateInGameManagers(float p_a, float p_b)
+void cGameManager::CreateInGameManagers(float p_start, float p_end)
 {
-	float span = p_b - p_a;
+	float span = p_end - p_start;
 
 	sGmHeadDesc effectsDesc(sObjectDescHeader(2, String24("Effects Manager"), String24(g_unk0x553888)));
 	m_unk0xa4 = new cEffectsManager((sObjectDesc*) &effectsDesc);
 	m_unk0xa4->m_flags |= 0x400000;
 	m_unk0xa4->InitialiseObject();
-	m_unk0xd4->FUN_00502a10(span * 0.1f + p_a);
+	m_unk0xd4->FUN_00502a10(span * 0.1f + p_start);
 	m_unk0xd4->Update(0);
 
 	sGmHeadDesc weaponsDesc(sObjectDescHeader(2, String24("Weapons Manager"), String24(g_unk0x553888)));
 	m_unk0xac = new cWeaponsManager((sObjectDesc*) &weaponsDesc);
 	m_unk0xac->m_flags |= 0x400000;
 	m_unk0xac->InitialiseObject();
-	float second = span * 0.2f + p_a;
+	float second = span * 0.2f + p_start;
 	m_unk0xd4->FUN_00502a10(second);
 	m_unk0xd4->Update(0);
 
@@ -901,12 +901,12 @@ void cGameManager::CreateInGameManagers(float p_a, float p_b)
 
 	sObjectDescHeader noNameDesc(2, String24("NoName"), String24(g_unk0x553888));
 	float bricksOffset = span * 0.7f;
-	sGmBricksDesc bricks(noNameDesc, (void**) players, g_gmData->m_unk0x18, second, bricksOffset + p_a,
+	sGmBricksDesc bricks(noNameDesc, (void**) players, g_gmData->m_unk0x18, second, bricksOffset + p_start,
 		UniqueBrickNamesFile, sFileName(g_unk0x553888), sFileName(g_unk0x553888));
 	m_unk0xa0 = new cLegoUniqueBlocks((sObjectDesc*) &bricks, (sUniqueBricksInit*) bricks.m_name0x60);
 	m_unk0xa0->InitialiseObject();
 	m_unk0x98->LoadNPCs(g_gmData->m_unk0x0c);
-	m_unk0xd4->FUN_00502a10(span * 0.75f + p_a);
+	m_unk0xd4->FUN_00502a10(span * 0.75f + p_start);
 	m_unk0xd4->Update(0);
 
 	sUnk0x554488* list = g_unk0x554488;
@@ -916,16 +916,16 @@ void cGameManager::CreateInGameManagers(float p_a, float p_b)
 		}
 	}
 
-	m_unk0xd4->FUN_00502a10(span * 0.8f + p_a);
+	m_unk0xd4->FUN_00502a10(span * 0.8f + p_start);
 	m_unk0xd4->Update(0);
 	m_unk0xbc = (cGmObj0xbc*) FUN_00496760(g_gmData->m_unk0x0c);
-	m_unk0xd4->FUN_00502a10(span * 0.9f + p_a);
+	m_unk0xd4->FUN_00502a10(span * 0.9f + p_start);
 	m_unk0xd4->Update(0);
 
 	sObjectDescHeader collDesc(2, String24("CollSFX Manager"), String24(g_unk0x553888));
 	m_unk0xd0 = new cCollisionSFXManager((sObjectDesc*) &collDesc);
 	m_unk0xd0->InitialiseObject();
-	m_unk0xd4->FUN_00502a10(span + p_a);
+	m_unk0xd4->FUN_00502a10(span + p_start);
 	m_unk0xd4->Update(0);
 }
 
@@ -1480,18 +1480,18 @@ void cGameManager::FixUpFonts()
 }
 
 // FUNCTION: LEGORACERS2 0x40a250
-void cGameManager::CachePlayerExpressions(int p_a)
+void cGameManager::CachePlayerExpressions(int p_player)
 {
 	int id = g_gmData->m_unk0x374;
 	if (id >= 0) {
 		for (int i = 0; i < 8; i++) {
-			m_unk0x9c->CacheFace(id, i, p_a);
+			m_unk0x9c->CacheFace(id, i, p_player);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x40a290
-void cGameManager::PlayMusic(int p_a, int p_b)
+void cGameManager::PlayMusic(int p_track, int p_fade)
 {
 	if (!FUN_004b4a60("/nomusic")) {
 		cPS2SoundInterface* sound = FUN_004af2f0(1);
@@ -1500,7 +1500,7 @@ void cGameManager::PlayMusic(int p_a, int p_b)
 		GetLR2DirectoryPath(&base, 0);
 
 		const char* track;
-		switch (p_a) {
+		switch (p_track) {
 		case 1:
 		case 4:
 			switch (g_gmData->m_unk0x0c) {
@@ -1530,8 +1530,8 @@ void cGameManager::PlayMusic(int p_a, int p_b)
 		sprintf(path.m_name, "%sgame data\\music\\%s", base, track);
 		sound->VTable0x60();
 		sound->VTable0x58(path.m_name, 1);
-		if (p_b > 0) {
-			sound->VTable0x5c(p_b);
+		if (p_fade > 0) {
+			sound->VTable0x5c(p_fade);
 		}
 
 		float volume = gpGameData->m_musicVolume;

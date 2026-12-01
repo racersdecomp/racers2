@@ -157,15 +157,15 @@ static inline float FUN_inline_ModelRadius(cModel* p_model)
 void cRenderObject::Render()
 {
 	if (m_unk0x08) {
-		float d = m_dist;
-		m_unk0xbc = g_renderer->FUN_inline_Size(d, m_unk0x08->m_radius);
+		float distance = m_dist;
+		m_unk0xbc = g_renderer->FUN_inline_Size(distance, m_unk0x08->m_radius);
 		cModel* model = m_unk0x08;
 		m_unk0xd4 = -1;
 
 		if (m_bounds) {
 			float radius = m_bounds->m_radius;
-			int unk = model->m_unk0x04;
-			g_renderer->VTable0x3c(GetCentreOffset(), radius, unk, &m_unk0xd4);
+			int modelValue = model->m_unk0x04;
+			g_renderer->VTable0x3c(GetCentreOffset(), radius, modelValue, &m_unk0xd4);
 		}
 		else {
 			g_renderer->VTable0x3c(&m_pos, FUN_inline_ModelRadius(model), model->m_unk0x04, &m_unk0xd4);
@@ -342,9 +342,9 @@ void cRenderObject::FUN_004aa300(int p_level)
 }
 
 // FUNCTION: LEGORACERS2 0x4aa360
-void cRenderObject::SetFading(int p_a)
+void cRenderObject::SetFading(int p_fading)
 {
-	if (p_a == 1) {
+	if (p_fading == 1) {
 		m_far = g_unk0x549c78;
 		m_near = g_unk0x549c74;
 		m_unk0xc4 = 1.0f / (g_unk0x549c78 - g_unk0x549c74);

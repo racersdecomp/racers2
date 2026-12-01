@@ -294,7 +294,7 @@ void sTriCell::FUN_0050a110(unsigned short* p_items, int p_count)
 	else {
 		cursor = (sTriNode*) this;
 		unsigned short* items = p_items;
-		for (int k = p_count; k > 0; k--) {
+		for (int remaining = p_count; remaining > 0; remaining--) {
 			FUN_inline_TriInsert(this, *items, &cursor);
 			items++;
 		}
@@ -303,19 +303,19 @@ void sTriCell::FUN_0050a110(unsigned short* p_items, int p_count)
 
 // Resets the queue and pushes the root node (node 0, scale 1) at p_a, p_b, p_c.
 // FUNCTION: LEGORACERS2 0x50a280
-void sNodeQueue::FUN_0050a280(float p_a, float p_b, float p_c)
+void sNodeQueue::FUN_0050a280(float p_x, float p_y, float p_z)
 {
 	m_tail = 0;
 	m_head = 0;
 	m_unk0x1010 = 0;
 	m_next = m_ring;
 	m_cur = m_ring;
-	sNodeEntry* e = m_next;
-	e->m_node = 0;
-	e->m_pos.m_x = p_a;
-	e->m_pos.m_y = p_b;
-	e->m_pos.m_z = p_c;
-	e->m_scale = 1;
+	sNodeEntry* entry = m_next;
+	entry->m_node = 0;
+	entry->m_pos.m_x = p_x;
+	entry->m_pos.m_y = p_y;
+	entry->m_pos.m_z = p_z;
+	entry->m_scale = 1;
 	FUN_inline_Advance(this);
 }
 
@@ -567,15 +567,15 @@ void sTriCell::FUN_0050a810(unsigned short* p_src, int p_count, unsigned short**
 	cursor->m_node = &((sTriNode*) m_pool)[m_unk0x0c];
 	unsigned short* src = p_src;
 	if (p_count > 1) {
-		int k = p_count - 1;
+		int remaining = p_count - 1;
 		do {
 			m_unk0x0c++;
 			cursor->m_node->m_id = *src;
 			cursor->m_node->m_next = (unsigned short) m_unk0x0c;
 			cursor->m_node++;
 			src++;
-			k--;
-		} while (k != 0);
+			remaining--;
+		} while (remaining != 0);
 	}
 	cursor->m_node->m_id = *src;
 	cursor->m_node->m_next = (unsigned short) oldNext;
