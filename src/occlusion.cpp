@@ -953,26 +953,26 @@ int cOcclusionDeterminer::FUN_004d46a0(cCamera* p_camera)
 // FUNCTION: LEGORACERS2 0x4d48e0
 void cOcclusionDeterminer::FUN_004d48e0(int p_level, int p_x, int p_y)
 {
-	int x = p_x * 2;
-	int y = p_y * 2;
+	p_x <<= 1;
+	p_y <<= 1;
 	int next = p_level - 1;
-	int x1 = x + 1;
-	int y1 = y + 1;
-	cOcclusionGridInfo* cell = FUN_inline_Cell(p_level, x, y);
+	int x1 = p_x + 1;
+	int y1 = p_y + 1;
+	cOcclusionGridInfo* cell = FUN_inline_Cell(p_level, p_x, p_y);
 	if (next >= 0) {
 		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == 8) {
-			FUN_004d48e0(next, x, y);
+			FUN_004d48e0(next, p_x, p_y);
 		}
 		cell++;
 		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == 8) {
-			FUN_004d48e0(next, x1, y);
+			FUN_004d48e0(next, x1, p_y);
 		}
 		cell += (m_width >> p_level) - 1;
 		cell->m_state = CompareGridToFrustum(cell);
 		if (cell->m_state == 8) {
-			FUN_004d48e0(next, x, y1);
+			FUN_004d48e0(next, p_x, y1);
 		}
 		cell++;
 		cell->m_state = CompareGridToFrustum(cell);
