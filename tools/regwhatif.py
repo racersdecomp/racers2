@@ -5,6 +5,11 @@ usage:
   python tools/regwhatif.py src/unit.cpp --fn 0xADDR [-v]          # TARGET + CONTRIBUTIONS + EDITS for one function
   python tools/regwhatif.py src/unit.cpp --fn 0xADDR --try SPEC.py  # also compile each VARIANT of SPEC.py, print
                                                                     # predicted (EXPECT[name]) vs actual
+  python tools/regwhatif.py src/unit.cpp --fn 0xADDR --target 'k4#e=ebp,k4#d=ebx,k4#a=-'
+                                                  # pri2: set targets by hand (DESC or DESC/PRI = REG; '-' = any
+                                                  # register / don't care); the listing votes go wrong where ours and
+                                                  # the original's code differ (0x4bb210 F5, 0x456a00). --no-pairs
+                                                  # skips the two-edit search (run when no single edit gives the target)
   python tools/regwhatif.py --calibrate [N]                         # model check on matched near-tie functions
   python tools/regwhatif.py --batch LIST [--out F]                  # one row per address (first column of LIST)
 
@@ -71,6 +76,8 @@ PICKE = 0x10732f7c           # pick entry: ecx = range, [esp+4] = bit set of unc
 REFD = 0x1072508d            # priority pass, a counted reference (def list): esi = range, eax = cost, edi = instruction
 REFU = 0x107252fe            # priority pass, a counted reference (use list): esi = range, edi = cost, [esp+0x14] = instr
 REG = rp.REG
+TARGET_OVR = {}      # pri2: --target DESC[/PRI]=REG overrides the listing votes
+PAIRS = [True]       # pri2: try two-edit combinations when no single edit gives the target
 NUM = {v: k for k, v in REG.items()}
 TABLE = [1, 2, 3, 7, 8, 4, 6]   # PTR_DAT_107a0a0c[0]: eax ecx edx esi edi ebx ebp
 SUB = {'al': 'eax', 'ah': 'eax', 'ax': 'eax', 'cl': 'ecx', 'ch': 'ecx', 'cx': 'ecx', 'dl': 'edx', 'dh': 'edx',
@@ -351,6 +358,8 @@ def build_rounds(log):
             if n.round != s['r'] and k in rnd['terms']:
                 n.pri = sum(t[2] for t in rnd['terms'][k])
         popped = {n.id for n in s['nodes'].values()}
+        s['live'] = {k: {t[0] for t in v} for k, v in rnd['terms'].items()}
+        s['bw'] = [blk[2] for blk in rnd['blocks']]
         s['ghosts'] = {}
         for i, info in s['ghost_info'].items():
             if i not in popped:
@@ -383,11 +392,23 @@ def neighbours(seg):
     return nb
 
 
+BYTE = {1, 2, 3, 4}          # DAT_107ac190: eax ecx edx ebx
+NONBYTE = {6, 7, 8}          # DAT_107ac194: ebp esi edi
+
+
 def base_avail(seg, nb):
     """available registers of each range at the start of the round = its pick-time set plus the registers that
-    earlier commits of THIS round's neighbours removed (bounded by the set at insertion)."""
+    earlier commits of THIS round's neighbours removed (bounded by the set at insertion).
+    BP-1 (ral1, read in FUN_10732216 at 0x10732cf5..0x10732d3c): right before a range's own pick, if it is live across
+    an instruction with a byte-register operand at which three byte-capable registers are in demand, its set is
+    intersected with {esi edi ebp} when that leaves something. The pick-time set then lacks eax/ecx/edx/ebx although no
+    neighbour took them; for the NEIGHBOUR terms of earlier picks (one-register-left test) the range still had them.
+    seg['bp'] = ranges under that restriction (observed, or live in the pressure block), seg['bp_trig'] = the ranges
+    whose byte registers create the pressure (coloured before the first restricted pick)."""
     out = {k: set(g.avail) for k, g in seg.get('ghosts', {}).items()}
     order = seg['order']
+    restricted = []
+    free = []                  # picked after the pressure existed with byte AND non-byte registers: not exposed
     for k in order:
         n = seg['nodes'][k]
         if not n.pick:
@@ -398,7 +419,33 @@ def base_avail(seg, nb):
             m = seg['nodes'][j]
             if j in nb[k] and m.reg:
                 av.add(m.reg)
+        lost = (set(n.avail) & BYTE) - av
+        if lost and not (set(n.pick[0]) & BYTE) and (set(n.pick[0]) & NONBYTE):
+            av |= lost
+            restricted.append(k)
+        elif restricted and (set(n.pick[0]) & BYTE) and (set(n.pick[0]) & NONBYTE):
+            free.append(k)
         out[k] = av & n.avail if n.avail else av
+    seg['bp'] = set(restricted)
+    seg['bp_trig'] = set()
+    seg['bp_blocks'] = set()
+    live = seg.get('live', {})
+    if restricted and all(k in live for k in restricted):
+        common = set.intersection(*[set(live[k]) for k in restricted])
+        for k in free:
+            common -= live.get(k, set())
+        bw = seg.get('bw', [])
+        if common:
+            top = max(bw[b] if b < len(bw) else 1 for b in common)
+            common = {b for b in common if (bw[b] if b < len(bw) else 1) == top}
+        seg['bp_blocks'] = common
+        first = seg['nodes'][restricted[0]].popi
+        for k in order[:first]:
+            if seg['nodes'][k].reg in BYTE and live.get(k, set()) & common:
+                seg['bp_trig'].add(k)
+        for k in order:
+            if k not in free and live.get(k, set()) & common and seg['nodes'][k].popi >= first:
+                seg['bp'].add(k)
     return out
 
 
@@ -420,6 +467,8 @@ def replay(seg, nb, av0, order, pri=None, collect=False):
         for r, c in seg.get('fixed', {}).get(k, ()):
             pref[k][r] += c
     dyn = seg.get('dyn', {})               # partner key -> [(key, count)]: a commit of partner to X adds X to key
+    bpset = seg.get('bp', ())
+    bptrig = seg.get('bp_trig', ())
 
     def commit(k, r):
         assign[k] = r
@@ -454,9 +503,13 @@ def replay(seg, nb, av0, order, pri=None, collect=False):
         for r, c in pref[k].items():
             if 0 <= r < 9:
                 sc[r] -= c
+        eff = av[k]
+        if k in bpset and all(t in assign for t in bptrig) and (eff & NONBYTE):
+            eff = eff & NONBYTE            # BP-1: byte-register pressure, keep eax/ecx/edx/ebx free
+            av[k] = set(eff)
         best = None
         for r in TABLE:
-            if r in av[k] and (best is None or sc[r] < sc[best]):
+            if r in eff and (best is None or sc[r] < sc[best]):
                 best = r
         scores[k] = sc
         commit(k, best)
@@ -700,6 +753,25 @@ def apply_edit(blocks, per, ed):
     """ed = ('ref', key, bi, dcost) or ('val', bi, dn) -> (new per, extra_vals) or None when not modelled."""
     per2 = {k: dict(v) for k, v in per.items()}
     extra = {}
+    if ed[0] == 'pair':                        # pri2: two edits applied in turn, value counts added
+        r1 = apply_edit(blocks, per, ed[1])
+        if r1 is None:
+            return None
+        r2 = apply_edit(blocks, r1[0], ed[2])
+        if r2 is None:
+            return None
+        ex = dict(r1[1])
+        for bi, dn in r2[1].items():
+            ex[bi] = ex.get(bi, 0) + dn
+        return r2[0], ex
+    if ed[0] == 'copy':                        # pri2 COPY-AFTER-USE: all but one reference of k in bi move to a new
+        _, k, bi, cst = ed                     # temporary (int t = e; ..uses of t..; k = t;): k keeps its def, N_b +1
+        c, kind = per2[k].get(bi, (0, 't'))
+        if kind != 'r' or c <= cst:
+            return None
+        per2[k][bi] = (cst, 'r')
+        extra[bi] = 1
+        return per2, extra
     if ed[0] == 'val':
         extra[ed[1]] = ed[2]
         return per2, extra
@@ -782,14 +854,17 @@ def segment_order(seg, pri):
     return sorted(seg['order'], key=lambda k: sort_key(seg['nodes'][k], pri.get(k)))
 
 
-def goal_ok(seg, asg, tgt):
+def goal_ok(seg, asg, tgt, spill=()):
     for k, t in tgt.items():
         if t is None:
             continue
         if asg.get(k) != t:
             return False
+    for k in spill:                            # ral1: ranges the original keeps in memory must not be coloured
+        if asg.get(k) is not None:
+            return False
     for k, n in seg['nodes'].items():          # nobody may lose a register it had
-        if n.reg is not None and asg.get(k) is None:
+        if n.reg is not None and asg.get(k) is None and k not in spill:
             return False
     return True
 
@@ -869,6 +944,13 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
         rnd = log['rounds'][s['r']]
         lines = {k: {base + x['line'] - 1 for x in rnd['refs'].get(k, [])} for k in s['nodes']}
         s['tgt'] = targets(s['nodes'], lines, pairs)
+        if TARGET_OVR:                         # pri2: manual targets (listing votes are unreliable where code differs)
+            rev = {v: kk for kk, v in REG.items()}
+            for k, n in s['nodes'].items():
+                for key in (n.desc, '%s/%d' % (n.desc, n.pri)):
+                    if key in TARGET_OVR:
+                        t = TARGET_OVR[key]
+                        s['tgt'][k] = (None if t in ('-', 'mem') else rev[t], Counter(), 'manual')
         res.setdefault('round_pri', []).append([(s['nodes'][k].desc, s['nodes'][k].pri, REG.get(s['nodes'][k].reg, '-'))
                                                 for k in s['order']])
         s['chk'] = check_round(s)
@@ -929,6 +1011,15 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
         if not quiet:
             print('\n'.join(out))
         return res
+    # ral1: a call-crossing range (no scratch register available) whose listing votes name a scratch register is NOT
+    # coloured in the original (it lives in its stack slot and is loaded into a scratch register at each use; 0x4bb210
+    # y1). Its target is 'no register in this round', not an impossible register.
+    spill = [k for k in wrong if tgt[k] in (1, 2, 3) and c['av0'].get(k) and not (c['av0'][k] & {1, 2, 3})]
+    for k in spill:
+        tgt[k] = None
+    wrong = [k for k in wrong if k not in spill]
+    if spill:
+        P('# SPILLED in the original (target: no register): ' + ' '.join(nodes[k].desc for k in spill))
     # impossible targets: two interfering ranges with one target register, or target not available at all
     imposs = []
     for k in wrong:
@@ -955,7 +1046,7 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
             p2 = dict(pri0)
             p2[k] += d
             asg, _ = replay(s, nb, av0, segment_order(s, p2), p2)
-            if goal_ok(s, asg, tgt):
+            if goal_ok(s, asg, tgt, spill):
                 needed.append((abs(d), k, d))
                 break
     needed.sort()
@@ -1045,7 +1136,7 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
                 nodes[k].desc if k in nodes else str(k), os.path.basename(unit), ln, x['cost'], x['kind'],
                 il.get(x['ptr'], '?')[:40], srcl[ln - 1].strip()[:50] if 0 < ln <= len(srcl) else ''))
     # EDITS: model-level, predicted
-    if res['verdict'] == 'NEEDED':
+    if res['verdict'] == 'NEEDED' or (res['verdict'] in ('MODEL-CANNOT', 'CROSS-ROUND') and not imposs):
         _, per = table(log, s['r'])
         ptab = priorities(blocks, per)
         tbad = [nodes[k].desc for k in s['order'] if k in ptab and ptab[k] != pri0[k]]
@@ -1063,6 +1154,8 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
             for bi in per[k]:
                 for dc in (cst, -cst):
                     edits.append(('ref', k, bi, dc))
+                if per[k][bi][1] == 'r' and per[k][bi][0] > cst:
+                    edits.append(('copy', k, bi, cst))
         for bi in range(len(blocks)):
             if any(bi in per[k] for k in s['order'] if k in per):
                 edits += [('val', bi, 1), ('val', bi, -1)]
@@ -1080,29 +1173,58 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
             if ed[0] == 'val' and blocks[ed[1]][3] + ed[2] < 1:
                 continue
             asg, _ = replay(s, nb, av0, segment_order(s, pr), pr)
-            if goal_ok(s, asg, tgt):
+            if goal_ok(s, asg, tgt, spill):
                 moved = sum(1 for k in s['order'] if pr[k] != pri0[k])
                 good.append((moved, ed, pr))
+        if not good and PAIRS[0]:              # pri2: two edits (each must move a range of the wrong set or a value)
+            wrongk = set(wrong)
+            sel = [e for e in edits if e[0] == 'val' or e[1] in wrongk or
+                   any(e[2] in per.get(w, {}) for w in wrongk if e[0] != 'val')]
+            for i1 in range(len(sel)):
+                for i2 in range(i1 + 1, len(sel)):
+                    ed = ('pair', sel[i1], sel[i2])
+                    r2 = apply_edit(blocks, per, ed)
+                    if r2 is None:
+                        continue
+                    p2 = priorities(blocks, r2[0], r2[1])
+                    pr = {k: p2.get(k, pri0[k]) for k in s['order']}
+                    asg, _ = replay(s, nb, av0, segment_order(s, pr), pr)
+                    if goal_ok(s, asg, tgt, spill):
+                        moved = sum(1 for k in s['order'] if pr[k] != pri0[k])
+                        good.append((moved, ed, pr))
         good.sort(key=lambda g: (g[0], g[1][0] != 'ref'))
-        for i, (moved, ed, pr) in enumerate(good[:12]):
-            bi = ed[2] if ed[0] == 'ref' else ed[1]
+        def edtext(ed):
+            if ed[0] == 'pair':
+                a1, w1 = edtext(ed[1])
+                a2, w2 = edtext(ed[2])
+                return 'PAIR (%s) + (%s)' % (a1, a2), '%s / %s' % (w1, w2)
+            bi = ed[2] if ed[0] in ('ref', 'copy') else ed[1]
             b, d, w, N = blocks[bi]
             lns = sorted({base + x['line'] - 1 for kk in rnd['refs'] for x in rnd['refs'][kk] if x['bi'] == bi})
             where = '%s:%s' % (os.path.basename(unit), '%d-%d' % (lns[0], lns[-1]) if lns else '?')
+            if ed[0] == 'copy':
+                return ('COPY-AFTER-USE: %s keeps one reference in blk %d(d%d, N_b %d -> %d), the others move to a new '
+                        'temporary assigned to it after its uses' % (nodes[ed[1]].desc, b, d, N, N + 1)), where
             if ed[0] == 'ref':
                 n = nodes[ed[1]]
-                what = '%s one %s reference of %s (cost %d) in blk %d(d%d, N_b %d)' % (
-                    'ADD' if ed[3] > 0 else 'DROP', 'more' if ed[3] > 0 else '', n.desc, abs(ed[3]), b, d, N)
-            else:
-                what = '%s one distinct value in blk %d(d%d, N_b %d -> %d)' % (
-                    'ADD' if ed[2] > 0 else 'DROP', b, d, N, N + ed[2])
+                return '%s one %s reference of %s (cost %d) in blk %d(d%d, N_b %d)' % (
+                    'ADD' if ed[3] > 0 else 'DROP', 'more' if ed[3] > 0 else '', n.desc, abs(ed[3]), b, d, N), where
+            return '%s one distinct value in blk %d(d%d, N_b %d -> %d)' % (
+                'ADD' if ed[2] > 0 else 'DROP', b, d, N, N + ed[2]), where
+        for i, (moved, ed, pr) in enumerate(good[:12]):
+            what, where = edtext(ed)
             ch = ', '.join('%s %d->%d' % (nodes[k].desc, pri0[k], pr[k]) for k in s['order'] if pr[k] != pri0[k])
             txt = 'E%d: %s at %s; predicted %s; moves %d range(s): %s' % (
                 i + 1, what, where, 'ORIGINAL assignment', moved, ch[:160])
             P(txt)
-            for f in forms_for(ed[0], 1 if (ed[3] if ed[0] == 'ref' else ed[2]) > 0 else -1,
-                               nodes[ed[1]].desc if ed[0] == 'ref' else ''):
-                P('     form [M, catalogue]: ' + f)
+            for e1 in (ed[1:] if ed[0] == 'pair' else [ed]):
+                if e1[0] == 'copy':
+                    P('     form [M, pri2 0x4bb210]: int t = <expr>; <uses of t>; v = t; (the copy AFTER the uses; a copy '
+                      'before them is coalesced back) => v -(refs-1) x 2 x N_b x w, N_b +1')
+                    continue
+                for f in forms_for(e1[0], 1 if (e1[3] if e1[0] == 'ref' else e1[2]) > 0 else -1,
+                                   nodes[e1[1]].desc if e1[0] == 'ref' else ''):
+                    P('     form [M, catalogue]: ' + f)
             res['edits'].append(dict(id='E%d' % (i + 1), ed=ed, text=txt, round=s['r'],
                                      moves=[(nodes[k].desc, pr[k] - pri0[k]) for k in s['order'] if pr[k] != pri0[k]]))
         if not good:
@@ -1280,10 +1402,17 @@ def main():
     ap.add_argument('--batch')
     ap.add_argument('--out')
     ap.add_argument('-v', action='store_true')
+    ap.add_argument('--target', help='pri2: override target registers, DESC[/PRI]=REG,... (REG mem / - = no register)')
+    ap.add_argument('--no-pairs', action='store_true', help='pri2: skip the two-edit search')
     ap.add_argument('--blk', action='append', type=int, default=[],
                     help='list every counted reference (all ranges) in this block; repeatable')
     a = ap.parse_args()
     REFS_BLK.update(a.blk)
+    for t in (a.target or '').split(','):
+        if '=' in t:
+            kk, vv = t.split('=')
+            TARGET_OVR[kk.strip()] = vv.strip()
+    PAIRS[0] = not a.no_pairs
     if a.calibrate:
         calibrate(a.calibrate)
         return
