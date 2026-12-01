@@ -84,12 +84,16 @@ cTerrain2::cTerrain2(sObjectDesc* p_desc)
 struct sTerrainQuatC : public Quaternion {
 	sTerrainQuatC(const Vector& p_v, float p_w)
 	{
-		m_x = p_v.m_x;
-		m_y = p_v.m_y;
-		m_z = p_v.m_z;
+		*(Vector*) this = p_v;
 		m_w = p_w;
 	}
 };
+
+inline cRenderTerrain::cRenderTerrain(cObject* p_owner)
+	: cRenderObject(p_owner, sFileName(g_unk0x553888), sVec3C(0.0f, 0.0f, 0.0f), sTerrainQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0)
+{
+	m_unk0xe4 = p_owner;
+}
 
 inline sTerrainPoint* FUN_inline_Point(cTerrain2* p_t, int p_x, int p_y)
 {
@@ -155,7 +159,7 @@ void cTerrain2::InitialiseObject()
 	if ((m_flags & 0x800000) == 0) {
 		sFileName path;
 		char name[0x80];
-		m_unk0x48 = new cRenderTerrain(this, g_unk0x553888, sVec3C(0.0f, 0.0f, 0.0f), sTerrainQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0);
+		m_unk0x48 = new cRenderTerrain(this);
 
 		m_unk0x4a0c = g_renderer->FUN_004be050(&m_material, 1);
 		m_unk0x4a08 = new cRenderGroup;
@@ -270,10 +274,10 @@ void cTerrain2::InitialiseObject()
 			m_unk0x148 = 1.0f / scaleY;
 			ApplyOffsetHeights();
 
+			Vector normal;
 			for (x = 0; x < m_width; x++) {
 				int y;
 				for (y = 0; y < m_height; y++) {
-					Vector normal;
 					CalcSurfaceNormal(&normal, x, y);
 					normal *= 127.0f;
 					sTerrainPoint* point = FUN_inline_Point(this, x, y);

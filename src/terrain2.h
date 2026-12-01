@@ -126,13 +126,10 @@ public:
 		TimeBar_Stop(handle);
 	}
 
-	// The name is a string: the original evaluates the vector / rotation arguments before it builds the
-	// sFileName (the temporary is made in this constructor's base initialiser).
-	cRenderTerrain(cObject* p_owner, const char* p_name, const Vector& p_pos, const Quaternion& p_rot, int p_flag)
-		: cRenderObject(p_owner, sFileName(p_name), p_pos, p_rot, p_flag)
-	{
-		m_unk0xe4 = p_owner;
-	}
+	// Defined in terrain2.cpp. The identity position / rotation temporaries are written in this constructor's
+	// base initialiser, not at the `new` site: c2 lets the dead inner vector temporary and the position share
+	// one slot only then (frame rule FR-5, notes/workers/frx1.md).
+	cRenderTerrain(cObject* p_owner);
 
 	cObject* m_unk0xe4; // 0xe4
 };
