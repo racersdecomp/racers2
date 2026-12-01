@@ -455,9 +455,15 @@ struct sQuatV : public Quaternion {
 	}
 };
 
-inline int FUN_inline_SphereVisible(const Vector* p_centre, float p_radius)
+inline int FUN_inline_SphereVisible(cCamera* p_cam, const Vector* p_centre, float p_radius)
 {
-	return gpCurrentCamera->m_unk0x270[0].IsSphereInside(p_centre, p_radius);
+	return p_cam->m_unk0x270[0].IsSphereInside(p_centre, p_radius);
+}
+
+static inline int FUN_inline_IsSegmentOccluded(cOcclusionDeterminer* p_map, unsigned char* p_link)
+{
+	int cell = (signed char) p_link[0];
+	return cell >= 0 && ((p_map->m_unk0xb0[cell].m_cells[*(short*) (p_link + 2)] >> p_link[1]) & 3) == 2;
 }
 
 // FUNCTION: LEGORACERS2 0x501270
@@ -476,15 +482,12 @@ void cWaterCourse::VTable0x34(int p_unused)
 	seg = m_segments;
 	cWaterCourseGrid* base = seg; // match-only: second induction pointer for the fields
 	for (i = 0; i < m_desc.m_numPoints; i++, seg++) {
-		if (!FUN_inline_SphereVisible(&base[i].m_centre, base[i].m_radius)) {
+		if (!FUN_inline_SphereVisible(gpCurrentCamera, &base[i].m_centre, base[i].m_radius)) {
 			continue;
 		}
 
-		if (map) {
-			int cell = base[i].m_cell;
-			if (cell >= 0 && ((map->m_unk0xb0[cell].m_cells[base[i].m_offset] >> base[i].m_shift) & 3) == 2) {
-				continue;
-			}
+		if (map && FUN_inline_IsSegmentOccluded(map, (unsigned char*) &base[i].m_cell)) {
+			continue;
 		}
 
 		{
