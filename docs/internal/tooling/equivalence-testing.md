@@ -86,7 +86,18 @@ values keyed by (seed, callee, ordinal). Exceptions:
 | NAN | differences only in trials where a NaN appeared |
 | ARTEFACT-*kind* | every difference matches a known mechanical class (below) |
 | DIFFERENT | at least one difference no class explains; the first one is reported in words |
+| OUT-PARAM OVERRUN | a DIFFERENT that disappears when the mocked callees write fewer bytes behind a passed local (below) |
 | SKIPPED | too few conclusive trials, self-modifying code, or similar |
+
+**Out-parameter overrun.** A mocked callee overwrites a 64-byte window behind every local passed
+by address (`--lwin`). When the object is smaller (a `float&`, a vector), that window also covers
+neighbouring locals, which differ between the two frames, so one side loses a pointer or counter the
+other keeps: a false DIFFERENT. When a DIFFERENT run overwrote a live stack dword past the start of
+such an argument, the function is re-tested with write windows of 4 and 12 bytes (`--wwin`, the
+compared window unchanged) and then with `--lwin 4`. A clean re-test gives OUT-PARAM OVERRUN, with
+the callee, the offset and the flag in the description. It is not a proof: a narrow window also
+leaves fields of a large output structure unchanged by the call. Check the size of the object the
+named callee receives; precheck reports it as WARN, the permuter treats it as a failure.
 
 **Precision.** The x87 control word defaults to 53-bit precision. At 24-bit precision (what
 Direct3D sets at run time) every reassociated operation rounds differently and floods the result
