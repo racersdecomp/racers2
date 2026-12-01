@@ -1932,7 +1932,7 @@ void cSecondaryManager::SetNewLanguage(int p_index)
 {
 	void* data = 0;
 	if (m_unk0x64 == 0 || (data = m_unk0x4d4[p_index]) != 0) {
-		g_unk0x679b70->LoadLocalisationFile(p_index, (int*) data, 0x10);
+		g_unk0x679b70->LoadLocalisationFile(p_index, data, 0x10);
 		GfSave()->SetDefaultPlayerNames();
 	}
 }

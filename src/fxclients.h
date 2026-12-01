@@ -126,26 +126,6 @@ public:
 	int m_color;                     // 0xfc8
 };
 
-// One of the 24 entries of cExplosionBlastRing (0x70 bytes).
-struct sFxTrailEntry {
-	int m_unk0x00;     // 0x00 4
-	int m_unk0x04;     // 0x04
-	int m_unk0x08;     // 0x08 -1
-	char m_unk0x0c[0x10];
-	int m_unk0x1c;     // 0x1c 0
-	int m_unk0x20;     // 0x20 0
-	char m_unk0x24[0x10];
-	float m_unk0x34;   // 0x34 1.0
-	float m_unk0x38;   // 0x38 0
-	char m_unk0x3c[0x10];
-	float m_unk0x4c;   // 0x4c 0
-	float m_unk0x50;   // 0x50 1.0
-	char m_unk0x54[0x10];
-	float m_unk0x64;   // 0x64 1.0
-	float m_unk0x68;   // 0x68 1.0
-	int m_unk0x6c;     // 0x6c
-};
-
 // A vertex of a ribbon quad.
 // SIZE 0x18
 struct sFxTrailVertex {
@@ -155,13 +135,16 @@ struct sFxTrailVertex {
 	float m_v;            // 0x14
 };
 
-// A quad of the ribbon as the renderer sees it (0x70 bytes at this + 8 + 0x70 * i). The entries
-// above start 4 bytes into it.
+// A quad of the ribbon (cExplosionBlastRing::m_quads; the constructor at 0x473b80 builds 24 inline,
+// each with the vector constructor iterator over its 4 vertices).
 // SIZE 0x70
 struct sFxTrailQuad {
+	sFxTrailQuad() : m_unk0x00(2), m_unk0x08(0) {}
+
 	int m_unk0x00;          // 0x00 2
 	int m_unk0x04;          // 0x04 4
-	int m_unk0x08;          // 0x08 (short at 0x08 is cleared by the constructor)
+	short m_unk0x08;        // 0x08
+	short m_unk0x0a;        // 0x0a
 	int m_tex;              // 0x0c
 	sFxTrailVertex m_v[4];  // 0x10
 };
@@ -171,15 +154,7 @@ struct sFxTrailQuad {
 // VTABLE: LEGORACERS2 0x532e98
 class cExplosionBlastRing : public cFxClient {
 public:
-	// FUNCTION: LEGORACERS2 0x473b80
-	cExplosionBlastRing() // out of line where it is not inlined
-	{
-		char* base = (char*) this;
-		for (int i = 0; i < 24; i++) {
-			*(int*) (base + 8 + i * 0x70) = 2;
-			*(short*) (base + 0x10 + i * 0x70) = 0;
-		}
-	}
+	cExplosionBlastRing(); // 0x473b80 (fxclients.cpp)
 
 	void VTable0x00();                    // 0x471b80
 	int VTable0x04();                     // 0x471bc0
@@ -194,9 +169,8 @@ public:
 	void Initiate(Vector* p_pos, float p_a, float p_b, float p_c, float p_d, float p_e, int p_f, int p_g,
 					  unsigned int p_col1, unsigned int p_col2, Vector* p_follow);
 
-	char m_unk0x08[4];                    // 0x08
-	sFxTrailEntry m_entries[24];          // 0x0c
-	char m_unk0xa8c[8];                   // 0xa8c
+	sFxTrailQuad m_quads[24];             // 0x08
+	char m_unk0xa88[0xc];                 // 0xa88
 	float m_unk0xa94;                     // 0xa94
 	float m_unk0xa98;                     // 0xa98
 	float m_unk0xa9c;                     // 0xa9c

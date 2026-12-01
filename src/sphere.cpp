@@ -92,7 +92,7 @@ int scSphere::RayIntersect(const Vector* p_origin, const Vector* p_dir, sContact
 }
 
 // FUNCTION: LEGORACERS2 0x509920
-float scSphere::FUN_00509920(const Vector* p_origin, const Vector* p_dir)
+float scSphere::FUN_00509920(const Vector* p_origin, const Vector* p_dir) const
 {
 	Vector centre = m_centre;
 	float dx = centre.m_x - p_origin->m_x;

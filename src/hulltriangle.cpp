@@ -57,20 +57,17 @@ inline void FUN_inline_SetTriangle(sContact* p_rec, scTriangle* p_tri)
 // The sphere against one triangle: p_dist is the distance of the centre from the plane. Adds the
 // feature the sphere touches (the face, an edge or a corner) to the hits.
 // FUNCTION: LEGORACERS2 0x50b4a0
-int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
+int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_coll)
 {
 	int prev = 2;
-	float rem = ((scSphere*) p_sphere)->m_radiusSq - p_dist * p_dist;
-	Vector rel;
-	rel.m_x = p_sphere[0];
-	rel.m_y = p_sphere[1];
-	rel.m_z = p_sphere[2];
+	float rem = p_sphere.m_radiusSq - p_dist * p_dist;
+	Vector rel = p_sphere.m_centre;
 	rel.m_x -= m_verts[2]->m_unk0x00.m_x;
 	rel.m_y -= m_verts[2]->m_unk0x00.m_y;
 	rel.m_z -= m_verts[2]->m_unk0x00.m_z;
 	int i = 0;
 	Vector edge;
-	float cross;
+	float side;
 
 	while (1) {
 		edge = m_verts[i]->m_unk0x00;
@@ -81,8 +78,10 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		// the original holds &m_normal in a register across the loop: an inline cross product (b362)
 		Vector c;
 		c.FUN_inline_Cross(edge, m_normal);
-		cross = c.m_z * rel.m_z + c.m_y * rel.m_y + c.m_x * rel.m_x;
-		if (cross > 0.0f) {
+		// match-only: the edge test value copied to the outer side (ilsolve copy-after-def, x87f; inventory)
+		float cross = c.m_z * rel.m_z + c.m_y * rel.m_y + c.m_x * rel.m_x;
+		side = cross;
+		if (side > 0.0f) {
 			break;
 		}
 		rel.m_x -= edge.m_x;
@@ -91,13 +90,13 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		prev = i;
 		i++;
 		if (i >= 3) {
-			return FUN_0050ba00(this, &m_normal, p_sphere[3], p_sphere, p_dist, &p_coll);
+			return FUN_0050ba00(this, &m_normal, p_sphere.m_radius, (float*) &p_sphere, p_dist, &p_coll);
 		}
 	}
 
 	float lenSq = edge.m_z * edge.m_z + edge.m_y * edge.m_y + edge.m_x * edge.m_x;
 	float inv = 1.0f / lenSq;
-	if (inv * cross * cross > rem) {
+	if (inv * side * side > rem) {
 		return 0;
 	}
 
@@ -108,7 +107,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 	sHullVertex* vertex;
 	if (dot < 0.0f) {
 		float r2 = rel.m_z * rel.m_z + rel.m_y * rel.m_y + rel.m_x * rel.m_x;
-		if (r2 > ((scSphere*) p_sphere)->m_radiusSq) {
+		if (r2 > p_sphere.m_radiusSq) {
 			return 0;
 		}
 		float len = sqrtf(r2);
@@ -130,7 +129,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		rec->m_unk0x0c = vertex->m_unk0x0c;
 		FUN_inline_ScaleCalled(rec->m_unk0x0c, -1.0f);
 		rec->m_unk0x18 = rec->m_unk0x0c;
-		rec->m_unk0x24 = ((scSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
+		rec->m_unk0x24 = p_sphere.FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
 		return 1;
 	}
 
@@ -140,7 +139,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		rel.m_y -= edge.m_y;
 		rel.m_z -= edge.m_z;
 		float r2 = rel.FUN_00431ef0(rel);
-		if (r2 > ((scSphere*) p_sphere)->m_radiusSq) {
+		if (r2 > p_sphere.m_radiusSq) {
 			return 0;
 		}
 		float len = sqrtf(r2);
@@ -156,7 +155,7 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		rec->m_unk0x00 = vertex->m_unk0x00;
 	} else {
 		float r2 = rel.FUN_00431ef0(rel);
-		if (r2 - proj > ((scSphere*) p_sphere)->m_radiusSq) {
+		if (r2 - proj > p_sphere.m_radiusSq) {
 			return 0;
 		}
 		// match-only: rem reused once more for the edge parameter (ilsolve merge, b362)
@@ -164,14 +163,14 @@ int scTriangle::FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll)
 		edge.m_x = edge.m_x * rem;
 		edge.m_y = edge.m_y * rem;
 		edge.m_z = edge.m_z * rem;
-		return FUN_0050bc70(this, p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], rem, &p_coll);
+		return FUN_0050bc70(this, (float*) &p_sphere, m_verts[prev], m_verts[i], (float*) &edge, m_verts[prev], rem, &p_coll);
 	}
 
 	FUN_inline_SetTriangle(rec, this);
 	rec->m_unk0x0c = vertex->m_unk0x0c;
 	FUN_inline_ScaleCalled(rec->m_unk0x0c, -1.0f);
 	rec->m_unk0x18 = rec->m_unk0x0c;
-	rec->m_unk0x24 = ((scSphere*) p_sphere)->FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
+	rec->m_unk0x24 = p_sphere.FUN_00509920(&rec->m_unk0x00, &rec->m_unk0x18);
 	return 1;
 }
 
@@ -673,14 +672,13 @@ inline void FUN_inline_Between(sHullVertex* p_out, sHullVertex* p_a, sHullVertex
 
 // A box against one triangle: adds the feature the box rests on (the face, a corner or an edge).
 // FUNCTION: LEGORACERS2 0x50c410
-int scTriangle::FUN_0050c410(void* p_a, scColl& p_coll)
+int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 {
-	scOBox* box = (scOBox*) p_a;
 	Vector axis;
 	float depth;
 	int kind;
 
-	if (!FastMinAxisOverlap(box, (float*) &axis, &depth, &kind)) {
+	if (!FastMinAxisOverlap(p_box, axis, depth, kind)) {
 		return 0;
 	}
 
@@ -691,7 +689,7 @@ int scTriangle::FUN_0050c410(void* p_a, scColl& p_coll)
 			if (p_coll.FindCoplanarPlane(m_normal) < 0) {
 				sContact* rec = FUN_inline_AddTri(&p_coll, this);
 				if (rec != 0) {
-					box->FUN_005054d0((float*) &axis, (float*) rec);
+					p_box.FUN_005054d0((float*) &axis, (float*) rec);
 					rec->m_unk0x24 = depth;
 					rec->m_unk0x0c = axis;
 					rec->m_unk0x18 = axis;
@@ -716,7 +714,7 @@ int scTriangle::FUN_0050c410(void* p_a, scColl& p_coll)
 			rec->m_unk0x0c = axis;
 			FUN_inline_SetTriangle(rec, this);
 			rec->m_unk0x18 = rec->m_unk0x0c;
-			rec->m_unk0x24 = box->FindCollisionDepth(rec->m_unk0x00, rec->m_unk0x0c);
+			rec->m_unk0x24 = p_box.FindCollisionDepth(rec->m_unk0x00, rec->m_unk0x0c);
 			return 1;
 		}
 		break;
@@ -746,10 +744,10 @@ int scTriangle::FUN_0050c410(void* p_a, scColl& p_coll)
 		sContact* rec = FUN_inline_AddEdgeOf(&p_coll, vb, va, this);
 		if (rec != 0) {
 			Vector corner;
-			box->FUN_005054d0((float*) &axis, (float*) &corner);
-			float* A = (float*) box + axisIdx * 3 + 3;
+			p_box.FUN_005054d0((float*) &axis, (float*) &corner);
+			const float* A = (const float*) &p_box + axisIdx * 3 + 3;
 			Vector cr;
-			cr.FUN_inline_Cross(axis, *(Vector*) A);
+			cr.FUN_inline_Cross(axis, *(const Vector*) A);
 			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by
 			// one ulp at frame 1404 (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
 			float cornerDot = corner.FUN_inline_Dot(cr);
@@ -842,7 +840,7 @@ static inline float FUN_inline_DotXZY(const Vector& p_a, const Vector& p_b)
 // The least penetration axis of the box and the triangle: returns the axis (pointing from the box
 // into the triangle), its depth and which of the 13 candidates it is (0 face, 1-3 box axes, 4-12 edges).
 // FUNCTION: LEGORACERS2 0x50cba0
-int scTriangle::FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth, int* p_index)
+int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const
 {
 	float x;
 	sSatAxis axes[13];
@@ -852,22 +850,22 @@ int scTriangle::FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth,
 
 	sSatAxis* axis = axes;
 	int i;
-	*p_index = 0;
-	*p_depth = 10000000.0f;
+	p_index = 0;
+	p_depth = 10000000.0f;
 	for (i = 0; i < 4; i++, axis++) {
 		float sum = axis->m_max + axis->m_radius;
 		x = axis->m_radius; // match-only: dead store; one `x` shared with loop 2 (lastmile merge_locals, 98.8 -> 100)
 		float diff = axis->m_radius - axis->m_min;
 		if (FUN_inline_DotXZY(axis->m_axis, m_normal) > 0.0f) {
-			if (sum < *p_depth - 0.01f) {
-				*p_index = i;
-				*p_depth = sum;
+			if (sum < p_depth - 0.01f) {
+				p_index = i;
+				p_depth = sum;
 				axis->m_axis *= -1.0f;
 			}
 		}
-		else if (*p_depth - 0.001f > diff) {
-			*p_index = i;
-			*p_depth = diff;
+		else if (p_depth - 0.001f > diff) {
+			p_index = i;
+			p_depth = diff;
 		}
 	}
 
@@ -882,17 +880,17 @@ int scTriangle::FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth,
 			float inv = 1.0f / sqrtf(lenSq);
 			if (sum < diff) {
 				float depth = inv * sum;
-				if (depth < *p_depth - 0.001f) {
-					*p_index = i;
-					*p_depth = depth;
+				if (depth < p_depth - 0.001f) {
+					p_index = i;
+					p_depth = depth;
 					axis->m_axis *= -inv;
 				}
 			}
 			else {
 				float depth = inv * diff;
-				if (depth < *p_depth - 0.01f) {
-					*p_index = i;
-					*p_depth = depth;
+				if (depth < p_depth - 0.01f) {
+					p_index = i;
+					p_depth = depth;
 					axis->m_axis.m_x = inv * axis->m_axis.m_x;
 					axis->m_axis.m_y = inv * axis->m_axis.m_y;
 					axis->m_axis.m_z = inv * axis->m_axis.m_z;
@@ -901,7 +899,7 @@ int scTriangle::FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth,
 		}
 	}
 
-	*(Vector*) p_axis = axes[*p_index].m_axis;
+	p_axis = axes[p_index].m_axis;
 	return 1;
 }
 
@@ -973,24 +971,24 @@ struct sHullSatAxis : public sSatAxis {
 // axes and the nine edge cross products. Fills the 13 axis records and returns 1 when no axis
 // separates them. The box is read as floats: centre (0), axes (3, 6, 9), half extents (12).
 // FUNCTION: LEGORACERS2 0x50cdb0
-int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
+int scTriangle::FUN_0050cdb0(const scOBox& p_box, sSatAxis* p_out) const
 {
-	Vector* A0 = &p_box->m_axis[0];
+	const Vector* A0 = &p_box.m_axis[0];
 	float d = m_d;
 	float nx = m_normal.m_x;
 	float ny = m_normal.m_y;
 	float nz = m_normal.m_z;
-	Vector* A1 = &p_box->m_axis[1];
-	Vector* A2 = &p_box->m_axis[2];
+	const Vector* A1 = &p_box.m_axis[1];
+	const Vector* A2 = &p_box.m_axis[2];
 
 	// rt6: every chain in this function is written with the original's grouping (read from its x87 code)
 	float c0 = FUN_inline_AbsBits(ny * A0->m_y + (nz * A0->m_z + nx * A0->m_x));
 	float c1 = FUN_inline_AbsBits(nz * A1->m_z + (ny * A1->m_y + nx * A1->m_x));
 	float c2 = FUN_inline_AbsBits(nz * A2->m_z + (ny * A2->m_y + nx * A2->m_x));
-	float hx = p_box->m_half.m_x;
-	float hy = p_box->m_half.m_y;
-	p_out->m_radius = ((hx * c0) + (p_box->m_half.m_z * c2)) + (hy * c1);
-	p_out->m_min = d - (nz * p_box->m_centre.m_z + (nx * p_box->m_centre.m_x + ny * p_box->m_centre.m_y));
+	float hx = p_box.m_half.m_x;
+	float hy = p_box.m_half.m_y;
+	p_out->m_radius = ((hx * c0) + (p_box.m_half.m_z * c2)) + (hy * c1);
+	p_out->m_min = d - (nz * p_box.m_centre.m_z + (nx * p_box.m_centre.m_x + ny * p_box.m_centre.m_y));
 	if (FUN_inline_AbsBits(p_out->m_min) > p_out->m_radius) {
 		return 0;
 	}
@@ -1013,15 +1011,15 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	float e02y = p2->m_y - by;
 	float e02z = p2->m_z - bz;
 	Vector rel;
-	rel.m_x = bx - p_box->m_centre.m_x;
-	rel.m_y = by - p_box->m_centre.m_y;
-	rel.m_z = bz - p_box->m_centre.m_z;
+	rel.m_x = bx - p_box.m_centre.m_x;
+	rel.m_y = by - p_box.m_centre.m_y;
+	rel.m_z = bz - p_box.m_centre.m_z;
 
 	float e01a0 = e01z * A0->m_z + (e01x * A0->m_x + e01y * A0->m_y);
 	float e02a0 = ((e02x * A0->m_x) + (e02y * A0->m_y)) + (e02z * A0->m_z);
 
 	// Axis 1: the box's axis 0.
-	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A0, p_box->m_half.m_x, &rel, e01a0, e02a0)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A0, p_box.m_half.m_x, &rel, e01a0, e02a0)) {
 		return 0;
 	}
 	p_out++;
@@ -1029,7 +1027,7 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	// Axis 2: the box's axis 1.
 	float e01a1 = ((e01z * A1->m_z) + (e01y * A1->m_y)) + (e01x * A1->m_x);
 	float e02a1 = ((e02z * A1->m_z) + (e02y * A1->m_y)) + (e02x * A1->m_x);
-	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A1, p_box->m_half.m_y, &rel, e01a1, e02a1)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A1, p_box.m_half.m_y, &rel, e01a1, e02a1)) {
 		return 0;
 	}
 	p_out++;
@@ -1037,7 +1035,7 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	// Axis 3: the box's axis 2.
 	nx = ((e01y * A2->m_y) + (e01x * A2->m_x)) + (e01z * A2->m_z);
 	d = ((e02y * A2->m_y) + (e02x * A2->m_x)) + (e02z * A2->m_z);
-	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A2, p_box->m_half.m_z, &rel, nx, d)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_BoxAxis(A2, p_box.m_half.m_z, &rel, nx, d)) {
 		return 0;
 	}
 	p_out++;
@@ -1055,14 +1053,14 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	f02.m_x = e02x;
 	f02.m_y = e02y;
 	f02.m_z = e02z;
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f01, (e01a1 * p_box->m_half.m_z) + (nx * p_box->m_half.m_y), &rel, &f02)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f01, (e01a1 * p_box.m_half.m_z) + (nx * p_box.m_half.m_y), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
 
 	FUN_inline_AbsRef(e02a1);
 	FUN_inline_AbsRef(d);
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f02, (e02a1 * p_box->m_half.m_z) + (d * p_box->m_half.m_y), &rel, &f01)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &f02, (e02a1 * p_box.m_half.m_z) + (d * p_box.m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
@@ -1073,38 +1071,38 @@ int scTriangle::FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out)
 	e12.m_z = e12.m_z - f01.m_z;
 	float e12a2 = FUN_inline_AbsBits(((e12.m_y * A2->m_y) + (e12.m_x * A2->m_x)) + (e12.m_z * A2->m_z));
 	float e12a1 = FUN_inline_AbsBits(((e12.m_z * A1->m_z) + (e12.m_y * A1->m_y)) + (e12.m_x * A1->m_x));
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &e12, (e12a1 * p_box->m_half.m_z) + (e12a2 * p_box->m_half.m_y), &rel, &f01)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeA(A0, &e12, (e12a1 * p_box.m_half.m_z) + (e12a2 * p_box.m_half.m_y), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 
 	FUN_inline_AbsRef(e01a0);
 	FUN_inline_AbsRef(e02a0);
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f01, (e01a0 * p_box->m_half.m_z) + (nx * p_box->m_half.m_x), &rel, &f02)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f01, (e01a0 * p_box.m_half.m_z) + (nx * p_box.m_half.m_x), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
 
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f02, (e02a0 * p_box->m_half.m_z) + (d * p_box->m_half.m_x), &rel, &f01)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &f02, (e02a0 * p_box.m_half.m_z) + (d * p_box.m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 
 	float e12y = e12.m_y;
 	float e12a0 = FUN_inline_AbsBits(((e12y * A0->m_y) + (e12.m_x * A0->m_x)) + (e12.m_z * A0->m_z));
-	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &e12, (e12a0 * p_box->m_half.m_z) + (e12a2 * p_box->m_half.m_x), &rel, &f01)) {
+	if (((sHullSatAxis*) p_out)->FUN_inline_EdgeB(A1, &e12, (e12a0 * p_box.m_half.m_z) + (e12a2 * p_box.m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
 	p_out++;
 
-	if (p_out->FUN_0050d770(A2, &f01, (e01a0 * p_box->m_half.m_y) + (e01a1 * p_box->m_half.m_x), &rel, &f02)) {
+	if (p_out->FUN_0050d770(A2, &f01, (e01a0 * p_box.m_half.m_y) + (e01a1 * p_box.m_half.m_x), &rel, &f02)) {
 		return 0;
 	}
 	p_out++;
-	if (p_out->FUN_0050d770(A2, &f02, (e02a0 * p_box->m_half.m_y) + (e02a1 * p_box->m_half.m_x), &rel, &f01)) {
+	if (p_out->FUN_0050d770(A2, &f02, (e02a0 * p_box.m_half.m_y) + (e02a1 * p_box.m_half.m_x), &rel, &f01)) {
 		return 0;
 	}
-	return !p_out[1].FUN_0050d770(A2, &e12, (e12a1 * p_box->m_half.m_x) + (e12a0 * p_box->m_half.m_y), &rel, &f01);
+	return !p_out[1].FUN_0050d770(A2, &e12, (e12a1 * p_box.m_half.m_x) + (e12a0 * p_box.m_half.m_y), &rel, &f01);
 }
 
 // FUNCTION: LEGORACERS2 0x50d740
