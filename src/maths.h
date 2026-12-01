@@ -124,7 +124,7 @@ struct Quaternion : public Vector {
 	float Normalise();                                                   // normalise, returns the old length
 	Quaternion& FUN_004a5440(const sPackedQuat& p_packed);                       // unpack
 	Quaternion& FUN_004a5500(const Quaternion& p_other);                              // multiply
-	Quaternion& FUN_004a55f0(const Matrix& p_m);                              // from rotation matrix
+	Quaternion& operator=(const Matrix& p_m);                    // from rotation matrix
 	void LinearInterpolatation(const Quaternion& p_a, const Quaternion& p_b, float p_t);       // normalised lerp
 	void CreateLineOfSightOri(const Vector& p_from, const Vector& p_to, const Vector& p_up, int p_flag);
 	void CreateDirectionOri(const Vector& p_dir, Vector& p_up, int p_flag);
