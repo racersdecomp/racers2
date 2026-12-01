@@ -673,14 +673,13 @@ inline void FUN_inline_Between(sHullVertex* p_out, sHullVertex* p_a, sHullVertex
 
 // A box against one triangle: adds the feature the box rests on (the face, a corner or an edge).
 // FUNCTION: LEGORACERS2 0x50c410
-int scTriangle::FUN_0050c410(void* p_a, scColl& p_coll)
+int scTriangle::FUN_0050c410(const scOBox& p_box, scColl& p_coll)
 {
-	scOBox* box = (scOBox*) p_a;
 	Vector axis;
 	float depth;
 	int kind;
 
-	if (!FastMinAxisOverlap(box, (float*) &axis, &depth, &kind)) {
+	if (!FastMinAxisOverlap(p_box, axis, depth, kind)) {
 		return 0;
 	}
 
@@ -691,7 +690,7 @@ int scTriangle::FUN_0050c410(void* p_a, scColl& p_coll)
 			if (p_coll.FindCoplanarPlane(m_normal) < 0) {
 				sContact* rec = FUN_inline_AddTri(&p_coll, this);
 				if (rec != 0) {
-					box->FUN_005054d0((float*) &axis, (float*) rec);
+					p_box.FUN_005054d0((float*) &axis, (float*) rec);
 					rec->m_unk0x24 = depth;
 					rec->m_unk0x0c = axis;
 					rec->m_unk0x18 = axis;
@@ -716,7 +715,7 @@ int scTriangle::FUN_0050c410(void* p_a, scColl& p_coll)
 			rec->m_unk0x0c = axis;
 			FUN_inline_SetTriangle(rec, this);
 			rec->m_unk0x18 = rec->m_unk0x0c;
-			rec->m_unk0x24 = box->FindCollisionDepth(rec->m_unk0x00, rec->m_unk0x0c);
+			rec->m_unk0x24 = p_box.FindCollisionDepth(rec->m_unk0x00, rec->m_unk0x0c);
 			return 1;
 		}
 		break;
@@ -746,10 +745,10 @@ int scTriangle::FUN_0050c410(void* p_a, scColl& p_coll)
 		sContact* rec = FUN_inline_AddEdgeOf(&p_coll, vb, va, this);
 		if (rec != 0) {
 			Vector corner;
-			box->FUN_005054d0((float*) &axis, (float*) &corner);
-			float* A = (float*) box + axisIdx * 3 + 3;
+			p_box.FUN_005054d0((float*) &axis, (float*) &corner);
+			const float* A = (const float*) &p_box + axisIdx * 3 + 3;
 			Vector cr;
-			cr.FUN_inline_Cross(axis, *(Vector*) A);
+			cr.FUN_inline_Cross(axis, *(const Vector*) A);
 			// The sums keep the (x + y) + z association (FUN_inline_Dot); reassociated as z, y, x the race diverged by
 			// one ulp at frame 1404 (rtgate / bisect on 0x50c410, notes/workers/b104.md session 2).
 			float cornerDot = corner.FUN_inline_Dot(cr);
@@ -842,32 +841,32 @@ static inline float FUN_inline_DotXZY(const Vector& p_a, const Vector& p_b)
 // The least penetration axis of the box and the triangle: returns the axis (pointing from the box
 // into the triangle), its depth and which of the 13 candidates it is (0 face, 1-3 box axes, 4-12 edges).
 // FUNCTION: LEGORACERS2 0x50cba0
-int scTriangle::FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth, int* p_index)
+int scTriangle::FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const
 {
 	float x;
 	sSatAxis axes[13];
-	if (!FUN_0050cdb0(*p_box, axes)) {
+	if (!FUN_0050cdb0(p_box, axes)) {
 		return 0;
 	}
 
 	sSatAxis* axis = axes;
 	int i;
-	*p_index = 0;
-	*p_depth = 10000000.0f;
+	p_index = 0;
+	p_depth = 10000000.0f;
 	for (i = 0; i < 4; i++, axis++) {
 		float sum = axis->m_max + axis->m_radius;
 		x = axis->m_radius; // match-only: dead store; one `x` shared with loop 2 (lastmile merge_locals, 98.8 -> 100)
 		float diff = axis->m_radius - axis->m_min;
 		if (FUN_inline_DotXZY(axis->m_axis, m_normal) > 0.0f) {
-			if (sum < *p_depth - 0.01f) {
-				*p_index = i;
-				*p_depth = sum;
+			if (sum < p_depth - 0.01f) {
+				p_index = i;
+				p_depth = sum;
 				axis->m_axis *= -1.0f;
 			}
 		}
-		else if (*p_depth - 0.001f > diff) {
-			*p_index = i;
-			*p_depth = diff;
+		else if (p_depth - 0.001f > diff) {
+			p_index = i;
+			p_depth = diff;
 		}
 	}
 
@@ -882,17 +881,17 @@ int scTriangle::FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth,
 			float inv = 1.0f / sqrtf(lenSq);
 			if (sum < diff) {
 				float depth = inv * sum;
-				if (depth < *p_depth - 0.001f) {
-					*p_index = i;
-					*p_depth = depth;
+				if (depth < p_depth - 0.001f) {
+					p_index = i;
+					p_depth = depth;
 					axis->m_axis *= -inv;
 				}
 			}
 			else {
 				float depth = inv * diff;
-				if (depth < *p_depth - 0.01f) {
-					*p_index = i;
-					*p_depth = depth;
+				if (depth < p_depth - 0.01f) {
+					p_index = i;
+					p_depth = depth;
 					axis->m_axis.m_x = inv * axis->m_axis.m_x;
 					axis->m_axis.m_y = inv * axis->m_axis.m_y;
 					axis->m_axis.m_z = inv * axis->m_axis.m_z;
@@ -901,7 +900,7 @@ int scTriangle::FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth,
 		}
 	}
 
-	*(Vector*) p_axis = axes[*p_index].m_axis;
+	p_axis = axes[p_index].m_axis;
 	return 1;
 }
 

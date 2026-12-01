@@ -75,7 +75,7 @@ int scMesh::FUN_004fb240(void* p_shape, sTriCell* p_cell, int p_collisions)
 	unsigned short* node = (unsigned short*) (p_cell->m_pool + p_cell->m_first);
 	while (node != p_cell->m_end) {
 		int triIndex = node[0];
-		if (m_tris[triIndex].FUN_0050c410(p_shape, *(scColl*) p_collisions)) {
+		if (m_tris[triIndex].FUN_0050c410(*(scOBox*) p_shape, *(scColl*) p_collisions)) {
 			hit = 1;
 		}
 
@@ -128,7 +128,7 @@ int scMesh::FUN_004fb380(void* p_shape, int p_collisions)
 	int hit = 0;
 	scTriangle* end = m_tris + m_numTris;
 	for (scTriangle* tri = m_tris; tri != end; tri++) {
-		if (tri->FUN_0050c410(p_shape, *(scColl*) p_collisions)) {
+		if (tri->FUN_0050c410(*(scOBox*) p_shape, *(scColl*) p_collisions)) {
 			hit = 1;
 		}
 	}
