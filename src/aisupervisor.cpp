@@ -1134,7 +1134,8 @@ void cLegoRacer::LoadSounds()
 	};
 	cPS2SoundInterface* sound = FUN_004af2f0(1);
 	for (int i = 0; i < 6; i++) {
-		if (m_unk0x6c != 1 || (i == 4 && FUN_inline_AIGame()->m_unk0x04 == 0)) {
+		bool silent = m_unk0x6c != 1 || (i == 4 && FUN_inline_AIGame()->m_unk0x04 == 0);
+		if (silent) {
 			m_unk0x1d0[i] = 0;
 		}
 		else {
