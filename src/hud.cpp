@@ -706,8 +706,8 @@ void cHUD::SetUpHUD()
 				cTextString* last = m_texts[6];
 				float gap = placeScale * (font->m_unk0x28 * font->m_unk0x14);
 				sVec2 pos = *(sVec2*) &last->m_desc.m_x;
-				float w = last->m_width;
-				pos.m_x = (gap + gap) + (w + pos.m_x);
+				float lastWidth = last->m_width;
+				pos.m_x = (gap + gap) + (lastWidth + pos.m_x);
 				m_texts[10]->SetFont(font);
 				m_texts[10]->SetLayer(4);
 				m_texts[10]->SetPosition(&pos, -1);
@@ -1074,12 +1074,12 @@ void cHUD::UpdateNetworkRaceResultsText()
 	unsigned short* name;
 	for (int i = 0; i < count; i++) {
 		for (int n = 0; n < count; n++) {
-			cHudCar* c = ((cHudCar**) gpRaceData->m_players)[n];
-			cGeneralMobile* mob = (cGeneralMobile*) c->m_unk0x1e8;
+			cHudCar* car = ((cHudCar**) gpRaceData->m_players)[n];
+			cGeneralMobile* mob = (cGeneralMobile*) car->m_unk0x1e8;
 			sHudRacer* racer = table->FUN_inline_Find(mob);
 			if (racer->m_place == i + 1) {
 				finisher = racer;
-				name = g_unk0x5544b0->FUN_inline_GetPlayerName(g_unk0x5544b0->FUN_inline_FindPlayer(c->m_unk0x5c));
+				name = g_unk0x5544b0->FUN_inline_GetPlayerName(g_unk0x5544b0->FUN_inline_FindPlayer(car->m_unk0x5c));
 			}
 		}
 		m_texts[3 + i]->SetFont(font);
@@ -1686,23 +1686,23 @@ void cHUD::UpdateRageGauge(float p_time)
 				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_mat.m_texture = *g_unk0x554488->FUN_inline_Entry(21);
 			}
 			else {
-				float f = fill * 5.0f;
+				float frac = fill * 5.0f;
 				sVec2 part = size;
-				part.m_x = f * size.m_x;
+				part.m_x = frac * size.m_x;
 				m_sprites[3 + i]->SetSize(&part);
 				sHudTexRect rect = *g_unk0x554488->FUN_inline_Entry(22 + i);
-				rect.m_uv[1].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * f;
+				rect.m_uv[1].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * frac;
 				rect.m_uv[1].m_x += rect.m_uv[0].m_x;
 				*(sHudTexRect*) &m_sprites[3 + i]->m_desc.m_mat.m_texture = rect;
 				sVec2 rest = pos;
-				float w = f * size.m_x;
-				rest.m_x = w + pos.m_x;
+				float partWidth = frac * size.m_x;
+				rest.m_x = partWidth + pos.m_x;
 				m_sprites[8]->SetPosition(&rest);
 				sVec2 restSize = size;
 				restSize.m_x = size.m_x - part.m_x;
 				m_sprites[8]->SetSize(&restSize);
 				rect = *g_unk0x554488->FUN_inline_Entry(21);
-				rect.m_uv[0].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * f + rect.m_uv[0].m_x;
+				rect.m_uv[0].m_x = (rect.m_uv[1].m_x - rect.m_uv[0].m_x) * frac + rect.m_uv[0].m_x;
 				*(sHudTexRect*) &m_sprites[8]->m_desc.m_mat.m_texture = rect;
 				m_sprites[8]->SetVisibility(1);
 			}
@@ -1851,9 +1851,9 @@ void cHUD::UpdateWeaponIcon(float p_time)
 				}
 			}
 			else {
-				float a = g_unk0x530768 / m_unk0x1dc * m_unk0x1c8;
-				alphaA = a;
-				alphaB = g_unk0x530768 - a;
+				float alphaFrac = g_unk0x530768 / m_unk0x1dc * m_unk0x1c8;
+				alphaA = alphaFrac;
+				alphaB = g_unk0x530768 - alphaFrac;
 				m_unk0x1c8 = p_time + m_unk0x1c8;
 			}
 		}
@@ -1940,8 +1940,8 @@ void cHUD::UpdateWeaponIcon(float p_time)
 			alphaA = 1.0f;
 		}
 		else {
-			float t = m_unk0x1c8 * 5.0f;
-			alphaA = t * (1.0f - g_unk0x530770) + g_unk0x530770;
+			float pulse = m_unk0x1c8 * 5.0f;
+			alphaA = pulse * (1.0f - g_unk0x530770) + g_unk0x530770;
 			m_unk0x1c8 = p_time + m_unk0x1c8;
 		}
 		break;

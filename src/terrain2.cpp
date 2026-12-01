@@ -566,14 +566,14 @@ void cTerrain2::CreateLayerAlphaTempInf(unsigned char** p_out)
 			}
 
 			int count = m_unk0x134;
-			for (int k = 0; k < count; k++) {
+			for (int layer = 0; layer < count; layer++) {
 				// Level 0 through the mip-level inline: its single-level test survives as a dead compare in the original.
-				unsigned int index = layers[k].FUN_inline_Level(0)[m_width * y + x];
-				unsigned char* palette = layers[k].m_palette;
+				unsigned int index = layers[layer].FUN_inline_Level(0)[m_width * y + x];
+				unsigned char* palette = layers[layer].m_palette;
 				float value = ((float) (palette[index * 4 + 2] + palette[index * 4 + 1] + palette[index * 4]) * (1.0f / 3.0f)) * (1.0f / 255.0f);
-				weights[k] = value;
+				weights[layer] = value;
 				float inv = 1.0f - value;
-				for (int n = 0; n < k; n++) {
+				for (int n = 0; n < layer; n++) {
 					weights[n] = inv * weights[n];
 				}
 			}
@@ -1390,55 +1390,55 @@ void sMapGrid::SetMipEdges(const sTerrainEdgeFlags* p_flags)
 	if (*(const int*) p_flags != *(const int*) &m_flags) {
 		int i;
 		unsigned short* src;
-		char c;
+		char flag;
 
-		c = p_flags->m_unk0x00;
-		if (c != m_flags.m_unk0x00) {
+		flag = p_flags->m_unk0x00;
+		if (flag != m_flags.m_unk0x00) {
 			int offset = m_unk0x0c;
-			if (c != 0) {
+			if (flag != 0) {
 				offset = m_unk0x14;
 			}
 			src = m_edges + offset;
-			m_flags.m_unk0x00 = c;
+			m_flags.m_unk0x00 = flag;
 			for (i = 0; i < m_height; i++, src++) {
 				m_data[m_width * i].m_height = *src;
 			}
 		}
 
-		c = p_flags->m_unk0x02;
-		if (c != m_flags.m_unk0x02) {
+		flag = p_flags->m_unk0x02;
+		if (flag != m_flags.m_unk0x02) {
 			int offset = m_unk0x10;
-			if (c != 0) {
+			if (flag != 0) {
 				offset = m_unk0x18;
 			}
 			src = m_edges + offset;
-			m_flags.m_unk0x02 = c;
+			m_flags.m_unk0x02 = flag;
 			for (i = 0; i < m_height; i++, src++) {
 				m_data[m_width * (i + 1) - 1].m_height = *src;
 			}
 		}
 
-		c = p_flags->m_unk0x01;
-		if (c != m_flags.m_unk0x01) {
+		flag = p_flags->m_unk0x01;
+		if (flag != m_flags.m_unk0x01) {
 			int offset = m_unk0x0e;
-			if (c != 0) {
+			if (flag != 0) {
 				offset = m_unk0x16;
 			}
 			src = m_edges + offset;
-			m_flags.m_unk0x01 = c;
+			m_flags.m_unk0x01 = flag;
 			for (i = 0; i < m_width; i++, src++) {
 				m_data[i].m_height = *src;
 			}
 		}
 
-		c = p_flags->m_unk0x03;
-		if (c != m_flags.m_unk0x03) {
+		flag = p_flags->m_unk0x03;
+		if (flag != m_flags.m_unk0x03) {
 			int offset = m_unk0x12;
-			if (c != 0) {
+			if (flag != 0) {
 				offset = m_unk0x1a;
 			}
 			src = m_edges + offset;
-			m_flags.m_unk0x03 = c;
+			m_flags.m_unk0x03 = flag;
 			for (i = 0; i < m_width; i++, src++) {
 				m_data[(m_height - 1) * m_width + i].m_height = *src;
 			}
@@ -1506,20 +1506,20 @@ void cTerrain2::SetupDynamicMipDists()
 	}
 
 	m_unk0x1dc[0] = result;
-	float* p = &m_unk0x1dc[1];
+	float* dist = &m_unk0x1dc[1];
 	int i = 3;
 	do {
 		i--;
-		*p = p[-1] + p[-1];
-		p++;
+		*dist = dist[-1] + dist[-1];
+		dist++;
 	} while (i != 0);
 
 	i = 4;
-	p = m_unk0x1dc;
+	dist = m_unk0x1dc;
 	do {
 		i--;
-		*p = *p * *p;
-		p++;
+		*dist = *dist * *dist;
+		dist++;
 	} while (i != 0);
 }
 
@@ -1667,12 +1667,12 @@ void cTerrain2::GetSurfaceProps(cTGABitmap* p_image, int p_index, int p_value)
 	int col = p_index % tilesX;
 	int row = p_index / tilesX;
 	// Level(0): its `m_unk0x0d == 1` test is the original's dead `cmp cl,1` (b103).
-	unsigned char* p = p_image->FUN_inline_Level(0) + p_image->m_width * col * h + row * w;
+	unsigned char* dst = p_image->FUN_inline_Level(0) + p_image->m_width * col * h + row * w;
 	for (int y = 0; y < h; y++) {
 		if (w > 0) {
-			memset(p, p_value, w);
+			memset(dst, p_value, w);
 		}
-		p += p_image->m_width;
+		dst += p_image->m_width;
 	}
 }
 
