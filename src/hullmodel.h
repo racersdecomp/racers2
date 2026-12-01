@@ -45,12 +45,12 @@ struct sHullVertex {
 struct scTriangle {
 	scTriangle() {}
 	void ResetIndices(sHullVertex* p_new, sHullVertex* p_old);
-	int FUN_0050b4a0(float* p_sphere, float p_dist, scColl& p_coll);
-	int FUN_0050c410(void* p_a, scColl& p_coll);
+	int FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_coll); // PS2 Intersect(const scSphere&, float, scColl&) const
+	int FUN_0050c410(const scOBox& p_box, scColl& p_coll); // PS2 Intersect(const scOBox&, scColl&) const
 	int RayIntersect(const Vector& p_origin, const Vector& p_dir, sContact& p_out);
 	sHullVertex* FUN_0050c390(float* p_dir);                                 // the corner with the smallest dot product
-	int FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth, int* p_index); // least penetration axis
-	int FUN_0050cdb0(scOBox* p_box, sSatAxis* p_out);                  // the 13 axis box vs triangle test
+	int FastMinAxisOverlap(const scOBox& p_box, Vector& p_axis, float& p_depth, int& p_index) const; // least penetration axis
+	int FUN_0050cdb0(const scOBox& p_box, sSatAxis* p_out) const; // PS2 FastOverlap(const scOBox&, sTriBoxOverlapData*) const                  // the 13 axis box vs triangle test
 
 	sHullVertex* m_verts[3]; // 0x00
 	Vector m_normal;          // 0x0c

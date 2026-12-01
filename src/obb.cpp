@@ -104,7 +104,7 @@ void scOBox::FUN_00505370(float* p_dir, float* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x5054d0
-void scOBox::FUN_005054d0(float* p_dir, float* p_out)
+void scOBox::FUN_005054d0(float* p_dir, float* p_out) const
 {
 	Vector* dir = (Vector*) p_dir;
 	float proj0 = FUN_inline_BoxDot(*dir, m_axis[0]);
