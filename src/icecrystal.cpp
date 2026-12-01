@@ -269,11 +269,11 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 		int state = m_unk0x188;
 		switch (state) {
 		case 2: {
-			float t = p_time + m_unk0x18c;
-			m_unk0x18c = t;
-			m_unk0x9d8 = (t * (1.0f / g_unk0x53373c)) * g_unk0x53374c;
+			float time = p_time + m_unk0x18c;
+			m_unk0x18c = time;
+			m_unk0x9d8 = (time * (1.0f / g_unk0x53373c)) * g_unk0x53374c;
 
-			if (t > g_unk0x53373c) {
+			if (time > g_unk0x53373c) {
 				m_unk0x18c = 0.0f;
 				m_unk0x188 = 3;
 				m_unk0x9d8 = g_unk0x53374c;
@@ -284,37 +284,37 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 			break;
 		}
 		case 3: {
-			float t = p_time + m_unk0x18c;
-			m_unk0x18c = t;
+			float time = p_time + m_unk0x18c;
+			m_unk0x18c = time;
 
-			if (t > g_unk0x533740) {
+			if (time > g_unk0x533740) {
 				m_unk0x18c = 0.0f;
 				m_unk0x188 = 4;
 			}
 			break;
 		}
 		case 4: {
-			float t = p_time + m_unk0x18c;
-			m_unk0x18c = t;
-			float frac = (1.0f / g_unk0x533744) * t;
+			float time = p_time + m_unk0x18c;
+			m_unk0x18c = time;
+			float frac = (1.0f / g_unk0x533744) * time;
 			m_unk0x9d8 = (1.0f - frac) * g_unk0x53374c;
 
-			if (t > g_unk0x533744) {
+			if (time > g_unk0x533744) {
 				VTable0x60();
 			}
 			break;
 		}
 		case 5: {
-			float t = p_time + m_unk0x18c;
-			m_unk0x18c = t;
-			float h = (1.0f - (2.0f / g_unk0x533744) * t) * g_unk0x53374c;
-			m_unk0x9d8 = h;
+			float time = p_time + m_unk0x18c;
+			m_unk0x18c = time;
+			float offset = (1.0f - (2.0f / g_unk0x533744) * time) * g_unk0x53374c;
+			m_unk0x9d8 = offset;
 
-			if (h < 0.0f) {
+			if (offset < 0.0f) {
 				m_unk0x9d8 = 0.0f;
 			}
 
-			if (t > g_unk0x533748) {
+			if (time > g_unk0x533748) {
 				VTable0x60();
 			}
 
@@ -334,7 +334,7 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 			sIceShard* shard = m_unk0x198;
 			Vector* vel = &m_unk0xc0;
 			for (int i = 16; i != 0; i--) {
-				sIceVertex* v = shard->FUN_inline_Vertices();
+				sIceVertex* vertices = shard->FUN_inline_Vertices();
 				*vel = shard->m_unk0x70;
 				*vel *= p_time;
 
@@ -343,23 +343,23 @@ int cWeaponIcespikes::VTable0x18(float p_time)
 				Vector pivot = shard->m_unk0x58;
 
 				for (int j = 0; j < 3; j++) {
-					Vector d = v[j].m_pos;
-					d -= shard->m_unk0x58;
-					float y = d.m_y;
-					d.m_y = y * cosA - d.m_z * sinA;
-					d.m_z = d.m_z * cosA + y * sinA;
-					d += pivot;
-					d += *vel;
-					v[j].m_pos = d;
+					Vector relative = vertices[j].m_pos;
+					relative -= shard->m_unk0x58;
+					float y = relative.m_y;
+					relative.m_y = y * cosA - relative.m_z * sinA;
+					relative.m_z = relative.m_z * cosA + y * sinA;
+					relative += pivot;
+					relative += *vel;
+					vertices[j].m_pos = relative;
 				}
 
 				shard->m_unk0x58 += *vel;
 				float fall = g_unk0x5790cc * p_time;
 				shard->m_unk0x70.m_y = fall + shard->m_unk0x70.m_y;
 				int colour = m_unk0x9f4;
-				v[0].m_color = colour;
-				v[1].m_color = colour;
-				v[2].m_color = colour;
+				vertices[0].m_color = colour;
+				vertices[1].m_color = colour;
+				vertices[2].m_color = colour;
 				shard++;
 			}
 			break;
@@ -385,8 +385,8 @@ void cWeaponIcespikes::Render()
 			sIceShard* shard = m_unk0x198;
 
 			for (int i = 16; i != 0; i--) {
-				cRenderer* r = g_renderer;
-				r->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) shard, 100);
+				cRenderer* renderer = g_renderer;
+				renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) shard, 100);
 				shard++;
 			}
 		} else {
@@ -415,17 +415,17 @@ int cWeaponIcespikes::DropASpike()
 		return 0;
 	}
 
-	Vector a = *owner->VTable0x54();
-	Vector b = *owner->FUN_0043e9b0();
-	Vector c = *owner->FUN_0043e9c0();
-	Vector d = a;
-	d -= b;
+	Vector position = *owner->VTable0x54();
+	Vector spikePos = *owner->FUN_0043e9b0();
+	Vector direction = *owner->FUN_0043e9c0();
+	Vector delta = position;
+	delta -= spikePos;
 
-	if (d.m_x * d.m_x + d.m_y * d.m_y + d.m_z * d.m_z > 64.0f) {
+	if (delta.m_x * delta.m_x + delta.m_y * delta.m_y + delta.m_z * delta.m_z > 64.0f) {
 		return 0;
 	}
 
-	m_unk0x9dc = b;
+	m_unk0x9dc = spikePos;
 	m_unk0x9dc.m_y = m_unk0x9dc.m_y - (g_unk0x53374c + g_unk0x533750);
 	m_unk0x9d8 = 0.0f;
 	((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&m_unk0x9dc);
@@ -434,7 +434,7 @@ int cWeaponIcespikes::DropASpike()
 	static sIceStaticVec ForwardDir(0.0f, 0.0f, 1.0f);
 
 	Quaternion rot;
-	rot.CreateLineOfSightOri(ForwardDir, Empty, c, 0);
+	rot.CreateLineOfSightOri(ForwardDir, Empty, direction, 0);
 	((cMobilePhysics*) ((char*) this + 0x58))->SetRot(&rot);
 	return 1;
 }

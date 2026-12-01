@@ -13,9 +13,9 @@ void cEffectSparkles::Initialise()
 // FUNCTION: LEGORACERS2 0x47aa10
 void cEffectSparkles::VTable0x10()
 {
-	cParticle** p = m_nodes;
-	for (int i = m_count; i > 0; i--, p++) {
-		g_unk0x67a318.FreeParticle(*p);
+	cParticle** node = m_nodes;
+	for (int i = m_count; i > 0; i--, node++) {
+		g_unk0x67a318.FreeParticle(*node);
 	}
 	m_count = 0;
 	((cRendererView*) gpRenderer)->UnloadTexture(m_tex, 1);
@@ -25,44 +25,44 @@ void cEffectSparkles::VTable0x10()
 int cEffectSparkles::VTable0x04()
 {
 	int i = 0;
-	cParticle** p = m_nodes;
+	cParticle** slot = m_nodes;
 	if (m_count > 0) {
 		do {
-			cParticle* n = *p;
-			float t = *(float*) &g_unk0x5790d0 + *(float*) &n->m_unk0x4c;
-			*(float*) &n->m_unk0x4c = t;
-			if (t > 0.5f) {
+			cParticle* node = *slot;
+			float age = *(float*) &g_unk0x5790d0 + *(float*) &node->m_unk0x4c;
+			*(float*) &node->m_unk0x4c = age;
+			if (age > 0.5f) {
 				m_count--;
-				*p = m_nodes[m_count];
-				g_unk0x67a318.FreeParticle(n);
+				*slot = m_nodes[m_count];
+				g_unk0x67a318.FreeParticle(node);
 			}
 			else {
-				float f;
-				if (t < 0.1f) {
-					f = t * 10.0f;
+				float intensity;
+				if (age < 0.1f) {
+					intensity = age * 10.0f;
 				}
 				else {
-					f = (0.4f - (t - 0.1f)) * 2.5f;
+					intensity = (0.4f - (age - 0.1f)) * 2.5f;
 				}
-				sStarColor c;
-				*(unsigned int*) &c = 0xfffae01e;
-				unsigned int u = FUN_inline_FloatToInt(f * 255.0f);
-				if ((u & 0x80000000) != 0) {
-					u = 0;
+				sStarColor colour;
+				*(unsigned int*) &colour = 0xfffae01e;
+				unsigned int alpha = FUN_inline_FloatToInt(intensity * 255.0f);
+				if ((alpha & 0x80000000) != 0) {
+					alpha = 0;
 				}
-				else if (u > 0xff) {
-					u = 0xff;
+				else if (alpha > 0xff) {
+					alpha = 0xff;
 				}
-				c.m_r = (unsigned char) ((c.m_r * u) >> 8);
-				c.m_g = (unsigned char) ((c.m_g * u) >> 8);
-				c.m_b = (unsigned char) ((c.m_b * u) >> 8);
-				c.m_a = (unsigned char) ((c.m_a * u) >> 8);
-				*(sStarColor*) &n->m_unk0x1c = c;
-				Vector& pos = n->m_unk0x10;
-				pos.m_x = pos.m_x + n->m_unk0x00.m_x;
-				pos.m_y = n->m_unk0x00.m_y + pos.m_y;
-				pos.m_z = n->m_unk0x00.m_z + pos.m_z;
-				p++;
+				colour.m_r = (unsigned char) ((colour.m_r * alpha) >> 8);
+				colour.m_g = (unsigned char) ((colour.m_g * alpha) >> 8);
+				colour.m_b = (unsigned char) ((colour.m_b * alpha) >> 8);
+				colour.m_a = (unsigned char) ((colour.m_a * alpha) >> 8);
+				*(sStarColor*) &node->m_unk0x1c = colour;
+				Vector& pos = node->m_unk0x10;
+				pos.m_x = pos.m_x + node->m_unk0x00.m_x;
+				pos.m_y = node->m_unk0x00.m_y + pos.m_y;
+				pos.m_z = node->m_unk0x00.m_z + pos.m_z;
+				slot++;
 			}
 			i++;
 		} while (i < m_count);
@@ -81,12 +81,12 @@ void cEffectSparkles::VTable0x08()
 // FUNCTION: LEGORACERS2 0x47abc0
 void cEffectSparkles::VTable0x0c(int)
 {
-	cParticle** p = m_nodes;
+	cParticle** slot = m_nodes;
 	((cRendererView*) gpRenderer)->VTable0x124(5);
-	cParticle* n = *p;
-	FUN_inline_SetSpriteState(n->m_unk0x20.m_unk0x00, n->m_unk0x48, n->m_unk0x38, n->m_unk0x34);
-	for (int i = m_count; i > 0; i--, p++) {
-		((cRendererView*) gpRenderer)->VTable0x148(*p);
+	cParticle* node = *slot;
+	FUN_inline_SetSpriteState(node->m_unk0x20.m_unk0x00, node->m_unk0x48, node->m_unk0x38, node->m_unk0x34);
+	for (int i = m_count; i > 0; i--, slot++) {
+		((cRendererView*) gpRenderer)->VTable0x148(*slot);
 	}
 	((cRendererView*) gpRenderer)->VTable0x124(6);
 }
@@ -95,25 +95,25 @@ void cEffectSparkles::VTable0x0c(int)
 void cEffectSparkles::StartSparkle(const Vector* p_pos)
 {
 	if (((cRendererView*) gpRenderer)->m_unk0x4d0 > 3 && m_count != 500) {
-		cParticle* n = g_unk0x67a318.GetParticle();
-		if (n) {
-			m_nodes[m_count] = n;
+		cParticle* node = g_unk0x67a318.GetParticle();
+		if (node) {
+			m_nodes[m_count] = node;
 			m_count++;
-			n->m_unk0x1c = 0xfffae01e;
-			n->m_unk0x48 = 2;
-			n->m_unk0x10 = *p_pos;
-			n->m_unk0x34 = 0.1f;
-			n->m_unk0x00 = FUN_inline_Vec3(0.0f, 0.01f, 0.0f);
-			n->m_unk0x38 = 0.2f;
-			n->m_unk0x3c = 0.2f;
-			sUnk0x67a318Pair a = FUN_inline_Pair(0.0f, 1.0f);
-			sUnk0x67a318Pair b = FUN_inline_Pair(1.0f, 0.0f);
-			sStarTex t;
-			t.m_unk0x00 = m_tex;
-			t.m_unk0x04[0] = a;
-			t.m_unk0x04[1] = b;
-			*(sStarTex*) &n->m_unk0x20 = t;
-			n->m_unk0x4c = 0;
+			node->m_unk0x1c = 0xfffae01e;
+			node->m_unk0x48 = 2;
+			node->m_unk0x10 = *p_pos;
+			node->m_unk0x34 = 0.1f;
+			node->m_unk0x00 = FUN_inline_Vec3(0.0f, 0.01f, 0.0f);
+			node->m_unk0x38 = 0.2f;
+			node->m_unk0x3c = 0.2f;
+			sUnk0x67a318Pair uv0 = FUN_inline_Pair(0.0f, 1.0f);
+			sUnk0x67a318Pair uv1 = FUN_inline_Pair(1.0f, 0.0f);
+			sStarTex tex;
+			tex.m_unk0x00 = m_tex;
+			tex.m_unk0x04[0] = uv0;
+			tex.m_unk0x04[1] = uv1;
+			*(sStarTex*) &node->m_unk0x20 = tex;
+			node->m_unk0x4c = 0;
 		}
 	}
 }

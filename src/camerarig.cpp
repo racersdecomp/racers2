@@ -116,12 +116,12 @@ void cScriptActor::Initialise()
 void cScriptActor::Shutdown()
 {
 	if (m_unk0x24) {
-		int v = m_unk0x08->m_unk0x84;
-		cBodypartManager* db = g_unk0x554494;
+		int faceId = m_unk0x08->m_unk0x84;
+		cBodypartManager* bodyParts = g_unk0x554494;
 
-		if (db) {
+		if (bodyParts) {
 			for (int i = 7; i >= 0; i--) {
-				db->CacheFace(v, i, 0);
+				bodyParts->CacheFace(faceId, i, 0);
 			}
 		}
 	}
@@ -292,12 +292,12 @@ void cScriptActor::Update(float p_dt)
 }
 
 // FUNCTION: LEGORACERS2 0x47c780
-void cScriptActor::SetNextAnim(String24* p_name, float p_a, float p_b)
+void cScriptActor::SetNextAnim(String24* p_name, float p_speed, float p_duration)
 {
 	if (m_elapsed < g_unk0x5331b8) {
 		m_nameB = *p_name;
-		m_unk0x40 = p_a;
-		m_unk0x44 = p_b;
+		m_unk0x40 = p_speed;
+		m_unk0x44 = p_duration;
 		m_unk0x48 = 1;
 		return;
 	}
@@ -306,15 +306,15 @@ void cScriptActor::SetNextAnim(String24* p_name, float p_a, float p_b)
 	display->InitAnimIntoSlot(p_name->m_name, m_slot);
 	display->SetManualBlend(m_slot == 1 ? 1.0f : 0.0f);
 
-	if (p_b == 0.0f) {
-		m_duration = FUN_inline_TrackInfo(display->m_tracks[m_slot])->m_unk0x144 / p_a - g_unk0x5331b8;
+	if (p_duration == 0.0f) {
+		m_duration = FUN_inline_TrackInfo(display->m_tracks[m_slot])->m_unk0x144 / p_speed - g_unk0x5331b8;
 	} else {
-		m_duration = p_b;
+		m_duration = p_duration;
 	}
 
 	m_elapsed = 0.0f;
-	display->SetManualSpeed(m_slot, p_a);
-	m_scale[m_slot] = p_a;
+	display->SetManualSpeed(m_slot, p_speed);
+	m_scale[m_slot] = p_speed;
 	m_slot = m_slot == 0;
 }
 
@@ -337,9 +337,9 @@ void cScriptActor::SetNextExpression(int p_state, float p_length)
 }
 
 // FUNCTION: LEGORACERS2 0x47c900
-void cScriptActor::StartMotion(int p_a)
+void cScriptActor::StartMotion(int p_spline)
 {
-	m_camera->FUN_004d64d0(p_a, m_owner);
+	m_camera->FUN_004d64d0(p_spline, m_owner);
 	m_camera->FUN_004d6530();
 	m_following = 0;
 }
@@ -363,13 +363,13 @@ void cScriptActor::SetOrientation(const Quaternion* p_rot)
 {
 	m_owner->m_host.FUN_SetRot(p_rot);
 
-	Vector v;
-	v.m_x = 0.0f;
-	v.m_y = 0.0f;
-	v.m_z = 1.0f;
-	Matrix m;
-	m.FUN_004a4d30(p_rot);
-	v.FUN_004a4e00(m);
+	Vector forward;
+	forward.m_x = 0.0f;
+	forward.m_y = 0.0f;
+	forward.m_z = 1.0f;
+	Matrix matrix;
+	matrix.FUN_004a4d30(p_rot);
+	forward.FUN_004a4e00(matrix);
 }
 
 // FUNCTION: LEGORACERS2 0x47c9c0

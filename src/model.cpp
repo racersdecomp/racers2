@@ -1213,8 +1213,8 @@ void cModel::RenderShadowVolume(cRenderObject* p_instance)
 {
 	if (m_shadow) {
 		if (gpCurrentCamera->m_unk0x270[0].FUN_inline_IsVisible(&p_instance->m_pos, m_radius + 50.0f)) {
-			cRenderer* r = g_renderer;
-			r->m_unk0x84->VTable0x00(1, p_instance, 0, 0);
+			cRenderer* renderer = g_renderer;
+			renderer->m_unk0x84->VTable0x00(1, p_instance, 0, 0);
 		}
 	}
 }

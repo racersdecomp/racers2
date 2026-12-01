@@ -56,15 +56,15 @@ void cLegoStomperMech::InitialiseObject()
 		char buf[256];
 		strcpy(buf, m_name.m_name);
 		strupr(buf);
-		char c0 = buf[0];
-		char c1 = buf[1];
-		if (c0 == 'B' && c1 == 'L' && buf[2] == 'U' && buf[3] == 'E') {
+		char first = buf[0];
+		char second = buf[1];
+		if (first == 'B' && second == 'L' && buf[2] == 'U' && buf[3] == 'E') {
 			m_type = 1;
 		}
 		else if (buf[0] == 'H' && buf[1] == 'O' && buf[2] == 'P' && buf[3] == 'P' && buf[4] == 'E' && buf[5] == 'R') {
 			m_type = 2;
 		}
-		else if (c0 == 'B' && c1 == 'E' && buf[2] == 'A' && buf[3] == 'S' && buf[4] == 'T') {
+		else if (first == 'B' && second == 'E' && buf[2] == 'A' && buf[3] == 'S' && buf[4] == 'T') {
 			m_type = 3;
 		}
 		else if (buf[0] == 'T' && buf[1] == 'R' && buf[2] == 'E' && buf[3] == 'X') {
@@ -92,29 +92,29 @@ void cLegoStomperMech::InitialiseObject()
 			sm->VTable0x34((sSoundDesc*) &thud2, this, 0);
 			sm->VTable0x34((sSoundDesc*) &piston2, this, 0);
 			sm->VTable0x34((sSoundDesc*) &swivel2, this, 0);
-			cSoundVoice* v0 = sm->VTable0x44(this, &String24("Thud"));
-			cSoundVoice* v1 = sm->VTable0x44(this, &String24("Piston"));
-			cSoundVoice* v2 = sm->VTable0x44(this, &String24("Swivel"));
-			cSoundVoice* v3 = sm->VTable0x44(this, &String24("Thud2"));
-			cSoundVoice* v4 = sm->VTable0x44(this, &String24("Piston2"));
-			cSoundVoice* v5 = sm->VTable0x44(this, &String24("Swivel2"));
+			cSoundVoice* sound0 = sm->VTable0x44(this, &String24("Thud"));
+			cSoundVoice* sound1 = sm->VTable0x44(this, &String24("Piston"));
+			cSoundVoice* sound2 = sm->VTable0x44(this, &String24("Swivel"));
+			cSoundVoice* sound3 = sm->VTable0x44(this, &String24("Thud2"));
+			cSoundVoice* sound4 = sm->VTable0x44(this, &String24("Piston2"));
+			cSoundVoice* sound5 = sm->VTable0x44(this, &String24("Swivel2"));
 			m_steps[0].m_time = 0.0f;
-			m_steps[0].m_sound = v0;
+			m_steps[0].m_sound = sound0;
 			m_steps[0].m_dust = 8.0f;
 			m_steps[1].m_time = 2.0f;
-			m_steps[1].m_sound = v1;
+			m_steps[1].m_sound = sound1;
 			m_steps[1].m_dust = 0.0f;
 			m_steps[2].m_time = 5.0f;
-			m_steps[2].m_sound = v2;
+			m_steps[2].m_sound = sound2;
 			m_steps[2].m_dust = 0.0f;
 			m_steps[3].m_time = 15.0f;
-			m_steps[3].m_sound = v3;
+			m_steps[3].m_sound = sound3;
 			m_steps[3].m_dust = 8.0f;
 			m_steps[4].m_time = 17.0f;
-			m_steps[4].m_sound = v4;
+			m_steps[4].m_sound = sound4;
 			m_steps[4].m_dust = 0.0f;
 			m_steps[5].m_time = 20.0f;
-			m_steps[5].m_sound = v5;
+			m_steps[5].m_sound = sound5;
 			m_steps[5].m_dust = 0.0f;
 			break;
 		}
@@ -128,21 +128,21 @@ void cLegoStomperMech::InitialiseObject()
 			sm->VTable0x34((sSoundDesc*) &bthud, this, 0);
 			sm->VTable0x34((sSoundDesc*) &lift2, this, 0);
 			sm->VTable0x34((sSoundDesc*) &bthud2, this, 0);
-			cSoundVoice* v0 = sm->VTable0x44(this, &String24("BLift"));
-			cSoundVoice* v1 = sm->VTable0x44(this, &String24("BThud"));
-			cSoundVoice* v2 = sm->VTable0x44(this, &String24("BLift2"));
-			cSoundVoice* v3 = sm->VTable0x44(this, &String24("BThud2"));
+			cSoundVoice* sound0 = sm->VTable0x44(this, &String24("BLift"));
+			cSoundVoice* sound1 = sm->VTable0x44(this, &String24("BThud"));
+			cSoundVoice* sound2 = sm->VTable0x44(this, &String24("BLift2"));
+			cSoundVoice* sound3 = sm->VTable0x44(this, &String24("BThud2"));
 			m_steps[0].m_time = 1.0f;
-			m_steps[0].m_sound = v0;
+			m_steps[0].m_sound = sound0;
 			m_steps[0].m_dust = 0.0f;
 			m_steps[1].m_time = 40.0f;
-			m_steps[1].m_sound = v1;
+			m_steps[1].m_sound = sound1;
 			m_steps[1].m_dust = 10.0f;
 			m_steps[2].m_time = 51.0f;
-			m_steps[2].m_sound = v2;
+			m_steps[2].m_sound = sound2;
 			m_steps[2].m_dust = 0.0f;
 			m_steps[3].m_time = 90.0f;
-			m_steps[3].m_sound = v3;
+			m_steps[3].m_sound = sound3;
 			m_steps[3].m_dust = 10.0f;
 			break;
 		}
@@ -152,13 +152,13 @@ void cLegoStomperMech::InitialiseObject()
 			static sStomperSound fthud(m_name, "FThud", "game data\\sounds\\mars\\frogfoot.vag");
 			sm->VTable0x34((sSoundDesc*) &hop, this, 0);
 			sm->VTable0x34((sSoundDesc*) &fthud, this, 0);
-			cSoundVoice* v0 = sm->VTable0x44(this, &String24("FHop"));
-			cSoundVoice* v1 = sm->VTable0x44(this, &String24("FThud"));
+			cSoundVoice* sound0 = sm->VTable0x44(this, &String24("FHop"));
+			cSoundVoice* sound1 = sm->VTable0x44(this, &String24("FThud"));
 			m_steps[0].m_time = 16.0f;
-			m_steps[0].m_sound = v0;
+			m_steps[0].m_sound = sound0;
 			m_steps[0].m_dust = 0.0f;
 			m_steps[1].m_time = 30.0f;
-			m_steps[1].m_sound = v1;
+			m_steps[1].m_sound = sound1;
 			m_steps[1].m_dust = 4.0f;
 			break;
 		}
@@ -166,12 +166,12 @@ void cLegoStomperMech::InitialiseObject()
 			m_stepCount = 2;
 			static sStomperSound foot(m_name, "Foot", "game data\\sounds\\mars\\bluemech\\foot.vag");
 			sm->VTable0x34((sSoundDesc*) &foot, this, 0);
-			cSoundVoice* v0 = sm->VTable0x44(this, &String24("Foot"));
+			cSoundVoice* sound0 = sm->VTable0x44(this, &String24("Foot"));
 			m_steps[0].m_time = 3.0f;
-			m_steps[0].m_sound = v0;
+			m_steps[0].m_sound = sound0;
 			m_steps[0].m_dust = 5.0f;
 			m_steps[1].m_time = 17.0f;
-			m_steps[1].m_sound = v0;
+			m_steps[1].m_sound = sound0;
 			m_steps[1].m_dust = 5.0f;
 			break;
 		}
@@ -179,12 +179,12 @@ void cLegoStomperMech::InitialiseObject()
 			m_stepCount = 2;
 			static sStomperSound foot(m_name, "Foot", "game data\\sounds\\mars\\bluemech\\foot.vag");
 			sm->VTable0x34((sSoundDesc*) &foot, this, 0);
-			cSoundVoice* v0 = sm->VTable0x44(this, &String24("Foot"));
+			cSoundVoice* sound0 = sm->VTable0x44(this, &String24("Foot"));
 			m_steps[0].m_time = 0.0f;
-			m_steps[0].m_sound = v0;
+			m_steps[0].m_sound = sound0;
 			m_steps[0].m_dust = 6.0f;
 			m_steps[1].m_time = 30.0f;
-			m_steps[1].m_sound = v0;
+			m_steps[1].m_sound = sound0;
 			m_steps[1].m_dust = 6.0f;
 			break;
 		}
@@ -219,21 +219,21 @@ int cLegoStomperMech::VTable0x18(float p_time)
 		sStomperAnim* anim = *(sStomperAnim**) ((char*) m_unk0x1e4 + 0x90);
 		float frame = anim->m_frame;
 		float rate = anim->m_src ? anim->m_src->m_rate : 30.0f;
-		float t = (30.0f / rate) * frame;
-		if (m_wrapped && t < m_wrapTime) {
+		float animTime = (30.0f / rate) * frame;
+		if (m_wrapped && animTime < m_wrapTime) {
 			m_wrapped = 0;
 		}
 
-		int whole = FUN_inline_FloatToInt(t);
+		int whole = FUN_inline_FloatToInt(animTime);
 		(void) whole;
 		sStomperStep* step = &m_steps[m_stepIndex];
-		if (t >= step->m_time && !m_wrapped) {
+		if (animTime >= step->m_time && !m_wrapped) {
 			Vector pos = *GetPos();
 			m_stepIndex++;
 			if (m_stepIndex >= m_stepCount) {
 				m_stepIndex = 0;
 				m_wrapped = 1;
-				m_wrapTime = t;
+				m_wrapTime = animTime;
 			}
 
 			if (step->m_sound) {

@@ -124,15 +124,15 @@ void FUN_004fc1f0(sUnk0x4fc050Body* p_a, sUnk0x4fc050Body* p_b, sUnk0x4fc050Cont
 }
 
 // FUNCTION: LEGORACERS2 0x4fc4e0
-float FUN_004fc4e0(float p_x)
+float FUN_004fc4e0(float p_speed)
 {
 	float clamped;
-	if (p_x < 5.0f) {
+	if (p_speed < 5.0f) {
 		clamped = 5.0f;
-	} else if (p_x > 20.0f) {
+	} else if (p_speed > 20.0f) {
 		clamped = 20.0f;
 	} else {
-		clamped = p_x;
+		clamped = p_speed;
 	}
 
 	return (clamped - 5.0f) * g_unk0x537234 * g_unk0x533b9c + 0.3f;
@@ -140,38 +140,38 @@ float FUN_004fc4e0(float p_x)
 
 // Splits a unit of weight between two masses in inverse proportion.
 // FUNCTION: LEGORACERS2 0x4fc530
-void FUN_004fc530(float p_a, float p_b, float* p_outA, float* p_outB)
+void FUN_004fc530(float p_massA, float p_massB, float* p_outA, float* p_outB)
 {
-	float sum = p_a + p_b;
+	float sum = p_massA + p_massB;
 	if (sum < 1.0f) {
 		*p_outB = 0.5f;
 		*p_outA = 0.5f;
 		return;
 	}
 
-	*p_outA = p_b / sum;
-	*p_outB = p_a / sum;
+	*p_outA = p_massB / sum;
+	*p_outB = p_massA / sum;
 }
 
 // FUNCTION: LEGORACERS2 0x4fc580
-void FUN_004fc580(cUnk0x4fc580Body* p_a, cUnk0x4fc580Body* p_b, sUnk0x4fc580Contact* p_contact)
+void FUN_004fc580(cUnk0x4fc580Body* p_bodyA, cUnk0x4fc580Body* p_bodyB, sUnk0x4fc580Contact* p_contact)
 {
 	if (!(p_contact->m_flags & 2)) {
 		float weightA;
 		float weightB;
-		FUN_004fc530(p_a->GetUnk0x120(), p_b->GetUnk0x120(), &weightA, &weightB);
-		Vector moveA = *p_a->VTable0x14();
-		Vector moveB = *p_b->VTable0x14();
-		float f = weightA * p_contact->m_unk0x24 * 0.5f;
-		moveA.m_x = f * p_contact->m_normal.m_x + moveA.m_x;
-		moveA.m_y = f * p_contact->m_normal.m_y + moveA.m_y;
-		moveA.m_z = f * p_contact->m_normal.m_z + moveA.m_z;
-		f = weightB * p_contact->m_unk0x24 * -0.5f;
-		moveB.m_x = f * p_contact->m_normal.m_x + moveB.m_x;
-		moveB.m_y = f * p_contact->m_normal.m_y + moveB.m_y;
-		moveB.m_z = f * p_contact->m_normal.m_z + moveB.m_z;
-		p_a->VTable0x20(&moveA);
-		p_b->VTable0x20(&moveB);
+		FUN_004fc530(p_bodyA->GetUnk0x120(), p_bodyB->GetUnk0x120(), &weightA, &weightB);
+		Vector moveA = *p_bodyA->VTable0x14();
+		Vector moveB = *p_bodyB->VTable0x14();
+		float push = weightA * p_contact->m_unk0x24 * 0.5f;
+		moveA.m_x = push * p_contact->m_normal.m_x + moveA.m_x;
+		moveA.m_y = push * p_contact->m_normal.m_y + moveA.m_y;
+		moveA.m_z = push * p_contact->m_normal.m_z + moveA.m_z;
+		push = weightB * p_contact->m_unk0x24 * -0.5f;
+		moveB.m_x = push * p_contact->m_normal.m_x + moveB.m_x;
+		moveB.m_y = push * p_contact->m_normal.m_y + moveB.m_y;
+		moveB.m_z = push * p_contact->m_normal.m_z + moveB.m_z;
+		p_bodyA->VTable0x20(&moveA);
+		p_bodyB->VTable0x20(&moveB);
 	}
 }
 
@@ -183,16 +183,16 @@ static inline float FUN_inline_DotZyx(const Vector& p_a, const Vector& p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4fc680
-void FUN_004fc680(cUnk0x4fc580Body* p_a, sUnk0x4fc580Contact* p_contact)
+void FUN_004fc680(cUnk0x4fc580Body* p_body, sUnk0x4fc580Contact* p_contact)
 {
 	if (!(p_contact->m_flags & 2) && FUN_inline_DotZyx(p_contact->m_normal, p_contact->m_unk0x0c) >= 0.0f) {
-		float t = -FUN_inline_DotZyx(p_contact->m_normal, p_contact->m_unk0x30);
-		t = FUN_004fc4e0(t);
-		Vector move = *p_a->VTable0x14();
-		float f = t * p_contact->m_unk0x24;
-		move.m_x = f * p_contact->m_normal.m_x + move.m_x;
-		move.m_y = f * p_contact->m_normal.m_y + move.m_y;
-		move.m_z = f * p_contact->m_normal.m_z + move.m_z;
-		p_a->VTable0x20(&move);
+		float bounce = -FUN_inline_DotZyx(p_contact->m_normal, p_contact->m_unk0x30);
+		bounce = FUN_004fc4e0(bounce);
+		Vector move = *p_body->VTable0x14();
+		float push = bounce * p_contact->m_unk0x24;
+		move.m_x = push * p_contact->m_normal.m_x + move.m_x;
+		move.m_y = push * p_contact->m_normal.m_y + move.m_y;
+		move.m_z = push * p_contact->m_normal.m_z + move.m_z;
+		p_body->VTable0x20(&move);
 	}
 }

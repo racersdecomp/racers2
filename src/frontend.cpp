@@ -279,18 +279,18 @@ void cMenuManager::InitialiseObject()
 	cObject::InitialiseObject();
 
 	sFrontEndTextDesc desc;
-	sFrontEndPoint v;
+	sFrontEndPoint corner;
 	desc.m_color = 0xffffffff;
 	desc.m_flags = 0;
-	v.m_x = 0.0f;
-	v.m_y = 0.0f;
-	desc.m_clip[0] = v;
-	v.m_x = 1.0f;
-	v.m_y = 1.0f;
+	corner.m_x = 0.0f;
+	corner.m_y = 0.0f;
+	desc.m_clip[0] = corner;
+	corner.m_x = 1.0f;
+	corner.m_y = 1.0f;
 	desc.m_scale = 1.0f;
 	desc.m_speed = 0;
 	desc.m_viewport = 0;
-	desc.m_clip[1] = v;
+	desc.m_clip[1] = corner;
 	desc.m_font = 0;
 	desc.m_layer = 9;
 	for (int i = 0; i < 14; i++) {
@@ -1378,33 +1378,33 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			cSecondaryManager* flow = g_unk0x554470;
 			int count = flow->m_unk0x4bc;
 			if (count > 1) {
-				int k;
-				for (k = 0; k < count; k++) {
-					sprintf(s_modeNames[k].m_name, "%d x %d x %d", flow->m_unk0x264[k].m_width,
-						flow->m_unk0x264[k].m_height, flow->m_unk0x264[k].m_bpp);
+				int modeIndex;
+				for (modeIndex = 0; modeIndex < count; modeIndex++) {
+					sprintf(s_modeNames[modeIndex].m_name, "%d x %d x %d", flow->m_unk0x264[modeIndex].m_width,
+						flow->m_unk0x264[modeIndex].m_height, flow->m_unk0x264[modeIndex].m_bpp);
 				}
 				int found;
 				sDisplayMode cur;
 				cur.m_width = gpDisplayChars->m_width;
 				cur.m_height = gpDisplayChars->m_height;
 				cur.m_bpp = gpDisplayChars->m_bpp;
-				for (k = 0; k < count; k++) {
-					sDisplayMode* e = &flow->m_unk0x264[k];
-					if (e->m_width >= cur.m_width) {
-						if (e->m_width != cur.m_width) {
+				for (modeIndex = 0; modeIndex < count; modeIndex++) {
+					sDisplayMode* entry = &flow->m_unk0x264[modeIndex];
+					if (entry->m_width >= cur.m_width) {
+						if (entry->m_width != cur.m_width) {
 							break;
 						}
-						if (e->m_height >= cur.m_height) {
-							if (e->m_height != cur.m_height) {
+						if (entry->m_height >= cur.m_height) {
+							if (entry->m_height != cur.m_height) {
 								break;
 							}
-							if (e->m_bpp >= cur.m_bpp) {
+							if (entry->m_bpp >= cur.m_bpp) {
 								break;
 							}
 						}
 					}
 				}
-				found = k;
+				found = modeIndex;
 				if (found >= count) {
 					found = count - 1;
 				}
@@ -1431,7 +1431,7 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			const int* table = (GetApp()->VTable0x7c() != 0) ? LanguageTableNTSC : LanguageTablePAL;
 			int n = (GetApp()->VTable0x7c() != 0) ? 1 : 8;
 			int sel;
-			int k;
+			int modeIndex;
 			int ids[9];
 			for (sel = 0; sel < n; sel++) {
 				if (table[sel * 2] == gpGameData->m_language) {
@@ -1441,8 +1441,8 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			if (sel == n) {
 				sel = 0;
 			}
-			for (k = 0; k < n; k++) {
-				ids[k] = table[k * 2 + 1];
+			for (modeIndex = 0; modeIndex < n; modeIndex++) {
+				ids[modeIndex] = table[modeIndex * 2 + 1];
 			}
 			list->Begin(0, &sVec2(0.5f, 0.44f), ids, n, sel, 0, 1, 1.0f, -1.0f, 1);
 		}
@@ -1828,15 +1828,15 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			choice->Begin(0, (sHudVec2*) &sVec2(0.5f, 0.3f), 1.0f, 0, 1, 1);
 			choice->m_unk0x1c = 1;
 			int* db = (int*) g_unk0x554494;
-			int a = db[0x458 / 4] - 8;
-			int b = db[0x470 / 4] - 8;
-			int c = db[0x460 / 4] - 8;
-			int d = db[0x468 / 4] - 8;
+			int windowStart0 = db[0x458 / 4] - 8;
+			int windowStart1 = db[0x470 / 4] - 8;
+			int windowStart2 = db[0x460 / 4] - 8;
+			int windowStart3 = db[0x468 / 4] - 8;
 			for (int j = 0; j < 8; j++) {
-				rec[0] = a + j;
-				rec[1] = b + j;
-				rec[2] = c + j;
-				rec[3] = d + j;
+				rec[0] = windowStart0 + j;
+				rec[1] = windowStart1 + j;
+				rec[2] = windowStart2 + j;
+				rec[3] = windowStart3 + j;
 				choice->FUN_0042c670((sHudIconEntry*) rec);
 			}
 			for (int off = 0; off < 0x20; off += 0x10) {
@@ -1885,13 +1885,13 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 			blob->Begin(0, (sHudVec2*) &sVec2(0.5f, 0.3f), 1.0f, first, 1, 1);
 			blob->m_unk0x1c = 1;
 			for (i = 0; i < 5; i++) {
-				int* p = (int*) ((char*) g_unk0x554470 + 0x180) + ids[i];
+				int* model = (int*) ((char*) g_unk0x554470 + 0x180) + ids[i];
 				int n = counts[i];
 				if (n > 0) {
 					total += n;
 					do {
-						blob->FUN_0042b900((sHudModel*) *p);
-						p++;
+						blob->FUN_0042b900((sHudModel*) *model);
+						model++;
 						n--;
 					} while (n != 0);
 				}
@@ -2072,16 +2072,16 @@ void cMenuManager::CreateMenu(eMenuType p_screen, int p_selected)
 		if (ch != 0) {
 			sVec2 at = m_unk0x1b0;
 			at.m_y = at.m_y + rowGap + titleGap + titleOffset + 0.04f;
-			int e;
-			int f;
+			int entry;
+			int noEntry;
 			if (id == 0x23a) {
-				e = 0x348;
-				f = 0x1b;
+				entry = 0x348;
+				noEntry = 0x1b;
 			} else {
-				e = 0x1b;
-				f = -1;
+				entry = 0x1b;
+				noEntry = -1;
 			}
-			ch->Begin(0, &at, 0, -1, -1, e, f, 0.8f, 0, 1);
+			ch->Begin(0, &at, 0, -1, -1, entry, noEntry, 0.8f, 0, 1);
 			sPoint2 lo = ch->m_boundsMin;
 			sPoint2 hi = ch->m_boundsMax;
 			tail = hi.m_y - lo.m_y + 0.08f;
@@ -2400,7 +2400,7 @@ int cMenuManager::SelectMenuItem()
 	}
 	int result = 1;
 	// 0x406cd0 is the folded `return 1`; the original calls it as the attract mode's own method (cDemoManager, attractmode.cpp).
-	cDemoManager* A = (cDemoManager*) g_unk0x554470->m_unk0x78;
+	cDemoManager* demos = (cDemoManager*) g_unk0x554470->m_unk0x78;
 	int item = Selected(m_depth);
 	sFeNetState* net;
 	sPlayerName buf;
@@ -2423,7 +2423,7 @@ int cMenuManager::SelectMenuItem()
 	case 1:
 		switch (item) {
 		case 0:
-			if (A->FUN_00406cd0(1) != 0) {
+			if (demos->FUN_00406cd0(1) != 0) {
 				PushMenu(tMenuOnePlayer, tMenuControlSameAsParent, 0);
 			} else {
 				result = 0;
@@ -2431,7 +2431,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			break;
 		case 1:
-			if (A->FUN_00406cd0(3) != 0) {
+			if (demos->FUN_00406cd0(3) != 0) {
 				PushMenu(tMenuSplitScreen, tMenuControlSameAsParent, 0);
 			} else {
 				result = 0;
@@ -2601,7 +2601,7 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 		case 1:
-			if (A->FUN_00406cd0(item + 1) != 0) {
+			if (demos->FUN_00406cd0(item + 1) != 0) {
 				m_unk0x21c = item + 1;
 				PushMenu(tMenuChooseButtons, tMenuControlSameAsParent, 0);
 			} else {
@@ -2679,7 +2679,7 @@ int cMenuManager::SelectMenuItem()
 			PushMenu(tMenuChooseWorld, tMenuControlSameAsParent, 0);
 			break;
 		case 1:
-			if (A->FUN_00406cd0(1) != 0) {
+			if (demos->FUN_00406cd0(1) != 0) {
 				gpRaceData->m_unk0x08 = 2;
 				m_unk0x21c = 1;
 				PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
@@ -2775,7 +2775,7 @@ int cMenuManager::SelectMenuItem()
 		switch (item) {
 		case 0:
 		case 1:
-			if (A->FUN_00406cd0(item + 1) != 0) {
+			if (demos->FUN_00406cd0(item + 1) != 0) {
 				m_unk0x21c = item + 1;
 				PushMenu(tMenuBuilder, tMenuControlSameAsParent, 0);
 			} else {
@@ -2847,7 +2847,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x1a:
 		switch (item) {
 		case 0:
-			if (A->FUN_00406cd0(3) != 0) {
+			if (demos->FUN_00406cd0(3) != 0) {
 				m_unk0x214 = 2;
 				StartYesNoSubMenu((int) &sVec2(0.5f, 0.5f), 1, -1, -1, 0x1b, -1);
 			} else {
@@ -2979,32 +2979,32 @@ int cMenuManager::SelectMenuItem()
 		case 2:
 		case 3:
 		case 4: {
-			int v;
+			int kind;
 			switch (item) {
 			case 1:
-				v = 2;
+				kind = 2;
 				break;
 			case 2:
-				v = 3;
+				kind = 3;
 				break;
 			case 3:
-				v = 1;
+				kind = 1;
 				break;
 			case 4:
-				v = 4;
+				kind = 4;
 				break;
 			default:
-				v = 0;
+				kind = 0;
 				break;
 			}
 			if (gpRaceData->m_unk0x08 == 2) {
-				gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]] = v;
+				gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]] = kind;
 			} else {
-				gpRaceData->m_unk0x0c = v;
+				gpRaceData->m_unk0x0c = kind;
 			}
-			gpGameData->m_unk0x7f9c = v;
+			gpGameData->m_unk0x7f9c = kind;
 			if (gpRaceData->m_unk0x08 == 3) {
-				if (A->FUN_00406cd0(1) != 0) {
+				if (demos->FUN_00406cd0(1) != 0) {
 					m_unk0x21c = 1;
 					PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 				} else {
@@ -3036,19 +3036,19 @@ int cMenuManager::SelectMenuItem()
 		case 2:
 		case 3:
 		case 4: {
-			int v;
+			int kind;
 			if (gpRaceData->m_unk0x08 == -1) {
 				break;
 			}
 			item = item + 1;
 			if (gpRaceData->m_unk0x08 == 2) {
-				v = gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]];
+				kind = gpRaceData->m_kind[gpRaceData->m_unk0x1a70[0]];
 				gpRaceData->m_item[gpRaceData->m_unk0x1a70[0]] = item;
 			} else {
-				v = gpRaceData->m_unk0x0c;
+				kind = gpRaceData->m_unk0x0c;
 				gpRaceData->m_unk0x10 = item;
 			}
-			gpGameData->m_unk0x7fa0[v] = item;
+			gpGameData->m_unk0x7fa0[kind] = item;
 			if (gpRaceData->m_unk0x08 == 5) {
 				PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			} else {
@@ -3073,7 +3073,7 @@ int cMenuManager::SelectMenuItem()
 					gpRaceData->m_unk0x1a6c = gpRaceData->m_unk0x1a70[0];
 				}
 				RestartMenu(tMenuControlSecondaries, tMenuLeague);
-			} else if (A->FUN_00406cd0(1) != 0) {
+			} else if (demos->FUN_00406cd0(1) != 0) {
 				m_unk0x21c = 1;
 				PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			} else {
@@ -3089,7 +3089,7 @@ int cMenuManager::SelectMenuItem()
 		case 0:
 		case 1:
 			gpRaceData->m_unk0x10 = item + 1;
-			if (A->FUN_00406cd0(1) != 0) {
+			if (demos->FUN_00406cd0(1) != 0) {
 				m_unk0x21c = 1;
 				PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 			} else {
@@ -3140,7 +3140,7 @@ int cMenuManager::SelectMenuItem()
 		if (item == 0) {
 			if (gpRaceData->m_unk0x08 == 2) {
 				if (gpRaceData->m_unk0x00 == 1 && m_unk0x218 == 1) {
-					if (A->FUN_00406cd0(2) != 0) {
+					if (demos->FUN_00406cd0(2) != 0) {
 						m_unk0x21c = 2;
 						PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 					} else {
@@ -3164,7 +3164,7 @@ int cMenuManager::SelectMenuItem()
 				int flag = 1;
 				if (gpRaceData->m_unk0x00 == 1 && m_unk0x218 == 1) {
 					flag = 0;
-					if (A->FUN_00406cd0(2) != 0) {
+					if (demos->FUN_00406cd0(2) != 0) {
 						m_unk0x21c = 2;
 						PushMenu(tMenuEnterName, tMenuControlSameAsParent, 0);
 					} else {
@@ -3181,7 +3181,7 @@ int cMenuManager::SelectMenuItem()
 						PushMenu(tMenuChooseSession, tMenuControlSameAsParent, 0);
 					}
 				} else if (flag != 0) {
-					if (A->FUN_00406cd0(m_unk0x218 | 1) != 0) {
+					if (demos->FUN_00406cd0(m_unk0x218 | 1) != 0) {
 						m_unk0x218 = m_unk0x218 | 1;
 						FinishMenu(1);
 						m_unk0x1d8 = 1;
@@ -3202,7 +3202,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x23:
 		switch (item) {
 		case 0:
-			if (A->FUN_00406cd0(m_unk0x218) != 0) {
+			if (demos->FUN_00406cd0(m_unk0x218) != 0) {
 				PopMenu(1, 1);
 				m_unk0x1d8 = 7;
 			} else {
@@ -3238,7 +3238,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x24:
 		switch (item) {
 		case 0:
-			if (A->FUN_00406cd0(m_unk0x218) != 0) {
+			if (demos->FUN_00406cd0(m_unk0x218) != 0) {
 				PopMenu(1, 1);
 				m_unk0x1d8 = 7;
 			} else {
@@ -3271,7 +3271,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x25:
 		if (item == 0) {
 			if (FUN_00423810(0) != 0) {
-				if (A->FUN_00406cd0(m_unk0x218) != 0) {
+				if (demos->FUN_00406cd0(m_unk0x218) != 0) {
 					FinishMenu(1);
 					m_unk0x1d8 = 8;
 				} else {
@@ -3343,7 +3343,7 @@ int cMenuManager::SelectMenuItem()
 	case 0x29:
 		switch (item) {
 		case 1:
-			if (A->FUN_00406cd0(m_unk0x218) != 0) {
+			if (demos->FUN_00406cd0(m_unk0x218) != 0) {
 				PopMenu(1, 1);
 				m_unk0x1d8 = 8;
 			} else {
@@ -3352,7 +3352,7 @@ int cMenuManager::SelectMenuItem()
 			}
 			break;
 		case 0:
-			if (A->FUN_00406cd0(m_unk0x218) != 0) {
+			if (demos->FUN_00406cd0(m_unk0x218) != 0) {
 				PopMenu(1, 1);
 				m_unk0x1d8 = 9;
 			} else {
@@ -3418,22 +3418,22 @@ int cMenuManager::SelectMenuItem()
 		break;
 	case 0x2f:
 		if (item >= 0 && item <= 3) {
-			int v;
+			int kind;
 			switch (item) {
 			case 1:
-				v = 0xb;
+				kind = 0xb;
 				break;
 			case 2:
-				v = 9;
+				kind = 9;
 				break;
 			case 3:
-				v = 0xc;
+				kind = 0xc;
 				break;
 			default:
-				v = 10;
+				kind = 10;
 				break;
 			}
-			g_unk0x554484->FUN_00411e90(v);
+			g_unk0x554484->FUN_00411e90(kind);
 			FinishMenu(1);
 			m_unk0x1d8 = 4;
 		} else {
@@ -3968,20 +3968,20 @@ void cMenuManager::FindMenuBounds()
 	int i;
 	for (i = 8; i != 0; i--, text++) {
 		if ((*text)->m_text[0] != 0) {
-			sVec2 a;
-			sVec2 b;
-			(*text)->GetStringBounds(&a, &b);
-			if (a.m_x < mn.m_x) {
-				mn.m_x = a.m_x;
+			sVec2 topLeft;
+			sVec2 bottomRight;
+			(*text)->GetStringBounds(&topLeft, &bottomRight);
+			if (topLeft.m_x < mn.m_x) {
+				mn.m_x = topLeft.m_x;
 			}
-			if (a.m_y < mn.m_y) {
-				mn.m_y = a.m_y;
+			if (topLeft.m_y < mn.m_y) {
+				mn.m_y = topLeft.m_y;
 			}
-			if (b.m_x > mx.m_x) {
-				mx.m_x = b.m_x;
+			if (bottomRight.m_x > mx.m_x) {
+				mx.m_x = bottomRight.m_x;
 			}
-			if (b.m_y > mx.m_y) {
-				mx.m_y = b.m_y;
+			if (bottomRight.m_y > mx.m_y) {
+				mx.m_y = bottomRight.m_y;
 			}
 		}
 	}
@@ -4021,21 +4021,21 @@ void cMenuManager::FindMenuBounds()
 	}
 	case 0x17:
 		if (FE_NET->m_unk0x5c == 1) {
-			sVec2 a;
-			sVec2 b;
+			sVec2 topLeft;
+			sVec2 bottomRight;
 			m_texts[1]->FUN_004b3b10(0x10b, 1, 0);
-			m_texts[1]->GetStringBounds(&a, &b);
-			if (a.m_x < mn.m_x) {
-				mn.m_x = a.m_x;
+			m_texts[1]->GetStringBounds(&topLeft, &bottomRight);
+			if (topLeft.m_x < mn.m_x) {
+				mn.m_x = topLeft.m_x;
 			}
-			if (a.m_y < mn.m_y) {
-				mn.m_y = a.m_y;
+			if (topLeft.m_y < mn.m_y) {
+				mn.m_y = topLeft.m_y;
 			}
-			if (b.m_x > mx.m_x) {
-				mx.m_x = b.m_x;
+			if (bottomRight.m_x > mx.m_x) {
+				mx.m_x = bottomRight.m_x;
 			}
-			if (b.m_y > mx.m_y) {
-				mx.m_y = b.m_y;
+			if (bottomRight.m_y > mx.m_y) {
+				mx.m_y = bottomRight.m_y;
 			}
 			m_texts[1]->FUN_004b3b10(0xf3, 1, 0);
 		}
@@ -4044,7 +4044,7 @@ void cMenuManager::FindMenuBounds()
 }
 
 // FUNCTION: LEGORACERS2 0x423540
-float cMenuManager::FUN_00423540(float p_a, float p_b)
+float cMenuManager::FUN_00423540(float p_scaleX, float p_scaleY)
 {
 	float widest = 0;
 	for (int i = 0; i <= 7; i++) {
@@ -4052,9 +4052,9 @@ float cMenuManager::FUN_00423540(float p_a, float p_b)
 		if (text->m_text[0] != 0) {
 			float width = text->m_width;
 			if (i == 6) {
-				width = width * p_a;
+				width = width * p_scaleX;
 			} else if (i == 7) {
-				width = width * p_b;
+				width = width * p_scaleY;
 			}
 			if (width > widest) {
 				widest = width;

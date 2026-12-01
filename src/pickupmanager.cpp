@@ -376,13 +376,13 @@ int cWeaponsManager::WeaponBlackBoxAllocator(cObject* p_racer)
 	if (random->m_unk0x48 == 0) {
 		roll = 0.0f;
 	} else {
-		cRandomFloat* r = &random->m_float0;
-		r->m_seed = r->m_mul * r->m_seed + r->m_add;
+		cRandomFloat* generator = &random->m_float0;
+		generator->m_seed = generator->m_mul * generator->m_seed + generator->m_add;
 		union {
 			unsigned int u;
 			float f;
 		} v;
-		v.u = (r->m_mask & r->m_seed) | *(unsigned int*) &r->m_scale;
+		v.u = (generator->m_mask & generator->m_seed) | *(unsigned int*) &generator->m_scale;
 		roll = (v.f - 1.0f) * 100.0f;
 	}
 
@@ -668,15 +668,15 @@ void cWeaponPickupBandRenderer::VTable0x0c(cObject* p_object)
 {
 	cGeneralMobile& mobile = *(cGeneralMobile*) p_object;
 	float fade = mobile.m_unk0x48->m_fade;
-	float f = 1.0f - fade;
-	sMaterialColourValue c = m_unk0xc4;
-	c *= f * m_unk0xd4;
-	m_unk0xc0->m_emissive = c;
+	float intensity = 1.0f - fade;
+	sMaterialColourValue colour = m_unk0xc4;
+	colour *= intensity * m_unk0xd4;
+	m_unk0xc0->m_emissive = colour;
 	g_renderer->VTable0x30(&m_unk0x98, mobile.GetPos());
 	g_renderer->VTable0x4c(m_unk0xbc);
-	c = m_unk0x5c;
-	c *= f * m_unk0x6c;
-	m_unk0xc0->m_emissive = c;
+	colour = m_unk0x5c;
+	colour *= intensity * m_unk0x6c;
+	m_unk0xc0->m_emissive = colour;
 	g_renderer->VTable0x30(&m_unk0x30, mobile.GetPos());
 	g_renderer->VTable0x4c(m_unk0xbc);
 	m_unk0x58->m_unk0x44 = fade;
@@ -789,15 +789,15 @@ struct sPickupFxColour : public sMaterialColourValue {
 void cBonusPickupRenderer::VTable0x0c(cObject* p_object)
 {
 	float fade = ((cGeneralMobile*) p_object)->m_unk0x48->m_fade;
-	float f = 1.0f - fade;
+	float intensity = 1.0f - fade;
 	sPickupFxColour colour = *(sPickupFxColour*) &m_colourA;
-	colour *= f;
+	colour *= intensity;
 	*(sPickupFxColour*) &m_unk0x78->m_emissive = colour;
 	cMobilePhysics& body = *(cMobilePhysics*) ((char*) p_object + 0x58);
 	g_renderer->VTable0x30(&m_matrixA, body.GetPos());
 	g_renderer->VTable0x4c(m_unk0x74);
 	colour = *(sPickupFxColour*) &m_colourB;
-	colour *= f;
+	colour *= intensity;
 	*(sPickupFxColour*) &m_unk0x78->m_emissive = colour;
 	g_renderer->VTable0x30(&m_matrixB, body.GetPos());
 	g_renderer->VTable0x4c(m_unk0x74);

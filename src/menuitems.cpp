@@ -826,21 +826,21 @@ float cSlider::FindMouseSliderVal()
 // FUNCTION: LEGORACERS2 0x41abf0
 int cSlider::FindNearestNotchValue(float p_value, float* p_out)
 {
-	float v = 0.0f;
+	float notch = 0.0f;
 	int i = 0;
 	int best = 0;
 	*p_out = 0.0f;
 	float bestDist = 1000.0f;
 	do {
-		float dist = (float) fabs(v - p_value);
+		float dist = (float) fabs(notch - p_value);
 		if (dist < bestDist) {
-			*p_out = v;
+			*p_out = notch;
 			best = i;
 			bestDist = dist;
 		}
-		v += m_step;
+		notch += m_step;
 		i++;
-	} while (v <= 1.001f);
+	} while (notch <= 1.001f);
 	return best;
 }
 
@@ -1005,8 +1005,8 @@ cYesNo::~cYesNo()
 // Creates the two option chooser: five texts (the two option names, the label in the middle, the two
 // brackets' captions) laid out in a row, the selected one pulsing, and the brackets.
 // FUNCTION: LEGORACERS2 0x41b0d0
-void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_a, int p_b, int p_textA,
-	int p_textB, float p_width, int p_d, int p_wrap)
+void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_text2, int p_text0, int p_textA,
+	int p_textB, float p_width, int p_front, int p_wrap)
 {
 	FUN_00419740();
 	m_id = p_id;
@@ -1020,7 +1020,7 @@ void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_a, int p_
 	desc.m_clip[0] = sVec2(0.0f, 0.0f);
 	desc.m_color = 0xffffffff;
 	desc.m_scale = 1.0f;
-	int layer = (p_d ? 2 : 0) + 9;
+	int layer = (p_front ? 2 : 0) + 9;
 	desc.m_clip[1] = sVec2(1.0f, 1.0f);
 	desc.m_font = m_font;
 	desc.m_layer = layer;
@@ -1045,18 +1045,18 @@ void cYesNo::Begin(int p_id, const sVec2* p_pos, int p_selected, int p_a, int p_
 		m_texts[4]->FUN_004b3b10(p_textB, 8, 0);
 	}
 	// orig: both arms push their own id into one shared call (tail-merged)
-	if (p_b == -1) {
+	if (p_text0 == -1) {
 		m_texts[0]->FUN_004b3b10(2, 0, 0);
 	}
 	else {
-		m_texts[0]->FUN_004b3b10(p_b, 0, 0);
+		m_texts[0]->FUN_004b3b10(p_text0, 0, 0);
 	}
 	m_texts[1]->FUN_004b3b70("/", 0, 0);
-	if (p_a == -1) {
+	if (p_text2 == -1) {
 		m_texts[2]->FUN_004b3b10(3, 0, 0);
 	}
 	else {
-		m_texts[2]->FUN_004b3b10(p_a, 0, 0);
+		m_texts[2]->FUN_004b3b10(p_text2, 0, 0);
 	}
 
 	unsigned int color;
@@ -1169,9 +1169,9 @@ int cYesNo::VTable0x10(int* p_changed, sEdgeControlData* p_input)
 			m_mouse.m_y = mouse.m_y;
 		}
 		if (cursor->m_pressed & 1) {
-			int h = *hover;
-			if (h != -1) {
-				m_selected = h;
+			int hovered = *hover;
+			if (hovered != -1) {
+				m_selected = hovered;
 				result = 2;
 			}
 		}
@@ -1231,14 +1231,14 @@ void cYesNo::VTable0x00()
 	cTextString** text = m_texts;
 	int i = 5;
 	do {
-		cTextString* t = *text;
-		if (t->m_text[0] != 0) {
-			sPoint2 min = *(sPoint2*) &t->m_desc.m_x;
+		cTextString* item = *text;
+		if (item->m_text[0] != 0) {
+			sPoint2 min = *(sPoint2*) &item->m_desc.m_x;
 			sPoint2 max = min;
 			sPoint2 size;
-			size.m_x = t->m_width;
+			size.m_x = item->m_width;
 			max.m_x += size.m_x;
-			size.m_y = t->GetStringHeight();
+			size.m_y = item->GetStringHeight();
 			max.m_y += size.m_y;
 			if (min.m_x < m_boundsMin.m_x) {
 				m_boundsMin.m_x = min.m_x;
@@ -1372,13 +1372,13 @@ void cNumberSelect::VTable0x00()
 	m_value = m_max;
 	FUN_0041b840();
 	m_text->FUN_004b3b70(m_digits, 1, 0);
-	cTextString* t = m_text;
-	sPoint2 min = *(sPoint2*) &t->m_desc.m_x;
+	cTextString* item = m_text;
+	sPoint2 min = *(sPoint2*) &item->m_desc.m_x;
 	sPoint2 max = min;
 	sPoint2 size;
-	size.m_x = t->m_width;
+	size.m_x = item->m_width;
 	max.m_x += size.m_x;
-	size.m_y = t->GetStringHeight();
+	size.m_y = item->GetStringHeight();
 	max.m_y += size.m_y;
 	if (min.m_x < m_boundsMin.m_x) {
 		m_boundsMin.m_x = min.m_x;

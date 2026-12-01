@@ -185,12 +185,12 @@ const float g_unk0x532624 = 0.0f;
 void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_time, int p_arg)
 {
 	int textId;
-	sVec2 a;
-	sVec2 b;
-	a.m_x = 0.0f;
-	a.m_y = 0.0f;
-	b.m_x = 0.0f;
-	b.m_y = 0.0f;
+	sVec2 bubblePos;
+	sVec2 bubbleSize;
+	bubblePos.m_x = 0.0f;
+	bubblePos.m_y = 0.0f;
+	bubbleSize.m_x = 0.0f;
+	bubbleSize.m_y = 0.0f;
 	eTextBoxJibberFlags flag = tTextBoxJibberFlagNormal;
 
 	if (p_flags != 0) {
@@ -200,8 +200,8 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 	switch (p_kind) {
 	case 0:
 		textId = 0x35;
-		a = sVec2(0.2f, 0.2f);
-		b = sVec2(0.6f, 0.0f);
+		bubblePos = sVec2(0.2f, 0.2f);
+		bubbleSize = sVec2(0.6f, 0.0f);
 		break;
 	case 1:
 		textId = 0x34;
@@ -211,8 +211,8 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 	position:
 		{
 			cHUDManager* mgr = g_unk0x554480;
-			a = *(sVec2*) mgr->m_positions.GetHUDPosition(10);
-			b = *(sVec2*) mgr->m_positions.GetHUDPosition(11);
+			bubblePos = *(sVec2*) mgr->m_positions.GetHUDPosition(10);
+			bubbleSize = *(sVec2*) mgr->m_positions.GetHUDPosition(11);
 		}
 		break;
 	case 2:
@@ -238,8 +238,8 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 		default:
 			return;
 		}
-		a = sVec2(0.45f, 0.8f);
-		b = sVec2(0.5f, 0.0f);
+		bubblePos = sVec2(0.45f, 0.8f);
+		bubbleSize = sVec2(0.5f, 0.0f);
 		flag = tTextBoxJibberFlagNoJibber;
 		break;
 	case 3: {
@@ -302,8 +302,8 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 		default:
 			return;
 		}
-		a = sVec2(g_unk0x532618, g_unk0x53261c);
-		b = sVec2(g_unk0x532620, g_unk0x532624);
+		bubblePos = sVec2(g_unk0x532618, g_unk0x53261c);
+		bubbleSize = sVec2(g_unk0x532620, g_unk0x532624);
 		flag = tTextBoxJibberFlagNoJibber;
 		break;
 	}
@@ -316,7 +316,7 @@ void cNPCTextManager::FUN_0045faf0(unsigned int p_flags, int p_kind, float p_tim
 	g_unk0x55446c->GetString(textId, &text);
 	m_time = p_time;
 	m_id = 0;
-	m_bubble = m_manager->StartTextBox(text, &a, &b, 0, flag, 2, p_arg);
+	m_bubble = m_manager->StartTextBox(text, &bubblePos, &bubbleSize, 0, flag, 2, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x45fe80
@@ -333,18 +333,18 @@ int FUN_0045fe80(const short* p_text)
 void cNPCTextManager::FUN_0045feb0(int p_id, const char* p_key, float p_time, int p_arg)
 {
 	cHUDPositions* list = &g_unk0x554480->m_positions;
-	sVec2 a = *(sVec2*) list->GetHUDPosition(10);
-	sVec2 b = *(sVec2*) list->GetHUDPosition(11);
+	sVec2 bubblePos = *(sVec2*) list->GetHUDPosition(10);
+	sVec2 bubbleSize = *(sVec2*) list->GetHUDPosition(11);
 	FUN_00460070();
 	wchar_t* text = 0;
 	g_unk0x55446c->FUN_004b7910(p_key, &text);
 	m_time = p_time;
 	m_id = p_id;
-	m_bubble = m_manager->StartTextBox(text, &a, &b, p_id, m_unk0x6c, 2, p_arg);
+	m_bubble = m_manager->StartTextBox(text, &bubblePos, &bubbleSize, p_id, m_unk0x6c, 2, p_arg);
 	float speed = m_manager->ResetTextBoxCharTime();
-	int n = FUN_0045fe80((short*) text);
-	if ((float) n * speed > p_time - 0.5f) {
-		m_manager->FUN_00439050((p_time - 0.5f) / (float) n);
+	int length = FUN_0045fe80((short*) text);
+	if ((float) length * speed > p_time - 0.5f) {
+		m_manager->FUN_00439050((p_time - 0.5f) / (float) length);
 	}
 }
 
@@ -352,14 +352,14 @@ void cNPCTextManager::FUN_0045feb0(int p_id, const char* p_key, float p_time, in
 void cNPCTextManager::FUN_0045ffb0(int p_id, int p_textId, float p_time, int p_arg)
 {
 	cHUDPositions* list = &g_unk0x554480->m_positions;
-	sVec2 a = *(sVec2*) list->GetHUDPosition(10);
-	sVec2 b = *(sVec2*) list->GetHUDPosition(11);
+	sVec2 bubblePos = *(sVec2*) list->GetHUDPosition(10);
+	sVec2 bubbleSize = *(sVec2*) list->GetHUDPosition(11);
 	FUN_00460070();
 	wchar_t* text = 0;
 	g_unk0x55446c->GetString(p_textId, &text);
 	m_time = p_time;
 	m_id = p_id;
-	m_bubble = m_manager->StartTextBox(text, &a, &b, p_id, m_unk0x6c, 2, p_arg);
+	m_bubble = m_manager->StartTextBox(text, &bubblePos, &bubbleSize, p_id, m_unk0x6c, 2, p_arg);
 }
 
 // FUNCTION: LEGORACERS2 0x460050

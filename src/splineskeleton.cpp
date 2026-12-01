@@ -79,9 +79,9 @@ void cSplineSkeleton::FUN_004d64d0(cSplineObject* p_spline, cObject* p_target)
 void cSplineSkeleton::FUN_004d6530()
 {
 	if (m_target && m_spline) {
-		float v = *(float*) &m_unk0xb4 * m_length * 0.01f;
+		float distance = *(float*) &m_unk0xb4 * m_length * 0.01f;
 		m_unk0x9c &= 0xffffffdf;
-		m_unk0x98 = v;
+		m_unk0x98 = distance;
 		cUnk0x54* body = m_target->m_unk0x54;
 		FUN_inline_SyncBody(body);
 	}
@@ -134,28 +134,28 @@ int cSplineSkeleton::VTable0x18(float p_time)
 	*(float*) &m_unk0xa0 = drift.m_x * p_time + *(float*) &m_unk0xa0;
 	*(float*) &m_unk0xa4 = drift.m_y * p_time + *(float*) &m_unk0xa4;
 
-	float t = drift.m_z * p_time + m_unk0x98;
-	if (t >= m_length) {
+	float distance = drift.m_z * p_time + m_unk0x98;
+	if (distance >= m_length) {
 		if (m_unk0x9c & 2) {
-			t = t - m_length;
+			distance = distance - m_length;
 		}
 		else {
-			t = m_length;
+			distance = m_length;
 		}
 	}
-	else if (t < 0.0f) {
+	else if (distance < 0.0f) {
 		if (m_unk0x9c & 2) {
-			t = t + m_length;
+			distance = distance + m_length;
 		}
 		else {
-			t = 0.0f;
+			distance = 0.0f;
 		}
 	}
 
 	Vector point;
 	int segment;
-	float fraction = m_spline->GetPointAtDistance(&point, t, &segment);
-	m_unk0x98 = t;
+	float fraction = m_spline->GetPointAtDistance(&point, distance, &segment);
+	m_unk0x98 = distance;
 
 	sVec3Init up(0.0f, 1.0f, 0.0f);
 	if (m_unk0x9c & 4) {
@@ -201,13 +201,13 @@ cRegisterSplineSkeleton g_splineSkeletonFactory = cRegisterSplineSkeleton("cSpli
 cObjectFactory* g_unk0x54aca4 = &g_splineSkeletonFactory;
 
 // FUNCTION: LEGORACERS2 0x4d6a30
-int cRegisterSplineSkeleton::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned int p_dV)
+int cRegisterSplineSkeleton::VTable0x0c(void* p_aV, int* p_bV, int p_command, unsigned int p_dV)
 {
 	int p_a = (int) p_aV;
 	int p_b = (int) p_bV;
 	int p_d = (int) p_dV;
 	sSplineSkeletonDesc* desc = (sSplineSkeletonDesc*) p_a;
-	switch (p_c) {
+	switch (p_command) {
 	case 2:
 		if ((unsigned int) p_d < 0x74) {
 			return 0;
@@ -234,7 +234,7 @@ int cRegisterSplineSkeleton::VTable0x0c(void* p_aV, int* p_bV, int p_c, unsigned
 void cSplineSkeleton::ResetAnimParams()
 {
 	((cSplineTarget*) m_target)->m_unk0x1e4->ResetAnimations();
-	float v = *(float*) &m_unk0xb8;
-	((cSplineTarget*) m_target)->m_unk0x1e4->m_runSpeed = v;
+	float runSpeed = *(float*) &m_unk0xb8;
+	((cSplineTarget*) m_target)->m_unk0x1e4->m_runSpeed = runSpeed;
 	m_unk0xbc = 0;
 }

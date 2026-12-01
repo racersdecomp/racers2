@@ -52,10 +52,10 @@ void cPS2SoundInterface::VTable0x88(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee800
-void cPS2SoundInterface::VTable0x8c(int p_a, int p_b)
+void cPS2SoundInterface::VTable0x8c(int p_clip, int p_param)
 {
 	if (m_unk0x24ba0) {
-		FUN_004ee880(p_a, p_b);
+		FUN_004ee880(p_clip, p_param);
 	}
 }
 
@@ -81,20 +81,20 @@ void cPS2SoundInterface::VTable0x90(int p_flush)
 }
 
 // FUNCTION: LEGORACERS2 0x4ee880
-int cPS2SoundInterface::FUN_004ee880(int p_a, int p_b)
+int cPS2SoundInterface::FUN_004ee880(int p_clip, int p_param)
 {
 	if (m_unk0x24bac >= 8) {
 		return 0;
 	}
 
-	int i = m_unk0x24ba8 + m_unk0x24bac;
-	if (i > 7) {
-		i -= 8;
+	int slot = m_unk0x24ba8 + m_unk0x24bac;
+	if (slot > 7) {
+		slot -= 8;
 	}
 
-	m_unk0x24bb0[i] = p_b;
-	m_unk0x24bd0[i] = p_a;
-	m_unk0x24bf0[i] = 1;
+	m_unk0x24bb0[slot] = p_param;
+	m_unk0x24bd0[slot] = p_clip;
+	m_unk0x24bf0[slot] = 1;
 	m_unk0x24bac++;
 	if (!m_unk0x24ba4->FUN_004f2590() && !m_unk0x24ba4->m_unk0x00) {
 		FUN_004ee900();

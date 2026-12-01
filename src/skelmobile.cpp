@@ -206,13 +206,13 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 // FUNCTION: LEGORACERS2 0x452a40
 void cWalkerSkeleton::SetForwardDirFromQuat(const Quaternion* p_rot)
 {
-	Matrix m;
-	m.FUN_004a4d30(p_rot);
-	float x = m.m_m[0][2];
+	Matrix matrix;
+	matrix.FUN_004a4d30(p_rot);
+	float x = matrix.m_m[0][2];
 	m_unk0x2b8.m_x = x;
-	float y = m.m_m[1][2];
+	float y = matrix.m_m[1][2];
 	m_unk0x2b8.m_y = y;
-	float z = m.m_m[2][2];
+	float z = matrix.m_m[2][2];
 	m_unk0x2b8.m_z = z;
 }
 
@@ -294,16 +294,16 @@ int cWalkerSkeleton::VTable0x34(sContact* p_contact)
 	if (m_unk0x2a4 && (m_unk0x2a4->m_unk0xd8 & 4)) {
 		up = m_unk0x2ac;
 	}
-	float d = up.FUN_inline_Dot(m_unk0x2ac);
-	if (d < 0.2f) {
+	float upDot = up.FUN_inline_Dot(m_unk0x2ac);
+	if (upDot < 0.2f) {
 		// rt8: the original starts the 0.5 s no-drive timer here (mov [ebx+0x2a0], 0x3f000000); 0 let a
 		// minifig that lands on a steep contact keep driving (demo divergence at frame 30038)
 		m_unk0x2f8 = 0.5f;
-		if (d < 0.0f) {
-			d = 0.0f;
+		if (upDot < 0.0f) {
+			upDot = 0.0f;
 		}
 	}
-	m_unk0x2f4 = d;
+	m_unk0x2f4 = upDot;
 	return 0;
 }
 
@@ -326,11 +326,11 @@ int cWalkerSkeleton::VTable0x24()
 	float mass = owner->m_unk0xf8.m_unk0x04;
 	Scale(&m_unk0x108, g_unk0x579118, m_unk0xb4);
 	Scale(&m_unk0xfc, g_unk0x579118, m_unk0xa8);
-	float s = g_unk0x5790cc * m_unk0x120;
-	Vector t = m_unk0x2c4;
-	t *= s * mass;
-	m_unk0xfc += t;
-	m_unk0xfc.m_y = (1.0f - mass) * s + m_unk0xfc.m_y;
+	float gravity = g_unk0x5790cc * m_unk0x120;
+	Vector force = m_unk0x2c4;
+	force *= gravity * mass;
+	m_unk0xfc += force;
+	m_unk0xfc.m_y = (1.0f - mass) * gravity + m_unk0xfc.m_y;
 	return 0;
 }
 
@@ -366,11 +366,11 @@ int cWalkerSkeleton::VTable0x20()
 		return StandardUpdatePhysics();
 	}
 	m_unk0x2f0 = g_unk0x5790d4 + m_unk0x2f0;
-	float t = m_unk0x2f0;
-	if (t > 1.0f) {
-		t = 1.0f;
+	float blend = m_unk0x2f0;
+	if (blend > 1.0f) {
+		blend = 1.0f;
 	}
-	m_unk0x2c4.LinearInterpolation(sSkelVec3(0.0f, 1.0f, 0.0f), m_unk0x2d0, t);
+	m_unk0x2c4.LinearInterpolation(sSkelVec3(0.0f, 1.0f, 0.0f), m_unk0x2d0, blend);
 	m_unk0x300 = 0;
 	return StandardUpdatePhysics();
 }
@@ -388,24 +388,24 @@ void cWalkerSkeleton::ProcessFootsteps(int p_index)
 		else {
 			rate = 30.0f;
 		}
-		float t = (30.0f / rate) * time;
-		if (m_footsteps.m_wrapped != 0 && t < m_footsteps.m_lastFrame) {
+		float frameTime = (30.0f / rate) * time;
+		if (m_footsteps.m_wrapped != 0 && frameTime < m_footsteps.m_lastFrame) {
 			m_footsteps.m_wrapped = 0;
 		}
 		sSkelStep* entry = &m_footsteps.m_steps[m_footsteps.m_next];
-		FloatToInt(t);
-		if (!(t < entry->m_unk0x00) && m_footsteps.m_wrapped == 0) {
+		FloatToInt(frameTime);
+		if (!(frameTime < entry->m_unk0x00) && m_footsteps.m_wrapped == 0) {
 			GetPos();
 			m_footsteps.m_next++;
 			if (m_footsteps.m_next >= m_footsteps.m_numSteps) {
 				m_footsteps.m_next = 0;
 				m_footsteps.m_wrapped = 1;
-				m_footsteps.m_lastFrame = t;
+				m_footsteps.m_lastFrame = frameTime;
 			}
 			if (m_unk0x2fc != 0) {
-				int v = entry->m_unk0x08;
-				if (v >= 0) {
-					m_footsteps.m_voices[v]->VTable0x34();
+				int voice = entry->m_unk0x08;
+				if (voice >= 0) {
+					m_footsteps.m_voices[voice]->VTable0x34();
 				}
 			}
 		}

@@ -336,9 +336,9 @@ void cLegoWheel::StoreSubFrameState(const Vector& p_pos, const Quaternion& p_rot
 	pos = FUN_inline_Vec0xd4();
 	pos += m_unk0x294;
 	pos -= m_unk0x2a0;
-	Matrix m;
-	m.FUN_004a4d30(&model->m_rot);
-	pos.FUN_004a4e00(m);
+	Matrix matrix;
+	matrix.FUN_004a4d30(&model->m_rot);
+	pos.FUN_004a4e00(matrix);
 	pos.m_x = pos.m_x + model->m_pos.m_x;
 	pos.m_y = pos.m_y + model->m_pos.m_y;
 	pos.m_z = pos.m_z + model->m_pos.m_z;
@@ -451,27 +451,27 @@ void cLegoWheel::VTable0x3c(const String24* p_name, void* p_data)
 }
 
 // FUNCTION: LEGORACERS2 0x44c2d0
-cLegoTyreMarks::cLegoTyreMarks(float p_a, float p_b, float p_c, float p_d)
+cLegoTyreMarks::cLegoTyreMarks(float p_a, float p_b, float p_minSpeed, float p_maxSpeed)
 {
 	m_unk0x0c = p_a;
 	m_unk0x08 = p_b;
 	m_unk0x00 = -1;
 	m_unk0x04 = -1;
-	m_unk0x10 = p_c;
-	m_unk0x14 = p_d;
+	m_unk0x10 = p_minSpeed;
+	m_unk0x14 = p_maxSpeed;
 }
 
 // FUNCTION: LEGORACERS2 0x44c300
 float cLegoTyreMarks::CalculateIntensity(float p_speed)
 {
-	float t = (p_speed - m_unk0x10) / (m_unk0x14 - m_unk0x10);
-	if (t < 0.0f) {
-		t = g_unk0x531ae4;
+	float intensity = (p_speed - m_unk0x10) / (m_unk0x14 - m_unk0x10);
+	if (intensity < 0.0f) {
+		intensity = g_unk0x531ae4;
 	}
-	if (t > m_unk0x14) {
-		t = m_unk0x14;
+	if (intensity > m_unk0x14) {
+		intensity = m_unk0x14;
 	}
-	return t;
+	return intensity;
 }
 
 // The skid mark: appends to the trail with the colour faded by the slip.
@@ -600,17 +600,17 @@ void cLegoWheel::VTable0x10(int p_contact_arg)
 	Vector vel;
 	if (m_unk0x238 == 0x40 || m_unk0x238 == 0x80) {
 		sWheelContact* contact = (sWheelContact*) p_contact_arg;
-		cMobilePhysics* a = contact->m_a;
-		Vector p = contact->m_pos;
-		Vector* pos = a->GetPos();
-		p.m_x = p.m_x + pos->m_x;
-		p.m_y = p.m_y + pos->m_y;
-		p.m_z = p.m_z + pos->m_z;
+		cMobilePhysics* body = contact->m_a;
+		Vector worldPos = contact->m_pos;
+		Vector* pos = body->GetPos();
+		worldPos.m_x = worldPos.m_x + pos->m_x;
+		worldPos.m_y = worldPos.m_y + pos->m_y;
+		worldPos.m_z = worldPos.m_z + pos->m_z;
 		if ((cUnk0x54*) contact->m_b == cObject::m_unk0x54) {
 			float depth = contact->m_depth;
-			p.m_x = depth * contact->m_normal.m_x + p.m_x;
-			p.m_y = depth * contact->m_normal.m_y + p.m_y;
-			p.m_z = depth * contact->m_normal.m_z + p.m_z;
+			worldPos.m_x = depth * contact->m_normal.m_x + worldPos.m_x;
+			worldPos.m_y = depth * contact->m_normal.m_y + worldPos.m_y;
+			worldPos.m_z = depth * contact->m_normal.m_z + worldPos.m_z;
 		}
 
 		cLegoCar* car = (cLegoCar*) m_parent;
@@ -622,7 +622,7 @@ void cLegoWheel::VTable0x10(int p_contact_arg)
 			else {
 				vel = m_unk0xc0;
 			}
-			g_unk0x5430f8->FUN_004403f0(&p, ((cUnk0x4403a0*) &vel)->FUN_004403a0(), sMiniFigColour(surface->m_colour), surface->m_unk0x08);
+			g_unk0x5430f8->FUN_004403f0(&worldPos, ((cUnk0x4403a0*) &vel)->FUN_004403a0(), sMiniFigColour(surface->m_colour), surface->m_unk0x08);
 		}
 	}
 }
@@ -695,19 +695,19 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 
 	m_unk0x264 = (p_compression - m_unk0x264) * 0.125f + m_unk0x264;
 	float offset = -(m_unk0x264 - m_unk0x21c);
-	Vector v = m_unk0x204;
-	v *= offset;
-	v += m_unk0x268;
-	m_unk0x7c = v;
+	Vector axis = m_unk0x204;
+	axis *= offset;
+	axis += m_unk0x268;
+	m_unk0x7c = axis;
 
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
-	v.FUN_inline_Set((float) sin(angle * 0.5f), 0.0f, 0.0f);
+	axis.FUN_inline_Set((float) sin(angle * 0.5f), 0.0f, 0.0f);
 	Quaternion spinQuat;
-	*(Vector*) &spinQuat = v;
+	*(Vector*) &spinQuat = axis;
 	spinQuat.m_w = (float) cos(angle * 0.5f);
 
-	Quaternion q;
-	GetWheelDirection(&q, 1);
-	q.FUN_004a5500(spinQuat);
-	m_unk0x88 = q;
+	Quaternion orientation;
+	GetWheelDirection(&orientation, 1);
+	orientation.FUN_004a5500(spinQuat);
+	m_unk0x88 = orientation;
 }

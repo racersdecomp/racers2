@@ -130,20 +130,20 @@ void cWeaponSlizer::InitialiseObject()
 		m_flags |= 2;
 	}
 	m_flags = (m_flags & 0xffe09fff) | 0x8000;
-	sSlizerVertex* v = m_unk0x10a4;
+	sSlizerVertex* vert = m_unk0x10a4;
 	int handle = g_unk0x548c84;
 	int i;
-	for (i = 0x40; i != 0; i--, v++) {
-		v->m_unk0x0c = handle;
-		v->m_unk0x10[0].m_unk0x10 = 0.0f;
-		v->m_unk0x10[1].m_unk0x10 = 1.0f;
-		v->m_unk0x10[2].m_unk0x10 = 0.0f;
-		v->m_unk0x10[3].m_unk0x10 = 1.0f;
-		v->m_unk0x10[0].m_unk0x14 = 1.0f;
-		v->m_unk0x10[1].m_unk0x14 = 1.0f;
-		v->m_unk0x10[2].m_unk0x14 = 0.0f;
-		v->m_unk0x10[3].m_unk0x14 = 0.0f;
-		v->m_unk0x04 = 2;
+	for (i = 0x40; i != 0; i--, vert++) {
+		vert->m_unk0x0c = handle;
+		vert->m_unk0x10[0].m_unk0x10 = 0.0f;
+		vert->m_unk0x10[1].m_unk0x10 = 1.0f;
+		vert->m_unk0x10[2].m_unk0x10 = 0.0f;
+		vert->m_unk0x10[3].m_unk0x10 = 1.0f;
+		vert->m_unk0x10[0].m_unk0x14 = 1.0f;
+		vert->m_unk0x10[1].m_unk0x14 = 1.0f;
+		vert->m_unk0x10[2].m_unk0x14 = 0.0f;
+		vert->m_unk0x10[3].m_unk0x14 = 0.0f;
+		vert->m_unk0x04 = 2;
 	}
 	for (i = 0; i < 0x30; i++) {
 		m_unk0x1e0[i] = 0;
@@ -323,9 +323,9 @@ void cWeaponSlizer::VTable0x60()
 	Vector* ownerPos = m_unk0x190->VTable0x54();
 	Vector* pos = GetPos();
 	{ // match-only scope (lastmile: F1 frame layout)
-	Vector d = *pos;
-	d -= *ownerPos;
-	if (d.FUN_00431ef0(d) < 1000000.0f) {
+	Vector delta = *pos;
+	delta -= *ownerPos;
+	if (delta.FUN_00431ef0(delta) < 1000000.0f) {
 		Vector* at = &m_pos;
 		g_unk0x55449c->m_unk0x64->InitiateFireball(at, 1.0f);
 		sColour colour;
@@ -444,29 +444,29 @@ void cWeaponSlizer::Render()
 			g_renderer->m_unk0x7c->VTable0x00(2, 0, (cRenderGroup*) node, key);
 		}
 	}
-	sSlizerVertex* v = m_unk0x10a4;
+	sSlizerVertex* vert = m_unk0x10a4;
 	sSlizerTrail* trail = m_unk0x2a4;
-	for (i = 0; i < 0x40; i++, v++, trail++) {
-		sSlizerVecPair* q = v->m_unk0x10;
+	for (i = 0; i < 0x40; i++, vert++, trail++) {
+		sSlizerVecPair* pair = vert->m_unk0x10;
 		if (trail->m_unk0x34 > 0.0f) {
-			unsigned char c = (unsigned char) (int) (trail->m_unk0x34 * 255.0f);
+			unsigned char alpha = (unsigned char) (int) (trail->m_unk0x34 * 255.0f);
 			unsigned char bytes[4];
-			bytes[0] = c;
-			bytes[1] = c;
-			bytes[2] = c;
-			bytes[3] = c;
+			bytes[0] = alpha;
+			bytes[1] = alpha;
+			bytes[2] = alpha;
+			bytes[3] = alpha;
 			unsigned int colour = *(unsigned int*) bytes;
-			q[0].m_unk0x00 = trail->m_unk0x0c;
-			q[1].m_unk0x00 = trail->m_unk0x18;
-			q[0].m_unk0x0c = colour;
-			q[1].m_unk0x0c = colour;
+			pair[0].m_unk0x00 = trail->m_unk0x0c;
+			pair[1].m_unk0x00 = trail->m_unk0x18;
+			pair[0].m_unk0x0c = colour;
+			pair[1].m_unk0x0c = colour;
 			int prevIndex = i != 0 ? i - 1 : 0x3f;
 			sSlizerTrail* prev = &m_unk0x2a4[prevIndex];
 			if (prev->m_unk0x34 == 0.0f || prevIndex == m_unk0x2ca4) {
-				q[2].m_unk0x00 = trail->m_unk0x0c;
-				q[3].m_unk0x00 = trail->m_unk0x18;
-				q[2].m_unk0x0c = colour;
-				q[3].m_unk0x0c = colour;
+				pair[2].m_unk0x00 = trail->m_unk0x0c;
+				pair[3].m_unk0x00 = trail->m_unk0x18;
+				pair[2].m_unk0x0c = colour;
+				pair[3].m_unk0x0c = colour;
 			} else {
 				unsigned char c2 = (unsigned char) (int) (trail->m_unk0x34 * 255.0f);
 				unsigned char bytes2[4];
@@ -475,13 +475,13 @@ void cWeaponSlizer::Render()
 				bytes2[2] = c2;
 				bytes2[3] = c2;
 				unsigned int colour2 = *(unsigned int*) bytes2;
-				q[2].m_unk0x00 = prev->m_unk0x0c;
-				q[3].m_unk0x00 = prev->m_unk0x18;
-				q[2].m_unk0x0c = colour2;
-				q[3].m_unk0x0c = colour2;
+				pair[2].m_unk0x00 = prev->m_unk0x0c;
+				pair[3].m_unk0x00 = prev->m_unk0x18;
+				pair[2].m_unk0x0c = colour2;
+				pair[3].m_unk0x0c = colour2;
 			}
-			int key = g_renderer->FUN_004bdf00(&q[0].m_unk0x00);
-			g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) v, key);
+			int key = g_renderer->FUN_004bdf00(&pair[0].m_unk0x00);
+			g_renderer->m_unk0x7c->VTable0x00(3, 0, (cRenderGroup*) vert, key);
 		}
 	}
 }
@@ -497,17 +497,17 @@ int cWeaponSlizer::VTable0x24()
 		sContact contact;
 		if (m_unk0x1dc->GetSensorInfo(&contact)) {
 			m_unk0x1cc = contact.m_unk0x0c;
-			float d = contact.m_unk0x24 - g_unk0x533bcc;
-			Vector t = *((cMobilePhysics*) ((char*) m_unk0x1dc + 0x58))->GetPos();
-			float s = -d;
-			FUN_inline_SdAddScaled(s, t, m_unk0x1dc->m_unk0x194);
-			t -= m_pos;
-			t.FUN_004a4c80();
-			// The scale is assigned inside its first use: c2 keeps the assignment's value on the FPU stack
-			// (`fld [m]; fld st(0); fmul [t.x]`) instead of reading the local back (res1, x87 rule FP-A1).
-			m_unk0x1c0.m_x = t.m_x * (s = m_unk0x1bc);
-			m_unk0x1c0.m_y = t.m_y * s;
-			m_unk0x1c0.m_z = t.m_z * s;
+			float depth = contact.m_unk0x24 - g_unk0x533bcc;
+			Vector bodyPos = *((cMobilePhysics*) ((char*) m_unk0x1dc + 0x58))->GetPos();
+			float push = -depth;
+			FUN_inline_SdAddScaled(push, bodyPos, m_unk0x1dc->m_unk0x194);
+			bodyPos -= m_pos;
+			bodyPos.FUN_004a4c80();
+			// The scale is assigned inside its first use: c2 keeps the assignment'push value on the FPU stack
+			// (`fld [m]; fld st(0); fmul [bodyPos.x]`) instead of reading the local back (res1, x87 rule FP-A1).
+			m_unk0x1c0.m_x = bodyPos.m_x * (push = m_unk0x1bc);
+			m_unk0x1c0.m_y = bodyPos.m_y * push;
+			m_unk0x1c0.m_z = bodyPos.m_z * push;
 			return 1;
 		}
 		m_unk0x1c0 = m_unk0xc0;
@@ -812,13 +812,13 @@ int cDiskSensorBody::PreventCollisionImpulse(sContact* p_contact)
 		if (!other->m_unk0x54->VTable0x00(0)) {
 			if (((cMobilePhysics*) ((char*) other + 0x58))->VTable0x34(p_contact) != 1) {
 				m_unk0x128++;
-				Vector v = *(Vector*) p_contact;
-				Quaternion q;
-				FUN_inline_Conjugate(&q, m_rot);
-				Matrix m;
-				m.FUN_004a4d30(&q);
-				v.FUN_004a4e00(m);
-				float dist = FUN_inline_Fabs(v.m_y);
+				Vector dir = *(Vector*) p_contact;
+				Quaternion inv;
+				FUN_inline_Conjugate(&inv, m_rot);
+				Matrix rot;
+				rot.FUN_004a4d30(&inv);
+				dir.FUN_004a4e00(rot);
+				float dist = FUN_inline_Fabs(dir.m_y);
 				if (m_unk0x138 > dist) {
 					m_unk0x138 = dist;
 					Vector* n = &m_unk0x12c;
@@ -880,12 +880,12 @@ static inline void FUN_inline_DiskAddScaled(Vector& p_d, const Vector& p_v, floa
 void cWeaponSensor::SetSensorPosition(const Vector* p_pos, const Vector* p_dir, const Vector* p_vel)
 {
 	sVec3C up(0.0f, 1.0f, 0.0f);
-	Vector w;
-	w.FUN_inline_Cross(*p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
-	w.FUN_004a4c80();
-	float d = w.FUN_inline_Dot(*p_dir);
+	Vector side;
+	side.FUN_inline_Cross(*p_vel, up); // vel x up: the pooled 0.0 the original subtracts (X14 / L3n)
+	side.FUN_004a4c80();
+	float facing = side.FUN_inline_Dot(*p_dir);
 	m_unk0x194 = *p_dir;
-	m_unk0x194 -= FUN_inline_DiskScaled(w, d);
+	m_unk0x194 -= FUN_inline_DiskScaled(side, facing);
 	m_unk0x194.FUN_004a4c80();
 	m_pos = *p_pos;
 	FUN_inline_DiskAddScaled(m_pos, m_unk0x194, 2.0f);

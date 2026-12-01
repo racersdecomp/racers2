@@ -178,9 +178,9 @@ void cWeaponBloodhound::InitialiseObject()
 	float angle = 0.0f;
 	float step = (g_unk0x533554 + g_unk0x533554) * 0.125f;
 	for (i = 0; i < 8; i++) {
-		float c = (float) cos(angle) * g_unk0x533648;
-		m_unk0x1b4[i] = c;
-		m_unk0x194[i] = c;
+		float cosA = (float) cos(angle) * g_unk0x533648;
+		m_unk0x1b4[i] = cosA;
+		m_unk0x194[i] = cosA;
 		angle += step;
 	}
 	unsigned char byte = (unsigned char) FUN_inline_FloatToInt(255.0f);
@@ -194,14 +194,14 @@ void cWeaponBloodhound::InitialiseObject()
 	sVec2 uv1(1.0f, 1.0f);
 	sVec2 uv2(1.0f, 0.0f);
 	for (i = 0; i < 8; i++) {
-		sBhQuad* q = &m_unk0x1f8[i];
-		q->m_v[0].m_uv = uv0;
-		q->m_v[1].m_uv = uv1;
-		q->m_v[2].m_uv = uv2;
-		q->m_unk0x04 = 2;
-		q->m_v[0].m_col = colour;
-		q->m_v[1].m_col = colour;
-		q->m_v[2].m_col = colour;
+		sBhQuad* quad = &m_unk0x1f8[i];
+		quad->m_v[0].m_uv = uv0;
+		quad->m_v[1].m_uv = uv1;
+		quad->m_v[2].m_uv = uv2;
+		quad->m_unk0x04 = 2;
+		quad->m_v[0].m_col = colour;
+		quad->m_v[1].m_col = colour;
+		quad->m_v[2].m_col = colour;
 	}
 }
 
@@ -385,9 +385,9 @@ int cWeaponBloodhound::VTable0x18(float p_time)
 		VTable0x60();
 	}
 	cRandom* rnd = GetRandomWrapper();
-	float r = rnd->m_float1.FUN_inline_Next();
+	float rand = rnd->m_float1.FUN_inline_Next();
 	m_unk0x1f4 = 1;
-	m_unk0x1f0 = (((r - 1.0f) * 0.3f) + 0.7f) * m_unk0x1ec;
+	m_unk0x1f0 = (((rand - 1.0f) * 0.3f) + 0.7f) * m_unk0x1ec;
 	return 1;
 }
 
@@ -449,14 +449,14 @@ int cWeaponBloodhound::VTable0x24()
 		BhField<Vector>(this, 0x154) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 		return 0;
 	}
-	float k = g_unk0x579118;
-	BhField<float>(this, 0x160) = k * BhField<float>(this, 0x10c);
-	BhField<float>(this, 0x164) = k * BhField<float>(this, 0x110);
-	BhField<float>(this, 0x168) = k * BhField<float>(this, 0x114);
-	k = g_unk0x579118;
-	BhField<float>(this, 0x154) = k * BhField<float>(this, 0x100);
-	BhField<float>(this, 0x158) = k * BhField<float>(this, 0x104);
-	BhField<float>(this, 0x15c) = k * BhField<float>(this, 0x108);
+	float drag = g_unk0x579118;
+	BhField<float>(this, 0x160) = drag * BhField<float>(this, 0x10c);
+	BhField<float>(this, 0x164) = drag * BhField<float>(this, 0x110);
+	BhField<float>(this, 0x168) = drag * BhField<float>(this, 0x114);
+	drag = g_unk0x579118;
+	BhField<float>(this, 0x154) = drag * BhField<float>(this, 0x100);
+	BhField<float>(this, 0x158) = drag * BhField<float>(this, 0x104);
+	BhField<float>(this, 0x15c) = drag * BhField<float>(this, 0x108);
 	return 0;
 }
 
@@ -466,13 +466,13 @@ int cWeaponBloodhound::VTable0x20()
 	if (m_unk0x184 >= 4) {
 		switch (m_unk0x188) {
 		case 2:
-			float t = m_unk0x1d8;
+			float step = m_unk0x1d8;
 			cGeneralMobile* kart = BhField<cGeneralMobile*>(m_unk0x190, 0x1e8);
 			Vector* pos = &m_unk0xc0;
 			*pos = kart->m_unk0xc0;
-			pos->m_x += t * m_unk0x1dc.m_x;
-			pos->m_y += t * m_unk0x1dc.m_y;
-			pos->m_z += t * m_unk0x1dc.m_z;
+			pos->m_x += step * m_unk0x1dc.m_x;
+			pos->m_y += step * m_unk0x1dc.m_y;
+			pos->m_z += step * m_unk0x1dc.m_z;
 			BhField<Vector>(this, 0x154) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 			BhField<Vector>(this, 0x160) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
 			BhField<Vector>(this, 0x10c) = FUN_inline_Vec3(0.0f, 0.0f, 0.0f);
@@ -517,37 +517,37 @@ void cWeaponBloodhound::Render()
 			sBhQuad* prev = &m_unk0x1f8[7];
 			float* table = &m_unk0x194[2];
 			for (i = 0; i < 8; i++, table++, quad++) {
-				Vector a;
-				a.m_y = table[0];
-				a.m_x = table[-2];
-				a.m_y = g_unk0x5736f8.m_y + a.m_y;
-				a.m_z = g_unk0x5736f8.m_z;
-				Vector b = a;
-				b.m_x = 0.0f;
-				b.m_y = g_unk0x5736f8.m_y;
-				b.m_z -= m_unk0x1f0 * 3.0f;
+				Vector top;
+				top.m_y = table[0];
+				top.m_x = table[-2];
+				top.m_y = g_unk0x5736f8.m_y + top.m_y;
+				top.m_z = g_unk0x5736f8.m_z;
+				Vector base = top;
+				base.m_x = 0.0f;
+				base.m_y = g_unk0x5736f8.m_y;
+				base.m_z -= m_unk0x1f0 * 3.0f;
 				{
-					Matrix m1;
-					m1.FUN_004a4d30(&rot);
-					a.FUN_004a4e00(m1);
+					Matrix rotA;
+					rotA.FUN_004a4d30(&rot);
+					top.FUN_004a4e00(rotA);
 				}
 				{
-					Matrix m2;
-					m2.FUN_004a4d30(&rot);
-					b.FUN_004a4e00(m2);
+					Matrix rotB;
+					rotB.FUN_004a4d30(&rot);
+					base.FUN_004a4e00(rotB);
 				}
-				a += pos;
+				top += pos;
 				quad->m_v[0].m_col = colour;
 				quad->m_v[1].m_col = colour;
 				quad->m_v[2].m_col = colour;
-				*(Vector*) &quad->m_v[0].m_x = a;
-				b += pos;
-				*(Vector*) &quad->m_v[2].m_x = b;
-				*(Vector*) &prev->m_v[1].m_x = a;
+				*(Vector*) &quad->m_v[0].m_x = top;
+				base += pos;
+				*(Vector*) &quad->m_v[2].m_x = base;
+				*(Vector*) &prev->m_v[1].m_x = top;
 				if (m_unk0x1f4 != 0) {
 					cRandom* rnd = GetRandomWrapper();
-					float r = rnd->m_float1.FUN_inline_Next();
-					float scaledR = (r - 1.0f) * 3.0f;
+					float rand = rnd->m_float1.FUN_inline_Next();
+					float scaledR = (rand - 1.0f) * 3.0f;
 					int pick = FUN_inline_FloatToInt(scaledR);
 					if (pick > 2) {
 						pick = 0;
@@ -628,9 +628,9 @@ int cWeaponBloodhound::AttackTarget()
 	Vector aim = *BhField<cGeneralMobile*>(m_unk0x4cc, 0x1e8)->GetPos();
 	aim.m_y = aim.m_y + 1.5f;
 	FlyTowardsPoint(&aim, 1);
-	Vector d = aim;
-	d -= m_pos;
-	float distSq = d.FUN_inline_LengthSqZyx();
+	Vector toAim = aim;
+	toAim -= m_pos;
+	float distSq = toAim.FUN_inline_LengthSqZyx();
 	if (distSq < 3.0f) {
 		m_unk0x188 = 5;
 		m_unk0x4cc->VTable0x3c(&LRMSG_HitByBloodhound, this);
@@ -645,11 +645,11 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 	Vector fwd;
 	fwd.FUN_inline_Set(matrix[2], matrix[5], matrix[8]);
 	m_unk0x4d0 = *p_target;
-	Vector d = *p_target;
+	Vector dir = *p_target;
 	Vector* mine = GetPos();
-	d -= *mine;
-	d.FUN_004a4c80();
-	float dot = d.FUN_inline_Dot(fwd);
+	dir -= *mine;
+	dir.FUN_004a4c80();
+	float dot = dir.FUN_inline_Dot(fwd);
 	float cosLimit;
 	float sinLimit;
 	if (p_mode != 0) {
@@ -661,21 +661,21 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 	}
 	if (dot < cosLimit) {
 		// Turn limit: rotate the heading towards the target by the limit angle only.
-		Vector c1;
-		c1.FUN_inline_Cross(fwd, d);
-		c1.FUN_004a4c80();
-		Vector c2;
-		c2.FUN_inline_Cross(c1, fwd);
-		c2.FUN_004a4c80();
+		Vector side;
+		side.FUN_inline_Cross(fwd, dir);
+		side.FUN_004a4c80();
+		Vector bend;
+		bend.FUN_inline_Cross(side, fwd);
+		bend.FUN_004a4c80();
 		fwd *= cosLimit;
-		c2 *= sinLimit;
-		fwd += c2;
-		d = fwd;
+		bend *= sinLimit;
+		fwd += bend;
+		dir = fwd;
 	}
-	Quaternion q;
+	Quaternion ori;
 	sVec3C up(0.0f, 1.0f, 0.0f);
-	q.CreateLineOfSightOri(d, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
-	SetRot(&q);
+	ori.CreateLineOfSightOri(dir, sVec3C(0.0f, 0.0f, 0.0f), up, 0);
+	SetRot(&ori);
 	m_matrix.FUN_004a4d30(&m_rot);
 	float lowLimit = 0.7f;
 	float highLimit = 0.85f;
@@ -695,8 +695,8 @@ void cWeaponBloodhound::FlyTowardsPoint(Vector* p_target, int p_mode)
 			m_unk0x4dc = g_unk0x53357c;
 		}
 	}
-	d *= m_unk0x4dc;
-	m_unk0xc0 = d;
+	dir *= m_unk0x4dc;
+	m_unk0xc0 = dir;
 }
 
 // FUNCTION: LEGORACERS2 0x483460

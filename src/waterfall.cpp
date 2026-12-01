@@ -116,30 +116,30 @@ void cWaterFall::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x4ce640
 void cWaterFall::FreeParticles()
 {
-	cParticle** p = m_spray;
+	cParticle** particle = m_spray;
 	int n = 0x20;
 	do {
-		g_unk0x67a318.FreeParticle(*p);
-		*p = 0;
-		p++;
+		g_unk0x67a318.FreeParticle(*particle);
+		*particle = 0;
+		particle++;
 		n--;
 	} while (n != 0);
 
-	p = m_drops;
+	particle = m_drops;
 	n = 0x20;
 	do {
-		g_unk0x67a318.FreeParticle(*p);
-		*p = 0;
-		p++;
+		g_unk0x67a318.FreeParticle(*particle);
+		*particle = 0;
+		particle++;
 		n--;
 	} while (n != 0);
 
-	p = m_splash;
+	particle = m_splash;
 	n = 0x40;
 	do {
-		g_unk0x67a318.FreeParticle(*p);
-		*p = 0;
-		p++;
+		g_unk0x67a318.FreeParticle(*particle);
+		*particle = 0;
+		particle++;
 		n--;
 	} while (n != 0);
 }
@@ -420,34 +420,34 @@ void cWaterFall::UpdateModel()
 	sModelGroup* group = m_target->m_unk0x48->m_unk0x08->FUN_inline_FindGroup(1);
 	cRenderGroup* meshes = group ? group->m_meshes : 0;
 	cWaterFallVertices* vertices = (cWaterFallVertices*) meshes->m_unk0x0c;
-	float u;
-	float v;
+	float deltaU;
+	float deltaV;
 	int offset;
 	switch (m_desc.m_mode) {
 	case 0:
-		u = m_desc.m_scroll[0];
-		v = m_desc.m_scroll[1];
+		deltaU = m_desc.m_scroll[0];
+		deltaV = m_desc.m_scroll[1];
 		offset = vertices->VTable0x48();
 		break;
 	case 1:
-		u = m_desc.m_scroll[0];
-		v = m_desc.m_scroll[1];
+		deltaU = m_desc.m_scroll[0];
+		deltaV = m_desc.m_scroll[1];
 		offset = vertices->VTable0x48() + 4;
 		break;
 	case 2:
-		u = -m_desc.m_scroll[0];
-		v = -m_desc.m_scroll[1];
+		deltaU = -m_desc.m_scroll[0];
+		deltaV = -m_desc.m_scroll[1];
 		offset = vertices->VTable0x48();
 		break;
 	case 3:
-		u = -m_desc.m_scroll[0];
-		v = -m_desc.m_scroll[1];
+		deltaU = -m_desc.m_scroll[0];
+		deltaV = -m_desc.m_scroll[1];
 		offset = vertices->VTable0x48() + 4;
 		break;
 	}
 
-	FUN_inline_WfWrap(m_scrollU, u);
-	FUN_inline_WfWrap(m_scrollV, v);
+	FUN_inline_WfWrap(m_scrollU, deltaU);
+	FUN_inline_WfWrap(m_scrollV, deltaV);
 
 	if (vertices->VTable0x04(0, 0, 1, 0) == 1) {
 		float* data = (float*) (vertices->VTable0x38(0) + offset);
@@ -455,15 +455,15 @@ void cWaterFall::UpdateModel()
 		if (vertices->VTable0x34() > 1) {
 			int n = vertices->VTable0x30();
 			for (int i = 0; i < n; i++) {
-				data[0] = data[0] + u;
-				data[2] = data[2] + v;
+				data[0] = data[0] + deltaU;
+				data[2] = data[2] + deltaV;
 				data = (float*) ((char*) data + stride);
 			}
 		}
 		else {
 			int n = vertices->VTable0x30();
 			for (int i = 0; i < n; i++) {
-				data[0] = data[0] + u;
+				data[0] = data[0] + deltaU;
 				data = (float*) ((char*) data + stride);
 			}
 		}
@@ -777,25 +777,25 @@ void cWaterFall::VTable0x34(int p_a)
 	g_renderer->VTable0x144(m_texSmoke, 2, 1.0f, 1.0f);
 
 	int i;
-	cParticle** p = m_drops;
-	for (i = 0; i < m_numDrops; i++, p++) {
-		if (*p) {
-			g_renderer->VTable0x148(*p);
+	cParticle** particle = m_drops;
+	for (i = 0; i < m_numDrops; i++, particle++) {
+		if (*particle) {
+			g_renderer->VTable0x148(*particle);
 		}
 	}
 
-	p = m_spray;
-	for (i = 0; i < m_numSpray; i++, p++) {
-		if (*p) {
-			g_renderer->VTable0x148(*p);
+	particle = m_spray;
+	for (i = 0; i < m_numSpray; i++, particle++) {
+		if (*particle) {
+			g_renderer->VTable0x148(*particle);
 		}
 	}
 
 	g_renderer->VTable0x144(m_texDrop, 2, 1.0f, 1.0f);
-	p = m_splash;
-	for (i = 0; i < m_numSplash; i++, p++) {
-		if (*p) {
-			g_renderer->VTable0x148(*p);
+	particle = m_splash;
+	for (i = 0; i < m_numSplash; i++, particle++) {
+		if (*particle) {
+			g_renderer->VTable0x148(*particle);
 		}
 	}
 
@@ -851,8 +851,8 @@ cSteamPoint::cSteamPoint(sObjectDesc* p_desc) : cObject(9, p_desc, 0)
 
 	if (m_desc.m_unk0x6c != 0.0f) {
 		Quaternion* rot = &m_desc.m_rot;
-		float w = rot->m_w;
-		if (w == 1.0f && FUN_inline_WfAbs(-rot->m_x) <= 0.0001f && FUN_inline_WfAbs(-rot->m_y) <= 0.0001f &&
+		float rotW = rot->m_w;
+		if (rotW == 1.0f && FUN_inline_WfAbs(-rot->m_x) <= 0.0001f && FUN_inline_WfAbs(-rot->m_y) <= 0.0001f &&
 			FUN_inline_WfAbs(-rot->m_z) <= 0.0001f) {
 			goto done;
 		}
@@ -887,9 +887,9 @@ void cSteamPoint::InitialiseObject()
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	m_particles = (cParticle**) mm->GetMemory(m_numParticles << 2, "Steam point particles");
 	int i = 0;
-	cParticle** p = m_particles;
-	for (; i < m_numParticles; i++, p++) {
-		*p = 0;
+	cParticle** particle = m_particles;
+	for (; i < m_numParticles; i++, particle++) {
+		*particle = 0;
 	}
 
 	String24 empty(g_unk0x553888);
@@ -917,13 +917,13 @@ void cSteamPoint::InitialiseObject()
 void cSteamPoint::ShutDownObject()
 {
 	int i = 0;
-	cParticle** p = m_particles;
+	cParticle** particle = m_particles;
 	if (0 < m_numParticles) {
 		do {
-			g_unk0x67a318.FreeParticle(*p);
-			*p = 0;
+			g_unk0x67a318.FreeParticle(*particle);
+			*particle = 0;
 			i++;
-			p++;
+			particle++;
 		} while (i < m_numParticles);
 	}
 
@@ -1062,16 +1062,16 @@ void cSteamPoint::VTable0x34(int p_a)
 {
 	g_renderer->VTable0x124(5);
 	g_renderer->VTable0x144(m_texture, 2, 1.0f, 1.0f);
-	cParticle** p = m_particles;
+	cParticle** particle = m_particles;
 	int i = 0;
 	if (0 < m_numParticles) {
 		do {
-			if (*p) {
-				g_renderer->VTable0x148(*p);
+			if (*particle) {
+				g_renderer->VTable0x148(*particle);
 			}
 
 			i++;
-			p++;
+			particle++;
 		} while (i < m_numParticles);
 	}
 

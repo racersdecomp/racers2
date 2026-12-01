@@ -31,19 +31,19 @@ int cPassiveForceObject::ForceObjectIsSleeping()
 // FUNCTION: LEGORACERS2 0x4cd870
 void cPassiveForceObject::GetWorldPositionDiff(Vector* p_out)
 {
-	Vector p;
-	m_ends[0].GetWorldPos(&p);
+	Vector otherPos;
+	m_ends[0].GetWorldPos(&otherPos);
 	m_ends[1].GetWorldPos(p_out);
-	*p_out -= p;
+	*p_out -= otherPos;
 }
 
 // FUNCTION: LEGORACERS2 0x4cd8c0
 void cPassiveForceObject::GetWorldVelocityDiff(Vector* p_out)
 {
-	Vector v;
+	Vector otherVel;
 	m_ends[0].GetWorldVel(p_out);
-	m_ends[1].GetWorldVel(&v);
-	*p_out -= v;
+	m_ends[1].GetWorldVel(&otherVel);
+	*p_out -= otherVel;
 }
 
 // FUNCTION: LEGORACERS2 0x4cd910
@@ -68,9 +68,9 @@ void cPassiveForceObject::ApplyForce(int p_reverse)
 				}
 
 				body->m_unk0xfc += impulse;
-				Vector r = m_ends[i].m_unk0x1c;
+				Vector offset = m_ends[i].m_unk0x1c;
 				Vector torque;
-				torque.FUN_inline_Cross(r, impulse);
+				torque.FUN_inline_Cross(offset, impulse);
 				body->m_unk0x108 += torque;
 			}
 		}
@@ -128,10 +128,10 @@ void cPassiveForceObject::SetupContactPoints(const sUnk0x4cdb00Desc* p_desc)
 // FUNCTION: LEGORACERS2 0x4cdc10
 void cReactiveForceObject::GetWorldAccelDiff(Vector* p_out)
 {
-	Vector a;
+	Vector otherAccel;
 	m_ends[0].GetWorldAcceleration(p_out);
-	m_ends[1].GetWorldAcceleration(&a);
-	*p_out -= a;
+	m_ends[1].GetWorldAcceleration(&otherAccel);
+	*p_out -= otherAccel;
 }
 
 // FUNCTION: LEGORACERS2 0x4cdc60
@@ -139,20 +139,20 @@ void cReactiveForceObject::GetWorldForceToProduceAccelerationInDirection(Vector*
 {
 	*p_out = *p_dir;
 	p_out->FUN_004a4e00(m_unk0x68);
-	Vector k = *p_out;
-	float s = p_target->FUN_inline_Dot(*p_dir) / k.FUN_inline_Dot(*p_dir);
-	p_out->m_x = s * p_dir->m_x;
-	p_out->m_y = s * p_dir->m_y;
-	p_out->m_z = s * p_dir->m_z;
+	Vector response = *p_out;
+	float scale = p_target->FUN_inline_Dot(*p_dir) / response.FUN_inline_Dot(*p_dir);
+	p_out->m_x = scale * p_dir->m_x;
+	p_out->m_y = scale * p_dir->m_y;
+	p_out->m_z = scale * p_dir->m_z;
 }
 
 // FUNCTION: LEGORACERS2 0x4cdd00
 void cReactiveForceObject::CacheMassMatrix(int p_invert)
 {
-	Matrix k;
+	Matrix otherInvMass;
 	m_ends[0].GetEffectiveInvMassMatrix(&m_unk0x68);
-	m_ends[1].GetEffectiveInvMassMatrix(&k);
-	m_unk0x68.FUN_004a5110(k);
+	m_ends[1].GetEffectiveInvMassMatrix(&otherInvMass);
+	m_unk0x68.FUN_004a5110(otherInvMass);
 	if (p_invert) {
 		m_unk0x8c.Invert(m_unk0x68);
 	}

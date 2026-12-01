@@ -75,40 +75,40 @@ int cTerrain2::GetCornerPoints(int p_x, int p_z, float* p_out)
 	float z1 = z0 + m_scaleZ;
 	// The four corners as ONE local array: elements 0, 2 and 3 live in registers, element 1 in its own slot;
 	// the frame keeps all 16 bytes (rule AGG-FRAME).
-	sTerrainPoint* p[4];
+	sTerrainPoint* corners[4];
 
 	if (tile == 0) {
-		p[0] = GetHeightmapPoint(p_x, p_z);
-		p[1] = GetHeightmapPoint(p_x, p_z + 1);
-		p[2] = GetHeightmapPoint(p_x + 1, p_z);
-		p[3] = GetHeightmapPoint(p_x + 1, p_z + 1);
+		corners[0] = GetHeightmapPoint(p_x, p_z);
+		corners[1] = GetHeightmapPoint(p_x, p_z + 1);
+		corners[2] = GetHeightmapPoint(p_x + 1, p_z);
+		corners[3] = GetHeightmapPoint(p_x + 1, p_z + 1);
 	} else {
 		sMapGrid* mip = &tile->m_mip[0];
 		p_x = p_x - tile->m_originX;
 		p_z = p_z - tile->m_originY;
 		mip->SetMipEdges(&g_unk0x67a688);
-		p[0] = FUN_inline_MipPoint(mip, p_x, p_z);
-		p[1] = FUN_inline_MipPoint(mip, p_x, p_z + 1);
-		p[2] = FUN_inline_MipPoint(mip, p_x + 1, p_z);
-		p[3] = FUN_inline_MipPoint(mip, p_x + 1, p_z + 1);
+		corners[0] = FUN_inline_MipPoint(mip, p_x, p_z);
+		corners[1] = FUN_inline_MipPoint(mip, p_x, p_z + 1);
+		corners[2] = FUN_inline_MipPoint(mip, p_x + 1, p_z);
+		corners[3] = FUN_inline_MipPoint(mip, p_x + 1, p_z + 1);
 	}
 
 	p_out[0] = x0;
 	p_out[2] = z0;
-	p_out[1] = (float) p[0]->m_height * m_scaleY;
+	p_out[1] = (float) corners[0]->m_height * m_scaleY;
 	p_out += 3;
 	p_out[0] = x0;
 	p_out[2] = z1;
-	p_out[1] = (float) p[1]->m_height * m_scaleY;
+	p_out[1] = (float) corners[1]->m_height * m_scaleY;
 	p_out += 3;
 	p_out[0] = x1;
 	p_out[2] = z0;
-	p_out[1] = (float) p[2]->m_height * m_scaleY;
+	p_out[1] = (float) corners[2]->m_height * m_scaleY;
 	p_out += 3;
 	p_out[0] = x1;
 	p_out[2] = z1;
-	p_out[1] = (float) p[3]->m_height * m_scaleY;
-	return !(p[3]->m_flags & 1);
+	p_out[1] = (float) corners[3]->m_height * m_scaleY;
+	return !(corners[3]->m_flags & 1);
 }
 
 // The terrain's lowest corner.
@@ -446,11 +446,11 @@ void cTerrain2::BuildCollisionMesh(scTerrain* p_hull, int p_x0, int p_z0, int p_
 
 // Builds the terrain triangles under a sphere (centre p_a, radius in p_b's bits) into the hull.
 // FUNCTION: LEGORACERS2 0x4c4cb0
-void cTerrain2::BuildCollisionTerrain(scTerrain* p_hull, void* p_a, int p_b)
+void cTerrain2::BuildCollisionTerrain(scTerrain* p_hull, void* p_centre, int p_radiusBits)
 {
 	cTerrain2* terrain = this;
-	const Vector* pos = (const Vector*) p_a;
-	float radius = *(float*) &p_b;
+	const Vector* pos = (const Vector*) p_centre;
+	float radius = *(float*) &p_radiusBits;
 	int xMin;
 	int zMin;
 	int xMax;

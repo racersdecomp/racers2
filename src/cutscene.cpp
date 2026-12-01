@@ -226,9 +226,9 @@ int cEventList::VTable0x18(float p_time)
 int cEventList::ProcessStateActive(float p_time)
 {
 	if (m_time < 0.0f) {
-		float t = p_time + m_time;
-		m_time = t;
-		if (t >= 0.0f) {
+		float time = p_time + m_time;
+		m_time = time;
+		if (time >= 0.0f) {
 			if (m_unk0x9f0 != 0) {
 				Vector* pos = m_unk0x60->VTable0x54();
 				m_unk0x9f4 = *pos;
@@ -295,8 +295,8 @@ static inline int FUN_inline_GetState(cUnk0x554470* p_state)
 int cEventList::ProcessStateSparkyMenu(float p_time)
 {
 	UpdateActors(p_time);
-	cUnk0x554470* s = FUN_inline_Unk554470();
-	if (s->m_unk0x58 != 2 && s->m_unk0x58 != 3 && s->m_unk0x58 != 4) {
+	cUnk0x554470* manager = FUN_inline_Unk554470();
+	if (manager->m_unk0x58 != 2 && manager->m_unk0x58 != 3 && manager->m_unk0x58 != 4) {
 		m_state = 2;
 	}
 
@@ -475,15 +475,15 @@ void cEventList::Activate(cCutsceneTarget* p_target, int p_a)
 		m_unk0x5c = state->GetViewportState(viewport);
 		if (m_unk0x9e8 != 0) {
 			g_unk0x554480->SetHUDArrowEnabled(p_target, 0);
-			float t;
+			float startTime;
 			if (p_a != 0) {
-				t = g_unk0x533338;
+				startTime = g_unk0x533338;
 			}
 			else {
-				t = -g_unk0x5332d8;
+				startTime = -g_unk0x5332d8;
 			}
 
-			m_time = t;
+			m_time = startTime;
 			p_target->SetIgnoreControllerInputs(1);
 			p_target->VTable0x74(1);
 			p_target->FUN_0044a4c0();
@@ -686,10 +686,10 @@ void cEventList::SetSpeed(float p_speed)
 // FUNCTION: LEGORACERS2 0x480060
 void cEventList::EnterYesNoState()
 {
-	float v[2];
-	v[0] = 0.5f;
-	v[1] = 0.65f;
-	FUN_inline_Unk554470()->StartYesNoSubMenu(v, 0, -1, -1, -1, -1);
+	float pos[2];
+	pos[0] = 0.5f;
+	pos[1] = 0.65f;
+	FUN_inline_Unk554470()->StartYesNoSubMenu(pos, 0, -1, -1, -1, -1);
 	m_state = 3;
 	m_unk0xa2c.FUN_inline_Clear();
 	FUN_0047e360()->SetFFEffectEnabled(0);
@@ -710,21 +710,21 @@ void cEventList::EnterSparkyMenuState()
 }
 
 // FUNCTION: LEGORACERS2 0x480140
-void cEventList::StartSplineLinker(int p_i, int p_a, int p_b, int p_c, float p_f)
+void cEventList::StartSplineLinker(int p_index, int p_a, int p_b, int p_c, float p_duration)
 {
-	if (p_f != 0.0f) {
-		m_unk0xa24[p_i] = p_f;
-		m_overlays[p_i]->FUN_004d7270(p_b, p_a, p_c, p_f * m_unk0xa14);
+	if (p_duration != 0.0f) {
+		m_unk0xa24[p_index] = p_duration;
+		m_overlays[p_index]->FUN_004d7270(p_b, p_a, p_c, p_duration * m_unk0xa14);
 	}
 	else {
-		m_overlays[p_i]->StopMotion();
+		m_overlays[p_index]->StopMotion();
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4801a0
-cObject* cEventList::GetActorSkeleton(int p_i)
+cObject* cEventList::GetActorSkeleton(int p_actor)
 {
-	return (cObject*) m_actors[p_i].m_owner;
+	return (cObject*) m_actors[p_actor].m_owner;
 }
 
 // FUNCTION: LEGORACERS2 0x4801c0
@@ -763,11 +763,11 @@ void cEventList::PushEvents(float p_after, float p_delta)
 		if (i < m_numEvents) {
 			cEvent** event = &m_events[i];
 			do {
-				cEvent* e = *event;
+				cEvent* entry = *event;
 				j++;
 				event++;
-				float t = e->m_time;
-				e->m_time = t + p_delta;
+				float time = entry->m_time;
+				entry->m_time = time + p_delta;
 			} while (j < m_numEvents);
 		}
 	}
@@ -790,9 +790,9 @@ void cEventList::StretchEvents(float p_from, float p_to, float p_new)
 		cEvent* event = m_events[i];
 		cEvent** slot = &m_events[i];
 		float scale = (p_new - p_from) / (p_to - p_from);
-		float t = event->m_time;
-		while (t < p_to) {
-			FUN_inline_SetEventTime(event->m_time, (t - p_from) * scale + p_from);
+		float time = event->m_time;
+		while (time < p_to) {
+			FUN_inline_SetEventTime(event->m_time, (time - p_from) * scale + p_from);
 			event->VTable0x0c(scale);
 			i++;
 			slot++;
@@ -801,7 +801,7 @@ void cEventList::StretchEvents(float p_from, float p_to, float p_new)
 			}
 
 			event = *slot;
-			t = event->m_time;
+			time = event->m_time;
 		}
 	}
 }

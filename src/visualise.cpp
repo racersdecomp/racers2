@@ -187,10 +187,10 @@ void FUN_004e8890(Vector* p_pos, Matrix* p_rot, Vector* p_scale, void* p_vertice
 }
 
 // FUNCTION: LEGORACERS2 0x4e8900
-void FUN_004e8900(int p_a, int p_b, int p_c, int p_d)
+void FUN_004e8900(int p_dataA, int p_dataB, int p_sizeA, int p_sizeB)
 {
-	vizShutDown(p_a, p_c, 0xc);
-	vizStartup(p_b, p_d, 6);
+	vizShutDown(p_dataA, p_sizeA, 0xc);
+	vizStartup(p_dataB, p_sizeB, 6);
 
 	Vector scale;
 	scale.m_x = 1.0f;
@@ -209,20 +209,20 @@ void FUN_004e8900(int p_a, int p_b, int p_c, int p_d)
 }
 
 // FUNCTION: LEGORACERS2 0x4e89e0
-void vizAddCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b)
+void vizAddCylinder(Vector* p_pos, Vector* p_dir, float p_radius, float p_height)
 {
 	if (vizEnabled()) {
 		Vector scale;
-		scale.m_x = p_a;
-		scale.m_y = p_b;
-		scale.m_z = p_a;
+		scale.m_x = p_radius;
+		scale.m_y = p_height;
+		scale.m_z = p_radius;
 		Vector up;
 		up.m_x = 0.0f;
 		up.m_y = 1.0f;
 		up.m_z = 0.0f;
 		Matrix rot;
 		rot.CreateReorientationMatrix(up, *p_dir);
-		int visible = vizCameraInCylinder(p_pos, p_dir, p_a, p_b);
+		int visible = vizCameraInCylinder(p_pos, p_dir, p_radius, p_height);
 		FUN_004e8890(p_pos, &rot, &scale, g_unk0x54baa4, g_unk0x6fc160, g_unk0x54baa8, g_unk0x6fc164, visible);
 	}
 }
@@ -276,9 +276,9 @@ void FUN_004e8b80(int p_flag)
 }
 
 // FUNCTION: LEGORACERS2 0x4e8c00
-int vizCameraInCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b)
+int vizCameraInCylinder(Vector* p_pos, Vector* p_dir, float p_radius, float p_height)
 {
-	if (p_a >= 0.0001f && p_b >= 0.0001f) {
+	if (p_radius >= 0.0001f && p_height >= 0.0001f) {
 		Vector pos = *p_pos;
 		Quaternion rot;
 		*(Vector*) &rot = *p_dir;
@@ -291,9 +291,9 @@ int vizCameraInCylinder(Vector* p_pos, Vector* p_dir, float p_a, float p_b)
 
 		Vector local = vizCameraPos;
 		Vector scale;
-		scale.m_x = p_a;
-		scale.m_y = p_b;
-		scale.m_z = p_a;
+		scale.m_x = p_radius;
+		scale.m_y = p_height;
+		scale.m_z = p_radius;
 		vzPhysics transform(pos, rotMatrix, scale);
 		transform.InverseTransform(&local);
 

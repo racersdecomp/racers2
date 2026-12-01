@@ -55,8 +55,8 @@ cTextBox::cTextBox(sObjectDesc* p_desc)
 	: cObject(9, p_desc, 0), m_active(0), m_speaker(-1), m_done(0), m_player(0), m_speed(1.0f), m_voice(0),
 	  m_variant(-1), m_voiceTime(0), m_text(0)
 {
-	for (int k = 0; k < 4; k++) {
-		m_lineTexts[k] = 0;
+	for (int line = 0; line < 4; line++) {
+		m_lineTexts[line] = 0;
 	}
 	for (int i = 0; i < 11; i++) {
 		m_sprites[i] = 0;
@@ -504,13 +504,13 @@ float cTextBox::SplitUpText(const wchar_t* p_text, float* p_width)
 				*line++ = ' ';
 			}
 			*word = 0;
-			wchar_t* w = g_unk0x56bfd8;
+			wchar_t* source = g_unk0x56bfd8;
 			while (1) {
-				if (*w == 0) {
+				if (*source == 0) {
 					break;
 				}
-				*line++ = *w;
-				w++;
+				*line++ = *source;
+				source++;
 			}
 			lineWidth = lineWidth + spaceWidth;
 			word = g_unk0x56bfd8;
@@ -658,13 +658,13 @@ int cTextBox::FUN_00438ac0(const wchar_t* p_text, const wchar_t** p_out)
 	static const int NumSpecialStrings = 3;
 	int index = 0;
 	do {
-		const char* c = g_unk0x541b1c[index];
+		const char* special = g_unk0x541b1c[index];
 		int length = 0;
-		const wchar_t* t = p_text;
+		const wchar_t* text = p_text;
 		int match = 1;
-		while (*c != 0) {
+		while (*special != 0) {
 			length++;
-			if (*c++ != *t++) {
+			if (*special++ != *text++) {
 				match = 0;
 				break;
 			}
@@ -853,11 +853,11 @@ void cTextBoxManager::ShutDownObject()
 
 // Show a text in the first free box; returns the box, or 0 when all are in use.
 // FUNCTION: LEGORACERS2 0x438fd0
-cTextBox* cTextBoxManager::StartTextBox(const wchar_t* p_text, sVec2* p_a, sVec2* p_b, int p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg)
+cTextBox* cTextBoxManager::StartTextBox(const wchar_t* p_text, sVec2* p_pos, sVec2* p_size, int p_id, eTextBoxJibberFlags p_unk, int p_mode, int p_arg)
 {
 	for (int i = 0; i < 1; i++) {
 		if (m_boxes[i]->m_active == 0) {
-			m_boxes[i]->Begin(p_text, p_a, p_b, p_id, p_unk, p_mode, p_arg);
+			m_boxes[i]->Begin(p_text, p_pos, p_size, p_id, p_unk, p_mode, p_arg);
 			return m_boxes[i];
 		}
 	}

@@ -281,8 +281,8 @@ int cSkeleton::VTable0x20()
 
 	if (!(m_unk0x18c & 0x10000)) {
 		m_unk0x18c |= 0x10000;
-		Vector* p = cObject::m_unk0x54->GetPos();
-		m_unk0x298 = *p;
+		Vector* bodyPos = cObject::m_unk0x54->GetPos();
+		m_unk0x298 = *bodyPos;
 		m_unk0x294 = 0;
 	}
 
@@ -292,8 +292,8 @@ int cSkeleton::VTable0x20()
 	Matrix matrix;
 	matrix.FUN_004a4d30(body->GetRot());
 	vel.FUN_004a4e00(matrix);
-	float s = g_unk0x5790d4;
-	vel *= s;
+	float scale = g_unk0x5790d4;
+	vel *= scale;
 	pos.m_x += vel.m_x;
 	pos.m_y += vel.m_y;
 	pos.m_z += vel.m_z;
@@ -312,14 +312,14 @@ int cSkeleton::VTable0x24()
 }
 
 // FUNCTION: LEGORACERS2 0x4c26e0
-void cSkeleton::HeadOverride(int p_a)
+void cSkeleton::HeadOverride(int p_enable)
 {
 	if (m_unk0x198 >= 0) {
-		if (p_a) {
-			Quaternion q;
-			(Vector&) q = sVec3F(0.0f, 0.0f, 0.0f);
-			q.m_w = 1.0f;
-			m_unk0x1bc = q;
+		if (p_enable) {
+			Quaternion identity;
+			(Vector&) identity = sVec3F(0.0f, 0.0f, 0.0f);
+			identity.m_w = 1.0f;
+			m_unk0x1bc = identity;
 			m_unk0x1b4 = 1;
 			m_unk0x1cc = 1.0f;
 			return;
@@ -381,11 +381,11 @@ void cSkeleton::CalculateHeadPoint(float p_time)
 			m_unk0x1d0 &= ~1;
 		}
 
-		float t = m_unk0x1cc;
-		if (t < 1.0f) {
+		float blend = m_unk0x1cc;
+		if (blend < 1.0f) {
 			Quaternion from = root->m_rot;
 			Quaternion last = m_unk0x1bc;
-			result.LinearInterpolatation(from, last, t);
+			result.LinearInterpolatation(from, last, blend);
 			m_unk0x1cc = p_time + m_unk0x1cc;
 		}
 		else {
@@ -444,20 +444,20 @@ void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot)
 	offset.m_y += pos->m_y;
 	offset.m_z += pos->m_z;
 
-	Matrix m;
-	m.FUN_004a4d30(&combined);
-	sSkelVec3 c0(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
-	sSkelVec3 c1(m.m_m[0][1], m.m_m[1][1], m.m_m[2][1]);
-	sSkelVec3 c2(m.m_m[0][2], m.m_m[1][2], m.m_m[2][2]);
-	c2 *= -1.0f;
-	FUN_inline_SkelSetColumn(m, 0, c1);
-	FUN_inline_SkelSetColumn(m, 1, c0);
-	FUN_inline_SkelSetColumn(m, 2, c2);
-	Quaternion q;
-	q.FUN_004a55f0(m);
+	Matrix headMatrix;
+	headMatrix.FUN_004a4d30(&combined);
+	sSkelVec3 column0(headMatrix.m_m[0][0], headMatrix.m_m[1][0], headMatrix.m_m[2][0]);
+	sSkelVec3 column1(headMatrix.m_m[0][1], headMatrix.m_m[1][1], headMatrix.m_m[2][1]);
+	sSkelVec3 column2(headMatrix.m_m[0][2], headMatrix.m_m[1][2], headMatrix.m_m[2][2]);
+	column2 *= -1.0f;
+	FUN_inline_SkelSetColumn(headMatrix, 0, column1);
+	FUN_inline_SkelSetColumn(headMatrix, 1, column0);
+	FUN_inline_SkelSetColumn(headMatrix, 2, column2);
+	Quaternion orientation;
+	orientation.FUN_004a55f0(headMatrix);
 
 	*p_pos = offset;
-	p_rot->FUN_004a55f0(m);
+	p_rot->FUN_004a55f0(headMatrix);
 }
 
 // GLOBAL: LEGORACERS2 0x67a3f8

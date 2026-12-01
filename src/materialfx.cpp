@@ -161,15 +161,15 @@ int CrystalMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_z += c_unk0x532594;
 		s_matrix.RotAnglesToMatrix(s_angles);
 		g_unk0x570c18 = (c_pi + c_pi) / (int) (g_unk0x579140 * 8) + g_unk0x570c18;
-		float s = (float) sin(g_unk0x570c18);
-		float dark = s * 0.15f + c_unk0x532590;
+		float wave = (float) sin(g_unk0x570c18);
+		float dark = wave * 0.15f + c_unk0x532590;
 		sMaterialColourValue diffuse;
 		diffuse.m_r = dark;
 		diffuse.m_g = dark;
 		diffuse.m_b = dark;
 		diffuse.m_a = dark;
 		p_material->m_diffuse = diffuse;
-		float bright = (0.5f * s) + 0.5f;
+		float bright = (0.5f * wave) + 0.5f;
 		sMaterialColourValue ambient;
 		ambient.m_r = bright;
 		ambient.m_g = bright;
@@ -206,15 +206,15 @@ int CrystalMaterialAnimator2(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_z += c_unk0x532594;
 		s_matrix.RotAnglesToMatrix(s_angles);
 		g_unk0x570c1c = (c_pi + c_pi) / (int) (g_unk0x579140 << 4) + g_unk0x570c1c;
-		float s = (float) sin(g_unk0x570c1c);
-		float dark = s * 0.15f + c_unk0x532590;
+		float wave = (float) sin(g_unk0x570c1c);
+		float dark = wave * 0.15f + c_unk0x532590;
 		sMaterialColourValue diffuse;
 		diffuse.m_r = dark;
 		diffuse.m_g = dark;
 		diffuse.m_b = dark;
 		diffuse.m_a = dark;
 		p_material->m_diffuse = diffuse;
-		float bright = (0.3f * s) + 0.7f;
+		float bright = (0.3f * wave) + 0.7f;
 		sMaterialColourValue ambient;
 		ambient.m_r = bright;
 		ambient.m_g = bright;
@@ -262,10 +262,10 @@ int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		cRenderObject* instance = renderer->m_unk0x4cc;
 		renderer->VTable0x168(1, &s_matrix, &s_offset);
 		int i;
-		sFxFade* e = g_unk0x570490;
-		for (i = 0; i < g_unk0x570c20; i++, e++) {
-			if (e->m_key == instance) {
-				p_material->m_unk0x44 = FxFadeValue(e);
+		sFxFade* fade = g_unk0x570490;
+		for (i = 0; i < g_unk0x570c20; i++, fade++) {
+			if (fade->m_key == instance) {
+				p_material->m_unk0x44 = FxFadeValue(fade);
 				return 1;
 			}
 		}
@@ -276,13 +276,13 @@ int ShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		s_angles.m_z = s_angles.m_z + 0.02f;
 		s_matrix.RotAnglesToMatrix(s_angles);
 		g_unk0x570c24 = g_unk0x570c24 + s_hueStep;
-		sFxRgba c;
-		FxSetRgba(&c, g_renderer->FUN_004be460((int) (g_unk0x570c24 >> 16) % 360, 0x3ff, 0x3ff));
+		sFxRgba colour;
+		FxSetRgba(&colour, g_renderer->FUN_004be460((int) (g_unk0x570c24 >> 16) % 360, 0x3ff, 0x3ff));
 		sMaterialColourValue* em = &p_material->m_emissive;
-		em->m_r = (float) c.m_r * 0.003921569f;
-		em->m_g = (float) c.m_g * 0.003921569f;
-		em->m_b = (float) c.m_b * 0.003921569f;
-		em->m_a = (float) c.m_a * 0.003921569f;
+		em->m_r = (float) colour.m_r * 0.003921569f;
+		em->m_g = (float) colour.m_g * 0.003921569f;
+		em->m_b = (float) colour.m_b * 0.003921569f;
+		em->m_a = (float) colour.m_a * 0.003921569f;
 	}
 	return 1;
 }
@@ -299,10 +299,10 @@ int MechShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 		cRenderer* renderer = g_renderer;
 		cRenderObject* instance = renderer->m_unk0x4cc;
 		renderer->VTable0x168(1, &RotationMatrix, &Translation);
-		sFxFade* e = g_unk0x570490;
-		for (int i = 0; i < g_unk0x570c20; i++, e++) {
-			if (e->m_key == instance) {
-				p_material->m_unk0x44 = e->FUN_inline_Value();
+		sFxFade* fade = g_unk0x570490;
+		for (int i = 0; i < g_unk0x570c20; i++, fade++) {
+			if (fade->m_key == instance) {
+				p_material->m_unk0x44 = fade->FUN_inline_Value();
 				return 1;
 			}
 		}
@@ -318,14 +318,14 @@ int MechShieldMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 
 // Adds a model to the fade table (value = the opacity as raw float bits).
 // FUNCTION: LEGORACERS2 0x45e930
-void cGameManager::AddToShieldAnimator(cRenderObject* p_model, int p_a)
+void cGameManager::AddToShieldAnimator(cRenderObject* p_model, int p_value)
 {
 	int count = g_unk0x570c20;
 	if (count != 0xbe) {
-		sFxFade* e = &g_unk0x570490[count];
+		sFxFade* fade = &g_unk0x570490[count];
 		g_unk0x570c20++;
-		e->m_key = p_model;
-		*(int*) &e->m_value = p_a;
+		fade->m_key = p_model;
+		*(int*) &fade->m_value = p_value;
 	}
 }
 
@@ -345,12 +345,12 @@ void cGameManager::RemoveFromShieldAnimator(cRenderObject* p_model)
 
 // Sets the opacity of a model's entries.
 // FUNCTION: LEGORACERS2 0x45e9b0
-void cGameManager::SetShieldAnimator(cRenderObject* p_model, float p_a)
+void cGameManager::SetShieldAnimator(cRenderObject* p_model, float p_value)
 {
 	int i;
 	for (i = 0; i < g_unk0x570c20; i++) {
 		if (g_unk0x570490[i].m_key == p_model) {
-			g_unk0x570490[i].m_value = p_a;
+			g_unk0x570490[i].m_value = p_value;
 		}
 	}
 }
@@ -382,8 +382,8 @@ int FUN_0045e9e0(sUnk0x4c06d0* p_material, int p_mode)
 				g_unk0x54363c = rnd->m_float1.FUN_inline_Next01() * 0.25f;
 			}
 		}
-		float v = (float) sin(g_unk0x570c28) * g_unk0x54363c + 0.5f;
-		s_colour = sFxColourC(v, v, 0.0f, 0.0f);
+		float level = (float) sin(g_unk0x570c28) * g_unk0x54363c + 0.5f;
+		s_colour = sFxColourC(level, level, 0.0f, 0.0f);
 	}
 	return 1;
 }
@@ -450,26 +450,26 @@ int TankTrackMaterialAnimator(sUnk0x4c06d0* p_material, int p_mode)
 
 // Adds a scrolling texture: model instance, body, texture id.
 // FUNCTION: LEGORACERS2 0x45edf0
-void cGameManager::FUN_0045edf0(int p_a, cMobilePhysics* p_b, int p_c)
+void cGameManager::FUN_0045edf0(int p_model, cMobilePhysics* p_body, int p_param)
 {
 	int count = g_unk0x570c2c;
 	if (count != 0x10) {
 		sFxTrack* entry = &g_unk0x570b18[count];
 		g_unk0x570c2c = count + 1;
-		entry->m_key = (cRenderObject*) p_a;
-		entry->m_body = p_b;
-		entry->m_param = p_c;
+		entry->m_key = (cRenderObject*) p_model;
+		entry->m_body = p_body;
+		entry->m_param = p_param;
 		entry->m_acc = 0;
 	}
 }
 
 // Removes the scrolling textures of a model instance.
 // FUNCTION: LEGORACERS2 0x45ee30
-void cGameManager::FUN_0045ee30(int p_a)
+void cGameManager::FUN_0045ee30(int p_model)
 {
 	int i;
 	for (i = 0; i < g_unk0x570c2c; i++) {
-		if (g_unk0x570b18[i].m_key == (cRenderObject*) p_a) {
+		if (g_unk0x570b18[i].m_key == (cRenderObject*) p_model) {
 			g_unk0x570c2c--;
 			g_unk0x570b18[i] = g_unk0x570b18[g_unk0x570c2c];
 			i--;

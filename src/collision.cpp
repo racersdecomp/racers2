@@ -177,15 +177,15 @@ void ciCollisionSystem::GenerateBoundingBoxInternal(cUnk0x4fa8f0** p_shell, int 
 	box.BuildBoundingBox(p_a, p_b, p_c, p_d);
 
 	if (!*p_shell) {
-		cUnk0x4fa8f0* buffer =
+		cUnk0x4fa8f0* shellBuffer =
 			(cUnk0x4fa8f0*) cMemorySystem::GetMemorySys()->GetMemory(0x8c, "Creating a new Bounding box shell.");
 		cCollisionShell* builder = new cCollisionShell(&box);
 		*p_shell = builder;
 		p_d = 0;
-		builder->Write((int) buffer, &p_d, 0x8c);
-		buffer->Read((int) buffer);
+		builder->Write((int) shellBuffer, &p_d, 0x8c);
+		shellBuffer->Read((int) shellBuffer);
 		delete *p_shell;
-		*p_shell = buffer;
+		*p_shell = shellBuffer;
 	}
 	else {
 		(*p_shell)->ResetBoundingBox(&box);

@@ -153,11 +153,11 @@ void cCinematicOperator::InitializeShot()
 	(this->*g_cineInitTable[m_entry.m_unk0x00])();
 	m_unk0x14 = FUN_0045d460(m_entry.m_unk0x34);
 	m_unk0x18 = FUN_0045d460(m_entry.m_unk0x14);
-	float f = m_entry.m_unk0x54 * 0.5f;
+	float halfTime = m_entry.m_unk0x54 * 0.5f;
 	m_unk0x78 = 0;
 	m_unk0x90 = 1;
-	m_unk0x84 = f;
-	m_unk0x88 = 1.0f / f;
+	m_unk0x84 = halfTime;
+	m_unk0x88 = 1.0f / halfTime;
 	m_unk0x7c = 1.0f / m_entry.m_unk0x54;
 	m_unk0x80 = 1.0f / m_entry.m_unk0x58;
 	FUN_0045d5c0();
@@ -203,18 +203,18 @@ inline void FUN_inline_SetFov(cCineSlotObject* p_object, float p_value)
 // FUNCTION: LEGORACERS2 0x45cb70
 void cCinematicOperator::SetZoom(float p_dist)
 {
-	float f = (this->*g_cineFovTable[m_entry.m_unk0x08])(p_dist);
-	if (f < 20.0f) {
-		f = 20.0f;
+	float zoom = (this->*g_cineFovTable[m_entry.m_unk0x08])(p_dist);
+	if (zoom < 20.0f) {
+		zoom = 20.0f;
 	}
-	else if (f > 100.0f) {
-		f = 100.0f;
+	else if (zoom > 100.0f) {
+		zoom = 100.0f;
 	}
 	if (m_unk0x90 == 0) {
-		f = (f - m_unk0x10) * 0.01f + m_unk0x10;
+		zoom = (zoom - m_unk0x10) * 0.01f + m_unk0x10;
 	}
 	volatile float& fov = m_unk0x10;
-	fov = f;
+	fov = zoom;
 	m_unk0x04->m_unk0x1a4 = fov;
 }
 
@@ -238,60 +238,60 @@ inline float FUN_inline_ToDegrees(float p_radians)
 // FUNCTION: LEGORACERS2 0x45cc00
 float cCinematicOperator::ZoomInHold(float p_dist)
 {
-	float t;
+	float frac;
 	if (m_unk0x78 > m_unk0x84) {
-		t = 1.0f;
+		frac = 1.0f;
 	}
 	else {
-		t = m_unk0x88 * m_unk0x78;
+		frac = m_unk0x88 * m_unk0x78;
 	}
 	float angle = atan(m_unk0x14 / p_dist);
-	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * t));
+	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * frac));
 }
 
 // FUNCTION: LEGORACERS2 0x45cc50
 float cCinematicOperator::ZoomIn(float p_dist)
 {
-	float t;
+	float frac;
 	if (m_unk0x78 > m_entry.m_unk0x54) {
-		t = 1.0f;
+		frac = 1.0f;
 	}
 	else {
-		t = m_unk0x7c * m_unk0x78;
+		frac = m_unk0x7c * m_unk0x78;
 	}
 	float angle = atan(m_unk0x14 / p_dist);
-	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * t));
+	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * frac));
 }
 
 // FUNCTION: LEGORACERS2 0x45cca0
 float cCinematicOperator::HoldZoomOut(float p_dist)
 {
-	float t;
+	float frac;
 	if (m_unk0x78 < m_unk0x84) {
-		t = 1.0f;
+		frac = 1.0f;
 	}
 	else if (m_unk0x78 < m_entry.m_unk0x54) {
-		t = (m_entry.m_unk0x54 - m_unk0x78) * m_unk0x88;
+		frac = (m_entry.m_unk0x54 - m_unk0x78) * m_unk0x88;
 	}
 	else {
-		t = 0.0f;
+		frac = 0.0f;
 	}
 	float angle = atan(m_unk0x14 / p_dist);
-	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * t));
+	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * frac));
 }
 
 // FUNCTION: LEGORACERS2 0x45cd10
 float cCinematicOperator::ZoomOut(float p_dist)
 {
-	float t;
+	float frac;
 	if (m_unk0x78 < m_entry.m_unk0x54) {
-		t = (m_entry.m_unk0x54 - m_unk0x78) * m_unk0x7c;
+		frac = (m_entry.m_unk0x54 - m_unk0x78) * m_unk0x7c;
 	}
 	else {
-		t = 0.0f;
+		frac = 0.0f;
 	}
 	float angle = atan(m_unk0x14 / p_dist);
-	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * t));
+	return FUN_inline_ToDegrees(angle * (c_cineE - c_cineF * frac));
 }
 
 // FUNCTION: LEGORACERS2 0x45cd60
@@ -395,17 +395,17 @@ int cCinematicOperator::UpdateShotObjectObject(float p_dt)
 // FUNCTION: LEGORACERS2 0x45d160
 int cCinematicOperator::UpdateShotObjectPath(float p_dt)
 {
-	Vector a = *m_entry.m_unk0x14->VTable0x14();
-	Vector b = *m_entry.m_unk0x4c->GetPoint(m_unk0x80 * m_unk0x78);
-	Vector d = b;
-	d -= a;
-	d.FUN_004a4c80();
-	// match-only: f is first referenced after d.m_x, so the x product loads f first and y / z load d first (X16).
-	float f;
-	a.m_x = d.m_x * (f = m_unk0x18) + a.m_x;
-	a.m_y = d.m_y * f + a.m_y;
-	a.m_z = d.m_z * f + a.m_z;
-	m_unk0x04->PointAtThereFromHere(a, b, sVec3C(0.0f, 1.0f, 0.0f));
+	Vector eye = *m_entry.m_unk0x14->VTable0x14();
+	Vector target = *m_entry.m_unk0x4c->GetPoint(m_unk0x80 * m_unk0x78);
+	Vector dir = target;
+	dir -= eye;
+	dir.FUN_004a4c80();
+	// match-only: back is first referenced after dir.m_x, so the x product loads back first and y / z load dir first (X16).
+	float back;
+	eye.m_x = dir.m_x * (back = m_unk0x18) + eye.m_x;
+	eye.m_y = dir.m_y * back + eye.m_y;
+	eye.m_z = dir.m_z * back + eye.m_z;
+	m_unk0x04->PointAtThereFromHere(eye, target, sVec3C(0.0f, 1.0f, 0.0f));
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 	return TimeCondition(p_dt);
 }
@@ -423,20 +423,20 @@ int cCinematicOperator::UpdateShotPathObject(float p_dt)
 	Vector pos;
 	if (m_entry.m_unk0x50->VTable0x54() != 0) {
 		m_unk0xf4 = m_entry.m_unk0x50->FUN_0045b660(&m_unk0x94) * m_unk0xfc;
-		float t = (m_unk0xf4 - m_unk0xf8) * p_dt;
-		t = t + t + m_unk0xf8;
-		m_unk0xf8 = t;
+		float param = (m_unk0xf4 - m_unk0xf8) * p_dt;
+		param = param + param + m_unk0xf8;
+		m_unk0xf8 = param;
 		int unused;
-		m_entry.m_unk0x48->GetDirection(&pos, t, &unused);
+		m_entry.m_unk0x48->GetDirection(&pos, param, &unused);
 	}
 	else {
-		Vector* p = m_entry.m_unk0x48->GetPoint(m_unk0x80 * m_unk0x78);
-		pos = *p;
+		Vector* point = m_entry.m_unk0x48->GetPoint(m_unk0x80 * m_unk0x78);
+		pos = *point;
 	}
 	m_unk0x04->PointAtThereFromHere(pos, m_unk0xac, sVec3C(0.0f, 1.0f, 0.0f));
-	Vector v = m_unk0xac;
-	v -= pos;
-	float distSq = v.FUN_inline_LengthSqZyx();
+	Vector delta = m_unk0xac;
+	delta -= pos;
+	float distSq = delta.FUN_inline_LengthSqZyx();
 	SetZoom(sqrt(distSq));
 	return TimeCondition(p_dt);
 }
@@ -464,16 +464,16 @@ float cCinematicOperator::FUN_0045d460(cCineTarget* p_target)
 void cCinematicOperator::UpdateCamTargetPosition(float p_dt)
 {
 	cCineTarget* target = m_entry.m_unk0x34;
-	Vector* p = target->VTable0x14();
-	m_unk0x94 = *p;
+	Vector* targetPos = target->VTable0x14();
+	m_unk0x94 = *targetPos;
 	Vector* smooth = &m_unk0xa0;
-	Vector v = *p;
-	v -= *smooth;
+	Vector delta = *targetPos;
+	delta -= *smooth;
 	float rate = m_unk0xb8;
-	v *= rate;
-	smooth->m_x = v.m_x * p_dt + smooth->m_x;
-	smooth->m_y = v.m_y * p_dt + smooth->m_y;
-	smooth->m_z = v.m_z * p_dt + smooth->m_z;
+	delta *= rate;
+	smooth->m_x = delta.m_x * p_dt + smooth->m_x;
+	smooth->m_y = delta.m_y * p_dt + smooth->m_y;
+	smooth->m_z = delta.m_z * p_dt + smooth->m_z;
 	if (m_unk0xbc != 0) {
 		Vector offset = m_entry.m_unk0x3c;
 		offset.FUN_004a4e00(*target->VTable0x18());
@@ -577,31 +577,31 @@ void cCinematicOperator::GetObjectBoundCameraPosition(Vector* p_out, float p_dt)
 void cCinematicOperator::DoFirstPersonView()
 {
 	cCineTarget* target = m_entry.m_unk0x34;
-	sCineTargetQ* q = &(*target->m_unk0x08)->m_unk0x04;
+	sCineTargetQ* info = &(*target->m_unk0x08)->m_unk0x04;
 	float len;
-	if (q->m_unk0x14 != 0) {
-		len = q->m_unk0x0c->m_unk0x38;
+	if (info->m_unk0x14 != 0) {
+		len = info->m_unk0x0c->m_unk0x38;
 	}
 	else {
 		len = 2.0f;
 	}
-	Vector a = *target->VTable0x14();
-	Matrix* m = m_entry.m_unk0x14->VTable0x18();
-	sVec3C fwd(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]);
-	sVec3C up(m->m_m[0][1], m->m_m[1][1], m->m_m[2][1]);
-	a.m_x = up.m_x * 3.0f + a.m_x;
-	a.m_y = up.m_y * 3.0f + a.m_y;
-	a.m_z = up.m_z * 3.0f + a.m_z;
+	Vector eye = *target->VTable0x14();
+	Matrix* mat = m_entry.m_unk0x14->VTable0x18();
+	sVec3C fwd(mat->m_m[0][2], mat->m_m[1][2], mat->m_m[2][2]);
+	sVec3C up(mat->m_m[0][1], mat->m_m[1][1], mat->m_m[2][1]);
+	eye.m_x = up.m_x * 3.0f + eye.m_x;
+	eye.m_y = up.m_y * 3.0f + eye.m_y;
+	eye.m_z = up.m_z * 3.0f + eye.m_z;
 	len = len * 1.25f;
-	a.m_x = fwd.m_x * len + a.m_x;
-	a.m_y = fwd.m_y * len + a.m_y;
-	a.m_z = fwd.m_z * len + a.m_z;
-	Vector b = a;
-	b.m_x = fwd.m_x * 10.0f + b.m_x;
-	b.m_y = fwd.m_y * 10.0f + b.m_y;
-	b.m_z = fwd.m_z * 10.0f + b.m_z;
-	// The world up is a temporary (PS2: const Vector& parameters); its slot is the dead column's.
-	m_unk0x04->PointAtThereFromHere(a, b, sVec3C(0.0f, 1.0f, 0.0f));
+	eye.m_x = fwd.m_x * len + eye.m_x;
+	eye.m_y = fwd.m_y * len + eye.m_y;
+	eye.m_z = fwd.m_z * len + eye.m_z;
+	Vector lookAt = eye;
+	lookAt.m_x = fwd.m_x * 10.0f + lookAt.m_x;
+	lookAt.m_y = fwd.m_y * 10.0f + lookAt.m_y;
+	lookAt.m_z = fwd.m_z * 10.0f + lookAt.m_z;
+	// The world up is eye temporary (PS2: const Vector& parameters); its slot is the dead column's.
+	m_unk0x04->PointAtThereFromHere(eye, lookAt, sVec3C(0.0f, 1.0f, 0.0f));
 	FUN_inline_SetFov(m_unk0x04, m_unk0x0c);
 }
 

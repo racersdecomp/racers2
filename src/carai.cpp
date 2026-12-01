@@ -275,20 +275,20 @@ void cCarAIObject::VTable0x50()
 void cCarAIObject::VTable0x5c()
 {
 	float base = RS_PowerWindowTime + RS_PowerWindowTime;
-	cRandom* r = GetRandomWrapper();
-	float f = FUN_inline_RandFloat(r);
-	if (f < m_unk0x24c) {
-		cRandom* r2 = GetRandomWrapper();
-		float g;
-		if (r2->m_unk0x48 == 0) {
-			g = -1.0f;
+	cRandom* random = GetRandomWrapper();
+	float roll = FUN_inline_RandFloat(random);
+	if (roll < m_unk0x24c) {
+		cRandom* random2 = GetRandomWrapper();
+		float jitter;
+		if (random2->m_unk0x48 == 0) {
+			jitter = -1.0f;
 		}
 		else {
 			// `* 2.0f` (emitted as fadd st,st) rather than `g + g`: one arithmetic node less, which sets
 			// the RNG imul operand tie (matching_rules X15).
-			g = FUN_inline_RandFloatB(r2) * 2.0f - 1.0f;
+			jitter = FUN_inline_RandFloatB(random2) * 2.0f - 1.0f;
 		}
-		m_unk0x2c0 = RS_PowerStepTime * g + base;
+		m_unk0x2c0 = RS_PowerStepTime * jitter + base;
 		m_unk0x320 = k_unk0x53208c;
 		return;
 	}
@@ -819,10 +819,10 @@ void cCarAIObject::UpdateDesiredPathOffset()
 		up.m_z = upz;
 		for (int i = 0; i < m_unk0x1f4 && !found; i++) {
 			if (FUN_inline_IsCar(m_unk0x74[i].m_unk0x08->m_unk0x04) && m_unk0x74[i].m_unk0x00 < g_unk0x56f7c8) {
-				Vector d = *m_unk0x74[i].m_unk0x08->VTable0x14();
-				d -= *m_unk0x58->m_body.VTable0x14();
-				int r = FindQuadrant(&right, &d, &up);
-				if ((left && r == 3) || (!left && r == 1)) {
+				Vector toOther = *m_unk0x74[i].m_unk0x08->VTable0x14();
+				toOther -= *m_unk0x58->m_body.VTable0x14();
+				int quadrant = FindQuadrant(&right, &toOther, &up);
+				if ((left && quadrant == 3) || (!left && quadrant == 1)) {
 					found = 1;
 				}
 			}
@@ -1007,11 +1007,11 @@ int cCarAIObject::DoObstacleAvoid()
 	Vector position = *m_unk0x284->VTable0x14();
 	// one float local for the radius argument and, later, the closeness (orig [esp+8] for both)
 	float closeness = m_unk0x284->m_unk0x04->m_unk0x50;
-	float r = ApproxCollisionPredict(&position, closeness);
-	if (r > 1.0f) {
+	float hitFrac = ApproxCollisionPredict(&position, closeness);
+	if (hitFrac > 1.0f) {
 		return 0;
 	}
-	closeness = 1.0f - r;
+	closeness = 1.0f - hitFrac;
 	position = *m_unk0x284->VTable0x14();
 	Vector* own = m_unk0x58->m_body.VTable0x14();
 	position.m_x = position.m_x - own->m_x;
@@ -1150,12 +1150,12 @@ int cCarAIObject::DoCheckpointInteraction()
 	{ float t = matrix->m_m[0][1]; up.m_x = t; }
 	{ float t = matrix->m_m[1][1]; up.m_y = t; }
 	{ float t = matrix->m_m[2][1]; up.m_z = t; }
-	Vector d = *m_unk0x284->VTable0x14();
+	Vector toTarget = *m_unk0x284->VTable0x14();
 	Vector* position = m_unk0x58->m_body.VTable0x14();
-	d.m_x = d.m_x - position->m_x;
-	d.m_y = d.m_y - position->m_y;
-	d.m_z = d.m_z - position->m_z;
-	if (FindQuadrant(&right, &d, &up) == 0) {
+	toTarget.m_x = toTarget.m_x - position->m_x;
+	toTarget.m_y = toTarget.m_y - position->m_y;
+	toTarget.m_z = toTarget.m_z - position->m_z;
+	if (FindQuadrant(&right, &toTarget, &up) == 0) {
 		matrix = m_unk0x284->VTable0x18();
 		Vector right2;
 		{ float t = matrix->m_m[0][2]; right2.m_x = t; }
@@ -1171,14 +1171,14 @@ int cCarAIObject::DoCheckpointInteraction()
 			right2.m_z = -right2.m_z;
 		}
 		Vector back;
-		back.m_x = -d.m_x;
-		back.m_y = -d.m_y;
-		back.m_z = -d.m_z;
+		back.m_x = -toTarget.m_x;
+		back.m_y = -toTarget.m_y;
+		back.m_z = -toTarget.m_z;
 		if (FindQuadrant(&right2, &back, &up) == 0) {
 			Vector other = *m_unk0x284->VTable0x14();
-			float r = ((sCarAIShapeRadius*) AT(void*, m_unk0x284->m_unk0x04->m_unk0x48, 8))->m_radius;
-			r = ApproxCollisionPredict(&other, r);
-			if (r <= 1.0f && r < 0.8f) {
+			float distance = ((sCarAIShapeRadius*) AT(void*, m_unk0x284->m_unk0x04->m_unk0x48, 8))->m_radius;
+			distance = ApproxCollisionPredict(&other, distance);
+			if (distance <= 1.0f && distance < 0.8f) {
 				return 0;
 			}
 			result = 1;
@@ -1413,8 +1413,8 @@ void cCarAIObject::CheckpointTest(float p_time)
 	cCarAICar* ahead = AT(cCarAICar*, supervisor, 0x68 + slot * 4);
 	Vector position = *ahead->m_body.VTable0x14();
 	((cAISupervisor*) m_unk0x60)->FindWhereIAm((cAISection**) &track, &index, (float*) &position);
-	int r = ((cAISupervisor*) m_unk0x60)->IsPointInFront((cAISection*) m_unk0x68, m_unk0x6c, (cAISection*) track, index, m_unk0x2b0, 0);
-	if ((m_unk0x2b0 != 0 && r == 0) || (m_unk0x2b0 == 0 && r != 0)) {
+	int inFront = ((cAISupervisor*) m_unk0x60)->IsPointInFront((cAISection*) m_unk0x68, m_unk0x6c, (cAISection*) track, index, m_unk0x2b0, 0);
+	if ((m_unk0x2b0 != 0 && inFront == 0) || (m_unk0x2b0 == 0 && inFront != 0)) {
 		m_unk0x2d0 = p_time + m_unk0x2d0;
 	}
 	else {
@@ -1433,8 +1433,8 @@ void cCarAIObject::DoRageUsage()
 	cAIEntity* aux = FUN_inline_AIEvents()->DoesRacerHaveAWeapon(car->m_unk0x1bc);
 	if (aux && aux->m_unk0x180 == 4 && (m_unk0x5c.m_flags & 8)) {
 		// The count of named locals sets the RNG imul operand tie (matching_rules X15).
-		float f = FUN_inline_RandFloat(GetRandomWrapper());
-		if (f < 0.2f) {
+		float roll = FUN_inline_RandFloat(GetRandomWrapper());
+		if (roll < 0.2f) {
 			m_unk0x5c.SetBit3(0);
 		}
 	}
@@ -1487,12 +1487,12 @@ void cCarAIObject::FUN_00458d70()
 	if (m_unk0x2c8 == 1 || m_unk0x2c8 == 3) {
 		int n = m_unk0x1f4 - 1;
 		if (n > 0) {
-			int* e = (int*) &m_unk0x74[0].m_unk0x08;
+			int* entry = (int*) &m_unk0x74[0].m_unk0x08;
 			do {
-				if (*e == (int) m_unk0x284) {
+				if (*entry == (int) m_unk0x284) {
 					ok = 0;
 				}
-				e += 3;
+				entry += 3;
 				n--;
 			} while (n != 0);
 			if (!ok) {
@@ -1565,8 +1565,8 @@ void cCarAIObject::UseThunderball(int p_flag)
 	if ((near2 * 10.0f + far2 * 5.0f) * k_unk0x532208 > limit) {
 		m_unk0x5c.SetBit3(1);
 		if (p_flag != 0) {
-			cRandom* r = GetRandomWrapper();
-			if (r->m_unk0x48 != 0 && FUN_inline_RandFloat(r) >= 0.3f) {
+			cRandom* rand = GetRandomWrapper();
+			if (rand->m_unk0x48 != 0 && FUN_inline_RandFloat(rand) >= 0.3f) {
 				// the inline's 0.0f return is not folded: orig `fld 0.0; fadd 1.0` on that path
 				m_unk0x2e4 = FUN_inline_RandFloat(GetRandomWrapper()) + 1.0f;
 				return;
@@ -1695,16 +1695,16 @@ void cCarAIObject::StandardProjectileUsage()
 
 		// Is one of them nearly straight ahead?
 		for (i = 0; i < count; i++) {
-			Vector d = *others[i]->m_body.VTable0x14();
-			d -= *m_unk0x58->m_body.VTable0x14();
-			if (d.m_x * d.m_x + (d.m_y * d.m_y + d.m_z * d.m_z) < 0.001f) {
+			Vector toOther = *others[i]->m_body.VTable0x14();
+			toOther -= *m_unk0x58->m_body.VTable0x14();
+			if (toOther.m_x * toOther.m_x + (toOther.m_y * toOther.m_y + toOther.m_z * toOther.m_z) < 0.001f) {
 				unit.FUN_inline_Set(0.0f, 0.0f, 1.0f);
-				d = unit;
+				toOther = unit;
 			}
 			else {
-				d.FUN_004a4c80();
+				toOther.FUN_004a4c80();
 			}
-			float dot = d.m_x * forward.m_x + (d.m_y * forward.m_y + d.m_z * forward.m_z);
+			float dot = toOther.m_x * forward.m_x + (toOther.m_y * forward.m_y + toOther.m_z * forward.m_z);
 			if (dot > 1.0f) {
 				dot = 1.0f;
 			}
@@ -1730,26 +1730,26 @@ void cCarAIObject::FUN_00459460()
 		FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerDemandsWeapon, &rec);
 		FUN_inline_AIEvents()->VTable0x3c(&LRMSG_PlayerFiresWeapon, m_unk0x58->m_unk0x1bc);
 	}
-	float f = m_unk0x320 - 0.05f;
+	float scale = m_unk0x320 - 0.05f;
 	m_unk0x31c = 0;
-	m_unk0x320 = f;
-	if (f < 1.0f) {
+	m_unk0x320 = scale;
+	if (scale < 1.0f) {
 		m_unk0x320 = 1.0f;
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4594f0
-void cCarAIObject::VTable0x64(Vector* p_a, Vector* p_b)
+void cCarAIObject::VTable0x64(Vector* p_pos, Vector* p_dir)
 {
-	Vector d = *p_b;
-	m_unk0x294 = *p_a;
-	m_unk0x288 = *p_a;
+	Vector dir = *p_dir;
+	m_unk0x294 = *p_pos;
+	m_unk0x288 = *p_pos;
 	m_unk0x294.m_y = 0.0f;
 	m_unk0x288.m_y = 0.0f;
-	d.FUN_004a4c80();
-	d.m_x *= 15.0f;
-	d.m_z *= 15.0f;
-	m_unk0x294 -= d;
+	dir.FUN_004a4c80();
+	dir.m_x *= 15.0f;
+	dir.m_z *= 15.0f;
+	m_unk0x294 -= dir;
 	m_unk0x2a0 = 1;
 	m_unk0x26c = 1;
 	m_unk0x2c8 = 9;

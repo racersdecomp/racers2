@@ -90,11 +90,11 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 	m_unk0x7bc = c_pi * 0.016666668f;
 
 	random = GetRandomWrapper();
-	cRandomFloat& f = random->m_float1;
-	f.m_seed = f.m_seed * f.m_mul + f.m_add;
-	unsigned int bits = (f.m_seed & f.m_mask) | *(unsigned int*) &f.m_scale;
-	float r = *(float*) &bits - 1.0f;
-	m_unk0x7c0 = ((r + r + 1.0f) * c_pi) / (float) m_desc->m_numPoints;
+	cRandomFloat& generator = random->m_float1;
+	generator.m_seed = generator.m_seed * generator.m_mul + generator.m_add;
+	unsigned int bits = (generator.m_seed & generator.m_mask) | *(unsigned int*) &generator.m_scale;
+	float random01 = *(float*) &bits - 1.0f;
+	m_unk0x7c0 = ((random01 + random01 + 1.0f) * c_pi) / (float) m_desc->m_numPoints;
 
 	cLightningRenderer* renderer;
 	int i;
@@ -119,21 +119,21 @@ void cLightningThread::Initialise(sLightningDesc* p_desc, int p_material, int p_
 	cIndexBufferView* indexBuffer = m_unk0x7c8->FUN_inline_GetIndices();
 	if (indexBuffer->VTable0x04(0, 0, 1) == 1) {
 		short* indices = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp indices");
-		short* p = indices;
+		short* index = indices;
 		for (i = 0; i < (m_unk0x7cc >> 2); i++) {
 			short base = (short) (i * 4);
-			*p++ = base;
-			*p++ = (short) (base + 1);
-			*p++ = (short) (base + 5);
-			*p++ = base;
-			*p++ = (short) (base + 5);
-			*p++ = (short) (base + 4);
-			*p++ = (short) (base + 3);
-			*p++ = (short) (base + 2);
-			*p++ = (short) (base + 6);
-			*p++ = (short) (base + 3);
-			*p++ = (short) (base + 6);
-			*p++ = (short) (base + 7);
+			*index++ = base;
+			*index++ = (short) (base + 1);
+			*index++ = (short) (base + 5);
+			*index++ = base;
+			*index++ = (short) (base + 5);
+			*index++ = (short) (base + 4);
+			*index++ = (short) (base + 3);
+			*index++ = (short) (base + 2);
+			*index++ = (short) (base + 6);
+			*index++ = (short) (base + 3);
+			*index++ = (short) (base + 6);
+			*index++ = (short) (base + 7);
 		}
 
 		indexBuffer->FUN_inline_AddIndices(indices, indexCount);
@@ -190,10 +190,10 @@ void cLightningThread::UpdateBezier(int p_init)
 		static sLightningControlPoints ControlPoints;
 		float extent = m_desc->m_unk0x5c;
 		float half = extent * 0.5f;
-		for (int k = 0; k < 8; k++) {
-			ControlPoints.m_points[k].m_x = FUN_inline_Random01() * extent - half;
-			ControlPoints.m_points[k].m_y = 0.0f;
-			ControlPoints.m_points[k].m_z = FUN_inline_Random01() * extent - half;
+		for (int point = 0; point < 8; point++) {
+			ControlPoints.m_points[point].m_x = FUN_inline_Random01() * extent - half;
+			ControlPoints.m_points[point].m_y = 0.0f;
+			ControlPoints.m_points[point].m_z = FUN_inline_Random01() * extent - half;
 		}
 
 		m_unk0x608 ^= 1;
@@ -471,8 +471,8 @@ int cLightning::VTable0x18(float p_time)
 {
 	// Named intermediates (r, bolt, nd, chance): they compile to the same code but set the RNG imul
 	// operand tie (matching_rules X15); the dead-local padding they replace was match-only.
-	float r = FUN_inline_Random01();
-	float scale = (r * m_desc.m_unk0x6c) + m_desc.m_unk0x6c;
+	float random01 = FUN_inline_Random01();
+	float scale = (random01 * m_desc.m_unk0x6c) + m_desc.m_unk0x6c;
 	int i = 0;
 	if (0 < m_desc.m_numBolts) {
 		do {
