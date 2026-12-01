@@ -26,7 +26,7 @@ cEffectWind::cEffectWind()
 static inline float FUN_inline_WindSym(float p_r, float p_scale)
 {
 	p_r = (p_r - 1.0f) * p_scale;
-	return (p_r + p_r) - p_scale;
+	return 2.0f * p_r - p_scale;
 }
 
 // The second float generator's step written on the wrapper (PS2 has wrapper-level random members, e.g.
@@ -50,7 +50,7 @@ void cEffectWind::Update()
 		r.m_x = GetRandomWrapper()->m_float1.FUN_inline_Next();
 		r.m_y = GetRandomWrapper()->m_float1.FUN_inline_Next();
 		Vector g;
-		float gx = FUN_inline_WindSym(r.m_x, range + range);
+		float gx = FUN_inline_WindSym(r.m_x, 2.0f * range);
 		r.m_z = GetRandomWrapper()->m_float1.FUN_inline_Next();
 		g.m_x = gx;
 		g.m_y = FUN_inline_WindSym(r.m_y, range);
@@ -59,7 +59,7 @@ void cEffectWind::Update()
 		// The wrapper is bound before the swirl is read: the swirl is an x87 register local (fld early,
 		// fmul st(1), popped at the exit) and the step addresses the generator from the wrapper (no +0x14 adjust).
 		cRandom* rw = GetRandomWrapper();
-		range = m_interval; // range reused for the swirl (ilsolve merge)
+		range = m_interval;
 		m_timer = (FUN_inline_WindNext(rw) - 1.0f) * range + 0.3f;
 	}
 	else {
