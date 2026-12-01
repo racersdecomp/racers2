@@ -198,62 +198,66 @@ void cLoadingScreensManager::UpdateBricks(float DeltaTime)
 void cLoadingScreensManager::InitialiseOverlays()
 {
 	sUnk0x554488* table = g_unk0x554488;
-	sSpriteDescN desc;
-	cOverlay* sprite;
-	sVec2 pos;
+	cOverlay** ppOverlay;
+	sVec2 Pos;
+	sSpriteDescN OverlayProps;
 	int i;
 
 	// The four corner tiles of the background.
-	desc.m_layer = 6;
-	sVec2 half(0.5f, 0.5f);
-	for (i = 0; i < 4; i++) {
-		m_sprites[i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
-		sprite = m_sprites[i];
-		*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + i);
-		pos.m_x = (float) (i & 1) * half.m_x;
-		pos.m_y = (float) ((i >> 1) & 1) * half.m_y;
-		sprite->SetPosition(&pos);
-		sprite->SetSize(&half);
-		sprite->SetVisibility(1);
+	OverlayProps.m_layer = 6;
+	sVec2 Size(0.5f, 0.5f);
+	ppOverlay = m_sprites;
+	for (i = 0; i < 4; i++, ppOverlay++) {
+		*ppOverlay = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &OverlayProps);
+		cOverlay* pOverlay = *ppOverlay;
+		*(sSpriteTexEntry*) &pOverlay->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + i);
+		Pos.m_x = (float) (i & 1) * Size.m_x;
+		Pos.m_y = (float) ((i >> 1) & 1) * Size.m_y;
+		pOverlay->SetPosition(&Pos);
+		pOverlay->SetSize(&Size);
+		pOverlay->SetVisibility(1);
 	}
 
 	// The frame, its fill and its end.
-	desc.m_layer = 7;
-	for (i = 0; i < 3; i++) {
-		m_sprites[4 + i] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
-		sprite = m_sprites[4 + i];
-		*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 4 + i);
-		sprite->SetPosition(&sVec2(0.0f, 0.0f));
-		sprite->SetSize(&g_unk0x56be60);
-		sprite->SetVisibility(1);
+	OverlayProps.m_layer = 7;
+	ppOverlay = &m_sprites[4];
+	for (i = 0; i < 3; i++, ppOverlay++) {
+		*ppOverlay = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &OverlayProps);
+		cOverlay* pOverlay = *ppOverlay;
+		*(sSpriteTexEntry*) &pOverlay->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 4 + i);
+		pOverlay->SetPosition(&sVec2(0.0f, 0.0f));
+		pOverlay->SetSize(&g_unk0x56be60);
+		pOverlay->SetVisibility(1);
 	}
 
-	desc.m_layer = 8;
-	m_sprites[7] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
-	sprite = m_sprites[7];
-	*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 7);
-	pos = g_unk0x56be80;
-	pos.m_x += g_unk0x5309bc * 0.5f + g_unk0x56be60.m_x;
-	pos.m_y += g_unk0x56be60.m_y * 0.5f;
-	pos.m_x -= LoadingWordSize.m_x * 0.5f;
-	pos.m_y -= LoadingWordSize.m_y * 0.5f;
-	sprite->SetPosition(&pos);
-	sprite->SetSize(&LoadingWordSize);
-	sprite->SetVisibility(1);
+	OverlayProps.m_layer = 8;
+	m_sprites[7] = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &OverlayProps);
+	cOverlay* pOverlay = m_sprites[7];
+	*(sSpriteTexEntry*) &pOverlay->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 7);
+	Pos = g_unk0x56be80;
+	Pos.m_x += g_unk0x5309bc * 0.5f + g_unk0x56be60.m_x;
+	Pos.m_y += g_unk0x56be60.m_y * 0.5f;
+	Pos.m_x -= LoadingWordSize.m_x * 0.5f;
+	Pos.m_y -= LoadingWordSize.m_y * 0.5f;
+	pOverlay->SetPosition(&Pos);
+	pOverlay->SetSize(&LoadingWordSize);
+	pOverlay->SetVisibility(1);
 
 	// The five bars, each a body and a cap.
-	desc.m_layer = 7;
-	int j = 8;
+	OverlayProps.m_layer = 7;
+	ppOverlay = &m_sprites[8];
 	for (i = 0; i < 5; i++) {
-		sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
-		m_sprites[j++] = sprite;
-		*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 8);
-		sprite->SetVisibility(1);
+		*ppOverlay = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &OverlayProps);
+		cOverlay* pOverlay = *ppOverlay;
+		*(sSpriteTexEntry*) &pOverlay->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 8);
+		pOverlay->SetVisibility(1);
+		ppOverlay++;
 
-		sprite = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &desc);
-		m_sprites[j++] = sprite;
-		*(sSpriteTexEntry*) &sprite->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 9);
-		sprite->SetVisibility(1);
+		*ppOverlay = g_overlayManager.GetOverlay((const sOverlaySpriteDesc*) &OverlayProps);
+		pOverlay = *ppOverlay;
+		*(sSpriteTexEntry*) &pOverlay->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 9);
+		pOverlay->SetVisibility(1);
+		ppOverlay++;
 
 		SetBrickPositionAndSize(i, m_level[i]);
 	}
