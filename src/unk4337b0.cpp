@@ -235,7 +235,9 @@ void cLoadingScreensManager::InitialiseOverlays()
 	cOverlay* pOverlay = m_sprites[7];
 	*(sSpriteTexEntry*) &pOverlay->m_desc.m_mat.m_texture = *table->FUN_inline_Entry(0x10e + 7);
 	Pos = g_unk0x56be80;
-	Pos.m_x = g_unk0x56be80.m_x + (g_unk0x5309bc * 0.5f + g_unk0x56be60.m_x);
+	// A named half bar length (one more x87 value entry on the product) lets the Pos copy stores issue first.
+	float HalfBarLen = g_unk0x5309bc * 0.5f;
+	Pos.m_x = g_unk0x56be80.m_x + (HalfBarLen + g_unk0x56be60.m_x);
 	Pos.m_y += g_unk0x56be60.m_y * 0.5f;
 	Pos.m_x -= LoadingWordSize.m_x * 0.5f;
 	Pos.m_y -= LoadingWordSize.m_y * 0.5f;

@@ -117,10 +117,12 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 	UpdateWheelie(p_time);
 	cUnk0x1f8Obj* mover;
 	switch (m_unk0xdc) { // `sub eax,2; je`: a switch (LS9); the default body is laid out first
+	// The body object at mover+0x58 is reached as a member here, not via the inline accessor: the accessor binds
+	// the mover to a one-use temp, both arms then start with `lea edi` and c2 head-merges it above the branch.
 	case 2: {
 		mover = (cUnk0x1f8Obj*) m_unk0x1f4->m_unk0x64;
 		Vector* dst = &m_unk0x14c;
-		Vector* pos = mover->FUN_inline_Body()->VTable0x14();
+		Vector* pos = ((cUnk0x58Body*) &mover->m_unk0x58)->VTable0x14();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;
@@ -129,8 +131,9 @@ int cLegoNormalRacer::VTable0x18(float p_time)
 		break;
 	}
 	default: {
+		mover = m_unk0x1f8;
 		Vector* dst = &m_unk0x14c;
-		Vector* pos = m_unk0x1f8->FUN_inline_Body()->VTable0x14();
+		Vector* pos = ((cUnk0x58Body*) &mover->m_unk0x58)->VTable0x14();
 		*dst = *pos;
 		dst->m_x = m_unk0x130.m_x + dst->m_x;
 		dst->m_y = m_unk0x130.m_y + dst->m_y;
