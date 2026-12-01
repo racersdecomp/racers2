@@ -55,13 +55,13 @@ void cCarDisplay::Initialise()
 
 	sCbdWheelDesc desc(sObjectDescHeader(0xe, String24("NoName"), String24(g_unk0x553888)),
 		sPlacementDescC(sVec3C(0.0f, 0.0f, 0.0f), sCbdQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0.0f));
-	for (int w = 0; w < 9; w++) {
-		*(sFileName*) desc.m_model = g_wheelModels[w];
-		for (int k = 0; k < 4; k++) {
+	for (int wheel = 0; wheel < 9; wheel++) {
+		*(sFileName*) desc.m_model = g_wheelModels[wheel];
+		for (int corner = 0; corner < 4; corner++) {
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
-			m_objs[w][k] = object;
+			m_objs[wheel][corner] = object;
 			object->InitialiseObject();
-			FUN_inline_CbdOrFlags(&m_objs[w][k]->m_flags, 0x400000);
+			FUN_inline_CbdOrFlags(&m_objs[wheel][corner]->m_flags, 0x400000);
 		}
 	}
 }
@@ -71,12 +71,12 @@ void cCarDisplay::ShutDown()
 {
 	int i;
 	int j;
-	cObject** p = &m_objs[8][3];
+	cObject** wheel = &m_objs[8][3];
 	for (i = 9; i != 0; i--) {
-		for (j = 4; j != 0; j--, p--) {
-			(*p)->ShutDownObject();
-			if (*p) {
-				delete *p;
+		for (j = 4; j != 0; j--, wheel--) {
+			(*wheel)->ShutDownObject();
+			if (*wheel) {
+				delete *wheel;
 			}
 		}
 	}
@@ -97,21 +97,21 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_r
 {
 	Vector off = *p_pos;
 	if (p_d != 0) {
-		Vector c = p_data->m_min;
-		c.m_x += p_data->m_max.m_x;
-		c.m_z += p_data->m_max.m_z;
-		c.m_x *= 0.5f;
-		c.m_z *= 0.5f;
-		off.m_x -= c.m_x;
+		Vector centre = p_data->m_min;
+		centre.m_x += p_data->m_max.m_x;
+		centre.m_z += p_data->m_max.m_z;
+		centre.m_x *= 0.5f;
+		centre.m_z *= 0.5f;
+		off.m_x -= centre.m_x;
 		off.m_y -= p_data->m_min.m_y;
-		off.m_z -= c.m_z;
+		off.m_z -= centre.m_z;
 	}
 	else {
 		sCarBrickEntry* last = &p_data->m_entries[p_data->m_count - 1];
-		Vector c = *(Vector*) (m_unk0x04 + last->m_brick * 0x13c + last->m_rot * 0x28 + 0x2a4);
-		off.m_x = c.m_x + off.m_x;
-		off.m_y = c.m_y + off.m_y;
-		off.m_z = c.m_z + off.m_z;
+		Vector centre = *(Vector*) (m_unk0x04 + last->m_brick * 0x13c + last->m_rot * 0x28 + 0x2a4);
+		off.m_x = centre.m_x + off.m_x;
+		off.m_y = centre.m_y + off.m_y;
+		off.m_z = centre.m_z + off.m_z;
 	}
 
 	int i;
@@ -120,15 +120,15 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_r
 	for (i = 0; i < m_count; i++, entry++) {
 		cCarBrick* brick = (cCarBrick*) m_bricks[i];
 		brick->ChangeBrickModel(entry->m_brick, entry->m_rot, ((cLegoUniqueBlocks*) m_unk0x04)->GetUniqueModel(entry->m_brick, entry->m_rot));
-		Vector v = entry->m_pos;
-		Matrix m;
-		m.FUN_004a4d30(p_rot);
-		v.FUN_004a4e00(m);
-		v.m_x += off.m_x;
-		v.m_y += off.m_y;
-		v.m_z += off.m_z;
+		Vector pos = entry->m_pos;
+		Matrix matrix;
+		matrix.FUN_004a4d30(p_rot);
+		pos.FUN_004a4e00(matrix);
+		pos.m_x += off.m_x;
+		pos.m_y += off.m_y;
+		pos.m_z += off.m_z;
 		cUnk0x54* base = (cUnk0x54*) ((char*) brick + 0x58);
-		base->SetPos(&v);
+		base->SetPos(&pos);
 		base->SetRot(p_rot);
 		brick->Activate();
 	}
@@ -137,73 +137,73 @@ void cCarDisplay::BuildCar(sCarBrickData* p_data, Vector* p_pos, Quaternion* p_r
 	if (p_data->m_numA < 3) {
 		chassis = 0;
 	}
-	cObject** p = &m_objs[0][0];
+	cObject** wheel = &m_objs[0][0];
 	sCarBuilderEntry* info = &ChassisTable[chassis];
 	for (i = 9; i != 0; i--) {
-		for (int j = 4; j != 0; j--, p++) {
-			FUN_inline_SetFlagNotify(&(*p)->m_flags, 8);
+		for (int j = 4; j != 0; j--, wheel++) {
+			FUN_inline_SetFlagNotify(&(*wheel)->m_flags, 8);
 		}
 	}
 
 	if (info->m_type <= 8) {
 		Quaternion flipped;
-		Vector v;
-		v.FUN_inline_Set(0.0f, 1.0f, 0.0f);
-		*(Vector*) &flipped = v;
+		Vector pos;
+		pos.FUN_inline_Set(0.0f, 1.0f, 0.0f);
+		*(Vector*) &flipped = pos;
 		flipped.m_w = 0.0f;
 		flipped.FUN_004a5500(*p_rot);
 		for (int j = 0; j < 4; j++) {
 			if (info->m_type >= 2 && info->m_type <= 8) {
 				switch (j) {
 				case 0:
-					v.m_x = info->m_b.m_x + info->m_a.m_x;
-					v.m_z = info->m_b.m_z + info->m_a.m_z;
+					pos.m_x = info->m_b.m_x + info->m_a.m_x;
+					pos.m_z = info->m_b.m_z + info->m_a.m_z;
 					break;
 				case 2:
-					v.m_x = info->m_b.m_x + info->m_a.m_x;
-					v.m_z = info->m_a.m_z - info->m_b.m_z;
+					pos.m_x = info->m_b.m_x + info->m_a.m_x;
+					pos.m_z = info->m_a.m_z - info->m_b.m_z;
 					break;
 				case 3:
-					v.m_x = info->m_a.m_x - info->m_b.m_x;
-					v.m_z = info->m_a.m_z - info->m_b.m_z;
+					pos.m_x = info->m_a.m_x - info->m_b.m_x;
+					pos.m_z = info->m_a.m_z - info->m_b.m_z;
 					break;
 				default:
-					v.m_x = info->m_a.m_x - info->m_b.m_x;
-					v.m_z = info->m_b.m_z + info->m_a.m_z;
+					pos.m_x = info->m_a.m_x - info->m_b.m_x;
+					pos.m_z = info->m_b.m_z + info->m_a.m_z;
 					break;
 				}
 			}
 			else {
 				switch (j) {
 				case 1:
-					v.m_x = info->m_b.m_x + info->m_a.m_x;
-					v.m_z = info->m_b.m_z + info->m_a.m_z;
+					pos.m_x = info->m_b.m_x + info->m_a.m_x;
+					pos.m_z = info->m_b.m_z + info->m_a.m_z;
 					break;
 				case 2:
-					v.m_x = info->m_a.m_x - info->m_b.m_x;
-					v.m_z = info->m_a.m_z - info->m_b.m_z;
+					pos.m_x = info->m_a.m_x - info->m_b.m_x;
+					pos.m_z = info->m_a.m_z - info->m_b.m_z;
 					break;
 				case 3:
-					v.m_x = info->m_b.m_x + info->m_a.m_x;
-					v.m_z = info->m_a.m_z - info->m_b.m_z;
+					pos.m_x = info->m_b.m_x + info->m_a.m_x;
+					pos.m_z = info->m_a.m_z - info->m_b.m_z;
 					break;
 				default:
-					v.m_x = info->m_a.m_x - info->m_b.m_x;
-					v.m_z = info->m_b.m_z + info->m_a.m_z;
+					pos.m_x = info->m_a.m_x - info->m_b.m_x;
+					pos.m_z = info->m_b.m_z + info->m_a.m_z;
 					break;
 				}
 			}
 
-			v.m_y = info->m_a.m_y;
-			Matrix m;
-			m.FUN_004a4d30(p_rot);
-			v.FUN_004a4e00(m);
-			v.m_x += off.m_x;
-			v.m_y += off.m_y;
-			v.m_z += off.m_z;
+			pos.m_y = info->m_a.m_y;
+			Matrix matrix;
+			matrix.FUN_004a4d30(p_rot);
+			pos.FUN_004a4e00(matrix);
+			pos.m_x += off.m_x;
+			pos.m_y += off.m_y;
+			pos.m_z += off.m_z;
 			cObject* peg = m_objs[info->m_type][j];
 			cUnk0x54* pegBase = (cUnk0x54*) ((char*) peg + 0x58);
-			pegBase->SetPos(&v);
+			pegBase->SetPos(&pos);
 			if (j & 1) {
 				pegBase->SetRot(p_rot);
 			}
@@ -220,10 +220,10 @@ void cCarDisplay::DestroyCar()
 {
 	int i;
 	int j;
-	cObject** p = &m_objs[0][0];
+	cObject** wheel = &m_objs[0][0];
 	for (i = 9; i != 0; i--) {
-		for (j = 4; j != 0; j--, p++) {
-			FUN_inline_SetFlagNotify(&(*p)->m_flags, 8);
+		for (j = 4; j != 0; j--, wheel++) {
+			FUN_inline_SetFlagNotify(&(*wheel)->m_flags, 8);
 		}
 	}
 

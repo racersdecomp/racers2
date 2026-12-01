@@ -181,10 +181,10 @@ int cTexture::VTable0x04()
 int FUN_004bffb0(const char* p_str)
 {
 	int sum = 0;
-	char c = *p_str;
-	while (c != 0) {
-		sum += c;
-		c = *++p_str;
+	char ch = *p_str;
+	while (ch != 0) {
+		sum += ch;
+		ch = *++p_str;
 	}
 	return sum & 0xff;
 }
@@ -223,7 +223,7 @@ int cMultiFrameTexture::Load()
 	char* end;
 	char* name;
 	char* ext;
-	char* p;
+	char* cursor;
 	char* buf;
 	char* line;
 	float scale;
@@ -233,7 +233,7 @@ int cMultiFrameTexture::Load()
 	cMemorySystem* memory = cMemorySystem::GetMemorySys();
 	buf = (char*) memory->GetMemoryHigh(file.FUN_004a22c0(), "Temporary IFL file");
 	end = buf + file.FUN_004a22c0();
-	p = buf;
+	cursor = buf;
 	m_unk0x06 &= 0xfffd;
 	name = path;
 	m_pos = 0;
@@ -250,40 +250,40 @@ int cMultiFrameTexture::Load()
 
 	if (buf < end) {
 		do {
-			line = p;
-			while (*p >= ' ' && p < end) {
-				p++;
+			line = cursor;
+			while (*cursor >= ' ' && cursor < end) {
+				cursor++;
 			}
-			lineEnd = p;
-			if (p > line && *line != ';') {
-				*p = 0;
+			lineEnd = cursor;
+			if (cursor > line && *line != ';') {
+				*cursor = 0;
 				strupr(line);
 				ext = strstr(line, ".TGA");
 				if (ext != 0) {
 					ext[4] = 0;
 					strcpy(name, line);
 					m_frames[NumFrames] = g_renderer->LoadTexture(path, 0, -1, 1, 1);
-					char* d = digits;
-					for (p = ext + 5; p < lineEnd; p++) {
-						if (*p >= '0' && *p <= '9') {
-							*d++ = *p;
+					char* digit = digits;
+					for (cursor = ext + 5; cursor < lineEnd; cursor++) {
+						if (*cursor >= '0' && *cursor <= '9') {
+							*digit++ = *cursor;
 						}
-						if (d >= digits + 9) {
+						if (digit >= digits + 9) {
 							break;
 						}
 					}
-					*d = 0;
+					*digit = 0;
 					Intervals[NumFrames] = strlen(digits) != 0 ? atoi(digits) : 1;
 					NumFrames++;
 				}
 			}
-			while (*p < ' ') {
-				if (p >= end) {
+			while (*cursor < ' ') {
+				if (cursor >= end) {
 					goto done;
 				}
-				p++;
+				cursor++;
 			}
-		} while (p < end);
+		} while (cursor < end);
 	}
 done:
 	cMemorySystem::GetMemorySys()->Free(buf);
@@ -619,7 +619,7 @@ found:
 // an animated sequence, .AVI names VTable0x118. With high-res textures on (VTable0x178), a
 // "HighRes\<name>.MIP" next to the file is used when it exists.
 // FUNCTION: LEGORACERS2 0x4c0b70
-int cRenderer::LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_d)
+int cRenderer::LoadTexture(const char* p_name, int p_mapType, int p_b, int p_c, int p_d)
 {
 	char name[0x8c];
 	int len = strlen(p_name);
@@ -631,10 +631,10 @@ int cRenderer::LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_
 		ext = name;
 	}
 	if (*ext == 0 || strcmp(ext, ".TGA") == 0) {
-		if (VTable0x6c(p_a) == 1) {
+		if (VTable0x6c(p_mapType) == 1) {
 			if (p_b != -1) {
 				cTexture* item = (cTexture*) VTable0x114(p_b);
-				item->m_unk0x8e = p_a;
+				item->m_unk0x8e = p_mapType;
 				return GetTextureIndex(item, p_d);
 			}
 			return -1;
@@ -658,7 +658,7 @@ int cRenderer::LoadTexture(const char* p_name, int p_a, int p_b, int p_c, int p_
 			}
 			strupr(name);
 		}
-		return GetTextureIndex(CreateTGATexture(name, (eMapType) p_a, p_b, p_c, p_d, load), p_d);
+		return GetTextureIndex(CreateTGATexture(name, (eMapType) p_mapType, p_b, p_c, p_d, load), p_d);
 	}
 	if (strcmp(ext, ".IFL") == 0) {
 		return GetTextureIndex(FUN_004c09a0(name, load), p_d);
@@ -811,11 +811,11 @@ void sMaterialInfo::Convert(sMaterialParams p_params)
 	m_ambient.m_g = (float) p_params.m_ambient.m_g * (1.0f / 255.0f);
 	m_ambient.m_b = (float) p_params.m_ambient.m_b * (1.0f / 255.0f);
 	m_ambient.m_a = (float) p_params.m_ambient.m_a * (1.0f / 255.0f);
-	sMaterialColourValue* s = &m_specular;
-	s->m_r = (float) p_params.m_specular.m_r * (1.0f / 255.0f);
-	s->m_g = (float) p_params.m_specular.m_g * (1.0f / 255.0f);
-	s->m_b = (float) p_params.m_specular.m_b * (1.0f / 255.0f);
-	s->m_a = (float) p_params.m_specular.m_a * (1.0f / 255.0f);
+	sMaterialColourValue* specular = &m_specular;
+	specular->m_r = (float) p_params.m_specular.m_r * (1.0f / 255.0f);
+	specular->m_g = (float) p_params.m_specular.m_g * (1.0f / 255.0f);
+	specular->m_b = (float) p_params.m_specular.m_b * (1.0f / 255.0f);
+	specular->m_a = (float) p_params.m_specular.m_a * (1.0f / 255.0f);
 	m_power = p_params.m_power;
 	m_unk0x44 = p_params.m_opacity;
 	m_unk0x48 = p_params.m_blend;
@@ -830,8 +830,8 @@ void sMaterialInfo::Convert(sMaterialParams p_params)
 		m_emissive.m_a = p_params.m_emissive;
 	}
 	else {
-		sMaterialColourValue* e = &m_emissive;
-		*e = m_ambient;
+		sMaterialColourValue* emissive = &m_emissive;
+		*emissive = m_ambient;
 		m_emissive.m_r = p_params.m_emissive * m_emissive.m_r;
 		m_emissive.m_g = p_params.m_emissive * m_emissive.m_g;
 		m_emissive.m_b = p_params.m_emissive * m_emissive.m_b;
@@ -877,7 +877,7 @@ void cRenderer::FUN_004c14f0(int p_flag)
 // FUNCTION: LEGORACERS2 0x4c1540
 void cRenderer::SetDefaultEnvironmentMap(cModelResources* p_resources, int p_value)
 {
-	for (int k = 0; k < 6; k++) {
+	for (int face = 0; face < 6; face++) {
 		int i;
 		for (i = 0; i < p_resources->NumTextureIndices; i++) {
 			cTextureObject* texture = VTable0x114(p_resources->GetTexture(i));
@@ -888,12 +888,12 @@ void cRenderer::SetDefaultEnvironmentMap(cModelResources* p_resources, int p_val
 				if (len > 7) {
 					int j;
 					for (j = 0; j < 4; j++) {
-						if (end[j - 7] != g_unk0x54a524[k][j]) {
+						if (end[j - 7] != g_unk0x54a524[face][j]) {
 							break;
 						}
 					}
 					if (j == 4) {
-						m_unk0x4e0[k] = p_resources->GetTexture(i);
+						m_unk0x4e0[face] = p_resources->GetTexture(i);
 						break;
 					}
 				}

@@ -8,8 +8,8 @@
 // FUNCTION: LEGORACERS2 0x479bc0
 int sSkidQuad::FUN_00479bc0(cRenderGroup* p_mesh)
 {
-	Vector d = FUN_inline_Vec3(m_pos[3].m_x - m_pos[0].m_x, m_pos[3].m_y - m_pos[0].m_y, m_pos[3].m_z - m_pos[0].m_z);
-	if (d.FUN_inline_LengthSq() < 0.0001f) {
+	Vector edge = FUN_inline_Vec3(m_pos[3].m_x - m_pos[0].m_x, m_pos[3].m_y - m_pos[0].m_y, m_pos[3].m_z - m_pos[0].m_z);
+	if (edge.FUN_inline_LengthSq() < 0.0001f) {
 		return 0;
 	}
 
@@ -168,15 +168,15 @@ void cWheelTrack::Close()
 }
 
 // FUNCTION: LEGORACERS2 0x47a2b0
-int FUN_0047a2b0(int p_n)
+int FUN_0047a2b0(int p_value)
 {
-	if (p_n == 0) {
+	if (p_value == 0) {
 		return 1;
 	}
-	while ((p_n & 1) == 0) {
-		p_n >>= 1;
+	while ((p_value & 1) == 0) {
+		p_value >>= 1;
 	}
-	return (p_n & ~1) == 0;
+	return (p_value & ~1) == 0;
 }
 
 // FUNCTION: LEGORACERS2 0x47a2d0
@@ -296,8 +296,8 @@ void cEffectSkidmarks::Initialise()
 		short* index = indices->m_unk0x10;
 		for (int i = 0; i < m_maxQuads; i++) {
 			int base = i * 4;
-			for (int k = 0; k < 6; k++) {
-				*index++ = base + pattern[k];
+			for (int corner = 0; corner < 6; corner++) {
+				*index++ = base + pattern[corner];
 			}
 		}
 		indices->VTable0x08(1, 1);
@@ -402,10 +402,10 @@ int cEffectSkidmarks::VTable0x04()
 void cEffectSkidmarks::VTable0x08()
 {
 	if ((unsigned short) m_mesh->m_unk0x00 > 0) { // PS2 NumFaces is unsigned short (model.h: short)
-		cRendererDrawer* d = ((cRendererView*) gpRenderer)->m_drawer;
-		cRendererDrawer* e = d;
-		int n = e->m_unk0x1c - 1;
-		int sh = d->m_unk0x14;
+		cRendererDrawer* drawer = ((cRendererView*) gpRenderer)->m_drawer;
+		cRendererDrawer* drawer2 = drawer;
+		int n = drawer2->m_unk0x1c - 1;
+		int sh = drawer->m_unk0x14;
 		cUnk0x549dfc* renderer = gpRenderer;
 		((cRendererView*) renderer)->m_drawer->VTable0x00(4, 0, this, n << sh);
 	}
@@ -417,11 +417,11 @@ void cEffectSkidmarks::VTable0x0c(int)
 	((cRendererView*) gpRenderer)->VTable0x34();
 	((cRendererView*) gpRenderer)->VTable0x4c(m_mesh);
 	if (m_type == tCorkScrewTrail) {
-		int* r = (int*) ((cRenderer*) gpRenderer)->GetMaterial(m_mesh->FUN_inline_GetMaterial());
-		r[0x12] = 2;
+		int* material = (int*) ((cRenderer*) gpRenderer)->GetMaterial(m_mesh->FUN_inline_GetMaterial());
+		material[0x12] = 2;
 		FUN_inline_SetStageTex(&m_mesh->m_layers.m_layers[0], m_tex2);
 		((cRendererView*) gpRenderer)->VTable0x4c(m_mesh);
-		r[0x12] = 6;
+		material[0x12] = 6;
 		FUN_inline_SetStageTex(&m_mesh->m_layers.m_layers[0], m_tex1);
 	}
 }

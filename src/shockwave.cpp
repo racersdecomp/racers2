@@ -426,13 +426,13 @@ void cShockwaveRing::VTable0x10()
 
 // Builds the ring's strip of 33 columns of 3 vertices, each column displaced by the noise table.
 // FUNCTION: LEGORACERS2 0x48ab80
-void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float p_height, int p_c, unsigned int p_d)
+void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float p_height, int p_lockFlags, unsigned int p_angle)
 {
 	float half = p_height * 0.5f;
 	p_height = half;
 	float step = -((half + half) * 0.5f);
-	p_d &= 0xff;
-	p_vb->VTable0x1c(p_c);
+	p_angle &= 0xff;
+	p_vb->VTable0x1c(p_lockFlags);
 	if (p_vb->VTable0x04(0, 0, 1, 0) == 1) {
 		p_vb->VTable0x4c(0);
 		float uv[2];
@@ -444,9 +444,9 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float 
 				g_sineTableReady = 1;
 			}
 
-			float sinA = g_sineTable[p_d]; // match-only (lastmile: operand-order tie)
+			float sinA = g_sineTable[p_angle]; // match-only (lastmile: operand-order tie)
 			pos.m_x = sinA * p_radius;
-			int j = p_d + 0x40;
+			int j = p_angle + 0x40;
 			if (j > 0xff) {
 				j -= 0x100;
 			}
@@ -470,7 +470,7 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float 
 			}
 
 			uv[0] += g_unk0x52f49c;
-			p_d = (p_d + 8) & 0xff;
+			p_angle = (p_angle + 8) & 0xff;
 		}
 
 		p_vb->VTable0x08(1);
@@ -480,7 +480,7 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float 
 }
 
 // FUNCTION: LEGORACERS2 0x48ad00
-void cShockwaveRing::Render(float p_a, float p_b, float p_size, unsigned int p_d, const Vector* p_pos)
+void cShockwaveRing::Render(float p_radius, float p_height, float p_size, unsigned int p_angle, const Vector* p_pos)
 {
 	float size = p_size * 0.5f;
 	sShockRingEntry* entry = &m_entries[m_count];
@@ -488,13 +488,13 @@ void cShockwaveRing::Render(float p_a, float p_b, float p_size, unsigned int p_d
 		return;
 	}
 
-	entry->m_unk0x14 = p_a;
+	entry->m_unk0x14 = p_radius;
 	entry->m_unk0x10 = size;
-	entry->m_unk0x0c = p_d;
+	entry->m_unk0x0c = p_angle;
 	entry->m_unk0x00 = *p_pos;
-	entry->m_unk0x18 = p_b;
-	int z = g_renderer->FUN_004bdf00((Vector*) p_pos);
-	((cRendererView*) gpRenderer)->m_drawer->VTable0x00(4, (int) entry, this, z);
+	entry->m_unk0x18 = p_height;
+	int depth = g_renderer->FUN_004bdf00((Vector*) p_pos);
+	((cRendererView*) gpRenderer)->m_drawer->VTable0x00(4, (int) entry, this, depth);
 	m_count++;
 }
 
@@ -590,7 +590,7 @@ void cParticle::FUN_0048b0c0(sColorBGRA p_color)
 }
 
 // FUNCTION: LEGORACERS2 0x48b0d0
-int cShockwaveParticles::Update(float p_t, float p_total)
+int cShockwaveParticles::Update(float p_time, float p_total)
 {
 	if (m_count > 0) {
 		unsigned int colors[4];
@@ -602,12 +602,12 @@ int cShockwaveParticles::Update(float p_t, float p_total)
 		float rise = p_total * g_unk0x52f49c;
 		float fall = p_total * 0.9f;
 		float fade;
-		if (p_t < rise) {
-			fade = p_t / rise;
-		} else if (p_t < fall) {
+		if (p_time < rise) {
+			fade = p_time / rise;
+		} else if (p_time < fall) {
 			fade = 1.0f;
 		} else {
-			fade = (p_total - p_t) / (p_total - fall);
+			fade = (p_total - p_time) / (p_total - fall);
 		}
 
 		fade = fade * 255.0f;
