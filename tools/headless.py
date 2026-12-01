@@ -21,7 +21,13 @@ ROOT = lr2paths.SHARED
 STATE = os.path.join(ROOT, "notes", "headless")
 MODELS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "fable": "claude-fable-5-2", "haiku": "claude-haiku-5-5",
           "neon": "gemini-4-neon-high", "neon-x": "gemini-4-neon-xhigh", "neon-m": "gemini-4-neon-medium",
-          "agy-opus": "agy:claude-opus-5-5-high"}
+          "agy-opus": "agy:claude-opus-5-5-high",
+          "qwen": "pi:qwenlocal/Qwen3.6-35B-A3B-Q4_K_M"}
+# pi workers: "pi:<provider>/<model>" runs the pi coding agent (npm @earendil-works/pi-coding-agent) with a provider from
+# ~/.pi/agent/models.json (API keys live only there). qwenlocal = the user's local llama.cpp Qwen (32K context per slot, 2 slots).
+NODE = os.path.join(os.environ.get("ProgramFiles", r"C:\Program Files"), "nodejs", "node.exe")
+PI_CLI = os.path.join(os.environ.get("APPDATA", ""), "npm", "node_modules", "@earendil-works", "pi-coding-agent", "dist",
+                      "bundle", "cli.js")
 # Quota fallback chain: when an agy run ends without status SUCCESS (agy prints no documented quota error, so any failed run
 # counts), the model is marked exhausted for EXHAUST_MIN minutes and the worker is relaunched on the next model in the same
 # worktree with a continue note. Opus through agy has its own Antigravity limit; the last step is our own claude plan.
@@ -32,6 +38,10 @@ EXHAUST_MIN = 60
 # Additional Terms (clause 6, Dec 2026) list as a supported interface ("using the Antigravity CLI in headless mode", "calling it
 # as a tool or subagent from another harness"). Never read, copy or reuse agy's OAuth credentials, never use it as a raw model
 # proxy (it always runs its own agent loop on a whole task), and never share one sign-in across users.
+
+
+def is_pi(model):
+    return model.startswith("pi:")
 
 
 def is_agy(model):
@@ -96,7 +106,17 @@ def alive(pid):
 
 def start(tag, st, prompt_file, resume):
     os.makedirs(STATE, exist_ok=True)
-    if is_agy(st["model"]):
+    if is_pi(st["model"]):
+        prov, _, mdl = st["model"][3:].partition("/")
+        verb = "Continue: read" if resume else "Read"
+        msg = (f"{verb} the file {os.path.abspath(prompt_file)} in full and carry out the task it describes, working "
+               "autonomously until it is done. Your final reply is your hand-back report.")
+        sdir = os.path.join(STATE, "pi-sessions")
+        os.makedirs(sdir, exist_ok=True)
+        cmd = [NODE, PI_CLI, "--provider", prov, "--model", mdl, "--mode", "json", "--session-dir", sdir]
+        cmd += (["--session", st["session"]] if resume else ["--session-id", st["session"]]) + [msg]
+        stdin = subprocess.DEVNULL
+    elif is_agy(st["model"]):
         msg = (f"Read the file {os.path.abspath(prompt_file)} in full and carry out the task it describes, working "
                "autonomously until it is done. Your final reply is your hand-back report.")
         if resume:
@@ -136,6 +156,24 @@ def scan(tag):
         except ValueError:
             continue
         t = d.get("type")
+        if t in ("message_end", "agent_end", "agent_settled", "session") and ("message" in d or t != "message_end"):
+            if t == "message_end" and (d.get("message") or {}).get("role") == "assistant":  # pi
+                m = d["message"]
+                u = m.get("usage") or {}
+                s["turns"] += 1
+                s["ctx"] = u.get("input", 0) + u.get("cacheRead", 0)
+                s["cache_read"] += u.get("cacheRead", 0)
+                s["out"] += u.get("output", 0)
+                txt = "".join(c.get("text", "") for c in m.get("content", []) if c.get("type") == "text").strip()
+                if txt:
+                    s["text"] = txt
+                s["status"] = m.get("stopReason")
+                continue
+            if t == "agent_end":
+                s["result"] = s["text"] or "(pi agent ended with no text)"
+                continue
+            if t in ("agent_settled", "session"):
+                continue
         ev = d.get("event")
         if ev:  # agy stream-json
             if ev == "init":
