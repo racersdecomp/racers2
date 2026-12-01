@@ -1677,6 +1677,11 @@ inline float FUN_inline_CarLen3Yzx(float p_x, double p_y, double p_z)
 	return (float) sqrt((p_y * p_y + p_z * p_z) + p_x * p_x);
 }
 
+static inline float FUN_inline_CarLenV(const Vector& p_v)
+{
+	return FUN_inline_CarLen3Yzx(p_v.m_x, p_v.m_y, p_v.m_z);
+}
+
 // FUNCTION: LEGORACERS2 0x444a00
 void cLegoCar::Body0x3c(int p_a, int p_b)
 {
@@ -1717,12 +1722,14 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	if ((g_unk0x554450 == 6 || speed >= g_unk0x5315a0) && g_unk0x554450 != 3 && FUN_inline_At<float>(this, 0x22c) == 0.0f) {
 		Vector normal = p_contact->m_normal;
 		Vector vel = m_unk0xc0;
-		float len = FUN_inline_CarLen3Yzx(vel.m_x, vel.m_y, vel.m_z);
+		float len = FUN_inline_CarLenV(vel);
 		if (len >= 0.001f) {
 			normal.FUN_004a4c80();
-			float inv = 1.0f / len;
-			vel *= inv;
-			float value = (normal.m_z * vel.m_z + normal.m_y * vel.m_y + vel.m_x * normal.m_x) * speed * -1.0f;
+			float inv;
+			vel.m_x *= (inv = 1.0f / len);
+			vel.m_y *= inv;
+			vel.m_z *= inv;
+			float value = ((normal.m_z * vel.m_z + normal.m_y * vel.m_y) + vel.m_x * normal.m_x) * speed * -1.0f;
 			if (other->VTable0x00(0) == 0) {
 				if (value < g_unk0x5315a0) {
 					return;
