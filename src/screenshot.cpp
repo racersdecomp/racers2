@@ -65,13 +65,14 @@ void FUN_004bb210()
 	}
 	else {
 		x1 = gpDisplayChars->m_width & 0xffff;
-		y1 = gpDisplayChars->m_height & 0xffff;
+		int height = gpDisplayChars->m_height & 0xffff;
 		y0 = 0;
 		x0 = 0;
 		rect.left = 0;
 		rect.right = x1;
-		rect.bottom = y1;
+		rect.bottom = height;
 		rect.top = 0;
+		y1 = height;
 	}
 
 	D3DLOCKED_RECT locked;
