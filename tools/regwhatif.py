@@ -51,6 +51,12 @@ neighbours, FUN_10733230) [R]; the third argument of FUN_10732f7c = uncoloured i
 FUN_10732f7c only; FUN_10732216 not read]; rounds after a split are replayed separately with earlier rounds fixed
 [assumed]; a reference edit does not change range extents, splits, or later rounds [assumed]; source-level forms of
 an edit (which C++ change adds exactly that reference) [assumed: confirm with --try].
+rpl1 (2026-12-01, notes/vc6_register_allocation.md RL-1 / RL-2): copy-partner preferences [R+M]: the pick
+FUN_10732f7c, after choosing register X for range R, calls FUN_107257e9(P, X) (+1 preference for X, only while P is
+uncoloured) for every copy partner P that FUN_10732216 collected in DAT_1079d860; logged at ADDP and replayed exactly
+(edge R -> P follows R's replayed register; additions before the round are fixed). Registers a range lost to
+earlier rounds' commits stay lost (never-popped neighbours, and BP-1 detection no longer re-adds them) [M]. Replay
+OK on every round of 21 of 22 sampled reg-alloc rows (was 5 of 22); open: 0x4dac90 rounds 3/5/7.
 """
 import argparse
 import difflib
