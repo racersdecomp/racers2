@@ -662,9 +662,9 @@ void cWorldRain::VTable0x0c(int p_a)
 
 	// Horizontal direction from the point ahead to the camera.
 	side = cpos;
-	side.m_y = 0.0f;
 	side.m_x = cpos.m_x - pos->m_x;
 	side.m_z -= pos->m_z;
+	side.m_y = 0.0f;
 	if (side.m_x * side.m_x + side.m_z * side.m_z == 0.0f) {
 		side = sVec3C(1.0f, 0.0f, 1.0f);
 	}

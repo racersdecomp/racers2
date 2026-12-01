@@ -424,7 +424,7 @@ slots:
 			if (fade >= 0x1e) {
 				float v = (FUN_inline_Rand() - 1.0f) * 0.8f;
 				s->m_target = FUN_inline_FloatToInt(v) + 2;
-				s->m_age = 0;
+				m_slots[i].m_age = 0;
 			}
 			if (s->m_cur < s->m_target) {
 				s->m_cur++;
