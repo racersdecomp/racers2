@@ -809,6 +809,9 @@ def il_texts(tmp, filt):
     return out
 
 
+REFS_BLK = set()
+
+
 def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
     """-> dict with everything; prints the report unless quiet."""
     own = tmp is None
@@ -1010,6 +1013,21 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
                 if kind == 't']
         if thru:
             P('   live through without reference: ' + ' '.join('blk %d %+d' % t for t in thru))
+    # --blk: every counted reference of every range in the named blocks (rpw1)
+    for want in sorted(REFS_BLK):
+        rows = []
+        for k in rnd['refs']:
+            for x in rnd['refs'][k]:
+                if blocks[x['bi']][0] == want:
+                    rows.append((x['line'], k, x))
+        hit = [t for t in blocks if t[0] == want]
+        if hit:
+            P('# BLOCK %d(d%d) N_b %d: counted references in IL line order' % (want, hit[0][1], hit[0][3]))
+        for ln0, k, x in sorted(rows, key=lambda t: (t[0], t[2]['kind'] == 'def')):
+            ln = base + x['line'] - 1
+            P('   %-10s %s:%-5d cost %d %-4s %-40s %s' % (
+                nodes[k].desc if k in nodes else str(k), os.path.basename(unit), ln, x['cost'], x['kind'],
+                il.get(x['ptr'], '?')[:40], srcl[ln - 1].strip()[:50] if 0 < ln <= len(srcl) else ''))
     # EDITS: model-level, predicted
     if res['verdict'] == 'NEEDED':
         _, per = table(log, s['r'])
@@ -1246,7 +1264,10 @@ def main():
     ap.add_argument('--batch')
     ap.add_argument('--out')
     ap.add_argument('-v', action='store_true')
+    ap.add_argument('--blk', action='append', type=int, default=[],
+                    help='list every counted reference (all ranges) in this block; repeatable')
     a = ap.parse_args()
+    REFS_BLK.update(a.blk)
     if a.calibrate:
         calibrate(a.calibrate)
         return
