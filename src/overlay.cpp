@@ -386,7 +386,8 @@ void cOverlayManager::RenderOverlay(int p_front)
 			}
 
 			sOverlaySpriteDesc quad = sprite->m_desc;
-			float endX = quad.m_rect[1].m_x - quad.m_tileW * 0.5f;
+			float tileW = quad.m_tileW; // match-only: named (ilsolve name from the restored form, rsr1)
+			float endX = quad.m_rect[1].m_x - tileW * 0.5f;
 			float endY = quad.m_rect[1].m_y - quad.m_tileH * 0.5f;
 
 			for (float x = sprite->m_desc.m_rect[0].m_x; x < endX; x += quad.m_tileW) {
