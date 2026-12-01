@@ -61,16 +61,13 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 {
 	int prev = 2;
 	float rem = p_sphere.m_radiusSq - p_dist * p_dist;
-	Vector rel;
-	rel.m_x = p_sphere.m_centre.m_x;
-	rel.m_y = p_sphere.m_centre.m_y;
-	rel.m_z = p_sphere.m_centre.m_z;
+	Vector rel = p_sphere.m_centre;
 	rel.m_x -= m_verts[2]->m_unk0x00.m_x;
 	rel.m_y -= m_verts[2]->m_unk0x00.m_y;
 	rel.m_z -= m_verts[2]->m_unk0x00.m_z;
 	int i = 0;
 	Vector edge;
-	float cross;
+	float side;
 
 	while (1) {
 		edge = m_verts[i]->m_unk0x00;
@@ -81,8 +78,10 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 		// the original holds &m_normal in a register across the loop: an inline cross product (b362)
 		Vector c;
 		c.FUN_inline_Cross(edge, m_normal);
-		cross = c.m_z * rel.m_z + c.m_y * rel.m_y + c.m_x * rel.m_x;
-		if (cross > 0.0f) {
+		// match-only: the edge test value copied to the outer side (ilsolve copy-after-def, x87f; inventory)
+		float cross = c.m_z * rel.m_z + c.m_y * rel.m_y + c.m_x * rel.m_x;
+		side = cross;
+		if (side > 0.0f) {
 			break;
 		}
 		rel.m_x -= edge.m_x;
@@ -97,7 +96,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 
 	float lenSq = edge.m_z * edge.m_z + edge.m_y * edge.m_y + edge.m_x * edge.m_x;
 	float inv = 1.0f / lenSq;
-	if (inv * cross * cross > rem) {
+	if (inv * side * side > rem) {
 		return 0;
 	}
 
