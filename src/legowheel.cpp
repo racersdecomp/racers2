@@ -568,7 +568,8 @@ void cLegoTyreMarks::AddIceCracks(Vector* p_pos, Vector* p_dir)
 	colour.m_red = 0x32;
 	colour.m_alpha = 0xff;
 
-	float scaled = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 255.0f;
+	cRandom* rand = GetRandomWrapper();
+	float scaled = rand->m_float1.FUN_inline_Next01() * 255.0f;
 	unsigned int alpha = FUN_inline_FloatToInt(scaled);
 	if (alpha & 0x80000000) {
 		alpha = 0;
@@ -576,10 +577,15 @@ void cLegoTyreMarks::AddIceCracks(Vector* p_pos, Vector* p_dir)
 	else if (alpha > 0xff) {
 		alpha = 0xff;
 	}
-	colour.m_red += (unsigned char) ((alpha * 150) >> 8);
-	colour.m_green += (unsigned char) ((alpha * 100) >> 8);
-	colour.m_blue += (unsigned char) ((alpha * 100) >> 8);
-	colour.m_alpha += (unsigned char) ((alpha * 255) >> 8);
+	cBGRA delta;
+	delta.m_red = (unsigned char) ((alpha * 150) >> 8);
+	delta.m_green = (unsigned char) ((alpha * 100) >> 8);
+	delta.m_blue = (unsigned char) ((alpha * 100) >> 8);
+	delta.m_alpha = (unsigned char) ((alpha * 255) >> 8);
+	colour.m_red += delta.m_red;
+	colour.m_green += delta.m_green;
+	colour.m_blue += delta.m_blue;
+	colour.m_alpha += delta.m_alpha;
 
 	float flicker = GetRandomWrapper()->m_float1.FUN_inline_Next01() - 0.5f;
 	float life = m_unk0x08 - flicker * m_unk0x08 * 0.4f;
