@@ -504,9 +504,10 @@ int cWeaponNemesis::VTable0x24()
 					if (t < 0.0f) {
 						t = 0.0f;
 					}
-					*(int*) &v.m_y = 0; // match-only (CR1): an int 0 store joins the zero web (ilsolve consttype, rsr1)
+					v.m_y = 0.0f;
 					v *= 1.0f / len;
-					v *= 1.0f / g_unk0x5790d4;
+					float invDt = 1.0f / g_unk0x5790d4;
+					v *= invDt;
 					Vector w = v;
 					v *= t;
 					v *= -10.0f;
@@ -519,9 +520,9 @@ int cWeaponNemesis::VTable0x24()
 					w.m_z = w.m_z + w.m_z;
 					v += w;
 					cObject* body = other->m_owner;
-					if ((unsigned char) (((body->m_flags >> 3) & 2) | (body->m_flags & 2))) {
-						if (body->m_flags & 2) {
-							body->m_flags &= ~2;
+					if (((body->m_flags >> 3) & 2) | (body->m_flags & 2)) {
+						if (other->m_owner->m_flags & 2) {
+							other->m_owner->m_flags &= ~2;
 						}
 					}
 					v.m_x = v.m_x * 0.2f;
