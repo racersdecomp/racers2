@@ -222,9 +222,9 @@ int cLegoWheel::VTable0x20()
 
 	m_unk0x284 = (float) sqrt(rel.FUN_00431ef0(rel));
 	Vector& sideForce = v; // the original keeps the side force in v's slot
-	v.m_x = 0.0f;
-	v.m_y = 0.0f;
-	v.m_z = 0.0f;
+	sideForce.m_x = 0.0f;
+	sideForce.m_y = 0.0f;
+	sideForce.m_z = 0.0f;
 	float torque = 0.0f;
 	slip = (float) sqrt(rel.FUN_00431ef0(rel));
 	if (slip > 0.0001f) {
@@ -233,8 +233,7 @@ int cLegoWheel::VTable0x20()
 		if (slip < 2.0f) {
 			limit = (slip * 0.5f) * limit;
 		}
-		limit = limit / slip;
-		sideForce.m_x = limit * rel.m_x;
+		sideForce.m_x = (limit = limit / slip) * rel.m_x; // FP-A1: limit defined inside its first use
 		sideForce.m_y = rel.m_y * limit;
 		sideForce.m_z = rel.m_z * limit;
 		torque = -(((sideForce.m_x * spinAxis.m_x + sideForce.m_z * spinAxis.m_z) + sideForce.m_y * spinAxis.m_y)
