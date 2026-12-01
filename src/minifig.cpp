@@ -275,23 +275,23 @@ static inline void FUN_inline_SetCamera(cLegoSkeleton* p_part, cCamera* p_camera
 int cLegoMiniFig::VTable0x18(float p_time)
 {
 	float speed = 0.0f;
-	int c = 1;
-	int a = 0;
-	int b = c;
+	int shadowFlag = 1;
+	int camera = 0;
+	int active = shadowFlag;
 	if (m_unk0x5c) {
 		if (g_unk0x572f94 == 0) {
 			speed = m_unk0x5c->m_unk0x70;
 		}
 
 		int mode = m_unk0x5c->m_unk0xdc;
-		a = m_unk0x5c->m_unk0x84;
-		b = m_unk0x5c->m_unk0x80;
+		camera = m_unk0x5c->m_unk0x84;
+		active = m_unk0x5c->m_unk0x80;
 		if (mode == 1) {
-			c = 0;
+			shadowFlag = 0;
 		}
 	}
 
-	m_unk0x64->m_unk0x48->m_unk0x08->m_shadow->m_unk0x10 = c;
+	m_unk0x64->m_unk0x48->m_unk0x08->m_shadow->m_unk0x10 = shadowFlag;
 	m_unk0x68->m_unk0x180 = speed;
 	m_unk0x64->m_unk0x180 = speed;
 	cRenderObject* model = m_unk0x68->m_unk0x48;
@@ -312,13 +312,13 @@ int cLegoMiniFig::VTable0x18(float p_time)
 	m_unk0x64->m_unk0x48->SetForcedTexture(&m_unk0x180);
 	m_unk0x64->m_unk0x48->m_flags |= 0x20;
 	UpdateShield();
-	if (b != 0) {
+	if (active != 0) {
 		m_unk0x68->m_unk0x184 = 1;
 		m_unk0x64->m_unk0x184 = 1;
 	}
 	else {
-		FUN_inline_SetCamera(m_unk0x68, (cCamera*) a);
-		FUN_inline_SetCamera(m_unk0x64, (cCamera*) a);
+		FUN_inline_SetCamera(m_unk0x68, (cCamera*) camera);
+		FUN_inline_SetCamera(m_unk0x64, (cCamera*) camera);
 	}
 
 	switch (m_state) {
@@ -362,7 +362,7 @@ cLegoMiniFig::~cLegoMiniFig()
 }
 
 // FUNCTION: LEGORACERS2 0x44f570
-void cLegoMiniFig::PickHead(int p_a)
+void cLegoMiniFig::PickHead(int p_head)
 {
 	cBodypartManager* db = g_unk0x554494;
 	if (!m_unk0x6c) {
@@ -370,45 +370,45 @@ void cLegoMiniFig::PickHead(int p_a)
 	}
 
 	m_unk0x68->m_unk0x48->m_unk0x08->ReplaceTexture(m_unk0xa0, m_unk0xdc);
-	m_unk0x68->m_unk0x48->m_unk0x08 = (cModel*) db->FUN_0044da70(p_a);
+	m_unk0x68->m_unk0x48->m_unk0x08 = (cModel*) db->FUN_0044da70(p_head);
 	m_unk0xa0 = m_unk0xdc;
 }
 
 // FUNCTION: LEGORACERS2 0x44f5d0
-void cLegoMiniFig::PickTorso(int p_a, int p_b)
+void cLegoMiniFig::PickTorso(int p_torso, int p_variant)
 {
 	cBodypartManager* db = g_unk0x554494;
-	int r = db->FUN_0044d8c0(p_a, p_b);
+	int texture = db->FUN_0044d8c0(p_torso, p_variant);
 	cModel* model = m_unk0x64->m_unk0x48->m_unk0x08;
-	model->ReplaceTexture(m_unk0x98, r);
-	m_unk0x98 = r;
+	model->ReplaceTexture(m_unk0x98, texture);
+	m_unk0x98 = texture;
 }
 
 // FUNCTION: LEGORACERS2 0x44f610
-void cLegoMiniFig::PickLegs(int p_a)
+void cLegoMiniFig::PickLegs(int p_legs)
 {
-	int r = g_unk0x554494->FUN_0044d920(p_a);
-	m_unk0x64->m_unk0x48->m_unk0x08->ReplaceTexture(m_unk0x9c, r);
-	m_unk0x9c = r;
+	int texture = g_unk0x554494->FUN_0044d920(p_legs);
+	m_unk0x64->m_unk0x48->m_unk0x08->ReplaceTexture(m_unk0x9c, texture);
+	m_unk0x9c = texture;
 }
 
 // FUNCTION: LEGORACERS2 0x44f650
-void cLegoMiniFig::PickExpression(int p_a)
+void cLegoMiniFig::PickExpression(int p_expression)
 {
 	cBodypartManager* db = g_unk0x554494;
-	int r = db->GetFaceTextureID(m_unk0x90, p_a);
+	int texture = db->GetFaceTextureID(m_unk0x90, p_expression);
 	cModel* model = m_unk0x68->m_unk0x48->m_unk0x08;
-	model->ReplaceTexture(m_unk0xa0, r);
-	m_unk0xa0 = r;
+	model->ReplaceTexture(m_unk0xa0, texture);
+	m_unk0xa0 = texture;
 }
 
 // FUNCTION: LEGORACERS2 0x44f690
-void cLegoMiniFig::PickFace(int p_a)
+void cLegoMiniFig::PickFace(int p_face)
 {
-	int r = g_unk0x554494->GetFaceTextureID(p_a, 0);
-	m_unk0x68->m_unk0x48->m_unk0x08->ReplaceTexture(m_unk0xa0, r);
-	m_unk0xa0 = r;
-	m_unk0x90 = p_a;
+	int texture = g_unk0x554494->GetFaceTextureID(p_face, 0);
+	m_unk0x68->m_unk0x48->m_unk0x08->ReplaceTexture(m_unk0xa0, texture);
+	m_unk0xa0 = texture;
+	m_unk0x90 = p_face;
 }
 
 // FUNCTION: LEGORACERS2 0x44f6e0
@@ -628,34 +628,34 @@ void cLegoMiniFig::ModeDriving(float p_time)
 		}
 	}
 
-	float t = m_unk0xe4;
-	if (t < 0.0f) {
-		t = -t;
+	float blend = m_unk0xe4;
+	if (blend < 0.0f) {
+		blend = -blend;
 	}
 
-	anim->SetAnimBlend(1.0f - t, 0);
-	anim->SetAnimBlend(t, 1);
-	t = m_unk0xe8;
-	if (t < 0.0f) {
-		t = -t;
+	anim->SetAnimBlend(1.0f - blend, 0);
+	anim->SetAnimBlend(blend, 1);
+	blend = m_unk0xe8;
+	if (blend < 0.0f) {
+		blend = -blend;
 	}
 
-	if (t > 0.0f) {
-		float a = anim->FUN_004c5700(0);
-		float f = 1.0f - t;
-		float b = anim->FUN_004c5700(1) * f;
-		anim->SetAnimBlend(f * a, 0);
-		anim->SetAnimBlend(b, 1);
+	if (blend > 0.0f) {
+		float weight0 = anim->FUN_004c5700(0);
+		float rest = 1.0f - blend;
+		float weight1 = anim->FUN_004c5700(1) * rest;
+		anim->SetAnimBlend(rest * weight0, 0);
+		anim->SetAnimBlend(weight1, 1);
 	}
 
-	anim->SetAnimBlend(t, 2);
+	anim->SetAnimBlend(blend, 2);
 }
 
 // FUNCTION: LEGORACERS2 0x44fe60
 void cLegoMiniFig::FUN_0044fe60(const Vector* p_vec)
 {
-	Vector v = *p_vec;
-	if (v.m_z > 0.0f) {
+	Vector dir = *p_vec;
+	if (dir.m_z > 0.0f) {
 		m_unk0x108 = 0.2f;
 		m_unk0x10c = 0.2f;
 	}
@@ -676,13 +676,13 @@ void cLegoMiniFig::ModeInitBuilder()
 	anim->SetManualParameters(1, 1.0f, 1.0f, 0);
 	anim->SetManualBlend(0.0f);
 	{
-		// match-only (deep6-a scope rule): the escaped origin vector lives in its own block, so its stores do not
+		// match-only (deep6-lookY scope rule): the escaped origin vector lives in its own block, so its stores do not
 		// alias the head target's.
-		Vector v;
-		v.m_x = 0.0f;
-		v.m_y = 0.0f;
-		v.m_z = 0.0f;
-		m_unk0x64->FUN_inline_Body()->SetPos(&v);
+		Vector origin;
+		origin.m_x = 0.0f;
+		origin.m_y = 0.0f;
+		origin.m_z = 0.0f;
+		m_unk0x64->FUN_inline_Body()->SetPos(&origin);
 	}
 	PositionFigHead();
 	m_unk0x148 = 0;
@@ -697,14 +697,14 @@ void cLegoMiniFig::ModeInitBuilder()
 	m_unk0x164 = 0;
 	m_unk0x168 = 1.3f;
 	cRandomFloat* ga = &GetRandomWrapper()->m_float1;
-	float a = FUN_inline_RandomFloat(ga);
-	float b = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
+	float lookY = FUN_inline_RandomFloat(ga);
+	float lookX = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
 
-	Vector v;
-	v.m_x = (b - 1.0f) * 0.5f - 0.25f;
-	v.m_y = (a - 1.0f) * 0.3f - 0.25f;
-	v.m_z = 1.0f;
-	m_unk0x64->FUN_inline_SetHeadTarget(v);
+	Vector target;
+	target.m_x = (lookX - 1.0f) * 0.5f - 0.25f;
+	target.m_y = (lookY - 1.0f) * 0.3f - 0.25f;
+	target.m_z = 1.0f;
+	m_unk0x64->FUN_inline_SetHeadTarget(target);
 	FUN_004b9830((cCollisionObject*) m_unk0x64->m_unk0x08);
 }
 
@@ -756,13 +756,13 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 	m_unk0x164 = p_time + m_unk0x164;
 	if (m_unk0x164 > m_unk0x168) {
 		m_unk0x164 = 0;
-		float a = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
-		float b = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
-		Vector v;
-		v.m_x = (b - 1.0f) * 0.5f - 0.25f;
-		v.m_y = (a - 1.0f) * 0.3f - 0.25f;
-		v.m_z = 1.0f;
-		m_unk0x64->FUN_inline_SetHeadTarget(v);
+		float lookY = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
+		float lookX = FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1);
+		Vector target;
+		target.m_x = (lookX - 1.0f) * 0.5f - 0.25f;
+		target.m_y = (lookY - 1.0f) * 0.3f - 0.25f;
+		target.m_z = 1.0f;
+		m_unk0x64->FUN_inline_SetHeadTarget(target);
 		m_unk0x168 = (FUN_inline_RandomFloat(&GetRandomWrapper()->m_float1) - 1.0f) * 1.5f + 0.5f;
 	}
 
@@ -770,7 +770,7 @@ void cLegoMiniFig::ModeBuilder(float p_time)
 }
 
 // FUNCTION: LEGORACERS2 0x450300
-void cLegoMiniFig::SetNextBuilderAnim(const char* p_name, float p_a, int p_b)
+void cLegoMiniFig::SetNextBuilderAnim(const char* p_name, float p_speed, int p_headMode)
 {
 	if (m_unk0x138 <= MF_BuilderAnimTime) {
 		m_unk0x140 = p_name;
@@ -786,12 +786,12 @@ void cLegoMiniFig::SetNextBuilderAnim(const char* p_name, float p_a, int p_b)
 
 	anim->SetManualBlend(on);
 	m_unk0x138 = 0.0f;
-	m_unk0x13c = anim->m_tracks[m_unk0x144]->m_entry->m_unk0x144 / p_a - MF_BuilderAnimTime;
-	anim->SetManualSpeed(m_unk0x144, p_a);
+	m_unk0x13c = anim->m_tracks[m_unk0x144]->m_entry->m_unk0x144 / p_speed - MF_BuilderAnimTime;
+	anim->SetManualSpeed(m_unk0x144, p_speed);
 	m_unk0x144 = m_unk0x144 == 0;
-	if (p_b != m_unk0x16c) {
-		m_unk0x64->HeadOverride(p_b);
-		m_unk0x16c = p_b;
+	if (p_headMode != m_unk0x16c) {
+		m_unk0x64->HeadOverride(p_headMode);
+		m_unk0x16c = p_headMode;
 	}
 }
 
@@ -821,11 +821,11 @@ const float g_unk0x531c8c = -0.4f;
 // FUNCTION: LEGORACERS2 0x4504a0
 void cLegoMiniFig::ModeCarBuilder(float p_time)
 {
-	Vector v;
-	FUN_inline_MiniFigWorld()->m_unk0x6c->GetDriverPos(&v);
-	v += sVec3C(0.0f, 0.16f, 0.0f);
-	v.m_z -= 0.1f;
-	m_unk0x64->FUN_inline_Body()->SetPos(&v);
+	Vector driverPos;
+	FUN_inline_MiniFigWorld()->m_unk0x6c->GetDriverPos(&driverPos);
+	driverPos += sVec3C(0.0f, 0.16f, 0.0f);
+	driverPos.m_z -= 0.1f;
+	m_unk0x64->FUN_inline_Body()->SetPos(&driverPos);
 	PositionFigHead();
 }
 
@@ -1054,9 +1054,9 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 {
 	m_unk0x64->HeadOverride(0);
 	if (g_unk0x554450 == 3) {
-		Vector v;
-		if (g_unk0x55447c->GetTargetPos(&v)) {
-			m_unk0x64->FUN_inline_SetHeadTarget(v);
+		Vector target;
+		if (g_unk0x55447c->GetTargetPos(&target)) {
+			m_unk0x64->FUN_inline_SetHeadTarget(target);
 			m_unk0x64->HeadOverride(1);
 		}
 	}
@@ -1069,18 +1069,18 @@ void cLegoMiniFig::MakeTheMiniFigLookSomewhereInteresting()
 				index = tracks->m_unk0x64->m_unk0x134;
 			}
 
-			Vector* p = &tracks->m_unk0x64->m_unk0x68[index]->m_unk0x168;
-			Vector v = *p;
+			Vector* trackPos = &tracks->m_unk0x64->m_unk0x68[index]->m_unk0x168;
+			Vector target = *trackPos;
 			m_unk0x64->HeadOverride(1);
-			m_unk0x64->FUN_inline_SetHeadTarget(v);
+			m_unk0x64->FUN_inline_SetHeadTarget(target);
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x450e40
-int cLegoMiniFig::VTable0x44(int p_a, int p_b)
+int cLegoMiniFig::VTable0x44(int p_camera, int p_b)
 {
-	m_unk0x5c->ProcessNormalRacerCamera(p_a, p_b, 6.0f, 1.0f);
+	m_unk0x5c->ProcessNormalRacerCamera(p_camera, p_b, 6.0f, 1.0f);
 	return 1;
 }
 
@@ -1125,9 +1125,9 @@ void cLegoMiniFig::ShutdownFootsteps()
 }
 
 // FUNCTION: LEGORACERS2 0x451250
-void cLegoMiniFig::TriggerShield(const sUnk0x08* p_a)
+void cLegoMiniFig::TriggerShield(const sUnk0x08* p_shield)
 {
-	m_unk0x180 = *p_a;
+	m_unk0x180 = *p_shield;
 }
 
 // FUNCTION: LEGORACERS2 0x451270
@@ -1228,22 +1228,22 @@ void cLegoMiniFig::UpdateShield()
 {
 	if (m_unk0x170 > 0.0f) {
 		if (g_unk0x572f94 != 1) {
-			float t;
+			float alpha;
 			if (m_unk0x174 - 0.2f < m_unk0x170) {
-				t = 1.0f - (m_unk0x174 - m_unk0x170) * 5.0f;
+				alpha = 1.0f - (m_unk0x174 - m_unk0x170) * 5.0f;
 			}
 			else {
-				float h = m_unk0x174 - 2.0f;
-				if (h < m_unk0x170) {
-					t = 0.0f;
+				float fadeStart = m_unk0x174 - 2.0f;
+				if (fadeStart < m_unk0x170) {
+					alpha = 0.0f;
 				}
 				else {
-					t = (h - m_unk0x170) / h;
+					alpha = (fadeStart - m_unk0x170) / fadeStart;
 				}
 			}
 
-			g_unk0x5543f8.SetShieldAnimator(m_unk0x68->m_unk0x48, t);
-			g_unk0x5543f8.SetShieldAnimator(m_unk0x64->m_unk0x48, t);
+			g_unk0x5543f8.SetShieldAnimator(m_unk0x68->m_unk0x48, alpha);
+			g_unk0x5543f8.SetShieldAnimator(m_unk0x64->m_unk0x48, alpha);
 			m_unk0x170 = m_unk0x170 - g_unk0x579128 * 0.033333335f;
 			if (m_unk0x170 >= 0.0f) {
 				return;
@@ -1265,7 +1265,7 @@ struct sMiniFigAnimId {
 };
 
 // FUNCTION: LEGORACERS2 0x451540
-void cLegoMiniFig::FUN_00451540(float p_a)
+void cLegoMiniFig::FUN_00451540(float p_duration)
 {
 	if (g_unk0x572f94 != 1 && m_unk0x170 <= 0.0f) {
 		sMiniFigAnimId id;
@@ -1276,8 +1276,8 @@ void cLegoMiniFig::FUN_00451540(float p_a)
 		TriggerShield((const sUnk0x08*) &id);
 		FUN_00451270(m_unk0x17c);
 		UpdateShield();
-		m_unk0x170 = p_a;
-		m_unk0x174 = p_a;
+		m_unk0x170 = p_duration;
+		m_unk0x174 = p_duration;
 	}
 }
 
@@ -1331,12 +1331,12 @@ void cLegoSkeleton::VTable0x10(int p_contact_arg)
 			}
 
 			if (contact->m_unk0x00.m_y < g_unk0x531c8c) {
-				Vector v = *contact->m_unk0x28->GetPos();
+				Vector contactPos = *contact->m_unk0x28->GetPos();
 				cLegoMiniFig* owner = m_unk0x39c;
-				v.m_x += contact->m_unk0x00.m_x;
-				v.m_y += contact->m_unk0x00.m_y;
-				v.m_z += contact->m_unk0x00.m_z;
-				owner->m_unk0x18c = v;
+				contactPos.m_x += contact->m_unk0x00.m_x;
+				contactPos.m_y += contact->m_unk0x00.m_y;
+				contactPos.m_z += contact->m_unk0x00.m_z;
+				owner->m_unk0x18c = contactPos;
 			}
 		}
 	}

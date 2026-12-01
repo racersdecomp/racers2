@@ -288,17 +288,17 @@ int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_c
 {
 	float depth = p_radius - p_dist;
 	sContact* rec;
-	int k;
+	int corner;
 	if (p_hits->m_numA >= 0x10) {
 		goto fail;
 	}
 
-	for (k = 0; k < 3; k++) {
-		int slot = p_hits->FUN_0050bc00(p_tri->m_verts[k]);
+	for (corner = 0; corner < 3; corner++) {
+		int slot = p_hits->FUN_0050bc00(p_tri->m_verts[corner]);
 		if (slot >= 0) {
 			FUN_inline_FreeVert(p_hits, slot);
 		}
-		int edge = p_hits->FUN_0050bbd0(p_tri->m_verts[k]);
+		int edge = p_hits->FUN_0050bbd0(p_tri->m_verts[corner]);
 		if (edge >= 0) {
 			p_hits->FUN_0050bc30(edge);
 		}
@@ -318,10 +318,10 @@ int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_c
 	rec->m_unk0x18 = rec->m_unk0x0c;
 	rec->m_unk0x24 = depth;
 	rec->m_unk0x00 = *(Vector*) p_centre;
-	float d = -p_dist;
-	rec->m_unk0x00.m_x = d * p_normal->m_x + rec->m_unk0x00.m_x;
-	rec->m_unk0x00.m_y = d * p_normal->m_y + rec->m_unk0x00.m_y;
-	rec->m_unk0x00.m_z = d * p_normal->m_z + rec->m_unk0x00.m_z;
+	float push = -p_dist;
+	rec->m_unk0x00.m_x = push * p_normal->m_x + rec->m_unk0x00.m_x;
+	rec->m_unk0x00.m_y = push * p_normal->m_y + rec->m_unk0x00.m_y;
+	rec->m_unk0x00.m_z = push * p_normal->m_z + rec->m_unk0x00.m_z;
 	FUN_inline_SetTriangle(rec, p_tri);
 	return 1;
 }
@@ -330,9 +330,9 @@ int FUN_0050ba00(scTriangle* p_tri, Vector* p_normal, float p_radius, float* p_c
 int scColl::FUN_0050bbd0(sHullVertex* p_v)
 {
 	int n = m_numC;
-	sUnk0x5071c0* e = m_edges;
-	for (; n > 0; n--, e++) {
-		if (e->m_a == p_v || e->m_b == p_v) {
+	sUnk0x5071c0* edge = m_edges;
+	for (; n > 0; n--, edge++) {
+		if (edge->m_a == p_v || edge->m_b == p_v) {
 			return m_numC - n;
 		}
 	}
@@ -408,19 +408,19 @@ inline void FUN_inline_Lerp(sHullVertex* p_out, sHullVertex* p_a, sHullVertex* p
 // The sphere touches the edge a - b at the fraction p_t along it: adds an edge feature with the
 // interpolated normal. Returns 0 when the edge is already known or an edge of a feature triangle.
 // FUNCTION: LEGORACERS2 0x50bc70
-int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVertex* p_b, float* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits)
+int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_v0, sHullVertex* p_v1, float* p_unused2, sHullVertex* p_unused3, float p_t, scColl* p_hits)
 {
-	sContact* rec = FUN_inline_AddEdge(p_hits, p_a, p_b);
+	sContact* rec = FUN_inline_AddEdge(p_hits, p_v0, p_v1);
 	if (rec == 0) {
 		return 0;
 	}
 
 	FUN_inline_SetTriangle(rec, p_tri);
 
-	sHullVertex v;
-	FUN_inline_Lerp(&v, p_a, p_b, p_t);
-	rec->m_unk0x00 = v.m_unk0x00;
-	rec->m_unk0x0c = v.m_unk0x0c;
+	sHullVertex hit;
+	FUN_inline_Lerp(&hit, p_v0, p_v1, p_t);
+	rec->m_unk0x00 = hit.m_unk0x00;
+	rec->m_unk0x0c = hit.m_unk0x0c;
 
 	float lenSq = rec->m_unk0x0c.FUN_00431ef0(rec->m_unk0x0c);
 	if (lenSq < 0.00001f) {
@@ -436,7 +436,7 @@ int FUN_0050bc70(scTriangle* p_tri, float* p_sphere, sHullVertex* p_a, sHullVert
 
 // The triangle slot that has p_a or p_b as a corner.
 // FUNCTION: LEGORACERS2 0x50bea0
-int scColl::FUN_0050bea0(sHullVertex* p_a, sHullVertex* p_b)
+int scColl::FUN_0050bea0(sHullVertex* p_v0, sHullVertex* p_v1)
 {
 	int n = m_numA;
 	scTriangle** t = m_tris;
@@ -444,7 +444,7 @@ int scColl::FUN_0050bea0(sHullVertex* p_a, sHullVertex* p_b)
 		sHullVertex** v = (*t)->m_verts;
 		int j;
 		for (j = 0; j < 3; j++, v++) {
-			if (*v == p_a || *v == p_b) {
+			if (*v == p_v0 || *v == p_v1) {
 				return m_numA - n;
 			}
 		}
@@ -453,12 +453,12 @@ int scColl::FUN_0050bea0(sHullVertex* p_a, sHullVertex* p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x50bef0
-int scColl::FUN_0050bef0(sHullVertex* p_a, sHullVertex* p_b)
+int scColl::FUN_0050bef0(sHullVertex* p_v0, sHullVertex* p_v1)
 {
 	int left = m_numC;
-	sUnk0x5071c0* e = m_edges;
-	for (; left > 0; left--, e++) {
-		if (e->m_a == p_a && e->m_b == p_b) {
+	sUnk0x5071c0* edge = m_edges;
+	for (; left > 0; left--, edge++) {
+		if (edge->m_a == p_v0 && edge->m_b == p_v1) {
 			return m_numC - left;
 		}
 	}
@@ -467,15 +467,15 @@ int scColl::FUN_0050bef0(sHullVertex* p_a, sHullVertex* p_b)
 
 // Frees the vertex features of a and b (an edge covers its end points).
 // FUNCTION: LEGORACERS2 0x50bf30
-void scColl::FUN_0050bf30(sHullVertex* p_a, sHullVertex* p_b)
+void scColl::FUN_0050bf30(sHullVertex* p_v0, sHullVertex* p_v1)
 {
-	int i = FUN_inline_FindVert(this, p_a);
+	int i = FUN_inline_FindVert(this, p_v0);
 	if (i >= 0) {
 		m_verts[i] = (sHullVertex*) m_unk0x2c0[1];
 		m_unk0x2c0[1] = i;
 		m_numB--;
 	}
-	i = FUN_inline_FindVert(this, p_b);
+	i = FUN_inline_FindVert(this, p_v1);
 	if (i >= 0) {
 		m_verts[i] = (sHullVertex*) m_unk0x2c0[1];
 		m_unk0x2c0[1] = i;
@@ -497,36 +497,36 @@ int scTriangle::RayIntersect(const Vector& p_origin, const Vector& p_dir, sConta
 
 		float t = dist / denom;
 		if (t <= p_out.m_unk0x24 && t >= 0.0f) {
-			Vector h = p_origin;
-			h.m_x = t * p_dir.m_x + h.m_x;
-			h.m_y = t * p_dir.m_y + h.m_y;
-			h.m_z = t * p_dir.m_z + h.m_z;
+			Vector hitPos = p_origin;
+			hitPos.m_x = t * p_dir.m_x + hitPos.m_x;
+			hitPos.m_y = t * p_dir.m_y + hitPos.m_y;
+			hitPos.m_z = t * p_dir.m_z + hitPos.m_z;
 
-			Vector e = m_verts[1]->m_unk0x00;
-			Vector r = m_verts[0]->m_unk0x00;
-			e -= r;
-			r -= h;
-			Vector c;
-			c.FUN_inline_Cross(r, e);
-			float side0 = m_normal.FUN_inline_Dot(c);
+			Vector edge = m_verts[1]->m_unk0x00;
+			Vector toHit = m_verts[0]->m_unk0x00;
+			edge -= toHit;
+			toHit -= hitPos;
+			Vector cross;
+			cross.FUN_inline_Cross(toHit, edge);
+			float side0 = m_normal.FUN_inline_Dot(cross);
 			if (side0 >= -0.0000001f) {
-				e = m_verts[2]->m_unk0x00;
-				r = m_verts[1]->m_unk0x00;
-				e -= r;
-				r -= h;
-				c.FUN_inline_Cross(r, e);
-				float side1 = m_normal.FUN_inline_Dot(c);
+				edge = m_verts[2]->m_unk0x00;
+				toHit = m_verts[1]->m_unk0x00;
+				edge -= toHit;
+				toHit -= hitPos;
+				cross.FUN_inline_Cross(toHit, edge);
+				float side1 = m_normal.FUN_inline_Dot(cross);
 				if (side1 >= -0.0000001f) {
-					e = m_verts[0]->m_unk0x00;
-					r = m_verts[2]->m_unk0x00;
-					e -= r;
-					r -= h;
-					c.FUN_inline_Cross(r, e);
-					float side2 = m_normal.FUN_00431ef0(c);
+					edge = m_verts[0]->m_unk0x00;
+					toHit = m_verts[2]->m_unk0x00;
+					edge -= toHit;
+					toHit -= hitPos;
+					cross.FUN_inline_Cross(toHit, edge);
+					float side2 = m_normal.FUN_00431ef0(cross);
 					if (side2 >= -0.0000001f) {
 						p_out.m_unk0x24 = t;
 						p_out.m_unk0x0c = m_normal;
-						p_out.m_unk0x00 = h;
+						p_out.m_unk0x00 = hitPos;
 						// the ray hit sets the flags word directly (its update is not held behind the stores above)
 						p_out.m_unk0x4a |= 2;
 						p_out.m_unk0x4a = (unsigned short) ((this - pTrianglesArray) * 4) | (p_out.m_unk0x4a & 3);
@@ -773,16 +773,16 @@ int scTriangle::FUN_0050c410(void* p_a, scColl& p_coll)
 
 // this = a * (1 - t) + b * t
 // FUNCTION: LEGORACERS2 0x50c9b0
-int sHullVertex::FUN_0050c9b0(sHullVertex* p_a, sHullVertex* p_b, float p_t)
+int sHullVertex::FUN_0050c9b0(sHullVertex* p_v0, sHullVertex* p_v1, float p_t)
 {
-	float m = 1.0f - p_t;
-	m_unk0x00.m_x = p_t * p_b->m_unk0x00.m_x + m * p_a->m_unk0x00.m_x;
-	m_unk0x00.m_y = p_t * p_b->m_unk0x00.m_y + m * p_a->m_unk0x00.m_y;
-	m_unk0x00.m_z = p_t * p_b->m_unk0x00.m_z + m * p_a->m_unk0x00.m_z;
-	float bx = p_t * p_b->m_unk0x0c.m_x;
-	m_unk0x0c.m_x = m * p_a->m_unk0x0c.m_x + bx;
-	m_unk0x0c.m_y = p_t * p_b->m_unk0x0c.m_y + m * p_a->m_unk0x0c.m_y;
-	m_unk0x0c.m_z = p_t * p_b->m_unk0x0c.m_z + m * p_a->m_unk0x0c.m_z;
+	float inv = 1.0f - p_t;
+	m_unk0x00.m_x = p_t * p_v1->m_unk0x00.m_x + inv * p_v0->m_unk0x00.m_x;
+	m_unk0x00.m_y = p_t * p_v1->m_unk0x00.m_y + inv * p_v0->m_unk0x00.m_y;
+	m_unk0x00.m_z = p_t * p_v1->m_unk0x00.m_z + inv * p_v0->m_unk0x00.m_z;
+	float bx = p_t * p_v1->m_unk0x0c.m_x;
+	m_unk0x0c.m_x = inv * p_v0->m_unk0x0c.m_x + bx;
+	m_unk0x0c.m_y = p_t * p_v1->m_unk0x0c.m_y + inv * p_v0->m_unk0x0c.m_y;
+	m_unk0x0c.m_z = p_t * p_v1->m_unk0x0c.m_z + inv * p_v0->m_unk0x0c.m_z;
 	return 1;
 }
 
@@ -805,10 +805,10 @@ int scColl::FUN_0050ca30(sHullVertex* p_v)
 // FUNCTION: LEGORACERS2 0x50ca70
 int scColl::FindCoplanarPlane(const Vector& p_normal) const
 {
-	scTriangle* const* t = m_tris;
+	scTriangle* const* tri = m_tris;
 	int cnt = m_numA;
-	for (; cnt > 0; cnt--, t++) {
-		Vector* n = &(*t)->m_normal;
+	for (; cnt > 0; cnt--, tri++) {
+		Vector* n = &(*tri)->m_normal;
 		if (n->m_z * p_normal.m_z + n->m_y * p_normal.m_y + n->m_x * p_normal.m_x > 0.99f) {
 			return m_numA - cnt;
 		}
@@ -820,13 +820,13 @@ int scColl::FindCoplanarPlane(const Vector& p_normal) const
 // FUNCTION: LEGORACERS2 0x50cad0
 void scColl::FUN_0050cad0(scTriangle* p_tri)
 {
-	int k;
-	for (k = 0; k < 3; k++) {
-		int i = FUN_inline_FindVert(this, p_tri->m_verts[k]);
+	int corner;
+	for (corner = 0; corner < 3; corner++) {
+		int i = FUN_inline_FindVert(this, p_tri->m_verts[corner]);
 		if (i >= 0) {
 			FUN_inline_FreeVert(this, i);
 		}
-		i = FUN_inline_FindEdge(this, p_tri->m_verts[k]);
+		i = FUN_inline_FindEdge(this, p_tri->m_verts[corner]);
 		if (i >= 0) {
 			FUN_inline_FreeEdge(this, i);
 		}
@@ -850,19 +850,19 @@ int scTriangle::FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth,
 		return 0;
 	}
 
-	sSatAxis* a = axes;
+	sSatAxis* axis = axes;
 	int i;
 	*p_index = 0;
 	*p_depth = 10000000.0f;
-	for (i = 0; i < 4; i++, a++) {
-		float sum = a->m_max + a->m_radius;
-		x = a->m_radius; // match-only: dead store; one `x` shared with loop 2 (lastmile merge_locals, 98.8 -> 100)
-		float diff = a->m_radius - a->m_min;
-		if (FUN_inline_DotXZY(a->m_axis, m_normal) > 0.0f) {
+	for (i = 0; i < 4; i++, axis++) {
+		float sum = axis->m_max + axis->m_radius;
+		x = axis->m_radius; // match-only: dead store; one `x` shared with loop 2 (lastmile merge_locals, 98.8 -> 100)
+		float diff = axis->m_radius - axis->m_min;
+		if (FUN_inline_DotXZY(axis->m_axis, m_normal) > 0.0f) {
 			if (sum < *p_depth - 0.01f) {
 				*p_index = i;
 				*p_depth = sum;
-				a->m_axis *= -1.0f;
+				axis->m_axis *= -1.0f;
 			}
 		}
 		else if (*p_depth - 0.001f > diff) {
@@ -871,31 +871,31 @@ int scTriangle::FastMinAxisOverlap(scOBox* p_box, float* p_axis, float* p_depth,
 		}
 	}
 
-	for (; i < 13; i++, a++) {
-		float sum = a->m_max + a->m_radius;
-		float diff = a->m_radius - a->m_min;
-		float z = a->m_axis.m_z;
-		float y = a->m_axis.m_y;
-		x = a->m_axis.m_x;
+	for (; i < 13; i++, axis++) {
+		float sum = axis->m_max + axis->m_radius;
+		float diff = axis->m_radius - axis->m_min;
+		float z = axis->m_axis.m_z;
+		float y = axis->m_axis.m_y;
+		x = axis->m_axis.m_x;
 		float lenSq = (z * z + x * x) + y * y;
 		if (lenSq >= 0.0000001f) {
 			float inv = 1.0f / sqrtf(lenSq);
 			if (sum < diff) {
-				float d = inv * sum;
-				if (d < *p_depth - 0.001f) {
+				float depth = inv * sum;
+				if (depth < *p_depth - 0.001f) {
 					*p_index = i;
-					*p_depth = d;
-					a->m_axis *= -inv;
+					*p_depth = depth;
+					axis->m_axis *= -inv;
 				}
 			}
 			else {
-				float d = inv * diff;
-				if (d < *p_depth - 0.01f) {
+				float depth = inv * diff;
+				if (depth < *p_depth - 0.01f) {
 					*p_index = i;
-					*p_depth = d;
-					a->m_axis.m_x = inv * a->m_axis.m_x;
-					a->m_axis.m_y = inv * a->m_axis.m_y;
-					a->m_axis.m_z = inv * a->m_axis.m_z;
+					*p_depth = depth;
+					axis->m_axis.m_x = inv * axis->m_axis.m_x;
+					axis->m_axis.m_y = inv * axis->m_axis.m_y;
+					axis->m_axis.m_z = inv * axis->m_axis.m_z;
 				}
 			}
 		}
@@ -1118,9 +1118,9 @@ int sSatAxis::FUN_0050d740()
 
 // this = the axis a x b; its extents are the projections of p_p and p_q (ordered).
 // FUNCTION: LEGORACERS2 0x50d770
-int sSatAxis::FUN_0050d770(const Vector* p_a, const Vector* p_b, float p_radius, const Vector* p_p, const Vector* p_q)
+int sSatAxis::FUN_0050d770(const Vector* p_u, const Vector* p_v, float p_radius, const Vector* p_p, const Vector* p_q)
 {
-	m_axis.FUN_inline_Cross(*p_a, *p_b);
+	m_axis.FUN_inline_Cross(*p_u, *p_v);
 	m_radius = p_radius;
 	float lo = m_axis.FUN_inline_Dot(*p_p);
 	float hi = m_axis.FUN_inline_Dot(*p_q);
