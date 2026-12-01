@@ -422,7 +422,8 @@ void cModel::BuildShadowVolume(cRenderObject* p_inst)
 		int n = m_shadow->m_unk0x0c;
 		Vector* face = (Vector*) m_shadow->m_unk0x04;
 		for (; n > 0; n--) {
-			*dots = light.m_y * face->m_y + light.m_z * face->m_z + light.m_x * face->m_x;
+			float z = light.m_z * face->m_z;
+			*dots = light.m_y * face->m_y + z + light.m_x * face->m_x;
 			face++;
 			dots++;
 		}
