@@ -373,14 +373,10 @@ void cCircularThing::FUN_00412770(float p_time)
 				away = (c_pi + c_pi) - away;
 			}
 
-			int moving;
+			int moving = away > 0.01f;
 			float scale;
-			if (away <= 0.01f) {
-				moving = 0;
-			}
-			else {
+			if (moving) {
 				float step = g_unk0x55e650 * p_time;
-				moving = 1;
 				if (away < FUN_inline_AbsBits(step)) {
 					m_angle = m_target;
 				}
