@@ -194,11 +194,11 @@ void cBrickManager::InitialiseObject()
 		sPlacementDescCi(sVec3C(0.0f, 0.0f, 0.0f), sSlQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0.0f, 0.0f, 0));
 	for (int wheel = 0; wheel < 9; wheel++) {
 		*(sFileName*) desc.m_model = g_wheelModels[wheel];
-		for (int k = 0; k < 4; k++) {
+		for (int corner = 0; corner < 4; corner++) {
 			cGeneralStatic* object = new cGeneralStatic(9, (sObjectDesc*) &desc);
-			m_pegs[wheel][k] = (cLegoBrickObject*) object;
+			m_pegs[wheel][corner] = (cLegoBrickObject*) object;
 			object->InitialiseObject();
-			FUN_inline_SlOrFlags(&m_pegs[wheel][k]->m_flags, 0x400000);
+			FUN_inline_SlOrFlags(&m_pegs[wheel][corner]->m_flags, 0x400000);
 		}
 	}
 
@@ -224,11 +224,11 @@ void cBrickManager::ShutDownObject()
 		}
 	}
 
-	int k = 0x8c;
+	int offset = 0x8c;
 	do {
-		FUN_004042a0(*(cLegoBrickObject**) ((char*) m_bricks + k));
-		k -= 4;
-	} while (k >= 0);
+		FUN_004042a0(*(cLegoBrickObject**) ((char*) m_bricks + offset));
+		offset -= 4;
+	} while (offset >= 0);
 
 	cMemorySystem* mm = cMemorySystem::GetMemorySys();
 	mm->Free(m_bricks);
@@ -389,8 +389,8 @@ found:
 		Vector base = *(Vector*) ((char*) m_uniqueBricks + p_brick * 0x13c + p_rot * 0x28 + 0x2a4);
 
 		for (int row = 0; row < 9; row++) {
-			for (int k = 0; k < 4; k++) {
-				FUN_inline_SetFlagNotify(&m_pegs[row][k]->m_flags, 8);
+			for (int corner = 0; corner < 4; corner++) {
+				FUN_inline_SetFlagNotify(&m_pegs[row][corner]->m_flags, 8);
 			}
 		}
 
@@ -944,7 +944,7 @@ void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, sBrickCell* p_ce
 	size.m_y = (char) box[4] - (char) box[1] + 1;
 	size.m_z = (char) box[5] - (char) box[2] + 1;
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
-	unsigned char* p = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
+	unsigned char* voxel = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
 	sBrickCell* cell = (sBrickCell*) &p_cell;
 	cell->m_x = 0;
 	cell->m_z = 0;
@@ -958,20 +958,20 @@ void cBrickManager::RemoveBrickFromGrid(int p_brick, int p_rot, sBrickCell* p_ce
 					if (size.m_x > 0) {
 						do {
 							if (collision->GetVoxelFlags(p_brick, p_rot, cell) != 0) {
-								*p = 0;
+								*voxel = 0;
 							}
 
-							p++;
+							voxel++;
 							cell->m_x++;
 						} while (cell->m_x < size.m_x);
 					}
 
-					p += m_dims.m_x - size.m_x;
+					voxel += m_dims.m_x - size.m_x;
 					cell->m_z++;
 				} while (cell->m_z < size.m_z);
 			}
 
-			p += (m_dims.m_z - size.m_z) * m_dims.m_x;
+			voxel += (m_dims.m_z - size.m_z) * m_dims.m_x;
 			cell->m_y++;
 		} while (cell->m_y < size.m_y);
 	}
@@ -997,26 +997,26 @@ int cBrickManager::CheckBrickCollision(int p_brick, int p_rot, sBrickCell* p_cel
 	size.m_y = (char) box[4] - (char) box[1] + 1;
 	size.m_z = (char) box[5] - (char) box[2] + 1;
 	cBrickCollisionData* collision = m_uniqueBricks->m_collision;
-	unsigned char* p = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
+	unsigned char* voxel = m_voxels + ((m_dims.m_z * box[1] + box[2]) * m_dims.m_x) + box[0];
 	sBrickCell cell;
 	cell.m_x = 0;
 	cell.m_z = 0;
 	for (cell.m_y = 0; cell.m_y < size.m_y; cell.m_y++) {
 		for (cell.m_z = 0; cell.m_z < size.m_z; cell.m_z++) {
 			for (cell.m_x = 0; cell.m_x < size.m_x; cell.m_x++) {
-				if (*p != 0) {
+				if (*voxel != 0) {
 					if (collision->GetVoxelFlags(p_brick, p_rot, &cell) != 0) {
 						return 1;
 					}
 				}
 
-				p++;
+				voxel++;
 			}
 
-			p += m_dims.m_x - size.m_x;
+			voxel += m_dims.m_x - size.m_x;
 		}
 
-		p += (m_dims.m_z - size.m_z) * m_dims.m_x;
+		voxel += (m_dims.m_z - size.m_z) * m_dims.m_x;
 	}
 
 	if (result == 4) {
@@ -1129,23 +1129,23 @@ int cBrickManager::CheckBrickPins(int p_brick, int p_rot, sBrickCell* p_cell)
 		int count = 0;
 		int layer = m_dims.m_z * m_dims.m_x;
 		sBrickCell cell;
-		unsigned char* p = voxels + box[0] + (first + box[1] - 1) * layer + m_dims.m_x * box[2];
+		unsigned char* column = voxels + box[0] + (first + box[1] - 1) * layer + m_dims.m_x * box[2];
 		for (; cell.m_z < size.m_z; cell.m_z++) {
 			for (cell.m_x = 0; cell.m_x < size.m_x; cell.m_x++) {
-				unsigned char* q = p;
+				unsigned char* voxel = column;
 				for (cell.m_y = first; cell.m_y < limit; cell.m_y++) {
 					unsigned char hit = collision->GetVoxelFlags(p_brick, p_rot, &cell);
 					if (hit & 1) {
-						if ((hit & 4) && (*q & 2)) {
+						if ((hit & 4) && (*voxel & 2)) {
 							count++;
 						}
 						break;
 					}
-					q += layer;
+					voxel += layer;
 				}
-				p++;
+				column++;
 			}
-			p += m_dims.m_x - size.m_x;
+			column += m_dims.m_x - size.m_x;
 		}
 		if (count > 0) {
 			return 1;

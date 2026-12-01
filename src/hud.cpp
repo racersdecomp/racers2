@@ -2136,19 +2136,19 @@ void cHUD::ClearHUD()
 }
 
 // FUNCTION: LEGORACERS2 0x432e00
-int cHUD::GetSTNDTHTextID(int p_a)
+int cHUD::GetSTNDTHTextID(int p_place)
 {
 	int result = -1;
-	if (p_a > 3) {
+	if (p_place > 3) {
 		return 0x27;
 	}
-	if (p_a == 3) {
+	if (p_place == 3) {
 		return 0x2a;
 	}
-	if (p_a == 2) {
+	if (p_place == 2) {
 		return 0x29;
 	}
-	if (p_a == 1) {
+	if (p_place == 1) {
 		result = 0x28;
 	}
 	return result;
@@ -2325,8 +2325,8 @@ void cGreenHudArrowThing::FUN_00433400(int p_a)
 	for (int i = 0; i < groups; i++) {
 		sModelGroup* group = &model->m_groups[i];
 		cRenderGroup* meshes = group->m_meshes;
-		int n = group->m_numMeshes;
-		for (int j = 0; j < n; j++) {
+		int numMeshes = group->m_numMeshes;
+		for (int j = 0; j < numMeshes; j++) {
 			((sHudMeshFlags*) &meshes[j].m_flags.m_word)->m_unk3 = (p_a == 0);
 			meshes[j].FUN_inline_SetMaterial(m_unk0x18c);
 		}

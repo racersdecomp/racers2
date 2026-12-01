@@ -382,30 +382,30 @@ void cLegoNormalRacer::UpdateWheelie(float p_dt)
 	offset.FUN_004a4e00(*car->FUN_inline_Body()->VTable0x18());
 	(Vector&) m_unk0x130 = offset;
 	if (m_unk0x200 != 0.0f || m_unk0x1fc != 0.0f) {
-		float f = g_unk0x56eb50 * p_dt;
+		float amount = g_unk0x56eb50 * p_dt;
 		if (m_unk0x1fc > 0.0f) {
 			p_dt = m_unk0x1fc - p_dt;
 			m_unk0x1fc = p_dt;
 			if (p_dt < 0.0f) {
 				m_unk0x1fc = 0.0f;
 			}
-			f = f + m_unk0x200;
-			m_unk0x200 = f;
-			if (f > 1.0f) {
+			amount = amount + m_unk0x200;
+			m_unk0x200 = amount;
+			if (amount > 1.0f) {
 				m_unk0x200 = 1.0f;
 			}
 		} else {
-			f = m_unk0x200 - f;
-			m_unk0x200 = f;
-			if (f < 0.0f) {
+			amount = m_unk0x200 - amount;
+			m_unk0x200 = amount;
+			if (amount < 0.0f) {
 				(Quaternion&) m_unk0x13c = sBotQuat(sBotVec3(0.0f, 0.0f, 0.0f), 1.0f);
 				m_unk0x200 = 0.0f;
 			}
 		}
-		Quaternion* q = &m_unk0x13c;
-		*q = sBotQuat(sBotVec3(-(k_unk0x531800 * m_unk0x200), 0.0f, 0.0f), 0.9f);
-		q->Normalise();
-		m_unk0x1f8->CalcWheeliePosOffset(&m_unk0x130, q);
+		Quaternion* tilt = &m_unk0x13c;
+		*tilt = sBotQuat(sBotVec3(-(k_unk0x531800 * m_unk0x200), 0.0f, 0.0f), 0.9f);
+		tilt->Normalise();
+		m_unk0x1f8->CalcWheeliePosOffset(&m_unk0x130, tilt);
 	}
 }
 

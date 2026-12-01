@@ -187,10 +187,10 @@ void FUN_004e8890(Vector* p_pos, Matrix* p_rot, Vector* p_scale, void* p_vertice
 }
 
 // FUNCTION: LEGORACERS2 0x4e8900
-void FUN_004e8900(int p_a, int p_b, int p_c, int p_d)
+void FUN_004e8900(int p_dataA, int p_dataB, int p_sizeA, int p_sizeB)
 {
-	vizShutDown(p_a, p_c, 0xc);
-	vizStartup(p_b, p_d, 6);
+	vizShutDown(p_dataA, p_sizeA, 0xc);
+	vizStartup(p_dataB, p_sizeB, 6);
 
 	Vector scale;
 	scale.m_x = 1.0f;

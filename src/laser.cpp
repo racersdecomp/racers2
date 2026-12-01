@@ -77,19 +77,19 @@ void cLaserEffect::InitialiseObject()
 		float angle = 0.0f;
 		float nextAngle;
 		for (; i < m_count; i++, angle = nextAngle) {
-			float f1 = (float) i / (float) m_count;
-			float f2 = (float) (i + 1) / (float) m_count;
+			float startFraction = (float) i / (float) m_count;
+			float endFraction = (float) (i + 1) / (float) m_count;
 
 			Vector centreA = delta;
 			Vector offsetA = perp;
-			centreA *= f1;
+			centreA *= startFraction;
 			centreA += m_start;
 			RotVectorAroundAnAxis(&offsetA, &m_dir, angle, 0);
 			offsetA *= m_unk0xb8;
 			centreA += offsetA;
 
 			Vector centreB = delta;
-			centreB *= f2;
+			centreB *= endFraction;
 			centreB += m_start;
 			Vector offsetB = perp;
 			nextAngle = angle + step;
@@ -134,34 +134,34 @@ int cLaserEffect::VTable0x18(float p_time)
 {
 	p_time = p_time + m_time;
 	m_time = p_time;
-	int v = FUN_inline_FloatToInt(m_curveObj->VTable0x04(p_time));
+	int intensity = FUN_inline_FloatToInt(m_curveObj->VTable0x04(p_time));
 	if (m_unk0xac == 0) {
-		if (v < 0) {
-			v = 0;
+		if (intensity < 0) {
+			intensity = 0;
 		}
-		else if (v > 255) {
-			v = 255;
+		else if (intensity > 255) {
+			intensity = 255;
 		}
 		cQuadRing* bolt = m_bolts;
 		for (int i = 0; i < m_count; i++, bolt++) {
-			bolt->FUN_004787b0(v);
+			bolt->FUN_004787b0(intensity);
 		}
 	}
 	else {
-		if (v < 0) {
-			v = 0;
+		if (intensity < 0) {
+			intensity = 0;
 		}
-		else if (v > m_count - 1) {
-			v = m_count - 1;
+		else if (intensity > m_count - 1) {
+			intensity = m_count - 1;
 		}
 		int alpha = 255;
 		int n = m_count - 1;
 		while (n--) {
-			v--;
-			if (v < 0) {
-				v = m_count - 1;
+			intensity--;
+			if (intensity < 0) {
+				intensity = m_count - 1;
 			}
-			m_bolts[v].FUN_004787b0(alpha);
+			m_bolts[intensity].FUN_004787b0(alpha);
 			alpha -= m_unk0xac;
 			if (alpha < 15) {
 				alpha = 15;
@@ -197,8 +197,8 @@ void cQuadRing::Render()
 {
 	sLaserQuad* quad = Quad(0);
 	for (int i = 0; i < 8; i++, quad++) {
-		int h = ((cRendererView*) gpRenderer)->FUN_004bdf00(&quad->m_verts[0]);
-		((cRendererView*) gpRenderer)->m_drawer->VTable0x00(3, 0, quad, h);
+		int handle = ((cRendererView*) gpRenderer)->FUN_004bdf00(&quad->m_verts[0]);
+		((cRendererView*) gpRenderer)->m_drawer->VTable0x00(3, 0, quad, handle);
 	}
 }
 
@@ -208,35 +208,35 @@ sLaserQuadDefaults g_laserQuadDefaults = sLaserQuadDefaults(sLaserUVRect(0.0f, 1
 // FUNCTION: LEGORACERS2 0x478890
 void cQuadRing::FUN_00478890(const Vector* p_ringA, const Vector* p_ringB, const sLaserColor* p_color)
 {
-	sLaserQuad* q = Quad(0);
-	for (int i = 0; i < 8; i++, q++) {
+	sLaserQuad* quad = Quad(0);
+	for (int i = 0; i < 8; i++, quad++) {
 		int j = i - 1;
 		if (i == 0) {
 			j = 7;
 		}
-		q->m_verts[0].m_pos = p_ringA[i];
-		q->m_verts[1].m_pos = p_ringB[i];
-		q->m_verts[2].m_pos = p_ringA[j];
-		q->m_verts[3].m_pos = p_ringB[j];
+		quad->m_verts[0].m_pos = p_ringA[i];
+		quad->m_verts[1].m_pos = p_ringB[i];
+		quad->m_verts[2].m_pos = p_ringA[j];
+		quad->m_verts[3].m_pos = p_ringB[j];
 		sLaserColor color = *p_color;
-		q->m_verts[0].m_color = color;
-		q->m_verts[1].m_color = color;
-		q->m_verts[2].m_color = color;
-		q->m_verts[3].m_color = color;
-		q->m_verts[0].m_color.m_a = 0xff;
-		q->m_verts[1].m_color.m_a = 0xff;
-		q->m_verts[2].m_color.m_a = 0xff;
-		q->m_verts[3].m_color.m_a = 0xff;
-		q->m_unk0x0c = g_laserQuadDefaults.m_unk0x00;
-		q->m_verts[0].m_uv.m_u = g_laserQuadDefaults.m_rect.m_a;
-		q->m_verts[1].m_uv.m_u = g_laserQuadDefaults.m_rect.m_c;
-		q->m_verts[2].m_uv.m_u = g_laserQuadDefaults.m_rect.m_a;
-		q->m_verts[3].m_uv.m_u = g_laserQuadDefaults.m_rect.m_c;
-		q->m_verts[0].m_uv.m_v = g_laserQuadDefaults.m_rect.m_b;
-		q->m_verts[1].m_uv.m_v = g_laserQuadDefaults.m_rect.m_b;
-		q->m_verts[2].m_uv.m_v = g_laserQuadDefaults.m_rect.m_d;
-		q->m_verts[3].m_uv.m_v = g_laserQuadDefaults.m_rect.m_d;
-		q->m_unk0x04 = 1;
+		quad->m_verts[0].m_color = color;
+		quad->m_verts[1].m_color = color;
+		quad->m_verts[2].m_color = color;
+		quad->m_verts[3].m_color = color;
+		quad->m_verts[0].m_color.m_a = 0xff;
+		quad->m_verts[1].m_color.m_a = 0xff;
+		quad->m_verts[2].m_color.m_a = 0xff;
+		quad->m_verts[3].m_color.m_a = 0xff;
+		quad->m_unk0x0c = g_laserQuadDefaults.m_unk0x00;
+		quad->m_verts[0].m_uv.m_u = g_laserQuadDefaults.m_rect.m_a;
+		quad->m_verts[1].m_uv.m_u = g_laserQuadDefaults.m_rect.m_c;
+		quad->m_verts[2].m_uv.m_u = g_laserQuadDefaults.m_rect.m_a;
+		quad->m_verts[3].m_uv.m_u = g_laserQuadDefaults.m_rect.m_c;
+		quad->m_verts[0].m_uv.m_v = g_laserQuadDefaults.m_rect.m_b;
+		quad->m_verts[1].m_uv.m_v = g_laserQuadDefaults.m_rect.m_b;
+		quad->m_verts[2].m_uv.m_v = g_laserQuadDefaults.m_rect.m_d;
+		quad->m_verts[3].m_uv.m_v = g_laserQuadDefaults.m_rect.m_d;
+		quad->m_unk0x04 = 1;
 	}
 }
 
@@ -246,18 +246,18 @@ void sLaserRing::Build(const Vector* p_centre, const Vector* p_axis, float p_rad
 	float step = DOUBLE_PI * 0.125f;
 	Vector start;
 	PerpendicularVector(&start, p_axis);
-	Vector* p = m_pts;
-	for (int i = 0; i < 8; i++, p++) {
-		float* e = &p->m_z;
-		*p = start;
-		RotVectorAroundAnAxis(p, p_axis, (float) i * step, 0);
-		p->m_x = p_radius * p->m_x;
-		e[-1] = p_radius * e[-1];
-		e[0] = p_radius * e[0];
-		p->m_x = p->m_x + p_centre->m_x;
-		float ey = e[-1];
-		e[-1] = ey + p_centre->m_y;
-		e[0] = p_centre->m_z + e[0];
+	Vector* point = m_pts;
+	for (int i = 0; i < 8; i++, point++) {
+		float* pointZ = &point->m_z;
+		*point = start;
+		RotVectorAroundAnAxis(point, p_axis, (float) i * step, 0);
+		point->m_x = p_radius * point->m_x;
+		pointZ[-1] = p_radius * pointZ[-1];
+		pointZ[0] = p_radius * pointZ[0];
+		point->m_x = point->m_x + p_centre->m_x;
+		float y = pointZ[-1];
+		pointZ[-1] = y + p_centre->m_y;
+		pointZ[0] = p_centre->m_z + pointZ[0];
 	}
 }
 
@@ -272,31 +272,31 @@ static inline float LaserLenSq(float p_x, float p_y, float p_z)
 // FUNCTION: LEGORACERS2 0x478a70
 void PerpendicularVector(Vector* p_out, const Vector* p_axis)
 {
-	float e[3];
-	e[0] = 0.0f;
-	e[1] = 0.0f;
-	e[2] = 0.0f;
-	float* pick = e;
-	float m = p_axis->m_x;
-	if (p_axis->m_y < m) {
-		m = p_axis->m_y;
-		pick = e + 1;
+	float unit[3];
+	unit[0] = 0.0f;
+	unit[1] = 0.0f;
+	unit[2] = 0.0f;
+	float* pick = unit;
+	float smallest = p_axis->m_x;
+	if (p_axis->m_y < smallest) {
+		smallest = p_axis->m_y;
+		pick = unit + 1;
 	}
-	if (p_axis->m_z < m) {
-		pick = e + 2;
+	if (p_axis->m_z < smallest) {
+		pick = unit + 2;
 	}
 	*pick = 1.0f;
 	float inv = 1.0f / LaserLenSq(p_axis->m_x, p_axis->m_y, p_axis->m_z);
-	float d = e[1] * p_axis->m_y;
-	d += e[2] * p_axis->m_z;
-	d += e[0] * p_axis->m_x;
-	float s = d * inv * inv;
-	Vector t;
-	t.m_x = s * p_axis->m_x;
-	t.m_y = s * p_axis->m_y;
-	t.m_z = s * p_axis->m_z;
-	*p_out = *(Vector*) e;
-	*p_out -= t;
+	float dot = unit[1] * p_axis->m_y;
+	dot += unit[2] * p_axis->m_z;
+	dot += unit[0] * p_axis->m_x;
+	float scale = dot * inv * inv;
+	Vector along;
+	along.m_x = scale * p_axis->m_x;
+	along.m_y = scale * p_axis->m_y;
+	along.m_z = scale * p_axis->m_z;
+	*p_out = *(Vector*) unit;
+	*p_out -= along;
 	p_out->FUN_004a4c80();
 }
 

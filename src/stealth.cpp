@@ -54,10 +54,10 @@ cWeaponStealth::cWeaponStealth(sGeneralMobileDesc* p_desc) : cWeapon(p_desc)
 // FUNCTION: LEGORACERS2 0x48db90
 float cWeaponStealth::VTable0x54()
 {
-	float r = g_unk0x533d60[0].m_value;
-	r += g_unk0x533d5c;
-	r += g_unk0x533d58;
-	return r;
+	float total = g_unk0x533d60[0].m_value;
+	total += g_unk0x533d5c;
+	total += g_unk0x533d58;
+	return total;
 }
 
 // SYNTHETIC: LEGORACERS2 0x48dbb0
@@ -162,7 +162,7 @@ void cWeaponStealth::VTable0x60()
 // FUNCTION: LEGORACERS2 0x48e120
 int cWeaponStealth::VTable0x18(float p_time)
 {
-	int r = cWeapon::VTable0x18(p_time);
+	int result = cWeapon::VTable0x18(p_time);
 	if (m_unk0x184 >= 5) {
 		SetPos(m_unk0x190->VTable0x54());
 		int one = 1;
@@ -200,10 +200,10 @@ int cWeaponStealth::VTable0x18(float p_time)
 						m_unk0x19c = g_unk0x533d60[n].m_value;
 						m_unk0x1a0 = g_unk0x533d60[n + 1].m_value;
 						if (n == 6) {
-							cWeaponOwner* o = m_unk0x190;
-							int t = o->m_unk0xa8;
-							o->m_unk0x80 = 0;
-							o->m_unk0x84 = t;
+							cWeaponOwner* owner = m_unk0x190;
+							int t = owner->m_unk0xa8;
+							owner->m_unk0x80 = 0;
+							owner->m_unk0x84 = t;
 						}
 					} else {
 						m_unk0x188 = one;
@@ -223,25 +223,25 @@ int cWeaponStealth::VTable0x18(float p_time)
 		}
 		return one;
 	}
-	return r;
+	return result;
 }
 
 // FUNCTION: LEGORACERS2 0x48e360
-float cWeaponStealth::FUN_0048e360(float p_a, float p_b, float p_t)
+float cWeaponStealth::FUN_0048e360(float p_from, float p_to, float p_t)
 {
-	return (float) sin((p_t - 0.5f) * g_pi) * ((p_b - p_a) * 0.5f) + (p_a + p_b) * 0.5f;
+	return (float) sin((p_t - 0.5f) * g_pi) * ((p_to - p_from) * 0.5f) + (p_from + p_to) * 0.5f;
 }
 
 // FUNCTION: LEGORACERS2 0x48e3a0
 void cWeaponStealth::VTable0x3c(const String24* p_event, void* p_data)
 {
 	if (m_unk0x184 == 5) {
-		const char* p = p_event->m_name;
-		const char* q = LRMSG_HitRacer.m_name;
+		const char* name = p_event->m_name;
+		const char* expected = LRMSG_HitRacer.m_name;
 		int i = 0;
 		do {
-			if (q[i] == p[i]) {
-				if (p[i]) {
+			if (expected[i] == name[i]) {
+				if (name[i]) {
 					i++;
 				} else {
 					break;
@@ -252,9 +252,9 @@ void cWeaponStealth::VTable0x3c(const String24* p_event, void* p_data)
 		} while (i < 0x18);
 		{
 			if (m_unk0x188 == 1 && !m_unk0x1a4) {
-				cStealthVictim* v = (cStealthVictim*) g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) p_data);
-				if (v && v->StealWeapon()) {
-					m_unk0x1a4 = v;
+				cStealthVictim* victim = (cStealthVictim*) g_unk0x5544a4->DoesRacerHaveAWeapon((cObject*) p_data);
+				if (victim && victim->StealWeapon()) {
+					m_unk0x1a4 = victim;
 					m_unk0x188 = 2;
 					m_unk0x194 = 0;
 					m_unk0x19c = m_unk0x190->FUN_inline_Unk0x70();

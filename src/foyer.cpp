@@ -417,15 +417,15 @@ void cFoyerManager::FUN_0043aac0(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43aaf0
-void cFoyerManager::GoToRace(int p_a)
+void cFoyerManager::GoToRace(int p_raceNumber)
 {
-	gpRaceData->m_unk0x10 = p_a;
+	gpRaceData->m_unk0x10 = p_raceNumber;
 	if (gpRaceData->m_unk0x0c) {
 		DoScreenFade(4);
-		g_unk0x554484->m_unk0x1df0 = p_a - 1;
+		g_unk0x554484->m_unk0x1df0 = p_raceNumber - 1;
 	} else {
 		m_state = 4;
-		g_unk0x554484->m_unk0x1df0 = p_a - 1;
+		g_unk0x554484->m_unk0x1df0 = p_raceNumber - 1;
 	}
 }
 
@@ -438,21 +438,21 @@ void cFoyerManager::GoToBonus(int p_a, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x43ab70
-void cFoyerManager::DoScreenFade(int p_a)
+void cFoyerManager::DoScreenFade(int p_nextState)
 {
 	m_state = 3;
-	m_nextState = p_a;
+	m_nextState = p_nextState;
 	FUN_inline_SetMode(3, c_unk0x530c78);
 }
 
 // FUNCTION: LEGORACERS2 0x43aba0
-void cFoyerManager::FreezePlayers(int p_a)
+void cFoyerManager::FreezePlayers(int p_freeze)
 {
 	for (int i = 0; i < gpRaceData->m_numPlayers; i++) {
-		m_unk0x64->FreezePlayer(p_a);
+		m_unk0x64->FreezePlayer(p_freeze);
 	}
 
-	SetTargetPos(p_a == 0);
+	SetTargetPos(p_freeze == 0);
 }
 
 // FUNCTION: LEGORACERS2 0x43abf0
@@ -490,10 +490,10 @@ void cFoyerManager::SetTargetPos(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43acb0
-void cFoyerManager::SetFoyerTargetTrigger(int p_i)
+void cFoyerManager::SetFoyerTargetTrigger(int p_index)
 {
-	if (p_i >= 0 && p_i <= 6) {
-		cPositionalObj* object = (cPositionalObj*) FUN_004a37f0(&g_progressScriptNames[p_i], 1, 0);
+	if (p_index >= 0 && p_index <= 6) {
+		cPositionalObj* object = (cPositionalObj*) FUN_004a37f0(&g_progressScriptNames[p_index], 1, 0);
 		if (object) {
 			m_pos = object->m_pos;
 			m_hasPos = 1;
@@ -504,9 +504,9 @@ void cFoyerManager::SetFoyerTargetTrigger(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x43ad10
-void cFoyerManager::FUN_0043ad10(int p_i)
+void cFoyerManager::FUN_0043ad10(int p_index)
 {
-	cFoyerHotSpot* spot = m_hotSpots[p_i];
+	cFoyerHotSpot* spot = m_hotSpots[p_index];
 	if (spot) {
 		m_pos = spot->m_pos;
 		m_hasPos = 1;
@@ -516,22 +516,22 @@ void cFoyerManager::FUN_0043ad10(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x43ad60
-void cFoyerManager::LoadJumpPointScripts(int p_a)
+void cFoyerManager::LoadJumpPointScripts(int p_set)
 {
-	int count = p_a ? 1 : 5;
+	int count = p_set ? 1 : 5;
 	sFileName name;
 	for (int i = 0; i < count; i++) {
-		if (i != p_a) {
-			int n = 1;
-			if (p_a == 0) {
-				n = 5;
+		if (i != p_set) {
+			int jumpCount = 1;
+			if (p_set == 0) {
+				jumpCount = 5;
 				if (i != 4) {
-					n = 4;
+					jumpCount = 4;
 				}
 			}
 
-			for (int j = 0; j < n; j++) {
-				GetJumpPointScriptFileName(&name, p_a, i, j);
+			for (int j = 0; j < jumpCount; j++) {
+				GetJumpPointScriptFileName(&name, p_set, i, j);
 				m_jumps[i][j] = FUN_0047f820(name.m_name);
 			}
 		}
@@ -539,15 +539,15 @@ void cFoyerManager::LoadJumpPointScripts(int p_a)
 }
 
 // FUNCTION: LEGORACERS2 0x43ae20
-void cFoyerManager::DestroyJumpPointScripts(int p_a)
+void cFoyerManager::DestroyJumpPointScripts(int p_set)
 {
 	sFileName name;
-	int n = p_a ? 1 : 5;
-	for (int i = n - 1; i >= 0; i--) {
-		if (i != p_a) {
+	int setCount = p_set ? 1 : 5;
+	for (int i = setCount - 1; i >= 0; i--) {
+		if (i != p_set) {
 			for (int j = 4; j >= 0; j--) {
 				if (m_jumps[i][j]) {
-					GetJumpPointScriptFileName(&name, p_a, i, j);
+					GetJumpPointScriptFileName(&name, p_set, i, j);
 					FUN_0047f910(name.m_name);
 					m_jumps[i][j] = 0;
 				}
@@ -558,29 +558,29 @@ void cFoyerManager::DestroyJumpPointScripts(int p_a)
 
 // Builds the path of the jump point script for a world, area and jump kind.
 // FUNCTION: LEGORACERS2 0x43aec0
-void cFoyerManager::GetJumpPointScriptFileName(sFileName* p_out, int p_a, int p_b, int p_c)
+void cFoyerManager::GetJumpPointScriptFileName(sFileName* p_out, int p_set, int p_world, int p_jump)
 {
 	char levelName[0x40];
 	if (FUN_004b4a60("/levelname")) {
 		FUN_004b4a80("/levelname", levelName, 0x40);
 		if (strcmp(levelName, "geoff#\\default world") == 0) {
-			sprintf(p_out->m_name, "Game Data\\scripts\\%s\\Default Jump Point\\%s %s.txt", g_unk0x541c34[p_a],
-					g_unk0x541c20[p_b], g_unk0x541c0c[p_c]);
+			sprintf(p_out->m_name, "Game Data\\scripts\\%s\\Default Jump Point\\%s %s.txt", g_unk0x541c34[p_set],
+					g_unk0x541c20[p_world], g_unk0x541c0c[p_jump]);
 			return;
 		}
 	}
 
-	sprintf(p_out->m_name, "Game Data\\scripts\\%s\\Jump Point\\%s %s.txt", g_unk0x541c34[p_a], g_unk0x541c20[p_b],
-			g_unk0x541c0c[p_c]);
+	sprintf(p_out->m_name, "Game Data\\scripts\\%s\\Jump Point\\%s %s.txt", g_unk0x541c34[p_set], g_unk0x541c20[p_world],
+			g_unk0x541c0c[p_jump]);
 }
 
 // FUNCTION: LEGORACERS2 0x43afb0
-void cFoyerManager::NotifyScriptHasStarted(int p_i)
+void cFoyerManager::NotifyScriptHasStarted(int p_trigger)
 {
-	if (p_i != -1) {
-		m_unk0x150 = (cEventList*) FUN_0047f990(g_progressScriptNames[p_i].m_name);
+	if (p_trigger != -1) {
+		m_unk0x150 = (cEventList*) FUN_0047f990(g_progressScriptNames[p_trigger].m_name);
 		if (m_unk0x150) {
-			m_unk0x154 = p_i;
+			m_unk0x154 = p_trigger;
 			m_state = 2;
 			SetTargetPos(0);
 		}
@@ -588,18 +588,18 @@ void cFoyerManager::NotifyScriptHasStarted(int p_i)
 }
 
 // FUNCTION: LEGORACERS2 0x43b000
-void cFoyerManager::ActivateJumpPointScript(int p_i)
+void cFoyerManager::ActivateJumpPointScript(int p_world)
 {
-	int j = g_unk0x554484->FUN_00411cb0(p_i);
-	cEventList* cutscene = m_jumps[p_i][j - 7]; // FUN_00411cb0 returns 7 - 11
+	int trigger = g_unk0x554484->FUN_00411cb0(p_world);
+	cEventList* cutscene = m_jumps[p_world][trigger - 7]; // FUN_00411cb0 returns 7 - 11
 	if (cutscene) {
 		if (!cutscene->IsRunning()) {
 			cutscene->Activate((cCutsceneTarget*) m_unk0x64, 1);
-			m_unk0x154 = j;
+			m_unk0x154 = trigger;
 			m_unk0x150 = cutscene;
 			m_state = 2;
 			SetTargetPos(0);
-			m_unk0x60 = p_i + 8;
+			m_unk0x60 = p_world + 8;
 		}
 	}
 }
@@ -665,9 +665,9 @@ void cFoyerManager::SetBossGate()
 sFoyerVec3Zero g_unk0x56cb80;
 
 // FUNCTION: LEGORACERS2 0x43b1f0
-void cFoyerManager::SetChallengePositions(int p_a)
+void cFoyerManager::SetChallengePositions(int p_state)
 {
-	const int* entry = AllStates[p_a];
+	const int* entry = AllStates[p_state];
 	for (int i = 0; i < 4; i++) {
 		cFoyerNode* character = (cFoyerNode*) FUN_004a37f0(&String24(g_unk0x541c58[i]), 1, 0);
 		cObject* challenge = FUN_004a37f0(&String24(g_unk0x541c48[i]), 1, 0);
@@ -691,7 +691,7 @@ void cFoyerManager::SetChallengePositions(int p_a)
 		}
 	}
 
-	if (p_a == 1) {
+	if (p_state == 1) {
 		cStoryManager* story = g_unk0x554484;
 		if (story->m_raceBits.HasWorldBeenVisited(0)) {
 			cEventList* scene = (cEventList*) FUN_0047f990("intro");

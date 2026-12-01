@@ -1028,11 +1028,11 @@ void cOcclusionDeterminer::FUN_004d4a50(cTerrain2* p_terrain)
 	int x;
 	for (y = 0, done = 0; y < m_height; y++) {
 		for (x = 0; x < m_width; x++, done++) {
-			int b;
-			for (b = 0; b < m_height; b++) {
+			int rowIndex;
+			for (rowIndex = 0; rowIndex < m_height; rowIndex++) {
 				int col;
 				for (col = 0; col < m_width; col++) {
-					FUN_004d4f40(p_terrain, col, b, x, y);
+					FUN_004d4f40(p_terrain, col, rowIndex, x, y);
 				}
 			}
 
@@ -1341,10 +1341,10 @@ inline void FUN_inline_CrossByAccessors(Vector* p_out, const Vector* p_a, const 
 int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 {
 	p_quad <<= 2;
-	Vector* v0 = FUN_inline_VertexPos(m_vbB, p_quad++);
-	Vector* v1 = FUN_inline_VertexPos(m_vbB, p_quad++);
-	Vector* v2 = FUN_inline_VertexPos(m_vbB, p_quad++);
-	Vector* v3 = FUN_inline_VertexPos(m_vbB, p_quad);
+	Vector* corner0 = FUN_inline_VertexPos(m_vbB, p_quad++);
+	Vector* corner1 = FUN_inline_VertexPos(m_vbB, p_quad++);
+	Vector* corner2 = FUN_inline_VertexPos(m_vbB, p_quad++);
+	Vector* corner3 = FUN_inline_VertexPos(m_vbB, p_quad);
 	Vector* point = (Vector*) p_point;
 
 	Vector origin;
@@ -1353,9 +1353,9 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	Vector toPoint;
 	sVec3Cross n;
 
-	origin = *v0;
-	edge0 = *v1;
-	edge1 = *v2;
+	origin = *corner0;
+	edge0 = *corner1;
+	edge1 = *corner2;
 	edge0 -= origin;
 	edge1 -= origin;
 	toPoint = *point;
@@ -1364,9 +1364,9 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	if (n.FUN_inline_Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
-	origin = *v1;
-	edge0 = *v3;
-	edge1 = *v0;
+	origin = *corner1;
+	edge0 = *corner3;
+	edge1 = *corner0;
 	edge0 -= origin;
 	edge1 -= origin;
 	toPoint = *point;
@@ -1375,9 +1375,9 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	if (n.FUN_inline_Dot(toPoint) >= 0.0f) {
 		return 0;
 	}
-	origin = *v3;
-	edge0 = *v2;
-	edge1 = *v1;
+	origin = *corner3;
+	edge0 = *corner2;
+	edge1 = *corner1;
 	edge0 -= origin;
 	edge1 -= origin;
 	toPoint = *point;
@@ -1387,9 +1387,9 @@ int cOcclusionDeterminer::FUN_004d5720(int p_quad, float* p_point)
 	if (n.FUN_00431ef0(toPoint) >= 0.0f) {
 		return 0;
 	}
-	origin = *v2;
-	edge0 = *v0;
-	edge1 = *v3;
+	origin = *corner2;
+	edge0 = *corner0;
+	edge1 = *corner3;
 	edge0 -= origin;
 	edge1 -= origin;
 	toPoint = *point;

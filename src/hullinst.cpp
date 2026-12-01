@@ -15,9 +15,9 @@ void scTerrain::FUN_004fae20()
 }
 
 // FUNCTION: LEGORACERS2 0x4fae40
-int scTerrain::FUN_004fae40(void* p_a)
+int scTerrain::FUN_004fae40(void* p_sphere)
 {
-	m_unk0x00->BuildCollisionTerrain(this, p_a, ((int*) p_a)[3]);
+	m_unk0x00->BuildCollisionTerrain(this, p_sphere, ((int*) p_sphere)[3]);
 	return m_mesh.m_numTris > 0;
 }
 
@@ -32,15 +32,15 @@ int scTerrain::FUN_004fae70(float* p_sphere, int p_b)
 }
 
 // FUNCTION: LEGORACERS2 0x4faea0
-int scTerrain::Intersect(sUnk0x5069e0Obj* p_a, int p_b)
+int scTerrain::Intersect(sUnk0x5069e0Obj* p_shape, int p_b)
 {
 	sUnk0x4faea0Arg local;
-	p_a->FUN_005069e0(&local);
+	p_shape->FUN_005069e0(&local);
 	if (!FUN_004fae40(&local)) {
 		return 0;
 	}
 
-	return m_mesh.FUN_004fb380(p_a, p_b);
+	return m_mesh.FUN_004fb380(p_shape, p_b);
 }
 
 // FUNCTION: LEGORACERS2 0x4faef0
@@ -53,36 +53,36 @@ void scTerrain::Build(cTerrain2* p_owner)
 }
 
 // FUNCTION: LEGORACERS2 0x4faf20
-int scTerrain::FUN_004faf20(int p_a)
+int scTerrain::FUN_004faf20(int p_out)
 {
-	m_unk0x00->GetPmin((Vector*) p_a);
-	return p_a;
+	m_unk0x00->GetPmin((Vector*) p_out);
+	return p_out;
 }
 
 // FUNCTION: LEGORACERS2 0x4faf40
-int scTerrain::FUN_004faf40(int p_a)
+int scTerrain::FUN_004faf40(int p_out)
 {
-	m_unk0x00->GetPmax((Vector*) p_a);
-	return p_a;
+	m_unk0x00->GetPmax((Vector*) p_out);
+	return p_out;
 }
 
 // FUNCTION: LEGORACERS2 0x4faf60
-int scTerrain::RayIntersect(float* p_a, float* p_b, sRayHit* p_c)
+int scTerrain::RayIntersect(float* p_start, float* p_dir, sRayHit* p_hit)
 {
-	Vector end = *(Vector*) p_a;
-	float t = 1.0f;
-	float length = p_c->m_unk0x24;
-	end.m_x = length * p_b[0] + end.m_x;
-	end.m_y = length * p_b[1] + end.m_y;
-	end.m_z = length * p_b[2] + end.m_z;
+	Vector end = *(Vector*) p_start;
+	float hitFraction = 1.0f;
+	float length = p_hit->m_unk0x24;
+	end.m_x = length * p_dir[0] + end.m_x;
+	end.m_y = length * p_dir[1] + end.m_y;
+	end.m_z = length * p_dir[2] + end.m_z;
 	Vector out1;
 	Vector out2;
-	if (!m_unk0x00->RayOccluded(p_a, &end.m_x, &t, &out1.m_x, &out2.m_x)) {
+	if (!m_unk0x00->RayOccluded(p_start, &end.m_x, &hitFraction, &out1.m_x, &out2.m_x)) {
 		return 0;
 	}
 
-	p_c->m_unk0x00 = out1;
-	p_c->m_unk0x0c = out2;
-	p_c->m_unk0x24 = t * p_c->m_unk0x24;
+	p_hit->m_unk0x00 = out1;
+	p_hit->m_unk0x0c = out2;
+	p_hit->m_unk0x24 = hitFraction * p_hit->m_unk0x24;
 	return 1;
 }
