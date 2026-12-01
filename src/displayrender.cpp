@@ -708,14 +708,14 @@ void cDisplay::FUN_004dd900(sDrawCall* p_call)
 // FUNCTION: LEGORACERS2 0x4dd9f0
 int cDisplay::FUN_004dd9f0(const float* p_in, float* p_out)
 {
-	sMatrix44* m = m_matrices;
+	sMatrix44* mats = m_matrices;
 	if (m_unk0x788 == 0) {
-		m->FUN_004ddad0(m[5].m_m, m[1].m_m, m[2].m_m);
-		m->FUN_004ddad0(m[6].m_m, m[5].m_m, m[3].m_m);
-		m->FUN_004ddad0(m[7].m_m, m[6].m_m, m[4].m_m);
+		mats->FUN_004ddad0(mats[5].m_m, mats[1].m_m, mats[2].m_m);
+		mats->FUN_004ddad0(mats[6].m_m, mats[5].m_m, mats[3].m_m);
+		mats->FUN_004ddad0(mats[7].m_m, mats[6].m_m, mats[4].m_m);
 		// match-only: stand-in for the matrix block's own "products valid" member (+0x24c = cDisplay +0x788);
 		// HEADER LANE: give the block at 0x53c a struct with that member.
-		*(int*) ((char*) m + 0x24c) = 1;
+		*(int*) ((char*) mats + 0x24c) = 1;
 	}
 	if (VTable0x064(p_in, p_out) > 0.0f && p_out[0] >= 0.0f && p_out[1] >= 0.0f && gpDisplayChars->m_width > p_out[0] && gpDisplayChars->m_height > p_out[1]) {
 		return 1;
@@ -724,29 +724,29 @@ int cDisplay::FUN_004dd9f0(const float* p_in, float* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4ddad0
-void sMatrix44::FUN_004ddad0(float* p_dst, const float* p_a, const float* p_b)
+void sMatrix44::FUN_004ddad0(float* p_dst, const float* p_lhs, const float* p_rhs)
 {
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 4; j++) {
-			p_dst[i * 4 + j] = p_a[i * 4 + 0] * p_b[0 + j];
-			p_dst[i * 4 + j] += p_a[i * 4 + 1] * p_b[4 + j];
-			p_dst[i * 4 + j] += p_a[i * 4 + 2] * p_b[8 + j];
-			p_dst[i * 4 + j] += p_a[i * 4 + 3] * p_b[12 + j];
+			p_dst[i * 4 + j] = p_lhs[i * 4 + 0] * p_rhs[0 + j];
+			p_dst[i * 4 + j] += p_lhs[i * 4 + 1] * p_rhs[4 + j];
+			p_dst[i * 4 + j] += p_lhs[i * 4 + 2] * p_rhs[8 + j];
+			p_dst[i * 4 + j] += p_lhs[i * 4 + 3] * p_rhs[12 + j];
 		}
 	}
 }
 
 // FUNCTION: LEGORACERS2 0x4ddb30
-float cDisplay::FUN_004ddb30(float p_a, float p_b)
+float cDisplay::FUN_004ddb30(float p_size, float p_depth)
 {
-	if (p_b < m_unk0x77c) {
-		p_b = m_unk0x77c;
+	if (p_depth < m_unk0x77c) {
+		p_depth = m_unk0x77c;
 	}
-	float f = m_matrices[3].m_m[0];
+	float focal = m_matrices[3].m_m[0];
 	if (m_unk0x80c == 1) {
-		f = -f;
+		focal = -focal;
 	}
-	return f / p_b * p_a;
+	return focal / p_depth * p_size;
 }
 
 // Hand-written x87 code in the original (ebp frame, three interleaved dot products): transforms
@@ -883,17 +883,17 @@ void FUN_004dddc0(const Vector* p_angles, float* p_out)
 }
 
 // FUNCTION: LEGORACERS2 0x4ddeb0
-void FUN_004ddeb0(float* p_a, const float* p_b)
+void FUN_004ddeb0(float* p_lhs, const float* p_rhs)
 {
-	float tmp[4][4];
-	float (*a)[4] = (float (*)[4]) p_a;
-	const float (*b)[4] = (const float (*)[4]) p_b;
+	float product[4][4];
+	float (*lhs)[4] = (float (*)[4]) p_lhs;
+	const float (*rhs)[4] = (const float (*)[4]) p_rhs;
 	for (int i = 0; i < 4; i++) {
 		for (int j = 0; j < 4; j++) {
-			tmp[i][j] = a[i][0] * b[0][j] + a[i][1] * b[1][j] + a[i][2] * b[2][j] + a[i][3] * b[3][j];
+			product[i][j] = lhs[i][0] * rhs[0][j] + lhs[i][1] * rhs[1][j] + lhs[i][2] * rhs[2][j] + lhs[i][3] * rhs[3][j];
 		}
 	}
-	COPY_MEMORY(p_a, tmp, 0x40, copy)
+	COPY_MEMORY(p_lhs, product, 0x40, copy)
 }
 
 // FUNCTION: LEGORACERS2 0x4ddf30
@@ -933,24 +933,24 @@ void cDisplay::VTable0x02c(const float* p_quat, const float* p_pos)
 // FUNCTION: LEGORACERS2 0x4de080
 void cDisplay::VTable0x030(const Matrix* p_rot, const Vector* p_pos)
 {
-	float* m = m_matrices[1].m_m;
-	FUN_inline_SetFloat(&m[0], p_rot->m_m[0][0]);
-	FUN_inline_SetFloat(&m[1], p_rot->m_m[1][0]);
-	FUN_inline_SetFloat(&m[2], p_rot->m_m[2][0]);
-	FUN_inline_SetFloat(&m[4], p_rot->m_m[0][1]);
-	FUN_inline_SetFloat(&m[5], p_rot->m_m[1][1]);
-	FUN_inline_SetFloat(&m[6], p_rot->m_m[2][1]);
-	FUN_inline_SetFloat(&m[8], p_rot->m_m[0][2]);
-	FUN_inline_SetFloat(&m[9], p_rot->m_m[1][2]);
-	FUN_inline_SetFloat(&m[10], p_rot->m_m[2][2]);
-	m[12] = p_pos->m_x;
-	m[13] = p_pos->m_y;
-	m[14] = p_pos->m_z;
-	m[11] = 0.0f;
-	m[7] = 0.0f;
-	m[3] = 0.0f;
-	m[15] = 1.0f;
-	m_device->SetTransform(D3DTS_WORLD, (D3DMATRIX*) m);
+	float* world = m_matrices[1].m_m;
+	FUN_inline_SetFloat(&world[0], p_rot->m_m[0][0]);
+	FUN_inline_SetFloat(&world[1], p_rot->m_m[1][0]);
+	FUN_inline_SetFloat(&world[2], p_rot->m_m[2][0]);
+	FUN_inline_SetFloat(&world[4], p_rot->m_m[0][1]);
+	FUN_inline_SetFloat(&world[5], p_rot->m_m[1][1]);
+	FUN_inline_SetFloat(&world[6], p_rot->m_m[2][1]);
+	FUN_inline_SetFloat(&world[8], p_rot->m_m[0][2]);
+	FUN_inline_SetFloat(&world[9], p_rot->m_m[1][2]);
+	FUN_inline_SetFloat(&world[10], p_rot->m_m[2][2]);
+	world[12] = p_pos->m_x;
+	world[13] = p_pos->m_y;
+	world[14] = p_pos->m_z;
+	world[11] = 0.0f;
+	world[7] = 0.0f;
+	world[3] = 0.0f;
+	world[15] = 1.0f;
+	m_device->SetTransform(D3DTS_WORLD, (D3DMATRIX*) world);
 	m_unk0x788 = 0;
 }
 
@@ -1622,9 +1622,9 @@ unsigned char* cDisplay::FUN_004df720()
 	if (m_unk0xc7ef4 + 4 > 0x800) {
 		FUN_004df760();
 	}
-	unsigned char* p = m_unk0xc7f00 + m_unk0xc7ef4 * 0x20;
+	unsigned char* entry = m_unk0xc7f00 + m_unk0xc7ef4 * 0x20;
 	m_unk0xc7ef4 += 4;
-	return p;
+	return entry;
 }
 
 // FUNCTION: LEGORACERS2 0x4df760
@@ -1908,11 +1908,11 @@ void cDisplay::VTable0x0f0(cTexture* p_texture)
 void cDisplay::FUN_004dfec0(float* p_colour)
 {
 	memcpy(m_unk0x24578, p_colour, 0x10);
-	unsigned char* c = (unsigned char*) &m_unk0x24598;
-	c[2] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[0] * 255.0f);
-	c[1] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[1] * 255.0f);
-	c[0] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[2] * 255.0f);
-	c[3] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[3] * 255.0f);
+	unsigned char* bgra = (unsigned char*) &m_unk0x24598;
+	bgra[2] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[0] * 255.0f);
+	bgra[1] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[1] * 255.0f);
+	bgra[0] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[2] * 255.0f);
+	bgra[3] = (unsigned char) FUN_inline_DisplayFloatToInt(p_colour[3] * 255.0f);
 	SetRenderState((D3DRENDERSTATETYPE) 0x8b, m_unk0x24598);
 }
 
@@ -1953,22 +1953,22 @@ void cDisplay::VTable0x154()
 	if (m_unk0x24570 != 1) {
 		return;
 	}
-	sShadeVertex v[4];
+	sShadeVertex verts[4];
 	float z = (1.0f - m_unk0x77c * 10.0f) * m_matrices[3].m_m[10];
 	sColour diffuse(0xff, 0xff, 0xff, 0x30);
 	sColour specular(0, 0, 0, 0);
 	for (int i = 0; i < 4; i++) {
-		v[i].m_z = z;
-		v[i].m_rhw = 10.0f;
-		v[i].m_diffuse = diffuse;
-		v[i].m_specular = specular;
-		v[i].m_u = 0.0f;
-		v[i].m_v = 0.0f;
+		verts[i].m_z = z;
+		verts[i].m_rhw = 10.0f;
+		verts[i].m_diffuse = diffuse;
+		verts[i].m_specular = specular;
+		verts[i].m_u = 0.0f;
+		verts[i].m_v = 0.0f;
 	}
-	v[0].m_x = v[2].m_x = m_unk0x78c[0];
-	v[1].m_x = v[3].m_x = m_unk0x78c[4] + m_unk0x78c[0];
-	v[0].m_y = v[1].m_y = m_unk0x78c[1];
-	v[2].m_y = v[3].m_y = m_unk0x78c[5] + m_unk0x78c[1];
+	verts[0].m_x = verts[2].m_x = m_unk0x78c[0];
+	verts[1].m_x = verts[3].m_x = m_unk0x78c[4] + m_unk0x78c[0];
+	verts[0].m_y = verts[1].m_y = m_unk0x78c[1];
+	verts[2].m_y = verts[3].m_y = m_unk0x78c[5] + m_unk0x78c[1];
 	VTable0x098(0);
 	if (m_unk0xc7ec8 == 0) {
 		SetRenderState(D3DRS_STENCILREF, 1);
@@ -1981,7 +1981,7 @@ void cDisplay::VTable0x154()
 		m_unk0xc7620 = 0x1c4;
 		m_device->SetVertexShader(0x1c4);
 	}
-	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, v, sizeof(sShadeVertex));
+	g_unk0x67bd58 = m_device->DrawPrimitiveUP(D3DPT_TRIANGLESTRIP, 2, verts, sizeof(sShadeVertex));
 	VTable0x098(1);
 }
 

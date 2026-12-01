@@ -487,11 +487,12 @@ void cWavStream::FUN_004f1d70()
 {
 	int st[4];
 	int channels = m_channels;
-	int total = m_unk0xac - m_decoder->m_samplesDecoded;
 	int mask = channels - 1;
+	int total = m_unk0xac - m_decoder->m_samplesDecoded;
 	int count = m_unk0xa4 < total ? m_unk0xa4 : total;
 
 	int back = -channels;
+	int back2 = back * 2;
 	int bytes = count / channels + m_unk0xa0;
 	FUN_004f2070(m_decoder->m_compressed, bytes);
 	int header;
@@ -561,7 +562,7 @@ void cWavStream::FUN_004f1d70()
 		}
 
 		int s1 = p[back];
-		int s2 = p[back * 2];
+		int s2 = p[back2];
 		int value = ((s2 * g_adpcmCoef2[st[idx]] + s1 * g_adpcmCoef1[st[idx]]) >> 8) + delta * nibble;
 		if (value > 0x7fff) {
 			value = 0x7fff;

@@ -330,15 +330,15 @@ void cShockwaveRing::Initialise()
 	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), 1.0f, 1.0f, 0, 0);
 	if (m_mesh->FUN_inline_GetIndices()->VTable0x04(0, 0, 1) == 1) {
 		int base = 0;
-		short* p = m_mesh->FUN_inline_GetIndices()->m_unk0x10;
-		for (int o = 0x20; o != 0; o--) {
+		short* out = m_mesh->FUN_inline_GetIndices()->m_unk0x10;
+		for (int quad = 0x20; quad != 0; quad--) {
 			for (int n = 2; n != 0; n--) {
-				*p++ = base;
-				*p++ = base + 1;
-				*p++ = base + 3;
-				*p++ = base + 1;
-				*p++ = base + 4;
-				*p++ = base + 3;
+				*out++ = base;
+				*out++ = base + 1;
+				*out++ = base + 3;
+				*out++ = base + 1;
+				*out++ = base + 4;
+				*out++ = base + 3;
 				base++;
 			}
 
@@ -399,11 +399,11 @@ void cShockwaveRing::VTable0x0c(int p_a)
 	m_count = 0;
 	FillRingVertexBuffer((cShockVB*) m_mesh->FUN_inline_GetVertices(), entry->m_unk0x14, entry->m_unk0x18, 1, entry->m_unk0x0c);
 	sShockColor color;
-	float s = entry->m_unk0x10;
-	color.m_r = s;
-	color.m_g = s;
+	float level = entry->m_unk0x10;
+	color.m_r = level;
+	color.m_g = level;
 	color.m_b = 0.0f;
-	color.m_a = s;
+	color.m_a = level;
 	*(sShockColor*) ((char*) g_renderer->GetMaterial(m_material) + 0x30) = color;
 
 	g_renderer->VTable0x2c(&sShockQuat(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), &entry->m_unk0x00);
@@ -426,10 +426,10 @@ void cShockwaveRing::VTable0x10()
 
 // Builds the ring's strip of 33 columns of 3 vertices, each column displaced by the noise table.
 // FUNCTION: LEGORACERS2 0x48ab80
-void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, int p_c, unsigned int p_d)
+void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_radius, float p_height, int p_c, unsigned int p_d)
 {
-	float half = p_b * 0.5f;
-	p_b = half;
+	float half = p_height * 0.5f;
+	p_height = half;
 	float step = -((half + half) * 0.5f);
 	p_d &= 0xff;
 	p_vb->VTable0x1c(p_c);
@@ -444,8 +444,8 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, 
 				g_sineTableReady = 1;
 			}
 
-			float f0 = g_sineTable[p_d]; // match-only (lastmile: operand-order tie)
-			pos.m_x = f0 * p_a;
+			float sinA = g_sineTable[p_d]; // match-only (lastmile: operand-order tie)
+			pos.m_x = sinA * p_radius;
 			int j = p_d + 0x40;
 			if (j > 0xff) {
 				j -= 0x100;
@@ -456,11 +456,11 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, 
 				g_sineTableReady = 1;
 			}
 
-			float f1 = g_sineTable[j]; // match-only (lastmile: operand-order tie)
-			pos.m_z = f1 * p_a;
+			float cosA = g_sineTable[j]; // match-only (lastmile: operand-order tie)
+			pos.m_z = cosA * p_radius;
 			uv[1] = 0.0f;
-			float y = p_b;
-			for (int k = 3; k != 0; k--) {
+			float y = p_height;
+			for (int layer = 3; layer != 0; layer--) {
 				pos.m_y = y;
 				p_vb->VTable0x78(&pos);
 				p_vb->VTable0x90(0, uv);
@@ -480,9 +480,9 @@ void cShockwaveRing::FillRingVertexBuffer(cShockVB* p_vb, float p_a, float p_b, 
 }
 
 // FUNCTION: LEGORACERS2 0x48ad00
-void cShockwaveRing::Render(float p_a, float p_b, float p_c, unsigned int p_d, const Vector* p_pos)
+void cShockwaveRing::Render(float p_a, float p_b, float p_size, unsigned int p_d, const Vector* p_pos)
 {
-	float size = p_c * 0.5f;
+	float size = p_size * 0.5f;
 	sShockRingEntry* entry = &m_entries[m_count];
 	if (size == 0.0f || m_count >= 6) {
 		return;
@@ -499,21 +499,21 @@ void cShockwaveRing::Render(float p_a, float p_b, float p_c, unsigned int p_d, c
 }
 
 // FUNCTION: LEGORACERS2 0x48ada0
-float cWeaponShockwave::CalculateRingColour(float p_a)
+float cWeaponShockwave::CalculateRingColour(float p_dist)
 {
-	if (p_a > 80.0f) {
+	if (p_dist > 80.0f) {
 		return 0.0f;
 	}
 
-	if (p_a < 5.0f) {
+	if (p_dist < 5.0f) {
 		return 0.0f;
 	}
 
-	if (p_a > 20.0f) {
-		return 1.0f - (p_a - 20.0f) * 0.016666668f;
+	if (p_dist > 20.0f) {
+		return 1.0f - (p_dist - 20.0f) * 0.016666668f;
 	}
 
-	return 1.0f - (20.0f - p_a) * g_unk0x533b9c;
+	return 1.0f - (20.0f - p_dist) * g_unk0x533b9c;
 }
 
 static inline cRandom* ShockRandom()
@@ -601,38 +601,38 @@ int cShockwaveParticles::Update(float p_t, float p_total)
 
 		float rise = p_total * g_unk0x52f49c;
 		float fall = p_total * 0.9f;
-		float f;
+		float fade;
 		if (p_t < rise) {
-			f = p_t / rise;
+			fade = p_t / rise;
 		} else if (p_t < fall) {
-			f = 1.0f;
+			fade = 1.0f;
 		} else {
-			f = (p_total - p_t) / (p_total - fall);
+			fade = (p_total - p_t) / (p_total - fall);
 		}
 
-		f = f * 255.0f;
-		for (int c = 0; c < 4; c++) {
-			((sColorBGRA*) &colors[c])->FUN_inline_Scale(FUN_inline_ClampByte(FUN_inline_FloatToInt(f)));
+		fade = fade * 255.0f;
+		for (int corner = 0; corner < 4; corner++) {
+			((sColorBGRA*) &colors[corner])->FUN_inline_Scale(FUN_inline_ClampByte(FUN_inline_FloatToInt(fade)));
 		}
 
 		m_unk0x3f4.m_y = m_unk0x3f4.m_y + m_unk0x418;
 		m_unk0x418 = m_unk0x418 + 0.0025f;
-		Matrix m;
-		m.RotAnglesToMatrix(m_unk0x3f4);
-		Vector a;
-		a.FUN_inline_Set(m.m_m[0][0], m.m_m[1][0], m.m_m[2][0]);
-		Vector b;
-		b.FUN_inline_Set(m.m_m[0][2], m.m_m[1][2], m.m_m[2][2]);
+		Matrix rot;
+		rot.RotAnglesToMatrix(m_unk0x3f4);
+		Vector axisX;
+		axisX.FUN_inline_Set(rot.m_m[0][0], rot.m_m[1][0], rot.m_m[2][0]);
+		Vector axisZ;
+		axisZ.FUN_inline_Set(rot.m_m[0][2], rot.m_m[1][2], rot.m_m[2][2]);
 
 		sShockNode** nodes = m_nodes;
 		for (int i = 0; i < m_count; i++) {
 			sShockNode* node = nodes[i];
-			Vector* v = (Vector*) &node->m_unk0x4c;
-			*v -= node->m_unk0x00;
-			node->m_unk0x10.m_x = a.m_y * v->m_y + (a.m_x * v->m_x + v->m_z * a.m_z);
-			node->m_unk0x10.m_y = v->m_y;
-			float t = b.m_z * v->m_z; // match-only: own statement = the y store before this product
-			node->m_unk0x10.m_z = b.m_y * v->m_y + (b.m_x * v->m_x + t);
+			Vector* rel = (Vector*) &node->m_unk0x4c;
+			*rel -= node->m_unk0x00;
+			node->m_unk0x10.m_x = axisX.m_y * rel->m_y + (axisX.m_x * rel->m_x + rel->m_z * axisX.m_z);
+			node->m_unk0x10.m_y = rel->m_y;
+			float zTerm = axisZ.m_z * rel->m_z; // match-only: own statement = the y store before this product
+			node->m_unk0x10.m_z = axisZ.m_y * rel->m_y + (axisZ.m_x * rel->m_x + zTerm);
 			nodes[i]->m_unk0x1c = colors[i & 3];
 		}
 
@@ -646,8 +646,8 @@ void cShockwaveParticles::Render(const Vector* p_pos)
 {
 	m_unk0x400 = *p_pos;
 	int z = g_renderer->FUN_004bdf00(&m_unk0x400);
-	cRendererView* r = (cRendererView*) gpRenderer;
-	r->m_drawer->VTable0x00(4, 0, this, z);
+	cRendererView* view = (cRendererView*) gpRenderer;
+	view->m_drawer->VTable0x00(4, 0, this, z);
 }
 
 // Pass-through of a float argument (the original loads it through the FPU) and the node offset
@@ -667,21 +667,21 @@ static inline void FUN_inline_SparkMove(Vector* p_v, const Vector& p_d)
 // FUNCTION: LEGORACERS2 0x48b330
 void cShockwaveParticles::VTable0x0c(int p_a)
 {
-	Vector d = m_unk0x400;
+	Vector delta = m_unk0x400;
 	sShockNode** node = m_nodes;
-	d -= m_unk0x40c;
+	delta -= m_unk0x40c;
 	if (m_count > 0) {
 		g_renderer->VTable0x124(5);
 		g_renderer->VTable0x144(m_tex, (*node)->m_unk0x48, FUN_inline_SparkArg((*node)->m_unk0x38), FUN_inline_SparkArg((*node)->m_unk0x34));
 		for (int i = 0; i < m_count; i++, node++) {
-			FUN_inline_SparkMove(&(*node)->m_unk0x10, d);
+			FUN_inline_SparkMove(&(*node)->m_unk0x10, delta);
 			g_renderer->VTable0x148(*node);
 		}
 
 		g_renderer->VTable0x124(6);
 	}
 
-	m_unk0x40c = d;
+	m_unk0x40c = delta;
 }
 
 // FUNCTION: LEGORACERS2 0x48b440
