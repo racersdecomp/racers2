@@ -862,8 +862,10 @@ void cCarAIObject::Recovering()
 				Vector out;
 				((cAISupervisor*) m_unk0x60)->GetAverageCurve((cAISection**) &m_unk0x68, &m_unk0x6c, (float*) m_unk0x58->m_body.VTable0x14(), m_unk0x2b0, (float*) &out, 0,
 										FUN_inline_Vec3(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]));
-				float rest = 1.0f - t;
-				out *= rest;
+				float rest;
+				out.m_x *= (rest = 1.0f - t);
+				out.m_y *= rest;
+				out.m_z *= rest;
 				m_unk0x278 *= t;
 				m_unk0x278 += out;
 			}
@@ -1633,7 +1635,9 @@ void cCarAIObject::UseNemesis(int p_flag)
 		if (r->m_unk0x48 != 0) {
 			lo = (f - lo) * r->m_float0.FUN_inline_Next01() + lo;
 		}
-		m_unk0x2e4 = lo * 4.0f + (cWeaponNemesis::m_ReleaseTime - 1.0f);
+		float t = lo * 4.0f;
+		t += cWeaponNemesis::m_ReleaseTime - 1.0f;
+		m_unk0x2e4 = t;
 	}
 }
 
