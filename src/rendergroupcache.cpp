@@ -402,34 +402,34 @@ void cWaterIndexBuffer::SetRectangleStripIndices(int p_width, int p_height)
 {
 	int width = p_width;
 	int rows = p_height - 1;
-	short* p = m_unk0x10;
-	unsigned short a = 0;
-	unsigned short b = width;
+	short* out = m_unk0x10;
+	unsigned short upper = 0;
+	unsigned short lower = width;
 	int total = (width * 2 + 1) * rows;
-	if (((char*) m_unk0x14 - (char*) p) >> 1 < total) {
-		m_unk0x14 = p + total;
+	if (((char*) m_unk0x14 - (char*) out) >> 1 < total) {
+		m_unk0x14 = out + total;
 	}
 
 	int i;
 	for (int pass = rows >> 1; pass > 0; pass--) {
 		for (i = width; i > 0; i--) {
-			*p++ = a++;
-			*p++ = b++;
+			*out++ = upper++;
+			*out++ = lower++;
 		}
 
-		*p = p[-1];
-		p++;
-		unsigned short c = b - 1;
-		unsigned short d = width + c;
+		*out = out[-1];
+		out++;
+		unsigned short lowerBack = lower - 1;
+		unsigned short nextBack = width + lowerBack;
 		for (i = width; i > 0; i--) {
-			*p++ = c--;
-			*p++ = d--;
+			*out++ = lowerBack--;
+			*out++ = nextBack--;
 		}
 
-		*p = p[-1];
-		p++;
-		a = d + 1;
-		b = width + a;
+		*out = out[-1];
+		out++;
+		upper = nextBack + 1;
+		lower = width + upper;
 	}
 }
 
@@ -790,33 +790,33 @@ void cRenderer::MakeSphere(cRenderGroup** p_out, int p_material, int p_texture, 
 
 		cIndexBufferView* indices = (*p_out)->FUN_inline_GetIndices();
 		if (indices->VTable0x04(0, indexCount, 1) == 1) {
-			short* temp = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp indices");
-			short* p = temp;
-			unsigned short a = 0;
-			unsigned short b = segments + 1;
+			short* tempIndices = (short*) cMemorySystem::GetMemorySys()->GetMemoryHigh(indexCount * 2, "Temp indices");
+			short* out = tempIndices;
+			unsigned short upper = 0;
+			unsigned short lower = segments + 1;
 			for (int pass = 0; pass < rings >> 1; pass++) {
 				for (i = rowVertices; i > 0; i--) {
-					*p++ = a++;
-					*p++ = b++;
+					*out++ = upper++;
+					*out++ = lower++;
 				}
 
-				*p = p[-1];
-				p++;
-				unsigned short d = b - 1;
-				unsigned short c = segments + 1 + d;
+				*out = out[-1];
+				out++;
+				unsigned short lowerBack = lower - 1;
+				unsigned short nextBack = segments + 1 + lowerBack;
 				for (i = rowVertices; i > 0; i--) {
-					*p++ = d--;
-					*p++ = c--;
+					*out++ = lowerBack--;
+					*out++ = nextBack--;
 				}
 
-				*p = p[-1];
-				p++;
-				a = c + 1;
-				b = segments + 1 + a;
+				*out = out[-1];
+				out++;
+				upper = nextBack + 1;
+				lower = segments + 1 + upper;
 			}
 
-			indices->FUN_inline_AddIndices(temp, indexCount);
-			cMemorySystem::GetMemorySys()->Free(temp);
+			indices->FUN_inline_AddIndices(tempIndices, indexCount);
+			cMemorySystem::GetMemorySys()->Free(tempIndices);
 			vertices->VTable0x08(1);
 			indices->VTable0x08(1, 1);
 		}
