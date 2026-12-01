@@ -11,6 +11,9 @@ static const float c_pickupPi = 3.1415927f;
 
 // ci-ui merge: views of other units forward inline to the real classes.
 #include "pickup.h"
+
+// -2.0f: a pooled literal the original placed in corkscrew.cpp (0x533728), named there.
+extern const float g_unk0x533728;
 #include "weaponpickup.h"
 #include "tornado.h"
 #include "shockwave.h"
@@ -521,7 +524,7 @@ void cWeaponPickupBandRenderer::VTable0x00()
 	m_unk0x18 = sVec3C(0.0f, 0.0f, 0.0f);
 	sMaterialInfo material;
 	m_unk0x14 = 0x1680000 / (int) (g_unk0x579140 * 5);
-	m_unk0x24 = sVec3C(c_pickupPi, c_pickupPi * -2.0f, 0.0f);
+	m_unk0x24 = sVec3C(c_pickupPi, g_unk0x533728 * c_pickupPi, 0.0f);
 	m_unk0x24 *= 1.0f / ((float) (int) g_unk0x579140 + (float) (int) g_unk0x579140);
 	m_unk0x04 = 0x20;
 	m_unk0x80 = sVec3C(0.0f, 0.0f, 0.0f);
@@ -556,7 +559,7 @@ void cWeaponPickupBandRenderer::VTable0x00()
 		float angle = 0.0f;
 		float v = 1.0f;
 		float angleStep = (c_pickupPi + c_pickupPi) / (float) m_unk0x04;
-		float vStep = -2.0f / (float) m_unk0x04;
+		float vStep = g_unk0x533728 / (float) m_unk0x04;
 		FUN_inline_PickupBegin(vertices);
 		int i = 0;
 		if (m_unk0x04 > 0) {

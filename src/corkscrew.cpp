@@ -49,6 +49,8 @@ const float cWeaponCorkScrew::m_CorkBuildTime = 4.5f;
 // GLOBAL: LEGORACERS2 0x533660
 const float cWeaponCorkScrew::m_CorkFireTime = 0.0f;
 
+// External linkage: pickupmanager.cpp reads the same pooled -2.0 (0x533728).
+extern const float g_unk0x533728;
 // GLOBAL: LEGORACERS2 0x533728
 const float g_unk0x533728 = -2.0f;
 
