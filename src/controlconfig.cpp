@@ -659,19 +659,22 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 
 			for (; row < 0xb; row++) {
 				if (row != m_editing) {
+					// fx49: slot defaults to row - 2 (pairs1 / pairs2), pairs0 adds the 2 back: gives the
+					// original's (row - 2) * 8 walker, `test w,w` for row < 2 and no separate row - 2 IV
+					// (an `int other_slot = row` default adds that IV and spills row; unsigned anchors at row * 8)
 					sCtlPair* other;
-					int other_slot = row;
-					if (type == tKeyboard && row < 2) {
-						other = m_config.m_pairs0;
-					}
-					else {
-						other_slot = row - 2;
-						if (type == tKeyboard) {
-							other = m_config.m_pairs1;
+					int other_slot = row - 2;
+					if (type == tKeyboard) {
+						if (row < 2) {
+							other = m_config.m_pairs0;
+							other_slot += 2;
 						}
 						else {
-							other = m_config.m_pairs2;
+							other = m_config.m_pairs1;
 						}
+					}
+					else {
+						other = m_config.m_pairs2;
 					}
 
 					if (other[other_slot].m_value == replacement.m_value && other[other_slot].m_kind == replacement.m_kind) {
