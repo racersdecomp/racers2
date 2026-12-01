@@ -332,6 +332,7 @@ def build_rounds(log):
     # (a "ghost") keeps that reduced set; its insertion snapshot alone missed it (0x456a00 round 3: const 254 had
     # only edx left, +300 one-register-left bonus in the logged score).
     lost = defaultdict(set)     # range id -> registers removed since its insertion
+    lseg = defaultdict(set)     # range id -> registers first removed in the current round
     last_nb = {}                # key -> neighbour ids of its latest pick
     # rpl1: logged preference additions (FUN_107257e9, see ADDP): per range since its insertion, per round, and the
     # partner edges (range being picked -> uncoloured copy partner that gets +1 for the register chosen)
@@ -344,12 +345,14 @@ def build_rounds(log):
                        pre_lost={}, pre_addp={}, edges=[], has_addp=log.get('has_addp', False))
             segs.append(seg)
             radd = defaultdict(Counter)
+            lseg = defaultdict(set)
             cur_pick = None
             continue
         if e[0] == 'ins':
             latest[e[1]] = e[2]
             latest_id[e[2]['id']] = e[2]
             lost.pop(e[2]['id'], None)
+            lseg.pop(e[2]['id'], None)
             addp.pop(e[1], None)
             radd.pop(e[1], None)
             continue
@@ -366,8 +369,14 @@ def build_rounds(log):
             cur_pick = e[1]
             if seg is not None and e[1] in seg['nodes']:
                 seg['nodes'][e[1]].xadd = addp[e[1]] - radd[e[1]]   # added before this round (after insertion)
+                nid = seg['nodes'][e[1]].id
+                seg['nodes'][e[1]].xlost = set() if os.environ.get('RW_NOLOST') else \
+                    lost.get(nid, set()) - lseg.get(nid, set())    # lost before this round
         elif e[0] == 'com' and e[2] is not None:
             for i in last_nb.get(e[1], ()):
+                if i not in lost or e[2] not in lost[i]:
+                    if seg is not None:
+                        lseg[i].add(e[2])
                 lost[i].add(e[2])
         if seg is None:
             continue
@@ -469,13 +478,14 @@ def base_avail(seg, nb):
             m = seg['nodes'][j]
             if j in nb[k] and m.reg:
                 av.add(m.reg)
-        lost = (set(n.avail) & BYTE) - av
+        lost = (set(n.avail) & BYTE) - av - getattr(n, 'xlost', set())   # rpl1: not lost in an earlier round
         if lost and not (set(n.pick[0]) & BYTE) and (set(n.pick[0]) & NONBYTE):
             av |= lost
             restricted.append(k)
         elif restricted and (set(n.pick[0]) & BYTE) and (set(n.pick[0]) & NONBYTE):
             free.append(k)
         out[k] = av & n.avail if n.avail else av
+        out[k] -= getattr(n, 'xlost', set()) - set(n.pick[0])
     seg['bp'] = set(restricted)
     seg['bp_trig'] = set()
     seg['bp_blocks'] = set()
