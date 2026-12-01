@@ -883,9 +883,9 @@ void cPS2SoundInterface::FUN_004b07e0()
 cSoundSample* cPS2SoundInterface::FUN_004b0800(const char* p_name)
 {
 	for (int i = 0; i < 0x100; i++) {
-		cSoundSample* p = &m_samples[i];
-		if (p->m_unk0x84 != 0 && strcmp(p->m_name.m_name, p_name) == 0) {
-			return p;
+		cSoundSample* sample = &m_samples[i];
+		if (sample->m_unk0x84 != 0 && strcmp(sample->m_name.m_name, p_name) == 0) {
+			return sample;
 		}
 	}
 
@@ -897,10 +897,10 @@ cSoundSample* cPS2SoundInterface::FUN_004b0800(const char* p_name)
 cSoundSample* cPS2SoundInterface::FUN_004b0870()
 {
 	int i = 0;
-	cSoundSample* p = m_samples;
-	for (; i < 0x100; i++, p++) {
-		if (p->m_unk0x84 == 0) {
-			return p;
+	cSoundSample* sample = m_samples;
+	for (; i < 0x100; i++, sample++) {
+		if (sample->m_unk0x84 == 0) {
+			return sample;
 		}
 	}
 
@@ -1090,30 +1090,30 @@ void cPS2SoundInterface::VTable0x7c(cObject* p_object, int p_value)
 
 // Sets two values of a listener, each limited to 0 - 1.
 // FUNCTION: LEGORACERS2 0x4b0ce0
-void cPS2SoundInterface::VTable0x80(cObject* p_object, float p_a, float p_b)
+void cPS2SoundInterface::VTable0x80(cObject* p_object, float p_unk0x28, float p_unk0x2c)
 {
 	cSoundUnk0x34* listener = FUN_004b0dc0(p_object);
 	if (listener != 0) {
-		float a = p_a;
-		if (a < 0.0f || a > 1.0f) {
-			if (a < 0.0f) {
-				a = 0.0f;
+		float value28 = p_unk0x28;
+		if (value28 < 0.0f || value28 > 1.0f) {
+			if (value28 < 0.0f) {
+				value28 = 0.0f;
 			}
 			else {
-				a = 1.0f;
+				value28 = 1.0f;
 			}
 		}
-		listener->m_unk0x28 = a;
-		float b = p_b;
-		if (b < 0.0f || b > 1.0f) {
-			if (b < 0.0f) {
-				b = 0.0f;
+		listener->m_unk0x28 = value28;
+		float value2c = p_unk0x2c;
+		if (value2c < 0.0f || value2c > 1.0f) {
+			if (value2c < 0.0f) {
+				value2c = 0.0f;
 			}
 			else {
-				b = 1.0f;
+				value2c = 1.0f;
 			}
 		}
-		listener->m_unk0x2c = b;
+		listener->m_unk0x2c = value2c;
 	}
 }
 
@@ -1121,10 +1121,10 @@ void cPS2SoundInterface::VTable0x80(cObject* p_object, float p_a, float p_b)
 void cPS2SoundInterface::FUN_004b0d80()
 {
 	int i = 0;
-	cSoundUnk0x34* p = m_unk0x249fc;
-	for (; i < 8; i++, p++) {
-		p->FUN_004b0fc0();
-		p->m_unk0x08 = i;
+	cSoundUnk0x34* listener = m_unk0x249fc;
+	for (; i < 8; i++, listener++) {
+		listener->FUN_004b0fc0();
+		listener->m_unk0x08 = i;
 	}
 }
 
@@ -1132,10 +1132,10 @@ void cPS2SoundInterface::FUN_004b0d80()
 cSoundUnk0x34* cPS2SoundInterface::FUN_004b0da0()
 {
 	int i = 0;
-	cSoundUnk0x34* p = m_unk0x249fc;
-	for (; i < 8; i++, p++) {
-		if (p->m_unk0x00 == 0) {
-			return p;
+	cSoundUnk0x34* listener = m_unk0x249fc;
+	for (; i < 8; i++, listener++) {
+		if (listener->m_unk0x00 == 0) {
+			return listener;
 		}
 	}
 
@@ -1146,10 +1146,10 @@ cSoundUnk0x34* cPS2SoundInterface::FUN_004b0da0()
 cSoundUnk0x34* cPS2SoundInterface::FUN_004b0dc0(cObject* p_object)
 {
 	int i = 0;
-	cSoundUnk0x34* p = m_unk0x249fc;
-	for (; i < 8; i++, p++) {
-		if (p->m_unk0x00 != 0 && p->m_unk0x24 == p_object) {
-			return p;
+	cSoundUnk0x34* listener = m_unk0x249fc;
+	for (; i < 8; i++, listener++) {
+		if (listener->m_unk0x00 != 0 && listener->m_unk0x24 == p_object) {
+			return listener;
 		}
 	}
 

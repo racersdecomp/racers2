@@ -73,17 +73,17 @@ int cDisplay::FUN_004d8840()
 	};
 	int* format = formats;
 	for (int n = 13; n != 0; n--, format++) {
-		int f = *format;
-		if (m_d3d->CheckDeviceFormat(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, 0, D3DRTYPE_TEXTURE, (D3DFORMAT) f) == 0) {
-			FUN_004d8800(f);
+		int type = *format;
+		if (m_d3d->CheckDeviceFormat(m_curAdapter->m_adapter, D3DDEVTYPE_HAL, m_mode.Format, 0, D3DRTYPE_TEXTURE, (D3DFORMAT) type) == 0) {
+			FUN_004d8800(type);
 		}
 	}
 	for (int i = 0; i < 8; i++) {
-		int r = FUN_004da240(i, 1, 0);
-		sTextureEntry* entry = &m_entries[r];
+		int index = FUN_004da240(i, 1, 0);
+		sTextureEntry* entry = &m_entries[index];
 		m_unk0x824[8 + i] = entry;
-		r = FUN_004da240(i, 0, entry->m_unk0x04);
-		m_unk0x824[i] = &m_entries[r];
+		index = FUN_004da240(i, 0, entry->m_unk0x04);
+		m_unk0x824[i] = &m_entries[index];
 	}
 	return 1;
 }
@@ -175,16 +175,16 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 {
 	// Converts one mip level of a 32-bit (RGBA or BGRA byte order) or 8-bit palettised source
 	// image into the locked surface, in the 16- or 32-bit format described by p_entry.
-	cTextureEntrySub* f = &p_entry->m_sub;
-	unsigned int rShift = f->m_rBits;
-	unsigned int gShift = f->m_gBits;
-	unsigned int bShift = f->m_bBits;
-	unsigned int aShift = f->m_aBits;
-	unsigned int rPos = f->m_rShift;
-	unsigned int gPos = f->m_gShift;
-	unsigned int bPos = f->m_bShift;
-	unsigned int aPos = f->m_aShift;
-	int bytes = f->m_bytes;
+	cTextureEntrySub* pixelFormat = &p_entry->m_sub;
+	unsigned int rShift = pixelFormat->m_rBits;
+	unsigned int gShift = pixelFormat->m_gBits;
+	unsigned int bShift = pixelFormat->m_bBits;
+	unsigned int aShift = pixelFormat->m_aBits;
+	unsigned int rPos = pixelFormat->m_rShift;
+	unsigned int gPos = pixelFormat->m_gShift;
+	unsigned int bPos = pixelFormat->m_bShift;
+	unsigned int aPos = pixelFormat->m_aShift;
+	int bytes = pixelFormat->m_bytes;
 	unsigned int rows = p_source->m_height >> (short) p_level;
 	unsigned int width = p_source->m_width >> (short) p_level;
 	int pixelBytes = p_source->m_bpp >> 3;
@@ -476,16 +476,16 @@ void cDisplay::FUN_004d8c90(int p_level, sTextureSource* p_source, sTextureEntry
 }
 
 // FUNCTION: LEGORACERS2 0x4d9030
-int cDisplay::FUN_004d9030(unsigned int p_a, unsigned int p_b)
+int cDisplay::FUN_004d9030(unsigned int p_width, unsigned int p_height)
 {
-	if (p_a < p_b) {
-		p_b = p_a;
+	if (p_width < p_height) {
+		p_height = p_width;
 	}
-	int n = 0;
-	for (; (int) p_b >= 4; p_b = (int) p_b >> 1) {
-		n++;
+	int levels = 0;
+	for (; (int) p_height >= 4; p_height = (int) p_height >> 1) {
+		levels++;
 	}
-	return n;
+	return levels;
 }
 
 // FUNCTION: LEGORACERS2 0x4d9050
@@ -1483,24 +1483,24 @@ int FUN_004dabe0(const char* p_haystack, const char* p_needle, int* p_out)
 {
 	char buffer[260] = { g_unk0x553888[0] };
 	char* out = buffer;
-	char* p = strstr(p_haystack, p_needle);
-	if (p) {
-		p += strlen(p_needle);
-		char c = *p;
-		while (c != 0) {
-			while (c >= '0' && c <= '9') {
-				*out = c;
+	char* found = strstr(p_haystack, p_needle);
+	if (found) {
+		found += strlen(p_needle);
+		char ch = *found;
+		while (ch != 0) {
+			while (ch >= '0' && ch <= '9') {
+				*out = ch;
 				out++;
-				p++;
-				c = *p;
+				found++;
+				ch = *found;
 			}
 			if (out > buffer) {
 				*out = 0;
 				*p_out = atoi(buffer);
 				return 1;
 			}
-			p++;
-			c = *p;
+			found++;
+			ch = *found;
 		}
 	}
 	return 0;
@@ -1964,8 +1964,8 @@ int cDisplay::FUN_004dc000()
 	// Restored-buffer counters, never read. c2 keeps a never-read counter's increment in every loop but the LAST
 	// one that bumps it (rule DEAD-IV-KEEP), so the original's kept `inc` in the first vertex / index buffer pass
 	// means the second passes counted too.
-	int a = 0;
-	int b = 0;
+	int restoredVertexBuffers = 0;
+	int restoredIndexBuffers = 0;
 	int i;
 	for (i = 0; i < 800; i++) {
 		if (m_textures[i].m_unk0x06 & 1) {
@@ -1988,7 +1988,7 @@ int cDisplay::FUN_004dc000()
 				return 0;
 			}
 			m_vertexBuffers[i].FUN_004ea180();
-			a++;
+			restoredVertexBuffers++;
 		}
 	}
 	for (i = 0; i < 5000; i++) {
@@ -1998,7 +1998,7 @@ int cDisplay::FUN_004dc000()
 			}
 			m_indexBuffers[i].FUN_004e9f40();
 			m_indexBuffers[i].m_flagsRaw = ((m_indexBuffers[i].m_flagsRaw & 2) << 1) | (m_indexBuffers[i].m_flagsRaw & 0xfffffffb);
-			b++;
+			restoredIndexBuffers++;
 		}
 	}
 	for (i = 0; i < 800; i++) {
@@ -2015,7 +2015,7 @@ int cDisplay::FUN_004dc000()
 				return 0;
 			}
 			m_vertexBuffers[i].FUN_004ea180();
-			a++;
+			restoredVertexBuffers++;
 		}
 	}
 	for (i = 0; i < 5000; i++) {
@@ -2025,7 +2025,7 @@ int cDisplay::FUN_004dc000()
 			}
 			m_indexBuffers[i].FUN_004e9f40();
 			m_indexBuffers[i].m_flagsRaw = ((m_indexBuffers[i].m_flagsRaw & 2) << 1) | (m_indexBuffers[i].m_flagsRaw & 0xfffffffb);
-			b++;
+			restoredIndexBuffers++;
 		}
 	}
 	for (i = 0; i < 0x7d; i++) {
@@ -2161,10 +2161,10 @@ void cDisplay::VTable0x188(int p_value)
 {
 	m_unk0x7ec = p_value;
 	for (int i = 0; i < 8; i++) {
-		int r = FUN_004da240(i, 1, 0);
-		sTextureEntry* entry = &m_entries[r];
+		int index = FUN_004da240(i, 1, 0);
+		sTextureEntry* entry = &m_entries[index];
 		m_unk0x824[8 + i] = entry;
-		r = FUN_004da240(i, 0, entry->m_unk0x04);
-		m_unk0x824[i] = &m_entries[r];
+		index = FUN_004da240(i, 0, entry->m_unk0x04);
+		m_unk0x824[i] = &m_entries[index];
 	}
 }
