@@ -3,7 +3,7 @@
 Why: Agent subagents only write 5-minute prompt cache, so every build/queue wait > 5 min re-writes the whole context;
 headless sessions write 1-hour cache (measured 2026-11-28, notes/queue.md).
 
-  headless.py launch TAG --model opus|sonnet|fable --prompt-file F [--cwd DIR]
+  headless.py launch TAG --model opus|sonnet|fable|neon|neon-x|neon-m --prompt-file F [--cwd DIR]   (neon* = Gemini via the agy CLI)
         start a detached worker; session id, pid and log path go to notes/headless/TAG.json; log = TAG.jsonl
   headless.py resume TAG --prompt-file F      continue the same session (same cache) with a new message
   headless.py wait TAG                        block until the worker exits, then print its status (run in background
@@ -19,7 +19,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import lr2paths
 ROOT = lr2paths.SHARED
 STATE = os.path.join(ROOT, "notes", "headless")
-MODELS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "fable": "claude-fable-5-2", "haiku": "claude-haiku-5-5"}
+MODELS = {"opus": "claude-opus-5-5", "sonnet": "claude-sonnet-5-5", "fable": "claude-fable-5-2", "haiku": "claude-haiku-5-5",
+          "neon": "gemini-4-neon-high", "neon-x": "gemini-4-neon-xhigh", "neon-m": "gemini-4-neon-medium"}
+# Gemini models run through the official, unmodified Antigravity CLI (`agy`) in headless print mode, which the Antigravity
+# Additional Terms (clause 6, Dec 2026) list as a supported interface ("using the Antigravity CLI in headless mode", "calling it
+# as a tool or subagent from another harness"). Never read, copy or reuse agy's OAuth credentials, never use it as a raw model
+# proxy (it always runs its own agent loop on a whole task), and never share one sign-in across users.
+
+
+def is_agy(model):
+    return model.startswith("gemini")
 
 
 def path(tag, ext):
@@ -43,12 +52,25 @@ def alive(pid):
 
 def start(tag, st, prompt_file, resume):
     os.makedirs(STATE, exist_ok=True)
-    cmd = ["claude", "-p", "--model", st["model"], "--dangerously-skip-permissions",
-           "--output-format", "stream-json", "--verbose", "--name", tag]
-    cmd += ["--resume", st["session"]] if resume else ["--session-id", st["session"]]
+    if is_agy(st["model"]):
+        msg = (f"Read the file {os.path.abspath(prompt_file)} in full and carry out the task it describes, working "
+               "autonomously until it is done. Your final reply is your hand-back report.")
+        if resume:
+            msg = (f"Continue: read the file {os.path.abspath(prompt_file)} in full and carry out what it asks. "
+                   "Your final reply is your hand-back report.")
+        cmd = ["agy", "--model", st["model"], "--output-format", "stream-json", "--dangerously-skip-permissions"]
+        if resume and st.get("conversation"):
+            cmd += ["--conversation", st["conversation"]]
+        cmd += ["-p", msg]
+        stdin = subprocess.DEVNULL
+    else:
+        cmd = ["claude", "-p", "--model", st["model"], "--dangerously-skip-permissions",
+               "--output-format", "stream-json", "--verbose", "--name", tag]
+        cmd += ["--resume", st["session"]] if resume else ["--session-id", st["session"]]
+        stdin = open(prompt_file, "rb")
     log = open(path(tag, "jsonl"), "a", encoding="utf-8")
     flags = 0x00000008 | 0x00000200 | 0x08000000  # DETACHED_PROCESS | NEW_PROCESS_GROUP | NO_WINDOW
-    p = subprocess.Popen(cmd, stdin=open(prompt_file, "rb"), stdout=log, stderr=subprocess.STDOUT,
+    p = subprocess.Popen(cmd, stdin=stdin, stdout=log, stderr=subprocess.STDOUT,
                          cwd=st["cwd"], creationflags=flags, shell=False)
     st["pid"] = p.pid
     st.setdefault("runs", []).append({"at": datetime.now().isoformat(timespec="seconds"), "prompt": prompt_file,
@@ -70,6 +92,28 @@ def scan(tag):
         except ValueError:
             continue
         t = d.get("type")
+        ev = d.get("event")
+        if ev:  # agy stream-json
+            if ev == "init":
+                s["conversation"] = d.get("conversation_id")
+            elif ev == "step_update":
+                su = d.get("step_update", {})
+                if su.get("step_type") == "agent_response":
+                    if su.get("state") == "ACTIVE" and su.get("text_delta") is not None:
+                        s.setdefault("_cur", []).append(su["text_delta"])
+                    elif su.get("state") == "DONE":
+                        cur = "".join(s.pop("_cur", [])) + (su.get("text_delta") or "")
+                        if cur.strip():
+                            s["text"] = cur.strip()
+                        u = su.get("usage") or {}
+                        s["turns"] += 1
+                        s["ctx"] = u.get("input_tokens", 0) + u.get("cache_read_tokens", 0)
+                        s["cache_read"] += u.get("cache_read_tokens", 0)
+                        s["out"] += u.get("output_tokens", 0)
+            elif ev == "result":
+                r = d.get("result", {})
+                s["result"] = r.get("response") or r.get("status")
+            continue
         if t == "assistant":
             m = d.get("message", {})
             u = m.get("usage") or {}
@@ -93,6 +137,8 @@ def scan(tag):
 def show(tag):
     st = load(tag)
     s = scan(tag)
+    if s.get("conversation") and not st.get("conversation"):
+        st["conversation"] = s["conversation"]; save(tag, st)
     a = "RUNNING" if st.get("pid") and alive(st["pid"]) else "exited"
     print(f"{tag:8} {a:7} {st['model'][7:]:10} turns {s['turns']:4} ctx {s['ctx']//1000:4}K  read {s['cache_read']/1e6:6.1f}M"
           f"  w1h {s['w1h']/1e6:5.1f}M w5m {s['w5m']/1e6:4.1f}M  last {s['last']}")
@@ -165,6 +211,8 @@ def header(path):
 def record_done(tag, log):
     """Hand-back bookkeeping without the coordinator: result file + handback.py done."""
     s = scan(tag)
+    if s.get("conversation"):
+        st = load(tag); st["conversation"] = s["conversation"]; save(tag, st)
     res = str(s["result"] if s["result"] is not None else "(no result) last text: " + s["text"])
     with open(path(tag, "result.txt"), "w", encoding="utf-8") as f:
         f.write(res)
