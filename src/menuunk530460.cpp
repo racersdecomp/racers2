@@ -102,9 +102,8 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 		slot = m_texts;
 		i = 8;
 		do {
-			(*slot)->SetPosition(&pos, -1);
+			(*slot++)->SetPosition(&pos, -1);
 			pos.m_y = k_unk0x530430 + pos.m_y;
-			slot++;
 			i--;
 		} while (i);
 

@@ -1540,8 +1540,8 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 			}
 		}
 		backward = 1;
-		x = startX;
 		p_item = startItem;
+		x = startX;
 	back:
 		if (p_item == 0) {
 			if (backward) {
