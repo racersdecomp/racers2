@@ -2,6 +2,7 @@
 #include "maths.h"
 #include "splinelinker.h"
 #include "vec3init.h"
+#include "bodybits.h"
 
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
 
@@ -244,7 +245,7 @@ void cSplineLinker::StopMotion()
 	cGeneralStatic* target = m_target;
 	if (target) {
 		cUnk0x54* body = (cUnk0x54*) ((char*) target + 0x58);
-		body->m_unk0x0cBits.m_bit0 = 0;
+		FUN_inline_SetBit0(body, 0);
 	}
 
 	m_unk0x9c |= 0x80;

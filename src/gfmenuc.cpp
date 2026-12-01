@@ -374,7 +374,6 @@ void cCircularThing::FUN_00412770(float p_time)
 			}
 
 			int moving = away > 0.01f;
-			float scale;
 			if (moving) {
 				float step = g_unk0x55e650 * p_time;
 				if (away < FUN_inline_AbsBits(step)) {
@@ -420,6 +419,7 @@ void cCircularThing::FUN_00412770(float p_time)
 			for (int i = 0; i < 6; i++) {
 				if (m_IconAngles[i] >= 0.0f) {
 					sVec2 pos;
+					float scale;
 					CalcIconPos(m_angle - m_IconAngles[i], &pos, &scale);
 					m_icons[i]->SetPosition(&pos);
 					if (i == m_PulsingIcon) {
@@ -445,8 +445,7 @@ void cCircularThing::FUN_00412770(float p_time)
 					}
 					m_icons[i]->SetAlpha(a);
 					sVec2 off = size;
-					float ox = off.m_x;
-					off.m_x = ox * CircularThingShadowOffsetMult.m_x;
+					off.m_x *= CircularThingShadowOffsetMult.m_x;
 					float my = CircularThingShadowOffsetMult.m_y;
 					off.m_y = my * off.m_y;
 					pos += off;

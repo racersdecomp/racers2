@@ -2,6 +2,7 @@
 #include "maths.h"
 #include "splineskeleton.h"
 #include "vec3init.h"
+#include "bodybits.h"
 
 #define AT(T, p, off) (*(T*) ((char*) (p) + (off)))
 
@@ -92,7 +93,7 @@ void cSplineSkeleton::FUN_004d65a0()
 {
 	if (m_target && m_spline) {
 		cUnk0x54* body = m_target->m_unk0x54;
-		body->m_unk0x0cBits.m_bit0 = 0;
+		FUN_inline_SetBit0(body, 0);
 		m_unk0x9c |= 0x20;
 	}
 }

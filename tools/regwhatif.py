@@ -12,6 +12,12 @@ usage:
                                                   # skips the two-edit search (run when no single edit gives the target)
   python tools/regwhatif.py --calibrate [N]                         # model check on matched near-tie functions
   python tools/regwhatif.py --batch LIST [--out F]                  # one row per address (first column of LIST)
+  mcn1: on MODEL-CANNOT / CROSS-ROUND rounds the MINCAUSE search runs by default (--no-mincause skips it): every
+  single NON-priority edit (preference +-1, register removed / added at round start or before insertion, benefit,
+  range kept in memory, a new one-register constant range over a range's extent), then pairs, then one edit plus a
+  priority move; prints the edits that replay to the original (classes PREF AVAIL AVAIL0 CONST CONST+ BENEFIT MEM
+  PRI), the candidate source construct per class (FORM ...) and the BF-NORM0 listing detector. Batch rows get a
+  `MINCAUSE ... | classes ... |` column. Census of the 38 rows: notes/workers/mcn1.md.
 
 Needs one finished tools/cmp.sh in the worktree (flags, reccmp.json, exe). One compile of the unit under the
 tiepredict breakpoint logger (unmodified cl.exe / c2.dll, same method as regprio.py / reglog.py), ~5-20 s.
@@ -1064,6 +1070,216 @@ def whatif_apply(s, nb, av0, specs, P):
         hits, len(order), '' if hits < len(order) else ' -> this round would match'))
 
 
+MINCAUSE = [True]    # mcn1: minimal non-priority what-if search on MODEL-CANNOT / CROSS-ROUND rounds
+
+
+class _Ghost(object):
+    """mcn1: a synthetic constant range (CONST+ what-if): one register available, benefit b."""
+    def __init__(self, desc, reg, ben):
+        self.desc, self.ben, self.prefs, self.avail = desc, ben, [], {reg}
+        self.reg, self.pick, self.score, self.popi, self.rescued, self.id = None, None, None, None, False, None
+
+
+def mincause(s, nb, av0, tgt, spill, P, maxpairs=90):
+    """mcn1: the smallest NON-priority edit of the round's inputs that replays to the original's assignment.
+    Edit kinds (class): pref:R+1 / pref:R-1 of any range or ghost (PREF, RL-1 copy partner), a register removed from /
+    added to a popped range's set at round start (AVAIL, BP-1 / RL-2 / byte op / call), ben=0 / +1 / -1 of a constant
+    ghost (CONST: the constant range removed / cheaper, RESERVE-1 / S17 / CONST-GHOST) or of another range (BENEFIT),
+    a new constant range with one register R left, benefit 1, interfering with range J and J's neighbours (CONST+).
+    Singles first; if none, pairs among the singles that move the most ranges to target.
+    -> list of (n_edits, hits, [(class, text)])"""
+    nodes = allnodes(s)
+    pri = {k: s['nodes'][k].pri for k in s['order']}
+    order = segment_order(s, pri)
+    goal = [k for k in s['order'] if tgt.get(k) is not None]
+    ncount = len(goal) + len(spill)
+
+    def score(asg):
+        h = sum(1 for k in goal if asg.get(k) == tgt[k]) + sum(1 for k in spill if asg.get(k) is None)
+        return h
+
+    edits = []
+    keys = list(s['order']) + [k for k in s.get('ghosts', {}) if k not in s['nodes']]
+    for k in keys:
+        n = nodes[k]
+        isc = n.desc.startswith('const')
+        ghost = k not in s['nodes']
+        if not ghost and n.reg is None:
+            continue
+        cur = Counter()
+        for r, c in n.prefs:
+            cur[r] += c
+        for r in TABLE:
+            cls = 'PREF'
+            edits.append((cls, '%s:pref:%s+1' % (n.desc, REG[r]), ('pref', k, r, 1)))
+            if cur[r] > 0:
+                edits.append((cls, '%s:pref:%s-1' % (n.desc, REG[r]), ('pref', k, r, -1)))
+            if r in av0.get(k, set()):
+                edits.append(('CONST' if isc else 'AVAIL', '%s:-%s' % (n.desc, REG[r]), ('av', k, r, -1)))
+            elif r in (n.avail or set(TABLE)):
+                edits.append(('CONST' if isc else 'AVAIL', '%s:+%s' % (n.desc, REG[r]), ('av', k, r, 1)))
+            else:              # lost before the range entered the list: call crossing, earlier round (RL-2), byte op
+                edits.append(('CONST' if isc else 'AVAIL0', '%s:+%s(ins)' % (n.desc, REG[r]), ('av', k, r, 1)))
+        bcls = 'CONST' if isc else 'BENEFIT'
+        if n.ben > 0:
+            edits.append((bcls, '%s:ben=0' % n.desc, ('ben', k, 0)))
+            edits.append((bcls, '%s:ben=%d' % (n.desc, n.ben + 1), ('ben', k, n.ben + 1)))
+            if n.ben > 1:
+                edits.append((bcls, '%s:ben=%d' % (n.desc, n.ben - 1), ('ben', k, n.ben - 1)))
+        elif ghost:
+            edits.append((bcls, '%s:ben=1' % n.desc, ('ben', k, 1)))
+    for j in s['order']:
+        if s['nodes'][j].reg is None:
+            continue
+        # MEM: the range stays in its stack slot (benefit test fails at its pop: ben <= 0, or split away)
+        edits.append(('MEM', '%s:memory' % s['nodes'][j].desc, ('mem', j)))
+        for r in TABLE:
+            edits.append(('CONST+', 'new const {%s} ben 1 over %s' % (REG[r], s['nodes'][j].desc), ('new', j, r)))
+
+    def run(eds):
+        av = {k: set(v) for k, v in av0.items()}
+        nb2 = nb
+        saved = []
+        newk = []
+        for ed in eds:
+            if ed[0] == 'pref':
+                _, k, r, d = ed
+                saved.append((k, 'prefs', nodes[k].prefs))
+                nodes[k].prefs = list(nodes[k].prefs) + [(r, d)]
+            elif ed[0] == 'av':
+                _, k, r, d = ed
+                av.setdefault(k, set())
+                (av[k].add if d > 0 else av[k].discard)(r)
+            elif ed[0] == 'ben':
+                _, k, b = ed
+                saved.append((k, 'ben', nodes[k].ben))
+                nodes[k].ben = b
+            elif ed[0] == 'mem':
+                saved.append((ed[1], 'reg', nodes[ed[1]].reg))
+                saved.append((ed[1], 'rescued', nodes[ed[1]].rescued))
+                nodes[ed[1]].reg, nodes[ed[1]].rescued = None, False
+            elif ed[0] == 'new':
+                _, j, r = ed
+                key = ('mcn1new', j, r, len(newk))
+                g = _Ghost('new const', r, 1)
+                s.setdefault('ghosts', {})[key] = g
+                newk.append(key)
+                if nb2 is nb:
+                    nb2 = defaultdict(set, {a: set(b) for a, b in nb.items()})
+                for x in {j} | set(nb.get(j, ())):
+                    if x in s['nodes']:
+                        nb2[x].add(key)
+                        nb2[key].add(x)
+                av[key] = {r}
+        try:
+            asg, _ = replay(s, nb2, av, order, pri)
+        finally:
+            for k, a, v in reversed(saved):
+                setattr(nodes[k], a, v)
+            for key in newk:
+                del s['ghosts'][key]
+        return asg
+
+    base_h = score(run([]))
+    singles = []
+    for e in edits:
+        asg = run([e[2]])
+        h = score(asg)
+        singles.append((h, e))
+        if goal_ok(s, asg, tgt, spill):
+            pass
+    hits = [(1, h, [(e[0], e[1])]) for h, e in singles if h == ncount and goal_ok(s, run([e[2]]), tgt, spill)]
+    if not hits:
+        top = sorted([x for x in singles if x[0] >= base_h], key=lambda t: -t[0])[:maxpairs]
+        for i in range(len(top)):
+            for j in range(i + 1, len(top)):
+                a, b = top[i][1], top[j][1]
+                if a[2][0] != 'new' and b[2][0] != 'new' and a[2][:2] == b[2][:2] and a[2][0] in ('ben',):
+                    continue
+                asg = run([a[2], b[2]])
+                if goal_ok(s, asg, tgt, spill):
+                    hits.append((2, ncount, [(a[0], a[1]), (b[0], b[1])]))
+    if not hits:       # one non-priority edit plus one range's priority moved (PRI+class)
+        top = sorted([x for x in singles if x[0] >= base_h], key=lambda t: -t[0])[:25]
+        for h0, e in [(base_h, ('PRI', 'none', None))] + top:
+            for k in s['order']:
+                if s['nodes'][k].reg is None:
+                    continue
+                for d in sorted(range(-96, 97), key=abs):
+                    if d == 0:
+                        continue
+                    pri[k] += d
+                    order = segment_order(s, pri)
+                    try:
+                        asg = run([e[2]] if e[2] else [])
+                    finally:
+                        pri[k] -= d
+                    if goal_ok(s, asg, tgt, spill):
+                        hits.append((2, ncount, [('PRI', '%s:pri%+d' % (s['nodes'][k].desc, d))] +
+                                     ([(e[0], e[1])] if e[2] else [])))
+                        break
+                if len(hits) > 12:
+                    break
+            if len(hits) > 12:
+                break
+        order = segment_order(s, pri)
+    best = max([h for h, _ in singles] or [base_h])
+    P('# MINCAUSE (mcn1) round %d: %d ranges with a target, base replay %d at target, best single edit %d; %d edits tried' % (
+        s['r'] + 1, ncount, base_h, best, len(edits)))
+    order_cls = {'PREF': 0, 'CONST': 1, 'AVAIL': 2, 'AVAIL0': 3, 'BENEFIT': 4, 'CONST+': 5, 'MEM': 6, 'PRI': 7}
+    hits.sort(key=lambda t: (t[0], min(order_cls.get(c, 9) for c, _ in t[2])))
+    for n_e, _, eds in hits[:12]:
+        P('   MINCAUSE %s: %s' % ('+'.join(sorted({c for c, _ in eds})), ' & '.join(t for _, t in eds)))
+    if not hits:
+        for h, e in sorted(singles, key=lambda t: -t[0])[:5]:
+            P('   partial (%d/%d) %s: %s' % (h, ncount, e[0], e[1]))
+    return hits, base_h, best, ncount
+
+
+MC_FORMS = {    # mcn1: candidate source constructs per minimal what-if class (census notes/workers/mcn1.md)
+    'AVAIL': 'the original holds an EXTRA value in {R} over the extent of {K}: a load / modify / store through a register '
+             '(BF-NORM0: a bitfield set from `x != 0` / `x ? 1 : 0` that is 0, ilab t24), a named local copy, a call '
+             'result kept, or a constant kept in a register',
+    'CONST+': 'same as AVAIL: a value / constant held in {R} while {K} is live (BF-NORM0, named local, kept result)',
+    'PREF': '{K} is a copy partner of a range in {R} (RL-1); for eax: assigned from a call result / returned; for ecx: '
+            'passed as `this` of a (thiscall) call or a shift count; other: `{K} = v` / `v = {K}` with v in {R}',
+    'MEM': '{K} lives in memory in the original (benefit <= 0 at its pop): re-read the member at each use (no named '
+           'local), fewer references, or a split',
+    'AVAIL0': '{R} was lost before the round of {K}: a call it crosses (eax/ecx/edx: a narrower extent, no call inside) or '
+              'an earlier round commit (RL-2): change the earlier round owner of {R}',
+    'CONST': 'the benefit / set of a constant range / set: spell the constant at full width (S17) or let it fold into the '
+             'instruction (CONST-GHOST, RESERVE-1)',
+    'BENEFIT': 'the benefit of {K} (store / address cost): fewer or more references of {K}',
+    'PRI': 'a priority change of {K} together with the other edit',
+}
+
+
+def mc_forms(hits, ours, orig, P):
+    """mcn1: print the source constructs for the first minimal what-ifs, plus the BF-NORM0 listing detector."""
+    seen = set()
+    for n_e, _, eds in hits[:6]:
+        for cls, txt in eds:
+            m = re.match(r'(?:new const \{(\w+)\} ben 1 over (\S+))|(\S+?):(?:pref:)?[-+]?(\w+)', txt)
+            if not m:
+                continue
+            R, K = (m.group(1), m.group(2)) if m.group(1) else (m.group(4), m.group(3))
+            key = (cls, R, K)
+            if key in seen or cls not in MC_FORMS:
+                continue
+            seen.add(key)
+            P('   FORM %s (%s): %s' % (cls, txt, MC_FORMS[cls].format(R=R, K=K)))
+    bre = re.compile(r'^(and|or) [abcd]l, ', re.I)
+    ob = sum(1 for x, _ in orig if bre.match(x))
+    ub = sum(1 for x, _ in ours if bre.match(x))
+    um = [(x, s) for x, s in ours if re.match(r'^(and|or) DWORD PTR \[', x, re.I)]
+    if ob > ub and um:
+        P('   FORM BF-NORM0 candidate: the original has %d byte-register and/or (load / modify / store), ours %d and '
+          'a memory RMW at line(s) %s: set the bitfield through `x != 0` / `x ? 1 : 0` (an inline setter called with '
+          '0); ilab t24, 0x4d7300' % (ob, ub, ','.join(str(s) for _, s in um[:4])))
+        return True
+    return False
+
+
 def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
     """-> dict with everything; prints the report unless quiet."""
     own = tmp is None
@@ -1259,6 +1475,18 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
         if cross:
             res['verdict'] = 'CROSS-ROUND'
             res['needed'] += ['cross-round %d' % c for c in cross]
+    if MINCAUSE[0] and res['verdict'] in ('MODEL-CANNOT', 'CROSS-ROUND'):
+        hits, bh, best, nc = mincause(s, nb, av0, tgt, spill, P)
+        res['mincause'] = hits
+        if mc_forms(hits, ours, orig, P):
+            res['needed'].append('BF-NORM0 candidate')
+        if hits:
+            n_e, _, eds = hits[0]
+            res['mc'] = '%s: %s' % ('+'.join(sorted({c for c, _ in eds})), ' & '.join(t for _, t in eds))
+            res['mc_all'] = sorted({'+'.join(sorted({c for c, _ in e})) for n2, _, e in hits if n2 == n_e})
+        else:
+            res['mc'] = 'NONE (base %d, best single %d of %d)' % (bh, best, nc)
+            res['mc_all'] = ['NONE']
     # why each wrong one went where it did (score / availability)
     for k in wrong:
         n = nodes[k]
@@ -1292,6 +1520,9 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
     rnd = log['rounds'][s['r']]
     blocks = rnd['blocks']
     named = set(wrong) | {k for _, k, _ in needed[:4]}
+    for _, _, eds in res.get('mincause', [])[:3]:          # mcn1: the ranges a minimal what-if edits
+        for _, txt in eds:
+            named |= {k for k in s['order'] if txt.startswith(nodes[k].desc + ':')}
     for k in s['order']:
         if k not in named:
             continue
@@ -1572,6 +1803,8 @@ def batch(path, out=None):
             open(os.path.join(out + '.d', '0x%x.txt' % a), 'w').write('\n'.join(r.get('out', [])) + '\n')
         line = '| 0x%x | %s | %s | %s | %s |' % (a, os.path.basename(u), r['verdict'], '; '.join(r['needed'])[:200] or '-',
                                                  '; '.join(e['text'][:150] for e in r['edits'][:2]) or '-')
+        if r.get('mc'):
+            line += ' MINCAUSE %s | classes %s |' % (r['mc'][:160], ','.join(r.get('mc_all', [])))
         print(line, flush=True)
         rows.append(line)
     if out:
@@ -1596,10 +1829,12 @@ def main():
     ap.add_argument('--whatif', nargs='+', metavar='SPEC',
                     help="rap2: replay the round with edits, SPEC = DESC:EDIT[;EDIT], EDIT pri=N|pri+N|pri-N|-eax,ecx|"
                          "+eax|pref:ebx+N|ben=N|tie=HEX (e.g. 'k3#327:pri=32' 'k4#2ec:-eax,ecx')")
+    ap.add_argument('--no-mincause', action='store_true', help='mcn1: skip the minimal non-priority what-if search')
     ap.add_argument('--round', type=int, help='rap2: analyse this colouring round (1-based) instead of the first bad one')
     a = ap.parse_args()
     WHATIF.extend(a.whatif or [])
     ROUND_SEL[0] = a.round
+    MINCAUSE[0] = not a.no_mincause
     REFS_BLK.update(a.blk)
     for t in (a.target or '').split(','):
         if '=' in t:
