@@ -585,7 +585,7 @@ void cLegoCar::InitialiseObject()
 	}
 	m_unk0x2a4 = 0.0f;
 	m_unk0x1d4 = (float*) ((char*) params + 0xe4);
-	m_unk0x2c0 = g_unk0x530928 / (float) count;
+	m_unk0x2c0 = 12.0f / (float) count;
 	m_unk0x2a8 = 0.0f;
 	m_unk0x2ac = 0.0f;
 	FUN_inline_At<float>(this, 0x230) = 0.0f;
@@ -2235,7 +2235,3 @@ void cLegoCar::ManageTextureAnimation(int p_enable, cRenderObject* p_model)
 		}
 	}
 }
-
-
-// 0x530928 (not annotated: the 12.0f the original reads from memory; defined after its uses).
-float g_unk0x530928 = 12.0f;

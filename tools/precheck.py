@@ -814,7 +814,8 @@ def check_e(base_sha, cur_json, scope=None, hdr_full=False):
 			print('[WARN] e  quick: a header changed (file-context ties, rule G10, can flip functions in UNTOUCHED units) '
 			      'but base %s has no cached reccmp JSON, so the full regression check could not run. Get it: run the full '
 			      '`tools/precheck.sh` once (builds the base and caches notes/reccmp_cache/%s.json), or merge a newer '
-			      '`integration` whose head is cached. Do not rely on --quick for this branch.' % (base_sha[:10], base_sha[:10]))
+			      '`integration` whose head is cached. Do not rely on --quick for this branch. Without a build: `python tools/g10hdr.py` '
+			      '(~4 min) lists every function whose code the header change alters, with its symbol shift D.' % (base_sha[:10], base_sha[:10]))
 			return
 		if scope is not None:
 			report('e', 'INFO', 'quick: base %s has no cached reccmp JSON (nobody built/landed it yet); regression check skipped - '
