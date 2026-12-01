@@ -1266,6 +1266,28 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
         P('#   %s took %s (score %s); target %s %s' % (
             n.desc, REG.get(n.reg), ' '.join('%s=%d' % (REG[r], sc[r]) for r in TABLE if sc[r]) or 'all 0',
             REG[tgt[k]], 'was available' if n.pick and tgt[k] in n.pick[0] else 'was NOT available (taken by a neighbour)'))
+    # rap2 CONST-GHOST (0x4c6980 84.12 -> 98.28): a constant range of a later round with benefit > 0 whose available
+    # set shrinks to ONE register adds 100 x benefit to that register in every neighbour's pick. When that register is
+    # a wrong range's target, the constant is usually one c2 narrows late (`test byte [x+3],0x80`, `and al,0xfe`):
+    # the original spelled it at full width (S17 `(*(unsigned*) &f & 0x80000000) == 0`), so the byte constant never
+    # existed as a range. Test: --whatif 'const 128:ben=0'.
+    gh = s.get('ghosts', {})
+    for k in wrong:
+        n = nodes[k]
+        t = tgt[k]
+        sc = n.score or [0] * 9
+        for j in c['nb'].get(k, ()):
+            m = gh.get(j)
+            if m is None or j in nodes or not m.desc.startswith('const') or m.ben <= 0:
+                continue
+            avj = set(c['av0'].get(j, ()))
+            if t in avj and avj <= {1, 2, 3, 4} and sc[t] >= 100 * m.ben:   # byte-register constant
+                txt = ('CONST-GHOST: %s (ben %d, available {%s}) puts +%d on %s for %s: spell that constant at full '
+                       'width / drop its byte form; check: --whatif \'%s:ben=0\'' % (
+                           m.desc, m.ben, ' '.join(REG.get(r, str(r)) for r in sorted(c['av0'].get(j, ()))),
+                           100 * m.ben, REG[t], n.desc, m.desc))
+                P(txt)
+                res['needed'].append(txt[:60])
     # CONTRIBUTIONS
     rnd = log['rounds'][s['r']]
     blocks = rnd['blocks']
