@@ -273,9 +273,11 @@ int cWaterSheet::VTable0x18(float p_time)
 			// the first five sites and calls the copy at 0x4f7c90 for the last row.
 			int x;
 			int y;
-			FUN_004f7c90(0, 0, w - 1, 1, m_desc.m_unk0x154 - 1, 1);
-			// bound through the w local (ilsolve reuse, deep10: 65.55 -> 81.54)
-			for (x = 1; x < w - 1; x++) {
+			// The first cell's column is a named local (ilsolve constlocal: 65.55 -> 100 together with the member
+			// bound below; a literal 0, `x = 0` or a local for the row instead: 65.55 / 70.59).
+			int left = 0;
+			FUN_004f7c90(left, 0, w - 1, 1, m_desc.m_unk0x154 - 1, 1);
+			for (x = 1; x < m_desc.m_unk0x150 - 1; x++) {
 				FUN_004f7c90(x, 0, x - 1, x + 1, m_desc.m_unk0x154 - 1, 1);
 			}
 
