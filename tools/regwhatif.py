@@ -172,7 +172,7 @@ def compile_unit(unit, variant=None, tag='rw'):
     finally:
         pass
     if not os.path.exists(log) or not os.path.exists(os.path.join(tmp, 'u.asm')):
-        raise SystemExit('compile failed: %s %s' % (r.stdout[-1500:], r.stderr[-500:]))
+        raise SystemExit('compile failed: %s %s %s' % (r.stdout[-1500:], r.stderr[-500:], tp.log_tail(log)))
     return tmp
 
 
@@ -219,15 +219,37 @@ def fn_match(unit, addr):
     for i, l in enumerate(src):
         if re.search(r'//\s*FUNCTION:\s*LEGORACERS2\s+0x%x\b' % addr, l, re.I):
             for l2 in src[i + 1:i + 5]:
-                m = re.search(r'(?:(\w+)::)?(~?)(\w+)\s*\(', l2)
-                if m and m.group(3) not in ('if', 'while', 'for', 'return'):
-                    cls, dt, name = m.group(1), m.group(2), m.group(3)
-                    if cls and name == cls:
-                        return re.compile(r'^\?%s%s@@' % ('1' if dt else '0', cls)), '%s::%s%s' % (cls, dt, name)
-                    if cls:
-                        return re.compile(r'^\?%s@%s@@' % (name, cls)), '%s::%s' % (cls, name)
-                    return re.compile(r'^(\?%s@@|_%s$|%s$)' % (name, name, name)), name
+                s = tp.signature(l2)
+                if s:
+                    cls, name = s
+                    disp = '%s::%s' % (cls, name) if cls else name
+                    if name.startswith('operator') and name[8:] in tp.OPCODES:
+                        pat = r'^\?\?%s%s' % (tp.OPCODES[name[8:]], re.escape(cls) + '@' if cls else '')
+                    elif cls and name.lstrip('~') == cls:      # constructor ??0cFoo@@ / destructor ??1cFoo@@
+                        pat = r'^\?\?%s%s@' % ('1' if name.startswith('~') else '0', cls)
+                    elif cls:
+                        pat = r'^\?%s@%s@' % (name, cls)
+                    else:
+                        pat = r'^(\?%s@@|_%s$|%s$)' % (name, name, name)
+                    return re.compile(pat), disp
     raise SystemExit('no // FUNCTION: 0x%x in %s' % (addr, unit))
+
+
+def narrow(tmp, filt, unit, addr):
+    """Overloads (two constructors of a class, two methods of one name) all match fn_match's pattern: keep the one
+    whose listing body starts nearest after the annotated function's opening brace."""
+    asm = open(os.path.join(tmp, 'u.asm'), encoding='latin-1').read()
+    hits = [(m.group(1), m.group(2)) for m in re.finditer(r'^(\S+)\s+PROC NEAR.*?$(.*?)^\1\s+ENDP', asm, re.M | re.S)
+            if filt.search(m.group(1))]
+    if len(hits) < 2:
+        return filt
+    base = brace_line(unit, addr)
+
+    def dist(h):
+        m = re.search(r'^\s*;\s*(\d+)\s*:', h[1], re.M)
+        d = int(m.group(1)) - base if m else 1 << 30
+        return d if d >= 0 else (1 << 29) - d
+    return re.compile('^' + re.escape(min(hits, key=dist)[0][:90]))      # the logger truncates long names
 
 
 def parse_log(tmp, filt):
@@ -1282,6 +1304,7 @@ def mc_forms(hits, ours, orig, P):
 
 def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
     """-> dict with everything; prints the report unless quiet."""
+    unit = tp.resolve_unit(unit)[0]
     own = tmp is None
     if tmp is None:
         tmp = compile_unit(unit, variant)
@@ -1290,6 +1313,7 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
     out = []
     P = out.append
     try:
+        filt = narrow(tmp, filt, unit, addr)
         log = parse_log(tmp, filt)
         segs = build_rounds(log)
         ours = parse_ours(our_body(tmp, filt))
@@ -1850,7 +1874,7 @@ def main():
     if not a.fn:
         ap.error('--fn required')
     addr = int(a.fn, 16)
-    unit = a.unit or unit_of(addr)
+    unit = tp.resolve_unit(a.unit)[0] if a.unit else unit_of(addr)
     res = analyse(unit, addr, variant=tuple(a.variant) if a.variant else None, verbose=a.v)
     if a.tryspec:
         try_variants(unit, addr, a.tryspec, res)

@@ -134,6 +134,46 @@ def flags():
     return fl + inc
 
 
+# A function name in a source signature: [Class::]name / ~name / operatorX, followed by "(".
+SIG_RE = re.compile(r'(?:\b(\w+)\s*::\s*)?(\boperator\s*(?:\(\)|\[\]|(?:new|delete)\b|[-+*/%^&|~!=<>,]+)|~?\b\w+)\s*\(')
+# VC6 decorated-name codes of the operators ("??4cFoo@@..." is cFoo::operator=).
+OPCODES = {'new': '2', 'delete': '3', '=': '4', '>>': '5', '<<': '6', '!': '7', '==': '8', '!=': '9', '[]': 'A',
+           '->': 'C', '*': 'D', '++': 'E', '--': 'F', '-': 'G', '+': 'H', '&': 'I', '->*': 'J', '/': 'K', '%': 'L',
+           '<': 'M', '<=': 'N', '>': 'O', '>=': 'P', ',': 'Q', '()': 'R', '~': 'S', '^': 'T', '|': 'U', '&&': 'V',
+           '||': 'W', '*=': 'X', '+=': 'Y', '-=': 'Z', '/=': '_0', '%=': '_1', '>>=': '_2', '<<=': '_3', '&=': '_4',
+           '|=': '_5', '^=': '_6'}
+
+
+def signature(line):
+    """-> (cls or None, name) of the function defined on this source line, or None. Operators come back as
+    'operator=' etc. (no blank)."""
+    for m in SIG_RE.finditer(line.split('//')[0]):
+        name = re.sub(r'\s+', '', m.group(2))
+        if name not in ('if', 'while', 'for', 'return', '__declspec'):
+            return m.group(1), name
+    return None
+
+
+def resolve_unit(unit):
+    """Accepts src/x.cpp, x.cpp or x (from any directory), optionally with ":0xADDR" appended.
+    -> (absolute path, address string or None); exits with a clear message when there is no such file (a bare name used
+    to reach cl.exe and come back as an unexplained "compile failed under the logger")."""
+    m = re.match(r'^(.*):(0x[0-9a-fA-F]+)$', unit)
+    unit, addr = (m.group(1), m.group(2)) if m else (unit, None)
+    for p in (unit, os.path.join(ROOT, unit), os.path.join(ROOT, 'src', unit), os.path.join(ROOT, 'src', unit + '.cpp')):
+        if os.path.isfile(p):
+            return os.path.abspath(p), addr
+    sys.exit('no such unit: %s (looked in . , %s and its src/)' % (unit, ROOT))
+
+
+def log_tail(log, n=1500):
+    """The compiler's output under the debugger goes to the DBG_OUT log, not to stdout: its non-breakpoint lines."""
+    if not os.path.exists(log):
+        return '(no log)'
+    with open(log, encoding='latin-1') as f:
+        return ''.join(l for l in f if not l.startswith('BP '))[-n:]
+
+
 def fn_filter(unit, fn):
     if not fn:
         return None
@@ -142,11 +182,9 @@ def fn_filter(unit, fn):
         for i, l in enumerate(src):
             if re.search(r'//\s*FUNCTION:\s*LEGORACERS2\s+%s\b' % fn, l, re.I):
                 for l2 in src[i + 1:i + 4]:
-                    m = re.search(r'(~?\w+)\s*\(', l2)
-                    if m:
-                        name = m.group(1)
-                        cls = re.search(r'(\w+)::' + re.escape(name), l2)
-                        return (name, cls.group(1) if cls else None)
+                    s = signature(l2)
+                    if s:
+                        return (s[1], s[0])
         sys.exit('no // FUNCTION: %s in %s' % (fn, unit))
     return (fn, None)
 
@@ -155,6 +193,9 @@ def fn_match(filt, cur):
     """does the decorated (or plain) function name `cur` name the function of fn_filter's (name, cls)? Exact on the
     decorated form: `?Initialise@cWorldRain@@` must not select `?InitialiseObject@cWorldRainManager@@`."""
     name, cls = filt
+    if name.startswith('operator') and name[8:] in OPCODES:
+        pre = '??' + OPCODES[name[8:]]
+        return cur.startswith(pre) and (not cls or cls in cur[len(pre):].split('@@')[0].split('@'))
     if cur.startswith('??0') or cur.startswith('??1'):     # (scb1) constructor / destructor: ??0cFoo@@ / ??1cFoo@@
         parts = cur[3:].split('@@')[0].split('@')
         want = parts[0] if cur[2] == '0' else '~' + parts[0]
