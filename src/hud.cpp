@@ -879,24 +879,28 @@ int cHUD::VTable0x18(float p_time)
 	switch (m_unk0x58) {
 	case 0: {
 		cRaceManager* race = g_unk0x554474;
-		if (g_unk0x554450 == 4) {
-			if (race->m_state == 1) {
-				if (race->m_unk0x6c->m_state <= 2) {
-					goto finish;
-				}
-			}
-			else if (race->m_state != 2) {
-				goto finish;
+		int show = 0;
+		if (g_unk0x554450 != 4) {
+			show = 1;
+		}
+		else if (race->m_state == 1) {
+			if (race->m_unk0x6c->m_state > 2) {
+				show = 1;
 			}
 		}
-		m_unk0x5c = 0;
-		if (race != 0 && race->m_unk0x60 != 0) {
-			m_unk0x58 = 6;
+		else if (race->m_state == 2) {
+			show = 1;
+		}
+		if (show) {
+			m_unk0x5c = 0;
+			if (race != 0 && race->m_unk0x60 != 0) {
+				m_unk0x58 = 6;
+			}
+			else {
+				m_unk0x58 = 1;
+			}
 			SetUpHUD();
-			goto finish;
 		}
-		m_unk0x58 = 1;
-		SetUpHUD();
 		goto finish;
 	}
 	case 1:
