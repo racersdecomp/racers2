@@ -749,6 +749,22 @@ CATALOGUE = [
     ('struct', 0, 'k3 k4 k5', 'if / else against a branch-free ternary (constant arms), if + if against if / else '
      'if, early return against fall-through', 'no reference changes, but blocks appear or go: N_b and the '
      'live-through penalty of EVERY range move (measured +-3 .. +-30)', False),
+    # rpw1 (2026-12-01, measured on 0x4c46e0; notes/workers/rpw1.md): what a "distinct value" is = a candidate
+    # range: user variable, multi-reference temporary (cross-block CSE, forwarded value, derived pointer IV),
+    # constant pseudo-variable (immediate of add / and / cmp / push / a zero store; not inc, lea, mov reg,imm).
+    ('val', -1, 'k3 k4 k5', 'TM1: write the last statement of the block (v++ / v += c) in BOTH arms of the if in front of '
+     'it (cross-jumped back after allocation); only for a v without a derived induction variable',
+     'N_b of the join block -2 (v and its constant leave it); the merged statement is emitted FIRST in the tail',
+     False),
+    ('val', -1, 'k3 k4 k5', 're-read the expression in the test instead of the value just stored '
+     '(*p = e; if (e == 0) against if (*p == 0))', 'N_b -1 (no forwarded temporary range)', False),
+    ('val', 1, 'k3 k4 k5', 'an explicit guard if (a <= b) in front of a for (refs of a, b in the guard block), a '
+     'second use of a loaded member in ANOTHER block (cross-block CSE range), an immediate operand of add / and / '
+     'cmp / push', 'N_b +1 in each block that uses the new range', False),
+    ('none', 0, 'k3 k4 k5', 'NO EFFECT (rpw1): for / guard + do-while / while spelling of an inner loop; '
+     'initialiser against a later assignment; bit-field against & 1; assignment inside the if; goto into an arm; '
+     'a dead store in an arm; a named local for a value that is already forwarded; (float) i (fild is no '
+     'reference of i)', 'no count, priority or code change', True),
 ]
 
 
