@@ -316,7 +316,9 @@ void cAIController::FUN_00453a60(float p_time)
 
 	Matrix* matrix = m_car->GetMatrix();
 	Vector fwd;
-	fwd.FUN_inline_Set(matrix->m_m[0][2], matrix->m_m[1][2], matrix->m_m[2][2]);
+	fwd.m_x = matrix->FUN_inline_Get(2);
+	fwd.m_y = matrix->FUN_inline_Get(5);
+	fwd.m_z = matrix->FUN_inline_Get(8);
 	fwd.m_y = 0.0f;
 	target.m_y = 0.0f;
 	if (FUN_inline_AILenXZ(target) < 0.001f) {
@@ -339,7 +341,9 @@ void cAIController::FUN_00453a60(float p_time)
 
 	float steer = (float) sqrt(1.0f - dot);
 	matrix = m_car->GetMatrix();
-	fwd.FUN_inline_Set(matrix->m_m[0][0], matrix->m_m[1][0], matrix->m_m[2][0]);
+	fwd.m_x = matrix->FUN_inline_Get(0);
+	fwd.m_y = matrix->FUN_inline_Get(3);
+	fwd.m_z = matrix->FUN_inline_Get(6);
 	fwd.m_y = 0.0f;
 	if (FUN_inline_AILenXZ(fwd) < 0.001f) {
 		fwd = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);

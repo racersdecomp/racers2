@@ -202,7 +202,9 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	}
 
 	m = m_unk0x58->m_body.VTable0x18();
-	heading.FUN_inline_Set(m->m_m[0][2], m->m_m[1][2], m->m_m[2][2]);
+	heading.m_x = m->FUN_inline_Get(2);
+	heading.m_y = m->FUN_inline_Get(5);
+	heading.m_z = m->FUN_inline_Get(8);
 	heading.m_y = 0.0f;
 	target.m_y = 0.0f;
 	if (FUN_inline_BonusLenXZ(target) < 0.001f) {
@@ -223,7 +225,9 @@ void cBonusAIObject::DecideWhereToGo(float p_time)
 	steer = (float) (acos(steer) / ((c_pi * 0.0055555557f) * g_unk0x531938));
 
 	m = m_unk0x58->m_body.VTable0x18();
-	heading.FUN_inline_Set(m->m_m[0][0], m->m_m[1][0], m->m_m[2][0]);
+	heading.m_x = m->FUN_inline_Get(0);
+	heading.m_y = m->FUN_inline_Get(3);
+	heading.m_z = m->FUN_inline_Get(6);
 	heading.m_y = 0.0f;
 	if (FUN_inline_BonusLenXZ(heading) < 0.001f) {
 		heading = FUN_inline_Vec3(1.0f, 0.0f, 0.0f);
