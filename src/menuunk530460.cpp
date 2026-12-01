@@ -142,14 +142,11 @@ void cLobbyDetailsDisplay::Begin(int p_id, const sVec2* p_pos, int p_state)
 		centre.m_y = spriteSize.m_y * 0.5f + centre.m_y;
 		m_sprite->SetPosition(&centre);
 
-		i = 2;
-		do {
-			centre = *(sVec2*) &(*text)->m_desc.m_x;
+		for (int j = 8; j < 10; j++) {
+			centre = *(sVec2*) &m_texts[j]->m_desc.m_x;
 			centre.m_x = x;
-			(*text)->SetPosition(&centre, -1);
-			text++;
-			i--;
-		} while (i);
+			m_texts[j]->SetPosition(&centre, -1);
+		}
 		break;
 	}
 	case 1:
