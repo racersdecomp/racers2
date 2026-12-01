@@ -1793,7 +1793,9 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		v[2].m_x = (-a - d) + screen.m_x;
 		v[2].m_y = (c - b) + screen.m_y;
 		v[3].m_x = (a - d) + screen.m_x;
-		v[3].m_y = (c + b) + screen.m_y;
+		// match-only (ng11, ilsolve E-reread): sn * halfW spelled again instead of `b` gives sn the extra IL
+		// reference the original's slot packing needs (ng3/x87f `sn+1`); 89.36 -> 90.38
+		v[3].m_y = (c + sn * halfW) + screen.m_y;
 	}
 	float rhw = 1.0f / screen.m_z;
 	DWORD colour = p_item->m_colour;
