@@ -179,7 +179,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 		pc->m_z *= k;
 		Vector n;
 		n.FUN_inline_Cross(b, c);
-		float nlen = (float) sqrt((n.m_y * n.m_y + n.m_z * n.m_z) + n.m_x * n.m_x);
+		float nlen = (float) sqrt(n.m_x * n.m_x + n.m_y * n.m_y + n.m_z * n.m_z);
 		if (nlen != 0.0f) {
 			n *= 1.0f / nlen;
 			m_unk0x2b8 = n;
@@ -197,7 +197,7 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 		SetRot(&q);
 	}
 
-	m_unk0x2f8 = m_unk0x2f8 - g_unk0x5790d4;
+	m_unk0x2f8 -= g_unk0x5790d4;
 	if (m_unk0x2f8 < 0.0f) {
 		m_unk0x2f8 = 0;
 	}
