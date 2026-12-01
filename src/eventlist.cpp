@@ -153,11 +153,11 @@ int cEventList::GetActor()
 	int count = m_actorCount;
 
 	if (0 < count) {
-		int* p = &m_actors->m_mode;
+		int* mode = &m_actors->m_mode;
 		do {
-			if (*p != id) {
+			if (*mode != id) {
 				i++;
-				p += sizeof(cScriptActor) / 4;
+				mode += sizeof(cScriptActor) / 4;
 			}
 			else {
 				return i;
@@ -169,17 +169,17 @@ int cEventList::GetActor()
 }
 
 // FUNCTION: LEGORACERS2 0x47d0b0
-float cEventList::GetNextEventTime(float p_time, int p_a)
+float cEventList::GetNextEventTime(float p_time, int p_type)
 {
 	int i = 0;
 	int count = m_numEvents;
-	int* ev;
+	int* event;
 
 	if (0 < count) {
-		cEvent** p = m_events;
-		for (; i < count; i++, p++) {
-			ev = (int*) *p;
-			if (ev[1] == p_a && *(float*) &ev[2] > p_time) {
+		cEvent** slot = m_events;
+		for (; i < count; i++, slot++) {
+			event = (int*) *slot;
+			if (event[1] == p_type && *(float*) &event[2] > p_time) {
 				goto found;
 			}
 		}
@@ -188,7 +188,7 @@ float cEventList::GetNextEventTime(float p_time, int p_a)
 	return m_endTime;
 
 found:
-	return *(float*) &ev[2];
+	return *(float*) &event[2];
 }
 
 // FUNCTION: LEGORACERS2 0x47d100
@@ -292,18 +292,18 @@ void cEventList::FUN_0047d420()
 		switch (ValueForKey(1)) {
 		case 6: {
 			desc.m_unk0x08 = GetValue(3);
-			int a = (int) GetObject(0);
-			if (!a) {
-				a = GetActor();
+			int firstActor = (int) GetObject(0);
+			if (!firstActor) {
+				firstActor = GetActor();
 			}
-			desc.m_unk0x14 = a;
+			desc.m_unk0x14 = firstActor;
 
 			if (desc.m_unk0x08 != 4) {
-				int b = (int) GetObject(0);
-				if (!b) {
-					b = GetActor();
+				int secondActor = (int) GetObject(0);
+				if (!secondActor) {
+					secondActor = GetActor();
 				}
-				desc.m_unk0x18 = b;
+				desc.m_unk0x18 = secondActor;
 			}
 			break;
 		}
@@ -358,13 +358,13 @@ void cEventList::KeywordGlobal()
 		case 9: {
 			m_unk0x9e8 = 1;
 			m_unk0x9d4 = (sCutscenePlaced*) GetObject(1);
-			Matrix m;
-			m.FUN_004a4d30(&m_unk0x9d4->m_rot);
-			float x = m.m_m[0][2];
+			Matrix matrix;
+			matrix.FUN_004a4d30(&m_unk0x9d4->m_rot);
+			float x = matrix.m_m[0][2];
 			m_unk0x9d8.m_x = x;
-			float y = m.m_m[1][2];
+			float y = matrix.m_m[1][2];
 			m_unk0x9d8.m_y = y;
-			float z = m.m_m[2][2];
+			float z = matrix.m_m[2][2];
 			m_unk0x9d8.m_z = z;
 			break;
 		}

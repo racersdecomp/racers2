@@ -17,11 +17,11 @@ static inline void FUN_inline_SphereAddScaled(Vector& p_out, const Vector& p_v, 
 // FUNCTION: LEGORACERS2 0x509600
 int scSphere::Intersect(const scSphere* p_other)
 {
-	float d = m_centre.m_x - p_other->m_centre.m_x;
+	float delta = m_centre.m_x - p_other->m_centre.m_x;
 	float dy = m_centre.m_y - p_other->m_centre.m_y;
-	float distSq = d * d + dy * dy;
-	d = m_centre.m_z - p_other->m_centre.m_z;
-	distSq = d * d + distSq;
+	float distSq = delta * delta + dy * dy;
+	delta = m_centre.m_z - p_other->m_centre.m_z;
+	distSq = delta * delta + distSq;
 	float sum = p_other->m_radius + m_radius;
 
 	if (sum * sum < distSq) {
@@ -45,9 +45,9 @@ int scSphere::Intersect(const scSphere* p_other)
 	contact->m_unk0x00 = m_centre;
 	FUN_inline_SphereAddScaled(contact->m_unk0x00, contact->m_unk0x18, -m_radius);
 
-	scCollisionManager* b = pCollisionManager;
-	if (b->m_count < 0xff) {
-		b->m_count++;
+	scCollisionManager* manager = pCollisionManager;
+	if (manager->m_count < 0xff) {
+		manager->m_count++;
 	}
 
 	return 1;
@@ -94,10 +94,10 @@ int scSphere::RayIntersect(const Vector* p_origin, const Vector* p_dir, sContact
 // FUNCTION: LEGORACERS2 0x509920
 float scSphere::FUN_00509920(const Vector* p_origin, const Vector* p_dir)
 {
-	Vector d = m_centre;
-	float dx = d.m_x - p_origin->m_x;
-	float dy = d.m_y - p_origin->m_y;
-	float dz = d.m_z - p_origin->m_z;
+	Vector centre = m_centre;
+	float dx = centre.m_x - p_origin->m_x;
+	float dy = centre.m_y - p_origin->m_y;
+	float dz = centre.m_z - p_origin->m_z;
 	float a = (p_dir->m_z * p_dir->m_z) + (p_dir->m_y * p_dir->m_y) + (p_dir->m_x * p_dir->m_x);
 	float b = ((dz * p_dir->m_z) + (dx * p_dir->m_x)) + (dy * p_dir->m_y);
 	b = b + b;
@@ -108,22 +108,22 @@ float scSphere::FUN_00509920(const Vector* p_origin, const Vector* p_dir)
 	}
 
 	float root = (float)sqrt(disc);
-	float t0 = (-b - root) / (a + a);
-	float t1 = (root - b) / (a + a);
+	float nearHit = (-b - root) / (a + a);
+	float farHit = (root - b) / (a + a);
 
-	if (t0 < 0.0f) {
-		t0 = 0.0f;
+	if (nearHit < 0.0f) {
+		nearHit = 0.0f;
 	}
 
-	if (t1 < 0.0f) {
-		t1 = 0.0f;
+	if (farHit < 0.0f) {
+		farHit = 0.0f;
 	}
 
-	if (t1 >= t0) {
-		t1 = t0;
+	if (farHit >= nearHit) {
+		farHit = nearHit;
 	}
 
-	return t1;
+	return farHit;
 }
 // FUNCTION: LEGORACERS2 0x509a40
 void scSphere::Transform(const cUnk0x4f50e0* p_placement)

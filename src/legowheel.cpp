@@ -695,15 +695,15 @@ void cLegoWheel::MoveTheWheel(float p_compression, float p_torque)
 
 	m_unk0x264 = (p_compression - m_unk0x264) * 0.125f + m_unk0x264;
 	float offset = -(m_unk0x264 - m_unk0x21c);
-	Vector v = m_unk0x204;
-	v *= offset;
-	v += m_unk0x268;
-	m_unk0x7c = v;
+	Vector axis = m_unk0x204;
+	axis *= offset;
+	axis += m_unk0x268;
+	m_unk0x7c = axis;
 
 	// Rolling rotation about the wheel's local x axis (the axle): (sin, 0, 0, cos).
-	v.FUN_inline_Set((float) sin(angle * 0.5f), 0.0f, 0.0f);
+	axis.FUN_inline_Set((float) sin(angle * 0.5f), 0.0f, 0.0f);
 	Quaternion spinQuat;
-	*(Vector*) &spinQuat = v;
+	*(Vector*) &spinQuat = axis;
 	spinQuat.m_w = (float) cos(angle * 0.5f);
 
 	Quaternion orientation;

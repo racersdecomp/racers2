@@ -275,20 +275,20 @@ void cCarAIObject::VTable0x50()
 void cCarAIObject::VTable0x5c()
 {
 	float base = RS_PowerWindowTime + RS_PowerWindowTime;
-	cRandom* r = GetRandomWrapper();
-	float roll = FUN_inline_RandFloat(r);
+	cRandom* random = GetRandomWrapper();
+	float roll = FUN_inline_RandFloat(random);
 	if (roll < m_unk0x24c) {
-		cRandom* r2 = GetRandomWrapper();
-		float g;
-		if (r2->m_unk0x48 == 0) {
-			g = -1.0f;
+		cRandom* random2 = GetRandomWrapper();
+		float jitter;
+		if (random2->m_unk0x48 == 0) {
+			jitter = -1.0f;
 		}
 		else {
 			// `* 2.0f` (emitted as fadd st,st) rather than `g + g`: one arithmetic node less, which sets
 			// the RNG imul operand tie (matching_rules X15).
-			g = FUN_inline_RandFloatB(r2) * 2.0f - 1.0f;
+			jitter = FUN_inline_RandFloatB(random2) * 2.0f - 1.0f;
 		}
-		m_unk0x2c0 = RS_PowerStepTime * g + base;
+		m_unk0x2c0 = RS_PowerStepTime * jitter + base;
 		m_unk0x320 = k_unk0x53208c;
 		return;
 	}
@@ -1150,12 +1150,12 @@ int cCarAIObject::DoCheckpointInteraction()
 	{ float t = matrix->m_m[0][1]; up.m_x = t; }
 	{ float t = matrix->m_m[1][1]; up.m_y = t; }
 	{ float t = matrix->m_m[2][1]; up.m_z = t; }
-	Vector d = *m_unk0x284->VTable0x14();
+	Vector toTarget = *m_unk0x284->VTable0x14();
 	Vector* position = m_unk0x58->m_body.VTable0x14();
-	d.m_x = d.m_x - position->m_x;
-	d.m_y = d.m_y - position->m_y;
-	d.m_z = d.m_z - position->m_z;
-	if (FindQuadrant(&right, &d, &up) == 0) {
+	toTarget.m_x = toTarget.m_x - position->m_x;
+	toTarget.m_y = toTarget.m_y - position->m_y;
+	toTarget.m_z = toTarget.m_z - position->m_z;
+	if (FindQuadrant(&right, &toTarget, &up) == 0) {
 		matrix = m_unk0x284->VTable0x18();
 		Vector right2;
 		{ float t = matrix->m_m[0][2]; right2.m_x = t; }
@@ -1171,14 +1171,14 @@ int cCarAIObject::DoCheckpointInteraction()
 			right2.m_z = -right2.m_z;
 		}
 		Vector back;
-		back.m_x = -d.m_x;
-		back.m_y = -d.m_y;
-		back.m_z = -d.m_z;
+		back.m_x = -toTarget.m_x;
+		back.m_y = -toTarget.m_y;
+		back.m_z = -toTarget.m_z;
 		if (FindQuadrant(&right2, &back, &up) == 0) {
 			Vector other = *m_unk0x284->VTable0x14();
-			float r = ((sCarAIShapeRadius*) AT(void*, m_unk0x284->m_unk0x04->m_unk0x48, 8))->m_radius;
-			r = ApproxCollisionPredict(&other, r);
-			if (r <= 1.0f && r < 0.8f) {
+			float distance = ((sCarAIShapeRadius*) AT(void*, m_unk0x284->m_unk0x04->m_unk0x48, 8))->m_radius;
+			distance = ApproxCollisionPredict(&other, distance);
+			if (distance <= 1.0f && distance < 0.8f) {
 				return 0;
 			}
 			result = 1;

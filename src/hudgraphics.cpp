@@ -679,9 +679,9 @@ void cOverlayTextureManager::FUN_00435a30(unsigned int p_idx)
 {
 	sFileName name;
 	FUN_00435970(name.m_name, p_idx);
-	int t = p_idx & 3;
-	unsigned char x = (t & 1) * 0x80;
-	unsigned char y = ((t >> 1) & 1) * 0x80;
+	int quadrant = p_idx & 3;
+	unsigned char x = (quadrant & 1) * 0x80;
+	unsigned char y = ((quadrant >> 1) & 1) * 0x80;
 	TextureInfo[p_idx].m_tex = g_renderer->LoadTexture(name.m_name, 0, -1, 1, 1);
 	TextureInfo[p_idx].m_uv[0].m_x = ((float) x + 0.49f) * (1.0f / 256.0f);
 	TextureInfo[p_idx].m_uv[0].m_y = 1.0f - ((float) y + 0.49f) * (1.0f / 256.0f);

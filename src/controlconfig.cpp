@@ -454,13 +454,13 @@ cControllerConfig::cControllerConfig()
 }
 
 // FUNCTION: LEGORACERS2 0x4157f0
-void cControllerConfig::VTable0x04(cFont* p_a)
+void cControllerConfig::VTable0x04(cFont* p_font)
 {
-	m_font = p_a;
+	m_font = p_font;
 	m_list1 = new cHudChoiceList;
-	m_list1->VTable0x04(p_a);
+	m_list1->VTable0x04(p_font);
 	m_list2 = new cHudChoiceList;
-	m_list2->VTable0x04(p_a);
+	m_list2->VTable0x04(p_font);
 }
 
 // FUNCTION: LEGORACERS2 0x4158b0
@@ -827,29 +827,29 @@ int cControllerConfig::VTable0x10(int* p_out, sEdgeControlData* p_input)
 }
 
 // FUNCTION: LEGORACERS2 0x416090
-void cControllerConfig::VTable0x14(const sVec2* p_a, const sVec2* p_b)
+void cControllerConfig::VTable0x14(const sVec2* p_min, const sVec2* p_max)
 {
-	cMenuItem::VTable0x14(p_a, p_b);
+	cMenuItem::VTable0x14(p_min, p_max);
 	cTextString** text = m_texts;
 	for (int i = 0; i < 15; i++, text++) {
 		if (*text != 0) {
-			(*text)->SetClipWindow((sVec2*) p_a, (sVec2*) p_b);
+			(*text)->SetClipWindow((sVec2*) p_min, (sVec2*) p_max);
 		}
 	}
 
 	cTextString** bind = m_binds;
 	for (int j = 0; j < 11; j++, bind++) {
 		if (*bind != 0) {
-			(*bind)->SetClipWindow((sVec2*) p_a, (sVec2*) p_b);
+			(*bind)->SetClipWindow((sVec2*) p_min, (sVec2*) p_max);
 		}
 	}
 
 	if (m_list1 != 0 && m_list1->m_active != 0) {
-		m_list1->VTable0x14(p_a, p_b);
+		m_list1->VTable0x14(p_min, p_max);
 	}
 
 	if (m_list2 != 0 && m_list2->m_active != 0) {
-		m_list2->VTable0x14(p_a, p_b);
+		m_list2->VTable0x14(p_min, p_max);
 	}
 }
 
@@ -901,8 +901,8 @@ void cControllerConfig::SetUpOptions()
 	int ids[3];
 	int count = 0;
 	int selected = 0;
-	for (int k = 0; k < 3; k++) {
-		switch (k) {
+	for (int list = 0; list < 3; list++) {
+		switch (list) {
 		case 0:
 			if (m_other->m_mode != tJoystick || m_other->m_device != 0) {
 				if (m_config.m_mode == tJoystick && m_config.m_device == 0) {
@@ -1111,9 +1111,9 @@ float cControllerConfig::GetMaxOptionStringWidth()
 			text->FUN_004b3d00("1", 1);
 		}
 
-		float w = text->m_width;
-		if (w > width) {
-			width = w;
+		float itemWidth = text->m_width;
+		if (itemWidth > width) {
+			width = itemWidth;
 		}
 	}
 
@@ -1130,9 +1130,9 @@ float cControllerConfig::GetMaxButtonStringWidth()
 		wchar_t* text = FUN_inline_KeyName(&JoypadLookupTable[i], i, m_config.m_mode);
 		if (*text != 0) {
 			measure->FUN_004b3980(text, 0xc, 0);
-			float w = measure->m_width;
-			if (w > widest) {
-				widest = w;
+			float textWidth = measure->m_width;
+			if (textWidth > widest) {
+				widest = textWidth;
 			}
 		}
 	}
@@ -1143,9 +1143,9 @@ float cControllerConfig::GetMaxButtonStringWidth()
 			wchar_t* text = FUN_inline_KeyName(&keys[i], i, 0);
 			if (*text != 0) {
 				measure->FUN_004b3980(text, 8, 0);
-				float w = measure->m_width;
-				if (w > widest) {
-					widest = w;
+				float textWidth = measure->m_width;
+				if (textWidth > widest) {
+					widest = textWidth;
 				}
 			}
 		}
@@ -1155,9 +1155,9 @@ float cControllerConfig::GetMaxButtonStringWidth()
 		wchar_t* text = FUN_inline_KeyName(&g_axisLookupNames[i], i, 0);
 		if (*text != 0) {
 			measure->FUN_004b3980(text, 0xc, 0);
-			float w = measure->m_width;
-			if (w > widest) {
-				widest = w;
+			float textWidth = measure->m_width;
+			if (textWidth > widest) {
+				widest = textWidth;
 			}
 		}
 	}
@@ -1169,14 +1169,14 @@ float cControllerConfig::GetMaxButtonStringWidth()
 			measure->FUN_004b3d00("1", 1);
 		}
 
-		float w = measure->m_width;
-		if (w > m_unk0x184) {
-			m_unk0x184 = w;
+		float textWidth = measure->m_width;
+		if (textWidth > m_unk0x184) {
+			m_unk0x184 = textWidth;
 		}
 
-		w = (0.06f * g_unk0x52fa80) + (0.06f * g_unk0x52fa80) + w;
-		if (w > widest) {
-			widest = w;
+		textWidth = (0.06f * g_unk0x52fa80) + (0.06f * g_unk0x52fa80) + textWidth;
+		if (textWidth > widest) {
+			widest = textWidth;
 		}
 	}
 

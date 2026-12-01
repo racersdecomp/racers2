@@ -273,17 +273,17 @@ void cWeaponCorkScrew::VTable0x58(int p_owner)
 	FUN_004b9830((cCollisionObject*) cMobilePhysics::m_unk0x08);
 	FUN_004b9830((cCollisionObject*) m_unk0x1f4->cMobilePhysics::m_unk0x08);
 	FUN_004b9830((cCollisionObject*) m_unk0x208->cMobilePhysics::m_unk0x08);
-	sCorkColour c;
-	c.m_r = 0xff;
-	c.m_g = 0xff;
-	c.m_b = 0x80;
-	c.m_a = 0x80;
-	m_unk0x1fc = c;
-	c.m_r = 0xff;
-	c.m_g = 0xff;
-	c.m_b = 0x10;
-	c.m_a = 0x80;
-	m_unk0x200 = c;
+	sCorkColour colour;
+	colour.m_r = 0xff;
+	colour.m_g = 0xff;
+	colour.m_b = 0x80;
+	colour.m_a = 0x80;
+	m_unk0x1fc = colour;
+	colour.m_r = 0xff;
+	colour.m_g = 0xff;
+	colour.m_b = 0x10;
+	colour.m_a = 0x80;
+	m_unk0x200 = colour;
 	m_unk0x1a0 = 0;
 }
 
@@ -642,52 +642,52 @@ void cWeaponCorkScrew::FUN_00485270()
 void cWeaponCorkScrew::UpdateEngineEffect()
 {
 	Matrix mat = *CS_BODY.GetMatrix();
-	int r = rand();
+	int random = rand();
 	float half = 0.75f;
 	float depth = g_unk0x533728;
-	float step = (float) ((r & 0x1f) + 0x10) * 0.00390625f;
+	float step = (float) ((random & 0x1f) + 0x10) * 0.00390625f;
 	sCorkQuad* quad = m_unk0x22c;
 
 	for (int i = 8; i != 0; i--) {
-		Vector v;
+		Vector corner;
 
 		quad->m_texture = m_unk0x218[m_unk0x228 >> 1];
 
-		v.m_x = -half;
-		v.m_y = half;
-		v.m_z = depth;
-		v.FUN_004a4e00(mat);
-		v.m_x = v.m_x + m_pos.m_x;
-		v.m_y = v.m_y + m_pos.m_y;
-		v.m_z = v.m_z + m_pos.m_z;
-		quad->m_verts[0].m_unk0x00 = v;
+		corner.m_x = -half;
+		corner.m_y = half;
+		corner.m_z = depth;
+		corner.FUN_004a4e00(mat);
+		corner.m_x = corner.m_x + m_pos.m_x;
+		corner.m_y = corner.m_y + m_pos.m_y;
+		corner.m_z = corner.m_z + m_pos.m_z;
+		quad->m_verts[0].m_unk0x00 = corner;
 
-		v.m_x = half;
-		v.m_y = half;
-		v.m_z = depth;
-		v.FUN_004a4e00(mat);
-		v.m_x = v.m_x + m_pos.m_x;
-		v.m_y = v.m_y + m_pos.m_y;
-		v.m_z = v.m_z + m_pos.m_z;
-		quad->m_verts[1].m_unk0x00 = v;
+		corner.m_x = half;
+		corner.m_y = half;
+		corner.m_z = depth;
+		corner.FUN_004a4e00(mat);
+		corner.m_x = corner.m_x + m_pos.m_x;
+		corner.m_y = corner.m_y + m_pos.m_y;
+		corner.m_z = corner.m_z + m_pos.m_z;
+		quad->m_verts[1].m_unk0x00 = corner;
 
-		v.m_x = -half;
-		v.m_y = -half;
-		v.m_z = depth;
-		v.FUN_004a4e00(mat);
-		v.m_x = v.m_x + m_pos.m_x;
-		v.m_y = v.m_y + m_pos.m_y;
-		v.m_z = v.m_z + m_pos.m_z;
-		quad->m_verts[2].m_unk0x00 = v;
+		corner.m_x = -half;
+		corner.m_y = -half;
+		corner.m_z = depth;
+		corner.FUN_004a4e00(mat);
+		corner.m_x = corner.m_x + m_pos.m_x;
+		corner.m_y = corner.m_y + m_pos.m_y;
+		corner.m_z = corner.m_z + m_pos.m_z;
+		quad->m_verts[2].m_unk0x00 = corner;
 
-		v.m_x = half;
-		v.m_y = -half;
-		v.m_z = depth;
-		v.FUN_004a4e00(mat);
-		v.m_x = v.m_x + m_pos.m_x;
-		v.m_y = v.m_y + m_pos.m_y;
-		v.m_z = v.m_z + m_pos.m_z;
-		quad->m_verts[3].m_unk0x00 = v;
+		corner.m_x = half;
+		corner.m_y = -half;
+		corner.m_z = depth;
+		corner.FUN_004a4e00(mat);
+		corner.m_x = corner.m_x + m_pos.m_x;
+		corner.m_y = corner.m_y + m_pos.m_y;
+		corner.m_z = corner.m_z + m_pos.m_z;
+		quad->m_verts[3].m_unk0x00 = corner;
 
 		depth = depth - step;
 		half = half - 0.09f;
@@ -810,8 +810,8 @@ int cWeaponCorkScrew::VTable0x34(sContact* p_contact)
 	if (other->m_unk0x54->VTable0x00(0)) {
 		// char local + if/return (as 0x410d70): the if folds to `and 1` after the char's movsx is fixed
 		int flags = *(int*) &other->m_unk0x54->m_unk0x0c;
-		char c = ~flags;
-		if (c & 1) {
+		char notFlags = ~flags;
+		if (notFlags & 1) {
 			return 1;
 		}
 		return 0;
