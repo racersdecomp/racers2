@@ -142,10 +142,10 @@ def fn_filter(unit, fn):
         for i, l in enumerate(src):
             if re.search(r'//\s*FUNCTION:\s*LEGORACERS2\s+%s\b' % fn, l, re.I):
                 for l2 in src[i + 1:i + 4]:
-                    m = re.search(r'(\w+)\s*\(', l2)
+                    m = re.search(r'(~?\w+)\s*\(', l2)
                     if m:
                         name = m.group(1)
-                        cls = re.search(r'(\w+)::' + name, l2)
+                        cls = re.search(r'(\w+)::' + re.escape(name), l2)
                         return (name, cls.group(1) if cls else None)
         sys.exit('no // FUNCTION: %s in %s' % (fn, unit))
     return (fn, None)
@@ -155,6 +155,10 @@ def fn_match(filt, cur):
     """does the decorated (or plain) function name `cur` name the function of fn_filter's (name, cls)? Exact on the
     decorated form: `?Initialise@cWorldRain@@` must not select `?InitialiseObject@cWorldRainManager@@`."""
     name, cls = filt
+    if cur.startswith('??0') or cur.startswith('??1'):     # (scb1) constructor / destructor: ??0cFoo@@ / ??1cFoo@@
+        parts = cur[3:].split('@@')[0].split('@')
+        want = parts[0] if cur[2] == '0' else '~' + parts[0]
+        return want == name and (not cls or cls == parts[0])
     if cur.startswith('?'):
         parts = cur[1:].split('@@')[0].split('@')
         if parts[0] != name:

@@ -187,6 +187,25 @@ def map_nodes(wins, fr):
                 continue
             A.append(node_key(n))
             ref.append((wi, p))
+    # (scb1) epilogues (add esp / mov esp,ebp right before a ret, and the ret; the pops ARE nodes) are emitted after scheduling and
+    # are never nodes; with several returns they broke the alignment of the blocks between them (0x457dd0)
+    ins = list(fr.ins)
+    epi = set()
+    for k, i in enumerate(ins):
+        if i.mn.startswith('ret'):
+            epi.add(k)
+            j = k - 1
+            while j >= 0 and ((ins[j].mn == 'add' and ins[j].ops.startswith('esp,')) or
+                              (ins[j].mn == 'mov' and ins[j].ops.replace(' ', '') == 'esp,ebp')):
+                epi.add(j)
+                j -= 1
+
+    class _FR(object):
+        pass
+    fr2 = _FR()
+    fr2.ins = [i for k, i in enumerate(ins) if k not in epi]
+    fr2.ebp = fr.ebp
+    fr = fr2
     B = [ins_key(i.mn, i.ops, fr.ebp) for i in fr.ins]
     sm = difflib.SequenceMatcher(None, A, B, autojunk=False)
     out = {}
@@ -331,12 +350,31 @@ def repair_slots(w, target):
     return tg, fixed
 
 
+DEADLINE = [None]   # (scb1) --deadline: wall-clock end of every time-budgeted search (default 110 s after start)
+CUT = [0]           # searches the deadline cut short
+
+
+def _over(t0, budget):
+    import time
+    now = time.time()
+    if DEADLINE[0] is not None and now > DEADLINE[0]:
+        CUT[0] += 1
+        return True
+    return now - t0 > budget
+
+
+def ncopy(nodes):
+    """(scb1) per-node shallow copy: every what-if only rebinds a node's scalar fields (pri / height / order / _slot),
+    never mutates a nested list, so copy.deepcopy (65% of the run time, 0x42d270 202 s) is not needed."""
+    return {p: dict(n) for p, n in nodes.items()}
+
+
 def reprio(w, drop=(), add=()):
     """Recompute heights / priorities after an edge change (priority = flags part + height << 13). Returns a patched
     copy of the window."""
     import copy
     w2 = dict(w)
-    w2['nodes'] = copy.deepcopy(w['nodes'])
+    w2['nodes'] = ncopy(w['nodes'])
     drop = set(drop)
     edges = [e for e in w['edges'] if (e[0], e[1]) not in drop] + [(f, t, 0x1000000, lat, 0) for (f, t, lat) in add]
     w2['edges'] = edges
@@ -356,13 +394,19 @@ def reprio(w, drop=(), add=()):
             v = max(v, h(t) + lat)
         memo[p] = v + 1
         return v + 1
-    succ0 = {}
-    for (f, t, fl, lat, f16) in w['edges']:
-        succ0.setdefault(f, []).append((t, lat))
     after = {p: h(p) for p in w2['nodes']}
-    succ = succ0
-    memo.clear()
-    before = {p: h(p) for p in w2['nodes']}
+    ck = w.setdefault('_h0', {})         # (scb1) base heights depend only on w's edge list: computed once per window
+    hit = ck.get(id(w['edges']))
+    if hit is not None and hit[0] is w['edges']:
+        before = hit[1]
+    else:
+        succ0 = {}
+        for (f, t, fl, lat, f16) in w['edges']:
+            succ0.setdefault(f, []).append((t, lat))
+        succ = succ0
+        memo.clear()
+        before = {p: h(p) for p in w2['nodes']}
+        ck[id(w['edges'])] = (w['edges'], before)
     for p, n in w2['nodes'].items():      # logged height + the change (logged latencies are read at release time and
         d = after[p] - before[p]          # can differ from those used for the height: only the delta is trusted)
         n['pri'] += d << 13
@@ -523,7 +567,7 @@ def with_heights(w, w2):
     """copy of w2 whose priorities carry the height change between w's edges and w2's (see reprio)."""
     import copy
     w3 = dict(w2)
-    w3['nodes'] = copy.deepcopy(w['nodes'])
+    w3['nodes'] = ncopy(w['nodes'])
 
     def heights(edges):
         succ = {}
@@ -575,7 +619,7 @@ def flip_mem(w, seq):
         return w
     import copy
     w2 = dict(w)
-    r = rebuilt(w['nodes'], w['edges'], copy.deepcopy(nodes), out, list(seq))
+    r = rebuilt(w['nodes'], w['edges'], ncopy(nodes), out, list(seq))
     w2.update(nodes=r['nodes'], edges=r['edges'])
     FLIPMEM[1] = True
     return w2
@@ -674,7 +718,7 @@ def dep_search(w, target, final, t, maxadd=3, budget=25.0):
                     return drops, adds
                 if k == 0:
                     break
-            if time.time() - t0 > budget:
+            if _over(t0, budget):
                 return None
         if len(cands) > 40:
             break
@@ -712,7 +756,7 @@ def dep_search_any(w, target, final, t, budget=60.0):
                 ALTS.append((y, x, lat))
                 first = first or (drops, [(y, x, lat)])
                 break
-        if time.time() - t0 > budget:
+        if _over(t0, budget):
             break
     if first:
         return first
@@ -721,7 +765,7 @@ def dep_search_any(w, target, final, t, budget=60.0):
             adds = [(y, x, lat) for (y, x) in combo]
             if same_code(ss.replay(reprio(w, drop=drops, add=adds), t), target, nodes):
                 return drops, adds
-        if time.time() - t0 > 2 * budget:
+        if _over(t0, 2 * budget):
             return None
     return None
 
@@ -1075,7 +1119,7 @@ def insert_pseudo(w, x, y, after=None):
     producer x and its consumer y, placed right after `after` (default x) in the pre-schedule order. c2's own pseudo
     entries look exactly so (probe: x -> P at x's latency, P -> y at 0, x -> y keeps the use-def part)."""
     import copy
-    nodes = copy.deepcopy(w['nodes'])
+    nodes = ncopy(w['nodes'])
     P = max(nodes) + 1
     lat = w['nodes'][x]['lat']             # probe g4: x -> P carries x's own latency (an fstp consumer adds 1, P does not)
     edges = []
@@ -1099,7 +1143,7 @@ def insert_pseudo(w, x, y, after=None):
 def remove_pseudo(w, P):
     """What-if: the fp-pseudo entry P is not there (its x87 producer feeds the consumer directly)."""
     import copy
-    nodes = copy.deepcopy(w['nodes'])
+    nodes = ncopy(w['nodes'])
     ins = [e for e in w['edges'] if e[1] == P and e[2] & 1 and e[0] in nodes]
     outs = [e for e in w['edges'] if e[0] == P and e[2] & 1 and e[1] in nodes]
     edges = [e for e in w['edges'] if P not in (e[0], e[1])]
@@ -1168,7 +1212,7 @@ def pseudo_search(w, target, t, budget=40.0):
                 return 'PSEUDO-ORIG', ('two fp-pseudo entries more, after `%s` (line %d) and after `%s` (line %d), reproduce '
                                        'the original\'s order (name both values as float locals)' % (
                                            ntext(nodes[a[0]]), nodes[a[0]]['line'], ntext(nodes[b[0]]), nodes[b[0]]['line']))
-            if time.time() - t0 > budget:
+            if _over(t0, budget):
                 break
     return None
 
@@ -1214,7 +1258,7 @@ def _swap_search(w, target, t, budget=40.0):
                             'the original' % (nodes[seg[0]]['line'], 'moving' if L == 1 else 'moving the %d entries from' % L,
                                               ntext(nodes[seg[0]]), '' if L == 1 else ' on', 'BEFORE' if ins < i else 'AFTER',
                                               ntext(nodes[rest[ins]]) if ins < i else ntext(nodes[rest[ins - 1]])))
-                if time.time() - t0 > budget:
+                if _over(t0, budget):
                     return None
     for k in range(len(pre) - 1):
         a, b = pre[k], pre[k + 1]
@@ -1241,7 +1285,7 @@ def height_hints(w, target, t):
             continue
         for d in (1, -1):
             w2 = dict(w)
-            w2['nodes'] = copy.deepcopy(nodes)
+            w2['nodes'] = ncopy(nodes)
             w2['nodes'][p]['pri'] += d << 13
             if same_code(ss.replay(w2, t), target, nodes):
                 out.append('height %+d on `%s` (pre %d, line %d)' % (d, ntext(nodes[p]), pre.index(p), nodes[p]['line']))
@@ -1249,7 +1293,7 @@ def height_hints(w, target, t):
             edges = [(e[0], e[1], e[2], max(0, e[3] + d), e[4]) if e[0] == p and e[1] in nodes else e for e in w['edges']]
             if edges == w['edges']:
                 continue
-            w2 = rebuilt(nodes, w['edges'], copy.deepcopy(nodes), edges, pre)
+            w2 = rebuilt(nodes, w['edges'], ncopy(nodes), edges, pre)
             if same_code(ss.replay(w2, t), target, nodes):
                 out.append('latency %+d on the edges out of `%s` (pre %d, line %d)' % (
                     d, ntext(nodes[p]), pre.index(p), nodes[p]['line']))
@@ -1371,7 +1415,7 @@ def cut_windows(wA, wB, k, table):
     before.update(_formula_heights(wB['nodes'], wB['edges']))
     res = []
     for seq in (S[:cut], S[cut:]):
-        nodes = {p: copy.deepcopy(old[p]) for p in seq}
+        nodes = {p: dict(old[p]) for p in seq}
         edges = [e for e in olde if e[0] in nodes and e[1] in nodes]
         edges += cross_edges(nodes, seq, group, table)
         # barrier edges: every node without a successor before a barrier node of this window
@@ -1771,12 +1815,21 @@ def analyse(addr, verbose=False, quiet=False):
         return cut_search(ws, wa, jt, t)
     if WINREP[0]:
         return window_report(wins, win_order, try_cut)
+    all_keys = set()
     for c in sch:
         O, R = c['O'], c['R']
         num = c['n'] + 1
         hint = any(p[0] == 'call' or p[0].startswith('j') or p[0].startswith('ret') for _, p in O + R)
         mo, regdiff = regdiffs[c['n']]
         if mo is None:
+            import collections as _co
+            om = _co.Counter('%s %s' % (p[0], RX.sub('R', fd.STK_RE.sub('S', p[1]))) for _, p in O)
+            rm = _co.Counter('%s %s' % (p[0], RX.sub('R', fd.STK_RE.sub('S', p[1]))) for _, p in R)
+            if om != rm and not hint:   # (scb1) different mnemonics on the two sides: an instruction-set difference
+                res.append((num, 'INSTR-DIFF', 'orig / ours do not hold the same instructions (orig only: %s; ours only: '
+                            '%s): the order bytes go with that difference, not with the scheduler' % (
+                                '; '.join(sorted((om - rm).elements()))[:120] or '-', '; '.join(sorted((rm - om).elements()))[:120] or '-')))
+                continue
             res.append((num, 'CROSS-BARRIER?' if hint else 'UNMAPPED',
                         'orig / ours instructions do not pair one to one' +
                         (' (a call / jump is among the moved instructions: text heuristic only)' if hint else '')))
@@ -1789,10 +1842,22 @@ def analyse(addr, verbose=False, quiet=False):
                     any(i.va in o_leaders for i in span[1:]):
                 hint = True
         refs = [vmap.get(va) for va, _ in R]
+        if any(r is None for r in refs) and not hint:
+            # (scb1) 0x457dd0: no window holds a node with this instruction's signature at all = emitted outside the
+            # scheduler (tail duplication / cross-jump / epilogue copy after scheduling): block layout, not order
+            if not all_keys:
+                all_keys.update(node_key(n) for w_ in wins for p_, n in w_['nodes'].items() if n['op'] not in PSEUDO)
+            miss = [R[k][1] for k, r in enumerate(refs) if r is None]
+            if all(ins_key(mn, ops, fr.ebp) not in all_keys for mn, ops in miss):
+                res.append((num, 'POST-SCHED', '%d of %d instruction(s) have no scheduler node in any window (%s): emitted '
+                            'after scheduling (tail duplication / cross-jump / epilogue copy), i.e. block layout' % (
+                                len(miss), len(refs), '; '.join('`%s %s`' % x for x in miss)[:200])))
+                continue
         if any(r is None for r in refs):
             res.append((num, 'CROSS-BARRIER?' if hint else 'UNMAPPED',
-                        '%d of %d instruction(s) not found among the scheduler nodes' % (
-                            sum(1 for r in refs if r is None), len(refs)) +
+                        '%d of %d instruction(s) not found among the scheduler nodes (%s)' % (
+                            sum(1 for r in refs if r is None), len(refs),
+                            '; '.join('`%s %s`' % R[k][1] for k, r in enumerate(refs) if r is None)[:200]) +
                         (' (a call / jump / label lies between the moved instructions in the listing: text heuristic only)'
                          if hint else '')))
             continue
@@ -1854,6 +1919,21 @@ def analyse(addr, verbose=False, quiet=False):
             if hint:
                 res.append((num, 'CROSS-BARRIER?', 'window %d: our order inside the window equals the original\'s; a call / jump / '
                                                    'label lies between the moved instructions in the listing (text heuristic only)' % wi))
+                continue
+            if c.get('detail', '').startswith('mixed') and not regdiff:   # (scb1) 0x436e10: merged STACK-SLOT runs
+                res.append((num, 'STACK-SLOT', 'window %d: the original has our order inside the scheduler window; the '
+                                               'merged (--mixed) clusters differ only in stack-slot offsets: frame layout, '
+                                               'not order (tools/slotorder.py)' % wi))
+                continue
+            if regdiff:     # (scb1) 0x4b77b0 / --mixed merges: the same order, only register / slot names differ
+                res.append((num, 'REGISTER', 'window %d: the original has our order inside the scheduler window; the '
+                                             'cluster differs only in register / stack-slot names (firstdiff paired a '
+                                             'renamed line as moved): allocation, not order' % wi))
+                continue
+            if sorted(p for _, p in O) == sorted(p for _, p in R):   # (scb1) 0x4310a0: x * x pairs, identical text
+                res.append((num, 'ARTEFACT', 'window %d: the original has our order inside the scheduler window and the '
+                            'cluster instructions are textually identical on both sides (firstdiff paired copies of a '
+                            'repeated instruction): no order difference here; the bytes belong to a neighbouring cluster' % wi))
                 continue
             res.append((num, 'ARTEFACT', 'window %d: the original has our order inside the scheduler window (the moved '
                                          'instructions only moved relative to another window, or an aligner artefact)' % wi))
@@ -2235,7 +2315,7 @@ def selftest_deep5b(wins, byfn0, t):
         base = ss.replay(w, t)
         pre = sorted(w['picks'], key=lambda q: w['nodes'][q]['order'])
         for k, p in enumerate(pre):
-            w2 = dict(w, nodes=copy.deepcopy(w['nodes']))
+            w2 = dict(w, nodes=ncopy(w['nodes']))
             w2['nodes'][p]['pri'] += 1 << 13
             got = ss.replay(w2, t)
             if not same_code(base, got, w['nodes']):
@@ -2279,11 +2359,14 @@ LEVER = {
     'UNEXPLAINED': 'no single-step hypothesis; read the window (tools/schedlog.py)',
     'UNMAPPED': 'read the window by hand (tools/schedlog.py)',
     'ARTEFACT': 'not a scheduling difference',
+    'POST-SCHED': 'block layout after scheduling (tail duplication / cross-jump): BL rules in matching_rules.md, tools/c2replay_jo.py',
+    'INSTR-DIFF': 'not an order problem: fix the instruction difference (firstdiff) first',
+    'STACK-SLOT': 'frame slot assignment, not order: tools/slotorder.py / framescan.py (fx9 frame rules)',
 }
 
 
 ACTIONABLE = ('COPY-CHAIN-ORIG', 'COPY-CHAIN-OURS', 'PSEUDO-ORIG', 'PSEUDO-OURS', 'CUT-SHIFT', 'OPERAND-ORDER', 'PRE-ORDER', 'ALIAS-ORIG', 'ALIAS-OURS', 'EDGE-ORIG', 'REGISTER+PRE-ORDER', 'FALSE-DEP-OURS', 'REGISTER',
-              'CROSS-BARRIER', 'CROSS-BARRIER?', 'X87-ORDER', 'WINDOW-SPLIT', 'KNOCK-ON', 'UNEXPLAINED', 'UNMAPPED', 'ARTEFACT')
+              'CROSS-BARRIER', 'CROSS-BARRIER?', 'X87-ORDER', 'WINDOW-SPLIT', 'KNOCK-ON', 'UNEXPLAINED', 'UNMAPPED', 'ARTEFACT', 'STACK-SLOT', 'INSTR-DIFF', 'POST-SCHED')
 
 
 def batch(path, out=None):
@@ -2366,6 +2449,9 @@ def main():
     ap.add_argument('--mixed', action='store_true', help='(scc1) when firstdiff reports no SCHEDULING cluster: analyse '
                     'runs of SPILL / REGISTER / STACK-SLOT / CONSTANT clusters of one block (no call / jump) that are '
                     '>= 70%% the same instructions in another order (order residue firstdiff files elsewhere)')
+    ap.add_argument('--deadline', type=float, default=110.0, help='(scb1) wall-clock seconds after which every '
+                    'time-budgeted what-if search stops (0 = only the per-search budgets; a run used to take up to '
+                    '6 min per cluster and an outer timeout left an EMPTY report)')
     ap.add_argument('--first', action='store_true', help='only the first SCHEDULING cluster of each function')
     ap.add_argument('--flipmem', action='store_true', help='(default since oa1, kept for old command lines)')
     ap.add_argument('--noflipmem', action='store_true', help='statement moves may NOT reverse a may-alias memory pair '
@@ -2375,6 +2461,8 @@ def main():
     FIRST[0] = a.first
     WINREP[0] = a.windows
     MIXED[0] = a.mixed
+    import time as _t
+    DEADLINE[0] = _t.time() + a.deadline if a.deadline > 0 else None
     FLIPMEM[0] = not a.noflipmem
     if a.selftest:
         return selftest()
@@ -2420,6 +2508,9 @@ def main():
     for num, v, text in res:
         print('#%d %s: %s' % (num, v, text))
         print('    lever: ' + LEVER.get(v, ''))
+    if CUT[0]:
+        print('(note: --deadline cut %d what-if search(es) short: an UNEXPLAINED verdict may be a budget artefact; '
+              'rerun with --deadline 0 for the full per-search budgets)' % CUT[0])
     return 0
 
 
