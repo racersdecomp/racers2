@@ -89,8 +89,8 @@ struct sTerrainQuatC : public Quaternion {
 	}
 };
 
-inline cRenderTerrain::cRenderTerrain(cObject* p_owner)
-	: cRenderObject(p_owner, sFileName(g_unk0x553888), sVec3C(0.0f, 0.0f, 0.0f), sTerrainQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), 0)
+inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name, int p_flag)
+	: cRenderObject(p_owner, sFileName(p_name), sVec3C(0.0f, 0.0f, 0.0f), sTerrainQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), p_flag)
 {
 	m_unk0xe4 = p_owner;
 }
@@ -159,7 +159,7 @@ void cTerrain2::InitialiseObject()
 	if ((m_flags & 0x800000) == 0) {
 		sFileName path;
 		char name[0x80];
-		m_unk0x48 = new cRenderTerrain(this);
+		m_unk0x48 = new cRenderTerrain(this, g_unk0x553888, 0);
 
 		m_unk0x4a0c = g_renderer->FUN_004be050(&m_material, 1);
 		m_unk0x4a08 = new cRenderGroup;

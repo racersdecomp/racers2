@@ -128,8 +128,10 @@ public:
 
 	// Defined in terrain2.cpp. The identity position / rotation temporaries are written in this constructor's
 	// base initialiser, not at the `new` site: c2 lets the dead inner vector temporary and the position share
-	// one slot only then (frame rule FR-5, notes/workers/frx1.md).
-	cRenderTerrain(cObject* p_owner);
+	// one slot only then (frame rule FR-5, notes/workers/frx1.md). Which of the remaining arguments are
+	// parameters is not known: owner + name + flag keeps the symbol count other units see (G10) closest
+	// to the old five-parameter inline form (one parameter: 0x450e70 leaves 100).
+	cRenderTerrain(cObject* p_owner, const char* p_name, int p_flag);
 
 	cObject* m_unk0xe4; // 0xe4
 };
