@@ -1191,15 +1191,16 @@ int cCarAIObject::DoCheckpointInteraction()
 	return result;
 }
 
-// match-only: a cross product whose store order is y, z, x with only x held in a local (the original's in-place
-// `t = up x t` in 0x458340: y = 0 stored first, then z, then x). Vector::FUN_inline_Cross (x, y locals, z first) is
-// right for its 30+ other users; switching it to this order dropped 6 functions from 100% (L3g).
+// The original's in-place `t = up x t` (0x458340): only b's z is saved; y is stored first and z and x then read
+// the NEW y (the original keeps `0.0 - t.x` and `t.z - 0.0` unfolded: the 0.0 is the propagated y, x87d).
+// Exact only when p_b's new y does not change the z / x terms (here p_a = (0, 1, 0)); Vector::FUN_inline_Cross
+// (x, y locals, z first) is right for its 30+ other users (L3g).
 static inline void FUN_inline_CrossInPlace(Vector& p_t, const Vector& p_a, const Vector& p_b)
 {
-	float x = (p_a.m_y * p_b.m_z) - (p_a.m_z * p_b.m_y);
+	float z = p_b.m_z;
 	p_t.m_y = (p_a.m_z * p_b.m_x) - (p_a.m_x * p_b.m_z);
 	p_t.m_z = (p_a.m_x * p_b.m_y) - (p_a.m_y * p_b.m_x);
-	p_t.m_x = x;
+	p_t.m_x = (p_a.m_y * z) - (p_a.m_z * p_b.m_y);
 }
 
 // FUNCTION: LEGORACERS2 0x458340

@@ -538,17 +538,15 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 		int choice = -1;
 		result = 0;
 		int r = m_unk0x20c->VTable0x10(&choice, &rect);
-		int handled = 0;
-		if ((rect.m_pressed & 1) != 0 || r == 2) {
-			m_unk0x210 = m_unk0x20c->m_selected;
-			choice = 0;
-			handled = 1;
-		} else if ((rect.m_pressed & 0x202) != 0) {
-			m_unk0x210 = 0;
-			choice = 1;
-			handled = 1;
-		}
-		if (handled) {
+		bool accept = (rect.m_pressed & 1) != 0 || r == 2;
+		if (accept || (rect.m_pressed & 0x202) != 0) {
+			if (accept) {
+				m_unk0x210 = m_unk0x20c->m_selected;
+				choice = 0;
+			} else {
+				m_unk0x210 = 0;
+				choice = 1;
+			}
 			m_unk0x20c->VTable0x0c();
 			int mode = m_unk0x214;
 			m_unk0x208 = 0;
@@ -634,7 +632,8 @@ unsigned int cMenuManager::UpdateMenu(float p_dt, eMenuControllers p_item, sEdge
 			}
 			float pos[2];
 			mouse->GetCursorPosition((sVec2*) pos);
-			if (FUN_inline_AbsBits(m_unk0x220.m_x - pos[0]) > 0.0001f || FUN_inline_AbsBits(m_unk0x220.m_y - pos[1]) > 0.0001f) {
+			bool mouseMoved = FUN_inline_AbsBits(m_unk0x220.m_x - pos[0]) > 0.0001f || FUN_inline_AbsBits(m_unk0x220.m_y - pos[1]) > 0.0001f;
+			if (mouseMoved) {
 				if (m_unk0x228 != -1) {
 					move = m_unk0x228 - sel;
 				} else {
