@@ -38,8 +38,7 @@ const float g_unk0x53145c = 7.0f;
 // GLOBAL: LEGORACERS2 0x5314b8
 const float g_unk0x5314b8 = 8000.0f;
 // 0x531560 (1.3) is the linker-folded literal shared with worldrain.cpp (0x46b4d0): written as a literal in both (G92).
-// GLOBAL: LEGORACERS2 0x531564
-const float g_unk0x531564 = 360.0f;
+// 0x531564 (360.0) is a float literal (rule X2: t * 360.0f loads t before 360.0f).
 // GLOBAL: LEGORACERS2 0x531568
 const float g_unk0x531568 = 0.6f;
 
@@ -639,7 +638,8 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		if (m_unk0x1b4 < g_unk0x53145c && !done) {
 			goto end;
 		}
-		if (!(m_unk0x1b4 < g_unk0x53145c) || done) {
+		// match-only: BITFOLD-1 second use of done (threaded away to 0 bytes, avoids duplicate float compare)
+		if (done || !done) {
 			m_unk0x1b0 = (state & 0xffffffef) | 8;
 			FUN_inline_SetFlag(&m_flags, 2);
 			FUN_inline_SetFlagNotify(&m_flags, 8);
@@ -725,16 +725,19 @@ int cLegoCarBrick::VTable0x18(float p_time)
 		Vector offset;
 		float rise = t * 1.5f;
 		offset.m_y = rise;
-		float angle = (c_pi * g_unk0x530c58) * (t * g_unk0x531564);
+		float angle = (c_pi * g_unk0x530c58) * (t * 360.0f);
 		offset.m_x = (BrickCos(angle) * 1.3f) * t;
 		offset.m_z = (BrickSin(angle) * 1.3f) * t;
 		float half = angle * t * 0.5f;
 		Quaternion spin;
 		*(Vector*) &spin = sVec3C(0.0f, BrickSin(half), 0.0f);
 		spin.m_w = BrickCos(half);
-		pos.m_x = offset.m_x + pos.m_x;
-		pos.m_y = offset.m_y + pos.m_y;
-		pos.m_z = offset.m_z + pos.m_z;
+		float px = pos.m_x;
+		float py = pos.m_y;
+		float pz = pos.m_z;
+		pos.m_x = px + offset.m_x;
+		pos.m_y = py + offset.m_y;
+		pos.m_z = pz + offset.m_z;
 		spin.FUN_004a5500(rot);
 		rot = spin;
 		((cMobilePhysics*) ((char*) this + 0x58))->SetPos(&pos);

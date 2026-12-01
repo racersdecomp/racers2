@@ -1674,7 +1674,8 @@ const float g_unk0x5315a0 = 20.0f;
 // match-only: the double parameters reproduce the FPU copies; the real signature is unknown.
 inline float FUN_inline_CarLen3Yzx(float p_x, double p_y, double p_z)
 {
-	return (float) sqrt((p_y * p_y + p_z * p_z) + p_x * p_x);
+	float r = (float) sqrt((p_y * p_y + p_z * p_z) + p_x * p_x);
+	return r;
 }
 
 static inline float FUN_inline_CarLenV(const Vector& p_v)
@@ -1701,17 +1702,23 @@ void cLegoCar::Body0x3c(int p_a, int p_b)
 	else if (scale < 0.2f) {
 		scale = 0.2f;
 	}
-	float ratio = 1.0f;
 	FUN_inline_At<float>(p_impact, 0x14) = scale * FUN_inline_At<float>(p_impact, 0x14);
 	FUN_inline_At<float>(p_impact, 0x18) = scale * FUN_inline_At<float>(p_impact, 0x18);
 	FUN_inline_At<float>(p_impact, 0x1c) = scale * FUN_inline_At<float>(p_impact, 0x1c);
 	FUN_inline_At<float>(p_impact, 0x20) = scale * FUN_inline_At<float>(p_impact, 0x20);
 	FUN_inline_At<float>(p_impact, 0x24) = scale * FUN_inline_At<float>(p_impact, 0x24);
 	FUN_inline_At<float>(p_impact, 0x28) = scale * FUN_inline_At<float>(p_impact, 0x28);
+	float ratio = 1.0f;
 	if (other->VTable0x00(0) != 0) {
-		float sum = m_unk0x120 + FUN_inline_At<float>(other, 0x120);
+		// match-only: 1-float struct copy forces integer mov [esp+0x2c] (dead p_a slot) instead of x87 residency (FX-R1)
+		struct sMassCopy {
+			float m_v;
+		};
+		sMassCopy otherMass = *(sMassCopy*) ((char*) other + 0x120);
+		float sum = m_unk0x120;
+		sum += otherMass.m_v;
 		if (sum > 0.1f) {
-			ratio = FUN_inline_At<float>(other, 0x120) / sum;
+			ratio = otherMass.m_v / sum;
 		}
 	}
 	float speed = (float) sqrt(p_contact->m_unk0x30.FUN_00431ef0(p_contact->m_unk0x30)) * ratio;

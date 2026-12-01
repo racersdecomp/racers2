@@ -158,6 +158,14 @@ inline void FUN_inline_BodyRecord(sUnk0x4fc050Body* p_r, Vector* p_lin, Vector* 
 	p_r->m_unk0x10 = p_k;
 }
 
+// add-scaled triple: p_v += p_n * p_s
+static inline void FUN_inline_AddScaled(Vector& p_v, const Vector& p_n, float p_s)
+{
+	p_v.m_x = p_s * p_n.m_x + p_v.m_x;
+	p_v.m_y = p_s * p_n.m_y + p_v.m_y;
+	p_v.m_z = p_s * p_n.m_z + p_v.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x4e6ad0
 int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 {
@@ -169,11 +177,13 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 	sContact* contacts = (sContact*) *p_out;
 	int i;
 	sContact* c;
+	cMobilePhysics* a;
+	int zero = 0; // match-only: constlocal + hoisted a shift loop-2 x87 operand ties (95.60->97.56)
 
 	if (count > 0) {
 		for (i = count; i != 0; i--, contacts++) {
 			c = contacts;
-			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
+			a = (cMobilePhysics*) c->m_shapeA;
 			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
 			if (!a->VTable0x00(1)) {
 				c->FUN_004b96f0(0, a, b);
@@ -186,16 +196,13 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 			// regrouped sum: race culprit, 1-ulp player rotation at race frame 30)
 			c->m_unk0x3c -= *pos;
 			c->m_unk0x3c += c->m_unk0x00;
-			float depth = c->m_unk0x24;
-			c->m_unk0x3c.m_x = depth * c->m_unk0x0c.m_x + c->m_unk0x3c.m_x;
-			c->m_unk0x3c.m_y = depth * c->m_unk0x0c.m_y + c->m_unk0x3c.m_y;
-			c->m_unk0x3c.m_z = depth * c->m_unk0x0c.m_z + c->m_unk0x3c.m_z;
+			FUN_inline_AddScaled(c->m_unk0x3c, c->m_unk0x0c, c->m_unk0x24);
 		}
 	}
 
 	unsigned int pass;
 	for (pass = 0; pass < 2; pass++) {
-		int changed = 0;
+		int changed = zero;
 		contacts = (sContact*) *p_out;
 		if (count <= 0) {
 			break;
@@ -203,7 +210,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 
 		for (i = count; i != 0; i--, contacts++) {
 			c = contacts;
-			cMobilePhysics* a = (cMobilePhysics*) c->m_shapeA;
+			a = (cMobilePhysics*) c->m_shapeA;
 			cMobilePhysics* b = (cMobilePhysics*) c->m_shapeB;
 
 			// velocity of the contact point on a, minus that on b
@@ -234,7 +241,7 @@ int cObjectList::RespondToCollisions(scCollisionManager** p_out)
 				c->m_unk0x48 = 2;
 			}
 
-			int veto = 0;
+			int veto = zero;
 			if (a->VTable0x34(c)) {
 				veto = 1;
 			}
