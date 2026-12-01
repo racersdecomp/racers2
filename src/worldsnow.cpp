@@ -298,7 +298,10 @@ int cWorldSnow::VTable0x04()
 	}
 
 	int fade = 0;
-	if (m_outside == 1) {
+	if (m_outside != 1) {
+		fade = 1;
+	}
+	else {
 		m_outside = g_unk0x5544bc->IsOutsideAllAreas(m_owner);
 		if (m_outside != 1) {
 			fade = 1;
@@ -309,9 +312,6 @@ int cWorldSnow::VTable0x04()
 				m_intensity = 1.0f;
 			}
 		}
-	}
-	else {
-		fade = 1;
 	}
 
 	if (fade) {
@@ -402,8 +402,7 @@ int cWorldSnow::VTable0x04()
 
 		if (speed > 0.005f) {
 			if ((delta.m_y * fwd.m_y + delta.m_z * fwd.m_z) + delta.m_x * fwd.m_x > 0.0f) {
-				float r = FUN_inline_Rand();
-				r -= 1.0f;		// opsplit (ilsolve E11): optimizer-temp parity orders the later inline imuls (res11)
+				float r = FUN_inline_Rand() - 1.0f;
 				if (r > 1.0f - (speed < 1.0f ? speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}

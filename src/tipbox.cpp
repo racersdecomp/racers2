@@ -543,7 +543,9 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 		mainp = &m_pOverlays[0];
 		shadowp = &m_shadow[0];
 		origin = *p_size;
-		origin *= -0.5f;
+		// match-only (rsr1, ilsolve callname + merge from the restored clamp form, 91.97 -> 93.84): the scaled
+		// origin's reference is held in the variable that later holds the texture entry (dead value, reassigned below).
+		entry = (sSpriteTexEntry*) &(origin *= -0.5f);
 		origin += *p_pos;
 		switch (p_style) {
 		case 1:
@@ -563,11 +565,11 @@ void cMenuBox::SetUpMenuBoxOverlays(int p_style, sPoint2* p_pos, sPoint2* p_size
 	if (corner.m_x > p_size->m_x * 0.5f) {
 		corner.m_x = p_size->m_x * 0.5f;
 	}
-	if (corner.m_y > p_size->m_y * 0.5f) {
-		// A named height in the clamp arm (found by ilsolve, deep10: 79.52 -> 90.60): one more value in that
-		// block raises p_size's colouring priority past origin's (CROSS-ROUND tie, regwhatif).
-		float h = p_size->m_y;
-		corner.m_y = h * 0.5f;
+	// match-only (rsr1): only the test reads the named height; deep10's form named it in the clamp arm instead
+	// (a local optimum, 91.97); re-searching from the unnamed form found this plus the entry merge above.
+	float h = p_size->m_y;
+	if (corner.m_y > h * 0.5f) {
+		corner.m_y = p_size->m_y * 0.5f;
 	}
 	sVec2 inner(p_size->m_x - (corner.m_x + corner.m_x), p_size->m_y - (corner.m_y + corner.m_y));
 	j = -1;
