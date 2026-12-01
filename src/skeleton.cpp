@@ -454,10 +454,10 @@ void cSkeleton::GetHeadPosAndOrient(Vector* p_pos, Quaternion* p_rot)
 	FUN_inline_SkelSetColumn(headMatrix, 1, column0);
 	FUN_inline_SkelSetColumn(headMatrix, 2, column2);
 	Quaternion orientation;
-	orientation.FUN_004a55f0(headMatrix);
+	orientation = headMatrix;
 
 	*p_pos = offset;
-	p_rot->FUN_004a55f0(headMatrix);
+	*p_rot = headMatrix;
 }
 
 // GLOBAL: LEGORACERS2 0x67a3f8

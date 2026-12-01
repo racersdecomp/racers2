@@ -194,7 +194,7 @@ int cLegoWheel::VTable0x20()
 	GetWheelDirection(&q, 0);
 	{
 		Quaternion bodyRot;
-		bodyRot.FUN_004a55f0(*bodyMatrix);
+		bodyRot = *bodyMatrix;
 		q.FUN_004a5500(bodyRot);
 	}
 	Matrix m;
