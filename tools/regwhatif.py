@@ -12,6 +12,12 @@ usage:
                                                   # skips the two-edit search (run when no single edit gives the target)
   python tools/regwhatif.py --calibrate [N]                         # model check on matched near-tie functions
   python tools/regwhatif.py --batch LIST [--out F]                  # one row per address (first column of LIST)
+  mcn1: on MODEL-CANNOT / CROSS-ROUND rounds the MINCAUSE search runs by default (--no-mincause skips it): every
+  single NON-priority edit (preference +-1, register removed / added at round start or before insertion, benefit,
+  range kept in memory, a new one-register constant range over a range's extent), then pairs, then one edit plus a
+  priority move; prints the edits that replay to the original (classes PREF AVAIL AVAIL0 CONST CONST+ BENEFIT MEM
+  PRI), the candidate source construct per class (FORM ...) and the BF-NORM0 listing detector. Batch rows get a
+  `MINCAUSE ... | classes ... |` column. Census of the 38 rows: notes/workers/mcn1.md.
 
 Needs one finished tools/cmp.sh in the worktree (flags, reccmp.json, exe). One compile of the unit under the
 tiepredict breakpoint logger (unmodified cl.exe / c2.dll, same method as regprio.py / reglog.py), ~5-20 s.
@@ -1230,6 +1236,50 @@ def mincause(s, nb, av0, tgt, spill, P, maxpairs=90):
     return hits, base_h, best, ncount
 
 
+MC_FORMS = {    # mcn1: candidate source constructs per minimal what-if class (census notes/workers/mcn1.md)
+    'AVAIL': 'the original holds an EXTRA value in {R} over the extent of {K}: a load / modify / store through a register '
+             '(BF-NORM0: a bitfield set from `x != 0` / `x ? 1 : 0` that is 0, ilab t15), a named local copy, a call '
+             'result kept, or a constant kept in a register',
+    'CONST+': 'same as AVAIL: a value / constant held in {R} while {K} is live (BF-NORM0, named local, kept result)',
+    'PREF': '{K} is a copy partner of a range in {R} (RL-1); for eax: assigned from a call result / returned; for ecx: '
+            'passed as `this` of a (thiscall) call or a shift count; other: `{K} = v` / `v = {K}` with v in {R}',
+    'MEM': '{K} lives in memory in the original (benefit <= 0 at its pop): re-read the member at each use (no named '
+           'local), fewer references, or a split',
+    'AVAIL0': '{R} was lost before the round of {K}: a call it crosses (eax/ecx/edx: a narrower extent, no call inside) or '
+              'an earlier round commit (RL-2): change the earlier round owner of {R}',
+    'CONST': 'the benefit / set of a constant range / set: spell the constant at full width (S17) or let it fold into the '
+             'instruction (CONST-GHOST, RESERVE-1)',
+    'BENEFIT': 'the benefit of {K} (store / address cost): fewer or more references of {K}',
+    'PRI': 'a priority change of {K} together with the other edit',
+}
+
+
+def mc_forms(hits, ours, orig, P):
+    """mcn1: print the source constructs for the first minimal what-ifs, plus the BF-NORM0 listing detector."""
+    seen = set()
+    for n_e, _, eds in hits[:6]:
+        for cls, txt in eds:
+            m = re.match(r'(?:new const \{(\w+)\} ben 1 over (\S+))|(\S+?):(?:pref:)?[-+]?(\w+)', txt)
+            if not m:
+                continue
+            R, K = (m.group(1), m.group(2)) if m.group(1) else (m.group(4), m.group(3))
+            key = (cls, R, K)
+            if key in seen or cls not in MC_FORMS:
+                continue
+            seen.add(key)
+            P('   FORM %s (%s): %s' % (cls, txt, MC_FORMS[cls].format(R=R, K=K)))
+    bre = re.compile(r'^(and|or) [abcd]l, ', re.I)
+    ob = sum(1 for x, _ in orig if bre.match(x))
+    ub = sum(1 for x, _ in ours if bre.match(x))
+    um = [(x, s) for x, s in ours if re.match(r'^(and|or) DWORD PTR \[', x, re.I)]
+    if ob > ub and um:
+        P('   FORM BF-NORM0 candidate: the original has %d byte-register and/or (load / modify / store), ours %d and '
+          'a memory RMW at line(s) %s: set the bitfield through `x != 0` / `x ? 1 : 0` (an inline setter called with '
+          '0); ilab t15, 0x4d7300' % (ob, ub, ','.join(str(s) for _, s in um[:4])))
+        return True
+    return False
+
+
 def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
     """-> dict with everything; prints the report unless quiet."""
     own = tmp is None
@@ -1428,6 +1478,8 @@ def analyse(unit, addr, tmp=None, variant=None, verbose=False, quiet=False):
     if MINCAUSE[0] and res['verdict'] in ('MODEL-CANNOT', 'CROSS-ROUND'):
         hits, bh, best, nc = mincause(s, nb, av0, tgt, spill, P)
         res['mincause'] = hits
+        if mc_forms(hits, ours, orig, P):
+            res['needed'].append('BF-NORM0 candidate')
         if hits:
             n_e, _, eds = hits[0]
             res['mc'] = '%s: %s' % ('+'.join(sorted({c for c, _ in eds})), ' & '.join(t for _, t in eds))
@@ -1777,10 +1829,12 @@ def main():
     ap.add_argument('--whatif', nargs='+', metavar='SPEC',
                     help="rap2: replay the round with edits, SPEC = DESC:EDIT[;EDIT], EDIT pri=N|pri+N|pri-N|-eax,ecx|"
                          "+eax|pref:ebx+N|ben=N|tie=HEX (e.g. 'k3#327:pri=32' 'k4#2ec:-eax,ecx')")
+    ap.add_argument('--no-mincause', action='store_true', help='mcn1: skip the minimal non-priority what-if search')
     ap.add_argument('--round', type=int, help='rap2: analyse this colouring round (1-based) instead of the first bad one')
     a = ap.parse_args()
     WHATIF.extend(a.whatif or [])
     ROUND_SEL[0] = a.round
+    MINCAUSE[0] = not a.no_mincause
     REFS_BLK.update(a.blk)
     for t in (a.target or '').split(','):
         if '=' in t:
