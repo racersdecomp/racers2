@@ -526,6 +526,14 @@ int scOBox::FindMinBoxOverlap(scOBox* p_other, float* p_rel, float* p_axis, floa
 	return 1;
 }
 
+// p_out += p_v * p_s (csx2: the second use of m_axis[ib] in 0x5066f0 keeps ib at its definition)
+static inline void FUN_inline_AddScaled(Vector& p_out, const Vector& p_v, float p_s)
+{
+	p_out.m_x = p_s * p_v.m_x + p_out.m_x;
+	p_out.m_y = p_s * p_v.m_y + p_out.m_y;
+	p_out.m_z = p_s * p_v.m_z + p_out.m_z;
+}
+
 // FUNCTION: LEGORACERS2 0x5066f0
 int scOBox::Intersect(scOBox* p_other)
 {
@@ -575,6 +583,7 @@ int scOBox::Intersect(scOBox* p_other)
 	case 14: {
 		int k = index - 6;
 		int ia = k / 3;
+		int ib = k - ia * 3;
 		c->m_unk0x4a &= 0xfffd;
 		Vector* n = &c->m_unk0x0c;
 		Vector pA;
@@ -590,7 +599,6 @@ int scOBox::Intersect(scOBox* p_other)
 		float cx = eay * n->m_x - ea->m_x * n->m_y;
 		float cy = n->m_y * ea->m_z - ea->m_y * n->m_z;
 		float cz = ea->m_x * n->m_z - ea->m_z * n->m_x;
-		int ib = k - ia * 3;
 		Vector* eb = &m_axis[ib];
 		float ez = cx * eb->m_z;
 		float denom = cy * eb->m_x + (ez + cz * eb->m_y);
@@ -602,9 +610,7 @@ int scOBox::Intersect(scOBox* p_other)
 		float by = pB.m_y * cz;
 		float ay = pA.m_y * cz;
 		float t = ((((pB.m_z * cx) + by) + (pB.m_x * cy)) - (((pA.m_z * cx) + ay) + (pA.m_x * cy))) / denom;
-		c->m_unk0x00.m_x = t * eb->m_x + c->m_unk0x00.m_x;
-		c->m_unk0x00.m_y = t * eb->m_y + c->m_unk0x00.m_y;
-		c->m_unk0x00.m_z = t * eb->m_z + c->m_unk0x00.m_z;
+		FUN_inline_AddScaled(c->m_unk0x00, m_axis[ib], t);
 		FUN_inline_CountContact(pCollisionManager);
 		return 1;
 	}
