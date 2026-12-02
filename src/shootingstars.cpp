@@ -199,7 +199,8 @@ int cShootingStars::VTable0x18(float p_time)
 
 					p = star->m_pos;
 					p.m_y = (FUN_inline_StarDrop(p.m_x) + FUN_inline_StarDrop(p.m_z)) + p.m_y;
-					p.m_x = p.m_x - side.m_x;
+					float p_mx = p.m_x;
+					p.m_x = p_mx - side.m_x;
 					p.m_y = p.m_y - side.m_y;
 					p.m_z = p.m_z - side.m_z;
 					vb->VTable0x78(&p);
@@ -252,9 +253,9 @@ int cShootingStars::VTable0x18(float p_time)
 		float base = ((1.0f / (float) (int) g_unk0x579140) * 1536.0f) * 4.0f;
 		freeStar->m_time = 0.0f;
 		freeStar->m_speed = FUN_inline_RandRange(base * 0.75f, base);
-		cRandom* rnd = GetRandomWrapper();
+		vb = (cV4VertexBuffer*) GetRandomWrapper();
 		float twoPi = c_starPi + c_starPi;
-		float angle = rnd->m_float1.rand() * twoPi;
+		float angle = ((cRandom*) vb)->m_float1.rand() * twoPi;
 		float dist = GetRandomWrapper()->m_float1.FUN_inline_Next01() * 1536.0f + 3072.0f;
 		freeStar->m_pos.m_y = 1536.0f;
 		freeStar->m_pos.m_x = TrigSin(angle) * dist;
