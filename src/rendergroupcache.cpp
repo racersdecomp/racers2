@@ -207,6 +207,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 	int oldBlend;
 	float oldOpacity;
 	int savedMaterial;
+	cRenderGroupObject* object;
 
 	if (p_entry->m_unk0x00 == 0) {
 		inst = (cRenderObject*) p_entry->m_unk0x0c;
@@ -319,7 +320,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 			break;
 		}
 		case 2: {
-			void* object = p_entry->m_unk0x08;
+			object = (cRenderGroupObject*) p_entry->m_unk0x08;
 			if (m_unk0x4c8 != 5) {
 				m_unk0x4c8 = 5;
 				VTable0x124(0xe);
@@ -331,7 +332,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 			break;
 		}
 		case 4: {
-			cRenderGroupObject* object = (cRenderGroupObject*) p_entry->m_unk0x08;
+			object = (cRenderGroupObject*) p_entry->m_unk0x08;
 			if (m_unk0x4c8 != 0) {
 				m_unk0x4c8 = 0;
 				VTable0x124(0xe);
@@ -343,7 +344,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 			break;
 		}
 		case 3: {
-			void* object = p_entry->m_unk0x08;
+			object = (cRenderGroupObject*) p_entry->m_unk0x08;
 			if (m_unk0x4c8 != 7) {
 				m_unk0x4c8 = 7;
 				VTable0x124(0xe);
@@ -355,7 +356,7 @@ void cRenderer::RenderLink(sRenderGroupEntry* p_entry)
 			break;
 		}
 		case 5: {
-			cRenderGroupObject* object = (cRenderGroupObject*) p_entry->m_unk0x08;
+			object = (cRenderGroupObject*) p_entry->m_unk0x08;
 			if (m_unk0x4c8 != 0) {
 				m_unk0x4c8 = 0;
 				VTable0x124(0xe);

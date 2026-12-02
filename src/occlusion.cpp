@@ -809,20 +809,20 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 	p_y >>= shift;
 	int x = p_x >> shift;
 	unsigned int state; // read unassigned when there are no levels, as in the original
-	int level;
-	for (level = m_numLevels - 1; level >= 0; level--) {
-		state = m_grid[level][((p_y >> level) << (m_log2Width - level)) + (x >> level)].m_state;
+	int i;
+	for (i = m_numLevels - 1; i >= 0; i--) {
+		state = m_grid[i][((p_y >> i) << (m_log2Width - i)) + (x >> i)].m_state;
 		if (state != 8) {
 			break;
 		}
 	}
-	if (level < 0) {
-		level = 0;
+	if (i < 0) {
+		i = 0;
 	}
 	if (state != 4) {
 		unsigned int value;
 		if (m_unk0xb0 != m_unk0xb4) {
-			value = FUN_inline_RowBits(&m_unk0xb0[level], x, p_y, level);
+			value = FUN_inline_RowBits(&m_unk0xb0[i], x, p_y, i);
 		}
 		else {
 			int count = m_visibleCount;
@@ -830,11 +830,10 @@ unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 				goto done; // match-only: the original's empty-list exit shares the final return block
 			}
 			value = 0;
-			int lv = level; // match-only: named copies of the loop-invariant inputs (54.46 -> 54.93)
-			int lx = x;
+			int level = i;
 			sOcclusionRow** list = (sOcclusionRow**) m_visibleList;
-			for (int i = 0; i < count; i++) {
-				unsigned int bits = FUN_inline_RowBits(&list[i][lv], lx, p_y, lv);
+			for (i = 0; i < count; i++) {
+				unsigned int bits = FUN_inline_RowBits(&list[i][level], x, p_y, level);
 				if (bits == 0) {
 					return state;
 				}

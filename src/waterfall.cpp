@@ -497,6 +497,20 @@ void cWaterFall::FUN_004cf1f0(float p_distance, int* p_segment, float* p_fractio
 	*p_fraction = 0.0f;
 }
 
+// Plain 4-byte colour POD (matches PS2 cParticle::SetColour(cBGRA) without a user copy ctor,
+// so VC6 loads m_color into eax without advancing the local-pass round-robin cursor).
+struct sWaterFallColorPOD {
+	unsigned char m_b;
+	unsigned char m_g;
+	unsigned char m_r;
+	unsigned char m_a;
+};
+
+static inline void FUN_inline_SetWaterFallNodeColor(cParticle* p_node, sWaterFallColorPOD p_color)
+{
+	*(sWaterFallColorPOD*) &p_node->m_unk0x1c = p_color;
+}
+
 // Creates the particles that are missing: spray and droplets along the top edge of the fall.
 // FUNCTION: LEGORACERS2 0x4cf2b0
 void cWaterFall::CreateWaterSplashes()
@@ -567,7 +581,7 @@ void cWaterFall::CreateWaterSplashes()
 				pos += m_points[segment].m_pos;
 				node->m_unk0x20 = sUnk0x67a318Tex(m_texSmoke, sVec2(0.0f, 0.0f), sVec2(1.0f, 1.0f));
 				node->m_unk0x10 = pos;
-				node->m_unk0x1c = *(unsigned int*) &m_color;
+				FUN_inline_SetWaterFallNodeColor(node, *(sWaterFallColorPOD*) &m_color);
 				cRandom* rnd = GetRandomWrapper();
 				float value = (rnd->m_float1.FUN_inline_Next() - 1.0f) * 65536.0f;
 				*(int*) &node->m_unk0x4c = FUN_inline_FloatToInt(value);

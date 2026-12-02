@@ -163,22 +163,20 @@ void cModel::RenderDirectly(cRenderObject* p_inst)
 
 	inst->m_unk0x04->VTable0x2c();
 
-	// if / else (not a default then a one-armed override): the else arm is one more block while c2 colours
-	// (deep10: 86.24 -> 90.88; the same form in the twin 0x4a7250 costs 7 points there).
-	int index;
+	int index = inst->m_unk0xbc < g_unk0x549bd8;
 	if (g_unk0x58a170 == 1 && m_radius > 25.0f) {
 		index = 0;
 	}
-	else {
-		index = inst->m_unk0xbc < g_unk0x549bd8;
-	}
 
+	sModelGroup* group;
 	if (index >= m_numGroups) {
-		index = m_numGroups - 1;
+		group = &m_groups[m_numGroups - 1];
+	}
+	else {
+		group = &m_groups[index];
 	}
 
 	((cRenderer*) gpRenderer)->m_unk0x4cc = p_inst;
-	sModelGroup* group = &m_groups[index];
 	((cRenderer*) gpRenderer)->VTable0x2c(&inst->m_rot, &inst->m_pos);
 
 	if (inst->m_unk0xd0) {
