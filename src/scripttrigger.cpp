@@ -85,7 +85,7 @@ void cScriptTrigger::ShutDownObject()
 // FUNCTION: LEGORACERS2 0x47eab0
 int cScriptTrigger::VTable0x18(float p_dt)
 {
-	volatile int result = 0;
+	int result = 0;
 	cTriggerManager* marker = FUN_0047e360();
 	if (marker->m_unk0x58 != 0 && g_unk0x572f94 == 0 && FUN_inline_Unk554470()->m_unk0x58 == 9) {
 		cTriggerPlayer* player = (cTriggerPlayer*) marker->m_unk0x5c;
@@ -122,19 +122,18 @@ int cScriptTrigger::VTable0x18(float p_dt)
 				if (bytes[1] & 0x20) {
 					Activate();
 					result = 1;
-					return 1;
 				}
-
-				m_unk0x17c = 1;
+				else {
+					m_unk0x17c = 1;
+				}
 			}
 
 			break;
 		case 1:
 			if (m_active->IsRunning() == 0) {
 				m_state = 2;
-				m_timer = 0;
 				result = 1;
-				return result;
+				m_timer = 0;
 			}
 
 			break;
@@ -145,7 +144,7 @@ int cScriptTrigger::VTable0x18(float p_dt)
 			}
 
 			result = 1;
-			return result;
+			break;
 		}
 	}
 
