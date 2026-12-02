@@ -54,10 +54,67 @@ cRenderObject::~cRenderObject()
 {
 }
 
+static inline void VecMin(Vector* p_this, const Vector& p_other)
+{
+	if (p_this->m_x > p_other.m_x) {
+		p_this->m_x = p_other.m_x;
+	}
+	if (p_this->m_y > p_other.m_y) {
+		p_this->m_y = p_other.m_y;
+	}
+	if (p_this->m_z > p_other.m_z) {
+		p_this->m_z = p_other.m_z;
+	}
+}
+
+// The PS2 build calls cBoundingBox::CalculateCircular() here; on PC it is expanded inline (CO-6: the inline's own
+// locals min / max get their init stores hoisted into the centre copy, which the same statements written in
+// Initialise itself do not: max is address-taken by the 0x43f200 call). The componentwise minimum expands, the
+// maximum stays a call to its out-of-line copy (inline budget), as in 0x43e* (legobrick).
+static inline void CalcCircular(sModelBounds* p_b)
+{
+	p_b->m_unk0x60 = 1;
+
+	Vector min;
+	Vector max;
+	min.m_x = 2147483648.0f;
+	min.m_y = 2147483648.0f;
+	min.m_z = 2147483648.0f;
+	max.m_x = -2147483648.0f;
+	max.m_y = -2147483648.0f;
+	max.m_z = -2147483648.0f;
+
+	for (int j = 0; j < 8; j++) {
+		VecMin(&min, p_b->m_corners[j]);
+		((sVec3Ext*) &max)->FUN_0043f200(p_b->m_corners[j]);
+	}
+
+	float dx = max.m_x - min.m_x;
+	float dz = max.m_z - min.m_z;
+
+	if (dx < dz) {
+		if (dz > 0.0f && dx / dz > 0.5f) {
+			p_b->m_unk0x60 = 0;
+		}
+	}
+	else if (dx > 0.0f && dz / dx > 0.5f) {
+		p_b->m_unk0x60 = 0;
+	}
+}
+
+// Corner += position in Initialise: the original loads m_pos.z before the corner's z (X59 accumulator form).
+static inline void AddPos(Vector* p_this, const Vector* p_other)
+{
+	p_this->m_x += p_other->m_x;
+	p_this->m_y += p_other->m_y;
+	float z = p_other->m_z;
+	z += p_this->m_z;
+	p_this->m_z = z;
+}
+
 // FUNCTION: LEGORACERS2 0x4a9880
 void cRenderObject::Initialise()
 {
-	float dx;
 	Matrix matrix;
 
 	if (m_unk0x08 == 0 && m_name.m_name[0]) {
@@ -84,49 +141,15 @@ void cRenderObject::Initialise()
 			for (int i = 0; i < 8; i++) {
 				bounds->m_corners[i] = src->m_corners[i];
 				bounds->m_corners[i].FUN_004a4e00(matrix);
-				FUN_inline_AddTo(&bounds->m_corners[i], &m_pos);
+				AddPos(&bounds->m_corners[i], &m_pos);
 			}
 
 			bounds->m_centre = bounds->m_corners[6];
 			FUN_inline_Sub(&bounds->m_centre, &bounds->m_corners[1]);
 			FUN_inline_Scale(&bounds->m_centre, 0.5f);
-			FUN_inline_Add(&bounds->m_centre, &bounds->m_corners[1], &bounds->m_centre);
-			dx = src->m_radius; bounds->m_radius = dx;
-			bounds->m_unk0x60 = 1;
-
-			Vector min;
-			Vector max;
-			min.m_x = 2147483648.0f;
-			min.m_y = 2147483648.0f;
-			min.m_z = 2147483648.0f;
-			max.m_x = -2147483648.0f;
-			max.m_y = -2147483648.0f;
-			max.m_z = -2147483648.0f;
-
-			for (int j = 0; j < 8; j++) {
-				if (min.m_x > bounds->m_corners[j].m_x) {
-					min.m_x = bounds->m_corners[j].m_x;
-				}
-				if (min.m_y > bounds->m_corners[j].m_y) {
-					min.m_y = bounds->m_corners[j].m_y;
-				}
-				if (min.m_z > bounds->m_corners[j].m_z) {
-					min.m_z = bounds->m_corners[j].m_z;
-				}
-				((sVec3Ext*) &max)->FUN_0043f200(bounds->m_corners[j]);
-			}
-
-			dx = max.m_x - min.m_x;
-			float dz = max.m_z - min.m_z;
-
-			if (dx < dz) {
-				if (dz > 0.0f && dx / dz > 0.5f) {
-					bounds->m_unk0x60 = 0;
-				}
-			}
-			else if (dx > 0.0f && dz / dx > 0.5f) {
-				bounds->m_unk0x60 = 0;
-			}
+			FUN_inline_AddTo(&bounds->m_centre, &bounds->m_corners[1]);
+			float dx = src->m_radius; bounds->m_radius = dx;
+			CalcCircular(bounds);
 		}
 	}
 }
