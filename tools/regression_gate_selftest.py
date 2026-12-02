@@ -47,7 +47,7 @@ def run(before, after, integ=None):
 
 CASES = [
 	# name, before, after, expected status, text expected in output
-	('exact -> effective (matching 0.9985, effective)', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 0.9985, True)], 'FAIL', '99.85%'),
+	('exact -> effective (matching 0.9985, effective)', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 0.9985, True)], 'FAIL', 'effective match only'),
 	('exact -> effective (matching still 1.0, flagged)', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 1.0, True)], 'FAIL', 'effective match only'),
 	('exact -> 95%', [fn(0x4297d0, 1.0)], [fn(0x4297d0, 0.95)], 'FAIL', '95.00%'),
 	('exact -> removed', [fn(0x4297d0, 1.0)], [], 'FAIL', 'not compared'),
@@ -56,6 +56,8 @@ CASES = [
 	('effective 100 -> 94.44%', [fn(0x4edc50, 1.0, True)], [fn(0x4edc50, 0.9444)], 'FAIL', '94.44%'),
 	('effective 100 -> removed', [fn(0x4edc50, 1.0, True)], [], 'FAIL', 'not compared'),
 	('effective 100 -> effective 100', [fn(0x4edc50, 1.0, True)], [fn(0x4edc50, 1.0, True)], 'PASS', ''),
+	('effective (raw 98.86) -> raw 99.43 not effective', [fn(0x422710, 0.9886, True)], [fn(0x422710, 0.9943)], 'FAIL', '99.43%'),
+	('effective (raw 98.86) -> effective (raw 99.10)', [fn(0x422710, 0.9886, True)], [fn(0x422710, 0.9910, True)], 'PASS', ''),
 	('effective 100 -> exact 100', [fn(0x4edc50, 1.0, True)], [fn(0x4edc50, 1.0)], 'PASS', ''),
 	('effective <100 -> lower (never 100)', [fn(0x4297d0, 0.99, True)], [fn(0x4297d0, 0.9, True)], 'PASS', ''),
 	('effective -> exact', [fn(0x4297d0, 0.99, True)], [fn(0x4297d0, 1.0)], 'PASS', ''),
