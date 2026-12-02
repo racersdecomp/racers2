@@ -288,16 +288,16 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 		int kept = 0;
 		for (i = 0; i < numFaces; i++) {
 			if (faces[i].m_flag == 1) {
-				int used = 0;
+				retry = 0;
 				for (j = 0; j < numEdges; j++) {
 					for (k = 0; k < edges[j].m_count; k++) {
 						if (edges[j].m_faces[k] == i) {
-							used = 1;
+							retry = 1;
 						}
 					}
 				}
 
-				if (used == 1) {
+				if (retry == 1) {
 					int index;
 					for (j = 0; j < kept; j++) {
 						if (i != j && FUN_inline_VecNear(faces[j].m_normal, faces[i].m_normal)) {
@@ -328,21 +328,21 @@ void cModel::ProduceShadowInfo(int p_enable, int p_texture)
 		}
 
 		// The edges with more than two faces are written out once per face.
-		int numOut = 0;
+		retry = 0;
 		for (i = 0; i < numEdges; i++) {
 			if (edges[i].m_count > 2) {
-				numOut += edges[i].m_count;
+				retry += edges[i].m_count;
 			}
 			else {
-				numOut++;
+				retry++;
 			}
 		}
 
 		m_shadow->m_unk0x04 = (char*) cMemorySystem::GetMemorySys()->GetMemory(kept * 12, "Shadow face info");
 		Vector* outFace = (Vector*) m_shadow->m_unk0x04;
-		m_shadow->m_unk0x00 = (char*) cMemorySystem::GetMemorySys()->GetMemory(numOut * 0x24, "Shadow edge info");
+		m_shadow->m_unk0x00 = (char*) cMemorySystem::GetMemorySys()->GetMemory(retry * 0x24, "Shadow edge info");
 		sShadowOutEdge* out = (sShadowOutEdge*) m_shadow->m_unk0x00;
-		m_shadow->m_unk0x08 = numOut;
+		m_shadow->m_unk0x08 = retry;
 		m_shadow->m_unk0x0c = kept;
 		for (i = 0; i < kept; i++) {
 			*outFace = faces[i].m_normal;
