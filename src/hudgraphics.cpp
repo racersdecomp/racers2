@@ -852,15 +852,9 @@ void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 		m_flags |= 0x20;
 		tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Blue.tga", 0, -1, 1, 1);
 		TextureInfo[179].m_tex = tex;
-		TextureInfo[179].m_uv[0].m_x = 0.003828125f;
-		TextureInfo[179].m_uv[0].m_y = 0.9961719f;
-		TextureInfo[179].m_uv[1].m_x = 0.48835936f;
+		FUN_inline_SpriteUv(TextureInfo, 179, 0.003828125f, 0.9961719f, 0.48835936f, 0.5116406f);
 		TextureInfo[180].m_tex = tex;
-		TextureInfo[180].m_uv[0].m_x = 0.5038281f;
-		TextureInfo[180].m_uv[0].m_y = 0.9961719f;
-		TextureInfo[179].m_uv[1].m_y = 0.5116406f;
-		TextureInfo[180].m_uv[1].m_x = 0.9883594f;
-		TextureInfo[180].m_uv[1].m_y = 0.5116406f;
+		FUN_inline_SpriteUv(TextureInfo, 180, 0.5038281f, 0.9961719f, 0.9883594f, 0.5116406f);
 		TextureInfo[181].m_tex = tex;
 		FUN_inline_SpriteUv(TextureInfo, 181, 0.5038281f, 0.49617186f, 0.9883594f, 0.011640625f);
 		TextureInfo[182].m_tex = tex;
@@ -877,11 +871,8 @@ void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 		FUN_inline_SpriteUv(TextureInfo, 187, 0.48820314f, 0.5117969f, 0.5039844f, 0.49601564f);
 		if (p_mode == 1) {
 			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Standard\\Menu Box Red.tga", 0, -1, 1, 1);
-			TextureInfo[188].m_uv[0].m_y = 0.9961719f;
 			TextureInfo[188].m_tex = tex;
-			TextureInfo[188].m_uv[1].m_x = 0.48835936f;
-			TextureInfo[188].m_uv[0].m_x = 0.003828125f;
-			TextureInfo[188].m_uv[1].m_y = 0.5116406f;
+			FUN_inline_SpriteUv(TextureInfo, 188, 0.003828125f, 0.9961719f, 0.48835936f, 0.5116406f);
 			TextureInfo[189].m_tex = tex;
 			FUN_inline_SpriteUv(TextureInfo, 189, 0.5038281f, 0.9961719f, 0.9883594f, 0.5116406f);
 			TextureInfo[190].m_tex = tex;
@@ -962,9 +953,8 @@ void cOverlayTextureManager::LoadMenuBoxTextures(int p_mode)
 			TextureInfo[226].m_tex = tex;
 			FUN_inline_SpriteUv(TextureInfo, 226, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Bottom left.tga", 0, -1, 1, 1);
-			// match-only: uv before tex for 227 flips 0x4360d0's G10 file-context tie (ilsolve swapstmt, 91.04 -> 93.11)
-			FUN_inline_SpriteUv(TextureInfo, 227, 0.0f, 1.0f, 1.0f, 0.0f);
 			TextureInfo[227].m_tex = tex;
+			FUN_inline_SpriteUv(TextureInfo, 227, 0.0f, 1.0f, 1.0f, 0.0f);
 			tex = g_renderer->LoadTexture("Game Data\\Frontend\\Frontend bits\\Menu Boxes\\Tabs\\Red Top.tga", 0, -1, 1, 1);
 			TextureInfo[228].m_tex = tex;
 			GetWorldCharacterFaceMask(0xe4);

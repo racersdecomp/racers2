@@ -90,9 +90,8 @@ struct sTerrainQuatC : public Quaternion {
 };
 
 inline cRenderTerrain::cRenderTerrain(cObject* p_owner, const char* p_name, int p_flag)
-	: cRenderObject(p_owner, sFileName(p_name), sVec3C(0.0f, 0.0f, 0.0f), sTerrainQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), p_flag)
+	: cRenderObject(p_owner, sFileName(p_name), sVec3C(0.0f, 0.0f, 0.0f), sTerrainQuatC(sVec3C(0.0f, 0.0f, 0.0f), 1.0f), p_flag), m_unk0xe4(p_owner)
 {
-	m_unk0xe4 = p_owner;
 }
 
 inline sTerrainPoint* FUN_inline_Point(cTerrain2* p_t, int p_x, int p_y)
