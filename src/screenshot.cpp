@@ -65,8 +65,8 @@ void FUN_004bb210()
 	}
 	else {
 		x1 = gpDisplayChars->m_width & 0xffff;
-		int height = gpDisplayChars->m_height & 0xffff;
 		y0 = 0;
+		int height = gpDisplayChars->m_height & 0xffff;
 		x0 = 0;
 		rect.left = 0;
 		rect.right = x1;

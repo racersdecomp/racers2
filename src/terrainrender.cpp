@@ -314,6 +314,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 		lodBias = 1;
 	}
 
+	int lod;
 	i = 0;
 	if (0 < p_terrain->m_tileCount) {
 		do {
@@ -323,7 +324,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 			if (((*(unsigned int*) &depth & 0x80000000) == 0) &&
 				(grid->GetTerrainGridVisibility(i >> grid->m_log2Height, grid->m_unk0xec & i) & 7) == 0) {
 				float distance[3];
-				int lod = maxLod;
+				lod = maxLod;
 				float* f = thresholds;
 
 				VTable0x05c((float*) cursor, distance);
@@ -359,7 +360,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 		if (0 < visible) {
 			FUN_004ea550(p_terrain);
 
-			int tileCount = p_terrain->m_tileCount;
+			lod = p_terrain->m_tileCount;
 			int halfWidth = p_terrain->m_width >> 1;
 			int maxVertices = m_numVertices - 0x121;
 			char** list = (char**) p_terrain->m_unk0x4a7c;
@@ -376,11 +377,11 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 			}
 
 			i = 0;
-			if (tileCount >= 0) {
+			if (lod >= 0) {
 				grid = (sTerrainVisibility*) list;
 
 				do {
-					if (i < tileCount) {
+					if (i < lod) {
 						cursor = *(char**) grid;
 
 						if (TILE_LOD(cursor) < 0) {
@@ -556,7 +557,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 				next:
 					i++;
 					grid = (sTerrainVisibility*) ((char**) grid + 1);
-				} while (i <= tileCount);
+				} while (i <= lod);
 			}
 		}
 	}

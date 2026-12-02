@@ -36,19 +36,20 @@ cLocalisationStringsManager::cLocalisationStringsManager()
 // FUNCTION: LEGORACERS2 0x4b75c0
 void cLocalisationStringsManager::Initialise(const sFileName& p_name, const char* p_extensions, int p_numLanguages)
 {
-	m_NumFiles = p_numLanguages;
 	m_fileName = p_name;
-	char(*extensions)[4] = (char(*)[4]) cMemorySystem::GetMemorySys()->GetMemory(
+	m_NumFiles = p_numLanguages;
+	m_extensions = (char(*)[4]) cMemorySystem::GetMemorySys()->GetMemory(
 		p_numLanguages * 4,
 		"Localisation - File extension array space"
 	);
-	m_extensions = extensions;
 
 	int i;
 	const char* src = p_extensions;
+	char* dst = (char*) m_extensions;
 	for (i = 0; i < p_numLanguages; i++) {
-		strcpy(extensions[i], src);
+		strcpy(dst, src);
 		src += 4;
+		dst += 4;
 	}
 
 	m_MaxFileSize = 0;

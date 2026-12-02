@@ -705,7 +705,7 @@ void cWaterFall::CreateWaterDrops()
 					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 					node->m_unk0x10 = pos;
 					node->m_unk0x00 = vel;
-					node->m_unk0x1c = *(unsigned int*) &m_color;
+					FUN_inline_SetWaterFallNodeColor(node, *(sWaterFallColorPOD*) &m_color);
 					node->m_unk0x34 = 0.005f;
 					node->m_unk0x38 = 0.1f;
 					node->m_unk0x3c = 0.1f;
