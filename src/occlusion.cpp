@@ -559,10 +559,9 @@ void cOcclusionDeterminer::SetupGridInformation(cTerrain2* p_terrain)
 				centre += half;
 				box->m_centre = centre;
 				box->m_half = half;
-				float sx = half.m_x * half.m_x;
-				float sz = half.m_z * half.m_z;
-				float sy = half.m_y * half.m_y;
-				box->m_radius = (float) sqrt(sx + sz + sy);
+				float r = half.FUN_inline_LengthSq();
+				r = (float) sqrt(r);
+				box->m_radius = r;
 			}
 		}
 	}

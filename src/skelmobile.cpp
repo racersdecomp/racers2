@@ -179,9 +179,13 @@ void cWalkerSkeleton::MoveWalkerSkeleton(float p_time, int p_a)
 		pc->m_z *= k;
 		Vector n;
 		n.FUN_inline_Cross(b, c);
-		float nlen = (float) sqrt(n.m_x * n.m_x + n.m_y * n.m_y + n.m_z * n.m_z);
+		float nlen = n.FUN_inline_LengthSq();
+		nlen = (float) sqrt(nlen);
 		if (nlen != 0.0f) {
-			n *= 1.0f / nlen;
+			Vector* pn = &n; // match-only: same pointer form as c above (FP-A1; x87k1)
+			pn->m_x *= (nlen = 1.0f / nlen);
+			pn->m_y *= nlen;
+			pn->m_z *= nlen;
 			m_unk0x2b8 = n;
 		}
 	}
