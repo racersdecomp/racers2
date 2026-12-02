@@ -806,8 +806,8 @@ inline unsigned int FUN_inline_RowBits(sOcclusionRow* p_row, int p_x, int p_y, i
 unsigned int cOcclusionDeterminer::GetTerrainGridVisibility(int p_x, int p_y)
 {
 	int shift = m_unk0xf4;
-	p_y >>= shift;
 	int x = p_x >> shift;
+	p_y >>= shift;
 	unsigned int state; // read unassigned when there are no levels, as in the original
 	int i;
 	for (i = m_numLevels - 1; i >= 0; i--) {
