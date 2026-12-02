@@ -1226,8 +1226,8 @@ void cDisplay::FUN_004de990(sDrawCall* p_call)
 		dir.FUN_004a4c80();
 		g_unk0x67bd60 += 0.02f;
 		Vector up;
-		up.m_x = 0.0f;
 		up.m_y = 1.0f;
+		up.m_x = 0.0f;
 		up.m_z = 0.0f;
 		Matrix rot;
 		rot.CreateReorientationMatrix(up, dir);
