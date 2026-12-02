@@ -222,6 +222,11 @@ struct sSlizerKart {
 	cMobilePhysics m_body; // 0x58
 };
 
+static inline cMobilePhysics* FUN_inline_GetPhysics(cWeaponSlizer* p_this)
+{
+	return (cMobilePhysics*) ((char*) p_this + 0x58);
+}
+
 // FUNCTION: LEGORACERS2 0x48bb00
 void cWeaponSlizer::Launch()
 {
@@ -246,8 +251,7 @@ void cWeaponSlizer::Launch()
 	ownerMat.FUN_004a4d30(m_unk0x190->VTable0x58());
 	offset.FUN_004a4e00(ownerMat);
 	m_pos += offset;
-	cMobilePhysics* body = (cMobilePhysics*) ((char*) this + 0x58);
-	body->SetRot(m_unk0x190->VTable0x58());
+	FUN_inline_GetPhysics(this)->SetRot(m_unk0x190->VTable0x58());
 	m_unk0x1cc = m_unk0x1b0;
 	if (m_flags & 8) {
 		m_flags &= ~8;
@@ -264,11 +268,12 @@ void cWeaponSlizer::Launch()
 	}
 	m_unk0x1a0 = 1;
 	m_unk0x184 = 4;
-	Vector next = m_pos;
-	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;
-	FUN_004b9850(cMobilePhysics::m_unk0x08);
+	FUN_004b9850(FUN_inline_GetPhysics(this)->m_unk0x08);
 	FUN_004b9850(m_unk0x1dc->cMobilePhysics::m_unk0x08);
-	m_unk0x9c = m_unk0x190->m_unk0x60;
+	int& group = m_unk0x9c;
+	group = m_unk0x190->m_unk0x60;
+	m_unk0x1dc->m_unk0x9c = m_unk0x190->m_unk0x60;
+	Vector next = m_pos;
 	FUN_inline_SdAddScaled(g_unk0x5790d4, next, m_unk0xc0);
 	m_unk0x1dc->SetSensorPosition(&next, &m_unk0x1b0, &m_unk0xc0);
 	m_unk0x1d8 = 0;
