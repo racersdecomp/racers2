@@ -482,9 +482,10 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	cLegoCar* car = m_unk0x58;
 	car->FUN_004447e0();
 	cLegoCarBrick* brick = m_unk0x64[p_index];
+	brick->m_unk0x1b0 = (brick->m_unk0x1b0 & ~1) | 4;
 	brick->m_unk0x1b4 = 0.0f;
-	FUN_inline_SetBrickLoose(brick->m_unk0x1b0);
-	FUN_004b9850(brick->m_unk0x08);
+	int& col = brick->m_unk0x08;
+	FUN_004b9850(col);
 	void* p = m_unk0x58->m_unk0x1bc;
 	int t = *(int*) ((char*) p + 0x60);
 	brick->m_unk0x9c = t + 2;
@@ -492,8 +493,9 @@ void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 	float rx = FUN_inline_BrickRandom();
 	v.m_x = rx - 0.5f;
 	v.m_y = FUN_inline_BrickRandom();
-	v.m_z = FUN_inline_BrickRandom() - 0.5f;
+	v.m_z = FUN_inline_BrickRandom();
 	brick->m_unk0x1a0 = FUN_inline_At<Vector>(m_unk0x58, 0x118);
+	v.m_z -= 0.5f;
 	v *= 8000.0f;
 	brick->m_unk0x194 = v;
 	brick->m_unk0x1ac |= 3;

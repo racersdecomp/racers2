@@ -24,8 +24,7 @@ static const float c_pi = 3.1415927f;
 // GLOBAL: LEGORACERS2 0x532ef8
 const float g_fwDrag = 0.975f;
 
-// GLOBAL: LEGORACERS2 0x532efc
-extern const float g_fwGravity = 0.025f;
+// 0x532efc (0.025f) is a pooled float literal shared with waterfall.cpp (rule X2); left unannotated.
 
 // GLOBAL: LEGORACERS2 0x532f04
 const float g_fwMaxRise = 1.545f;
@@ -320,7 +319,7 @@ int cFireWork::VTable0x04()
 	}
 
 	if (m_state != 0 && m_state < 4) {
-		m_rocketVel.m_y -= g_fwGravity;
+		m_rocketVel.m_y -= 0.025f;
 		Vector* rp = &m_rocketPos;
 		w = *rp;
 		*rp += m_rocketVel;

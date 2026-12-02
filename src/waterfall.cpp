@@ -14,8 +14,6 @@ static const float c_pi = 3.1415927f;
 
 #include <math.h>
 
-extern const float g_fwGravity; // firework.cpp (0x532efc)
-
 
 // Compilation unit 0x4ce3a0 - 0x4d0b40. 0x4ce3a0 (jmp thunk) / 0x4ce3b0: compiler-generated dynamic
 // initialiser of this unit's copy of DOUBLE_PI, from maths.h (0x67b6f4). Not annotated.
@@ -700,7 +698,7 @@ void cWaterFall::CreateWaterDrops()
 					rnd = GetRandomWrapper();
 					r = FUN_inline_DropRand(rnd);
 					float jz = (r - 1.0f) * 0.05f;
-					vel.m_z = (jz - g_fwGravity) + m_points[segment].m_dir.m_z * 0.15f;
+					vel.m_z = (jz - 0.025f) + m_points[segment].m_dir.m_z * 0.15f;
 					vel *= scale;
 					node->m_unk0x20 = sUnk0x67a318Tex(m_texDrop, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 					node->m_unk0x10 = pos;
