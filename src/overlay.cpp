@@ -357,8 +357,7 @@ void cOverlayManager::RenderOverlay(int p_front)
 			cOverlay* sprite = spriteNode->m_item;
 
 			// viewport 3 = every viewport, when the camera enables it; the original branches here, no 0/1 value
-			// tested through the node again, not the sprite local (ilsolve dupread, deep10: 72.61 -> 81.51)
-			if (spriteNode->m_item->m_desc.m_viewport == 3) {
+			if (sprite->m_desc.m_viewport == 3) {
 				if (!gpCurrentCamera->m_unk0x1cc) {
 					continue;
 				}
@@ -391,10 +390,11 @@ void cOverlayManager::RenderOverlay(int p_front)
 			float endY = quad.m_rect[1].m_y - quad.m_tileH * 0.5f;
 
 			for (float x = sprite->m_desc.m_rect[0].m_x; x < endX; x += quad.m_tileW) {
+				int xi = *(int*) &x; // match-only: hoists x's integer bit-copy into esi before the y loop (orig 0x4b3738)
 				for (float y = sprite->m_desc.m_rect[0].m_y; y < endY; y += quad.m_tileH) {
+					*(int*) &quad.m_rect[0].m_x = xi;
 					quad.m_rect[0].m_y = y;
 					quad.m_rect[1] = sVec2(x + quad.m_tileW, y + quad.m_tileH);
-					quad.m_rect[0].m_x = x;
 					FUN_inline_OverlayRenderer()->VTable0xf4(&quad, &state);
 				}
 			}

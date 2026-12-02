@@ -240,7 +240,7 @@ int cTerrain2::GetSupportPoint(const Vector* p_pos, Vector* p_a, Vector* p_b)
 // FUNCTION: LEGORACERS2 0x4c46e0
 int cTerrain2::BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int p_x1, int p_z1, float p_minY)
 {
-	sMapGrid* mip = 0;
+	sMapGrid* mip;
 	sTerrainTile* tile;
 	sTerrainTile* prevTile;
 	sMapGrid* prevMip;
@@ -260,6 +260,7 @@ int cTerrain2::BuildCollisionVertices(scTerrain* p_hull, int p_x0, int p_z0, int
 	prevTile = 0;
 	prevMip = 0;
 	tile = 0;
+	mip = 0;
 
 	for (x = p_x0; x <= p_x1; x++) {
 		float fx = (float) x;
