@@ -21,13 +21,20 @@ cRegisterMapMarker g_mapMarkerFactory = cRegisterMapMarker("cMapMarker");
 cObjectFactory* g_unk0x53fb90 = &g_mapMarkerFactory;
 
 // Distance between two points on the ground plane; both points lose their height.
+// match-only: X62 (x87v1) - the squared length must be a MEMBER read of d to keep the original's dead store of
+// d.z (fst) after `d -= p_b`; fields or a free helper forward it away. Its natural home is a Vector member
+// (x*x + (y*y + z*z)), but any new member in maths.h moves 0x4c5bb0 (99.65 -> 99.47), so it lives here.
+struct sFlatVector : public Vector {
+	float LenSq() const { return m_x * m_x + (m_y * m_y + m_z * m_z); }
+};
+
 static inline float FUN_inline_FlatDistance(Vector& p_a, Vector& p_b)
 {
 	p_a.m_y = 0.0f;
 	p_b.m_y = 0.0f;
 	Vector d = p_a;
 	d -= p_b;
-	return sqrtf(d.m_x * d.m_x + (d.m_y * d.m_y + d.m_z * d.m_z));
+	return sqrtf(((const sFlatVector&) d).LenSq());
 }
 
 // Whether all four marker slots are filled.

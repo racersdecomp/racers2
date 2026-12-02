@@ -1,7 +1,9 @@
 #!/usr/bin/env python
 """deadfst.py (x87m1, 2026-12-02) - rule X61 scanner: x87 stores to a stack slot that nothing reads afterwards.
 
-  python tools/deadfst.py [--all] [--reverse] [--fn 0xADDR]     (--reverse: rows where OURS has more; addresses are ours)
+  python tools/deadfst.py [--all] [--reverse] [--fn 0xADDR] [--matched]
+  (--matched, x87v1: 100% rows whose original has a dead `fst` right after fsub/fmul/fadd/fdiv = matched sources
+   of the aggregate-piece store, rule X62)     (--reverse: rows where OURS has more; addresses are ours)
 
 VC6 keeps a store it cannot see as dead when a `(float)` cast rounds a DOUBLE value (sqrt(), a double literal, a
 double variable) INSIDE a larger expression: c2 writes `fst [temp]` (the rounding) and carries on with the unrounded
@@ -104,11 +106,19 @@ def main():
     for r in rows:
         if want and r['address'] != want:
             continue
-        if not want and (r.get('matching', 1) >= 1 or not r.get('recomp')):
+        if not r.get('recomp'):
+            continue
+        if not want and '--matched' in args and r.get('matching', 0) < 1:
+            continue
+        if not want and '--matched' not in args and r.get('matching', 1) >= 1:
             continue
         o = dead_stores(listing(orig, int(r['address'], 16)))
         u = dead_stores(listing(ours, int(r['recomp'], 16)))
-        if (len(u) > len(o) if '--reverse' in args else len(o) > len(u)) or want or '--all' in args:
+        if '--matched' in args:
+            o = [x for x in o if x[1] == 'fst' and x[3] in ('fsub', 'fsubr', 'fmul', 'fadd', 'fdiv', 'fdivr')]
+            if not o:
+                continue
+        if (len(u) > len(o) if '--reverse' in args else len(o) > len(u)) or want or '--all' in args or '--matched' in args:
             sig = ' '.join('%x:%s(%s)' % (a, m, p) for a, m, off, p in (u if '--reverse' in args else o))
             print('%s %6.2f %-40s orig %d ours %d  %s' % (r['address'], 100 * r['matching'], r['name'][:40],
                                                          len(o), len(u), sig))

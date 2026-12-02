@@ -701,19 +701,8 @@ sAIAgent* cAISupervisor::GetAIObject(int p_car)
 	return result;
 }
 
-// Squared length with the original's grouping (z*z + y*y) + x*x.
-inline float FUN_inline_AILenSq(const Vector& p_v)
-{
-	return (p_v.m_z * p_v.m_z + p_v.m_y * p_v.m_y) + p_v.m_x * p_v.m_x;
-}
-
-static inline Vector FUN_inline_AIDiff(const Vector& p_a, const Vector& p_b)
-{
-	Vector r = p_a;
-	r -= p_b;
-	return r;
-}
-
+// X62: each difference is an in-place `-=` on a named copy read by the member LengthSqZyx(); that keeps the
+// original's store of the last piece (fst [e.z]) - a by-value Diff helper or a free LenSq forwards it away.
 // FUNCTION: LEGORACERS2 0x4b6230
 void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, float* p_pos, float* p_dir, int p_forward, int p_a6, int p_a7)
 {
@@ -749,12 +738,16 @@ void cAISupervisor::FindNextPoint(cAISection** p_section, int* p_quad, float* p_
 			width = rec->m_width1;
 		}
 
-		Vector d = FUN_inline_AIDiff(*(Vector*) p_pos, rec->m_pos);
-		float distSq = FUN_inline_AILenSq(d);
+		Vector d = *(Vector*) p_pos;
+		d -= rec->m_pos;
+		float distSq = d.FUN_inline_LengthSqZyx();
 		if (distSq > width * width + 40.0f) {
 			// past the quad's reach: stop stepping once the next quad is no nearer
-			Vector e = FUN_inline_AIDiff(*(Vector*) p_pos, section->m_quads[quad].m_pos);
-			if (FUN_inline_AILenSq(e) < distSq) {
+			sAIQuadRec* next = &section->m_quads[quad];
+			Vector e = *(Vector*) p_pos;
+			e -= next->m_pos;
+			float nextSq = e.FUN_inline_LengthSqZyx();
+			if (nextSq < distSq) {
 				continue;
 			}
 		}
