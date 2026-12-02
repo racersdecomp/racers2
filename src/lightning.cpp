@@ -70,13 +70,14 @@ inline void FUN_inline_BoltColumn(Matrix& p_m, int p_col, const Vector& p_v)
 	FUN_inline_BoltSet(p_m.m_m[2][p_col], p_v.m_z);
 }
 
-// The wave's offset of one bolt point: (base + in) * wave. The base is a vector (x, 0, 0) whose constant
-// components fold away; the float argument stays on the FPU stack over the three products.
-inline void FUN_inline_BoltOffset(Vector& p_out, const Vector& p_in, const Vector& p_base, float p_wave)
+// A vector that is not (nearly) parallel to the direction, to build the side vector from. Written as a helper:
+// inline, it reproduces the original's symbol numbering (operand order of the cross products after it).
+inline void FUN_inline_PickRef(Vector& p_ref, const Vector& p_dir)
 {
-	p_out.m_x = (p_base.m_x + p_in.m_x) * p_wave;
-	p_out.m_y = (p_base.m_y + p_in.m_y) * p_wave;
-	p_out.m_z = (p_base.m_z + p_in.m_z) * p_wave;
+	p_ref = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
+	if (FUN_inline_Abs(p_dir.m_z) > 0.9f) {
+		p_ref = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
+	}
 }
 
 // FUNCTION: LEGORACERS2 0x4fc770
@@ -279,11 +280,8 @@ int cLightningThread::Update()
 		} while (i < m_desc->m_numPoints - 1);
 	}
 
-	// A vector that is not (nearly) parallel to the direction, to build the side vector from.
-	Vector ref = FUN_inline_Vec3(0.0f, 0.0f, 1.0f);
-	if (FUN_inline_Abs(dir.m_z) > 0.9f) {
-		ref = FUN_inline_Vec3(0.0f, 1.0f, 0.0f);
-	}
+	Vector ref;
+	FUN_inline_PickRef(ref, dir);
 
 	m_unk0x790.FUN_inline_Cross(ref, dir);
 	m_unk0x790.FUN_004a4c80();
@@ -314,9 +312,16 @@ int cLightningThread::Update()
 			float wave = (float) sin(half) * g_sineTable[phaseIndex >> 16];
 			phaseIndex += phaseStep;
 			half += m_unk0x7c0;
-			FUN_inline_BoltOffset(offset, m_unk0x300[i], base, wave);
+			// The wave's offset of the point, (base + in) * wave, and the add written out: the loop's
+			// strength-reduced pointer then anchors at the point's z as in the original (ANC1).
+			offset.m_x = (base.m_x + m_unk0x300[i].m_x) * wave;
+			offset.m_y = (base.m_y + m_unk0x300[i].m_y) * wave;
+			offset.m_z = (base.m_z + m_unk0x300[i].m_z) * wave;
 			offset.FUN_004a4e00(m_unk0x7d4);
-			m_unk0x610[i] += offset;
+			sVec3C& pt = m_unk0x610[i];
+			pt.m_x += offset.m_x;
+			pt.m_y += offset.m_y;
+			pt.m_z += offset.m_z;
 			i++;
 		} while (i < m_desc->m_numPoints);
 	}
