@@ -718,7 +718,7 @@ def load_funcs(path):
 	for e in reccmp_noise.normalize(json.load(open(path))['data']):
 		if e.get('type') == 1 and not e.get('stub') and not e.get('library'):
 			m = e.get('matching', 0.0)
-			if e.get('effective') and m >= 1.0:
+			if e.get('effective'):   # any 100%* counts at the effective level (raw ratio may be < 1, e.g. 0x422710 98.86%)
 				m = EFFECTIVE_CAP
 			out[int(e['address'], 16)] = (e.get('name'), m)
 	return out
