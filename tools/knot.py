@@ -689,10 +689,12 @@ STEP_TEXT = {1: 'ONE MORE step', 2: 'ONE FEWER step'}
 STEP_LEVER = {
     1: 'add a round-robin temporary in the window: a `?:` / `(c != 0) + k` value written inside the call argument or '
        'subscript instead of an if/else named local; a named block-local value spelled out at each use (LP4); a '
-       'free function instead of a member call on a loaded object (LP1 reversed)',
+       'free function instead of a member call on a loaded object (LP1 reversed); a zero-fill for-loop instead of an '
+       'aggregate initialiser `= {0, ..}` (rrc2); a named argument local spelled inline in the argument (rrc2)',
     2: 'remove a round-robin temporary in the window: `?:` inside an argument / subscript / one-use initialiser -> '
        '`T v; if (c) v = a; else v = b;` (fx15); name a value read 2+ times in one block (LP4); member call with '
-       'hidden this (LP1)',
+       'hidden this (LP1); name a whole pushed argument that loads a member: `int size = m_n * h * 8; f(size)` '
+       '(rrc2); an aggregate initialiser instead of a zero-fill loop (rrc2)',
 }
 
 
@@ -863,7 +865,53 @@ def shift_search(W, pool, a, regs, lines, say=print):
             nat2[k2 - 1] = e['value']
             say('   (cursor log not readable: later cursors estimated)')
         nat = nat2
+    if not events and getattr(a, 'pairs', 0) and time.time() - t0 < a.max_seconds:
+        cur, D, events = pair_search(W, pool, a, regs, nat0, base, bsites, t0, say)
     return base, cur, events
+
+
+def pair_search(W, pool, a, regs, nat, base, bsites, t0, say=print):
+    """two-event window (rrc2, 0x4cc300): the original is s steps off for definitions K1..K2-1 only (one construct adds
+    a step, a later one removes it, or the reverse). Forced as `cursor K1 nat+s` + `cursor K2 nat` (the natural value
+    = the restoring shift); K2 among the next a.pairs round-robin points after K1. Each half alone damages the regions
+    after it, so the single-event search cannot see such rows."""
+    n = len(nat)
+    pts = [k for k in range(1, n + 1) if (k == 1 or nat[k - 1] != nat[k - 2]) and a.start <= k <= (a.to or n)]
+    cands = [(k1, k2, s) for i, k1 in enumerate(pts) for k2 in pts[i + 1:i + 1 + a.pairs] for s in (1, 2)]
+    memo = {}
+    say('PAIRS: %d windows (K1, K2 among the next %d rr points, both directions)' % (len(cands), a.pairs))
+    step = max(6, 2 * a.jobs)
+    for i in range(0, len(cands), step):
+        if time.time() - t0 > a.max_seconds:
+            say('   (time box: %d of %d windows tried)' % (i, len(cands)))
+            break
+        part = cands[i:i + step]
+        res = pool.map([[['cursor', k1, (nat[k1 - 1] + s) % 3], ['cursor', k2, nat[k2 - 1]]] for k1, k2, s in part])
+        memo.update(zip(part, res))
+    ok = [c for c in memo if memo[c][0] is not None]
+    if not ok:
+        return base, [], []
+    best = max(ok, key=lambda c: (memo[c][0], -(c[1] - c[0])))
+    score, sites, _bad = memo[best]
+    if score <= base + EPS:
+        say('PAIRS: no window raises the score (best %.2f at K%d..K%d)' % (score, best[0], best[1]))
+        return base, [], []
+    k1, k2, s = best
+    prev = [k for k in pts if k < k1]
+    ch = changed_regions(regs, bsites, sites)
+    bc, _ = by_region(regs, bsites)
+    nc, _ = by_region(regs, sites)
+    regions_ = [(regs[i][2], sum(bc.get(i, {}).values()), sum(nc.get(i, {}).values())) for i in ch]
+    e1 = dict(k=k1, step=s, value=(nat[k1 - 1] + s) % 3, natural=nat[k1 - 1], gain=score - base, score=score,
+              k1=k1, k0=prev[-1] if prev else 1, regions=regions_, trials=len(memo))
+    pk = [k for k in pts if k < k2]
+    e2 = dict(k=k2, step=3 - s, value=nat[k2 - 1], natural=(nat[k2 - 1] + s) % 3, gain=0.0, score=score,
+              k1=k2, k0=pk[-1] if pk else k1, regions=[], trials=0)
+    say('EVENT PAIR: cursor %d %d + cursor %d %d = the original has %s before definition %d and %s before %d: '
+        '%.2f -> %.2f (%d runs)' % (k1, e1['value'], k2, e2['value'], STEP_TEXT[s], k1, STEP_TEXT[3 - s], k2,
+                                    base, score, len(memo)))
+    say('   regions changed: %s' % (' '.join('%s(%d>%d)' % tuple(r) for r in regions_) or '-'))
+    return score, [['cursor', k1, e1['value']], ['cursor', k2, e2['value']]], [e1, e2]
 
 
 def cmd_shift(a):
@@ -950,6 +998,9 @@ def main():
     p.add_argument('--from', dest='start', type=int, default=1)
     p.add_argument('--to', type=int, default=0)
     p.add_argument('--no-lines', action='store_true', help='skip the reglog compile (no source windows)')
+    p.add_argument('--pairs', type=int, default=0, metavar='N',
+                   help='when no single event helps: try two-event windows (shift at K1, natural again at K2, K2 among '
+                        'the next N round-robin points; rrc2). ~2*N runs per rr point')
     p = sub.add_parser('legal', help='legality of a forced set (state of --out or --decisions FILE); --repair, --control')
     p.add_argument('target')
     p.add_argument('--out')
