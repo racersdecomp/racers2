@@ -3535,7 +3535,10 @@ void cMenuManager::SaveMenuData()
 		if (count > 1) {
 			int index = FrontEndFloatToInt(GetSliderValue(3) * (count - 1));
 			sDisplayMode* entry = &g_unk0x554470->m_unk0x264[index];
-			sDisplayMode cur = *(sDisplayMode*) gpDisplayChars;
+			sDisplayMode cur;
+			cur.m_width = gpDisplayChars->m_width;
+			cur.m_height = gpDisplayChars->m_height;
+			cur.m_bpp = gpDisplayChars->m_bpp;
 			if (entry->m_width != cur.m_width || entry->m_height != cur.m_height || entry->m_bpp != cur.m_bpp) {
 				if (g_unk0x554470->FUN_00429620(entry) != 0) {
 					changed = 1;
@@ -3549,8 +3552,7 @@ void cMenuManager::SaveMenuData()
 		break;
 	}
 	case 14: {
-		sGameSettings* settings = gpGameData;
-		settings->m_musicVolume = FUN_00423770(0);
+		gpGameData->m_musicVolume = FUN_00423770(0);
 		break;
 	}
 	case 15: {
