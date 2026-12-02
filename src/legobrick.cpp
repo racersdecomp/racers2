@@ -35,8 +35,7 @@ const float g_unk0x531458 = 5.0f;
 // GLOBAL: LEGORACERS2 0x53145c
 const float g_unk0x53145c = 7.0f;
 // 0x5314b4 (1/3) is the linker-folded literal shared with joystick.cpp (0x4ed250): written as a literal in both.
-// GLOBAL: LEGORACERS2 0x5314b8
-const float g_unk0x5314b8 = 8000.0f;
+// 0x5314b8 (8000.0) is a float literal (rule X2: x * 8000.0f loads local before 8000.0f).
 // 0x531560 (1.3) is the linker-folded literal shared with worldrain.cpp (0x46b4d0): written as a literal in both (G92).
 // 0x531564 (360.0) is a float literal (rule X2: t * 360.0f loads t before 360.0f).
 // GLOBAL: LEGORACERS2 0x531568
@@ -480,20 +479,22 @@ static inline void FUN_inline_ClearBrickDone(unsigned int& p_state)
 // FUNCTION: LEGORACERS2 0x43f560
 void cCarBrickManager::DetatchBrickFromCar(int p_index, float p_unused)
 {
-	m_unk0x58->FUN_004447e0();
+	cLegoCar* car = m_unk0x58;
+	car->FUN_004447e0();
 	cLegoCarBrick* brick = m_unk0x64[p_index];
 	brick->m_unk0x1b4 = 0.0f;
 	FUN_inline_SetBrickLoose(brick->m_unk0x1b0);
 	FUN_004b9850(brick->m_unk0x08);
-	brick->m_unk0x9c = *(int*) ((char*) m_unk0x58->m_unk0x1bc + 0x60) + 2;
+	void* p = m_unk0x58->m_unk0x1bc;
+	int t = *(int*) ((char*) p + 0x60);
+	brick->m_unk0x9c = t + 2;
 	Vector v;
-	v.m_x = FUN_inline_BrickRandom() - 0.5f;
-	float y = FUN_inline_BrickRandom();
-	float z = FUN_inline_BrickRandom() - 0.5f;
-	v.m_x = v.m_x * g_unk0x5314b8;
-	v.m_y = y * g_unk0x5314b8;
-	v.m_z = z * g_unk0x5314b8;
+	float rx = FUN_inline_BrickRandom();
+	v.m_x = rx - 0.5f;
+	v.m_y = FUN_inline_BrickRandom();
+	v.m_z = FUN_inline_BrickRandom() - 0.5f;
 	brick->m_unk0x1a0 = FUN_inline_At<Vector>(m_unk0x58, 0x118);
+	v *= 8000.0f;
 	brick->m_unk0x194 = v;
 	brick->m_unk0x1ac |= 3;
 	m_unk0x58->m_unk0x29c->DetachBrick(p_index);
