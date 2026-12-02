@@ -14,6 +14,11 @@ Output, per round, one line per candidate in the order tried:
 plus `store-made` (pseudo-op 0x164, a piece boundary store) and `exit-store -> fst` events in sequence.
 Reading it: a candidate tried AFTER the one it conflicts with loses; equal weights are ordered by the tie key
 (printed), so the lever is whatever changes the weights (number of defs + uses, loop depth) or the key.
+Rule X57 NEST-ORDER (x87s1, notes/matching_rules.md): the key is highest for the candidate whose LAST definition comes
+first (in an if-arm redefinition: the one the arm defines first); a later candidate stays on the stack only if, on every
+path, it is defined after the accepted ones and its last use comes before theirs. A MEM line prints the accepted
+candidates it had to nest with. Unnamed candidates are scalarised aggregate pieces: `sym#ID+OFFSET` (fxorder.py
+prints which source field an id is).
 """
 import argparse
 import os
@@ -67,6 +72,7 @@ def main():
         sys.exit('no log: %s %s' % (r.stdout, r.stderr))
     cur = '?'
     pend = None
+    accepted, lastw = [], None   # candidates accepted so far in this round (x87s1: X57 NEST-ORDER hint)
     ca = cb = 0
     for line in open(log, encoding='latin-1'):
         parts = line.rstrip('\n').split(' |')
@@ -77,6 +83,7 @@ def main():
         ds = [tp.words(p.partition(':')[2]) for p in parts[1:]]
         if addr == tp.FN_START:
             cur = tp.dstr(ds[0]) if ds else '?'
+            accepted, lastw = [], None
             continue
         if filt and not tp.fn_match(filt, cur):
             continue
@@ -101,12 +108,25 @@ def main():
                 if name and all(32 < ord(c) < 127 for c in name) and len(sym) > 7:
                     nm = 'sym#%x(%s)' % (sym[7], name)
                     break
+            if not nm and pend_names and len(pend_names[0][0]) > 9:
+                # unnamed = a scalarised piece of a local aggregate: symbol id + byte offset (x87s1);
+                # tools/fxorder.py prints which source field each id is (e.g. #a = hit+8)
+                s0 = pend_names[0][0]
+                nm = 'sym#%x+%x' % (s0[7], s0[9])
             w = pend[3] if len(pend) > 3 else 0
             ben = pend[15] if len(pend) > 15 else 0
             key = pend[16] if len(pend) > 16 else 0
-            print('%-28s weight %-4d benefit %-4d key %#x -> %s%s%s' % (
+            if lastw is not None and w > lastw:
+                accepted = []          # weights rise again = a new round (pieces of rejected ranges)
+            lastw = w
+            hint = ''
+            if not res & 0xff and accepted:
+                hint = '  (must nest LIFO with: %s)' % ', '.join(accepted[-4:])
+            elif res & 0xff:
+                accepted.append(nm or '?')
+            print('%-28s weight %-4d benefit %-4d key %#x -> %s%s%s%s' % (
                 nm or '?', w, ben if ben < 1 << 31 else ben - (1 << 32), key, 'STACK' if res & 0xff else 'MEM',
-                '  conflict A x%d' % ca if ca else '', '  conflict B x%d' % cb if cb else ''))
+                '  conflict A x%d' % ca if ca else '', '  conflict B x%d' % cb if cb else '', hint))
             pend = None
         elif addr == BP_FST:
             print('    exit-store -> fst')
