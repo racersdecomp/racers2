@@ -22,7 +22,8 @@ inline void FUN_inline_AddTo(Vector* p_this, const Vector* p_other)
 
 static inline void FUN_inline_AddToBounds(Vector* p_this, const Vector* p_other)
 {
-	p_this->m_x += p_other->m_x;
+	float x = p_this->m_x;
+	p_this->m_x = x + p_other->m_x;
 	p_this->m_y += p_other->m_y;
 	float z = p_this->m_z;
 	p_this->m_z = z + p_other->m_z;
@@ -136,18 +137,20 @@ void cRenderObject::Initialise()
 			sModelBounds* bounds = new sModelBounds;
 			m_bounds = bounds;
 			sModelBounds* src = model->m_bounds;
+			Vector* corner = bounds->m_corners;
+			const Vector* from = src->m_corners;
 			matrix.FUN_004a4d30(&m_rot);
 
-			for (int i = 0; i < 8; i++) {
-				bounds->m_corners[i] = src->m_corners[i];
-				bounds->m_corners[i].FUN_004a4e00(matrix);
-				AddPos(&bounds->m_corners[i], &m_pos);
+			for (int i = 0; i < 8; i++, corner++, from++) {
+				*corner = *from;
+				corner->FUN_004a4e00(matrix);
+				AddPos(corner, &m_pos);
 			}
 
 			bounds->m_centre = bounds->m_corners[6];
 			FUN_inline_Sub(&bounds->m_centre, &bounds->m_corners[1]);
 			FUN_inline_Scale(&bounds->m_centre, 0.5f);
-			FUN_inline_AddTo(&bounds->m_centre, &bounds->m_corners[1]);
+			FUN_inline_Add(&bounds->m_centre, &bounds->m_corners[1], &bounds->m_centre);
 			float dx = src->m_radius; bounds->m_radius = dx;
 			CalcCircular(bounds);
 		}
@@ -247,12 +250,16 @@ Vector* cRenderObject::GetCentreOffset()
 // Atexit destructor of the static above, 0x4a9d80 (compiler-generated).
 
 // Rebuilds m_bounds from the model's box after a position or rotation change.
-inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src, const Matrix& p_matrix)
+inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const sModelBounds* p_src)
 {
-	for (int i = 0; i < 8; i++) {
-		p_bounds->m_corners[i] = p_src->m_corners[i];
-		p_bounds->m_corners[i].FUN_004a4e00(p_matrix);
-		FUN_inline_AddToBounds(&p_bounds->m_corners[i], &m_pos);
+	Vector* corner = p_bounds->m_corners;
+	Matrix matrix;
+	matrix.FUN_004a4d30(&m_rot);
+	const Vector* from = p_src->m_corners;
+	for (int i = 0; i < 8; i++, corner++, from++) {
+		*corner = *from;
+		corner->FUN_004a4e00(matrix);
+		FUN_inline_AddToBounds(corner, &m_pos);
 	}
 
 	p_bounds->m_centre = p_bounds->m_corners[6];
@@ -315,9 +322,7 @@ void cRenderObject::SetPosition(const Vector& p_pos)
 
 	if (bounds) {
 		sModelBounds* src = m_unk0x08->m_bounds;
-		Matrix matrix;
-		matrix.FUN_004a4d30(&m_rot);
-		FUN_inline_UpdateBounds(bounds, src, matrix);
+		FUN_inline_UpdateBounds(bounds, src);
 	}
 }
 
@@ -329,9 +334,7 @@ void cRenderObject::SetOrientation(const Quaternion& p_rot)
 
 	if (bounds) {
 		sModelBounds* src = m_unk0x08->m_bounds;
-		Matrix matrix;
-		matrix.FUN_004a4d30(&m_rot);
-		FUN_inline_UpdateBounds(bounds, src, matrix);
+		FUN_inline_UpdateBounds(bounds, src);
 	}
 }
 
