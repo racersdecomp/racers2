@@ -950,7 +950,7 @@ void cMenuManager::SetUpMenuTab(int p_a, eMenuType p_b, int p_c, float* p_pos, f
 			break;
 		}
 		title->FUN_004b3b10(id, 9, 0);
-		m_texts[9]->SetScale(g_unk0x5302ac);
+		title->SetScale(g_unk0x5302ac);
 		title->SetPosition((sVec2*) &at, -1);
 		sGameState* state = gpRaceData;
 		tex = *(sFeTex5*) (table + 0x147c + state->m_unk0x0c * 0x14);
