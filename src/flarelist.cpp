@@ -106,6 +106,20 @@ void cEffectFlares::LoadFlareTexture(int p_index, int p_load)
 	}
 }
 
+// Plain 4-byte colour POD (matches PS2 cParticle::SetColour(cBGRA) without a user copy ctor,
+// so VC6 loads p_desc->m_color into eax without advancing the local-pass round-robin cursor).
+struct sFlareColorPOD {
+	unsigned char m_b;
+	unsigned char m_g;
+	unsigned char m_r;
+	unsigned char m_a;
+};
+
+static inline void FUN_inline_SetFlareNodeColor(cParticle* p_node, sFlareColorPOD p_color)
+{
+	*(sFlareColorPOD*) &p_node->m_unk0x1c = p_color;
+}
+
 // FUNCTION: LEGORACERS2 0x477170
 int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 {
@@ -134,12 +148,12 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 		LoadFlareTexture(p_desc->m_texture, 1);
 	}
 
-	node->m_unk0x1c = p_desc->m_color.m_value;
+	FUN_inline_SetFlareNodeColor(node, *(sFlareColorPOD*) &p_desc->m_color);
+	entry->m_color = p_desc->m_color.m_value;
 	node->m_unk0x48 = 2;
 	node->FUN_inline_SetSize(p_desc->m_size, p_desc->m_size); // orig: fld size; fld size; fstp 0x38; fstp 0x3c
 	node->m_unk0x34 = 1.0f;
 	node->m_unk0x20 = sUnk0x67a318Tex(m_textures[p_desc->m_texture], sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
-	entry->m_color = p_desc->m_color.m_value;
 
 	Vector zero = {0.0f, 0.0f, 0.0f};
 	node->m_unk0x00 = zero;
@@ -152,7 +166,8 @@ int cEffectFlares::StartFlare(sFlareDesc* p_desc)
 		node->m_unk0x10 = p_desc->m_pos;
 	}
 
-	node->m_unk0x4cf = (GetRandomWrapper()->m_float1.FUN_inline_Next() - 1.0f) * 0.5f;
+	cRandomFloat* rf = &GetRandomWrapper()->m_float1;
+	node->m_unk0x4cf = (rf->FUN_inline_Next() - 1.0f) * 0.5f;
 	node->m_unk0x50 = 0.5f;
 	node->m_unk0x54 = i;
 	return i;

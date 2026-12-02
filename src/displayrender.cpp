@@ -1718,7 +1718,10 @@ void cDisplay::VTable0x148(sRenderItem* p_item)
 		fstp dword ptr [screen + 4]
 	}
 	float rw = 1.0f / w;
-	screen *= rw;
+	float sy = screen.m_y;
+	screen.m_x *= rw;
+	screen.m_y = sy * rw;
+	screen.m_z *= rw;
 	float scale = rw * m_unk0x784;
 	float sw = p_item->m_unk0x38;
 	float halfW = sw * scale;
