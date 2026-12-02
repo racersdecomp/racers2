@@ -361,10 +361,10 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 		if (0 < visible) {
 			FUN_004ea550(p_terrain);
 
+			char** list = (char**) p_terrain->m_unk0x4a7c;
 			lod = p_terrain->m_tileCount;
 			int halfWidth = p_terrain->m_width >> 1;
 			int maxVertices = m_numVertices - 0x121;
-			char** list = (char**) p_terrain->m_unk0x4a7c;
 			int halfHeight = p_terrain->m_height >> 1;
 			int mode = -1;
 			int count = 0;
@@ -544,8 +544,8 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 						count = 0;
 						vertexCount = 0;
-						indexPos = 0;
 						vertexBase = 0;
+						indexPos = 0;
 					}
 
 					mode = -1;
