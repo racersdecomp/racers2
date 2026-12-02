@@ -374,8 +374,8 @@ int cCamera::CameraBackAbove(cMobilePhysics* p_target)
 	memset(&zero, 0, sizeof(zero));
 	pos.m_x = zero + pos.m_x;
 	pos.m_y += height;
-	pos.m_z = zero + pos.m_z;
 	FUN_inline_AddTo(pos, *p_target->GetPos());
+	pos.m_z = zero + pos.m_z;
 	SetPos(&pos);
 
 	Vector look = *p_target->GetPos();

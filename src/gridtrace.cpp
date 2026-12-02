@@ -49,9 +49,8 @@ int __cdecl RayTriangleIntersect(float* p_start, float* p_dir, float* p_v0, floa
 	float nx = edge[1].m_z * edge[0].m_y - edge[0].m_z * edge[1].m_y;
 	p_normal[0] = nx;
 	float ny = edge[0].m_z * edge[1].m_x - edge[1].m_z * edge[0].m_x;
-	p_normal[1] = ny;
-
 	float lo = (ny * p_start[1] + nx * p_start[0]) + nz * p_start[2];
+	p_normal[1] = ny;
 	float hi = ((nx * p_dir[0] + nz * p_dir[2]) + ny * p_dir[1]) * *p_t + lo;
 	float plane = (nx * p_v0[0] + ny * p_v0[1]) + nz * p_v0[2];
 	if (lo > hi) {
