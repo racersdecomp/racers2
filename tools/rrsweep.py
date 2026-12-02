@@ -186,7 +186,7 @@ def main():
         jf = os.path.join(a.out, r['addr'] + '.json')
         per = min(a.per_row, max(30, left - 150))
         cmd = [sys.executable, os.path.join(HERE, 'knot.py'), 'shift', target, '--json', jf, '--grid', str(a.grid),
-               '--max-events', str(a.max_events), '--jobs', str(a.jobs), '--max-seconds', '%d' % per]
+               '--max-events', str(a.max_events), '--jobs', str(a.jobs), '--max-seconds', '%d' % per, '--no-precheck']
         t1 = time.time()
         err = None
         try:

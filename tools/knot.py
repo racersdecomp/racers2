@@ -715,12 +715,60 @@ def def_lines(unit, fn, src=None):
             break
     km, k = {}, 0
     for line in out.splitlines():
-        m = re.search(r'^\s*L(\d+)\s+(.*?)\s+t\d+ := (\S+) (rr|hint|pre|other\S*)', line)
+        m = re.search(r'^\s*L(\d+)\s+(.*?)\s+t\d+ := (\S+) (rr|hint|pre|other\S*)(.*)$', line)
         if not m or m.group(4) == 'pre':
             continue
         k += 1
-        km[k] = (first + int(m.group(1)), ' '.join(m.group(2).split())[:46], m.group(4)[:5], m.group(3))
+        # the pick's own conflict facts (rrc3): `skip=edx(conflict),..` = registers the cursor passed because they
+        # were busy / interfering, `busy=ecx` = a register the pick found occupied
+        note = ' '.join(re.findall(r'(?:skip|busy)=\S+', m.group(5).split(';')[0]))
+        km[k] = (first + int(m.group(1)), ' '.join(m.group(2).split())[:46], m.group(4)[:5], m.group(3), note)
     return km
+
+
+def window_diagnosis(e, window):
+    """rrc3 (0x40bb20): what a cursor event can stand for besides an added / removed rr temporary, read off our own
+    picks in the window. A forced cursor step at K is the same decision whether the original (a) has one more / fewer
+    rr temp, (b) has a register busy (conflict skip) that ours has free, or the reverse, or (c) takes the HINT path at a
+    definition where ours picks round robin (a constant / select into a named global web: `mode = 0 ..` hinted to the
+    web's register, 0 steps) - the score cannot tell them apart, the window's picks can."""
+    out = []
+    for k, ln, il, path, reg, note in window:
+        if note and 'skip=' in note:
+            out.append('K%d L%d: ours SKIPPED %s -> if that register is free there in the original, the '
+                       'original is one step BEHIND ours from here (ONE FEWER): find the value holding it (a global '
+                       'web colour: run tools/tiekey.py first; a longer live range; a precoloured this / call operand)'
+                       % (k, ln, note.split('skip=')[1].split()[0]))
+        elif note and 'busy=' in note:
+            out.append('K%d L%d: %s was busy at this pick in ours' % (k, ln, note.split('busy=')[1].split()[0]))
+        if path.startswith('other'):
+            out.append('K%d L%d: CALLEE-SAVED FALLBACK in ours (%s, path other@1073cc6c: no scratch register free / '
+                       'the temp spans a call); it does NOT move the cursor. If the original has a scratch register '
+                       'here, it is ONE step on from here - and the reverse: an original esi/edi/ebx for a block-local '
+                       'value = all three scratch busy there (e.g. load-load-store-store instead of interleaved '
+                       'copies, 0x41d360 [ecx+0x34] -> esi)' % (k, ln, reg))
+        if path == 'rr' and re.match(r'mov t\d+ <- (0|k\d+|-?\d+)$', il):
+            out.append('K%d L%d: constant definition picked round robin in ours; in the original it may take the HINT '
+                       'path (0 steps) = the value is a named global web written on two paths (`T v; if (c) v = a; else '
+                       'v = b;`, fx15) - or the reverse for ONE MORE' % (k, ln))
+    if e['step'] == 1:
+        out.append('ONE MORE in the original can also be a CONFLICT SKIP there: a value live across definition %d in '
+                   'the original (precoloured this / shift count / call argument evaluated earlier, a global web in '
+                   'that register) that ours has elsewhere or dead: compare the original\'s live registers at the '
+                   'window with ours before adding a temporary' % e['k'])
+    return out
+
+
+def global_precheck(unit, fn):
+    """rrc3: local-pass events measured while a GLOBAL range has the wrong register are masked (a global web colour
+    decides which registers a local pick finds busy). -> tiekey's VERDICT line (one logger compile, ~1 min)."""
+    try:
+        out = subprocess.run([sys.executable, os.path.join(HERE, 'tiekey.py'), os.path.join('src', unit), '--fn', fn],
+                             cwd=ROOT, capture_output=True, text=True, encoding='latin-1', timeout=900).stdout
+    except Exception:      # pylint: disable=broad-except
+        return None
+    v = [l for l in out.splitlines() if l.startswith('VERDICT')]
+    return v[0] if v else None
 
 
 def cursors_under(W, D, nat):
@@ -920,6 +968,15 @@ def cmd_shift(a):
     regs = regions(W['addr'])
     n = len(W['mine']['cursor'])
     print('%s: %d definition picks' % (a.target, n), flush=True)
+    gv = None
+    if not getattr(a, 'no_precheck', True) and not os.environ.get('KNOT_SRC'):
+        gv = global_precheck(unit, fn)
+        if gv:
+            print('GLOBAL PRECHECK (tiekey): ' + gv, flush=True)
+            if not gv.startswith('VERDICT LOCAL'):
+                print('   a GLOBAL range has the wrong register: fix it first (tiekey FLIP / statement order), then re-run '
+                      'shift - local levers measured on wrong global colours are masked (rrc3, 0x40bb20: gs/cps order '
+                      '+ an if/else local, each flat or negative alone)', flush=True)
     pool = Pool(unit, fn, a.jobs)
     try:
         base, cur, events = shift_search(W, pool, a, regs, None, say=lambda t: print(t, flush=True))
@@ -938,10 +995,14 @@ def cmd_shift(a):
             print('WINDOW %d (%s before definition %d): definitions %d..%d, source lines %d..%d; the step is added / '
                   'removed here (same score for a shift at %d..%d)' % (i, STEP_TEXT[e['step']], e['k'], e['k0'], e['k'],
                                                                        e['lines'][0], e['lines'][1], e['k1'], e['k']))
-            for k, ln, il, path, reg in e['window']:
-                print('     K%-4d L%-5d %-5s %-4s %s%s' % (k, ln, path, reg, il,
-                                                           '   <- first pick that wants the shift' if k == e['k1'] else ''))
+            for k, ln, il, path, reg, note in e['window']:
+                print('     K%-4d L%-5d %-5s %-4s %-46s %s%s' % (k, ln, path, reg, il, note,
+                                                                 '   <- first pick that wants the shift'
+                                                                 if k == e['k1'] else ''))
             print('   lever: ' + STEP_LEVER[e['step']])
+            e['diagnosis'] = window_diagnosis(e, e['window'])
+            for t in e['diagnosis']:
+                print('   check: ' + t)
     if base is None:
         print('SHIFT %s: base build not scored' % a.target)
         return 1
@@ -949,7 +1010,7 @@ def cmd_shift(a):
     print('SHIFT %s: %.2f -> %.2f with %d cursor event(s)%s' % (
         a.target, base, cur, len(events), (': ' + '; '.join(dec)) if dec else
         ' (no single cursor shift raises the score: not a round-robin rotation, or masked by other residue)'))
-    res = dict(target=a.target, base=base, cur=cur, ndefs=n, events=events)
+    res = dict(target=a.target, base=base, cur=cur, ndefs=n, events=events, global_precheck=gv)
     if a.out:
         os.makedirs(a.out, exist_ok=True)
         with open(os.path.join(a.out, 'shift-decisions.txt'), 'w') as f:
@@ -998,6 +1059,7 @@ def main():
     p.add_argument('--from', dest='start', type=int, default=1)
     p.add_argument('--to', type=int, default=0)
     p.add_argument('--no-lines', action='store_true', help='skip the reglog compile (no source windows)')
+    p.add_argument('--no-precheck', action='store_true', help='skip the tiekey global-colour precheck (~1 min)')
     p.add_argument('--pairs', type=int, default=0, metavar='N',
                    help='when no single event helps: try two-event windows (shift at K1, natural again at K2, K2 among '
                         'the next N round-robin points; rrc2). ~2*N runs per rr point')
