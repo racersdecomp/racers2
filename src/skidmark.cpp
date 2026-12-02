@@ -122,11 +122,7 @@ int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vec
 		return 0;
 	}
 	float len = delta.FUN_inline_LengthSqZyx();
-	float scale = p_skid->FUN_0047a990();
-	len = (float) sqrt(len);
-	float width = m_width;
-	float age = m_age;
-	float t = len / width * scale + age;
+	float t = (float) sqrt(len) / m_width * p_skid->FUN_0047a990() + m_age;
 	p_quad->m_pos[0] = m_a;
 	p_quad->m_pos[1] = m_b;
 	p_quad->m_pos[2] = *p_pos;
