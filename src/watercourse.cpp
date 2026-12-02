@@ -480,13 +480,12 @@ void cWaterCourse::VTable0x34(int p_unused)
 	}
 
 	seg = m_segments;
-	cWaterCourseGrid* base = seg; // match-only: second induction pointer for the fields
 	for (i = 0; i < m_desc.m_numPoints; i++, seg++) {
-		if (!FUN_inline_SphereVisible(gpCurrentCamera, &base[i].m_centre, base[i].m_radius)) {
+		if (!FUN_inline_SphereVisible(gpCurrentCamera, &seg->m_centre, seg->m_radius)) {
 			continue;
 		}
 
-		if (map && FUN_inline_IsSegmentOccluded(map, (unsigned char*) &base[i].m_cell)) {
+		if (map && FUN_inline_IsSegmentOccluded(map, (unsigned char*) &seg->m_cell)) {
 			continue;
 		}
 
@@ -498,7 +497,7 @@ void cWaterCourse::VTable0x34(int p_unused)
 			zero.m_y = 0.0f;
 			zero.m_x = 0.0f;
 			sQuatV rot(zero, 1.0f);
-			g_waterRenderer->VTable0x2c(&rot, &base[i].m_centre);
+			g_waterRenderer->VTable0x2c(&rot, &seg->m_centre);
 			g_waterRenderer->VTable0x4c(m_gridMesh);
 		}
 	}

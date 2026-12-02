@@ -1025,8 +1025,9 @@ void cScrollingMenu::SetItemEnabled(int p_row, int p_id, int p_set, int p_dir)
 	int i = 0;
 	sMenuItem* item = (sMenuItem*) ((int*) this)[index + ROW_HEAD];
 	int step = p_set ? 1 : -1;
+	int count = ((int*) this)[index + ROW_COUNT];
 
-	while (i < ((int*) this)[index + ROW_COUNT]) {
+	while (i < count) {
 		if (item->m_id == p_id) {
 			unsigned int bit = 1 << p_dir;
 
