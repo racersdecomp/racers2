@@ -215,9 +215,10 @@ void cTerrain2::InitialiseObject()
 
 		m_unk0x4a08->m_layers.FUN_inline_AddLayer(0, m_layerIds[0], 0, 0);
 
+		cUnk0x54* body;
 		if (load != 0) {
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
-			cUnk0x54* body = cObject::m_unk0x54;
+			body = cObject::m_unk0x54;
 			m_unk0x4a80 = shell;
 			body->m_unk0x08 = FUN_004b9810((int) shell, body);
 			cObject::UpdateCollObjectPosition();
@@ -322,7 +323,7 @@ void cTerrain2::InitialiseObject()
 			CreateMip4Accels(0);
 
 			cUnk0x4fa8f0* shell = FUN_004b98b0((int) this);
-			cUnk0x54* body = cObject::m_unk0x54;
+			body = cObject::m_unk0x54;
 			m_unk0x4a80 = shell;
 			body->m_unk0x08 = FUN_004b9810((int) shell, body);
 			cObject::UpdateCollObjectPosition();

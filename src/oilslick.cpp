@@ -199,17 +199,18 @@ int cWeaponOilslick::FUN_00488d90()
 	m_unk0x208 *= 0.1f;
 	m_unk0x208 += hit;
 	hit.m_z = 1.0f;
-	float f = 0.0f;
+	hit.m_y = 0.0f;
 	m_unk0x214 = n;
 	if (n.m_y == 0.0f) {
-		hit.m_z = 0;
-		f = 1.0f;
+		hit.m_z = 0.0f;
+		hit.m_y = 1.0f;
 	}
 
-	u.m_z = -(n.m_x * f);
+	u.m_z = -(n.m_x * hit.m_y);
 	u.m_y = n.m_x * hit.m_z;
-	u.m_x = f * n.m_z - hit.m_z * n.m_y;
-	w.FUN_inline_Cross(n, u);
+	float hy = hit.m_y;
+	u.m_x = hy * n.m_z - hit.m_z * n.m_y;
+	hit.FUN_inline_Cross(n, u);
 	w *= k_unk0x533918;
 	u *= k_unk0x533918;
 	m_quad.m_v[3].m_pos = w;
