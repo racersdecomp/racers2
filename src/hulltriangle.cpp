@@ -122,8 +122,7 @@ int scTriangle::FUN_0050b4a0(const scSphere& p_sphere, float p_dist, scColl& p_c
 			return 0;
 		}
 		// match-only: rem reused for the scale (ilsolve merge, b362; the original shares one slot)
-		rem = -1.0f / len;
-		rel.m_x *= rem;
+		rel.m_x *= (rem = -1.0f / len);
 		rel.m_y *= rem;
 		rel.m_z *= rem;
 		rec = p_coll.AddPointCollision(vertex);
