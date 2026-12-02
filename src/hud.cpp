@@ -1580,7 +1580,8 @@ void cHUD::UpdateCPArrow(float p_time)
 		else {
 			FUN_inline_ChaseOffset(&view, gpRaceData->m_splitMode);
 			view.FUN_004a4e00(camMatrix);
-			view.m_x = view.m_x + camPos.m_x;
+			float tmp_vx = view.m_x;
+			view.m_x = tmp_vx + camPos.m_x;
 			view.m_y = camPos.m_y + view.m_y;
 			view.m_z = camPos.m_z + view.m_z;
 		}
