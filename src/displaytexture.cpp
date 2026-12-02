@@ -1859,17 +1859,19 @@ void cDisplay::FUN_004dbbe0()
 			continue;
 		}
 		int index;
+		cTexture* source;
 		unsigned int tflags = texture->m_d3dFlags;
 		if ((tflags & 8) == 8) {
 			index = m_unk0x4e0[0];
+			source = &m_textures[index];
 		}
 		else {
 			index = m_unk0x4f8;
 			if (index == -1) {
 				continue;
 			}
+			source = &m_textures[index];
 		}
-		cTexture* source = &m_textures[index];
 		// Bits 6-21 of the flags are the format index; the original compares them as a masked xor.
 		unsigned int sflags = source->m_d3dFlags;
 		if (((sflags ^ tflags) & 0x3fffc0) != 0) {
