@@ -378,6 +378,8 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 		p_d = 1000;
 	}
 
+	float c;
+	float t1;
 	int i;
 	for (i = 0; i < p_d; i++) {
 		m_nodes[i] = g_unk0x67a318.GetParticle();
@@ -387,22 +389,21 @@ void cExplosionHotFragments::Initiate(Vector* p_pos, float p_a, float p_b, int p
 
 		cRandom* rnd = GetRandomWrapper();
 		cRandom* r0 = GetRandomWrapper();
-		float v0 = r0->m_float1.rand() * speed;
+		t1 = r0->m_float1.rand() * speed;
 		cRandom* r1 = GetRandomWrapper();
 		float v1 = r1->m_float1.rand() * speed;
 		Vector vel;
-		vel.FUN_inline_Set(v1, v0, rnd->m_float1.rand() * speed);
+		vel.FUN_inline_Set(v1, t1, rnd->m_float1.rand() * speed);
 		m_nodes[i]->FUN_inline_SetSize(p_f, p_f);
 		m_nodes[i]->m_unk0x34 = 0.05f;
 		m_nodes[i]->m_unk0x10 = m_pos;
 		*(sFxNodeTex*) &m_nodes[i]->m_unk0x20 = sFxNodeTex(p_tex, sVec2(0.0f, 1.0f), sVec2(1.0f, 0.0f));
 		m_nodes[i]->m_unk0x48 = 4;
-		float t1 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
+		t1 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
 		// match-only: a chain of copies of t1 (fe1 IL copy edit 91.63 -> 94.09; b353 ilsolve copy x2 94.09 -> 95.07).
 		// Probably the parameter copies of an inline helper the original used for the angle; the helpers tried
 		// (sphere direction, random angle) do not reproduce it.
-		float c = t1;
-		float angle = c;
+		float angle = (c = t1);
 		float c2 = angle;
 		float t2 = FUN_inline_FxRand(c_fxPi + c_fxPi, GetRandomWrapper());
 		float s2 = (float) sin(t2);
