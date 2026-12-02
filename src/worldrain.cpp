@@ -375,6 +375,13 @@ static inline sVec3C FUN_inline_Column2(const Matrix& p_m)
 	return sVec3C(p_m.m_m[0][2], p_m.m_m[1][2], p_m.m_m[2][2]);
 }
 
+// Helper with a named generator pointer so c2 chooses the original imul operand order (X15).
+static inline float FUN_inline_RandPtr()
+{
+	cRandomFloat* r = &GetRandomWrapper()->m_float1;
+	return r->FUN_inline_Next();
+}
+
 // FUNCTION: LEGORACERS2 0x46c360
 int cWorldRain::VTable0x04()
 {
@@ -411,9 +418,9 @@ int cWorldRain::VTable0x04()
 	lo -= sVec3C(10.0f, 10.0f, 10.0f);
 
 	if (m_gustTimer == -300) {
-		float r = FUN_inline_Rand();
+		float r = FUN_inline_RandPtr();
 		if (r - 1.0f > 0.995f) {
-			m_gust = sVec3C(((FUN_inline_Rand() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((FUN_inline_Rand() - 1.0f) - 0.5f) * 0.15f);
+			m_gust = sVec3C(((FUN_inline_RandPtr() - 1.0f) - 0.5f) * 0.15f, -0.3f, ((FUN_inline_RandPtr() - 1.0f) - 0.5f) * 0.15f);
 			m_gust -= m_vel;
 			m_gustTimer = 400;
 			m_gust *= 0.0025f;
@@ -464,14 +471,14 @@ int cWorldRain::VTable0x04()
 
 		if (m_speed > 0.005f) {
 			if ((fwd.m_y * delta.m_y + fwd.m_z * delta.m_z) + fwd.m_x * delta.m_x > 0.0f) {
-				float r = FUN_inline_Rand() - 1.0f;
+				float r = FUN_inline_RandPtr() - 1.0f;
 				if (r > 1.0f - (m_speed < 1.0f ? m_speed : 1.0f) * 0.5f) {
 					spawn = 1;
 				}
 			}
 		}
 		else if ((fwd.m_z * m_vel.m_z + fwd.m_y * m_vel.m_y) + fwd.m_x * m_vel.m_x < 0.0f &&
-				 FUN_inline_Rand() - 1.0f > 0.95f) {
+				 FUN_inline_RandPtr() - 1.0f > 0.95f) {
 			spawn = 1;
 		}
 	}
@@ -480,8 +487,8 @@ int cWorldRain::VTable0x04()
 		sRainSplash* s = &m_splash[i];
 		if (s->m_active == 1) {
 			if (s->m_age++ >= 30) {
-				s->m_target = FUN_inline_FloatToInt((FUN_inline_Rand() - 1.0f) * 8.0f) + 2;
-				s->m_age = 0;
+				s->m_target = FUN_inline_FloatToInt((FUN_inline_RandPtr() - 1.0f) * 8.0f) + 2;
+				m_splash[i].m_age = 0;
 			}
 			if (s->m_cur < s->m_target) {
 				s->m_cur++;
@@ -500,7 +507,7 @@ int cWorldRain::VTable0x04()
 			s->m_b->MovePosition(&move);
 
 			if (--s->m_life <= 0) {
-				s->m_active = 0;
+				m_splash[i].m_active = 0;
 			}
 		}
 		else if (spawn == 1) {
@@ -523,14 +530,14 @@ int cWorldRain::VTable0x04()
 
 	// Thunder.
 	if (--m_thunderTimer < -0x78 && m_outside == 1) {
-		m_thunderTimer = FUN_inline_FloatToInt(((FUN_inline_Rand() - 1.0f) * (float) (int) g_unk0x579140) * 30.0f);
+		m_thunderTimer = FUN_inline_FloatToInt(((FUN_inline_RandPtr() - 1.0f) * (float) (int) g_unk0x579140) * 30.0f);
 	}
 
 	if (m_thunderTimer == 0) {
-		m_flashing = FUN_inline_FloatToInt(FUN_inline_Rand() - 1.0f);
+		m_flashing = FUN_inline_FloatToInt(FUN_inline_RandPtr() - 1.0f);
 		m_sounds[m_flashing]->VTable0x34();
 		if (m_flashing == 1) {
-			float r = FUN_inline_Rand();
+			float r = FUN_inline_RandPtr();
 			if ((r - 1.0f) * 4.0f <= 2.5f) {
 				m_flashing = 0;
 			}

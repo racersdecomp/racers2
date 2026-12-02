@@ -365,10 +365,24 @@ def fallback(tag, st, log):
                 f"message was: {str(s.get('text'))[:600]}\n\nThe original task follows.\n\n")
         if first and os.path.exists(first):
             f.write(open(first, encoding="utf-8").read())
+    if not is_agy(new) and not is_pi(new):
+        # Last step is our own Claude plan: do not start it here (quota stretch, user 2026-12-01). Queue the continuation in
+        # the main todo folder; the Claude supervisor (--max N) runs it when a slot is free. The agy run is recorded as done.
+        q = os.path.join(STATE, "todo", f"{tag}c.txt")
+        body = open(cont, encoding="utf-8").read().replace(f"# model: {new}\n", "# model: opus\n# role: matcher\n"
+                                                                 f"# what: continue {tag} after agy quota cut-off\n"
+                                                                 f"# cwd: {st['cwd']}\n", 1)
+        body = body.replace(f'You are "{tag}c"', f'You are "{tag}c"')
+        open(q, "w", encoding="utf-8").write(body)
+        record_done(tag, log)
+        log.write(f"{datetime.now():%m-%d %H:%M} FALLBACK {tag} {old} -> QUEUED for Claude as {tag}c "
+                  f"(status {s.get('status')}: {s.get('error')})\n"); log.flush()
+        return False
     nst = {"tag": tag, "model": new, "session": str(uuid.uuid4()), "cwd": st["cwd"], "runs": st.get("runs", [])}
     start(tag, nst, cont, False)
     log.write(f"{datetime.now():%m-%d %H:%M} FALLBACK {tag} {old} -> {new} (status {s.get('status')}: {s.get('error')})\n"); log.flush()
 
+    return True
 
 def supervise(a):
     """Keep --max workers running from prompt files in --todo; return after --stop-after hand-backs (or when idle)."""
@@ -387,7 +401,11 @@ def supervise(a):
                 running.append(t)
             elif t not in recorded:
                 if is_agy(st["model"]) and scan(t).get("status") != "SUCCESS" and st["model"] in FALLBACK:
-                    fallback(t, st, log); running.append(t); continue
+                    if fallback(t, st, log):
+                        running.append(t)
+                    else:
+                        recorded.add(t); finished.append(t)
+                    continue
                 record_done(t, log); recorded.add(t); finished.append(t)
         if len(finished) >= a.stop_after:
             break

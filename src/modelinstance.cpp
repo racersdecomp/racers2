@@ -20,6 +20,14 @@ inline void FUN_inline_AddTo(Vector* p_this, const Vector* p_other)
 	p_this->m_z += p_other->m_z;
 }
 
+static inline void FUN_inline_AddToBounds(Vector* p_this, const Vector* p_other)
+{
+	p_this->m_x += p_other->m_x;
+	p_this->m_y += p_other->m_y;
+	float z = p_this->m_z;
+	p_this->m_z = z + p_other->m_z;
+}
+
 inline void FUN_inline_Sub(Vector* p_this, const Vector* p_other)
 {
 	p_this->m_x -= p_other->m_x;
@@ -221,7 +229,7 @@ inline void cRenderObject::FUN_inline_UpdateBounds(sModelBounds* p_bounds, const
 	for (int i = 0; i < 8; i++) {
 		p_bounds->m_corners[i] = p_src->m_corners[i];
 		p_bounds->m_corners[i].FUN_004a4e00(p_matrix);
-		FUN_inline_AddTo(&p_bounds->m_corners[i], &m_pos);
+		FUN_inline_AddToBounds(&p_bounds->m_corners[i], &m_pos);
 	}
 
 	p_bounds->m_centre = p_bounds->m_corners[6];
