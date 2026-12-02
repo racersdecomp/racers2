@@ -126,7 +126,10 @@ int cWheelTrack::GenerateStrip(sSkidQuad* p_quad, const Vector* p_pos, const Vec
 	len = (float) sqrt(len);
 	float width = m_width;
 	float age = m_age;
-	float t = len / width * scale + age;
+	float t = len;
+	t /= width;
+	t *= scale;
+	t += age;
 	p_quad->m_pos[0] = m_a;
 	p_quad->m_pos[1] = m_b;
 	p_quad->m_pos[2] = *p_pos;
