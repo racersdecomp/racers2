@@ -777,7 +777,8 @@ int cLegoRacer::ProcessNormalRacerCamera(cCamera* p_camera, int* p_result, float
 	float back = -p_distance;
 	Vector want;
 	want.m_x = back * forward.m_x;
-	want.m_y = forward.m_y * back;
+	float tmp_fy = forward.m_y;
+	want.m_y = tmp_fy * back;
 	want.m_z = back * forward.m_z;
 	want.m_x = up.m_x * raise + want.m_x;
 	want.m_y = up.m_y * raise + want.m_y;
