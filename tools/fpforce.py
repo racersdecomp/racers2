@@ -81,6 +81,9 @@ def main():
         plans.append([(int(x.split('=')[0]), int(x.split('=')[1])) for x in a.force])
     for p in plans:
         obj, w = run_forced(d, [((t[k - 1][0] if k <= len(t) else t[-1][0] + k - len(t)), v) for k, v in p])
+        if not obj:
+            print('force %s: c2 failed (no object)' % ' '.join('%d=%d' % kv for kv in p))
+            continue
         print('force %s: %.2f%s' % (' '.join('%d=%d' % kv for kv in p), sc.score(addr, unitname, obj), '' if not C.same_obj(os.path.join(C.load(d)[0], 'fpf-control.obj'), obj) else '  (object identical to control)'))
         if a.keep:
             shutil.copy(obj, 'forced.obj')

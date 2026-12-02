@@ -19,6 +19,9 @@ first (in an if-arm redefinition: the one the arm defines first); a later candid
 path, it is defined after the accepted ones and its last use comes before theirs. A MEM line prints the accepted
 candidates it had to nest with. Unnamed candidates are scalarised aggregate pieces: `sym#ID+OFFSET` (fxorder.py
 prints which source field an id is).
+NOT every extra original store is a residency decision (x87m1 X61): an original-only dead `fst [tmp]` after fsqrt /
+fsin / fcos is the rounding of a `(float)` cast of a double INSIDE an expression; run tools/deadfst.py --fn 0xADDR
+first. tools/fpforce.py forces single tries (a forced MEM is split and re-tried: the result usually stays the same).
 """
 import argparse
 import os
