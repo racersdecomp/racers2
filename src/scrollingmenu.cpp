@@ -1379,7 +1379,8 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 			}
 			else if (p_item->m_unk0x34 == 1) {
 				cObject* obj = m_objects[m_numObjects];
-				float fx = x - 0.5f;
+				float fx = x; // match-only: opsplit (ilsolve), fx = x - 0.5f as copy then -=
+				fx -= 0.5f;
 				m_numObjects++;
 				((int*) obj->m_unk0x48)[2] = (int) p_item->m_model;
 				Vector pos = g_unk0x570cc8;
@@ -1390,7 +1391,8 @@ void cScrollingMenu::SetTierIconPositions(int p_row, sMenuItem* p_item, float p_
 				v -= *(Vector*) ((cUnk0x54*) ((char*) camera + 0x58))->GetPos();
 				Vector w = v;
 				float s = (1.0f - (size - c_unk0x5326a4) * (1.0f - 1.0f / c_unk0x53269c) * g_unk0x570cc0) * p_item->m_scale - 1.0f;
-				w.m_x = w.m_x * s;
+				float wx = w.m_x;
+				w.m_x = wx * s;
 				w.m_y = w.m_y * s;
 				w.m_z = s * w.m_z;
 				pos.m_x = pos.m_x + w.m_x;
