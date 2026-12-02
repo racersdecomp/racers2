@@ -257,7 +257,8 @@ int cWheel::VTable0x20()
 	rel.m_y = normalPart * m_unk0x240.m_y + rel.m_y;
 	rel.m_z = normalPart * m_unk0x240.m_z + rel.m_z;
 
-	float slip = (float) sqrt((rel.m_y * rel.m_y + rel.m_z * rel.m_z) + rel.m_x * rel.m_x);
+	float slip = rel.FUN_inline_LengthSq();
+	slip = (float) sqrt(slip);
 	m_unk0x284 = slip;
 	if (slip > 0.0001f) {
 		limit = friction * force;		// reuses limit (one variable in the original; res5, ilsolve E1)
