@@ -1980,7 +1980,8 @@ void cTerrain2::ReadTerrainData()
 	for (k = 1; k < m_unk0x4aec; k++) {
 		w = (w - 1) / 2 + 1;
 		h = (h - 1) / 2 + 1;
-		levelData[k] = (int) cMemorySystem::GetMemorySys()->GetMemory(m_tileCount * h * w * 8, "MipX sHMapPoint Data - loaded");
+		int size = m_tileCount * h * w * 8;
+		levelData[k] = (int) cMemorySystem::GetMemorySys()->GetMemory(size, "MipX sHMapPoint Data - loaded");
 	}
 
 	levelData[0] = (int) m_unk0x4ae4;
@@ -1994,16 +1995,19 @@ void cTerrain2::ReadTerrainData()
 		file.FUN_004a2290((void*) levelData[k], m_tileCount * h * w * 8, 1);
 	}
 
+	int edgeData[4];
+	for (k = 0; k < 4; k++) {
+		edgeData[k] = 0;
+	}
 	w = m_width / m_tilesX;
-	int edgeData[4] = {0, 0, 0, 0};
 	h = m_height / m_tilesY;
 	w++;
 	h++;
 	for (k = 0; k < 4; k++) {
-		int size = (w + h) * m_tileCount * 4;
 		if (k + 1 >= m_unk0x1d4) {
 			break;
 		}
+		int size = (w + h) * m_tileCount * 4;
 		void* edges = cMemorySystem::GetMemorySys()->GetMemory(size, "Terrain Edge Mip Data - loaded");
 		edgeData[k] = (int) edges;
 		file.FUN_004a2290(edges, size, 1);
