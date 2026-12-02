@@ -849,10 +849,10 @@ int cNetQueue::FUN_004f40d0(sNetEvent** p_event)
 void cNetwork::FUN_004f4190(cController* p_record, sControllerState* p_state, unsigned int p_frame)
 {
 	struct {
+		unsigned int m_frame;
 		int m_type;
 		int m_playerId;
 		sUnk0x448750 m_state;
-		unsigned int m_frame;
 	} packet;
 	DPNHANDLE handle;
 
