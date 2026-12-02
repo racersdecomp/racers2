@@ -1526,13 +1526,14 @@ int cDisplay::FUN_004dac90(int p_level, cTGABitmap* p_image)
 {
 	// Builds mip level p_level of the image from level p_level - 1 with a 2x2 box filter
 	// (8-bit images: average of the palette colours, mapped back to the nearest palette entry).
+	int depth = p_image->m_unk0x0c;
 	int width = p_image->m_width >> p_level;
 	int height = p_image->m_height >> p_level;
 	int srcWidth = p_image->m_width >> (p_level - 1);
+	int bytes; // match-only: dead (the level helper computes its own); without the per-row assignments 95.09 vs 96.47
 	int y;
 	int x;
-	int bytes; // match-only: dead (the level helper computes its own); without the per-row assignments 95.09 vs 96.47
-	switch (p_image->m_unk0x0c) {
+	switch (depth) {
 	case 8:
 		for (y = 0; y < height; y++) {
 			bytes = p_image->m_unk0x0c >> 3;
