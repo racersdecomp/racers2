@@ -245,8 +245,9 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	FUN_inline_SetSource((int) m_unk0xc7ee0, 0x24, 0x152);
 
 	// The device is read before the index buffer call (the original keeps it in the parameter slot across it).
-	IDirect3DDevice8* device = m_device;
-	device->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->VTable0x18(), 0);
+	// match-only: one pointer variable holds the device here and the batch end below (frame 0x150 as orig).
+	char** batchEnd = (char**) m_device;
+	((IDirect3DDevice8*) batchEnd)->SetIndices((IDirect3DIndexBuffer8*) m_unk0xc7ee8->VTable0x18(), 0);
 	FUN_004e1e60(-1);
 
 	for (i = 0; i < 8; i++) {
@@ -293,12 +294,12 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 	g_unk0x6e4544 = 0;
 
 	int visible = 0;
-	int lodBias = 0;
-	char* tile = (char*) p_terrain->m_tiles;
-	int indexLimit = m_unk0xc7ee8->m_count;
 	// One pointer local: the visibility grid here, reused below as the cursor over the tile order list (the
 	// original shares the symbol across the two types; il_targets res5 E1).
 	sTerrainVisibility* grid = (sTerrainVisibility*) p_terrain->m_unk0x4a84;
+	int lodBias = 0;
+	char* tile = (char*) p_terrain->m_tiles;
+	int indexLimit = m_unk0xc7ee8->m_count;
 	int maxLod = p_terrain->m_unk0x1d4 - 1;
 	float bias = p_terrain->m_unk0x1ec; // X3: the original loads the terrain bias first
 	float depthBias = m_matrices[5].m_m[14] - bias;
@@ -360,10 +361,10 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 		if (0 < visible) {
 			FUN_004ea550(p_terrain);
 
+			char** list = (char**) p_terrain->m_unk0x4a7c;
 			lod = p_terrain->m_tileCount;
 			int halfWidth = p_terrain->m_width >> 1;
 			int maxVertices = m_numVertices - 0x121;
-			char** list = (char**) p_terrain->m_unk0x4a7c;
 			int halfHeight = p_terrain->m_height >> 1;
 			int mode = -1;
 			int count = 0;
@@ -403,7 +404,7 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 				flush:
 					if (0 < count) {
 						int layerCount = FIELD(signed char, batch[0], 0x11f);
-						char** batchEnd = batch + count;
+						batchEnd = batch + count;
 						char** it;
 
 						if (m_unk0xc7ee8->VTable0x04(0, indexLimit, 1) == 1) {
@@ -543,8 +544,8 @@ void cDisplay::FUN_004ea690(cTerrain2* p_terrain)
 
 						count = 0;
 						vertexCount = 0;
-						indexPos = 0;
 						vertexBase = 0;
+						indexPos = 0;
 					}
 
 					mode = -1;
