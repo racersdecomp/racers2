@@ -152,6 +152,12 @@ static inline float TrigCos(float p_x)
 	return (float) cos(p_x);
 }
 
+static inline float FUN_inline_RandRange(float p_lo, float p_hi)
+{
+	cRandom* r = GetRandomWrapper();
+	return (p_hi - p_lo) * r->m_float1.rand() + p_lo;
+}
+
 // FUNCTION: LEGORACERS2 0x479540
 int cShootingStars::VTable0x18(float p_time)
 {
@@ -245,9 +251,7 @@ int cShootingStars::VTable0x18(float p_time)
 	if (GetRandomWrapper()->m_float1.FUN_inline_Next01() > m_threshold && freeStar) {
 		float base = ((1.0f / (float) (int) g_unk0x579140) * 1536.0f) * 4.0f;
 		freeStar->m_time = 0.0f;
-		// match-only: no named `low`; one local fewer gives the first Next01's inline `this` the original's id
-		// (vc6_numbering 10, X17).
-		freeStar->m_speed = (base - base * 0.75f) * GetRandomWrapper()->m_float1.rand() + base * 0.75f;
+		freeStar->m_speed = FUN_inline_RandRange(base * 0.75f, base);
 		cRandom* rnd = GetRandomWrapper();
 		float twoPi = c_starPi + c_starPi;
 		float angle = rnd->m_float1.rand() * twoPi;
