@@ -313,7 +313,8 @@ Quaternion& Quaternion::FUN_004a5500(const Quaternion& p_other)
 Quaternion& Quaternion::operator=(const Matrix& p_m)
 {
 	const float(*m)[3] = p_m.m_m;
-	float trace = p_m.m_m[0][0] + (m[1][1] + m[2][2]); // match-only: first term read through p_m (IL dupread, il_targets)
+	float trace = p_m.m_m[0][0]; // match-only: first term read through p_m (IL dupread, il_targets)
+	trace += m[1][1] + m[2][2]; // accumulator holds the first term: fld [m00]; fadd [cse] (rsch1 X59)
 	if (trace >= 0.0f) {
 		float s = sqrt(trace + 1.0f);
 		m_w = s * 0.5f;
