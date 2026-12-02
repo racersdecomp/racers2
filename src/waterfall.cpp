@@ -693,7 +693,7 @@ void cWaterFall::CreateWaterDrops()
 					rnd = GetRandomWrapper();
 					r = rnd->m_float1.rand();
 					float jx = r * 0.05f;
-					vel.m_x = (jx - g_fwGravity) + m_points[segment].m_dir.m_x * 0.15f;
+					vel.m_x = (jx - 0.025f) + m_points[segment].m_dir.m_x * 0.15f;
 					rnd = GetRandomWrapper();
 					r = rnd->m_float1.rand();
 					vel.m_y = r * 0.25f + 0.2f;

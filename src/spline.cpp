@@ -853,6 +853,13 @@ inline void FUN_inline_SetNormal(cSourceVertexBuffer& p_vb, int p_i, const Vecto
 	*(Vector*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_unk0x04) = p_v;
 }
 
+static inline void FUN_inline_SetV(Vector& p_out, float p_x, float p_y, float p_z)
+{
+	p_out.m_x = p_x;
+	p_out.m_y = p_y;
+	p_out.m_z = p_z;
+}
+
 inline void FUN_inline_SetUV(cSourceVertexBuffer& p_vb, int p_i, const Vector& p_uv)
 {
 	*(sSplineUV*) (p_vb.m_data + p_vb.m_stride * p_i + p_vb.m_unk0x0c) = *(const sSplineUV*) &p_uv;
@@ -878,82 +885,54 @@ void cSpline::AddVerticesForCrossSection(int* p_cursor, Vector* p_pos, Vector* p
 	source.m_owned = 1;
 
 	// Eight vertices: the top side on the left, then the right (position, normal, texture coordinates).
-	t.m_x = side.m_x + p_pos->m_x;
-	t.m_y = side.m_y + p_pos->m_y;
-	t.m_z = side.m_z + p_pos->m_z;
+	FUN_inline_SetV(t, side.m_x + p_pos->m_x, side.m_y + p_pos->m_y, side.m_z + p_pos->m_z);
 	FUN_inline_SetPos(source, 0, t);
 	FUN_inline_SetNormal(source, 0, *p_up);
 	t.m_x = 0.0f;
 	t.m_y = 1.0f;
 	FUN_inline_SetUV(source, 0, t);
-	t.m_x = side.m_x + p_pos->m_x;
-	t.m_y = side.m_y + p_pos->m_y;
-	t.m_z = side.m_z + p_pos->m_z;
+	FUN_inline_SetV(t, side.m_x + p_pos->m_x, side.m_y + p_pos->m_y, side.m_z + p_pos->m_z);
 	FUN_inline_SetPos(source, 1, t);
-	t.m_x = -p_up->m_x;
-	t.m_y = -p_up->m_y;
-	float upz = p_up->m_z; // match-only: the z component named (ilsolve E3, +0.6)
-	t.m_z = -upz;
+	FUN_inline_SetV(t, -p_up->m_x, -p_up->m_y, -p_up->m_z);
 	FUN_inline_SetNormal(source, 1, t);
 	t.m_x = 0.89f;
 	t.m_y = 0.88f;
 	FUN_inline_SetUV(source, 1, t);
-	t.m_x = side.m_x + p_pos->m_x;
-	t.m_y = side.m_y + p_pos->m_y;
-	t.m_z = side.m_z + p_pos->m_z;
+	FUN_inline_SetV(t, side.m_x + p_pos->m_x, side.m_y + p_pos->m_y, side.m_z + p_pos->m_z);
 	FUN_inline_SetPos(source, 2, t);
 	FUN_inline_SetNormal(source, 2, *p_up);
 	t.m_x = 0.0f;
 	t.m_y = 0.0f;
 	FUN_inline_SetUV(source, 2, t);
-	t.m_x = side.m_x + p_pos->m_x;
-	t.m_y = side.m_y + p_pos->m_y;
-	t.m_z = side.m_z + p_pos->m_z;
+	FUN_inline_SetV(t, side.m_x + p_pos->m_x, side.m_y + p_pos->m_y, side.m_z + p_pos->m_z);
 	FUN_inline_SetPos(source, 3, t);
-	t.m_x = -p_up->m_x;
-	t.m_y = -p_up->m_y;
-	upz = p_up->m_z;
-	t.m_z = -upz;
+	FUN_inline_SetV(t, -p_up->m_x, -p_up->m_y, -p_up->m_z);
 	FUN_inline_SetNormal(source, 3, t);
 	t.m_x = 0.88f;
 	t.m_y = 0.88f;
 	FUN_inline_SetUV(source, 3, t);
-	t.m_x = p_pos->m_x - side.m_x;
-	t.m_y = p_pos->m_y - side.m_y;
-	t.m_z = p_pos->m_z - side.m_z;
+	FUN_inline_SetV(t, p_pos->m_x - side.m_x, p_pos->m_y - side.m_y, p_pos->m_z - side.m_z);
 	FUN_inline_SetPos(source, 4, t);
 	FUN_inline_SetNormal(source, 4, *p_up);
 	t.m_x = 1.0f;
 	t.m_y = 1.0f;
 	FUN_inline_SetUV(source, 4, t);
-	t.m_x = p_pos->m_x - side.m_x;
-	t.m_y = p_pos->m_y - side.m_y;
-	t.m_z = p_pos->m_z - side.m_z;
+	FUN_inline_SetV(t, p_pos->m_x - side.m_x, p_pos->m_y - side.m_y, p_pos->m_z - side.m_z);
 	FUN_inline_SetPos(source, 5, t);
-	t.m_x = -p_up->m_x;
-	t.m_y = -p_up->m_y;
-	upz = p_up->m_z;
-	t.m_z = -upz;
+	FUN_inline_SetV(t, -p_up->m_x, -p_up->m_y, -p_up->m_z);
 	FUN_inline_SetNormal(source, 5, t);
 	t.m_x = 0.89f;
 	t.m_y = 0.89f;
 	FUN_inline_SetUV(source, 5, t);
-	t.m_x = p_pos->m_x - side.m_x;
-	t.m_y = p_pos->m_y - side.m_y;
-	t.m_z = p_pos->m_z - side.m_z;
+	FUN_inline_SetV(t, p_pos->m_x - side.m_x, p_pos->m_y - side.m_y, p_pos->m_z - side.m_z);
 	FUN_inline_SetPos(source, 6, t);
 	FUN_inline_SetNormal(source, 6, *p_up);
 	t.m_x = 1.0f;
 	t.m_y = 0.0f;
 	FUN_inline_SetUV(source, 6, t);
-	t.m_x = p_pos->m_x - side.m_x;
-	t.m_y = p_pos->m_y - side.m_y;
-	t.m_z = p_pos->m_z - side.m_z;
+	FUN_inline_SetV(t, p_pos->m_x - side.m_x, p_pos->m_y - side.m_y, p_pos->m_z - side.m_z);
 	FUN_inline_SetPos(source, 7, t);
-	t.m_x = -p_up->m_x;
-	t.m_y = -p_up->m_y;
-	upz = p_up->m_z;
-	t.m_z = -upz;
+	FUN_inline_SetV(t, -p_up->m_x, -p_up->m_y, -p_up->m_z);
 	FUN_inline_SetNormal(source, 7, t);
 	t.m_x = 0.88f;
 	t.m_y = 0.89f;
