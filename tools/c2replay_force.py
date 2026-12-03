@@ -48,8 +48,9 @@ def debugger(C):
     src = os.path.join(HERE, 'c2replay', 'c2force.c')
     if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
         os.makedirs(C.OUT, exist_ok=True)
-        r = subprocess.run(['cl.exe', '-nologo', '-Fe' + exe, '-Fo' + os.path.join(C.OUT, 'c2force.obj'), src],
-                           cwd=C.OUT, capture_output=True, text=True, env=C.cl_env(), creationflags=C.NOWIN)
+        env = C.cl_env()
+        r = subprocess.run([C.cl_exe(env), '-nologo', '-Fe' + exe, '-Fo' + os.path.join(C.OUT, 'c2force.obj'), src],
+                           cwd=C.OUT, capture_output=True, text=True, env=env, creationflags=C.NOWIN)
         if r.returncode or not os.path.exists(exe):
             sys.exit('c2replay: cannot build c2force.exe\n' + r.stdout + r.stderr)
     return exe

@@ -46,6 +46,16 @@ def cl_env():
     return fscore.cl_env()
 
 
+def cl_exe(env):
+    """Absolute path of the VC6 cl.exe on env['PATH']. Windows CreateProcess looks a bare name up on the PARENT's
+    PATH, not on the env= given to subprocess, so 'cl.exe' fails (WinError 2) wherever the toolchain is not on the
+    caller's own PATH, e.g. a fresh worktree whose build/c2replay has no c2drv.exe yet."""
+    exe = shutil.which('cl.exe', path=env.get('PATH', ''))
+    if not exe:
+        sys.exit('c2replay: no cl.exe on the toolchain PATH (fscore.cl_env)')
+    return exe
+
+
 def project():
     from permuter import project as PJ
     return PJ.Project(ROOT, os.path.join(ROOT, 'build'))
@@ -58,7 +68,7 @@ def driver(env=None):
     if not os.path.exists(exe) or os.path.getmtime(exe) < os.path.getmtime(src):
         os.makedirs(OUT, exist_ok=True)
         env = env or cl_env()
-        r = subprocess.run(['cl.exe', '-nologo', '-Fe' + exe, '-Fo' + os.path.join(OUT, 'c2drv.obj'), src], cwd=OUT,
+        r = subprocess.run([cl_exe(env), '-nologo', '-Fe' + exe, '-Fo' + os.path.join(OUT, 'c2drv.obj'), src], cwd=OUT,
                            capture_output=True, text=True, env=env, creationflags=NOWIN)
         if r.returncode or not os.path.exists(exe):
             sys.exit('c2replay: cannot build c2drv.exe\n' + r.stdout + r.stderr)
@@ -114,8 +124,9 @@ def shim(env=None):
     src = os.path.join(HERE, 'c2replay', 'c2shim.c')
     if not os.path.exists(dll) or os.path.getmtime(dll) < os.path.getmtime(src):
         os.makedirs(OUT, exist_ok=True)
-        r = subprocess.run(['cl.exe', '-nologo', '-LD', '-Fe' + dll, '-Fo' + os.path.join(OUT, 'c2shim.obj'), src],
-                           cwd=OUT, capture_output=True, text=True, env=env or cl_env(), creationflags=NOWIN)
+        env = env or cl_env()
+        r = subprocess.run([cl_exe(env), '-nologo', '-LD', '-Fe' + dll, '-Fo' + os.path.join(OUT, 'c2shim.obj'), src],
+                           cwd=OUT, capture_output=True, text=True, env=env, creationflags=NOWIN)
         if r.returncode or not os.path.exists(dll):
             sys.exit('c2replay: cannot build c2shim.dll\n' + r.stdout + r.stderr)
     return dll
